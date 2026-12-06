@@ -20,6 +20,13 @@
 //! (`Ff1GeometryCache`, π partagée par cellule) ; chaque état est rendu avec la géométrie de son
 //! type et son bandeau porte sa cellule et son code. Une session à un type suit le chemin
 //! d'avant A5, sans changement.
+//!
+//! Critère (e) (lot G0) : en session mêlée, [`FastSource::new`] prédit, par le modèle de comptage
+//! du carrousel ([`vq_sched::FastCarousel::criterion_e_prediction`], CALCUL), le rapport de la
+//! durée de complétion d'un récepteur limité à chaque type (et de tous les types) à sa durée
+//! idéale ; la prédiction entre dans [`EmissionInfo::criterion_e`] (journal `start`, rapport
+//! JSON) et, si le fichier a plusieurs fenêtres, chaque rapport au-delà de 1,15 est AFFICHÉ
+//! comme avertissement avant l'émission.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, SyncSender, TryRecvError};
@@ -30,7 +37,10 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use vq_fast::ff1::geometry::Capacity;
 use vq_fast::ff1::{Ff1CodeSet, Ff1Geometry, Ff1GeometryCache, Ff1Program, Ff1Renderer};
-use vq_sched::{BlockSpec, FastConfig, Ff1StateProducer, TxSession};
+use vq_sched::{
+    BlockSpec, CriterionEPrediction, FastConfig, Ff1StateProducer, TxSession, CRITERION_E_ARRIVALS,
+    CRITERION_E_LIMIT,
+};
 
 use crate::fast_args::Framing;
 use crate::prepare::hex;
@@ -38,6 +48,11 @@ use crate::win32;
 
 /// États prêts d'avance au plus (précision du lot L3).
 pub const AHEAD: usize = 2;
+
+/// États simulés au plus par la prédiction du critère (e) avant l'émission (au-delà, rapports
+/// minorants). Coût relevé (TEST, release, PC du labo) : 3,8 millions d'états en 1,5 s environ
+/// (P-C, 256 Mio, 16 fenêtres) ; le budget borne l'attente à une dizaine de secondes.
+pub const CRITERION_E_MAX_STATES: u64 = 20_000_000;
 
 /// Composition d'un état (côté émetteur uniquement).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
@@ -171,6 +186,101 @@ pub struct EmissionInfo {
     /// `capacity` sont alors ceux du premier type déclaré.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub program: Option<ProgramInfo>,
+    /// Critère (e) prédit (session mêlée seulement ; absent à un type : objet inchangé).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub criterion_e: Option<CriterionEInfo>,
+}
+
+/// Critère (e) du § 6 bis de la révision FF1-H prédit pour une session mêlée (lot G0) : CALCUL
+/// par le modèle de comptage du carrousel (`fast-logical --receiver count`), 0 % de pertes,
+/// pire de trois arrivées du récepteur, donc un MINORANT du pire cas sur toutes les arrivées
+/// (relecture du lot G0 : jusqu'à 1,365 contre 1,119 prédits sur un fichier de 4 chunks à
+/// `--window 2` ; écart < 0,042 au-delà de 192 chunks, CALCUL) ; aucune mesure.
+#[derive(Debug, Clone, Serialize)]
+pub struct CriterionEInfo {
+    /// Nature de la prédiction.
+    pub nature: &'static str,
+    /// Seuil du critère (1,15).
+    pub limit: f64,
+    /// Fenêtres du fichier.
+    pub windows: u32,
+    /// Arrivées des récepteurs (tours estimés après le premier état).
+    pub arrivals_tours: Vec<f64>,
+    /// États simulés.
+    pub states_simulated: u64,
+    /// Un récepteur par type (ordre du programme), puis celui de tous les types.
+    pub receivers: Vec<CriterionEReceiver>,
+    /// Avertissements affichés (un par récepteur au-delà du seuil).
+    pub warnings: Vec<String>,
+}
+
+/// Récepteur de la prédiction du critère (e).
+#[derive(Debug, Clone, Serialize)]
+pub struct CriterionEReceiver {
+    /// Types lus : `c2:3`, ou `tous`.
+    pub types: String,
+    /// Pire rapport à la durée idéale (minorant si `complete` est faux).
+    pub ratio: f64,
+    /// Faux si la simulation s'est arrêtée avant la fin de ce récepteur.
+    pub complete: bool,
+}
+
+impl CriterionEInfo {
+    /// Bilan et avertissements d'une prédiction pour le programme `program` et `windows`
+    /// fenêtres : un avertissement par récepteur au-delà de 1,15 quand le fichier a plusieurs
+    /// fenêtres.
+    pub fn of(program: &Ff1Program, windows: u32, p: &CriterionEPrediction) -> CriterionEInfo {
+        let fr = |v: f64| format!("{v:.3}").replace('.', ",");
+        let mut receivers: Vec<CriterionEReceiver> = program
+            .entries()
+            .iter()
+            .zip(&p.per_type)
+            .map(|(e, r)| CriterionEReceiver {
+                types: e.kind.to_string(),
+                ratio: r.ratio,
+                complete: r.complete,
+            })
+            .collect();
+        receivers.push(CriterionEReceiver {
+            types: "tous".into(),
+            ratio: p.all_types.ratio,
+            complete: p.all_types.complete,
+        });
+        // En une fenêtre, le mécanisme n'existe pas : un écart à l'idéal n'y vient que de la
+        // granularité des états d'un très petit fichier (G-C, 512 Kio : 2 chunks ; récepteur de
+        // tous les types, 12,3 états idéaux, 13 ou 15 états selon le compteur initial, soit 1,06
+        // ou 1,22 ; TEST de la relecture du lot G0) ; aucun avertissement.
+        let warnings = receivers
+            .iter()
+            .filter(|r| windows >= 2 && r.ratio > CRITERION_E_LIMIT)
+            .map(|r| {
+                let who = if r.types == "tous" {
+                    "le récepteur de tous les types".to_string()
+                } else {
+                    format!("un récepteur limité à {}", r.types)
+                };
+                format!(
+                    "critère (e) : fichier en {windows} fenêtre(s) ; {who} finirait en {}{} fois \
+                     sa durée idéale (seuil {}) ; CALCUL, modèle de comptage du carrousel, 0 % \
+                     de pertes, pire de trois arrivées (minorant du pire cas) : chaque fenêtre \
+                     ne lui apporte qu'une part de son besoin par visite (ADR 0012, précisions \
+                     du lot A5)",
+                    if r.complete { "" } else { "au moins " },
+                    fr(r.ratio),
+                    fr(CRITERION_E_LIMIT)
+                )
+            })
+            .collect();
+        CriterionEInfo {
+            nature: "CALCUL (modèle de comptage du carrousel, 0 % de pertes)",
+            limit: CRITERION_E_LIMIT,
+            windows,
+            arrivals_tours: CRITERION_E_ARRIVALS.to_vec(),
+            states_simulated: p.states_simulated,
+            receivers,
+            warnings,
+        }
+    }
 }
 
 /// Programme d'une session mêlée (journal `start`, bilans) : période, types et table `T`.
@@ -356,6 +466,26 @@ impl FastSource {
         }
         let carousel = producer.carousel();
         let cap = *producer.capacity();
+        // Critère (e) prédit avant l'émission (session mêlée) ; avertissements affichés ici,
+        // avant tout plein écran.
+        let criterion_e = match framing {
+            Framing::Single(_) => None,
+            Framing::Mixed { program, .. } => {
+                let p = carousel.criterion_e_prediction(initial_counter, CRITERION_E_MAX_STATES);
+                let ce = CriterionEInfo::of(program, carousel.windows(), &p);
+                for w in &ce.warnings {
+                    eprintln!("  ! {w}");
+                }
+                if ce.receivers.iter().any(|r| !r.complete) {
+                    eprintln!(
+                        "  critère (e) : prédiction arrêtée après {} états simulés (rapports \
+                         minorants pour les récepteurs non finis)",
+                        ce.states_simulated
+                    );
+                }
+                Some(ce)
+            }
+        };
         let info = EmissionInfo {
             file_name: m.name.clone(),
             file_size: m.file_size,
@@ -390,6 +520,7 @@ impl FastSource {
                     ..
                 } => Some(ProgramInfo::of(program, capacities)),
             },
+            criterion_e,
         };
         Ok(FastSource {
             producer,
@@ -587,5 +718,96 @@ mod tests {
         );
         let only = [BlockSpec::ManifestAndData(None), BlockSpec::Padding];
         assert_eq!(BlockCounts::of(&only).data_symbols, 0);
+    }
+
+    /// Avertissement du critère (e) : un par récepteur au-delà de 1,15 (type, rapport prédit,
+    /// nombre de fenêtres) ; aucun sous le seuil, ni en une fenêtre ; « au moins » pour un
+    /// rapport minorant.
+    #[test]
+    fn criterion_e_warns_per_receiver_beyond_the_limit() {
+        use vq_sched::CriterionERatio;
+        let program = Ff1Program::parse("c2:3x10,c2:0x6", Ff1CodeSet::Decided).unwrap();
+        let r = |ratio, complete| CriterionERatio { ratio, complete };
+        let p = CriterionEPrediction {
+            per_type: vec![r(1.472, true), r(1.171, false)],
+            all_types: r(1.071, true),
+            states_simulated: 1234,
+        };
+        let ce = CriterionEInfo::of(&program, 3, &p);
+        assert_eq!(ce.receivers.len(), 3);
+        assert_eq!(ce.receivers[2].types, "tous");
+        assert_eq!(ce.warnings.len(), 2, "{:?}", ce.warnings);
+        assert!(ce.warnings[0].contains("c2:3") && ce.warnings[0].contains("1,472"));
+        assert!(ce.warnings[0].contains("3 fenêtre(s)"));
+        // Relecture du lot G0 : le pire de trois arrivées n'est qu'un minorant ; c'est écrit.
+        assert!(ce
+            .warnings
+            .iter()
+            .all(|w| w.contains("minorant du pire cas")));
+        assert!(ce.warnings[1].contains("c2:0") && ce.warnings[1].contains("au moins 1,171"));
+        let ok = CriterionEPrediction {
+            per_type: vec![r(1.011, true), r(1.011, true)],
+            all_types: r(1.019, true),
+            states_simulated: 99,
+        };
+        assert!(CriterionEInfo::of(&program, 3, &ok).warnings.is_empty());
+        let one = CriterionEInfo::of(&program, 1, &p);
+        assert!(one.warnings.is_empty() && one.receivers[0].ratio > CRITERION_E_LIMIT);
+        assert_eq!(CriterionEInfo::of(&program, 2, &p).warnings.len(), 2);
+        let v = serde_json::to_value(&ce).unwrap();
+        assert_eq!(v["receivers"][0]["types"], "c2:3");
+        assert_eq!(v["limit"], 1.15);
+    }
+
+    /// Source réelle (fichier de 6 chunks préparé, écran 1280 × 800, M = 8) : G-A en trois
+    /// fenêtres (W = 2) porte la prédiction et l'avertissement du type dense c2:3 (bilan et
+    /// journal `start` via [`EmissionInfo`]) ; en une fenêtre, prédiction sans avertissement ;
+    /// à un type, aucune clé `criterion_e` (objet inchangé).
+    #[test]
+    fn mixed_source_carries_the_criterion_e_prediction() {
+        let dir = std::env::temp_dir().join(format!("vq-fastprod-ce-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("six_chunks.bin");
+        let data: Vec<u8> = (0..6 * (256 << 10))
+            .map(|i: u32| (i.wrapping_mul(2_654_435_761) >> 13) as u8)
+            .collect();
+        std::fs::write(&path, data).unwrap();
+        let program = Ff1Program::parse("c2:3x10,c2:0x6", Ff1CodeSet::Decided).unwrap();
+        let mixed = Framing::Mixed {
+            formats: program.formats(1280, 800, 8),
+            capacities: program.capacities(1280, 800, 8).unwrap(),
+            program,
+        };
+        let single = Framing::Single(mixed.first_format());
+        let config = |window| FastConfig {
+            window,
+            ..FastConfig::default()
+        };
+        let source = |framing: &Framing, window| {
+            let session = TxSession::open_default(&path).unwrap();
+            FastSource::new(session, framing, Ff1CodeSet::Decided, config(window), 7, 1).unwrap()
+        };
+        let three = source(&mixed, 2);
+        assert_eq!(three.info.windows, 3);
+        let ce = three.info.criterion_e.as_ref().unwrap();
+        assert_eq!((ce.windows, ce.receivers.len()), (3, 3));
+        assert!(ce.receivers.iter().all(|r| r.complete));
+        assert!(ce.receivers[0].ratio > CRITERION_E_LIMIT, "{ce:?}");
+        assert!(
+            ce.warnings.iter().any(|w| w.contains("c2:3")),
+            "{:?}",
+            ce.warnings
+        );
+        let v = serde_json::to_value(&three.info).unwrap();
+        assert_eq!(v["criterion_e"]["windows"], 3);
+        let one = source(&mixed, 128);
+        let ce = one.info.criterion_e.as_ref().unwrap();
+        assert_eq!(ce.windows, 1);
+        assert!(ce.warnings.is_empty(), "{:?}", ce.warnings);
+        let plain = source(&single, 2);
+        assert!(plain.info.criterion_e.is_none());
+        let v = serde_json::to_value(&plain.info).unwrap();
+        assert!(v.get("criterion_e").is_none());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

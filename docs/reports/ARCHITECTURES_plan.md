@@ -43,7 +43,8 @@ de faisabilité `multi_rendement.md` et ses scripts).
   C0) ; effectif de S2 (K15) ; taille du fichier de G (t95, D10).
 - Contrainte de calendrier : un autre lot (L8 puis L8c) modifie aujourd'hui `crates/ffi`,
   `apps/android`, `tools/` et `crates/fast` ; aucun lot de ce plan ne touche ces chemins avant leur
-  clôture, sauf `crates/fast/labreplay` (outil hors workspace) quand l'orchestrateur l'autorise.
+  clôture, sauf `crates/fast/labreplay` (outil hors workspace) sur autorisation donnée par délégation du
+  propriétaire.
 
 ## 1. État des connaissances à ce jour
 
@@ -99,7 +100,7 @@ de faisabilité `multi_rendement.md` et ses scripts).
   de clé `OFFLOAD` (la séance B a déchargé à la main : `offload_manuel.json`). Sans ce préalable, C0
   aurait 13,2 Gio en local après G1 et G2 et s'arrêterait au plafond de 12 Go dès G2. Donc :
   (1) `bash $R --session "$VQLAB_SESSION" --set OFFLOAD_SSH=… --set 'OFFLOAD_DIR=~/…'` (valeurs
-  fournies par l'orchestrateur, jamais dans le dépôt ni dans un rapport ; « ~ » entre apostrophes) ;
+  données au moment de la séance, jamais dans le dépôt ni dans un rapport ; « ~ » entre apostrophes) ;
   (2) **essai réel** de la chaîne de déchargement avant l'arrivée de l'utilisateur (§ 3.2) ;
   (3) chaque groupe est fermé par `fin` (§ 3.2), qui rend 0 quand chaque étape du groupe est
   rapatriée, contrôlée et **soit déchargée** (étape valide : copie vérifiée, brut local supprimé),
@@ -161,7 +162,7 @@ de faisabilité `multi_rendement.md` et ses scripts).
   (contrôle et analyse exigés quelle que soit l'option, `vqremote.py` l. 870-876 : code 8) ; aucun
   chemin outillé ne copie ce brut. C'est une rafale ratée, mais **ce cas arrête la séance** : `fin`
   le reconnaît (`analyse.log` présent, `check.json` absent) et le nomme avant tout autre essai.
-  Conduite, par l'orchestrateur, sans nouvelle rafale : `lab-run.sh --check-only <étape>` (écrit
+  Conduite, sans nouvelle rafale : `lab-run.sh --check-only <étape>` (écrit
   `check.json`, verdict ÉCHEC « analyse : report.json absent », `check_run.py` l. 426-428) ; copie
   manuelle du dossier d'étape sur la machine de calcul, SHA-256 vérifiés des deux côtés et
   consignés dans `<étape>/copie_manuelle.json` (comme `offload_manuel.json` de la séance B) ; brut
@@ -202,7 +203,7 @@ de faisabilité `multi_rendement.md` et ses scripts).
 - HDR coupé et vérifié (`vorqalux-tx displays`) avant chaque rafale ; PC au repos (aucun lot lourd ni
   compilation pendant une rafale ; drapeau `PAUSE_SEANCE` des workflows).
 - Une pose = une position du téléphone sur le support ; l'utilisateur ne touche pas le téléphone dans
-  une pose ; tout changement de mode passe par le banc adb de l'orchestrateur.
+  une pose ; tout changement de mode passe par le banc adb du poste de conduite.
 - Présence de l'utilisateur visée : ≤ 1 h par séance, dont l'essentiel en début (pose, cadrage, HDR) et
   aux changements de pose.
 - Machine locale : un seul travail lourd à la fois, `cargo -j 6 --offline`, `RAYON_NUM_THREADS=6` ;
@@ -213,8 +214,8 @@ de faisabilité `multi_rendement.md` et ses scripts).
 ## 3. Première séance : C0, calage multi-modes (prête)
 
 Dossier : `D:/dev/VORQALUX/work/lab/seanceC0-20261205/` (`session.env`, `plan_C0.tsv`, hors dépôt). Le
-plan existant est repris tel quel ; les ajouts ci-dessous sont à porter par l'orchestrateur (ce plan
-ne modifie pas le dossier de séance). Une seule pose pour toute la séance.
+plan existant est repris tel quel ; les ajouts ci-dessous sont à porter à la préparation de la séance (ce
+plan ne modifie pas le dossier de séance). Une seule pose pour toute la séance.
 
 ### 3.1 Étapes, volumes, groupes de rapatriement
 
@@ -246,7 +247,7 @@ cumulative du § 2 ; 7,66 Gio au plus pour une ou deux rafales en ÉCHEC d'un m�
 manque, couper dans l'ordre : F-z6b, F-z5, A-a2 (reporté en tête de C1) ; jamais F-r1-c0, F-r6, F-t3,
 F-z3, F-z3b.
 
-Lignes à ajouter à `plan_C0.tsv` par l'orchestrateur (même format que les lignes F-z, séparateur
+Lignes à ajouter à `plan_C0.tsv` à la préparation (même format que les lignes F-z, séparateur
 tabulation ; `frames` = ⌈31 × cadence⌉ + 2 ; `gib` contrôlé par CALC) :
 
 ```
@@ -256,7 +257,7 @@ F-z3b	2	ff1:code=0,hold=8,file=f24m.bin	A	1920x1080	60	-	S	false	31.0	-	1862	3.6
 F-z6b	2	ff1:code=0,hold=8,file=f24m.bin	A	1280x720	60	-	S	false	31.0	-	1862	1.60	1	1	séance C0, ajout ADR 0013 : FF1 code 0 (1/3), tenue 8, f24m.bin, filmé en 1280×720 à 60 i/s (R5)
 ```
 
-### 3.2 Commandes (orchestrateur, Git Bash)
+### 3.2 Commandes (poste de conduite, Git Bash)
 
 Préalable, **avant l'arrivée de l'utilisateur** (aucune rafale ; § 2) :
 
@@ -267,7 +268,7 @@ export VQLAB_SESSION=D:/dev/VORQALUX/work/lab/seanceC0-20261205
 F=D:/dev/VORQALUX/work/ff1/seanceB/f24m.bin
 R=lab/tools/lab-run.sh
 VQR=lab/tools/remote/vqremote.sh
-# (1) déchargement réglé dans le session.env de C0 (valeurs de l'orchestrateur, jamais dans le
+# (1) déchargement réglé dans le session.env de C0 (valeurs données au moment de la séance, jamais dans le
 #     dépôt ; remplacer les <…>, refusés tels quels par --set)
 bash $R --session "$VQLAB_SESSION" --set OFFLOAD_SSH="<commande ssh>" --set 'OFFLOAD_DIR=~/<dossier>'
 grep -c '^OFFLOAD_\(SSH\|DIR\)=' "$VQLAB_SESSION/session.env"             # 2 attendu
@@ -442,7 +443,7 @@ Un code 1 rendu par `cap` **avant** la capture (message « lab-run : … » : pl
 pas une rafale en ÉCHEC et ne laisse aucun `run.json` : `reste`, appelée après chaque `fin` avec
 les étapes du groupe, met de côté le dossier éventuel (`<étape>-avant-capture-HHMMSS`, § 2), la
 signale (« NON FILMÉES »), et l'étape est filmée comme une reprise, avec sa commande d'origine, sous la règle
-cumulative du § 2 ; la liste finale de `--status` est encore comparée par l'orchestrateur aux
+cumulative du § 2 ; la liste finale de `--status` est encore comparée aux
 étapes du § 3.1. La boucle de décodage ci-dessus saute les dossiers sans `run.json`.
 
 Aucune option ne relève ni ne contourne le garde-fou. `--finish … --dry-run` sort avant
@@ -458,7 +459,7 @@ avant le contrôle (l. 476-478), qui décode si `luma.raw` est local et écrit `
 
 ### 3.3 Rôle de l'utilisateur et durée
 
-Poser le téléphone sur le support en paysage, vérifier avec l'orchestrateur que le HDR est coupé,
+Poser le téléphone sur le support en paysage, vérifier au poste de conduite que le HDR est coupé,
 suivre la consigne de cadrage, **ne plus toucher le téléphone jusqu'à la fin** (une seule pose), le
 rebrancher si la liaison décroche. Présence active ≈ 15 min. Séance ≈ 2 h 30 à 3 h 30 : 19 rafales
 (G1 6 + G2 4 + G3 1 + G4 1 + G5 3 + G6 2 + G7 2, CALC `tour2.out` § 5) et le cadrage, sept
@@ -494,7 +495,7 @@ FF1 ne sont **pas** dans cette durée : dix rafales après la séance, ≤ 1 h 4
 - Fichiers : `docs/adr/0013-comparaison-des-architectures-multiresolution.md`, ce plan,
   `docs/reports/data/architectures_plan/`.
 - Action : relecture adverse, commit par chemins précis avant toute analyse de C0 ; mention dans
-  `STATUS.md` par l'orchestrateur.
+  `STATUS.md`.
 - Critère : commit antérieur au premier fichier d'analyse de C0.
 
 ### A1 — Séance C0 (MESURE)
@@ -946,7 +947,7 @@ relecture : R-8.
    l'espacement de types rares (ADR 0012 § 7, tests).
 3. **Registre figé** : `registre_G.json` (G-A et G-C ; fichiers aléatoires de 12 Mio et 512 Kio ;
    SHA-256 ; table T ; liste `--types` de la condition 5 ; configuration de décodage ; fonction de
-   prédiction = `apres_c0_registre.py` à son SHA-256 ; planchers) committé par l'orchestrateur ;
+   prédiction = `apres_c0_registre.py` à son SHA-256 ; planchers) committé ;
    fichiers copiés dans le dossier de séance. Aucune capture physique de FF1-H avant ce commit (D-k3).
 4. **Place sur D:** : aucun déchargement pendant la séance (3,0 à 3,7 Mio/s, C0 § 1.2). Place exigée
    = volume filmé + 2 Gio : priorité 1, 16,97 Gio ; priorité ≤ 2, 20,91 Gio ; tout, 40,72 Gio (CALC).
@@ -1114,3 +1115,116 @@ Numéros : table de l'ADR 0013, Rév. i (constats communs à l'ADR 0013 et au pl
 | 14. Aucune prise de G-R | mineur | G-R en séance suivante, écrit (introduction ; ADR 0013 Rév. d) |
 | 17. Admission non calculable depuis le produit | mineur | chemin écrit : `ff1-run` et `geometrie/`, colonnes ajoutées à `types.csv` (R-4) |
 | ADR 0012, tests (battement caméra / états à 15 i/s) | mineur | plage AE (30, 30) et cadence de capture ≥ cadence d'états (R-1, outil (f)) |
+
+### R-9 Révision datée du 2026-12-06 : décisions D1 à D5, avant le gel du registre (ajout)
+
+Décisions prises le 2026-12-06 par délégation du propriétaire, avant le gel du registre et avant toute
+capture de FF1-H (ADR 0013, D-k3 : datées, motivées, fondées sur la SIMULATION et sur des pièces versées : relecture
+« registre » du lot G0 et republication de l'essai croisé du lot A5). Elles s'AJOUTENT à R-1 à R-8, qui ne
+sont pas réécrits : là où un chiffre de R-1 à R-8 change, la valeur de cette section fait foi. Texte,
+date et raison de chaque décision : `registre_G.json → decisions` (écrit par `geler_registre_G.py`) ;
+note datée de l'ADR 0013 (Rév. j).
+
+1. **D1, clause (a) de D-k2 (R / GMI ≤ 0,80) : GMI AVEC égaliseur.** Elle se juge avec la GMI de la
+   chaîne qui rend le verdict (`vorqalux fast-decode --neighbor-eq`), lue par
+   `ff1-labreplay ff1-run --capture … --file … --txlog … --out … --neighbor-eq` (option nouvelle,
+   type par type d'une capture mêlée ; `types_rejeu.csv`), et non par `ff1-edge`. La GMI sans
+   égaliseur (même commande sans `--neighbor-eq`) est publiée à côté, pour information. Sans GMI avec
+   égaliseur, le type est « non jugeable (a) » et compte 0 (jamais admis par défaut). R-4 : la « GMI
+   par type » de l'admission est celle-là.
+2. **D2, clause (c) : définition « 4 marqueurs » du PRODUIT.** Colonnes « 4 marqueurs » de `types.csv`
+   telles que `vorqalux fast-decode` les calcule (critère par image, sans condition sur les cellules
+   observées). Écart au texte de D-k2 (« vus en entier ») consigné comme décision datée ; lecture plus
+   SÉVÈRE pour l'admission (les blocs perdus des états vus en partie comptent). R-4 : les scripts de
+   `geometrie/` ne servent plus à cette clause (ils restent pour l'échelle médiane).
+3. **D3, contiguïté de D-k7 par RANG : E5' et E5 de même rang.** E5' (640 × 360 de près) et E5
+   (1280 × 720 à double distance) ont la même échelle (0,158) : rang 5 de l'échelle (E1 1, E2 2, E3 3,
+   E4 4, E5' et E5 5, E6 6) ; chacun est jugé contre la contiguïté de E1 à E4 seulement. Un récepteur
+   d'un rang plus faible exige toujours que TOUS les récepteurs filmés des rangs plus forts comptent
+   (texte de D-k7, inchangé). Le bilan publie DEUX lectures de P en types admis : **lecture retenue**
+   (un récepteur du rang compte s'il remplit lui-même D-k7) et **lecture stricte** (le rang ne compte
+   que si TOUS ses récepteurs filmés comptent) ; aucune n'est cachée. Décision prise le 2026-12-06
+   après la SIMULATION au flou 0,4, où E5' refuse c8:0 et E5 l'admet ; l'ordre entre deux récepteurs
+   de même échelle n'était écrit nulle part et deux pièces de la chaîne le tranchaient en sens
+   contraire. (Précision de pièces : E5 n'a pas été filmé dans l'essai croisé ; « E5 l'admet » vient
+   du scénario de TEST de la relecture, résumés fabriqués sur la SIMULATION d'E5' ; E5 en SIMULATION :
+   NOT RUN.) À rang égal (E5' et E5), r_min est le récepteur de plus grand D(r) (lecture prudente :
+   elle ne gonfle jamais P), l'autre récepteur étant publié à côté (précision d'application de D3
+   retenue le 2026-12-06, avant le gel et avant toute capture, par délégation du propriétaire ; voir
+   les précisions d'application ci-dessous).
+4. **D4, GC-E1 à 19 s** (572 images, 4,42 Gio, au lieu de 17 s, 512 images, 3,96 Gio) : 300 blocs de
+   c8:0 attendus avec 18,75 % de marge (CALCUL : 19 × 20 × 5/16 × 3 = 356,25 blocs) au lieu de 6,25 %
+   (318,75). La copie de seconde émission GC-E1b suit (R-5 : « mêmes lignes »). La durée de la fonction
+   figée (`apres_c0_registre.out` § 6 : 17 s) n'est pas réécrite ; le registre porte la durée révisée
+   et la règle de la fonction à côté.
+5. **D5, E5' gardé.** Signal et capture inchangés. Le registre garde la prédiction de sa règle pour E5'
+   (c8:0 admis, HYPOTHÈSE croisée) et note à côté que la SIMULATION au flou 0,4 la contredit (c8:0
+   refusé, 60 / 1 089 blocs perdus sur 4 marqueurs, borne 0,0679 ; admis au flou 0) ; la séance
+   tranchera ; un refus sera publié comme prédiction démentie. E5' n'est pas exigé pour « plage large
+   démontrée » (ADR 0013 Rév. e : E1, E3, E4, et E2 s'il est filmé).
+
+**Ligne de R-5 révisée (D4)** ; elle remplace la ligne GC-E1 du bloc de R-5 (lue ainsi par
+`plan_g.py` et `geler_registre_G.py`) :
+
+```
+GC-E1	1	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	3840x2160	30	-	S	false	19.0	-	572	4.42	1	1	séance G, G-C, E1 : 3840×2160 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+```
+
+**Chiffres qui en dépendent** (CALCUL : `apres_c0_seance.py` rejoué hors dépôt avec 19 s pour GC-E1
+et GC-E1b, même modèle A ; les autres prises ne changent pas) :
+
+| Grandeur | R-1 à R-8 | Révisé (D4) |
+|---|---|---|
+| GC-E1 (R-2, R-5) | 17 s, 512 images, 3,96 Gio | 19 s, 572 images, 4,42 Gio |
+| Groupe 1 (GC-E4, GC-E1) | 5,45 Gio | 5,91 Gio |
+| Groupe 7 (GC-E1b, GC-E3b) | 7,32 Gio | 7,78 Gio (≤ 7,90) |
+| Place exigée (R-1.4), priorité 1 | 16,97 Gio | 17,44 Gio |
+| Place exigée, priorité ≤ 2 | 20,91 Gio | 21,37 Gio |
+| Place exigée, tout | 40,72 Gio | 41,65 Gio |
+| Présence (R-2, modèle A), priorité 1 | 14,97 Gio, 34,5 à 40,7 min | 15,44 Gio, 34,9 à 41,3 min |
+| Présence, priorité ≤ 2 | 18,91 Gio, 51,5 à 59,1 min | 19,37 Gio, 51,9 à 59,7 min |
+| Présence, tout | 38,72 Gio, 106,5 à 122,2 min | 39,65 Gio, 107,4 à 123,4 min |
+| Déchargement (R-4), 1 / ≤ 2 / tout | 69-85 / 87-108 / 179-220 min | 71-88 / 89-110 / 183-226 min |
+| GC-E6 filmée seulement si (mode d'emploi) | ≥ 107 min annoncées | ≥ 108 min annoncées |
+
+Le texte de la décision D4 écrivait « priorité 1 à 17,43 Gio » (16,97 + 0,46, sommes de valeurs
+arrondies) ; le calcul exact donne 15,438 + 2 = 17,44 Gio, valeur retenue partout. La règle d'omission
+(R-2) est inchangée : moins de 60 min annoncées, priorité 1 seulement (34,9 à 41,3 min) ; la priorité
+≤ 2 tient encore sous 60 min à la borne haute (59,7 min).
+
+**Place sur D: et ce qu'il faut libérer.** Relevé du 2026-12-06 (`df -Pk /d`) : 18,1 Gio libres
+(« environ 19 Go » décimaux). À libérer AVANT la séance, au-delà de ce relevé, pour chaque niveau :
+priorité 1 (17,44 Gio) : rien, mais la marge n'est que de 0,7 Gio ; toute construction, tout essai
+ou tout fichier écrit sur D: d'ici la séance peut la faire tomber : la place se relit le jour même
+(`preparer_seance_G.sh` l'affiche et rend 4 si la priorité 1 ne tient pas) ; priorité ≤ 2
+(21,37 Gio) : au moins 3,3 Gio ; tout (41,65 Gio) : au moins 23,6 Gio. Formule : à libérer = place
+exigée − place libre relevée le jour même. Libérer = déplacer des bruts de séances anciennes de D:
+vers E: (copie vérifiée par SHA-256), avec l'accord écrit de l'utilisateur (R-1.4) ; rien n'est
+effacé sans cet accord.
+
+**Autres effets.** R-4 : admission D-k2 par la GMI avec égaliseur (D1) et les colonnes du produit (D2) ;
+P publiée en deux lectures (D3). R-8, constat 7 : « GC-E1 à 17 s » devient 19 s (D4). Rien d'autre ne
+change dans R-1 à R-8 (programmes, échelle, priorités, groupes, ordre de la séance).
+
+**Précisions d'application (relecture adverse du lot G0-bis, 2026-12-06).** Elles ne changent aucune
+des cinq décisions ni aucun seuil ; elles ferment des trous de la chaîne d'analyse relevés avant le
+gel (détail : mode d'emploi de G, § 9 ; `registre_G.json → decisions → precisions_application`).
+
+- D1 : la commande de GMI devient `ff1-run … --neighbor-eq --codes affiche --fast-decode
+  <prise>/dec_eq/rapport`. La GMI ne juge la clause (a) que si `ff1run_eq/verdict.json` atteste que
+  le rejeu est la chaîne du verdict (`exit_code` 0 ou 6, 0 état en désaccord, `fast-decode`
+  identique état par état sur le rapport du verdict) ; sinon toute la prise est « non jugeable (a) ».
+  La colonne jugée est `gmi_cellules_codees_bits` (cellules codées du code affiché, celles que lit
+  le décodeur LDPC) : `gmi_bits` compte aussi le bourrage, sur lequel l'égaliseur est ajusté avec le
+  vrai bit (biais de + 8e-6 à + 6,3e-5 bit, SIMULATION) ; la plus stricte des deux est retenue.
+- D3 : un récepteur FILMÉ dont aucune prise n'est valide compte comme filmé ne comptant pas (D-k7
+  (ii)), jamais comme non filmé ; D(E1) est celui du récepteur de rang 1 avec une prise valide, sinon
+  P est non calculable ; r_min n'est jamais E1 ; dans la conclusion, la clause de plage s'écrit avec
+  les DEUX lectures, même égales, suivies de la phrase de D3. La règle d'égalité de rang, « à rang égal
+  (E5' et E5), r_min est le récepteur de plus grand D(r) (lecture prudente : elle ne gonfle jamais
+  P), l'autre récepteur étant publié à côté », n'était pas écrite dans le texte de la décision D3 :
+  c'est une précision d'application de D3 retenue le 2026-12-06, avant le gel et avant toute
+  capture, par délégation du propriétaire.
+- Registre : il cite R-9 et la Rév. j de l'ADR 0013 parmi les textes qui font foi, inscrit le
+  SHA-256 de leur texte (recalculé par `--verifier`) et sonde le `ff1-labreplay` gelé (`ff1-run
+  --neighbor-eq` doit être accepté).

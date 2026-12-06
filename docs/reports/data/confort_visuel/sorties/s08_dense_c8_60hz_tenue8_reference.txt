@@ -1,0 +1,26 @@
+Caractérisation photométrique (tools/confort_visuel/caracteriser.py 1.1.0)
+Nature : CALCUL sur les valeurs de pixels de la séquence (sRGB supposé) ; aucune mesure de l'écran physique
+Entrée : s08_dense_c8_60hz_tenue8_reference.npy (npy), 1280 × 720, 23 images, couleur : non
+Cadence : 60.0 Hz, mode tenue, 184 rafraîchissements (3.066667 s), tenues observées {'8': 23}
+Géométrie [D4] : image vue en 1024 × 768 (Note 1 des seuils) ; le champ est le tiers de l'image ; champ de 10° = 426 × 240 px ; 0,1° = 4.2625 px
+
+[D10] Luminance globale : moyenne 0.407648, crête à crête 0.012431, profondeur de modulation 0.015243, transitions max sur 1 s 0
+[D11] Luminance locale (8 × 8 zones) : crête à crête max 0.17, transitions max sur 1 s 4
+[D2] Transitions par pixel : 2.393818 Hz en moyenne, 6.847826 Hz au plus ; part des pixels par rafraîchissement (max) 0.337917
+[D4, D5, D6] Surface simultanée max dans un champ : 0.544444 ; transitions de champ max sur 1 s : 8 ; champs en dépassement 411255 / 411255 (pas de balayage 1 px, sous-estimation max due au pas 0.0)
+[D8] Après exception locale : surface simultanée max 0.544444 ; transitions de champ max sur 1 s 8 ; champs en dépassement 411255
+[D8] Fenêtre locale 43 px, 0,1° = 4.2625 px ; part des transitions fines 0.0, équilibrées 0.581575, exemptées 0.0 ; grain médian global (information) 8 px ; exception applicable : False
+[D7] Rouge : entrée en luminance seule (R = V = B) : aucun rouge saturé possible
+[D9] 2.3.2 : part des pixels à plus de trois flashs sur 1 s 0.021736
+[D12] Stabilité : pente de la moyenne 0.000343 /s, écart type 0.003075 ; écran physique NOT RUN
+[D15] CU-12 (a) : 7.173913 changements d'image par seconde, surface changée moyenne 0.333684, variation de moyenne max 0.010347
+[D13] Spectre : dominante 0.326087 Hz ; puissance < 3 Hz 0.674503, 3 à 30 Hz 0.325497, > 30 Hz 0.0
+[D16] Résidu à 0,1° (bloc 4 px) : variation max 1.0, part des blocs à plus de trois flashs sur 1 s 0.021736
+
+Verdicts (lecture outillée, ni certification ni avis médical) :
+  seuil général dépassé sans l'exception : True
+  exception du motif fin applicable (interprétation) : False
+  seuil général dépassé : True
+  seuil rouge dépassé : False
+  plus de trois flashs par seconde quelque part (2.3.2) : True
+  luminance globale lue seule : False

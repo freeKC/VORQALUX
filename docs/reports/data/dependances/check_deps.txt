@@ -1,0 +1,249 @@
+Contrôle des règles de dépendance DEP-1 à DEP-5 (SDK_ARCHITECTURE.md § 5)
+Format : vorqalux-check-deps-1 ; mode : rapport ; règles : DEP-1, DEP-2, DEP-3, DEP-4
+Source du graphe : Cargo.toml (dépendances normales, toutes cibles, sans features)
+
+Paquets du workspace (12) et dépendances normales internes :
+  vorqalux [apps/cli, couche 5] → vq-content, vq-fast, vq-fountain, vq-phy, vq-rx, vq-sched, vq-sim, vq-wire
+  vorqalux-tx [apps/desktop, couche 5] → vq-fast, vq-phy, vq-sched, vq-wire
+  vq-content [crates/content, couche 0] → aucune
+  vq-fast [crates/fast, couche 1] → vq-phy, vq-softfec, vq-wire
+  vq-ffi [crates/ffi, couche 3-4] → vq-content, vq-fast, vq-phy, vq-rx, vq-wire
+  vq-fountain [crates/fountain, couche 0] → aucune
+  vq-phy [crates/phy, couche 1] → vq-wire
+  vq-rx [crates/rx, couche 2] → vq-content, vq-fast, vq-fountain, vq-wire
+  vq-sched [crates/sched, couche 2] → vq-content, vq-fast, vq-fountain, vq-phy, vq-wire
+  vq-sim [crates/sim, couche outil] → aucune
+  vq-softfec [crates/softfec, couche 1] → vq-wire
+  vq-wire [crates/wire, couche 0] → aucune
+
+DEP-1 : violations (4 violation(s), 0 dérogation(s), 1 admis, 0 remarque(s))
+  racine substitution (émission) : vq-sched [crates/sched] : moteur logique d'émission (couche 2), futur cœur de vorqalux-tx (§ 3)
+  racine substitution (émission) : vorqalux-tx [apps/desktop] : porte aujourd'hui le nom de paquet vorqalux-tx et le runtime d'émission (§ 2, § 4) ; gardée tant que le paquet s'appelle vorqalux-tx et qu'aucune façade vorqalux-tx n'existe hors de apps/ (renommage prévu à MIG-1b) ; sortie du périmètre prévue : MIG-1b
+  [admis-DEP-5] vorqalux-tx → vq-rx
+      chemin : vorqalux-tx [dev] → vorqalux → vq-rx
+      note : atteint seulement par une dépendance de développement de la racine
+  [violation] vorqalux-tx → vq-fast
+      chemin : vorqalux-tx → vq-fast
+      chemin : vorqalux-tx → vq-sched → vq-fast ; levé par : MIG-4 (arête crates/sched → crates/fast : vq-sched dépend de vq-ff1 au lieu de vq-fast)
+      levée complète : aucune étape du plan : OUVERT
+      sortie du périmètre prévue : MIG-1b : sortie du périmètre de DEP-1, pas une levée : après le renommage du paquet (MIG-1b), l'application ne joue plus le rôle de racine d'émission et ses dépendances à vq-fast et vq-phy relèvent de DEP-4 (voir ce constat) ; le runtime d'émission reste lié à vq-fast et vq-phy jusqu'à MIG-8c, et l'auto-test au démodulateur P0 au-delà (apps/desktop/src/selftest.rs l. 19)
+  [violation] vorqalux-tx → vq-phy
+      chemin : vorqalux-tx → vq-phy
+      chemin : vorqalux-tx → vq-fast → vq-phy
+      chemin : vorqalux-tx → vq-sched → vq-phy ; levé par : MIG-5 (arête crates/sched → crates/phy : vq-sched dépend de vq-p0 au lieu de vq-phy)
+      chemin : vorqalux-tx → vq-sched → vq-fast → vq-phy ; levé par : MIG-4 (arête crates/sched → crates/fast : vq-sched dépend de vq-ff1 au lieu de vq-fast)
+      levée complète : aucune étape du plan : OUVERT
+      sortie du périmètre prévue : MIG-1b : sortie du périmètre de DEP-1, pas une levée : après le renommage du paquet (MIG-1b), l'application ne joue plus le rôle de racine d'émission et ses dépendances à vq-fast et vq-phy relèvent de DEP-4 (voir ce constat) ; le runtime d'émission reste lié à vq-fast et vq-phy jusqu'à MIG-8c, et l'auto-test au démodulateur P0 au-delà (apps/desktop/src/selftest.rs l. 19)
+  [violation] vq-sched → vq-fast
+      chemin : vq-sched → vq-fast ; levé par : MIG-4 (arête crates/sched → crates/fast : vq-sched dépend de vq-ff1 au lieu de vq-fast)
+      levée complète : (MIG-4)
+  [violation] vq-sched → vq-phy
+      chemin : vq-sched → vq-phy ; levé par : MIG-5 (arête crates/sched → crates/phy : vq-sched dépend de vq-p0 au lieu de vq-phy)
+      chemin : vq-sched → vq-fast → vq-phy ; levé par : MIG-4 (arête crates/sched → crates/fast : vq-sched dépend de vq-ff1 au lieu de vq-fast)
+      levée complète : (MIG-4) et (MIG-5)
+
+DEP-2 : conforme (0 violation(s), 0 dérogation(s), 6 admis, 0 remarque(s))
+  racine substitution (réception) : vq-rx [crates/rx] : moteur logique de réception (couche 2), futur cœur de vorqalux-rx (§ 3)
+  racine substitution (réception) : vq-ffi [crates/ffi] : porte aujourd'hui le runtime de réception (crates/ffi/src/session/**), futur runtime de vorqalux-rx à MIG-7 (§ 4)
+  [admis] vq-ffi → vq-fast
+      chemin : vq-ffi → vq-fast
+      chemin : vq-ffi → vq-rx → vq-fast
+      note : admis par DEP-2 : runtime de réception FF1 de vq-ffi, Ff1Realtime importé par crates/ffi/src/session/fast/mod.rs l. 55, StateDecoded par crates/ffi/src/session/fast/ingest.rs l. 23 ; vq-fast contient aussi le rendu FF1 (crates/fast/src/ff1/render.rs), futur vq-ff1, crate de format admise ; vq-phy contient aussi le modulateur P0, futur vq-p0, crate de format admise
+  [admis] vq-ffi → vq-phy
+      chemin : vq-ffi → vq-phy
+      chemin : vq-ffi → vq-fast → vq-phy
+      chemin : vq-ffi → vq-rx → vq-fast → vq-phy
+      note : admis par DEP-2 : réception P0 de vq-ffi, Demodulator importé par crates/ffi/src/session/mod.rs l. 47 ; vq-fast contient aussi le rendu FF1 (crates/fast/src/ff1/render.rs), futur vq-ff1, crate de format admise ; vq-phy contient aussi le modulateur P0, futur vq-p0, crate de format admise
+  [admis-DEP-5] vq-ffi → vq-sched
+      chemin : vq-ffi [dev] → vq-sched
+      chemin : vq-ffi [dev] → vorqalux → vq-sched
+      note : atteint seulement par une dépendance de développement de la racine
+  [admis] vq-rx → vq-fast
+      chemin : vq-rx → vq-fast
+      note : admis par DEP-2 : sortie du décodeur FF1 StateDecoded importée par crates/rx/src/ff1.rs l. 21 (définie dans crates/fast/src/ff1/decode.rs l. 128) ; le lien vq-rx → vq-fast reste jusqu'à MIG-7 (sortie de Ff1Ingest vers vorqalux-rx) ; vq-fast contient aussi le rendu FF1 (crates/fast/src/ff1/render.rs), futur vq-ff1, crate de format admise ; vq-phy contient aussi le modulateur P0, futur vq-p0, crate de format admise
+  [admis] vq-rx → vq-phy
+      chemin : vq-rx → vq-fast → vq-phy
+      note : admis par DEP-2 : atteint seulement par vq-fast (vq-fast → vq-phy) ; aucun import vq_phy dans crates/rx/src ; vq-fast contient aussi le rendu FF1 (crates/fast/src/ff1/render.rs), futur vq-ff1, crate de format admise ; vq-phy contient aussi le modulateur P0, futur vq-p0, crate de format admise
+  [admis-DEP-5] vq-rx → vq-sched
+      chemin : vq-rx [dev] → vq-sched
+      note : atteint seulement par une dépendance de développement de la racine
+
+DEP-3 : violations (13 violation(s), 3 dérogation(s), 0 admis, 0 remarque(s))
+  paquets : vq-content, vq-fast, vq-fountain, vq-phy, vq-rx, vq-sched, vq-softfec, vq-wire ; 98 fichiers src lus
+  [dérogation] vq-content fils : 1 ligne(s), 1 correspondance(s) ; levée : (MIG-9)
+      crates/content/src/prepare.rs:168
+      vq-content::prepare (thread::scope), dérogation datée jusqu'à MIG-9
+  [violation] vq-content fs : 3 ligne(s), 4 correspondance(s) ; levée : (MIG-9)
+      crates/content/src/d1.rs:288, crates/content/src/prepare.rs:3, crates/content/src/prepare.rs:111
+  [violation] vq-fast dépendance rayon : 1 ligne(s), 1 correspondance(s) ; levée : (MIG-9)
+      crates/fast/Cargo.toml:20
+  [violation] vq-fast fils : 3 ligne(s), 3 correspondance(s) ; levée : (MIG-9)
+      crates/fast/src/ff1/realtime.rs:89, crates/fast/src/ff1/realtime.rs:888, crates/fast/src/ff1/realtime.rs:1213
+  [dérogation] vq-fast horloge : 4 ligne(s), 4 correspondance(s) ; levée : (MIG-9)
+      crates/fast/src/ff1/render.rs:347, crates/fast/src/ff1/render.rs:368, crates/fast/src/ff1/render.rs:380, crates/fast/src/ff1/render.rs:382
+      rendu FF1, futur vq-ff1 (Instant::now, rayon), dérogation datée jusqu'à MIG-9
+  [violation] vq-fast horloge : 34 ligne(s), 34 correspondance(s) ; levée : (MIG-9)
+      crates/fast/src/ff1/decode.rs:309, crates/fast/src/ff1/decode.rs:322, crates/fast/src/ff1/decode.rs:543, crates/fast/src/ff1/decode.rs:549, crates/fast/src/ff1/decode.rs:570, crates/fast/src/ff1/decode.rs:576 (+28)
+  [dérogation] vq-fast rayon : 7 ligne(s), 7 correspondance(s) ; levée : (MIG-9)
+      crates/fast/src/ff1/render.rs:42, crates/fast/src/ff1/render.rs:120, crates/fast/src/ff1/render.rs:234, crates/fast/src/ff1/render.rs:360, crates/fast/src/ff1/render.rs:372, crates/fast/src/ff1/render.rs:373 (+1)
+      rendu FF1, futur vq-ff1 (Instant::now, rayon), dérogation datée jusqu'à MIG-9
+  [violation] vq-fast rayon : 7 ligne(s), 7 correspondance(s) ; levée : (MIG-9)
+      crates/fast/src/ff1/decode.rs:17, crates/fast/src/ff1/decode.rs:170, crates/fast/src/ff1/decode.rs:171, crates/fast/src/par.rs:11, crates/fast/src/par.rs:45, crates/fast/src/par.rs:58 (+1)
+  [violation] vq-phy dépendance rayon : 1 ligne(s), 1 correspondance(s) ; levée : (MIG-9)
+      crates/phy/Cargo.toml:17
+  [exclu-test] vq-phy fs : 8 ligne(s), 8 correspondance(s)
+      crates/phy/src/aruco.rs:83, crates/phy/src/frame/replay.rs:303, crates/phy/src/frame/replay.rs:304, crates/phy/src/frame/replay.rs:311, crates/phy/src/frame/replay.rs:323, crates/phy/src/frame/replay.rs:350 (+2)
+  [violation] vq-phy fs : 3 ligne(s), 3 correspondance(s) ; levée : (MIG-9)
+      crates/phy/src/frame/replay.rs:14, crates/phy/src/frame/replay.rs:81, crates/phy/src/frame/replay.rs:128
+  [violation] vq-phy horloge : 5 ligne(s), 5 correspondance(s) ; levée : (MIG-9)
+      crates/phy/src/demod.rs:485, crates/phy/src/demod.rs:523, crates/phy/src/demod.rs:529, crates/phy/src/demod.rs:579, crates/phy/src/demod.rs:609
+  [violation] vq-phy rayon : 4 ligne(s), 4 correspondance(s) ; levée : (MIG-9)
+      crates/phy/src/demod.rs:37, crates/phy/src/demod.rs:597, crates/phy/src/demod.rs:614, crates/phy/src/demod.rs:625
+  [violation] vq-rx fils : 2 ligne(s), 2 correspondance(s) ; levée : (MIG-9)
+      crates/rx/src/decode.rs:19, crates/rx/src/decode.rs:280
+  [exclu-test] vq-rx fs : 13 ligne(s), 14 correspondance(s)
+      crates/rx/src/commits.rs:342, crates/rx/src/commits.rs:353, crates/rx/src/commits.rs:354, crates/rx/src/commits.rs:388, crates/rx/src/commits.rs:408, crates/rx/src/store.rs:677 (+7)
+  [violation] vq-rx fs : 41 ligne(s), 42 correspondance(s) ; levée : (MIG-9)
+      crates/rx/src/commits.rs:33, crates/rx/src/commits.rs:177, crates/rx/src/commits.rs:201, crates/rx/src/receiver.rs:4, crates/rx/src/receiver.rs:171, crates/rx/src/receiver.rs:174 (+35)
+  [violation] vq-sched fils : 2 ligne(s), 2 correspondance(s) ; levée : (MIG-9)
+      crates/sched/src/pipeline.rs:15, crates/sched/src/pipeline.rs:66
+  [exclu-test] vq-sched fs : 4 ligne(s), 4 correspondance(s)
+      crates/sched/src/fast.rs:1749, crates/sched/src/fast.rs:1760, crates/sched/src/fast.rs:1781, crates/sched/src/fast.rs:2522
+  [violation] vq-sched fs : 2 ligne(s), 2 correspondance(s) ; levée : (MIG-9)
+      crates/sched/src/session.rs:3, crates/sched/src/session.rs:357
+
+DEP-4 : violations (3 violation(s), 4 dérogation(s), 0 admis, 5 remarque(s))
+  non contrôlées (hors Cargo) : apps/android
+  [dérogation] vorqalux → vq-fast
+      chemin : vorqalux → vq-fast
+      levée complète : aucune étape du plan : OUVERT
+      réexamen (pas une levée) : MIG-7
+      note : dérogation transitoire de la CLI de recherche (DEP-4) ; réexamen à MIG-7, où la CLI appelle le runtime de vorqalux-rx ; aucune étape du plan ne retire ses dépendances aux crates de couches 1 et 2 ; échéance de réexamen décidée le 2026-12-06 par délégation du propriétaire, révisable par lui
+      imports directs hors test (fichier:première ligne, lignes) :
+        apps/cli/src/fastdecode.rs:43 (3)
+        apps/cli/src/fastlogical.rs:45 (5)
+        apps/cli/src/fastrealtime.rs:23 (4)
+        apps/cli/src/fastsynth.rs:50 (3)
+        apps/cli/src/fasttypes.rs:42 (3)
+  [dérogation] vorqalux → vq-phy
+      chemin : vorqalux → vq-phy
+      levée complète : aucune étape du plan : OUVERT
+      réexamen (pas une levée) : MIG-7
+      note : dérogation transitoire de la CLI de recherche (DEP-4) ; réexamen à MIG-7, où la CLI appelle le runtime de vorqalux-rx ; aucune étape du plan ne retire ses dépendances aux crates de couches 1 et 2 ; échéance de réexamen décidée le 2026-12-06 par délégation du propriétaire, révisable par lui
+      imports directs hors test (fichier:première ligne, lignes) :
+        apps/cli/src/analyze.rs:40 (7)
+        apps/cli/src/bench.rs:14 (4)
+        apps/cli/src/common.rs:9 (3)
+        apps/cli/src/decode.rs:14 (2)
+        apps/cli/src/emission.rs:23 (2)
+        apps/cli/src/framedir.rs:22 (1)
+        apps/cli/src/inspect.rs:8 (2)
+        apps/cli/src/logical.rs:13 (1)
+        apps/cli/src/optical.rs:5 (3)
+        apps/cli/src/packets.rs:14 (1)
+        apps/cli/src/rxdrive.rs:7 (1)
+        apps/cli/src/screen.rs:4 (2)
+        apps/cli/src/sim.rs:21 (3)
+        apps/cli/src/trace_analysis.rs:31 (1)
+  [dérogation] vorqalux → vq-rx
+      chemin : vorqalux → vq-rx
+      levée complète : aucune étape du plan : OUVERT
+      réexamen (pas une levée) : MIG-7
+      note : dérogation transitoire de la CLI de recherche (DEP-4) ; réexamen à MIG-7, où la CLI appelle le runtime de vorqalux-rx ; aucune étape du plan ne retire ses dépendances aux crates de couches 1 et 2 ; échéance de réexamen décidée le 2026-12-06 par délégation du propriétaire, révisable par lui
+      imports directs hors test (fichier:première ligne, lignes) :
+        apps/cli/src/common.rs:24 (1)
+        apps/cli/src/decode.rs:16 (1)
+        apps/cli/src/emission.rs:25 (1)
+        apps/cli/src/fastdecode.rs:48 (5)
+        apps/cli/src/fastlogical.rs:49 (3)
+        apps/cli/src/fastrealtime.rs:29 (3)
+        apps/cli/src/logical.rs:14 (1)
+        apps/cli/src/optical.rs:8 (1)
+        apps/cli/src/packets.rs:15 (1)
+        apps/cli/src/rxdrive.rs:8 (3)
+        apps/cli/src/sim.rs:24 (1)
+        apps/cli/src/trace.rs:14 (1)
+        apps/cli/src/trace_analysis.rs:32 (1)
+        apps/cli/src/trace_analysis/packet_loss.rs:51 (1)
+  [dérogation] vorqalux → vq-sched
+      chemin : vorqalux → vq-sched
+      levée complète : aucune étape du plan : OUVERT
+      réexamen (pas une levée) : MIG-7
+      note : dérogation transitoire de la CLI de recherche (DEP-4) ; réexamen à MIG-7, où la CLI appelle le runtime de vorqalux-rx ; aucune étape du plan ne retire ses dépendances aux crates de couches 1 et 2 ; échéance de réexamen décidée le 2026-12-06 par délégation du propriétaire, révisable par lui
+      imports directs hors test (fichier:première ligne, lignes) :
+        apps/cli/src/cli.rs:13 (2)
+        apps/cli/src/common.rs:10 (2)
+        apps/cli/src/emission.rs:26 (1)
+        apps/cli/src/export.rs:11 (1)
+        apps/cli/src/fastdecode.rs:50 (1)
+        apps/cli/src/fastlogical.rs:51 (1)
+        apps/cli/src/fastrealtime.rs:31 (1)
+        apps/cli/src/fastsynth.rs:54 (1)
+        apps/cli/src/inspect.rs:10 (2)
+        apps/cli/src/logical.rs:15 (2)
+        apps/cli/src/sim.rs:25 (1)
+  [remarque] vorqalux → vq-content
+      chemin : vorqalux → vq-content
+      note : couche 0 : hors de la liste blanche du critère de vérification (vorqalux-tx, vorqalux-rx, aides de rendu), non interdite par l'énoncé (couches 1 et 2)
+  [remarque] vorqalux → vq-fountain
+      chemin : vorqalux → vq-fountain
+      note : couche 0 : hors de la liste blanche du critère de vérification (vorqalux-tx, vorqalux-rx, aides de rendu), non interdite par l'énoncé (couches 1 et 2)
+  [remarque] vorqalux → vq-sim
+      chemin : vorqalux → vq-sim
+      note : couche outil : hors de la liste blanche du critère de vérification (vorqalux-tx, vorqalux-rx, aides de rendu), non interdite par l'énoncé (couches 1 et 2)
+  [remarque] vorqalux → vq-wire
+      chemin : vorqalux → vq-wire
+      note : couche 0 : hors de la liste blanche du critère de vérification (vorqalux-tx, vorqalux-rx, aides de rendu), non interdite par l'énoncé (couches 1 et 2)
+  [remarque] vorqalux-tx → vq-wire
+      chemin : vorqalux-tx → vq-wire
+      note : couche 0 : hors de la liste blanche du critère de vérification (vorqalux-tx, vorqalux-rx, aides de rendu), non interdite par l'énoncé (couches 1 et 2)
+  [violation] vorqalux-tx → vq-fast
+      chemin : vorqalux-tx → vq-fast
+      levée complète : aucune étape du plan : OUVERT
+      note : aucune étape du plan ne supprime ces arêtes : MIG-8c descend le runtime d'émission (§ 4, 9 modules) dans vorqalux-tx, mais les modules d'interface et les modules mixtes gardent des imports directs (liste « imports » ci-dessous) ; il faudrait en plus migrer ces imports vers vorqalux-tx (étape non numérotée) et scinder les modules mixtes (sans numéro, sauf fast_args à MIG-8a)
+      imports directs hors test (fichier:première ligne, lignes) :
+        apps/desktop/src/fast_args.rs:28 (4) [mixte (types de réglage à MIG-8a, analyse CLI reste)]
+        apps/desktop/src/fast_offscreen.rs:39 (2) [runtime (descend à MIG-8c)]
+        apps/desktop/src/fast_prod.rs:38 (2) [runtime (descend à MIG-8c)]
+  [violation] vorqalux-tx → vq-phy
+      chemin : vorqalux-tx → vq-phy
+      levée complète : aucune étape du plan : OUVERT
+      note : aucune étape du plan ne supprime ces arêtes : MIG-8c descend le runtime d'émission (§ 4, 9 modules) dans vorqalux-tx, mais les modules d'interface et les modules mixtes gardent des imports directs (liste « imports » ci-dessous) ; il faudrait en plus migrer ces imports vers vorqalux-tx (étape non numérotée) et scinder les modules mixtes (sans numéro, sauf fast_args à MIG-8a) ; apps/desktop/src/selftest.rs l. 19 importe vq_phy::demod::Demodulator (réception P0) pour l'auto-test de rendu : l'application gardera un besoin de réception après MIG-8c (voie à choisir : OUVERT)
+      imports directs hors test (fichier:première ligne, lignes) :
+        apps/desktop/src/broadcast.rs:38 (1) [mixte (scission sans numéro d'étape)]
+        apps/desktop/src/cadence.rs:8 (1) [runtime (descend à MIG-8c)]
+        apps/desktop/src/gpu.rs:14 (3) [interface (reste dans l'application)]
+        apps/desktop/src/layout.rs:8 (2) [mixte (scission sans numéro d'étape)]
+        apps/desktop/src/overlay.rs:6 (1) [interface (reste dans l'application)]
+        apps/desktop/src/selftest.rs:19 (4) [interface (reste dans l'application)]
+  [violation] vorqalux-tx → vq-sched
+      chemin : vorqalux-tx → vq-sched
+      levée complète : aucune étape du plan : OUVERT
+      note : aucune étape du plan ne supprime ces arêtes : MIG-8c descend le runtime d'émission (§ 4, 9 modules) dans vorqalux-tx, mais les modules d'interface et les modules mixtes gardent des imports directs (liste « imports » ci-dessous) ; il faudrait en plus migrer ces imports vers vorqalux-tx (étape non numérotée) et scinder les modules mixtes (sans numéro, sauf fast_args à MIG-8a)
+      imports directs hors test (fichier:première ligne, lignes) :
+        apps/desktop/src/app.rs:20 (1) [interface (reste dans l'application)]
+        apps/desktop/src/broadcast.rs:39 (1) [mixte (scission sans numéro d'étape)]
+        apps/desktop/src/cadence.rs:9 (1) [runtime (descend à MIG-8c)]
+        apps/desktop/src/emission.rs:30 (1) [runtime (descend à MIG-8c)]
+        apps/desktop/src/fast_args.rs:30 (1) [mixte (types de réglage à MIG-8a, analyse CLI reste)]
+        apps/desktop/src/fast_offscreen.rs:40 (1) [runtime (descend à MIG-8c)]
+        apps/desktop/src/fast_prod.rs:40 (1) [runtime (descend à MIG-8c)]
+        apps/desktop/src/gui.rs:13 (1) [interface (reste dans l'application)]
+        apps/desktop/src/main.rs:71 (2) [interface (reste dans l'application)]
+        apps/desktop/src/offscreen.rs:15 (1) [runtime (descend à MIG-8c)]
+        apps/desktop/src/prepare.rs:11 (1) [runtime (descend à MIG-8c)]
+        apps/desktop/src/selftest.rs:23 (1) [interface (reste dans l'application)]
+        apps/desktop/src/txlog.rs:27 (1) [runtime (descend à MIG-8c)]
+
+DEP-5 : arêtes internes non normales, ignorées par les règles :
+  [dev] vorqalux-tx → vorqalux
+  [dev] vq-ffi → vorqalux
+  [dev] vq-ffi → vq-sched
+  [dev] vq-ffi → vq-sim
+  [dev] vq-phy → vq-sim
+  [dev] vq-rx → vq-sched
+
+Cargo.lock (version 4) : cohérent avec les Cargo.toml
+Confrontation à cargo tree : non demandée (NOT RUN)
+
+Bilan : 20 violation(s), 7 dérogation(s), 7 lien(s) admis, 5 remarque(s)

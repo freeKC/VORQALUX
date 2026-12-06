@@ -29,6 +29,14 @@ Pannes injectables (état JSON $FAKE_PHONE/state.json, `fake_phone.py ctl clé=v
                     commande CAPTURE (la rafale continue ; `adb reconnect` n'y peut rien)
   view              {"occupancy": 0.95, "offset_y_px": 30, …} : géométrie du canal « typical »
                     remplacée (cadrage simulé, lab-run.sh --cadrage) ; absent : canal typical
+  announced_sizes   liste « LxH » des tailles YUV annoncées : une CAPTURE d'une autre taille est
+                    refusée comme par l'application (« taille … non annoncée ») ; null (défaut) :
+                    toutes admises. S24_SIZES : tailles annoncées par le Galaxy S24+ (probe.json de
+                    la séance 1), 640 × 360 comprise
+  ae_range          plage AE résolue écrite dans stats.json → resolved.ae_range (défaut « [fps,fps] »,
+                    comme l'application quand la plage [fps, fps] est annoncée)
+  touch_on_capture  chemin d'un fichier créé à l'acceptation de la prochaine CAPTURE (puis oublié) :
+                    les tests y accrochent un incident simultané (émetteur qui meurt pendant la prise)
 
 Environnement : FAKE_PHONE (dossier d'état), FAKE_TEMPLATES (modèles de jeux), FAKE_LAB (lab/),
 VQLAB (vqlab.exe). Tout reste local : aucun réseau, aucun appareil.
@@ -49,6 +57,10 @@ DEFAULTS = {
     "capture_seconds": 0.5, "freeze_burst": False, "cut_bytes": None, "seq": 0, "last_command": None,
     "last_result": None, "burst": None, "pending": [], "log": [], "abort_on_lock": "truncate", "fail_match": {},
 }
+# Tailles YUV_420_888 annoncées par le Galaxy S24+ (probe.json de la séance 1, caméra 0).
+S24_SIZES = ["4080x3060", "4000x3000", "4000x2252", "2992x2992", "3840x2160", "4000x1848", "2560x1440", "1920x1440",
+             "2336x1080", "1920x1080", "1920x886", "1440x1080", "1232x1008", "1088x1088", "1280x720", "960x720",
+             "720x480", "640x480", "640x360", "352x288", "320x240", "256x144", "176x144"]
 KNOWN = {"cmd", "req_id", "set", "name", "camera", "size", "width", "height", "fps", "frames", "seconds",
          "exposure_ns", "exposure_us", "iso", "focus", "ois", "vstab", "nr", "edge", "dc", "chroma",
          "warmup_ms", "notes", "preview", "storage", "pool_mib", "force", "overwrite", "template", "cap_mib", "mib",
@@ -215,6 +227,13 @@ def execute(st, c):
             return reject(st, c, name, "espace libre insuffisant")
         if os.path.exists(os.path.join(cap_root(c.get("storage", "internal")), c["set"])):
             return reject(st, c, name, "jeu existant")
+        sizes = st.get("announced_sizes")
+        if sizes is not None and c.get("size", "1920x1080") not in sizes:
+            w, h = c.get("size", "1920x1080").split("x")
+            return reject(st, c, name, f"taille {w}×{h} non annoncée en YUV_420_888 (FAUX téléphone)")
+        if st.get("touch_on_capture"):
+            with open(st.pop("touch_on_capture"), "w", encoding="utf-8") as fh:
+                fh.write("capture acceptée\n")
         st["burst"] = {"set": c["set"], "req_id": c.get("req_id"), "frames": int(c.get("frames", 90)),
                        "t_done": time.time() + st["capture_seconds"], "spec": c, "t0_up": uptime_ns()}
         if st.get("offline_during_burst"):
@@ -288,8 +307,13 @@ def finish_burst(st, abort=None):
         for r in rows:
             r["sensor_timestamp_ns"] = base + (r["sensor_timestamp_ns"] - t0)
             fh.write(json.dumps(r) + "\n")
+    w, h = (int(v) for v in c.get("size", "1920x1080").split("x"))
+    fps = int(float(c.get("fps", "30")))
     stats = {"format": "vqlab-capture-stats-1", "ok": error is None, "error": error, "settings_confirmed": True,
              "req_id": b["req_id"], "finish_reason": reason,
+             # Mode résolu comme l'application (CaptureFormat.kt : plage AE [fps, fps] si annoncée).
+             "resolved": {"camera_id": "0", "width": w, "height": h, "fps": fps,
+                          "ae_range": st.get("ae_range") or f"[{fps},{fps}]", "nature": "FAUX téléphone"},
              "frames": {"written": len(rows), "dropped_total": 0, "pool_drops": 0},
              "thermal_end": {"thermal_status_name": "NONE"}, "nature": "FAUX TÉLÉPHONE (simulation vq-sim)"}
     with open(os.path.join(dest, "stats.json"), "w", encoding="utf-8", newline="\n") as fh:

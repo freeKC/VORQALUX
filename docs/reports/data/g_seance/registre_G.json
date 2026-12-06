@@ -1,0 +1,1765 @@
+{
+ "format": "vorqalux-registre-G-1",
+ "statut": "FIGÉ",
+ "mention": "FIGÉ : committer ce fichier seul, sans autre changement",
+ "date_gel": "2026-12-06T22:30:06",
+ "textes": [
+  "docs/reports/ARCHITECTURES_plan.md, révision après C0 (R-1 à R-8)",
+  "docs/reports/ARCHITECTURES_plan.md R-9 (révision datée du 2026-12-06, décisions D1 à D5 ; fait foi là où elle diverge de R-1 à R-8)",
+  "docs/adr/0013-comparaison-des-architectures-multiresolution.md, révision après C0 (Rév. b, d, e)",
+  "docs/adr/0013-comparaison-des-architectures-multiresolution.md Rév. j (décisions datées du 2026-12-06 ; fait foi là où elle diverge des révisions b à i)",
+  "docs/adr/0012-profil-rapide-binaire-dense-ldpc.md, révision FF1-H, précisions du lot A5",
+  "docs/reports/FF1_A5_types_meles.md § 1"
+ ],
+ "textes_empreintes": {
+  "ARCHITECTURES_plan.md R-9": {
+   "chemin": "docs/reports/ARCHITECTURES_plan.md",
+   "section": "### R-9",
+   "sha256": "5b740aa4193d0eedc5b3008d9a2c7bd8a54e5da33b0e9c0d2746b5307c8eb73f"
+  },
+  "ADR 0013 Rév. j": {
+   "chemin": "docs/adr/0013-comparaison-des-architectures-multiresolution.md",
+   "section": "### Rév. j",
+   "sha256": "80b9957b32b3095b69f7582960422c4dffb34845b81df9cd3f8da0b629e96863"
+  }
+ },
+ "nature": "CALCUL et HYPOTHÈSE croisée (prédictions) ; TEST (table T relue dans vorqalux-tx) ; aucune mesure",
+ "emission": {
+  "ecran": "3200x2000",
+  "rafraichissement_hz": 120,
+  "tenue": 6,
+  "etats_par_s": 20.0,
+  "module_M": 20,
+  "commande": "vorqalux-tx send <fichier> --profile fast --program <program> --hold 6 --module 20 --loop --duration 6000 --display <écran A> --txlog <journal> --report <bilan> (lab/tools/seanceG/emission.py start ; une émission continue par programme, jamais relancée entre deux prises)",
+  "rebouclage_esi_min": {
+   "G-A": 2338,
+   "G-C": 166
+  }
+ },
+ "capture": {
+  "cadence_i_s": 30,
+  "plage_ae": [
+   30,
+   30
+  ],
+  "luminance": "8 bits",
+  "images": "⌈s × 30⌉ + 2",
+  "tenue_a_la_main": true,
+  "cadrage": "lab-run.sh --cadrage --step <étape> dans le mode de la prise (D-k4)"
+ },
+ "fichiers": {
+  "gA_12m.bin": {
+   "programme": "G-A",
+   "octets": 12582912,
+   "chunks": 48,
+   "graine": 18241,
+   "sha256": "fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287"
+  },
+  "gC_512k.bin": {
+   "programme": "G-C",
+   "octets": 524288,
+   "chunks": 2,
+   "graine": 18243,
+   "sha256": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0"
+  }
+ },
+ "fichiers_generateur": "générateur du dépôt (tools/ff1h_croise.sh, étape 1) : random.Random(0xF1C8 ^ graine).randbytes par tranches de 1 Mio (CPython ≥ 3.9)",
+ "programmes": {
+  "G-A": {
+   "description": "prudent, 2 types de 2 px",
+   "program": "c2:3x10,c2:0x6",
+   "p": 16,
+   "fichier": "gA_12m.bin",
+   "types": [
+    {
+     "type": "c2:3",
+     "etats_sur_p": 10,
+     "B": 59,
+     "m": 6,
+     "S": 353,
+     "net_plein_kio_s": 1601.3,
+     "net_d5_kio_s": 1000.8
+    },
+    {
+     "type": "c2:0",
+     "etats_sur_p": 6,
+     "B": 58,
+     "m": 3,
+     "S": 173,
+     "net_plein_kio_s": 784.8,
+     "net_d5_kio_s": 294.3
+    }
+   ],
+   "table_T": [
+    "c2:0",
+    "c2:3",
+    "c2:0",
+    "c2:3",
+    "c2:3",
+    "c2:0",
+    "c2:3",
+    "c2:3",
+    "c2:0",
+    "c2:3",
+    "c2:0",
+    "c2:3",
+    "c2:3",
+    "c2:0",
+    "c2:3",
+    "c2:3"
+   ],
+   "table_T_source": "fonction de référence Python (apres_c0_registre.py, disposition de l'ADR 0012 § 1.2) ; identique à vorqalux-tx send --offscreen (TEST)",
+   "condition_5_types": "c2:0",
+   "condition_5_equivaut": "--types exclude-densest (tous les types sauf le plus dense, plus grand S)",
+   "echelle_visee": [
+    "E1",
+    "E3",
+    "E4"
+   ],
+   "predictions_0_95": {
+    "recepteurs": {
+     "E1": {
+      "rang": 1,
+      "types_admis_predits": [
+       "c2:3",
+       "c2:0"
+      ],
+      "nature": "CALCUL",
+      "D_kio_s": 1295.1,
+      "eta_prog": 0.809,
+      "eta_menu": 0.809,
+      "D_etoile_kio_s": 1601.3,
+      "D_etoile_type": "c2:3",
+      "D_etoile_nature": "CALCUL",
+      "types": [
+       {
+        "type": "c2:3",
+        "etats_sur_p": 10,
+        "px_mode_par_cellule": 1.9,
+        "I": 0.9347,
+        "R": 0.6667,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 1601.3,
+        "apport_kio_s": 1000.8,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       },
+       {
+        "type": "c2:0",
+        "etats_sur_p": 6,
+        "px_mode_par_cellule": 1.9,
+        "I": 0.9347,
+        "R": 0.3333,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 784.8,
+        "apport_kio_s": 294.3,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       }
+      ],
+      "compte_D_k7": true,
+      "compte_D_k7_stricte": true
+     },
+     "E3": {
+      "rang": 3,
+      "types_admis_predits": [
+       "c2:0"
+      ],
+      "nature": "HYPOTHÈSE croisée",
+      "D_kio_s": 294.3,
+      "eta_prog": 0.375,
+      "eta_menu": 0.247,
+      "D_etoile_kio_s": 1193.1,
+      "D_etoile_type": "c2:1",
+      "D_etoile_nature": "HYPOTHÈSE croisée",
+      "types": [
+       {
+        "type": "c2:3",
+        "etats_sur_p": 10,
+        "px_mode_par_cellule": 0.95,
+        "I": 0.6843,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 1601.3,
+        "apport_kio_s": 1000.8,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c2:0",
+        "etats_sur_p": 6,
+        "px_mode_par_cellule": 0.95,
+        "I": 0.6843,
+        "R": 0.3333,
+        "nature": "croisée",
+        "admis_predit": true,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 784.8,
+        "apport_kio_s": 294.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       }
+      ],
+      "compte_D_k7": true,
+      "compte_D_k7_stricte": true
+     },
+     "E4": {
+      "rang": 4,
+      "types_admis_predits": [],
+      "nature": "CALCUL (aucun type admis)",
+      "D_kio_s": 0.0,
+      "eta_prog": 0.0,
+      "eta_menu": 0.0,
+      "D_etoile_kio_s": 349.3,
+      "D_etoile_type": "c3:0",
+      "D_etoile_nature": "HYPOTHÈSE croisée",
+      "types": [
+       {
+        "type": "c2:3",
+        "etats_sur_p": 10,
+        "px_mode_par_cellule": 0.633,
+        "I": 0.0,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 1601.3,
+        "apport_kio_s": 1000.8,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c2:0",
+        "etats_sur_p": 6,
+        "px_mode_par_cellule": 0.633,
+        "I": 0.0,
+        "R": 0.3333,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 784.8,
+        "apport_kio_s": 294.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       }
+      ],
+      "compte_D_k7": false,
+      "compte_D_k7_stricte": false
+     }
+    },
+    "S_pct": 19.1,
+    "P": 4.4,
+    "r_min": "E3",
+    "D_E1_kio_s": 1295.1,
+    "lectures_P": {
+     "retenue": {
+      "P": 4.4,
+      "r_min": "E3",
+      "D_rmin_kio_s": 294.3,
+      "meme_rang_comptent": []
+     },
+     "stricte": {
+      "P": 4.4,
+      "r_min": "E3",
+      "D_rmin_kio_s": 294.3,
+      "meme_rang_comptent": []
+     }
+    },
+    "contiguite": "par rang (décision D3 du 2026-12-06) ; P publiée en lecture retenue ET en lecture stricte"
+   },
+   "vorqalux_tx_hors_ecran": {
+    "plus_robuste": "c2:0",
+    "fenetres": 1,
+    "chunks": 48,
+    "etiquette_session_compteur_0": "8472ff1e78b24bc6",
+    "critere_e_compteur_0": {
+     "fenetres": 1,
+     "avertissements": [],
+     "rapports": {
+      "c2:3": 1.011,
+      "c2:0": 1.007,
+      "tous": 1.014
+     }
+    }
+   }
+  },
+  "G-C": {
+   "description": "plage large, 4 types de 2 à 8 px",
+   "program": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+   "p": 16,
+   "fichier": "gC_512k.bin",
+   "types": [
+    {
+     "type": "c2:3",
+     "etats_sur_p": 4,
+     "B": 59,
+     "m": 6,
+     "S": 353,
+     "net_plein_kio_s": 1601.3,
+     "net_d5_kio_s": 400.3
+    },
+    {
+     "type": "c2:2",
+     "etats_sur_p": 3,
+     "B": 60,
+     "m": 5,
+     "S": 299,
+     "net_plein_kio_s": 1356.4,
+     "net_d5_kio_s": 254.3
+    },
+    {
+     "type": "c4:3",
+     "etats_sur_p": 4,
+     "B": 14,
+     "m": 6,
+     "S": 83,
+     "net_plein_kio_s": 376.5,
+     "net_d5_kio_s": 94.1
+    },
+    {
+     "type": "c8:0",
+     "etats_sur_p": 5,
+     "B": 3,
+     "m": 3,
+     "S": 8,
+     "net_plein_kio_s": 36.3,
+     "net_d5_kio_s": 11.3
+    }
+   ],
+   "table_T": [
+    "c2:2",
+    "c4:3",
+    "c8:0",
+    "c2:3",
+    "c4:3",
+    "c2:2",
+    "c8:0",
+    "c2:3",
+    "c4:3",
+    "c8:0",
+    "c2:2",
+    "c2:3",
+    "c4:3",
+    "c8:0",
+    "c8:0",
+    "c2:3"
+   ],
+   "table_T_source": "fonction de référence Python (apres_c0_registre.py, disposition de l'ADR 0012 § 1.2) ; identique à vorqalux-tx send --offscreen (TEST)",
+   "condition_5_types": "c2:2,c4:3,c8:0",
+   "condition_5_equivaut": "--types exclude-densest (tous les types sauf le plus dense, plus grand S)",
+   "echelle_visee": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5'",
+    "E5",
+    "E6"
+   ],
+   "predictions_0_95": {
+    "recepteurs": {
+     "E1": {
+      "rang": 1,
+      "types_admis_predits": [
+       "c2:3",
+       "c2:2",
+       "c4:3",
+       "c8:0"
+      ],
+      "nature": "CALCUL",
+      "D_kio_s": 760.1,
+      "eta_prog": 0.475,
+      "eta_menu": 0.475,
+      "D_etoile_kio_s": 1601.3,
+      "D_etoile_type": "c2:3",
+      "D_etoile_nature": "CALCUL",
+      "types": [
+       {
+        "type": "c2:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 1.9,
+        "I": 0.9347,
+        "R": 0.6667,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 1601.3,
+        "apport_kio_s": 400.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       },
+       {
+        "type": "c2:2",
+        "etats_sur_p": 3,
+        "px_mode_par_cellule": 1.9,
+        "I": 0.9347,
+        "R": 0.5714,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 1356.4,
+        "apport_kio_s": 254.3,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       },
+       {
+        "type": "c4:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 3.8,
+        "I": 0.9998,
+        "R": 0.6667,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 376.5,
+        "apport_kio_s": 94.1,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       },
+       {
+        "type": "c8:0",
+        "etats_sur_p": 5,
+        "px_mode_par_cellule": 7.6,
+        "I": 1.0,
+        "R": 0.3333,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 36.3,
+        "apport_kio_s": 11.3,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       }
+      ],
+      "compte_D_k7": true,
+      "compte_D_k7_stricte": true
+     },
+     "E2": {
+      "rang": 2,
+      "types_admis_predits": [
+       "c2:2",
+       "c4:3",
+       "c8:0"
+      ],
+      "nature": "CALCUL",
+      "D_kio_s": 359.8,
+      "eta_prog": 0.265,
+      "eta_menu": 0.265,
+      "D_etoile_kio_s": 1356.4,
+      "D_etoile_type": "c2:2",
+      "D_etoile_nature": "CALCUL",
+      "types": [
+       {
+        "type": "c2:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 1.267,
+        "I": 0.8081,
+        "R": 0.6667,
+        "nature": "même cellule",
+        "admis_predit": false,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 1601.3,
+        "apport_kio_s": 400.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c2:2",
+        "etats_sur_p": 3,
+        "px_mode_par_cellule": 1.267,
+        "I": 0.8081,
+        "R": 0.5714,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 1356.4,
+        "apport_kio_s": 254.3,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": false,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       },
+       {
+        "type": "c4:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 2.533,
+        "I": 0.9994,
+        "R": 0.6667,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 376.5,
+        "apport_kio_s": 94.1,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       },
+       {
+        "type": "c8:0",
+        "etats_sur_p": 5,
+        "px_mode_par_cellule": 5.067,
+        "I": 1.0,
+        "R": 0.3333,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 36.3,
+        "apport_kio_s": 11.3,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       }
+      ],
+      "compte_D_k7": true,
+      "compte_D_k7_stricte": true
+     },
+     "E3": {
+      "rang": 3,
+      "types_admis_predits": [
+       "c4:3",
+       "c8:0"
+      ],
+      "nature": "CALCUL",
+      "D_kio_s": 105.5,
+      "eta_prog": 0.28,
+      "eta_menu": 0.088,
+      "D_etoile_kio_s": 1193.1,
+      "D_etoile_type": "c2:1",
+      "D_etoile_nature": "HYPOTHÈSE croisée",
+      "types": [
+       {
+        "type": "c2:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 0.95,
+        "I": 0.6843,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 1601.3,
+        "apport_kio_s": 400.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c2:2",
+        "etats_sur_p": 3,
+        "px_mode_par_cellule": 0.95,
+        "I": 0.6843,
+        "R": 0.5714,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 1356.4,
+        "apport_kio_s": 254.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": true
+        }
+       },
+       {
+        "type": "c4:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 1.9,
+        "I": 0.9849,
+        "R": 0.6667,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 376.5,
+        "apport_kio_s": 94.1,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       },
+       {
+        "type": "c8:0",
+        "etats_sur_p": 5,
+        "px_mode_par_cellule": 3.8,
+        "I": 1.0,
+        "R": 0.3333,
+        "nature": "même cellule",
+        "admis_predit": true,
+        "etiquette": "CALCUL (règle unique, même cellule)",
+        "net_plein_kio_s": 36.3,
+        "apport_kio_s": 11.3,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       }
+      ],
+      "compte_D_k7": true,
+      "compte_D_k7_stricte": true
+     },
+     "E4": {
+      "rang": 4,
+      "types_admis_predits": [
+       "c8:0"
+      ],
+      "nature": "HYPOTHÈSE croisée",
+      "D_kio_s": 11.3,
+      "eta_prog": 0.312,
+      "eta_menu": 0.032,
+      "D_etoile_kio_s": 349.3,
+      "D_etoile_type": "c3:0",
+      "D_etoile_nature": "HYPOTHÈSE croisée",
+      "types": [
+       {
+        "type": "c2:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 0.633,
+        "I": 0.0,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 1601.3,
+        "apport_kio_s": 400.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c2:2",
+        "etats_sur_p": 3,
+        "px_mode_par_cellule": 0.633,
+        "I": 0.0,
+        "R": 0.5714,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 1356.4,
+        "apport_kio_s": 254.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c4:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 1.267,
+        "I": 0.8016,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 376.5,
+        "apport_kio_s": 94.1,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": true
+        }
+       },
+       {
+        "type": "c8:0",
+        "etats_sur_p": 5,
+        "px_mode_par_cellule": 2.533,
+        "I": 0.9998,
+        "R": 0.3333,
+        "nature": "croisée",
+        "admis_predit": true,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 36.3,
+        "apport_kio_s": 11.3,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       }
+      ],
+      "compte_D_k7": true,
+      "compte_D_k7_stricte": true
+     },
+     "E5'": {
+      "rang": 5,
+      "types_admis_predits": [
+       "c8:0"
+      ],
+      "nature": "HYPOTHÈSE croisée",
+      "D_kio_s": 11.3,
+      "eta_prog": 0.312,
+      "eta_menu": 0.147,
+      "D_etoile_kio_s": 77.1,
+      "D_etoile_type": "c6:0",
+      "D_etoile_nature": "HYPOTHÈSE croisée",
+      "types": [
+       {
+        "type": "c2:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 0.317,
+        "I": 0.0,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 1601.3,
+        "apport_kio_s": 400.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c2:2",
+        "etats_sur_p": 3,
+        "px_mode_par_cellule": 0.317,
+        "I": 0.0,
+        "R": 0.5714,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 1356.4,
+        "apport_kio_s": 254.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c4:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 0.633,
+        "I": 0.0,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 376.5,
+        "apport_kio_s": 94.1,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c8:0",
+        "etats_sur_p": 5,
+        "px_mode_par_cellule": 1.267,
+        "I": 0.5736,
+        "R": 0.3333,
+        "nature": "croisée",
+        "admis_predit": true,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 36.3,
+        "apport_kio_s": 11.3,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       }
+      ],
+      "note_D5": "SIMULATION (essai croisé republié par le lot G0, docs/reports/data/ff1_A5/GC_bilan.txt) : au flou 0,4, c8:0 REFUSÉ en E5' (60 / 1 089 blocs perdus sur 4 marqueurs, borne de Clopper-Pearson 0,0679 > 2 %) ; admis au flou 0 (0 / 1 089) : la SIMULATION contredit la prédiction au flou 0,4 ; la séance tranchera ; un refus sera publié comme prédiction DÉMENTIE ; E5' n'est pas exigé pour « plage large démontrée » (décision D5 du 2026-12-06)",
+      "compte_D_k7": true,
+      "compte_D_k7_stricte": true
+     },
+     "E5": {
+      "rang": 5,
+      "types_admis_predits": [
+       "c8:0"
+      ],
+      "nature": "HYPOTHÈSE croisée",
+      "D_kio_s": 11.3,
+      "eta_prog": 0.312,
+      "eta_menu": 0.147,
+      "D_etoile_kio_s": 77.1,
+      "D_etoile_type": "c6:0",
+      "D_etoile_nature": "HYPOTHÈSE croisée",
+      "types": [
+       {
+        "type": "c2:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 0.317,
+        "I": 0.0,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 1601.3,
+        "apport_kio_s": 400.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c2:2",
+        "etats_sur_p": 3,
+        "px_mode_par_cellule": 0.317,
+        "I": 0.0,
+        "R": 0.5714,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 1356.4,
+        "apport_kio_s": 254.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c4:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 0.633,
+        "I": 0.0,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 376.5,
+        "apport_kio_s": 94.1,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c8:0",
+        "etats_sur_p": 5,
+        "px_mode_par_cellule": 1.267,
+        "I": 0.5736,
+        "R": 0.3333,
+        "nature": "croisée",
+        "admis_predit": true,
+        "etiquette": "HYPOTHÈSE croisée",
+        "net_plein_kio_s": 36.3,
+        "apport_kio_s": 11.3,
+        "variantes": {
+         "prudente": true,
+         "sans_egaliseur": true,
+         "cadrage_0_93": true,
+         "cadrage_0_97": true
+        }
+       }
+      ],
+      "compte_D_k7": true,
+      "compte_D_k7_stricte": true
+     },
+     "E6": {
+      "rang": 6,
+      "types_admis_predits": [],
+      "nature": "CALCUL (marqueurs < 10 px)",
+      "D_kio_s": 0.0,
+      "eta_prog": 0.0,
+      "eta_menu": 0.0,
+      "D_etoile_kio_s": 0.0,
+      "D_etoile_type": null,
+      "D_etoile_nature": null,
+      "types": [
+       {
+        "type": "c2:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 0.158,
+        "I": 0.0,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "CALCUL (marqueurs < 10 px : rien de synchronisé à M = 20)",
+        "net_plein_kio_s": 1601.3,
+        "apport_kio_s": 400.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c2:2",
+        "etats_sur_p": 3,
+        "px_mode_par_cellule": 0.158,
+        "I": 0.0,
+        "R": 0.5714,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "CALCUL (marqueurs < 10 px : rien de synchronisé à M = 20)",
+        "net_plein_kio_s": 1356.4,
+        "apport_kio_s": 254.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c4:3",
+        "etats_sur_p": 4,
+        "px_mode_par_cellule": 0.317,
+        "I": 0.0,
+        "R": 0.6667,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "CALCUL (marqueurs < 10 px : rien de synchronisé à M = 20)",
+        "net_plein_kio_s": 376.5,
+        "apport_kio_s": 94.1,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       },
+       {
+        "type": "c8:0",
+        "etats_sur_p": 5,
+        "px_mode_par_cellule": 0.633,
+        "I": 0.0,
+        "R": 0.3333,
+        "nature": "croisée",
+        "admis_predit": false,
+        "etiquette": "CALCUL (marqueurs < 10 px : rien de synchronisé à M = 20)",
+        "net_plein_kio_s": 36.3,
+        "apport_kio_s": 11.3,
+        "variantes": {
+         "prudente": false,
+         "sans_egaliseur": false,
+         "cadrage_0_93": false,
+         "cadrage_0_97": false
+        }
+       }
+      ],
+      "compte_D_k7": false,
+      "compte_D_k7_stricte": false
+     }
+    },
+    "S_pct": 52.5,
+    "P": 67.0,
+    "r_min": "E5",
+    "D_E1_kio_s": 760.1,
+    "lectures_P": {
+     "retenue": {
+      "P": 67.0,
+      "r_min": "E5",
+      "D_rmin_kio_s": 11.3,
+      "meme_rang_comptent": [
+       "E5'"
+      ]
+     },
+     "stricte": {
+      "P": 67.0,
+      "r_min": "E5",
+      "D_rmin_kio_s": 11.3,
+      "meme_rang_comptent": [
+       "E5'"
+      ]
+     }
+    },
+    "contiguite": "par rang (décision D3 du 2026-12-06) ; P publiée en lecture retenue ET en lecture stricte"
+   },
+   "vorqalux_tx_hors_ecran": {
+    "plus_robuste": "c8:0",
+    "fenetres": 1,
+    "chunks": 2,
+    "etiquette_session_compteur_0": "aa4f48cb76caa397",
+    "critere_e_compteur_0": {
+     "fenetres": 1,
+     "avertissements": [],
+     "rapports": {
+      "c2:3": 1.031,
+      "c2:2": 0.983,
+      "c4:3": 1.02,
+      "c8:0": 1.002,
+      "tous": 1.061
+     }
+    }
+   }
+  }
+ },
+ "echelle_recepteurs": [
+  {
+   "recepteur": "E1",
+   "etape": "E1",
+   "rang": 1,
+   "mode": "3840x2160",
+   "distance_relative": 1,
+   "distance": "de près",
+   "description": "4K de près",
+   "s_mode_0_95": 0.95,
+   "fenetre_eq4k": [
+    0.93,
+    0.97
+   ],
+   "marqueurs_px_0_95": 114.0,
+   "durees_rafale_s": {
+    "G-A": 13,
+    "G-C": 19
+   }
+  },
+  {
+   "recepteur": "E2",
+   "etape": "E2",
+   "rang": 2,
+   "mode": "2560x1440",
+   "distance_relative": 1,
+   "distance": "de près",
+   "description": "1440p de près",
+   "s_mode_0_95": 0.6333,
+   "fenetre_eq4k": [
+    0.93,
+    0.97
+   ],
+   "marqueurs_px_0_95": 76.0,
+   "durees_rafale_s": {
+    "G-C": 20
+   }
+  },
+  {
+   "recepteur": "E3",
+   "etape": "E3",
+   "rang": 3,
+   "mode": "1920x1080",
+   "distance_relative": 1,
+   "distance": "de près",
+   "description": "1080p de près",
+   "s_mode_0_95": 0.475,
+   "fenetre_eq4k": [
+    0.93,
+    0.97
+   ],
+   "marqueurs_px_0_95": 57.0,
+   "durees_rafale_s": {
+    "G-A": 54,
+    "G-C": 58
+   }
+  },
+  {
+   "recepteur": "E4",
+   "etape": "E4",
+   "rang": 4,
+   "mode": "1280x720",
+   "distance_relative": 1,
+   "distance": "de près",
+   "description": "720p de près",
+   "s_mode_0_95": 0.3167,
+   "fenetre_eq4k": [
+    0.93,
+    0.97
+   ],
+   "marqueurs_px_0_95": 38.0,
+   "durees_rafale_s": {
+    "G-A": 20,
+    "G-C": 58
+   }
+  },
+  {
+   "recepteur": "E5'",
+   "etape": "E5p",
+   "rang": 5,
+   "mode": "640x360",
+   "distance_relative": 1,
+   "distance": "de près",
+   "description": "640 × 360 de près (mode direct)",
+   "s_mode_0_95": 0.1583,
+   "fenetre_eq4k": [
+    0.93,
+    0.97
+   ],
+   "marqueurs_px_0_95": 19.0,
+   "durees_rafale_s": {
+    "G-C": 58
+   }
+  },
+  {
+   "recepteur": "E5",
+   "etape": "E5",
+   "rang": 5,
+   "mode": "1280x720",
+   "distance_relative": 2,
+   "distance": "double distance",
+   "description": "720p à double distance (HYPOTHÈSE de distance)",
+   "s_mode_0_95": 0.1583,
+   "fenetre_eq4k": [
+    0.465,
+    0.485
+   ],
+   "marqueurs_px_0_95": 19.0,
+   "durees_rafale_s": {
+    "G-C": 58
+   }
+  },
+  {
+   "recepteur": "E6",
+   "etape": "E6",
+   "rang": 6,
+   "mode": "640x360",
+   "distance_relative": 2,
+   "distance": "double distance",
+   "description": "640 × 360 à double distance (le plus loin visé)",
+   "s_mode_0_95": 0.0792,
+   "fenetre_eq4k": [
+    0.465,
+    0.485
+   ],
+   "marqueurs_px_0_95": 9.5,
+   "durees_rafale_s": {
+    "G-C": 20
+   }
+  }
+ ],
+ "distance_de_pres": "non fixée en cm : la fenêtre d'échelle fait foi (cadrage) ; défaut des outils 32 cm (lab-run.sh, preparer_seance) ; distance relevée à chaque prise (--distance-cm)",
+ "rafales": [
+  {
+   "etape": "GC-E4",
+   "priorite": 1,
+   "groupe": 1,
+   "campagne": "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin",
+   "mode": "1280x720",
+   "secondes": 58.0,
+   "images": 1742,
+   "gio": 1.5,
+   "programme": "G-C",
+   "recepteur": "E4",
+   "distance_relative": 1,
+   "duree_fonction_s": 58
+  },
+  {
+   "etape": "GC-E1",
+   "priorite": 1,
+   "groupe": 1,
+   "campagne": "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin",
+   "mode": "3840x2160",
+   "secondes": 19.0,
+   "images": 572,
+   "gio": 4.42,
+   "programme": "G-C",
+   "recepteur": "E1",
+   "distance_relative": 1,
+   "duree_fonction_s": 17,
+   "duree_retenue_s": 19,
+   "revision": "décision D4 du 2026-12-06 (ARCHITECTURES_plan.md R-9) : 19 s au lieu des 17 s de la fonction figée"
+  },
+  {
+   "etape": "GC-E3",
+   "priorite": 1,
+   "groupe": 2,
+   "campagne": "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin",
+   "mode": "1920x1080",
+   "secondes": 58.0,
+   "images": 1742,
+   "gio": 3.36,
+   "programme": "G-C",
+   "recepteur": "E3",
+   "distance_relative": 1,
+   "duree_fonction_s": 58
+  },
+  {
+   "etape": "GC-E5p",
+   "priorite": 2,
+   "groupe": 2,
+   "campagne": "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin",
+   "mode": "640x360",
+   "secondes": 58.0,
+   "images": 1742,
+   "gio": 0.37,
+   "programme": "G-C",
+   "recepteur": "E5'",
+   "distance_relative": 1,
+   "duree_fonction_s": 58
+  },
+  {
+   "etape": "GC-E5",
+   "priorite": 2,
+   "groupe": 2,
+   "campagne": "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin",
+   "mode": "1280x720",
+   "secondes": 58.0,
+   "images": 1742,
+   "gio": 1.5,
+   "programme": "G-C",
+   "recepteur": "E5",
+   "distance_relative": 2,
+   "duree_fonction_s": 58
+  },
+  {
+   "etape": "GC-E2",
+   "priorite": 2,
+   "groupe": 3,
+   "campagne": "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin",
+   "mode": "2560x1440",
+   "secondes": 20.0,
+   "images": 602,
+   "gio": 2.07,
+   "programme": "G-C",
+   "recepteur": "E2",
+   "distance_relative": 1,
+   "duree_fonction_s": 20
+  },
+  {
+   "etape": "GC-E6",
+   "priorite": 3,
+   "groupe": 3,
+   "campagne": "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin",
+   "mode": "640x360",
+   "secondes": 20.0,
+   "images": 602,
+   "gio": 0.13,
+   "programme": "G-C",
+   "recepteur": "E6",
+   "distance_relative": 2,
+   "duree_fonction_s": 20
+  },
+  {
+   "etape": "GA-E1",
+   "priorite": 1,
+   "groupe": 4,
+   "campagne": "ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin",
+   "mode": "3840x2160",
+   "secondes": 13.0,
+   "images": 392,
+   "gio": 3.03,
+   "programme": "G-A",
+   "recepteur": "E1",
+   "distance_relative": 1,
+   "duree_fonction_s": 13
+  },
+  {
+   "etape": "GA-E3",
+   "priorite": 1,
+   "groupe": 4,
+   "campagne": "ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin",
+   "mode": "1920x1080",
+   "secondes": 54.0,
+   "images": 1622,
+   "gio": 3.13,
+   "programme": "G-A",
+   "recepteur": "E3",
+   "distance_relative": 1,
+   "duree_fonction_s": 54
+  },
+  {
+   "etape": "GA-E4",
+   "priorite": 3,
+   "groupe": 4,
+   "campagne": "ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin",
+   "mode": "1280x720",
+   "secondes": 20.0,
+   "images": 602,
+   "gio": 0.52,
+   "programme": "G-A",
+   "recepteur": "E4",
+   "distance_relative": 1,
+   "duree_fonction_s": 20
+  },
+  {
+   "etape": "GA-E1b",
+   "priorite": 3,
+   "groupe": 5,
+   "campagne": "ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin",
+   "mode": "3840x2160",
+   "secondes": 13.0,
+   "images": 392,
+   "gio": 3.03,
+   "programme": "G-A",
+   "recepteur": "E1",
+   "distance_relative": 1,
+   "duree_fonction_s": 13
+  },
+  {
+   "etape": "GA-E3b",
+   "priorite": 3,
+   "groupe": 5,
+   "campagne": "ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin",
+   "mode": "1920x1080",
+   "secondes": 54.0,
+   "images": 1622,
+   "gio": 3.13,
+   "programme": "G-A",
+   "recepteur": "E3",
+   "distance_relative": 1,
+   "duree_fonction_s": 54
+  },
+  {
+   "etape": "GT-r3",
+   "priorite": 3,
+   "groupe": 6,
+   "campagne": "ff1:code=3,hold=6,file=gA_12m.bin",
+   "mode": "3840x2160",
+   "secondes": 13.0,
+   "images": 392,
+   "gio": 3.03,
+   "programme": "témoin FF1 à un code",
+   "recepteur": null
+  },
+  {
+   "etape": "GT-t0",
+   "priorite": 3,
+   "groupe": 6,
+   "campagne": "ff1:code=0,hold=6,file=gA_12m.bin",
+   "mode": "1920x1080",
+   "secondes": 20.0,
+   "images": 602,
+   "gio": 1.16,
+   "programme": "témoin FF1 à un code",
+   "recepteur": null
+  },
+  {
+   "etape": "GC-E1b",
+   "priorite": 3,
+   "groupe": 7,
+   "campagne": "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin",
+   "mode": "3840x2160",
+   "secondes": 19.0,
+   "images": 572,
+   "gio": 4.42,
+   "programme": "G-C",
+   "recepteur": "E1",
+   "distance_relative": 1,
+   "duree_fonction_s": 17,
+   "duree_retenue_s": 19,
+   "revision": "décision D4 du 2026-12-06 (ARCHITECTURES_plan.md R-9) : 19 s au lieu des 17 s de la fonction figée"
+  },
+  {
+   "etape": "GC-E3b",
+   "priorite": 3,
+   "groupe": 7,
+   "campagne": "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin",
+   "mode": "1920x1080",
+   "secondes": 58.0,
+   "images": 1742,
+   "gio": 3.36,
+   "programme": "G-C",
+   "recepteur": "E3",
+   "distance_relative": 1,
+   "duree_fonction_s": 58
+  },
+  {
+   "etape": "GC-E4b",
+   "priorite": 3,
+   "groupe": 8,
+   "campagne": "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin",
+   "mode": "1280x720",
+   "secondes": 58.0,
+   "images": 1742,
+   "gio": 1.5,
+   "programme": "G-C",
+   "recepteur": "E4",
+   "distance_relative": 1,
+   "duree_fonction_s": 58
+  }
+ ],
+ "groupes": [
+  {
+   "groupe": 1,
+   "quoi": "émission G-C",
+   "etapes": [
+    "GC-E4",
+    "GC-E1"
+   ],
+   "gio": 5.91
+  },
+  {
+   "groupe": 2,
+   "quoi": "émission G-C",
+   "etapes": [
+    "GC-E3",
+    "GC-E5p",
+    "GC-E5"
+   ],
+   "gio": 5.23
+  },
+  {
+   "groupe": 3,
+   "quoi": "émission G-C",
+   "etapes": [
+    "GC-E2",
+    "GC-E6"
+   ],
+   "gio": 2.2
+  },
+  {
+   "groupe": 4,
+   "quoi": "émission G-A",
+   "etapes": [
+    "GA-E1",
+    "GA-E3",
+    "GA-E4"
+   ],
+   "gio": 6.68
+  },
+  {
+   "groupe": 5,
+   "quoi": "seconde émission G-A (réplication)",
+   "etapes": [
+    "GA-E1b",
+    "GA-E3b"
+   ],
+   "gio": 6.16
+  },
+  {
+   "groupe": 6,
+   "quoi": "témoin FF1 à un code (émetteur relancé à chaque prise, --ff1)",
+   "etapes": [
+    "GT-r3",
+    "GT-t0"
+   ],
+   "gio": 4.19
+  },
+  {
+   "groupe": 7,
+   "quoi": "seconde émission G-C (réplication)",
+   "etapes": [
+    "GC-E1b",
+    "GC-E3b"
+   ],
+   "gio": 7.78
+  },
+  {
+   "groupe": 8,
+   "quoi": "seconde émission G-C (réplication)",
+   "etapes": [
+    "GC-E4b"
+   ],
+   "gio": 1.5
+  }
+ ],
+ "place_exigee_gio": {
+  "priorite_1": 17.44,
+  "priorite_le_2": 21.37,
+  "tout": 41.65
+ },
+ "decodage": {
+  "verdict": "vorqalux fast-decode --capture <prise> --out <d> --expect-sha256 <SHA> --neighbor-eq",
+  "publie": "vorqalux fast-decode --capture <prise> --out <d> --expect-sha256 <SHA> (sans égaliseur)",
+  "condition_5": "vorqalux fast-decode --capture <prise 1920x1080> --out <d> --expect-sha256 <SHA> --neighbor-eq --types exclude-densest (G-A : c2:0 ; G-C : c2:2,c4:3,c8:0)",
+  "gmi_par_type": "ff1-labreplay ff1-run --capture <prise> --file <fichier> --txlog <extrait du journal> --out <d>/ff1run_eq --neighbor-eq --codes affiche --fast-decode <d>/dec_eq/rapport : GMI par type AVEC égaliseur, colonne gmi_cellules_codees_bits de types_rejeu.csv, celle de la clause (a) (décision D1) ; recevable seulement si <d>/ff1run_eq/verdict.json porte egaliseur = oui, exit_code 0 ou 6, agreement.states_disagree = 0, fast_decode.neighbor_eq vrai et identical = compared > 0 (rapport <d>/dec_eq/rapport) ; sinon « non jugeable (a) »",
+  "gmi_par_type_publiee": "ff1-labreplay ff1-run --capture <prise> --file <fichier> --txlog <extrait du journal> --out <d>/ff1run --codes affiche : GMI du PRODUIT, sans égaliseur, publiée à côté pour information (D1)",
+  "net_etoile_E1": "ff1-labreplay ff1-run --capture <prise E1> --file <fichier> --txlog <extrait du journal> --out <d> --codes tous : NET*(E1) et S (rejeu en coset des états de 2 px ; NOT RUN sur une capture mêlée)",
+  "echelle_mediane": "docs/reports/data/c0_calage/geometrie/ (geometrie.py, copie figée de la séance) : échelle médiane, étendue, vitesse du centre ; la prédiction s'applique à l'échelle médiane MESURÉE (application à une prise FF1-H : NOT RUN)",
+  "bilan": "tools/ff1h_croise_bilan.py (copie figée de la séance : gel-<commit>/bilan/) sur la disposition écrite par analyse_G.py (première prise valide de chaque récepteur, rang de l'échelle : E5' et E5 de même rang, D3 ; clause (a) sur ff1run_eq, D1 ; P en lecture retenue et en lecture stricte)",
+  "a_froid": "chaque prise décodée seule, par les binaires figés de ce registre"
+ },
+ "admission_D_k2": {
+  "regle": "C3 (ADR 0013, Rév. b et c)",
+  "a": "R / GMI ≤ 0,80, GMI du type lue par le rejeu en coset ff1-run (colonne type) AVEC égaliseur (ff1-run --neighbor-eq, décision D1 du 2026-12-06) ; GMI avec égaliseur absente : « non jugeable (a) », compte 0, jamais admis par défaut ; GMI sans égaliseur publiée à côté",
+  "a_colonne": "ff1run_eq/types_rejeu.csv → gmi_cellules_codees_bits (cellules codées du code affiché, bourrage exclu ; gmi_bits, toutes cellules, publiée à côté) ; précision d'application de D1 (relecture du lot G0-bis)",
+  "a_recevabilite": "ff1run_eq/verdict.json : egaliseur = oui ; exit_code 0 ou 6 ; agreement.states_disagree = 0 ; fast_decode.neighbor_eq vrai ; fast_decode.identical = fast_decode.compared > 0 ; fast_decode.rapport = <d>/dec_eq/rapport ; sinon tous les types de la prise « non jugeable (a) », motif publié (relecture du lot G0-bis)",
+  "b_c_source": "pertes et colonnes « 4 marqueurs » : types.csv du verdict (dec_eq/rapport), jamais types_rejeu.csv (blocs des seuls états évalués)",
+  "b": "NET D5 publiable sur toute la capture : ε_D5 ≤ 10 % (un état affiché jamais observé compte ses B blocs)",
+  "c": "borne haute unilatérale de Clopper-Pearson à 95 % des pertes sur les états vus en entier sur 4 marqueurs ≤ 2 %, sur au moins 300 blocs ; sous 300 blocs : non jugeable, compte 0",
+  "c_definition_operationnelle": "décision D2 du 2026-12-06 : colonnes « 4 marqueurs » de types.csv telles que le produit (vorqalux fast-decode, binaire de ce registre) les calcule (résumé : blocks_4_markers, lost_4_markers ; état décodé dont toutes les observations viennent d'images à 4 marqueurs : critère par image, SANS condition sur les cellules observées) ; écart au texte « vus en entier » consigné comme décision datée ; lecture plus sévère pour l'admission (les blocs perdus des états vus en partie comptent)"
+ },
+ "planchers_D_k7": {
+  "D_min_kio_s": 10.67,
+  "eta_min": 0.25,
+  "F_min_chunks": 2,
+  "contiguite": "par RANG (décision D3 du 2026-12-06) : tous les récepteurs filmés des rangs plus forts comptent ; E5' et E5 de même rang (5), chacun jugé contre la contiguïté de E1 à E4 seulement",
+  "rangs": {
+   "E1": 1,
+   "E2": 2,
+   "E3": 3,
+   "E4": 4,
+   "E5'": 5,
+   "E5": 5,
+   "E6": 6
+  },
+  "lectures_P": {
+   "retenue": "un récepteur du rang compte s'il remplit lui-même D-k7",
+   "stricte": "le rang ne compte que si TOUS ses récepteurs filmés comptent",
+   "r_min_a_rang_egal": "à rang égal (E5' et E5), r_min est le récepteur de plus grand D(r) (lecture prudente : elle ne gonfle jamais P), l'autre récepteur étant publié à côté ; précision d'application de D3 (lot G0-bis, non écrite dans le texte de la décision D3) retenue le 2026-12-06, avant le gel et avant toute capture, par délégation du propriétaire",
+   "filmes_sans_prise_valide": "comptent comme filmés ne comptant pas, dans les deux lectures ; jamais retirés comme non filmés",
+   "E1": "D(E1) du récepteur de rang 1 présent avec une prise valide, sinon P non calculable ; r_min jamais E1",
+   "publication": "les deux lectures, toujours, dans le bilan texte et JSON, et dans la conclusion (critere_G_complements → conclusion_clause_P_D3)",
+   "phrase_D3": "décision prise le 2026-12-06 après la SIMULATION au flou 0,4, où E5' refuse c8:0 et E5 l'admet ; l'ordre entre deux récepteurs de même échelle n'était écrit nulle part et deux pièces de la chaîne le tranchaient en sens contraire",
+   "precision": "précision de pièces : E5 n'a pas été filmé dans l'essai croisé du lot A5 ; « E5 l'admet » vient du scénario de TEST de la relecture du lot G0 (résumés fabriqués sur la SIMULATION d'E5') ; E5 en SIMULATION : NOT RUN"
+  },
+  "P": "D(E1) / D(r_min)",
+  "S": "1 − D(E1) / NET*(E1), NET*(E1) par le rejeu en coset de la prise E1 (meilleur code de 2 px admis)",
+  "publies_avec_P": "D(r_min), F, écran 3200 × 2000, η_r et η_r^menu de chaque récepteur"
+ },
+ "regle_prediction": {
+  "fonction": "docs/reports/data/architectures_plan/apres_c0_registre.py",
+  "sha256": "a3ba0a6cf5b7f70303c07dfe9fea69ecb4eea1694209ee880c4af11c089da406",
+  "sortie_versee_sha256": "e638e5ecb4ebad112a3708df573fd198b90067293d1301d14a58c1718884e17f",
+  "sortie_reproduite": true,
+  "texte": "règle UNIQUE (docstring) : interpolation entre points de même cellule, HYPOTHÈSE croisée hors du domaine ; code admis si R ≤ 0,80 × I ; appliquée APRÈS la séance à l'échelle MÉDIANE MESURÉE de chaque prise ; par type « tenue » (ensemble admis = prédit), « dépassée » (un de plus), « démentie » (un de moins) ; prédictions croisées confrontées à part ; D(r) prédit = Σ NET D5 plein temps des types prédits × part × cadence mesurée / 20"
+ },
+ "plan": {
+  "chemin": "lab/campaigns/seanceG/plan_G.tsv",
+  "sha256": "8cbbe8d363b70a8ba52cb29e6f2042c193a2d4979851afb4f96c317a93cc017b",
+  "lignes_R5": "identiques au bloc R-5 du plan révisé par R-9 (ligne GC-E1, D4) (contrôlé)"
+ },
+ "critere_G": [
+  {
+   "point": 1,
+   "texte": "journal de l'émetteur : une session, une étiquette, un programme, aucun redémarrage ni commande entre la première et la dernière prise de l'émission"
+  },
+  {
+   "point": 2,
+   "texte": "première prise valide (contrôle non ÉCHEC) en 3840 × 2160 et première en 1920 × 1080 de l'émission : fichier reconstruit, SHA-256 du registre, décodage à froid"
+  },
+  {
+   "point": 3,
+   "texte": "définition linéaire du mode faible ≤ moitié de celle du fort (1920 face à 3840)"
+  },
+  {
+   "point": 4,
+   "texte": "débit du mode faible ≤ moitié de celui du fort : débit de fichier pour G-A (deux durées > 5 s) ; D(r) en NET D5 pour G-C"
+  },
+  {
+   "point": 5,
+   "texte": "prise 1920 × 1080 redécodée avec --types exclude-densest : fichier reconstruit dans la durée de la prise"
+  },
+  {
+   "point": "G répliqué",
+   "texte": "seconde émission du même programme, relancée et déclarée, points 1 à 5 ; reprise « -bis » en nouvelle émission : l'autre mode refilmé"
+  },
+  {
+   "point": "plage large démontrée (G-C)",
+   "texte": "G démontré pour G-C, et E1, E3, E4 comptent (D-k7 : contiguïté, D ≥ 10,67 Kio/s, η ≥ 0,25, F ≥ 2 chunks) ; E2 aussi s'il est filmé"
+  }
+ ],
+ "critere_G_complements": {
+  "debit_fichier_G_A": {
+   "regle": "ADR 0013 Rév. e : débit de fichier (G-A) prédit dans la fourchette [NET D5 ; brut efficace] des types admis, à la cadence d'états mesurée",
+   "lecture_brut_efficace": "NET D5 × 1,10 (réserve ε = 10 % non retirée ; 0,998 de manifeste gardé : « débit brut × 0,998 » de l'ADR 0012, L6) — LECTURE du gel, à confirmer",
+   "fourchette_kio_s_0_95": {
+    "E1": [
+     1295.1,
+     1424.6
+    ],
+    "E3": [
+     294.3,
+     323.7
+    ]
+   }
+  },
+  "echecs": [
+   "une condition du critère manque (« non démontré », condition nommée)",
+   "le mode faible ne reconstruit qu'avec le type dense",
+   "émetteur relancé ou touché dans une émission",
+   "mode, programme ou fichier différent du registre"
+  ],
+  "par_prise": "par type : blocs, pertes, ε_D5, borne de Clopper-Pearson, admission D-k2, NET D5 ; SHA-256 ou « non reconstruit » ; échelle médiane, étendue, vitesse du centre",
+  "conclusion_imposee": "« G démontré hors ligne : un appareil (Galaxy S24+), tenu à la main, deux modes de capture (3840 × 2160 et 1920 × 1080) filmés en séquence, décodage hors ligne sur PC, sur une même émission ; signal FF1-H : programme périodique de N types (cellule, code) en partage du temps, fixé avant l'émission, une seule session et une seule étiquette ; sans retour ni changement de programme », suivie de « répliqué » ou « non répliqué », puis, pour G-C, de « plage dynamique P = … (NET D5, CALCUL sur décodages mesurés) de 3840 × 2160 de près à … ; D(r_min) = … ; F = … ; écran 3200 × 2000 ; η par récepteur … ; coût au plus fort S = … » ou de « plage large non démontrée : … » ; pour G-C, deux chunks n'exercent la reconstruction par fragments qu'au minimum ; jamais « deux récepteurs », « simultanés », « temps réel » ni « validation finale »",
+  "source": "ADR 0013, Rév. e (texte qui fait foi)",
+  "conclusion_clause_P_D3": {
+   "regle": "application de la décision D3 du 2026-12-06 (« aucune des deux lectures n'est cachée »), écrite le 2026-12-06 (lot G0-bis) : dans la conclusion imposée, la clause « plage dynamique P = … » s'écrit « P = X (lecture retenue, r_min = …, D(r_min) = …) ; P = Y (lecture stricte, r_min = …, D(r_min) = …) », suivie de la phrase de D3, MÊME QUAND X = Y ; une lecture non calculable s'écrit « non calculable » avec sa raison",
+   "gabarit": "plage dynamique P = {P_retenue} (lecture retenue, r_min = {r_min_retenue}, D(r_min) = {D_retenue} Kio/s) ; P = {P_stricte} (lecture stricte, r_min = {r_min_stricte}, D(r_min) = {D_stricte} Kio/s) (NET D5, CALCUL sur décodages mesurés) ; décision prise le 2026-12-06 après la SIMULATION au flou 0,4, où E5' refuse c8:0 et E5 l'admet ; l'ordre entre deux récepteurs de même échelle n'était écrit nulle part et deux pièces de la chaîne le tranchaient en sens contraire",
+   "date": "2026-12-06"
+  }
+ },
+ "decisions": [
+  {
+   "cle": "gmi_clause_a",
+   "nom": "D1",
+   "question": "D-k2 (a) : R / GMI ≤ 0,80 avec QUELLE GMI ? La prédiction et le verdict utilisent l'égaliseur (--neighbor-eq) ; la seule commande figée (ff1-run --codes affiche) donne la GMI du produit, sans égaliseur (C0 § 6 : celle de l'égaliseur vient de ff1-edge).",
+   "options": {
+    "egaliseur": "GMI avec égaliseur, cohérente avec le verdict et la prédiction (c2:3 admis en E1 à 0,95 seulement avec l'égaliseur) ; mesurée par ff1-labreplay ff1-run --neighbor-eq (option ajoutée à ff1-run, type par type d'une capture mêlée), et non par ff1-edge",
+    "produit": "GMI du produit (ff1-run --codes affiche, figée) ; prédictions à recalculer avec cfg = « produit » et publiées : à 4K à la main, GMI produit 0,7842 à 0,9114 (seuil du code 3 : 0,8333), c2:3 peut être refusé en E1 : D(E1) 760,1 → 359,8 Kio/s, P 67,0 → 31,8 (CALCUL de la relecture)"
+   },
+   "choix": "egaliseur",
+   "date": "2026-12-06",
+   "raison": "la clause mesure la marge du code face au canal vu par le décodeur ; juger avec une autre chaîne que celle du verdict serait incohérent",
+   "application": "clause (a) de D-k2 jugée avec la GMI de la chaîne qui rend le verdict (récepteur du produit AVEC son égaliseur à voisinage, celui de « vorqalux fast-decode --neighbor-eq »), mesurée par « ff1-labreplay ff1-run --capture … --file … --txlog … --out … --neighbor-eq » (option nouvelle ; ff1-run traite déjà chaque type d'une capture mêlée), et non par ff1-edge ; la GMI sans égaliseur (même commande sans --neighbor-eq) est publiée à côté, pour information ; GMI avec égaliseur absente : type « non jugeable (a) », compte 0, jamais admis par défaut",
+   "precisions_application": [
+    "commande : « ff1-run … --neighbor-eq --codes affiche --fast-decode <d>/dec_eq/rapport » (comparaison état par état au rapport fast-decode du VERDICT)",
+    "recevabilité : la GMI ne juge la clause (a) que si ff1run_eq/verdict.json atteste la concordance : egaliseur = oui, exit_code 0 ou 6, agreement.states_disagree = 0, fast_decode.neighbor_eq vrai, identical = compared > 0, rapport = <d>/dec_eq/rapport ; sinon tous les types de la prise sont « non jugeable (a) » (compte 0), motif publié (ff1-run écrit types_rejeu.csv même au code 4)",
+    "colonne : gmi_cellules_codees_bits (cellules CODÉES du code affiché, celles que lit le décodeur LDPC) ; gmi_bits compte aussi le bourrage, sur lequel l'égaliseur et l'étalonnage sont ajustés avec le vrai bit (biais positif de 8e-6 à 6,3e-5 bit en SIMULATION) ; règle la plus stricte des deux",
+    "pertes par type des clauses (b) et (c) : types.csv du verdict (dec_eq/rapport), jamais types_rejeu.csv (dont les blocs ne comptent que les états évalués)"
+   ]
+  },
+  {
+   "cle": "definition_4_marqueurs",
+   "nom": "D2",
+   "question": "D-k2 (c) : « états vus EN ENTIER sur 4 marqueurs » ; les colonnes « 4 marqueurs » de types.csv ne posent aucune condition sur les cellules observées.",
+   "options": {
+    "produit": "colonnes de types.csv telles quelles (vorqalux fast-decode figé) ; écart au texte de D-k2 consigné comme décision datée (D-k3) ; SIMULATION : 356 des 363 états c8:0 vus en partie en 640 × 360",
+    "en_entier": "états vus en entier (outil à écrire et éprouver avant le gel, NOT RUN) ; en E1, G-C ne montre que 318 blocs de c8:0 en 17 s : c8:0 peut tomber sous 300 blocs, « non jugeable », D(E1) − 11,3 Kio/s"
+   },
+   "choix": "produit",
+   "date": "2026-12-06",
+   "raison": "outil existant et figé ; lecture PLUS SÉVÈRE pour l'admission (les blocs perdus des états vus en partie comptent)",
+   "application": "clause (c) jugée sur les colonnes « 4 marqueurs » de types.csv telles que le produit les calcule (blocks_4_markers, lost_4_markers du résumé de fast-decode : critère par image, sans condition sur les cellules observées) ; l'écart au texte de D-k2 (« vus en entier ») est consigné comme décision datée"
+  },
+  {
+   "cle": "ordre_E5p_E5",
+   "nom": "D3",
+   "question": "Contiguïté de D-k7 : E5' (640 × 360 de près) et E5 (1280 × 720 à double distance) ont la même échelle (0,1583) ; dans quel ordre ?",
+   "options": {
+    "registre": "E5' avant E5 (ordre de la fonction de prédiction figée et de echelle_recepteurs ; appliqué par tools/ff1h_croise_bilan.py) : si E5' ne compte pas, E5 ne compte pas ; SIMULATION au flou 0,4 : P admise 7,2 (r_min E4)",
+    "meme_rang": "E5' et E5 de même rang, chacun jugé contre E1 à E4 seulement (bilan à adapter AVANT le gel) ; même SIMULATION : P admise 67,3 (r_min E5) si E5 admet c8:0"
+   },
+   "choix": "meme_rang",
+   "date": "2026-12-06",
+   "raison": "décision prise le 2026-12-06 après la SIMULATION au flou 0,4, où E5' refuse c8:0 et E5 l'admet ; l'ordre entre deux récepteurs de même échelle n'était écrit nulle part et deux pièces de la chaîne le tranchaient en sens contraire",
+   "application": "E5' (640 × 360 de près) et E5 (1280 × 720 à double distance) ont la même échelle : même rang, chacun jugé contre la contiguïté de E1 à E4 seulement ; deux lectures de P en types admis, publiées toutes deux : lecture RETENUE (un récepteur du rang compte s'il remplit lui-même D-k7) et lecture STRICTE (le rang ne compte que si TOUS ses récepteurs filmés comptent) ; un récepteur d'un rang plus faible exige toujours que tous les récepteurs filmés des rangs plus forts comptent (D-k7 inchangé) ; à rang égal (E5' et E5), r_min est le récepteur de plus grand D(r) (lecture prudente : elle ne gonfle jamais P), l'autre récepteur étant publié à côté (précision d'application de D3 retenue le 2026-12-06, avant le gel et avant toute capture, par délégation du propriétaire)",
+   "precision": "précision de pièces : E5 n'a pas été filmé dans l'essai croisé du lot A5 ; « E5 l'admet » vient du scénario de TEST de la relecture du lot G0 (résumés fabriqués sur la SIMULATION d'E5') ; E5 en SIMULATION : NOT RUN",
+   "precisions_application": [
+    "un récepteur FILMÉ dont aucune prise n'est valide (contrôle ÉCHEC ou non contrôlé, aucune reprise valide) entre au bilan comme filmé ne comptant pas, dans les deux lectures (D-k7 (ii)) ; jamais retiré comme non filmé",
+    "à rang égal (E5' et E5), r_min est le récepteur de plus grand D(r) (lecture prudente : elle ne gonfle jamais P), l'autre récepteur étant publié à côté ; elle s'applique quand deux récepteurs du rang le plus faible qui compte comptent tous deux ; à égalité de D, le dernier dans l'ordre de l'échelle : précision d'application de D3 (ajoutée par le lot G0-bis, non écrite dans le texte de la décision D3) retenue le 2026-12-06, avant le gel et avant toute capture, par délégation du propriétaire",
+    "D(E1) est celui du récepteur de rang 1 présent avec une prise valide ; r_min n'est jamais E1 ; sinon P est « non calculable »",
+    "conclusion : la clause P s'écrit avec les DEUX lectures, même égales (critere_G_complements → conclusion_clause_P_D3)"
+   ]
+  },
+  {
+   "cle": "duree_GC_E1",
+   "nom": "D4",
+   "question": "GC-E1 (17 s) ne laisse que 6 % de marge au-dessus des 300 blocs de c8:0 de D-k2 (c) (CALCUL : 17 × 20 × 5/16 × 3 = 318,75 ; SIMULATION : 318).",
+   "options": {
+    "17": "garder 17 s (R-5) et écrire d'avance que c8:0 peut être « non jugeable » en E1 (19 blocs exclus suffisent), sans effet sur le comptage d'E1 (D(E1) − 11,3 Kio/s)",
+    "19": "19 s : 572 images, + 0,46 Gio, groupe 1 à 5,91 Gio, priorité 1 à 17,43 Gio ; R-5, plan_G.tsv et contrôles du gel à réviser (révision datée du plan)"
+   },
+   "choix": "19",
+   "date": "2026-12-06",
+   "raison": "17 s ne laissait que 6,25 % de marge au-dessus des 300 blocs de c8:0 exigés par D-k2 (c) (CALCUL 318,75) ; 19 s en laissent 18,75 % (356,25)",
+   "application": "GC-E1 (et sa copie de seconde émission GC-E1b) à 19 s, 572 images, 4,42 Gio : révision datée du plan (R-5 révisée par R-9) ; groupe 1 à 5,91 Gio, groupe 7 à 7,78 Gio ; place exigée priorité 1 17,44 Gio (le texte de la décision écrivait 17,43 : somme de valeurs arrondies 16,97 + 0,46 ; calcul exact 15,438 + 2), ≤ 2 21,37 Gio, tout 41,65 Gio ; la durée de la fonction figée (17 s, apres_c0_registre.out § 6) n'est pas réécrite"
+  },
+  {
+   "cle": "type_admis_E5p",
+   "nom": "D5",
+   "question": "E5' (640 × 360, GC-E5p) : en SIMULATION, c8:0 est REFUSÉ au flou 0,4 (60 / 1 089 blocs, borne 0,0679) et admis au flou 0 (republication du lot G0).",
+   "options": {
+    "garder": "registre inchangé ; E5' n'est pas exigé pour « plage large démontrée » (E1, E3, E4) ; un refus est une prédiction « démentie », publiée",
+    "60_ips_E5p": "GC-E5p filmée à 60 i/s : 0,75 Gio au lieu de 0,37, priorité ≤ 2 à 21,28 Gio (> place libre de D:) ; écart à R-1.2 (f) (plage AE (30, 30)) et outil à changer ; NOT RUN en SIMULATION",
+    "tenue_8_GC": "tenue 8 pour G-C : c8:0x7 (11,91 Kio/s) ou x8 (13,61) pour tenir D ≥ 10,67 ; programme changé, SIMULATION entière à refaire ; NOT RUN",
+    "ajout_c6_0": "ajouter c6:0 (prédit admis en E5', HYPOTHÈSE croisée, I = 0,485) ; cellule plus petite que 8 px ; NOT RUN"
+   },
+   "choix": "garder",
+   "date": "2026-12-06",
+   "raison": "signal et capture inchangés : la prédiction de la règle est gardée et confrontée en séance ; un refus sera publié comme prédiction démentie",
+   "application": "le registre garde la prédiction de sa règle pour E5' (c8:0 admis, HYPOTHÈSE croisée) et note à côté que la SIMULATION au flou 0,4 la contredit (c8:0 refusé, 60 / 1 089 blocs perdus sur 4 marqueurs, borne 0,0679 ; admis au flou 0) ; la séance tranchera ; E5' n'est pas exigé pour « plage large démontrée »"
+  }
+ ],
+ "decisions_nature": "décisions prises le 2026-12-06 par délégation du propriétaire, avant le gel du registre et avant toute capture de FF1-H (ADR 0013 D-k3 ; ARCHITECTURES_plan.md R-9 ; ADR 0013 Rév. j)",
+ "binaires": {
+  "vorqalux.exe": {
+   "sha256": "eb40b4445e3cfacb60e1c18404e84536068f465806d9fdea9e32a3b184d5d90a",
+   "octets": 6740992,
+   "version": "vorqalux 0.1.0",
+   "chemin_gel": "D:/dev/VORQALUX/.target/main/release/vorqalux.exe"
+  },
+  "vorqalux-tx.exe": {
+   "sha256": "8b5e8010f1a72bab5314ead97405127719f17aacbbaee6169ad35b8e735a9346",
+   "octets": 14130688,
+   "version": "vorqalux-tx 0.2.1",
+   "chemin_gel": "D:/dev/VORQALUX/.target/main/release/vorqalux-tx.exe"
+  },
+  "ff1-labreplay.exe": {
+   "sha256": "ec1f1ae4395f35bddc41ad8fe12f8cd360a922cbf8159c0b34a6e957d0f7f3a0",
+   "octets": 4743168,
+   "version": null,
+   "chemin_gel": "D:/dev/VORQALUX/.target/ff1-labreplay/release/ff1-labreplay.exe",
+   "ff1_run_neighbor_eq": {
+    "present": true,
+    "nature": "TEST",
+    "sonde": "ff1-run --neighbor-eq sans --capture : « … exigés » attendu, jamais « option inconnue »"
+   }
+  }
+ },
+ "git": {
+  "chemins_suivis": [
+   "Cargo.toml",
+   "Cargo.lock",
+   "crates",
+   "apps/cli",
+   "apps/desktop",
+   "lab/tools",
+   "lab/campaigns/seanceG",
+   "docs/reports/data/architectures_plan/apres_c0_registre.py",
+   "docs/reports/data/g_seance",
+   "tools/ff1h_croise_bilan.py",
+   "docs/reports/data/c0_calage/geometrie"
+  ],
+  "commit_base": "2886173f0ec73e5d58aafa5db1fee172f6b15a6f",
+  "arbre_propre": true,
+  "fichiers_modifies_ou_nouveaux": 0,
+  "empreinte_sources": "f5dbbe71fc76be81c4e66ecfc8254833a44b284943f81b7248f4da00bdb9c070",
+  "fichiers_suivis": 452,
+  "regle": "empreinte_sources = SHA-256 des lignes « <SHA-256 du contenu>  <chemin> » (ordre des chemins) de git ls-files -co --exclude-standard sur les chemins suivis, registre_G.json exclu ; commit attendu : commit_base, ancêtre de HEAD, sur un arbre propre (gel définitif)"
+ }
+}

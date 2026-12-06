@@ -2,8 +2,8 @@
 
 Date : 2026-12-05 — Statut : proposé par le workflow de conception (trois propositions, trois
 juges, deux travaux d'appui, synthèse), corrigé après cinq relectures adverses (tours 1 à 5),
-simplifié par la décision D-j de l'orchestrateur (accumulation entre états sortie des critères) et
-clos par lui au tour 6 (quatre derniers constats ; section « Corrections après relecture » à la
+simplifié par la décision D-j, prise par délégation du propriétaire (accumulation entre états sortie
+des critères), et clos au tour 6 (quatre derniers constats ; section « Corrections après relecture » à la
 fin). **À committer avant l'analyse de toute donnée de
 la séance C0** : c'est l'enregistrement préalable des critères, des règles d'équité et des
 prédictions. Rien n'est implémenté. Plan opérationnel : `docs/reports/ARCHITECTURES_plan.md`.
@@ -1022,8 +1022,8 @@ persistés par le magasin du récepteur, variante G-R (D10), `fast-decode --resu
 
 ## Corrections après relecture
 
-Cinq relectures adverses le même jour (tours 1 à 5) ; décisions de l'orchestrateur D-a à D-i (tours
-1 à 4) et D-j (tour 5) ; calculs refaits dans CALC. Aucun constat n'a été réfuté ; quatre preuves
+Cinq relectures adverses le même jour (tours 1 à 5) ; décisions D-a à D-i (tours 1 à 4)
+et D-j (tour 5), prises par délégation du propriétaire ; calculs refaits dans CALC. Aucun constat n'a été réfuté ; quatre preuves
 ou corrections proposées ont été rectifiées (2-5 : 1 081,1 Kio/s et non « ≈ 897 » ; 2-7 : essai sur
 le cadrage de la séance B, faute d'`offload.json` ailleurs ; 3-1 : contrôle final de `fin` sur la
 séance entière ; 4-3 : `--check-only` ne rend pas l'étape éligible). « Remplacé par D-j » : la
@@ -1083,7 +1083,7 @@ hors dépôt, outils remplacés par des bouchons. (v) Une rafale du labo dont l'
 encore la séance tant qu'un lot outil ne la rend pas éligible à `--include-failed`. (vi) P20 suppose
 que la perte ≤ 0,1 % suit le critère R / GMI et, pour 1/4 et 1/6, un NET proportionnel au rendement.
 
-**Tour 6 (orchestrateur, sans nouvelle relecture).** La vérification du tour 5 a laissé un constat
+**Tour 6 (par délégation du propriétaire, sans nouvelle relecture).** La vérification du tour 5 a laissé un constat
 important et trois mineurs, traités directement :
 
 | Constat | Gravité | Suite donnée (lieu) |
@@ -1093,7 +1093,7 @@ important et trois mineurs, traités directement :
 | 6-3. Dans G2, l'arrêt de la première boucle n'empêchait pas la seconde | mineur | Les deux boucles sont enchaînées par un drapeau (plan § 3.2) |
 | 6-4. Durée de rapatriement entre captures donnée pour R3 seulement | mineur | « 5,4 à 10,8 min (R3), 4,8 à 9,6 min (R2) » (plan § 5.6) |
 
-Points que l'orchestrateur laisse OUVERTS, à reprendre à la révision d'après C0 (lot A16) : la branche (ii) de K4 lit R2 sur des rafales à tenue 8 pour un signal émis à tenue 6 ; (7a) et (7b) gardent 4 états de valeurs souples de base, déclarés comme cadence lente et non comme accumulation ; une rafale du labo dont l'analyse échoue arrête encore la séance ; les fonctions de conduite de séance du plan n'ont tourné que sur des séances factices.
+Points laissés OUVERTS au tour 6, à reprendre à la révision d'après C0 (lot A16) : la branche (ii) de K4 lit R2 sur des rafales à tenue 8 pour un signal émis à tenue 6 ; (7a) et (7b) gardent 4 états de valeurs souples de base, déclarés comme cadence lente et non comme accumulation ; une rafale du labo dont l'analyse échoue arrête encore la séance ; les fonctions de conduite de séance du plan n'ont tourné que sur des séances factices.
 
 ## Révision après C0 (2026-12-05)
 
@@ -1173,7 +1173,7 @@ type, période p ∈ {16, 32, 64}, disposition par la règle de l'ADR 0012 § 1.
 dérogation écrite au critère « registre committé avant tout code du lot A5 ». (b) Le registre
 provisoire est UNIQUE (Rév. d) : un seul `registre_G.json`, une seule échelle de récepteurs, une
 seule règle de prédiction, communs avec l'ADR 0012 ; il est committé avec cette révision et figé
-(SHA-256 des fichiers et du registre) par l'orchestrateur avant la séance. Aucune capture physique
+(SHA-256 des fichiers et du registre) avant la séance. Aucune capture physique
 de FF1-H n'a lieu avant le gel. Toute modification du registre après le commit provisoire est datée,
 motivée, et ne s'appuie que sur la SIMULATION ou sur des pièces déjà versées. (c) La séance G filme
 chaque programme à la main sur l'échelle de récepteurs du registre (plan, révision après C0, R-2) ;
@@ -1250,7 +1250,7 @@ croît quand la part du type robuste baisse : à la relecture, P-C de l'ADR 0012
 Écart physique prédit D*(E1) / D*(r) : 4,6 jusqu'à E4, 20,8 jusqu'à E5 (CALCUL, HYPOTHÈSE croisée) ;
 avec η ≥ 0,25 aux deux bouts, un partage du temps ne dépasse pas environ 4 fois cet écart.
 *Retrait.* Aucun ; le partage du temps est un départ (Rév. f). *Objection à F4 et à la rédaction
-initiale de D-k7.* La définition de l'orchestrateur (P = D(fort) / D(plus faible qui reconstruit),
+initiale de D-k7.* La définition posée par délégation du propriétaire (P = D(fort) / D(plus faible qui reconstruit),
 sans plancher) se gonfle à volonté : d'où les conditions (iii) à (v) et la publication des η. Le
 plancher (iv) porte sur les types du programme, seuls mesurés ; un plancher sur η^menu serait plus
 juste, mais D*(r) est une prédiction croisée en E3 et au-delà : il est publié, pas exigé.
@@ -1258,7 +1258,7 @@ juste, mais D*(r) est une prédiction croisée en E3 et au-delà : il est publi�
 ### Rév. c — D-k2 : formulations candidates et effet sur C0 (CALCUL, en information)
 
 Toutes gardent R / GMI ≤ 0,80. A : NET D5 publiable sur toute la capture. B : A + pertes ≤ 0,1 %
-sur les états observés (forme proposée par l'orchestrateur). C1 : A + pertes ≤ 0,1 % sur les états
+sur les états observés (forme proposée initialement). C1 : A + pertes ≤ 0,1 % sur les états
 vus en entier sur 4 marqueurs (≥ 90 %). C2 : C1 avec 1 %. C3 (ajoutée après relecture) : A + borne
 haute de Clopper-Pearson à 95 % ≤ 2 % sur les états vus en entier sur 4 marqueurs, au moins 300
 blocs. Code le plus haut admis (`apres_c0_regle.out` § 2 et § 4 ; F-t3 : rangs 0 à 2 vus sur 3
@@ -1279,7 +1279,7 @@ réglée sur C0 (borne statistique, niveau et plafond choisis avant de la calcul
 nombre de blocs écrit d'avance. Sur C0, aucun couple à R / GMI ≤ 0,80 ne perd plus de 0,1753 % sur
 les états vus sur 4 marqueurs ; ε_D5 ≤ 10 % tolère au moins 3 % de pertes (m = 8) et 5 % (m = 3).
 
-### Rév. d — Registre de G provisoire, UNIQUE (CALCUL ; figé par l'orchestrateur avant la séance)
+### Rév. d — Registre de G provisoire, UNIQUE (CALCUL ; figé avant la séance)
 
 Corrigée après relecture. Ce registre REMPLACE le tableau G-A / G-B / G-C de la première rédaction
 (p = 8, 4 et 10, rangs explicites : non émissibles par le produit conçu dans l'ADR 0012) et le
@@ -1486,3 +1486,74 @@ de sa révision.
 | 18. Scripts non rejouables sous la console Windows | mineur | Vérifié et suivi : `sys.stdout.reconfigure(encoding="utf-8", newline="\n")` dans les quatre scripts ; usage `python -I <script> > <script>.out` |
 | 19. Conclusion muette sur le partage du temps | mineur | Suivi : phrase ajoutée (Rév. e) |
 | 20. Registre non émissible face à l'ADR 0012 (p, rangs, E6, M, F, types robustes) | bloquant | Vérifié et suivi avec 1 : option 1 (programmes réécrits en p = 16) ; M = 32 seul remède ; E6 = 640 × 360 à double distance (Rév. d) |
+
+### Rév. j : Décisions datées du 2026-12-06, avant le gel du registre de G (note ajoutée)
+
+Cinq choix que les textes ci-dessus laissaient ouverts, relevés par la relecture « registre » du lot
+G0, ont été tranchés par des décisions prises le 2026-12-06 par délégation du propriétaire, avant le gel
+du registre et avant toute capture de FF1-H : modifications datées et motivées au sens de D-k3 (b), fondées sur la SIMULATION et sur des
+pièces versées (essai croisé republié, `docs/reports/data/ff1_A5/`). Les révisions b à i ne sont pas
+réécrites ; là où elles divergent de cette note, la note fait foi. Texte complet, options écartées et
+raisons : `registre_G.json → decisions` ; plan : `ARCHITECTURES_plan.md` R-9.
+
+- **D1 : GMI de la clause (a) de D-k2 : celle de la chaîne du verdict.** R / GMI ≤ 0,80 se juge avec
+  la GMI du récepteur du produit AVEC son égaliseur à voisinage (celui de `vorqalux fast-decode
+  --neighbor-eq`), mesurée par `ff1-labreplay ff1-run --capture … --file … --txlog … --out …
+  --neighbor-eq` (option ajoutée à `ff1-run`, type par type d'une capture mêlée), et non par `ff1-edge`.
+  La GMI sans égaliseur est publiée à côté, pour information. Sans GMI avec égaliseur, le type est
+  « non jugeable (a) » et compte 0. *Raison* : la clause mesure la marge du code face au canal vu par
+  le décodeur ; juger avec une autre chaîne que celle du verdict serait incohérent. Précise D-k2 (a)
+  (« GMI du type lue par le rejeu en coset ») ; cohérent avec la configuration de décodage du verdict
+  (Rév. d) et avec la prédiction (configuration égaliseur aux 2 px).
+- **D2 : Définition opérationnelle de la clause (c) : celle du produit.** Les « états vus en entier
+  sur 4 marqueurs » se lisent dans les colonnes « 4 marqueurs » de `types.csv` telles que le produit les
+  calcule (état décodé dont toutes les observations viennent d'images à 4 marqueurs : critère par image,
+  sans condition sur les cellules observées ; ADR 0012, précisions du lot A5, § 4.6). ÉCART au texte de
+  D-k2 (« vus en entier »), consigné ici comme décision datée. *Raison* : outil existant et figé ;
+  lecture plus SÉVÈRE pour l'admission (les blocs perdus des états vus en partie comptent). Remplace,
+  pour la clause (c), le recours aux scripts de `geometrie/` (plan R-4).
+- **D3 : Contiguïté de D-k7 par rang ; E5' et E5 de même rang.** E5' (640 × 360 de près) et E5
+  (1280 × 720 à double distance) ont la même échelle (0,158) : rang 5 (E1 1, E2 2, E3 3, E4 4, E6 6),
+  chacun jugé contre la contiguïté de E1 à E4 seulement ; un récepteur d'un rang plus faible exige
+  toujours que tous les récepteurs filmés des rangs plus forts comptent (D-k7 (ii) inchangé). Le bilan
+  publie DEUX lectures de P en types admis : la **lecture retenue** (un récepteur du rang compte s'il
+  remplit lui-même D-k7) et la **lecture stricte** (le rang ne compte que si TOUS ses récepteurs filmés
+  comptent) ; aucune n'est cachée. À rang égal (E5' et E5), r_min est le récepteur de plus grand D(r)
+  (lecture prudente : elle ne gonfle jamais P), l'autre récepteur étant publié à côté (précision
+  d'application de D3 retenue le 2026-12-06, avant le gel et avant toute capture, par délégation du
+  propriétaire ; voir la fin de cette note). Décision prise le 2026-12-06
+  après la SIMULATION au flou 0,4, où E5' refuse c8:0 et E5 l'admet ; l'ordre entre deux récepteurs de
+  même échelle n'était écrit nulle part et deux pièces de la chaîne le tranchaient en sens contraire.
+  (Précision de pièces : E5 n'a pas été filmé dans l'essai croisé ; « E5 l'admet » vient du scénario de
+  TEST de la relecture, résumés fabriqués sur la SIMULATION d'E5' ; E5 en SIMULATION : NOT RUN.)
+  *Conséquence chiffrée* (prédiction à 0,95, CALCUL) : inchangée, P = 67,0 dans les deux lectures,
+  r_min = E5 (E5' compte aussi, même D) ; sur le scénario de TEST de la relecture (résumés fabriqués,
+  E5' refuse c8:0, E5 l'admet ; `lab/tools/test_seance.py`, T19), lecture retenue 67,3 (r_min E5),
+  lecture stricte 7,2 (r_min E4).
+- **D4 : GC-E1 à 19 s** (572 images, 4,42 Gio ; 17 s dans D-k6 et la Rév. d) : 300 blocs de c8:0
+  attendus avec 18,75 % de marge (356,25, CALCUL) au lieu de 6,25 % (318,75). La durée de la fonction
+  figée (`apres_c0_registre.out` § 6, 17 s) n'est pas réécrite ; le registre porte la durée révisée et la
+  règle de la fonction à côté. *Conséquence chiffrée* (plan R-9) : groupe 1 5,91 Gio ; place exigée
+  17,44 / 21,37 / 41,65 Gio (priorité 1 / ≤ 2 / tout) ; présence 34,9 à 41,3 min (priorité 1), 51,9 à
+  59,7 (≤ 2), 107,4 à 123,4 (tout).
+- **D5 : E5' gardé, prédiction gardée.** Signal et capture inchangés ; le registre garde la prédiction
+  de sa règle pour E5' (c8:0 admis, HYPOTHÈSE croisée) et écrit à côté que la SIMULATION au flou 0,4 la
+  contredit (c8:0 refusé, 60 / 1 089 blocs perdus sur 4 marqueurs, borne 0,0679 ; admis au flou 0) ; la
+  séance tranchera ; un refus sera publié comme prédiction démentie. E5' n'est pas exigé pour « plage
+  large démontrée » (Rév. e : E1, E3, E4, et E2 s'il est filmé). Options écartées : capture d'E5' à
+  60 i/s (écart à la plage AE (30, 30), place insuffisante), tenue 8 pour G-C, ajout de c6:0 (NOT RUN).
+
+Aucune autre règle n'est relâchée : seuils de D-k2 (0,80 ; 10 % ; Clopper-Pearson ≤ 2 % sur au moins
+300 blocs), planchers et contiguïté de D-k7, critère de la Rév. e et règle de prédiction sont inchangés.
+
+*Précisions d'application (relecture adverse du lot G0-bis, même jour, avant le gel).* D1 : la GMI
+de la clause (a) n'est recevable que si le rejeu `ff1-run --neighbor-eq` est attesté identique à la
+chaîne du verdict (`verdict.json` : code 0 ou 6, 0 état en désaccord, comparaison `--fast-decode` au
+rapport du verdict identique) ; sinon la prise est « non jugeable (a) » ; elle se lit sur les seules
+cellules codées (`gmi_cellules_codees_bits`, bourrage exclu). D3 : un récepteur filmé sans prise
+valide compte comme filmé ne comptant pas (D-k7 (ii)) ; sans E1 valide, P est non calculable ;
+r_min n'est jamais E1 ; la conclusion écrit les deux lectures de P, même égales, avec la phrase de
+D3. La règle d'égalité de rang, « à rang égal (E5' et E5), r_min est le récepteur de plus grand D(r)
+(lecture prudente : elle ne gonfle jamais P), l'autre récepteur étant publié à côté », n'était pas dans
+le texte de la décision D3 : c'est une précision d'application de D3 retenue le 2026-12-06, avant le gel et avant
+toute capture, par délégation du propriétaire. Aucun seuil ne change.

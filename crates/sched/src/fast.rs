@@ -69,6 +69,13 @@
 //!   `2²³ + visite · m_max`, `m_t` symboles.
 //! - [`FastCarousel::save_state`] porte un en-tête propre aux sessions mêlées et l'empreinte du
 //!   programme (formes des types et table `T`).
+//! - **Critère (e) au-delà d'une fenêtre** (lot G0) : un type qui porte la part `s_t` des
+//!   symboles ne reçoit, à chaque visite d'une fenêtre, que `s_t·Q` symboles de chaque chunk ;
+//!   s'il lui faut plusieurs visites, il attend un tour entier entre deux visites, et son
+//!   rapport à la durée idéale tend vers `⌈(K + 2)/(s_t·Q)⌉·s_t·Q/(K + 2)` (jusqu'à 2 quand la
+//!   part tombe juste sous 1). Le carrousel est gardé (aucune variante essayée ne tient) ;
+//!   [`FastCarousel::criterion_e_prediction`] prédit ce rapport pour l'avertissement de
+//!   l'émetteur.
 
 use vq_fast::ff1::geometry::Capacity;
 use vq_fast::ff1::packet::{build_payload, payload_len, BlockHeader, BlockKind, SYMBOL_LEN};
@@ -282,6 +289,42 @@ fn window_bounds(c: u32, g_count: u32, g: u32) -> (u32, u32) {
     let size = base + u32::from(g < extra);
     let start = g * base + g.min(extra);
     (start, size)
+}
+
+/// Seuil du critère (e) du § 6 bis de la révision FF1-H : un récepteur limité à un type finit
+/// en au plus 1,15 fois sa durée idéale.
+pub const CRITERION_E_LIMIT: f64 = 1.15;
+
+/// Arrivées des récepteurs de [`FastCarousel::criterion_e_prediction`], en tours (estimés,
+/// `C·Q / symboles de données par état`) après l'état de départ : au début de l'émission, puis
+/// en cours d'émission.
+pub const CRITERION_E_ARRIVALS: [f64; 3] = [0.0, 0.37, 1.71];
+
+/// Comptes (chunk × récepteur) au plus d'une prédiction du critère (e) : 128 Mio.
+const MAX_PREDICTION_COUNTS: usize = 64 << 20;
+
+/// Rapport prédit d'un récepteur ([`FastCarousel::criterion_e_prediction`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CriterionERatio {
+    /// Pire rapport, sur les arrivées, de la durée de complétion à la durée idéale
+    /// `C·(K + 2) / (symboles de données par état du récepteur)` ; MINORANT si `complete` est
+    /// faux.
+    pub ratio: f64,
+    /// Faux si la simulation s'est arrêtée (budget d'états, ou trois fois la durée idéale)
+    /// avant que ce récepteur ait fini pour toutes les arrivées.
+    pub complete: bool,
+}
+
+/// Prédiction du critère (e) pour un carrousel ([`FastCarousel::criterion_e_prediction`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct CriterionEPrediction {
+    /// Récepteur limité au type `t` (ordre de déclaration du programme ; un seul élément à un
+    /// type, égal à `all_types`).
+    pub per_type: Vec<CriterionERatio>,
+    /// Récepteur de tous les types.
+    pub all_types: CriterionERatio,
+    /// États simulés.
+    pub states_simulated: u64,
 }
 
 /// Carrousel du profil rapide (voir la documentation du module).
@@ -549,6 +592,138 @@ impl FastCarousel {
     /// Tours avant le rebouclage des ESI (`⌊2²⁴/E⌋` sans rattrapage, `⌊2²³/E⌋` avec).
     pub fn tours_before_wrap(&self) -> u64 {
         self.tours_before_wrap
+    }
+
+    /// Prédiction du critère (e) du § 6 bis de la révision FF1-H (CALCUL, modèle de comptage de
+    /// `fast-logical --receiver count`, 0 % de pertes) : la suite d'états de CE carrousel est
+    /// simulée depuis son état présent (copie ; `self` n'avance pas), le premier état portant le
+    /// compteur `counter`, pour un récepteur limité à chaque type et un récepteur de tous les
+    /// types, arrivés aux instants [`CRITERION_E_ARRIVALS`] ; un chunk est complet à `K + 2`
+    /// symboles reçus. Rend le pire rapport à la durée idéale de chaque récepteur. La simulation
+    /// s'arrête quand tous ont fini, à trois fois la plus longue durée idéale, ou après
+    /// `max_states` états (rapports alors MINORANTS, `complete` faux).
+    ///
+    /// Raison (lot G0, critère (e) au-delà d'une fenêtre) : avec plusieurs fenêtres, un type qui
+    /// porte la part `s_t` des symboles reçoit `x = s_t·Q/(K + 2)` de son besoin à chaque visite
+    /// d'une fenêtre ; il lui faut `⌈1/x⌉` visites et le rapport tend vers `⌈1/x⌉·x` (G-A, c2:3 :
+    /// x = 0,85, 2 visites, 1,47 à 3 fenêtres, 1,65 à 13), au-delà de 1,15 sauf si `x` est juste
+    /// au-dessus de `1/n`. Aucune règle de fin de passage ne le corrige sans dégrader le
+    /// récepteur de tous les types ou les bornes de mémoire (rapport du lot A5, § 5 point 5) :
+    /// l'émetteur avertit.
+    pub fn criterion_e_prediction(&self, counter: u32, max_states: u64) -> CriterionEPrediction {
+        let mut fc = self.clone();
+        let c = self.p.chunk_count;
+        // `K + 2 ≤ 56 405` et un groupe ≤ 64 symboles : les comptes tiennent sur 16 bits.
+        let need = (self.p.k + 2) as u16;
+        // Symboles de données par état de chaque type, en moyenne sur la période.
+        let rates: Vec<f64> = match &self.mixed {
+            None => vec![f64::from(self.p.blocks_per_state * self.p.m - 1)],
+            Some(mx) => {
+                let p = mx.program.slots.len() as f64;
+                mx.program
+                    .types
+                    .iter()
+                    .enumerate()
+                    .map(|(t, s)| {
+                        let k = mx
+                            .program
+                            .slots
+                            .iter()
+                            .filter(|&&x| usize::from(x) == t)
+                            .count();
+                        k as f64 * f64::from(s.blocks_per_state * s.m - 1) / p
+                    })
+                    .collect()
+            }
+        };
+        let n = rates.len();
+        let total: f64 = rates.iter().sum();
+        let tour = f64::from(c) * f64::from(self.quota) / total;
+        struct Rx {
+            kind: Option<usize>,
+            arrival: u64,
+            ideal: f64,
+            got: Vec<u16>,
+            complete: u32,
+            finish: Option<u64>,
+        }
+        // Mémoire : 2 octets par chunk et par récepteur ; au-delà de 128 Mio (fichier de plus
+        // de 256 Gio environ), rien n'est simulé (rapports nuls, incomplets).
+        let receivers = CRITERION_E_ARRIVALS.len() * (n + 1);
+        let simulate = (c as usize).saturating_mul(receivers) <= MAX_PREDICTION_COUNTS;
+        let mut rxs: Vec<Rx> = Vec::new();
+        for a in CRITERION_E_ARRIVALS {
+            let arrival = (a * tour) as u64;
+            for kind in (0..n).map(Some).chain([None]) {
+                let rate = kind.map_or(total, |t| rates[t]);
+                rxs.push(Rx {
+                    kind,
+                    arrival,
+                    ideal: f64::from(c) * f64::from(need) / rate,
+                    got: if simulate {
+                        vec![0; c as usize]
+                    } else {
+                        Vec::new()
+                    },
+                    complete: 0,
+                    finish: None,
+                });
+            }
+        }
+        let limit = rxs
+            .iter()
+            .map(|r| r.arrival as f64 + 3.0 * r.ideal)
+            .fold(0.0f64, f64::max) as u64
+            + 64;
+        let limit = if simulate { limit.min(max_states) } else { 0 };
+        let mut out = Vec::new();
+        let mut left = rxs.len();
+        let mut s = 0u64;
+        while left > 0 && s < limit {
+            let t = fc.next_state_at(counter.wrapping_add(s as u32), &mut out);
+            for rx in rxs.iter_mut() {
+                if rx.finish.is_some() || rx.kind.is_some_and(|k| k != t) || s < rx.arrival {
+                    continue;
+                }
+                for g in out.iter().filter_map(BlockSpec::group) {
+                    let got = &mut rx.got[g.chunk as usize];
+                    if *got >= need {
+                        continue;
+                    }
+                    *got += g.count as u16;
+                    if *got >= need {
+                        rx.complete += 1;
+                    }
+                }
+                if rx.complete == c {
+                    rx.finish = Some(s);
+                    left -= 1;
+                }
+            }
+            s += 1;
+        }
+        let worst = |kind: Option<usize>| {
+            let mut r = CriterionERatio {
+                ratio: 0.0,
+                complete: true,
+            };
+            for rx in rxs.iter().filter(|rx| rx.kind == kind) {
+                let ratio = match rx.finish {
+                    Some(f) => (f - rx.arrival + 1) as f64 / rx.ideal,
+                    None => {
+                        r.complete = false;
+                        s.saturating_sub(rx.arrival) as f64 / rx.ideal
+                    }
+                };
+                r.ratio = r.ratio.max(ratio);
+            }
+            r
+        };
+        CriterionEPrediction {
+            per_type: (0..n).map(|t| worst(Some(t))).collect(),
+            all_types: worst(None),
+            states_simulated: s,
+        }
     }
 
     fn catchup_target(&self, visit: u64) -> u32 {
@@ -1984,7 +2159,11 @@ mod tests {
     /// `s_t·(1 + ε)` juste sous `1/n` demande `n + 1` visites de chaque fenêtre au lieu de `n`.
     /// G-A (c2:0 : `s_t·(1 + ε)` = 0,2497 < 1/4) dépasse 1,15 dès trois fenêtres et tend vers
     /// `5 × 0,2497` ≈ 1,25 ; G-C (c2:2, c8:0) reste sous 1,15. Ce test PUBLIE ces rapports et
-    /// borne la dérive (G-A ≤ 1,30, G-C ≤ 1,15) : il ne tranche pas le quota (décision du lot).
+    /// borne la dérive (G-A ≤ 1,30, G-C ≤ 1,15). Tranché par le lot G0 (tâche « critère (e) ») :
+    /// aucune règle de fin de passage essayée ne ramène chaque type sous 1,15 sans dégrader le
+    /// récepteur de tous les types ou les bornes de mémoire (le type DENSE de G-A, c2:3, est le
+    /// pire : 1,47 à 3 fenêtres, 1,65 à 13 ; tableau des variantes : `tests/criterion_e.rs`) ;
+    /// le carrousel est gardé et l'émetteur avertit ([`FastCarousel::criterion_e_prediction`]).
     #[test]
     fn criterion_e_beyond_two_windows_is_published() {
         let k = 1025u32;

@@ -3,6 +3,7 @@
  "recepteurs": [
   {
    "nom": "E1",
+   "rang": null,
    "capteur": "3840x2160",
    "echelle": 0.95,
    "flou": 0,
@@ -15,7 +16,7 @@
    "images": 390,
    "images_verrouillees": 390,
    "images_bandeau": 390,
-   "rangees_propres": 0.67393923076923,
+   "rangees_propres": 0.6747484615384611,
    "epoques": 1,
    "conflits_type": 0,
    "types": [
@@ -23,35 +24,47 @@
      "type": "c2:0",
      "cellule": 2,
      "code": 0,
-     "etats_affiches": 97,
-     "blocs_affiches": 5626,
-     "blocs_decodes": 5626,
+     "etats_affiches": 98,
+     "blocs_affiches": 5684,
+     "blocs_decodes": 5684,
      "pertes_pct": 0.0,
      "net_d5_kio_s": 293.91451536173224,
      "net_plein_kio_s": 783.7720409646194,
-     "debit_livre_kio_s": 317.79606330318217,
-     "blocs_4_marqueurs": 696,
+     "debit_livre_kio_s": 321.0185108223189,
+     "blocs_4_marqueurs": 5684,
      "perdus_4_marqueurs": 0,
-     "cp95_haute": 0.0042949631876485405,
+     "cp95_haute": 0.0005269076296852279,
      "lu": true,
-     "admis_simulation": "oui"
+     "admis_simulation": "oui",
+     "R": 0.3333333333333333,
+     "gmi_egaliseur": null,
+     "gmi_produit": 0.999658,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non jugeable (a)"
     },
     {
      "type": "c2:3",
      "cellule": 2,
      "code": 3,
-     "etats_affiches": 163,
-     "blocs_affiches": 9617,
-     "blocs_decodes": 9617,
+     "etats_affiches": 162,
+     "blocs_affiches": 9558,
+     "blocs_decodes": 9558,
      "pertes_pct": 0.0,
      "net_d5_kio_s": 999.5358759411511,
      "net_plein_kio_s": 1599.2574015058417,
-     "debit_livre_kio_s": 1091.1264334266293,
-     "blocs_4_marqueurs": 2773,
+     "debit_livre_kio_s": 1084.6530211536733,
+     "blocs_4_marqueurs": 9558,
      "perdus_4_marqueurs": 0,
-     "cp95_haute": 0.0010797384344446723,
+     "cp95_haute": 0.0003133775739043442,
      "lu": true,
-     "admis_simulation": "oui"
+     "admis_simulation": "oui",
+     "R": 0.6666666666666666,
+     "gmi_egaliseur": null,
+     "gmi_produit": 0.99959,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non jugeable (a)"
     }
    ],
    "D_lu": 1293.4503913028834,
@@ -66,6 +79,9 @@
     "c2:0",
     "c2:3"
    ],
+   "D_admis_D_k2": 0,
+   "eta_admis_D_k2": 0.0,
+   "types_admis_D_k2": [],
    "sans_egaliseur": {
     "statut": "PASS",
     "sha_ok": true,
@@ -75,18 +91,51 @@
      "c2:0",
      "c2:3"
     ],
+    "D_admis": 1293.4503913028834,
+    "eta_admis": 0.8087818696883854,
+    "types_admis": [
+     "c2:0",
+     "c2:3"
+    ],
     "debit_fichier_kio_s": 1401.6791191204245,
     "secondes_jusqu_au_fichier": 8.766628419
    },
    "exclude_densest": null,
    "concordance_journal": true,
    "gmi_ff1run": {
-    "c2:3": 0.999594,
-    "c2:0": 0.999634
+    "c2:3": 0.99959,
+    "c2:0": 0.999658
+   },
+   "gmi_ff1run_egaliseur": null,
+   "gmi_egaliseur_recevable": false,
+   "gmi_egaliseur_motif": "GMI avec égaliseur absente (ff1run_eq/types_rejeu.csv)",
+   "rang_contiguite": 1,
+   "comptes_D_k7": {
+    "types lus": {
+     "retenue": true,
+     "stricte": true
+    },
+    "types admis SIMULATION": {
+     "retenue": true,
+     "stricte": true
+    },
+    "types admis D-k2, clause (a) avec égaliseur": {
+     "retenue": false,
+     "stricte": false
+    },
+    "sans égaliseur, types lus": {
+     "retenue": true,
+     "stricte": true
+    },
+    "sans égaliseur, types admis SIMULATION": {
+     "retenue": true,
+     "stricte": true
+    }
    }
   },
   {
    "nom": "E1",
+   "rang": null,
    "capteur": "3840x2160",
    "echelle": 0.95,
    "flou": 0.4,
@@ -99,7 +148,7 @@
    "images": 390,
    "images_verrouillees": 390,
    "images_bandeau": 390,
-   "rangees_propres": 0.6741710256410259,
+   "rangees_propres": 0.6749497435897442,
    "epoques": 1,
    "conflits_type": 0,
    "types": [
@@ -107,35 +156,47 @@
      "type": "c2:0",
      "cellule": 2,
      "code": 0,
-     "etats_affiches": 97,
-     "blocs_affiches": 5626,
-     "blocs_decodes": 5626,
+     "etats_affiches": 98,
+     "blocs_affiches": 5684,
+     "blocs_decodes": 5684,
      "pertes_pct": 0.0,
      "net_d5_kio_s": 293.91451536173224,
      "net_plein_kio_s": 783.7720409646194,
-     "debit_livre_kio_s": 317.79606330318217,
-     "blocs_4_marqueurs": 2320,
+     "debit_livre_kio_s": 321.0185108223189,
+     "blocs_4_marqueurs": 5684,
      "perdus_4_marqueurs": 0,
-     "cp95_haute": 0.001290430588489067,
+     "cp95_haute": 0.0005269076296852279,
      "lu": true,
-     "admis_simulation": "oui"
+     "admis_simulation": "oui",
+     "R": 0.3333333333333333,
+     "gmi_egaliseur": null,
+     "gmi_produit": 0.999368,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non jugeable (a)"
     },
     {
      "type": "c2:3",
      "cellule": 2,
      "code": 3,
-     "etats_affiches": 163,
-     "blocs_affiches": 9617,
-     "blocs_decodes": 9617,
+     "etats_affiches": 162,
+     "blocs_affiches": 9558,
+     "blocs_decodes": 9558,
      "pertes_pct": 0.0,
      "net_d5_kio_s": 999.5358759411511,
      "net_plein_kio_s": 1599.2574015058417,
-     "debit_livre_kio_s": 1091.1264334266293,
-     "blocs_4_marqueurs": 4425,
+     "debit_livre_kio_s": 1084.6530211536733,
+     "blocs_4_marqueurs": 9558,
      "perdus_4_marqueurs": 0,
-     "cp95_haute": 0.0006767725298346146,
+     "cp95_haute": 0.0003133775739043442,
      "lu": true,
-     "admis_simulation": "oui"
+     "admis_simulation": "oui",
+     "R": 0.6666666666666666,
+     "gmi_egaliseur": null,
+     "gmi_produit": 0.999257,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non jugeable (a)"
     }
    ],
    "D_lu": 1293.4503913028834,
@@ -150,6 +211,9 @@
     "c2:0",
     "c2:3"
    ],
+   "D_admis_D_k2": 0,
+   "eta_admis_D_k2": 0.0,
+   "types_admis_D_k2": [],
    "sans_egaliseur": {
     "statut": "PASS",
     "sha_ok": true,
@@ -159,18 +223,51 @@
      "c2:0",
      "c2:3"
     ],
+    "D_admis": 1293.4503913028834,
+    "eta_admis": 0.8087818696883854,
+    "types_admis": [
+     "c2:0",
+     "c2:3"
+    ],
     "debit_fichier_kio_s": 1401.6791191204245,
     "secondes_jusqu_au_fichier": 8.766628419
    },
    "exclude_densest": null,
    "concordance_journal": true,
    "gmi_ff1run": {
-    "c2:3": 0.999268,
-    "c2:0": 0.999327
+    "c2:3": 0.999257,
+    "c2:0": 0.999368
+   },
+   "gmi_ff1run_egaliseur": null,
+   "gmi_egaliseur_recevable": false,
+   "gmi_egaliseur_motif": "GMI avec égaliseur absente (ff1run_eq/types_rejeu.csv)",
+   "rang_contiguite": 1,
+   "comptes_D_k7": {
+    "types lus": {
+     "retenue": true,
+     "stricte": true
+    },
+    "types admis SIMULATION": {
+     "retenue": true,
+     "stricte": true
+    },
+    "types admis D-k2, clause (a) avec égaliseur": {
+     "retenue": false,
+     "stricte": false
+    },
+    "sans égaliseur, types lus": {
+     "retenue": true,
+     "stricte": true
+    },
+    "sans égaliseur, types admis SIMULATION": {
+     "retenue": true,
+     "stricte": true
+    }
    }
   },
   {
    "nom": "E3",
+   "rang": null,
    "capteur": "1920x1080",
    "echelle": 0.475,
    "flou": 0,
@@ -183,7 +280,7 @@
    "images": 1620,
    "images_verrouillees": 1620,
    "images_bandeau": 1620,
-   "rangees_propres": 0.672766604938266,
+   "rangees_propres": 0.6737847530864141,
    "epoques": 1,
    "conflits_type": 0,
    "types": [
@@ -197,12 +294,18 @@
      "pertes_pct": 0.0,
      "net_d5_kio_s": 294.1964134476049,
      "net_plein_kio_s": 784.5237691936131,
-     "debit_livre_kio_s": 317.79606330318217,
-     "blocs_4_marqueurs": 0,
+     "debit_livre_kio_s": 321.0185108223189,
+     "blocs_4_marqueurs": 23490,
      "perdus_4_marqueurs": 0,
-     "cp95_haute": NaN,
+     "cp95_haute": 0.00012752410623471962,
      "lu": true,
-     "admis_simulation": "non jugeable"
+     "admis_simulation": "oui",
+     "R": 0.3333333333333333,
+     "gmi_egaliseur": null,
+     "gmi_produit": null,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non jugeable (a)"
     },
     {
      "type": "c2:3",
@@ -214,93 +317,18 @@
      "pertes_pct": 0.0,
      "net_d5_kio_s": 1000.4945466956121,
      "net_plein_kio_s": 1600.7912747129794,
-     "debit_livre_kio_s": 1091.1264334266293,
-     "blocs_4_marqueurs": 236,
+     "debit_livre_kio_s": 1084.6530211536733,
+     "blocs_4_marqueurs": 39825,
      "perdus_4_marqueurs": 0,
-     "cp95_haute": 0.012613554601181883,
+     "cp95_haute": 7.521957572595482e-05,
      "lu": true,
-     "admis_simulation": "non jugeable"
-    }
-   ],
-   "D_lu": 1294.6909601432171,
-   "eta_lu": 0.8087818696883853,
-   "types_lus": [
-    "c2:0",
-    "c2:3"
-   ],
-   "D_admis": 0,
-   "eta_admis": 0.0,
-   "types_admis": [],
-   "sans_egaliseur": {
-    "statut": "PASS",
-    "sha_ok": true,
-    "D_lu": 294.1964134476049,
-    "eta_lu": 0.375,
-    "types_lus": [
-     "c2:0"
-    ],
-    "debit_fichier_kio_s": 321.67032138596795,
-    "secondes_jusqu_au_fichier": 38.200602241000006
-   },
-   "exclude_densest": {
-    "statut": "PASS",
-    "secondes_jusqu_au_fichier": 38.867817545,
-    "debit_fichier_kio_s": 316.1484430087519
-   },
-   "concordance_journal": true,
-   "gmi_ff1run": null
-  },
-  {
-   "nom": "E3",
-   "capteur": "1920x1080",
-   "echelle": 0.475,
-   "flou": 0.4,
-   "secondes": 54,
-   "statut": "PASS",
-   "sha_ok": true,
-   "debit_fichier_kio_s": 1401.6791191204245,
-   "secondes_jusqu_au_fichier": 8.766628419,
-   "etats_par_s": 19.993192074622645,
-   "images": 1620,
-   "images_verrouillees": 1620,
-   "images_bandeau": 1620,
-   "rangees_propres": 0.6734616666666644,
-   "epoques": 1,
-   "conflits_type": 0,
-   "types": [
-    {
-     "type": "c2:0",
-     "cellule": 2,
-     "code": 0,
-     "etats_affiches": 405,
-     "blocs_affiches": 23490,
-     "blocs_decodes": 23490,
-     "pertes_pct": 0.0,
-     "net_d5_kio_s": 294.1964134476049,
-     "net_plein_kio_s": 784.5237691936131,
-     "debit_livre_kio_s": 317.79606330318217,
-     "blocs_4_marqueurs": 2320,
-     "perdus_4_marqueurs": 0,
-     "cp95_haute": 0.001290430588489067,
-     "lu": true,
-     "admis_simulation": "oui"
-    },
-    {
-     "type": "c2:3",
-     "cellule": 2,
-     "code": 3,
-     "etats_affiches": 675,
-     "blocs_affiches": 39825,
-     "blocs_decodes": 39823,
-     "pertes_pct": 0.005021971123664315,
-     "net_d5_kio_s": 1000.4945466956121,
-     "net_plein_kio_s": 1600.7912747129794,
-     "debit_livre_kio_s": 1091.1264334266293,
-     "blocs_4_marqueurs": 6785,
-     "perdus_4_marqueurs": 0,
-     "cp95_haute": 0.0004414253542827369,
-     "lu": true,
-     "admis_simulation": "oui"
+     "admis_simulation": "oui",
+     "R": 0.6666666666666666,
+     "gmi_egaliseur": null,
+     "gmi_produit": null,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non jugeable (a)"
     }
    ],
    "D_lu": 1294.6909601432171,
@@ -315,6 +343,9 @@
     "c2:0",
     "c2:3"
    ],
+   "D_admis_D_k2": 0,
+   "eta_admis_D_k2": 0.0,
+   "types_admis_D_k2": [],
    "sans_egaliseur": {
     "statut": "PASS",
     "sha_ok": true,
@@ -323,19 +354,182 @@
     "types_lus": [
      "c2:0"
     ],
-    "debit_fichier_kio_s": 321.67032138596795,
-    "secondes_jusqu_au_fichier": 38.200602241000006
+    "D_admis": 294.1964134476049,
+    "eta_admis": 0.375,
+    "types_admis": [
+     "c2:0"
+    ],
+    "debit_fichier_kio_s": 322.5141075768939,
+    "secondes_jusqu_au_fichier": 38.100658890000005
    },
    "exclude_densest": {
     "statut": "PASS",
-    "secondes_jusqu_au_fichier": 38.867817545,
-    "debit_fichier_kio_s": 316.1484430087519
+    "secondes_jusqu_au_fichier": 39.067049024,
+    "debit_fichier_kio_s": 314.5361706857135
    },
    "concordance_journal": true,
-   "gmi_ff1run": null
+   "gmi_ff1run": null,
+   "gmi_ff1run_egaliseur": null,
+   "gmi_egaliseur_recevable": false,
+   "gmi_egaliseur_motif": "GMI avec égaliseur absente (ff1run_eq/types_rejeu.csv)",
+   "rang_contiguite": 2,
+   "comptes_D_k7": {
+    "types lus": {
+     "retenue": true,
+     "stricte": true
+    },
+    "types admis SIMULATION": {
+     "retenue": true,
+     "stricte": true
+    },
+    "types admis D-k2, clause (a) avec égaliseur": {
+     "retenue": false,
+     "stricte": false
+    },
+    "sans égaliseur, types lus": {
+     "retenue": true,
+     "stricte": true
+    },
+    "sans égaliseur, types admis SIMULATION": {
+     "retenue": true,
+     "stricte": true
+    }
+   }
+  },
+  {
+   "nom": "E3",
+   "rang": null,
+   "capteur": "1920x1080",
+   "echelle": 0.475,
+   "flou": 0.4,
+   "secondes": 54,
+   "statut": "PASS",
+   "sha_ok": true,
+   "debit_fichier_kio_s": 1401.6791191204245,
+   "secondes_jusqu_au_fichier": 8.766628419,
+   "etats_par_s": 19.993192074622645,
+   "images": 1620,
+   "images_verrouillees": 1620,
+   "images_bandeau": 1620,
+   "rangees_propres": 0.6745856790123439,
+   "epoques": 1,
+   "conflits_type": 0,
+   "types": [
+    {
+     "type": "c2:0",
+     "cellule": 2,
+     "code": 0,
+     "etats_affiches": 405,
+     "blocs_affiches": 23490,
+     "blocs_decodes": 23490,
+     "pertes_pct": 0.0,
+     "net_d5_kio_s": 294.1964134476049,
+     "net_plein_kio_s": 784.5237691936131,
+     "debit_livre_kio_s": 321.0185108223189,
+     "blocs_4_marqueurs": 23490,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": 0.00012752410623471962,
+     "lu": true,
+     "admis_simulation": "oui",
+     "R": 0.3333333333333333,
+     "gmi_egaliseur": null,
+     "gmi_produit": null,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non jugeable (a)"
+    },
+    {
+     "type": "c2:3",
+     "cellule": 2,
+     "code": 3,
+     "etats_affiches": 675,
+     "blocs_affiches": 39825,
+     "blocs_decodes": 39825,
+     "pertes_pct": 0.0,
+     "net_d5_kio_s": 1000.4945466956121,
+     "net_plein_kio_s": 1600.7912747129794,
+     "debit_livre_kio_s": 1084.6530211536733,
+     "blocs_4_marqueurs": 39825,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": 7.521957572595482e-05,
+     "lu": true,
+     "admis_simulation": "oui",
+     "R": 0.6666666666666666,
+     "gmi_egaliseur": null,
+     "gmi_produit": null,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non jugeable (a)"
+    }
+   ],
+   "D_lu": 1294.6909601432171,
+   "eta_lu": 0.8087818696883853,
+   "types_lus": [
+    "c2:0",
+    "c2:3"
+   ],
+   "D_admis": 1294.6909601432171,
+   "eta_admis": 0.8087818696883853,
+   "types_admis": [
+    "c2:0",
+    "c2:3"
+   ],
+   "D_admis_D_k2": 0,
+   "eta_admis_D_k2": 0.0,
+   "types_admis_D_k2": [],
+   "sans_egaliseur": {
+    "statut": "PASS",
+    "sha_ok": true,
+    "D_lu": 294.1964134476049,
+    "eta_lu": 0.375,
+    "types_lus": [
+     "c2:0"
+    ],
+    "D_admis": 294.1964134476049,
+    "eta_admis": 0.375,
+    "types_admis": [
+     "c2:0"
+    ],
+    "debit_fichier_kio_s": 322.5141075768939,
+    "secondes_jusqu_au_fichier": 38.100658890000005
+   },
+   "exclude_densest": {
+    "statut": "PASS",
+    "secondes_jusqu_au_fichier": 39.067049024,
+    "debit_fichier_kio_s": 314.5361706857135
+   },
+   "concordance_journal": true,
+   "gmi_ff1run": null,
+   "gmi_ff1run_egaliseur": null,
+   "gmi_egaliseur_recevable": false,
+   "gmi_egaliseur_motif": "GMI avec égaliseur absente (ff1run_eq/types_rejeu.csv)",
+   "rang_contiguite": 2,
+   "comptes_D_k7": {
+    "types lus": {
+     "retenue": true,
+     "stricte": true
+    },
+    "types admis SIMULATION": {
+     "retenue": true,
+     "stricte": true
+    },
+    "types admis D-k2, clause (a) avec égaliseur": {
+     "retenue": false,
+     "stricte": false
+    },
+    "sans égaliseur, types lus": {
+     "retenue": true,
+     "stricte": true
+    },
+    "sans égaliseur, types admis SIMULATION": {
+     "retenue": true,
+     "stricte": true
+    }
+   }
   },
   {
    "nom": "E4",
+   "rang": null,
    "capteur": "1280x720",
    "echelle": 0.3167,
    "flou": 0,
@@ -348,7 +542,7 @@
    "images": 600,
    "images_verrouillees": 600,
    "images_bandeau": 600,
-   "rangees_propres": 0.6729141666666669,
+   "rangees_propres": 0.673816666666667,
    "epoques": 1,
    "conflits_type": 0,
    "types": [
@@ -363,11 +557,17 @@
      "net_d5_kio_s": 294.04509534764645,
      "net_plein_kio_s": 784.1202542603905,
      "debit_livre_kio_s": 0.0,
-     "blocs_4_marqueurs": 0,
-     "perdus_4_marqueurs": 0,
-     "cp95_haute": NaN,
+     "blocs_4_marqueurs": 8700,
+     "perdus_4_marqueurs": 8700,
+     "cp95_haute": 1.0,
      "lu": false,
-     "admis_simulation": "non"
+     "admis_simulation": "non",
+     "R": 0.3333333333333333,
+     "gmi_egaliseur": null,
+     "gmi_produit": null,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non"
     },
     {
      "type": "c2:3",
@@ -380,11 +580,17 @@
      "net_d5_kio_s": 999.9799485329402,
      "net_plein_kio_s": 1599.9679176527043,
      "debit_livre_kio_s": 0.0,
-     "blocs_4_marqueurs": 0,
-     "perdus_4_marqueurs": 0,
-     "cp95_haute": NaN,
+     "blocs_4_marqueurs": 14750,
+     "perdus_4_marqueurs": 14750,
+     "cp95_haute": 1.0,
      "lu": false,
-     "admis_simulation": "non"
+     "admis_simulation": "non",
+     "R": 0.6666666666666666,
+     "gmi_egaliseur": null,
+     "gmi_produit": null,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non"
     }
    ],
    "D_lu": 0,
@@ -393,21 +599,54 @@
    "D_admis": 0,
    "eta_admis": 0.0,
    "types_admis": [],
+   "D_admis_D_k2": 0,
+   "eta_admis_D_k2": 0.0,
+   "types_admis_D_k2": [],
    "sans_egaliseur": {
     "statut": "NOTHING_RECEIVED",
     "sha_ok": false,
     "D_lu": 0,
     "eta_lu": 0.0,
     "types_lus": [],
+    "D_admis": 0,
+    "eta_admis": 0.0,
+    "types_admis": [],
     "debit_fichier_kio_s": null,
     "secondes_jusqu_au_fichier": null
    },
    "exclude_densest": null,
    "concordance_journal": true,
-   "gmi_ff1run": null
+   "gmi_ff1run": null,
+   "gmi_ff1run_egaliseur": null,
+   "gmi_egaliseur_recevable": false,
+   "gmi_egaliseur_motif": "GMI avec égaliseur absente (ff1run_eq/types_rejeu.csv)",
+   "rang_contiguite": 3,
+   "comptes_D_k7": {
+    "types lus": {
+     "retenue": false,
+     "stricte": false
+    },
+    "types admis SIMULATION": {
+     "retenue": false,
+     "stricte": false
+    },
+    "types admis D-k2, clause (a) avec égaliseur": {
+     "retenue": false,
+     "stricte": false
+    },
+    "sans égaliseur, types lus": {
+     "retenue": false,
+     "stricte": false
+    },
+    "sans égaliseur, types admis SIMULATION": {
+     "retenue": false,
+     "stricte": false
+    }
+   }
   },
   {
    "nom": "E4",
+   "rang": null,
    "capteur": "1280x720",
    "echelle": 0.3167,
    "flou": 0.4,
@@ -420,7 +659,7 @@
    "images": 600,
    "images_verrouillees": 600,
    "images_bandeau": 600,
-   "rangees_propres": 0.6816300000000015,
+   "rangees_propres": 0.6865970000000012,
    "epoques": 1,
    "conflits_type": 0,
    "types": [
@@ -435,11 +674,17 @@
      "net_d5_kio_s": 294.04509534764645,
      "net_plein_kio_s": 784.1202542603905,
      "debit_livre_kio_s": 0.0,
-     "blocs_4_marqueurs": 1044,
-     "perdus_4_marqueurs": 1044,
+     "blocs_4_marqueurs": 8700,
+     "perdus_4_marqueurs": 8700,
      "cp95_haute": 1.0,
      "lu": false,
-     "admis_simulation": "non"
+     "admis_simulation": "non",
+     "R": 0.3333333333333333,
+     "gmi_egaliseur": null,
+     "gmi_produit": null,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non"
     },
     {
      "type": "c2:3",
@@ -452,11 +697,17 @@
      "net_d5_kio_s": 999.9799485329402,
      "net_plein_kio_s": 1599.9679176527043,
      "debit_livre_kio_s": 0.0,
-     "blocs_4_marqueurs": 1298,
-     "perdus_4_marqueurs": 1298,
+     "blocs_4_marqueurs": 14750,
+     "perdus_4_marqueurs": 14750,
      "cp95_haute": 1.0,
      "lu": false,
-     "admis_simulation": "non"
+     "admis_simulation": "non",
+     "R": 0.6666666666666666,
+     "gmi_egaliseur": null,
+     "gmi_produit": null,
+     "R_sur_gmi_egaliseur": null,
+     "clause_a": "non jugeable (a)",
+     "admis_D_k2": "non"
     }
    ],
    "D_lu": 0,
@@ -465,18 +716,50 @@
    "D_admis": 0,
    "eta_admis": 0.0,
    "types_admis": [],
+   "D_admis_D_k2": 0,
+   "eta_admis_D_k2": 0.0,
+   "types_admis_D_k2": [],
    "sans_egaliseur": {
     "statut": "NOTHING_RECEIVED",
     "sha_ok": false,
     "D_lu": 0,
     "eta_lu": 0.0,
     "types_lus": [],
+    "D_admis": 0,
+    "eta_admis": 0.0,
+    "types_admis": [],
     "debit_fichier_kio_s": null,
     "secondes_jusqu_au_fichier": null
    },
    "exclude_densest": null,
    "concordance_journal": true,
-   "gmi_ff1run": null
+   "gmi_ff1run": null,
+   "gmi_ff1run_egaliseur": null,
+   "gmi_egaliseur_recevable": false,
+   "gmi_egaliseur_motif": "GMI avec égaliseur absente (ff1run_eq/types_rejeu.csv)",
+   "rang_contiguite": 3,
+   "comptes_D_k7": {
+    "types lus": {
+     "retenue": false,
+     "stricte": false
+    },
+    "types admis SIMULATION": {
+     "retenue": false,
+     "stricte": false
+    },
+    "types admis D-k2, clause (a) avec égaliseur": {
+     "retenue": false,
+     "stricte": false
+    },
+    "sans égaliseur, types lus": {
+     "retenue": false,
+     "stricte": false
+    },
+    "sans égaliseur, types admis SIMULATION": {
+     "retenue": false,
+     "stricte": false
+    }
+   }
   }
  ],
  "plages": {
@@ -486,21 +769,97 @@
     "D_E1": 1293.4503913028834,
     "r_min": "E3",
     "D_rmin": 1294.6909601432171,
-    "S": 0.1912181303116146
+    "S": 0.1912181303116146,
+    "meme_rang_comptent": [],
+    "sans_prise_valide": [],
+    "lecture": "retenue",
+    "stricte": {
+     "P": 0.9990418031186404,
+     "D_E1": 1293.4503913028834,
+     "r_min": "E3",
+     "D_rmin": 1294.6909601432171,
+     "S": 0.1912181303116146,
+     "meme_rang_comptent": [],
+     "sans_prise_valide": []
+    }
    },
    "types admis SIMULATION": {
-    "P": 1.0,
+    "P": 0.9990418031186404,
     "D_E1": 1293.4503913028834,
-    "r_min": "E1",
-    "D_rmin": 1293.4503913028834,
-    "S": 0.1912181303116146
+    "r_min": "E3",
+    "D_rmin": 1294.6909601432171,
+    "S": 0.1912181303116146,
+    "meme_rang_comptent": [],
+    "sans_prise_valide": [],
+    "lecture": "retenue",
+    "stricte": {
+     "P": 0.9990418031186404,
+     "D_E1": 1293.4503913028834,
+     "r_min": "E3",
+     "D_rmin": 1294.6909601432171,
+     "S": 0.1912181303116146,
+     "meme_rang_comptent": [],
+     "sans_prise_valide": []
+    }
+   },
+   "types admis D-k2, clause (a) avec égaliseur": {
+    "P": null,
+    "D_E1": 0,
+    "r_min": null,
+    "D_rmin": null,
+    "S": 1.0,
+    "meme_rang_comptent": [],
+    "raison": "aucun récepteur ne compte",
+    "sans_prise_valide": [],
+    "lecture": "retenue",
+    "stricte": {
+     "P": null,
+     "D_E1": 0,
+     "r_min": null,
+     "D_rmin": null,
+     "S": 1.0,
+     "meme_rang_comptent": [],
+     "raison": "aucun récepteur ne compte",
+     "sans_prise_valide": []
+    }
    },
    "sans égaliseur, types lus": {
     "P": 4.396553908136753,
     "D_E1": 1293.4503913028834,
     "r_min": "E3",
     "D_rmin": 294.1964134476049,
-    "S": 0.1912181303116146
+    "S": 0.1912181303116146,
+    "meme_rang_comptent": [],
+    "sans_prise_valide": [],
+    "lecture": "retenue",
+    "stricte": {
+     "P": 4.396553908136753,
+     "D_E1": 1293.4503913028834,
+     "r_min": "E3",
+     "D_rmin": 294.1964134476049,
+     "S": 0.1912181303116146,
+     "meme_rang_comptent": [],
+     "sans_prise_valide": []
+    }
+   },
+   "sans égaliseur, types admis SIMULATION": {
+    "P": 4.396553908136753,
+    "D_E1": 1293.4503913028834,
+    "r_min": "E3",
+    "D_rmin": 294.1964134476049,
+    "S": 0.1912181303116146,
+    "meme_rang_comptent": [],
+    "sans_prise_valide": [],
+    "lecture": "retenue",
+    "stricte": {
+     "P": 4.396553908136753,
+     "D_E1": 1293.4503913028834,
+     "r_min": "E3",
+     "D_rmin": 294.1964134476049,
+     "S": 0.1912181303116146,
+     "meme_rang_comptent": [],
+     "sans_prise_valide": []
+    }
    }
   },
   "0.4": {
@@ -509,24 +868,110 @@
     "D_E1": 1293.4503913028834,
     "r_min": "E3",
     "D_rmin": 1294.6909601432171,
-    "S": 0.1912181303116146
+    "S": 0.1912181303116146,
+    "meme_rang_comptent": [],
+    "sans_prise_valide": [],
+    "lecture": "retenue",
+    "stricte": {
+     "P": 0.9990418031186404,
+     "D_E1": 1293.4503913028834,
+     "r_min": "E3",
+     "D_rmin": 1294.6909601432171,
+     "S": 0.1912181303116146,
+     "meme_rang_comptent": [],
+     "sans_prise_valide": []
+    }
    },
    "types admis SIMULATION": {
     "P": 0.9990418031186404,
     "D_E1": 1293.4503913028834,
     "r_min": "E3",
     "D_rmin": 1294.6909601432171,
-    "S": 0.1912181303116146
+    "S": 0.1912181303116146,
+    "meme_rang_comptent": [],
+    "sans_prise_valide": [],
+    "lecture": "retenue",
+    "stricte": {
+     "P": 0.9990418031186404,
+     "D_E1": 1293.4503913028834,
+     "r_min": "E3",
+     "D_rmin": 1294.6909601432171,
+     "S": 0.1912181303116146,
+     "meme_rang_comptent": [],
+     "sans_prise_valide": []
+    }
+   },
+   "types admis D-k2, clause (a) avec égaliseur": {
+    "P": null,
+    "D_E1": 0,
+    "r_min": null,
+    "D_rmin": null,
+    "S": 1.0,
+    "meme_rang_comptent": [],
+    "raison": "aucun récepteur ne compte",
+    "sans_prise_valide": [],
+    "lecture": "retenue",
+    "stricte": {
+     "P": null,
+     "D_E1": 0,
+     "r_min": null,
+     "D_rmin": null,
+     "S": 1.0,
+     "meme_rang_comptent": [],
+     "raison": "aucun récepteur ne compte",
+     "sans_prise_valide": []
+    }
    },
    "sans égaliseur, types lus": {
     "P": 4.396553908136753,
     "D_E1": 1293.4503913028834,
     "r_min": "E3",
     "D_rmin": 294.1964134476049,
-    "S": 0.1912181303116146
+    "S": 0.1912181303116146,
+    "meme_rang_comptent": [],
+    "sans_prise_valide": [],
+    "lecture": "retenue",
+    "stricte": {
+     "P": 4.396553908136753,
+     "D_E1": 1293.4503913028834,
+     "r_min": "E3",
+     "D_rmin": 294.1964134476049,
+     "S": 0.1912181303116146,
+     "meme_rang_comptent": [],
+     "sans_prise_valide": []
+    }
+   },
+   "sans égaliseur, types admis SIMULATION": {
+    "P": 4.396553908136753,
+    "D_E1": 1293.4503913028834,
+    "r_min": "E3",
+    "D_rmin": 294.1964134476049,
+    "S": 0.1912181303116146,
+    "meme_rang_comptent": [],
+    "sans_prise_valide": [],
+    "lecture": "retenue",
+    "stricte": {
+     "P": 4.396553908136753,
+     "D_E1": 1293.4503913028834,
+     "r_min": "E3",
+     "D_rmin": 294.1964134476049,
+     "S": 0.1912181303116146,
+     "meme_rang_comptent": [],
+     "sans_prise_valide": []
+    }
    }
   }
  },
+ "lectures_P": {
+  "contiguite": "par rang (décision D3 du 2026-12-06) : rangs déduits de l'échelle (E1 1, E3 2, E4 3)",
+  "retenue": "un récepteur du rang compte s'il remplit lui-même D-k7 (tous les rangs plus forts comptant)",
+  "stricte": "le rang ne compte que si TOUS ses récepteurs filmés comptent",
+  "r_min_a_rang_egal": "D(r) le plus grand (P la plus petite) ; l'autre récepteur est écrit à côté",
+  "decision": "décision prise le 2026-12-06 après la SIMULATION au flou 0,4, où E5' refuse c8:0 et E5 l'admet ; l'ordre entre deux récepteurs de même échelle n'était écrit nulle part et deux pièces de la chaîne le tranchaient en sens contraire",
+  "precision": "précision de pièces : E5 n'a pas été filmé dans l'essai croisé du lot A5 ; « E5 l'admet » vient du scénario de TEST de la relecture du lot G0 (résumés fabriqués sur la SIMULATION d'E5') ; E5 en SIMULATION : NOT RUN"
+ },
  "pass": true,
- "motifs": []
+ "motifs": [],
+ "predits_absents": [],
+ "autres_prises": []
 }

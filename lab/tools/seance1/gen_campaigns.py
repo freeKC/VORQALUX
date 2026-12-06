@@ -440,7 +440,7 @@ def tour_s(camp):
 
 
 # Taille de capture → octets par image (luma ; ×1,5 avec chroma 4:2:0).
-SIZES = {"960x540": 960 * 540, "1280x720": 1280 * 720, "1920x1080": 1920 * 1080,
+SIZES = {"640x360": 640 * 360, "960x540": 960 * 540, "1280x720": 1280 * 720, "1920x1080": 1920 * 1080,
          "2560x1440": 2560 * 1440, "3840x2160": 3840 * 2160, "4080x3060": 4080 * 3060}
 # Bornes du budget (question (d), MODULATIONS.md §6.1) : un tour de campagne ≤ 13 s et une rafale
 # 4K ≤ 3 Gio (une seule rafale sur le téléphone, réserve de tampons, disque du PC).

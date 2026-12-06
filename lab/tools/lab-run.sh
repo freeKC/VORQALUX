@@ -28,7 +28,7 @@
 #                        interrompue…), après l'avoir arrêtée (STOP) si elle est encore en cours ;
 #                        décision de l'opérateur, consignée dans finish.json ; l'étape est CLOSE
 #                        (plus jamais reprise par --finish, --codes, --offload)
-#   lab-run.sh --cadrage [--target-size 3840x2160] [--distance-cm 32] [--play]
+#   lab-run.sh --cadrage [--target-size 3840x2160|…|640x360] [--distance-cm 32] [--play]
 #                        CADRAGE RAPIDE (≈ 30 s au lieu des ≈ 45 s de A-reglage, ESTIMATION) : capture
 #                        d'environ 1 s (32 images) de la mire de A-reglage en 1920×1080 (en 4080×3060
 #                        si --target-size est 4:3 : ligne A-r0b du plan), émission écourtée (défauts
@@ -73,6 +73,37 @@
 #                        3 FAIL, 4 REFUSED, 5 NOTHING_RECEIVED), jamais refait s'il existe ; --offload :
 #                        déchargement SANS analyse lab-frame (brut local supprimé seulement après
 #                        vérification des SHA-256 distants), après le décodage s'il est demandé
+#
+# Prises FF1-H de la séance G (ARCHITECTURES_plan.md, révision après C0, R-1.2 ; plan
+# lab/campaigns/seanceG/plan_G.tsv, colonne campaign « ff1h:program=c2:3x4+…,hold=6,file=… », le
+# « + » devenant la virgule de --program) : la prise est filmée sur l'ÉMISSION CONTINUE en cours,
+# lancée UNE fois par lab/tools/seanceG/emission.py start (conduite : seanceG/conduite_G.sh) ;
+# lab-run.sh ne lance ni n'arrête jamais l'émetteur :
+#   lab-run.sh --step GC-E4 --distance-cm 32 --defer-pull [--countdown N]
+#                        REFUS (code 29, rien n'est filmé) sans émission vivante, ou si son programme,
+#                        sa tenue ou son fichier diffèrent de la ligne du plan ; --distance-cm EXIGÉ
+#                        (consigné dans run.json → distance_cm) ; 30 i/s sans durée d'image imposée
+#                        (plage AE (30, 30) ; contrôlée après coup dans stats.json → resolved.ae_range).
+#                        Avant ET après la capture : même émission (identifiant, processus : numéro et
+#                        instant de création, ligne start du journal), émetteur vivant ; sinon la prise
+#                        est en ÉCHEC (code 23, emission_prise.json). La portion du journal continu qui
+#                        couvre la prise est extraite dans <étape>/tx_log.jsonl (attente du vidage du
+#                        tampon de 64 Kio de vorqalux-tx, quelques secondes) puis contrôlée comme une
+#                        rafale FF1 (tx_check.json) ; journal en retard : contrôle refait par --finish
+#   lab-run.sh --cadrage --step GC-E4 [--distance-cm 32] [--fenetre 0.93:0.97]
+#                        CADRAGE SUR LE SIGNAL FF1-H, dans le mode de la prise : 0,4 à 2 s filmées
+#                        (12 images en 4K, 30 en 1440p, 46 en 1080p, 62 en 720p et 640×360), rapatriées
+#                        et supprimées du téléphone aussitôt, échelle lue par `vorqalux fast-decode
+#                        --types robust --threads 2` (images.csv), puis seanceG/cadrage_g.py : échelle
+#                        en éq. 4K, images verrouillées et à 4 marqueurs, UNE consigne (« bon »,
+#                        « rapprochez-vous … », « reculez … », « un coin de l'écran sort … ») en dernière
+#                        ligne ; fenêtre par défaut 0,93 à 0,97 éq. 4K, 0,465 à 0,485 si la description
+#                        de l'étape dit « double distance » (ADR 0013, D-k4) ; brut du cadrage effacé après
+#                        lecture (VQ_G_KEEP_CADRAGE_RAW=1 : gardé) ; code 0 bon, 28 à corriger, 1 non mesuré
+#   Toute étape qui lance un émetteur (--play, --ff1) est refusée (code 29) tant qu'une émission
+#   continue est vivante (un seul émetteur sur l'écran). Toute rafale FF1 ou FF1-H est refusée si sa
+#   cadence de capture est inférieure à la cadence d'états (rafraîchissement / tenue : 20 états/s
+#   à la tenue 6) : battement caméra / états (ADR 0012, tests).
 #
 # Garde-fous de capture (étapes physiques, avant la commande CAPTURE) :
 #   --max-unpulled-gib N refuse (code 27) une rafale si les rafales NON RAPATRIÉES encore sur le
@@ -193,7 +224,9 @@
 # dont le jeu est partiel ou en échec sur le téléphone : --discard <étape> (libère le téléphone)
 # ou --finish <étape> --accept-partial (le rapatrie quand même) ; 27 trop de rafales non rapatriées
 # sur le téléphone (--max-unpulled-gib : --finish d'abord, ou --allow-unpulled) ; 28 (--cadrage)
-# cadrage à corriger (la consigne est la dernière ligne de la sortie).
+# cadrage à corriger (la consigne est la dernière ligne de la sortie) ; 29 émission continue
+# absente, morte ou différente du plan (étape ff1h), ou vivante alors que l'étape lancerait un autre
+# émetteur : rien n'est filmé.
 #
 # Le pilotage par adb et le journal de l'émetteur forment un BANC DE MESURE : rien n'est renvoyé à
 # l'émetteur, le protocole reste strictement unidirectionnel. Le script n'exécute lab-tx qu'avec
@@ -239,6 +272,9 @@ TX_TAIL_SET=0 TX_DELAY_SET=0 CHECK_QUIET=0 UNPULLED_BEFORE="" UNPULLED_OVERRIDE=
 FF1_FILE="" FF1_CODE="" FF1_HOLD="" FF1_EXP=0 FF1_DECODE=0 FF1_DECARGS=() FF1_STEP=0 FF1_JSON=""
 TX_MAX_SET=0 NOANALYZE_CLI=0 TXNAME=lab-tx TXBIN=$LABTX TXOUT="" TX_ENDED=0 TX_KILLED=0
 RUN_PROFILE="" RUN_FF1_FILE="" RUN_FF1_SHA="" RUN_FF1_EXP=0 RUN_FF1_SIZE=""
+# Séance G (étapes ff1h) : émission continue (seanceG/emission.py), distance relevée, cadrage FF1-H.
+FF1H=0 RUN_FF1H=0 DIST_SET=0 FENETRE="" CADRAGE_G=0 DIST_CLASSE="" EM_ID=""
+EMI=$HERE/seanceG/emission.py
 [ "${VQ_DEFER_PULL:-0}" = 1 ] && DEFER=1
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -259,7 +295,8 @@ while [ $# -gt 0 ]; do
     --tx-tail) TX_TAIL=$2; TX_TAIL_SET=1; shift 2 ;;
     --cadrage) CADRAGE=1; shift ;;
     --target-size) TARGET_SIZE=$2; shift 2 ;;
-    --distance-cm) DIST_CM=$2; shift 2 ;;
+    --distance-cm) DIST_CM=$2; DIST_SET=1; shift 2 ;;
+    --fenetre) FENETRE=$2; shift 2 ;;
     --countdown) COUNTDOWN=$2; shift 2 ;;
     --max-unpulled-gib) MAX_UNPULLED_GIB=$2; shift 2 ;;
     --allow-unpulled) ALLOW_UNPULLED=1; shift ;;
@@ -315,8 +352,11 @@ case "$HDR_REQ" in ""|on|off|any) ;; *) die "--hdr : on, off ou any" ;; esac
   || die "--countdown : nombre entier de secondes, 0 à 120"   # 10# : « 08 » n'est pas de l'octal
 [[ "$DIST_CM" =~ ^[0-9]+([.,][0-9]+)?$ ]] || die "--distance-cm : nombre de centimètres attendu"
 DIST_CM=${DIST_CM/,/.}
-[[ "$TARGET_SIZE" =~ ^(3840x2160|1920x1080|2560x1440|1280x720|4080x3060|4000x3000)$ ]] \
-  || die "--target-size : 3840x2160, 2560x1440, 1920x1080, 1280x720, 4080x3060 ou 4000x3000"
+[[ "$TARGET_SIZE" =~ ^(3840x2160|1920x1080|2560x1440|1280x720|640x360|4080x3060|4000x3000)$ ]] \
+  || die "--target-size : 3840x2160, 2560x1440, 1920x1080, 1280x720, 640x360, 4080x3060 ou 4000x3000"
+[ -z "$FENETRE" ] || [[ "$FENETRE" =~ ^[0-9]+([.,][0-9]+)?:[0-9]+([.,][0-9]+)?$ ]] \
+  || die "--fenetre : LO:HI en éq. 4K attendu (ex. 0.93:0.97)"
+FENETRE=${FENETRE//,/.}
 [ -z "$FF1_CODE" ] || [[ "$FF1_CODE" =~ ^[0-6]$ ]] || die "--ff1-code : 0 à 6 (4 à 6 : avec --ff1-experimental)"
 [ -z "$FF1_HOLD" ] || [[ "$FF1_HOLD" =~ ^(6|8)$ ]] || die "--ff1-hold : 8 (défaut du produit) ou 6 (EXPÉRIMENTAL)"
 if [ -z "$FF1_FILE" ] && { [ -n "$FF1_CODE$FF1_HOLD" ] || [ "$FF1_EXP" = 1 ]; }; then
@@ -366,6 +406,38 @@ if [ ${#SETS[@]} -gt 0 ]; then
   [ -z "$STEP" ] && exit 0
 fi
 
+# Verrou de SÉANCE (relecture du lot G0) : une seule commande lab-run.sh pilote le téléphone à la fois
+# dans une séance (capture, cadrage, --finish, --discard, réserve) ; un rapatriement de fin lancé en
+# arrière-plan ne court jamais sous un cadrage ou une prise (2026-12-03 : écriture du téléphone
+# effondrée, images perdues), et deux --finish ne transfèrent jamais le même jeu. Dossier
+# <séance>/.lab-run.verrou créé atomiquement (pid, date, commande) ; tenu par un processus vivant :
+# refus, code 30 ; orphelin (processus disparu) : repris. Libéré à la sortie (trap EXIT).
+VERROU=""
+verrou_liberer() { [ -n "$VERROU" ] && rm -rf "$VERROU"; VERROU=""; return 0; }
+verrou_prendre() {
+  local d=$SESSION/.lab-run.verrou pid i
+  mkdir -p "$SESSION"
+  for i in 1 2 3 4; do
+    if mkdir "$d" 2> /dev/null; then
+      printf '%s\n%s\n%s\n' "$$" "$(date +%Y-%m-%dT%H:%M:%S)" "$1" > "$d/info"
+      VERROU=$d
+      trap verrou_liberer EXIT
+      return 0
+    fi
+    pid=$(sed -n 1p "$d/info" 2> /dev/null || true)
+    if [ -z "$pid" ] && [ "$i" -lt 3 ]; then sleep 1; continue; fi   # verrou en cours d'écriture
+    if [ -n "$pid" ] && kill -0 "$pid" 2> /dev/null; then
+      die_code 30 "séance OCCUPÉE : « $(sed -n 3p "$d/info" 2> /dev/null) » (lab-run.sh, pid $pid, depuis $(sed -n 2p "$d/info" 2> /dev/null | cut -c12-)) pilote déjà le téléphone (rapatriement de « fin » en arrière-plan ?) : ATTENDRE sa fin (dernière ligne « ; code N »), puis relancer ; rien n'a été lancé ni filmé"
+    fi
+    rm -rf "$d"                                                       # orphelin : repris
+  done
+  die_code 30 "verrou de séance $d impossible à prendre : rien n'a été lancé ni filmé"
+}
+if [ "$DRY" = 0 ] && { [ -n "$FINISH$DISCARD$RESERVE_FOR$PHONE_CAP_GIB" ] || { { [ -n "$STEP" ] || [ "$CADRAGE" = 1 ]; } && [ -z "$SIMULATE" ]; }; }; then
+  [ "$CADRAGE" = 1 ] && [ -z "$STEP" ] && STEP_V=cadrage || STEP_V=${STEP:-}
+  verrou_prendre "${FINISH:+--finish $(basename "$FINISH")}${DISCARD:+--discard $(basename "$DISCARD")}${STEP_V:+--step $STEP_V}$([ "$CADRAGE" = 1 ] && echo " --cadrage")"
+fi
+
 [ -n "$SERIAL" ] || SERIAL=$(sess_get SERIAL); [ -n "$SERIAL" ] || SERIAL=S24PLUS-A
 [ "$OFFLOAD" = 1 ] && [ "$DROP_RAW" = 1 ] && die "--offload (mode B : brut gardé sur la machine de calcul) et --drop-raw (mode A : brut détruit) s'excluent"
 # --offload --no-analyze : refusé pour une étape lab-frame (contrôlé après lecture du plan pour --step) ;
@@ -383,21 +455,36 @@ if [ "$CADRAGE" = 1 ]; then
   [ "$DEFER" = 0 ] || die "--cadrage : jamais différé (la consigne exige le rapatriement et l'analyse tout de suite)"
   [ "$ANALYZE" = 1 ] && [ "$CODES" = 0 ] && [ "$OFFLOAD" = 0 ] && [ "$DROP_RAW" = 0 ] && [ "$REP" = 1 ] \
     || die "--cadrage : sans --no-analyze, --codes, --offload, --drop-raw ni --rep"
-  case "$TARGET_SIZE" in
-    4080x3060|4000x3000) CAD_STEP=A-r0b ;;   # champ 4:3 : se juge sur une capture 4:3 (ligne A-r0b, 1 s)
-    *) CAD_STEP=A-reglage ;;                 # champ 16:9 : 1920×1080, mire de réglage
-  esac
-  if [ -z "$STEP" ]; then STEP=$CAD_STEP
+  # Séance G : cadrage SUR LE SIGNAL FF1-H d'une étape ff1h, dans le mode de la prise (l'émission
+  # continue occupe l'écran : la mire lab-frame ne peut pas être affichée). Images par mode : 0,4 à 2 s,
+  # 4K bornée pour rester sous 30 s au total au débit de rapatriement le plus bas de C0 (9,0 Mio/s ;
+  # seanceG/plan_g.py --couts).
+  CAD_ROW=""
+  [ -z "$STEP" ] || CAD_ROW=$(awk -F'\t' -v s="$STEP" '$1 == s' "$PLAN" 2> /dev/null || true)
+  case "$(cut -f3 <<<"$CAD_ROW")" in ff1h:*) CADRAGE_G=1 ;; esac
+  if [ "$CADRAGE_G" = 1 ]; then
+    if [ -z "$FRAMES_OVR" ]; then
+      case "$(cut -f5 <<<"$CAD_ROW")" in
+        3840x2160) FRAMES_OVR=12 ;; 2560x1440) FRAMES_OVR=30 ;; 1920x1080) FRAMES_OVR=46 ;; *) FRAMES_OVR=62 ;;
+      esac
+    fi
   else
-    case "$STEP" in *-reglage|A-r0a|A-r0b) ;; *) die "--cadrage : --step attendu *-reglage, A-r0a ou A-r0b (reçu $STEP)" ;; esac
+    case "$TARGET_SIZE" in
+      4080x3060|4000x3000) CAD_STEP=A-r0b ;;   # champ 4:3 : se juge sur une capture 4:3 (ligne A-r0b, 1 s)
+      *) CAD_STEP=A-reglage ;;                 # champ 16:9 : 1920×1080, mire de réglage
+    esac
+    if [ -z "$STEP" ]; then STEP=$CAD_STEP
+    else
+      case "$STEP" in *-reglage|A-r0a|A-r0b) ;; *) die "--cadrage : --step attendu *-reglage, A-r0a, A-r0b ou une étape ff1h du plan de la séance G (reçu $STEP)" ;; esac
+    fi
+    [ -n "$FRAMES_OVR" ] || FRAMES_OVR=32       # ≈ 1 s à 30 i/s
+    [ "$TX_TAIL_SET" = 1 ] || TX_TAIL=1         # l'émetteur n'a pas à durer après la rafale : rapatriement plus tôt
+    # lab-tx compte --seconds depuis sa première présentation (play.rs, t_start) et la commande CAPTURE
+    # part au signe d'affichage (+ --tx-margin) : 2 s suffisent au lieu des 6 s du délai fixe (MESURE du
+    # 2026-12-03 au soir, A-reglage-c2 : première image filmée 3,06 s après la première présentation).
+    # Signe EXIGÉ : un lab-tx sans signe partirait trop tôt (échec net plutôt qu'une mire absente).
+    if [ "$TX_DELAY_SET" = 0 ]; then TX_DELAY=2; TX_NEED_SIGN=1; fi
   fi
-  [ -n "$FRAMES_OVR" ] || FRAMES_OVR=32       # ≈ 1 s à 30 i/s
-  [ "$TX_TAIL_SET" = 1 ] || TX_TAIL=1         # l'émetteur n'a pas à durer après la rafale : rapatriement plus tôt
-  # lab-tx compte --seconds depuis sa première présentation (play.rs, t_start) et la commande CAPTURE
-  # part au signe d'affichage (+ --tx-margin) : 2 s suffisent au lieu des 6 s du délai fixe (MESURE du
-  # 2026-12-03 au soir, A-reglage-c2 : première image filmée 3,06 s après la première présentation).
-  # Signe EXIGÉ : un lab-tx sans signe partirait trop tôt (échec net plutôt qu'une mire absente).
-  if [ "$TX_DELAY_SET" = 0 ]; then TX_DELAY=2; TX_NEED_SIGN=1; fi
   SUFFIX=${SUFFIX:+$SUFFIX-}cadrage-$(date +%H%M%S)
   MULTIRES=none MULTIRES_SET=1 CHECK_QUIET=1
 fi
@@ -701,6 +788,46 @@ late_txcheck() {
   return 0
 }
 
+# Prise FF1-H dont la portion du journal n'était pas encore sur disque à la fin de la capture (tampon de
+# 64 Kio de vorqalux-tx) : extraite de nouveau et contrôlée ; NON COUVERT → étape en ÉCHEC (code 23).
+# Prise FF1-H « À VÉRIFIER » (sortie APRÈS l'envoi de CAPTURE : adb hors ligne, délai…), donc sans
+# contrôle « après » (relecture du lot G0) : la continuité de l'émission est jugée A POSTERIORI
+# (seanceG/emission.py apres --differe : ligne start intacte et même processus encore vivant, ou état du
+# journal présenté après la fin de la prise ; horloges relevées maintenant si clock.json manque) ; non
+# établie → emission_prise.json « NON ÉTABLIE », étape en ÉCHEC (code 23) ; jamais « couverte » à tort.
+ff1h_recheck() {
+  local rc=0 verdict out frames
+  case "$(basename "$RUN")" in *-cadrage-*) return 0 ;; esac
+  frames=$RUN/phone_frames.jsonl
+  [ -s "$frames" ] || frames=$RUN/capture/$SET/frames.jsonl
+  if [ ! -f "$RUN/emission_prise.json" ] && [ -f "$RUN/emission_avant.json" ] && has_stage captured; then
+    echo "   prise FF1-H « à vérifier » : continuité de l'émission jugée a posteriori (processus, journal) :"
+    [ -f "$RUN/clock.json" ] || clock_sample "$RUN/clock.json" || true
+    out=$(py "$EMI" apres --session "$SESSION" --run "$RUN" --differe 2>&1) || rc=$?
+    printf '%s\n' "$out" | sed 's/^/   /'
+    if [ "$rc" = 23 ]; then
+      mark emission_rompue "continuité de l'émission non établie a posteriori (emission_prise.json)"
+      LATE_TXBAD=1
+    fi
+    if [ -f "$RUN/tx_log.jsonl" ] && [ -f "$RUN/clock.json" ]; then
+      py "$ST" txcheck --txlog "$RUN/tx_log.jsonl" --frames "$frames" --clock "$RUN/clock.json" \
+        --out "$RUN/tx_check.json" | sed 's/^/   /' || true
+      verdict=$(sed -n 's/.*"verdict": *"\([^"]*\)".*/\1/p' "$RUN/tx_check.json" 2> /dev/null | head -1)
+      if [ "$verdict" = "NON COUVERT" ]; then mark tx_not_covered "$verdict (journal relu)"; LATE_TXBAD=1; fi
+    fi
+    return 0
+  fi
+  [ -f "$RUN/emission_prise.json" ] && grep -q '"complet": false' "$RUN/emission_prise.json" || return 0
+  [ -f "$RUN/clock.json" ] || return 0
+  echo "   prise FF1-H : portion du journal de l'émission relue (journal en retard à la capture) :"
+  py "$EMI" couverture --session "$SESSION" --run "$RUN" --wait-max 0 | sed 's/^/   /' || true
+  py "$ST" txcheck --txlog "$RUN/tx_log.jsonl" --frames "$frames" --clock "$RUN/clock.json" \
+    --out "$RUN/tx_check.json" | sed 's/^/   /' || rc=$?
+  verdict=$(sed -n 's/.*"verdict": *"\([^"]*\)".*/\1/p' "$RUN/tx_check.json" 2> /dev/null | head -1)
+  if [ "$verdict" = "NON COUVERT" ]; then mark tx_not_covered "$verdict (journal relu)"; LATE_TXBAD=1; fi
+  return 0
+}
+
 # finish_step <dossier d'étape> : rapatrie (vérifié), supprime du téléphone (contrôlé), analyse,
 # contrôle, codes, déchargement. Idempotent. Résultat dans FIN_RC (0, 1, 2 à 13, 20, 21, 22, 23, 26).
 finish_step() {
@@ -838,6 +965,7 @@ finish_step() {
   fi
   LATE_TXBAD=0
   [ -n "$SIMULATE" ] || late_txcheck
+  [ -n "$SIMULATE" ] || [ "${RUN_FF1H:-0}" != 1 ] || ff1h_recheck
   post_capture 1
   FIN_RC=$POST_STATUS
   if [ "$deleted_ok" = 0 ] && [ "$FIN_RC" = 0 ]; then FIN_RC=22; fi
@@ -937,7 +1065,7 @@ needs_work() {  # étape suivie (finish.json) où il reste quelque chose à fair
   RUN=$1
   is_closed && return 1
   [ -n "$(py "$ST" pending "$1")" ] && return 0
-  if grep -q '"profile": *"ff1"' "$1/run.json"; then
+  if grep -q '"profile": *"ff1h\{0,1\}"' "$1/run.json"; then
     # Rafale FF1 : --ff1-decode ajoute du travail tant que decode.json manque et que le brut est local.
     [ "$FF1_DECODE" = 1 ] && [ ! -f "$1/decode.json" ] && compgen -G "$1/capture/*/luma.raw" > /dev/null && return 0
   else
@@ -1017,7 +1145,7 @@ ROW=$(awk -F'\t' -v s="$STEP" '$1 == s' "$PLAN")
 [ -n "$ROW" ] || die "étape « $STEP » absente de $PLAN (--list)"
 IFS=$'\t' read -r _ PRIO CAMPREL SCREEN SIZE FPS FDUR EXPCOL CHROMA SECONDS TOUR FRAMES GIB REPS REPS1 DESC <<<"$ROW"
 [[ "$REP" =~ ^[1-9][0-9]*$ ]] || die "--rep : entier ≥ 1 attendu (reçu « $REP »)"
-case "$CAMPREL" in ff1:*) FF1_STEP=1 ;; esac
+case "$CAMPREL" in ff1:*) FF1_STEP=1 ;; ff1h:*) FF1_STEP=1 FF1H=1 ;; esac
 if [ "$FF1_STEP" = 0 ]; then
   [ -z "$FF1_FILE" ] || die "--ff1 : étape FF1 attendue (F-r1 à F-r4, lab-run.sh --list) ; $STEP affiche une campagne lab-frame ($CAMPREL)"
   [ "$OFFLOAD" = 1 ] && [ "$NOANALYZE_CLI" = 1 ] && die "--offload exige l'analyse locale (le brut n'est déchargé qu'après analyse et contrôle)"
@@ -1031,6 +1159,66 @@ if [ "$FF1_STEP" = 0 ]; then
   esac
   CAMP=$CAMPDIR/$CAMPREL
   [ -f "$CAMP" ] || die "campagne absente : $CAMP"
+elif [ "$FF1H" = 1 ]; then
+  # Prise FF1-H de la séance G : filmée sur l'ÉMISSION CONTINUE en cours (seanceG/emission.py), jamais
+  # relancée ici. Tout ce qui peut être refusé l'est ICI, avant tout appel adb et tout dossier d'étape.
+  CAMPREL_PLAN=$CAMPREL P_PROG="" P_HOLD="" P_FILE=""
+  IFS=, read -ra FF1_PARTS <<<"${CAMPREL#ff1h:}"
+  for p in "${FF1_PARTS[@]}"; do
+    case "$p" in
+      program=*) P_PROG=${p#program=} ;; hold=*) P_HOLD=${p#hold=} ;; file=*) P_FILE=${p#file=} ;;
+      *) die "plan : variante FF1-H illisible « $CAMPREL » ($STEP)" ;;
+    esac
+  done
+  [[ "$P_PROG" =~ ^c(2|3|4|6|8|12):[0-9]x[0-9]{1,9}(\+c(2|3|4|6|8|12):[0-9]x[0-9]{1,9}){0,5}$ && "$P_HOLD" =~ ^(6|8)$ \
+     && "$P_FILE" =~ ^[A-Za-z0-9._-]{1,128}$ ]] || die "plan : variante FF1-H illisible « $CAMPREL » ($STEP)"
+  P_PROGRAM=${P_PROG//+/,}
+  [ -z "$FF1_FILE$FF1_CODE$FF1_HOLD" ] && [ "$FF1_EXP" = 0 ] \
+    || die "étape ff1h $STEP : --ff1, --ff1-code, --ff1-hold et --ff1-experimental sans objet (émission continue lancée UNE fois : seanceG/emission.py start ; conduite : emission_demarrer)"
+  [ -z "$SIMULATE" ] || die "étape ff1h : --simulate sans objet (répétition sans téléphone : tools/ff1h_croise.sh)"
+  [ "$CODES" = 0 ] && [ ${#CODARGS[@]} = 0 ] && [ ${#ANARGS[@]} = 0 ] \
+    || die "étape ff1h : --codes, --codes-arg et --analyze-arg sans objet (vqlab ne lit pas la trame du produit)"
+  [ -z "$FROM$TO$TXLOG" ] || die "étape ff1h : --from, --to et --txlog sans objet (journal de l'émission continue)"
+  [ "$DROP_RAW" = 0 ] || die "étape ff1h : --drop-raw refusé (le brut est la seule source du décodage)"
+  [ "$PLAY" = 0 ] || die "étape ff1h : --play sans objet (l'émetteur n'est jamais relancé par une prise)"
+  [ -z "$MULTIRES" ] || [ "$MULTIRES" = none ] || die "étape ff1h : --multires sans objet"
+  [ "$DEFER" = 1 ] && [ "$FF1_DECODE" = 1 ] && die "--ff1-decode : se donne à --finish (hors présence de l'utilisateur)"
+  case "$HDR_REQ" in
+    on) die "étape ff1h : --hdr on refusé (vorqalux-tx refuse un écran HDR actif)" ;;
+    "") HDR_REQ=off ;;
+  esac
+  # Distance de la prise (R-1.2 (c)) : classe lue dans la description du plan (« double distance »),
+  # valeur exigée en cm pour une prise (consignée dans run.json), supposée pour un cadrage.
+  case "$DESC" in *"double distance"*) DIST_CLASSE=double ;; *) DIST_CLASSE="de près" ;; esac
+  if [ "$CADRAGE" = 0 ] && [ "$DIST_SET" = 0 ]; then
+    die "étape ff1h $STEP : --distance-cm <cm> requis (distance de la prise, $DIST_CLASSE, consignée dans run.json ; R-1.2 (c))"
+  fi
+  if [ "$CADRAGE" = 1 ]; then
+    [ "$DIST_SET" = 1 ] || { [ "$DIST_CLASSE" = double ] && DIST_CM=$(awk -v d="$DIST_CM" 'BEGIN { print 2 * d }'); }
+    if [ -z "$FENETRE" ]; then
+      if [ "$DIST_CLASSE" = double ]; then FENETRE=0.465:0.485; else FENETRE=0.93:0.97; fi
+    fi
+    TARGET_SIZE=$SIZE
+  fi
+  # Émission continue vivante, même programme, même tenue, même fichier (refus 29 sinon).
+  EMCHK=$SESSION/.emission-check-$$.json
+  mkdir -p "$SESSION"
+  if ! EMLINE=$(py "$EMI" check --session "$SESSION" --program "$P_PROGRAM" --hold "$P_HOLD" --file-name "$P_FILE" --out "$EMCHK"); then
+    rm -f "$EMCHK"
+    die_code 29 "étape ff1h $STEP : ${EMLINE#emission check : }"
+  fi
+  eval "$(py -c 'import json, shlex, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+f, t = d["file"], d["tx"]
+for k, v in (("EM_ID", d["id"]), ("EM_PID", d["pid"]), ("EM_DISPLAY", d.get("display")), ("FF1_ABS", f["path"]),
+             ("FF1_SHA", f["sha256"]), ("FF1_SIZE", f["size"]), ("EM_TXBIN", t.get("binary")),
+             ("TX_BIN_SHA", t.get("sha256") or ""), ("TX_VERSION", t.get("version") or ""), ("EM_MODULE", d.get("module"))):
+    print(k + "=" + shlex.quote("" if v is None else str(v)))' "$EMCHK")"
+  rm -f "$EMCHK"
+  FF1_NAME=$(basename "$FF1_ABS") FF1_NAME_OK=1 FF1_HOLD_EFF=$P_HOLD FF1_EXP_EFF=0 FF1_OVERRIDE=0
+  [ -n "$DISPLAY_IDX" ] || DISPLAY_IDX=$EM_DISPLAY
+  CAMP="" CAMPREL="" ANALYZE=0 MULTIRES="none" PLAY=0 TXNAME=vorqalux-tx TXBIN=$VQ_TX
+  RUN_PROFILE=ff1 RUN_FF1H=1 RUN_FF1_FILE=$FF1_ABS RUN_FF1_SHA=$FF1_SHA RUN_FF1_EXP=0 RUN_FF1_SIZE=$FF1_SIZE
 else
   # Rafale FF1 (séance B) : émetteur du PRODUIT, aucune campagne ni analyse lab-frame. Tout ce qui
   # peut être refusé l'est ICI, avant tout appel adb, tout émetteur et tout dossier d'étape.
@@ -1130,6 +1318,18 @@ if [ "$FDUR" != "-" ]; then
 else
   RATE=$FPS
 fi
+# Rafale FF1 ou FF1-H : cadence de capture ≥ cadence d'états (R-1.2 (f) ; à 15 i/s et 20 états/s,
+# battement caméra / états de 4 états : espacement de types rares, ADR 0012 § 7) ; séance G : 30 i/s
+# sans durée d'image imposée, d'où la plage AE (30, 30) choisie par l'application.
+if [ "$FF1_STEP" = 1 ]; then
+  STATES_HZ=$(awk -v r="$REFRESH" -v h="${FF1_HOLD_EFF:-8}" 'BEGIN { printf "%.3f", r / h }')
+  if awk -v a="$RATE" -v b="$STATES_HZ" 'BEGIN { exit !(a + 1e-6 < b) }'; then
+    die "cadence de capture $RATE i/s < cadence d'états $STATES_HZ états/s (tenue ${FF1_HOLD_EFF:-8} à $REFRESH Hz) : REFUSÉ (battement caméra / états ; R-1.2 (f)) ; rien n'a été lancé ni filmé"
+  fi
+  if [ "$FF1H" = 1 ] && { [ "$FPS" != 30 ] || [ "$FDUR" != "-" ]; }; then
+    die "étape ff1h $STEP : 30 i/s sans durée d'image imposée exigés (plage AE (30, 30) pour toutes les prises de G, R-1.2 (f)) ; plan : $FPS i/s, frame_duration_ns $FDUR"
+  fi
+fi
 STORAGE=internal WARMUP_MS=1500
 for kv in "${EXTRAS[@]}"; do
   [[ "$kv" =~ ^[a-z_]+=[A-Za-z0-9._:-]+$ ]] || die "--extra invalide : $kv"
@@ -1159,7 +1359,10 @@ RUN=$SESSION/$STEP${REPTAG:+-$REPTAG}${SUFFIX:+-$SUFFIX}
 STAMP=$(date +%Y%m%d-%H%M%S)
 SET=s1_${STEP}${REPTAG:+_$REPTAG}${SUFFIX:+_$SUFFIX}_${STAMP#*-}
 RID=r${STAMP//-/}
-if [ "$FF1_STEP" = 1 ]; then
+if [ "$FF1H" = 1 ]; then
+  NOTES="step=$STEP,profile=ff1h,program=$P_PROG,hold=$P_HOLD,emission=$EM_ID,session=$(basename "$SESSION")"
+  CONDS=""
+elif [ "$FF1_STEP" = 1 ]; then
   NOTES="step=$STEP,profile=ff1,code=$FF1_CODE_EFF,hold=$FF1_HOLD_EFF,session=$(basename "$SESSION")"
   CONDS=""
 else
@@ -1169,7 +1372,10 @@ fi
 TRACK=0; [ -z "$SIMULATE" ] && TRACK=1
 
 echo "== étape $STEP (priorité $PRIO, répétition $REP ; séance 1 : ${REPS1:-1}, cible 80 % : ${REPS:-1}) : $DESC"
-if [ "$FF1_STEP" = 1 ]; then
+if [ "$FF1H" = 1 ]; then
+  echo "   émission CONTINUE $EM_ID (vivante, NON relancée) : vorqalux-tx --profile fast --program $P_PROGRAM --hold $P_HOLD, écran $SCREEN $SCREEN_WH à $REFRESH Hz (index $DISPLAY_IDX)"
+  echo "   fichier $FF1_NAME : $FF1_SIZE octets, SHA-256 $FF1_SHA ; distance $DIST_CM cm ($DIST_CLASSE$([ "$DIST_SET" = 1 ] || echo ", SUPPOSÉE"))"
+elif [ "$FF1_STEP" = 1 ]; then
   echo "   émission FF1 (aucune campagne lab-frame) : vorqalux-tx --profile fast --code $FF1_CODE_EFF --hold $FF1_HOLD_EFF$([ "$FF1_EXP_EFF" = 1 ] && echo " --experimental-codes"), écran $SCREEN $SCREEN_WH à $REFRESH Hz"
   echo "   fichier $FF1_NAME : $FF1_SIZE octets, SHA-256 $FF1_SHA ; émetteur ${TX_VERSION:-version inconnue} ($VQ_TX)"
   [ "$FF1_OVERRIDE" = 1 ] && echo "   ATTENTION : variante DIFFÉRENTE du plan ($CAMPREL_PLAN → code $FF1_CODE_EFF, tenue $FF1_HOLD_EFF$([ "$FF1_EXP_EFF" = 1 ] && echo ", codes expérimentaux")) : consignée dans run.json (ff1.override)" >&2
@@ -1188,6 +1394,10 @@ HDR_STATE="" HDR_LINE=""
 # --dry-run : rien n'est envoyé au téléphone, mais l'inventaire des écrans (`lab-tx displays`, sans
 # fenêtre) est lu pour afficher l'index réel ; les contrôles HDR y sont des avertissements.
 hdr_fail() { if [ "$DRY" = 1 ]; then echo "[dry-run] ATTENTION (code $1 en vrai) : $2" >&2; else die_code "$@"; fi; }
+# Un seul émetteur sur l'écran : aucune étape qui lance lab-tx ou vorqalux-tx pendant une émission continue.
+if [ "$PLAY" = 1 ] && [ -z "$SIMULATE" ] && EMLINE=$(py "$EMI" etat --session "$SESSION" 2> /dev/null); then
+  die_code 29 "émission continue VIVANTE (${EMLINE#emission etat : }) : l'étape $STEP lancerait un second émetteur sur l'écran ; arrêter l'émission d'abord (seanceG/emission.py stop ; conduite : emission_arreter) ; rien n'a été lancé ni filmé"
+fi
 if [ -z "$SIMULATE" ]; then
   if [ "$DRY" = 0 ]; then
     command -v adb > /dev/null || die "adb introuvable"
@@ -1271,6 +1481,23 @@ write_run_json() {
   VQ_FF1_JSON=$FF1_JSON py - "$RUN/run.json" "${#ANARGS[@]}" "${ANARGS[@]}" "${CARGS[@]}" <<EOF
 import json, os, sys
 n_an = int(sys.argv[2])
+
+
+def emission_of(run):
+    def rd(n):
+        try:
+            return json.load(open(os.path.join(run, n), encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+    pr, av = rd("emission_prise.json"), rd("emission_avant.json")
+    if pr:
+        return {"id": pr.get("emission_id"), "identite": pr.get("identite"), "identite_ok": pr.get("identite_ok"),
+                "couverture": pr.get("couverture"), "avant": pr.get("avant"), "apres": pr.get("apres")}
+    if av:
+        return {"id": av.get("id"), "avant": av}
+    return {"id": "$EM_ID" or None}
+
+
 d = {
   "format": "vqlab-run-1", "step": "$STEP", "priority": $PRIO, "description": """$DESC""",
   "mode": "simulate" if "$SIMULATE" else "capture", "channel": "$SIMULATE" or None,
@@ -1298,11 +1525,19 @@ d = {
   "phone_used_bytes_before": int("$UNPULLED_BEFORE") if "$UNPULLED_BEFORE" else None,
   "max_unpulled_gib": float("$MAX_UNPULLED_GIB"), "unpulled_override": $UNPULLED_OVERRIDE == 1,
   "countdown_s": $COUNTDOWN,
-  "cadrage": {"target_size": "$TARGET_SIZE", "distance_cm": float("$DIST_CM")} if $CADRAGE == 1 else None,
+  # Cadrage sur mire : objet inchangé ; cadrage sur le signal FF1-H (séance G) : signal et fenêtre en plus.
+  "cadrage": dict({"target_size": "$TARGET_SIZE", "distance_cm": float("$DIST_CM")},
+                  **({"signal": "FF1-H", "fenetre_eq4k": [float(x) for x in "$FENETRE".split(":")]} if $CADRAGE_G == 1
+                     else {})) if $CADRAGE == 1 else None,
+  # Distance de la prise (R-1.2 (c)) : donnée par --distance-cm (null sinon) ; classe du plan (séance G).
+  "distance_cm": float("$DIST_CM") if $DIST_SET == 1 else None, "distance_classe": "$DIST_CLASSE" or None,
+  # Prise FF1-H : émission continue (identifiant, instantanés avant / après, portion du journal).
+  "emission": emission_of(os.path.dirname(sys.argv[1])) if $FF1H == 1 else None,
+  "cadence_etats_nominale": float("${STATES_HZ:-0}") or None,
   # Émetteur lancé par lab-run.sh (lab-tx avec --play, vorqalux-tx avec --ff1) et son code de sortie.
   "tx_program": "$TXNAME" if $PLAY == 1 else None, "tx_rc": int("$TXRC") if $TX_ENDED == 1 else None,
   # Rafale FF1 (séance B) : émetteur du produit, fichier émis (taille, SHA-256), options, binaire.
-  "profile": "ff1" if $FF1_STEP == 1 else None,
+  "profile": ("ff1h" if $FF1H == 1 else "ff1") if $FF1_STEP == 1 else None,
   "ff1": json.loads(os.environ["VQ_FF1_JSON"]) if os.environ.get("VQ_FF1_JSON") else None,
 }
 json.dump(d, open(sys.argv[1], "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
@@ -1326,6 +1561,31 @@ cadrage_end() {
     *) echo "lab-run : --cadrage : étape en erreur (code $base, voir plus haut) : consigne ci-dessous absente ou à prendre avec prudence" ;;
   esac
   py "$HERE/seance1/cadrage.py" "$RUN" --target-size "$TARGET_SIZE" --distance-cm "$DIST_CM" || rc=$?
+  case "$base" in 0|1) ;; *) exit "$base" ;; esac
+  case "$rc" in 0) exit 0 ;; 1) exit 28 ;; *) exit 1 ;; esac
+}
+
+# --cadrage d'une étape ff1h (séance G) : échelle lue par le front du produit sur la capture courte
+# (fast-decode, types robustes seulement, 2 fils : le PC émet en même temps), consigne de
+# seanceG/cadrage_g.py, brut effacé après lecture (VQ_G_KEEP_CADRAGE_RAW=1 : gardé). Code : celui de
+# l'étape s'il signale une panne (20 à 23), sinon 0 bon, 28 à corriger, 1 non mesuré.
+cadrage_g_end() {
+  local base=$1 rc=0 cap=$RUN/capture/$SET
+  echo "   contrôle complet (non affiché) : $RUN/check.txt"
+  case "$base" in
+    0|1) ;;
+    *) echo "lab-run : --cadrage : étape en erreur (code $base, voir plus haut) : consigne ci-dessous absente ou à prendre avec prudence" ;;
+  esac
+  if [ -f "$cap/luma.raw" ] && { [ -x "$VQ_RX" ] || command -v "$VQ_RX" > /dev/null 2>&1; }; then
+    run "$VQ_RX" fast-decode --capture "$cap" --out "$RUN/decode" --types robust --threads 2 > "$RUN/cadrage_decode.log" 2>&1 \
+      || echo "   fast-decode : code $? (lecture du front seulement : voir cadrage_decode.log)"
+  elif [ ! -f "$cap/luma.raw" ]; then
+    echo "   capture de cadrage absente en local : échelle non lue"
+  else
+    echo "   vorqalux introuvable ($VQ_RX ; VQ_RX=…) : échelle non lue"
+  fi
+  [ "${VQ_G_KEEP_CADRAGE_RAW:-0}" = 1 ] || rm -f "$cap/luma.raw" "$cap/chroma.raw"
+  py "$HERE/seanceG/cadrage_g.py" "$RUN" --fenetre "$FENETRE" --distance-cm "$DIST_CM" || rc=$?
   case "$base" in 0|1) ;; *) exit "$base" ;; esac
   case "$rc" in 0) exit 0 ;; 1) exit 28 ;; *) exit 1 ;; esac
 }
@@ -1365,7 +1625,7 @@ ff1_abort_before_capture() {
   fi
   die_code "$code" "$msg"
 }
-trap tx_reap EXIT
+trap 'tx_reap; verrou_liberer' EXIT   # émetteur attendu, puis verrou de séance libéré
 if [ -n "$SIMULATE" ]; then
   # Rafraîchissement de départ dérivé du nom d'étape : la rafale commence n'importe où dans le tour.
   # Répétition N ≥ 2 : début et graine du canal tirés de « <étape>-rN » (autre bruit, autre phase).
@@ -1448,7 +1708,11 @@ if [ "$PLAY" = 1 ]; then
   fi
   TXLOG=$RUN/tx_log.jsonl
 else
-  echo "   émetteur : lancé SÉPARÉMENT (doit afficher $(basename "$CAMP")${FROM:+ de $FROM}${TO:+ à $TO})"
+  if [ "$FF1H" = 1 ]; then
+    echo "   émetteur : émission continue $EM_ID, lancée une fois (seanceG/emission.py), jamais relancée par une prise"
+  else
+    echo "   émetteur : lancé SÉPARÉMENT (doit afficher $(basename "$CAMP")${FROM:+ de $FROM}${TO:+ à $TO})"
+  fi
 fi
 CAPARGS=(shell am start -n "$PKG/.LabActivity" -a "$PKG.CAPTURE" --es set "$SET" --es size "$SIZE"
   --es fps "$FPS" --es frames "$FRAMES" --es exposure_us "$E_US" --es focus "$FOCUS"
@@ -1466,9 +1730,33 @@ if [ "$DRY" = 1 ]; then
   [ "$CADRAGE" = 1 ] && cadrage_end 0
   exit 0
 fi
+# Prise FF1-H : l'émission continue est relue JUSTE AVANT la commande CAPTURE (après le compte à
+# rebours) : vivante, même processus, même journal, conforme au plan ; instantané « avant » de la prise.
+if [ "$FF1H" = 1 ]; then
+  if ! EMLINE=$(py "$EMI" check --session "$SESSION" --program "$P_PROGRAM" --hold "$P_HOLD" --file-name "$P_FILE" \
+                --sha "$FF1_SHA" --out "$RUN/emission_avant.json"); then
+    aside=$RUN-avant-capture-$(date +%H%M%S)
+    msg=" ; rien n'a été filmé"
+    mv "$RUN" "$aside" 2> /dev/null && msg="$msg ; dossier mis de côté : $aside"
+    die_code 29 "étape ff1h $STEP : ${EMLINE#emission check : }$msg"
+  fi
+  grep -q "\"id\": \"$EM_ID\"" "$RUN/emission_avant.json" \
+    || { mv "$RUN" "$RUN-avant-capture-$(date +%H%M%S)" 2> /dev/null; die_code 29 "étape ff1h $STEP : émission changée pendant les contrôles ($EM_ID) : rien n'a été filmé"; }
+  # Prises de la même séance filmées dans une AUTRE émission du même programme (relance) : signalé.
+  OTHER_EM=$(py "$EMI" autres --session "$SESSION" --program "$P_PROGRAM" --sauf "$EM_ID" || true)
+  [ -z "$OTHER_EM" ] || echo "   ATTENTION : prises du même programme filmées dans une AUTRE émission : $OTHER_EM ; point 1 du critère de G jugé par émission (reprise en nouvelle émission : l'autre mode du critère refilmé, ADR 0013 Rév. e)" >&2
+  FF1_JSON=$(py -c 'import json, sys
+a = sys.argv[1:]
+print(json.dumps({"file": a[0], "file_name": a[1], "size": int(a[2]), "sha256": a[3], "program": a[4], "hold": int(a[5]),
+                  "module": int(a[6]) if a[6] else None, "continuous": True, "emission_id": a[7],
+                  "plan": {"spec": a[8], "program": a[9], "hold": int(a[5]), "file_name": a[10]},
+                  "override": False, "file_name_matches_plan": a[1] == a[10],
+                  "tx_binary": a[11], "tx_binary_sha256": a[12] or None, "tx_version": a[13] or None}, ensure_ascii=False))' \
+    "$FF1_ABS" "$FF1_NAME" "$FF1_SIZE" "$FF1_SHA" "$P_PROGRAM" "$P_HOLD" "$EM_MODULE" "$EM_ID" "$CAMPREL_PLAN" \
+    "$P_PROGRAM" "$P_FILE" "$EM_TXBIN" "$TX_BIN_SHA" "$TX_VERSION")
 # Rafale FF1 : ce qui a été émis (consigné dans run.json → ff1 : fichier, taille, SHA-256, options
 # effectives et du plan, binaire, version, ligne de commande exacte de l'émetteur).
-if [ "$FF1_STEP" = 1 ]; then
+elif [ "$FF1_STEP" = 1 ]; then
   FF1_JSON=$(py -c 'import json, sys
 a = sys.argv[1:]
 print(json.dumps({"file": a[0], "file_name": a[1], "size": int(a[2]), "sha256": a[3], "code": int(a[4]), "hold": int(a[5]),
@@ -1563,7 +1851,7 @@ write_run_json
 if [ "$DRY" = 0 ]; then
   phone_status > "$RUN/status_end.json" || true
   # Horloges reliées (contrôle de l'émetteur) et horodatages capteur de la rafale (petit fichier).
-  if [ "$PLAY" = 1 ]; then
+  if [ "$PLAY" = 1 ] || { [ "$FF1H" = 1 ] && [ "$CADRAGE_G" = 0 ]; }; then
     clock_sample "$RUN/clock.json" || true
     if [ "$STORAGE" = external ]; then
       adb_s shell cat "$EXT_CAP/$SET/frames.jsonl" > "$RUN/phone_frames.jsonl" 2> /dev/null || true
@@ -1577,7 +1865,46 @@ if [ "$DRY" = 0 ]; then
   fi
 fi
 TXBAD=0
-if [ -n "$TXPID" ]; then
+if [ "$FF1H" = 1 ] && [ "$CADRAGE_G" = 1 ]; then
+  # Cadrage : seule l'échelle compte ; ni attente du journal ni contrôle de couverture (quelques secondes
+  # gagnées par cadrage). L'émission a été vérifiée juste avant la capture.
+  echo "   cadrage : émission $EM_ID vérifiée avant la capture ; couverture non contrôlée (sans objet pour un cadrage)"
+elif [ "$FF1H" = 1 ]; then
+  # Émission continue : même émission et émetteur vivant APRÈS la capture (sinon ÉCHEC, code 23), puis
+  # portion du journal qui couvre la prise, extraite dès qu'elle est sur disque, et contrôle de couverture.
+  rc=0
+  EMLINE=$(py "$EMI" apres --session "$SESSION" --run "$RUN") || rc=$?
+  echo "$EMLINE" | sed 's/^/   /'
+  if [ "$rc" = 23 ]; then
+    TXBAD=1 TXCHECK="ÉMISSION ROMPUE pendant la prise (emission_prise.json)"
+    echo "   !!! L'ÉMISSION A ÉTÉ ROMPUE PENDANT LA PRISE (émetteur mort, relancé ou arrêté) : prise en ÉCHEC (point 1 du" \
+         "critère de G) ; relancer une NOUVELLE émission déclarée (emission_demarrer), y refaire la prise (--suffix bis)" \
+         "ET l'autre mode du critère de G (E1 ou E3) dans cette émission (ADR 0013, Rév. e)" >&2
+  fi
+  if [ -f "$RUN/tx_log.jsonl" ]; then
+    rc2=0
+    py "$ST" txcheck --txlog "$RUN/tx_log.jsonl" --frames "$RUN/phone_frames.jsonl" --clock "$RUN/clock.json" \
+      --out "$RUN/tx_check.json" || rc2=$?
+    [ "$TXBAD" = 1 ] || TXCHECK=$(sed -n 's/.*"verdict": *"\([^"]*\)".*/\1/p' "$RUN/tx_check.json" 2> /dev/null | head -1)
+    case "$rc2" in
+      1) TXBAD=1
+         echo "   !!! L'ÉMETTEUR N'AFFICHAIT PAS PENDANT TOUTE LA PRISE ($TXCHECK, tx_check.json) : refaire la prise TANT QUE" \
+              "L'UTILISATEUR EST LÀ (--suffix bis, après --finish)" >&2 ;;
+      3) echo "   ! émetteur : couverture PARTIELLE (≤ 5 % de la prise, tx_check.json) : ALERTE, prise gardée" >&2 ;;
+      2) [ "$rc" = 2 ] && echo "   ! journal de l'émission en retard : couverture INDÉTERMINÉE pour l'instant, contrôle refait par --finish" >&2 ;;
+    esac
+  fi
+  if [ "$TXBAD" = 1 ] && [ "$rc" = 23 ]; then
+    py - "$RUN/tx_check.json" "$TXCHECK" <<'EOF' || echo "   (tx_check.json : consignation impossible)" >&2
+import json, os, sys
+p = sys.argv[1]
+d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"format": "vqlab-txcheck-1", "verdict": "INDÉTERMINÉ", "raisons": []}
+d["verdict_lab_run"] = sys.argv[2]
+d["a_refaire"] = True
+json.dump(d, open(p, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
+EOF
+  fi
+elif [ -n "$TXPID" ]; then
   echo "   rafale consignée (run.json, PULL_PENDING) ; attente de la fin de $TXNAME (au plus $(( TX_T0 + TX_SECONDS + ${VQ_TX_GRACE:-15} - $(date +%s) )) s)…"
   tx_wait_end
   [ "$TXRC" = 0 ] || echo "   $TXNAME : code $TXRC (voir $(basename "$TXOUT"))" >&2
@@ -1636,5 +1963,6 @@ finish_step "$RUN"
 T2=$(date +%s)
 echo "   durées : capture $((T1 - T0)) s, rapatriement + analyse $((T2 - T1)) s"
 [ "$FIN_RC" = 0 ] && [ "$TXBAD" = 1 ] && FIN_RC=23
+[ "$CADRAGE_G" = 1 ] && cadrage_g_end "$FIN_RC"
 [ "$CADRAGE" = 1 ] && cadrage_end "$FIN_RC"
 exit "$FIN_RC"

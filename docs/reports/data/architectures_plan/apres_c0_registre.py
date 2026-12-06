@@ -299,7 +299,7 @@ def fmt_types(lus):
     return " ".join(f"c{c}:{k}" for c, k, _ in lus) or "aucun"
 
 
-print("# Registre de G provisoire UNIQUE (CALCUL ; règle unique déclarée ; figé par l'orchestrateur)")
+print("# Registre de G provisoire UNIQUE (CALCUL ; règle unique déclarée ; figé avant la séance)")
 print()
 print("## 1. Points mesurés")
 print("### 1a. Cellule de 2 px : captures FF1 physiques à la main (GMI, REJEU)")
@@ -489,7 +489,7 @@ for nom, desc, spec, F, types5, echelle in PROGRAMMES[:2]:
           f"{tours * etats_tour / F_ETATS / 60:.0f} min d'émission continue")
 print()
 
-print("## 8. Registre proposé (JSON, à figer par l'orchestrateur avec les SHA-256 des fichiers)")
+print("## 8. Registre proposé (JSON, à figer avant la séance avec les SHA-256 des fichiers)")
 print(json.dumps({"echelle": {e: {"mode": m, "distance": d, "s_mode_095": round(s_mode(e), 4)}
                               for e, m, w, d, _ in ECHELLE},
                   "regle": "unique (docstring de apres_c0_registre.py), appliquée à l'échelle médiane mesurée",

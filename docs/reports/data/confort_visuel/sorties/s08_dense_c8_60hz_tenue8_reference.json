@@ -1,0 +1,229 @@
+{
+ "aaa_2_3_2": {
+  "au_moins_un_pixel": true,
+  "decimation_pixel": 1,
+  "definition": "D9_aaa_2_3_2",
+  "part_des_pixels_a_plus_de_trois_flashs_sur_1s": 0.021736
+ },
+ "cadence": {
+  "definition": "D14_cadence",
+  "duree_s": 3.066667,
+  "etats_par_seconde": null,
+  "hz": 60.0,
+  "mode": "tenue",
+  "rafraichissements_analyses": 184,
+  "reponse_ecran_ms": null,
+  "tenue": 8,
+  "tenues_observees": {
+   "8": 23
+  }
+ },
+ "cu12_a": {
+  "changements_d_image": 22,
+  "changements_par_seconde": 7.173913,
+  "definition": "D15_cu12_a",
+  "part_de_surface_changee_max": 0.337917,
+  "part_de_surface_changee_moyenne": 0.333684,
+  "variation_de_moyenne_max": 0.010347
+ },
+ "definitions": {
+  "D10_luminance_globale": "Moyenne de la luminance relative sur toute l'image, par rafraîchissement ; ses transitions suivent D2. Profondeur de modulation : (max − min) / (max + min) de cette moyenne (forme de l'équation 1 de la CIE TN 006, qui vise la lumière d'une source : comparaison d'ordre de grandeur seulement). Lecture insuffisante à elle seule (arbitrage § 5).",
+  "D11_luminance_locale": "Moyenne de la luminance relative par zone d'une grille régulière (option --zones) ; transitions selon D2 et D3 sur chaque moyenne de zone.",
+  "D12_stabilite": "Stabilité photométrique des valeurs émises : pente (par seconde, moindres carrés) et écart type de la moyenne et de l'écart type spatial de la luminance relative. La stabilité de l'écran physique (dérive thermique, rétroéclairage) n'est pas calculable ici (MESURE NOT RUN).",
+  "D13_spectre": "Spectre temporel moyen de la luminance relative de pixels tirés au hasard (graine fixe), moyenne retirée ; part de la puissance par bande. Bornes 3 Hz (WCAG : trois flashs par seconde) et 30 Hz (Rec. UIT-R BT.1702-3, annexe 4 : filtrage dans la région de 10 à 30 Hz) ; repères de lecture, pas des seuils. Pour une séquence d'états tirés au hasard, la fréquence dominante n'a pas de sens physique (raie la plus haute d'un spectre de bruit) ; seules les parts par bande se lisent.",
+  "D14_cadence": "Cadence réelle : chaque image d'entrée est un rafraîchissement (mode presentation), un état tenu H rafraîchissements (--tenue) ou un état à R états par seconde sur un écran à F Hz (--etats-par-seconde : le rafraîchissement i montre l'état floor(i R / F), tenues inégales si F / R n'est pas entier). Tenues observées : longueurs des suites d'images identiques. --reponse-ms : persistance modélisée par un filtre du premier ordre par rafraîchissement (SIMULATION, constante non mesurée).",
+  "D15_cu12_a": "Grandeurs d'origine de CU-12 (a), ADR 0015 : variation de la luminance moyenne de l'image entre images distinctes successives (en part de la plage 0 à 1), part de la surface qui change, nombre de changements d'image par seconde.",
+  "D16_residu_0_1deg": "Aide à l'interprétation, non normative : la luminance est moyennée par blocs carrés du côté de 0,1° (en lumière linéaire), puis D2 et D3 sont appliqués aux blocs. Mesure ce qui reste du scintillement à l'échelle de 0,1° ; ne décide rien.",
+  "D1_luminance_relative": "Luminance relative WCAG 2.2 (glossaire, « relative luminance », Note 1) : L = 0,2126 R + 0,7152 G + 0,0722 B, chaque composante linéarisée depuis sRGB (c <= 0,04045 : c / 12,92 ; sinon ((c + 0,055) / 1,055)^2,4), c = code 8 bits / 255. Calculée sur les valeurs de pixels, pas sur l'écran physique (CALCUL).",
+  "D2_transition": "Transition significative d'un pixel (ou d'une moyenne de zone) : WCAG 2.2, Note 2 des seuils, « the change in relative luminance [...] between adjacent peaks and valleys ». APPROXIMATION : détection par hystérésis ; une transition est comptée quand la valeur s'écarte d'au moins 0,10 du dernier extrême dans le sens opposé, l'image la plus sombre de la paire étant sous 0,80 ; elle est datée de l'image où elle est confirmée ; deux transitions successives d'un même pixel sont toujours opposées.",
+  "D3_fenetre_1s": "Plus de trois flashs en une seconde : au moins sept transitions dont la première et la septième sont séparées de moins d'une seconde (WCAG 2.2, « within any one-second period » ; G19 : sept transitions = 3,5 flashs). Fenêtre glissante, temps = indice de rafraîchissement / fréquence.",
+  "D4_champ_10deg": "Champ visuel de 10° : rectangle 4:3 de 10° × 7,5° (G176, formule 2) ; géométrie « reference » : 341 × 256 px quand l'image est vue en 1024 × 768 (Note 1), soit le tiers de la largeur et de la hauteur de l'image, et 0,1° = 3,41 px à cette échelle ; « css » : un pixel d'image = un pixel de la Note 1 (341 × 256 px pour 10°, repris en pixels CSS par l'Understanding 2.3.1) et 0,1° = 3,41 px, À LA MÊME ÉCHELLE que le champ (la Note 1 la dit plus prudente que le pixel CSS de 96 ppi ; l'échelle de 0,0213° par pixel CSS donnerait un champ de 469 × 352 px et 0,1° = 4,69 px, moins prudente pour la surface : elle s'obtient en géométrie physique avec un pas de 0,264583 mm et une distance de 711,7 mm) ; « physique » : distance × 0,1745 et × 0,1309 divisés par le pas du pixel, 0,1° = distance × tan(0,1°) / pas. Dimensions du champ arrondies au pixel (APPROXIMATION). Positions : toutes, au pas de 1 px (défaut), ou au pas s (--pas-champ) ; avec s > 1, la part simultanée maximale peut être sous-estimée d'au plus (s − 1) × (largeur + hauteur) / (largeur × hauteur), borne publiée dans le JSON.",
+  "D5_surface_concurrente": "Surface des flashs simultanés : part du champ de 10° occupée par les pixels qui font une transition significative au même rafraîchissement, quel qu'en soit le sens (WCAG 2.2 : « combined area of flashes occurring concurrently » ; le sens est ignoré, lecture appuyée sur l'exception du damier, qui n'aurait pas d'objet sinon). Une transition du champ est comptée quand cette part dépasse 25 %. Calculée pour chaque position de champ (D4). Deux sources possibles de sous-estimation, et elles seules : l'arrondi des dimensions du champ au pixel, et le pas de balayage s'il dépasse 1 px (borne publiée). Source de surestimation : l'opposition des transitions successives d'un champ n'est pas vérifiée (APPROXIMATION conservatrice sur ce point).",
+  "D6_flash_general": "Seuil du flash général dépassé : un champ de 10° au moins compte sept transitions de champ (D5) en moins d'une seconde (D3).",
+  "D7_flash_rouge": "Transition de rouge saturé : WCAG 2.2, Note 3 des seuils et Understanding 2.3.1 : un des deux états a R/(R + G + B) >= 0,8 et la différence de chromaticité u'v' (CIE 1976 UCS, matrice sRGB vers XYZ de l'Understanding) dépasse 0,2. INTERPRÉTATIONS de cet outil : R, G, B linéarisés ; le noir reçoit la chromaticité du blanc D65 ; l'état de référence d'un pixel est celui de sa dernière transition rouge. Seuil du flash rouge : comme D6 avec ces transitions ; l'exception du motif fin n'est pas appliquée au rouge (choix conservateur). Conséquence connue de la convention du noir : une alternance entre le noir et un rouge très sombre (code 20, luminance relative 0,0015) compte comme flash rouge ; la définition de travail de WCAG 2.0 (Note 3 des seuils : variation de (R − G − B) × 320 supérieure à 20) l'exclurait, car il y faut R linéaire > 0,0625, soit un code rouge de 71 ou plus quand G = B = 0. Faux positif possible sur un rendu réel (anticrénelage, bruit de faible niveau) ; choix gardé, car conservateur.",
+  "D8_exception_motif_fin": "Exception du glossaire : « Flashing that is a fine, balanced, pattern such as white noise or an alternating checkerboard pattern with \"squares\" smaller than 0.1 degree [...] does not violate the thresholds. » INTERPRÉTATION outillée (précisée par délégation, révisable par le propriétaire), évaluée LOCALEMENT, rafraîchissement par rafraîchissement, et jamais pour toute la séquence ou toute l'image : un pixel qui fait une transition (D2) est exempté si, dans la fenêtre carrée de côté 2r + 1 centrée sur lui (r = arrondi de 5 fois le côté de 0,1° en pixels, soit une fenêtre d'environ 1°), (a) « fin » : moins de la moitié des plages de transitions de même sens mesurent 0,1° ou plus, en lignes et, séparément, en colonnes (chaque plage comptée une fois : médiane locale des longueurs de plages inférieure à 0,1°) ; (b) « équilibré » : la luminance moyenne de cette fenêtre ne fait pas elle-même de transition significative (D2) à ce rafraîchissement. La surface simultanée après exception (D5) ne compte que les pixels non exemptés, dans chaque champ ; le seuil est dépassé après exception si un champ, au moins, compte ainsi sept transitions de champ en moins d'une seconde (D3, D6). Une zone grossière voisine d'un motif fin, ou des états grossiers mêlés dans le temps à des états fins, sont donc jugés pour ce qu'ils sont. Limite connue : du côté grossier d'une frontière avec un motif fin, une bande d'au plus r pixels peut être exemptée (les plages fines voisines y dominent le décompte). Le grain médian global (grain_px) n'est publié que pour information et ne décide rien. Aucun texte lu ne chiffre « fine » ni « balanced ».",
+  "D9_aaa_2_3_2": "WCAG 2.2, 2.3.2 (AAA) : rien ne flashe plus de trois fois par seconde, quelle que soit la surface (Understanding 2.3.2 : « even a single flashing pixel would violate »). Mesuré par pixel avec D2 et D3 ; sur une grille décimée si l'image est très grande (champ `decimation_pixel`)."
+ },
+ "entree": {
+  "couleur": false,
+  "dimensions_lxh": [
+   1280,
+   720
+  ],
+  "format": "npy",
+  "images_source": 23,
+  "nom": "s08_dense_c8_60hz_tenue8_reference.npy",
+  "valeurs": "codes sRGB"
+ },
+ "exception_motif_fin": {
+  "applicable": false,
+  "definition": "D8_exception_motif_fin",
+  "evaluation": "locale (fenêtre d'environ 1° autour de chaque pixel, à chaque rafraîchissement)",
+  "fenetre_locale_px": 43,
+  "grain_global_note": "médiane globale, pour information ; ne décide rien",
+  "grain_px": 8,
+  "grain_px_colonnes": 8,
+  "grain_px_lignes": 8,
+  "grain_px_p90": 16,
+  "part_des_transitions_equilibrees": 0.581575,
+  "part_des_transitions_exemptees": 0.0,
+  "part_des_transitions_fines": 0.0,
+  "seuil_0_1deg_px": 4.2625,
+  "statut": "INTERPRÉTATION précisée par délégation, révisable par le propriétaire"
+ },
+ "flashs_generaux": {
+  "apres_exception_motif_fin": {
+   "champ_de_la_part_max_xy": [
+    162,
+    252
+   ],
+   "champ_le_plus_defavorable_xy": [
+    0,
+    0
+   ],
+   "champs_en_depassement": 411255,
+   "champs_examines": 411255,
+   "definition": "D8_exception_motif_fin",
+   "depasse": true,
+   "flashs_de_champ_max_sur_1s": 4.0,
+   "part_max_simultanee": 0.544444,
+   "transitions_de_champ_max_sur_1s": 8
+  },
+  "champ_de_la_part_max_xy": [
+   162,
+   252
+  ],
+  "champ_le_plus_defavorable_xy": [
+   0,
+   0
+  ],
+  "champs_en_depassement": 411255,
+  "champs_examines": 411255,
+  "definition": "D4_champ_10deg ; D5_surface_concurrente ; D6_flash_general ; D3_fenetre_1s",
+  "depasse": true,
+  "flashs_de_champ_max_sur_1s": 4.0,
+  "part_max_simultanee": 0.544444,
+  "pas_de_balayage_px": 1,
+  "sous_estimation_max_de_la_part_due_au_pas": 0.0,
+  "transitions_de_champ_max_sur_1s": 8
+ },
+ "flashs_rouges": {
+  "definition": "D7_flash_rouge",
+  "depasse": false,
+  "note": "entrée en luminance seule (R = V = B) : aucun rouge saturé possible"
+ },
+ "geometrie": {
+  "champ_10deg_px": [
+   426,
+   240
+  ],
+  "champ_10deg_px_exact": [
+   426.25,
+   240.0
+  ],
+  "definition": "D4_champ_10deg",
+  "description": "image vue en 1024 × 768 (Note 1 des seuils) ; le champ est le tiers de l'image",
+  "distance_mm": null,
+  "grain_0_1deg_px": 4.2625,
+  "mode": "reference",
+  "pas_mm": null,
+  "positions_de_champ": 411255
+ },
+ "limites": [
+  "CALCUL sur valeurs de pixels supposées sRGB ; aucune mesure de l'écran physique (luminance en cd/m², rétroéclairage, temps de réponse, cadence réellement tenue).",
+  "Les seuils de la Rec. UIT-R BT.1702-3 (20 cd/m² sous 160 cd/m², puis contraste de Michelson 1/17) demandent la luminance de l'écran : non évalués ici.",
+  "Motifs réguliers (UIT-R BT.1702-3, ligne directrice 2) : non évalués par cet outil.",
+  "Interprétations D5, D7 et D8 précisées par délégation, révisables par le propriétaire ; aucune n'est un texte des sources.",
+  "Le mode « css » prend l'échelle de la Note 1 (0,1° = 3,41 px) ; l'échelle du pixel CSS de 0,0213° se demande en géométrie physique (D4).",
+  "Ce résultat n'est ni un avis médical ni une certification ; il ne qualifie aucun profil."
+ ],
+ "luminance_globale": {
+  "crete_a_crete": 0.012431,
+  "definition": "D10_luminance_globale",
+  "depasse_si_lue_seule": false,
+  "maximum": 0.413971,
+  "minimum": 0.40154,
+  "moyenne": 0.407648,
+  "profondeur_de_modulation": 0.015243,
+  "transitions_max_sur_1s": 0,
+  "transitions_significatives": 0,
+  "variation_max_entre_rafraichissements": 0.010347
+ },
+ "luminance_locale": {
+  "crete_a_crete_max": 0.17,
+  "definition": "D11_luminance_locale",
+  "grille_zones": [
+   8,
+   8
+  ],
+  "transitions_max_sur_1s": 4,
+  "variation_max_entre_rafraichissements": 0.14,
+  "zones": 64,
+  "zones_a_sept_transitions_ou_plus_sur_1s": 0
+ },
+ "nature": "CALCUL sur les valeurs de pixels de la séquence (sRGB supposé) ; aucune mesure de l'écran physique",
+ "outil": {
+  "nom": "tools/confort_visuel/caracteriser.py",
+  "version": "1.1.0"
+ },
+ "residu_0_1deg": {
+  "bloc_px": 4,
+  "definition": "D16_residu_0_1deg",
+  "part_des_blocs_a_plus_de_trois_flashs_sur_1s": 0.021736,
+  "variation_max_de_bloc": 1.0
+ },
+ "spectre_temporel": {
+  "definition": "D13_spectre",
+  "frequence_dominante_hz": 0.326087,
+  "frequence_dominante_moyenne_globale_hz": 0.978261,
+  "part_puissance_3_a_30hz": 0.325497,
+  "part_puissance_au_dessus_de_30hz": 0.0,
+  "part_puissance_sous_3hz": 0.674503,
+  "pixels_echantillonnes": 1024,
+  "resolution_hz": 0.326087
+ },
+ "stabilite_photometrique": {
+  "definition": "D12_stabilite",
+  "ecart_type_spatial_ecart_type": 0.000656,
+  "ecart_type_spatial_moyen": 0.432085,
+  "ecart_type_spatial_pente_par_s": 7.5e-05,
+  "ecran_physique": "NOT RUN",
+  "moyenne_derniere_seconde": 0.407962,
+  "moyenne_ecart_type": 0.003075,
+  "moyenne_pente_par_s": 0.000343,
+  "moyenne_premiere_seconde": 0.407267
+ },
+ "transitions": {
+  "amplitude_a_la_confirmation": {
+   "histogramme_0_1_a_1_0": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    6765504
+   ],
+   "note": "borne basse de l'écart entre crête et creux (D2) ; classes de 0,1",
+   "part_amplitude_0_9_ou_plus": 1.0
+  },
+  "definition": "D2_transition",
+  "frequence_max_par_pixel_hz": 6.847826,
+  "frequence_moyenne_par_pixel_hz": 2.393818,
+  "part_des_pixels_avec_transition": 0.666042,
+  "part_des_pixels_par_rafraichissement_max": 0.337917,
+  "part_des_pixels_par_rafraichissement_moyenne": 0.039897
+ },
+ "verdicts": {
+  "exception_motif_fin_applicable": false,
+  "lecture": "lecture outillée des définitions de WCAG 2.2 (D1 à D9) sur les valeurs de pixels ; ni certification, ni avis médical, ni qualification d'un profil",
+  "luminance_globale_seule_depasse": false,
+  "plus_de_trois_flashs_par_seconde_quelque_part_2_3_2": true,
+  "seuil_general_depasse": true,
+  "seuil_general_depasse_sans_exception": true,
+  "seuil_rouge_depasse": false
+ }
+}

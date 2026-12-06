@@ -1,0 +1,6 @@
+outil 1.0.0 (archivé, remplacé par la version 1.1.0)
+t09_damier_4px_inverse_15hz (TEST) : seuil général dépassé False ; exception applicable True ; seuil rouge False ; grain 4 px pour 0,1° = 4.694836 px ; surface simultanée max 1.0
+t10_mixte_damier_32px_et_2px_15hz (TEST) : seuil général dépassé False ; exception applicable True ; seuil rouge False ; grain 2 px pour 0,1° = 4.694836 px ; surface simultanée max 1.0
+t11_deux_blocs_decales_5hz (TEST) : seuil général dépassé False ; exception applicable False ; seuil rouge False ; grain 128 px pour 0,1° = 4.694836 px ; surface simultanée max 0.202346
+t12_rouge_code20_noir_5hz (TEST) : seuil général dépassé False ; exception applicable False ; seuil rouge True ; grain None px pour 0,1° = 4.694836 px ; surface simultanée max 0.0
+s09_programme_mele_c2_c8_60hz_tenue3_500mm (SIMULATION) : seuil général dépassé False ; exception applicable True ; seuil rouge False ; grain 4 px pour 0,1° = 4.851646 px ; surface simultanée max 0.525581

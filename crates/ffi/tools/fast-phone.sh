@@ -18,7 +18,7 @@
 #
 #   crates/ffi/tools/fast-phone.sh run [--prep DOSSIER] [--out DOSSIER] [--adb CHEMIN]
 #       [--seconds S] [--pin-config JSON] [--dry-run]
-#       LA commande unique, téléphone branché (réservée à l'orchestrateur) : pousse binaire,
+#       LA commande unique, téléphone branché (réservée au poste de conduite) : pousse binaire,
 #       bibliothèque, dex et extrait dans /data/local/tmp/vqff1, puis
 #         1. banc JNI sous ART (réglages stricts : identité du décodage avec le PC) ;
 #         2. rejeu strict sans cadence (identité : 17 états, 1 003 blocs, empreinte_decodage) ;

@@ -48,7 +48,10 @@ STAGES = ("capture_sent", "captured", "pulled", "phone_deleted", "analyzed", "mu
           "offloaded")
 # États qui ne sont pas des étapes du cycle : consignés dans « stages » (sauf pull_failed : historique).
 OTHER = ("phone_delete_pending", "pull_failed", "discarded", "tx_not_covered", "capture_unsure", "capture_absent",
-         "partial_accepted", "decoded")
+         "partial_accepted", "decoded",
+         # Prise FF1-H « à vérifier » dont la continuité de l'émission n'a pu être établie a posteriori
+         # (lab-run.sh --finish, seanceG/emission.py apres --differe ; relecture du lot G0).
+         "emission_rompue")
 FF1_TXLOG_FORMAT = "vorqalux-ff1-txlog-1"
 # Étape CLOSE : abandonnée par l'opérateur (--discard) ou sans aucun jeu sur le téléphone (commande
 # refusée, rien d'enregistré, constaté par --finish) : plus jamais reprise, plus rien n'y est changé.
@@ -392,7 +395,12 @@ def txcheck_ff1(opts, out, recs, start, margin, gap_limit_ms):
                               "ou tué avant d'avoir vidé son journal)")
         return 2
     notes = []
-    if end is None:
+    extrait = next((r for r in recs if r.get("type") == "extrait"), None)
+    if end is None and extrait is not None:
+        # Portion d'un journal CONTINU (séance G, seanceG/emission.py couverture) : l'émetteur tournait
+        # encore ; son état avant et après la prise est jugé par emission_prise.json.
+        notes.append(f"extrait du journal d'une émission continue ({extrait.get('emission')})")
+    elif end is None:
         notes.append("journal sans enregistrement end : émetteur tué ou mort (lignes state tamponnées perdues "
                      "possibles)")
     elif end.get("error"):
@@ -514,9 +522,11 @@ def runenv(run):
     ca = rj.get("codes_args")
     lines.append("RUN_ANARGS=(" + " ".join(q(a) for a in an) + ")")
     lines.append("RUN_CARGS=(" + " ".join(q(a) for a in (ca or [])) + ")")
-    # Rafale FF1 (lab-run.sh --ff1) : fichier émis et son empreinte (décodage --expect-sha256).
-    ff = rj.get("ff1") if rj.get("profile") == "ff1" else None
+    # Rafale FF1 (lab-run.sh --ff1) ou prise FF1-H sur une émission continue (séance G, profile
+    # « ff1h ») : fichier émis et son empreinte (décodage --expect-sha256) ; même chemin de --finish.
+    ff = rj.get("ff1") if rj.get("profile") in ("ff1", "ff1h") else None
     lines.append(f"RUN_PROFILE={q('ff1' if ff is not None else '')}")
+    lines.append(f"RUN_FF1H={'1' if rj.get('profile') == 'ff1h' else '0'}")
     ff = ff or {}
     lines.append(f"RUN_FF1_FILE={q(ff.get('file'))}")
     lines.append(f"RUN_FF1_SHA={q(ff.get('sha256'))}")
@@ -710,7 +720,7 @@ def step_state(run):
             tx = load_json(os.path.join(run, "tx_check.json")).get("verdict") or "?"
         except (OSError, ValueError):
             tx = "illisible"
-    ff1 = rj.get("profile") == "ff1"
+    ff1 = rj.get("profile") in ("ff1", "ff1h")
     analyse = ("faite" if os.path.exists(os.path.join(run, "analyse", "report.json")) else
                ("non demandée" if rj.get("analyze") is False else "à faire"))
     codes = "faits" if os.path.exists(os.path.join(run, "codes", "codes_states.csv")) else "—"

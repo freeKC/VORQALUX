@@ -29,7 +29,18 @@ sur l'extrait d'un vrai journal du lot L5 ; rafales FF1 de bout en bout (`lab-ru
 vorqalux (fakephone/fake_vorqalux.py, aucun décodage) : rafale nominale, --finish sans analyse,
 fast-decode consigné (codes 0 et 2), déchargement sans analyse, émetteur qui meurt ou plante,
 écran HDR, refus avant tout (fichier absent…), --dry-run sur le plan réel, garde-fou des rafales
-non rapatriées.
+non rapatriées. Séance G (T15 à T17, 2026-12-06) : séance FACTICE complète conduite par
+seanceG/conduite_G.sh (émission continue FF1-H détachée du FAUX vorqalux-tx, cadrages sur le signal,
+prises GC-E4, GC-E1, GC-E3, GC-E5p en 640 × 360, G-A, fins de groupe, arrêts propres) et chronométrée ;
+émetteur mort pendant une prise, relancé entre deux prises, programme différent du plan, garde-fou des
+8 Gio, cadence de 15 i/s, plage AE, cadrage hors fenêtre, « go », HDR, masque ; plan de la séance G,
+extraction de la portion du journal continu. Relecture du lot G0 (T18, T19) : prise sans jeu reprise en
+« -bis », prise « à vérifier » jugée a posteriori pour la continuité de l'émission, verrou de séance
+(code 30), écran à 60 Hz, journal réécrit, fichier ≠ registre, double lancement, arrêt après --duration,
+env_G.sh à chemin avec espace ; analyse d'après la séance (ordre de l'échelle, reprise « -bis »).
+Décisions du 2026-12-06 (D1 à D5, T17 et T19) : contiguïté par rang (E5' et E5 de même rang), P en
+lecture retenue et en lecture stricte, clause (a) sur la GMI avec égaliseur (« non jugeable (a) » sans
+elle), GC-E1 à 19 s, décisions du registre tranchées.
 
 Environnement : VQLAB (défaut D:/dev/VORQALUX/.target/lab/release/vqlab.exe, utilisé tel quel),
 VQ_TEST_TMP (dossier de base, défaut <dépôt>/../work/lab/tmp-tests-seance ; chaque lancement y crée
@@ -126,10 +137,14 @@ class Phone:
         init.update(state)
         self.fp("init", *[f"{k}={json.dumps(v)}" for k, v in init.items()])
 
-    def set_hdr(self, on):
+    def set_hdr(self, on, hz=119.99988):
+        # refresh_hz_exact : clé de `vorqalux-tx displays --json` (relevée sur le vrai binaire), lue par
+        # seanceG/emission.py (écran à 120 Hz exigé, relecture du lot G0).
         wjson(self.displays, [
-            {"index": 0, "gdi_name": "\\\\.\\DISPLAY5", "width": 1920, "height": 1080, "hdr_enabled": False},
-            {"index": 1, "gdi_name": "\\\\.\\DISPLAY1", "width": 3200, "height": 2000, "hdr_enabled": on}])
+            {"index": 0, "gdi_name": "\\\\.\\DISPLAY5", "width": 1920, "height": 1080, "hdr_enabled": False,
+             "refresh_hz_exact": 60.0},
+            {"index": 1, "gdi_name": "\\\\.\\DISPLAY1", "width": 3200, "height": 2000, "hdr_enabled": on,
+             "refresh_hz_exact": hz}])
 
     def fp(self, *args):
         p = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", FAKE + "/fake_phone.py", *args], env=self.env,
@@ -1996,6 +2011,1235 @@ class T14SeanceBFF1(unittest.TestCase):
         finally:
             ph.cleanup()
 
+
+# ==================================================================================== séance G (T15, T16)
+SEANCEG = HERE + "/seanceG"
+CONDUITE_G = SEANCEG + "/conduite_G.sh"
+PLAN_G = LAB + "/campaigns/seanceG/plan_G.tsv"
+GC_PROG = "c2:3x4,c2:2x3,c4:3x4,c8:0x5"
+# Tailles des prises ramenées à de petits jeux (faux téléphone, vq-sim) ; 640 × 360 gardée telle quelle.
+G_TAILLES = {"3840x2160": "960x540", "2560x1440": "960x540", "1920x1080": "640x360", "1280x720": "640x360",
+             "640x360": "640x360"}
+S24_SIZES = ["4080x3060", "4000x3000", "4000x2252", "2992x2992", "3840x2160", "4000x1848", "2560x1440", "1920x1440",
+             "2336x1080", "1920x1080", "1920x886", "1440x1080", "1232x1008", "1088x1088", "1280x720", "960x720",
+             "720x480", "640x480", "640x360", "352x288", "320x240", "256x144", "176x144"]
+
+
+def g_plan(path, fps=None):
+    """Plan de la séance G du dépôt, prises ramenées à 30 images de petite taille (fps : cadence imposée
+    à GC-E6, pour les refus)."""
+    out = []
+    with open(PLAN_G, encoding="utf-8") as fh:
+        for ln in fh.read().split("\n"):
+            f = ln.split("\t")
+            if len(f) == 16 and f[0] != "step" and not ln.startswith("#"):
+                f[4] = G_TAILLES.get(f[4], f[4])
+                f[9], f[11] = "1.0", "30"
+                if fps and f[0] == "GC-E6":
+                    f[5] = str(fps)
+                ln = "\t".join(f)
+            out.append(ln)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(out))
+
+
+class GBanc:
+    """Banc de la séance G : faux téléphone (Phone), FAUX vorqalux-tx en émission continue détachée,
+    FAUX vorqalux (images.csv fabriqué pour le cadrage), séance préparée par preparer_seance ; chaque
+    commande de l'opérateur est un `bash -c ". env_G.sh && <fonction>"` autonome, comme à la conduite de la séance."""
+
+    def __init__(self, name, fps=None, **state):
+        state.setdefault("capture_seconds", 2.5)
+        self.ph = Phone(name, **state)
+        ph = self.ph
+        for nm, text in (("vorqalux-tx", FAKE_VQTX), ("vorqalux", FAKE_VQRX)):
+            with open(f"{ph.root}/{nm}", "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+        self.plan = ph.root + "/plan_G_test.tsv"
+        g_plan(self.plan, fps)
+        self.close = ph.root + "/close-vqtx"
+        self.crash = ph.root + "/crash-vqtx"
+        ph.env.update({"VQ_TX": ph.root + "/vorqalux-tx", "VQ_RX": ph.root + "/vorqalux",
+                       "FAKE_VQTX_PY": FAKE + "/fake_vorqalux_tx.py", "FAKE_VQRX_PY": FAKE + "/fake_vorqalux.py",
+                       "FAKE_RX_ARGS": ph.root + "/rx_args.json", "VQ_BASH": BASH, "VQ_PLAN": self.plan,
+                       "FAKE_VQTX_CLOSEFILE": self.close, "VQ_G_CLOSE_FILE": self.close,
+                       "FAKE_VQTX_CRASHFILE": self.crash, "VQ_COUNTDOWN_TICK": "0.05", "VQ_G_COUNTDOWN": "1",
+                       "VQ_G_VOIX": "0",          # aucune synthèse vocale dans les tests (VQ_G_VOIX_FICHIER : texte)
+                       "FAKE_TX_STOPFILE": ph.root + "/stop-labtx"})
+        # Écran A = index 1 (3200 × 2000) dans l'inventaire du banc ; pose de séance (pas d'étape de réglage).
+        with open(ph.sess + "/session.env", "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(f"SERIAL={SERIAL}\nEXPOSURE_US=8000\nISO=100\nDISPLAY_A=1\n")
+        for nm, n in (("gC_512k.bin", 65536), ("gA_12m.bin", 98304)):
+            with open(f"{ph.sess}/{nm}", "wb") as fh:
+                fh.write(os.urandom(n))
+        self.log = []
+        rc, out = self.op(f'. "{CONDUITE_G}" && preparer_seance "{ph.sess}" 32', env_g=False)
+        assert rc == 0, out
+
+    def op(self, cmd, env_g=True, **env):
+        e = dict(self.ph.env)
+        e.update({k: str(v) for k, v in env.items()})
+        full = (f'. "{self.ph.sess}/env_G.sh" && ' if env_g else "") + cmd
+        t0 = time.time()
+        p = subprocess.run([BASH, "-c", full], env=e, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=900)
+        dt = time.time() - t0
+        out = p.stdout + p.stderr
+        self.log.append((cmd, p.returncode, dt))
+        if os.environ.get("VQ_TEST_VERBOSE"):
+            print(f"\n$ {cmd}  → {p.returncode} ({dt:.1f} s)\n{out}")
+        return p.returncode, out
+
+    def em(self):
+        with open(self.ph.sess + "/emission_courante", encoding="utf-8") as fh:
+            eid = fh.read().strip()
+        return rjson(f"{self.ph.sess}/emissions/{eid}/emission.json")
+
+    def run(self, step):
+        return rjson(self.ph.sess + "/" + step + "/run.json")
+
+    def cleanup(self):
+        with open(self.close, "w", encoding="utf-8") as fh:   # faux émetteur encore vivant : arrêt propre
+            fh.write("close\n")
+        time.sleep(1.0)
+        self.ph.cleanup()
+
+
+class T15SeanceGFactice(unittest.TestCase):
+    """Séance G FACTICE complète contre les faux (aucun téléphone, aucune fenêtre, aucune mesure) :
+    émission continue G-C détachée, cadrages sur le signal, GC-E4, GC-E1, GC-E3, fin de groupe, GC-E5p
+    (640 × 360, tailles annoncées du S24+), émission arrêtée, émission G-A, GA-E1, GA-E3, fin. Chronomètre
+    la durée d'OUTIL (hors captures simulées et rapatriements)."""
+
+    def test_seance_factice_complete(self):
+        g = GBanc("g-factice", announced_sizes=S24_SIZES + ["960x540"])
+        try:
+            t_start = time.time()
+            # Sans « go » : avertissement, rien n'est lancé.
+            rc, out = g.op("emission_demarrer GC")
+            self.assertEqual(rc, 3, out)
+            self.assertIn("scintiller", out)
+            self.assertFalse(os.path.exists(g.ph.sess + "/emissions"), out)
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            self.assertRegex(out.splitlines()[-1], r"^emission_demarrer GC : .* ; code 0$")
+            em = g.em()
+            self.assertEqual((em["etat"], em["program"], em["hold"], em["file"]["name"]), ("vivante", GC_PROG, 6, "gC_512k.bin"))
+            rc, out = g.op("emission_etat")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("VIVANTE depuis", out)
+            prises = []
+            for step, scale in (("GC-E4", 0.95 / 6), ("GC-E1", 0.95 / 4), ("GC-E3", 0.95 / 6)):
+                rc, out = g.op(f"cadrer {step}", FAKE_RX_IMAGES=json.dumps({"echelle": scale}))
+                self.assertEqual(rc, 0, out)
+                self.assertIn("CONSIGNE : bon", out)
+                rc, out = g.op(f"cap {step}")
+                self.assertEqual(rc, 0, out)
+                prises.append(step)
+                if step == "GC-E1":
+                    rc, out = g.op("fin")      # fin du groupe 1
+                    self.assertEqual(rc, 0, out)
+                    self.assertIn("SANS déchargement", out)
+                    self.assertEqual(g.ph.sets(), [])
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("cadrer GC-E5p", FAKE_RX_IMAGES=json.dumps({"echelle": 0.158}))
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("cap GC-E5p")
+            self.assertEqual(rc, 0, out)
+            prises.append("GC-E5p")
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            gc_id = g.em()["id"]
+            rc, out = g.op("emission_arreter")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("arrêt propre", out)
+            emj = rjson(f"{g.ph.sess}/emissions/{gc_id}/emission.json")
+            self.assertEqual(emj["etat"], "arrêtée")
+            self.assertTrue(emj["arret"]["ligne_end"])
+            self.assertEqual(emj["arret"]["stopped_by"], "Échap ou fermeture de la fenêtre")
+            rc, out = g.op("emission_etat")
+            self.assertEqual(rc, 2, out)
+            rc, out = g.op("emission_demarrer GA go")
+            self.assertEqual(rc, 0, out)
+            for step, scale in (("GA-E1", 0.95 / 4), ("GA-E3", 0.95 / 6)):
+                rc, out = g.op(f"cadrer {step}", FAKE_RX_IMAGES=json.dumps({"echelle": scale}))
+                self.assertEqual(rc, 0, out)
+                rc, out = g.op(f"cap {step}")
+                self.assertEqual(rc, 0, out)
+                prises.append(step)
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("emission_arreter")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("reste GC-E4 GC-E1 GC-E3 GC-E5p GC-E5 GA-E1 GA-E3")
+            self.assertIn("NON FILMÉES : GC-E5", out)
+            rc, out = g.op("groupe 2")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("GC-E5 : à filmer", out)
+            self.assertIn("GC-E3 : filmée", out)
+            t_total = time.time() - t_start
+            # Contrôles des prises.
+            ids = {}
+            for step in prises:
+                rj = g.run(step)
+                d = g.ph.run_dir(step)
+                self.assertEqual(rj["profile"], "ff1h")
+                self.assertEqual(rj["distance_cm"], 32.0)
+                self.assertEqual(rj["distance_classe"], "de près")
+                self.assertTrue(rj["emission"]["identite_ok"], rj["emission"])
+                self.assertTrue(rj["ff1"]["continuous"])
+                ids[step] = rj["emission"]["id"]
+                tc = rjson(d + "/tx_check.json")
+                self.assertEqual(tc["verdict"], "COUVERT", (step, tc))
+                self.assertAlmostEqual(tc["cadence_etats_mesuree"], 20.0, delta=1.5)
+                chk = rjson(d + "/check.json")
+                crit = {i["critere"]: i["verdict"] for i in chk["criteria"]}
+                self.assertNotEqual(chk["verdict"], "ÉCHEC", (step, chk["criteria"]))
+                for k in ("émission continue (avant et après la prise)", "programme de l'émission = plan",
+                          "plage AE (30, 30)", "cadence de capture ≥ cadence d'états", "distance de la prise consignée",
+                          "émetteur pendant la rafale", "cadence d'états de l'émetteur = registre"):
+                    self.assertEqual(crit.get(k), "OK", (step, k, chk["criteria"]))
+                pr = rjson(d + "/emission_prise.json")
+                self.assertTrue(pr["couverture"]["complet"], pr["couverture"])
+                with open(d + "/tx_log.jsonl", encoding="utf-8") as fh:
+                    kinds = [json.loads(x)["type"] for x in fh if x.strip()]
+                self.assertEqual(kinds[:2], ["start", "first_present"])
+                self.assertEqual(kinds[-1], "extrait")
+            self.assertEqual(len({ids[s] for s in prises if s.startswith("GC")}), 1, ids)
+            self.assertEqual(len({ids[s] for s in prises if s.startswith("GA")}), 1, ids)
+            self.assertNotEqual(ids["GC-E4"], ids["GA-E1"])
+            self.assertEqual(g.run("GC-E5p")["size"], "640x360")
+            self.assertEqual(g.ph.sets(), [])
+            # Cadrages : capture rapatriée, supprimée du téléphone, brut effacé, consigne consignée.
+            cads = [d for d in os.listdir(g.ph.sess) if "-cadrage-" in d]
+            self.assertEqual(len(cads), 6, cads)
+            for c in cads:
+                cj = rjson(f"{g.ph.sess}/{c}/cadrage.json")
+                self.assertEqual(cj["verdict"], "bon", cj)
+                self.assertAlmostEqual(cj["echelle_eq4k_mediane"], 0.95, delta=0.01)
+                self.assertFalse(glob.glob(f"{g.ph.sess}/{c}/capture/*/luma.raw"))
+            self.assertIn("--types", rjson(g.ph.root + "/rx_args.json"))
+            # Masque : aucun numéro de série dans les sorties de la conduite.
+            rc, out = g.op("etat_seance")
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn(SERIAL, out)
+            # Chronométrage : durée d'OUTIL hors captures simulées et rapatriements (faux téléphone local).
+            n_cap = len(prises) + len(cads)
+            pulls = 0.0
+            for d in prises + cads:
+                pj = glob.glob(f"{g.ph.sess}/{d}/capture/*/pull.json")
+                pulls += rjson(pj[0])["seconds"] if pj else 0.0
+            cap_s = n_cap * 2.5
+            outil = t_total - cap_s - pulls
+            par = {}
+            for cmd, _, dt in g.log:
+                par.setdefault(cmd.split()[0], []).append(dt)
+            lignes = [f"{k} : {len(v)} appel(s), {sum(v):.1f} s (moyenne {sum(v) / len(v):.1f} s)" for k, v in par.items()]
+            rapport = (f"séance factice : {t_total:.0f} s au total, {len(prises)} prises, {len(cads)} cadrages ; captures "
+                       f"simulées {cap_s:.0f} s ({n_cap} × 2,5 s), rapatriements {pulls:.1f} s ; durée d'OUTIL "
+                       f"{outil:.0f} s, soit {outil / len(prises) / 60:.2f} min par prise (cadrage compris)")
+            print("\n   [chrono] " + rapport + "\n   " + "\n   ".join(lignes), file=sys.stderr)
+        finally:
+            g.cleanup()
+
+
+class T16SeanceGEchecs(unittest.TestCase):
+    """Séance G, cas d'échec contre les faux : émetteur mort pendant une prise, émetteur relancé entre
+    deux prises (hors des outils, puis déclaré), programme du plan différent de l'émission, garde-fou
+    des 8 Gio, cadence de 15 i/s et plage AE, cadrage hors fenêtre, 640 × 360, « go », HDR, émetteur unique."""
+
+    def test_emetteur_mort_pendant_une_prise(self):
+        g = GBanc("g-mort")
+        try:
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            g.ph.ctl(touch_on_capture=g.crash)       # le faux émetteur meurt à l'acceptation de la CAPTURE
+            rc, out = g.op("cap GC-E4")
+            self.assertEqual(rc, 23, out)
+            self.assertIn("ÉMISSION A ÉTÉ ROMPUE", out)
+            pr = rjson(g.ph.run_dir("GC-E4") + "/emission_prise.json")
+            self.assertFalse(pr["identite_ok"])
+            self.assertIn("MORT pendant la prise", pr["identite"])
+            self.assertTrue(rjson(g.ph.run_dir("GC-E4") + "/tx_check.json")["a_refaire"])
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("À REFAIRE (--suffix bis, une fois) : GC-E4", out)
+            crit = {i["critere"]: i["verdict"] for i in rjson(g.ph.run_dir("GC-E4") + "/check.json")["criteria"]}
+            self.assertEqual(crit["émission continue (avant et après la prise)"], "ÉCHEC")
+            # Émission close : toute prise est refusée, rien n'est filmé.
+            rc, out = g.op("cap GC-E1")
+            self.assertEqual(rc, 29, out)
+            self.assertIn("MORT", out)
+            self.assertFalse(os.path.exists(g.ph.run_dir("GC-E1")))
+            rc, out = g.op("emission_etat")
+            self.assertEqual(rc, 1, out)
+        finally:
+            g.cleanup()
+
+    def test_emetteur_relance_entre_deux_prises(self):
+        g = GBanc("g-relance")
+        try:
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("cap GC-E4")
+            self.assertEqual(rc, 0, out)
+            em = g.em()
+            # Relance HORS des outils : l'émetteur est tué puis relancé sur le même journal.
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(em["pid"])], capture_output=True)
+            time.sleep(1.0)
+            p = subprocess.Popen([BASH, g.ph.root + "/vorqalux-tx", "send", em["file"]["path"], "--profile", "fast",
+                                  "--program", GC_PROG, "--hold", "6", "--loop", "--display", "1", "--txlog", em["txlog"]],
+                                 env=g.ph.env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL)
+            try:
+                time.sleep(2.0)
+                rc, out = g.op("cap GC-E1")
+                self.assertEqual(rc, 29, out)
+                self.assertIn("MORT ou a été relancé hors des outils", out)
+                self.assertFalse(os.path.exists(g.ph.run_dir("GC-E1")))
+            finally:
+                with open(g.close, "w", encoding="utf-8") as fh:
+                    fh.write("close\n")
+                p.wait(timeout=60)
+                os.remove(g.close)
+            # Relance DÉCLARÉE : nouvelle émission ; la prise passe, la relance est signalée et consignée.
+            rc, out = g.op("emission_arreter")
+            self.assertEqual(rc, 1, out)                # émetteur déjà mort : pas d'arrêt propre
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("cap GC-E1")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("AUTRE émission : GC-E4", out)
+            self.assertNotEqual(g.run("GC-E1")["emission"]["id"], g.run("GC-E4")["emission"]["id"])
+            rc, out = g.op("etat_seance")
+            self.assertIn("prises : GC-E4", out)
+            self.assertIn("prises : GC-E1", out)
+        finally:
+            g.cleanup()
+
+    def test_programme_du_plan_different_et_emetteur_unique(self):
+        g = GBanc("g-programme")
+        try:
+            rc, out = g.op("emission_demarrer GA go")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("cap GC-E4")
+            self.assertEqual(rc, 29, out)
+            self.assertIn("DIFFÉRENTE du plan", out)
+            self.assertIn("c2:3x10,c2:0x6", out)
+            self.assertFalse(os.path.exists(g.ph.run_dir("GC-E4")))
+            self.assertNotIn("CAPTURE", g.ph.commands())
+            rc, out = g.op("cadrer GC-E4")
+            self.assertEqual(rc, 29, out)
+            # Une seconde émission, ou une étape qui lancerait un autre émetteur, est refusée.
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 29, out)
+            rc, out = g.op(f'bash "$R" --step GT-r3 --ff1 "$VQLAB_SESSION/gA_12m.bin" --defer-pull')
+            self.assertEqual(rc, 29, out)
+            self.assertIn("second émetteur", out)
+            # Options propres à --ff1 refusées sur une étape ff1h ; distance exigée.
+            rc, out = g.op('bash "$R" --step GA-E1 --defer-pull')
+            self.assertEqual(rc, 1, out)
+            self.assertIn("--distance-cm <cm> requis", out)
+            rc, out = g.op('bash "$R" --step GA-E1 --distance-cm 30 --ff1-code 3 --defer-pull')
+            self.assertEqual(rc, 1, out)
+            self.assertIn("avec --ff1 <fichier> seulement", out)
+            self.assertNotIn("CAPTURE", g.ph.commands())
+        finally:
+            g.cleanup()
+
+    def test_garde_fou_8_gio_cadence_et_plage_ae(self):
+        g = GBanc("g-gardes", fps=15)
+        try:
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            # Cadence 15 i/s < 20 états/s : refus avant tout.
+            rc, out = g.op("cap GC-E6")
+            self.assertEqual(rc, 1, out)
+            self.assertIn("cadence de capture 15 i/s < cadence d'états 20.000 états/s", out)
+            self.assertFalse(os.path.exists(g.ph.run_dir("GC-E6")))
+            # Garde-fou des rafales non rapatriées (seuil réduit : 640 × 360 × 30 = 6,6 Mio par prise).
+            rc, out = g.op("cap GC-E4 --max-unpulled-gib 0.01")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("cap GC-E5p --max-unpulled-gib 0.01")
+            self.assertEqual(rc, 27, out)
+            self.assertIn("garde-fou des 8 Gio", out)
+            self.assertFalse(os.path.exists(g.ph.run_dir("GC-E5p")))
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("cap GC-E5p --max-unpulled-gib 0.01")
+            self.assertEqual(rc, 0, out)
+            # Plage AE autre que (30, 30) rendue par le téléphone : prise en ÉCHEC au contrôle.
+            g.ph.ctl(ae_range="[15,30]")
+            rc, out = g.op("cap GC-E3")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("GC-E3", out.splitlines()[-1])
+            crit = {i["critere"]: i["verdict"] for i in rjson(g.ph.run_dir("GC-E3") + "/check.json")["criteria"]}
+            self.assertEqual(crit["plage AE (30, 30)"], "ÉCHEC")
+        finally:
+            g.cleanup()
+
+    def test_cadrage_hors_fenetre_et_640x360(self):
+        g = GBanc("g-cadrage", announced_sizes=S24_SIZES + ["960x540"])
+        try:
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            cas = [("GC-E4", {"echelle": 0.80 / 6}, 28, "rapprochez-vous de l'écran d'environ 6,0 cm"),
+                   ("GC-E4", {"echelle": 1.02 / 6}, 28, "reculez d'environ 2,0 cm"),
+                   ("GC-E5", {"echelle": 0.95 / 6}, 28, "reculez d'environ 32,0 cm"),        # double distance
+                   ("GC-E5", {"echelle": 0.475 / 6}, 0, "CONSIGNE : bon"),
+                   ("GC-E4", {"echelle": 0.95 / 6, "quatre": 0.4, "manque": 2}, 28, "marqueur bas-droit absent"),
+                   ("GC-E4", {"echelle": 0.95 / 6, "verrouillees": 0.0}, 1, "écran non localisé")]
+            for step, spec, code, msg in cas:
+                rc, out = g.op(f"cadrer {step}", FAKE_RX_IMAGES=json.dumps(spec))
+                self.assertEqual(rc, code, (spec, out))
+                self.assertIn(msg, out, spec)
+                self.assertTrue(out.rstrip().splitlines()[-1].startswith(f"cadrer {step} "), out)
+            # Fenêtre de double distance consignée ; 640 × 360 filmée (taille annoncée par le S24+).
+            cads = sorted(d for d in os.listdir(g.ph.sess) if d.startswith("GC-E5-cadrage-"))
+            self.assertEqual(rjson(f"{g.ph.sess}/{cads[0]}/run.json")["cadrage"]["fenetre_eq4k"], [0.465, 0.485])
+            self.assertEqual(rjson(f"{g.ph.sess}/{cads[0]}/run.json")["distance_cm"], 64.0)
+            rc, out = g.op("cap GC-E5p")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(rjson(g.ph.run_dir("GC-E5p") + "/check.json")["facts"]["capture"], "640×360")
+            # --target-size 640x360 admise par le cadrage sur mire ; 800x600 toujours refusée.
+            rc, out = g.op('bash "$R" --cadrage --target-size 640x360 --play --dry-run')
+            self.assertEqual(rc, 29, out)              # émission continue vivante : pas de lab-tx
+            rc, out = g.op("emission_arreter")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op('bash "$R" --cadrage --target-size 640x360 --play --dry-run')
+            self.assertEqual(rc, 0, out)
+            self.assertIn("--target-size 640x360", out)
+            rc, out = g.op('bash "$R" --cadrage --target-size 800x600 --dry-run')
+            self.assertEqual(rc, 1, out)
+            self.assertIn("640x360", out)
+        finally:
+            g.cleanup()
+
+    def test_go_hdr_et_masque(self):
+        g = GBanc("g-go")
+        try:
+            g.ph.set_hdr(True)
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 25, out)
+            self.assertIn("Win + Alt + B", out)
+            self.assertFalse(os.path.exists(g.ph.sess + "/emissions"))
+            g.ph.set_hdr(False)
+            rc, out = g.op("emission_demarrer GZ go")
+            self.assertEqual(rc, 2, out)
+            rc, out = g.op("cap GC-E4")
+            self.assertEqual(rc, 29, out)
+            self.assertIn("aucune émission continue en cours", out)
+            rc, out = g.op("printf '%s\\n' 'téléphone R0ZZZ99999Q à 192.0.2.10, C:\\Users\\quelquun\\x /home/quelquun/y' | masque")
+            self.assertEqual(out.strip(), "téléphone <série> à <ip>, <compte>\\x <compte>/y")
+        finally:
+            g.cleanup()
+
+
+class T17OutilsSeanceGUnitaires(unittest.TestCase):
+    """Outils de la séance G sans faux téléphone : plan (volumes, groupes ≤ 7,90 Gio), cadrage_g.py sur
+    des images.csv FABRIQUÉES, extraction de la portion du journal d'une émission continue."""
+
+    def test_plan_g_a_jour_et_groupes(self):
+        p = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", SEANCEG + "/plan_g.py", "--check"],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stdout)
+        p = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", SEANCEG + "/plan_g.py", "--groupes"],
+                           capture_output=True, text=True, encoding="utf-8")
+        # Décision D4 du 2026-12-06 (plan R-9) : GC-E1 et GC-E1b à 19 s, groupes 1 et 7 révisés.
+        self.assertIn("groupe 1 (émission G-C) : 5.91 Gio", p.stdout)
+        self.assertIn("groupe 7 (seconde émission G-C (réplication)) : 7.78 Gio", p.stdout)
+        with open(PLAN_G, encoding="utf-8") as fh:
+            rows = [ln.split("\t") for ln in fh.read().split("\n") if ln and not ln.startswith(("#", "step"))]
+        by = {r[0]: r for r in rows}
+        for e in ("GC-E1", "GC-E1b"):
+            self.assertEqual((by[e][9], by[e][11], by[e][12]), ("19.0", "572", "4.42"), e)
+        self.assertEqual(by["GC-E4"][2], "ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin")
+        self.assertEqual((by["GC-E5p"][4], by["GC-E5p"][11], by["GC-E5p"][12]), ("640x360", "1742", "0.37"))
+        self.assertEqual(by["GA-E3"][2], "ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin")
+        self.assertTrue(all(r[5] == "30" and r[6] == "-" for r in rows if r[2].startswith("ff1")))
+        self.assertEqual({r[0] for r in rows if r[0].endswith("b")}, {"GA-E1b", "GA-E3b", "GC-E1b", "GC-E3b", "GC-E4b"})
+
+    def test_extraction_du_journal_continu(self):
+        """Portion du journal : attendue tant que le tampon de 64 Kio ne l'a pas écrite (journal en
+        retard, code 2), complète ensuite ; lignes hors fenêtre écartées ; marque d'extrait."""
+        d = tempfile.mkdtemp(prefix="g-extrait-", dir=WORK).replace("\\", "/")
+        try:
+            sess, run = d + "/sess", d + "/sess/GC-E4"
+            os.makedirs(run)
+            t13 = T13TxcheckFF1()
+            t13.make(run, 2.0, 5.0, 8.0, hold=6)
+            shutil.copy(run + "/frames.jsonl", run + "/phone_frames.jsonl")
+            with open(run + "/tx_log.jsonl", encoding="utf-8") as fh:
+                recs = [json.loads(x) for x in fh if x.strip()]
+            recs = [r for r in recs if r["type"] != "end"]
+            journal = d + "/journal.jsonl"
+            # Journal « sur disque » coupé 0,5 s après la fin de la prise : moins d'une seconde au-delà.
+            f1 = T13TxcheckFF1.T0 + 15 * 10**9
+            cut = [r for r in recs if r["type"] != "state" or r["t_first_ns"] < f1 + 5 * 10**8]
+            with open(journal, "w", encoding="utf-8") as fh:
+                fh.write("\n".join(json.dumps(r) for r in cut) + "\n")
+            os.remove(run + "/tx_log.jsonl")
+            wjson(run + "/run.json", {"set": "x", "step": "GC-E4"})
+            wjson(run + "/emission_prise.json", {"emission_id": "E1", "avant": {"id": "E1", "txlog": journal, "pid": 0,
+                                                                              "process_creation": 0}})
+            emi = [sys.executable, "-I", "-B", "-X", "utf8", SEANCEG + "/emission.py", "couverture", "--session", sess,
+                   "--run", run, "--wait-max", "0"]
+            p = subprocess.run(emi, capture_output=True, text=True, encoding="utf-8")
+            # Émetteur « mort » (pid 0) : portion sur disque seulement, sans attente.
+            self.assertEqual(p.returncode, 2, p.stdout)
+            self.assertIn("émetteur arrêté", p.stdout)
+            with open(journal, "w", encoding="utf-8") as fh:
+                fh.write("\n".join(json.dumps(r) for r in recs) + "\n")
+            p = subprocess.run(emi, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(p.returncode, 0, p.stdout)
+            with open(run + "/tx_log.jsonl", encoding="utf-8") as fh:
+                ext = [json.loads(x) for x in fh if x.strip()]
+            st_ = [r for r in ext if r["type"] == "state"]
+            self.assertEqual([r["type"] for r in ext[:2]], ["start", "first_present"])
+            self.assertEqual(ext[-1]["type"], "extrait")
+            self.assertLess(len(st_), len([r for r in recs if r["type"] == "state"]))
+            self.assertTrue(all(r["t_last_ns"] >= T13TxcheckFF1.T0 + 7 * 10**9 for r in st_))
+            p = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", ST, "txcheck", "--txlog", run + "/tx_log.jsonl",
+                                "--frames", run + "/frames.jsonl", "--clock", run + "/clock.json", "--out",
+                                run + "/tx_check.json"], capture_output=True, text=True, encoding="utf-8")
+            tc = rjson(run + "/tx_check.json")
+            self.assertEqual((p.returncode, tc["verdict"]), (0, "COUVERT"), tc)
+            self.assertTrue(any("émission continue" in r for r in tc["raisons"]), tc["raisons"])
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_env_g_avec_espace(self):
+        """Relecture du lot G0 (constat d'outil 12) : un dossier de séance dont le chemin contient une espace
+        donnait un env_G.sh cassé (code 127 à chaque appel) annoncé « prêt » : valeurs entre guillemets."""
+        d = tempfile.mkdtemp(prefix="g-espace-", dir=WORK).replace("\\", "/") + "/seance G espace"
+        os.makedirs(d)
+        try:
+            for nm in ("gC_512k.bin", "gA_12m.bin"):
+                with open(f"{d}/{nm}", "wb") as fh:
+                    fh.write(b"x" * 64)
+            env = dict(os.environ, VQ_PLAN=PLAN_G, MSYS_NO_PATHCONV="1")
+            env.pop("VQLAB_SESSION", None)
+            p = subprocess.run([BASH, "-c", f'. "{CONDUITE_G}" && preparer_seance "{d}" 32'], env=env, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=120)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            p = subprocess.run([BASH, "-c", f'. "{d}/env_G.sh" && emission_etat'], env=env, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=120)
+            self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+            self.assertIn("aucune émission en cours", p.stdout)
+        finally:
+            shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+
+
+class T18SeanceGRelecture(unittest.TestCase):
+    """Non-régression des défauts d'outil relevés par la relecture adverse du lot G0 (2026-12-06), contre
+    les faux : prise sans jeu passée pour filmée ; prise « à vérifier » jamais jugée pour la continuité de
+    l'émission ; rapatriement de fin concurrent d'une prise (verrou de séance, code 30) ; écran à 60 Hz ;
+    journal réécrit vu « vivant » ; fichier émis ≠ registre ; double lancement ; arrêt après --duration."""
+
+    def test_prise_sans_jeu_reprise_bis(self):
+        g = GBanc("g-sansjeu")
+        try:
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            g.ph.ctl(fail_match={"CAPTURE": 1})        # envoi de CAPTURE en échec : aucun jeu sur le téléphone
+            rc, out = g.op("cap GC-E4")
+            self.assertEqual(rc, 20, out)
+            self.assertIn("capture À VÉRIFIER", out.splitlines()[-1])
+            self.assertIn("NE PAS relancer la même cap", out)
+            rc, out = g.op("cap GC-E4")                # « la même cap » : refus explicite, consigne -bis
+            self.assertEqual(rc, 1, out)
+            self.assertIn("existe déjà", out)
+            self.assertIn("cap GC-E4 --suffix bis", out)
+            rc, out = g.op("reste GC-E4")
+            self.assertIn("À VÉRIFIER : GC-E4", out)
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            last = out.rstrip().splitlines()[-1]
+            self.assertIn("À REFAIRE (--suffix bis, une fois) : GC-E4 (aucun jeu enregistré)", last)
+            self.assertNotIn("tout est rapatrié", out)
+            rc, out = g.op("reste GC-E4")
+            self.assertIn("À REPRENDRE EN « -bis » : GC-E4", out)
+            self.assertNotIn("toutes filmées", out)
+            rc, out = g.op("a_refaire")
+            self.assertIn("GC-E4 (aucun jeu enregistré)", out)
+            rc, out = g.op("groupe 1")
+            self.assertIn("GC-E4 : sans jeu", out)
+            rc, out = g.op("cap GC-E4 --suffix bis")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("À REFAIRE", out.rstrip().splitlines()[-1])
+            rc, out = g.op("reste GC-E4")
+            self.assertIn("reste : toutes filmées", out)
+            self.assertIn("GC-E4-bis", out)
+            rc, out = g.op("a_refaire")
+            self.assertEqual(out.strip(), "", out)
+        finally:
+            g.cleanup()
+
+    def test_a_verifier_continuite_jugee_a_posteriori(self):
+        g = GBanc("g-averifier")
+        try:
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            # 1. adb hors ligne jusqu'au délai, émetteur VIVANT : « à vérifier », puis continuité établie par fin.
+            g.ph.ctl(offline_during_burst=[0.3, 3600])
+            rc, out = g.op("cap GC-E4", VQ_BURST_LIMIT="6")
+            self.assertEqual(rc, 20, out)
+            self.assertIn("À VÉRIFIER", out)
+            self.assertFalse(os.path.exists(g.ph.run_dir("GC-E4") + "/emission_prise.json"))
+            g.ph.ctl(_offline_win=None)
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("continuité établie a posteriori", out)
+            pr = rjson(g.ph.run_dir("GC-E4") + "/emission_prise.json")
+            self.assertTrue(pr["identite_ok"], pr)
+            self.assertIn("a posteriori", pr["jugement"])
+            crit = {i["critere"]: i["verdict"] for i in rjson(g.ph.run_dir("GC-E4") + "/check.json")["criteria"]}
+            self.assertEqual(crit["émission continue (avant et après la prise)"], "OK", crit)
+            # 2. même chose, mais l'émetteur MEURT pendant la rafale : continuité NON établie, prise en ÉCHEC.
+            g.ph.ctl(offline_during_burst=[0.3, 3600], touch_on_capture=g.crash)
+            rc, out = g.op("cap GC-E1", VQ_BURST_LIMIT="6")
+            self.assertEqual(rc, 20, out)
+            g.ph.ctl(_offline_win=None)
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("À REFAIRE (--suffix bis, une fois) : GC-E1 (contrôle en ÉCHEC)", out.rstrip().splitlines()[-1])
+            pr = rjson(g.ph.run_dir("GC-E1") + "/emission_prise.json")
+            self.assertFalse(pr["identite_ok"], pr)
+            self.assertIn("NON ÉTABLIE", pr["identite"])
+            crit = {i["critere"]: i["verdict"] for i in rjson(g.ph.run_dir("GC-E1") + "/check.json")["criteria"]}
+            self.assertEqual(crit["émission continue (avant et après la prise)"], "ÉCHEC", crit)
+            self.assertIn("emission_rompue", rjson(g.ph.run_dir("GC-E1") + "/finish.json")["stages"])
+            rc, out = g.op("a_refaire")
+            self.assertIn("GC-E1 (contrôle en ÉCHEC)", out)
+        finally:
+            g.cleanup()
+
+    def test_verrou_de_seance(self):
+        g = GBanc("g-verrou")
+        try:
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            # 1. Verrou tenu par un processus VIVANT (un « fin » en arrière-plan) : cadrer, cap et fin refusés (30).
+            holder = subprocess.Popen([BASH, "-c", 'echo "$$"; read -r x'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                      text=True)
+            pid = holder.stdout.readline().strip()
+            lock = g.ph.sess + "/.lab-run.verrou"
+            os.makedirs(lock)
+            with open(lock + "/info", "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(f"{pid}\n2026-12-06T12:00:00\n--finish sess\n")
+            try:
+                for cmd in ("cap GC-E4", "cadrer GC-E4", "fin"):
+                    rc, out = g.op(cmd, FAKE_RX_IMAGES=json.dumps({"echelle": 0.95 / 6}))
+                    self.assertEqual(rc, 30, (cmd, out))
+                    self.assertIn("ATTENDRE", out)
+                self.assertFalse(os.path.exists(g.ph.run_dir("GC-E4")))
+                self.assertNotIn("CAPTURE", g.ph.commands())
+            finally:
+                holder.stdin.close()
+                holder.wait(timeout=30)
+                holder.stdout.close()
+            # 2. Verrou orphelin (processus disparu) : repris ; libéré à la sortie.
+            rc, out = g.op("cap GC-E4")
+            self.assertEqual(rc, 0, out)
+            self.assertFalse(os.path.exists(lock))
+            # 3. Deux lab-run.sh réels : « fin » lancé pendant une prise est refusé (30), la prise aboutit.
+            e = dict(g.ph.env)
+            p = subprocess.Popen([BASH, "-c", f'. "{g.ph.sess}/env_G.sh" && cap GC-E1'], env=e, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+            t0 = time.time()
+            while not os.path.exists(lock) and time.time() - t0 < 60:
+                time.sleep(0.1)
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 30, out)
+            cap_out = p.communicate(timeout=600)[0]
+            self.assertEqual(p.returncode, 0, cap_out)
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(g.ph.sets(), [])
+        finally:
+            g.cleanup()
+
+    def test_ecran_a_60_hz_refuse(self):
+        g = GBanc("g-60hz")
+        try:
+            g.ph.set_hdr(False, hz=60.0)                # écran annoncé à 60 Hz : refus avant tout lancement
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 25, out)
+            self.assertIn("120 Hz", out)
+            self.assertFalse(os.path.exists(g.ph.sess + "/emissions"))
+            g.ph.set_hdr(False)                         # annoncé à 120 Hz, mais l'émetteur tourne à 60 Hz
+            rc, out = g.op("emission_demarrer GC go", FAKE_VQTX_HZ="60")
+            self.assertEqual(rc, 25, out)
+            self.assertIn("ARRÊTÉE aussitôt", out)
+            rc, out = g.op("emission_etat")
+            self.assertEqual(rc, 2, out)
+            ems = os.listdir(g.ph.sess + "/emissions")
+            self.assertEqual(len(ems), 1, ems)
+            em = rjson(f"{g.ph.sess}/emissions/{ems[0]}/emission.json")
+            self.assertEqual(em["etat"], "refusée (cadence)")
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            rc, out = g.op("emission_etat")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("cadence nominale 20/s, ligne start", out)
+            # Consignes dites à voix haute (écran unique couvert par l'émission) : texte dans un fichier ici.
+            voix = g.ph.root + "/voix.txt"
+            rc, out = g.op("cadrer GC-E4", FAKE_RX_IMAGES=json.dumps({"echelle": 0.80 / 6}), VQ_G_VOIX_FICHIER=voix)
+            self.assertEqual(rc, 28, out)
+            rc, out = g.op("cap GC-E4", VQ_G_VOIX_FICHIER=voix)
+            self.assertEqual(rc, 0, out)
+            with open(voix, encoding="utf-8") as fh:
+                dit = fh.read()
+            self.assertIn("Cadrage : rapprochez-vous de l'écran", dit)
+            self.assertIn("Prise GC-E4. Ne bougez plus.", dit)
+            self.assertIn("Fini. Vous pouvez bouger.", dit)
+            rc, out = g.op("fin")
+            self.assertEqual(rc, 0, out)
+            crit = {i["critere"]: i["verdict"] for i in rjson(g.ph.run_dir("GC-E4") + "/check.json")["criteria"]}
+            self.assertEqual(crit.get("cadence d'états de l'émetteur = registre"), "OK", crit)
+        finally:
+            g.cleanup()
+
+    def test_integrite_registre_journal_et_arret_seul(self):
+        g = GBanc("g-integrite")
+        try:
+            gc = g.ph.sess + "/gC_512k.bin"
+            with open(g.ph.sess + "/fichiers_sha256.txt", "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("0" * 64 + "  gC_512k.bin\n")
+            rc, out = g.op("emission_demarrer GC go")   # fichier ≠ registre : rien n'est lancé
+            self.assertEqual(rc, 2, out)
+            self.assertIn("≠ registre", out)
+            self.assertFalse(os.path.exists(g.ph.sess + "/emissions"))
+            with open(g.ph.sess + "/fichiers_sha256.txt", "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(sha256_of(gc) + "  gC_512k.bin\n")
+            rc, out = g.op("emission_demarrer GC go")
+            self.assertEqual(rc, 0, out)
+            # Journal réécrit par un tiers : prise refusée ET émission déclarée inutilisable (plus de boucle sur 29).
+            em = g.em()
+            time.sleep(1.0)
+            with open(em["txlog"], "r+b") as fh:
+                fh.truncate(0)
+            rc, out = g.op("cap GC-E4")
+            self.assertEqual(rc, 29, out)
+            rc, out = g.op("emission_etat")
+            self.assertEqual(rc, 1, out)
+            self.assertIn("INUTILISABLE", out)
+            rc, out = g.op("emission_arreter")
+            self.assertIn(rc, (0, 1), out)
+            # Émetteur arrêté SEUL (--duration atteinte) : emission_arreter rend 0, « fin constatée ».
+            rc, out = g.op('_g _g_py "$G_EMI" start --session "$VQLAB_SESSION" --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 '
+                           '--hold 6 --file "$VQLAB_SESSION/gC_512k.bin" --display 1 --label GC --countdown 0 '
+                           '--duration-max 2 --go')
+            self.assertEqual(rc, 0, out)
+            time.sleep(5.0)
+            rc, out = g.op("emission_arreter")
+            self.assertEqual(rc, 0, out)
+            self.assertIn("fin constatée", out)
+        finally:
+            g.cleanup()
+
+    def test_double_lancement(self):
+        g = GBanc("g-double")
+        try:
+            e = dict(g.ph.env)
+            ps = [subprocess.Popen([BASH, "-c", f'. "{g.ph.sess}/env_G.sh" && emission_demarrer GC go'], env=e,
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                   errors="replace") for _ in range(2)]
+            outs = [p.communicate(timeout=300)[0] for p in ps]
+            self.assertEqual(sorted(p.returncode for p in ps), [0, 29], outs)
+            self.assertFalse(any("Traceback" in o for o in outs), outs)
+            vivantes = [x for x in os.listdir(g.ph.sess + "/emissions")
+                        if rjson(f"{g.ph.sess}/emissions/{x}/emission.json")["etat"] == "vivante"]
+            self.assertEqual(len(vivantes), 1, os.listdir(g.ph.sess + "/emissions"))
+            self.assertFalse(os.path.exists(g.ph.sess + "/.emission-lancement"))
+            rc, out = g.op("emission_arreter")
+            self.assertEqual(rc, 0, out)
+        finally:
+            g.cleanup()
+
+
+class T19AnalyseG(unittest.TestCase):
+    """Analyse d'APRÈS la séance G (docs/reports/data/g_seance/analyse_G.py, tools/ff1h_croise_bilan.py) sur
+    des résumés fast-decode FABRIQUÉS (TEST de la chaîne, aucune mesure ; relecture du lot G0) : première
+    prise valide de chaque récepteur (reprise « -bis »), point 4 de G-C sur les types admis, cohérence du
+    registre. Décisions du 2026-12-06 (D1 à D5, plan R-9) : contiguïté par RANG (E5' et E5 de même rang),
+    P en lecture retenue ET en lecture stricte avec la phrase de D3, clause (a) sur la GMI AVEC égaliseur
+    (ff1run_eq ; absente : « non jugeable (a) », jamais admis), GC-E1 à 19 s, décisions tranchées."""
+    DEPOT = os.path.dirname(LAB).replace("\\", "/")
+    GSEANCE = DEPOT + "/docs/reports/data/g_seance"
+    BILAN = DEPOT + "/tools/ff1h_croise_bilan.py"
+    NET = {"c2:3": (400.3, 4), "c2:2": (254.3, 3), "c4:3": (94.1, 4), "c8:0": (11.3, 5)}
+    GMI_HAUTE = {"c2:3": 0.95, "c2:2": 0.95, "c4:3": 0.95, "c8:0": 0.95}
+
+    def typ(self, t, blocs, perdus):
+        n, k = self.NET[t]
+        c, code = t[1:].split(":")
+        return {"type": t, "cell_px": int(c), "code": int(code), "known": True, "loss_pct": 100.0 * perdus / blocs,
+                "net_d5_kio_s": n, "residues": k, "period": 16, "blocks_4_markers": blocs, "lost_4_markers": perdus,
+                "blocks_decoded": blocs - perdus, "states_shown": 1, "blocks_shown": blocs, "delivered_kio_s": n}
+
+    @staticmethod
+    def rejeu(dossier, gmi, colonne=None, egaliseur=False, verdict=None):
+        """types_rejeu.csv FABRIQUÉ au format de ff1-run (colonnes de ff1run.rs ; --neighbor-eq : GMI sans
+        égaliseur, GMI des cellules codées (clause (a)) et son nombre de cellules, puis egaliseur = oui) ;
+        colonne : nom donné à la colonne de GMI jugée (renommage simulé) ; verdict : verdict.json écrit à côté."""
+        os.makedirs(dossier, exist_ok=True)
+        with open(dossier + "/types_rejeu.csv", "w", encoding="utf-8", newline="\n") as fh:
+            if egaliseur:
+                fh.write("type,cellule,code,etats_evalues,blocs_affiches,produit_decodes,produit_pertes_pct,reel_corrects,"
+                         f"coset_corrects,gmi_bits,cellules_gmi,gmi_sans_egaliseur_bits,"
+                         f"{colonne or 'gmi_cellules_codees_bits'},cellules_codees_gmi,egaliseur\n")
+            else:
+                fh.write("type,cellule,code,etats_evalues,blocs_affiches,produit_decodes,produit_pertes_pct,reel_corrects,"
+                         f"coset_corrects,{colonne or 'gmi_bits'},cellules_gmi\n")
+            for t, g in gmi.items():
+                c, code = t[1:].split(":")
+                fh.write(f"{t},{c},{code},10,100,100,0.0,100,100,"
+                         + (f"{g + 5e-5:.6f},1000,0.700000,{g:.6f},900,oui" if egaliseur else f"{g:.6f},1000") + "\n")
+        if verdict is not None:
+            wjson(dossier + "/verdict.json", verdict)
+
+    @staticmethod
+    def verdict_eq(x, **change):
+        """verdict.json FABRIQUÉ de ff1-run --neighbor-eq --fast-decode <x>/dec_eq/rapport (champs de ff1run.rs) :
+        concordant par défaut ; change : exit_code, states_disagree, identical, neighbor_eq, rapport."""
+        v = {"egaliseur": "oui", "exit_code": change.get("exit_code", 0), "verdict": "RÉFÉRENCE COHÉRENTE",
+             "agreement": {"states": 40, "states_disagree": change.get("states_disagree", 0), "calib_diff": 0},
+             "fast_decode": {"compared": 40, "identical": change.get("identical", 40),
+                             "neighbor_eq": change.get("neighbor_eq", True),
+                             "rapport": change.get("rapport", f"{x}/dec_eq/rapport")}}
+        return v
+
+    def seance(self, bis, gmi_eq="haute", colonne=None, marque=True, changer=None, verdicts=None):
+        """Séance fabriquée (SIMULATION au flou 0,4 recopiée : E5' refuse c8:0, 60 / 1 089 ; E5 l'admet) ;
+        gmi_eq : « haute » (toutes les prises), None (aucun ff1run_eq), ou {type : GMI} pour E1 seul ;
+        changer(prises) : modifie les prises fabriquées (scénarios de contiguïté) ; verdicts : {récepteur :
+        {champ : valeur}} écarts du verdict.json de ff1run_eq (concordant sinon)."""
+        S = tempfile.mkdtemp(prefix="g-analyse-", dir=WORK).replace("\\", "/")
+        shutil.copy(self.GSEANCE + "/registre_G.json", S)
+        reg = rjson(S + "/registre_G.json")
+        sha = reg["fichiers"]["gC_512k.bin"]["sha256"]
+        os.makedirs(S + "/emissions/EM1")
+        tx = S + "/emissions/EM1/txlog.jsonl"
+        with open(tx, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps({"type": "start"}) + "\n")
+        wjson(S + "/emissions/EM1/emission.json", {"etat": "arrêtée", "program": GC_PROG, "file": {"sha256": sha},
+                                                   "txlog": tx})
+        tous = [self.typ("c2:3", 5000, 0), self.typ("c2:2", 4000, 0), self.typ("c4:3", 1200, 0), self.typ("c8:0", 1089, 0)]
+        prises = {"GC-E1": ("3840x2160", "PASS", "OK", tous, 10),
+                  "GC-E3": ("1920x1080", "PASS", "OK", [self.typ("c4:3", 4060, 0), self.typ("c8:0", 1089, 0)], 20),
+                  "GC-E4": ("1280x720", "PASS", "OK", [self.typ("c4:3", 4060, 14), self.typ("c8:0", 1089, 0)], 30),
+                  # SIMULATION au flou 0,4 : E5' refuse c8:0 (60 / 1 089) ; E5 l'admet.
+                  "GC-E5p": ("640x360", "PASS", "OK", [self.typ("c8:0", 1089, 60)], 40),
+                  "GC-E5": ("1280x720", "PASS", "OK", [self.typ("c8:0", 1089, 0)], 50)}
+        if bis:
+            prises["GC-E3"] = ("1920x1080", "FAIL", "ÉCHEC", prises["GC-E3"][3], 20)
+            prises["GC-E3-bis"] = ("1920x1080", "PASS", "OK", prises["GC-E3"][3], 60)
+        if changer:
+            changer(prises)
+        for nom, (taille, statut, ctl, types, t) in prises.items():
+            d = f"{S}/{nom}"
+            os.makedirs(f"{d}/capture/j1")
+            wjson(f"{d}/capture/j1/meta.json", {})
+            wjson(f"{d}/run.json", {"profile": "ff1h", "size": taille, "emission": {"id": "EM1"}, "captured_unix": t})
+            wjson(f"{d}/check.json", {"verdict": ctl})
+            open(f"{d}/tx_log.jsonl", "w").close()
+        py = [sys.executable, "-I", "-B", "-X", "utf8"]
+        p = subprocess.run(py + [self.GSEANCE + "/analyse_G.py", "--seance", S, "--emission", "EM1"], capture_output=True,
+                           text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        A = f"{S}/analyse/EM1"
+        rec = rjson(A + "/recepteurs.json")
+        for x in rec["recepteurs"]:
+            nom = x["etape"]
+            for sous in ("dec_eq", "dec"):
+                os.makedirs(f"{A}/{x['dossier']}/{sous}/rapport", exist_ok=True)
+                wjson(f"{A}/{x['dossier']}/{sous}/rapport/summary.json",
+                      {"status": prises[nom][1], "sha_match": prises[nom][1] == "PASS", "types": prises[nom][3],
+                       "useful_kio_s": 100.0, "seconds_useful_to_complete": 10.0})
+            if prises[nom][0] == "1920x1080":
+                os.makedirs(f"{A}/{x['dossier']}/dec_xd/rapport", exist_ok=True)
+                wjson(f"{A}/{x['dossier']}/dec_xd/rapport/summary.json",
+                      {"status": prises[nom][1], "sha_match": True, "types": prises[nom][3]})
+            tps = {t["type"] for t in prises[nom][3]}
+            ver = self.verdict_eq(x["dossier"], **(verdicts or {}).get(x["nom"], {})) if marque else None
+            if gmi_eq == "haute":
+                self.rejeu(f"{A}/{x['dossier']}/ff1run_eq", {t: g for t, g in self.GMI_HAUTE.items() if t in tps}, colonne,
+                           egaliseur=marque, verdict=ver)
+            elif isinstance(gmi_eq, dict):
+                g = gmi_eq if x["nom"] == "E1" else self.GMI_HAUTE
+                self.rejeu(f"{A}/{x['dossier']}/ff1run_eq", {t: v for t, v in g.items() if t in tps}, colonne,
+                           egaliseur=marque, verdict=ver)
+            # GMI du produit (sans égaliseur), publiée : plus basse, jamais jugée.
+            self.rejeu(f"{A}/{x['dossier']}/ff1run", {t: 0.70 for t in tps})
+        p = subprocess.run(py + [self.BILAN, "--work", A], capture_output=True, text=True, encoding="utf-8")
+        return S, rec, p
+
+    def test_ordre_de_l_echelle_et_reprise_bis(self):
+        for bis in (False, True):
+            S, rec, p = self.seance(bis)
+            try:
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertEqual([x["nom"] for x in rec["recepteurs"]], ["E1", "E3", "E4", "E5p", "E5"])
+                # Décision D3 : E5' et E5 de même rang (5), rangs du registre.
+                self.assertEqual([x["rang"] for x in rec["recepteurs"]], [1, 3, 4, 5, 5])
+                self.assertEqual(rec["predits_lecteurs"], ["E1", "E2", "E3", "E4", "E5p", "E5"])
+                self.assertEqual(rec["regles"]["ordre_E5p_E5"]["choix"], "meme_rang")
+                # E5' refuse c8:0 : lecture retenue, E5 compte (P 67,3, r_min E5) ; lecture stricte, le rang 5 ne
+                # compte pas (P 7,2, r_min E4). Les deux sont écrites.
+                for v in ("types admis SIMULATION", "types admis D-k2, clause (a) avec égaliseur"):
+                    self.assertIn(f"plage dynamique SIMULATION ({v}), lecture retenue : P = D(E1) / D(E5) = 760.0 / 11.3 "
+                                  "= 67.3", p.stdout)
+                    self.assertIn(f"plage dynamique SIMULATION ({v}), lecture stricte : P = D(E1) / D(E4) = 760.0 / "
+                                  "105.4 = 7.2", p.stdout)
+                self.assertIn("point 2 (E1 et E3 reconstruisent) oui", p.stdout)
+                self.assertIn("point 4 (D admis D-k2 (E3) 105.4 ≤ ½ D admis D-k2 (E1) 760.0", p.stdout)
+                self.assertIn("point 5 (E3 --types exclude-densest : PASS", p.stdout)
+                self.assertIn("ABSENTS du bilan (non filmés ou sans prise valide) : E2 ;", p.stdout)        # E2 non filmé : écrit, verdict incomplet
+                e3 = next(x for x in rec["recepteurs"] if x["nom"] == "E3")
+                if bis:
+                    self.assertEqual(e3["etape"], "GC-E3-bis")
+                    self.assertEqual([(x["etape"], x["raison"]) for x in rec["autres_prises"]], [("GC-E3", "contrôle ÉCHEC")])
+                    self.assertIn("hors bilan (publiée à part) : GC-E3", p.stdout)
+                    with open(f"{S}/analyse/EM1/decoder.sh", encoding="utf-8") as fh:
+                        self.assertIn("rx/GC-E3/dec_eq", fh.read())   # publiée : décodée aussi
+                else:
+                    self.assertEqual(e3["etape"], "GC-E3")
+            finally:
+                shutil.rmtree(S, ignore_errors=True)
+
+    def test_deux_lectures_et_phrase_D3_dans_le_bilan_json(self):
+        S, rec, p = self.seance(False)
+        try:
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            b = rjson(f"{S}/analyse/EM1/bilan.json")
+            pl = b["plages"]["0"]["types admis D-k2, clause (a) avec égaliseur"]
+            self.assertEqual((pl["lecture"], pl["r_min"], round(pl["P"], 1)), ("retenue", "E5", 67.3))
+            self.assertEqual((pl["stricte"]["r_min"], round(pl["stricte"]["P"], 1)), ("E4", 7.2))
+            e5p = next(r for r in b["recepteurs"] if r["nom"] == "E5p")
+            e5 = next(r for r in b["recepteurs"] if r["nom"] == "E5")
+            v = "types admis D-k2, clause (a) avec égaliseur"
+            self.assertEqual(e5p["comptes_D_k7"][v], {"retenue": False, "stricte": False})
+            self.assertEqual(e5["comptes_D_k7"][v], {"retenue": True, "stricte": False})
+            # Phrase de la décision D3, identique dans le registre, le script de gel et le bilan (texte et JSON).
+            reg = rjson(self.GSEANCE + "/registre_G.json")
+            d3 = next(d for d in reg["decisions"] if d["cle"] == "ordre_E5p_E5")
+            self.assertEqual(b["lectures_P"]["decision"], d3["raison"])
+            self.assertEqual(b["lectures_P"]["precision"], d3["precision"])
+            self.assertIn(d3["raison"], p.stdout)
+            self.assertIn("2026-12-06 après la SIMULATION au flou 0,4, où E5' refuse c8:0 et E5 l'admet", p.stdout)
+            self.assertIn("lecture stricte : le rang ne compte que si TOUS ses récepteurs filmés comptent", p.stdout)
+            # GMI publiée sans égaliseur : affichée, jamais jugée.
+            self.assertIn("GMI par type sans égaliseur", p.stdout)
+            self.assertEqual(e5["types"][0]["gmi_produit"], 0.7)
+        finally:
+            shutil.rmtree(S, ignore_errors=True)
+
+    def test_clause_a_non_jugeable_sans_gmi_egaliseur(self):
+        """D1 : sans ff1run_eq, aucun type n'est admis par D-k2 (« non jugeable (a) ») ; la plage D-k2 est non
+        calculable ; la lecture sans la clause (a) reste publiée à côté."""
+        S, rec, p = self.seance(False, gmi_eq=None)
+        try:
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            b = rjson(f"{S}/analyse/EM1/bilan.json")
+            for r in b["recepteurs"]:
+                for t in r["types"]:
+                    self.assertNotEqual(t["admis_D_k2"], "oui", (r["nom"], t))
+                    if t["admis_simulation"] == "oui":
+                        self.assertEqual(t["admis_D_k2"], "non jugeable (a)", (r["nom"], t))
+                self.assertEqual(r["D_admis_D_k2"], 0.0)
+            self.assertIn("plage dynamique SIMULATION (types admis D-k2, clause (a) avec égaliseur), lecture retenue : "
+                          "non calculable", p.stdout)
+            self.assertIn("plage dynamique SIMULATION (types admis SIMULATION), lecture retenue : P = D(E1) / D(E5)",
+                          p.stdout)
+            self.assertIn("GMI avec égaliseur absente ; admis D-k2 non jugeable (a)", p.stdout)
+            self.assertIn("point 4 (D admis D-k2 (E3) 0.0", p.stdout)
+        finally:
+            shutil.rmtree(S, ignore_errors=True)
+
+    def test_clause_a_refuse_c2_3_et_colonne_absente(self):
+        # GMI avec égaliseur de c2:3 en E1 : 0,80 → R / GMI = 0,833 > 0,80 : c2:3 refusé par D-k2, admis sans (a).
+        S, rec, p = self.seance(False, gmi_eq={"c2:3": 0.80, "c2:2": 0.95, "c4:3": 0.95, "c8:0": 0.95})
+        try:
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            b = rjson(f"{S}/analyse/EM1/bilan.json")
+            e1 = next(r for r in b["recepteurs"] if r["nom"] == "E1")
+            c23 = next(t for t in e1["types"] if t["type"] == "c2:3")
+            self.assertEqual((c23["clause_a"], c23["admis_D_k2"], c23["admis_simulation"]), ("non", "non", "oui"))
+            self.assertAlmostEqual(c23["R_sur_gmi_egaliseur"], (2 / 3) / 0.80, places=6)
+            self.assertAlmostEqual(e1["D_admis_D_k2"], 254.3 + 94.1 + 11.3, places=6)
+        finally:
+            shutil.rmtree(S, ignore_errors=True)
+        # Colonne de GMI renommée : le bilan s'arrête (code 2) et nomme le point unique d'ajustement.
+        S, rec, p = self.seance(False, colonne="gmi")
+        try:
+            self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+            self.assertIn("POINT UNIQUE D'AJUSTEMENT", p.stderr)
+        finally:
+            shutil.rmtree(S, ignore_errors=True)
+        # ff1run_eq sans la marque « egaliseur = oui » (ff1-run lancé sans --neighbor-eq) : arrêt, jamais admis.
+        S, rec, p = self.seance(False, marque=False)
+        try:
+            self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+            self.assertIn("SANS --neighbor-eq", p.stderr)
+        finally:
+            shutil.rmtree(S, ignore_errors=True)
+
+    def test_clause_a_non_recevable_si_le_rejeu_n_est_pas_la_chaine_du_verdict(self):
+        """D1, relecture du lot G0-bis : ff1-run au code 4 (rejeu ≠ produit) écrit types_rejeu.csv avec egaliseur =
+        oui ; le bilan lit ff1run_eq/verdict.json et rend toute la prise « non jugeable (a) », motif publié."""
+        cas = {"code 4": {"exit_code": 4, "states_disagree": 30},
+               "fast-decode non identique": {"identical": 30},
+               "rapport sans égaliseur": {"neighbor_eq": False},
+               "autre rapport": {"rapport": "rx/GC-E1/dec/rapport"}}
+        for quoi, chg in cas.items():
+            S, rec, p = self.seance(False, verdicts={"E1": chg})
+            try:
+                self.assertEqual(p.returncode, 0, quoi + p.stdout + p.stderr)     # verdict de fichier : inchangé
+                b = rjson(f"{S}/analyse/EM1/bilan.json")
+                e1 = next(r for r in b["recepteurs"] if r["nom"] == "E1")
+                self.assertFalse(e1["gmi_egaliseur_recevable"], quoi)
+                self.assertIn("NON RECEVABLE", e1["gmi_egaliseur_motif"], quoi)
+                for t in e1["types"]:
+                    self.assertEqual((t["clause_a"], t["admis_D_k2"]), ("non jugeable (a)", "non jugeable (a)"), (quoi, t))
+                    self.assertEqual(t["admis_simulation"], "oui", (quoi, t))
+                self.assertEqual(e1["D_admis_D_k2"], 0.0, quoi)
+                self.assertIn("clause (a) non jugeable pour toute la prise : GMI avec égaliseur NON RECEVABLE", p.stdout)
+                # Sans E1 admis par D-k2 : plage D-k2 non calculable ; la lecture sans (a) reste publiée.
+                self.assertIn("plage dynamique SIMULATION (types admis D-k2, clause (a) avec égaliseur), lecture retenue "
+                              ": non calculable", p.stdout)
+                self.assertIn("plage dynamique SIMULATION (types admis SIMULATION), lecture retenue : P = D(E1) / D(E5) "
+                              "= 760.0 / 11.3 = 67.3", p.stdout)
+                # Les autres prises restent jugées.
+                e3 = next(r for r in b["recepteurs"] if r["nom"] == "E3")
+                self.assertTrue(e3["gmi_egaliseur_recevable"])
+            finally:
+                shutil.rmtree(S, ignore_errors=True)
+        # verdict.json absent : non recevable aussi.
+        S, rec, p = self.seance(False)
+        try:
+            A = f"{S}/analyse/EM1"
+            e1 = next(x for x in rec["recepteurs"] if x["nom"] == "E1")
+            os.remove(f"{A}/{e1['dossier']}/ff1run_eq/verdict.json")
+            p = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", self.BILAN, "--work", A], capture_output=True,
+                               text=True, encoding="utf-8")
+            b = rjson(f"{A}/bilan.json")
+            r1 = next(r for r in b["recepteurs"] if r["nom"] == "E1")
+            self.assertIn("verdict.json absent ou illisible", r1["gmi_egaliseur_motif"])
+            self.assertEqual(r1["D_admis_D_k2"], 0.0)
+        finally:
+            shutil.rmtree(S, ignore_errors=True)
+        # GMI « sans égaliseur » marquée egaliseur = oui (ff1-run lancé avec --neighbor-eq dans ff1run/) : arrêt.
+        S, rec, p = self.seance(False)
+        try:
+            A = f"{S}/analyse/EM1"
+            e1 = next(x for x in rec["recepteurs"] if x["nom"] == "E1")
+            self.rejeu(f"{A}/{e1['dossier']}/ff1run", {"c2:3": 0.7}, egaliseur=True)
+            p = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", self.BILAN, "--work", A], capture_output=True,
+                               text=True, encoding="utf-8")
+            self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+            self.assertIn("AVEC --neighbor-eq", p.stderr)
+        finally:
+            shutil.rmtree(S, ignore_errors=True)
+
+    def _plages(self, p, S):
+        """(P, r_min) des deux lectures de la variante D-k2 complète (bilan.json), et le texte."""
+        b = rjson(f"{S}/analyse/EM1/bilan.json")
+        pl = b["plages"]["0"]["types admis D-k2, clause (a) avec égaliseur"]
+        arrondi = (lambda v: None if v is None else round(v, 1))
+        return (arrondi(pl["P"]), pl["r_min"]), (arrondi(pl["stricte"]["P"]), pl["stricte"]["r_min"]), b
+
+    def test_contiguite_bout_en_bout_filmes_sans_prise_valide(self):
+        """Relecture du lot G0-bis (constats 6, 11, 12) : contiguïté de D-k7 par le BILAN, de bout en bout, sur les
+        scénarios de la relecture (E5' refuse c8:0 dans la séance fabriquée de base). Un récepteur FILMÉ sans prise
+        valide compte comme filmé ne comptant pas (jamais retiré) ; sans E1 valide, P non calculable."""
+        def echec(nom, taille, t):
+            return lambda pr: pr.__setitem__(nom, (taille, "FAIL", "ÉCHEC", pr[nom][3], t))
+
+        def ko(nom, taille, t):
+            return lambda pr: pr.__setitem__(nom, (taille, "PASS", "OK", [self.typ("c8:0", 1089, 60)], t))
+        scenarios = {
+            # nom : (changer, (P retenue, r_min), (P stricte, r_min), filmés sans prise valide)
+            "base (E5' refusé, E5 admis)": (None, (67.3, "E5"), (7.2, "E4"), []),
+            "E4 refusé": (ko("GC-E4", "1280x720", 30), (7.2, "E3"), (7.2, "E3"), []),
+            "E4 en ÉCHEC seul": (echec("GC-E4", "1280x720", 30), (7.2, "E3"), (7.2, "E3"), ["E4"]),
+            "E5' en ÉCHEC seul": (echec("GC-E5p", "640x360", 40), (67.3, "E5"), (7.2, "E4"), ["E5p"]),
+            "E5' non filmé": (lambda pr: pr.pop("GC-E5p"), (67.3, "E5"), (67.3, "E5"), []),
+            "E1 en ÉCHEC seul": (echec("GC-E1", "3840x2160", 10), (None, None), (None, None), ["E1"]),
+            "E1 non filmé": (lambda pr: pr.pop("GC-E1"), (None, None), (None, None), []),
+        }
+        for quoi, (chg, retenue, stricte, sp) in scenarios.items():
+            S, rec, p = self.seance(False, changer=chg)
+            try:
+                self.assertIn(p.returncode, (0, 1), quoi + p.stdout + p.stderr)
+                self.assertEqual([x["nom"] for x in rec.get("filmes_sans_prise_valide", [])], sp, quoi)
+                r, s, b = self._plages(p, S)
+                self.assertEqual((r, s), (retenue, stricte), quoi + "\n" + p.stdout)
+                for x in sp:
+                    rx = next(y for y in b["recepteurs"] if y["nom"] == x)
+                    self.assertEqual(rx["statut"], "ÉCHEC", quoi)
+                    for v in rx["comptes_D_k7"].values():
+                        self.assertEqual(v, {"retenue": False, "stricte": False}, quoi)
+                    self.assertIn(f"filmé sans prise valide, ne compte pas : {x}", p.stdout, quoi)
+                if retenue[0] is None:
+                    self.assertIn("(types admis D-k2, clause (a) avec égaliseur), lecture retenue : non calculable (le "
+                                  "récepteur de rang 1 (E1) est absent du bilan ou sans prise valide", p.stdout, quoi)
+                    self.assertIsNone(b["plages"]["0"]["types admis SIMULATION"]["P"], quoi)
+            finally:
+                shutil.rmtree(S, ignore_errors=True)
+
+    def test_decoder_sh_gmi_avec_et_sans_egaliseur(self):
+        S, rec, p = self.seance(False)
+        try:
+            with open(f"{S}/analyse/EM1/decoder.sh", encoding="utf-8") as fh:
+                txt = fh.read()
+            for x in rec["recepteurs"]:
+                d = x["dossier"]
+                self.assertRegex(txt, re.escape(f"--out {d}/ff1run_eq --neighbor-eq --codes affiche --fast-decode "
+                                                f"{d}/dec_eq/rapport >"))
+                self.assertRegex(txt, re.escape(f"--out {d}/ff1run --codes affiche >"))
+                # Le rapport du verdict (dec_eq) est décodé AVANT le ff1-run qui s'y compare.
+                self.assertLess(txt.index(f"d {d}/dec_eq "), txt.index(f"--out {d}/ff1run_eq "))
+            self.assertEqual(subprocess.run([BASH, "-n", f"{S}/analyse/EM1/decoder.sh"]).returncode, 0)
+            # Mêmes sous-dossiers dans analyse_G.py et dans le bilan (point unique d'ajustement).
+            with open(self.BILAN, encoding="utf-8") as fh:
+                b = fh.read()
+            self.assertIn('FF1RUN_EGALISEUR = "ff1run_eq"', b)
+            self.assertIn('FF1RUN_PRODUIT = "ff1run"', b)
+        finally:
+            shutil.rmtree(S, ignore_errors=True)
+
+    def test_contiguite_par_rang_unitaire(self):
+        """Lectures retenue et stricte sur des cas fabriqués (fonctions du registre et du bilan)."""
+        sys.path.insert(0, self.GSEANCE)
+        try:
+            import importlib
+            gel = importlib.import_module("geler_registre_G")
+        finally:
+            sys.path.pop(0)
+        ordre = ["E1", "E2", "E3", "E4", "E5'", "E5", "E6"]
+        rang = gel.RANG_ATTENDU
+        tous = {e: True for e in ordre}
+        c = gel.compter_par_rang(ordre, rang, dict(tous, E6=False))
+        self.assertEqual([c["retenue"][e] for e in ordre], [True] * 6 + [False])
+        self.assertEqual(c["retenue"], c["stricte"])
+        c = gel.compter_par_rang(ordre, rang, dict(tous, **{"E5'": False}))
+        self.assertEqual((c["retenue"]["E5"], c["retenue"]["E5'"], c["retenue"]["E6"]), (True, False, False))
+        self.assertEqual((c["stricte"]["E5"], c["stricte"]["E5'"], c["stricte"]["E6"]), (False, False, False))
+        c = gel.compter_par_rang(ordre, rang, dict(tous, E3=False))        # trou : rien après E3
+        self.assertEqual([c["retenue"][e] for e in ordre], [True, True, False, False, False, False, False])
+        # r_min à rang égal : D le plus grand (P la plus petite).
+        d = {"E1": 760.0, "E2": 359.8, "E3": 105.5, "E4": 105.4, "E5'": 20.0, "E5": 11.3, "E6": 0.0}
+        rmin, autres = gel.r_min_de(ordre, rang, dict(tous, E6=False), d)
+        self.assertEqual((rmin, autres), ("E5'", ["E5"]))
+        d["E5'"] = 11.3
+        self.assertEqual(gel.r_min_de(ordre, rang, dict(tous, E6=False), d), ("E5", ["E5'"]))
+        # Mêmes cas par les fonctions du BILAN (deux écritures de la contiguïté : équivalence ; relecture du lot
+        # G0-bis, constat 12) ; r_min jamais E1 (rang 1) dans les deux.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("ff1h_croise_bilan_t19", self.BILAN)
+        bil = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bil)
+        rr = [{"nom": e} for e in ordre]
+        rg = {id(r): rang[r["nom"]] for r in rr}
+        cas = [dict(tous, E6=False), dict(tous, **{"E5'": False}), dict(tous, E3=False), dict(tous, E4=False),
+               dict(tous, E5=False), {e: e == "E1" for e in ordre}, {e: False for e in ordre}, tous]
+        for propre in cas:
+            g = gel.compter_par_rang(ordre, rang, propre)
+            b = bil.compter_par_rang(rr, rg, {id(r): propre[r["nom"]] for r in rr})
+            for lecture in ("retenue", "stricte"):
+                self.assertEqual({r["nom"]: b[lecture][id(r)] for r in rr}, g[lecture], (propre, lecture))
+                for dd in (d, dict(d, E5=20.0), {e: 1.0 for e in ordre}):
+                    rg_, au = gel.r_min_de([e for e in ordre if e != "E1"], rang, g[lecture], dd)
+                    if rg_ is not None and not g[lecture]["E1"]:
+                        rg_, au = None, []
+                    rb, ab = bil.r_min_de(rr, rg, b[lecture], {id(r): dd[r["nom"]] for r in rr})
+                    self.assertEqual((rb and rb["nom"], [x["nom"] for x in ab]), (rg_, au), (propre, lecture, dd))
+        # Seul E1 compte : aucun r_min (P non calculable), dans les deux écritures.
+        seul = {e: e == "E1" for e in ordre}
+        self.assertEqual(bil.r_min_de(rr, rg, {id(r): seul[r["nom"]] for r in rr}, {id(r): 1.0 for r in rr}), (None, []))
+
+    def test_registre_coherent_et_decisions(self):
+        reg = rjson(self.GSEANCE + "/registre_G.json")
+        attendus = {"gmi_clause_a": ("D1", "egaliseur"), "definition_4_marqueurs": ("D2", "produit"),
+                    "ordre_E5p_E5": ("D3", "meme_rang"), "duree_GC_E1": ("D4", "19"), "type_admis_E5p": ("D5", "garder")}
+        self.assertEqual({d["cle"] for d in reg["decisions"]}, set(attendus))
+        for dcs in reg["decisions"]:
+            # Toutes TRANCHÉES (--figer ne refuse plus pour décision ouverte), datées, motivées.
+            self.assertEqual((dcs["nom"], dcs["choix"]), attendus[dcs["cle"]], dcs)
+            self.assertIn(dcs["choix"], dcs["options"], dcs)
+            self.assertEqual(dcs["date"], "2026-12-06", dcs)
+            self.assertTrue(dcs["raison"] and dcs["application"], dcs)
+        self.assertIn("tools/ff1h_croise_bilan.py", reg["git"]["chemins_suivis"])
+        self.assertIn("conclusion_imposee", reg["critere_G_complements"])
+        # D1 : commande de GMI de la clause (a) avec égaliseur ; GMI du produit publiée.
+        self.assertIn("--neighbor-eq", reg["decodage"]["gmi_par_type"])
+        self.assertIn("ff1run_eq", reg["decodage"]["gmi_par_type"])
+        # Relecture du lot G0-bis : commande reliée au verdict, colonne et recevabilité écrites.
+        self.assertIn("--fast-decode <d>/dec_eq/rapport", reg["decodage"]["gmi_par_type"])
+        self.assertIn("gmi_cellules_codees_bits", reg["admission_D_k2"]["a_colonne"])
+        for champ in ("exit_code 0 ou 6", "agreement.states_disagree = 0", "fast_decode.neighbor_eq"):
+            self.assertIn(champ, reg["admission_D_k2"]["a_recevabilite"])
+        # Conclusion : les DEUX lectures de P, même égales, puis la phrase de D3 (constat 8).
+        cl = reg["critere_G_complements"]["conclusion_clause_P_D3"]
+        self.assertIn("MÊME QUAND X = Y", cl["regle"])
+        for morceau in ("(lecture retenue, r_min = {r_min_retenue}", "(lecture stricte, r_min = {r_min_stricte}"):
+            self.assertIn(morceau, cl["gabarit"])
+        d3 = next(d for d in reg["decisions"] if d["cle"] == "ordre_E5p_E5")
+        self.assertTrue(cl["gabarit"].endswith(d3["raison"]))
+        # Égalité de rang : précision d'application de D3 RETENUE (plus « soumise »), datée, avant le gel.
+        retenue = "retenue le 2026-12-06, avant le gel et avant toute capture, par délégation du propriétaire"
+        regle = ("à rang égal (E5' et E5), r_min est le récepteur de plus grand D(r) (lecture prudente : elle ne "
+                 "gonfle jamais P), l'autre récepteur étant publié à côté")
+        egalite = [x for x in d3["precisions_application"] if x.startswith("à rang égal (E5' et E5)")]
+        self.assertEqual(len(egalite), 1, d3["precisions_application"])
+        for texte in (egalite[0], reg["planchers_D_k7"]["lectures_P"]["r_min_a_rang_egal"], d3["application"]):
+            for morceau in (regle, "précision d'application de D3", retenue):
+                self.assertIn(morceau, texte)
+        self.assertFalse(any("soumise" in x for x in d3["precisions_application"]))
+        self.assertNotIn("soumise", reg["planchers_D_k7"]["lectures_P"]["r_min_a_rang_egal"])
+        # Textes qui font foi depuis le 2026-12-06, avec l'empreinte de leur section (constat 9).
+        self.assertTrue(any("R-9" in t for t in reg["textes"]) and any("Rév. j" in t for t in reg["textes"]))
+        self.assertEqual(set(reg["textes_empreintes"]), {"ARCHITECTURES_plan.md R-9", "ADR 0013 Rév. j"})
+        self.assertIn("révisé par R-9", reg["plan"]["lignes_R5"])
+        # ff1-labreplay gelé : ff1-run --neighbor-eq sondé (TEST, constat 10).
+        lr = (reg.get("binaires") or {}).get("ff1-labreplay.exe")
+        if lr:
+            self.assertTrue(lr["ff1_run_neighbor_eq"]["present"], lr)
+        self.assertNotIn("--neighbor-eq", reg["decodage"]["gmi_par_type_publiee"])
+        self.assertIn("non jugeable (a)", reg["admission_D_k2"]["a"])
+        # D2 : définition opérationnelle de la clause (c).
+        self.assertIn("SANS condition sur les cellules observées", reg["admission_D_k2"]["c_definition_operationnelle"])
+        # D3 : rangs, deux lectures de P.
+        self.assertEqual({e["recepteur"]: e["rang"] for e in reg["echelle_recepteurs"]},
+                         {"E1": 1, "E2": 2, "E3": 3, "E4": 4, "E5'": 5, "E5": 5, "E6": 6})
+        gc = reg["programmes"]["G-C"]["predictions_0_95"]
+        self.assertEqual((gc["lectures_P"]["retenue"]["P"], gc["lectures_P"]["stricte"]["P"]), (67.0, 67.0))
+        self.assertEqual(gc["lectures_P"]["retenue"]["r_min"], "E5")
+        self.assertEqual(gc["lectures_P"]["retenue"]["meme_rang_comptent"], ["E5'"])
+        # D4 : GC-E1 (et GC-E1b) à 19 s ; place exigée révisée ; groupe 1.
+        for r in reg["rafales"]:
+            if r["etape"] in ("GC-E1", "GC-E1b"):
+                self.assertEqual((r["secondes"], r["images"], r["gio"], r["duree_fonction_s"], r["duree_retenue_s"]),
+                                 (19.0, 572, 4.42, 17, 19), r)
+        self.assertEqual(reg["place_exigee_gio"], {"priorite_1": 17.44, "priorite_le_2": 21.37, "tout": 41.65})
+        self.assertEqual({g["groupe"]: g["gio"] for g in reg["groupes"]}[1], 5.91)
+        self.assertEqual(next(e for e in reg["echelle_recepteurs"] if e["recepteur"] == "E1")["durees_rafale_s"]["G-C"], 19)
+        # D5 : prédiction d'E5' gardée, note de SIMULATION à côté.
+        e5p = gc["recepteurs"]["E5'"]
+        self.assertEqual(e5p["types_admis_predits"], ["c8:0"])
+        self.assertIn("60 / 1 089", e5p["note_D5"])
+        p = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", self.GSEANCE + "/geler_registre_G.py", "--verifier",
+                            "--sans-binaires", "--sans-sources"], capture_output=True, text=True, encoding="utf-8",
+                           timeout=600)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
 
 if __name__ == "__main__":
     unittest.main()

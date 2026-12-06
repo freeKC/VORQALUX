@@ -1,0 +1,111 @@
+# Calculs préliminaires, étude comparée des familles de reconstruction (CALCUL)
+# Aucune mesure. Formules et constantes : rapport CODES_reconstruction_etude.md § 6.
+
+## 1. Corpus : découpage actuel (chunks de 256 Kio, records RaptorQ indépendants)
+taille | S (octets) | C | d | F | K | C*K symboles | surcoût du format (C*K*256 - S)/S
+512 Kio | 524288 | 2 | 1 | 262176 | 1025 | 2050 | 0.098 %
+1 Mio | 1048576 | 4 | 2 | 262208 | 1025 | 4100 | 0.098 %
+4 Mio | 4194304 | 16 | 4 | 262272 | 1025 | 16400 | 0.098 %
+12 Mio | 12582912 | 48 | 6 | 262336 | 1025 | 49200 | 0.098 %
+100 Mio | 104857600 | 400 | 9 | 262432 | 1026 | 410400 | 0.195 %
+1 Gio | 1073741824 | 4096 | 12 | 262528 | 1026 | 4202496 | 0.195 %
+10 Gio | 10737418240 | 40960 | 16 | 262656 | 1026 | 42024960 | 0.195 %
+100 Gio | 107374182400 | 409600 | 19 | 262752 | 1027 | 420659200 | 0.293 %
+
+## 2. RaptorQ par chunk : bornes de RFC 6330 § 5.8 appliquées au nombre de chunks
+Borne : échec à K' <= 1e-2, à K'+1 <= 1e-4, à K'+2 <= 1e-6 (note c01).
+Lecture (HYPOTHÈSE, rapport § 2.3) : K symboles reçus + K'-K bourrages connus = K' connus.
+h = symboles reçus au-delà de K. La RFC borne P(h >= 1), P(h >= 2), P(h >= 3) et rien au-delà :
+la somme des trois bornes borne E[min(h, 3)], pas E[h] (queue au-delà de K'+2 : HYPOTHÈSE négligeable).
+taille | C | chunks attendus > K (borne) | > K+1 (borne) | > K+2 (borne) | borne de E[min(h, 3)] par chunk (symboles)
+512 Kio | 2 | 0.02 | 0.0002 | 0.000002 | <= 0.010101 soit <= 0.00099 % de K
+1 Mio | 4 | 0.04 | 0.0004 | 0.000004 | <= 0.010101 soit <= 0.00099 % de K
+4 Mio | 16 | 0.16 | 0.0016 | 0.000016 | <= 0.010101 soit <= 0.00099 % de K
+12 Mio | 48 | 0.48 | 0.0048 | 0.000048 | <= 0.010101 soit <= 0.00099 % de K
+100 Mio | 400 | 4.00 | 0.0400 | 0.000400 | <= 0.010101 soit <= 0.00098 % de K
+1 Gio | 4096 | 40.96 | 0.4096 | 0.004096 | <= 0.010101 soit <= 0.00098 % de K
+10 Gio | 40960 | 409.60 | 4.0960 | 0.040960 | <= 0.010101 soit <= 0.00098 % de K
+100 Gio | 409600 | 4096.00 | 40.9600 | 0.409600 | <= 0.010101 soit <= 0.00098 % de K
+Rapprochement : T09 100 Gio, 1 623 échecs FEC pour 409 600 décodages réussis :
+  1623 / 409600 = 0.396 % (SIMULATION logique, définition du compteur : rapport § 2.8)
+Objet RaptorQ à un seul bloc source au plus : K'max * T = 14439168 octets = 13.77 Mio
+
+## 3. Code linéaire aléatoire dense (RLNC dense) par chunk : rang plein
+P(rang K avec K+m symboles), coefficients uniformes indépendants, K = 1026
+GF(2) | m=0: 0.288788 | m=1: 0.577576 | m=2: 0.770102 | m=3: 0.880116 | m=4: 0.938791 | m=5: 0.969074 | E[symboles en plus] = 1.606695
+GF(256) | m=0: 0.996078 | m=1: 0.999985 | m=2: 1.000000 | m=3: 1.000000 | m=4: 1.000000 | m=5: 1.000000 | E[symboles en plus] = 0.003937
+GF(65536) | m=0: 0.999985 | m=1: 1.000000 | m=2: 1.000000 | m=3: 1.000000 | m=4: 1.000000 | m=5: 1.000000 | E[symboles en plus] = 0.000015
+Mémoire de la matrice des coefficients K x K, K = 1026 :
+  GF(2) : 131584 octets ; GF(256) : 1052676 octets ; GF(65536) : 2105352 octets
+  symboles du chunk K x T : 262656 octets
+Ordre de grandeur de l'élimination de Gauss (opérations sur les lignes, constante HYPOTHÈSE) :
+  ~K^2 = 1052676 combinaisons de lignes ; octets touchés ~K^2 (K/8 + T) en GF(2) = 4.045e+08
+  ~K^2 (K + T) en GF(256) = 1.350e+09
+
+## 4. Codes LT : distribution robuste de soliton, K = 1026 et fichier entier de 100 Gio
+(Z : normalisation ; K*Z : nombre indicatif de symboles, lecture de MacKay NON VÉRIFIÉE, note c06)
+K=1026 c=0.01 delta=0.5 | R=2.44 | pic K/R=420 | Z=1.0195 | K*Z=1046.0 (+2.0 %) | degré moyen=9.90
+K=1026 c=0.03 delta=0.5 | R=7.33 | pic K/R=140 | Z=1.0586 | K*Z=1086.1 (+5.9 %) | degré moyen=10.57
+K=1026 c=0.1 delta=0.05 | R=31.80 | pic K/R=32 | Z=1.3249 | K*Z=1359.4 (+32.5 %) | degré moyen=11.23
+K=1026 c=0.2 delta=0.05 | R=63.61 | pic K/R=16 | Z=1.6489 | K*Z=1691.8 (+64.9 %) | degré moyen=9.42
+Fichier entier de 100 Gio à T = 256 : K = 419430400 symboles ; ln(K) = 19.85
+  (degré moyen d'un code LT pur de l'ordre de ln(K/delta) : HYPOTHÈSE d'ordre de grandeur, note c06 ;
+   ne vaut pas pour un code Raptor, à degré moyen borné selon une source secondaire, note c07)
+  débit émis 100 Kio/s = 400 symboles/s ; x ln(K) = 7942 lectures aléatoires de 256 o/s à l'émetteur
+  débit émis 1024 Kio/s = 4096 symboles/s ; x ln(K) = 81324 lectures aléatoires de 256 o/s à l'émetteur
+  débit émis 10240 Kio/s = 40960 symboles/s ; x ln(K) = 813237 lectures aléatoires de 256 o/s à l'émetteur
+
+## 5. Réparation entre chunks (R2-Stripe) : équation utile = exactement une inconnue
+Approximation d p (1-p)^(d-1) (RECHERCHE_V2.md § 4.1) ; lectures de symboles connus par équation = d - 1
+p | d=1 | d=2 | d=4 | d=8 | d=16 | d=32 | d=64 | d=128
+0.5 | 0.5000 | 0.5000 | 0.2500 | 0.0312 | 0.0002 | 0.0000 | 0.0000 | 0.0000
+0.1 | 0.1000 | 0.1800 | 0.2916 | 0.3826 | 0.3294 | 0.1221 | 0.0084 | 0.0000
+0.01 | 0.0100 | 0.0198 | 0.0388 | 0.0746 | 0.1376 | 0.2343 | 0.3398 | 0.3572
+0.001 | 0.0010 | 0.0020 | 0.0040 | 0.0079 | 0.0158 | 0.0310 | 0.0601 | 0.1127
+Valeur exacte C(m,1)C(C-m,d-1)/C(C,d), C = 400 (100 Mio), m = 4 (1 %) :
+d=1: 0.0100 | d=2: 0.0198 | d=4: 0.0391 | d=8: 0.0759 | d=16: 0.1426 | d=32: 0.2509 | d=64: 0.3816 | d=128: 0.4041
+Lectures de symboles connus (RECHERCHE_V2.md § 4.1 : équations à zéro inconnue redondantes,
+à plusieurs inconnues différées ; le récepteur connaît par commits.log les chunks vérifiés
+avant toute lecture), p = 1 %, approximation ci-dessus :
+  par équation résolue dès réception : d - 1 (au plus ; moins si des symboles sont en RAM)
+  par équation reçue, lectures immédiates seulement, (d-1)*P :
+  d=2: 0.0 | d=4: 0.1 | d=8: 0.5 | d=16: 2.1 | d=32: 7.3 | d=64: 21.4 | d=128: 45.4
+  lectures différées des équations stockées, devenues utiles plus tard : non calculées (SIMULATION, NOT RUN)
+  borne haute d'un récepteur NAÏF qui lit d - 1 symboles pour CHAQUE équation reçue,
+  rapportée à l'équation utile, (d-1)/P :
+  d=2: 50.5 | d=4: 77.3 | d=8: 93.9 | d=16: 109.0 | d=32: 132.3 | d=64: 185.4 | d=128: 355.6
+
+## 6. Codes produits à une parité par axe et RS par axe : rendement
+XOR 8x8+1 par axe, 2 axes : 0.7901 ; 3 axes : 0.7023
+XOR 16x16+1 par axe, 2 axes : 0.8858 ; 3 axes : 0.8337
+XOR 32x32+1 par axe, 2 axes : 0.9403 ; 3 axes : 0.9118
+RS(18,16) par axe, 2 axes : 0.7901 ; 3 axes : 0.7023 (RECHERCHE_V3.md § 4.1 : 79,0 % et 70,2 %)
+
+## 7. Espace des identifiants de symbole d'un chunk : code sans rendement (RaptorQ) ou MDS de longueur bornée
+P0 : ESI de réparation K + (4e + voie) R + j, R = ceil(K/4) (DOSSIER.md § 7.1) : époques fraîches = (n_max - K) // (4 R).
+FF1 : au tour t, les ESI d'un chunk partent de t E, E = Q + m, Q = m ceil((K + 2)(1 + eps) / m)
+(crates/sched/src/fast.rs l. 424-431) ; le tour 0 porte aussi les sources ; espace des tours n_max sans
+rattrapage (rho = 0, défaut), n_max / 2 avec rattrapage (rho > 0, l. 457-463) : tours = espace // E.
+Pour un code à n_max identifiants autre que RaptorQ, même règle transposée (HYPOTHÈSE : moitié haute réservée au rattrapage).
+Contrôle contre le test fast.rs l. 1588-1591 (K = 1024, m = 6, eps = 10 %) : Q = 1134, E = 1140 ; (1<<24)//E = 14716 ; (1<<23)//E = 7358
+K = 1026, code FF1 1 (m = 4), eps = 10 % : Q = 1132, E = 1136 ; P0 : 4 voies x R = 1028 par époque
+famille | identifiants au total (dont K sources) | identifiants de réparation | époques P0 fraîches | tours FF1 rho = 0 | tours FF1 rho > 0
+RaptorQ, ESI sur 24 bits | 16777216 | 16776190 | 16319 | 14768 | 7384
+RS sur GF(2^16), n <= 65535 | 65535 | 64509 | 62 | 57 | 28
+RS sur GF(2^8), n <= 255 | 255 | n_max < K = 1026 : un chunk de 256 Kio ne tient pas dans un mot de code | | |
+
+## 8. Mémoire et disque du récepteur actuel (bornes basses, sans doublons ni compaction)
+Symboles gardés au plus par bloc : K + 1100 = 2126 ; x 256 o = 544256 octets ; x 6 décodeurs actifs = 3265536 octets
+Déduplication : 256 blocs suivis x 12 o par symbole : 3151872 octets à K symboles par bloc, 6531072 octets au plafond K + 1100
+Écrit dans les segments par octet utile (K symboles exactement) : K*268/262144 = 1.0489
+Écrit en tout par octet utile (segments + file.part) >= 2.0489
+Lu par octet utile >= 1,0000 (hachage final de file.part) ; + relecture du segment du groupe
+  pour chaque bloc hors du LRU des décodeurs actifs : jusqu'à 1.0489 x (blocs du groupe portant des symboles), groupe de 8 blocs par défaut
+512 Kio : plafond temporaire 1,5 S + 64 Mio = 67895296 octets ; minimum en segments C*K*268 = 549400 octets ; état par chunk 12 C = 24 octets
+1 Mio : plafond temporaire 1,5 S + 64 Mio = 68681728 octets ; minimum en segments C*K*268 = 1098800 octets ; état par chunk 12 C = 48 octets
+4 Mio : plafond temporaire 1,5 S + 64 Mio = 73400320 octets ; minimum en segments C*K*268 = 4395200 octets ; état par chunk 12 C = 192 octets
+12 Mio : plafond temporaire 1,5 S + 64 Mio = 85983232 octets ; minimum en segments C*K*268 = 13185600 octets ; état par chunk 12 C = 576 octets
+100 Mio : plafond temporaire 1,5 S + 64 Mio = 224395264 octets ; minimum en segments C*K*268 = 109987200 octets ; état par chunk 12 C = 4800 octets
+1 Gio : plafond temporaire 1,5 S + 64 Mio = 1677721600 octets ; minimum en segments C*K*268 = 1126268928 octets ; état par chunk 12 C = 49152 octets
+10 Gio : plafond temporaire 1,5 S + 64 Mio = 16173236224 octets ; minimum en segments C*K*268 = 11262689280 octets ; état par chunk 12 C = 491520 octets
+100 Gio : plafond temporaire 1,5 S + 64 Mio = 161128382464 octets ; minimum en segments C*K*268 = 112736665600 octets ; état par chunk 12 C = 4915200 octets

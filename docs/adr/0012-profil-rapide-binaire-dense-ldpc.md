@@ -650,7 +650,7 @@ relecture » corrigent ou complètent la première version.
 
 ## Décisions après le lot des hauts rendements (2026-12-03)
 
-Décisions de l'orchestrateur du 2026-12-03 au soir, inscrites par le lot L4. **Statut : décidé
+Décisions du 2026-12-03 au soir, prises par délégation du propriétaire, inscrites par le lot L4. **Statut : décidé
 sur REJEU coset, à confirmer sur trame FF1 réelle en séance B.** Preuves :
 `docs/reports/FF1_hauts_rendements.md` (§1, §4, §5, §7, §9, §10) et ses pièces
 `docs/reports/data/ff1_hauts_rendements/` (REJEU coset + CALCUL : les codes n'ont jamais été
@@ -824,7 +824,7 @@ les changements de COMPORTEMENT et les décisions qui restent à prendre. Détai
 | Lenteur du PC | rendu ≈ 10 fois plus lent qu'au lot L3 à 13–27 % de charge, code inchangé : **pas la charge** ; cause non établie ; contrôle bloquant ajouté à la procédure de la séance B (voir « Précisions de la séance B (2026-12-04) ») | `data/ff1_L5/ff1_bench_render_relecture.csv` (TEST, machine chargée) |
 | Procédure de la séance B | deux rafales principales (≈ 15 min d'immobilité), rafales 3 et 4 facultatives (≈ 60 min, après déchargement), variantes fixées d'avance ; réussite = rafale 2 seule ; toutes les rafales publiées ; décodage 9 à 12 min (voir « Précisions de la séance B (2026-12-04) ») | `docs/reports/FF1_seanceB_procedure.md` |
 
-**Décisions laissées à l'orchestrateur** (proposées, non prises) : (1) redéfinir le critère L6
+**Décisions laissées ouvertes** (proposées, non prises) : (1) redéfinir le critère L6
 « ± 5 % du CALCUL » comme « ± 5 % du débit brut × 0,998 » pour un passage en une fenêtre ;
 (2) le sort du test temporel préexistant `long_trace_analysis_is_not_quadratic` (seuil mural de
 30 s, échec récurrent sous charge : 35,4 s, 31,2 s, 33,5 s) : le rendre relatif (rapport des
@@ -899,7 +899,7 @@ machine chargée par d'autres lots.
 | D6 : fils à grain grossier, sans fork-join par image | Réalisé (`ff1::realtime`, `Ff1Realtime`) : front × 2, étalonnage × 1, LDPC × 2, files bornées, entrée jamais bloquante ; `rayon` confiné hors du temps réel (`vq_fast::par`) ; sans surcharge, mêmes états et mêmes blocs que `Ff1Receiver` | rapport §4 (TEST) |
 | D6 : dégradation (1) à (4) | Réalisée et comptée par cause. Règle (1) : file pleine → retirer d'abord l'image en file dont les deux voisines sont gardées (rangées prédites couvertes en tenue 8), jamais deux images consécutives tant qu'un autre choix existe ; en tenue 6 aucune image n'est redondante. Les états jamais vus (toutes leurs images perdues) sont comptés comme perdus | rapport §4, §12.2 (TEST) |
 | L6 : coût de l'étalonnage + π⁻¹ et des lots LDPC | Corrigés sans changer un bit décodé : égalisation ÷ 4,8, échantillonnage ÷ 1,9, étage d'étalonnage 29,6–35,0 → 18,7–19,8 ms par état, LDPC à mémoire gardée − 5 %. Sur un fil, images réelles (extrait F-r3) : front 105,6 → 66,6 ms par image (hors ligne) → 34,7 ms (suivi + N = 2) | rapport §5, §12.5 (TEST) |
-| Temps réel, PC, 2 + 1 + 2 fils (`vorqalux fast-decode --realtime`, rejeu cadencé) | Rafales réelles de la séance B (REJEU) : ×1 tenu (F-r3, code 3, tenue 6 : 0 état et 0 bloc perdus, SHA-256 identique, 3 essais sur 3 ; F-r1, code 1, tenue 8 : 0 état perdu, 2 essais sur 2, avec un binaire intermédiaire) ; **marge 1,0 au mieux** (×1,25 non tenu) ; au contrôle de l'orchestrateur à l'intégration, machine sans autre lot, ×1 n'est tenu que **2 fois sur 5** sur F-r3 (0 à 78 états perdus sur 621, front 44 à 54 ms médian par image ; fichier reconstruit dans tous les cas grâce au carrousel) et 3 fils de front perdent 1 état : le pipeline est au bord de la cadence sur ce PC ; **la marge ≥ 3 visée n'est pas atteinte** ; étage limitant : le front. La marge 1,5 mesurée d'abord sur images synthétiques ne se transpose pas | rapport §12.3 et §13 (REJEU + TEST) |
+| Temps réel, PC, 2 + 1 + 2 fils (`vorqalux fast-decode --realtime`, rejeu cadencé) | Rafales réelles de la séance B (REJEU) : ×1 tenu (F-r3, code 3, tenue 6 : 0 état et 0 bloc perdus, SHA-256 identique, 3 essais sur 3 ; F-r1, code 1, tenue 8 : 0 état perdu, 2 essais sur 2, avec un binaire intermédiaire) ; **marge 1,0 au mieux** (×1,25 non tenu) ; au contrôle d'intégration, machine sans autre lot, ×1 n'est tenu que **2 fois sur 5** sur F-r3 (0 à 78 états perdus sur 621, front 44 à 54 ms médian par image ; fichier reconstruit dans tous les cas grâce au carrousel) et 3 fils de front perdent 1 état : le pipeline est au bord de la cadence sur ce PC ; **la marge ≥ 3 visée n'est pas atteinte** ; étage limitant : le front. La marge 1,5 mesurée d'abord sur images synthétiques ne se transpose pas | rapport §12.3 et §13 (REJEU + TEST) |
 | PARAMÈTRES de D6 | Valeurs PC : N = 2, 2 + 1 + 2 fils, files 3 / 4 / 4 ; affinités, classes de cœur et nombre de fils de front à fixer par le banc sur l'appareil (`tools/ff1_bench_phone.sh run`, binaire `vq_fast_bench` aarch64, NOT RUN) | rapport §9, banc §2 à §4 |
 
 Conséquence pour L8 : le temps réel sur le téléphone n'est pas acquis. Sur ce PC, deux fils de
@@ -919,8 +919,8 @@ téléphone.**
 | Point de l'ADR | Précision ou contradiction | Preuve |
 |---|---|---|
 | D6 : « affinité par classe de cœur » (paramètre) | Sur un processeur hybride (PC, 8 P + 16 E), les fils NON épinglés sont placés par le système tantôt sur les cœurs P, tantôt sur les cœurs E (plus de 100 images sur 932 sur cœur E dans 41 essais sur 60, la majorité dans 11 sur 60), et chaque image coûte ≈ 2,1 fois plus sur un cœur E : cause ÉTABLIE de la dispersion dans les séries instrumentées du lot L8b, cause PROBABLE de la dispersion « ×1 tenu 2 fois sur 5 » du lot L8a (non instrumenté). Épinglage par étage réalisé (`--pin p-cores`, listes par étage ; Windows, et Linux/Android compilé mais jamais exécuté) : 0 image sur cœur E sur 176 essais épinglés. L'affinité n'est plus un réglage facultatif : à fixer et à MESURER sur l'appareil (politique `fastest` prévue pour un seul cœur « prime », non mesurée). L'épinglage ne protège pas d'une charge concurrente sur les cœurs P (contrôle du § 13) | rapport § 3, § 4, § 6 bis, § 13 (REJEU + TEST) |
-| D6 : recalage amorti | Sur F-r3, une image ancre sur 2,85 porte tout le recalage : p95 du front = coût d'une ancre. Recalage accéléré de 32 % sans changer un bit (sorties hors ligne identiques au bit près, refait par l'orchestrateur ; états identiques en temps réel dans 135 essais propres sur 135) | rapport § 3.2, § 5, § 6 bis, § 13 (TEST, REJEU) |
-| Temps réel, PC (marge ≥ 3 visée) | **Non atteinte** : marge 2 avec 3 fronts épinglés sur les cœurs P, machine au calme (×1 à ×2 tenus 8 fois sur 8 chacun dans la campagne des agents ; au contrôle de l'orchestrateur, machine chargée, ×2 tenu 3 fois sur 5, dont 3 sur 3 au calme) ; ×2,5 jamais tenu (0 sur 8 et 0 sur 3, fronts occupés à 92 à 94 %) ; 1,5 avec 3 fronts non épinglés dans la campagne des agents ; 2 fronts épinglés : ×1 à ×1,5 tenus, ×2 jamais (0 sur 5). Banc de rejeu muni d'une lecture anticipée (les arrêts du lecteur du brut avaient faussé la première campagne). Téléphone : NOT RUN | rapport § 6 bis, § 13 (REJEU + TEST) |
+| D6 : recalage amorti | Sur F-r3, une image ancre sur 2,85 porte tout le recalage : p95 du front = coût d'une ancre. Recalage accéléré de 32 % sans changer un bit (sorties hors ligne identiques au bit près, refait au contrôle d'intégration ; états identiques en temps réel dans 135 essais propres sur 135) | rapport § 3.2, § 5, § 6 bis, § 13 (TEST, REJEU) |
+| Temps réel, PC (marge ≥ 3 visée) | **Non atteinte** : marge 2 avec 3 fronts épinglés sur les cœurs P, machine au calme (×1 à ×2 tenus 8 fois sur 8 chacun dans la campagne des agents ; au contrôle d'intégration, machine chargée, ×2 tenu 3 fois sur 5, dont 3 sur 3 au calme) ; ×2,5 jamais tenu (0 sur 8 et 0 sur 3, fronts occupés à 92 à 94 %) ; 1,5 avec 3 fronts non épinglés dans la campagne des agents ; 2 fronts épinglés : ×1 à ×1,5 tenus, ×2 jamais (0 sur 5). Banc de rejeu muni d'une lecture anticipée (les arrêts du lecteur du brut avaient faussé la première campagne). Téléphone : NOT RUN | rapport § 6 bis, § 13 (REJEU + TEST) |
 | PARAMÈTRES de D6 | Sur PC : 3 fronts épinglés sur les cœurs rapides ; sur l'appareil : classe de cœur de chaque fil, nombre de fronts, coût d'une ancre, à mesurer avec le relevé de cœur par image | rapport § 9 |
 | D3 et L1 : étalonnage aveugle `a-hist64x2-w8` (zones 2 × 2), pas d'égalisation entre cellules | Le défaut dominant sur F-r3 est un flou anisotrope variable dans le champ, présent dans l'image brute (interférence entre cellules voisines), d'origine physique non établie. En REJEU (outil de labo `ff1-labreplay ff1-edge`, rien dans le produit), un égaliseur à voisinage AVEUGLE sur tout l'écran et un étalonnage aveugle par zones 8 × 5 ramènent les blocs perdus de 0,63 / 7,45 / 16,7 % à 0 / 0 / 0,003 % aux codes 4 / 5 / 6 ; information par cellule 0,866 → 0,942 bit. Une seule rafale au moment du lot (validation sur les quatre rafales : voir le rapport). Le réglage gelé par L1 reste celui du produit tant que la correction n'y est pas portée sous une précision de cet ADR | `FF1_bord_gauche.md` § 0, § 3 (REJEU) |
 
@@ -942,7 +942,7 @@ Seule mesure sur l'appareil : le banc en ligne de commande du 2026-12-05 (`docs/
 | Règle de code natif | Aucun `unsafe` hors de `jni_api.rs`. L'épinglage par étage et la sonde du cœur appellent les deux appels système qui y sont placés | rapport § 4, § 13 N3 |
 | Capture | Séquence du labo des séances réussies : 3840 × 2160 à 30 i/s, pose 8 ms, ISO 110, AWB et AF verrouillés, traitements coupés. Verrous confirmés comme `checkLock` : résultats postérieurs au verrouillage seulement, admission à partir du résultat qui confirme | rapport § 12.2, § 13 A2 (TEST de la logique ; caméra NOT RUN) |
 | Directive du 2026-12-05, point F (budget réel sur Android) | Mesures prêtes, une fois par seconde : débit soutenu, files, chauffe, mémoire, CPU par fil, cœur par image, fréquences, durée du relevé. L'énergie est un CALCUL sur les seuls intervalles débranchés (`EXTRA_PLUGGED` = 0), unité du courant vérifiée par le compteur de charge, sinon `null` motivé. GPU non sollicité. **Aucune de ces grandeurs n'est encore mesurée dans l'application** : commandes au § 12.8 (identité, sans et avec caméra, 5 min, 1 h, énergie débranchée, essai réel) | rapport § 12.4, § 12.8, § 13 A1 |
-| PARAMÈTRES de D6 | Bibliothèque native : 2 fils de front par défaut, 1 étalonnage, 2 LDPC, files 3 / 4 / 4. **Application : 4 fils de front par défaut** (choix de l'orchestrateur après le banc sur l'appareil : le S24+ se bride en 2 à 3 minutes, plafond de fréquence divisé par deux ; bridé, 2 fils perdent 1 à 21 états par minute, 3 fils tiennent 4 passes de 60 s sur 5, 4 fils 4 sur 4 ; marge entre ×1,25 et ×1,5 : `docs/reports/FF1_L8_banc_S24.md`, banc en ligne de commande, caméra arrêtée). Épinglage à fixer d'après `cpu.frames_by_core` mesuré dans l'application (plan d'exemple seulement) | rapport § 2, § 12.8 |
+| PARAMÈTRES de D6 | Bibliothèque native : 2 fils de front par défaut, 1 étalonnage, 2 LDPC, files 3 / 4 / 4. **Application : 4 fils de front par défaut** (choix fait par délégation du propriétaire après le banc sur l'appareil : le S24+ se bride en 2 à 3 minutes, plafond de fréquence divisé par deux ; bridé, 2 fils perdent 1 à 21 états par minute, 3 fils tiennent 4 passes de 60 s sur 5, 4 fils 4 sur 4 ; marge entre ×1,25 et ×1,5 : `docs/reports/FF1_L8_banc_S24.md`, banc en ligne de commande, caméra arrêtée). Épinglage à fixer d'après `cpu.frames_by_core` mesuré dans l'application (plan d'exemple seulement) | rapport § 2, § 12.8 |
 
 ## Précisions du lot L8c (2026-12-05)
 
@@ -957,7 +957,7 @@ pas réécrites. Preuves : `docs/reports/FF1_L8c_egaliseur.md`, pièces
 | D6 : budget de l'étage d'étalonnage | Sur PC, +3,0 à 3,9 ms p50 par état pour l'égaliseur (étage d'étalonnage ×1,26 à ×1,28 en temps réel, ×1,46 à ×1,68 au banc d'un fil) mais LDPC −35 % (itérations 3,36 → 2,10 au code 3) : charge totale dans la dispersion entre passes ; ×1 tenu 2 fois sur 2 avec l'option (F-r3, 3 fronts). Téléphone : le banc S24 concluait qu'un égaliseur à voisinage en plus ne tient pas sans réduire le coût du front ; par CALCUL, étage d'étalonnage bridé à 35–50 ms pour 50 ms à ×1 (tenu à la limite), limitant à ×1,25 ; variantes moins chères (application `f32`, apprentissage un état sur 2) : au plus −35 % sur l'égaliseur ; **à mesurer** (banc, NOT RUN) | rapport § 5 (TEST, REJEU, CALCUL) |
 | D3 : identité PC / téléphone | Opérations de base `f32`/`f64` dans un ordre fixe, sans `libm`, sans FMA, sans parallélisme ; vecteur figé écrit en dur ; arm64 NOT RUN | rapport § 3 |
 
-Activation par défaut : NON décidée. Faits depuis par l'orchestrateur (rapport § 12) : option
+Activation par défaut : NON décidée. Faits depuis, à l'intégration (rapport § 12) : option
 tracée dans la vue de configuration de `FastSession` ; rejeu des quatre rafales avec
 l'implémentation du produit. Préalables restants : banc sur l'appareil avec l'option (coût et
 tenue, à froid et bridé), identité arm64.
@@ -967,7 +967,7 @@ tenue, à froid et bridé), identité arm64.
 Conception du lot produit A5 (signal 8-MR, « FF1-H » de l'ADR 0013 D3 (8)), écrite avant tout code.
 Elle amende cet ADR sans réécrire les sections précédentes. Sources : directive du 2026-12-05
 (point G), orientation de l'utilisateur du 2026-12-05 au soir (« plage dynamique de débits
-extrêmement large à partir d'un signal optique unique »), décisions D-k1 à D-k7 de l'orchestrateur
+extrêmement large à partir d'un signal optique unique »), décisions D-k1 à D-k7, prises par délégation du propriétaire
 (révision de l'ADR 0013 après C0), `docs/reports/C0_calage.md`, note de faisabilité du multi-rendement
 (MRD, hors dépôt), lecture du code cité fichier et ligne (état du dépôt au commit `579fd34`).
 **Rien ici n'est une mesure nouvelle.** Les nombres viennent des pièces de C0 (MESURE à la main,
@@ -1524,8 +1524,8 @@ contrôles ont été refaits après les corrections de la relecture (rapport, §
 | § 6 : « une seule borne, celle des π » | Inexact : chaque décodeur de l'étage garde aussi `8·D` octets de positions de cellules (autant que sa π) ; un décodeur par cellule et par époque, d'où une seconde borne écrite et testée, `SESSION_POSITIONS_BYTES_BOUND` = 65 Mio (même balayage que les π), qui s'ajoute : front et étage ≤ 97 + 65 = 162 Mio au pire écran admis. Les travaux en vol du temps réel (files bornées) peuvent encore tenir les π de la session précédente pendant un changement de session : non compté dans ces bornes | TEST (`receiver.rs`, `ff1_hostile.rs`) |
 | § 4.3 : géométrie de l'état | Hors ligne, un état clos dont la géométrie du type n'était plus connue était abandonné sans compte. Corrigé après relecture : l'assemblage cumule les géométries des types de l'époque (6 au plus, et 6 types au plus par époque, ci-dessus) et compte un tel état (`states_without_geometry`, résumé de `fast-decode`) au lieu de le perdre en silence | TEST (`ff1_hostile.rs`) |
 | § 6 bis (e) | Tenu (≤ 1,15) sur 2 chunks en une fenêtre et sur 32 et 64 chunks en une et deux fenêtres (pire 1,133). **Non tenu** dans le cas dégénéré de deux fenêtres d'un chunk (W = 1) : 1,07 à 1,48 (G-A, 20 compteurs initiaux), 1,04 à 1,20 (G-C), et, **étendue publiée après relecture, dès TROIS fenêtres** pour G-A : le récepteur limité à c2:0 (`s_t·(1 + ε)` = 0,2497, juste sous 1/4) demande 5 visites de chaque fenêtre au lieu de 4, soit 1,17 (3 fenêtres) à 1,234 (13 fenêtres, 100 Mio), vers 5 × 0,2497 ≈ 1,25, contre 1,10 pour le récepteur de tous les types ; G-C reste sous 1,15 (c2:2 ≤ 1,10, c8:0 ≤ 1,04 jusqu'à 13 fenêtres). Tout fichier de plus de 64 chunks (16 Mio) passe en plusieurs fenêtres. La variante « Q_t proportionnel » ne change pas le nombre de visites : non implémentée ; la règle écrite d'avance (« sinon le quota par type ») est donc formellement déclenchée. **À décider par le lot** : un quota par type (passage qui garantit `⌈(K + 2)(1 + ε)·s_t⌉` symboles du type t par chunk), ou le refus ou l'avertissement de `--program` pour un fichier à plusieurs fenêtres quand `s_t·(1 + ε)` tombe juste sous `1/n`. Les fichiers de G (12 Mio et 512 Kio) tiennent en une fenêtre | SIMULATION (`fast-logical`) ; TEST (`sched/fast.rs`, `criterion_e_beyond_two_windows_is_published`, rapports publiés et dérive bornée) |
-| § 6 bis (a) à (d) | Essai croisé pleine résolution (3200 × 2000, M = 20, tenue 6, vrai émetteur hors écran, caméras synthétiques, flou 0 et 0,4) : G-C reconstruit par E1, E2, E3, E4 et E5' (0,158 : c8:0 seul, fichier en 41,0 et 44,2 s) ; G-A par E1 et E3 (sans égaliseur, c2:0 seul en 38,2 s), E4 point négatif comme prédit ; (b) `exclude-densest` sur E3 en 2,2 s (G-C) et 38,9 s (G-A) ; (c) `types.csv` = journal à un état près sur toutes les prises ; (d) à 0,158 : 1 741 / 1 741 images verrouillées et avec bandeau, rangées propres 0,61 à 0,63 | SIMULATION (`data/ff1_A5/`) |
-| § 6 bis : plage | G-C : P = 759,4 / 11,3 = **67,0** (NET D5, types lus, avec et sans égaliseur), S = 52,5 % au code affiché (ÉCART consigné après relecture : S est calculé comme 1 − D(E1) / NET plein temps du type c2:3 du programme, et non sur NET*(E1) du rejeu en coset `ff1-run` des états de 2 px de la prise, que `--codes affiche` ne fournit pas ; la définition du § 6 bis reste celle de la séance G) ; G-A : P = 4,4 sans égaliseur, 1,0 avec. La caméra synthétique est trop clémente avec l'égaliseur (cellules de 2 px lues sans perte à 0,475) : la SIMULATION valide la chaîne, pas la frontière des types, et ne vaut jamais prédiction de marge (D-k5) | SIMULATION |
+| § 6 bis (a) à (d) | Essai croisé pleine résolution (3200 × 2000, M = 20, tenue 6, vrai émetteur hors écran, caméras synthétiques, flou 0 et 0,4) : G-C reconstruit par E1, E2, E3, E4 et E5' (0,158 : c8:0 seul, fichier en 41,0 et 44,2 s) ; G-A par E1 et E3 (sans égaliseur, c2:0 seul en 38,2 s), E4 point négatif comme prédit ; (b) `exclude-densest` sur E3 en 2,2 s (G-C) et 38,9 s (G-A) ; (c) `types.csv` = journal à un état près sur toutes les prises ; (d) à 0,158 : 1 741 / 1 741 images verrouillées et avec bandeau, rangées propres 0,61 à 0,63 (**chiffres périmés** : voir « Essai croisé republié » en fin de section, 2026-12-06) | SIMULATION (`data/ff1_A5/`) |
+| § 6 bis : plage | G-C : P = 759,4 / 11,3 = **67,0** (NET D5, types lus, avec et sans égaliseur), S = 52,5 % au code affiché (ÉCART consigné après relecture : S est calculé comme 1 − D(E1) / NET plein temps du type c2:3 du programme, et non sur NET*(E1) du rejeu en coset `ff1-run` des états de 2 px de la prise, que `--codes affiche` ne fournit pas ; la définition du § 6 bis reste celle de la séance G) ; G-A : P = 4,4 sans égaliseur, 1,0 avec. La caméra synthétique est trop clémente avec l'égaliseur (cellules de 2 px lues sans perte à 0,475) : la SIMULATION valide la chaîne, pas la frontière des types, et ne vaut jamais prédiction de marge (D-k5) (**incomplet** : plage en types admis au flou 0,4 = 7,2 ; voir « Essai croisé republié » en fin de section, 2026-12-06) | SIMULATION |
 | § 4.4 : M = 32 | La chaîne réussit à 0,158 à M = 20 en SIMULATION : la règle n'est pas déclenchée, le registre garde M = 20 ; M = 32 non essayé (NOT RUN) | SIMULATION |
 | § 7, ligne 10 : `selftest.rs` | Non modifié : l'auto-test ne couvre que P0 ; une émission mêlée est contrôlée par `--offscreen --verify` | TEST |
 | § 7, ligne 8 : `fastrealtime.rs` | Non modifié : la bibliothèque porte tout ; `--types`, `--skip-policy` et `--resume` sont refusés avec `--realtime` (décodage hors ligne seulement) | TEST |
@@ -1537,3 +1537,100 @@ contrôles ont été refaits après les corrections de la relecture (rapport, §
 Android (`FastSession`, rapport par type dans l'instantané, affichage : lot G-2), le chemin
 fenêtre de `vorqalux-tx --program` (compilé, non lancé), l'identité arm64, M = 32. Le registre
 de G n'est pas modifié par ce lot.
+
+**Critère (e) au-delà d'une fenêtre : tranché (lot G0, 2026-12-06 ; reste n° 2 du lot A5).**
+Mécanisme (CALCUL, `crates/sched/src/fast.rs`) : le carrousel visite les fenêtres l'une après
+l'autre, et une visite se termine quand chaque chunk de la fenêtre a reçu `Q = ⌈(K + 2)(1 + ε)⌉`
+symboles, tous types confondus ; la fenêtre n'est revue qu'un tour plus tard. Un type qui porte la
+part `s_t` des symboles de données (son propre tourniquet) n'apporte à chaque chunk, par visite,
+qu'environ `s_t·Q` symboles, soit `x_t = s_t·Q/(K + 2)` de son besoin (moins un bloc au chunk le
+moins servi). Un récepteur limité à ce type a donc besoin de `⌈1/x_t⌉` visites de chaque fenêtre,
+séparées d'un tour, et son rapport tend vers `⌈1/x_t⌉·x_t` quand le nombre de fenêtres croît (1 en
+une fenêtre ; jusqu'à 2 quand `x_t` tombe juste sous 1). **Constat nouveau** : le pire n'est pas le
+type rare mais le type DENSE (G-A, c2:3, `x` = 0,85, deux visites : 1,35 à 2 fenêtres, 1,47 à 3,
+1,57 à 5, 1,65 à 13 ; P-C, c2:3 : 1,46 à 1,83) ; c2:0 de G-A (`x` = 0,250, 0,247 au pire chunk) :
+1,13 à 1,23 ; G-C : ≤ 1,15 jusqu'à 13 fenêtres (c2:3 1,150 à 13 fenêtres ; au-delà, 1,157 à 40
+fenêtres, CALCUL de la relecture, averti) ; le récepteur de tous les types : 1,06 à
+1,10. Programmes tirés (200, graines 0 à 199, fenêtres de 16 chunks) : en une fenêtre, 200 / 200
+sous 1,15 (pire 1,045) ; en 2, 3, 5 et 13 fenêtres, 55, 38, 28 et 26 / 200 seulement (pire type seul
+1,50 à 1,93 ; tous les types ≤ 1,10). Le récepteur `vq-rx` réel le confirme (G-A en 3 fenêtres,
+`ff1h_e2e.rs`).
+
+Variantes mesurées AVANT de choisir (modèle de comptage identique au carrousel état par état, test
+`model_matches_the_carousel` ; tableau complet : `docs/reports/data/ff1_A5/critere_e_variantes.md`,
+produit par `crates/sched/tests/criterion_e.rs`, `criterion_e_variants_table` ; extrait : rapport du
+lot A5, § 5 point 5) :
+- *PassageRobuste* (visite allongée de 2 % au plus pour que le type le plus robuste finisse en un
+  nombre entier de visites) : corrige c2:0 de G-A (1,01) mais pas c2:3 (1,37 à 1,67) ; tirages en 2,
+  3, 5, 13 fenêtres : 57, 38, 29, 26 / 200 sous 1,15 ;
+- *PassageOptimal* (`Q' ∈ [Q ; 1,02·Q]` minimisant le pire rapport prédit) : G-A inchangé (aucun
+  `Q'` n'y aide), G-C dégradé (c2:3 1,164 à 13 fenêtres) ; tirages : 60, 44, 32, 30 ;
+- *QuotaProportionnel* (quota par type `⌈(K + 2)(1 + ε)·s_t⌉`, variante de la révision) : corrige
+  c2:0, pas c2:3 (1,36 à 1,66) ; tour allongé de 10 % (G-C) à × 3,6 (P-C : un type d'un bloc par
+  état doit toucher chaque chunk) ; tirages : 26, 15, 12, 10 ;
+- *QuotaEntier* (quota par type en visites entières) : types de G-A ≤ 1,17, mais le récepteur de
+  tous les types 1,16 à 1,28 et P-C au tour × 7,2 ; tirages : 12, 4, 0, 0 ;
+- *FenetresParType* (chaque type parcourt les fenêtres à son rythme) : chaque type seul ≤ 1,10, mais
+  le récepteur de tous les types 1,23 à 2,08 (les types avancent à des vitesses différentes ; arrivé
+  quand ils servent la même fenêtre, il attend le plus rapide) et N fenêtres ouvertes à la fois à
+  l'émetteur ; tirages : 20, 18, 13, 12 ;
+- *VisitesCourtes* (huit visites de `⌈Q/8⌉` par fenêtre et par tour) : G-A et G-C sous 1,15 de 2 à
+  13 fenêtres, mais P-C au-delà (c8:3, c12:3, c4:3 jusqu'à 1,25), tirages 189, 177, 183, 173 / 200
+  (des récepteurs ne finissent pas en trois durées idéales), récepteur de tous les types dégradé
+  jusqu'à + 2,9 % (+ 2,2 % pour G-A à 13 fenêtres) ; surtout, ce récepteur ouvre alors tous les
+  chunks du fichier (832 au lieu de 128 à 13 fenêtres ; `ff1_limits` suit 2 W blocs) et l'émetteur
+  reconstruit chaque encodeur RaptorQ huit fois par tour (cache de 2 W encodeurs).
+
+Aucune ne tient : tant que toutes les fenêtres sont visitées en commun (borne de mémoire de
+l'émetteur, cache de 2 W encodeurs, et du récepteur de tous les types, 2 W chunks ouverts), le
+récepteur de tous les types impose une visite de `Q` à `1,02·Q`, donc `x = s_t·[1,100 ; 1,122]` pour
+chaque type ; avec `s_t` = 0,773 (c2:3 de G-A), `x` ∈ [0,850 ; 0,867] : deux visites, rapport vers
+1,70 ; aucune règle de fin de passage n'y échappe. **Décision** : le carrousel est gardé tel quel
+(une session à un type, et une session mêlée, émettent les mêmes états qu'au lot A5) ; l'émetteur
+AVERTIT. `FastCarousel::criterion_e_prediction` simule le modèle de comptage de la session à émettre
+(compteur initial réel, récepteur limité à chaque type et récepteur de tous les types, arrivées 0,
+0,37 et 1,71 tour, pire des trois, donc un MINORANT du pire cas sur toutes les arrivées : relecture
+du lot G0, CALCUL sur 24 arrivées réparties sur deux tours, jusqu'à 1,365 contre 1,119 prédits pour
+G-C sur 4 chunks à `--window 2`, écart < 0,042 au-delà de 192 chunks ; budget de 20 000 000 états,
+rapports minorants au-delà) ;
+`vorqalux-tx send --program` affiche avant l'émission une ligne `! critère (e) : fichier en G
+fenêtre(s) ; un récepteur limité à <type> finirait en <r> fois sa durée idéale (seuil 1,15) …` par
+récepteur au-delà de 1,15, et écrit la prédiction dans `emission.criterion_e` (bilan JSON, ligne
+`start` du journal ; absente à un type). ÉCART à la demande du lot (avertir « à 3 fenêtres ou plus
+») : l'avertissement est donné dès DEUX fenêtres (deux fenêtres : `--window` explicite seulement ; W
+= 1 : 1,40 à 1,61), jamais en une fenêtre, où l'écart à l'idéal ne vient que de la granularité des
+états d'un très petit fichier (G-C, 512 Kio : récepteur de tous les types, 12,3 états idéaux, 1,06
+ou 1,22 selon le compteur initial ; P-C sur 2 chunks : 1,25). **W = 1** (deux fenêtres d'un chunk, `--window 1` seulement) : non corrigé, couvert
+par l'avertissement. **Fenêtres réelles** : `vorqalux-tx` prend W = 128 jusqu'à 128 chunks (32 Mio),
+W = 64 au-delà : un fichier tient en UNE fenêtre jusqu'à 32 Mio et passe à trois fenêtres ou plus
+au-delà (la phrase « plus de 64 chunks (16 Mio) » de la ligne § 6 bis (e) vaut pour `fast-logical`,
+W = 64 par défaut). **Séance G** : G-A (12 Mio, 48 chunks) et G-C (512 Kio, 2 chunks) tiennent en
+une fenêtre ; prédiction : G-A 12 Mio : c2:3 1,011, c2:0 1,011, tous les types 1,019 ; G-C 512 Kio :
+chaque type 0,95 à 1,05, tous les types 1,061 ou 1,224 selon le compteur initial tiré par l'émetteur
+(granularité : 12,3 états idéaux, fichier fini en 13 ou 15 états ; TEST de la relecture, compteurs 0,
+7, 123 456 789 et 3 000 000 001 ; la valeur « 1,142, 7 états idéaux » d'abord écrite était fausse) ;
+aucun avertissement (une fenêtre) : en une fenêtre, `emission.criterion_e` ne juge rien ; ni le carrousel, ni les
+états, ni les durées de rafale du registre ne changent. Preuves : TEST (`criterion_e.rs` : modèle =
+carrousel, prédiction = modèle au milliardième ; `fast.rs` ;
+`ff1h_e2e.rs::criterion_e_beyond_one_window_is_predicted_for_the_warning` ; `fast_prod.rs`), CALCUL
+(tableau) ; aucune mesure.
+
+**Essai croisé republié : chiffres qui remplacent ceux des lignes « § 6 bis (a) à (d) » et « § 6 bis :
+plage » ci-dessus (lot G0, 2026-12-06 ; note ajoutée par le lot G0-bis).** Les lignes du tableau citent
+le binaire d'AVANT la correction des colonnes « 4 marqueurs » ; les pièces versées
+(`docs/reports/data/ff1_A5/`, `LISEZMOI.md` ; rapport A5 § 4) sont celles du binaire final. SIMULATION,
+caméra synthétique trop clémente avec l'égaliseur ; aucune mesure. G-C : E5' (0,158, c8:0 seul) finit
+le fichier en 41,2 s (flou 0, 12,4 Kio/s) et 44,1 s (flou 0,4, 11,6 Kio/s), et non 41,0 et 44,2 s ; E1
+en 0,7 s (731,6 Kio/s) ; E4 en 4,7 s (109,7 Kio/s) ; `exclude-densest` sur E3 en 2,1 s (et non 2,2) ;
+à 0,158, 1 741 / 1 741 images verrouillées et avec bandeau, rangées propres 0,617 (flou 0) et 0,660
+(flou 0,4). G-A : E3 sans égaliseur, c2:0 seul, fichier en 38,1 s (et non 38,2) ; condition 5 en
+39,1 s (et non 38,9). **Plage de G-C** (NET D5) : P = 759,4 / 11,3 = 67,0 en types lus aux deux flous,
+avec et sans égaliseur ; en types admis (D-k2 SANS la clause (a)), 67,0 au flou 0 mais **7,2 au flou
+0,4** (759,4 / 105,5, r_min = E4) : c8:0 est REFUSÉ en E5' (60 / 1 089 blocs perdus sur 4 marqueurs,
+borne de Clopper-Pearson 0,0679 > 2 %), alors qu'il est admis au flou 0 ; S = 52,5 % au code affiché ;
+G-A : P = 4,4 sans égaliseur, 1,0 avec. Décisions du registre de G du 2026-12-06 (ADR 0013 Rév. j,
+`ARCHITECTURES_plan.md` R-9) : contiguïté par rang, P publiée en lecture retenue et en lecture stricte
+(égales ici : E5 n'a pas été filmé) ; clause (a) avec la GMI AVEC égaliseur (`ff1-run --neighbor-eq`),
+jamais lancée dans l'essai croisé : aucune admission de l'essai croisé n'est une admission D-k2
+complète (bilans rejoués, valeurs inchangées : `LISEZMOI.md`). La prédiction du registre pour E5'
+(c8:0 admis) est gardée, et la SIMULATION au flou 0,4 qui la contredit est écrite à côté (décision D5).

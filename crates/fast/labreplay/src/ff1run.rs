@@ -62,6 +62,66 @@
 //! (`pose,etat,couche,blocs_emis,blocs_decodes`, couche = type ; `--pose N`, défaut 0), écrits
 //! dans les deux cas.
 //!
+//! Option `--neighbor-eq` (décision D1 du registre de la séance G, 2026-12-06 : la clause (a) de
+//! D-k2 se juge avec la GMI de la chaîne qui rend le verdict, `vorqalux fast-decode
+//! --neighbor-eq`). SANS l'option, la GMI de l'outil est calculée EN AMONT de l'égaliseur : les
+//! observations gardées par le récepteur sont celles du front, l'état est leur moyenne, et les
+//! LLR viennent des étalonnages de l'outil ; changer seulement la configuration du récepteur ne
+//! changerait que les colonnes `produit_*`. AVEC l'option :
+//! - le récepteur du produit est configuré exactement comme par `fast-decode --neighbor-eq`
+//!   (`Ff1ReceiverConfig::neighbor_eq = Some(NeighborEqConfig::default())` : zones 8 × 5,
+//!   fenêtre de 8 états, apprentissage à chaque état, application en `f64`) ;
+//! - le rejeu applique le MÊME égaliseur (`vq_fast::ff1::NeighborEqualizer`, un par cellule,
+//!   commun aux codes de la cellule comme le décodeur de cellule du produit) à l'état assemblé,
+//!   AVANT tout étalonnage, avec les cellules connues du produit (pilotes et bourrage du type
+//!   affiché, `Ff1Geometry::known_cells`) et les positions de sa grille ; fenêtre remise à zéro à
+//!   chaque époque (décodeur neuf du produit ; remise à zéro en attente jusqu'au premier état de
+//!   l'époque qui est rejoué, même si les premiers sont hors de l'émission ou d'un autre type,
+//!   comme les étalonnages) ; un état que l'étalonnage figé écarte (accord des
+//!   références sous 75 %) est retiré de la fenêtre de l'égaliseur, comme dans
+//!   `Ff1StateDecoder`. Les LLR des étalonnages, donc la GMI par type et par code, le rejeu en
+//!   coset, la chaîne `BlockCodec` et la comparaison au produit, portent sur les valeurs
+//!   ÉGALISÉES, celles que voit le décodeur LDPC du produit. Les mesures de canal de l'état
+//!   (`states.csv` `ber_dur`, `mi_etat_bits`, pilotes ; `state_obs.csv` ; zones) aussi ;
+//!   restent sur les valeurs BRUTES : les mesures par observation (`observations.csv`,
+//!   l'égaliseur ne voit que l'état assemblé) et le jugement de cohérence de la référence (garde
+//!   de la référence, pas mesure du canal : les mêmes états sont évalués avec et sans l'option) ;
+//! - la GMI SANS égaliseur est publiée à côté, pour information : colonne
+//!   `gmi_sans_egaliseur_bits` de `types_rejeu.csv` (chaîne brute du code affiché, étalonnage
+//!   figé propre, mêmes états : la valeur de `gmi_bits` d'un passage sans l'option) ;
+//! - `gmi_bits` porte sur TOUTES les cellules de données observées, bourrage compris : or
+//!   l'égaliseur et l'étalonnage sont ajustés au moindre carré sur ce bourrage, avec le vrai bit
+//!   (biais positif, de + 8e-6 à + 6,3e-5 bit en SIMULATION, relecture du lot G0-bis) ; avec
+//!   l'option, `gmi_cellules_codees_bits` (et son nombre de cellules, `cellules_codees_gmi`)
+//!   porte sur les seules cellules CODÉES du code affiché (`perm[..blocs·n]`), celles que lit le
+//!   décodeur LDPC : c'est la colonne qui juge la clause (a) de D-k2 (registre de la séance G,
+//!   `admission_D_k2.a` ; `tools/ff1h_croise_bilan.py`) ;
+//! - les colonnes `blocs_affiches` et `produit_pertes_pct` de `types_rejeu.csv` ne portent que
+//!   sur les états ÉVALUÉS (un état affiché jamais observé, ou écarté par la référence, n'y est
+//!   pas) : elles diffèrent de `types.csv` de `fast-decode` et ne servent JAMAIS aux clauses (b)
+//!   et (c) de D-k2, jugées sur `types.csv` du verdict (`dec_eq/rapport`) ; `types_rejeu.csv`
+//!   ne sert qu'à la GMI ;
+//! - la GMI n'est recevable pour la clause (a) que si le rejeu EST la chaîne du verdict :
+//!   `verdict.json` → `exit_code` 0 ou 6, `agreement.states_disagree` = 0 et, avec
+//!   `--fast-decode <dec_eq/rapport>`, `fast_decode.neighbor_eq` = vrai et `identical` =
+//!   `compared` > 0 (contrôlé par le bilan) ; au code 4, `types_rejeu.csv` est écrit quand même ;
+//! - chaque fichier dont le contenu dépend de la chaîne porte une colonne `egaliseur` (`oui`) EN
+//!   DERNIER (après `type`) : `states.csv`, `produit_rejeu.csv`, `state_codes.csv`,
+//!   `state_obs.csv`, `zones_etats.csv`, `zones.csv`, `blocks.csv`, `gmi.csv`, `ff1_blocks.csv`,
+//!   `types_rejeu.csv` ; `verdict.json` porte `"egaliseur": "oui"` et l'objet `neighbor_eq`
+//!   (réglages, zones laissées à l'identité, états retirés de la fenêtre) ; `summary.txt` le dit.
+//!   `frames.csv`, `observations.csv`, `reference.csv` et `suite_blocs.csv` (format commun) ne
+//!   changent pas de forme. SANS l'option, toutes les sorties sont identiques octet pour octet à
+//!   celles d'avant l'option (aucune colonne ni champ `egaliseur`) : aucune version de l'outil n'a
+//!   appliqué l'égaliseur sans écrire cette colonne, son absence se lit donc « non ».
+//!
+//! Là où l'égaliseur ne s'applique pas : l'option n'existe que pour `ff1-run` (les autres
+//! sous-commandes la refusent ; `ff1-edge` renvoie à sa variante `isi-produit+produit`) ; les
+//! étalonnages oracle restent refusés ; une zone dont la fenêtre compte moins de 200 cellules
+//! connues garde l'identité (sans effet : petits écrans, début d'époque ; compté dans
+//! `verdict.json` → `neighbor_eq.identity_zone_states`) ; un état incohérent avec la grille est
+//! rendu tel quel par l'égaliseur (comme dans le produit).
+//!
 //! ```text
 //! ff1-labreplay ff1-run --capture <jeu vqlab-capture-1> --file <fichier émis>
 //!     --txlog <journal de l'émetteur> --out <dossier>
@@ -70,6 +130,7 @@
 //!     [--screen LxH] [--hz F] [--initial-counter N] [--single-pass] [--experimental-codes]
 //!     [--frames a..b] [--codes tous|ff1|affiche|0,3,16128:2/3,…] [--calibs a-hist64x2-w8,…]
 //!     [--chain-coset] [--zones 8x5] [--force-reference] [--program c2:3x10,c2:0x6] [--pose N]
+//!     [--neighbor-eq]
 //! Codes de retour : 0 référence cohérente ; 3 RÉFÉRENCE INCOHÉRENTE ; 4 écarts entre le rejeu
 //! et le décodage du produit (à expliquer) ; 5 aucun état décodé par le produit ; 6 RÉFÉRENCE
 //! PARTIELLEMENT INCOHÉRENTE (tableaux écrits sans les états en cause) ; 1 erreur.
@@ -87,7 +148,8 @@ use vq_fast::calib::mixture;
 use vq_fast::calib::pilots::{KnownCell, PilotCalibrator};
 use vq_fast::ff1::decode::{decode_blocks, MIN_REFERENCE_AGREEMENT};
 use vq_fast::ff1::{
-    scramble_seed, BannerError, Ff1CodeSet, Ff1Receiver, Ff1ReceiverConfig, StateDecoded,
+    scramble_seed, BannerError, Ff1CodeSet, Ff1Receiver, Ff1ReceiverConfig, NeighborEqConfig,
+    NeighborEqualizer, StateDecoded,
 };
 use vq_fast::front::{FrameInput, StateObservation};
 use vq_fast::{combine, AssembledState, Combine};
@@ -128,6 +190,9 @@ struct Opts {
     force: bool,
     /// Rang de la prise dans la séance (`suite_blocs.csv`).
     pose: u64,
+    /// Égaliseur à voisinage du produit (`--neighbor-eq`, réglages de `fast-decode
+    /// --neighbor-eq`) dans le récepteur ET dans le rejeu ; `None` : chaîne d'avant l'option.
+    neighbor_eq: Option<NeighborEqConfig>,
 }
 
 fn parse_range(s: &str) -> Res<(u64, u64)> {
@@ -170,6 +235,7 @@ fn parse(a: &[String]) -> Res<Opts> {
         zones: (8, 5),
         force: false,
         pose: 0,
+        neighbor_eq: None,
     };
     let mut i = 0;
     while i < a.len() {
@@ -225,6 +291,11 @@ fn parse(a: &[String]) -> Res<Opts> {
             "--zones" => o.zones = parse_pair(&v()?, "--zones")?,
             "--force-reference" => {
                 o.force = true;
+                step = 1;
+            }
+            "--neighbor-eq" => {
+                // Réglages de `vorqalux fast-decode --neighbor-eq` (`neighbor_eq_config`).
+                o.neighbor_eq = Some(NeighborEqConfig::default());
                 step = 1;
             }
             x => return Err(format!("option inconnue {x}")),
@@ -365,6 +436,9 @@ struct Ctx<'a> {
     /// Session mêlée : LLR et références de l'étalonnage figé COMMUN à la cellule (calculés
     /// une fois par état) ; les pistes figées s'en servent au lieu de leur propre étalonnage.
     shared: Option<&'a (Vec<i8>, (usize, usize))>,
+    /// `--neighbor-eq` : GMI aussi sur les seules cellules CODÉES du code affiché
+    /// (`perm[..blocs·n]`, celles que lit le décodeur LDPC, bourrage exclu).
+    coded_gmi: bool,
 }
 
 struct TrackOut {
@@ -375,6 +449,9 @@ struct TrackOut {
     gmi_state: f64,
     /// GMI de l'état (piste figée du code affiché seulement : cumul par type).
     gmi: Option<Gmi>,
+    /// `--neighbor-eq` : GMI de l'état sur les seules cellules codées (piste figée du code
+    /// affiché seulement : cumul par type).
+    gmi_coded: Option<Gmi>,
 }
 
 impl Track {
@@ -398,6 +475,7 @@ impl Track {
                 chain: Vec::new(),
                 gmi_state: f64::NAN,
                 gmi: None,
+                gmi_coded: None,
             };
         }
         let used = cs.blocks * cs.n;
@@ -424,6 +502,7 @@ impl Track {
             chain: Vec::new(),
             gmi_state: f64::NAN,
             gmi: None,
+            gmi_coded: None,
         };
         if !x.decode {
             return out;
@@ -442,6 +521,21 @@ impl Track {
         out.gmi_state = g.result().gmi;
         if cs.ff1_id == Some(x.displayed) && self.calib_name == FROZEN_CALIB {
             out.gmi = Some(g);
+            if x.coded_gmi {
+                // Cellules codées seulement (`perm[..blocs·n]`) : sans le bourrage, sur lequel
+                // l'égaliseur et l'étalonnage sont ajustés avec le vrai bit.
+                let mut gc = Gmi::default();
+                for &c in &x.perm[..used] {
+                    let i = c as usize;
+                    let (y, nobs) = (x.st.soft[i], x.st.nobs[i]);
+                    if nobs == 0 || !y.is_finite() {
+                        continue;
+                    }
+                    let v = f32::from(llr[i]) / LLR_SCALE;
+                    gc.add(if x.truth.bit(i) == 1 { -v } else { v });
+                }
+                out.gmi_coded = Some(gc);
+            }
         }
         // Coset : LLR signés par les bits affichés, mot nul visé.
         let t = Instant::now();
@@ -637,6 +731,14 @@ struct CellRun {
     zone_of: Vec<u16>,
     /// Session mêlée : étalonnage figé de la cellule, commun à ses codes (révision FF1-H § 4.3).
     shared: Option<PilotCalibrator>,
+    /// `--neighbor-eq` : égaliseur du produit de la cellule (commun à ses codes), appliqué à
+    /// l'état assemblé avant tout étalonnage.
+    eq: Option<NeighborEqualizer>,
+    /// `--neighbor-eq` : position `(colonne, rangée)` de chaque cellule de données (vide sinon).
+    positions: Vec<(u32, u32)>,
+    /// `--neighbor-eq` : étalonnage figé de la chaîne SANS égaliseur (code affiché), pour la
+    /// GMI publiée à côté, pour information.
+    raw_cal: Option<PilotCalibrator>,
 }
 
 impl CellRun {
@@ -669,6 +771,71 @@ struct TypeAcc {
     coset_ok: u64,
     real_ok: u64,
     gmi: Gmi,
+    /// `--neighbor-eq` : GMI de la chaîne sans égaliseur (pour information).
+    gmi_raw: Gmi,
+    /// `--neighbor-eq` : GMI de la chaîne égalisée sur les seules cellules codées du code
+    /// affiché (`perm[..blocs·n]`, bourrage exclu) : celle de la clause (a) (D1).
+    gmi_coded: Gmi,
+}
+
+/// Mesures d'un état assemblé contre sa référence.
+struct StateStats {
+    /// Cellules de données observées.
+    obs: u64,
+    /// Erreurs dures (`y ≥ 0,5`).
+    err: u64,
+    /// Cellules observées au moins deux fois.
+    two: u64,
+    /// (cellules, erreurs) par zone.
+    zacc: Vec<(u64, u64)>,
+    mi: MiHistogram,
+    /// Pilotes observés, erreurs des pilotes.
+    pn: u64,
+    pe: u64,
+}
+
+fn state_stats(st: &AssembledState, truth: &RefState, zone_of: &[u16], nz: usize) -> StateStats {
+    let (mut obs, mut err, mut two) = (0u64, 0u64, 0u64);
+    let mut zacc = vec![(0u64, 0u64); nz];
+    let mut mi = MiHistogram::new(2, 64, -0.5, 1.5);
+    for (i, (&y, &n)) in st.soft.iter().zip(&st.nobs).enumerate() {
+        if n == 0 || !y.is_finite() {
+            continue;
+        }
+        let b = truth.bit(i);
+        let e = u64::from(u8::from(y >= 0.5) != b);
+        obs += 1;
+        err += e;
+        two += u64::from(n >= 2);
+        let z = &mut zacc[zone_of[i] as usize];
+        z.0 += 1;
+        z.1 += e;
+        mi.add(usize::from(b), y);
+    }
+    let (pn, pe) = pilot_errors(&st.pilot_soft, &st.pilot_level, Some(&st.pilot_nobs));
+    StateStats {
+        obs,
+        err,
+        two,
+        zacc,
+        mi,
+        pn,
+        pe,
+    }
+}
+
+/// GMI d'un état (définition du labo : LLR `llr` signés par les bits affichés, cellules
+/// observées seulement ; même calcul que [`Track::process`]).
+fn state_gmi(st: &AssembledState, llr: &[i8], truth: &RefState) -> Gmi {
+    let mut g = Gmi::default();
+    for (i, (&y, &nobs)) in st.soft.iter().zip(&st.nobs).enumerate() {
+        if nobs == 0 || !y.is_finite() {
+            continue;
+        }
+        let v = f32::from(llr[i]) / LLR_SCALE;
+        g.add(if truth.bit(i) == 1 { -v } else { v });
+    }
+    g
 }
 
 /// Accumulateurs et sorties de l'évaluation.
@@ -689,6 +856,9 @@ struct Diag {
     journal: Option<Journal>,
     offscreen: Option<BTreeMap<u32, String>>,
     last_epoch: Option<u32>,
+    /// Remise à zéro des étalonnages et des égaliseurs en attente (époque nouvelle dont aucun
+    /// état n'a encore atteint le bloc de remise à zéro).
+    reset_pending: bool,
     mi_state: MiHistogram,
     mi_obs: MiHistogram,
     // Comptes.
@@ -738,6 +908,14 @@ struct Diag {
     cond: u16,
     label: String,
     hz: f64,
+    /// Colonne `egaliseur` des CSV (`,oui` avec `--neighbor-eq`, vide sinon : sorties d'avant
+    /// l'option).
+    ecol: &'static str,
+    /// `--neighbor-eq` : (zones laissées à l'identité, zones), cumulées sur les états égalisés.
+    eq_identity: (u64, u64),
+    /// `--neighbor-eq` : états égalisés, états retirés de la fenêtre de l'égaliseur.
+    eq_states: u64,
+    eq_discarded: u64,
 }
 
 impl Diag {
@@ -762,7 +940,12 @@ impl Diag {
                 r.rejected_header,
             ],
         );
-        let reset = self.last_epoch != Some(r.epoch);
+        // Nouvelle époque : remise à zéro EN ATTENTE jusqu'au premier état de l'époque qui atteint
+        // le bloc de remise à zéro (un premier état hors de l'émission, d'un autre type ou vide ne
+        // la consomme pas : le produit, lui, repart d'un décodeur neuf pour toute l'époque).
+        if self.last_epoch != Some(r.epoch) {
+            self.reset_pending = true;
+        }
         self.last_epoch = Some(r.epoch);
         if d.session.tag != self.tag && !self.force {
             self.states_foreign += 1;
@@ -867,31 +1050,70 @@ impl Diag {
                 .or_default()
                 .push(format!("{c}:{b0:.4}"));
         }
-        // État (moyenne des observations).
-        let (mut obs, mut err, mut two) = (0u64, 0u64, 0u64);
-        let nz = (self.zones.0 * self.zones.1) as usize;
-        let mut zacc = vec![(0u64, 0u64); nz];
-        let mut mi = MiHistogram::new(2, 64, -0.5, 1.5);
-        for (i, (&y, &n)) in st.soft.iter().zip(&st.nobs).enumerate() {
-            if n == 0 || !y.is_finite() {
-                continue;
+        // Nouvelle époque : tous les étalonnages (et égaliseurs) repartent à zéro, ceux des
+        // autres cellules compris ; la remise à zéro en attente est consommée ici.
+        if std::mem::take(&mut self.reset_pending) {
+            for cr in &mut self.cells {
+                if cr.shared.is_some() {
+                    cr.shared = cr
+                        .tracks
+                        .iter()
+                        .find(|t| t.calib_name == FROZEN_CALIB)
+                        .and_then(Track::new_cal);
+                }
+                for t in &mut cr.tracks {
+                    t.cal = t.new_cal();
+                }
+                if let Some(eq) = cr.eq.as_ref() {
+                    cr.eq = NeighborEqualizer::new(*eq.config());
+                }
+                if cr.raw_cal.is_some() {
+                    cr.raw_cal = cr
+                        .tracks
+                        .iter()
+                        .find(|t| t.calib_name == FROZEN_CALIB)
+                        .and_then(Track::new_cal);
+                }
             }
-            let b = truth.bit(i);
-            let e = u64::from(u8::from(y >= 0.5) != b);
-            obs += 1;
-            err += e;
-            two += u64::from(n >= 2);
-            let z = &mut zacc[self.cells[ci].zone_of[i] as usize];
-            z.0 += 1;
-            z.1 += e;
-            mi.add(usize::from(b), y);
         }
-        let (pn, pe) = pilot_errors(&st.pilot_soft, &st.pilot_level, Some(&st.pilot_nobs));
+        // `--neighbor-eq` : état égalisé par l'égaliseur de la cellule (celui du décodeur de
+        // cellule du produit), avec les cellules connues du produit (bourrage du type affiché) ;
+        // il remplace l'état brut pour les mesures de l'état, les étalonnages et le rejeu.
+        let eq_st: Option<AssembledState> = {
+            let cr = &mut self.cells[ci];
+            match cr.eq.as_mut() {
+                Some(eq) => {
+                    let known = reference.geo_of(kind).known_cells(&d.session.tag, c);
+                    let (s, rep) = eq.equalize(&st, &known, &cr.positions);
+                    let s = s.clone();
+                    self.eq_states += 1;
+                    self.eq_identity.0 += rep.identity_zones as u64;
+                    self.eq_identity.1 += eq.config().zones() as u64;
+                    Some(s)
+                }
+                None => None,
+            }
+        };
+        let st_ch: &AssembledState = eq_st.as_ref().unwrap_or(&st);
+        // État (moyenne des observations). Cohérence de la référence jugée sur l'état BRUT
+        // (mêmes états évalués avec et sans `--neighbor-eq`) ; mesures publiées sur l'état de la
+        // chaîne (égalisé avec l'option).
+        let nz = (self.zones.0 * self.zones.1) as usize;
+        let raw = state_stats(&st, &truth, &self.cells[ci].zone_of, nz);
+        let incoherent = {
+            let (ber, pber) = (ratio(raw.err, raw.obs), ratio(raw.pe, raw.pn));
+            raw.obs >= MIN_CELLS_JUDGED
+                && ber > INCOHERENT_BER
+                && (raw.pn == 0 || ber > pber + INCOHERENT_GAP)
+        };
+        let shown = eq_st
+            .as_ref()
+            .map(|e| state_stats(e, &truth, &self.cells[ci].zone_of, nz));
+        let s = shown.as_ref().unwrap_or(&raw);
+        let (obs, err, two, pn, pe) = (s.obs, s.err, s.two, s.pn, s.pe);
+        let (zacc, mi) = (&s.zacc, &s.mi);
         let ber = ratio(err, obs);
         let pber = ratio(pe, pn);
-        let incoherent = obs >= MIN_CELLS_JUDGED
-            && ber > INCOHERENT_BER
-            && (pn == 0 || ber > pber + INCOHERENT_GAP);
         // Bourrage du code affiché : bits relus dans l'image = bits du générateur public.
         let geo = reference.geo_of(kind);
         let pad = geo.padding_bits(&self.tag, c);
@@ -942,11 +1164,16 @@ impl Diag {
         let refreshes = js.as_ref().and_then(|s| s.refreshes_est);
         if incoherent {
             self.states_incoherent.push(c);
-            for (a, b) in self.incoherent_cells.iter_mut().zip([obs, err, pn, pe]) {
+            // Diagnostic de la référence : valeurs brutes (celles du jugement).
+            for (a, b) in self
+                .incoherent_cells
+                .iter_mut()
+                .zip([raw.obs, raw.err, raw.pn, raw.pe])
+            {
                 *a += b;
             }
         } else {
-            self.mi_state.merge(&mi);
+            self.mi_state.merge(mi);
             self.ones.0 += truth
                 .bits
                 .iter()
@@ -960,7 +1187,7 @@ impl Diag {
             self.cells_err += err;
             self.pilots_obs += pn;
             self.pilots_err += pe;
-            for (a, b) in self.zone_acc.iter_mut().zip(&zacc) {
+            for (a, b) in self.zone_acc.iter_mut().zip(zacc) {
                 a.0 += b.0;
                 a.1 += b.1;
             }
@@ -969,54 +1196,50 @@ impl Diag {
                 None => self.dur_tx_missing += 1,
             }
         }
+        let ecol = self.ecol;
         for (z, (n, e)) in zacc.iter().enumerate() {
             let (zx, zy) = (z as u32 % self.zones.0, z as u32 / self.zones.0);
-            writeln!(self.zones_states_csv, "{c},{zx},{zy},{n},{e}").ok();
+            writeln!(self.zones_states_csv, "{c},{zx},{zy},{n},{e}{ecol}").ok();
         }
         // Rejeu des codes de la cellule de l'état (en parallèle ; étalonnages toujours tenus à
-        // jour). Nouvelle époque : tous les étalonnages repartent à zéro, ceux des autres
-        // cellules compris.
-        if reset {
-            for cr in &mut self.cells {
-                if cr.shared.is_some() {
-                    cr.shared = cr
-                        .tracks
-                        .iter()
-                        .find(|t| t.calib_name == FROZEN_CALIB)
-                        .and_then(Track::new_cal);
-                }
-                for t in &mut cr.tracks {
-                    t.cal = t.new_cal();
-                }
-            }
-        }
+        // jour, remis à zéro plus haut à chaque époque).
         let displayed = tf.code;
         let cell = &mut self.cells[ci];
         let dti = cell
             .frozen_track(displayed)
             .ok_or("piste du code affiché")?;
-        let shared = match cell.shared.as_mut() {
-            Some(cal) => {
-                let cs = &cell.codes[cell.tracks[dti].code];
-                let used = cs.blocks * cs.n;
-                let known: Vec<KnownCell> = cell.perm[used..]
-                    .iter()
-                    .map(|&x| KnownCell {
-                        cell: x,
-                        bit: truth.bit(x as usize),
-                    })
-                    .collect();
-                Some(calibrate_track(
-                    cell.tracks[dti].calib,
-                    Some(cal),
-                    &st,
-                    &known,
-                ))
+        // Cellules connues du code affiché (bourrage, bits relus de la référence).
+        let known_displayed = || -> Vec<KnownCell> {
+            let cs = &cell.codes[cell.tracks[dti].code];
+            cell.perm[cs.blocks * cs.n..]
+                .iter()
+                .map(|&x| KnownCell {
+                    cell: x,
+                    bit: truth.bit(x as usize),
+                })
+                .collect()
+        };
+        let known = (cell.shared.is_some() || cell.raw_cal.is_some()).then(known_displayed);
+        let shared = match (cell.shared.as_mut(), known.as_deref()) {
+            (Some(cal), Some(known)) => Some(calibrate_track(
+                cell.tracks[dti].calib,
+                Some(cal),
+                st_ch,
+                known,
+            )),
+            _ => None,
+        };
+        // `--neighbor-eq` : chaîne SANS égaliseur du code affiché (étalonnage figé propre, état
+        // brut), pour la GMI publiée à côté, pour information.
+        let gmi_raw = match (cell.raw_cal.as_mut(), known.as_deref()) {
+            (Some(cal), Some(known)) => {
+                let (l, _) = calibrate_track(cell.tracks[dti].calib, Some(cal), &st, known);
+                (!incoherent).then(|| state_gmi(&st, &l, &truth))
             }
-            None => None,
+            _ => None,
         };
         let ctx = Ctx {
-            st: &st,
+            st: st_ch,
             truth: &truth,
             perm: &cell.perm,
             tag: self.tag,
@@ -1024,6 +1247,7 @@ impl Diag {
             displayed,
             decode: !incoherent,
             shared: shared.as_ref(),
+            coded_gmi: cell.eq.is_some(),
         };
         let codes = &cell.codes;
         let outs: Vec<TrackOut> = cell
@@ -1031,6 +1255,14 @@ impl Diag {
             .par_iter_mut()
             .map(|t| t.process(codes, &ctx))
             .collect();
+        // `--neighbor-eq` : un état que l'étalonnage figé écarte (mauvaise identité) sort aussi
+        // de la fenêtre de l'égaliseur, comme dans `Ff1StateDecoder::prepare_in`.
+        if let Some(eq) = cell.eq.as_mut() {
+            let (pilots, agreeing) = outs[dti].refs;
+            if (agreeing as f64) < MIN_REFERENCE_AGREEMENT * pilots as f64 && eq.discard_last() {
+                self.eq_discarded += 1;
+            }
+        }
         let cell = &self.cells[ci];
         let (cond, label) = (self.cond, self.label.clone());
         let frames: Vec<u64> = group.iter().map(|o| o.frame).collect();
@@ -1039,7 +1271,7 @@ impl Diag {
                 let cs = &cell.codes[t.code];
                 writeln!(
                     self.state_codes_csv,
-                    "{cond},{label},{c},0,{first},moyenne,{},0,ff1,entier_lot16,\"{}\",{},{},{},{},{},{},{}{tcol}",
+                    "{cond},{label},{c},0,{first},moyenne,{},0,ff1,entier_lot16,\"{}\",{},{},{},{},{},{},{}{tcol}{ecol}",
                     t.calib_name,
                     cs.name,
                     cs.n,
@@ -1054,7 +1286,7 @@ impl Diag {
             }
             writeln!(
                 self.state_obs_csv,
-                "{cond},{label},{c},0,{first},{last},{},{},{},{},{rows},{},{obs},{},{two},{pn},{},{err},{ber:.6e}{tcol}",
+                "{cond},{label},{c},0,{first},{last},{},{},{},{},{rows},{},{obs},{},{two},{pn},{},{err},{ber:.6e}{tcol}{ecol}",
                 frames.iter().map(u64::to_string).collect::<Vec<_>>().join(";"),
                 group.len(),
                 fracs.iter().map(|x| format!("{x:.4}")).collect::<Vec<_>>().join(";"),
@@ -1132,6 +1364,12 @@ impl Diag {
             if let Some(g) = &dt.gmi {
                 ta.gmi.merge(g);
             }
+            if let Some(g) = &gmi_raw {
+                ta.gmi_raw.merge(g);
+            }
+            if let Some(g) = &dt.gmi_coded {
+                ta.gmi_coded.merge(g);
+            }
         }
         writeln!(
             self.seq_csv,
@@ -1141,7 +1379,7 @@ impl Diag {
         .ok();
         writeln!(
             self.compare_csv,
-            "{c},{},{},{blocks},{},{},{},{},{},{pwrong},{real_ok},{real_wrong},{real_nc},{real_crc},{real_er},{real_diff},{},{coset_und},{},{},{},{},{},{}{tcol}",
+            "{c},{},{},{blocks},{},{},{},{},{},{pwrong},{real_ok},{real_wrong},{real_nc},{real_crc},{real_er},{real_diff},{},{coset_und},{},{},{},{},{},{}{tcol}{ecol}",
             r.epoch,
             u8::from(compared),
             r.decoded,
@@ -1164,7 +1402,7 @@ impl Diag {
         .ok();
         writeln!(
             self.states_csv,
-            "{c},{},{},{},{},{},{},{},{},{obs},{},{two},{err},{ber:.6e},{pn},{pe},{pber:.6e},{pad_mis},{:.6},{:.6},{},{sha_ok},{counts_ok},{},{},{},{},{},{},{},{},{},{},{}{tcol}",
+            "{c},{},{},{},{},{},{},{},{},{obs},{},{two},{err},{ber:.6e},{pn},{pe},{pber:.6e},{pad_mis},{:.6},{:.6},{},{sha_ok},{counts_ok},{},{},{},{},{},{},{},{},{},{},{}{tcol}{ecol}",
             truth.seq,
             r.epoch,
             truth.tour,
@@ -1482,13 +1720,23 @@ pub fn run(args: &[String]) -> Res<i32> {
                 (zy * o.zones.0 + zx) as u16
             })
             .collect();
-        let shared = if mixed {
+        let frozen_cal = || {
             tracks
                 .iter()
                 .find(|t| t.calib_name == FROZEN_CALIB)
                 .and_then(Track::new_cal)
-        } else {
-            None
+        };
+        let shared = if mixed { frozen_cal() } else { None };
+        let (eq, positions, raw_cal) = match o.neighbor_eq {
+            Some(cfg) => (
+                Some(
+                    NeighborEqualizer::new(cfg)
+                        .ok_or("égaliseur à voisinage : réglages invalides")?,
+                ),
+                g.data_cell_positions(),
+                frozen_cal(),
+            ),
+            None => (None, Vec::new(), None),
         };
         cells.push(CellRun {
             cell_px,
@@ -1497,6 +1745,9 @@ pub fn run(args: &[String]) -> Res<i32> {
             perm: geo.perm().to_vec(),
             zone_of,
             shared,
+            eq,
+            positions,
+            raw_cal,
         });
     }
     let types: Vec<TypeAcc> = (0..reference.kinds())
@@ -1516,6 +1767,12 @@ pub fn run(args: &[String]) -> Res<i32> {
         format!("ff1-c{}-t{}", f.code, settings.hold)
     };
     let tcol_h = if mixed { ",type" } else { "" };
+    // Colonne `egaliseur` : avec `--neighbor-eq` seulement (sorties d'avant l'option sinon).
+    let (ecol_h, ecol) = if o.neighbor_eq.is_some() {
+        (",egaliseur", ",oui")
+    } else {
+        ("", "")
+    };
     let mut diag = Diag {
         cells,
         mixed,
@@ -1530,6 +1787,7 @@ pub fn run(args: &[String]) -> Res<i32> {
         journal: journal.clone(),
         offscreen,
         last_epoch: None,
+        reset_pending: false,
         mi_state: MiHistogram::new(2, 64, -0.5, 1.5),
         mi_obs: MiHistogram::new(2, 64, -0.5, 1.5),
         states_seen: 0,
@@ -1564,29 +1822,29 @@ pub fn run(args: &[String]) -> Res<i32> {
              sha256_regenere,sha256_conforme,composition_conforme,journal_rafraichissements,\
              journal_prolonge,produit_blocs,produit_decodes,produit_non_convergents,produit_crc_faux,\
              produit_effaces,produit_entete_rejete,coset_affiche_corrects,reel_affiche_corrects,\
-             produit_rejeu_concordants{tcol_h}\n",
+             produit_rejeu_concordants{tcol_h}{ecol_h}\n",
         ),
         obs_csv: format!(
             "image,compteur,epoque,cellules_valides,erreurs,ber_attribue,ber_precedent,ber_suivant,\
              oracle_decalage,pilotes_valides,pilotes_erreurs,ber_pilotes,rangees_propres,\
              identite_douteuse{tcol_h}\n",
         ),
-        zones_states_csv: String::from("compteur,zx,zy,cellules_observees,erreurs\n"),
+        zones_states_csv: format!("compteur,zx,zy,cellules_observees,erreurs{ecol_h}\n"),
         state_obs_csv: format!(
             "cond,label,state,visit,first_frame,last_frame,frames,observations,obs_clean_row_fraction,\
              obs_complete95,rows,clean_rows_union,cells_observed,cells_displayed,cells_2plus_obs,\
-             pilots_observed,pilots_displayed,bit_errors,ber_hard{tcol_h}\n",
+             pilots_observed,pilots_displayed,bit_errors,ber_hard{tcol_h}{ecol_h}\n",
         ),
         state_codes_csv: format!(
             "cond,label,state,visit,first_frame,combine,calib,sweep,perm,decoder,code,n,k,blocks,\
-             blocks_ok,undetected,iter_sum,iter_max{tcol_h}\n",
+             blocks_ok,undetected,iter_sum,iter_max{tcol_h}{ecol_h}\n",
         ),
         compare_csv: format!(
             "compteur,epoque,compare,blocs,produit_decodes,produit_non_convergents,produit_crc_faux,\
              produit_effaces,produit_entete_rejete,produit_charges_fausses,reel_corrects,\
              reel_charges_fausses,reel_non_convergents,reel_crc_faux,reel_effaces,reel_ecarts_blocs,\
              coset_corrects,coset_mots_faux,coset_seulement,produit_seulement,produit_references,\
-             rejeu_references,etalonnage_identique,statut{tcol_h}\n",
+             rejeu_references,etalonnage_identique,statut{tcol_h}{ecol_h}\n",
         ),
         frame_obs: BTreeMap::new(),
         product_by_counter: BTreeMap::new(),
@@ -1594,6 +1852,10 @@ pub fn run(args: &[String]) -> Res<i32> {
         cond: u16::from(f.code),
         label: label.clone(),
         hz: settings.refresh_hz,
+        ecol,
+        eq_identity: (0, 0),
+        eq_states: 0,
+        eq_discarded: 0,
     };
     writeln!(
         summary,
@@ -1628,10 +1890,25 @@ pub fn run(args: &[String]) -> Res<i32> {
         o.zones.1
     )
     .ok();
+    if let Some(n) = o.neighbor_eq {
+        writeln!(
+            summary,
+            "égaliseur à voisinage : ACTIVÉ (--neighbor-eq ; récepteur du produit configuré comme \
+             par vorqalux fast-decode --neighbor-eq, zones {} × {}, fenêtre {} ; le même égaliseur, \
+             un par cellule, précède tous les étalonnages du rejeu : GMI, rejeu en coset, chaîne \
+             BlockCodec et mesures de l'état portent sur les valeurs égalisées, celles que voit le \
+             décodeur LDPC ; observations et cohérence de la référence sur les valeurs brutes ; \
+             GMI sans égaliseur publiée à côté, pour information, gmi_sans_egaliseur_bits de \
+             types_rejeu.csv)",
+            n.rx, n.ry, n.window
+        )
+        .ok();
+    }
 
     // Récepteur du produit.
     let mut rx = Ff1Receiver::new(Ff1ReceiverConfig {
         codes: codes_set,
+        neighbor_eq: o.neighbor_eq,
         ..Ff1ReceiverConfig::default()
     });
     rx.keep_observations(true);
@@ -1952,13 +2229,13 @@ pub fn run(args: &[String]) -> Res<i32> {
         .ok();
     }
     // Carte des zones.
-    let mut zcsv = String::from("zx,zy,cellules_observees,erreurs,ber\n");
+    let mut zcsv = format!("zx,zy,cellules_observees,erreurs,ber{ecol_h}\n");
     let mut zmap = String::from("carte de l'erreur dure par zone (‰, ligne = zone verticale) :\n");
     for zy in 0..o.zones.1 {
         let mut line = String::from("  ");
         for zx in 0..o.zones.0 {
             let (n, e) = diag.zone_acc[(zy * o.zones.0 + zx) as usize];
-            writeln!(zcsv, "{zx},{zy},{n},{e},{:.6e}", ratio(e, n)).ok();
+            writeln!(zcsv, "{zx},{zy},{n},{e},{:.6e}{ecol}", ratio(e, n)).ok();
             write!(line, "{:>8.3}", 1000.0 * ratio(e, n)).ok();
         }
         zmap.push_str(&line);
@@ -1987,15 +2264,33 @@ pub fn run(args: &[String]) -> Res<i32> {
     )
     .ok();
     // Par type (session mêlée : un type par ligne ; à un type, une ligne).
-    let mut tcsv = String::from(
+    // `--neighbor-eq` : GMI sans égaliseur à côté (pour information), puis la colonne
+    // `egaliseur`.
+    let eq_on = o.neighbor_eq.is_some();
+    let mut tcsv = format!(
         "type,cellule,code,etats_evalues,blocs_affiches,produit_decodes,produit_pertes_pct,\
-         reel_corrects,coset_corrects,gmi_bits,cellules_gmi\n",
+         reel_corrects,coset_corrects,gmi_bits,cellules_gmi{}{ecol_h}\n",
+        if eq_on {
+            ",gmi_sans_egaliseur_bits,gmi_cellules_codees_bits,cellules_codees_gmi"
+        } else {
+            ""
+        }
     );
     for t in &diag.types {
         let g = t.gmi.result();
+        let raw = if eq_on {
+            format!(
+                ",{:.6},{:.6},{}",
+                t.gmi_raw.result().gmi,
+                t.gmi_coded.result().gmi,
+                t.gmi_coded.n
+            )
+        } else {
+            String::new()
+        };
         writeln!(
             tcsv,
-            "{},{},{},{},{},{},{:.4},{},{},{:.6},{}",
+            "{},{},{},{},{},{},{:.4},{},{},{:.6},{}{raw}{ecol}",
             t.label,
             t.cell_px,
             t.code,
@@ -2013,7 +2308,7 @@ pub fn run(args: &[String]) -> Res<i32> {
             writeln!(
                 summary,
                 "  type {:<6} états évalués {:>6} blocs {:>8} décodés par le produit {:>8} \
-                 ({:.3} % perdus) ; rejeu réel {} ; coset {} ; GMI {:.4}",
+                 ({:.3} % perdus) ; rejeu réel {} ; coset {} ; GMI {:.4}{}",
                 t.label,
                 t.states,
                 t.blocks,
@@ -2021,10 +2316,42 @@ pub fn run(args: &[String]) -> Res<i32> {
                 100.0 * (1.0 - ratio(t.product_decoded, t.blocks)),
                 t.real_ok,
                 t.coset_ok,
-                g.gmi
+                g.gmi,
+                if eq_on {
+                    format!(
+                        " (égaliseur ; sans égaliseur {:.4})",
+                        t.gmi_raw.result().gmi
+                    )
+                } else {
+                    String::new()
+                }
             )
             .ok();
         }
+    }
+    if eq_on {
+        writeln!(
+            summary,
+            "égaliseur : {} états égalisés ; zones laissées à l'identité {} sur {} (zone × état, \
+             {:.2} %) ; états retirés de la fenêtre (accord des références sous 75 %) {}{}",
+            diag.eq_states,
+            diag.eq_identity.0,
+            diag.eq_identity.1,
+            100.0 * ratio(diag.eq_identity.0, diag.eq_identity.1),
+            diag.eq_discarded,
+            if mixed {
+                String::new()
+            } else {
+                diag.types.first().map_or(String::new(), |t| {
+                    format!(
+                        " ; GMI du code affiché {:.4} avec égaliseur, {:.4} sans",
+                        t.gmi.result().gmi,
+                        t.gmi_raw.result().gmi
+                    )
+                })
+            }
+        )
+        .ok();
     }
     write(&o.out, "types_rejeu.csv", &tcsv)?;
     write(&o.out, "suite_blocs.csv", &diag.seq_csv)?;
@@ -2061,6 +2388,26 @@ pub fn run(args: &[String]) -> Res<i32> {
         .ok();
         fd_note =
             serde_json::json!({"compared": cmp, "identical": same, "fast_decode_states": fd.len()});
+        if eq_on {
+            // Configuration du rapport comparé (champ `neighbor_eq` de summary.json).
+            let theirs = std::fs::read_to_string(dir.join("summary.json"))
+                .ok()
+                .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+                .and_then(|v| v["neighbor_eq"].as_bool());
+            fd_note["neighbor_eq"] = serde_json::json!(theirs);
+            // Rapport comparé (le bilan de la séance G exige celui du verdict, `dec_eq/rapport`).
+            fd_note["rapport"] = serde_json::json!(dir.display().to_string().replace('\\', "/"));
+            if theirs != Some(true) {
+                writeln!(
+                    summary,
+                    "ATTENTION : le rapport fast-decode comparé n'a pas été produit avec \
+                     --neighbor-eq (summary.json → neighbor_eq : {}) ; la comparaison porte sur \
+                     deux configurations différentes",
+                    theirs.map_or("absent".into(), |b| b.to_string())
+                )
+                .ok();
+            }
+        }
     }
     // Verdict.
     let judged = diag.states_eval + diag.states_incoherent.len() as u64;
@@ -2105,6 +2452,28 @@ pub fn run(args: &[String]) -> Res<i32> {
         "obs_closer_to_neighbour": diag.obs_misidentified,
         "obs_doubtful_identity": diag.obs_doubtful,
     });
+    // `--neighbor-eq` : champs absents sans l'option (verdict.json d'avant l'option).
+    let mut extra = extra;
+    if let Some(n) = o.neighbor_eq {
+        extra["egaliseur"] = serde_json::json!("oui");
+        extra["neighbor_eq"] = serde_json::json!({
+            "config": "vorqalux fast-decode --neighbor-eq (NeighborEqConfig::default)",
+            "zones": format!("{}x{}", n.rx, n.ry),
+            "window": n.window,
+            "learn_every": n.learn_every,
+            "apply_f32": n.apply_f32,
+            "states_equalized": diag.eq_states,
+            "identity_zone_states": diag.eq_identity.0,
+            "zone_states": diag.eq_identity.1,
+            "states_discarded_from_window": diag.eq_discarded,
+        });
+        if let Some(arr) = extra["types"].as_array_mut() {
+            for (v, t) in arr.iter_mut().zip(&diag.types) {
+                v["gmi_sans_egaliseur_bits"] = serde_json::json!(t.gmi_raw.result().gmi);
+                v["gmi_cellules_codees_bits"] = serde_json::json!(t.gmi_coded.result().gmi);
+            }
+        }
+    }
     let mut reasons: Vec<&str> = Vec::new();
     let outside = diag.states_outside;
     if outside > 0 && outside > judged {
@@ -2173,14 +2542,14 @@ pub fn run(args: &[String]) -> Res<i32> {
         "cond,label,combine,calib,sweep,perm,code,n,k,decoder,states,blocks_displayed,\
          blocks_evaluated,blocks_ok,undetected,iter_mean,bler,utile_kio_s,utile_lo_states_kio_s,\
          utile_hi_states_kio_s,m_eff,duration_format_s,duration_tx_s,utile_tx_kio_s,\
-         utile_lo_states_tx_kio_s,decode_ms,lab_blocks_ok_gauss_etat{tcol_h}\n",
+         utile_lo_states_tx_kio_s,decode_ms,lab_blocks_ok_gauss_etat{tcol_h}{ecol_h}\n",
     );
     let mut gcsv = format!(
-        "cond,label,combine,calib,code,states,cells_observed,gmi_bits,s_opt,gmi_opt_bits{tcol_h}\n",
+        "cond,label,combine,calib,code,states,cells_observed,gmi_bits,s_opt,gmi_opt_bits{tcol_h}{ecol_h}\n",
     );
     let mut ff1csv = format!(
         "cond,label,code_id,code,states,blocks_evaluated,blocks_ok,wrong_payload,not_converged,\
-         crc_mismatch,erased,mean_iterations,total_ms,decode_ms,chain{tcol_h}\n",
+         crc_mismatch,erased,mean_iterations,total_ms,decode_ms,chain{tcol_h}{ecol_h}\n",
     );
     // Référence partiellement incohérente : quelques états incohérents ou hors de l'émission
     // (moins de la moitié) ; les tableaux sont écrits SANS eux, et cela se lit partout.
@@ -2218,7 +2587,7 @@ pub fn run(args: &[String]) -> Res<i32> {
         let kio = |fr: f64, d: f64| fr * disp as f64 * kb / 8.0 / d / 1024.0;
         writeln!(
             bcsv,
-            "{},{},moyenne,{},0,ff1,\"{}\",{},{},entier_lot16,{},{disp},{disp},{},{},{:.3},{:.6},{:.2},{:.2},{:.2},{:.2},{:.6},{:.6},{:.2},{:.2},{:.1},{tcol}",
+            "{},{},moyenne,{},0,ff1,\"{}\",{},{},entier_lot16,{},{disp},{disp},{},{},{:.3},{:.6},{:.2},{:.2},{:.2},{:.2},{:.6},{:.6},{:.2},{:.2},{:.1},{tcol}{ecol}",
             diag.cond,
             label,
             t.calib_name,
@@ -2244,7 +2613,7 @@ pub fn run(args: &[String]) -> Res<i32> {
         let gr = t.gmi.result();
         writeln!(
             gcsv,
-            "{},{},moyenne,{},\"{}\",{},{},{:.6},{:.4},{:.6}{tcol}",
+            "{},{},moyenne,{},\"{}\",{},{},{:.6},{:.4},{:.6}{tcol}{ecol}",
             diag.cond,
             label,
             t.calib_name,
@@ -2277,7 +2646,7 @@ pub fn run(args: &[String]) -> Res<i32> {
         if let Some(acc) = &t.chain {
             writeln!(
                 ff1csv,
-                "{},{},{},\"{}\",{},{},{},{},{},{},{},{:.2},{:.1},{:.1},{}{tcol}",
+                "{},{},{},\"{}\",{},{},{},{},{},{},{},{:.2},{:.1},{:.1},{}{tcol}{ecol}",
                 diag.cond,
                 label,
                 cs.ff1_id.unwrap_or(0),

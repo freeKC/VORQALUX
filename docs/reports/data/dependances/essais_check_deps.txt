@@ -1,0 +1,45 @@
+Essais de tools/check_deps.py sur des workspaces simulés (TEST)
+
+# A. État présent simplifié (paquet de apps/desktop nommé vorqalux-tx)
+OK    A1 apps/desktop retenue comme racine DEP-1
+OK    A2 4 violations DEP-1
+OK    A3 violations de l'application : sortie du périmètre MIG-1b, levée OUVERT
+OK    A4 --strict --regles DEP-1,DEP-2 rend 1
+OK    A5 motif propre à vq-ffi → vq-fast (Ff1Realtime, pas crates/rx/src/ff1.rs)
+OK    A6 motif de vq-rx → vq-fast cite crates/rx/src/ff1.rs
+OK    A7 DEP-4 : 3 violations de l'application, levée OUVERT
+
+# B. Après MIG-1b seul (paquet renommé, façade vorqalux-tx → vq-sched)
+OK    B1 apps/desktop écartée des racines DEP-1
+OK    B2 façade crates/tx retenue
+OK    B3 violations DEP-1 : façade et vq-sched → vq-fast, vq-phy
+OK    B4 --strict --regles DEP-1,DEP-2 rend 1 (MIG-4 et MIG-5 pas faits)
+
+# C. Après MIG-1b, MIG-4 et MIG-5 (vq-sched sans vq-fast ni vq-phy)
+OK    C1 DEP-1 conforme
+OK    C2 --strict --regles DEP-1,DEP-2 rend 0 (commande prévue pour MIG-6)
+OK    C3 les arêtes de l'application relèvent de DEP-4 (3 violations, OUVERT)
+OK    C4 --strict (toutes règles) rend 1 à cause de DEP-4
+
+# D. Façade vorqalux-tx qui dépend de vq-rx
+OK    D1 violation vorqalux-tx → vq-rx signalée
+OK    D2 --strict --regles DEP-1,DEP-2 rend 1
+
+# E. Nettoyage des sources (DEP-3) sur un extrait construit à la main
+OK    E1 une seule ligne en violation, la ligne 8 (code réel)
+OK    E2 deux lignes exclues comme test (module en ligne, module externe autre.rs)
+
+# F. Validation de --regles
+OK    F --regles '' rend 2
+OK    F --regles ' , ' rend 2
+OK    F --regles 'DEP-5' rend 2
+OK    F --regles 'DEP-9' rend 2
+OK    F --regles 'DEP-2,DEP-5' rend 0
+OK    F --regles 'DEP-1' rend 0
+
+# G. cargo tree : refus hors racine du dépôt, relecture tous séparateurs
+OK    G1 --cargo-tree refusé hors dépôt git (code 2, cargo non lancé)
+OK    G2 relecture avec barres inverses : arêtes identiques, en-tête relu
+OK    G2 relecture avec barres obliques : arêtes identiques, en-tête relu
+
+Bilan : 28 / 28 contrôles passés

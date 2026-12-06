@@ -1,0 +1,38 @@
+# Plan de la séance G — généré par lab/tools/seanceG/plan_g.py --write, NE PAS ÉDITER À LA MAIN.
+# Source : docs/reports/ARCHITECTURES_plan.md, révision après C0, R-2 (groupes, priorités), R-5 (lignes) et R-9 (D4 : GC-E1 à 19 s).
+# Lu par lab/tools/lab-run.sh --step <étape> (VQ_PLAN). Volumes CALCULÉS (luminance 8 bits), pas mesurés :
+# frames = ⌈secondes × 30⌉ + 2 ; gib = largeur × hauteur × frames / 2³⁰ (volume d'UNE prise).
+# Colonne campaign « ff1h:program=…,hold=…,file=… » : prise filmée sur l'ÉMISSION CONTINUE en cours (le « + »
+# devient la virgule de --program) ; lab-run.sh refuse (code 29) sans émission vivante dont le programme, la
+# tenue et le fichier concordent ; l'émetteur n'est jamais relancé par une prise. « ff1:code=… » : témoin FF1
+# à un code, émetteur relancé à chaque prise (--ff1, après l'arrêt de l'émission continue).
+# Toutes les prises : 30 i/s, plage AE (30, 30), cadence de capture ≥ cadence d'états (20 états/s à la tenue 6),
+# --distance-cm consignée, à la main. Fichiers gC_512k.bin et gA_12m.bin (noms provisoires) dans le dossier de
+# séance ; SHA-256 au registre_G.json.
+step	priority	campaign	screen	size	fps	frame_duration_ns	exposure	chroma	seconds	tour_s	frames	gib	repetitions	repetitions_s1	description
+A-reglage	1	seance1/photometrie_ecranA.json	A	1920x1080	30	-	S	false	2.0	10.10	62	0.12	1	1	réglage : verrouillage, ISO de séance (2 s) ; séance G : AVANT toute émission continue, facultatif (sinon pose de C0 : --set EXPOSURE_US=8000 --set ISO=110)
+# groupe 1 (émission G-C) : GC-E4 GC-E1 ; 5.91 Gio (≤ 7.90)
+GC-E4	1	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	1280x720	30	-	S	false	58.0	-	1742	1.50	1	1	séance G, G-C, E4 : 1280×720 à 30 i/s, de près, 0,93 à 0,97 éq. 4K (porte d'interprétation)
+GC-E1	1	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	3840x2160	30	-	S	false	19.0	-	572	4.42	1	1	séance G, G-C, E1 : 3840×2160 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+# groupe 2 (émission G-C) : GC-E3 GC-E5p GC-E5 ; 5.23 Gio (≤ 7.90)
+GC-E3	1	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	1920x1080	30	-	S	false	58.0	-	1742	3.36	1	1	séance G, G-C, E3 : 1920×1080 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+GC-E5p	2	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	640x360	30	-	S	false	58.0	-	1742	0.37	1	1	séance G, G-C, E5' : 640×360 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+GC-E5	2	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	1280x720	30	-	S	false	58.0	-	1742	1.50	1	1	séance G, G-C, E5 : 1280×720 à 30 i/s, double distance, 0,465 à 0,485 éq. 4K
+# groupe 3 (émission G-C) : GC-E2 GC-E6 ; 2.20 Gio (≤ 7.90)
+GC-E2	2	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	2560x1440	30	-	S	false	20.0	-	602	2.07	1	1	séance G, G-C, E2 : 2560×1440 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+GC-E6	3	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	640x360	30	-	S	false	20.0	-	602	0.13	1	1	séance G, G-C, E6 : 640×360 à 30 i/s, double distance (point négatif prédit)
+# groupe 4 (émission G-A) : GA-E1 GA-E3 GA-E4 ; 6.68 Gio (≤ 7.90)
+GA-E1	1	ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin	A	3840x2160	30	-	S	false	13.0	-	392	3.03	1	1	séance G, G-A, E1 : 3840×2160 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+GA-E3	1	ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin	A	1920x1080	30	-	S	false	54.0	-	1622	3.13	1	1	séance G, G-A, E3 : 1920×1080 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+GA-E4	3	ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin	A	1280x720	30	-	S	false	20.0	-	602	0.52	1	1	séance G, G-A, E4 : 1280×720 à 30 i/s, de près (point négatif prédit)
+# groupe 5 (seconde émission G-A (réplication)) : GA-E1b GA-E3b ; 6.16 Gio (≤ 7.90)
+GA-E1b	3	ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin	A	3840x2160	30	-	S	false	13.0	-	392	3.03	1	1	séance G, seconde émission (réplication), G-A, E1 : 3840×2160 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+GA-E3b	3	ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin	A	1920x1080	30	-	S	false	54.0	-	1622	3.13	1	1	séance G, seconde émission (réplication), G-A, E3 : 1920×1080 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+# groupe 6 (témoin FF1 à un code (émetteur relancé à chaque prise, --ff1)) : GT-r3 GT-t0 ; 4.19 Gio (≤ 7.90)
+GT-r3	3	ff1:code=3,hold=6,file=gA_12m.bin	A	3840x2160	30	-	S	false	13.0	-	392	3.03	1	1	séance G, témoin de contrôle : FF1 code 3, tenue 6, 3840×2160 à 30 i/s, de près
+GT-t0	3	ff1:code=0,hold=6,file=gA_12m.bin	A	1920x1080	30	-	S	false	20.0	-	602	1.16	1	1	séance G, témoin de contrôle : FF1 code 0, tenue 6, 1920×1080 à 30 i/s, de près
+# groupe 7 (seconde émission G-C (réplication)) : GC-E1b GC-E3b ; 7.78 Gio (≤ 7.90)
+GC-E1b	3	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	3840x2160	30	-	S	false	19.0	-	572	4.42	1	1	séance G, seconde émission (réplication), G-C, E1 : 3840×2160 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+GC-E3b	3	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	1920x1080	30	-	S	false	58.0	-	1742	3.36	1	1	séance G, seconde émission (réplication), G-C, E3 : 1920×1080 à 30 i/s, de près, 0,93 à 0,97 éq. 4K
+# groupe 8 (seconde émission G-C (réplication)) : GC-E4b ; 1.50 Gio (≤ 7.90)
+GC-E4b	3	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	1280x720	30	-	S	false	58.0	-	1742	1.50	1	1	séance G, seconde émission (réplication), G-C, E4 : 1280×720 à 30 i/s, de près, 0,93 à 0,97 éq. 4K (porte d'interprétation)

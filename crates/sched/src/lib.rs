@@ -39,8 +39,9 @@ pub use broadcast::{
 };
 pub use error::{SchedError, TxError};
 pub use fast::{
-    BlockSpec, FastCarousel, FastConfig, FastParams, FastProgram, Ff1StateProducer, ProducedState,
-    SymbolGroup, TypeShape, CATCHUP_ESI_BASE, DEFAULT_EPSILON_PPM, DEFAULT_FAST_WINDOW,
+    BlockSpec, CriterionEPrediction, CriterionERatio, FastCarousel, FastConfig, FastParams,
+    FastProgram, Ff1StateProducer, ProducedState, SymbolGroup, TypeShape, CATCHUP_ESI_BASE,
+    CRITERION_E_ARRIVALS, CRITERION_E_LIMIT, DEFAULT_EPSILON_PPM, DEFAULT_FAST_WINDOW,
     MAX_CATCHUP_PERMILLE, MAX_FAST_TYPES, MAX_FAST_WINDOW, MAX_FAST_WINDOW_MULTI,
 };
 pub use pipeline::{FramePipeline, PipelineEvent};

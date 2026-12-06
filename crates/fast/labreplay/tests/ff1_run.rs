@@ -813,3 +813,404 @@ fn mixed_session_is_replayed_type_by_type() {
     assert!(fd["compared"].as_u64().unwrap() >= 20, "{v}");
     assert_eq!(fd["compared"], fd["identical"], "{v}");
 }
+
+/// `fast-decode` avec l'égaliseur à voisinage du produit (`--neighbor-eq`).
+fn fast_decode_eq(dir: &Path, cap: &Path, out: &str) -> PathBuf {
+    let o = Command::new(main_bin("vorqalux"))
+        .current_dir(dir)
+        .args([
+            "fast-decode",
+            "--capture",
+            cap.to_str().unwrap(),
+            "--out",
+            out,
+            "--progress-every",
+            "0",
+            "--neighbor-eq",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        matches!(o.status.code(), Some(0 | 2)),
+        "fast-decode --neighbor-eq : {:?} {}",
+        o.status.code(),
+        String::from_utf8_lossy(&o.stderr)
+    );
+    dir.join(out).join("rapport")
+}
+
+/// Première ligne (en-tête) d'un CSV.
+fn header(path: &Path) -> String {
+    std::fs::read_to_string(path)
+        .unwrap()
+        .lines()
+        .next()
+        .unwrap()
+        .to_string()
+}
+
+/// `--neighbor-eq` (décision D1 du registre de G), SIMULATION à types mêlés avec flou (caméra
+/// synthétique, flou 1,2 px) :
+/// - (i) sans l'option, aucune colonne ni champ `egaliseur` (sorties d'avant l'option) ;
+/// - (ii) avec l'option, le rejeu (égaliseur du produit avant l'étalonnage) concorde bloc à bloc
+///   avec le récepteur du produit configuré comme `fast-decode --neighbor-eq` (dans l'outil et
+///   contre `fast-decode --neighbor-eq` lui-même) : le décodage reste exact ; la GMI ne baisse
+///   pas pour les types denses (cellule de 2 px) ; la GMI sans égaliseur publiée à côté est
+///   exactement celle d'un passage sans l'option ; les mêmes états sont évalués.
+#[test]
+fn neighbor_eq_replays_the_equalized_chain_of_a_mixed_session() {
+    let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let w = Work::new("egaliseur");
+    let file = source(&w.0, "source.bin", 150_000, 13);
+    emit_program(&w.0, &file, "c2:1x8,c2:3x4,c4:0x4", 40);
+    let cap = synth_capture(&w.0, 2, &["--blur", "1.2"]);
+    // Sans l'option.
+    let (code, v0) = ff1_run(&w.0, "diag_brut", &cap, &file, &["--codes", "affiche"]);
+    assert!(matches!(code, 0 | 6), "{v0}");
+    assert!(v0.get("egaliseur").is_none(), "{v0}");
+    assert!(v0.get("neighbor_eq").is_none(), "{v0}");
+    for f in ["types_rejeu.csv", "gmi.csv", "blocks.csv", "states.csv"] {
+        let h = header(&w.0.join("diag_brut").join(f));
+        assert!(!h.contains("egaliseur"), "{f} : {h}");
+    }
+    // Avec l'option, comparée à fast-decode --neighbor-eq.
+    let rapport = fast_decode_eq(&w.0, &cap, "dec_eq");
+    let (code, v) = ff1_run(
+        &w.0,
+        "diag_eq",
+        &cap,
+        &file,
+        &[
+            "--codes",
+            "affiche",
+            "--neighbor-eq",
+            "--fast-decode",
+            rapport.to_str().unwrap(),
+        ],
+    );
+    assert!(matches!(code, 0 | 6), "{v}");
+    assert_eq!(v["egaliseur"], "oui", "{v}");
+    assert!(
+        v["neighbor_eq"]["states_equalized"].as_u64().unwrap() >= 20,
+        "{v}"
+    );
+    assert!(v["agreement"]["states"].as_u64().unwrap() >= 20, "{v}");
+    assert_eq!(v["agreement"]["states_disagree"], 0, "{v}");
+    assert_eq!(v["agreement"]["product_wrong_payload"], 0, "{v}");
+    let fd = &v["fast_decode"];
+    assert_eq!(fd["neighbor_eq"], true, "{v}");
+    assert!(fd["compared"].as_u64().unwrap() >= 20, "{v}");
+    assert_eq!(fd["compared"], fd["identical"], "{v}");
+    assert_eq!(v["states_evaluated"], v0["states_evaluated"], "{v} / {v0}");
+    // Colonne egaliseur partout où la chaîne compte.
+    for f in [
+        "types_rejeu.csv",
+        "gmi.csv",
+        "blocks.csv",
+        "ff1_blocks.csv",
+        "states.csv",
+        "produit_rejeu.csv",
+        "state_codes.csv",
+        "state_obs.csv",
+        "zones.csv",
+        "zones_etats.csv",
+    ] {
+        let h = header(&w.0.join("diag_eq").join(f));
+        assert!(h.ends_with(",egaliseur"), "{f} : {h}");
+        for r in csv(&w.0.join("diag_eq").join(f)) {
+            assert_eq!(r["egaliseur"], "oui", "{f} : {r:?}");
+        }
+    }
+    let brut = csv(&w.0.join("diag_brut/types_rejeu.csv"));
+    let eq = csv(&w.0.join("diag_eq/types_rejeu.csv"));
+    assert_eq!(brut.len(), 3);
+    assert_eq!(eq.len(), 3);
+    let mut gain = false;
+    for (b, e) in brut.iter().zip(&eq) {
+        assert_eq!(b["type"], e["type"]);
+        assert_eq!(b["etats_evalues"], e["etats_evalues"], "{e:?}");
+        assert_eq!(b["cellules_gmi"], e["cellules_gmi"], "{e:?}");
+        // GMI sans égaliseur = celle du passage sans l'option, au chiffre près.
+        assert_eq!(b["gmi_bits"], e["gmi_sans_egaliseur_bits"], "{b:?} / {e:?}");
+        // Décodage exact : produit = rejeu réel = rejeu coset.
+        assert_eq!(e["produit_decodes"], e["reel_corrects"], "{e:?}");
+        assert_eq!(e["produit_decodes"], e["coset_corrects"], "{e:?}");
+        let (gb, ge): (f64, f64) = (
+            b["gmi_bits"].parse().unwrap(),
+            e["gmi_bits"].parse().unwrap(),
+        );
+        if e["type"].starts_with("c2:") {
+            assert!(
+                ge >= gb,
+                "type dense {} : GMI {ge} avec égaliseur < {gb} sans",
+                e["type"]
+            );
+            gain |= ge > gb;
+        }
+    }
+    assert!(
+        gain,
+        "flou 1,2 px : gain de GMI attendu sur un type dense au moins"
+    );
+    let summary = std::fs::read_to_string(w.0.join("diag_eq/summary.txt")).unwrap();
+    assert!(
+        summary.contains("égaliseur à voisinage : ACTIVÉ"),
+        "{summary}"
+    );
+}
+
+/// Dossier hors écran `to` (format de `vorqalux-tx --offscreen`, relu par `fast-synth
+/// --emitted`) qui MONTRE les images de `from` dans l'ordre `order` : `(rang source, masqué)` ;
+/// masqué : les deux bandeaux de l'image recouverts d'un gris uniforme (bandeau illisible).
+/// Index réécrit (rang, décalage, SHA-256 de l'image montrée) ; compteur, type et composition
+/// gardés de l'état source.
+fn reorder_offscreen(from: &Path, to: &Path, order: &[(usize, bool)]) {
+    let (w, h) = (1280usize, 800usize);
+    let layout = vq_fast::FrameLayout::with_module(
+        w as u32,
+        h as u32,
+        8,
+        vq_fast::HeaderPlacement::Anchored,
+    )
+    .expect("géométrie du petit format");
+    let raw = std::fs::read(from.join("states.raw")).unwrap();
+    let index: Vec<serde_json::Value> = std::fs::read_to_string(from.join("states.jsonl"))
+        .unwrap()
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    std::fs::create_dir_all(to).unwrap();
+    std::fs::copy(from.join("summary.json"), to.join("summary.json")).unwrap();
+    let (mut out_raw, mut out_index) = (Vec::new(), String::new());
+    for (i, &(src, masked)) in order.iter().enumerate() {
+        let e = &index[src];
+        let off = e["offset"].as_u64().unwrap() as usize;
+        let mut img = raw[off..off + w * h].to_vec();
+        if masked {
+            for r in &layout.header {
+                for y in r.y0..r.y1 {
+                    let row = y as usize * w;
+                    img[row + r.x0 as usize..row + r.x1 as usize].fill(128);
+                }
+            }
+        }
+        let mut v = e.clone();
+        v["seq"] = serde_json::json!(i);
+        v["offset"] = serde_json::json!(out_raw.len());
+        v["sha256"] = serde_json::json!(vq_content::sha256(&img)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>());
+        out_raw.extend_from_slice(&img);
+        out_index.push_str(&serde_json::to_string(&v).unwrap());
+        out_index.push('\n');
+    }
+    std::fs::write(to.join("states.raw"), out_raw).unwrap();
+    std::fs::write(to.join("states.jsonl"), out_index).unwrap();
+}
+
+/// `--neighbor-eq`, branches de la fenêtre de l'égaliseur (relecture du lot G0-bis, constat 2),
+/// SIMULATION à types mêlés (caméra synthétique du produit, flou 1,2 px) sur un dossier hors
+/// écran réordonné :
+/// - DEUX ÉPOQUES : rangs 0 à 39 de l'émission, puis de nouveau 0 à 23 (le compteur recule de
+///   plus de 16 : nouvelle époque, décodeur neuf du produit ; le rejeu remet son égaliseur à
+///   zéro) ;
+/// - états lus sous une MAUVAISE IDENTITÉ : à deux rangs `p` de la cellule de 2 px, l'image
+///   montrée est celle de `p + 64` (même type, période 16 ; même règle temporelle, modulo 64)
+///   aux bandeaux masqués ; le front prédit `p`, l'accord des références tombe sous 75 % : le
+///   produit retire l'état de la fenêtre de son égaliseur, le rejeu aussi.
+///
+/// Le rejeu doit rester l'image exacte du produit (0 désaccord, `fast-decode --neighbor-eq`
+/// identique état par état) avec au moins un état retiré de la fenêtre et au moins deux
+/// époques ; sans le retrait ou sans la remise à zéro dans le rejeu, des états divergent.
+#[test]
+fn neighbor_eq_window_discard_and_epoch_reset_match_the_product() {
+    let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let w = Work::new("egaliseur_fenetre");
+    let file = source(&w.0, "source.bin", 150_000, 17);
+    emit_program(&w.0, &file, "c2:1x8,c2:3x4,c4:0x4", 112);
+    let index: Vec<serde_json::Value> = std::fs::read_to_string(w.0.join("tx/states.jsonl"))
+        .unwrap()
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(index.len(), 112);
+    // Deux rangs non voisins de la cellule de 2 px, de même type que leur rang + 64, APRÈS la
+    // première période (sinon la table des types du front ne connaît pas encore leur type et
+    // l'état n'est pas démodulé).
+    let mut bad: Vec<usize> = Vec::new();
+    for p in 20..36usize {
+        let same =
+            index[p]["cell"] == index[p + 64]["cell"] && index[p]["code"] == index[p + 64]["code"];
+        if index[p]["cell"] == 2 && same && bad.last().is_none_or(|&b| p > b + 1) {
+            bad.push(p);
+        }
+        if bad.len() == 2 {
+            break;
+        }
+    }
+    assert_eq!(bad.len(), 2, "rangs de 2 px : {bad:?}");
+    let mut order: Vec<(usize, bool)> = (0..40)
+        .map(|s| {
+            if bad.contains(&s) {
+                (s + 64, true)
+            } else {
+                (s, false)
+            }
+        })
+        .collect();
+    order.extend((0..24).map(|s| (s, false)));
+    reorder_offscreen(&w.0.join("tx"), &w.0.join("tx2"), &order);
+    let o = Command::new(main_bin("vorqalux"))
+        .current_dir(&w.0)
+        .args([
+            "fast-synth",
+            "--capture",
+            "cap",
+            "--emitted",
+            "tx2",
+            "--sensor",
+            "1408x880",
+            "--yaw",
+            "2",
+            "--pitch",
+            "-1.5",
+            "--seed",
+            "3",
+            "--json",
+            "--blur",
+            "1.2",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        o.status.success(),
+        "fast-synth : {}",
+        String::from_utf8_lossy(&o.stderr)
+    );
+    let cap = w.0.join("cap");
+    let rapport = fast_decode_eq(&w.0, &cap, "dec_eq");
+    let (code, v) = ff1_run(
+        &w.0,
+        "diag_eq",
+        &cap,
+        &file,
+        &[
+            "--codes",
+            "affiche",
+            "--neighbor-eq",
+            "--fast-decode",
+            rapport.to_str().unwrap(),
+        ],
+    );
+    assert!(matches!(code, 0 | 6), "{v}");
+    assert_eq!(v["agreement"]["states_disagree"], 0, "{v}");
+    assert_eq!(v["agreement"]["calib_diff"], 0, "{v}");
+    let fd = &v["fast_decode"];
+    assert_eq!(fd["neighbor_eq"], true, "{v}");
+    // Comparaison par compteur : les 24 états de la seconde époque reprennent des compteurs de la
+    // première.
+    assert!(fd["compared"].as_u64().unwrap() >= 30, "{v}");
+    assert_eq!(fd["compared"], fd["identical"], "{v}");
+    assert!(
+        v["neighbor_eq"]["states_discarded_from_window"]
+            .as_u64()
+            .unwrap()
+            >= 1,
+        "aucun état retiré de la fenêtre de l'égaliseur : {v}"
+    );
+    // Deux époques au moins parmi les états comparés.
+    let epochs: std::collections::BTreeSet<String> = csv(&w.0.join("diag_eq/produit_rejeu.csv"))
+        .into_iter()
+        .filter(|r| r["compare"] == "1")
+        .map(|r| r["epoque"].clone())
+        .collect();
+    assert!(epochs.len() >= 2, "époques comparées : {epochs:?}");
+    // GMI sur les cellules codées publiée avec l'option (clause (a), registre de G).
+    for r in csv(&w.0.join("diag_eq/types_rejeu.csv")) {
+        let g: f64 = r["gmi_cellules_codees_bits"].parse().unwrap();
+        let n: u64 = r["cellules_codees_gmi"].parse().unwrap();
+        let ng: u64 = r["cellules_gmi"].parse().unwrap();
+        assert!(g.is_finite() && n > 0 && n < ng, "{r:?}");
+        assert_eq!(r["egaliseur"], "oui", "{r:?}");
+    }
+}
+
+/// `--neighbor-eq` là où l'égaliseur ne s'applique pas, de façon documentée : refusée par
+/// `ff1-edge` (qui mesure l'égaliseur du produit par sa variante `isi-produit+produit`) et par
+/// les autres sous-commandes (option inconnue) ; les étalonnages oracle restent refusés avec
+/// l'option. Sur une caméra identité (signal parfait), l'option est sans effet sur le décodage :
+/// tous les blocs décodés, produit = rejeu, GMI ≈ 1.
+#[test]
+fn neighbor_eq_is_refused_or_without_effect_where_it_does_not_apply() {
+    let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let w = Work::new("egaliseur_hors");
+    let file = source(&w.0, "source.bin", 150_000, 15);
+    emit(&w.0, &file, 1, 24);
+    let cap = identity_capture(&w.0);
+    let refused = |args: &[&str]| -> String {
+        let o = Command::new(env!("CARGO_BIN_EXE_ff1-labreplay"))
+            .current_dir(&w.0)
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(o.status.code(), Some(1), "{args:?}");
+        String::from_utf8_lossy(&o.stderr).into_owned()
+    };
+    let base = [
+        "--capture",
+        cap.to_str().unwrap(),
+        "--file",
+        file.to_str().unwrap(),
+        "--txlog",
+        "tx_txlog.jsonl",
+        "--out",
+        "refus",
+    ];
+    let edge: Vec<&str> = ["ff1-edge"]
+        .iter()
+        .chain(&base)
+        .chain(&["--neighbor-eq"])
+        .copied()
+        .collect();
+    let e = refused(&edge);
+    assert!(e.contains("option de ff1-run seulement"), "{e}");
+    assert!(e.contains("isi-produit+produit"), "{e}");
+    let e = refused(&["run", "--neighbor-eq"]);
+    assert!(e.contains("option inconnue --neighbor-eq"), "{e}");
+    let oracle: Vec<&str> = ["ff1-run"]
+        .iter()
+        .chain(&base)
+        .chain(&["--neighbor-eq", "--calibs", "o-hist"])
+        .copied()
+        .collect();
+    let e = refused(&oracle);
+    assert!(e.contains("oracle"), "{e}");
+    assert!(!w.0.join("refus/verdict.json").exists());
+    // Caméra identité : sans effet sur le décodage.
+    let (code, v) = ff1_run(
+        &w.0,
+        "diag",
+        &cap,
+        &file,
+        &[
+            "--tx-states",
+            "tx/states.jsonl",
+            "--codes",
+            "affiche",
+            "--neighbor-eq",
+        ],
+    );
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["egaliseur"], "oui", "{v}");
+    assert_eq!(v["agreement"]["states_disagree"], 0, "{v}");
+    for r in csv(&w.0.join("diag/types_rejeu.csv")) {
+        assert_eq!(r["blocs_affiches"], r["produit_decodes"], "{r:?}");
+        assert_eq!(r["blocs_affiches"], r["coset_corrects"], "{r:?}");
+        let g: f64 = r["gmi_bits"].parse().unwrap();
+        let g0: f64 = r["gmi_sans_egaliseur_bits"].parse().unwrap();
+        assert!(g > 0.99 && g0 > 0.99, "{r:?}");
+    }
+}

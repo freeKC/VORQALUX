@@ -52,16 +52,33 @@ Labels are those of the reports: **MESURE** (real screen filmed by a real phone)
 no optical channel), **NOT RUN** (not done). Hardware: one Windows laptop screen
 (3200 × 2000, 120 Hz) and one Samsung Galaxy S24+.
 
-| What | Result | Label | Report |
-|---|---|---|---|
-| Profile P0, first physical transfer of a 1 MiB file | File rebuilt on the phone, SHA-256 identical; average useful rate between 11.6 and 15.1 KiB/s (exact duration not traced) | MESURE | [M3_physique_essai1.md](docs/reports/M3_physique_essai1.md) |
-| Profile P0, 4 MiB transfer interrupted and resumed | SHA-256 identical after a forced stop and a resume, no verified chunk lost; low rate, causes analysed in the report | MESURE | [M3_physique_essai2.md](docs/reports/M3_physique_essai2.md) |
-| Profile FF1, four filmed bursts (24 to 30 MiB files), decoded **offline on the PC** | 4 of 4 files rebuilt, SHA-256 identical; 1,303.5 KiB/s useful at the chosen setting (code 3, rate 2/3, hold 8); 1,745.4 KiB/s at an experimental hold of 6; one run per setting, no statistics | MESURE | [FF1_seanceB.md](docs/reports/FF1_seanceB.md) |
-| Profile FF1, short session, phone held by hand, decoded offline | 1080p capture rebuilds a 24 MiB file at code 0 (857.3 KiB/s file rate); 4K capture at code 3 (1,631.1 KiB/s); two different signals, two separate takes | MESURE | [C0_calage.md](docs/reports/C0_calage.md) |
-| FF1 receiver compute budget on the phone (26 real 4K images replayed, camera off: not a reception) | Holds the nominal rate (4K, 30 images/s, 20 states/s (hold 6, experimental), code 3) with 4 front-end threads over 4 runs of 60 s; the phone throttles after 2 to 3 minutes; margin between ×1.25 and ×1.5 | TEST | [FF1_L8_banc_S24.md](docs/reports/FF1_L8_banc_S24.md) |
-| Logical transport of 100 GiB with 10 % independent packet loss | SHA-256 identical (no optical channel) | SIMULATION | [T09_logical_100GiB.md](docs/reports/T09_logical_100GiB.md) |
-| FF1-H mixed-type session: one sender, five synthetic receivers from 4K down to 640 × 360 | Program G-C: each of the five synthetic receivers rebuilds the file; no physical measurement | SIMULATION | [FF1_A5_types_meles.md](docs/reports/FF1_A5_types_meles.md) |
-| Two real receivers filming the same emission | Never attempted | NOT RUN | [MULTIRECEPTEURS_preuves.md](docs/reports/MULTIRECEPTEURS_preuves.md) |
+### Measured: real screen filmed by a real phone (label MESURE)
+
+| What | Result | Report |
+|---|---|---|
+| Profile P0, first physical transfer of a 1 MiB file | File rebuilt on the phone, SHA-256 identical; average useful rate between 11.6 and 15.1 KiB/s (exact duration not traced) | [M3_physique_essai1.md](docs/reports/M3_physique_essai1.md) |
+| Profile P0, 4 MiB transfer interrupted and resumed | SHA-256 identical after a forced stop and a resume, no verified chunk lost; low rate, causes analysed in the report | [M3_physique_essai2.md](docs/reports/M3_physique_essai2.md) |
+| Profile FF1, four filmed bursts (24 to 30 MiB files), decoded **offline on the PC** | 4 of 4 files rebuilt, SHA-256 identical; 1,303.5 KiB/s useful at the chosen setting (code 3, rate 2/3, hold 8); 1,745.4 KiB/s at an experimental hold of 6; one run per setting, no statistics | [FF1_seanceB.md](docs/reports/FF1_seanceB.md) |
+| Profile FF1, short session, phone held by hand, decoded offline | 1080p capture rebuilds a 24 MiB file at code 0 (857.3 KiB/s file rate); 4K capture at code 3 (1,631.1 KiB/s); two different signals, two separate takes | [C0_calage.md](docs/reports/C0_calage.md) |
+
+### Software test on the phone, camera off: not a reception (label TEST)
+
+| What | Result | Report |
+|---|---|---|
+| FF1 receiver compute budget on the phone (26 real 4K images replayed, camera off: not a reception) | Holds the nominal rate (4K, 30 images/s, 20 states/s (hold 6, experimental), code 3) with 4 front-end threads over 4 runs of 60 s; the phone throttles after 2 to 3 minutes; margin between ×1.25 and ×1.5 | [FF1_L8_banc_S24.md](docs/reports/FF1_L8_banc_S24.md) |
+
+### Simulations: no optical channel (label SIMULATION)
+
+| What | Result | Report |
+|---|---|---|
+| Logical transport of 100 GiB with 10 % independent packet loss | SHA-256 identical (no optical channel) | [T09_logical_100GiB.md](docs/reports/T09_logical_100GiB.md) |
+| FF1-H mixed-type session: one sender, five synthetic receivers from 4K down to 640 × 360 | Program G-C: each of the five synthetic receivers rebuilds the file; no physical measurement | [FF1_A5_types_meles.md](docs/reports/FF1_A5_types_meles.md) |
+
+### Not run (label NOT RUN)
+
+| What | Result | Report |
+|---|---|---|
+| Two real receivers filming the same emission | Never attempted | [MULTIRECEPTEURS_preuves.md](docs/reports/MULTIRECEPTEURS_preuves.md) |
 
 KiB = 1,024 bytes. The full status matrix is in [docs/MATRIX.md](docs/MATRIX.md); the
 qualification plan (expected results, not obtained results) is in [BENCHMARK.md](BENCHMARK.md)

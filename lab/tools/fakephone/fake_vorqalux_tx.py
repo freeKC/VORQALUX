@@ -35,6 +35,20 @@ est refusé (code 1). Environnement :
   FAKE_TX_STOPFILE         fichier dont l'apparition arrête l'émetteur sans journal de fin (les tests
                            arrêtent ainsi un émetteur orphelin) ; arrêt aussi si le dossier du journal
                            disparaît
+
+Émission CONTINUE de la séance G (lab/tools/seanceG/emission.py, lancée détachée par powershell
+Start-Process) : `send F --profile fast --program "c2:3x4,c2:2x3,…" --hold 6 --loop [--duration S]`
+(session à types mêlés, révision FF1-H : objet `program` dans start.emission, `type_index`, `cell`,
+`code` dans chaque ligne state selon la table T ; `--program` avec `--code` ou `--cell` refusé, code
+2 ; sans --duration : jusqu'à l'arrêt). Compteur initial TIRÉ AU HASARD (comme le produit) : une
+relance donne une autre ligne start. Environnement de plus :
+  FAKE_VQTX_CLOSEFILE      fichier dont l'apparition arrête l'émetteur PROPREMENT (doublure de
+                           WM_CLOSE / Échap : ligne end « Échap ou fermeture de la fenêtre », journal
+                           vidé, bilan --report, code 0)
+  FAKE_VQTX_CRASHFILE      fichier dont l'apparition tue l'émetteur (code 3, tampon perdu, aucune
+                           ligne end) : émetteur mort en pleine prise
+  FAKE_VQTX_HZ             rafraîchissement de l'écran simulé (défaut 120) : ligne start (refresh_hz,
+                           nominal_states_per_s) et calendrier des états ; 60 : écran passé à 60 Hz
 """
 import ctypes
 import hashlib
@@ -44,7 +58,7 @@ import sys
 import time
 
 VERSION = "vorqalux-tx 0.0.0-faux"
-HZ = 120.0
+HZ = float(os.environ.get("FAKE_VQTX_HZ") or 120.0)   # FAKE_VQTX_HZ : écran à un autre rafraîchissement
 
 
 def qpc_ns():
@@ -79,6 +93,38 @@ def parse(argv):
     return opts, pos
 
 
+CELLS = (2, 3, 4, 6, 8, 12)
+# m et blocs par état d'un type, par cellule (ordre de grandeur des capacités réelles à M = 20 sur
+# 3200 × 2000 ; le FAUX émetteur ne les calcule pas).
+FAKE_M = {2: 6, 3: 6, 4: 6, 6: 5, 8: 3, 12: 3}
+FAKE_BLOCKS = {2: 59, 3: 26, 4: 14, 6: 6, 8: 3, 12: 1}
+
+
+def parse_program(text):
+    """« c2:3x4,c2:2x3 » → ([(cellule, code, nombre)], table T) ; ValueError si mal formé. Table T :
+    répartition régulière des résidus (le FAUX émetteur n'applique pas la règle du § 1.2)."""
+    types = []
+    for e in text.split(","):
+        e = e.strip()
+        cell, rest = e[1:].split(":")
+        code, n = rest.split("x")
+        cell, code, n = int(cell), int(code), int(n)
+        if not e.startswith("c") or cell not in CELLS or not 0 <= code <= 3 or n < 1:
+            raise ValueError(f"entrée invalide « {e} »")
+        if any((c, k) == (cell, code) for c, k, _ in types):
+            raise ValueError(f"type répété « {e} »")
+        types.append((cell, code, n))
+    p = sum(n for _, _, n in types)
+    if p not in (16, 32, 64) or len(types) > 6:
+        raise ValueError(f"période {p} ∉ {{16, 32, 64}} ou plus de 6 types")
+    slots, given = [], [0] * len(types)
+    for r in range(p):
+        t = max(range(len(types)), key=lambda i: (types[i][2] * (r + 1) / p - given[i], -i))
+        given[t] += 1
+        slots.append(t)
+    return types, slots
+
+
 def send(argv):
     opts, pos = parse(argv)
     if opts.get("profile") != "fast":
@@ -87,9 +133,20 @@ def send(argv):
     if opts.get("offscreen"):
         print("faux vorqalux-tx : --offscreen non simulé (utiliser le vrai binaire, sans fenêtre)", file=sys.stderr)
         return 2
+    program = None
+    if opts.get("program") is not None:
+        if opts.get("code") is not None or opts.get("cell") is not None or opts.get("single-pass"):
+            print("erreur : --program s'exclut avec --code, --cell et --single-pass", file=sys.stderr)
+            return 2
+        try:
+            program = parse_program(opts["program"])
+        except (ValueError, IndexError) as e:
+            print(f"erreur : --program : {e}", file=sys.stderr)
+            return 2
     try:
         code, hold = int(opts.get("code", 1)), int(opts.get("hold", 8))
-        duration = float(opts["duration"])
+        # Session continue (séance G) : sans --duration avec --loop, jusqu'à l'arrêt (borne de 2 h).
+        duration = float(opts["duration"]) if (opts.get("duration") is not None or not opts.get("loop")) else 7200.0
         display = int(opts["display"])
     except (KeyError, ValueError) as e:
         print(f"erreur : options du faux émetteur : {e}", file=sys.stderr)
@@ -154,6 +211,17 @@ def send(argv):
                            "width": 3200},
                 "initial_counter": 1000, "k": 1025, "render_threads": 8, "rho": 0.0, "single_pass": False,
                 "tag": sha[:16], "window": 128, "windows": 1}
+    counter0 = 1000
+    if program is not None:
+        # Session mêlée (révision FF1-H) : compteur initial tiré au hasard, objet program comme le produit.
+        counter0 = int.from_bytes(os.urandom(4), "little")
+        types, slots = program
+        emission.update({"initial_counter": counter0, "quota_symbols_per_chunk_pass": 1130,
+                         "program": {"text": ",".join(f"c{c}:{k}x{n}" for c, k, n in types), "flags": 2,
+                                     "p": len(slots), "slots": slots, "most_robust": len(types) - 1,
+                                     "types": [{"cell": c, "code": k, "count": n, "m": FAKE_M[c], "blocks": FAKE_BLOCKS[c],
+                                                "data_symbols": FAKE_BLOCKS[c] * FAKE_M[c]} for c, k, n in types]}})
+        emission["format"]["code"] = types[0][1]
     t_ref = qpc_ns()
     put({"clock": "QueryPerformanceCounter (ns)", "emission": emission, "format": "vorqalux-ff1-txlog-1",
          "hold": hold, "nature": "ecran", "nominal_states_per_s": HZ / hold, "profile": "fast", "refresh_hz": HZ,
@@ -172,9 +240,12 @@ def send(argv):
           flush=True)
     die = os.environ.get("FAKE_VQTX_DIE_AFTER")
     crash = os.environ.get("FAKE_VQTX_CRASH_AFTER")
+    closefile = os.environ.get("FAKE_VQTX_CLOSEFILE")
+    crashfile = os.environ.get("FAKE_VQTX_CRASHFILE")
     every = int(os.environ.get("FAKE_VQTX_PROLONG_EVERY", "0") or 0)
     t0 = time.monotonic()
     p, seq, prolonged_n, error, stopped_by = 0, 0, 0, None, f"durée de {duration:g} s atteinte"
+    closed = False
     while True:
         prol = bool(every) and seq % every == every - 1
         n = 2 * hold if prol else hold
@@ -186,6 +257,11 @@ def send(argv):
                 return 3
             if crash and el >= float(crash):
                 os._exit(3)          # tampon perdu, aucune ligne end
+            if crashfile and os.path.exists(crashfile):
+                os._exit(3)          # mort en pleine émission : tampon perdu, aucune ligne end
+            if closefile and os.path.exists(closefile):
+                closed = True        # WM_CLOSE / Échap : l'état en cours quitte l'écran, fin propre
+                break
             if die and el >= float(die):
                 error = "périphérique graphique perdu (SIMULÉ par le faux émetteur)"
                 break
@@ -193,15 +269,29 @@ def send(argv):
         if error:
             stopped_by = "erreur"
             break
-        put({"type": "state", "seq": seq, "counter": 1000 + seq, "tour": seq // 400, "window": 0, "hold": hold,
-             "presents": n, "underflow_presents": n - hold, "missed_est": 0, "missed_at_boundary": 0, "refreshes_est": n,
-             "prolonged": prol, "prolonged_uncertain": False, "truncated": False, "first_present": p,
-             "last_present": p + n - 1, "t_first_ns": t_first, "t_last_ns": t_last, "t_ready_ns": t_first - 80_000_000,
-             "lead_ms": 80.0, "prep_ms": 33.0, "symbols_ms": 2.6, "render_ms": 30.4, "upload_ms": 1.1,
-             "manifest_blocks": 1, "data_blocks": 58, "catchup_blocks": 0, "padding_blocks": 0, "data_symbols": 353})
+        rec = {"type": "state", "seq": seq, "counter": counter0 + seq, "tour": seq // 400, "window": 0, "hold": hold,
+               "presents": n, "underflow_presents": n - hold, "missed_est": 0, "missed_at_boundary": 0, "refreshes_est": n,
+               "prolonged": prol, "prolonged_uncertain": False, "truncated": False, "first_present": p,
+               "last_present": p + n - 1, "t_first_ns": t_first, "t_last_ns": t_last, "t_ready_ns": t_first - 80_000_000,
+               "lead_ms": 80.0, "prep_ms": 33.0, "symbols_ms": 2.6, "render_ms": 30.4, "upload_ms": 1.1,
+               "manifest_blocks": 1, "data_blocks": 58, "catchup_blocks": 0, "padding_blocks": 0, "data_symbols": 353}
+        if program is not None:
+            types, slots = program
+            t = slots[(counter0 + seq) % len(slots)]
+            rec = dict(rec, tour=seq // 14)
+            rec = {**{k: rec[k] for k in ("type", "seq", "counter", "tour", "window")},
+                   "type_index": t, "cell": types[t][0], "code": types[t][1],
+                   **{k: v for k, v in rec.items() if k not in ("type", "seq", "counter", "tour", "window")}}
+        if closed:
+            n = min(n, max(1, int((qpc_ns() - base) / period) - p))
+            rec.update({"presents": n, "last_present": p + n - 1, "t_last_ns": base + int((p + n - 1) * period)})
+        put(rec)
         prolonged_n += int(prol)
         p += n
         seq += 1
+        if closed:
+            stopped_by = "Échap ou fermeture de la fenêtre"
+            break
         if (qpc_ns() - base) / 1e9 >= duration:
             break
     span = p / HZ

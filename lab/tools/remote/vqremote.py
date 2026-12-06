@@ -641,7 +641,7 @@ def tx_running():
 
 def is_ff1(rj):
     """Rafale FF1 (lab-run.sh --ff1) : émetteur du produit, aucune campagne ni analyse lab-frame."""
-    return rj.get("profile") == "ff1"
+    return rj.get("profile") in ("ff1", "ff1h")   # ff1h : prise FF1-H sur l'émission continue (séance G)
 
 
 def tx_guard(cfg):

@@ -1,4 +1,4 @@
-# Registre de G provisoire UNIQUE (CALCUL ; règle unique déclarée ; figé par l'orchestrateur)
+# Registre de G provisoire UNIQUE (CALCUL ; règle unique déclarée ; figé avant la séance)
 
 ## 1. Points mesurés
 ### 1a. Cellule de 2 px : captures FF1 physiques à la main (GMI, REJEU)
@@ -190,7 +190,7 @@ E1 : max(12 s ; 1,25 F / D(E1) ; 300 blocs du type le plus rare) + 1 s ; E2 : ma
 - G-A : Q = 1133, E = Q + m_max = 1139, tours avant rebouclage ⌊2²⁴ / E⌋ = 14729 ; 285.5 symboles par état ; 190.5 états par tour ; rebouclage après 2338 min d'émission continue
 - G-C : Q = 1133, E = Q + m_max = 1139, tours avant rebouclage ⌊2²⁴ / E⌋ = 14729 ; 167.6 symboles par état ; 13.5 états par tour ; rebouclage après 166 min d'émission continue
 
-## 8. Registre proposé (JSON, à figer par l'orchestrateur avec les SHA-256 des fichiers)
+## 8. Registre proposé (JSON, à figer avant la séance avec les SHA-256 des fichiers)
 {
  "echelle": {
   "E1": {

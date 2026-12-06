@@ -316,6 +316,15 @@ fn parse(a: &[String]) -> Res<Opts> {
                 o.over.experimental_codes = true;
                 step = 1;
             }
+            // Option de `ff1-run` seulement : ici, l'égaliseur du produit est une VARIANTE
+            // (`isi-produit+produit`) et le récepteur reste celui de `fast-decode` sans option.
+            "--neighbor-eq" => {
+                return Err(
+                    "--neighbor-eq : option de ff1-run seulement ; ff1-edge mesure l'égaliseur du \
+                     produit par la variante isi-produit+produit (--variants)"
+                        .into(),
+                )
+            }
             x => return Err(format!("option inconnue {x}")),
         }
         i += step;

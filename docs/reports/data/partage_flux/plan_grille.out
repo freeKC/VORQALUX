@@ -1,0 +1,628 @@
+§ 1 Contrôles (mêmes assertions que apres_c0_ff1h_programmes.py § 1, plus le format et la table T)
+  table D4 de l'ADR 0012 (3200 × 2000, cellule de 2 px, M = 20 et 12) : OK
+  cellule de 3 px, M = 20 : 489 450 cellules de données (layout.rs) : OK
+  cellules de 8 et 4 px, M = 20 : 68 900 et 275 650 cellules (FF1_A5_types_meles.md § 4) : OK
+  1920 × 1080, M = 20, cellule de 8 px : 15 886 cellules < 16 576 (ADR 0012 § 6 bis) : OK
+  NET* = NET D5 plein temps de c2:3, 20 états/s : 1 601,3 Kio/s (ADR 0013 D-k7 : 1 601,3) : OK
+  c8:0 plein temps : 36,3 Kio/s (ADR 0015 CU-5 : « environ 36,2 ») ; × 5/16 = 11,3 Kio/s (G-C, ADR 0013 Rév. d : 11,3)
+  bits u par état : ON-D9 122 500, ON-D4 275 625 (ADR 0013 D3 (5)) : OK
+  format (geometry.rs l. 165-167 : L ≥ 84·M, H ≥ 30·M) : 1280 × 720 refusé à M = 20 et 16, admis à M ≤ 15 ; 640 × 480 refusé à M ≥ 8 : OK
+  default_for (geometry.rs l. 130-138) : 3200 × 2000 → 20 ; 1920 × 1080 → 20 ; 1280 × 720 → 15 ; 640 × 480 → 7 : OK
+  table T (dispose, program.rs l. 226-294) contre les vecteurs G-A, G-C, P-A, P-C des tests (program.rs l. 505-535) : OK
+  battement P-A (c2:3x12,c2:0x4) à 15 i/s face à 20 états/s : robuste vu 0 % à certaines phases, 100 % à d'autres, 75 % en moyenne (cohérent avec le TEST ff1h_e2e.rs l. 798-846) : OK
+
+§ 2 Capacité par état et NET D5 plein temps, par type (cellule, code), émetteur et module M
+   D : cellules de données ; B : blocs LDPC par état ; NET20 / NET10 : NET D5 plein temps à
+   20 états/s (tenue 6 à 120 Hz) et à 10 états/s (tenue 6 à 60 Hz ; tenue 3 refusée par
+   apps/desktop/src/fast_args.rs l. 385-390) ; f_min : part de surface minimale pour qu'une
+   classe de ce type porte UN bloc par état en allocation spatiale (n / D), « > 1 » : jamais.
+   M par défaut de l'émetteur de bureau : 20 (fast_args.rs l. 505), refus explicite si l'écran
+   est trop petit (l. 535-539) ; plus grand M admis par le format : default_for.
+   Verrouillage à M ≠ 20 : NOT RUN (CAPACITE_budget.md § 7.1 pour M = 12) ; donné pour mémoire.
+  EU-REF (écran actuel), 3200 × 2000, M = 20 (default_for) (zone 2800 × 1600 px)
+    c= 2 px  D=1 102 500 : c2:0 B=58 NET20=784,8 NET10=392,4 f_min=1,7 % | c2:1 B=66 NET20=1 193,1 NET10=596,5 f_min=1,5 % | c2:2 B=60 NET20=1 356,4 NET10=678,2 f_min=1,6 % | c2:3 B=59 NET20=1 601,3 NET10=800,7 f_min=1,7 %
+    c= 3 px  D=  489 450 : c3:0 B=26 NET20=349,3 NET10=174,7 f_min=3,8 % | c3:1 B=29 NET20=521,7 NET10=260,8 f_min=3,4 % | c3:2 B=27 NET20=607,9 NET10=303,9 f_min=3,7 % | c3:3 B=26 NET20=703,1 NET10=351,6 f_min=3,8 %
+    c= 4 px  D=  275 650 : c4:0 B=14 NET20=186,0 NET10=93,0 f_min=6,8 % | c4:1 B=16 NET20=285,8 NET10=142,9 f_min=6,0 % | c4:2 B=15 NET20=335,7 NET10=167,8 f_min=6,6 % | c4:3 B=14 NET20=376,5 NET10=188,3 f_min=6,7 %
+    c= 6 px  D=  122 042 : c6:0 B=6 NET20=77,1 NET10=38,6 f_min=15,3 % | c6:1 B=7 NET20=122,5 NET10=61,2 f_min=13,6 % | c6:2 B=6 NET20=131,6 NET10=65,8 f_min=14,8 % | c6:3 B=6 NET20=158,8 NET10=79,4 f_min=15,2 %
+    c= 8 px  D=   68 900 : c8:0 B=3 NET20=36,3 NET10=18,1 f_min=27,2 % | c8:1 B=4 NET20=68,0 NET10=34,0 f_min=24,1 % | c8:2 B=3 NET20=63,5 NET10=31,8 f_min=26,3 % | c8:3 B=3 NET20=77,1 NET10=38,6 f_min=27,0 %
+    c=12 px  D=   30 496 : c12:0 B=1 NET20=9,1 NET10=4,5 f_min=61,4 % | c12:1 B=1 NET20=13,6 NET10=6,8 f_min=54,4 % | c12:2 B=1 NET20=18,1 NET10=9,1 f_min=59,3 % | c12:3 B=1 NET20=22,7 NET10=11,3 f_min=60,9 %
+  EU-REF (écran actuel), 3200 × 2000, M = 12 (zone 2960 × 1760 px)
+    c= 2 px  D=1 282 050 : c2:0 B=68 NET20=920,9 NET10=460,4 f_min=1,5 % | c2:1 B=77 NET20=1 392,7 NET10=696,3 f_min=1,3 % | c2:2 B=70 NET20=1 583,2 NET10=791,6 f_min=1,4 % | c2:3 B=69 NET20=1 873,5 NET10=936,8 f_min=1,4 %
+    c= 3 px  D=  568 817 : c3:0 B=30 NET20=403,7 NET10=201,9 f_min=3,3 % | c3:1 B=34 NET20=612,4 NET10=306,2 f_min=2,9 % | c3:2 B=31 NET20=698,6 NET10=349,3 f_min=3,2 % | c3:3 B=30 NET20=812,0 NET10=406,0 f_min=3,3 %
+    c= 4 px  D=  320 540 : c4:0 B=17 NET20=226,8 NET10=113,4 f_min=5,8 % | c4:1 B=19 NET20=340,2 NET10=170,1 f_min=5,2 % | c4:2 B=17 NET20=381,1 NET10=190,5 f_min=5,6 % | c4:3 B=17 NET20=458,2 NET10=229,1 f_min=5,8 %
+    c= 6 px  D=  142 155 : c6:0 B=7 NET20=90,7 NET10=45,4 f_min=13,2 % | c6:1 B=8 NET20=140,6 NET10=70,3 f_min=11,7 % | c6:2 B=7 NET20=154,2 NET10=77,1 f_min=12,7 % | c6:3 B=7 NET20=186,0 NET10=93,0 f_min=13,1 %
+    c= 8 px  D=   80 158 : c8:0 B=4 NET20=49,9 NET10=24,9 f_min=23,4 % | c8:1 B=4 NET20=68,0 NET10=34,0 f_min=20,7 % | c8:2 B=4 NET20=86,2 NET10=43,1 f_min=22,6 % | c8:3 B=4 NET20=104,3 NET10=52,2 f_min=23,2 %
+    c=12 px  D=   35 358 : c12:0 B=1 NET20=9,1 NET10=4,5 f_min=52,9 % | c12:1 B=2 NET20=31,8 NET10=15,9 f_min=46,9 % | c12:2 B=1 NET20=18,1 NET10=9,1 f_min=51,2 % | c12:3 B=1 NET20=22,7 NET10=11,3 f_min=52,5 %
+  écran 1920 × 1080, 1920 × 1080, M = 20 (default_for) (zone 1520 × 680 px)
+    c= 2 px  D=  254 410 : c2:0 B=13 NET20=172,4 NET10=86,2 f_min=7,4 % | c2:1 B=15 NET20=267,6 NET10=133,8 f_min=6,5 % | c2:2 B=14 NET20=313,0 NET10=156,5 f_min=7,1 % | c2:3 B=13 NET20=349,3 NET10=174,7 f_min=7,3 %
+    c= 3 px  D=  112 592 : c3:0 B=6 NET20=77,1 NET10=38,6 f_min=16,6 % | c3:1 B=6 NET20=104,3 NET10=52,2 f_min=14,7 % | c3:2 B=6 NET20=131,6 NET10=65,8 f_min=16,1 % | c3:3 B=6 NET20=158,8 NET10=79,4 f_min=16,5 %
+    c= 4 px  D=   63 613 : c4:0 B=3 NET20=36,3 NET10=18,1 f_min=29,4 % | c4:1 B=3 NET20=49,9 NET10=24,9 f_min=26,1 % | c4:2 B=3 NET20=63,5 NET10=31,8 f_min=28,4 % | c4:3 B=3 NET20=77,1 NET10=38,6 f_min=29,2 %
+    c= 6 px  D=   28 141 : c6:0 B=1 NET20=9,1 NET10=4,5 f_min=66,5 % | c6:1 B=1 NET20=13,6 NET10=6,8 f_min=58,9 % | c6:2 B=1 NET20=18,1 NET10=9,1 f_min=64,3 % | c6:3 B=1 NET20=22,7 NET10=11,3 f_min=66,0 %
+    c= 8 px  D=   15 886 : c8:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c=12 px  D=    6 944 : c12:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+  écran 1920 × 1080, 1920 × 1080, M = 12 (zone 1680 × 840 px)
+    c= 2 px  D=  347 340 : c2:0 B=18 NET20=240,4 NET10=120,2 f_min=5,4 % | c2:1 B=20 NET20=358,4 NET10=179,2 f_min=4,8 % | c2:2 B=19 NET20=426,4 NET10=213,2 f_min=5,2 % | c2:3 B=18 NET20=485,4 NET10=242,7 f_min=5,3 %
+    c= 3 px  D=  154 350 : c3:0 B=8 NET20=104,3 NET10=52,2 f_min=12,1 % | c3:1 B=9 NET20=158,8 NET10=79,4 f_min=10,7 % | c3:2 B=8 NET20=176,9 NET10=88,5 f_min=11,7 % | c3:3 B=8 NET20=213,2 NET10=106,6 f_min=12,0 %
+    c= 4 px  D=   86 848 : c4:0 B=4 NET20=49,9 NET10=24,9 f_min=21,6 % | c4:1 B=5 NET20=86,2 NET10=43,1 f_min=19,1 % | c4:2 B=4 NET20=86,2 NET10=43,1 f_min=20,8 % | c4:3 B=4 NET20=104,3 NET10=52,2 f_min=21,4 %
+    c= 6 px  D=   38 605 : c6:0 B=2 NET20=22,7 NET10=11,3 f_min=48,5 % | c6:1 B=2 NET20=31,8 NET10=15,9 f_min=42,9 % | c6:2 B=2 NET20=40,8 NET10=20,4 f_min=46,9 % | c6:3 B=2 NET20=49,9 NET10=24,9 f_min=48,1 %
+    c= 8 px  D=   21 712 : c8:0 B=1 NET20=9,1 NET10=4,5 f_min=86,2 % | c8:1 B=1 NET20=13,6 NET10=6,8 f_min=76,3 % | c8:2 B=1 NET20=18,1 NET10=9,1 f_min=83,3 % | c8:3 B=1 NET20=22,7 NET10=11,3 f_min=85,6 %
+    c=12 px  D=    9 647 : c12:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+  émetteur minimal (écran natif ou fenêtre de 1280 × 720 px physiques), 1280 × 720, M = 20 : REFUSÉ par le format (L < 84·M ou H < 30·M, geometry.rs l. 165-167) ; aucune capacité
+  émetteur minimal (écran natif ou fenêtre de 1280 × 720 px physiques), 1280 × 720, M = 15 (default_for) (zone 980 × 420 px)
+    c= 2 px  D=  101 314 : c2:0 B=5 NET20=63,5 NET10=31,8 f_min=18,5 % | c2:1 B=6 NET20=104,3 NET10=52,2 f_min=16,4 % | c2:2 B=5 NET20=108,9 NET10=54,4 f_min=17,9 % | c2:3 B=5 NET20=131,6 NET10=65,8 f_min=18,3 %
+    c= 3 px  D=   44 943 : c3:0 B=2 NET20=22,7 NET10=11,3 f_min=41,7 % | c3:1 B=2 NET20=31,8 NET10=15,9 f_min=36,9 % | c3:2 B=2 NET20=40,8 NET10=20,4 f_min=40,2 % | c3:3 B=2 NET20=49,9 NET10=24,9 f_min=41,3 %
+    c= 4 px  D=   25 322 : c4:0 B=1 NET20=9,1 NET10=4,5 f_min=73,9 % | c4:1 B=1 NET20=13,6 NET10=6,8 f_min=65,5 % | c4:2 B=1 NET20=18,1 NET10=9,1 f_min=71,4 % | c4:3 B=1 NET20=22,7 NET10=11,3 f_min=73,4 %
+    c= 6 px  D=   11 230 : c6:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c= 8 px  D=    6 254 : c8:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c=12 px  D=    2 795 : c12:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+  émetteur minimal (écran natif ou fenêtre de 1280 × 720 px physiques), 1280 × 720, M = 12 (zone 1040 × 480 px)
+    c= 2 px  D=  122 850 : c2:0 B=6 NET20=77,1 NET10=38,6 f_min=15,2 % | c2:1 B=7 NET20=122,5 NET10=61,2 f_min=13,5 % | c2:2 B=6 NET20=131,6 NET10=65,8 f_min=14,7 % | c2:3 B=6 NET20=158,8 NET10=79,4 f_min=15,1 %
+    c= 3 px  D=   54 500 : c3:0 B=2 NET20=22,7 NET10=11,3 f_min=34,3 % | c3:1 B=3 NET20=49,9 NET10=24,9 f_min=30,4 % | c3:2 B=3 NET20=63,5 NET10=31,8 f_min=33,2 % | c3:3 B=2 NET20=49,9 NET10=24,9 f_min=34,1 %
+    c= 4 px  D=   30 720 : c4:0 B=1 NET20=9,1 NET10=4,5 f_min=60,9 % | c4:1 B=1 NET20=13,6 NET10=6,8 f_min=54,0 % | c4:2 B=1 NET20=18,1 NET10=9,1 f_min=58,9 % | c4:3 B=1 NET20=22,7 NET10=11,3 f_min=60,5 %
+    c= 6 px  D=   13 620 : c6:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c= 8 px  D=    7 688 : c8:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c=12 px  D=    3 385 : c12:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+  compatibilité expérimentale 640 × 480, 640 × 480, M = 20 : REFUSÉ par le format (L < 84·M ou H < 30·M, geometry.rs l. 165-167) ; aucune capacité
+  compatibilité expérimentale 640 × 480, 640 × 480, M = 12 : REFUSÉ par le format (L < 84·M ou H < 30·M, geometry.rs l. 165-167) ; aucune capacité
+  compatibilité expérimentale 640 × 480, 640 × 480, M = 7 (default_for) (zone 500 × 340 px)
+    c= 2 px  D=   41 849 : c2:0 B=2 NET20=22,7 NET10=11,3 f_min=44,7 % | c2:1 B=2 NET20=31,8 NET10=15,9 f_min=39,6 % | c2:2 B=2 NET20=40,8 NET10=20,4 f_min=43,2 % | c2:3 B=2 NET20=49,9 NET10=24,9 f_min=44,4 %
+    c= 3 px  D=   18 464 : c3:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c3:1 B=1 NET20=13,6 NET10=6,8 f_min=89,8 % | c3:2 B=1 NET20=18,1 NET10=9,1 f_min=98,0 % | c3:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c= 4 px  D=   10 449 : c4:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c4:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c4:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c4:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c= 6 px  D=    4 578 : c6:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c= 8 px  D=    2 564 : c8:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c=12 px  D=    1 133 : c12:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+  compatibilité expérimentale 640 × 480, 640 × 480, M = 6 (zone 520 × 360 px)
+    c= 2 px  D=   46 096 : c2:0 B=2 NET20=22,7 NET10=11,3 f_min=40,6 % | c2:1 B=2 NET20=31,8 NET10=15,9 f_min=36,0 % | c2:2 B=2 NET20=40,8 NET10=20,4 f_min=39,2 % | c2:3 B=2 NET20=49,9 NET10=24,9 f_min=40,3 %
+    c= 3 px  D=   20 430 : c3:0 B=1 NET20=9,1 NET10=4,5 f_min=91,6 % | c3:1 B=1 NET20=13,6 NET10=6,8 f_min=81,1 % | c3:2 B=1 NET20=18,1 NET10=9,1 f_min=88,5 % | c3:3 B=1 NET20=22,7 NET10=11,3 f_min=90,9 %
+    c= 4 px  D=   11 524 : c4:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c4:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c4:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c4:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c= 6 px  D=    5 083 : c6:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c6:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c= 8 px  D=    2 877 : c8:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c8:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+    c=12 px  D=    1 270 : c12:0 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:1 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:2 B=0 NET20=0,0 NET10=0,0 f_min=> 1 | c12:3 B=0 NET20=0,0 NET10=0,0 f_min=> 1
+
+§ 3 Grille minimale de l'arbitrage § 4 (« notamment ») en multiplexage temporel : parts k / p
+   représentables (p ∈ {16, 32, 64}, program.rs l. 34 ; 1 ≤ k ≤ p − 1 pour deux types)
+   5 % : retenu 3/64 = 4,688 % (écart -0,313 point) ; candidats : 3/64 = 4,69 % ; 1/16 = 6,25 % ; 2/32 = 6,25 % ; 4/64 = 6,25 % ; 1/32 = 3,12 %
+  10 % : retenu 3/32 = 9,375 % (écart -0,625 point) ; candidats : 3/32 = 9,38 % ; 6/64 = 9,38 % ; 7/64 = 10,94 % ; 2/16 = 12,50 % ; 4/32 = 12,50 % ; 1/16 = 6,25 %
+  15 % : retenu 5/32 = 15,625 % (écart 0,625 point) ; candidats : 5/32 = 15,62 % ; 10/64 = 15,62 % ; 9/64 = 14,06 % ; 2/16 = 12,50 % ; 4/32 = 12,50 % ; 3/16 = 18,75 %
+  20 % : retenu 13/64 = 20,312 % (écart 0,312 point) ; candidats : 13/64 = 20,31 % ; 3/16 = 18,75 % ; 6/32 = 18,75 % ; 12/64 = 18,75 % ; 7/32 = 21,88 % ; 4/16 = 25,00 %
+  25 % : retenu 4/16 = 25,000 % (écart 0,000 point) ; candidats : 4/16 = 25,00 % ; 8/32 = 25,00 % ; 16/64 = 25,00 %
+  30 % : retenu 19/64 = 29,688 % (écart -0,312 point) ; candidats : 19/64 = 29,69 % ; 5/16 = 31,25 % ; 10/32 = 31,25 % ; 20/64 = 31,25 % ; 9/32 = 28,12 % ; 4/16 = 25,00 %
+
+§ 4 Multiplexage temporel à deux types, EU-REF 3200 × 2000, M = 20, 20 états/s
+   type dense c2:3, NET plein temps 1 601,3 Kio/s = NET* de la ligne
+   HYPOTHÈSES : le fort admet les deux types ; le faible n'admet que le type robuste et voit
+   tous ses états ; admission D-k2 NON calculée ici (elle dépend de la prise) ;
+   D(fort) = (1 − s)·N_dense + s·N_rob ; D(faible) = s·N_rob ; S = 1 − D(fort) / N_dense
+   = s·(1 − N_rob / N_dense) (relation de CU-5) ; η_faible = s ; P = D(fort) / D(faible) ;
+   durée = 1,25 × F / D(faible) (règle D-k6) pour F = 1 Mio et 4 Mio ; « < D_min » : sous
+   10,67 Kio/s (D-k7 (iii)).
+  robuste c2:0 : NET plein temps 784,8 Kio/s ; part minimale pour D_min : 1,36 % (1/64 si ≤ 64)
+     5 % (3/64) : D(fort) 1 563,1 ; D(faible) 36,79 ; S 2,39 % ; P 42,5 ; 1 Mio 35 s ; 4 Mio 139 s
+    10 % (3/32) : D(fort) 1 524,8 ; D(faible) 73,57 ; S 4,78 % ; P 20,7 ; 1 Mio 17 s ; 4 Mio 70 s
+    15 % (5/32) : D(fort) 1 473,8 ; D(faible) 122,62 ; S 7,97 % ; P 12,0 ; 1 Mio 10 s ; 4 Mio 42 s
+    20 % (13/64) : D(fort) 1 435,5 ; D(faible) 159,41 ; S 10,36 % ; P 9,0 ; 1 Mio 8 s ; 4 Mio 32 s
+    25 % (4/16) : D(fort) 1 397,2 ; D(faible) 196,20 ; S 12,75 % ; P 7,1 ; 1 Mio 7 s ; 4 Mio 26 s
+    30 % (19/64) : D(fort) 1 358,9 ; D(faible) 232,98 ; S 15,14 % ; P 5,8 ; 1 Mio 5 s ; 4 Mio 22 s
+  robuste c3:0 : NET plein temps 349,3 Kio/s ; part minimale pour D_min : 3,05 % (2/64 si ≤ 64)
+     5 % (3/64) : D(fort) 1 542,6 ; D(faible) 16,37 ; S 3,67 % ; P 94,2 ; 1 Mio 78 s ; 4 Mio 313 s
+    10 % (3/32) : D(fort) 1 484,0 ; D(faible) 32,75 ; S 7,33 % ; P 45,3 ; 1 Mio 39 s ; 4 Mio 156 s
+    15 % (5/32) : D(fort) 1 405,7 ; D(faible) 54,58 ; S 12,22 % ; P 25,8 ; 1 Mio 23 s ; 4 Mio 94 s
+    20 % (13/64) : D(fort) 1 347,0 ; D(faible) 70,95 ; S 15,88 % ; P 19,0 ; 1 Mio 18 s ; 4 Mio 72 s
+    25 % (4/16) : D(fort) 1 288,3 ; D(faible) 87,33 ; S 19,55 % ; P 14,8 ; 1 Mio 15 s ; 4 Mio 59 s
+    30 % (19/64) : D(fort) 1 229,6 ; D(faible) 103,70 ; S 23,21 % ; P 11,9 ; 1 Mio 12 s ; 4 Mio 49 s
+  robuste c4:0 : NET plein temps 186,0 Kio/s ; part minimale pour D_min : 5,74 % (4/64 si ≤ 64)
+     5 % (3/64) : D(fort) 1 535,0 ; D(faible) 8,72 < D_min ; S 4,14 % ; P 176,1 ; 1 Mio 147 s ; 4 Mio 587 s
+    10 % (3/32) : D(fort) 1 468,6 ; D(faible) 17,44 ; S 8,29 % ; P 84,2 ; 1 Mio 73 s ; 4 Mio 294 s
+    15 % (5/32) : D(fort) 1 380,2 ; D(faible) 29,06 ; S 13,81 % ; P 47,5 ; 1 Mio 44 s ; 4 Mio 176 s
+    20 % (13/64) : D(fort) 1 313,8 ; D(faible) 37,78 ; S 17,95 % ; P 34,8 ; 1 Mio 34 s ; 4 Mio 136 s
+    25 % (4/16) : D(fort) 1 247,5 ; D(faible) 46,50 ; S 22,10 % ; P 26,8 ; 1 Mio 28 s ; 4 Mio 110 s
+    30 % (19/64) : D(fort) 1 181,2 ; D(faible) 55,22 ; S 26,24 % ; P 21,4 ; 1 Mio 23 s ; 4 Mio 93 s
+  robuste c4:3 : NET plein temps 376,5 Kio/s ; part minimale pour D_min : 2,83 % (2/64 si ≤ 64)
+     5 % (3/64) : D(fort) 1 543,9 ; D(faible) 17,65 ; S 3,59 % ; P 87,5 ; 1 Mio 73 s ; 4 Mio 290 s
+    10 % (3/32) : D(fort) 1 486,5 ; D(faible) 35,30 ; S 7,17 % ; P 42,1 ; 1 Mio 36 s ; 4 Mio 145 s
+    15 % (5/32) : D(fort) 1 410,0 ; D(faible) 58,83 ; S 11,95 % ; P 24,0 ; 1 Mio 22 s ; 4 Mio 87 s
+    20 % (13/64) : D(fort) 1 352,5 ; D(faible) 76,48 ; S 15,54 % ; P 17,7 ; 1 Mio 17 s ; 4 Mio 67 s
+    25 % (4/16) : D(fort) 1 295,1 ; D(faible) 94,13 ; S 19,12 % ; P 13,8 ; 1 Mio 14 s ; 4 Mio 54 s
+    30 % (19/64) : D(fort) 1 237,7 ; D(faible) 111,78 ; S 22,71 % ; P 11,1 ; 1 Mio 11 s ; 4 Mio 46 s
+  robuste c6:0 : NET plein temps 77,1 Kio/s ; part minimale pour D_min : 13,83 % (9/64 si ≤ 64)
+     5 % (3/64) : D(fort) 1 529,9 ; D(faible) 3,61 < D_min ; S 4,46 % ; P 423,2 ; 1 Mio 354 s ; 4 Mio 1 416 s
+    10 % (3/32) : D(fort) 1 458,4 ; D(faible) 7,23 < D_min ; S 8,92 % ; P 201,7 ; 1 Mio 177 s ; 4 Mio 708 s
+    15 % (5/32) : D(fort) 1 363,2 ; D(faible) 12,05 ; S 14,87 % ; P 113,1 ; 1 Mio 106 s ; 4 Mio 425 s
+    20 % (13/64) : D(fort) 1 291,7 ; D(faible) 15,66 ; S 19,33 % ; P 82,5 ; 1 Mio 82 s ; 4 Mio 327 s
+    25 % (4/16) : D(fort) 1 220,3 ; D(faible) 19,28 ; S 23,80 % ; P 63,3 ; 1 Mio 66 s ; 4 Mio 266 s
+    30 % (19/64) : D(fort) 1 148,8 ; D(faible) 22,89 ; S 28,26 % ; P 50,2 ; 1 Mio 56 s ; 4 Mio 224 s
+  robuste c8:0 : NET plein temps 36,3 Kio/s ; part minimale pour D_min : 29,39 % (19/64 si ≤ 64)
+     5 % (3/64) : D(fort) 1 528,0 ; D(faible) 1,70 < D_min ; S 4,58 % ; P 898,2 ; 1 Mio 752 s ; 4 Mio 3 010 s
+    10 % (3/32) : D(fort) 1 454,6 ; D(faible) 3,40 < D_min ; S 9,16 % ; P 427,5 ; 1 Mio 376 s ; 4 Mio 1 505 s
+    15 % (5/32) : D(fort) 1 356,8 ; D(faible) 5,67 < D_min ; S 15,27 % ; P 239,3 ; 1 Mio 226 s ; 4 Mio 903 s
+    20 % (13/64) : D(fort) 1 283,4 ; D(faible) 7,37 < D_min ; S 19,85 % ; P 174,1 ; 1 Mio 174 s ; 4 Mio 695 s
+    25 % (4/16) : D(fort) 1 210,1 ; D(faible) 9,07 < D_min ; S 24,43 % ; P 133,4 ; 1 Mio 141 s ; 4 Mio 564 s
+    30 % (19/64) : D(fort) 1 136,7 ; D(faible) 10,77 ; S 29,01 % ; P 105,5 ; 1 Mio 119 s ; 4 Mio 475 s
+  robuste c12:0 : NET plein temps 9,1 Kio/s ; part minimale pour D_min : 117,57 % (76/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 1 526,7 ; D(faible) 0,43 < D_min ; S 4,66 % ; P 3 589,8 ; 1 Mio 3 010 s ; 4 Mio 12 039 s
+    10 % (3/32) : D(fort) 1 452,1 ; D(faible) 0,85 < D_min ; S 9,32 % ; P 1 707,2 ; 1 Mio 1 505 s ; 4 Mio 6 020 s
+    15 % (5/32) : D(fort) 1 352,5 ; D(faible) 1,42 < D_min ; S 15,54 % ; P 954,1 ; 1 Mio 903 s ; 4 Mio 3 612 s
+    20 % (13/64) : D(fort) 1 277,9 ; D(faible) 1,84 < D_min ; S 20,20 % ; P 693,4 ; 1 Mio 695 s ; 4 Mio 2 778 s
+    25 % (4/16) : D(fort) 1 203,3 ; D(faible) 2,27 < D_min ; S 24,86 % ; P 530,5 ; 1 Mio 564 s ; 4 Mio 2 257 s
+    30 % (19/64) : D(fort) 1 128,6 ; D(faible) 2,69 < D_min ; S 29,52 % ; P 419,0 ; 1 Mio 475 s ; 4 Mio 1 901 s
+
+§ 5 Allocation spatiale à deux classes, EU-REF 3200 × 2000, M = 20, 20 états/s
+   HYPOTHÈSES : la classe robuste reçoit la part f des cellules de données, comptée dans SES
+   cellules (⌊f·D_rob⌋), la classe dense la part 1 − f (⌊(1 − f)·D_2⌋) ; granule commun et
+   pilotes au granule de la plus grande cellule NON modélisés (binary_mix : pilotes au granule,
+   lab/crates/vq-lab-core/src/mixed.rs l. 14-21) ; blocs entiers par état (un bloc ne s'étend
+   pas sur deux états, comme FF1) ; mêmes hypothèses d'admission qu'au § 4.
+  robuste c3:0 (D_rob = 489 450 cellules ; n = 18 720)
+    f =  5 % : 1 bloc(s) robuste(s) par état ; D(faible) 9,07 (temporel au même x : 16,37) ; D(fort) 1 528,8 ; S 4,53 %
+    f = 10 % : 2 bloc(s) robuste(s) par état ; D(faible) 22,68 (temporel au même x : 32,75) ; D(fort) 1 460,7 ; S 8,78 %
+    f = 15 % : 3 bloc(s) robuste(s) par état ; D(faible) 36,29 (temporel au même x : 54,58) ; D(fort) 1 392,7 ; S 13,03 %
+    f = 20 % : 5 bloc(s) robuste(s) par état ; D(faible) 63,51 (temporel au même x : 70,95) ; D(fort) 1 338,2 ; S 16,43 %
+    f = 25 % : 6 bloc(s) robuste(s) par état ; D(faible) 77,12 (temporel au même x : 87,33) ; D(fort) 1 270,2 ; S 20,68 %
+    f = 30 % : 7 bloc(s) robuste(s) par état ; D(faible) 90,73 (temporel au même x : 103,70) ; D(fort) 1 202,1 ; S 24,93 %
+  robuste c4:0 (D_rob = 275 650 cellules ; n = 18 720)
+    f =  5 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 8,72) ; D(fort) 1 519,7 ; S 5,10 %
+    f = 10 % : 1 bloc(s) robuste(s) par état ; D(faible) 9,07 (temporel au même x : 17,44) ; D(fort) 1 447,1 ; S 9,63 %
+    f = 15 % : 2 bloc(s) robuste(s) par état ; D(faible) 22,68 (temporel au même x : 29,06) ; D(fort) 1 379,1 ; S 13,88 %
+    f = 20 % : 2 bloc(s) robuste(s) par état ; D(faible) 22,68 (temporel au même x : 37,78) ; D(fort) 1 297,4 ; S 18,98 %
+    f = 25 % : 3 bloc(s) robuste(s) par état ; D(faible) 36,29 (temporel au même x : 46,50) ; D(fort) 1 229,4 ; S 23,23 %
+    f = 30 % : 4 bloc(s) robuste(s) par état ; D(faible) 49,90 (temporel au même x : 55,22) ; D(fort) 1 161,3 ; S 27,48 %
+  robuste c4:3 (D_rob = 275 650 cellules ; n = 18 576)
+    f =  5 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 17,65) ; D(fort) 1 519,7 ; S 5,10 %
+    f = 10 % : 1 bloc(s) robuste(s) par état ; D(faible) 22,68 (temporel au même x : 35,30) ; D(fort) 1 460,7 ; S 8,78 %
+    f = 15 % : 2 bloc(s) robuste(s) par état ; D(faible) 49,90 (temporel au même x : 58,83) ; D(fort) 1 406,3 ; S 12,18 %
+    f = 20 % : 2 bloc(s) robuste(s) par état ; D(faible) 49,90 (temporel au même x : 76,48) ; D(fort) 1 324,6 ; S 17,28 %
+    f = 25 % : 3 bloc(s) robuste(s) par état ; D(faible) 77,12 (temporel au même x : 94,13) ; D(fort) 1 270,2 ; S 20,68 %
+    f = 30 % : 4 bloc(s) robuste(s) par état ; D(faible) 104,34 (temporel au même x : 111,78) ; D(fort) 1 215,7 ; S 24,08 %
+  robuste c6:0 (D_rob = 122 042 cellules ; n = 18 720)
+    f =  5 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 3,61) ; D(fort) 1 519,7 ; S 5,10 %
+    f = 10 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 7,23) ; D(fort) 1 438,0 ; S 10,20 %
+    f = 15 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 12,05) ; D(fort) 1 356,4 ; S 15,30 %
+    f = 20 % : 1 bloc(s) robuste(s) par état ; D(faible) 9,07 (temporel au même x : 15,66) ; D(fort) 1 283,8 ; S 19,83 %
+    f = 25 % : 1 bloc(s) robuste(s) par état ; D(faible) 9,07 (temporel au même x : 19,28) ; D(fort) 1 202,1 ; S 24,93 %
+    f = 30 % : 1 bloc(s) robuste(s) par état ; D(faible) 9,07 (temporel au même x : 22,89) ; D(fort) 1 120,5 ; S 30,03 %
+  robuste c8:0 (D_rob = 68 900 cellules ; n = 18 720)
+    f =  5 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 1,70) ; D(fort) 1 519,7 ; S 5,10 %
+    f = 10 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 3,40) ; D(fort) 1 438,0 ; S 10,20 %
+    f = 15 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 5,67) ; D(fort) 1 356,4 ; S 15,30 %
+    f = 20 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 7,37) ; D(fort) 1 274,7 ; S 20,40 %
+    f = 25 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 9,07) ; D(fort) 1 193,1 ; S 25,50 %
+    f = 30 % : 1 bloc(s) robuste(s) par état ; D(faible) 9,07 (temporel au même x : 10,77) ; D(fort) 1 120,5 ; S 30,03 %
+  robuste c12:0 (D_rob = 30 496 cellules ; n = 18 720)
+    f =  5 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 0,43) ; D(fort) 1 519,7 ; S 5,10 %
+    f = 10 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 0,85) ; D(fort) 1 438,0 ; S 10,20 %
+    f = 15 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 1,42) ; D(fort) 1 356,4 ; S 15,30 %
+    f = 20 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 1,84) ; D(fort) 1 274,7 ; S 20,40 %
+    f = 25 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 2,27) ; D(fort) 1 193,1 ; S 25,50 %
+    f = 30 % : AUCUN bloc robuste par état ; D(faible) 0,00 (temporel au même x : 2,69) ; D(fort) 1 111,4 ; S 30,59 %
+
+§ 6 Émetteur minimal 1280 × 720 (écran natif ou fenêtre de 1280 × 720 px physiques ; même
+   calcul en pixels, configurations qualifiées séparément selon le complément du 2026-12-06)
+  M = 20 : REFUSÉ par le format (84 × 20 = 1 680 > 1 280 ; geometry.rs l. 165-167) ; l'émetteur
+  de bureau, dont le module par défaut est 20 (fast_args.rs l. 505), refuse cet écran sans
+  --module explicite. Géométrie retenue : M = 15 (default_for) ; M = 12 pour mémoire.
+  M = 15 : types à au moins un bloc par état (blocs) : c2:0 (5), c2:1 (6), c2:2 (5), c2:3 (5), c3:0 (2), c3:1 (2), c3:2 (2), c3:3 (2), c4:0 (1), c4:1 (1), c4:2 (1), c4:3 (1)
+  M = 12 : types à au moins un bloc par état (blocs) : c2:0 (6), c2:1 (7), c2:2 (6), c2:3 (6), c3:0 (2), c3:1 (3), c3:2 (3), c3:3 (2), c4:0 (1), c4:1 (1), c4:2 (1), c4:3 (1)
+  Repères de trame à l'échelle s = 0,5 (bas d'échelle qui cadre l'émetteur minimal) : bandeau
+  M × s, bande de règle ⌊8M/12⌋ × s (apres_c0_ff1h_programmes.out § 4b ; repère mesuré A-d6 :
+  M = 20 à 0,3335, bandeau 6,67 px, règle 4,34 px) :
+    M = 15 : bandeau 7,50 px, règle 5,00 px (dans le mesuré)
+    M = 12 : bandeau 6,00 px, règle 4,00 px (sous le repère mesuré)
+§ 6.a Multiplexage temporel, 1280 × 720, M = 15, 20 états/s
+   type dense c2:3, NET plein temps 131,6 Kio/s = NET* de la ligne
+   HYPOTHÈSES : le fort admet les deux types ; le faible n'admet que le type robuste et voit
+   tous ses états ; admission D-k2 NON calculée ici (elle dépend de la prise) ;
+   D(fort) = (1 − s)·N_dense + s·N_rob ; D(faible) = s·N_rob ; S = 1 − D(fort) / N_dense
+   = s·(1 − N_rob / N_dense) (relation de CU-5) ; η_faible = s ; P = D(fort) / D(faible) ;
+   durée = 1,25 × F / D(faible) (règle D-k6) pour F = 1 Mio et 4 Mio ; « < D_min » : sous
+   10,67 Kio/s (D-k7 (iii)).
+  robuste c2:0 : NET plein temps 63,5 Kio/s ; part minimale pour D_min : 16,80 % (11/64 si ≤ 64)
+     5 % (3/64) : D(fort) 128,4 ; D(faible) 2,98 < D_min ; S 2,42 % ; P 43,1 ; 1 Mio 430 s ; 4 Mio 1 720 s
+    10 % (3/32) : D(fort) 125,2 ; D(faible) 5,95 < D_min ; S 4,85 % ; P 21,0 ; 1 Mio 215 s ; 4 Mio 860 s
+    15 % (5/32) : D(fort) 120,9 ; D(faible) 9,92 < D_min ; S 8,08 % ; P 12,2 ; 1 Mio 129 s ; 4 Mio 516 s
+    20 % (13/64) : D(fort) 117,7 ; D(faible) 12,90 ; S 10,51 % ; P 9,1 ; 1 Mio 99 s ; 4 Mio 397 s
+    25 % (4/16) : D(fort) 114,5 ; D(faible) 15,88 ; S 12,93 % ; P 7,2 ; 1 Mio 81 s ; 4 Mio 322 s
+    30 % (19/64) : D(fort) 111,4 ; D(faible) 18,85 ; S 15,36 % ; P 5,9 ; 1 Mio 68 s ; 4 Mio 272 s
+  robuste c2:1 : NET plein temps 104,3 Kio/s ; part minimale pour D_min : 10,22 % (7/64 si ≤ 64)
+     5 % (3/64) : D(fort) 130,3 ; D(faible) 4,89 < D_min ; S 0,97 % ; P 26,6 ; 1 Mio 262 s ; 4 Mio 1 047 s
+    10 % (3/32) : D(fort) 129,0 ; D(faible) 9,78 < D_min ; S 1,94 % ; P 13,2 ; 1 Mio 131 s ; 4 Mio 523 s
+    15 % (5/32) : D(fort) 127,3 ; D(faible) 16,30 ; S 3,23 % ; P 7,8 ; 1 Mio 79 s ; 4 Mio 314 s
+    20 % (13/64) : D(fort) 126,0 ; D(faible) 21,19 ; S 4,20 % ; P 5,9 ; 1 Mio 60 s ; 4 Mio 242 s
+    25 % (4/16) : D(fort) 124,8 ; D(faible) 26,08 ; S 5,17 % ; P 4,8 ; 1 Mio 49 s ; 4 Mio 196 s
+    30 % (19/64) : D(fort) 123,5 ; D(faible) 30,97 ; S 6,14 % ; P 4,0 ; 1 Mio 41 s ; 4 Mio 165 s
+  robuste c2:2 : NET plein temps 108,9 Kio/s ; part minimale pour D_min : 9,80 % (7/64 si ≤ 64)
+     5 % (3/64) : D(fort) 130,5 ; D(faible) 5,10 < D_min ; S 0,81 % ; P 25,6 ; 1 Mio 251 s ; 4 Mio 1 003 s
+    10 % (3/32) : D(fort) 129,4 ; D(faible) 10,21 < D_min ; S 1,62 % ; P 12,7 ; 1 Mio 125 s ; 4 Mio 502 s
+    15 % (5/32) : D(fort) 128,0 ; D(faible) 17,01 ; S 2,69 % ; P 7,5 ; 1 Mio 75 s ; 4 Mio 301 s
+    20 % (13/64) : D(fort) 126,9 ; D(faible) 22,11 ; S 3,50 % ; P 5,7 ; 1 Mio 58 s ; 4 Mio 232 s
+    25 % (4/16) : D(fort) 125,9 ; D(faible) 27,22 ; S 4,31 % ; P 4,6 ; 1 Mio 47 s ; 4 Mio 188 s
+    30 % (19/64) : D(fort) 124,8 ; D(faible) 32,32 ; S 5,12 % ; P 3,9 ; 1 Mio 40 s ; 4 Mio 158 s
+  robuste c3:0 : NET plein temps 22,7 Kio/s ; part minimale pour D_min : 47,03 % (31/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 126,5 ; D(faible) 1,06 < D_min ; S 3,88 % ; P 118,9 ; 1 Mio 1 204 s ; 4 Mio 4 816 s
+    10 % (3/32) : D(fort) 121,3 ; D(faible) 2,13 < D_min ; S 7,76 % ; P 57,1 ; 1 Mio 602 s ; 4 Mio 2 408 s
+    15 % (5/32) : D(fort) 114,5 ; D(faible) 3,54 < D_min ; S 12,93 % ; P 32,3 ; 1 Mio 361 s ; 4 Mio 1 445 s
+    20 % (13/64) : D(fort) 109,4 ; D(faible) 4,61 < D_min ; S 16,81 % ; P 23,8 ; 1 Mio 278 s ; 4 Mio 1 111 s
+    25 % (4/16) : D(fort) 104,3 ; D(faible) 5,67 < D_min ; S 20,69 % ; P 18,4 ; 1 Mio 226 s ; 4 Mio 903 s
+    30 % (19/64) : D(fort) 99,2 ; D(faible) 6,73 < D_min ; S 24,57 % ; P 14,7 ; 1 Mio 190 s ; 4 Mio 760 s
+  robuste c3:3 : NET plein temps 49,9 Kio/s ; part minimale pour D_min : 21,38 % (14/64 si ≤ 64)
+     5 % (3/64) : D(fort) 127,7 ; D(faible) 2,34 < D_min ; S 2,91 % ; P 54,6 ; 1 Mio 547 s ; 4 Mio 2 189 s
+    10 % (3/32) : D(fort) 123,9 ; D(faible) 4,68 < D_min ; S 5,82 % ; P 26,5 ; 1 Mio 274 s ; 4 Mio 1 094 s
+    15 % (5/32) : D(fort) 118,8 ; D(faible) 7,80 < D_min ; S 9,70 % ; P 15,2 ; 1 Mio 164 s ; 4 Mio 657 s
+    20 % (13/64) : D(fort) 115,0 ; D(faible) 10,14 < D_min ; S 12,61 % ; P 11,3 ; 1 Mio 126 s ; 4 Mio 505 s
+    25 % (4/16) : D(fort) 111,1 ; D(faible) 12,47 ; S 15,52 % ; P 8,9 ; 1 Mio 103 s ; 4 Mio 410 s
+    30 % (19/64) : D(fort) 107,3 ; D(faible) 14,81 ; S 18,43 % ; P 7,2 ; 1 Mio 86 s ; 4 Mio 346 s
+  robuste c4:0 : NET plein temps 9,1 Kio/s ; part minimale pour D_min : 117,57 % (76/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 125,8 ; D(faible) 0,43 < D_min ; S 4,36 % ; P 295,8 ; 1 Mio 3 010 s ; 4 Mio 12 039 s
+    10 % (3/32) : D(fort) 120,1 ; D(faible) 0,85 < D_min ; S 8,73 % ; P 141,2 ; 1 Mio 1 505 s ; 4 Mio 6 020 s
+    15 % (5/32) : D(fort) 112,4 ; D(faible) 1,42 < D_min ; S 14,55 % ; P 79,3 ; 1 Mio 903 s ; 4 Mio 3 612 s
+    20 % (13/64) : D(fort) 106,7 ; D(faible) 1,84 < D_min ; S 18,91 % ; P 57,9 ; 1 Mio 695 s ; 4 Mio 2 778 s
+    25 % (4/16) : D(fort) 100,9 ; D(faible) 2,27 < D_min ; S 23,28 % ; P 44,5 ; 1 Mio 564 s ; 4 Mio 2 257 s
+    30 % (19/64) : D(fort) 95,2 ; D(faible) 2,69 < D_min ; S 27,64 % ; P 35,3 ; 1 Mio 475 s ; 4 Mio 1 901 s
+  robuste c4:1 : NET plein temps 13,6 Kio/s ; part minimale pour D_min : 78,38 % (51/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 126,0 ; D(faible) 0,64 < D_min ; S 4,20 % ; P 197,6 ; 1 Mio 2 007 s ; 4 Mio 8 026 s
+    10 % (3/32) : D(fort) 120,5 ; D(faible) 1,28 < D_min ; S 8,41 % ; P 94,4 ; 1 Mio 1 003 s ; 4 Mio 4 013 s
+    15 % (5/32) : D(fort) 113,1 ; D(faible) 2,13 < D_min ; S 14,01 % ; P 53,2 ; 1 Mio 602 s ; 4 Mio 2 408 s
+    20 % (13/64) : D(fort) 107,6 ; D(faible) 2,76 < D_min ; S 18,21 % ; P 38,9 ; 1 Mio 463 s ; 4 Mio 1 852 s
+    25 % (4/16) : D(fort) 102,1 ; D(faible) 3,40 < D_min ; S 22,41 % ; P 30,0 ; 1 Mio 376 s ; 4 Mio 1 505 s
+    30 % (19/64) : D(fort) 96,5 ; D(faible) 4,04 < D_min ; S 26,62 % ; P 23,9 ; 1 Mio 317 s ; 4 Mio 1 267 s
+  robuste c4:3 : NET plein temps 22,7 Kio/s ; part minimale pour D_min : 47,03 % (31/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 126,5 ; D(faible) 1,06 < D_min ; S 3,88 % ; P 118,9 ; 1 Mio 1 204 s ; 4 Mio 4 816 s
+    10 % (3/32) : D(fort) 121,3 ; D(faible) 2,13 < D_min ; S 7,76 % ; P 57,1 ; 1 Mio 602 s ; 4 Mio 2 408 s
+    15 % (5/32) : D(fort) 114,5 ; D(faible) 3,54 < D_min ; S 12,93 % ; P 32,3 ; 1 Mio 361 s ; 4 Mio 1 445 s
+    20 % (13/64) : D(fort) 109,4 ; D(faible) 4,61 < D_min ; S 16,81 % ; P 23,8 ; 1 Mio 278 s ; 4 Mio 1 111 s
+    25 % (4/16) : D(fort) 104,3 ; D(faible) 5,67 < D_min ; S 20,69 % ; P 18,4 ; 1 Mio 226 s ; 4 Mio 903 s
+    30 % (19/64) : D(fort) 99,2 ; D(faible) 6,73 < D_min ; S 24,57 % ; P 14,7 ; 1 Mio 190 s ; 4 Mio 760 s
+
+§ 6.b Multiplexage temporel, 1280 × 720, M = 15, 10 états/s
+   type dense c2:3, NET plein temps 65,8 Kio/s = NET* de la ligne
+   HYPOTHÈSES : le fort admet les deux types ; le faible n'admet que le type robuste et voit
+   tous ses états ; admission D-k2 NON calculée ici (elle dépend de la prise) ;
+   D(fort) = (1 − s)·N_dense + s·N_rob ; D(faible) = s·N_rob ; S = 1 − D(fort) / N_dense
+   = s·(1 − N_rob / N_dense) (relation de CU-5) ; η_faible = s ; P = D(fort) / D(faible) ;
+   durée = 1,25 × F / D(faible) (règle D-k6) pour F = 1 Mio et 4 Mio ; « < D_min » : sous
+   10,67 Kio/s (D-k7 (iii)).
+  robuste c2:0 : NET plein temps 31,8 Kio/s ; part minimale pour D_min : 33,59 % (22/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 64,2 ; D(faible) 1,49 < D_min ; S 2,42 % ; P 43,1 ; 1 Mio 860 s ; 4 Mio 3 440 s
+    10 % (3/32) : D(fort) 62,6 ; D(faible) 2,98 < D_min ; S 4,85 % ; P 21,0 ; 1 Mio 430 s ; 4 Mio 1 720 s
+    15 % (5/32) : D(fort) 60,5 ; D(faible) 4,96 < D_min ; S 8,08 % ; P 12,2 ; 1 Mio 258 s ; 4 Mio 1 032 s
+    20 % (13/64) : D(fort) 58,9 ; D(faible) 6,45 < D_min ; S 10,51 % ; P 9,1 ; 1 Mio 198 s ; 4 Mio 794 s
+    25 % (4/16) : D(fort) 57,3 ; D(faible) 7,94 < D_min ; S 12,93 % ; P 7,2 ; 1 Mio 161 s ; 4 Mio 645 s
+    30 % (19/64) : D(fort) 55,7 ; D(faible) 9,43 < D_min ; S 15,36 % ; P 5,9 ; 1 Mio 136 s ; 4 Mio 543 s
+  robuste c2:1 : NET plein temps 52,2 Kio/s ; part minimale pour D_min : 20,45 % (14/64 si ≤ 64)
+     5 % (3/64) : D(fort) 65,1 ; D(faible) 2,45 < D_min ; S 0,97 % ; P 26,6 ; 1 Mio 523 s ; 4 Mio 2 094 s
+    10 % (3/32) : D(fort) 64,5 ; D(faible) 4,89 < D_min ; S 1,94 % ; P 13,2 ; 1 Mio 262 s ; 4 Mio 1 047 s
+    15 % (5/32) : D(fort) 63,7 ; D(faible) 8,15 < D_min ; S 3,23 % ; P 7,8 ; 1 Mio 157 s ; 4 Mio 628 s
+    20 % (13/64) : D(fort) 63,0 ; D(faible) 10,60 < D_min ; S 4,20 % ; P 5,9 ; 1 Mio 121 s ; 4 Mio 483 s
+    25 % (4/16) : D(fort) 62,4 ; D(faible) 13,04 ; S 5,17 % ; P 4,8 ; 1 Mio 98 s ; 4 Mio 393 s
+    30 % (19/64) : D(fort) 61,7 ; D(faible) 15,49 ; S 6,14 % ; P 4,0 ; 1 Mio 83 s ; 4 Mio 331 s
+  robuste c2:2 : NET plein temps 54,4 Kio/s ; part minimale pour D_min : 19,59 % (13/64 si ≤ 64)
+     5 % (3/64) : D(fort) 65,2 ; D(faible) 2,55 < D_min ; S 0,81 % ; P 25,6 ; 1 Mio 502 s ; 4 Mio 2 007 s
+    10 % (3/32) : D(fort) 64,7 ; D(faible) 5,10 < D_min ; S 1,62 % ; P 12,7 ; 1 Mio 251 s ; 4 Mio 1 003 s
+    15 % (5/32) : D(fort) 64,0 ; D(faible) 8,51 < D_min ; S 2,69 % ; P 7,5 ; 1 Mio 150 s ; 4 Mio 602 s
+    20 % (13/64) : D(fort) 63,5 ; D(faible) 11,06 ; S 3,50 % ; P 5,7 ; 1 Mio 116 s ; 4 Mio 463 s
+    25 % (4/16) : D(fort) 62,9 ; D(faible) 13,61 ; S 4,31 % ; P 4,6 ; 1 Mio 94 s ; 4 Mio 376 s
+    30 % (19/64) : D(fort) 62,4 ; D(faible) 16,16 ; S 5,12 % ; P 3,9 ; 1 Mio 79 s ; 4 Mio 317 s
+  robuste c3:0 : NET plein temps 11,3 Kio/s ; part minimale pour D_min : 94,05 % (61/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 63,2 ; D(faible) 0,53 < D_min ; S 3,88 % ; P 118,9 ; 1 Mio 2 408 s ; 4 Mio 9 631 s
+    10 % (3/32) : D(fort) 60,7 ; D(faible) 1,06 < D_min ; S 7,76 % ; P 57,1 ; 1 Mio 1 204 s ; 4 Mio 4 816 s
+    15 % (5/32) : D(fort) 57,3 ; D(faible) 1,77 < D_min ; S 12,93 % ; P 32,3 ; 1 Mio 722 s ; 4 Mio 2 889 s
+    20 % (13/64) : D(fort) 54,7 ; D(faible) 2,30 < D_min ; S 16,81 % ; P 23,8 ; 1 Mio 556 s ; 4 Mio 2 223 s
+    25 % (4/16) : D(fort) 52,2 ; D(faible) 2,84 < D_min ; S 20,69 % ; P 18,4 ; 1 Mio 451 s ; 4 Mio 1 806 s
+    30 % (19/64) : D(fort) 49,6 ; D(faible) 3,37 < D_min ; S 24,57 % ; P 14,7 ; 1 Mio 380 s ; 4 Mio 1 521 s
+  robuste c3:3 : NET plein temps 24,9 Kio/s ; part minimale pour D_min : 42,75 % (28/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 63,9 ; D(faible) 1,17 < D_min ; S 2,91 % ; P 54,6 ; 1 Mio 1 094 s ; 4 Mio 4 378 s
+    10 % (3/32) : D(fort) 61,9 ; D(faible) 2,34 < D_min ; S 5,82 % ; P 26,5 ; 1 Mio 547 s ; 4 Mio 2 189 s
+    15 % (5/32) : D(fort) 59,4 ; D(faible) 3,90 < D_min ; S 9,70 % ; P 15,2 ; 1 Mio 328 s ; 4 Mio 1 313 s
+    20 % (13/64) : D(fort) 57,5 ; D(faible) 5,07 < D_min ; S 12,61 % ; P 11,3 ; 1 Mio 253 s ; 4 Mio 1 010 s
+    25 % (4/16) : D(fort) 55,6 ; D(faible) 6,24 < D_min ; S 15,52 % ; P 8,9 ; 1 Mio 205 s ; 4 Mio 821 s
+    30 % (19/64) : D(fort) 53,7 ; D(faible) 7,41 < D_min ; S 18,43 % ; P 7,2 ; 1 Mio 173 s ; 4 Mio 691 s
+  robuste c4:0 : NET plein temps 4,5 Kio/s ; part minimale pour D_min : 235,14 % (151/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 62,9 ; D(faible) 0,21 < D_min ; S 4,36 % ; P 295,8 ; 1 Mio 6 020 s ; 4 Mio 24 078 s
+    10 % (3/32) : D(fort) 60,0 ; D(faible) 0,43 < D_min ; S 8,73 % ; P 141,2 ; 1 Mio 3 010 s ; 4 Mio 12 039 s
+    15 % (5/32) : D(fort) 56,2 ; D(faible) 0,71 < D_min ; S 14,55 % ; P 79,3 ; 1 Mio 1 806 s ; 4 Mio 7 223 s
+    20 % (13/64) : D(fort) 53,3 ; D(faible) 0,92 < D_min ; S 18,91 % ; P 57,9 ; 1 Mio 1 389 s ; 4 Mio 5 556 s
+    25 % (4/16) : D(fort) 50,5 ; D(faible) 1,13 < D_min ; S 23,28 % ; P 44,5 ; 1 Mio 1 129 s ; 4 Mio 4 515 s
+    30 % (19/64) : D(fort) 47,6 ; D(faible) 1,35 < D_min ; S 27,64 % ; P 35,3 ; 1 Mio 950 s ; 4 Mio 3 802 s
+  robuste c4:1 : NET plein temps 6,8 Kio/s ; part minimale pour D_min : 156,76 % (101/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 63,0 ; D(faible) 0,32 < D_min ; S 4,20 % ; P 197,6 ; 1 Mio 4 013 s ; 4 Mio 16 052 s
+    10 % (3/32) : D(fort) 60,2 ; D(faible) 0,64 < D_min ; S 8,41 % ; P 94,4 ; 1 Mio 2 007 s ; 4 Mio 8 026 s
+    15 % (5/32) : D(fort) 56,6 ; D(faible) 1,06 < D_min ; S 14,01 % ; P 53,2 ; 1 Mio 1 204 s ; 4 Mio 4 816 s
+    20 % (13/64) : D(fort) 53,8 ; D(faible) 1,38 < D_min ; S 18,21 % ; P 38,9 ; 1 Mio 926 s ; 4 Mio 3 704 s
+    25 % (4/16) : D(fort) 51,0 ; D(faible) 1,70 < D_min ; S 22,41 % ; P 30,0 ; 1 Mio 752 s ; 4 Mio 3 010 s
+    30 % (19/64) : D(fort) 48,3 ; D(faible) 2,02 < D_min ; S 26,62 % ; P 23,9 ; 1 Mio 634 s ; 4 Mio 2 535 s
+  robuste c4:3 : NET plein temps 11,3 Kio/s ; part minimale pour D_min : 94,05 % (61/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 63,2 ; D(faible) 0,53 < D_min ; S 3,88 % ; P 118,9 ; 1 Mio 2 408 s ; 4 Mio 9 631 s
+    10 % (3/32) : D(fort) 60,7 ; D(faible) 1,06 < D_min ; S 7,76 % ; P 57,1 ; 1 Mio 1 204 s ; 4 Mio 4 816 s
+    15 % (5/32) : D(fort) 57,3 ; D(faible) 1,77 < D_min ; S 12,93 % ; P 32,3 ; 1 Mio 722 s ; 4 Mio 2 889 s
+    20 % (13/64) : D(fort) 54,7 ; D(faible) 2,30 < D_min ; S 16,81 % ; P 23,8 ; 1 Mio 556 s ; 4 Mio 2 223 s
+    25 % (4/16) : D(fort) 52,2 ; D(faible) 2,84 < D_min ; S 20,69 % ; P 18,4 ; 1 Mio 451 s ; 4 Mio 1 806 s
+    30 % (19/64) : D(fort) 49,6 ; D(faible) 3,37 < D_min ; S 24,57 % ; P 14,7 ; 1 Mio 380 s ; 4 Mio 1 521 s
+
+§ 6.c Multiplexage temporel, 1280 × 720, M = 12, 20 états/s (pour mémoire)
+   type dense c2:3, NET plein temps 158,8 Kio/s = NET* de la ligne
+   HYPOTHÈSES : le fort admet les deux types ; le faible n'admet que le type robuste et voit
+   tous ses états ; admission D-k2 NON calculée ici (elle dépend de la prise) ;
+   D(fort) = (1 − s)·N_dense + s·N_rob ; D(faible) = s·N_rob ; S = 1 − D(fort) / N_dense
+   = s·(1 − N_rob / N_dense) (relation de CU-5) ; η_faible = s ; P = D(fort) / D(faible) ;
+   durée = 1,25 × F / D(faible) (règle D-k6) pour F = 1 Mio et 4 Mio ; « < D_min » : sous
+   10,67 Kio/s (D-k7 (iii)).
+  robuste c2:0 : NET plein temps 77,1 Kio/s ; part minimale pour D_min : 13,83 % (9/64 si ≤ 64)
+     5 % (3/64) : D(fort) 154,9 ; D(faible) 3,61 < D_min ; S 2,41 % ; P 42,9 ; 1 Mio 354 s ; 4 Mio 1 416 s
+    10 % (3/32) : D(fort) 151,1 ; D(faible) 7,23 < D_min ; S 4,82 % ; P 20,9 ; 1 Mio 177 s ; 4 Mio 708 s
+    15 % (5/32) : D(fort) 146,0 ; D(faible) 12,05 ; S 8,04 % ; P 12,1 ; 1 Mio 106 s ; 4 Mio 425 s
+    20 % (13/64) : D(fort) 142,2 ; D(faible) 15,66 ; S 10,45 % ; P 9,1 ; 1 Mio 82 s ; 4 Mio 327 s
+    25 % (4/16) : D(fort) 138,4 ; D(faible) 19,28 ; S 12,86 % ; P 7,2 ; 1 Mio 66 s ; 4 Mio 266 s
+    30 % (19/64) : D(fort) 134,5 ; D(faible) 22,89 ; S 15,27 % ; P 5,9 ; 1 Mio 56 s ; 4 Mio 224 s
+  robuste c2:1 : NET plein temps 122,5 Kio/s ; part minimale pour D_min : 8,71 % (6/64 si ≤ 64)
+     5 % (3/64) : D(fort) 157,1 ; D(faible) 5,74 < D_min ; S 1,07 % ; P 27,4 ; 1 Mio 223 s ; 4 Mio 892 s
+    10 % (3/32) : D(fort) 155,4 ; D(faible) 11,48 ; S 2,14 % ; P 13,5 ; 1 Mio 111 s ; 4 Mio 446 s
+    15 % (5/32) : D(fort) 153,1 ; D(faible) 19,14 ; S 3,57 % ; P 8,0 ; 1 Mio 67 s ; 4 Mio 268 s
+    20 % (13/64) : D(fort) 151,4 ; D(faible) 24,88 ; S 4,64 % ; P 6,1 ; 1 Mio 51 s ; 4 Mio 206 s
+    25 % (4/16) : D(fort) 149,7 ; D(faible) 30,62 ; S 5,71 % ; P 4,9 ; 1 Mio 42 s ; 4 Mio 167 s
+    30 % (19/64) : D(fort) 148,0 ; D(faible) 36,36 ; S 6,79 % ; P 4,1 ; 1 Mio 35 s ; 4 Mio 141 s
+  robuste c2:2 : NET plein temps 131,6 Kio/s ; part minimale pour D_min : 8,11 % (6/64 si ≤ 64)
+     5 % (3/64) : D(fort) 157,5 ; D(faible) 6,17 < D_min ; S 0,80 % ; P 25,5 ; 1 Mio 208 s ; 4 Mio 830 s
+    10 % (3/32) : D(fort) 156,2 ; D(faible) 12,33 ; S 1,61 % ; P 12,7 ; 1 Mio 104 s ; 4 Mio 415 s
+    15 % (5/32) : D(fort) 154,5 ; D(faible) 20,56 ; S 2,68 % ; P 7,5 ; 1 Mio 62 s ; 4 Mio 249 s
+    20 % (13/64) : D(fort) 153,2 ; D(faible) 26,72 ; S 3,48 % ; P 5,7 ; 1 Mio 48 s ; 4 Mio 192 s
+    25 % (4/16) : D(fort) 152,0 ; D(faible) 32,89 ; S 4,29 % ; P 4,6 ; 1 Mio 39 s ; 4 Mio 156 s
+    30 % (19/64) : D(fort) 150,7 ; D(faible) 39,06 ; S 5,09 % ; P 3,9 ; 1 Mio 33 s ; 4 Mio 131 s
+  robuste c3:0 : NET plein temps 22,7 Kio/s ; part minimale pour D_min : 47,03 % (31/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 152,4 ; D(faible) 1,06 < D_min ; S 4,02 % ; P 143,3 ; 1 Mio 1 204 s ; 4 Mio 4 816 s
+    10 % (3/32) : D(fort) 146,0 ; D(faible) 2,13 < D_min ; S 8,04 % ; P 68,7 ; 1 Mio 602 s ; 4 Mio 2 408 s
+    15 % (5/32) : D(fort) 137,5 ; D(faible) 3,54 < D_min ; S 13,39 % ; P 38,8 ; 1 Mio 361 s ; 4 Mio 1 445 s
+    20 % (13/64) : D(fort) 131,1 ; D(faible) 4,61 < D_min ; S 17,41 % ; P 28,5 ; 1 Mio 278 s ; 4 Mio 1 111 s
+    25 % (4/16) : D(fort) 124,7 ; D(faible) 5,67 < D_min ; S 21,43 % ; P 22,0 ; 1 Mio 226 s ; 4 Mio 903 s
+    30 % (19/64) : D(fort) 118,4 ; D(faible) 6,73 < D_min ; S 25,45 % ; P 17,6 ; 1 Mio 190 s ; 4 Mio 760 s
+  robuste c3:3 : NET plein temps 49,9 Kio/s ; part minimale pour D_min : 21,38 % (14/64 si ≤ 64)
+     5 % (3/64) : D(fort) 153,7 ; D(faible) 2,34 < D_min ; S 3,21 % ; P 65,7 ; 1 Mio 547 s ; 4 Mio 2 189 s
+    10 % (3/32) : D(fort) 148,6 ; D(faible) 4,68 < D_min ; S 6,43 % ; P 31,8 ; 1 Mio 274 s ; 4 Mio 1 094 s
+    15 % (5/32) : D(fort) 141,8 ; D(faible) 7,80 < D_min ; S 10,71 % ; P 18,2 ; 1 Mio 164 s ; 4 Mio 657 s
+    20 % (13/64) : D(fort) 136,7 ; D(faible) 10,14 < D_min ; S 13,93 % ; P 13,5 ; 1 Mio 126 s ; 4 Mio 505 s
+    25 % (4/16) : D(fort) 131,6 ; D(faible) 12,47 ; S 17,14 % ; P 10,5 ; 1 Mio 103 s ; 4 Mio 410 s
+    30 % (19/64) : D(fort) 126,5 ; D(faible) 14,81 ; S 20,36 % ; P 8,5 ; 1 Mio 86 s ; 4 Mio 346 s
+  robuste c4:0 : NET plein temps 9,1 Kio/s ; part minimale pour D_min : 117,57 % (76/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 151,8 ; D(faible) 0,43 < D_min ; S 4,42 % ; P 356,8 ; 1 Mio 3 010 s ; 4 Mio 12 039 s
+    10 % (3/32) : D(fort) 144,7 ; D(faible) 0,85 < D_min ; S 8,84 % ; P 170,2 ; 1 Mio 1 505 s ; 4 Mio 6 020 s
+    15 % (5/32) : D(fort) 135,4 ; D(faible) 1,42 < D_min ; S 14,73 % ; P 95,5 ; 1 Mio 903 s ; 4 Mio 3 612 s
+    20 % (13/64) : D(fort) 128,4 ; D(faible) 1,84 < D_min ; S 19,15 % ; P 69,7 ; 1 Mio 695 s ; 4 Mio 2 778 s
+    25 % (4/16) : D(fort) 121,3 ; D(faible) 2,27 < D_min ; S 23,57 % ; P 53,5 ; 1 Mio 564 s ; 4 Mio 2 257 s
+    30 % (19/64) : D(fort) 114,3 ; D(faible) 2,69 < D_min ; S 27,99 % ; P 42,4 ; 1 Mio 475 s ; 4 Mio 1 901 s
+  robuste c4:1 : NET plein temps 13,6 Kio/s ; part minimale pour D_min : 78,38 % (51/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 152,0 ; D(faible) 0,64 < D_min ; S 4,29 % ; P 238,2 ; 1 Mio 2 007 s ; 4 Mio 8 026 s
+    10 % (3/32) : D(fort) 145,2 ; D(faible) 1,28 < D_min ; S 8,57 % ; P 113,8 ; 1 Mio 1 003 s ; 4 Mio 4 013 s
+    15 % (5/32) : D(fort) 136,1 ; D(faible) 2,13 < D_min ; S 14,29 % ; P 64,0 ; 1 Mio 602 s ; 4 Mio 2 408 s
+    20 % (13/64) : D(fort) 129,3 ; D(faible) 2,76 < D_min ; S 18,57 % ; P 46,8 ; 1 Mio 463 s ; 4 Mio 1 852 s
+    25 % (4/16) : D(fort) 122,5 ; D(faible) 3,40 < D_min ; S 22,86 % ; P 36,0 ; 1 Mio 376 s ; 4 Mio 1 505 s
+    30 % (19/64) : D(fort) 115,7 ; D(faible) 4,04 < D_min ; S 27,14 % ; P 28,6 ; 1 Mio 317 s ; 4 Mio 1 267 s
+  robuste c4:3 : NET plein temps 22,7 Kio/s ; part minimale pour D_min : 47,03 % (31/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 152,4 ; D(faible) 1,06 < D_min ; S 4,02 % ; P 143,3 ; 1 Mio 1 204 s ; 4 Mio 4 816 s
+    10 % (3/32) : D(fort) 146,0 ; D(faible) 2,13 < D_min ; S 8,04 % ; P 68,7 ; 1 Mio 602 s ; 4 Mio 2 408 s
+    15 % (5/32) : D(fort) 137,5 ; D(faible) 3,54 < D_min ; S 13,39 % ; P 38,8 ; 1 Mio 361 s ; 4 Mio 1 445 s
+    20 % (13/64) : D(fort) 131,1 ; D(faible) 4,61 < D_min ; S 17,41 % ; P 28,5 ; 1 Mio 278 s ; 4 Mio 1 111 s
+    25 % (4/16) : D(fort) 124,7 ; D(faible) 5,67 < D_min ; S 21,43 % ; P 22,0 ; 1 Mio 226 s ; 4 Mio 903 s
+    30 % (19/64) : D(fort) 118,4 ; D(faible) 6,73 < D_min ; S 25,45 % ; P 17,6 ; 1 Mio 190 s ; 4 Mio 760 s
+
+§ 6.d Multiplexage temporel, 1280 × 720, M = 12, 10 états/s (pour mémoire)
+   type dense c2:3, NET plein temps 79,4 Kio/s = NET* de la ligne
+   HYPOTHÈSES : le fort admet les deux types ; le faible n'admet que le type robuste et voit
+   tous ses états ; admission D-k2 NON calculée ici (elle dépend de la prise) ;
+   D(fort) = (1 − s)·N_dense + s·N_rob ; D(faible) = s·N_rob ; S = 1 − D(fort) / N_dense
+   = s·(1 − N_rob / N_dense) (relation de CU-5) ; η_faible = s ; P = D(fort) / D(faible) ;
+   durée = 1,25 × F / D(faible) (règle D-k6) pour F = 1 Mio et 4 Mio ; « < D_min » : sous
+   10,67 Kio/s (D-k7 (iii)).
+  robuste c2:0 : NET plein temps 38,6 Kio/s ; part minimale pour D_min : 27,66 % (18/64 si ≤ 64)
+     5 % (3/64) : D(fort) 77,5 ; D(faible) 1,81 < D_min ; S 2,41 % ; P 42,9 ; 1 Mio 708 s ; 4 Mio 2 833 s
+    10 % (3/32) : D(fort) 75,6 ; D(faible) 3,61 < D_min ; S 4,82 % ; P 20,9 ; 1 Mio 354 s ; 4 Mio 1 416 s
+    15 % (5/32) : D(fort) 73,0 ; D(faible) 6,02 < D_min ; S 8,04 % ; P 12,1 ; 1 Mio 212 s ; 4 Mio 850 s
+    20 % (13/64) : D(fort) 71,1 ; D(faible) 7,83 < D_min ; S 10,45 % ; P 9,1 ; 1 Mio 163 s ; 4 Mio 654 s
+    25 % (4/16) : D(fort) 69,2 ; D(faible) 9,64 < D_min ; S 12,86 % ; P 7,2 ; 1 Mio 133 s ; 4 Mio 531 s
+    30 % (19/64) : D(fort) 67,3 ; D(faible) 11,45 ; S 15,27 % ; P 5,9 ; 1 Mio 112 s ; 4 Mio 447 s
+  robuste c2:1 : NET plein temps 61,2 Kio/s ; part minimale pour D_min : 17,42 % (12/64 si ≤ 64)
+     5 % (3/64) : D(fort) 78,5 ; D(faible) 2,87 < D_min ; S 1,07 % ; P 27,4 ; 1 Mio 446 s ; 4 Mio 1 784 s
+    10 % (3/32) : D(fort) 77,7 ; D(faible) 5,74 < D_min ; S 2,14 % ; P 13,5 ; 1 Mio 223 s ; 4 Mio 892 s
+    15 % (5/32) : D(fort) 76,6 ; D(faible) 9,57 < D_min ; S 3,57 % ; P 8,0 ; 1 Mio 134 s ; 4 Mio 535 s
+    20 % (13/64) : D(fort) 75,7 ; D(faible) 12,44 ; S 4,64 % ; P 6,1 ; 1 Mio 103 s ; 4 Mio 412 s
+    25 % (4/16) : D(fort) 74,8 ; D(faible) 15,31 ; S 5,71 % ; P 4,9 ; 1 Mio 84 s ; 4 Mio 334 s
+    30 % (19/64) : D(fort) 74,0 ; D(faible) 18,18 ; S 6,79 % ; P 4,1 ; 1 Mio 70 s ; 4 Mio 282 s
+  robuste c2:2 : NET plein temps 65,8 Kio/s ; part minimale pour D_min : 16,22 % (11/64 si ≤ 64)
+     5 % (3/64) : D(fort) 78,7 ; D(faible) 3,08 < D_min ; S 0,80 % ; P 25,5 ; 1 Mio 415 s ; 4 Mio 1 661 s
+    10 % (3/32) : D(fort) 78,1 ; D(faible) 6,17 < D_min ; S 1,61 % ; P 12,7 ; 1 Mio 208 s ; 4 Mio 830 s
+    15 % (5/32) : D(fort) 77,3 ; D(faible) 10,28 < D_min ; S 2,68 % ; P 7,5 ; 1 Mio 125 s ; 4 Mio 498 s
+    20 % (13/64) : D(fort) 76,6 ; D(faible) 13,36 ; S 3,48 % ; P 5,7 ; 1 Mio 96 s ; 4 Mio 383 s
+    25 % (4/16) : D(fort) 76,0 ; D(faible) 16,44 ; S 4,29 % ; P 4,6 ; 1 Mio 78 s ; 4 Mio 311 s
+    30 % (19/64) : D(fort) 75,3 ; D(faible) 19,53 ; S 5,09 % ; P 3,9 ; 1 Mio 66 s ; 4 Mio 262 s
+  robuste c3:0 : NET plein temps 11,3 Kio/s ; part minimale pour D_min : 94,05 % (61/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 76,2 ; D(faible) 0,53 < D_min ; S 4,02 % ; P 143,3 ; 1 Mio 2 408 s ; 4 Mio 9 631 s
+    10 % (3/32) : D(fort) 73,0 ; D(faible) 1,06 < D_min ; S 8,04 % ; P 68,7 ; 1 Mio 1 204 s ; 4 Mio 4 816 s
+    15 % (5/32) : D(fort) 68,8 ; D(faible) 1,77 < D_min ; S 13,39 % ; P 38,8 ; 1 Mio 722 s ; 4 Mio 2 889 s
+    20 % (13/64) : D(fort) 65,6 ; D(faible) 2,30 < D_min ; S 17,41 % ; P 28,5 ; 1 Mio 556 s ; 4 Mio 2 223 s
+    25 % (4/16) : D(fort) 62,4 ; D(faible) 2,84 < D_min ; S 21,43 % ; P 22,0 ; 1 Mio 451 s ; 4 Mio 1 806 s
+    30 % (19/64) : D(fort) 59,2 ; D(faible) 3,37 < D_min ; S 25,45 % ; P 17,6 ; 1 Mio 380 s ; 4 Mio 1 521 s
+  robuste c3:3 : NET plein temps 24,9 Kio/s ; part minimale pour D_min : 42,75 % (28/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 76,8 ; D(faible) 1,17 < D_min ; S 3,21 % ; P 65,7 ; 1 Mio 1 094 s ; 4 Mio 4 378 s
+    10 % (3/32) : D(fort) 74,3 ; D(faible) 2,34 < D_min ; S 6,43 % ; P 31,8 ; 1 Mio 547 s ; 4 Mio 2 189 s
+    15 % (5/32) : D(fort) 70,9 ; D(faible) 3,90 < D_min ; S 10,71 % ; P 18,2 ; 1 Mio 328 s ; 4 Mio 1 313 s
+    20 % (13/64) : D(fort) 68,3 ; D(faible) 5,07 < D_min ; S 13,93 % ; P 13,5 ; 1 Mio 253 s ; 4 Mio 1 010 s
+    25 % (4/16) : D(fort) 65,8 ; D(faible) 6,24 < D_min ; S 17,14 % ; P 10,5 ; 1 Mio 205 s ; 4 Mio 821 s
+    30 % (19/64) : D(fort) 63,2 ; D(faible) 7,41 < D_min ; S 20,36 % ; P 8,5 ; 1 Mio 173 s ; 4 Mio 691 s
+  robuste c4:0 : NET plein temps 4,5 Kio/s ; part minimale pour D_min : 235,14 % (151/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 75,9 ; D(faible) 0,21 < D_min ; S 4,42 % ; P 356,8 ; 1 Mio 6 020 s ; 4 Mio 24 078 s
+    10 % (3/32) : D(fort) 72,4 ; D(faible) 0,43 < D_min ; S 8,84 % ; P 170,2 ; 1 Mio 3 010 s ; 4 Mio 12 039 s
+    15 % (5/32) : D(fort) 67,7 ; D(faible) 0,71 < D_min ; S 14,73 % ; P 95,5 ; 1 Mio 1 806 s ; 4 Mio 7 223 s
+    20 % (13/64) : D(fort) 64,2 ; D(faible) 0,92 < D_min ; S 19,15 % ; P 69,7 ; 1 Mio 1 389 s ; 4 Mio 5 556 s
+    25 % (4/16) : D(fort) 60,7 ; D(faible) 1,13 < D_min ; S 23,57 % ; P 53,5 ; 1 Mio 1 129 s ; 4 Mio 4 515 s
+    30 % (19/64) : D(fort) 57,2 ; D(faible) 1,35 < D_min ; S 27,99 % ; P 42,4 ; 1 Mio 950 s ; 4 Mio 3 802 s
+  robuste c4:1 : NET plein temps 6,8 Kio/s ; part minimale pour D_min : 156,76 % (101/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 76,0 ; D(faible) 0,32 < D_min ; S 4,29 % ; P 238,2 ; 1 Mio 4 013 s ; 4 Mio 16 052 s
+    10 % (3/32) : D(fort) 72,6 ; D(faible) 0,64 < D_min ; S 8,57 % ; P 113,8 ; 1 Mio 2 007 s ; 4 Mio 8 026 s
+    15 % (5/32) : D(fort) 68,0 ; D(faible) 1,06 < D_min ; S 14,29 % ; P 64,0 ; 1 Mio 1 204 s ; 4 Mio 4 816 s
+    20 % (13/64) : D(fort) 64,6 ; D(faible) 1,38 < D_min ; S 18,57 % ; P 46,8 ; 1 Mio 926 s ; 4 Mio 3 704 s
+    25 % (4/16) : D(fort) 61,2 ; D(faible) 1,70 < D_min ; S 22,86 % ; P 36,0 ; 1 Mio 752 s ; 4 Mio 3 010 s
+    30 % (19/64) : D(fort) 57,8 ; D(faible) 2,02 < D_min ; S 27,14 % ; P 28,6 ; 1 Mio 634 s ; 4 Mio 2 535 s
+  robuste c4:3 : NET plein temps 11,3 Kio/s ; part minimale pour D_min : 94,05 % (61/64 si ≤ 64) ; hors de la grille
+     5 % (3/64) : D(fort) 76,2 ; D(faible) 0,53 < D_min ; S 4,02 % ; P 143,3 ; 1 Mio 2 408 s ; 4 Mio 9 631 s
+    10 % (3/32) : D(fort) 73,0 ; D(faible) 1,06 < D_min ; S 8,04 % ; P 68,7 ; 1 Mio 1 204 s ; 4 Mio 4 816 s
+    15 % (5/32) : D(fort) 68,8 ; D(faible) 1,77 < D_min ; S 13,39 % ; P 38,8 ; 1 Mio 722 s ; 4 Mio 2 889 s
+    20 % (13/64) : D(fort) 65,6 ; D(faible) 2,30 < D_min ; S 17,41 % ; P 28,5 ; 1 Mio 556 s ; 4 Mio 2 223 s
+    25 % (4/16) : D(fort) 62,4 ; D(faible) 2,84 < D_min ; S 21,43 % ; P 22,0 ; 1 Mio 451 s ; 4 Mio 1 806 s
+    30 % (19/64) : D(fort) 59,2 ; D(faible) 3,37 < D_min ; S 25,45 % ; P 17,6 ; 1 Mio 380 s ; 4 Mio 1 521 s
+
+§ 6.e Compatibilité expérimentale 640 × 480 (information, jamais éliminatoire)
+  M = 7 (default_for) : types à au moins un bloc par état : c2:0 (2), c2:1 (2), c2:2 (2), c2:3 (2), c3:1 (1), c3:2 (1)
+    c2:3 plein temps 49,9 Kio/s à 20 états/s, 24,9 à 10 ; c2:0 22,7 et 11,3
+  M = 6 (pour mémoire) : types à au moins un bloc par état : c2:0 (2), c2:1 (2), c2:2 (2), c2:3 (2), c3:0 (1), c3:1 (1), c3:2 (1), c3:3 (1)
+    c2:3 plein temps 49,9 Kio/s à 20 états/s, 24,9 à 10 ; c2:0 22,7 et 11,3
+
+§ 7 Bas d'échelle (capture effective 640 × 360 à 15 i/s, arbitrage § 1) : repliement
+   HYPOTHÈSES : prise instantanée (aucune image à cheval) ; l'image i voit l'état ⌊i·f/fc + ψ⌋ ;
+   rapport exact f / fc (horloges sans dérive), phase ψ fixe sur la prise, uniforme sur [0, 4).
+   À 20 états/s et 15 i/s (rapport 4/3), la caméra manque à chaque phase TOUS les états d'un
+   même résidu modulo 4 ; p ∈ {16, 32, 64} étant multiple de 4, la part des états robustes vus
+   dépend de leur répartition entre les quatre résidus. min : phase la plus défavorable ;
+   max : la plus favorable ; moy : moyenne sous phase uniforme (HYPOTHÈSE : ce n'est pas une
+   borne). À 15 états/s (tenue 8 à 120 Hz, rapport 1) et à 10 ou 7,5 états/s, tous les états
+   sont vus sous la même hypothèse. Vraie borne haute : D(faible) ≤ min(s ; 15 / f) × NET plein
+   temps, soit s × NET pour s ≤ 0,75. Avec dérive des horloges, la phase tourne lentement : la
+   moyenne s'approche de « moy » sur une longue prise, avec des coupures dont la durée dépend
+   de l'écart de fréquence (non calculée).
+  Programmes du registre de G et du TEST (information) :
+    c2:3x12,c2:0x4, c2:0 aux résidus [0, 4, 8, 12] ; par résidu mod 4 : [4, 0, 0, 0] ; vus : min 0,0 %, max 100,0 %, moy 75,0 %
+    c2:3x10,c2:0x6, c2:0 aux résidus [0, 2, 5, 8, 10, 13] ; par résidu mod 4 : [2, 2, 2, 0] ; vus : min 66,7 %, max 100,0 %, moy 75,0 %
+    c2:3x4,c2:2x3,c4:3x4,c8:0x5, c8:0 aux résidus [2, 6, 9, 13, 14] ; par résidu mod 4 : [0, 2, 3, 0] ; vus : min 40,0 %, max 100,0 %, moy 75,0 %
+    c2:3x4,c2:2x3,c4:3x4,c8:0x5, c4:3 aux résidus [1, 4, 8, 12] ; par résidu mod 4 : [3, 1, 0, 0] ; vus : min 25,0 %, max 100,0 %, moy 75,0 %
+  Parts de la grille (programme à deux types c2:3 + robuste ; la table ne dépend que de k et p) :
+    5 % :
+      3/64 = 4,69 % : par résidu [1, 1, 1, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 tenu
+      1/16 = 6,25 % : par résidu [1, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      2/32 = 6,25 % : par résidu [2, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      4/64 = 6,25 % : par résidu [4, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      1/32 = 3,12 % : par résidu [1, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      → retenu pour une capture à 15 i/s : 3/64 = 4,69 %
+   10 % :
+      3/32 = 9,38 % : par résidu [1, 1, 1, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 tenu
+      6/64 = 9,38 % : par résidu [2, 2, 2, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 tenu
+      7/64 = 10,94 % : par résidu [2, 2, 2, 1] ; vus min 71,4 %, max 85,7 %, moy 75,0 % ; R-15 tenu
+      2/16 = 12,50 % : par résidu [2, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      4/32 = 12,50 % : par résidu [4, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      1/16 = 6,25 % : par résidu [1, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      → retenu pour une capture à 15 i/s : 3/32 = 9,38 %
+   15 % :
+      5/32 = 15,62 % : par résidu [2, 1, 1, 1] ; vus min 60,0 %, max 80,0 %, moy 75,0 % ; R-15 tenu
+      10/64 = 15,62 % : par résidu [4, 2, 2, 2] ; vus min 60,0 %, max 80,0 %, moy 75,0 % ; R-15 NON tenu
+      9/64 = 14,06 % : par résidu [3, 2, 2, 2] ; vus min 66,7 %, max 77,8 %, moy 75,0 % ; R-15 tenu
+      2/16 = 12,50 % : par résidu [2, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      4/32 = 12,50 % : par résidu [4, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      3/16 = 18,75 % : par résidu [1, 1, 1, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 tenu
+      → retenu pour une capture à 15 i/s : 5/32 = 15,62 %
+   20 % :
+      13/64 = 20,31 % : par résidu [4, 3, 3, 3] ; vus min 69,2 %, max 76,9 %, moy 75,0 % ; R-15 tenu
+      3/16 = 18,75 % : par résidu [1, 1, 1, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 tenu
+      6/32 = 18,75 % : par résidu [2, 2, 2, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 tenu
+      12/64 = 18,75 % : par résidu [4, 4, 4, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      7/32 = 21,88 % : par résidu [2, 2, 2, 1] ; vus min 71,4 %, max 85,7 %, moy 75,0 % ; R-15 tenu
+      4/16 = 25,00 % : par résidu [4, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      → retenu pour une capture à 15 i/s : 13/64 = 20,31 %
+   25 % :
+      4/16 = 25,00 % : par résidu [4, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      8/32 = 25,00 % : par résidu [8, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      16/64 = 25,00 % : par résidu [16, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      → aucun candidat voisin ne tient R-15 ; part la plus proche qui le tient : 15/64 = 23,44 % (par résidu [4, 4, 4, 3] ; vus min 73,3 %)
+   30 % :
+      19/64 = 29,69 % : par résidu [5, 5, 5, 4] ; vus min 73,7 %, max 78,9 %, moy 75,0 % ; R-15 tenu
+      5/16 = 31,25 % : par résidu [2, 1, 1, 1] ; vus min 60,0 %, max 80,0 %, moy 75,0 % ; R-15 tenu
+      10/32 = 31,25 % : par résidu [4, 2, 2, 2] ; vus min 60,0 %, max 80,0 %, moy 75,0 % ; R-15 NON tenu
+      20/64 = 31,25 % : par résidu [8, 4, 4, 4] ; vus min 60,0 %, max 80,0 %, moy 75,0 % ; R-15 NON tenu
+      9/32 = 28,12 % : par résidu [3, 2, 2, 2] ; vus min 66,7 %, max 77,8 %, moy 75,0 % ; R-15 tenu
+      4/16 = 25,00 % : par résidu [4, 0, 0, 0] ; vus min 0,0 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      → retenu pour une capture à 15 i/s : 19/64 = 29,69 %
+   35 % : (point supplémentaire, capture à 15 i/s)
+      11/32 = 34,38 % : par résidu [3, 3, 3, 2] ; vus min 72,7 %, max 81,8 %, moy 75,0 % ; R-15 tenu
+      22/64 = 34,38 % : par résidu [6, 6, 6, 4] ; vus min 72,7 %, max 81,8 %, moy 75,0 % ; R-15 tenu
+      23/64 = 35,94 % : par résidu [6, 6, 6, 5] ; vus min 73,9 %, max 78,3 %, moy 75,0 % ; R-15 tenu
+      6/16 = 37,50 % : par résidu [2, 2, 2, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 tenu
+      12/32 = 37,50 % : par résidu [4, 4, 4, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      5/16 = 31,25 % : par résidu [2, 1, 1, 1] ; vus min 60,0 %, max 80,0 %, moy 75,0 % ; R-15 tenu
+      → retenu pour une capture à 15 i/s : 11/32 = 34,38 %
+   40 % : (point supplémentaire, capture à 15 i/s)
+      13/32 = 40,62 % : par résidu [4, 3, 3, 3] ; vus min 69,2 %, max 76,9 %, moy 75,0 % ; R-15 tenu
+      26/64 = 40,62 % : par résidu [8, 6, 6, 6] ; vus min 69,2 %, max 76,9 %, moy 75,0 % ; R-15 NON tenu
+      25/64 = 39,06 % : par résidu [7, 6, 6, 6] ; vus min 72,0 %, max 76,0 %, moy 75,0 % ; R-15 tenu
+      6/16 = 37,50 % : par résidu [2, 2, 2, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 tenu
+      12/32 = 37,50 % : par résidu [4, 4, 4, 0] ; vus min 66,7 %, max 100,0 %, moy 75,0 % ; R-15 NON tenu
+      7/16 = 43,75 % : par résidu [2, 2, 2, 1] ; vus min 71,4 %, max 85,7 %, moy 75,0 % ; R-15 tenu
+      → retenu pour une capture à 15 i/s : 13/32 = 40,62 %
+  Part minimale du type robuste pour D(faible) ≥ D_min, capture à 15 i/s, EU-REF, M = 20 ;
+  « favorable » = s·NET ≥ D_min (vraie borne haute) ; « moyenne » = 0,75·s·NET ≥ D_min
+  (HYPOTHÈSE de phase uniforme) ; « garantie » = plus petite part k/p (deux types, p ∈ {16, 32,
+  64}) dont la part vue à la phase la plus défavorable donne encore D_min :
+    c4:3 : 20 états/s : favorable 2,8 %, moyenne 3,8 %, garantie 3/64 = 4,7 % ; 15 états/s (tenue 8) : favorable 3,8 %, moyenne 3,8 %, garantie 3/64 = 4,7 % ; 10 états/s (60 Hz) : favorable 5,7 %, moyenne 5,7 %, garantie 1/16 = 6,2 %
+    c3:0 : 20 états/s : favorable 3,1 %, moyenne 4,1 %, garantie 3/64 = 4,7 % ; 15 états/s (tenue 8) : favorable 4,1 %, moyenne 4,1 %, garantie 3/64 = 4,7 % ; 10 états/s (60 Hz) : favorable 6,1 %, moyenne 6,1 %, garantie 1/16 = 6,2 %
+    c6:0 : 20 états/s : favorable 13,8 %, moyenne 18,4 %, garantie 13/64 = 20,3 % ; 15 états/s (tenue 8) : favorable 18,4 %, moyenne 18,4 %, garantie 3/16 = 18,8 % ; 10 états/s (60 Hz) : favorable 27,7 %, moyenne 27,7 %, garantie 9/32 = 28,1 %
+    c8:0 : 20 états/s : favorable 29,4 %, moyenne 39,2 %, garantie 27/64 = 42,2 % ; 15 états/s (tenue 8) : favorable 39,2 %, moyenne 39,2 %, garantie 13/32 = 40,6 % ; 10 états/s (60 Hz) : favorable 58,8 %, moyenne 58,8 %, garantie 19/32 = 59,4 %
+  Échelle s du bas d'échelle (ADR 0015 § U3, écran qui remplit l'image) : 640 / 1280 = 0,500 face à l'émetteur minimal ; min(640 / 3200 ; 360 / 2000) = 0,180 face à EU-REF.
+
+§ 8 Mécanismes sans partition du temps ni de la surface : parts exactes de leurs ressources
+   (spécifications de l'ADR 0013 D3 ; aucune donnée de canal)
+  H2{1,3} (2 × 2) : 0,7500 bit brut par cellule ; couche robuste 0,2500 bit par cellule = 33,33 % des bits bruts du bloc ; perte d'alphabet face au binaire libre 25,00 %
+  H3{2,7} (3 × 3, 32 mots par classe) : 0,6667 bit brut par cellule ; couche robuste 0,1111 bit par cellule = 16,67 % des bits bruts du bloc ; perte d'alphabet face au binaire libre 33,33 %
+  R4 (4 × 4, récursif) : 0,6875 bit brut par cellule ; couche robuste 0,0625 bit par cellule = 9,09 % des bits bruts du bloc ; perte d'alphabet face au binaire libre 31,25 %
+  H4{2,6,10,14} (4 × 4, base 2 bits ; moyenne de 6 et 12 bits d'arrangement) : 0,6875 bit brut par cellule ; couche robuste 0,1250 bit par cellule = 18,18 % des bits bruts du bloc ; perte d'alphabet face au binaire libre 31,25 %
+  ON-D4 (2 × 2, u + 3 bits libres) : 1,0000 bit brut par cellule ; couche robuste 0,2500 bit par cellule = 25,00 % des bits bruts du bloc ; perte d'alphabet face au binaire libre 0,00 %
+  ON-D9 (3 × 3, u + 8 bits libres) : 1,0000 bit brut par cellule ; couche robuste 0,1111 bit par cellule = 11,11 % des bits bruts du bloc ; perte d'alphabet face au binaire libre 0,00 %
+  ON 5 × 5 (extension, HYPOTHÈSE hors ADR 0013) : 1,0000 bit brut par cellule ; couche robuste 0,0400 bit par cellule = 4,00 % des bits bruts du bloc ; perte d'alphabet face au binaire libre 0,00 %
+  Haar-D1-E (Δ = 0,25, a = 0,0833) : part de l'excursion crête de la base 50,0 % ; part de la variance de la base 75,0 %
+  Haar-D1-R (Δ = 0,40, a = 0,0333) : part de l'excursion crête de la base 80,0 % ; part de la variance de la base 98,0 %
+  Haar-D2 (Δ = 0,20, a = 0,0600, 0,0400) : part de l'excursion crête de la base 40,0 % ; part de la variance de la base 71,9 %
+  luma_chroma (niveaux Y 0,12 / 0,88, δ = 0,10, blocs de 8 px) : contraste de luminance 0,76 de la pleine excursion, soit 24 % concédés ; couche robuste 2 bits par bloc = 0,1250 bit par cellule de 2 px (12,50 % d'un bit par cellule)
+
+§ 9 Coût S du multiplexage temporel aux points de la grille (EU-REF, M = 20, 20 états/s) :
+   cibles de coût pour les mécanismes dont la part n'est pas comparable (section 2.4 du plan)
+  robuste c8:0 : 5 % → S 4,58 % ; 10 % → S 9,16 % ; 15 % → S 15,27 % ; 20 % → S 19,85 % ; 25 % → S 24,43 % ; 30 % → S 29,01 %
+  robuste c6:0 : 5 % → S 4,46 % ; 10 % → S 8,92 % ; 15 % → S 14,87 % ; 20 % → S 19,33 % ; 25 % → S 23,80 % ; 30 % → S 28,26 %
+  robuste c4:3 : 5 % → S 3,59 % ; 10 % → S 7,17 % ; 15 % → S 11,95 % ; 20 % → S 15,54 % ; 25 % → S 19,12 % ; 30 % → S 22,71 %
+  robuste c2:0 : 5 % → S 2,39 % ; 10 % → S 4,78 % ; 15 % → S 7,97 % ; 20 % → S 10,36 % ; 25 % → S 12,75 % ; 30 % → S 15,14 %
+
+§ 10 Règle de prédiction figée (ADR 0013 Rév. d, fonction `info`) à x = s × c, s = 0,5
+   (capture de 640 × 360 qui cadre une surface de 1280 × 720 px) ; points recopiés de
+   apres_c0_ff1h_programmes.out § 4a (3 décimales). HYPOTHÈSE de transfert : points pris sur
+   l'écran de 3200 × 2000, en 4K, 1440p, 1080p ou 720p à 30 i/s ; ni le mode 640 × 360 à 15 i/s,
+   ni sa compression, ni l'optique d'un autre afficheur ne sont représentés.
+  c =  2 px, x = 1,00 px : interpolée I = 0,7544 (même cellule, F-t3 / F-r6), code admis 2 ; prudente I = 0,7528 (même cellule, F-t3), code admis 2
+  c =  3 px, x = 1,50 px : interpolée I = 0,9239 (même cellule, A-d6 bin-c3-rs / A-d3 bin-c3-rs), code admis 3 ; prudente I = 0,5359 (même cellule, A-d6 bin-c3-rs), code admis 0
+  c =  4 px, x = 2,00 px : interpolée I = 0,9952 (même cellule, A-m6 bin-c4-rs / A-d3 bin-c4-rs), code admis 3 ; prudente I = 0,9380 (même cellule, A-m6 bin-c4-rs), code admis 3
+  c =  6 px, x = 3,00 px : interpolée I = 1,0000 (croisé, A-m6 bin-c8-rs), code admis 3 ; prudente I = 1,0000 (croisé, A-m6 bin-c8-rs), code admis 3
+  c =  8 px, x = 4,00 px : interpolée I = 1,0000 (même cellule, A-m6 bin-c8-rs / A-d3 bin-c8-rs), code admis 3 ; prudente I = 1,0000 (même cellule, A-m6 bin-c8-rs), code admis 3
+
+§ 11 Dimensionnement des programmes de priorité 1 (tools/ff1h_croise.sh, EU-REF, M = 20,
+   20 états/s, F = 512 Kio = 2 chunks, minimum de D-k7 (v))
+   HYPOTHÈSES : mêmes admissions qu'au § 4 ; prise d'un récepteur = max(D-k6 : 1,25 × F / D(r) ;
+   300 blocs de chaque type qu'il doit juger, D-k2 (c)) arrondie à la seconde supérieure ;
+   états émis = (prise la plus longue + 2) × 20 (ff1h_croise.sh l. 96) ; images brutes de
+   6,4 Mo par état (--store raw, l. 143 ; budget l. 115-121) ; jeu filmé = (prise + 1) × 30
+   images × L × H octets (l. 90 et 161) ; pointe de disque = images brutes + plus gros jeu
+   filmé ; refus si moins de 6 Go resteraient libres. Repère G-C (registre) : prises de 17 à
+   58 s, 1 200 états, 7,7 Go d'images brutes.
+  c2:3 + c4:3 (14 blocs robustes par état ; récepteurs E1, E3, E4)
+     5 % (3/64) : prises E1 23 s, E3 37 s, E4 37 s ; 780 états ; images brutes 5,0 Go ; plus gros jeu filmé 6,0 Go ; pointe 11,0 Go
+    10 % (3/32) : prises E1 12 s, E3 19 s, E4 19 s ; 420 états ; images brutes 2,7 Go ; plus gros jeu filmé 3,2 Go ; pointe 5,9 Go
+    15 % (5/32) : prises E1 7 s, E3 11 s, E4 11 s ; 260 états ; images brutes 1,7 Go ; plus gros jeu filmé 2,0 Go ; pointe 3,7 Go
+    20 % (13/64) : prises E1 6 s, E3 9 s, E4 9 s ; 220 états ; images brutes 1,4 Go ; plus gros jeu filmé 1,7 Go ; pointe 3,1 Go
+    25 % (4/16) : prises E1 5 s, E3 7 s, E4 7 s ; 180 états ; images brutes 1,2 Go ; plus gros jeu filmé 1,5 Go ; pointe 2,6 Go
+    30 % (19/64) : prises E1 4 s, E3 6 s, E4 6 s ; 160 états ; images brutes 1,0 Go ; plus gros jeu filmé 1,2 Go ; pointe 2,3 Go
+  c2:3 + c6:0 (6 blocs robustes par état ; récepteurs E1, E4, E5')
+     5 % (3/64) : prises E1 54 s, E4 178 s, E5' 178 s ; 3 600 états ; images brutes 23,0 Go ; plus gros jeu filmé 13,7 Go ; pointe 36,7 Go
+    10 % (3/32) : prises E1 27 s, E4 89 s, E5' 89 s ; 1 820 états ; images brutes 11,6 Go ; plus gros jeu filmé 7,0 Go ; pointe 18,6 Go
+    15 % (5/32) : prises E1 16 s, E4 54 s, E5' 54 s ; 1 120 états ; images brutes 7,2 Go ; plus gros jeu filmé 4,2 Go ; pointe 11,4 Go
+    20 % (13/64) : prises E1 13 s, E4 41 s, E5' 41 s ; 860 états ; images brutes 5,5 Go ; plus gros jeu filmé 3,5 Go ; pointe 9,0 Go
+    25 % (4/16) : prises E1 10 s, E4 34 s, E5' 34 s ; 720 états ; images brutes 4,6 Go ; plus gros jeu filmé 2,7 Go ; pointe 7,3 Go
+    30 % (19/64) : prises E1 9 s, E4 28 s, E5' 28 s ; 600 états ; images brutes 3,8 Go ; plus gros jeu filmé 2,5 Go ; pointe 6,3 Go
+  c2:3 + c8:0 (3 blocs robustes par état ; récepteurs E1, E4, E5')
+     5 % (3/64) : prises E1 107 s, E4 377 s, E5' 377 s ; 7 580 états ; images brutes 48,5 Go ; plus gros jeu filmé 26,9 Go ; pointe 75,4 Go ; prise > 6 min
+    10 % (3/32) : prises E1 54 s, E4 189 s, E5' 189 s ; 3 820 états ; images brutes 24,4 Go ; plus gros jeu filmé 13,7 Go ; pointe 38,1 Go
+    15 % (5/32) : prises E1 32 s, E4 113 s, E5' 113 s ; 2 300 états ; images brutes 14,7 Go ; plus gros jeu filmé 8,2 Go ; pointe 22,9 Go
+    20 % (13/64) : prises E1 25 s, E4 87 s, E5' 87 s ; 1 780 états ; images brutes 11,4 Go ; plus gros jeu filmé 6,5 Go ; pointe 17,9 Go
+    25 % (4/16) : prises E1 20 s, E4 71 s, E5' 71 s ; 1 460 états ; images brutes 9,3 Go ; plus gros jeu filmé 5,2 Go ; pointe 14,6 Go
+    30 % (19/64) : prises E1 17 s, E4 60 s, E5' 60 s ; 1 240 états ; images brutes 7,9 Go ; plus gros jeu filmé 4,5 Go ; pointe 12,4 Go
+  Total des 18 programmes : 28 920 états émis (24,1 fois G-C) ; 185,1 Go d'images brutes écrites au total (supprimées après chaque programme).
+
+Fin.

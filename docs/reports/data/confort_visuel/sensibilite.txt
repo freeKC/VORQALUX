@@ -1,0 +1,22 @@
+sans mutation : 28 essais, échecs : aucun
+PART_CHAMP : 0.25 -> 0.5 : 4 échec(s) sur 28 ; essai attendu en échec (test_surface_juste_au_dessus_du_seuil) : oui
+  test_frontiere_d3_six_etats_par_seconde
+  test_position_de_champ_defavorable
+  test_programme_mele_dans_le_temps
+  test_surface_juste_au_dessus_du_seuil
+TRANSITIONS_REFUSEES : 7 -> 8 : 2 échec(s) sur 28 ; essai attendu en échec (test_alternance_3_33hz_depasse) : oui
+  test_alternance_3_33hz_depasse
+  test_frontiere_d3_six_etats_par_seconde
+SEUIL_SOMBRE : 0.8 -> 0.9 : 1 échec(s) sur 28 ; essai attendu en échec (test_faible_amplitude_et_sombre_trop_clair) : oui
+  test_faible_amplitude_et_sombre_trop_clair
+SEUIL_FLASH : 0.1 -> 0.25 : 1 échec(s) sur 28 ; essai attendu en échec (test_rouge_sature_et_noir) : oui
+  test_rouge_sature_et_noir
+ECART_UV_ROUGE : 0.2 -> 0.3 : 3 échec(s) sur 28 ; essai attendu en échec (test_rouge_sature_et_gris_de_meme_luminance) : oui
+  test_rouge_sature_et_gris_de_meme_luminance
+  test_rouge_sature_et_noir
+  test_rouge_tres_sombre_faux_positif_documente
+FENETRE_LOCALE_DEMI : 5.0 -> 0.0 : 2 échec(s) sur 28 ; essai attendu en échec (test_damier_fin_exception) : oui
+  test_cellules_de_2px_tenue_4
+  test_damier_fin_exception
+bilan : chaque mutation est détectée
+code de sortie : 0

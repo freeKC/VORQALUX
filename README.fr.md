@@ -54,16 +54,33 @@ Les étiquettes sont celles des rapports : **MESURE** (écran réel filmé par u
 ou transport logique, sans canal optique), **NOT RUN** (non fait). Matériel : l'écran d'un
 portable Windows (3200 × 2000, 120 Hz) et un Samsung Galaxy S24+.
 
-| Quoi | Résultat | Étiquette | Rapport |
-|---|---|---|---|
-| Profil P0, premier transfert physique d'un fichier de 1 Mio | Fichier reconstruit sur le téléphone, SHA-256 identique ; débit utile moyen entre 11,6 et 15,1 Kio/s (durée exacte non tracée) | MESURE | [M3_physique_essai1.md](docs/reports/M3_physique_essai1.md) |
-| Profil P0, transfert de 4 Mio interrompu puis repris | SHA-256 identique après un arrêt forcé et une reprise, aucun chunk vérifié reperdu ; débit faible, causes analysées dans le rapport | MESURE | [M3_physique_essai2.md](docs/reports/M3_physique_essai2.md) |
-| Profil FF1, quatre rafales filmées (fichiers de 24 à 30 Mio), décodées **hors ligne sur le PC** | 4 fichiers sur 4 reconstruits, SHA-256 identique ; 1 303,5 Kio/s utiles au réglage retenu (code 3, rendement 2/3, tenue 8) ; 1 745,4 Kio/s à une tenue 6 expérimentale ; une exécution par réglage, sans statistique | MESURE | [FF1_seanceB.md](docs/reports/FF1_seanceB.md) |
-| Profil FF1, séance courte, téléphone tenu à la main, décodage hors ligne | La capture 1080p reconstruit un fichier de 24 Mio au code 0 (857,3 Kio/s de débit de fichier) ; la capture 4K au code 3 (1 631,1 Kio/s) ; deux signaux différents, deux prises distinctes | MESURE | [C0_calage.md](docs/reports/C0_calage.md) |
-| Budget de calcul du récepteur FF1 sur le téléphone (26 images 4K réelles rejouées, caméra arrêtée : ce n'est pas une réception) | Tient la cadence nominale (4K, 30 images/s, 20 états/s (tenue 6, expérimentale), code 3) avec 4 fils de front sur 4 passes de 60 s ; le téléphone se bride après 2 à 3 minutes ; marge entre ×1,25 et ×1,5 | TEST | [FF1_L8_banc_S24.md](docs/reports/FF1_L8_banc_S24.md) |
-| Transport logique de 100 Gio avec 10 % de pertes de paquets indépendantes | SHA-256 identique (aucun canal optique) | SIMULATION | [T09_logical_100GiB.md](docs/reports/T09_logical_100GiB.md) |
-| Session FF1-H à types mêlés : un émetteur, cinq récepteurs synthétiques de la 4K au 640 × 360 | Programme G-C : chacun des cinq récepteurs synthétiques reconstruit le fichier ; aucune mesure physique | SIMULATION | [FF1_A5_types_meles.md](docs/reports/FF1_A5_types_meles.md) |
-| Deux récepteurs réels filmant la même émission | Jamais tenté | NOT RUN | [MULTIRECEPTEURS_preuves.md](docs/reports/MULTIRECEPTEURS_preuves.md) |
+### Mesuré : écran réel filmé par un téléphone réel (étiquette MESURE)
+
+| Quoi | Résultat | Rapport |
+|---|---|---|
+| Profil P0, premier transfert physique d'un fichier de 1 Mio | Fichier reconstruit sur le téléphone, SHA-256 identique ; débit utile moyen entre 11,6 et 15,1 Kio/s (durée exacte non tracée) | [M3_physique_essai1.md](docs/reports/M3_physique_essai1.md) |
+| Profil P0, transfert de 4 Mio interrompu puis repris | SHA-256 identique après un arrêt forcé et une reprise, aucun chunk vérifié reperdu ; débit faible, causes analysées dans le rapport | [M3_physique_essai2.md](docs/reports/M3_physique_essai2.md) |
+| Profil FF1, quatre rafales filmées (fichiers de 24 à 30 Mio), décodées **hors ligne sur le PC** | 4 fichiers sur 4 reconstruits, SHA-256 identique ; 1 303,5 Kio/s utiles au réglage retenu (code 3, rendement 2/3, tenue 8) ; 1 745,4 Kio/s à une tenue 6 expérimentale ; une exécution par réglage, sans statistique | [FF1_seanceB.md](docs/reports/FF1_seanceB.md) |
+| Profil FF1, séance courte, téléphone tenu à la main, décodage hors ligne | La capture 1080p reconstruit un fichier de 24 Mio au code 0 (857,3 Kio/s de débit de fichier) ; la capture 4K au code 3 (1 631,1 Kio/s) ; deux signaux différents, deux prises distinctes | [C0_calage.md](docs/reports/C0_calage.md) |
+
+### Test logiciel sur le téléphone, caméra arrêtée : pas une réception (étiquette TEST)
+
+| Quoi | Résultat | Rapport |
+|---|---|---|
+| Budget de calcul du récepteur FF1 sur le téléphone (26 images 4K réelles rejouées, caméra arrêtée : ce n'est pas une réception) | Tient la cadence nominale (4K, 30 images/s, 20 états/s (tenue 6, expérimentale), code 3) avec 4 fils de front sur 4 passes de 60 s ; le téléphone se bride après 2 à 3 minutes ; marge entre ×1,25 et ×1,5 | [FF1_L8_banc_S24.md](docs/reports/FF1_L8_banc_S24.md) |
+
+### Simulations : aucun canal optique (étiquette SIMULATION)
+
+| Quoi | Résultat | Rapport |
+|---|---|---|
+| Transport logique de 100 Gio avec 10 % de pertes de paquets indépendantes | SHA-256 identique (aucun canal optique) | [T09_logical_100GiB.md](docs/reports/T09_logical_100GiB.md) |
+| Session FF1-H à types mêlés : un émetteur, cinq récepteurs synthétiques de la 4K au 640 × 360 | Programme G-C : chacun des cinq récepteurs synthétiques reconstruit le fichier ; aucune mesure physique | [FF1_A5_types_meles.md](docs/reports/FF1_A5_types_meles.md) |
+
+### Non fait (étiquette NOT RUN)
+
+| Quoi | Résultat | Rapport |
+|---|---|---|
+| Deux récepteurs réels filmant la même émission | Jamais tenté | [MULTIRECEPTEURS_preuves.md](docs/reports/MULTIRECEPTEURS_preuves.md) |
 
 Kio = 1 024 octets. La matrice d'état complète est dans [docs/MATRIX.md](docs/MATRIX.md) ; le
 plan de qualification (résultats attendus, non acquis) est dans [BENCHMARK.md](BENCHMARK.md) et

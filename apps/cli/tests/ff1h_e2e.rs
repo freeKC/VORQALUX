@@ -12,7 +12,9 @@
 //! - récepteur limité au type robuste qui reconstruit seul (16 Mio ; 256 Kio en un chunk) et
 //!   `exclude-densest` (liste du registre) ;
 //! - critère (e) du § 6 bis (test (9)) : récepteur limité au type le plus rare, 2, 32 et 64
-//!   chunks, une et deux fenêtres, ≤ 1,15 × la durée idéale.
+//!   chunks, une et deux fenêtres, ≤ 1,15 × la durée idéale ; au-delà d'une fenêtre (lot G0),
+//!   type dense de G-A en trois fenêtres au-delà de 1,15 avec `vq-rx` réel, couvert par la
+//!   prédiction de l'avertissement de l'émetteur.
 //!
 //! Caméras synthétiques (`fast-synth` + `fast-decode`), petit format 1280 × 800, M = 8 :
 //! - le MÊME signal filmé par une caméra « forte » (échelle 1,047) qui décode tous les types et
@@ -297,6 +299,85 @@ fn rarest_type_receiver_meets_criterion_e() {
         }
     }
     println!("critère (e) : pire rapport (hors fenêtre d'un chunk) {worst:.3}");
+}
+
+/// Critère (e) AU-DELÀ D'UNE FENÊTRE (lot G0, ADR 0012, précisions du lot A5) : G-A en trois
+/// fenêtres (6 chunks, W = 2). Le récepteur `vq-rx` RÉEL limité au type dense c2:3 reconstruit
+/// le fichier mais dépasse 1,15 × sa durée idéale (le type porte 77 % des symboles : 0,85 de son
+/// besoin par visite d'une fenêtre, donc deux visites) ; le modèle de comptage le confirme, et la
+/// prédiction de l'émetteur (`FastCarousel::criterion_e_prediction`, pire de trois arrivées,
+/// avertissement de `vorqalux-tx send --program`) le couvre : elle ne descend sous aucun des
+/// rapports de `fast-logical` (arrivée au premier état) et dépasse 1,15 pour c2:3. En une
+/// fenêtre (même fichier, W = 6), tous les récepteurs restent sous 1,15.
+#[test]
+fn criterion_e_beyond_one_window_is_predicted_for_the_warning() {
+    use vq_sched::{FastCarousel, FastConfig, FastProgram, TypeShape, CRITERION_E_LIMIT};
+    let dir = temp_dir("ff1h-critere-e-fenetres");
+    let _c = Cleanup(dir.clone());
+    let counter = 0xFFFF_FF00u32;
+    let program = Ff1Program::parse(GA, Ff1CodeSet::Decided).unwrap();
+    let caps = program.capacities(3200, 2000, 20).unwrap();
+    let fast_program = FastProgram {
+        types: caps
+            .iter()
+            .map(|c| TypeShape {
+                m: c.symbols_per_block as u32,
+                blocks_per_state: c.blocks as u32,
+            })
+            .collect(),
+        slots: program.slots().to_vec(),
+    };
+    for (window, windows) in [(2u32, 3u32), (6, 1)] {
+        let config = FastConfig {
+            epsilon_ppm: 100_000,
+            window,
+            catchup_permille: 0,
+            max_tours: None,
+        };
+        let fc = FastCarousel::new_mixed(6, 1025, config, fast_program.clone(), counter).unwrap();
+        assert_eq!(fc.windows(), windows);
+        let pred = fc.criterion_e_prediction(counter, u64::MAX);
+        for (i, rx) in [Some(t(2, 3)), Some(t(2, 0)), None].into_iter().enumerate() {
+            let p = if i < 2 {
+                pred.per_type[i]
+            } else {
+                pred.all_types
+            };
+            assert!(p.complete);
+            for model in [RxModel::Count, RxModel::VqRx] {
+                let mut o = logical(&dir.join("w"), GA, 6 * (256 << 10));
+                o.receiver = model;
+                o.window = window;
+                o.initial_counter = Some(counter);
+                if let Some(k) = rx {
+                    o.rx_types = TypesArg::List(vec![k]);
+                }
+                let r = fastlogical::run(&o).unwrap();
+                let what = format!("G-A, {windows} fenêtre(s), {rx:?}, {model:?}");
+                assert_eq!(r.status, "PASS", "{what}");
+                assert_eq!(
+                    (r.chunk_count, r.k, r.windows),
+                    (6, 1025, windows),
+                    "{what}"
+                );
+                let ratio = r.ratio_to_ideal.unwrap();
+                println!(
+                    "critère (e) : {what} : {ratio:.3} (prédiction, pire de trois arrivées : {:.3})",
+                    p.ratio
+                );
+                if model == RxModel::Count {
+                    assert!(p.ratio >= ratio - 1e-9, "{what} : {} < {ratio}", p.ratio);
+                }
+                if windows == 1 {
+                    assert!(ratio <= CRITERION_E_LIMIT, "{what} : {ratio:.3}");
+                } else if rx == Some(t(2, 3)) {
+                    assert!(ratio > CRITERION_E_LIMIT, "{what} : {ratio:.3}");
+                }
+            }
+        }
+        let warned = pred.per_type[0].ratio > CRITERION_E_LIMIT;
+        assert_eq!(warned, windows > 1, "c2:3, {windows} fenêtre(s)");
+    }
 }
 
 /// 100 Mio en session mêlée G-A avec 1 % de pertes, puis P-C limité au type robuste sur

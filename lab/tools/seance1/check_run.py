@@ -22,6 +22,14 @@ le bilan de l'émetteur (tx_bilan.json : états prolongés ≤ 2 %, erreur ; cod
 horodatages capteur strictement croissants et, s'il a été fait, le décodage `vorqalux fast-decode`
 (decode.json : un RÉSULTAT, jamais un ÉCHEC de la capture) ; pas de critère d'analyse.
 
+Prise FF1-H de la séance G (run.json → profile « ff1h », émission continue, seanceG/emission.py) : comme
+une rafale FF1, sans bilan d'émetteur par prise (l'émetteur tourne encore), plus : même émission et
+émetteur vivant avant et après la prise (emission_prise.json ; sinon ÉCHEC, point 1 du critère de G),
+programme, tenue et fichier de l'émission égaux à ceux du plan (ÉCHEC sinon), plage AE (30, 30)
+(stats.json → resolved.ae_range ; ÉCHEC si autre), cadence de capture ≥ cadence d'états (ÉCHEC
+sinon), cadence d'états mesurée (tx_check.json) à 5 % de la nominale (ÉCHEC sinon), distance de la
+prise consignée (ALERTE sinon) ; emission_prise.json absent hors cadrage : ÉCHEC (point 1 non établi).
+
 Brut déchargé (mode B, `tools/remote/vqremote.sh offload`) : si luma.raw (ou chroma.raw) est absent
 mais que <étape>/offload.json atteste un déchargement VÉRIFIÉ (taille et SHA-256 des deux côtés) de
 ce fichier, le contrôle de volume porte sur la taille enregistrée dans offload.json et le critère
@@ -184,6 +192,76 @@ def check_emitter(run, rj, ck, facts):
 DECODE_STATUS = {0: "PASS", 2: "INCOMPLETE", 3: "FAIL", 4: "REFUSED", 5: "NOTHING_RECEIVED"}
 
 
+def check_ff1h(run, rj, ck, facts, cap):
+    """Prise FF1-H sur l'émission continue (séance G, ARCHITECTURES_plan.md R-1.2) : continuité de
+    l'émission, programme du plan, plage AE (30, 30), cadence de capture, distance consignée."""
+    ff = rj.get("ff1") or {}
+    em = rj.get("emission") or {}
+    facts["emission"] = em.get("id")
+    facts["ff1h_programme"] = ff.get("program")
+    facts["distance_cm"] = rj.get("distance_cm")
+    facts["distance_classe"] = rj.get("distance_classe")
+    pp = os.path.join(run, "emission_prise.json")
+    pr = None
+    if os.path.exists(pp):
+        try:
+            pr = load_json(pp)
+        except (OSError, ValueError):
+            pr = None
+    if pr is None and rj.get("cadrage"):
+        ck.add("OK", "émission continue (avant et après la prise)", "sans objet : cadrage (vérifiée avant la capture)")
+    elif pr is None:
+        # Relecture du lot G0 : une prise sans jugement de continuité (lab-run.sh interrompu, ou « à vérifier »
+        # sans jugement a posteriori possible) n'établit pas le point 1 du critère de G : à refaire.
+        ck.add("ÉCHEC", "émission continue (avant et après la prise)",
+               "NON vérifiée (emission_prise.json absent : lab-run.sh interrompu ? --finish refait le jugement a "
+               "posteriori quand emission_avant.json existe) : point 1 du critère de G NON établi, prise à refaire")
+    else:
+        cov = pr.get("couverture") or {}
+        facts["emission_couverture"] = cov.get("etat")
+        facts["emission_etats_extraits"] = cov.get("etats")
+        ck.ok(pr.get("identite_ok") is True, "émission continue (avant et après la prise)",
+              f"{pr.get('emission_id')} : {pr.get('identite')}", "ÉCHEC")
+    plan = ff.get("plan") or {}
+    same = (ff.get("program") == plan.get("program") and ff.get("hold") == plan.get("hold")
+            and ff.get("file_name") == plan.get("file_name"))
+    ck.ok(same and ff.get("continuous") is True, "programme de l'émission = plan",
+          f"émission {ff.get('program')}, tenue {ff.get('hold')}, {ff.get('file_name')} ; plan {plan.get('spec')}", "ÉCHEC")
+    sp = os.path.join(cap, "stats.json")
+    ae = None
+    if os.path.exists(sp):
+        try:
+            ae = (load_json(sp).get("resolved") or {}).get("ae_range")
+        except (OSError, ValueError):
+            ae = None
+    facts["ae_range"] = ae
+    if ae is None:
+        ck.add("ALERTE", "plage AE (30, 30)", "NON vérifiée (stats.json → resolved.ae_range absent)")
+    else:
+        ck.ok(str(ae).replace(" ", "") == "[30,30]", "plage AE (30, 30)", f"stats.json → resolved.ae_range = {ae}", "ÉCHEC")
+    nominal = rj.get("cadence_etats_nominale")
+    # Cadence d'états MESURÉE sur la portion du journal (tx_check.json) : à 5 % de la nominale du registre
+    # (120 Hz / tenue), sinon ÉCHEC (relecture du lot G0 : un écran passé à 60 Hz donnait 10 états/s sans
+    # alerte, et la prise sortait du registre).
+    tcp = os.path.join(run, "tx_check.json")
+    mes = None
+    if os.path.exists(tcp):
+        try:
+            mes = load_json(tcp).get("cadence_etats_mesuree")
+        except (OSError, ValueError):
+            mes = None
+    facts["cadence_etats_mesuree"] = mes
+    if nominal and isinstance(mes, (int, float)) and not rj.get("cadrage"):
+        ck.ok(abs(float(mes) - float(nominal)) <= 0.05 * float(nominal), "cadence d'états de l'émetteur = registre",
+              f"{float(mes):.3f} états/s mesurés pour {float(nominal):.3f} nominaux (± 5 %)", "ÉCHEC")
+    rate = facts.get("sensor_fps") or rj.get("rate_hz")
+    if nominal and rate:
+        ck.ok(float(rate) + 1e-6 >= float(nominal), "cadence de capture ≥ cadence d'états",
+              f"{float(rate):.3f} i/s pour {float(nominal):.3f} états/s", "ÉCHEC")
+    ck.ok(rj.get("distance_cm") is not None, "distance de la prise consignée",
+          f"{rj.get('distance_cm')} cm ({rj.get('distance_classe')})")
+
+
 def check_ff1(run, rj, ck, facts, frames):
     """Rafale FF1 (émetteur du produit, lab-run.sh --ff1) : ce qui se vérifie SANS analyse lab-frame,
     en plus du jeu (images, pertes, cadence, pose), du rapatriement, du HDR et de la couverture de
@@ -206,9 +284,12 @@ def check_ff1(run, rj, ck, facts, frames):
     if not os.path.exists(os.path.join(run, "tx_check.json")):
         ck.add("ALERTE", "émetteur pendant la rafale", "NON contrôlé (tx_check.json absent : lab-run.sh interrompu ? "
                                                        "--finish le refait si clock.json et le journal existent)")
-    # Bilan de l'émetteur (--report de vorqalux-tx).
+    # Bilan de l'émetteur (--report de vorqalux-tx) : écrit à l'arrêt ; une prise FF1-H est filmée sur une
+    # émission continue encore en cours (bilan de l'émission : emissions/<id>/report.json, à son arrêt).
     bp = os.path.join(run, "tx_bilan.json")
     win = None
+    if rj.get("profile") == "ff1h":
+        return check_decode(run, ck, facts, frames, ff1h=True)
     if os.path.exists(bp):
         try:
             win = load_json(bp).get("window")
@@ -236,6 +317,11 @@ def check_ff1(run, rj, ck, facts, frames):
     if rc not in (None, 0):
         ck.add("ALERTE", "code de sortie de vorqalux-tx", f"{rc} (voir vorqalux-tx.out ; 1 erreur, 2 options refusées, "
                                                           "≥ 128 arrêté de force par lab-run.sh)")
+    return check_decode(run, ck, facts, frames)
+
+
+def check_decode(run, ck, facts, frames, ff1h=False):
+    """Horodatages capteur et décodage `fast-decode` (rafale FF1 et prise FF1-H)."""
     # Horodatages capteur : strictement croissants (fast-decode remplace ceux qui reculent).
     ts = [f.get("sensor_timestamp_ns") for f in frames]
     missing_ts = sum(1 for t in ts if t is None)
@@ -243,7 +329,8 @@ def check_ff1(run, rj, ck, facts, frames):
     back = sum(1 for a, b in zip(tsv, tsv[1:]) if b <= a)
     ck.ok(missing_ts == 0 and back == 0, "horodatages capteur",
           f"{len(tsv)} horodatages, {back} non croissant(s), {missing_ts} absent(s)")
-    ck.add("OK", "analyse lab-frame", "sans objet : rafale FF1 (décodage par vorqalux fast-decode, decode.json)")
+    ck.add("OK", "analyse lab-frame", f"sans objet : {'prise FF1-H' if ff1h else 'rafale FF1'} (décodage par vorqalux "
+                                       "fast-decode, decode.json)")
     dp = os.path.join(run, "decode.json")
     if not os.path.exists(dp):
         facts["decodage"] = "non fait (facultatif : lab-run.sh --finish <étape> --ff1-decode)"
@@ -416,9 +503,11 @@ def main():
         ck.add("ALERTE", "rapatriement", "pull.json absent")
     check_screen(run, rj, ck, facts)
     check_emitter(run, rj, ck, facts)
-    if rj.get("profile") == "ff1":
-        # Rafale FF1 (lab-run.sh --ff1) : `vqlab analyze` ne lit pas la trame du produit ; le
-        # décodage est `vorqalux fast-decode` (facultatif, après la séance).
+    if rj.get("profile") in ("ff1", "ff1h"):
+        # Rafale FF1 (lab-run.sh --ff1) ou prise FF1-H (séance G) : `vqlab analyze` ne lit pas la trame
+        # du produit ; le décodage est `vorqalux fast-decode` (facultatif, après la séance).
+        if rj.get("profile") == "ff1h":
+            check_ff1h(run, rj, ck, facts, cap)
         check_ff1(run, rj, ck, facts, frames)
         return finish(run, ck, facts, [], quiet)
 

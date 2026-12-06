@@ -1,0 +1,36 @@
+test_cellules_de_2px_tenue_4 (test_caracteriser.BinaireDense.test_cellules_de_2px_tenue_4) ... ok
+test_cellules_de_8px (test_caracteriser.BinaireDense.test_cellules_de_8px) ... ok
+test_cadence_non_entiere (test_caracteriser.Cadence.test_cadence_non_entiere) ... ok
+test_persistance_reduit_les_amplitudes (test_caracteriser.Cadence.test_persistance_reduit_les_amplitudes) ... ok
+test_presentation_repetee_egale_tenue (test_caracteriser.Cadence.test_presentation_repetee_egale_tenue) ... ok
+test_tenue_constante (test_caracteriser.Cadence.test_tenue_constante) ... ok
+test_damier_4px_en_css_pas_d_exception (test_caracteriser.Correctifs.test_damier_4px_en_css_pas_d_exception) ... ok
+test_frontiere_d3_six_etats_par_seconde (test_caracteriser.Correctifs.test_frontiere_d3_six_etats_par_seconde) ... ok
+test_position_de_champ_defavorable (test_caracteriser.Correctifs.test_position_de_champ_defavorable) ... ok
+test_programme_mele_dans_le_temps (test_caracteriser.Correctifs.test_programme_mele_dans_le_temps) ... ok
+test_rouge_tres_sombre_faux_positif_documente (test_caracteriser.Correctifs.test_rouge_tres_sombre_faux_positif_documente) ... ok
+test_zone_grossiere_a_cote_d_un_motif_fin (test_caracteriser.Correctifs.test_zone_grossiere_a_cote_d_un_motif_fin) ... ok
+test_erreurs_d_usage (test_caracteriser.Formats.test_erreurs_d_usage) ... erreur : --hz obligatoire (aucun frames.json avec refresh_hz)
+erreur : --tenue et --etats-par-seconde s'excluent
+ok
+test_png_npy_brut_identiques_et_sortie_stable (test_caracteriser.Formats.test_png_npy_brut_identiques_et_sortie_stable) ... ok
+test_valeurs_connues (test_caracteriser.LuminanceRelative.test_valeurs_connues) ... ok
+test_alternance_3_33hz_depasse (test_caracteriser.Seuils.test_alternance_3_33hz_depasse) ... ok
+test_alternance_3hz_ne_depasse_pas (test_caracteriser.Seuils.test_alternance_3hz_ne_depasse_pas) ... ok
+test_alternance_plein_ecran_5hz_depasse (test_caracteriser.Seuils.test_alternance_plein_ecran_5hz_depasse) ... ok
+test_aplat_constant_aucun_flash (test_caracteriser.Seuils.test_aplat_constant_aucun_flash) ... ok
+test_damier_fin_en_geometrie_rapprochee (test_caracteriser.Seuils.test_damier_fin_en_geometrie_rapprochee) ... ok
+test_damier_fin_exception (test_caracteriser.Seuils.test_damier_fin_exception) ... ok
+test_damier_grossier_moyenne_constante_mais_depassement (test_caracteriser.Seuils.test_damier_grossier_moyenne_constante_mais_depassement) ... ok
+test_faible_amplitude_et_sombre_trop_clair (test_caracteriser.Seuils.test_faible_amplitude_et_sombre_trop_clair) ... ok
+test_petite_surface_sous_le_seuil (test_caracteriser.Seuils.test_petite_surface_sous_le_seuil) ... ok
+test_rouge_lent_ne_depasse_pas (test_caracteriser.Seuils.test_rouge_lent_ne_depasse_pas) ... ok
+test_rouge_sature_et_gris_de_meme_luminance (test_caracteriser.Seuils.test_rouge_sature_et_gris_de_meme_luminance) ... ok
+test_rouge_sature_et_noir (test_caracteriser.Seuils.test_rouge_sature_et_noir) ... ok
+test_surface_juste_au_dessus_du_seuil (test_caracteriser.Seuils.test_surface_juste_au_dessus_du_seuil) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 46.743s
+
+OK
+code de sortie : 0

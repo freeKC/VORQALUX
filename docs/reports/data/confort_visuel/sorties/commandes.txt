@@ -1,0 +1,44 @@
+TRAVAIL = dossier temporaire effacé après l'exécution (séquences régénérées à l'identique par synthese.py, graines fixes)
+
+t01_aplat (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t01_aplat.npy --hz 60 --geometrie css --json t01_aplat.json --texte t01_aplat.txt
+  entrée : forme [120, 384, 512], uint8, SHA-256 des octets b07b2eaea952b04acf2b98d95c1cc90999a9fc7614c18b89a87f3c5541e89f54
+t02_alternance_5hz_plein_ecran (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t02_alternance_5hz_plein_ecran.npy --hz 60 --geometrie css --json t02_alternance_5hz_plein_ecran.json --texte t02_alternance_5hz_plein_ecran.txt
+  entrée : forme [120, 384, 512], uint8, SHA-256 des octets ad6b5c1e9d6333d2fa202fe0c55520a84e199c4bc043e2e980db0e0adeb2af3b
+t03_alternance_3hz_plein_ecran (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t03_alternance_3hz_plein_ecran.npy --hz 60 --geometrie css --json t03_alternance_3hz_plein_ecran.json --texte t03_alternance_3hz_plein_ecran.txt
+  entrée : forme [180, 384, 512], uint8, SHA-256 des octets bdb87bfa90f37c0d86f3a921c607d628e519520eb05c3ba5c3e843a54a9f02b3
+t04_alternance_5hz_surface_150x120 (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t04_alternance_5hz_surface_150x120.npy --hz 60 --geometrie css --json t04_alternance_5hz_surface_150x120.json --texte t04_alternance_5hz_surface_150x120.txt
+  entrée : forme [120, 384, 512], uint8, SHA-256 des octets 8ece96fe6daf9f6e27a89c3804f81a7e984bc94a7ee25f385dbcdd8db80809b9
+t05_rouge_sature_noir_5hz (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t05_rouge_sature_noir_5hz.npy --hz 60 --geometrie css --json t05_rouge_sature_noir_5hz.json --texte t05_rouge_sature_noir_5hz.txt
+  entrée : forme [120, 384, 512, 3], uint8, SHA-256 des octets 9159520e4ace696942fbada3caca4fb5dce49be5c69b9460dbfc4b766d9ca415
+t06_rouge_sature_gris_meme_luminance_5hz (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t06_rouge_sature_gris_meme_luminance_5hz.npy --hz 60 --geometrie css --json t06_rouge_sature_gris_meme_luminance_5hz.json --texte t06_rouge_sature_gris_meme_luminance_5hz.txt
+  entrée : forme [120, 384, 512, 3], uint8, SHA-256 des octets eb7c3395ee7abd5294ffe343f3704fcb57dcc7709e7c3f7f27d8df4b3b5ed8c5
+t07_damier_32px_inverse_15hz (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t07_damier_32px_inverse_15hz.npy --hz 60 --geometrie css --json t07_damier_32px_inverse_15hz.json --texte t07_damier_32px_inverse_15hz.txt
+  entrée : forme [120, 384, 512], uint8, SHA-256 des octets 15870dba0330ee0757666c7368e6b9920dcf0fa375e7b8e01a0f5809f9a7fe4e
+t08_damier_2px_inverse_15hz (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t08_damier_2px_inverse_15hz.npy --hz 60 --geometrie css --json t08_damier_2px_inverse_15hz.json --texte t08_damier_2px_inverse_15hz.txt
+  entrée : forme [120, 384, 512], uint8, SHA-256 des octets 85191c56a685163e633b4780e12fdf42ecb724f0ac71bbd2890db1dd0979c96c
+t09_damier_4px_inverse_15hz (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t09_damier_4px_inverse_15hz.npy --hz 60 --geometrie css --json t09_damier_4px_inverse_15hz.json --texte t09_damier_4px_inverse_15hz.txt
+  entrée : forme [120, 384, 512], uint8, SHA-256 des octets 9dcadafb6b81dce56231ecafa943c3cb1d4994a82759ba6bf7590f39dc657596
+t10_mixte_damier_32px_et_2px_15hz (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t10_mixte_damier_32px_et_2px_15hz.npy --hz 60 --geometrie css --json t10_mixte_damier_32px_et_2px_15hz.json --texte t10_mixte_damier_32px_et_2px_15hz.txt
+  entrée : forme [120, 384, 1024], uint8, SHA-256 des octets 394067f32cd0484fd88648bc2e51da2165759ae3bec6cdce4ba2328325df3ab4
+t11_deux_blocs_decales_5hz (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t11_deux_blocs_decales_5hz.npy --hz 60 --geometrie css --json t11_deux_blocs_decales_5hz.json --texte t11_deux_blocs_decales_5hz.txt
+  entrée : forme [120, 384, 1024], uint8, SHA-256 des octets a9befd817248c82a8233a2ce0e8d3dc76e04c130a921e75b9042728331aa162a
+t12_rouge_code20_noir_5hz (TEST) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/t12_rouge_code20_noir_5hz.npy --hz 60 --geometrie css --json t12_rouge_code20_noir_5hz.json --texte t12_rouge_code20_noir_5hz.txt
+  entrée : forme [120, 384, 512, 3], uint8, SHA-256 des octets 4348a3e655007cf671ec19ef1239b2916ee027ca61b1ddcbdf2f9bbf9c43fad9
+s01_dense_c2_120hz_tenue8_500mm (SIMULATION) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/s01_dense_c2_120hz_tenue8_500mm.npy --hz 120 --tenue 8 --pas-mm 0.17987 --distance-mm 500 --json s01_dense_c2_120hz_tenue8_500mm.json --texte s01_dense_c2_120hz_tenue8_500mm.txt
+  entrée : forme [45, 720, 1280], uint8, SHA-256 des octets 2a3e4fb7ff7d9b268be6c412f8f70c20dc210d9e62cc0a6f09b79911d56be2b8
+s02_dense_c4_120hz_tenue8_500mm (SIMULATION) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/s02_dense_c4_120hz_tenue8_500mm.npy --hz 120 --tenue 8 --pas-mm 0.17987 --distance-mm 500 --json s02_dense_c4_120hz_tenue8_500mm.json --texte s02_dense_c4_120hz_tenue8_500mm.txt
+  entrée : forme [45, 720, 1280], uint8, SHA-256 des octets c68f761acf670e6ce5581e85a282c25c4a5f8ed58b128f6b7d5be941f273c186
+s03_dense_c8_120hz_tenue8_500mm (SIMULATION) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/s03_dense_c8_120hz_tenue8_500mm.npy --hz 120 --tenue 8 --pas-mm 0.17987 --distance-mm 500 --json s03_dense_c8_120hz_tenue8_500mm.json --texte s03_dense_c8_120hz_tenue8_500mm.txt
+  entrée : forme [45, 720, 1280], uint8, SHA-256 des octets 4042ded30c726ab0f1b58d5c3f3490857f32f61bdc78e8311a2a29898a1cb629
+s04_dense_c4_120hz_tenue8_300mm (SIMULATION) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/s04_dense_c4_120hz_tenue8_300mm.npy --hz 120 --tenue 8 --pas-mm 0.17987 --distance-mm 300 --json s04_dense_c4_120hz_tenue8_300mm.json --texte s04_dense_c4_120hz_tenue8_300mm.txt
+  entrée : forme [45, 720, 1280], uint8, SHA-256 des octets c68f761acf670e6ce5581e85a282c25c4a5f8ed58b128f6b7d5be941f273c186
+s05_dense_c2_60hz_tenue4_500mm (SIMULATION) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/s05_dense_c2_60hz_tenue4_500mm.npy --hz 60 --tenue 4 --pas-mm 0.17987 --distance-mm 500 --json s05_dense_c2_60hz_tenue4_500mm.json --texte s05_dense_c2_60hz_tenue4_500mm.txt
+  entrée : forme [45, 720, 1280], uint8, SHA-256 des octets 2a3e4fb7ff7d9b268be6c412f8f70c20dc210d9e62cc0a6f09b79911d56be2b8
+s06_dense_c2_50hz_20etats_500mm (SIMULATION) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/s06_dense_c2_50hz_20etats_500mm.npy --hz 50 --etats-par-seconde 20 --pas-mm 0.17987 --distance-mm 500 --json s06_dense_c2_50hz_20etats_500mm.json --texte s06_dense_c2_50hz_20etats_500mm.txt
+  entrée : forme [60, 720, 1280], uint8, SHA-256 des octets 846a08c85ee779b9459a68977d250337686d5b86a838b38e10096e896a61171f
+s07_dense_c2_120hz_tenue8_500mm_persistance8ms (SIMULATION) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/s07_dense_c2_120hz_tenue8_500mm_persistance8ms.npy --hz 120 --tenue 8 --reponse-ms 8 --pas-mm 0.17987 --distance-mm 500 --json s07_dense_c2_120hz_tenue8_500mm_persistance8ms.json --texte s07_dense_c2_120hz_tenue8_500mm_persistance8ms.txt
+  entrée : forme [45, 720, 1280], uint8, SHA-256 des octets 2a3e4fb7ff7d9b268be6c412f8f70c20dc210d9e62cc0a6f09b79911d56be2b8
+s08_dense_c8_60hz_tenue8_reference (SIMULATION) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/s08_dense_c8_60hz_tenue8_reference.npy --hz 60 --tenue 8 --json s08_dense_c8_60hz_tenue8_reference.json --texte s08_dense_c8_60hz_tenue8_reference.txt
+  entrée : forme [23, 720, 1280], uint8, SHA-256 des octets 824fc43360186742ff556226d26e3f03d4a1274f0a96e22795c0b183e1b4ccbd
+s09_programme_mele_c2_c8_60hz_tenue3_500mm (SIMULATION) : python -E -P -B -X utf8 tools/confort_visuel/caracteriser.py TRAVAIL/s09_programme_mele_c2_c8_60hz_tenue3_500mm.npy --hz 60 --tenue 3 --pas-mm 0.17987 --distance-mm 500 --json s09_programme_mele_c2_c8_60hz_tenue3_500mm.json --texte s09_programme_mele_c2_c8_60hz_tenue3_500mm.txt
+  entrée : forme [60, 720, 1280], uint8, SHA-256 des octets 01d8be97794b7a41bca69deadb40ea06566ab86466a6f5262fffa5a943079928

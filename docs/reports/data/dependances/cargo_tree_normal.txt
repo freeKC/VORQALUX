@@ -1,0 +1,699 @@
+# commande : cargo tree -e normal --offline --locked --target all --workspace --prefix depth -f "{p}"
+# version_cargo : cargo 1.100.1 (3acc79c0c 2026-11-05)
+0vorqalux v0.1.0 (<racine>/apps/cli)
+1clap v4.5.42
+2clap_builder v4.5.42
+3anstyle v1.0.14
+3clap_lex v0.7.7
+2clap_derive v4.5.41 (proc-macro)
+3heck v0.5.0
+3proc-macro2 v1.0.107
+4unicode-ident v1.0.27
+3quote v1.0.47
+4proc-macro2 v1.0.107 (*)
+3syn v2.0.119
+4proc-macro2 v1.0.107 (*)
+4quote v1.0.47 (*)
+4unicode-ident v1.0.27
+1png v0.18.1
+2bitflags v2.13.2
+2crc32fast v1.5.6
+3cfg-if v1.0.5
+2fdeflate v0.3.7
+3simd-adler32 v0.3.10
+2flate2 v1.1.11
+3crc32fast v1.5.6 (*)
+3miniz_oxide v0.9.1
+4adler2 v2.0.1
+4simd-adler32 v0.3.10
+2miniz_oxide v0.8.9
+3adler2 v2.0.1
+3simd-adler32 v0.3.10
+1rayon v1.12.0
+2either v1.19.0
+2rayon-core v1.13.0
+3crossbeam-deque v0.8.8
+4crossbeam-epoch v0.9.21
+5crossbeam-utils v0.8.23
+4crossbeam-utils v0.8.23
+3crossbeam-utils v0.8.23
+1serde v1.0.229
+2serde_core v1.0.229
+3serde_derive v1.0.229 (proc-macro)
+4proc-macro2 v1.0.107 (*)
+4quote v1.0.47 (*)
+4syn v3.0.10
+5proc-macro2 v1.0.107 (*)
+5quote v1.0.47 (*)
+5unicode-ident v1.0.27
+2serde_derive v1.0.229 (proc-macro) (*)
+1serde_json v1.0.154
+2itoa v1.0.19
+2memchr v2.8.3
+2serde v1.0.229 (*)
+2serde_core v1.0.229 (*)
+2zmij v1.0.23
+1sha2 v0.11.0
+2cfg-if v1.0.5
+2cpufeatures v0.3.1
+3libc v0.2.191
+2digest v0.11.3
+3block-buffer v0.12.1
+4hybrid-array v0.4.15
+5typenum v1.20.1
+3const-oid v0.10.3
+3crypto-common v0.2.2
+4hybrid-array v0.4.15 (*)
+1thiserror v2.0.21
+2thiserror-impl v2.0.21 (proc-macro)
+3proc-macro2 v1.0.107 (*)
+3quote v1.0.47 (*)
+3syn v3.0.10 (*)
+1vq-content v0.1.0 (<racine>/crates/content)
+2fastcdc v5.0.0
+2sha2 v0.11.0 (*)
+2thiserror v2.0.21 (*)
+1vq-fast v0.1.0 (<racine>/crates/fast)
+2rayon v1.12.0 (*)
+2vq-phy v0.1.0 (<racine>/crates/phy)
+3png v0.18.1 (*)
+3rayon v1.12.0 (*)
+3thiserror v2.0.21 (*)
+3vq-wire v0.1.0 (<racine>/crates/wire)
+4sha2 v0.11.0 (*)
+4thiserror v2.0.21 (*)
+4unicode-normalization v0.1.26
+5tinyvec v1.13.3
+2vq-softfec v0.1.0 (<racine>/crates/softfec)
+3thiserror v2.0.21 (*)
+3vq-wire v0.1.0 (<racine>/crates/wire) (*)
+2vq-wire v0.1.0 (<racine>/crates/wire) (*)
+1vq-fountain v0.1.0 (<racine>/crates/fountain)
+2raptorq v2.0.2
+2thiserror v2.0.21 (*)
+1vq-phy v0.1.0 (<racine>/crates/phy) (*)
+1vq-rx v0.1.0 (<racine>/crates/rx)
+2serde v1.0.229 (*)
+2serde_json v1.0.154 (*)
+2sha2 v0.11.0 (*)
+2thiserror v2.0.21 (*)
+2vq-content v0.1.0 (<racine>/crates/content) (*)
+2vq-fast v0.1.0 (<racine>/crates/fast) (*)
+2vq-fountain v0.1.0 (<racine>/crates/fountain) (*)
+2vq-wire v0.1.0 (<racine>/crates/wire) (*)
+1vq-sched v0.1.0 (<racine>/crates/sched)
+2sha2 v0.11.0 (*)
+2thiserror v2.0.21 (*)
+2vq-content v0.1.0 (<racine>/crates/content) (*)
+2vq-fast v0.1.0 (<racine>/crates/fast) (*)
+2vq-fountain v0.1.0 (<racine>/crates/fountain) (*)
+2vq-phy v0.1.0 (<racine>/crates/phy) (*)
+2vq-wire v0.1.0 (<racine>/crates/wire) (*)
+1vq-sim v0.1.0 (<racine>/crates/sim)
+2png v0.18.1 (*)
+2rand_chacha v0.10.0
+3ppv-lite86 v0.2.21
+4zerocopy v0.8.66
+5zerocopy-derive v0.8.66 (proc-macro)
+6proc-macro2 v1.0.107 (*)
+6quote v1.0.47 (*)
+6syn v2.0.119 (*)
+3rand_core v0.10.1
+2rand_core v0.10.1
+2rayon v1.12.0 (*)
+2serde v1.0.229 (*)
+2serde_json v1.0.154 (*)
+2thiserror v2.0.21 (*)
+1vq-wire v0.1.0 (<racine>/crates/wire) (*)
+
+0vorqalux-tx v0.2.1 (<racine>/apps/desktop)
+1clap v4.5.42 (*)
+1egui v0.38.0
+2accesskit v0.25.2
+3uuid v1.29.3
+2ahash v0.8.15
+3cfg-if v1.0.5
+3getrandom v0.4.3
+4cfg-if v1.0.5
+4js-sys v0.3.105
+5cfg-if v1.0.5
+5futures-util v0.3.34
+6futures-core v0.3.34
+6futures-task v0.3.34
+6pin-project-lite v0.2.18
+6slab v0.4.12
+5wasm-bindgen v0.2.128
+6cfg-if v1.0.5
+6once_cell v1.21.4
+6wasm-bindgen-macro v0.2.128 (proc-macro)
+7quote v1.0.47 (*)
+7wasm-bindgen-macro-support v0.2.128
+8bumpalo v3.20.4
+8proc-macro2 v1.0.107 (*)
+8quote v1.0.47 (*)
+8syn v3.0.10 (*)
+8wasm-bindgen-shared v0.2.128
+9unicode-ident v1.0.27
+6wasm-bindgen-shared v0.2.128 (*)
+4libc v0.2.191
+4r-efi v6.0.0
+4wasm-bindgen v0.2.128 (*)
+3once_cell v1.21.4
+3zerocopy v0.8.66 (*)
+2bitflags v2.13.2
+2emath v0.38.0
+3bytemuck v1.25.2
+4bytemuck_derive v1.12.1 (proc-macro)
+5proc-macro2 v1.0.107 (*)
+5quote v1.0.47 (*)
+5syn v3.0.10 (*)
+2epaint v0.38.0
+3ahash v0.8.15 (*)
+3bytemuck v1.25.2 (*)
+3ecolor v0.38.0
+4bytemuck v1.25.2 (*)
+4emath v0.38.0 (*)
+3emath v0.38.0 (*)
+3epaint_default_fonts v0.38.0
+3font-types v0.12.7
+4bytemuck v1.25.2 (*)
+3harfrust v0.15.0
+4bitflags v2.13.2
+4bytemuck v1.25.2 (*)
+4read-fonts v0.46.0
+5bytemuck v1.25.2 (*)
+5foldhash v0.2.0
+5font-types v0.12.7 (*)
+5once_cell v1.21.4
+5smallvec v1.16.6
+5yoke v0.8.4
+6stable_deref_trait v1.2.1
+6yoke-derive v0.8.4 (proc-macro)
+7proc-macro2 v1.0.107 (*)
+7quote v1.0.47 (*)
+7syn v3.0.10 (*)
+7synstructure v0.14.0
+8proc-macro2 v1.0.107 (*)
+8quote v1.0.47 (*)
+8syn v3.0.10 (*)
+6zerofrom v0.1.8
+7zerofrom-derive v0.1.8 (proc-macro)
+8proc-macro2 v1.0.107 (*)
+8quote v1.0.47 (*)
+8syn v3.0.10 (*)
+8synstructure v0.14.0 (*)
+4smallvec v1.16.6
+4yoke v0.8.4 (*)
+3log v0.4.35
+3nohash-hasher v0.2.0
+3parking_lot v0.12.5
+4lock_api v0.4.14
+5scopeguard v1.2.0
+4parking_lot_core v0.9.12
+5cfg-if v1.0.5
+5libc v0.2.191
+5redox_syscall v0.5.18
+6bitflags v2.13.2
+5smallvec v1.16.6
+5windows-link v0.2.1
+3profiling v1.0.18
+3self_cell v1.3.0
+3skrifa v0.49.0
+4bytemuck v1.25.2 (*)
+4once_cell v1.21.4
+4read-fonts v0.46.0 (*)
+4smallvec v1.16.6
+4yoke v0.8.4 (*)
+3smallvec v1.16.6
+3unicode-general-category v1.1.0
+3unicode-properties v0.1.5
+3unicode-segmentation v1.13.3
+3vello_cpu v0.4.0
+4bytemuck v1.25.2 (*)
+4fearless_simd v1.3.0
+4fearless_simd_macros v0.1.0 (proc-macro)
+5proc-macro2 v1.0.107 (*)
+5quote v1.0.47 (*)
+5syn v3.0.10 (*)
+4hashbrown v0.17.2
+5foldhash v0.2.0
+4vello_common v0.4.0
+5bytemuck v1.25.2 (*)
+5fearless_simd v1.3.0
+5fearless_simd_macros v0.1.0 (proc-macro) (*)
+5guillotiere v0.7.0
+6euclid v0.22.14
+7num-traits v0.2.19
+8libm v0.2.16
+5log v0.4.35
+5peniko v0.6.1
+6bytemuck v1.25.2 (*)
+6color v0.3.3
+7bytemuck v1.25.2 (*)
+6kurbo v0.13.1
+7arrayvec v0.7.9
+7polycool v0.4.0
+8arrayvec v0.7.9
+7smallvec v1.16.6
+6linebender_resource_handle v0.1.1
+6smallvec v1.16.6
+5smallvec v1.16.6
+5thiserror v2.0.21 (*)
+2itertools v0.15.0
+3either v1.19.0
+2log v0.4.35
+2nohash-hasher v0.2.0
+2profiling v1.0.18
+2smallvec v1.16.6
+2unicode-segmentation v1.13.3
+1egui-wgpu v0.38.0
+2ahash v0.8.15 (*)
+2bytemuck v1.25.2 (*)
+2document-features v0.2.12 (proc-macro)
+3litrs v1.1.0
+2epaint v0.38.0 (*)
+2log v0.4.35
+2profiling v1.0.18
+2thiserror v2.0.21 (*)
+2type-map v0.5.1
+3rustc-hash v2.1.3
+2web-time v1.1.0
+3js-sys v0.3.105 (*)
+3wasm-bindgen v0.2.128 (*)
+2wgpu v30.0.2
+3arrayvec v0.7.9
+3bitflags v2.13.2
+3bytemuck v1.25.2 (*)
+3cfg-if v1.0.5
+3document-features v0.2.12 (proc-macro) (*)
+3hashbrown v0.17.2 (*)
+3js-sys v0.3.105 (*)
+3log v0.4.35
+3parking_lot v0.12.5 (*)
+3portable-atomic v1.15.0
+3profiling v1.0.18
+3raw-window-handle v0.6.2
+3smallvec v1.16.6
+3static_assertions v1.1.0
+3wasm-bindgen v0.2.128 (*)
+3web-sys v0.3.105
+4js-sys v0.3.105 (*)
+4wasm-bindgen v0.2.128 (*)
+3wgpu-core v30.0.2
+4arrayvec v0.7.9
+4bit-set v0.10.0
+5bit-vec v0.9.1
+4bit-vec v0.9.1
+4bitflags v2.13.2
+4bytemuck v1.25.2 (*)
+4document-features v0.2.12 (proc-macro) (*)
+4hashbrown v0.17.2 (*)
+4indexmap v2.14.2
+5equivalent v1.0.3
+5hashbrown v0.17.2 (*)
+4log v0.4.35
+4naga v30.0.2
+5arrayvec v0.7.9
+5bit-set v0.10.0 (*)
+5bitflags v2.13.2
+5cfg-if v1.0.5
+5codespan-reporting v0.13.1
+6unicode-width v0.2.3
+5half v2.7.1
+6cfg-if v1.0.5
+6crunchy v0.2.4
+6num-traits v0.2.19 (*)
+6zerocopy v0.8.66 (*)
+5hashbrown v0.17.2 (*)
+5indexmap v2.14.2 (*)
+5libm v0.2.16
+5log v0.4.35
+5naga-types v30.0.2
+6hashbrown v0.17.2 (*)
+6indexmap v2.14.2 (*)
+6rustc-hash v1.1.0
+6thiserror v2.0.21 (*)
+5num-traits v0.2.19 (*)
+5once_cell v1.21.4
+5rustc-hash v1.1.0
+5thiserror v2.0.21 (*)
+5unicode-ident v1.0.27
+4naga-types v30.0.2 (*)
+4once_cell v1.21.4
+4parking_lot v0.12.5 (*)
+4portable-atomic v1.15.0
+4profiling v1.0.18
+4raw-window-handle v0.6.2
+4rustc-hash v1.1.0
+4smallvec v1.16.6
+4thiserror v2.0.21 (*)
+4wgpu-core-deps-windows-linux-android v30.0.2
+5wgpu-hal v30.0.2
+6arrayvec v0.7.9
+6bit-set v0.10.0 (*)
+6bitflags v2.13.2
+6bytemuck v1.25.2 (*)
+6cfg-if v1.0.5
+6gpu-allocator v0.28.0
+7hashbrown v0.16.1
+8allocator-api2 v0.2.22
+8equivalent v1.0.3
+8foldhash v0.2.0
+7log v0.4.35
+7presser v0.3.1
+7thiserror v2.0.21 (*)
+7windows v0.62.2
+8windows-collections v0.3.2
+9windows-core v0.62.2
+10windows-implement v0.60.2 (proc-macro)
+11proc-macro2 v1.0.107 (*)
+11quote v1.0.47 (*)
+11syn v2.0.119 (*)
+10windows-interface v0.59.3 (proc-macro)
+11proc-macro2 v1.0.107 (*)
+11quote v1.0.47 (*)
+11syn v2.0.119 (*)
+10windows-link v0.2.1
+10windows-result v0.4.1
+11windows-link v0.2.1
+10windows-strings v0.5.1
+11windows-link v0.2.1
+8windows-core v0.62.2 (*)
+8windows-future v0.3.2
+9windows-core v0.62.2 (*)
+9windows-link v0.2.1
+9windows-threading v0.2.1
+10windows-link v0.2.1
+8windows-numerics v0.3.1
+9windows-core v0.62.2 (*)
+9windows-link v0.2.1
+6hashbrown v0.17.2 (*)
+6libloading v0.8.9
+7cfg-if v1.0.5
+7windows-link v0.2.1
+6log v0.4.35
+6naga v30.0.2 (*)
+6naga-types v30.0.2 (*)
+6once_cell v1.21.4
+6ordered-float v5.5.1
+7num-traits v0.2.19 (*)
+6parking_lot v0.12.5 (*)
+6portable-atomic v1.15.0
+6portable-atomic-util v0.2.8
+7portable-atomic v1.15.0
+6profiling v1.0.18
+6range-alloc v0.1.5
+6raw-window-handle v0.6.2
+6renderdoc-sys v1.1.0
+6static_assertions v1.1.0
+6thiserror v2.0.21 (*)
+6wgpu-naga-bridge v30.0.2
+7naga v30.0.2 (*)
+7wgpu-types v30.0.2
+8bitflags v2.13.2
+8bytemuck v1.25.2 (*)
+8js-sys v0.3.105 (*)
+8log v0.4.35
+8naga-types v30.0.2 (*)
+8raw-window-handle v0.6.2
+8static_assertions v1.1.0
+8web-sys v0.3.105 (*)
+6wgpu-types v30.0.2 (*)
+6windows v0.62.2 (*)
+6windows-core v0.62.2 (*)
+4wgpu-hal v30.0.2 (*)
+4wgpu-naga-bridge v30.0.2 (*)
+4wgpu-types v30.0.2 (*)
+3wgpu-hal v30.0.2 (*)
+3wgpu-types v30.0.2 (*)
+1egui-winit v0.38.0
+2block2 v0.6.2
+3objc2 v0.6.5
+4objc2-encode v4.1.0
+2egui v0.38.0 (*)
+2log v0.4.35
+2objc2 v0.6.5 (*)
+2objc2-app-kit v0.3.2
+3bitflags v2.13.2
+3block2 v0.6.2 (*)
+3objc2 v0.6.5 (*)
+3objc2-foundation v0.3.2
+4bitflags v2.13.2
+4objc2 v0.6.5 (*)
+4objc2-core-foundation v0.3.2
+5bitflags v2.13.2
+5objc2 v0.6.5 (*)
+3objc2-uniform-type-identifiers v0.3.2
+4objc2 v0.6.5 (*)
+4objc2-foundation v0.3.2 (*)
+2objc2-foundation v0.3.2 (*)
+2objc2-ui-kit v0.3.2
+3bitflags v2.13.2
+3objc2 v0.6.5 (*)
+3objc2-core-foundation v0.3.2 (*)
+3objc2-foundation v0.3.2 (*)
+2profiling v1.0.18
+2raw-window-handle v0.6.2
+2web-time v1.1.0 (*)
+2windows-sys v0.61.2
+3windows-link v0.2.1
+2winit v0.30.13
+3android-activity v0.6.1
+4android-properties v0.2.2
+4bitflags v2.13.2
+4jni v0.22.4
+5cfg-if v1.0.5
+5combine v4.6.9
+6bytes v1.12.2
+6memchr v2.8.3
+5jni-macros v0.22.4 (proc-macro)
+6proc-macro2 v1.0.107 (*)
+6quote v1.0.47 (*)
+6simd_cesu8 v1.2.0
+7simdutf8 v0.1.5
+6syn v2.0.119 (*)
+5jni-sys v0.4.1
+6jni-sys-macros v0.4.1 (proc-macro)
+7quote v1.0.47 (*)
+7syn v2.0.119 (*)
+5log v0.4.35
+5simd_cesu8 v1.2.0 (*)
+5thiserror v2.0.21 (*)
+5windows-link v0.2.1
+4libc v0.2.191
+4log v0.4.35
+4ndk v0.9.0
+5bitflags v2.13.2
+5jni-sys v0.3.1
+6jni-sys v0.4.1 (*)
+5log v0.4.35
+5ndk-sys v0.6.0+11769913
+6jni-sys v0.3.1 (*)
+5num_enum v0.7.6
+6num_enum_derive v0.7.6 (proc-macro)
+7proc-macro-crate v3.5.0
+8toml_edit v0.25.21+spec-1.1.0
+9indexmap v2.14.2
+10equivalent v1.0.3
+10hashbrown v0.17.2
+9toml_datetime v1.1.3+spec-1.1.0
+9toml_parser v1.1.7+spec-1.1.0
+10winnow v1.0.5
+9winnow v1.0.5
+7proc-macro2 v1.0.107 (*)
+7quote v1.0.47 (*)
+7syn v2.0.119 (*)
+6rustversion v1.0.23 (proc-macro)
+5raw-window-handle v0.6.2
+5thiserror v1.0.69
+6thiserror-impl v1.0.69 (proc-macro)
+7proc-macro2 v1.0.107 (*)
+7quote v1.0.47 (*)
+7syn v2.0.119 (*)
+4ndk-context v0.1.1
+4ndk-sys v0.6.0+11769913 (*)
+4num_enum v0.7.6 (*)
+4thiserror v2.0.21 (*)
+3atomic-waker v1.1.2
+3bitflags v2.13.2
+3block2 v0.5.1
+4objc2 v0.5.3
+5objc-sys v0.3.5
+5objc2-encode v4.1.0
+3calloop v0.13.0
+4bitflags v2.13.2
+4log v0.4.35
+4polling v3.11.0
+5cfg-if v1.0.5
+5concurrent-queue v2.5.0
+6crossbeam-utils v0.8.23
+5hermit-abi v0.5.3
+5pin-project-lite v0.2.18
+5rustix v1.1.6
+6bitflags v2.13.2
+6errno v0.3.15
+7libc v0.2.191
+7windows-sys v0.61.2 (*)
+6libc v0.2.191
+6linux-raw-sys v0.12.1
+6windows-sys v0.61.2 (*)
+5windows-sys v0.61.2 (*)
+4rustix v0.38.44
+5bitflags v2.13.2
+5errno v0.3.15 (*)
+5libc v0.2.191
+5linux-raw-sys v0.4.15
+5windows-sys v0.59.0
+6windows-targets v0.52.6
+7windows_aarch64_gnullvm v0.52.6
+7windows_aarch64_msvc v0.52.6
+7windows_i686_gnu v0.52.6
+7windows_i686_gnullvm v0.52.6
+7windows_i686_msvc v0.52.6
+7windows_x86_64_gnu v0.52.6
+7windows_x86_64_gnullvm v0.52.6
+7windows_x86_64_msvc v0.52.6
+4slab v0.4.12
+4thiserror v1.0.69 (*)
+3concurrent-queue v2.5.0 (*)
+3core-foundation v0.9.4
+4core-foundation-sys v0.8.7
+4libc v0.2.191
+3core-graphics v0.23.2
+4bitflags v1.3.2
+4core-foundation v0.9.4 (*)
+4core-graphics-types v0.1.3
+5bitflags v1.3.2
+5core-foundation v0.9.4 (*)
+5libc v0.2.191
+4foreign-types v0.5.0
+5foreign-types-macros v0.2.4 (proc-macro)
+6proc-macro2 v1.0.107 (*)
+6quote v1.0.47 (*)
+6syn v3.0.10 (*)
+5foreign-types-shared v0.3.1
+4libc v0.2.191
+3cursor-icon v1.2.0
+3dpi v0.1.2
+3js-sys v0.3.105 (*)
+3libc v0.2.191
+3ndk v0.9.0 (*)
+3objc2 v0.5.3 (*)
+3objc2-app-kit v0.2.2
+4bitflags v2.13.2
+4objc2 v0.5.3 (*)
+4objc2-foundation v0.2.2
+5bitflags v2.13.2
+5block2 v0.5.1 (*)
+5dispatch v0.2.0
+5objc2 v0.5.3 (*)
+3objc2-foundation v0.2.2 (*)
+3objc2-ui-kit v0.2.2
+4bitflags v2.13.2
+4objc2 v0.5.3 (*)
+4objc2-foundation v0.2.2 (*)
+3orbclient v0.3.55
+4libc v0.2.191
+4libredox v0.1.25
+5bitflags v2.13.2
+5libc v0.2.191
+5plain v0.2.3
+5redox_syscall v0.9.5
+6bitflags v2.13.2
+3pin-project v1.2.0
+4pin-project-internal v1.2.0 (proc-macro)
+5proc-macro2 v1.0.107 (*)
+5quote v1.0.47 (*)
+5syn v3.0.10 (*)
+3raw-window-handle v0.6.2
+3redox_syscall v0.4.1
+4bitflags v1.3.2
+3rustix v0.38.44 (*)
+3smol_str v0.2.2
+3tracing v0.1.44
+4pin-project-lite v0.2.18
+4tracing-core v0.1.36
+3unicode-segmentation v1.13.3
+3wasm-bindgen v0.2.128 (*)
+3wasm-bindgen-futures v0.4.78
+4js-sys v0.3.105 (*)
+4wasm-bindgen v0.2.128 (*)
+3web-sys v0.3.105 (*)
+3web-time v1.1.0 (*)
+3windows-sys v0.52.0
+4windows-targets v0.52.6 (*)
+3xkbcommon-dl v0.4.2
+4bitflags v2.13.2
+4dlib v0.5.3
+5libloading v0.8.9 (*)
+4log v0.4.35
+4once_cell v1.21.4
+4xkeysym v0.2.1
+1log v0.4.35
+1png v0.18.1 (*)
+1pollster v0.4.0
+1rayon v1.12.0 (*)
+1rfd v0.18.0
+2block2 v0.6.2 (*)
+2dispatch2 v0.3.1
+3bitflags v2.13.2
+3block2 v0.6.2 (*)
+3libc v0.2.191
+3objc2 v0.6.5 (*)
+2js-sys v0.3.105 (*)
+2libc v0.2.191
+2log v0.4.35
+2objc2 v0.6.5 (*)
+2objc2-app-kit v0.3.2 (*)
+2objc2-core-foundation v0.3.2 (*)
+2objc2-foundation v0.3.2 (*)
+2objc2-uniform-type-identifiers v0.3.2 (*)
+2percent-encoding v2.3.2
+2raw-window-handle v0.6.2
+2wasm-bindgen v0.2.128 (*)
+2wasm-bindgen-futures v0.4.78 (*)
+2web-sys v0.3.105 (*)
+2windows-sys v0.61.2 (*)
+1serde v1.0.229 (*)
+1serde_json v1.0.154 (*)
+1sha2 v0.11.0 (*)
+1thiserror v2.0.21 (*)
+1vq-fast v0.1.0 (<racine>/crates/fast) (*)
+1vq-phy v0.1.0 (<racine>/crates/phy) (*)
+1vq-sched v0.1.0 (<racine>/crates/sched) (*)
+1vq-wire v0.1.0 (<racine>/crates/wire) (*)
+1wgpu v30.0.2 (*)
+1windows-sys v0.61.2 (*)
+1winit v0.30.13 (*)
+
+0vq-content v0.1.0 (<racine>/crates/content) (*)
+
+0vq-fast v0.1.0 (<racine>/crates/fast) (*)
+
+0vq-ffi v0.2.1 (<racine>/crates/ffi)
+1jni v0.22.4 (*)
+1libc v0.2.191
+1rayon v1.12.0 (*)
+1serde v1.0.229 (*)
+1serde_json v1.0.154 (*)
+1sha2 v0.11.0 (*)
+1thiserror v2.0.21 (*)
+1vq-content v0.1.0 (<racine>/crates/content) (*)
+1vq-fast v0.1.0 (<racine>/crates/fast) (*)
+1vq-phy v0.1.0 (<racine>/crates/phy) (*)
+1vq-rx v0.1.0 (<racine>/crates/rx) (*)
+1vq-wire v0.1.0 (<racine>/crates/wire) (*)
+
+0vq-fountain v0.1.0 (<racine>/crates/fountain) (*)
+
+0vq-phy v0.1.0 (<racine>/crates/phy) (*)
+
+0vq-rx v0.1.0 (<racine>/crates/rx) (*)
+
+0vq-sched v0.1.0 (<racine>/crates/sched) (*)
+
+0vq-sim v0.1.0 (<racine>/crates/sim) (*)
+
+0vq-softfec v0.1.0 (<racine>/crates/softfec) (*)
+
+0vq-wire v0.1.0 (<racine>/crates/wire) (*)
