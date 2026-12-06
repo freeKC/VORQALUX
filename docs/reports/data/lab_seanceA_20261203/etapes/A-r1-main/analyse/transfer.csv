@@ -1,0 +1,7 @@
+cond,label,ch,level,code,data_mean,data_std,resid_std,pilot_mean,pilot_std,n
+1,bin-c2-h8,0,0,0,,,,,,0
+1,bin-c2-h8,0,1,255,,,,,,0
+2,bin-c2-h6,0,0,0,,,,,,0
+2,bin-c2-h6,0,1,255,,,,,,0
+3,bin-c3-h8,0,0,0,,,,,,0
+3,bin-c3-h8,0,1,255,,,,,,0

@@ -1,0 +1,90 @@
+# ADR 0013, tour 4 de relecture : calculs refaits (CALCUL)
+
+## 1. Séance C0 : reprises sous la règle cumulative, bornes, place
+Volumes des groupes (Gio) : G1 6.29 ; G2 6.91 ; G3 7.20 ; G4 7.20 ; G5 7.20 ; G6 6.40 ; G7 2.57
+Ancienne règle (rafale par rafale, tour3.out § 1) : contre-exemples
+- F-m5 et F-z5 (G6) en ÉCHEC, chacune admise dans G7 : 2.57 + 3.20 + 3.20 = 8.97 Gio > 8 : la seconde reprise serait refusée en code 27
+- A-m3 et A-d3 (G1) en ÉCHEC, chacune admise dans G2 : 6.91 + 0.72 + 0.75 = 8.38 Gio > 8
+Règle cumulative : le groupe suivant plus toutes les reprises qu'il reçoit <= 7,90 Gio ; les reprises en trop forment aussitôt (avant le groupe suivant) un ou plusieurs groupes de <= 7,90 Gio, ordre de capture
+Une rafale en ÉCHEC :
+- A-m1 (G1, 2.89) : aussitôt, groupe(s) de reprises : A-m1 (2.89 Gio) ; puis G2 : 6.91 = 6.91 Gio (ne reçoit rien)
+- A-m5 (G1, 1.28) : aussitôt, groupe(s) de reprises : A-m5 (1.28 Gio) ; puis G2 : 6.91 = 6.91 Gio (ne reçoit rien)
+- A-m3 (G1, 0.72) : G2 : 6.91 + 0.72 = 7.63 Gio (reçoit A-m3)
+- A-m6 (G1, 0.32) : G2 : 6.91 + 0.32 = 7.23 Gio (reçoit A-m6)
+- A-d3 (G1, 0.75) : G2 : 6.91 + 0.75 = 7.66 Gio (reçoit A-d3)
+- A-d6 (G1, 0.33) : G2 : 6.91 + 0.33 = 7.24 Gio (reçoit A-d6)
+- A-d1 (G2, 2.98) : aussitôt, groupe(s) de reprises : A-d1 (2.98 Gio) ; puis G3 : 7.20 = 7.20 Gio (ne reçoit rien)
+- A-d5 (G2, 1.33) : aussitôt, groupe(s) de reprises : A-d5 (1.33 Gio) ; puis G3 : 7.20 = 7.20 Gio (ne reçoit rien)
+- F-m3 (G2, 1.80) : aussitôt, groupe(s) de reprises : F-m3 (1.80 Gio) ; puis G3 : 7.20 = 7.20 Gio (ne reçoit rien)
+- F-z6 (G2, 0.80) : aussitôt, groupe(s) de reprises : F-z6 (0.80 Gio) ; puis G3 : 7.20 = 7.20 Gio (ne reçoit rien)
+- F-r1-c0 (G3, 7.20) : aussitôt, groupe(s) de reprises : F-r1-c0 (7.20 Gio) ; puis G4 : 7.20 = 7.20 Gio (ne reçoit rien)
+- F-r6 (G4, 7.20) : aussitôt, groupe(s) de reprises : F-r6 (7.20 Gio) ; puis G5 : 7.20 = 7.20 Gio (ne reçoit rien)
+- F-t3 (G5, 1.80) : aussitôt, groupe(s) de reprises : F-t3 (1.80 Gio) ; puis G6 : 6.40 = 6.40 Gio (ne reçoit rien)
+- F-z3 (G5, 1.80) : aussitôt, groupe(s) de reprises : F-z3 (1.80 Gio) ; puis G6 : 6.40 = 6.40 Gio (ne reçoit rien)
+- F-z3b (G5, 3.60) : aussitôt, groupe(s) de reprises : F-z3b (3.60 Gio) ; puis G6 : 6.40 = 6.40 Gio (ne reçoit rien)
+- F-m5 (G6, 3.20) : G7 : 2.57 + 3.20 = 5.77 Gio (reçoit F-m5)
+- F-z5 (G6, 3.20) : G7 : 2.57 + 3.20 = 5.77 Gio (reçoit F-z5)
+- F-z6b (G7, 1.60) : aussitôt, groupe(s) de reprises : F-z6b (1.60 Gio)
+- A-a2 (G7, 0.97) : aussitôt, groupe(s) de reprises : A-a2 (0.97 Gio)
+Deux rafales en ÉCHEC dans un même groupe (toutes les paires) :
+- A-m1 + A-m5 (G1) : aussitôt, groupe(s) de reprises : A-m1 + A-m5 (4.17 Gio) ; puis G2 : 6.91 = 6.91 Gio (ne reçoit rien)
+- A-m1 + A-m3 (G1) : aussitôt, groupe(s) de reprises : A-m1 (2.89 Gio) ; puis G2 : 6.91 + 0.72 = 7.63 Gio (reçoit A-m3)
+- A-m1 + A-m6 (G1) : aussitôt, groupe(s) de reprises : A-m1 (2.89 Gio) ; puis G2 : 6.91 + 0.32 = 7.23 Gio (reçoit A-m6)
+- A-m1 + A-d3 (G1) : aussitôt, groupe(s) de reprises : A-m1 (2.89 Gio) ; puis G2 : 6.91 + 0.75 = 7.66 Gio (reçoit A-d3)
+- A-m1 + A-d6 (G1) : aussitôt, groupe(s) de reprises : A-m1 (2.89 Gio) ; puis G2 : 6.91 + 0.33 = 7.24 Gio (reçoit A-d6)
+- A-m5 + A-m3 (G1) : aussitôt, groupe(s) de reprises : A-m5 (1.28 Gio) ; puis G2 : 6.91 + 0.72 = 7.63 Gio (reçoit A-m3)
+- A-m5 + A-m6 (G1) : aussitôt, groupe(s) de reprises : A-m5 (1.28 Gio) ; puis G2 : 6.91 + 0.32 = 7.23 Gio (reçoit A-m6)
+- A-m5 + A-d3 (G1) : aussitôt, groupe(s) de reprises : A-m5 (1.28 Gio) ; puis G2 : 6.91 + 0.75 = 7.66 Gio (reçoit A-d3)
+- A-m5 + A-d6 (G1) : aussitôt, groupe(s) de reprises : A-m5 (1.28 Gio) ; puis G2 : 6.91 + 0.33 = 7.24 Gio (reçoit A-d6)
+- A-m3 + A-m6 (G1) : aussitôt, groupe(s) de reprises : A-m6 (0.32 Gio) ; puis G2 : 6.91 + 0.72 = 7.63 Gio (reçoit A-m3)
+- A-m3 + A-d3 (G1) : aussitôt, groupe(s) de reprises : A-d3 (0.75 Gio) ; puis G2 : 6.91 + 0.72 = 7.63 Gio (reçoit A-m3)
+- A-m3 + A-d6 (G1) : aussitôt, groupe(s) de reprises : A-d6 (0.33 Gio) ; puis G2 : 6.91 + 0.72 = 7.63 Gio (reçoit A-m3)
+- A-m6 + A-d3 (G1) : aussitôt, groupe(s) de reprises : A-d3 (0.75 Gio) ; puis G2 : 6.91 + 0.32 = 7.23 Gio (reçoit A-m6)
+- A-m6 + A-d6 (G1) : G2 : 6.91 + 0.32 + 0.33 = 7.56 Gio (reçoit A-m6, A-d6)
+- A-d3 + A-d6 (G1) : aussitôt, groupe(s) de reprises : A-d6 (0.33 Gio) ; puis G2 : 6.91 + 0.75 = 7.66 Gio (reçoit A-d3)
+- A-d1 + A-d5 (G2) : aussitôt, groupe(s) de reprises : A-d1 + A-d5 (4.31 Gio) ; puis G3 : 7.20 = 7.20 Gio (ne reçoit rien)
+- A-d1 + F-m3 (G2) : aussitôt, groupe(s) de reprises : A-d1 + F-m3 (4.78 Gio) ; puis G3 : 7.20 = 7.20 Gio (ne reçoit rien)
+- A-d1 + F-z6 (G2) : aussitôt, groupe(s) de reprises : A-d1 + F-z6 (3.78 Gio) ; puis G3 : 7.20 = 7.20 Gio (ne reçoit rien)
+- A-d5 + F-m3 (G2) : aussitôt, groupe(s) de reprises : A-d5 + F-m3 (3.13 Gio) ; puis G3 : 7.20 = 7.20 Gio (ne reçoit rien)
+- A-d5 + F-z6 (G2) : aussitôt, groupe(s) de reprises : A-d5 + F-z6 (2.13 Gio) ; puis G3 : 7.20 = 7.20 Gio (ne reçoit rien)
+- F-m3 + F-z6 (G2) : aussitôt, groupe(s) de reprises : F-m3 + F-z6 (2.60 Gio) ; puis G3 : 7.20 = 7.20 Gio (ne reçoit rien)
+- F-t3 + F-z3 (G5) : aussitôt, groupe(s) de reprises : F-t3 + F-z3 (3.60 Gio) ; puis G6 : 6.40 = 6.40 Gio (ne reçoit rien)
+- F-t3 + F-z3b (G5) : aussitôt, groupe(s) de reprises : F-t3 + F-z3b (5.40 Gio) ; puis G6 : 6.40 = 6.40 Gio (ne reçoit rien)
+- F-z3 + F-z3b (G5) : aussitôt, groupe(s) de reprises : F-z3 + F-z3b (5.40 Gio) ; puis G6 : 6.40 = 6.40 Gio (ne reçoit rien)
+- F-m5 + F-z5 (G6) : aussitôt, groupe(s) de reprises : F-z5 (3.20 Gio) ; puis G7 : 2.57 + 3.20 = 5.77 Gio (reçoit F-m5)
+- F-z6b + A-a2 (G7) : aussitôt, groupe(s) de reprises : F-z6b + A-a2 (2.57 Gio)
+Plus gros groupe formé (paires) : 7.66 Gio ; sur toutes les parties de chaque groupe : 7.66 Gio (<= 7,90 par construction)
+Borne (ii) des bruts locaux à tout instant : bruts gardés 11.18 + groupe en cours (reprises comprises) <= 7,90 = 19.08 Gio (20.48 Go) ; l'ancienne borne 11.18 + 7,20 = 18.38 ne tenait pas (G2 + A-d3 : 11.18 + 7.66 = 18.84)
+Place exigée : plus grosse étape 7.20 + 2 + 11.18 = 20.38 Gio (même valeur qu'au tour 3 : le plus gros groupe de C0 est une étape seule)
+Avant le rapatriement de chaque étape, bruts locaux <= bruts gardés à la fermeture du groupe <= 11.18 (étapes valides déchargées une à une) ; libre >= 20.38 - 11.18 = 9.20 Gio >= plus grosse étape + 2 = 9.20 : suffisant
+Si les bruts gardés dépassent 11,18 Gio au cours d'un groupe, `--finish` peut refuser un rapatriement faute de place (code 1, jeu laissé sur le téléphone, rien de perdu) et la séance s'arrête au `gardes` de `fin`
+- séance G (capture R3 de 120 s) : 6.96 + 2 + 11.18 = 20.14 Gio
+- S1 (rafale R1 d'une pose) : 3.72 + 2 + 11.18 = 16.90 Gio
+
+## 2. Programme d'accumulation : débits nominaux, q = 1, équivalence au partage du temps
+f1 = 1 / (1 + q (ρ1/ρP - 1)) ; D(R1) = f1 N(ρ1) ; D(R3) = q D(R1) ; N(ρ) proportionnel à ρ (même surface, même cadence) : N(ρP) = N(ρ1) ρP / ρ1
+- q = 1, ρ1 = 2/3, ρP = 43/100 : f1 = 129/200 = ρP/ρ1 (True) ; D(R1) = D(R3) = N(ρ1) × 129/200 = N(ρP)
+- q = 1, ρ1 = 3/4, ρP = 1/3 : f1 = 4/9 = ρP/ρ1 (True) ; D(R1) = D(R3) = N(ρ1) × 4/9 = N(ρP)
+- q = 1, ρ1 = 1/2, ρP = 1/4 : f1 = 1/2 = ρP/ρ1 (True) ; D(R1) = D(R3) = N(ρ1) × 1/2 = N(ρP)
+- q = 1, ρ1 = 5/6, ρP = 1/6 : f1 = 1/5 = ρP/ρ1 (True) ; D(R1) = D(R3) = N(ρ1) × 1/5 = N(ρP)
+Identité q = 1 vérifiée : True
+- ρ1 = 2/3, ρP = 0.4296, q = 0.105 : IR D(R1) = 0.94523 N, D(R3) = 0.09925 N ; partage du temps ρ1 / ρP au même D(R1) (part 0.84598 au code ρ1) : D(R3) = 0.09925 N
+- ρ1 = 3/4, ρP = 0.4296, q = 0.078 : IR D(R1) = 0.94502 N, D(R3) = 0.07371 N ; partage du temps ρ1 / ρP au même D(R1) (part 0.87131 au code ρ1) : D(R3) = 0.07371 N
+- ρ1 = 2/3, ρP = 0.3333, q = 0.500 : IR D(R1) = 0.66667 N, D(R3) = 0.33333 N ; partage du temps ρ1 / ρP au même D(R1) (part 0.33333 au code ρ1) : D(R3) = 0.33333 N
+Identité IR = partage du temps des codes ρ1 et ρP (débits nominaux) : True
+Conséquence : le programme n'apporte rien en débit nominal sur un code unique ou un partage du temps aux mêmes rendements ; son effet propre ne peut venir que de la diversité des passages (états et positions différents) et de la grille de rendements, et il n'est jugé qu'en REJEU (A3, A6)
+
+## 3. Mémoire du faible de 8-IR au programme de l'ADR D3 (8)
+C = 1102500 cellules × 1 octet = 1.0514 Mio par état ; T_P = 20 états
+M = (P - 1) × T_P × f1 × q × C (lots protégés en attente de leurs passages suivants), indépendante de la taille du fichier ; plus au plus 2 états de travail (régime M0) : 2 × C = 2.10 Mio
+- P9 sans égaliseur (ρ1 = 2/3, q = 0,105), P = 2 (registre) : f1 = 1513.6 / 1601.3 = 0.9452 ; M = 1 × 20 × 0.9452 × 0.105 × 1.0514 = 2.09 Mio
+- P9 sans égaliseur (ρ1 = 2/3, q = 0,105), P = 3 (information) : f1 = 1513.6 / 1601.3 = 0.9452 ; M = 2 × 20 × 0.9452 × 0.105 × 1.0514 = 4.17 Mio
+- P9 sans égaliseur (ρ1 = 2/3, q = 0,105), P = 4 (information) : f1 = 1513.6 / 1601.3 = 0.9452 ; M = 3 × 20 × 0.9452 × 0.105 × 1.0514 = 6.26 Mio
+- P9 avec égaliseur (ρ1 = 3/4, q = 0,078), P = 2 (registre) : f1 = 1693.4 / 1791.9 = 0.9450 ; M = 1 × 20 × 0.9450 × 0.078 × 1.0514 = 1.55 Mio
+- P9 avec égaliseur (ρ1 = 3/4, q = 0,078), P = 3 (information) : f1 = 1693.4 / 1791.9 = 0.9450 ; M = 2 × 20 × 0.9450 × 0.078 × 1.0514 = 3.10 Mio
+- P9 avec égaliseur (ρ1 = 3/4, q = 0,078), P = 4 (information) : f1 = 1693.4 / 1791.9 = 0.9450 ; M = 3 × 20 × 0.9450 × 0.078 × 1.0514 = 4.65 Mio
+Couche robuste accumulée (règle des couches, q = 1, part s des cellules de l'état) : M = (P - 1) × T_P × (ρP/ρ1) × s × C <= (P - 1) × T_P × C = 21.0 Mio à P = 2
+- ancienne valeur (accumulation sur tout le fichier) : 19 octets par octet × 24 Mio = 456 Mio ; fichier maximal pour 1 Gio : 53 Mio
+- ancienne valeur (accumulation sur tout le fichier) : 51 octets par octet × 24 Mio = 1224 Mio ; fichier maximal pour 1 Gio : 20 Mio
+Avec l'ancienne valeur, K13 aurait abandonné 8-IR pour 24 Mio dès 51 octets par octet : 1224 Mio > 1 024
+

@@ -1,0 +1,41 @@
+ÉVALUATION HORS LIGNE DES CODES (rejeu des bits connus ; simulation ou mesure selon le jeu)
+campagne s1-profil-rapide-ecranA-4080 (3C0F2E80), recalage Pilots, égalisation local, pureté 0.95, fenêtre 0.00
+LLR gauss étalonnés sur les états de parité opposée ; min-somme normalisé α = celui de chaque code, 50 itérations au plus ; au plus 4000 blocs décodés par évaluation ; 35.1 s
+AVERTISSEMENT (analyse) : jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL
+AVERTISSEMENT (analyse) : aplats-9 : 1 état(s) prolongé(s) sur 30 selon le journal de l'émetteur (durée × 1.0042)
+AVERTISSEMENT (analyse) : bin-c2-h8 : 31 état(s) prolongé(s) sur 333 selon le journal de l'émetteur (durée × 1.0116)
+
+GMI et information par classe (bits / symbole ; s_opt ≈ 1 : LLR bien étalonnés)
+condition              cl.     BER dur     I MM   I fine    GMI g    GMI h s_opt g   GMI h*    borne   split    I Kio/s  GMI Kio/s
+bin-c2-h8              *       6.76e-2   0.7730   0.7732   0.7425   0.7732   0.789   0.7732   0.7732   etats     1538.2     1477.5
+
+Meilleur débit utile atteignable par condition (Kio/s) contre RS(255,191) dur sans entrelacement.
+IC à 95 % CONSERVATEUR (Wilson sur les grappes d'états, m = nombre de grappes) ; le « meilleur » est un maximum sur toutes les évaluations, biaisé vers le haut (valider sur un autre jeu : --select-from)
+condition              don.        info      borne            RS(255,191) dur           meilleur code (toute la condition)    par étage  util/I  util/B
+bin-c2-h8              prbs      1538.2     1538.6                          — 1118.6 [1030.3 ; 1183.8] m=149 LDPC(16128,10752) etat            —   0.727   0.727
+
+Objectifs utiles (meilleur code, toutes conditions de ce jeu ; estimation ponctuelle biaisée vers le haut, puis borne basse conservatrice du meilleur code sur toute la condition) :
+  ≥ 100 Kio/s : bin-c2-h8 ; borne basse ≥ 100 : bin-c2-h8
+  ≥ 500 Kio/s : bin-c2-h8 ; borne basse ≥ 500 : bin-c2-h8
+  ≥ 1024 Kio/s : bin-c2-h8 ; borne basse ≥ 1024 : bin-c2-h8
+
+Coût de décodage INDICATIF (temps par bloc mesuré pendant le décodage parallèle sur tous les fils, blocs réussis et échoués ; référence sur un fil : `vqlab codes-bench`, CODES.md §4) :
+  LDPC(16128,10752)          0.95 Mbit/s
+  LDPC(16128,12096)          0.29 Mbit/s
+  LDPC(16128,5376)           6.41 Mbit/s
+  LDPC(16128,8064)           1.86 Mbit/s
+  LDPC(16128,9216)           1.24 Mbit/s
+  RS(255,127) dur           10.80 Mbit/s
+  RS(255,127) eff            1.79 Mbit/s
+  RS(255,170) dur           16.71 Mbit/s
+  RS(255,170) eff            2.75 Mbit/s
+  RS(255,191) dur           22.10 Mbit/s
+  RS(255,191) eff            3.50 Mbit/s
+  RS(255,213) dur           28.99 Mbit/s
+  RS(255,213) eff            5.38 Mbit/s
+  RS(255,223) dur           37.55 Mbit/s
+  RS(255,223) eff            6.67 Mbit/s
+  RS(255,64) dur             7.21 Mbit/s
+  RS(255,64) eff             1.70 Mbit/s
+  RS(255,85) dur             8.45 Mbit/s
+  RS(255,85) eff             1.32 Mbit/s

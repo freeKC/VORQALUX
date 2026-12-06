@@ -1,0 +1,18 @@
+{
+  "format": "vqlab-campaign-1",
+  "name": "bench-rendu",
+  "seed": 1,
+  "notes": "Cas les plus coûteux pour le rendu (cellule de 1 px, 16 niveaux, couleur, mode codé) : vqlab bench-render.",
+  "conditions": [
+    {"label": "binaire-c1", "modulation": "binary", "cell_px": 1, "hold": 1, "duration_s": 1.0},
+    {"label": "pam16-c1", "modulation": "pam", "levels": 16, "cell_px": 1, "hold": 1, "duration_s": 1.0},
+    {"label": "pam4-rgb-c1", "modulation": "pam", "levels": 4, "channels": "rgb", "cell_px": 1, "hold": 1, "duration_s": 1.0},
+    {"label": "pam4-c4", "modulation": "pam", "levels": 4, "cell_px": 4, "hold": 1, "duration_s": 1.0},
+    {"label": "binaire-c1-rs", "modulation": "binary", "cell_px": 1, "hold": 1, "duration_s": 1.0,
+     "coding": {"mode": "coded", "rs_n": 255, "rs_k": 223}},
+    {"label": "pam16-c2-rs", "modulation": "pam", "levels": 16, "cell_px": 2, "hold": 1, "duration_s": 1.0,
+     "coding": {"mode": "coded", "rs_n": 255, "rs_k": 191}},
+    {"label": "mire-c1", "modulation": "spatial_freq", "cell_px": 1, "hold": 1, "duration_s": 1.0},
+    {"label": "aplats", "modulation": "flat", "cell_px": 1, "hold": 1, "duration_s": 1.0}
+  ]
+}

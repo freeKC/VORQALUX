@@ -1,0 +1,532 @@
+{
+ "programme": "G-A",
+ "recepteurs": [
+  {
+   "nom": "E1",
+   "capteur": "3840x2160",
+   "echelle": 0.95,
+   "flou": 0,
+   "secondes": 13,
+   "statut": "PASS",
+   "sha_ok": true,
+   "debit_fichier_kio_s": 1401.6791191204245,
+   "secondes_jusqu_au_fichier": 8.766628419,
+   "etats_par_s": 19.974034660328318,
+   "images": 390,
+   "images_verrouillees": 390,
+   "images_bandeau": 390,
+   "rangees_propres": 0.67393923076923,
+   "epoques": 1,
+   "conflits_type": 0,
+   "types": [
+    {
+     "type": "c2:0",
+     "cellule": 2,
+     "code": 0,
+     "etats_affiches": 97,
+     "blocs_affiches": 5626,
+     "blocs_decodes": 5626,
+     "pertes_pct": 0.0,
+     "net_d5_kio_s": 293.91451536173224,
+     "net_plein_kio_s": 783.7720409646194,
+     "debit_livre_kio_s": 317.79606330318217,
+     "blocs_4_marqueurs": 696,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": 0.0042949631876485405,
+     "lu": true,
+     "admis_simulation": "oui"
+    },
+    {
+     "type": "c2:3",
+     "cellule": 2,
+     "code": 3,
+     "etats_affiches": 163,
+     "blocs_affiches": 9617,
+     "blocs_decodes": 9617,
+     "pertes_pct": 0.0,
+     "net_d5_kio_s": 999.5358759411511,
+     "net_plein_kio_s": 1599.2574015058417,
+     "debit_livre_kio_s": 1091.1264334266293,
+     "blocs_4_marqueurs": 2773,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": 0.0010797384344446723,
+     "lu": true,
+     "admis_simulation": "oui"
+    }
+   ],
+   "D_lu": 1293.4503913028834,
+   "eta_lu": 0.8087818696883854,
+   "types_lus": [
+    "c2:0",
+    "c2:3"
+   ],
+   "D_admis": 1293.4503913028834,
+   "eta_admis": 0.8087818696883854,
+   "types_admis": [
+    "c2:0",
+    "c2:3"
+   ],
+   "sans_egaliseur": {
+    "statut": "PASS",
+    "sha_ok": true,
+    "D_lu": 1293.4503913028834,
+    "eta_lu": 0.8087818696883854,
+    "types_lus": [
+     "c2:0",
+     "c2:3"
+    ],
+    "debit_fichier_kio_s": 1401.6791191204245,
+    "secondes_jusqu_au_fichier": 8.766628419
+   },
+   "exclude_densest": null,
+   "concordance_journal": true,
+   "gmi_ff1run": {
+    "c2:3": 0.999594,
+    "c2:0": 0.999634
+   }
+  },
+  {
+   "nom": "E1",
+   "capteur": "3840x2160",
+   "echelle": 0.95,
+   "flou": 0.4,
+   "secondes": 13,
+   "statut": "PASS",
+   "sha_ok": true,
+   "debit_fichier_kio_s": 1401.6791191204245,
+   "secondes_jusqu_au_fichier": 8.766628419,
+   "etats_par_s": 19.974034660328318,
+   "images": 390,
+   "images_verrouillees": 390,
+   "images_bandeau": 390,
+   "rangees_propres": 0.6741710256410259,
+   "epoques": 1,
+   "conflits_type": 0,
+   "types": [
+    {
+     "type": "c2:0",
+     "cellule": 2,
+     "code": 0,
+     "etats_affiches": 97,
+     "blocs_affiches": 5626,
+     "blocs_decodes": 5626,
+     "pertes_pct": 0.0,
+     "net_d5_kio_s": 293.91451536173224,
+     "net_plein_kio_s": 783.7720409646194,
+     "debit_livre_kio_s": 317.79606330318217,
+     "blocs_4_marqueurs": 2320,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": 0.001290430588489067,
+     "lu": true,
+     "admis_simulation": "oui"
+    },
+    {
+     "type": "c2:3",
+     "cellule": 2,
+     "code": 3,
+     "etats_affiches": 163,
+     "blocs_affiches": 9617,
+     "blocs_decodes": 9617,
+     "pertes_pct": 0.0,
+     "net_d5_kio_s": 999.5358759411511,
+     "net_plein_kio_s": 1599.2574015058417,
+     "debit_livre_kio_s": 1091.1264334266293,
+     "blocs_4_marqueurs": 4425,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": 0.0006767725298346146,
+     "lu": true,
+     "admis_simulation": "oui"
+    }
+   ],
+   "D_lu": 1293.4503913028834,
+   "eta_lu": 0.8087818696883854,
+   "types_lus": [
+    "c2:0",
+    "c2:3"
+   ],
+   "D_admis": 1293.4503913028834,
+   "eta_admis": 0.8087818696883854,
+   "types_admis": [
+    "c2:0",
+    "c2:3"
+   ],
+   "sans_egaliseur": {
+    "statut": "PASS",
+    "sha_ok": true,
+    "D_lu": 1293.4503913028834,
+    "eta_lu": 0.8087818696883854,
+    "types_lus": [
+     "c2:0",
+     "c2:3"
+    ],
+    "debit_fichier_kio_s": 1401.6791191204245,
+    "secondes_jusqu_au_fichier": 8.766628419
+   },
+   "exclude_densest": null,
+   "concordance_journal": true,
+   "gmi_ff1run": {
+    "c2:3": 0.999268,
+    "c2:0": 0.999327
+   }
+  },
+  {
+   "nom": "E3",
+   "capteur": "1920x1080",
+   "echelle": 0.475,
+   "flou": 0,
+   "secondes": 54,
+   "statut": "PASS",
+   "sha_ok": true,
+   "debit_fichier_kio_s": 1401.6791191204245,
+   "secondes_jusqu_au_fichier": 8.766628419,
+   "etats_par_s": 19.993192074622645,
+   "images": 1620,
+   "images_verrouillees": 1620,
+   "images_bandeau": 1620,
+   "rangees_propres": 0.672766604938266,
+   "epoques": 1,
+   "conflits_type": 0,
+   "types": [
+    {
+     "type": "c2:0",
+     "cellule": 2,
+     "code": 0,
+     "etats_affiches": 405,
+     "blocs_affiches": 23490,
+     "blocs_decodes": 23490,
+     "pertes_pct": 0.0,
+     "net_d5_kio_s": 294.1964134476049,
+     "net_plein_kio_s": 784.5237691936131,
+     "debit_livre_kio_s": 317.79606330318217,
+     "blocs_4_marqueurs": 0,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": NaN,
+     "lu": true,
+     "admis_simulation": "non jugeable"
+    },
+    {
+     "type": "c2:3",
+     "cellule": 2,
+     "code": 3,
+     "etats_affiches": 675,
+     "blocs_affiches": 39825,
+     "blocs_decodes": 39825,
+     "pertes_pct": 0.0,
+     "net_d5_kio_s": 1000.4945466956121,
+     "net_plein_kio_s": 1600.7912747129794,
+     "debit_livre_kio_s": 1091.1264334266293,
+     "blocs_4_marqueurs": 236,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": 0.012613554601181883,
+     "lu": true,
+     "admis_simulation": "non jugeable"
+    }
+   ],
+   "D_lu": 1294.6909601432171,
+   "eta_lu": 0.8087818696883853,
+   "types_lus": [
+    "c2:0",
+    "c2:3"
+   ],
+   "D_admis": 0,
+   "eta_admis": 0.0,
+   "types_admis": [],
+   "sans_egaliseur": {
+    "statut": "PASS",
+    "sha_ok": true,
+    "D_lu": 294.1964134476049,
+    "eta_lu": 0.375,
+    "types_lus": [
+     "c2:0"
+    ],
+    "debit_fichier_kio_s": 321.67032138596795,
+    "secondes_jusqu_au_fichier": 38.200602241000006
+   },
+   "exclude_densest": {
+    "statut": "PASS",
+    "secondes_jusqu_au_fichier": 38.867817545,
+    "debit_fichier_kio_s": 316.1484430087519
+   },
+   "concordance_journal": true,
+   "gmi_ff1run": null
+  },
+  {
+   "nom": "E3",
+   "capteur": "1920x1080",
+   "echelle": 0.475,
+   "flou": 0.4,
+   "secondes": 54,
+   "statut": "PASS",
+   "sha_ok": true,
+   "debit_fichier_kio_s": 1401.6791191204245,
+   "secondes_jusqu_au_fichier": 8.766628419,
+   "etats_par_s": 19.993192074622645,
+   "images": 1620,
+   "images_verrouillees": 1620,
+   "images_bandeau": 1620,
+   "rangees_propres": 0.6734616666666644,
+   "epoques": 1,
+   "conflits_type": 0,
+   "types": [
+    {
+     "type": "c2:0",
+     "cellule": 2,
+     "code": 0,
+     "etats_affiches": 405,
+     "blocs_affiches": 23490,
+     "blocs_decodes": 23490,
+     "pertes_pct": 0.0,
+     "net_d5_kio_s": 294.1964134476049,
+     "net_plein_kio_s": 784.5237691936131,
+     "debit_livre_kio_s": 317.79606330318217,
+     "blocs_4_marqueurs": 2320,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": 0.001290430588489067,
+     "lu": true,
+     "admis_simulation": "oui"
+    },
+    {
+     "type": "c2:3",
+     "cellule": 2,
+     "code": 3,
+     "etats_affiches": 675,
+     "blocs_affiches": 39825,
+     "blocs_decodes": 39823,
+     "pertes_pct": 0.005021971123664315,
+     "net_d5_kio_s": 1000.4945466956121,
+     "net_plein_kio_s": 1600.7912747129794,
+     "debit_livre_kio_s": 1091.1264334266293,
+     "blocs_4_marqueurs": 6785,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": 0.0004414253542827369,
+     "lu": true,
+     "admis_simulation": "oui"
+    }
+   ],
+   "D_lu": 1294.6909601432171,
+   "eta_lu": 0.8087818696883853,
+   "types_lus": [
+    "c2:0",
+    "c2:3"
+   ],
+   "D_admis": 1294.6909601432171,
+   "eta_admis": 0.8087818696883853,
+   "types_admis": [
+    "c2:0",
+    "c2:3"
+   ],
+   "sans_egaliseur": {
+    "statut": "PASS",
+    "sha_ok": true,
+    "D_lu": 294.1964134476049,
+    "eta_lu": 0.375,
+    "types_lus": [
+     "c2:0"
+    ],
+    "debit_fichier_kio_s": 321.67032138596795,
+    "secondes_jusqu_au_fichier": 38.200602241000006
+   },
+   "exclude_densest": {
+    "statut": "PASS",
+    "secondes_jusqu_au_fichier": 38.867817545,
+    "debit_fichier_kio_s": 316.1484430087519
+   },
+   "concordance_journal": true,
+   "gmi_ff1run": null
+  },
+  {
+   "nom": "E4",
+   "capteur": "1280x720",
+   "echelle": 0.3167,
+   "flou": 0,
+   "secondes": 20,
+   "statut": "NOTHING_RECEIVED",
+   "sha_ok": false,
+   "debit_fichier_kio_s": null,
+   "secondes_jusqu_au_fichier": null,
+   "etats_par_s": 19.982908700323875,
+   "images": 600,
+   "images_verrouillees": 600,
+   "images_bandeau": 600,
+   "rangees_propres": 0.6729141666666669,
+   "epoques": 1,
+   "conflits_type": 0,
+   "types": [
+    {
+     "type": "c2:0",
+     "cellule": 2,
+     "code": 0,
+     "etats_affiches": 150,
+     "blocs_affiches": 8700,
+     "blocs_decodes": 0,
+     "pertes_pct": 100.0,
+     "net_d5_kio_s": 294.04509534764645,
+     "net_plein_kio_s": 784.1202542603905,
+     "debit_livre_kio_s": 0.0,
+     "blocs_4_marqueurs": 0,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": NaN,
+     "lu": false,
+     "admis_simulation": "non"
+    },
+    {
+     "type": "c2:3",
+     "cellule": 2,
+     "code": 3,
+     "etats_affiches": 250,
+     "blocs_affiches": 14750,
+     "blocs_decodes": 0,
+     "pertes_pct": 100.0,
+     "net_d5_kio_s": 999.9799485329402,
+     "net_plein_kio_s": 1599.9679176527043,
+     "debit_livre_kio_s": 0.0,
+     "blocs_4_marqueurs": 0,
+     "perdus_4_marqueurs": 0,
+     "cp95_haute": NaN,
+     "lu": false,
+     "admis_simulation": "non"
+    }
+   ],
+   "D_lu": 0,
+   "eta_lu": 0.0,
+   "types_lus": [],
+   "D_admis": 0,
+   "eta_admis": 0.0,
+   "types_admis": [],
+   "sans_egaliseur": {
+    "statut": "NOTHING_RECEIVED",
+    "sha_ok": false,
+    "D_lu": 0,
+    "eta_lu": 0.0,
+    "types_lus": [],
+    "debit_fichier_kio_s": null,
+    "secondes_jusqu_au_fichier": null
+   },
+   "exclude_densest": null,
+   "concordance_journal": true,
+   "gmi_ff1run": null
+  },
+  {
+   "nom": "E4",
+   "capteur": "1280x720",
+   "echelle": 0.3167,
+   "flou": 0.4,
+   "secondes": 20,
+   "statut": "NOTHING_RECEIVED",
+   "sha_ok": false,
+   "debit_fichier_kio_s": null,
+   "secondes_jusqu_au_fichier": null,
+   "etats_par_s": 19.982908700323875,
+   "images": 600,
+   "images_verrouillees": 600,
+   "images_bandeau": 600,
+   "rangees_propres": 0.6816300000000015,
+   "epoques": 1,
+   "conflits_type": 0,
+   "types": [
+    {
+     "type": "c2:0",
+     "cellule": 2,
+     "code": 0,
+     "etats_affiches": 150,
+     "blocs_affiches": 8700,
+     "blocs_decodes": 0,
+     "pertes_pct": 100.0,
+     "net_d5_kio_s": 294.04509534764645,
+     "net_plein_kio_s": 784.1202542603905,
+     "debit_livre_kio_s": 0.0,
+     "blocs_4_marqueurs": 1044,
+     "perdus_4_marqueurs": 1044,
+     "cp95_haute": 1.0,
+     "lu": false,
+     "admis_simulation": "non"
+    },
+    {
+     "type": "c2:3",
+     "cellule": 2,
+     "code": 3,
+     "etats_affiches": 250,
+     "blocs_affiches": 14750,
+     "blocs_decodes": 0,
+     "pertes_pct": 100.0,
+     "net_d5_kio_s": 999.9799485329402,
+     "net_plein_kio_s": 1599.9679176527043,
+     "debit_livre_kio_s": 0.0,
+     "blocs_4_marqueurs": 1298,
+     "perdus_4_marqueurs": 1298,
+     "cp95_haute": 1.0,
+     "lu": false,
+     "admis_simulation": "non"
+    }
+   ],
+   "D_lu": 0,
+   "eta_lu": 0.0,
+   "types_lus": [],
+   "D_admis": 0,
+   "eta_admis": 0.0,
+   "types_admis": [],
+   "sans_egaliseur": {
+    "statut": "NOTHING_RECEIVED",
+    "sha_ok": false,
+    "D_lu": 0,
+    "eta_lu": 0.0,
+    "types_lus": [],
+    "debit_fichier_kio_s": null,
+    "secondes_jusqu_au_fichier": null
+   },
+   "exclude_densest": null,
+   "concordance_journal": true,
+   "gmi_ff1run": null
+  }
+ ],
+ "plages": {
+  "0": {
+   "types lus": {
+    "P": 0.9990418031186404,
+    "D_E1": 1293.4503913028834,
+    "r_min": "E3",
+    "D_rmin": 1294.6909601432171,
+    "S": 0.1912181303116146
+   },
+   "types admis SIMULATION": {
+    "P": 1.0,
+    "D_E1": 1293.4503913028834,
+    "r_min": "E1",
+    "D_rmin": 1293.4503913028834,
+    "S": 0.1912181303116146
+   },
+   "sans égaliseur, types lus": {
+    "P": 4.396553908136753,
+    "D_E1": 1293.4503913028834,
+    "r_min": "E3",
+    "D_rmin": 294.1964134476049,
+    "S": 0.1912181303116146
+   }
+  },
+  "0.4": {
+   "types lus": {
+    "P": 0.9990418031186404,
+    "D_E1": 1293.4503913028834,
+    "r_min": "E3",
+    "D_rmin": 1294.6909601432171,
+    "S": 0.1912181303116146
+   },
+   "types admis SIMULATION": {
+    "P": 0.9990418031186404,
+    "D_E1": 1293.4503913028834,
+    "r_min": "E3",
+    "D_rmin": 1294.6909601432171,
+    "S": 0.1912181303116146
+   },
+   "sans égaliseur, types lus": {
+    "P": 4.396553908136753,
+    "D_E1": 1293.4503913028834,
+    "r_min": "E3",
+    "D_rmin": 294.1964134476049,
+    "S": 0.1912181303116146
+   }
+  }
+ },
+ "pass": true,
+ "motifs": []
+}

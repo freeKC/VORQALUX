@@ -1,0 +1,11 @@
+etape,echelle_mediane,condition_2px,condition_4px,I_2px_bit_par_cellule,I_4px_bit_par_cellule,I_2px_bit_par_px2,I_4px_bit_par_px2,rapport_surface_2px_sur_4px,rapport_debits_information,GMI_2px,GMI_4px,rapport_surface_GMI,K12a_seuil_0.8,P4_fourchette_0.91_1.55,statut,note
+A-d3,0.5092,bin-c2/*,bin-c4/*,0.4980,0.9986,0.1245,0.0624,1.995,1.980,0.4768,0.9749,1.956,ne réfute pas,HORS (au-dessus),MESURE (prise à la main),"binaires purs, R3 (1920×1080 à 30 i/s)"
+A-d3,0.5092,bin-c2-rs/*,bin-c4-rs/*,0.5099,0.9989,0.1275,0.0624,2.042,2.019,0.4890,0.9739,2.008,ne réfute pas,HORS (au-dessus),MESURE (prise à la main),"binaires purs, variante RS (autres états), R3"
+A-m3,0.5257,bin-c2-rs/*,bin-c4-rs/*,,,,,,,,,,,,NOT RUN (condition absente de la campagne filmée),la campagne multirécepteurs n'a pas de binaire 2 px
+A-m3,0.5257,mix248-prop-rs/2px,mix248-prop-rs/4px,0.1737,0.8703,0.0434,0.0544,0.799,,,,,"hors K12 (classes d'un mélange, pas un binaire 2 px)",hors P4,MESURE (prise à la main),classes d'un mélange (voisinage mixte) : lecture secondaire
+A-m3,0.5257,mix248-equi-rs/2px,mix248-equi-rs/4px,0.1714,0.8603,0.0428,0.0538,0.797,,,,,"hors K12 (classes d'un mélange, pas un binaire 2 px)",hors P4,MESURE (prise à la main),classes d'un mélange (voisinage mixte) : lecture secondaire
+A-m3,0.5257,mix248-prop-b-rs/2px,mix248-prop-b-rs/4px,0.1769,0.8384,0.0442,0.0524,0.844,,,,,"hors K12 (classes d'un mélange, pas un binaire 2 px)",hors P4,MESURE (prise à la main),classes d'un mélange (voisinage mixte) : lecture secondaire
+A-m3,0.5257,mix1248-prop-rs/2px,mix1248-prop-rs/4px,0.2097,0.9134,0.0524,0.0571,0.919,,,,,"hors K12 (classes d'un mélange, pas un binaire 2 px)",hors P4,MESURE (prise à la main),classes d'un mélange (voisinage mixte) : lecture secondaire
+A-d3,0.5092,mix248-prop/2px,mix248-prop/4px,0.1651,0.8526,0.0413,0.0533,0.775,,,,,"hors K12 (classes d'un mélange, pas un binaire 2 px)",hors P4,MESURE (prise à la main),classes d'un mélange : lecture secondaire
+A-d6,0.3335,bin-c2/*,bin-c4/*,0.2022,0.8840,0.0505,0.0552,0.915,0.914,0.1978,0.8734,0.906,hors K12 (pas R3),hors P4 (pas R3),MESURE (prise à la main),"1280×720 à 30 i/s : information, hors K12 (a)"
+A-d6,0.3335,bin-c2-rs/*,bin-c4-rs/*,0.2029,0.8880,0.0507,0.0555,0.914,0.913,0.1990,0.8772,0.908,hors K12 (pas R3),hors P4 (pas R3),MESURE (prise à la main),"1280×720 à 30 i/s : information, hors K12 (a)"

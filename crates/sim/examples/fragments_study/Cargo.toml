@@ -1,0 +1,34 @@
+# Lot « étude fragments » (docs/reports/M4_etude_fragments.md) : coût RaptorQ RÉEL de l'option
+# « symboles de la taille d'une charge de paquet » (T = 32, K ≈ 8196 par bloc) comparé au profil
+# actuel (T = 256, K = 1025), avec la crate `raptorq` épinglée par crates/fountain.
+#
+# Paquet autonome (sa propre racine de workspace) : aucun manifeste du dépôt n'est modifié.
+# Cargo ne le découvre pas comme exemple de vq-sim (point d'entrée `src/main.rs`).
+#
+# Construction et exécution (Git Bash), depuis la racine du dépôt :
+#   source tools/env.sh
+#   CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/study \
+#     cargo run --release --offline --manifest-path crates/sim/examples/fragments_study/Cargo.toml -- all
+# Le fichier Cargo.lock est régénéré pour ce paquet (1,9 Kio) ; mêmes versions que le Cargo.lock
+# du dépôt pour les crates communes (raptorq 2.0.2 notamment).
+
+[package]
+name = "vq-fragments-study"
+license = "Apache-2.0"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Mesure du coût de décodage RaptorQ T=32 / T=256 pour l'étude des fragments V1"
+
+[workspace]
+
+[dependencies]
+raptorq = { version = "=2.0.2", default-features = false, features = ["std"] }
+vq-fountain = { path = "../../../fountain" }
+
+# Mêmes profils que le workspace principal.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = "line-tables-only"

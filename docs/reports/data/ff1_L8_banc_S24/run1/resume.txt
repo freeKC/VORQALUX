@@ -1,0 +1,79 @@
+--- résumé (TEST sur l'appareil, REJEU des images de l'extrait ; sans caméra en marche, adb shell) ---
+realtime x1     ×1.0 : TENU (0 état(s) perdu(s), 0 jamais vus) ; images : 450 soumises, 0 retirées, 0 refusées, 0 pertes consécutives ; front p50 32.6 / p95 64.7 ms ; copie p50 3.2 ms ; total par état p95 107.6 ms ; fils occupés 2.06 ; épinglage effectif
+realtime x1_d6  ×1.0 : TENU (0 état(s) perdu(s), 0 jamais vus) ; images : 450 soumises, 0 retirées, 0 refusées, 0 pertes consécutives ; front p50 37.7 / p95 71.5 ms ; copie p50 3.1 ms ; total par état p95 120.9 ms ; fils occupés 2.32 ; épinglage effectif
+realtime x1_f3  ×1.0 : TENU (0 état(s) perdu(s), 0 jamais vus) ; images : 450 soumises, 0 retirées, 0 refusées, 0 pertes consécutives ; front p50 41.9 / p95 75.5 ms ; copie p50 3.2 ms ; total par état p95 114.8 ms ; fils occupés 2.17 ; épinglage effectif
+stages c0     complet   coeurs [3, 2, 1, 0] (épinglage effectif) : marqueurs p50 121.5 ms ; front moy. 528.8 / p95 612.5 ms ; LDPC/état p50 82.6 ms ; étalonnage p50 62.8 ms ; cœurs à 30 i/s et 15 états/s : 19.421 ; empreinte_decodage 5062269c0c5cacaf
+stages c0     suivi_n2  coeurs [3, 2, 1, 0] (épinglage effectif) : marqueurs p50 10.0 ms ; front moy. 314.0 / p95 499.2 ms ; LDPC/état p50 81.4 ms ; étalonnage p50 62.3 ms ; cœurs à 30 i/s et 15 états/s : 12.983 ; empreinte_decodage 5062269c0c5cacaf
+stages c1     complet   coeurs [6, 5, 4] (épinglage effectif) : marqueurs p50 30.2 ms ; front moy. 93.3 / p95 106.7 ms ; LDPC/état p50 25.0 ms ; étalonnage p50 8.6 ms ; cœurs à 30 i/s et 15 états/s : 3.547 ; empreinte_decodage 5062269c0c5cacaf
+stages c1     suivi_n2  coeurs [6, 5, 4] (épinglage effectif) : marqueurs p50 2.1 ms ; front moy. 49.3 / p95 76.6 ms ; LDPC/état p50 25.2 ms ; étalonnage p50 8.6 ms ; cœurs à 30 i/s et 15 états/s : 2.229 ; empreinte_decodage 5062269c0c5cacaf
+stages c2     complet   coeurs [8, 7] (épinglage effectif) : marqueurs p50 27.0 ms ; front moy. 83.1 / p95 94.5 ms ; LDPC/état p50 22.4 ms ; étalonnage p50 7.7 ms ; cœurs à 30 i/s et 15 états/s : 3.161 ; empreinte_decodage 5062269c0c5cacaf
+stages c2     suivi_n2  coeurs [8, 7] (épinglage effectif) : marqueurs p50 1.8 ms ; front moy. 44.0 / p95 68.5 ms ; LDPC/état p50 22.2 ms ; étalonnage p50 7.7 ms ; cœurs à 30 i/s et 15 états/s : 1.994 ; empreinte_decodage 5062269c0c5cacaf
+stages c3     complet   coeurs [9] (épinglage effectif) : marqueurs p50 19.6 ms ; front moy. 56.4 / p95 66.4 ms ; LDPC/état p50 12.6 ms ; étalonnage p50 5.2 ms ; cœurs à 30 i/s et 15 états/s : 2.099 ; empreinte_decodage 5062269c0c5cacaf
+stages c3     suivi_n2  coeurs [9] (épinglage effectif) : marqueurs p50 1.3 ms ; front moy. 29.4 / p95 46.6 ms ; LDPC/état p50 12.7 ms ; étalonnage p50 5.2 ms ; cœurs à 30 i/s et 15 états/s : 1.291 ; empreinte_decodage 5062269c0c5cacaf
+ldpc c0     code 0 seuil  1 fil(s) sur [3], plafond 50 : 3.612 Mbit/s, 3.327 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c0     code 0 seuil  2 fil(s) sur [3, 2], plafond 50 : 5.694 Mbit/s, 5.245 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c0     code 0 +1dB   1 fil(s) sur [3], plafond 50 : 10.921 Mbit/s, 10.059 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c0     code 0 +1dB   2 fil(s) sur [3, 2], plafond 50 : 17.183 Mbit/s, 15.826 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c0     code 1 seuil  1 fil(s) sur [3], plafond 50 : 2.324 Mbit/s, 2.124 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c0     code 1 seuil  2 fil(s) sur [3, 2], plafond 50 : 3.608 Mbit/s, 3.298 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c0     code 1 +1dB   1 fil(s) sur [3], plafond 50 : 9.112 Mbit/s, 8.329 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c0     code 1 +1dB   2 fil(s) sur [3, 2], plafond 50 : 14.412 Mbit/s, 13.173 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c0     code 2 seuil  1 fil(s) sur [3], plafond 50 : 2.866 Mbit/s, 2.641 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c0     code 2 seuil  2 fil(s) sur [3, 2], plafond 50 : 4.423 Mbit/s, 4.075 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c0     code 2 +1dB   1 fil(s) sur [3], plafond 50 : 9.005 Mbit/s, 8.297 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c0     code 2 +1dB   2 fil(s) sur [3, 2], plafond 50 : 14.474 Mbit/s, 13.336 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c0     code 3 seuil  1 fil(s) sur [3], plafond 50 : 2.676 Mbit/s, 2.442 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c0     code 3 seuil  2 fil(s) sur [3, 2], plafond 50 : 4.228 Mbit/s, 3.857 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c0     code 3 +1dB   1 fil(s) sur [3], plafond 50 : 9.41 Mbit/s, 8.586 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ldpc c0     code 3 +1dB   2 fil(s) sur [3, 2], plafond 50 : 15.065 Mbit/s, 13.745 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ldpc c1     code 0 seuil  1 fil(s) sur [6], plafond 50 : 11.481 Mbit/s, 10.574 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c1     code 0 seuil  2 fil(s) sur [6, 5], plafond 50 : 22.818 Mbit/s, 21.016 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c1     code 0 +1dB   1 fil(s) sur [6], plafond 50 : 24.233 Mbit/s, 22.319 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c1     code 0 +1dB   2 fil(s) sur [6, 5], plafond 50 : 49.138 Mbit/s, 45.257 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c1     code 1 seuil  1 fil(s) sur [6], plafond 50 : 7.273 Mbit/s, 6.648 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c1     code 1 seuil  2 fil(s) sur [6, 5], plafond 50 : 14.498 Mbit/s, 13.252 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c1     code 1 +1dB   1 fil(s) sur [6], plafond 50 : 21.325 Mbit/s, 19.492 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c1     code 1 +1dB   2 fil(s) sur [6, 5], plafond 50 : 42.808 Mbit/s, 39.13 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c1     code 2 seuil  1 fil(s) sur [6], plafond 50 : 9.146 Mbit/s, 8.427 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c1     code 2 seuil  2 fil(s) sur [6, 5], plafond 50 : 18.264 Mbit/s, 16.829 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c1     code 2 +1dB   1 fil(s) sur [6], plafond 50 : 26.97 Mbit/s, 24.851 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c1     code 2 +1dB   2 fil(s) sur [6, 5], plafond 50 : 45.198 Mbit/s, 41.646 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c1     code 3 seuil  1 fil(s) sur [6], plafond 50 : 8.861 Mbit/s, 8.085 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c1     code 3 seuil  2 fil(s) sur [6, 5], plafond 50 : 17.142 Mbit/s, 15.641 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c1     code 3 +1dB   1 fil(s) sur [6], plafond 50 : 23.354 Mbit/s, 21.308 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ldpc c1     code 3 +1dB   2 fil(s) sur [6, 5], plafond 50 : 46.69 Mbit/s, 42.601 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ldpc c2     code 0 seuil  1 fil(s) sur [8], plafond 50 : 12.769 Mbit/s, 11.76 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c2     code 0 seuil  2 fil(s) sur [8, 7], plafond 50 : 26.001 Mbit/s, 23.947 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c2     code 0 +1dB   1 fil(s) sur [8], plafond 50 : 29.299 Mbit/s, 26.985 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c2     code 0 +1dB   2 fil(s) sur [8, 7], plafond 50 : 64.886 Mbit/s, 59.761 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c2     code 1 seuil  1 fil(s) sur [8], plafond 50 : 8.045 Mbit/s, 7.354 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c2     code 1 seuil  2 fil(s) sur [8, 7], plafond 50 : 16.097 Mbit/s, 14.714 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c2     code 1 +1dB   1 fil(s) sur [8], plafond 50 : 32.619 Mbit/s, 29.816 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c2     code 1 +1dB   2 fil(s) sur [8, 7], plafond 50 : 50.627 Mbit/s, 46.276 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c2     code 2 seuil  1 fil(s) sur [8], plafond 50 : 10.174 Mbit/s, 9.375 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c2     code 2 seuil  2 fil(s) sur [8, 7], plafond 50 : 19.677 Mbit/s, 18.13 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c2     code 2 +1dB   1 fil(s) sur [8], plafond 50 : 28.235 Mbit/s, 26.017 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c2     code 2 +1dB   2 fil(s) sur [8, 7], plafond 50 : 67.078 Mbit/s, 61.807 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c2     code 3 seuil  1 fil(s) sur [8], plafond 50 : 9.81 Mbit/s, 8.951 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c2     code 3 seuil  2 fil(s) sur [8, 7], plafond 50 : 19.686 Mbit/s, 17.962 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c2     code 3 +1dB   1 fil(s) sur [8], plafond 50 : 34.915 Mbit/s, 31.857 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ldpc c2     code 3 +1dB   2 fil(s) sur [8, 7], plafond 50 : 64.07 Mbit/s, 58.459 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ldpc c3     code 0 seuil  1 fil(s) sur [9], plafond 50 : 19.479 Mbit/s, 17.94 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c3     code 0 seuil  2 fil(s) : NOT RUN (2 fils pour 1 cœur(s) dans l'affinité [9])
+ldpc c3     code 0 +1dB   1 fil(s) sur [9], plafond 50 : 45.206 Mbit/s, 41.635 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c3     code 0 +1dB   2 fil(s) : NOT RUN (2 fils pour 1 cœur(s) dans l'affinité [9])
+ldpc c3     code 1 seuil  1 fil(s) sur [9], plafond 50 : 13.95 Mbit/s, 12.751 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c3     code 1 seuil  2 fil(s) : NOT RUN (2 fils pour 1 cœur(s) dans l'affinité [9])
+ldpc c3     code 1 +1dB   1 fil(s) sur [9], plafond 50 : 39.433 Mbit/s, 36.044 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c3     code 1 +1dB   2 fil(s) : NOT RUN (2 fils pour 1 cœur(s) dans l'affinité [9])
+ldpc c3     code 2 seuil  1 fil(s) sur [9], plafond 50 : 17.048 Mbit/s, 15.709 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c3     code 2 seuil  2 fil(s) : NOT RUN (2 fils pour 1 cœur(s) dans l'affinité [9])
+ldpc c3     code 2 +1dB   1 fil(s) sur [9], plafond 50 : 41.191 Mbit/s, 37.955 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c3     code 2 +1dB   2 fil(s) : NOT RUN (2 fils pour 1 cœur(s) dans l'affinité [9])
+ldpc c3     code 3 seuil  1 fil(s) sur [9], plafond 50 : 17.276 Mbit/s, 15.763 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c3     code 3 seuil  2 fil(s) : NOT RUN (2 fils pour 1 cœur(s) dans l'affinité [9])
+ldpc c3     code 3 +1dB   1 fil(s) sur [9], plafond 50 : 43.497 Mbit/s, 39.688 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ldpc c3     code 3 +1dB   2 fil(s) : NOT RUN (2 fils pour 1 cœur(s) dans l'affinité [9])
+ingest c0     : 46831 symboles/s (132.7 états/s), besoin 5295 à 15 états/s ; SHA-256 identique True ; épinglage effectif
+ingest c3     : 126586 symboles/s (358.6 états/s), besoin 5295 à 15 états/s ; SHA-256 identique True ; épinglage effectif
+empreintes LDPC différentes du PC : 0 ; non comparées : 0 ; sorties à épinglage non effectif : 0

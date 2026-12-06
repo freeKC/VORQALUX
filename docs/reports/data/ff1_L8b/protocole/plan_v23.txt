@@ -1,0 +1,9 @@
+v23_instrP_1 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2 --pin p-cores
+v23_v2P_1 D:/dev/VORQALUX/work/ff1/L8b/bin_v2/vorqalux.exe 1 2 --pin p-cores
+v23_v3P_1 D:/dev/VORQALUX/work/ff1/L8b/bin_v3/vorqalux.exe 1 2 --pin p-cores
+v23_instrP_2 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2 --pin p-cores
+v23_v2P_2 D:/dev/VORQALUX/work/ff1/L8b/bin_v2/vorqalux.exe 1 2 --pin p-cores
+v23_v3P_2 D:/dev/VORQALUX/work/ff1/L8b/bin_v3/vorqalux.exe 1 2 --pin p-cores
+v23_instrP_3 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2 --pin p-cores
+v23_v2P_3 D:/dev/VORQALUX/work/ff1/L8b/bin_v2/vorqalux.exe 1 2 --pin p-cores
+v23_v3P_3 D:/dev/VORQALUX/work/ff1/L8b/bin_v3/vorqalux.exe 1 2 --pin p-cores

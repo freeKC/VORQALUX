@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  VORQALUX Lab Capture : enregistrement de rafales d'images caméra brutes pour le labo optique.
+  Aucun décodage, aucun canal de retour. Seule permission : CAMERA. Aucune permission réseau ni
+  de stockage partagé : les jeux de captures restent dans le stockage propre de l'application
+  (interne, ou répertoire externe propre à l'application, accessible sans permission).
+  largeHeap : la réserve de tampons d'une rafale (images 4K) vit dans le tas Java.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="true" />
+
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.VqLab"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="36">
+
+        <!--
+          Pilotage sans toucher l'écran : `adb shell am start -n com.vorqalux.lab/.LabActivity
+          -a com.vorqalux.lab.CAPTURE ...` (voir lab/docs/CAPTURE_ANDROID.md).
+        -->
+        <activity
+            android:name=".LabActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.VqLab"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

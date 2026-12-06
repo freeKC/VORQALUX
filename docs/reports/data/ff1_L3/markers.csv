@@ -1,0 +1,3 @@
+width,height,module,cell_px,code,images,images_with_false_candidate,false_candidates,lab_rule_picks_false,ff1_rule_picks_false
+3200,2000,20,2,0,200,3,5,0,0
+3200,2000,12,2,0,200,5,10,1,0

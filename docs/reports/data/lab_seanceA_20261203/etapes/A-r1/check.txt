@@ -1,0 +1,56 @@
+== A-r1 : ÉCHEC (mesure physique) ==
+  capture = 3840×2160
+  frame_count = 932
+  chroma = False
+  brut = local
+  volume_gib = 7.199
+  volume_prevu_gib = 7.2
+  sensor_fps = 30.0
+  exposure_ns_median = 8000000.0
+  iso_median = 105.0
+  iso_requested = 105
+  rolling_shutter_skew_ms_median = 6.541
+  focus_distance_median_dpt = 2.819
+  focus_distance_range_dpt = [2.819242, 2.819242]
+  focus_mode = auto-locked
+  pool_drops = 0
+  dropped_total = 0
+  thermal_end = NONE
+  finish_reason = nombre d'images atteint
+  pull_mib_s = 14.0
+  hdr_actif = non
+  emetteur_avance_s = 4.108
+  emetteur_marge_fin_s = 10.851
+  sensor_px_per_screen_px = 0.8386
+  homography_rms_px_median = 1.282
+  ramp_white_y = 213.9
+  ramp_black_y = 17.3
+  [OK] taille de capture : 3840×2160 (demandée 3840x2160)
+  [OK] nombre d'images : 932 enregistrées / 932 prévues
+  [OK] volume luma.raw : 7730380800 octets = 3840×2160×932 : conforme
+  [OK] images perdues : 0 (0.00 %) d'après dropped_before
+  [OK] cadence capteur : 30.000 i/s (visée 30.000)
+  [OK] pose effective : médiane 8.000 ms (demandée 8.000 ms)
+  [OK] mise au point stable : 2.819 à 2.819 dioptries
+  [OK] bilan de l'application : ok=True error=None
+  [OK] rapatriement : 7730606701 octets en 526.38 s (14.0 Mio/s, cat) ; SHA-256 vérifié
+  [OK] état HDR de l'écran : HDR inactif (displays.json, écran 1) ; exigé inactif
+  [OK] émetteur pendant la rafale : COUVERT : avance 4.108 s, marge de fin 10.851 s, trou max 16.9 ms, incertitude 126.8 ms
+  [ÉCHEC] verrouillage géométrique : 133/932 images (14.3 %)
+  [ÉCHEC] identification : 114/932 images identifiées
+  [ALERTE] avertissement de l'analyse : jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL
+  [ALERTE] avertissement de l'analyse : 26 image(s) écartée(s) : recalage incohérent (résidu des marqueurs > 12 px écran, faux marqueur probable ; un marqueur hors champ ?) — vérifier le cadrage
+  [ALERTE] avertissement de l'analyse : 2 image(s) verrouillée(s) sur 3 marqueurs seulement (colonne markers de frames.csv ≠ 15) : marqueur hors champ ou masqué — cadrage à revoir
+  [ALERTE] avertissement de l'analyse : bin-c2-h8 : 20 état(s) prolongé(s) sur 483 selon le journal de l'émetteur (durée × 1.0052)
+  [ALERTE] avertissement de l'analyse : bin-c2-h6 : 5 état(s) prolongé(s) sur 160 selon le journal de l'émetteur (durée × 1.0052)
+  [ALERTE] avertissement de l'analyse : bin-c3-h8 : 2 état(s) prolongé(s) sur 45 selon le journal de l'émetteur (durée × 1.0056)
+  [OK] résidu d'homographie : médiane 1.28 px capteur sur 133 images verrouillées
+  [OK] blanc non écrêté : Y(255) = 213.9 (exigé < 250 ; sinon baisser l'ISO)
+  [OK] dynamique noir → blanc : 196.6 codes caméra (exigé ≥ 80)
+  [ÉCHEC] tour complet : conditions absentes : bin-c2-h6, bin-c3-h8
+  [ALERTE] états captés proprement (cadence sûre) : < 0,95 : bin-c2-h8 0.537
+  condition | états/s | captés | rangées | SER | I bit | N disc. | brut_aff | brut_ok | info | corrigé | utile (Kio/s)
+  aplats-9 | 15.000000 | 1.000000 | 0.995000 |  |  | 1.596479 | 0.0 | 0.0 | 0.0 | — | —
+  bin-c2-h8 | 15.000000 | 0.537313 | 0.974112 | 0.162217 | 0.433757 | 1.388885 | 2018.7 | 1601.7 | 816.6 | — | —
+  bin-c2-h6 | 20.000000 |  |  |  | 0.000000 |  | 2691.7 | — | — | — | —
+  bin-c3-h8 | 15.000000 |  |  |  | 0.000000 |  | 896.2 | — | — | — | —

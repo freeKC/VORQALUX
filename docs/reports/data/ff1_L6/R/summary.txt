@@ -1,0 +1,18 @@
+fast-decode : PASS — fichier reconstruit, SHA-256 identique
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+jeu : D:/dev/VORQALUX/work/ff1/L46/L6/camp/R/cap (3840 × 2160, frame_count 393) ; lignes 393, illisibles 0, hors plage 0, images décodées 393, dropped_before cumulé 0
+images : 393 verrouillées, 393 avec bandeau lu (207 avec les deux), 186 bandeaux refusés, 393 avec observations ; époques 1, états abandonnés 0
+format : 3200 × 2000, M = 20, c = 2 px, code 1 ; étiquette 5274c75efb96b2a6 ; 263 symboles de données par état
+états : 197 décodés (0 en mode mire), compteurs 3100000000 → 3100000196, 0 jamais décodés dans l'intervalle, 1.99 images par état
+blocs : 12936 décodés / 13002 affichés dans les états décodés (pertes 0.5076 %) ; avec les états jamais décodés : pertes 0.5076 %
+  code 1 : 197 états, 12936 / 13002 blocs, non convergés 66, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 2.85 (max 50)
+ingestion : 11352 blocs, 172 manifestes (0 refusés), 45236 symboles (44973 stockés, 263 tampon, 0 doublons, 0 chunk déjà vérifié), refus 0 ; autres manifestes 0
+fichier : 11534336 octets, 44 / 44 chunks vérifiés
+temps capteur : première image utile → complet 11.533 s ; première image → complet 11.533 s
+débit UTILE de fichier : 976.6 Kio/s (depuis la première image : 976.6) ; symboles neufs en régime établi 986.2 Kio/s
+cadence mesurée 15.000 états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) 894.8 Kio/s ; brut 986.2 Kio/s
+fichier reconstruit : D:/dev/VORQALUX/work/ff1/L46/L6/camp/R/dec\store\sessions\5274c75efb96b2a6b45b1d25ce286ad51aff63ba4be6add236b9ffd896a99e89\final\source_synth.bin
+SHA-256 relu a5c8d3d3dbbac94abf0040f7bc1068c9c2ce44d45fe6358986e2cf836e2740f1 ; manifeste a5c8d3d3dbbac94abf0040f7bc1068c9c2ce44d45fe6358986e2cf836e2740f1 ; attendu - ; concordance manifeste OUI ; attendu -
+calcul (ce PC, 32 fils, durées murales, machine éventuellement chargée) : front 450.7 ms/image (p95 701.9, max 938.5) ; push 648.7 ms/image ; LDPC 64.0 ms/état (p95 82.0) soit 15.6 états/s ; étalonnage+π⁻¹ 212.3 ms/état ; ingestion 18.50 ms/état ; lecture 11.3 ms/image ; 1.49 images/s ; 264.6 s
+  front par étape (moyennes, ms) : marqueurs 312.44, bandeaux 1.26, règles 41.76, recalage 25.22, échantillonnage 31.44, égalisation 38.53
+pièces : D:/dev/VORQALUX/work/ff1/L46/L6/camp/R/dec\rapport

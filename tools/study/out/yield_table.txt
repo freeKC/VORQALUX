@@ -1,0 +1,33 @@
+Efficacité = octets de symboles utilisables par octet de charge V1 émis (32 o/paquet) ;
+pertes indépendantes par paquet ÉMIS (pas par capture). CALCUL, pas une mesure.
+
+     p | V1 8 fragments (a/b, u |            XOR 9/8 (c) |          RS(10,8) (d1) |               RS(12,8) |   produit 8×8 XOR (d2) |             T = 32 (e) | bulk 4 tuiles, 3/4 (f4
+  0.0% |      1.000 / eff 1.000 |      1.000 / eff 0.889 |      1.000 / eff 0.800 |      1.000 / eff 0.667 |      1.000 / eff 0.790 |      1.000 / eff 1.000 |      1.000 / eff 2.000
+  1.0% |      0.923 / eff 0.923 |      0.997 / eff 0.886 |      1.000 / eff 0.800 |      1.000 / eff 0.667 |      1.000 / eff 0.790 |      0.990 / eff 0.990 |      0.999 / eff 1.999
+  1.2% |      0.908 / eff 0.908 |      0.995 / eff 0.885 |      1.000 / eff 0.800 |      1.000 / eff 0.667 |      1.000 / eff 0.790 |      0.988 / eff 0.988 |      0.999 / eff 1.998
+  2.0% |      0.851 / eff 0.851 |      0.987 / eff 0.877 |      0.999 / eff 0.799 |      1.000 / eff 0.667 |      1.000 / eff 0.790 |      0.980 / eff 0.980 |      0.998 / eff 1.995
+  3.5% |      0.752 / eff 0.752 |      0.963 / eff 0.856 |      0.996 / eff 0.797 |      1.000 / eff 0.667 |      0.999 / eff 0.790 |      0.965 / eff 0.965 |      0.993 / eff 1.986
+  5.0% |      0.663 / eff 0.663 |      0.929 / eff 0.826 |      0.988 / eff 0.791 |      1.000 / eff 0.667 |      0.998 / eff 0.789 |      0.950 / eff 0.950 |      0.986 / eff 1.972
+  6.8% |      0.569 / eff 0.569 |      0.879 / eff 0.781 |      0.974 / eff 0.779 |      0.999 / eff 0.666 |      0.993 / eff 0.785 |      0.932 / eff 0.932 |      0.975 / eff 1.949
+ 10.0% |      0.430 / eff 0.430 |      0.775 / eff 0.689 |      0.930 / eff 0.744 |      0.996 / eff 0.664 |      0.966 / eff 0.763 |      0.900 / eff 0.900 |      0.948 / eff 1.895
+ 20.0% |      0.168 / eff 0.168 |      0.436 / eff 0.388 |      0.678 / eff 0.542 |      0.927 / eff 0.618 |      0.621 / eff 0.491 |      0.800 / eff 0.800 |      0.819 / eff 1.638
+ 30.0% |      0.058 / eff 0.058 |      0.196 / eff 0.174 |      0.383 / eff 0.306 |      0.724 / eff 0.482 |      0.239 / eff 0.189 |      0.700 / eff 0.700 |      0.652 / eff 1.303
+
+Seuil p* : rendement symbole = 0,8 (= K/(K+R), R = K/4) — au-delà, un bloc exige en moyenne
+plus d'une visite du carrousel P0 (attente d'un autre passage : jusqu'à un cycle de voie).
+  V1 8 fragments (a/b, une émission)   p* =  2.75 %
+  XOR 9/8 (c)                          p* =  9.26 %
+  RS(10,8) (d1)                        p* = 15.76 %
+  RS(12,8)                             p* = 26.93 %
+  produit 8×8 XOR (d2)                 p* = 16.07 %
+  T = 32 (e)                           p* = 20.00 %
+  bulk 4 tuiles, 3/4 (f4, hypothèse)   p* = 21.23 %
+
+R nécessaire pour qu'une visite suffise : R/K ≥ 1/y - 1 (V1 8 fragments)
+  p =  1.0 % : y = 0.923, R/K ≥ 0.08
+  p =  2.0 % : y = 0.851, R/K ≥ 0.18
+  p =  3.5 % : y = 0.752, R/K ≥ 0.33
+  p =  5.0 % : y = 0.663, R/K ≥ 0.51
+  p =  6.8 % : y = 0.569, R/K ≥ 0.76
+  p = 10.0 % : y = 0.430, R/K ≥ 1.32
+  p = 20.0 % : y = 0.168, R/K ≥ 4.96

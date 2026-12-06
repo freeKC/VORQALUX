@@ -1,0 +1,46 @@
+[
+  {
+    "index": 0,
+    "gdi_name": "\\\\.\\DISPLAY5",
+    "friendly_name": "PL2792H",
+    "width": 1920,
+    "height": 1080,
+    "x": 639,
+    "y": -1080,
+    "scale_factor": 1.0,
+    "primary": false,
+    "refresh_hz_winit": 75.0,
+    "refresh_hz_exact": 74.973,
+    "signal_vsync_hz": 74.973,
+    "hdr_enabled": false,
+    "hdr_supported": true,
+    "wide_color_enforced": true,
+    "bits_per_channel": 8,
+    "adapter_pci": [
+      4318,
+      10400
+    ]
+  },
+  {
+    "index": 1,
+    "gdi_name": "\\\\.\\DISPLAY1",
+    "friendly_name": "",
+    "width": 3200,
+    "height": 2000,
+    "x": 0,
+    "y": 0,
+    "scale_factor": 2.0,
+    "primary": true,
+    "refresh_hz_winit": 120.0,
+    "refresh_hz_exact": 119.99988141542548,
+    "signal_vsync_hz": 119.99988141542548,
+    "hdr_enabled": false,
+    "hdr_supported": true,
+    "wide_color_enforced": false,
+    "bits_per_channel": 8,
+    "adapter_pci": [
+      32902,
+      42888
+    ]
+  }
+]

@@ -1,0 +1,21 @@
+[package]
+name = "vq-sim"
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Canal optique synthétique écran -> caméra (lumière linéaire, flou, bruit, homographie, rolling shutter)"
+
+# Versions épinglées ; licences vérifiées : toutes MIT OR Apache-2.0.
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+rand_core = "=0.10.1"
+rand_chacha = "=0.10.0"
+png = "=0.18.1"
+rayon = "=1.12.0"
+thiserror = "=2.0.21"
+
+[lints]
+workspace = true

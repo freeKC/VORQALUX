@@ -1,0 +1,15 @@
+Géométrie de la séance C0 (2026-12-05) — produit par geometrie.py ; MESURE sauf CALCUL indiqué
+Non filmées (NOT RUN) : A-d1, A-d5, F-m3, F-z6, F-r1-c0, F-m5, F-z5, F-z6b, A-a2
+Téléphone TENU À LA MAIN pendant toute la séance (fait établi par l'utilisateur) : dérives d'échelle et sauts entre rafales = mouvement de la main d'abord ; M3 (champ par mode) NON CONCLU (voir bouge.py, champ_modes.csv).
+
+A-reglage-cadrage-180110   1920x1080@30 t0     0.0 s ; verrou 32/32 ; masques 15:32 ; échelle éq. 4K médiane 1.0252 (début 1.0231, fin 1.0274, dérive 0.42 %) ; focus 2.4042–2.4042 dpt ; fin : NONE, 29.7 °C
+A-m1                       3840x2160@30 t0    45.6 s ; verrou 374/374 ; masques 15:374 ; échelle éq. 4K médiane 1.0389 (début 1.0591, fin 1.0387, dérive -1.92 %) ; focus 3.3683–3.3683 dpt ; fin : NONE, 31 °C
+A-m5                       2560x1440@30 t0    83.1 s ; verrou 374/374 ; masques 15:374 ; échelle éq. 4K médiane 1.0246 (début 1.0246, fin 1.027, dérive 0.24 %) ; focus 3.3277–3.3277 dpt ; fin : NONE, 31 °C
+A-m3                       1920x1080@30 t0   119.2 s ; verrou 374/374 ; masques 15:322 14:52 ; échelle éq. 4K médiane 1.0515 (début 1.0484, fin 1.0528, dérive 0.42 %) ; focus 3.4229–3.4229 dpt ; fin : NONE, 32.3 °C
+A-m6                        1280x720@30 t0   157.4 s ; verrou 358/374 ; masques 15:192 14:166 0nv:16 ; échelle éq. 4K médiane 1.0749 (début 1.0845, fin 1.0763, dérive -0.75 %) ; focus 3.5717–3.5717 dpt ; fin : NONE, 32.3 °C
+A-d3                       1920x1080@30 t0   193.6 s ; verrou 386/386 ; masques 15:386 ; échelle éq. 4K médiane 1.0184 (début 1.0268, fin 1.017, dérive -0.96 %) ; focus 3.3822–3.3822 dpt ; fin : NONE, 32.3 °C
+A-d6                        1280x720@30 t0   232.9 s ; verrou 386/386 ; masques 15:386 ; échelle éq. 4K médiane 1.0006 (début 1.0039, fin 1.0011, dérive -0.28 %) ; focus 3.3187–3.3187 dpt ; fin : NONE, 33.9 °C
+F-r6                       3840x2160@30 t0  2002.5 s ; verrou 919/932 ; masques 15:904 3nv:13 11:12 14:3 ; échelle éq. 4K médiane 1.0407 (début 1.0886, fin 1.0322, dérive -5.17 %) ; focus 3.7477–3.7477 dpt ; fin : NONE, 37.4 °C
+F-t3                       1920x1080@30 t0  3213.9 s ; verrou 932/932 ; masques 15:928 7:4 ; échelle éq. 4K médiane 0.9902 (début 1.023, fin 0.9889, dérive -3.34 %) ; focus 3.0647–3.0647 dpt ; fin : LIGHT, 38.2 °C
+F-z3                       1920x1080@30 t0  3264.7 s ; verrou 932/932 ; masques 15:932 ; échelle éq. 4K médiane 0.9912 (début 0.9913, fin 0.9924, dérive 0.12 %) ; focus 3.1827–3.1827 dpt ; fin : LIGHT, 38.2 °C
+F-z3b                      1920x1080@60 t0  3316.4 s ; verrou 1862/1862 ; masques 15:1862 ; échelle éq. 4K médiane 0.9904 (début 0.9926, fin 0.9877, dérive -0.49 %) ; focus 3.0604–3.0604 dpt ; fin : LIGHT, 38.2 °C

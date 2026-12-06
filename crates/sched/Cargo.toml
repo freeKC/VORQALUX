@@ -1,0 +1,26 @@
+[package]
+name = "vq-sched"
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Ordonnancement VORQALUX : carrousel P0 exact, politiques R1 expérimentales, session d'émission et horloge de présentation"
+
+# Versions externes épinglées exactement, identiques à celles des autres crates du workspace.
+# Licences vérifiées dans les sources du registre : sha2 0.11.0 et thiserror 2.0.21 sont
+# « MIT OR Apache-2.0 ».
+[dependencies]
+vq-wire = { path = "../wire" }
+vq-content = { path = "../content" }
+vq-fountain = { path = "../fountain" }
+vq-phy = { path = "../phy" }
+# Profil rapide FF1 (ADR 0012, lot L4) : format, capacité d'un état, charges de blocs (crate
+# interne, sans E/S ; aucune dépendance circulaire : vq-fast ne dépend pas de vq-sched).
+vq-fast = { path = "../fast" }
+# SHA-256 : dérivation des permissions affines R1-S (RECHERCHE_V2 §3.2).
+sha2 = "=0.11.0"
+thiserror = "=2.0.21"
+
+[lints]
+workspace = true

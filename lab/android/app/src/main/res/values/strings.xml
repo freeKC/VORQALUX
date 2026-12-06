@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VORQALUX Lab Capture</string>
+    <string name="permission_needed">Permission CAMERA nécessaire (ou : adb shell pm grant com.vorqalux.lab android.permission.CAMERA)</string>
+</resources>

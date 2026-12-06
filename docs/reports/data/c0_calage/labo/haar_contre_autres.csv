@@ -1,0 +1,13 @@
+etape,capture,critere,meilleure_haar,kio_s_haar,meilleure_non_haar,kio_s_non_haar,rapport_haar_sur_non_haar,nature
+A-m1,3840x2160,information,p1d3-c1-fins-rs,586.4,bin-c4-rs,503.9,1.164,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-m1,3840x2160,utile RS dur,p1d2-c2-rs,80.1,bin-c4-rs,369.5,0.217,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-m5,2560x1440,information,p1d3-c1-fins-rs,524.1,bin-c4-rs,500.8,1.047,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-m5,2560x1440,utile RS dur,p1d2-c2-rs,79.7,bin-c4-rs,364.5,0.219,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-m3,1920x1080,information,p1d3-c1-fins-rs,482.1,bin-c4-rs,504.3,0.956,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-m3,1920x1080,utile RS dur,p1d2-c2-rs,83.3,bin-c4-rs,369.8,0.225,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-m6,1280x720,information,p1d3-c1-fins-rs,335.8,bin-c4-rs,472.5,0.711,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-m6,1280x720,utile RS dur,p1d3-c1-rs,76.4,bin-c8-rs,84.9,0.900,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-d3,1920x1080,information,p1d2-c1-forts,800.6,bin-c2-rs,1016.9,0.787,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-d3,1920x1080,utile RS dur,p0-c2-rs,315.4,bin-c4-rs,368.9,0.855,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-d6,1280x720,information,p0-c2,397.7,pam8-c4,503.1,0.791,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"
+A-d6,1280x720,utile RS dur,p1d2-c2-rs,77.6,bin-c8-rs,90.4,0.859,"MESURE (prise à la main ; une rafale, intervalles dans multirecepteurs.md)"

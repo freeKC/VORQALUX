@@ -1,0 +1,315 @@
+{
+ "format": "vqlab-campaign-1",
+ "name": "caracterisation-v1",
+ "seed": 2026120201,
+ "notes": "Première campagne de caractérisation physique : photométrie, contraste selon la taille de cellule, temps de réponse et mélange de pose, binaire dense contre PAM-4/8/16 classique, mode codé, cadences, couleur. Valeurs de tenue choisies pour 120 Hz (écran A) ; à 74,973 Hz (écran B) les mêmes tenues donnent d'autres cadences, lues dans les en-têtes.",
+ "display": {
+  "width": 3200,
+  "height": 2000,
+  "refresh_hz": 120.0
+ },
+ "conditions": [
+  {
+   "label": "aplats-17-lin",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 12,
+   "duration_s": 3.4,
+   "levels": 17,
+   "level_space": "linear"
+  },
+  {
+   "label": "damier-c1",
+   "modulation": "checker",
+   "cell_px": 1,
+   "hold": 12,
+   "duration_s": 1.0
+  },
+  {
+   "label": "damier-c2",
+   "modulation": "checker",
+   "cell_px": 2,
+   "hold": 12,
+   "duration_s": 1.0
+  },
+  {
+   "label": "damier-c3",
+   "modulation": "checker",
+   "cell_px": 3,
+   "hold": 12,
+   "duration_s": 1.0
+  },
+  {
+   "label": "damier-c4",
+   "modulation": "checker",
+   "cell_px": 4,
+   "hold": 12,
+   "duration_s": 1.0
+  },
+  {
+   "label": "damier-c6",
+   "modulation": "checker",
+   "cell_px": 6,
+   "hold": 12,
+   "duration_s": 1.0
+  },
+  {
+   "label": "damier-c8",
+   "modulation": "checker",
+   "cell_px": 8,
+   "hold": 12,
+   "duration_s": 1.0
+  },
+  {
+   "label": "mire-c1",
+   "modulation": "spatial_freq",
+   "cell_px": 1,
+   "hold": 12,
+   "duration_s": 2.0
+  },
+  {
+   "label": "echelon-t1",
+   "modulation": "temporal_step",
+   "cell_px": 16,
+   "hold": 1,
+   "duration_s": 1.0
+  },
+  {
+   "label": "echelon-t2",
+   "modulation": "temporal_step",
+   "cell_px": 16,
+   "hold": 2,
+   "duration_s": 1.0
+  },
+  {
+   "label": "echelon-t4",
+   "modulation": "temporal_step",
+   "cell_px": 16,
+   "hold": 4,
+   "duration_s": 1.0
+  },
+  {
+   "label": "echelon-t8",
+   "modulation": "temporal_step",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 1.0
+  },
+  {
+   "label": "binaire-c1",
+   "modulation": "binary",
+   "cell_px": 1,
+   "hold": 4,
+   "duration_s": 3.0
+  },
+  {
+   "label": "binaire-c2",
+   "modulation": "binary",
+   "cell_px": 2,
+   "hold": 4,
+   "duration_s": 3.0
+  },
+  {
+   "label": "binaire-c3",
+   "modulation": "binary",
+   "cell_px": 3,
+   "hold": 4,
+   "duration_s": 3.0
+  },
+  {
+   "label": "binaire-c4",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 4,
+   "duration_s": 3.0
+  },
+  {
+   "label": "binaire-c6",
+   "modulation": "binary",
+   "cell_px": 6,
+   "hold": 4,
+   "duration_s": 3.0
+  },
+  {
+   "label": "binaire-c8",
+   "modulation": "binary",
+   "cell_px": 8,
+   "hold": 4,
+   "duration_s": 3.0
+  },
+  {
+   "label": "pam4-c2",
+   "modulation": "pam",
+   "cell_px": 2,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 4
+  },
+  {
+   "label": "pam4-c3",
+   "modulation": "pam",
+   "cell_px": 3,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 4
+  },
+  {
+   "label": "pam4-c4",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 4
+  },
+  {
+   "label": "pam4-c6",
+   "modulation": "pam",
+   "cell_px": 6,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 4
+  },
+  {
+   "label": "pam4-c8",
+   "modulation": "pam",
+   "cell_px": 8,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 4
+  },
+  {
+   "label": "pam8-c3",
+   "modulation": "pam",
+   "cell_px": 3,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 8
+  },
+  {
+   "label": "pam8-c4",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 8
+  },
+  {
+   "label": "pam8-c6",
+   "modulation": "pam",
+   "cell_px": 6,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 8
+  },
+  {
+   "label": "pam8-c8",
+   "modulation": "pam",
+   "cell_px": 8,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 8
+  },
+  {
+   "label": "pam16-c4",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 16
+  },
+  {
+   "label": "pam16-c6",
+   "modulation": "pam",
+   "cell_px": 6,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 16
+  },
+  {
+   "label": "pam16-c8",
+   "modulation": "pam",
+   "cell_px": 8,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 16
+  },
+  {
+   "label": "binaire-c3-rs223",
+   "modulation": "binary",
+   "cell_px": 3,
+   "hold": 4,
+   "duration_s": 3.0,
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 223
+   }
+  },
+  {
+   "label": "pam4-c4-rs191",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 4,
+   "duration_s": 3.0,
+   "levels": 4,
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "binaire-c4-t1",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 1,
+   "duration_s": 2.0
+  },
+  {
+   "label": "binaire-c4-t2",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 2,
+   "duration_s": 2.0
+  },
+  {
+   "label": "binaire-c4-t3",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 3,
+   "duration_s": 2.0
+  },
+  {
+   "label": "binaire-c4-t6",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 6,
+   "duration_s": 2.0
+  },
+  {
+   "label": "binaire-c4-t12",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 12,
+   "duration_s": 2.0
+  },
+  {
+   "label": "pam4-rvb-c4",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 4,
+   "duration_s": 2.0,
+   "levels": 4,
+   "channels": "rgb"
+  },
+  {
+   "label": "pam4-rvb-c6",
+   "modulation": "pam",
+   "cell_px": 6,
+   "hold": 4,
+   "duration_s": 2.0,
+   "levels": 4,
+   "channels": "rgb"
+  }
+ ]
+}

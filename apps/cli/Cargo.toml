@@ -1,0 +1,47 @@
+[package]
+name = "vorqalux"
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "CLI VORQALUX : inspect, export-frames, decode-frames, analyze-frames, sim (boucle optique synthétique), logical (transport logique), bench"
+
+[[bin]]
+name = "vorqalux"
+path = "src/main.rs"
+
+[lib]
+name = "vorqalux_cli"
+path = "src/lib.rs"
+
+# Versions externes épinglées exactement, identiques à celles déjà résolues dans le workspace.
+# Licences vérifiées dans les sources du registre :
+#   clap 4.5.42 (+ clap_builder 4.5.42, clap_derive 4.5.41, et, résolus par Cargo.lock,
+#   clap_lex 0.7.7, anstyle 1.0.14, heck 0.5.0) : MIT OR Apache-2.0 ; les fonctions « color » et
+#   « suggestions » sont désactivées (ni anstream ni strsim dans l'arbre) ;
+#   serde 1.0.229, serde_json 1.0.154, sha2 0.11.0, thiserror 2.0.21, png 0.18.1 : MIT OR Apache-2.0.
+[dependencies]
+vq-wire = { path = "../../crates/wire" }
+vq-content = { path = "../../crates/content" }
+vq-fountain = { path = "../../crates/fountain" }
+vq-sched = { path = "../../crates/sched" }
+vq-phy = { path = "../../crates/phy" }
+vq-sim = { path = "../../crates/sim" }
+vq-rx = { path = "../../crates/rx" }
+# Profil rapide FF1 (ADR 0012, lot L4 : `fast-logical`) : format et charges de blocs.
+vq-fast = { path = "../../crates/fast" }
+# Fonctions par défaut désactivées : pas de couleur ni de détection de terminal (moins de
+# dépendances transitives) ; « derive » pour décrire les sous-commandes par des structures.
+clap = { version = "=4.5.42", default-features = false, features = ["std", "help", "usage", "error-context", "derive"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+sha2 = "=0.11.0"
+thiserror = "=2.0.21"
+png = "=0.18.1"
+# Lot L6 (`fast-decode --threads`) : taille du pool global du front et du LDPC de vq-fast.
+# Version déjà épinglée dans le workspace (vq-fast, vq-sim) : 1.12.0, MIT OR Apache-2.0.
+rayon = "=1.12.0"
+
+[lints]
+workspace = true

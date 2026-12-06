@@ -1,0 +1,119 @@
+{
+  "offscreen": {
+    "emission": {
+      "blocks_per_chunk_pass": 283,
+      "capacity": {
+        "blocks": 66,
+        "data_cells": 1102500,
+        "data_symbols": 263,
+        "k_bits": 8288,
+        "n": 16576,
+        "padding_bits": 8484,
+        "symbols_per_block": 4
+      },
+      "chunk_count": 36,
+      "epsilon": 0.1,
+      "file_name": "source.bin",
+      "file_sha256": "39ae86a36037725c866beb69d2e03aaa0611d96035a9fb383491148ad44f9a52",
+      "file_size": 9437184,
+      "format": {
+        "cell_px": 2,
+        "code": 1,
+        "experimental_code": false,
+        "height": 2000,
+        "module": 20,
+        "width": 3200
+      },
+      "initial_counter": 695413398,
+      "k": 1025,
+      "manifest_id": "8b68fc8949ecce2c04f04450a71a856a839bd75a5da6074fa6cd93420f54ae90",
+      "quota_symbols_per_chunk_pass": 1132,
+      "render_threads": 8,
+      "rho": 0.0,
+      "single_pass": false,
+      "tag": "8b68fc8949ecce2c",
+      "window": 128,
+      "windows": 1
+    },
+    "end_reason": "StateLimit",
+    "files": {
+      "dir": "tx",
+      "index": "tx\\states.jsonl",
+      "raw": "tx\\states.raw",
+      "summary": "tx\\summary.json"
+    },
+    "hold": 8,
+    "hz": 120.0,
+    "nature": "simulation, sans écran",
+    "nominal_states_per_s": 15.0,
+    "paced": false,
+    "precalc_priority_raised": true,
+    "presents": {
+      "late_presents": 0,
+      "lead_ms_min": null,
+      "missed_refreshes_est": 0,
+      "prep_ms": {
+        "max": 284.3163,
+        "mean": 29.009955625000014,
+        "n": 160,
+        "p50": 27.587,
+        "p90": 31.6045,
+        "p99": 36.710899999999995
+      },
+      "presents": 1280,
+      "prolonged_ratio": 0.0,
+      "render_ms": {
+        "max": 36.5891,
+        "mean": 27.0232975,
+        "n": 160,
+        "p50": 27.279500000000002,
+        "p90": 30.919999999999998,
+        "p99": 34.2637
+      },
+      "span_s": 10.658333333,
+      "states_complete": 160,
+      "states_per_s": 15.00000000046875,
+      "states_presented": 160,
+      "states_prolonged": 0,
+      "states_prolonged_uncertain": 0,
+      "states_truncated": 0,
+      "symbols_ms": {
+        "max": 250.0526,
+        "mean": 1.9866581250000004,
+        "n": 160,
+        "p50": 0.1877,
+        "p90": 1.4699,
+        "p99": 2.87
+      },
+      "underflow_presents": 0,
+      "upload_ms": null
+    },
+    "raw_bytes": 1024000000,
+    "screen": [
+      3200,
+      2000
+    ],
+    "states_indexed": 160,
+    "stream_sha256": "be6809559796e502aa216eeffa033eda88766d9e90ca6cf8e6fff544b2475392",
+    "txlog": {
+      "bytes_written": 96874,
+      "dropped_lines": 0,
+      "error": null,
+      "format": "vorqalux-ff1-txlog-1",
+      "lines_written": 163,
+      "max_bytes": 1024000000,
+      "path": "tx_txlog.jsonl",
+      "truncated_lines": 0
+    },
+    "txlog_format": "vorqalux-ff1-txlog-1",
+    "verify": null,
+    "wall_s": 8.1119383,
+    "warnings": []
+  },
+  "profile": "fast",
+  "software": {
+    "git_commit": null,
+    "name": "vorqalux-tx",
+    "version": "0.2.1"
+  }
+}

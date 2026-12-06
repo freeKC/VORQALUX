@@ -1,0 +1,6 @@
+{"destination": "machine de calcul : ~/vorqalux-lab/data/seance1-20261203/A-d2/s1_A-d2_124701", "date": "2026-12-03T13:15:14", "verifie_sha256": true, "fichiers": [
+  {"nom": "luma.raw", "octets": 3201638400, "sha256": "173b735e10decb00d9fd4fbff5400546322792829848eaf8cdd7c335e35c77a4"},
+  {"nom": "frames.jsonl", "octets": 91230, "sha256": "a13418e3fc2a75dbe51934baccbc1baf8596dbe42e2ffec644d91150a1bb3860"},
+  {"nom": "meta.json", "octets": 356, "sha256": "ab2084230196129a9e9b9efa165c1553de8fc1d470db3e9b5388c64ddd5ea59e"},
+  {"nom": "stats.json", "octets": 3949, "sha256": "15ec0cb2f42b5da7f68284dd6cc671492a268ada61721c926ca4cb6175071ed7"}
+]}

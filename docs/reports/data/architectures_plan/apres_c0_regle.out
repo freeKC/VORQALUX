@@ -1,0 +1,116 @@
+# ADR 0013, révision après C0, D-k2 : formulations de la règle d'admission d'un type
+# CALCUL sur REJEU (pièces de docs/reports/data/c0_calage/), en information seulement.
+
+## 0. Contrôles
+- F-t3, produit, code 0 : rangs 0 à 2 : 3 états, 174 blocs, 0 perdus ; rangs ≥ 3 : 618 états, 35844 blocs, 52 perdus (pertes_etats.csv : 3 / 174 / 0 et 618 / 35 844 / 52) : COHÉRENT
+- F-r6, produit, code 3 : états vus en entier sur 4 marqueurs 602, 35518 blocs, 3 perdus (pertes_etats.csv : 602 / 35 518 / 3) : COHÉRENT
+- p sur les états affichés recalculé contre codes.csv (F-r6, F-t3, 2 décodeurs, 7 codes) : 0 écart(s)
+
+## 1. Pertes par ensemble d'états et admission (R / GMI ≤ 0,80 commun aux quatre)
+
+capture,mode,decodeur,code,R_sur_GMI,p_affiches_pct,eps_d5_pct,p_observes_pct,p_4_marqueurs_pct,part_4_marqueurs,A,B,C1,C2
+F-r6,R1 4K,produit,0,0.425,2.4116,5.56,1.1401,0.0000,0.9678,oui,non,oui,oui
+F-r6,R1 4K,produit,1,0.638,2.9499,6.82,1.6854,0.0025,0.9678,oui,non,oui,oui
+F-r6,R1 4K,produit,2,0.729,3.0547,7.70,1.7915,0.0000,0.9678,oui,non,oui,oui
+F-r6,R1 4K,produit,3,0.850,3.0628,8.19,1.7998,0.0084,0.9678,non,non,non,non
+F-r6,R1 4K,produit,4,0.956,47.6225,125.15,46.9401,45.8824,0.9678,non,non,non,non
+F-r6,R1 4K,produit,5,1.020,75.0277,398.05,74.7023,74.1980,0.9678,non,non,non,non
+F-r6,R1 4K,produit,6,1.063,99.3072,inf,99.2982,99.2842,0.9678,non,non,non,non
+F-r6,R1 4K,egaliseur,0,0.361,2.4116,5.56,1.1401,0.0000,0.9678,oui,non,oui,oui
+F-r6,R1 4K,egaliseur,1,0.542,2.6503,6.43,1.3819,0.0000,0.9678,oui,non,oui,oui
+F-r6,R1 4K,egaliseur,2,0.619,2.8939,7.21,1.6287,0.0000,0.9678,oui,non,oui,oui
+F-r6,R1 4K,egaliseur,3,0.722,3.0547,8.19,1.7915,0.0000,0.9678,oui,non,oui,oui
+F-r6,R1 4K,egaliseur,4,0.813,3.0547,8.19,1.7915,0.0000,0.9678,non,non,non,non
+F-r6,R1 4K,egaliseur,5,0.867,3.2207,8.48,1.9597,0.1716,0.9678,non,non,non,non
+F-r6,R1 4K,egaliseur,6,0.903,3.7504,10.72,2.4963,0.7188,0.9678,non,non,non,non
+F-t3,R3 1080p,produit,0,0.673,0.1444,1.17,0.1444,0.1451,0.9952,oui,non,non,oui
+F-t3,R3 1080p,produit,1,1.010,99.9732,inf,99.9732,99.9730,0.9952,non,non,non,non
+F-t3,R3 1080p,produit,2,1.154,100.0000,inf,100.0000,100.0000,0.9952,non,non,non,non
+F-t3,R3 1080p,produit,3,1.346,100.0000,inf,100.0000,100.0000,0.9952,non,non,non,non
+F-t3,R3 1080p,produit,4,1.515,100.0000,inf,100.0000,100.0000,0.9952,non,non,non,non
+F-t3,R3 1080p,produit,5,1.616,100.0000,inf,100.0000,100.0000,0.9952,non,non,non,non
+F-t3,R3 1080p,produit,6,1.683,100.0000,inf,100.0000,100.0000,0.9952,non,non,non,non
+F-t3,R3 1080p,egaliseur,0,0.443,0.0000,0.29,0.0000,0.0000,0.9952,oui,oui,oui,oui
+F-t3,R3 1080p,egaliseur,1,0.664,0.0049,0.58,0.0049,0.0049,0.9952,oui,oui,oui,oui
+F-t3,R3 1080p,egaliseur,2,0.759,0.1744,1.85,0.1744,0.1753,0.9952,oui,non,non,oui
+F-t3,R3 1080p,egaliseur,3,0.886,8.0024,16.96,8.0024,8.0412,0.9952,non,non,non,non
+F-t3,R3 1080p,egaliseur,4,0.996,87.1420,868.42,87.1420,87.2830,0.9952,non,non,non,non
+F-t3,R3 1080p,egaliseur,5,1.063,99.2344,inf,99.2344,99.2307,0.9952,non,non,non,non
+F-t3,R3 1080p,egaliseur,6,1.107,99.8770,inf,99.8770,99.8764,0.9952,non,non,non,non
+F-z3,R3 1080p, tenue 8,produit,0,0.682,0.0111,0.58,0.0111,0.0111,1.0000,oui,oui,oui,oui
+F-z3,R3 1080p, tenue 8,produit,1,1.022,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3,R3 1080p, tenue 8,produit,2,1.169,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3,R3 1080p, tenue 8,produit,3,1.363,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3,R3 1080p, tenue 8,produit,4,1.534,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3,R3 1080p, tenue 8,produit,5,1.636,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3,R3 1080p, tenue 8,produit,6,1.704,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3,R3 1080p, tenue 8,egaliseur,0,0.433,0.0000,0.29,0.0000,0.0000,1.0000,oui,oui,oui,oui
+F-z3,R3 1080p, tenue 8,egaliseur,1,0.650,0.0000,0.19,0.0000,0.0000,1.0000,oui,oui,oui,oui
+F-z3,R3 1080p, tenue 8,egaliseur,2,0.743,0.0072,0.88,0.0072,0.0072,1.0000,oui,oui,oui,oui
+F-z3,R3 1080p, tenue 8,egaliseur,3,0.866,1.1821,4.68,1.1821,1.1821,1.0000,non,non,non,non
+F-z3,R3 1080p, tenue 8,egaliseur,4,0.975,82.8229,621.05,82.8229,82.8229,1.0000,non,non,non,non
+F-z3,R3 1080p, tenue 8,egaliseur,5,1.040,99.9332,inf,99.9332,99.9332,1.0000,non,non,non,non
+F-z3,R3 1080p, tenue 8,egaliseur,6,1.083,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3b,R4 1080p60, tenue 8,produit,0,0.665,0.0000,0.29,0.0000,0.0000,1.0000,oui,oui,oui,oui
+F-z3b,R4 1080p60, tenue 8,produit,1,0.997,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3b,R4 1080p60, tenue 8,produit,2,1.140,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3b,R4 1080p60, tenue 8,produit,3,1.330,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3b,R4 1080p60, tenue 8,produit,4,1.496,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3b,R4 1080p60, tenue 8,produit,5,1.596,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3b,R4 1080p60, tenue 8,produit,6,1.662,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+F-z3b,R4 1080p60, tenue 8,egaliseur,0,0.414,0.0000,0.29,0.0000,0.0000,1.0000,oui,oui,oui,oui
+F-z3b,R4 1080p60, tenue 8,egaliseur,1,0.621,0.0033,0.58,0.0033,0.0033,1.0000,oui,oui,oui,oui
+F-z3b,R4 1080p60, tenue 8,egaliseur,2,0.709,0.0036,0.88,0.0036,0.0036,1.0000,oui,oui,oui,oui
+F-z3b,R4 1080p60, tenue 8,egaliseur,3,0.828,0.0764,1.75,0.0764,0.0764,1.0000,non,non,non,non
+F-z3b,R4 1080p60, tenue 8,egaliseur,4,0.931,24.4147,49.12,24.4147,24.4147,1.0000,non,non,non,non
+F-z3b,R4 1080p60, tenue 8,egaliseur,5,0.993,94.3115,2141.23,94.3115,94.3115,1.0000,non,non,non,non
+F-z3b,R4 1080p60, tenue 8,egaliseur,6,1.035,100.0000,inf,100.0000,100.0000,1.0000,non,non,non,non
+
+## 2. Codes admis (le plus haut entre crochets)
+- F-r6 (R1 4K), produit : A : [0, 1, 2] [2] ; B : aucun ; C1 : [0, 1, 2] [2] ; C2 : [0, 1, 2] [2]
+- F-r6 (R1 4K), egaliseur : A : [0, 1, 2, 3] [3] ; B : aucun ; C1 : [0, 1, 2, 3] [3] ; C2 : [0, 1, 2, 3] [3]
+- F-t3 (R3 1080p), produit : A : [0] [0] ; B : aucun ; C1 : aucun ; C2 : [0] [0]
+- F-t3 (R3 1080p), egaliseur : A : [0, 1, 2] [2] ; B : [0, 1] [1] ; C1 : [0, 1] [1] ; C2 : [0, 1, 2] [2]
+- F-z3 (R3 1080p, tenue 8), produit : A : [0] [0] ; B : [0] [0] ; C1 : [0] [0] ; C2 : [0] [0]
+- F-z3 (R3 1080p, tenue 8), egaliseur : A : [0, 1, 2] [2] ; B : [0, 1, 2] [2] ; C1 : [0, 1, 2] [2] ; C2 : [0, 1, 2] [2]
+- F-z3b (R4 1080p60, tenue 8), produit : A : [0] [0] ; B : [0] [0] ; C1 : [0] [0] ; C2 : [0] [0]
+- F-z3b (R4 1080p60, tenue 8), egaliseur : A : [0, 1, 2] [2] ; B : [0, 1, 2] [2] ; C1 : [0, 1, 2] [2] ; C2 : [0, 1, 2] [2]
+
+## 3. Lecture (CALCUL)
+- B refuse tout code en R1 (F-r6) : les états vus sur 3 marqueurs sont observés et perdus (B produit : aucun ; égaliseur : aucun).
+- C1 refuse le code 0 du produit en R3 (F-t3), dont la capture a reconstruit le fichier (MESURE, PASS) : C1 produit aucun ; 50 des 52 blocs perdus viennent d'un seul état (rapport C0 § 5.2).
+- A et C2 donnent les mêmes codes sur les quatre captures : OUI.
+- Sur C0, aucun couple (capture, décodeur, code) à R / GMI ≤ 0,80 ne perd plus de 0.1753 % des blocs sur les états vus en entier sur 4 marqueurs.
+- ε_D5 à p = 1 % : m = 3 : 3.22 % ; m = 4 : 3.31 % ; m = 5 : 3.80 % ; m = 6 : 4.09 % ; m = 7 : 4.39 % ; m = 8 : 4.48 %
+- ε_D5 à p = 2 % : m = 3 : 4.97 % ; m = 4 : 5.26 % ; m = 5 : 5.75 % ; m = 6 : 6.43 % ; m = 7 : 6.43 % ; m = 8 : 6.82 %
+- ε_D5 à p = 3 % : m = 3 : 6.43 % ; m = 4 : 6.82 % ; m = 5 : 7.70 % ; m = 6 : 8.19 % ; m = 7 : 8.48 % ; m = 8 : 9.16 %
+- ε_D5 à p = 5 % : m = 3 : 9.65 % ; m = 4 : 10.33 % ; m = 5 : 11.11 % ; m = 6 : 11.70 % ; m = 7 : 11.89 % ; m = 8 : 13.06 %
+
+## 4. Règle C3 (retenue) : A + borne haute de Clopper-Pearson à 95 % des pertes sur les états vus
+##    en entier sur 4 marqueurs ≤ 2 %, avec au moins 300 blocs sur ces états (sinon « non jugeable »)
+
+Blocs nécessaires pour CP ≤ 2 % : 0 perdu(s) : n ≥ 149 ; 1 perdu(s) : n ≥ 236 ; 2 perdu(s) : n ≥ 313 ; 3 perdu(s) : n ≥ 386
+CP(1 perdu sur 96) = 4.85 % ; CP(4 perdus sur 384) = 2.37 % ; CP(2 perdus sur 300) = 2.08 % ; ancienne règle C2 : 1 perdu sur 96 = 1,04 % > 1 %
+
+- F-r6 (R1 4K), produit : C3 [0, 1, 2] [2] ; A [0, 1, 2] ; mêmes codes que A : oui
+- F-r6 (R1 4K), egaliseur : C3 [0, 1, 2, 3] [3] ; A [0, 1, 2, 3] ; mêmes codes que A : oui
+- F-t3 (R3 1080p), produit : C3 [0] [0] ; A [0] ; mêmes codes que A : oui
+- F-t3 (R3 1080p), egaliseur : C3 [0, 1, 2] [2] ; A [0, 1, 2] ; mêmes codes que A : oui
+- F-z3 (R3 1080p, tenue 8), produit : C3 [0] [0] ; A [0] ; mêmes codes que A : oui
+- F-z3 (R3 1080p, tenue 8), egaliseur : C3 [0, 1, 2] [2] ; A [0, 1, 2] ; mêmes codes que A : oui
+- F-z3b (R4 1080p60, tenue 8), produit : C3 [0] [0] ; A [0] ; mêmes codes que A : oui
+- F-z3b (R4 1080p60, tenue 8), egaliseur : C3 [0, 1, 2] [2] ; A [0, 1, 2] ; mêmes codes que A : oui
+
+## 5. Séance B (2026-12-04), en information : code affiché, capture entière (MESURE et REJEU)
+rafale,code,tenue,cadrage,gmi_produit_code_affiche,R_sur_GMI,blocs_affiches,blocs_perdus,p_pct,eps_d5_pct,CP95_pct,A,C2_sans_clause_4_marqueurs,C3,sha256_identique
+F-r1,1,8,0.9464,0.8143,0.614,30756,0,0.0000,0.19,0.0097,oui,oui,oui,oui
+F-r2,3,8,1.0298,0.9113,0.732,27494,0,0.0000,0.58,0.0109,oui,oui,oui,oui
+F-r3,3,6,0.9642,0.8662,0.770,36639,0,0.0000,0.58,0.0082,oui,oui,oui,oui
+F-r4,5,6,1.0306,0.8950,0.894,37881,1572,4.1498,10.53,4.3223,non,non,non,oui
+
+## 6. Lecture (CALCUL)
+- C3 reprend A et remplace le seuil ponctuel de C2 par une borne statistique ; la clause « ≥ 90 % des
+  états vus sur 4 marqueurs » n'est pas reprise : la perte d'états hors champ est déjà comptée par A
+  (un état affiché jamais observé compte ses B blocs perdus).
+- Séance B : une rafale refusée par A (ε_D5 > 10 %) peut avoir reconstruit son fichier : A et C3 jugent
+  la publication d'un NET, pas la reconstruction.

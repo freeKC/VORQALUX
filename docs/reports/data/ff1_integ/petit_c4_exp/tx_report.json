@@ -1,0 +1,121 @@
+{
+  "offscreen": {
+    "emission": {
+      "blocks_per_chunk_pass": 189,
+      "capacity": {
+        "blocks": 10,
+        "data_cells": 176400,
+        "data_symbols": 59,
+        "k_bits": 12384,
+        "n": 16512,
+        "padding_bits": 11280,
+        "symbols_per_block": 6
+      },
+      "chunk_count": 2,
+      "epsilon": 0.1,
+      "file_name": "source.bin",
+      "file_sha256": "896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62",
+      "file_size": 307200,
+      "format": {
+        "cell_px": 2,
+        "code": 4,
+        "experimental_code": true,
+        "height": 800,
+        "module": 8,
+        "width": 1280
+      },
+      "initial_counter": 4294967270,
+      "k": 1025,
+      "manifest_id": "cb4a5c8e91219698d7083146aa6576acf4090871c4f0a355d86cd346c6963080",
+      "quota_symbols_per_chunk_pass": 1134,
+      "render_threads": 8,
+      "rho": 0.0,
+      "single_pass": false,
+      "tag": "cb4a5c8e91219698",
+      "window": 128,
+      "windows": 1
+    },
+    "end_reason": "StateLimit",
+    "files": {
+      "dir": "tx",
+      "index": "tx\\states.jsonl",
+      "raw": "tx\\states.raw",
+      "summary": "tx\\summary.json"
+    },
+    "hold": 8,
+    "hz": 120.0,
+    "nature": "simulation, sans écran",
+    "nominal_states_per_s": 15.0,
+    "paced": false,
+    "precalc_priority_raised": true,
+    "presents": {
+      "late_presents": 0,
+      "lead_ms_min": null,
+      "missed_refreshes_est": 0,
+      "prep_ms": {
+        "max": 27.6628,
+        "mean": 7.066568571428572,
+        "n": 70,
+        "p50": 6.6922,
+        "p90": 8.0298,
+        "p99": 27.6628
+      },
+      "presents": 560,
+      "prolonged_ratio": 0.0,
+      "render_ms": {
+        "max": 12.3627,
+        "mean": 6.617294285714288,
+        "n": 70,
+        "p50": 6.4399,
+        "p90": 7.9802,
+        "p99": 12.3627
+      },
+      "span_s": 4.658333333,
+      "states_complete": 70,
+      "states_per_s": 15.000000001071427,
+      "states_presented": 70,
+      "states_prolonged": 0,
+      "states_prolonged_uncertain": 0,
+      "states_truncated": 0,
+      "symbols_ms": {
+        "max": 15.3001,
+        "mean": 0.4492742857142858,
+        "n": 70,
+        "p50": 0.30269999999999997,
+        "p90": 0.49,
+        "p99": 15.3001
+      },
+      "underflow_presents": 0,
+      "upload_ms": null
+    },
+    "raw_bytes": 71680000,
+    "screen": [
+      1280,
+      800
+    ],
+    "states_indexed": 70,
+    "stream_sha256": "3f658b2081fb461e25cb70d2e9da9d44f2b7064621b0367cdaa610b42b3bd2c9",
+    "txlog": {
+      "bytes_written": 42950,
+      "dropped_lines": 0,
+      "error": null,
+      "format": "vorqalux-ff1-txlog-1",
+      "lines_written": 73,
+      "max_bytes": 1024000000,
+      "path": "tx_txlog.jsonl",
+      "truncated_lines": 0
+    },
+    "txlog_format": "vorqalux-ff1-txlog-1",
+    "verify": null,
+    "wall_s": 0.7329268,
+    "warnings": [
+      "code 4 EXPÉRIMENTAL (admis par --experimental-codes) : jamais filmé en trame FF1, refusé par le récepteur du produit sans la même option"
+    ]
+  },
+  "profile": "fast",
+  "software": {
+    "git_commit": null,
+    "name": "vorqalux-tx",
+    "version": "0.2.1"
+  }
+}

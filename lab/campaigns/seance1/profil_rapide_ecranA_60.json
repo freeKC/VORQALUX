@@ -1,0 +1,50 @@
+{
+ "format": "vqlab-campaign-1",
+ "name": "s1-profil-rapide-ecranA-60",
+ "seed": 2026120518,
+ "notes": "Rafale R3 du profil rapide (prochaine séance), écran A (portable 3200×2000, 120 Hz, dalle large gamut). Capture 1920×1080 à 60 i/s (étape A-r3 : 60,00 i/s nominal, phase figée, cas d'usage ; A-r3b : 59,17 i/s, balayage de phase comme A-c3), pose 4 ms, HDR coupé, cadrage cible 0,50 à 0,525 pixel capteur par pixel d'écran (1,00 à 1,05 en 3840×2160). Données PRBS NON codées, pilotes au pas 8. Aplats de 9 luminances linéaires (15 états, 1 s) ; binaire 4 px tenue 4 (300 états, 30 états/s, 2 images par état, cellule ≈ 2 pixels capteur comme le binaire 2 px en 4K) ; binaire 4 px tenue 3 (300 états, 40 états/s, 1,5 image par état : au-delà de f_caméra / 2) ; binaire 3 px tenues 4 et 3 (150 états chacune, cellule ≈ 1,5 pixel capteur). Tour de 27,25 s à 120 Hz (28,24 s à 115,8 Hz), rafale de 30 s. Débit brut affiché (CALCUL, vqlab validate) : 1 009,5 / 1 345,9 / 1 792,4 / 2 389,9 Kio/s, soit 0,50 à 1,18 fois celui du binaire 2 px tenue 8 en 4K à 30 i/s (2 018,7 Kio/s), 0,89 fois celui de sa tenue 6 au mieux (2 691,7 Kio/s). Aucune mesure n'a encore été faite avec cette campagne.",
+ "display": {
+  "width": 3200,
+  "height": 2000,
+  "refresh_hz": 120.0
+ },
+ "conditions": [
+  {
+   "label": "aplats-9",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 0.9667,
+   "levels": 9,
+   "level_space": "linear"
+  },
+  {
+   "label": "bin-c4-h4",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 4,
+   "duration_s": 9.9833
+  },
+  {
+   "label": "bin-c4-h3",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 3,
+   "duration_s": 7.4875
+  },
+  {
+   "label": "bin-c3-h4",
+   "modulation": "binary",
+   "cell_px": 3,
+   "hold": 4,
+   "duration_s": 4.9833
+  },
+  {
+   "label": "bin-c3-h3",
+   "modulation": "binary",
+   "cell_px": 3,
+   "hold": 3,
+   "duration_s": 3.7375
+  }
+ ]
+}

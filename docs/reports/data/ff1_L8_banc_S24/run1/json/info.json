@@ -1,0 +1,243 @@
+{
+  "cible": "aarch64-android",
+  "commande": "info",
+  "configuration_empreinte": "a3dfbc1aba076ecf",
+  "configuration_texte": "Ff1ReceiverConfig { front: FrontOptions { purity: 0.95, window: 0.0, max_align_refs: 256, align: true, tracking: TrackingOptions { enabled: false, drift_margin_px: 48.0, max_side_change: 0.15, control_every: 30 }, register_every: 1 }, pilot: PilotConfig { model: Hist { bins: 64 }, rx: 2, ry: 2, window: 8 }, combine: Mean, max_open_states: 4, max_observations_per_state: 8, back_tolerance: 16, forward_jump: 65536, codes: Decided }|[(0, 18720, 1, 3), (1, 16576, 1, 2), (2, 18088, 4, 7), (3, 18576, 2, 3)]|IntMinSum { alpha_q8: None, max_iter: 50 }|8|[(0, 1.116281), (1, 0.884705), (2, 0.79789), (3, 0.710075)]",
+  "empreinte_configuration": "a3dfbc1aba076ecf",
+  "frequences": [
+    {
+      "coeur": 0,
+      "gouverneur": "energy_aware",
+      "khz": 1824000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 1,
+      "gouverneur": "energy_aware",
+      "khz": 1824000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 2,
+      "gouverneur": "energy_aware",
+      "khz": 1824000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 3,
+      "gouverneur": "energy_aware",
+      "khz": 1824000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 4,
+      "gouverneur": "energy_aware",
+      "khz": 1152000,
+      "khz_max_permis": 2592000
+    },
+    {
+      "coeur": 5,
+      "gouverneur": "energy_aware",
+      "khz": 1152000,
+      "khz_max_permis": 2592000
+    },
+    {
+      "coeur": 6,
+      "gouverneur": "energy_aware",
+      "khz": 1152000,
+      "khz_max_permis": 2592000
+    },
+    {
+      "coeur": 7,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 2900000
+    },
+    {
+      "coeur": 8,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 2900000
+    },
+    {
+      "coeur": 9,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 3207000
+    }
+  ],
+  "horodatage_unix_s": 1796460335,
+  "memoire": {
+    "machine_disponible_mio": 3859,
+    "machine_totale_mio": 11203,
+    "processus_pic_mio": 4,
+    "processus_residente_mio": 4
+  },
+  "nature": "description de la machine (sans identifiant d'appareil)",
+  "ordonnancement": {
+    "cgroup": "5:freezer:/ | 4:cpuset:/ | 3:cpuacct:/ | 2:cpu:/ | 1:blkio:/normal | 0::/system/uid_0/pid_6923",
+    "coeurs_permis": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "cpuset": "/"
+  },
+  "outil": "vq_fast_bench",
+  "profil": "release",
+  "soc": {
+    "ro.build.version.release": "17",
+    "ro.build.version.sdk": "37",
+    "ro.soc.manufacturer": "Samsung",
+    "ro.soc.model": "s5e9945"
+  },
+  "sources": "7bfbb00badd47f74",
+  "taille_de_page": 4096,
+  "temperatures": {
+    "batterie_celsius": null,
+    "zones": [],
+    "zones_non_lisibles": 10
+  },
+  "topologie": {
+    "classes": [
+      {
+        "capacite": 253,
+        "classe": "c0",
+        "coeurs": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cpu_part": "0xd80",
+        "khz_max": 1959000
+      },
+      {
+        "capacite": 653,
+        "classe": "c1",
+        "coeurs": [
+          4,
+          5,
+          6
+        ],
+        "cpu_part": "0xd81",
+        "khz_max": 2592000
+      },
+      {
+        "capacite": 730,
+        "classe": "c2",
+        "coeurs": [
+          7,
+          8
+        ],
+        "cpu_part": "0xd81",
+        "khz_max": 2900000
+      },
+      {
+        "capacite": 1024,
+        "classe": "c3",
+        "coeurs": [
+          9
+        ],
+        "cpu_part": "0xd82",
+        "khz_max": 3207000
+      }
+    ],
+    "coeurs": [
+      {
+        "capacite": 253,
+        "coeur": 0,
+        "cpu_part": "0xd80",
+        "khz_max": 1959000
+      },
+      {
+        "capacite": 253,
+        "coeur": 1,
+        "cpu_part": "0xd80",
+        "khz_max": 1959000
+      },
+      {
+        "capacite": 253,
+        "coeur": 2,
+        "cpu_part": "0xd80",
+        "khz_max": 1959000
+      },
+      {
+        "capacite": 253,
+        "coeur": 3,
+        "cpu_part": "0xd80",
+        "khz_max": 1959000
+      },
+      {
+        "capacite": 653,
+        "coeur": 4,
+        "cpu_part": "0xd81",
+        "khz_max": 2592000
+      },
+      {
+        "capacite": 653,
+        "coeur": 5,
+        "cpu_part": "0xd81",
+        "khz_max": 2592000
+      },
+      {
+        "capacite": 653,
+        "coeur": 6,
+        "cpu_part": "0xd81",
+        "khz_max": 2592000
+      },
+      {
+        "capacite": 730,
+        "coeur": 7,
+        "cpu_part": "0xd81",
+        "khz_max": 2900000
+      },
+      {
+        "capacite": 730,
+        "coeur": 8,
+        "cpu_part": "0xd81",
+        "khz_max": 2900000
+      },
+      {
+        "capacite": 1024,
+        "coeur": 9,
+        "cpu_part": "0xd82",
+        "khz_max": 3207000
+      }
+    ],
+    "coeurs_en_ligne": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "coeurs_permis": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "epinglage_possible": true,
+    "fils_logiques": 10
+  },
+  "version": "0.1.0"
+}

@@ -1,0 +1,22 @@
+26 images préchargées (3840 × 2160)
+rejeu en boucle : back_tolerance = 4 (comme vq_fast_bench realtime)
+[rejeu] 61 soumises, 59 traitées, 33 états, 1947 / 1947 blocs, 0 états perdus
+[rejeu] 122 soumises, 120 traitées, 69 états, 4071 / 4071 blocs, 0 états perdus
+[rejeu] 183 soumises, 181 traitées, 105 états, 6195 / 6195 blocs, 0 états perdus
+[rejeu] 243 soumises, 241 traitées, 138 états, 8142 / 8142 blocs, 0 états perdus
+[rejeu] 304 soumises, 302 traitées, 174 états, 10266 / 10266 blocs, 0 états perdus
+vq_ffi_fast_replay : INCOMPLETE (0 chunks vérifiés)
+nature : REJEU d'un jeu enregistré dans la session rapide native, sur cette machine (jeu de fast-synth : SIMULATION) ; aucune mesure du téléphone
+rejeu ×1 : 12 tour(s), 10.37 s ; soumises 312 : acceptées 312, refusées file pleine 0, refusées arrêt/pause 0, autres refus 0 ; retard de soumission max 0.69 ms
+pipeline : 312 traitées, 0 retirées (prédites couvertes), 0 pertes consécutives ; états 182 clos, 182 décodés, 0 non décodables ; abandonnés : époque 22, avant étalonnage 0, avant LDPC 0 ; jamais vus 0 ; LDPC plafonné 0 ; temps réel TENU
+blocs : 10738 / 10738 décodés ; fichier : 0 / 120 chunks, 0 / 31457280 octets ; débit utile (horloge capteur) - Kio/s
+  soumission         p50     0.80 ms  p95     1.57 ms  max     3.86 ms  (n = 312)
+  attente d'entrée   p50     0.02 ms  p95     2.78 ms  max    19.57 ms  (n = 312)
+  front              p50    34.40 ms  p95    77.48 ms  max    98.79 ms  (n = 312)
+  démodulation       p50    27.67 ms  p95    67.45 ms  max    88.64 ms  (n = 312)
+  étalonnage         p50    10.08 ms  p95    13.56 ms  max    16.29 ms  (n = 182)
+  LDPC               p50    20.56 ms  p95    29.36 ms  max    39.01 ms  (n = 182)
+  total par état     p50    71.58 ms  p95    92.60 ms  max   109.19 ms  (n = 180)
+  ingestion          p50     0.36 ms  p95     0.56 ms  max    11.85 ms  (n = 182)
+fils occupés (équivalent) : 1.95 ; files max : entrée 1, étalonnage 2, LDPC 1 ; mémoire non lue sur cette plateforme ; cœurs CPU du processus -
+empreintes : 182 états, 10738 / 10738 blocs ; empreinte_decodage 856bddc9392b7820ffabc2b8470f40e2027fb6072b622e0065c6fba00841c5e0 ; empreinte_blocs bf07cd6e88666c745910646ca116cb0ac93e6ed7f92f254d000799a2fc62d007 ; empreinte_etats 3b8233fc208178950c06ebd80078afd32fd900f8d9a69ab520e3d087eb1a659d

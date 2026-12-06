@@ -1,0 +1,124 @@
+{
+  "bilan": {
+    "blocks_per_state": 10,
+    "budget_reached": false,
+    "bytes_written": 173465600,
+    "capture": "cap",
+    "channel_rebuilds": 4,
+    "chunk_count": 2,
+    "content": "File",
+    "data_symbols_per_state": 59,
+    "emitted": "tx",
+    "emitted_images_checked": 70,
+    "emitted_presents": 560,
+    "emitted_states": 70,
+    "epsilon": 0.1,
+    "file_size": 307200,
+    "first_state_filmed": 0,
+    "format": {
+      "cell_px": 2,
+      "code": 4,
+      "height": 800,
+      "module": 8,
+      "width": 1280
+    },
+    "fps": 30.0,
+    "frames_dropped": 0,
+    "frames_written": 140,
+    "hold": 8,
+    "initial_counter": 4294967270,
+    "k": 1025,
+    "ms_per_frame": 203.73944571428572,
+    "nature": "SIMULATION : caméra synthétique vq-sim NON calibrée sur le matériel ; outil de test de la chaîne logicielle, pas une mesure",
+    "refresh_hz": 120.0,
+    "rho": 0.0,
+    "scale": 1.047,
+    "seconds": 4.666666666666667,
+    "sensor": [
+      1408,
+      880
+    ],
+    "source": "source.bin (émetteur vorqalux-tx)",
+    "source_sha256": "896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62",
+    "start_s": 0.0,
+    "states_needed_zero_loss": 35,
+    "states_per_s": 15.0,
+    "states_produced": 70,
+    "states_rendered": 70,
+    "symbols_per_block": 6,
+    "tag": "cb4a5c8e91219698",
+    "wall_s": 28.5235224,
+    "window": 128,
+    "windows": 1
+  },
+  "canal": {
+    "clock": {
+      "clock_offset_s": 1234.5,
+      "drift_ppm": 20.0,
+      "duplicate_prob": 0.0,
+      "fps": 30.0,
+      "jitter_s": 0.0003,
+      "loss": {
+        "loss_bad": 0.0,
+        "loss_good": 0.0,
+        "p_bad_to_good": 1.0,
+        "p_good_to_bad": 0.0
+      },
+      "phase_s": 0.0
+    },
+    "display": {
+      "black": 0.004,
+      "panel_curve": {
+        "gamma": 2.2,
+        "kind": "gamma"
+      },
+      "peak": 0.85,
+      "phase_s": 0.0,
+      "quantize_8bit": true,
+      "refresh_hz": 120.0,
+      "repeat_prob": 0.002,
+      "response_time_s": 0.003,
+      "tx_encoding": {
+        "kind": "srgb"
+      }
+    },
+    "geometry": {
+      "hfov_deg": 70.0,
+      "kind": "screen_view",
+      "occupancy": 0.9518181818181817,
+      "offset_x_px": 1.6000131070026034,
+      "offset_y_px": 1.2000098302519524,
+      "pitch_deg": -1.5,
+      "rotation_deg": 0.4,
+      "yaw_deg": 2.0
+    },
+    "optics": {
+      "ambient": {
+        "constant": 0.02,
+        "gradient_x": 0.01,
+        "gradient_y": 0.005,
+        "spot_amplitude": 0.04,
+        "spot_radius": 0.15,
+        "spot_x": 0.7,
+        "spot_y": 0.3
+      },
+      "gain_gradient_x": 0.03,
+      "gain_gradient_y": -0.02,
+      "psf_sigma_px": 1.0,
+      "vignetting": 0.25
+    },
+    "seed": 1,
+    "sensor": {
+      "exposure_gain": 1.0,
+      "exposure_s": 0.008,
+      "full_well_e": 6000.0,
+      "height": 880,
+      "read_noise": 0.002,
+      "readout_s": 0.0065407500000000006,
+      "tone": {
+        "kind": "srgb"
+      },
+      "width": 1408
+    }
+  }
+}

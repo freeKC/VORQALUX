@@ -1,0 +1,9 @@
+etape,variante,statut,code,images,images_verrouillees,etats_decodes,etats_jamais_decodes,images_par_etat,blocs_affiches,blocs_decodes,pertes_pct,pertes_avec_jamais_decodes_pct,iterations_moyennes,iterations_max,fragments_verifies,sha256_identique,debit_fichier_kio_s,secondes_jusqu_au_fichier,etats_s,net_calc_kio_s,symboles_stockes,symboles_neufs_jusqu_au_fichier
+F-r6,produit,PASS,3,932,919,614,8,1.5,36226,35574,1.7998,3.0628,6.69,50,96 / 96,True,1631.1,15.067,20.011,1602.2,98445,98798
+F-r6,--neighbor-eq,PASS,3,932,919,614,8,1.5,36226,35577,1.7915,3.0547,3.01,50,96 / 96,True,1634.8,15.033,20.011,1602.2,98445,98798
+F-t3,produit,PASS,0,932,932,621,0,1.5,36018,35966,0.1444,0.1444,7.96,50,96 / 96,True,857.3,28.667,19.978,783.9,98331,98504
+F-t3,--neighbor-eq,PASS,0,932,932,621,0,1.5,36018,36018,0.0,0.0,2.94,7,96 / 96,True,860.3,28.567,19.978,783.9,98333,98506
+F-z3,produit,INCOMPLETE,0,932,932,466,0,2.0,27028,27025,0.0111,0.0111,8.28,50,0 / 96,,,,14.984,588.0,80436,
+F-z3,--neighbor-eq,INCOMPLETE,0,932,932,466,0,2.0,27028,27028,0.0,0.0,2.83,7,0 / 96,,,,14.984,588.0,80445,
+F-z3b,produit,INCOMPLETE,0,1862,1862,466,0,4.0,27028,27028,0.0,0.0,7.55,23,0 / 96,,,,14.992,588.3,80445,
+F-z3b,--neighbor-eq,INCOMPLETE,0,1862,1862,466,0,4.0,27028,27028,0.0,0.0,2.46,5,0 / 96,,,,14.992,588.3,80445,

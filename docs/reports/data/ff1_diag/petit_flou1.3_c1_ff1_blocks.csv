@@ -1,0 +1,8 @@
+cond,label,code_id,code,states,blocks_evaluated,blocks_ok,wrong_payload,not_converged,crc_mismatch,erased,mean_iterations,total_ms,decode_ms,chain
+1,ff1-c1-t8,0,"LDPC(18720,6240)",60,540,531,0,9,0,0,6.09,644.1,644.1,coset
+1,ff1-c1-t8,1,"LDPC(16576,8288)",60,600,571,0,28,1,0,21.05,2145.7,2145.7,reelle
+1,ff1-c1-t8,2,"LDPC(18088,10336)",60,540,0,0,540,0,0,50.00,4344.4,4344.4,coset
+1,ff1-c1-t8,3,"LDPC(18576,12384)",60,540,0,0,540,0,0,50.00,4669.7,4669.7,coset
+1,ff1-c1-t8,4,"LDPC(16512,12384)",60,600,0,0,600,0,0,50.00,3958.1,3958.1,coset
+1,ff1-c1-t8,5,"LDPC(18040,14432)",60,540,0,0,540,0,0,50.00,4383.0,4383.0,coset
+1,ff1-c1-t8,6,"LDPC(19776,16480)",60,480,0,0,480,0,0,50.00,4881.2,4881.2,coset

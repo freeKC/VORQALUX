@@ -1,0 +1,45 @@
+# Famille 8-MR dans la convention D1 de l'ADR 0013 (CALCUL sur REJEU / REJEU NON VALIDÉ)
+
+## Contrôle 1 : NET D5 (D1) d'un code seul contre la colonne net_0.1 de falaise_ff1_codes.csv
+35 lignes ; « non couvert » identique partout ; écart maximal 0.036 Kio/s
+
+## Meilleur code seul du fort (F-r3), convention D1
+- sans égaliseur, code 0 : pertes 0.000 %, ε_D5 0.29 %, NET D5 (D1) 784.8
+- sans égaliseur, code 1 : pertes 0.000 %, ε_D5 0.19 %, NET D5 (D1) 1193.1
+- sans égaliseur, code 2 : pertes 0.000 %, ε_D5 0.39 %, NET D5 (D1) 1356.4
+- sans égaliseur, code 3 : pertes 0.000 %, ε_D5 0.58 %, NET D5 (D1) 1601.3
+- sans égaliseur, code 4 : pertes 0.627 %, ε_D5 3.51 %, NET D5 (D1) 1791.9
+- sans égaliseur, code 5 : pertes 7.450 %, ε_D5 15.98 %, NET D5 (D1) non publiable
+- sans égaliseur, code 6 : pertes 16.712 %, ε_D5 34.89 %, NET D5 (D1) non publiable
+  => meilleur : code 4, 1791.9 Kio/s
+- avec égaliseur, code 0 : pertes 0.000 %, ε_D5 0.29 %, NET D5 (D1) 784.8
+- avec égaliseur, code 1 : pertes 0.000 %, ε_D5 0.19 %, NET D5 (D1) 1193.1
+- avec égaliseur, code 2 : pertes 0.000 %, ε_D5 0.39 %, NET D5 (D1) 1356.4
+- avec égaliseur, code 3 : pertes 0.000 %, ε_D5 0.58 %, NET D5 (D1) 1601.3
+- avec égaliseur, code 4 : pertes 0.000 %, ε_D5 0.58 %, NET D5 (D1) 1791.9
+- avec égaliseur, code 5 : pertes 0.003 %, ε_D5 0.97 %, NET D5 (D1) 1932.5
+- avec égaliseur, code 6 : pertes 0.360 %, ε_D5 2.92 %, NET D5 (D1) 1991.5
+  => meilleur : code 6, 1991.5 Kio/s
+
+Faible ÷2 flou 0 au code 0 : pertes 0.000 %, ε_D5 0.29 %, NET D5 (D1) d'un état sur un au code 0 : 784.8 Kio/s
+Faible ÷2 flou 0,8 au code 0 : pertes 100.000 % : non publiable (aucun programme 8-MR ne le sert)
+
+## P6 recalculée : D(R1) du fort pour D(R3) garanti, type robuste = code 0, type dense = c
+f = cible / NET(code 0 au faible) ; fort = f × NET(code 0) + (1 − f) × NET(code c), chaque type
+couvert séparément par ε = 10 % (sinon non publiable).
+
+| Fort (F-r3) | c | cible faible | f | D(R1) NET D5 (D1) | perte / meilleur code seul |
+|---|---|---|---|---|---|
+| sans égaliseur | 4 | 100 | 0.1274 | 1663.5 | 7.2 % |
+| sans égaliseur | 4 | 250 | 0.3186 | 1471.1 | 17.9 % |
+| sans égaliseur | 4 | 500 | 0.6371 | 1150.2 | 35.8 % |
+| avec égaliseur | 6 | 100 | 0.1274 | 1837.7 | 7.7 % |
+| avec égaliseur | 6 | 250 | 0.3186 | 1607.1 | 19.3 % |
+| avec égaliseur | 6 | 500 | 0.6371 | 1222.7 | 38.6 % |
+
+## Contrôle 2 : convention à ε adaptatif de MRD (mêmes données) : doit redonner MRD § 2.3
+(fort sans égaliseur, c = 5 : 1 711,3 / 1 542,6 / 1 249,2 ; meilleur code seul 1 904,2)
+- cible 100 : f 0.116, fort 1711.3 Kio/s
+- cible 250 : f 0.290, fort 1542.6 Kio/s
+- cible 500 : f 0.581, fort 1249.2 Kio/s
+- meilleur code seul (ε adaptatif) : 1904.2 Kio/s

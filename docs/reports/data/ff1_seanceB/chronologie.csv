@@ -1,0 +1,36 @@
+date,etape,evenement,detail,source
+2026-12-04T11:47:37,A-reglage,controle_cadrage,trop loin ; échelle 0.9464,cadrages/114737/cadrage.json
+2026-12-04T11:48:43,F-r1,capture_sent,"jeu s1_F-r1_114839, req r20261204114839","F-r1/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T11:49:19,F-r1,captured,"jeu s1_F-r1_114839, req r20261204114839","F-r1/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T11:51:50,A-reglage,controle_cadrage,trop près ; échelle 1.0692,cadrages/115150/cadrage.json
+2026-12-04T11:54:08,A-reglage,controle_cadrage,bon ; échelle 1.0298,cadrages/115408/cadrage.json
+2026-12-04T11:56:34,F-r1,pulled,"7730606683 octets en 395.054 s (18.7 Mio/s), tailles et SHA-256 vérifiés : True","F-r1/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T11:56:38,F-r1,phone_deleted,"supprimés : 1 jeu(x), 7372 Mio libérés","F-r1/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T11:56:39,F-r1,checked,OK,"F-r1/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T11:56:49,F-r2,capture_sent,"jeu s1_F-r2_115645, req r20261204115645","F-r2/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T11:57:24,F-r2,captured,"jeu s1_F-r2_115645, req r20261204115645","F-r2/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T11:58:42,F-r2,pull_failed,code 1,"F-r2/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T12:31:46,F-r1,checked,OK,"F-r1/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T12:33:34,F-r1,copie_machine_de_calcul_verifiee,SHA-256 vérifiés : True,F-r1/offload_manuel.json
+2026-12-04T14:26:41,F-r2,pulled,"7730606685 octets en 362.929 s (20.3 Mio/s), tailles et SHA-256 vérifiés : True","F-r2/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T14:26:44,F-r2,phone_delete_pending,,"F-r2/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T14:26:45,F-r2,checked,OK,"F-r2/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T14:27:19,F-r2,phone_deleted,"supprimés : 1 jeu(x), 7372 Mio libérés","F-r2/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T14:27:20,F-r2,checked,OK,"F-r2/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T14:28:09,A-reglage,controle_cadrage,non localisé ; échelle None,cadrages/142809/cadrage.json
+2026-12-04T14:29:22,A-reglage,controle_cadrage,trop loin ; échelle 0.8996,cadrages/142922/cadrage.json
+2026-12-04T14:30:54,A-reglage,controle_cadrage,trop loin ; échelle 0.9642,cadrages/143054/cadrage.json
+2026-12-04T14:31:57,F-r3,capture_sent,"jeu s1_F-r3_143150, req r20261204143150","F-r3/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T14:32:32,F-r3,captured,"jeu s1_F-r3_143150, req r20261204143150","F-r3/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T14:34:17,F-r2,copie_machine_de_calcul_verifiee,SHA-256 vérifiés : True,F-r2/offload_manuel.json
+2026-12-04T14:39:18,F-r3,pulled,"7730606679 octets en 362.062 s (20.4 Mio/s), tailles et SHA-256 vérifiés : True","F-r3/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T14:39:26,F-r3,phone_deleted,"supprimés : 1 jeu(x), 7372 Mio libérés","F-r3/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T14:39:26,F-r3,checked,OK,"F-r3/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T15:01:54,A-reglage,controle_cadrage,bon ; échelle 1.0306,cadrages/150154/cadrage.json
+2026-12-04T15:02:50,F-r4,capture_sent,"jeu s1_F-r4_150245, req r20261204150245","F-r4/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T15:03:26,F-r4,captured,"jeu s1_F-r4_150245, req r20261204150245","F-r4/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T15:05:11,F-r3,copie_machine_de_calcul_verifiee,SHA-256 vérifiés : True,F-r3/offload_manuel.json
+2026-12-04T15:11:05,F-r4,pulled,"7730606684 octets en 413.177 s (17.8 Mio/s), tailles et SHA-256 vérifiés : True","F-r4/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T15:11:10,F-r4,phone_deleted,"supprimés : 1 jeu(x), 7372 Mio libérés","F-r4/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T15:11:11,F-r4,checked,OK,"F-r4/finish.json (hors dépôt, non copié : porte le numéro de série ; extrait expurgé)"
+2026-12-04T15:14:55,F-r4,copie_machine_de_calcul_verifiee,SHA-256 vérifiés : True,F-r4/offload_manuel.json

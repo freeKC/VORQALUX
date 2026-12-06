@@ -1,0 +1,37 @@
+# ff1-labreplay render-check : rendu FF1 (vq-fast) contre rendu du labo (vq-lab-core),
+# pixels des éléments communs ; bandeaux (lab : centrés, FF1 : ancrés à 10M) et grille
+# exclus de la comparaison pixel ; grille comparée par sa géométrie et ses pilotes.
+ecran,cellule,etat_labo,compteur_ff1,element,pixels_compares,pixels_differents
+3200x2000,2,5,1073741829,rectangles_identiques,1,0
+3200x2000,2,5,1073741829,grille_identique,1,0
+3200x2000,2,5,1073741829,fond_et_marges,755200,0
+3200x2000,2,5,1073741829,marqueurs_et_anneaux,102400,0
+3200x2000,2,5,1073741829,rampes,224000,0
+3200x2000,2,5,1073741829,regles,512000,0
+3200x2000,2,5,1073741829,pilotes_uniformes,70000,0
+3200x2000,2,0..63,64,regles_64_etats,32768000,0
+3200x2000,3,5,1073741840,rectangles_identiques,1,0
+3200x2000,3,5,1073741840,grille_identique,1,0
+3200x2000,3,5,1073741840,fond_et_marges,759599,0
+3200x2000,3,5,1073741840,marqueurs_et_anneaux,102400,0
+3200x2000,3,5,1073741840,rampes,224000,0
+3200x2000,3,5,1073741840,regles,512000,0
+3200x2000,3,5,1073741840,pilotes_uniformes,70551,0
+3200x2000,3,0..63,64,regles_64_etats,32768000,0
+1920x1080,2,5,1073741829,rectangles_identiques,1,0
+1920x1080,2,5,1073741829,grille_identique,1,0
+1920x1080,2,5,1073741829,fond_et_marges,230400,0
+1920x1080,2,5,1073741829,marqueurs_et_anneaux,25600,0
+1920x1080,2,5,1073741829,rampes,68800,0
+1920x1080,2,5,1073741829,regles,140800,0
+1920x1080,2,5,1073741829,pilotes_uniformes,23540,0
+1920x1080,2,0..63,64,regles_64_etats,9011200,0
+1920x1080,3,5,1073741840,rectangles_identiques,1,0
+1920x1080,3,5,1073741840,grille_identique,1,0
+1920x1080,3,5,1073741840,fond_et_marges,232999,0
+1920x1080,3,5,1073741840,marqueurs_et_anneaux,25600,0
+1920x1080,3,5,1073741840,rampes,68800,0
+1920x1080,3,5,1073741840,regles,140800,0
+1920x1080,3,5,1073741840,pilotes_uniformes,23976,0
+1920x1080,3,0..63,64,regles_64_etats,9011200,0
+# total des différences : 0

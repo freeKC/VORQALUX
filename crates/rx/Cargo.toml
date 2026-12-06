@@ -1,0 +1,32 @@
+[package]
+name = "vq-rx"
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Récepteur persistant VORQALUX : assemblage, magasin de symboles sur disque, décodage, preuves Merkle, fichier final"
+
+# Versions externes épinglées exactement, identiques à celles des autres crates du workspace.
+# Licences vérifiées dans les sources téléchargées :
+#   sha2 0.11.0, thiserror 2.0.21, serde 1.0.229, serde_json 1.0.154 : MIT OR Apache-2.0 ;
+#   tempfile 3.27.0 (tests uniquement) : MIT OR Apache-2.0.
+[dependencies]
+vq-wire = { path = "../wire" }
+vq-content = { path = "../content" }
+vq-fountain = { path = "../fountain" }
+# Profil rapide FF1 (ADR 0012, lot L4, module `ff1`) : en-tête et lecture des charges de blocs,
+# états décodés (crate interne sans E/S ; elle ne dépend pas de vq-rx).
+vq-fast = { path = "../fast" }
+sha2 = "=0.11.0"
+thiserror = "=2.0.21"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+
+[dev-dependencies]
+tempfile = "=3.27.0"
+# Tests du transport FF1 (lot L4) : émetteur réel (FastCarousel, producteur d'états).
+vq-sched = { path = "../sched" }
+
+[lints]
+workspace = true

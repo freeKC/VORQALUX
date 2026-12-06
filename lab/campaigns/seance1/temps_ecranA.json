@@ -1,0 +1,83 @@
+{
+ "format": "vqlab-campaign-1",
+ "name": "s1-temps-ecranA",
+ "seed": 2026120513,
+ "notes": "Séance 1, question (c) temps, écran A (portable 3200×2000, 120 Hz, dalle large gamut). Échelons temporels de 16 px (tenues 1, 2, 4 : réponse de la dalle, bandes de mélange, temps de lecture de l'obturateur mesuré par les règles, step_rows.csv) puis binaire 6 px (résolu sans erreur spatiale en 1080p) aux tenues 2, 3, 4, 5, 6, 8, 12 : fraction d'états captés proprement et rangées propres selon la cadence d'états, à 30 et 60 i/s et plusieurs poses, à confronter aux prédictions de RESONANCE.md (lab/tools/seance1/predict_temps.py). Sur l'écran A (120 Hz, rapport rationnel avec 30/60 i/s), filmer avec une durée d'image désaccordée (frame_duration_ns) pour balayer la phase ; l'écran B (74,97 Hz) la balaye de lui-même. Les tenues diffèrent d'une condition à l'autre : cette campagne n'est PAS une comparaison de modulations. Aucune mesure n'a encore été faite avec cette campagne.",
+ "display": {
+  "width": 3200,
+  "height": 2000,
+  "refresh_hz": 120.0
+ },
+ "conditions": [
+  {
+   "label": "echelon-h1",
+   "modulation": "temporal_step",
+   "cell_px": 16,
+   "hold": 1,
+   "duration_s": 0.4958
+  },
+  {
+   "label": "echelon-h2",
+   "modulation": "temporal_step",
+   "cell_px": 16,
+   "hold": 2,
+   "duration_s": 0.4917
+  },
+  {
+   "label": "echelon-h4",
+   "modulation": "temporal_step",
+   "cell_px": 16,
+   "hold": 4,
+   "duration_s": 0.4833
+  },
+  {
+   "label": "bin-c6-h2",
+   "modulation": "binary",
+   "cell_px": 6,
+   "hold": 2,
+   "duration_s": 1.1917
+  },
+  {
+   "label": "bin-c6-h3",
+   "modulation": "binary",
+   "cell_px": 6,
+   "hold": 3,
+   "duration_s": 1.1875
+  },
+  {
+   "label": "bin-c6-h4",
+   "modulation": "binary",
+   "cell_px": 6,
+   "hold": 4,
+   "duration_s": 1.1833
+  },
+  {
+   "label": "bin-c6-h5",
+   "modulation": "binary",
+   "cell_px": 6,
+   "hold": 5,
+   "duration_s": 1.1875
+  },
+  {
+   "label": "bin-c6-h6",
+   "modulation": "binary",
+   "cell_px": 6,
+   "hold": 6,
+   "duration_s": 1.175
+  },
+  {
+   "label": "bin-c6-h8",
+   "modulation": "binary",
+   "cell_px": 6,
+   "hold": 8,
+   "duration_s": 1.1667
+  },
+  {
+   "label": "bin-c6-h12",
+   "modulation": "binary",
+   "cell_px": 6,
+   "hold": 12,
+   "duration_s": 1.15
+  }
+ ]
+}

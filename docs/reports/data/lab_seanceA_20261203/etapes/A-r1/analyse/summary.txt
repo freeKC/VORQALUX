@@ -1,0 +1,24 @@
+VORQALUX Optical Lab — vqlab 0.1.0 — campagne « s1-profil-rapide-ecranA »
+écran 3200×2000 à 120.000 Hz ; étiquette 0C026AF0 ; recalage Pilots ; égalisation local ; pureté ≥ 0.95 ; fenêtre 0.00
+images : 932 analysées, 133 verrouillées, 114 identifiées ; pertes déclarées 0 ; durée 31.03 s
+conditions absentes de ce jeu : bin-c2-h6, bin-c3-h8
+AVERTISSEMENTS :
+  - jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL
+  - 26 image(s) écartée(s) : recalage incohérent (résidu des marqueurs > 12 px écran, faux marqueur probable ; un marqueur hors champ ?) — vérifier le cadrage
+  - 2 image(s) verrouillée(s) sur 3 marqueurs seulement (colonne markers de frames.csv ≠ 15) : marqueur hors champ ou masqué — cadrage à revoir
+  - bin-c2-h8 : 20 état(s) prolongé(s) sur 483 selon le journal de l'émetteur (durée × 1.0052)
+  - bin-c2-h6 : 5 état(s) prolongé(s) sur 160 selon le journal de l'émetteur (durée × 1.0052)
+  - bin-c3-h8 : 2 état(s) prolongé(s) sur 45 selon le journal de l'émetteur (durée × 1.0056)
+
+[0] aplats-9 — flat (démodulateur flat) c=16 px, L=9, Luma, tenue 8, 15.00 états/s
+    images 4 ; observations 4 ; tours 1 ; états affichés 2 / vus 2 / propres 2 (100.0 %) ; rangées propres 99.5 %
+    durée 0.133 s (nominale 0.133 s, observée 0.133 s) ; journal émetteur × 1.0000
+    étalonnage : {"kind":"flat","levels":[{"code":0,"frames":0,"level":0,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null},{"code":99,"frames":0,"level":1,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null},{"code":137,"frames":0,"level":2,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null},{"code":165,"frames":0,"level":3,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null},{"code":188,"frames":2,"level":4,"mean":167.16444059782108,"noise_std":3.276048115986925,"std_total":6.639726185157336,"temporal_std_of_bin_means":0.1775512018878073,"uniformity_min_over_max":0.8741595614475018},{"code":207,"frames":2,"level":5,"mean":178.90489319370784,"noise_std":3.284924858375345,"std_total":6.681950304350198,"temporal_std_of_bin_means":0.16936050258983384,"uniformity_min_over_max":0.8780467216924365},{"code":225,"frames":0,"level":6,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null},{"code":240,"frames":0,"level":7,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null},{"code":255,"frames":0,"level":8,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null}]}
+    niveaux discernables (3σ) : 1.6
+
+[1] bin-c2-h8 — binary (démodulateur binary) c=2 px, L=2, Luma, tenue 8, 15.00 états/s
+    images 110 ; observations 110 ; tours 1 ; états affichés 67 / vus 64 / propres 36 (53.7 %) ; rangées propres 97.4 %
+    durée 4.490 s (nominale 4.467 s, observée 4.533 s) ; journal émetteur × 1.0052
+    SER 1.622e-1 ; BER 1.622e-1 ; I = 0.434 bit/symbole (plug-in 0.434) ; niveaux discernables 1.4 ; recalage score 0.75, décalage 4.09 px
+    brut_affiche 2018.7 Kio/s ; brut_recu_correct 1601.7 Kio/s ; information 816.6 Kio/s
+    non codé : corrige et utile_final sans objet ; états nouveaux 64 ; doublons 46

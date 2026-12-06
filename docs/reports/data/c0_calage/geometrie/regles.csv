@@ -1,0 +1,8 @@
+regle,grandeur,valeur,rafale_limitante,echelle_cadrage_eq4K,echelle_cadrage_admise_CALCUL,echelle_debut_rafale_admise_min,rafale_limitante_debut
+main,marge du carré noir exigée 0 px éq. 4K,0.9794,F-r6,1.0252,1.0041,1.0371,A-d6
+main,marge du carré noir exigée 10 px éq. 4K,0.9703,F-r6,1.0252,0.9947,1.0275,A-d6
+main,marge du carré noir exigée 20 px éq. 4K,0.9613,F-r6,1.0252,0.9855,1.0179,A-d6
+main,marge du carré noir exigée 40 px éq. 4K,0.9431,F-r6,1.0252,0.9669,0.9987,A-d6
+bouge_main,"plus petite étendue d'échelle (moyennes par seconde) d'une rafale à la main, %",0.34,A-m5,,,,
+bouge_main,"plus grande étendue d'échelle (moyennes par seconde) d'une rafale à la main, %",4.85,F-r6,,,,
+bouge_main,"plus petite étendue du centre (max de x, y) d'une rafale à la main, px éq. 4K",27.1,A-m5,,,,

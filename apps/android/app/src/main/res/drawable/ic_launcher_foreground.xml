@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône : quatre marqueurs d'angle et une grille de cellules (motif P0 stylisé). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFE8EEF5" android:pathData="M30,30h12v4h-8v8h-4z" />
+    <path android:fillColor="#FFE8EEF5" android:pathData="M78,30h-12v4h8v8h4z" />
+    <path android:fillColor="#FFE8EEF5" android:pathData="M78,78h-12v-4h8v-8h4z" />
+    <path android:fillColor="#FFE8EEF5" android:pathData="M30,78h12v-4h-8v-8h-4z" />
+    <path android:fillColor="#FF7CC4FF" android:pathData="M44,44h8v8h-8z M56,44h8v8h-8z M44,56h8v8h-8z" />
+    <path android:fillColor="#FF3D7FB8" android:pathData="M56,56h8v8h-8z" />
+</vector>

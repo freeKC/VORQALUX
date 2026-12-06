@@ -1,0 +1,416 @@
+{
+  "selftest": {
+    "captures": [
+      {
+        "capture_ms": 83.60929999999999,
+        "cond": 1,
+        "held_presents": 4,
+        "index": 0,
+        "label": "bin-c1",
+        "pass": true,
+        "pixels": {
+          "compared_pixels": 6400000,
+          "first_diffs": [],
+          "height": 2000,
+          "max_abs_diff": 0,
+          "mismatches": 0,
+          "width": 3200
+        },
+        "present": 185,
+        "saved_png": null,
+        "seq": 15,
+        "state": 0,
+        "target_cond": 1
+      },
+      {
+        "capture_ms": 58.5653,
+        "cond": 4,
+        "held_presents": 4,
+        "index": 1,
+        "label": "pam4-c2",
+        "pass": true,
+        "pixels": {
+          "compared_pixels": 6400000,
+          "first_diffs": [],
+          "height": 2000,
+          "max_abs_diff": 0,
+          "mismatches": 0,
+          "width": 3200
+        },
+        "present": 229,
+        "saved_png": null,
+        "seq": 18,
+        "state": 0,
+        "target_cond": 4
+      },
+      {
+        "capture_ms": 80.71209999999999,
+        "cond": 11,
+        "held_presents": 4,
+        "index": 2,
+        "label": "p1d3-c1",
+        "pass": true,
+        "pixels": {
+          "compared_pixels": 6400000,
+          "first_diffs": [],
+          "height": 2000,
+          "max_abs_diff": 0,
+          "mismatches": 0,
+          "width": 3200
+        },
+        "present": 271,
+        "saved_png": null,
+        "seq": 21,
+        "state": 0,
+        "target_cond": 11
+      },
+      {
+        "capture_ms": 64.2231,
+        "cond": 15,
+        "held_presents": 4,
+        "index": 3,
+        "label": "bin-c2-rs",
+        "pass": true,
+        "pixels": {
+          "compared_pixels": 6400000,
+          "first_diffs": [],
+          "height": 2000,
+          "max_abs_diff": 0,
+          "mismatches": 0,
+          "width": 3200
+        },
+        "present": 315,
+        "saved_png": null,
+        "seq": 24,
+        "state": 0,
+        "target_cond": 15
+      },
+      {
+        "capture_ms": 70.588,
+        "cond": 27,
+        "held_presents": 4,
+        "index": 4,
+        "label": "mix1248-prop-rs",
+        "pass": true,
+        "pixels": {
+          "compared_pixels": 6400000,
+          "first_diffs": [],
+          "height": 2000,
+          "max_abs_diff": 0,
+          "mismatches": 0,
+          "width": 3200
+        },
+        "present": 357,
+        "saved_png": null,
+        "seq": 27,
+        "state": 0,
+        "target_cond": 27
+      }
+    ],
+    "display": {
+      "adapter_pci": [
+        32902,
+        42888
+      ],
+      "bits_per_channel": 10,
+      "friendly_name": "",
+      "gdi_name": "\\\\.\\DISPLAY1",
+      "hdr_enabled": true,
+      "hdr_supported": true,
+      "height": 2000,
+      "index": 1,
+      "primary": true,
+      "refresh_hz_exact": 119.99988141542548,
+      "refresh_hz_winit": 120.0,
+      "scale_factor": 2.0,
+      "signal_vsync_hz": 119.99988141542548,
+      "wide_color_enforced": false,
+      "width": 3200,
+      "x": 0,
+      "y": 0
+    },
+    "error": null,
+    "pass": true
+  },
+  "summary": {
+    "acquire_failures": 0,
+    "campaign": "s1-modulations-ecranA (D:/dev/VORQALUX/work/lab/seance1-20261203/tools-1f871d2/lab/campaigns/seance1/modulations_ecranA.json)",
+    "campaign_tag": "228794F4",
+    "conditions": [
+      {
+        "cond": 1,
+        "hold": 8,
+        "kind": "Gray",
+        "label": "bin-c1",
+        "missed_refreshes_est": 4,
+        "render_ms": {
+          "count": 6,
+          "max_ms": 25.7201,
+          "mean_ms": 18.557016666666666,
+          "min_ms": 9.5257,
+          "p50_ms": 13.175,
+          "p95_ms": 25.7201,
+          "p999_ms": 25.7201,
+          "p99_ms": 25.7201
+        },
+        "states_prolonged": 2,
+        "states_shown": 6,
+        "underflow_presents": 0,
+        "upload_ms": {
+          "count": 6,
+          "max_ms": 2.9065,
+          "mean_ms": 1.1902666666666666,
+          "min_ms": 0.4054,
+          "p50_ms": 0.775,
+          "p95_ms": 2.9065,
+          "p999_ms": 2.9065,
+          "p99_ms": 2.9065
+        }
+      },
+      {
+        "cond": 4,
+        "hold": 8,
+        "kind": "Gray",
+        "label": "pam4-c2",
+        "missed_refreshes_est": 3,
+        "render_ms": {
+          "count": 6,
+          "max_ms": 16.982400000000002,
+          "mean_ms": 11.466033333333334,
+          "min_ms": 6.8651,
+          "p50_ms": 12.075000000000001,
+          "p95_ms": 16.975,
+          "p999_ms": 16.975,
+          "p99_ms": 16.975
+        },
+        "states_prolonged": 1,
+        "states_shown": 6,
+        "underflow_presents": 0,
+        "upload_ms": {
+          "count": 6,
+          "max_ms": 0.8497,
+          "mean_ms": 0.6940166666666667,
+          "min_ms": 0.5028,
+          "p50_ms": 0.7250000000000001,
+          "p95_ms": 0.8250000000000001,
+          "p999_ms": 0.8250000000000001,
+          "p99_ms": 0.8250000000000001
+        }
+      },
+      {
+        "cond": 11,
+        "hold": 8,
+        "kind": "Gray",
+        "label": "p1d3-c1",
+        "missed_refreshes_est": 4,
+        "render_ms": {
+          "count": 6,
+          "max_ms": 17.6129,
+          "mean_ms": 14.607566666666665,
+          "min_ms": 11.8045,
+          "p50_ms": 12.475000000000001,
+          "p95_ms": 17.6129,
+          "p999_ms": 17.6129,
+          "p99_ms": 17.6129
+        },
+        "states_prolonged": 3,
+        "states_shown": 6,
+        "underflow_presents": 0,
+        "upload_ms": {
+          "count": 6,
+          "max_ms": 1.4499,
+          "mean_ms": 0.75975,
+          "min_ms": 0.5527000000000001,
+          "p50_ms": 0.625,
+          "p95_ms": 1.425,
+          "p999_ms": 1.425,
+          "p99_ms": 1.425
+        }
+      },
+      {
+        "cond": 15,
+        "hold": 8,
+        "kind": "Gray",
+        "label": "bin-c2-rs",
+        "missed_refreshes_est": 3,
+        "render_ms": {
+          "count": 6,
+          "max_ms": 13.0726,
+          "mean_ms": 11.416516666666666,
+          "min_ms": 10.224499999999999,
+          "p50_ms": 11.175,
+          "p95_ms": 13.0726,
+          "p999_ms": 13.0726,
+          "p99_ms": 13.0726
+        },
+        "states_prolonged": 3,
+        "states_shown": 6,
+        "underflow_presents": 0,
+        "upload_ms": {
+          "count": 6,
+          "max_ms": 0.7876,
+          "mean_ms": 0.7150833333333334,
+          "min_ms": 0.6003000000000001,
+          "p50_ms": 0.7250000000000001,
+          "p95_ms": 0.775,
+          "p999_ms": 0.775,
+          "p99_ms": 0.775
+        }
+      },
+      {
+        "cond": 27,
+        "hold": 8,
+        "kind": "Gray",
+        "label": "mix1248-prop-rs",
+        "missed_refreshes_est": 2,
+        "render_ms": {
+          "count": 4,
+          "max_ms": 17.4198,
+          "mean_ms": 16.31185,
+          "min_ms": 14.9625,
+          "p50_ms": 16.175,
+          "p95_ms": 17.4198,
+          "p999_ms": 17.4198,
+          "p99_ms": 17.4198
+        },
+        "states_prolonged": 1,
+        "states_shown": 4,
+        "underflow_presents": 0,
+        "upload_ms": {
+          "count": 4,
+          "max_ms": 0.804,
+          "mean_ms": 0.68315,
+          "min_ms": 0.4489,
+          "p50_ms": 0.675,
+          "p95_ms": 0.804,
+          "p999_ms": 0.804,
+          "p99_ms": 0.804
+        }
+      }
+    ],
+    "cpu_s": 3.921875,
+    "display": "1 : \\\\.\\DISPLAY1 — 3200×2000 px physiques, 120,000 Hz, échelle Windows 200 %, principal",
+    "dxgi": {
+      "failed_reads": 1,
+      "first": {
+        "present_count": 60,
+        "present_refresh_count": 17641789,
+        "sync_qpc": 1470380655933,
+        "sync_refresh_count": 17641789
+      },
+      "glitches": 14,
+      "last": {
+        "present_count": 376,
+        "present_refresh_count": 17642121,
+        "sync_qpc": 1470408322597,
+        "sync_refresh_count": 17642121
+      },
+      "last_error": "0x887A000B",
+      "missed_refreshes_dxgi": 16,
+      "presents_elapsed": 316,
+      "refreshes_elapsed": 332,
+      "valid_reads": 317
+    },
+    "elapsed_s": 3.3208083,
+    "error": null,
+    "frozen_presents": 96,
+    "gpu": {
+      "adapter": "Intel(R) UHD Graphics",
+      "adapter_drives_output": true,
+      "backend": "Dx12",
+      "color_space": "Srgb",
+      "device_type": "IntegratedGpu",
+      "frame_latency": 1,
+      "hdr_active": true,
+      "present_mode": "Fifo",
+      "surface_format": "Bgra8Unorm",
+      "surface_size": [
+        3200,
+        2000
+      ],
+      "swap_chain_stats": true
+    },
+    "intervals": {
+      "count": 317,
+      "max_ms": 25.046200000000002,
+      "mean_ms": 8.754364353312297,
+      "min_ms": 6.4351,
+      "p50_ms": 8.325000000000001,
+      "p95_ms": 9.825000000000001,
+      "p999_ms": 25.025000000000002,
+      "p99_ms": 16.725
+    },
+    "jobs": 4,
+    "late_presents": 14,
+    "lead_in_late_presents": 4,
+    "lead_in_presents": 60,
+    "log_lines": null,
+    "measured_hz_mean": 114.22873890571391,
+    "min_ready_at_switch": 6,
+    "missed_refreshes_est": 16,
+    "nominal_hz": 120.0,
+    "play_list": [
+      {
+        "cond": 1,
+        "states": 3
+      },
+      {
+        "cond": 4,
+        "states": 3
+      },
+      {
+        "cond": 11,
+        "states": 3
+      },
+      {
+        "cond": 15,
+        "states": 3
+      },
+      {
+        "cond": 27,
+        "states": 3
+      }
+    ],
+    "presents": 377,
+    "refresh_hz_used": 120.0,
+    "render_ms": {
+      "count": 28,
+      "max_ms": 25.7201,
+      "mean_ms": 14.340364285714283,
+      "min_ms": 6.8651,
+      "p50_ms": 12.175,
+      "p95_ms": 25.575000000000003,
+      "p999_ms": 25.7201,
+      "p99_ms": 25.7201
+    },
+    "render_threads": 30,
+    "screen": [
+      3200,
+      2000
+    ],
+    "skipped_states": 0,
+    "slots": 10,
+    "states_prolonged": 10,
+    "states_shown": 28,
+    "stopped_by": "Échap / arrêt demandé",
+    "thread_priority_raised": true,
+    "tours_completed": 1,
+    "underflow_presents": 0,
+    "upload_ms": {
+      "count": 28,
+      "max_ms": 2.9065,
+      "mean_ms": 0.8174035714285716,
+      "min_ms": 0.4054,
+      "p50_ms": 0.7250000000000001,
+      "p95_ms": 1.625,
+      "p999_ms": 2.9065,
+      "p99_ms": 2.9065
+    },
+    "warnings": [
+      "HDR actif sur cet écran : Windows convertit l'image SDR (niveau de blanc SDR), les niveaux lumineux émis ne sont pas les octets sRGB affichés. Désactivez le HDR pour une photométrie interprétable.",
+      "Réglage VRR de Windows non défini : fréquence variable non vérifiée.",
+      "DXGI signale une sortie HDR pour la chaîne d'échange."
+    ],
+    "windowed": false
+  }
+}

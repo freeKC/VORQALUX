@@ -1,0 +1,15 @@
+Pièces de la correction du rapport LAB_seance1_premier_contact.md (relectures adverses du 2026-12-03).
+Toutes portent sur le jeu partiel A-d1-partiel (352 images) ; aucune n'est une nouvelle mesure.
+
+cv_codes.txt        Validation croisée à deux plis par parité d'état (amendement 4), calculée par
+                    multirecepteurs.soft_points (outil figé 1f871d2) et par une réécriture
+                    indépendante, à partir de codes/codes_states.csv (3 Mo, dossier de séance
+                    seulement). Lignes « cv_star » (code unique) et « cv_class » (par classe).
+txlog_par_tour.txt  Rapport durée réelle / nominale par condition et par tour, tiré du journal de
+                    l'émetteur ; montre l'état tronqué en fin d'émission (tour 2, cond 6, état 4).
+tx_log_etats.jsonl  Lignes « state » du journal de l'émetteur de A-d1 (398 états).
+verif.py, verif.txt Vérifications indépendantes (journal, conditions.csv, best.csv, stages.csv,
+                    résidu du réglage, images non identifiées, débit de rapatriement d'après les
+                    horodatages des fichiers).
+calc.py, calc.txt   Chiffres dérivés cités par le rapport : PAM8 sans l'état tronqué, CRC déduit,
+                    validation croisée de bin-c3-rs, comparaisons RS dur au critère de l'amendement 3.

@@ -1,0 +1,5 @@
+capture,code_affiche,fast_decode_etats,rejeu_etats,etats_communs,etats_differents,fast_decode_blocs,fast_decode_perdus,rejeu_coset_blocs,rejeu_coset_perdus,ecart_perdus,verdict_json_identiques,verdict_json_compares,fast_decode_neq_blocs,fast_decode_neq_perdus,rejeu_egaliseur_blocs,rejeu_egaliseur_perdus,neq_etats_communs,neq_etats_differents,neq_perdus_communs,rejeu_eq_perdus_communs,neq_etats_hors_rejeu,neq_perdus_hors_rejeu
+F-r6,3,614,614,614,0,36226,652,36226,652,0,614,614,36226,649,36108,531,612,0,531,531,2,118
+F-t3,0,621,621,621,0,36018,52,36018,52,0,621,621,36018,0,36018,0,621,0,0,0,0,0
+F-z3,0,466,466,466,0,27028,3,27028,3,0,466,466,27028,0,27028,0,466,0,0,0,0,0
+F-z3b,0,466,466,466,0,27028,0,27028,0,0,466,466,27028,0,27028,0,466,0,0,0,0,0

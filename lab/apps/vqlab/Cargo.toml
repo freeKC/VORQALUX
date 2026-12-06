@@ -1,0 +1,19 @@
+[package]
+name = "vqlab"
+license = "Apache-2.0"
+description = "VORQALUX Optical Lab : outil en ligne de commande (validate, vectors, render, bench-render, simulate, analyze)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# clap 4.5.42 (+ clap_builder, clap_derive, clap_lex, anstyle, heck) : MIT OR Apache-2.0, mêmes
+# versions et fonctions que `apps/cli` du workspace racine (couleur et suggestions désactivées).
+[dependencies]
+vq-lab-core = { path = "../../crates/vq-lab-core" }
+clap = { version = "=4.5.42", default-features = false, features = ["std", "help", "usage", "error-context", "derive"] }
+serde_json = "=1.0.154"
+rayon = "=1.12.0"
+
+[lints]
+workspace = true

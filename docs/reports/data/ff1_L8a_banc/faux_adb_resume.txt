@@ -1,0 +1,20 @@
+--- résumé (TEST sur l'appareil ; images SIMULÉES de l'extrait ; sans caméra en marche) ---
+stages c0     coeurs [] : marqueurs p50 35.5 / p95 47.9 ms ; front p50 178.1 / p95 250.3 ms ; push p50 180.1 ms ; LDPC/état p50 26.0 ms ; étalonnage p50 19.4 ms ; cœurs à 30 i/s et 15 états/s : 5.104 ; empreinte febaae7c402fef37
+ldpc c0     code 0 seuil  1 fil(s), plafond 50 : 12.482 Mbit/s, 11.496 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c0     code 0 seuil  2 fil(s), plafond 50 : 25.987 Mbit/s, 23.935 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c0     code 0 +1dB   1 fil(s), plafond 50 : 42.662 Mbit/s, 39.292 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c0     code 0 +1dB   2 fil(s), plafond 50 : 81.731 Mbit/s, 75.275 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c0     code 1 seuil  1 fil(s), plafond 50 : 7.995 Mbit/s, 7.308 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c0     code 1 seuil  2 fil(s), plafond 50 : 15.94 Mbit/s, 14.57 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c0     code 1 +1dB   1 fil(s), plafond 50 : 31.761 Mbit/s, 29.031 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c0     code 1 +1dB   2 fil(s), plafond 50 : 63.75 Mbit/s, 58.271 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c0     code 2 seuil  1 fil(s), plafond 50 : 10.076 Mbit/s, 9.284 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c0     code 2 seuil  2 fil(s), plafond 50 : 18.797 Mbit/s, 17.32 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c0     code 2 +1dB   1 fil(s), plafond 50 : 36.114 Mbit/s, 33.276 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c0     code 2 +1dB   2 fil(s), plafond 50 : 70.407 Mbit/s, 64.874 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c0     code 3 seuil  1 fil(s), plafond 50 : 10.758 Mbit/s, 9.816 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c0     code 3 seuil  2 fil(s), plafond 50 : 20.461 Mbit/s, 18.669 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c0     code 3 +1dB   1 fil(s), plafond 50 : 35.015 Mbit/s, 31.949 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ldpc c0     code 3 +1dB   2 fil(s), plafond 50 : 73.563 Mbit/s, 67.121 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ingest c0     : 100831 symboles/s (285.6 états/s), besoin 5295 à 15 états/s ; SHA-256 identique True
+empreintes LDPC différentes du PC : 0

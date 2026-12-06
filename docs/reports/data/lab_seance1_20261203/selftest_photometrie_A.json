@@ -1,0 +1,306 @@
+{
+  "selftest": {
+    "captures": [
+      {
+        "capture_ms": 86.988,
+        "cond": 0,
+        "held_presents": 4,
+        "index": 0,
+        "label": "aplats-33-srgb",
+        "pass": true,
+        "pixels": {
+          "compared_pixels": 6400000,
+          "first_diffs": [],
+          "height": 2000,
+          "max_abs_diff": 0,
+          "mismatches": 0,
+          "width": 3200
+        },
+        "present": 173,
+        "saved_png": null,
+        "seq": 9,
+        "state": 0,
+        "target_cond": 0
+      },
+      {
+        "capture_ms": 65.51079999999999,
+        "cond": 2,
+        "held_presents": 4,
+        "index": 1,
+        "label": "aplats-9-r",
+        "pass": true,
+        "pixels": {
+          "compared_pixels": 6400000,
+          "first_diffs": [],
+          "height": 2000,
+          "max_abs_diff": 0,
+          "mismatches": 0,
+          "width": 3200
+        },
+        "present": 230,
+        "saved_png": null,
+        "seq": 12,
+        "state": 0,
+        "target_cond": 2
+      },
+      {
+        "capture_ms": 61.2376,
+        "cond": 7,
+        "held_presents": 4,
+        "index": 2,
+        "label": "pam16-c8",
+        "pass": true,
+        "pixels": {
+          "compared_pixels": 6400000,
+          "first_diffs": [],
+          "height": 2000,
+          "max_abs_diff": 0,
+          "mismatches": 0,
+          "width": 3200
+        },
+        "present": 285,
+        "saved_png": null,
+        "seq": 15,
+        "state": 0,
+        "target_cond": 7
+      }
+    ],
+    "display": {
+      "adapter_pci": [
+        32902,
+        42888
+      ],
+      "bits_per_channel": 10,
+      "friendly_name": "",
+      "gdi_name": "\\\\.\\DISPLAY1",
+      "hdr_enabled": true,
+      "hdr_supported": true,
+      "height": 2000,
+      "index": 1,
+      "primary": true,
+      "refresh_hz_exact": 119.99988141542548,
+      "refresh_hz_winit": 120.0,
+      "scale_factor": 2.0,
+      "signal_vsync_hz": 119.99988141542548,
+      "wide_color_enforced": false,
+      "width": 3200,
+      "x": 0,
+      "y": 0
+    },
+    "error": null,
+    "pass": true
+  },
+  "summary": {
+    "acquire_failures": 0,
+    "campaign": "s1-photometrie-ecranA (D:/dev/VORQALUX/work/lab/seance1-20261203/tools-1f871d2/lab/campaigns/seance1/photometrie_ecranA.json)",
+    "campaign_tag": "C89C50E9",
+    "conditions": [
+      {
+        "cond": 0,
+        "hold": 12,
+        "kind": "Gray",
+        "label": "aplats-33-srgb",
+        "missed_refreshes_est": 3,
+        "render_ms": {
+          "count": 6,
+          "max_ms": 8.8016,
+          "mean_ms": 6.841550000000001,
+          "min_ms": 3.7965,
+          "p50_ms": 6.575,
+          "p95_ms": 8.8016,
+          "p999_ms": 8.8016,
+          "p99_ms": 8.8016
+        },
+        "states_prolonged": 3,
+        "states_shown": 6,
+        "underflow_presents": 0,
+        "upload_ms": {
+          "count": 6,
+          "max_ms": 1.3500999999999999,
+          "mean_ms": 1.0064,
+          "min_ms": 0.7046,
+          "p50_ms": 0.925,
+          "p95_ms": 1.3500999999999999,
+          "p999_ms": 1.3500999999999999,
+          "p99_ms": 1.3500999999999999
+        }
+      },
+      {
+        "cond": 2,
+        "hold": 12,
+        "kind": "Color",
+        "label": "aplats-9-r",
+        "missed_refreshes_est": 3,
+        "render_ms": {
+          "count": 6,
+          "max_ms": 15.0964,
+          "mean_ms": 11.540833333333333,
+          "min_ms": 4.7382,
+          "p50_ms": 11.375,
+          "p95_ms": 15.075000000000001,
+          "p999_ms": 15.075000000000001,
+          "p99_ms": 15.075000000000001
+        },
+        "states_prolonged": 2,
+        "states_shown": 6,
+        "underflow_presents": 0,
+        "upload_ms": {
+          "count": 6,
+          "max_ms": 88.74849999999999,
+          "mean_ms": 17.69785,
+          "min_ms": 2.7432,
+          "p50_ms": 2.975,
+          "p95_ms": 88.72500000000001,
+          "p999_ms": 88.72500000000001,
+          "p99_ms": 88.72500000000001
+        }
+      },
+      {
+        "cond": 7,
+        "hold": 12,
+        "kind": "Gray",
+        "label": "pam16-c8",
+        "missed_refreshes_est": 3,
+        "render_ms": {
+          "count": 4,
+          "max_ms": 6.411499999999999,
+          "mean_ms": 5.05325,
+          "min_ms": 3.6218,
+          "p50_ms": 4.875,
+          "p95_ms": 6.411499999999999,
+          "p999_ms": 6.411499999999999,
+          "p99_ms": 6.411499999999999
+        },
+        "states_prolonged": 2,
+        "states_shown": 4,
+        "underflow_presents": 0,
+        "upload_ms": {
+          "count": 4,
+          "max_ms": 1.1369,
+          "mean_ms": 0.7740749999999998,
+          "min_ms": 0.5626,
+          "p50_ms": 0.5750000000000001,
+          "p95_ms": 1.125,
+          "p999_ms": 1.125,
+          "p99_ms": 1.125
+        }
+      }
+    ],
+    "cpu_s": 1.203125,
+    "display": "1 : \\\\.\\DISPLAY1 — 3200×2000 px physiques, 120,000 Hz, échelle Windows 200 %, principal",
+    "dxgi": {
+      "failed_reads": 1,
+      "first": {
+        "present_count": 60,
+        "present_refresh_count": 17642892,
+        "sync_qpc": 1470472572998,
+        "sync_refresh_count": 17642892
+      },
+      "glitches": 9,
+      "last": {
+        "present_count": 301,
+        "present_refresh_count": 17643142,
+        "sync_qpc": 1470493406327,
+        "sync_refresh_count": 17643142
+      },
+      "last_error": "0x887A000B",
+      "missed_refreshes_dxgi": 9,
+      "presents_elapsed": 241,
+      "refreshes_elapsed": 250,
+      "valid_reads": 242
+    },
+    "elapsed_s": 2.6309346,
+    "error": null,
+    "frozen_presents": 58,
+    "gpu": {
+      "adapter": "Intel(R) UHD Graphics",
+      "adapter_drives_output": true,
+      "backend": "Dx12",
+      "color_space": "Srgb",
+      "device_type": "IntegratedGpu",
+      "frame_latency": 1,
+      "hdr_active": true,
+      "present_mode": "Fifo",
+      "surface_format": "Bgra8Unorm",
+      "surface_size": [
+        3200,
+        2000
+      ],
+      "swap_chain_stats": true
+    },
+    "intervals": {
+      "count": 242,
+      "max_ms": 17.5294,
+      "mean_ms": 8.645406198347109,
+      "min_ms": 7.3482,
+      "p50_ms": 8.325000000000001,
+      "p95_ms": 8.925,
+      "p999_ms": 17.525000000000002,
+      "p99_ms": 16.925
+    },
+    "jobs": 4,
+    "late_presents": 9,
+    "lead_in_late_presents": 5,
+    "lead_in_presents": 60,
+    "log_lines": null,
+    "measured_hz_mean": 115.66836503196198,
+    "min_ready_at_switch": 6,
+    "missed_refreshes_est": 9,
+    "nominal_hz": 120.0,
+    "play_list": [
+      {
+        "cond": 0,
+        "states": 3
+      },
+      {
+        "cond": 2,
+        "states": 3
+      },
+      {
+        "cond": 7,
+        "states": 3
+      }
+    ],
+    "presents": 302,
+    "refresh_hz_used": 120.0,
+    "render_ms": {
+      "count": 16,
+      "max_ms": 15.0964,
+      "mean_ms": 8.15670625,
+      "min_ms": 3.6218,
+      "p50_ms": 6.575,
+      "p95_ms": 15.075000000000001,
+      "p999_ms": 15.075000000000001,
+      "p99_ms": 15.075000000000001
+    },
+    "render_threads": 30,
+    "screen": [
+      3200,
+      2000
+    ],
+    "skipped_states": 0,
+    "slots": 10,
+    "states_prolonged": 7,
+    "states_shown": 16,
+    "stopped_by": "Échap / arrêt demandé",
+    "thread_priority_raised": true,
+    "tours_completed": 1,
+    "underflow_presents": 0,
+    "upload_ms": {
+      "count": 16,
+      "max_ms": 88.74849999999999,
+      "mean_ms": 7.207612499999999,
+      "min_ms": 0.5626,
+      "p50_ms": 1.125,
+      "p95_ms": 88.72500000000001,
+      "p999_ms": 88.72500000000001,
+      "p99_ms": 88.72500000000001
+    },
+    "warnings": [
+      "HDR actif sur cet écran : Windows convertit l'image SDR (niveau de blanc SDR), les niveaux lumineux émis ne sont pas les octets sRGB affichés. Désactivez le HDR pour une photométrie interprétable.",
+      "Réglage VRR de Windows non défini : fréquence variable non vérifiée.",
+      "DXGI signale une sortie HDR pour la chaîne d'échange."
+    ],
+    "windowed": false
+  }
+}

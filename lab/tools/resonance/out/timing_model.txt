@@ -1,0 +1,102 @@
+# Modèle temporel écran → caméra (CALCULÉ ; paramètres SUPPOSÉS signalés)
+
+## 1. Essai 2 : 30 i/s, pose 19,99 ms (MESURÉ), détails 50 ms, B 100 ms
+
+### 1.1 Poses strictement propres (α_max = 0), transition instantanée, une rangée
+  τ = 0.0 ms : phases où un état de détail n'a AUCUNE pose propre =  20.0 % ; états captés (moyenne sur φ) =  90.0 % ; poses propres =  60.0 %
+  τ = 1.0 ms : phases où un état de détail n'a AUCUNE pose propre =  26.0 % ; états captés (moyenne sur φ) =  87.0 % ; poses propres =  58.0 %
+  τ = 2.0 ms : phases où un état de détail n'a AUCUNE pose propre =  32.0 % ; états captés (moyenne sur φ) =  84.0 % ; poses propres =  56.0 %
+  τ = 4.0 ms : phases où un état de détail n'a AUCUNE pose propre =  44.0 % ; états captés (moyenne sur φ) =  78.0 % ; poses propres =  52.0 %
+  τ = 4.5 ms : phases où un état de détail n'a AUCUNE pose propre =  47.0 % ; états captés (moyenne sur φ) =  76.5 % ; poses propres =  51.0 %
+  τ = 6.0 ms : phases où un état de détail n'a AUCUNE pose propre =  56.0 % ; états captés (moyenne sur φ) =  72.0 % ; poses propres =  48.0 %
+  Lecture : l'hypothèse « ≈ 47 % des phases » exige une pose effective de ≈ 24,5 ms (E + τ), soit τ ≈ 4,5 ms de réponse de dalle ; avec τ = 0 la part est 20 %.
+
+### 1.2 Poses mixtes tolérées (α_max), une rangée, τ = 0
+  α_max | phases avec état de détail perdu | pertes par capture détail (moy. φ) | largeur des phases à état perdu
+  0.000 |  20.0 % |  40.0 % | 3.33 ms sur une période de phase de 16.67 ms
+  0.050 |   8.0 % |  36.0 % | 1.33 ms sur une période de phase de 16.67 ms
+  0.080 |   0.7 % |  33.6 % | 0.11 ms sur une période de phase de 16.67 ms
+  0.084 |   0.0 % |  33.3 % | 0.00 ms sur une période de phase de 16.67 ms
+  0.100 |   0.0 % |  32.0 % | 0.00 ms sur une période de phase de 16.67 ms
+  0.167 |   0.0 % |  26.7 % | 0.00 ms sur une période de phase de 16.67 ms
+  0.200 |   0.0 % |  24.0 % | 0.00 ms sur une période de phase de 16.67 ms
+  0.300 |   0.0 % |  16.0 % | 0.00 ms sur une période de phase de 16.67 ms
+  0.350 |   0.0 % |  12.0 % | 0.00 ms sur une période de phase de 16.67 ms
+  0.400 |   0.0 % |   8.0 % | 0.00 ms sur une période de phase de 16.67 ms
+  0.450 |   0.0 % |   4.0 % | 0.00 ms sur une période de phase de 16.67 ms
+  Lecture : seuil exact α* = (T_c + τ + E − T_s) / (2E) = 0.0831 à τ = 0 (T_c = 33,33 ms, E = 19.99 ms, T_s = 50 ms) : dès α_max ≥ α*, aucun état n'est jamais perdu à 30 i/s / 20 états/s ; avec τ, α*(τ) = (T_c + τ + E − T_s) / (2E) est suffisant (exact à τ = 0, prudent sinon : la rampe de réponse ne contamine qu'en partie) (τ = 2 ms : 0.1331 ; τ = 4,5 ms : 0.1957). 1/6 est suffisant à τ = 0 mais pas le seuil (et ne suffit plus dès τ ≳ 3,3 ms). La seule image « mixte » forte (jusqu'à 50 %) est une capture REDONDANTE d'un état vu deux fois. Les pertes par capture sont quantifiées : 0 ou 1/3.
+
+### 1.3 Signature par voie selon la phase (3 rangées, décalages de rangée SUPPOSÉS)
+  Pour chaque jeu (α_det, α_B, τ, décalages), part des phases φ dans chaque régime (φ balayée sur une période image), et pertes par capture typiques.
+  α_det 0.30 α_B 0.30 τ 0.0 ms rangées +0.0/+0.0/+0.0 ms → calme 52.0 % des phases (B  0.0 %, détail  0.0 %, états perdus 0.0 %); détails seuls 24.0 % des phases (B  0.0 %, détail 33.3 %, états perdus 0.0 %); toutes voies 24.0 % des phases (B 33.3 %, détail 33.3 %, états perdus 0.0 %)
+  α_det 0.30 α_B 0.40 τ 0.0 ms rangées +0.0/-1.0/-2.0 ms → calme 40.0 % des phases (B  0.0 %, détail  0.0 %, états perdus 0.0 %); détails seuls 42.0 % des phases (B  0.0 %, détail 23.8 %, états perdus 0.0 %); toutes voies 18.0 % des phases (B 22.2 %, détail 33.3 %, états perdus 0.0 %)
+  α_det 0.35 α_B 0.40 τ 1.0 ms rangées +0.0/-1.0/-2.0 ms → calme 52.0 % des phases (B  0.0 %, détail  0.0 %, états perdus 0.0 %); détails seuls 30.0 % des phases (B  0.0 %, détail 22.2 %, états perdus 0.0 %); toutes voies 18.0 % des phases (B 22.2 %, détail 29.6 %, états perdus 0.0 %)
+  α_det 0.30 α_B 0.40 τ 2.0 ms rangées +0.0/+1.5/+3.0 ms → calme 34.0 % des phases (B  0.0 %, détail  0.0 %, états perdus 0.0 %); détails seuls 45.0 % des phases (B  0.0 %, détail 21.5 %, états perdus 0.0 %); toutes voies 21.0 % des phases (B 19.0 %, détail 30.2 %, états perdus 0.0 %)
+  α_det 0.20 α_B 0.30 τ 2.0 ms rangées +0.0/-2.0/-4.0 ms → calme  4.0 % des phases (B  0.0 %, détail  0.0 %, états perdus 0.0 %); détails seuls 60.0 % des phases (B  0.0 %, détail 22.2 %, états perdus 0.0 %); toutes voies 36.0 % des phases (B 22.2 %, détail 29.6 %, états perdus 0.0 %)
+
+### 1.4 Carte de phase par rangée : out/timing_phase_map.csv (30 et 60 i/s, détails 50 ms et B 100 ms, E = 5, 10, 20 ms, α_max = 0 et 0,3, trois rangées décalées de 0, −1, −2 ms SUPPOSÉS).
+  30 i/s, détails 20 états/s, E =  5.00 ms, τ = 0, strict : états captés au moins une fois (moy. φ) 100.0 %, pire cas 1 pose(s) propre(s) par état, poses propres  90.0 %, poses propres par état (moy.) 1.35
+  30 i/s, détails 20 états/s, E = 10.00 ms, τ = 0, strict : états captés au moins une fois (moy. φ) 100.0 %, pire cas 1 pose(s) propre(s) par état, poses propres  80.0 %, poses propres par état (moy.) 1.20
+  30 i/s, détails 20 états/s, E = 19.99 ms, τ = 0, strict : états captés au moins une fois (moy. φ)  90.0 %, pire cas 0 pose(s) propre(s) par état, poses propres  60.0 %, poses propres par état (moy.) 0.90
+  60 i/s, détails 20 états/s, E =  5.00 ms, τ = 0, strict : états captés au moins une fois (moy. φ) 100.0 %, pire cas 2 pose(s) propre(s) par état, poses propres  90.0 %, poses propres par état (moy.) 2.70
+  60 i/s, détails 20 états/s, E = 10.00 ms, τ = 0, strict : états captés au moins une fois (moy. φ) 100.0 %, pire cas 2 pose(s) propre(s) par état, poses propres  80.0 %, poses propres par état (moy.) 2.40
+  60 i/s, détails 20 états/s, E = 19.99 ms, τ = 0, strict : états captés au moins une fois (moy. φ) 100.0 %, pire cas 1 pose(s) propre(s) par état, poses propres  60.0 %, poses propres par état (moy.) 1.80
+
+## 2. Cadences sûres : au moins une pose décodable par état QUELLE QUE SOIT la phase
+
+Condition (CALCULÉ) : T_s ≥ n·T_c + τ + E·(1 − 2·α_max) pour n poses garanties. Pose maximale : E_max = (T_s − n·T_c − τ) / (1 − 2·α_max).
+Colonnes : écran, tenue, états/s, caméra, E_max strict (α=0, τ=2 ms SUPPOSÉ) pour 1 et 2 poses garanties ; balayage numérique à E = 5 ms et E = 20 ms : part des phases avec un état perdu.
+  120.000 Hz tenue  1 → 120.00 états/s, 30 i/s : E_max(1)   0.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)   0.0 ms ; phases à état perdu E=5 ms 100.0 %, E=20 ms 100.0 % ; états captés moy.   4.2 % /   0.0 %
+  120.000 Hz tenue  1 → 120.00 états/s, 60 i/s : E_max(1)   0.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)   0.0 ms ; phases à état perdu E=5 ms 100.0 %, E=20 ms 100.0 % ; états captés moy.   7.9 % /   0.0 %
+  120.000 Hz tenue  2 →  60.00 états/s, 30 i/s : E_max(1)   0.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)   0.0 ms ; phases à état perdu E=5 ms 100.0 %, E=20 ms 100.0 % ; états captés moy.  29.2 % /   0.0 %
+  120.000 Hz tenue  2 →  60.00 états/s, 60 i/s : E_max(1)   0.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)   0.0 ms ; phases à état perdu E=5 ms  42.1 %, E=20 ms 100.0 % ; états captés moy.  57.9 % /   0.0 %
+  120.000 Hz tenue  3 →  40.00 états/s, 30 i/s : E_max(1)   0.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)   0.0 ms ; phases à état perdu E=5 ms 100.0 %, E=20 ms 100.0 % ; états captés moy.  54.2 % /   9.2 %
+  120.000 Hz tenue  3 →  40.00 états/s, 60 i/s : E_max(1)   6.3 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)  15.8 ms ; phases à état perdu E=5 ms   0.0 %, E=20 ms 100.0 % ; états captés moy. 100.0 % /  17.9 %
+  120.000 Hz tenue  4 →  30.00 états/s, 30 i/s : E_max(1)   0.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)   0.0 ms ; phases à état perdu E=5 ms  20.8 %, E=20 ms  65.8 % ; états captés moy.  79.2 % /  34.2 %
+  120.000 Hz tenue  4 →  30.00 états/s, 60 i/s : E_max(1)  14.7 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)  36.7 ms ; phases à état perdu E=5 ms   0.0 %, E=20 ms  32.1 % ; états captés moy. 100.0 % /  67.9 %
+  120.000 Hz tenue  5 →  24.00 états/s, 30 i/s : E_max(1)   6.3 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)  15.8 ms ; phases à état perdu E=5 ms   0.0 %, E=20 ms 100.0 % ; états captés moy. 100.0 % /  59.2 %
+  120.000 Hz tenue  5 →  24.00 états/s, 60 i/s : E_max(1)  23.0 ms, E_max(2)   6.3 ms, E_max(1, α=0,3)  57.5 ms ; phases à état perdu E=5 ms   0.0 %, E=20 ms   0.0 % ; états captés moy. 100.0 % / 100.0 %
+  120.000 Hz tenue  6 →  20.00 états/s, 30 i/s : E_max(1)  14.7 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)  36.7 ms ; phases à état perdu E=5 ms   0.0 %, E=20 ms  31.7 % ; états captés moy. 100.0 % /  84.2 %
+  120.000 Hz tenue  6 →  20.00 états/s, 60 i/s : E_max(1)  31.3 ms, E_max(2)  14.7 ms, E_max(1, α=0,3)  78.3 ms ; phases à état perdu E=5 ms   0.0 %, E=20 ms   0.0 % ; états captés moy. 100.0 % / 100.0 %
+  120.000 Hz tenue  8 →  15.00 états/s, 30 i/s : E_max(1)  31.3 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)  78.3 ms ; phases à état perdu E=5 ms   0.0 %, E=20 ms   0.0 % ; états captés moy. 100.0 % / 100.0 %
+  120.000 Hz tenue  8 →  15.00 états/s, 60 i/s : E_max(1)  48.0 ms, E_max(2)  31.3 ms, E_max(1, α=0,3) 120.0 ms ; phases à état perdu E=5 ms   0.0 %, E=20 ms   0.0 % ; états captés moy. 100.0 % / 100.0 %
+  120.000 Hz tenue 12 →  10.00 états/s, 30 i/s : E_max(1)  64.7 ms, E_max(2)  31.3 ms, E_max(1, α=0,3) 161.7 ms ; phases à état perdu E=5 ms   0.0 %, E=20 ms   0.0 % ; états captés moy. 100.0 % / 100.0 %
+  120.000 Hz tenue 12 →  10.00 états/s, 60 i/s : E_max(1)  81.3 ms, E_max(2)  64.7 ms, E_max(1, α=0,3) 203.3 ms ; phases à état perdu E=5 ms   0.0 %, E=20 ms   0.0 % ; états captés moy. 100.0 % / 100.0 %
+   74.973 Hz tenue  1 →  74.97 états/s, 30 i/s : E_max(1)   0.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)   0.0 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy.  19.1 % /   0.0 %
+   74.973 Hz tenue  1 →  74.97 états/s, 60 i/s : E_max(1)   0.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)   0.0 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy.  37.7 % /   0.0 %
+   74.973 Hz tenue  2 →  37.49 états/s, 30 i/s : E_max(1)   0.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)   0.0 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy.  59.1 % /  14.5 %
+   74.973 Hz tenue  2 →  37.49 états/s, 60 i/s : E_max(1)   8.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)  20.0 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % /  27.8 %
+   74.973 Hz tenue  3 →  24.99 états/s, 30 i/s : E_max(1)   4.7 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)  11.7 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy.  99.1 % /  54.5 %
+   74.973 Hz tenue  3 →  24.99 états/s, 60 i/s : E_max(1)  21.3 ms, E_max(2)   4.7 ms, E_max(1, α=0,3)  53.4 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % / 100.0 %
+   74.973 Hz tenue  4 →  18.74 états/s, 30 i/s : E_max(1)  18.0 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)  45.0 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % /  94.5 %
+   74.973 Hz tenue  4 →  18.74 états/s, 60 i/s : E_max(1)  34.7 ms, E_max(2)  18.0 ms, E_max(1, α=0,3)  86.7 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % / 100.0 %
+   74.973 Hz tenue  5 →  14.99 états/s, 30 i/s : E_max(1)  31.4 ms, E_max(2)   0.0 ms, E_max(1, α=0,3)  78.4 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % / 100.0 %
+   74.973 Hz tenue  5 →  14.99 états/s, 60 i/s : E_max(1)  48.0 ms, E_max(2)  31.4 ms, E_max(1, α=0,3) 120.1 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % / 100.0 %
+   74.973 Hz tenue  6 →  12.50 états/s, 30 i/s : E_max(1)  44.7 ms, E_max(2)  11.4 ms, E_max(1, α=0,3) 111.7 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % / 100.0 %
+   74.973 Hz tenue  6 →  12.50 états/s, 60 i/s : E_max(1)  61.4 ms, E_max(2)  44.7 ms, E_max(1, α=0,3) 153.4 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % / 100.0 %
+   74.973 Hz tenue  8 →   9.37 états/s, 30 i/s : E_max(1)  71.4 ms, E_max(2)  38.0 ms, E_max(1, α=0,3) 178.4 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % / 100.0 %
+   74.973 Hz tenue  8 →   9.37 états/s, 60 i/s : E_max(1)  88.0 ms, E_max(2)  71.4 ms, E_max(1, α=0,3) 220.1 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % / 100.0 %
+   74.973 Hz tenue 12 →   6.25 états/s, 30 i/s : E_max(1) 124.7 ms, E_max(2)  91.4 ms, E_max(1, α=0,3) 311.8 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % / 100.0 %
+   74.973 Hz tenue 12 →   6.25 états/s, 60 i/s : E_max(1) 141.4 ms, E_max(2) 124.7 ms, E_max(1, α=0,3) 353.5 ms ; phases à état perdu E=5 ms balayage, E=20 ms balayage ; états captés moy. 100.0 % / 100.0 %
+
+## 3. Durée des périodes défavorables en fonction de l'écart d'horloge (CALCULÉ)
+
+La phase φ glisse de ε secondes par seconde (ε = écart relatif écran/caméra). Une plage défavorable de largeur w dure w/ε et revient toutes les P/ε (P = période de phase = gcd(T_s, T_c)). Cas : 30 i/s, détails 50 ms, E = 20 ms, τ = 0, α_max = 0 (strict) et 0,3 (pertes de captures redondantes).
+  α=0 : état sans pose propre : largeur 3.33 ms sur P = 16.67 ms
+    ε =    1 ppm : durée d'une plage    3333.3 s, retour toutes les   16666.7 s
+    ε =   10 ppm : durée d'une plage     333.3 s, retour toutes les    1666.7 s
+    ε =   30 ppm : durée d'une plage     111.1 s, retour toutes les     555.6 s
+    ε =  100 ppm : durée d'une plage      33.3 s, retour toutes les     166.7 s
+    ε =  300 ppm : durée d'une plage      11.1 s, retour toutes les      55.6 s
+    ε = 1000 ppm : durée d'une plage       3.3 s, retour toutes les      16.7 s
+  α=0,3 : une image sur trois rejetée : largeur 8.00 ms sur P = 16.67 ms
+    ε =    1 ppm : durée d'une plage    8000.0 s, retour toutes les   16666.7 s
+    ε =   10 ppm : durée d'une plage     800.0 s, retour toutes les    1666.7 s
+    ε =   30 ppm : durée d'une plage     266.7 s, retour toutes les     555.6 s
+    ε =  100 ppm : durée d'une plage      80.0 s, retour toutes les     166.7 s
+    ε =  300 ppm : durée d'une plage      26.7 s, retour toutes les      55.6 s
+    ε = 1000 ppm : durée d'une plage       8.0 s, retour toutes les      16.7 s
+
+Sauts de phase de l'émetteur (MESURÉ : 337 rafraîchissements manqués estimés, 163 présentations en retard en 374,6 s ; l'état affiché est alors prolongé, car le compteur n de Broadcaster::present est celui des présentations, apps/desktop/src/broadcast.rs) : un saut de k rafraîchissements décale φ de k·8,33 ms. Modulo P = 16,67 ms (détails), k impair inverse la phase (± 8,33 ms) ; modulo 33,33 ms (B), k ≡ 2 (mod 4) échange la frontière B et la frontière détail seule (régime « toutes voies » ↔ « détails seuls »).
+
+Lecture déroulante (MESURÉ) : 6.54 ms pour toute l'image ; un déplacement du téléphone qui fait glisser une rangée de tuiles de 10 % de la hauteur de l'image décale sa phase de 0.65 ms.

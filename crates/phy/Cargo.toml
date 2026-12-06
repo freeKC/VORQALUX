@@ -1,0 +1,29 @@
+[package]
+name = "vq-phy"
+license = "Apache-2.0"
+description = "Couche physique VORQALUX : géométrie P0/P1, modulateur Haar, sRGB, contrats d'acquisition, démodulateur P0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+# Paquets V1, Reed-Solomon RS(96,60) et CRC32C du démodulateur (crate interne).
+vq-wire = { path = "../wire" }
+# Erreurs typées (MIT OR Apache-2.0).
+thiserror = "=2.0.21"
+# Lecture des PNG de ReplaySource (MIT OR Apache-2.0).
+png = "=0.18.1"
+# Parallélisme optionnel par tuile du démodulateur (MIT OR Apache-2.0, même version que vq-sim).
+rayon = "=1.12.0"
+
+[dev-dependencies]
+# Lecture des fixtures JSON de l'oracle Python (MIT OR Apache-2.0).
+serde_json = "=1.0.154"
+# Empreintes des canvas comparées à l'oracle (MIT OR Apache-2.0).
+sha2 = "=0.11.0"
+# Canal optique synthétique pour les tests du démodulateur (crate interne).
+vq-sim = { path = "../sim" }
+
+[lints]
+workspace = true

@@ -1,0 +1,29 @@
+etape,compteur,rang_etat,classe,images,indices_images,masques,rangees_propres,echelles,blocs,blocs_perdus,vitesse_echelle_max_pct_s,vitesse_centre_max_eq4K_s
+F-r6,3970635158,0,images à 3 marqueurs seulement,1,0,14,0.7406,1.0940,59,59,0.0,249.9
+F-r6,3970635159,1,images à 3 marqueurs seulement,1,1,14,0.6663,1.0926,59,59,3.84,249.9
+F-r6,3970635270,112,toutes images à 4 marqueurs,2,167 168,15 15,0.9981 0.9981,1.0677 1.0677,59,1,1.12,81.9
+F-r6,3970635372,214,"mixte : une image à 4 marqueurs, une à 3",2,320 321,15 11,0.9962 0.9950,1.0655 1.0658,59,59,0.84,259.0
+F-r6,3970635373,215,jamais décodé (aucune image verrouillée attribuée),0,,,,,59,59,,
+F-r6,3970635374,216,jamais décodé (aucune image verrouillée attribuée),0,,,,,59,59,,
+F-r6,3970635375,217,jamais décodé (aucune image verrouillée attribuée),0,,,,,59,59,,
+F-r6,3970635376,218,jamais décodé (aucune image verrouillée attribuée),0,,,,,59,59,,
+F-r6,3970635377,219,jamais décodé (aucune image verrouillée attribuée),0,,,,,59,59,,
+F-r6,3970635378,220,jamais décodé (aucune image verrouillée attribuée),0,,,,,59,59,,
+F-r6,3970635379,221,jamais décodé (aucune image verrouillée attribuée),0,,,,,59,59,,
+F-r6,3970635380,222,jamais décodé (aucune image verrouillée attribuée),0,,,,,59,59,,
+F-r6,3970635381,223,images à 3 marqueurs seulement,1,334,11,0.9775,1.0585,59,59,0.0,124.8
+F-r6,3970635382,224,images à 3 marqueurs seulement,1,336,11,0.6775,1.0568,59,59,0.0,124.8
+F-r6,3970635383,225,images à 3 marqueurs seulement,1,337,11,0.8219,1.0584,59,59,4.54,69.9
+F-r6,3970635384,226,images à 3 marqueurs seulement,2,338 339,11 11,0.8694 0.9969,1.0584 1.0582,59,59,0.57,60.7
+F-r6,3970635385,227,images à 3 marqueurs seulement,1,340,11,0.9969,1.0585,59,59,0.85,60.7
+F-r6,3970635386,228,images à 3 marqueurs seulement,2,341 342,11 11,0.9537 0.7481,1.0581 1.0579,59,59,1.13,176.4
+F-r6,3970635387,229,images à 3 marqueurs seulement,1,343,11,0.9975,1.0578,59,59,0.28,273.7
+F-r6,3970635388,230,images à 3 marqueurs seulement,2,344 345,11 11,0.9081 0.9956,1.0580 1.0571,59,59,2.55,273.7
+F-r6,3970635436,278,toutes images à 4 marqueurs,2,416 417,15 15,0.9981 0.9994,1.0389 1.0389,59,1,0.58,22.9
+F-r6,3970635750,592,toutes images à 4 marqueurs,2,887 888,15 15,0.9969 0.9988,1.0314 1.0316,59,1,0.58,63.3
+F-t3,845409761,27,toutes images à 4 marqueurs,1,40,15,0.9838,0.5027,58,1,1.19,69.2
+F-t3,845409825,91,toutes images à 4 marqueurs,1,136,15,0.9619,0.5002,58,50,3.59,330.9
+F-t3,845410317,583,toutes images à 4 marqueurs,1,875,15,0.9688,0.4941,58,1,2.43,259.5
+F-z3,1479508772,31,toutes images à 4 marqueurs,2,61 62,15 15,0.8306 0.9606,0.4975 0.4975,58,1,0.6,34.9
+F-z3,1479509031,290,toutes images à 4 marqueurs,2,580 581,15 15,0.9613 0.9619,0.4956 0.4956,58,1,0.0,15.2
+F-z3,1479509071,330,toutes images à 4 marqueurs,2,661 662,15 15,0.9738 0.8394,0.4952 0.4949,58,1,1.82,125.3

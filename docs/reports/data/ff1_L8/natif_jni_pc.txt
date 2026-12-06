@@ -1,0 +1,37 @@
+jeu : 26 images 3840 × 2160
+CHECK ok   ABI 2 : {"abi":2,"crate_name":"vq-ffi","version":"0.2.1","git_commit":null,"target_arch":"x86_64","target_os":"windows","build_profile":"release","profile":"P0","packet_format":"V1","profiles":["P0","FF1"]}
+CHECK ok   profil FF1 annoncé
+CHECK ok   IllegalArgumentException [INVALID_ARGUMENT] : java.lang.IllegalArgumentException « [INVALID_ARGUMENT] front_threads et ldpc_threads : 1 à 8 »
+CHECK ok   IllegalArgumentException [INVALID_ARGUMENT] : java.lang.IllegalArgumentException « [INVALID_ARGUMENT] storeDir est null »
+CHECK ok   image sur un handle inventé : E_INVALID_HANDLE
+CHECK ok   IllegalStateException [INVALID_HANDLE] : java.lang.IllegalStateException « [INVALID_HANDLE] handle natif inconnu ou déjà détruit »
+CHECK ok   destruction d'un handle inventé : ignorée
+CHECK ok   handle rapide 1
+CHECK ok   IllegalStateException [STORE_IN_USE] : java.lang.IllegalStateException « [STORE_IN_USE] le magasin \\?\D:\DEV\VORQALUX\work\ff1\L8\ffi\jni\store2 est déjà ouvert par un autre handle »
+CHECK ok   IllegalStateException [STORE_IN_USE] : java.lang.IllegalStateException « [STORE_IN_USE] le magasin \\?\D:\DEV\VORQALUX\work\ff1\L8\ffi\jni\store2 est déjà ouvert par un autre handle »
+CHECK ok   IllegalStateException [INVALID_HANDLE] : java.lang.IllegalStateException « [INVALID_HANDLE] handle natif inconnu ou déjà détruit »
+CHECK ok   IllegalArgumentException [INVALID_ARGUMENT] : java.lang.IllegalArgumentException « [INVALID_ARGUMENT] état de l'appareil JSON invalide : EOF while parsing an object at line 1 column 1 »
+CHECK ok   IllegalArgumentException [INVALID_ARGUMENT] : java.lang.IllegalArgumentException « [INVALID_ARGUMENT] manifest_id : 64 chiffres hexadécimaux attendus »
+CHECK ok   IllegalStateException [UNKNOWN_MANIFEST] : java.lang.IllegalStateException « [UNKNOWN_MANIFEST] manifeste inconnu ou non en attente de confirmation »
+CHECK ok   plan null
+CHECK ok   tampon non direct
+CHECK ok   tampon trop court
+CHECK ok   largeur 1
+CHECK ok   pas de pixel 2
+CHECK ok   largeur négative
+CHECK ok   image pendant la pause : E_PAUSED
+CHECK ok   images acceptées : 26 / 26
+MEASURE soumission JNI : 26 images en 97,0 ms, pire 5,32 ms (copie 4K comprise ; PC, pas le téléphone)
+CHECK ok   instantané JSON (8072 caractères)
+CHECK ok   instantané : images soumises comptées
+finalisation : statut INCOMPLETE, 17 états, 1003 blocs décodés, empreinte_decodage 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752
+CHECK ok   empreinte du décodage rendue
+CHECK ok   empreinte_decodage identique à l'attendue 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752
+CHECK ok   IllegalStateException [INVALID_STATE] : java.lang.IllegalStateException « [INVALID_STATE] finalisation déjà faite (ou en cours) : la session rapide est arrêtée »
+CHECK ok   IllegalStateException [INVALID_STATE] : java.lang.IllegalStateException « [INVALID_STATE] session rapide finalisée : pipeline arrêté »
+CHECK ok   image après finalisation : E_CLOSED
+CHECK ok   instantané après finalisation
+CHECK ok   image après destruction : E_INVALID_HANDLE
+CHECK ok   IllegalStateException [INVALID_HANDLE] : java.lang.IllegalStateException « [INVALID_HANDLE] handle natif inconnu ou déjà détruit »
+CHECK ok   magasin libéré, nouveau handle 2
+RESULT PASS

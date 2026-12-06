@@ -1,0 +1,31 @@
+etape,mode,image_debut,image_fin,images,t_debut_s,t_fin_s,verrouillee,masque,marqueurs_absents
+A-m3,1920x1080@30,267,281,15,8.9,9.367,1,14,haut-gauche
+A-m3,1920x1080@30,286,287,2,9.533,9.567,1,14,haut-gauche
+A-m3,1920x1080@30,310,329,20,10.333,10.967,1,14,haut-gauche
+A-m3,1920x1080@30,338,341,4,11.267,11.367,1,14,haut-gauche
+A-m3,1920x1080@30,356,356,1,11.867,11.867,1,14,haut-gauche
+A-m3,1920x1080@30,358,363,6,11.933,12.1,1,14,haut-gauche
+A-m3,1920x1080@30,370,373,4,12.333,12.433,1,14,haut-gauche
+A-m6,1280x720@30,11,15,5,0.367,0.5,1,14,haut-gauche
+A-m6,1280x720@30,29,31,3,0.967,1.033,1,14,haut-gauche
+A-m6,1280x720@30,196,197,2,6.533,6.567,1,14,haut-gauche
+A-m6,1280x720@30,202,319,118,6.733,10.633,1,14,haut-gauche
+A-m6,1280x720@30,320,320,1,10.667,10.667,0,0,non verrouillée (écran non localisé)
+A-m6,1280x720@30,321,321,1,10.7,10.7,1,14,haut-gauche
+A-m6,1280x720@30,322,327,6,10.733,10.9,0,0,non verrouillée (écran non localisé)
+A-m6,1280x720@30,328,349,22,10.933,11.633,1,14,haut-gauche
+A-m6,1280x720@30,350,353,4,11.667,11.767,0,0,non verrouillée (écran non localisé)
+A-m6,1280x720@30,354,357,4,11.8,11.9,1,14,haut-gauche
+A-m6,1280x720@30,358,358,1,11.933,11.933,0,0,non verrouillée (écran non localisé)
+A-m6,1280x720@30,359,364,6,11.967,12.133,1,14,haut-gauche
+A-m6,1280x720@30,365,365,1,12.167,12.167,0,0,non verrouillée (écran non localisé)
+A-m6,1280x720@30,366,366,1,12.2,12.2,1,14,haut-gauche
+A-m6,1280x720@30,367,369,3,12.233,12.3,0,0,non verrouillée (écran non localisé)
+A-m6,1280x720@30,370,373,4,12.333,12.433,1,14,haut-gauche
+F-r6,3840x2160@30,0,2,3,0.0,0.067,1,14,haut-gauche
+F-r6,3840x2160@30,321,321,1,10.7,10.7,1,11,bas-droit
+F-r6,3840x2160@30,322,333,12,10.733,11.1,0,3,non verrouillée (masque 3 : seuls haut-gauche+haut-droit trouvés)
+F-r6,3840x2160@30,334,334,1,11.133,11.133,1,11,bas-droit
+F-r6,3840x2160@30,335,335,1,11.167,11.167,0,3,non verrouillée (masque 3 : seuls haut-gauche+haut-droit trouvés)
+F-r6,3840x2160@30,336,345,10,11.2,11.5,1,11,bas-droit
+F-t3,1920x1080@30,0,3,4,0.0,0.1,1,7,bas-gauche

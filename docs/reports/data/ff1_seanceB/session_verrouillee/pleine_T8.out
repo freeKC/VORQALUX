@@ -1,0 +1,17 @@
+budget disque : images brutes ≈ 385 Mo, jeu filmé ≈ 1244 Mo ; libre 17603 Mo
+fichier source.bin : 3000000 octets, SHA-256 8c81e5e291e0591a09f7fc6de454f3c327ca7100ae45f67b9451464f348d23e8
+émetteur : vorqalux-tx send source.bin --profile fast --code 3 --hold 8 --module 20 --offscreen tx --screen 3200x2000 --store raw --states 60 --max-raw-mb 386 --loop --txlog tx_txlog.jsonl --report tx_report.json
+  fichier "source.bin", 2,86 Mio (3000000 octets), SHA-256 8c81e5e291e0591a09f7fc6de454f3c327ca7100ae45f67b9451464f348d23e8, C=12 K=1025, étiquette eb509bd33f205c0c
+  carrousel : ε 10,0 %, ρ 0,0 %, W = 128 (1 fenêtre(s)), quota 1134 symboles par chunk et par passage (189 blocs), carrousel continu (défaut) ; compteur initial 1003767252, rendu sur 8 fil(s)
+  états : 60 présentés (60 complets, 0 prolongés, 0 prolongés incertains, 0 coupés par l'arrêt), 480 présentations (0 faute d'état prêt), 0 rafraîchissements manqués estimés
+caméra : vorqalux fast-synth --capture cap --emitted tx --emitted-txlog tx_txlog.jsonl --sensor 3840x2160 --seed 1 --drop 0 --start-s 0 --phase-ms 0 --json
+récepteur : vorqalux fast-decode --capture cap --out dec --expect-sha256 8c81e5e291e0591a09f7fc6de454f3c327ca7100ae45f67b9451464f348d23e8 --progress-every 0 --json
+fast-decode : code de retour 0
+--- bilan de l'essai croisé (SIMULATION : caméra synthétique non calibrée) ---
+statut fast-decode : PASS (fichier reconstruit, SHA-256 identique) ; SHA-256 relu 8c81e5e291e0591a09f7fc6de454f3c327ca7100ae45f67b9451464f348d23e8
+images filmées 120, verrouillées 120, avec bandeau 120 ; états décodés 60, jamais décodés 0 ; pertes de blocs 0.000 % (avec états jamais décodés 0.000 %)
+débit UTILE de fichier 1187.8 Kio/s en 2.467 s capteur (3000000 octets) ; cadence reçue 14.872 états/s, émise 15.000 ; NET CALCULÉ 1190.7 Kio/s
+recoupement : 60 / 60 états décodés retrouvés dans le journal (rangs 0 à 59), 0 affichés jamais décodés, étiquette concordante True
+VERDICT : PASS (fast-decode 0, recoupement 0)
+rc=0
+Fri Dec  4 09:55:24     2026

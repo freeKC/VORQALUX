@@ -1,0 +1,66 @@
+# Porte P1 (K4, ADR 0013) sur la paire F-r6 / F-t3 de C0 — tâche k4 (CALCUL sur REJEU)
+# Téléphone TENU À LA MAIN pendant toute la séance : mesures en condition d'usage à la main,
+# décodées hors ligne ; F-r6 et F-t3 sont deux prises à la main à des échelles différentes.
+
+Contrôle pertes_par_etat.csv contre ../ff1/codes.csv (p sur états affichés, 4 décimales) : 0 écart(s) sur 42 lignes
+
+## 1. Types admis (D2.8 : perte ≤ 0,1 % sur les états affichés ET R / GMI ≤ 0,80)
+- F-t3 (R3, toutes), produit : GMI 0.4952 [ff1-run (../ff1/captures.csv)] ; R / GMI seul : codes [0] ; D2.8 complet : codes aucun
+- F-t3 (R3, toutes), egaliseur : GMI 0.7528 [ff1-edge (../ff1/captures.csv)] ; R / GMI seul : codes [0, 1, 2] ; D2.8 complet : codes [0, 1]
+- F-r6 (R1, toutes), produit : GMI 0.7842 [ff1-run (../ff1/captures.csv)] ; R / GMI seul : codes [0, 1, 2] ; D2.8 complet : codes aucun
+- F-r6 (R1, toutes), egaliseur : GMI 0.9230 [ff1-edge (../ff1/captures.csv)] ; R / GMI seul : codes [0, 1, 2, 3] ; D2.8 complet : codes aucun
+- F-r6 (R1, sans_incident), produit : GMI 0.7956 [ff1-edge, 2 plages sans l'incident (pieces/)] ; R / GMI seul : codes [0, 1, 2] ; D2.8 complet : codes [0, 1, 2]
+- F-r6 (R1, sans_incident), egaliseur : GMI 0.9323 [ff1-edge, 2 plages sans l'incident (pieces/)] ; R / GMI seul : codes [0, 1, 2, 3] ; D2.8 complet : codes [0, 1, 2, 3]
+- F-z3 (R3 tenue 8 (information), toutes), produit : GMI 0.4890 [ff1-run (../ff1/captures.csv)] ; R / GMI seul : codes [0] ; D2.8 complet : codes [0]
+- F-z3 (R3 tenue 8 (information), toutes), egaliseur : GMI 0.7696 [ff1-edge (../ff1/captures.csv)] ; R / GMI seul : codes [0, 1, 2] ; D2.8 complet : codes [0, 1, 2]
+- F-z3b (R4 tenue 8 (information), toutes), produit : GMI 0.5013 [ff1-run (../ff1/captures.csv)] ; R / GMI seul : codes [0] ; D2.8 complet : codes [0]
+- F-z3b (R4 tenue 8 (information), toutes), egaliseur : GMI 0.8054 [ff1-edge (../ff1/captures.csv)] ; R / GMI seul : codes [0, 1, 2] ; D2.8 complet : codes [0, 1, 2]
+- Sensibilité F-t3, produit, code 0 : l'état 845409825 (rang 91) a 50 blocs perdus sur 58 ; sans lui, perte 0.0056 % (CALCUL, pas une sélection admise : K4 lit toute la capture)
+
+## 2. Programme de la règle de D3 (8) et seuils de K4 (CALCUL sur REJEU ; signal mixte jamais affiché)
+- D2.8 ; F-r6 toutes ; décodeur R3 produit, R1 produit : aucun type robuste en R3 et aucun type dense en R1 → aucun programme ; branche (i) NON TENUE
+- D2.8 ; F-r6 toutes ; décodeur R3 produit, R1 egaliseur : aucun type robuste en R3 et aucun type dense en R1 → aucun programme ; branche (i) NON TENUE
+- D2.8 ; F-r6 toutes ; décodeur R3 egaliseur, R1 egaliseur : aucun type dense en R1 → aucun programme ; branche (i) NON TENUE
+- D2.8 ; F-r6 sans_incident ; décodeur R3 produit, R1 produit : aucun type robuste en R3 → aucun programme ; branche (i) NON TENUE
+- D2.8 ; F-r6 sans_incident ; décodeur R3 produit, R1 egaliseur : aucun type robuste en R3 → aucun programme ; branche (i) NON TENUE
+- D2.8 ; F-r6 sans_incident ; décodeur R3 egaliseur, R1 egaliseur : robuste code 1, dense code 3 ; méthode P : période 7, 2 état(s) robuste(s) (part 0.2857) ; D(R3) = 340.5 (marge +183.8 % sur 120), D(R1) = 1484.7 Kio/s (marge +38.1 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 48.1 s (pas t95)
+- D2.8 ; F-r6 sans_incident ; décodeur R3 egaliseur, R1 egaliseur : robuste code 1, dense code 3 ; méthode E : période 7, 2 état(s) robuste(s) (part 0.2857) ; D(R3) = 341.6 (marge +184.7 % sur 120), D(R1) = 1484.0 Kio/s (marge +38.0 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 48.0 s (pas t95)
+- D2.8 ; F-r6 sans_incident_cadence_reelle ; décodeur R3 produit, R1 produit : aucun type robuste en R3 → aucun programme ; branche (i) NON TENUE
+- D2.8 ; F-r6 sans_incident_cadence_reelle ; décodeur R3 produit, R1 egaliseur : aucun type robuste en R3 → aucun programme ; branche (i) NON TENUE
+- D2.8 ; F-r6 sans_incident_cadence_reelle ; décodeur R3 egaliseur, R1 egaliseur : robuste code 1, dense code 3 ; méthode P : période 4, 1 état(s) robuste(s) (part 0.2500) ; D(R3) = 297.9 (marge +148.2 % sur 120), D(R1) = 1451.0 Kio/s (marge +35.0 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 55.0 s (pas t95)
+- D2.8 ; F-r6 sans_incident_cadence_reelle ; décodeur R3 egaliseur, R1 egaliseur : robuste code 1, dense code 3 ; méthode E : période 4, 1 état(s) robuste(s) (part 0.2500) ; D(R3) = 299.4 (marge +149.5 % sur 120), D(R1) = 1450.7 Kio/s (marge +34.9 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 54.7 s (pas t95)
+- R/GMI seul ; F-r6 toutes ; décodeur R3 produit, R1 produit : robuste code 0, dense code 2 ; méthode P : période 3, 1 état(s) robuste(s) (part 0.3333) ; D(R3) = 261.3 (marge +117.8 % sur 120), D(R1) = 1165.9 Kio/s (marge +8.4 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 62.7 s (pas t95)
+- R/GMI seul ; F-r6 toutes ; décodeur R3 produit, R1 produit : robuste code 0, dense code 2 ; méthode E : période 3, 1 état(s) robuste(s) (part 0.3333) ; D(R3) = 261.3 (marge +117.8 % sur 120), D(R1) = 1165.2 Kio/s (marge +8.4 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 62.7 s (pas t95)
+- R/GMI seul ; F-r6 toutes ; décodeur R3 produit, R1 egaliseur : robuste code 0, dense code 3 ; méthode P : période 8, 3 état(s) robuste(s) (part 0.3750) ; D(R3) = 294.0 (marge +145.0 % sur 120), D(R1) = 1295.1 Kio/s (marge +20.5 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 55.7 s (pas t95)
+- R/GMI seul ; F-r6 toutes ; décodeur R3 produit, R1 egaliseur : robuste code 0, dense code 3 ; méthode E : période 8, 3 état(s) robuste(s) (part 0.3750) ; D(R3) = 294.1 (marge +145.1 % sur 120), D(R1) = 1294.1 Kio/s (marge +20.4 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 55.7 s (pas t95)
+- R/GMI seul ; F-r6 toutes ; décodeur R3 egaliseur, R1 egaliseur : robuste code 2, dense code 3 ; méthode P : période 4, 1 état(s) robuste(s) (part 0.2500) ; D(R3) = 338.7 (marge +182.2 % sur 120), D(R1) = 1540.1 Kio/s (marge +43.2 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 48.4 s (pas t95)
+- R/GMI seul ; F-r6 toutes ; décodeur R3 egaliseur, R1 egaliseur : robuste code 2, dense code 3 ; méthode E : période 4, 1 état(s) robuste(s) (part 0.2500) ; D(R3) = 340.4 (marge +183.7 % sur 120), D(R1) = 1539.9 Kio/s (marge +43.2 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 48.1 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident ; décodeur R3 produit, R1 produit : robuste code 0, dense code 2 ; méthode P : période 3, 1 état(s) robuste(s) (part 0.3333) ; D(R3) = 261.3 (marge +117.8 % sur 120), D(R1) = 1165.9 Kio/s (marge +8.4 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 62.7 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident ; décodeur R3 produit, R1 produit : robuste code 0, dense code 2 ; méthode E : période 3, 1 état(s) robuste(s) (part 0.3333) ; D(R3) = 261.3 (marge +117.8 % sur 120), D(R1) = 1164.6 Kio/s (marge +8.3 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 62.7 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident ; décodeur R3 produit, R1 egaliseur : robuste code 0, dense code 3 ; méthode P : période 8, 3 état(s) robuste(s) (part 0.3750) ; D(R3) = 294.0 (marge +145.0 % sur 120), D(R1) = 1295.1 Kio/s (marge +20.5 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 55.7 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident ; décodeur R3 produit, R1 egaliseur : robuste code 0, dense code 3 ; méthode E : période 8, 3 état(s) robuste(s) (part 0.3750) ; D(R3) = 294.1 (marge +145.1 % sur 120), D(R1) = 1294.8 Kio/s (marge +20.4 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 55.7 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident ; décodeur R3 egaliseur, R1 egaliseur : robuste code 2, dense code 3 ; méthode P : période 4, 1 état(s) robuste(s) (part 0.2500) ; D(R3) = 338.7 (marge +182.2 % sur 120), D(R1) = 1540.1 Kio/s (marge +43.2 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 48.4 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident ; décodeur R3 egaliseur, R1 egaliseur : robuste code 2, dense code 3 ; méthode E : période 4, 1 état(s) robuste(s) (part 0.2500) ; D(R3) = 340.4 (marge +183.7 % sur 120), D(R1) = 1539.9 Kio/s (marge +43.2 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 48.1 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident_cadence_reelle ; décodeur R3 produit, R1 produit : robuste code 0, dense code 2 ; méthode P : période 3, 1 état(s) robuste(s) (part 0.3333) ; D(R3) = 261.3 (marge +117.8 % sur 120), D(R1) = 1128.4 Kio/s (marge +4.9 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 62.7 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident_cadence_reelle ; décodeur R3 produit, R1 produit : robuste code 0, dense code 2 ; méthode E : période 3, 1 état(s) robuste(s) (part 0.3333) ; D(R3) = 261.3 (marge +117.8 % sur 120), D(R1) = 1127.1 Kio/s (marge +4.8 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 62.7 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident_cadence_reelle ; décodeur R3 produit, R1 egaliseur : robuste code 0, dense code 3 ; méthode P : période 3, 1 état(s) robuste(s) (part 0.3333) ; D(R3) = 261.3 (marge +117.8 % sur 120), D(R1) = 1286.4 Kio/s (marge +19.6 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 62.7 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident_cadence_reelle ; décodeur R3 produit, R1 egaliseur : robuste code 0, dense code 3 ; méthode E : période 3, 1 état(s) robuste(s) (part 0.3333) ; D(R3) = 261.3 (marge +117.8 % sur 120), D(R1) = 1284.7 Kio/s (marge +19.5 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 62.7 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident_cadence_reelle ; décodeur R3 egaliseur, R1 egaliseur : robuste code 2, dense code 3 ; méthode P : période 4, 1 état(s) robuste(s) (part 0.2500) ; D(R3) = 338.7 (marge +182.2 % sur 120), D(R1) = 1490.6 Kio/s (marge +38.6 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 48.4 s (pas t95)
+- R/GMI seul ; F-r6 sans_incident_cadence_reelle ; décodeur R3 egaliseur, R1 egaliseur : robuste code 2, dense code 3 ; méthode E : période 4, 1 état(s) robuste(s) (part 0.2500) ; D(R3) = 340.4 (marge +183.7 % sur 120), D(R1) = 1490.4 Kio/s (marge +38.6 % sur 1 075,2) ; seuils de débit TENUS ; repère 16 Mio à D(R3) constant 48.1 s (pas t95)
+
+## 2 bis. NET D5 de F-r6 sans l'incident : cadence de toute la rafale contre cadence réelle (602 états gardés sur 622 affichés, facteur 0.96785) (CALCUL sur REJEU)
+- produit : code 0 784.8 → 759.6 ; code 1 1193.1 → 1154.7 ; code 2 1356.4 → 1312.8 ; code 3 1601.3 → 1549.8 ; code 4 np ; code 5 np ; code 6 np
+- egaliseur : code 0 784.8 → 759.6 ; code 1 1193.1 → 1154.7 ; code 2 1356.4 → 1312.8 ; code 3 1601.3 → 1549.8 ; code 4 1791.9 → 1734.3 ; code 5 1932.5 → 1870.4 ; code 6 1991.5 → 1927.5
+
+## 3. P6 recalculée sur C0 (part continue f = cible / NET(robuste, R3), méthode P, comme tour2.out § 3)
+- D2.8 ; sans_incident ; R3 egaliseur, R1 egaliseur : codes 1 + 3 : D(R1) = 1567.0 / 1515.7 / 1430.0 Kio/s pour 100 / 250 / 500 garantis en R3
+- R/GMI seul ; toutes ; R3 produit, R1 produit : codes 0 + 2 : D(R1) = 1283.5 / 1174.1 / 991.8 Kio/s pour 100 / 250 / 500 garantis en R3
+- R/GMI seul ; toutes ; R3 produit, R1 egaliseur : codes 0 + 3 : D(R1) = 1497.1 / 1340.9 / 1080.5 Kio/s pour 100 / 250 / 500 garantis en R3
+- R/GMI seul ; toutes ; R3 egaliseur, R1 egaliseur : codes 2 + 3 : D(R1) = 1583.2 / 1556.1 / 1510.9 Kio/s pour 100 / 250 / 500 garantis en R3
+- R/GMI seul ; sans_incident ; R3 produit, R1 produit : codes 0 + 2 : D(R1) = 1283.5 / 1174.1 / 991.8 Kio/s pour 100 / 250 / 500 garantis en R3
+- R/GMI seul ; sans_incident ; R3 produit, R1 egaliseur : codes 0 + 3 : D(R1) = 1497.1 / 1340.9 / 1080.5 Kio/s pour 100 / 250 / 500 garantis en R3
+- R/GMI seul ; sans_incident ; R3 egaliseur, R1 egaliseur : codes 2 + 3 : D(R1) = 1583.2 / 1556.1 / 1510.9 Kio/s pour 100 / 250 / 500 garantis en R3
+
+Prédictions écrites avant C0 (ADR D9) : P6 sans égaliseur (codes 0 + 3) 1 497,3 / 1 341,2 / 1 081,1 ;
+avec égaliseur au fort (codes 0 + 4) 1 663,5 / 1 471,1 / 1 150,2 (flou 0) ; P20 : branche (i), robuste
+code 0, p = 8, k = 3, D(R3) 294,3, D(R1) 1 295,1 (dense code 3) ou 1 414,2 (dense code 4).

@@ -1,0 +1,42 @@
+OK    dry-run install (code 0)
+OK    dry-run push (code 0)
+OK    dry-run bench (code 0)
+OK    dry-run clean (code 0)
+OK    dry-run : am start du banc imprimé
+OK    dry-run : rien d'exécuté
+OK    dry-run : faux téléphone intact
+OK    usage : sous-commande inconnue (code 64)
+OK    usage : caméra peut-être (code 64)
+OK    aucun appareil (code 3)
+OK    deux appareils (code 3)
+OK    APK absent (code 3)
+OK    install (code 0)
+OK    push (stockage externe) (code 0)
+OK    jeu présent sur le faux téléphone
+OK    push refusé en externe : repli run-as (code 0)
+OK    jeu copié en interne
+OK    bench strict, empreinte identique (code 0)
+OK    bench : rapport rapatrié
+OK    bench : résumé
+OK    bench : temps réel
+OK    bench : relevés en lecture seule
+OK    magasin de session non rapatrié
+OK    bench caméra (code 0)
+OK    bench caméra : résumé caméra
+OK    bench : empreinte différente (code 4)
+OK    bench : identifiant déjà pris (code 64)
+OK    bench : jeu absent (rapport en échec) (code 4)
+OK    essai réel (code 0)
+OK    essai réel : fichier et SHA-256 relus
+OK    essai réel : intention
+OK    essai réel : durée nulle refusée (code 64)
+OK    pull d'une sortie (code 0)
+OK    pull de tout (dont t-absent, rapport en échec) (code 4)
+OK    bench sans attente (mesure câble débranché) (code 0)
+OK    sans attente : consigne de rapatriement
+OK    pull de toutes les sorties
+OK    clean --sorties (code 0)
+OK    faux téléphone nettoyé
+OK    campagne complète (code 0)
+OK    numéro de série absent de toutes les sorties
+RÉSULTAT : 41 réussis, 0 en échec

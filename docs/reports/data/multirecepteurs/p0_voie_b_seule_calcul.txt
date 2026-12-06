@@ -1,0 +1,10 @@
+CALCUL voie B seule, essai M3 n° 2 (fichier 4 Mio, C=16, K=1025, R=257)
+Hypothèses : carrousel séquentiel 0.1.0 (PÉRIMÉ : ADR 0010) ; pertes par paquet émis indépendantes (REJETÉES par l'addendum de M3_physique_essai2.md) ; symbole perdu si un de ses 8 fragments manque ; RaptorQ décodable avec K + 2 symboles ; manifeste sur 1 créneau de 16.
+La borne basse ne dépend que du débit émis sur B (ni ordonnancement ni pertes) : c'est un PLAFOND de débit pour un récepteur limité à B dans cette configuration.
+paquets B émis par s (bilan émetteur) : 178.65
+symboles B par s : 22.332
+visite d'un bloc sur B (manifeste 1/16 compris) : 61.2 s
+perte par paquet émis tolérée en une visite (K + 2 symboles sur K + R) : 0.0273
+durée carrousel séquentiel (16 visites ; ordre de grandeur sous les deux hypothèses ci-dessus, ne vaut ni pour la trace réelle ni pour l'émetteur actuel) : 980 s ; utile 4.18 Kio/s
+borne basse (plafond de débit) : 783 s ; utile 5.23 Kio/s
+mesuré B+H+V+D (addendum de l'essai) : 4096 Kio en 363 s, 11,3 Kio/s

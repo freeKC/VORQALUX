@@ -1,0 +1,1669 @@
+{
+  "abandoned_before_calibration": 0,
+  "abandoned_before_ldpc": 0,
+  "abandoned_epoch": 34,
+  "accepted": 450,
+  "affinites": {
+    "etalonnage": {
+      "classe": null,
+      "coeurs": [],
+      "coeurs_ecartes_hors_ligne_ou_non_permis": [],
+      "demande": "aucune",
+      "epinglage_possible": true
+    },
+    "front": {
+      "classe": null,
+      "coeurs": [],
+      "coeurs_ecartes_hors_ligne_ou_non_permis": [],
+      "demande": "aucune",
+      "epinglage_possible": true
+    },
+    "ldpc": {
+      "classe": null,
+      "coeurs": [],
+      "coeurs_ecartes_hors_ligne_ou_non_permis": [],
+      "demande": "aucune",
+      "epinglage_possible": true
+    },
+    "soumission": {
+      "classe": null,
+      "coeurs": [],
+      "coeurs_ecartes_hors_ligne_ou_non_permis": [],
+      "demande": "aucune",
+      "epinglage_possible": true
+    }
+  },
+  "amorcage_ms": 125.404,
+  "block_loss": 0.0,
+  "blocks_decoded": 15340,
+  "blocks_per_state": 59,
+  "blocks_shown": 15340,
+  "busy_threads_equivalent": 2.05614054139438,
+  "cible": "aarch64-android",
+  "commande": "realtime",
+  "drain_s": 0.126871055,
+  "empreinte_configuration": "a3dfbc1aba076ecf",
+  "epinglage": [],
+  "epinglage_resume": {
+    "demande": false,
+    "echecs": 0,
+    "note": "un fil épinglé avec succès sur un seul cœur ne peut pas migrer (masque imposé par le noyau) ; le banc ne relève pas le cœur de chaque image dans le pipeline",
+    "ok": true
+  },
+  "epinglage_soumission": "aucun",
+  "etats_clos_ordre": [
+    [
+      1,
+      3031023561,
+      true
+    ],
+    [
+      1,
+      3031023562,
+      true
+    ],
+    [
+      1,
+      3031023563,
+      true
+    ],
+    [
+      1,
+      3031023564,
+      true
+    ],
+    [
+      1,
+      3031023565,
+      true
+    ],
+    [
+      1,
+      3031023566,
+      true
+    ],
+    [
+      1,
+      3031023567,
+      true
+    ],
+    [
+      1,
+      3031023568,
+      true
+    ],
+    [
+      1,
+      3031023569,
+      true
+    ],
+    [
+      1,
+      3031023570,
+      true
+    ],
+    [
+      1,
+      3031023571,
+      true
+    ],
+    [
+      1,
+      3031023572,
+      true
+    ],
+    [
+      1,
+      3031023573,
+      true
+    ],
+    [
+      1,
+      3031023574,
+      true
+    ],
+    [
+      1,
+      3031023575,
+      true
+    ],
+    [
+      2,
+      3031023561,
+      true
+    ],
+    [
+      2,
+      3031023562,
+      true
+    ],
+    [
+      2,
+      3031023563,
+      true
+    ],
+    [
+      2,
+      3031023564,
+      true
+    ],
+    [
+      2,
+      3031023565,
+      true
+    ],
+    [
+      2,
+      3031023566,
+      true
+    ],
+    [
+      2,
+      3031023567,
+      true
+    ],
+    [
+      2,
+      3031023568,
+      true
+    ],
+    [
+      2,
+      3031023569,
+      true
+    ],
+    [
+      2,
+      3031023570,
+      true
+    ],
+    [
+      2,
+      3031023571,
+      true
+    ],
+    [
+      2,
+      3031023572,
+      true
+    ],
+    [
+      2,
+      3031023573,
+      true
+    ],
+    [
+      2,
+      3031023574,
+      true
+    ],
+    [
+      2,
+      3031023575,
+      true
+    ],
+    [
+      3,
+      3031023561,
+      true
+    ],
+    [
+      3,
+      3031023562,
+      true
+    ],
+    [
+      3,
+      3031023563,
+      true
+    ],
+    [
+      3,
+      3031023564,
+      true
+    ],
+    [
+      3,
+      3031023565,
+      true
+    ],
+    [
+      3,
+      3031023566,
+      true
+    ],
+    [
+      3,
+      3031023567,
+      true
+    ],
+    [
+      3,
+      3031023568,
+      true
+    ],
+    [
+      3,
+      3031023569,
+      true
+    ],
+    [
+      3,
+      3031023570,
+      true
+    ],
+    [
+      3,
+      3031023571,
+      true
+    ],
+    [
+      3,
+      3031023572,
+      true
+    ],
+    [
+      3,
+      3031023573,
+      true
+    ],
+    [
+      3,
+      3031023574,
+      true
+    ],
+    [
+      3,
+      3031023575,
+      true
+    ],
+    [
+      4,
+      3031023561,
+      true
+    ],
+    [
+      4,
+      3031023562,
+      true
+    ],
+    [
+      4,
+      3031023563,
+      true
+    ],
+    [
+      4,
+      3031023564,
+      true
+    ],
+    [
+      4,
+      3031023565,
+      true
+    ],
+    [
+      4,
+      3031023566,
+      true
+    ],
+    [
+      4,
+      3031023567,
+      true
+    ],
+    [
+      4,
+      3031023568,
+      true
+    ],
+    [
+      4,
+      3031023569,
+      true
+    ],
+    [
+      4,
+      3031023570,
+      true
+    ],
+    [
+      4,
+      3031023571,
+      true
+    ],
+    [
+      4,
+      3031023572,
+      true
+    ],
+    [
+      4,
+      3031023573,
+      true
+    ],
+    [
+      4,
+      3031023574,
+      true
+    ],
+    [
+      4,
+      3031023575,
+      true
+    ],
+    [
+      5,
+      3031023561,
+      true
+    ],
+    [
+      5,
+      3031023562,
+      true
+    ],
+    [
+      5,
+      3031023563,
+      true
+    ],
+    [
+      5,
+      3031023564,
+      true
+    ],
+    [
+      5,
+      3031023565,
+      true
+    ],
+    [
+      5,
+      3031023566,
+      true
+    ],
+    [
+      5,
+      3031023567,
+      true
+    ],
+    [
+      5,
+      3031023568,
+      true
+    ],
+    [
+      5,
+      3031023569,
+      true
+    ],
+    [
+      5,
+      3031023570,
+      true
+    ],
+    [
+      5,
+      3031023571,
+      true
+    ],
+    [
+      5,
+      3031023572,
+      true
+    ],
+    [
+      5,
+      3031023573,
+      true
+    ],
+    [
+      5,
+      3031023574,
+      true
+    ],
+    [
+      5,
+      3031023575,
+      true
+    ],
+    [
+      6,
+      3031023561,
+      true
+    ],
+    [
+      6,
+      3031023562,
+      true
+    ],
+    [
+      6,
+      3031023563,
+      true
+    ],
+    [
+      6,
+      3031023564,
+      true
+    ],
+    [
+      6,
+      3031023565,
+      true
+    ],
+    [
+      6,
+      3031023566,
+      true
+    ],
+    [
+      6,
+      3031023567,
+      true
+    ],
+    [
+      6,
+      3031023568,
+      true
+    ],
+    [
+      6,
+      3031023569,
+      true
+    ],
+    [
+      6,
+      3031023570,
+      true
+    ],
+    [
+      6,
+      3031023571,
+      true
+    ],
+    [
+      6,
+      3031023572,
+      true
+    ],
+    [
+      6,
+      3031023573,
+      true
+    ],
+    [
+      6,
+      3031023574,
+      true
+    ],
+    [
+      6,
+      3031023575,
+      true
+    ],
+    [
+      7,
+      3031023561,
+      true
+    ],
+    [
+      7,
+      3031023562,
+      true
+    ],
+    [
+      7,
+      3031023563,
+      true
+    ],
+    [
+      7,
+      3031023564,
+      true
+    ],
+    [
+      7,
+      3031023565,
+      true
+    ],
+    [
+      7,
+      3031023566,
+      true
+    ],
+    [
+      7,
+      3031023567,
+      true
+    ],
+    [
+      7,
+      3031023568,
+      true
+    ],
+    [
+      7,
+      3031023569,
+      true
+    ],
+    [
+      7,
+      3031023570,
+      true
+    ],
+    [
+      7,
+      3031023571,
+      true
+    ],
+    [
+      7,
+      3031023572,
+      true
+    ],
+    [
+      7,
+      3031023573,
+      true
+    ],
+    [
+      7,
+      3031023574,
+      true
+    ],
+    [
+      7,
+      3031023575,
+      true
+    ],
+    [
+      8,
+      3031023561,
+      true
+    ],
+    [
+      8,
+      3031023562,
+      true
+    ],
+    [
+      8,
+      3031023563,
+      true
+    ],
+    [
+      8,
+      3031023564,
+      true
+    ],
+    [
+      8,
+      3031023565,
+      true
+    ],
+    [
+      8,
+      3031023566,
+      true
+    ],
+    [
+      8,
+      3031023567,
+      true
+    ],
+    [
+      8,
+      3031023568,
+      true
+    ],
+    [
+      8,
+      3031023569,
+      true
+    ],
+    [
+      8,
+      3031023570,
+      true
+    ],
+    [
+      8,
+      3031023571,
+      true
+    ],
+    [
+      8,
+      3031023572,
+      true
+    ],
+    [
+      8,
+      3031023573,
+      true
+    ],
+    [
+      8,
+      3031023574,
+      true
+    ],
+    [
+      8,
+      3031023575,
+      true
+    ],
+    [
+      9,
+      3031023561,
+      true
+    ],
+    [
+      9,
+      3031023562,
+      true
+    ],
+    [
+      9,
+      3031023563,
+      true
+    ],
+    [
+      9,
+      3031023564,
+      true
+    ],
+    [
+      9,
+      3031023565,
+      true
+    ],
+    [
+      9,
+      3031023566,
+      true
+    ],
+    [
+      9,
+      3031023567,
+      true
+    ],
+    [
+      9,
+      3031023568,
+      true
+    ],
+    [
+      9,
+      3031023569,
+      true
+    ],
+    [
+      9,
+      3031023570,
+      true
+    ],
+    [
+      9,
+      3031023571,
+      true
+    ],
+    [
+      9,
+      3031023572,
+      true
+    ],
+    [
+      9,
+      3031023573,
+      true
+    ],
+    [
+      9,
+      3031023574,
+      true
+    ],
+    [
+      9,
+      3031023575,
+      true
+    ],
+    [
+      10,
+      3031023561,
+      true
+    ],
+    [
+      10,
+      3031023562,
+      true
+    ],
+    [
+      10,
+      3031023563,
+      true
+    ],
+    [
+      10,
+      3031023564,
+      true
+    ],
+    [
+      10,
+      3031023565,
+      true
+    ],
+    [
+      10,
+      3031023566,
+      true
+    ],
+    [
+      10,
+      3031023567,
+      true
+    ],
+    [
+      10,
+      3031023568,
+      true
+    ],
+    [
+      10,
+      3031023569,
+      true
+    ],
+    [
+      10,
+      3031023570,
+      true
+    ],
+    [
+      10,
+      3031023571,
+      true
+    ],
+    [
+      10,
+      3031023572,
+      true
+    ],
+    [
+      10,
+      3031023573,
+      true
+    ],
+    [
+      10,
+      3031023574,
+      true
+    ],
+    [
+      10,
+      3031023575,
+      true
+    ],
+    [
+      11,
+      3031023561,
+      true
+    ],
+    [
+      11,
+      3031023562,
+      true
+    ],
+    [
+      11,
+      3031023563,
+      true
+    ],
+    [
+      11,
+      3031023564,
+      true
+    ],
+    [
+      11,
+      3031023565,
+      true
+    ],
+    [
+      11,
+      3031023566,
+      true
+    ],
+    [
+      11,
+      3031023567,
+      true
+    ],
+    [
+      11,
+      3031023568,
+      true
+    ],
+    [
+      11,
+      3031023569,
+      true
+    ],
+    [
+      11,
+      3031023570,
+      true
+    ],
+    [
+      11,
+      3031023571,
+      true
+    ],
+    [
+      11,
+      3031023572,
+      true
+    ],
+    [
+      11,
+      3031023573,
+      true
+    ],
+    [
+      11,
+      3031023574,
+      true
+    ],
+    [
+      11,
+      3031023575,
+      true
+    ],
+    [
+      12,
+      3031023561,
+      true
+    ],
+    [
+      12,
+      3031023562,
+      true
+    ],
+    [
+      12,
+      3031023563,
+      true
+    ],
+    [
+      12,
+      3031023564,
+      true
+    ],
+    [
+      12,
+      3031023565,
+      true
+    ],
+    [
+      12,
+      3031023566,
+      true
+    ],
+    [
+      12,
+      3031023567,
+      true
+    ],
+    [
+      12,
+      3031023568,
+      true
+    ],
+    [
+      12,
+      3031023569,
+      true
+    ],
+    [
+      12,
+      3031023570,
+      true
+    ],
+    [
+      12,
+      3031023571,
+      true
+    ],
+    [
+      12,
+      3031023572,
+      true
+    ],
+    [
+      12,
+      3031023573,
+      true
+    ],
+    [
+      12,
+      3031023574,
+      true
+    ],
+    [
+      12,
+      3031023575,
+      true
+    ],
+    [
+      13,
+      3031023561,
+      true
+    ],
+    [
+      13,
+      3031023562,
+      true
+    ],
+    [
+      13,
+      3031023563,
+      true
+    ],
+    [
+      13,
+      3031023564,
+      true
+    ],
+    [
+      13,
+      3031023565,
+      true
+    ],
+    [
+      13,
+      3031023566,
+      true
+    ],
+    [
+      13,
+      3031023567,
+      true
+    ],
+    [
+      13,
+      3031023568,
+      true
+    ],
+    [
+      13,
+      3031023569,
+      true
+    ],
+    [
+      13,
+      3031023570,
+      true
+    ],
+    [
+      13,
+      3031023571,
+      true
+    ],
+    [
+      13,
+      3031023572,
+      true
+    ],
+    [
+      13,
+      3031023573,
+      true
+    ],
+    [
+      13,
+      3031023574,
+      true
+    ],
+    [
+      13,
+      3031023575,
+      true
+    ],
+    [
+      14,
+      3031023561,
+      true
+    ],
+    [
+      14,
+      3031023562,
+      true
+    ],
+    [
+      14,
+      3031023563,
+      true
+    ],
+    [
+      14,
+      3031023564,
+      true
+    ],
+    [
+      14,
+      3031023565,
+      true
+    ],
+    [
+      14,
+      3031023566,
+      true
+    ],
+    [
+      14,
+      3031023567,
+      true
+    ],
+    [
+      14,
+      3031023568,
+      true
+    ],
+    [
+      14,
+      3031023569,
+      true
+    ],
+    [
+      14,
+      3031023570,
+      true
+    ],
+    [
+      14,
+      3031023571,
+      true
+    ],
+    [
+      14,
+      3031023572,
+      true
+    ],
+    [
+      14,
+      3031023573,
+      true
+    ],
+    [
+      14,
+      3031023574,
+      true
+    ],
+    [
+      14,
+      3031023575,
+      true
+    ],
+    [
+      15,
+      3031023561,
+      true
+    ],
+    [
+      15,
+      3031023562,
+      true
+    ],
+    [
+      15,
+      3031023563,
+      true
+    ],
+    [
+      15,
+      3031023564,
+      true
+    ],
+    [
+      15,
+      3031023565,
+      true
+    ],
+    [
+      15,
+      3031023566,
+      true
+    ],
+    [
+      15,
+      3031023567,
+      true
+    ],
+    [
+      15,
+      3031023568,
+      true
+    ],
+    [
+      15,
+      3031023569,
+      true
+    ],
+    [
+      15,
+      3031023570,
+      true
+    ],
+    [
+      15,
+      3031023571,
+      true
+    ],
+    [
+      15,
+      3031023572,
+      true
+    ],
+    [
+      15,
+      3031023573,
+      true
+    ],
+    [
+      15,
+      3031023574,
+      true
+    ],
+    [
+      15,
+      3031023575,
+      true
+    ],
+    [
+      16,
+      3031023561,
+      true
+    ],
+    [
+      16,
+      3031023562,
+      true
+    ],
+    [
+      16,
+      3031023563,
+      true
+    ],
+    [
+      16,
+      3031023564,
+      true
+    ],
+    [
+      16,
+      3031023565,
+      true
+    ],
+    [
+      16,
+      3031023566,
+      true
+    ],
+    [
+      16,
+      3031023567,
+      true
+    ],
+    [
+      16,
+      3031023568,
+      true
+    ],
+    [
+      16,
+      3031023569,
+      true
+    ],
+    [
+      16,
+      3031023570,
+      true
+    ],
+    [
+      16,
+      3031023571,
+      true
+    ],
+    [
+      16,
+      3031023572,
+      true
+    ],
+    [
+      16,
+      3031023573,
+      true
+    ],
+    [
+      16,
+      3031023574,
+      true
+    ],
+    [
+      16,
+      3031023575,
+      true
+    ],
+    [
+      17,
+      3031023561,
+      true
+    ],
+    [
+      17,
+      3031023562,
+      true
+    ],
+    [
+      17,
+      3031023563,
+      true
+    ],
+    [
+      17,
+      3031023564,
+      true
+    ],
+    [
+      17,
+      3031023565,
+      true
+    ],
+    [
+      17,
+      3031023566,
+      true
+    ],
+    [
+      17,
+      3031023567,
+      true
+    ],
+    [
+      17,
+      3031023568,
+      true
+    ],
+    [
+      17,
+      3031023569,
+      true
+    ],
+    [
+      17,
+      3031023570,
+      true
+    ],
+    [
+      17,
+      3031023571,
+      true
+    ],
+    [
+      17,
+      3031023572,
+      true
+    ],
+    [
+      17,
+      3031023573,
+      true
+    ],
+    [
+      17,
+      3031023574,
+      true
+    ],
+    [
+      17,
+      3031023575,
+      true
+    ],
+    [
+      18,
+      3031023561,
+      true
+    ],
+    [
+      18,
+      3031023562,
+      true
+    ],
+    [
+      18,
+      3031023563,
+      true
+    ],
+    [
+      18,
+      3031023564,
+      true
+    ],
+    [
+      18,
+      3031023565,
+      true
+    ]
+  ],
+  "evicted_predicted_covered": 0,
+  "forced_closes": 0,
+  "frame_events_out_of_order": 0,
+  "frames_all_skipped": 0,
+  "frames_locked": 450,
+  "frames_processed": 450,
+  "frequences_apres": [
+    {
+      "coeur": 0,
+      "gouverneur": "energy_aware",
+      "khz": 400000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 1,
+      "gouverneur": "energy_aware",
+      "khz": 400000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 2,
+      "gouverneur": "energy_aware",
+      "khz": 400000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 3,
+      "gouverneur": "energy_aware",
+      "khz": 400000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 4,
+      "gouverneur": "energy_aware",
+      "khz": 1728000,
+      "khz_max_permis": 2592000
+    },
+    {
+      "coeur": 5,
+      "gouverneur": "energy_aware",
+      "khz": 1728000,
+      "khz_max_permis": 2592000
+    },
+    {
+      "coeur": 6,
+      "gouverneur": "energy_aware",
+      "khz": 1728000,
+      "khz_max_permis": 2592000
+    },
+    {
+      "coeur": 7,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 2900000
+    },
+    {
+      "coeur": 8,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 2900000
+    },
+    {
+      "coeur": 9,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 3207000
+    }
+  ],
+  "frequences_avant": [
+    {
+      "coeur": 0,
+      "gouverneur": "energy_aware",
+      "khz": 400000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 1,
+      "gouverneur": "energy_aware",
+      "khz": 400000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 2,
+      "gouverneur": "energy_aware",
+      "khz": 400000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 3,
+      "gouverneur": "energy_aware",
+      "khz": 400000,
+      "khz_max_permis": 1959000
+    },
+    {
+      "coeur": 4,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 2592000
+    },
+    {
+      "coeur": 5,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 2592000
+    },
+    {
+      "coeur": 6,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 2592000
+    },
+    {
+      "coeur": 7,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 2900000
+    },
+    {
+      "coeur": 8,
+      "gouverneur": "energy_aware",
+      "khz": 672000,
+      "khz_max_permis": 2900000
+    },
+    {
+      "coeur": 9,
+      "gouverneur": "energy_aware",
+      "khz": 3207000,
+      "khz_max_permis": 3207000
+    }
+  ],
+  "horodatage_unix_s": 1796460352,
+  "latency_ms": {
+    "calib": {
+      "max": 63.886,
+      "mean": 21.499,
+      "n": 260,
+      "p50": 20.886,
+      "p95": 26.376
+    },
+    "calib_wait": {
+      "max": 46.903,
+      "mean": 3.7,
+      "n": 260,
+      "p50": 0.677,
+      "p95": 17.396
+    },
+    "copy": {
+      "max": 21.615,
+      "mean": 3.073,
+      "n": 450,
+      "p50": 3.197,
+      "p95": 3.973
+    },
+    "front": {
+      "max": 134.417,
+      "mean": 37.695,
+      "n": 450,
+      "p50": 32.586,
+      "p95": 64.704
+    },
+    "front_order_wait": {
+      "max": 0.0,
+      "mean": 0.0,
+      "n": 450,
+      "p50": 0.0,
+      "p95": 0.0
+    },
+    "input_wait": {
+      "max": 17.611,
+      "mean": 0.649,
+      "n": 450,
+      "p50": 0.442,
+      "p95": 0.924
+    },
+    "ldpc": {
+      "max": 88.53,
+      "mean": 33.041,
+      "n": 260,
+      "p50": 31.291,
+      "p95": 47.962
+    },
+    "ldpc_wait": {
+      "max": 12.006,
+      "mean": 0.376,
+      "n": 260,
+      "p50": 0.27,
+      "p95": 0.755
+    },
+    "state_total": {
+      "max": 206.067,
+      "mean": 87.905,
+      "n": 258,
+      "p50": 85.217,
+      "p95": 107.561
+    },
+    "submit_lateness": {
+      "max": 1.359,
+      "min": 0.087,
+      "moyenne": 0.418,
+      "n": 449,
+      "p50": 0.383,
+      "p95": 0.855
+    }
+  },
+  "ldpc_capped_states": 0,
+  "lost_consecutive": 0,
+  "memoire": {
+    "machine_disponible_mio": 3592,
+    "machine_totale_mio": 11203,
+    "processus_pic_mio": 319,
+    "processus_residente_mio": 267
+  },
+  "nature": "REJEU CADENCÉ en boucle d'images enregistrées dans le pipeline temps réel Ff1Realtime (images synthétiques : SIMULATION ; rafale filmée : REJEU d'images réelles) ; ni caméra en marche, ni application au premier plan",
+  "observations_skipped_covered": 0,
+  "outil": "vq_fast_bench",
+  "parametres": {
+    "calib_queue": 4,
+    "capped_iterations": 20,
+    "capture_images": 26,
+    "degrade": true,
+    "input_queue": 3,
+    "ldpc_queue": 4,
+    "periode_ms": 33.33332,
+    "plage": null,
+    "recul_tolere_etats": 4,
+    "register_every": 2,
+    "seconds": 15.0,
+    "speed": 1.0,
+    "threads": [
+      2,
+      1,
+      2
+    ],
+    "tour_ms": 866.675703,
+    "tracking": true
+  },
+  "profil": "release",
+  "queues": [
+    {
+      "capacity": 3,
+      "max": 1,
+      "mean": 1.0
+    },
+    {
+      "capacity": 4,
+      "max": 2,
+      "mean": 1.011
+    },
+    {
+      "capacity": 4,
+      "max": 1,
+      "mean": 1.0
+    }
+  ],
+  "realtime_held": true,
+  "refused_invalid": 0,
+  "refused_queue_full": 0,
+  "replay_wall_s": 14.969668789,
+  "sources": "7bfbb00badd47f74",
+  "states_closed": 260,
+  "states_decoded": 260,
+  "states_lost": 0,
+  "states_never_seen": 0,
+  "states_undecodable": 0,
+  "submitted": 450,
+  "temperatures_apres": {
+    "batterie_celsius": null,
+    "zones": [],
+    "zones_non_lisibles": 10
+  },
+  "temperatures_avant": {
+    "batterie_celsius": null,
+    "zones": [],
+    "zones_non_lisibles": 10
+  },
+  "thread_busy": [
+    {
+      "busy_fraction": 0.5624576966706377,
+      "busy_s": 8.561876088999991,
+      "name": "vq-ff1-front-0"
+    },
+    {
+      "busy_fraction": 0.553945444922683,
+      "busy_s": 8.432300398,
+      "name": "vq-ff1-front-1"
+    },
+    {
+      "busy_fraction": 0.3753930275609284,
+      "busy_s": 5.714329461000002,
+      "name": "vq-ff1-etalonnage"
+    },
+    {
+      "busy_fraction": 0.28023569747373345,
+      "busy_s": 4.265820046,
+      "name": "vq-ff1-ldpc-0"
+    },
+    {
+      "busy_fraction": 0.2841086747663975,
+      "busy_s": 4.324775505,
+      "name": "vq-ff1-ldpc-1"
+    }
+  ],
+  "tours_du_jeu": 17.31,
+  "tracking_counts": [
+    435,
+    1,
+    14,
+    0,
+    0,
+    0
+  ],
+  "version": "0.1.0",
+  "worker_panicked": false
+}

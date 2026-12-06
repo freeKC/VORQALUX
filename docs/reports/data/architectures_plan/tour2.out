@@ -1,0 +1,61 @@
+# ADR 0013, tour 2 de relecture : calculs refaits (CALCUL sur REJEU / REJEU NON VALIDÉ)
+
+## 1. Seuils de GMI de la règle D2.8 (R / GMI <= 0,80 <=> GMI >= R / 0,80)
+- code 0 (R = 0.3333) : GMI >= 0.4167
+- code 1 (R = 0.5000) : GMI >= 0.6250
+- code 2 (R = 0.5714) : GMI >= 0.7143
+- code 3 (R = 0.6667) : GMI >= 0.8333
+- code 4 (R = 0.7500) : GMI >= 0.9375
+- code 5 (R = 0.8000) : GMI >= 1.0000
+- code 6 (R = 0.8333) : GMI >= 1.0417
+
+## 2. Codes que D2.8 admettrait au fort sur les quatre rafales de la séance B (GMI de EG § 10)
+(pertes : seule F-r3 a ses pertes à tous les codes dans ce calcul ; ailleurs, R / GMI seul)
+- F-r1, avec égaliseur : GMI 0.95035 ; plus haut code au seul critère R / GMI : 4 (R / GMI du code 4 : 0.789)
+- F-r1, sans égaliseur : GMI 0.81427 ; plus haut code au seul critère R / GMI : 2 (R / GMI du code 4 : 0.921)
+- F-r2, avec égaliseur : GMI 0.98121 ; plus haut code au seul critère R / GMI : 4 (R / GMI du code 4 : 0.764)
+- F-r2, sans égaliseur : GMI 0.91138 ; plus haut code au seul critère R / GMI : 3 (R / GMI du code 4 : 0.823)
+- F-r3, avec égaliseur : GMI 0.94414 ; plus haut code au seul critère R / GMI : 4 (R / GMI du code 4 : 0.794)
+- F-r3, sans égaliseur : GMI 0.86623 ; plus haut code au seul critère R / GMI : 3 (R / GMI du code 4 : 0.866)
+- F-r4, avec égaliseur : GMI 0.97023 ; plus haut code au seul critère R / GMI : 4 (R / GMI du code 4 : 0.773)
+- F-r4, sans égaliseur : GMI 0.89517 ; plus haut code au seul critère R / GMI : 3 (R / GMI du code 4 : 0.838)
+
+## 3. P6 sous D2.8 : programme 8-MR (type robuste et type dense fixés par D2.8), NET D5 (D1)
+Faible ÷2 flou 0 : GMI 0.537 ; code robuste par D2.8 : 0 (R / GMI 0.621, pertes 0.000 %) ; NET D5 784.8 Kio/s
+Faible ÷2 flou 0,8 : GMI 0.203 ; code robuste par D2.8 : None (aucun programme)
+
+| Fort (F-r3) | GMI | code dense D2.8 | cible faible | f | D(R1) NET D5 (D1) | borne a posteriori (famille_d1.out) |
+|---|---|---|---|---|---|---|
+| sans égaliseur | 0.86623 | 3 (pertes 0.000 %, R / GMI 0.770) | 100 | 0.1274 | 1497.3 | code 4 : 1663.5 |
+| sans égaliseur | 0.86623 | 3 (pertes 0.000 %, R / GMI 0.770) | 250 | 0.3186 | 1341.2 | code 4 : 1471.1 |
+| sans égaliseur | 0.86623 | 3 (pertes 0.000 %, R / GMI 0.770) | 500 | 0.6371 | 1081.1 | code 4 : 1150.2 |
+| avec égaliseur | 0.94414 | 4 (pertes 0.000 %, R / GMI 0.794) | 100 | 0.1274 | 1663.5 | code 6 : 1837.7 |
+| avec égaliseur | 0.94414 | 4 (pertes 0.000 %, R / GMI 0.794) | 250 | 0.3186 | 1471.1 | code 6 : 1607.1 |
+| avec égaliseur | 0.94414 | 4 (pertes 0.000 %, R / GMI 0.794) | 500 | 0.6371 | 1150.2 | code 6 : 1222.7 |
+
+## 4. Confirmation de K4 par la session 1 (constat 1)
+16 Mio à D(R3) = 100 Kio/s (débit de fichier, constant) : 163.8 s
+G-R en 1 capture(s) de 110 s utiles (t95 = 110 s) : débit de fichier 148.9 Kio/s
+G-R en 2 capture(s) de 110 s utiles (t95 = 220 s) : débit de fichier 74.5 Kio/s
+G-R en 3 capture(s) de 110 s utiles (t95 = 330 s) : débit de fichier 49.6 Kio/s
+=> un seuil de débit de FICHIER de 100 Kio/s infirmerait d'avance toute G-R au-delà de 163.8 s ; la confirmation se fait donc en NET D5 (grandeur de K4).
+
+## 5. Séance C0 : rafales et place disque
+Rafales : G1 6 + G2 4 + G3 1 + G4 1 + G5 3 + G6 2 + G7 2 = 19 (plus le cadrage)
+Place exigée sur D: avant la séance : plus gros groupe 7.20 Gio + 2 Gio (marge de --finish) + 12 Go (11.18 Gio, plafond des bruts locaux) = 20.38 Gio
+Relevé du 2026-12-05 : 22984400 Kio = 21.92 Gio libres ; suffisant
+
+## 6. S2 : volume par pose (5 modes, tour = nombre de conditions × 20 états / 20 états/s, + 1 s)
+- 11 conditions : 2.80 ; 1.24 ; 0.70 ; 1.39 ; 0.62 = 6.75 Gio (7.25 Go) : un rapatriement par pose ; 8 poses 54.0 Gio, 12 poses 81.0 Gio
+- 12 conditions : 3.03 ; 1.35 ; 0.76 ; 1.51 ; 0.67 = 7.31 Gio (7.85 Go) : un rapatriement par pose ; 8 poses 58.5 Gio, 12 poses 87.7 Gio
+- 13 conditions : 3.26 ; 1.45 ; 0.81 ; 1.63 ; 0.72 = 7.87 Gio (8.45 Go) : un rapatriement par pose ; 8 poses 63.0 Gio, 12 poses 94.5 Gio
+- 14 conditions : 3.49 ; 1.55 ; 0.87 ; 1.74 ; 0.77 = 8.43 Gio (9.05 Go) : deux rapatriements (R1+R2+R3 5.92, R4+R5 2.52 Gio) ; 8 poses 67.5 Gio, 12 poses 101.2 Gio
+- 15 conditions : 3.72 ; 1.65 ; 0.93 ; 1.86 ; 0.83 = 8.99 Gio (9.66 Go) : deux rapatriements (R1+R2+R3 6.31, R4+R5 2.68 Gio) ; 8 poses 71.9 Gio, 12 poses 107.9 Gio
+Robustesse (un tour par rafale, R1 et R3) :
+- 11 conditions : défocalisation +0,5 et +1,0 en R1 et R3 6.99 Gio (un rapatriement) ; main R1 + R3 3.50 Gio ; pose lointaine R1 2.80 Gio
+- 15 conditions : défocalisation +0,5 et +1,0 en R1 et R3 9.31 Gio (un rapatriement par dioptrie) ; main R1 + R3 4.65 Gio ; pose lointaine R1 3.72 Gio
+
+## 7. t95 : blocs de 20 états pour le rééchantillonnage
+F-t3 (31 s à 20 états/s) : 620 états, 31 blocs de 20 états consécutifs (F-r3, même durée et même tenue : 621 états identifiés)
+S2 : 20 états par condition, par mode et par pose : un bloc par pose ; 8 poses => 8 blocs, 12 => 12
+t95 = 110 s demande 2200 états, soit 110 blocs tirés

@@ -1,0 +1,5 @@
+# ff1-labreplay ff1-cap : modèle de canal mesuré (REJEU hors ligne)
+capture 3840×2160 ; images traitées 932 (plage (0, 18446744073709551615)) ; homographie recalculée identique à celle du produit 932, différente 0, absente 0
+grille 1400×800 cellules de 2 px ; zones 8×5
+états vus 621 (mesures spatiales sur 621, un sur 1), hors référence ou autre session 0 ; observations mesurées 932, image absente ou homographie écartée 0 ; états à deux images (paires) 311 ; images de la mesure temporelle 932 (champ de décalages propre 622, emprunté à la dernière observation propre 310)
+paires de contrôle (état c − 1 connu) 311 ; validation croisée par cellule : table motifs.csv ; cellules évaluées 1092320

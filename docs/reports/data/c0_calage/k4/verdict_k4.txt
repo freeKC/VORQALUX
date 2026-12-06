@@ -1,0 +1,181 @@
+Porte P1 (K4, ADR 0013) sur la paire F-r6 / F-t3 de la séance C0 du 2026-12-05 : lecture et verdict
+(tâche k4 du workflow d'analyse de C0 ; rien n'est committé par cette tâche)
+
+Pièces de ce dossier : k4.py (régénère tous les nombres ci-dessous), gmi_sans_incident.sh (REJEU
+ff1-edge de F-r6 sans les images de l'incident), pertes_par_etat.csv (blocs corrects par état affiché
+et par code, extraits des rejeux de l'agent ff1), types_admis.csv, programmes.csv, verdict_k4.csv,
+p6.csv, resume_k4.txt, pieces/ (résumés ff1-edge des deux plages). Entrées : ../ff1/ (codes.csv,
+captures.csv, incident_F-r6.csv, pieces/*_run_conditions.csv) ; ../geometrie/ (échelles, état de
+bougé de F-t3).
+
+0. Conditions de la mesure
+- Le téléphone était TENU À LA MAIN pendant toute la séance, sans support (fait établi par
+  l'utilisateur). F-r6 et F-t3 ne sont donc pas « la même pose » au sens de l'ADR : ce sont deux
+  prises à la main, l'une après l'autre, à des échelles différentes. Échelle en équivalent 4K
+  (../geometrie/champ_modes.csv) : F-r6 médiane 1,0407 (de 1,0273 à 1,0940), F-t3 médiane 0,9902
+  (de 0,9826 à 1,0268), soit 5,1 % d'écart entre les médianes. C'est une limite de la paire.
+- En contrepartie, tout ce qui suit est mesuré EN CONDITION D'USAGE À LA MAIN (bougé, dérive,
+  cadrage approximatif), décodé hors ligne.
+- Étiquettes : la paire est une MESURE de deux signaux DIFFÉRENTS (F-r6 affiche le code 3, F-t3 le
+  code 0) ; les autres codes sont des REJEUX en coset ; le programme 8-MR est un CALCUL sur REJEU
+  (le signal mixte n'a jamais été affiché). t95 : NOT RUN.
+
+1. Textes appliqués (ADR docs/adr/0013-comparaison-des-architectures-multiresolution.md)
+- K4, lignes 558 à 590 : paire F-r6 (R1) / F-t3 (R3), tenue 6, « rejeu en coset au menu déclaré en
+  fin d'A3 (D2.5), codes du registre de G (D2.8) ; NET D5 de D1 ; estimations ponctuelles sur toute
+  la capture » ; marge « seuils portant sur le mode faible × 1,2, sur R1 × 1,05 » ; faisabilité
+  « t95(mode faible, 16 Mio), calculé pour le décodeur limité aux états robustes, ≤ 330 s en R3 »
+  (lignes 565 à 569). Branches : (i) lignes 570 à 573 (type robuste admis par D2.8 en R3 sur F-t3,
+  D(R3) ≥ 120 et D(R1) ≥ 1 075 Kio/s, faisabilité en R3) ; (ii) lignes 574 à 579 (type robuste admis
+  en R2 sur F-z5 et F-m5, tenue 8, mêmes seuils, « G partielle ») ; (iii) lignes 580 et 581 (aucune G
+  avec la famille (8)). Confirmation par la session 1 « sans marge » : D(faible) ≥ 100 et
+  D(R1) ≥ 1 024 Kio/s (lignes 582 à 587).
+- D7, lignes 522 à 527 : K4 est une décision de conduite sur la pose unique de C0, estimations
+  ponctuelles, confirmée ou infirmée par la session 1 de G.
+- D2.8, lignes 221 à 235 : « le plus haut rendement du menu dont la perte de blocs dans la capture
+  directe de C0 au mode cible est ≤ 0,1 % ET dont le rapport R / GMI mesuré au mode cible est
+  ≤ 0,80 » ; seuils de GMI : code 0 ≥ 0,4167, code 3 ≥ 0,8333, code 4 ≥ 0,9375 (et code 1 ≥ 0,6250,
+  code 2 ≥ 0,7143 : architectures_plan/tour5.out § 1).
+- D3 (8), lignes 424 à 432 : type robuste = code admis par D2.8 au mode faible qui porte le plus de
+  bits par état ; type dense = code admis en R1 ; « la plus petite part robuste k / p telle que
+  D(faible) ≥ 0,2 × D(R1), puis, à égalité, la plus petite période » (2 ≤ p ≤ 8, 1 ≤ k < p).
+- D1, lignes 133 à 146 : NET D5 = brut × 0,998 / 1,10, publié seulement si ε_D5 ≤ 10 %, couche par
+  couche (type par type), le débit d'un récepteur étant la somme des NET D5 des types qu'il couvre.
+- D10, lignes 736 à 759 : t95 par `ff1-complete` seulement ; T_max 120 s par capture R3 ; « repère
+  indicatif à débit constant : t95 ≤ 110 s pour 16 Mio demande D(R3) ≳ 149 Kio/s ».
+- D9 : P6 ligne 695, P20 ligne 707 ; point non levé (vi), lignes 1083 et 1084 : « P20 suppose que la
+  perte ≤ 0,1 % suit le critère R / GMI ».
+- Plan docs/reports/ARCHITECTURES_plan.md, lot A4, lignes 570 à 590 ; § 3.4, ligne 479.
+
+2. Types admis par D2.8 (types_admis.csv ; GMI : ../ff1/captures.csv, sauf F-r6 sans l'incident :
+   REJEU ff1-edge en deux plages, pieces/)
+- R3, F-t3 (toute la capture) :
+  - produit : GMI 0,4952 ; R / GMI seul admet le code 0 (marge de GMI +18,85 %) ; mais la perte du
+    code 0 est 0,1444 % > 0,1 % : D2.8 n'admet AUCUN type. 50 des 52 blocs perdus viennent d'un
+    seul état (compteur 845409825, image 136, vue sur 4 marqueurs, centre de l'écran à 330,9 px
+    éq. 4K/s selon ../geometrie/etats_perdus.csv) ; cause NON ÉTABLIE : le lien avec le bougé est
+    PLAUSIBLE (HYPOTHÈSE), car 3 états plus rapides (> 400 px éq. 4K/s) ne perdent rien
+    (../geometrie/pertes_etats.csv) ; sans lui, 0,0056 % (CALCUL de sensibilité, pas une sélection
+    admise) ;
+  - égaliseur : GMI 0,7528 ; R / GMI seul admet les codes 0, 1, 2 ; D2.8 admet 0 et 1 (code 1 :
+    perte 0,0049 %, marge de GMI +20,45 %) ; le code 2 passe R / GMI (+5,39 %) mais perd 0,1744 %.
+- R1, F-r6, toute la capture :
+  - produit : GMI 0,7842 ; R / GMI seul admet 0, 1, 2 (code 3 refusé, −5,90 %) ;
+  - égaliseur : GMI 0,9230 ; R / GMI seul admet 0 à 3 (code 4 refusé, −1,55 %) ;
+  - D2.8 n'admet AUCUN code, avec ou sans égaliseur : perte ≥ 2,41 % à tous les codes, à cause de
+    l'incident de cadrage dû à la main. Borne (CALCUL) : 8 états affichés ne sont jamais observés
+    (rangs 215 à 222), soit au moins 8 / 622 = 1,29 % de perte à N'IMPORTE QUEL code ; aucun code plus
+    bas (1/4, 1/6 du lot A3) ne peut donc passer 0,1 % sur toute la capture F-r6.
+- R1, F-r6 sans les 20 états vus sur moins de 4 marqueurs ou jamais vus (règle géométrique de
+  l'agent ff1, rédigée après la localisation des pertes : 3 états du début de rafale, rangs 0 à 2,
+  et 17 autour de l'incident, rangs 214 à 230) : GMI produit 0,7956,
+  égaliseur 0,9323 (REJEU ff1-edge, 211 + 391 = 602 états) ; D2.8 admet 0 à 2 (produit) et 0 à 3
+  (égaliseur) ; le code 4 reste refusé avec l'égaliseur, de justesse (−0,56 % sur la GMI).
+- Information (tenue 8) : F-z3 (R3) D2.8 admet le code 0 (produit, perte 0,0111 %) et 0 à 2
+  (égaliseur) ; F-z3b (R4) code 0 (produit) et 0 à 2 (égaliseur).
+
+3. Programme de la règle de D3 (8) et seuils de K4 (verdict_k4.csv, programmes.csv)
+Deux calculs : (P) proportionnel, comme tour6.py ; (E) émulé état par état (place de l'état dans le
+programme, blocs corrects lus par état, règle D5 type par type), substitut provisoire de
+`ff1-multirate`. Les deux concordent à 1,1 Kio/s près sur les programmes retenus.
+- D2.8 complet, toute la capture (lecture à la lettre de K4) : AUCUN programme, avec ou sans
+  égaliseur (pas de type dense en R1 ; sans égaliseur, pas non plus de type robuste en R3) :
+  branche (i) NON TENUE.
+- D2.8 complet, F-r6 sans l'incident, égaliseur en R1 et en R3 : robuste code 1, dense code 3 ;
+  p = 7, k = 2 (part 0,2857) ; D(R3) = 340,5 (P) / 341,6 (E) Kio/s, marge +183,8 % sur 120 ;
+  D(R1) = 1 484,7 (P) / 1 484,0 (E) Kio/s, marge +38,1 % sur 1 075,2 ; selon la phase du programme,
+  D(R3) de 339,7 à 341,6 et D(R1) de 1 484,0 à 1 485,4 (E). La part 1/4 manque la règle de peu
+  (rapport 297,9 / 1 499,2 = 0,1987 < 0,2, P). Sans égaliseur en R3, aucun programme (pas de type
+  robuste).
+  Ces débits gardent la cadence de toute la rafale (622 états en 31,1 s) : le temps de l'incident
+  y compte comme s'il avait porté des états utiles. À la cadence réelle des états gardés (602 en
+  31,1 s, facteur 0,96785 ; sélection sans_incident_cadence_reelle de verdict_k4.csv et
+  programmes.csv ; resume_k4.txt § 2 bis) : le même programme p = 7, k = 2 donne D(R1) = 1 436,9
+  (P) / 1 436,3 (E) Kio/s (marge +33,6 % sur 1 075,2, E) ; la règle de D3 (8) choisit alors
+  p = 4, k = 1 (part 1/4) : D(R3) = 297,9 (P) / 299,4 (E), D(R1) = 1 451,0 (P) / 1 450,7 (E)
+  Kio/s (marges +148,2 % et +35,0 %, P). Les seuils de débit restent tenus.
+- R / GMI seul (hypothèse de P20, perte non contrôlée), mêmes valeurs avec ou sans l'incident :
+  - produit / produit : codes 0 + 2, p = 3, k = 1 : D(R3) 261,3 (+117,8 %), D(R1) 1 165,9 (+8,4 %) ;
+  - produit en R3, égaliseur en R1 : codes 0 + 3, p = 8, k = 3 : D(R3) 294,0 (+145,0 %), D(R1)
+    1 295,1 (+20,5 %) ;
+  - égaliseur / égaliseur : codes 2 + 3, p = 4, k = 1 : D(R3) 338,7 (+182,2 %), D(R1) 1 540,1
+    (+43,2 %).
+- Le NET D5 est publiable à tous ces codes même avec l'incident (ε_D5 ≤ 8,19 % au code 3) : ce
+  n'est pas le débit qui fait échouer la lettre de K4, c'est le seuil de perte de 0,1 % de D2.8.
+- Faisabilité : t95 NOT RUN (`ff1-complete` n'existe pas). Repère à débit constant (CALCUL, pas
+  t95) : 16 Mio à 340,5 Kio/s = 48,1 s (≤ 110 s) ; à 261,3 Kio/s = 62,7 s.
+
+4. Prédictions P20 et P6 (écrites avant C0 ; architectures_plan/tour2.out § 3, tour5.out, tour6.out)
+- P20, type robuste code 0 en R3 au critère R / GMI : TENUE (GMI 0,4952 ≥ 0,4167, dans la fourchette
+  0,203 à 0,537 de P3).
+- P20, hypothèse « la perte ≤ 0,1 % suit R / GMI » (point non levé (vi)) : DÉMENTIE sur cette séance
+  à la main : F-t3 produit code 0 (R / GMI 0,673, perte 0,1444 %), F-t3 égaliseur code 2 (R / GMI
+  0,759, perte 0,1744 %), F-r6 tous codes (R / GMI ≤ 0,80, pertes ≥ 2,41 %). Les pertes viennent
+  d'événements localisés, pas de la GMI : sur F-r6, l'incident de cadrage dû à la main ; sur F-t3,
+  un seul état (compteur 845409825), cause non établie (bougé PLAUSIBLE, HYPOTHÈSE).
+- P20 et P6, type dense « code 3 sans égaliseur, code 4 avec » (fort supposé égal à F-r3, GMI 0,866
+  et 0,944) : DÉMENTIS ; F-r6 à la main donne 0,7842 et 0,9230 (0,7956 et 0,9323 sans l'incident),
+  donc code 2 sans égaliseur et code 3 avec.
+- P20, programme p = 8, k = 3, D(R3) 294,3, D(R1) 1 295,1 : retrouvé (294,0 / 1 295,1) seulement au
+  critère R / GMI seul et avec l'égaliseur en R1 ; sans égaliseur : p = 3, k = 1, 261,3 / 1 165,9 ;
+  à la lettre de D2.8 : aucun programme.
+- P20, branche (i) à flou 0 : NON TESTABLE tant que K4 n'est pas prononçable (voir 5) ; à la lettre,
+  la paire C0 ne la tient pas. Partie R2 de P20 (1/4 admis, branche (ii), p = 7, k = 3, 252,3 /
+  1 167,3) et « 1/6 jamais robuste » : NON TESTABLES (F-m5, F-z5 non filmées ; 1/4 et 1/6 non
+  construits).
+- P6, D(R1) pour 100 / 250 / 500 Kio/s garantis en R3 (p6.csv, part continue, méthode P) :
+  - prévu sans égaliseur (codes 0 + 3) 1 497,3 / 1 341,2 / 1 081,1 ; mesuré au critère R / GMI
+    seul, sans égaliseur (codes 0 + 2) 1 283,5 / 1 174,1 / 991,8, soit −14,3 / −12,5 / −8,3 % ;
+  - prévu avec égaliseur au fort (codes 0 + 4) 1 663,5 / 1 471,1 / 1 150,2 ; mesuré (codes 0 + 3)
+    1 497,1 / 1 340,9 / 1 080,5, soit −10,0 / −8,9 / −6,1 % ;
+  - à la lettre de D2.8 (types fixés par D2.8, comme le libellé de P6), aucun programme sans
+    égaliseur en R3 : c'est le bout « flou 0,8 » de la fourchette (« aucun programme »), atteint
+    pour une autre raison (perte d'un seul état de F-t3, cause non établie, bougé PLAUSIBLE ; pas
+    la GMI) ; avec l'égaliseur en R1 et en R3 et sans l'incident (codes 1 + 3) : 1 567,0 / 1 515,7 /
+    1 430,0 (cadence de toute la rafale).
+  - Lecture : P6 reste dans sa fourchette « flou 0 / flou 0,8 », mais sa base au fort (F-r3) est
+    démentie : un cran de code de moins en R1 à la main.
+
+5. Verdict
+K4 NE PEUT PAS ÊTRE PRONONCÉE MAINTENANT.
+- À la lettre (toute la capture, D2.8 complet), la branche (i) n'est PAS TENUE sur la paire C0, avec
+  ou sans égaliseur, et ce résultat ne dépend pas du menu du lot A3 côté R1 (borne de 1,29 % de
+  perte due aux 8 états jamais observés). Le passage à (ii) exige F-z5 et F-m5, NON FILMÉES : (ii)
+  n'est pas évaluable, donc (iii) ne peut pas non plus être prononcée.
+- Ce qui fait échouer la lettre n'est ni la GMI ni le débit : c'est le seuil de perte de 0,1 % de
+  D2.8. R1 : seuil franchi par l'incident de cadrage dû à la main (20 états retirés, dont 19 perdus
+  en entier selon ../geometrie/etats_perdus.csv). R3 sans égaliseur : seuil franchi par un seul
+  état (50 blocs perdus sur 58, compteur 845409825), cause non établie (bougé PLAUSIBLE,
+  HYPOTHÈSE). Avec l'égaliseur, R3 passe D2.8 (codes 0 et 1) : seule la perte de R1 bloque. Sans
+  l'incident et avec l'égaliseur, toutes les conditions de débit de (i) sont tenues avec de larges
+  marges (D(R3) 340,5, +183,8 % ; D(R1) 1 484,7, +38,1 %, à la cadence de toute la rafale ; à la
+  cadence réelle, 1 436,3 et +33,6 % pour le même programme, voir 3), et aussi les seuils de
+  confirmation sans marge (+240,5 % et +45,0 %). Retirer l'incident est une sélection faite après
+  coup, que K4 n'admet pas (« sur toute la capture ») : cette lecture est une sensibilité, pas un
+  verdict.
+- Provisoire en plus : (a) le menu n'est pas déclaré (lot A3 non fait : codes 1/4 et 1/6 absents ;
+  côté R3 sans égaliseur, 1/4 pourrait devenir le type robuste si sa perte sur F-t3 était ≤ 0,1 %,
+  NOT RUN) ; (b) l'émulation du programme remplace `ff1-multirate` (non testé) ; (c) t95 NOT RUN, donc
+  la faisabilité de (i) n'est pas évaluée ; (d) la paire n'est pas une même pose ; (e) la GMI de
+  l'égaliseur sans l'incident (0,9323) est à 0,56 % du seuil du code 4 : le type dense est fragile.
+- Le constat de STATUS (19 h 20) « porte K4 : branche (i), type robuste = code 0 en R3 » n'est pas
+  confirmé : à la lettre de D2.8 le code 0 sans égaliseur est refusé en R3 (0,1444 %), et avec
+  l'égaliseur le type robuste serait le code 1. Le « 857,3 Kio/s » de F-t3 est un débit de fichier :
+  K4 ne le lit pas (D1).
+- Décision à prendre par l'orchestrateur (pas par cette tâche) : refilmer la paire, ou réviser la
+  règle de perte de D2.8 pour l'usage à la main, à la révision de l'ADR 0013 après C0 (points
+  laissés ouverts, dernière ligne de l'ADR), en l'écrivant avant toute nouvelle donnée.
+
+6. Ce que la séance suivante doit filmer (téléphone à la main, comme toutes les séances)
+- Pour fermer K4 : la paire refaite, F-r6 (3840 × 2160, code 3, tenue 6) puis F-t3 (1920 × 1080,
+  code 0, tenue 6), même fichier, cadrage avec de la marge pour que les quatre marqueurs restent
+  dans le champ malgré la main (proposition de l'agent géométrie : échelle visée de 0,93 à 0,97 en
+  éq. 4K au lieu de 1,00 à 1,05 ; effet sur les pertes NOT RUN) ; si possible deux fois la paire,
+  pour voir si un incident de la main revient (HYPOTHÈSE de conduite). Pour la branche (ii) : F-m5 et
+  F-z5 (2560 × 1440, codes 1 et 0, tenue 8 selon le plan), et A-d5 pour les ancres R2 du registre.
+  Pour K2 : F-r1-c0. Avant d'appliquer K4 : lot A3 (menu déclaré, `ff1-multirate`, `ff1-complete`,
+  codes 1/4 et 1/6), puis t95 sur la suite de blocs de F-t3 (ou de la nouvelle F-t3).
+- Pour la démonstration G : un MÊME signal 8-MR affiché (FF1-H, lot A5, qui n'existe pas encore et
+  n'est permis qu'après la décision K4 et `registre_G.json` committés), filmé en séquence en
+  3840 × 2160 puis en 1920 × 1080 sur la même émission, sans changement de profil (critère KG, ADR
+  lignes 784 à 806) ; la séance suivante ne peut donc pas être la séance G.

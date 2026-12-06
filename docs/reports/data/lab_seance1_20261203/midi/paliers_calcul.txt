@@ -1,0 +1,81 @@
+Paliers 500 et 1 024 Kio/s, rafale A-d1-r2 (midi) et A-d1 (matin) : CALCUL à partir de
+rejeu_produit/blocks.csv (midi) et docs/reports/data/ff1_L1/blocks.csv (matin),
+variante gelée a-hist64x2-w8, moyenne, entier_lot16, entrelacement etat-labo.
+Métrique labo : blocs corrects × k/8 / T / 1024 (CRC, en-tête FF1, ε non déduits).
+Métrique ADR 0012 (« Débits visés ») : (blocs par état × m − 1) symboles de 256 o par état × états / T
+  × fraction de blocs corrects × 0,998 / (1 + ε) / 1024 ; T = duration_tx_s (durée corrigée).
+Borne basse par états : Wilson z = 1,96, m états tous réussis (6 : 0,60966 ; 12 : 0,7575).
+Cumul de deux rafales : par condition, somme des blocs / somme des durées (METRIQUES.md §2.1), 12 états
+  dont les 6 du matin ont servi à choisir la méthode (non neufs).
+Script : D:/dev/VORQALUX/work/ff1/revue-midi-corrections/v2_paliers.py
+
+=== LDPC(18720,6240) (m = 3)
+bin-c2: blocs 348/348, 58 blocs/état, 173 symboles/état, T=0.411111
+  labo k/8 : ponctuel 644.8 ; borne 6 états 393.1
+  ADR ε=0.0 % : ponctuel 630.0 ; borne 6 états 384.1 ; (T nominal 647.5)
+  ADR ε=0.4 % : ponctuel 627.4 ; borne 6 états 382.5 ; (T nominal 644.9)
+  ADR ε=3.8 % : ponctuel 606.9 ; borne 6 états 370.0 ; (T nominal 623.8)
+  ADR ε=6.8 % : ponctuel 589.8 ; borne 6 états 359.6 ; (T nominal 606.2)
+  ADR ε=7.7 % : ponctuel 584.9 ; borne 6 états 356.6 ; (T nominal 601.2)
+  ADR ε=10.0 % : ponctuel 572.7 ; borne 6 états 349.1 ; (T nominal 588.6)
+  ε max pour ponctuel ADR ≥ 1024 : -38.5 %
+  matin : 348/348, T=0.411111 ; cumul 12 états (6 non neufs) labo 644.8 borne 488.4 ; ADR ε 10 % 572.7 borne 433.8
+bin-c2-rs: blocs 348/348, 58 blocs/état, 173 symboles/état, T=0.416667
+  labo k/8 : ponctuel 636.2 ; borne 6 états 387.9
+  ADR ε=0.0 % : ponctuel 621.6 ; borne 6 états 378.9 ; (T nominal 647.5)
+  ADR ε=0.4 % : ponctuel 619.1 ; borne 6 états 377.4 ; (T nominal 644.9)
+  ADR ε=3.8 % : ponctuel 598.8 ; borne 6 états 365.1 ; (T nominal 623.8)
+  ADR ε=6.8 % : ponctuel 582.0 ; borne 6 états 354.8 ; (T nominal 606.2)
+  ADR ε=7.7 % : ponctuel 577.1 ; borne 6 états 351.8 ; (T nominal 601.2)
+  ADR ε=10.0 % : ponctuel 565.0 ; borne 6 états 344.5 ; (T nominal 588.6)
+  ε max pour ponctuel ADR ≥ 1024 : -39.3 %
+  matin : 348/348, T=0.412500 ; cumul 12 états (6 non neufs) labo 639.4 borne 484.3 ; ADR ε 10 % 567.9 borne 430.2
+=== LDPC(16576,8288) (m = 4)
+bin-c2: blocs 396/396, 66 blocs/état, 263 symboles/état, T=0.411111
+  labo k/8 : ponctuel 974.5 ; borne 6 états 594.1
+  ADR ε=0.0 % : ponctuel 957.7 ; borne 6 états 583.9 ; (T nominal 984.3)
+  ADR ε=0.4 % : ponctuel 953.9 ; borne 6 états 581.5 ; (T nominal 980.4)
+  ADR ε=3.8 % : ponctuel 922.6 ; borne 6 états 562.5 ; (T nominal 948.2)
+  ADR ε=6.8 % : ponctuel 896.7 ; borne 6 états 546.7 ; (T nominal 921.6)
+  ADR ε=7.7 % : ponctuel 889.2 ; borne 6 états 542.1 ; (T nominal 913.9)
+  ADR ε=10.0 % : ponctuel 870.6 ; borne 6 états 530.8 ; (T nominal 894.8)
+  ε max pour ponctuel ADR ≥ 1024 : -6.5 %
+  matin : 396/396, T=0.411111 ; cumul 12 états (6 non neufs) labo 974.5 borne 738.2 ; ADR ε 10 % 870.6 borne 659.5
+bin-c2-rs: blocs 396/396, 66 blocs/état, 263 symboles/état, T=0.416667
+  labo k/8 : ponctuel 961.5 ; borne 6 états 586.2
+  ADR ε=0.0 % : ponctuel 944.9 ; borne 6 états 576.1 ; (T nominal 984.3)
+  ADR ε=0.4 % : ponctuel 941.1 ; borne 6 états 573.8 ; (T nominal 980.4)
+  ADR ε=3.8 % : ponctuel 910.3 ; borne 6 états 555.0 ; (T nominal 948.2)
+  ADR ε=6.8 % : ponctuel 884.7 ; borne 6 états 539.4 ; (T nominal 921.6)
+  ADR ε=7.7 % : ponctuel 877.3 ; borne 6 états 534.9 ; (T nominal 913.9)
+  ADR ε=10.0 % : ponctuel 859.0 ; borne 6 états 523.7 ; (T nominal 894.8)
+  ε max pour ponctuel ADR ≥ 1024 : -7.7 %
+  matin : 396/396, T=0.412500 ; cumul 12 états (6 non neufs) labo 966.4 borne 732.0 ; ADR ε 10 % 863.3 borne 654.0
+=== LDPC(18088,10336) (m = 5)
+bin-c2: blocs 360/360, 60 blocs/état, 299 symboles/état, T=0.411111
+  labo k/8 : ponctuel 1104.9 ; borne 6 états 673.6
+  ADR ε=0.0 % : ponctuel 1088.8 ; borne 6 états 663.8 ; (T nominal 1119.0)
+  ADR ε=0.4 % : ponctuel 1084.4 ; borne 6 états 661.1 ; (T nominal 1114.5)
+  ADR ε=3.8 % : ponctuel 1048.9 ; borne 6 états 639.5 ; (T nominal 1078.0)
+  ADR ε=6.8 % : ponctuel 1019.4 ; borne 6 états 621.5 ; (T nominal 1047.8)
+  ADR ε=7.7 % : ponctuel 1010.9 ; borne 6 états 616.3 ; (T nominal 1039.0)
+  ADR ε=10.0 % : ponctuel 989.8 ; borne 6 états 603.4 ; (T nominal 1017.3)
+  ε max pour ponctuel ADR ≥ 1024 : 6.3 %
+  matin : 360/360, T=0.411111 ; cumul 12 états (6 non neufs) labo 1104.9 borne 836.9 ; ADR ε 10 % 989.8 borne 749.8
+bin-c2-rs: blocs 360/360, 60 blocs/état, 299 symboles/état, T=0.416667
+  labo k/8 : ponctuel 1090.1 ; borne 6 états 664.6
+  ADR ε=0.0 % : ponctuel 1074.2 ; borne 6 états 654.9 ; (T nominal 1119.0)
+  ADR ε=0.4 % : ponctuel 1070.0 ; borne 6 états 652.3 ; (T nominal 1114.5)
+  ADR ε=3.8 % : ponctuel 1034.9 ; borne 6 états 630.9 ; (T nominal 1078.0)
+  ADR ε=6.8 % : ponctuel 1005.8 ; borne 6 états 613.2 ; (T nominal 1047.8)
+  ADR ε=7.7 % : ponctuel 997.4 ; borne 6 états 608.1 ; (T nominal 1039.0)
+  ADR ε=10.0 % : ponctuel 976.6 ; borne 6 états 595.4 ; (T nominal 1017.3)
+  ε max pour ponctuel ADR ≥ 1024 : 4.9 %
+  matin : 360/360, T=0.412500 ; cumul 12 états (6 non neufs) labo 1095.6 borne 829.9 ; ADR ε 10 % 981.5 borne 743.5
+=== états sans échec nécessaires
+4/7 labo bin-c2 1104,86 → 1024 49
+S labo bin-c2 644,78 → 500 14
+S ADR 568 → 500 29
+Wilson 6/12/24 : 0.60966 0.7575 0.86202
+cadrage 0,9842/0,9223 = 1.0671 surface 1.1387
+information bin-c2 1271,7 → 1355,8 : 0.0661 ; bin-c2-rs 1246,8 → 1454,5 : 0.1666

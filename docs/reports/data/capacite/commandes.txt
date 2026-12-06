@@ -1,0 +1,49 @@
+Budget de capacité (docs/reports/CAPACITE_budget.md) — commandes pour tout régénérer
+(Git Bash, depuis la racine du dépôt, après `source tools/env.sh`). Données de séance en lecture
+seule : D:/dev/VORQALUX/work/lab/seanceB-20261204/F-r3 (rafale), D:/dev/VORQALUX/work/ff1/seanceB/f30m.bin
+(fichier émis), D:/dev/VORQALUX/work/lab/seance1-20261203 (séance 1, analyses du labo).
+
+1. Outil (REJEU) : construire ff1-labreplay (cible hors dépôt), puis supprimer le Cargo.lock non suivi.
+   cd crates/fast/labreplay
+   CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/ff1-labreplay cargo build --release --offline -j 8
+   rm Cargo.lock
+   cd ../../..
+
+2. Mesure du canal sur F-r3 (REJEU, deux passes à 8 fils ; sortie de travail ≈ 10 Mo, dont
+   temps_bandes.csv et motifs.csv, hors dépôt). La première passe écrit la table des motifs ;
+   la seconde (--table) fait la validation croisée par cellule (validation_croisee.csv) et
+   réécrit à l'identique les autres pièces.
+   S=D:/dev/VORQALUX/work/lab/seanceB-20261204/F-r3
+   X=D:/dev/VORQALUX/.target/ff1-labreplay/release/ff1-labreplay.exe
+   W=D:/dev/VORQALUX/work/q123/capacite
+   RAYON_NUM_THREADS=8 $X ff1-cap --capture $S/capture/s1_F-r3_143150 \
+     --file D:/dev/VORQALUX/work/ff1/seanceB/f30m.bin --txlog $S/tx_log.jsonl --out $W/F-r3
+   RAYON_NUM_THREADS=8 $X ff1-cap --capture $S/capture/s1_F-r3_143150 \
+     --file D:/dev/VORQALUX/work/ff1/seanceB/f30m.bin --txlog $S/tx_log.jsonl --out $W/F-r3-cv \
+     --table $W/F-r3/motifs.csv
+   cp $W/F-r3/{canal.csv,classes.csv,histogrammes.csv,observations.csv,paires_controle.csv} \
+     docs/reports/data/capacite/F-r3/
+   cp $W/F-r3-cv/{validation_croisee.csv,summary.txt} docs/reports/data/capacite/F-r3/
+
+3. Extraits du labo (séance 1) :
+   cd docs/reports/data/capacite
+   python -I -X utf8 extrait_lab.py D:/dev/VORQALUX/work/lab/seance1-20261203 .
+
+4. Modèle et capacité par cellule (CALCUL), puis temps (CALCUL sur REJEU), puis synthèse :
+   python -I -X utf8 modele_canal.py F-r3 ../ff1_bord_gauche/F-r3 .
+   python -I -X utf8 temps.py D:/dev/VORQALUX/work/q123/capacite/F-r3 \
+     D:/dev/VORQALUX/work/lab/seanceB-20261204/F-r3/decode/rapport/images.csv .
+   python -I -X utf8 synthese.py .
+
+Ordre imposé : modele_canal.py lit F-r3/validation_croisee.csv et F-r3/paires_controle.csv ;
+temps.py lit modele_zones.csv et capacite_m.csv ; synthese.py lit capacite_m.csv, pam4_2px.csv et
+temps_information.csv. Tous les fichiers sont écrits en LF. Le Monte-Carlo de temps.py est
+déterministe (graine 7 ; graines 7 à 11 pour temps_dispersion.csv). Les GMI de F-r2 et F-r4
+utilisées par synthese.py sont des constantes tirées de
+docs/reports/data/ff1_bord_gauche/quatre_rafales/F-rN/variantes.csv (pièces de l'orchestrateur).
+
+5. Test de l'outil (SIMULATION, caméra identité ; binaire vorqalux-tx du produit exigé dans
+   D:/dev/VORQALUX/.target/main/release) :
+   cd crates/fast/labreplay
+   CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/ff1-labreplay cargo test --release --offline -j 8
+   rm Cargo.lock

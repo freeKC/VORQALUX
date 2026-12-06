@@ -1,0 +1,12 @@
+# Lot L3, critère (e) : blocks.csv du lot L1 (run3) contre nouveau passage
+# ancien : docs/reports/data/ff1_L1/blocks.csv
+# nouveau : D:/dev/VORQALUX/work/ff1/HR/nonreg_A-d1_hr3/blocks.csv
+lignes_communes 2142
+lignes_seulement_anciennes 0
+lignes_seulement_nouvelles 1656
+blocs_ok_identiques 2142
+mots_faux_identiques 2142
+iterations_moyennes_identiques 2142
+ecart_max_blocs_ok 0
+lignes_differentes 0
+verdict_pm1_bloc REUSSI

@@ -1,0 +1,6 @@
+stages, réglage complet : 17 états, 1003 / 1003 blocs, empreinte_decodage 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752, empreinte_etats 789095f897192b1fe8a23efdce16deccddb5b2bd4835c8fbb4737ba88bf8f362, empreinte_blocs 34d8e5161c729f5623e1c422b0876d525d13e97154f40ced5ef4c19e3b34ccb0
+stages, réglage suivi_n2 : 17 états, 1003 / 1003 blocs, empreinte_decodage 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752, empreinte_etats e1b53c5f246ea2c8261a3eb28816729764b65dac905659ce29f19568496ad5a1, empreinte_blocs cb677edb1eb8334316c024fb2ed8bca403c8583ad8363d6b7421696365980529
+stable entre répétitions et copies : true
+autre sortie (D:/dev/VORQALUX/work/ff1/L8b/banc/prep/reference_pc/stages_pc.json), réglage complet : empreinte_decodage 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752 contre 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752 : IDENTIQUE (au bit près)
+autre sortie (D:/dev/VORQALUX/work/ff1/L8b/banc/prep/reference_pc/stages_pc.json), réglage suivi_n2 : empreinte_decodage 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752 contre 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752 : IDENTIQUE (au bit près)
+VERDICT : ACCORD

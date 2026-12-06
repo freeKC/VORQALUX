@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# FAUX adb pour les tests du labo SANS téléphone (lab/tools/test_seance.py) : à placer en tête de
+# PATH. Joue l'application VORQALUX Lab Capture par fake_phone.py (état dans $FAKE_PHONE), en un seul
+# processus Python par appel. Les commandes « shell » / « exec-out » de fichiers sont exécutées par
+# ce bash dans le dossier du faux téléphone (run-as simulé : phonebin/) ; am, dumpsys, input et
+# /proc/uptime sont simulés ; /sdcard/Android/data/com.vorqalux.lab est remplacé par
+# $FAKE_PHONE/ext. Aucun appareil réel n'est jamais contacté.
+HERE=$(cd "$(dirname "$0")" && pwd)
+HEREW=$(cygpath -m "$HERE" 2>/dev/null || echo "$HERE")
+[ -n "${FAKE_PHONE:-}" ] || { echo "faux adb : FAKE_PHONE non défini" >&2; exit 1; }
+FAKE_BASH=$(cygpath -w "$BASH" 2>/dev/null || echo "$BASH")
+FAKE_PHONEBIN=$(cygpath -w "$HERE/phonebin" 2>/dev/null || echo "$HERE/phonebin")
+export FAKE_BASH FAKE_PHONEBIN
+exec "${PYTHON:-python}" -I -B -X utf8 "$HEREW/fake_phone.py" adb "$@"

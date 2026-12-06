@@ -1,0 +1,2 @@
+cond,label,code_id,code,states,blocks_evaluated,blocks_ok,wrong_payload,not_converged,crc_mismatch,erased,mean_iterations,total_ms,decode_ms,chain
+5,ff1-c5-t6,5,"LDPC(18040,14432)",621,37881,36309,0,1572,0,0,7.86,16854.8,16854.8,reelle

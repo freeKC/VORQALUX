@@ -1,0 +1,12 @@
+i1_avant_1 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+i1_instr_1 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2
+i1_pinP_1 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2 --pin p-cores
+i1_avant_2 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+i1_instr_2 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2
+i1_pinP_2 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2 --pin p-cores
+i1_avant_3 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+i1_instr_3 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2
+i1_pinP_3 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2 --pin p-cores
+i1_avant_4 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+i1_instr_4 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2
+i1_pinP_4 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2 --pin p-cores

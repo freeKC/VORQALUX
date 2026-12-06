@@ -1,0 +1,36 @@
+# Campagne de PRÉDICTION par simulation du premier transfert physique (rapport
+# docs/reports/M3_prediction_physique.md).
+#
+# Paquet autonome (sa propre racine de workspace) : il dépend de vq-sim, vq-phy, vq-sched, vq-rx et
+# de la bibliothèque de la CLI sans modifier aucun manifeste du dépôt. Cargo ne le découvre pas
+# comme exemple de vq-sim (son point d'entrée est `src/main.rs`, pas `main.rs`).
+#
+# Construction (Git Bash ou Linux), depuis ce répertoire :
+#   cargo build --release --offline
+# Le fichier Cargo.lock est une copie de celui du dépôt : mêmes versions que le reste du code.
+
+[package]
+name = "vq-prediction"
+license = "Apache-2.0"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Campagne de prédiction (SIMULATION) du premier transfert physique écran -> caméra"
+
+[workspace]
+
+[dependencies]
+vq-sim = { path = "../.." }
+vq-phy = { path = "../../../phy" }
+vq-sched = { path = "../../../sched" }
+vq-rx = { path = "../../../rx" }
+vq-wire = { path = "../../../wire" }
+vorqalux = { path = "../../../../apps/cli" }
+serde_json = "=1.0.154"
+
+# Mêmes profils que le workspace principal (le décodage RaptorQ est inutilisable sans optimisation).
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = "line-tables-only"

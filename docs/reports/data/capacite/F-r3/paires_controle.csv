@@ -1,0 +1,7 @@
+categorie,bit,paires,moyenne,d_moyen,d_ecart_type,sigma_temporel
+toutes,0,18877828,126.325,-3.2895,4.9905,3.5288
+toutes,1,18883607,215.721,-3.7896,5.0119,3.5440
+voisinage_c-1_identique,0,626882,127.955,0.2020,4.3597,3.0828
+voisinage_c-1_identique,1,626501,218.125,0.9348,2.8881,2.0422
+centre_c-1_different,0,9438434,126.389,-3.1680,5.0157,3.5466
+centre_c-1_different,1,9440372,213.873,-7.4234,3.6493,2.5804

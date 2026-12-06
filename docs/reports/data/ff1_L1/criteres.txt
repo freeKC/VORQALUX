@@ -1,0 +1,241 @@
+# Critères de l'ADR 0012 (lot L1), REJEU de la rafale A-d1, 6 états par condition, une visite
+# Source : run3/gmi.csv et run3/blocks.csv (ff1-labreplay run).
+# o-* = REJEU oracle ; a-*, b-* = REJEU aveugle. π « etat » du labo sauf mention.
+
+## (a) Portage, oracle (règle « meilleure », comme le labo)
+bin-c2 : cellules observées 6443325 (labo 6443325) ; GMI hist f32 0.663552 (labo 6.635519e-1) ; GMI gauss f32 0.629197 (labo 6.291966e-1)
+bin-c2-rs : cellules observées 6169100 (labo 6169100) ; GMI hist f32 0.690759 (labo 6.907594e-1) ; GMI gauss f32 0.656933 (labo 6.569327e-1)
+bin-c3-rs : cellules observées 2817981 (labo 2817981) ; GMI hist f32 0.926223 (labo 9.262225e-1) ; GMI gauss f32 0.853193 (labo 8.531927e-1)
+bin-c2 LDPC(16128,5376) o-gauss : labo 407/408 ; flottant 407 (+0, réussi) ; entier 401 (-6, -1.5 %, ÉCHOUE) ; tolérance ±2 blocs
+bin-c2-rs LDPC(16128,5376) o-gauss : labo 408/408 ; flottant 408 (+0, réussi) ; entier 403 (-5, -1.2 %, ÉCHOUE) ; tolérance ±2 blocs
+bin-c3-rs LDPC(16128,5376) o-gauss : labo 180/180 ; flottant 180 (+0, réussi) ; entier 179 (-1, -0.6 %, réussi) ; tolérance ±2 blocs
+bin-c2 LDPC(16128,8064) o-gauss : labo 345/408 ; flottant 345 (+0, réussi) ; entier 362 (+17, +4.9 %, ÉCHOUE) ; tolérance ±3 %
+bin-c2-rs LDPC(16128,8064) o-gauss : labo 396/408 ; flottant 396 (+0, réussi) ; entier 399 (+3, +0.8 %, réussi) ; tolérance ±3 %
+bin-c3-rs LDPC(16128,8064) o-gauss : labo 180/180 ; flottant 180 (+0, réussi) ; entier 179 (-1, -0.6 %, réussi) ; tolérance ±3 %
+
+## (b) GMI aveugle / GMI oracle hist (i8, même règle d'assemblage) — seuil 0,97
+variante ; règle ; bin-c2 ; bin-c2-rs ; bin-c3-rs ; minimum ; verdict
+a-hist64-w1 ; meilleure ; 0.9987 ; 0.9980 ; 0.9971 ; 0.9971 ; réussi
+a-hist64-w1 ; union ; 0.9980 ; 0.9982 ; 0.9993 ; 0.9980 ; réussi
+a-hist64-w1 ; moyenne ; 0.9962 ; 0.9981 ; 0.9907 ; 0.9907 ; réussi
+a-hist64-w8 ; meilleure ; 0.9991 ; 0.9987 ; 0.9988 ; 0.9987 ; réussi
+a-hist64-w8 ; union ; 0.9988 ; 0.9990 ; 0.9997 ; 0.9988 ; réussi
+a-hist64-w8 ; moyenne ; 0.9968 ; 0.9985 ; 0.9960 ; 0.9960 ; réussi
+a-hist64x2-w8 ; meilleure ; 1.0445 ; 1.0429 ; 1.0038 ; 1.0038 ; réussi
+a-hist64x2-w8 ; union ; 1.0433 ; 1.0444 ; 1.0052 ; 1.0052 ; réussi
+a-hist64x2-w8 ; moyenne ; 1.0418 ; 1.0432 ; 1.0004 ; 1.0004 ; réussi
+a-hist64x4-w8 ; meilleure ; 1.0727 ; 1.0700 ; 0.9924 ; 0.9924 ; réussi
+a-hist64x4-w8 ; union ; 1.0724 ; 1.0719 ; 0.9947 ; 0.9947 ; réussi
+a-hist64x4-w8 ; moyenne ; 1.0713 ; 1.0653 ; 0.9879 ; 0.9879 ; réussi
+a-gauss-w1 ; meilleure ; 0.9514 ; 0.9496 ; 0.9268 ; 0.9268 ; ÉCHOUE
+a-gauss-w1 ; union ; 0.9524 ; 0.9458 ; 0.9301 ; 0.9301 ; ÉCHOUE
+a-gauss-w1 ; moyenne ; 0.9515 ; 0.9468 ; 0.9236 ; 0.9236 ; ÉCHOUE
+a-gauss-w8 ; meilleure ; 0.9485 ; 0.9518 ; 0.9189 ; 0.9189 ; ÉCHOUE
+a-gauss-w8 ; union ; 0.9507 ; 0.9478 ; 0.9214 ; 0.9214 ; ÉCHOUE
+a-gauss-w8 ; moyenne ; 0.9503 ; 0.9484 ; 0.9194 ; 0.9194 ; ÉCHOUE
+a-gauss4x4-w8 ; meilleure ; 1.0532 ; 1.0537 ; 0.9861 ; 0.9861 ; réussi
+a-gauss4x4-w8 ; union ; 1.0554 ; 1.0507 ; 0.9791 ; 0.9791 ; réussi
+a-gauss4x4-w8 ; moyenne ; 1.0545 ; 1.0509 ; 0.9793 ; 0.9793 ; réussi
+b-mix1x1 ; meilleure ; 0.3874 ; 0.3641 ; 0.6567 ; 0.3641 ; ÉCHOUE
+b-mix1x1 ; union ; 0.3035 ; 0.2834 ; 0.6432 ; 0.2834 ; ÉCHOUE
+b-mix1x1 ; moyenne ; 0.2709 ; 0.3108 ; 0.6254 ; 0.2709 ; ÉCHOUE
+b-mix4x4 ; meilleure ; 0.6397 ; 0.6753 ; 0.8359 ; 0.6397 ; ÉCHOUE
+b-mix4x4 ; union ; 0.6251 ; 0.6669 ; 0.8188 ; 0.6251 ; ÉCHOUE
+b-mix4x4 ; moyenne ; 0.6376 ; 0.6686 ; 0.8160 ; 0.6376 ; ÉCHOUE
+a-hist16-w1 (balayage) ; meilleure ; 0.9957 ; 0.9950 ; 0.9965 ; 0.9950 ; réussi
+a-hist16-w1 (balayage) ; union ; 0.9954 ; 0.9953 ; 0.9982 ; 0.9953 ; réussi
+a-hist16-w1 (balayage) ; moyenne ; 0.9933 ; 0.9953 ; 0.9910 ; 0.9910 ; réussi
+a-hist32-w1 (balayage) ; meilleure ; 0.9981 ; 0.9977 ; 0.9976 ; 0.9976 ; réussi
+a-hist32-w1 (balayage) ; union ; 0.9978 ; 0.9980 ; 0.9997 ; 0.9978 ; réussi
+a-hist32-w1 (balayage) ; moyenne ; 0.9956 ; 0.9978 ; 0.9917 ; 0.9917 ; réussi
+a-hist128-w1 (balayage) ; meilleure ; 0.9987 ; 0.9981 ; 0.9954 ; 0.9954 ; réussi
+a-hist128-w1 (balayage) ; union ; 0.9983 ; 0.9984 ; 0.9978 ; 0.9978 ; réussi
+a-hist128-w1 (balayage) ; moyenne ; 0.9962 ; 0.9982 ; 0.9882 ; 0.9882 ; réussi
+a-hist256-w1 (balayage) ; meilleure ; 0.9987 ; 0.9981 ; 0.9911 ; 0.9911 ; réussi
+a-hist256-w1 (balayage) ; union ; 0.9982 ; 0.9984 ; 0.9937 ; 0.9937 ; réussi
+a-hist256-w1 (balayage) ; moyenne ; 0.9963 ; 0.9977 ; 0.9824 ; 0.9824 ; réussi
+a-hist16-w8 (balayage) ; meilleure ; 0.9957 ; 0.9953 ; 0.9968 ; 0.9953 ; réussi
+a-hist16-w8 (balayage) ; union ; 0.9956 ; 0.9957 ; 0.9977 ; 0.9956 ; réussi
+a-hist16-w8 (balayage) ; moyenne ; 0.9933 ; 0.9954 ; 0.9947 ; 0.9933 ; réussi
+a-hist32-w8 (balayage) ; meilleure ; 0.9986 ; 0.9982 ; 0.9985 ; 0.9982 ; réussi
+a-hist32-w8 (balayage) ; union ; 0.9984 ; 0.9984 ; 0.9995 ; 0.9984 ; réussi
+a-hist32-w8 (balayage) ; moyenne ; 0.9963 ; 0.9980 ; 0.9962 ; 0.9962 ; réussi
+a-hist128-w8 (balayage) ; meilleure ; 0.9991 ; 0.9989 ; 0.9984 ; 0.9984 ; réussi
+a-hist128-w8 (balayage) ; union ; 0.9989 ; 0.9991 ; 0.9993 ; 0.9989 ; réussi
+a-hist128-w8 (balayage) ; moyenne ; 0.9969 ; 0.9985 ; 0.9952 ; 0.9952 ; réussi
+a-hist256-w8 (balayage) ; meilleure ; 0.9991 ; 0.9990 ; 0.9969 ; 0.9969 ; réussi
+a-hist256-w8 (balayage) ; union ; 0.9989 ; 0.9990 ; 0.9982 ; 0.9982 ; réussi
+a-hist256-w8 (balayage) ; moyenne ; 0.9970 ; 0.9983 ; 0.9929 ; 0.9929 ; réussi
+a-hist64-w2 (balayage) ; meilleure ; 0.9989 ; 0.9984 ; 0.9983 ; 0.9983 ; réussi
+a-hist64-w2 (balayage) ; union ; 0.9986 ; 0.9987 ; 0.9997 ; 0.9986 ; réussi
+a-hist64-w2 (balayage) ; moyenne ; 0.9966 ; 0.9983 ; 0.9951 ; 0.9951 ; réussi
+a-hist64x2-w1 (balayage) ; meilleure ; 1.0419 ; 1.0392 ; 0.9958 ; 0.9958 ; réussi
+a-hist64x2-w1 (balayage) ; union ; 1.0401 ; 1.0409 ; 0.9987 ; 0.9987 ; réussi
+a-hist64x2-w1 (balayage) ; moyenne ; 1.0383 ; 1.0400 ; 0.9884 ; 0.9884 ; réussi
+a-hist64x3-w8 (balayage) ; meilleure ; 1.0734 ; 1.0678 ; 0.9997 ; 0.9997 ; réussi
+a-hist64x3-w8 (balayage) ; union ; 1.0711 ; 1.0701 ; 1.0019 ; 1.0019 ; réussi
+a-hist64x3-w8 (balayage) ; moyenne ; 1.0695 ; 1.0664 ; 0.9964 ; 0.9964 ; réussi
+a-hist32x2-w8 (balayage) ; meilleure ; 1.0444 ; 1.0432 ; 1.0057 ; 1.0057 ; réussi
+a-hist32x2-w8 (balayage) ; union ; 1.0434 ; 1.0445 ; 1.0068 ; 1.0068 ; réussi
+a-hist32x2-w8 (balayage) ; moyenne ; 1.0419 ; 1.0439 ; 1.0034 ; 1.0034 ; réussi
+
+s_opt (i8, aveugle, règle moyenne) : facteur d'échelle qui maximiserait la GMI (1 = bien calibré)
+a-hist64-w1 : bin-c2 0.991 ; bin-c2-rs 0.984 ; bin-c3-rs 1.082
+a-hist64-w8 : bin-c2 0.987 ; bin-c2-rs 0.988 ; bin-c3-rs 1.020
+a-hist64x2-w8 : bin-c2 1.003 ; bin-c2-rs 1.029 ; bin-c3-rs 1.167
+a-hist64x4-w8 : bin-c2 1.085 ; bin-c2-rs 1.143 ; bin-c3-rs 1.445
+a-gauss-w1 : bin-c2 0.824 ; bin-c2-rs 0.794 ; bin-c3-rs 0.573
+a-gauss-w8 : bin-c2 0.815 ; bin-c2-rs 0.799 ; bin-c3-rs 0.560
+a-gauss4x4-w8 : bin-c2 0.845 ; bin-c2-rs 0.829 ; bin-c3-rs 0.718
+b-mix1x1 : bin-c2 0.296 ; bin-c2-rs 0.307 ; bin-c3-rs 0.418
+b-mix4x4 : bin-c2 0.427 ; bin-c2-rs 0.438 ; bin-c3-rs 0.456
+
+## (c) Code du réglage S en aveugle, décodeur entier — seuil ≥ 99 % des blocs
+LDPC(16128,5376) a-hist64-w1 : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist64-w8 : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist64x2-w8 : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist64x4-w8 : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-gauss-w1 : meilleure 405/408 403/408 | union 405/408 406/408 | moyenne 405/408 404/408 → ÉCHOUE
+LDPC(16128,5376) a-gauss-w8 : meilleure 401/408 403/408 | union 405/408 406/408 | moyenne 405/408 404/408 → ÉCHOUE
+LDPC(16128,5376) a-gauss4x4-w8 : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) b-mix1x1 : meilleure 111/408 75/408 | union 66/408 60/408 | moyenne 44/408 64/408 → ÉCHOUE
+LDPC(16128,5376) b-mix4x4 : meilleure 343/408 357/408 | union 341/408 348/408 | moyenne 349/408 353/408 → ÉCHOUE
+LDPC(16128,5376) a-hist16-w1 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist32-w1 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist128-w1 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist256-w1 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist16-w8 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist32-w8 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist128-w8 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist256-w8 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist64-w2 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist64x2-w1 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist64x3-w8 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(16128,5376) a-hist32x2-w8 (balayage) : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
+LDPC(18720,6240) a-hist64-w1 : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist64-w8 : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist64x2-w8 : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist64x4-w8 : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-gauss-w1 : meilleure 344/348 342/348 | union 343/348 343/348 | moyenne 345/348 343/348 → ÉCHOUE
+LDPC(18720,6240) a-gauss-w8 : meilleure 341/348 343/348 | union 343/348 344/348 | moyenne 345/348 343/348 → ÉCHOUE
+LDPC(18720,6240) a-gauss4x4-w8 : meilleure 348/348 348/348 | union 348/348 347/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) b-mix1x1 : meilleure 80/348 54/348 | union 38/348 46/348 | moyenne 27/348 49/348 → ÉCHOUE
+LDPC(18720,6240) b-mix4x4 : meilleure 296/348 304/348 | union 281/348 292/348 | moyenne 296/348 301/348 → ÉCHOUE
+LDPC(18720,6240) a-hist16-w1 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist32-w1 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist128-w1 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist256-w1 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist16-w8 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist32-w8 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist128-w8 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist256-w8 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist64-w2 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist64x2-w1 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist64x3-w8 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+LDPC(18720,6240) a-hist32x2-w8 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
+
+## (d) Entier contre flottant (codes décodés aussi en flottant), écart en blocs — seuil ±1
+o-gauss : écart max +41 → ÉCHOUE ; bin-c2 meilleure LDPC(16128,5376) 401/407, bin-c2 meilleure LDPC(16128,8064) 362/345, bin-c2 union LDPC(16128,5376) 405/408, bin-c2 union LDPC(16128,8064) 402/381, bin-c2 moyenne LDPC(16128,5376) 405/408, bin-c2 moyenne LDPC(16128,8064) 405/407, bin-c2-rs meilleure LDPC(16128,5376) 403/408, bin-c2-rs meilleure LDPC(16128,8064) 399/396, bin-c2-rs union LDPC(16128,5376) 405/408, bin-c2-rs union LDPC(16128,8064) 390/349, bin-c2-rs moyenne LDPC(16128,5376) 404/408, bin-c2-rs moyenne LDPC(16128,8064) 401/387, bin-c3-rs union LDPC(16128,5376) 178/180, bin-c3-rs union LDPC(16128,8064) 178/180, bin-c3-rs moyenne LDPC(16128,5376) 177/180, bin-c3-rs moyenne LDPC(16128,8064) 177/180
+o-hist : écart max -1 → réussi
+a-hist64-w1 : écart max +0 → réussi
+a-hist64-w8 : écart max +0 → réussi
+a-hist64x2-w8 : écart max +0 → réussi
+a-hist64x4-w8 : écart max +0 → réussi
+a-gauss-w1 : écart max -8 → ÉCHOUE ; bin-c2 meilleure LDPC(16128,5376) 405/408, bin-c2 union LDPC(16128,5376) 405/408, bin-c2 union LDPC(16128,8064) 403/406, bin-c2 moyenne LDPC(16128,5376) 405/408, bin-c2 moyenne LDPC(16128,8064) 405/408, bin-c2-rs meilleure LDPC(16128,5376) 403/408, bin-c2-rs meilleure LDPC(16128,8064) 400/406, bin-c2-rs union LDPC(16128,5376) 406/408, bin-c2-rs union LDPC(16128,8064) 390/393, bin-c2-rs moyenne LDPC(16128,5376) 404/408, bin-c2-rs moyenne LDPC(16128,8064) 398/406, bin-c3-rs meilleure LDPC(16128,5376) 178/180, bin-c3-rs union LDPC(16128,5376) 178/180, bin-c3-rs moyenne LDPC(16128,5376) 178/180
+a-gauss-w8 : écart max -7 → ÉCHOUE ; bin-c2 meilleure LDPC(16128,5376) 401/408, bin-c2 union LDPC(16128,5376) 405/408, bin-c2 union LDPC(16128,8064) 404/407, bin-c2 moyenne LDPC(16128,5376) 405/408, bin-c2 moyenne LDPC(16128,8064) 404/408, bin-c2-rs meilleure LDPC(16128,5376) 403/408, bin-c2-rs meilleure LDPC(16128,8064) 400/406, bin-c2-rs union LDPC(16128,5376) 406/408, bin-c2-rs union LDPC(16128,8064) 394/398, bin-c2-rs moyenne LDPC(16128,5376) 404/408, bin-c2-rs moyenne LDPC(16128,8064) 401/407, bin-c3-rs meilleure LDPC(16128,5376) 178/180, bin-c3-rs union LDPC(16128,5376) 177/180, bin-c3-rs union LDPC(16128,8064) 178/180, bin-c3-rs moyenne LDPC(16128,5376) 176/180, bin-c3-rs moyenne LDPC(16128,8064) 178/180
+a-gauss4x4-w8 : écart max -4 → ÉCHOUE ; bin-c3-rs union LDPC(16128,5376) 176/180, bin-c3-rs union LDPC(16128,8064) 178/180
+b-mix1x1 : écart max -349 → ÉCHOUE ; bin-c2 meilleure LDPC(16128,5376) 111/388, bin-c2 union LDPC(16128,5376) 66/385, bin-c2 moyenne LDPC(16128,5376) 44/393, bin-c2-rs meilleure LDPC(16128,5376) 75/293, bin-c2-rs union LDPC(16128,5376) 60/278, bin-c2-rs moyenne LDPC(16128,5376) 64/331, bin-c3-rs meilleure LDPC(16128,5376) 86/180, bin-c3-rs meilleure LDPC(16128,8064) 89/180, bin-c3-rs union LDPC(16128,5376) 85/180, bin-c3-rs union LDPC(16128,8064) 75/153, bin-c3-rs moyenne LDPC(16128,5376) 87/180, bin-c3-rs moyenne LDPC(16128,8064) 90/180
+b-mix4x4 : écart max -67 → ÉCHOUE ; bin-c2 meilleure LDPC(16128,5376) 343/408, bin-c2 meilleure LDPC(16128,8064) 41/52, bin-c2 union LDPC(16128,5376) 341/408, bin-c2 union LDPC(16128,8064) 12/29, bin-c2 moyenne LDPC(16128,5376) 349/408, bin-c2 moyenne LDPC(16128,8064) 73/99, bin-c2-rs meilleure LDPC(16128,5376) 357/408, bin-c2-rs meilleure LDPC(16128,8064) 114/143, bin-c2-rs union LDPC(16128,5376) 348/408, bin-c2-rs union LDPC(16128,8064) 138/175, bin-c2-rs moyenne LDPC(16128,5376) 353/408, bin-c2-rs moyenne LDPC(16128,8064) 162/199, bin-c3-rs meilleure LDPC(16128,5376) 172/180, bin-c3-rs meilleure LDPC(16128,8064) 171/180, bin-c3-rs union LDPC(16128,5376) 163/180, bin-c3-rs union LDPC(16128,8064) 164/180, bin-c3-rs moyenne LDPC(16128,5376) 167/180, bin-c3-rs moyenne LDPC(16128,8064) 166/180
+
+## (e) Blocs corrects au rendement 1/2, LDPC(16128,8064), entier : meilleure → union → moyenne
+o-gauss : bin-c2 362 → 402 → 405 ; bin-c2-rs 399 → 390 → 401 ; bin-c3-rs 179 → 178 → 177
+o-hist : bin-c2 408 → 408 → 408 ; bin-c2-rs 407 → 408 → 408 ; bin-c3-rs 180 → 180 → 180
+a-hist64-w1 : bin-c2 408 → 408 → 408 ; bin-c2-rs 407 → 406 → 408 ; bin-c3-rs 180 → 180 → 180
+a-hist64-w8 : bin-c2 408 → 408 → 408 ; bin-c2-rs 407 → 406 → 408 ; bin-c3-rs 180 → 180 → 180
+a-hist64x2-w8 : bin-c2 408 → 408 → 408 ; bin-c2-rs 408 → 407 → 408 ; bin-c3-rs 180 → 180 → 180
+a-hist64x4-w8 : bin-c2 408 → 408 → 408 ; bin-c2-rs 408 → 408 → 408 ; bin-c3-rs 180 → 180 → 180
+a-gauss-w1 : bin-c2 369 → 403 → 405 ; bin-c2-rs 400 → 390 → 398 ; bin-c3-rs 179 → 179 → 179
+a-gauss-w8 : bin-c2 365 → 404 → 404 ; bin-c2-rs 400 → 394 → 401 ; bin-c3-rs 179 → 178 → 178
+a-gauss4x4-w8 : bin-c2 408 → 408 → 408 ; bin-c2-rs 407 → 407 → 408 ; bin-c3-rs 180 → 178 → 180
+b-mix1x1 : bin-c2 0 → 0 → 0 ; bin-c2-rs 0 → 0 → 0 ; bin-c3-rs 89 → 75 → 90
+b-mix4x4 : bin-c2 41 → 12 → 73 ; bin-c2-rs 114 → 138 → 162 ; bin-c3-rs 171 → 164 → 166
+o-gauss flottant : bin-c2 345 → 381 → 407 ; bin-c2-rs 396 → 349 → 387 ; bin-c3-rs 180 → 180 → 180
+
+## Rendements intermédiaires, entier, π « etat » : blocs corrects / affichés
+### LDPC(18088,10336)
+o-hist : meilleure 316/360 275/360 162/162 | union 347/360 318/360 162/162 | moyenne 353/360 326/360 162/162
+a-hist64-w1 : meilleure 314/360 271/360 162/162 | union 344/360 316/360 162/162 | moyenne 351/360 324/360 162/162
+a-hist64-w8 : meilleure 313/360 271/360 162/162 | union 342/360 315/360 162/162 | moyenne 351/360 322/360 162/162
+a-hist64x2-w8 : meilleure 360/360 359/360 162/162 | union 360/360 360/360 162/162 | moyenne 360/360 360/360 162/162
+a-hist64x4-w8 : meilleure 360/360 360/360 162/162 | union 360/360 360/360 162/162 | moyenne 360/360 360/360 162/162
+a-gauss-w1 : meilleure 39/360 64/360 161/162 | union 28/360 65/360 160/162 | moyenne 61/360 67/360 160/162
+a-gauss-w8 : meilleure 37/360 76/360 160/162 | union 32/360 78/360 156/162 | moyenne 64/360 78/360 157/162
+a-gauss4x4-w8 : meilleure 353/360 360/360 162/162 | union 359/360 352/360 158/162 | moyenne 359/360 355/360 162/162
+b-mix1x1 : meilleure 0/360 0/360 55/162 | union 0/360 0/360 49/162 | moyenne 0/360 0/360 39/162
+b-mix4x4 : meilleure 0/360 0/360 156/162 | union 0/360 0/360 130/162 | moyenne 0/360 0/360 136/162
+a-hist16-w1 (balayage) : meilleure 311/360 262/360 162/162 | union 340/360 306/360 162/162 | moyenne 349/360 317/360 162/162
+a-hist32-w1 (balayage) : meilleure 314/360 267/360 162/162 | union 343/360 313/360 162/162 | moyenne 350/360 322/360 162/162
+a-hist128-w1 (balayage) : meilleure 314/360 271/360 162/162 | union 343/360 315/360 162/162 | moyenne 352/360 322/360 162/162
+a-hist256-w1 (balayage) : meilleure 313/360 269/360 162/162 | union 342/360 313/360 162/162 | moyenne 352/360 320/360 162/162
+a-hist16-w8 (balayage) : meilleure 309/360 263/360 162/162 | union 338/360 309/360 162/162 | moyenne 350/360 319/360 162/162
+a-hist32-w8 (balayage) : meilleure 314/360 270/360 162/162 | union 343/360 314/360 162/162 | moyenne 351/360 325/360 162/162
+a-hist128-w8 (balayage) : meilleure 312/360 273/360 162/162 | union 344/360 315/360 162/162 | moyenne 352/360 325/360 162/162
+a-hist256-w8 (balayage) : meilleure 313/360 272/360 162/162 | union 344/360 315/360 162/162 | moyenne 352/360 324/360 162/162
+a-hist64-w2 (balayage) : meilleure 316/360 271/360 162/162 | union 342/360 315/360 162/162 | moyenne 352/360 321/360 162/162
+a-hist64x2-w1 (balayage) : meilleure 360/360 359/360 162/162 | union 360/360 360/360 162/162 | moyenne 360/360 360/360 162/162
+a-hist64x3-w8 (balayage) : meilleure 360/360 360/360 162/162 | union 360/360 360/360 162/162 | moyenne 360/360 360/360 162/162
+a-hist32x2-w8 (balayage) : meilleure 360/360 359/360 162/162 | union 360/360 360/360 162/162 | moyenne 360/360 360/360 162/162
+### LDPC(16128,10752)
+o-hist : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist64-w1 : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist64-w8 : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist64x2-w8 : meilleure 0/408 61/408 180/180 | union 0/408 60/408 180/180 | moyenne 2/408 55/408 180/180
+a-hist64x4-w8 : meilleure 97/408 144/408 180/180 | union 85/408 149/408 180/180 | moyenne 193/408 149/408 180/180
+a-gauss-w1 : meilleure 0/408 0/408 178/180 | union 0/408 0/408 176/180 | moyenne 0/408 0/408 178/180
+a-gauss-w8 : meilleure 0/408 0/408 176/180 | union 0/408 0/408 163/180 | moyenne 0/408 0/408 176/180
+a-gauss4x4-w8 : meilleure 24/408 120/408 180/180 | union 29/408 124/408 178/180 | moyenne 101/408 125/408 180/180
+b-mix1x1 : meilleure 0/408 0/408 24/180 | union 0/408 0/408 32/180 | moyenne 0/408 0/408 16/180
+b-mix4x4 : meilleure 0/408 0/408 166/180 | union 0/408 0/408 144/180 | moyenne 0/408 0/408 144/180
+a-hist16-w1 (balayage) : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist32-w1 (balayage) : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist128-w1 (balayage) : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist256-w1 (balayage) : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist16-w8 (balayage) : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist32-w8 (balayage) : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist128-w8 (balayage) : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist256-w8 (balayage) : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist64-w2 (balayage) : meilleure 0/408 0/408 180/180 | union 0/408 0/408 180/180 | moyenne 0/408 0/408 180/180
+a-hist64x2-w1 (balayage) : meilleure 0/408 47/408 180/180 | union 0/408 47/408 180/180 | moyenne 0/408 47/408 180/180
+a-hist64x3-w8 (balayage) : meilleure 60/408 139/408 180/180 | union 50/408 141/408 180/180 | moyenne 153/408 138/408 180/180
+a-hist32x2-w8 (balayage) : meilleure 0/408 61/408 180/180 | union 0/408 62/408 180/180 | moyenne 2/408 54/408 180/180
+
+## Mots faux à syndrome nul (toutes lignes de blocks.csv, écartés par l'oracle seulement)
+LDPC(16128,8064) aveugle : 44
+LDPC(16128,8064) oracle : 3
+LDPC(16576,8288) aveugle : 42
+LDPC(16576,8288) oracle : 12
+
+## Séparation : variante choisie sur bin-c3-rs SEUL (GMI aveugle / oracle, règle moyenne),
+## puis mesurée sur bin-c2 et bin-c2-rs (aucune donnée de ces deux conditions dans le choix)
+variantes principales : choisie a-hist64x2-w8 (rapport 1.0004 sur bin-c3-rs) → bin-c2 : rapport GMI 1.0418, LDPC(16128,5376) 408/408, LDPC(18720,6240) 348/348, LDPC(16128,8064) 408/408, LDPC(18088,10336) 360/360 ; bin-c2-rs : rapport GMI 1.0432, LDPC(16128,5376) 408/408, LDPC(18720,6240) 348/348, LDPC(16128,8064) 408/408, LDPC(18088,10336) 360/360
+variantes principales et balayage : choisie a-hist32x2-w8 (rapport 1.0034 sur bin-c3-rs) → bin-c2 : rapport GMI 1.0419, LDPC(16128,5376) 408/408, LDPC(18720,6240) 348/348, LDPC(16128,8064) 408/408, LDPC(18088,10336) 360/360 ; bin-c2-rs : rapport GMI 1.0439, LDPC(16128,5376) 408/408, LDPC(18720,6240) 348/348, LDPC(16128,8064) 408/408, LDPC(18088,10336) 360/360
+
+## Débits utiles (Kio/s), entier, règle moyenne, π « etat » : T nominal du format [borne basse par
+## états] ; entre parenthèses, T corrigé par le journal de l'émetteur (comparaison seulement)
+a-hist64-w8 LDPC(18720,6240) : bin-c2 348/348 662.7 [404.0] (644.8 [393.1]) ; bin-c2-rs 348/348 662.7 [404.0] (642.6 [391.8]) ; bin-c3-rs 156/156 297.1 [181.1] (285.2 [173.9])
+a-hist64-w8 LDPC(16128,8064) : bin-c2 408/408 1004.1 [612.1] (976.9 [595.6]) ; bin-c2-rs 408/408 1004.1 [612.1] (973.6 [593.6]) ; bin-c3-rs 180/180 443.0 [270.1] (425.2 [259.3])
+a-hist64-w8 LDPC(18088,10336) : bin-c2 351/360 1107.2 [658.7] (1077.2 [640.9]) ; bin-c2-rs 322/360 1015.7 [561.4] (984.9 [544.4]) ; bin-c3-rs 162/162 511.0 [311.5] (490.6 [299.1])
+a-hist64-w8 LDPC(16128,10752) : bin-c2 0/408 0.0 [0.0] (0.0 [0.0]) ; bin-c2-rs 0/408 0.0 [0.0] (0.0 [0.0]) ; bin-c3-rs 180/180 590.6 [360.1] (567.0 [345.7])
+a-hist64x2-w8 LDPC(18720,6240) : bin-c2 348/348 662.7 [404.0] (644.8 [393.1]) ; bin-c2-rs 348/348 662.7 [404.0] (642.6 [391.8]) ; bin-c3-rs 156/156 297.1 [181.1] (285.2 [173.9])
+a-hist64x2-w8 LDPC(16128,8064) : bin-c2 408/408 1004.1 [612.1] (976.9 [595.6]) ; bin-c2-rs 408/408 1004.1 [612.1] (973.6 [593.6]) ; bin-c3-rs 180/180 443.0 [270.1] (425.2 [259.3])
+a-hist64x2-w8 LDPC(18088,10336) : bin-c2 360/360 1135.5 [692.3] (1104.9 [673.6]) ; bin-c2-rs 360/360 1135.5 [692.3] (1101.1 [671.3]) ; bin-c3-rs 162/162 511.0 [311.5] (490.6 [299.1])
+a-hist64x2-w8 LDPC(16128,10752) : bin-c2 2/408 6.6 [0.1] (6.4 [0.1]) ; bin-c2-rs 55/408 180.5 [27.8] (175.0 [26.9]) ; bin-c3-rs 180/180 590.6 [360.1] (567.0 [345.7])
+a-hist64x4-w8 LDPC(18720,6240) : bin-c2 348/348 662.7 [404.0] (644.8 [393.1]) ; bin-c2-rs 348/348 662.7 [404.0] (642.6 [391.8]) ; bin-c3-rs 156/156 297.1 [181.1] (285.2 [173.9])
+a-hist64x4-w8 LDPC(16128,8064) : bin-c2 408/408 1004.1 [612.1] (976.9 [595.6]) ; bin-c2-rs 408/408 1004.1 [612.1] (973.6 [593.6]) ; bin-c3-rs 180/180 443.0 [270.1] (425.2 [259.3])
+a-hist64x4-w8 LDPC(18088,10336) : bin-c2 360/360 1135.5 [692.3] (1104.9 [673.6]) ; bin-c2-rs 360/360 1135.5 [692.3] (1101.1 [671.3]) ; bin-c3-rs 162/162 511.0 [311.5] (490.6 [299.1])
+a-hist64x4-w8 LDPC(16128,10752) : bin-c2 193/408 633.3 [229.5] (616.2 [223.3]) ; bin-c2-rs 149/408 488.9 [150.5] (474.1 [146.0]) ; bin-c3-rs 180/180 590.6 [360.1] (567.0 [345.7])
+a-gauss4x4-w8 LDPC(18720,6240) : bin-c2 348/348 662.7 [404.0] (644.8 [393.1]) ; bin-c2-rs 348/348 662.7 [404.0] (642.6 [391.8]) ; bin-c3-rs 156/156 297.1 [181.1] (285.2 [173.9])
+a-gauss4x4-w8 LDPC(16128,8064) : bin-c2 408/408 1004.1 [612.1] (976.9 [595.6]) ; bin-c2-rs 408/408 1004.1 [612.1] (973.6 [593.6]) ; bin-c3-rs 180/180 443.0 [270.1] (425.2 [259.3])
+a-gauss4x4-w8 LDPC(18088,10336) : bin-c2 359/360 1132.4 [688.5] (1101.8 [669.9]) ; bin-c2-rs 355/360 1119.8 [673.4] (1085.8 [653.0]) ; bin-c3-rs 162/162 511.0 [311.5] (490.6 [299.1])
+a-gauss4x4-w8 LDPC(16128,10752) : bin-c2 101/408 331.4 [79.0] (322.4 [76.9]) ; bin-c2-rs 125/408 410.2 [112.7] (397.7 [109.3]) ; bin-c3-rs 180/180 590.6 [360.1] (567.0 [345.7])
+T format 0.400000 s, T journal 0.411111 s (bin-c2)

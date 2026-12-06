@@ -1,0 +1,232 @@
+{
+ "verdict": "ÉCHEC",
+ "facts": {
+  "step": "A-r1",
+  "nature": "mesure physique",
+  "capture": "3840×2160",
+  "frame_count": 932,
+  "chroma": false,
+  "brut": "local",
+  "volume_gib": 7.199,
+  "volume_prevu_gib": 7.2,
+  "sensor_fps": 30.0,
+  "exposure_ns_median": 8000000.0,
+  "iso_median": 105.0,
+  "iso_requested": 105,
+  "rolling_shutter_skew_ms_median": 6.541,
+  "focus_distance_median_dpt": 2.819,
+  "focus_distance_range_dpt": [
+   2.819242,
+   2.819242
+  ],
+  "focus_mode": "auto-locked",
+  "pool_drops": 0,
+  "dropped_total": 0,
+  "thermal_end": "NONE",
+  "finish_reason": "nombre d'images atteint",
+  "pull_mib_s": 14.0,
+  "hdr_actif": "non",
+  "emetteur_avance_s": 4.108,
+  "emetteur_marge_fin_s": 10.851,
+  "sensor_px_per_screen_px": 0.8386,
+  "homography_rms_px_median": 1.282,
+  "ramp_white_y": 213.9,
+  "ramp_black_y": 17.3
+ },
+ "criteria": [
+  {
+   "verdict": "OK",
+   "critere": "taille de capture",
+   "detail": "3840×2160 (demandée 3840x2160)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "nombre d'images",
+   "detail": "932 enregistrées / 932 prévues"
+  },
+  {
+   "verdict": "OK",
+   "critere": "volume luma.raw",
+   "detail": "7730380800 octets = 3840×2160×932 : conforme"
+  },
+  {
+   "verdict": "OK",
+   "critere": "images perdues",
+   "detail": "0 (0.00 %) d'après dropped_before"
+  },
+  {
+   "verdict": "OK",
+   "critere": "cadence capteur",
+   "detail": "30.000 i/s (visée 30.000)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "pose effective",
+   "detail": "médiane 8.000 ms (demandée 8.000 ms)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "mise au point stable",
+   "detail": "2.819 à 2.819 dioptries"
+  },
+  {
+   "verdict": "OK",
+   "critere": "bilan de l'application",
+   "detail": "ok=True error=None"
+  },
+  {
+   "verdict": "OK",
+   "critere": "rapatriement",
+   "detail": "7730606701 octets en 526.38 s (14.0 Mio/s, cat) ; SHA-256 vérifié"
+  },
+  {
+   "verdict": "OK",
+   "critere": "état HDR de l'écran",
+   "detail": "HDR inactif (displays.json, écran 1) ; exigé inactif"
+  },
+  {
+   "verdict": "OK",
+   "critere": "émetteur pendant la rafale",
+   "detail": "COUVERT : avance 4.108 s, marge de fin 10.851 s, trou max 16.9 ms, incertitude 126.8 ms"
+  },
+  {
+   "verdict": "ÉCHEC",
+   "critere": "verrouillage géométrique",
+   "detail": "133/932 images (14.3 %)"
+  },
+  {
+   "verdict": "ÉCHEC",
+   "critere": "identification",
+   "detail": "114/932 images identifiées"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "26 image(s) écartée(s) : recalage incohérent (résidu des marqueurs > 12 px écran, faux marqueur probable ; un marqueur hors champ ?) — vérifier le cadrage"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "2 image(s) verrouillée(s) sur 3 marqueurs seulement (colonne markers de frames.csv ≠ 15) : marqueur hors champ ou masqué — cadrage à revoir"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "bin-c2-h8 : 20 état(s) prolongé(s) sur 483 selon le journal de l'émetteur (durée × 1.0052)"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "bin-c2-h6 : 5 état(s) prolongé(s) sur 160 selon le journal de l'émetteur (durée × 1.0052)"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "bin-c3-h8 : 2 état(s) prolongé(s) sur 45 selon le journal de l'émetteur (durée × 1.0056)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "résidu d'homographie",
+   "detail": "médiane 1.28 px capteur sur 133 images verrouillées"
+  },
+  {
+   "verdict": "OK",
+   "critere": "blanc non écrêté",
+   "detail": "Y(255) = 213.9 (exigé < 250 ; sinon baisser l'ISO)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "dynamique noir → blanc",
+   "detail": "196.6 codes caméra (exigé ≥ 80)"
+  },
+  {
+   "verdict": "ÉCHEC",
+   "critere": "tour complet",
+   "detail": "conditions absentes : bin-c2-h6, bin-c3-h8"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "états captés proprement (cadence sûre)",
+   "detail": "< 0,95 : bin-c2-h8 0.537"
+  }
+ ],
+ "conditions": [
+  {
+   "label": "aplats-9",
+   "modulation": "flat",
+   "cell_px": "16",
+   "states_per_s": "15.000000",
+   "fraction_states_clean": "1.000000",
+   "clean_row_fraction": "0.995000",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "",
+   "discernible_levels": "1.596479",
+   "brut_affiche_kio_s": "0.0",
+   "brut_recu_correct_kio_s": "0.0",
+   "information_kio_s": "0.0",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "bin-c2-h8",
+   "modulation": "binary",
+   "cell_px": "2",
+   "states_per_s": "15.000000",
+   "fraction_states_clean": "0.537313",
+   "clean_row_fraction": "0.974112",
+   "ser": "0.162217",
+   "ber": "0.162217",
+   "mi_bits": "0.433757",
+   "discernible_levels": "1.388885",
+   "brut_affiche_kio_s": "2018.7",
+   "brut_recu_correct_kio_s": "1601.7",
+   "information_kio_s": "816.6",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "bin-c2-h6",
+   "modulation": "binary",
+   "cell_px": "2",
+   "states_per_s": "20.000000",
+   "fraction_states_clean": "",
+   "clean_row_fraction": "",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "0.000000",
+   "discernible_levels": "",
+   "brut_affiche_kio_s": "2691.7",
+   "brut_recu_correct_kio_s": "—",
+   "information_kio_s": "—",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "bin-c3-h8",
+   "modulation": "binary",
+   "cell_px": "3",
+   "states_per_s": "15.000000",
+   "fraction_states_clean": "",
+   "clean_row_fraction": "",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "0.000000",
+   "discernible_levels": "",
+   "brut_affiche_kio_s": "896.2",
+   "brut_recu_correct_kio_s": "—",
+   "information_kio_s": "—",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  }
+ ]
+}

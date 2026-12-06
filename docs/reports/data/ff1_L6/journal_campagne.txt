@@ -1,0 +1,26 @@
+[22:23:06] S : 11 Go libres, charge 70 %
+[22:31:41] S : synth 0 ; charge 19 %
+[22:36:01] S : decode 0 ; charge 14 %
+[22:38:10] S : decode 2 fils 0 ; charge 13 %
+3.4G	/d/dev/VORQALUX/work/ff1/L46/L6/camp/S/cap
+[22:38:22] R : 10 Go libres, charge 10 %
+[22:45:11] R : synth 0 ; charge 0 %
+[22:49:42] R : decode 0 ; charge 19 %
+[22:51:55] R : decode 2 fils 0 ; charge 7 %
+3.1G	/d/dev/VORQALUX/work/ff1/L46/L6/camp/R/cap
+[22:52:06] T : 11 Go libres, charge 19 %
+[22:58:51] T : synth 0 ; charge 4 %
+[23:02:56] T : decode 0 ; charge 0 %
+[23:05:07] T : decode 2 fils 0 ; charge 19 %
+3.2G	/d/dev/VORQALUX/work/ff1/L46/L6/camp/T/cap
+[23:05:20] R6 : 11 Go libres, charge 9 %
+[23:13:19] R6 : synth 0 ; charge 15 %
+[23:17:48] R6 : decode 0 ; charge 16 %
+[23:20:28] R6 : decode 2 fils 0 ; charge 32 %
+3.1G	/d/dev/VORQALUX/work/ff1/L46/L6/camp/R6/cap
+[23:20:40] fin ; D:              1.5T  1.5T   12G 100% /d
+[23:26:18] Tdrop : D:              1.5T  1.5T   12G 100% /d
+[23:36:00] Tdrop : synth 0
+[23:41:33] Tdrop : decode 0
+[23:48:48] reel soir complet : 0
+[23:48:48] fin2 ; D:              1.5T  1.5T   11G 100% /d

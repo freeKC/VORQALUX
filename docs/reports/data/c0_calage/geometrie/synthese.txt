@@ -1,0 +1,223 @@
+Géométrie de la séance C0 (2026-12-05) : champ, bougé de la main, marqueurs, synchronisation
+=========================================================================================
+
+FAIT ÉTABLI PAR L'UTILISATEUR APRÈS LA SÉANCE : le téléphone était TENU À LA MAIN pendant toute la
+séance, sans support. Toutes les mesures ci-dessous sont donc des mesures EN CONDITION D'USAGE À LA
+MAIN (bougé, dérive, cadrage approximatif) ; le décodage reste hors ligne (pas du temps réel).
+
+NOTE APRÈS RELECTURE : la proposition d'un support fixe (points a et d, règle 1) n'est PAS retenue.
+Décision de l'utilisateur, STATUS.md, réponses de 19 h 45 : « on reste sur je le tiens à la main ».
+Voir docs/reports/C0_calage.md § 5.4 : à la place, rafales courtes, cadrage plus large, échelle de
+chaque prise publiée à côté de toute comparaison, prises répétées. Les états de F-r6 sont désignés
+par leur rang dans la rafale (0 = premier état affiché, compteur 3970635158), comme dans le rapport
+et dans k4/ ; le compteur complet est dans etats_perdus.csv.
+
+Pièces (ce dossier) et commandes
+  bords.sh      régénère bords/bords_<étape>.csv (bords.py, MESURE sur les luma.raw des copies
+                vérifiées E:/VORQALUX_debord/seanceC0-20261205/ ; aucune image écrite), puis lance
+                geometrie.py et bouge.py. Rejoué le 2026-12-05 à 19 h 47 : les dix bords_*.csv
+                sont identiques octet pour octet à ceux du premier lancement (2 min).
+  geometrie.py  modes.csv, derive.csv, echelle_par_seconde.csv, marqueurs.csv, synchro.csv,
+                prolonges.csv, images_par_etat.csv, marges.csv, controle_bords.csv,
+                pose_incidents.csv, pose_par_seconde.csv, transitions.csv, transitoire_debut.csv,
+                resume.txt.
+  bouge.py      bouge.csv, pertes_etats.csv, etats_perdus.csv, incident.csv, seuil_marqueurs.csv,
+                echelle_admise.csv, champ_modes.csv, regles.csv.
+  Le cadrage (A-reglage-cadrage-180110) n'a plus de luma.raw (supprimé après analyse, plan § 3.1) :
+  bords, marges et bougé du cadrage NOT RUN ; son échelle vient de analyse/frames.csv et cadrage.json.
+  Unité commune : « éq. 4K » = pixels d'une image 3840 × 2160 = pixels capteur × 3840 / largeur
+  (CALCUL ; tous les modes filmés sont en 16:9). Échelle = pixels capteur (éq. 4K) par pixel d'écran.
+
+a) M3 — échelle et position de l'écran par mode (modes.csv, champ_modes.csv, transitions.csv)
+  MESURE, échelle éq. 4K médiane par rafale [min ; max] :
+    cadrage 1920×1080@30   1,0252 [1,0217 ; 1,0285] (32 images, 1 s)
+    A-m1    3840×2160@30   1,0389 [1,0338 ; 1,0616]
+    A-m5    2560×1440@30   1,0246 [1,0229 ; 1,0277]
+    A-m3    1920×1080@30   1,0515 [1,0475 ; 1,0566]
+    A-m6    1280×720@30    1,0749 [1,0699 ; 1,0868]
+    A-d3    1920×1080@30   1,0184 [1,0133 ; 1,0273]
+    A-d6    1280×720@30    1,0006 [0,9985 ; 1,0052]
+    F-r6    3840×2160@30   1,0407 [1,0273 ; 1,0940]
+    F-t3    1920×1080@30   0,9902 [0,9826 ; 1,0268]
+    F-z3    1920×1080@30   0,9912 [0,9884 ; 0,9968]
+    F-z3b   1920×1080@60   0,9904 [0,9844 ; 0,9932]
+  Par mode, les médianes se chevauchent : 1080p 0,990 à 1,052 (6 rafales), 720p 1,001 à 1,075 (2),
+  4K 1,039 à 1,041 (2), 1440p 1,025 (1). Sauts d'échelle entre rafales successives (CALCUL,
+  transitions.csv) : cadrage → A-m1 (1080p → 4K) +3,09 % après 44,6 s ; A-m1 → A-m5 (4K → 1440p)
+  −1,36 % après 25 s ; A-m6 → A-d3 (720p → 1080p) −4,60 % après 24 s ; F-r6 → F-t3 (4K → 1080p)
+  −0,89 % après 1 180 s ; F-t3 → F-z3 (même mode) +0,24 % ; F-z3 → F-z3b (30 → 60 i/s) +0,02 %.
+  La mise au point (focus_distance, fixe dans chaque rafale) ne sert pas d'étalon de distance :
+  échelle de début / focus = 0,29 à 0,33 selon la rafale, 0,43 au cadrage (CALCUL, HYPOTHÈSE de
+  calibration du HAL non vérifiée).
+  VERDICT M3 : NON CONCLU. La distance change d'une rafale à l'autre (main), d'autant que la dérive
+  DANS une rafale atteint 6,5 % en 31 s (F-r6). L'écart « cadrage 1,025 / début de F-r6 1,094 » est
+  d'abord le mouvement de la main (30 min et une pause entre les deux) ; l'hypothèse d'un champ 4K
+  plus étroit de 6,7 % n'est ni démontrée ni exclue (le saut 4K → 1440p de −1,36 % ne la soutient
+  pas, mais une main peut bouger de 5 % en 25 s). Mesure à faire, à la main (support non retenu) :
+  rafales courtes 4K et 1080p enchaînées, répétées, avec l'échelle de chaque prise publiée ; M3 ne
+  se conclura que si l'écart entre modes dépasse nettement la dispersion entre prises du même mode.
+  Position de l'écran (marges.csv, MESURE des bords, bords cachés estimés) : centre de l'écran à
+  −57,5 px éq. 4K en x et +30,8 en y (médianes) sur F-r6 ; médianes de −57,5 à +89,5 px en x et de
+  −57,8 à +40,8 px en y selon la rafale (y vers le bas).
+
+b) Mouvement de la main pendant la rafale (derive.csv, bouge.csv, pose_par_seconde.csv) — MESURE
+  Échelle éq. 4K (moyenne à ± 0,25 s) au début / 5 s / 10 s / 20 s / fin :
+    F-r6  1,0886 / 1,0693 / 1,0683 / 1,0406 / 1,0322 (−5,17 % ; première image 1,0940)
+    F-t3  1,0230 / 1,0011 / 0,9958 / 0,9912 / 0,9889 (−3,34 %)
+    F-z3  0,9913 / 0,9935 / 0,9938 / 0,9910 / 0,9924 (+0,12 %)
+    F-z3b 0,9926 / 0,9895 / 0,9903 / 0,9901 / 0,9877 (−0,49 %)
+    labo (12,4 à 12,8 s) : A-m1 −1,92 %, A-m5 +0,24 %, A-m3 +0,42 %, A-m6 −0,75 %, A-d3 −0,96 %,
+    A-d6 −0,28 %.
+  Étendue d'échelle des moyennes par seconde : 0,34 % (A-m5) à 4,85 % (F-r6) ; image par image
+  1,0273 à 1,0940 sur F-r6 (6,49 %), 0,9826 à 1,0268 sur F-t3 (4,50 %).
+  Vitesse d'échelle d'une image à la suivante : médiane 0,45 à 0,81 %/s, p95 1,15 à 5,06 %/s,
+  max 1,86 (A-m5) à 11,7 %/s (A-m6) ; F-r6 max 8,19 %/s.
+  Translation du centre de l'écran (bords, pas de lecture 1 à 3 images) : étendue 27 × 27 px éq. 4K
+  (A-m5) à 121 × 103 (F-t3) ; F-r6 47 en x, 114 en y. Vitesse médiane 33 à 70 px éq. 4K/s, p95 77 à
+  231, max 91 (A-m5) à 480 px éq. 4K/s (F-t3) — moyennée sur 0,033 à 0,1 s, le pic réel peut être
+  plus haut.
+  Rotation de l'écran dans l'image : −0,76° à +0,87° selon la rafale (F-r6 −0,01° à +0,68°) ; vitesse
+  p95 0,5 à 1,3 °/s. Trapèze (largeur haut / bas) 1,004 à 1,028 (marges.csv).
+  Flou de bougé à la pose de 8 ms (CALCUL : vitesse × 8 ms / cellule de c = 2 px d'écran) : max 0,36
+  (A-m5) à 1,90 cellule (F-t3) ; F-r6 1,04.
+  Résidu de recalage (rms_px du décodeur, px capteur) : médiane 0,41 (A-d6) à 1,51 (F-r6), max 2,19
+  (F-r6).
+  Pertes de blocs FF1 état par état contre le mouvement (pertes_etats.csv, etats_perdus.csv) :
+    F-r6 : 602 états aux 4 marqueurs : 3 blocs perdus sur 35 518 (0,008 %), 0 état perdu en
+           entier, y compris 7 états à vitesse d'échelle 5 à 10 %/s et 11 états à 200–400 px éq.
+           4K/s. Toutes les autres pertes viennent de la sortie des marqueurs (point c).
+    F-t3 : 618 états aux 4 marqueurs : 52 blocs perdus sur 35 844 (0,145 %), dont 50 dans UN état
+           (compteur 845409825, image 136 seule, t = 4,53 s, rangées propres 0,962), pendant un
+           mouvement rapide (centre 331 px éq. 4K/s, échelle 3,6 %/s, flou ≈ 1,3 cellule) ; mais 3
+           états plus rapides (> 400 px éq. 4K/s) ne perdent rien : lien avec le bougé PLAUSIBLE,
+           non démontré (un seul cas). Les 3 états perdants n'ont qu'une image (1,5 image par état
+           en moyenne à tenue 6 et 30 i/s).
+    F-z3 : 3 blocs perdus sur 27 028 (3 états, 1 bloc chacun) ; F-z3b : 0 sur 27 028.
+  Ce que le récepteur FF1 a toléré DE FAIT, à la main (MESURE, décodage hors ligne) : dérive
+  d'échelle de 6,5 % en 31 s, translation de 114 px éq. 4K, rotation jusqu'à 0,68°, vitesses
+  jusqu'à 274 px éq. 4K/s et 8,2 %/s en 4K code 3, avec 3 blocs perdus sur 35 518 et aucun état
+  perdu hors sortie de marqueur ; jusqu'à 480 px éq. 4K/s et ≈ 1,9 cellule de flou en 1080p code 0
+  avec 0,145 % de pertes.
+
+c) Incident de F-r6 et marqueurs hors champ (incident.csv, marqueurs.csv, seuil_marqueurs.csv)
+  Masque : bit 0 haut-gauche, 1 haut-droit, 2 bas-droit, 3 bas-gauche ; 15 = les quatre.
+  Début de F-r6 (images 0 à 2, masque 14 : haut-gauche absent ; rangées propres 0,74 / 0,67 / 0,65) :
+    échelle 1,094 : l'écran (2 000 px d'écran × 1,094 = 2 188 px) est PLUS HAUT que l'image (2 160).
+    Bord bas MESURÉ à 14 à 15 px capteur au-dessus du bas de l'image ; bord haut caché, ESTIMÉ à
+    44 à 47 px au-dessus de l'image ; carré noir haut-gauche coupé (marge −5,5 à −8,6 px éq. 4K),
+    haut-droit à +1,3 à +4,4. Dès l'image 3 (bord bas descendu à 7,5 px), quatre marqueurs.
+    États 0 et 1 (une image chacun) perdus en entier (2 × 59 blocs).
+  Images 312 à 350 (t = 10,4 à 11,7 s), bord bas de l'écran caché, estimé ; bord haut mesuré :
+    312 à 320 (4 marqueurs) : bord haut à 37 à 55 px du haut de l'image, bas de l'écran 25 à 39 px
+      SOUS le bas de l'image (estimé) ; carré bas-droit de −2 à −13 px éq. 4K, bas-gauche +22 à +39.
+    321 (masque 11, bas-droit absent) : bas de l'écran à −45 px ; carré bas-droit −19.
+    322 à 333 et 335 (13 images, masque 3, NON verrouillées) : la main descend encore l'écran
+      (bord haut mesuré 55 px à l'image 320, 88 px à l'image 330 : ≈ 32 px en 0,33 s) ; bas de
+      l'écran à −56 à −65 px ;
+      carrés bas-droit −29 à −41, bas-gauche −4 à +5 px éq. 4K.
+    334, 336 à 345 (masque 11, verrouillées sur 3 marqueurs) : bas à −44 à −55 px ; bas-gauche
+      +10 à +21 ; bas-droit −22 à −33.
+    346 et suivantes : quatre marqueurs (bas-droit −12,5 à +0,7) ; la main remonte l'écran.
+    Rotation 0,31 à 0,53° (côté droit plus bas : bas-droit sort le premier), centre de l'écran à
+    +52 à +62 px éq. 4K sous le centre de l'image (pose_par_seconde.csv, secondes 10 et 11),
+    échelle 1,057 à 1,067 : l'incident est un DÉCENTRAGE VERS LE BAS par la main, à une échelle
+    qui ne laissait que ≈ 62 px éq. 4K de marge aux carrés par côté, même centré (CALCUL :
+    (2 160 − 1,06 × 1 920) / 2) ; le décentrage de 52 à 62 px l'a consommée. À 1,094 (début de
+    F-r6), la même marge tombe à ≈ 30 px.
+  Pertes de F-r6 (CALCUL sur etats.csv, images.csv) : 19 états entièrement perdus (STATUS.md en
+    comptait 2 + 9 = 11 décodés à 0 bloc, les 8 jamais décodés étant comptés à part) :
+    2 au début (rangs 0, 1), le rang 214 (compteur …372 ; images 320 à 4 marqueurs et 321 à 3),
+    8 jamais décodés (rangs 215 à 222, compteurs …373 à …380 ; images 322 à 333 non verrouillées),
+    8 décodés à 0 bloc (rangs 223 à 230, compteurs …381 à …388 ; images 334 et 336 à 345
+    verrouillées sur 3 marqueurs, rangées propres jusqu'à 0,997) ; plus 1 bloc dans chacun des
+    rangs 112, 278 et 592 (compteurs …270, …436, …750). Total 19 × 59 + 3 = 1 124 blocs sur 622 × 59 = 36 698
+    (3,063 %), ce qui retrouve summary.txt. Tous les états dont les images sont verrouillées sur 3
+    marqueurs seulement sont perdus en entier en 4K code 3 (10 états, 590 / 590 blocs) ; en F-t3
+    (1080p, code 0) les 3 états des images 0 à 3 à 3 marqueurs ne perdent rien (0 / 174).
+    HYPOTHÈSE (non testée ici, à confier au lot ff1) : le recalage sur 3 marqueurs ne modélise
+    pas la perspective (trapèze mesuré 1,014 à 1,028 sur F-r6) et l'erreur dépasse la cellule de
+    2,1 px du code 3 en 4K, alors qu'elle reste tolérée par le code 0 en 1080p.
+  F-t3 images 0 à 3 (masque 7 : bas-gauche absent) : bord bas caché, estimé à 9 à 11 px capteur sous
+    le bas de l'image ; carré bas-gauche +15 à +21 px éq. 4K (perdu), bas-droit +22 à +27 (trouvé).
+  A-m3 (52 images masque 14, détecteur du labo) et A-m6 (166 images masque 14 et 16 non localisées) :
+    c'est toujours haut-gauche qui manque ; le bord haut de l'écran est hors de l'image (caché,
+    MESURE) dans TOUTES les images de ces deux rafales, y compris celles à 4 marqueurs : l'écran
+    déborde par le haut d'un bout à l'autre. Marge estimée du carré haut-gauche quand il manque :
+    +18,5 à +36,7 (A-m3) et +12,3 à +52,6 px éq. 4K (A-m6) ; quand il est trouvé : dès +27,0
+    (A-m3) et +34,8 (A-m6) ; haut-droit trouvé dès +23,7 (A-m3) et même à −12,2 (A-m6). Les plages
+    se recouvrent : la sortie par le haut est la cause probable, mais le seuil par coin du
+    détecteur du labo n'est PAS déterminé (bords estimés, incertitude ≈ ± 15 px éq. 4K).
+  A-m1 : 374 / 374 images à 4 marqueurs ; carré bas-gauche jusqu'à +4,5 px éq. 4K, anneau coupé
+    dans 21 % des images lues sans perte du marqueur.
+  Marge réelle (seuil_marqueurs.csv, bords cachés ESTIMÉS) : FF1 en 4K, bas-gauche perdu à ≤ +4,7
+    et trouvé dès +9,9 px éq. 4K, bas-droit trouvé jusqu'à −13 et perdu dès −19 ; en 1080p (F-t3)
+    perdu à ≤ +20,8 et trouvé dès +22,2 px éq. 4K (≈ 11 px capteur). Le seuil se situe donc entre
+    ≈ −20 et +22 px éq. 4K selon le coin et le mode ; une marge exigée de 20 px éq. 4K (1 M) couvre
+    tous les cas FF1 observés sauf l'imprécision des bords estimés ; 40 px (2 M) couvre aussi le labo.
+
+d) Conséquences pour la procédure — PROPOSITION chiffrée (ne modifie pas cadrage.py)
+  Règle 1, mesures comparatives (K2 : rejeu réduit de F-r6 contre F-t3 direct ; paire de K4 ;
+  démonstration G ; M3) : la proposition initiale (téléphone sur support fixe, contrôlé par
+  l'outil) est NON RETENUE (utilisateur, 19 h 45 : toujours à la main). Ce qui en reste, à la main :
+  contrôler et PUBLIER l'étendue d'échelle et l'écart d'échelle entre les deux prises d'une
+  comparaison, et répéter les prises ; les seuils ci-dessous ne valent plus qu'en ALERTE
+  (« comparaison entre deux prises à la main, écart d'échelle X % »), pas en refus.
+    Exigence proposée : étendue de l'échelle (moyennes par seconde, frames.csv ou images.csv) ≤ 0,3 %
+    pendant la rafale, et écart d'échelle éq. 4K entre les deux rafales d'une paire ≤ 0,3 % (même
+    mode) ; sinon « ALERTE : téléphone bougé, comparaison non valide ». Chiffrage : les 10 rafales à
+    la main ont toutes une étendue ≥ 0,34 % (A-m5) et jusqu'à 4,85 % (F-r6) ; l'écart d'échelle
+    d'une image à la suivante (bruit de mesure ET bougé) a une médiane de 0,015 à 0,027 % par
+    image (0,45 à 0,81 %/s ÷ 30), négligeable devant 0,3 %. La translation du centre (≥ 27 px éq. 4K à la main) n'est pas
+    contrôlable aujourd'hui : vqlab n'écrit pas la position des marqueurs (manque déjà noté dans
+    cadrage.py) ; à ajouter, avec un seuil proposé de 10 px éq. 4K.
+    Pour M3 (à la main) : enchaîner des rafales courtes 4K et 1080p, plusieurs fois ; un écart de
+    champ entre modes ne se lit que s'il dépasse la dispersion entre prises du même mode (sur C0 :
+    1080p de 0,990 à 1,052 en éq. 4K, six prises).
+    Limite de la séance C0 : K2 et la paire de K4 y opposent deux prises À LA MAIN à des échelles
+    différentes : F-r6 médiane 1,0407 éq. 4K [1,0273 ; 1,0940], F-t3 médiane 0,9902 [0,9826 ; 1,0268]
+    (écart des médianes 5,1 %) ; cet écart de pose est une limite de la comparaison.
+  Règle 2, usage à la main : fenêtre d'échelle visée plus basse.
+    CALCUL (echelle_admise.csv, regles.csv) : on garde la trajectoire mesurée de la main dans
+    chaque rafale (y compris le décentrage et la dérive depuis le cadrage) et on cherche le facteur
+    de distance k qui aurait gardé les quatre carrés noirs à au moins m px éq. 4K du bord de
+    l'image pendant toute la rafale (HYPOTHÈSE : sténopé, axe optique au centre). La rafale
+    limitante est F-r6 : k = 0,9794 (m = 0), 0,9703 (m = 10), 0,9613 (m = 20), 0,9431 (m = 40).
+    Rapporté au cadrage de la séance (1,0252), l'échelle de cadrage qui aurait suffi pour les 10
+    rafales vaut 1,004 (m = 0), 0,995 (m = 10), 0,986 (m = 20), 0,967 (m = 40).
+    Proposition pour lab/tools/seance1/cadrage.py (à décrire, PAS appliquée) : à la main, cible
+    0,93 à 0,97 en 3840 × 2160 au lieu de 1,00 à 1,05 (FILL_MIN, FILL_MAX = 0,93 / 1,08, 0,97 / 1,08,
+    soit 0,465 à 0,485 en capture 1920 × 1080) ; l'option --support d'abord envisagée (garder 1,00
+    à 1,05 sur support) est sans objet, le support n'étant pas retenu ; ajouter à la consigne l'étendue d'échelle de la capture de
+    cadrage et, si possible, le centrage (position des marqueurs) ; remplacer le constat « sortie
+    vers 1,07 » par celui de C0 : à la main, sortie dès 1,058 à 1,066 avec l'écran décentré de
+    ≈ 60 px éq. 4K (F-r6 images 321 à 345), et 1,094 ne tient pas même centré (écran plus haut
+    que l'image). Coût : 1,86 à 1,94 px capteur par cellule (c = 2) en 4K au lieu de 2,0 à 2,1 ;
+    l'effet de cette baisse sur les pertes n'est PAS mesuré ici (falaise par échelle : lot ff1 /
+    labo). Équivalent distance : +5,7 % (1,025 / 0,97), ≈ 1,8 cm à 32 cm supposés.
+
+e) Synchronisation (synchro.csv ; critère A2 : verrou ≥ 95 % des images et bandeau lu sur ≥ 95 %
+  des états) — MESURE
+    F-z3b (R4, 1920×1080 à 60 i/s) : 1 862 / 1 862 images verrouillées (100 %), 466 compteurs lus
+      pour 465 états de rafale selon tx_check.json (100 % ; un état de bord compté en plus par le
+      décodeur), 466 décodés : critère TENU.
+    Autres rafales FF1 (30 i/s) : F-r6 98,61 % / 99,03 % (615 / 621), F-t3 100 / 100, F-z3 100 / 100.
+    Labo (30 i/s, analyse/summary.txt) : A-m1 100 / 100, A-m5 100 / 100 (bandeau lu sur 86,1 % des
+      images seulement), A-m3 100 / 100, A-m6 95,72 / 97,86 (le plus juste : 16 images non
+      localisées, 166 à 3 marqueurs), A-d3 100 / 100, A-d6 100 / 100 ; cadrage 100 / 100.
+    R5 (1280 × 720 à 60 i/s, FF1) : NOT RUN (non filmé) ; aucune rafale du labo à 60 i/s.
+
+f) États prolongés de l'émetteur (tx_check.json, prolonges.csv, images_par_etat.csv) — MESURE
+    Dans la rafale : F-r6 0 ; F-t3 4 ; F-z3 6 ; F-z3b 3 + 1 incertain (part 0,64 %, 1,29 %, 0,65 %).
+    Les 4 + 6 + 4 états concernés sont décodés à 58 / 58 blocs ; itérations LDPC moyennes 6,72 à
+    9,36 contre 7,34 à 8,63 pour leurs voisins à ± 5 états ; images par état 2 (F-t3, F-z3) et 4 à 5
+    (F-z3b), dans l'histogramme normal : AUCUN effet mesurable sur les états correspondants.
+    Labo : 6 à 11 états prolongés par rafale selon les avertissements de analyse/summary.txt ; leur
+    effet état par état n'est pas analysé ici (NOT RUN, lot labo).
+
+Limites
+  - Bords cachés ESTIMÉS (bord opposé ± hauteur ou largeur × échelle × rapport mesuré) : ± 10 à
+    15 px éq. 4K ; les marges négatives sont des estimations.
+  - Vitesses du centre moyennées sur 1 à 3 images (0,033 à 0,1 s) ; F-z3b lu une image sur 6 hors
+    des 30 premières : ses vitesses ne portent que sur ces 30 images.
+  - Le cadrage n'a ni bords ni bougé (luma.raw supprimé) : NOT RUN.
+  - Non filmées (NOT RUN) : A-d1, A-d5, F-m3, F-z6, F-r1-c0, F-m5, F-z5, F-z6b, A-a2.

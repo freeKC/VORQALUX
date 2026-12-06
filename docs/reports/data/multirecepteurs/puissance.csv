@@ -1,0 +1,41 @@
+verdict,paire,resolution,devant,u_P1,u_temoin,rafales_T,rafales_S,rafales_80pct,rafales_80pct_marge,rafales_optimiste,intervalles_6_etats_disjoints
+RS dur,p1d2-c2-rs / mix248-prop-rs,÷1,P1,81.4,30.6,27,15,27,33,1,non
+RS dur,p1d2-c2-rs / mix248-prop-rs,"÷1,5",P1,64.8,30.2,49,28,49,59,1,non
+RS dur,p1d2-c2-rs / mix248-prop-rs,÷2,P1,51.0,30.2,121,69,121,146,1,non
+RS dur,p1d2-c2-rs / mix248-prop-rs,÷3,témoin,0.0,8.9,70,56,70,84,3,non
+RS dur,p1d2-c2-rs / mix248-equi-rs,÷1,P1,81.4,65.3,250,134,250,300,1,non
+RS dur,p1d2-c2-rs / mix248-equi-rs,"÷1,5",P1,64.8,62.2,> 400,> 400,> 400,> 400,1,non
+RS dur,p1d2-c2-rs / mix248-equi-rs,÷2,témoin,51.0,57.0,> 400,> 400,> 400,> 400,4,non
+RS dur,p1d2-c2-rs / mix248-equi-rs,÷3,égalité,0.0,0.0,> 400,> 400,> 400,> 400,> 400,non
+RS dur,p1d2-c2-rs / mix248-prop-b-rs,÷1,P1,81.4,68.2,> 400,316,> 400,> 400,1,non
+RS dur,p1d2-c2-rs / mix248-prop-b-rs,"÷1,5",P1,64.8,33.6,64,37,64,77,1,non
+RS dur,p1d2-c2-rs / mix248-prop-b-rs,÷2,P1,51.0,34.5,207,118,207,249,1,non
+RS dur,p1d2-c2-rs / mix248-prop-b-rs,÷3,témoin,0.0,21.7,29,23,29,35,3,non
+RS dur,p1d3-c1-rs / mix1248-prop-rs,÷1,P1,76.7,26.6,93,52,93,112,1,non
+RS dur,p1d3-c1-rs / mix1248-prop-rs,"÷1,5",P1,55.7,26.1,220,122,220,264,1,non
+RS dur,p1d3-c1-rs / mix1248-prop-rs,÷2,P1,41.6,26.1,> 400,383,> 400,> 400,1,non
+RS dur,p1d3-c1-rs / mix1248-prop-rs,÷3,témoin,0.0,17.7,131,107,131,158,3,non
+RS dur,p1d3-c1-fins-rs / mix1248-prop-rs,÷1,témoin,0.0,26.6,87,72,87,105,3,non
+RS dur,p1d3-c1-fins-rs / mix1248-prop-rs,"÷1,5",témoin,0.0,26.1,89,73,89,107,3,non
+RS dur,p1d3-c1-fins-rs / mix1248-prop-rs,÷2,témoin,0.0,26.1,89,73,89,107,3,non
+RS dur,p1d3-c1-fins-rs / mix1248-prop-rs,÷3,témoin,0.0,17.7,131,108,131,158,3,non
+codes souples,p1d2-c2-rs / mix248-prop-rs,÷1,P1,187.1,102.0,8,5,8,10,1,non
+codes souples,p1d2-c2-rs / mix248-prop-rs,"÷1,5",témoin,73.5,83.3,346,202,346,416,2,non
+codes souples,p1d2-c2-rs / mix248-prop-rs,÷2,P1,80.5,69.7,269,154,269,323,1,non
+codes souples,p1d2-c2-rs / mix248-prop-rs,÷3,P1,31.3,14.9,38,21,38,46,1,non
+codes souples,p1d2-c2-rs / mix248-equi-rs,÷1,P1,187.1,119.1,8,4,8,10,1,non
+codes souples,p1d2-c2-rs / mix248-equi-rs,"÷1,5",témoin,73.5,98.5,40,23,40,48,2,non
+codes souples,p1d2-c2-rs / mix248-equi-rs,÷2,P1,80.5,62.0,66,36,66,80,1,non
+codes souples,p1d2-c2-rs / mix248-equi-rs,÷3,témoin,31.3,38.8,222,128,222,267,3,non
+codes souples,p1d2-c2-rs / mix248-prop-b-rs,÷1,P1,187.1,109.3,10,6,10,12,1,non
+codes souples,p1d2-c2-rs / mix248-prop-b-rs,"÷1,5",témoin,73.5,87.1,192,113,192,231,2,non
+codes souples,p1d2-c2-rs / mix248-prop-b-rs,÷2,P1,80.5,78.6,> 400,> 400,> 400,> 400,1,non
+codes souples,p1d2-c2-rs / mix248-prop-b-rs,÷3,P1,31.3,21.3,122,70,122,147,1,non
+codes souples,p1d3-c1-rs / mix1248-prop-rs,÷1,P1,158.4,84.1,35,20,35,42,1,non
+codes souples,p1d3-c1-rs / mix1248-prop-rs,"÷1,5",P1,69.4,66.0,> 400,> 400,> 400,> 400,1,non
+codes souples,p1d3-c1-rs / mix1248-prop-rs,÷2,P1,79.1,61.1,355,201,355,426,1,non
+codes souples,p1d3-c1-rs / mix1248-prop-rs,÷3,témoin,16.5,23.9,> 400,400,> 400,> 400,3,non
+codes souples,p1d3-c1-fins-rs / mix1248-prop-rs,÷1,P1,218.7,84.1,13,7,13,16,1,non
+codes souples,p1d3-c1-fins-rs / mix1248-prop-rs,"÷1,5",P1,150.0,66.0,24,13,24,29,1,non
+codes souples,p1d3-c1-fins-rs / mix1248-prop-rs,÷2,P1,105.7,61.1,66,37,66,80,1,non
+codes souples,p1d3-c1-fins-rs / mix1248-prop-rs,÷3,témoin,6.9,23.9,93,62,93,112,3,non

@@ -1,0 +1,373 @@
+§1 Contrôle de la géométrie (table D4 de l'ADR 0012, test adr_table_d4_blocks_and_padding)
+  M=20 code 0: 1102500 cellules, 58 blocs, bourrage 16740, 173 symboles -> OK
+  M=20 code 1: 1102500 cellules, 66 blocs, bourrage 8484, 263 symboles -> OK
+  M=20 code 2: 1102500 cellules, 60 blocs, bourrage 17220, 299 symboles -> OK
+  M=12 code 0: 1282050 cellules, 68 blocs, bourrage 9090, 203 symboles -> OK
+  M=12 code 1: 1282050 cellules, 77 blocs, bourrage 5698, 307 symboles -> OK
+  M=20 code 3: 1102500 cellules, 59 blocs, bourrage 6516, 353 symboles -> OK
+  M=12 code 3: 1282050 cellules, 69 blocs, bourrage 306, 413 symboles -> OK
+  cellule 3 px, M=20 : 489 450 cellules de données -> OK (layout.rs, binary_2px_grid_counts)
+  NET D5 code 3, 2 px, 20 états/s : 1601.3 Kio/s (P5 de l'ADR 0013 : 1 601,3)
+
+§2 Capacité par état, écran 3200 × 2000 (cellules de données, blocs B, symboles S = B·m − 1)
+  M = 20 (zone de données 2800 × 1600 px)
+    c= 2 px : 1400×800 cellules, 17500 pilotes, D=1102500 ; code 0: B=58 S=173 ; code 1: B=66 S=263 ; code 2: B=60 S=299 ; code 3: B=59 S=353
+    c= 3 px : 933×533 cellules, 7839 pilotes, D=489450 ; code 0: B=26 S=77 ; code 1: B=29 S=115 ; code 2: B=27 S=134 ; code 3: B=26 S=155
+    c= 4 px : 700×400 cellules, 4350 pilotes, D=275650 ; code 0: B=14 S=41 ; code 1: B=16 S=63 ; code 2: B=15 S=74 ; code 3: B=14 S=83
+    c= 6 px : 466×266 cellules, 1914 pilotes, D=122042 ; code 0: B=6 S=17 ; code 1: B=7 S=27 ; code 2: B=6 S=29 ; code 3: B=6 S=35
+    c= 8 px : 350×200 cellules, 1100 pilotes, D=68900 ; code 0: B=3 S=8 ; code 1: B=4 S=15 ; code 2: B=3 S=14 ; code 3: B=3 S=17
+    c=12 px : 233×133 cellules, 493 pilotes, D=30496 ; code 0: B=1 S=2 ; code 1: B=1 S=3 ; code 2: B=1 S=4 ; code 3: B=1 S=5
+    c=16 px : 175×100 cellules, 264 pilotes, D=17236 ; code 0: B=0 S=0 ; code 1: B=1 S=3 ; code 2: B=0 S=0 ; code 3: B=0 S=0
+  M = 32 (zone de données 2560 × 1360 px)
+    c= 2 px : 1280×680 cellules, 13600 pilotes, D=856800 ; code 0: B=45 S=134 ; code 1: B=51 S=203 ; code 2: B=47 S=234 ; code 3: B=46 S=275
+    c= 3 px : 853×453 cellules, 6099 pilotes, D=380310 ; code 0: B=20 S=59 ; code 1: B=22 S=87 ; code 2: B=21 S=104 ; code 3: B=20 S=119
+    c= 4 px : 640×340 cellules, 3360 pilotes, D=214240 ; code 0: B=11 S=32 ; code 1: B=12 S=47 ; code 2: B=11 S=54 ; code 3: B=11 S=65
+    c= 6 px : 426×226 cellules, 1484 pilotes, D=94792 ; code 0: B=5 S=14 ; code 1: B=5 S=19 ; code 2: B=5 S=24 ; code 3: B=5 S=29
+    c= 8 px : 320×170 cellules, 840 pilotes, D=53560 ; code 0: B=2 S=5 ; code 1: B=3 S=11 ; code 2: B=2 S=9 ; code 3: B=2 S=11
+    c=12 px : 213×113 cellules, 378 pilotes, D=23691 ; code 0: B=1 S=2 ; code 1: B=1 S=3 ; code 2: B=1 S=4 ; code 3: B=1 S=5
+    c=16 px : 160×85 cellules, 220 pilotes, D=13380 ; code 0: B=0 S=0 ; code 1: B=0 S=0 ; code 2: B=0 S=0 ; code 3: B=0 S=0
+
+§3 Octet [7] du bandeau = cellule (4 bits forts) ‖ code (4 bits faibles) (banner.rs l. 79, 111-112)
+  c= 2 : représentable
+  c= 3 : représentable
+  c= 4 : représentable
+  c= 6 : représentable
+  c= 8 : représentable
+  c=12 : représentable
+  c=16 : NON représentable (4 bits : 0 à 15)
+
+§4a Points mesurés (cellule, px capteur par cellule, information, source)
+  c= 2   0.667 px  I=0.2022  A-d6 bin-c2 (MESURE labo, I dure)
+  c= 2   0.990 px  I=0.7528  F-t3 (REJEU de capture physique, GMI égaliseur)
+  c= 2   0.990 px  I=0.8054  F-z3b (REJEU de capture physique, GMI égaliseur)
+  c= 2   0.991 px  I=0.7696  F-z3 (REJEU de capture physique, GMI égaliseur)
+  c= 2   2.081 px  I=0.9230  F-r6 (REJEU de capture physique, GMI égaliseur)
+  c= 3   1.001 px  I=0.5359  A-d6 bin-c3-rs (MESURE labo, I dure)
+  c= 3   1.528 px  I=0.9457  A-d3 bin-c3-rs (MESURE labo, I dure)
+  c= 4   1.334 px  I=0.8880  A-d6 bin-c4-rs (MESURE labo, I dure)
+  c= 4   1.433 px  I=0.9380  A-m6 bin-c4-rs (MESURE labo, I dure)
+  c= 4   2.037 px  I=0.9989  A-d3 bin-c4-rs (MESURE labo, I dure)
+  c= 4   2.103 px  I=0.9992  A-m3 bin-c4-rs (MESURE labo, I dure)
+  c= 4   2.732 px  I=0.9995  A-m5 bin-c4-rs (MESURE labo, I dure)
+  c= 4   4.156 px  I=0.9999  A-m1 bin-c4-rs (MESURE labo, I dure)
+  c= 8   2.668 px  I=1.0000  A-d6 bin-c8-rs (MESURE labo, I dure)
+  c= 8   2.866 px  I=1.0000  A-m6 bin-c8-rs (MESURE labo, I dure)
+  c= 8   4.074 px  I=1.0000  A-d3 bin-c8-rs (MESURE labo, I dure)
+  c= 8   4.206 px  I=1.0000  A-m3 bin-c8-rs (MESURE labo, I dure)
+  c= 8   5.465 px  I=1.0000  A-m5 bin-c8-rs (MESURE labo, I dure)
+  c= 8   8.311 px  I=1.0000  A-m1 bin-c8-rs (MESURE labo, I dure)
+
+§4b Échelle de récepteurs : px capteur par px écran, repères de trame (M = 20 et M = 32)
+   (marqueur : côté 6M, seuil du détecteur 10 px, detect.rs l. 85 ; cellule de bandeau : M ;
+    bande de règle : ⌊8M/12⌋ px, layout.rs l. 172-176 ; repère mesuré : A-d6, 720p, échelle 0,3335,
+    trame du labo M = 20 lue sur tous les états)
+  cadrage D-k4 (0,95)
+    E1 4K près                   échelle 0.9500 ; M=20: marqueur 114.0 px, bandeau 19.0 px, règle 12.3 px (dans le mesuré) | M=32: marqueur 182.4 px, bandeau 30.4 px, règle 19.9 px (dans le mesuré)
+    E2 1440p près                échelle 0.6333 ; M=20: marqueur  76.0 px, bandeau 12.7 px, règle  8.2 px (dans le mesuré) | M=32: marqueur 121.6 px, bandeau 20.3 px, règle 13.3 px (dans le mesuré)
+    E3 1080p près                échelle 0.4750 ; M=20: marqueur  57.0 px, bandeau  9.5 px, règle  6.2 px (dans le mesuré) | M=32: marqueur  91.2 px, bandeau 15.2 px, règle 10.0 px (dans le mesuré)
+    E4 720p près                 échelle 0.3167 ; M=20: marqueur  38.0 px, bandeau  6.3 px, règle  4.1 px (bandeau/règles sous le repère mesuré) | M=32: marqueur  60.8 px, bandeau 10.1 px, règle  6.6 px (dans le mesuré)
+    E5 720p double distance      échelle 0.1583 ; M=20: marqueur  19.0 px, bandeau  3.2 px, règle  2.1 px (bandeau/règles sous le repère mesuré) | M=32: marqueur  30.4 px, bandeau  5.1 px, règle  3.3 px (bandeau/règles sous le repère mesuré)
+    E6 640×360 double distance   échelle 0.0792 ; M=20: marqueur   9.5 px, bandeau  1.6 px, règle  1.0 px (marqueurs refusés (< 10 px)) | M=32: marqueur  15.2 px, bandeau  2.5 px, règle  1.7 px (bandeau/règles sous le repère mesuré)
+  cadrage C0 (échelles médianes mesurées)
+    E1 4K près                   échelle 1.0407 ; M=20: marqueur 124.9 px, bandeau 20.8 px, règle 13.5 px (dans le mesuré) | M=32: marqueur 199.8 px, bandeau 33.3 px, règle 21.9 px (dans le mesuré)
+    E2 1440p près                échelle 0.6831 ; M=20: marqueur  82.0 px, bandeau 13.7 px, règle  8.9 px (dans le mesuré) | M=32: marqueur 131.1 px, bandeau 21.9 px, règle 14.3 px (dans le mesuré)
+    E3 1080p près                échelle 0.4951 ; M=20: marqueur  59.4 px, bandeau  9.9 px, règle  6.4 px (dans le mesuré) | M=32: marqueur  95.1 px, bandeau 15.8 px, règle 10.4 px (dans le mesuré)
+    E4 720p près                 échelle 0.3335 ; M=20: marqueur  40.0 px, bandeau  6.7 px, règle  4.3 px (dans le mesuré) | M=32: marqueur  64.0 px, bandeau 10.7 px, règle  7.0 px (dans le mesuré)
+    E5 720p double distance      échelle 0.1668 ; M=20: marqueur  20.0 px, bandeau  3.3 px, règle  2.2 px (bandeau/règles sous le repère mesuré) | M=32: marqueur  32.0 px, bandeau  5.3 px, règle  3.5 px (bandeau/règles sous le repère mesuré)
+    E6 640×360 double distance   échelle 0.0834 ; M=20: marqueur  10.0 px, bandeau  1.7 px, règle  1.1 px (bandeau/règles sous le repère mesuré) | M=32: marqueur  16.0 px, bandeau  2.7 px, règle  1.8 px (bandeau/règles sous le repère mesuré)
+
+§5 Code admis prédit par (cellule) et récepteur ; « - » : aucun code
+   règle prudente (en tête) ; règle interpolée : interpolation linéaire entre les deux points de
+   même cellule qui encadrent x (HYPOTHÈSE de monotonie), sinon règle prudente
+  règle prudente, cadrage D-k4 (0,95)
+    c= 2 : E1:2(1.90)  E2:2(1.27)  E3:-(0.95)  E4:-°(0.63)  E5:-°(0.32)  E6:-°(0.16)
+    c= 3 : E1:3(2.85)  E2:3(1.90)  E3:0(1.42)  E4:-*(0.95)  E5:-°(0.47)  E6:-°(0.24)
+    c= 4 : E1:3(3.80)  E2:3(2.53)  E3:3(1.90)  E4:0*(1.27)  E5:-°(0.63)  E6:-°(0.32)
+    c= 6 : E1:3*(5.70)  E2:3*(3.80)  E3:3*(2.85)  E4:3*(1.90)  E5:-*(0.95)  E6:-°(0.47)
+    c= 8 : E1:3(7.60)  E2:3(5.07)  E3:3(3.80)  E4:3*(2.53)  E5:0*(1.27)  E6:-°(0.63)
+    c=12 : E1:3*(11.40)  E2:3*(7.60)  E3:3*(5.70)  E4:3*(3.80)  E5:3*(1.90)  E6:-*(0.95)
+  règle prudente, cadrage C0 (échelles médianes mesurées)
+    c= 2 : E1:3(2.08)  E2:2(1.37)  E3:2(0.99)  E4:-(0.67)  E5:-°(0.33)  E6:-°(0.17)
+    c= 3 : E1:3(3.12)  E2:3(2.05)  E3:0(1.49)  E4:0(1.00)  E5:-°(0.50)  E6:-°(0.25)
+    c= 4 : E1:3(4.16)  E2:3(2.73)  E3:3(1.98)  E4:3(1.33)  E5:-*(0.67)  E6:-°(0.33)
+    c= 6 : E1:3*(6.24)  E2:3*(4.10)  E3:3*(2.97)  E4:3*(2.00)  E5:0*(1.00)  E6:-°(0.50)
+    c= 8 : E1:3(8.33)  E2:3(5.46)  E3:3(3.96)  E4:3(2.67)  E5:3*(1.33)  E6:-*(0.67)
+    c=12 : E1:3*(12.49)  E2:3*(8.20)  E3:3*(5.94)  E4:3*(4.00)  E5:3*(2.00)  E6:0*(1.00)
+  règle interpolée, cadrage D-k4 (0,95)
+    c= 2 : E1:3(1.90)  E2:2(1.27)  E3:1(0.95)  E4:-°(0.63)  E5:-°(0.32)  E6:-°(0.16)
+    c= 3 : E1:3(2.85)  E2:3(1.90)  E3:3(1.42)  E4:-*(0.95)  E5:-°(0.47)  E6:-°(0.24)
+    c= 4 : E1:3(3.80)  E2:3(2.53)  E3:3(1.90)  E4:0*(1.27)  E5:-°(0.63)  E6:-°(0.32)
+    c= 6 : E1:3*(5.70)  E2:3*(3.80)  E3:3*(2.85)  E4:3*(1.90)  E5:-*(0.95)  E6:-°(0.47)
+    c= 8 : E1:3(7.60)  E2:3(5.07)  E3:3(3.80)  E4:3*(2.53)  E5:0*(1.27)  E6:-°(0.63)
+    c=12 : E1:3*(11.40)  E2:3*(7.60)  E3:3*(5.70)  E4:3*(3.80)  E5:3*(1.90)  E6:-*(0.95)
+  règle interpolée, cadrage C0 (échelles médianes mesurées)
+    c= 2 : E1:3(2.08)  E2:2(1.37)  E3:2(0.99)  E4:-(0.67)  E5:-°(0.33)  E6:-°(0.17)
+    c= 3 : E1:3(3.12)  E2:3(2.05)  E3:3(1.49)  E4:0(1.00)  E5:-°(0.50)  E6:-°(0.25)
+    c= 4 : E1:3(4.16)  E2:3(2.73)  E3:3(1.98)  E4:3(1.33)  E5:-*(0.67)  E6:-°(0.33)
+    c= 6 : E1:3*(6.24)  E2:3*(4.10)  E3:3*(2.97)  E4:3*(2.00)  E5:0*(1.00)  E6:-°(0.50)
+    c= 8 : E1:3(8.33)  E2:3(5.46)  E3:3(3.96)  E4:3(2.67)  E5:3*(1.33)  E6:-*(0.67)
+    c=12 : E1:3*(12.49)  E2:3*(8.20)  E3:3*(5.94)  E4:3*(4.00)  E5:3*(2.00)  E6:0*(1.00)
+    * : point d'une autre cellule (HYPOTHÈSE croisée) ; ° : aucun point mesuré ≤ x
+
+§6 Programmes (période 16, tenue 6, 20 états/s, 3200 × 2000, NET D5 ε = 10 %)
+   référence FF1 à un type (c2 code 3, M = 20) : NET D5 = 1601.3 Kio/s
+  P-A prudent (D-k3 b) : robuste c2 code 0 (M = 20, p = 16)
+    disposition (résidu du compteur → type) : c2:0 c2:3 c2:3 c2:3 c2:0 c2:3 c2:3 c2:3 c2:0 c2:3 c2:3 c2:3 c2:0 c2:3 c2:3 c2:3
+    c2:3 x12 : B=59 S=353 NET type  1601.3 Kio/s, part 12/16, apport  1201.0
+    c2:0 x4 : B=58 S=173 NET type   784.8 Kio/s, part 4/16, apport   196.2
+    règle prudente, cadrage D-k4 (0,95)
+      E1 4K près                   D =    196.2 Kio/s
+      E2 1440p près                D =    196.2 Kio/s
+      E3 1080p près                D =      0.0 Kio/s
+      E4 720p près                 D =      0.0 Kio/s
+      E5 720p double distance      D =      0.0 Kio/s
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E2) = 1.0 ; coût au plus fort 1 − D(E1)/1601.3 = 87.7 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 9417 Kio
+      durée de transfert du fort pour ce fichier : 48.00 s (960.0 états)
+    règle prudente, cadrage C0 (échelles médianes mesurées)
+      E1 4K près                   D =   1397.2 Kio/s
+      E2 1440p près                D =    196.2 Kio/s
+      E3 1080p près                D =    196.2 Kio/s
+      E4 720p près                 D =      0.0 Kio/s
+      E5 720p double distance      D =      0.0 Kio/s
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E3) = 7.1 ; coût au plus fort 1 − D(E1)/1601.3 = 12.7 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 9417 Kio
+      durée de transfert du fort pour ce fichier : 6.74 s (134.8 états)
+    règle interpolée, cadrage D-k4 (0,95)
+      E1 4K près                   D =   1397.2 Kio/s
+      E2 1440p près                D =    196.2 Kio/s
+      E3 1080p près                D =    196.2 Kio/s
+      E4 720p près                 D =      0.0 Kio/s
+      E5 720p double distance      D =      0.0 Kio/s
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E3) = 7.1 ; coût au plus fort 1 − D(E1)/1601.3 = 12.7 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 9417 Kio
+      durée de transfert du fort pour ce fichier : 6.74 s (134.8 états)
+    règle interpolée, cadrage C0 (échelles médianes mesurées)
+      E1 4K près                   D =   1397.2 Kio/s
+      E2 1440p près                D =    196.2 Kio/s
+      E3 1080p près                D =    196.2 Kio/s
+      E4 720p près                 D =      0.0 Kio/s
+      E5 720p double distance      D =      0.0 Kio/s
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E3) = 7.1 ; coût au plus fort 1 − D(E1)/1601.3 = 12.7 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 9417 Kio
+      durée de transfert du fort pour ce fichier : 6.74 s (134.8 états)
+  P-B prudent bis : robuste c3 code 3 (M = 20, p = 16)
+    disposition (résidu du compteur → type) : c3:3 c2:3 c2:3 c2:3 c3:3 c2:3 c2:3 c2:3 c3:3 c2:3 c2:3 c2:3 c3:3 c2:3 c2:3 c2:3
+    c2:3 x12 : B=59 S=353 NET type  1601.3 Kio/s, part 12/16, apport  1201.0
+    c3:3 x4 : B=26 S=155 NET type   703.1 Kio/s, part 4/16, apport   175.8
+    règle prudente, cadrage D-k4 (0,95)
+      E1 4K près                   D =    175.8 Kio/s
+      E2 1440p près                D =    175.8 Kio/s
+      E3 1080p près                D =      0.0 Kio/s
+      E4 720p près                 D =      0.0 Kio/s
+      E5 720p double distance      D =      0.0 Kio/s
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E2) = 1.0 ; coût au plus fort 1 − D(E1)/1601.3 = 89.0 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 8438 Kio
+      durée de transfert du fort pour ce fichier : 48.00 s (960.0 états)
+    règle prudente, cadrage C0 (échelles médianes mesurées)
+      E1 4K près                   D =   1376.8 Kio/s
+      E2 1440p près                D =    175.8 Kio/s
+      E3 1080p près                D =      0.0 Kio/s
+      E4 720p près                 D =      0.0 Kio/s
+      E5 720p double distance      D =      0.0 Kio/s
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E2) = 7.8 ; coût au plus fort 1 − D(E1)/1601.3 = 14.0 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 8438 Kio
+      durée de transfert du fort pour ce fichier : 6.13 s (122.6 états)
+    règle interpolée, cadrage D-k4 (0,95)
+      E1 4K près                   D =   1376.8 Kio/s
+      E2 1440p près                D =    175.8 Kio/s
+      E3 1080p près                D =    175.8 Kio/s
+      E4 720p près                 D =      0.0 Kio/s
+      E5 720p double distance      D =      0.0 Kio/s
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E3) = 7.8 ; coût au plus fort 1 − D(E1)/1601.3 = 14.0 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 8438 Kio
+      durée de transfert du fort pour ce fichier : 6.13 s (122.6 états)
+    règle interpolée, cadrage C0 (échelles médianes mesurées)
+      E1 4K près                   D =   1376.8 Kio/s
+      E2 1440p près                D =    175.8 Kio/s
+      E3 1080p près                D =    175.8 Kio/s
+      E4 720p près                 D =      0.0 Kio/s
+      E5 720p double distance      D =      0.0 Kio/s
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E3) = 7.8 ; coût au plus fort 1 − D(E1)/1601.3 = 14.0 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 8438 Kio
+      durée de transfert du fort pour ce fichier : 6.13 s (122.6 états)
+  P-C plage large, 5 types (M = 20, p = 16)
+    disposition (résidu du compteur → type) : c4:3 c3:3 c2:3 c2:3 c12:3 c2:3 c3:3 c2:3 c8:3 c2:3 c2:3 c3:3 c2:3 c2:3 c2:3 c2:3
+    c2:3 x10 : B=59 S=353 NET type  1601.3 Kio/s, part 10/16, apport  1000.8
+    c3:3 x3 : B=26 S=155 NET type   703.1 Kio/s, part 3/16, apport   131.8
+    c4:3 x1 : B=14 S=83 NET type   376.5 Kio/s, part 1/16, apport    23.5
+    c8:3 x1 : B=3 S=17 NET type    77.1 Kio/s, part 1/16, apport     4.8
+    c12:3 x1 : B=1 S=5 NET type    22.7 Kio/s, part 1/16, apport     1.4
+    règle prudente, cadrage D-k4 (0,95)
+      E1 4K près                   D =    161.6 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    161.6 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =     29.8 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =      6.2 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E5 720p double distance      D =      1.4 Kio/s (HYPOTHÈSE croisée : c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 114.0 ; coût au plus fort 1 − D(E1)/1601.3 = 89.9 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 68 Kio
+      durée de transfert du fort pour ce fichier : 0.42 s (8.4 états)
+    règle prudente, cadrage C0 (échelles médianes mesurées)
+      E1 4K près                   D =   1162.4 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    161.6 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =     29.8 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =     29.8 Kio/s (HYPOTHÈSE croisée : c12*)
+      E5 720p double distance      D =      6.2 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 186.4 ; coût au plus fort 1 − D(E1)/1601.3 = 27.4 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 299 Kio
+      durée de transfert du fort pour ce fichier : 0.26 s (5.2 états)
+    règle interpolée, cadrage D-k4 (0,95)
+      E1 4K près                   D =   1162.4 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    161.6 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =    161.6 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =      6.2 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E5 720p double distance      D =      1.4 Kio/s (HYPOTHÈSE croisée : c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 820.0 ; coût au plus fort 1 − D(E1)/1601.3 = 27.4 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 68 Kio
+      durée de transfert du fort pour ce fichier : 0.06 s (1.2 états)
+    règle interpolée, cadrage C0 (échelles médianes mesurées)
+      E1 4K près                   D =   1162.4 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    161.6 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =    161.6 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =     29.8 Kio/s (HYPOTHÈSE croisée : c12*)
+      E5 720p double distance      D =      6.2 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 186.4 ; coût au plus fort 1 − D(E1)/1601.3 = 27.4 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 299 Kio
+      durée de transfert du fort pour ce fichier : 0.26 s (5.2 états)
+  P-D plage large, 5 types, robustes renforcés (M = 20, p = 16)
+    disposition (résidu du compteur → type) : c12:3 c3:3 c8:3 c2:3 c4:3 c2:3 c3:3 c2:3 c2:3 c2:3 c8:3 c3:3 c4:3 c2:3 c2:3 c2:3
+    c2:3 x8 : B=59 S=353 NET type  1601.3 Kio/s, part 8/16, apport   800.7
+    c3:3 x3 : B=26 S=155 NET type   703.1 Kio/s, part 3/16, apport   131.8
+    c4:3 x2 : B=14 S=83 NET type   376.5 Kio/s, part 2/16, apport    47.1
+    c8:3 x2 : B=3 S=17 NET type    77.1 Kio/s, part 2/16, apport     9.6
+    c12:3 x1 : B=1 S=5 NET type    22.7 Kio/s, part 1/16, apport     1.4
+    règle prudente, cadrage D-k4 (0,95)
+      E1 4K près                   D =    190.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    190.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =     58.1 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =     11.1 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E5 720p double distance      D =      1.4 Kio/s (HYPOTHÈSE croisée : c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 134.0 ; coût au plus fort 1 − D(E1)/1601.3 = 88.1 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 68 Kio
+      durée de transfert du fort pour ce fichier : 0.36 s (7.2 états)
+    règle prudente, cadrage C0 (échelles médianes mesurées)
+      E1 4K près                   D =    990.6 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    190.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =     58.1 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =     58.1 Kio/s (HYPOTHÈSE croisée : c12*)
+      E5 720p double distance      D =     11.1 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 89.6 ; coût au plus fort 1 − D(E1)/1601.3 = 38.1 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 531 Kio
+      durée de transfert du fort pour ce fichier : 0.54 s (10.7 états)
+    règle interpolée, cadrage D-k4 (0,95)
+      E1 4K près                   D =    990.6 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    190.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =    190.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =     11.1 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E5 720p double distance      D =      1.4 Kio/s (HYPOTHÈSE croisée : c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 698.8 ; coût au plus fort 1 − D(E1)/1601.3 = 38.1 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 68 Kio
+      durée de transfert du fort pour ce fichier : 0.07 s (1.4 états)
+    règle interpolée, cadrage C0 (échelles médianes mesurées)
+      E1 4K près                   D =    990.6 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    190.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =    190.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =     58.1 Kio/s (HYPOTHÈSE croisée : c12*)
+      E5 720p double distance      D =     11.1 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 89.6 ; coût au plus fort 1 − D(E1)/1601.3 = 38.1 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 531 Kio
+      durée de transfert du fort pour ce fichier : 0.54 s (10.7 états)
+  P-C à M = 32 (M = 32, p = 16)
+    disposition (résidu du compteur → type) : c4:3 c3:3 c2:3 c2:3 c12:3 c2:3 c3:3 c2:3 c8:3 c2:3 c2:3 c3:3 c2:3 c2:3 c2:3 c2:3
+    c2:3 x10 : B=46 S=275 NET type  1247.5 Kio/s, part 10/16, apport   779.7
+    c3:3 x3 : B=20 S=119 NET type   539.8 Kio/s, part 3/16, apport   101.2
+    c4:3 x1 : B=11 S=65 NET type   294.9 Kio/s, part 1/16, apport    18.4
+    c8:3 x1 : B=2 S=11 NET type    49.9 Kio/s, part 1/16, apport     3.1
+    c12:3 x1 : B=1 S=5 NET type    22.7 Kio/s, part 1/16, apport     1.4
+    règle prudente, cadrage D-k4 (0,95)
+      E1 4K près                   D =    124.2 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    124.2 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =     23.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =      4.5 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E5 720p double distance      D =      1.4 Kio/s (HYPOTHÈSE croisée : c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 87.6 ; coût au plus fort 1 − D(E1)/1601.3 = 92.2 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 68 Kio
+      durée de transfert du fort pour ce fichier : 0.55 s (11.0 états)
+    règle prudente, cadrage C0 (échelles médianes mesurées)
+      E1 4K près                   D =    903.9 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    124.2 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =     23.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =     23.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E5 720p double distance      D =      4.5 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 199.3 ; coût au plus fort 1 − D(E1)/1601.3 = 43.6 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 218 Kio
+      durée de transfert du fort pour ce fichier : 0.24 s (4.8 états)
+    règle interpolée, cadrage D-k4 (0,95)
+      E1 4K près                   D =    903.9 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    124.2 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =    124.2 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =      4.5 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E5 720p double distance      D =      1.4 Kio/s (HYPOTHÈSE croisée : c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 637.6 ; coût au plus fort 1 − D(E1)/1601.3 = 43.6 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 68 Kio
+      durée de transfert du fort pour ce fichier : 0.08 s (1.5 états)
+    règle interpolée, cadrage C0 (échelles médianes mesurées)
+      E1 4K près                   D =    903.9 Kio/s (HYPOTHÈSE croisée : c12*)
+      E2 1440p près                D =    124.2 Kio/s (HYPOTHÈSE croisée : c12*)
+      E3 1080p près                D =    124.2 Kio/s (HYPOTHÈSE croisée : c12*)
+      E4 720p près                 D =     23.0 Kio/s (HYPOTHÈSE croisée : c12*)
+      E5 720p double distance      D =      4.5 Kio/s (HYPOTHÈSE croisée : c8*, c12*)
+      E6 640×360 double distance   D =      0.0 Kio/s
+      plage dynamique D(E1) / D(E5) = 199.3 ; coût au plus fort 1 − D(E1)/1601.3 = 43.6 % (référence à M = 20) ; fichier ≤ 48 s × D(faible) = 218 Kio
+      durée de transfert du fort pour ce fichier : 0.24 s (4.8 états)
+
+§7 Volume des captures (plan Y seul, 30 i/s ; Gio = 2^30 o) et rapatriement à 9,0 Mio/s (plus bas mesuré en C0, seance/etapes.csv)
+  4K      10 s :  2.32 Gio, rapatriement  4.4 min
+  4K      25 s :  5.79 Gio, rapatriement 11.0 min
+  1440p   20 s :  2.06 Gio, rapatriement  3.9 min
+  1080p   30 s :  1.74 Gio, rapatriement  3.3 min
+  720p    60 s :  1.54 Gio, rapatriement  2.9 min
+  360p    60 s :  0.39 Gio, rapatriement  0.7 min
+
+§8 Mémoire de π et π⁻¹ (2 × 4 octets par cellule de données, geometry.rs l. 274-278), 3200 × 2000, M = 20
+  c= 2 :  8.82 Mo
+  c= 3 :  3.92 Mo
+  c= 4 :  2.21 Mo
+  c= 6 :  0.98 Mo
+  c= 8 :  0.55 Mo
+  c=12 :  0.24 Mo
+  six cellules : 16.71 Mo (une paire π, π⁻¹ par cellule, partagée par les codes)
+
+§9 Capacité par écran émetteur (blocs par état B, cellule × code) ; « 0 » : format refusé (NoBlock)
+  M = 20
+    1920×1080 : c2 D=254410 B=13/15/14/13 ; c3 D=112592 B=6/6/6/6 ; c4 D=63613 B=3/3/3/3 ; c6 D=28141 B=1/1/1/1 ; c8 D=15886 B=0/0/0/0 ; c12 D=6944 B=0/0/0/0 ; c16 D=3930 B=0/0/0/0
+    2560×1440 : c2 D=552825 B=29/33/30/29 ; c3 D=245250 B=13/14/13/13 ; c4 D=138256 B=7/8/7/7 ; c6 D=61290 B=3/3/3/3 ; c8 D=34556 B=1/2/1/1 ; c12 D=15238 B=0/0/0/0 ; c16 D=8639 B=0/0/0/0
+    3200×2000 : c2 D=1102500 B=58/66/60/59 ; c3 D=489450 B=26/29/27/26 ; c4 D=275650 B=14/16/15/14 ; c6 D=122042 B=6/7/6/6 ; c8 D=68900 B=3/4/3/3 ; c12 D=30496 B=1/1/1/1 ; c16 D=17236 B=0/1/0/0
+    3840×2160 : c2 D=1489950 B=79/89/82/80 ; c3 D=661117 B=35/39/36/35 ; c4 D=372515 B=19/22/20/20 ; c6 D=165225 B=8/9/9/8 ; c8 D=93142 B=4/5/5/5 ; c12 D=41108 B=2/2/2/2 ; c16 D=23272 B=1/1/1/1
+  M = 32
+    1920×1080 : c2 D=138640 B=7/8/7/7 ; c3 D=61242 B=3/3/3/3 ; c4 D=34640 B=1/2/1/1 ; c6 D=15306 B=0/0/0/0 ; c8 D=8660 B=0/0/0/0 ; c12 D=3764 B=0/0/0/0 ; c16 D=2130 B=0/0/0/0
+    2560×1440 : c2 D=378000 B=20/22/20/20 ; c3 D=167600 B=8/10/9/9 ; c4 D=94500 B=5/5/5/5 ; c6 D=41880 B=2/2/2/2 ; c8 D=23640 B=1/1/1/1 ; c12 D=10400 B=0/0/0/0 ; c16 D=5910 B=0/0/0/0
+    3200×2000 : c2 D=856800 B=45/51/47/46 ; c3 D=380310 B=20/22/21/20 ; c4 D=214240 B=11/12/11/11 ; c6 D=94792 B=5/5/5/5 ; c8 D=53560 B=2/3/2/2 ; c12 D=23691 B=1/1/1/1 ; c16 D=13380 B=0/0/0/0
+    3840×2160 : c2 D=1197000 B=63/72/66/64 ; c3 D=531017 B=28/32/29/28 ; c4 D=299300 B=15/18/16/16 ; c6 D=132705 B=7/8/7/7 ; c8 D=74800 B=3/4/4/4 ; c12 D=32988 B=1/1/1/1 ; c16 D=18700 B=0/1/1/1
+  (B aux codes 0/1/2/3 ; G-C du registre unique : c2:3, c2:2, c4:3, c8:0 ; P-C : c12:3)
+
+§10 Borne de mémoire des permutations (π et π⁻¹ : 2 × 4 octets par cellule de données, geometry.rs
+    l. 274-278 ; MAX_DATA_CELLS = 2²² = 4 194 304, geometry.rs l. 51)
+  une géométrie au plus grand format admis : 32 Mio
+  aujourd'hui (cache de 2 géométries, ff1/front.rs l. 991-992) : 64 Mio
+  cache LRU de 8 géométries, chacune avec sa π (révision FF1-H § 6 initial) : 256 Mio
+  borne retenue : π partagée par (L, H, M, cellule) dans la session courante, six cellules au plus ;
+    à (L, H, M) fixés, D(c) ≈ D(c0) × (c0/c)² ; pire cas : la plus petite cellule admise c0 = 3 px
+    au plafond (les plus petites refusées) ⇒ Σ ≤ 2.016 × MAX_DATA_CELLS : 64.5 Mio ;
+    plus une géométrie étrangère (demi-images d'une autre session) : 96.5 Mio
+  à 3200 × 2000, M = 20 : six cellules 16.71 Mo (§8)
+
+§11 Note : les programmes du §6 (P-A à P-D) sont REMPLACÉS pour le registre de G par
+    apres_c0_registre.py (règle unique, échelle unique, G-A et G-C) ; ils restent ici pour mémoire.
+
+§12 Chiffres cités par la révision corrigée (CALCUL)
+  P-C : 4100 symboles par période de 16 états (256.25 par état) ; fichier de 8 Mio = 32 chunks, Q = 1133 : un passage ≈ 141 états, dont ≈ 8.8 états c12
+  politique de saut de la première rédaction, P-C, c12:3 (un état sur 16) : déclenchement après 8 × 16 = 128 états (6.4 s) ; saut maximal 64 × 16 = 1024 états (51.2 s)
+  politique de saut de la première rédaction, P-A, c2:0 (un état sur 4) : déclenchement après 8 × 4 = 32 états (1.6 s) ; saut maximal 64 × 4 = 256 états (12.8 s)
+  table T contestée : deux périodes à p = 64 = 6.4 s
+  incident de cadrage de R1 (geometrie/incident.csv) : 123 images, soit 4.1 s à 30 i/s

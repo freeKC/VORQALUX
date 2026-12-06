@@ -1,0 +1,38 @@
+--- bilan de l'essai croisé FF1-H, programme G-A (c2:3x10,c2:0x6) ; SIMULATION : caméras synthétiques non calibrées, aucune mesure ---
+fichier 12582912 octets, SHA-256 602f64828ee17703200dce0aa11646bde96b365c3583de61055b8a4dd7326b4d ; écran 3200x2000, M = 20, tenue 6 ; 1120 états émis
+
+== flou 0 px ==
+récepteur  capteur     échelle  statut      fichier Kio/s  en s   types lus (pertes ≤ 10 %)      D lus  η     D admis SIM  (sans égaliseur : statut, D lus)
+E1         3840x2160   0.95     PASS              1401.7    8.8  c2:0,c2:3                       1293.5  0.81   1293.5      (PASS, 1293.5)
+    c2:0   blocs 5626/5626 pertes 0.00 % ; NET D5 293.9 Kio/s (plein temps 783.8) ; 4 marqueurs 0/696 perdus, CP95 0.0043 ; admis SIM oui
+    c2:3   blocs 9617/9617 pertes 0.00 % ; NET D5 999.5 Kio/s (plein temps 1599.3) ; 4 marqueurs 0/2773 perdus, CP95 0.0011 ; admis SIM oui
+    GMI par type (ff1-run, rejeu en coset, prise E1) : c2:3 0.9996, c2:0 0.9996
+E3         1920x1080   0.475    PASS              1401.7    8.8  c2:0,c2:3                       1294.7  0.81      0.0      (PASS, 294.2)
+    c2:0   blocs 23490/23490 pertes 0.00 % ; NET D5 294.2 Kio/s (plein temps 784.5) ; 4 marqueurs 0/0 perdus, CP95 - ; admis SIM non jugeable
+    c2:3   blocs 39825/39825 pertes 0.00 % ; NET D5 1000.5 Kio/s (plein temps 1600.8) ; 4 marqueurs 0/236 perdus, CP95 0.0126 ; admis SIM non jugeable
+E4         1280x720    0.3167   NOTHING_RECEIVED            -      -  aucun                              0.0  0.00      0.0      (NOTHING_RECEIVED, 0.0)
+    c2:0   blocs 0/8700 pertes 100.00 % ; NET D5 294.0 Kio/s (plein temps 784.1) ; 4 marqueurs 0/0 perdus, CP95 - ; admis SIM non
+    c2:3   blocs 0/14750 pertes 100.00 % ; NET D5 1000.0 Kio/s (plein temps 1600.0) ; 4 marqueurs 0/0 perdus, CP95 - ; admis SIM non
+plage dynamique SIMULATION (types lus) : P = D(E1) / D(E3) = 1293.5 / 1294.7 = 1.0 ; coût au plus fort S = 19.1 %
+plage dynamique SIMULATION (types admis SIMULATION) : P = D(E1) / D(E1) = 1293.5 / 1293.5 = 1.0 ; coût au plus fort S = 19.1 %
+plage dynamique SIMULATION (sans égaliseur, types lus) : P = D(E1) / D(E3) = 1293.5 / 294.2 = 4.4 ; coût au plus fort S = 19.1 %
+critère de G (SIMULATION, Rév. e) : point 2 (E1 et E3 reconstruisent) oui ; point 4 (débit de fichier E3 1401.7 ≤ ½ E1 1401.7) NON ; point 5 (E3 --types exclude-densest : PASS, fichier en 38.9 s) oui
+
+== flou 0.4 px ==
+récepteur  capteur     échelle  statut      fichier Kio/s  en s   types lus (pertes ≤ 10 %)      D lus  η     D admis SIM  (sans égaliseur : statut, D lus)
+E1         3840x2160   0.95     PASS              1401.7    8.8  c2:0,c2:3                       1293.5  0.81   1293.5      (PASS, 1293.5)
+    c2:0   blocs 5626/5626 pertes 0.00 % ; NET D5 293.9 Kio/s (plein temps 783.8) ; 4 marqueurs 0/2320 perdus, CP95 0.0013 ; admis SIM oui
+    c2:3   blocs 9617/9617 pertes 0.00 % ; NET D5 999.5 Kio/s (plein temps 1599.3) ; 4 marqueurs 0/4425 perdus, CP95 0.0007 ; admis SIM oui
+    GMI par type (ff1-run, rejeu en coset, prise E1) : c2:3 0.9993, c2:0 0.9993
+E3         1920x1080   0.475    PASS              1401.7    8.8  c2:0,c2:3                       1294.7  0.81   1294.7      (PASS, 294.2)
+    c2:0   blocs 23490/23490 pertes 0.00 % ; NET D5 294.2 Kio/s (plein temps 784.5) ; 4 marqueurs 0/2320 perdus, CP95 0.0013 ; admis SIM oui
+    c2:3   blocs 39823/39825 pertes 0.01 % ; NET D5 1000.5 Kio/s (plein temps 1600.8) ; 4 marqueurs 0/6785 perdus, CP95 0.0004 ; admis SIM oui
+E4         1280x720    0.3167   NOTHING_RECEIVED            -      -  aucun                              0.0  0.00      0.0      (NOTHING_RECEIVED, 0.0)
+    c2:0   blocs 0/8700 pertes 100.00 % ; NET D5 294.0 Kio/s (plein temps 784.1) ; 4 marqueurs 1044/1044 perdus, CP95 1.0000 ; admis SIM non
+    c2:3   blocs 0/14750 pertes 100.00 % ; NET D5 1000.0 Kio/s (plein temps 1600.0) ; 4 marqueurs 1298/1298 perdus, CP95 1.0000 ; admis SIM non
+plage dynamique SIMULATION (types lus) : P = D(E1) / D(E3) = 1293.5 / 1294.7 = 1.0 ; coût au plus fort S = 19.1 %
+plage dynamique SIMULATION (types admis SIMULATION) : P = D(E1) / D(E3) = 1293.5 / 1294.7 = 1.0 ; coût au plus fort S = 19.1 %
+plage dynamique SIMULATION (sans égaliseur, types lus) : P = D(E1) / D(E3) = 1293.5 / 294.2 = 4.4 ; coût au plus fort S = 19.1 %
+critère de G (SIMULATION, Rév. e) : point 2 (E1 et E3 reconstruisent) oui ; point 4 (débit de fichier E3 1401.7 ≤ ½ E1 1401.7) NON ; point 5 (E3 --types exclude-densest : PASS, fichier en 38.9 s) oui
+
+VERDICT (SIMULATION) : PASS

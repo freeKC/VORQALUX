@@ -1,0 +1,20 @@
+[package]
+name = "vq-fountain"
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Adaptateur RaptorQ RFC 6330 (crate raptorq) pour les records VORQALUX : T=256, Z=1, N=1, Al=4, SBN=0"
+
+[dependencies]
+# Apache-2.0. Version exacte épinglée : l'adaptateur s'appuie sur des détails vérifiés dans les
+# sources 2.0.2 (mapping ESI -> ISI dans `repair_packets`, assertions de `PayloadId::new`,
+# chemin `with_encoding_plan`). Toute montée de version doit rejouer les tests de conformité.
+raptorq = { version = "=2.0.2", default-features = false, features = ["std"] }
+# MIT OR Apache-2.0. Exigence semver large pour ne pas entrer en conflit avec les autres crates
+# du workspace ; la version effective (2.0.21) est figée par Cargo.lock.
+thiserror = "2.0.12"
+
+[lints]
+workspace = true

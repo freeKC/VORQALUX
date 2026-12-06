@@ -1,0 +1,216 @@
+{
+ "format": "vqlab-campaign-1",
+ "name": "s1-densite-ecranA",
+ "seed": 2026120512,
+ "notes": "Séance 1, question (b) densité, écran A (portable 3200×2000, 120 Hz, dalle large gamut). Tenue 8 (15.00 états/s, deux images par état à 30 i/s : jamais f_états ≥ f_caméra, RESONANCE.md §5.2), 6 états par condition de données. Damiers et mire (réponse en contraste selon la taille de cellule), binaire dense et PAM-4/8/16 non codés de 1 à 8 px (SER, BER, information par cellule, METRIQUES.md §2-5), aplats de référence dans la même rafale, échelon à tenue 2 (bandes de mélange : temps de lecture de l'obturateur dans le mode de capture filmé). À filmer en 3840×2160 PUIS en 1920×1080 sans bouger le téléphone. Aucune mesure n'a encore été faite avec cette campagne.",
+ "display": {
+  "width": 3200,
+  "height": 2000,
+  "refresh_hz": 120.0
+ },
+ "conditions": [
+  {
+   "label": "aplats-9",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 0.5667,
+   "levels": 9,
+   "level_space": "linear"
+  },
+  {
+   "label": "echelon-h2",
+   "modulation": "temporal_step",
+   "cell_px": 16,
+   "hold": 2,
+   "duration_s": 0.4917
+  },
+  {
+   "label": "damier-c1",
+   "modulation": "checker",
+   "cell_px": 1,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "damier-c2",
+   "modulation": "checker",
+   "cell_px": 2,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "damier-c3",
+   "modulation": "checker",
+   "cell_px": 3,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "damier-c4",
+   "modulation": "checker",
+   "cell_px": 4,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "damier-c6",
+   "modulation": "checker",
+   "cell_px": 6,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "damier-c8",
+   "modulation": "checker",
+   "cell_px": 8,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "mire-c1",
+   "modulation": "spatial_freq",
+   "cell_px": 1,
+   "hold": 8,
+   "duration_s": 0.7667
+  },
+  {
+   "label": "bin-c1",
+   "modulation": "binary",
+   "cell_px": 1,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "bin-c2",
+   "modulation": "binary",
+   "cell_px": 2,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "bin-c3",
+   "modulation": "binary",
+   "cell_px": 3,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "bin-c4",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "bin-c6",
+   "modulation": "binary",
+   "cell_px": 6,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "bin-c8",
+   "modulation": "binary",
+   "cell_px": 8,
+   "hold": 8,
+   "duration_s": 0.3667
+  },
+  {
+   "label": "pam4-c2",
+   "modulation": "pam",
+   "cell_px": 2,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 4
+  },
+  {
+   "label": "pam4-c3",
+   "modulation": "pam",
+   "cell_px": 3,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 4
+  },
+  {
+   "label": "pam4-c4",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 4
+  },
+  {
+   "label": "pam4-c6",
+   "modulation": "pam",
+   "cell_px": 6,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 4
+  },
+  {
+   "label": "pam4-c8",
+   "modulation": "pam",
+   "cell_px": 8,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 4
+  },
+  {
+   "label": "pam8-c3",
+   "modulation": "pam",
+   "cell_px": 3,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 8
+  },
+  {
+   "label": "pam8-c4",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 8
+  },
+  {
+   "label": "pam8-c6",
+   "modulation": "pam",
+   "cell_px": 6,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 8
+  },
+  {
+   "label": "pam8-c8",
+   "modulation": "pam",
+   "cell_px": 8,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 8
+  },
+  {
+   "label": "pam16-c4",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 16
+  },
+  {
+   "label": "pam16-c6",
+   "modulation": "pam",
+   "cell_px": 6,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 16
+  },
+  {
+   "label": "pam16-c8",
+   "modulation": "pam",
+   "cell_px": 8,
+   "hold": 8,
+   "duration_s": 0.3667,
+   "levels": 16
+  }
+ ]
+}

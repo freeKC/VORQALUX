@@ -1,0 +1,122 @@
+=== 1. Journal de l'émetteur : rapport par tour et état tronqué ===
+distribution (refreshes_est, hold) : {(8, 8): 297, (10, 8): 16, (9, 8): 84, (3, 8): 1}
+dernier état : {'tour': 2, 'cond': 6, 'state': 4, 'hold': 8, 'presents': 3, 'refreshes_est': 3}
+ cond 2 {0: 1.0208, 1: 1.0417, 2: 1.0208} global 1.0278
+ cond 6 {0: 1.0208, 1: 1.0208, 2: 0.9} global 0.9853
+ cond 15 {0: 1.0417, 1: 1.0208} global 1.0312
+ cond 16 {0: 1.0208, 1: 1.0625} global 1.0417
+ cond 17 {0: 1.0417, 1: 1.0208} global 1.0312
+ cond 19 {0: 1.0208, 1: 1.0208} global 1.0208
+ cond 20 {0: 1.0208, 1: 1.0625} global 1.0417
+
+=== 2. conditions.csv ===
+nombre de conditions : 29
+ bin-c1             T=0.416667 ratio=1.041667 clean=0/6 crf=0.971 ser=30.4% mi=0.154 info=1163.4 utileRS=0.0 [0.0 ; 0.0] blocs=/
+ bin-c2             T=0.205556 ratio=1.027778 clean=0/3 crf=0.974 ser=9.0% mi=0.671 info=1282.6 utileRS=0.0 [0.0 ; 0.0] blocs=/
+ bin-c2-rs          T=0.412500 ratio=1.031250 clean=0/6 crf=0.916 ser=8.5% mi=0.683 info=1246.8 utileRS=0.0 [0.0 ; 559.9] blocs=0/3240
+ bin-c3-rs          T=0.416667 ratio=1.041667 clean=0/6 crf=0.953 ser=2.8% mi=0.911 info=751.9 utileRS=359.8 [147.0 ; 537.1] blocs=821/1434
+ bin-c4-rs          T=0.412500 ratio=1.031250 clean=0/6 crf=0.964 ser=0.4% mi=0.995 info=471.1 utileRS=342.7 [200.2 ; 357.6] blocs=774/810
+ bin-c8-rs          T=0.412500 ratio=1.031250 clean=0/6 crf=0.961 ser=0.0% mi=1.000 info=118.5 utileRS=82.3 [47.4 ; 87.2] blocs=186/198
+ pam4-c4-rs         T=0.408333 ratio=1.020833 clean=0/6 crf=0.971 ser=16.1% mi=1.478 info=711.2 utileRS=0.0 [0.0 ; 282.8] blocs=0/1620
+ pam8-c4            T=0.394118 ratio=0.985294 clean=5/6 crf=0.995 ser=34.4% mi=1.774 info=904.4 utileRS=0.0 [0.0 ; 0.0] blocs=/
+ p0-c2-rs           T=0.416667 ratio=1.041667 clean=0/6 crf=0.973 ser=21.4% mi=0.372 info=697.9 utileRS=292.8 [61.5 ; 849.8] blocs=668/3240
+ p1d2-c1-rs         T=0.416667 ratio=1.041667 clean=0/6 crf=0.962 ser=42.4% mi=0.084 info=616.9 utileRS=242.4 [14.3 ; 2499.4] blocs=553/12966
+ p1d2-c1-forts      T=0.412500 ratio=1.031250 clean=6/6 crf=0.997 ser=39.4% mi=0.112 info=870.5 utileRS=0.0 [0.0 ; 0.0] blocs=/
+ p1d2-c2-rs         T=0.408333 ratio=1.020833 clean=0/6 crf=0.966 ser=35.2% mi=0.163 info=309.5 utileRS=81.4 [6.1 ; 658.7] blocs=182/3240
+ p1d3-c1-rs         T=0.416667 ratio=1.041667 clean=0/6 crf=0.953 ser=46.5% mi=0.036 info=268.5 utileRS=76.7 [1.6 ; 2310.1] blocs=175/12966
+ p1d3-c1-fins-rs    T=0.412500 ratio=1.031250 clean=0/6 crf=0.970 ser=44.5% mi=0.052 info=390.4 utileRS=0.0 [0.0 ; 2240.6] blocs=0/12966
+ mix248-equi-rs     T=0.416667 ratio=1.041667 clean=5/6 crf=0.993 ser=18.4% mi=0.626 info=172.2 utileRS=65.3 [18.9 ; 137.7] blocs=149/450
+ mix248-prop-b-rs   T=0.412500 ratio=1.031250 clean=1/6 crf=0.988 ser=25.9% mi=0.323 info=249.3 utileRS=68.2 [9.6 ; 296.5] blocs=154/1290
+ mix248-prop-rs     T=0.429167 ratio=1.072917 clean=0/6 crf=0.960 ser=30.7% mi=0.331 info=238.8 utileRS=30.6 [2.3 ; 249.3] blocs=72/1290
+ mix1248-prop-rs    T=0.412500 ratio=1.031250 clean=5/6 crf=0.992 ser=42.8% mi=0.095 info=227.5 utileRS=26.6 [0.6 ; 719.2] blocs=60/3978
+
+=== 3. best.csv ===
+ bin-c1                 nan [nan ; nan]   bler=NaN cls=nan rs191=0.0 | 
+ bin-c2               976.9 [428.4 ; 976.9] LDPC(16128,8064) etat bler=0.000000e0 cls=nan rs191=0.0 | 
+ bin-c4               387.2 [128.7 ; 398.8] LDPC(16128,13440) etat bler=2.941176e-2 cls=nan rs191=289.5 | 
+ pam4-c2                nan [nan ; nan]   bler=NaN cls=nan rs191=0.0 | 
+ pam4-c4              476.4 [289.0 ; 478.7] LDPC(16128,8064) etat bler=4.901961e-3 cls=nan rs191=0.0 | 
+ pam8-c4              505.4 [304.2 ; 511.9] LDPC(2016,672) etat bler=1.300813e-2 cls=nan rs191=0.0 | 
+ p0-c2                418.7 [228.0 ; 468.8] LDPC(16128,4032) etat bler=1.225490e-1 cls=397.6 rs191=292.5 | B:LDPC(2016,1680):etat:407192.1
+ p1d2-c1              361.6 [29.3 ; 2723.6] LDPC(16128,12096) aucun bler=9.389499e-1 cls=409.8 rs191=239.4 | B:LDPC(16128,13440):etat:419657.1
+ p1d2-c1-forts        287.0 [21.2 ; 2365.9] LDPC(2016,1344) aucun bler=9.450000e-1 cls=515.2 rs191=7.2 | B:LDPC(16128,12096):etat:373876.4 E1:LDPC(2016,504):aucun:153643.6
+ p1d2-c2              101.6 [21.6 ; 291.1] LDPC(2016,504) aucun bler=7.899878e-1 cls=188.1 rs191=87.3 | B:LDPC(2016,1680):etat:102816.0 E1:LDPC(2016,504):etat:89812.8
+ p1d3-c1               92.0 [5.9 ; 870.2] LDPC(2016,504) aucun bler=9.530000e-1 cls=173.0 rs191=85.0 | B:LDPC(2016,1680):etat:103854.5 E1:LDPC(2016,504):etat:73309.1
+ p1d3-c1-fins         181.2 [11.6 ; 1721.9] LDPC(2016,1008) aucun bler=9.532500e-1 cls=185.5 rs191=0.0 | B:LDPC(16128,8064):etat:53222.4 E1:LDPC(2016,1008):aucun:136684.8
+ mix248-prop           85.8 [15.5 ; 290.2] LDPC(2016,1344) aucun bler=8.333333e-1 cls=101.4 rs191=31.8 | 8px:LDPC(2016,1680):etat:39312.0 4px:LDPC(16128,10752):etat:64512.0
+ mix1248-prop          85.6 [5.0 ; 889.7] LDPC(2016,1680) aucun bler=9.577500e-1 cls=98.0 rs191=23.8 | 8px:LDPC(2016,1680):etat:30857.1 4px:LDPC(2016,1344):etat:68297.1 2px:LDPC(2016,504):aucun:1234.3
+ bin-c2-rs            945.0 [559.9 ; 972.4] LDPC(16128,8064) etat bler=2.941176e-2 cls=nan rs191=0.0 | 
+ bin-c3-rs            567.0 [345.7 ; 567.0] LDPC(16128,10752) etat bler=0.000000e0 cls=nan rs191=344.7 | 
+ bin-c4-rs            405.7 [247.3 ; 405.7] LDPC(16128,13440) etat bler=0.000000e0 cls=nan rs191=340.5 | 
+ bin-c8-rs            101.4 [61.8 ; 101.4] LDPC(2016,1680) etat bler=0.000000e0 cls=nan rs191=84.1 | 
+ pam4-c4-rs           493.0 [300.2 ; 493.6] LDPC(2016,1008) etat bler=1.221001e-3 cls=nan rs191=0.0 | 
+ p0-c2-rs             479.6 [291.0 ; 481.9] LDPC(16128,4032) etat bler=4.901961e-3 cls=401.6 rs191=285.6 | B:LDPC(2016,1680):etat:411264.0
+ p1d2-c1-rs           356.8 [26.5 ; 2929.6] LDPC(2016,1680) aucun bler=9.447500e-1 cls=356.3 rs191=243.5 | B:LDPC(2016,1680):aucun:364896.0
+ p1d2-c2-rs           107.1 [23.3 ; 300.0] LDPC(2016,504) aucun bler=7.829670e-1 cls=194.7 rs191=82.2 | B:LDPC(2016,1680):etat:104914.3 E1:LDPC(2016,504):etat:94422.9
+ p1d3-c1-rs            88.2 [5.5 ; 858.3] LDPC(2016,504) aucun bler=9.545000e-1 cls=163.3 rs191=76.5 | B:LDPC(2016,1512):etat:92534.4 E1:LDPC(2016,504):etat:74692.8
+ p1d3-c1-fins-rs      180.1 [11.4 ; 1736.0] LDPC(2016,1008) aucun bler=9.540000e-1 cls=230.3 rs191=0.0 | B:LDPC(2016,1008):etat:62312.7 E1:LDPC(16128,8064):etat:173498.2
+ mix248-prop-rs        82.1 [13.4 ; 306.3] LDPC(2016,1512) aucun bler=8.539755e-1 cls=113.7 rs191=31.3 | 8px:LDPC(2016,1680):etat:38167.0 4px:LDPC(2016,1344):etat:78291.3
+ mix248-equi-rs       133.2 [78.4 ; 137.9] LDPC(2016,1008) etat bler=3.632479e-2 cls=122.0 rs191=67.1 | 8px:LDPC(2016,1680):etat:78624.0 4px:LDPC(2016,1008):etat:46267.2
+ mix1248-prop-rs       79.8 [4.9 ; 796.7] LDPC(2016,1512) aucun bler=9.557500e-1 cls=92.5 rs191=27.1 | 8px:RS(255,223) dur:aucun:32436.4 4px:LDPC(2016,1344):etat:62312.7
+ mix248-prop-b-rs     102.6 [20.9 ; 307.3] LDPC(2016,1344) aucun bler=8.027523e-1 cls=122.8 rs191=70.1 | 8px:RS(255,213) dur:aucun:40276.4 4px:LDPC(2016,1344):etat:83898.2 2px:LDPC(2016,504):aucun:1527.3
+
+=== 4. stages.csv ===
+ p0-c2              B   fpx=4 amp_nom=0.200000 snr=7.887083 ber=1.2% mi=0.955003
+ p0-c2              E1  fpx=2 amp_nom=0.055000 snr=-6.320273 ber=28.6% mi=0.167990
+ p1d2-c1            B   fpx=4 amp_nom=0.200000 snr=7.118547 ber=1.9% mi=0.930481
+ p1d2-c1            E1  fpx=2 amp_nom=0.055000 snr=-8.125089 ber=32.6% mi=0.111936
+ p1d2-c1            E2  fpx=1 amp_nom=0.025000 snr=-30.395321 ber=48.6% mi=0.000761
+ p1d2-c1-forts      B   fpx=4 amp_nom=0.100000 snr=4.554208 ber=4.9% mi=0.817072
+ p1d2-c1-forts      E1  fpx=2 amp_nom=0.070000 snr=-3.063965 ber=23.4% mi=0.294805
+ p1d2-c1-forts      E2  fpx=1 amp_nom=0.060000 snr=-19.855324 ber=46.2% mi=0.007410
+ p1d2-c2            B   fpx=8 amp_nom=0.200000 snr=10.190244 ber=0.2% mi=0.997384
+ p1d2-c2            E1  fpx=4 amp_nom=0.055000 snr=-1.356434 ber=15.3% mi=0.436144
+ p1d2-c2            E2  fpx=2 amp_nom=0.025000 snr=-21.016065 ber=44.6% mi=0.010451
+ p1d3-c1            B   fpx=8 amp_nom=0.200000 snr=10.098290 ber=0.1% mi=0.997202
+ p1d3-c1            E1  fpx=4 amp_nom=0.055000 snr=-1.696391 ber=16.0% mi=0.420025
+ p1d3-c1            E2  fpx=2 amp_nom=0.025000 snr=-21.374940 ber=45.1% mi=0.008363
+ p1d3-c1            E3  fpx=1 amp_nom=0.012500 snr=-43.423095 ber=49.7% mi=0.000040
+ p1d3-c1-fins       B   fpx=8 amp_nom=0.050000 snr=2.619358 ber=8.9% mi=0.700045
+ p1d3-c1-fins       E1  fpx=4 amp_nom=0.050000 snr=2.229332 ber=8.9% mi=0.661391
+ p1d3-c1-fins       E2  fpx=2 amp_nom=0.050000 snr=-10.911166 ber=37.6% mi=0.063204
+ p1d3-c1-fins       E3  fpx=1 amp_nom=0.050000 snr=-27.906266 ber=48.7% mi=0.001190
+ mix248-prop        4px fpx=4 amp_nom=0.500000 snr=1.751091 ber=14.6% mi=0.785305
+ mix248-prop        2px fpx=2 amp_nom=0.500000 snr=-9.663988 ber=37.5% mi=0.151259
+ mix1248-prop       4px fpx=4 amp_nom=0.500000 snr=2.945767 ber=11.6% mi=0.869051
+ mix1248-prop       2px fpx=2 amp_nom=0.500000 snr=-8.544759 ber=36.2% mi=0.199932
+ mix1248-prop       1px fpx=1 amp_nom=0.500000 snr=-19.283937 ber=46.6% mi=0.023211
+ p0-c2-rs           B   fpx=4 amp_nom=0.200000 snr=8.085353 ber=1.2% mi=0.959921
+ p0-c2-rs           E1  fpx=2 amp_nom=0.055000 snr=-6.046225 ber=28.2% mi=0.175422
+ p1d2-c1-rs         B   fpx=4 amp_nom=0.200000 snr=7.650721 ber=1.5% mi=0.946395
+ p1d2-c1-rs         E1  fpx=2 amp_nom=0.055000 snr=-7.385875 ber=31.2% mi=0.131343
+ p1d2-c1-rs         E2  fpx=1 amp_nom=0.025000 snr=-29.566222 ber=48.5% mi=0.000928
+ p1d2-c2-rs         B   fpx=8 amp_nom=0.200000 snr=10.625570 ber=0.1% mi=0.999161
+ p1d2-c2-rs         E1  fpx=4 amp_nom=0.055000 snr=-0.581772 ber=13.4% mi=0.486383
+ p1d2-c2-rs         E2  fpx=2 amp_nom=0.025000 snr=-19.668322 ber=43.5% mi=0.014851
+ p1d3-c1-rs         B   fpx=8 amp_nom=0.200000 snr=10.257798 ber=0.1% mi=0.997854
+ p1d3-c1-rs         E1  fpx=4 amp_nom=0.055000 snr=-1.334063 ber=14.8% mi=0.452048
+ p1d3-c1-rs         E2  fpx=2 amp_nom=0.025000 snr=-20.963511 ber=44.6% mi=0.009832
+ p1d3-c1-rs         E3  fpx=1 amp_nom=0.012500 snr=-43.104505 ber=49.7% mi=0.000045
+ p1d3-c1-fins-rs    B   fpx=8 amp_nom=0.050000 snr=2.540603 ber=9.0% mi=0.696225
+ p1d3-c1-fins-rs    E1  fpx=4 amp_nom=0.050000 snr=2.066076 ber=9.3% mi=0.649867
+ p1d3-c1-fins-rs    E2  fpx=2 amp_nom=0.050000 snr=-11.492173 ber=38.4% mi=0.055316
+ p1d3-c1-fins-rs    E3  fpx=1 amp_nom=0.050000 snr=-29.171272 ber=48.9% mi=0.000902
+ mix248-prop-rs     4px fpx=4 amp_nom=0.500000 snr=1.977094 ber=14.1% mi=0.811201
+ mix248-prop-rs     2px fpx=2 amp_nom=0.500000 snr=-9.614013 ber=37.5% mi=0.155333
+ mix248-equi-rs     4px fpx=4 amp_nom=0.500000 snr=1.032771 ber=16.9% mi=0.743619
+ mix248-equi-rs     2px fpx=2 amp_nom=0.500000 snr=-10.187607 ber=38.2% mi=0.133325
+ mix1248-prop-rs    4px fpx=4 amp_nom=0.500000 snr=2.170717 ber=13.0% mi=0.802495
+ mix1248-prop-rs    2px fpx=2 amp_nom=0.500000 snr=-9.450427 ber=37.3% mi=0.157482
+ mix1248-prop-rs    1px fpx=1 amp_nom=0.500000 snr=-20.440269 ber=46.9% mi=0.016618
+ mix248-prop-b-rs   4px fpx=4 amp_nom=0.500000 snr=5.442299 ber=5.8% mi=0.794325
+ mix248-prop-b-rs   2px fpx=2 amp_nom=0.500000 snr=-6.679661 ber=33.2% mi=0.148153
+
+=== 5. Réglage : résidu sur images verrouillées ===
+ n=25 rms min=0.507 med=0.560 max=0.828 scale med=0.4586 markers={'15'}
+
+=== 6. A-d1 : images non identifiées ===
+ non identifiées (sans en-tête) : 34 [12, 14, 16, 18, 37, 39, 41, 43, 62, 64, 66, 68, 91, 93, 112, 114, 116, 118, 145, 147, 149, 151, 178, 180, 182, 184, 219, 221, 223, 225, 294, 296, 298, 300]
+ locked : 352 / 352
+
+=== 7. Rapatriement ===
+ 2925490176 o en 196.43 s = 14.20 Mio/s

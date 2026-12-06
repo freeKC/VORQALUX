@@ -1,0 +1,12 @@
+mem T=256 K=1025 : PeakWorkingSet64 = 8245248 octets (processus complet : plan, bloc, encodeur, symboles reçus, décodeur)
+mem T=256 K=1025 : PeakWorkingSet64 = 8294400 octets (processus complet : plan, bloc, encodeur, symboles reçus, décodeur)
+memgen T=256 K=1025 : 1027 symboles écrits (271150 octets) ; pic du processus générateur (plan + encodeur) = 7643136 octets
+memdec T=256 K=1025 : 1027 symboles chargés ; après chargement WorkingSet64 = 5279744 octets, PeakWorkingSet64 = 5287936 octets ; après décodage PeakWorkingSet64 = 6955008 octets (processus de décodage seul : ni plan ni encodeur)
+memdec T=256 K=1025 : 1027 symboles chargés ; après chargement WorkingSet64 = 5287936 octets, PeakWorkingSet64 = 5300224 octets ; après décodage PeakWorkingSet64 = 7000064 octets (processus de décodage seul : ni plan ni encodeur)
+memdec T=256 K=1025 : 1027 symboles chargés ; après chargement WorkingSet64 = 5300224 octets, PeakWorkingSet64 = 5312512 octets ; après décodage PeakWorkingSet64 = 6967296 octets (processus de décodage seul : ni plan ni encodeur)
+mem T=32 K=8196 : PeakWorkingSet64 = 25567232 octets (processus complet : plan, bloc, encodeur, symboles reçus, décodeur)
+mem T=32 K=8196 : PeakWorkingSet64 = 26083328 octets (processus complet : plan, bloc, encodeur, symboles reçus, décodeur)
+memgen T=32 K=8196 : 8198 symboles écrits (327942 octets) ; pic du processus générateur (plan + encodeur) = 15826944 octets
+memdec T=32 K=8196 : 8198 symboles chargés ; après chargement WorkingSet64 = 5640192 octets, PeakWorkingSet64 = 5648384 octets ; après décodage PeakWorkingSet64 = 16613376 octets (processus de décodage seul : ni plan ni encodeur)
+memdec T=32 K=8196 : 8198 symboles chargés ; après chargement WorkingSet64 = 5324800 octets, PeakWorkingSet64 = 5332992 octets ; après décodage PeakWorkingSet64 = 16650240 octets (processus de décodage seul : ni plan ni encodeur)
+memdec T=32 K=8196 : 8198 symboles chargés ; après chargement WorkingSet64 = 5632000 octets, PeakWorkingSet64 = 5640192 octets ; après décodage PeakWorkingSet64 = 16613376 octets (processus de décodage seul : ni plan ni encodeur)

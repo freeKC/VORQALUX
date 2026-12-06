@@ -1,0 +1,17 @@
+code  point     σ        fils  plafond  Mbit/s codés (agrégé, médiane)  par fil  états/s équiv.  itér. moy.  BLER     empreinte
+   0  seuil    1.1163     1       50       19.48 (min 19.48, max 23.01)          19.48           17.94       20.25  0.0000   9b982ffa8e284b64
+   0  seuil    1.1163     2       50  NOT RUN : 2 fils pour 1 cœur(s) dans l'affinité
+   0  +1dB     0.9949     1       50       45.21 (min 45.21, max 46.57)          45.21           41.64        7.97  0.0000   589972ddf2c31022
+   0  +1dB     0.9949     2       50  NOT RUN : 2 fils pour 1 cœur(s) dans l'affinité
+   1  seuil    0.8847     1       50       13.95 (min 13.95, max 14.29)          13.95           12.75       21.41  0.0312   a132515b05942308
+   1  seuil    0.8847     2       50  NOT RUN : 2 fils pour 1 cœur(s) dans l'affinité
+   1  +1dB     0.7885     1       50       39.43 (min 39.43, max 39.67)          39.43           36.04        7.38  0.0000   6e7e7d1ce0b9197c
+   1  +1dB     0.7885     2       50  NOT RUN : 2 fils pour 1 cœur(s) dans l'affinité
+   2  seuil    0.7979     1       50       17.05 (min 17.05, max 18.24)          17.05           15.71       19.16  0.0000   9955c92b58d21248
+   2  seuil    0.7979     2       50  NOT RUN : 2 fils pour 1 cœur(s) dans l'affinité
+   2  +1dB     0.7111     1       50       41.19 (min 41.19, max 45.12)          41.19           37.95        6.09  0.0000   b6c85215163daefe
+   2  +1dB     0.7111     2       50  NOT RUN : 2 fils pour 1 cœur(s) dans l'affinité
+   3  seuil    0.7101     1       50       17.28 (min 17.28, max 17.48)          17.28           15.76       18.00  0.0000   df427ff81f722145
+   3  seuil    0.7101     2       50  NOT RUN : 2 fils pour 1 cœur(s) dans l'affinité
+   3  +1dB     0.6329     1       50       43.50 (min 43.50, max 44.51)          43.50           39.69        5.56  0.0000   40fe403847b4983c
+   3  +1dB     0.6329     2       50  NOT RUN : 2 fils pour 1 cœur(s) dans l'affinité

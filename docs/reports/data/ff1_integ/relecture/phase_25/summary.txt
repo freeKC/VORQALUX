@@ -1,0 +1,20 @@
+fast-decode : PASS — fichier reconstruit, SHA-256 identique
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+jeu : cap (1408 × 880, frame_count 140) ; lignes 140, illisibles 0, hors plage 0, images décodées 140, dropped_before cumulé 0
+images : 140 verrouillées, 140 avec bandeau lu (71 avec les deux), 69 bandeaux refusés, 140 avec observations ; époques 1, états abandonnés 0
+format : 1280 × 800, M = 8, c = 2 px, code 1 ; étiquette cb4a5c8e91219698 ; 39 symboles de données par état
+états : 70 décodés (0 en mode mire), compteurs 4294967270 → 43, 0 jamais décodés dans l'intervalle, 2.00 images par état
+blocs : 700 décodés / 700 affichés dans les états décodés (pertes 0.0000 %) ; avec les états jamais décodés : pertes 0.0000 %
+  code 1 : 70 états, 700 / 700 blocs, non convergés 0, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 2.65 (max 4)
+ingestion : 530 blocs, 53 manifestes (0 refusés), 2067 symboles (2028 stockés, 39 tampon, 0 doublons, 0 chunk déjà vérifié), refus 0 ; autres manifestes 0
+session retenue par : --expect-sha256 ; horodatages remplacés 0, images sautées (luma_offset aberrant) 0
+fichier : 307200 octets, 2 / 2 chunks vérifiés
+temps capteur : première image utile → complet 3.600 s ; première image → complet 3.600 s
+débit UTILE de fichier : 83.3 Kio/s (depuis la première image : 83.3) ; symboles neufs en régime établi 146.3 Kio/s
+cadence mesurée 14.892 états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) 131.7 Kio/s ; brut 145.2 Kio/s
+fichier reconstruit : dec\store\sessions\cb4a5c8e91219698d7083146aa6576acf4090871c4f0a355d86cd346c6963080\final\source.bin
+SHA-256 relu 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 ; manifeste 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 ; attendu 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 ; concordance manifeste OUI ; attendu OUI
+calcul (ce PC, 32 fils, durées murales, machine éventuellement chargée) : front 116.4 ms/image (p95 130.7, max 253.3) ; push 160.1 ms/image ; LDPC 39.3 ms/état (p95 44.7) soit 25.4 états/s ; étalonnage+π⁻¹ 31.6 ms/état ; ingestion 1.65 ms/état ; lecture 2.4 ms/image ; 6.02 images/s ; 23.2 s
+  front par étape (moyennes, ms) : marqueurs 80.46, bandeaux 1.04, règles 13.95, recalage 7.84, échantillonnage 5.75, égalisation 7.39
+mémoire : pic résident du processus 24.2 Mio ; pic estimé par vq-rx 0.5 Mio
+pièces : dec\rapport

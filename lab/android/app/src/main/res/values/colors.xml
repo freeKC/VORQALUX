@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vq_background">#FF101410</color>
+    <color name="vq_text">#FFE8F5E8</color>
+    <color name="vq_overlay">#B0000000</color>
+</resources>

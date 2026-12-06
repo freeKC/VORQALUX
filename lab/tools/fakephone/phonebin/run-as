@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# « run-as com.vorqalux.lab CMD… » du faux téléphone : CMD exécutée dans le dossier de données
+# de l'application ($FAKE_DATA), comme run-as dans /data/user/0/com.vorqalux.lab.
+[ "${1:-}" = com.vorqalux.lab ] || { echo "run-as: package not debuggable: ${1:-}" >&2; exit 1; }
+shift
+cd "$FAKE_DATA" || exit 1
+exec "$@"

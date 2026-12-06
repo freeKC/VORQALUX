@@ -1,0 +1,19 @@
+Identité HORS LIGNE (fast-decode sans --realtime, tous les fils, F-r3 complète, 932 images), 2026-12-05 13 h 52 à 13 h 55 (REJEU, machine partagée), binaire FINAL du lot.
+bin_avant : D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe (11b7884, SHA-256 c082687e3a8b1d26…)
+bin_L8c : vorqalux.exe du lot L8c (cargo build --release -p vorqalux, SHA-256 a2cb3aa147f5b8353a49ecd0ce2a9cf8a4903e1be7fc33cf63df9f87594c6ac3)
+Commandes : identite_hl.sh (copie de work/ff1/L8c/hl.sh ; --expect-sha256, --progress-every 0). Script de comparaison : ff1_L8b/protocole/identite_hl.py.
+(Une première passe à 13 h 13 avec un binaire intermédiaire du lot, SHA-256 823b0796…, avait donné les mêmes conclusions.)
+
+== bin_avant contre bin_L8c, option coupée ==
+codes.csv identique octet pour octet : True ; SHA-256 fdac02071c8dcef6 fdac02071c8dcef6
+etats.csv : 621 / 621 lignes ; colonnes comparées (hors durées) : 22 ; colonnes différentes : aucune
+images.csv : 932 / 932 lignes ; colonnes comparées (hors durées) : 19 ; colonnes différentes : aucune
+bin_avant : statut PASS, SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, blocs 36639 / 36639
+bin_L8c_option_coupee : statut PASS, SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, blocs 36639 / 36639
+
+== bin_L8c option coupée contre bin_L8c --neighbor-eq (différences ATTENDUES : accord des références, itérations LDPC) ==
+codes.csv identique octet pour octet : False ; SHA-256 fdac02071c8dcef6 749051a8e824f42d
+etats.csv : 621 / 621 lignes ; colonnes comparées (hors durées) : 22 ; colonnes différentes : ['iterations_max', 'iterations_moyennes', 'references_accord']
+images.csv : 932 / 932 lignes ; colonnes comparées (hors durées) : 19 ; colonnes différentes : aucune
+option_coupee : statut PASS, SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, blocs 36639 / 36639
+neighbor_eq : statut PASS, SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, blocs 36639 / 36639

@@ -1,0 +1,8 @@
+capture,calib,decoder,cond,label,code,rendement,id,m,B,symboles_etat,etats_affiches,etats_evalues,etats_non_vus,etats_complets,blocs_ok,blocs_affiches,mots_faux,p_pct,etats_s,brut,eps_d5_pct,net_0.1,net_0.068,net_0.05,net_eps_d5,eps_plancher_indicatif_pct,q_lo,borne_basse_eps10,eps_d5_borne_pct,eps10_couvre_borne,iter_moy,iter_max
+F-t3,a-hist64x2-w8,entier_lot16,0,ff1-c0-t6,"LDPC(18720,6240)",1/3,0,3,58,173,621,621,0,618,35966,36018,0,0.144,19.979,864.1,1.17,783.9,807.4,821.3,852.4,1.14,0.9912,778.2,2.92,oui,7.98,50
+F-t3,a-hist64x2-w8,entier_lot16,0,ff1-c0-t6,"LDPC(16576,8288)",1/2,1,4,66,263,621,621,0,0,11,40986,0,99.973,19.979,1313.6,inf,non couvert,non couvert,non couvert,0.0,372501.00,0.0000,non couvert,inf,NON,50.00,50
+F-t3,a-hist64x2-w8,entier_lot16,0,ff1-c0-t6,"LDPC(18088,10336)",4/7,2,5,60,299,621,621,0,0,0,37260,0,100.000,19.979,1493.4,inf,non couvert,non couvert,non couvert,0.0,inf,0.0000,non couvert,inf,NON,50.00,50
+F-t3,a-hist64x2-w8,entier_lot16,0,ff1-c0-t6,"LDPC(18576,12384)",2/3,3,6,59,353,621,621,0,0,0,36639,0,100.000,19.979,1763.1,inf,non couvert,non couvert,non couvert,0.0,inf,0.0000,non couvert,inf,NON,50.00,50
+F-t3,a-hist64x2-w8,entier_lot16,0,ff1-c0-t6,"LDPC(16512,12384)",3/4,4,6,66,395,621,621,0,0,0,40986,0,100.000,19.979,1972.9,inf,non couvert,non couvert,non couvert,0.0,inf,0.0000,non couvert,inf,NON,50.00,50
+F-t3,a-hist64x2-w8,entier_lot16,0,ff1-c0-t6,"LDPC(18040,14432)",4/5,5,7,61,426,621,621,0,0,0,37881,0,100.000,19.979,2127.7,inf,non couvert,non couvert,non couvert,0.0,inf,0.0000,non couvert,inf,NON,50.00,50
+F-t3,a-hist64x2-w8,entier_lot16,0,ff1-c0-t6,"LDPC(19776,16480)",5/6,6,8,55,439,621,621,0,0,0,34155,0,100.000,19.979,2192.6,inf,non couvert,non couvert,non couvert,0.0,inf,0.0000,non couvert,inf,NON,50.00,50

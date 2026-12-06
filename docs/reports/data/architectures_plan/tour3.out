@@ -1,0 +1,61 @@
+# ADR 0013, tour 3 de relecture : calculs refaits (CALCUL)
+
+## 1. Séance C0 : bruts gardés en local, place, rafales refaites
+Volumes des groupes (Gio) : G1 6.29 ; G2 6.91 ; G3 7.20 ; G4 7.20 ; G5 7.20 ; G6 6.40 ; G7 2.57
+Plafond des bruts gardés en local (étapes en ÉCHEC copiées, brut gardé) : 12 Go = 11.18 Gio
+Place exigée avant la première rafale : plus gros groupe 7.20 + 2 (marge de --finish) + 11.18 (plafond des bruts gardés) = 20.38 Gio (inchangée depuis le tour 2)
+Relevé du 2026-12-05 : 21.92 Gio libres ; jeu 1.54 Gio
+Pic des bruts locaux : bruts gardés 11.18 + groupe en cours 7.20 = 18.38 Gio (19.73 Go)
+Place libre avant chaque groupe si les bruts gardés sont au plafond (rien d'autre n'écrit sur D:) :
+- G1 : libre >= 20.38 - 11.18 = 9.20 Gio ; exigé par --finish 6.29 + 2 = 8.29 Gio : suffisant ; bruts gardés admissibles par la place : 11.18 Gio
+- G2 : libre >= 20.38 - 11.18 = 9.20 Gio ; exigé par --finish 6.91 + 2 = 8.91 Gio : suffisant ; bruts gardés admissibles par la place : 11.18 Gio
+- G3 : libre >= 20.38 - 11.18 = 9.20 Gio ; exigé par --finish 7.20 + 2 = 9.20 Gio : suffisant ; bruts gardés admissibles par la place : 11.18 Gio
+- G4 : libre >= 20.38 - 11.18 = 9.20 Gio ; exigé par --finish 7.20 + 2 = 9.20 Gio : suffisant ; bruts gardés admissibles par la place : 11.18 Gio
+- G5 : libre >= 20.38 - 11.18 = 9.20 Gio ; exigé par --finish 7.20 + 2 = 9.20 Gio : suffisant ; bruts gardés admissibles par la place : 11.18 Gio
+- G6 : libre >= 20.38 - 11.18 = 9.20 Gio ; exigé par --finish 6.40 + 2 = 8.40 Gio : suffisant ; bruts gardés admissibles par la place : 11.18 Gio
+- G7 : libre >= 20.38 - 11.18 = 9.20 Gio ; exigé par --finish 2.57 + 2 = 4.57 Gio : suffisant ; bruts gardés admissibles par la place : 11.18 Gio
+Capture de cadrage : 32 images 1920 × 1080 = 0.062 Gio (63 Mio)
+Rafale refaite (--suffix bis) : dans le groupe suivant si groupe suivant + rafale <= 7,90 Gio (garde-fou de 8 Gio, 0,10 Gio pour les arrondis de la colonne gib), sinon groupe à elle seule, aussitôt
+- A-m1 (G1, 2.89 Gio) : groupe à elle seule (G2 + A-m1 = 9.80 Gio > 7,90)
+- A-m5 (G1, 1.28 Gio) : groupe à elle seule (G2 + A-m5 = 8.19 Gio > 7,90)
+- A-m3 (G1, 0.72 Gio) : dans G2 (6.91 + 0.72 = 7.63 Gio)
+- A-m6 (G1, 0.32 Gio) : dans G2 (6.91 + 0.32 = 7.23 Gio)
+- A-d3 (G1, 0.75 Gio) : dans G2 (6.91 + 0.75 = 7.66 Gio)
+- A-d6 (G1, 0.33 Gio) : dans G2 (6.91 + 0.33 = 7.24 Gio)
+- A-d1 (G2, 2.98 Gio) : groupe à elle seule (G3 + A-d1 = 10.18 Gio > 7,90)
+- A-d5 (G2, 1.33 Gio) : groupe à elle seule (G3 + A-d5 = 8.53 Gio > 7,90)
+- F-m3 (G2, 1.80 Gio) : groupe à elle seule (G3 + F-m3 = 9.00 Gio > 7,90)
+- F-z6 (G2, 0.80 Gio) : groupe à elle seule (G3 + F-z6 = 8.00 Gio > 7,90)
+- F-r1-c0 (G3, 7.20 Gio) : groupe à elle seule (G4 + F-r1-c0 = 14.40 Gio > 7,90)
+- F-r6 (G4, 7.20 Gio) : groupe à elle seule (G5 + F-r6 = 14.40 Gio > 7,90)
+- F-t3 (G5, 1.80 Gio) : groupe à elle seule (G6 + F-t3 = 8.20 Gio > 7,90)
+- F-z3 (G5, 1.80 Gio) : groupe à elle seule (G6 + F-z3 = 8.20 Gio > 7,90)
+- F-z3b (G5, 3.60 Gio) : groupe à elle seule (G6 + F-z3b = 10.00 Gio > 7,90)
+- F-m5 (G6, 3.20 Gio) : dans G7 (2.57 + 3.20 = 5.77 Gio)
+- F-z5 (G6, 3.20 Gio) : dans G7 (2.57 + 3.20 = 5.77 Gio)
+- F-z6b (G7, 1.60 Gio) : groupe à elle seule après G7 (1.60 Gio)
+- A-a2 (G7, 0.97 Gio) : groupe à elle seule après G7 (0.97 Gio)
+Deux rafales de 7,20 Gio en ÉCHEC gardées : 14.40 Gio > 11.18 : arrêt de la séance (une seule de 7,20 Gio laisse 3.98 Gio de bruts gardés possibles en plus)
+
+## 2. 8-IR : latence, biais de l'ancienne définition du NET D5 en accumulation, débits nominaux
+T_P = 20 états (1 s à 20 états/s), fixé par l'ADR D3 (8) ; latence L = (P - 1) × T_P ; P = 2 au registre
+- P = 2 : L = 20 états (1 s) ; part des lots protégés de la fenêtre dont le dernier passage tombe après la fin (comptés perdus au pire par l'ancienne définition) : F-t3, 31 s (620 états) : 3.23 % ; capture R3 de 120 s (2400 états) : 0.83 %
+- P = 3 : L = 40 états (2 s) ; part des lots protégés de la fenêtre dont le dernier passage tombe après la fin (comptés perdus au pire par l'ancienne définition) : F-t3, 31 s (620 états) : 6.45 % ; capture R3 de 120 s (2400 états) : 1.67 %
+- P = 4 : L = 60 états (3 s) ; part des lots protégés de la fenêtre dont le dernier passage tombe après la fin (comptés perdus au pire par l'ancienne définition) : F-t3, 31 s (620 états) : 9.68 % ; capture R3 de 120 s (2400 états) : 2.50 %
+- P = 5 : L = 80 états (4 s) ; part des lots protégés de la fenêtre dont le dernier passage tombe après la fin (comptés perdus au pire par l'ancienne définition) : F-t3, 31 s (620 états) : 12.90 % ; capture R3 de 120 s (2400 états) : 3.33 %
+- borne L <= 0,5 × fenêtre : F-t3, 31 s -> L <= 310 états, soit P <= 16 à T_P = 20
+- borne L <= 0,5 × fenêtre : capture R3 de 120 s -> L <= 1200 états, soit P <= 61 à T_P = 20
+Nouvelle définition (D1) : pertes comptées sur les seuls lots dont tous les passages prévus sont émis dans la fenêtre ; débit brut = débit nominal du programme pour ce récepteur : aucun terme en L / fenêtre.
+Débits nominaux : f1 = 1 / (1 + q (ρ1/ρP - 1)) ; D(R1) = f1 N(ρ1) ; D(R3) = q D(R1) (lots protégés décodés)
+- sans égaliseur, ρ1 = 2/3 (code 3), N = 1601.3 Kio/s : D(R1) >= 0.945 N <=> q (ρ1/ρP - 1) <= 0.0582 ; D(R3) >= 120 <=> q >= 0.0793 au bord ; donc ρ1/ρP - 1 <= 0.734, ρP >= 0.3845, GMI(R3) >= ρP / 0,80 = 0.481
+- avec égaliseur, ρ1 = 3/4 (code 4), N = 1791.9 Kio/s : D(R1) >= 0.945 N <=> q (ρ1/ρP - 1) <= 0.0582 ; D(R3) >= 120 <=> q >= 0.0709 au bord ; donc ρ1/ρP - 1 <= 0.821, ρP >= 0.4118, GMI(R3) >= ρP / 0,80 = 0.515
+Repères : GMI du faible émulé ÷2 flou 0 : 0,537 ; ÷2 flou 0,8 : 0,203 (REJEU NON VALIDÉ, MR § 4.2)
+- P9, sans égaliseur, ρ1 = 2/3 (code 3), ÷2 flou 0 : ρP <= 0.4296, ρ1/ρP - 1 = 0.5518, q = 0.105 ; D(R1) = 1513.6, D(R3) = 158.9 Kio/s (seuil 120 : atteint) ; 8-MR au même D(R1) : part robuste 0.1074, D(R3) = 84.3 ; rapport 1.89 (seuil 2 × 1,2 = 2,4)
+- P9, sans égaliseur, ρ1 = 2/3 (code 3), ÷2 flou 0,8 : ρP <= 0,80 × 0.203 = 0.1624 < 1/6 (mot mère) : aucun programme (et aucun programme 8-MR non plus, tour2.out § 3)
+- P9, avec égaliseur, ρ1 = 3/4 (code 4), ÷2 flou 0 : ρP <= 0.4296, ρ1/ρP - 1 = 0.7458, q = 0.078 ; D(R1) = 1693.4, D(R3) = 132.1 Kio/s (seuil 120 : atteint) ; 8-MR au même D(R1) : part robuste 0.0978, D(R3) = 76.8 ; rapport 1.72 (seuil 2 × 1,2 = 2,4)
+- P9, avec égaliseur, ρ1 = 3/4 (code 4), ÷2 flou 0,8 : ρP <= 0,80 × 0.203 = 0.1624 < 1/6 (mot mère) : aucun programme (et aucun programme 8-MR non plus, tour2.out § 3)
+
+## 3. (5) en coset sur bin-c2 : bits u par état et par pose de S2
+- ON-D9 : 1102500 cellules / 9 = 122500 bits u par état ; 20 états par pose : 2450000 bits u (299 Kio codés par pose et par condition)
+- ON-D4 : 1102500 cellules / 4 = 275625 bits u par état ; 20 états par pose : 5512500 bits u (673 Kio codés par pose et par condition)
+

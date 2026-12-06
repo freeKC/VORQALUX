@@ -1,0 +1,73 @@
+policy,variant,channel,seed,finish_s,tail_s,blocks_done
+P0,reel,parfait,1,230.90,60.80,16
+P0,resonant,parfait,1,230.90,60.80,16
+P0,decorrele,parfait,1,230.90,60.80,16
+P0,decorrele,parfait,2,230.90,60.80,16
+P0,decorrele,parfait,3,230.90,60.80,16
+P0,reel,classe1,1,427.60,61.00,16
+P0,resonant,classe1,1,364.55,30.40,16
+P0,decorrele,classe1,1,426.20,108.10,16
+P0,decorrele,classe1,2,348.50,30.65,16
+P0,decorrele,classe1,3,348.50,14.85,16
+P0,reel,saut1,1,348.20,21.90,16
+P0,reel,saut1,2,362.55,31.60,16
+P0,reel,saut1,3,348.10,30.40,16
+P0,reel,iid1,1,352.00,34.00,16
+P0,reel,iid1,2,351.15,30.05,16
+P0,reel,iid1,3,351.05,33.45,16
+P0,reel,classe3,1,579.40,30.40,16
+P0,resonant,classe3,1,923.50,60.80,16
+P0,decorrele,classe3,1,698.60,23.20,16
+P0,decorrele,classe3,2,581.00,22.95,16
+P0,decorrele,classe3,3,703.35,154.70,16
+P0,reel,iid3,1,480.65,30.30,16
+P0,reel,iid3,2,480.55,28.45,16
+P0,reel,iid3,3,480.55,29.80,16
+Staggered W=32,reel,parfait,1,111.10,0.05,16
+Staggered W=32,resonant,parfait,1,111.10,0.05,16
+Staggered W=32,decorrele,parfait,1,111.10,0.05,16
+Staggered W=32,decorrele,parfait,2,111.10,0.05,16
+Staggered W=32,decorrele,parfait,3,111.10,0.05,16
+Staggered W=32,reel,classe1,1,222.00,0.00,16
+Staggered W=32,resonant,classe1,1,221.85,0.05,16
+Staggered W=32,decorrele,classe1,1,237.80,5.25,16
+Staggered W=32,decorrele,classe1,2,231.00,2.10,16
+Staggered W=32,decorrele,classe1,3,229.35,11.50,16
+Staggered W=32,reel,saut1,1,206.00,0.40,16
+Staggered W=32,reel,saut1,2,207.55,0.05,16
+Staggered W=32,reel,saut1,3,213.20,0.70,16
+Staggered W=32,reel,iid1,1,203.20,0.45,16
+Staggered W=32,reel,iid1,2,201.50,0.90,16
+Staggered W=32,reel,iid1,3,198.10,0.10,16
+Staggered W=32,reel,classe3,1,449.70,0.10,16
+Staggered W=32,resonant,classe3,1,483.90,0.10,16
+Staggered W=32,decorrele,classe3,1,494.45,0.35,16
+Staggered W=32,decorrele,classe3,2,456.70,0.90,16
+Staggered W=32,decorrele,classe3,3,492.80,80.30,16
+Staggered W=32,reel,iid3,1,334.50,4.60,16
+Staggered W=32,reel,iid3,2,333.10,0.45,16
+Staggered W=32,reel,iid3,3,336.30,1.90,16
+Joint W=64,reel,parfait,1,111.10,0.05,16
+Joint W=64,resonant,parfait,1,111.10,0.05,16
+Joint W=64,decorrele,parfait,1,111.10,0.05,16
+Joint W=64,decorrele,parfait,2,111.10,0.05,16
+Joint W=64,decorrele,parfait,3,111.10,0.05,16
+Joint W=64,reel,classe1,1,181.60,0.10,16
+Joint W=64,resonant,classe1,1,189.60,0.10,16
+Joint W=64,decorrele,classe1,1,201.70,5.05,16
+Joint W=64,decorrele,classe1,2,199.70,13.30,16
+Joint W=64,decorrele,classe1,3,199.95,3.15,16
+Joint W=64,reel,saut1,1,178.95,0.45,16
+Joint W=64,reel,saut1,2,198.65,0.30,16
+Joint W=64,reel,saut1,3,185.75,0.90,16
+Joint W=64,reel,iid1,1,176.30,0.10,16
+Joint W=64,reel,iid1,2,181.25,6.00,16
+Joint W=64,reel,iid1,3,174.30,0.10,16
+Joint W=64,reel,classe3,1,339.50,0.00,16
+Joint W=64,resonant,classe3,1,451.30,0.05,16
+Joint W=64,decorrele,classe3,1,402.70,1.65,16
+Joint W=64,decorrele,classe3,2,433.80,9.40,16
+Joint W=64,decorrele,classe3,3,412.50,1.30,16
+Joint W=64,reel,iid3,1,316.60,3.85,16
+Joint W=64,reel,iid3,2,326.10,4.20,16
+Joint W=64,reel,iid3,3,321.15,1.05,16

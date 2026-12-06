@@ -1,0 +1,54 @@
+== A-r1 : ÉCHEC (mesure physique) ==
+  capture = 3840×2160
+  frame_count = 450
+  chroma = False
+  brut = local
+  volume_gib = 3.476
+  volume_prevu_gib = 3.48
+  sensor_fps = 30.0
+  exposure_ns_median = 8000000
+  iso_median = 105
+  iso_requested = 105
+  rolling_shutter_skew_ms_median = 6.541
+  focus_distance_median_dpt = 3.432
+  focus_distance_range_dpt = [3.431774, 3.431774]
+  focus_mode = auto-locked
+  pool_drops = 337
+  dropped_total = 337
+  thermal_end = NONE
+  finish_reason = nombre d'images atteint
+  pull_mib_s = 19.1
+  hdr_actif = non
+  emetteur_avance_s = 3.761
+  emetteur_marge_fin_s = 4.037
+  sensor_px_per_screen_px = 1.0212
+  homography_rms_px_median = 1.436
+  ramp_white_y = 211.1
+  ramp_black_y = 11.4
+  [OK] taille de capture : 3840×2160 (demandée 3840x2160)
+  [OK] nombre d'images : 450 enregistrées / 450 prévues
+  [OK] volume luma.raw : 3732480000 octets = 3840×2160×450 : conforme
+  [ÉCHEC] images perdues : 337 (42.82 %) d'après dropped_before
+  [OK] cadence capteur : 30.000 i/s (visée 30.000)
+  [OK] pose effective : médiane 8.000 ms (demandée 8.000 ms)
+  [OK] mise au point stable : 3.432 à 3.432 dioptries
+  [OK] bilan de l'application : ok=True error=None
+  [OK] rapatriement : 3732591206 octets en 186.448 s (19.1 Mio/s, cat) ; SHA-256 vérifié
+  [OK] état HDR de l'écran : HDR inactif (displays.json, écran 1) ; exigé inactif
+  [OK] émetteur pendant la rafale : COUVERT : avance 3.761 s, marge de fin 4.037 s, trou max 17.6 ms, incertitude 97.9 ms
+  [OK] verrouillage géométrique : 450/450 images (100.0 %)
+  [OK] identification : 445/450 images identifiées
+  [ALERTE] avertissement de l'analyse : jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL
+  [ALERTE] avertissement de l'analyse : aplats-9 : 1 état(s) prolongé(s) sur 30 selon le journal de l'émetteur (durée × 1.0042)
+  [ALERTE] avertissement de l'analyse : bin-c2-h8 : 13 état(s) prolongé(s) sur 303 selon le journal de l'émetteur (durée × 1.0054)
+  [ALERTE] avertissement de l'analyse : bin-c2-h6 : 9 état(s) prolongé(s) sur 160 selon le journal de l'émetteur (durée × 1.0104)
+  [ALERTE] avertissement de l'analyse : bin-c3-h8 : 6 état(s) prolongé(s) sur 45 selon le journal de l'émetteur (durée × 1.0167)
+  [OK] résidu d'homographie : médiane 1.44 px capteur sur 450 images verrouillées
+  [OK] blanc non écrêté : Y(255) = 211.1 (exigé < 250 ; sinon baisser l'ISO)
+  [OK] dynamique noir → blanc : 199.7 codes caméra (exigé ≥ 80)
+  [OK] tour complet : toutes les conditions vues
+  condition | états/s | captés | rangées | SER | I bit | N disc. | brut_aff | brut_ok | info | corrigé | utile (Kio/s)
+  aplats-9 | 15.000000 | 0.000000 | 0.980000 |  |  | 7.247579 | 0.0 | 0.0 | 0.0 | — | —
+  bin-c2-h8 | 15.000000 | 0.877828 | 0.889508 | 0.040550 | 0.854648 | 1.740735 | 2018.7 | 1688.2 | 1504.5 | — | —
+  bin-c2-h6 | 20.000000 | 0.396226 | 0.921150 | 0.041697 | 0.849479 | 1.736138 | 2691.7 | 1109.2 | 983.2 | — | —
+  bin-c3-h8 | 15.000000 | 0.250000 | 0.898955 | 0.007510 | 0.982255 | 2.325353 | 896.2 | 625.6 | 619.1 | — | —

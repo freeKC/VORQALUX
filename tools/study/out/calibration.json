@@ -1,0 +1,382 @@
+{
+ "real_chunk_times": [
+  56.976176836,
+  56.976176836,
+  56.976176836,
+  60.007991211,
+  87.621868907,
+  88.646281329,
+  88.646281329,
+  123.69589445300001,
+  147.07947335900002,
+  147.07947335900002,
+  175.571562773,
+  221.24617027300002,
+  221.24617027300002,
+  236.489386914,
+  260.88018867200003,
+  363.79257289099996
+ ],
+ "grid": [
+  {
+   "loss": "trace:I",
+   "t0": -14.0,
+   "rms_unique": 1735.5173223491497,
+   "rms_chunk_times": 120.84742218904266,
+   "unique_at_stop": 9738.375,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -13.0,
+   "rms_unique": 1734.664722609336,
+   "rms_chunk_times": 118.34677642870568,
+   "unique_at_stop": 9742.625,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -12.0,
+   "rms_unique": 1722.5000572257104,
+   "rms_chunk_times": 119.34918852537238,
+   "unique_at_stop": 9744.25,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -11.0,
+   "rms_unique": 1749.3702374868753,
+   "rms_chunk_times": 122.4165933520816,
+   "unique_at_stop": 9724.375,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -10.0,
+   "rms_unique": 1697.8012980372584,
+   "rms_chunk_times": 125.2582510093602,
+   "unique_at_stop": 9791.0,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -9.0,
+   "rms_unique": 1673.9718424505636,
+   "rms_chunk_times": 122.03837152946252,
+   "unique_at_stop": 9824.125,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -8.0,
+   "rms_unique": 1693.5325101449498,
+   "rms_chunk_times": 121.62526100213898,
+   "unique_at_stop": 9811.25,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -7.0,
+   "rms_unique": 1746.3916855327457,
+   "rms_chunk_times": 119.73646062292548,
+   "unique_at_stop": 9739.625,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -6.0,
+   "rms_unique": 1799.956929316315,
+   "rms_chunk_times": 117.74742375816794,
+   "unique_at_stop": 9672.875,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -5.0,
+   "rms_unique": 1846.1738607693,
+   "rms_chunk_times": 114.7431176007146,
+   "unique_at_stop": 9604.0,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -4.0,
+   "rms_unique": 1904.5061740969857,
+   "rms_chunk_times": 111.61665786573714,
+   "unique_at_stop": 9527.5,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -3.0,
+   "rms_unique": 1983.4650304315624,
+   "rms_chunk_times": 110.32910439088062,
+   "unique_at_stop": 9411.625,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -2.0,
+   "rms_unique": 2040.0175681875144,
+   "rms_chunk_times": 109.69571780276928,
+   "unique_at_stop": 9325.75,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": -1.0,
+   "rms_unique": 2068.092835990982,
+   "rms_chunk_times": 109.94160493375571,
+   "unique_at_stop": 9254.125,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": 0.0,
+   "rms_unique": 2007.2334589576656,
+   "rms_chunk_times": 115.83831175108102,
+   "unique_at_stop": 9303.75,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": 1.0,
+   "rms_unique": 1922.6657873503887,
+   "rms_chunk_times": 121.41264500721549,
+   "unique_at_stop": 9370.875,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": 2.0,
+   "rms_unique": 1859.1695182624958,
+   "rms_chunk_times": 119.81846034048172,
+   "unique_at_stop": 9411.25,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": 3.0,
+   "rms_unique": 1793.5834665105622,
+   "rms_chunk_times": 108.259996926822,
+   "unique_at_stop": 9435.625,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": 4.0,
+   "rms_unique": 1769.152318337126,
+   "rms_chunk_times": 111.10843636187593,
+   "unique_at_stop": 9433.875,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:I",
+   "t0": 5.0,
+   "rms_unique": 1772.7484452676117,
+   "rms_chunk_times": 106.85062318416874,
+   "unique_at_stop": 9412.75,
+   "t15": Infinity,
+   "t16": Infinity
+  },
+  {
+   "loss": "trace:S",
+   "t0": -14.0,
+   "rms_unique": 463.25788583407433,
+   "rms_chunk_times": 13.595766251102086,
+   "unique_at_stop": 10449.5,
+   "t15": 253.1788413098237,
+   "t16": 347.8639798488665
+  },
+  {
+   "loss": "trace:S",
+   "t0": -13.0,
+   "rms_unique": 460.18395998117245,
+   "rms_chunk_times": 13.381481199978255,
+   "unique_at_stop": 10431.875,
+   "t15": 253.22166246851387,
+   "t16": 347.85642317380353
+  },
+  {
+   "loss": "trace:S",
+   "t0": -12.0,
+   "rms_unique": 450.96182579114753,
+   "rms_chunk_times": 13.130936989758293,
+   "unique_at_stop": 10448.125,
+   "t15": 252.13098236775818,
+   "t16": 350.2166246851385
+  },
+  {
+   "loss": "trace:S",
+   "t0": -11.0,
+   "rms_unique": 445.1369033963674,
+   "rms_chunk_times": 13.07508767409226,
+   "unique_at_stop": 10440.625,
+   "t15": 251.8463476070529,
+   "t16": 350.36020151133505
+  },
+  {
+   "loss": "trace:S",
+   "t0": -10.0,
+   "rms_unique": 405.5403479995862,
+   "rms_chunk_times": 13.01872372904362,
+   "unique_at_stop": 10557.375,
+   "t15": 250.95717884130983,
+   "t16": 351.36020151133505
+  },
+  {
+   "loss": "trace:S",
+   "t0": -9.0,
+   "rms_unique": 394.2404867711186,
+   "rms_chunk_times": 13.02761594780645,
+   "unique_at_stop": 10573.25,
+   "t15": 250.77329974811084,
+   "t16": 351.73047858942067
+  },
+  {
+   "loss": "trace:S",
+   "t0": -8.0,
+   "rms_unique": 386.01704436932613,
+   "rms_chunk_times": 12.903733415118605,
+   "unique_at_stop": 10536.25,
+   "t15": 250.43828715365242,
+   "t16": 352.0
+  },
+  {
+   "loss": "trace:S",
+   "t0": -7.0,
+   "rms_unique": 378.872049875303,
+   "rms_chunk_times": 12.819921665619667,
+   "unique_at_stop": 10441.75,
+   "t15": 250.68261964735518,
+   "t16": 351.96725440806046
+  },
+  {
+   "loss": "trace:S",
+   "t0": -6.0,
+   "rms_unique": 373.3005172160206,
+   "rms_chunk_times": 12.821206388996826,
+   "unique_at_stop": 10362.25,
+   "t15": 250.92695214105794,
+   "t16": 352.16120906801007
+  },
+  {
+   "loss": "trace:S",
+   "t0": -5.0,
+   "rms_unique": 366.7607149227472,
+   "rms_chunk_times": 9.394079660829826,
+   "unique_at_stop": 10332.875,
+   "t15": 250.8942065491184,
+   "t16": 352.1536523929471
+  },
+  {
+   "loss": "trace:S",
+   "t0": -4.0,
+   "rms_unique": 355.063057986412,
+   "rms_chunk_times": 9.253800964241664,
+   "unique_at_stop": 10276.625,
+   "t15": 250.68513853904284,
+   "t16": 351.9949622166247
+  },
+  {
+   "loss": "trace:S",
+   "t0": -3.0,
+   "rms_unique": 346.5094994191537,
+   "rms_chunk_times": 8.986762117364105,
+   "unique_at_stop": 10184.375,
+   "t15": 250.85390428211588,
+   "t16": 352.2392947103275
+  },
+  {
+   "loss": "trace:S",
+   "t0": -2.0,
+   "rms_unique": 340.8468401468947,
+   "rms_chunk_times": 8.756906293354206,
+   "unique_at_stop": 10101.75,
+   "t15": 251.57682619647358,
+   "t16": 352.3576826196474
+  },
+  {
+   "loss": "trace:S",
+   "t0": -1.0,
+   "rms_unique": 340.12864358790125,
+   "rms_chunk_times": 8.588303326836382,
+   "unique_at_stop": 10064.875,
+   "t15": 251.9471032745592,
+   "t16": 352.60201511335015
+  },
+  {
+   "loss": "trace:S",
+   "t0": 0.0,
+   "rms_unique": 286.62548867948215,
+   "rms_chunk_times": 8.10678489098943,
+   "unique_at_stop": 10128.625,
+   "t15": 253.29974811083125,
+   "t16": 352.2921914357683
+  },
+  {
+   "loss": "trace:S",
+   "t0": 1.0,
+   "rms_unique": 233.9565218605324,
+   "rms_chunk_times": 8.056503414719622,
+   "unique_at_stop": 10234.5,
+   "t15": 252.5869017632242,
+   "t16": 352.36020151133505
+  },
+  {
+   "loss": "trace:S",
+   "t0": 2.0,
+   "rms_unique": 203.59642796889915,
+   "rms_chunk_times": 8.230998661048744,
+   "unique_at_stop": 10350.5,
+   "t15": 251.8992443324937,
+   "t16": 352.0755667506297
+  },
+  {
+   "loss": "trace:S",
+   "t0": 3.0,
+   "rms_unique": 209.84504226669705,
+   "rms_chunk_times": 8.516530832170776,
+   "unique_at_stop": 10454.75,
+   "t15": 251.48866498740554,
+   "t16": 352.06801007556675
+  },
+  {
+   "loss": "trace:S",
+   "t0": 4.0,
+   "rms_unique": 254.6413968918659,
+   "rms_chunk_times": 14.951251122952335,
+   "unique_at_stop": 10561.0,
+   "t15": 251.10327455919395,
+   "t16": 349.8942065491184
+  },
+  {
+   "loss": "trace:S",
+   "t0": 5.0,
+   "rms_unique": 260.95580218115083,
+   "rms_chunk_times": 40.9530421017252,
+   "unique_at_stop": 10541.625,
+   "t15": 326.7632241813602,
+   "t16": 351.82619647355165
+  }
+ ]
+}

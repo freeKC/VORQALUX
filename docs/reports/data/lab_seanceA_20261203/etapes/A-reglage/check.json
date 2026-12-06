@@ -1,0 +1,317 @@
+{
+ "verdict": "ALERTE",
+ "facts": {
+  "step": "A-reglage",
+  "nature": "mesure physique",
+  "capture": "1920×1080",
+  "frame_count": 62,
+  "chroma": false,
+  "brut": "local",
+  "volume_gib": 0.12,
+  "volume_prevu_gib": 0.12,
+  "sensor_fps": 30.0,
+  "exposure_ns_median": 8000000,
+  "iso_median": 105,
+  "iso_requested": null,
+  "rolling_shutter_skew_ms_median": 6.541,
+  "focus_distance_median_dpt": 2.541,
+  "focus_distance_range_dpt": [
+   2.54112,
+   2.54112
+  ],
+  "focus_mode": "auto-locked",
+  "pool_drops": 0,
+  "dropped_total": 0,
+  "thermal_end": "NONE",
+  "finish_reason": "nombre d'images atteint",
+  "pull_mib_s": 9.7,
+  "hdr_actif": "non",
+  "emetteur_avance_s": 3.258,
+  "emetteur_marge_fin_s": 11.703,
+  "sensor_px_per_screen_px": 0.4035,
+  "homography_rms_px_median": 0.589,
+  "ramp_white_y": 202.4,
+  "ramp_black_y": 18.2
+ },
+ "criteria": [
+  {
+   "verdict": "OK",
+   "critere": "taille de capture",
+   "detail": "1920×1080 (demandée 1920x1080)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "nombre d'images",
+   "detail": "62 enregistrées / 62 prévues"
+  },
+  {
+   "verdict": "OK",
+   "critere": "volume luma.raw",
+   "detail": "128563200 octets = 1920×1080×62 : conforme"
+  },
+  {
+   "verdict": "OK",
+   "critere": "images perdues",
+   "detail": "0 (0.00 %) d'après dropped_before"
+  },
+  {
+   "verdict": "OK",
+   "critere": "cadence capteur",
+   "detail": "30.000 i/s (visée 30.000)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "pose effective",
+   "detail": "médiane 8.000 ms (demandée 8.000 ms)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "mise au point stable",
+   "detail": "2.541 à 2.541 dioptries"
+  },
+  {
+   "verdict": "OK",
+   "critere": "bilan de l'application",
+   "detail": "ok=True error=None"
+  },
+  {
+   "verdict": "OK",
+   "critere": "rapatriement",
+   "detail": "128582052 octets en 12.653 s (9.7 Mio/s, cat) ; SHA-256 vérifié"
+  },
+  {
+   "verdict": "OK",
+   "critere": "état HDR de l'écran",
+   "detail": "HDR inactif (displays.json, écran 1) ; exigé inactif"
+  },
+  {
+   "verdict": "OK",
+   "critere": "émetteur pendant la rafale",
+   "detail": "COUVERT : avance 3.258 s, marge de fin 11.703 s, trou max 16.9 ms, incertitude 130.2 ms"
+  },
+  {
+   "verdict": "OK",
+   "critere": "verrouillage géométrique",
+   "detail": "62/62 images (100.0 %)"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "identification",
+   "detail": "43/62 images identifiées"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "aplats-33-srgb : 1 état(s) prolongé(s) sur 66 selon le journal de l'émetteur (durée × 1.0013)"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "aplats-17-lin : 4 état(s) prolongé(s) sur 34 selon le journal de l'émetteur (durée × 1.0196)"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "aplats-9-r : 4 état(s) prolongé(s) sur 18 selon le journal de l'émetteur (durée × 1.0417)"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "aplats-9-v : 2 état(s) prolongé(s) sur 11 selon le journal de l'émetteur (durée × 1.0303)"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "aplats-9-b : 1 état(s) prolongé(s) sur 9 selon le journal de l'émetteur (durée × 1.0093)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "résidu d'homographie",
+   "detail": "médiane 0.59 px capteur sur 62 images verrouillées"
+  },
+  {
+   "verdict": "OK",
+   "critere": "blanc non écrêté",
+   "detail": "Y(255) = 202.4 (exigé < 250 ; sinon baisser l'ISO)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "dynamique noir → blanc",
+   "detail": "184.2 codes caméra (exigé ≥ 80)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "tour complet",
+   "detail": "toutes les conditions vues"
+  }
+ ],
+ "conditions": [
+  {
+   "label": "aplats-33-srgb",
+   "modulation": "flat",
+   "cell_px": "16",
+   "states_per_s": "10.000000",
+   "fraction_states_clean": "0.600000",
+   "clean_row_fraction": "0.993000",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "",
+   "discernible_levels": "2.154781",
+   "brut_affiche_kio_s": "0.0",
+   "brut_recu_correct_kio_s": "0.0",
+   "information_kio_s": "0.0",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "aplats-17-lin",
+   "modulation": "flat",
+   "cell_px": "16",
+   "states_per_s": "10.000000",
+   "fraction_states_clean": "0.437500",
+   "clean_row_fraction": "0.986970",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "",
+   "discernible_levels": "10.975216",
+   "brut_affiche_kio_s": "0.0",
+   "brut_recu_correct_kio_s": "0.0",
+   "information_kio_s": "0.0",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "aplats-9-r",
+   "modulation": "flat",
+   "cell_px": "16",
+   "states_per_s": "10.000000",
+   "fraction_states_clean": "",
+   "clean_row_fraction": "",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "",
+   "discernible_levels": "",
+   "brut_affiche_kio_s": "0.0",
+   "brut_recu_correct_kio_s": "0.0",
+   "information_kio_s": "0.0",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "aplats-9-v",
+   "modulation": "flat",
+   "cell_px": "16",
+   "states_per_s": "10.000000",
+   "fraction_states_clean": "",
+   "clean_row_fraction": "",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "",
+   "discernible_levels": "",
+   "brut_affiche_kio_s": "0.0",
+   "brut_recu_correct_kio_s": "0.0",
+   "information_kio_s": "0.0",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "aplats-9-b",
+   "modulation": "flat",
+   "cell_px": "16",
+   "states_per_s": "10.000000",
+   "fraction_states_clean": "",
+   "clean_row_fraction": "",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "",
+   "discernible_levels": "",
+   "brut_affiche_kio_s": "0.0",
+   "brut_recu_correct_kio_s": "0.0",
+   "information_kio_s": "0.0",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "pam4-c8",
+   "modulation": "pam",
+   "cell_px": "8",
+   "states_per_s": "10.000000",
+   "fraction_states_clean": "",
+   "clean_row_fraction": "",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "0.000000",
+   "discernible_levels": "",
+   "brut_affiche_kio_s": "168.2",
+   "brut_recu_correct_kio_s": "—",
+   "information_kio_s": "—",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "pam8-c8",
+   "modulation": "pam",
+   "cell_px": "8",
+   "states_per_s": "10.000000",
+   "fraction_states_clean": "",
+   "clean_row_fraction": "",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "0.000000",
+   "discernible_levels": "",
+   "brut_affiche_kio_s": "252.3",
+   "brut_recu_correct_kio_s": "—",
+   "information_kio_s": "—",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "pam16-c8",
+   "modulation": "pam",
+   "cell_px": "8",
+   "states_per_s": "10.000000",
+   "fraction_states_clean": "",
+   "clean_row_fraction": "",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "0.000000",
+   "discernible_levels": "",
+   "brut_affiche_kio_s": "336.4",
+   "brut_recu_correct_kio_s": "—",
+   "information_kio_s": "—",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "pam16-c16",
+   "modulation": "pam",
+   "cell_px": "16",
+   "states_per_s": "10.000000",
+   "fraction_states_clean": "",
+   "clean_row_fraction": "",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "0.000000",
+   "discernible_levels": "",
+   "brut_affiche_kio_s": "84.2",
+   "brut_recu_correct_kio_s": "—",
+   "information_kio_s": "—",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  }
+ ]
+}

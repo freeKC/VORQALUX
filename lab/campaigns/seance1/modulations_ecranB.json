@@ -1,0 +1,435 @@
+{
+ "format": "vqlab-campaign-1",
+ "name": "s1-modulations-ecranB",
+ "seed": 2026120524,
+ "notes": "Séance 1, question (d) modulations, écran B (moniteur 1920×1080, 74,973 Hz ordonnancé à 74,97 Hz), ordre direct des conditions de données. Règles d'équité de MODULATIONS.md §6 : même zone de données, même tenue 5 (14.99 états/s) pour toutes les conditions, même treillis de pilotes (pas 8 granules), même RS(255,191) + CRC32C en mode codé, 6 états par condition. Meilleurs points de chaque famille en simulation (MODULATIONS.md §8.6) : binaire 1-4 px (+3 et 8 px codés), PAM-4 2-4 px, PAM-8 4 px, P0 2 px, P1 D2 (défaut, forts), P1 D3 (défaut, fins) ; témoins multirésolution non ondelette binary_mix (cellules de 2-4-8 px et 1-2-4-8 px, granule 8 px comme p1d2-c2 et p1d3-c1, parts « prop » et « equi » fixées avant tout résultat, MODULATIONS.md §6.1 ; mix248-prop-b-rs aux niveaux de la couche B de P1, codes 149 / 218, amendement 2). Version compacte (11,8 s par tour) de comparaison_p1_ecran*.json pour tenir dans le budget disque d'une capture 3840×2160. Filmer l'ordre direct ET l'ordre inverse, en 3840×2160, 2560×1440, 1920×1080 et 1280×720 sans bouger le téléphone (test multirésolution). Aucune mesure n'a encore été faite avec cette campagne.",
+ "display": {
+  "width": 1920,
+  "height": 1080,
+  "refresh_hz": 74.97
+ },
+ "conditions": [
+  {
+   "label": "aplats-9",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 5,
+   "duration_s": 0.5669,
+   "levels": 9,
+   "level_space": "linear"
+  },
+  {
+   "label": "bin-c1",
+   "modulation": "binary",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668
+  },
+  {
+   "label": "bin-c2",
+   "modulation": "binary",
+   "cell_px": 2,
+   "hold": 5,
+   "duration_s": 0.3668
+  },
+  {
+   "label": "bin-c4",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 5,
+   "duration_s": 0.3668
+  },
+  {
+   "label": "pam4-c2",
+   "modulation": "pam",
+   "cell_px": 2,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 4
+  },
+  {
+   "label": "pam4-c4",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 4
+  },
+  {
+   "label": "pam8-c4",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8
+  },
+  {
+   "label": "p0-c2",
+   "modulation": "haar_p0",
+   "cell_px": 2,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear"
+  },
+  {
+   "label": "p1d2-c1",
+   "modulation": "haar_p1",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear"
+  },
+  {
+   "label": "p1d2-c1-forts",
+   "modulation": "haar_p1",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear",
+   "params": {
+    "depth": 2,
+    "b_levels": [
+     0.4,
+     0.6
+    ],
+    "amplitudes": [
+     0.07,
+     0.06
+    ]
+   }
+  },
+  {
+   "label": "p1d2-c2",
+   "modulation": "haar_p1",
+   "cell_px": 2,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear"
+  },
+  {
+   "label": "p1d3-c1",
+   "modulation": "haar_p1",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear",
+   "params": {
+    "depth": 3
+   }
+  },
+  {
+   "label": "p1d3-c1-fins",
+   "modulation": "haar_p1",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear",
+   "params": {
+    "depth": 3,
+    "b_levels": [
+     0.45,
+     0.55
+    ],
+    "amplitudes": [
+     0.05,
+     0.05,
+     0.05
+    ]
+   }
+  },
+  {
+   "label": "mix248-prop",
+   "modulation": "binary_mix",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "params": {
+    "cells": [
+     2,
+     4,
+     8
+    ],
+    "shares": [
+     0.3,
+     0.3,
+     0.4
+    ]
+   }
+  },
+  {
+   "label": "mix1248-prop",
+   "modulation": "binary_mix",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "params": {
+    "cells": [
+     1,
+     2,
+     4,
+     8
+    ],
+    "shares": [
+     0.2307692,
+     0.2307692,
+     0.2307692,
+     0.3076924
+    ]
+   }
+  },
+  {
+   "label": "bin-c2-rs",
+   "modulation": "binary",
+   "cell_px": 2,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "bin-c3-rs",
+   "modulation": "binary",
+   "cell_px": 3,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "bin-c4-rs",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "bin-c8-rs",
+   "modulation": "binary",
+   "cell_px": 8,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "pam4-c4-rs",
+   "modulation": "pam",
+   "cell_px": 4,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 4,
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "p0-c2-rs",
+   "modulation": "haar_p0",
+   "cell_px": 2,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear",
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "p1d2-c1-rs",
+   "modulation": "haar_p1",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear",
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "p1d2-c2-rs",
+   "modulation": "haar_p1",
+   "cell_px": 2,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear",
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "p1d3-c1-rs",
+   "modulation": "haar_p1",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear",
+   "params": {
+    "depth": 3
+   },
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "p1d3-c1-fins-rs",
+   "modulation": "haar_p1",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "levels": 8,
+   "level_space": "linear",
+   "params": {
+    "depth": 3,
+    "b_levels": [
+     0.45,
+     0.55
+    ],
+    "amplitudes": [
+     0.05,
+     0.05,
+     0.05
+    ]
+   },
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "mix248-prop-rs",
+   "modulation": "binary_mix",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "params": {
+    "cells": [
+     2,
+     4,
+     8
+    ],
+    "shares": [
+     0.3,
+     0.3,
+     0.4
+    ]
+   },
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "mix248-equi-rs",
+   "modulation": "binary_mix",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "params": {
+    "cells": [
+     2,
+     4,
+     8
+    ],
+    "shares": [
+     0.047619,
+     0.190476,
+     0.761905
+    ]
+   },
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "mix1248-prop-rs",
+   "modulation": "binary_mix",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "params": {
+    "cells": [
+     1,
+     2,
+     4,
+     8
+    ],
+    "shares": [
+     0.2307692,
+     0.2307692,
+     0.2307692,
+     0.3076924
+    ]
+   },
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "mix248-prop-b-rs",
+   "modulation": "binary_mix",
+   "cell_px": 1,
+   "hold": 5,
+   "duration_s": 0.3668,
+   "params": {
+    "cells": [
+     2,
+     4,
+     8
+    ],
+    "shares": [
+     0.3,
+     0.3,
+     0.4
+    ]
+   },
+   "level_range": [
+    149,
+    218
+   ],
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  }
+ ]
+}

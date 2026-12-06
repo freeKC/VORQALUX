@@ -1,0 +1,196 @@
+{
+ "format": "vqlab-campaign-1",
+ "name": "s1-multirecepteurs-ecranA-r07",
+ "seed": 202612051507,
+ "notes": "Répétition 7 de s1-multirecepteurs-ecranA (MODULATIONS.md §6.1, amendement 5) : mêmes conditions, même ordre, mêmes durées ; seule la graine change (données affichées différentes). Séance 1, question (d), verdict multi-récepteurs (MODULATIONS.md §6.1, amendements 3 et 4), écran A (portable 3200×2000, 120 Hz, dalle large gamut), ordre direct. Seules les émissions des paires P1 / témoins binary_mix et leurs références binaires, paramètres identiques à modulations_ecran*.json (même tenue 8, 15.00 états/s, mêmes pilotes, même RS(255,191) + CRC32C), 19 états par condition (au lieu de 6) : le plus possible avec un tour ≤ 13 s et une rafale 4K ≤ 3 Gio. Sans aplats (les rampes des bandeaux suffisent au contrôle photométrique). À filmer en 3840×2160, 2560×1440, 1920×1080, 1280×720 (et 960×540) sans bouger le téléphone, en répétant chaque étape (lab-run.sh --rep N) pour atteindre la puissance visée. Aucune mesure n'a encore été faite avec cette campagne.",
+ "display": {
+  "width": 3200,
+  "height": 2000,
+  "refresh_hz": 120.0
+ },
+ "conditions": [
+  {
+   "label": "p1d2-c2-rs",
+   "modulation": "haar_p1",
+   "cell_px": 2,
+   "hold": 8,
+   "duration_s": 1.2333,
+   "levels": 8,
+   "level_space": "linear",
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "mix248-prop-rs",
+   "modulation": "binary_mix",
+   "cell_px": 1,
+   "hold": 8,
+   "duration_s": 1.2333,
+   "params": {
+    "cells": [
+     2,
+     4,
+     8
+    ],
+    "shares": [
+     0.3,
+     0.3,
+     0.4
+    ]
+   },
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "mix248-equi-rs",
+   "modulation": "binary_mix",
+   "cell_px": 1,
+   "hold": 8,
+   "duration_s": 1.2333,
+   "params": {
+    "cells": [
+     2,
+     4,
+     8
+    ],
+    "shares": [
+     0.047619,
+     0.190476,
+     0.761905
+    ]
+   },
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "mix248-prop-b-rs",
+   "modulation": "binary_mix",
+   "cell_px": 1,
+   "hold": 8,
+   "duration_s": 1.2333,
+   "params": {
+    "cells": [
+     2,
+     4,
+     8
+    ],
+    "shares": [
+     0.3,
+     0.3,
+     0.4
+    ]
+   },
+   "level_range": [
+    149,
+    218
+   ],
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "p1d3-c1-rs",
+   "modulation": "haar_p1",
+   "cell_px": 1,
+   "hold": 8,
+   "duration_s": 1.2333,
+   "levels": 8,
+   "level_space": "linear",
+   "params": {
+    "depth": 3
+   },
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "p1d3-c1-fins-rs",
+   "modulation": "haar_p1",
+   "cell_px": 1,
+   "hold": 8,
+   "duration_s": 1.2333,
+   "levels": 8,
+   "level_space": "linear",
+   "params": {
+    "depth": 3,
+    "b_levels": [
+     0.45,
+     0.55
+    ],
+    "amplitudes": [
+     0.05,
+     0.05,
+     0.05
+    ]
+   },
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "mix1248-prop-rs",
+   "modulation": "binary_mix",
+   "cell_px": 1,
+   "hold": 8,
+   "duration_s": 1.2333,
+   "params": {
+    "cells": [
+     1,
+     2,
+     4,
+     8
+    ],
+    "shares": [
+     0.2307692,
+     0.2307692,
+     0.2307692,
+     0.3076924
+    ]
+   },
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "bin-c4-rs",
+   "modulation": "binary",
+   "cell_px": 4,
+   "hold": 8,
+   "duration_s": 1.2333,
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  },
+  {
+   "label": "bin-c8-rs",
+   "modulation": "binary",
+   "cell_px": 8,
+   "hold": 8,
+   "duration_s": 1.2333,
+   "coding": {
+    "mode": "coded",
+    "rs_n": 255,
+    "rs_k": 191
+   }
+  }
+ ]
+}

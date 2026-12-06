@@ -1,0 +1,5 @@
+passe,egaliseur,statut,temps_reel_tenu,etats_perdus,blocs,affiches,occupation_etalonnage,occupation_ldpc,occupation_fronts,fils_occupes
+coupe1,0,PASS,True,0,36639,36639,0.2789,0.3557,1.1047,1.739
+egal1,1,PASS,True,0,36639,36639,0.3555,0.2424,1.1331,1.731
+coupe2,0,PASS,True,0,36639,36639,0.2742,0.3575,1.0815,1.713
+egal2,1,PASS,True,0,36639,36639,0.3473,0.2239,1.0905,1.662

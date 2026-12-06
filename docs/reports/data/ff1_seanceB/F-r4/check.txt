@@ -1,0 +1,52 @@
+== F-r4 : OK (mesure physique) ==
+  capture = 3840×2160
+  frame_count = 932
+  chroma = False
+  brut = local
+  volume_gib = 7.199
+  volume_prevu_gib = 7.2
+  sensor_fps = 30.0
+  exposure_ns_median = 8000000
+  iso_median = 110
+  iso_requested = 110
+  rolling_shutter_skew_ms_median = 6.541
+  focus_distance_median_dpt = 3.328
+  focus_distance_range_dpt = [3.327656, 3.327656]
+  focus_mode = auto-locked
+  pool_drops = 0
+  dropped_total = 0
+  thermal_end = LIGHT
+  finish_reason = nombre d'images atteint
+  pull_mib_s = 17.8
+  hdr_actif = non
+  emetteur_avance_s = 4.508
+  emetteur_marge_fin_s = 10.46
+  emetteur_cadence_etats_rafale = 19.989
+  emetteur_etats_prolonges_rafale = 2 / 622
+  nature_emission = FF1, émetteur du produit (vorqalux-tx send --profile fast)
+  ff1_fichier = f30m.bin
+  ff1_sha256 = 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a
+  ff1_octets = 31457280
+  ff1_code = 5
+  ff1_tenue = 6
+  ff1_codes_experimentaux = True
+  emetteur_etats_par_s = 19.974143008246024
+  emetteur_etats_prolonges = 5
+  emetteur_part_prolongee = 0.00544069640914037
+  emetteur_arret = durée de 46 s atteinte
+  decodage = non fait (facultatif : lab-run.sh --finish <étape> --ff1-decode)
+  [OK] taille de capture : 3840×2160 (demandée 3840x2160)
+  [OK] nombre d'images : 932 enregistrées / 932 prévues
+  [OK] volume luma.raw : 7730380800 octets = 3840×2160×932 : conforme
+  [OK] images perdues : 0 (0.00 %) d'après dropped_before
+  [OK] cadence capteur : 30.000 i/s (visée 30.000)
+  [OK] pose effective : médiane 8.000 ms (demandée 8.000 ms)
+  [OK] mise au point stable : 3.328 à 3.328 dioptries
+  [OK] bilan de l'application : ok=True error=None
+  [OK] rapatriement : 7730606684 octets en 413.177 s (17.8 Mio/s, cat) ; SHA-256 vérifié
+  [OK] état HDR de l'écran : HDR inactif (displays.json, écran 1) ; exigé inactif
+  [OK] émetteur pendant la rafale : COUVERT : avance 4.508 s, marge de fin 10.46 s, trou max 9.1 ms, incertitude 95.7 ms
+  [OK] fichier émis consigné : f30m.bin : 31457280 octets, SHA-256 8c12a893f4cfda02… (run.json → ff1)
+  [OK] états prolongés (émetteur) : 5 / 919 états complets (0.54 % ; critère L5 ≤ 2 %), 19.974143008246024 états/s mesurés par l'émetteur
+  [OK] horodatages capteur : 932 horodatages, 0 non croissant(s), 0 absent(s)
+  [OK] analyse lab-frame : sans objet : rafale FF1 (décodage par vorqalux fast-decode, decode.json)

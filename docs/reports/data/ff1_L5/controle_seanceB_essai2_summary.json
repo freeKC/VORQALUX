@@ -1,0 +1,111 @@
+{
+  "nature": "simulation, sans écran",
+  "txlog_format": "vorqalux-ff1-txlog-1",
+  "screen": [
+    3200,
+    2000
+  ],
+  "hz": 120.0,
+  "hold": 8,
+  "nominal_states_per_s": 15.0,
+  "paced": true,
+  "emission": {
+    "file_name": "f30m.bin",
+    "file_size": 31457280,
+    "file_sha256": "be1c4679bb94482229a5baeb586769bd7f5813db56cf140ee1f8f5e6f266e920",
+    "manifest_id": "b8b32399afcb76355e137c4ceba3206741a28c121a15723d71841d1a938b1f12",
+    "tag": "b8b32399afcb7635",
+    "chunk_count": 120,
+    "k": 1025,
+    "format": {
+      "width": 3200,
+      "height": 2000,
+      "module": 20,
+      "cell_px": 2,
+      "code": 3,
+      "experimental_code": false
+    },
+    "capacity": {
+      "data_cells": 1102500,
+      "n": 18576,
+      "k_bits": 12384,
+      "symbols_per_block": 6,
+      "blocks": 59,
+      "padding_bits": 6516,
+      "data_symbols": 353
+    },
+    "epsilon": 0.1,
+    "rho": 0.0,
+    "window": 128,
+    "windows": 1,
+    "quota_symbols_per_chunk_pass": 1134,
+    "blocks_per_chunk_pass": 189,
+    "single_pass": false,
+    "initial_counter": 4260498164,
+    "render_threads": 8
+  },
+  "end_reason": "StateLimit",
+  "presents": {
+    "presents": 3200,
+    "underflow_presents": 0,
+    "late_presents": 0,
+    "missed_refreshes_est": 0,
+    "states_presented": 400,
+    "states_complete": 400,
+    "states_prolonged": 0,
+    "states_prolonged_uncertain": 0,
+    "states_truncated": 0,
+    "prolonged_ratio": 0.0,
+    "span_s": 26.658333333,
+    "states_per_s": 15.0000000001875,
+    "prep_ms": {
+      "n": 400,
+      "mean": 31.084156750000005,
+      "p50": 29.156299999999998,
+      "p90": 32.282900000000005,
+      "p99": 36.085,
+      "max": 420.6238
+    },
+    "symbols_ms": {
+      "n": 400,
+      "mean": 2.5470707500000005,
+      "p50": 0.24860000000000002,
+      "p90": 2.7864999999999998,
+      "p99": 3.7548,
+      "max": 388.87870000000004
+    },
+    "render_ms": {
+      "n": 400,
+      "mean": 28.537085999999995,
+      "p50": 28.6359,
+      "p90": 31.1307,
+      "p99": 33.8858,
+      "max": 35.9118
+    },
+    "upload_ms": null,
+    "lead_ms_min": 102.178567
+  },
+  "states_indexed": 400,
+  "raw_bytes": 0,
+  "stream_sha256": "4f3120b680587a80e6a0a20e7f7b8de4a5420e7a1b6ba629ea8aacc9c3a7c0d5",
+  "wall_s": 27.9246982,
+  "precalc_priority_raised": true,
+  "warnings": [],
+  "files": {
+    "dir": "controle_T8b",
+    "index": "controle_T8b\\states.jsonl",
+    "raw": null,
+    "summary": "controle_T8b\\summary.json"
+  },
+  "txlog": {
+    "path": "controle_T8b.jsonl",
+    "format": "vorqalux-ff1-txlog-1",
+    "lines_written": 403,
+    "bytes_written": 248357,
+    "dropped_lines": 0,
+    "truncated_lines": 0,
+    "max_bytes": 1024000000,
+    "error": null
+  },
+  "verify": null
+}

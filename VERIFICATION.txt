@@ -1,0 +1,4 @@
+PASS: CRC32C, RS encode/syndromes, manifest, Merkle proofs, all 16 Haar states; fixture bytes match.
+PASS: E3 mapping, XOR recovery, CRC corruption, 65536 Haar states, ideal probability fixtures.
+PASS: D1 catalog, duplicate blob identity, empty/truncated/invalid catalog, XOR product 2D and 3D, corrupted syndrome, incomplete rectangle
+NOT RUN: applications, RaptorQ complet, RS decoder, tests physiques, AV2 et lunettes. Aucun benchmark réel.

@@ -1,0 +1,932 @@
+//! Récepteur : aiguillage des paquets, manifestes, machine d'états globale (DOSSIER §8.1).
+
+use std::collections::{BTreeMap, HashSet};
+use std::fs;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+
+use sha2::{Digest, Sha256};
+use vq_content::sanitize_name;
+use vq_wire::{BulkV2, ManifestV1, PacketType, PacketV1, MAX_ESI, NO_BLOCK};
+
+use crate::assembly::{AsmKey, Assembler, FragOutcome, Partial, PreBuffer, PreOutcome};
+use crate::decode::{run_job_guarded, WorkerPool};
+use crate::error::{IoContext, RxError};
+use crate::lru::Lru;
+use crate::progress::{
+    build_map, ChunkCounts, ChunkState, Counters, FinalFile, ManifestInfo, MemoryReport, Progress,
+    RxState,
+};
+use crate::session::{Session, MANIFEST_FILE};
+use crate::util::{hex, parse_hex32};
+use crate::Limits;
+
+/// Manifestes validés gardés en mémoire (indexés par tag) pour la détection des collisions.
+const SEEN_MANIFESTS: usize = 64;
+/// Tags suspendus gardés au plus (une collision réelle de 64 bits est hautement improbable).
+const MAX_SUSPENDED_TAGS: usize = 1024;
+
+/// Issue de l'ajout d'un fragment qui n'a pas (encore) complété de symbole.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FragmentOutcome {
+    New,
+    Duplicate,
+    /// Copie différente d'un fragment déjà reçu : symbole en quarantaine jusqu'à arbitrage.
+    Conflict,
+    /// Version conflictuelle de trop, refusée.
+    Refused,
+    ForVerifiedChunk,
+    DroppedCollision,
+}
+
+/// Issue d'un symbole complet (assemblé ou reçu par le chemin bulk).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SymbolOutcome {
+    /// Nouveau (bloc, ESI) écrit dans le magasin de la session.
+    Stored,
+    Duplicate,
+    /// Version différente d'un (bloc, ESI) déjà stocké : gardée, ESI écarté jusqu'à arbitrage.
+    Conflict,
+    /// Gardé dans le tampon avant manifeste.
+    Buffered,
+    BufferDuplicate,
+    BufferDropped,
+    ForVerifiedChunk,
+    InvalidBlock,
+    RefusedBlockFull,
+    RefusedLowStorage,
+    RefusedVersions,
+    DroppedCollision,
+    SessionComplete,
+    Suspended,
+    /// Erreur d'entrée/sortie : session suspendue (voir `Progress::error`).
+    Failed,
+}
+
+/// Raison du rejet d'un manifeste.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ManifestReject {
+    /// Le tag du paquet n'est pas le préfixe du SHA-256 des 256 octets.
+    TagMismatch,
+    /// Champ invalide ou incohérent (parseur strict de vq-wire).
+    Invalid,
+    /// Taille au-delà de `Limits::max_file_size` : refus avant toute allocation.
+    TooLarge,
+}
+
+/// Issue d'un manifeste complet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ManifestOutcome {
+    /// Manifeste de la session active.
+    Active,
+    /// Nouveau manifeste valide : attend `confirm`.
+    AwaitingConfirmation,
+    /// Session persistée reprise automatiquement (même manifest_id).
+    Resumed,
+    /// Valide, mais une autre session est en cours : proposé via `pending_manifest`.
+    OtherSessionActive,
+    /// Deux manifestes différents de même tag : sessions suspendues.
+    Collision,
+    /// La reprise de la session persistée a échoué (voir `Progress::error`).
+    ResumeFailed,
+    Rejected(ManifestReject),
+}
+
+/// Issue de l'ingestion d'un paquet ou d'un symbole.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IngestOutcome {
+    /// Champs invalides (règles de vq-wire).
+    Invalid,
+    Idle,
+    /// Réception en pause : paquet ignoré (compté).
+    Paused,
+    Fragment(FragmentOutcome),
+    Symbol(SymbolOutcome),
+    Manifest(ManifestOutcome),
+}
+
+#[derive(Debug, Clone)]
+struct Known {
+    id: [u8; 32],
+    tag: [u8; 8],
+    bytes: [u8; 256],
+    manifest: ManifestV1,
+}
+
+impl Known {
+    fn info(&self, resumable: bool) -> ManifestInfo {
+        ManifestInfo {
+            manifest_id: self.id,
+            tag: self.tag,
+            name: self.manifest.name.clone(),
+            safe_name: sanitize_name(&self.manifest.name),
+            file_size: self.manifest.file_size,
+            chunk_count: self.manifest.chunk_count,
+            file_sha256: self.manifest.file_sha256,
+            merkle_root: self.manifest.merkle_root,
+            resumable,
+        }
+    }
+}
+
+fn tag_of(id: &[u8; 32]) -> [u8; 8] {
+    let mut t = [0u8; 8];
+    t.copy_from_slice(&id[..8]);
+    t
+}
+
+/// Récepteur persistant (contrat docs/ARCHITECTURE.md §3.7).
+///
+/// Le temps est un paramètre : l'appelant fournit son horloge monotone en millisecondes via
+/// [`Receiver::set_time`] ; la logique n'appelle jamais l'horloge système, ce qui rend les
+/// tests déterministes.
+pub struct Receiver {
+    sessions_dir: PathBuf,
+    limits: Limits,
+    now_ms: u64,
+    counters: Counters,
+    assembler: Assembler,
+    prebuffer: PreBuffer,
+    seen: Lru<[u8; 8], Known>,
+    persisted: BTreeMap<[u8; 32], Known>,
+    suspended: HashSet<[u8; 8]>,
+    pending: Option<Known>,
+    active: Option<Session>,
+    paused: bool,
+    last_error: Option<String>,
+    last_rejection: Option<String>,
+    /// Bits du tag comparés au SHA-256 du manifeste (64 ; réduit seulement par les tests
+    /// internes pour simuler une collision de tag).
+    tag_check_bits: u32,
+    workers: Option<WorkerPool>,
+}
+
+impl Receiver {
+    /// Ouvre le répertoire racine et inventorie les sessions persistées
+    /// (`<root>/sessions/<manifest_id hex>/manifest.bin`). Une session n'est rechargée
+    /// (journal, segments) que lorsque son manifeste est revu, ou par [`Receiver::resume_session`].
+    pub fn open(root: &Path, limits: Limits) -> Result<Receiver, RxError> {
+        limits.validate()?;
+        let sessions_dir = root.join("sessions");
+        fs::create_dir_all(&sessions_dir).ctx("création de sessions/")?;
+        let mut persisted = BTreeMap::new();
+        let mut counters = Counters::default();
+        for entry in fs::read_dir(&sessions_dir).ctx("lecture de sessions/")? {
+            let entry = entry.ctx("lecture de sessions/")?;
+            let Some(id) = entry.file_name().to_str().and_then(parse_hex32) else {
+                continue;
+            };
+            match read_persisted_manifest(&entry.path(), &id) {
+                Some((bytes, manifest)) => {
+                    persisted.insert(
+                        id,
+                        Known {
+                            id,
+                            tag: tag_of(&id),
+                            bytes,
+                            manifest,
+                        },
+                    );
+                }
+                None => counters.manifests_rejected += 1,
+            }
+        }
+        // Deux sessions persistées de même tag : collision, toutes deux suspendues.
+        let mut suspended = HashSet::new();
+        let mut tags = HashSet::new();
+        for k in persisted.values() {
+            if !tags.insert(k.tag) && suspended.insert(k.tag) {
+                counters.tag_collisions += 1;
+            }
+        }
+        let workers = if limits.worker_threads > 0 {
+            Some(WorkerPool::new(limits.worker_threads).ctx("création des threads de décodage")?)
+        } else {
+            None
+        };
+        Ok(Receiver {
+            sessions_dir,
+            assembler: Assembler::new(limits.assembly_capacity, limits.conflict_lead),
+            prebuffer: PreBuffer::new(limits.prebuffer_bytes, limits.prebuffer_max_age_ms),
+            limits,
+            now_ms: 0,
+            counters,
+            seen: Lru::new(SEEN_MANIFESTS),
+            persisted,
+            suspended,
+            pending: None,
+            active: None,
+            paused: false,
+            last_error: None,
+            last_rejection: None,
+            tag_check_bits: 64,
+            workers,
+        })
+    }
+
+    /// Horloge de l'appelant (ms, monotone). Une valeur antérieure est ignorée.
+    pub fn set_time(&mut self, now_ms: u64) {
+        self.now_ms = self.now_ms.max(now_ms);
+    }
+
+    pub fn now_ms(&self) -> u64 {
+        self.now_ms
+    }
+
+    pub fn limits(&self) -> &Limits {
+        &self.limits
+    }
+
+    /// Suspend l'ingestion (les paquets sont comptés puis ignorés) ; `poll` continue.
+    pub fn pause(&mut self) {
+        self.paused = true;
+    }
+
+    pub fn resume(&mut self) {
+        self.paused = false;
+    }
+
+    // ------------------------------------------------------------------ ingestion
+
+    /// Paquet V1 déjà validé par RS + CRC (vq-phy) : fragments → symboles → magasin.
+    pub fn ingest_v1(&mut self, pkt: &PacketV1) -> IngestOutcome {
+        if pkt.validate().is_err() {
+            self.counters.packets_invalid += 1;
+            return IngestOutcome::Invalid;
+        }
+        self.counters.packets_accepted += 1;
+        if self.paused {
+            self.counters.packets_ignored_paused += 1;
+            return IngestOutcome::Paused;
+        }
+        match pkt.ptype {
+            PacketType::Idle => {
+                self.counters.packets_idle += 1;
+                IngestOutcome::Idle
+            }
+            PacketType::Manifest => {
+                let r = self.assembler.push(
+                    AsmKey::manifest(pkt.tag),
+                    pkt.frag,
+                    &pkt.payload,
+                    None,
+                    &mut self.counters,
+                );
+                if let Some((k, p)) = r.evicted {
+                    self.on_assembly_eviction(k, p);
+                }
+                match r.symbol {
+                    Some(bytes) => IngestOutcome::Manifest(self.on_manifest(pkt.tag, &bytes)),
+                    None => IngestOutcome::Fragment(frag_outcome(r.outcome)),
+                }
+            }
+            PacketType::Data => {
+                if self.suspended.contains(&pkt.tag) {
+                    self.counters.symbols_dropped_collision += 1;
+                    return IngestOutcome::Fragment(FragmentOutcome::DroppedCollision);
+                }
+                if let Some(s) = self.active.as_ref().filter(|s| s.tag == pkt.tag) {
+                    if pkt.block >= s.manifest.chunk_count {
+                        self.counters.symbols_invalid_block += 1;
+                        return IngestOutcome::Symbol(SymbolOutcome::InvalidBlock);
+                    }
+                    if s.chunk_state(pkt.block) == ChunkState::Verified {
+                        // Inutile d'assembler : économise la RAM d'assemblage.
+                        self.counters.fragments_for_verified_chunks += 1;
+                        return IngestOutcome::Fragment(FragmentOutcome::ForVerifiedChunk);
+                    }
+                }
+                let key = AsmKey {
+                    tag: pkt.tag,
+                    block: pkt.block,
+                    esi: pkt.esi,
+                };
+                // Nouvel assemblage : amorcé par les fragments persistés du symbole, s'il y en a.
+                let restored = if self.assembler.contains(&key) {
+                    None
+                } else {
+                    self.active
+                        .as_mut()
+                        .filter(|s| s.tag == pkt.tag)
+                        .and_then(|s| s.restore_fragments(pkt.block, pkt.esi, &mut self.counters))
+                };
+                let r =
+                    self.assembler
+                        .push(key, pkt.frag, &pkt.payload, restored, &mut self.counters);
+                if let Some((k, p)) = r.evicted {
+                    self.on_assembly_eviction(k, p);
+                }
+                match r.symbol {
+                    Some(sym) => {
+                        IngestOutcome::Symbol(self.route_symbol(pkt.tag, pkt.block, pkt.esi, &sym))
+                    }
+                    None => IngestOutcome::Fragment(frag_outcome(r.outcome)),
+                }
+            }
+        }
+    }
+
+    /// Symbole complet de 256 octets (format bulk V2, profils denses) : même magasin que V1.
+    pub fn ingest_symbol(
+        &mut self,
+        tag: [u8; 8],
+        block: u32,
+        esi: u32,
+        sym: &[u8; 256],
+    ) -> IngestOutcome {
+        if block == NO_BLOCK || esi > MAX_ESI {
+            self.counters.packets_invalid += 1;
+            return IngestOutcome::Invalid;
+        }
+        self.counters.bulk_symbols_received += 1;
+        if self.paused {
+            self.counters.packets_ignored_paused += 1;
+            return IngestOutcome::Paused;
+        }
+        IngestOutcome::Symbol(self.route_symbol(tag, block, esi, sym))
+    }
+
+    /// Manifeste complet de 256 octets (paquet bulk V2 de type manifeste).
+    pub fn ingest_manifest(&mut self, tag: [u8; 8], bytes: &[u8; 256]) -> IngestOutcome {
+        self.counters.bulk_manifests_received += 1;
+        if self.paused {
+            self.counters.packets_ignored_paused += 1;
+            return IngestOutcome::Paused;
+        }
+        IngestOutcome::Manifest(self.on_manifest(tag, bytes))
+    }
+
+    /// Paquet bulk V2 décodé (RS + CRC) : aiguillé selon son type.
+    pub fn ingest_bulk(&mut self, pkt: &BulkV2) -> IngestOutcome {
+        if pkt.validate().is_err() {
+            self.counters.packets_invalid += 1;
+            return IngestOutcome::Invalid;
+        }
+        match pkt.ptype {
+            PacketType::Idle => {
+                self.counters.packets_idle += 1;
+                IngestOutcome::Idle
+            }
+            PacketType::Manifest => self.ingest_manifest(pkt.tag, &pkt.payload),
+            PacketType::Data => self.ingest_symbol(pkt.tag, pkt.block, pkt.esi, &pkt.payload),
+        }
+    }
+
+    /// Symbole incomplet évincé du LRU d'assemblage : ses fragments non encore persistés sont
+    /// écrits dans le magasin de la session active si possible, sinon comptés perdus.
+    fn on_assembly_eviction(&mut self, key: AsmKey, mut p: Partial) {
+        let lost = match self.active.as_mut() {
+            Some(s) if s.tag == key.tag && !key.is_manifest() => {
+                s.persist_fragments(key.block, key.esi, &mut p, &mut self.counters)
+            }
+            _ => p.unpersisted_count(),
+        };
+        self.counters.fragments_evicted += lost;
+    }
+
+    /// Persiste les fragments des symboles incomplets de la session active encore en RAM
+    /// (fermeture, mise en arrière-plan) : ils survivent ainsi à un redémarrage.
+    fn persist_assembly(&mut self) {
+        let Some(s) = self.active.as_mut() else {
+            return;
+        };
+        let tag = s.tag;
+        let counters = &mut self.counters;
+        self.assembler.for_each_incomplete(&tag, &mut |k, p| {
+            let _ = s.persist_fragments(k.block, k.esi, p, counters);
+        });
+    }
+
+    fn route_symbol(
+        &mut self,
+        tag: [u8; 8],
+        block: u32,
+        esi: u32,
+        sym: &[u8; 256],
+    ) -> SymbolOutcome {
+        if self.suspended.contains(&tag) {
+            self.counters.symbols_dropped_collision += 1;
+            return SymbolOutcome::DroppedCollision;
+        }
+        let now = self.now_ms;
+        if let Some(s) = self.active.as_mut().filter(|s| s.tag == tag) {
+            return s.ingest(block, esi, sym, now, &mut self.counters);
+        }
+        // Tag inconnu, manifeste non confirmé ou autre session : tampon borné, jamais attaché
+        // à une session avant validation complète de son manifeste.
+        match self
+            .prebuffer
+            .push(tag, block, esi, sym, now, &mut self.counters)
+        {
+            PreOutcome::Buffered => SymbolOutcome::Buffered,
+            PreOutcome::Duplicate => SymbolOutcome::BufferDuplicate,
+            PreOutcome::Dropped => SymbolOutcome::BufferDropped,
+        }
+    }
+
+    fn tag_matches(&self, tag: &[u8; 8], id: &[u8; 32]) -> bool {
+        let a = u64::from_be_bytes(*tag);
+        let b = u64::from_be_bytes(tag_of(id));
+        let bits = self.tag_check_bits.min(64);
+        if bits == 0 {
+            return true;
+        }
+        (a ^ b) >> (64 - bits) == 0
+    }
+
+    fn on_manifest(&mut self, tag: [u8; 8], bytes: &[u8; 256]) -> ManifestOutcome {
+        let id: [u8; 32] = Sha256::digest(bytes).into();
+        if !self.tag_matches(&tag, &id) {
+            self.counters.manifests_rejected += 1;
+            self.last_rejection = Some("tag différent du préfixe de SHA-256(manifeste)".into());
+            return ManifestOutcome::Rejected(ManifestReject::TagMismatch);
+        }
+        let known = match self.seen.get_mut(&tag) {
+            Some(k) if k.id == id => {
+                self.counters.manifests_repeated += 1;
+                k.clone()
+            }
+            _ => {
+                let manifest = match ManifestV1::parse(bytes) {
+                    Ok(m) => m,
+                    Err(e) => {
+                        self.counters.manifests_rejected += 1;
+                        self.last_rejection = Some(format!("manifeste invalide : {e}"));
+                        return ManifestOutcome::Rejected(ManifestReject::Invalid);
+                    }
+                };
+                if manifest.file_size > self.limits.max_file_size {
+                    self.counters.manifests_rejected += 1;
+                    self.counters.manifests_too_large += 1;
+                    self.last_rejection = Some(format!(
+                        "fichier de {} octets au-delà de la limite de {} octets",
+                        manifest.file_size, self.limits.max_file_size
+                    ));
+                    return ManifestOutcome::Rejected(ManifestReject::TooLarge);
+                }
+                if self.collides(&tag, &id) {
+                    self.handle_collision(tag);
+                    return ManifestOutcome::Collision;
+                }
+                self.counters.manifests_valid += 1;
+                let k = Known {
+                    id,
+                    tag,
+                    bytes: *bytes,
+                    manifest,
+                };
+                self.seen.insert(tag, k.clone());
+                k
+            }
+        };
+        if self.suspended.contains(&tag) {
+            return ManifestOutcome::Collision;
+        }
+        if self.active.as_ref().is_some_and(|s| s.id == id) {
+            return ManifestOutcome::Active;
+        }
+        let can_switch = self
+            .active
+            .as_ref()
+            .is_none_or(|s| s.is_complete() || s.is_suspended());
+        if self.persisted.contains_key(&id) && can_switch {
+            return match self.activate_persisted(&id) {
+                Ok(()) => ManifestOutcome::Resumed,
+                Err(e) => {
+                    self.last_error = Some(format!("reprise impossible : {e}"));
+                    ManifestOutcome::ResumeFailed
+                }
+            };
+        }
+        self.pending = Some(known);
+        if can_switch {
+            ManifestOutcome::AwaitingConfirmation
+        } else {
+            ManifestOutcome::OtherSessionActive
+        }
+    }
+
+    fn collides(&self, tag: &[u8; 8], id: &[u8; 32]) -> bool {
+        self.seen.peek(tag).is_some_and(|k| &k.id != id)
+            || self
+                .persisted
+                .values()
+                .any(|k| &k.tag == tag && &k.id != id)
+            || self
+                .active
+                .as_ref()
+                .is_some_and(|s| &s.tag == tag && &s.id != id)
+            || self
+                .pending
+                .as_ref()
+                .is_some_and(|k| &k.tag == tag && &k.id != id)
+    }
+
+    fn handle_collision(&mut self, tag: [u8; 8]) {
+        self.counters.tag_collisions += 1;
+        if self.suspended.len() < MAX_SUSPENDED_TAGS {
+            self.suspended.insert(tag);
+        }
+        let msg = format!("collision de tag {} : sessions suspendues", hex(&tag));
+        if let Some(s) = self.active.as_mut().filter(|s| s.tag == tag) {
+            s.suspend(&msg);
+        }
+        if self.pending.as_ref().is_some_and(|k| k.tag == tag) {
+            self.pending = None;
+        }
+        let dropped = self.prebuffer.drain_tag(&tag);
+        self.counters.symbols_dropped_collision += dropped.len() as u64;
+        self.assembler.forget_tag(&tag);
+        self.last_error = Some(msg);
+    }
+
+    // ------------------------------------------------------------------ sessions
+
+    /// Manifeste validé en attente de confirmation (état AWAIT_CONFIRMATION).
+    pub fn pending_manifest(&self) -> Option<ManifestInfo> {
+        self.pending
+            .as_ref()
+            .map(|k| k.info(self.persisted.contains_key(&k.id)))
+    }
+
+    /// Sessions persistées connues (reprise possible).
+    pub fn sessions(&self) -> Vec<ManifestInfo> {
+        self.persisted.values().map(|k| k.info(true)).collect()
+    }
+
+    /// Accord de l'utilisateur : crée la session (ou reprend la session persistée de même
+    /// manifest_id). Aucune écriture massive n'a lieu avant cet appel.
+    pub fn confirm(&mut self, manifest_id: [u8; 32]) -> Result<(), RxError> {
+        if self.active.as_ref().is_some_and(|s| s.id == manifest_id) {
+            return Ok(());
+        }
+        if self.persisted.contains_key(&manifest_id) {
+            return self.resume_session(manifest_id);
+        }
+        let Some(known) = self.pending.clone().filter(|k| k.id == manifest_id) else {
+            return Err(RxError::UnknownManifest);
+        };
+        if self.suspended.contains(&known.tag) {
+            return Err(RxError::TagCollision);
+        }
+        let size = known.manifest.file_size;
+        if size > self.limits.max_file_size {
+            return Err(RxError::FileTooLarge {
+                size,
+                limit: self.limits.max_file_size,
+            });
+        }
+        if let Some(budget) = self.limits.disk_budget {
+            let needed = size.saturating_add(self.limits.temp_cap_for(size));
+            if needed > budget {
+                return Err(RxError::InsufficientStorage { needed, budget });
+            }
+        }
+        self.close_active()?;
+        let dir = self.sessions_dir.join(hex(&known.id));
+        let session = Session::create(
+            &dir,
+            known.manifest.clone(),
+            &known.bytes,
+            &self.limits,
+            self.now_ms,
+        )?;
+        self.counters.sessions_created += 1;
+        self.persisted.insert(known.id, known.clone());
+        self.active = Some(session);
+        self.pending = None;
+        self.drain_prebuffer(known.tag);
+        Ok(())
+    }
+
+    /// Reprise explicite d'une session persistée (même manifest_id), sans attendre son
+    /// manifeste à l'écran. Les données ne sont attachées que par le tag de ce manifeste
+    /// déjà validé.
+    pub fn resume_session(&mut self, manifest_id: [u8; 32]) -> Result<(), RxError> {
+        if self.active.as_ref().is_some_and(|s| s.id == manifest_id) {
+            return Ok(());
+        }
+        let tag = self
+            .persisted
+            .get(&manifest_id)
+            .map(|k| k.tag)
+            .ok_or(RxError::UnknownManifest)?;
+        if self.suspended.contains(&tag) {
+            return Err(RxError::TagCollision);
+        }
+        self.activate_persisted(&manifest_id)
+    }
+
+    fn activate_persisted(&mut self, id: &[u8; 32]) -> Result<(), RxError> {
+        let known = self
+            .persisted
+            .get(id)
+            .cloned()
+            .ok_or(RxError::UnknownManifest)?;
+        self.close_active()?;
+        let dir = self.sessions_dir.join(hex(id));
+        let session = Session::open(
+            &dir,
+            known.manifest.clone(),
+            &known.bytes,
+            &self.limits,
+            &mut self.counters,
+            self.now_ms,
+        )?;
+        self.counters.sessions_resumed += 1;
+        self.active = Some(session);
+        if self.pending.as_ref().is_some_and(|k| &k.id == id) {
+            self.pending = None;
+        }
+        self.drain_prebuffer(known.tag);
+        Ok(())
+    }
+
+    fn close_active(&mut self) -> Result<(), RxError> {
+        self.persist_assembly();
+        if let Some(mut s) = self.active.take() {
+            s.close(&mut self.counters).ctx("fermeture de la session")?;
+        }
+        Ok(())
+    }
+
+    fn drain_prebuffer(&mut self, tag: [u8; 8]) {
+        let syms = self.prebuffer.drain_tag(&tag);
+        let now = self.now_ms;
+        if let Some(s) = self.active.as_mut() {
+            for p in syms {
+                self.counters.prebuffer_drained += 1;
+                s.ingest(p.block, p.esi, &p.data, now, &mut self.counters);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ travail
+
+    /// Avance les décodages et les commits (budget borné en mode synchrone ; collecte non
+    /// bloquante des threads de travail sinon) et applique les fsync par lots.
+    pub fn poll(&mut self) -> Result<(), RxError> {
+        self.poll_inner(false).map(|_| ())
+    }
+
+    /// Répète `poll` jusqu'à épuisement du travail décodable (attend les threads de travail).
+    pub fn run_until_idle(&mut self) -> Result<(), RxError> {
+        loop {
+            self.poll_inner(true)?;
+            // Chaque tour vide la file des blocs prêts ou récupère un résultat : la boucle se
+            // termine, car un bloc en échec n'est reproposé qu'avec de nouveaux symboles.
+            let busy = self.workers.as_ref().is_some_and(|p| p.busy_count() > 0);
+            let ready = self
+                .active
+                .as_ref()
+                .is_some_and(|s| s.has_ready() && !s.is_suspended());
+            if !busy && !ready {
+                return Ok(());
+            }
+        }
+    }
+
+    fn poll_inner(&mut self, blocking: bool) -> Result<usize, RxError> {
+        let now = self.now_ms;
+        self.prebuffer.expire(now, &mut self.counters);
+        let Some(s) = self.active.as_mut() else {
+            return Ok(0);
+        };
+        // Un fsync en échec (disque plein : LOW_STORAGE ; autre : session suspendue) est
+        // retenté au lot suivant ; il n'empêche pas la collecte des résultats en vol.
+        let sync_err = match s.maybe_sync(now, &mut self.counters) {
+            Ok(()) => None,
+            Err(e) => s.sync_failure(e, &mut self.counters),
+        };
+        // Une erreur de planification n'interrompt pas l'intégration des résultats déjà
+        // obtenus (collectés ou calculés) : ils sont appliqués avant de la rendre.
+        let mut results = Vec::new();
+        let mut sched_err = None;
+        match self.workers.as_mut() {
+            None => {
+                for _ in 0..self.limits.poll_budget {
+                    match s.next_job(&mut self.counters) {
+                        Ok(Some(job)) => results.push(run_job_guarded(&job)),
+                        Ok(None) => break,
+                        Err(e) => {
+                            sched_err = Some(e);
+                            break;
+                        }
+                    }
+                }
+            }
+            Some(pool) => {
+                results.extend(pool.try_collect());
+                while pool.has_idle() {
+                    match s.next_job(&mut self.counters) {
+                        Ok(Some(job)) => {
+                            if let Some(r) = pool.dispatch(job) {
+                                results.push(r);
+                            }
+                        }
+                        Ok(None) => break,
+                        Err(e) => {
+                            sched_err = Some(e);
+                            break;
+                        }
+                    }
+                }
+                if blocking && results.is_empty() && sched_err.is_none() {
+                    if let Some(r) = pool.recv_blocking() {
+                        results.push(r);
+                    }
+                }
+            }
+        }
+        let n = results.len();
+        let applied = s.apply(results, &mut self.counters);
+        s.update_low_storage();
+        if let Some(e) = sched_err {
+            return Err(e);
+        }
+        applied?;
+        match sync_err {
+            Some(e) => Err(e),
+            None => Ok(n),
+        }
+    }
+
+    /// Vide les tampons et fsync immédiatement (mise en arrière-plan de l'application).
+    pub fn flush(&mut self) -> Result<(), RxError> {
+        self.persist_assembly();
+        if let Some(s) = self.active.as_mut() {
+            s.close(&mut self.counters).ctx("fsync des segments")?;
+        }
+        Ok(())
+    }
+
+    /// SHA-256 complet de file.part, comparaison au manifeste, puis publication sous
+    /// `final/<nom assaini>` dans le répertoire de session.
+    pub fn finalize(&mut self) -> Result<FinalFile, RxError> {
+        let s = self.active.as_mut().ok_or(RxError::NoActiveSession)?;
+        s.finalize(&mut self.counters)
+    }
+
+    // ------------------------------------------------------------------ observation
+
+    /// État global (DOSSIER §8.1).
+    pub fn state(&self) -> RxState {
+        // Une session en erreur reste visible même en pause : l'utilisateur doit agir.
+        if self.active.as_ref().is_some_and(|s| s.is_suspended()) {
+            return RxState::Error;
+        }
+        if self.paused {
+            return RxState::Paused;
+        }
+        if let Some(s) = &self.active {
+            if !s.is_complete() || self.pending.is_none() {
+                return s.state();
+            }
+        }
+        if self.pending.is_some() {
+            return RxState::AwaitConfirmation;
+        }
+        if self.assembler.has_pending_manifest() || !self.prebuffer.is_empty() {
+            return RxState::ManifestPending;
+        }
+        RxState::Searching
+    }
+
+    /// État d'un chunk de la session active.
+    pub fn chunk_state(&self, block: u32) -> Option<ChunkState> {
+        let s = self.active.as_ref()?;
+        (block < s.manifest.chunk_count).then(|| s.chunk_state(block))
+    }
+
+    /// Chunks par état de la session active (sans construire la carte).
+    pub fn chunk_counts(&self) -> ChunkCounts {
+        ChunkCounts::from_array(&self.active.as_ref().map(|s| s.counts()).unwrap_or([0; 5]))
+    }
+
+    /// Répertoire de la session active.
+    pub fn session_dir(&self) -> Option<PathBuf> {
+        self.active.as_ref().map(|s| s.dir().to_path_buf())
+    }
+
+    pub fn counters(&self) -> &Counters {
+        &self.counters
+    }
+
+    /// Octets temporaires sur disque de la session active (symboles et journal), en O(1) :
+    /// à préférer à [`Receiver::snapshot`] dans une boucle de réception.
+    pub fn temp_disk_bytes(&self) -> u64 {
+        self.active.as_ref().map(|s| s.temp_bytes()).unwrap_or(0)
+    }
+
+    /// Octets vérifiés de la session active, en O(1).
+    pub fn verified_bytes(&self) -> u64 {
+        self.active
+            .as_ref()
+            .map(|s| s.verified_bytes())
+            .unwrap_or(0)
+    }
+
+    /// Instantané : uniquement des états et compteurs réels.
+    pub fn snapshot(&self) -> Progress {
+        let active = self.active.as_ref();
+        let manifest = active.and_then(|s| self.persisted.get(&s.id).map(|k| k.info(true)));
+        let (file_size, chunk_count) = active
+            .map(|s| (s.manifest.file_size, s.manifest.chunk_count))
+            .unwrap_or((0, 0));
+        let counts = active.map(|s| s.counts()).unwrap_or([0; 5]);
+        let chunk_map = match active {
+            Some(s) => {
+                // Carte entretenue par transitions : un parcours des `chunk_count` chunks à
+                // chaque instantané coûtait O(C) par appel (27 fois plus lent à 100 Gio).
+                let map = s.chunk_map();
+                debug_assert_eq!(
+                    map,
+                    build_map(chunk_count, |i| s.chunk_state(i)),
+                    "carte incrémentale différente du parcours complet"
+                );
+                map
+            }
+            None => Vec::new(),
+        };
+        let error = active
+            .and_then(|s| s.error().map(str::to_owned))
+            .or_else(|| self.last_error.clone());
+        Progress {
+            state: self.state(),
+            error,
+            last_rejection: self.last_rejection.clone(),
+            manifest,
+            pending_manifest: self.pending_manifest(),
+            file_size,
+            verified_bytes: active.map(|s| s.verified_bytes()).unwrap_or(0),
+            chunk_count,
+            chunks: ChunkCounts::from_array(&counts),
+            chunk_map,
+            temp_disk_bytes: active.map(|s| s.temp_bytes()).unwrap_or(0),
+            temp_disk_cap: active.map(|s| s.temp_cap()).unwrap_or(0),
+            prebuffer_symbols: self.prebuffer.len() as u64,
+            final_file: active.and_then(|s| s.final_file().cloned()),
+            counters: self.counters.clone(),
+        }
+    }
+
+    /// Empreinte mémoire des structures bornées.
+    pub fn memory_report(&self) -> MemoryReport {
+        let mut r = MemoryReport {
+            assembly_entries: self.assembler.len() as u64,
+            prebuffer_symbols: self.prebuffer.len() as u64,
+            estimated_bytes: self.assembler.estimated_bytes() + self.prebuffer.bytes() as u64,
+            ..MemoryReport::default()
+        };
+        if let Some(s) = &self.active {
+            s.memory(&mut r);
+        }
+        r
+    }
+
+    /// Réduit la comparaison tag/SHA-256 pour fabriquer une collision de tag (tests internes).
+    #[cfg(test)]
+    pub(crate) fn weaken_tag_check_for_tests(&mut self, bits: u32) {
+        self.tag_check_bits = bits;
+    }
+}
+
+impl Drop for Receiver {
+    fn drop(&mut self) {
+        // Fermeture propre au mieux : les écritures tamponnées sont rendues durables. Un échec
+        // ici équivaut à un crash, cas que la reprise traite.
+        self.persist_assembly();
+        if let Some(s) = self.active.as_mut() {
+            let _ = s.close(&mut self.counters);
+        }
+    }
+}
+
+fn frag_outcome(o: FragOutcome) -> FragmentOutcome {
+    match o {
+        FragOutcome::New => FragmentOutcome::New,
+        FragOutcome::Duplicate => FragmentOutcome::Duplicate,
+        FragOutcome::Conflict => FragmentOutcome::Conflict,
+        FragOutcome::Refused => FragmentOutcome::Refused,
+    }
+}
+
+/// Lit et valide `manifest.bin` d'une session : parse strict et SHA-256 égal au nom du
+/// répertoire.
+fn read_persisted_manifest(dir: &Path, id: &[u8; 32]) -> Option<([u8; 256], ManifestV1)> {
+    let mut f = fs::File::open(dir.join(MANIFEST_FILE)).ok()?;
+    let mut bytes = [0u8; 256];
+    if crate::util::read_full(&mut f, &mut bytes).ok()? != 256 {
+        return None;
+    }
+    let mut extra = [0u8; 1];
+    if f.read(&mut extra).ok()? != 0 {
+        return None;
+    }
+    let digest: [u8; 32] = Sha256::digest(bytes).into();
+    if &digest != id {
+        return None;
+    }
+    let manifest = ManifestV1::parse(&bytes).ok()?;
+    Some((bytes, manifest))
+}

@@ -1,0 +1,46 @@
+{
+  "accord": true,
+  "autre": {
+    "reglages": [
+      {
+        "compare": true,
+        "empreinte_blocs": [
+          "34d8e5161c729f5623e1c422b0876d525d13e97154f40ced5ef4c19e3b34ccb0",
+          "34d8e5161c729f5623e1c422b0876d525d13e97154f40ced5ef4c19e3b34ccb0"
+        ],
+        "empreinte_decodage": [
+          "5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752",
+          "5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752"
+        ],
+        "identique_au_bit": true,
+        "meme_decodage": true,
+        "reglage": "complet"
+      },
+      {
+        "compare": true,
+        "empreinte_blocs": [
+          "cb677edb1eb8334316c024fb2ed8bca403c8583ad8363d6b7421696365980529",
+          "cb677edb1eb8334316c024fb2ed8bca403c8583ad8363d6b7421696365980529"
+        ],
+        "empreinte_decodage": [
+          "5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752",
+          "5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752"
+        ],
+        "identique_au_bit": true,
+        "meme_decodage": true,
+        "reglage": "suivi_n2"
+      }
+    ],
+    "stages": "D:/dev/VORQALUX/work/ff1/L8b/banc/prep/reference_pc/stages_pc.json"
+  },
+  "cible": "x86_64-windows",
+  "commande": "compare",
+  "empreinte_configuration": "a3dfbc1aba076ecf",
+  "horodatage_unix_s": 1796460471,
+  "outil": "vq_fast_bench",
+  "profil": "release",
+  "sources": "7bfbb00badd47f74",
+  "stable_entre_repetitions": true,
+  "stages": "D:/dev/VORQALUX/work/ff1/L8b/banc/run1/json/stages_c2.json",
+  "version": "0.1.0"
+}

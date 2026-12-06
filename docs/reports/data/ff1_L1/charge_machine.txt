@@ -1,0 +1,19 @@
+Rejeu FF1 L1b (ff1-labreplay run), passage de référence run3 (correction après relecture),
+PC i9-13980HX (24 cœurs, 32 fils).
+Charge processeur relevée par `wmic cpu get loadpercentage` (d'autres agents restaient actifs,
+dont un `vqlab.exe` et un `cargo` relevés à 13 h 20) :
+  avant : 14 % (2026-12-03 13:41:00)
+  après : 30 % (2026-12-03 13:45:37)
+Durée murale du passage : 264,0 s (lecture des 386 images, front, comparaison au labo,
+évaluation de 2 142 lignes de blocks.csv pour 23 étalonnages), 32 fils rayon.
+Le passage précédent (run2, 162,5 s, 882 lignes) avait été mesuré sous 87 à 100 % de charge.
+
+Commande (depuis crates/fast/labreplay, Cargo.lock du labo copié puis supprimé) :
+  S=D:/dev/VORQALUX/work/lab/seance1-20261203
+  CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/ff1-labreplay cargo build --release --offline
+  MSYS_NO_PATHCONV=1 D:/dev/VORQALUX/.target/ff1-labreplay/release/ff1-labreplay.exe run \
+    --capture $S/A-d1/capture/s1_A-d1_091552 \
+    --campaign $S/tools-1f871d2/lab/campaigns/seance1/modulations_ecranA.json \
+    --lab $S/A-d1 --out D:/dev/VORQALUX/work/ff1/L1b/run3
+Tableaux des critères (criteres.txt) :
+  python -I -B -X utf8 D:/dev/VORQALUX/work/ff1/L1b/analyse_criteres.py run3 run3/criteres.txt

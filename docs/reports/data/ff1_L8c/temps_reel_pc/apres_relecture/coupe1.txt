@@ -1,0 +1,15 @@
+fast-decode --realtime : PASS (fichier reconstruit, SHA-256 identique)
+nature : REJEU CADENCÉ d'un jeu de capture dans le pipeline temps réel, sur PC (si le jeu vient de fast-synth : SIMULATION, caméra synthétique ; aucune mesure sur le téléphone)
+rejeu ×1 : 932 images lues, 932 acceptées dont 0 retirées (prédites couvertes), 0 refusées (file pleine), 0 pertes consécutives ; fils front 3, étalonnage 1, LDPC 2 ; suivi true ; recalage une image sur 2
+états : 621 clos, 621 décodés ; abandonnés : époque 0, avant étalonnage 0, avant LDPC 0 ; jamais vus 0 ; LDPC plafonné 0 ; observations sautées (couvertes) 0
+temps réel : TENU (0 état(s) perdu(s) : abandonnés + jamais vus)
+blocs : 36639 / 36639 dans les états décodés (0.000 % perdus) ; avec les états perdus : 0.000 % perdus ; débit utile 1745.4 Kio/s ; SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a
+  attente d'entrée : p50 0.1 ms, p95 1.2 ms, max 14.0 ms
+  front : p50 32.0 ms, p95 61.8 ms, max 83.6 ms
+  attente d'étalonnage : p50 0.1 ms, p95 6.2 ms, max 18.7 ms
+  étalonnage : p50 13.7 ms, p95 16.7 ms, max 26.0 ms
+  attente LDPC : p50 0.0 ms, p95 2.5 ms, max 16.6 ms
+  LDPC : p50 17.0 ms, p95 23.6 ms, max 44.4 ms
+  total par état : p50 60.7 ms, p95 83.8 ms, max 105.7 ms
+  ingestion : p50 0.4 ms, p95 1.0 ms, max 576.8 ms
+fils occupés (équivalent) : 1.74 ; files max : entrée 1, étalonnage 2, LDPC 2

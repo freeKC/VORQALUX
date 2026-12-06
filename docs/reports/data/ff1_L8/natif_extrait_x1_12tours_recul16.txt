@@ -1,0 +1,21 @@
+26 images préchargées (3840 × 2160)
+[rejeu] 61 soumises, 59 traitées, 18 états, 1062 / 1062 blocs, 0 états perdus
+[rejeu] 122 soumises, 120 traitées, 20 états, 1180 / 1180 blocs, 0 états perdus
+[rejeu] 183 soumises, 181 traitées, 22 états, 1298 / 1298 blocs, 0 états perdus
+[rejeu] 243 soumises, 241 traitées, 24 états, 1416 / 1416 blocs, 0 états perdus
+[rejeu] 303 soumises, 302 traitées, 26 états, 1534 / 1534 blocs, 0 états perdus
+vq_ffi_fast_replay : INCOMPLETE (0 chunks vérifiés)
+nature : REJEU d'un jeu enregistré dans la session rapide native, sur cette machine (jeu de fast-synth : SIMULATION) ; aucune mesure du téléphone
+rejeu ×1 : 12 tour(s), 10.37 s ; soumises 312 : acceptées 312, refusées file pleine 0, refusées arrêt/pause 0, autres refus 0 ; retard de soumission max 0.89 ms
+pipeline : 312 traitées, 0 retirées (prédites couvertes), 0 pertes consécutives ; états 27 clos, 27 décodés, 0 non décodables ; abandonnés : époque 0, avant étalonnage 0, avant LDPC 0 ; jamais vus 0 ; LDPC plafonné 0 ; temps réel TENU
+blocs : 1593 / 1593 décodés ; fichier : 0 / 120 chunks, 0 / 31457280 octets ; débit utile (horloge capteur) - Kio/s
+  soumission         p50     0.92 ms  p95     2.15 ms  max     4.05 ms  (n = 312)
+  attente d'entrée   p50     0.06 ms  p95     1.26 ms  max    32.06 ms  (n = 312)
+  front              p50    32.42 ms  p95    71.58 ms  max   100.09 ms  (n = 312)
+  démodulation       p50    25.06 ms  p95    61.09 ms  max    88.41 ms  (n = 312)
+  étalonnage         p50    10.08 ms  p95    12.78 ms  max    13.17 ms  (n = 27)
+  LDPC               p50    21.82 ms  p95    31.16 ms  max    35.66 ms  (n = 27)
+  total par état     p50    77.48 ms  p95   108.49 ms  max   120.69 ms  (n = 27)
+  ingestion          p50     0.51 ms  p95     1.95 ms  max    18.95 ms  (n = 27)
+fils occupés (équivalent) : 1.28 ; files max : entrée 1, étalonnage 1, LDPC 1 ; mémoire non lue sur cette plateforme ; cœurs CPU du processus -
+empreintes : 27 états, 1593 / 1593 blocs ; empreinte_decodage 731964f6a02b30016eac587a337b3694b35a7fddd6130e8d6cc2f595fc509c56 ; empreinte_blocs f08b2d7254673c8a08183f034993696cf4562ebb32cb76d22d346caa6e5f8cf0 ; empreinte_etats 057277b04860173baa6ffa0d42e4a23f8fa52b26c3489fc0b645e0853075a482

@@ -1,0 +1,12 @@
+pam8-c4 : rapport outil 0.985294, sans état tronqué 131/128 = 1.023438, facteur 0.962730
+  utile 486.5 [292.8 ; 492.8] ; information 870.7 ; CRC déduit 463.4
+bin-c2-rs    best 945.0 ; CRC déduit 941.2
+bin-c3-rs    best 567.0 ; CRC déduit 565.3
+bin-c4-rs    best 405.7 ; CRC déduit 404.7
+bin-c8-rs    best 101.4 ; CRC déduit 99.5
+pam4-c4-rs   best 493.0 ; CRC déduit 477.3
+p0-c2-rs     best 479.6 ; CRC déduit 475.8
+bin-c2       best 976.9 ; CRC déduit 973.0
+bin-c3-rs VC : 528.0 ; CRC déduit 526.5
+RS dur bin-c3-rs bas 147.0 : significatif contre ['mix248-equi-rs']
+RS dur bin-c4-rs bas 200.2 : significatif contre ['mix248-equi-rs']

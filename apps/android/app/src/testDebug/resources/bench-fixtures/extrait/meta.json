@@ -1,0 +1,21 @@
+{
+  "camera_id": "0",
+  "chroma": false,
+  "device": "samsung SM-S926B (Android 17, API 37)",
+  "exposure_ns_requested": 8000000,
+  "extrait": {
+    "frames_jsonl_source_sha256": "a4a1c7635a397472fd5da73a584dafc1aa72b9ede074c61b100bfe0bf0dbd649",
+    "note": "images recopiées à l'identique ; seul luma_offset est réécrit",
+    "outil": "vq_fast_bench excerpt",
+    "plage_source": "300..326"
+  },
+  "focus_mode": "auto-locked",
+  "format": "vqlab-capture-1",
+  "fps_target": 30,
+  "frame_count": 26,
+  "height": 2160,
+  "iso_requested": 110,
+  "notes": "step=F-r3,profile=ff1,code=3,hold=6,session=seanceB-20261204",
+  "settings_confirmed": true,
+  "width": 3840
+}

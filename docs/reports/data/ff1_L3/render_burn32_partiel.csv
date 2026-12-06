@@ -1,0 +1,5 @@
+width,height,module,cell_px,code,mode,states,encode_p50_ms,interleave_p50_ms,paint_p50_ms,total_p50_ms,total_p99_ms,total_max_ms,threads,burn_threads,load_before_pct,load_with_burn_pct,load_after_pct
+3200,2000,20,2,0,parallele,300,15.23,27.21,28.90,73.48,324.00,386.25,32,32,12,100,NA
+3200,2000,20,2,0,pool4,300,15.66,1.84,28.39,58.70,243.94,318.26,4,32,12,100,NA
+3200,2000,20,2,0,pool8,300,9.35,2.05,17.14,40.78,264.58,305.77,8,32,12,100,NA
+3200,2000,20,2,0,un_fil,300,4.93,1.86,15.92,24.25,39.01,41.21,1,32,12,100,NA

@@ -1,0 +1,7 @@
+sources dd9dc04da46336d9
+4656d17304bcb51e6dd2ccda13eec6bdf00d62ca2f28f60a4e9cb24bac2ccf47 *bin/vq_fast_bench
+eab0152d7ce06a7f2fa1225b561f1dd19af3285c761d395b2f86e37479f6d1ac *bin/vq_fast_bench.exe
+9d02481aac28060a4a8a482e0b179152f4bf80f3e3e39b5de0ceab8c320dfcd6 *extrait/meta.json
+238ed8c0d1673a0118a0e99054d4eb38f2d77c4c120a92a6a0d1ae62d3876411 *extrait/frames.jsonl
+luma.raw 215654400 octets
+jeu source : s1_F-r3_143150, images 300..326

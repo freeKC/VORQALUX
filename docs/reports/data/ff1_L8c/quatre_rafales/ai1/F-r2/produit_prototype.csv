@@ -1,0 +1,13 @@
+variante,code,etats,valeurs_comparees,valeurs_differentes,etats_ecartes,reglages_du_prototype
+isi-produit+produit,3,466,521920000,0,0,oui
+isi-produit+produit,4,466,521920000,0,0,oui
+isi-produit+produit,5,466,521920000,0,0,oui
+isi-produit+produit,6,466,521920000,0,0,oui
+isi-produit:f32+produit,3,466,521920000,360347887,0,non
+isi-produit:f32+produit,4,466,521920000,360407540,0,non
+isi-produit:f32+produit,5,466,521920000,360270183,0,non
+isi-produit:f32+produit,6,466,521920000,360511088,0,non
+isi-produit:k2+produit,3,466,521920000,518841668,0,non
+isi-produit:k2+produit,4,466,521920000,518841573,0,non
+isi-produit:k2+produit,5,466,521920000,518841867,0,non
+isi-produit:k2+produit,6,466,521920000,518841559,0,non

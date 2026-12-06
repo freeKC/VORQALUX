@@ -1,0 +1,43 @@
+{
+ "format": "vqlab-campaign-1",
+ "name": "s1-profil-rapide-ecranA",
+ "seed": 2026120516,
+ "notes": "Séance A du profil rapide (ADR 0012, rafales R0 et R1), écran A (portable 3200×2000, 120 Hz, dalle large gamut). Capture 3840×2160 à 30 i/s, cadrage de A-d1 (32 cm). Données PRBS NON codées, pilotes au pas 8 : tous les codes (LDPC alignés FF1, rendements 1/3, 1/2, intermédiaires) s'évaluent ensuite en coset par vqlab codes. Aplats de 9 luminances linéaires (15 états, 1 s) ; binaire 2 px tenue 8, 255 états (17 s) : borne basse du réglage S et du rendement 1/2 sur des centaines d'états, validation de l'étalonnage gelé ; binaire 2 px tenue 6, 160 états (8 s, 20 états/s à 120 Hz) : couverture et pertes à la tenue 6 ; binaire 3 px tenue 8, 45 états (3 s) : repli robuste. Tour de 29,0 s à 120 Hz (30,05 s à 115,8 Hz), rafale de 31 s (tour à 115,8 Hz + ≈ 1 s). Aucune mesure n'a encore été faite avec cette campagne.",
+ "display": {
+  "width": 3200,
+  "height": 2000,
+  "refresh_hz": 120.0
+ },
+ "conditions": [
+  {
+   "label": "aplats-9",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 0.9667,
+   "levels": 9,
+   "level_space": "linear"
+  },
+  {
+   "label": "bin-c2-h8",
+   "modulation": "binary",
+   "cell_px": 2,
+   "hold": 8,
+   "duration_s": 16.9667
+  },
+  {
+   "label": "bin-c2-h6",
+   "modulation": "binary",
+   "cell_px": 2,
+   "hold": 6,
+   "duration_s": 7.975
+  },
+  {
+   "label": "bin-c3-h8",
+   "modulation": "binary",
+   "cell_px": 3,
+   "hold": 8,
+   "duration_s": 2.9667
+  }
+ ]
+}

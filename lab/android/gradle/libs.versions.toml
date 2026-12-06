@@ -1,0 +1,17 @@
+# Catalogue de versions de VORQALUX Lab Capture (versions épinglées exactement).
+# Reprend les versions validées par apps/android (Gradle 9.9.3, AGP 9.5.3, Kotlin 2.4.21).
+# L'application n'embarque AUCUNE bibliothèque tierce : ni AndroidX, ni Compose, ni kotlinx.
+# Seule la bibliothèque standard Kotlin (Apache-2.0) est empaquetée.
+# Licences : AGP, KGP : Apache-2.0 ; JUnit 4.13.2 : EPL-1.0 (tests JVM uniquement, absent de l'APK) ;
+# Hamcrest 1.3 : BSD-3-Clause (tests).
+[versions]
+agp = "9.5.3"
+kotlin = "2.4.21"
+junit = "4.13.2"
+
+[libraries]
+kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

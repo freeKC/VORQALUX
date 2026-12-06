@@ -1,0 +1,37 @@
+# VORQALUX Optical Lab — workspace cargo SÉPARÉ du workspace racine (son propre Cargo.lock).
+#
+# Le labo caractérise le couple écran-caméra indépendamment du transport RaptorQ et du stockage :
+# il peut dépendre par chemin de `crates/phy` (géométrie, ArUco, homographie), `crates/wire`
+# (Reed-Solomon, CRC32C) et `crates/sim` (canal optique simulé), JAMAIS de fountain/rx/sched.
+#
+# Les membres sont découverts par motif : tout paquet ajouté sous `crates/` ou `apps/` (décodeurs,
+# émetteur plein écran) rejoint le workspace sans modifier ce fichier.
+[workspace]
+resolver = "2"
+members = ["crates/*", "apps/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+# Rendu et analyse manipulent des millions de cellules par image : un build non optimisé est
+# inutilisable pour les tests d'aller-retour.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.vq-lab-core]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = "line-tables-only"

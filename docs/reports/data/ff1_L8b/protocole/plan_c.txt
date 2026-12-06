@@ -1,0 +1,168 @@
+c_avant3_x1_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+c_c3_x1_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --read-ahead 32
+c_c3P_x1_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores --read-ahead 32
+c_c2P_x1_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 2 --pin p-cores --read-ahead 32
+c_c3P0_x1_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores
+c_avant3_x125_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+c_c3_x125_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --read-ahead 32
+c_c3P_x125_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores --read-ahead 32
+c_c2P_x125_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 2 --pin p-cores --read-ahead 32
+c_c3P0_x125_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores
+c_avant3_x15_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+c_c3_x15_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --read-ahead 32
+c_c3P_x15_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores --read-ahead 32
+c_c2P_x15_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 2 --pin p-cores --read-ahead 32
+c_c3P0_x15_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores
+c_avant3_x2_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+c_c3_x2_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --read-ahead 32
+c_c3P_x2_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores --read-ahead 32
+c_c3P0_x2_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores
+c_c3_x25_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --read-ahead 32
+c_c3P_x25_01 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --pin p-cores --read-ahead 32
+c_c3_x1_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --read-ahead 32
+c_c3P_x1_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores --read-ahead 32
+c_c2P_x1_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 2 --pin p-cores --read-ahead 32
+c_c3P0_x1_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores
+c_avant3_x1_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+c_c3_x125_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --read-ahead 32
+c_c3P_x125_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores --read-ahead 32
+c_c2P_x125_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 2 --pin p-cores --read-ahead 32
+c_c3P0_x125_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores
+c_avant3_x125_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+c_c3_x15_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --read-ahead 32
+c_c3P_x15_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores --read-ahead 32
+c_c2P_x15_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 2 --pin p-cores --read-ahead 32
+c_c3P0_x15_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores
+c_avant3_x15_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+c_c3_x2_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --read-ahead 32
+c_c3P_x2_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores --read-ahead 32
+c_c3P0_x2_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores
+c_avant3_x2_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+c_c3_x25_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --read-ahead 32
+c_c3P_x25_02 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --pin p-cores --read-ahead 32
+c_c3P_x1_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores --read-ahead 32
+c_c2P_x1_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 2 --pin p-cores --read-ahead 32
+c_c3P0_x1_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores
+c_avant3_x1_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+c_c3_x1_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --read-ahead 32
+c_c3P_x125_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores --read-ahead 32
+c_c2P_x125_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 2 --pin p-cores --read-ahead 32
+c_c3P0_x125_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores
+c_avant3_x125_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+c_c3_x125_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --read-ahead 32
+c_c3P_x15_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores --read-ahead 32
+c_c2P_x15_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 2 --pin p-cores --read-ahead 32
+c_c3P0_x15_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores
+c_avant3_x15_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+c_c3_x15_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --read-ahead 32
+c_c3P_x2_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores --read-ahead 32
+c_c3P0_x2_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores
+c_avant3_x2_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+c_c3_x2_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --read-ahead 32
+c_c3P_x25_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --pin p-cores --read-ahead 32
+c_c3_x25_03 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --read-ahead 32
+c_c2P_x1_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 2 --pin p-cores --read-ahead 32
+c_c3P0_x1_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores
+c_avant3_x1_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+c_c3_x1_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --read-ahead 32
+c_c3P_x1_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores --read-ahead 32
+c_c2P_x125_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 2 --pin p-cores --read-ahead 32
+c_c3P0_x125_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores
+c_avant3_x125_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+c_c3_x125_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --read-ahead 32
+c_c3P_x125_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores --read-ahead 32
+c_c2P_x15_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 2 --pin p-cores --read-ahead 32
+c_c3P0_x15_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores
+c_avant3_x15_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+c_c3_x15_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --read-ahead 32
+c_c3P_x15_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores --read-ahead 32
+c_c3P0_x2_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores
+c_avant3_x2_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+c_c3_x2_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --read-ahead 32
+c_c3P_x2_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores --read-ahead 32
+c_c3_x25_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --read-ahead 32
+c_c3P_x25_04 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --pin p-cores --read-ahead 32
+c_c3P0_x1_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores
+c_avant3_x1_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+c_c3_x1_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --read-ahead 32
+c_c3P_x1_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores --read-ahead 32
+c_c2P_x1_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 2 --pin p-cores --read-ahead 32
+c_c3P0_x125_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores
+c_avant3_x125_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+c_c3_x125_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --read-ahead 32
+c_c3P_x125_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores --read-ahead 32
+c_c2P_x125_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 2 --pin p-cores --read-ahead 32
+c_c3P0_x15_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores
+c_avant3_x15_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+c_c3_x15_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --read-ahead 32
+c_c3P_x15_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores --read-ahead 32
+c_c2P_x15_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 2 --pin p-cores --read-ahead 32
+c_c3P0_x2_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores
+c_avant3_x2_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+c_c3_x2_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --read-ahead 32
+c_c3P_x2_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores --read-ahead 32
+c_c3_x25_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --read-ahead 32
+c_c3P_x25_05 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --pin p-cores --read-ahead 32
+c_avant3_x1_06 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+c_c3_x1_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --read-ahead 32
+c_c3P_x1_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores --read-ahead 32
+c_c2P_x1_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 2 --pin p-cores --read-ahead 32
+c_c3P0_x1_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores
+c_avant3_x125_06 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+c_c3_x125_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --read-ahead 32
+c_c3P_x125_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores --read-ahead 32
+c_c2P_x125_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 2 --pin p-cores --read-ahead 32
+c_c3P0_x125_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores
+c_avant3_x15_06 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+c_c3_x15_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --read-ahead 32
+c_c3P_x15_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores --read-ahead 32
+c_c2P_x15_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 2 --pin p-cores --read-ahead 32
+c_c3P0_x15_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores
+c_avant3_x2_06 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+c_c3_x2_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --read-ahead 32
+c_c3P_x2_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores --read-ahead 32
+c_c3P0_x2_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores
+c_c3_x25_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --read-ahead 32
+c_c3P_x25_06 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --pin p-cores --read-ahead 32
+c_c3_x1_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --read-ahead 32
+c_c3P_x1_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores --read-ahead 32
+c_c2P_x1_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 2 --pin p-cores --read-ahead 32
+c_c3P0_x1_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores
+c_avant3_x1_07 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+c_c3_x125_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --read-ahead 32
+c_c3P_x125_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores --read-ahead 32
+c_c2P_x125_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 2 --pin p-cores --read-ahead 32
+c_c3P0_x125_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores
+c_avant3_x125_07 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+c_c3_x15_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --read-ahead 32
+c_c3P_x15_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores --read-ahead 32
+c_c2P_x15_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 2 --pin p-cores --read-ahead 32
+c_c3P0_x15_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores
+c_avant3_x15_07 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+c_c3_x2_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --read-ahead 32
+c_c3P_x2_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores --read-ahead 32
+c_c3P0_x2_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores
+c_avant3_x2_07 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+c_c3_x25_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --read-ahead 32
+c_c3P_x25_07 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --pin p-cores --read-ahead 32
+c_c3P_x1_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores --read-ahead 32
+c_c2P_x1_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 2 --pin p-cores --read-ahead 32
+c_c3P0_x1_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --pin p-cores
+c_avant3_x1_08 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+c_c3_x1_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1 3 --read-ahead 32
+c_c3P_x125_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores --read-ahead 32
+c_c2P_x125_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 2 --pin p-cores --read-ahead 32
+c_c3P0_x125_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --pin p-cores
+c_avant3_x125_08 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+c_c3_x125_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.25 3 --read-ahead 32
+c_c3P_x15_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores --read-ahead 32
+c_c2P_x15_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 2 --pin p-cores --read-ahead 32
+c_c3P0_x15_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --pin p-cores
+c_avant3_x15_08 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+c_c3_x15_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 1.5 3 --read-ahead 32
+c_c3P_x2_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores --read-ahead 32
+c_c3P0_x2_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --pin p-cores
+c_avant3_x2_08 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+c_c3_x2_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2 3 --read-ahead 32
+c_c3P_x25_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --pin p-cores --read-ahead 32
+c_c3_x25_08 D:/dev/VORQALUX/work/ff1/L8b/corrections/bin_corr/vorqalux.exe 2.5 3 --read-ahead 32

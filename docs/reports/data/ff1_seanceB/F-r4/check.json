@@ -1,0 +1,124 @@
+{
+ "verdict": "OK",
+ "facts": {
+  "step": "F-r4",
+  "nature": "mesure physique",
+  "capture": "3840×2160",
+  "frame_count": 932,
+  "chroma": false,
+  "brut": "local",
+  "volume_gib": 7.199,
+  "volume_prevu_gib": 7.2,
+  "sensor_fps": 30.0,
+  "exposure_ns_median": 8000000,
+  "iso_median": 110,
+  "iso_requested": 110,
+  "rolling_shutter_skew_ms_median": 6.541,
+  "focus_distance_median_dpt": 3.328,
+  "focus_distance_range_dpt": [
+   3.327656,
+   3.327656
+  ],
+  "focus_mode": "auto-locked",
+  "pool_drops": 0,
+  "dropped_total": 0,
+  "thermal_end": "LIGHT",
+  "finish_reason": "nombre d'images atteint",
+  "pull_mib_s": 17.8,
+  "hdr_actif": "non",
+  "emetteur_avance_s": 4.508,
+  "emetteur_marge_fin_s": 10.46,
+  "emetteur_cadence_etats_rafale": 19.989,
+  "emetteur_etats_prolonges_rafale": "2 / 622",
+  "nature_emission": "FF1, émetteur du produit (vorqalux-tx send --profile fast)",
+  "ff1_fichier": "f30m.bin",
+  "ff1_sha256": "8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a",
+  "ff1_octets": 31457280,
+  "ff1_code": 5,
+  "ff1_tenue": 6,
+  "ff1_codes_experimentaux": true,
+  "emetteur_etats_par_s": 19.974143008246024,
+  "emetteur_etats_prolonges": 5,
+  "emetteur_part_prolongee": 0.00544069640914037,
+  "emetteur_arret": "durée de 46 s atteinte",
+  "decodage": "non fait (facultatif : lab-run.sh --finish <étape> --ff1-decode)"
+ },
+ "criteria": [
+  {
+   "verdict": "OK",
+   "critere": "taille de capture",
+   "detail": "3840×2160 (demandée 3840x2160)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "nombre d'images",
+   "detail": "932 enregistrées / 932 prévues"
+  },
+  {
+   "verdict": "OK",
+   "critere": "volume luma.raw",
+   "detail": "7730380800 octets = 3840×2160×932 : conforme"
+  },
+  {
+   "verdict": "OK",
+   "critere": "images perdues",
+   "detail": "0 (0.00 %) d'après dropped_before"
+  },
+  {
+   "verdict": "OK",
+   "critere": "cadence capteur",
+   "detail": "30.000 i/s (visée 30.000)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "pose effective",
+   "detail": "médiane 8.000 ms (demandée 8.000 ms)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "mise au point stable",
+   "detail": "3.328 à 3.328 dioptries"
+  },
+  {
+   "verdict": "OK",
+   "critere": "bilan de l'application",
+   "detail": "ok=True error=None"
+  },
+  {
+   "verdict": "OK",
+   "critere": "rapatriement",
+   "detail": "7730606684 octets en 413.177 s (17.8 Mio/s, cat) ; SHA-256 vérifié"
+  },
+  {
+   "verdict": "OK",
+   "critere": "état HDR de l'écran",
+   "detail": "HDR inactif (displays.json, écran 1) ; exigé inactif"
+  },
+  {
+   "verdict": "OK",
+   "critere": "émetteur pendant la rafale",
+   "detail": "COUVERT : avance 4.508 s, marge de fin 10.46 s, trou max 9.1 ms, incertitude 95.7 ms"
+  },
+  {
+   "verdict": "OK",
+   "critere": "fichier émis consigné",
+   "detail": "f30m.bin : 31457280 octets, SHA-256 8c12a893f4cfda02… (run.json → ff1)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "états prolongés (émetteur)",
+   "detail": "5 / 919 états complets (0.54 % ; critère L5 ≤ 2 %), 19.974143008246024 états/s mesurés par l'émetteur"
+  },
+  {
+   "verdict": "OK",
+   "critere": "horodatages capteur",
+   "detail": "932 horodatages, 0 non croissant(s), 0 absent(s)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "analyse lab-frame",
+   "detail": "sans objet : rafale FF1 (décodage par vorqalux fast-decode, decode.json)"
+  }
+ ],
+ "conditions": []
+}

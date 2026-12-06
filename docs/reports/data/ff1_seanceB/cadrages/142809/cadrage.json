@@ -1,0 +1,46 @@
+{
+ "format": "vqlab-cadrage-1",
+ "nature": "mesure physique",
+ "capture": "1920x1080",
+ "cible_taille": "3840x2160",
+ "ecran": "3200x2000",
+ "images_analysees": 32,
+ "images_verrouillees": 0,
+ "images_recalage_rejete": 0,
+ "images_non_localisees": 32,
+ "marqueurs_vus": {
+  "haut-gauche": 0,
+  "haut-droit": 0,
+  "bas-droit": 0,
+  "bas-gauche": 0
+ },
+ "faux_marqueurs_ecartes": {},
+ "exposition": {
+  "ramp_white_y": null,
+  "ramp_black_y": null,
+  "iso_median": 110.0,
+  "exposure_ns_median": 8000000.0,
+  "focus_distance_median_dpt": 3.608
+ },
+ "alertes": [],
+ "echelle_capture": null,
+ "echelle_cible_taille": null,
+ "conversion": 2.0,
+ "cible": [
+  1.0,
+  1.05
+ ],
+ "dimension_limitante": "hauteur",
+ "echelle_plein_ecran": 1.08,
+ "echelle_marqueurs_aux_bords": 1.102,
+ "echelle_sortie": 1.07,
+ "echelle_sortie_nature": "constat du 2026-12-03 en 3840×2160",
+ "distance_supposee_cm": 27.0,
+ "manques": [
+  "position des marqueurs et homographie non écrites par vqlab analyze : marges ESTIMÉES (écran supposé centré, sans rotation)",
+  "côté coupé connu seulement si l'écran est verrouillé sur 3 marqueurs (frames.csv : markers = 0 pour « écran non localisé » ; recalage rejeté : masque avec un faux marqueur, lequel inconnu)",
+  "exposition non mesurée (rampe absente de l'analyse : ramp_white_y inconnu)"
+ ],
+ "verdict": "non localisé",
+ "consigne": "écran non localisé sur 32 image(s) sur 32 : au moins deux marqueurs hors de l'image ou masqués (vqlab ne dit pas lesquels) — éloignez un peu le téléphone et recentrez l'écran dans l'aperçu, puis relancez --cadrage"
+}

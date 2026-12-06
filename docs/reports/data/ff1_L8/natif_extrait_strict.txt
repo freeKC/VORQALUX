@@ -1,0 +1,20 @@
+26 images préchargées (3840 × 2160)
+vq_ffi_fast_replay : INCOMPLETE (0 chunks vérifiés)
+nature : REJEU d'un jeu enregistré dans la session rapide native, sur cette machine (jeu de fast-synth : SIMULATION) ; aucune mesure du téléphone
+rejeu libre : 1 tour(s), 0.08 s ; soumises 26 : acceptées 26, refusées file pleine 0, refusées arrêt/pause 0, autres refus 0 ; retard de soumission max 0.00 ms
+pipeline : 26 traitées, 0 retirées (prédites couvertes), 0 pertes consécutives ; états 17 clos, 17 décodés, 0 non décodables ; abandonnés : époque 0, avant étalonnage 0, avant LDPC 0 ; jamais vus 0 ; LDPC plafonné 0 ; temps réel TENU
+blocs : 1003 / 1003 décodés ; fichier : 0 / 120 chunks, 0 / 31457280 octets ; débit utile (horloge capteur) - Kio/s
+  soumission         p50     2.89 ms  p95     4.22 ms  max     4.72 ms  (n = 26)
+  attente d'entrée   p50   348.99 ms  p95   572.55 ms  max   591.63 ms  (n = 26)
+  front              p50    35.79 ms  p95   112.88 ms  max   150.66 ms  (n = 26)
+  démodulation       p50    27.13 ms  p95    96.34 ms  max    97.33 ms  (n = 26)
+  étalonnage         p50    10.08 ms  p95    18.22 ms  max    18.22 ms  (n = 17)
+  LDPC               p50    24.09 ms  p95    32.93 ms  max    32.93 ms  (n = 17)
+  total par état     p50   451.45 ms  p95   644.79 ms  max   645.18 ms  (n = 15)
+  ingestion          p50     0.50 ms  p95    16.39 ms  max    16.39 ms  (n = 17)
+fils occupés (équivalent) : 2.59 ; files max : entrée 24, étalonnage 2, LDPC 1 ; mémoire non lue sur cette plateforme ; cœurs CPU du processus -
+empreintes : 17 états, 1003 / 1003 blocs ; empreinte_decodage 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752 ; empreinte_blocs cb677edb1eb8334316c024fb2ed8bca403c8583ad8363d6b7421696365980529 ; empreinte_etats e1b53c5f246ea2c8261a3eb28816729764b65dac905659ce29f19568496ad5a1
+  empreinte_decodage attendue 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752 : IDENTIQUE
+  empreinte_blocs attendue cb677edb1eb8334316c024fb2ed8bca403c8583ad8363d6b7421696365980529 : IDENTIQUE
+  états attendus 17, obtenus 17 : IDENTIQUE
+  blocs décodés attendus 1003, obtenus 1003 : IDENTIQUE

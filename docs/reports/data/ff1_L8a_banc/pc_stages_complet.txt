@@ -1,0 +1,21 @@
+Par image (ms, hors image d'amorçage ; 243 images mesurées dont 3 d'amorçage) :
+  marqueurs (détection + homographie)    p50   20.824  p95   22.990  max   27.445  (moy.   20.850, n = 240)
+  bandeaux                               p50    0.088  p95    0.096  max    0.138  (moy.    0.087, n = 240)
+  règles                                 p50    3.625  p95    3.998  max    5.199  (moy.    3.622, n = 240)
+  recalage                               p50    6.492  p95   38.983  max   43.025  (moy.   19.574, n = 240)
+  échantillonnage                        p50    6.600  p95   37.046  max   44.119  (moy.   18.968, n = 240)
+  égalisation                            p50    6.713  p95   42.213  max   47.670  (moy.   21.578, n = 240)
+  front (somme des six)                  p50   45.975  p95  143.834  max  148.429  (moy.   84.679, n = 240)
+  assemblage et divers (par différence)  p50    1.343  p95    9.436  max   11.350  (moy.    4.488, n = 240)
+  push_frame complet                     p50   90.338  p95  144.844  max  150.024  (moy.  104.628, n = 240)
+  amorçage (image qui amorce)            p50   38.585  p95   40.456  max   40.456  (moy.   39.206, n = 3)
+  lecture du plan (hors chaîne)          p50    0.000  p95    0.000  max    0.002  (moy.    0.000, n = 243)
+Par état (120 états décodés) :
+  étalonnage                             p50   12.851  p95   14.164  max   14.997  (moy.   12.954, n = 120)
+  π⁻¹ et débrouillage                    p50    0.665  p95    0.856  max    1.460  (moy.    0.690, n = 120)
+  LDPC (lots de 16, un fil)              p50   18.722  p95   21.020  max   24.009  (moy.   18.862, n = 120)
+  itérations moyennes par bloc           p50    3.559  p95    3.695  max    3.780  (moy.    3.561, n = 120)
+  itérations max d'un bloc               p50    5.000  p95    6.000  max    6.000  (moy.    4.825, n = 120)
+  images par état                        p50    2.000  p95    2.000  max    2.000  (moy.    2.000, n = 120)
+Charge (CALCUL, moyennes de ce banc, cœurs de cette classe) à 30 images/s : 15 états/s → 3.163 cœur(s) ; 20 états/s → 3.325 cœur(s)
+Décodage : 40 états, 2360 / 2360 blocs ; empreinte_blocs 9762eada0a5af8cc ; empreinte_etats a1cba2d7279fca00 ; identiques sur 3 répétition(s) × 1 copie(s) : oui

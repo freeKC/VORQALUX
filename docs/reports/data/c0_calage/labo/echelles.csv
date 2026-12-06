@@ -1,0 +1,7 @@
+etape,capture,facteur_nominal,images_verrouillees,mise_au_point_dpt,echelle_mediane,echelle_min,echelle_max,echelle_30_premieres,echelle_30_dernieres,derive_dans_la_rafale_pc,amplitude_min_max_pc,echelle_x_facteur_equivalent_4K,M3_champ_de_vue
+A-m1,3840x2160,1.0,374,3.368,1.0389,1.0338,1.0616,1.0595,1.0383,-2.00,2.69,1.0389,NON CONCLU (téléphone tenu à la main : distance différente à chaque rafale)
+A-m5,2560x1440,1.5,374,3.328,0.6831,0.6819,0.6852,0.6830,0.6847,0.25,0.47,1.0246,NON CONCLU (téléphone tenu à la main : distance différente à chaque rafale)
+A-m3,1920x1080,2.0,374,3.423,0.5257,0.5238,0.5283,0.5246,0.5262,0.30,0.86,1.0515,NON CONCLU (téléphone tenu à la main : distance différente à chaque rafale)
+A-m6,1280x720,3.0,358,3.572,0.3583,0.3567,0.3623,0.3617,0.3588,-0.82,1.58,1.0749,NON CONCLU (téléphone tenu à la main : distance différente à chaque rafale)
+A-d3,1920x1080,2.0,386,3.382,0.5092,0.5067,0.5137,0.5131,0.5086,-0.88,1.38,1.0184,NON CONCLU (téléphone tenu à la main : distance différente à chaque rafale)
+A-d6,1280x720,3.0,386,3.319,0.3335,0.3328,0.3351,0.3345,0.3337,-0.25,0.68,1.0006,NON CONCLU (téléphone tenu à la main : distance différente à chaque rafale)

@@ -1,0 +1,12 @@
+capture,mode,selection,falaise_produit,falaise_produit_etats_evalues,gmi_produit,falaise_egaliseur,falaise_egaliseur_etats_evalues,gmi_egaliseur
+F-r6,R1,toutes,aucun,aucun,0.7842,aucun,0,0.9230
+F-r6,R1,sans_incident,3,3,0.7842,6,6,0.9230
+F-t3,R3,toutes,0,0,0.4952,2,2,0.7528
+F-z3,R3,toutes,0,0,0.4890,2,2,0.7696
+F-z3b,R4,toutes,0,0,0.5013,3,3,0.8054
+F-r6_x2_s0,R1÷2,toutes,aucun,0,0.4985,aucun,3,0.7894
+F-r6_x2_s0,R1÷2,sans_incident,0,0,0.4985,3,3,0.7894
+F-r6_x2_s0.4,R1÷2,toutes,aucun,0,0.4550,aucun,2,0.7694
+F-r6_x2_s0.4,R1÷2,sans_incident,0,0,0.4550,2,2,0.7694
+F-r6_x2_s0.8,R1÷2,toutes,aucun,aucun,0.2046,aucun,aucun,0.4260
+F-r6_x2_s0.8,R1÷2,sans_incident,aucun,aucun,0.2046,aucun,aucun,0.4260

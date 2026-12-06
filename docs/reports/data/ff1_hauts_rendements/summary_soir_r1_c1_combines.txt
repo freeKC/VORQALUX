@@ -1,0 +1,9 @@
+format contrôlé contre le labo : 3 conditions binaires, cycle de 475 états
+étiquette de campagne 0C026AF0
+passe A : 932 images lues ; accord avec analyse/frames.csv du labo : verrouillage 932/932, bandeaux 932/932, fraction de rangées propres (±5e-7) 932/932, groupes (cond:état, cellules des conditions visées) 932/932
+images démodulées (conditions {1}) : [(0, 416), (778, 931)]
+assemblage : 283 états clos en ligne (règle D2), 2 à la fin du flux
+dérive entre images consécutives de même condition (373 paires) : homographie médiane 2.516 px capteur, max 9.407 ; champ de recalage : écart médian des médianes 0.1162 px écran, max 6.8053
+visites séparées (--split-visits) : 255 états distincts, 30 vus en plus d'une visite
+restrictions : étalonnages a-hist64x2-w8 ; règles meilleure,moyenne ; décodeurs entier_lot16 ; visites séparées
+durée totale 185.6 s ; fils rayon 32

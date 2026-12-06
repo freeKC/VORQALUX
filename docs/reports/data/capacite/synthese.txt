@@ -1,0 +1,79 @@
+# Synthèse du budget de capacité (CALCUL)
+Géométrie (layout.rs : zone = écran − 10 M par côté ; pilotes 1 sur 8 × 8) :
+  M = 20 : zone 2800x1600, 70.0 % de l'écran, 1102500 cellules de données (× 1.000)
+  M = 16 : zone 2880x1680, 75.6 % de l'écran, 1190700 cellules de données (× 1.080)
+  M = 12 : zone 2960x1760, 81.4 % de l'écran, 1282050 cellules de données (× 1.163)
+  M =  8 : zone 3040x1840, 87.4 % de l'écran, 1376550 cellules de données (× 1.249)
+  M =  6 : zone 3080x1880, 90.5 % de l'écran, 1425136 cellules de données (× 1.293)
+  écran entier en cellules de 2 px : 1600000 (× 1.451, borne sans marges)
+
+Brut binaire à 20,000 états/s : 2691.7 Kio/s ; à 19.978 états/s (F-r3) : 2688.7
+  F-r2 : GMI produit 0.9114, égaliseur 0.9812, rapport × 1.077 (REJEU) ; information à 20,000 états/s : produit 2453, égaliseur 2641 Kio/s (CALCUL)
+  F-r3 : GMI produit 0.8662, égaliseur 0.9441, rapport × 1.090 (REJEU) ; information à 20,000 états/s : produit 2332, égaliseur 2541 Kio/s (CALCUL)
+  F-r4 : GMI produit 0.8952, égaliseur 0.9702, rapport × 1.084 (REJEU) ; information à 20,000 états/s : produit 2409, égaliseur 2612 Kio/s (CALCUL)
+  F-r3 oracle (non réalisable) : 2566 Kio/s
+  F-r3 : information à 19.978 états/s 2329.0 Kio/s ; utile MESURÉ 1745.4 ; rendement utile / information η = 0.749
+  F-r4 : information à 19.989 états/s 2408.2 Kio/s ; utile MESURÉ 1990.5 ; rendement utile / information η = 0.827
+  pour mémoire : NET (ε = 10 %) code 6 / information égaliseur F-r3 = 0.783 (réserve de conception, pas un rendement observé)
+
+Capacité par cellule (modèle, état de F-r3) — bits :
+  sans                M=2 0.871  M=4 1.016  M=8 0.984
+  lineaire            M=2 0.955  M=4 1.256  M=8 1.194
+  lineaire_sans_nl    M=2 0.977  M=4 1.342  M=8 1.255
+  lineaire_cellule    M=2 0.969  M=4 1.374  M=8 1.333
+  genie_lin           M=2 0.997  M=4 1.522  M=8 1.451
+  genie_motif         M=2 0.999  M=4 1.653  M=8 1.622
+  genie_motif_cellule M=2 1.000  M=4 1.820  M=8 1.904
+  plancher            M=2 1.000  M=4 1.983  M=8 2.567
+
+Temps (bits par seconde et par rangée de cellule rapportés à la tenue 6 ; σ du récepteur linéaire ; E de 8 à 14 ms et, entre crochets, E = 10 ms ; bruits indépendant et fixe par état) : moyenne de phase [min ; max], pire phase (min)
+  tenue    5 efface   : × 1.03 à × 1.20 (pire × 0.88) [E = 10 : × 1.15 à × 1.18, pire × 0.89]
+  tenue    5 dominant : × 1.17 à × 1.19 (pire × 1.14) [E = 10 : × 1.18 à × 1.19, pire × 1.14]
+  tenue    5 traite   : × 1.19 à × 1.20 (pire × 1.18) [E = 10 : × 1.19 à × 1.20, pire × 1.18]
+  tenue  4/5 efface   : × 0.98 à × 1.17 (pire × 0.81) [E = 10 : × 1.06 à × 1.09, pire × 0.81]
+  tenue  4/5 dominant : × 1.18 à × 1.30 (pire × 1.05) [E = 10 : × 1.22 à × 1.28, pire × 1.05]
+  tenue  4/5 traite   : × 1.29 à × 1.33 (pire × 1.27) [E = 10 : × 1.29 à × 1.33, pire × 1.27]
+  tenue    4 efface   : × 0.86 à × 1.12 (pire × 0.00) [E = 10 : × 1.10 à × 1.12, pire × 0.00]
+  tenue    4 dominant : × 1.17 à × 1.41 (pire × -0.74) [E = 10 : × 1.30 à × 1.41, pire × 0.14]
+  tenue    4 traite   : × 1.40 à × 1.48 (pire × 1.12) [E = 10 : × 1.42 à × 1.48, pire × 1.17]
+  tenue    3 efface   : × 0.73 à × 1.01 (pire × 0.49) [E = 10 : × 0.86 à × 0.88, pire × 0.50]
+  tenue    3 dominant : × 1.12 à × 1.41 (pire × 0.71) [E = 10 : × 1.21 à × 1.37, pire × 0.76]
+  tenue    3 traite   : × 1.45 à × 1.60 (pire × 1.39) [E = 10 : × 1.46 à × 1.58, pire × 1.39]
+  tenue    2 efface   : × 0.37 à × 0.87 (pire × 0.00) [E = 10 : × 0.61 à × 0.62, pire × 0.00]
+  tenue    2 dominant : × 0.96 à × 1.35 (pire × -0.71) [E = 10 : × 1.08 à × 1.30, pire × -0.71]
+  tenue    2 traite   : × 1.44 à × 1.65 (pire × 1.33) [E = 10 : × 1.44 à × 1.61, pire × 1.34]
+  σ à voisines connues (genie_lin), tenue 4, traités : × 1.49 à × 1.50
+  σ à voisines connues (genie_lin), tenue 3, traités : × 1.64 à × 1.80
+  σ à voisines connues (genie_lin), tenue 2, traités : × 1.70 à × 1.99
+
+PAM4 à 2 px : mesure directe du labo × 0.786 à × 1.162 (REJEU vqlab, sans égaliseur) ; modèle linéaire × 1.315 ; linéaire + correction par cellule × 1.418 ; voisines connues × 1.527 (linéaire par niveau) à × 1.655 (table 3 × 3)
+
+Leviers (gain multiplicatif, fourchette) :
+  égaliseur à voisinage (binaire), information                       × 1.077 à × 1.090  [REJEU (3 rafales)]
+  égaliseur + passage du code 3 au code 6, NET contre NET (ε = 10 %) × 1.244 à × 1.244  [CALCUL (table NET)]
+  tenue 5 (24 états/s) sans traitement (critère du produit)          × 0.878 à × 1.202  [CALCUL]
+  tenue 5 avec traitement des mélanges                               × 1.188 à × 1.200  [CALCUL]
+  tenue 4 (30 états/s) avec traitement des mélanges                  × 1.125 à × 1.482  [CALCUL]
+  plus de 30 états/s, récepteur linéaire (rapport à la tenue 6)      × 1.439 à × 1.648  [CALCUL]
+  plus de 30 états/s, borne à voisines connues (rapport à la tenue 6) × 1.643 à × 1.994  [CALCUL (borne, détection conjointe NOT RUN)]
+  PAM4 à 2 px, égaliseur linéaire (réalisable)                       × 1.000 à × 1.315  [CALCUL (bas : aucun gain ; mesure directe labo × 0,79 à × 1,16)]
+  PAM4 à 2 px, borne à voisines connues                              × 1.527 à × 1.655  [CALCUL (borne, détection conjointe NOT RUN)]
+  PAM8 à 2 px                                                        × nan à × nan  [non tranché (modèle linéaire × 1.25, biaisé de −0,25 à −0,50 bit en labo)]
+  zone agrandie M = 12                                               × 1.111 à × 1.163  [CALCUL (bas : cellules ajoutées au niveau de la pire zone)]
+  zone agrandie M = 6                                                × 1.200 à × 1.293  [CALCUL (bas : cellules ajoutées au niveau de la pire zone)]
+  couleur (chrominance 4:2:0)                                        × 1.000 à × 1.500  [CALCUL prudent, NOT RUN (haut : sans perte de contraste de luminance)]
+  capture 4080 × 3060                                                × 0.870 à × 1.070  [MESURE contradictoire (R0) + CALCUL]
+
+Empilement (CALCUL ; gains supposés indépendants ; information en Kio/s ; utile = η × information avec η de 0.749 (F-r3, code 3) à 0.827 (F-r4, code 5), rendements MESURÉS en binaire LDPC ; Mo/s décimaux) :
+  Mesuré F-r3 (produit, code 3, 19.978 états/s ; utile MESURE)   information [  2329 ;   2329] ; utile [  1745 ;   1745] Kio/s = [1.79 ; 1.79] Mo/s
+  Mesuré F-r4 (produit, code 5, 19.989 états/s ; utile MESURE)   information [  2408 ;   2408] ; utile [  1990 ;   1990] Kio/s = [2.04 ; 2.04] Mo/s
+  A. binaire, tenue 6, M = 20, égaliseur (GMI F-r3 0,944)        information [  2541 ;   2541] ; utile [  1904 ;   2101] Kio/s = [1.95 ; 2.15] Mo/s
+  Borne binaire 20 états/s, une observation par état (1 bit)     information [  2692 ;   2692] ; utile [  2017 ;   2225] Kio/s = [2.07 ; 2.28] Mo/s
+  B. A + tenue 4, mélanges traités (bas : pire phase)            information [  2859 ;   3767] ; utile [  2142 ;   3114] Kio/s = [2.19 ; 3.19] Mo/s
+  C. B + zone M = 12                                             information [  3176 ;   4381] ; utile [  2380 ;   3621] Kio/s = [2.44 ; 3.71] Mo/s
+  Borne binaire 30 états/s, M = 6, une observation par état      information [  5219 ;   5219] ; utile [  3911 ;   4314] Kio/s = [4.01 ; 4.42] Mo/s
+  D. C + PAM4 à 2 px, égaliseur linéaire                         information [  3176 ;   5761] ; utile [  2380 ;   4762] Kio/s = [2.44 ; 4.88] Mo/s
+  D-borne. C + PAM4, borne à voisines connues (non réalisée)     information [  4850 ;   7250] ; utile [  3635 ;   5993] Kio/s = [3.72 ; 6.14] Mo/s
+  E. D + couleur (NOT RUN)                                       information [  3176 ;   8642] ; utile [  2380 ;   7143] Kio/s = [2.44 ; 7.31] Mo/s
+  3 Mo/s = 2930 Kio/s utiles, soit une information de 3544 (η 0.827) à 3909 (η 0.749) Kio/s
+  5 Mo/s = 4883 Kio/s utiles, soit une information de 5907 (η 0.827) à 6516 (η 0.749) Kio/s

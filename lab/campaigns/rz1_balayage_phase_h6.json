@@ -1,0 +1,12 @@
+{
+  "format": "vqlab-campaign-1",
+  "name": "rz1-balayage-phase-h6",
+  "seed": 2026120406,
+  "notes": "RZ-1 (RESONANCE.md §6) : écran A 3200×2000 à 120 Hz, tenue 6 (50 ms par état, comme les voies P0 de l'essai 2). Caméra en mode manuel avec frame_duration_ns=33400000 (29,94 i/s) : la phase glisse de 0,067 ms par image et balaye la période de phase en ≈ 250 images (8,3 s) ; chaque condition dure 8,5 s (un balayage), filmer ≥ 3 tours par pose E ∈ {2, 5, 10, 15, 20, 25} ms. L'échelon mesure la pureté par rangée, P0 et le binaire les pertes de démodulation en fonction de la phase.",
+  "display": {"width": 3200, "height": 2000, "refresh_hz": 120.0},
+  "conditions": [
+    {"label": "echelon-h6", "modulation": "temporal_step", "cell_px": 16, "hold": 6, "duration_s": 8.5},
+    {"label": "p0-c2-h6", "modulation": "haar_p0", "cell_px": 2, "hold": 6, "duration_s": 8.5, "levels": 8, "level_space": "linear"},
+    {"label": "bin-c4-h6", "modulation": "binary", "cell_px": 4, "hold": 6, "duration_s": 8.5}
+  ]
+}

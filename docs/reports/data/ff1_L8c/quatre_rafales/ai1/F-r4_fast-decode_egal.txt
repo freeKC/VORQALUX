@@ -1,0 +1,21 @@
+fast-decode : PASS — fichier reconstruit, SHA-256 identique
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8)
+jeu : ~/vorqalux-lab/data/seanceB-20261204/F-r4/s1_F-r4_150245 (3840 × 2160, frame_count 932) ; lignes 932, illisibles 0, hors plage 0, images décodées 932, dropped_before cumulé 0
+images : 932 verrouillées, 932 avec bandeau lu (700 avec les deux), 232 bandeaux refusés, 932 avec observations ; époques 1, états abandonnés 0
+format : 3200 × 2000, M = 20, c = 2 px, code 5 ; étiquette a8a5f999e684fe0e ; 426 symboles de données par état
+états : 621 décodés (0 en mode mire), compteurs 1216332781 → 1216333401, 0 jamais décodés dans l'intervalle, 1.50 images par état
+blocs : 37881 décodés / 37881 affichés dans les états décodés (pertes 0.0000 %) ; avec les états jamais décodés : pertes 0.0000 %
+  code 5 : 621 états, 37881 / 37881 blocs, non convergés 0, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 2.36 (max 9)
+ingestion : 17751 blocs, 291 manifestes (0 refusés), 123966 symboles (122771 stockés, 426 tampon, 0 doublons, 769 chunk déjà vérifié), refus 0 ; autres manifestes 0
+session retenue par : --expect-sha256 ; horodatages remplacés 0, images sautées (luma_offset aberrant) 0
+fichier : 31457280 octets, 120 / 120 chunks vérifiés
+temps capteur : première image utile → complet 14.600 s ; première image → complet 14.600 s
+débit UTILE de fichier : 2104.1 Kio/s (depuis la première image : 2104.1) ; symboles neufs en régime établi 2130.0 Kio/s
+cadence mesurée 19.978 états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) 1930.4 Kio/s ; brut 2127.7 Kio/s
+fichier reconstruit : ~/vorqalux-lab/L8c/out/F-r4_fast-decode_egal/store/sessions/a8a5f999e684fe0e8c5b479d40dc1360ab19d2b10f82aadb2c1b6daf11ee2dcb/final/f30m.bin
+SHA-256 relu 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a ; manifeste 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a ; attendu 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a ; concordance manifeste OUI ; attendu OUI
+calcul (ce PC, 8 fils, durées murales, machine éventuellement chargée) : front 47.1 ms/image (p95 52.4, max 69.9) ; push 64.7 ms/image ; LDPC 7.7 ms/état (p95 9.3) soit 129.9 états/s ; étalonnage+π⁻¹ 13.5 ms/état ; ingestion 12.55 ms/état ; lecture 1.2 ms/image ; 13.45 images/s ; 69.3 s
+  front par étape (moyennes, ms) : marqueurs 28.81, bandeaux 0.13, règles 2.60, recalage 8.04, échantillonnage 4.86, égalisation 2.67
+mémoire : pic résident du processus 106.8 Mio ; pic estimé par vq-rx 3.0 Mio
+pièces : ~/vorqalux-lab/L8c/out/F-r4_fast-decode_egal/rapport

@@ -1,0 +1,63 @@
+# ff1-labreplay ff1-edge : analyse spatiale référencée (REJEU hors ligne)
+capture 3840×2160 ; images traitées 932 (plage (0, 18446744073709551615), une sur 1) ; homographie recalculée identique à celle du produit 932, différente 0, absente 0
+grille 1400×800 cellules de 2 px (origine écran 200, 200), 1102500 cellules de données ; zones fines 32×20 ; zones de recalage 16×10 ; décalages essayés 81 (±1 px écran, pas 0.25)
+états évalués 621, écartés 0 ; observations mesurées 932 (dont recherche de décalage 0), image sortie de l'anneau 0 ; états rééchantillonnés pour les variantes « recale » 0
+reproduction de l'échantillonnage et de l'égalisation du produit : 0 cellules différentes sur 837388650 (erreur dure produit 0.04282, reproduction 0.04282)
+rejeu en coset par étalonnage (code : perdus / blocs) :
+  produit                code 3 : 0 / 36639 (0.0000 %), GMI 0.8662
+  produit                code 4 : 257 / 40986 (0.6270 %), GMI NaN
+  produit                code 5 : 2822 / 37881 (7.4496 %), GMI NaN
+  produit                code 6 : 5708 / 34155 (16.7120 %), GMI NaN
+  isi-aveugle+produit    code 3 : 0 / 36639 (0.0000 %), GMI 0.9441
+  isi-aveugle+produit    code 4 : 0 / 40986 (0.0000 %), GMI NaN
+  isi-aveugle+produit    code 5 : 1 / 37881 (0.0026 %), GMI NaN
+  isi-aveugle+produit    code 6 : 123 / 34155 (0.3601 %), GMI NaN
+  isi-produit+produit    code 3 : 0 / 36639 (0.0000 %), GMI 0.9441
+  isi-produit+produit    code 4 : 0 / 40986 (0.0000 %), GMI NaN
+  isi-produit+produit    code 5 : 1 / 37881 (0.0026 %), GMI NaN
+  isi-produit+produit    code 6 : 123 / 34155 (0.3601 %), GMI NaN
+  isi-produit:f32+produit code 3 : 0 / 36639 (0.0000 %), GMI 0.9441
+  isi-produit:f32+produit code 4 : 0 / 40986 (0.0000 %), GMI NaN
+  isi-produit:f32+produit code 5 : 1 / 37881 (0.0026 %), GMI NaN
+  isi-produit:f32+produit code 6 : 123 / 34155 (0.3601 %), GMI NaN
+  isi-produit:k2+produit code 3 : 0 / 36639 (0.0000 %), GMI 0.9442
+  isi-produit:k2+produit code 4 : 1 / 40986 (0.0024 %), GMI NaN
+  isi-produit:k2+produit code 5 : 2 / 37881 (0.0053 %), GMI NaN
+  isi-produit:k2+produit code 6 : 158 / 34155 (0.4626 %), GMI NaN
+  isi-produit:k4+produit code 3 : 0 / 36639 (0.0000 %), GMI 0.9442
+  isi-produit:k4+produit code 4 : 1 / 40986 (0.0024 %), GMI NaN
+  isi-produit:k4+produit code 5 : 2 / 37881 (0.0053 %), GMI NaN
+  isi-produit:k4+produit code 6 : 158 / 34155 (0.4626 %), GMI NaN
+  isi-produit:z1x1+produit code 3 : 0 / 36639 (0.0000 %), GMI 0.9369
+  isi-produit:z1x1+produit code 4 : 0 / 40986 (0.0000 %), GMI NaN
+  isi-produit:z1x1+produit code 5 : 43 / 37881 (0.1135 %), GMI NaN
+  isi-produit:z1x1+produit code 6 : 338 / 34155 (0.9896 %), GMI NaN
+  isi-produit:f32:k2+produit code 3 : 0 / 36639 (0.0000 %), GMI 0.9442
+  isi-produit:f32:k2+produit code 4 : 1 / 40986 (0.0024 %), GMI NaN
+  isi-produit:f32:k2+produit code 5 : 2 / 37881 (0.0053 %), GMI NaN
+  isi-produit:f32:k2+produit code 6 : 158 / 34155 (0.4626 %), GMI NaN
+  isi-produit+produit    code 3 : égaliseur du produit contre prototype : 0 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit+produit    code 4 : égaliseur du produit contre prototype : 0 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit+produit    code 5 : égaliseur du produit contre prototype : 0 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit+produit    code 6 : égaliseur du produit contre prototype : 0 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:f32+produit code 3 : égaliseur du produit contre prototype (réglages différents) : 479105532 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:f32+produit code 4 : égaliseur du produit contre prototype (réglages différents) : 479112996 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:f32+produit code 5 : égaliseur du produit contre prototype (réglages différents) : 479379728 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:f32+produit code 6 : égaliseur du produit contre prototype (réglages différents) : 478947903 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:k2+produit code 3 : égaliseur du produit contre prototype (réglages différents) : 692400912 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:k2+produit code 4 : égaliseur du produit contre prototype (réglages différents) : 692400821 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:k2+produit code 5 : égaliseur du produit contre prototype (réglages différents) : 692401153 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:k2+produit code 6 : égaliseur du produit contre prototype (réglages différents) : 692400743 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:k4+produit code 3 : égaliseur du produit contre prototype (réglages différents) : 692401487 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:k4+produit code 4 : égaliseur du produit contre prototype (réglages différents) : 692401290 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:k4+produit code 5 : égaliseur du produit contre prototype (réglages différents) : 692401624 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:k4+produit code 6 : égaliseur du produit contre prototype (réglages différents) : 692401277 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:z1x1+produit code 3 : égaliseur du produit contre prototype (réglages différents) : 693516312 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:z1x1+produit code 4 : égaliseur du produit contre prototype (réglages différents) : 693516325 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:z1x1+produit code 5 : égaliseur du produit contre prototype (réglages différents) : 693516306 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:z1x1+produit code 6 : égaliseur du produit contre prototype (réglages différents) : 693516326 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:f32:k2+produit code 3 : égaliseur du produit contre prototype (réglages différents) : 693168431 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:f32:k2+produit code 4 : égaliseur du produit contre prototype (réglages différents) : 693170303 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:f32:k2+produit code 5 : égaliseur du produit contre prototype (réglages différents) : 693172236 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+  isi-produit:f32:k2+produit code 6 : égaliseur du produit contre prototype (réglages différents) : 693166295 valeurs souples différentes (bits) sur 695520000 ; états écartés de la fenêtre 0
+durée 479.9 s ; fils rayon 8

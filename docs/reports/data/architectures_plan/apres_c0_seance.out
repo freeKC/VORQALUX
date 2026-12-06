@@ -1,0 +1,67 @@
+# Séance G à la main : volumes, groupes, durée de présence (CALCUL)
+
+## 1. Conduite mesurée de C0
+- 11 prises, 20.75 Gio, de 18:01:10 à 19:07:00 (65.8 min) ; captures 3.3 min ; rapatriements aux débits mesurés 21.7 min ; conduite 40.8 min, soit 3.71 min par prise (modèle A)
+- débits de rapatriement de C0 : 9.0 à 20.6 Mio/s ; prises ≥ 1 Gio : 13.6 à 20.3 ; A-m6 (0,32 Gio) : 10.3
+- modèle B (information) : intervalles entre débuts de prises successives d'un même groupe, moins la capture :
+    8 intervalles : 20 à 44 s hors capture (médiane 25 s)
+    groupe 1 (A-reglage-cadrage-180110, A-m1, A-m5, A-m3, A-m6, A-d3, A-d6) : transition vers la suite 29.4 min, dont rapatriement 7.2 min, reste 22.2 min
+    groupe 2 (F-r6) : transition vers la suite 19.7 min, dont rapatriement 6.4 min, reste 13.3 min
+    groupe 3 (F-t3, F-z3, F-z3b) : transition vers la suite 9.9 min, dont rapatriement 8.1 min, reste 1.8 min
+
+## 2. Prises
+etape,emission,recepteur,taille,secondes,images,gib,rapatriement_min,priorite,groupe,description
+GC-E4,G-C,E4,1280x720,58,1742,1.50,1.3-1.9,1,1,"720p de près, première prise (porte d'interprétation de E4 à E6)"
+GC-E1,G-C,E1,3840x2160,17,512,3.96,3.3-5.0,1,1,"4K de près"
+GC-E3,G-C,E3,1920x1080,58,1742,3.36,2.8-4.2,1,2,"1080p de près"
+GC-E5',G-C,E5',640x360,58,1742,0.37,0.6-0.6,2,2,"640 × 360 de près (outil : taille à admettre)"
+GC-E5,G-C,E5,1280x720,58,1742,1.50,1.3-1.9,2,2,"720p à double distance"
+GC-E2,G-C,E2,2560x1440,20,602,2.07,1.7-2.6,2,3,"1440p de près"
+GC-E6,G-C,E6,640x360,20,602,0.13,0.2-0.2,3,3,"640 × 360 à double distance (point négatif prédit)"
+GA-E1,G-A,E1,3840x2160,13,392,3.03,2.5-3.8,1,4,"4K de près"
+GA-E3,G-A,E3,1920x1080,54,1622,3.13,2.6-3.9,1,4,"1080p de près"
+GA-E4,G-A,E4,1280x720,20,602,0.52,0.9-0.9,3,4,"720p de près (point négatif prédit)"
+GA-E1b,G-A bis,E1,3840x2160,13,392,3.03,2.5-3.8,3,5,"réplication : nouvelle émission"
+GA-E3b,G-A bis,E3,1920x1080,54,1622,3.13,2.6-3.9,3,5,"réplication : nouvelle émission"
+GT-r3,FF1 code 3,E1,3840x2160,13,392,3.03,2.5-3.8,3,6,"témoin de contrôle"
+GT-t0,FF1 code 0,E3,1920x1080,20,602,1.16,1.0-1.5,3,6,"témoin de contrôle"
+GC-E1b,G-C bis,E1,3840x2160,17,512,3.96,3.3-5.0,3,7,"réplication : nouvelle émission"
+GC-E3b,G-C bis,E3,1920x1080,58,1742,3.36,2.8-4.2,3,7,"réplication : nouvelle émission"
+GC-E4b,G-C bis,E4,1280x720,58,1742,1.50,1.3-1.9,3,8,"réplication : nouvelle émission"
+
+## 3. Groupes (≤ 7,90 Gio)
+- groupe 1 (GC-E4, GC-E1) : 5.45 Gio
+- groupe 2 (GC-E3, GC-E5', GC-E5) : 5.23 Gio
+- groupe 3 (GC-E2, GC-E6) : 2.20 Gio
+- groupe 4 (GA-E1, GA-E3, GA-E4) : 6.68 Gio
+- groupe 5 (GA-E1b, GA-E3b) : 6.16 Gio
+- groupe 6 (GT-r3, GT-t0) : 4.19 Gio
+- groupe 7 (GC-E1b, GC-E3b) : 7.32 Gio
+- groupe 8 (GC-E4b) : 1.50 Gio
+
+## 4. Durée de présence par priorité cumulée (modèle A : conduite de C0 par prise)
+- priorité ≤ 1 : 5 prises, 14.97 Gio ; captures 3.3 min ; conduite 18.5 min ; rapatriement 12.6 à 18.8 min ; total 34.5 à 40.7 min
+- priorité ≤ 2 : 8 prises, 18.91 Gio ; captures 5.6 min ; conduite 29.7 min ; rapatriement 16.2 à 23.9 min ; total 51.5 à 59.1 min
+- priorité ≤ 3 : 17 prises, 38.72 Gio ; captures 10.2 min ; conduite 63.0 min ; rapatriement 33.4 à 49.0 min ; total 106.5 à 122.2 min
+
+Ajout prise par prise dans l'ordre de priorité puis de déroulé, jusqu'à 60 min (borne haute du modèle A) :
+- GC-E6 ne tient plus (borne haute 63.4 min)
+- GA-E4 ne tient plus (borne haute 64.0 min)
+- GA-E1b ne tient plus (borne haute 66.9 min)
+- GA-E3b ne tient plus (borne haute 67.7 min)
+- GT-r3 ne tient plus (borne haute 66.9 min)
+- GT-t0 ne tient plus (borne haute 64.6 min)
+- GC-E1b ne tient plus (borne haute 68.1 min)
+- GC-E3b ne tient plus (borne haute 68.0 min)
+- GC-E4b ne tient plus (borne haute 65.7 min)
+- tenues : GC-E4, GC-E1, GC-E3, GA-E1, GA-E3, GC-E5', GC-E5, GC-E2 ; 51.5 à 59.1 min
+
+Modèle de l'ancien plan (information) : 1 min de conduite par prise :
+- priorité ≤ 1 : 20.9 à 27.1 min
+- priorité ≤ 2 : 29.8 à 37.5 min
+- priorité ≤ 3 : 60.5 à 76.2 min
+
+## 5. Place sur D: et déchargement après la séance (3,0 à 3,7 Mio/s, MESURE de C0)
+- priorité ≤ 1 : 14.97 Gio filmés ; place exigée 16.97 Gio ; déchargement 69 à 85 min
+- priorité ≤ 2 : 18.91 Gio filmés ; place exigée 20.91 Gio ; déchargement 87 à 108 min
+- priorité ≤ 3 : 38.72 Gio filmés ; place exigée 40.72 Gio ; déchargement 179 à 220 min

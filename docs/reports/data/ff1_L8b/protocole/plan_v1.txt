@@ -1,0 +1,12 @@
+v1c_instrP_1 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2 --pin p-cores
+v1c_v1P_1 D:/dev/VORQALUX/work/ff1/L8b/bin_v1/vorqalux.exe 1 2 --pin p-cores
+v1c_v1none_1 D:/dev/VORQALUX/work/ff1/L8b/bin_v1/vorqalux.exe 1 2
+v1c_v1qos_1 D:/dev/VORQALUX/work/ff1/L8b/bin_v1/vorqalux.exe 1 2 --high-qos
+v1c_instrP_2 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2 --pin p-cores
+v1c_v1P_2 D:/dev/VORQALUX/work/ff1/L8b/bin_v1/vorqalux.exe 1 2 --pin p-cores
+v1c_v1none_2 D:/dev/VORQALUX/work/ff1/L8b/bin_v1/vorqalux.exe 1 2
+v1c_v1qos_2 D:/dev/VORQALUX/work/ff1/L8b/bin_v1/vorqalux.exe 1 2 --high-qos
+v1c_instrP_3 D:/dev/VORQALUX/work/ff1/L8b/bin_instr/vorqalux.exe 1 2 --pin p-cores
+v1c_v1P_3 D:/dev/VORQALUX/work/ff1/L8b/bin_v1/vorqalux.exe 1 2 --pin p-cores
+v1c_v1none_3 D:/dev/VORQALUX/work/ff1/L8b/bin_v1/vorqalux.exe 1 2
+v1c_v1qos_3 D:/dev/VORQALUX/work/ff1/L8b/bin_v1/vorqalux.exe 1 2 --high-qos

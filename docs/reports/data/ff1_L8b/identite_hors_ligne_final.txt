@@ -1,0 +1,20 @@
+Identité HORS LIGNE (fast-decode sans --realtime, 32 fils, F-r3 complète, 932 images), 2026-12-04 23 h 19 :
+bin_avant (11b7884, SHA-256 c082687e3a8b1d26…) contre bin_corr (code FINAL du lot L8b après corrections,
+SHA-256 37a3b53ffa2a92424e8d45d14be4d5c67a4560784c0d1f168dcbf0da5f796dae). Script : protocole/identite_hl.py.
+
+codes.csv identique octet pour octet : True ; SHA-256 fdac02071c8dcef6 fdac02071c8dcef6
+etats.csv : 621 / 621 lignes ; colonnes comparées (hors durées) : 22 ; colonnes différentes : aucune
+images.csv : 932 / 932 lignes ; colonnes comparées (hors durées) : 19 ; colonnes différentes : aucune
+bin_avant : statut PASS, SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, blocs 36639 / 36639
+bin_corr : statut PASS, SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, blocs 36639 / 36639
+
+Variante de compilation (2026-12-05 1 h 05) : `cargo build --release -p vorqalux -p vorqalux-tx` (unification des
+fonctionnalités des dépendances entre les deux paquets) donne un autre binaire, SHA-256
+b9bc7eeb47fbca3ae8e56be7cdf2eab9fa0add59453eeab8c4b8c580a3053499 ; `-p vorqalux` seul redonne 37a3b53f… (binaire mesuré).
+Identité hors ligne du binaire unifié contre bin_avant :
+
+codes.csv identique octet pour octet : True ; SHA-256 fdac02071c8dcef6 fdac02071c8dcef6
+etats.csv : 621 / 621 lignes ; colonnes comparées (hors durées) : 22 ; colonnes différentes : aucune
+images.csv : 932 / 932 lignes ; colonnes comparées (hors durées) : 19 ; colonnes différentes : aucune
+bin_avant : statut PASS, SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, blocs 36639 / 36639
+bin_unifie : statut PASS, SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, blocs 36639 / 36639

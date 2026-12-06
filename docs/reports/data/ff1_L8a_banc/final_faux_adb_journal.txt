@@ -1,0 +1,158 @@
+== banc FF1 sur l'appareil (20261204-161819) : sorties D:/dev/VORQALUX/work/ff1/L8a/corrections/fake/out_complet ==
+préparation à jour (sources dd9dc04da46336d9)
+à pousser : 208 Mio (binaire + extrait)
+appareil : 1 (numéro de série masqué), ABI arm64-v8a, /data/local/tmp : 96679 Mio libres
+D:/dev/VORQALUX/work/ff1/L8a/banc/prep/bin/vq_fast_bench: 1 file pushed (FAUX adb)
+D:/dev/VORQALUX/work/ff1/L8a/banc/prep/extrait/meta.json: 1 file pushed (FAUX adb)
+D:/dev/VORQALUX/work/ff1/L8a/banc/prep/extrait/frames.jsonl: 1 file pushed (FAUX adb)
+D:/dev/VORQALUX/work/ff1/L8a/banc/prep/extrait/luma.raw: 1 file pushed (FAUX adb)
+envoi : 2 s
+-- info
+vq_fast_bench 0.1.0 (x86_64-windows), sources dd9dc04da46336d9, configuration a3dfbc1aba076ecf
+32 fils logiques ; épinglage non disponible (Windows)
+  classe c0 : cœurs [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31], - kHz max, capacité -, CPU part -
+cœurs permis au processus : None
+température max processeur : None °C
+   (0 s)
+classes de cœurs : c0 
+-- realtime ×1 sans épinglage
+realtime ×1 pendant 15.0 s (17.31 tours de 26 images) ; fils front 2, étalonnage 1, LDPC 2 ; suivi true ; recalage une image sur 2 ; amorçage 76 ms
+images : 450 soumises, 450 acceptées dont 0 retirées (prédites couvertes), 0 refusées, 0 pertes consécutives ; 450 traitées
+états : 260 clos, 260 décodés ; abandonnés : époque 34 (jointures des tours), avant étalonnage 0, avant LDPC 0 ; jamais vus 0 ; LDPC plafonné 0
+temps réel : TENU (0 état(s) perdu(s)) ; blocs 15340 / 15340 (0.000 % perdus, états perdus compris)
+  copie de l'image   p50     0.92 ms  p95     2.08 ms  max     3.93 ms
+  attente d'entrée   p50     0.08 ms  p95    16.69 ms  max    39.55 ms
+  front              p50    39.62 ms  p95   101.72 ms  max   138.69 ms
+  étalonnage         p50    14.17 ms  p95    21.33 ms  max    28.41 ms
+  LDPC               p50    20.24 ms  p95    34.50 ms  max    40.68 ms
+  total par état     p50    78.08 ms  p95   126.15 ms  max   155.13 ms
+fils occupés (équivalent) : 2.08 ; vq-ff1-front-0 0.73, vq-ff1-front-1 0.72, vq-ff1-etalonnage 0.26, vq-ff1-ldpc-0 0.19, vq-ff1-ldpc-1 0.18
+épinglage : 0 échec(s) ; retard de soumission p95 0.61 ms
+   (16 s)
+-- realtime ×1, 3 fils de front
+realtime ×1 pendant 15.0 s (17.31 tours de 26 images) ; fils front 3, étalonnage 1, LDPC 2 ; suivi true ; recalage une image sur 2 ; amorçage 70 ms
+images : 450 soumises, 450 acceptées dont 0 retirées (prédites couvertes), 0 refusées, 0 pertes consécutives ; 450 traitées
+états : 260 clos, 260 décodés ; abandonnés : époque 34 (jointures des tours), avant étalonnage 0, avant LDPC 0 ; jamais vus 0 ; LDPC plafonné 0
+temps réel : TENU (0 état(s) perdu(s)) ; blocs 15340 / 15340 (0.000 % perdus, états perdus compris)
+  copie de l'image   p50     0.74 ms  p95     1.43 ms  max     4.55 ms
+  attente d'entrée   p50     0.07 ms  p95     0.12 ms  max     1.24 ms
+  front              p50    29.49 ms  p95    89.08 ms  max   117.89 ms
+  étalonnage         p50    11.76 ms  p95    18.59 ms  max    20.48 ms
+  LDPC               p50    16.14 ms  p95    27.09 ms  max    38.58 ms
+  total par état     p50    58.56 ms  p95    99.72 ms  max   125.47 ms
+fils occupés (équivalent) : 1.78 ; vq-ff1-front-0 0.44, vq-ff1-front-1 0.40, vq-ff1-front-2 0.40, vq-ff1-etalonnage 0.23, vq-ff1-ldpc-0 0.17, vq-ff1-ldpc-1 0.14
+épinglage : 0 échec(s) ; retard de soumission p95 0.61 ms
+   (15 s)
+-- stages c0
+== Réglage suivi_n2 (marqueurs suivi, recalage une image sur 2) ==
+Par image (ms, hors amorçage et réamorçage ; 52 images mesurées dont 2 d'amorçage, 0 de réamorçage ; 50 suivies) :
+  marqueurs (détection/suivi + homographie)  p50    1.525  p95    3.576  max    3.726  (moy.    1.764, n = 50)
+  bandeaux                                   p50    0.075  p95    0.143  max    0.205  (moy.    0.085, n = 50)
+  règles                                     p50    3.206  p95    5.664  max    5.771  (moy.    3.506, n = 50)
+  recalage                                   p50    0.001  p95   35.984  max   38.985  (moy.   13.562, n = 50)
+  échantillonnage                            p50   14.370  p95   19.666  max   24.808  (moy.   12.850, n = 50)
+  égalisation                                p50    5.178  p95    6.834  max    9.434  (moy.    4.724, n = 50)
+  front, images à 1 état(s) observé(s)       p50   25.436  p95   69.205  max   71.700  (moy.   36.491, n = 50)
+  front (somme des six)                      p50   25.436  p95   69.205  max   71.700  (moy.   36.491, n = 50)
+  assemblage et divers (par différence)      p50    3.999  p95    6.762  max    8.537  (moy.    3.230, n = 50)
+  push_frame complet                         p50   57.314  p95   70.126  max   72.780  (moy.   55.589, n = 50)
+  amorçage (image qui amorce)                p50   33.813  p95   34.642  max   34.642  (moy.   34.228, n = 2)
+  réamorçage (tentatives)                    -
+  lecture du plan (hors chaîne)              p50    0.000  p95    0.000  max    0.012  (moy.    0.000, n = 52)
+Par état (34 états décodés) :
+  étalonnage                                 p50    7.025  p95   10.138  max   10.387  (moy.    7.471, n = 34)
+  π⁻¹ et débrouillage                        p50    0.812  p95    1.683  max    1.797  (moy.    0.943, n = 34)
+  LDPC (lots de 16, un fil)                  p50   16.083  p95   26.672  max   27.352  (moy.   18.080, n = 34)
+  itérations moyennes par bloc               p50    3.153  p95    4.525  max    4.525  (moy.    3.356, n = 34)
+  itérations max d'un bloc                   p50    4.000  p95    6.000  max    6.000  (moy.    4.471, n = 34)
+  images par état                            p50    2.000  p95    2.000  max    2.000  (moy.    1.529, n = 34)
+Charge (CALCUL, moyennes de ce banc, cœurs de cette classe) à 30 images/s : 15 états/s → 1.589 cœur(s) ; 20 états/s → 1.721 cœur(s)
+Décodage : 17 états, 1003 / 1003 blocs ; empreinte_decodage 5062269c0c5cacaf ; empreinte_blocs cb677edb1eb83343 ; empreinte_etats e1b53c5f246ea2c8 ; identiques sur 2 répétition(s) × 1 copie(s) : oui
+== Côte à côte (ms : moyenne (p50)) ==
+                                                    complet               suivi_n2
+  marqueurs                                   21.41 (19.95)            1.76 (1.53)
+  bandeaux                                      0.08 (0.07)            0.08 (0.08)
+  regles                                        3.46 (3.22)            3.51 (3.21)
+  recalage                                    29.14 (33.53)           13.56 (0.00)
+  echantillonnage                             13.05 (14.59)          12.85 (14.37)
+  egalisation                                   4.86 (5.30)            4.72 (5.18)
+  front (somme des six)                       72.00 (76.15)          36.49 (25.44)
+  push_frame                                  90.96 (81.86)          55.59 (57.31)
+  étalonnage par état                           7.34 (7.01)            7.47 (7.03)
+  LDPC par état                               17.49 (16.21)          18.08 (16.08)
+  cœurs à 30 i/s, 15 états/s                           2.64                   1.59
+  blocs décodés / affichés                      1003 / 1003            1003 / 1003
+  empreinte_decodage                       5062269c0c5cacaf       5062269c0c5cacaf
+Épinglage : non demandé (ou impossible sur cette plateforme) ; échecs 0 ; images vues sur un autre cœur 0 ; effectif
+   (8 s)
+-- ldpc c0
+avertissement : --affinity c0 ignorée (épinglage non disponible sur cette plateforme)
+code  point     σ        fils  plafond  Mbit/s codés (agrégé, médiane)  par fil  états/s équiv.  itér. moy.  BLER     empreinte
+   0  seuil    1.1163     1       50       16.81 (min 16.81, max 17.06)          16.81           15.49       20.25  0.0000   9b982ffa8e284b64
+   0  seuil    1.1163     2       50       32.03 (min 32.03, max 32.37)          16.06           29.50       20.25  0.0000   9b982ffa8e284b64
+   0  +1dB     0.9949     1       50       51.08 (min 51.08, max 51.29)          51.08           47.05        7.97  0.0000   589972ddf2c31022
+   0  +1dB     0.9949     2       50      100.05 (min 100.05, max 101.89)          50.81           92.14        7.97  0.0000   589972ddf2c31022
+   1  seuil    0.8847     1       50       10.05 (min 10.05, max 10.17)          10.05            9.19       21.41  0.0312   a132515b05942308
+   1  seuil    0.8847     2       50       19.22 (min 19.22, max 19.29)           9.73           17.57       21.41  0.0312   a132515b05942308
+   1  +1dB     0.7885     1       50       39.74 (min 39.74, max 40.24)          39.74           36.32        7.38  0.0000   6e7e7d1ce0b9197c
+   1  +1dB     0.7885     2       50       80.18 (min 80.18, max 80.42)          40.11           73.29        7.38  0.0000   6e7e7d1ce0b9197c
+   2  seuil    0.7979     1       50       13.32 (min 13.32, max 13.86)          13.32           12.27       19.16  0.0000   9955c92b58d21248
+   2  seuil    0.7979     2       50       25.90 (min 25.90, max 26.42)          12.87           23.87       19.16  0.0000   9955c92b58d21248
+   2  +1dB     0.7111     1       50       43.67 (min 43.67, max 44.47)          43.67           40.24        6.09  0.0000   b6c85215163daefe
+   2  +1dB     0.7111     2       50       80.57 (min 80.57, max 91.74)          41.11           74.24        6.09  0.0000   b6c85215163daefe
+   3  seuil    0.7101     1       50       13.25 (min 13.25, max 13.41)          13.25           12.09       18.00  0.0000   df427ff81f722145
+   3  seuil    0.7101     2       50       26.47 (min 26.47, max 26.70)          13.25           24.15       18.00  0.0000   df427ff81f722145
+   3  +1dB     0.6329     1       50       48.63 (min 48.63, max 49.33)          48.63           44.37        5.56  0.0000   40fe403847b4983c
+   3  +1dB     0.6329     2       50       89.25 (min 89.25, max 93.41)          44.78           81.44        5.56  0.0000   40fe403847b4983c
+   (2 s)
+-- ingest c0
+avertissement : --affinity c0 ignorée (épinglage non disponible sur cette plateforme)
+Ingestion vq-rx (code 3, 30 Mio, 120 chunks, 387 états produits, 352 ingérés) : 144599 symboles/s, 409.6 états/s sur un fil ; par état p50    0.297  p95    7.078  max  275.754  (moy.    2.441, n = 352) ms ; finalisation 19.2 ms ; SHA-256 identique
+  besoin au rythme réel (CALCUL) : 5295 symboles/s à 15 états/s, 7060 à 20 ; préparation 36 ms, production des états 88 ms
+   (2 s)
+/data/local/tmp/vqbench/out/info.json: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/info.txt: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/ingest_c0.json: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/ingest_c0.txt: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/ldpc_c0.json: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/ldpc_c0.txt: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/realtime_x1.json: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/realtime_x1.txt: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/realtime_x1_f3.json: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/realtime_x1_f3.txt: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/stages_c0.json: 1 file pulled (FAUX adb)
+/data/local/tmp/vqbench/out/stages_c0.txt: 1 file pulled (FAUX adb)
+rapatriés : 12 fichiers
+-- nettoyage du téléphone
+téléphone nettoyé (/data/local/tmp/vqbench supprimé, aucun processus du banc)
+durée de connexion du banc : 51 s (visée ≤ 300 s)
+stages, réglage complet : 17 états, 1003 / 1003 blocs, empreinte_decodage 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752, empreinte_etats 789095f897192b1fe8a23efdce16deccddb5b2bd4835c8fbb4737ba88bf8f362, empreinte_blocs 34d8e5161c729f5623e1c422b0876d525d13e97154f40ced5ef4c19e3b34ccb0
+stages, réglage suivi_n2 : 17 états, 1003 / 1003 blocs, empreinte_decodage 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752, empreinte_etats e1b53c5f246ea2c8261a3eb28816729764b65dac905659ce29f19568496ad5a1, empreinte_blocs cb677edb1eb8334316c024fb2ed8bca403c8583ad8363d6b7421696365980529
+stable entre répétitions et copies : true
+autre sortie (D:/dev/VORQALUX/work/ff1/L8a/banc/prep/reference_pc/stages_pc.json), réglage complet : empreinte_decodage 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752 contre 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752 : IDENTIQUE (au bit près)
+autre sortie (D:/dev/VORQALUX/work/ff1/L8a/banc/prep/reference_pc/stages_pc.json), réglage suivi_n2 : empreinte_decodage 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752 contre 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752 : IDENTIQUE (au bit près)
+VERDICT : ACCORD
+--- résumé (TEST sur l'appareil, REJEU des images de l'extrait ; sans caméra en marche, adb shell) ---
+realtime x1     ×1.0 : TENU (0 état(s) perdu(s), 0 jamais vus) ; images : 450 soumises, 0 retirées, 0 refusées, 0 pertes consécutives ; front p50 39.6 / p95 101.7 ms ; copie p50 0.9 ms ; total par état p95 126.1 ms ; fils occupés 2.08 ; épinglage effectif
+realtime x1_f3  ×1.0 : TENU (0 état(s) perdu(s), 0 jamais vus) ; images : 450 soumises, 0 retirées, 0 refusées, 0 pertes consécutives ; front p50 29.5 / p95 89.1 ms ; copie p50 0.7 ms ; total par état p95 99.7 ms ; fils occupés 1.78 ; épinglage effectif
+stages c0     complet   coeurs [] (épinglage effectif) : marqueurs p50 20.0 ms ; front moy. 72.0 / p95 100.9 ms ; LDPC/état p50 16.2 ms ; étalonnage p50 7.0 ms ; cœurs à 30 i/s et 15 états/s : 2.644 ; empreinte_decodage 5062269c0c5cacaf
+stages c0     suivi_n2  coeurs [] (épinglage effectif) : marqueurs p50 1.5 ms ; front moy. 36.5 / p95 69.2 ms ; LDPC/état p50 16.1 ms ; étalonnage p50 7.0 ms ; cœurs à 30 i/s et 15 états/s : 1.589 ; empreinte_decodage 5062269c0c5cacaf
+ldpc c0     code 0 seuil  1 fil(s) sur [None], plafond 50 : 16.815 Mbit/s, 15.487 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c0     code 0 seuil  2 fil(s) sur [None, None], plafond 50 : 32.031 Mbit/s, 29.501 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c0     code 0 +1dB   1 fil(s) sur [None], plafond 50 : 51.08 Mbit/s, 47.045 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c0     code 0 +1dB   2 fil(s) sur [None, None], plafond 50 : 100.046 Mbit/s, 92.144 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c0     code 1 seuil  1 fil(s) sur [None], plafond 50 : 10.049 Mbit/s, 9.186 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c0     code 1 seuil  2 fil(s) sur [None, None], plafond 50 : 19.218 Mbit/s, 17.567 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c0     code 1 +1dB   1 fil(s) sur [None], plafond 50 : 39.739 Mbit/s, 36.324 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c0     code 1 +1dB   2 fil(s) sur [None, None], plafond 50 : 80.181 Mbit/s, 73.291 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c0     code 2 seuil  1 fil(s) sur [None], plafond 50 : 13.316 Mbit/s, 12.27 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c0     code 2 seuil  2 fil(s) sur [None, None], plafond 50 : 25.902 Mbit/s, 23.866 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c0     code 2 +1dB   1 fil(s) sur [None], plafond 50 : 43.674 Mbit/s, 40.242 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c0     code 2 +1dB   2 fil(s) sur [None, None], plafond 50 : 80.57 Mbit/s, 74.239 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c0     code 3 seuil  1 fil(s) sur [None], plafond 50 : 13.25 Mbit/s, 12.09 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c0     code 3 seuil  2 fil(s) sur [None, None], plafond 50 : 26.468 Mbit/s, 24.15 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c0     code 3 +1dB   1 fil(s) sur [None], plafond 50 : 48.627 Mbit/s, 44.368 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ldpc c0     code 3 +1dB   2 fil(s) sur [None, None], plafond 50 : 89.252 Mbit/s, 81.436 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ingest c0     : 144599 symboles/s (409.6 états/s), besoin 5295 à 15 états/s ; SHA-256 identique True ; épinglage effectif
+empreintes LDPC différentes du PC : 0 ; non comparées : 0 ; sorties à épinglage non effectif : 0
+banc complet : même décodage que le PC sur toutes les classes et tous les réglages, épinglage effectif

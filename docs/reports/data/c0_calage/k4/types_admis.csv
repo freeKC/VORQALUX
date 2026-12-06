@@ -1,0 +1,71 @@
+capture,mode,selection,variante,code,rendement,gmi,source_gmi,gmi_seuil_R_sur_0.80,R_sur_gmi,admis_R_gmi,marge_gmi_pct,perte_affiches_pct,admis_perte_0.1,marge_perte_points,admis_D2.8,nature
+F-t3,R3,toutes,produit,0,1/3,0.4952,ff1-run (../ff1/captures.csv),0.4167,0.6731,oui,+18.85,0.1444,non,-0.0444,non,MESURE (code affiché) / REJEU coset
+F-t3,R3,toutes,produit,1,1/2,0.4952,ff1-run (../ff1/captures.csv),0.6250,1.0097,non,-20.77,99.9732,non,-99.8732,non,REJEU coset
+F-t3,R3,toutes,produit,2,4/7,0.4952,ff1-run (../ff1/captures.csv),0.7143,1.1539,non,-30.67,100.0000,non,-99.9000,non,REJEU coset
+F-t3,R3,toutes,produit,3,2/3,0.4952,ff1-run (../ff1/captures.csv),0.8333,1.3463,non,-40.58,100.0000,non,-99.9000,non,REJEU coset
+F-t3,R3,toutes,produit,4,3/4,0.4952,ff1-run (../ff1/captures.csv),0.9375,1.5145,non,-47.18,100.0000,non,-99.9000,non,REJEU coset
+F-t3,R3,toutes,produit,5,4/5,0.4952,ff1-run (../ff1/captures.csv),1.0000,1.6155,non,-50.48,100.0000,non,-99.9000,non,REJEU coset
+F-t3,R3,toutes,produit,6,5/6,0.4952,ff1-run (../ff1/captures.csv),1.0417,1.6828,non,-52.46,100.0000,non,-99.9000,non,REJEU coset
+F-t3,R3,toutes,egaliseur,0,1/3,0.7528,ff1-edge (../ff1/captures.csv),0.4167,0.4428,oui,+80.67,0.0000,oui,+0.1000,oui,MESURE (code affiché) / REJEU coset
+F-t3,R3,toutes,egaliseur,1,1/2,0.7528,ff1-edge (../ff1/captures.csv),0.6250,0.6642,oui,+20.45,0.0049,oui,+0.0951,oui,REJEU coset
+F-t3,R3,toutes,egaliseur,2,4/7,0.7528,ff1-edge (../ff1/captures.csv),0.7143,0.7591,oui,+5.39,0.1744,non,-0.0744,non,REJEU coset
+F-t3,R3,toutes,egaliseur,3,2/3,0.7528,ff1-edge (../ff1/captures.csv),0.8333,0.8856,non,-9.66,8.0024,non,-7.9024,non,REJEU coset
+F-t3,R3,toutes,egaliseur,4,3/4,0.7528,ff1-edge (../ff1/captures.csv),0.9375,0.9963,non,-19.70,87.1420,non,-87.0420,non,REJEU coset
+F-t3,R3,toutes,egaliseur,5,4/5,0.7528,ff1-edge (../ff1/captures.csv),1.0000,1.0627,non,-24.72,99.2344,non,-99.1344,non,REJEU coset
+F-t3,R3,toutes,egaliseur,6,5/6,0.7528,ff1-edge (../ff1/captures.csv),1.0417,1.1070,non,-27.73,99.8770,non,-99.7770,non,REJEU coset
+F-r6,R1,toutes,produit,0,1/3,0.7842,ff1-run (../ff1/captures.csv),0.4167,0.4251,oui,+88.21,2.4116,non,-2.3116,non,REJEU coset
+F-r6,R1,toutes,produit,1,1/2,0.7842,ff1-run (../ff1/captures.csv),0.6250,0.6376,oui,+25.47,2.9499,non,-2.8499,non,REJEU coset
+F-r6,R1,toutes,produit,2,4/7,0.7842,ff1-run (../ff1/captures.csv),0.7143,0.7287,oui,+9.79,3.0547,non,-2.9547,non,REJEU coset
+F-r6,R1,toutes,produit,3,2/3,0.7842,ff1-run (../ff1/captures.csv),0.8333,0.8501,non,-5.90,3.0628,non,-2.9628,non,MESURE (code affiché) / REJEU coset
+F-r6,R1,toutes,produit,4,3/4,0.7842,ff1-run (../ff1/captures.csv),0.9375,0.9564,non,-16.35,47.6225,non,-47.5225,non,REJEU coset
+F-r6,R1,toutes,produit,5,4/5,0.7842,ff1-run (../ff1/captures.csv),1.0000,1.0201,non,-21.58,75.0277,non,-74.9277,non,REJEU coset
+F-r6,R1,toutes,produit,6,5/6,0.7842,ff1-run (../ff1/captures.csv),1.0417,1.0627,non,-24.72,99.3072,non,-99.2072,non,REJEU coset
+F-r6,R1,toutes,egaliseur,0,1/3,0.9230,ff1-edge (../ff1/captures.csv),0.4167,0.3611,oui,+121.52,2.4116,non,-2.3116,non,REJEU coset
+F-r6,R1,toutes,egaliseur,1,1/2,0.9230,ff1-edge (../ff1/captures.csv),0.6250,0.5417,oui,+47.68,2.6503,non,-2.5503,non,REJEU coset
+F-r6,R1,toutes,egaliseur,2,4/7,0.9230,ff1-edge (../ff1/captures.csv),0.7143,0.6191,oui,+29.22,2.8939,non,-2.7939,non,REJEU coset
+F-r6,R1,toutes,egaliseur,3,2/3,0.9230,ff1-edge (../ff1/captures.csv),0.8333,0.7223,oui,+10.76,3.0547,non,-2.9547,non,MESURE (code affiché) / REJEU coset
+F-r6,R1,toutes,egaliseur,4,3/4,0.9230,ff1-edge (../ff1/captures.csv),0.9375,0.8126,non,-1.55,3.0547,non,-2.9547,non,REJEU coset
+F-r6,R1,toutes,egaliseur,5,4/5,0.9230,ff1-edge (../ff1/captures.csv),1.0000,0.8667,non,-7.70,3.2207,non,-3.1207,non,REJEU coset
+F-r6,R1,toutes,egaliseur,6,5/6,0.9230,ff1-edge (../ff1/captures.csv),1.0417,0.9029,non,-11.39,3.7504,non,-3.6504,non,REJEU coset
+F-r6,R1,sans_incident,produit,0,1/3,0.7956,"ff1-edge, 2 plages sans l'incident (pieces/)",0.4167,0.4190,oui,+90.94,0.0000,oui,+0.1000,oui,REJEU coset
+F-r6,R1,sans_incident,produit,1,1/2,0.7956,"ff1-edge, 2 plages sans l'incident (pieces/)",0.6250,0.6285,oui,+27.29,0.0025,oui,+0.0975,oui,REJEU coset
+F-r6,R1,sans_incident,produit,2,4/7,0.7956,"ff1-edge, 2 plages sans l'incident (pieces/)",0.7143,0.7183,oui,+11.38,0.0000,oui,+0.1000,oui,REJEU coset
+F-r6,R1,sans_incident,produit,3,2/3,0.7956,"ff1-edge, 2 plages sans l'incident (pieces/)",0.8333,0.8380,non,-4.53,0.0084,oui,+0.0916,non,MESURE (code affiché) / REJEU coset
+F-r6,R1,sans_incident,produit,4,3/4,0.7956,"ff1-edge, 2 plages sans l'incident (pieces/)",0.9375,0.9427,non,-15.14,45.8824,non,-45.7824,non,REJEU coset
+F-r6,R1,sans_incident,produit,5,4/5,0.7956,"ff1-edge, 2 plages sans l'incident (pieces/)",1.0000,1.0056,non,-20.44,74.1980,non,-74.0980,non,REJEU coset
+F-r6,R1,sans_incident,produit,6,5/6,0.7956,"ff1-edge, 2 plages sans l'incident (pieces/)",1.0417,1.0474,non,-23.62,99.2842,non,-99.1842,non,REJEU coset
+F-r6,R1,sans_incident,egaliseur,0,1/3,0.9323,"ff1-edge, 2 plages sans l'incident (pieces/)",0.4167,0.3575,oui,+123.75,0.0000,oui,+0.1000,oui,REJEU coset
+F-r6,R1,sans_incident,egaliseur,1,1/2,0.9323,"ff1-edge, 2 plages sans l'incident (pieces/)",0.6250,0.5363,oui,+49.17,0.0000,oui,+0.1000,oui,REJEU coset
+F-r6,R1,sans_incident,egaliseur,2,4/7,0.9323,"ff1-edge, 2 plages sans l'incident (pieces/)",0.7143,0.6129,oui,+30.52,0.0000,oui,+0.1000,oui,REJEU coset
+F-r6,R1,sans_incident,egaliseur,3,2/3,0.9323,"ff1-edge, 2 plages sans l'incident (pieces/)",0.8333,0.7151,oui,+11.87,0.0000,oui,+0.1000,oui,MESURE (code affiché) / REJEU coset
+F-r6,R1,sans_incident,egaliseur,4,3/4,0.9323,"ff1-edge, 2 plages sans l'incident (pieces/)",0.9375,0.8045,non,-0.56,0.0000,oui,+0.1000,non,REJEU coset
+F-r6,R1,sans_incident,egaliseur,5,4/5,0.9323,"ff1-edge, 2 plages sans l'incident (pieces/)",1.0000,0.8581,non,-6.77,0.1716,non,-0.0716,non,REJEU coset
+F-r6,R1,sans_incident,egaliseur,6,5/6,0.9323,"ff1-edge, 2 plages sans l'incident (pieces/)",1.0417,0.8939,non,-10.50,0.7188,non,-0.6188,non,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,produit,0,1/3,0.4890,ff1-run (../ff1/captures.csv),0.4167,0.6817,oui,+17.36,0.0111,oui,+0.0889,oui,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,produit,1,1/2,0.4890,ff1-run (../ff1/captures.csv),0.6250,1.0225,non,-21.76,100.0000,non,-99.9000,non,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,produit,2,4/7,0.4890,ff1-run (../ff1/captures.csv),0.7143,1.1686,non,-31.54,100.0000,non,-99.9000,non,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,produit,3,2/3,0.4890,ff1-run (../ff1/captures.csv),0.8333,1.3633,non,-41.32,100.0000,non,-99.9000,non,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,produit,4,3/4,0.4890,ff1-run (../ff1/captures.csv),0.9375,1.5337,non,-47.84,100.0000,non,-99.9000,non,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,produit,5,4/5,0.4890,ff1-run (../ff1/captures.csv),1.0000,1.6360,non,-51.10,100.0000,non,-99.9000,non,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,produit,6,5/6,0.4890,ff1-run (../ff1/captures.csv),1.0417,1.7042,non,-53.06,100.0000,non,-99.9000,non,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,egaliseur,0,1/3,0.7696,ff1-edge (../ff1/captures.csv),0.4167,0.4331,oui,+84.70,0.0000,oui,+0.1000,oui,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,egaliseur,1,1/2,0.7696,ff1-edge (../ff1/captures.csv),0.6250,0.6497,oui,+23.14,0.0000,oui,+0.1000,oui,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,egaliseur,2,4/7,0.7696,ff1-edge (../ff1/captures.csv),0.7143,0.7425,oui,+7.74,0.0072,oui,+0.0928,oui,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,egaliseur,3,2/3,0.7696,ff1-edge (../ff1/captures.csv),0.8333,0.8663,non,-7.65,1.1821,non,-1.0821,non,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,egaliseur,4,3/4,0.7696,ff1-edge (../ff1/captures.csv),0.9375,0.9745,non,-17.91,82.8229,non,-82.7229,non,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,egaliseur,5,4/5,0.7696,ff1-edge (../ff1/captures.csv),1.0000,1.0395,non,-23.04,99.9332,non,-99.8332,non,REJEU coset
+F-z3,R3 tenue 8 (information),toutes,egaliseur,6,5/6,0.7696,ff1-edge (../ff1/captures.csv),1.0417,1.0828,non,-26.12,100.0000,non,-99.9000,non,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,produit,0,1/3,0.5013,ff1-run (../ff1/captures.csv),0.4167,0.6649,oui,+20.31,0.0000,oui,+0.1000,oui,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,produit,1,1/2,0.5013,ff1-run (../ff1/captures.csv),0.6250,0.9974,non,-19.79,100.0000,non,-99.9000,non,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,produit,2,4/7,0.5013,ff1-run (../ff1/captures.csv),0.7143,1.1399,non,-29.82,100.0000,non,-99.9000,non,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,produit,3,2/3,0.5013,ff1-run (../ff1/captures.csv),0.8333,1.3299,non,-39.84,100.0000,non,-99.9000,non,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,produit,4,3/4,0.5013,ff1-run (../ff1/captures.csv),0.9375,1.4961,non,-46.53,100.0000,non,-99.9000,non,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,produit,5,4/5,0.5013,ff1-run (../ff1/captures.csv),1.0000,1.5959,non,-49.87,100.0000,non,-99.9000,non,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,produit,6,5/6,0.5013,ff1-run (../ff1/captures.csv),1.0417,1.6623,non,-51.88,100.0000,non,-99.9000,non,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,egaliseur,0,1/3,0.8054,ff1-edge (../ff1/captures.csv),0.4167,0.4139,oui,+93.30,0.0000,oui,+0.1000,oui,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,egaliseur,1,1/2,0.8054,ff1-edge (../ff1/captures.csv),0.6250,0.6208,oui,+28.86,0.0033,oui,+0.0967,oui,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,egaliseur,2,4/7,0.8054,ff1-edge (../ff1/captures.csv),0.7143,0.7095,oui,+12.76,0.0036,oui,+0.0964,oui,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,egaliseur,3,2/3,0.8054,ff1-edge (../ff1/captures.csv),0.8333,0.8277,non,-3.35,0.0764,oui,+0.0236,non,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,egaliseur,4,3/4,0.8054,ff1-edge (../ff1/captures.csv),0.9375,0.9312,non,-14.09,24.4147,non,-24.3147,non,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,egaliseur,5,4/5,0.8054,ff1-edge (../ff1/captures.csv),1.0000,0.9933,non,-19.46,94.3115,non,-94.2115,non,REJEU coset
+F-z3b,R4 tenue 8 (information),toutes,egaliseur,6,5/6,0.8054,ff1-edge (../ff1/captures.csv),1.0417,1.0347,non,-22.68,100.0000,non,-99.9000,non,REJEU coset

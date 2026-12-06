@@ -1,0 +1,23 @@
+{
+ "format": "vqlab-txcheck-1",
+ "nature": "contrôle de banc (horloges PC et téléphone reliées)",
+ "verdict": "NON COUVERT",
+ "raisons": [
+  "l'émetteur s'est arrêté 0.84 s AVANT la fin de la rafale"
+ ],
+ "premiere_presentation_unix": 1796310424.347,
+ "derniere_presentation_unix": 1796310442.22,
+ "premiere_image_unix": 1796310428.085,
+ "fin_derniere_image_unix": 1796310443.06,
+ "avance_s": 3.738,
+ "marge_fin_s": -0.84,
+ "trou_max_ms": 61.7,
+ "incertitude_ms": 85.6,
+ "marge_exigee_s": 0.1,
+ "presentations": 2048,
+ "images": 450,
+ "lead_in_presents": 60,
+ "arret_emetteur": "Échap / arrêt demandé",
+ "rafale_s": 14.975,
+ "part_non_couverte": 0.0618
+}

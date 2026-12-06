@@ -1,0 +1,15 @@
+[   1.5 s] awgn LDPC(2016,504)     seuil 1.2117 (limite 1.5496, écart 2.137 dB) BLER 0.0071, à bruit indépendant 0.0121 (3968 blocs) ; revalidé 1.2056 (écart 2.180) ; 9.44 Mbit/s au seuil, 18.39 Mbit/s facile (un fil)
+[   3.2 s] awgn LDPC(2016,672)     seuil 1.0559 (limite 1.2966, écart 1.784 dB) BLER 0.0081, à bruit indépendant 0.0101 (3968 blocs) ; revalidé 1.0506 (écart 1.828) ; 9.50 Mbit/s au seuil, 18.82 Mbit/s facile (un fil)
+[   5.1 s] awgn LDPC(2016,1008)    seuil 0.8321 (limite 0.9787, écart 1.409 dB) BLER 0.0081, à bruit indépendant 0.0139 (3968 blocs) ; revalidé 0.8238 (écart 1.496) ; 8.38 Mbit/s au seuil, 18.46 Mbit/s facile (un fil)
+[   6.7 s] awgn LDPC(2016,1344)    seuil 0.6694 (limite 0.7666, écart 1.178 dB) BLER 0.0091, à bruit indépendant 0.0101 (3968 blocs) ; revalidé 0.6660 (écart 1.221) ; 9.73 Mbit/s au seuil, 21.57 Mbit/s facile (un fil)
+[   8.1 s] awgn LDPC(2016,1512)    seuil 0.5935 (limite 0.6771, écart 1.145 dB) BLER 0.0081, à bruit indépendant 0.0121 (3968 blocs) ; revalidé 0.5905 (écart 1.188) ; 12.82 Mbit/s au seuil, 27.26 Mbit/s facile (un fil)
+[   9.2 s] awgn LDPC(2016,1680)    seuil 0.5232 (limite 0.5901, écart 1.046 dB) BLER 0.0091, à bruit indépendant 0.0098 (3968 blocs) ; revalidé 0.5232 (écart 1.046) ; 14.56 Mbit/s au seuil, 32.42 Mbit/s facile (un fil)
+[  12.4 s] awgn LDPC(16128,4032)   seuil 1.2635 (limite 1.5496, écart 1.773 dB) BLER 0.0050, à bruit indépendant 0.0050 (800 blocs) ; revalidé 1.2635 (écart 1.773) ; 5.77 Mbit/s au seuil, 12.72 Mbit/s facile (un fil)
+[  15.2 s] awgn LDPC(16128,5376)   seuil 1.1080 (limite 1.2966, écart 1.365 dB) BLER 0.0000, à bruit indépendant 0.0050 (800 blocs) ; revalidé 1.1080 (écart 1.365) ; 5.59 Mbit/s au seuil, 12.94 Mbit/s facile (un fil)
+[  18.8 s] awgn LDPC(16128,8064)   seuil 0.8799 (limite 0.9787, écart 0.924 dB) BLER 0.0050, à bruit indépendant 0.0012 (800 blocs) ; revalidé 0.8799 (écart 0.924) ; 4.14 Mbit/s au seuil, 11.32 Mbit/s facile (un fil)
+[  22.0 s] awgn LDPC(16128,10752)  seuil 0.7087 (limite 0.7666, écart 0.682 dB) BLER 0.0050, à bruit indépendant 0.0038 (800 blocs) ; revalidé 0.7087 (écart 0.682) ; 3.97 Mbit/s au seuil, 13.07 Mbit/s facile (un fil)
+[  24.7 s] awgn LDPC(16128,12096)  seuil 0.6275 (limite 0.6771, écart 0.660 dB) BLER 0.0050, à bruit indépendant 0.0088 (800 blocs) ; revalidé 0.6275 (écart 0.660) ; 5.32 Mbit/s au seuil, 17.05 Mbit/s facile (un fil)
+[  28.0 s] awgn LDPC(16128,13440)  seuil 0.5518 (limite 0.5901, écart 0.583 dB) BLER 0.0050, à bruit indépendant 0.0075 (800 blocs) ; revalidé 0.5518 (écart 0.583) ; 6.21 Mbit/s au seuil, 19.82 Mbit/s facile (un fil)
+[  28.7 s] awgn RS(255,191) dur    seuil 0.4378 (limite 0.6781, écart 3.801 dB) BLER 0.0092, à bruit indépendant 0.0125 (3920 blocs) ; revalidé 0.4356 (écart 3.844) ; 28.66 Mbit/s au seuil, 33.12 Mbit/s facile (un fil)
+SYNTHÉTIQUE : 13 seuils en 28.7 s ; bench.csv, equivalence.csv, bench.json dans /data/local/tmp/cb1
+exit 0

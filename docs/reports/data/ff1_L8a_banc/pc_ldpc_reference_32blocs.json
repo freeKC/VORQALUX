@@ -1,0 +1,318 @@
+{
+  "affinite": {
+    "classe": null,
+    "coeurs": [],
+    "demande": "aucune",
+    "epinglage_possible": false
+  },
+  "budget_s": 600.0,
+  "cible": "x86_64-windows",
+  "commande": "ldpc",
+  "duree_s": 0.6062656,
+  "empreinte_configuration": "433090d0a14e7eaa",
+  "frequences_apres": "non lisible sur cette plateforme",
+  "horodatage_unix_s": 1796382646,
+  "mesures": [
+    {
+      "bler_synthetique": 0.0,
+      "blocs_par_etat_3200x2000_m20": 58,
+      "blocs_par_passe_et_par_fil": 32,
+      "code": 0,
+      "coeurs": [
+        null
+      ],
+      "empreinte": "9b982ffa8e284b642847a9ae5a6246dce698d3d1f3be6b42763d74d7b3b35a8d",
+      "epinglage_echecs": [],
+      "etats_par_s_equivalents_mediane": 15.146,
+      "fils": 1,
+      "iterations_moyennes": 20.25,
+      "k": 6240,
+      "mbit_s_codes_agrege": {
+        "max": 16.445,
+        "min": 16.445,
+        "moyenne": 16.445,
+        "n": 1,
+        "p50": 16.445,
+        "p95": 16.445
+      },
+      "mbit_s_codes_premier_fil": {
+        "max": 16.445,
+        "min": 16.445,
+        "moyenne": 16.445,
+        "n": 1,
+        "p50": 16.445,
+        "p95": 16.445
+      },
+      "n": 18720,
+      "passes": 1,
+      "plafond_iterations": 50,
+      "point": "seuil",
+      "sigma": 1.116281
+    },
+    {
+      "bler_synthetique": 0.0,
+      "blocs_par_etat_3200x2000_m20": 58,
+      "blocs_par_passe_et_par_fil": 32,
+      "code": 0,
+      "coeurs": [
+        null
+      ],
+      "empreinte": "589972ddf2c3102215159cc01298ad70f4463d7e603c9b01aac07c878cabec76",
+      "epinglage_echecs": [],
+      "etats_par_s_equivalents_mediane": 45.867,
+      "fils": 1,
+      "iterations_moyennes": 7.96875,
+      "k": 6240,
+      "mbit_s_codes_agrege": {
+        "max": 49.801,
+        "min": 49.801,
+        "moyenne": 49.801,
+        "n": 1,
+        "p50": 49.801,
+        "p95": 49.801
+      },
+      "mbit_s_codes_premier_fil": {
+        "max": 49.801,
+        "min": 49.801,
+        "moyenne": 49.801,
+        "n": 1,
+        "p50": 49.801,
+        "p95": 49.801
+      },
+      "n": 18720,
+      "passes": 1,
+      "plafond_iterations": 50,
+      "point": "+1dB",
+      "sigma": 0.9948864884708758
+    },
+    {
+      "bler_synthetique": 0.03125,
+      "blocs_par_etat_3200x2000_m20": 66,
+      "blocs_par_passe_et_par_fil": 32,
+      "code": 1,
+      "coeurs": [
+        null
+      ],
+      "empreinte": "a132515b0594230802703651593b661bcb3cc560b1bcac41d70242b6dfdda770",
+      "epinglage_echecs": [],
+      "etats_par_s_equivalents_mediane": 8.977,
+      "fils": 1,
+      "iterations_moyennes": 21.40625,
+      "k": 8288,
+      "mbit_s_codes_agrege": {
+        "max": 9.821,
+        "min": 9.821,
+        "moyenne": 9.821,
+        "n": 1,
+        "p50": 9.821,
+        "p95": 9.821
+      },
+      "mbit_s_codes_premier_fil": {
+        "max": 9.821,
+        "min": 9.821,
+        "moyenne": 9.821,
+        "n": 1,
+        "p50": 9.821,
+        "p95": 9.821
+      },
+      "n": 16576,
+      "passes": 1,
+      "plafond_iterations": 50,
+      "point": "seuil",
+      "sigma": 0.884705
+    },
+    {
+      "bler_synthetique": 0.0,
+      "blocs_par_etat_3200x2000_m20": 66,
+      "blocs_par_passe_et_par_fil": 32,
+      "code": 1,
+      "coeurs": [
+        null
+      ],
+      "empreinte": "6e7e7d1ce0b9197c89cd27fa4d1d9b6609fab6587d42c2aa696cfa6a4542971e",
+      "epinglage_echecs": [],
+      "etats_par_s_equivalents_mediane": 37.584,
+      "fils": 1,
+      "iterations_moyennes": 7.375,
+      "k": 8288,
+      "mbit_s_codes_agrege": {
+        "max": 41.117,
+        "min": 41.117,
+        "moyenne": 41.117,
+        "n": 1,
+        "p50": 41.117,
+        "p95": 41.117
+      },
+      "mbit_s_codes_premier_fil": {
+        "max": 41.117,
+        "min": 41.117,
+        "moyenne": 41.117,
+        "n": 1,
+        "p50": 41.117,
+        "p95": 41.117
+      },
+      "n": 16576,
+      "passes": 1,
+      "plafond_iterations": 50,
+      "point": "+1dB",
+      "sigma": 0.7884941612216154
+    },
+    {
+      "bler_synthetique": 0.0,
+      "blocs_par_etat_3200x2000_m20": 60,
+      "blocs_par_passe_et_par_fil": 32,
+      "code": 2,
+      "coeurs": [
+        null
+      ],
+      "empreinte": "9955c92b58d212483d96fc486cd239d325262f02693aff59ff96fea789a19a7a",
+      "epinglage_echecs": [],
+      "etats_par_s_equivalents_mediane": 11.865,
+      "fils": 1,
+      "iterations_moyennes": 19.15625,
+      "k": 10336,
+      "mbit_s_codes_agrege": {
+        "max": 12.877,
+        "min": 12.877,
+        "moyenne": 12.877,
+        "n": 1,
+        "p50": 12.877,
+        "p95": 12.877
+      },
+      "mbit_s_codes_premier_fil": {
+        "max": 12.877,
+        "min": 12.877,
+        "moyenne": 12.877,
+        "n": 1,
+        "p50": 12.877,
+        "p95": 12.877
+      },
+      "n": 18088,
+      "passes": 1,
+      "plafond_iterations": 50,
+      "point": "seuil",
+      "sigma": 0.79789
+    },
+    {
+      "bler_synthetique": 0.0,
+      "blocs_par_etat_3200x2000_m20": 60,
+      "blocs_par_passe_et_par_fil": 32,
+      "code": 2,
+      "coeurs": [
+        null
+      ],
+      "empreinte": "b6c85215163daefe3e86982628c0ee08659142820735f653c45e062649497b5d",
+      "epinglage_echecs": [],
+      "etats_par_s_equivalents_mediane": 38.787,
+      "fils": 1,
+      "iterations_moyennes": 6.09375,
+      "k": 10336,
+      "mbit_s_codes_agrege": {
+        "max": 42.095,
+        "min": 42.095,
+        "moyenne": 42.095,
+        "n": 1,
+        "p50": 42.095,
+        "p95": 42.095
+      },
+      "mbit_s_codes_premier_fil": {
+        "max": 42.095,
+        "min": 42.095,
+        "moyenne": 42.095,
+        "n": 1,
+        "p50": 42.095,
+        "p95": 42.095
+      },
+      "n": 18088,
+      "passes": 1,
+      "plafond_iterations": 50,
+      "point": "+1dB",
+      "sigma": 0.7111202110275343
+    },
+    {
+      "bler_synthetique": 0.0,
+      "blocs_par_etat_3200x2000_m20": 59,
+      "blocs_par_passe_et_par_fil": 32,
+      "code": 3,
+      "coeurs": [
+        null
+      ],
+      "empreinte": "df427ff81f722145bfbcba7c609d9ea0ccc47d2891a4e34c5a9424904c800d76",
+      "epinglage_echecs": [],
+      "etats_par_s_equivalents_mediane": 11.639,
+      "fils": 1,
+      "iterations_moyennes": 18.0,
+      "k": 12384,
+      "mbit_s_codes_agrege": {
+        "max": 12.756,
+        "min": 12.756,
+        "moyenne": 12.756,
+        "n": 1,
+        "p50": 12.756,
+        "p95": 12.756
+      },
+      "mbit_s_codes_premier_fil": {
+        "max": 12.756,
+        "min": 12.756,
+        "moyenne": 12.756,
+        "n": 1,
+        "p50": 12.756,
+        "p95": 12.756
+      },
+      "n": 18576,
+      "passes": 1,
+      "plafond_iterations": 50,
+      "point": "seuil",
+      "sigma": 0.710075
+    },
+    {
+      "bler_synthetique": 0.0,
+      "blocs_par_etat_3200x2000_m20": 59,
+      "blocs_par_passe_et_par_fil": 32,
+      "code": 3,
+      "coeurs": [
+        null
+      ],
+      "empreinte": "40fe403847b4983cf30e24d1881b3acf16d7237bf135c19ae0f6d71e343ba221",
+      "epinglage_echecs": [],
+      "etats_par_s_equivalents_mediane": 44.261,
+      "fils": 1,
+      "iterations_moyennes": 5.5625,
+      "k": 12384,
+      "mbit_s_codes_agrege": {
+        "max": 48.51,
+        "min": 48.51,
+        "moyenne": 48.51,
+        "n": 1,
+        "p50": 48.51,
+        "p95": 48.51
+      },
+      "mbit_s_codes_premier_fil": {
+        "max": 48.51,
+        "min": 48.51,
+        "moyenne": 48.51,
+        "n": 1,
+        "p50": 48.51,
+        "p95": 48.51
+      },
+      "n": 18576,
+      "passes": 1,
+      "plafond_iterations": 50,
+      "point": "+1dB",
+      "sigma": 0.6328550098953194
+    }
+  ],
+  "nature": "TEST de débit sur mots SYNTHÉTIQUES (BI-AWGN, bruit portable) ; aucune donnée réelle ; le nombre d'itérations des données réelles diffère (L1 : 5,5 à 6,0 à 1/3)",
+  "outil": "vq_fast_bench",
+  "points": "σ du seuil flottant à 1 % (SIMULATION publiée) et +1 dB",
+  "profil": "release",
+  "sources": "c099f1b9e52c2b64",
+  "temperatures_apres": {
+    "note": "non lisible sur cette plateforme"
+  },
+  "temperatures_avant": {
+    "note": "non lisible sur cette plateforme"
+  },
+  "tronque_par_budget": false,
+  "version": "0.1.0"
+}

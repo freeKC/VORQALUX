@@ -1,0 +1,6 @@
+sources c099f1b9e52c2b64
+a62f457132a8aebdc453aac3474ce621a4b1583ba9c1b449faa7bb64c3bc7cec *bin/vq_fast_bench
+f8a3c27843d74b8132e315a7aaaf703426cdbdf0cbb3173c3b3a3b6d7cd7ea49 *bin/vq_fast_bench.exe
+6a6cbfaff18c27e6181c3cdcb2055c775f61bc6b4311cf45026b6fcd293098a1 *extrait/meta.json
+a2a01192ef420a329176527781712ffd98fd7ce36ce594eb62e8281bc28ad677 *extrait/frames.jsonl
+luma.raw 215654400 octets

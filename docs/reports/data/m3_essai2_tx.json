@@ -1,0 +1,139 @@
+{
+  "keep_awake_ok": true,
+  "params": {
+    "display": {
+      "adapter_pci": [
+        32902,
+        42888
+      ],
+      "friendly_name": "",
+      "gdi_name": "\\\\.\\DISPLAY1",
+      "hdr_enabled": true,
+      "hdr_supported": true,
+      "height": 2000,
+      "index": 1,
+      "max_scale": 7,
+      "primary": true,
+      "refresh_hz_exact": 119.99988141542548,
+      "refresh_hz_winit": 120.0,
+      "scale_factor": 2.0,
+      "signal_vsync_hz": 119.99988141542548,
+      "wide_color_enforced": false,
+      "width": 3200,
+      "x": 0,
+      "y": 0
+    },
+    "hold_b": 12,
+    "hold_detail": 6,
+    "lanes": "LaneSet(15)",
+    "refresh_hz": 119.99988141542548,
+    "scale": null
+  },
+  "stats": {
+    "acquire_failures": 0,
+    "canvas_rect": [
+      144,
+      216,
+      2912,
+      1568
+    ],
+    "cpu_s": 8.140625,
+    "data_bytes_per_s": 37799.96264585902,
+    "display": "1 : \\\\.\\DISPLAY1 — 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 %, principal",
+    "elapsed_s": 374.6007749,
+    "error": null,
+    "gpu": {
+      "adapter": "Intel(R) UHD Graphics",
+      "adapter_drives_output": true,
+      "backend": "Dx12",
+      "color_space": "Srgb",
+      "device_type": "IntegratedGpu",
+      "frame_latency": 1,
+      "hdr_active": true,
+      "present_mode": "Fifo",
+      "surface_format": "Bgra8Unorm",
+      "surface_size": [
+        3200,
+        2000
+      ],
+      "window_size": [
+        3200,
+        2000
+      ]
+    },
+    "info_band": [
+      144,
+      1838,
+      2912,
+      158
+    ],
+    "intervals": {
+      "count": 44615,
+      "max_ms": 115.467,
+      "min_ms": 6.8199000000000005,
+      "p50_ms": 8.325000000000001,
+      "p999_ms": 25.175,
+      "p99_ms": 8.575000000000001
+    },
+    "lanes": [
+      {
+        "active": true,
+        "current_block": 6,
+        "cycles": 0,
+        "hold": 12,
+        "lane": "B",
+        "packets": 66924,
+        "prolonged": 0,
+        "slots": 66924,
+        "states_per_s": 9.999990117952123
+      },
+      {
+        "active": true,
+        "current_block": 0,
+        "cycles": 0,
+        "hold": 6,
+        "lane": "H",
+        "packets": 133848,
+        "prolonged": 0,
+        "slots": 133848,
+        "states_per_s": 19.999980235904246
+      },
+      {
+        "active": true,
+        "current_block": 4,
+        "cycles": 0,
+        "hold": 6,
+        "lane": "V",
+        "packets": 133848,
+        "prolonged": 0,
+        "slots": 133848,
+        "states_per_s": 19.999980235904246
+      },
+      {
+        "active": true,
+        "current_block": 8,
+        "cycles": 0,
+        "hold": 6,
+        "lane": "D",
+        "packets": 133848,
+        "prolonged": 0,
+        "slots": 133848,
+        "states_per_s": 19.999980235904246
+      }
+    ],
+    "late_presents": 163,
+    "logical_frames": 44616,
+    "measured_hz_mean": 119.10039662367474,
+    "measured_hz_recent": 56.943195705018795,
+    "missed_refreshes_est": 337,
+    "nominal_hz": 119.99988141542548,
+    "paused_presents": 0,
+    "paused_s": 0.0,
+    "payload_bytes_per_s": 40319.96015558296,
+    "phase": "Ended",
+    "pipeline_underflows": 0,
+    "presents": 44616,
+    "scale": 7,
+    "source_bytes_per_s": 30222.279026525346
+  }
+}

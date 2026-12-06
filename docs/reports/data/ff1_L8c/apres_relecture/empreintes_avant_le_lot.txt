@@ -1,0 +1,10 @@
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.14s
+     Running tests\l8c_avant.rs (D:/dev/VORQALUX/.target/main\debug\build\vq-fast/6c4335beae068b11\out\l8c_avant-6c4335beae068b11.exe)
+
+running 1 test
+AVANT degradee etats=6 empreinte=74572a959b4e0dc7 ; floue etats=8 empreinte=46d84b8e5cd84f94 decodes=57 accord=92422
+test reference_prints_before_the_lot ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.11s
+
+arbre : git archive HEAD 76a8b650d218acaaaf71d0e0a3268fa531369cb6

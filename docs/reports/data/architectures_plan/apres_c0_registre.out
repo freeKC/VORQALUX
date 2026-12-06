@@ -1,0 +1,355 @@
+# Registre de G provisoire UNIQUE (CALCUL ; règle unique déclarée ; figé par l'orchestrateur)
+
+## 1. Points mesurés
+### 1a. Cellule de 2 px : captures FF1 physiques à la main (GMI, REJEU)
+source,echelle_eq4K,px_mode_par_cellule,gmi_produit,gmi_egaliseur,R3_sur_gmi_produit,nature
+F-t3 (C0, R3),0.4951,0.990,0.4952,0.7528,1.346,REJEU C0
+F-z3b (C0, R4),0.4952,0.990,0.5013,0.8054,1.330,REJEU C0
+F-z3 (C0, R3),0.4956,0.991,0.4890,0.7696,1.363,REJEU C0
+F-r1 (séance B, 4K),0.9713,1.943,0.8143,0.9504,0.819,REJEU séance B
+F-r3 (séance B, 4K),0.9735,1.947,0.8662,0.9441,0.770,REJEU séance B
+F-r4 (séance B, 4K),1.0207,2.041,0.8952,0.9702,0.745,REJEU séance B
+F-r6 (C0, R1),1.0407,2.081,0.7842,0.9230,0.850,REJEU C0
+F-r2 (séance B, 4K),1.0438,2.088,0.9114,0.9812,0.731,REJEU séance B
+
+Séance B : échelle de cadrage (1920 × 1080, avant la rafale) contre échelle locale au centre de la rafale :
+- F-r1 (code affiché 1, tenue 8) : cadrage 0.9464, centre 0.9713
+- F-r2 (code affiché 3, tenue 8) : cadrage 1.0298, centre 1.0438
+- F-r3 (code affiché 3, tenue 6) : cadrage 0.9642, centre 0.9735
+- F-r4 (code affiché 5, tenue 6) : cadrage 1.0306, centre 1.0207
+GMI à 4K (six prises, C0 et séance B) : produit 0.7842 à 0.9114 ; égaliseur 0.9230 à 0.9812
+
+### 1b. Labo, information dure par cellule (MESURE à la main) ; 2 px du labo : points croisés seulement
+- c = 2 px, 0.667 px de mode par cellule : I = 0.2022 (A-d6 bin-c2 (1280x720))
+- c = 2 px, 0.667 px de mode par cellule : I = 0.2029 (A-d6 bin-c2-rs (1280x720))
+- c = 2 px, 1.018 px de mode par cellule : I = 0.4980 (A-d3 bin-c2 (1920x1080))
+- c = 2 px, 1.018 px de mode par cellule : I = 0.5099 (A-d3 bin-c2-rs (1920x1080))
+- c = 3 px, 1.001 px de mode par cellule : I = 0.5359 (A-d6 bin-c3-rs (1280x720))
+- c = 3 px, 1.528 px de mode par cellule : I = 0.9457 (A-d3 bin-c3-rs (1920x1080))
+- c = 4 px, 1.334 px de mode par cellule : I = 0.8840 (A-d6 bin-c4 (1280x720))
+- c = 4 px, 1.334 px de mode par cellule : I = 0.8880 (A-d6 bin-c4-rs (1280x720))
+- c = 4 px, 1.433 px de mode par cellule : I = 0.9380 (A-m6 bin-c4-rs (1280x720))
+- c = 4 px, 2.037 px de mode par cellule : I = 0.9986 (A-d3 bin-c4 (1920x1080))
+- c = 4 px, 2.037 px de mode par cellule : I = 0.9989 (A-d3 bin-c4-rs (1920x1080))
+- c = 4 px, 2.103 px de mode par cellule : I = 0.9992 (A-m3 bin-c4-rs (1920x1080))
+- c = 4 px, 2.732 px de mode par cellule : I = 0.9995 (A-m5 bin-c4-rs (2560x1440))
+- c = 4 px, 4.156 px de mode par cellule : I = 0.9999 (A-m1 bin-c4-rs (3840x2160))
+- c = 8 px, 2.668 px de mode par cellule : I = 1.0000 (A-d6 bin-c8-rs (1280x720))
+- c = 8 px, 2.866 px de mode par cellule : I = 1.0000 (A-m6 bin-c8-rs (1280x720))
+- c = 8 px, 4.074 px de mode par cellule : I = 1.0000 (A-d3 bin-c8-rs (1920x1080))
+- c = 8 px, 4.206 px de mode par cellule : I = 1.0000 (A-m3 bin-c8-rs (1920x1080))
+- c = 8 px, 5.465 px de mode par cellule : I = 1.0000 (A-m5 bin-c8-rs (2560x1440))
+- c = 8 px, 8.311 px de mode par cellule : I = 1.0000 (A-m1 bin-c8-rs (3840x2160))
+
+### 1c. Contrôle : « même information à pixels de mode égaux » à 2 px par cellule
+- labo, cellule de 4 px à 2.037 px : I dure 0.9986 (A-d3 bin-c4 (1920x1080)) ; produit FF1, cellule de 2 px à 2.081 px : GMI 0.7842 (F-r6 (C0, R1)) : l'hypothèse est RÉFUTÉE par C0
+
+## 2. Échelle de récepteurs (unique) et repères de trame à M = 20
+recepteur,mode,description,s_mode_095,s_mode_C0,marqueur_px_095,bande_regle_px_095,bandeau_px_095
+E1,3840x2160,4K de près,0.9500,1.0407,114.0,12.35,19.00
+E2,2560x1440,1440p de près,0.6333,0.6831,76.0,8.23,12.67
+E3,1920x1080,1080p de près,0.4750,0.4951,57.0,6.17,9.50
+E4,1280x720,720p de près,0.3167,0.3335,38.0,4.12,6.33
+E5',640x360,640 × 360 de près (mode direct),0.1583,0.1668,19.0,2.06,3.17
+E5,1280x720,720p à double distance (HYPOTHÈSE de distance),0.1583,0.1668,19.0,2.06,3.17
+E6,640x360,640 × 360 à double distance (le plus loin visé),0.0792,0.0834,9.5,1.03,1.58
+(marqueur : côté 6M, seuil 10 px, detect.rs ; bande de règle ⌊8M/12⌋ = 13 px, limite ≈ 1,5 px ; E6 : marqueurs sous le seuil, non synchronisable à M = 20)
+
+## 3. Information et code admis par cellule (configuration égaliseur aux 2 px ; I dure du labo ailleurs)
+recepteur,cellule,x_095,I_unique,nature,code_unique,I_prudente,code_prudent,x_C0,code_unique_C0,code_prudent_C0
+E1,c2,1.900,0.9347,même cellule,3,0.7528,2,2.081,3,3
+E1,c3,2.850,0.9457,même cellule,3,0.9457,3,3.122,3,3
+E1,c4,3.800,0.9998,même cellule,3,0.9995,3,4.163,3,3
+E1,c6,5.700,1.0000,croisée,3,1.0000,3,6.244,3,3
+E1,c8,7.600,1.0000,même cellule,3,1.0000,3,8.326,3,3
+E1,c12,11.400,1.0000,croisée,3,1.0000,3,12.488,3,3
+E2,c2,1.267,0.8081,même cellule,2,0.7528,2,1.366,2,2
+E2,c3,1.900,0.9457,même cellule,3,0.9457,3,2.049,3,3
+E2,c4,2.533,0.9994,même cellule,3,0.9992,3,2.732,3,3
+E2,c6,3.800,1.0000,croisée,3,1.0000,3,4.098,3,3
+E2,c8,5.067,1.0000,même cellule,3,1.0000,3,5.465,3,3
+E2,c12,7.600,1.0000,croisée,3,1.0000,3,8.197,3,3
+E3,c2,0.950,0.6843,croisée,1,0.2022,-,0.990,2,2
+E3,c3,1.425,0.8659,même cellule,3,0.5359,0,1.485,3,0
+E3,c4,1.900,0.9849,même cellule,3,0.9380,3,1.980,3,3
+E3,c6,2.850,0.9999,croisée,3,0.9995,3,2.971,3,3
+E3,c8,3.800,1.0000,même cellule,3,1.0000,3,3.961,3,3
+E3,c12,5.700,1.0000,croisée,3,1.0000,3,5.941,3,3
+E4,c2,0.633,0.0000,croisée,-,0.0000,-,0.667,-,-
+E4,c3,0.950,0.4854,croisée,0,0.2022,-,1.001,0,0
+E4,c4,1.267,0.8016,croisée,2,0.4980,0,1.334,3,3
+E4,c6,1.900,0.9844,croisée,3,0.9457,3,2.001,3,3
+E4,c8,2.533,0.9998,croisée,3,0.9992,3,2.668,3,3
+E4,c12,3.800,1.0000,croisée,3,1.0000,3,4.002,3,3
+E5',c2,0.317,0.0000,croisée,-,0.0000,-,0.334,-,-
+E5',c3,0.475,0.0000,croisée,-,0.0000,-,0.500,-,-
+E5',c4,0.633,0.0000,croisée,-,0.0000,-,0.667,-,-
+E5',c6,0.950,0.4854,croisée,0,0.2022,-,1.001,0,0
+E5',c8,1.267,0.5736,croisée,0,0.4980,0,1.334,3,3
+E5',c12,1.900,0.9844,croisée,3,0.9457,3,2.001,3,3
+E5,c2,0.317,0.0000,croisée,-,0.0000,-,0.334,-,-
+E5,c3,0.475,0.0000,croisée,-,0.0000,-,0.500,-,-
+E5,c4,0.633,0.0000,croisée,-,0.0000,-,0.667,-,-
+E5,c6,0.950,0.4854,croisée,0,0.2022,-,1.001,0,0
+E5,c8,1.267,0.5736,croisée,0,0.4980,0,1.334,3,3
+E5,c12,1.900,0.9844,croisée,3,0.9457,3,2.001,3,3
+E6,c2,0.158,0.0000,croisée,-,0.0000,-,0.167,-,-
+E6,c3,0.237,0.0000,croisée,-,0.0000,-,0.250,-,-
+E6,c4,0.317,0.0000,croisée,-,0.0000,-,0.334,-,-
+E6,c6,0.475,0.0000,croisée,-,0.0000,-,0.500,-,-
+E6,c8,0.633,0.0000,croisée,-,0.0000,-,0.667,-,-
+E6,c12,0.950,0.4854,croisée,0,0.2022,-,1.001,0,0
+
+Meilleur type à un seul type (menu : cellules 2 à 12 px, codes 0 à 3), règle unique, 0,95 : D*(r)
+- E1 : c2:3 1601.3 Kio/s (même cellule)
+- E2 : c2:2 1356.4 Kio/s (même cellule)
+- E3 : c2:1 1193.1 Kio/s (croisée)
+- E4 : c3:0 349.3 Kio/s (croisée)
+- E5' : c6:0 77.1 Kio/s (croisée)
+- E5 : c6:0 77.1 Kio/s (croisée)
+- E6 : aucun (marqueurs < 10 px)
+Écart physique prédit D*(E1) / D*(r) : E1 1.0 ; E2 1.2 ; E3 1.3 ; E4 4.6 ; E5' 20.8 ; E5 20.8
+
+## 4. Programmes du registre (grammaire `--program` de l'ADR 0012 ; NET D5, M = 20, 20 états/s, écran 3200 × 2000)
+Planchers écrits avant G : D(r) ≥ D_min = 1,25 × 2 chunks / 60 s = 10.67 Kio/s ; η_r ≥ 0.25 ; F ≥ 2 chunks (512 Kio) pour G-C ; contiguïté E1 → r.
+
+### G-A : prudent, 2 types de 2 px
+- `--program "c2:3x10,c2:0x6"` ; p = 16 ; table T (résidu → type) : c2:0 c2:3 c2:0 c2:3 c2:3 c2:0 c2:3 c2:3 c2:0 c2:3 c2:0 c2:3 c2:3 c2:0 c2:3 c2:3
+  c2:3 x10 : B = 59, S = 353, NET plein temps 1601.3, apport 1000.8 Kio/s, blocs par seconde 737.5
+  c2:0 x6 : B = 58, S = 173, NET plein temps 784.8, apport 294.3 Kio/s, blocs par seconde 435.0
+- fichier F = 12288 Kio (48 chunk(s)) ; condition 5 : `--types c2:0`
+  E1 : types lus c2:3 c2:0 (croisée : non) ; D = 1295.1 ; η_prog 0.809 ; η_menu 0.809 ; 1,25 F / D = 11.9 s ; type le plus robuste seul : 52.2 s ; sans le type dense : 294.3 Kio/s ; compté dans P : oui
+      variantes : prudente c2:0 D = 294.3 ; sans égaliseur c2:0 D = 294.3 ; échelles de C0 c2:3 c2:0 D = 1295.1
+  E3 : types lus c2:0 (croisée : oui) ; D = 294.3 ; η_prog 0.375 ; η_menu 0.247 ; 1,25 F / D = 52.2 s ; type le plus robuste seul : 52.2 s ; sans le type dense : 294.3 Kio/s ; compté dans P : oui
+      variantes : prudente aucun D = 0.0 ; sans égaliseur c2:0 D = 294.3 ; échelles de C0 c2:0 D = 294.3
+  E4 : types lus aucun (croisée : non) ; D = 0.0 ; η_prog 0.000 ; η_menu 0.000 ; 1,25 F / D = inf s ; type le plus robuste seul : inf s ; sans le type dense : 0.0 Kio/s ; compté dans P : non
+      variantes : prudente aucun D = 0.0 ; sans égaliseur aucun D = 0.0 ; échelles de C0 aucun D = 0.0
+- coût au plus fort S = 1 − D(E1) / NET(c2:3) plein temps = 1 − 1295.1 / 1601.3 = 19.1 %
+- plage dynamique prédite P = D(E1) / D(E3) = 1295.1 / 294.3 = 4.4 (écart physique D*(E1)/D*(E3) = 1.3 × rapport des efficacités η_menu 0.809 / 0.247)
+- fort : fichier en 9.49 s ; débit de fichier significatif
+
+### G-C : plage large, 4 types de 2 à 8 px
+- `--program "c2:3x4,c2:2x3,c4:3x4,c8:0x5"` ; p = 16 ; table T (résidu → type) : c2:2 c4:3 c8:0 c2:3 c4:3 c2:2 c8:0 c2:3 c4:3 c8:0 c2:2 c2:3 c4:3 c8:0 c8:0 c2:3
+  c2:3 x4 : B = 59, S = 353, NET plein temps 1601.3, apport 400.3 Kio/s, blocs par seconde 295.0
+  c2:2 x3 : B = 60, S = 299, NET plein temps 1356.4, apport 254.3 Kio/s, blocs par seconde 225.0
+  c4:3 x4 : B = 14, S = 83, NET plein temps 376.5, apport 94.1 Kio/s, blocs par seconde 70.0
+  c8:0 x5 : B = 3, S = 8, NET plein temps 36.3, apport 11.3 Kio/s, blocs par seconde 18.8
+- fichier F = 512 Kio (2 chunk(s)) ; condition 5 : `--types c2:2,c4:3,c8:0`
+  E1 : types lus c2:3 c2:2 c4:3 c8:0 (croisée : non) ; D = 760.1 ; η_prog 0.475 ; η_menu 0.475 ; 1,25 F / D = 0.8 s ; type le plus robuste seul : 56.4 s ; sans le type dense : 359.8 Kio/s ; compté dans P : oui
+      variantes : prudente c2:2 c4:3 c8:0 D = 359.8 ; sans égaliseur c2:2 c4:3 c8:0 D = 359.8 ; échelles de C0 c2:3 c2:2 c4:3 c8:0 D = 760.1
+  E2 : types lus c2:2 c4:3 c8:0 (croisée : non) ; D = 359.8 ; η_prog 0.265 ; η_menu 0.265 ; 1,25 F / D = 1.8 s ; type le plus robuste seul : 56.4 s ; sans le type dense : 359.8 Kio/s ; compté dans P : oui
+      variantes : prudente c2:2 c4:3 c8:0 D = 359.8 ; sans égaliseur c4:3 c8:0 D = 105.5 ; échelles de C0 c2:2 c4:3 c8:0 D = 359.8
+  E3 : types lus c4:3 c8:0 (croisée : non) ; D = 105.5 ; η_prog 0.280 ; η_menu 0.088 ; 1,25 F / D = 6.1 s ; type le plus robuste seul : 56.4 s ; sans le type dense : 105.5 Kio/s ; compté dans P : oui
+      variantes : prudente c4:3 c8:0 D = 105.5 ; sans égaliseur c4:3 c8:0 D = 105.5 ; échelles de C0 c2:2 c4:3 c8:0 D = 359.8
+  E4 : types lus c8:0 (croisée : oui) ; D = 11.3 ; η_prog 0.312 ; η_menu 0.032 ; 1,25 F / D = 56.4 s ; type le plus robuste seul : 56.4 s ; sans le type dense : 11.3 Kio/s ; compté dans P : oui
+      variantes : prudente c8:0 D = 11.3 ; sans égaliseur c8:0 D = 11.3 ; échelles de C0 c4:3 c8:0 D = 105.5
+  E5' : types lus c8:0 (croisée : oui) ; D = 11.3 ; η_prog 0.312 ; η_menu 0.147 ; 1,25 F / D = 56.4 s ; type le plus robuste seul : 56.4 s ; sans le type dense : 11.3 Kio/s ; compté dans P : oui
+      variantes : prudente c8:0 D = 11.3 ; sans égaliseur c8:0 D = 11.3 ; échelles de C0 c8:0 D = 11.3
+  E5 : types lus c8:0 (croisée : oui) ; D = 11.3 ; η_prog 0.312 ; η_menu 0.147 ; 1,25 F / D = 56.4 s ; type le plus robuste seul : 56.4 s ; sans le type dense : 11.3 Kio/s ; compté dans P : oui
+      variantes : prudente c8:0 D = 11.3 ; sans égaliseur c8:0 D = 11.3 ; échelles de C0 c8:0 D = 11.3
+  E6 : types lus aucun (croisée : non) ; D = 0.0 ; η_prog 0.000 ; η_menu 0.000 ; 1,25 F / D = inf s ; type le plus robuste seul : inf s ; sans le type dense : 0.0 Kio/s ; compté dans P : non
+      variantes : prudente aucun D = 0.0 ; sans égaliseur aucun D = 0.0 ; échelles de C0 aucun D = 0.0
+- coût au plus fort S = 1 − D(E1) / NET(c2:3) plein temps = 1 − 760.1 / 1601.3 = 52.5 %
+- plage dynamique prédite P = D(E1) / D(E5) = 760.1 / 11.3 = 67.0 (écart physique D*(E1)/D*(E5) = 20.8 × rapport des efficacités η_menu 0.475 / 0.147)
+- fort : fichier en 0.67 s ; débit de fichier NON significatif (< 5 s)
+
+### G-B : RETIRÉ (robuste c2:2, égaliseur) : calculé pour mémoire
+- `--program "c2:3x12,c2:2x4"` ; p = 16 ; table T (résidu → type) : c2:2 c2:3 c2:3 c2:3 c2:2 c2:3 c2:3 c2:3 c2:2 c2:3 c2:3 c2:3 c2:2 c2:3 c2:3 c2:3
+  c2:3 x12 : B = 59, S = 353, NET plein temps 1601.3, apport 1201.0 Kio/s, blocs par seconde 885.0
+  c2:2 x4 : B = 60, S = 299, NET plein temps 1356.4, apport 339.1 Kio/s, blocs par seconde 300.0
+- fichier F = 12288 Kio (48 chunk(s)) ; condition 5 : `--types c2:2`
+  E1 : types lus c2:3 c2:2 (croisée : non) ; D = 1540.1 ; η_prog 0.962 ; η_menu 0.962 ; 1,25 F / D = 10.0 s ; type le plus robuste seul : 45.3 s ; sans le type dense : 339.1 Kio/s ; compté dans P : oui
+      variantes : prudente c2:2 D = 339.1 ; sans égaliseur c2:2 D = 339.1 ; échelles de C0 c2:3 c2:2 D = 1540.1
+  E3 : types lus aucun (croisée : non) ; D = 0.0 ; η_prog 0.000 ; η_menu 0.000 ; 1,25 F / D = inf s ; type le plus robuste seul : inf s ; sans le type dense : 0.0 Kio/s ; compté dans P : non
+      variantes : prudente aucun D = 0.0 ; sans égaliseur aucun D = 0.0 ; échelles de C0 c2:2 D = 339.1
+- coût au plus fort S = 1 − D(E1) / NET(c2:3) plein temps = 1 − 1540.1 / 1601.3 = 3.8 %
+- fort : fichier en 7.98 s ; débit de fichier significatif
+
+Plage mesurable en débit de fichier : t(faible) ≤ 60 s et t(fort) ≥ 5 s ⇒ P_fichier ≤ 60 / 5 = 12 ; pour que E1 de G-C dure 5 s, F ≥ 5 × D(E1) ; la plage de G-C se publie donc en NET D5.
+
+## 5. Sensibilité au cadrage (règle unique ; fenêtre D-k4 0,93 et 0,97)
+- G-A à 0.93 : E1 c2:3 c2:0 1295.1 ; E3 c2:0 294.3 ; E4 aucun 0.0
+- G-A à 0.97 : E1 c2:3 c2:0 1295.1 ; E3 c2:0 294.3 ; E4 aucun 0.0
+- G-C à 0.93 : E1 c2:3 c2:2 c4:3 c8:0 760.1 ; E2 c2:2 c4:3 c8:0 359.8 ; E3 c4:3 c8:0 105.5 ; E4 c8:0 11.3 ; E5' c8:0 11.3 ; E5 c8:0 11.3 ; E6 aucun 0.0
+- G-C à 0.97 : E1 c2:3 c2:2 c4:3 c8:0 760.1 ; E2 c2:2 c4:3 c8:0 359.8 ; E3 c2:2 c4:3 c8:0 359.8 ; E4 c4:3 c8:0 105.5 ; E5' c8:0 11.3 ; E5 c8:0 11.3 ; E6 aucun 0.0
+
+## 6. Durées de capture (CALCUL, règle écrite avant G)
+E1 : max(12 s ; 1,25 F / D(E1) ; 300 blocs du type le plus rare) + 1 s ; E2 : max(20 s ; 1,25 F / D(types lus par E3), monotonie en résolution, HYPOTHÈSE ; 300 blocs) ; E3 et au-delà : max(20 s ; 1,25 F / D(type le plus robuste lu seul) + 1 s ; 300 blocs du type le plus rare) ; point négatif prédit : 20 s
+- G-A E1 : 1,25 F / D(E1) = 11.9 s ; 300 blocs de c2:0 : 0.7 s ; durée retenue 13 s
+- G-A E3 : 1,25 F / D(c2:0 seul) = 52.2 s ; 300 blocs de c2:0 : 0.7 s ; durée retenue 54 s
+- G-A E4 : aucun type prédit (point négatif) : 20 s
+- G-C E1 : 1,25 F / D(E1) = 0.8 s ; 300 blocs de c8:0 : 16.0 s ; durée retenue 17 s
+- G-C E2 : 1,25 F / D(types de E3) = 6.1 s ; 300 blocs de c8:0 : 16.0 s ; durée retenue 20 s
+- G-C E3 : 1,25 F / D(c8:0 seul) = 56.4 s ; 300 blocs de c8:0 : 16.0 s ; durée retenue 58 s
+- G-C E4 : 1,25 F / D(c8:0 seul) = 56.4 s ; 300 blocs de c8:0 : 16.0 s ; durée retenue 58 s
+- G-C E5' : 1,25 F / D(c8:0 seul) = 56.4 s ; 300 blocs de c8:0 : 16.0 s ; durée retenue 58 s
+- G-C E5 : 1,25 F / D(c8:0 seul) = 56.4 s ; 300 blocs de c8:0 : 16.0 s ; durée retenue 58 s
+- G-C E6 : aucun type prédit (point négatif) : 20 s
+
+## 7. Rebouclage des ESI (carrousel déterministe ; sched/fast.rs l. 251-271, l. 372)
+- G-A : Q = 1133, E = Q + m_max = 1139, tours avant rebouclage ⌊2²⁴ / E⌋ = 14729 ; 285.5 symboles par état ; 190.5 états par tour ; rebouclage après 2338 min d'émission continue
+- G-C : Q = 1133, E = Q + m_max = 1139, tours avant rebouclage ⌊2²⁴ / E⌋ = 14729 ; 167.6 symboles par état ; 13.5 états par tour ; rebouclage après 166 min d'émission continue
+
+## 8. Registre proposé (JSON, à figer par l'orchestrateur avec les SHA-256 des fichiers)
+{
+ "echelle": {
+  "E1": {
+   "mode": "3840x2160",
+   "distance": 1,
+   "s_mode_095": 0.95
+  },
+  "E2": {
+   "mode": "2560x1440",
+   "distance": 1,
+   "s_mode_095": 0.6333
+  },
+  "E3": {
+   "mode": "1920x1080",
+   "distance": 1,
+   "s_mode_095": 0.475
+  },
+  "E4": {
+   "mode": "1280x720",
+   "distance": 1,
+   "s_mode_095": 0.3167
+  },
+  "E5'": {
+   "mode": "640x360",
+   "distance": 1,
+   "s_mode_095": 0.1583
+  },
+  "E5": {
+   "mode": "1280x720",
+   "distance": 2,
+   "s_mode_095": 0.1583
+  },
+  "E6": {
+   "mode": "640x360",
+   "distance": 2,
+   "s_mode_095": 0.0792
+  }
+ },
+ "regle": "unique (docstring de apres_c0_registre.py), appliquée à l'échelle médiane mesurée",
+ "planchers": {
+  "D_min_kio_s": 10.67,
+  "eta_min": 0.25,
+  "F_min_chunks_G_C": 2,
+  "blocs_min_type": 300
+ },
+ "programmes": {
+  "G-A": {
+   "programme": "c2:3x10,c2:0x6",
+   "p": 16,
+   "table_T": [
+    "c2:0",
+    "c2:3",
+    "c2:0",
+    "c2:3",
+    "c2:3",
+    "c2:0",
+    "c2:3",
+    "c2:3",
+    "c2:0",
+    "c2:3",
+    "c2:0",
+    "c2:3",
+    "c2:3",
+    "c2:0",
+    "c2:3",
+    "c2:3"
+   ],
+   "fichier_kio": 12288,
+   "condition_5_types": "c2:0",
+   "decodage": "fast-decode --neighbor-eq (verdict) ; sans égaliseur publié",
+   "predictions_095": {
+    "E1": {
+     "types": "c2:3 c2:0",
+     "D_kio_s": 1295.1,
+     "eta_prog": 0.809,
+     "compte": true
+    },
+    "E3": {
+     "types": "c2:0",
+     "D_kio_s": 294.3,
+     "eta_prog": 0.375,
+     "compte": true
+    },
+    "E4": {
+     "types": "aucun",
+     "D_kio_s": 0.0,
+     "eta_prog": 0.0,
+     "compte": false
+    }
+   }
+  },
+  "G-C": {
+   "programme": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+   "p": 16,
+   "table_T": [
+    "c2:2",
+    "c4:3",
+    "c8:0",
+    "c2:3",
+    "c4:3",
+    "c2:2",
+    "c8:0",
+    "c2:3",
+    "c4:3",
+    "c8:0",
+    "c2:2",
+    "c2:3",
+    "c4:3",
+    "c8:0",
+    "c8:0",
+    "c2:3"
+   ],
+   "fichier_kio": 512,
+   "condition_5_types": "c2:2,c4:3,c8:0",
+   "decodage": "fast-decode --neighbor-eq (verdict) ; sans égaliseur publié",
+   "predictions_095": {
+    "E1": {
+     "types": "c2:3 c2:2 c4:3 c8:0",
+     "D_kio_s": 760.1,
+     "eta_prog": 0.475,
+     "compte": true
+    },
+    "E2": {
+     "types": "c2:2 c4:3 c8:0",
+     "D_kio_s": 359.8,
+     "eta_prog": 0.265,
+     "compte": true
+    },
+    "E3": {
+     "types": "c4:3 c8:0",
+     "D_kio_s": 105.5,
+     "eta_prog": 0.28,
+     "compte": true
+    },
+    "E4": {
+     "types": "c8:0",
+     "D_kio_s": 11.3,
+     "eta_prog": 0.312,
+     "compte": true
+    },
+    "E5'": {
+     "types": "c8:0",
+     "D_kio_s": 11.3,
+     "eta_prog": 0.312,
+     "compte": true
+    },
+    "E5": {
+     "types": "c8:0",
+     "D_kio_s": 11.3,
+     "eta_prog": 0.312,
+     "compte": true
+    },
+    "E6": {
+     "types": "aucun",
+     "D_kio_s": 0.0,
+     "eta_prog": 0.0,
+     "compte": false
+    }
+   }
+  }
+ }
+}

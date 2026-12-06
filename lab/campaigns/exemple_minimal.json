@@ -1,0 +1,15 @@
+{
+  "format": "vqlab-campaign-1",
+  "name": "exemple-minimal",
+  "seed": 20261202,
+  "notes": "Petite campagne de démonstration et d'essai de la chaîne (simulation ou premier essai physique).",
+  "conditions": [
+    {"label": "aplats-9", "modulation": "flat", "levels": 9, "level_space": "linear", "cell_px": 8, "hold": 4, "duration_s": 0.6},
+    {"label": "damier-c2", "modulation": "checker", "cell_px": 2, "hold": 4, "duration_s": 0.3},
+    {"label": "binaire-c4", "modulation": "binary", "cell_px": 4, "hold": 4, "duration_s": 1.0},
+    {"label": "pam4-c4", "modulation": "pam", "levels": 4, "cell_px": 4, "hold": 4, "duration_s": 1.0},
+    {"label": "binaire-c4-rs", "modulation": "binary", "cell_px": 4, "hold": 4, "duration_s": 1.0,
+     "coding": {"mode": "coded", "rs_n": 255, "rs_k": 223}},
+    {"label": "echelon-t2", "modulation": "temporal_step", "cell_px": 16, "hold": 2, "duration_s": 0.5}
+  ]
+}

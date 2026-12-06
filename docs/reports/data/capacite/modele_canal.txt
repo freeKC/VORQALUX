@@ -1,0 +1,133 @@
+# Modèle de canal mesuré (F-r3, REJEU par ff1-cap) et capacité par cellule (CALCUL)
+zones 40 ; fraction des cellules d'un état vues dans deux images (rangées propres) 0.227 (observations.csv)
+noir           moyenne pondérée  126.891 ; min  100.557 ; max  142.328
+blanc          moyenne pondérée  215.419 ; min  184.970 ; max  237.963
+contraste      moyenne pondérée   88.529 ; min   53.730 ; max  117.985
+sigma_res0     moyenne pondérée   12.070 ; min    9.046 ; max   16.985
+sigma_res1     moyenne pondérée    9.200 ; min    5.561 ; max   12.801
+sigma_motif0   moyenne pondérée   10.090 ; min    7.550 ; max   15.507
+sigma_motif1   moyenne pondérée    8.170 ; min    4.796 ; max   11.430
+sigma_t0       moyenne pondérée    3.953 ; min    3.172 ; max    7.740
+sigma_t1       moyenne pondérée    3.791 ; min    3.312 ; max    5.990
+snr_res_db     moyenne pondérée   18.295 ; min   12.813 ; max   23.185
+snr_motif_db   moyenne pondérée   19.641 ; min   14.424 ; max   24.530
+snr_temporel_db moyenne pondérée   27.241 ; min   21.051 ; max   30.470
+sigma_cellule0 moyenne pondérée    5.280 ; min    2.763 ; max   11.747
+sigma_cellule1 moyenne pondérée    5.657 ; min    2.523 ; max    9.808
+snr_motif_cellule_db moyenne pondérée   21.744 ; min   16.359 ; max   26.155
+h_gauche       moyenne pondérée    0.175 ; min    0.082 ; max    0.434
+h_droite       moyenne pondérée    0.220 ; min    0.090 ; max    0.702
+h_haut         moyenne pondérée    0.193 ; min    0.108 ; max    0.476
+h_bas          moyenne pondérée    0.195 ; min    0.127 ; max    0.270
+h_diagonales   moyenne pondérée    0.049 ; min    0.015 ; max    0.140
+h_distance2    moyenne pondérée    0.005 ; min   -0.006 ; max    0.023
+nl_gauche      moyenne pondérée   -0.173 ; min   -0.316 ; max   -0.111
+nl_droite      moyenne pondérée   -0.198 ; min   -0.449 ; max   -0.105
+nl_haut        moyenne pondérée   -0.171 ; min   -0.378 ; max   -0.107
+nl_bas         moyenne pondérée   -0.187 ; min   -0.262 ; max   -0.107
+nl_diagonales  moyenne pondérée   -0.054 ; min   -0.080 ; max   -0.030
+nl_distance2   moyenne pondérée   -0.010 ; min   -0.022 ; max   -0.002
+Convention : snr_*_db = 20·log10(contraste / σ), dB d'amplitude ; rapport de puissances (contraste/2)²/σ² = valeur − 6,02 dB : résidu linéaire 12.3 dB, table des motifs 13.6 dB, bruit d'une image à l'autre 21.2 dB (moyennes pondérées).
+
+Validation croisée d'un décalage par cellule et par bit (REJEU ff1-cap --table ; appris sur les états pairs, testé sur les impairs et réciproquement ; écarts en codes, résidu par rapport à la table des motifs) :
+  ensemble, b = 0 : avant 10.25 ; après (états de test) 8.59 ; part de variance retirée 0.298 ; écart-type des décalages appris 5.76
+  ensemble, b = 1 : avant 8.35 ; après (états de test) 5.81 ; part de variance retirée 0.515 ; écart-type des décalages appris 6.15
+  part retirée par zone et bit : min 0.089 ; max 0.795
+Contrôle des paires (image partielle − image propre, ensemble ; paires_controle.csv) :
+  toutes                     b = 0 : paires    18877828 ; d moyen  -3.29 ; σ_t 3.53
+  toutes                     b = 1 : paires    18883607 ; d moyen  -3.79 ; σ_t 3.54
+  voisinage_c-1_identique    b = 0 : paires      626882 ; d moyen   0.20 ; σ_t 3.08
+  voisinage_c-1_identique    b = 1 : paires      626501 ; d moyen   0.93 ; σ_t 2.04
+  centre_c-1_different       b = 0 : paires     9438434 ; d moyen  -3.17 ; σ_t 3.55
+  centre_c-1_different       b = 1 : paires     9440372 ; d moyen  -7.42 ; σ_t 2.58
+
+Capacité par cellule (bits, moyenne pondérée des zones 8 × 5 ; CALCUL sur le modèle mesuré)
+observations     scénario             M    bits     min     max
+une_observation  sans                 2   0.870   0.526   0.994
+une_observation  sans                 4   1.012   0.483   1.487
+une_observation  sans                 8   0.980   0.451   1.491
+une_observation  lineaire             2   0.954   0.650   1.000
+une_observation  lineaire             4   1.248   0.573   1.806
+une_observation  lineaire             8   1.185   0.523   1.857
+une_observation  lineaire_sans_nl     2   0.976   0.688   1.000
+une_observation  lineaire_sans_nl     4   1.334   0.588   1.908
+une_observation  lineaire_sans_nl     8   1.244   0.531   1.987
+une_observation  lineaire_cellule     2   0.968   0.721   1.000
+une_observation  lineaire_cellule     4   1.365   0.674   1.863
+une_observation  lineaire_cellule     8   1.320   0.624   1.976
+une_observation  genie_lin            2   0.996   0.938   1.000
+une_observation  genie_lin            4   1.513   0.891   1.936
+une_observation  genie_lin            8   1.438   0.777   2.136
+une_observation  genie_motif          2   0.999   0.980   1.000
+une_observation  genie_motif          4   1.643   1.073   1.974
+une_observation  genie_motif          8   1.604   0.954   2.314
+une_observation  genie_motif_cellule  2   1.000   0.998   1.000
+une_observation  genie_motif_cellule  4   1.808   1.293   1.994
+une_observation  genie_motif_cellule  8   1.874   1.170   2.513
+une_observation  plancher             2   1.000   1.000   1.000
+une_observation  plancher             4   1.979   1.716   2.000
+une_observation  plancher             8   2.499   1.702   2.885
+etat_F-r3        sans                 2   0.871   0.527   0.994
+etat_F-r3        sans                 4   1.016   0.485   1.491
+etat_F-r3        sans                 8   0.984   0.452   1.496
+etat_F-r3        lineaire             2   0.955   0.652   1.000
+etat_F-r3        lineaire             4   1.256   0.576   1.812
+etat_F-r3        lineaire             8   1.194   0.525   1.869
+etat_F-r3        lineaire_sans_nl     2   0.977   0.691   1.000
+etat_F-r3        lineaire_sans_nl     4   1.342   0.591   1.913
+etat_F-r3        lineaire_sans_nl     8   1.255   0.534   2.002
+etat_F-r3        lineaire_cellule     2   0.969   0.724   1.000
+etat_F-r3        lineaire_cellule     4   1.374   0.678   1.869
+etat_F-r3        lineaire_cellule     8   1.333   0.628   1.991
+etat_F-r3        genie_lin            2   0.997   0.940   1.000
+etat_F-r3        genie_lin            4   1.522   0.897   1.940
+etat_F-r3        genie_lin            8   1.451   0.782   2.153
+etat_F-r3        genie_motif          2   0.999   0.982   1.000
+etat_F-r3        genie_motif          4   1.653   1.082   1.976
+etat_F-r3        genie_motif          8   1.622   0.962   2.336
+etat_F-r3        genie_motif_cellule  2   1.000   0.998   1.000
+etat_F-r3        genie_motif_cellule  4   1.820   1.304   1.994
+etat_F-r3        genie_motif_cellule  8   1.904   1.181   2.541
+etat_F-r3        plancher             2   1.000   1.000   1.000
+etat_F-r3        plancher             4   1.983   1.766   2.000
+etat_F-r3        plancher             8   2.567   1.798   2.908
+
+GMI binaire sur F-r3 (REJEU, ff1-edge, état moyen, code 3, variantes.csv), pour VÉRIFIER le modèle (aucun paramètre ajusté sur elle ; même rafale, pas une validation indépendante) :
+  produit                      0.8662
+  aveugle:8x5                  0.8791
+  oracle:8x5                   0.8910
+  isi-aveugle+produit          0.9441
+  isi-aveugle+aveugle:8x5      0.9423
+  isi-oracle+oracle:8x5        0.9533
+  IM locale moyenne (32 × 20 zones, table idéale par zone, produit) 0.8967
+
+Confrontation aux niveaux intermédiaires RÉELS de la séance 1 (REJEU labo, analyses vqlab ; prédictions : CALCUL)
+rafale condition   IM mesurée gauss(mes.)  prédite régulière binaire mes.
+matin  pam4-c4          1.426       1.548    1.502     1.508        0.985
+        niveaux mesurés 68.2 92.8 157.8 205.1 / prédits 82.4 115.3 178.0 205.0
+        σ mesurés 23.5 18.7 13.5 5.3 / prédits 25.3 20.2 10.6 6.5
+matin  pam8-c4          1.774       1.873    1.520     1.463        0.985
+        niveaux mesurés 59.8 65.4 81.1 103.7 135.7 168.0 189.6 205.1 / prédits 82.4 93.5 105.9 133.9 162.0 184.4 199.6 205.0
+        σ mesurés 21.4 20.3 17.5 14.8 13.2 10.2 6.4 5.2 / prédits 25.3 23.6 21.7 17.4 13.1 9.7 7.3 6.5
+matin  pam4-c2          0.523       0.652    0.681     0.641        0.665
+        niveaux mesurés 116.3 123.5 149.7 182.3 / prédits 123.2 141.0 175.1 189.7
+        σ mesurés 26.0 25.0 21.7 13.6 / prédits 26.2 23.3 17.7 15.3
+matin  pam4-c4-rs       1.478       1.576    1.593     1.604        0.995
+        niveaux mesurés 66.0 91.6 158.8 206.5 / prédits 76.0 111.0 177.7 206.3
+        σ mesurés 23.2 18.2 13.1 5.1 / prédits 24.2 19.3 9.8 5.8
+midi   pam4-c4          1.728       1.732    1.668     1.671        1.000
+        niveaux mesurés 48.7 81.3 160.6 210.4 / prédits 67.2 106.6 182.1 209.4
+        σ mesurés 19.8 14.0 8.8 3.6 / prédits 25.1 19.4 8.3 4.4
+midi   pam8-c4          2.308       2.338    1.810     1.763        1.000
+        niveaux mesurés 43.9 50.9 70.3 98.1 135.5 172.3 194.8 210.1 / prédits 67.2 80.5 95.4 128.4 163.3 189.2 205.6 209.4
+        σ mesurés 17.5 16.4 13.3 10.1 8.9 6.4 4.1 3.6 / prédits 25.1 23.2 21.0 16.2 11.1 7.3 4.9 4.4
+midi   pam4-c2          0.826       0.924    0.756     0.713        0.711
+        niveaux mesurés 99.8 111.4 151.8 193.8 / prédits 114.0 136.7 180.1 195.8
+        σ mesurés 28.7 26.7 21.8 12.1 / prédits 30.8 26.8 19.1 16.3
+midi   pam4-c4-rs       1.739       1.739    1.760     1.793        1.000
+        niveaux mesurés 48.6 81.3 161.3 210.9 / prédits 60.1 101.7 181.3 210.1
+        σ mesurés 19.5 13.7 8.6 3.5 / prédits 21.8 16.7 7.1 3.6
+
+PAM4 à 2 px : rapport PAM4 / binaire (labo : REJEU vqlab ; transpositions : CALCUL indicatif, prédicteur du labo différent du modèle MMSE de F-r3, non validé)
+  matin  mesuré 0.786 ; modèle F-r3 linéaire 1.315 ; transposé additif 1.150 ; relatif 1.010 ; relatif (niveaux réguliers) 1.073
+  midi   mesuré 1.162 ; modèle F-r3 linéaire 1.315 ; transposé additif 1.389 ; relatif 1.437 ; relatif (niveaux réguliers) 1.523

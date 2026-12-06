@@ -1,0 +1,93 @@
+{
+ "format": "vqlab-campaign-1",
+ "name": "s1-photometrie-ecranB",
+ "seed": 2026120521,
+ "notes": "Séance 1, question (a) photométrie, écran B (moniteur 1920×1080, 74,973 Hz ordonnancé à 74,97 Hz). Tenue 8 (9.37 états/s, trois images par état à 30 i/s). Aplats de 33 codes sRGB équidistants (courbe de transfert fine) et de 17 luminances linéaires (bruit par niveau, niveaux discernables, METRIQUES.md §4.3 et §6), aplats R, V, B seuls (capture avec chroma), PAM-4/8/16 en cellules de 8 et 16 px (matrices de confusion : preuve directe des niveaux discernables sans interférence entre cellules). À filmer en 1920×1080 avec chroma, pose et ISO de séance ; sur l'écran A, HDR actif PUIS inactif, mêmes pose et ISO (PLAN_EXPERIENCES.md). Aucune mesure n'a encore été faite avec cette campagne.",
+ "display": {
+  "width": 1920,
+  "height": 1080,
+  "refresh_hz": 74.97
+ },
+ "conditions": [
+  {
+   "label": "aplats-33-srgb",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 3.4681,
+   "levels": 33,
+   "level_space": "srgb"
+  },
+  {
+   "label": "aplats-17-lin",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 1.7607,
+   "levels": 17,
+   "level_space": "linear"
+  },
+  {
+   "label": "aplats-9-r",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 0.907,
+   "levels": 9,
+   "level_space": "linear",
+   "channels": "r"
+  },
+  {
+   "label": "aplats-9-v",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 0.907,
+   "levels": 9,
+   "level_space": "linear",
+   "channels": "g"
+  },
+  {
+   "label": "aplats-9-b",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 0.907,
+   "levels": 9,
+   "level_space": "linear",
+   "channels": "b"
+  },
+  {
+   "label": "pam4-c8",
+   "modulation": "pam",
+   "cell_px": 8,
+   "hold": 8,
+   "duration_s": 0.5869,
+   "levels": 4
+  },
+  {
+   "label": "pam8-c8",
+   "modulation": "pam",
+   "cell_px": 8,
+   "hold": 8,
+   "duration_s": 0.5869,
+   "levels": 8
+  },
+  {
+   "label": "pam16-c8",
+   "modulation": "pam",
+   "cell_px": 8,
+   "hold": 8,
+   "duration_s": 0.5869,
+   "levels": 16
+  },
+  {
+   "label": "pam16-c16",
+   "modulation": "pam",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 0.5869,
+   "levels": 16
+  }
+ ]
+}

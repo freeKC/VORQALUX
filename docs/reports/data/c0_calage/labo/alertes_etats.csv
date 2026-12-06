@@ -1,0 +1,1134 @@
+etape,seq,tour,condition,etat,prolonge_emetteur,images,images_sur_3_marqueurs,meilleure_fraction_rangees,classement
+A-m1,48,0,mix248-equi-rs,10,non,1,0,0.9962,propre
+A-m1,49,0,mix248-equi-rs,11,non,1,0,0.9975,propre
+A-m1,50,0,mix248-equi-rs,12,non,1,0,0.9981,propre
+A-m1,51,0,mix248-equi-rs,13,non,2,0,0.9988,propre
+A-m1,52,0,mix248-equi-rs,14,non,1,0,0.9988,propre
+A-m1,53,0,mix248-equi-rs,15,non,2,0,0.9969,propre
+A-m1,54,0,mix248-equi-rs,16,non,1,0,0.9969,propre
+A-m1,55,0,mix248-equi-rs,17,non,1,0,0.9969,propre
+A-m1,56,0,mix248-equi-rs,18,non,1,0,0.9969,propre
+A-m1,57,0,mix248-prop-b-rs,0,non,2,0,0.9969,propre
+A-m1,58,0,mix248-prop-b-rs,1,non,1,0,0.9988,propre
+A-m1,59,0,mix248-prop-b-rs,2,non,1,0,0.9988,propre
+A-m1,60,0,mix248-prop-b-rs,3,non,2,0,0.9988,propre
+A-m1,61,0,mix248-prop-b-rs,4,non,2,0,0.9975,propre
+A-m1,62,0,mix248-prop-b-rs,5,non,1,0,0.9956,propre
+A-m1,63,0,mix248-prop-b-rs,6,non,2,0,0.9969,propre
+A-m1,64,0,mix248-prop-b-rs,7,non,1,0,0.9969,propre
+A-m1,65,0,mix248-prop-b-rs,8,non,2,0,0.9975,propre
+A-m1,66,0,mix248-prop-b-rs,9,non,1,0,0.9975,propre
+A-m1,67,0,mix248-prop-b-rs,10,non,2,0,0.9988,propre
+A-m1,68,0,mix248-prop-b-rs,11,non,1,0,0.9981,propre
+A-m1,69,0,mix248-prop-b-rs,12,non,1,0,0.9981,propre
+A-m1,70,0,mix248-prop-b-rs,13,non,1,0,0.9969,propre
+A-m1,71,0,mix248-prop-b-rs,14,non,2,0,0.9975,propre
+A-m1,72,0,mix248-prop-b-rs,15,non,1,0,0.9975,propre
+A-m1,73,0,mix248-prop-b-rs,16,non,2,0,0.9962,propre
+A-m1,74,0,mix248-prop-b-rs,17,non,2,0,0.9975,propre
+A-m1,75,0,mix248-prop-b-rs,18,non,1,0,0.9981,propre
+A-m1,76,0,p1d3-c1-rs,0,non,1,0,0.9981,propre
+A-m1,77,0,p1d3-c1-rs,1,non,1,0,0.9975,propre
+A-m1,78,0,p1d3-c1-rs,2,oui,2,0,0.9962,propre
+A-m1,79,0,p1d3-c1-rs,3,non,2,0,0.9975,propre
+A-m1,80,0,p1d3-c1-rs,4,non,2,0,0.9962,propre
+A-m1,81,0,p1d3-c1-rs,5,non,2,0,0.9981,propre
+A-m1,82,0,p1d3-c1-rs,6,non,2,0,0.9981,propre
+A-m1,83,0,p1d3-c1-rs,7,non,2,0,0.9988,propre
+A-m1,84,0,p1d3-c1-rs,8,non,2,0,0.9981,propre
+A-m1,85,0,p1d3-c1-rs,9,non,2,0,0.9981,propre
+A-m1,86,0,p1d3-c1-rs,10,non,2,0,0.9975,propre
+A-m1,87,0,p1d3-c1-rs,11,non,2,0,0.9969,propre
+A-m1,88,0,p1d3-c1-rs,12,non,2,0,0.9975,propre
+A-m1,89,0,p1d3-c1-rs,13,non,2,0,0.9981,propre
+A-m1,90,0,p1d3-c1-rs,14,non,2,0,0.9975,propre
+A-m1,91,0,p1d3-c1-rs,15,non,2,0,0.9988,propre
+A-m1,92,0,p1d3-c1-rs,16,non,2,0,0.9988,propre
+A-m1,93,0,p1d3-c1-rs,17,non,2,0,0.9981,propre
+A-m1,94,0,p1d3-c1-rs,18,non,2,0,0.9975,propre
+A-m1,95,0,p1d3-c1-fins-rs,0,non,2,0,0.9975,propre
+A-m1,96,0,p1d3-c1-fins-rs,1,non,2,0,0.9975,propre
+A-m1,97,0,p1d3-c1-fins-rs,2,non,2,0,0.9969,propre
+A-m1,98,0,p1d3-c1-fins-rs,3,non,2,0,0.9975,propre
+A-m1,99,0,p1d3-c1-fins-rs,4,non,2,0,0.9988,propre
+A-m1,100,0,p1d3-c1-fins-rs,5,non,2,0,0.9988,propre
+A-m1,101,0,p1d3-c1-fins-rs,6,non,2,0,0.9981,propre
+A-m1,102,0,p1d3-c1-fins-rs,7,non,2,0,0.9981,propre
+A-m1,103,0,p1d3-c1-fins-rs,8,non,2,0,0.9975,propre
+A-m1,104,0,p1d3-c1-fins-rs,9,non,2,0,0.9988,propre
+A-m1,105,0,p1d3-c1-fins-rs,10,non,2,0,0.9981,propre
+A-m1,106,0,p1d3-c1-fins-rs,11,non,2,0,0.9988,propre
+A-m1,107,0,p1d3-c1-fins-rs,12,non,2,0,0.9988,propre
+A-m1,108,0,p1d3-c1-fins-rs,13,non,2,0,0.9988,propre
+A-m1,109,0,p1d3-c1-fins-rs,14,non,2,0,0.9988,propre
+A-m1,110,0,p1d3-c1-fins-rs,15,oui,2,0,0.9981,propre
+A-m1,111,0,p1d3-c1-fins-rs,16,non,2,0,0.9975,propre
+A-m1,112,0,p1d3-c1-fins-rs,17,non,2,0,0.9988,propre
+A-m1,113,0,p1d3-c1-fins-rs,18,non,2,0,0.9981,propre
+A-m1,114,0,mix1248-prop-rs,0,non,2,0,0.9975,propre
+A-m1,115,0,mix1248-prop-rs,1,non,2,0,0.9981,propre
+A-m1,116,0,mix1248-prop-rs,2,non,2,0,0.9988,propre
+A-m1,117,0,mix1248-prop-rs,3,non,2,0,0.9988,propre
+A-m1,118,0,mix1248-prop-rs,4,oui,2,0,0.9988,propre
+A-m1,119,0,mix1248-prop-rs,5,non,2,0,0.9981,propre
+A-m1,120,0,mix1248-prop-rs,6,non,2,0,0.9975,propre
+A-m1,121,0,mix1248-prop-rs,7,non,2,0,0.9975,propre
+A-m1,122,0,mix1248-prop-rs,8,non,2,0,0.9981,propre
+A-m1,123,0,mix1248-prop-rs,9,non,2,0,0.9988,propre
+A-m1,124,0,mix1248-prop-rs,10,non,2,0,0.9988,propre
+A-m1,125,0,mix1248-prop-rs,11,non,2,0,0.9975,propre
+A-m1,126,0,mix1248-prop-rs,12,non,2,0,0.9975,propre
+A-m1,127,0,mix1248-prop-rs,13,non,2,0,0.9975,propre
+A-m1,128,0,mix1248-prop-rs,14,non,2,0,0.9975,propre
+A-m1,129,0,mix1248-prop-rs,15,non,2,0,0.9981,propre
+A-m1,130,0,mix1248-prop-rs,16,non,2,0,0.9875,"2 images, toutes sous 0,99"
+A-m1,131,0,mix1248-prop-rs,17,non,2,0,0.9981,propre
+A-m1,132,0,mix1248-prop-rs,18,non,2,0,0.9981,propre
+A-m1,133,0,bin-c4-rs,0,non,2,0,0.9931,propre
+A-m1,134,0,bin-c4-rs,1,non,2,0,0.9950,propre
+A-m1,135,0,bin-c4-rs,2,non,2,0,0.9988,propre
+A-m1,136,0,bin-c4-rs,3,non,2,0,0.9988,propre
+A-m1,137,0,bin-c4-rs,4,non,2,0,0.9969,propre
+A-m1,138,0,bin-c4-rs,5,non,2,0,0.9988,propre
+A-m1,139,0,bin-c4-rs,6,non,2,0,0.9981,propre
+A-m1,140,0,bin-c4-rs,7,non,2,0,0.9988,propre
+A-m1,141,0,bin-c4-rs,8,non,2,0,0.9981,propre
+A-m1,142,0,bin-c4-rs,9,non,2,0,0.9975,propre
+A-m1,143,0,bin-c4-rs,10,non,2,0,0.9981,propre
+A-m1,144,0,bin-c4-rs,11,non,2,0,0.9969,propre
+A-m1,145,0,bin-c4-rs,12,non,2,0,0.9981,propre
+A-m1,146,0,bin-c4-rs,13,non,2,0,0.9975,propre
+A-m1,147,0,bin-c4-rs,14,non,2,0,0.9981,propre
+A-m1,148,0,bin-c4-rs,15,non,2,0,0.9981,propre
+A-m1,149,0,bin-c4-rs,16,non,2,0,0.9962,propre
+A-m1,150,0,bin-c4-rs,17,non,2,0,0.9969,propre
+A-m1,151,0,bin-c4-rs,18,non,2,0,0.9981,propre
+A-m1,152,0,bin-c8-rs,0,non,2,0,0.9988,propre
+A-m1,153,0,bin-c8-rs,1,non,2,0,0.9975,propre
+A-m1,154,0,bin-c8-rs,2,non,2,0,0.9975,propre
+A-m1,155,0,bin-c8-rs,3,non,2,0,0.9988,propre
+A-m1,156,0,bin-c8-rs,4,non,2,0,0.9988,propre
+A-m1,157,0,bin-c8-rs,5,non,2,0,0.9969,propre
+A-m1,158,0,bin-c8-rs,6,non,2,0,0.9962,propre
+A-m1,159,0,bin-c8-rs,7,non,2,0,0.9981,propre
+A-m1,160,0,bin-c8-rs,8,non,2,0,0.9975,propre
+A-m1,161,0,bin-c8-rs,9,non,2,0,0.9969,propre
+A-m1,162,0,bin-c8-rs,10,non,2,0,0.9975,propre
+A-m1,163,0,bin-c8-rs,11,non,2,0,0.9988,propre
+A-m1,164,0,bin-c8-rs,12,non,2,0,0.9981,propre
+A-m1,165,0,bin-c8-rs,13,non,2,0,0.9962,propre
+A-m1,166,0,bin-c8-rs,14,non,2,0,0.9981,propre
+A-m1,167,0,bin-c8-rs,15,non,2,0,0.9981,propre
+A-m1,168,0,bin-c8-rs,16,non,2,0,0.9975,propre
+A-m1,169,0,bin-c8-rs,17,non,2,0,0.9981,propre
+A-m1,170,0,bin-c8-rs,18,non,2,0,0.9950,propre
+A-m1,171,1,p1d2-c2-rs,0,non,2,0,0.9988,propre
+A-m1,172,1,p1d2-c2-rs,1,non,2,0,0.9988,propre
+A-m1,173,1,p1d2-c2-rs,2,non,2,0,0.9962,propre
+A-m1,174,1,p1d2-c2-rs,3,non,2,0,0.9981,propre
+A-m1,175,1,p1d2-c2-rs,4,non,2,0,0.9981,propre
+A-m1,176,1,p1d2-c2-rs,5,non,2,0,0.9962,propre
+A-m1,177,1,p1d2-c2-rs,6,non,2,0,0.9975,propre
+A-m1,178,1,p1d2-c2-rs,7,non,2,0,0.9975,propre
+A-m1,179,1,p1d2-c2-rs,8,non,2,0,0.9975,propre
+A-m1,180,1,p1d2-c2-rs,9,non,2,0,0.9975,propre
+A-m1,181,1,p1d2-c2-rs,10,non,2,0,0.9969,propre
+A-m1,182,1,p1d2-c2-rs,11,non,2,0,0.9981,propre
+A-m1,183,1,p1d2-c2-rs,12,non,2,0,0.9988,propre
+A-m1,184,1,p1d2-c2-rs,13,non,2,0,0.9975,propre
+A-m1,185,1,p1d2-c2-rs,14,non,2,0,0.9969,propre
+A-m1,186,1,p1d2-c2-rs,15,non,2,0,0.9975,propre
+A-m1,187,1,p1d2-c2-rs,16,non,2,0,0.9988,propre
+A-m1,188,1,p1d2-c2-rs,17,non,2,0,0.9981,propre
+A-m1,189,1,p1d2-c2-rs,18,non,2,0,0.9981,propre
+A-m1,190,1,mix248-prop-rs,0,oui,2,0,0.9988,propre
+A-m1,191,1,mix248-prop-rs,1,non,2,0,0.9981,propre
+A-m1,192,1,mix248-prop-rs,2,non,2,0,0.9981,propre
+A-m1,193,1,mix248-prop-rs,3,non,2,0,0.9981,propre
+A-m1,194,1,mix248-prop-rs,4,non,2,0,0.9988,propre
+A-m1,195,1,mix248-prop-rs,5,non,2,0,0.9988,propre
+A-m1,196,1,mix248-prop-rs,6,non,2,0,0.9975,propre
+A-m1,197,1,mix248-prop-rs,7,non,2,0,0.9988,propre
+A-m1,198,1,mix248-prop-rs,8,non,2,0,0.9988,propre
+A-m1,199,1,mix248-prop-rs,9,non,2,0,0.9981,propre
+A-m1,200,1,mix248-prop-rs,10,non,2,0,0.9975,propre
+A-m1,201,1,mix248-prop-rs,11,non,2,0,0.9956,propre
+A-m1,202,1,mix248-prop-rs,12,non,2,0,0.9981,propre
+A-m1,203,1,mix248-prop-rs,13,non,2,0,0.9975,propre
+A-m1,204,1,mix248-prop-rs,14,non,2,0,0.9969,propre
+A-m1,205,1,mix248-prop-rs,15,non,2,0,0.9981,propre
+A-m1,206,1,mix248-prop-rs,16,non,2,0,0.9994,propre
+A-m1,207,1,mix248-prop-rs,17,non,2,0,0.9994,propre
+A-m1,208,1,mix248-prop-rs,18,non,2,0,0.9988,propre
+A-m1,209,1,mix248-equi-rs,0,non,2,0,0.9969,propre
+A-m1,210,1,mix248-equi-rs,1,non,2,0,0.9988,propre
+A-m1,211,1,mix248-equi-rs,2,non,2,0,0.9975,propre
+A-m1,212,1,mix248-equi-rs,3,non,2,0,0.9981,propre
+A-m1,213,1,mix248-equi-rs,4,non,2,0,0.9981,propre
+A-m1,214,1,mix248-equi-rs,5,non,2,0,0.9988,propre
+A-m1,215,1,mix248-equi-rs,6,non,2,0,0.9988,propre
+A-m1,216,1,mix248-equi-rs,7,non,2,0,0.9975,propre
+A-m1,217,1,mix248-equi-rs,8,non,2,0,0.9969,propre
+A-m1,218,1,mix248-equi-rs,9,non,2,0,0.9988,propre
+A-m1,219,1,mix248-equi-rs,10,non,2,0,0.9988,propre
+A-m1,220,1,mix248-equi-rs,11,non,2,0,0.9975,propre
+A-m1,221,1,mix248-equi-rs,12,non,2,0,0.9975,propre
+A-m1,222,1,mix248-equi-rs,13,non,2,0,0.9981,propre
+A-m1,223,1,mix248-equi-rs,14,non,2,0,0.9988,propre
+A-m1,224,1,mix248-equi-rs,15,non,2,0,0.9981,propre
+A-m1,225,1,mix248-equi-rs,16,non,2,0,0.9988,propre
+A-m1,226,1,mix248-equi-rs,17,non,2,0,0.9969,propre
+A-m1,227,1,mix248-equi-rs,18,non,2,0,0.9988,propre
+A-m1,228,1,mix248-prop-b-rs,0,non,2,0,0.9981,propre
+A-m1,229,1,mix248-prop-b-rs,1,non,2,0,0.9969,propre
+A-m1,230,1,mix248-prop-b-rs,2,non,2,0,0.9988,propre
+A-m1,231,1,mix248-prop-b-rs,3,non,2,0,0.9988,propre
+A-m1,232,1,mix248-prop-b-rs,4,non,2,0,0.9938,propre
+A-m1,233,1,mix248-prop-b-rs,5,non,2,0,0.9969,propre
+A-m5,50,0,mix248-equi-rs,12,non,1,0,0.9513,"une seule image, sous 0,99"
+A-m5,51,0,mix248-equi-rs,13,non,2,0,0.9981,propre
+A-m5,52,0,mix248-equi-rs,14,non,2,0,0.9988,propre
+A-m5,53,0,mix248-equi-rs,15,non,2,0,0.9981,propre
+A-m5,54,0,mix248-equi-rs,16,non,2,0,0.9975,propre
+A-m5,55,0,mix248-equi-rs,17,oui,2,0,0.9587,"2 images, toutes sous 0,99"
+A-m5,56,0,mix248-equi-rs,18,non,2,0,0.9794,"2 images, toutes sous 0,99"
+A-m5,57,0,mix248-prop-b-rs,0,non,2,0,0.9975,propre
+A-m5,58,0,mix248-prop-b-rs,1,non,2,0,0.9888,"2 images, toutes sous 0,99"
+A-m5,59,0,mix248-prop-b-rs,2,non,2,0,0.9981,propre
+A-m5,60,0,mix248-prop-b-rs,3,non,2,0,0.9981,propre
+A-m5,61,0,mix248-prop-b-rs,4,non,2,0,0.9919,propre
+A-m5,62,0,mix248-prop-b-rs,5,non,2,0,0.9956,propre
+A-m5,63,0,mix248-prop-b-rs,6,non,2,0,0.9988,propre
+A-m5,64,0,mix248-prop-b-rs,7,non,2,0,0.9981,propre
+A-m5,65,0,mix248-prop-b-rs,8,non,2,0,0.9956,propre
+A-m5,66,0,mix248-prop-b-rs,9,non,2,0,0.9938,propre
+A-m5,67,0,mix248-prop-b-rs,10,non,2,0,0.9981,propre
+A-m5,68,0,mix248-prop-b-rs,11,non,2,0,0.9981,propre
+A-m5,69,0,mix248-prop-b-rs,12,non,2,0,0.9931,propre
+A-m5,70,0,mix248-prop-b-rs,13,non,2,0,0.9975,propre
+A-m5,71,0,mix248-prop-b-rs,14,non,2,0,0.9875,"2 images, toutes sous 0,99"
+A-m5,72,0,mix248-prop-b-rs,15,non,2,0,0.9781,"2 images, toutes sous 0,99"
+A-m5,73,0,mix248-prop-b-rs,16,non,2,0,0.9962,propre
+A-m5,74,0,mix248-prop-b-rs,17,non,2,0,0.9969,propre
+A-m5,75,0,mix248-prop-b-rs,18,non,2,0,0.9981,propre
+A-m5,76,0,p1d3-c1-rs,0,non,2,0,0.9981,propre
+A-m5,77,0,p1d3-c1-rs,1,non,2,0,0.9725,"2 images, toutes sous 0,99"
+A-m5,78,0,p1d3-c1-rs,2,non,2,0,0.9825,"2 images, toutes sous 0,99"
+A-m5,79,0,p1d3-c1-rs,3,non,2,0,0.9994,propre
+A-m5,80,0,p1d3-c1-rs,4,non,2,0,0.9981,propre
+A-m5,81,0,p1d3-c1-rs,5,non,2,0,0.9919,propre
+A-m5,82,0,p1d3-c1-rs,6,non,2,0,0.9794,"2 images, toutes sous 0,99"
+A-m5,83,0,p1d3-c1-rs,7,non,2,0,0.9981,propre
+A-m5,84,0,p1d3-c1-rs,8,non,2,0,0.9975,propre
+A-m5,85,0,p1d3-c1-rs,9,non,2,0,0.9962,propre
+A-m5,86,0,p1d3-c1-rs,10,non,2,0,0.9969,propre
+A-m5,87,0,p1d3-c1-rs,11,non,2,0,0.9925,propre
+A-m5,88,0,p1d3-c1-rs,12,non,2,0,0.9956,propre
+A-m5,89,0,p1d3-c1-rs,13,non,2,0,0.9962,propre
+A-m5,90,0,p1d3-c1-rs,14,non,2,0,0.9406,"2 images, toutes sous 0,99"
+A-m5,91,0,p1d3-c1-rs,15,non,2,0,0.9962,propre
+A-m5,92,0,p1d3-c1-rs,16,non,2,0,0.9981,propre
+A-m5,93,0,p1d3-c1-rs,17,non,2,0,0.9594,"2 images, toutes sous 0,99"
+A-m5,94,0,p1d3-c1-rs,18,non,2,0,0.9794,"2 images, toutes sous 0,99"
+A-m5,95,0,p1d3-c1-fins-rs,0,non,2,0,0.9988,propre
+A-m5,96,0,p1d3-c1-fins-rs,1,non,2,0,0.9988,propre
+A-m5,97,0,p1d3-c1-fins-rs,2,non,2,0,0.9862,"2 images, toutes sous 0,99"
+A-m5,98,0,p1d3-c1-fins-rs,3,non,2,0,0.9850,"2 images, toutes sous 0,99"
+A-m5,99,0,p1d3-c1-fins-rs,4,non,2,0,0.9944,propre
+A-m5,100,0,p1d3-c1-fins-rs,5,non,2,0,0.9975,propre
+A-m5,101,0,p1d3-c1-fins-rs,6,non,2,0,0.9762,"2 images, toutes sous 0,99"
+A-m5,102,0,p1d3-c1-fins-rs,7,non,2,0,0.9975,propre
+A-m5,103,0,p1d3-c1-fins-rs,8,non,2,0,0.9962,propre
+A-m5,104,0,p1d3-c1-fins-rs,9,non,2,0,0.9950,propre
+A-m5,105,0,p1d3-c1-fins-rs,10,non,2,0,0.9962,propre
+A-m5,106,0,p1d3-c1-fins-rs,11,non,2,0,0.9962,propre
+A-m5,107,0,p1d3-c1-fins-rs,12,non,2,0,0.9981,propre
+A-m5,108,0,p1d3-c1-fins-rs,13,non,2,0,0.9988,propre
+A-m5,109,0,p1d3-c1-fins-rs,14,non,2,0,0.9938,propre
+A-m5,110,0,p1d3-c1-fins-rs,15,non,2,0,0.9881,"2 images, toutes sous 0,99"
+A-m5,111,0,p1d3-c1-fins-rs,16,non,2,0,0.9988,propre
+A-m5,112,0,p1d3-c1-fins-rs,17,non,2,0,0.9981,propre
+A-m5,113,0,p1d3-c1-fins-rs,18,non,2,0,0.9744,"2 images, toutes sous 0,99"
+A-m5,114,0,mix1248-prop-rs,0,non,2,0,0.9725,"2 images, toutes sous 0,99"
+A-m5,115,0,mix1248-prop-rs,1,non,2,0,0.9975,propre
+A-m5,116,0,mix1248-prop-rs,2,non,2,0,0.9981,propre
+A-m5,117,0,mix1248-prop-rs,3,non,2,0,0.9975,propre
+A-m5,118,0,mix1248-prop-rs,4,non,2,0,0.9969,propre
+A-m5,119,0,mix1248-prop-rs,5,non,2,0,0.9613,"2 images, toutes sous 0,99"
+A-m5,120,0,mix1248-prop-rs,6,non,2,0,0.9800,"2 images, toutes sous 0,99"
+A-m5,121,0,mix1248-prop-rs,7,non,2,0,0.9975,propre
+A-m5,122,0,mix1248-prop-rs,8,oui,2,0,0.9981,propre
+A-m5,123,0,mix1248-prop-rs,9,non,1,0,0.9975,propre
+A-m5,124,0,mix1248-prop-rs,10,non,1,0,0.9981,propre
+A-m5,125,0,mix1248-prop-rs,11,non,1,0,0.9969,propre
+A-m5,126,0,mix1248-prop-rs,12,non,1,0,0.9988,propre
+A-m5,127,0,mix1248-prop-rs,13,non,1,0,0.9981,propre
+A-m5,128,0,mix1248-prop-rs,14,non,1,0,0.9988,propre
+A-m5,129,0,mix1248-prop-rs,15,non,1,0,0.9981,propre
+A-m5,130,0,mix1248-prop-rs,16,non,1,0,0.9975,propre
+A-m5,131,0,mix1248-prop-rs,17,non,1,0,0.9988,propre
+A-m5,132,0,mix1248-prop-rs,18,non,1,0,0.9981,propre
+A-m5,133,0,bin-c4-rs,0,non,1,0,0.9975,propre
+A-m5,134,0,bin-c4-rs,1,non,1,0,0.9975,propre
+A-m5,135,0,bin-c4-rs,2,non,1,0,0.9844,"une seule image, sous 0,99"
+A-m5,136,0,bin-c4-rs,3,non,1,0,0.9819,"une seule image, sous 0,99"
+A-m5,137,0,bin-c4-rs,4,non,1,0,0.9969,propre
+A-m5,138,0,bin-c4-rs,5,non,1,0,0.9944,propre
+A-m5,139,0,bin-c4-rs,6,non,1,0,0.9962,propre
+A-m5,140,0,bin-c4-rs,7,non,1,0,0.9981,propre
+A-m5,141,0,bin-c4-rs,8,non,1,0,0.9506,"une seule image, sous 0,99"
+A-m5,142,0,bin-c4-rs,9,non,1,0,0.9881,"une seule image, sous 0,99"
+A-m5,143,0,bin-c4-rs,10,non,1,0,0.9988,propre
+A-m5,144,0,bin-c4-rs,11,non,1,0,0.9975,propre
+A-m5,145,0,bin-c4-rs,12,non,1,0,0.9956,propre
+A-m5,146,0,bin-c4-rs,13,non,1,0,0.9844,"une seule image, sous 0,99"
+A-m5,147,0,bin-c4-rs,14,non,1,0,0.9988,propre
+A-m5,148,0,bin-c4-rs,15,non,1,0,0.9975,propre
+A-m5,149,0,bin-c4-rs,16,non,1,0,0.9931,propre
+A-m5,150,0,bin-c4-rs,17,non,1,0,0.9975,propre
+A-m5,151,0,bin-c4-rs,18,non,1,0,0.9919,propre
+A-m5,152,0,bin-c8-rs,0,non,1,0,0.9956,propre
+A-m5,153,0,bin-c8-rs,1,non,1,0,0.9956,propre
+A-m5,154,0,bin-c8-rs,2,non,1,0,0.9575,"une seule image, sous 0,99"
+A-m5,155,0,bin-c8-rs,3,non,1,0,0.9962,propre
+A-m5,156,0,bin-c8-rs,4,non,1,0,0.9962,propre
+A-m5,157,0,bin-c8-rs,5,non,1,0,0.9788,"une seule image, sous 0,99"
+A-m5,158,0,bin-c8-rs,6,non,1,0,0.9731,"une seule image, sous 0,99"
+A-m5,159,0,bin-c8-rs,7,non,1,0,0.9988,propre
+A-m5,160,0,bin-c8-rs,8,non,1,0,0.9988,propre
+A-m5,161,0,bin-c8-rs,9,non,1,0,0.9894,"une seule image, sous 0,99"
+A-m5,162,0,bin-c8-rs,10,non,1,0,0.9781,"une seule image, sous 0,99"
+A-m5,163,0,bin-c8-rs,11,non,1,0,0.9969,propre
+A-m5,164,0,bin-c8-rs,12,non,1,0,0.9969,propre
+A-m5,165,0,bin-c8-rs,13,non,1,0,0.9656,"une seule image, sous 0,99"
+A-m5,166,0,bin-c8-rs,14,non,1,0,0.9962,propre
+A-m5,167,0,bin-c8-rs,15,non,1,0,0.9975,propre
+A-m5,168,0,bin-c8-rs,16,non,1,0,0.9925,propre
+A-m5,169,0,bin-c8-rs,17,non,1,0,0.9962,propre
+A-m5,170,0,bin-c8-rs,18,non,2,0,0.9981,propre
+A-m5,171,1,p1d2-c2-rs,0,non,1,0,0.9969,propre
+A-m5,172,1,p1d2-c2-rs,1,non,1,0,0.9975,propre
+A-m5,173,1,p1d2-c2-rs,2,non,1,0,0.9975,propre
+A-m5,174,1,p1d2-c2-rs,3,oui,2,0,0.9981,propre
+A-m5,175,1,p1d2-c2-rs,4,non,2,0,0.9981,propre
+A-m5,176,1,p1d2-c2-rs,5,non,2,0,0.9981,propre
+A-m5,177,1,p1d2-c2-rs,6,non,2,0,0.9981,propre
+A-m5,178,1,p1d2-c2-rs,7,non,2,0,0.9931,propre
+A-m5,179,1,p1d2-c2-rs,8,non,2,0,0.9844,"2 images, toutes sous 0,99"
+A-m5,180,1,p1d2-c2-rs,9,non,2,0,0.9956,propre
+A-m5,181,1,p1d2-c2-rs,10,non,2,0,0.9969,propre
+A-m5,182,1,p1d2-c2-rs,11,non,2,0,0.9981,propre
+A-m5,183,1,p1d2-c2-rs,12,non,2,0,0.9981,propre
+A-m5,184,1,p1d2-c2-rs,13,non,2,0,0.9694,"2 images, toutes sous 0,99"
+A-m5,185,1,p1d2-c2-rs,14,non,2,0,0.9862,"2 images, toutes sous 0,99"
+A-m5,186,1,p1d2-c2-rs,15,non,2,0,0.9981,propre
+A-m5,187,1,p1d2-c2-rs,16,non,2,0,0.9988,propre
+A-m5,188,1,p1d2-c2-rs,17,non,2,0,0.9931,propre
+A-m5,189,1,p1d2-c2-rs,18,non,2,0,0.9900,propre
+A-m5,190,1,mix248-prop-rs,0,non,2,0,0.9981,propre
+A-m5,191,1,mix248-prop-rs,1,non,2,0,0.9975,propre
+A-m5,192,1,mix248-prop-rs,2,non,2,0,0.9969,propre
+A-m5,193,1,mix248-prop-rs,3,non,2,0,0.9969,propre
+A-m5,194,1,mix248-prop-rs,4,non,2,0,0.9950,propre
+A-m5,195,1,mix248-prop-rs,5,non,2,0,0.9988,propre
+A-m5,196,1,mix248-prop-rs,6,non,2,0,0.9975,propre
+A-m5,197,1,mix248-prop-rs,7,non,2,0,0.9844,"2 images, toutes sous 0,99"
+A-m5,198,1,mix248-prop-rs,8,oui,2,0,0.9988,propre
+A-m5,199,1,mix248-prop-rs,9,non,2,0,0.9956,propre
+A-m5,200,1,mix248-prop-rs,10,non,2,0,0.9712,"2 images, toutes sous 0,99"
+A-m5,201,1,mix248-prop-rs,11,non,2,0,0.9850,"2 images, toutes sous 0,99"
+A-m5,202,1,mix248-prop-rs,12,non,2,0,0.9981,propre
+A-m5,203,1,mix248-prop-rs,13,non,2,0,0.9994,propre
+A-m5,204,1,mix248-prop-rs,14,non,2,0,0.9925,propre
+A-m5,205,1,mix248-prop-rs,15,non,2,0,0.9656,"2 images, toutes sous 0,99"
+A-m5,206,1,mix248-prop-rs,16,non,2,0,0.9975,propre
+A-m5,207,1,mix248-prop-rs,17,non,2,0,0.9969,propre
+A-m5,208,1,mix248-prop-rs,18,non,2,0,0.9600,"2 images, toutes sous 0,99"
+A-m5,209,1,mix248-equi-rs,0,non,2,0,0.9975,propre
+A-m5,210,1,mix248-equi-rs,1,non,2,0,0.9981,propre
+A-m5,211,1,mix248-equi-rs,2,non,2,0,0.9962,propre
+A-m5,212,1,mix248-equi-rs,3,non,2,0,0.9975,propre
+A-m5,213,1,mix248-equi-rs,4,non,2,0,0.9969,propre
+A-m5,214,1,mix248-equi-rs,5,non,2,0,0.9981,propre
+A-m5,215,1,mix248-equi-rs,6,non,2,0,0.9981,propre
+A-m5,216,1,mix248-equi-rs,7,non,2,0,0.9925,propre
+A-m5,217,1,mix248-equi-rs,8,non,2,0,0.9931,propre
+A-m5,218,1,mix248-equi-rs,9,non,2,0,0.9988,propre
+A-m5,219,1,mix248-equi-rs,10,non,2,0,0.9994,propre
+A-m5,220,1,mix248-equi-rs,11,non,2,0,0.9694,"2 images, toutes sous 0,99"
+A-m5,221,1,mix248-equi-rs,12,non,2,0,0.9906,propre
+A-m5,222,1,mix248-equi-rs,13,non,2,0,0.9981,propre
+A-m5,223,1,mix248-equi-rs,14,non,2,0,0.9981,propre
+A-m5,224,1,mix248-equi-rs,15,non,2,0,0.9969,propre
+A-m5,225,1,mix248-equi-rs,16,non,2,0,0.9975,propre
+A-m5,226,1,mix248-equi-rs,17,non,2,0,0.9650,"2 images, toutes sous 0,99"
+A-m5,227,1,mix248-equi-rs,18,non,2,0,0.9806,"2 images, toutes sous 0,99"
+A-m5,228,1,mix248-prop-b-rs,0,non,2,0,0.9981,propre
+A-m5,229,1,mix248-prop-b-rs,1,non,2,0,0.9919,propre
+A-m5,230,1,mix248-prop-b-rs,2,non,2,0,0.9981,propre
+A-m5,231,1,mix248-prop-b-rs,3,non,2,0,0.9988,propre
+A-m5,232,1,mix248-prop-b-rs,4,non,2,0,0.9975,propre
+A-m5,233,1,mix248-prop-b-rs,5,non,2,0,0.9950,propre
+A-m5,234,1,mix248-prop-b-rs,6,non,2,0,0.9988,propre
+A-m5,235,1,mix248-prop-b-rs,7,non,2,0,0.9988,propre
+A-m5,236,1,mix248-prop-b-rs,8,non,2,0,0.9962,propre
+A-m3,38,0,mix248-equi-rs,0,non,1,0,0.9988,propre
+A-m3,39,0,mix248-equi-rs,1,non,2,0,0.9994,propre
+A-m3,40,0,mix248-equi-rs,2,non,2,0,0.9994,propre
+A-m3,41,0,mix248-equi-rs,3,non,2,0,0.9988,propre
+A-m3,42,0,mix248-equi-rs,4,non,2,0,0.9981,propre
+A-m3,43,0,mix248-equi-rs,5,non,2,0,0.9988,propre
+A-m3,44,0,mix248-equi-rs,6,non,2,0,0.9981,propre
+A-m3,45,0,mix248-equi-rs,7,non,2,0,0.9988,propre
+A-m3,46,0,mix248-equi-rs,8,oui,2,0,0.9988,propre
+A-m3,47,0,mix248-equi-rs,9,non,2,0,0.9988,propre
+A-m3,48,0,mix248-equi-rs,10,non,2,0,0.9981,propre
+A-m3,49,0,mix248-equi-rs,11,non,2,0,0.9988,propre
+A-m3,50,0,mix248-equi-rs,12,non,2,0,0.9981,propre
+A-m3,51,0,mix248-equi-rs,13,non,2,0,0.9988,propre
+A-m3,52,0,mix248-equi-rs,14,non,2,0,0.9994,propre
+A-m3,53,0,mix248-equi-rs,15,non,2,0,0.9981,propre
+A-m3,54,0,mix248-equi-rs,16,non,2,0,0.9981,propre
+A-m3,55,0,mix248-equi-rs,17,non,2,0,0.9981,propre
+A-m3,56,0,mix248-equi-rs,18,non,2,0,0.9988,propre
+A-m3,57,0,mix248-prop-b-rs,0,non,2,0,0.9981,propre
+A-m3,58,0,mix248-prop-b-rs,1,non,2,0,0.9988,propre
+A-m3,59,0,mix248-prop-b-rs,2,non,2,0,0.9981,propre
+A-m3,60,0,mix248-prop-b-rs,3,non,2,0,0.9975,propre
+A-m3,61,0,mix248-prop-b-rs,4,non,2,0,0.9994,propre
+A-m3,62,0,mix248-prop-b-rs,5,non,2,0,0.9981,propre
+A-m3,63,0,mix248-prop-b-rs,6,non,2,0,0.9981,propre
+A-m3,64,0,mix248-prop-b-rs,7,non,2,0,0.9969,propre
+A-m3,65,0,mix248-prop-b-rs,8,non,2,0,0.9988,propre
+A-m3,66,0,mix248-prop-b-rs,9,non,2,0,0.9988,propre
+A-m3,67,0,mix248-prop-b-rs,10,non,2,0,0.9988,propre
+A-m3,68,0,mix248-prop-b-rs,11,non,2,0,0.9981,propre
+A-m3,69,0,mix248-prop-b-rs,12,non,2,0,0.9988,propre
+A-m3,70,0,mix248-prop-b-rs,13,non,2,0,0.9988,propre
+A-m3,71,0,mix248-prop-b-rs,14,non,2,0,0.9988,propre
+A-m3,72,0,mix248-prop-b-rs,15,non,2,0,0.9981,propre
+A-m3,73,0,mix248-prop-b-rs,16,non,2,0,0.9981,propre
+A-m3,74,0,mix248-prop-b-rs,17,non,2,0,0.9981,propre
+A-m3,75,0,mix248-prop-b-rs,18,non,2,0,0.9981,propre
+A-m3,76,0,p1d3-c1-rs,0,non,2,0,0.9981,propre
+A-m3,77,0,p1d3-c1-rs,1,non,2,0,0.9994,propre
+A-m3,78,0,p1d3-c1-rs,2,non,2,0,0.9988,propre
+A-m3,79,0,p1d3-c1-rs,3,non,2,0,0.9981,propre
+A-m3,80,0,p1d3-c1-rs,4,non,2,0,0.9988,propre
+A-m3,81,0,p1d3-c1-rs,5,non,2,0,0.9988,propre
+A-m3,82,0,p1d3-c1-rs,6,non,2,0,0.9981,propre
+A-m3,83,0,p1d3-c1-rs,7,non,2,0,0.9981,propre
+A-m3,84,0,p1d3-c1-rs,8,non,2,0,0.9981,propre
+A-m3,85,0,p1d3-c1-rs,9,non,2,0,0.9975,propre
+A-m3,86,0,p1d3-c1-rs,10,oui,2,0,0.9981,propre
+A-m3,87,0,p1d3-c1-rs,11,non,2,0,0.9988,propre
+A-m3,88,0,p1d3-c1-rs,12,non,2,0,0.9988,propre
+A-m3,89,0,p1d3-c1-rs,13,non,2,0,0.9981,propre
+A-m3,90,0,p1d3-c1-rs,14,non,2,0,1.0000,propre
+A-m3,91,0,p1d3-c1-rs,15,non,2,0,0.9981,propre
+A-m3,92,0,p1d3-c1-rs,16,non,2,0,0.9988,propre
+A-m3,93,0,p1d3-c1-rs,17,non,2,0,0.9981,propre
+A-m3,94,0,p1d3-c1-rs,18,non,2,0,0.9975,propre
+A-m3,95,0,p1d3-c1-fins-rs,0,non,2,0,0.9988,propre
+A-m3,96,0,p1d3-c1-fins-rs,1,non,2,0,0.9994,propre
+A-m3,97,0,p1d3-c1-fins-rs,2,non,2,0,0.9981,propre
+A-m3,98,0,p1d3-c1-fins-rs,3,non,2,0,0.9981,propre
+A-m3,99,0,p1d3-c1-fins-rs,4,non,2,0,0.9981,propre
+A-m3,100,0,p1d3-c1-fins-rs,5,non,2,0,0.9981,propre
+A-m3,101,0,p1d3-c1-fins-rs,6,non,2,0,0.9988,propre
+A-m3,102,0,p1d3-c1-fins-rs,7,non,2,0,0.9975,propre
+A-m3,103,0,p1d3-c1-fins-rs,8,non,2,0,0.9988,propre
+A-m3,104,0,p1d3-c1-fins-rs,9,non,2,0,0.9981,propre
+A-m3,105,0,p1d3-c1-fins-rs,10,non,2,0,0.9981,propre
+A-m3,106,0,p1d3-c1-fins-rs,11,non,2,0,0.9981,propre
+A-m3,107,0,p1d3-c1-fins-rs,12,non,2,0,0.9981,propre
+A-m3,108,0,p1d3-c1-fins-rs,13,non,2,0,0.9981,propre
+A-m3,109,0,p1d3-c1-fins-rs,14,non,2,0,0.9975,propre
+A-m3,110,0,p1d3-c1-fins-rs,15,non,2,0,0.9975,propre
+A-m3,111,0,p1d3-c1-fins-rs,16,non,2,0,0.9988,propre
+A-m3,112,0,p1d3-c1-fins-rs,17,non,2,0,0.9988,propre
+A-m3,113,0,p1d3-c1-fins-rs,18,oui,1,0,0.9988,propre
+A-m3,114,0,mix1248-prop-rs,0,oui,2,0,0.9981,propre
+A-m3,115,0,mix1248-prop-rs,1,non,2,0,0.9988,propre
+A-m3,116,0,mix1248-prop-rs,2,non,2,0,0.9981,propre
+A-m3,117,0,mix1248-prop-rs,3,non,2,0,0.9988,propre
+A-m3,118,0,mix1248-prop-rs,4,non,2,0,0.9994,propre
+A-m3,119,0,mix1248-prop-rs,5,non,2,0,0.9988,propre
+A-m3,120,0,mix1248-prop-rs,6,non,2,0,0.9994,propre
+A-m3,121,0,mix1248-prop-rs,7,non,2,0,0.9988,propre
+A-m3,122,0,mix1248-prop-rs,8,non,2,0,0.9981,propre
+A-m3,123,0,mix1248-prop-rs,9,non,2,0,0.9988,propre
+A-m3,124,0,mix1248-prop-rs,10,non,2,0,0.9981,propre
+A-m3,125,0,mix1248-prop-rs,11,non,2,0,0.9988,propre
+A-m3,126,0,mix1248-prop-rs,12,non,2,0,0.9988,propre
+A-m3,127,0,mix1248-prop-rs,13,non,2,0,0.9981,propre
+A-m3,128,0,mix1248-prop-rs,14,non,2,0,0.9975,propre
+A-m3,129,0,mix1248-prop-rs,15,non,2,0,0.9975,propre
+A-m3,130,0,mix1248-prop-rs,16,non,2,0,0.9981,propre
+A-m3,131,0,mix1248-prop-rs,17,non,2,0,0.9988,propre
+A-m3,132,0,mix1248-prop-rs,18,non,2,0,0.9994,propre
+A-m3,133,0,bin-c4-rs,0,non,2,0,0.9981,propre
+A-m3,134,0,bin-c4-rs,1,non,2,0,0.9988,propre
+A-m3,135,0,bin-c4-rs,2,non,2,0,0.9981,propre
+A-m3,136,0,bin-c4-rs,3,non,2,0,0.9988,propre
+A-m3,137,0,bin-c4-rs,4,non,2,0,0.9981,propre
+A-m3,138,0,bin-c4-rs,5,non,2,0,0.9981,propre
+A-m3,139,0,bin-c4-rs,6,non,2,0,0.9988,propre
+A-m3,140,0,bin-c4-rs,7,non,2,0,0.9988,propre
+A-m3,141,0,bin-c4-rs,8,non,2,0,0.9981,propre
+A-m3,142,0,bin-c4-rs,9,non,2,0,0.9994,propre
+A-m3,143,0,bin-c4-rs,10,non,2,0,0.9988,propre
+A-m3,144,0,bin-c4-rs,11,non,2,0,0.9988,propre
+A-m3,145,0,bin-c4-rs,12,non,2,0,0.9975,propre
+A-m3,146,0,bin-c4-rs,13,non,2,0,0.9988,propre
+A-m3,147,0,bin-c4-rs,14,non,2,0,0.9988,propre
+A-m3,148,0,bin-c4-rs,15,non,2,0,0.9988,propre
+A-m3,149,0,bin-c4-rs,16,non,2,0,0.9988,propre
+A-m3,150,0,bin-c4-rs,17,non,2,0,0.9988,propre
+A-m3,151,0,bin-c4-rs,18,non,2,0,0.9981,propre
+A-m3,152,0,bin-c8-rs,0,non,2,0,0.9988,propre
+A-m3,153,0,bin-c8-rs,1,non,2,0,0.9988,propre
+A-m3,154,0,bin-c8-rs,2,non,2,0,0.9994,propre
+A-m3,155,0,bin-c8-rs,3,non,2,0,0.9981,propre
+A-m3,156,0,bin-c8-rs,4,non,2,0,0.9981,propre
+A-m3,157,0,bin-c8-rs,5,non,2,0,0.9981,propre
+A-m3,158,0,bin-c8-rs,6,non,2,0,0.9981,propre
+A-m3,159,0,bin-c8-rs,7,non,2,0,1.0000,propre
+A-m3,160,0,bin-c8-rs,8,non,2,0,0.9988,propre
+A-m3,161,0,bin-c8-rs,9,non,2,0,0.9981,propre
+A-m3,162,0,bin-c8-rs,10,non,2,0,0.9975,propre
+A-m3,163,0,bin-c8-rs,11,non,2,0,0.9981,propre
+A-m3,164,0,bin-c8-rs,12,non,2,0,0.9981,propre
+A-m3,165,0,bin-c8-rs,13,non,2,0,0.9981,propre
+A-m3,166,0,bin-c8-rs,14,non,2,0,0.9994,propre
+A-m3,167,0,bin-c8-rs,15,non,2,0,0.9994,propre
+A-m3,168,0,bin-c8-rs,16,non,2,0,0.9988,propre
+A-m3,169,0,bin-c8-rs,17,non,2,0,0.9988,propre
+A-m3,170,0,bin-c8-rs,18,non,2,0,0.9988,propre
+A-m3,171,1,p1d2-c2-rs,0,non,2,1,0.9975,propre
+A-m3,172,1,p1d2-c2-rs,1,non,2,2,0.9969,propre
+A-m3,173,1,p1d2-c2-rs,2,non,2,2,0.9962,propre
+A-m3,174,1,p1d2-c2-rs,3,non,2,2,0.9981,propre
+A-m3,175,1,p1d2-c2-rs,4,non,2,2,0.9975,propre
+A-m3,176,1,p1d2-c2-rs,5,non,2,2,0.9969,propre
+A-m3,177,1,p1d2-c2-rs,6,non,2,2,0.9975,propre
+A-m3,178,1,p1d2-c2-rs,7,non,2,2,0.9962,propre
+A-m3,179,1,p1d2-c2-rs,8,non,2,0,0.9988,propre
+A-m3,180,1,p1d2-c2-rs,9,non,2,0,0.9994,propre
+A-m3,181,1,p1d2-c2-rs,10,non,2,2,0.9969,propre
+A-m3,182,1,p1d2-c2-rs,11,non,2,0,0.9988,propre
+A-m3,183,1,p1d2-c2-rs,12,non,2,0,0.9994,propre
+A-m3,184,1,p1d2-c2-rs,13,non,2,0,0.9981,propre
+A-m3,185,1,p1d2-c2-rs,14,non,2,0,0.9988,propre
+A-m3,186,1,p1d2-c2-rs,15,non,2,0,0.9981,propre
+A-m3,187,1,p1d2-c2-rs,16,non,2,0,0.9981,propre
+A-m3,188,1,p1d2-c2-rs,17,non,2,0,0.9981,propre
+A-m3,189,1,p1d2-c2-rs,18,non,2,0,0.9981,propre
+A-m3,190,1,mix248-prop-rs,0,non,2,0,0.9975,propre
+A-m3,191,1,mix248-prop-rs,1,non,2,0,0.9981,propre
+A-m3,192,1,mix248-prop-rs,2,oui,2,0,0.9988,propre
+A-m3,193,1,mix248-prop-rs,3,non,2,2,0.9975,propre
+A-m3,194,1,mix248-prop-rs,4,non,2,2,0.9962,propre
+A-m3,195,1,mix248-prop-rs,5,non,2,2,0.9856,"2 images, toutes sous 0,99"
+A-m3,196,1,mix248-prop-rs,6,non,2,2,0.9962,propre
+A-m3,197,1,mix248-prop-rs,7,non,2,2,0.8444,"2 images, toutes sous 0,99"
+A-m3,198,1,mix248-prop-rs,8,non,2,2,0.9975,propre
+A-m3,199,1,mix248-prop-rs,9,non,2,2,0.9769,"2 images, toutes sous 0,99"
+A-m3,200,1,mix248-prop-rs,10,non,2,2,0.9944,propre
+A-m3,201,1,mix248-prop-rs,11,non,2,2,0.9962,propre
+A-m3,202,1,mix248-prop-rs,12,non,2,2,0.9962,propre
+A-m3,203,1,mix248-prop-rs,13,non,2,0,0.9994,propre
+A-m3,204,1,mix248-prop-rs,14,non,2,0,0.9981,propre
+A-m3,205,1,mix248-prop-rs,15,non,2,0,0.9981,propre
+A-m3,206,1,mix248-prop-rs,16,non,2,0,0.9994,propre
+A-m3,207,1,mix248-prop-rs,17,non,2,2,0.8856,"2 images, toutes sous 0,99"
+A-m3,208,1,mix248-prop-rs,18,non,2,2,0.9581,"2 images, toutes sous 0,99"
+A-m3,209,1,mix248-equi-rs,0,non,2,0,0.9988,propre
+A-m3,210,1,mix248-equi-rs,1,non,2,0,0.9994,propre
+A-m3,211,1,mix248-equi-rs,2,non,2,0,0.9981,propre
+A-m3,212,1,mix248-equi-rs,3,non,2,0,0.9988,propre
+A-m3,213,1,mix248-equi-rs,4,non,2,0,0.9988,propre
+A-m3,214,1,mix248-equi-rs,5,non,2,0,0.9994,propre
+A-m3,215,1,mix248-equi-rs,6,non,2,0,0.9981,propre
+A-m3,216,1,mix248-equi-rs,7,non,2,1,0.9988,propre
+A-m3,217,1,mix248-equi-rs,8,non,2,2,0.9981,propre
+A-m3,218,1,mix248-equi-rs,9,non,2,2,0.9969,propre
+A-m3,219,1,mix248-equi-rs,10,non,2,2,0.9975,propre
+A-m3,220,1,mix248-equi-rs,11,non,2,0,0.9981,propre
+A-m3,221,1,mix248-equi-rs,12,non,2,0,0.9981,propre
+A-m3,222,1,mix248-equi-rs,13,non,2,0,0.9981,propre
+A-m3,223,1,mix248-equi-rs,14,non,2,2,0.9975,propre
+A-m3,224,1,mix248-equi-rs,15,non,2,2,0.9975,propre
+A-m6,55,0,mix248-equi-rs,17,non,1,0,0.9988,propre
+A-m6,56,0,mix248-equi-rs,18,non,1,0,0.9981,propre
+A-m6,57,0,mix248-prop-b-rs,0,non,1,0,0.9969,propre
+A-m6,58,0,mix248-prop-b-rs,1,non,1,0,0.9975,propre
+A-m6,59,0,mix248-prop-b-rs,2,non,1,0,0.9956,propre
+A-m6,60,0,mix248-prop-b-rs,3,non,1,1,0.9956,propre
+A-m6,61,0,mix248-prop-b-rs,4,non,1,1,0.9956,propre
+A-m6,62,0,mix248-prop-b-rs,5,non,1,1,0.9956,propre
+A-m6,63,0,mix248-prop-b-rs,6,non,1,0,0.9981,propre
+A-m6,64,0,mix248-prop-b-rs,7,non,1,0,0.9981,propre
+A-m6,65,0,mix248-prop-b-rs,8,non,1,0,0.9975,propre
+A-m6,66,0,mix248-prop-b-rs,9,non,1,0,0.9994,propre
+A-m6,67,0,mix248-prop-b-rs,10,non,1,0,0.9969,propre
+A-m6,68,0,mix248-prop-b-rs,11,non,1,0,0.9969,propre
+A-m6,69,0,mix248-prop-b-rs,12,non,1,1,0.8788,"une seule image, sous 0,99"
+A-m6,70,0,mix248-prop-b-rs,13,non,1,1,0.9981,propre
+A-m6,71,0,mix248-prop-b-rs,14,non,1,0,0.9975,propre
+A-m6,72,0,mix248-prop-b-rs,15,non,1,0,0.9969,propre
+A-m6,73,0,mix248-prop-b-rs,16,non,1,0,0.9956,propre
+A-m6,74,0,mix248-prop-b-rs,17,non,1,0,0.9975,propre
+A-m6,75,0,mix248-prop-b-rs,18,non,1,0,0.9975,propre
+A-m6,76,0,p1d3-c1-rs,0,non,1,0,0.9981,propre
+A-m6,77,0,p1d3-c1-rs,1,non,1,0,0.9975,propre
+A-m6,78,0,p1d3-c1-rs,2,non,1,0,0.9969,propre
+A-m6,79,0,p1d3-c1-rs,3,non,1,0,0.9988,propre
+A-m6,80,0,p1d3-c1-rs,4,non,1,0,0.9994,propre
+A-m6,81,0,p1d3-c1-rs,5,non,1,0,0.9975,propre
+A-m6,82,0,p1d3-c1-rs,6,non,1,0,0.9981,propre
+A-m6,83,0,p1d3-c1-rs,7,non,1,0,0.9962,propre
+A-m6,84,0,p1d3-c1-rs,8,non,1,0,0.9975,propre
+A-m6,85,0,p1d3-c1-rs,9,non,1,0,0.9975,propre
+A-m6,86,0,p1d3-c1-rs,10,non,1,0,0.9981,propre
+A-m6,87,0,p1d3-c1-rs,11,non,1,0,0.9988,propre
+A-m6,88,0,p1d3-c1-rs,12,non,1,0,0.9981,propre
+A-m6,89,0,p1d3-c1-rs,13,non,1,0,0.9981,propre
+A-m6,90,0,p1d3-c1-rs,14,non,1,0,0.9988,propre
+A-m6,91,0,p1d3-c1-rs,15,non,1,0,0.9962,propre
+A-m6,92,0,p1d3-c1-rs,16,non,1,0,0.9969,propre
+A-m6,93,0,p1d3-c1-rs,17,non,1,0,0.9975,propre
+A-m6,94,0,p1d3-c1-rs,18,non,1,0,0.9975,propre
+A-m6,95,0,p1d3-c1-fins-rs,0,non,1,0,0.9975,propre
+A-m6,96,0,p1d3-c1-fins-rs,1,non,1,0,0.9981,propre
+A-m6,97,0,p1d3-c1-fins-rs,2,non,1,0,0.9975,propre
+A-m6,98,0,p1d3-c1-fins-rs,3,non,1,0,0.9975,propre
+A-m6,99,0,p1d3-c1-fins-rs,4,non,1,0,0.9988,propre
+A-m6,100,0,p1d3-c1-fins-rs,5,non,1,0,0.9994,propre
+A-m6,101,0,p1d3-c1-fins-rs,6,non,1,0,0.9981,propre
+A-m6,102,0,p1d3-c1-fins-rs,7,non,1,0,0.9975,propre
+A-m6,103,0,p1d3-c1-fins-rs,8,non,1,0,0.9975,propre
+A-m6,104,0,p1d3-c1-fins-rs,9,non,1,0,0.9975,propre
+A-m6,105,0,p1d3-c1-fins-rs,10,non,1,0,0.9969,propre
+A-m6,106,0,p1d3-c1-fins-rs,11,non,1,0,0.9988,propre
+A-m6,107,0,p1d3-c1-fins-rs,12,non,1,0,0.9988,propre
+A-m6,108,0,p1d3-c1-fins-rs,13,non,1,0,0.9975,propre
+A-m6,109,0,p1d3-c1-fins-rs,14,non,1,0,0.9988,propre
+A-m6,110,0,p1d3-c1-fins-rs,15,non,1,0,0.9981,propre
+A-m6,111,0,p1d3-c1-fins-rs,16,non,1,0,0.9969,propre
+A-m6,112,0,p1d3-c1-fins-rs,17,non,1,0,0.9994,propre
+A-m6,113,0,p1d3-c1-fins-rs,18,non,1,0,0.9981,propre
+A-m6,114,0,mix1248-prop-rs,0,non,1,0,0.9981,propre
+A-m6,115,0,mix1248-prop-rs,1,non,1,0,0.9975,propre
+A-m6,116,0,mix1248-prop-rs,2,non,1,0,0.9981,propre
+A-m6,117,0,mix1248-prop-rs,3,non,1,0,0.9981,propre
+A-m6,118,0,mix1248-prop-rs,4,non,1,0,0.9988,propre
+A-m6,119,0,mix1248-prop-rs,5,non,1,0,0.9988,propre
+A-m6,120,0,mix1248-prop-rs,6,non,1,0,0.9975,propre
+A-m6,121,0,mix1248-prop-rs,7,non,1,0,0.9969,propre
+A-m6,122,0,mix1248-prop-rs,8,non,1,0,0.9975,propre
+A-m6,123,0,mix1248-prop-rs,9,non,1,0,0.9988,propre
+A-m6,124,0,mix1248-prop-rs,10,non,1,0,0.9988,propre
+A-m6,125,0,mix1248-prop-rs,11,non,1,0,0.9981,propre
+A-m6,126,0,mix1248-prop-rs,12,non,1,0,0.9988,propre
+A-m6,127,0,mix1248-prop-rs,13,non,1,0,0.9962,propre
+A-m6,128,0,mix1248-prop-rs,14,non,1,0,0.9969,propre
+A-m6,129,0,mix1248-prop-rs,15,non,1,0,0.9975,propre
+A-m6,130,0,mix1248-prop-rs,16,non,1,0,0.9981,propre
+A-m6,131,0,mix1248-prop-rs,17,oui,2,0,0.9994,propre
+A-m6,132,0,mix1248-prop-rs,18,non,2,0,0.9975,propre
+A-m6,133,0,bin-c4-rs,0,non,2,0,0.9981,propre
+A-m6,134,0,bin-c4-rs,1,non,2,0,0.9981,propre
+A-m6,135,0,bin-c4-rs,2,non,2,0,0.9988,propre
+A-m6,136,0,bin-c4-rs,3,non,2,0,0.9975,propre
+A-m6,137,0,bin-c4-rs,4,non,2,0,0.9975,propre
+A-m6,138,0,bin-c4-rs,5,non,2,0,0.9981,propre
+A-m6,139,0,bin-c4-rs,6,non,2,0,0.9975,propre
+A-m6,140,0,bin-c4-rs,7,non,2,0,0.9975,propre
+A-m6,141,0,bin-c4-rs,8,non,2,0,0.9981,propre
+A-m6,142,0,bin-c4-rs,9,non,2,0,0.9988,propre
+A-m6,143,0,bin-c4-rs,10,non,2,0,0.9975,propre
+A-m6,144,0,bin-c4-rs,11,non,2,0,0.9975,propre
+A-m6,145,0,bin-c4-rs,12,non,2,0,0.9981,propre
+A-m6,146,0,bin-c4-rs,13,non,2,0,0.9994,propre
+A-m6,147,0,bin-c4-rs,14,non,2,0,0.9975,propre
+A-m6,148,0,bin-c4-rs,15,non,2,0,0.9988,propre
+A-m6,149,0,bin-c4-rs,16,non,2,0,0.9988,propre
+A-m6,150,0,bin-c4-rs,17,non,2,0,0.9988,propre
+A-m6,151,0,bin-c4-rs,18,non,2,0,0.9981,propre
+A-m6,152,0,bin-c8-rs,0,non,2,1,0.9975,propre
+A-m6,153,0,bin-c8-rs,1,non,2,1,0.9981,propre
+A-m6,154,0,bin-c8-rs,2,non,2,0,0.9988,propre
+A-m6,155,0,bin-c8-rs,3,non,2,1,0.9962,propre
+A-m6,156,0,bin-c8-rs,4,non,2,2,0.9969,propre
+A-m6,157,0,bin-c8-rs,5,non,2,2,0.9269,"2 images, toutes sous 0,99"
+A-m6,158,0,bin-c8-rs,6,non,2,2,0.9969,propre
+A-m6,159,0,bin-c8-rs,7,non,2,2,0.9969,propre
+A-m6,160,0,bin-c8-rs,8,non,2,2,0.9938,propre
+A-m6,161,0,bin-c8-rs,9,non,2,2,0.9888,"2 images, toutes sous 0,99"
+A-m6,162,0,bin-c8-rs,10,non,2,2,0.9981,propre
+A-m6,163,0,bin-c8-rs,11,non,2,2,0.8800,"2 images, toutes sous 0,99"
+A-m6,164,0,bin-c8-rs,12,non,2,2,0.7312,"2 images, toutes sous 0,99"
+A-m6,165,0,bin-c8-rs,13,non,2,2,0.6687,"2 images, toutes sous 0,99"
+A-m6,166,0,bin-c8-rs,14,non,2,2,0.9962,propre
+A-m6,167,0,bin-c8-rs,15,non,2,2,0.9969,propre
+A-m6,168,0,bin-c8-rs,16,non,2,2,0.8475,"2 images, toutes sous 0,99"
+A-m6,169,0,bin-c8-rs,17,non,2,2,0.9975,propre
+A-m6,170,0,bin-c8-rs,18,non,2,2,0.9169,"2 images, toutes sous 0,99"
+A-m6,171,1,p1d2-c2-rs,0,non,2,2,0.9513,"2 images, toutes sous 0,99"
+A-m6,172,1,p1d2-c2-rs,1,non,2,2,0.9950,propre
+A-m6,173,1,p1d2-c2-rs,2,non,2,2,0.9513,"2 images, toutes sous 0,99"
+A-m6,174,1,p1d2-c2-rs,3,non,2,2,0.9950,propre
+A-m6,175,1,p1d2-c2-rs,4,non,2,2,0.9981,propre
+A-m6,176,1,p1d2-c2-rs,5,non,2,2,0.9950,propre
+A-m6,177,1,p1d2-c2-rs,6,non,2,2,0.8019,"2 images, toutes sous 0,99"
+A-m6,178,1,p1d2-c2-rs,7,non,2,2,0.9956,propre
+A-m6,179,1,p1d2-c2-rs,8,non,2,2,0.6794,"2 images, toutes sous 0,99"
+A-m6,180,1,p1d2-c2-rs,9,non,2,2,0.8606,"2 images, toutes sous 0,99"
+A-m6,181,1,p1d2-c2-rs,10,non,2,2,0.9962,propre
+A-m6,182,1,p1d2-c2-rs,11,non,2,2,0.8862,"2 images, toutes sous 0,99"
+A-m6,183,1,p1d2-c2-rs,12,non,2,2,0.9019,"2 images, toutes sous 0,99"
+A-m6,184,1,p1d2-c2-rs,13,non,2,2,0.5481,"2 images, toutes sous 0,99"
+A-m6,185,1,p1d2-c2-rs,14,non,2,2,0.8631,"2 images, toutes sous 0,99"
+A-m6,186,1,p1d2-c2-rs,15,non,2,2,0.8344,"2 images, toutes sous 0,99"
+A-m6,187,1,p1d2-c2-rs,16,non,2,2,0.7469,"2 images, toutes sous 0,99"
+A-m6,188,1,p1d2-c2-rs,17,non,2,2,0.9962,propre
+A-m6,189,1,p1d2-c2-rs,18,non,2,2,0.5813,"2 images, toutes sous 0,99"
+A-m6,190,1,mix248-prop-rs,0,non,2,2,0.6700,"2 images, toutes sous 0,99"
+A-m6,191,1,mix248-prop-rs,1,non,2,2,0.7712,"2 images, toutes sous 0,99"
+A-m6,192,1,mix248-prop-rs,2,non,2,2,0.6306,"2 images, toutes sous 0,99"
+A-m6,193,1,mix248-prop-rs,3,non,2,2,0.6869,"2 images, toutes sous 0,99"
+A-m6,194,1,mix248-prop-rs,4,non,2,2,0.7544,"2 images, toutes sous 0,99"
+A-m6,195,1,mix248-prop-rs,5,non,1,1,0.6956,"une seule image, sous 0,99"
+A-m6,196,1,mix248-prop-rs,6,non,2,2,0.8413,"2 images, toutes sous 0,99"
+A-m6,197,1,mix248-prop-rs,7,non,2,2,0.9962,propre
+A-m6,198,1,mix248-prop-rs,8,non,2,2,0.9975,propre
+A-m6,199,1,mix248-prop-rs,9,non,2,2,0.7325,"2 images, toutes sous 0,99"
+A-m6,200,1,mix248-prop-rs,10,non,2,2,0.5413,"2 images, toutes sous 0,99"
+A-m6,201,1,mix248-prop-rs,11,non,2,2,0.7200,"2 images, toutes sous 0,99"
+A-m6,202,1,mix248-prop-rs,12,non,2,2,0.4981,"2 images, toutes sous 0,99"
+A-m6,203,1,mix248-prop-rs,13,non,2,2,0.4288,"2 images, toutes sous 0,99"
+A-m6,204,1,mix248-prop-rs,14,non,2,2,0.9956,propre
+A-m6,205,1,mix248-prop-rs,15,non,1,1,0.7775,"une seule image, sous 0,99"
+A-m6,206,1,mix248-prop-rs,16,non,2,2,0.5587,"2 images, toutes sous 0,99"
+A-m6,207,1,mix248-prop-rs,17,non,2,2,0.8094,"2 images, toutes sous 0,99"
+A-m6,208,1,mix248-prop-rs,18,non,2,2,0.3931,"2 images, toutes sous 0,99"
+A-m6,209,1,mix248-equi-rs,0,non,2,2,0.5487,"2 images, toutes sous 0,99"
+A-m6,210,1,mix248-equi-rs,1,oui,2,2,0.5294,"2 images, toutes sous 0,99"
+A-m6,211,1,mix248-equi-rs,2,non,2,2,0.3819,"2 images, toutes sous 0,99"
+A-m6,212,1,mix248-equi-rs,3,non,2,2,0.7306,"2 images, toutes sous 0,99"
+A-m6,213,1,mix248-equi-rs,4,non,2,2,0.6950,"2 images, toutes sous 0,99"
+A-m6,214,1,mix248-equi-rs,5,non,1,1,0.2819,"une seule image, sous 0,99"
+A-m6,215,1,mix248-equi-rs,6,non,1,1,0.4581,"une seule image, sous 0,99"
+A-m6,216,1,mix248-equi-rs,7,non,0,0,,aucune image
+A-m6,217,1,mix248-equi-rs,8,non,0,0,,aucune image
+A-m6,218,1,mix248-equi-rs,9,non,1,1,0.4006,"une seule image, sous 0,99"
+A-m6,219,1,mix248-equi-rs,10,non,2,2,0.6031,"2 images, toutes sous 0,99"
+A-m6,220,1,mix248-equi-rs,11,non,2,2,0.7013,"2 images, toutes sous 0,99"
+A-m6,221,1,mix248-equi-rs,12,non,2,2,0.9950,propre
+A-m6,222,1,mix248-equi-rs,13,oui,2,2,0.5931,"2 images, toutes sous 0,99"
+A-m6,223,1,mix248-equi-rs,14,non,1,1,0.0063,"une seule image, sous 0,99"
+A-m6,224,1,mix248-equi-rs,15,non,2,2,0.7913,"2 images, toutes sous 0,99"
+A-m6,225,1,mix248-equi-rs,16,non,2,2,0.8862,"2 images, toutes sous 0,99"
+A-m6,226,1,mix248-equi-rs,17,non,2,2,0.2687,"2 images, toutes sous 0,99"
+A-m6,227,1,mix248-equi-rs,18,non,2,2,0.6681,"2 images, toutes sous 0,99"
+A-m6,228,1,mix248-prop-b-rs,0,non,2,2,0.6206,"2 images, toutes sous 0,99"
+A-m6,229,1,mix248-prop-b-rs,1,non,1,1,0.3731,"une seule image, sous 0,99"
+A-m6,230,1,mix248-prop-b-rs,2,non,0,0,,aucune image
+A-m6,231,1,mix248-prop-b-rs,3,non,1,1,0.4188,"une seule image, sous 0,99"
+A-m6,232,1,mix248-prop-b-rs,4,non,2,2,0.9938,propre
+A-m6,233,1,mix248-prop-b-rs,5,non,1,1,0.2694,"une seule image, sous 0,99"
+A-m6,234,1,mix248-prop-b-rs,6,non,2,2,0.3631,"2 images, toutes sous 0,99"
+A-m6,235,1,mix248-prop-b-rs,7,non,2,2,0.9956,propre
+A-m6,236,1,mix248-prop-b-rs,8,non,2,2,0.3725,"2 images, toutes sous 0,99"
+A-m6,237,1,mix248-prop-b-rs,9,non,1,1,0.2431,"une seule image, sous 0,99"
+A-m6,238,1,mix248-prop-b-rs,10,non,0,0,,aucune image
+A-m6,239,1,mix248-prop-b-rs,11,non,1,1,0.3981,"une seule image, sous 0,99"
+A-m6,240,1,mix248-prop-b-rs,12,non,2,2,0.9925,propre
+A-m6,241,1,mix248-prop-b-rs,13,non,1,1,0.4569,"une seule image, sous 0,99"
+A-d3,48,0,p0-c2,3,non,1,0,0.9988,propre
+A-d3,49,0,p0-c2,4,non,2,0,0.9981,propre
+A-d3,50,0,p0-c2,5,non,2,0,0.9981,propre
+A-d3,51,0,p1d2-c1,0,non,2,0,0.9994,propre
+A-d3,52,0,p1d2-c1,1,non,2,0,0.9981,propre
+A-d3,53,0,p1d2-c1,2,non,2,0,0.9981,propre
+A-d3,54,0,p1d2-c1,3,non,2,0,0.9988,propre
+A-d3,55,0,p1d2-c1,4,non,2,0,0.9975,propre
+A-d3,56,0,p1d2-c1,5,non,2,0,0.9988,propre
+A-d3,57,0,p1d2-c1-forts,0,non,2,0,0.9969,propre
+A-d3,58,0,p1d2-c1-forts,1,non,2,0,0.9975,propre
+A-d3,59,0,p1d2-c1-forts,2,non,2,0,0.9981,propre
+A-d3,60,0,p1d2-c1-forts,3,non,2,0,0.9981,propre
+A-d3,61,0,p1d2-c1-forts,4,non,2,0,0.9988,propre
+A-d3,62,0,p1d2-c1-forts,5,non,2,0,0.9981,propre
+A-d3,63,0,p1d2-c2,0,non,2,0,0.9988,propre
+A-d3,64,0,p1d2-c2,1,non,2,0,0.9988,propre
+A-d3,65,0,p1d2-c2,2,non,2,0,0.9975,propre
+A-d3,66,0,p1d2-c2,3,non,2,0,0.9981,propre
+A-d3,67,0,p1d2-c2,4,non,2,0,0.9981,propre
+A-d3,68,0,p1d2-c2,5,non,2,0,0.9981,propre
+A-d3,69,0,p1d3-c1,0,non,2,0,0.9975,propre
+A-d3,70,0,p1d3-c1,1,non,2,0,0.9975,propre
+A-d3,71,0,p1d3-c1,2,non,2,0,0.9981,propre
+A-d3,72,0,p1d3-c1,3,non,2,0,0.9981,propre
+A-d3,73,0,p1d3-c1,4,non,2,0,0.9981,propre
+A-d3,74,0,p1d3-c1,5,non,2,0,0.9981,propre
+A-d3,75,0,p1d3-c1-fins,0,non,2,0,0.9988,propre
+A-d3,76,0,p1d3-c1-fins,1,non,2,0,0.9988,propre
+A-d3,77,0,p1d3-c1-fins,2,non,2,0,0.9969,propre
+A-d3,78,0,p1d3-c1-fins,3,non,2,0,0.9938,propre
+A-d3,79,0,p1d3-c1-fins,4,non,2,0,0.9981,propre
+A-d3,80,0,p1d3-c1-fins,5,non,2,0,0.9988,propre
+A-d3,81,0,mix248-prop,0,non,2,0,0.9969,propre
+A-d3,82,0,mix248-prop,1,non,2,0,0.9981,propre
+A-d3,83,0,mix248-prop,2,non,2,0,0.9994,propre
+A-d3,84,0,mix248-prop,3,non,2,0,0.9994,propre
+A-d3,85,0,mix248-prop,4,non,2,0,0.9969,propre
+A-d3,86,0,mix248-prop,5,oui,2,0,0.9975,propre
+A-d3,87,0,mix1248-prop,0,non,1,0,0.9988,propre
+A-d3,88,0,mix1248-prop,1,non,1,0,0.9988,propre
+A-d3,89,0,mix1248-prop,2,non,1,0,0.9981,propre
+A-d3,90,0,mix1248-prop,3,non,1,0,0.9962,propre
+A-d3,91,0,mix1248-prop,4,non,1,0,0.9981,propre
+A-d3,92,0,mix1248-prop,5,non,1,0,0.9975,propre
+A-d3,93,0,bin-c2-rs,0,non,1,0,0.9994,propre
+A-d3,94,0,bin-c2-rs,1,non,1,0,0.9975,propre
+A-d3,95,0,bin-c2-rs,2,non,1,0,0.9988,propre
+A-d3,96,0,bin-c2-rs,3,non,1,0,0.9981,propre
+A-d3,97,0,bin-c2-rs,4,non,1,0,0.9981,propre
+A-d3,98,0,bin-c2-rs,5,non,1,0,0.9975,propre
+A-d3,99,0,bin-c3-rs,0,non,1,0,0.9981,propre
+A-d3,100,0,bin-c3-rs,1,non,1,0,0.9981,propre
+A-d3,101,0,bin-c3-rs,2,non,1,0,0.9969,propre
+A-d3,102,0,bin-c3-rs,3,non,1,0,0.9981,propre
+A-d3,103,0,bin-c3-rs,4,non,1,0,0.9988,propre
+A-d3,104,0,bin-c3-rs,5,non,1,0,0.9975,propre
+A-d3,105,0,bin-c4-rs,0,non,1,0,0.9981,propre
+A-d3,106,0,bin-c4-rs,1,non,1,0,0.9981,propre
+A-d3,107,0,bin-c4-rs,2,non,1,0,0.9981,propre
+A-d3,108,0,bin-c4-rs,3,non,1,0,0.9975,propre
+A-d3,109,0,bin-c4-rs,4,non,1,0,0.9988,propre
+A-d3,110,0,bin-c4-rs,5,non,1,0,0.9975,propre
+A-d3,111,0,bin-c8-rs,0,non,1,0,0.9988,propre
+A-d3,112,0,bin-c8-rs,1,non,1,0,0.9975,propre
+A-d3,113,0,bin-c8-rs,2,non,1,0,0.9975,propre
+A-d3,114,0,bin-c8-rs,3,non,1,0,0.9981,propre
+A-d3,115,0,bin-c8-rs,4,non,1,0,0.9975,propre
+A-d3,116,0,bin-c8-rs,5,non,1,0,0.9981,propre
+A-d3,117,0,pam4-c4-rs,0,non,1,0,0.9981,propre
+A-d3,118,0,pam4-c4-rs,1,non,1,0,0.9988,propre
+A-d3,119,0,pam4-c4-rs,2,non,1,0,0.9994,propre
+A-d3,120,0,pam4-c4-rs,3,non,1,0,0.9956,propre
+A-d3,121,0,pam4-c4-rs,4,non,1,0,0.9981,propre
+A-d3,122,0,pam4-c4-rs,5,non,1,0,0.9988,propre
+A-d3,123,0,p0-c2-rs,0,non,1,0,0.9975,propre
+A-d3,124,0,p0-c2-rs,1,non,1,0,0.9969,propre
+A-d3,125,0,p0-c2-rs,2,non,1,0,0.9975,propre
+A-d3,126,0,p0-c2-rs,3,non,1,0,0.9981,propre
+A-d3,127,0,p0-c2-rs,4,non,1,0,0.9981,propre
+A-d3,128,0,p0-c2-rs,5,non,1,0,0.9988,propre
+A-d3,129,0,p1d2-c1-rs,0,non,1,0,0.9988,propre
+A-d3,130,0,p1d2-c1-rs,1,non,1,0,0.9981,propre
+A-d3,131,0,p1d2-c1-rs,2,non,1,0,0.9988,propre
+A-d3,132,0,p1d2-c1-rs,3,non,1,0,0.9981,propre
+A-d3,133,0,p1d2-c1-rs,4,non,1,0,0.9981,propre
+A-d3,134,0,p1d2-c1-rs,5,non,1,0,0.9994,propre
+A-d3,135,0,p1d2-c2-rs,0,non,1,0,0.9988,propre
+A-d3,136,0,p1d2-c2-rs,1,non,1,0,0.9981,propre
+A-d3,137,0,p1d2-c2-rs,2,non,1,0,0.9988,propre
+A-d3,138,0,p1d2-c2-rs,3,non,1,0,0.9975,propre
+A-d3,139,0,p1d2-c2-rs,4,non,1,0,0.9994,propre
+A-d3,140,0,p1d2-c2-rs,5,non,1,0,0.9975,propre
+A-d3,141,0,p1d3-c1-rs,0,non,1,0,0.9975,propre
+A-d3,142,0,p1d3-c1-rs,1,non,1,0,0.9975,propre
+A-d3,143,0,p1d3-c1-rs,2,non,1,0,0.9988,propre
+A-d3,144,0,p1d3-c1-rs,3,non,1,0,0.9988,propre
+A-d3,145,0,p1d3-c1-rs,4,non,1,0,0.9981,propre
+A-d3,146,0,p1d3-c1-rs,5,non,1,0,0.9962,propre
+A-d3,147,0,p1d3-c1-fins-rs,0,non,1,0,0.9975,propre
+A-d3,148,0,p1d3-c1-fins-rs,1,non,1,0,0.9981,propre
+A-d3,149,0,p1d3-c1-fins-rs,2,non,1,0,0.9981,propre
+A-d3,150,0,p1d3-c1-fins-rs,3,non,1,0,0.9981,propre
+A-d3,151,0,p1d3-c1-fins-rs,4,non,1,0,0.9988,propre
+A-d3,152,0,p1d3-c1-fins-rs,5,non,1,0,0.9988,propre
+A-d3,153,0,mix248-prop-rs,0,non,1,0,0.9981,propre
+A-d3,154,0,mix248-prop-rs,1,non,1,0,0.9975,propre
+A-d3,155,0,mix248-prop-rs,2,non,1,0,0.9981,propre
+A-d3,156,0,mix248-prop-rs,3,non,1,0,0.9981,propre
+A-d3,157,0,mix248-prop-rs,4,non,1,0,0.9944,propre
+A-d3,158,0,mix248-prop-rs,5,non,1,0,0.9969,propre
+A-d3,159,0,mix248-equi-rs,0,non,1,0,0.9988,propre
+A-d3,160,0,mix248-equi-rs,1,non,1,0,0.9988,propre
+A-d3,161,0,mix248-equi-rs,2,non,1,0,0.9981,propre
+A-d3,162,0,mix248-equi-rs,3,non,1,0,0.9981,propre
+A-d3,163,0,mix248-equi-rs,4,non,1,0,0.9988,propre
+A-d3,164,0,mix248-equi-rs,5,non,1,0,0.9981,propre
+A-d3,165,0,mix1248-prop-rs,0,non,1,0,0.9950,propre
+A-d3,166,0,mix1248-prop-rs,1,non,1,0,0.9975,propre
+A-d3,167,0,mix1248-prop-rs,2,non,1,0,0.9981,propre
+A-d3,168,0,mix1248-prop-rs,3,non,1,0,0.9981,propre
+A-d3,169,0,mix1248-prop-rs,4,non,1,0,0.9975,propre
+A-d3,170,0,mix1248-prop-rs,5,non,1,0,0.9988,propre
+A-d3,171,0,mix248-prop-b-rs,0,non,1,0,0.9981,propre
+A-d3,172,0,mix248-prop-b-rs,1,non,1,0,0.9988,propre
+A-d3,173,0,mix248-prop-b-rs,2,non,1,0,0.9975,propre
+A-d3,174,0,mix248-prop-b-rs,3,non,1,0,0.9925,propre
+A-d3,175,0,mix248-prop-b-rs,4,non,1,0,0.9988,propre
+A-d3,176,0,mix248-prop-b-rs,5,non,2,0,0.9988,propre
+A-d3,177,1,aplats-9,0,non,1,0,0.9981,propre
+A-d3,178,1,aplats-9,1,non,1,0,0.9938,propre
+A-d3,179,1,aplats-9,2,non,1,0,0.9975,propre
+A-d3,180,1,aplats-9,3,non,1,0,0.9988,propre
+A-d3,181,1,aplats-9,4,non,1,0,0.9981,propre
+A-d3,182,1,aplats-9,5,non,1,0,0.9969,propre
+A-d3,183,1,aplats-9,6,non,1,0,0.9981,propre
+A-d3,184,1,aplats-9,7,non,1,0,0.9944,propre
+A-d3,185,1,aplats-9,8,non,1,0,0.9944,propre
+A-d3,186,1,bin-c1,0,non,1,0,0.9975,propre
+A-d3,187,1,bin-c1,1,non,1,0,0.9975,propre
+A-d3,188,1,bin-c1,2,non,1,0,0.9981,propre
+A-d3,189,1,bin-c1,3,non,1,0,0.9988,propre
+A-d3,190,1,bin-c1,4,non,1,0,0.9969,propre
+A-d3,191,1,bin-c1,5,non,1,0,0.9888,"une seule image, sous 0,99"
+A-d3,192,1,bin-c2,0,non,1,0,0.9975,propre
+A-d3,193,1,bin-c2,1,non,1,0,0.9981,propre
+A-d3,194,1,bin-c2,2,non,1,0,0.9919,propre
+A-d3,195,1,bin-c2,3,non,1,0,0.9981,propre
+A-d3,196,1,bin-c2,4,non,1,0,0.9988,propre
+A-d3,197,1,bin-c2,5,non,1,0,0.9988,propre
+A-d3,198,1,bin-c4,0,non,1,0,0.9962,propre
+A-d3,199,1,bin-c4,1,non,1,0,0.9981,propre
+A-d3,200,1,bin-c4,2,non,1,0,0.9988,propre
+A-d3,201,1,bin-c4,3,non,1,0,0.9988,propre
+A-d3,202,1,bin-c4,4,non,1,0,0.9975,propre
+A-d3,203,1,bin-c4,5,non,1,0,0.9906,propre
+A-d3,204,1,pam4-c2,0,non,1,0,0.9988,propre
+A-d3,205,1,pam4-c2,1,non,1,0,0.9988,propre
+A-d3,206,1,pam4-c2,2,non,1,0,0.9944,propre
+A-d3,207,1,pam4-c2,3,non,1,0,0.9975,propre
+A-d3,208,1,pam4-c2,4,non,1,0,0.9981,propre
+A-d3,209,1,pam4-c2,5,non,1,0,0.9981,propre
+A-d3,210,1,pam4-c4,0,non,1,0,0.9962,propre
+A-d3,211,1,pam4-c4,1,non,1,0,0.9962,propre
+A-d3,212,1,pam4-c4,2,non,1,0,0.9994,propre
+A-d3,213,1,pam4-c4,3,non,1,0,0.9981,propre
+A-d3,214,1,pam4-c4,4,non,1,0,0.9975,propre
+A-d3,215,1,pam4-c4,5,non,1,0,0.9981,propre
+A-d3,216,1,pam8-c4,0,non,1,0,0.9981,propre
+A-d3,217,1,pam8-c4,1,non,1,0,0.9969,propre
+A-d3,218,1,pam8-c4,2,non,1,0,0.9981,propre
+A-d3,219,1,pam8-c4,3,non,1,0,0.9981,propre
+A-d3,220,1,pam8-c4,4,non,1,0,0.9988,propre
+A-d3,221,1,pam8-c4,5,non,1,0,0.9975,propre
+A-d3,222,1,p0-c2,0,oui,2,0,0.9950,propre
+A-d3,223,1,p0-c2,1,non,2,0,0.9975,propre
+A-d3,224,1,p0-c2,2,non,2,0,0.9988,propre
+A-d3,225,1,p0-c2,3,non,2,0,0.9981,propre
+A-d3,226,1,p0-c2,4,non,2,0,0.9969,propre
+A-d3,227,1,p0-c2,5,non,2,0,0.9969,propre
+A-d3,228,1,p1d2-c1,0,non,2,0,0.9975,propre
+A-d3,229,1,p1d2-c1,1,non,2,0,0.9988,propre
+A-d3,230,1,p1d2-c1,2,non,2,0,0.9981,propre
+A-d3,231,1,p1d2-c1,3,non,2,0,0.9981,propre
+A-d3,232,1,p1d2-c1,4,non,2,0,0.9981,propre
+A-d3,233,1,p1d2-c1,5,non,2,0,0.9988,propre
+A-d3,234,1,p1d2-c1-forts,0,non,2,0,0.9981,propre
+A-d3,235,1,p1d2-c1-forts,1,non,2,0,0.9981,propre
+A-d3,236,1,p1d2-c1-forts,2,non,2,0,0.9988,propre
+A-d3,237,1,p1d2-c1-forts,3,non,2,0,0.9988,propre
+A-d3,238,1,p1d2-c1-forts,4,non,2,0,0.9975,propre
+A-d3,239,1,p1d2-c1-forts,5,non,2,0,0.9975,propre
+A-d3,240,1,p1d2-c2,0,non,2,0,0.9988,propre
+A-d6,59,0,p1d2-c1-forts,2,non,2,0,0.9975,propre
+A-d6,60,0,p1d2-c1-forts,3,non,2,0,0.9988,propre
+A-d6,61,0,p1d2-c1-forts,4,non,2,0,0.9981,propre
+A-d6,62,0,p1d2-c1-forts,5,non,2,0,0.9981,propre
+A-d6,63,0,p1d2-c2,0,non,2,0,1.0000,propre
+A-d6,64,0,p1d2-c2,1,non,2,0,0.9994,propre
+A-d6,65,0,p1d2-c2,2,non,2,0,0.9988,propre
+A-d6,66,0,p1d2-c2,3,non,2,0,0.9994,propre
+A-d6,67,0,p1d2-c2,4,non,2,0,0.9981,propre
+A-d6,68,0,p1d2-c2,5,non,2,0,0.9975,propre
+A-d6,69,0,p1d3-c1,0,non,2,0,0.9988,propre
+A-d6,70,0,p1d3-c1,1,non,2,0,0.9981,propre
+A-d6,71,0,p1d3-c1,2,non,2,0,0.9994,propre
+A-d6,72,0,p1d3-c1,3,non,2,0,0.9975,propre
+A-d6,73,0,p1d3-c1,4,non,2,0,0.9988,propre
+A-d6,74,0,p1d3-c1,5,non,2,0,0.9981,propre
+A-d6,75,0,p1d3-c1-fins,0,non,2,0,0.9981,propre
+A-d6,76,0,p1d3-c1-fins,1,non,2,0,0.9969,propre
+A-d6,77,0,p1d3-c1-fins,2,non,2,0,0.9981,propre
+A-d6,78,0,p1d3-c1-fins,3,oui,2,0,0.9975,propre
+A-d6,79,0,p1d3-c1-fins,4,non,2,0,0.9994,propre
+A-d6,80,0,p1d3-c1-fins,5,non,2,0,0.9994,propre
+A-d6,81,0,mix248-prop,0,non,3,0,0.9988,propre
+A-d6,82,0,mix248-prop,1,oui,2,0,0.9988,propre
+A-d6,83,0,mix248-prop,2,non,2,0,0.9975,propre
+A-d6,84,0,mix248-prop,3,non,2,0,0.9981,propre
+A-d6,85,0,mix248-prop,4,non,2,0,0.9975,propre
+A-d6,86,0,mix248-prop,5,non,2,0,0.9969,propre
+A-d6,87,0,mix1248-prop,0,non,2,0,1.0000,propre
+A-d6,88,0,mix1248-prop,1,non,2,0,0.9988,propre
+A-d6,89,0,mix1248-prop,2,non,2,0,0.9994,propre
+A-d6,90,0,mix1248-prop,3,non,2,0,0.9981,propre
+A-d6,91,0,mix1248-prop,4,non,2,0,0.9981,propre
+A-d6,92,0,mix1248-prop,5,non,2,0,0.9981,propre
+A-d6,93,0,bin-c2-rs,0,non,2,0,0.9981,propre
+A-d6,94,0,bin-c2-rs,1,non,2,0,0.9988,propre
+A-d6,95,0,bin-c2-rs,2,non,2,0,0.9981,propre
+A-d6,96,0,bin-c2-rs,3,non,2,0,1.0000,propre
+A-d6,97,0,bin-c2-rs,4,non,2,0,0.9988,propre
+A-d6,98,0,bin-c2-rs,5,non,2,0,0.9981,propre
+A-d6,99,0,bin-c3-rs,0,non,2,0,0.9981,propre
+A-d6,100,0,bin-c3-rs,1,non,2,0,0.9994,propre
+A-d6,101,0,bin-c3-rs,2,non,2,0,0.9981,propre
+A-d6,102,0,bin-c3-rs,3,non,2,0,0.9981,propre
+A-d6,103,0,bin-c3-rs,4,non,2,0,0.9994,propre
+A-d6,104,0,bin-c3-rs,5,non,2,0,0.9988,propre
+A-d6,105,0,bin-c4-rs,0,non,2,0,0.9988,propre
+A-d6,106,0,bin-c4-rs,1,non,2,0,0.9988,propre
+A-d6,107,0,bin-c4-rs,2,non,2,0,0.9981,propre
+A-d6,108,0,bin-c4-rs,3,non,2,0,0.9975,propre
+A-d6,109,0,bin-c4-rs,4,non,2,0,0.9988,propre
+A-d6,110,0,bin-c4-rs,5,non,2,0,0.9988,propre
+A-d6,111,0,bin-c8-rs,0,non,2,0,0.9988,propre
+A-d6,112,0,bin-c8-rs,1,non,2,0,0.9994,propre
+A-d6,113,0,bin-c8-rs,2,non,2,0,0.9994,propre
+A-d6,114,0,bin-c8-rs,3,non,2,0,0.9988,propre
+A-d6,115,0,bin-c8-rs,4,non,2,0,0.9988,propre
+A-d6,116,0,bin-c8-rs,5,non,2,0,0.9988,propre
+A-d6,117,0,pam4-c4-rs,0,non,2,0,0.9988,propre
+A-d6,118,0,pam4-c4-rs,1,non,2,0,0.9988,propre
+A-d6,119,0,pam4-c4-rs,2,non,2,0,0.9988,propre
+A-d6,120,0,pam4-c4-rs,3,non,2,0,0.9994,propre
+A-d6,121,0,pam4-c4-rs,4,non,2,0,0.9981,propre
+A-d6,122,0,pam4-c4-rs,5,non,2,0,0.9988,propre
+A-d6,123,0,p0-c2-rs,0,non,2,0,0.9988,propre
+A-d6,124,0,p0-c2-rs,1,non,2,0,0.9988,propre
+A-d6,125,0,p0-c2-rs,2,non,2,0,0.9981,propre
+A-d6,126,0,p0-c2-rs,3,non,2,0,0.9981,propre
+A-d6,127,0,p0-c2-rs,4,non,2,0,0.9988,propre
+A-d6,128,0,p0-c2-rs,5,non,2,0,0.9988,propre
+A-d6,129,0,p1d2-c1-rs,0,non,2,0,0.9988,propre
+A-d6,130,0,p1d2-c1-rs,1,non,2,0,0.9981,propre
+A-d6,131,0,p1d2-c1-rs,2,non,2,0,0.9975,propre
+A-d6,132,0,p1d2-c1-rs,3,non,2,0,0.9981,propre
+A-d6,133,0,p1d2-c1-rs,4,non,2,0,0.9988,propre
+A-d6,134,0,p1d2-c1-rs,5,non,2,0,0.9981,propre
+A-d6,135,0,p1d2-c2-rs,0,non,2,0,1.0000,propre
+A-d6,136,0,p1d2-c2-rs,1,non,2,0,0.9988,propre
+A-d6,137,0,p1d2-c2-rs,2,non,2,0,0.9988,propre
+A-d6,138,0,p1d2-c2-rs,3,non,2,0,0.9981,propre
+A-d6,139,0,p1d2-c2-rs,4,non,2,0,0.9975,propre
+A-d6,140,0,p1d2-c2-rs,5,non,2,0,0.9988,propre
+A-d6,141,0,p1d3-c1-rs,0,non,2,0,0.9981,propre
+A-d6,142,0,p1d3-c1-rs,1,non,2,0,0.9988,propre
+A-d6,143,0,p1d3-c1-rs,2,non,2,0,1.0000,propre
+A-d6,144,0,p1d3-c1-rs,3,non,2,0,1.0000,propre
+A-d6,145,0,p1d3-c1-rs,4,non,2,0,0.9975,propre
+A-d6,146,0,p1d3-c1-rs,5,non,2,0,0.9988,propre
+A-d6,147,0,p1d3-c1-fins-rs,0,non,2,0,0.9938,propre
+A-d6,148,0,p1d3-c1-fins-rs,1,non,2,0,0.9975,propre
+A-d6,149,0,p1d3-c1-fins-rs,2,non,2,0,0.9981,propre
+A-d6,150,0,p1d3-c1-fins-rs,3,non,2,0,0.9975,propre
+A-d6,151,0,p1d3-c1-fins-rs,4,non,2,0,0.9988,propre
+A-d6,152,0,p1d3-c1-fins-rs,5,non,2,0,0.9994,propre
+A-d6,153,0,mix248-prop-rs,0,non,2,0,0.9981,propre
+A-d6,154,0,mix248-prop-rs,1,oui,2,0,0.9975,propre
+A-d6,155,0,mix248-prop-rs,2,non,2,0,0.9981,propre
+A-d6,156,0,mix248-prop-rs,3,non,2,0,0.9975,propre
+A-d6,157,0,mix248-prop-rs,4,non,2,0,0.9975,propre
+A-d6,158,0,mix248-prop-rs,5,non,2,0,0.9975,propre
+A-d6,159,0,mix248-equi-rs,0,non,2,0,0.9969,propre
+A-d6,160,0,mix248-equi-rs,1,non,2,0,1.0000,propre
+A-d6,161,0,mix248-equi-rs,2,non,2,0,0.9981,propre
+A-d6,162,0,mix248-equi-rs,3,non,2,0,0.9988,propre
+A-d6,163,0,mix248-equi-rs,4,non,2,0,0.9988,propre
+A-d6,164,0,mix248-equi-rs,5,non,2,0,0.9988,propre
+A-d6,165,0,mix1248-prop-rs,0,non,2,0,0.9988,propre
+A-d6,166,0,mix1248-prop-rs,1,non,2,0,0.9981,propre
+A-d6,167,0,mix1248-prop-rs,2,non,2,0,0.9994,propre
+A-d6,168,0,mix1248-prop-rs,3,non,2,0,1.0000,propre
+A-d6,169,0,mix1248-prop-rs,4,non,2,0,0.9975,propre
+A-d6,170,0,mix1248-prop-rs,5,non,2,0,0.9981,propre
+A-d6,171,0,mix248-prop-b-rs,0,non,2,0,0.9975,propre
+A-d6,172,0,mix248-prop-b-rs,1,non,2,0,0.9962,propre
+A-d6,173,0,mix248-prop-b-rs,2,non,2,0,0.9988,propre
+A-d6,174,0,mix248-prop-b-rs,3,non,2,0,0.9981,propre
+A-d6,175,0,mix248-prop-b-rs,4,non,2,0,0.9988,propre
+A-d6,176,0,mix248-prop-b-rs,5,non,2,0,0.9994,propre
+A-d6,177,1,aplats-9,0,non,2,0,0.9994,propre
+A-d6,178,1,aplats-9,1,non,2,0,0.9988,propre
+A-d6,179,1,aplats-9,2,non,2,0,0.9981,propre
+A-d6,180,1,aplats-9,3,non,2,0,0.9975,propre
+A-d6,181,1,aplats-9,4,non,2,0,0.9975,propre
+A-d6,182,1,aplats-9,5,non,2,0,0.9975,propre
+A-d6,183,1,aplats-9,6,non,2,0,0.9962,propre
+A-d6,184,1,aplats-9,7,non,2,0,0.9975,propre
+A-d6,185,1,aplats-9,8,non,2,0,0.9988,propre
+A-d6,186,1,bin-c1,0,non,2,0,0.9981,propre
+A-d6,187,1,bin-c1,1,non,2,0,0.9988,propre
+A-d6,188,1,bin-c1,2,non,2,0,0.9981,propre
+A-d6,189,1,bin-c1,3,non,2,0,0.9975,propre
+A-d6,190,1,bin-c1,4,non,2,0,0.9981,propre
+A-d6,191,1,bin-c1,5,non,2,0,0.9975,propre
+A-d6,192,1,bin-c2,0,non,2,0,0.9994,propre
+A-d6,193,1,bin-c2,1,non,2,0,1.0000,propre
+A-d6,194,1,bin-c2,2,non,2,0,0.9981,propre
+A-d6,195,1,bin-c2,3,non,2,0,0.9988,propre
+A-d6,196,1,bin-c2,4,non,2,0,0.9938,propre
+A-d6,197,1,bin-c2,5,non,2,0,0.9969,propre
+A-d6,198,1,bin-c4,0,non,2,0,0.9975,propre
+A-d6,199,1,bin-c4,1,non,2,0,0.9969,propre
+A-d6,200,1,bin-c4,2,non,2,0,1.0000,propre
+A-d6,201,1,bin-c4,3,non,2,0,1.0000,propre
+A-d6,202,1,bin-c4,4,non,2,0,0.9981,propre
+A-d6,203,1,bin-c4,5,non,2,0,0.9988,propre
+A-d6,204,1,pam4-c2,0,non,2,0,0.9981,propre
+A-d6,205,1,pam4-c2,1,non,2,0,0.9988,propre
+A-d6,206,1,pam4-c2,2,non,2,0,0.9981,propre
+A-d6,207,1,pam4-c2,3,non,2,0,0.9975,propre
+A-d6,208,1,pam4-c2,4,non,2,0,0.9912,propre
+A-d6,209,1,pam4-c2,5,non,2,0,0.9988,propre
+A-d6,210,1,pam4-c4,0,non,2,0,0.9975,propre
+A-d6,211,1,pam4-c4,1,non,2,0,0.9988,propre
+A-d6,212,1,pam4-c4,2,non,2,0,0.9981,propre
+A-d6,213,1,pam4-c4,3,non,2,0,0.9975,propre
+A-d6,214,1,pam4-c4,4,non,2,0,0.9994,propre
+A-d6,215,1,pam4-c4,5,non,2,0,0.9962,propre
+A-d6,216,1,pam8-c4,0,non,2,0,0.9981,propre
+A-d6,217,1,pam8-c4,1,non,2,0,0.9981,propre
+A-d6,218,1,pam8-c4,2,non,2,0,0.9969,propre
+A-d6,219,1,pam8-c4,3,non,2,0,0.9969,propre
+A-d6,220,1,pam8-c4,4,non,2,0,0.9975,propre
+A-d6,221,1,pam8-c4,5,non,2,0,0.9981,propre
+A-d6,222,1,p0-c2,0,non,2,0,0.9975,propre
+A-d6,223,1,p0-c2,1,non,2,0,0.9981,propre
+A-d6,224,1,p0-c2,2,non,2,0,0.9988,propre
+A-d6,225,1,p0-c2,3,non,2,0,0.9988,propre
+A-d6,226,1,p0-c2,4,non,2,0,0.9975,propre
+A-d6,227,1,p0-c2,5,non,2,0,0.9988,propre
+A-d6,228,1,p1d2-c1,0,non,2,0,0.9981,propre
+A-d6,229,1,p1d2-c1,1,non,2,0,1.0000,propre
+A-d6,230,1,p1d2-c1,2,oui,2,0,0.9981,propre
+A-d6,231,1,p1d2-c1,3,non,2,0,0.9981,propre
+A-d6,232,1,p1d2-c1,4,non,2,0,0.9994,propre
+A-d6,233,1,p1d2-c1,5,non,2,0,0.9988,propre
+A-d6,234,1,p1d2-c1-forts,0,non,2,0,0.9975,propre
+A-d6,235,1,p1d2-c1-forts,1,non,2,0,0.9988,propre
+A-d6,236,1,p1d2-c1-forts,2,non,2,0,0.9988,propre
+A-d6,237,1,p1d2-c1-forts,3,non,2,0,0.9981,propre
+A-d6,238,1,p1d2-c1-forts,4,non,2,0,0.9975,propre
+A-d6,239,1,p1d2-c1-forts,5,non,2,0,0.9981,propre
+A-d6,240,1,p1d2-c2,0,non,2,0,0.9981,propre
+A-d6,241,1,p1d2-c2,1,non,2,0,0.9988,propre
+A-d6,242,1,p1d2-c2,2,oui,2,0,0.9988,propre
+A-d6,243,1,p1d2-c2,3,non,2,0,0.9981,propre
+A-d6,244,1,p1d2-c2,4,non,2,0,0.9975,propre
+A-d6,245,1,p1d2-c2,5,non,2,0,0.9975,propre
+A-d6,246,1,p1d3-c1,0,non,2,0,0.9994,propre
+A-d6,247,1,p1d3-c1,1,non,2,0,0.9969,propre
+A-d6,248,1,p1d3-c1,2,non,2,0,0.9994,propre
+A-d6,249,1,p1d3-c1,3,non,2,0,0.9975,propre
+A-d6,250,1,p1d3-c1,4,non,2,0,0.9969,propre
+A-d6,251,1,p1d3-c1,5,non,1,0,0.6100,"une seule image, sous 0,99"

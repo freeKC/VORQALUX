@@ -1,0 +1,25 @@
+# Vecteurs figés de vq-fast, PRODUITS PAR LE CODE DU LABO (vq-lab-core) :
+# ff1-labreplay vectors (crates/fast/labreplay). Campagne : {"format":"vqlab-campaign-1","name":"ff1-l1-vecteurs","seed":2026120399,"conditions":[{"label":"bin-c2","modulation":"binary","cell_px":2,"hold":2,"duration_s":0.1},{"label":"bin-c3","modulation":"binary","cell_px":3,"hold":2,"duration_s":0.1}]}
+# Écran 1280 × 800 à 60 Hz. Ne pas modifier à la main.
+campaign_tag 19F72A69
+seed 2026120399
+screen 1280 800 60
+schedule_total 6
+grid 0 560 320 80 80 2800 176400
+grid 1 373 213 80 80 1269 78180
+render 0 0 715156B5
+pilots 0 0 1,1,0,0,0,1,0,0,1,0,0,0,1,0,0,1,0,1,0,1,1,0,1,1
+render 0 1 44A8A869
+pilots 0 1 1,1,0,0,1,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,1,1,1
+render 0 2 2B0A630F
+pilots 0 2 1,1,1,1,1,0,0,0,1,0,0,1,1,1,1,0,1,0,1,1,0,0,1,0
+render 1 0 2B976D10
+pilots 1 0 1,1,1,1,1,0,1,0,1,0,0,0,1,0,0,0,1,1,1,1,1,1,0,0
+render 1 1 8BA0A94C
+pilots 1 1 1,0,1,0,1,1,0,1,0,0,1,1,1,1,1,0,0,1,1,0,0,0,1,0
+render 1 2 98E065EC
+pilots 1 2 0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,1,1,0,0,1,1,1,0
+etat_seed 434F444553000001
+perm_etat 100 BE1D56AD1580DA5C 35,72,60,73,54,57,79,75,39,49,0,13
+perm_etat 489450 2E1735644294E754 260130,352097,85181,307600,58845,108409,136877,354387,129860,473177,354424,364649
+perm_etat 1102500 81E8E9ABB214D5A0 431973,729239,348614,880761,158470,1007122,522799,378350,211026,223253,631948,689321

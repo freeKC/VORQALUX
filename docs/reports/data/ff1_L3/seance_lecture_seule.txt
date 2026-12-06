@@ -1,0 +1,2 @@
+dossier de séance : 374 fichiers, noms, tailles et dates identiques avant et après le rejeu de la relance (lot L3 après relectures, 2026-12-03 ~17 h 15 - 17 h 37)
+(au premier passage du lot : 375 fichiers ; entre les deux, A-d1-r2/capture/s1_A-d1_r2_124623/luma.raw (3 201 638 400 o) a été retiré du dossier par un autre que ce lot : le rejeu de ce lot ne lit que A-d1)

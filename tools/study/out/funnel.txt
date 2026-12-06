@@ -1,0 +1,6 @@
+Trace 1 jusqu'à l'arrêt forcé (91,9 s) — SIMULATION calibrée vs RÉEL
+RÉEL : captures valides 168 053 ; symboles uniques 9 973 ; chunks vérifiés 7
+Modèle S (moyenne 8 graines) : captures valides 165072 ; paquets émis 112464 (≈ 13179 symboles de données) ; paquets distincts reçus 99949 (88.9 %) ; émissions de symbole 8/8 complètes 11512 ; ESI distincts disponibles 11512 ; dont utiles (bloc non encore décodé) 10350 ; chunks décodés 7.0
+   temps verrouillé (≥ 5.39 s) : paquets émis 108180, reçus 99753 (92.2 %) ; contre-factuel « 8 fragments perdus indépendamment » 92.2 %^8 = 52.3 % [RAISONNEMENT] ; symboles émis entièrement dans le temps verrouillé 12674, complets 8/8 11494 (90.7 %) [SIMULATION] ; tous symboles : complets / émis = 87.3 %
+Modèle I (moyenne 8 graines) : captures valides 165088 ; paquets émis 108684 (≈ 12736 symboles de données) ; paquets distincts reçus 98110 (90.3 %) ; émissions de symbole 8/8 complètes 10004 ; ESI distincts disponibles 10004 ; dont utiles (bloc non encore décodé) 9413 ; chunks décodés 4.0
+   temps verrouillé (≥ 5.39 s) : paquets émis 108180, reçus 97920 (90.5 %) ; contre-factuel « 8 fragments perdus indépendamment » 90.5 %^8 = 45.1 % [RAISONNEMENT] ; symboles émis entièrement dans le temps verrouillé 12674, complets 8/8 9997 (78.9 %) [SIMULATION] ; tous symboles : complets / émis = 78.6 %

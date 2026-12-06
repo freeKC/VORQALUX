@@ -1,0 +1,16 @@
+Réel : symboles uniques à l'arrêt forcé 9973 ; chunks 15/16 et 16/16 à 261 s et 364 s (horloge trace 1)
+
+Modèle trace:I — meilleurs t0 (écart quadratique moyen sur la courbe des symboles uniques et sur les instants des 16 chunks) :
+  t0 = +5 s : RMS uniques 1773, RMS instants chunks 106.9 s, uniques à l'arrêt 9413, 15/16 à inf s, 16/16 à inf s
+  t0 = +3 s : RMS uniques 1794, RMS instants chunks 108.3 s, uniques à l'arrêt 9436, 15/16 à inf s, 16/16 à inf s
+  t0 = +4 s : RMS uniques 1769, RMS instants chunks 111.1 s, uniques à l'arrêt 9434, 15/16 à inf s, 16/16 à inf s
+  t0 = -13 s : RMS uniques 1735, RMS instants chunks 118.3 s, uniques à l'arrêt 9743, 15/16 à inf s, 16/16 à inf s
+  t0 = -12 s : RMS uniques 1723, RMS instants chunks 119.3 s, uniques à l'arrêt 9744, 15/16 à inf s, 16/16 à inf s
+
+Modèle trace:S — meilleurs t0 (écart quadratique moyen sur la courbe des symboles uniques et sur les instants des 16 chunks) :
+  t0 = +2 s : RMS uniques 204, RMS instants chunks 8.2 s, uniques à l'arrêt 10350, 15/16 à 252 s, 16/16 à 352 s
+  t0 = +3 s : RMS uniques 210, RMS instants chunks 8.5 s, uniques à l'arrêt 10455, 15/16 à 251 s, 16/16 à 352 s
+  t0 = +1 s : RMS uniques 234, RMS instants chunks 8.1 s, uniques à l'arrêt 10234, 15/16 à 253 s, 16/16 à 352 s
+  t0 = +0 s : RMS uniques 287, RMS instants chunks 8.1 s, uniques à l'arrêt 10129, 15/16 à 253 s, 16/16 à 352 s
+  t0 = -1 s : RMS uniques 340, RMS instants chunks 8.6 s, uniques à l'arrêt 10065, 15/16 à 252 s, 16/16 à 353 s
+

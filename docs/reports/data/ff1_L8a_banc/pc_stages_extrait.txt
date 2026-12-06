@@ -1,0 +1,22 @@
+Par image (ms, hors image d'amorçage ; 78 images mesurées dont 3 d'amorçage) :
+  marqueurs (détection + homographie)    p50   20.450  p95   22.590  max   23.216  (moy.   20.554, n = 75)
+  bandeaux                               p50    0.085  p95    0.102  max    0.150  (moy.    0.087, n = 75)
+  règles                                 p50    3.627  p95    3.939  max    4.963  (moy.    3.670, n = 75)
+  recalage                               p50   35.629  p95   38.690  max   44.856  (moy.   20.237, n = 75)
+  échantillonnage                        p50   33.700  p95   36.120  max   37.956  (moy.   19.245, n = 75)
+  égalisation                            p50   38.518  p95   41.681  max   44.629  (moy.   22.106, n = 75)
+  front, images à 1 état(s) observé(s)   p50  132.484  p95  141.218  max  145.814  (moy.   85.899, n = 75)
+  front (somme des six)                  p50  132.484  p95  141.218  max  145.814  (moy.   85.899, n = 75)
+  assemblage et divers (par différence)  p50    1.146  p95    7.745  max    9.169  (moy.    3.754, n = 75)
+  push_frame complet                     p50  133.415  p95  142.273  max  146.855  (moy.  103.689, n = 75)
+  amorçage (image qui amorce)            p50   35.804  p95   36.743  max   36.743  (moy.   35.948, n = 3)
+  lecture du plan (hors chaîne)          p50    0.000  p95    0.000  max    0.000  (moy.    0.000, n = 78)
+Par état (39 états décodés) :
+  étalonnage                             p50   12.324  p95   13.867  max   18.090  (moy.   12.511, n = 39)
+  π⁻¹ et débrouillage                    p50    0.644  p95    0.829  max    0.890  (moy.    0.657, n = 39)
+  LDPC (lots de 16, un fil)              p50   18.515  p95   20.562  max   22.391  (moy.   18.558, n = 39)
+  itérations moyennes par bloc           p50    3.576  p95    3.881  max    3.881  (moy.    3.587, n = 39)
+  itérations max d'un bloc               p50    5.000  p95    6.000  max    6.000  (moy.    4.923, n = 39)
+  images par état                        p50    2.000  p95    2.000  max    2.000  (moy.    2.000, n = 39)
+Charge (CALCUL, moyennes de ce banc, cœurs de cette classe) à 30 images/s : 15 états/s → 3.165 cœur(s) ; 20 états/s → 3.324 cœur(s)
+Décodage : 13 états, 767 / 767 blocs ; empreinte_blocs febaae7c402fef37 ; empreinte_etats 546b61c77658b6c6 ; identiques sur 3 répétition(s) × 1 copie(s) : oui

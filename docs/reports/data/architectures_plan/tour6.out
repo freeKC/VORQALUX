@@ -1,0 +1,12 @@
+# ADR 0013, tour 6 : programme 8-MR de la règle de D3 (8) et seuils de K4 (CALCUL)
+
+- robuste code 0 (1/3) (784.8 Kio/s, REJEU NON VALIDÉ), dense code 3, sans égaliseur (1601.3) : période 8, 3 état(s) robuste(s) (part 0.3750) ; D(faible) = 294.3, D(R1) = 1295.1 Kio/s ; rapport 0.227 ; seuils de K4 TENUS (marge sur D(R1) : +20.5 %)
+- robuste code 0 (1/3) (784.8 Kio/s, REJEU NON VALIDÉ), dense code 4, avec égaliseur (1791.9) : période 8, 3 état(s) robuste(s) (part 0.3750) ; D(faible) = 294.3, D(R1) = 1414.2 Kio/s ; rapport 0.208 ; seuils de K4 TENUS (marge sur D(R1) : +31.5 %)
+- robuste 1/4 (si A3) (588.6 Kio/s, HYPOTHÈSE proportionnelle), dense code 3, sans égaliseur (1601.3) : période 7, 3 état(s) robuste(s) (part 0.4286) ; D(faible) = 252.3, D(R1) = 1167.3 Kio/s ; rapport 0.216 ; seuils de K4 TENUS (marge sur D(R1) : +8.6 %)
+- robuste 1/4 (si A3) (588.6 Kio/s, HYPOTHÈSE proportionnelle), dense code 4, avec égaliseur (1791.9) : période 2, 1 état(s) robuste(s) (part 0.5000) ; D(faible) = 294.3, D(R1) = 1190.2 Kio/s ; rapport 0.247 ; seuils de K4 TENUS (marge sur D(R1) : +10.7 %)
+- robuste 1/6 (si A3) (392.4 Kio/s, HYPOTHÈSE proportionnelle), dense code 3, sans égaliseur (1601.3) : période 7, 4 état(s) robuste(s) (part 0.5714) ; D(faible) = 224.2, D(R1) = 910.5 Kio/s ; rapport 0.246 ; seuils de K4 NON TENUS (marge sur D(R1) : -15.3 %)
+- robuste 1/6 (si A3) (392.4 Kio/s, HYPOTHÈSE proportionnelle), dense code 4, avec égaliseur (1791.9) : période 7, 4 état(s) robuste(s) (part 0.5714) ; D(faible) = 224.2, D(R1) = 992.2 Kio/s ; rapport 0.226 ; seuils de K4 NON TENUS (marge sur D(R1) : -7.7 %)
+
+Lecture : avec le code 0 pour type robuste, la règle donne la période 8 à 3 états robustes ;
+avec 1/4, la période 7 à 3 états robustes (dense code 3) ou la période 2 (dense code 4) ;
+avec 1/6, D(R1) reste sous 1 075,2 Kio/s : 1/6 ne peut pas être le type robuste d'un signal de G.

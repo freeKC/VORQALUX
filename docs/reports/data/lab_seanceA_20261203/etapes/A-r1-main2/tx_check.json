@@ -1,0 +1,21 @@
+{
+ "format": "vqlab-txcheck-1",
+ "nature": "contrôle de banc (horloges PC et téléphone reliées)",
+ "verdict": "COUVERT",
+ "raisons": [],
+ "premiere_presentation_unix": 1796310467.132,
+ "derniere_presentation_unix": 1796310501.138,
+ "premiere_image_unix": 1796310470.893,
+ "fin_derniere_image_unix": 1796310497.101,
+ "avance_s": 3.761,
+ "marge_fin_s": 4.037,
+ "trou_max_ms": 17.6,
+ "incertitude_ms": 97.9,
+ "marge_exigee_s": 0.1,
+ "presentations": 4049,
+ "images": 450,
+ "lead_in_presents": 60,
+ "arret_emetteur": "durée --seconds 34 atteinte",
+ "rafale_s": 26.208,
+ "part_non_couverte": 0.0
+}

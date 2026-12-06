@@ -1,0 +1,18 @@
+== compilation aarch64-linux-android (cargo ndk, API 26, release, hors ligne) ==
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.41s
+== contrôle des ELF ==
+  vq_ffi_fast_replay : LOAD ≥ 16 Kio
+  vq_ffi_fast_replay : aucune importation réseau
+  libvq_ffi.so : LOAD ≥ 16 Kio
+  libvq_ffi.so : aucune importation réseau
+  symboles JNI exportés : 30 (attendu 30 : 19 P0 + 11 nativeFast…)
+== banc JNI (javac --release 11, d8) ==
+sources 766daad1662a0505
+9a6d01be62c312b1034a86c3087a228e1d6b242d83738f3229e6d65ab85d359b *bin/vq_ffi_fast_replay
+d5f281dd49031abfdf53663eb8bc3a5f27f44125a9d8822dc48f6583e9839145 *lib/libvq_ffi.so
+1a3059b13d6008c4bdd095590b748f7d6b1326716bd99aa58b36fd4a0b0cb988 *dex/classes.dex
+extrait D:/dev/VORQALUX/work/ff1/L8b/banc/prep/extrait
+9d02481aac28060a4a8a482e0b179152f4bf80f3e3e39b5de0ceab8c320dfcd6 *meta.json
+238ed8c0d1673a0118a0e99054d4eb38f2d77c4c120a92a6a0d1ae62d3876411 *frames.jsonl
+empreinte_decodage attendue 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752
+préparation terminée : D:/dev/VORQALUX/work/ff1/L8/ffi/phone-prep

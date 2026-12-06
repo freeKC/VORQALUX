@@ -1,0 +1,262 @@
+====================================================================================================
+T1. Inventaire des rafales (MESURE : stats.json, analyse/frames.csv, tx_check.json, check.json)
+étape | début (heure locale) | taille | écrites | perdues | verrouillées | échelle méd. [min ; max] | émetteur | appels d'écriture Mio/s | batterie fin °C | verdict check | défilement capteur ms | mise au point dioptries
+A-reglage | 15:56:59 | 1920x1080 | 62 | 0 | 62 | 0.4035 [0.4033 ; 0.4036] | COUVERT (marge de fin 11.703 s) | 556 | 31.1 | ALERTE | 6.541 | 2.54112
+A-r0a | 15:59:13 | 3840x2160 | 32 | 0 | 32 | 0.8476 [0.8473 ; 0.8480] | COUVERT (marge de fin 11.298 s) | 1055 | 32.4 | ÉCHEC | 6.541 | 2.591478
+A-r0b | 15:59:42 | 4080x3060 | 32 | 0 | 32 | 0.9079 [0.9079 ; 0.9080] | COUVERT (marge de fin 10.661 s) | 1255 | 32.4 | ÉCHEC | 8.718 | 2.819242
+A-r1 | 16:00:12 | 3840x2160 | 932 | 0 | 133 | 0.8386 [0.8273 ; 0.8509] | COUVERT (marge de fin 10.851 s) | 1412 | 33.5 | ÉCHEC | 6.541 | 2.819242
+A-r2 | 16:02:59 | 4080x3060 | 300 | 0 | 300 | 0.8434 [0.8433 ; 0.8434] | COUVERT (marge de fin 11.364 s) | 1525 | 35.4 | ALERTE | 8.718 | 2.641475
+A-r1-main | 16:07:08 | 3840x2160 | 450 | 0 | 0 | — | NON COUVERT (marge de fin -0.84 s) | 910 | 36.7 | ÉCHEC | 6.541 | 4.447813
+A-r1-main2 | 16:07:51 | 3840x2160 | 450 | 337 | 450 | 1.0212 [1.0112 ; 1.0333] | COUVERT (marge de fin 4.037 s) | 171 | 38.2 | ÉCHEC | 6.541 | 3.431774
+
+A-r1 : images sans marqueur (markers = 0) : 773 ; première image verrouillée : n° 792 ; dernière image sans marqueur : n° 868
+R0 (CALCUL) : échelle 4080×3060 / 3840×2160 au même poste = 0.9079 / 0.8476 = 1.0711 (4080/3840 = 1.0625)
+A-r2 (CALCUL) : en 3840×2160 au même poste ≈ 0.8434 / 1.0711 = 0.7874 px capteur / px écran
+A-r2 / midi (CALCUL) : 0.8434 / 0.9842 = 0.857 (soit 14.3 % de moins)
+Déplacement A-r0b → A-r2 (CALCUL, 4080×3060) : 0.8434 / 0.9079 − 1 = -7.1 %
+Fin de A-r1 ramenée en 4080×3060 (CALCUL, rapport R0) : 0.8386 × 1.0711 = 0.8983 ; puis jusqu'à A-r2 : -6.1 %
+A-r1-main2 : images capteur = écrites + perdues = 787 ; plus longue suite perdue 17 ; cadence enregistrée 17.14 i/s sur 26.20 s ; file d'écriture max 17
+Occupation du stockage du téléphone avant chaque rafale (phone_reserve.jsonl) :
+  2026-12-03T15:55:19 étape «  » : occupé 0 o = 0.00 Go (0.00 Gio) ; libre 33.30 Go
+  2026-12-03T15:56:49 étape « A-reglage » : occupé 0 o = 0.00 Go (0.00 Gio) ; libre 33.29 Go
+  2026-12-03T15:59:02 étape « A-r0a » : occupé 0 o = 0.00 Go (0.00 Gio) ; libre 33.30 Go
+  2026-12-03T15:59:31 étape « A-r0b » : occupé 265432649 o = 0.27 Go (0.25 Gio) ; libre 33.03 Go
+  2026-12-03T16:00:01 étape « A-r1 » : occupé 664958104 o = 0.66 Go (0.62 Gio) ; libre 32.63 Go
+  2026-12-03T16:02:48 étape « A-r2 » : occupé 8395564805 o = 8.40 Go (7.82 Gio) ; libre 24.89 Go
+  2026-12-03T16:06:58 étape « A-r1 » : occupé 11476122244 o = 11.48 Go (10.69 Gio) ; libre 21.81 Go
+  2026-12-03T16:07:40 étape « A-r1 » : occupé 15208713438 o = 15.21 Go (14.16 Gio) ; libre 18.07 Go
+  (les deux dernières lignes, étape « A-r1 », précèdent A-r1-main puis A-r1-main2 : voir les heures de début de T1)
+
+====================================================================================================
+T2. Émetteur (MESURE : tx_bilan.json, journal de lab-tx ; PC chargé)
+étape | états affichés | prolongés | % | Hz moyen mesuré | arrêt | par condition (affichés/prolongés)
+A-reglage | 163 | 12 | 7.4 | 118.54 | durée --seconds 17 atteinte | aplats-33-srgb 66/1; aplats-17-lin 34/4; aplats-9-r 18/4; aplats-9-v 12/2; aplats-9-b 9/1; pam4-c8 6/0; pam8-c8 6/0; pam16-c8 6/0; pam16-c16 6/0
+A-r0a | 232 | 8 | 3.4 | 119.42 | durée --seconds 16 atteinte | aplats-9 15/1; bin-c2-h8 217/7
+A-r0b | 231 | 13 | 5.6 | 119.10 | durée --seconds 16 atteinte | aplats-9 15/0; bin-c2-h8 216/13
+A-r1 | 719 | 27 | 3.8 | 119.41 | durée --seconds 46 atteinte | aplats-9 30/0; bin-c2-h8 484/20; bin-c2-h6 160/5; bin-c3-h8 45/2
+A-r2 | 364 | 32 | 8.8 | 118.69 | durée --seconds 25 atteinte | aplats-9 30/1; bin-c2-h8 334/31
+A-r1-main | 249 | 52 | 20.9 | 114.47 | Échap / arrêt demandé | aplats-9 15/1; bin-c2-h8 234/51
+A-r1-main2 | 539 | 29 | 5.4 | 119.07 | durée --seconds 34 atteinte | aplats-9 30/1; bin-c2-h8 304/13; bin-c2-h6 160/9; bin-c3-h8 45/6
+
+====================================================================================================
+T3. Canal mesuré par le labo (MESURE : analyse/conditions.csv ; GMI : codes/gmi.csv)
+étape | condition | px capteur / px écran | px capteur / cellule | états affichés / vus / propres | rangées propres | SER | I bit/cellule | information Kio/s | GMI gauss | GMI hist
+A-r0a | bin-c2-h8 | 0.8476 | 1.70 | 16 / 16 / 12 | 0.508 | 0.0586 | 0.807 | 1598.9 | — | —
+A-r0b | bin-c2-h8 | 0.9079 | 1.82 | 16 / 16 / 14 | 0.994 | 0.0763 | 0.699 | 1392.1 | — | —
+A-r1 | bin-c2-h8 | 0.8386 | 1.68 | 67 / 64 / 36 | 0.974 | 0.1622 | 0.434 | 816.6 | — | —
+A-r2 | bin-c2-h8 | 0.8434 | 1.69 | 149 / 149 / 149 | 0.918 | 0.0683 | 0.770 | 1532.2 | 0.743 | 0.773
+A-r1-main2 | bin-c2-h8 | 1.0212 | 2.04 | 221 / 197 / 194 | 0.890 | 0.0406 | 0.855 | 1504.5 | 0.812 | 0.853
+A-r1-main2 | bin-c2-h6 | 1.0212 | 2.04 | 159 / 75 / 63 | 0.921 | 0.0417 | 0.849 | 983.2 | 0.809 | 0.850
+A-r1-main2 | bin-c3-h8 | 1.0212 | 3.06 | 44 / 34 / 11 | 0.899 | 0.0075 | 0.982 | 619.1 | 0.902 | 0.980
+
+T3b. Comparaison matin / midi (pièces de la séance 1, HDR actif, ISO 77) — même métrique
+matin A-d1 (complet) | bin-c2 | 0.9223 | ISO 77.0 | états 6 | SER 0.0911 | I 0.665 | GMI gauss 0.629 | GMI hist 0.664
+matin A-d1 (complet) | bin-c2-rs | 0.9223 | ISO 77.0 | états 6 | SER 0.0847 | I 0.683 | GMI gauss 0.657 | GMI hist 0.691
+midi A-d1-r2 | bin-c2 | 0.9842 | ISO 77 | états 6 | SER 0.0757 | I 0.711 | GMI gauss 0.622 | GMI hist 0.706
+midi A-d1-r2 | bin-c2-rs | 0.9842 | ISO 77 | états 6 | SER 0.0609 | I 0.774 | GMI gauss 0.685 | GMI hist 0.770
+
+====================================================================================================
+T4. Rejeu aveugle de A-r2 (REJEU, rejeu/A-r2/blocks.csv, variante gelée a-hist64x2-w8 / moyenne / entier_lot16 ; nets : CALCUL)
+Net(ε) = (blocs/état × m − 1) × 256 × états/s / (1 + ε) × 0,998 / 1024 ; borne basse = net × (utile_lo/utile)
+ε D5 = valeur de la table D5 de l'ADR pour p = 3 % et le m du code (m = 3 : 6,4 % ; m = 4 : 6,8 % ; m = 5 : 7,7 % ; m = 2 : absente)
+code | m | blocs ok/évalués | sans syndrome (mots faux) | itér. moy. | états/s | labo k/8 [bas] | brut sym | net 10 % [bas] | ε D5 : net [bas] | ε pour net = 1024 | ε pour bas = 1024 | ε pour net = 500 | ε pour bas = 500 | q_bas (Wilson états) | BLER haut = 1 − q_bas | ε requis à q_bas
+LDPC(16128,5376) (non aligné) | 2 | 10132/10132 | 0 | 2.63 | 14.827 | 661.7 [645.0] | 500.4 | 454.0 [442.6] | — (m absent de D5) | -51.23 % | -52.45 % | -0.11 % | -2.63 % | 0.97487 | 2.51 % | 3.60 %
+LDPC(16128,8064) (non aligné) | 3 | 10132/10132 | 0 | 3.69 | 14.827 | 992.5 [967.6] | 752.5 | 682.7 [665.6] | 6.4 % : 705.8 [688.1] | -26.66 % | -28.50 % | 50.20 % | 46.42 % | 0.97487 | 2.51 % | 3.60 %
+LDPC(18720,6240) | 3 | 8642/8642 | 0 | 2.67 | 14.827 | 655.1 [638.6] | 641.3 | 581.8 [567.2] | 6.4 % : 601.5 [586.4] | -37.50 % | -39.07 % | 28.00 % | 24.78 % | 0.97487 | 2.51 % | 3.60 %
+LDPC(16576,8288) | 4 | 9833/9834 | 0 | 3.68 | 14.827 | 990.0 [965.0] | 974.9 | 884.5 [862.2] | 6.8 % : 911.0 [888.0] | -4.98 % | -7.38 % | 94.59 % | 89.68 % | 0.97467 | 2.53 % | 3.63 %
+LDPC(18088,10336) | 5 | 8939/8940 | 0 | 4.68 | 14.827 | 1122.4 [1094.0] | 1108.4 | 1005.6 [980.2] | 7.7 % : 1027.1 [1001.1] | 8.02 % | 5.29 % | 121.23 % | 115.64 % | 0.97465 | 2.54 % | 3.63 %
+LDPC(16128,10752) (non aligné) | 5 | 9940/10132 | 2 | 8.16 | 14.827 | 1298.3 [1249.5] | 1256.6 | 1140.1 [1097.3] | 7.7 % : 1164.5 [1120.7] | 22.47 % | 17.87 % | 150.82 % | 141.40 % | 0.94420 | 5.58 % | 6.97 %
+
+T4b. Durée d'affichage des états filmés (MESURE : tx_etats.csv, extrait de tx_log.jsonl par extrait_tx.py ; corrections : CALCUL)
+duration_tx_s du rejeu = durée nominale × rapport moyen de prolongation de la condition entière ; ci-dessous, somme état par état des rafraîchissements (refreshes_est / 120 Hz) des états filmés (du premier au dernier état vu, tour 0)
+  A-r2 bin-c2-h8 : états 32 à 180 (149 affichés, 15 prolongés) ; 1207 rafraîchissements = 10.0583 s (× 1.0126 du nominal) ; duration_tx_s du rejeu 10.0489 s ; états affichés/s 14.8136 contre 14.8275 ; facteur sur les nets 0.99906
+     LDPC(18720,6240) : net 10 % 581.8 [567.2] → 581.3 [566.7]
+     LDPC(16576,8288) : net 10 % 884.5 [862.2] → 883.7 [861.4]
+     LDPC(18088,10336) : net 10 % 1005.6 [980.2] → 1004.6 [979.3]
+  A-r1-main2 bin-c2-h8 : états 34 à 254 (221 affichés, 7 prolongés) ; 1775 rafraîchissements = 14.7917 s (× 1.0040 du nominal) ; duration_tx_s du rejeu 14.8124 s ; états affichés/s 14.9408 contre 14.9200 ; facteur sur les nets 1.00140
+  A-r1-main2 bin-c2-h6 : états 1 à 159 (159 affichés, 9 prolongés) ; 964 rafraîchissements = 8.0333 s (× 1.0105 du nominal) ; duration_tx_s du rejeu 8.0328 s ; états affichés/s 19.7925 contre 19.7938 ; facteur sur les nets 0.99994
+  A-r1-main2 bin-c3-h8 : états 1 à 44 (44 affichés, 6 prolongés) ; 358 rafraîchissements = 2.9833 s (× 1.0170 du nominal) ; duration_tx_s du rejeu 2.9822 s ; états affichés/s 14.7486 contre 14.7541 ; facteur sur les nets 0.99963
+
+Codec de blocs du produit (REJEU, rejeu/A-r2/ff1_blocks.csv) :
+  LDPC(18720,6240) : 8642/8642 ; charge fausse 0 ; non convergés 0 ; CRC en défaut 0 ; itér. 2.66 ; decode_ms 1089.7 ; total_ms 8709.0
+  LDPC(16576,8288) : 9834/9834 ; charge fausse 0 ; non convergés 0 ; CRC en défaut 0 ; itér. 3.67 ; decode_ms 1084.2 ; total_ms 7061.6
+  LDPC(18088,10336) : 8939/8940 ; charge fausse 0 ; non convergés 1 ; CRC en défaut 0 ; itér. 4.68 ; decode_ms 1433.5 ; total_ms 6123.7
+
+Blocs en échec par état, variante gelée (echecs_par_etat.csv, A-r2) :
+  LDPC(16128,10752) : 9 état(s) touché(s) ; état 35 68/68, état 37 30/68, état 57 8/68, état 59 1/68, état 71 3/68, état 79 49/68, état 89 1/68, état 94 24/68, état 118 8/68
+  LDPC(16576,8288) : 1 état(s) touché(s) ; état 118 1/66
+  LDPC(18088,10336) : 1 état(s) touché(s) ; état 37 1/60
+
+T5. Robustesse (REJEU, A-r2, moyenne, entier_lot16, etat-labo, sweeps 0 et 1) : blocs corrects min – max par famille d'étalonnage ; « u » = mots faux à syndrome nul cumulés
+  a-hist (aveugles histogramme) | 8642–8642/8642 (16 var., u 0) | 9833–9834/9834 (16 var., u 0) | 8938–8940/8940 (16 var., u 0) | 9826–10117/10132 (16 var., u 21)
+  a-gauss (aveugles gaussiens) | 8538–8599/8642 (3 var., u 0) | 9662–9800/9834 (3 var., u 2) | 8364–8837/8940 (3 var., u 0) | 8587–9738/10132 (3 var., u 1)
+  b-mix (mélange) | 6090–6678/8642 (2 var., u 0) | 6564–7186/9834 (2 var., u 8) | 62–165/8940 (2 var., u 0) | 0–0/10132 (2 var., u 0)
+  o-hist (oracle histogramme) | 8642–8642/8642 (1 var., u 0) | 9834–9834/9834 (1 var., u 0) | 8938–8938/8940 (1 var., u 0) | 9996–9996/10132 (1 var., u 1)
+  o-gauss (oracle gaussien) | 8506–8506/8642 (1 var., u 0) | 9683–9683/9834 (1 var., u 1) | 8529–8529/8940 (1 var., u 0) | 8604–8604/10132 (1 var., u 0)
+  Variante gelée, autres assemblages et décodeurs (sweep 0, etat-labo) :
+  LDPC(18720,6240) : meilleure/entier_lot16 8642/8642 ; moyenne/entier_lot16 8642/8642 ; union/entier_lot16 8642/8642
+  LDPC(16576,8288) : meilleure/entier_lot16 9834/9834 ; moyenne/entier_lot16 9833/9834 ; union/entier_lot16 9834/9834
+  LDPC(18088,10336) : meilleure/entier_lot16 8938/8940 ; moyenne/entier_lot16 8939/8940 ; union/entier_lot16 8939/8940
+  LDPC(16128,10752) : meilleure/entier_lot16 9972/10132 ; moyenne/entier_lot16 9940/10132 ; union/entier_lot16 9927/10132
+  LDPC(16128,5376) : meilleure/entier_lot16 10132/10132 ; meilleure/flottant 10132/10132 ; moyenne/entier_lot16 10132/10132 ; moyenne/flottant 10132/10132 ; union/entier_lot16 10132/10132 ; union/flottant 10132/10132
+  LDPC(16128,8064) : meilleure/entier_lot16 10132/10132 ; meilleure/flottant 10132/10132 ; moyenne/entier_lot16 10132/10132 ; moyenne/flottant 10132/10132 ; union/entier_lot16 10132/10132 ; union/flottant 10132/10132
+  Mots faux à syndrome nul, toutes lignes de blocks.csv (714 lignes) : {'LDPC(16128,5376)': 0, 'LDPC(16128,8064)': 6, 'LDPC(18720,6240)': 0, 'LDPC(16576,8288)': 50, 'LDPC(18088,10336)': 0, 'LDPC(16128,10752)': 55}
+  Classement demandé par FF1_L1_rejeu.md §10 (moyenne, entier_lot16, etat-labo) : blocs corrects
+    a-hist64x2-w8 : LDPC(18720,6240) 8642 ; LDPC(16576,8288) 9833 ; LDPC(18088,10336) 8939 ; LDPC(16128,10752) 9940
+    a-hist64-w8 : LDPC(18720,6240) 8642 ; LDPC(16576,8288) 9834 ; LDPC(18088,10336) 8939 ; LDPC(16128,10752) 9842
+    a-hist64x4-w8 : LDPC(18720,6240) 8642 ; LDPC(16576,8288) 9834 ; LDPC(18088,10336) 8940 ; LDPC(16128,10752) 10069
+    o-hist : LDPC(18720,6240) 8642 ; LDPC(16576,8288) 9834 ; LDPC(18088,10336) 8938 ; LDPC(16128,10752) 9996
+  Permutation π FF1 (perm = ff1) : lignes par assemblage {'meilleure': 138, 'moyenne': 0, 'union': 0}
+    ff1 / a-hist64x2-w8 / meilleure / entier_lot16 : LDPC(18720,6240) 8642/8642
+    ff1 / a-hist64x2-w8 / meilleure / entier_lot16 : LDPC(16576,8288) 9834/9834
+    ff1 / a-hist64x2-w8 / meilleure / entier_lot16 : LDPC(18088,10336) 8939/8940
+    ff1 / a-hist64x2-w8 / meilleure / entier_lot16 : LDPC(16128,10752) 9993/10132
+
+T5b. GMI aveugle contre oracle (REJEU, rejeu/*/gmi.csv, assemblage moyenne)
+  A-r2 bin-c2-h8 o-gauss : GMI i8 0.7468 ; rapport à l'oracle histogramme NaN
+  A-r2 bin-c2-h8 o-hist : GMI i8 0.7714 ; rapport à l'oracle histogramme 1.0000
+  A-r2 bin-c2-h8 a-hist64x2-w8 : GMI i8 0.7760 ; rapport à l'oracle histogramme 1.0060
+  A-r1-main2 bin-c2-h8 o-gauss : GMI i8 0.8183 ; rapport à l'oracle histogramme NaN
+  A-r1-main2 bin-c2-h8 o-hist : GMI i8 0.8563 ; rapport à l'oracle histogramme 1.0000
+  A-r1-main2 bin-c2-h8 a-hist64x2-w8 : GMI i8 0.8656 ; rapport à l'oracle histogramme 1.0109
+  A-r1-main2 bin-c2-h6 o-gauss : GMI i8 0.8114 ; rapport à l'oracle histogramme NaN
+  A-r1-main2 bin-c2-h6 o-hist : GMI i8 0.8496 ; rapport à l'oracle histogramme 1.0000
+  A-r1-main2 bin-c2-h6 a-hist64x2-w8 : GMI i8 0.8623 ; rapport à l'oracle histogramme 1.0150
+  A-r1-main2 bin-c3-h8 o-gauss : GMI i8 0.9263 ; rapport à l'oracle histogramme NaN
+  A-r1-main2 bin-c3-h8 o-hist : GMI i8 0.9797 ; rapport à l'oracle histogramme 1.0000
+  A-r1-main2 bin-c3-h8 a-hist64x2-w8 : GMI i8 0.9817 ; rapport à l'oracle histogramme 1.0021
+
+Front produit contre front du labo (rejeu/*/summary.txt, passe B) :
+  A-r2 : images démodulées (conditions {1}) : [(0, 299)]
+  A-r2 : dérive entre images consécutives de même condition (299 paires) : homographie médiane 0.011 px capteur, max 0.025 ; champ de recalage : écart médian des médianes 0.1397 px écran, max 10.3204
+  A-r2 : passe B (front du labo et front produit, mêmes images, fronts neufs) : observations labo 300 / produit 300 ; cellules valides des deux côtés 303513525 dont identiques bit à bit 303513525 ; valides d'un seul côté 0 ; écart max 0e0
+  A-r1-main2 : images démodulées (conditions {1, 2, 3}) : [(0, 413), (417, 444)]
+  A-r1-main2 : dérive entre images consécutives de même condition (434 paires) : homographie médiane 4.121 px capteur, max 44.541 ; champ de recalage : écart médian des médianes 0.1368 px écran, max 6.7638
+  A-r1-main2 : passe B (front du labo et front produit, mêmes images, fronts neufs) : observations labo 440 / produit 440 ; cellules valides des deux côtés 415175081 dont identiques bit à bit 415175081 ; valides d'un seul côté 0 ; écart max 0e0
+
+====================================================================================================
+T6. Rejeu aveugle de A-r1-main2, tenue à la main (REJEU ; nets CALCUL)
+(a) Couverture des états vus et états en échec (states.csv, moyenne ; echecs_par_etat.csv)
+  bin-c2-h8 : affichés 221 ; vus 197 (observations par état : {'2': 131, '3': 1, '1': 65}) ; complets (≥ 90 % des cellules) 194 ; partiels 3 (couverture 3.9 %, 4.5 %, 6.4 %) ; couverture min des complets 99.4 %
+     états en échec (variante gelée, tous codes) : ['227', '228', '231'] ; dont partiels : ['227', '228', '231'] ; complets touchés : aucun
+  bin-c2-h6 : affichés 159 ; vus 75 (observations par état : {'1': 75}) ; complets (≥ 90 % des cellules) 69 ; partiels 6 (couverture 0.8 %, 1.0 %, 7.8 %, 8.4 %, 8.8 %, 10.4 %) ; couverture min des complets 97.4 %
+     états en échec (variante gelée, tous codes) : ['20', '22', '32', '36', '122', '136'] ; dont partiels : ['20', '22', '32', '36', '122', '136'] ; complets touchés : aucun
+  bin-c3-h8 : affichés 44 ; vus 34 (observations par état : {'1': 33, '2': 1}) ; complets (≥ 90 % des cellules) 32 ; partiels 2 (couverture 0.2 %, 0.8 %) ; couverture min des complets 93.6 %
+     états en échec (variante gelée, tous codes) : ['12', '27', '34'] ; dont partiels : ['12', '34'] ; complets touchés : état 27 LDPC(16128,10752) 1/30
+  Images qui ont vu les états en échec (etapes/A-r1-main2/analyse/frames.csv, colonne groups « cond:état:cellules ») : index, dropped_before (images perdues juste avant), clean_row_fraction
+    bin-c2-h6 état 20 : image 341 (perdues avant 2, rangées propres 0.0869)
+    bin-c2-h6 état 22 : image 342 (perdues avant 2, rangées propres 0.0819)
+    bin-c2-h6 état 32 : image 348 (perdues avant 1, rangées propres 0.1006)
+    bin-c2-h6 état 36 : image 351 (perdues avant 1, rangées propres 0.0788)
+    bin-c2-h6 état 122 : image 397 (perdues avant 1, rangées propres 0.0075)
+    bin-c2-h6 état 136 : image 401 (perdues avant 4, rangées propres 0.0094)
+    bin-c2-h8 état 227 : image 311 (perdues avant 2, rangées propres 0.0600)
+    bin-c2-h8 état 228 : image 312 (perdues avant 1, rangées propres 0.0375)
+    bin-c2-h8 état 231 : image 314 (perdues avant 2, rangées propres 0.0431)
+    bin-c3-h8 état 12 : image 417 (perdues avant 1, rangées propres 0.0112)
+    bin-c3-h8 état 27 : image 428 (perdues avant 2, rangées propres 0.9475)
+    bin-c3-h8 état 34 : image 435 (perdues avant 1, rangées propres 0.0013)
+  (pour comparaison) A-r2 : images à moins de 50 % de rangées propres 39 sur 300 ; images perdues 0
+  A-r1-main2 : images sans aucun groupe (aucun état exploitable) : ['414', '415', '416', '434', '436']
+  (pour comparaison) A-r2 bin-c2-h8 : observations par état {'1': 2, '2': 143, '3': 4}
+  cellules de données par état (cells_displayed) : {'bin-c2-h8': '1102500', 'bin-c2-h6': '1102500', 'bin-c3-h8': '489450'}
+  CALCUL simplifié tenue 6 (3840x2160, check.json de A-r1-main2) : état de 50.0 ms ; image = pose 8.0 + défilement 6.541 = 14.541 ms ; période 33.33 ms ; marge = 2.126 ms (balayage de l'écran, temps de réponse, gigue et prolongations ignorés)
+  CALCUL simplifié tenue 6 (4080x3060, check.json de A-r2) : état de 50.0 ms ; image = pose 8.0 + défilement 8.718 = 16.718 ms ; période 33.33 ms ; marge = -0.051 ms (balayage de l'écran, temps de réponse, gigue et prolongations ignorés)
+
+(b) Deux comptabilités du débit. net_rates.py : états/s = états VUS / durée d'affichage (états non vus retirés du débit), p = échecs parmi les blocs ÉVALUÉS (non vus ignorés). Côté émetteur : tous les états affichés émis, p_tot = 1 − blocs corrects / blocs affichés (non vus = effacements).
+cond | code | états vus/affichés | net_rates : états/s, net 10 % [bas], valide ? | émetteur : brut émis, p_tot %, valide à 10 % ?, ε_min %, net à ε_min (= net_max)
+bin-c2-h8 | LDPC(16128,5376) (non aligné) | 197/221 | 13.300, 407.2 [395.4], oui | 503.5, 12.22, NON, 15.1, 436.8
+bin-c2-h8 | LDPC(16128,8064) (non aligné) | 197/221 | 13.300, 612.4 [594.6], oui | 757.2, 12.22, NON, 15.1, 656.8
+bin-c2-h8 | LDPC(18720,6240) | 197/221 | 13.300, 521.9 [506.7], oui | 645.3, 12.22, NON, 15.1, 559.7
+bin-c2-h8 | LDPC(16576,8288) | 197/221 | 13.300, 793.4 [770.3], oui | 981.0, 12.22, NON, 15.1, 850.9
+bin-c2-h8 | LDPC(18088,10336) | 197/221 | 13.300, 902.0 [875.8], oui | 1115.3, 12.22, NON, 15.1, 967.4
+bin-c2-h8 | LDPC(16128,10752) (non aligné) | 197/221 | 13.300, 1022.6 [993.0], oui | 1264.5, 12.22, NON, 15.1, 1096.8
+bin-c2-h6 | LDPC(16128,5376) (non aligné) | 75/159 | 9.337, 285.9 [259.9], oui | 668.0, 56.60, NON, 132.7, 286.5
+bin-c2-h6 | LDPC(16128,8064) (non aligné) | 75/159 | 9.337, 429.9 [390.8], oui | 1004.5, 56.60, NON, 132.7, 430.8
+bin-c2-h6 | LDPC(18720,6240) | 75/159 | 9.337, 366.4 [333.0], oui | 856.1, 56.60, NON, 132.7, 367.1
+bin-c2-h6 | LDPC(16576,8288) | 75/159 | 9.337, 557.0 [506.3], oui | 1301.4, 56.60, NON, 132.7, 558.1
+bin-c2-h6 | LDPC(18088,10336) | 75/159 | 9.337, 633.2 [575.6], oui | 1479.6, 56.60, NON, 132.7, 634.5
+bin-c2-h6 | LDPC(16128,10752) (non aligné) | 75/159 | 9.337, 717.9 [652.6], oui | 1677.5, 56.60, NON, 132.7, 719.3
+bin-c3-h8 | LDPC(16128,5376) (non aligné) | 34/44 | 11.401, 152.6 [131.2], oui | 217.6, 27.27, NON, 38.9, 156.4
+bin-c3-h8 | LDPC(16128,8064) (non aligné) | 34/44 | 11.401, 230.1 [197.8], oui | 328.3, 27.27, NON, 38.9, 235.9
+bin-c3-h8 | LDPC(18720,6240) | 34/44 | 11.401, 199.1 [171.2], oui | 284.0, 27.27, NON, 38.9, 204.1
+bin-c3-h8 | LDPC(16576,8288) | 34/44 | 11.401, 297.4 [255.6], oui | 424.2, 27.27, NON, 38.9, 304.8
+bin-c3-h8 | LDPC(18088,10336) | 34/44 | 11.401, 346.5 [297.9], oui | 494.3, 27.27, NON, 38.9, 355.2
+bin-c3-h8 | LDPC(16128,10752) (non aligné) | 34/44 | 11.401, 385.3 [331.0], oui | 549.6, 27.35, NON, 39.0, 394.5
+
+(c) CALCUL, extrapolation à pleine cadence sans image perdue : chaque état affiché supposé vu en entier et décodé comme les états complets de la rafale ; borne basse = net × Wilson 95 % (états complets sans échec / états complets), donnée pour la tenue 8 seulement : en tenue 6, la couverture à pleine cadence n'a pas été mesurée et aucune borne basse n'est donnée
+cond | code | états/s (affichés/durée) | états complets sans échec | net 10 % [bas] | ε D5 : net [bas]
+bin-c2-h8 | LDPC(16128,5376) (non aligné) | 14.920 | 194/194 (Wilson 0.9806) | 456.9 [448.0] | — (m absent de D5)
+bin-c2-h8 | LDPC(16128,8064) (non aligné) | 14.920 | 194/194 (Wilson 0.9806) | 687.0 [673.6] | 6.4 % : 710.2 [696.4]
+bin-c2-h8 | LDPC(18720,6240) | 14.920 | 194/194 (Wilson 0.9806) | 585.5 [574.1] | 6.4 % : 605.3 [593.5]
+bin-c2-h8 | LDPC(16576,8288) | 14.920 | 194/194 (Wilson 0.9806) | 890.0 [872.7] | 6.8 % : 916.7 [898.9]
+bin-c2-h8 | LDPC(18088,10336) | 14.920 | 194/194 (Wilson 0.9806) | 1011.9 [992.2] | 7.7 % : 1033.5 [1013.4]
+bin-c2-h8 | LDPC(16128,10752) (non aligné) | 14.920 | 194/194 (Wilson 0.9806) | 1147.2 [1124.9] | 7.7 % : 1171.7 [1149.0]
+bin-c2-h6 | LDPC(16128,5376) (non aligné) | 19.794 | 69/69 | 606.1 [sans objet] | — (m absent de D5)
+bin-c2-h6 | LDPC(16128,8064) (non aligné) | 19.794 | 69/69 | 911.4 [sans objet] | 6.4 % : 942.2 [sans objet]
+bin-c2-h6 | LDPC(18720,6240) | 19.794 | 69/69 | 776.7 [sans objet] | 6.4 % : 803.0 [sans objet]
+bin-c2-h6 | LDPC(16576,8288) | 19.794 | 69/69 | 1180.8 [sans objet] | 6.8 % : 1216.1 [sans objet]
+bin-c2-h6 | LDPC(18088,10336) | 19.794 | 69/69 | 1342.4 [sans objet] | 7.7 % : 1371.1 [sans objet]
+bin-c2-h6 | LDPC(16128,10752) (non aligné) | 19.794 | 69/69 | 1522.0 [sans objet] | 7.7 % : 1554.5 [sans objet]
+
+====================================================================================================
+T7. Codes du labo, LLR gaussiens étalonnés à bits connus (REJEU, codes/codes.csv ; au plus 4000 blocs décodés par évaluation, blocks_ok extrapolé)
+rafale | condition | code | blocs affichés / perdus / évalués | corrects estimés | part des évalués | part des affichés | utile labo Kio/s [bas]
+A-r2 | bin-c2-h8 | LDPC(16128,5376) | 10132 / 0 / 10132 | 10126.9 | 99.9 % | 99.9 % | 661.3 [644.4]
+A-r2 | bin-c2-h8 | LDPC(16128,8064) | 10132 / 0 / 10132 | 9605.1 | 94.8 % | 94.8 % | 940.9 [893.0]
+A-r2 | bin-c2-h8 | LDPC(16128,9216) | 10132 / 0 / 10132 | 8660.3 | 85.5 % | 85.5 % | 969.5 [895.3]
+A-r2 | bin-c2-h8 | LDPC(16128,10752) | 10132 / 0 / 10132 | 8564.1 | 84.5 % | 84.5 % | 1118.6 [1030.3]
+A-r2 | bin-c2-h8 | LDPC(16128,12096) | 10132 / 0 / 10132 | 164.6 | 1.6 % | 1.6 % | 24.2 [7.4]
+A-r1-main2 | bin-c2-h8 | LDPC(16128,5376) | 15028 / 1632 / 13396 | 13195.1 | 98.5 % | 87.8 % | 584.6 [567.7]
+A-r1-main2 | bin-c2-h8 | LDPC(16128,8064) | 15028 / 1632 / 13396 | 13195.1 | 98.5 % | 87.8 % | 876.9 [851.5]
+A-r1-main2 | bin-c2-h8 | LDPC(16128,9216) | 15028 / 1632 / 13396 | 13121.4 | 97.9 % | 87.3 % | 996.6 [965.2]
+A-r1-main2 | bin-c2-h8 | LDPC(16128,10752) | 15028 / 1632 / 13396 | 12883.6 | 96.2 % | 85.7 % | 1141.6 [1097.9]
+A-r1-main2 | bin-c2-h8 | LDPC(16128,12096) | 15028 / 1632 / 13396 | 11520.6 | 86.0 % | 76.7 % | 1148.4 [1074.5]
+A-r1-main2 | bin-c2-h6 | LDPC(16128,5376) | 10812 / 5712 / 5100 | 4690.7 | 92.0 % | 43.4 % | 383.2 [348.3]
+A-r1-main2 | bin-c2-h6 | LDPC(16128,8064) | 10812 / 5712 / 5100 | 4690.7 | 92.0 % | 43.4 % | 574.8 [522.4]
+A-r1-main2 | bin-c2-h6 | LDPC(16128,9216) | 10812 / 5712 / 5100 | 4684.4 | 91.9 % | 43.3 % | 656.0 [595.9]
+A-r1-main2 | bin-c2-h6 | LDPC(16128,10752) | 10812 / 5712 / 5100 | 4685.6 | 91.9 % | 43.3 % | 765.6 [695.5]
+A-r1-main2 | bin-c2-h6 | LDPC(16128,12096) | 10812 / 5712 / 5100 | 4280.2 | 83.9 % | 39.6 % | 786.8 [693.7]
+
+====================================================================================================
+T8. Coût de décodage relevé par l'outil de rejeu (REJEU, durées murales sur PC chargé, 32 fils rayon ; variante gelée)
+rafale | condition | code | blocs évalués | decode_ms | durée affichée s | decode / durée
+A-r2 | bin-c2-h8 | LDPC(16128,5376) | 10132 | 322.1 | 10.049 | 0.032
+A-r2 | bin-c2-h8 | LDPC(16128,8064) | 10132 | 255.8 | 10.049 | 0.025
+A-r2 | bin-c2-h8 | LDPC(18720,6240) | 8642 | 333.3 | 10.049 | 0.033
+A-r2 | bin-c2-h8 | LDPC(16576,8288) | 9834 | 518.7 | 10.049 | 0.052
+A-r2 | bin-c2-h8 | LDPC(18088,10336) | 8940 | 597.1 | 10.049 | 0.059
+A-r2 | bin-c2-h8 | LDPC(16128,10752) | 10132 | 730.9 | 10.049 | 0.073
+A-r1-main2 | bin-c2-h8 | LDPC(16128,5376) | 13396 | 171.4 | 14.812 | 0.012
+A-r1-main2 | bin-c2-h8 | LDPC(16128,8064) | 13396 | 301.9 | 14.812 | 0.020
+A-r1-main2 | bin-c2-h8 | LDPC(18720,6240) | 11426 | 240.0 | 14.812 | 0.016
+A-r1-main2 | bin-c2-h8 | LDPC(16576,8288) | 13002 | 285.6 | 14.812 | 0.019
+A-r1-main2 | bin-c2-h8 | LDPC(18088,10336) | 11820 | 370.1 | 14.812 | 0.025
+A-r1-main2 | bin-c2-h8 | LDPC(16128,10752) | 13396 | 413.3 | 14.812 | 0.028
+A-r1-main2 | bin-c2-h6 | LDPC(16128,5376) | 5100 | 119.2 | 8.033 | 0.015
+A-r1-main2 | bin-c2-h6 | LDPC(16128,8064) | 5100 | 186.4 | 8.033 | 0.023
+A-r1-main2 | bin-c2-h6 | LDPC(18720,6240) | 4350 | 151.7 | 8.033 | 0.019
+A-r1-main2 | bin-c2-h6 | LDPC(16576,8288) | 4950 | 183.3 | 8.033 | 0.023
+A-r1-main2 | bin-c2-h6 | LDPC(18088,10336) | 4500 | 222.3 | 8.033 | 0.028
+A-r1-main2 | bin-c2-h6 | LDPC(16128,10752) | 5100 | 224.2 | 8.033 | 0.028
+A-r1-main2 | bin-c3-h8 | LDPC(16128,5376) | 1020 | 153.0 | 2.982 | 0.051
+A-r1-main2 | bin-c3-h8 | LDPC(16128,8064) | 1020 | 155.2 | 2.982 | 0.052
+A-r1-main2 | bin-c3-h8 | LDPC(18720,6240) | 884 | 201.2 | 2.982 | 0.067
+A-r1-main2 | bin-c3-h8 | LDPC(16576,8288) | 986 | 190.6 | 2.982 | 0.064
+A-r1-main2 | bin-c3-h8 | LDPC(18088,10336) | 918 | 155.6 | 2.982 | 0.052
+A-r1-main2 | bin-c3-h8 | LDPC(16128,10752) | 1020 | 176.8 | 2.982 | 0.059
+
+====================================================================================================
+T9. CALCUL indicatif : codes alignés de rendement 2/3 (JAMAIS construits ni rejoués), M = 20, 1 102 500 cellules de données par état, états/s de A-r2
+  LDPC(15504,10336) : n % 3 = 0, k % 8 = 0 ; 71 blocs/état ; 354 symboles/état ; brut 1312.2 ; net 10 % 1190.6
+  LDPC(18576,12384) : n % 3 = 0, k % 8 = 0 ; 59 blocs/état ; 353 symboles/état ; brut 1308.5 ; net 10 % 1187.2
+  A-r2 front_image_total : n 300 ; médiane 45.170 ms ; p95 65.433 ms
+  A-r2 front_marqueurs_homographie : n 300 ; médiane 30.398 ms ; p95 42.602 ms
+  A-r2 calib_a-hist64x2-w8_moyenne_par_etat : n 149 ; médiane 23.971 ms ; p95 69.894 ms
+  A-r2 signes_permutation_etat : n 92 ; médiane 10.375 ms ; p95 17.316 ms
+  A-r2 decodage_entier_lot16_ms_par_bloc_n18088 : n 92 ; médiane 0.046 ms ; p95 0.257 ms
+  A-r1-main2 front_image_total : n 450 ; médiane 51.470 ms ; p95 267.902 ms
+  A-r1-main2 front_marqueurs_homographie : n 450 ; médiane 34.363 ms ; p95 75.238 ms
+  A-r1-main2 calib_a-hist64x2-w8_moyenne_par_etat : n 306 ; médiane 19.122 ms ; p95 22.934 ms
+  A-r1-main2 signes_permutation_etat : n 276 ; médiane 8.480 ms ; p95 15.581 ms
+  A-r1-main2 decodage_entier_lot16_ms_par_bloc_n18088 : n 276 ; médiane 0.069 ms ; p95 0.238 ms

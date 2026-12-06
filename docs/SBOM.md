@@ -1,0 +1,569 @@
+# VORQALUX — Nomenclature logicielle (SBOM) et licences
+
+Date : 2026-12-02. Dépôt au commit `830d937`. Ce document est un inventaire, pas un avis
+juridique (DOSSIER §13 : « aucun avis juridique dans ce dossier »).
+
+## 1. Méthode (commandes exécutées)
+
+| Étape | Commande (Git Bash, racine du dépôt, après `source tools/env.sh`) | Résultat |
+|---|---|---|
+| Inventaire Rust complet | `cargo metadata --format-version 1 --locked` | 284 paquets externes dans `Cargo.lock` (toutes plateformes confondues) + 10 crates du workspace. La première tentative en `--offline` a échoué (sources `js-sys` 0.3.105 et des crates `wasm-bindgen` 0.2.128 absentes du cache) ; la commande en ligne a téléchargé ces sources depuis crates.io (outil de développement, pas un produit). `--locked` : `Cargo.lock` inchangé. |
+| Arbre de l'émetteur Windows | `cargo tree --locked -p vorqalux-tx --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 157 paquets externes |
+| Arbre de la bibliothèque Android | `cargo tree --locked -p vq-ffi --target aarch64-linux-android -e normal --prefix none --no-dedupe` | 52 paquets externes |
+| Arbre de la CLI | `cargo tree --locked -p vorqalux --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 52 paquets externes |
+| Paquets hors arbre normal | `cargo tree --locked --workspace --target all -e normal,build` comparé à l'inventaire | 16 paquets absents de tout arbre normal ou de build (dépendances de développement et dépendances qu'elles seules activent) |
+| Fonctionnalités `windows` / `windows-sys` | `cargo tree --locked -p vorqalux-tx --target x86_64-pc-windows-msvc -e features` | aucune fonctionnalité `Win32_Networking*` activée |
+| Recherche d'API réseau dans les sources des dépendances | `grep -rlE "std::net::\|TcpStream\|TcpListener\|UdpSocket\|tokio::net\|mio::net\|WSAStartup\|\bsocket\(\|getaddrinfo\|reqwest\|hyper::\|ureq"` sur les sources du registre de chaque paquet des trois arbres produits | voir §4 |
+| Importations de l'EXE livré | `llvm-objdump -p releases/tx-windows/0.1.0/vorqalux-tx.exe` (NDK 29) | 23 DLL importées, aucune DLL réseau (§4) |
+| Importations de la `.so` arm64 | `llvm-objdump -T crates/ffi/jniLibs/arm64-v8a/libvq_ffi.so`, filtre `socket\|connect\|bind\|listen\|accept\|getaddrinfo\|send\|recv` sur les symboles `*UND*` | aucune correspondance |
+| Arbre Android | `./gradlew -q --offline :app:dependencies --configuration releaseRuntimeClasspath` (dans `apps/android`) | 109 artefacts Maven résolus (versions après arbitrage Gradle) |
+| Licences Android | balises `<licenses>` des POM du cache Gradle (`D:\dev\VORQALUX\.toolchain\gradle\caches\modules-2`) | 108 Apache-2.0 déclarés ; 1 POM sans balise (licence du parent) |
+| Références réseau dans le bytecode Android | `unzip -p` de chaque JAR / `classes.jar` d'AAR (74 archives) et recherche de `java/net/Socket…`, `java/net/URL…`, `javax/net/…`, `android/net/ConnectivityManager`, `okhttp3` ; les comptes portent sur des **préfixes** de noms de classes (`grep -ao`), pas sur une classe exacte : le détail par classe est donné au §4 quand il diffère | 3 artefacts concernés (§4) |
+
+Aucun binaire produit n'a été exécuté pour établir ce document.
+
+## 2. Crates du workspace
+
+| Crate | Chemin | Licence déclarée | Dépendances directes externes (version épinglée par `Cargo.lock`) |
+|---|---|---|---|
+| vq-wire | `crates/wire` | **NON DÉCLARÉE** | sha2 0.11.0, thiserror 2.0.21, unicode-normalization 0.1.26 ; dev : serde_json 1.0.154, reed-solomon 0.2.1 |
+| vq-content | `crates/content` | **NON DÉCLARÉE** | sha2 0.11.0, thiserror 2.0.21, fastcdc 5.0.0 ; dev : serde_json 1.0.154 |
+| vq-fountain | `crates/fountain` | **NON DÉCLARÉE** | raptorq 2.0.2 (sans fonctionnalités par défaut, `std`), thiserror 2.0.21 (déclarée `"2.0.12"`, non exacte : voir Annexe B) |
+| vq-sched | `crates/sched` | **NON DÉCLARÉE** | sha2 0.11.0, thiserror 2.0.21 |
+| vq-phy | `crates/phy` | **NON DÉCLARÉE** | thiserror 2.0.21, png 0.18.1, rayon 1.12.0 ; dev : serde_json, sha2 |
+| vq-sim | `crates/sim` | **NON DÉCLARÉE** | serde 1.0.229, serde_json 1.0.154, rand_core 0.10.1, rand_chacha 0.10.0, png 0.18.1, rayon 1.12.0, thiserror 2.0.21 |
+| vq-rx | `crates/rx` | **NON DÉCLARÉE** | sha2 0.11.0, thiserror 2.0.21, serde 1.0.229, serde_json 1.0.154 ; dev : tempfile 3.27.0 |
+| vq-ffi | `crates/ffi` | **NON DÉCLARÉE** | jni 0.22.4 (sans fonctionnalités par défaut), serde 1.0.229, serde_json 1.0.154, thiserror 2.0.21, rayon 1.12.0, sha2 0.11.0, libc 0.2.191 (cibles Unix) ; dev : tempfile 3.27.0, png 0.18.1 |
+| vorqalux (CLI) | `apps/cli` | **NON DÉCLARÉE** | clap 4.5.42 (sans couleur ni détection de terminal), serde 1.0.229, serde_json 1.0.154, sha2 0.11.0, thiserror 2.0.21, png 0.18.1 |
+| vorqalux-tx | `apps/desktop` | **NON DÉCLARÉE** | egui / egui-winit / egui-wgpu 0.38.0, wgpu 30.0.2 (`dx12`, `wgsl`, `std`, `parking_lot`), winit 0.30.13, rfd 0.18.0 (sans fonctionnalités par défaut), pollster 0.4.0, log 0.4.35, thiserror 2.0.21, serde 1.0.229, serde_json 1.0.154, png 0.18.1, clap 4.5.42, windows-sys 0.61.2 (Windows) |
+
+Signalement : **aucune crate du workspace ne déclare de licence** (`license` absent des
+`Cargo.toml`, `cargo metadata` renvoie `null`). La licence du projet VORQALUX est donc inconnue
+de l'outillage ; à décider par le porteur avant toute distribution.
+
+## 3. Licences des dépendances Rust (284 paquets externes de `Cargo.lock`)
+
+Répartition des expressions de licence (champ `license` de `cargo metadata`) :
+
+| Nombre | Expression |
+|---:|---|
+| 154 | MIT OR Apache-2.0 |
+| 48 | MIT |
+| 28 | Apache-2.0 OR MIT |
+| 8 | MIT/Apache-2.0 |
+| 8 | Zlib OR Apache-2.0 OR MIT |
+| 4 | Apache-2.0 |
+| 4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| 4 | Unicode-3.0 |
+| 3 | MIT OR Apache-2.0 OR Zlib |
+| 3 | (MIT OR Apache-2.0) AND Unicode-3.0 |
+| 2 | Zlib |
+| 2 | Unlicense OR MIT |
+| 2 | MIT OR Zlib OR Apache-2.0 |
+| 2 | BSD-3-Clause OR MIT OR Apache-2.0 |
+| 2 | Apache-2.0/MIT |
+| 2 | Unlicense/MIT |
+| 2 | BSD-2-Clause OR Apache-2.0 OR MIT |
+| 1 | 0BSD OR MIT OR Apache-2.0 |
+| 1 | Apache-2.0 AND MIT |
+| 1 | (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0 |
+| 1 | ISC |
+| 1 | MIT OR Apache-2.0 OR LGPL-2.1-or-later |
+| 1 | Apache-2.0 OR GPL-2.0-only |
+
+Aucune dépendance Rust sans licence déclarée ; aucune licence inconnue.
+
+### Licences à signaler
+
+| Paquet | Version | Licence | Présence | Commentaire |
+|---|---|---|---|---|
+| self_cell | 1.3.0 | Apache-2.0 **OR GPL-2.0-only** | émetteur Windows (via `epaint` ← egui) | Double licence au choix : la branche Apache-2.0 permet d'éviter GPL-2.0. Le choix doit être consigné dans les notices de distribution. |
+| epaint_default_fonts | 0.38.0 | (MIT OR Apache-2.0) AND **OFL-1.1** AND **Ubuntu-font-1.0** | émetteur Windows (fonctionnalité `default_fonts` d'egui demandée explicitement par `apps/desktop/Cargo.toml`) | Polices embarquées dans l'EXE (Ubuntu-Light, Hack, Noto Emoji, emoji-icon-font, egui-icons ; fichiers `OFL.txt`, `UFL.txt`, `Hack-Regular.txt`, `emoji-icon-font-mit-license.txt`, `egui-icons.txt` dans `fonts/` de la crate). Licences de polices non purement « logiciel permissif » : obligation de joindre les textes de licence ; la licence Ubuntu Font restreint la redistribution de versions modifiées sous le même nom. À intégrer aux notices de `releases/tx-windows/`. |
+| r-efi | 6.0.0 | MIT OR Apache-2.0 OR **LGPL-2.1-or-later** | aucune (cible UEFI seulement, hors des trois arbres produits) | Choix permissif disponible ; non compilé pour Windows x86_64 ni Android. |
+| yoke, yoke-derive, zerofrom, zerofrom-derive | 0.8.4 / 0.1.8 | Unicode-3.0 | émetteur Windows | Licence permissive avec obligation de notice. |
+| unicode-ident, unicode-normalization, unicode-properties | 1.0.27 / 0.1.26 / 0.1.5 | (MIT OR Apache-2.0) AND Unicode-3.0 | unicode-normalization : les trois produits (via `vq-wire`) ; unicode-properties : émetteur seul ; unicode-ident : lié à l'émetteur seul (via `naga`, fonctionnalité `wgsl-in`, lexer WGSL), utilisé seulement à la compilation (`proc-macro2`/`syn`) pour la bibliothèque Android et la CLI (`cargo tree --locked -p <produit> -e normal -i unicode-ident --depth 1`) | Notice Unicode requise pour les paquets liés : unicode-normalization (trois produits), unicode-properties et unicode-ident (émetteur). |
+| libloading | 0.8.9 | ISC | émetteur Windows (via `wgpu-hal`, chargement dynamique des DLL Direct3D) | Permissive. |
+| raptorq | 2.0.2 | Apache-2.0 | les trois produits | Permissive ; obligation de notice (fichier NOTICE éventuel à vérifier dans la crate). Brevets éventuels liés à RaptorQ (RFC 6330) : hors du périmètre de cet inventaire (DOSSIER §13). |
+| reed-solomon | 0.2.1 | MIT | aucune (dépendance de développement, ADR 0002) | — |
+
+Aucune dépendance sous licence à copyleft fort **obligatoire** dans les binaires livrés : chaque
+expression contenant GPL ou LGPL offre une alternative permissive (opérateur `OR`).
+
+## 4. Capacité réseau (sockets)
+
+Règle produit : aucun socket, aucun client HTTP, aucune télémétrie (DOSSIER §1.1, §9 ;
+`docs/ARCHITECTURE.md` §2). Constats :
+
+| Élément | Constat | Preuve |
+|---|---|---|
+| Bibliothèque standard Rust (`std::net`) | Tout programme Rust *peut* ouvrir un socket via `std::net`. Le code du dépôt ne l'utilise pas. | `apps/cli/tests/t06_no_network.rs::t06_sources_never_use_std_net` (exécuté le 2026-12-02 dans `cargo test --locked --workspace --exclude vorqalux-tx --no-fail-fast`, PASS) |
+| Dépendances Rust des trois arbres produits | Aucune ne contient d'appel réseau dans ses sources de bibliothèque. Correspondances de la recherche uniquement hors code compilé ou sans ouverture de socket : `arrayvec` (tests), `clap` (exemple `typed-derive.rs`, type `IpAddr`), `serde_json` (documentation et tests), `syn` 2 et 3 (tests, `reqwest` dans `tests/repo`), `tracing` (documentation), `log` (types `IpAddr`/`SocketAddr` comme valeurs de journal, aucun socket), `wgpu`/`wgpu-types` (URL dans un commentaire), `foldhash` 0.2.0 (`README.md`, `std::net::Ipv4Addr` dans un exemple), `quote` 1.0.47 (`tests/ui/not-quotable.rs`, `std::net::Ipv4Addr`), `windows_x86_64_msvc` 0.52.6 (bibliothèque d'importation `lib/windows.0.52.0.lib` contenant des stubs WinSock de `ws2_32.dll`, dont `getaddrinfo` ; liée à l'émetteur via `windows-targets` ← `windows-sys` 0.52.0 ← `winit`, mais aucun de ces stubs n'est importé par `vorqalux-tx.exe` : voir la ligne de l'EXE ci-dessous, `llvm-objdump -p`). | recherche `grep` du §1 |
+| `windows-sys` 0.52.0 / 0.61.2, `windows` 0.62.2 | Contiennent des liaisons WinSock (`socket`, `WSAStartup`, `getaddrinfo`) derrière la fonctionnalité `Win32_Networking_WinSock`, **non activée** dans l'arbre de l'émetteur. | `cargo tree … -e features` (§1) |
+| `libc` 0.2.191 (vq-ffi, Android) | Déclare les fonctions POSIX `socket`, `connect`… (liaisons). Aucune n'est importée par `libvq_ffi.so` arm64 après édition de liens. | `llvm-objdump -T` (§1) sur `libvq_ffi.so` arm64 de SHA-256 `1e408a0f3bfcf50989da50214b4fa936ea9d8b376fdbf1a90e702779a5bd2452` (identique à `lib/arm64-v8a/libvq_ffi.so` de l'APK 0.1.0 : `sha256sum` et `unzip -p … \| sha256sum`) ; `docs/reports/M3_ffi_arm.md` §4 a fait le même constat sur arm64 et x86_64, mais sur une construction antérieure (arm64 `c5c2efeb…f256`) |
+| `vorqalux-tx.exe` livré (SHA-256 `15c93805cdb52acfcbc35249d066ffdb361464c8b281b27ffe8380ea33fd8f26`) | DLL importées : VCRUNTIME140, advapi32, api-ms-win-core-synch-l1-2-0, api-ms-win-crt-{heap,locale,math,runtime,stdio,string}, bcryptprimitives, combase, dwmapi, dxgi, gdi32, imm32, kernel32, ntdll, ole32, oleaut32, setupapi, shell32, user32, uxtheme. **Aucune** de ws2_32, wsock32, winhttp, wininet, iphlpapi, dnsapi. | `llvm-objdump -p` (§1) |
+| `rfd` 0.18.0 (boîte « Ouvrir » de Windows) | La boîte de dialogue système (shell32/COM) permet à l'utilisateur de parcourir des emplacements réseau du système ; c'est une fonction du système d'exploitation, déclenchée par l'utilisateur pour choisir le fichier source, pas un canal de l'application. | `apps/desktop/Cargo.toml` (portails XDG désactivés) |
+| Dépendances Android (109 artefacts) | Références de bytecode à des classes réseau dans 3 artefacts : `androidx.core:core` 1.18.0 (préfixe `java/net/Socket…` ×13 : `Socket` 3, `SocketAddress` 2, `SocketException` 4, `SocketImpl` 4 ; `java/net/DatagramSocket` ×11, `android/net/ConnectivityManager` ×8, `java/net/InetAddress` ×2, `java/net/URLEncoder` ×1, aucune référence à la classe `java/net/URL` ; décompte `unzip -p classes.jar \| grep -ao 'java/net/Socket[A-Za-z]*'` — enveloppes de compatibilité du type `TrafficStatsCompat` / `ConnectivityManagerCompat`, qui ne créent pas de socket elles-mêmes) ; `kotlin-stdlib` 2.4.21 (`java/net/URL` ×5, classe exacte) ; `kotlinx-coroutines-core-jvm` 1.11.0 (`java/net/URL` ×4, classe exacte). Ce sont des capacités **non appelées** par l'application : aucune occurrence de `java.net`, `Socket`, `URL(`, `HttpURLConnection`, `ConnectivityManager` ou `TrafficStats` dans `apps/android/app/src/main` (seul `android.net.Uri`, pour SAF et le lien vers les paramètres). | balayage `unzip -p` (§1) ; recherche dans les sources |
+| APK livrée | Permissions : `android.permission.CAMERA` et la permission interne `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` d'androidx.core ; pas d'`INTERNET`. Sans `INTERNET`, la plateforme Android refuse l'ouverture de sockets réseau à l'application (comportement documenté d'Android, non testé ici). | `docs/reports/M3_android.md` §5 et addendum ; `apps/android/app/src/main/AndroidManifest.xml` |
+
+Conclusion : aucune dépendance des produits n'ouvre de socket par elle-même ; les capacités
+réseau présentes sont des API de la bibliothèque standard, des liaisons système non activées ou
+non importées, et des enveloppes Android non appelées. Essai dynamique (radios coupées, capture
+réseau pendant un transfert) : NOT RUN (voir `docs/MATRIX.md`, Q20, Q33, T06).
+
+## 5. Dépendances Android
+
+Catalogue : `apps/android/gradle/libs.versions.toml` (versions épinglées exactement) ; Gradle
+9.9.3 (wrapper, `distributionSha256Sum` = `4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b`) ;
+dépôts `google()` et `mavenCentral()`.
+
+### 5.1 Directes
+
+| Coordonnées | Version | Portée | Licence |
+|---|---|---|---|
+| com.android.application (AGP) | 9.5.3 | plugin de build | Apache-2.0 (déclarée dans le catalogue ; POM non relu ici) |
+| org.jetbrains.kotlin.plugin.compose / .serialization | 2.4.21 | plugins de build | Apache-2.0 (idem) |
+| androidx.core:core-ktx | 1.18.0 | APK | Apache-2.0 |
+| androidx.activity:activity-compose | 1.13.0 | APK | Apache-2.0 |
+| androidx.lifecycle:lifecycle-runtime-compose, lifecycle-viewmodel-compose | 2.10.0 | APK | Apache-2.0 |
+| androidx.compose:compose-bom | 2026.06.01 | APK (alignement) | Apache-2.0 |
+| androidx.compose.ui:ui, ui-graphics ; foundation ; material3 | 1.11.4 / 1.11.4 / 1.4.0 (via BOM) | APK | Apache-2.0 |
+| androidx.compose.ui:ui-tooling-preview | via BOM | déclarée au catalogue, non utilisée par `app/build.gradle.kts` | — |
+| org.jetbrains.kotlinx:kotlinx-serialization-json | 1.13.0 | APK | Apache-2.0 |
+| org.jetbrains.kotlinx:kotlinx-coroutines-android | 1.11.0 | APK | Apache-2.0 |
+| junit:junit | 4.13.2 | tests JVM uniquement (absent de l'APK) | **EPL-1.0** (copyleft faible ; POM : « Eclipse Public License 1.0 ») ; hamcrest-core 1.3 : « New BSD License » (POM parent hamcrest-parent 1.3) |
+
+Signalement : JUnit sous EPL-1.0 n'est utilisé qu'à la compilation et à l'exécution des tests ;
+il n'est pas redistribué dans l'APK.
+
+### 5.2 Classpath d'exécution complet (`releaseRuntimeClasspath`, 109 artefacts)
+
+Toutes les licences lues dans les POM sont Apache-2.0 ; aucune licence inconnue.
+`com.google.guava:listenablefuture` 1.0 n'a pas de balise de licence dans son POM : la licence est
+celle du POM parent `com.google.guava:guava-parent` 26.0-android (« The Apache Software License,
+Version 2.0 »).
+
+| Artefact | Version | Licence |
+|---|---|---|
+| androidx.activity:activity | 1.13.0 | Apache-2.0 |
+| androidx.activity:activity-compose | 1.13.0 | Apache-2.0 |
+| androidx.activity:activity-ktx | 1.13.0 | Apache-2.0 |
+| androidx.annotation:annotation | 1.9.1 | Apache-2.0 |
+| androidx.annotation:annotation-experimental | 1.4.1 | Apache-2.0 |
+| androidx.annotation:annotation-jvm | 1.9.1 | Apache-2.0 |
+| androidx.arch.core:core-common | 2.2.0 | Apache-2.0 |
+| androidx.arch.core:core-runtime | 2.2.0 | Apache-2.0 |
+| androidx.autofill:autofill | 1.0.0 | Apache-2.0 |
+| androidx.collection:collection | 1.5.0 | Apache-2.0 |
+| androidx.collection:collection-jvm | 1.5.0 | Apache-2.0 |
+| androidx.collection:collection-ktx | 1.5.0 | Apache-2.0 |
+| androidx.compose.animation:animation | 1.11.4 | Apache-2.0 |
+| androidx.compose.animation:animation-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.animation:animation-core | 1.11.4 | Apache-2.0 |
+| androidx.compose.animation:animation-core-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.foundation:foundation | 1.11.4 | Apache-2.0 |
+| androidx.compose.foundation:foundation-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.foundation:foundation-layout | 1.11.4 | Apache-2.0 |
+| androidx.compose.foundation:foundation-layout-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.material3:material3 | 1.4.0 | Apache-2.0 |
+| androidx.compose.material3:material3-android | 1.4.0 | Apache-2.0 |
+| androidx.compose.material:material-ripple | 1.11.4 | Apache-2.0 |
+| androidx.compose.material:material-ripple-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime | 1.11.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime-annotation | 1.11.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime-annotation-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime-retain | 1.11.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime-retain-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime-saveable | 1.11.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime-saveable-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-geometry | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-geometry-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-graphics | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-graphics-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-text | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-text-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-unit | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-unit-android | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-util | 1.11.4 | Apache-2.0 |
+| androidx.compose.ui:ui-util-android | 1.11.4 | Apache-2.0 |
+| androidx.compose:compose-bom | 2026.06.01 | Apache-2.0 |
+| androidx.concurrent:concurrent-futures | 1.1.0 | Apache-2.0 |
+| androidx.core:core | 1.18.0 | Apache-2.0 |
+| androidx.core:core-ktx | 1.18.0 | Apache-2.0 |
+| androidx.core:core-viewtree | 1.0.0 | Apache-2.0 |
+| androidx.customview:customview-poolingcontainer | 1.0.0 | Apache-2.0 |
+| androidx.documentfile:documentfile | 1.0.0 | Apache-2.0 |
+| androidx.dynamicanimation:dynamicanimation | 1.0.0 | Apache-2.0 |
+| androidx.emoji2:emoji2 | 1.4.0 | Apache-2.0 |
+| androidx.graphics:graphics-path | 1.0.1 | Apache-2.0 |
+| androidx.interpolator:interpolator | 1.0.0 | Apache-2.0 |
+| androidx.legacy:legacy-support-core-utils | 1.0.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-common | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-common-java8 | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-common-jvm | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-livedata | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-livedata-core | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-livedata-core-ktx | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-process | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-runtime | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-runtime-android | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-runtime-compose | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-runtime-compose-android | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-runtime-ktx | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-runtime-ktx-android | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel-android | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel-compose | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel-compose-android | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel-ktx | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel-savedstate | 2.10.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel-savedstate-android | 2.10.0 | Apache-2.0 |
+| androidx.loader:loader | 1.0.0 | Apache-2.0 |
+| androidx.localbroadcastmanager:localbroadcastmanager | 1.0.0 | Apache-2.0 |
+| androidx.navigationevent:navigationevent | 1.0.0 | Apache-2.0 |
+| androidx.navigationevent:navigationevent-android | 1.0.0 | Apache-2.0 |
+| androidx.navigationevent:navigationevent-compose | 1.0.0 | Apache-2.0 |
+| androidx.navigationevent:navigationevent-compose-android | 1.0.0 | Apache-2.0 |
+| androidx.print:print | 1.0.0 | Apache-2.0 |
+| androidx.profileinstaller:profileinstaller | 1.4.0 | Apache-2.0 |
+| androidx.savedstate:savedstate | 1.4.0 | Apache-2.0 |
+| androidx.savedstate:savedstate-android | 1.4.0 | Apache-2.0 |
+| androidx.savedstate:savedstate-compose | 1.4.0 | Apache-2.0 |
+| androidx.savedstate:savedstate-compose-android | 1.4.0 | Apache-2.0 |
+| androidx.savedstate:savedstate-ktx | 1.4.0 | Apache-2.0 |
+| androidx.startup:startup-runtime | 1.1.1 | Apache-2.0 |
+| androidx.tracing:tracing | 1.2.0 | Apache-2.0 |
+| androidx.transition:transition | 1.6.0 | Apache-2.0 |
+| androidx.versionedparcelable:versionedparcelable | 1.1.1 | Apache-2.0 |
+| androidx.window:window | 1.5.0 | Apache-2.0 |
+| androidx.window:window-core | 1.5.0 | Apache-2.0 |
+| androidx.window:window-core-android | 1.5.0 | Apache-2.0 |
+| com.google.guava:listenablefuture | 1.0 | Apache-2.0 (héritée de guava-parent 26.0-android, POM sans balise) |
+| org.jetbrains.kotlin:kotlin-stdlib | 2.4.21 | Apache-2.0 |
+| org.jetbrains.kotlinx:kotlinx-coroutines-android | 1.11.0 | Apache-2.0 |
+| org.jetbrains.kotlinx:kotlinx-coroutines-bom | 1.11.0 | Apache-2.0 |
+| org.jetbrains.kotlinx:kotlinx-coroutines-core | 1.11.0 | Apache-2.0 |
+| org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm | 1.11.0 | Apache-2.0 |
+| org.jetbrains.kotlinx:kotlinx-serialization-bom | 1.13.0 | Apache-2.0 |
+| org.jetbrains.kotlinx:kotlinx-serialization-core | 1.13.0 | Apache-2.0 |
+| org.jetbrains.kotlinx:kotlinx-serialization-core-jvm | 1.13.0 | Apache-2.0 |
+| org.jetbrains.kotlinx:kotlinx-serialization-json | 1.13.0 | Apache-2.0 |
+| org.jetbrains.kotlinx:kotlinx-serialization-json-jvm | 1.13.0 | Apache-2.0 |
+| org.jetbrains:annotations | 23.0.0 | Apache-2.0 |
+| org.jspecify:jspecify | 1.0.0 | Apache-2.0 |
+
+## Annexe A — Dépendances Rust (284 paquets externes de `Cargo.lock`)
+
+Colonne « Présence » : `TX` = arbre normal de `vorqalux-tx` pour `x86_64-pc-windows-msvc` ;
+`FFI` = arbre normal de `vq-ffi` pour `aarch64-linux-android` (bibliothèque de l'APK) ; `CLI` =
+arbre normal de `vorqalux` pour `x86_64-pc-windows-msvc` ; `build (script)` = dépendance d'un
+script de build, exécutée à la compilation seulement ; `autre cible` = présent dans `Cargo.lock`
+pour une plateforme non construite (macOS, iOS, Linux de bureau, wasm, UEFI…) ; `dev` = absent
+de tout arbre normal ou de build (dépendances de développement et ce qu'elles seules
+activent). « macro (compilation) » : macro procédurale exécutée par le compilateur, non liée au
+binaire.
+
+| Paquet | Version | Licence (cargo metadata) | Présence | Note |
+|---|---|---|---|---|
+| accesskit | 0.25.2 | MIT OR Apache-2.0 | TX |  |
+| adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| ahash | 0.8.15 | MIT OR Apache-2.0 | TX |  |
+| allocator-api2 | 0.2.22 | MIT OR Apache-2.0 | TX |  |
+| android-activity | 0.6.1 | MIT OR Apache-2.0 | autre cible |  |
+| android-properties | 0.2.2 | MIT | autre cible |  |
+| anstyle | 1.0.14 | MIT OR Apache-2.0 | TX, CLI |  |
+| arrayvec | 0.7.9 | MIT OR Apache-2.0 | TX |  |
+| atomic-waker | 1.1.2 | Apache-2.0 OR MIT | autre cible |  |
+| autocfg | 1.5.1 | Apache-2.0 OR MIT | build (script) |  |
+| bit-set | 0.10.0 | Apache-2.0 OR MIT | TX |  |
+| bit-vec | 0.9.1 | Apache-2.0 OR MIT | TX |  |
+| bitflags | 1.3.2 | MIT/Apache-2.0 | autre cible |  |
+| bitflags | 2.13.2 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| block-buffer | 0.12.1 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| block2 | 0.5.1 | MIT | autre cible |  |
+| block2 | 0.6.2 | MIT | autre cible |  |
+| bumpalo | 3.20.4 | MIT OR Apache-2.0 | autre cible |  |
+| bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT | TX |  |
+| bytemuck_derive | 1.12.1 | Zlib OR Apache-2.0 OR MIT | TX | macro (compilation) |
+| bytes | 1.12.2 | MIT | FFI |  |
+| calloop | 0.13.0 | MIT | autre cible |  |
+| cc | 1.12.0 | MIT OR Apache-2.0 | autre cible |  |
+| cfg-if | 1.0.5 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| cfg_aliases | 0.2.2 | MIT | build (script) |  |
+| clap | 4.5.42 | MIT OR Apache-2.0 | TX, CLI |  |
+| clap_builder | 4.5.42 | MIT OR Apache-2.0 | TX, CLI |  |
+| clap_derive | 4.5.41 | MIT OR Apache-2.0 | TX, CLI | macro (compilation) |
+| clap_lex | 0.7.7 | MIT OR Apache-2.0 | TX, CLI |  |
+| codespan-reporting | 0.13.1 | Apache-2.0 | TX |  |
+| color | 0.3.3 | Apache-2.0 OR MIT | TX |  |
+| combine | 4.6.9 | MIT | FFI |  |
+| concurrent-queue | 2.5.0 | Apache-2.0 OR MIT | autre cible |  |
+| const-oid | 0.10.3 | Apache-2.0 OR MIT | TX, FFI, CLI |  |
+| core-foundation | 0.9.4 | MIT OR Apache-2.0 | autre cible |  |
+| core-foundation-sys | 0.8.7 | MIT OR Apache-2.0 | autre cible |  |
+| core-graphics | 0.23.2 | MIT OR Apache-2.0 | autre cible |  |
+| core-graphics-types | 0.1.3 | MIT OR Apache-2.0 | autre cible |  |
+| cpufeatures | 0.3.1 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| crc32fast | 1.5.6 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| crossbeam-deque | 0.8.8 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| crunchy | 0.2.4 | MIT | autre cible |  |
+| crypto-common | 0.2.2 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| cursor-icon | 1.2.0 | MIT OR Apache-2.0 OR Zlib | TX |  |
+| digest | 0.11.3 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| dispatch | 0.2.0 | MIT | autre cible |  |
+| dispatch2 | 0.3.1 | Zlib OR Apache-2.0 OR MIT | autre cible |  |
+| dlib | 0.5.3 | MIT | autre cible |  |
+| document-features | 0.2.12 | MIT OR Apache-2.0 | TX | macro (compilation) |
+| dpi | 0.1.2 | Apache-2.0 AND MIT | TX |  |
+| ecolor | 0.38.0 | MIT OR Apache-2.0 | TX |  |
+| egui | 0.38.0 | MIT OR Apache-2.0 | TX |  |
+| egui-wgpu | 0.38.0 | MIT OR Apache-2.0 | TX |  |
+| egui-winit | 0.38.0 | MIT OR Apache-2.0 | TX |  |
+| either | 1.19.0 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| emath | 0.38.0 | MIT OR Apache-2.0 | TX |  |
+| epaint | 0.38.0 | MIT OR Apache-2.0 | TX |  |
+| epaint_default_fonts | 0.38.0 | (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0 | TX |  |
+| equivalent | 1.0.3 | Apache-2.0 OR MIT | TX |  |
+| errno | 0.3.15 | MIT OR Apache-2.0 | autre cible |  |
+| euclid | 0.22.14 | MIT OR Apache-2.0 | TX |  |
+| fastcdc | 5.0.0 | MIT | TX, FFI, CLI |  |
+| fastrand | 2.5.0 | Apache-2.0 OR MIT | dev |  |
+| fdeflate | 0.3.7 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| fearless_simd | 1.3.0 | Apache-2.0 OR MIT | TX |  |
+| fearless_simd_macros | 0.1.0 | Apache-2.0 OR MIT | TX | macro (compilation) |
+| find-msvc-tools | 0.1.16 | MIT OR Apache-2.0 | autre cible |  |
+| flate2 | 1.1.11 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| foldhash | 0.2.0 | Zlib | TX |  |
+| font-types | 0.12.7 | MIT OR Apache-2.0 | TX |  |
+| foreign-types | 0.5.0 | MIT/Apache-2.0 | autre cible |  |
+| foreign-types-macros | 0.2.4 | MIT/Apache-2.0 | autre cible | macro (compilation) |
+| foreign-types-shared | 0.3.1 | MIT/Apache-2.0 | autre cible |  |
+| futures-core | 0.3.34 | MIT OR Apache-2.0 | autre cible |  |
+| futures-task | 0.3.34 | MIT OR Apache-2.0 | autre cible |  |
+| futures-util | 0.3.34 | MIT OR Apache-2.0 | autre cible |  |
+| getrandom | 0.4.3 | MIT OR Apache-2.0 | autre cible |  |
+| glifo | 0.5.0 | Apache-2.0 OR MIT | dev |  |
+| gpu-allocator | 0.28.0 | MIT OR Apache-2.0 | TX |  |
+| guillotiere | 0.7.0 | MIT/Apache-2.0 | TX |  |
+| half | 2.7.1 | MIT OR Apache-2.0 | TX |  |
+| harfrust | 0.15.0 | MIT | TX |  |
+| hashbrown | 0.16.1 | MIT OR Apache-2.0 | TX |  |
+| hashbrown | 0.17.2 | MIT OR Apache-2.0 | TX |  |
+| heck | 0.5.0 | MIT OR Apache-2.0 | TX, CLI |  |
+| hermit-abi | 0.5.3 | MIT OR Apache-2.0 | autre cible |  |
+| hybrid-array | 0.4.15 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| indexmap | 2.14.2 | Apache-2.0 OR MIT | TX |  |
+| itertools | 0.15.0 | MIT OR Apache-2.0 | TX |  |
+| itoa | 1.0.19 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| jni | 0.22.4 | MIT OR Apache-2.0 | FFI |  |
+| jni-macros | 0.22.4 | MIT OR Apache-2.0 | FFI | macro (compilation) |
+| jni-sys | 0.3.1 | MIT OR Apache-2.0 | autre cible |  |
+| jni-sys | 0.4.1 | MIT OR Apache-2.0 | FFI |  |
+| jni-sys-macros | 0.4.1 | MIT OR Apache-2.0 | FFI | macro (compilation) |
+| jobserver | 0.1.35 | MIT OR Apache-2.0 | autre cible |  |
+| js-sys | 0.3.105 | MIT OR Apache-2.0 | autre cible |  |
+| kurbo | 0.13.1 | Apache-2.0 OR MIT | TX |  |
+| libc | 0.2.191 | MIT OR Apache-2.0 | FFI |  |
+| libloading | 0.8.9 | ISC | TX |  |
+| libm | 0.2.16 | MIT | TX |  |
+| libredox | 0.1.25 | MIT | autre cible |  |
+| linebender_resource_handle | 0.1.1 | Apache-2.0 OR MIT | TX |  |
+| linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | autre cible |  |
+| linux-raw-sys | 0.4.15 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | autre cible |  |
+| litrs | 1.1.0 | MIT OR Apache-2.0 | TX |  |
+| lock_api | 0.4.14 | MIT OR Apache-2.0 | TX |  |
+| log | 0.4.35 | MIT OR Apache-2.0 | TX, FFI |  |
+| memchr | 2.8.3 | Unlicense OR MIT | TX, FFI, CLI |  |
+| miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | TX, FFI, CLI |  |
+| miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | TX, FFI, CLI |  |
+| naga | 30.0.2 | MIT OR Apache-2.0 | TX |  |
+| naga-types | 30.0.2 | MIT OR Apache-2.0 | TX |  |
+| ndk | 0.9.0 | MIT OR Apache-2.0 | autre cible |  |
+| ndk-context | 0.1.1 | MIT OR Apache-2.0 | autre cible |  |
+| ndk-sys | 0.6.0+11769913 | MIT OR Apache-2.0 | autre cible |  |
+| nohash-hasher | 0.2.0 | Apache-2.0 OR MIT | TX |  |
+| num-traits | 0.2.19 | MIT OR Apache-2.0 | TX |  |
+| num_enum | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 | autre cible |  |
+| num_enum_derive | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 | autre cible | macro (compilation) |
+| objc-sys | 0.3.5 | MIT | autre cible |  |
+| objc2 | 0.5.3 | MIT | autre cible |  |
+| objc2 | 0.6.5 | MIT | autre cible |  |
+| objc2-app-kit | 0.2.2 | MIT | autre cible |  |
+| objc2-app-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | autre cible |  |
+| objc2-cloud-kit | 0.2.2 | MIT | dev |  |
+| objc2-contacts | 0.2.2 | MIT | dev |  |
+| objc2-core-data | 0.2.2 | MIT | dev |  |
+| objc2-core-foundation | 0.3.2 | Zlib OR Apache-2.0 OR MIT | autre cible |  |
+| objc2-core-image | 0.2.2 | MIT | dev |  |
+| objc2-core-location | 0.2.2 | MIT | dev |  |
+| objc2-encode | 4.1.0 | MIT | autre cible |  |
+| objc2-foundation | 0.2.2 | MIT | autre cible |  |
+| objc2-foundation | 0.3.2 | MIT | autre cible |  |
+| objc2-link-presentation | 0.2.2 | MIT | dev |  |
+| objc2-metal | 0.2.2 | MIT | dev |  |
+| objc2-quartz-core | 0.2.2 | MIT | dev |  |
+| objc2-symbols | 0.2.2 | MIT | dev |  |
+| objc2-ui-kit | 0.2.2 | MIT | autre cible |  |
+| objc2-ui-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | autre cible |  |
+| objc2-uniform-type-identifiers | 0.2.2 | MIT | dev |  |
+| objc2-uniform-type-identifiers | 0.3.2 | Zlib OR Apache-2.0 OR MIT | autre cible |  |
+| objc2-user-notifications | 0.2.2 | MIT | dev |  |
+| once_cell | 1.21.4 | MIT OR Apache-2.0 | TX |  |
+| orbclient | 0.3.55 | MIT | autre cible |  |
+| ordered-float | 5.5.1 | MIT | TX |  |
+| parking_lot | 0.12.5 | MIT OR Apache-2.0 | TX |  |
+| parking_lot_core | 0.9.12 | MIT OR Apache-2.0 | TX |  |
+| peniko | 0.6.1 | Apache-2.0 OR MIT | TX |  |
+| percent-encoding | 2.3.2 | MIT OR Apache-2.0 | autre cible |  |
+| pin-project | 1.2.0 | Apache-2.0 OR MIT | autre cible |  |
+| pin-project-internal | 1.2.0 | Apache-2.0 OR MIT | autre cible | macro (compilation) |
+| pin-project-lite | 0.2.18 | Apache-2.0 OR MIT | TX |  |
+| plain | 0.2.3 | MIT/Apache-2.0 | autre cible |  |
+| png | 0.18.1 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| polling | 3.11.0 | Apache-2.0 OR MIT | autre cible |  |
+| pollster | 0.4.0 | Apache-2.0/MIT | TX |  |
+| polycool | 0.4.0 | MIT OR Apache-2.0 | TX |  |
+| portable-atomic | 1.15.0 | Apache-2.0 OR MIT | autre cible |  |
+| portable-atomic-util | 0.2.8 | Apache-2.0 OR MIT | autre cible |  |
+| ppv-lite86 | 0.2.21 | MIT OR Apache-2.0 | CLI |  |
+| presser | 0.3.1 | MIT OR Apache-2.0 | TX |  |
+| proc-macro-crate | 3.5.0 | MIT OR Apache-2.0 | autre cible |  |
+| proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| profiling | 1.0.18 | MIT OR Apache-2.0 | TX |  |
+| quote | 1.0.47 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| r-efi | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | autre cible |  |
+| rand_chacha | 0.10.0 | MIT OR Apache-2.0 | CLI |  |
+| rand_core | 0.10.1 | MIT OR Apache-2.0 | CLI |  |
+| range-alloc | 0.1.5 | MIT OR Apache-2.0 | TX |  |
+| raptorq | 2.0.2 | Apache-2.0 | TX, FFI, CLI |  |
+| raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | TX |  |
+| rayon | 1.12.0 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| rayon-core | 1.13.0 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| read-fonts | 0.46.0 | MIT OR Apache-2.0 | TX |  |
+| redox_syscall | 0.4.1 | MIT | autre cible |  |
+| redox_syscall | 0.5.18 | MIT | autre cible |  |
+| redox_syscall | 0.9.5 | MIT | autre cible |  |
+| reed-solomon | 0.2.1 | MIT | dev |  |
+| renderdoc-sys | 1.1.0 | MIT OR Apache-2.0 | TX |  |
+| rfd | 0.18.0 | MIT | TX |  |
+| rustc-hash | 1.1.0 | Apache-2.0/MIT | TX |  |
+| rustc-hash | 2.1.3 | Apache-2.0 OR MIT | TX |  |
+| rustc_version | 0.4.1 | MIT OR Apache-2.0 | build (script) |  |
+| rustix | 0.38.44 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | autre cible |  |
+| rustix | 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | autre cible |  |
+| rustversion | 1.0.23 | MIT OR Apache-2.0 | autre cible | macro (compilation) |
+| same-file | 1.0.6 | Unlicense/MIT | build (script) |  |
+| scopeguard | 1.2.0 | MIT OR Apache-2.0 | TX |  |
+| self_cell | 1.3.0 | Apache-2.0 OR GPL-2.0-only | TX |  |
+| semver | 1.0.28 | MIT OR Apache-2.0 | build (script) |  |
+| serde | 1.0.229 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| serde_core | 1.0.229 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| serde_derive | 1.0.229 | MIT OR Apache-2.0 | TX, FFI, CLI | macro (compilation) |
+| serde_json | 1.0.154 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| sha2 | 0.11.0 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| shlex | 2.0.1 | MIT OR Apache-2.0 | autre cible |  |
+| simd-adler32 | 0.3.10 | MIT | TX, FFI, CLI |  |
+| simd_cesu8 | 1.2.0 | Apache-2.0 OR MIT | FFI |  |
+| simdutf8 | 0.1.5 | MIT OR Apache-2.0 | FFI |  |
+| skrifa | 0.49.0 | MIT OR Apache-2.0 | TX |  |
+| slab | 0.4.12 | MIT | autre cible |  |
+| smallvec | 1.16.6 | MIT OR Apache-2.0 | TX |  |
+| smol_str | 0.2.2 | MIT OR Apache-2.0 | TX |  |
+| stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | TX |  |
+| static_assertions | 1.1.0 | MIT OR Apache-2.0 | TX |  |
+| syn | 2.0.119 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| syn | 3.0.10 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| synstructure | 0.14.0 | MIT | TX |  |
+| tempfile | 3.27.0 | MIT OR Apache-2.0 | dev |  |
+| thiserror | 1.0.69 | MIT OR Apache-2.0 | autre cible |  |
+| thiserror | 2.0.21 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| thiserror-impl | 1.0.69 | MIT OR Apache-2.0 | autre cible | macro (compilation) |
+| thiserror-impl | 2.0.21 | MIT OR Apache-2.0 | TX, FFI, CLI | macro (compilation) |
+| tinyvec | 1.13.3 | Zlib OR Apache-2.0 OR MIT | TX, FFI, CLI |  |
+| toml_datetime | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 | autre cible |  |
+| toml_edit | 0.25.21+spec-1.1.0 | MIT OR Apache-2.0 | autre cible |  |
+| toml_parser | 1.1.7+spec-1.1.0 | MIT OR Apache-2.0 | autre cible |  |
+| tracing | 0.1.44 | MIT | TX |  |
+| tracing-core | 0.1.36 | MIT | TX |  |
+| type-map | 0.5.1 | MIT/Apache-2.0 | TX |  |
+| typenum | 1.20.1 | MIT OR Apache-2.0 | TX, FFI, CLI |  |
+| unicode-general-category | 1.1.0 | Apache-2.0 | TX |  |
+| unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | TX, FFI, CLI |  |
+| unicode-normalization | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | TX, FFI, CLI |  |
+| unicode-properties | 0.1.5 | (MIT OR Apache-2.0) AND Unicode-3.0 | TX |  |
+| unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 | TX |  |
+| unicode-width | 0.2.3 | MIT OR Apache-2.0 | TX |  |
+| uuid | 1.29.3 | Apache-2.0 OR MIT | TX |  |
+| vello_common | 0.4.0 | Apache-2.0 OR MIT | TX |  |
+| vello_cpu | 0.4.0 | Apache-2.0 OR MIT | TX |  |
+| version_check | 0.9.5 | MIT/Apache-2.0 | build (script) |  |
+| walkdir | 2.5.1 | Unlicense/MIT | build (script) |  |
+| wasm-bindgen | 0.2.128 | MIT OR Apache-2.0 | autre cible |  |
+| wasm-bindgen-futures | 0.4.78 | MIT OR Apache-2.0 | autre cible |  |
+| wasm-bindgen-macro | 0.2.128 | MIT OR Apache-2.0 | autre cible | macro (compilation) |
+| wasm-bindgen-macro-support | 0.2.128 | MIT OR Apache-2.0 | autre cible |  |
+| wasm-bindgen-shared | 0.2.128 | MIT OR Apache-2.0 | autre cible |  |
+| web-sys | 0.3.105 | MIT OR Apache-2.0 | autre cible |  |
+| web-time | 1.1.0 | MIT OR Apache-2.0 | TX |  |
+| wgpu | 30.0.2 | MIT OR Apache-2.0 | TX |  |
+| wgpu-core | 30.0.2 | MIT OR Apache-2.0 | TX |  |
+| wgpu-core-deps-windows-linux-android | 30.0.2 | MIT OR Apache-2.0 | TX |  |
+| wgpu-hal | 30.0.2 | MIT OR Apache-2.0 | TX |  |
+| wgpu-naga-bridge | 30.0.2 | MIT OR Apache-2.0 | TX |  |
+| wgpu-types | 30.0.2 | MIT OR Apache-2.0 | TX |  |
+| winapi-util | 0.1.11 | Unlicense OR MIT | build (script) |  |
+| windows | 0.62.2 | MIT OR Apache-2.0 | TX |  |
+| windows-collections | 0.3.2 | MIT OR Apache-2.0 | TX |  |
+| windows-core | 0.62.2 | MIT OR Apache-2.0 | TX |  |
+| windows-future | 0.3.2 | MIT OR Apache-2.0 | TX |  |
+| windows-implement | 0.60.2 | MIT OR Apache-2.0 | TX | macro (compilation) |
+| windows-interface | 0.59.3 | MIT OR Apache-2.0 | TX | macro (compilation) |
+| windows-link | 0.2.1 | MIT OR Apache-2.0 | TX |  |
+| windows-numerics | 0.3.1 | MIT OR Apache-2.0 | TX |  |
+| windows-result | 0.4.1 | MIT OR Apache-2.0 | TX |  |
+| windows-strings | 0.5.1 | MIT OR Apache-2.0 | TX |  |
+| windows-sys | 0.52.0 | MIT OR Apache-2.0 | TX |  |
+| windows-sys | 0.59.0 | MIT OR Apache-2.0 | autre cible |  |
+| windows-sys | 0.61.2 | MIT OR Apache-2.0 | TX |  |
+| windows-targets | 0.52.6 | MIT OR Apache-2.0 | TX |  |
+| windows-threading | 0.2.1 | MIT OR Apache-2.0 | TX |  |
+| windows_aarch64_gnullvm | 0.52.6 | MIT OR Apache-2.0 | autre cible |  |
+| windows_aarch64_msvc | 0.52.6 | MIT OR Apache-2.0 | autre cible |  |
+| windows_i686_gnu | 0.52.6 | MIT OR Apache-2.0 | autre cible |  |
+| windows_i686_gnullvm | 0.52.6 | MIT OR Apache-2.0 | autre cible |  |
+| windows_i686_msvc | 0.52.6 | MIT OR Apache-2.0 | autre cible |  |
+| windows_x86_64_gnu | 0.52.6 | MIT OR Apache-2.0 | autre cible |  |
+| windows_x86_64_gnullvm | 0.52.6 | MIT OR Apache-2.0 | autre cible |  |
+| windows_x86_64_msvc | 0.52.6 | MIT OR Apache-2.0 | TX |  |
+| winit | 0.30.13 | Apache-2.0 | TX |  |
+| winnow | 1.0.5 | MIT | autre cible |  |
+| xkbcommon-dl | 0.4.2 | MIT | autre cible |  |
+| xkeysym | 0.2.1 | MIT OR Apache-2.0 OR Zlib | autre cible |  |
+| yoke | 0.8.4 | Unicode-3.0 | TX |  |
+| yoke-derive | 0.8.4 | Unicode-3.0 | TX | macro (compilation) |
+| zerocopy | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | TX, CLI |  |
+| zerocopy-derive | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | TX | macro (compilation) |
+| zerofrom | 0.1.8 | Unicode-3.0 | TX |  |
+| zerofrom-derive | 0.1.8 | Unicode-3.0 | TX | macro (compilation) |
+| zlib-rs | 0.6.9 | Zlib | dev |  |
+| zmij | 1.0.23 | MIT | TX, FFI, CLI |  |
+
+## Annexe B — Points ouverts
+
+- Licence du projet non déclarée : champ `license` absent des 10 crates du workspace, aucun fichier `LICENSE*` à la racine du dépôt ni dans `apps/android` (`ls LICENSE*`, recherche de « licen » dans les fichiers `.kts` et `.md` de `apps/android` : aucun résultat ; seul le catalogue `libs.versions.toml` commente les licences des dépendances).
+- Notices de distribution à produire pour l'EXE (polices OFL-1.1 / Ubuntu Font Licence, choix
+  Apache-2.0 de `self_cell`, notices Unicode-3.0 et Apache-2.0) et pour l'APK (AndroidX, Kotlin,
+  kotlinx : Apache-2.0) : absentes des paquets `releases/` à cette date (non vérifié au-delà des
+  fichiers `README.md` et `SHA256SUMS.txt` présents).
+- `fastcdc` est compilé dans les trois produits sans être appelé (ADR 0004).
+- `vq-fountain` déclare `thiserror = "2.0.12"` (contrainte semver, non exacte ;
+  `crates/fountain/Cargo.toml` l. 16) ; seule la version de `Cargo.lock` (2.0.21) est fixée,
+  contrairement aux autres crates du workspace, qui déclarent `"=2.0.21"` (DOSSIER §2 :
+  « épingler versions »).
+- Le blocage de `wasm-bindgen-futures` à 0.4.78 (sinon dépendance déclarée à `tokio`) repose sur
+  `Cargo.lock` ; un `cargo update` non ciblé le réintroduirait (`docs/reports/M3_desktop.md` §7,
+  test `t06_dependency_tree_has_no_network_crate`).

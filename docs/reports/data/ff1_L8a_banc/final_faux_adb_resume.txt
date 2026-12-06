@@ -1,0 +1,23 @@
+--- résumé (TEST sur l'appareil, REJEU des images de l'extrait ; sans caméra en marche, adb shell) ---
+realtime x1     ×1.0 : TENU (0 état(s) perdu(s), 0 jamais vus) ; images : 450 soumises, 0 retirées, 0 refusées, 0 pertes consécutives ; front p50 39.6 / p95 101.7 ms ; copie p50 0.9 ms ; total par état p95 126.1 ms ; fils occupés 2.08 ; épinglage effectif
+realtime x1_f3  ×1.0 : TENU (0 état(s) perdu(s), 0 jamais vus) ; images : 450 soumises, 0 retirées, 0 refusées, 0 pertes consécutives ; front p50 29.5 / p95 89.1 ms ; copie p50 0.7 ms ; total par état p95 99.7 ms ; fils occupés 1.78 ; épinglage effectif
+stages c0     complet   coeurs [] (épinglage effectif) : marqueurs p50 20.0 ms ; front moy. 72.0 / p95 100.9 ms ; LDPC/état p50 16.2 ms ; étalonnage p50 7.0 ms ; cœurs à 30 i/s et 15 états/s : 2.644 ; empreinte_decodage 5062269c0c5cacaf
+stages c0     suivi_n2  coeurs [] (épinglage effectif) : marqueurs p50 1.5 ms ; front moy. 36.5 / p95 69.2 ms ; LDPC/état p50 16.1 ms ; étalonnage p50 7.0 ms ; cœurs à 30 i/s et 15 états/s : 1.589 ; empreinte_decodage 5062269c0c5cacaf
+ldpc c0     code 0 seuil  1 fil(s) sur [None], plafond 50 : 16.815 Mbit/s, 15.487 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c0     code 0 seuil  2 fil(s) sur [None, None], plafond 50 : 32.031 Mbit/s, 29.501 états/s équivalents, empreinte 9b982ffa8e284b64 (= PC)
+ldpc c0     code 0 +1dB   1 fil(s) sur [None], plafond 50 : 51.08 Mbit/s, 47.045 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c0     code 0 +1dB   2 fil(s) sur [None, None], plafond 50 : 100.046 Mbit/s, 92.144 états/s équivalents, empreinte 589972ddf2c31022 (= PC)
+ldpc c0     code 1 seuil  1 fil(s) sur [None], plafond 50 : 10.049 Mbit/s, 9.186 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c0     code 1 seuil  2 fil(s) sur [None, None], plafond 50 : 19.218 Mbit/s, 17.567 états/s équivalents, empreinte a132515b05942308 (= PC)
+ldpc c0     code 1 +1dB   1 fil(s) sur [None], plafond 50 : 39.739 Mbit/s, 36.324 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c0     code 1 +1dB   2 fil(s) sur [None, None], plafond 50 : 80.181 Mbit/s, 73.291 états/s équivalents, empreinte 6e7e7d1ce0b9197c (= PC)
+ldpc c0     code 2 seuil  1 fil(s) sur [None], plafond 50 : 13.316 Mbit/s, 12.27 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c0     code 2 seuil  2 fil(s) sur [None, None], plafond 50 : 25.902 Mbit/s, 23.866 états/s équivalents, empreinte 9955c92b58d21248 (= PC)
+ldpc c0     code 2 +1dB   1 fil(s) sur [None], plafond 50 : 43.674 Mbit/s, 40.242 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c0     code 2 +1dB   2 fil(s) sur [None, None], plafond 50 : 80.57 Mbit/s, 74.239 états/s équivalents, empreinte b6c85215163daefe (= PC)
+ldpc c0     code 3 seuil  1 fil(s) sur [None], plafond 50 : 13.25 Mbit/s, 12.09 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c0     code 3 seuil  2 fil(s) sur [None, None], plafond 50 : 26.468 Mbit/s, 24.15 états/s équivalents, empreinte df427ff81f722145 (= PC)
+ldpc c0     code 3 +1dB   1 fil(s) sur [None], plafond 50 : 48.627 Mbit/s, 44.368 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ldpc c0     code 3 +1dB   2 fil(s) sur [None, None], plafond 50 : 89.252 Mbit/s, 81.436 états/s équivalents, empreinte 40fe403847b4983c (= PC)
+ingest c0     : 144599 symboles/s (409.6 états/s), besoin 5295 à 15 états/s ; SHA-256 identique True ; épinglage effectif
+empreintes LDPC différentes du PC : 0 ; non comparées : 0 ; sorties à épinglage non effectif : 0

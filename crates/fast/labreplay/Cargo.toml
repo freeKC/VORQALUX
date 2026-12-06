@@ -1,0 +1,41 @@
+# Outil de rejeu du lot L1 (ADR 0012), HORS des deux workspaces (labo et principal ; la table
+# [workspace] ci-dessous en fait son propre workspace), comme crates/softfec/labref :
+# - `vectors` : vecteurs figés de tests/vectors/ produits par le CODE DU LABO ;
+# - `run` : rejeu de la rafale réelle A-d1 par le front produit (vq-fast), comparaison au labo,
+#   étalonnages oracle et aveugles, décodage LDPC (vq-softfec) en coset, CSV.
+# vq-lab-core n'y sert QUE de vérité terrain (bits affichés) et de comparaison (front du labo,
+# rendu des vecteurs) ; rien n'est modifié dans lab/. Mode d'emploi : src/main.rs et
+# docs/reports/FF1_L1_rejeu.md.
+[package]
+name = "ff1-labreplay"
+license = "Apache-2.0"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+vq-fast = { path = ".." }
+vq-softfec = { path = "../../softfec" }
+vq-wire = { path = "../../wire" }
+# Homographie et motifs ArUco de la caméra synthétique partagée avec les tests
+# (tests/common/synth.rs, inclus par #[path]).
+vq-phy = { path = "../../phy" }
+vq-lab-core = { path = "../../../lab/crates/vq-lab-core" }
+# Lot L3 : canal optique synthétique (commande `sim`, SIMULATION) ; déjà dépendance de
+# vq-lab-core, aucune version nouvelle.
+vq-sim = { path = "../../sim" }
+# Diagnostic référencé `ff1-run` : régénération des états d'une émission du produit (session,
+# producteur d'états, comme `vorqalux-tx send --profile fast`) et SHA-256 des images ; crates
+# internes du workspace, aucune dépendance externe nouvelle.
+vq-sched = { path = "../../sched" }
+vq-content = { path = "../../content" }
+serde_json = "=1.0.154"
+rayon = "=1.12.0"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = "line-tables-only"

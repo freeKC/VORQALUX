@@ -1,0 +1,55 @@
+== contrôle de l'ELF Android ==
+type : DYN (Shared object file)
+  type DYN : OK
+  exécutable PIE (FLAGS_1 PIE, interpréteur /system/bin/linker64) : OK
+    LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x217740 0x217740 R E 0x4000
+    LOAD           0x217740 0x000000000021b740 0x000000000021b740 0x00a718 0x00c8c0 RW  0x4000
+    LOAD           0x221e58 0x0000000000229e58 0x0000000000229e58 0x000b78 0x001490 RW  0x4000
+  alignement des segments LOAD ≥ 16 Kio : OK
+dépendances dynamiques :
+  [libdl.so]
+  [libm.so]
+  [libc.so]
+  limitées à libc, libm, libdl : OK
+  importations réseau : aucune
+taille : 2972864 octets (dépouillé), 15453968 octets (complet)
+== référence PC : stages sur l'extrait (Windows, sans épinglage) ==
+Par image (ms, hors image d'amorçage ; 78 images mesurées dont 3 d'amorçage) :
+  marqueurs (détection + homographie)    p50   19.438  p95   20.783  max   21.134  (moy.   19.546, n = 75)
+  bandeaux                               p50    0.084  p95    0.093  max    0.102  (moy.    0.084, n = 75)
+  règles                                 p50    3.496  p95    3.793  max    3.982  (moy.    3.512, n = 75)
+  recalage                               p50   34.438  p95   37.182  max   38.048  (moy.   19.397, n = 75)
+  échantillonnage                        p50   32.181  p95   34.459  max   34.938  (moy.   18.348, n = 75)
+  égalisation                            p50   37.203  p95   39.489  max   40.828  (moy.   21.237, n = 75)
+  front, images à 1 état(s) observé(s)   p50  127.224  p95  135.416  max  136.479  (moy.   82.124, n = 75)
+  front (somme des six)                  p50  127.224  p95  135.416  max  136.479  (moy.   82.124, n = 75)
+  assemblage et divers (par différence)  p50    1.046  p95    7.057  max    7.385  (moy.    3.501, n = 75)
+  push_frame complet                     p50  128.189  p95  136.368  max  137.507  (moy.   98.807, n = 75)
+  amorçage (image qui amorce)            p50   35.338  p95   36.628  max   36.628  (moy.   35.107, n = 3)
+  lecture du plan (hors chaîne)          p50    0.000  p95    0.000  max    0.002  (moy.    0.000, n = 78)
+Par état (39 états décodés) :
+  étalonnage                             p50   11.591  p95   12.577  max   12.853  (moy.   11.659, n = 39)
+  π⁻¹ et débrouillage                    p50    0.597  p95    0.809  max    1.041  (moy.    0.612, n = 39)
+  LDPC (lots de 16, un fil)              p50   17.701  p95   19.141  max   19.441  (moy.   17.582, n = 39)
+  itérations moyennes par bloc           p50    3.576  p95    3.881  max    3.881  (moy.    3.587, n = 39)
+  itérations max d'un bloc               p50    5.000  p95    6.000  max    6.000  (moy.    4.923, n = 39)
+  images par état                        p50    2.000  p95    2.000  max    2.000  (moy.    2.000, n = 39)
+Charge (CALCUL, moyennes de ce banc, cœurs de cette classe) à 30 images/s : 15 états/s → 3.017 cœur(s) ; 20 états/s → 3.166 cœur(s)
+Décodage : 13 états, 767 / 767 blocs ; empreinte_blocs febaae7c402fef37 ; empreinte_etats 546b61c77658b6c6 ; identiques sur 3 répétition(s) × 1 copie(s) : oui
+== référence PC : empreintes LDPC (1 fil, 32 blocs, codes 0 à 3) ==
+code  point     σ        fils  plafond  Mbit/s codés (agrégé, médiane)  par fil  états/s équiv.  itér. moy.  BLER     empreinte
+   0  seuil    1.1163     1       50       16.44 (min 16.44, max 16.44)          16.44           15.15       20.25  0.0000   9b982ffa8e284b64
+   0  +1dB     0.9949     1       50       49.80 (min 49.80, max 49.80)          49.80           45.87        7.97  0.0000   589972ddf2c31022
+   1  seuil    0.8847     1       50        9.82 (min 9.82, max 9.82)           9.82            8.98       21.41  0.0312   a132515b05942308
+   1  +1dB     0.7885     1       50       41.12 (min 41.12, max 41.12)          41.12           37.58        7.38  0.0000   6e7e7d1ce0b9197c
+   2  seuil    0.7979     1       50       12.88 (min 12.88, max 12.88)          12.88           11.86       19.16  0.0000   9955c92b58d21248
+   2  +1dB     0.7111     1       50       42.09 (min 42.09, max 42.09)          42.09           38.79        6.09  0.0000   b6c85215163daefe
+   3  seuil    0.7101     1       50       12.76 (min 12.76, max 12.76)          12.76           11.64       18.00  0.0000   df427ff81f722145
+   3  +1dB     0.6329     1       50       48.51 (min 48.51, max 48.51)          48.51           44.26        5.56  0.0000   40fe403847b4983c
+sources c099f1b9e52c2b64
+a62f457132a8aebdc453aac3474ce621a4b1583ba9c1b449faa7bb64c3bc7cec *bin/vq_fast_bench
+f8a3c27843d74b8132e315a7aaaf703426cdbdf0cbb3173c3b3a3b6d7cd7ea49 *bin/vq_fast_bench.exe
+6a6cbfaff18c27e6181c3cdcb2055c775f61bc6b4311cf45026b6fcd293098a1 *extrait/meta.json
+a2a01192ef420a329176527781712ffd98fd7ce36ce594eb62e8281bc28ad677 *extrait/frames.jsonl
+luma.raw 215654400 octets
+préparation terminée : D:/dev/VORQALUX/work/ff1/L8a/banc/prep

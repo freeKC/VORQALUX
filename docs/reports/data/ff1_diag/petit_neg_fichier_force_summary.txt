@@ -1,0 +1,28 @@
+# ff1-labreplay ff1-run : diagnostic référencé d'une rafale FF1 (REJEU hors ligne en coset
+# référencé, même statut que les rejeux du labo : pas un transfert)
+émission régénérée : fichier "autre.bin", 307200 octets, SHA-256 5f9696bb7280fcd10507c529d4f626b0fc12dcfea543fd32df96f9c8ec3789d9, manifeste c18764788816d5a625fe8d0440b83c2d568b63b9f8d5f77357f4a91effa5afe1, étiquette c18764788816d5a6, 2 chunks, W = 128 ; format 1280×800 M = 8 c = 2 code 1 ; tenue 8 à 120 Hz ; ε = 0.1 ; ρ = 0 ; compteur initial 4294967270 ; carrousel continu ; 10 blocs et 39 symboles de données par état
+journal : nature "simulation, sans écran", 60 lignes state, ligne end présente, 0 lignes illisibles
+INCOHÉRENCE : SHA-256 du fichier : régénéré 5f9696bb7280fcd10507c529d4f626b0fc12dcfea543fd32df96f9c8ec3789d9, journal 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62
+INCOHÉRENCE : nom du fichier (entre dans le manifeste) : régénéré autre.bin, journal source.bin
+INCOHÉRENCE : manifeste : régénéré c18764788816d5a625fe8d0440b83c2d568b63b9f8d5f77357f4a91effa5afe1, journal cb4a5c8e91219698d7083146aa6576acf4090871c4f0a355d86cd346c6963080
+INCOHÉRENCE : étiquette : régénéré c18764788816d5a6, journal cb4a5c8e91219698
+--force-reference : mesure poursuivie contre cette référence
+codes rejoués : LDPC(16128,5376), LDPC(16128,8064), 0=LDPC(18720,6240), 1=LDPC(16576,8288), 2=LDPC(18088,10336), LDPC(16128,10752), 3=LDPC(18576,12384), 4=LDPC(16512,12384), 5=LDPC(18040,14432), 6=LDPC(19776,16480), LDPC(16128,12096), LDPC(16128,13440) ; étalonnages : a-hist64x2-w8 ; chaîne BlockCodec réelle, code affiché seulement (--chain-coset pour les autres) ; zones 8×5
+capture : 120 images lues (plage toutes), verrouillées 120, avec au moins un bandeau lu 120 (100.00 %), verrouillées sans bandeau 0, images sans bandeau mais avec observation (identité prédite par le front) 0
+états décodés par le produit : 60 ; d'une autre session (non évalués) 0 ; hors de l'émission régénérée 0 ; évalués 0 ; incohérents (données ≠ référence, pilotes lus) 60
+compteurs incohérents (20 premiers) : 4294967270, 4294967271, 4294967272, 4294967273, 4294967274, 4294967275, 4294967276, 4294967277, 4294967278, 4294967279, 4294967280, 4294967281, 4294967282, 4294967283, 4294967284, 4294967285, 4294967286, 4294967287, 4294967288, 4294967289
+référence : 60 états régénérés en 0.2 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 638400 bits ; empreintes SHA-256 comparées 60 (écarts 60) ; compositions comparées au journal 60 (écarts 0)
+canal (états cohérents) : erreur dure NaN (0 / 0 cellules, moyenne des observations), pilotes NaN (0 / 0) ; information mutuelle Miller-Madow (labo, 2 × 64 cases sur [−0,5 ; 1,5]) 0.0000 bit/cellule sur la moyenne, 0.0000 sur les observations isolées ; observations 117 dont 0 plus proches d'un état voisin (oracle d'identité par la vérité)
+états incohérents : erreur dure contre la référence 4.9991e-1 (5290503 / 10582880 cellules), pilotes 5.1756e-2 (8695 / 168000) — ≈ 0,5 sur les données avec des pilotes lus : les bits régénérés ne sont pas ceux affichés
+carte de l'erreur dure par zone (‰, ligne = zone verticale) :
+       NaN     NaN     NaN     NaN     NaN     NaN     NaN     NaN
+       NaN     NaN     NaN     NaN     NaN     NaN     NaN     NaN
+       NaN     NaN     NaN     NaN     NaN     NaN     NaN     NaN
+       NaN     NaN     NaN     NaN     NaN     NaN     NaN     NaN
+       NaN     NaN     NaN     NaN     NaN     NaN     NaN     NaN
+produit contre rejeu (code affiché 1, états comparés 0) : états en désaccord 0 ; blocs différents rejeu réel / produit 0 ; rejeu coset / produit 0 ; étalonnages différents 0 ; charges décodées par le produit différentes de celles de l'émetteur 0
+les données filmées ne correspondent pas aux bits régénérés alors que les pilotes sont lus : mauvais fichier, mauvais réglage ou mauvais compteur initial
+empreintes SHA-256 ou composition des états régénérés différentes de celles de l'émetteur : la référence n'est pas l'émission filmée
+aucun tableau de rejeu écrit
+VERDICT : RÉFÉRENCE INCOHÉRENTE (données, empreintes) (code de retour 3)
+durée totale 2.2 s ; fils rayon 32

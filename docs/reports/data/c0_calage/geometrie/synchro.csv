@@ -1,0 +1,12 @@
+etape,capture,ips,images,verrouillees,verrou_pct,images_bandeau_lu,images_deux_bandeaux,bandeau_lu_pct_images,etats_affiches_rafale,etats_lus,etats_decodes_ff1,etats_lus_pct,critere_A2_95_95,source_etats
+A-reglage-cadrage-180110,1920x1080,30,32,32,100.0,32,32,100.0,12,12,,100.0,oui,analyse/summary.txt : somme des « états affichés / vus » des conditions
+A-m1,3840x2160,30,374,374,100.0,374,342,100.0,186,186,,100.0,oui,analyse/summary.txt : somme des « états affichés / vus » des conditions
+A-m5,2560x1440,30,374,374,100.0,322,322,86.1,187,187,,100.0,oui,analyse/summary.txt : somme des « états affichés / vus » des conditions
+A-m3,1920x1080,30,374,374,100.0,374,372,100.0,187,187,,100.0,oui,analyse/summary.txt : somme des « états affichés / vus » des conditions
+A-m6,1280x720,30,374,358,95.72,281,180,75.13,187,183,,97.86,oui,analyse/summary.txt : somme des « états affichés / vus » des conditions
+A-d3,1920x1080,30,386,386,100.0,386,250,100.0,193,193,,100.0,oui,analyse/summary.txt : somme des « états affichés / vus » des conditions
+A-d6,1280x720,30,386,386,100.0,386,379,100.0,193,193,,100.0,oui,analyse/summary.txt : somme des « états affichés / vus » des conditions
+F-r6,3840x2160,30,932,919,98.61,932,932,100.0,621,615,614,99.03,oui,tx_check.json etats_rafale ; compteurs distincts lus dans images.csv
+F-t3,1920x1080,30,932,932,100.0,932,932,100.0,621,621,621,100.0,oui,tx_check.json etats_rafale ; compteurs distincts lus dans images.csv
+F-z3,1920x1080,30,932,932,100.0,932,932,100.0,466,466,466,100.0,oui,tx_check.json etats_rafale ; compteurs distincts lus dans images.csv
+F-z3b,1920x1080,60,1862,1862,100.0,1862,1862,100.0,465,466,466,100.22,oui,tx_check.json etats_rafale ; compteurs distincts lus dans images.csv

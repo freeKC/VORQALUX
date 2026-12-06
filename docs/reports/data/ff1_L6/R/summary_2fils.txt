@@ -1,0 +1,17 @@
+fast-decode : INCOMPLETE — 0 chunks vérifiés sur 44
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+jeu : D:/dev/VORQALUX/work/ff1/L46/L6/camp/R/cap (3840 × 2160, frame_count 393) ; lignes 121, illisibles 0, hors plage 1, images décodées 120, dropped_before cumulé 0
+images : 120 verrouillées, 120 avec bandeau lu (62 avec les deux), 58 bandeaux refusés, 120 avec observations ; époques 1, états abandonnés 0
+format : 3200 × 2000, M = 20, c = 2 px, code 1 ; étiquette 5274c75efb96b2a6 ; 263 symboles de données par état
+états : 60 décodés (0 en mode mire), compteurs 3100000000 → 3100000059, 0 jamais décodés dans l'intervalle, 2.00 images par état
+blocs : 3960 décodés / 3960 affichés dans les états décodés (pertes 0.0000 %) ; avec les états jamais décodés : pertes 0.0000 %
+  code 1 : 60 états, 3960 / 3960 blocs, non convergés 0, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 2.61 (max 4)
+ingestion : 3960 blocs, 60 manifestes (0 refusés), 15780 symboles (15517 stockés, 263 tampon, 0 doublons, 0 chunk déjà vérifié), refus 0 ; autres manifestes 0
+fichier : 11534336 octets, 0 / 44 chunks vérifiés
+temps capteur : première image utile → complet - s ; première image → complet - s
+débit UTILE de fichier : - Kio/s (depuis la première image : -) ; symboles neufs en régime établi - Kio/s
+cadence mesurée 14.876 états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) 887.4 Kio/s ; brut 978.1 Kio/s
+SHA-256 relu - ; manifeste a5c8d3d3dbbac94abf0040f7bc1068c9c2ce44d45fe6358986e2cf836e2740f1 ; attendu - ; concordance manifeste - ; attendu -
+calcul (ce PC, 2 fils, durées murales, machine éventuellement chargée) : front 815.7 ms/image (p95 1289.3, max 1321.5) ; push 1030.7 ms/image ; LDPC 131.9 ms/état (p95 146.6) soit 7.6 états/s ; étalonnage+π⁻¹ 195.6 ms/état ; ingestion 6.51 ms/état ; lecture 11.3 ms/image ; 0.95 images/s ; 126.3 s
+  front par étape (moyennes, ms) : marqueurs 294.42, bandeaux 1.37, règles 40.96, recalage 155.51, échantillonnage 154.45, égalisation 169.00
+pièces : D:/dev/VORQALUX/work/ff1/L46/L6/camp/R/dec_t2\rapport

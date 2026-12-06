@@ -1,0 +1,65 @@
+# Résumés de ff1-labreplay ff1-blocs (binaire des rejeux : 9f3e3d810a3942330d299c833b0a6bd76a790bd420ecd601ae2766df9d882fe3 ; binaire final, contrôle d'identité sur x1 : f2bbc87f93bdfff3ae75ed783032f7650f23ca4ab1f57b298680bbf0a30bfd3a)
+
+## x1
+# ff1-labreplay ff1-blocs : blocs conditionnés sur le motif émis (REJEU hors ligne)
+capture 3840×2160 ; images traitées 300 (300 premières images de F-r3) ; grille 1400×800 cellules de 2 px, 1102500 cellules de données ; code des cellules connues 3 (bourrage 6516 cellules)
+états évalués 200, écartés (étiquette ou référence absente) 0, écartés (erreur dure > 0.45 ou < 1000 cellules) 0 ; erreur dure moyenne des états évalués 0.04370 ; étalonnage du produit rejeté (accord des pilotes) 0 fois
+blocs 2×2 : 52192350 valides, 3807650 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 3×3 : 21195234 valides, 3595966 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 4×4 : 10400950 valides, 3599050 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+
+## x1.5_s0
+# ff1-labreplay ff1-blocs : blocs conditionnés sur le motif émis (REJEU hors ligne)
+capture 2560×1440 ; images traitées 300 (300 premières images de F-r3) ; grille 1400×800 cellules de 2 px, 1102500 cellules de données ; code des cellules connues 3 (bourrage 6516 cellules)
+états évalués 200, écartés (étiquette ou référence absente) 0, écartés (erreur dure > 0.45 ou < 1000 cellules) 0 ; erreur dure moyenne des états évalués 0.09651 ; étalonnage du produit rejeté (accord des pilotes) 0 fois
+blocs 2×2 : 52217550 valides, 3782450 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 3×3 : 21201447 valides, 3589753 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 4×4 : 10399375 valides, 3600625 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+rejeu réduit ÷1.5 (flou 0 px, bruit 1) : 300 images 2560×1440 → <travail>/jeu_x1.5_s0
+
+## x2_s0
+# ff1-labreplay ff1-blocs : blocs conditionnés sur le motif émis (REJEU hors ligne)
+capture 1920×1080 ; images traitées 300 (300 premières images de F-r3) ; grille 1400×800 cellules de 2 px, 1102500 cellules de données ; code des cellules connues 3 (bourrage 6516 cellules)
+états évalués 200, écartés (étiquette ou référence absente) 0, écartés (erreur dure > 0.45 ou < 1000 cellules) 0 ; erreur dure moyenne des états évalués 0.15054 ; étalonnage du produit rejeté (accord des pilotes) 0 fois
+blocs 2×2 : 52070900 valides, 3929100 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 3×3 : 21110941 valides, 3680259 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 4×4 : 10340750 valides, 3659250 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+rejeu réduit ÷2 (flou 0 px, bruit 1) : 300 images 1920×1080 → <travail>/jeu_x2_s0
+
+## x3_s0
+# ff1-labreplay ff1-blocs : blocs conditionnés sur le motif émis (REJEU hors ligne)
+capture 1280×720 ; images traitées 300 (300 premières images de F-r3) ; grille 1400×800 cellules de 2 px, 1102500 cellules de données ; code des cellules connues 3 (bourrage 6516 cellules)
+états évalués 200, écartés (étiquette ou référence absente) 0, écartés (erreur dure > 0.45 ou < 1000 cellules) 0 ; erreur dure moyenne des états évalués 0.26593 ; étalonnage du produit rejeté (accord des pilotes) 200 fois
+blocs 2×2 : 51699725 valides, 4300275 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 3×3 : 20905263 valides, 3885937 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 4×4 : 10251325 valides, 3748675 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+rejeu réduit ÷3 (flou 0 px, bruit 1) : 300 images 1280×720 → <travail>/jeu_x3_s0
+
+## x1.5_s0.8
+# ff1-labreplay ff1-blocs : blocs conditionnés sur le motif émis (REJEU hors ligne)
+capture 2560×1440 ; images traitées 300 (300 premières images de F-r3) ; grille 1400×800 cellules de 2 px, 1102500 cellules de données ; code des cellules connues 3 (bourrage 6516 cellules)
+états évalués 200, écartés (étiquette ou référence absente) 0, écartés (erreur dure > 0.45 ou < 1000 cellules) 0 ; erreur dure moyenne des états évalués 0.22325 ; étalonnage du produit rejeté (accord des pilotes) 0 fois
+blocs 2×2 : 51767275 valides, 4232725 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 3×3 : 21000535 valides, 3790665 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 4×4 : 10301725 valides, 3698275 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+rejeu réduit ÷1.5 (flou 0.8 px, bruit 1) : 300 images 2560×1440 → <travail>/jeu_x1.5_s0.8
+
+## x2_s0.8
+# ff1-labreplay ff1-blocs : blocs conditionnés sur le motif émis (REJEU hors ligne)
+capture 1920×1080 ; images traitées 300 (300 premières images de F-r3) ; grille 1400×800 cellules de 2 px, 1102500 cellules de données ; code des cellules connues 3 (bourrage 6516 cellules)
+états évalués 200, écartés (étiquette ou référence absente) 0, écartés (erreur dure > 0.45 ou < 1000 cellules) 0 ; erreur dure moyenne des états évalués 0.28092 ; étalonnage du produit rejeté (accord des pilotes) 200 fois
+blocs 2×2 : 48625150 valides, 7374850 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 3×3 : 19618845 valides, 5172355 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 4×4 : 9575650 valides, 4424350 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+rejeu réduit ÷2 (flou 0.8 px, bruit 1) : 300 images 1920×1080 → <travail>/jeu_x2_s0.8
+
+## x3_s0.8
+# ff1-labreplay ff1-blocs : blocs conditionnés sur le motif émis (REJEU hors ligne)
+capture 1280×720 ; images traitées 300 (300 premières images de F-r3) ; grille 1400×800 cellules de 2 px, 1102500 cellules de données ; code des cellules connues 3 (bourrage 6516 cellules)
+états évalués 194, écartés (étiquette ou référence absente) 0, écartés (erreur dure > 0.45 ou < 1000 cellules) 6 ; erreur dure moyenne des états évalués 0.35697 ; étalonnage du produit rejeté (accord des pilotes) 194 fois
+blocs 2×2 : 37440200 valides, 16879800 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 3×3 : 15003090 valides, 9044374 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+blocs 4×4 : 7296625 valides, 6283375 écartés (pilote ou cellule non observée) ; modèle gaussien non évalué 0 blocs
+rejeu réduit ÷3 (flou 0.8 px, bruit 1) : 300 images 1280×720 → <travail>/jeu_x3_s0.8
+
+## contrôle : x1 rejoué par le binaire final sur le brut (--frames 0..300) : 8 CSV identiques octet pour octet

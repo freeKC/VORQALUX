@@ -1,0 +1,60 @@
+# Plan de la séance 1 — généré par lab/tools/seance1/gen_campaigns.py, NE PAS ÉDITER À LA MAIN.
+# Lu par lab/tools/lab-run.sh --step <étape>. Volumes CALCULÉS (images × octets), pas mesurés.
+# pose : S = pose de séance (session.env) ; sinon µs, ISO ajusté pour conserver pose × ISO.
+# frames = ⌈secondes × cadence⌉ + 2 ; cadence = 1e9 / frame_duration_ns si imposée.
+# repetitions = rafales de l'étape (lab-run.sh --rep N) pour la cible de puissance (80 %) ;
+# repetitions_s1 = palier de la séance 1 (MODULATIONS.md §6.1, amendement 5) ;
+# répétition N ≥ 2 d'une étape multi-récepteurs : variante repetitions/<campagne>_rNN.json ;
+# gib = volume d'UNE rafale.
+step	priority	campaign	screen	size	fps	frame_duration_ns	exposure	chroma	seconds	tour_s	frames	gib	repetitions	repetitions_s1	description
+A-reglage	1	seance1/photometrie_ecranA.json	A	1920x1080	30	-	S	false	2.0	10.10	62	0.12	1	1	réglage : verrouillage, cadrage, ISO de séance (2 s)
+A-r0a	1	seance1/profil_rapide_ecranA.json	A	3840x2160	30	-	S	false	1.0	29.00	32	0.25	1	1	séance A, R0 : 1 s en 3840×2160, téléphone immobile (rapport des champs avec A-r0b)
+A-r0b	1	seance1/profil_rapide_ecranA.json	A	4080x3060	30	-	S	false	1.0	29.00	32	0.37	1	1	séance A, R0 : 1 s en 4080×3060, même position que A-r0a
+A-r1	1	seance1/profil_rapide_ecranA.json	A	3840x2160	30	-	S	false	31.0	29.00	932	7.20	1	1	séance A, R1 : profil rapide 3840×2160, écran à 93-97 % de la hauteur (1,00-1,05 ; --cadrage), binaire 2 px tenues 8 et 6, 3 px
+A-r2	1	seance1/profil_rapide_ecranA_4080.json	A	4080x3060	30	-	S	false	20.0	19.00	602	7.00	1	1	séance A, R2 : 4080×3060, téléphone rapproché, écran à 93-97 % de la largeur (1,18-1,24 ; --cadrage --target-size 4080x3060), 4 marqueurs dans l'image (binaire 2 px tenue 8)
+A-r3	1	seance1/profil_rapide_ecranA_60.json	A	1920x1080	60	-	4000	false	30.0	27.25	1802	3.48	1	1	R3 : 1920×1080 à 60 i/s nominal, binaire 4 et 3 px, tenues 4 et 3 (30 et 40 états/s), pose 4 ms, cadrage 0,50-0,525
+A-r3b	2	seance1/profil_rapide_ecranA_60.json	A	1920x1080	60	16900000	4000	false	30.0	27.25	1778	3.43	1	1	R3 : comme A-r3 à 59,17 i/s (balayage de phase, comme A-c3), même position
+A-a1	1	seance1/photometrie_ecranA.json	A	1920x1080	30	-	S	true	11.1	10.10	335	0.97	1	1	(a) photométrie, HDR tel qu'il est (actif)
+A-a2	1	seance1/photometrie_ecranA.json	A	1920x1080	30	-	S	true	11.1	10.10	335	0.97	1	1	(a) photométrie, HDR inactif, mêmes pose et ISO
+A-b1	1	seance1/densite_ecranA.json	A	3840x2160	30	-	S	false	12.5	11.50	377	2.91	1	1	(b) densité en 3840×2160
+A-b2	1	seance1/densite_ecranA.json	A	1920x1080	30	-	S	false	12.5	11.50	377	0.73	1	1	(b) densité en 1920×1080, même position
+A-c1	1	seance1/temps_ecranA.json	A	1920x1080	30	34000000	4000	false	10.9	9.91	323	0.62	1	1	(c) temps, 29,41 i/s (balayage de phase), pose 4 ms
+A-c2	2	seance1/temps_ecranA.json	A	1920x1080	30	34000000	12000	false	10.9	9.91	323	0.62	1	1	(c) temps, 29,41 i/s, pose 12 ms
+A-c3	1	seance1/temps_ecranA.json	A	1920x1080	60	16900000	4000	false	10.9	9.91	647	1.25	1	1	(c) temps, 59,17 i/s (balayage de phase), pose 4 ms
+A-c4	2	seance1/temps_ecranA.json	A	1920x1080	60	16900000	8000	false	10.9	9.91	647	1.25	1	1	(c) temps, 59,17 i/s, pose 8 ms
+A-c5	2	seance1/temps_ecranA.json	A	1920x1080	30	-	4000	false	10.9	9.91	329	0.64	1	1	(c) temps, 30,00 i/s nominal (phase figée, cas d'usage réel), pose 4 ms
+A-d1	1	seance1/modulations_ecranA.json	A	3840x2160	30	-	S	false	12.8	11.80	386	2.98	1	1	(d) modulations, ordre direct, 3840×2160
+A-d2	2	seance1/modulations_ecranA_inverse.json	A	3840x2160	30	-	S	false	12.8	11.80	386	2.98	1	1	(d) modulations, ordre inverse, 3840×2160
+A-d3	1	seance1/modulations_ecranA.json	A	1920x1080	30	-	S	false	12.8	11.80	386	0.75	1	1	(d) modulations, ordre direct, 1920×1080, même position que A-d1
+A-d4	2	seance1/modulations_ecranA_inverse.json	A	1920x1080	30	-	S	false	12.8	11.80	386	0.75	1	1	(d) modulations, ordre inverse, 1920×1080
+A-d5	2	seance1/modulations_ecranA.json	A	2560x1440	30	-	S	false	12.8	11.80	386	1.33	1	1	(d) modulations, ordre direct, 2560×1440 (÷1,5), même position que A-d1 (verdict : A-m5)
+A-d6	2	seance1/modulations_ecranA.json	A	1280x720	30	-	S	false	12.8	11.80	386	0.33	1	1	(d) modulations, ordre direct, 1280×720 (÷3), même position que A-d1 (verdict : A-m6)
+A-d7	3	seance1/modulations_ecranA.json	A	960x540	30	-	S	false	12.8	11.80	386	0.19	1	1	(d) modulations, ordre direct, 960×540 (÷4, si PROBE l'annonce ; verdict : A-m7)
+A-m1	1	seance1/multirecepteurs_ecranA.json	A	3840x2160	30	-	S	false	12.4	11.40	374	2.89	8	8	(d) multi-récepteurs, ordre direct, 3840×2160 (÷1)
+A-m5	1	seance1/multirecepteurs_ecranA.json	A	2560x1440	30	-	S	false	12.4	11.40	374	1.28	33	3	(d) multi-récepteurs, ordre direct, 2560×1440 (÷1,5), même position que A-m1
+A-m3	1	seance1/multirecepteurs_ecranA.json	A	1920x1080	30	-	S	false	12.4	11.40	374	0.72	32	3	(d) multi-récepteurs, ordre direct, 1920×1080 (÷2), même position que A-m1
+A-m6	1	seance1/multirecepteurs_ecranA.json	A	1280x720	30	-	S	false	12.4	11.40	374	0.32	22	22	(d) multi-récepteurs, ordre direct, 1280×720 (÷3), même position que A-m1
+A-m7	1	seance1/multirecepteurs_ecranA.json	A	960x540	30	-	S	false	12.4	11.40	374	0.18	1	1	(d) multi-récepteurs, ordre direct, 960×540 (÷4, si PROBE l'annonce), même position
+A-m2	2	seance1/multirecepteurs_ecranA_inverse.json	A	3840x2160	30	-	S	false	12.4	11.40	374	2.89	3	1	(d) multi-récepteurs, ordre INVERSE, 3840×2160 (contrôle de dérive à ÷1)
+A-m4	2	seance1/multirecepteurs_ecranA_inverse.json	A	1920x1080	30	-	S	false	12.4	11.40	374	0.72	3	3	(d) multi-récepteurs, ordre INVERSE, 1920×1080 (contrôle de dérive à ÷2)
+B-reglage	3	seance1/photometrie_ecranB.json	B	1920x1080	30	-	S	false	2.0	10.78	62	0.12	1	1	réglage écran B (2 s)
+B-a1	3	seance1/photometrie_ecranB.json	B	1920x1080	30	-	S	true	11.8	10.78	356	1.03	1	1	(a) photométrie écran B
+B-b1	3	seance1/densite_ecranB.json	B	3840x2160	30	-	S	false	12.8	11.80	386	2.98	1	1	(b) densité écran B, 3840×2160
+B-b2	3	seance1/densite_ecranB.json	B	1920x1080	30	-	S	false	12.8	11.80	386	0.75	1	1	(b) densité écran B, 1920×1080
+B-c1	3	seance1/temps_ecranB.json	B	1920x1080	30	-	4000	false	9.1	8.15	275	0.53	1	1	(c) temps écran B, 30 i/s nominal (74,97 Hz balaye la phase), pose 4 ms
+B-c3	3	seance1/temps_ecranB.json	B	1920x1080	60	-	4000	false	9.1	8.15	548	1.06	1	1	(c) temps écran B, 60 i/s nominal, pose 4 ms
+B-d1	3	seance1/modulations_ecranB.json	B	3840x2160	30	-	S	false	12.8	11.80	386	2.98	1	1	(d) modulations écran B, ordre direct, 3840×2160
+B-d2	3	seance1/modulations_ecranB_inverse.json	B	3840x2160	30	-	S	false	12.8	11.80	386	2.98	1	1	(d) modulations écran B, ordre inverse, 3840×2160
+B-d3	3	seance1/modulations_ecranB.json	B	1920x1080	30	-	S	false	12.8	11.80	386	0.75	1	1	(d) modulations écran B, ordre direct, 1920×1080
+B-m1	3	seance1/multirecepteurs_ecranB.json	B	3840x2160	30	-	S	false	12.4	11.40	374	2.89	8	8	(d) multi-récepteurs écran B, ordre direct, 3840×2160
+B-m5	3	seance1/multirecepteurs_ecranB.json	B	2560x1440	30	-	S	false	12.4	11.40	374	1.28	33	3	(d) multi-récepteurs écran B, ordre direct, 2560×1440
+B-m3	3	seance1/multirecepteurs_ecranB.json	B	1920x1080	30	-	S	false	12.4	11.40	374	0.72	32	3	(d) multi-récepteurs écran B, ordre direct, 1920×1080
+B-m6	3	seance1/multirecepteurs_ecranB.json	B	1280x720	30	-	S	false	12.4	11.40	374	0.32	22	22	(d) multi-récepteurs écran B, ordre direct, 1280×720
+B-m7	3	seance1/multirecepteurs_ecranB.json	B	960x540	30	-	S	false	12.4	11.40	374	0.18	1	1	(d) multi-récepteurs écran B, ordre direct, 960×540 (÷4, si PROBE l'annonce)
+B-m2	3	seance1/multirecepteurs_ecranB_inverse.json	B	3840x2160	30	-	S	false	12.4	11.40	374	2.89	3	1	(d) multi-récepteurs écran B, ordre INVERSE, 3840×2160
+B-m4	3	seance1/multirecepteurs_ecranB_inverse.json	B	1920x1080	30	-	S	false	12.4	11.40	374	0.72	3	3	(d) multi-récepteurs écran B, ordre INVERSE, 1920×1080
+# Séance B (FF1, émetteur du produit, AUCUNE campagne lab-frame) : lab-run.sh --step F-rN --ff1 <fichier> ; campaign = variante ff1:code=…,hold=…[,experimental],file=… ; tour_s sans objet.
+F-r1	1	ff1:code=1,hold=8,file=f24m.bin	A	3840x2160	30	-	S	false	31.0	-	932	7.20	1	1	séance B, rafale 1 : FF1 réglage R (code 1, 1/2), tenue 8, f24m.bin, émetteur vorqalux-tx (--ff1)
+F-r2	1	ff1:code=3,hold=8,file=f30m.bin	A	3840x2160	30	-	S	false	31.0	-	932	7.20	1	1	séance B, rafale 2 (CRITÈRE DE RÉUSSITE) : FF1 réglage T (code 3, 2/3), tenue 8, f30m.bin
+F-r3	2	ff1:code=3,hold=6,file=f30m.bin	A	3840x2160	30	-	S	false	31.0	-	932	7.20	1	1	séance B, rafale 3 (facultative, EXPÉRIMENTALE) : FF1 code 3, tenue 6, f30m.bin
+F-r4	2	ff1:code=4,hold=8,experimental,file=f30m.bin	A	3840x2160	30	-	S	false	31.0	-	932	7.20	1	1	séance B, rafale 4 (facultative, EXPÉRIMENTALE) : FF1 code 4 (3/4), tenue 8, f30m.bin

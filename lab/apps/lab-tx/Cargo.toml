@@ -1,0 +1,54 @@
+[package]
+name = "lab-tx"
+license = "Apache-2.0"
+description = "VORQALUX Optical Lab : émetteur plein écran Windows (campagnes lab-frame, journal QPC, auto-test de rendu)"
+version.workspace = true
+edition.workspace = true
+# wgpu 30 exige Rust 1.87 ; `slice::as_chunks` (comparaisons de pixels) 1.88.
+rust-version = "1.88"
+publish = false
+
+[[bin]]
+name = "lab-tx"
+path = "src/main.rs"
+
+# Versions externes épinglées exactement, identiques à celles de `apps/desktop` du workspace
+# racine (déjà présentes dans le cache local : aucune résolution réseau). Licences lues dans les
+# sources du registre :
+#   wgpu 30.0.2 : MIT OR Apache-2.0 ; winit 0.30.13 : Apache-2.0 ; pollster 0.4.0 :
+#   Apache-2.0 OR MIT ; windows-sys 0.61.2 et windows 0.62.2 : MIT OR Apache-2.0 ;
+#   log 0.4.35, serde 1.0.229, serde_json 1.0.154, png 0.18.1, rayon 1.12.0,
+#   clap 4.5.42 (couleur et suggestions désactivées) : MIT OR Apache-2.0.
+# Aucune de ces dépendances n'ouvre de socket. Seul le backend DX12 de wgpu est compilé.
+# `windows` 0.62 est déjà tiré par wgpu-hal (DX12) : il ne sert ici qu'à lire les statistiques
+# de présentation DXGI de la chaîne d'échange (module `dxgi`).
+[dependencies]
+vq-lab-core = { path = "../../crates/vq-lab-core" }
+wgpu = { version = "=30.0.2", default-features = false, features = ["std", "parking_lot", "dx12", "wgsl"] }
+winit = { version = "=0.30.13", default-features = false, features = ["rwh_06"] }
+pollster = "=0.4.0"
+log = "=0.4.35"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+png = "=0.18.1"
+rayon = "=1.12.0"
+clap = { version = "=4.5.42", default-features = false, features = ["std", "help", "usage", "error-context", "derive"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Devices_Display",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Performance",
+    "Win32_System_Power",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+] }
+windows = { version = "=0.62.2", default-features = false, features = [
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+] }
+
+[lints]
+workspace = true

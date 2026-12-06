@@ -1,0 +1,39 @@
+//! `vq-ffi` — pont JNI Android du récepteur VORQALUX.
+//!
+//! Deux couches :
+//!
+//! * [`session`] : **cœur en Rust pur**, sans JNI ni `unsafe`, testable sur PC. Une
+//!   [`session::NativeSession`] possède un démodulateur ([`vq_phy::Demodulator`], appelé sur le
+//!   thread caméra) et un récepteur persistant ([`vq_rx::Receiver`], possédé par un thread de
+//!   réception dédié qui fait l'ingestion, les commits et les fsync ; le décodage RaptorQ/Merkle
+//!   tourne sur les threads de travail de vq-rx). Le thread caméra ne touche jamais au disque.
+//! * [`jni_api`] : fonctions `extern "system"` exportées pour la classe Kotlin
+//!   `com.vorqalux.receiver.core.NativeCore` (référence : `crates/ffi/kotlin/NativeCore.kt`).
+//!   Seule partie du dépôt où `unsafe` est permis ; aucune panique ne traverse la frontière
+//!   (chaque appel passe par `catch_unwind` via `EnvUnowned::with_env`, et le cœur rattrape
+//!   lui-même les paniques de ses dépendances).
+//!
+//! Les handles remis à Kotlin sont des identifiants opaques résolus par [`registry`], jamais des
+//! pointeurs : un handle périmé ou inventé produit une erreur propre, pas un accès mémoire
+//! invalide.
+//!
+//! Profil rapide FF1 (lot L8, ADR 0012 D6) : [`session::fast::FastSession`] possède le pipeline
+//! temps réel `vq_fast::ff1::Ff1Realtime` et la même chaîne de transport `vq-rx` persistante ;
+//! fonctions JNI `nativeFast…` de la même classe `NativeCore`. L'épinglage des fils du pipeline
+//! et le relevé du cœur courant sont en code sûr dans [`affinity`] ; leurs deux appels système
+//! (`sched_setaffinity`, `sched_getcpu`) sont dans [`jni_api`], seul module avec `unsafe` (outre
+//! `sysprobe`, antérieur au lot L8).
+//!
+//! Aucune dépendance réseau, aucun socket, aucune télémétrie : les traces JSONL sont écrites
+//! seulement dans le fichier local demandé par l'application.
+
+pub mod affinity;
+pub mod jni_api;
+pub mod registry;
+pub mod session;
+pub mod sysprobe;
+
+/// Version de l'interface native (JSON + signatures JNI). Incrémentée à toute modification
+/// incompatible ; Kotlin la compare à sa propre constante au chargement. 2 : profil rapide FF1
+/// (fonctions `nativeFast…`, lot L8).
+pub const ABI_VERSION: u32 = 2;

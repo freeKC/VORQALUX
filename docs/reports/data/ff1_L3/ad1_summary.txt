@@ -1,0 +1,8 @@
+format contrôlé contre le labo : 7 conditions binaires, cycle de 177 états
+étiquette de campagne 228794F4
+passe A : 386 images lues ; accord avec analyse/frames.csv du labo : verrouillage 386/386, bandeaux 386/386, fraction de rangées propres (±5e-7) 386/386, groupes (cond:état, cellules des conditions visées) 386/386
+images démodulées (conditions {2, 15, 16}) : [(141, 165), (346, 358)]
+assemblage : 18 états clos en ligne (règle D2), 0 à la fin du flux
+dérive entre images consécutives de même condition (27 paires) : homographie médiane 3.287 px capteur, max 14.821 ; champ de recalage : écart médian des médianes 0.1363 px écran, max 5.8003
+passe B (front du labo et front produit, mêmes images, fronts neufs) : observations labo 34 / produit 34 ; cellules valides des deux côtés 28642645 dont identiques bit à bit 28642645 ; valides d'un seul côté 0 ; écart max 0e0
+durée totale 313.9 s ; fils rayon 32

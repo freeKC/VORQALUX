@@ -1,0 +1,11 @@
+etape,information_bas,information_haut,utile_bas,utile_haut,utile_bas_Mo_s,utile_haut_Mo_s
+"Mesuré F-r3 (produit, code 3, 19.978 états/s ; utile MESURE)",2329,2329,1745.4,1745.4,1.7873,1.7873
+"Mesuré F-r4 (produit, code 5, 19.989 états/s ; utile MESURE)",2408.2,2408.2,1990.5,1990.5,2.0383,2.0383
+"A. binaire, tenue 6, M = 20, égaliseur (GMI F-r3 0,944)",2541.3,2541.3,1904.5,2100.5,1.9502,2.151
+"Borne binaire 20 états/s, une observation par état (1 bit)",2691.7,2691.7,2017.2,2224.8,2.0656,2.2782
+"B. A + tenue 4, mélanges traités (bas : pire phase)",2858.6,3767.2,2142.3,3113.8,2.1937,3.1885
+C. B + zone M = 12,3176.3,4380.7,2380.4,3620.9,2.4375,3.7078
+"Borne binaire 30 états/s, M = 6, une observation par état",5219,5219,3911.2,4313.8,4.0051,4.4174
+"D. C + PAM4 à 2 px, égaliseur linéaire",3176.3,5761.1,2380.4,4761.9,2.4375,4.8762
+"D-borne. C + PAM4, borne à voisines connues (non réalisée)",4850.4,7250,3635,5992.6,3.7222,6.1364
+E. D + couleur (NOT RUN),3176.3,8641.7,2380.4,7142.9,2.4375,7.3144

@@ -1,0 +1,75 @@
+# Lot L8, étape 2 (application Android) : construction et contrôles sur PC (TEST), 2026-12-05
+# Aucune mesure du téléphone dans ce fichier. Lignes de Gradle recodées (console Windows-1252) en UTF-8.
+
+## 1. CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=8 bash tools/build-android-libs.sh (EXPECTED_JNI=30)
+== cargo ndk (API 26, release) ==
+   Compiling vq-fast v0.1.0 (crates\fast)
+   Compiling vq-rx v0.1.0 (crates\rx)
+   Compiling vq-ffi v0.2.1 (crates\ffi)
+   Compiling vq-softfec v0.1.0 (crates\softfec)
+   Compiling vq-fast v0.1.0 (crates\fast)
+   Compiling vq-rx v0.1.0 (crates\rx)
+   Compiling vq-ffi v0.2.1 (crates\ffi)
+== arm64-v8a : crates/ffi/jniLibs/arm64-v8a/libvq_ffi.so (2750888 octets) ==
+sha256 2926404a431e4f808bcd11ea1860190fcc70a9b88f66f18a56011c4ded37c9ba
+symboles JNI exportés : 30 (attendu 30)
+segments LOAD (alignement) :
+    LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x293200 0x293200 R E 0x4000
+    LOAD           0x293200 0x0000000000297200 0x0000000000297200 0x00af68 0x00ce00 RW  0x4000
+    LOAD           0x29e168 0x00000000002a6168 0x00000000002a6168 0x000f90 0x0018c8 RW  0x4000
+  alignement ≥ 16 Kio : OK
+importations réseau : aucune
+dépendances dynamiques :
+  [libdl.so]
+  [libm.so]
+  [libc.so]
+== x86_64 : crates/ffi/jniLibs/x86_64/libvq_ffi.so (3149392 octets) ==
+sha256 00d2ac0dc6515ae85514775d9209f8ddc9d2632f995828a6f35629879ccdfc67
+symboles JNI exportés : 30 (attendu 30)
+segments LOAD (alignement) :
+    LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x2f2760 0x2f2760 R E 0x4000
+    LOAD           0x2f2760 0x00000000002f6760 0x00000000002f6760 0x00ce98 0x00d8a0 RW  0x4000
+    LOAD           0x2ff5f8 0x00000000003075f8 0x00000000003075f8 0x000fa8 0x0018e8 RW  0x4000
+  alignement ≥ 16 Kio : OK
+importations réseau : aucune
+dépendances dynamiques :
+  [libdl.so]
+  [libm.so]
+  [libc.so]
+code 0
+
+## 2. cd apps/android && ./gradlew --offline --max-workers=2 lint testDebugUnitTest assembleDebug checkDebugApkPolicy
+  vq-ffi arm64-v8a : 2750888 octets, segments LOAD alignés ≥ 16 Kio, 30 symboles JNI = NativeCore.kt  (syncVqNativeLibs)
+  vq-ffi x86_64 : 3149392 octets, segments LOAD alignés ≥ 16 Kio, 30 symboles JNI = NativeCore.kt  (syncVqNativeLibs)
+  composant activity : com.vorqalux.receiver.bench.BenchActivity exported=true
+  composant activity : com.vorqalux.receiver.MainActivity exported=true
+  composant receiver : androidx.profileinstaller.ProfileInstallReceiver exported=true
+  composant provider : androidx.startup.InitializationProvider exported=false
+  APK : D:\DEV\VORQALUX\VORQALUX_V3\apps\android\app\build\outputs\apk\debug\app-debug.apk (22302311 octets)
+  aapt2 dump permissions : [android.permission.CAMERA, com.vorqalux.receiver.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION]
+  lib/arm64-v8a/libvq_ffi.so : 2750888 octets, non compressée
+  lib/x86_64/libvq_ffi.so : 3149392 octets, non compressée
+  zipalign -c -P 16 -v 4 : code 0, Verification successful
+  Politique APK : OK (aucune permission réseau, allowBackup=false, .so alignées 16 Kio)
+  BUILD SUCCESSFUL in 42s
+  lint : 0 errors, 2 warnings (OldTargetApi et ChromeOsAbiSupport sur app/build.gradle.kts, préexistants)
+  tests JVM (testDebugUnitTest) :
+    com.vorqalux.receiver.CameraLogicTest : 12 tests, 0 échec
+    com.vorqalux.receiver.DiagnosticsLogicTest : 16 tests, 0 échec
+    com.vorqalux.receiver.FastLogicTest : 20 tests, 0 échec
+    com.vorqalux.receiver.FormatTest : 7 tests, 0 échec
+    com.vorqalux.receiver.FunnelTableTest : 5 tests, 0 échec
+    com.vorqalux.receiver.OverlayGeometryTest : 7 tests, 0 échec
+    com.vorqalux.receiver.SnapshotParsingTest : 9 tests, 0 échec
+    com.vorqalux.receiver.bench.BenchLogicTest : 11 tests, 0 échec
+    total : 87 tests, 0 échec
+  APK de débogage : apps/android/app/build/outputs/apk/debug/app-debug.apk, 22302311 octets, SHA-256 e5220e909892752533111f440aec039890b0d4603bd1294583f21ee7f244a7da
+
+## 3. ./gradlew --offline --max-workers=2 assembleRelease (absence du banc dans la publication ; APK non signée, non livrée)
+  composant activity : com.vorqalux.receiver.MainActivity exported=true
+  composant receiver : androidx.profileinstaller.ProfileInstallReceiver exported=true
+  composant provider : androidx.startup.InitializationProvider exported=false
+  APK : D:\DEV\VORQALUX\VORQALUX_V3\apps\android\app\build\outputs\apk\release\app-release-unsigned.apk (14666837 octets)
+  Politique APK : OK (aucune permission réseau, allowBackup=false, .so alignées 16 Kio)
+  BUILD SUCCESSFUL in 15s
+  références « Lcom/vorqalux/receiver/bench/ » dans les dex (zipfile + recherche d'octets) : publication 0, débogage 65 (même état des sources que l'APK de débogage ci-dessus)

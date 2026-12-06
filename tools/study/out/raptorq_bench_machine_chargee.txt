@@ -1,0 +1,22 @@
+== cli : réplique de `vorqalux bench` raptorq_decode_10pct_repair (vq-fountain, T=256) ==
+F=262528 K=1026 : min 6.16 ms, médiane 6.63 ms, max 19.63 ms (n=10)
+== encode : coût émetteur ==
+C=16 F=262272 T=256 K=1025 : plan 5.1 ms ; encodeur de bloc (plan en cache, données comprises) min 1.65 ms, médiane 1.77 ms, max 2.44 ms (n=5) ; 548038 symboles de réparation/s (140.30 Mo/s)
+C=16 F=262272 T=32 K=8196 : plan 62.1 ms ; encodeur de bloc (plan en cache, données comprises) min 5.12 ms, médiane 5.42 ms, max 21.41 ms (n=5) ; 383936 symboles de réparation/s (12.29 Mo/s)
+C=409600 F=262752 T=256 K=1027 : plan 20.6 ms ; encodeur de bloc (plan en cache, données comprises) min 1.75 ms, médiane 1.75 ms, max 1.78 ms (n=5) ; 487592 symboles de réparation/s (124.82 Mo/s)
+C=409600 F=262752 T=32 K=8211 : plan 61.5 ms ; encodeur de bloc (plan en cache, données comprises) min 5.12 ms, médiane 5.25 ms, max 23.34 ms (n=5) ; 385151 symboles de réparation/s (12.32 Mo/s)
+== decode : temps de décodage d'un bloc (exactement K symboles ; +1 si rang insuffisant) ==
+C=16 T=256 K=1025 pertes sources 10 % : min 5.57 ms, médiane 7.86 ms, max 34.90 ms (n=15) (échecs de rang relancés : 0) ; 31.8 Mio/s
+C=16 T=256 K=1025 pertes sources 25 % : min 5.82 ms, médiane 7.14 ms, max 35.42 ms (n=15) (échecs de rang relancés : 0) ; 35.0 Mio/s
+C=16 T=256 K=1025 pertes sources 40 % : min 5.64 ms, médiane 6.33 ms, max 23.92 ms (n=15) (échecs de rang relancés : 0) ; 39.5 Mio/s
+C=16 T=32 K=8196 pertes sources 10 % : min 59.13 ms, médiane 74.39 ms, max 98.49 ms (n=9) (échecs de rang relancés : 0) ; 3.4 Mio/s
+C=16 T=32 K=8196 pertes sources 25 % : min 57.56 ms, médiane 66.44 ms, max 102.76 ms (n=9) (échecs de rang relancés : 0) ; 3.8 Mio/s
+C=16 T=32 K=8196 pertes sources 40 % : min 30.14 ms, médiane 40.95 ms, max 55.88 ms (n=9) (échecs de rang relancés : 0) ; 6.1 Mio/s
+C=409600 T=256 K=1027 pertes sources 10 % : min 3.32 ms, médiane 3.62 ms, max 3.97 ms (n=9) (échecs de rang relancés : 0) ; 69.2 Mio/s
+C=409600 T=256 K=1027 pertes sources 25 % : min 3.26 ms, médiane 3.45 ms, max 4.16 ms (n=9) (échecs de rang relancés : 0) ; 72.6 Mio/s
+C=409600 T=256 K=1027 pertes sources 40 % : min 3.14 ms, médiane 3.36 ms, max 3.76 ms (n=9) (échecs de rang relancés : 0) ; 74.5 Mio/s
+C=409600 T=32 K=8211 pertes sources 10 % : min 25.96 ms, médiane 29.00 ms, max 31.25 ms (n=5) (échecs de rang relancés : 0) ; 8.6 Mio/s
+C=409600 T=32 K=8211 pertes sources 25 % : min 23.17 ms, médiane 26.87 ms, max 34.90 ms (n=5) (échecs de rang relancés : 0) ; 9.3 Mio/s
+C=409600 T=32 K=8211 pertes sources 40 % : min 26.99 ms, médiane 33.49 ms, max 40.10 ms (n=5) (échecs de rang relancés : 0) ; 7.5 Mio/s
+mem T=256 K=1025 : PeakWorkingSet64 = 8404992 octets (processus complet : bloc, encodeur, symboles reçus, décodeur)
+mem T=32 K=8196 : PeakWorkingSet64 = 26165248 octets (processus complet : bloc, encodeur, symboles reçus, décodeur)

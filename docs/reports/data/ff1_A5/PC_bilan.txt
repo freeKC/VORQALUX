@@ -1,0 +1,30 @@
+--- bilan de l'essai croisé FF1-H, programme P-C (c2:3x10,c3:3x3,c4:3x1,c8:3x1,c12:3x1) ; SIMULATION : caméras synthétiques non calibrées, aucune mesure ---
+fichier 262144 octets, SHA-256 616e4bc191b8a0501136c2256dcc4054a9ad47255d6708ffaa2f24fd4e896de4 ; écran 3200x2000, M = 20, tenue 6 ; 940 états émis
+
+== flou 0.4 px ==
+récepteur  capteur     échelle  statut      fichier Kio/s  en s   types lus (pertes ≤ 10 %)      D lus  η     D admis SIM  (sans égaliseur : statut, D lus)
+E1         3840x2160   0.95     PASS               852.9    0.3  c4:3,c3:3,c2:3,c12:3,c8:3       1160.8  0.73   1131.1      (PASS, 1160.8)
+    c4:3   blocs 210/210 pertes 0.00 % ; NET D5 23.5 Kio/s (plein temps 376.0) ; 4 marqueurs 0/210 perdus, CP95 0.0142 ; admis SIM non jugeable
+    c3:3   blocs 1170/1170 pertes 0.00 % ; NET D5 131.7 Kio/s (plein temps 702.1) ; 4 marqueurs 0/1170 perdus, CP95 0.0026 ; admis SIM oui
+    c2:3   blocs 8850/8850 pertes 0.00 % ; NET D5 999.4 Kio/s (plein temps 1599.1) ; 4 marqueurs 0/3953 perdus, CP95 0.0008 ; admis SIM oui
+    c12:3  blocs 15/15 pertes 0.00 % ; NET D5 1.4 Kio/s (plein temps 22.6) ; 4 marqueurs 0/15 perdus, CP95 0.1810 ; admis SIM non jugeable
+    c8:3   blocs 45/45 pertes 0.00 % ; NET D5 4.8 Kio/s (plein temps 77.0) ; 4 marqueurs 0/45 perdus, CP95 0.0644 ; admis SIM non jugeable
+    GMI par type (ff1-run, rejeu en coset, prise E1) : c2:3 0.9992, c3:3 0.9993, c4:3 0.9998, c8:3 0.9997, c12:3 0.9996
+E3         1920x1080   0.475    PASS               852.9    0.3  c4:3,c3:3,c2:3,c12:3,c8:3       1161.4  0.73   1131.7      (PASS, 161.5)
+    c4:3   blocs 350/350 pertes 0.00 % ; NET D5 23.5 Kio/s (plein temps 376.2) ; 4 marqueurs 0/98 perdus, CP95 0.0301 ; admis SIM non jugeable
+    c3:3   blocs 1950/1950 pertes 0.00 % ; NET D5 131.7 Kio/s (plein temps 702.5) ; 4 marqueurs 0/1196 perdus, CP95 0.0025 ; admis SIM oui
+    c2:3   blocs 14750/14750 pertes 0.00 % ; NET D5 1000.0 Kio/s (plein temps 1600.0) ; 4 marqueurs 0/1770 perdus, CP95 0.0017 ; admis SIM oui
+    c12:3  blocs 25/25 pertes 0.00 % ; NET D5 1.4 Kio/s (plein temps 22.7) ; 4 marqueurs 0/25 perdus, CP95 0.1129 ; admis SIM non jugeable
+    c8:3   blocs 75/75 pertes 0.00 % ; NET D5 4.8 Kio/s (plein temps 77.1) ; 4 marqueurs 0/75 perdus, CP95 0.0392 ; admis SIM non jugeable
+E4         1280x720    0.3167   PASS               170.6    1.5  c4:3,c3:3,c12:3,c8:3             161.5  0.23    155.3      (PASS, 29.8)
+    c4:3   blocs 784/784 pertes 0.00 % ; NET D5 23.5 Kio/s (plein temps 376.4) ; 4 marqueurs 0/336 perdus, CP95 0.0089 ; admis SIM oui
+    c3:3   blocs 4394/4394 pertes 0.00 % ; NET D5 131.8 Kio/s (plein temps 702.9) ; 4 marqueurs 0/1066 perdus, CP95 0.0028 ; admis SIM oui
+    c2:3   blocs 0/33158 pertes 100.00 % ; NET D5 1000.5 Kio/s (plein temps 1600.7) ; 4 marqueurs 2714/2714 perdus, CP95 1.0000 ; admis SIM non
+    c12:3  blocs 56/56 pertes 0.00 % ; NET D5 1.4 Kio/s (plein temps 22.7) ; 4 marqueurs 0/56 perdus, CP95 0.0521 ; admis SIM non jugeable
+    c8:3   blocs 171/171 pertes 0.00 % ; NET D5 4.8 Kio/s (plein temps 77.1) ; 4 marqueurs 0/171 perdus, CP95 0.0174 ; admis SIM non jugeable
+plage dynamique SIMULATION (types lus) : non calculable (aucun récepteur ne compte ; F < 2 chunks)
+plage dynamique SIMULATION (types admis SIMULATION) : non calculable (aucun récepteur ne compte ; F < 2 chunks)
+plage dynamique SIMULATION (sans égaliseur, types lus) : non calculable (aucun récepteur ne compte ; F < 2 chunks)
+critère de G (SIMULATION, Rév. e) : point 2 (E1 et E3 reconstruisent) oui ; point 4 (D(E3) 1161.4 ≤ ½ D(E1) 1160.8) NON ; point 5 (E3 --types exclude-densest : PASS, fichier en 2.3 s) oui
+
+VERDICT (SIMULATION) : PASS

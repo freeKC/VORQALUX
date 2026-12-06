@@ -1,0 +1,30 @@
+# ff1-labreplay ff1-run : diagnostic référencé d'une rafale FF1 (REJEU hors ligne en coset
+# référencé, même statut que les rejeux du labo : pas un transfert)
+émission régénérée : fichier "f24m.bin", 25165824 octets, SHA-256 ba396f0352739937f7e7ec178dedfdabe25fcd9923aa30cfbbcfb4dd6ec2eaeb, manifeste 655851bc918d17f7321f935f525fc54fcbc0d7d81937b92d879d077d8366f9d7, étiquette 655851bc918d17f7, 96 chunks, W = 128 ; format 3200×2000 M = 20 c = 2 code 3 ; tenue 6 à 119.99988141542548 Hz ; ε = 0.1 ; ρ = 0 ; compteur initial 3970635072 ; carrousel continu ; 59 blocs et 353 symboles de données par état
+journal : nature "écran", 920 lignes state, ligne end présente, 0 lignes illisibles
+identité de l'émission conforme au journal (SHA-256, nom, manifeste, étiquette, chunks, blocs)
+codes rejoués : 0=LDPC(18720,6240), 1=LDPC(16576,8288), 2=LDPC(18088,10336), 3=LDPC(18576,12384), 4=LDPC(16512,12384), 5=LDPC(18040,14432), 6=LDPC(19776,16480) ; étalonnages : a-hist64x2-w8 ; chaîne BlockCodec réelle, code affiché seulement (--chain-coset pour les autres) ; zones 8×5
+capture : 932 images lues (plage toutes), verrouillées 919, avec au moins un bandeau lu 919 (98.61 %), verrouillées sans bandeau 0, images sans bandeau mais avec observation (identité prédite par le front) 0
+états décodés par le produit : 607 ; d'une autre session (non évalués) 0 ; hors de l'émission régénérée 0 ; évalués 607 ; incohérents (données ≠ référence, pilotes lus) 0
+référence : 709 états régénérés en 10.1 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 3955212 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 607 (écarts 0)
+canal (états cohérents) : erreur dure 2.7978e-1 (183698702 / 656585475 cellules, moyenne des observations), pilotes 2.7562e-1 (2875993 / 10434725) ; information mutuelle Miller-Madow (labo, 2 × 64 cases sur [−0,5 ; 1,5]) 0.2026 bit/cellule sur la moyenne, 0.2022 sur les observations isolées ; observations 909 dont 0 plus proches d'un état voisin (oracle d'identité par la vérité) et 3 d'identité douteuse (> 30 % d'erreur dure sans voisin c ± 1 plus proche : état plus éloigné, image à cheval ou canal très mauvais)
+bits affichés (cellules de données, états cohérents) : 0.49998 de 1 sur 669217500 (brouillage et bourrage pseudo-aléatoires : équilibre attendu à 0,5)
+carte de l'erreur dure par zone (‰, ligne = zone verticale) :
+   292.731 284.518 272.965 264.666 261.277 263.996 262.320 258.374
+   304.534 286.498 272.138 255.609 251.030 257.696 266.689 261.522
+   312.936 295.444 274.886 254.394 250.508 259.794 274.235 267.521
+   321.074 305.318 289.903 269.177 263.612 274.115 280.142 274.316
+   321.567 320.532 310.855 300.168 295.478 295.907 285.553 279.691
+produit contre rejeu (code affiché 3, états comparés 607) : états en désaccord 0 ; blocs différents rejeu réel / produit 0 ; rejeu coset / produit 0 ; étalonnages différents 0 ; charges décodées par le produit différentes de celles de l'émetteur 0
+rejeu en coset (états cohérents 607, durée au format 30.350 s, au journal 30.350 s) :
+  a-hist64x2-w8  LDPC(18720,6240)   id 0 blocs   35206 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.2046
+  a-hist64x2-w8  LDPC(16576,8288)   id 1 blocs   40062 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.2043
+  a-hist64x2-w8  LDPC(18088,10336)  id 2 blocs   36420 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.2047
+  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs   35813 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.2042
+  a-hist64x2-w8  LDPC(16512,12384)  id 4 blocs   40062 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.2045
+  a-hist64x2-w8  LDPC(18040,14432)  id 5 blocs   37027 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.2038
+  a-hist64x2-w8  LDPC(19776,16480)  id 6 blocs   33385 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.2046
+net_rates.py : états affichés (étendue des compteurs évalués) 622, durée 31.100 s (journal)
+coûts : front du produit 65.3 s (70 ms par image) ; régénération 10.1 s ; évaluation 221.6 s
+VERDICT : RÉFÉRENCE COHÉRENTE (code de retour 0)
+durée totale 299.0 s ; fils rayon 8

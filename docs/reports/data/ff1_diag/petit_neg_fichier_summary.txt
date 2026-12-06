@@ -1,0 +1,11 @@
+# ff1-labreplay ff1-run : diagnostic référencé d'une rafale FF1 (REJEU hors ligne en coset
+# référencé, même statut que les rejeux du labo : pas un transfert)
+émission régénérée : fichier "autre.bin", 307200 octets, SHA-256 5f9696bb7280fcd10507c529d4f626b0fc12dcfea543fd32df96f9c8ec3789d9, manifeste c18764788816d5a625fe8d0440b83c2d568b63b9f8d5f77357f4a91effa5afe1, étiquette c18764788816d5a6, 2 chunks, W = 128 ; format 1280×800 M = 8 c = 2 code 1 ; tenue 8 à 120 Hz ; ε = 0.1 ; ρ = 0 ; compteur initial 4294967270 ; carrousel continu ; 10 blocs et 39 symboles de données par état
+journal : nature "simulation, sans écran", 60 lignes state, ligne end présente, 0 lignes illisibles
+INCOHÉRENCE : SHA-256 du fichier : régénéré 5f9696bb7280fcd10507c529d4f626b0fc12dcfea543fd32df96f9c8ec3789d9, journal 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62
+INCOHÉRENCE : nom du fichier (entre dans le manifeste) : régénéré autre.bin, journal source.bin
+INCOHÉRENCE : manifeste : régénéré c18764788816d5a625fe8d0440b83c2d568b63b9f8d5f77357f4a91effa5afe1, journal cb4a5c8e91219698d7083146aa6576acf4090871c4f0a355d86cd346c6963080
+INCOHÉRENCE : étiquette : régénéré c18764788816d5a6, journal cb4a5c8e91219698
+le fichier ou les réglages donnés ne sont pas ceux de l'émission journalisée : rejeu refusé (--force-reference pour mesurer quand même contre cette référence)
+VERDICT : RÉFÉRENCE INCOHÉRENTE (identité de l'émission) (code de retour 3)
+durée totale 0.0 s ; fils rayon 32

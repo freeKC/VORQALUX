@@ -1,0 +1,31 @@
+# ff1-labreplay ff1-run : diagnostic référencé d'une rafale FF1 (REJEU hors ligne en coset
+# référencé, même statut que les rejeux du labo : pas un transfert)
+émission régénérée : fichier "f24m.bin", 25165824 octets, SHA-256 ba396f0352739937f7e7ec178dedfdabe25fcd9923aa30cfbbcfb4dd6ec2eaeb, manifeste 655851bc918d17f7321f935f525fc54fcbc0d7d81937b92d879d077d8366f9d7, étiquette 655851bc918d17f7, 96 chunks, W = 128 ; format 3200×2000 M = 20 c = 2 code 0 ; tenue 8 à 119.99988141542548 Hz ; ε = 0.1 ; ρ = 0 ; compteur initial 996496506 ; carrousel continu ; 58 blocs et 173 symboles de données par état
+journal : nature "écran", 689 lignes state, ligne end présente, 0 lignes illisibles
+identité de l'émission conforme au journal (SHA-256, nom, manifeste, étiquette, chunks, blocs)
+codes rejoués : 0=LDPC(18720,6240), 1=LDPC(16576,8288), 2=LDPC(18088,10336), 3=LDPC(18576,12384), 4=LDPC(16512,12384), 5=LDPC(18040,14432), 6=LDPC(19776,16480) ; étalonnages : a-hist64x2-w8 ; chaîne BlockCodec réelle, code affiché seulement (--chain-coset pour les autres) ; zones 8×5
+capture : 1862 images lues (plage toutes), verrouillées 1862, avec au moins un bandeau lu 1862 (100.00 %), verrouillées sans bandeau 0, images sans bandeau mais avec observation (identité prédite par le front) 0
+états décodés par le produit : 466 ; d'une autre session (non évalués) 0 ; hors de l'émission régénérée 0 ; évalués 466 ; incohérents (données ≠ référence, pilotes lus) 0
+référence : 515 états régénérés en 6.0 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 7800840 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 466 (écarts 0)
+canal (états cohérents) : erreur dure 1.5766e-1 (79922935 / 506938250 cellules, moyenne des observations), pilotes 1.5434e-1 (1243317 / 8055950) ; information mutuelle Miller-Madow (labo, 2 × 64 cases sur [−0,5 ; 1,5]) 0.4951 bit/cellule sur la moyenne, 0.4772 sur les observations isolées ; observations 1862 dont 0 plus proches d'un état voisin (oracle d'identité par la vérité) et 0 d'identité douteuse (> 30 % d'erreur dure sans voisin c ± 1 plus proche : état plus éloigné, image à cheval ou canal très mauvais)
+bits affichés (cellules de données, états cohérents) : 0.50001 de 1 sur 513765000 (brouillage et bourrage pseudo-aléatoires : équilibre attendu à 0,5)
+carte de l'erreur dure par zone (‰, ligne = zone verticale) :
+   209.569 171.873 161.731 154.876 146.274 145.298 133.153 138.185
+   204.201 174.746 149.919 133.330 127.986 133.641 137.904 127.366
+   206.828 182.347 136.728 126.153 127.689 134.218 150.489 130.107
+   221.014 195.478 143.842 117.223 119.965 147.275 154.734 139.663
+   246.532 208.240 182.791 155.224 153.680 170.320 149.078 153.631
+produit contre rejeu (code affiché 0, états comparés 466) : états en désaccord 0 ; blocs différents rejeu réel / produit 0 ; rejeu coset / produit 0 ; étalonnages différents 0 ; charges décodées par le produit différentes de celles de l'émetteur 0
+fast-decode (D:/dev/VORQALUX/work/lab/seanceC0-20261205/F-z3b/decode/rapport) : 466 états de etats.csv, 466 en commun, 466 identiques (décodés, non convergents, CRC faux, effacés, en-tête rejeté)
+rejeu en coset (états cohérents 466, durée au format 31.067 s, au journal 31.100 s) :
+  a-hist64x2-w8  LDPC(18720,6240)   id 0 blocs   27028 corrects   27028 perdus   0.00000 % mots faux 0 GMI 0.5013
+  a-hist64x2-w8  LDPC(16576,8288)   id 1 blocs   30756 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.5011
+  a-hist64x2-w8  LDPC(18088,10336)  id 2 blocs   27960 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.5013
+  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs   27494 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.5011
+  a-hist64x2-w8  LDPC(16512,12384)  id 4 blocs   30756 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.5012
+  a-hist64x2-w8  LDPC(18040,14432)  id 5 blocs   28426 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.5009
+  a-hist64x2-w8  LDPC(19776,16480)  id 6 blocs   25630 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.5012
+net_rates.py : états affichés (étendue des compteurs évalués) 466, durée 31.100 s (journal)
+coûts : front du produit 63.0 s (34 ms par image) ; régénération 6.0 s ; évaluation 149.5 s
+VERDICT : RÉFÉRENCE COHÉRENTE (code de retour 0)
+durée totale 220.9 s ; fils rayon 8

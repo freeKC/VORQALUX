@@ -1,0 +1,16 @@
+fast-decode --realtime : PASS (fichier reconstruit, SHA-256 identique)
+nature : REJEU CADENCÉ d'un jeu de capture dans le pipeline temps réel, sur PC (si le jeu vient de fast-synth : SIMULATION, caméra synthétique ; aucune mesure sur le téléphone)
+égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8 ; son coût est compris dans l'étage d'étalonnage)
+rejeu ×1 : 932 images lues, 932 acceptées dont 0 retirées (prédites couvertes), 0 refusées (file pleine), 0 pertes consécutives ; fils front 3, étalonnage 1, LDPC 2 ; suivi true ; recalage une image sur 2
+états : 621 clos, 621 décodés ; abandonnés : époque 0, avant étalonnage 0, avant LDPC 0 ; jamais vus 0 ; LDPC plafonné 0 ; observations sautées (couvertes) 0
+temps réel : TENU (0 état(s) perdu(s) : abandonnés + jamais vus)
+blocs : 36639 / 36639 dans les états décodés (0.000 % perdus) ; avec les états perdus : 0.000 % perdus ; débit utile 1745.4 Kio/s ; SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a
+  attente d'entrée : p50 0.1 ms, p95 0.3 ms, max 8.1 ms
+  front : p50 31.0 ms, p95 59.0 ms, max 78.5 ms
+  attente d'étalonnage : p50 0.1 ms, p95 6.9 ms, max 19.0 ms
+  étalonnage : p50 15.9 ms, p95 20.9 ms, max 30.1 ms
+  attente LDPC : p50 0.0 ms, p95 0.7 ms, max 9.3 ms
+  LDPC : p50 10.6 ms, p95 15.0 ms, max 24.7 ms
+  total par état : p50 55.7 ms, p95 76.1 ms, max 100.3 ms
+  ingestion : p50 0.4 ms, p95 0.9 ms, max 509.0 ms
+fils occupés (équivalent) : 1.62 ; files max : entrée 1, étalonnage 2, LDPC 1

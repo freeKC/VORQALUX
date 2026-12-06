@@ -1,0 +1,44 @@
+id,jalon,priorite,travail,dependances,acceptation,etat
+VQ-001,M0,P0,Initialiser monorepo CI et ADRs,,Build et tests démarrent,TODO
+VQ-002,M0,P0,Wire V1 et parser fuzz,VQ-001,Fixtures CRC et RS concordent,TODO
+VQ-003,M1,P0,Manifeste SHA et Merkle streaming,VQ-002,Preuves et fichiers vides testés,TODO
+VQ-004,M1,P0,Adapter RaptorQ RFC6330,VQ-003,Interop et pertes testées,TODO
+VQ-005,M1,P0,Scheduler 4 voies aveugle,VQ-004,Chaque voie couvre tout le fichier,TODO
+VQ-006,M1,P0,Journal durable et offsets 64 bits,VQ-003;VQ-004,Crash et reprise 10 Gio logique,TODO
+VQ-007,M2,P0,Rendu P0 et inverse Haar,VQ-002,16 états et grille normative,TODO
+VQ-008,M2,P0,Détection et démodulation synthétique,VQ-007,Homographie et CRC 4 voies,TODO
+VQ-009,M2,P0,Simulateur pertes et canal optique,VQ-005;VQ-008,Corpus reproductible et rapport,TODO
+VQ-010,M3,P0,Application PC drop et VSync,VQ-005;VQ-007,Émission physique et arrêt local,TODO
+VQ-011,M3,P0,Android Camera2 JNI et réglages,VQ-008,Acquisition réelle et fallback,TODO
+VQ-012,M3,P0,UI Android progression chunks et SAF,VQ-006;VQ-011,Reprise réelle et hash,TODO
+VQ-013,M3,P0,Tests end-to-end matériels,VQ-010;VQ-012,1 Mio puis 100 Mio vérifiés,TODO
+VQ-014,M4,P0,Bench comparatif et endurance,VQ-013,Baseline comparatif et endurance courte; 100 Mio physique si matériel,TODO
+VQ-015,M4,P1,P1 Haar récursif haute densité,VQ-014,Gain mesuré contre P0 et binaire dense,TODO
+VQ-016,M5,P1,P2 récupération rolling shutter,VQ-014,Plus de paquets valides sur captures mixtes,TODO
+VQ-017,M5,P1,P3 soft decode PAM,VQ-015,Gain net mesuré,TODO
+VQ-018,M5,P2,P4 code extérieur inter-blocs,VQ-014,R2-Stripe E3 simulé; p95 tail et IO mesurés,TODO
+VQ-019,M6,P2,Qualification autres écrans caméras,VQ-015,Interop et rapport,TODO
+VQ-020,M6,P2,Analyse revendications et marque,VQ-001,Claim chart et recherche registre,TODO
+VQ-021,M0,P0,Oracles R2/E3 et Haar récursif,VQ-001,Fixtures concordent; erreurs détectées,TODO
+VQ-022,M5,P1,R1 ordonnanceur multi-voies,VQ-005,Couverture indépendante et moins de doublons,TODO
+VQ-023,M5,P1,R2 solveur extérieur borné et persistant,VQ-018;VQ-021,Test crash; XOR et Merkle corrects; RAM/IO mesurées,TODO
+VQ-024,M5,P1,R3 modulation temporelle séparable,VQ-015;VQ-016,Gain à budget égal sans régression de B,TODO
+VQ-025,M5,P1,R4 adaptation RX-only débit utile,VQ-011;VQ-017,Benchmark réglage fixe et adaptatif,TODO
+VQ-026,M5,P2,ADR mapping PHY E3 si R2 gagnant,VQ-023,Format versionné et fixtures; sinon abandon documenté,TODO
+VQ-027,M6,P0,Qualification 1 Gio physique et deux RX,VQ-014;VQ-015,SHA réel et reprises 15/60/95%; aucun retour,TODO
+VQ-028,M7,P2,10 Gio physique si faisable; 100 Gio logique,VQ-027,Métriques et limites documentées,TODO
+VQ-029,M7,P0,Dossier de preuves et installation,VQ-027,Builds; logs; SBOM; PASS FAIL NOT RUN,TODO
+VQ-030,M2,P0,FrameSource et ReplaySource; ABI et métadonnées,VQ-007,Q29: buffers et replay validés,TODO
+VQ-031,M5B,P1,R5 CAS durable et identité blob,VQ-006,Q21/Q22: cache validé et borné,TODO
+VQ-032,M5B,P1,Catalogue D1 et mapping preuves positionnelles,VQ-031,Q21/Q23: aucun ESI/preuve réutilisé à tort,TODO
+VQ-033,M5B,P2,R6 code produit XOR puis RS,VQ-004,Q24: comparaison FEC1D,TODO
+VQ-034,M5B,P1,R8 LRC et réparation globale,VQ-023,"Q26: tail, IO, budget égal",TODO
+VQ-035,M5B,P2,R9 delta FastCDC et RX chaud/froid,VQ-032;VQ-034,Q27: mesure cache et temps final,TODO
+VQ-036,M5C,P1,R11 replay codecs et profil C,VQ-030,Q30: codec réellement exécuté,TODO
+VQ-037,M5C,P1,R12 tracking mouvement ROI et relock,VQ-030,Q31: cadrage intermittent,TODO
+VQ-038,M5C,P2,WearableSource SDK réel et HUD local,VQ-030;VQ-037,Q32/Q33: modèle et mode déclarés,TODO
+VQ-039,M5D,P2,R7 arbre et engagement de réparations,VQ-032;VQ-034,Q25: corruption et quarantaine,TODO
+VQ-040,M5D,P3,R10 Merkle multiproof et KZG compatible,VQ-039,Q28: gain net mesuré ou abandon,TODO
+VQ-041,M5D,P2,R13 co-optimisation Pareto,VQ-034;VQ-036;VQ-037,Q35: ablation et contraintes,TODO
+VQ-042,M6,P1,Validation multi-RX et wearable si disponible,VQ-027;VQ-038,Q32/Q34: hashes réels ou NOT RUN,TODO
+VQ-043,M6,P0,Confidentialité et confort optique,VQ-014,Q33/Q36: zéro retour et arrêt,TODO

@@ -1,0 +1,5 @@
+codes.csv identique octet pour octet : True ; SHA-256 fdac02071c8dcef6 fdac02071c8dcef6
+etats.csv : 621 / 621 lignes ; colonnes comparées (hors durées) : 22 ; colonnes différentes : aucune
+images.csv : 932 / 932 lignes ; colonnes comparées (hors durées) : 19 ; colonnes différentes : aucune
+bin_avant : statut PASS, SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, blocs 36639 / 36639
+bin_final_correcteur : statut PASS, SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, blocs 36639 / 36639

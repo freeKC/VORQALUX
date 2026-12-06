@@ -1,0 +1,29 @@
+{
+ "format": "vqlab-campaign-1",
+ "name": "s1-profil-rapide-ecranA-4080",
+ "seed": 2026120517,
+ "notes": "Séance A du profil rapide (ADR 0012, rafale R2), écran A (portable 3200×2000, 120 Hz, dalle large gamut). Capture 4080×3060 (4:3, champ actif complet), téléphone rapproché, écran cadré en LARGEUR à 92-93 % (≈ 1,2 pixel capteur par pixel d'écran, HYPOTHÈSE), les 4 marqueurs DANS l'image (à 95 %, le coin bas-droit sort du capteur dès 2° de rotation, SIMULATION) : levier « pixels capteur par cellule » du palier 1 Mio/s. Aplats de 9 luminances linéaires (15 états, 1 s) puis binaire 2 px non codé (PRBS), tenue 8, 270 états (18 s à 120 Hz). Pilotes au pas 8. Rafale de 20 s (tour + 1 s). Variante de profil_rapide_ecranA.json (autre graine). Aucune mesure n'a encore été faite avec cette campagne.",
+ "display": {
+  "width": 3200,
+  "height": 2000,
+  "refresh_hz": 120.0
+ },
+ "conditions": [
+  {
+   "label": "aplats-9",
+   "modulation": "flat",
+   "cell_px": 16,
+   "hold": 8,
+   "duration_s": 0.9667,
+   "levels": 9,
+   "level_space": "linear"
+  },
+  {
+   "label": "bin-c2-h8",
+   "modulation": "binary",
+   "cell_px": 2,
+   "hold": 8,
+   "duration_s": 17.9667
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+levier,gain_bas,gain_haut,etiquette,preuve,developpement
+"égaliseur à voisinage (binaire), information",1.0766,1.0899,REJEU (3 rafales),transfert filmé avec l'égaliseur dans le produit,lot L8c (jours)
+"égaliseur + passage du code 3 au code 6, NET contre NET (ε = 10 %)",1.2436,1.2436,CALCUL (table NET),"idem, au code 6 ; F-r4 a déjà mesuré 1 990,5 Kio/s sans égaliseur (code 5)",lot L8c (jours)
+tenue 5 (24 états/s) sans traitement (critère du produit),0.87835,1.2017,CALCUL,"rafale tenue 5, ≥ 600 états",réglage (heures)
+tenue 5 avec traitement des mélanges,1.1882,1.2001,CALCUL,rafale tenue 5 rejouée avec un décodeur à deux prises,treillis temporel (semaines)
+tenue 4 (30 états/s) avec traitement des mélanges,1.1249,1.4824,CALCUL,"rafales tenue 4 répétées (phases différentes), décodeur à deux prises",treillis temporel (semaines)
+"plus de 30 états/s, récepteur linéaire (rapport à la tenue 6)",1.4388,1.6478,CALCUL,rafale tenue 3 rejouée avec décodeur à deux prises,treillis temporel (semaines)
+"plus de 30 états/s, borne à voisines connues (rapport à la tenue 6)",1.6428,1.9944,"CALCUL (borne, détection conjointe NOT RUN)",idem + détection conjointe,semaines à mois
+"PAM4 à 2 px, égaliseur linéaire (réalisable)",1,1.3151,"CALCUL (bas : aucun gain ; mesure directe labo × 0,79 à × 1,16)","rafale PAM4 2 px + binaire jumeau, HDR coupé, rejouées avec égaliseur","nouveau format, étalonnage multiniveau (semaines)"
+"PAM4 à 2 px, borne à voisines connues",1.5271,1.655,"CALCUL (borne, détection conjointe NOT RUN)",idem + détection conjointe,semaines à mois
+PAM8 à 2 px,nan,nan,"non tranché (modèle linéaire × 1.25, biaisé de −0,25 à −0,50 bit en labo)",pam8-c2 dans la rafale P4,nouveau format (semaines)
+zone agrandie M = 12,1.1112,1.1629,CALCUL (bas : cellules ajoutées au niveau de la pire zone),"rafale à M = 12 puis 8 : verrouillage, bandeaux, bord",paramètre existant (heures)
+zone agrandie M = 6,1.1997,1.2926,CALCUL (bas : cellules ajoutées au niveau de la pire zone),"rafale à M = 12 puis 8 : verrouillage, bandeaux, bord",paramètre existant (heures)
+couleur (chrominance 4:2:0),1,1.5,"CALCUL prudent, NOT RUN (haut : sans perte de contraste de luminance)","conditions rgb du labo, capture chroma=true",format et récepteur (semaines à mois)
+capture 4080 × 3060,0.87,1.07,MESURE contradictoire (R0) + CALCUL,"rafales jumelles 3840/4080 au même poste, ≥ 150 états",application produit (jours)

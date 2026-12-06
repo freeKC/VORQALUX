@@ -1,0 +1,6 @@
+essai,code,taille_octets,chunks,arrivee_s,phase_ms,statut,images,etats_decodes,etats_manquants,pertes_blocs_pct,utile_kio_s,cadence_recue,premier_compteur
+tard_3chunks_c3,3,600000,3,2,0,PASS,201,100,0,0.000,146.5,14.924,4
+phase_0,1,307200,2,0,0,PASS,140,70,0,0.000,82.6,14.892,4294967270
+phase_8,1,307200,2,0,8,PASS,140,70,0,0.000,83.3,14.892,4294967270
+phase_16,1,307200,2,0,16,PASS,140,70,0,0.000,83.3,14.892,4294967270
+phase_25,1,307200,2,0,25,PASS,140,70,0,0.000,83.3,14.892,4294967270

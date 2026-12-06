@@ -1,0 +1,8 @@
+profil rapide FF1, chemin hors écran (simulation, sans écran) : préparation de f30m.bin …
+Profil rapide FF1 — simulation, sans écran (120,000 Hz simulés, tenue 8, 15,000 états/s nominaux, cadencé en temps réel, calcul 26,85 s) :
+  fichier "f30m.bin", 30,00 Mio (31457280 octets), SHA-256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a, C=120 K=1025, étiquette a8a5f999e684fe0e
+  trame 3200×2000, M = 20, c = 2, code 3 (m = 6), 59 blocs par état, 353 symboles de données par état
+  carrousel : ε 10,0 %, ρ 0,0 %, W = 128 (1 fenêtre(s)), quota 1134 symboles par chunk et par passage (189 blocs), carrousel continu (défaut) ; compteur initial 3503853333, rendu sur 8 fil(s)
+  états : 400 présentés (400 complets, 0 prolongés, 0 prolongés incertains, 0 coupés par l'arrêt), 3200 présentations (0 faute d'état prêt), 0 rafraîchissements manqués estimés
+  préparation d'un état, ms (machine chargée) : p50 5,0 p90 7,1 p99 14,3 max 60,5 (n = 400) ; dont symboles et charges p50 0,1 p90 0,5 p99 1,0 max 55,4 (n = 400) ; rendu p50 4,9 p90 6,7 p99 11,9 max 14,8 (n = 400)
+  fin : nombre d'états demandé atteint ; 400 états indexés dans D:/dev/VORQALUX/work/ff1/seanceB/controle_T8_deverr\states.jsonl ; images brutes non écrites (0 o) ; empreinte du flux a24a8a2c064c134482b1d35ba6b51b27f36f80d2ea10158be18cedd84c3136ce

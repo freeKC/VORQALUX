@@ -1,0 +1,17 @@
+== contrôle de l'ELF Android ==
+type : DYN (Shared object file)
+  type DYN : OK
+  exécutable PIE (FLAGS_1 PIE, interpréteur /system/bin/linker64) : OK
+    LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x25b980 0x25b980 R E 0x4000
+    LOAD           0x25b980 0x000000000025f980 0x000000000025f980 0x00b2a8 0x00c680 RW  0x4000
+    LOAD           0x266c28 0x000000000026ec28 0x000000000026ec28 0x000bf0 0x001508 RW  0x4000
+  alignement des segments LOAD ≥ 16 Kio : OK
+  aucun segment TLS
+  aucune TEXTREL : OK
+dépendances dynamiques :
+  [libdl.so]
+  [libm.so]
+  [libc.so]
+  limitées à libc, libm, libdl : OK
+  importations réseau : aucune
+taille : 3358912 octets (dépouillé), 17753864 octets (complet)

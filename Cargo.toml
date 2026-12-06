@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/wire",
+    "crates/content",
+    "crates/fountain",
+    "crates/sched",
+    "crates/phy",
+    "crates/sim",
+    "crates/rx",
+    "crates/ffi",
+    "crates/softfec",
+    "crates/fast",
+    "apps/cli",
+    "apps/desktop",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+# Les tests manipulent RaptorQ, RS et des images : un build non optimisé est inutilisable.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# Le solveur de raptorq exécute sous debug_assertions des contrôles qui font passer un décodage
+# K=1026 de ~2 ms à ~2-3 s (mesuré) : les tests de transport seraient inexploitables.
+[profile.dev.package.raptorq]
+debug-assertions = false
+overflow-checks = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = "line-tables-only"

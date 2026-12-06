@@ -1,0 +1,8 @@
+t0 calibré = +2 s ; durée d'une visite : B 61.2 s, H/V/D 30.6 s
+  voie B (visite 61.2 s) : bloc@début 0@2 1@63 2@124 3@186 4@247 5@308 6@369
+  voie H (visite 30.6 s) : bloc@début 4@2 5@33 6@63 7@94 8@124 9@155 10@186 11@216 12@247 13@278 14@308 15@339 0@369
+  voie V (visite 30.6 s) : bloc@début 8@2 9@33 10@63 11@94 12@124 13@155 14@186 15@216 0@247 1@278 2@308 3@339 4@369
+  voie D (visite 30.6 s) : bloc@début 12@2 13@33 14@63 15@94 0@124 1@155 2@186 3@216 4@247 5@278 6@308 7@339 8@369
+Décodage simulé (modèle S, option b) : 0@56 9@57 5@57 13@58 10@89 14@89 6@89 8@127 12@129 1@169 2@176 11@222 15@222 3@237 4@252 7@352
+Réel : instants des chunks 1..16 (horloge trace 1) : 57 57 57 60 88 89 89 124 147 147 176 221 221 236 261 364
+Bloc en cours après 374.6 s d'émission (modèle) : B 6, H 0, V 4, D 8 ; bilan émetteur data/m3_essai2_tx.json : B 6, H 0, V 4, D 8 (contrôle du carrousel, indépendant de t0)

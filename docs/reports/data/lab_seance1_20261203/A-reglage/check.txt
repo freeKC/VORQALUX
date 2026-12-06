@@ -1,0 +1,60 @@
+== A-reglage : ÉCHEC (mesure physique) ==
+  capture = 1920×1080
+  frame_count = 62
+  chroma = False
+  volume_gib = 0.12
+  volume_prevu_gib = 0.12
+  sensor_fps = 30.0
+  exposure_ns_median = 8000000.0
+  iso_median = 77.0
+  iso_requested = None
+  rolling_shutter_skew_ms_median = 6.541
+  focus_distance_median_dpt = 3.083
+  focus_distance_range_dpt = [3.082924, 3.082924]
+  focus_mode = auto-locked
+  pool_drops = 0
+  dropped_total = 0
+  thermal_end = NONE
+  finish_reason = nombre d'images atteint
+  pull_mib_s = 7.8
+  sensor_px_per_screen_px = 0.4586
+  homography_rms_px_median = 0.0
+  ramp_white_y = 182.0
+  ramp_black_y = 5.8
+  [OK] taille de capture : 1920×1080 (demandée 1920x1080)
+  [OK] nombre d'images : 62 enregistrées / 62 prévues
+  [OK] volume luma.raw : 128563200 octets = 1920×1080×62 : conforme
+  [OK] images perdues : 0 (0.00 %) d'après dropped_before
+  [OK] cadence capteur : 30.000 i/s (visée 30.000)
+  [OK] pose effective : médiane 8.000 ms (demandée 8.000 ms)
+  [OK] mise au point stable : 3.083 à 3.083 dioptries
+  [OK] bilan de l'application : ok=True error=None
+  [OK] rapatriement : 128582060 octets en 15.637 s (7.8 Mio/s)
+  [ÉCHEC] verrouillage géométrique : 25/62 images (40.3 %)
+  [ÉCHEC] identification : 25/62 images identifiées
+  [ALERTE] avertissement de l'analyse : jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL
+  [ALERTE] avertissement de l'analyse : aplats-33-srgb : durée observée 0.833 s pour 0.300 s nominales (1 visite(s)) : prolongations d'états, pertes d'images ou visites mal comptées
+  [ALERTE] avertissement de l'analyse : aplats-33-srgb : 16 état(s) prolongé(s) sur 66 selon le journal de l'émetteur (durée × 1.0240)
+  [ALERTE] avertissement de l'analyse : aplats-17-lin : 9 état(s) prolongé(s) sur 34 selon le journal de l'émetteur (durée × 1.0662)
+  [ALERTE] avertissement de l'analyse : aplats-9-r : 6 état(s) prolongé(s) sur 18 selon le journal de l'émetteur (durée × 1.2037)
+  [ALERTE] avertissement de l'analyse : aplats-9-v : 5 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.2431)
+  [ALERTE] avertissement de l'analyse : aplats-9-b : 2 état(s) prolongé(s) sur 9 selon le journal de l'émetteur (durée × 1.0278)
+  [ALERTE] avertissement de l'analyse : pam4-c8 : 2 état(s) prolongé(s) sur 6 selon le journal de l'émetteur (durée × 1.0278)
+  [ALERTE] avertissement de l'analyse : pam8-c8 : 1 état(s) prolongé(s) sur 6 selon le journal de l'émetteur (durée × 1.0139)
+  [ALERTE] avertissement de l'analyse : pam16-c8 : 2 état(s) prolongé(s) sur 6 selon le journal de l'émetteur (durée × 1.0278)
+  [ALERTE] avertissement de l'analyse : pam16-c16 : 1 état(s) prolongé(s) sur 6 selon le journal de l'émetteur (durée × 1.0139)
+  [OK] résidu d'homographie : médiane 0.00 px capteur
+  [OK] blanc non écrêté : Y(255) = 182.0 (exigé < 250 ; sinon baisser l'ISO)
+  [OK] dynamique noir → blanc : 176.2 codes caméra (exigé ≥ 80)
+  [OK] tour complet : toutes les conditions vues
+  [ALERTE] durée observée ≠ nominale : aplats-33-srgb
+  condition | états/s | captés | rangées | SER | I bit | N disc. | brut_aff | brut_ok | info | corrigé | utile (Kio/s)
+  aplats-33-srgb | 10.000000 | 1.000000 | 0.998800 |  |  | 1.087022 | 0.0 | 0.0 | 0.0 | — | —
+  aplats-17-lin | 10.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | — | —
+  aplats-9-r | 10.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | — | —
+  aplats-9-v | 10.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | — | —
+  aplats-9-b | 10.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | — | —
+  pam4-c8 | 10.000000 |  |  |  | 0.000000 |  | 168.2 | — | — | — | —
+  pam8-c8 | 10.000000 |  |  |  | 0.000000 |  | 252.3 | — | — | — | —
+  pam16-c8 | 10.000000 |  |  |  | 0.000000 |  | 336.4 | — | — | — | —
+  pam16-c16 | 10.000000 |  |  |  | 0.000000 |  | 84.2 | — | — | — | —

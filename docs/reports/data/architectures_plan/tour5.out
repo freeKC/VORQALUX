@@ -1,0 +1,49 @@
+# ADR 0013, tour 5 de relecture (décision D-j) : calculs refaits (CALCUL)
+
+## 1. Seuils de GMI de la règle D2.8 (R / GMI <= 0,80) sur le menu
+- 1/6 (si A3) (R = 0.1667) : GMI >= 0.2083
+- 1/4 (si A3) (R = 0.2500) : GMI >= 0.3125
+- code 0 (R = 0.3333) : GMI >= 0.4167
+- code 1 (R = 0.5000) : GMI >= 0.6250
+- code 2 (R = 0.5714) : GMI >= 0.7143
+- code 3 (R = 0.6667) : GMI >= 0.8333
+- code 4 (R = 0.7500) : GMI >= 0.9375
+- code 5 (R = 0.8000) : GMI >= 1.0000
+- code 6 (R = 0.8333) : GMI >= 1.0417
+
+## 2. P20 : plus haut rendement du menu admis au seul critère R / GMI, faible émulé
+(REJEU NON VALIDÉ ; perte <= 0,1 % supposée suivre R / GMI : HYPOTHÈSE)
+- ÷1,5 flou 0 (R2), GMI 0.704 : menu FF1 seul -> code 1 ; avec 1/4 et 1/6 -> code 1 (rendement le plus bas admis : 1/6 (si A3) ; 0,80 × GMI = 0.5632)
+- ÷1,5 flou 0,8 (R2), GMI 0.335 : menu FF1 seul -> aucun ; avec 1/4 et 1/6 -> 1/4 (si A3) (rendement le plus bas admis : 1/6 (si A3) ; 0,80 × GMI = 0.2680)
+- ÷2 flou 0 (R3), GMI 0.537 : menu FF1 seul -> code 0 ; avec 1/4 et 1/6 -> code 0 (rendement le plus bas admis : 1/6 (si A3) ; 0,80 × GMI = 0.4296)
+- ÷2 flou 0,8 (R3), GMI 0.203 : menu FF1 seul -> aucun ; avec 1/4 et 1/6 -> aucun (rendement le plus bas admis : aucun ; 0,80 × GMI = 0.1624)
+
+## 3. Seuils de débit de K4 pour un programme 8-MR à deux types (NET D5, D1)
+Seuils avec marge : D(faible) >= 120.0 Kio/s ; D(R1) >= 1075.2 Kio/s
+- robuste code 0 (NET 784.8, MR § 4.2), dense code 3 (sans égaliseur) : f min = 0.1529, D(faible) = 120.0, D(R1) = 1476.5 Kio/s (>= 1075.2)
+- robuste code 0 (NET 784.8, MR § 4.2), dense code 4 (avec égaliseur) : f min = 0.1529, D(faible) = 120.0, D(R1) = 1637.9 Kio/s (>= 1075.2)
+- robuste 1/4 (NET 588.6, HYPOTHÈSE proportionnelle), dense code 3 (sans égaliseur) : f min = 0.2039, D(faible) = 120.0, D(R1) = 1394.8 Kio/s (>= 1075.2)
+- robuste 1/4 (NET 588.6, HYPOTHÈSE proportionnelle), dense code 4 (avec égaliseur) : f min = 0.2039, D(faible) = 120.0, D(R1) = 1546.6 Kio/s (>= 1075.2)
+- robuste 1/6 (NET 392.4, HYPOTHÈSE proportionnelle), dense code 3 (sans égaliseur) : f min = 0.3058, D(faible) = 120.0, D(R1) = 1231.6 Kio/s (>= 1075.2)
+- robuste 1/6 (NET 392.4, HYPOTHÈSE proportionnelle), dense code 4 (avec égaliseur) : f min = 0.3058, D(faible) = 120.0, D(R1) = 1363.9 Kio/s (>= 1075.2)
+
+## 4. Rapports de définitions linéaires (KG point 3 : >= 2)
+- 3840 / 2560 = 1.500
+- 3840 / 1920 = 2.000
+- 3840 / 1280 = 3.000
+
+## 5. Annexe A : mémoire du faible d'un programme d'accumulation à P = 2
+C = 1 102 500 octets = 1.0514 Mio par état gardé ; M = T_P × f1 × q × C
+- P9 sans égaliseur : T_P = 20, f1 = 1513.6 / 1601.3 = 0.9452, q = 0.105 : M = 2.09 Mio
+- P9 avec égaliseur : T_P = 20, f1 = 1693.4 / 1791.9 = 0.9450, q = 0.078 : M = 1.55 Mio
+(contrôle : tour4.out § 3 donne 2,09 et 1,55 Mio à P = 2 ; la formule (P - 1) × T_P × f1 × q × C n'est écrite que pour P = 2)
+
+## 6. G partielle (branche (ii) de K4) : volume d'une capture R2 (2560 × 1440, 30 i/s)
+images = ceil(s × 30) + 2 ; luminance 8 bits ; plafond 7,2 Gio par capture (ADR D10)
+- 60 s : 1802 images, 6.19 Gio (6.64 Go)
+- 65 s : 1952 images, 6.70 Gio (7.20 Go)
+- 69 s : 2072 images, 7.11 Gio (7.64 Go)
+- 70 s : 2102 images, 7.22 Gio (7.75 Go) : au-delà de 7,2 Gio
+- 120 s : 3602 images, 12.37 Gio (13.28 Go) : au-delà de 7,2 Gio
+- contrôle R3 120 s (1920 × 1080) : 6.96 Gio
+Fenêtre utile 60 - 10 = 50 s par capture R2 ; G-R à N <= 6 captures : t95 <= 300 s

@@ -1,0 +1,46 @@
+== A-r1 : ÉCHEC (mesure physique) ==
+  capture = 3840×2160
+  frame_count = 450
+  chroma = False
+  brut = local
+  volume_gib = 3.476
+  volume_prevu_gib = 3.48
+  sensor_fps = 30.0
+  exposure_ns_median = 8000000
+  iso_median = 105
+  iso_requested = 105
+  rolling_shutter_skew_ms_median = 6.541
+  focus_distance_median_dpt = 4.448
+  focus_distance_range_dpt = [4.447813, 4.447813]
+  focus_mode = auto-locked
+  pool_drops = 0
+  dropped_total = 0
+  thermal_end = NONE
+  finish_reason = nombre d'images atteint
+  pull_mib_s = 14.8
+  hdr_actif = non
+  emetteur_avance_s = 3.738
+  emetteur_marge_fin_s = -0.84
+  [OK] taille de capture : 3840×2160 (demandée 3840x2160)
+  [OK] nombre d'images : 450 enregistrées / 450 prévues
+  [OK] volume luma.raw : 3732480000 octets = 3840×2160×450 : conforme
+  [OK] images perdues : 0 (0.00 %) d'après dropped_before
+  [OK] cadence capteur : 30.000 i/s (visée 30.000)
+  [OK] pose effective : médiane 8.000 ms (demandée 8.000 ms)
+  [OK] mise au point stable : 4.448 à 4.448 dioptries
+  [OK] bilan de l'application : ok=True error=None
+  [OK] rapatriement : 3732591194 octets en 239.725 s (14.8 Mio/s, cat) ; SHA-256 vérifié
+  [OK] état HDR de l'écran : HDR inactif (displays.json, écran 1) ; exigé inactif
+  [ÉCHEC] émetteur pendant la rafale : NON COUVERT : avance 3.738 s, marge de fin -0.84 s, trou max 61.7 ms, incertitude 85.6 ms — l'émetteur s'est arrêté 0.84 s AVANT la fin de la rafale
+  [ÉCHEC] verrouillage géométrique : 0/450 images (0.0 %)
+  [ÉCHEC] identification : 0/450 images identifiées
+  [ALERTE] avertissement de l'analyse : jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL
+  [ALERTE] avertissement de l'analyse : aplats-9 : 1 état(s) prolongé(s) sur 15 selon le journal de l'émetteur (durée × 1.0083)
+  [ALERTE] avertissement de l'analyse : bin-c2-h8 : 51 état(s) prolongé(s) sur 233 selon le journal de l'émetteur (durée × 1.0510)
+  [ALERTE] résidu d'homographie : aucune image verrouillée : résidu non mesurable
+  [OK] tour complet : toutes les conditions vues
+  condition | états/s | captés | rangées | SER | I bit | N disc. | brut_aff | brut_ok | info | corrigé | utile (Kio/s)
+  aplats-9 | 15.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | — | —
+  bin-c2-h8 | 15.000000 |  |  |  | 0.000000 |  | 2018.7 | — | — | — | —
+  bin-c2-h6 | 20.000000 |  |  |  | 0.000000 |  | 2691.7 | — | — | — | —
+  bin-c3-h8 | 15.000000 |  |  |  | 0.000000 |  | 896.2 | — | — | — | —

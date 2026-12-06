@@ -1,0 +1,10 @@
+# ff1-labreplay ff1-edge : analyse spatiale référencée (REJEU hors ligne)
+capture 3840×2160 ; images traitées 586 (plage (346, 932), une sur 1) ; homographie recalculée identique à celle du produit 586, différente 0, absente 0
+grille 1400×800 cellules de 2 px (origine écran 200, 200), 1102500 cellules de données ; zones fines 32×20 ; zones de recalage 16×10 ; décalages essayés 81 (±1 px écran, pas 0.25)
+états évalués 391, écartés 0 ; observations mesurées 586 (dont recherche de décalage 0), image sortie de l'anneau 0 ; états rééchantillonnés pour les variantes « recale » 0
+reproduction de l'échantillonnage et de l'égalisation du produit : 0 cellules différentes sur 645075200 (erreur dure produit 0.07093, reproduction 0.07093)
+rejeu en coset par étalonnage (code : perdus / blocs) :
+  produit                code 0 : 0 / 22678 (0.0000 %), GMI 0.7752
+  isi-produit+produit    code 0 : 0 / 22678 (0.0000 %), GMI 0.9244
+  isi-produit+produit    code 0 : égaliseur du produit contre prototype : 0 valeurs souples différentes (bits) sur 437920000 ; états écartés de la fenêtre 0
+durée 162.4 s ; fils rayon 6

@@ -1,0 +1,143 @@
+Identité en TEMPS RÉEL, campagne de correction du lot L8b (2026-12-04 23 h 21 à 2026-12-05 0 h 39,
+168 essais, REJEU + TEST sur F-r3). Binaire du lot : bin_corr, SHA-256 37a3b53ffa2a92424e8d45d14be4d5c67a4560784c0d1f168dcbf0da5f796dae
+(code final). Binaire d'avant : bin_avant (11b7884), SHA-256 c082687e3a8b1d2622e970702d309dd9c9ee9d04f92881586f53d6d1e9ac2804.
+Script : protocole/identite_rt_c.py ; colonnes comparées : toutes celles d'etats.csv hors durées et image de clôture.
+
+c_avant3_x1_01 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x1_01 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x1_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x1_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x1_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x125_01 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x125_01 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x125_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x125_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x125_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x15_01 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x15_01 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x15_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x15_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x15_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x2_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P0_x2_01 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x1_02 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x1_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x1_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x1_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x1_02 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x125_02 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x125_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x125_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x125_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x125_02 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x15_02 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x15_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x15_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x15_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x15_02 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x2_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P0_x2_02 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x1_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x1_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x1_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x1_03 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x1_03 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x125_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x125_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x125_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x125_03 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x125_03 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x15_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x15_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x15_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x15_03 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x15_03 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x2_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P0_x2_03 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x1_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x1_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x1_04 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x1_04 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x1_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x125_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x125_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x125_04 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x125_04 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x125_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x15_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x15_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x15_04 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x15_04 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x15_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P0_x2_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x2_04 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P0_x1_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x1_05 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x1_05 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x1_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x1_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x125_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x125_05 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x125_05 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x125_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x125_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x15_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x15_05 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x15_05 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x15_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x15_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x2_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x2_05 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x1_06 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x1_06 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x1_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x1_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x1_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x125_06 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x125_06 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x125_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x125_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x125_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x15_06 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x15_06 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x15_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x15_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x15_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x2_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P0_x2_06 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x1_07 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x1_07 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x1_07 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x1_07 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x1_07 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x125_07 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x125_07 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x125_07 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x125_07 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x125_07 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x15_07 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x15_07 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x15_07 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x15_07 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x15_07 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x2_07 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x1_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x1_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x1_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x1_08 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x1_08 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x125_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x125_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x125_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x125_08 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x125_08 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x15_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c2P_x15_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre m_avant2_x1_01 (campagne d'origine) : 621 états, identiques
+c_c3P0_x15_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+c_avant3_x15_08 (bin_avant c082687e3a8b1d26, non épinglé) contre c_avant3_x1_01 : 621 états, identiques
+c_c3_x15_08 (bin_corr 37a3b53ffa2a9242, --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P_x2_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores --read-ahead 32) contre c_avant3_x1_01 : 621 états, identiques
+c_c3P0_x2_08 (bin_corr 37a3b53ffa2a9242, --pin p-cores) contre c_avant3_x1_01 : 621 états, identiques
+
+par réglage (identiques, différents) : avant3 24/0 ; c2P 24/0 ; c3 24/0 ; c3P 32/0 ; c3P0 31/0
+essais propres comparés : 135 ; identiques à la référence du binaire d'avant : 135 ; différents : 0

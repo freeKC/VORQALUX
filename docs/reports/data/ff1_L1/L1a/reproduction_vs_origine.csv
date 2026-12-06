@@ -1,0 +1,10 @@
+cond,code,orig_ok,l1a_ok,orig_iter,l1a_iter,same_per_state
+bin-c2,"LDPC(16128,5376)",407,407,5.956,5.956,True
+bin-c2,"LDPC(16128,8064)",345,345,18.917,18.917,True
+bin-c2,"LDPC(16128,10752)",0,0,50.0,50.0,True
+bin-c2-rs,"LDPC(16128,5376)",408,408,5.485,5.485,True
+bin-c2-rs,"LDPC(16128,8064)",396,396,16.382,16.382,True
+bin-c2-rs,"LDPC(16128,10752)",0,0,50.0,50.0,True
+bin-c3-rs,"LDPC(16128,5376)",180,180,2.467,2.467,True
+bin-c3-rs,"LDPC(16128,8064)",180,180,3.278,3.278,True
+bin-c3-rs,"LDPC(16128,10752)",180,180,5.139,5.139,True

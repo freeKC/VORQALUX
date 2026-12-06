@@ -1,0 +1,8 @@
+{"date":"2026-12-03T15:55:19","step":"","series":"A-r0a,A-r0b,A-r1,A-r2","need_bytes":15911164800,"cap_bytes":25165824000,"used_bytes":0,"free_bytes":33296392192}
+{"date":"2026-12-03T15:56:49","step":"A-reglage","series":"","need_bytes":128563200,"cap_bytes":25165824000,"used_bytes":0,"free_bytes":33294016512}
+{"date":"2026-12-03T15:59:02","step":"A-r0a","series":"A-r0a,A-r0b,A-r1,A-r2","need_bytes":15911164800,"cap_bytes":25165824000,"used_bytes":0,"free_bytes":33297014784}
+{"date":"2026-12-03T15:59:31","step":"A-r0b","series":"A-r0b,A-r1,A-r2","need_bytes":15645744000,"cap_bytes":25165824000,"used_bytes":265432649,"free_bytes":33031278592}
+{"date":"2026-12-03T16:00:01","step":"A-r1","series":"A-r1,A-r2","need_bytes":15246230400,"cap_bytes":25165824000,"used_bytes":664958104,"free_bytes":32631590912}
+{"date":"2026-12-03T16:02:48","step":"A-r2","series":"A-r2","need_bytes":7515849600,"cap_bytes":25165824000,"used_bytes":8395564805,"free_bytes":24893304832}
+{"date":"2026-12-03T16:06:58","step":"A-r1","series":"","need_bytes":3732480000,"cap_bytes":25165824000,"used_bytes":11476122244,"free_bytes":21809971200}
+{"date":"2026-12-03T16:07:40","step":"A-r1","series":"","need_bytes":3732480000,"cap_bytes":25165824000,"used_bytes":15208713438,"free_bytes":18073690112}

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Commande « dumpsys » du faux téléphone (tests du labo) : voir ../fake_phone.py.
+D=$(cd "$(dirname "$0")/.." && pwd); D=$(cygpath -m "$D" 2>/dev/null || echo "$D")
+exec "${PYTHON:-python}" -I -B -X utf8 "$D/fake_phone.py" dumpsys "$@"

@@ -1,0 +1,129 @@
+{
+  "dictionary": "DICT_4X4_50",
+  "opencv_version": "5.0.0",
+  "border_bits": 1,
+  "convention": "1 = blanc, 0 = noir ; ligne-major depuis le coin haut-gauche du marqueur",
+  "corner_order": "OpenCV : coin 0 haut-gauche, 1 haut-droit, 2 bas-droit, 3 bas-gauche (sens horaire, repère du marqueur)",
+  "markers": [
+    {
+      "id": 0,
+      "bits_white_is_1": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "bytes_list_rot0_hex": "b532eb48"
+    },
+    {
+      "id": 1,
+      "bits_white_is_1": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ]
+      ],
+      "bytes_list_rot0_hex": "0f9a6547"
+    },
+    {
+      "id": 2,
+      "bits_white_is_1": [
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ]
+      ],
+      "bytes_list_rot0_hex": "332dde11"
+    },
+    {
+      "id": 3,
+      "bits_white_is_1": [
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ]
+      ],
+      "bytes_list_rot0_hex": "9946c13c"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+etape,mode,classe,etats,blocs,blocs_perdus,pertes_pct,etats_entierement_perdus
+F-r6,3840x2160@30,images à 3 marqueurs seulement,10,590,590,100.0,10
+F-r6,3840x2160@30,jamais décodé (aucune image verrouillée attribuée),8,472,472,100.0,8
+F-r6,3840x2160@30,"mixte : une image à 4 marqueurs, une à 3",2,118,59,50.0,1
+F-r6,3840x2160@30,toutes images à 4 marqueurs,602,35518,3,0.008,0
+F-r6,3840x2160@30,"4 marqueurs, vitesse d'échelle max 0–2 %/s",555,32745,3,0.009,0
+F-r6,3840x2160@30,"4 marqueurs, vitesse d'échelle max 2–5 %/s",40,2360,0,0.0,0
+F-r6,3840x2160@30,"4 marqueurs, vitesse d'échelle max 5–10 %/s",7,413,0,0.0,0
+F-r6,3840x2160@30,"4 marqueurs, vitesse d'échelle max 10–∞ %/s",0,0,0,,0
+F-r6,3840x2160@30,"4 marqueurs, vitesse du centre 0–100 px éq. 4K/s (images lues par bords.py seulement)",525,30975,3,0.01,0
+F-r6,3840x2160@30,"4 marqueurs, vitesse du centre 100–200 px éq. 4K/s (images lues par bords.py seulement)",63,3717,0,0.0,0
+F-r6,3840x2160@30,"4 marqueurs, vitesse du centre 200–400 px éq. 4K/s (images lues par bords.py seulement)",11,649,0,0.0,0
+F-r6,3840x2160@30,"4 marqueurs, vitesse du centre 400–∞ px éq. 4K/s (images lues par bords.py seulement)",0,0,0,,0
+F-r6,3840x2160@30,"images non verrouillées (hors états) : 13, indices 322–335",,,,,
+F-t3,1920x1080@30,images à 3 marqueurs seulement,3,174,0,0.0,0
+F-t3,1920x1080@30,toutes images à 4 marqueurs,618,35844,52,0.145,0
+F-t3,1920x1080@30,"4 marqueurs, vitesse d'échelle max 0–2 %/s",557,32306,1,0.003,0
+F-t3,1920x1080@30,"4 marqueurs, vitesse d'échelle max 2–5 %/s",55,3190,51,1.599,0
+F-t3,1920x1080@30,"4 marqueurs, vitesse d'échelle max 5–10 %/s",6,348,0,0.0,0
+F-t3,1920x1080@30,"4 marqueurs, vitesse d'échelle max 10–∞ %/s",0,0,0,,0
+F-t3,1920x1080@30,"4 marqueurs, vitesse du centre 0–100 px éq. 4K/s (images lues par bords.py seulement)",465,26970,1,0.004,0
+F-t3,1920x1080@30,"4 marqueurs, vitesse du centre 100–200 px éq. 4K/s (images lues par bords.py seulement)",105,6090,0,0.0,0
+F-t3,1920x1080@30,"4 marqueurs, vitesse du centre 200–400 px éq. 4K/s (images lues par bords.py seulement)",45,2610,51,1.954,0
+F-t3,1920x1080@30,"4 marqueurs, vitesse du centre 400–∞ px éq. 4K/s (images lues par bords.py seulement)",3,174,0,0.0,0
+F-t3,1920x1080@30,images non verrouillées (hors états) : 0,,,,,
+F-z3,1920x1080@30,toutes images à 4 marqueurs,466,27028,3,0.011,0
+F-z3,1920x1080@30,"4 marqueurs, vitesse d'échelle max 0–2 %/s",449,26042,3,0.012,0
+F-z3,1920x1080@30,"4 marqueurs, vitesse d'échelle max 2–5 %/s",17,986,0,0.0,0
+F-z3,1920x1080@30,"4 marqueurs, vitesse d'échelle max 5–10 %/s",0,0,0,,0
+F-z3,1920x1080@30,"4 marqueurs, vitesse d'échelle max 10–∞ %/s",0,0,0,,0
+F-z3,1920x1080@30,"4 marqueurs, vitesse du centre 0–100 px éq. 4K/s (images lues par bords.py seulement)",431,24998,2,0.008,0
+F-z3,1920x1080@30,"4 marqueurs, vitesse du centre 100–200 px éq. 4K/s (images lues par bords.py seulement)",31,1798,1,0.056,0
+F-z3,1920x1080@30,"4 marqueurs, vitesse du centre 200–400 px éq. 4K/s (images lues par bords.py seulement)",4,232,0,0.0,0
+F-z3,1920x1080@30,"4 marqueurs, vitesse du centre 400–∞ px éq. 4K/s (images lues par bords.py seulement)",0,0,0,,0
+F-z3,1920x1080@30,images non verrouillées (hors états) : 0,,,,,
+F-z3b,1920x1080@60,toutes images à 4 marqueurs,466,27028,0,0.0,0
+F-z3b,1920x1080@60,"4 marqueurs, vitesse d'échelle max 0–2 %/s",390,22620,0,0.0,0
+F-z3b,1920x1080@60,"4 marqueurs, vitesse d'échelle max 2–5 %/s",76,4408,0,0.0,0
+F-z3b,1920x1080@60,"4 marqueurs, vitesse d'échelle max 5–10 %/s",0,0,0,,0
+F-z3b,1920x1080@60,"4 marqueurs, vitesse d'échelle max 10–∞ %/s",0,0,0,,0
+F-z3b,1920x1080@60,"4 marqueurs, vitesse du centre 0–100 px éq. 4K/s (images lues par bords.py seulement)",6,348,0,0.0,0
+F-z3b,1920x1080@60,"4 marqueurs, vitesse du centre 100–200 px éq. 4K/s (images lues par bords.py seulement)",5,290,0,0.0,0
+F-z3b,1920x1080@60,"4 marqueurs, vitesse du centre 200–400 px éq. 4K/s (images lues par bords.py seulement)",0,0,0,,0
+F-z3b,1920x1080@60,"4 marqueurs, vitesse du centre 400–∞ px éq. 4K/s (images lues par bords.py seulement)",0,0,0,,0
+F-z3b,1920x1080@60,images non verrouillées (hors états) : 0,,,,,

@@ -1,0 +1,13 @@
+etape,premiere_image,derniere_image,images_non_identifiees,seq_avant,seq_apres,etat_prolonge_au_debut,etat_prolonge_a_la_fin
+A-m1,0,60,20,,78,(début de rafale),78(p1d3-c1-rs:2)
+A-m1,285,285,1,189,190,190(mix248-prop-rs:0),190(mix248-prop-rs:0)
+A-m5,145,247,51,122,174,122(mix1248-prop-rs:8),174(p1d2-c2-rs:3)
+A-m3,149,151,2,112,114,113(p1d3-c1-fins-rs:18),113(p1d3-c1-fins-rs:18) 114(mix1248-prop-rs:0)
+A-m6,0,152,77,,131,(début de rafale),131(mix1248-prop-rs:17)
+A-m6,282,282,1,195,196,,
+A-m6,301,301,1,204,205,,
+A-m6,320,320,1,214,215,,
+A-m6,337,337,1,222,223,222(mix248-equi-rs:13),222(mix248-equi-rs:13)
+A-m6,358,358,1,233,234,,
+A-m6,365,365,1,236,237,,
+A-d3,77,347,135,86,222,86(mix248-prop:5),222(p0-c2:0)

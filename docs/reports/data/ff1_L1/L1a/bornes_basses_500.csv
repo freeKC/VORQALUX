@@ -1,0 +1,21 @@
+source,cond,what,blocks_ok,blocks,kio_s,ci_lo_states,ci_lo_visit,lo_visit_above_500
+codes_l1a (choix a posteriori),bin-c2,"LDPC(16128,8064) hist",408,408,973.0,593.2,585.3,True
+codes_l1a (choix a posteriori),bin-c2,"LDPC(16128,9072) hist",376,408,1009.3,571.5,563.9,True
+codes_l1a (choix a posteriori),bin-c2,"LDPC(16128,9216) hist",359,408,979.0,534.2,527.1,True
+codes_l1a (choix a posteriori),bin-c2,"LDPC(16576,8288) hist",396,396,970.8,591.8,584.0,True
+codes_l1a (choix a posteriori),bin-c2,"LDPC(18088,10336) hist",317,360,969.9,529.5,522.5,True
+codes_l1a (choix a posteriori),bin-c2-rs,"LDPC(16128,8064) gauss",396,408,941.2,557.7,552.1,True
+codes_l1a (choix a posteriori),bin-c2-rs,"LDPC(16576,8288) gauss",377,396,921.1,536.3,530.9,True
+codes_l1a (choix a posteriori),bin-c2-rs,"LDPC(16128,8064) hist",408,408,969.8,591.2,585.3,True
+codes_l1a (choix a posteriori),bin-c2-rs,"LDPC(16576,8288) hist",396,396,967.5,589.9,584.0,True
+crossval_l1a (validation croisée),bin-c2,"LLR seul, LDPC(16576) 1/2 : gauss ou hist",396,396,970.8,591.8,584.0,True
+crossval_l1a (validation croisée),bin-c2,"16128 (7 rendements), hist",363,408,920.1,502.3,495.6,False
+crossval_l1a (validation croisée),bin-c2,"16128 (7 rendements), gauss ou hist",363,408,920.1,502.3,495.6,False
+crossval_l1a (validation croisée),bin-c2,"16128 intermédiaires 1/2..2/3, gauss ou hist",363,408,920.1,502.3,495.6,False
+crossval_l1a (validation croisée),bin-c2,"alignés, hist",339,378,916.8,501.6,495.0,False
+crossval_l1a (validation croisée),bin-c2,"alignés, gauss ou hist",339,378,916.8,501.6,495.0,False
+crossval_l1a (validation croisée),bin-c2,"tous (alignés et 16128, gauss ou hist)",363,408,920.1,502.3,495.6,False
+crossval_l1a (validation croisée),bin-c2-rs,"LLR seul, LDPC(16128) 1/2 : gauss ou hist",408,408,969.8,591.2,585.3,True
+crossval_l1a (validation croisée),bin-c2-rs,"LLR seul, LDPC(16576) 1/2 : gauss ou hist",396,396,967.5,589.9,584.0,True
+crossval_l1a (validation croisée),bin-c2-rs,"16128 (7 rendements), gauss",396,408,941.2,557.7,552.1,True
+crossval_l1a (validation croisée),bin-c2-rs,"alignés (18720 1/3, 16576 1/2, 18088 4/7), gauss",377,396,921.1,536.3,530.9,True

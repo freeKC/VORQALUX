@@ -1,0 +1,4 @@
+# Régénération (Git Bash, depuis la racine du dépôt ; CALCUL, aucune mesure ; sorties en LF)
+cd docs/reports/data/architectures_plan
+PYTHONIOENCODING=utf-8 python -I -X utf8 famille_d1.py --repo ../../../.. | tr -d '\r' > famille_d1.out
+PYTHONIOENCODING=utf-8 python -I -X utf8 volumes.py | tr -d '\r' > volumes.out

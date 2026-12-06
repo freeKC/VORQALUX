@@ -1,0 +1,53 @@
+{
+ "format": "vqlab-cadrage-1",
+ "nature": "mesure physique",
+ "capture": "1920x1080",
+ "cible_taille": "3840x2160",
+ "ecran": "3200x2000",
+ "images_analysees": 32,
+ "images_verrouillees": 32,
+ "images_recalage_rejete": 0,
+ "images_non_localisees": 0,
+ "marqueurs_vus": {
+  "haut-gauche": 32,
+  "haut-droit": 32,
+  "bas-droit": 32,
+  "bas-gauche": 32
+ },
+ "faux_marqueurs_ecartes": {},
+ "exposition": {
+  "ramp_white_y": 186.6,
+  "ramp_black_y": 9.9,
+  "iso_median": 110,
+  "exposure_ns_median": 8000000,
+  "focus_distance_median_dpt": 1.964
+ },
+ "alertes": [],
+ "echelle_capture": 0.4821,
+ "echelle_cible_taille": 0.9642,
+ "conversion": 2.0,
+ "cible": [
+  1.0,
+  1.05
+ ],
+ "dimension_limitante": "hauteur",
+ "echelle_plein_ecran": 1.08,
+ "echelle_marqueurs_aux_bords": 1.102,
+ "echelle_sortie": 1.07,
+ "echelle_sortie_nature": "constat du 2026-12-03 en 3840×2160",
+ "distance_supposee_cm": 27.0,
+ "occupation_largeur_pct": 80.3,
+ "occupation_hauteur_pct": 89.3,
+ "marge_marqueurs_estimee_pct": {
+  "cible_horizontale": 10.33,
+  "cible_verticale": 6.25,
+  "capture_horizontale": 10.33,
+  "capture_verticale": 6.25
+ },
+ "manques": [
+  "position des marqueurs et homographie non écrites par vqlab analyze : marges ESTIMÉES (écran supposé centré, sans rotation)",
+  "côté coupé connu seulement si l'écran est verrouillé sur 3 marqueurs (frames.csv : markers = 0 pour « écran non localisé » ; recalage rejeté : masque avec un faux marqueur, lequel inconnu)"
+ ],
+ "verdict": "trop loin",
+ "consigne": "rapprochez le téléphone de l'écran d'environ 1,5 cm (échelle 0,964 < cible 1,00 à 1,05 en 3840×2160 ; ESTIMATION : distance actuelle supposée 27 cm)"
+}

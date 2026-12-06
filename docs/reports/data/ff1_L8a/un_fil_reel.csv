@@ -1,0 +1,13 @@
+etage,unite,"HEAD e3ba121, complet mediane","final, complet mediane","final, suivi N=2 mediane","HEAD e3ba121, complet min","final, complet min","final, suivi N=2 min","HEAD e3ba121, complet max","final, complet max","final, suivi N=2 max"
+marqueurs,ms par image,19.15,19.74,1.57,18.14,19.11,1.54,19.38,20.14,1.76
+bandeaux,ms par image,0.07,0.07,0.08,0.07,0.07,0.07,0.08,0.08,0.09
+regles,ms par image,3.28,3.17,3.21,3.09,3.09,3.18,3.34,3.28,3.52
+recalage,ms par image,27.22,27.38,13.29,26.7,27.28,13.16,27.76,27.9,13.82
+echantillonnage,ms par image,25.53,12.25,12.23,25.39,11.59,11.88,26.11,12.79,13.3
+egalisation,ms par image,30.31,4.79,4.61,29.3,4.45,4.41,30.55,4.81,4.99
+front_total,ms par image,105.56,66.61,34.66,102.69,66.4,34.58,107.2,68.97,37.48
+push_frame,ms par image,128.44,84.36,52.38,123.78,83.61,52.01,129.07,87.17,56.12
+etalonnage,ms par etat,11.49,6.79,6.79,11.43,6.61,6.73,12.14,7.09,7.2
+desentrelacement_et_debrouillage,ms par etat,0.64,0.94,1.02,0.59,0.85,0.83,0.64,0.94,1.05
+ldpc,ms par etat,16.1,16.06,16.23,15.67,15.96,16.1,16.31,16.55,16.52
+coeurs,coeurs PC a 30 i/s et 15 etats/s (CALCUL),3.76,2.46,1.5,3.63,2.44,1.49,3.79,2.54,1.6

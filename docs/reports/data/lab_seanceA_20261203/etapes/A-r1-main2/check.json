@@ -1,0 +1,222 @@
+{
+ "verdict": "ÉCHEC",
+ "facts": {
+  "step": "A-r1",
+  "nature": "mesure physique",
+  "capture": "3840×2160",
+  "frame_count": 450,
+  "chroma": false,
+  "brut": "local",
+  "volume_gib": 3.476,
+  "volume_prevu_gib": 3.48,
+  "sensor_fps": 30.0,
+  "exposure_ns_median": 8000000,
+  "iso_median": 105,
+  "iso_requested": 105,
+  "rolling_shutter_skew_ms_median": 6.541,
+  "focus_distance_median_dpt": 3.432,
+  "focus_distance_range_dpt": [
+   3.431774,
+   3.431774
+  ],
+  "focus_mode": "auto-locked",
+  "pool_drops": 337,
+  "dropped_total": 337,
+  "thermal_end": "NONE",
+  "finish_reason": "nombre d'images atteint",
+  "pull_mib_s": 19.1,
+  "hdr_actif": "non",
+  "emetteur_avance_s": 3.761,
+  "emetteur_marge_fin_s": 4.037,
+  "sensor_px_per_screen_px": 1.0212,
+  "homography_rms_px_median": 1.436,
+  "ramp_white_y": 211.1,
+  "ramp_black_y": 11.4
+ },
+ "criteria": [
+  {
+   "verdict": "OK",
+   "critere": "taille de capture",
+   "detail": "3840×2160 (demandée 3840x2160)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "nombre d'images",
+   "detail": "450 enregistrées / 450 prévues"
+  },
+  {
+   "verdict": "OK",
+   "critere": "volume luma.raw",
+   "detail": "3732480000 octets = 3840×2160×450 : conforme"
+  },
+  {
+   "verdict": "ÉCHEC",
+   "critere": "images perdues",
+   "detail": "337 (42.82 %) d'après dropped_before"
+  },
+  {
+   "verdict": "OK",
+   "critere": "cadence capteur",
+   "detail": "30.000 i/s (visée 30.000)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "pose effective",
+   "detail": "médiane 8.000 ms (demandée 8.000 ms)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "mise au point stable",
+   "detail": "3.432 à 3.432 dioptries"
+  },
+  {
+   "verdict": "OK",
+   "critere": "bilan de l'application",
+   "detail": "ok=True error=None"
+  },
+  {
+   "verdict": "OK",
+   "critere": "rapatriement",
+   "detail": "3732591206 octets en 186.448 s (19.1 Mio/s, cat) ; SHA-256 vérifié"
+  },
+  {
+   "verdict": "OK",
+   "critere": "état HDR de l'écran",
+   "detail": "HDR inactif (displays.json, écran 1) ; exigé inactif"
+  },
+  {
+   "verdict": "OK",
+   "critere": "émetteur pendant la rafale",
+   "detail": "COUVERT : avance 3.761 s, marge de fin 4.037 s, trou max 17.6 ms, incertitude 97.9 ms"
+  },
+  {
+   "verdict": "OK",
+   "critere": "verrouillage géométrique",
+   "detail": "450/450 images (100.0 %)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "identification",
+   "detail": "445/450 images identifiées"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "aplats-9 : 1 état(s) prolongé(s) sur 30 selon le journal de l'émetteur (durée × 1.0042)"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "bin-c2-h8 : 13 état(s) prolongé(s) sur 303 selon le journal de l'émetteur (durée × 1.0054)"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "bin-c2-h6 : 9 état(s) prolongé(s) sur 160 selon le journal de l'émetteur (durée × 1.0104)"
+  },
+  {
+   "verdict": "ALERTE",
+   "critere": "avertissement de l'analyse",
+   "detail": "bin-c3-h8 : 6 état(s) prolongé(s) sur 45 selon le journal de l'émetteur (durée × 1.0167)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "résidu d'homographie",
+   "detail": "médiane 1.44 px capteur sur 450 images verrouillées"
+  },
+  {
+   "verdict": "OK",
+   "critere": "blanc non écrêté",
+   "detail": "Y(255) = 211.1 (exigé < 250 ; sinon baisser l'ISO)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "dynamique noir → blanc",
+   "detail": "199.7 codes caméra (exigé ≥ 80)"
+  },
+  {
+   "verdict": "OK",
+   "critere": "tour complet",
+   "detail": "toutes les conditions vues"
+  }
+ ],
+ "conditions": [
+  {
+   "label": "aplats-9",
+   "modulation": "flat",
+   "cell_px": "16",
+   "states_per_s": "15.000000",
+   "fraction_states_clean": "0.000000",
+   "clean_row_fraction": "0.980000",
+   "ser": "",
+   "ber": "",
+   "mi_bits": "",
+   "discernible_levels": "7.247579",
+   "brut_affiche_kio_s": "0.0",
+   "brut_recu_correct_kio_s": "0.0",
+   "information_kio_s": "0.0",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "bin-c2-h8",
+   "modulation": "binary",
+   "cell_px": "2",
+   "states_per_s": "15.000000",
+   "fraction_states_clean": "0.877828",
+   "clean_row_fraction": "0.889508",
+   "ser": "0.040550",
+   "ber": "0.040550",
+   "mi_bits": "0.854648",
+   "discernible_levels": "1.740735",
+   "brut_affiche_kio_s": "2018.7",
+   "brut_recu_correct_kio_s": "1688.2",
+   "information_kio_s": "1504.5",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "bin-c2-h6",
+   "modulation": "binary",
+   "cell_px": "2",
+   "states_per_s": "20.000000",
+   "fraction_states_clean": "0.396226",
+   "clean_row_fraction": "0.921150",
+   "ser": "0.041697",
+   "ber": "0.041697",
+   "mi_bits": "0.849479",
+   "discernible_levels": "1.736138",
+   "brut_affiche_kio_s": "2691.7",
+   "brut_recu_correct_kio_s": "1109.2",
+   "information_kio_s": "983.2",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  },
+  {
+   "label": "bin-c3-h8",
+   "modulation": "binary",
+   "cell_px": "3",
+   "states_per_s": "15.000000",
+   "fraction_states_clean": "0.250000",
+   "clean_row_fraction": "0.898955",
+   "ser": "0.007510",
+   "ber": "0.007510",
+   "mi_bits": "0.982255",
+   "discernible_levels": "2.325353",
+   "brut_affiche_kio_s": "896.2",
+   "brut_recu_correct_kio_s": "625.6",
+   "information_kio_s": "619.1",
+   "corrige_kio_s": "—",
+   "utile_final_kio_s": "—",
+   "blocs_uniques": ""
+  }
+ ]
+}

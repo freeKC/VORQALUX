@@ -1,0 +1,150 @@
+m_avant2_x1_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+m_fin2_x1_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2
+m_fin2P_x1_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2 --pin p-cores
+m_avant3_x1_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+m_fin3_x1_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3
+m_fin3P_x1_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3 --pin p-cores
+m_avant2_x125_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 2
+m_fin2_x125_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 2
+m_fin2P_x125_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 2 --pin p-cores
+m_avant3_x125_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+m_fin3_x125_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 3
+m_fin3P_x125_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 3 --pin p-cores
+m_avant2_x15_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 2
+m_fin2_x15_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 2
+m_fin2P_x15_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 2 --pin p-cores
+m_avant3_x15_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+m_fin3_x15_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 3
+m_fin3P_x15_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 3 --pin p-cores
+m_avant2_x2_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 2
+m_fin2_x2_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 2
+m_fin2P_x2_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 2 --pin p-cores
+m_avant3_x2_01 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+m_fin3_x2_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 3
+m_fin3P_x2_01 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 3 --pin p-cores
+m_avant2_x1_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+m_fin2_x1_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2
+m_fin2P_x1_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2 --pin p-cores
+m_avant3_x1_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+m_fin3_x1_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3
+m_fin3P_x1_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3 --pin p-cores
+m_avant2_x125_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 2
+m_fin2_x125_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 2
+m_fin2P_x125_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 2 --pin p-cores
+m_avant3_x125_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+m_fin3_x125_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 3
+m_fin3P_x125_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 3 --pin p-cores
+m_avant2_x15_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 2
+m_fin2_x15_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 2
+m_fin2P_x15_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 2 --pin p-cores
+m_avant3_x15_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+m_fin3_x15_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 3
+m_fin3P_x15_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 3 --pin p-cores
+m_avant2_x2_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 2
+m_fin2_x2_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 2
+m_fin2P_x2_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 2 --pin p-cores
+m_avant3_x2_02 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+m_fin3_x2_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 3
+m_fin3P_x2_02 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 3 --pin p-cores
+m_avant2_x1_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+m_fin2_x1_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2
+m_fin2P_x1_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2 --pin p-cores
+m_avant3_x1_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+m_fin3_x1_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3
+m_fin3P_x1_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3 --pin p-cores
+m_avant2_x125_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 2
+m_fin2_x125_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 2
+m_fin2P_x125_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 2 --pin p-cores
+m_avant3_x125_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+m_fin3_x125_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 3
+m_fin3P_x125_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 3 --pin p-cores
+m_avant2_x15_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 2
+m_fin2_x15_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 2
+m_fin2P_x15_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 2 --pin p-cores
+m_avant3_x15_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+m_fin3_x15_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 3
+m_fin3P_x15_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 3 --pin p-cores
+m_avant2_x2_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 2
+m_fin2_x2_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 2
+m_fin2P_x2_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 2 --pin p-cores
+m_avant3_x2_03 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+m_fin3_x2_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 3
+m_fin3P_x2_03 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 3 --pin p-cores
+m_avant2_x1_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+m_fin2_x1_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2
+m_fin2P_x1_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2 --pin p-cores
+m_avant3_x1_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+m_fin3_x1_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3
+m_fin3P_x1_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3 --pin p-cores
+m_avant2_x125_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 2
+m_fin2_x125_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 2
+m_fin2P_x125_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 2 --pin p-cores
+m_avant3_x125_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+m_fin3_x125_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 3
+m_fin3P_x125_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 3 --pin p-cores
+m_avant2_x15_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 2
+m_fin2_x15_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 2
+m_fin2P_x15_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 2 --pin p-cores
+m_avant3_x15_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+m_fin3_x15_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 3
+m_fin3P_x15_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 3 --pin p-cores
+m_avant2_x2_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 2
+m_fin2_x2_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 2
+m_fin2P_x2_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 2 --pin p-cores
+m_avant3_x2_04 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+m_fin3_x2_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 3
+m_fin3P_x2_04 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 3 --pin p-cores
+m_avant2_x1_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+m_fin2_x1_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2
+m_fin2P_x1_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2 --pin p-cores
+m_avant3_x1_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+m_fin3_x1_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3
+m_fin3P_x1_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3 --pin p-cores
+m_avant2_x125_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 2
+m_fin2_x125_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 2
+m_fin2P_x125_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 2 --pin p-cores
+m_avant3_x125_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.25 3
+m_fin3_x125_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 3
+m_fin3P_x125_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.25 3 --pin p-cores
+m_avant2_x15_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 2
+m_fin2_x15_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 2
+m_fin2P_x15_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 2 --pin p-cores
+m_avant3_x15_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1.5 3
+m_fin3_x15_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 3
+m_fin3P_x15_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1.5 3 --pin p-cores
+m_avant2_x2_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 2
+m_fin2_x2_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 2
+m_fin2P_x2_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 2 --pin p-cores
+m_avant3_x2_05 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 2 3
+m_fin3_x2_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 3
+m_fin3P_x2_05 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 2 3 --pin p-cores
+m_avant2_x1_06 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+m_fin2_x1_06 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2
+m_fin2P_x1_06 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2 --pin p-cores
+m_avant3_x1_06 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+m_fin3_x1_06 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3
+m_fin3P_x1_06 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3 --pin p-cores
+m_avant2_x1_07 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+m_fin2_x1_07 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2
+m_fin2P_x1_07 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2 --pin p-cores
+m_avant3_x1_07 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+m_fin3_x1_07 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3
+m_fin3P_x1_07 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3 --pin p-cores
+m_avant2_x1_08 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+m_fin2_x1_08 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2
+m_fin2P_x1_08 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2 --pin p-cores
+m_avant3_x1_08 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+m_fin3_x1_08 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3
+m_fin3P_x1_08 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3 --pin p-cores
+m_avant2_x1_09 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+m_fin2_x1_09 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2
+m_fin2P_x1_09 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2 --pin p-cores
+m_avant3_x1_09 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+m_fin3_x1_09 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3
+m_fin3P_x1_09 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3 --pin p-cores
+m_avant2_x1_10 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 2
+m_fin2_x1_10 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2
+m_fin2P_x1_10 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 2 --pin p-cores
+m_avant3_x1_10 D:/dev/VORQALUX/work/ff1/L8b/bin_avant/vorqalux.exe 1 3
+m_fin3_x1_10 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3
+m_fin3P_x1_10 D:/dev/VORQALUX/work/ff1/L8b/bin_final/vorqalux.exe 1 3 --pin p-cores

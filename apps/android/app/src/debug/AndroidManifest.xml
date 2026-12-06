@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Construction de DÉBOGAGE seulement (fusionné dans le manifeste de la variante debug) : banc de
+  rejeu FF1 piloté par adb (tools/ff1_rx_phone.sh). Absent de l'APK de publication. Aucune
+  permission demandée : android:permission="android.permission.DUMP" restreint le lancement aux
+  appelants qui la détiennent (le shell adb, le système), jamais aux applications tierces.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <activity
+            android:name=".bench.BenchActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:permission="android.permission.DUMP"
+            android:taskAffinity="com.vorqalux.receiver.bench"
+            android:theme="@style/Theme.Vorqalux" />
+    </application>
+</manifest>

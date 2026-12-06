@@ -1,0 +1,99 @@
+== A-d2 : ALERTE (mesure physique) ==
+  capture = 3840×2160
+  frame_count = 386
+  chroma = False
+  volume_gib = 2.982
+  volume_prevu_gib = 2.98
+  sensor_fps = 30.0
+  exposure_ns_median = 8000000.0
+  iso_median = 77.0
+  iso_requested = 77
+  rolling_shutter_skew_ms_median = 6.541
+  focus_distance_median_dpt = 3.083
+  focus_distance_range_dpt = [3.082924, 3.082924]
+  focus_mode = manual:3.083
+  pool_drops = 0
+  dropped_total = 0
+  thermal_end = NONE
+  finish_reason = nombre d'images atteint
+  pull_mib_s = 10.9
+  sensor_px_per_screen_px = 0.8184
+  homography_rms_px_median = 1.678
+  ramp_white_y = 210.1
+  ramp_black_y = 8.9
+  [OK] taille de capture : 3840×2160 (demandée 3840x2160)
+  [OK] nombre d'images : 386 enregistrées / 386 prévues
+  [OK] volume luma.raw : 3201638400 octets = 3840×2160×386 : conforme
+  [OK] images perdues : 0 (0.00 %) d'après dropped_before
+  [OK] cadence capteur : 30.000 i/s (visée 30.000)
+  [OK] pose effective : médiane 8.000 ms (demandée 8.000 ms)
+  [OK] mise au point stable : 3.083 à 3.083 dioptries
+  [OK] bilan de l'application : ok=True error=None
+  [OK] rapatriement : 3201733935 octets en 278.986 s (10.9 Mio/s)
+  [OK] verrouillage géométrique : 379/386 images (98.2 %)
+  [OK] identification : 379/386 images identifiées
+  [ALERTE] avertissement de l'analyse : jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL
+  [ALERTE] avertissement de l'analyse : aplats-9 : 7 état(s) prolongé(s) sur 27 selon le journal de l'émetteur (durée × 1.0417)
+  [ALERTE] avertissement de l'analyse : mix248-prop-b-rs : 5 état(s) prolongé(s) sur 18 selon le journal de l'émetteur (durée × 1.0347)
+  [ALERTE] avertissement de l'analyse : mix1248-prop-rs : 4 état(s) prolongé(s) sur 18 selon le journal de l'émetteur (durée × 1.0278)
+  [ALERTE] avertissement de l'analyse : mix248-equi-rs : 5 état(s) prolongé(s) sur 18 selon le journal de l'émetteur (durée × 1.0347)
+  [ALERTE] avertissement de l'analyse : mix248-prop-rs : 4 état(s) prolongé(s) sur 18 selon le journal de l'émetteur (durée × 1.0278)
+  [ALERTE] avertissement de l'analyse : p1d3-c1-fins-rs : 5 état(s) prolongé(s) sur 18 selon le journal de l'émetteur (durée × 1.0347)
+  [ALERTE] avertissement de l'analyse : p1d3-c1-rs : 2 état(s) prolongé(s) sur 13 selon le journal de l'émetteur (durée × 1.0192)
+  [ALERTE] avertissement de l'analyse : p1d2-c2-rs : 4 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0417)
+  [ALERTE] avertissement de l'analyse : p1d2-c1-rs : 2 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0208)
+  [ALERTE] avertissement de l'analyse : p0-c2-rs : 4 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0417)
+  [ALERTE] avertissement de l'analyse : pam4-c4-rs : 2 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0208)
+  [ALERTE] avertissement de l'analyse : bin-c8-rs : 5 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0625)
+  [ALERTE] avertissement de l'analyse : bin-c4-rs : 4 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0521)
+  [ALERTE] avertissement de l'analyse : bin-c3-rs : 4 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0521)
+  [ALERTE] avertissement de l'analyse : bin-c2-rs : 5 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0833)
+  [ALERTE] avertissement de l'analyse : mix1248-prop : 5 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0729)
+  [ALERTE] avertissement de l'analyse : mix248-prop : 3 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0521)
+  [ALERTE] avertissement de l'analyse : p1d3-c1-fins : 4 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0521)
+  [ALERTE] avertissement de l'analyse : p1d3-c1 : 2 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0312)
+  [ALERTE] avertissement de l'analyse : p1d2-c2 : 4 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0521)
+  [ALERTE] avertissement de l'analyse : p1d2-c1-forts : 2 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0208)
+  [ALERTE] avertissement de l'analyse : p1d2-c1 : 4 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0417)
+  [ALERTE] avertissement de l'analyse : p0-c2 : 2 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0208)
+  [ALERTE] avertissement de l'analyse : pam8-c4 : 6 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.1875)
+  [ALERTE] avertissement de l'analyse : pam4-c4 : 4 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0938)
+  [ALERTE] avertissement de l'analyse : pam4-c2 : 4 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0417)
+  [ALERTE] avertissement de l'analyse : bin-c4 : 2 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0208)
+  [ALERTE] avertissement de l'analyse : bin-c2 : 4 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0521)
+  [ALERTE] avertissement de l'analyse : bin-c1 : 2 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0208)
+  [OK] résidu d'homographie : médiane 1.68 px capteur
+  [OK] blanc non écrêté : Y(255) = 210.1 (exigé < 250 ; sinon baisser l'ISO)
+  [OK] dynamique noir → blanc : 201.2 codes caméra (exigé ≥ 80)
+  [OK] tour complet : toutes les conditions vues
+  [ALERTE] états captés proprement (cadence sûre) : < 0,95 : aplats-9 0.222, mix248-prop-b-rs 0.333, mix1248-prop-rs 0.818, mix248-equi-rs 0.545, p1d3-c1-fins-rs 0.667, p1d3-c1-rs 0.833, p1d2-c2-rs 0.333, p1d2-c1-rs 0.667, p0-c2-rs 0.833, pam4-c4-rs 0.667, bin-c8-rs 0.500, bin-c4-rs 0.167, bin-c3-rs 0.000, bin-c2-rs 0.000, mix1248-prop 0.167, mix248-prop 0.333, p1d3-c1-fins 0.333, p1d3-c1 0.167, p1d2-c2 0.500, p1d2-c1-forts 0.000, p1d2-c1 0.000, p0-c2 0.333, pam8-c4 0.667, pam4-c4 0.167, pam4-c2 0.833, bin-c4 0.500, bin-c2 0.333, bin-c1 0.167
+  condition | états/s | captés | rangées | SER | I bit | N disc. | brut_aff | brut_ok | info | corrigé | utile (Kio/s)
+  aplats-9 | 15.000000 | 0.222222 | 0.849444 |  |  | 9.859593 | 0.0 | 0.0 | 0.0 | — | —
+  mix248-prop-b-rs | 15.000000 | 0.333333 | 0.751964 | 0.248435 | 0.305825 | 2.205391 | 807.5 | 306.0 | 123.0 | 37.5 | 37.5
+  mix1248-prop-rs | 15.000000 | 0.818182 | 0.881513 | 0.417510 | 0.102045 | 3.365845 | 2484.0 | 1312.1 | 230.3 | 28.3 | 28.3
+  mix248-equi-rs | 15.000000 | 0.545455 | 0.642646 | 0.169619 | 0.636012 | 3.372365 | 288.2 | 160.4 | 122.4 | 46.4 | 46.4
+  mix248-prop-rs | 15.000000 | 1.000000 | 0.996667 | 0.297510 | 0.320032 | 3.620934 | 807.5 | 550.4 | 250.4 | 34.6 | 34.6
+  p1d3-c1-fins-rs | 15.000000 | 0.666667 | 0.995938 | 0.428635 | 0.062741 | 5.443218 | 8074.2 | 4427.4 | 487.0 | 0.0 | 0.0
+  p1d3-c1-rs | 15.000000 | 0.833333 | 0.867067 | 0.459881 | 0.040201 | 5.074314 | 8074.2 | 4260.3 | 318.0 | 87.3 | 87.3
+  p1d2-c2-rs | 15.000000 | 0.333333 | 0.993646 | 0.331729 | 0.182700 | 4.529928 | 2018.6 | 1274.7 | 348.8 | 85.0 | 85.0
+  p1d2-c1-rs | 15.000000 | 0.666667 | 0.915052 | 0.414394 | 0.094689 | 3.117164 | 8075.7 | 4583.5 | 740.4 | 348.8 | 348.8
+  p0-c2-rs | 15.000000 | 0.833333 | 0.927788 | 0.185039 | 0.426654 | 2.364027 | 2018.9 | 1570.4 | 821.7 | 351.9 | 351.9
+  pam4-c4-rs | 15.000000 | 0.666667 | 0.990000 | 0.160436 | 1.483754 | 2.838341 | 1009.5 | 895.0 | 728.6 | 0.0 | 0.0
+  bin-c8-rs | 15.000000 | 0.500000 | 0.953462 | 0.000076 | 0.999996 | 2.977660 | 126.2 | 116.5 | 116.5 | 84.2 | 84.2
+  bin-c4-rs | 15.000000 | 0.166667 | 0.729231 | 0.122118 | 0.572942 | 1.468562 | 504.7 | 337.1 | 219.3 | 9.1 | 9.1
+  bin-c3-rs | 15.000000 | 0.000000 | 0.603262 | 0.206459 | 0.333774 | 1.303535 | 896.2 | 494.6 | 205.9 | 0.0 | 0.0
+  bin-c2-rs | 15.000000 | 0.000000 | 0.758750 | 0.266115 | 0.215991 | 1.224425 | 2018.7 | 1148.0 | 333.6 | 0.0 | 0.0
+  mix1248-prop | 15.000000 | 0.166667 | 0.845000 | 0.444894 | 0.064660 | 2.583292 | 2484.0 | 1106.1 | 129.2 | — | —
+  mix248-prop | 15.000000 | 0.333333 | 0.814231 | 0.346150 | 0.232100 | 2.585969 | 807.5 | 476.2 | 169.5 | — | —
+  p1d3-c1-fins | 15.000000 | 0.333333 | 0.973854 | 0.463296 | 0.034827 | 5.042542 | 8074.2 | 3978.8 | 258.6 | — | —
+  p1d3-c1 | 15.000000 | 0.166667 | 0.795433 | 0.474198 | 0.027876 | 4.274463 | 8074.2 | 3885.4 | 207.5 | — | —
+  p1d2-c2 | 15.000000 | 0.500000 | 0.986154 | 0.391259 | 0.122051 | 3.787358 | 2018.6 | 1142.2 | 230.0 | — | —
+  p1d2-c1-forts | 15.000000 | 0.000000 | 0.953125 | 0.417747 | 0.080832 | 2.918958 | 8075.7 | 4368.9 | 603.4 | — | —
+  p1d2-c1 | 15.000000 | 0.000000 | 0.962396 | 0.438683 | 0.068526 | 2.729464 | 8075.7 | 4125.8 | 504.7 | — | —
+  p0-c2 | 15.000000 | 0.333333 | 0.795577 | 0.265186 | 0.296605 | 2.220145 | 2018.9 | 1363.7 | 549.9 | — | —
+  pam8-c4 | 15.000000 | 0.666667 | 0.988958 | 0.453160 | 1.438829 | 2.568891 | 1514.2 | 1025.5 | 607.7 | — | —
+  pam4-c4 | 15.000000 | 0.166667 | 0.884167 | 0.233709 | 1.286436 | 2.360342 | 1009.5 | 781.1 | 572.8 | — | —
+  pam4-c2 | 15.000000 | 0.833333 | 0.906923 | 0.496434 | 0.486545 | 1.487722 | 4037.5 | 2694.5 | 935.7 | — | —
+  bin-c4 | 15.000000 | 0.500000 | 0.972917 | 0.014032 | 0.963493 | 2.065136 | 504.7 | 476.8 | 465.8 | — | —
+  bin-c2 | 15.000000 | 0.333333 | 0.818269 | 0.148777 | 0.495603 | 1.391207 | 2018.7 | 1550.8 | 902.8 | — | —
+  bin-c1 | 15.000000 | 0.166667 | 0.936042 | 0.333803 | 0.107965 | 1.147768 | 8075.0 | 4990.1 | 808.6 | — | —

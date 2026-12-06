@@ -1,0 +1,7 @@
+== overhead : échecs de décodage avec K+h symboles distincts aléatoires (25 % de sources perdues) ==
+T=256 K=1025 h=0 : 16 échecs / 2000 essais (0.80 %), 3.9 s
+T=256 K=1025 h=1 : 0 échecs / 2000 essais (0.00 %), 3.8 s
+T=256 K=1025 h=2 : 0 échecs / 2000 essais (0.00 %), 3.9 s
+T=32 K=8196 h=0 : 9 échecs / 2000 essais (0.45 %), 54.2 s
+T=32 K=8196 h=1 : 0 échecs / 2000 essais (0.00 %), 40.0 s
+T=32 K=8196 h=2 : 0 échecs / 2000 essais (0.00 %), 49.1 s

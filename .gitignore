@@ -1,0 +1,15 @@
+/target/
+**/target/
+__pycache__/
+*.pyc
+/work/
+/.target/
+*.part
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.cxx/
+# Bibliothèques natives régénérées par tools/build-android-libs.sh
+/crates/ffi/jniLibs/

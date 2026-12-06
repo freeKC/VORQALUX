@@ -1,0 +1,45 @@
+288 exécutions en 231 s ; échecs RaptorQ utilisés {256: [0.008, 0.00025, 0.00025], 32: [0.0045, 0.00025, 0.00025]}
+
+=== C = 128 (32 Mio), 8 graines — SIMULATION ===
+-- pertes iid:0.02
+     b V1 actuel (sources cumulées entre visites)     fin p50     1943 s  p95     1944 s  | 93,75 %→100 % p50     226 s p95     242 s |   16.9 Kio/s
+    bi V1 actuel, ordre entrelacé (comparaison)       fin p50     1325 s  p95     1543 s  | 93,75 %→100 % p50      21 s p95      36 s |   24.7 Kio/s
+     c XOR 9/8 par symbole                            fin p50     2181 s  p95     2182 s  | 93,75 %→100 % p50     264 s p95     273 s |   15.0 Kio/s
+    d1 RS(10,8) par symbole                           fin p50     2423 s  p95     2423 s  | 93,75 %→100 % p50     293 s p95     303 s |   13.5 Kio/s
+     e T = 32, un symbole par paquet                  fin p50     1938 s  p95     1938 s  | 93,75 %→100 % p50     234 s p95     242 s |   16.9 Kio/s
+    ei T = 32, ordre entrelacé (comparaison)          fin p50     1089 s  p95     1224 s  | 93,75 %→100 % p50       4 s p95       8 s |   30.1 Kio/s
+    es T = 32, petits blocs 32 Kio (K ≈ 1031)         fin p50     1961 s  p95     1961 s  | 93,75 %→100 % p50     243 s p95     245 s |   16.7 Kio/s
+    f4 bulk V2 sur 4 tuiles (hypothèse PHY)           fin p50      969 s  p95      969 s  | 93,75 %→100 % p50     117 s p95     121 s |   33.8 Kio/s
+     h V1 actuel + R = K/2 (ordonnancement)           fin p50     2325 s  p95     2326 s  | 93,75 %→100 % p50     281 s p95     292 s |   14.1 Kio/s
+-- pertes iid:0.05
+     b V1 actuel (sources cumulées entre visites)     fin p50     2894 s  p95     2898 s  | 93,75 %→100 % p50     233 s p95     243 s |   11.3 Kio/s
+    bi V1 actuel, ordre entrelacé (comparaison)       fin p50     1704 s  p95     1907 s  | 93,75 %→100 % p50      37 s p95      52 s |   19.2 Kio/s
+     c XOR 9/8 par symbole                            fin p50     2183 s  p95     2184 s  | 93,75 %→100 % p50     264 s p95     273 s |   15.0 Kio/s
+    d1 RS(10,8) par symbole                           fin p50     2424 s  p95     2424 s  | 93,75 %→100 % p50     293 s p95     303 s |   13.5 Kio/s
+     e T = 32, un symbole par paquet                  fin p50     1939 s  p95     1939 s  | 93,75 %→100 % p50     234 s p95     242 s |   16.9 Kio/s
+    ei T = 32, ordre entrelacé (comparaison)          fin p50     1137 s  p95     1294 s  | 93,75 %→100 % p50       5 s p95       8 s |   28.8 Kio/s
+    es T = 32, petits blocs 32 Kio (K ≈ 1031)         fin p50     1961 s  p95     1961 s  | 93,75 %→100 % p50     243 s p95     245 s |   16.7 Kio/s
+    f4 bulk V2 sur 4 tuiles (hypothèse PHY)           fin p50      970 s  p95      970 s  | 93,75 %→100 % p50     117 s p95     121 s |   33.8 Kio/s
+     h V1 actuel + R = K/2 (ordonnancement)           fin p50     3439 s  p95     3459 s  | 93,75 %→100 % p50     381 s p95     568 s |    9.5 Kio/s
+-- pertes iid:0.1
+     b V1 actuel (sources cumulées entre visites)     fin p50     2910 s  p95     2911 s  | 93,75 %→100 % p50     216 s p95     243 s |   11.3 Kio/s
+    bi V1 actuel, ordre entrelacé (comparaison)       fin p50     2251 s  p95     2494 s  | 93,75 %→100 % p50      40 s p95      62 s |   14.6 Kio/s
+     c XOR 9/8 par symbole                            fin p50     3237 s  p95     3246 s  | 93,75 %→100 % p50     257 s p95     274 s |   10.1 Kio/s
+    d1 RS(10,8) par symbole                           fin p50     2426 s  p95     2426 s  | 93,75 %→100 % p50     293 s p95     302 s |   13.5 Kio/s
+     e T = 32, un symbole par paquet                  fin p50     1940 s  p95     1940 s  | 93,75 %→100 % p50     234 s p95     242 s |   16.9 Kio/s
+    ei T = 32, ordre entrelacé (comparaison)          fin p50     1222 s  p95     1409 s  | 93,75 %→100 % p50       7 s p95      10 s |   26.8 Kio/s
+    es T = 32, petits blocs 32 Kio (K ≈ 1031)         fin p50     1961 s  p95     1961 s  | 93,75 %→100 % p50     243 s p95     245 s |   16.7 Kio/s
+    f4 bulk V2 sur 4 tuiles (hypothèse PHY)           fin p50      970 s  p95      970 s  | 93,75 %→100 % p50     117 s p95     121 s |   33.8 Kio/s
+     h V1 actuel + R = K/2 (ordonnancement)           fin p50     3478 s  p95     3483 s  | 93,75 %→100 % p50     280 s p95     292 s |    9.4 Kio/s
+-- pertes trace:S
+     b V1 actuel (sources cumulées entre visites)     fin p50     3841 s  p95     4045 s  | 93,75 %→100 % p50    1134 s p95    1358 s |    8.5 Kio/s
+    bi V1 actuel, ordre entrelacé (comparaison)       fin p50     1437 s  p95     1448 s  | 93,75 %→100 % p50      19 s p95      28 s |   22.8 Kio/s
+     c XOR 9/8 par symbole                            fin p50     3290 s  p95     3291 s  | 93,75 %→100 % p50     423 s p95     430 s |   10.0 Kio/s
+    d1 RS(10,8) par symbole                           fin p50     3671 s  p95     3671 s  | 93,75 %→100 % p50     576 s p95     681 s |    8.9 Kio/s
+     e T = 32, un symbole par paquet                  fin p50     3837 s  p95     3837 s  | 93,75 %→100 % p50    1515 s p95    1597 s |    8.5 Kio/s
+    ei T = 32, ordre entrelacé (comparaison)          fin p50     1345 s  p95     1346 s  | 93,75 %→100 % p50       3 s p95       7 s |   24.4 Kio/s
+    es T = 32, petits blocs 32 Kio (K ≈ 1031)         fin p50     4887 s  p95     4891 s  | 93,75 %→100 % p50    2165 s p95    2181 s |    6.7 Kio/s
+    f4 bulk V2 sur 4 tuiles (hypothèse PHY)           fin p50     1779 s  p95     1839 s  | 93,75 %→100 % p50     625 s p95     644 s |   18.4 Kio/s
+     h V1 actuel + R = K/2 (ordonnancement)           fin p50     3428 s  p95     3430 s  | 93,75 %→100 % p50    1073 s p95    1079 s |    9.6 Kio/s
+
+Résultats : tools\study\out\campaign_c128.json

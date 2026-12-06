@@ -1,0 +1,190 @@
+{
+  "analyze_hint": "vqlab analyze <captures> --campaign D:/dev/VORQALUX/VORQALUX_V3/lab/campaigns/seance1/profil_rapide_ecranA.json --screen 3200x2000 --refresh 120 --out <res>",
+  "keep_awake_ok": true,
+  "summary": {
+    "acquire_failures": 0,
+    "campaign": "s1-profil-rapide-ecranA (D:/dev/VORQALUX/VORQALUX_V3/lab/campaigns/seance1/profil_rapide_ecranA.json)",
+    "campaign_tag": "0C026AF0",
+    "conditions": [
+      {
+        "cond": 0,
+        "hold": 8,
+        "kind": "Gray",
+        "label": "aplats-9",
+        "missed_refreshes_est": 1,
+        "render_ms": {
+          "count": 15,
+          "max_ms": 8.4195,
+          "mean_ms": 5.434380000000002,
+          "min_ms": 3.3281,
+          "p50_ms": 5.025,
+          "p95_ms": 8.4195,
+          "p999_ms": 8.4195,
+          "p99_ms": 8.4195
+        },
+        "states_prolonged": 1,
+        "states_shown": 15,
+        "underflow_presents": 0,
+        "upload_ms": {
+          "count": 15,
+          "max_ms": 3.7891,
+          "mean_ms": 1.5944333333333334,
+          "min_ms": 0.7178,
+          "p50_ms": 1.225,
+          "p95_ms": 3.7750000000000004,
+          "p999_ms": 3.7750000000000004,
+          "p99_ms": 3.7750000000000004
+        }
+      },
+      {
+        "cond": 1,
+        "hold": 8,
+        "kind": "Gray",
+        "label": "bin-c2-h8",
+        "missed_refreshes_est": 95,
+        "render_ms": {
+          "count": 234,
+          "max_ms": 14.421700000000001,
+          "mean_ms": 7.647358974358977,
+          "min_ms": 4.9072,
+          "p50_ms": 7.325,
+          "p95_ms": 9.875,
+          "p999_ms": 14.421700000000001,
+          "p99_ms": 11.025
+        },
+        "states_prolonged": 51,
+        "states_shown": 234,
+        "underflow_presents": 0,
+        "upload_ms": {
+          "count": 234,
+          "max_ms": 3.7864999999999998,
+          "mean_ms": 1.6479790598290598,
+          "min_ms": 0.5572,
+          "p50_ms": 1.675,
+          "p95_ms": 2.825,
+          "p999_ms": 3.7750000000000004,
+          "p99_ms": 3.375
+        }
+      }
+    ],
+    "cpu_s": 6.890625,
+    "display": "1 : \\\\.\\DISPLAY1 — 3200×2000 px physiques, 120,000 Hz, échelle Windows 200 %, principal",
+    "dxgi": {
+      "failed_reads": 1,
+      "first": {
+        "present_count": 60,
+        "present_refresh_count": 20636833,
+        "sync_qpc": 1719979097052,
+        "sync_refresh_count": 20636833
+      },
+      "glitches": 87,
+      "last": {
+        "present_count": 2047,
+        "present_refresh_count": 20638916,
+        "sync_qpc": 1720152680817,
+        "sync_refresh_count": 20638916
+      },
+      "last_error": "0x887A000B",
+      "missed_refreshes_dxgi": 96,
+      "presents_elapsed": 1987,
+      "refreshes_elapsed": 2083,
+      "valid_reads": 1988
+    },
+    "elapsed_s": 17.8966961,
+    "error": null,
+    "frozen_presents": 0,
+    "gpu": {
+      "adapter": "Intel(R) UHD Graphics",
+      "adapter_drives_output": true,
+      "backend": "Dx12",
+      "color_space": "Srgb",
+      "device_type": "IntegratedGpu",
+      "frame_latency": 1,
+      "hdr_active": false,
+      "present_mode": "Fifo",
+      "surface_format": "Bgra8Unorm",
+      "surface_size": [
+        3200,
+        2000
+      ],
+      "swap_chain_stats": true
+    },
+    "intervals": {
+      "count": 1988,
+      "max_ms": 61.661100000000005,
+      "mean_ms": 8.735797384305823,
+      "min_ms": 7.1923,
+      "p50_ms": 8.325000000000001,
+      "p95_ms": 9.875,
+      "p999_ms": 24.775000000000002,
+      "p99_ms": 16.775000000000002
+    },
+    "jobs": 4,
+    "late_presents": 87,
+    "lead_in_late_presents": 3,
+    "lead_in_presents": 60,
+    "log_lines": 2301,
+    "measured_hz_mean": 114.47151942838498,
+    "min_ready_at_switch": 6,
+    "missed_refreshes_est": 96,
+    "nominal_hz": 120.0,
+    "play_list": [
+      {
+        "cond": 0,
+        "states": 15
+      },
+      {
+        "cond": 1,
+        "states": 255
+      },
+      {
+        "cond": 2,
+        "states": 160
+      },
+      {
+        "cond": 3,
+        "states": 45
+      }
+    ],
+    "presents": 2048,
+    "refresh_hz_used": 120.0,
+    "render_ms": {
+      "count": 249,
+      "max_ms": 14.421700000000001,
+      "mean_ms": 7.51404698795181,
+      "min_ms": 3.3281,
+      "p50_ms": 7.275,
+      "p95_ms": 9.825000000000001,
+      "p999_ms": 14.421700000000001,
+      "p99_ms": 11.025
+    },
+    "render_threads": 30,
+    "screen": [
+      3200,
+      2000
+    ],
+    "skipped_states": 0,
+    "slots": 10,
+    "states_prolonged": 52,
+    "states_shown": 249,
+    "stopped_by": "Échap / arrêt demandé",
+    "thread_priority_raised": true,
+    "tours_completed": 0,
+    "underflow_presents": 0,
+    "upload_ms": {
+      "count": 249,
+      "max_ms": 3.7891,
+      "mean_ms": 1.6447534136546182,
+      "min_ms": 0.5572,
+      "p50_ms": 1.675,
+      "p95_ms": 2.825,
+      "p999_ms": 3.7750000000000004,
+      "p99_ms": 3.6750000000000003
+    },
+    "warnings": [
+      "Réglage VRR de Windows non défini : fréquence variable non vérifiée.",
+      "Cadence mesurée 114.472 Hz, écart -4.61 % avec la nominale 120.000 Hz : fréquence variable, mode dynamique de l'écran ou présentations manquées."
+    ],
+    "windowed": false
+  }
+}

@@ -1,0 +1,60 @@
+# Banc de mesure du récepteur FF1 sur l'appareil (ADR 0012, lots L6 et L8a : `vq_fast_bench`),
+# HORS des deux workspaces (labo et principal ; la table [workspace] ci-dessous en fait son propre
+# workspace), comme crates/fast/labreplay et crates/softfec/labref.
+#
+# Un seul exécutable en ligne de commande, sans interface, compilé pour Windows (essais sur PC)
+# ET pour aarch64-linux-android (lancé par `adb shell` depuis /data/local/tmp). Il ne fait AUCUN
+# accès réseau et ne lit que les fichiers qu'on lui désigne. Mode d'emploi : src/main.rs et
+# docs/reports/FF1_L8a_banc_appareil.md ; enchaînement sur le téléphone : tools/ff1_bench_phone.sh.
+#
+# Compilation (Git Bash ; répertoire cible imposé) :
+#   source tools/env.sh
+#   cd crates/fast/devbench
+#   cp ../../../Cargo.lock .      # mêmes versions que le workspace, résolution hors ligne
+#   CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/ff1-devbench cargo build --release --offline
+#   rm Cargo.lock                 # non versionné
+# Android : tools/ff1_bench_phone.sh prepare (cargo ndk, API 26, pages de 16 Kio).
+[package]
+name = "vq-fast-devbench"
+license = "Apache-2.0"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "vq_fast_bench"
+path = "src/main.rs"
+
+# Aucune dépendance externe nouvelle : crates internes par chemin et versions déjà épinglées dans
+# le Cargo.lock du workspace (rayon 1.12.0, serde_json 1.0.154, sha2 0.11.0 ; libc 0.2.191 déjà
+# dépendance de vq-ffi pour Android).
+[dependencies]
+# Récepteur FF1 (front, assemblage, étalonnage, π⁻¹, LDPC, pipeline temps réel) : API publique
+# telle quelle.
+vq-fast = { path = ".." }
+# Décodeur LDPC entier par lots de 16, bruit portable, codes FF1.
+vq-softfec = { path = "../../softfec" }
+# Ingestion FF1 (`Ff1Ingest`) et récepteur de fichiers.
+vq-rx = { path = "../../rx" }
+# Producteur d'états FF1 (fichier → charges de blocs) pour l'ingestion sans optique.
+vq-sched = { path = "../../sched" }
+rayon = "=1.12.0"
+serde_json = "=1.0.154"
+sha2 = "=0.11.0"
+
+# Épinglage d'un fil sur un cœur (sched_setaffinity, sched_getcpu) : Android et Linux seulement.
+[target.'cfg(any(target_os = "android", target_os = "linux"))'.dependencies]
+libc = "=0.2.191"
+
+# Le suivi des marqueurs par région et le recalage amorti (lot L8a) sont dans l'API de vq-fast :
+# `stages` les mesure toujours (réglage « suivi_nN » à côté de « complet »), `realtime` fait
+# tourner le pipeline temps réel `Ff1Realtime`. L'ancienne fonction cargo `suivi-marqueurs`
+# (point de raccord provisoire, écrit contre l'arbre non commité du lot L8a) n'existe plus.
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = "line-tables-only"

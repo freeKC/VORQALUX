@@ -1,0 +1,60 @@
+[package]
+name = "vq-ffi"
+license = "Apache-2.0"
+version = "0.2.1"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Pont JNI Android du récepteur VORQALUX (démodulateur vq-phy + récepteur vq-rx) ; cœur testable sur PC dans le module `session`"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Versions externes épinglées exactement. Licences vérifiées dans les sources téléchargées du
+# registre (fichiers Cargo.toml et LICENSE-*) :
+#   jni 0.22.4, jni-macros 0.22.4, jni-sys 0.4.1, jni-sys-macros 0.4.1 : MIT OR Apache-2.0 ;
+#   serde 1.0.229, serde_json 1.0.154, thiserror 2.0.21, rayon 1.12.0, sha2 0.11.0,
+#   libc 0.2.191 : MIT OR Apache-2.0 ; tempfile 3.27.0 (tests) : MIT OR Apache-2.0.
+# Dépendances transitives de jni (cargo tree) : cfg-if, combine, log, simd_cesu8,
+# windows-link (Windows seulement), walkdir (build) : MIT et/ou Apache-2.0 (voir le rapport
+# docs/reports/M3_ffi_arm.md). Aucune ne fait d'accès réseau.
+[dependencies]
+vq-wire = { path = "../wire" }
+vq-content = { path = "../content" }
+vq-phy = { path = "../phy" }
+vq-rx = { path = "../rx" }
+# Profil rapide FF1 (lot L8) : pipeline temps réel Ff1Realtime, états décodés (crate interne).
+vq-fast = { path = "../fast" }
+jni = { version = "=0.22.4", default-features = false }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+thiserror = "=2.0.21"
+rayon = "=1.12.0"
+sha2 = "=0.11.0"
+
+# Temps CPU du processus (clock_gettime(CLOCK_PROCESS_CPUTIME_ID)) pour les traces JSONL ;
+# épinglage des fils du pipeline FF1 et cœur courant (sched_setaffinity, sched_getcpu : module
+# `affinity`, Android et Linux).
+[target.'cfg(unix)'.dependencies]
+libc = "=0.2.191"
+
+[dev-dependencies]
+vq-sched = { path = "../sched" }
+vq-sim = { path = "../sim" }
+tempfile = "=3.27.0"
+png = "=0.18.1"
+# Lot L8 : caméra synthétique FF1 (fast-synth), lecteur de jeux vqlab-capture-1 et rejeu cadencé
+# de référence (fast-decode --realtime) pour les tests d'équivalence et l'exemple de rejeu ; crate
+# interne du workspace, aucune dépendance externe nouvelle (tests et exemples seulement).
+vorqalux = { path = "../../apps/cli" }
+
+[[example]]
+name = "vq_ffi_bench"
+path = "examples/vq_ffi_bench.rs"
+
+[[example]]
+name = "vq_ffi_fast_replay"
+path = "examples/vq_ffi_fast_replay.rs"
+
+[lints]
+workspace = true

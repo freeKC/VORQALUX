@@ -1,0 +1,21 @@
+[package]
+name = "vq-content"
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Versions épinglées exactement : la reproductibilité des empreintes et de la segmentation
+# FastCDC en dépend. sha2 0.11.0 est la dernière version compatible avec rust-version 1.85
+# (0.11.3 exige 1.88).
+[dependencies]
+sha2 = "=0.11.0"
+thiserror = "=2.0.21"
+fastcdc = "=5.0.0"
+
+[dev-dependencies]
+serde_json = "=1.0.154"
+
+[lints]
+workspace = true

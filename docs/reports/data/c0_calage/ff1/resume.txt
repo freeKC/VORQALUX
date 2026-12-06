@@ -1,0 +1,169 @@
+# Rejeu FF1 de C0 (REJEU hors ligne, captures prises téléphone TENU À LA MAIN)
+
+Incident de F-r6 (règle géométrique) : images verrouillées à moins de 4 marqueurs 15 (0–2, 321, 334, 336–345) ; images non verrouillées 13 (322–333, 335) ; états retirés 20 sur 622 affichés (compteurs relatifs 0–2, 214–230).
+
+## Identité (lot A2) : rejeu en coset du code affiché contre fast-decode de la séance, état par état
+- F-r6 code 3 : états fast-decode 614, rejeu 614, communs 614, différents 0 ; blocs perdus fast-decode 652 / 36226, rejeu 652 / 36226 (écart 0) ; égaliseur : fast-decode --neighbor-eq 649 / 36226, rejeu isi-produit+produit 531 / 36108 ; sur états communs 612 : différents 0, perdus 531 contre 531 ; états de --neighbor-eq hors rejeu 2 (118 blocs perdus)
+- F-t3 code 0 : états fast-decode 621, rejeu 621, communs 621, différents 0 ; blocs perdus fast-decode 52 / 36018, rejeu 52 / 36018 (écart 0) ; égaliseur : fast-decode --neighbor-eq 0 / 36018, rejeu isi-produit+produit 0 / 36018 ; sur états communs 621 : différents 0, perdus 0 contre 0 ; états de --neighbor-eq hors rejeu 0 (0 blocs perdus)
+- F-z3 code 0 : états fast-decode 466, rejeu 466, communs 466, différents 0 ; blocs perdus fast-decode 3 / 27028, rejeu 3 / 27028 (écart 0) ; égaliseur : fast-decode --neighbor-eq 0 / 27028, rejeu isi-produit+produit 0 / 27028 ; sur états communs 466 : différents 0, perdus 0 contre 0 ; états de --neighbor-eq hors rejeu 0 (0 blocs perdus)
+- F-z3b code 0 : états fast-decode 466, rejeu 466, communs 466, différents 0 ; blocs perdus fast-decode 0 / 27028, rejeu 0 / 27028 (écart 0) ; égaliseur : fast-decode --neighbor-eq 0 / 27028, rejeu isi-produit+produit 0 / 27028 ; sur états communs 466 : différents 0, perdus 0 contre 0 ; états de --neighbor-eq hors rejeu 0 (0 blocs perdus)
+
+## Captures (MESURE de capture analysée par le rejeu ; échelle = pixels capteur par pixel écran)
+- F-r6 (R1, 3840×2160 à 30 i/s, code affiché 3, tenue 6) : images 932, verrouillées 919 (98.61 %), à 3 marqueurs 15, bandeau lu 919 ; états affichés 622 en 31.100 s (20.000 états/s, 1.50 images/état), évalués 614, bandeau lu sur 614 (98.71 %), vus en entier 610 (une observation ≥ 95 % de rangées propres) / 88 (union des rangées) ; échelle début 1.0939, médiane 1.0407, fin 1.0331 (min 1.0273, max 1.0939) ; erreur dure 0.0670 ; GMI produit 0.7842 (ff1-run) / 0.7874 (ff1-edge, 1 cellule sur 4), égaliseur 0.9230
+- F-t3 (R3, 1920×1080 à 30 i/s, code affiché 0, tenue 6) : images 932, verrouillées 932 (100.00 %), à 3 marqueurs 4, bandeau lu 932 ; états affichés 621 en 31.083 s (19.979 états/s, 1.50 images/état), évalués 621, bandeau lu sur 621 (100.00 %), vus en entier 620 (une observation ≥ 95 % de rangées propres) / 8 (union des rangées) ; échelle début 0.5128, médiane 0.4951, fin 0.4949 (min 0.4913, max 0.5134) ; erreur dure 0.1608 ; GMI produit 0.4952 (ff1-run) / 0.4951 (ff1-edge, 1 cellule sur 4), égaliseur 0.7528
+- F-z3 (R3, 1920×1080 à 30 i/s, code affiché 0, tenue 8) : images 932, verrouillées 932 (100.00 %), à 3 marqueurs 0, bandeau lu 932 ; états affichés 466 en 31.117 s (14.976 états/s, 2.00 images/état), évalués 466, bandeau lu sur 466 (100.00 %), vus en entier 466 (une observation ≥ 95 % de rangées propres) / 3 (union des rangées) ; échelle début 0.4957, médiane 0.4956, fin 0.4964 (min 0.4942, max 0.4984) ; erreur dure 0.1616 ; GMI produit 0.4890 (ff1-run) / 0.4890 (ff1-edge, 1 cellule sur 4), égaliseur 0.7696
+- F-z3b (R4, 1920×1080 à 60 i/s, code affiché 0, tenue 8) : images 1862, verrouillées 1862 (100.00 %), à 3 marqueurs 0, bandeau lu 1862 ; états affichés 466 en 31.100 s (14.984 états/s, 4.00 images/état), évalués 466, bandeau lu sur 466 (100.00 %), vus en entier 466 (une observation ≥ 95 % de rangées propres) / 10 (union des rangées) ; échelle début 0.4962, médiane 0.4952, fin 0.4941 (min 0.4922, max 0.4965) ; erreur dure 0.1577 ; GMI produit 0.5013 (ff1-run) / 0.5013 (ff1-edge, 1 cellule sur 4), égaliseur 0.8054
+- F-r6_x2_s0 (R1÷2, F-r6 réduite ÷2, flou ajouté σ = 0.0 px, bruit 1 code, sRGB supposée) : images 932, verrouillées 919 (98.61 %), à 3 marqueurs 15, bandeau lu 919 ; états affichés 622 en 31.100 s (20.000 états/s, 1.50 images/état), évalués 614, bandeau lu sur 614 (98.71 %), vus en entier 610 (une observation ≥ 95 % de rangées propres) / 92 (union des rangées) ; échelle début 0.5465, médiane 0.5204, fin 0.5166 (min 0.5136, max 0.5466) ; erreur dure 0.1604 ; GMI produit 0.4985 (ff1-run) / 0.4985 (ff1-edge, 1 cellule sur 4), égaliseur 0.7894
+- F-r6_x2_s0.4 (R1÷2, F-r6 réduite ÷2, flou ajouté σ = 0.4 px, bruit 1 code, sRGB supposée) : images 932, verrouillées 919 (98.61 %), à 3 marqueurs 15, bandeau lu 919 ; états affichés 622 en 31.100 s (20.000 états/s, 1.50 images/état), évalués 613, bandeau lu sur 613 (98.55 %), vus en entier 608 (une observation ≥ 95 % de rangées propres) / 122 (union des rangées) ; échelle début 0.5465, médiane 0.5204, fin 0.5166 (min 0.5136, max 0.5466) ; erreur dure 0.1752 ; GMI produit 0.4550 (ff1-run) / 0.4550 (ff1-edge, 1 cellule sur 4), égaliseur 0.7694
+- F-r6_x2_s0.8 (R1÷2, F-r6 réduite ÷2, flou ajouté σ = 0.8 px, bruit 1 code, sRGB supposée) : images 932, verrouillées 919 (98.61 %), à 3 marqueurs 15, bandeau lu 919 ; états affichés 622 en 31.100 s (20.000 états/s, 1.50 images/état), évalués 607, bandeau lu sur 607 (97.59 %), vus en entier 545 (une observation ≥ 95 % de rangées propres) / 266 (union des rangées) ; échelle début 0.5469, médiane 0.5203, fin 0.5166 (min 0.5136, max 0.5469) ; erreur dure 0.2798 ; GMI produit 0.2046 (ff1-run) / 0.2047 (ff1-edge, 1 cellule sur 4), égaliseur 0.4260
+
+## Pertes par code (p sur états affichés, %) et NET D5 (Kio/s, ε = 10 % fixe) — CALCUL sur REJEU
+- F-r6 [toutes] produit : c0 2.412 % / 784.8 ; c1 2.950 % / 1193.1 ; c2 3.055 % / 1356.4 ; c3 3.063 % / 1601.3 ; c4 47.623 % / non publiable ; c5 75.028 % / non publiable ; c6 99.307 % / non publiable
+- F-r6 [toutes] egaliseur : c0 2.412 % / 784.8 ; c1 2.650 % / 1193.1 ; c2 2.894 % / 1356.4 ; c3 3.055 % / 1601.3 ; c4 3.055 % / 1791.9 ; c5 3.221 % / 1932.5 ; c6 3.750 % / non publiable
+- F-r6 [sans_incident] produit : c0 0.000 % / 784.8 ; c1 0.003 % / 1193.1 ; c2 0.000 % / 1356.4 ; c3 0.008 % / 1601.3 ; c4 45.882 % / non publiable ; c5 74.198 % / non publiable ; c6 99.284 % / non publiable
+- F-r6 [sans_incident] egaliseur : c0 0.000 % / 784.8 ; c1 0.000 % / 1193.1 ; c2 0.000 % / 1356.4 ; c3 0.000 % / 1601.3 ; c4 0.000 % / 1791.9 ; c5 0.172 % / 1932.5 ; c6 0.719 % / 1991.5
+- F-t3 [toutes] produit : c0 0.144 % / 783.9 ; c1 99.973 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+- F-t3 [toutes] egaliseur : c0 0.000 % / 783.9 ; c1 0.005 % / 1191.8 ; c2 0.174 % / 1354.9 ; c3 8.002 % / non publiable ; c4 87.142 % / non publiable ; c5 99.234 % / non publiable ; c6 99.877 % / non publiable
+- F-z3 [toutes] produit : c0 0.011 % / 587.6 ; c1 100.000 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+- F-z3 [toutes] egaliseur : c0 0.000 % / 587.6 ; c1 0.000 % / 893.4 ; c2 0.007 % / 1015.6 ; c3 1.182 % / 1199.1 ; c4 82.823 % / non publiable ; c5 99.933 % / non publiable ; c6 100.000 % / non publiable
+- F-z3b [toutes] produit : c0 0.000 % / 588.0 ; c1 100.000 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+- F-z3b [toutes] egaliseur : c0 0.000 % / 588.0 ; c1 0.003 % / 893.8 ; c2 0.004 % / 1016.2 ; c3 0.076 % / 1199.7 ; c4 24.415 % / non publiable ; c5 94.312 % / non publiable ; c6 100.000 % / non publiable
+- F-r6_x2_s0 [toutes] produit : c0 1.777 % / 784.8 ; c1 92.310 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+- F-r6_x2_s0 [toutes] egaliseur : c0 1.768 % / 784.8 ; c1 1.768 % / 1193.1 ; c2 1.768 % / 1356.4 ; c3 2.145 % / 1601.3 ; c4 46.317 % / non publiable ; c5 84.120 % / non publiable ; c6 95.589 % / non publiable
+- F-r6_x2_s0 [sans_incident] produit : c0 0.175 % / 784.8 ; c1 92.077 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+- F-r6_x2_s0 [sans_incident] egaliseur : c0 0.166 % / 784.8 ; c1 0.166 % / 1193.1 ; c2 0.166 % / 1356.4 ; c3 0.346 % / 1601.3 ; c4 44.908 % / non publiable ; c5 83.745 % / non publiable ; c6 95.442 % / non publiable
+- F-r6_x2_s0.4 [toutes] produit : c0 2.101 % / 784.8 ; c1 99.998 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+- F-r6_x2_s0.4 [toutes] egaliseur : c0 1.929 % / 784.8 ; c1 1.929 % / 1193.1 ; c2 1.935 % / 1356.4 ; c3 3.739 % / 1601.3 ; c4 63.424 % / non publiable ; c5 91.961 % / non publiable ; c6 99.643 % / non publiable
+- F-r6_x2_s0.4 [sans_incident] produit : c0 0.490 % / 784.8 ; c1 99.997 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+- F-r6_x2_s0.4 [sans_incident] egaliseur : c0 0.332 % / 784.8 ; c1 0.332 % / 1193.1 ; c2 0.338 % / 1356.4 ; c3 1.864 % / 1601.3 ; c4 62.549 % / non publiable ; c5 91.694 % / non publiable ; c6 99.632 % / non publiable
+- F-r6_x2_s0.8 [toutes] produit : c0 100.000 % / non publiable ; c1 100.000 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+- F-r6_x2_s0.8 [toutes] egaliseur : c0 18.281 % / non publiable ; c1 100.000 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+- F-r6_x2_s0.8 [sans_incident] produit : c0 100.000 % / non publiable ; c1 100.000 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+- F-r6_x2_s0.8 [sans_incident] egaliseur : c0 15.927 % / non publiable ; c1 100.000 % / non publiable ; c2 100.000 % / non publiable ; c3 100.000 % / non publiable ; c4 100.000 % / non publiable ; c5 100.000 % / non publiable ; c6 100.000 % / non publiable
+
+## K1 : code le plus haut à perte ≤ 1 % (p sur états affichés ; entre parenthèses : sur états évalués)
+- F-r6 (R1, toutes) : produit aucun (aucun), GMI 0.7842 ; égaliseur aucun (0), GMI 0.9230
+- F-r6 (R1, sans_incident) : produit 3 (3), GMI 0.7842 ; égaliseur 6 (6), GMI 0.9230
+- F-t3 (R3, toutes) : produit 0 (0), GMI 0.4952 ; égaliseur 2 (2), GMI 0.7528
+- F-z3 (R3, toutes) : produit 0 (0), GMI 0.4890 ; égaliseur 2 (2), GMI 0.7696
+- F-z3b (R4, toutes) : produit 0 (0), GMI 0.5013 ; égaliseur 3 (3), GMI 0.8054
+- F-r6_x2_s0 (R1÷2, toutes) : produit aucun (0), GMI 0.4985 ; égaliseur aucun (3), GMI 0.7894
+- F-r6_x2_s0 (R1÷2, sans_incident) : produit 0 (0), GMI 0.4985 ; égaliseur 3 (3), GMI 0.7894
+- F-r6_x2_s0.4 (R1÷2, toutes) : produit aucun (0), GMI 0.4550 ; égaliseur aucun (2), GMI 0.7694
+- F-r6_x2_s0.4 (R1÷2, sans_incident) : produit 0 (0), GMI 0.4550 ; égaliseur 2 (2), GMI 0.7694
+- F-r6_x2_s0.8 (R1÷2, toutes) : produit aucun (aucun), GMI 0.2046 ; égaliseur aucun (aucun), GMI 0.4260
+- F-r6_x2_s0.8 (R1÷2, sans_incident) : produit aucun (aucun), GMI 0.2046 ; égaliseur aucun (aucun), GMI 0.4260
+
+## K2 : rejeu réduit F-r6 ÷2 contre F-t3 direct (GMI ± 10 % relatif ; pertes codes 0 à 4 ± 2 points ; classement passe < 1 % / échoue > 50 % identique)
+- F-r6_x2_s0 [toutes] produit : GMI 0.4985 contre 0.4952 (+0.7 %) ; écarts de pertes codes 0–4 +1.63 -7.66 +0.00 +0.00 +0.00 points ; classement entre/echoue/echoue/echoue/echoue contre passe/echoue/echoue/echoue/echoue → K2 NON tenu
+- F-r6_x2_s0 [toutes] egaliseur : GMI 0.7894 contre 0.7528 (+4.9 %) ; écarts de pertes codes 0–4 +1.77 +1.76 +1.59 -5.86 -40.83 points ; classement entre/entre/entre/entre/entre contre passe/passe/passe/entre/echoue → K2 NON tenu
+- F-r6_x2_s0 [sans_incident] produit : GMI 0.4985 contre 0.4952 (+0.7 %) ; écarts de pertes codes 0–4 +0.03 -7.90 +0.00 +0.00 +0.00 points ; classement passe/echoue/echoue/echoue/echoue contre passe/echoue/echoue/echoue/echoue → K2 NON tenu
+- F-r6_x2_s0 [sans_incident] egaliseur : GMI 0.7894 contre 0.7528 (+4.9 %) ; écarts de pertes codes 0–4 +0.17 +0.16 -0.01 -7.66 -42.23 points ; classement passe/passe/passe/passe/entre contre passe/passe/passe/entre/echoue → K2 NON tenu
+- F-r6_x2_s0.4 [toutes] produit : GMI 0.4550 contre 0.4952 (-8.1 %) ; écarts de pertes codes 0–4 +1.96 +0.02 +0.00 +0.00 +0.00 points ; classement entre/echoue/echoue/echoue/echoue contre passe/echoue/echoue/echoue/echoue → K2 NON tenu
+- F-r6_x2_s0.4 [toutes] egaliseur : GMI 0.7694 contre 0.7528 (+2.2 %) ; écarts de pertes codes 0–4 +1.93 +1.92 +1.76 -4.26 -23.72 points ; classement entre/entre/entre/entre/echoue contre passe/passe/passe/entre/echoue → K2 NON tenu
+- F-r6_x2_s0.4 [sans_incident] produit : GMI 0.4550 contre 0.4952 (-8.1 %) ; écarts de pertes codes 0–4 +0.35 +0.02 +0.00 +0.00 +0.00 points ; classement passe/echoue/echoue/echoue/echoue contre passe/echoue/echoue/echoue/echoue → K2 tenu
+- F-r6_x2_s0.4 [sans_incident] egaliseur : GMI 0.7694 contre 0.7528 (+2.2 %) ; écarts de pertes codes 0–4 +0.33 +0.33 +0.16 -6.14 -24.59 points ; classement passe/passe/passe/entre/echoue contre passe/passe/passe/entre/echoue → K2 NON tenu
+- F-r6_x2_s0.8 [toutes] produit : GMI 0.2046 contre 0.4952 (-58.7 %) ; écarts de pertes codes 0–4 +99.86 +0.03 +0.00 +0.00 +0.00 points ; classement echoue/echoue/echoue/echoue/echoue contre passe/echoue/echoue/echoue/echoue → K2 NON tenu
+- F-r6_x2_s0.8 [toutes] egaliseur : GMI 0.4260 contre 0.7528 (-43.4 %) ; écarts de pertes codes 0–4 +18.28 +100.00 +99.83 +92.00 +12.86 points ; classement entre/echoue/echoue/echoue/echoue contre passe/passe/passe/entre/echoue → K2 NON tenu
+- F-r6_x2_s0.8 [sans_incident] produit : GMI 0.2046 contre 0.4952 (-58.7 %) ; écarts de pertes codes 0–4 +99.86 +0.03 +0.00 +0.00 +0.00 points ; classement echoue/echoue/echoue/echoue/echoue contre passe/echoue/echoue/echoue/echoue → K2 NON tenu
+- F-r6_x2_s0.8 [sans_incident] egaliseur : GMI 0.4260 contre 0.7528 (-43.4 %) ; écarts de pertes codes 0–4 +15.93 +100.00 +99.83 +92.00 +12.86 points ; classement entre/echoue/echoue/echoue/echoue contre passe/passe/passe/entre/echoue → K2 NON tenu
+
+## Carte 8 × 5 du flou (diaphonie = poids des voisines rapporté à celui du bit, valeur brute ; REJEU)
+- F-r6 diaphonie_h (haut en premier) :
+    0.317 0.211 0.135 0.101 0.097 0.113 0.146 0.162
+    0.385 0.240 0.160 0.119 0.098 0.157 0.184 0.198
+    0.445 0.301 0.195 0.123 0.094 0.191 0.267 0.248
+    0.491 0.324 0.228 0.127 0.101 0.181 0.260 0.294
+    0.497 0.355 0.274 0.162 0.114 0.150 0.224 0.259
+- F-r6 diaphonie_v (haut en premier) :
+    0.226 0.202 0.188 0.209 0.240 0.224 0.211 0.171
+    0.166 0.158 0.150 0.164 0.162 0.154 0.156 0.149
+    0.143 0.156 0.138 0.132 0.125 0.124 0.126 0.130
+    0.184 0.215 0.205 0.218 0.216 0.166 0.142 0.141
+    0.292 0.306 0.372 0.358 0.353 0.283 0.201 0.178
+  pourtour (22 zones) : diaphonie h 0.2445 v 0.2238, erreur dure 0.0879, gain 69.4918
+  interieur (18 zones) : diaphonie h 0.1861 v 0.1615, erreur dure 0.0399, gain 90.6555
+- F-t3 diaphonie_h (haut en premier) :
+    0.490 0.405 0.382 0.388 0.391 0.391 0.386 0.386
+    0.512 0.447 0.398 0.375 0.381 0.384 0.402 0.368
+    0.539 0.494 0.401 0.371 0.379 0.385 0.426 0.372
+    0.578 0.503 0.405 0.356 0.366 0.411 0.434 0.385
+    0.593 0.482 0.412 0.352 0.362 0.414 0.417 0.411
+- F-t3 diaphonie_v (haut en premier) :
+    0.434 0.414 0.427 0.433 0.412 0.403 0.386 0.369
+    0.406 0.395 0.398 0.398 0.392 0.393 0.401 0.383
+    0.392 0.373 0.365 0.378 0.386 0.390 0.401 0.389
+    0.401 0.382 0.373 0.364 0.366 0.393 0.396 0.395
+    0.442 0.422 0.447 0.465 0.453 0.430 0.391 0.402
+  pourtour (22 zones) : diaphonie h 0.4279 v 0.4135, erreur dure 0.1691, gain 53.4403
+  interieur (18 zones) : diaphonie h 0.4066 v 0.3858, erreur dure 0.1505, gain 60.2387
+- F-z3 diaphonie_h (haut en premier) :
+    0.519 0.423 0.388 0.369 0.350 0.377 0.372 0.375
+    0.529 0.468 0.406 0.365 0.356 0.386 0.397 0.359
+    0.557 0.516 0.414 0.359 0.357 0.394 0.431 0.367
+    0.600 0.531 0.417 0.351 0.357 0.422 0.430 0.385
+    0.646 0.518 0.431 0.358 0.362 0.413 0.415 0.407
+- F-z3 diaphonie_v (haut en premier) :
+    0.438 0.406 0.418 0.443 0.426 0.408 0.388 0.366
+    0.409 0.387 0.384 0.377 0.375 0.377 0.382 0.364
+    0.409 0.381 0.365 0.362 0.363 0.370 0.376 0.362
+    0.431 0.408 0.392 0.378 0.374 0.387 0.380 0.384
+    0.491 0.472 0.487 0.508 0.488 0.437 0.391 0.389
+  pourtour (22 zones) : diaphonie h 0.4326 v 0.4236, erreur dure 0.1738, gain 51.8013
+  interieur (18 zones) : diaphonie h 0.4088 v 0.3789, erreur dure 0.1465, gain 60.7894
+- F-z3b diaphonie_h (haut en premier) :
+    0.512 0.416 0.387 0.383 0.382 0.383 0.370 0.389
+    0.520 0.456 0.404 0.371 0.369 0.382 0.386 0.359
+    0.542 0.507 0.408 0.368 0.366 0.387 0.417 0.358
+    0.582 0.528 0.413 0.357 0.362 0.413 0.428 0.375
+    0.631 0.512 0.424 0.356 0.364 0.420 0.414 0.406
+- F-z3b diaphonie_v (haut en premier) :
+    0.450 0.422 0.431 0.444 0.422 0.405 0.383 0.369
+    0.422 0.400 0.402 0.392 0.377 0.379 0.385 0.376
+    0.408 0.380 0.369 0.375 0.379 0.382 0.392 0.382
+    0.423 0.394 0.378 0.364 0.365 0.387 0.389 0.391
+    0.476 0.452 0.462 0.468 0.452 0.431 0.390 0.400
+  pourtour (22 zones) : diaphonie h 0.4311 v 0.4210, erreur dure 0.1686, gain 52.3899
+  interieur (18 zones) : diaphonie h 0.4068 v 0.3827, erreur dure 0.1441, gain 60.7904
+- F-r6_x2_s0 diaphonie_h (haut en premier) :
+    0.482 0.397 0.333 0.300 0.294 0.313 0.334 0.340
+    0.554 0.429 0.366 0.316 0.294 0.347 0.381 0.375
+    0.606 0.483 0.399 0.320 0.293 0.371 0.443 0.416
+    0.646 0.504 0.425 0.330 0.305 0.377 0.436 0.446
+    0.635 0.536 0.452 0.360 0.324 0.357 0.404 0.420
+- F-r6_x2_s0 diaphonie_v (haut en premier) :
+    0.403 0.383 0.368 0.390 0.411 0.391 0.372 0.343
+    0.371 0.354 0.341 0.347 0.342 0.337 0.342 0.338
+    0.363 0.358 0.336 0.325 0.318 0.320 0.324 0.332
+    0.408 0.411 0.396 0.401 0.397 0.369 0.346 0.343
+    0.489 0.497 0.516 0.526 0.532 0.469 0.397 0.369
+  pourtour (22 zones) : diaphonie h 0.4239 v 0.4096, erreur dure 0.1777, gain 44.1519
+  interieur (18 zones) : diaphonie h 0.3788 v 0.3536, erreur dure 0.1393, gain 54.5025
+- F-r6_x2_s0.4 diaphonie_h (haut en premier) :
+    0.510 0.429 0.367 0.335 0.329 0.347 0.367 0.371
+    0.581 0.461 0.399 0.348 0.327 0.377 0.412 0.404
+    0.632 0.513 0.431 0.351 0.326 0.400 0.471 0.443
+    0.670 0.534 0.457 0.363 0.338 0.409 0.464 0.472
+    0.656 0.565 0.482 0.393 0.360 0.392 0.435 0.447
+- F-r6_x2_s0.4 diaphonie_v (haut en premier) :
+    0.434 0.415 0.400 0.420 0.438 0.420 0.400 0.373
+    0.407 0.388 0.375 0.377 0.371 0.367 0.373 0.370
+    0.402 0.393 0.370 0.356 0.349 0.352 0.358 0.365
+    0.446 0.444 0.428 0.430 0.425 0.401 0.380 0.377
+    0.519 0.527 0.542 0.553 0.558 0.498 0.429 0.401
+  pourtour (22 zones) : diaphonie h 0.4540 v 0.4406, erreur dure 0.1916, gain 39.5535
+  interieur (18 zones) : diaphonie h 0.4101 v 0.3854, erreur dure 0.1551, gain 48.2474
+- F-r6_x2_s0.8 diaphonie_h (haut en premier) :
+    0.696 0.659 0.624 0.597 0.589 0.604 0.611 0.608
+    0.743 0.680 0.645 0.598 0.586 0.613 0.640 0.624
+    0.773 0.712 0.662 0.601 0.588 0.623 0.671 0.645
+    0.786 0.723 0.677 0.613 0.597 0.638 0.668 0.659
+    0.763 0.737 0.689 0.638 0.619 0.641 0.653 0.654
+- F-r6_x2_s0.8 diaphonie_v (haut en premier) :
+    0.646 0.639 0.632 0.642 0.642 0.633 0.618 0.608
+    0.645 0.629 0.617 0.610 0.604 0.605 0.610 0.610
+    0.651 0.636 0.616 0.603 0.599 0.602 0.609 0.613
+    0.675 0.667 0.654 0.646 0.639 0.637 0.628 0.623
+    0.703 0.715 0.720 0.734 0.732 0.700 0.658 0.638
+  pourtour (22 zones) : diaphonie h 0.6645 v 0.6579, erreur dure 0.2869, gain 20.2958
+  interieur (18 zones) : diaphonie h 0.6408 v 0.6228, erreur dure 0.2711, gain 23.0854

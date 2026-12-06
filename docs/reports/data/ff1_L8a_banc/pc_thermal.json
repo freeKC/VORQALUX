@@ -1,0 +1,80 @@
+{
+  "affinite": {
+    "classe": null,
+    "coeurs": [],
+    "demande": "aucune",
+    "epinglage_possible": false
+  },
+  "cible": "x86_64-windows",
+  "commande": "thermal",
+  "empreinte_configuration": "433090d0a14e7eaa",
+  "epinglage": [
+    {
+      "coeur": null,
+      "epinglage": "aucun"
+    },
+    {
+      "coeur": null,
+      "epinglage": "aucun"
+    },
+    {
+      "coeur": null,
+      "epinglage": "aucun"
+    },
+    {
+      "coeur": null,
+      "epinglage": "aucun"
+    },
+    {
+      "coeur": null,
+      "epinglage": "aucun"
+    }
+  ],
+  "fils": 5,
+  "horodatage_unix_s": 1796382568,
+  "intervalle_s": 4.0,
+  "nature": "TEST de charge soutenue synthétique (LDPC code 3, +1 dB) ; pas la charge du récepteur réel",
+  "outil": "vq_fast_bench",
+  "profil": "release",
+  "releves": [
+    {
+      "frequences": "non lisible sur cette plateforme",
+      "mbit_s": null,
+      "t_max_processeur_c": null,
+      "t_s": 0.0,
+      "temperatures": {
+        "note": "non lisible sur cette plateforme"
+      }
+    },
+    {
+      "frequences": "non lisible sur cette plateforme",
+      "mbit_s": 190.49162549765023,
+      "t_max_processeur_c": null,
+      "t_s": 4.0005004,
+      "temperatures": {
+        "note": "non lisible sur cette plateforme"
+      }
+    },
+    {
+      "frequences": "non lisible sur cette plateforme",
+      "mbit_s": 193.84986028418538,
+      "t_max_processeur_c": null,
+      "t_s": 8.0006918,
+      "temperatures": {
+        "note": "non lisible sur cette plateforme"
+      }
+    },
+    {
+      "frequences": "non lisible sur cette plateforme",
+      "mbit_s": 176.69639183228162,
+      "t_max_processeur_c": null,
+      "t_s": 12.0006583,
+      "temperatures": {
+        "note": "non lisible sur cette plateforme"
+      }
+    }
+  ],
+  "secondes": 12.0,
+  "sources": "non renseignée (construit hors de tools/ff1_bench_phone.sh)",
+  "version": "0.1.0"
+}

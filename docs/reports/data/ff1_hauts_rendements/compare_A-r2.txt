@@ -1,0 +1,15 @@
+# NOTE (correcteur) : comparaison RESTREINTE. Le rejeu HR de A-r2 ne porte que quatre étalonnages
+# (--calibs, règle moyenne, entier) : les 690 lignes « seulement anciennes » sont des variantes NON rejouées, pas des écarts. Le verdict
+# ECHEC du comparateur est donc SANS OBJET ; seul compte : 24 lignes communes, 24 identiques, écart max 0 bloc.
+# Lot L3, critère (e) : blocks.csv du lot L1 (run3) contre nouveau passage
+# ancien : D:/dev/VORQALUX/work/ff1/replay_seanceA_r2/blocks.csv
+# nouveau : D:/dev/VORQALUX/work/ff1/HR/seanceA_r2/blocks.csv
+lignes_communes 24
+lignes_seulement_anciennes 690
+lignes_seulement_nouvelles 24
+blocs_ok_identiques 24
+mots_faux_identiques 24
+iterations_moyennes_identiques 24
+ecart_max_blocs_ok 0
+lignes_differentes 0
+verdict_pm1_bloc ECHEC

@@ -1,0 +1,8 @@
+critere,selection_F-r6,decodeur_R3,decodeur_R1,code_robuste,code_dense,net_robuste_R3,net_robuste_R1,net_dense_R1,D_R1_pour_100,D_R1_pour_250,D_R1_pour_500
+D2.8,sans_incident,egaliseur,egaliseur,1,3,1191.8,1193.1,1601.3,1567.0,1515.7,1430.0
+R/GMI seul,toutes,produit,produit,0,2,783.9,784.8,1356.4,1283.5,1174.1,991.8
+R/GMI seul,toutes,produit,egaliseur,0,3,783.9,784.8,1601.3,1497.1,1340.9,1080.5
+R/GMI seul,toutes,egaliseur,egaliseur,2,3,1354.9,1356.4,1601.3,1583.2,1556.1,1510.9
+R/GMI seul,sans_incident,produit,produit,0,2,783.9,784.8,1356.4,1283.5,1174.1,991.8
+R/GMI seul,sans_incident,produit,egaliseur,0,3,783.9,784.8,1601.3,1497.1,1340.9,1080.5
+R/GMI seul,sans_incident,egaliseur,egaliseur,2,3,1354.9,1356.4,1601.3,1583.2,1556.1,1510.9

@@ -1,0 +1,25 @@
+[package]
+name = "vq-wire"
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Formats filaires VORQALUX : CRC32C, Reed-Solomon GF(256), paquets V1/V2/E3, manifeste V1"
+
+# Versions épinglées exactement (mêmes versions que les autres crates du workspace).
+# Licences vérifiées : sha2, thiserror, serde_json = MIT OR Apache-2.0 ;
+# unicode-normalization = (MIT OR Apache-2.0) AND Unicode-3.0 ; reed-solomon = MIT.
+[dependencies]
+sha2 = "=0.11.0"
+thiserror = "=2.0.21"
+unicode-normalization = "=0.1.26"
+
+[dev-dependencies]
+serde_json = "=1.0.154"
+# Implémentation RS indépendante servant uniquement d'oracle différentiel dans les tests :
+# elle n'est pas utilisée en production (voir la justification dans src/rs.rs).
+reed-solomon = "=0.2.1"
+
+[lints]
+workspace = true

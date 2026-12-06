@@ -1,0 +1,70 @@
+# Ordonnanceur et résonance (CALCULÉ / SIMULÉ)
+
+## A.1 P0 : décalage d'un fragment source d'un cycle au suivant (même voie), CALCULÉ
+
+  C =   16, K =  1025 (essai 2 : 4 Mio) : 164096 slots de données par cycle ; cycle    486.2 s (H/V/D),    972.4 s (B) ; Δ mod 36 : 3 (27 %), 4 (73 %)
+  C =  128, K =  1025 (32 Mio) : 1312768 slots de données par cycle ; cycle   3889.7 s (H/V/D),   7779.4 s (B) ; Δ mod 36 : 29 (13 %), 30 (87 %)
+  C =  400, K =  1025 (100 Mio) : 4102400 slots de données par cycle ; cycle  12155.3 s (H/V/D),  24310.5 s (B) ; Δ mod 36 : 21 (67 %), 22 (33 %)
+  C =  135, K =  1025 (34,6 Mio (C·(K+R) ≡ 0 mod 135)) : 1384560 slots de données par cycle ; cycle   4102.4 s (H/V/D),   8204.8 s (B) ; Δ mod 36 : 0 (100 %)
+  C =    1, K =   108 (C=1, K=108 (K+R = 135)) : 1080 slots de données par cycle ; cycle      3.2 s (H/V/D),      6.4 s (B) ; Δ mod 36 : 0 (100 %)
+  Lecture : Δ ≡ 0 (mod 36) exige C·(K+R) ≡ 0 (mod 135) ; pour K = 1025 (K+R = 1282 = 2·641), il faut C multiple de 135. Dans l'essai (C = 16), un fragment avance de 3 ou 4 tuiles par cycle, et un cycle de voie de détail dure 486 s : aucune voie n'a bouclé pendant l'essai (cycles = 0 dans m3_essai2_tx.json, MESURÉ).
+
+## A.3 Alignement entre voies : visites successives d'un même bloc par des voies différentes (P0)
+
+Pour chaque bloc, début de la visite de chaque voie au premier cycle : instant (s) et slot mod 36 (H, V, D) ou mod 18 (B). Deux visites de détail dont les débuts diffèrent de δ (mod 36) placent un même rang dans la même classe si δ est petit devant 6 (même rangée) et si la parité de l'état ne change pas.
+  bloc  0 : B    0.0 s [ 1] ; H  364.7 s [21] ; V  243.1 s [ 2] ; D  121.6 s [19] ; D→V δ=17, V→H δ=17
+  bloc  1 : B   60.8 s [14] ; H  395.0 s [17] ; V  273.5 s [34] ; D  151.9 s [15] ; D→V δ=17, V→H δ=17
+  bloc  2 : B  121.6 s [10] ; H  425.4 s [13] ; V  303.9 s [30] ; D  182.3 s [11] ; D→V δ=17, V→H δ=17
+  bloc  3 : B  182.3 s [ 6] ; H  455.8 s [ 9] ; V  334.3 s [26] ; D  212.7 s [ 7] ; D→V δ=17, V→H δ=17
+  bloc  4 : B  243.1 s [ 1] ; H    0.0 s [ 1] ; V  364.7 s [21] ; D  243.1 s [ 2] ; H→D δ=1, D→V δ=17
+  bloc  5 : B  303.9 s [15] ; H   30.4 s [32] ; V  395.0 s [17] ; D  273.5 s [34] ; H→D δ=2, D→V δ=17
+  bloc  6 : B  364.7 s [11] ; H   60.8 s [28] ; V  425.4 s [13] ; D  303.9 s [30] ; H→D δ=2, D→V δ=17
+  bloc  7 : B  425.4 s [ 7] ; H   91.2 s [24] ; V  455.8 s [ 9] ; D  334.3 s [26] ; H→D δ=2, D→V δ=17
+  bloc  8 : B  486.2 s [ 2] ; H  121.6 s [19] ; V    0.0 s [ 1] ; D  364.7 s [21] ; V→H δ=18, H→D δ=2
+  bloc  9 : B  547.0 s [16] ; H  151.9 s [15] ; V   30.4 s [32] ; D  395.0 s [17] ; V→H δ=17, H→D δ=2
+  bloc 10 : B  607.8 s [12] ; H  182.3 s [11] ; V   60.8 s [28] ; D  425.4 s [13] ; V→H δ=17, H→D δ=2
+  bloc 11 : B  668.5 s [ 8] ; H  212.7 s [ 7] ; V   91.2 s [24] ; D  455.8 s [ 9] ; V→H δ=17, H→D δ=2
+  bloc 12 : B  729.3 s [ 3] ; H  243.1 s [ 2] ; V  121.6 s [19] ; D    0.0 s [ 1] ; D→V δ=18, V→H δ=17
+  bloc 13 : B  790.1 s [17] ; H  273.5 s [34] ; V  151.9 s [15] ; D   30.4 s [32] ; D→V δ=17, V→H δ=17
+  bloc 14 : B  850.9 s [13] ; H  303.9 s [30] ; V  182.3 s [11] ; D   60.8 s [28] ; D→V δ=17, V→H δ=17
+  bloc 15 : B  911.6 s [ 9] ; H  334.3 s [26] ; V  212.7 s [ 7] ; D   91.2 s [24] ; D→V δ=17, V→H δ=17
+  Paires de visites de détail consécutives presque alignées (|δ| ≤ 2 slots) : 8 / 32
+
+## A.2 Ré-émissions d'un même fragment source sur la même voie (énumération exacte)
+
+  P0              voie B :   72581 ré-émissions, écart médian   972.4 s, même position   0.0 %, même classe  37.8 %, Δ mod 18 le plus fréquent 4:53223, 3:19358
+  P0              voie H :  274306 ré-émissions, écart médian   486.2 s, même position   0.0 %, même classe  37.8 %, Δ mod 36 le plus fréquent 4:201155, 3:73151
+  P0              voie V :  274306 ré-émissions, écart médian   486.2 s, même position   0.0 %, même classe  37.8 %, Δ mod 36 le plus fréquent 4:201155, 3:73151
+  P0              voie D :  274306 ré-émissions, écart médian   486.2 s, même position   0.0 %, même classe  37.8 %, Δ mod 36 le plus fréquent 4:201155, 3:73151
+  Staggered W=32  voie B :   89029 ré-émissions, écart médian   972.4 s, même position   0.0 %, même classe  37.8 %, Δ mod 18 le plus fréquent 4:65285, 3:23744
+  Staggered W=32  voie H :  276362 ré-émissions, écart médian   486.2 s, même position   0.0 %, même classe  37.8 %, Δ mod 36 le plus fréquent 4:202663, 3:73699
+  Staggered W=32  voie V :  276362 ré-émissions, écart médian   486.2 s, même position   0.0 %, même classe  37.8 %, Δ mod 36 le plus fréquent 4:202662, 3:73700
+  Staggered W=32  voie D :  276362 ré-émissions, écart médian   486.2 s, même position   0.0 %, même classe  37.8 %, Δ mod 36 le plus fréquent 4:202662, 3:73700
+  Joint W=64      voie B :   89029 ré-émissions, écart médian   977.0 s, même position   0.0 %, même classe  15.6 %, Δ mod 18 le plus fréquent 13:81660, 12:5833, 9:613, 4:561
+  Joint W=64      voie H :  309258 ré-émissions, écart médian    69.8 s, même position   0.0 %, même classe  11.3 %, Δ mod 36 le plus fréquent 30:175610, 32:77633, 31:55247, 27:615
+  Joint W=64      voie V :  243466 ré-émissions, écart médian    69.8 s, même position   0.0 %, même classe  10.0 %, Δ mod 36 le plus fréquent 30:147099, 32:52384, 31:41679, 27:1228
+  Joint W=64      voie D :  253578 ré-émissions, écart médian    69.8 s, même position   0.0 %, même classe   9.7 %, Δ mod 36 le plus fréquent 30:155862, 32:52383, 31:43029, 27:1230
+
+## B. Temps jusqu'au fichier complet (SIMULÉ), C = 16, K = 1 025, récepteur présent à t = 0
+
+Canaux : parfait ; classe1 = rangée 0 des états de détail impairs perdue en permanence (1/6 des captures de détail) ; iid1 = même taux, tirages indépendants par (état, rangée) ; classe3 = tous les états de détail impairs perdus (1/2) ; iid3 = chaque état de détail perdu avec p = 1/2. B jamais touchée. Ordres : réel (slots exacts), résonant (chaque fragment toujours dans la même classe), décorrélé (décalage aléatoire par visite). Décodage d'un bloc au K-ième symbole complet ; tous les fragments sont conservés.
+Format : fin (s) / queue entre l'avant-dernier et le dernier bloc (s) ; médiane sur les graines.
+
+  P0              parfait  : reel  230.9 /  60.8 | resonant  230.9 /  60.8 | decorrele  230.9 /  60.8
+  P0              classe1  : reel  427.6 /  61.0 | resonant  364.6 /  30.4 | decorrele  348.5 /  30.6
+  P0              saut1    : reel  348.2 /  30.4
+  P0              iid1     : reel  351.2 /  33.4
+  P0              classe3  : reel  579.4 /  30.4 | resonant  923.5 /  60.8 | decorrele  698.6 /  23.2
+  P0              iid3     : reel  480.6 /  29.8
+  Staggered W=32  parfait  : reel  111.1 /   0.0 | resonant  111.1 /   0.0 | decorrele  111.1 /   0.0
+  Staggered W=32  classe1  : reel  222.0 /   0.0 | resonant  221.9 /   0.1 | decorrele  231.0 /   5.2
+  Staggered W=32  saut1    : reel  207.6 /   0.4
+  Staggered W=32  iid1     : reel  201.5 /   0.5
+  Staggered W=32  classe3  : reel  449.7 /   0.1 | resonant  483.9 /   0.1 | decorrele  492.8 /   0.9
+  Staggered W=32  iid3     : reel  334.5 /   1.9
+  Joint W=64      parfait  : reel  111.1 /   0.0 | resonant  111.1 /   0.0 | decorrele  111.1 /   0.0
+  Joint W=64      classe1  : reel  181.6 /   0.1 | resonant  189.6 /   0.1 | decorrele  200.0 /   5.1
+  Joint W=64      saut1    : reel  185.8 /   0.5
+  Joint W=64      iid1     : reel  176.3 /   0.1
+  Joint W=64      classe3  : reel  339.5 /   0.0 | resonant  451.3 /   0.1 | decorrele  412.5 /   1.7
+  Joint W=64      iid3     : reel  321.2 /   3.9

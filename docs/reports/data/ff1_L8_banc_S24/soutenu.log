@@ -1,0 +1,23 @@
+== envoi 09:48:48
+D:/dev/VORQALUX/work/ff1/L8b/banc/prep/bin/vq_fast_bench: 1 file pushed, 0 skipped. 76.5 MB/s (3361336 bytes in 0.042s)
+3 files pushed, 0 skipped. 33.8 MB/s (215661210 bytes in 6.080s)
+== soutenu : 5 passes de 60 s à ×1 (2 fronts, sans épinglage) 09:48:55
+soutenu_1 rc=0 : temps réel : TENU (0 état(s) perdu(s)) ; blocs 61301 / 61301 (0.000 % perdus, états perdus compris) ;   front              p50    59.77 ms  p95   111.74 ms  max   152.61 ms
+soutenu_2 rc=0 : temps réel : NON TENU (1 état(s) perdu(s)) ; blocs 61242 / 61242 (0.096 % perdus, états perdus compris) ;   front              p50    59.80 ms  p95   123.03 ms  max   169.59 ms
+soutenu_3 rc=0 : temps réel : NON TENU (21 état(s) perdu(s)) ; blocs 59531 / 60062 (2.887 % perdus, états perdus compris) ;   front              p50    66.87 ms  p95   125.20 ms  max   253.13 ms
+soutenu_4 rc=0 : temps réel : NON TENU (1 état(s) perdu(s)) ; blocs 61124 / 61242 (0.289 % perdus, états perdus compris) ;   front              p50    66.46 ms  p95   124.67 ms  max   170.56 ms
+soutenu_5 rc=0 : temps réel : NON TENU (6 état(s) perdu(s)) ; blocs 60888 / 60947 (0.674 % perdus, états perdus compris) ;   front              p50    66.95 ms  p95   124.84 ms  max   179.45 ms
+== balayage vitesse × fils de front (20 s chacun) 09:54:01
+v1.25_f2 rc=0 : temps réel : NON TENU (64 état(s) perdu(s)) ; blocs 19883 / 21889 (22.529 % perdus, états perdus compris) ;   front              p50    67.20 ms  p95   124.88 ms  max   188.74 ms
+v1.5_f2 rc=0 : temps réel : NON TENU (133 état(s) perdu(s)) ; blocs 14632 / 22892 (52.399 % perdus, états perdus compris) ;   front              p50    67.06 ms  p95   125.19 ms  max   172.29 ms
+v2_f2 rc=0 : temps réel : NON TENU (284 état(s) perdu(s)) ; blocs 15104 / 23187 (62.186 % perdus, états perdus compris) ;   front              p50    66.66 ms  p95   124.50 ms  max   202.57 ms
+v1.25_f3 rc=0 : temps réel : TENU (0 état(s) perdu(s)) ; blocs 25606 / 25665 (0.230 % perdus, états perdus compris) ;   front              p50    67.33 ms  p95   125.14 ms  max   206.23 ms
+v1.5_f3 rc=0 : temps réel : NON TENU (24 état(s) perdu(s)) ; blocs 27730 / 29323 (9.789 % perdus, états perdus compris) ;   front              p50    67.65 ms  p95   125.46 ms  max   169.44 ms
+v2_f3 rc=0 : temps réel : NON TENU (225 état(s) perdu(s)) ; blocs 18821 / 27612 (53.968 % perdus, états perdus compris) ;   front              p50    67.28 ms  p95   125.62 ms  max   208.88 ms
+v1.25_f4 rc=0 : temps réel : TENU (0 état(s) perdu(s)) ; blocs 25606 / 25665 (0.230 % perdus, états perdus compris) ;   front              p50    67.64 ms  p95   126.39 ms  max   170.96 ms
+v1.5_f4 rc=0 : temps réel : NON TENU (2 état(s) perdu(s)) ; blocs 30562 / 30621 (0.576 % perdus, états perdus compris) ;   front              p50    67.05 ms  p95   128.44 ms  max   171.95 ms
+v2_f4 rc=0 : temps réel : NON TENU (198 état(s) perdu(s)) ; blocs 23010 / 29205 (43.723 % perdus, états perdus compris) ;   front              p50    83.80 ms  p95   148.96 ms  max   200.70 ms
+== rapatriement et nettoyage 09:57:14
+/data/local/tmp/vqbench/out/./: 28 files pulled, 0 skipped. 6.9 MB/s (622316 bytes in 0.086s)
+aucun numéro de série dans les sorties
+FIN 09:57:15

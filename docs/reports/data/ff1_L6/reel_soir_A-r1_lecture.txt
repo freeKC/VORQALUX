@@ -1,0 +1,16 @@
+fast-decode : NOTHING_RECEIVED — rien reçu : aucune image verrouillée (pas de trame FF1 reconnue)
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+jeu : D:/dev/VORQALUX/work/lab/soir-20261203/A-r1/capture/s1_A-r1_174902 (3840 × 2160, frame_count 932) ; lignes 932, illisibles 0, hors plage 0, images décodées 932, dropped_before cumulé 0
+images : 0 verrouillées, 0 avec bandeau lu (0 avec les deux), 0 bandeaux refusés, 0 avec observations ; époques 0, états abandonnés 0
+états : 0 décodés (0 en mode mire), compteurs - → -, 0 jamais décodés dans l'intervalle, 0.00 images par état
+blocs : 0 décodés / 0 affichés dans les états décodés (pertes 0.0000 %) ; avec les états jamais décodés : pertes 0.0000 %
+ingestion : 0 blocs, 0 manifestes (0 refusés), 0 symboles (0 stockés, 0 tampon, 0 doublons, 0 chunk déjà vérifié), refus 0 ; autres manifestes 0
+fichier : - octets, 0 / - chunks vérifiés
+temps capteur : première image utile → complet - s ; première image → complet - s
+débit UTILE de fichier : - Kio/s (depuis la première image : -) ; symboles neufs en régime établi - Kio/s
+cadence mesurée - états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) - Kio/s ; brut - Kio/s
+SHA-256 relu - ; manifeste - ; attendu - ; concordance manifeste - ; attendu -
+calcul (ce PC, 32 fils, durées murales, machine éventuellement chargée) : front 445.7 ms/image (p95 572.6, max 663.3) ; push 445.7 ms/image ; LDPC 0.0 ms/état (p95 0.0) soit 0.0 états/s ; étalonnage+π⁻¹ 0.0 ms/état ; ingestion 0.00 ms/état ; lecture 11.2 ms/image ; 2.19 images/s ; 426.0 s
+  front par étape (moyennes, ms) : marqueurs 445.69, bandeaux 0.00, règles 0.00, recalage 0.00, échantillonnage 0.00, égalisation 0.00
+mémoire : pic résident du processus 31.0 Mio ; pic estimé par vq-rx 0.0 Mio
+pièces : D:/dev/VORQALUX/work/ff1/L46/L6/reel_soir_complet\rapport
