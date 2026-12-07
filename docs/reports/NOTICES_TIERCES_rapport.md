@@ -41,6 +41,20 @@ Empreintes (SHA-256) :
 Pièces : `tools/third_party_notices.py` (outil) ; `docs/reports/data/notices_tierces/` (les
 quatre fichiers de notices et l'inventaire JSON).
 
+Note du 2026-12-07 : les empreintes de `docs/SBOM.md` et de `inventaire.json` du tableau ci-dessus
+sont celles du 2026-12-06 ; `docs/SBOM.md` a été modifié depuis (corrections d'après ce rapport,
+retrait du tiret cadratin, puis, le 2026-12-07, notes datées sur le champ `license` des crates du
+projet), et l'inventaire, qui enregistre l'empreinte du SBOM confronté
+(`confrontation_sbom.sbom_sha256`), a été régénéré le 2026-12-07 par
+`python -I -B -X utf8 tools/third_party_notices.py` (code 0). Valeurs actuelles (SHA-256) :
+`docs/SBOM.md` `2bcb23f7914f4107c575449ae64dfc7729f1ea3fbf23726319e7f5a7b613bd21`,
+`inventaire.json` `41239e67e1e0b30dc1254e8fdca6ba7fd1e5734b4f4e3176e9952ee32b4c0b92` (valeur
+archivée juste avant : `5a02a69c30563c65403ec65c961fe07fec830d3cad6ddfddc0d896e7f47367d9`, seule
+la ligne `sbom_sha256` diffère). Inchangés : `Cargo.lock`, l'outil et les quatre fichiers de
+notices (mêmes empreintes que dans le tableau), aucun écart de licence ni de macro dans la
+confrontation (listes vides). L'ajout du champ `license` aux `Cargo.toml` du projet n'est pas une
+entrée de l'outil. `--verifier` et `--verifier --strict` rendent 0 (« notices conformes »).
+
 ---
 
 ## 1. En bref

@@ -8,7 +8,9 @@ l'outil sur des workspaces simulés. Aucune compilation, aucune mesure. Rapport 
 Révision git au moment des exécutions : `79df6c4b5b3bb35ace446bf55b984d0270865174` (2026-12-06).
 Les entrées lues par l'outil étaient identiques à cette révision (`git diff --stat HEAD` vide sur
 les `Cargo.toml`, le `Cargo.lock` et les sources lues). Outil : `tools/check_deps.py`, SHA-256
-`8658860a0fd26c09131295e996103d2260348b35a4b4b116ee5a20786b933bd8`.
+`8658860a0fd26c09131295e996103d2260348b35a4b4b116ee5a20786b933bd8` (sorties régénérées le
+2026-12-07 sur `788007b` augmenté du champ `license` : voir la note du 2026-12-07 (bis), qui donne
+la nouvelle empreinte JSON).
 
 | Fichier | Commande (depuis la racine du dépôt) | Code de retour |
 |---|---|---|
@@ -46,4 +48,19 @@ propriétaire, a modifié des commentaires de sources `src/` lues par l'outil. R
 cargo (REJEU, arbre de travail non committé), `check_deps.py` rend `check_deps.txt` identique, et
 un JSON qui ne diffère de `check_deps.json` que par l'empreinte des sources (`entrees.sources_dep3.sha256`
 et `regles.DEP-3.sources.sha256`). Les sorties archivées restent celles de la révision `79df6c4` ;
-elles ne sont pas régénérées.
+elles ne sont pas régénérées (régénérées ensuite : note bis).
+
+Note du 2026-12-07 (bis) : après l'ajout de la ligne `license = "Apache-2.0"` aux `Cargo.toml` des
+paquets (ligne `IND-I5-19` du backlog), les sorties de ce dossier ont été **régénérées** par les
+commandes du tableau ci-dessus (lancées avec `python -I -B -X utf8`), sur l'arbre de travail de la
+révision `788007b` augmenté de cet ajout (non committé au moment des exécutions). Codes de retour
+identiques à ceux du tableau ; essais : 28 contrôles sur 28. Changent : `check_deps.txt`,
+`check_deps.json`, `check_deps_cargo_tree.txt`, `check_deps_cargo_tree.json` (empreintes des 12
+manifestes des membres, empreinte des sources lues pour DEP-3 déjà modifiée par le retrait du tiret
+cadratin, numéros de ligne de deux constats DEP-3 : `crates/fast/Cargo.toml` l. 21 et
+`crates/phy/Cargo.toml` l. 18). Ne changent pas : `cargo_tree_normal.txt`, `essais_check_deps.txt`,
+l'outil (SHA-256 `8658860a0fd26c09131295e996103d2260348b35a4b4b116ee5a20786b933bd8`), le `Cargo.lock`
+(`30e722ae524a51f267cf8c5d067f79e742c4e0d95994f699a4e2223ae7e865e8`, avant et après), ni aucun
+bilan de règle. Deux exécutions successives de la commande JSON ont donné le même fichier (SHA-256
+`7477bf7f17fda2a137b0a3d26783c9a1feb33611c272d99a59dcacaa2a95081b`). Détail :
+`docs/reports/DEPENDANCES_rapport.md`, note du 2026-12-07.

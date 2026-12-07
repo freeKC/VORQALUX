@@ -4,6 +4,7 @@ Date : 2026-12-02. Dépôt au commit `830d937`. Ce document est un inventaire, p
 juridique (DOSSIER §13 : « aucun avis juridique dans ce dossier »).
 Corrections ponctuelles du 2026-12-06, datées sur place (§ 1, § 3, annexes A et B), d'après
 `docs/reports/NOTICES_TIERCES_rapport.md` § 6 et § 7 ; le reste de l'inventaire n'a pas été refait.
+Correction du 2026-12-07, datée sur place (§ 2 et annexe B) : champ `license` des crates du projet.
 
 ## 1. Méthode (commandes exécutées)
 
@@ -42,6 +43,14 @@ Aucun binaire produit n'a été exécuté pour établir ce document.
 Signalement : **aucune crate du workspace ne déclare de licence** (`license` absent des
 `Cargo.toml`, `cargo metadata` renvoie `null`). La licence du projet VORQALUX est donc inconnue
 de l'outillage ; à décider par le porteur avant toute distribution.
+**Corrigé le 2026-12-07** : la licence du projet est Apache-2.0 (DEC-06, décision du 2026-12-06,
+`docs/product/OPEN_SOURCE_STRATEGY.md`). Le champ `license = "Apache-2.0"` est déclaré dans les
+`Cargo.toml` des 12 paquets du workspace racine (les 10 crates du tableau ci-dessus, plus `vq-softfec`
+et `vq-fast`, absentes de ce tableau), des 3 paquets du laboratoire (`lab/`) et des 5 paquets hors
+workspace (`crates/fast/devbench`, `crates/fast/labreplay`, `crates/softfec/labref`,
+`crates/sim/examples/fragments_study`, `crates/sim/examples/prediction`), soit 20 `Cargo.toml`,
+à l'identique de l'arbre public. La colonne « Licence déclarée » du tableau garde l'état du
+2026-12-02 ; `cargo metadata` n'a pas été relancé.
 
 ## 3. Licences des dépendances Rust (284 paquets externes de `Cargo.lock`)
 
@@ -557,6 +566,10 @@ binaire.
 ## Annexe B : Points ouverts
 
 - Licence du projet non déclarée : champ `license` absent des 10 crates du workspace, aucun fichier `LICENSE*` à la racine du dépôt ni dans `apps/android` (`ls LICENSE*`, recherche de « licen » dans les fichiers `.kts` et `.md` de `apps/android` : aucun résultat ; seul le catalogue `libs.versions.toml` commente les licences des dépendances).
+  **Corrigé le 2026-12-07** : licence du projet tranchée (Apache-2.0, DEC-06) ; champ
+  `license = "Apache-2.0"` présent dans les 20 `Cargo.toml` de paquets du dépôt (§ 2). Le fichier
+  `LICENSE` n'existe encore que dans l'arbre public (ajouté à l'export) ; les métadonnées Gradle
+  restent sans licence déclarée.
 - Notices de distribution à produire pour l'EXE (polices OFL-1.1 / Ubuntu Font Licence, choix
   Apache-2.0 de `self_cell`, notices Unicode-3.0 et Apache-2.0) et pour l'APK (AndroidX, Kotlin,
   kotlinx : Apache-2.0) : absentes des paquets `releases/` à cette date (non vérifié au-delà des

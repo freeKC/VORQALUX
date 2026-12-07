@@ -150,15 +150,17 @@ rebuilt on a clean machine; treat them as a starting point.
   links to them in the reports are therefore broken. Binaries may be published later as GitHub
   Releases with their notices.
 - A few files were edited for this snapshot: the adb serial number of the test phone is replaced
-  by the label `S24PLUS-A`, a local account name by `utilisateur`, one sentence of
-  `RECHERCHE_V3.md` was shortened, and a `license` field was added to each package `Cargo.toml`.
+  by the label `S24PLUS-A`, a local account name by `utilisateur`, and one sentence of
+  `RECHERCHE_V3.md` was shortened. Package `Cargo.toml` files are published unchanged.
 - `SHA256SUMS.txt` at the root lists the original design kit. In this snapshot, the lines of
   unpublished files were removed and the line of the edited `RECHERCHE_V3.md` matches the
   published file, so `sha256sum -c SHA256SUMS.txt` passes; reports that mention “15/15” refer to
   the private tree.
 - Source fingerprints quoted in the S24 bench reports (`docs/reports/FF1_L8_banc_S24.md` and its
-  data) were computed on the private tree; the published `Cargo.toml` files differ by their
-  `license` field, so these fingerprints cannot be reproduced from this snapshot.
+  data), in the frozen registry of session G (`docs/reports/data/g_seance/registre_G.json`) and in
+  other reports were computed on earlier private revisions: sources have changed since (a `license`
+  field in the package manifests, typography of comments and displayed strings), so these
+  fingerprints cannot be reproduced from this snapshot.
 
 ## Licence
 

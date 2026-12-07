@@ -1,0 +1,2573 @@
+{
+  "bilan": {
+    "admis": 7,
+    "dérogation": 7,
+    "remarque": 5,
+    "violation": 20
+  },
+  "cargo_lock": {
+    "ecarts": [],
+    "present": true,
+    "sha256": "30e722ae524a51f267cf8c5d067f79e742c4e0d95994f699a4e2223ae7e865e8",
+    "version": 4
+  },
+  "cargo_tree": {
+    "aretes_internes_cargo_toml": 31,
+    "aretes_internes_cargo_tree": 31,
+    "commande": "cargo tree -e normal --offline --locked --target all --workspace --prefix depth -f \"{p}\"",
+    "fichier": "cargo_tree_normal.txt",
+    "identiques": true,
+    "seulement_cargo_toml": [],
+    "seulement_cargo_tree": [],
+    "source": "fichier",
+    "version_cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+  },
+  "dep5_aretes_non_normales": [
+    {
+      "de": "vorqalux-tx",
+      "genre": "dev",
+      "vers": "vorqalux"
+    },
+    {
+      "de": "vq-ffi",
+      "genre": "dev",
+      "vers": "vorqalux"
+    },
+    {
+      "de": "vq-ffi",
+      "genre": "dev",
+      "vers": "vq-sched"
+    },
+    {
+      "de": "vq-ffi",
+      "genre": "dev",
+      "vers": "vq-sim"
+    },
+    {
+      "de": "vq-phy",
+      "genre": "dev",
+      "vers": "vq-sim"
+    },
+    {
+      "de": "vq-rx",
+      "genre": "dev",
+      "vers": "vq-sched"
+    }
+  ],
+  "dependances_hors_workspace": [],
+  "entrees": {
+    "manifestes": {
+      "Cargo.toml": "41f8a0266723831cd6f7e4cf19494a66b8c370409feee50eaa320c1cc3498ecd",
+      "apps/cli/Cargo.toml": "53e1fe05501f3fe35f37b4b9914d48d621416dda0c2c7e51889d88210ab32b91",
+      "apps/desktop/Cargo.toml": "3c6fe1305a1a9f97a5f064baa587969ff7eee96bd175aacfcb1d38e46d5ecd06",
+      "crates/content/Cargo.toml": "8cf4435abca1edfba93833e1e9bc2a5f963a28a917d82badb4a2235e040c66ff",
+      "crates/fast/Cargo.toml": "55f292ddeb36ccade425ff1732a3b3bf0425683a7617e3d7ddce0548591338bc",
+      "crates/ffi/Cargo.toml": "2826ff705701f729154855b051f6ebe0ef9a0e4b92a5338fc469f918687b76dc",
+      "crates/fountain/Cargo.toml": "89d1b66fc6adab3986f95a13a91872cfe773f6883b42d8baa452f354f4880c87",
+      "crates/phy/Cargo.toml": "992fafd0612bad45ee98368b25e4ed0e41ee7dc0328c30a132e7fb6f1f33b680",
+      "crates/rx/Cargo.toml": "fb5548e3ffd2fdd7e3fa289d87f83f8bab1fa30cabe568f52ba4ebbfa7f2b54c",
+      "crates/sched/Cargo.toml": "9607f334ca1a6ba21d13c1a319f661db5450ec7375fd6264612381cd20b4aed1",
+      "crates/sim/Cargo.toml": "830cb971305e809c5061485254eef3f91324b84260b827c7539590fec6f22361",
+      "crates/softfec/Cargo.toml": "86bf0078e2364f51459155e993aa56801ef342886c4a50a4402bde6336402ab4",
+      "crates/wire/Cargo.toml": "b7a713eca27ee802d6119a73343400bf09148bf9e398c9a269f710544929b6cf"
+    },
+    "sources_dep3": {
+      "fichiers": 98,
+      "sha256": "ccd246150c0e99750233e5cdcfd243052c4ff0775cc803883ad40577a26f2c84"
+    }
+  },
+  "format": "vorqalux-check-deps-1",
+  "mode": "rapport",
+  "paquets": [
+    {
+      "couche": "5",
+      "deps_dev_internes": [],
+      "deps_normales_externes": [
+        "clap",
+        "png",
+        "rayon",
+        "serde",
+        "serde_json",
+        "sha2",
+        "thiserror"
+      ],
+      "deps_normales_internes": [
+        "vq-content",
+        "vq-fast",
+        "vq-fountain",
+        "vq-phy",
+        "vq-rx",
+        "vq-sched",
+        "vq-sim",
+        "vq-wire"
+      ],
+      "dossier": "apps/cli",
+      "features": [],
+      "nom": "vorqalux"
+    },
+    {
+      "couche": "5",
+      "deps_dev_internes": [
+        "vorqalux"
+      ],
+      "deps_normales_externes": [
+        "clap",
+        "egui",
+        "egui-wgpu",
+        "egui-winit",
+        "log",
+        "png",
+        "pollster",
+        "rayon",
+        "rfd",
+        "serde",
+        "serde_json",
+        "sha2",
+        "thiserror",
+        "wgpu",
+        "windows-sys",
+        "winit"
+      ],
+      "deps_normales_internes": [
+        "vq-fast",
+        "vq-phy",
+        "vq-sched",
+        "vq-wire"
+      ],
+      "dossier": "apps/desktop",
+      "features": [],
+      "nom": "vorqalux-tx"
+    },
+    {
+      "couche": "0",
+      "deps_dev_internes": [],
+      "deps_normales_externes": [
+        "fastcdc",
+        "sha2",
+        "thiserror"
+      ],
+      "deps_normales_internes": [],
+      "dossier": "crates/content",
+      "features": [],
+      "nom": "vq-content"
+    },
+    {
+      "couche": "1",
+      "deps_dev_internes": [],
+      "deps_normales_externes": [
+        "rayon"
+      ],
+      "deps_normales_internes": [
+        "vq-phy",
+        "vq-softfec",
+        "vq-wire"
+      ],
+      "dossier": "crates/fast",
+      "features": [],
+      "nom": "vq-fast"
+    },
+    {
+      "couche": "3-4",
+      "deps_dev_internes": [
+        "vorqalux",
+        "vq-sched",
+        "vq-sim"
+      ],
+      "deps_normales_externes": [
+        "jni",
+        "libc",
+        "rayon",
+        "serde",
+        "serde_json",
+        "sha2",
+        "thiserror"
+      ],
+      "deps_normales_internes": [
+        "vq-content",
+        "vq-fast",
+        "vq-phy",
+        "vq-rx",
+        "vq-wire"
+      ],
+      "dossier": "crates/ffi",
+      "features": [],
+      "nom": "vq-ffi"
+    },
+    {
+      "couche": "0",
+      "deps_dev_internes": [],
+      "deps_normales_externes": [
+        "raptorq",
+        "thiserror"
+      ],
+      "deps_normales_internes": [],
+      "dossier": "crates/fountain",
+      "features": [],
+      "nom": "vq-fountain"
+    },
+    {
+      "couche": "1",
+      "deps_dev_internes": [
+        "vq-sim"
+      ],
+      "deps_normales_externes": [
+        "png",
+        "rayon",
+        "thiserror"
+      ],
+      "deps_normales_internes": [
+        "vq-wire"
+      ],
+      "dossier": "crates/phy",
+      "features": [],
+      "nom": "vq-phy"
+    },
+    {
+      "couche": "2",
+      "deps_dev_internes": [
+        "vq-sched"
+      ],
+      "deps_normales_externes": [
+        "serde",
+        "serde_json",
+        "sha2",
+        "thiserror"
+      ],
+      "deps_normales_internes": [
+        "vq-content",
+        "vq-fast",
+        "vq-fountain",
+        "vq-wire"
+      ],
+      "dossier": "crates/rx",
+      "features": [],
+      "nom": "vq-rx"
+    },
+    {
+      "couche": "2",
+      "deps_dev_internes": [],
+      "deps_normales_externes": [
+        "sha2",
+        "thiserror"
+      ],
+      "deps_normales_internes": [
+        "vq-content",
+        "vq-fast",
+        "vq-fountain",
+        "vq-phy",
+        "vq-wire"
+      ],
+      "dossier": "crates/sched",
+      "features": [],
+      "nom": "vq-sched"
+    },
+    {
+      "couche": "outil",
+      "deps_dev_internes": [],
+      "deps_normales_externes": [
+        "png",
+        "rand_chacha",
+        "rand_core",
+        "rayon",
+        "serde",
+        "serde_json",
+        "thiserror"
+      ],
+      "deps_normales_internes": [],
+      "dossier": "crates/sim",
+      "features": [],
+      "nom": "vq-sim"
+    },
+    {
+      "couche": "1",
+      "deps_dev_internes": [],
+      "deps_normales_externes": [
+        "thiserror"
+      ],
+      "deps_normales_internes": [
+        "vq-wire"
+      ],
+      "dossier": "crates/softfec",
+      "features": [],
+      "nom": "vq-softfec"
+    },
+    {
+      "couche": "0",
+      "deps_dev_internes": [],
+      "deps_normales_externes": [
+        "sha2",
+        "thiserror",
+        "unicode-normalization"
+      ],
+      "deps_normales_internes": [],
+      "dossier": "crates/wire",
+      "features": [],
+      "nom": "vq-wire"
+    }
+  ],
+  "regles": {
+    "DEP-1": {
+      "constats": [
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux-tx [dev]",
+                "vorqalux",
+                "vq-rx"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "apps/cli",
+                "crates/rx"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-rx",
+          "cible_dossier": "crates/rx",
+          "note": "atteint seulement par une dépendance de développement de la racine",
+          "racine": "vorqalux-tx",
+          "racine_dossier": "apps/desktop",
+          "regle": "DEP-1",
+          "statut": "admis-DEP-5"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux-tx",
+                "vq-fast"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "crates/fast"
+              ],
+              "leve_par": []
+            },
+            {
+              "chemin": [
+                "vorqalux-tx",
+                "vq-sched",
+                "vq-fast"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "crates/sched",
+                "crates/fast"
+              ],
+              "leve_par": [
+                {
+                  "etape": "MIG-4",
+                  "par": "arête crates/sched → crates/fast : vq-sched dépend de vq-ff1 au lieu de vq-fast"
+                }
+              ]
+            }
+          ],
+          "cible": "vq-fast",
+          "cible_dossier": "crates/fast",
+          "levee_complete": "aucune étape du plan : OUVERT",
+          "racine": "vorqalux-tx",
+          "racine_dossier": "apps/desktop",
+          "regle": "DEP-1",
+          "sortie_du_perimetre": {
+            "etape": "MIG-1b",
+            "note": "sortie du périmètre de DEP-1, pas une levée : après le renommage du paquet (MIG-1b), l'application ne joue plus le rôle de racine d'émission et ses dépendances à vq-fast et vq-phy relèvent de DEP-4 (voir ce constat) ; le runtime d'émission reste lié à vq-fast et vq-phy jusqu'à MIG-8c, et l'auto-test au démodulateur P0 au-delà (apps/desktop/src/selftest.rs l. 19)"
+          },
+          "statut": "violation"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux-tx",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "crates/phy"
+              ],
+              "leve_par": []
+            },
+            {
+              "chemin": [
+                "vorqalux-tx",
+                "vq-fast",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "crates/fast",
+                "crates/phy"
+              ],
+              "leve_par": []
+            },
+            {
+              "chemin": [
+                "vorqalux-tx",
+                "vq-sched",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "crates/sched",
+                "crates/phy"
+              ],
+              "leve_par": [
+                {
+                  "etape": "MIG-5",
+                  "par": "arête crates/sched → crates/phy : vq-sched dépend de vq-p0 au lieu de vq-phy"
+                }
+              ]
+            },
+            {
+              "chemin": [
+                "vorqalux-tx",
+                "vq-sched",
+                "vq-fast",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "crates/sched",
+                "crates/fast",
+                "crates/phy"
+              ],
+              "leve_par": [
+                {
+                  "etape": "MIG-4",
+                  "par": "arête crates/sched → crates/fast : vq-sched dépend de vq-ff1 au lieu de vq-fast"
+                }
+              ]
+            }
+          ],
+          "cible": "vq-phy",
+          "cible_dossier": "crates/phy",
+          "levee_complete": "aucune étape du plan : OUVERT",
+          "racine": "vorqalux-tx",
+          "racine_dossier": "apps/desktop",
+          "regle": "DEP-1",
+          "sortie_du_perimetre": {
+            "etape": "MIG-1b",
+            "note": "sortie du périmètre de DEP-1, pas une levée : après le renommage du paquet (MIG-1b), l'application ne joue plus le rôle de racine d'émission et ses dépendances à vq-fast et vq-phy relèvent de DEP-4 (voir ce constat) ; le runtime d'émission reste lié à vq-fast et vq-phy jusqu'à MIG-8c, et l'auto-test au démodulateur P0 au-delà (apps/desktop/src/selftest.rs l. 19)"
+          },
+          "statut": "violation"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vq-sched",
+                "vq-fast"
+              ],
+              "dossiers": [
+                "crates/sched",
+                "crates/fast"
+              ],
+              "leve_par": [
+                {
+                  "etape": "MIG-4",
+                  "par": "arête crates/sched → crates/fast : vq-sched dépend de vq-ff1 au lieu de vq-fast"
+                }
+              ]
+            }
+          ],
+          "cible": "vq-fast",
+          "cible_dossier": "crates/fast",
+          "levee_complete": "(MIG-4)",
+          "racine": "vq-sched",
+          "racine_dossier": "crates/sched",
+          "regle": "DEP-1",
+          "statut": "violation"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vq-sched",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "crates/sched",
+                "crates/phy"
+              ],
+              "leve_par": [
+                {
+                  "etape": "MIG-5",
+                  "par": "arête crates/sched → crates/phy : vq-sched dépend de vq-p0 au lieu de vq-phy"
+                }
+              ]
+            },
+            {
+              "chemin": [
+                "vq-sched",
+                "vq-fast",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "crates/sched",
+                "crates/fast",
+                "crates/phy"
+              ],
+              "leve_par": [
+                {
+                  "etape": "MIG-4",
+                  "par": "arête crates/sched → crates/fast : vq-sched dépend de vq-ff1 au lieu de vq-fast"
+                }
+              ]
+            }
+          ],
+          "cible": "vq-phy",
+          "cible_dossier": "crates/phy",
+          "levee_complete": "(MIG-4) et (MIG-5)",
+          "racine": "vq-sched",
+          "racine_dossier": "crates/sched",
+          "regle": "DEP-1",
+          "statut": "violation"
+        }
+      ],
+      "racines": [
+        {
+          "condition_nom": null,
+          "dossier": "crates/sched",
+          "motif": "moteur logique d'émission (couche 2), futur cœur de vorqalux-tx (§ 3)",
+          "nature": "substitution",
+          "nom": "vq-sched",
+          "role": "émission",
+          "sortie_prevue": null
+        },
+        {
+          "condition_nom": "vorqalux-tx",
+          "dossier": "apps/desktop",
+          "motif": "porte aujourd'hui le nom de paquet vorqalux-tx et le runtime d'émission (§ 2, § 4) ; gardée tant que le paquet s'appelle vorqalux-tx et qu'aucune façade vorqalux-tx n'existe hors de apps/ (renommage prévu à MIG-1b)",
+          "nature": "substitution",
+          "nom": "vorqalux-tx",
+          "role": "émission",
+          "sortie_prevue": "MIG-1b"
+        }
+      ],
+      "racines_ecartees": [],
+      "statut": "violations",
+      "violations": 4
+    },
+    "DEP-2": {
+      "constats": [
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vq-ffi",
+                "vq-fast"
+              ],
+              "dossiers": [
+                "crates/ffi",
+                "crates/fast"
+              ],
+              "leve_par": []
+            },
+            {
+              "chemin": [
+                "vq-ffi",
+                "vq-rx",
+                "vq-fast"
+              ],
+              "dossiers": [
+                "crates/ffi",
+                "crates/rx",
+                "crates/fast"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-fast",
+          "cible_dossier": "crates/fast",
+          "note": "admis par DEP-2 : runtime de réception FF1 de vq-ffi, Ff1Realtime importé par crates/ffi/src/session/fast/mod.rs l. 55, StateDecoded par crates/ffi/src/session/fast/ingest.rs l. 23 ; vq-fast contient aussi le rendu FF1 (crates/fast/src/ff1/render.rs), futur vq-ff1, crate de format admise ; vq-phy contient aussi le modulateur P0, futur vq-p0, crate de format admise",
+          "racine": "vq-ffi",
+          "racine_dossier": "crates/ffi",
+          "regle": "DEP-2",
+          "statut": "admis"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vq-ffi",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "crates/ffi",
+                "crates/phy"
+              ],
+              "leve_par": []
+            },
+            {
+              "chemin": [
+                "vq-ffi",
+                "vq-fast",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "crates/ffi",
+                "crates/fast",
+                "crates/phy"
+              ],
+              "leve_par": []
+            },
+            {
+              "chemin": [
+                "vq-ffi",
+                "vq-rx",
+                "vq-fast",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "crates/ffi",
+                "crates/rx",
+                "crates/fast",
+                "crates/phy"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-phy",
+          "cible_dossier": "crates/phy",
+          "note": "admis par DEP-2 : réception P0 de vq-ffi, Demodulator importé par crates/ffi/src/session/mod.rs l. 47 ; vq-fast contient aussi le rendu FF1 (crates/fast/src/ff1/render.rs), futur vq-ff1, crate de format admise ; vq-phy contient aussi le modulateur P0, futur vq-p0, crate de format admise",
+          "racine": "vq-ffi",
+          "racine_dossier": "crates/ffi",
+          "regle": "DEP-2",
+          "statut": "admis"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vq-ffi [dev]",
+                "vq-sched"
+              ],
+              "dossiers": [
+                "crates/ffi",
+                "crates/sched"
+              ],
+              "leve_par": []
+            },
+            {
+              "chemin": [
+                "vq-ffi [dev]",
+                "vorqalux",
+                "vq-sched"
+              ],
+              "dossiers": [
+                "crates/ffi",
+                "apps/cli",
+                "crates/sched"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-sched",
+          "cible_dossier": "crates/sched",
+          "note": "atteint seulement par une dépendance de développement de la racine",
+          "racine": "vq-ffi",
+          "racine_dossier": "crates/ffi",
+          "regle": "DEP-2",
+          "statut": "admis-DEP-5"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vq-rx",
+                "vq-fast"
+              ],
+              "dossiers": [
+                "crates/rx",
+                "crates/fast"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-fast",
+          "cible_dossier": "crates/fast",
+          "note": "admis par DEP-2 : sortie du décodeur FF1 StateDecoded importée par crates/rx/src/ff1.rs l. 21 (définie dans crates/fast/src/ff1/decode.rs l. 128) ; le lien vq-rx → vq-fast reste jusqu'à MIG-7 (sortie de Ff1Ingest vers vorqalux-rx) ; vq-fast contient aussi le rendu FF1 (crates/fast/src/ff1/render.rs), futur vq-ff1, crate de format admise ; vq-phy contient aussi le modulateur P0, futur vq-p0, crate de format admise",
+          "racine": "vq-rx",
+          "racine_dossier": "crates/rx",
+          "regle": "DEP-2",
+          "statut": "admis"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vq-rx",
+                "vq-fast",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "crates/rx",
+                "crates/fast",
+                "crates/phy"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-phy",
+          "cible_dossier": "crates/phy",
+          "note": "admis par DEP-2 : atteint seulement par vq-fast (vq-fast → vq-phy) ; aucun import vq_phy dans crates/rx/src ; vq-fast contient aussi le rendu FF1 (crates/fast/src/ff1/render.rs), futur vq-ff1, crate de format admise ; vq-phy contient aussi le modulateur P0, futur vq-p0, crate de format admise",
+          "racine": "vq-rx",
+          "racine_dossier": "crates/rx",
+          "regle": "DEP-2",
+          "statut": "admis"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vq-rx [dev]",
+                "vq-sched"
+              ],
+              "dossiers": [
+                "crates/rx",
+                "crates/sched"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-sched",
+          "cible_dossier": "crates/sched",
+          "note": "atteint seulement par une dépendance de développement de la racine",
+          "racine": "vq-rx",
+          "racine_dossier": "crates/rx",
+          "regle": "DEP-2",
+          "statut": "admis-DEP-5"
+        }
+      ],
+      "racines": [
+        {
+          "condition_nom": null,
+          "dossier": "crates/rx",
+          "motif": "moteur logique de réception (couche 2), futur cœur de vorqalux-rx (§ 3)",
+          "nature": "substitution",
+          "nom": "vq-rx",
+          "role": "réception",
+          "sortie_prevue": null
+        },
+        {
+          "condition_nom": null,
+          "dossier": "crates/ffi",
+          "motif": "porte aujourd'hui le runtime de réception (crates/ffi/src/session/**), futur runtime de vorqalux-rx à MIG-7 (§ 4)",
+          "nature": "substitution",
+          "nom": "vq-ffi",
+          "role": "réception",
+          "sortie_prevue": null
+        }
+      ],
+      "racines_ecartees": [],
+      "statut": "conforme",
+      "violations": 0
+    },
+    "DEP-3": {
+      "constats": [
+        {
+          "categorie": "fils",
+          "correspondances": 1,
+          "levee_complete": "(MIG-9)",
+          "nombre": 1,
+          "note": "vq-content::prepare (thread::scope), dérogation datée jusqu'à MIG-9",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/content/src/prepare.rs",
+              "ligne": 168,
+              "texte": "std::thread"
+            }
+          ],
+          "racine": "vq-content",
+          "racine_dossier": "crates/content",
+          "regle": "DEP-3",
+          "statut": "dérogation"
+        },
+        {
+          "categorie": "fs",
+          "correspondances": 4,
+          "levee_complete": "(MIG-9)",
+          "nombre": 3,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 2,
+              "fichier": "crates/content/src/d1.rs",
+              "ligne": 288,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/content/src/prepare.rs",
+              "ligne": 3,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/content/src/prepare.rs",
+              "ligne": 111,
+              "texte": "File::open"
+            }
+          ],
+          "racine": "vq-content",
+          "racine_dossier": "crates/content",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "dépendance rayon",
+          "correspondances": 1,
+          "levee_complete": "(MIG-9)",
+          "nombre": 1,
+          "note": "dépendance normale non optionnelle ; feature rayon à MIG-9",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/Cargo.toml",
+              "ligne": 21,
+              "texte": "rayon"
+            }
+          ],
+          "racine": "vq-fast",
+          "racine_dossier": "crates/fast",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "fils",
+          "correspondances": 3,
+          "levee_complete": "(MIG-9)",
+          "nombre": 3,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 89,
+              "texte": "std::thread"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 888,
+              "texte": "std::thread"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1213,
+              "texte": "std::thread"
+            }
+          ],
+          "racine": "vq-fast",
+          "racine_dossier": "crates/fast",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "horloge",
+          "correspondances": 4,
+          "levee_complete": "(MIG-9)",
+          "nombre": 4,
+          "note": "rendu FF1, futur vq-ff1 (Instant::now, rayon), dérogation datée jusqu'à MIG-9",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 347,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 368,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 380,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 382,
+              "texte": "Instant::now"
+            }
+          ],
+          "racine": "vq-fast",
+          "racine_dossier": "crates/fast",
+          "regle": "DEP-3",
+          "statut": "dérogation"
+        },
+        {
+          "categorie": "horloge",
+          "correspondances": 34,
+          "levee_complete": "(MIG-9)",
+          "nombre": 34,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/decode.rs",
+              "ligne": 309,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/decode.rs",
+              "ligne": 322,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/decode.rs",
+              "ligne": 543,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/decode.rs",
+              "ligne": 549,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/decode.rs",
+              "ligne": 570,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/decode.rs",
+              "ligne": 576,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/front.rs",
+              "ligne": 497,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/front.rs",
+              "ligne": 527,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/front.rs",
+              "ligne": 884,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/front.rs",
+              "ligne": 1290,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/front.rs",
+              "ligne": 1381,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/front.rs",
+              "ligne": 1441,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 891,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 946,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1045,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1066,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1132,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1237,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1250,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1258,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1262,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1271,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1290,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1323,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1334,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1449,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1465,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/realtime.rs",
+              "ligne": 1500,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/front.rs",
+              "ligne": 1203,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/front.rs",
+              "ligne": 1214,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/front.rs",
+              "ligne": 1227,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/front.rs",
+              "ligne": 1496,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/front.rs",
+              "ligne": 1502,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/front.rs",
+              "ligne": 1586,
+              "texte": "Instant::now"
+            }
+          ],
+          "racine": "vq-fast",
+          "racine_dossier": "crates/fast",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "rayon",
+          "correspondances": 7,
+          "levee_complete": "(MIG-9)",
+          "nombre": 7,
+          "note": "rendu FF1, futur vq-ff1 (Instant::now, rayon), dérogation datée jusqu'à MIG-9",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 42,
+              "texte": "rayon::"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 120,
+              "texte": "rayon::"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 234,
+              "texte": "rayon::"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 360,
+              "texte": ".par_chunks_mut"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 372,
+              "texte": ".par_iter_mut"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 373,
+              "texte": ".par_iter"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/render.rs",
+              "ligne": 464,
+              "texte": ".par_chunks_mut"
+            }
+          ],
+          "racine": "vq-fast",
+          "racine_dossier": "crates/fast",
+          "regle": "DEP-3",
+          "statut": "dérogation"
+        },
+        {
+          "categorie": "rayon",
+          "correspondances": 7,
+          "levee_complete": "(MIG-9)",
+          "nombre": 7,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/decode.rs",
+              "ligne": 17,
+              "texte": "rayon::"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/decode.rs",
+              "ligne": 170,
+              "texte": ".par_chunks_mut"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/ff1/decode.rs",
+              "ligne": 171,
+              "texte": ".par_chunks_mut"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/par.rs",
+              "ligne": 11,
+              "texte": "rayon::"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/par.rs",
+              "ligne": 45,
+              "texte": ".par_iter"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/par.rs",
+              "ligne": 58,
+              "texte": ".par_chunks_mut"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/fast/src/par.rs",
+              "ligne": 74,
+              "texte": ".into_par_iter"
+            }
+          ],
+          "racine": "vq-fast",
+          "racine_dossier": "crates/fast",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "dépendance rayon",
+          "correspondances": 1,
+          "levee_complete": "(MIG-9)",
+          "nombre": 1,
+          "note": "dépendance normale non optionnelle ; feature rayon à MIG-9",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/Cargo.toml",
+              "ligne": 18,
+              "texte": "rayon"
+            }
+          ],
+          "racine": "vq-phy",
+          "racine_dossier": "crates/phy",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "fs",
+          "correspondances": 8,
+          "nombre": 8,
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/aruco.rs",
+              "ligne": 83,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/frame/replay.rs",
+              "ligne": 303,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/frame/replay.rs",
+              "ligne": 304,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/frame/replay.rs",
+              "ligne": 311,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/frame/replay.rs",
+              "ligne": 323,
+              "texte": "File::create"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/frame/replay.rs",
+              "ligne": 350,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/frame/replay.rs",
+              "ligne": 428,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/haar.rs",
+              "ligne": 137,
+              "texte": "std::fs"
+            }
+          ],
+          "racine": "vq-phy",
+          "racine_dossier": "crates/phy",
+          "regle": "DEP-3",
+          "statut": "exclu-test"
+        },
+        {
+          "categorie": "fs",
+          "correspondances": 3,
+          "levee_complete": "(MIG-9)",
+          "nombre": 3,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/frame/replay.rs",
+              "ligne": 14,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/frame/replay.rs",
+              "ligne": 81,
+              "texte": "File::open"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/frame/replay.rs",
+              "ligne": 128,
+              "texte": "std::fs"
+            }
+          ],
+          "racine": "vq-phy",
+          "racine_dossier": "crates/phy",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "horloge",
+          "correspondances": 5,
+          "levee_complete": "(MIG-9)",
+          "nombre": 5,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/demod.rs",
+              "ligne": 485,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/demod.rs",
+              "ligne": 523,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/demod.rs",
+              "ligne": 529,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/demod.rs",
+              "ligne": 579,
+              "texte": "Instant::now"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/demod.rs",
+              "ligne": 609,
+              "texte": "Instant::now"
+            }
+          ],
+          "racine": "vq-phy",
+          "racine_dossier": "crates/phy",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "rayon",
+          "correspondances": 4,
+          "levee_complete": "(MIG-9)",
+          "nombre": 4,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/demod.rs",
+              "ligne": 37,
+              "texte": "rayon::"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/demod.rs",
+              "ligne": 597,
+              "texte": ".par_iter_mut"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/demod.rs",
+              "ligne": 614,
+              "texte": ".par_iter_mut"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/phy/src/demod.rs",
+              "ligne": 625,
+              "texte": ".par_iter_mut"
+            }
+          ],
+          "racine": "vq-phy",
+          "racine_dossier": "crates/phy",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "fils",
+          "correspondances": 2,
+          "levee_complete": "(MIG-9)",
+          "nombre": 2,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/decode.rs",
+              "ligne": 19,
+              "texte": "std::thread"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/decode.rs",
+              "ligne": 280,
+              "texte": "std::thread"
+            }
+          ],
+          "racine": "vq-rx",
+          "racine_dossier": "crates/rx",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "fs",
+          "correspondances": 14,
+          "nombre": 13,
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/commits.rs",
+              "ligne": 342,
+              "texte": "File::open"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/commits.rs",
+              "ligne": 353,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/commits.rs",
+              "ligne": 354,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/commits.rs",
+              "ligne": 388,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/commits.rs",
+              "ligne": 408,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 677,
+              "texte": "fs::metadata"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 686,
+              "texte": "fs::remove_dir_all"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 721,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 765,
+              "texte": "fs::remove_dir_all"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 809,
+              "texte": "fs::remove_dir_all"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 834,
+              "texte": "fs::remove_dir_all"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/tests.rs",
+              "ligne": 19,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 2,
+              "fichier": "crates/rx/src/tests.rs",
+              "ligne": 23,
+              "texte": "std::fs"
+            }
+          ],
+          "racine": "vq-rx",
+          "racine_dossier": "crates/rx",
+          "regle": "DEP-3",
+          "statut": "exclu-test"
+        },
+        {
+          "categorie": "fs",
+          "correspondances": 42,
+          "levee_complete": "(MIG-9)",
+          "nombre": 41,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/commits.rs",
+              "ligne": 33,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/commits.rs",
+              "ligne": 177,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/commits.rs",
+              "ligne": 201,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/receiver.rs",
+              "ligne": 4,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/receiver.rs",
+              "ligne": 171,
+              "texte": "fs::create_dir_all"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/receiver.rs",
+              "ligne": 174,
+              "texte": "fs::read_dir"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/receiver.rs",
+              "ligne": 917,
+              "texte": "fs::File"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 22,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 294,
+              "texte": "File::create"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 298,
+              "texte": "fs::rename"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 370,
+              "texte": "fs::create_dir_all"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 374,
+              "texte": "fs::remove_dir_all"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 377,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 435,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 442,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 544,
+              "texte": "fs::rename"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 577,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 635,
+              "texte": "fs::remove_dir_all"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 1736,
+              "texte": "fs::metadata"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 1775,
+              "texte": "fs::create_dir_all"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/session.rs",
+              "ligne": 1779,
+              "texte": "fs::rename"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 61,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 261,
+              "texte": "fs::create_dir_all"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 264,
+              "texte": "fs::read_dir"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 269,
+              "texte": "fs::remove_file"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 352,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 361,
+              "texte": "fs::remove_file"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 428,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 457,
+              "texte": "File::open"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 513,
+              "texte": "File::open"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 543,
+              "texte": "OpenOptions::new"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 566,
+              "texte": "fs::remove_file"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 589,
+              "texte": "File::open"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 595,
+              "texte": "File::create"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 615,
+              "texte": "fs::remove_file"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 621,
+              "texte": "fs::remove_file"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 627,
+              "texte": "fs::remove_file"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 628,
+              "texte": "fs::remove_file"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 632,
+              "texte": "fs::rename"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/rx/src/store.rs",
+              "ligne": 658,
+              "texte": "fs::remove_dir_all"
+            },
+            {
+              "correspondances": 2,
+              "fichier": "crates/rx/src/util.rs",
+              "ligne": 51,
+              "texte": "std::fs"
+            }
+          ],
+          "racine": "vq-rx",
+          "racine_dossier": "crates/rx",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "fils",
+          "correspondances": 2,
+          "levee_complete": "(MIG-9)",
+          "nombre": 2,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/sched/src/pipeline.rs",
+              "ligne": 15,
+              "texte": "std::thread"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/sched/src/pipeline.rs",
+              "ligne": 66,
+              "texte": "std::thread"
+            }
+          ],
+          "racine": "vq-sched",
+          "racine_dossier": "crates/sched",
+          "regle": "DEP-3",
+          "statut": "violation"
+        },
+        {
+          "categorie": "fs",
+          "correspondances": 4,
+          "nombre": 4,
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/sched/src/fast.rs",
+              "ligne": 1749,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/sched/src/fast.rs",
+              "ligne": 1760,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/sched/src/fast.rs",
+              "ligne": 1781,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/sched/src/fast.rs",
+              "ligne": 2522,
+              "texte": "std::fs"
+            }
+          ],
+          "racine": "vq-sched",
+          "racine_dossier": "crates/sched",
+          "regle": "DEP-3",
+          "statut": "exclu-test"
+        },
+        {
+          "categorie": "fs",
+          "correspondances": 2,
+          "levee_complete": "(MIG-9)",
+          "nombre": 2,
+          "note": "features fs, threads, timing, rayon et horloge injectée (MIG-9)",
+          "occurrences": [
+            {
+              "correspondances": 1,
+              "fichier": "crates/sched/src/session.rs",
+              "ligne": 3,
+              "texte": "std::fs"
+            },
+            {
+              "correspondances": 1,
+              "fichier": "crates/sched/src/session.rs",
+              "ligne": 357,
+              "texte": "File::open"
+            }
+          ],
+          "racine": "vq-sched",
+          "racine_dossier": "crates/sched",
+          "regle": "DEP-3",
+          "statut": "violation"
+        }
+      ],
+      "paquets": [
+        "vq-content",
+        "vq-fast",
+        "vq-fountain",
+        "vq-phy",
+        "vq-rx",
+        "vq-sched",
+        "vq-softfec",
+        "vq-wire"
+      ],
+      "sources": {
+        "fichiers": 98,
+        "sha256": "ccd246150c0e99750233e5cdcfd243052c4ff0775cc803883ad40577a26f2c84"
+      },
+      "statut": "violations",
+      "violations": 13
+    },
+    "DEP-4": {
+      "applications": [
+        "apps/cli",
+        "apps/desktop"
+      ],
+      "constats": [
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux",
+                "vq-fast"
+              ],
+              "dossiers": [
+                "apps/cli",
+                "crates/fast"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-fast",
+          "cible_dossier": "crates/fast",
+          "couche_cible": "1",
+          "imports": [
+            {
+              "fichier": "apps/cli/src/fastdecode.rs",
+              "lignes": 3,
+              "premiere_ligne": 43
+            },
+            {
+              "fichier": "apps/cli/src/fastlogical.rs",
+              "lignes": 5,
+              "premiere_ligne": 45
+            },
+            {
+              "fichier": "apps/cli/src/fastrealtime.rs",
+              "lignes": 4,
+              "premiere_ligne": 23
+            },
+            {
+              "fichier": "apps/cli/src/fastsynth.rs",
+              "lignes": 3,
+              "premiere_ligne": 50
+            },
+            {
+              "fichier": "apps/cli/src/fasttypes.rs",
+              "lignes": 3,
+              "premiere_ligne": 42
+            }
+          ],
+          "levee_complete": "aucune étape du plan : OUVERT",
+          "note": "dérogation transitoire de la CLI de recherche (DEP-4) ; réexamen à MIG-7, où la CLI appelle le runtime de vorqalux-rx ; aucune étape du plan ne retire ses dépendances aux crates de couches 1 et 2 ; échéance de réexamen décidée le 2026-12-06 par délégation du propriétaire, révisable par lui",
+          "racine": "vorqalux",
+          "racine_dossier": "apps/cli",
+          "reexamen": "MIG-7",
+          "regle": "DEP-4",
+          "statut": "dérogation"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "apps/cli",
+                "crates/phy"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-phy",
+          "cible_dossier": "crates/phy",
+          "couche_cible": "1",
+          "imports": [
+            {
+              "fichier": "apps/cli/src/analyze.rs",
+              "lignes": 7,
+              "premiere_ligne": 40
+            },
+            {
+              "fichier": "apps/cli/src/bench.rs",
+              "lignes": 4,
+              "premiere_ligne": 14
+            },
+            {
+              "fichier": "apps/cli/src/common.rs",
+              "lignes": 3,
+              "premiere_ligne": 9
+            },
+            {
+              "fichier": "apps/cli/src/decode.rs",
+              "lignes": 2,
+              "premiere_ligne": 14
+            },
+            {
+              "fichier": "apps/cli/src/emission.rs",
+              "lignes": 2,
+              "premiere_ligne": 23
+            },
+            {
+              "fichier": "apps/cli/src/framedir.rs",
+              "lignes": 1,
+              "premiere_ligne": 22
+            },
+            {
+              "fichier": "apps/cli/src/inspect.rs",
+              "lignes": 2,
+              "premiere_ligne": 8
+            },
+            {
+              "fichier": "apps/cli/src/logical.rs",
+              "lignes": 1,
+              "premiere_ligne": 13
+            },
+            {
+              "fichier": "apps/cli/src/optical.rs",
+              "lignes": 3,
+              "premiere_ligne": 5
+            },
+            {
+              "fichier": "apps/cli/src/packets.rs",
+              "lignes": 1,
+              "premiere_ligne": 14
+            },
+            {
+              "fichier": "apps/cli/src/rxdrive.rs",
+              "lignes": 1,
+              "premiere_ligne": 7
+            },
+            {
+              "fichier": "apps/cli/src/screen.rs",
+              "lignes": 2,
+              "premiere_ligne": 4
+            },
+            {
+              "fichier": "apps/cli/src/sim.rs",
+              "lignes": 3,
+              "premiere_ligne": 21
+            },
+            {
+              "fichier": "apps/cli/src/trace_analysis.rs",
+              "lignes": 1,
+              "premiere_ligne": 31
+            }
+          ],
+          "levee_complete": "aucune étape du plan : OUVERT",
+          "note": "dérogation transitoire de la CLI de recherche (DEP-4) ; réexamen à MIG-7, où la CLI appelle le runtime de vorqalux-rx ; aucune étape du plan ne retire ses dépendances aux crates de couches 1 et 2 ; échéance de réexamen décidée le 2026-12-06 par délégation du propriétaire, révisable par lui",
+          "racine": "vorqalux",
+          "racine_dossier": "apps/cli",
+          "reexamen": "MIG-7",
+          "regle": "DEP-4",
+          "statut": "dérogation"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux",
+                "vq-rx"
+              ],
+              "dossiers": [
+                "apps/cli",
+                "crates/rx"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-rx",
+          "cible_dossier": "crates/rx",
+          "couche_cible": "2",
+          "imports": [
+            {
+              "fichier": "apps/cli/src/common.rs",
+              "lignes": 1,
+              "premiere_ligne": 24
+            },
+            {
+              "fichier": "apps/cli/src/decode.rs",
+              "lignes": 1,
+              "premiere_ligne": 16
+            },
+            {
+              "fichier": "apps/cli/src/emission.rs",
+              "lignes": 1,
+              "premiere_ligne": 25
+            },
+            {
+              "fichier": "apps/cli/src/fastdecode.rs",
+              "lignes": 5,
+              "premiere_ligne": 48
+            },
+            {
+              "fichier": "apps/cli/src/fastlogical.rs",
+              "lignes": 3,
+              "premiere_ligne": 49
+            },
+            {
+              "fichier": "apps/cli/src/fastrealtime.rs",
+              "lignes": 3,
+              "premiere_ligne": 29
+            },
+            {
+              "fichier": "apps/cli/src/logical.rs",
+              "lignes": 1,
+              "premiere_ligne": 14
+            },
+            {
+              "fichier": "apps/cli/src/optical.rs",
+              "lignes": 1,
+              "premiere_ligne": 8
+            },
+            {
+              "fichier": "apps/cli/src/packets.rs",
+              "lignes": 1,
+              "premiere_ligne": 15
+            },
+            {
+              "fichier": "apps/cli/src/rxdrive.rs",
+              "lignes": 3,
+              "premiere_ligne": 8
+            },
+            {
+              "fichier": "apps/cli/src/sim.rs",
+              "lignes": 1,
+              "premiere_ligne": 24
+            },
+            {
+              "fichier": "apps/cli/src/trace.rs",
+              "lignes": 1,
+              "premiere_ligne": 14
+            },
+            {
+              "fichier": "apps/cli/src/trace_analysis.rs",
+              "lignes": 1,
+              "premiere_ligne": 32
+            },
+            {
+              "fichier": "apps/cli/src/trace_analysis/packet_loss.rs",
+              "lignes": 1,
+              "premiere_ligne": 51
+            }
+          ],
+          "levee_complete": "aucune étape du plan : OUVERT",
+          "note": "dérogation transitoire de la CLI de recherche (DEP-4) ; réexamen à MIG-7, où la CLI appelle le runtime de vorqalux-rx ; aucune étape du plan ne retire ses dépendances aux crates de couches 1 et 2 ; échéance de réexamen décidée le 2026-12-06 par délégation du propriétaire, révisable par lui",
+          "racine": "vorqalux",
+          "racine_dossier": "apps/cli",
+          "reexamen": "MIG-7",
+          "regle": "DEP-4",
+          "statut": "dérogation"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux",
+                "vq-sched"
+              ],
+              "dossiers": [
+                "apps/cli",
+                "crates/sched"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-sched",
+          "cible_dossier": "crates/sched",
+          "couche_cible": "2",
+          "imports": [
+            {
+              "fichier": "apps/cli/src/cli.rs",
+              "lignes": 2,
+              "premiere_ligne": 13
+            },
+            {
+              "fichier": "apps/cli/src/common.rs",
+              "lignes": 2,
+              "premiere_ligne": 10
+            },
+            {
+              "fichier": "apps/cli/src/emission.rs",
+              "lignes": 1,
+              "premiere_ligne": 26
+            },
+            {
+              "fichier": "apps/cli/src/export.rs",
+              "lignes": 1,
+              "premiere_ligne": 11
+            },
+            {
+              "fichier": "apps/cli/src/fastdecode.rs",
+              "lignes": 1,
+              "premiere_ligne": 50
+            },
+            {
+              "fichier": "apps/cli/src/fastlogical.rs",
+              "lignes": 1,
+              "premiere_ligne": 51
+            },
+            {
+              "fichier": "apps/cli/src/fastrealtime.rs",
+              "lignes": 1,
+              "premiere_ligne": 31
+            },
+            {
+              "fichier": "apps/cli/src/fastsynth.rs",
+              "lignes": 1,
+              "premiere_ligne": 54
+            },
+            {
+              "fichier": "apps/cli/src/inspect.rs",
+              "lignes": 2,
+              "premiere_ligne": 10
+            },
+            {
+              "fichier": "apps/cli/src/logical.rs",
+              "lignes": 2,
+              "premiere_ligne": 15
+            },
+            {
+              "fichier": "apps/cli/src/sim.rs",
+              "lignes": 1,
+              "premiere_ligne": 25
+            }
+          ],
+          "levee_complete": "aucune étape du plan : OUVERT",
+          "note": "dérogation transitoire de la CLI de recherche (DEP-4) ; réexamen à MIG-7, où la CLI appelle le runtime de vorqalux-rx ; aucune étape du plan ne retire ses dépendances aux crates de couches 1 et 2 ; échéance de réexamen décidée le 2026-12-06 par délégation du propriétaire, révisable par lui",
+          "racine": "vorqalux",
+          "racine_dossier": "apps/cli",
+          "reexamen": "MIG-7",
+          "regle": "DEP-4",
+          "statut": "dérogation"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux",
+                "vq-content"
+              ],
+              "dossiers": [
+                "apps/cli",
+                "crates/content"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-content",
+          "cible_dossier": "crates/content",
+          "couche_cible": "0",
+          "note": "couche 0 : hors de la liste blanche du critère de vérification (vorqalux-tx, vorqalux-rx, aides de rendu), non interdite par l'énoncé (couches 1 et 2)",
+          "racine": "vorqalux",
+          "racine_dossier": "apps/cli",
+          "regle": "DEP-4",
+          "statut": "remarque"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux",
+                "vq-fountain"
+              ],
+              "dossiers": [
+                "apps/cli",
+                "crates/fountain"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-fountain",
+          "cible_dossier": "crates/fountain",
+          "couche_cible": "0",
+          "note": "couche 0 : hors de la liste blanche du critère de vérification (vorqalux-tx, vorqalux-rx, aides de rendu), non interdite par l'énoncé (couches 1 et 2)",
+          "racine": "vorqalux",
+          "racine_dossier": "apps/cli",
+          "regle": "DEP-4",
+          "statut": "remarque"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux",
+                "vq-sim"
+              ],
+              "dossiers": [
+                "apps/cli",
+                "crates/sim"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-sim",
+          "cible_dossier": "crates/sim",
+          "couche_cible": "outil",
+          "note": "couche outil : hors de la liste blanche du critère de vérification (vorqalux-tx, vorqalux-rx, aides de rendu), non interdite par l'énoncé (couches 1 et 2)",
+          "racine": "vorqalux",
+          "racine_dossier": "apps/cli",
+          "regle": "DEP-4",
+          "statut": "remarque"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux",
+                "vq-wire"
+              ],
+              "dossiers": [
+                "apps/cli",
+                "crates/wire"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-wire",
+          "cible_dossier": "crates/wire",
+          "couche_cible": "0",
+          "note": "couche 0 : hors de la liste blanche du critère de vérification (vorqalux-tx, vorqalux-rx, aides de rendu), non interdite par l'énoncé (couches 1 et 2)",
+          "racine": "vorqalux",
+          "racine_dossier": "apps/cli",
+          "regle": "DEP-4",
+          "statut": "remarque"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux-tx",
+                "vq-wire"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "crates/wire"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-wire",
+          "cible_dossier": "crates/wire",
+          "couche_cible": "0",
+          "note": "couche 0 : hors de la liste blanche du critère de vérification (vorqalux-tx, vorqalux-rx, aides de rendu), non interdite par l'énoncé (couches 1 et 2)",
+          "racine": "vorqalux-tx",
+          "racine_dossier": "apps/desktop",
+          "regle": "DEP-4",
+          "statut": "remarque"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux-tx",
+                "vq-fast"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "crates/fast"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-fast",
+          "cible_dossier": "crates/fast",
+          "couche_cible": "1",
+          "imports": [
+            {
+              "classe": "mixte (types de réglage à MIG-8a, analyse CLI reste)",
+              "fichier": "apps/desktop/src/fast_args.rs",
+              "lignes": 4,
+              "premiere_ligne": 28
+            },
+            {
+              "classe": "runtime (descend à MIG-8c)",
+              "fichier": "apps/desktop/src/fast_offscreen.rs",
+              "lignes": 2,
+              "premiere_ligne": 39
+            },
+            {
+              "classe": "runtime (descend à MIG-8c)",
+              "fichier": "apps/desktop/src/fast_prod.rs",
+              "lignes": 2,
+              "premiere_ligne": 38
+            }
+          ],
+          "levee_complete": "aucune étape du plan : OUVERT",
+          "note": "aucune étape du plan ne supprime ces arêtes : MIG-8c descend le runtime d'émission (§ 4, 9 modules) dans vorqalux-tx, mais les modules d'interface et les modules mixtes gardent des imports directs (liste « imports » ci-dessous) ; il faudrait en plus migrer ces imports vers vorqalux-tx (étape non numérotée) et scinder les modules mixtes (sans numéro, sauf fast_args à MIG-8a)",
+          "racine": "vorqalux-tx",
+          "racine_dossier": "apps/desktop",
+          "regle": "DEP-4",
+          "statut": "violation"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux-tx",
+                "vq-phy"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "crates/phy"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-phy",
+          "cible_dossier": "crates/phy",
+          "couche_cible": "1",
+          "imports": [
+            {
+              "classe": "mixte (scission sans numéro d'étape)",
+              "fichier": "apps/desktop/src/broadcast.rs",
+              "lignes": 1,
+              "premiere_ligne": 38
+            },
+            {
+              "classe": "runtime (descend à MIG-8c)",
+              "fichier": "apps/desktop/src/cadence.rs",
+              "lignes": 1,
+              "premiere_ligne": 8
+            },
+            {
+              "classe": "interface (reste dans l'application)",
+              "fichier": "apps/desktop/src/gpu.rs",
+              "lignes": 3,
+              "premiere_ligne": 14
+            },
+            {
+              "classe": "mixte (scission sans numéro d'étape)",
+              "fichier": "apps/desktop/src/layout.rs",
+              "lignes": 2,
+              "premiere_ligne": 8
+            },
+            {
+              "classe": "interface (reste dans l'application)",
+              "fichier": "apps/desktop/src/overlay.rs",
+              "lignes": 1,
+              "premiere_ligne": 6
+            },
+            {
+              "classe": "interface (reste dans l'application)",
+              "fichier": "apps/desktop/src/selftest.rs",
+              "lignes": 4,
+              "premiere_ligne": 19
+            }
+          ],
+          "levee_complete": "aucune étape du plan : OUVERT",
+          "note": "aucune étape du plan ne supprime ces arêtes : MIG-8c descend le runtime d'émission (§ 4, 9 modules) dans vorqalux-tx, mais les modules d'interface et les modules mixtes gardent des imports directs (liste « imports » ci-dessous) ; il faudrait en plus migrer ces imports vers vorqalux-tx (étape non numérotée) et scinder les modules mixtes (sans numéro, sauf fast_args à MIG-8a) ; apps/desktop/src/selftest.rs l. 19 importe vq_phy::demod::Demodulator (réception P0) pour l'auto-test de rendu : l'application gardera un besoin de réception après MIG-8c (voie à choisir : OUVERT)",
+          "racine": "vorqalux-tx",
+          "racine_dossier": "apps/desktop",
+          "regle": "DEP-4",
+          "statut": "violation"
+        },
+        {
+          "chemins": [
+            {
+              "chemin": [
+                "vorqalux-tx",
+                "vq-sched"
+              ],
+              "dossiers": [
+                "apps/desktop",
+                "crates/sched"
+              ],
+              "leve_par": []
+            }
+          ],
+          "cible": "vq-sched",
+          "cible_dossier": "crates/sched",
+          "couche_cible": "2",
+          "imports": [
+            {
+              "classe": "interface (reste dans l'application)",
+              "fichier": "apps/desktop/src/app.rs",
+              "lignes": 1,
+              "premiere_ligne": 20
+            },
+            {
+              "classe": "mixte (scission sans numéro d'étape)",
+              "fichier": "apps/desktop/src/broadcast.rs",
+              "lignes": 1,
+              "premiere_ligne": 39
+            },
+            {
+              "classe": "runtime (descend à MIG-8c)",
+              "fichier": "apps/desktop/src/cadence.rs",
+              "lignes": 1,
+              "premiere_ligne": 9
+            },
+            {
+              "classe": "runtime (descend à MIG-8c)",
+              "fichier": "apps/desktop/src/emission.rs",
+              "lignes": 1,
+              "premiere_ligne": 30
+            },
+            {
+              "classe": "mixte (types de réglage à MIG-8a, analyse CLI reste)",
+              "fichier": "apps/desktop/src/fast_args.rs",
+              "lignes": 1,
+              "premiere_ligne": 30
+            },
+            {
+              "classe": "runtime (descend à MIG-8c)",
+              "fichier": "apps/desktop/src/fast_offscreen.rs",
+              "lignes": 1,
+              "premiere_ligne": 40
+            },
+            {
+              "classe": "runtime (descend à MIG-8c)",
+              "fichier": "apps/desktop/src/fast_prod.rs",
+              "lignes": 1,
+              "premiere_ligne": 40
+            },
+            {
+              "classe": "interface (reste dans l'application)",
+              "fichier": "apps/desktop/src/gui.rs",
+              "lignes": 1,
+              "premiere_ligne": 13
+            },
+            {
+              "classe": "interface (reste dans l'application)",
+              "fichier": "apps/desktop/src/main.rs",
+              "lignes": 2,
+              "premiere_ligne": 71
+            },
+            {
+              "classe": "runtime (descend à MIG-8c)",
+              "fichier": "apps/desktop/src/offscreen.rs",
+              "lignes": 1,
+              "premiere_ligne": 15
+            },
+            {
+              "classe": "runtime (descend à MIG-8c)",
+              "fichier": "apps/desktop/src/prepare.rs",
+              "lignes": 1,
+              "premiere_ligne": 11
+            },
+            {
+              "classe": "interface (reste dans l'application)",
+              "fichier": "apps/desktop/src/selftest.rs",
+              "lignes": 1,
+              "premiere_ligne": 23
+            },
+            {
+              "classe": "runtime (descend à MIG-8c)",
+              "fichier": "apps/desktop/src/txlog.rs",
+              "lignes": 1,
+              "premiere_ligne": 27
+            }
+          ],
+          "levee_complete": "aucune étape du plan : OUVERT",
+          "note": "aucune étape du plan ne supprime ces arêtes : MIG-8c descend le runtime d'émission (§ 4, 9 modules) dans vorqalux-tx, mais les modules d'interface et les modules mixtes gardent des imports directs (liste « imports » ci-dessous) ; il faudrait en plus migrer ces imports vers vorqalux-tx (étape non numérotée) et scinder les modules mixtes (sans numéro, sauf fast_args à MIG-8a)",
+          "racine": "vorqalux-tx",
+          "racine_dossier": "apps/desktop",
+          "regle": "DEP-4",
+          "statut": "violation"
+        }
+      ],
+      "non_controlees": [
+        "apps/android"
+      ],
+      "statut": "violations",
+      "violations": 3
+    }
+  },
+  "regles_evaluees": [
+    "DEP-1",
+    "DEP-2",
+    "DEP-3",
+    "DEP-4"
+  ],
+  "source_du_graphe": "Cargo.toml (dépendances normales, toutes cibles, sans features)"
+}

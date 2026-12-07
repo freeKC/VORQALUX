@@ -76,7 +76,7 @@ DEP-3 : violations (13 violation(s), 3 dérogation(s), 0 admis, 0 remarque(s))
   [violation] vq-content fs : 3 ligne(s), 4 correspondance(s) ; levée : (MIG-9)
       crates/content/src/d1.rs:288, crates/content/src/prepare.rs:3, crates/content/src/prepare.rs:111
   [violation] vq-fast dépendance rayon : 1 ligne(s), 1 correspondance(s) ; levée : (MIG-9)
-      crates/fast/Cargo.toml:20
+      crates/fast/Cargo.toml:21
   [violation] vq-fast fils : 3 ligne(s), 3 correspondance(s) ; levée : (MIG-9)
       crates/fast/src/ff1/realtime.rs:89, crates/fast/src/ff1/realtime.rs:888, crates/fast/src/ff1/realtime.rs:1213
   [dérogation] vq-fast horloge : 4 ligne(s), 4 correspondance(s) ; levée : (MIG-9)
@@ -90,7 +90,7 @@ DEP-3 : violations (13 violation(s), 3 dérogation(s), 0 admis, 0 remarque(s))
   [violation] vq-fast rayon : 7 ligne(s), 7 correspondance(s) ; levée : (MIG-9)
       crates/fast/src/ff1/decode.rs:17, crates/fast/src/ff1/decode.rs:170, crates/fast/src/ff1/decode.rs:171, crates/fast/src/par.rs:11, crates/fast/src/par.rs:45, crates/fast/src/par.rs:58 (+1)
   [violation] vq-phy dépendance rayon : 1 ligne(s), 1 correspondance(s) ; levée : (MIG-9)
-      crates/phy/Cargo.toml:17
+      crates/phy/Cargo.toml:18
   [exclu-test] vq-phy fs : 8 ligne(s), 8 correspondance(s)
       crates/phy/src/aruco.rs:83, crates/phy/src/frame/replay.rs:303, crates/phy/src/frame/replay.rs:304, crates/phy/src/frame/replay.rs:311, crates/phy/src/frame/replay.rs:323, crates/phy/src/frame/replay.rs:350 (+2)
   [violation] vq-phy fs : 3 ligne(s), 3 correspondance(s) ; levée : (MIG-9)

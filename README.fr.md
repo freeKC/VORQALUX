@@ -158,16 +158,17 @@ Les commandes ci-dessous sont celles consignées dans le dépôt. Cet instantan�
   quelques images) : les liens qui y mènent dans les rapports sont donc cassés. Les binaires
   pourront être publiés plus tard comme « Releases » GitHub, avec leurs notices.
 - Quelques fichiers ont été retouchés pour cet instantané : le numéro de série adb du téléphone
-  de test est remplacé par le libellé `S24PLUS-A`, un nom de compte local par `utilisateur`, une
-  phrase de `RECHERCHE_V3.md` a été raccourcie, et un champ `license` a été ajouté à chaque
-  `Cargo.toml` de paquet.
+  de test est remplacé par le libellé `S24PLUS-A`, un nom de compte local par `utilisateur`, et une
+  phrase de `RECHERCHE_V3.md` a été raccourcie. Les `Cargo.toml` de paquet sont publiés tels quels.
 - `SHA256SUMS.txt`, à la racine, liste le kit de conception d'origine. Dans cet instantané, les
   lignes des fichiers non publiés ont été retirées et la ligne de `RECHERCHE_V3.md` (retouché)
   correspond au fichier publié : `sha256sum -c SHA256SUMS.txt` passe ; les rapports qui citent
   « 15/15 » se rapportent à l'arbre privé.
 - Les empreintes de sources citées dans les rapports du banc S24 (`docs/reports/FF1_L8_banc_S24.md`
-  et ses pièces) ont été calculées sur l'arbre privé ; les `Cargo.toml` publiés diffèrent par leur
-  champ `license` : ces empreintes ne se retrouvent donc pas à partir de cet instantané.
+  et ses pièces), dans le registre gelé de la séance G (`docs/reports/data/g_seance/registre_G.json`)
+  et dans d'autres rapports ont été calculées sur des révisions privées antérieures : les sources
+  ont changé depuis (champ `license` des manifestes de paquet, typographie des commentaires et des
+  chaînes affichées) ; ces empreintes ne se retrouvent donc pas à partir de cet instantané.
 
 ## Licence
 

@@ -22,6 +22,23 @@ Pièces : `tools/check_deps.py` (outil) ; `docs/reports/data/dependances/` (sort
 sortie brute de `cargo tree`, script d'essais `essais_check_deps.py` et sa sortie, `LISEZMOI.md`
 avec les commandes et les codes de retour).
 
+Note du 2026-12-07 : la ligne `license = "Apache-2.0"` a été ajoutée ce jour, juste après `name`,
+aux `Cargo.toml` des paquets (ligne `IND-I5-19` du backlog, point L35 de
+`docs/product/OPEN_SOURCE_STRATEGY.md`), dont les 12 membres du workspace racine lus par l'outil.
+Les sorties de `docs/reports/data/dependances/` ont été régénérées le même jour par les commandes
+du `LISEZMOI.md` (CALCUL, mêmes codes de retour, essais 28 sur 28). Changent : les empreintes des
+12 manifestes des membres (`entrees.manifestes` ; le `Cargo.toml` racine n'a pas changé), et les
+numéros de ligne des deux constats DEP-3 « dépendance `rayon` » qui pointent un `Cargo.toml`,
+décalés d'une ligne par l'ajout (`crates/fast/Cargo.toml` l. 20 devient l. 21, `crates/phy/Cargo.toml`
+l. 17 devient l. 18 ; le tableau DEP-3 du § 3 garde les anciens numéros). L'empreinte des
+sources lues pour DEP-3 change aussi (`ccd24615…7a26f2c84` au lieu de `11ea856f…86776f`), du fait
+du retrait du tiret cadratin déjà committé et non de ce lot : l'outil lancé sur une copie de la
+révision `788007b` (avant l'ajout) rend la même empreinte. **Aucune règle ni aucun résultat ne
+change** : bilan identique (20 violations, 7 dérogations, 7 admis, 5 remarques), constats
+identiques hors des deux numéros de ligne, `cargo_tree_normal.txt` identique octet pour octet,
+`Cargo.lock` inchangé (`30e722ae…7e865e8`), outil inchangé. Deux exécutions JSON successives
+donnent le même fichier (SHA-256 `7477bf7f…2a95081b` ; voir le § 4 pour l'ancienne valeur).
+
 ---
 
 ## 1. En bref
