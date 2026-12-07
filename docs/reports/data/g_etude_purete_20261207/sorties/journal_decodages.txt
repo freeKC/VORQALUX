@@ -1,0 +1,88 @@
+ref F-r3 code 0 89.06_s_97692_Kio
+ref GC-E3 code 0 109.52_s_92268_Kio
+CONTROLE_FINI
+0.90 GC-E1 code 0 33.66_s_97912_Kio
+ref GC-E1 code 0 33.66_s_98828_Kio
+0.85 GC-E1 code 0 30.95_s_97512_Kio
+0.80 GC-E1 code 0 31.21_s_97328_Kio
+ref GC-E2 code 0 24.86_s_87744_Kio
+0.70 GC-E1 code 0 31.81_s_97660_Kio
+0.90 GC-E2 code 0 25.26_s_89660_Kio
+0.85 GC-E2 code 0 25.69_s_91140_Kio
+0.80 GC-E2 code 0 26.09_s_88724_Kio
+0.70 GC-E2 code 0 27.00_s_90732_Kio
+0.90 GC-E3 code 0 133.73_s_91632_Kio
+0.85 GC-E3 code 0 130.85_s_94164_Kio
+0.80 GC-E3 code 0 133.71_s_93688_Kio
+0.70 GC-E3 code 0 133.99_s_93896_Kio
+ref GC-E4 code 0 117.96_s_84376_Kio
+0.90 GC-E4 code 0 115.76_s_87032_Kio
+0.85 GC-E4 code 0 118.53_s_87860_Kio
+0.80 GC-E4 code 0 118.43_s_86844_Kio
+0.70 GC-E4 code 0 115.59_s_87132_Kio
+ref GC-E5 code 2 116.07_s_82876_Kio
+0.90 GC-E5 code 0 122.35_s_84004_Kio
+0.85 GC-E5 code 0 124.51_s_83888_Kio
+0.80 GC-E5 code 0 127.56_s_83772_Kio
+0.70 GC-E5 code 0 128.46_s_82800_Kio
+ref GC-E5p code 0 117.00_s_80980_Kio
+0.90 GC-E5p code 0 117.97_s_83116_Kio
+0.85 GC-E5p code 0 117.94_s_82868_Kio
+0.80 GC-E5p code 0 119.81_s_79952_Kio
+ref GA-E1 code 0 42.07_s_94324_Kio
+0.90 GA-E1 code 0 39.32_s_95436_Kio
+0.70 GC-E5p code 0 113.80_s_80872_Kio
+0.85 GA-E1 code 0 38.51_s_94908_Kio
+0.80 GA-E1 code 0 37.42_s_95216_Kio
+0.70 GA-E1 code 0 38.07_s_96520_Kio
+ref GA-E3 code 0 192.10_s_94608_Kio
+0.90 GA-E3 code 0 189.05_s_93528_Kio
+0.85 GA-E3 code 0 192.03_s_92604_Kio
+0.80 GA-E3 code 0 192.97_s_91340_Kio
+ref F-t3 code 0 85.52_s_90088_Kio
+0.90 F-t3 code 0 85.29_s_90580_Kio
+0.70 GA-E3 code 0 185.54_s_94748_Kio
+0.85 F-t3 code 0 82.03_s_90024_Kio
+0.80 F-t3 code 0 82.03_s_90640_Kio
+ref F-z3 code 2 76.46_s_95396_Kio
+0.70 F-t3 code 0 81.39_s_89988_Kio
+0.90 F-z3 code 2 76.08_s_94420_Kio
+0.85 F-z3 code 2 76.26_s_93452_Kio
+0.80 F-z3 code 2 76.71_s_94116_Kio
+0.70 F-z3 code 2 77.02_s_92960_Kio
+ref F-z3b code 2 140.64_s_115588_Kio
+0.90 F-z3b code 2 136.75_s_114868_Kio
+0.85 F-z3b code 2 137.88_s_110880_Kio
+0.80 F-z3b code 2 137.93_s_110308_Kio
+ref F-r1 code 0 96.53_s_99528_Kio
+0.70 F-z3b code 2 132.58_s_114716_Kio
+0.90 F-r1 code 0 87.10_s_99980_Kio
+0.85 F-r1 code 0 85.93_s_99992_Kio
+0.80 F-r1 code 0 85.83_s_100036_Kio
+0.70 F-r1 code 0 83.75_s_99860_Kio
+ref F-r2 code 0 84.71_s_100644_Kio
+0.90 F-r2 code 0 77.79_s_100672_Kio
+0.85 F-r2 code 0 81.06_s_104952_Kio
+0.80 F-r2 code 0 81.02_s_104600_Kio
+0.70 F-r2 code 0 81.42_s_103880_Kio
+0.90 F-r3 code 0 94.29_s_95848_Kio
+0.85 F-r3 code 0 87.75_s_95560_Kio
+0.80 F-r3 code 0 89.82_s_94696_Kio
+0.70 F-r3 code 0 85.63_s_94868_Kio
+ref F-r4 code 5 50.72_s_27116_Kio
+0.90 F-r4 code 5 40.58_s_28832_Kio
+0.85 F-r4 code 5 40.49_s_28660_Kio
+0.80 F-r4 code 5 39.04_s_27224_Kio
+0.70 F-r4 code 5 39.52_s_27156_Kio
+0.90 F-r6 code 0 95.10_s_98112_Kio
+ref F-r6 code 0 100.23_s_100444_Kio
+0.85 F-r6 code 0 98.17_s_98272_Kio
+0.80 F-r6 code 0 98.18_s_97488_Kio
+0.70 F-r6 code 0 72.79_s_99504_Kio
+FIN
+ref F-r4 code 0 93.80_s_98304_Kio --experimental-codes
+0.90 F-r4 code 0 93.80_s_100120_Kio --experimental-codes
+0.85 F-r4 code 0 87.98_s_101244_Kio --experimental-codes
+0.80 F-r4 code 0 89.35_s_100432_Kio --experimental-codes
+0.70 F-r4 code 0 71.12_s_100440_Kio --experimental-codes
+FIN_FR4

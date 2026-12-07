@@ -1,0 +1,11 @@
+ref GC-E1 code 0 163.09_s_1104712_Kio
+ref F-r3 code 0 237.34_s_428756_Kio
+0.80 GC-E1 code 0 182.17_s_1111568_Kio
+ref GC-E3 code 4 607.18_s_2461112_Kio
+0.80 F-r3 code 0 220.93_s_434092_Kio
+0.70 GC-E1 code 0 180.79_s_1107836_Kio
+0.80 GC-E3 code 4 612.46_s_2468096_Kio
+0.70 F-r3 code 0 236.54_s_429364_Kio
+0.70 GC-E3 code 4 569.88_s_2466472_Kio
+nonrustine GA-E3 code 0
+FIN

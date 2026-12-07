@@ -598,3 +598,7 @@ décider par le propriétaire ; `docs/reports/G_enquete_double_distance.md` éta
 l'échec de GC-E5 côté décodeur (rangées effacées au contrôle de pureté des règles), ses causes physiques
 restant des HYPOTHÈSES (pièces : `docs/reports/data/g_enquete_20261207/`). Le verdict de la séance ne
 change pas.
+Ajout du 2026-12-07 : l'étude de diagnostic `docs/reports/G_etude_purete.md` (pièces :
+`docs/reports/data/g_etude_purete_20261207/`) mesure, sur 16 prises de G, B et C0, le coût et l'apport
+d'un seuil de pureté abaissé de 0,95 à 0,70 (aucun coût net mesuré, un coût local sur GC-E3 et GA-E3).
+Elle ne change pas le verdict de la séance.

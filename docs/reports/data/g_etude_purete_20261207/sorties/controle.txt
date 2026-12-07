@@ -1,0 +1,48 @@
+GC-E1 codes.csv c6d9c4e3d0a9390b MESURE c6d9c4e3d0a9390b IDENTIQUE
+GC-E1 types.csv 70a8d3c9052c34cb MESURE 70a8d3c9052c34cb IDENTIQUE
+GC-E1 progression.csv 545d31fc6dfb4399 MESURE 545d31fc6dfb4399 IDENTIQUE
+GC-E2 codes.csv df752e2e5b122447 MESURE df752e2e5b122447 IDENTIQUE
+GC-E2 types.csv a61612ca567077a2 MESURE a61612ca567077a2 IDENTIQUE
+GC-E2 progression.csv d92ed5d9fb658ca5 MESURE d92ed5d9fb658ca5 IDENTIQUE
+GC-E3 codes.csv e45ea2ce30f1204e MESURE e45ea2ce30f1204e IDENTIQUE
+GC-E3 types.csv 44086af8b9d9c825 MESURE 44086af8b9d9c825 IDENTIQUE
+GC-E3 progression.csv 4e6e3ecc8e61becf MESURE 4e6e3ecc8e61becf IDENTIQUE
+GC-E4 codes.csv 97a2958e746eb536 MESURE 97a2958e746eb536 IDENTIQUE
+GC-E4 types.csv d5181555f5c06c78 MESURE d5181555f5c06c78 IDENTIQUE
+GC-E4 progression.csv 787e1793a2bc7513 MESURE 787e1793a2bc7513 IDENTIQUE
+GC-E5 codes.csv 900d0bbca56c9861 MESURE 900d0bbca56c9861 IDENTIQUE
+GC-E5 types.csv c868a5bb0d4c00e9 MESURE c868a5bb0d4c00e9 IDENTIQUE
+GC-E5 progression.csv dac71a40af62ac49 MESURE dac71a40af62ac49 IDENTIQUE
+GC-E5p codes.csv a80522c37ff9ccae MESURE a80522c37ff9ccae IDENTIQUE
+GC-E5p types.csv bb48ead5a4e0a817 MESURE bb48ead5a4e0a817 IDENTIQUE
+GC-E5p progression.csv fde75a0100608474 MESURE fde75a0100608474 IDENTIQUE
+GA-E1 codes.csv 5939ed63cfa2850f MESURE 5939ed63cfa2850f IDENTIQUE
+GA-E1 types.csv 54cfb657c273a1e6 MESURE 54cfb657c273a1e6 IDENTIQUE
+GA-E1 progression.csv b962c558fb0ec2bd MESURE b962c558fb0ec2bd IDENTIQUE
+GA-E3 codes.csv 7304717e3736eb09 MESURE e97222ba743e2a66 DIFFERENT
+GA-E3 types.csv ac0b2713c995b5ad MESURE 4b583d020f224866 DIFFERENT
+GA-E3 progression.csv 1a26f82efc52cbb0 MESURE 98f817e740fa50b6 DIFFERENT
+F-r1 codes.csv 54193216597e47ec pas de MESURE sur la machine de calcul
+F-r1 types.csv 8fd627d00fc68021 pas de MESURE sur la machine de calcul
+F-r1 progression.csv 9b8e11d5122394c5 pas de MESURE sur la machine de calcul
+F-r2 codes.csv d6edea1af07bcb45 pas de MESURE sur la machine de calcul
+F-r2 types.csv 77828ea9ca23dbbc pas de MESURE sur la machine de calcul
+F-r2 progression.csv 2c3296f93914e5a7 pas de MESURE sur la machine de calcul
+F-r3 codes.csv 749051a8e824f42d pas de MESURE sur la machine de calcul
+F-r3 types.csv 2ccb763e69b36018 pas de MESURE sur la machine de calcul
+F-r3 progression.csv 126bedc98ece1d7d pas de MESURE sur la machine de calcul
+F-r4 codes.csv ee9b6589547d12f5 pas de MESURE sur la machine de calcul
+F-r4 types.csv fc420df9230246a3 pas de MESURE sur la machine de calcul
+F-r4 progression.csv 317a6addae32292f pas de MESURE sur la machine de calcul
+F-r6 codes.csv 541c97e95a0749be pas de MESURE sur la machine de calcul
+F-r6 types.csv e12325715d858cee pas de MESURE sur la machine de calcul
+F-r6 progression.csv f9ada09c96a31a1d pas de MESURE sur la machine de calcul
+F-t3 codes.csv fc40e7c0a86e3046 pas de MESURE sur la machine de calcul
+F-t3 types.csv f0fc04e7c18eaded pas de MESURE sur la machine de calcul
+F-t3 progression.csv 79c82e7e627fe0a8 pas de MESURE sur la machine de calcul
+F-z3 codes.csv 40a67e3eb1a19fee pas de MESURE sur la machine de calcul
+F-z3 types.csv dd384707046ab967 pas de MESURE sur la machine de calcul
+F-z3 progression.csv 63fef7686112c94e pas de MESURE sur la machine de calcul
+F-z3b codes.csv 6da3aafc659ca66d pas de MESURE sur la machine de calcul
+F-z3b types.csv 565b27c09bd66dc4 pas de MESURE sur la machine de calcul
+F-z3b progression.csv 3bb9e78f60af4d86 pas de MESURE sur la machine de calcul

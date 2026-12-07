@@ -1,0 +1,17 @@
+analyse/conditions.csv : identique à l'octet
+blocks.csv : DIFFÉRENT ; lignes 4 / 5 ; colonnes decode_ms (écart max 45947.299999999996)
+ff1_blocks.csv : DIFFÉRENT ; lignes 4 / 5 ; colonnes total_ms (écart max 43433.0), decode_ms (écart max 43433.0)
+frames.csv : DIFFÉRENT ; lignes 1742 / 1743 ; colonnes front_ms (écart max 181.70000000000002)
+gmi.csv : identique à l'octet
+observations.csv : identique à l'octet
+produit_rejeu.csv : identique à l'octet
+reference.csv : identique à l'octet
+state_codes.csv : identique à l'octet
+state_obs.csv : identique à l'octet
+states.csv : identique à l'octet
+suite_blocs.csv : identique à l'octet
+summary.txt : DIFFÉRENT ; lignes [12, 27, 34, 36]
+types_rejeu.csv : identique à l'octet
+verdict.json : DIFFÉRENT ; clés fast_decode.rapport
+zones.csv : identique à l'octet
+zones_etats.csv : identique à l'octet

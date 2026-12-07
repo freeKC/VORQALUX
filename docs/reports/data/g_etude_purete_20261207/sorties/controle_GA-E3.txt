@@ -1,0 +1,22 @@
+Binaire NON rustiné (préparation), GA-E3, mêmes options :
+7304717e3736eb0969ca0ce05821dcfe3009df3743cf9c113ca7976dd61fa3c7  codes.csv
+ac0b2713c995b5adad31fa466c24324437dd5cf0671ed3b044295b4a7b93a165  types.csv
+1a26f82efc52cbb096cf036929e530aa6dac4b8d8bb78a2fe1906688045c7806  progression.csv
+127.74_s_92508_Kio
+Binaire de diagnostic sans variable (runs/ref/GA-E3) :
+7304717e3736eb0969ca0ce05821dcfe3009df3743cf9c113ca7976dd61fa3c7  codes.csv
+ac0b2713c995b5adad31fa466c24324437dd5cf0671ed3b044295b4a7b93a165  types.csv
+1a26f82efc52cbb096cf036929e530aa6dac4b8d8bb78a2fe1906688045c7806  progression.csv
+MESURE (séance G, binaire Windows gelé) :
+e97222ba743e2a6640c634c32c2740977ef9b622e70fca504b99074ac348d173  codes.csv
+4b583d020f224866ae008bed70da1809f923d2e9c807779ac8f4098d535d5298  types.csv
+98f817e740fa50b60767617f57dcef9540c171a18605da73ac109aeaef1da022  progression.csv
+
+codes.csv MESURE :
+code,etats,blocs,decodes,non_convergents,crc_faux,effaces,entete_rejete,iterations_moyennes,iterations_max
+0,405,23490,23490,0,0,0,0,3.519,7
+3,676,39884,5128,34756,0,0,0,45.589,50
+codes.csv diagnostic et non rustiné :
+code,etats,blocs,decodes,non_convergents,crc_faux,effaces,entete_rejete,iterations_moyennes,iterations_max
+0,405,23490,23490,0,0,0,0,3.519,7
+3,676,39884,5127,34757,0,0,0,45.589,50
