@@ -9,7 +9,7 @@
   "window": {
     "acquire_failures": 0,
     "cpu_s": 10.875,
-    "display": "1 : \\\\.\\DISPLAY1 — 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 %, principal",
+    "display": "1 : \\\\.\\DISPLAY1 - 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 %, principal",
     "emission": {
       "blocks_per_chunk_pass": 189,
       "capacity": {

@@ -1,6 +1,6 @@
 256 exécutions en 322 s ; échecs RaptorQ utilisés {256: [0.008, 0.00025, 0.00025], 32: [0.0045, 0.00025, 0.00025]}
 
-=== C = 128 (32 Mio), 8 graines — SIMULATION ===
+=== C = 128 (32 Mio), 8 graines - SIMULATION ===
 -- pertes iid:0.02
      b V1 actuel (sources cumulées entre visites)     fin p50     1943 s  p95     1944 s  | 93,75 %→100 % p50     226 s p95     242 s |   16.9 Kio/s
     bi V1 actuel, ordre entrelacé (comparaison)       fin p50     1325 s  p95     1543 s  | 93,75 %→100 % p50      21 s p95      36 s |   24.7 Kio/s

@@ -23,7 +23,7 @@ import org.junit.Test
  * Analyse de VRAIS JSON produits par le cœur natif (vq_ffi.dll sur PC, même code Rust que
  * libvq_ffi.so) : src/test/resources/native-fixtures/, générés par une session réelle
  * (export-frames de 2400 présentations d'un fichier aléatoire de 200 000 octets, démodulation,
- * confirmation, SHA-256 final) — voir docs/reports/M3_android.md.
+ * confirmation, SHA-256 final) : voir docs/reports/M3_android.md.
  */
 class SnapshotParsingTest {
     private fun fixture(name: String): String =

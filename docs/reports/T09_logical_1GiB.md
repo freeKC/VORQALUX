@@ -1,4 +1,4 @@
-# T09 — 1 Gio logique de bout en bout
+# T09 - 1 Gio logique de bout en bout
 
 **Résultat de SIMULATION LOGIQUE** (`vorqalux logical`, aucun canal optique, aucun matériel). La source est un flux pseudo-aléatoire seedé, généré sur disque puis supprimé.
 

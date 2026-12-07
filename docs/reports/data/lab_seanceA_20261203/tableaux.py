@@ -77,7 +77,7 @@ for s in STEPS:
                                    dt.timezone(dt.timedelta(hours=1)))
     tx = rjson(HERE, "etapes", s, "tx_check.json")
     ck = rjson(HERE, "etapes", s, "check.json")
-    scs = f"{st.median(sc):.4f} [{min(sc):.4f} ; {max(sc):.4f}]" if sc else "—"
+    scs = f"{st.median(sc):.4f} [{min(sc):.4f} ; {max(sc):.4f}]" if sc else "-"
     p(f"{s} | {t0:%H:%M:%S} | {sj['spec']['size']} | {sj['frames']['written']} | "
       f"{sj['frames']['dropped_total']} | {len(locked)} | {scs} | {tx['verdict']} "
       f"(marge de fin {tx['marge_fin_s']} s) | {sj['write']['write_mib_s_calls']:.0f} | "
@@ -143,12 +143,12 @@ for s in STEPS:
         if r["modulation"] == "flat" or not r["symbols_observed"] or r["symbols_observed"] == "0":
             continue
         g = gmi.get(r["label"])
-        gs = f"{float(g['gmi_gauss_bits']):.3f} | {float(g['gmi_hist_bits']):.3f}" if g else "— | —"
+        gs = f"{float(g['gmi_gauss_bits']):.3f} | {float(g['gmi_hist_bits']):.3f}" if g else "- | -"
         p(f"{s} | {r['label']} | {sc} | {sc * int(r['cell_px']):.2f} | {r['states_displayed']} / "
           f"{r['states_seen']} / {r['states_clean']} | {float(r['clean_row_fraction']):.3f} | "
           f"{float(r['ser']):.4f} | {float(r['mi_bits']):.3f} | {float(r['information_bit_s']) / 8192:.1f} | {gs}")
 p("")
-p("T3b. Comparaison matin / midi (pièces de la séance 1, HDR actif, ISO 77) — même métrique")
+p("T3b. Comparaison matin / midi (pièces de la séance 1, HDR actif, ISO 77) - même métrique")
 for tag, base in (("matin A-d1 (complet)", "A-d1-complet"), ("midi A-d1-r2", os.path.join("midi", "A-d1-r2"))):
     with open(os.path.join(S1, base, "check.txt"), encoding="utf-8") as f:
         txt = f.read()
@@ -201,7 +201,7 @@ for r in frozen_rows(blk_r2):
     net10 = x["brut"] / 1.10 * 0.998
     ed = eps_d5(x["m"])
     if ed is None:
-        d5 = "— (m absent de D5)"
+        d5 = "- (m absent de D5)"
     else:
         nd = x["brut"] / (1 + ed) * 0.998
         d5 = f"{100 * ed:.1f} % : {nd:.1f} [{nd * x['ratio']:.1f}]"
@@ -277,7 +277,7 @@ for fname, pred in fam.items():
         sel = [r for r in rows if r["combine"] == "moyenne" and r["decoder"] == "entier_lot16"
                and r["perm"] == "etat-labo" and r["code"] == code and pred(r["calib"])]
         if not sel:
-            cells.append("—")
+            cells.append("-")
             continue
         oks = [int(r["blocks_ok"]) for r in sel]
         cells.append(f"{min(oks)}–{max(oks)}/{sel[0]['blocks_evaluated']} ({len(sel)} var., "
@@ -297,7 +297,7 @@ p("  Classement demandé par FF1_L1_rejeu.md §10 (moyenne, entier_lot16, etat-l
 for cal in ("a-hist64x2-w8", "a-hist64-w8", "a-hist64x4-w8", "o-hist"):
     sel = {r["code"]: r["blocks_ok"] for r in rows if r["calib"] == cal and r["combine"] == "moyenne"
            and r["decoder"] == "entier_lot16" and r["perm"] == "etat-labo"}
-    p(f"    {cal} : " + " ; ".join(f"{c} {sel.get(c, '—')}" for c in codes))
+    p(f"    {cal} : " + " ; ".join(f"{c} {sel.get(c, '-')}" for c in codes))
 p("  Permutation π FF1 (perm = ff1) : lignes par assemblage "
   + str({c: sum(1 for r in rows if r["perm"] == "ff1" and r["combine"] == c)
          for c in ("meilleure", "moyenne", "union")}))
@@ -426,7 +426,7 @@ for r in frozen_rows(blk_m2):
     cells = []
     for e in (0.10, eps_d5(x["m"])):
         if e is None:
-            cells.append("— (m absent de D5)")
+            cells.append("- (m absent de D5)")
             continue
         net = brut / (1 + e) * 0.998
         pre = "" if e == 0.10 else f"{100 * e:.1f} % : "

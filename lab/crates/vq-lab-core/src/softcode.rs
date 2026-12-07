@@ -12,7 +12,7 @@
 //!
 //! Chaîne : [`soft_sink`] reçoit de l'analyse ([`crate::analyze::analyze_capture_with`]) les
 //! décisions de chaque observation et garde la meilleure observation de chaque occurrence
-//! (visite, état) — même règle que `brut_recu_correct` (METRIQUES.md §2) ; [`evaluate`]
+//! (visite, état) : même règle que `brut_recu_correct` (METRIQUES.md §2) ; [`evaluate`]
 //! calibre les LLR ([`crate::llr`]) sur les états de parité opposée (données disjointes),
 //! estime GMI et information, puis décode chaque code sur chaque entrelacement.
 
@@ -1583,7 +1583,7 @@ pub fn write_held_out(h: &[HeldOut], a: &AnalysisReport, dir: &Path) -> LabResul
             kio(g(|e| e.utile_ci95_states_octet_s.0)),
             kio(g(|e| e.utile_ci95_states_octet_s.1)),
             e.map_or(0, |e| e.clusters),
-            x.per_class_octet_s.map_or("—".into(), kio),
+            x.per_class_octet_s.map_or("-".into(), kio),
             kio(x.own_best_octet_s)
         );
     }
@@ -1815,7 +1815,7 @@ fn kio(x: f64) -> String {
     if x.is_finite() {
         format!("{:.1}", x / 1024.0)
     } else {
-        "—".into()
+        "-".into()
     }
 }
 
@@ -1918,8 +1918,8 @@ pub fn codes_summary(r: &CodesReport, a: &AnalysisReport) -> String {
                 x.clusters
             )
         };
-        let rs = b.rs191.as_ref().map_or("—".into(), show);
-        let bb = b.best.as_ref().map_or("—".into(), |x| {
+        let rs = b.rs191.as_ref().map_or("-".into(), show);
+        let bb = b.best.as_ref().map_or("-".into(), |x| {
             format!("{} {} {}", show(x), x.code, x.interleave)
         });
         let _ = writeln!(
@@ -1931,7 +1931,7 @@ pub fn codes_summary(r: &CodesReport, a: &AnalysisReport) -> String {
             kio(b.bound_bit_s / 8.0),
             rs,
             bb,
-            b.best_per_class_octet_s.map_or("—".into(), kio),
+            b.best_per_class_octet_s.map_or("-".into(), kio),
             b.efficiency,
             b.efficiency_bound
         );

@@ -46,7 +46,7 @@ shift 2
 export MSYS_NO_PATHCONV=1
 # Délais maximaux (adb peut rester bloqué quand l'appareil passe « offline ») : appels courts
 # VQ_ADB_TIMEOUT (30 s) ; SHA-256 calculé sur le téléphone VQ_SHA_TIMEOUT (1800 s) ; transfert :
-# arrêté s'il ne progresse plus pendant VQ_PULL_STALL_S (60 s) — jamais de délai fixe sur un
+# arrêté s'il ne progresse plus pendant VQ_PULL_STALL_S (60 s) : jamais de délai fixe sur un
 # transfert qui avance (7 Gio à 4,5 Mio/s ≈ 27 min).
 adb_s() { timeout "${VQ_ADB_TIMEOUT:-30}" adb -s "$SERIAL" "$@"; }
 adb_long() { adb -s "$SERIAL" "$@"; }

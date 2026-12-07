@@ -1,4 +1,4 @@
-//! Catalogue de recherche D1 (RECHERCHE_V3 §3.2) — format logique de laboratoire, pas encore
+//! Catalogue de recherche D1 (RECHERCHE_V3 §3.2) : format logique de laboratoire, pas encore
 //! sur le fil.
 //!
 //! ```text

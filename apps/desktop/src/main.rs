@@ -1,4 +1,4 @@
-//! vorqalux-tx — émetteur Windows VORQALUX.
+//! vorqalux-tx : émetteur Windows VORQALUX.
 //!
 //! Sans argument : interface graphique. Sous-commandes :
 //!
@@ -672,7 +672,7 @@ fn run_simulate(
     let mut so = std::io::stdout().lock();
     let _ = writeln!(
         so,
-        "Bilan d'émission — {} ({} Hz simulés, {} s simulées{}, tenues {}/{}, calcul {} s, build {}) :",
+        "Bilan d'émission - {} ({} Hz simulés, {} s simulées{}, tenues {}/{}, calcul {} s, build {}) :",
         out.nature,
         fr(out.hz, 3),
         fr(out.seconds_simulated, 1),
@@ -1016,7 +1016,7 @@ fn print_fast_offscreen(
 ) -> std::io::Result<()> {
     writeln!(
         so,
-        "Profil rapide FF1 — {} ({} Hz simulés, tenue {}, {} états/s nominaux{}, calcul {} s) :",
+        "Profil rapide FF1 - {} ({} Hz simulés, tenue {}, {} états/s nominaux{}, calcul {} s) :",
         o.nature,
         fr(o.hz, 3),
         o.hold,
@@ -1066,7 +1066,7 @@ fn print_fast_window(
 ) -> std::io::Result<()> {
     writeln!(
         so,
-        "Profil rapide FF1 — {} {} ({} Hz, tenue {}, {} états/s nominaux) ; arrêt : {} :",
+        "Profil rapide FF1 - {} {} ({} Hz, tenue {}, {} états/s nominaux) ; arrêt : {} :",
         o.nature,
         o.display,
         fr(o.refresh_hz, 3),
@@ -1201,7 +1201,7 @@ fn print_emission(
         writeln!(
             so,
             "  journal {} : {} lignes, {} o, {} lignes perdues (file de {}), {} lignes non écrites faute de place (borne {} o){}",
-            j.path.as_deref().unwrap_or("—"),
+            j.path.as_deref().unwrap_or("-"),
             j.lines_written,
             j.bytes_written,
             j.journal_dropped,

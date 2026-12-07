@@ -956,7 +956,7 @@ def construire(o, sans_binaires=False, sans_sources=False):
                 "regle": ("ADR 0013 Rév. e : débit de fichier (G-A) prédit dans la fourchette [NET D5 ; brut efficace] "
                           "des types admis, à la cadence d'états mesurée"),
                 "lecture_brut_efficace": ("NET D5 × 1,10 (réserve ε = 10 % non retirée ; 0,998 de manifeste gardé : "
-                                          "« débit brut × 0,998 » de l'ADR 0012, L6) — LECTURE du gel, à confirmer"),
+                                          "« débit brut × 0,998 » de l'ADR 0012, L6) \u2014 LECTURE du gel, à confirmer"),  # \u2014 : texte du registre gelé, identique à l'octet
                 "fourchette_kio_s_0_95": {
                     e: [v["D_kio_s"], round(v["D_kio_s"] * 1.10, 1)]
                     for e, v in pred["G-A"]["recepteurs"].items() if v["D_kio_s"] > 0},

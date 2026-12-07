@@ -105,7 +105,7 @@ def module_px(sw, sh):
 
 
 def fmt(v, nd=3):
-    return "—" if v is None else f"{v:.{nd}f}".replace(".", ",")
+    return "-" if v is None else f"{v:.{nd}f}".replace(".", ",")
 
 
 def cm(v):
@@ -264,14 +264,14 @@ def analyse(run, target, distance_cm, cible=None):
     if n == 0 or (nl < 0.5 * n and rejected <= notfound):
         out["verdict"] = "non localisé"
         out["consigne"] = (f"écran non localisé sur {unlocked} image(s) sur {n} : au moins deux marqueurs "
-                           "hors de l'image ou masqués (vqlab ne dit pas lesquels) — éloignez un peu le téléphone "
+                           "hors de l'image ou masqués (vqlab ne dit pas lesquels) - éloignez un peu le téléphone "
                            "et recentrez l'écran dans l'aperçu, puis relancez --cadrage")
     elif nl < 0.5 * n:
         # Surtout des recalages REJETÉS : un vrai marqueur hors champ, un motif de données pris pour lui.
         where, dirs = side_words(cut) if cut else ("", [])
         lequel = f" {where} ({', '.join(MARKER_NAMES[i] for i in sorted(cut))})" if cut else ", lequel : inconnu"
         out["verdict"] = "marqueur coupé"
-        out["consigne"] = (f"marqueur coupé{lequel} — recalage rejeté sur {rejected} image(s) sur {n} (faux "
+        out["consigne"] = (f"marqueur coupé{lequel} - recalage rejeté sur {rejected} image(s) sur {n} (faux "
                            "marqueur : un vrai marqueur est probablement hors de l'image) : éloignez un peu le "
                            f"téléphone, puis {shift_words(dirs)}, et relancez --cadrage")
     elif cut:
@@ -289,7 +289,7 @@ def analyse(run, target, distance_cm, cible=None):
         out["consigne"] = msg
     elif st is None:
         out["verdict"] = "échelle inconnue"
-        out["consigne"] = "aucune image verrouillée : échelle inconnue — vérifiez l'aperçu (reflets, flou), puis relancez --cadrage"
+        out["consigne"] = "aucune image verrouillée : échelle inconnue - vérifiez l'aperçu (reflets, flou), puis relancez --cadrage"
     elif st < cmin:
         out["verdict"] = "trop loin"
         out["consigne"] = (f"rapprochez le téléphone de l'écran d'environ {cm(move_cm(st))} cm "
@@ -302,15 +302,15 @@ def analyse(run, target, distance_cm, cible=None):
         # Images perdues surtout par recalage rejeté : un marqueur au bord du champ, pas un flou.
         out["verdict"] = "marqueur au bord"
         out["consigne"] = (f"distance bonne, mais recalage rejeté sur {rejected} image(s) sur {n} (faux marqueur : "
-                           "un marqueur est probablement au bord de l'image, lequel : inconnu) — recentrez l'écran "
+                           "un marqueur est probablement au bord de l'image, lequel : inconnu) - recentrez l'écran "
                            "dans l'aperçu, sans changer la distance, puis relancez --cadrage")
     elif locked < 0.95 * n:
         out["verdict"] = "verrouillage insuffisant"
         out["consigne"] = (f"distance bonne, mais {locked} image(s) verrouillée(s) sur {n} : reflets, flou ou "
-                           "téléphone qui bouge — corrigez puis relancez --cadrage")
+                           "téléphone qui bouge - corrigez puis relancez --cadrage")
     else:
         out["verdict"] = "bon"
-        out["consigne"] = (f"bon — échelle {fmt(st)} en {W}×{H} (cible {fmt(cmin, 2)} à {fmt(cmax, 2)}), "
+        out["consigne"] = (f"bon - échelle {fmt(st)} en {W}×{H} (cible {fmt(cmin, 2)} à {fmt(cmax, 2)}), "
                            f"{locked}/{n} images verrouillées : ne touchez plus le téléphone")
     if alerts:
         # Une seule ligne de consigne : l'alerte d'exposition y est ajoutée, le verdict de cadrage reste.
@@ -348,7 +348,7 @@ def main():
     except (OSError, ValueError, KeyError) as e:
         out, err = None, f"lecture impossible : {e}"
     if out is None:
-        print(f"CONSIGNE : cadrage non mesuré — {err}")
+        print(f"CONSIGNE : cadrage non mesuré - {err}")
         return 2
     with open(os.path.join(run, "cadrage.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
@@ -364,12 +364,12 @@ def main():
     ex = out["exposition"]
     if ex["ramp_white_y"] is not None:
         print(f"   exposition : Y(255) = {fmt(ex['ramp_white_y'], 1)}, Y(0) = {fmt(ex['ramp_black_y'], 1)} (exigé : "
-              f"Y(255) < {WHITE_CLIP_Y:.0f}, dynamique ≥ {MIN_DYNAMIC_Y:.0f}) ; ISO {'—' if fnum(ex['iso_median']) is None else format(fnum(ex['iso_median']), 'g')}, pose "
+              f"Y(255) < {WHITE_CLIP_Y:.0f}, dynamique ≥ {MIN_DYNAMIC_Y:.0f}) ; ISO {'-' if fnum(ex['iso_median']) is None else format(fnum(ex['iso_median']), 'g')}, pose "
               f"{fmt(fnum(ex['exposure_ns_median']) and fnum(ex['exposure_ns_median']) / 1e6, 2)} ms, mise au point "
               f"{fmt(fnum(ex['focus_distance_median_dpt']), 3)} dpt"
-              + (" — ALERTE" if out["alertes"] else " — bonne"))
+              + (" - ALERTE" if out["alertes"] else " - bonne"))
     else:
-        print("   exposition : non mesurée (rampe absente de l'analyse) — lire check.txt avant la rafale")
+        print("   exposition : non mesurée (rampe absente de l'analyse) - lire check.txt avant la rafale")
     if out["echelle_capture"] is not None:
         print(f"   échelle {fmt(out['echelle_capture'], 4)} pixel capteur par pixel d'écran en {out['capture']}"
               f" = {fmt(out['echelle_cible_taille'])} en {W}×{H} (cible {fmt(out['cible'][0], 2)} à "

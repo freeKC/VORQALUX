@@ -1848,13 +1848,13 @@ impl Analyzer {
             warnings.push(format!(
                 "{rejected} image(s) écartée(s) : recalage incohérent (résidu des marqueurs > \
                  {MAX_FIT_RMS_SCREEN_PX} px écran, faux marqueur probable ; un marqueur hors \
-                 champ ?) — vérifier le cadrage"
+                 champ ?) - vérifier le cadrage"
             ));
         }
         if dropped > 0 {
             warnings.push(format!(
                 "{dropped} image(s) recalée(s) sur 3 marqueurs après avoir écarté un faux \
-                 marqueur — un marqueur est probablement hors champ : vérifier le cadrage"
+                 marqueur - un marqueur est probablement hors champ : vérifier le cadrage"
             ));
         }
         let three = self
@@ -1865,7 +1865,7 @@ impl Analyzer {
         if three > 0 {
             warnings.push(format!(
                 "{three} image(s) verrouillée(s) sur 3 marqueurs seulement (colonne markers de \
-                 frames.csv ≠ 15) : marqueur hors champ ou masqué — cadrage à revoir"
+                 frames.csv ≠ 15) : marqueur hors champ ou masqué - cadrage à revoir"
             ));
         }
         for (i, acc) in self.conds.iter().enumerate() {
@@ -2328,7 +2328,7 @@ pub struct ClusterCi {
 /// (`m / (m − 1) · Σ (k_i − p n_i)² / (Σn)²`). `n_eff` est borné à `[m, Σn]` : `m` (grappes
 /// en tout ou rien : Wilson sur les états) car la variance d'une moyenne de grandeurs dans
 /// [0, 1] ne dépasse pas celle de Bernoulli ; `Σn` (blocs indépendants : Wilson par blocs)
-/// quand la dispersion entre grappes ne dépasse pas la dispersion binomiale — y compris quand
+/// quand la dispersion entre grappes ne dépasse pas la dispersion binomiale, y compris quand
 /// toutes les grappes sont identiques (`p` = 0 ou 1, résultat structurel « B passe, E1 non ») :
 /// aucune hétérogénéité n'est alors observée. Une seule grappe : `n_eff = 1`.
 pub fn cluster_wilson95(clusters: &[(u64, u64)]) -> ClusterCi {
@@ -2374,7 +2374,7 @@ pub fn cluster_wilson95(clusters: &[(u64, u64)]) -> ClusterCi {
 /// moyenne pondérée de grandeurs dans [0, 1] de moyenne `p` ne dépasse pas `p(1 − p) Σw²` : cet
 /// intervalle reste valide quelle que soit la corrélation des blocs d'un même état, au contraire
 /// de [`cluster_wilson95`] qui retombe sur l'effectif `Σn` (blocs indépendants) quand toutes
-/// les grappes sont à 0 ou à 1, ou que la dispersion observée est binomiale — or, avec 2 ou 6
+/// les grappes sont à 0 ou à 1, ou que la dispersion observée est binomiale : or, avec 2 ou 6
 /// grappes, ne pas OBSERVER d'hétérogénéité ne prouve pas l'indépendance (CODES.md §2.7,
 /// MODULATIONS.md §6.1, amendement 3). Il ne dépend que de `Σk`, `Σn` et `Σn²` : des jeux
 /// distincts (répétitions d'une étape) se cumulent exactement en sommant ces trois grandeurs.

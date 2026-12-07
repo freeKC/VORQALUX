@@ -1,4 +1,4 @@
-# Pièces du lot L6 (ADR 0012) — récepteur hors ligne `fast-decode`
+# Pièces du lot L6 (ADR 0012) : récepteur hors ligne `fast-decode`
 
 Rapport : `docs/reports/FF1_L6_recepteur.md`. **Aucune pièce n'est une mesure physique** : aucune
 trame FF1 n'a encore été filmée par un téléphone. Les jeux décodés ici ont été écrits par la caméra
@@ -13,9 +13,9 @@ chacun) ont été supprimés aussitôt décodés ; seules les pièces ci-dessous
 | `prevision_fast_logical.csv` | `vorqalux fast-logical --receiver vq-rx` sans perte pour les mêmes tailles, codes, ε et W : états jusqu'au fichier complet (prévision) | SIMULATION (transport seul) |
 | `S/`, `R/`, `T/`, `R6/`, `Tdrop/` | sorties de `fast-decode` (`summary.txt`, `summary.json`, `codes.csv`, `etats.csv`, `images.csv`, `progression.csv`), bilan et canal de `fast-synth` (`synth.json`), journal des états émis par l'émetteur simulé (`txlog.csv`), et pour S, R, T, R6 le décodage des images 0 à 119 sur 2 fils (`summary_2fils.*`) | SIMULATION ; durées : TEST, machine chargée |
 | `reel_soir_A-r1_lecture.txt` | `fast-decode` sur le jeu RÉEL A-r1 du soir (7,2 Go, 932 images, trame lab-frame v2 du labo, pas de FF1) : lecture en flux complète, « rien reçu » attendu, pic de mémoire | REJEU (lecture seule) |
-| `campagne.sh`, `campagne2.sh` | commandes exactes de la campagne | — |
-| `agrege.py` | agrégation (`PYTHONIOENCODING=utf-8 python -I -X utf8 agrege.py campagne.csv`, chemins de travail hors dépôt) | — |
-| `journal_campagne.txt` | horaires, espace libre, charge de la machine | — |
+| `campagne.sh`, `campagne2.sh` | commandes exactes de la campagne | - |
+| `agrege.py` | agrégation (`PYTHONIOENCODING=utf-8 python -I -X utf8 agrege.py campagne.csv`, chemins de travail hors dépôt) | - |
+| `journal_campagne.txt` | horaires, espace libre, charge de la machine | - |
 
 Réglages : écran 3200 × 2000, M = 20, c = 2 px, capteur 3840 × 2160, 1,047 px capteur par px
 écran (vue de face), lacet 3°, tangage −2°, roulis 0,4°, PSF σ = 1 px, pose 8 ms, obturateur

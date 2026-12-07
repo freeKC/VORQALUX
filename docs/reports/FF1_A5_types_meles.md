@@ -1,4 +1,4 @@
-# FF1 lot A5 — Sessions à types mêlés (révision FF1-H, « 8-MR ») : usage, tests, SIMULATION
+# FF1 lot A5 : sessions à types mêlés (révision FF1-H, « 8-MR »), usage, tests, SIMULATION
 
 Date : 2026-12-06. Conception : ADR 0012, « Révision FF1-H : sessions à types mêlés (8-MR) » ;
 registre de G provisoire : ADR 0013, révision après C0. Pièces : `docs/reports/data/ff1_A5/`
@@ -56,7 +56,7 @@ SIMULATION ne la contredit pas) :
 
 | Programme | E1 4K de près | E2 1440p | E3 1080p | E4 720p | E5' 640 × 360 / E5 | E6 |
 |---|---|---|---|---|---|---|
-| G-A (12 Mio) | 13 s | — | 54 s | 20 s (point négatif) | — | — |
+| G-A (12 Mio) | 13 s | - | 54 s | 20 s (point négatif) | - | - |
 | G-C (512 Kio) | 17 s | 20 s | 58 s | 58 s | 58 s | 20 s (point négatif) |
 
 En SIMULATION (essai republié, § 4), le plus long est G-C en 640 × 360 : fichier en 41,2 s
@@ -232,7 +232,7 @@ marqueurs ; borne : Clopper-Pearson unilatérale à 95 %) :
 |---|---|---|---|---|---|---|---|---|
 | E1 | 0,95 | PASS | 8,8 s (1 401,7 Kio/s) | c2:3, c2:0 | 1 293,5 | c2:3, c2:0 | 1 293,5 | les mêmes, 1 293,5 (1 293,5) |
 | E3 | 0,475 | PASS | 8,8 s | c2:3, c2:0 | 1 294,7 | c2:3, c2:0 | 1 294,7 | c2:0 seul, 294,2 (294,2) ; fichier en 38,1 s (322,5 Kio/s) |
-| E4 | 0,317 | NOTHING_RECEIVED | — | aucun | 0 | aucun | 0 | aucun (point négatif du registre) |
+| E4 | 0,317 | NOTHING_RECEIVED | - | aucun | 0 | aucun | 0 | aucun (point négatif du registre) |
 
 | Récepteur | Type | Blocs décodés / affichés | Pertes | 4 marqueurs | Borne | D-k2 |
 |---|---|---|---|---|---|---|
@@ -291,7 +291,7 @@ blocs sur 4 marqueurs) à admis (350) ; fichier en E4 1,5 → 1,7 s ; débit de 
    rendement élevé perdent des états à demi observés, c12:3 compris (31 % à 0,4). À pleine
    observation, un état c12:3 se décode en 0 à 4 itérations ; en pleine résolution (M = 20),
    c12:3 et c8:3 sont lus sans perte jusqu'à 0,317.
-5. **Critère (e) au-delà d'une fenêtre : tranché par le lot G0 (2026-12-06) — carrousel gardé,
+5. **Critère (e) au-delà d'une fenêtre : tranché par le lot G0 (2026-12-06) ; carrousel gardé,
    AVERTISSEMENT de l'émetteur.** Historique : deux fenêtres d'un chunk (W = 1) : 1,07 à 1,48 × la
    durée idéale (étape 4) ; publié après relecture : dès trois fenêtres, G-A limité à c2:0 : 1,17 à
    1,23 (`criterion_e_beyond_two_windows_is_published`).
@@ -305,7 +305,7 @@ blocs sur 4 marqueurs) à admis (350) ; fichier en E4 1,5 → 1,7 s ; débit de 
    quand le nombre de fenêtres croît (1 en une fenêtre, jusqu'à 2 quand `x_t` tombe juste sous 1).
 
    *Constat nouveau* : le pire est le type DENSE, non le type rare. Tableau de la variante actuelle
-   (CALCUL, modèle de comptage, 0 % de pertes ; pire de trois arrivées — 0, 0,37 et 1,71 tour — et
+   (CALCUL, modèle de comptage, 0 % de pertes ; pire de trois arrivées (0, 0,37 et 1,71 tour) et
    de deux compteurs initiaux ; « ouverts » : chunks reçus en partie au plus, du récepteur de tous
    les types ; des récepteurs limités à un type ; toutes les variantes :
    `docs/reports/data/ff1_A5/critere_e_variantes.md`) :

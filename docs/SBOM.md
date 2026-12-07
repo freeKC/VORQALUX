@@ -1,4 +1,4 @@
-# VORQALUX — Nomenclature logicielle (SBOM) et licences
+# VORQALUX : Nomenclature logicielle (SBOM) et licences
 
 Date : 2026-12-02. Dépôt au commit `830d937`. Ce document est un inventaire, pas un avis
 juridique (DOSSIER §13 : « aucun avis juridique dans ce dossier »).
@@ -86,7 +86,7 @@ Aucune dépendance Rust sans licence déclarée ; aucune licence inconnue.
 | unicode-ident, unicode-normalization, unicode-properties | 1.0.27 / 0.1.26 / 0.1.5 | (MIT OR Apache-2.0) AND Unicode-3.0 | unicode-normalization : les trois produits (via `vq-wire`) ; unicode-properties : émetteur seul ; unicode-ident : lié à l'émetteur seul (via `naga`, fonctionnalité `wgsl-in`, lexer WGSL), utilisé seulement à la compilation (`proc-macro2`/`syn`) pour la bibliothèque Android et la CLI (`cargo tree --locked -p <produit> -e normal -i unicode-ident --depth 1`) | Notice Unicode requise pour les paquets liés : unicode-normalization (trois produits), unicode-properties et unicode-ident (émetteur). |
 | libloading | 0.8.9 | ISC | émetteur Windows (via `wgpu-hal`, chargement dynamique des DLL Direct3D) | Permissive. |
 | raptorq | 2.0.2 | Apache-2.0 | les trois produits | Permissive ; obligation de notice (fichier NOTICE éventuel à vérifier dans la crate). Brevets éventuels liés à RaptorQ (RFC 6330) : hors du périmètre de cet inventaire (DOSSIER §13). |
-| reed-solomon | 0.2.1 | MIT | aucune (dépendance de développement, ADR 0002) | — |
+| reed-solomon | 0.2.1 | MIT | aucune (dépendance de développement, ADR 0002) | - |
 
 Aucune dépendance sous licence à copyleft fort **obligatoire** dans les binaires livrés : chaque
 expression contenant GPL ou LGPL offre une alternative permissive (opérateur `OR`).
@@ -104,7 +104,7 @@ Règle produit : aucun socket, aucun client HTTP, aucune télémétrie (DOSSIER 
 | `libc` 0.2.191 (vq-ffi, Android) | Déclare les fonctions POSIX `socket`, `connect`… (liaisons). Aucune n'est importée par `libvq_ffi.so` arm64 après édition de liens. | `llvm-objdump -T` (§1) sur `libvq_ffi.so` arm64 de SHA-256 `1e408a0f3bfcf50989da50214b4fa936ea9d8b376fdbf1a90e702779a5bd2452` (identique à `lib/arm64-v8a/libvq_ffi.so` de l'APK 0.1.0 : `sha256sum` et `unzip -p … \| sha256sum`) ; `docs/reports/M3_ffi_arm.md` §4 a fait le même constat sur arm64 et x86_64, mais sur une construction antérieure (arm64 `c5c2efeb…f256`) |
 | `vorqalux-tx.exe` livré (SHA-256 `15c93805cdb52acfcbc35249d066ffdb361464c8b281b27ffe8380ea33fd8f26`) | DLL importées : VCRUNTIME140, advapi32, api-ms-win-core-synch-l1-2-0, api-ms-win-crt-{heap,locale,math,runtime,stdio,string}, bcryptprimitives, combase, dwmapi, dxgi, gdi32, imm32, kernel32, ntdll, ole32, oleaut32, setupapi, shell32, user32, uxtheme. **Aucune** de ws2_32, wsock32, winhttp, wininet, iphlpapi, dnsapi. | `llvm-objdump -p` (§1) |
 | `rfd` 0.18.0 (boîte « Ouvrir » de Windows) | La boîte de dialogue système (shell32/COM) permet à l'utilisateur de parcourir des emplacements réseau du système ; c'est une fonction du système d'exploitation, déclenchée par l'utilisateur pour choisir le fichier source, pas un canal de l'application. | `apps/desktop/Cargo.toml` (portails XDG désactivés) |
-| Dépendances Android (109 artefacts) | Références de bytecode à des classes réseau dans 3 artefacts : `androidx.core:core` 1.18.0 (préfixe `java/net/Socket…` ×13 : `Socket` 3, `SocketAddress` 2, `SocketException` 4, `SocketImpl` 4 ; `java/net/DatagramSocket` ×11, `android/net/ConnectivityManager` ×8, `java/net/InetAddress` ×2, `java/net/URLEncoder` ×1, aucune référence à la classe `java/net/URL` ; décompte `unzip -p classes.jar \| grep -ao 'java/net/Socket[A-Za-z]*'` — enveloppes de compatibilité du type `TrafficStatsCompat` / `ConnectivityManagerCompat`, qui ne créent pas de socket elles-mêmes) ; `kotlin-stdlib` 2.4.21 (`java/net/URL` ×5, classe exacte) ; `kotlinx-coroutines-core-jvm` 1.11.0 (`java/net/URL` ×4, classe exacte). Ce sont des capacités **non appelées** par l'application : aucune occurrence de `java.net`, `Socket`, `URL(`, `HttpURLConnection`, `ConnectivityManager` ou `TrafficStats` dans `apps/android/app/src/main` (seul `android.net.Uri`, pour SAF et le lien vers les paramètres). | balayage `unzip -p` (§1) ; recherche dans les sources |
+| Dépendances Android (109 artefacts) | Références de bytecode à des classes réseau dans 3 artefacts : `androidx.core:core` 1.18.0 (préfixe `java/net/Socket…` ×13 : `Socket` 3, `SocketAddress` 2, `SocketException` 4, `SocketImpl` 4 ; `java/net/DatagramSocket` ×11, `android/net/ConnectivityManager` ×8, `java/net/InetAddress` ×2, `java/net/URLEncoder` ×1, aucune référence à la classe `java/net/URL` ; décompte `unzip -p classes.jar \| grep -ao 'java/net/Socket[A-Za-z]*'` : enveloppes de compatibilité du type `TrafficStatsCompat` / `ConnectivityManagerCompat`, qui ne créent pas de socket elles-mêmes) ; `kotlin-stdlib` 2.4.21 (`java/net/URL` ×5, classe exacte) ; `kotlinx-coroutines-core-jvm` 1.11.0 (`java/net/URL` ×4, classe exacte). Ce sont des capacités **non appelées** par l'application : aucune occurrence de `java.net`, `Socket`, `URL(`, `HttpURLConnection`, `ConnectivityManager` ou `TrafficStats` dans `apps/android/app/src/main` (seul `android.net.Uri`, pour SAF et le lien vers les paramètres). | balayage `unzip -p` (§1) ; recherche dans les sources |
 | APK livrée | Permissions : `android.permission.CAMERA` et la permission interne `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` d'androidx.core ; pas d'`INTERNET`. Sans `INTERNET`, la plateforme Android refuse l'ouverture de sockets réseau à l'application (comportement documenté d'Android, non testé ici). | `docs/reports/M3_android.md` §5 et addendum ; `apps/android/app/src/main/AndroidManifest.xml` |
 
 Conclusion : aucune dépendance des produits n'ouvre de socket par elle-même ; les capacités
@@ -129,7 +129,7 @@ dépôts `google()` et `mavenCentral()`.
 | androidx.lifecycle:lifecycle-runtime-compose, lifecycle-viewmodel-compose | 2.10.0 | APK | Apache-2.0 |
 | androidx.compose:compose-bom | 2026.06.01 | APK (alignement) | Apache-2.0 |
 | androidx.compose.ui:ui, ui-graphics ; foundation ; material3 | 1.11.4 / 1.11.4 / 1.4.0 (via BOM) | APK | Apache-2.0 |
-| androidx.compose.ui:ui-tooling-preview | via BOM | déclarée au catalogue, non utilisée par `app/build.gradle.kts` | — |
+| androidx.compose.ui:ui-tooling-preview | via BOM | déclarée au catalogue, non utilisée par `app/build.gradle.kts` | - |
 | org.jetbrains.kotlinx:kotlinx-serialization-json | 1.13.0 | APK | Apache-2.0 |
 | org.jetbrains.kotlinx:kotlinx-coroutines-android | 1.11.0 | APK | Apache-2.0 |
 | junit:junit | 4.13.2 | tests JVM uniquement (absent de l'APK) | **EPL-1.0** (copyleft faible ; POM : « Eclipse Public License 1.0 ») ; hamcrest-core 1.3 : « New BSD License » (POM parent hamcrest-parent 1.3) |
@@ -256,7 +256,7 @@ Version 2.0 »).
 | org.jetbrains:annotations | 23.0.0 | Apache-2.0 |
 | org.jspecify:jspecify | 1.0.0 | Apache-2.0 |
 
-## Annexe A — Dépendances Rust (284 paquets externes de `Cargo.lock`)
+## Annexe A : Dépendances Rust (284 paquets externes de `Cargo.lock`)
 
 Colonne « Présence » : `TX` = arbre normal de `vorqalux-tx` pour `x86_64-pc-windows-msvc` ;
 `FFI` = arbre normal de `vq-ffi` pour `aarch64-linux-android` (bibliothèque de l'APK) ; `CLI` =
@@ -554,7 +554,7 @@ binaire.
 | zlib-rs | 0.6.9 | Zlib | dev |  |
 | zmij | 1.0.23 | MIT | TX, FFI, CLI |  |
 
-## Annexe B — Points ouverts
+## Annexe B : Points ouverts
 
 - Licence du projet non déclarée : champ `license` absent des 10 crates du workspace, aucun fichier `LICENSE*` à la racine du dépôt ni dans `apps/android` (`ls LICENSE*`, recherche de « licen » dans les fichiers `.kts` et `.md` de `apps/android` : aucun résultat ; seul le catalogue `libs.versions.toml` commente les licences des dépendances).
 - Notices de distribution à produire pour l'EXE (polices OFL-1.1 / Ubuntu Font Licence, choix

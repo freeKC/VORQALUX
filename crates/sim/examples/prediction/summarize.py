@@ -80,7 +80,7 @@ def main():
         groups[key(d)].append(d)
 
     for screen in ["A", "B"]:
-        print(f"\n### Écran {screen} — taux par voie (mode rates)\n")
+        print(f"\n### Écran {screen} - taux par voie (mode rates)\n")
         print("| Configuration | graines | macro-cellule (px caméra) | captures verrouillées | "
               "couverture B | H | V | D | paquets distincts/s (total) | captures à cheval B / H | "
               "succès tuile pure (≥0,98) B / H | succès tuile mélangée (<0,9) B / H |")

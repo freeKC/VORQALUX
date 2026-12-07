@@ -128,7 +128,7 @@ def main():
             vcol = next(c for c in hdr if c.startswith("utile"))
             fcol = next((c for c in hdr if "fraction_1" in c or "possible" in c), None)
             if fcol is None:
-                print(f"{name} : colonnes {hdr} — débit à fraction 1 absent, ignoré")
+                print(f"{name} : colonnes {hdr} - débit à fraction 1 absent, ignoré")
                 continue
         data = load(path, vcol, (vcol, fcol))
         print(f"\n== {name} ({os.path.basename(path)})")

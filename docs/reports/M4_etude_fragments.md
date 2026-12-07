@@ -1,4 +1,4 @@
-# M4 — Étude « fragments » : un symbole perdu dès qu'un fragment sur huit manque ?
+# M4, étude « fragments » : un symbole perdu dès qu'un fragment sur huit manque ?
 
 Date : 2026-12-02. Nature : **étude chiffrée, sans modification du cœur** (aucun fichier de
 `crates/*/src`, du kit, des fixtures ni de `releases/` n'a été touché). Chaque chiffre porte
@@ -62,7 +62,7 @@ conforme à `cargo fmt --check` et `cargo clippy -D warnings`.
    par T = 32 et **perdantes** dans les conditions réelles rejouées : à ne pas implémenter en P0.
 5. Bulk V2 (384 octets) **ne tient pas dans une tuile P0** (96 octets) : il exige P1-Turbo ou un
    nouveau mapping PHY. Un mapping hypothétique sur 4 tuiles doublerait la charge utile par
-   tuile (×2 sur le débit, §3) — c'est un gain de **capacité** (en-tête amorti), pas de
+   tuile (×2 sur le débit, §3) : c'est un gain de **capacité** (en-tête amorti), pas de
    protection, et sa robustesse octet par octet n'est pas mesurée (NOT RUN).
 
 Recommandation (§7) : **aucun changement de format maintenant** ; ordre entrelacé en priorité
@@ -189,8 +189,8 @@ récepteur) de −14 à +5 s.
 
 | | Réel | Modèle S (t0 = +2 s) | Modèle I (5 meilleurs t0) |
 |---|---:|---:|---:|
-| Écart quadratique sur la courbe cumulée des symboles uniques | — | **204** | 1 723 à 1 794 |
-| Écart quadratique sur les instants des 16 chunks | — | **8,2 s** | > 100 s |
+| Écart quadratique sur la courbe cumulée des symboles uniques | - | **204** | 1 723 à 1 794 |
+| Écart quadratique sur les instants des 16 chunks | - | **8,2 s** | > 100 s |
 | Symboles uniques à l'arrêt forcé | 9 973 | 10 350 | 9 413 à 9 744 |
 | Chunk 15/16 | 261 s | 252 s | jamais (≤ 400 s) |
 | Chunk 16/16 | 364 s | 352 s | jamais (≤ 400 s) |
@@ -220,20 +220,20 @@ Commande : `python tools/study/fragments_sim.py funnel --seeds 8` (`out/funnel.t
 | Étape (0 → 91,9 s) | Réel | Modèle S (t0 = +2 s) | Modèle I (t0 = +5 s) |
 |---|---:|---:|---:|
 | Captures valides | 168 053 | 165 072 | 165 088 |
-| Paquets émis (toutes voies, dont avant verrouillage) | — | 112 464 (≈ 13 179 symboles de données) | 108 684 (≈ 12 736) |
-| Paquets émis distincts reçus | — | 99 949 (88,9 %) | 98 110 (90,3 %) |
-| Symboles complets (8/8) | — | 11 512 (87,3 % des émis) | 10 004 (78,6 %) |
+| Paquets émis (toutes voies, dont avant verrouillage) | - | 112 464 (≈ 13 179 symboles de données) | 108 684 (≈ 12 736) |
+| Paquets émis distincts reçus | - | 99 949 (88,9 %) | 98 110 (90,3 %) |
+| Symboles complets (8/8) | - | 11 512 (87,3 % des émis) | 10 004 (78,6 %) |
 | dont reçus avant le décodage de leur bloc (« uniques ») | 9 973 | 10 350 | 9 413 |
 | Chunks vérifiés | 7 | 7,0 | 4,0 |
-| **Temps verrouillé seul (≥ 5,39 s)** : paquets émis / reçus | — | 108 180 / 99 753 (92,2 %) | 108 180 / 97 920 (90,5 %) |
-| idem : symboles émis / complets 8/8 | — | 12 674 / 11 494 (**90,7 %**) | 12 674 / 9 997 (**78,9 %**) |
-| Contre-factuel « 8 fragments perdus indépendamment » (taux reçu)⁸ **[RAISONNEMENT]** | — | 0,922⁸ = **52,3 %** | 0,905⁸ = 45,1 % |
+| **Temps verrouillé seul (≥ 5,39 s)** : paquets émis / reçus | - | 108 180 / 99 753 (92,2 %) | 108 180 / 97 920 (90,5 %) |
+| idem : symboles émis / complets 8/8 | - | 12 674 / 11 494 (**90,7 %**) | 12 674 / 9 997 (**78,9 %**) |
+| Contre-factuel « 8 fragments perdus indépendamment » (taux reçu)⁸ **[RAISONNEMENT]** | - | 0,922⁸ = **52,3 %** | 0,905⁸ = 45,1 % |
 
 Lecture : 168 053 captures pour ≈ 99 950 paquets distincts reçus : le compteur « symboles
 bruts » du rapport d'essai (captures ÷ 8) compte chaque paquet ≈ 1,7 fois. L'écart entre
 13 179 symboles émis et 9 973 utiles se répartit en paquets émis non reçus (11,1 % des paquets
-émis, dont 3,6 points avant le premier verrouillage à 5,4 s — pertes totales, parfaitement
-corrélées — et 7,5 points pendant le temps verrouillé, groupés par état) et ≈ 1 160 symboles
+émis, dont 3,6 points avant le premier verrouillage à 5,4 s, pertes totales, parfaitement
+corrélées, et 7,5 points pendant le temps verrouillé, groupés par état) et ≈ 1 160 symboles
 complets (≈ 10 %) arrivés alors que leur bloc était déjà décodé (fin de visite inutile,
 R = K/4) **[SIMULATION]**.
 
@@ -354,7 +354,7 @@ une grille réduite (`python tools/study/fragments_sim.py tailgrid --C 128 --see
 | iid 5 % | 2 894 / 233 | 3 439 / 381 | 2 183 / 264 | 2 424 / 293 | **1 939** / 234 | 1 961 / 243 | 970 / 117 | 1 704 / 37 | 1 137 / 5 |
 | iid 10 % | 2 910 / 216 | 3 478 / 280 | 3 237 / 257 | 2 426 / 293 | **1 940** / 234 | 1 961 / 243 | 970 / 117 | 2 251 / 40 | 1 222 / 7 |
 | essai 2 en boucle (S), point calibré | 3 841 / **1 134** | 3 428 / 1 073 | 3 290 / 423 | 3 671 / 576 | 3 837 / 1 515 | 4 887 / 2 165 | 1 779 / 625 | **1 437 / 19** | 1 345 / 3 |
-| idem, plage sur la grille | 3 823–3 841 / 1 082–1 258 | 3 283–3 425 / 1 024–1 164 | 3 287–3 290 / 309–432 | 3 665–3 671 / 559–637 | 3 825–3 840 / 1 361–1 640 | 4 739–4 890 / 2 031–2 245 | — | **1 433–1 445 / 14–25** | 1 340–1 345 / 2–9 |
+| idem, plage sur la grille | 3 823–3 841 / 1 082–1 258 | 3 283–3 425 / 1 024–1 164 | 3 287–3 290 / 309–432 | 3 665–3 671 / 559–637 | 3 825–3 840 / 1 361–1 640 | 4 739–4 890 / 2 031–2 245 | - | **1 433–1 445 / 14–25** | 1 340–1 345 / 2–9 |
 
 La queue du carrousel P0 croît avec C (DOSSIER §7.2) : 16 à 107 s pour 16 chunks, 1 082 à
 1 258 s pour 128 dans les conditions de l'essai rejouées en boucle (extrapolation) ; aucune
@@ -378,8 +378,8 @@ le **bloc 7** :
 |---|---|---|
 | H | 94 → 124 s | arrêt forcé à 91,9 s, caméra aveugle jusqu'au premier verrouillage de la trace 2 (≈ 102,9 s), puis téléphone en mouvement (≈ 34 % d'échecs par capture) : visite incomplète |
 | D | 339 → 369 s | bloc décodé à 352 s simulé (réel : 363,8 s ; taux d'échec par capture de H entre 18 et 67 % par seconde de 335 à 347 s, événements `pause`/`resume` à 345,8 et 347,0 s) |
-| B | 430 s | — |
-| V | 461 s | — |
+| B | 430 s | - |
+| V | 461 s | - |
 
 Entre 124 s et 339 s, aucune voie n'émettait le bloc 7 : la queue est l'attente de la
 **revisite**, fixée par l'ordre du carrousel. Ce mécanisme ne dépend pas des fragments.
@@ -499,7 +499,7 @@ négligeable ; à 300 ko/s (≈ 1,1 bloc/s) ≈ 2 % d'un cœur.
 
 | Option | Rendement (iid p) | Surcoût fixe | Format | RAM / disque RX | Complexité | Oracles / P0 |
 |---|---|---|---|---|---|---|
-| a V1 sans report | (1−p)⁸ par émission | 0 | V1 | — | — (borne basse) | conforme |
+| a V1 sans report | (1−p)⁸ par émission | 0 | V1 | - | - (borne basse) | conforme |
 | **b V1 actuel** | (1−p)⁸, sources cumulées | 0 | V1 | fragments persistés ≤ 4·K/bloc, ≤ 1/4 du plafond | en place | conforme (profil de référence) |
 | h R = K/2 | idem, 1,5·K/visite | +20 % de paquets par visite | V1 inchangé ; ordre ≠ ordre P0 normatif (R = ⌈K/4⌉) → politique expérimentale R1 | aucun | faible (ordonnanceur) | P0 reste disponible |
 | c XOR 9/8 | P(≥8/9) | +12,5 % | `frag = 8` refusé par V1 → nouvelle version de paquet + signal manifeste | masque de fragments 9 bits (format d'enregistrement) | moyenne | nouveaux vecteurs, ADR |
@@ -531,7 +531,7 @@ SHA-256 avant publication).
    queue à partir de 93,8 % (rejeu, plages sur la grille de calage : total 341–354 s → 159–165 s,
    queue 16–107 s → 0–1 s ; 32 Mio en boucle : 3 823–3 841 s → 1 433–1 445 s, queue
    1 082–1 258 s → 14–25 s) **[SIMULATION, une seule réalisation de l'essai rejouée]**. Conserver `P0Carousel` comme référence ; `fragments_sim.py`
-   peut servir de banc de non-régression (option `bi`) — l'implémentation entrelacée réelle doit
+   peut servir de banc de non-régression (option `bi`) : l'implémentation entrelacée réelle doit
    y être reproduite avant comparaison (ici : variante naïve).
 3. **Instrumenter la mesure qui manque** (lot récepteur/trace, fichiers `crates/ffi/src/session/
    trace.rs` et `telemetry.rs`, en cours de modification par un autre lot) : en trace opt-in, par

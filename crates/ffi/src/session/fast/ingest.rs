@@ -895,7 +895,7 @@ impl IngestCore {
 
     // ------------------------------------------------------------------ instantané
 
-    /// Instantané (sections statiques — réglages, topologie, épinglage — si `full`).
+    /// Instantané (sections statiques (réglages, topologie, épinglage) si `full`).
     pub fn snapshot(&self, now_ms: u64, sh: &Shared, full: bool) -> FastSnapshot {
         let rx = self.ingest.receiver();
         let p = rx.snapshot();

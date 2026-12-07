@@ -40,7 +40,7 @@ rafale. Les motifs `soir_t6` sont rejoués à 19,958 états/s, les autres à 14,
 
 | Fichier | Contenu | Étiquette |
 |---|---|---|
-| `seuils_m6.py` | script : seuil de pertes indépendantes couvert par ε en UN passage, réglages S, R, T (m = 3, 4, 6), ε = 6 et 10 %, p = 1 à 6 %, 30 graines (1000 à 1029), modèle de comptage, 30 Mio, W = 128, `--max-tours 1` ; `--recalcule-d5` recalcule seulement la colonne CALCUL | — |
+| `seuils_m6.py` | script : seuil de pertes indépendantes couvert par ε en UN passage, réglages S, R, T (m = 3, 4, 6), ε = 6 et 10 %, p = 1 à 6 %, 30 graines (1000 à 1029), modèle de comptage, 30 Mio, W = 128, `--max-tours 1` ; `--recalcule-d5` recalcule seulement la colonne CALCUL | - |
 | `seuils_m6.csv` | `code,m,epsilon,pertes_p,tirages,reussites_un_passage,etats_median,epsilon_d5_3sigma` (règle D5 à 3 σ, même formule que `campagne.py`) | SIMULATION + CALCUL |
 
 Lecture des « tirages » sur motif réel : les 30 (ou 10) tirages d'un motif sont 30 DÉCALAGES

@@ -45,7 +45,7 @@
 //!   CRT Windows peut changer une itération sans changer le décodage) ;
 //! - `empreinte_etats` : SHA-256 des lignes « compteur,époque,blocs,décodés, non
 //!   convergents,CRC faux,effacés,en-tête rejeté,itérations moyennes (2 décimales),
-//!   itérations max » — recalculable depuis le `etats.csv` de `fast-decode` (commande `compare`).
+//!   itérations max » : recalculable depuis le `etats.csv` de `fast-decode` (commande `compare`).
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Barrier};

@@ -49,5 +49,5 @@
   "côté coupé connu seulement si l'écran est verrouillé sur 3 marqueurs (frames.csv : markers = 0 pour « écran non localisé » ; recalage rejeté : masque avec un faux marqueur, lequel inconnu)"
  ],
  "verdict": "bon",
- "consigne": "bon — échelle 1,030 en 3840×2160 (cible 1,00 à 1,05), 32/32 images verrouillées : ne touchez plus le téléphone"
+ "consigne": "bon - échelle 1,030 en 3840×2160 (cible 1,00 à 1,05), 32/32 images verrouillées : ne touchez plus le téléphone"
 }

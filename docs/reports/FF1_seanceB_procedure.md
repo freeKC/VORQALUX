@@ -1,4 +1,4 @@
-# Séance B — premier transfert de fichier FF1 filmé (procédure)
+# Séance B : premier transfert de fichier FF1 filmé (procédure)
 
 Date : 2026-12-04 (révisée après la relecture adverse des lots L4 à L6, puis réécrite le même jour
 pour l'outillage du labo : une commande par rafale ; voir la dernière section).
@@ -179,10 +179,10 @@ dépend du décodage d'une rafale précédente.
 
 | Rafale | Étape | Statut | Fichier | Variante du plan (options de l'émetteur) | États nécessaires sans perte (CALCUL) | Attendu (SIMULATION, pas une mesure) |
 |---|---|---|---|---|---|---|
-| 1 — R, tenue 8 (défaut du produit) | `F-r1` | principale | `f24m.bin` | `--code 1 --hold 8` | ≈ 375 (25,1 s) | ≈ 976 Kio/s utiles |
-| 2 — T, tenue 8 (« 1 Mio/s ») | `F-r2` | **principale, critère de réussite** | `f30m.bin` | `--code 3 --hold 8` | ≈ 352 (23,6 s) | ≈ 1 300 Kio/s |
-| 3 — T, tenue 6 (EXPÉRIMENTAL) | `F-r3` | facultative, après déchargement | `f30m.bin` | `--code 3 --hold 6` | ≈ 352 (17,6 s à 19,96 états/s) | ≈ 1 600 à 1 740 |
-| 4 — code expérimental 4 (3/4) | `F-r4` | facultative, après déchargement | `f30m.bin` | `--code 4 --hold 8 --experimental-codes` | ≈ 312 (20,9 s) | non simulé à cette taille |
+| 1 : R, tenue 8 (défaut du produit) | `F-r1` | principale | `f24m.bin` | `--code 1 --hold 8` | ≈ 375 (25,1 s) | ≈ 976 Kio/s utiles |
+| 2 : T, tenue 8 (« 1 Mio/s ») | `F-r2` | **principale, critère de réussite** | `f30m.bin` | `--code 3 --hold 8` | ≈ 352 (23,6 s) | ≈ 1 300 Kio/s |
+| 3 : T, tenue 6 (EXPÉRIMENTAL) | `F-r3` | facultative, après déchargement | `f30m.bin` | `--code 3 --hold 6` | ≈ 352 (17,6 s à 19,96 états/s) | ≈ 1 600 à 1 740 |
+| 4 : code expérimental 4 (3/4) | `F-r4` | facultative, après déchargement | `f30m.bin` | `--code 4 --hold 8 --experimental-codes` | ≈ 312 (20,9 s) | non simulé à cette taille |
 
 La rafale 3 fournit ≈ 600 états en tenue 6, au-delà des ≥ 500 exigés par la décision 3 avant
 d'adopter la tenue 6, **pour le seul code affiché (3)** : le rejeu coset couvrait tous les codes,
@@ -231,7 +231,7 @@ PROCEDURE.md` « Séance B ») :
    entre états > 100 ms comptés ; aussi le nombre et la part d'états prolongés PENDANT la rafale et
    la cadence d'états mesurée. Verdicts : COUVERT ; PARTIEL (≤ 5 % de la rafale en cause : ALERTE) ;
    NON COUVERT (code 23) ; INDÉTERMINÉ (journal hors écran, sans ligne `state`, lignes perdues,
-   horloges non reliées) — jamais « couvert » sans lignes `state` qui le prouvent ; INDÉTERMINÉ
+   horloges non reliées) : jamais « couvert » sans lignes `state` qui le prouvent ; INDÉTERMINÉ
    avec un `vorqalux-tx` sorti seul en erreur : code 23 aussi, consigné dans `tx_check.json`
    (`a_refaire`, `verdict_lab_run`) et classé **ÉCHEC** par `check_run.py` au `--finish` (ni
    déchargement ni suppression locale : le statut de l'étape ne contredit plus le code 23) ;
@@ -461,7 +461,7 @@ la référence ou sortent de l'émission journalisée : tableaux écrits SANS eu
 à expliquer avant tout usage). Lire `<étape>/diag/summary.txt` : erreur dure et carte par zones,
 pilotes, observations « plus proches d'un état voisin » et « d'identité douteuse », puis le
 tableau des codes : le rendement le plus élevé sans perte sur cette rafale, ses pertes, et son NET
-par `net_rates.py`. Statut : **REJEU en coset référencé**, comme les rejeux du labo — pas un
+par `net_rates.py`. Statut : **REJEU en coset référencé**, comme les rejeux du labo ; pas un
 transfert ; seule la SHA-256 de `fast-decode` établit un transfert. Validé en SIMULATION
 seulement (caméra identité et caméra synthétique : rejeu = produit bloc à bloc ; pertes prédites
 pour un autre code à ≤ 2,3 points des pertes mesurées sur une vraie rafale à ce code) ; NOT RUN

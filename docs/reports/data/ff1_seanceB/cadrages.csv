@@ -1,8 +1,8 @@
 heure,echelle_3840x2160,verdict_outil,images_verrouillees,marqueurs_vus_hg_hd_bd_bg,distance_supposee_cm,consigne,source
 11:47:37,0.9464,trop loin,32/32,32/32/32/32,28.0,"rapprochez le téléphone de l'écran d'environ 2 cm (échelle 0,946 < cible 1,00 à 1,05 en 3840×2160 ; ESTIMATION : distance actuelle supposée 28 cm)",cadrages/114737/cadrage.json
 11:51:50,1.0692,trop près,32/32,32/32/32/32,26.0,"éloignez le téléphone de l'écran d'environ 1 cm (échelle 1,069 > cible 1,00 à 1,05 en 3840×2160 ; ESTIMATION : distance actuelle supposée 26 cm)",cadrages/115150/cadrage.json
-11:54:08,1.0298,bon,32/32,32/32/32/32,27.0,"bon — échelle 1,030 en 3840×2160 (cible 1,00 à 1,05), 32/32 images verrouillées : ne touchez plus le téléphone",cadrages/115408/cadrage.json
-14:28:09,,non localisé,0/32,0/0/0/0,27.0,"écran non localisé sur 32 image(s) sur 32 : au moins deux marqueurs hors de l'image ou masqués (vqlab ne dit pas lesquels) — éloignez un peu le téléphone et recentrez l'écran dans l'aperçu, puis relancez --cadrage",cadrages/142809/cadrage.json
+11:54:08,1.0298,bon,32/32,32/32/32/32,27.0,"bon - échelle 1,030 en 3840×2160 (cible 1,00 à 1,05), 32/32 images verrouillées : ne touchez plus le téléphone",cadrages/115408/cadrage.json
+14:28:09,,non localisé,0/32,0/0/0/0,27.0,"écran non localisé sur 32 image(s) sur 32 : au moins deux marqueurs hors de l'image ou masqués (vqlab ne dit pas lesquels) - éloignez un peu le téléphone et recentrez l'écran dans l'aperçu, puis relancez --cadrage",cadrages/142809/cadrage.json
 14:29:22,0.8996,trop loin,32/32,32/32/19/32,30.0,"rapprochez le téléphone de l'écran d'environ 3,5 cm (échelle 0,900 < cible 1,00 à 1,05 en 3840×2160 ; ESTIMATION : distance actuelle supposée 30 cm)",cadrages/142922/cadrage.json
 14:30:54,0.9642,trop loin,32/32,32/32/32/32,27.0,"rapprochez le téléphone de l'écran d'environ 1,5 cm (échelle 0,964 < cible 1,00 à 1,05 en 3840×2160 ; ESTIMATION : distance actuelle supposée 27 cm)",cadrages/143054/cadrage.json
-15:01:54,1.0306,bon,32/32,32/32/32/32,26.0,"bon — échelle 1,031 en 3840×2160 (cible 1,00 à 1,05), 32/32 images verrouillées : ne touchez plus le téléphone",cadrages/150154/cadrage.json
+15:01:54,1.0306,bon,32/32,32/32/32/32,26.0,"bon - échelle 1,031 en 3840×2160 (cible 1,00 à 1,05), 32/32 images verrouillées : ne touchez plus le téléphone",cadrages/150154/cadrage.json

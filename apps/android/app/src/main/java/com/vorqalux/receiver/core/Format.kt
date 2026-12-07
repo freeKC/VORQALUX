@@ -7,7 +7,7 @@ import kotlin.math.roundToLong
 /**
  * Mise en forme des grandeurs affichées (unités explicites, virgule décimale française).
  * Unités binaires : 1 Kio = 1024 o, 1 Mio = 1024 Kio, 1 Gio = 1024 Mio (DOSSIER §11).
- * Une valeur inconnue (`null`) s'affiche « — », jamais 0.
+ * Une valeur inconnue (`null`) s'affiche `Format.UNKNOWN` (tiret long), jamais 0.
  */
 object Format {
     const val UNKNOWN = "—"
@@ -50,7 +50,7 @@ object Format {
         return (if (n < 0) "-" else "") + s + (unit?.let { " $it" } ?: "")
     }
 
-    /** Débit en octets par seconde : « 12,3 Kio/s » ; inconnu « — ». */
+    /** Débit en octets par seconde : « 12,3 Kio/s » ; inconnu : `Format.UNKNOWN`. */
     fun rate(bytesPerSecond: Double?): String {
         if (bytesPerSecond == null || bytesPerSecond.isNaN() || bytesPerSecond.isInfinite()) return UNKNOWN
         if (bytesPerSecond < 1024.0) return "${decimal(bytesPerSecond, 0)} o/s"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lot « étude fragments » — SIMULATION au niveau paquet du carrousel P0 et des options de
+"""Lot « étude fragments » - SIMULATION au niveau paquet du carrousel P0 et des options de
 protection des fragments V1 (docs/reports/M4_etude_fragments.md).
 
 Tout ce que produit ce script est de la SIMULATION. Seules les entrées « trace » viennent de
@@ -36,9 +36,9 @@ Options (une « émission de symbole » = P paquets consécutifs de la voie) :
 Pour c, d1, d2, e, f4 les fragments/symboles sources sont cumulés entre visites comme en b.
 
 Modèles de pertes :
-  iid:p    — chaque paquet émis perdu indépendamment avec la probabilité p ;
-  state:p  — chaque ÉTAT d'une voie (18 paquets) perdu avec la probabilité p (pertes groupées) ;
-  trace:I / trace:S — rejeu des taux d'échec PAR CAPTURE mesurés seconde par seconde et par voie
+  iid:p    - chaque paquet émis perdu indépendamment avec la probabilité p ;
+  state:p  - chaque ÉTAT d'une voie (18 paquets) perdu avec la probabilité p (pertes groupées) ;
+  trace:I / trace:S - rejeu des taux d'échec PAR CAPTURE mesurés seconde par seconde et par voie
            (trace_profile.json), avec une caméra à 30 i/s, pose 20 ms, décalage de 1,6 ms par
            rangée de tuiles (obturateur roulant) ; une émission est reçue si au moins une capture
            la décode ; I = échecs indépendants par tuile et par capture ; S = échecs
@@ -199,7 +199,7 @@ def build_timeline(profile, horizon, loop_from):
     return frames[:H], att, fail
 
 
-CAPTURE_LOG = []   # (voie, instants des captures réussies) — mode funnel uniquement
+CAPTURE_LOG = []   # (voie, instants des captures réussies) - mode funnel uniquement
 LOG_CAPTURES = False
 
 
@@ -521,7 +521,7 @@ def calibrate(args):
           f"{real_ver_times[14]:.0f} s et {real_ver_times[15]:.0f} s (horloge trace 1)")
     for m in ("trace:I", "trace:S"):
         best = sorted([o for o in out if o["loss"] == m], key=lambda o: o["rms_unique"] + 20 * o["rms_chunk_times"])
-        print(f"\nModèle {m} — meilleurs t0 (écart quadratique moyen sur la courbe des symboles uniques et sur les instants des 16 chunks) :")
+        print(f"\nModèle {m} - meilleurs t0 (écart quadratique moyen sur la courbe des symboles uniques et sur les instants des 16 chunks) :")
         for o in best[:5]:
             print(f"  t0 = {o['t0']:+.0f} s : RMS uniques {o['rms_unique']:.0f}, RMS instants chunks {o['rms_chunk_times']:.1f} s, "
                   f"uniques à l'arrêt {o['unique_at_stop']:.0f}, 15/16 à {o['t15']:.0f} s, 16/16 à {o['t16']:.0f} s")
@@ -574,7 +574,7 @@ def campaign(args):
     json.dump({"rq_fail": RQ_FAIL, "rows": rows, "runs": res}, open(fn, "w"), indent=1)
     print(f"{len(tasks)} exécutions en {time.time() - t_start:.0f} s ; échecs RaptorQ utilisés {RQ_FAIL}")
     for C in sorted({r['C'] for r in rows}):
-        print(f"\n=== C = {C} ({C * CHUNK // 1048576} Mio), {args.seeds} graines — SIMULATION ===")
+        print(f"\n=== C = {C} ({C * CHUNK // 1048576} Mio), {args.seeds} graines - SIMULATION ===")
         for loss in losses:
             print(f"-- pertes {loss}")
             for r in [x for x in rows if x["C"] == C and x["loss"] == loss]:
@@ -635,7 +635,7 @@ def funnel(args):
             sym_emitted = emitted * (MAN_PERIOD - 1) / MAN_PERIOD / 8
             rows.append((model, caps, emitted, got, full_emis, distinct, useful, sym_emitted, int((dec <= stop).sum()),
                          emitted_locked, got_locked, full_locked, sym_locked))
-    print("Trace 1 jusqu'à l'arrêt forcé (91,9 s) — SIMULATION calibrée vs RÉEL")
+    print("Trace 1 jusqu'à l'arrêt forcé (91,9 s) - SIMULATION calibrée vs RÉEL")
     print("RÉEL : captures valides 168 053 ; symboles uniques 9 973 ; chunks vérifiés 7")
     for model in ("S", "I"):
         a = np.array([r[1:] for r in rows if r[0] == model], dtype=float).mean(axis=0)
@@ -708,7 +708,7 @@ def tailgrid(args):
     name = "tailgrid.json" if C == 16 else f"tailgrid_c{C}.json"
     json.dump({"C": C, "offsets": offsets, "t0s": t0s, "seeds": args.seeds, "rows": rows},
               open(os.path.join(OUT, name), "w"), indent=1)
-    print(f"{len(tasks)} exécutions en {time.time() - t_start:.0f} s — SIMULATION, essai 2 rejoué (modèle S), C = {C}")
+    print(f"{len(tasks)} exécutions en {time.time() - t_start:.0f} s - SIMULATION, essai 2 rejoué (modèle S), C = {C}")
     print(f"Grille : décalage de la trace 2 {offsets} s × t0 {t0s} s ; {args.seeds} graines par point (médiane)")
     print("Plage sur la grille des médianes par point : queue 93,75 %→100 % | temps total")
     order = {k: i for i, k in enumerate(OPTIONS)}

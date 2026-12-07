@@ -1,4 +1,4 @@
-//! **EXPÉRIMENTAL** — segmentation par contenu FastCDC pour le catalogue D1
+//! **EXPÉRIMENTAL** : segmentation par contenu FastCDC pour le catalogue D1
 //! (RECHERCHE_V3 §3.2 et §7, branche R9 PHOTON-DELTA).
 //!
 //! Ce module ne participe pas au format V1 : les records V1 restent en chunks fixes de

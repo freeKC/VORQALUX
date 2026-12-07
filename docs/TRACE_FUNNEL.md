@@ -39,7 +39,7 @@ mesure physique ; la nature de chaque chiffre accompagne le chiffre.
 Colonne « par » : `rx` = rempli par `Funnel::from_counters` / `from_progress` à partir du
 compteur source ; `appelant` = `null` tant que l'appelant (FFI Android, CLI) ne l'a pas rempli.
 
-### 2.1 Étage 0 — capture et PHY (`appelant`, via `Funnel::set_phy(&PhyCounters)`)
+### 2.1 Étage 0 : capture et PHY (`appelant`, via `Funnel::set_phy(&PhyCounters)`)
 
 | Champ JSON | Définition | Source conseillée (FFI, `Telemetry`) |
 |---|---|---|
@@ -54,7 +54,7 @@ compteur source ; `appelant` = `null` tant que l'appelant (FFI Android, CLI) ne 
 | `phy_rs_corrected_bytes` | octets corrigés par RS sur les paquets valides | `Σ lanes[].rs_corrected_bytes` |
 | `phy_packets_dropped` | paquets valides jamais remis au récepteur | `packets_backlog_dropped` (+ troncature à `MAX_PACKETS_PER_FRAME` si elle devient possible) |
 
-### 2.2 Étage 1 — paquets remis au récepteur
+### 2.2 Étage 1 : paquets remis au récepteur
 
 | Champ JSON | Par | Définition (compteur source) |
 |---|---|---|
@@ -70,7 +70,7 @@ compteur source ; `appelant` = `null` tant que l'appelant (FFI Android, CLI) ne 
 Attention : `LaneRx::manifest_packets` de la FFI ne compte que le paquet qui **complète** un
 manifeste ; il ne remplit pas `packets_manifest`.
 
-### 2.3 Étage 2 — fragments V1 (données **et** manifeste)
+### 2.3 Étage 2 : fragments V1 (données **et** manifeste)
 
 | Champ JSON | Par | Définition (compteur source) |
 |---|---|---|
@@ -87,7 +87,7 @@ Doublon : le récepteur **ne peut pas distinguer** une recapture du même état 
 image tenue, images successives) d'une réémission du même fragment par l'émetteur (cycle
 suivant, manifeste répété tous les 16 slots) : les deux sont des `fragments_duplicate`.
 
-### 2.4 Étage 3 — symboles complets
+### 2.4 Étage 3 : symboles complets
 
 | Champ JSON | Par | Définition (compteur source) |
 |---|---|---|
@@ -103,7 +103,7 @@ suivant, manifeste répété tous les 16 slots) : les deux sont des `fragments_d
 | `symbols_dropped_collision` | rx | jeté : collision de tag, paquets et symboles confondus (`symbols_dropped_collision`) |
 | `symbols_invalid_block` | rx | bloc hors de 0..C, paquets et symboles confondus (`symbols_invalid_block`) |
 | `symbols_completed_from_persisted` | rx | symboles complétés grâce à des fragments persistés (`symbols_completed_from_persisted`) |
-| `symbols_restored` | — | symboles relus du disque : **non disponible** (`null`) ; voir `store_records_recovered` |
+| `symbols_restored` | - | symboles relus du disque : **non disponible** (`null`) ; voir `store_records_recovered` |
 | `store_records_recovered` | rx | enregistrements relus des segments à la reprise, **symboles et fragments mêlés** (`segment_records_recovered`) |
 | `prebuffer_buffered` | rx | symboles gardés avant manifeste confirmé (`prebuffer_buffered`) |
 | `prebuffer_duplicates` | rx | doublons dans ce tampon (`prebuffer_duplicates`) |
@@ -118,7 +118,7 @@ suivant, manifeste répété tous les 16 slots) : les deux sont des `fragments_d
 | `manifests_valid`, `manifests_repeated`, `manifests_rejected` | rx | mêmes noms |
 | `sessions_created`, `sessions_resumed` | rx | mêmes noms |
 
-### 2.6 Étage 4 — décodage et preuve
+### 2.6 Étage 4 : décodage et preuve
 
 | Champ JSON | Par | Définition (compteur source) |
 |---|---|---|
@@ -132,7 +132,7 @@ suivant, manifeste répété tous les 16 slots) : les deux sont des `fragments_d
 | `chunks_revoked` | rx | chunks révoqués (revérification) (`chunks_revoked`) |
 | `chunks_verified` | rx | **niveau** : chunks VERIFIED de la session active (`Progress::chunks.verified`) |
 
-### 2.7 Étage 5 — octets vérifiés (niveaux de la session active)
+### 2.7 Étage 5 : octets vérifiés (niveaux de la session active)
 
 | Champ JSON | Par | Définition |
 |---|---|---|
@@ -380,7 +380,7 @@ Ajouts de `vorqalux-tx` (débits côté émetteur uniquement, calculés sur `act
 | `brut_affiche_octet_s` | `totals.codeword_bytes / active_s` |
 | `charge_utile_emise_octet_s` | `totals.payload_bytes / active_s` |
 | `donnees_emises_octet_s` | `totals.packets_data × fragment_payload_bytes / active_s` |
-| `source_emise_octet_s` | `totals.fragments_source × fragment_payload_bytes / active_s` — **émissions** |
+| `source_emise_octet_s` | `totals.fragments_source × fragment_payload_bytes / active_s` : **émissions** |
 | `symbols_source_distinct` | symboles sources **distincts** (bloc, ESI < K) dont le dernier fragment a été émis au moins une fois, toutes voies |
 | `source_distincte_emise_octet_s` | `symbols_source_distinct × symbol_bytes / active_s` |
 | `logical_presentations` | présentations logiques neuves effectivement présentées |
@@ -816,7 +816,7 @@ sont abrégés par la clé `"…"`.
 
 - `cargo test -p vq-rx` (dont `tests/funnel.rs` : invariants I1 à I10 sur une session à pertes et
   recaptures, reprise, éviction d'assemblage, débits chiffrés à la main, durée nulle ou non finie,
-  JSON aller-retour et lecture tolérante) — simulation logique ;
+  JSON aller-retour et lecture tolérante) : simulation logique ;
 - `cargo fmt -p vq-rx -- --check`, `cargo clippy -p vq-rx --all-targets -- -D warnings`.
 - `cargo test -p vorqalux` : `tests/analyze_trace.rs` (traces de `sim` et `logical`, essai 2
   matériel, entrées corrompues), `tests/txlog_fixture.rs` (journal réel de

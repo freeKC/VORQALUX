@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lot « étude fragments » — rendements analytiques (pertes INDÉPENDANTES par paquet émis).
+"""Lot « étude fragments » - rendements analytiques (pertes INDÉPENDANTES par paquet émis).
 
 Pour chaque option : probabilité qu'une émission de symbole soit utilisable, efficacité par
 paquet émis (symboles utilisables × charge utile / paquets), et seuil p* au-delà duquel une
@@ -61,7 +61,7 @@ def main():
             eff = y * payload / (P * 32)
             row.append(f"{y:6.3f} / eff {eff:5.3f}")
         print(f"{100*p:5.1f}% | " + " | ".join(f"{r:>22}" for r in row))
-    print("\nSeuil p* : rendement symbole = 0,8 (= K/(K+R), R = K/4) — au-delà, un bloc exige en moyenne")
+    print("\nSeuil p* : rendement symbole = 0,8 (= K/(K+R), R = K/4) - au-delà, un bloc exige en moyenne")
     print("plus d'une visite du carrousel P0 (attente d'un autre passage : jusqu'à un cycle de voie).")
     for i, n in enumerate(names):
         lo, hi = 0.0, 0.6

@@ -1,4 +1,4 @@
-# VORQALUX — Architecture du monorepo
+# VORQALUX : Architecture du monorepo
 
 Ce document fixe les décisions d'implémentation et les **contrats d'interface entre crates**.
 Les spécifications normatives restent dans le kit à la racine (`DOSSIER.md`, `RECHERCHE_V2.md`,

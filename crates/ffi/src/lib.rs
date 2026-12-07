@@ -1,4 +1,4 @@
-//! `vq-ffi` — pont JNI Android du récepteur VORQALUX.
+//! `vq-ffi` : pont JNI Android du récepteur VORQALUX.
 //!
 //! Deux couches :
 //!

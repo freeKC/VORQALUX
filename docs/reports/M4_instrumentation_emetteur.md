@@ -1,4 +1,4 @@
-# M4 — Instrumentation de l'émetteur : ce qui est réellement affiché
+# M4, instrumentation de l'émetteur : ce qui est réellement affiché
 
 Date : 2026-12-02. Contrat : `docs/TRACE_FUNNEL.md` §6.2 (objet `emission`, journal par
 présentation). Nature des chiffres de ce rapport : **tests unitaires** et **simulation, sans
@@ -326,11 +326,11 @@ par période.
 
 | Commande | Résultat | Nature |
 |---|---|---|
-| `cargo fmt -p vq-sched -p vorqalux-tx -- --check` | propre | — |
-| `cargo clippy -p vq-sched -p vorqalux-tx --all-targets -- -D warnings` | aucun avertissement | — |
+| `cargo fmt -p vq-sched -p vorqalux-tx -- --check` | propre | - |
+| `cargo clippy -p vq-sched -p vorqalux-tx --all-targets -- -D warnings` | aucun avertissement | - |
 | `cargo test -p vq-sched` | 71 réussis, 1 ignoré (existant) ; avant §9 : 69 | unitaire, simulation logique |
 | `cargo test -p vorqalux-tx` | 35 unitaires + 10 CLI réussis, 1 ignoré (plein écran, existant) ; avant §9 : 30 + 8 | unitaire, simulation sans écran |
-| `cargo build --release -p vorqalux-tx` | compile | — |
+| `cargo build --release -p vorqalux-tx` | compile | - |
 | `vorqalux-tx simulate …` (§6) | bilans et journaux produits | simulation, sans écran |
 
 Tests ajoutés côté application : `emission::tests` (horloge simulée à 120 Hz avec

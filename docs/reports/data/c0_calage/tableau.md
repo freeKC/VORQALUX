@@ -8,13 +8,13 @@ Récepteurs = modes de capture du même appareil, en séquence ; ils diffèrent 
 
 | étape | début | capture | i/s | images | perdues | contrôle | émetteur | états prolongés (rafale) | écran | mise au point (dpt) | thermique fin | rapatriement (Mio/s) | déchargement (Mio/s) | fast-decode |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| A-reglage-cadrage-180110 | 18:01:10 | 1920×1080 | 30 | 32 | 0 | ALERTE | COUVERT | — | 0 | 2,404 | NONE | 9,0 | 3,6 | — |
-| A-m1 | 18:01:55 | 3840×2160 | 30 | 374 | 0 | ALERTE | COUVERT | — | 0 | 3,368 | NONE | 13,6 | 3,1 | — |
-| A-m5 | 18:02:32 | 2560×1440 | 30 | 374 | 0 | ALERTE | COUVERT | — | 0 | 3,328 | NONE | 20,3 | 3,7 | — |
-| A-m3 | 18:03:09 | 1920×1080 | 30 | 374 | 0 | ALERTE | COUVERT | — | 0 | 3,423 | NONE | 14,2 | 3,1 | — |
-| A-m6 | 18:03:46 | 1280×720 | 30 | 374 | 0 | ALERTE | COUVERT | — | 0 | 3,572 | NONE | 10,3 | 3,0 | — |
-| A-d3 | 18:04:23 | 1920×1080 | 30 | 386 | 0 | ALERTE | COUVERT | — | 0 | 3,382 | NONE | 20,6 | 3,4 | — |
-| A-d6 | 18:05:01 | 1280×720 | 30 | 386 | 0 | ALERTE | COUVERT | — | 0 | 3,319 | NONE | 15,2 | 3,5 | — |
+| A-reglage-cadrage-180110 | 18:01:10 | 1920×1080 | 30 | 32 | 0 | ALERTE | COUVERT | - | 0 | 2,404 | NONE | 9,0 | 3,6 | - |
+| A-m1 | 18:01:55 | 3840×2160 | 30 | 374 | 0 | ALERTE | COUVERT | - | 0 | 3,368 | NONE | 13,6 | 3,1 | - |
+| A-m5 | 18:02:32 | 2560×1440 | 30 | 374 | 0 | ALERTE | COUVERT | - | 0 | 3,328 | NONE | 20,3 | 3,7 | - |
+| A-m3 | 18:03:09 | 1920×1080 | 30 | 374 | 0 | ALERTE | COUVERT | - | 0 | 3,423 | NONE | 14,2 | 3,1 | - |
+| A-m6 | 18:03:46 | 1280×720 | 30 | 374 | 0 | ALERTE | COUVERT | - | 0 | 3,572 | NONE | 10,3 | 3,0 | - |
+| A-d3 | 18:04:23 | 1920×1080 | 30 | 386 | 0 | ALERTE | COUVERT | - | 0 | 3,382 | NONE | 20,6 | 3,4 | - |
+| A-d6 | 18:05:01 | 1280×720 | 30 | 386 | 0 | ALERTE | COUVERT | - | 0 | 3,319 | NONE | 15,2 | 3,5 | - |
 | F-r6 | 18:34:38 | 3840×2160 | 30 | 932 | 0 | OK | COUVERT | 0 / 621 | 0 | 3,748 | NONE | 19,2 | 3,1 | PASS |
 | F-t3 | 18:54:50 | 1920×1080 | 30 | 932 | 0 | OK | COUVERT | 4 / 621 | 0 | 3,065 | LIGHT | 16,1 | 3,4 | PASS |
 | F-z3 | 18:55:41 | 1920×1080 | 30 | 932 | 0 | ALERTE | COUVERT | 6 / 466 | 0 | 3,183 | LIGHT | 13,9 | 3,5 | INCOMPLETE |
@@ -34,10 +34,10 @@ Copies des bruts sur E: hachées (pièce seance/copies_E.csv) : 10 / 10 identiqu
 | F-r6 | --neighbor-eq | PASS | 3 | 919 / 932 | 614 | 8 | 35577 / 36226 | 1,7915 | 3,0547 | 3,01 | 96 / 96 | 1 634,8 | 1 602,2 | 20,011 |
 | F-t3 | produit | PASS | 0 | 932 / 932 | 621 | 0 | 35966 / 36018 | 0,1444 | 0,1444 | 7,96 | 96 / 96 | 857,3 | 783,9 | 19,978 |
 | F-t3 | --neighbor-eq | PASS | 0 | 932 / 932 | 621 | 0 | 36018 / 36018 | 0,0000 | 0,0000 | 2,94 | 96 / 96 | 860,3 | 783,9 | 19,978 |
-| F-z3 | produit | INCOMPLETE | 0 | 932 / 932 | 466 | 0 | 27025 / 27028 | 0,0111 | 0,0111 | 8,28 | 0 / 96 | — | 588,0 | 14,984 |
-| F-z3 | --neighbor-eq | INCOMPLETE | 0 | 932 / 932 | 466 | 0 | 27028 / 27028 | 0,0000 | 0,0000 | 2,83 | 0 / 96 | — | 588,0 | 14,984 |
-| F-z3b | produit | INCOMPLETE | 0 | 1862 / 1862 | 466 | 0 | 27028 / 27028 | 0,0000 | 0,0000 | 7,55 | 0 / 96 | — | 588,3 | 14,992 |
-| F-z3b | --neighbor-eq | INCOMPLETE | 0 | 1862 / 1862 | 466 | 0 | 27028 / 27028 | 0,0000 | 0,0000 | 2,46 | 0 / 96 | — | 588,3 | 14,992 |
+| F-z3 | produit | INCOMPLETE | 0 | 932 / 932 | 466 | 0 | 27025 / 27028 | 0,0111 | 0,0111 | 8,28 | 0 / 96 | - | 588,0 | 14,984 |
+| F-z3 | --neighbor-eq | INCOMPLETE | 0 | 932 / 932 | 466 | 0 | 27028 / 27028 | 0,0000 | 0,0000 | 2,83 | 0 / 96 | - | 588,0 | 14,984 |
+| F-z3b | produit | INCOMPLETE | 0 | 1862 / 1862 | 466 | 0 | 27028 / 27028 | 0,0000 | 0,0000 | 7,55 | 0 / 96 | - | 588,3 | 14,992 |
+| F-z3b | --neighbor-eq | INCOMPLETE | 0 | 1862 / 1862 | 466 | 0 | 27028 / 27028 | 0,0000 | 0,0000 | 2,46 | 0 / 96 | - | 588,3 | 14,992 |
 
 CALCUL (même pièce) : sur F-t3, le fichier a demandé 98 504 symboles neufs (F-t3 en stocke 98 331). Borne : F-z3 décode 466 états × 173 symboles au code 0 = 80 618 symboles au plus (F-z3b : 80 618), moins que les 98 504 nécessaires. Symboles stockés : F-z3 80 436, F-z3b 80 445. NET calculé × 31 s : F-z3 17,8 Mio, F-z3b 17,8 Mio, pour un fichier de 24 Mio. Durée sans perte pour 98 504 symboles à 173 par état et 14,984 états/s : 38,0 s.
 
@@ -84,8 +84,8 @@ eᵢ = Dᵢ / R*ᵢ (ADR 0013 D1), avec Dᵢ = NET D5 au code de la falaise K1 (
 
 | capture | sélection | décodeur | code de la falaise | Dᵢ = NET D5 (Kio/s) | GMI | R*ᵢ (Kio/s) | eᵢ |
 |---|---|---|---|---|---|---|---|
-| F-r6 | toutes | produit | aucun | — | 0,7842 (toute la capture) | 1 606,4 | — (aucun code ≤ 1 %) |
-| F-r6 | toutes | égaliseur | aucun | — | 0,9230 (toute la capture) | 1 890,7 | — (aucun code ≤ 1 %) |
+| F-r6 | toutes | produit | aucun | - | 0,7842 (toute la capture) | 1 606,4 | - (aucun code ≤ 1 %) |
+| F-r6 | toutes | égaliseur | aucun | - | 0,9230 (toute la capture) | 1 890,7 | - (aucun code ≤ 1 %) |
 | F-r6 | sans_incident | produit | 3 | 1 601,3 | 0,7956 (sans l'incident, k4/types_admis.csv) | 1 629,7 | 0,983 |
 | F-r6 | sans_incident | égaliseur | 6 | 1 991,5 | 0,9323 (sans l'incident, k4/types_admis.csv) | 1 909,7 | 1,043 |
 | F-t3 | toutes | produit | 0 | 783,9 | 0,4952 (toute la capture) | 1 014,4 | 0,773 |
@@ -94,16 +94,16 @@ eᵢ = Dᵢ / R*ᵢ (ADR 0013 D1), avec Dᵢ = NET D5 au code de la falaise K1 (
 | F-z3 | toutes | égaliseur | 2 | 1 015,6 | 0,7696 (toute la capture) | 1 576,4 | 0,644 |
 | F-z3b | toutes | produit | 0 | 588,0 | 0,5013 (toute la capture) | 1 026,9 | 0,573 |
 | F-z3b | toutes | égaliseur | 3 | 1 199,7 | 0,8054 (toute la capture) | 1 649,8 | 0,727 |
-| F-r6_x2_s0 | toutes | produit | aucun | — | 0,4985 (toute la capture) | 1 021,1 | — (aucun code ≤ 1 %) |
-| F-r6_x2_s0 | toutes | égaliseur | aucun | — | 0,7894 (toute la capture) | 1 617,0 | — (aucun code ≤ 1 %) |
+| F-r6_x2_s0 | toutes | produit | aucun | - | 0,4985 (toute la capture) | 1 021,1 | - (aucun code ≤ 1 %) |
+| F-r6_x2_s0 | toutes | égaliseur | aucun | - | 0,7894 (toute la capture) | 1 617,0 | - (aucun code ≤ 1 %) |
 | F-r6_x2_s0 | sans_incident | produit | 0 | 784,8 | 0,4985 (toute la capture, non recalculée sans l'incident) | 1 021,1 | 0,769 |
 | F-r6_x2_s0 | sans_incident | égaliseur | 3 | 1 601,3 | 0,7894 (toute la capture, non recalculée sans l'incident) | 1 617,0 | 0,990 |
-| F-r6_x2_s0.4 | toutes | produit | aucun | — | 0,4550 (toute la capture) | 932,0 | — (aucun code ≤ 1 %) |
-| F-r6_x2_s0.4 | toutes | égaliseur | aucun | — | 0,7694 (toute la capture) | 1 576,0 | — (aucun code ≤ 1 %) |
+| F-r6_x2_s0.4 | toutes | produit | aucun | - | 0,4550 (toute la capture) | 932,0 | - (aucun code ≤ 1 %) |
+| F-r6_x2_s0.4 | toutes | égaliseur | aucun | - | 0,7694 (toute la capture) | 1 576,0 | - (aucun code ≤ 1 %) |
 | F-r6_x2_s0.4 | sans_incident | produit | 0 | 784,8 | 0,4550 (toute la capture, non recalculée sans l'incident) | 932,0 | 0,842 |
 | F-r6_x2_s0.4 | sans_incident | égaliseur | 2 | 1 356,4 | 0,7694 (toute la capture, non recalculée sans l'incident) | 1 576,0 | 0,861 |
-| F-r6_x2_s0.8 | toutes | produit | aucun | — | 0,2046 (toute la capture) | 419,1 | — (aucun code ≤ 1 %) |
-| F-r6_x2_s0.8 | toutes | égaliseur | aucun | — | 0,4260 (toute la capture) | 872,6 | — (aucun code ≤ 1 %) |
+| F-r6_x2_s0.8 | toutes | produit | aucun | - | 0,2046 (toute la capture) | 419,1 | - (aucun code ≤ 1 %) |
+| F-r6_x2_s0.8 | toutes | égaliseur | aucun | - | 0,4260 (toute la capture) | 872,6 | - (aucun code ≤ 1 %) |
 
 ## T5. K2, FF1 : F-r6 réduite ÷2 contre F-t3 directe (REJEU ; pièces ff1/k2.csv, ff1/captures.csv)
 
@@ -200,7 +200,7 @@ Mouvement de la main (MESURE ; flou de bougé : CALCUL ; pièce geometrie/bouge.
 
 | rafale | étendue d'échelle (moy./s) % | étendue centre x (px éq. 4K) | étendue centre y | rotation (°) | vitesse centre max (px éq. 4K/s) | vitesse d'échelle max (%/s) | flou de bougé max à 8 ms (cellules) | résidu de recalage médian (px) |
 |---|---|---|---|---|---|---|---|---|
-| cadrage | 0,30 | — | — | — | — | 2,65 | — | 0,924 |
+| cadrage | 0,30 | - | - | - | - | 2,65 | - | 0,924 |
 | A-m1 | 2,33 | 54,7 | 55,1 | -0,76 à -0,07 | 234,0 | 6,57 | 0,91 | 1,276 |
 | A-m5 | 0,34 | 27,1 | 26,8 | -0,20 à -0,02 | 91,2 | 1,86 | 0,35 | 0,869 |
 | A-m3 | 0,60 | 39,4 | 35,7 | 0,23 à 0,45 | 189,3 | 3,71 | 0,72 | 0,791 |
@@ -220,9 +220,9 @@ Règles proposées (CALCUL et PROPOSITION ; HYPOTHÈSE sténopé ; pièce geomet
 | main | marge du carré noir exigée 10 px éq. 4K | 0,9703 | F-r6 | 0,9947 |
 | main | marge du carré noir exigée 20 px éq. 4K | 0,9613 | F-r6 | 0,9855 |
 | main | marge du carré noir exigée 40 px éq. 4K | 0,9431 | F-r6 | 0,9669 |
-| bouge_main | plus petite étendue d'échelle (moyennes par seconde) d'une rafale à la main, % | 0,34 | A-m5 | — |
-| bouge_main | plus grande étendue d'échelle (moyennes par seconde) d'une rafale à la main, % | 4,85 | F-r6 | — |
-| bouge_main | plus petite étendue du centre (max de x, y) d'une rafale à la main, px éq. 4K | 27,10 | A-m5 | — |
+| bouge_main | plus petite étendue d'échelle (moyennes par seconde) d'une rafale à la main, % | 0,34 | A-m5 | - |
+| bouge_main | plus grande étendue d'échelle (moyennes par seconde) d'une rafale à la main, % | 4,85 | F-r6 | - |
+| bouge_main | plus petite étendue du centre (max de x, y) d'une rafale à la main, px éq. 4K | 27,10 | A-m5 | - |
 
 Synchronisation, critère du lot A2 (verrou ≥ 95 % des images, bandeau lu sur ≥ 95 % des états ; MESURE ; pièce geometrie/synchro.csv) :
 
@@ -283,12 +283,12 @@ K12 (a) et P4 (MESURE ; pièce labo/k12_surface.csv) :
 |---|---|---|---|---|---|---|---|---|---|
 | A-d3 | bin-c2/* | bin-c4/* | 0,4980 | 0,9986 | 1,995 | 1,956 | ne réfute pas | HORS (au-dessus) | MESURE (prise à la main) |
 | A-d3 | bin-c2-rs/* | bin-c4-rs/* | 0,5099 | 0,9989 | 2,042 | 2,008 | ne réfute pas | HORS (au-dessus) | MESURE (prise à la main) |
-| A-m3 | bin-c2-rs/* | bin-c4-rs/* | — | — | — | — | — | — | NOT RUN (condition absente de la campagne filmée) |
-| A-m3 | mix248-prop-rs/2px | mix248-prop-rs/4px | 0,1737 | 0,8703 | 0,799 | — | hors K12 (classes d'un mélange, pas un binaire 2 px) | hors P4 | MESURE (prise à la main) |
-| A-m3 | mix248-equi-rs/2px | mix248-equi-rs/4px | 0,1714 | 0,8603 | 0,797 | — | hors K12 (classes d'un mélange, pas un binaire 2 px) | hors P4 | MESURE (prise à la main) |
-| A-m3 | mix248-prop-b-rs/2px | mix248-prop-b-rs/4px | 0,1769 | 0,8384 | 0,844 | — | hors K12 (classes d'un mélange, pas un binaire 2 px) | hors P4 | MESURE (prise à la main) |
-| A-m3 | mix1248-prop-rs/2px | mix1248-prop-rs/4px | 0,2097 | 0,9134 | 0,919 | — | hors K12 (classes d'un mélange, pas un binaire 2 px) | hors P4 | MESURE (prise à la main) |
-| A-d3 | mix248-prop/2px | mix248-prop/4px | 0,1651 | 0,8526 | 0,775 | — | hors K12 (classes d'un mélange, pas un binaire 2 px) | hors P4 | MESURE (prise à la main) |
+| A-m3 | bin-c2-rs/* | bin-c4-rs/* | - | - | - | - | - | - | NOT RUN (condition absente de la campagne filmée) |
+| A-m3 | mix248-prop-rs/2px | mix248-prop-rs/4px | 0,1737 | 0,8703 | 0,799 | - | hors K12 (classes d'un mélange, pas un binaire 2 px) | hors P4 | MESURE (prise à la main) |
+| A-m3 | mix248-equi-rs/2px | mix248-equi-rs/4px | 0,1714 | 0,8603 | 0,797 | - | hors K12 (classes d'un mélange, pas un binaire 2 px) | hors P4 | MESURE (prise à la main) |
+| A-m3 | mix248-prop-b-rs/2px | mix248-prop-b-rs/4px | 0,1769 | 0,8384 | 0,844 | - | hors K12 (classes d'un mélange, pas un binaire 2 px) | hors P4 | MESURE (prise à la main) |
+| A-m3 | mix1248-prop-rs/2px | mix1248-prop-rs/4px | 0,2097 | 0,9134 | 0,919 | - | hors K12 (classes d'un mélange, pas un binaire 2 px) | hors P4 | MESURE (prise à la main) |
+| A-d3 | mix248-prop/2px | mix248-prop/4px | 0,1651 | 0,8526 | 0,775 | - | hors K12 (classes d'un mélange, pas un binaire 2 px) | hors P4 | MESURE (prise à la main) |
 | A-d6 | bin-c2/* | bin-c4/* | 0,2022 | 0,8840 | 0,915 | 0,906 | hors K12 (pas R3) | hors P4 (pas R3) | MESURE (prise à la main) |
 | A-d6 | bin-c2-rs/* | bin-c4-rs/* | 0,2029 | 0,8880 | 0,914 | 0,908 | hors K12 (pas R3) | hors P4 (pas R3) | MESURE (prise à la main) |
 
@@ -322,15 +322,15 @@ Programme de la règle de D3 (8) (CALCUL sur REJEU, signal mixte jamais affiché
 
 | critère | sélection F-r6 | R3 | R1 | robuste | dense | méthode | p / k | D(R3) | D(R1) | seuils de débit | remarque |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| D2.8 | toutes | produit | produit | aucun | aucun | — | — | — | — | non | aucun type robuste en R3 et aucun type dense en R1 |
-| D2.8 | toutes | produit | egaliseur | aucun | aucun | — | — | — | — | non | aucun type robuste en R3 et aucun type dense en R1 |
-| D2.8 | toutes | egaliseur | egaliseur | 1 | aucun | — | — | — | — | non | aucun type dense en R1 |
-| D2.8 | sans_incident | produit | produit | aucun | 2 | — | — | — | — | non | aucun type robuste en R3 |
-| D2.8 | sans_incident | produit | egaliseur | aucun | 3 | — | — | — | — | non | aucun type robuste en R3 |
+| D2.8 | toutes | produit | produit | aucun | aucun | - | - | - | - | non | aucun type robuste en R3 et aucun type dense en R1 |
+| D2.8 | toutes | produit | egaliseur | aucun | aucun | - | - | - | - | non | aucun type robuste en R3 et aucun type dense en R1 |
+| D2.8 | toutes | egaliseur | egaliseur | 1 | aucun | - | - | - | - | non | aucun type dense en R1 |
+| D2.8 | sans_incident | produit | produit | aucun | 2 | - | - | - | - | non | aucun type robuste en R3 |
+| D2.8 | sans_incident | produit | egaliseur | aucun | 3 | - | - | - | - | non | aucun type robuste en R3 |
 | D2.8 | sans_incident | egaliseur | egaliseur | 1 | 3 | proportionnelle | 7/2 | 340,5 | 1 484,7 | oui | t95 NOT RUN |
 | D2.8 | sans_incident | egaliseur | egaliseur | 1 | 3 | émulée (décalage 0) | 7/2 | 341,6 | 1 484,0 | oui | t95 NOT RUN |
-| D2.8 | sans_incident_cadence_reelle | produit | produit | aucun | 2 | — | — | — | — | non | aucun type robuste en R3 |
-| D2.8 | sans_incident_cadence_reelle | produit | egaliseur | aucun | 3 | — | — | — | — | non | aucun type robuste en R3 |
+| D2.8 | sans_incident_cadence_reelle | produit | produit | aucun | 2 | - | - | - | - | non | aucun type robuste en R3 |
+| D2.8 | sans_incident_cadence_reelle | produit | egaliseur | aucun | 3 | - | - | - | - | non | aucun type robuste en R3 |
 | D2.8 | sans_incident_cadence_reelle | egaliseur | egaliseur | 1 | 3 | proportionnelle | 4/1 | 297,9 | 1 451,0 | oui | t95 NOT RUN |
 | D2.8 | sans_incident_cadence_reelle | egaliseur | egaliseur | 1 | 3 | émulée (décalage 0) | 4/1 | 299,4 | 1 450,7 | oui | t95 NOT RUN |
 | R/GMI seul | toutes | produit | produit | 0 | 2 | proportionnelle | 3/1 | 261,3 | 1 165,9 | oui | t95 NOT RUN |
@@ -357,19 +357,19 @@ Programme de la règle de D3 (8) (CALCUL sur REJEU, signal mixte jamais affiché
 | n° | prédiction (ADR 0013, D9) | C0 | pièce |
 |---|---|---|---|
 | P1 | code le plus haut ≤ 1 % en R3 : « aucun » ou « code 0 » | F-t3 produit : code 0 ; F-z3 : code 0 (égaliseur : 2 et 2) | ff1/k1.csv |
-| P2 | idem en R2 | NOT RUN (F-m5, F-z5 non filmées) | — |
+| P2 | idem en R2 | NOT RUN (F-m5, F-z5 non filmées) | - |
 | P3 | GMI du produit en R3 : 0,203 à 0,537 | F-t3 0,4952 ; F-z3 0,4890 | ff1/captures.csv |
 | P4 | 2 px / 4 px par surface en R3 : 0,91 à 1,55 | A-d3 1,995 (GMI 1,956) | labo/k12_surface.csv |
 | P5 | FF1 code 3, NET D5 R1 / R3 : 1 601,3 / 0 | R1 1 601,3 (p 3,0628 %, ε 8,19 %) ; R3 produit non publiable (p 100,000 %), égaliseur non publiable (p 8,002 %). Concordance par construction en R1 : NET D5 à ε fixe = brut × 0,998 / 1,10 ; seuls la cadence et le seuil ε ≤ 10 % sont testés | ff1/codes.csv (CALCUL sur REJEU) |
 | P6 | D(R1) pour 100 / 250 / 500 en R3, R3 produit, R1 produit : 1 497,3 / 1 341,2 / 1 081,1 (flou 0) | codes 0 + 2 (R / GMI seul) : 1 283,5 / 1 174,1 / 991,8 (-14,3 / -12,5 / -8,3 %) | k4/p6.csv (CALCUL) |
 | P6 | D(R1) pour 100 / 250 / 500 en R3, R3 produit, R1 egaliseur : 1 663,5 / 1 471,1 / 1 150,2 (flou 0) | codes 0 + 3 (R / GMI seul) : 1 497,1 / 1 340,9 / 1 080,5 (-10,0 / -8,9 / -6,1 %) | k4/p6.csv (CALCUL) |
-| P7, P8, P9 | 8-CH et 8-IR (annexe A, hors critères) | NOT RUN : outils du lot A16 non construits | — |
-| P10 à P13 | H2{1,3} | NOT RUN : H2{1,3} non construite (lots A3, A6) ; aucune émission affichée en C0 | — |
-| P14 | Haar-D1-E contre H2{1,3} | NOT RUN : ni Haar-D1-E ni H2{1,3} construites | — |
-| P15, P15b, P16 | ON-P4, ON-D9, ON-D4 | NOT RUN : variantes non construites | — |
-| P17 | (7a), gain de base par groupe | NOT RUN : (7a) non construite, ni filmée (S1, S2) | — |
+| P7, P8, P9 | 8-CH et 8-IR (annexe A, hors critères) | NOT RUN : outils du lot A16 non construits | - |
+| P10 à P13 | H2{1,3} | NOT RUN : H2{1,3} non construite (lots A3, A6) ; aucune émission affichée en C0 | - |
+| P14 | Haar-D1-E contre H2{1,3} | NOT RUN : ni Haar-D1-E ni H2{1,3} construites | - |
+| P15, P15b, P16 | ON-P4, ON-D9, ON-D4 | NOT RUN : variantes non construites | - |
+| P17 | (7a), gain de base par groupe | NOT RUN : (7a) non construite, ni filmée (S1, S2) | - |
 | P18 | gain de l'égaliseur en R3 : inconnu ; modèle × 1,44 ; 4K × 1,08 à × 1,17 | F-t3 × 1,520 (échantillon égal × 1,521) ; F-z3 × 1,574 (× 1,574) ; F-r6 (4K) × 1,177 (× 1,172) | ff1/captures.csv (CALCUL) |
-| P19 | (6) chrominance : aucune prédiction chiffrée | NOT RUN : A-a2 non filmée | — |
+| P19 | (6) chrominance : aucune prédiction chiffrée | NOT RUN : A-a2 non filmée | - |
 | P20 | branche de K4, type robuste code 0 en R3, programme 8 / 3 | voir k4/verdict_k4.txt § 4 (en partie tenue, en partie démentie) | k4/types_admis.csv, k4/verdict_k4.csv |
 
 ## T11. Décisions du lot A2
@@ -390,20 +390,20 @@ G-0 (ADR D10) : un code où R1 perd < 0,1 % ET un mode faible entre 20 et 80 % (
 
 | décodeur | code | R1 F-r6 toute la capture % | R1 sans l'incident % (sensibilité) | modes faibles filmés % | condition G-0 (toute la capture) | mode faible entre 20 et 80 % |
 |---|---|---|---|---|---|---|
-| produit | 0 | 2,412 | 0,000 | F-t3 0,144 ; F-z3 0,011 ; F-z3b 0,000 | non | — |
-| produit | 1 | 2,950 | 0,003 | F-t3 99,973 ; F-z3 100,000 ; F-z3b 100,000 | non | — |
-| produit | 2 | 3,055 | 0,000 | F-t3 100,000 ; F-z3 100,000 ; F-z3b 100,000 | non | — |
-| produit | 3 | 3,063 | 0,008 | F-t3 100,000 ; F-z3 100,000 ; F-z3b 100,000 | non | — |
-| produit | 4 | 47,623 | 45,882 | F-t3 100,000 ; F-z3 100,000 ; F-z3b 100,000 | non | — |
-| produit | 5 | 75,028 | 74,198 | F-t3 100,000 ; F-z3 100,000 ; F-z3b 100,000 | non | — |
-| produit | 6 | 99,307 | 99,284 | F-t3 100,000 ; F-z3 100,000 ; F-z3b 100,000 | non | — |
-| égaliseur | 0 | 2,412 | 0,000 | F-t3 0,000 ; F-z3 0,000 ; F-z3b 0,000 | non | — |
-| égaliseur | 1 | 2,650 | 0,000 | F-t3 0,005 ; F-z3 0,000 ; F-z3b 0,003 | non | — |
-| égaliseur | 2 | 2,894 | 0,000 | F-t3 0,174 ; F-z3 0,007 ; F-z3b 0,004 | non | — |
-| égaliseur | 3 | 3,055 | 0,000 | F-t3 8,002 ; F-z3 1,182 ; F-z3b 0,076 | non | — |
+| produit | 0 | 2,412 | 0,000 | F-t3 0,144 ; F-z3 0,011 ; F-z3b 0,000 | non | - |
+| produit | 1 | 2,950 | 0,003 | F-t3 99,973 ; F-z3 100,000 ; F-z3b 100,000 | non | - |
+| produit | 2 | 3,055 | 0,000 | F-t3 100,000 ; F-z3 100,000 ; F-z3b 100,000 | non | - |
+| produit | 3 | 3,063 | 0,008 | F-t3 100,000 ; F-z3 100,000 ; F-z3b 100,000 | non | - |
+| produit | 4 | 47,623 | 45,882 | F-t3 100,000 ; F-z3 100,000 ; F-z3b 100,000 | non | - |
+| produit | 5 | 75,028 | 74,198 | F-t3 100,000 ; F-z3 100,000 ; F-z3b 100,000 | non | - |
+| produit | 6 | 99,307 | 99,284 | F-t3 100,000 ; F-z3 100,000 ; F-z3b 100,000 | non | - |
+| égaliseur | 0 | 2,412 | 0,000 | F-t3 0,000 ; F-z3 0,000 ; F-z3b 0,000 | non | - |
+| égaliseur | 1 | 2,650 | 0,000 | F-t3 0,005 ; F-z3 0,000 ; F-z3b 0,003 | non | - |
+| égaliseur | 2 | 2,894 | 0,000 | F-t3 0,174 ; F-z3 0,007 ; F-z3b 0,004 | non | - |
+| égaliseur | 3 | 3,055 | 0,000 | F-t3 8,002 ; F-z3 1,182 ; F-z3b 0,076 | non | - |
 | égaliseur | 4 | 3,055 | 0,000 | F-t3 87,142 ; F-z3 82,823 ; F-z3b 24,415 | non | F-z3b |
-| égaliseur | 5 | 3,221 | 0,172 | F-t3 99,234 ; F-z3 99,933 ; F-z3b 94,311 | non | — |
-| égaliseur | 6 | 3,750 | 0,719 | F-t3 99,877 ; F-z3 100,000 ; F-z3b 100,000 | non | — |
+| égaliseur | 5 | 3,221 | 0,172 | F-t3 99,234 ; F-z3 99,933 ; F-z3b 94,311 | non | - |
+| égaliseur | 6 | 3,750 | 0,719 | F-t3 99,877 ; F-z3 100,000 ; F-z3b 100,000 | non | - |
 
 ## T12. Compléments de la relecture
 

@@ -1,6 +1,6 @@
 //! Parallélisme interne de `vq-fast` (lecture des règles, recalage par tuiles, échantillonnage,
 //! égalisation) : `rayon` par défaut (outils hors ligne), ou SÉQUENTIEL sur le fil appelant
-//! quand le fil l'a demandé ([`serial_scope`]) — mode des fils du pipeline temps réel
+//! quand le fil l'a demandé ([`serial_scope`]) : mode des fils du pipeline temps réel
 //! (ADR 0012 D6 : fils à grain grossier, aucun fork-join par image ; sur l'Exynos 2400 la
 //! démodulation parallèle fine est 2 à 4 fois plus lente). Les deux modes rendent exactement
 //! les mêmes valeurs : chaque élément est calculé indépendamment et l'ordre de collecte est

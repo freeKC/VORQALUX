@@ -1,4 +1,4 @@
-//! `vq-fast` — profil rapide FF1 (ADR 0012) : front de réception porté du labo (lot L1) et format
+//! `vq-fast`, profil rapide FF1 (ADR 0012) : front de réception porté du labo (lot L1) et format
 //! FF1 complet hors E/S (lot L3, module [`ff1`] : bandeau, géométrie, blocs, rendu, récepteur
 //! aveugle ; spécification dans `docs/reports/FF1_L3_format.md`).
 //!
@@ -14,7 +14,7 @@
 //! - [`calib`] : LLR `i8` à l'échelle de `vq-softfec`, variantes AVEUGLES seulement (pilotes,
 //!   mélange) ;
 //! - [`interleave`] : permutation π des cellules d'un état ;
-//! - [`ff1`] : format FF1 v1 (lot L3) — [`ff1::Ff1Renderer`] (charges de blocs → image luma) et
+//! - [`ff1`] : format FF1 v1 (lot L3) ; [`ff1::Ff1Renderer`] (charges de blocs → image luma) et
 //!   [`ff1::Ff1Receiver`] (images de caméra → charges vérifiées par CRC, sans connaître l'écran).
 //!
 //! Cette crate ne contient AUCUN chemin vers la vérité terrain : ni bit de donnée émis, ni flux

@@ -1,4 +1,4 @@
-fast-decode : PASS — fichier reconstruit, SHA-256 identique
+fast-decode : PASS - fichier reconstruit, SHA-256 identique
 nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
 jeu : cap (3840 × 2160, frame_count 293) ; lignes 293, illisibles 0, hors plage 0, images décodées 293, dropped_before cumulé 0
 images : 293 verrouillées, 293 avec bandeau lu (207 avec les deux), 86 bandeaux refusés, 292 avec observations ; époques 1, états abandonnés 0

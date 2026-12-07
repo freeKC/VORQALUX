@@ -1,4 +1,4 @@
-Profil rapide FF1 — écran 0 : \\.\DISPLAY1 — 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 %, principal (120,000 Hz, tenue 6, 20,000 états/s nominaux) ; arrêt : Échap ou fermeture de la fenêtre :
+Profil rapide FF1 - écran 0 : \\.\DISPLAY1 - 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 %, principal (120,000 Hz, tenue 6, 20,000 états/s nominaux) ; arrêt : Échap ou fermeture de la fenêtre :
   fichier "gC_512k.bin", 512,00 Kio (524288 octets), SHA-256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0, C=2 K=1025, étiquette aa4f48cb76caa397
   trame 3200×2000, M = 20, c = 2, code 3 (m = 6), 59 blocs par état, 353 symboles de données par état
   programme c2:3x4,c2:2x3,c4:3x4,c8:0x5 (période 16, drapeaux 0x02) : 0 = c2:3 ×4 (m = 6, 59 blocs, 353 symboles) ; 1 = c2:2 ×3 (m = 5, 60 blocs, 299 symboles) ; 2 = c4:3 ×4 (m = 6, 14 blocs, 83 symboles) ; 3 = c8:0 ×5 (m = 3, 3 blocs, 8 symboles)

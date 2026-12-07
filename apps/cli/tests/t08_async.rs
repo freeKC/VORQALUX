@@ -1,4 +1,4 @@
-//! T08 (DOSSIER §12) : réception asynchrone — 20 offsets de départ × pertes de paquets
+//! T08 (DOSSIER §12) : réception asynchrone ; 20 offsets de départ × pertes de paquets
 //! indépendantes 10 % et 30 % et pertes en rafales, transport LOGIQUE (`logical`).
 //!
 //! La campagne complète (rapport `docs/reports/T08_logical.md`) est lourde ; elle est ignorée
@@ -151,7 +151,7 @@ fn t08_full_campaign_writes_report() {
     let budget = 40 * cycle;
     let offs = offsets(20, cycle);
     let mut md = String::new();
-    let _ = writeln!(md, "# T08 — réception asynchrone, transport logique\n");
+    let _ = writeln!(md, "# T08 - réception asynchrone, transport logique\n");
     let _ = writeln!(
         md,
         "**Résultats de SIMULATION LOGIQUE** (`vorqalux logical`) : paquets V1 du carrousel P0 → \
@@ -232,7 +232,7 @@ fn t08_full_campaign_writes_report() {
                 if v.is_finite() {
                     format!("{:.0}", v / 180.0)
                 } else {
-                    "—".into()
+                    "-".into()
                 }
             };
             let label = if lanes == "b" { "B" } else { "B+H+V+D" };

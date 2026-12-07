@@ -1,6 +1,6 @@
-# ADR 0004 — Segmentation FastCDC épinglée pour le catalogue D1 (expérimental)
+# ADR 0004 : Segmentation FastCDC épinglée pour le catalogue D1 (expérimental)
 
-Date : 2026-12-02 — Statut : accepté (expérimental, hors format V1)
+Date : 2026-12-02 ; Statut : accepté (expérimental, hors format V1)
 
 ## Contexte
 

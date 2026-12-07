@@ -1,4 +1,4 @@
-//! vq-content — préparation du contenu côté émetteur et vérification côté récepteur.
+//! vq-content : préparation du contenu côté émetteur et vérification côté récepteur.
 //!
 //! Contrat : `docs/ARCHITECTURE.md` §3.2. Spécification normative : `DOSSIER.md` §6
 //! (arbre Merkle VQ, record de bloc) et `RECHERCHE_V3.md` §3 (identités, catalogue D1).

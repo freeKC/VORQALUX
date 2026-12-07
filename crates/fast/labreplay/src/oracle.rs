@@ -1,4 +1,4 @@
-//! Variante o — étalonnage ORACLE, recopie de la méthode du labo (`lab/docs/CODES.md` §2.3 ;
+//! Variante o : étalonnage ORACLE, recopie de la méthode du labo (`lab/docs/CODES.md` §2.3 ;
 //! `lab/crates/vq-lab-core/src/llr.rs`, `softcode.rs::class_llrs`) pour le binaire.
 //!
 //! **Reçoit les bits émis** : il ne sert qu'à contrôler le portage du front (mêmes LLR que le

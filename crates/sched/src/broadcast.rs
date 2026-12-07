@@ -361,7 +361,7 @@ impl Broadcaster {
         Self::build(session, config)
     }
 
-    /// EXPÉRIMENTAL — diffuseur de laboratoire qui accepte un ensemble de voies sans la voie
+    /// EXPÉRIMENTAL : diffuseur de laboratoire qui accepte un ensemble de voies sans la voie
     /// fondamentale B (mesure isolée d'une voie de détail). Une telle diffusion n'est pas le
     /// profil P0 : un récepteur B seul n'y reçoit ni manifeste ni données. Elle s'annonce par
     /// [`Broadcaster::is_laboratory`]. Pour reprendre : `session.restore_state(..)` puis

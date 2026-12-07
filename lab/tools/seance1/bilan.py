@@ -47,7 +47,7 @@ def kio_bytes(x):
 
 
 def fmt(v, nd=1):
-    return "—" if v is None else f"{v:.{nd}f}"
+    return "-" if v is None else f"{v:.{nd}f}"
 
 
 def read_csv(p):
@@ -144,7 +144,7 @@ def main():
         for r in rows:
             w.writerow({k: (f"{v:.3f}" if isinstance(v, float) else v) for k, v in r.items()})
 
-    md = [f"# Bilan de séance — {os.path.basename(os.path.normpath(sess))}", "",
+    md = [f"# Bilan de séance - {os.path.basename(os.path.normpath(sess))}", "",
           "Généré par `lab/tools/seance1/bilan.py` : maxima de conditions, sans extrapolation. "
           "Nature de chaque ligne indiquée (SIMULATION ≠ mesure physique). Débits en Kio/s "
           "(METRIQUES.md §2).", ""]
@@ -153,15 +153,15 @@ def main():
     for name, rj, nature, chk in steps:
         f = chk.get("facts", {})
         md.append(f"| {name} | {nature} | {rj['size']} | {float(rj['rate_hz']):.2f} | {rj['exposure_us']} | "
-                  f"{rj.get('iso') or 'AE'} | {chk.get('verdict', '—')} | {f.get('sensor_px_per_screen_px', '—')} | "
-                  f"{f.get('rolling_shutter_skew_ms_median', '—')} | {raw_state(os.path.join(sess, name), rj)} |")
+                  f"{rj.get('iso') or 'AE'} | {chk.get('verdict', '-')} | {f.get('sensor_px_per_screen_px', '-')} | "
+                  f"{f.get('rolling_shutter_skew_ms_median', '-')} | {raw_state(os.path.join(sess, name), rj)} |")
     md.append("")
     best_all = None
     for name, rj, nature, chk in steps:
         direct = [r for r in rows if r["etape"] == name]
         if not direct:
             continue
-        md += [f"## {name} — {rj.get('description', '')}", ""]
+        md += [f"## {name} - {rj.get('description', '')}", ""]
         for rejeu in sorted({r["rejeu"] for r in direct}):
             sub = [r for r in direct if r["rejeu"] == rejeu]
             info = [r for r in sub if r.get("information_kio_s")]
@@ -197,7 +197,7 @@ def main():
                 a, b = ranked[0], ranked[1]
                 lo_a, hi_b = fnum(a.get("ic95_bas")), fnum(b.get("ic95_haut"))
                 if lo_a is None or hi_b is None:
-                    md.append("\nDépartage : intervalles absents (rejeu réduit) — pas de conclusion.")
+                    md.append("\nDépartage : intervalles absents (rejeu réduit) - pas de conclusion.")
                 elif a["brut_affiche_kio_s"] and b["brut_affiche_kio_s"] and \
                         lo_a * a["brut_affiche_kio_s"] > hi_b * b["brut_affiche_kio_s"]:
                     md.append(f"\nDépartage : {family(a)} devant {family(b)} (bornes de Wilson × débit "
@@ -215,7 +215,7 @@ def main():
                   f"{best_all['nature']}) = {fmt(u)} Kio/s.")
         for t in TARGETS:
             md.append(f"- {t:g} Kio/s : {'atteint' if u >= t else 'non atteint'} "
-                      f"({100 * u / t:.0f} % de l'objectif) — {best_all['nature']}")
+                      f"({100 * u / t:.0f} % de l'objectif) - {best_all['nature']}")
     with open(os.path.join(out_dir, "bilan.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(md) + "\n")
     print(f"{len(rows)} lignes, {len(steps)} étapes → {out_dir}")

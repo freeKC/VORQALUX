@@ -174,7 +174,7 @@ fn tmp(name: &str) -> PathBuf {
 
 /// Même émission, récepteurs idéaux de résolutions différentes (intégration surfacique, sans
 /// bruit) : la classe de 8 px du témoin reste exacte à ÷2 et ÷4 alors que sa classe de 1 px est
-/// perdue — le même mécanisme que les étages grossiers de Haar, sans ondelette. Ce test vérifie
+/// perdue : le même mécanisme que les étages grossiers de Haar, sans ondelette. Ce test vérifie
 /// le MÉCANISME, pas une performance.
 #[test]
 fn multiresolution_replay_keeps_coarse_classes() {

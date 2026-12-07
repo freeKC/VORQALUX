@@ -1,4 +1,4 @@
-# FF1, lot « hauts rendements » — codes alignés 2/3 à 5/6 et rejeu des rafales au cadrage serré
+# FF1, lot « hauts rendements » : codes alignés 2/3 à 5/6 et rejeu des rafales au cadrage serré
 
 Date : 2026-12-03 (soir). Cadre : ADR 0012 (D4, D5, D7, « Débits visés », « Précisions du lot
 L3 »), après le lot L3 (`docs/reports/FF1_L3_format.md`). **Aucun chiffre de ce rapport n'est un
@@ -106,8 +106,8 @@ construit n'ouvre de session sur eux.
 | Code | σ à BLER 1 % flottant / entier (écart à la limite) | Référence LDPC(16128) | Plancher +0,5 dB / +1 dB, échecs fl. / ent. sur 10 000 | Sur 50 000 (2/3 et 5/6) |
 |---|---|---|---|---|
 | (18576) 2/3 | 0,7101 / 0,7101 (0,665 dB) | 0,7101 / 0,7095 | 2 / 2 ; 1 / 2 | 5 / 6 ; 2 / 4 (réf. 9 / 10 ; 1 / 3) |
-| (16512) 3/4 | 0,6282 / 0,6282 (0,650 dB) | 0,6280 / 0,6280 | 0 / 0 ; 0 / 0 | — |
-| (18040) 4/5 | 0,5851 / 0,5851 (0,574 dB) | aucune | 0 / 0 ; 0 / 0 | — |
+| (16512) 3/4 | 0,6282 / 0,6282 (0,650 dB) | 0,6280 / 0,6280 | 0 / 0 ; 0 / 0 | - |
+| (18040) 4/5 | 0,5851 / 0,5851 (0,574 dB) | aucune | 0 / 0 ; 0 / 0 | - |
 | (19776) 5/6 | 0,5548 / 0,5550 (0,537 dB) | 0,5531 / 0,5536 | 0 / 0 ; 0 / 0 | 2 / 3 ; 1 / 1, **dont 2 / 2 et 1 / 1 mots faux à syndrome nul** (réf. 2 / 2 ; 0 / 1, aucun mot faux) |
 
 Plancher de l'entier (ADR 0011 : 1,1 à 1,7 fois plus de blocs faux que le flottant) : **non
@@ -166,7 +166,7 @@ machine chargée, dispersion forte) : `bloc_lot16` 7,4 à 10,1 Mbit/s codés au 
 - `softfec_bench ff1 --ids` refuse désormais tout identifiant illisible ou inconnu (au lieu d'un
   CSV vide) et ne mesure le débit que des codes expérimentaux de la liste.
 
-## 4. Rafale du soir A-r1 (3840 × 2160, 1,047, sur support, HDR coupé) — RÉSULTAT PRINCIPAL
+## 4. Rafale du soir A-r1 (3840 × 2160, 1,047, sur support, HDR coupé) : RÉSULTAT PRINCIPAL
 
 ### 4.1 Alertes du labo (vérifiées, elles ne faussent pas le rejeu)
 
@@ -308,7 +308,7 @@ comme le fait le débit (285 états affichés en 19,07 s).
 ## 5. Rafales de la séance A (même méthode, mêmes codes)
 
 - **A-r2** (4080 × 3060, 0,843, 149 états, 14,83 états/s) : 1/3 8 642 / 8 642, 581,8 [567,2] ; 1/2
-  9 833 / 9 834, 884,5 [862,2] ; 4/7 8 939 / 8 940, 1 005,6 [980,2] — identiques au rejeu précédent
+  9 833 / 9 834, 884,5 [862,2] ; 4/7 8 939 / 8 940, 1 005,6 [980,2] : identiques au rejeu précédent
   et à `STATUS.md` ; **2/3 : 8 627 / 8 791 (1,87 %, π FF1 1,79 %, 139 / 149 états), 1 187,2 Kio/s
   à ε = 10 %** (ε_D5 = 5,9 % ; 6,8 % couvre, 5 % non), NET à ε_D5 1 233,8, borne basse 1 142,8
   mais ε = 10 % **ne couvre pas**, par D5, les pertes de la borne (1 − q_bas = 5,5 % demande

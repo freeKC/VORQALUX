@@ -4,7 +4,7 @@
 //! permutation, peinture), et dépose chaque image luma prête dans une file bornée.
 //!
 //! Avance : au plus [`AHEAD`] états prêts attendent la présentation (un dans la file, un dans la
-//! main du fil, bloqué sur la file pleine) — précision du lot L3 : « deux états préparés
+//! main du fil, bloqué sur la file pleine), précision du lot L3 : « deux états préparés
 //! d'avance ». Le rendu (codage LDPC, permutation, peinture) tourne sur un pool `rayon` borné
 //! et dédié (`--render-threads N`, 8 fils par défaut, priorité « au-dessus de la normale »), ou
 //! sur le seul fil de pré-calcul (`--render-threads 1`) ; voir `fast_args::DEFAULT_RENDER_THREADS`.

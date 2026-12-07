@@ -362,7 +362,7 @@ fn save_gray_png(path: &Path, luma: &[u8], w: u32, h: u32) -> std::io::Result<()
 
 /// Résumé lisible.
 pub fn print_report(r: &SelftestReport, out: &mut dyn std::io::Write) -> std::io::Result<()> {
-    writeln!(out, "Auto-test de rendu — écran {}", r.display.label())?;
+    writeln!(out, "Auto-test de rendu - écran {}", r.display.label())?;
     writeln!(out, "  voies émises : {}", r.lanes)?;
     for c in &r.captures {
         let p = &c.pixels;
@@ -487,7 +487,7 @@ mod tests {
     }
 
     /// La démodulation d'une image d'écran exacte retrouve les 72 paquets émis (mots RS
-    /// valides construits par vq-sched) — même chemin que l'auto-test réel.
+    /// valides construits par vq-sched) : même chemin que l'auto-test réel.
     #[test]
     fn demod_of_exact_screen_finds_all_packets() {
         use std::sync::atomic::AtomicBool;

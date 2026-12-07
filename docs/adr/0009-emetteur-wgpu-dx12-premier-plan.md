@@ -1,6 +1,6 @@
-# ADR 0009 — Émetteur Windows : wgpu/DX12, VSync Fifo, fenêtre « toujours au premier plan » appliquée après la chaîne d'échange
+# ADR 0009 : Émetteur Windows en wgpu/DX12, VSync Fifo, fenêtre « toujours au premier plan » appliquée après la chaîne d'échange
 
-Date : 2026-12-02 — Statut : accepté (avec point ouvert, voir « Conséquences »)
+Date : 2026-12-02 ; Statut : accepté (avec point ouvert, voir « Conséquences »)
 
 ## Contexte
 
@@ -77,7 +77,7 @@ Binaire `vorqalux-tx` (`apps/desktop`), sous-système Windows.
 
 - `apps/desktop/src/gpu.rs` : `offscreen_matches_cpu_blit_exactly` (hors écran).
 - `docs/reports/M3_desktop.md` §4 (auto-test réel, 0 écart, 72/72 paquets) et §8 (revalidation
-  après ajout du premier plan) — exécutions antérieures, **non rejouées** pour cet ADR
+  après ajout du premier plan) : exécutions antérieures, **non rejouées** pour cet ADR
   (`vorqalux-tx` n'est pas exécuté par cet agent).
 - Le chemin « panique → fermeture » a été observé sur matériel (deux essais refusés par DXGI
   terminés seuls, code 1) mais **n'a pas de test automatique** (`M3_desktop.md` §8).

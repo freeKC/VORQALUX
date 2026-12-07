@@ -1,6 +1,6 @@
-# ADR 0006 — Interprétations retenues là où DOSSIER et RECHERCHE sont muets ou ambigus (P0, P1)
+# ADR 0006 : Interprétations retenues là où DOSSIER et RECHERCHE sont muets ou ambigus (P0, P1)
 
-Date : 2026-12-02 — Statut : accepté
+Date : 2026-12-02 ; Statut : accepté
 
 ## Contexte
 
@@ -14,7 +14,7 @@ normative »).
 
 ## Décision
 
-### P0 — géométrie et rendu (`crates/phy`)
+### P0 : géométrie et rendu (`crates/phy`)
 
 | Point non précisé | Choix retenu | Où |
 |---|---|---|
@@ -27,7 +27,7 @@ normative »).
 | Arithmétique Haar | Calculs normatifs en millièmes entiers (300, 700, ±55, ±25 exacts) ; le canvas `f32` n'en est qu'une projection. | `haar.rs` |
 | Conversion sRGB | IEC 61966-2-1 en `f64`, quantification `floor(255·s + 0,5)`, une seule fois par sous-cellule, identique à l'oracle Python ; placement au plus proche voisin, facteur entier. | `srgb.rs` |
 
-### P0 — décodage (`crates/phy/src/demod.rs`, `calib.rs`)
+### P0 : décodage (`crates/phy/src/demod.rs`, `calib.rs`)
 
 | Point ouvert (DOSSIER §4.4 « seuil à optimiser sur corpus ») | Valeur actuelle |
 |---|---|
@@ -36,7 +36,7 @@ normative »).
 | Mélange des voies | Modèle linéaire par tuile `y = M·x + c + K·z + bruit` (interférences des voisines), estimé sur les pilotes. |
 | Repli de la voie B | Seuil et gain par bandes de lignes ancrés sur l'anneau en damier si B échoue alors que ses pilotes sont actifs (PWM, obturateur roulant). |
 
-### P0 — ordonnancement et cadence (`crates/sched`, `apps/desktop`)
+### P0 : ordonnancement et cadence (`crates/sched`, `apps/desktop`)
 
 | Point non précisé | Choix retenu | Où |
 |---|---|---|
@@ -46,7 +46,7 @@ normative »).
 | Écran ≠ 60 Hz | Tenues entières **arrondies au plus proche** de fréquence/10 (B) et fréquence/20 (H, V, D), au moins 1, calculées **indépendamment** : à 120 Hz 12/6, à 74,973 Hz 7/4 (B ≈ 10,7 états/s, détails ≈ 18,7 états/s ; le rapport 1:2 n'est pas conservé). Mode « lent » 5/10 états/s. | `apps/desktop/src/cadence.rs` |
 | Numéro de fragment du manifeste | `floor(slot/16) mod 8` sur le compteur de slots propre à la voie (DOSSIER §7.1 appliqué littéralement). | `crates/sched/src/policy.rs` |
 
-### P1-Turbo (`crates/phy/src/p1.rs`) — expérimental
+### P1-Turbo (`crates/phy/src/p1.rs`) : expérimental
 
 | Point ambigu | Choix retenu |
 |---|---|

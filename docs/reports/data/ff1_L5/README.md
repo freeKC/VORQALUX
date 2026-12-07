@@ -1,4 +1,4 @@
-# Pièces du lot L5 (ADR 0012) — émetteur du profil rapide FF1
+# Pièces du lot L5 (ADR 0012) : émetteur du profil rapide FF1
 
 Rapport : `docs/reports/FF1_L5_emetteur.md`. Toutes les pièces sont des sorties du chemin HORS
 ÉCRAN (`vorqalux-tx send --profile fast --offscreen DOSSIER`) : aucune fenêtre, aucun GPU, aucun

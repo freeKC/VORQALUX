@@ -217,12 +217,12 @@ def render(rep, title=""):
         lines.append(f"  {f['fichier']} : {state} ({f['valeurs']} valeurs, {f['exclues']} exclues, "
                      f"{f['differentes']} différentes, écart relatif max {f['ecart_rel_max']:.3g})")
         for e in f["exemples"][:3] if f["differentes"] or f["hors_tolerance"] else []:
-            lines.append(f"      {e['ou']} : {e['a']!r} / {e['b']!r} — {e['note']}")
+            lines.append(f"      {e['ou']} : {e['a']!r} / {e['b']!r} - {e['note']}")
     verdict = ("IDENTIQUES" if rep["identiques"] else "ÉQUIVALENTS à la tolérance" if rep["equivalents"]
                else "DIFFÉRENTS")
     kt = rep.get("tolerances_par_champ") or {}
     ktxt = (", " + ", ".join(f"{k} {v:g}" for k, v in sorted(kt.items()))) if kt else ""
-    lines.append(f"  bilan : {verdict} — {rep['valeurs']} valeurs comparées, {rep['exclues']} exclues "
+    lines.append(f"  bilan : {verdict} - {rep['valeurs']} valeurs comparées, {rep['exclues']} exclues "
                  f"(durées, chemins), {rep['differentes']} différentes, {rep['hors_tolerance']} hors "
                  f"tolérance (rel {rep['rel_tol']:g}{ktxt}, abs {rep['abs_tol']:g}), écart relatif max "
                  f"{rep['ecart_rel_max']:.3g}, blocs décodés touchés : {'OUI' if rep['blocs_touches'] else 'non'}")

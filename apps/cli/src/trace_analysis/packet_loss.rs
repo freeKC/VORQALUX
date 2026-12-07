@@ -887,7 +887,7 @@ fn lane_result(
         out.hors_domaine = true;
         let msg = if outside(out.taux_perte) {
             format!(
-                "voie {} : taux de perte hors de [0, 1] (central {}, bornes {} à {}) : plus de paquets vus pour la première fois qu'affichés sur les fenêtres recalées — recalage, durée d'état ou réémissions à revoir ; valeurs brutes, non tronquées",
+                "voie {} : taux de perte hors de [0, 1] (central {}, bornes {} à {}) : plus de paquets vus pour la première fois qu'affichés sur les fenêtres recalées - recalage, durée d'état ou réémissions à revoir ; valeurs brutes, non tronquées",
                 NAMES[li],
                 fmt(out.taux_perte),
                 fmt(out.taux_perte_min),
@@ -917,7 +917,7 @@ fn lane_result(
 }
 
 fn fmt(v: Option<f64>) -> String {
-    v.map_or("—".into(), |x| format!("{x:.4}"))
+    v.map_or("-".into(), |x| format!("{x:.4}"))
 }
 
 /// Bloc de fenêtres contiguës : pertes centrales, paquets affichés (centraux), majorant de la
@@ -1107,8 +1107,8 @@ pub(super) fn print(
         "{tag} perte par paquet émis (méthode {}, recalage {} décalage {} s ± {} s) : {} fenêtres packets lues, {} retenues ({:.1} s) ; exclues : terminé {}, pause récepteur {}, verrouillage inconnu {}, non verrouillé {}, hors journal {}, pause émetteur {}",
         r.methode,
         r.alignement_methode,
-        r.alignement_decalage_s.map_or("—".into(), |v| format!("{v:.3}")),
-        r.alignement_incertitude_s.map_or("—".into(), |v| format!("{v:.3}")),
+        r.alignement_decalage_s.map_or("-".into(), |v| format!("{v:.3}")),
+        r.alignement_incertitude_s.map_or("-".into(), |v| format!("{v:.3}")),
         r.fenetres_lues,
         r.fenetres_retenues,
         r.secondes_retenues,
@@ -1119,7 +1119,7 @@ pub(super) fn print(
         r.exclues.hors_journal,
         r.exclues.pause_emetteur
     )?;
-    let pct = |v: Option<f64>| v.map_or("—".into(), |x| format!("{:.2} %", x * 100.0));
+    let pct = |v: Option<f64>| v.map_or("-".into(), |x| format!("{:.2} %", x * 100.0));
     for v in &r.voies {
         writeln!(
             out,
@@ -1127,15 +1127,15 @@ pub(super) fn print(
             v.voie,
             v.donnees_recues,
             v.premiere_vue,
-            v.captures_par_paquet_distinct.map_or("—".into(), |x| format!("{x:.2}")),
+            v.captures_par_paquet_distinct.map_or("-".into(), |x| format!("{x:.2}")),
             v.non_classes,
-            v.emis.map_or("—".into(), |x| x.to_string()),
-            v.emis_min.map_or("—".into(), |x| x.to_string()),
-            v.emis_max.map_or("—".into(), |x| x.to_string()),
+            v.emis.map_or("-".into(), |x| x.to_string()),
+            v.emis_min.map_or("-".into(), |x| x.to_string()),
+            v.emis_max.map_or("-".into(), |x| x.to_string()),
             pct(v.taux_perte),
             pct(v.taux_perte_min),
             pct(v.taux_perte_max),
-            if v.hors_domaine { " — HORS DE [0, 1], voir la note" } else { "" }
+            if v.hors_domaine { " - HORS DE [0, 1], voir la note" } else { "" }
         )?;
         if let Some(c) = &v.correlation {
             writeln!(out, "    corrélation : {}", c.verdict)?;

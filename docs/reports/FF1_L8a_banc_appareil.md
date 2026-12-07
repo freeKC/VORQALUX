@@ -1,4 +1,4 @@
-# FF1 — lot L8a, banc de mesure du récepteur sur l'appareil (`vq_fast_bench`)
+# FF1 : lot L8a, banc de mesure du récepteur sur l'appareil (`vq_fast_bench`)
 
 Date : 2026-12-04. Poste : Windows 11 (Git Bash), Rust de `tools/env.sh`, NDK 29.0.14033849,
 cargo-ndk 4.1.2. Source : instantané de HEAD e3ba121 (`git archive`) plus le nouvel outil
@@ -83,7 +83,7 @@ les sorties ; contrôle final : le numéro de série ne doit apparaître dans au
 
 Codes de retour : 0 banc complet, empreintes identiques au PC ; 1 étape en échec (résultats
 partiels rapatriés si possible, nettoyage tenté) ; 3 prérequis absent (aucun ou plusieurs
-appareils, ABI, place, préparation absente) — rien n'est poussé ; 4 empreintes différentes du PC ;
+appareils, ABI, place, préparation absente) : rien n'est poussé ; 4 empreintes différentes du PC ;
 5 nettoyage non vérifié ou numéro de série retrouvé ; 6 banc partiel (délai global atteint,
 étapes restantes NOT RUN) ; 64 usage. Garde-fous : délai global `DEADLINE` (255 s après la
 vérification de l'appareil) au-delà duquel les étapes restantes ne sont pas lancées ; délai par
@@ -97,7 +97,7 @@ Note : la campagne M3 avait laissé `/data/local/tmp/vq-ffi-m3` sur le télépho
 | Poste | Base | Durée |
 |---|---|---|
 | Envoi | 208 Mio (binaire 2,8 Mio + extrait 205,7 Mio) à 18 Mio/s mesurés au labo (14 Mio/s en rapatriement, `LAB_seance1` §2) | 11,6 s (14,9 s à 14 Mio/s) |
-| `info`, rapatriement (≈ 20 fichiers de quelques dizaines de Kio), nettoyage | — | ≈ 5 s |
+| `info`, rapatriement (≈ 20 fichiers de quelques dizaines de Kio), nettoyage | - | ≈ 5 s |
 | `stages`, par classe | sur PC un passage de l'extrait coûte ≈ 26 × 0,10 s = 2,6 s sur un fil (moyenne de `push_frame` 98,8 à 103,7 ms) ; 2 répétitions + préchargement de 216 Mo | 6 s × f |
 | `ldpc`, par classe | 2 s sur PC avec ces réglages (faux adb) | 2 s × f |
 | `ingest`, deux classes | ≈ 1 s sur PC (un seul fil : `worker_threads = 0`, voir §11.2 R2-6) | ≤ 15 s × f par classe (HYPOTHÈSE large, tout tient sur un cœur au téléphone) |
@@ -105,7 +105,7 @@ Note : la campagne M3 avait laissé `/data/local/tmp/vq-ffi-m3` sur le télépho
 `f` = lenteur d'un cœur du téléphone par rapport à un cœur de ce PC : NON ÉTABLIE. Seul repère :
 le décodeur LDPC entier sur le téléphone, fil non épinglé, a donné en séance 1 des débits du même
 ordre que le PC (`LAB_seance1` §4 : 17,6 et 56,4 Mbit/s pour LDPC(16128, 8064) au seuil et à +1 dB ;
-PC : 10 à 50 Mbit/s selon le code, §6). Avec f = 1 (X4), 2 à 3 (A720) et 6 à 8 (A520) — HYPOTHÈSE —
+PC : 10 à 50 Mbit/s selon le code, §6). Avec f = 1 (X4), 2 à 3 (A720) et 6 à 8 (A520) (HYPOTHÈSE)
 le banc dure ≈ 12 + 5 + (6 + 15 + 15 + 45) + (2 + 5 + 5 + 16) + (15 + 105 → borné) ≈ 150 à 250 s.
 Au pire (f = 8 partout), les budgets internes (une répétition au moins par classe) et le délai
 global de 255 s coupent : connexion ≤ 255 s + l'étape en cours (≤ 60 s) + nettoyage ≈ 5 min ;
@@ -118,7 +118,7 @@ sous 5 min en cas de doute : `run --quick` (1 répétition, budgets 15 / 10 s, 1
 Chaque commande écrit `<commande>_<classe>.json` (et `.txt`) avec un en-tête commun : version,
 empreinte des sources (posée par `prepare`), cible (`aarch64-android`), empreinte de
 configuration (réglages du récepteur, table des codes, décodeur, échelle des LLR, σ des points LDPC
-— même valeur attendue sur PC et téléphone).
+; même valeur attendue sur PC et téléphone).
 
 - **`info`** : cœurs, `cpu_capacity`, fréquence maximale, « CPU part » (0xd80 = A520, 0xd81 =
   A720, 0xd82 = X4 d'après `M3_ffi_arm.md`), regroupés en classes `c0` (la plus lente) … `cN` ;
@@ -245,7 +245,7 @@ Trois exécutions de `stages --repeat 3` (ou 2) sur l'extrait (`pc_stages_extrai
 | front par image | 127,2 – 132,5 | 135,4 – 141,2 | 82,1 – 85,9 |
 | assemblage et divers (par différence) | 1,0 – 1,2 | 7,1 – 8,9 | 3,5 – 4,4 |
 | `push_frame` complet | 128,2 – 133,4 | 136,4 – 142,3 | 98,8 – 103,7 |
-| amorçage (image qui amorce, marqueurs) | 35,3 – 37,4 | — | 35,1 – 38,3 |
+| amorçage (image qui amorce, marqueurs) | 35,3 – 37,4 | - | 35,1 – 38,3 |
 | étalonnage, par état | 11,6 – 12,3 | 12,6 – 13,9 | 11,7 – 12,5 |
 | π⁻¹ et débrouillage, par état | 0,60 – 0,64 | 0,79 – 0,83 | 0,61 – 0,66 |
 | LDPC, par état (59 blocs, 3,59 itérations en moyenne, 6 au plus) | 17,7 – 18,5 | 19,1 – 20,6 | 17,6 – 18,6 |
@@ -290,15 +290,15 @@ et par fil au plus), étalonnage × 1 (66,7 ms par état ; 50 à 20 états/s), L
 | bandeaux + règles | 3,6 – 3,8 ms | < 1 ms (HYPOTHÈSE de l'ADR, non tenue sur PC) | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | recalage | 19,4 – 20,2 (36,9 – 38,7) ms | une image sur N | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | échantillonnage | 18,3 – 19,2 (34,4 – 36,1) ms | 5,6 à 28 ms (HYPOTHÈSE) | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| égalisation | 21,2 – 22,1 (39,5 – 41,7) ms | — | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| égalisation | 21,2 – 22,1 (39,5 – 41,7) ms | - | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | front par image | 82,1 – 85,9 (135,4 – 141,2) ms | ≤ 66,7 ms par fil (2 fils) ; critère L6 ≤ 33 ms sur ≤ 2 fils | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| assemblage (majorant) | 3,5 – 4,4 (7,1 – 8,9) ms | — | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| assemblage (majorant) | 3,5 – 4,4 (7,1 – 8,9) ms | - | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | étalonnage + π⁻¹ par état | 12,3 – 13,2 ms | ≤ 66,7 ms (1 fil) | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | LDPC par état, données (code 3) | 17,6 – 18,6 ms | ≤ 133 ms (2 fils) | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | LDPC au seuil synthétique, 2 fils, code 3 / code 1 | 18,1 / 19,7 états/s | ≥ 15 (20) états/s | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | ingestion `vq-rx` | 135 626 symboles/s ; max 302,7 ms par état | ≥ 5 295 (7 060) symboles/s | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 | cœurs CALCULÉS (30 i/s, 15 états/s) | 3,0 – 3,2 (HEAD) ; 1,4 – 2,3 (arbre de travail) | ≤ 5 fils prévus | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| empreinte des blocs = PC | — | identique exigée | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| empreinte des blocs = PC | - | identique exigée | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
 
 ## 8. En déduire les paramètres de D6
 
@@ -437,7 +437,7 @@ préparation : `dd9dc04da46336d9` (`prepare_manifeste.txt`). **Rien n'a tourné 
 
 | Preuve | Résultat | Pièce |
 |---|---|---|
-| Outil : `cargo test` (8 tests, dont `settings_side_by_side` et l'extension de `classes_follow_capacity_then_frequency`), `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check` | réussis / propres | — |
+| Outil : `cargo test` (8 tests, dont `settings_side_by_side` et l'extension de `classes_follow_capacity_then_frequency`), `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check` | réussis / propres | - |
 | ELF Android reconstruit par `prepare` depuis l'arbre corrigé | `DYN`, `FLAGS_1 PIE`, interpréteur `/system/bin/linker64`, 3 segments LOAD alignés sur 0x4000, aucun segment TLS, aucune TEXTREL, NEEDED `libdl` / `libm` / `libc` seulement, aucune importation réseau ; 3 358 912 o dépouillé (17 753 864 o complet) | `final_prepare_controle_elf.txt` |
 | `stages` sur l'extrait F-r3 (PC, 3 répétitions) | `complet` : 17 états, 1 003 / 1 003 blocs, `empreinte_etats` `789095f8…` = celle du binaire de HEAD sur le même extrait ; `suivi_n2` : 1 003 / 1 003, MÊME `empreinte_decodage` (`5062269c…`) que `complet` (itérations différentes : `empreinte_blocs` `cb677edb…` contre `34d8e516…`) ; stables sur les répétitions | `final_pc_stages_reference.txt` |
 | `realtime` sur l'extrait (PC, ×1, 10 s, 11,5 tours) | tenu : 300 images, 0 retirée, 174 états décodés, 0 jamais vu, 10 266 / 10 266 blocs ; front p50 ≈ 28 à 50 ms selon la charge du moment (non tenu à ×1 dans un essai sous charge : 20 états jamais vus, avant la correction de la règle (2) ; voir rapport temps réel §12.2) | `final_pc_realtime.{txt,json}` |
@@ -461,13 +461,13 @@ d'abord `tools/ff1_bench_phone.sh prepare`, ≈ 3 min, sans téléphone ; l'extr
 | Poste | Base | Durée |
 |---|---|---|
 | Envoi | 209 Mio (binaire 3,2 Mio + extrait 205,7 Mio) à 18 Mio/s mesurés au labo | ≈ 12 s |
-| `info`, rapatriement, nettoyage | — | ≈ 6 s |
+| `info`, rapatriement, nettoyage | - | ≈ 6 s |
 | `realtime`, 3 passes | 15 s de rejeu + chargement de l'extrait en mémoire (216 Mo) + vidage | ≈ 3 × 20 s = 60 s |
 | `stages`, 4 classes | un passage des deux réglages ≈ 3,7 s sur un fil de PC (`push_frame` 87 + 56 ms × 26) ; 2 répétitions si le budget de 20 s le permet | ≈ 7 s × f par classe, ≤ 20 s + un passage |
 | `ldpc`, 4 classes | ≈ 2 s × f, budget 15 s | ≤ 60 s |
 | `ingest`, 2 classes | ≈ 1 s × f | ≤ 20 s |
 
-Avec f = 1 (X4), 2 à 3 (A720), 6 à 8 (A520) — HYPOTHÈSE — ≈ 12 + 6 + 60 + (45 + 20 + 15 + 7) +
+Avec f = 1 (X4), 2 à 3 (A720), 6 à 8 (A520) (HYPOTHÈSE) ≈ 12 + 6 + 60 + (45 + 20 + 15 + 7) +
 (15 + 6 + 6 + 2) + 10 ≈ **3 min 30 s** ; au pire, le délai global de 255 s coupe les étapes
 restantes (code 6) : connexion ≤ 255 s + une étape (≤ 190 s) + rapatriement et nettoyage ≈ 7 min
 40 s. `run --quick` (une répétition, budgets 10 / 8 s, 10 s de rejeu) pour rester sous 5 min.

@@ -1,4 +1,4 @@
-# M3 — Premier transfert physique écran → caméra (essai 1, 1 Mio)
+# M3 : Premier transfert physique écran → caméra (essai 1, 1 Mio)
 
 Date : 2026-12-02, 17 h 16 – 17 h 18. Nature de la preuve : **matériel réel** (écran filmé par
 la caméra d'un téléphone). Verdict : **PASS**.
@@ -59,3 +59,10 @@ de données source émises en théorie.
 
 Interruption et reprise, 100 Mio, orientation paysage, écran externe, HDR désactivé, traces par
 voie : NOT RUN.
+
+## Note du 2026-12-07 : bilan archivé et tiret cadratin
+
+Le 2026-12-07, par délégation du propriétaire, le tiret cadratin (U+2014) du champ `display` de
+`data/m3_essai1_tx.json` (bilan de l'émetteur) a été remplacé par un trait d'union. Le bilan archivé
+n'est donc plus identique octet pour octet au fichier écrit par l'émetteur ; aucune valeur n'a changé.
+Le fichier d'origine reste dans l'historique du dépôt (commit `c694979` et antérieurs).

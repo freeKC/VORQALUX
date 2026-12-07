@@ -42,5 +42,5 @@
   "exposition non mesurée (rampe absente de l'analyse : ramp_white_y inconnu)"
  ],
  "verdict": "non localisé",
- "consigne": "écran non localisé sur 32 image(s) sur 32 : au moins deux marqueurs hors de l'image ou masqués (vqlab ne dit pas lesquels) — éloignez un peu le téléphone et recentrez l'écran dans l'aperçu, puis relancez --cadrage"
+ "consigne": "écran non localisé sur 32 image(s) sur 32 : au moins deux marqueurs hors de l'image ou masqués (vqlab ne dit pas lesquels) - éloignez un peu le téléphone et recentrez l'écran dans l'aperçu, puis relancez --cadrage"
 }

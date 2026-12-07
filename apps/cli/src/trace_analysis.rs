@@ -3363,14 +3363,14 @@ fn correlate(
 fn f(v: Option<f64>, digits: usize) -> String {
     match v {
         Some(v) => format!("{v:.digits$}"),
-        None => "—".into(),
+        None => "-".into(),
     }
 }
 
 fn pct(v: Option<f64>) -> String {
     match v {
         Some(v) => format!("{:.1} %", v * 100.0),
-        None => "—".into(),
+        None => "-".into(),
     }
 }
 
@@ -3397,10 +3397,10 @@ pub fn print_report(out: &mut dyn Write, r: &AnalysisReport) -> Result<(), CliEr
         wr(out, format_args!(
             "segment {} ({}, run {}) : horloge {}, placement {} (décalage {:.3} s), {:.1} s observées, {} relevés, base {}, statut {}, chunks {} ; premier accrochage {} s après le début (time_to_lock_ms {})\n",
             s.index, s.fichier, s.run_id, match s.horloge { Clock::Monotonic => "monotonic_ns", Clock::Sim => "sim_time_ns" }, s.placement, s.decalage_s, s.duree_observee_s,
-            s.releves, s.base, s.statut.as_deref().unwrap_or("—"),
-            s.chunks_verifies_fin.map_or("—".into(), |c| c.to_string()),
+            s.releves, s.base, s.statut.as_deref().unwrap_or("-"),
+            s.chunks_verifies_fin.map_or("-".into(), |c| c.to_string()),
             f(s.temps_au_premier_accrochage_s, 2),
-            s.time_to_lock_ms.map_or("—".into(), |v| v.to_string())
+            s.time_to_lock_ms.map_or("-".into(), |v| v.to_string())
         ))?;
     }
     let g = &r.global;
@@ -3491,14 +3491,14 @@ pub fn print_report(out: &mut dyn Write, r: &AnalysisReport) -> Result<(), CliEr
             out,
             format_args!(
                 "  bout en bout : {} octets optiques en {:.1} s = {} octet/s ({} Kio/s){}\n",
-                b.octets_optiques.map_or("—".into(), |v| v.to_string()),
+                b.octets_optiques.map_or("-".into(), |v| v.to_string()),
                 b.duree_s,
                 f(b.utile_final_octet_s, 1),
                 f(b.utile_final_kio_s, 2),
                 if b.ecarts_connus {
                     ""
                 } else {
-                    " — écart entre traces inconnu, non compté"
+                    " - écart entre traces inconnu, non compté"
                 }
             ),
         )?;
@@ -3530,10 +3530,10 @@ pub fn print_report(out: &mut dyn Write, r: &AnalysisReport) -> Result<(), CliEr
         wr(out, format_args!(
             "  segment {} de {:.1} à {:.1} s ({:.1} s) : {} paquets valides ({} /s), chunks {}→{} ; {}\n",
             p.segment, p.t_debut_s, p.t_fin_s, p.duree_s,
-            p.paquets_valides.map_or("—".into(), |v| v.to_string()),
+            p.paquets_valides.map_or("-".into(), |v| v.to_string()),
             f(p.paquets_valides_par_s, 1),
-            p.chunks_verifies_debut.map_or("—".into(), |v| v.to_string()),
-            p.chunks_verifies_fin.map_or("—".into(), |v| v.to_string()),
+            p.chunks_verifies_debut.map_or("-".into(), |v| v.to_string()),
+            p.chunks_verifies_fin.map_or("-".into(), |v| v.to_string()),
             p.interpretation
         ))?;
     }
@@ -3621,9 +3621,9 @@ pub fn print_report(out: &mut dyn Write, r: &AnalysisReport) -> Result<(), CliEr
             e.format,
             e.source.as_deref().map_or(String::new(), |s| format!(", {s}")),
             e.duree_s, e.pause_s, f(e.brut_affiche_octet_s, 1), f(e.brut_affiche_kio_s, 2),
-            e.presentations.map_or("—".into(), |v| v.to_string()),
-            e.rafraichissements_manques.map_or("—".into(), |v| v.to_string()),
-            e.presentations_en_retard.map_or("—".into(), |v| v.to_string())
+            e.presentations.map_or("-".into(), |v| v.to_string()),
+            e.rafraichissements_manques.map_or("-".into(), |v| v.to_string()),
+            e.presentations_en_retard.map_or("-".into(), |v| v.to_string())
         ))?;
         for h in &e.hypotheses {
             wr(out, format_args!("  hypothèse : {h}\n"))?;

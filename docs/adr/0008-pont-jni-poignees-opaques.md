@@ -1,6 +1,6 @@
-# ADR 0008 — Pont JNI `vq-ffi` : poignées opaques, aucune panique traversante, thread caméra non bloquant
+# ADR 0008 : Pont JNI `vq-ffi`, poignées opaques, aucune panique traversante, thread caméra non bloquant
 
-Date : 2026-12-02 — Statut : accepté
+Date : 2026-12-02 ; Statut : accepté
 
 ## Contexte
 
@@ -15,7 +15,7 @@ rappel caméra ne doit pas attendre le disque (fsync) ni le décodage RaptorQ.
 
 Crate `crates/ffi` (cdylib + rlib), deux couches :
 
-1. **`session` — cœur en Rust pur**, sans JNI ni `unsafe`, testable sur PC
+1. **`session` : cœur en Rust pur**, sans JNI ni `unsafe`, testable sur PC
    (`crates/ffi/src/session/mod.rs`). Une `NativeSession` possède :
    - le démodulateur (`vq_phy::Demodulator`), appelé **sur le thread caméra** sous `try_lock` :
      un appel concurrent reçoit `E_BUSY` au lieu d'attendre ;
@@ -28,7 +28,7 @@ Crate `crates/ffi` (cdylib + rlib), deux couches :
      un pool rayon dédié à la démodulation (`demod_threads`, 0 par défaut).
    Le thread caméra ne fait **aucune E/S disque** et ne conserve pas le tampon de l'image après
    le retour de l'appel.
-2. **`jni_api` — seule couche `unsafe`** (avec `sysprobe.rs` pour `clock_gettime`) :
+2. **`jni_api` : seule couche `unsafe`** (avec `sysprobe.rs` pour `clock_gettime`) :
    17 fonctions `Java_com_vorqalux_receiver_core_NativeCore_*` (`#[unsafe(no_mangle)]`). Chaque
    appel passe par `EnvUnowned::with_env` (`catch_unwind`) avec deux politiques d'erreur :
    `ThrowJava` (exception Java dont le message commence par un code stable entre crochets,

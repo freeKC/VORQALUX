@@ -107,12 +107,12 @@
   {
    "verdict": "ALERTE",
    "critere": "avertissement de l'analyse",
-   "detail": "26 image(s) écartée(s) : recalage incohérent (résidu des marqueurs > 12 px écran, faux marqueur probable ; un marqueur hors champ ?) — vérifier le cadrage"
+   "detail": "26 image(s) écartée(s) : recalage incohérent (résidu des marqueurs > 12 px écran, faux marqueur probable ; un marqueur hors champ ?) - vérifier le cadrage"
   },
   {
    "verdict": "ALERTE",
    "critere": "avertissement de l'analyse",
-   "detail": "2 image(s) verrouillée(s) sur 3 marqueurs seulement (colonne markers de frames.csv ≠ 15) : marqueur hors champ ou masqué — cadrage à revoir"
+   "detail": "2 image(s) verrouillée(s) sur 3 marqueurs seulement (colonne markers de frames.csv ≠ 15) : marqueur hors champ ou masqué - cadrage à revoir"
   },
   {
    "verdict": "ALERTE",
@@ -170,8 +170,8 @@
    "brut_affiche_kio_s": "0.0",
    "brut_recu_correct_kio_s": "0.0",
    "information_kio_s": "0.0",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -188,8 +188,8 @@
    "brut_affiche_kio_s": "2018.7",
    "brut_recu_correct_kio_s": "1601.7",
    "information_kio_s": "816.6",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -204,10 +204,10 @@
    "mi_bits": "0.000000",
    "discernible_levels": "",
    "brut_affiche_kio_s": "2691.7",
-   "brut_recu_correct_kio_s": "—",
-   "information_kio_s": "—",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "brut_recu_correct_kio_s": "-",
+   "information_kio_s": "-",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -222,10 +222,10 @@
    "mi_bits": "0.000000",
    "discernible_levels": "",
    "brut_affiche_kio_s": "896.2",
-   "brut_recu_correct_kio_s": "—",
-   "information_kio_s": "—",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "brut_recu_correct_kio_s": "-",
+   "information_kio_s": "-",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   }
  ]

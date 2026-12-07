@@ -24,7 +24,7 @@
 //! | Corps | Contenu |
 //! |---|---|
 //! | 1 Verified | kind, 3 réservés, block u32, chunk_len u32, preuve (32·d octets) |
-//! | 2 Revoked | kind, 3 réservés, block u32 — le chunk n'est plus considéré vérifié |
+//! | 2 Revoked | kind, 3 réservés, block u32 : le chunk n'est plus considéré vérifié |
 //! | 3 Finalized | kind, 3 réservés, SHA-256 du fichier (32 octets) |
 //!
 //! Relecture : la première entrée incomplète, de longueur aberrante, de CRC invalide ou

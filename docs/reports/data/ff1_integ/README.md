@@ -37,9 +37,9 @@ images brutes, `luma.raw` et fichiers reconstruits supprimés dès qu'inutiles p
 | `pleine_R_t8` | 3200×2000 → 3840×2160, M = 20 | 1 (R), 8 | 9 Mio | 320 (0) | 160 / 0 | 0 | **973,5** | 980,4 | − 0,71 % | 14,953 / 15,000 | 160 / 160 | identique |
 | `pleine_T_t8` | idem | 3 (T), 8 | 12 Mio | 320 (0) | 160 / 0 | 0 | **1 298,0** | 1 307,2 | − 0,71 % | 14,953 / 15,000 | 160 / 160 | identique |
 | `pleine_R_t6` | idem | 1 (R), **6** | 11 Mio | 293 (0) | 195 / 0 | 0 | **1 299,7** | 1 309,8 | − 0,77 % | 19,931 / 20,000 | 195 / 195 | identique |
-| `petit_final` | 1280×800 → 1408×880, M = 8 | 1, 8 | 300 Kio | 140 (0) | 70 / 0 | 0 | 82,6 | — | — | 14,892 / 15,000 | 70 / 70 | identique |
-| `petit_c3_t6_drop10` | idem | 3, 6, 10 % d'images perdues | 300 Kio | 124 (12) | 86 / 4 | 4,65 % (8,89 % avec les états jamais décodés) | 130,4 | — | — | 19,924 / 20,000 | 86 / 86 | identique |
-| `petit_c4_exp` | idem | **4 (expérimental)**, 8 | 300 Kio | 140 (0) | 70 / 0 | 0 | 125,0 | — | — | 14,892 / 15,000 | 70 / 70 | identique |
+| `petit_final` | 1280×800 → 1408×880, M = 8 | 1, 8 | 300 Kio | 140 (0) | 70 / 0 | 0 | 82,6 | - | - | 14,892 / 15,000 | 70 / 70 | identique |
+| `petit_c3_t6_drop10` | idem | 3, 6, 10 % d'images perdues | 300 Kio | 124 (12) | 86 / 4 | 4,65 % (8,89 % avec les états jamais décodés) | 130,4 | - | - | 19,924 / 20,000 | 86 / 86 | identique |
+| `petit_c4_exp` | idem | **4 (expérimental)**, 8 | 300 Kio | 140 (0) | 70 / 0 | 0 | 125,0 | - | - | 14,892 / 15,000 | 70 / 70 | identique |
 
 Lecture :
 

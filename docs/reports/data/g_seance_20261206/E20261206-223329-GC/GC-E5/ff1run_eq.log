@@ -30,7 +30,7 @@ compteurs incohérents (20 premiers) : 337266172, 337266300, 337266396, 33726642
 référence : 28309 états régénérés en 239.9 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 13345374 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 1055 (écarts 0)
 canal (états cohérents) : erreur dure 3.9919e-1 (162073613 / 406008221 cellules, moyenne des observations), pilotes 3.7891e-1 (2444780 / 6452079) ; information mutuelle Miller-Madow (labo, 2 × 64 cases sur [−0,5 ; 1,5]) 0.0449 bit/cellule sur la moyenne, 0.0308 sur les observations isolées ; observations 1376 dont 0 plus proches d'un état voisin (oracle d'identité par la vérité) et 828 d'identité douteuse (> 30 % d'erreur dure sans voisin c ± 1 plus proche : état plus éloigné, image à cheval ou canal très mauvais)
 bits affichés (cellules de données, états cohérents) : 0.50000 de 1 sur 601968600 (brouillage et bourrage pseudo-aléatoires : équilibre attendu à 0,5)
-états incohérents : erreur dure contre la référence 4.7824e-1 (25066 / 52413 cellules), pilotes 2.5287e-1 (22 / 87) — ≈ 0,5 sur les données avec des pilotes lus : les bits régénérés ne sont pas ceux affichés
+états incohérents : erreur dure contre la référence 4.7824e-1 (25066 / 52413 cellules), pilotes 2.5287e-1 (22 / 87) - ≈ 0,5 sur les données avec des pilotes lus : les bits régénérés ne sont pas ceux affichés
 carte de l'erreur dure par zone (‰, ligne = zone verticale) :
    403.403 403.434 403.873 404.249 402.322 404.548 407.560 416.500
    391.161 391.898 391.647 395.532 392.093 396.190 395.096 405.511
@@ -44,7 +44,7 @@ produit contre rejeu (code affiché de chaque état, états comparés 1041) : é
   type c8:0   états évalués    344 blocs     1032 décodés par le produit      464 (55.039 % perdus) ; rejeu réel 464 ; coset 464 ; GMI 0.9507 (égaliseur ; sans égaliseur 0.8922)
 égaliseur : 1055 états égalisés ; zones laissées à l'identité 6551 sur 42200 (zone × état, 15.52 %) ; états retirés de la fenêtre (accord des références sous 75 %) 700
 fast-decode (rx/GC-E5/dec_eq/rapport) : 1055 états de etats.csv, 1055 en commun, 1055 identiques (décodés, non convergents, CRC faux, effacés, en-tête rejeté)
-rejeu en coset (états cohérents 1041, durée au format 52.050 s, au journal 52.075 s ; EXCLUS, non évalués (référence) : 14 états incohérents, 0 états hors de l'émission journalisée — pertes calculées SANS eux) :
+rejeu en coset (états cohérents 1041, durée au format 52.050 s, au journal 52.075 s ; EXCLUS, non évalués (référence) : 14 états incohérents, 0 états hors de l'émission journalisée - pertes calculées SANS eux) :
   c2  a-hist64x2-w8  LDPC(18088,10336)  id 2 blocs   28020 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.0238
   c2  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs   27553 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.0238
   c4  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs    3220 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.1801

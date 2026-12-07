@@ -238,7 +238,7 @@ def cmd_txcheck(args):
     if opts.get("out"):
         dump_json(opts["out"], out)
     print(f"émetteur pendant la rafale : {out['verdict']}"
-          + (f" — {'; '.join(out['raisons'])}" if out["raisons"] else ""))
+          + (f" - {'; '.join(out['raisons'])}" if out["raisons"] else ""))
     for k in ("avance_s", "marge_fin_s", "trou_max_ms", "incertitude_ms", "etats_rafale", "etats_prolonges_rafale",
               "part_prolongee_rafale", "cadence_etats_mesuree", "cadence_etats_nominale", "etats_prolonges_total",
               "part_prolongee_total"):
@@ -695,7 +695,7 @@ def step_state(run):
     else:
         pulled = "absent"
     if sim:
-        phone = "—"
+        phone = "-"
     elif "phone_deleted" in st:
         phone = "supprimé, vérifié"
     elif "discarded" in st:
@@ -708,13 +708,13 @@ def step_state(run):
         phone = "jeu sur le téléphone"
     else:
         phone = "non suivi (étape non différée)"
-    verdict = "—"
+    verdict = "-"
     if os.path.exists(os.path.join(run, "check.json")):
         try:
             verdict = load_json(os.path.join(run, "check.json")).get("verdict") or "?"
         except (OSError, ValueError):
             verdict = "illisible"
-    tx = "—"
+    tx = "-"
     if os.path.exists(os.path.join(run, "tx_check.json")):
         try:
             tx = load_json(os.path.join(run, "tx_check.json")).get("verdict") or "?"
@@ -723,7 +723,7 @@ def step_state(run):
     ff1 = rj.get("profile") in ("ff1", "ff1h")
     analyse = ("faite" if os.path.exists(os.path.join(run, "analyse", "report.json")) else
                ("non demandée" if rj.get("analyze") is False else "à faire"))
-    codes = "faits" if os.path.exists(os.path.join(run, "codes", "codes_states.csv")) else "—"
+    codes = "faits" if os.path.exists(os.path.join(run, "codes", "codes_states.csv")) else "-"
     if ff1:
         # Rafale FF1 : pas d'analyse lab-frame ; colonne « codes » = décodage fast-decode (decode.json).
         analyse = "sans objet (FF1)"
@@ -743,7 +743,7 @@ def step_state(run):
         "analyse": analyse,
         "controle": verdict,
         "codes": codes,
-        "dechargee": "oui, vérifié" if off else "—",
+        "dechargee": "oui, vérifié" if off else "-",
         "en_attente": is_pending(run),
     }
 

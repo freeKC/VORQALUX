@@ -9,7 +9,7 @@ criterion_e_variants_table` (`CRITERE_E_TIRAGES=200`). Écran du registre 3200 �
 Rapport = états jusqu'à la complétion / durée idéale `C·(K + 2) / (symboles de données par état
 du récepteur)`, pire de trois arrivées (0, 0,37 et 1,71 tour estimé) et de deux compteurs
 initiaux (11 et 123 456) ; `**>**` : au-delà de 1,15. « Tour / actuel » : états d'un tour
-mesuré, rapportés à la variante actuelle (— : pas de tour commun). « Ouverts au plus » : chunks
+mesuré, rapportés à la variante actuelle (- : pas de tour commun). « Ouverts au plus » : chunks
 reçus en partie et non complets, au plus, du récepteur de tous les types ; des récepteurs
 limités à un type. « Q par visite » : symboles par chunk et par visite d'une fenêtre.
 
@@ -122,27 +122,27 @@ limités à un type. « Q par visite » : symboles par chunk et par visite d'une
 | QuotaEntier | P-C | 5 fenêtres (C = 320, W = 64) | 1130 | 7.239 | 64 ; 320 | c2:3 5.696 **>** ; c3:3 2.546 **>** ; c4:3 1.777 **>** ; c8:3 1.555 **>** ; c12:3 1.003 ; tous 6.587 **>** |
 | QuotaEntier | P-C | 13 fenêtres (C = 832, W = 64) | 1130 | 7.238 | 73 ; 832 | c2:3 6.599 **>** ; c3:3 2.675 **>** ; c4:3 1.778 **>** ; c8:3 1.556 **>** ; c12:3 1.003 ; tous 7.652 **>** |
 | QuotaEntier | P-C | W = 1 (C = 2, 2 fenêtres) | 1130 | 5.889 | 1 ; 2 | c2:3 3.330 **>** ; c3:3 1.302 **>** ; c4:3 1.066 ; c8:3 1.017 ; c12:3 1.002 ; tous 3.867 **>** |
-| FenetresParType | G-A | 1 fenêtre (C = 2, W = 128 : 512 Kio, fichier de G-C) | 1130 | — | 2 ; 2 | c2:3 1.074 ; c2:0 1.011 ; tous 1.112 |
-| FenetresParType | G-A | 1 fenêtre (C = 48, W = 128 : 12 Mio, fichier de G-A) | 1130 | — | 48 ; 48 | c2:3 1.016 ; c2:0 1.004 ; tous 1.014 |
-| FenetresParType | G-A | 2 fenêtres (C = 128, W = 64) | 1130 | — | 128 ; 128 | c2:3 1.056 ; c2:0 1.053 ; tous 1.366 **>** |
-| FenetresParType | G-A | 3 fenêtres (C = 192, W = 64) | 1130 | — | 128 ; 128 | c2:3 1.071 ; c2:0 1.069 ; tous 1.386 **>** |
-| FenetresParType | G-A | 5 fenêtres (C = 320, W = 64) | 1130 | — | 192 ; 128 | c2:3 1.084 ; c2:0 1.082 ; tous 1.401 **>** |
-| FenetresParType | G-A | 13 fenêtres (C = 832, W = 64) | 1130 | — | 239 ; 128 | c2:3 1.095 ; c2:0 1.093 ; tous 1.416 **>** |
-| FenetresParType | G-A | W = 1 (C = 2, 2 fenêtres) | 1130 | — | 2 ; 2 | c2:3 1.289 **>** ; c2:0 1.105 ; tous 1.668 **>** |
-| FenetresParType | G-C | 1 fenêtre (C = 2, W = 128 : 512 Kio, fichier de G-C) | 1130 | — | 2 ; 2 | c2:3 1.031 ; c2:2 1.037 ; c4:3 1.000 ; c8:0 1.003 ; tous 1.142 |
-| FenetresParType | G-C | 1 fenêtre (C = 48, W = 128 : 12 Mio, fichier de G-A) | 1130 | — | 48 ; 48 | c2:3 1.010 ; c2:2 1.008 ; c4:3 1.010 ; c8:0 1.001 ; tous 1.023 |
-| FenetresParType | G-C | 2 fenêtres (C = 128, W = 64) | 1130 | — | 128 ; 128 | c2:3 1.055 ; c2:2 1.053 ; c4:3 1.056 ; c8:0 1.051 ; tous 1.864 **>** |
-| FenetresParType | G-C | 3 fenêtres (C = 192, W = 64) | 1130 | — | 192 ; 128 | c2:3 1.071 ; c2:2 1.070 ; c4:3 1.072 ; c8:0 1.068 ; tous 2.033 **>** |
-| FenetresParType | G-C | 5 fenêtres (C = 320, W = 64) | 1130 | — | 320 ; 128 | c2:3 1.083 ; c2:2 1.082 ; c4:3 1.084 ; c8:0 1.082 ; tous 2.056 **>** |
-| FenetresParType | G-C | 13 fenêtres (C = 832, W = 64) | 1130 | — | 448 ; 128 | c2:3 1.094 ; c2:2 1.094 ; c4:3 1.096 ; c8:0 1.094 ; tous 2.077 **>** |
-| FenetresParType | G-C | W = 1 (C = 2, 2 fenêtres) | 1130 | — | 2 ; 2 | c2:3 1.203 **>** ; c2:2 1.174 **>** ; c4:3 1.081 ; c8:0 1.050 ; tous 1.958 **>** |
-| FenetresParType | P-C | 1 fenêtre (C = 2, W = 128 : 512 Kio, fichier de G-C) | 1130 | — | 2 ; 2 | c2:3 1.182 **>** ; c3:3 1.033 ; c4:3 1.005 ; c8:3 1.009 ; c12:3 1.002 ; tous 1.248 **>** |
-| FenetresParType | P-C | 1 fenêtre (C = 48, W = 128 : 12 Mio, fichier de G-A) | 1130 | — | 48 ; 48 | c2:3 1.016 ; c3:3 1.008 ; c4:3 1.008 ; c8:3 1.010 ; c12:3 1.003 ; tous 1.029 |
-| FenetresParType | P-C | 2 fenêtres (C = 128, W = 64) | 1130 | — | 128 ; 128 | c2:3 1.057 ; c3:3 1.055 ; c4:3 1.055 ; c8:3 1.057 ; c12:3 1.052 ; tous 1.228 **>** |
-| FenetresParType | P-C | 3 fenêtres (C = 192, W = 64) | 1130 | — | 192 ; 128 | c2:3 1.072 ; c3:3 1.074 ; c4:3 1.072 ; c8:3 1.072 ; c12:3 1.068 ; tous 1.245 **>** |
-| FenetresParType | P-C | 5 fenêtres (C = 320, W = 64) | 1130 | — | 256 ; 128 | c2:3 1.084 ; c3:3 1.085 ; c4:3 1.084 ; c8:3 1.085 ; c12:3 1.081 ; tous 1.258 **>** |
-| FenetresParType | P-C | 13 fenêtres (C = 832, W = 64) | 1130 | — | 320 ; 128 | c2:3 1.094 ; c3:3 1.096 ; c4:3 1.095 ; c8:3 1.096 ; c12:3 1.093 ; tous 1.271 **>** |
-| FenetresParType | P-C | W = 1 (C = 2, 2 fenêtres) | 1130 | — | 2 ; 2 | c2:3 1.396 **>** ; c3:3 1.033 ; c4:3 1.066 ; c8:3 1.058 ; c12:3 1.051 ; tous 1.622 **>** |
+| FenetresParType | G-A | 1 fenêtre (C = 2, W = 128 : 512 Kio, fichier de G-C) | 1130 | - | 2 ; 2 | c2:3 1.074 ; c2:0 1.011 ; tous 1.112 |
+| FenetresParType | G-A | 1 fenêtre (C = 48, W = 128 : 12 Mio, fichier de G-A) | 1130 | - | 48 ; 48 | c2:3 1.016 ; c2:0 1.004 ; tous 1.014 |
+| FenetresParType | G-A | 2 fenêtres (C = 128, W = 64) | 1130 | - | 128 ; 128 | c2:3 1.056 ; c2:0 1.053 ; tous 1.366 **>** |
+| FenetresParType | G-A | 3 fenêtres (C = 192, W = 64) | 1130 | - | 128 ; 128 | c2:3 1.071 ; c2:0 1.069 ; tous 1.386 **>** |
+| FenetresParType | G-A | 5 fenêtres (C = 320, W = 64) | 1130 | - | 192 ; 128 | c2:3 1.084 ; c2:0 1.082 ; tous 1.401 **>** |
+| FenetresParType | G-A | 13 fenêtres (C = 832, W = 64) | 1130 | - | 239 ; 128 | c2:3 1.095 ; c2:0 1.093 ; tous 1.416 **>** |
+| FenetresParType | G-A | W = 1 (C = 2, 2 fenêtres) | 1130 | - | 2 ; 2 | c2:3 1.289 **>** ; c2:0 1.105 ; tous 1.668 **>** |
+| FenetresParType | G-C | 1 fenêtre (C = 2, W = 128 : 512 Kio, fichier de G-C) | 1130 | - | 2 ; 2 | c2:3 1.031 ; c2:2 1.037 ; c4:3 1.000 ; c8:0 1.003 ; tous 1.142 |
+| FenetresParType | G-C | 1 fenêtre (C = 48, W = 128 : 12 Mio, fichier de G-A) | 1130 | - | 48 ; 48 | c2:3 1.010 ; c2:2 1.008 ; c4:3 1.010 ; c8:0 1.001 ; tous 1.023 |
+| FenetresParType | G-C | 2 fenêtres (C = 128, W = 64) | 1130 | - | 128 ; 128 | c2:3 1.055 ; c2:2 1.053 ; c4:3 1.056 ; c8:0 1.051 ; tous 1.864 **>** |
+| FenetresParType | G-C | 3 fenêtres (C = 192, W = 64) | 1130 | - | 192 ; 128 | c2:3 1.071 ; c2:2 1.070 ; c4:3 1.072 ; c8:0 1.068 ; tous 2.033 **>** |
+| FenetresParType | G-C | 5 fenêtres (C = 320, W = 64) | 1130 | - | 320 ; 128 | c2:3 1.083 ; c2:2 1.082 ; c4:3 1.084 ; c8:0 1.082 ; tous 2.056 **>** |
+| FenetresParType | G-C | 13 fenêtres (C = 832, W = 64) | 1130 | - | 448 ; 128 | c2:3 1.094 ; c2:2 1.094 ; c4:3 1.096 ; c8:0 1.094 ; tous 2.077 **>** |
+| FenetresParType | G-C | W = 1 (C = 2, 2 fenêtres) | 1130 | - | 2 ; 2 | c2:3 1.203 **>** ; c2:2 1.174 **>** ; c4:3 1.081 ; c8:0 1.050 ; tous 1.958 **>** |
+| FenetresParType | P-C | 1 fenêtre (C = 2, W = 128 : 512 Kio, fichier de G-C) | 1130 | - | 2 ; 2 | c2:3 1.182 **>** ; c3:3 1.033 ; c4:3 1.005 ; c8:3 1.009 ; c12:3 1.002 ; tous 1.248 **>** |
+| FenetresParType | P-C | 1 fenêtre (C = 48, W = 128 : 12 Mio, fichier de G-A) | 1130 | - | 48 ; 48 | c2:3 1.016 ; c3:3 1.008 ; c4:3 1.008 ; c8:3 1.010 ; c12:3 1.003 ; tous 1.029 |
+| FenetresParType | P-C | 2 fenêtres (C = 128, W = 64) | 1130 | - | 128 ; 128 | c2:3 1.057 ; c3:3 1.055 ; c4:3 1.055 ; c8:3 1.057 ; c12:3 1.052 ; tous 1.228 **>** |
+| FenetresParType | P-C | 3 fenêtres (C = 192, W = 64) | 1130 | - | 192 ; 128 | c2:3 1.072 ; c3:3 1.074 ; c4:3 1.072 ; c8:3 1.072 ; c12:3 1.068 ; tous 1.245 **>** |
+| FenetresParType | P-C | 5 fenêtres (C = 320, W = 64) | 1130 | - | 256 ; 128 | c2:3 1.084 ; c3:3 1.085 ; c4:3 1.084 ; c8:3 1.085 ; c12:3 1.081 ; tous 1.258 **>** |
+| FenetresParType | P-C | 13 fenêtres (C = 832, W = 64) | 1130 | - | 320 ; 128 | c2:3 1.094 ; c3:3 1.096 ; c4:3 1.095 ; c8:3 1.096 ; c12:3 1.093 ; tous 1.271 **>** |
+| FenetresParType | P-C | W = 1 (C = 2, 2 fenêtres) | 1130 | - | 2 ; 2 | c2:3 1.396 **>** ; c3:3 1.033 ; c4:3 1.066 ; c8:3 1.058 ; c12:3 1.051 ; tous 1.622 **>** |
 | VisitesCourtes | G-A | 1 fenêtre (C = 2, W = 128 : 512 Kio, fichier de G-C) | 142 | 1.125 | 2 ; 2 | c2:3 1.074 ; c2:0 1.011 ; tous 1.112 |
 | VisitesCourtes | G-A | 1 fenêtre (C = 48, W = 128 : 12 Mio, fichier de G-A) | 142 | 1.021 | 48 ; 48 | c2:3 1.020 ; c2:0 1.021 ; tous 1.014 |
 | VisitesCourtes | G-A | 2 fenêtres (C = 128, W = 64) | 142 | 1.026 | 128 ; 128 | c2:3 1.056 ; c2:0 1.033 ; tous 1.071 |

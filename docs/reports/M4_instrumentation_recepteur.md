@@ -1,4 +1,4 @@
-# M4 — Instrumentation du récepteur Android : entonnoir de débits et paquets par seconde
+# M4, instrumentation du récepteur Android : entonnoir de débits et paquets par seconde
 
 Lot « récepteur » du workflow d'instrumentation. Contrat normatif : `docs/TRACE_FUNNEL.md`
 (`funnel_version = 1`, code de référence `crates/rx/src/funnel.rs`), non modifié par ce lot.
@@ -146,7 +146,7 @@ nouveaux/doublons/inutiles, utile final) et un tableau des rendements, colonnes 
 sous les tableaux donne les durées couvertes, la base et l'éventuel arrêt du moyen à la
 complétion, et les tailles de `funnel_rates.geometry` (P0 : 96, 60, 32 octets) : rien n'est codé
 en dur pour P0. Aucune valeur recalculée par l'application (`FunnelTable`, `core/Funnel.kt`) ;
-une grandeur absente s'affiche « — ». Tests JVM (`FunnelTableTest`, 5 tests) sur deux
+une grandeur absente s'affiche par un tiret long (`Format.UNKNOWN`). Tests JVM (`FunnelTableTest`, 5 tests) sur deux
 instantanés réels écrits par les tests Rust : `native-fixtures/snapshot_funnel.json`
 (`VQ_WRITE_FUNNEL_FIXTURE`, canal typique) et `native-fixtures/snapshot_funnel_resumed.json`
 (`VQ_WRITE_FUNNEL_RESUMED_FIXTURE`, session reprise).
@@ -187,7 +187,7 @@ calculées par `work/instr/rx-fix/scripts/packets_sums.py`, hors dépôt) :
 
 | Voie B | exécution 1 | exécution 2 | relecteur | rapport initial |
 |---|---|---|---|---|
-| `Σ data` (stable) | 8 251 | 8 251 | 8 251 | — |
+| `Σ data` (stable) | 8 251 | 8 251 | 8 251 | - |
 | `Σ data_first_seen` (stable) | 4 134 | 4 134 | 4 134 | 4 134 |
 | `Σ data_distinct` (varie) | 4 372 | 4 218 | 4 234 | 4 304 |
 | `Σ data_recaptures` (varie) | 3 879 | 4 033 | 4 017 | 3 947 |
@@ -204,18 +204,18 @@ volontairement non journalisée : volume non borné) ; (b) séparer une recaptur
 du même fragment à moins de 2 s (carrousel très court : petit fichier) ; (c) une horloge
 commune : alignement par `utc` (± écart des horloges murales) ou `--offset-s`, plus la latence
 d'ingestion (au plus `backlog_frames` images, `frames.backlog_batches`) ; sur des intervalles de
-1 s, l'incertitude d'alignement domine — seuls des cumuls sur des dizaines de secondes sont
+1 s, l'incertitude d'alignement domine : seuls des cumuls sur des dizaines de secondes sont
 interprétables.
 
 ## 4. Vérification
 
 | Commande | Résultat | Nature |
 |---|---|---|
-| `cargo fmt -p vq-ffi -- --check` | vert | — |
-| `cargo clippy -p vq-ffi --all-targets -- -D warnings` | vert | — |
+| `cargo fmt -p vq-ffi -- --check` | vert | - |
+| `cargo clippy -p vq-ffi --all-targets -- -D warnings` | vert | - |
 | `cargo test -p vq-ffi` | 16 unitaires (dont 5 du lot), `alloc_per_frame` 1, `diagnostics_e2e` 3, `funnel_e2e` 5 (+1 banc ignoré), `session_e2e` 10 : tous verts | UNITAIRE, SIMULATION |
-| `VQ_ANDROID_TARGET_DIR=…/wf-instr-rx-android tools/build-android-libs.sh` | 19 symboles JNI (arm64-v8a, x86_64), alignement 16 Kio, aucune importation réseau, dépendances libdl, libm, libc | — |
-| `./gradlew --offline lint testDebugUnitTest assembleDebug checkDebugApkPolicy` | BUILD SUCCESSFUL ; 56 tests JVM, 0 échec (dont `FunnelTableTest` 5) ; lint : 2 avertissements préexistants (`OldTargetApi`, `ChromeOsAbiSupport`) ; politique APK OK | — |
+| `VQ_ANDROID_TARGET_DIR=…/wf-instr-rx-android tools/build-android-libs.sh` | 19 symboles JNI (arm64-v8a, x86_64), alignement 16 Kio, aucune importation réseau, dépendances libdl, libm, libc | - |
+| `./gradlew --offline lint testDebugUnitTest assembleDebug checkDebugApkPolicy` | BUILD SUCCESSFUL ; 56 tests JVM, 0 échec (dont `FunnelTableTest` 5) ; lint : 2 avertissements préexistants (`OldTargetApi`, `ChromeOsAbiSupport`) ; politique APK OK | - |
 
 `crates/ffi/tests/funnel_e2e.rs` :
 
@@ -409,7 +409,7 @@ d'abord été vérifié ; tous sont fondés. Les tests ajoutés échouent sur le
 correction (échec montré ci-dessous) et passent après, sauf le test de pause (§8.7), qui
 comblait une lacune de couverture et passait déjà.
 
-### 8.1 Majeur — base du moyen jamais rebasée (deux fichiers sur un handle, reprise automatique)
+### 8.1 Majeur : base du moyen jamais rebasée (deux fichiers sur un handle, reprise automatique)
 
 - **Vérification.** `FunnelHistory.first_lock` n'était posé qu'une fois par handle. Contre-exemple
   `cx2` du relecteur relancé avant correction **[SIMULATION IDÉALE]** : après B, « moyen utile
@@ -438,7 +438,7 @@ comblait une lacune de couverture et passait déjà.
   `average_is_rebased_on_each_session_and_frozen_at_completion` et
   `session_attached_before_the_first_lock_takes_its_base_at_the_lock`.
 
-### 8.2 Majeur — le moyen courait après la complétion
+### 8.2 Majeur : le moyen courait après la complétion
 
 - **Vérification.** `average` prenait l'instantané courant comme fin et le temps actif court sans
   image. Le test `average_follows_the_active_session_and_stops_at_completion`, lancé avant la
@@ -456,7 +456,7 @@ comblait une lacune de couverture et passait déjà.
   attendu. Fixture actuelle : `average_until_ms` = 31 746 contre `since_create_ms` = 32 956 ;
   moyen sur 30,711 s, contre 31,946 s pour `time.session_active_ms`, qui court encore.
 
-### 8.3 Mineur — banc « avec/sans instrumentation » nul au thread caméra
+### 8.3 Mineur : banc « avec/sans instrumentation » nul au thread caméra
 
 - **Vérification.** Fondé : les deux sessions du banc exécutent le même `process_frame`.
 - **Correction.** Vrai A/B entre HEAD et l'arbre courant (§5.1, 17 manches alternées, rapport
@@ -467,14 +467,14 @@ comblait une lacune de couverture et passait déjà.
   empreintes. Sans `cargo clean -p`, le binaire « courant » était celui de HEAD (`cmp` :
   identiques).
 
-### 8.4 Mineur — géométrie P0 et fenêtre codées en dur dans l'interface ; Cumul « Global »
+### 8.4 Mineur : géométrie P0 et fenêtre codées en dur dans l'interface ; Cumul « Global »
 
 - **Vérification.** Fondé : le texte de `SettingsScreens.kt` (96, 60, 32 octets) et l'en-tête
   « Inst. 5 s » de `Components.kt` étaient codés en dur. La colonne Cumul de « Global » montrait
   `bytesVerified`. Dans la fixture reprise, `bytes_verified` = 816 432 et
   `bytes_verified_optical` = 262 144.
 - **Correction.** `FunnelTable.legend(s)` lit `funnel_rates.geometry`, `instantHeader(s)` lit
-  `window_ms` (« — » si absent), et `spans(s)` dit la base et l'arrêt à la complétion.
+  `window_ms` (tiret long, `Format.UNKNOWN`, si absent), et `spans(s)` dit la base et l'arrêt à la complétion.
   `FunnelRowsTable` reçoit l'en-tête en paramètre. La ligne « Global » affiche
   `bytesVerifiedOptical`. Fins de ligne CRLF de `Components.kt` et `SettingsScreens.kt`
   conservées.
@@ -485,7 +485,7 @@ comblait une lacune de couverture et passait déjà.
   `resumed_session_splits_optical_and_resumed_bytes`. Le test P0 existant vérifie aussi « Inst.
   5 s » et le texte en 96/60/32.
 
-### 8.5 Mineur — ligne `packets` lue par aucun outil
+### 8.5 Mineur : ligne `packets` lue par aucun outil
 
 - **Vérification.** Fondé : `apps/cli/src/trace_analysis.rs` n'a pas de branche `packets`, qui
   tombe dans `_ => stats.evenements_inconnus += 1`.
@@ -493,7 +493,7 @@ comblait une lacune de couverture et passait déjà.
   rapprochement manuel. La branche demandée au lot « analyse » est listée comme point ouvert.
   `apps/cli` est hors du périmètre de ce lot.
 
-### 8.6 Mineur — chiffres variables cités comme fixes
+### 8.6 Mineur : chiffres variables cités comme fixes
 
 - **Vérification.** Fondé. Deux exécutions après correction donnent, voie B, `Σ data_distinct` =
   4 372 et 4 218, contre 4 234 chez le relecteur et 4 304 dans le rapport. `Σ data` = 8 251 et
@@ -503,7 +503,7 @@ comblait une lacune de couverture et passait déjà.
   `symbols_*` : 8 366/16 154/1 034, puis 8 318/16 137/1 028 avec 65 fragments pour un chunk déjà
   vérifié. Ces valeurs dépendent de l'instant où la preuve du chunk tombe.
 
-### 8.7 Mineur — tests sans pause, sans plusieurs sessions, sans ligne `fail`
+### 8.7 Mineur : tests sans pause, sans plusieurs sessions, sans ligne `fail`
 
 - **Vérification.** Fondé pour la pause et les sessions multiples. Pour la ligne `fail`, l'ajout
   est impossible dans le périmètre (voir §6).

@@ -1,4 +1,4 @@
-fast-decode : INCOMPLETE — 0 chunks vérifiés sur 2
+fast-decode : INCOMPLETE - 0 chunks vérifiés sur 2
 nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
 jeu : <séance>/GC-E5/capture/s1_GC-E5_225601 (1280 × 720, frame_count 1742) ; lignes 1742, illisibles 0, hors plage 0, images décodées 1742, dropped_before cumulé 0
 images : 1742 verrouillées, 1742 avec bandeau lu (1523 avec les deux), 219 bandeaux refusés, 1376 avec observations ; époques 1, états abandonnés 0

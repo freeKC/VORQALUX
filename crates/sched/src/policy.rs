@@ -756,7 +756,7 @@ pub fn r1s_affine_params(
     (a, c)
 }
 
-/// EXPÉRIMENTAL (R1-S, RECHERCHE_V2 §3.2) — n'est pas le profil P0.
+/// EXPÉRIMENTAL (R1-S, RECHERCHE_V2 §3.2) : n'est pas le profil P0.
 ///
 /// Même flux que P0 (slots manifeste, K sources puis R réparations par visite, ESI
 /// `K + (4e + lane)·R + j`, 8 fragments consécutifs) ; seul l'ordre des blocs change : au
@@ -845,7 +845,7 @@ impl SchedulePolicy for R1sAffinePolicy {
 
 // --- Entrelacement entre blocs -------------------------------------------------------------
 
-/// EXPÉRIMENTAL — entrelacement des symboles entre blocs, n'est pas le profil P0.
+/// EXPÉRIMENTAL : entrelacement des symboles entre blocs, n'est pas le profil P0.
 ///
 /// Ordre des blocs identique à P0 (position i → bloc `(floor(lane·C/4) + i) mod C`). Les
 /// positions sont groupées en fenêtres alignées de W positions consécutives
@@ -933,7 +933,7 @@ pub const DEFAULT_STAGGERED_WINDOW: u32 = 32;
 /// [`JointPolicy`].
 pub const DEFAULT_JOINT_WINDOW: u32 = 64;
 
-/// HORS P0, EXPÉRIMENTAL — ablation de l'ADR 0010 (l'ordonnancement par défaut de l'émetteur
+/// HORS P0, EXPÉRIMENTAL : ablation de l'ADR 0010 (l'ordonnancement par défaut de l'émetteur
 /// est [`JointPolicy`]).
 ///
 /// Même flux par voie que P0 (slot manifeste 1/16, 8 fragments consécutifs par symbole,
@@ -1055,7 +1055,7 @@ pub fn joint_slice(geom: &Geometry, lane: Lane) -> u32 {
     }
 }
 
-/// HORS P0 — fenêtre conjointe des quatre voies (ADR 0010).
+/// HORS P0 : fenêtre conjointe des quatre voies (ADR 0010).
 ///
 /// Les quatre voies parcourent les MÊMES fenêtres de W blocs, dans le même ordre (position i
 /// → bloc i), au même rythme : à chaque tour (passage sur les C blocs), une voie émet pour

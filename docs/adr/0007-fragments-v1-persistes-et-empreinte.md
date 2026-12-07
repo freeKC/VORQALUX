@@ -1,6 +1,6 @@
-# ADR 0007 — Persistance bornée des fragments V1 et identité de version par SHA-256 tronqué
+# ADR 0007 : Persistance bornée des fragments V1 et identité de version par SHA-256 tronqué
 
-Date : 2026-12-02 — Statut : accepté
+Date : 2026-12-02 ; Statut : accepté
 
 ## Contexte
 
@@ -45,7 +45,7 @@ Deux constats ont guidé la décision :
 ### Identité de version (`crates/rx/src/store.rs::fingerprint`)
 
 - L'**adresse** d'un symbole reste (manifest_id, bloc, ESI) et celle d'un fragment
-  (tag, type implicite, bloc, ESI, fragment) — voie, tuile, horodatage n'y participent pas.
+  (tag, type implicite, bloc, ESI, fragment) : voie, tuile, horodatage n'y participent pas.
 - La **version** (le contenu) d'un symbole est identifiée par les **64 premiers bits du SHA-256**
   de ses 256 octets (`Fingerprint = [u8; 8]`), recalculés à la relecture du disque ; jamais par le
   CRC. Elle sert à la déduplication et à l'arbitrage des conflits.

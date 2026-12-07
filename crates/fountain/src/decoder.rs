@@ -201,7 +201,7 @@ impl BlockDecoder {
     /// Tente de restituer exactement F octets.
     ///
     /// Ne fait rien (retourne `None`) s'il y a moins de K symboles, ou si l'ensemble n'a pas
-    /// changé depuis la tentative précédente — y compris après un succès : le record n'est
+    /// changé depuis la tentative précédente, y compris après un succès : le record n'est
     /// rendu qu'une fois par ensemble de symboles. Le résultat n'est **pas vérifié** : il doit
     /// passer la preuve Merkle avant tout commit (DOSSIER §7).
     pub fn try_decode(&mut self) -> Option<Vec<u8>> {

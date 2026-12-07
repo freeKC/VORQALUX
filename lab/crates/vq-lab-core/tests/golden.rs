@@ -173,7 +173,7 @@ fn golden_vectors_are_frozen() {
         assert_eq!(k, fk, "vecteurs calculés :\n{listing}");
         assert_eq!(
             v, fv,
-            "{k} : 0x{v:08X} au lieu de 0x{fv:08X} — rendu ou vérité terrain modifiés ; \
+            "{k} : 0x{v:08X} au lieu de 0x{fv:08X} - rendu ou vérité terrain modifiés ; \
              vecteurs calculés :\n{listing}"
         );
     }

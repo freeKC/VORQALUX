@@ -1,4 +1,4 @@
-# VORQALUX Optical Lab — procédure des séances (mesures physiques)
+# VORQALUX Optical Lab : procédure des séances (mesures physiques)
 
 Marche à suivre exacte pour l'orchestrateur, avec l'utilisateur qui pose (ou tient) le téléphone
 devant l'écran. Les questions et les décisions sont dans `PLAN_EXPERIENCES.md` ; ce document dit
@@ -37,14 +37,14 @@ A="shell am start -n com.vorqalux.lab/.LabActivity"
 `lab-run.sh --step <étape>` fait tout le reste pour une étape : contrôle d'espace disque, capture
 par adb, attente de la fin de rafale, rapatriement vérifié (`pull-capture.sh`), suppression du jeu
 sur le téléphone, `vqlab analyze` (et, à la première répétition, `vqlab multires` : ÷2 pour A-b1
-et A-d2 — recalage du rejeu contre la capture 1080p —, ÷1,5 et ÷2 pour A-d1, A-d3, A-m1, A-m3 —
+et A-d2 [recalage du rejeu contre la capture 1080p], ÷1,5 et ÷2 pour A-d1, A-d3, A-m1, A-m3 ;
 rejeux de REMPLACEMENT d'une taille que l'application refuserait, publiés NON VALIDÉS et jamais
 comptés dans un verdict, MODULATIONS.md §5, §8.3, §6.1), avec `--codes` `vqlab codes` dans
 `<étape>/codes/`, puis critères de validité (`check.txt`). `--rep N` filme la N-ième répétition
 d'une étape dans `<étape>-rN/` sans toucher aux précédentes (colonnes `repetitions_s1` du plan :
 palier de la séance 1, et `repetitions` : cible de puissance) ; pour une étape multi-récepteurs,
 N ≥ 2 affiche la variante `repetitions/<campagne>_rNN.json` (autre graine, MODULATIONS.md §6.1,
-amendement 5) — l'émetteur lancé par `--play` la reçoit, un émetteur lancé à part doit l'afficher.
+amendement 5) : l'émetteur lancé par `--play` la reçoit, un émetteur lancé à part doit l'afficher.
 `--offload` (mode B, défaut de la séance, §0) décharge ensuite le jeu brut vers la machine de
 calcul, vérifié par SHA-256 des deux côtés, puis seulement supprime `luma.raw` / `chroma.raw` en
 local (`offload.json`) ; étape en ÉCHEC : rien n'est déchargé ni supprimé ; déchargement en
@@ -93,10 +93,10 @@ est 1,071 fois celle du 3840 × 2160 (MESURE, `A-r0b` / `A-r0a` de la séance A)
 Règle générale (écran de `sw × sh` pixels, image de `W × H`) :
 
 - échelle à laquelle l'écran remplit exactement la dimension limitante :
-  `s_plein = min(W / sw, H / sh)` — 1,08 en 3840 × 2160 (hauteur), 1,275 en 4080 × 3060 (largeur) ;
+  `s_plein = min(W / sw, H / sh)` : 1,08 en 3840 × 2160 (hauteur), 1,275 en 4080 × 3060 (largeur) ;
 - marqueurs et leur anneau blanc aux bords de l'image (écran centré, droit) :
   `s_max = min(W / (sw − 2M), H / (sh − 2M))`, `M` = module de la mise en page (20 px pour
-  3200 × 2000) — 1,102 en 3840 × 2160 ; constat du 2026-12-03 : **au-delà de ≈ 1,07 les marqueurs
+  3200 × 2000), 1,102 en 3840 × 2160 ; constat du 2026-12-03 : **au-delà de ≈ 1,07 les marqueurs
   sortent** (centrage et rotation jamais parfaits) ;
 - **cible : 92,6 à 97,2 % de `s_plein`**, soit **1,00 à 1,05 pixel capteur par pixel d'écran en
   3840 × 2160 (0,50 à 0,525 lu en 1920 × 1080), l'écran occupant 93 à 97 % de la HAUTEUR de
@@ -130,11 +130,11 @@ après la séance si la place manque). Consignes possibles et **phrases à dire 
 
 | Dernière ligne de `--cadrage` | Phrase à dire |
 |---|---|
-| `CONSIGNE : bon — …` | « C'est bon, ne touchez plus le téléphone. » |
+| `CONSIGNE : bon - …` | « C'est bon, ne touchez plus le téléphone. » |
 | `CONSIGNE : rapprochez le téléphone de l'écran d'environ N cm …` | « Rapprochez le téléphone de l'écran d'environ N cm, sans le tourner. » |
 | `CONSIGNE : éloignez le téléphone de l'écran d'environ N cm …` | « Éloignez le téléphone de l'écran d'environ N cm, sans le tourner. » |
 | `CONSIGNE : marqueur coupé en bas à droite … décalez le téléphone vers le bas et vers la droite …` | « Décalez un peu le téléphone vers le bas et vers la droite de l'écran (ou orientez-le ainsi), à la même distance. » |
-| `CONSIGNE : marqueur coupé, lequel : inconnu — recalage rejeté …` | « Éloignez un peu le téléphone et recentrez l'écran dans l'aperçu. » |
+| `CONSIGNE : marqueur coupé, lequel : inconnu - recalage rejeté …` | « Éloignez un peu le téléphone et recentrez l'écran dans l'aperçu. » |
 | `CONSIGNE : distance bonne, mais recalage rejeté …` (verdict « marqueur au bord ») | « Recentrez un peu l'écran dans l'aperçu, à la même distance. » |
 | `CONSIGNE : distance bonne, mais N image(s) verrouillée(s) …` | « Ne bougez plus le téléphone ; y a-t-il un reflet sur l'écran ? » |
 | `CONSIGNE : écran non localisé …` | « Éloignez un peu le téléphone et recentrez l'écran dans l'aperçu. » |
@@ -201,8 +201,8 @@ bon cadrage, rapatriée tout de suite. HDR coupé, téléphone **sur son support
 Préalables sans l'utilisateur : ceux de la séance A (plan, `gen_campaigns.py --check`, `--set
 SERIAL / EXPOSURE_US / DISPLAY_A / ISO / FOCUS` de la dernière séance, téléphone branché,
 déverrouillé, application ouverte, **aucun jeu sur le téléphone** : `lab/tools/pull-capture.sh $S
---list` vide — c'est le seul contrôle qui relit le téléphone ; `$R --status` ne connaît que le suivi
-de la séance —, sinon `$R --finish <séance qui les a filmés>` d'abord).
+--list` vide [c'est le seul contrôle qui relit le téléphone ; `$R --status` ne connaît que le suivi
+de la séance], sinon `$R --finish <séance qui les a filmés>` d'abord).
 
 Ordre exact :
 
@@ -246,7 +246,7 @@ Ce que l'on dit à l'utilisateur :
   7 minutes, le temps de rapatrier la rafale ; je vous dirai quand le reprendre. »
 - Après « supprimé du téléphone, vérifié » : « Vous pouvez reprendre le téléphone. »
 
-**Rafale R3 (1920 × 1080 à 60 i/s, `A-r3`, priorité 1 ; `A-r3b` à 59,17 i/s, priorité 2)** —
+**Rafale R3 (1920 × 1080 à 60 i/s, `A-r3`, priorité 1 ; `A-r3b` à 59,17 i/s, priorité 2)** :
 seulement si l'utilisateur dispose d'une minute de plus, APRÈS le rapatriement de `A-r1` (le
 garde-fou l'exige de toute façon au-delà de 8 Gio), même position : `$R --step A-r3 --play
 --defer-pull` (3,48 Gio, 1 802 images, rafale de 30 s, pose 4 ms et ISO doublé pour garder
@@ -370,7 +370,7 @@ campagnes `seance1/profil_rapide_ecranA.json` (R0, R1) et `seance1/profil_rapide
 (R2), étapes du plan `A-r0a`, `A-r0b`, `A-r1`, `A-r2` (32, 32, 932 et 602 images : 0,25 + 0,37 +
 7,20 + 7,00 = 14,82 Gio, CALCUL d'après `plan.tsv`), HDR COUPÉ. Pendant la présence de
 l'utilisateur, les rafales sont seulement ENREGISTRÉES sur le téléphone (`--defer-pull`) ; le
-rapatriement (14,82 Gio : ≈ 18 min à 14 Mio/s, PC au repos, ≈ 56 min à 4,5 Mio/s, PC chargé —
+rapatriement (14,82 Gio : ≈ 18 min à 14 Mio/s, PC au repos, ≈ 56 min à 4,5 Mio/s, PC chargé ;
 CALCUL d'après les débits mesurés le 2026-12-03), l'analyse, le déchargement et les codes se font
 APRÈS, téléphone simplement branché.
 
@@ -469,21 +469,21 @@ tours de l'orchestrateur, chacun une seule commande enchaînée (`I` : index lu 
 entre deux tours, seulement les décisions qui en demandent une (HDR, cadrage, ISO, rapprochement) :
 
 ```bash
-# Tour 1 — après « Win + Alt + B » et le téléphone posé : HDR, aperçu 1080p, mire de cadrage 60 s
+# Tour 1 - après « Win + Alt + B » et le téléphone posé : HDR, aperçu 1080p, mire de cadrage 60 s
 $TX displays | grep -iE 'HDR|3200'; adb -s $S $A -a com.vorqalux.lab.PREVIEW --es size 1920x1080 --es fps 30 \
   --es req_id pv1; $TX play lab/campaigns/seance1/photometrie_ecranA.json --display $I --seconds 60
-# Tour 2 — réglage (non différé, ≈ 1 min) ; lire check.txt : sensor_px_per_screen_px 0,50 à 0,525
+# Tour 2 - réglage (non différé, ≈ 1 min) ; lire check.txt : sensor_px_per_screen_px 0,50 à 0,525
 #   (corrigé ; la séance A visait ≈ 0,46, cadrage de A-d1, trop large), ramp_white_y < 250,
 #   verrouillage ; iso_median, focus_distance_median_dpt. Recadrage : $R --cadrage --play --hdr off
 $R --step A-reglage --play --hdr off
-# Tour 3 — réglages de séance PUIS les trois rafales R0, R0, R1 sans tour de décision (≈ 2 min) ;
+# Tour 3 - réglages de séance PUIS les trois rafales R0, R0, R1 sans tour de décision (≈ 2 min) ;
 #   la boucle s'arrête à la première étape en échec et dit laquelle
 $R --set ISO=<iso_median> --set FOCUS=<focus_distance_median_dpt> && for s in A-r0a A-r0b A-r1; do
   $R --step $s --play --defer-pull --reserve-for A-r0a,A-r0b,A-r1,A-r2 || { echo "ARRÊT à $s (code $?)"; break; }; done
-# Tour 4 — « rapprochez le téléphone » : aperçu 4:3 pour juger la largeur, mire 45 s
+# Tour 4 - « rapprochez le téléphone » : aperçu 4:3 pour juger la largeur, mire 45 s
 adb -s $S $A -a com.vorqalux.lab.PREVIEW --es size 4080x3060 --es fps 30 --es req_id pv2; \
   $TX play lab/campaigns/seance1/photometrie_ecranA.json --display $I --seconds 45
-# Tour 5 — R2 (mise au point faite et verrouillée par l'application pendant la chauffe), puis l'état :
+# Tour 5 - R2 (mise au point faite et verrouillée par l'application pendant la chauffe), puis l'état :
 #   4 étapes « EN ATTENTE » → l'utilisateur peut partir. Depuis le soir du 2026-12-03 : REFUSÉE
 #   (code 27) tant que A-r1 est sur le téléphone ; « $R --finish $VQLAB_SESSION/A-r1 » d'abord
 #   (≈ 6 min 34 s, téléphone sur son support), sinon R2 un autre jour
@@ -511,7 +511,7 @@ $VQLAB_SESSION/<étape>` libère la place du jeu raté, sans l'utilisateur, plus
 « REFUSED » (rien de filmé, étape close) ou « DONE_FAIL » (§6.1).
 
 **Durée de présence** (CALCUL ; durées d'actions de l'utilisateur ESTIMÉES ; commandes : défauts
-de `lab-run.sh` — `--tx-delay 6`, chauffe 1,5 s, verrouillage ≤ 3 s, `--tx-tail 4` —, première
+de `lab-run.sh` [`--tx-delay 6`, chauffe 1,5 s, verrouillage ≤ 3 s, `--tx-tail 4`], première
 présentation de `lab-tx` ≈ 6,2 s après son lancement (5,03 s MESURÉS le 2026-12-03 entre le début
 du journal et la première présentation, A-reglage et A-d1, + ≈ 1,2 s de démarrage estimé),
 contrôles adb ≈ 5 s avant et ≈ 4 s après chaque rafale (estimés, non chronométrés) ; latence de
@@ -683,7 +683,7 @@ Probe du Galaxy S24+ (2026-12-03) : 4080 × 3060, 4000 × 3000, 3840 × 2160, 25
 retirer des séries).
 
 Vérifier dans `probe.json` (caméra arrière principale) et noter dans le rapport :
-- tailles YUV 3840 × 2160 et 1920 × 1080 annoncées à 30 i/s, 1920 × 1080 à 60 i/s — sinon
+- tailles YUV 3840 × 2160 et 1920 × 1080 annoncées à 30 i/s, 1920 × 1080 à 60 i/s : sinon
   supprimer les étapes A-c3, A-c4, B-c3 (60 i/s) ;
 - `MANUAL_SENSOR`, plage de pose couvrant 4 à 12 ms, plage d'ISO ;
 - base de temps `REALTIME`.
@@ -737,7 +737,7 @@ L'utilisateur ajuste jusqu'à : quatre marqueurs entièrement visibles avec une 
 2026-12-03), image droite (rotation ≲ 3°), téléphone parallèle à l'écran, netteté
 maximale dans la surimpression (`status.json` → `sharpness` pour la relever). Plus rapide : la
 boucle `$R --cadrage --play` (une consigne chiffrée par essai). Attendre la fin de
-`lab-tx` (ou Échap), puis l'étape de réglage — pose de séance 8 ms, ISO **déduit de l'exposition
+`lab-tx` (ou Échap), puis l'étape de réglage : pose de séance 8 ms, ISO **déduit de l'exposition
 automatique** (aucun ISO dans `session.env` à ce stade) :
 
 ```bash
@@ -746,7 +746,7 @@ $R --step A-reglage --play
 
 Lire `$VQLAB_SESSION/A-reglage/check.txt` :
 - `sensor_px_per_screen_px` entre 0,40 et 0,54 (1080p, écran A ; fenêtre de validité de la
-  séance 1) — sinon recadrer ; **cible depuis le 2026-12-03 : 0,50 à 0,525** (1,00 à 1,05 en 4K) ;
+  séance 1), sinon recadrer ; **cible depuis le 2026-12-03 : 0,50 à 0,525** (1,00 à 1,05 en 4K) ;
   au-dessus de ≈ 0,535, les marqueurs sortent de l'image 3840 × 2160 ;
 - `iso_median` (ISO déduit), `focus_distance_median_dpt` (mise au point verrouillée) ;
 - `ramp_white_y` < 250 et `ramp_white_y − ramp_black_y` ≥ 80.
@@ -785,8 +785,8 @@ par `$Q offload $VQLAB_SESSION` (reprise idempotente de toutes les étapes non e
 avec `--defer-pull` (la première avec `--reserve-for <étapes de la série>` : place et plafond du
 téléphone), puis, l'utilisateur parti, `$R --finish $VQLAB_SESSION --offload` (§A). **Limite
 depuis le 2026-12-03 : le garde-fou des rafales non rapatriées** (« Garde-fous de capture » au
-début de ce document, code 27) refuse toute rafale qui porterait le non-rapatrié au-delà de 8 Gio
-— la série du tableau (A-b1 2,91 Gio, A-b2, A-d1, A-d3, série 8 bis…) le dépasse vite. Prévoir
+début de ce document, code 27) refuse toute rafale qui porterait le non-rapatrié au-delà de 8 Gio,
+seuil que la série du tableau (A-b1 2,91 Gio, A-b2, A-d1, A-d3, série 8 bis…) dépasse vite. Prévoir
 donc, AVANT la séance, des `$R --finish $VQLAB_SESSION` entre les paquets de ≤ 8 Gio (téléphone sur
 son support, l'utilisateur n'a rien à faire ; ≈ 7 min 20 s par paquet de 8 Gio à 18,7 Mio/s,
 CALCUL), ou `--allow-unpulled` décidé à l'avance et assumé (le 2026-12-03 : 337 images perdues
@@ -797,9 +797,9 @@ ratée se voit sans rapatriement : code de sortie, `tx_check.json` (émetteur), 
 | # | Commande | Ce que fait l'utilisateur | Priorité |
 |---|---|---|---|
 | 1 | `$R --step A-a1 --play` | rien (HDR ACTIF exigé : `lab-run.sh` le vérifie dans `lab-tx displays` avant la rafale, code 25 sinon) | 1 |
-| 2 | — | **désactiver le HDR** de l'écran du portable (Win + Alt + B, ou Paramètres > Affichage > HDR) ; contrôle : `$TX displays` → « HDR actif non » | 1 |
+| 2 | - | **désactiver le HDR** de l'écran du portable (Win + Alt + B, ou Paramètres > Affichage > HDR) ; contrôle : `$TX displays` → « HDR actif non » | 1 |
 | 3 | `$R --step A-a2 --play` | rien (HDR INACTIF exigé, vérifié de même) | 1 |
-| 4 | — | choix de l'état HDR pour la suite (PLAN §(a), décision 2 : comparer `pam16-c16` et `aplats-17-lin` dans les deux `check.txt`) ; si « actif » est retenu, le faire réactiver et vérifier ; donner ensuite `--hdr on` ou `--hdr off` à chaque étape (la séance 1 du 2026-12-03 a filmé A-d1 HDR ACTIF, A-a1 / A-a2 n'ayant pas été faites) | 1 |
+| 4 | - | choix de l'état HDR pour la suite (PLAN §(a), décision 2 : comparer `pam16-c16` et `aplats-17-lin` dans les deux `check.txt`) ; si « actif » est retenu, le faire réactiver et vérifier ; donner ensuite `--hdr on` ou `--hdr off` à chaque étape (la séance 1 du 2026-12-03 a filmé A-d1 HDR ACTIF, A-a1 / A-a2 n'ayant pas été faites) | 1 |
 | 5 | `$R --step A-b1 --play` | rien ; ne plus toucher le téléphone jusqu'à la ligne 9 comprise | 1 |
 | 6 | `$R --step A-b2 --play` | rien | 1 |
 | 7 | `$R --step A-d1 --play` | rien | 1 |
@@ -809,12 +809,12 @@ ratée se voit sans rapatriement : code de sortie, `tx_check.json` (émetteur), 
 | 10 | `$R --step A-c1 --play` | rien | 1 |
 | 11 | `$R --step A-c3 --play` | rien | 1 |
 | 12 | `$R --step A-c2 --play`, `A-c4`, `A-c5` | rien | 2 |
-| 13 | — | brancher l'écran B, le mettre à 74,973 Hz ; `$TX displays` ; `$R --set DISPLAY_B=N` ; recadrer sur l'écran B (§3 avec `photometrie_ecranB.json`, `--display N`) | 3 |
+| 13 | - | brancher l'écran B, le mettre à 74,973 Hz ; `$TX displays` ; `$R --set DISPLAY_B=N` ; recadrer sur l'écran B (§3 avec `photometrie_ecranB.json`, `--display N`) | 3 |
 | 14 | `$R --step B-reglage --play`, puis `--set ISO=… --set FOCUS=…` (valeurs propres à l'écran B) | rien | 3 |
 | 15 | `$R --step B-a1 --play`, `B-b1`, `B-b2`, `B-d1`, `B-d3`, `B-d2`, `B-c1`, `B-c3` | rien ; pas de mouvement entre B-b1/B-b2 et B-d1/B-d3 | 3 |
 
 Série 8 bis (mode de traitement `M` du §0 : `M="--offload"` pour (B), le défaut ;
-`M="--codes --drop-raw"` pour (A), sur décision explicite ; vide pour (C)) — tours n = 1, 2, … ;
+`M="--codes --drop-raw"` pour (A), sur décision explicite ; vide pour (C)) : tours n = 1, 2, … ;
 chaque étape tant que n ne dépasse pas sa colonne `repetitions_s1` ; les ordres inverses au tour
 2 ; A-m7 retirée (960 × 540 n'est pas offert par le Galaxy S24+, probe du 2026-12-03) :
 
@@ -881,7 +881,7 @@ partiel.
 | blanc non écrêté | Y caméra de la plage 255 < 250 | ALERTE : baisser l'ISO pour la suite |
 | dynamique | Y(255) − Y(0) ≥ 80 | ALERTE : monter l'ISO |
 | tour complet | toutes les conditions de la campagne vues | ÉCHEC (rafale trop courte, émetteur arrêté trop tôt, mauvaise campagne affichée) |
-| états captés (cadence sûre) | `fraction_states_clean` ≥ 0,95 aux cadences ≤ f_caméra / 2 | ALERTE : pose trop longue, image perdue ou mouvement — à expliquer, pas à refaire d'office |
+| états captés (cadence sûre) | `fraction_states_clean` ≥ 0,95 aux cadences ≤ f_caméra / 2 | ALERTE : pose trop longue, image perdue ou mouvement ; à expliquer, pas à refaire d'office |
 | avertissements de l'analyse | aucun | ALERTE : lire `analyse/summary.txt` |
 
 Une étape « temps » (c) a par construction des conditions sous 0,95 aux cadences rapides : seules
@@ -908,16 +908,16 @@ le rapport à côté de chaque chiffre qui en dépend.
 ### 6.2 Verrouillage géométrique (`frames_locked` faible)
 
 Les marqueurs ArUco ne sont pas trouvés. Vérifier dans `analyse/frames.csv` la colonne `markers`
-et `rms_px` : (1) cadrage — les quatre marqueurs entiers, avec une marge, l'écran pas coupé par le
-bord ; (2) reflets ou plage saturée sur un coin — tourner légèrement le téléphone, baisser l'ISO ;
-(3) netteté — refaire la mise au point (`FOCUS=auto` puis réglage) ; (4) trop loin — en 1080p,
-le côté d'un marqueur doit dépasser ≈ 10 px capteur (≈ 58 px attendus sur A). Refaire l'étape.
+et `rms_px` : (1) cadrage (les quatre marqueurs entiers, avec une marge, l'écran pas coupé par le
+bord) ; (2) reflets ou plage saturée sur un coin (tourner légèrement le téléphone, baisser l'ISO) ;
+(3) netteté (refaire la mise au point, `FOCUS=auto` puis réglage) ; (4) trop loin (en 1080p,
+le côté d'un marqueur doit dépasser ≈ 10 px capteur, ≈ 58 px attendus sur A). Refaire l'étape.
 
 ### 6.3 Identification (en-têtes ou règles illisibles)
 
 `frames.csv` : `header_top`, `header_bottom`, `foreign_headers`, `ruler_rows`,
 `clean_row_fraction`. En-têtes « étrangers » : l'émetteur affiche une autre campagne, un autre
-écran ou une autre cadence — vérifier la commande `lab-tx` et le `--screen/--refresh` de
+écran ou une autre cadence : vérifier la commande `lab-tx` et le `--screen/--refresh` de
 l'analyse (`run.json`). Règles illisibles : téléphone en portrait (refaire en paysage), flou de
 bougé (support), pose trop longue pour la cadence (rangées toutes mélangées : voir la pose dans
 `check.txt`). Moiré sur les en-têtes : éloigner ou rapprocher légèrement.
@@ -1208,7 +1208,7 @@ porte sur un brut identique, pas sur la reproduction du simulateur).
 
 **Répétition de bout en bout** (SIMULATION des captures + TEST réel du transport ; session
 `…/phase3d-offload/e2e`, script `run_e2e.sh` hors dépôt ; PC chargé à 100 % par d'autres lots) :
-1. Réglages par `lab-run.sh --set` : défaut trouvé — `--set OFFLOAD_DIR=~/…` sans apostrophes,
+1. Réglages par `lab-run.sh --set` : défaut trouvé ; `--set OFFLOAD_DIR=~/…` sans apostrophes,
    Git Bash écrit le dossier LOCAL (`/c/Users/…`) ; le déchargement de A-m6 a échoué sans rien
    supprimer (code 11, brut gardé, étape valide) ; corrigé : `vqremote.sh` refuse désormais un tel
    chemin (code 2) et la procédure met `~` entre apostrophes.
@@ -1232,7 +1232,7 @@ porte sur un brut identique, pas sur la reproduction du simulateur).
 6. `multirecepteurs.py <séance>` lit les codes rapatriés SANS changement : ÷3 cumulé sur deux
    répétitions (`m_eff` 33,8 à 38), ÷4 sur une ; ligne « Provenance des codes : 3 évaluation(s)
    faite(s) sur la machine de calcul » ; verdicts « incomplet » (÷1, ÷1,5, ÷2 non simulées dans
-   cette répétition, amendement 5) — attendu. `bilan.py` : colonne « Brut » = « déchargé, vérifié ».
+   cette répétition, amendement 5) : attendu. `bilan.py` : colonne « Brut » = « déchargé, vérifié ».
 7. `vqremote.sh fetch-raw` de A-m7 : 0,18 Gio en 3,2 s, SHA-256 `df13d509…` identique à la copie
    gardée (`cmp` : identiques octet pour octet), contrôle « 193881600 octets = 960×540×374 :
    conforme » ; puis `offload` : rien de recopié, brut local supprimé à nouveau.
@@ -1301,7 +1301,7 @@ python -I -X utf8 lab/tools/seance1/bilan.py $VQLAB_SESSION       # colonne « B
 $Q offload $VQLAB_SESSION; $Q verify $VQLAB_SESSION; $Q status $VQLAB_SESSION
 $Q check-build && $Q codes $VQLAB_SESSION     # étapes déjà pourvues de codes sautées (--force pour refaire)
 # Mode C (brut gardé en local), si lab-run.sh n'a pas eu --codes : dans l'ORDRE des répétitions
-# (r1, r2, …) — le verdict ne lit que le préfixe évalué (amendement 5), jamais un choix.
+# (r1, r2, …) - le verdict ne lit que le préfixe évalué (amendement 5), jamais un choix.
 for d in $(ls -d $VQLAB_SESSION/A-m[0-9]* | sort -V); do
   [ -d $d/codes ] || $V codes $d/capture/s1_* --out $d/codes \
       --campaign "$(python -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["campaign"])' $d/run.json)" \
@@ -1319,8 +1319,8 @@ commande citée) et la mise à jour de `STATUS.md`. Rejouer un autre décodeur s
 `offload.json` ; ≈ 30 s pour 2,89 Gio, TEST §8.3 ; un fichier local présent et différent n'est
 jamais écrasé), `$V analyze … --decoder …` (le rejeu LIT le brut, il ne le modifie pas), puis
 `$Q offload $VQLAB_SESSION/<étape>` pour libérer à nouveau D: (rien n'est recopié ; si le brut
-local ne correspond plus à l'empreinte attestée, `offload` refuse — code 5, les deux empreintes
-affichées — et ne touche ni à la copie distante ni au brut local). Les jeux
+local ne correspond plus à l'empreinte attestée, `offload` refuse, avec le code 5 et les deux empreintes
+affichées, et ne touche ni à la copie distante ni au brut local). Les jeux
 restent sur la machine de calcul (`$OFFLOAD_DIR/<séance>/`) jusqu'à décision de l'utilisateur. L'application de capture n'est pas à laisser
 installée hors campagne (CAPTURE_ANDROID.md §8) : `adb -s $S uninstall com.vorqalux.lab` quand
 l'utilisateur le souhaite.

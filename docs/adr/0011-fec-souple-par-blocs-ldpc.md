@@ -1,6 +1,6 @@
-# ADR 0011 — FEC souple par blocs : codes LDPC du labo, décodeur entier reproductible, brouillage et CRC32C par bloc
+# ADR 0011 : FEC souple par blocs (codes LDPC du labo, décodeur entier reproductible, brouillage et CRC32C par bloc)
 
-Date : 2026-12-03 — Statut : accepté pour la crate `vq-softfec` (`crates/softfec`), qui n'est
+Date : 2026-12-03 ; Statut : accepté pour la crate `vq-softfec` (`crates/softfec`), qui n'est
 branchée nulle part. Le profil rapide qui l'utilisera (modulation, rendement, longueur,
 correspondance avec l'image) reste à décider après les mesures physiques.
 
@@ -51,7 +51,7 @@ d'un code à décision souple dans le PRODUIT, testé et reproductible : c'est l
    `crates/softfec/labref/`, qui dépend de `vq-lab-core` par chemin sans rien modifier dans
    `lab/`) : empreinte SHA-256 de la liste d'arêtes de H des 12 codes, 24 mots de code, 36
    décodages du `MinSum` du labo sur le mot nul et 36 sur des mots de code NON nuls dont les LLR
-   portent des valeurs injectées (NaN, ± inf, ± 0, ± 1e30, 1e-30) — convergence, itérations,
+   portent des valeurs injectées (NaN, ± inf, ± 0, ± 1e30, 1e-30) : convergence, itérations,
    empreinte des décisions ; vérifiés par `tests/lab_conformance.rs`. Seul ajout : `ira` refuse un degré de colonne > 200 (borne du
    décodeur entier ; degré maximal des codes standard : 10).
 3. **Deux décodeurs.** (a) `FloatMinSum`, référence `f32`, copie du `MinSum` du labo : mêmes
@@ -274,7 +274,7 @@ lot sur LDPC(16128,10752) à +1 dB) et les rapports eux-mêmes étaient biaisés
 Deux régimes, à +1 dB pour n = 16 128 (rapport au décodeur du labo ; entre crochets, minimum et
 maximum des rapports passe par passe) :
 
-| Code | entier, 1 bloc — machine chargée (cette mesure) | entier, 1 bloc — machine calme (revue) | lot 16 — machine chargée (cette mesure) | lot 16 — machine calme (revue) |
+| Code | entier, 1 bloc, machine chargée (cette mesure) | entier, 1 bloc, machine calme (revue) | lot 16, machine chargée (cette mesure) | lot 16, machine calme (revue) |
 |---|---|---|---|---|
 | LDPC(16128,4032) | 1,41 [1,19 ; 1,67] | 2,05 [1,79 ; 2,61] | 4,08 [3,17 ; 4,78] | 4,61 |
 | LDPC(16128,5376) | 1,53 [1,42 ; 1,90] | 2,21 | 6,46 [3,76 ; 7,67] | 6,23 |
@@ -340,8 +340,8 @@ mesuré (NOT RUN).
   (par exemple 6 symboles et 140 octets d'en-tête par bloc LDPC(16128,13440), CALCUL), identité
   du bloc (CODES.md §9.3 : dans l'en-tête, ou par la graine de brouillage dérivée de l'identité,
   ce qui fait rejeter un bloc lu avec une mauvaise identité : débrouillé avec la mauvaise suite,
-  le mot ressemble à du bruit et le décodeur ne converge pas — `NotConverged` pour 5 graines
-  fausses × 4 codes dans `tests/block.rs`, TEST — le CRC n'étant qu'un dernier recours),
+  le mot ressemble à du bruit et le décodeur ne converge pas, `NotConverged` pour 5 graines
+  fausses × 4 codes dans `tests/block.rs` (TEST), le CRC n'étant qu'un dernier recours),
   dérivation de la graine.
 - **Un code par classe pour tous les récepteurs** (CODES.md §9.4).
 - **Largeur de lot et nombre de fils sur le téléphone** (16 voies occupent ≈ 1,6 Mio pour

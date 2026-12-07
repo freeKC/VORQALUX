@@ -15,7 +15,7 @@
 [fast-decode] image 1499 (t = 49.97 s) : 1500 verrouillées, 902 états décodés, 401 / 27691 blocs, chunks vérifiés 0 / 2
 [fast-decode] image 1599 (t = 53.30 s) : 1600 verrouillées, 964 états décodés, 425 / 29611 blocs, chunks vérifiés 0 / 2
 [fast-decode] image 1699 (t = 56.63 s) : 1700 verrouillées, 1026 états décodés, 452 / 31485 blocs, chunks vérifiés 0 / 2
-fast-decode : INCOMPLETE — 0 chunks vérifiés sur 2
+fast-decode : INCOMPLETE - 0 chunks vérifiés sur 2
 nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
 égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8)
 jeu : <séance>/GC-E5/capture/s1_GC-E5_225601 (1280 × 720, frame_count 1742) ; lignes 1742, illisibles 0, hors plage 0, images décodées 1742, dropped_before cumulé 0

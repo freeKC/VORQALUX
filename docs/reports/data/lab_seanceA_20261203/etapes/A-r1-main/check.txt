@@ -31,7 +31,7 @@
   [OK] bilan de l'application : ok=True error=None
   [OK] rapatriement : 3732591194 octets en 239.725 s (14.8 Mio/s, cat) ; SHA-256 vérifié
   [OK] état HDR de l'écran : HDR inactif (displays.json, écran 1) ; exigé inactif
-  [ÉCHEC] émetteur pendant la rafale : NON COUVERT : avance 3.738 s, marge de fin -0.84 s, trou max 61.7 ms, incertitude 85.6 ms — l'émetteur s'est arrêté 0.84 s AVANT la fin de la rafale
+  [ÉCHEC] émetteur pendant la rafale : NON COUVERT : avance 3.738 s, marge de fin -0.84 s, trou max 61.7 ms, incertitude 85.6 ms - l'émetteur s'est arrêté 0.84 s AVANT la fin de la rafale
   [ÉCHEC] verrouillage géométrique : 0/450 images (0.0 %)
   [ÉCHEC] identification : 0/450 images identifiées
   [ALERTE] avertissement de l'analyse : jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL
@@ -40,7 +40,7 @@
   [ALERTE] résidu d'homographie : aucune image verrouillée : résidu non mesurable
   [OK] tour complet : toutes les conditions vues
   condition | états/s | captés | rangées | SER | I bit | N disc. | brut_aff | brut_ok | info | corrigé | utile (Kio/s)
-  aplats-9 | 15.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | — | —
-  bin-c2-h8 | 15.000000 |  |  |  | 0.000000 |  | 2018.7 | — | — | — | —
-  bin-c2-h6 | 20.000000 |  |  |  | 0.000000 |  | 2691.7 | — | — | — | —
-  bin-c3-h8 | 15.000000 |  |  |  | 0.000000 |  | 896.2 | — | — | — | —
+  aplats-9 | 15.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | - | -
+  bin-c2-h8 | 15.000000 |  |  |  | 0.000000 |  | 2018.7 | - | - | - | -
+  bin-c2-h6 | 20.000000 |  |  |  | 0.000000 |  | 2691.7 | - | - | - | -
+  bin-c3-h8 | 15.000000 |  |  |  | 0.000000 |  | 896.2 | - | - | - | -

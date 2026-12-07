@@ -1,4 +1,4 @@
-# VORQALUX Optical Lab — métriques
+# VORQALUX Optical Lab : métriques
 
 Définitions exactes des grandeurs produites par `vqlab analyze` (code :
 `lab/crates/vq-lab-core/src/analyze.rs`, `metrics.rs`), avec ce que chacune NE dit PAS. Les mêmes
@@ -91,14 +91,14 @@ sont publiés ; on les convertit en débit en les multipliant par le débit à f
 
 | Colonne (`conditions.csv`, `multires.csv`) | `report.json` → `coded` | Définition | Usage |
 |---|---|---|---|
-| `blocks_displayed`, `blocks_unique_verified` | `blocks_displayed`, `unique_verified` | `Σn`, `Σk` | — |
+| `blocks_displayed`, `blocks_unique_verified` | `blocks_displayed`, `unique_verified` | `Σn`, `Σk` | - |
 | `verified_fraction_ci95_lo`, `_hi` (`conditions.csv` seulement) | `verified_fraction_ci95` | Wilson sur `Σn` blocs supposés indépendants | trop étroit dès que les blocs d'un état sont corrélés ; pour mémoire |
-| `state_clusters` | `state_clusters` | nombre `m` d'états distincts affichés | — |
-| `n_eff` (`conditions.csv` seulement) | `n_eff` | effectif de Kish `p(1 − p) / V`, `V = m/(m − 1) · Σ(k_i − p·n_i)² / (Σn)²`, borné à `[m, Σn]` | — |
+| `state_clusters` | `state_clusters` | nombre `m` d'états distincts affichés | - |
+| `n_eff` (`conditions.csv` seulement) | `n_eff` | effectif de Kish `p(1 − p) / V`, `V = m/(m − 1) · Σ(k_i − p·n_i)² / (Σn)²`, borné à `[m, Σn]` | - |
 | `verified_fraction_cluster_ci95_lo`, `_hi` | `verified_fraction_cluster_ci95` | Wilson sur `n_eff` (MODULATIONS.md §6.1, amendement 1) | **non conservateur** : retombe sur `Σn` quand aucune hétérogénéité n'est observée (états tous à 0 ou à 1, ou résultat structurel) ; pour information |
-| `m_eff` | `m_eff` | `(Σn)² / Σn²` (= `m` à blocs égaux par état) | — |
+| `m_eff` | `m_eff` | `(Σn)² / Σn²` (= `m` à blocs égaux par état) | - |
 | `verified_fraction_states_ci95_lo`, `_hi` | `verified_fraction_states_ci95` | **conservateur par états** : Wilson sur `m_eff` (`analyze::states_wilson95`), comme si chaque état réussissait ou échouait en bloc ; valable quelle que soit la corrélation des blocs d'un état | **critère** de signification des verdicts multi-récepteurs (MODULATIONS.md §6.1, amendement 3) |
-| — | `state_blocks` | `[état, k_i, n_i]` par état | cumul exact de plusieurs jeux (répétitions d'une étape) : l'intervalle par états ne dépend que de `Σk`, `Σn`, `Σn²` |
+| - | `state_blocks` | `[état, k_i, n_i]` par état | cumul exact de plusieurs jeux (répétitions d'une étape) : l'intervalle par états ne dépend que de `Σk`, `Σn`, `Σn²` |
 
 Les deux derniers intervalles coïncident quand les états sont en tout ou rien **et ne sont pas
 tous du même côté** (ex. 3 états à 1 et 3 à 0 : [0,1876 ; 0,8124] dans les deux cas) ; quand ils

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lot « étude fragments » — lecture des traces réelles du récepteur (essai physique 2).
+"""Lot « étude fragments » - lecture des traces réelles du récepteur (essai physique 2).
 
 Entrées : docs/reports/data/m3_essai2_trace_{avant_arret,apres_reprise}.jsonl (une ligne par
 seconde et par voie, compteurs CUMULÉS). Sorties : statistiques imprimées + un profil JSON
@@ -187,7 +187,7 @@ def structural_check(name, secs):
         A = sum(s["lanes"][L]["att"] for s in secs)
         out[L] = F / A if A else float("nan")
     print(f"  [{name}] taux d'échec par capture : " + ", ".join(f"{L} {100*v:.1f} %" for L, v in out.items())
-          + " — fraction de poses à cheval (e=20 ms) : B 20 %, H/V/D 40 %")
+          + " - fraction de poses à cheval (e=20 ms) : B 20 %, H/V/D 40 %")
     return out
 
 

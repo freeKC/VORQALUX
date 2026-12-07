@@ -49,7 +49,7 @@ def errors(found, truth):
 
 def fmt(errs, n_markers):
     if not errs:
-        return f"{n_markers}/4 marqueurs, —"
+        return f"{n_markers}/4 marqueurs, -"
     return f"{n_markers}/4 marqueurs, moy {np.mean(errs):.3f} px, max {np.max(errs):.3f} px"
 
 

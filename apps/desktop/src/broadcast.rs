@@ -1064,7 +1064,7 @@ fn overlay_lines(s: &LiveStats, current: &TickFrame, paused: bool, lanes: &[Lane
                 "{} cycle {} bloc {}",
                 lane_name(l),
                 c.cycles[i],
-                c.current_block[i].map_or("—".into(), |b| b.to_string())
+                c.current_block[i].map_or("-".into(), |b| b.to_string())
             )
         })
         .collect();

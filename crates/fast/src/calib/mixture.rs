@@ -1,4 +1,4 @@
-//! Variante b — étalonnage AVEUGLE SANS RÉFÉRENCE DE DONNÉES : mélange de deux gaussiennes
+//! Variante b, étalonnage AVEUGLE SANS RÉFÉRENCE DE DONNÉES : mélange de deux gaussiennes
 //! ajusté (EM) sur la distribution des valeurs reçues des cellules de données elles-mêmes, par
 //! zone et par nombre d'observations. Aucun bit connu, ni de donnée ni de pilote ; la seule
 //! connaissance utilisée est la convention du format (bit 1 = cellule claire : la composante de

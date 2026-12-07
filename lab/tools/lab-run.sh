@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Enchaîne UNE étape de mesure du labo : capture par adb (VORQALUX Lab Capture), attente de la fin
 # de la rafale, rapatriement vérifié, suppression contrôlée sur le téléphone, `vqlab analyze` (et
-# `multires`), critères de validité — tout rangé dans un dossier de séance daté sous
+# `multires`), critères de validité : tout rangé dans un dossier de séance daté sous
 # D:/dev/VORQALUX/work/lab/. Avec --defer-pull : CAPTURER D'ABORD (l'étape s'arrête dès la rafale
 # enregistrée sur le téléphone), RAPATRIER ENSUITE (--finish, sans l'utilisateur).
 #
@@ -123,7 +123,7 @@
 # écrits AVANT l'envoi de la commande CAPTURE : toute rafale envoyée est visible de --finish,
 # --status et --discard, même si lab-run.sh est interrompu ou sort en erreur pendant la rafale
 # (adb hors ligne, téléphone verrouillé, émetteur lent à s'arrêter, fenêtre fermée). Une capture
-# dont la fin n'a pas été constatée est « À VÉRIFIER » : --finish lit alors le téléphone — jeu
+# dont la fin n'a pas été constatée est « À VÉRIFIER » : --finish lit alors le téléphone ; jeu
 # absent (rien d'enregistré : étape close), rafale encore en cours (reprise plus tard), jeu complet
 # (rapatrié comme les autres) ou jeu partiel / en échec (code 26 : --discard, ou --accept-partial).
 #
@@ -180,7 +180,7 @@
 #   --multires F         facteurs de rejeu réduit en plus de l'analyse (ex. « 2 », « none »). Défaut
 #                        (1re répétition seulement) : 2 pour *-b1 et *-d2 (recalage contre la capture
 #                        1080p) ; 1.5,2 pour *-d1, *-d3, *-m1, *-m3 (rejeux de REMPLACEMENT des tailles
-#                        non annoncées : ÷1,5 de ÷1, ÷1,5 et ÷2 de ÷2 pour ÷3 et ÷4 — NON VALIDÉS,
+#                        non annoncées : ÷1,5 de ÷1, ÷1,5 et ÷2 de ÷2 pour ÷3 et ÷4 ; NON VALIDÉS,
 #                        jamais dans un verdict, MODULATIONS.md §5, §8.3 et §6.1)
 #   --codes              lance aussi `vqlab codes` (rejeu du codage, CODES.md) sur le jeu, dans
 #                        <étape>/codes/ (défaut : --interleave aucun,etat --batch 3 ; verdict à codes
@@ -191,7 +191,7 @@
 #   --accept-partial     (--finish) rapatrie AUSSI un jeu partiel ou en échec d'une capture « à
 #                        vérifier » (sinon code 26 : décision de l'opérateur) ; check_run.py dira ÉCHEC
 #   --extra CLÉ=VAL      extra supplémentaire de la commande CAPTURE (répétable ; ex. warmup_ms=3000,
-#                        nr=fast, ois=on, storage=external ; CAPTURE_ANDROID.md §4 — l'application
+#                        nr=fast, ois=on, storage=external ; CAPTURE_ANDROID.md §4 : l'application
 #                        refuse les clés inconnues)
 #   --force-disk         ignore le contrôle d'espace libre sur le PC
 #   --simulate [CANAL]   RÉPÉTITION SANS MATÉRIEL : `vqlab simulate` (canal typical par défaut)
@@ -199,7 +199,7 @@
 #   --drop-raw           supprime luma.raw (et chroma.raw) après l'analyse. En simulation : toujours.
 #                        En capture (mesure physique) : exige --codes, et ne supprime que si l'analyse
 #                        (report.json) et `vqlab codes` (codes_states.csv) ont abouti et que l'étape
-#                        n'est pas en ÉCHEC ; rejeu d'autres décodeurs alors IMPOSSIBLE — à n'employer
+#                        n'est pas en ÉCHEC ; rejeu d'autres décodeurs alors IMPOSSIBLE : à n'employer
 #                        que sur décision de l'utilisateur (disque, PROCEDURE.md §0, mode A)
 #   --offload            MODE B (défaut de la séance, PROCEDURE.md §0) : APRÈS l'analyse et le contrôle
 #                        check_run.py, décharge le jeu brut vers la machine de calcul
@@ -1454,7 +1454,7 @@ if [ "$COUNTDOWN" -gt 0 ] && [ -z "$SIMULATE" ]; then
       exit 130
     }
     trap countdown_abort INT TERM
-    echo "   COMPTE À REBOURS : rafale dans $COUNTDOWN s — l'utilisateur doit être EN PLACE et avoir dit « go »" \
+    echo "   COMPTE À REBOURS : rafale dans $COUNTDOWN s - l'utilisateur doit être EN PLACE et avoir dit « go »" \
          "(Ctrl-C annule : ni émetteur ni rafale encore lancés)"
     for ((cd_i = COUNTDOWN; cd_i > 0; cd_i--)); do echo "   … $cd_i"; sleep "${VQ_COUNTDOWN_TICK:-1}"; done
     trap - INT TERM
@@ -1545,7 +1545,7 @@ EOF
 }
 
 # --cadrage : consigne tirée de l'analyse (seance1/cadrage.py), puis sortie. Code : celui de l'étape
-# s'il signale une panne (20 à 23 : téléphone, rapatriement, suppression, émetteur — la consigne est
+# s'il signale une panne (20 à 23 : téléphone, rapatriement, suppression, émetteur ; la consigne est
 # alors à prendre avec prudence ou absente), sinon 0 (bon), 28 (cadrage à corriger), 1 (non mesuré).
 cadrage_end() {
   local base=$1 rc=0
@@ -1829,10 +1829,10 @@ while :; do
   [ "$line" != "$last" ] && { echo "   [$t s] $line"; last=$line; }
   if [ "$seen" = 0 ] && [ "$rt" -ge "$SEEN_LIMIT" ]; then
     phone_awake_unlocked || true
-    unsure_exit 20 "commande CAPTURE non prise en compte" "commande CAPTURE ($RID) non prise en compte après $t s : ${PHONE_MSG:-application pas au premier plan ou gelée} — rien n'a sans doute été filmé ; faire la demande affichée, puis refaire l'étape avec --suffix bis"
+    unsure_exit 20 "commande CAPTURE non prise en compte" "commande CAPTURE ($RID) non prise en compte après $t s : ${PHONE_MSG:-application pas au premier plan ou gelée} - rien n'a sans doute été filmé ; faire la demande affichée, puis refaire l'étape avec --suffix bis"
   fi
   if [ "$stale" -ge "$STALE_LIMIT" ]; then
-    unsure_exit 20 "status.json figé (seq $seq_last)" "status.json FIGÉ depuis $stale lectures (seq $seq_last) alors que le téléphone répond : application gelée — téléphone verrouillé ou écran éteint ? DEMANDER à l'utilisateur de déverrouiller sans déplacer le téléphone ; la rafale $SET est sans doute interrompue (jeu partiel possible) : refaire l'étape avec --suffix bis"
+    unsure_exit 20 "status.json figé (seq $seq_last)" "status.json FIGÉ depuis $stale lectures (seq $seq_last) alors que le téléphone répond : application gelée - téléphone verrouillé ou écran éteint ? DEMANDER à l'utilisateur de déverrouiller sans déplacer le téléphone ; la rafale $SET est sans doute interrompue (jeu partiel possible) : refaire l'étape avec --suffix bis"
   fi
   t=$((t + 1))
   if [ "$t" -ge "$LIMIT" ]; then
@@ -1917,7 +1917,7 @@ elif [ -n "$TXPID" ]; then
        if [ "$FF1_STEP" = 1 ]; then
          echo "   !!! L'ÉMETTEUR N'AFFICHAIT PAS PENDANT TOUTE LA RAFALE ($TXCHECK, tx_check.json) : refaire la rafale" \
               "TANT QUE L'UTILISATEUR EST LÀ, avec la MÊME commande et --suffix bis, après $0 --finish $RUN (garde-fou" \
-              "des 8 Gio ; RECOMMANDÉ : la capture, même non couverte, peut se décoder) — $0 --discard $RUN seulement si" \
+              "des 8 Gio ; RECOMMANDÉ : la capture, même non couverte, peut se décoder) - $0 --discard $RUN seulement si" \
               "l'utilisateur ne peut pas attendre (CAPTURE PERDUE) ; « avance » insuffisante : --tx-margin 2 ; « cessé" \
               "d'afficher avant la fin » : voir vorqalux-tx.out (erreur ? arrêt ?), --tx-tail 8 si l'émetteur s'est arrêté seul" \
               "(un vorqalux-tx tué perd jusqu'à 64 Kio de journal, ≈ 7 s : NON COUVERT possible à tort)" >&2

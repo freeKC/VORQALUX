@@ -1,4 +1,4 @@
-# Multirésolution : P1 contre multiplexage spatial (règle MODULATIONS.md §6.1) — MESURE
+# Multirésolution : P1 contre multiplexage spatial (règle MODULATIONS.md §6.1) - MESURE
 
 Résolutions : ÷1 (3840×2160) : direct, MESURE, retenu pour le verdict ; ÷1,5 (2560×1440) : direct, MESURE, retenu pour le verdict ; ÷2 (1920×1080) : direct, MESURE, retenu pour le verdict ; ÷3 (1280×720) : direct, MESURE, retenu pour le verdict.
 
@@ -22,7 +22,7 @@ Contrôle de dérive (ordre inverse, règle 1) : aucun ordre inverse fourni ; ja
 | `bin-c4-rs` | binary | 369,5 [307,1 ; 369,8] (2563/2565 ; m_eff 19,0 ; 1 rép.) | 364,5 [299,1 ; 369,5] (2528/2565 ; m_eff 19,0 ; 1 rép.) | 369,8 [307,6 ; 369,8] (2565/2565 ; m_eff 19,0 ; 1 rép.) | 1,7 [0,0 ; 65,0] (12/2565 ; m_eff 19,0 ; 1 rép.) |
 | `bin-c8-rs` | binary | 90,4 [75,2 ; 90,4] (627/627 ; m_eff 19,0 ; 1 rép.) | 88,7 [72,7 ; 90,0] (617/627 ; m_eff 19,0 ; 1 rép.) | 90,4 [75,2 ; 90,4] (627/627 ; m_eff 19,0 ; 1 rép.) | 84,9 [67,2 ; 89,3] (589/627 ; m_eff 19,0 ; 1 rép.) |
 
-Pour information, intervalle par grappes de Kish de l'amendement 1 — **NON CONSERVATEUR** (retombe sur l'intervalle par blocs quand aucune hétérogénéité n'est observée ; jamais utilisé pour un verdict) :
+Pour information, intervalle par grappes de Kish de l'amendement 1 - **NON CONSERVATEUR** (retombe sur l'intervalle par blocs quand aucune hétérogénéité n'est observée ; jamais utilisé pour un verdict) :
 
 | Émission | ÷1 | ÷1,5 | ÷2 | ÷3 |
 |---|---|---|---|---|
@@ -44,32 +44,32 @@ Frontière sur les valeurs (sans intervalles, pour information) : `mix248-prop-b
 - domination de `mix248-equi-rs` par `bin-c4-rs` NON ÉTABLIE (amendement 5) : `mix248-equi-rs` est devant en valeur en ÷3, écart non significatif (puissance insuffisante).
 - domination de `mix248-prop-b-rs` par `bin-c4-rs` NON ÉTABLIE (amendement 5) : `mix248-prop-b-rs` est devant en valeur en ÷3, écart non significatif (puissance insuffisante).
 
-### `p1d2-c2-rs` contre `mix248-prop-rs`, `mix248-equi-rs` — excursion inégale (témoin ± 0,5, B de P1 ± 0,2) — RS dur
+### `p1d2-c2-rs` contre `mix248-prop-rs`, `mix248-equi-rs` - excursion inégale (témoin ± 0,5, B de P1 ± 0,2) - RS dur
 
-Verdict : **non tranché** — contre `mix248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 ; contre `mix248-equi-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
+Verdict : **non tranché** - contre `mix248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 ; contre `mix248-equi-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
 
 - contre `mix248-prop-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 393 ; ÷1,5 : P1 devant, 379 ; ÷2 : P1 devant, 320 ; ÷3 : P1 devant, 299.
 - contre `mix248-equi-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 4857 ; ÷1,5 : P1 devant, 4368 ; ÷2 : P1 devant, 2959 ; ÷3 : P1 devant, 467.
 
-### `p1d2-c2-rs` contre `mix248-prop-b-rs` — excursion appariée (amendement 2 : témoin aux niveaux de B) — RS dur
+### `p1d2-c2-rs` contre `mix248-prop-b-rs` - excursion appariée (amendement 2 : témoin aux niveaux de B) - RS dur
 
-Verdict : **non tranché** — contre `mix248-prop-b-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
+Verdict : **non tranché** - contre `mix248-prop-b-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
 
 - contre `mix248-prop-b-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : témoin devant, 4695 ; ÷1,5 : témoin devant, > 5 000 ; ÷2 : P1 devant, > 5 000 ; ÷3 : P1 devant, 335.
 
-### `p1d3-c1-rs` contre `mix1248-prop-rs` — excursion inégale — RS dur
+### `p1d3-c1-rs` contre `mix1248-prop-rs` - excursion inégale - RS dur
 
-Verdict : **non tranché** — contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
+Verdict : **non tranché** - contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
 
 - contre `mix1248-prop-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 939 ; ÷1,5 : P1 devant, 998 ; ÷2 : P1 devant, 843 ; ÷3 : P1 devant, 994.
 
-### `p1d3-c1-fins-rs` contre `mix1248-prop-rs` — excursion inégale — RS dur
+### `p1d3-c1-fins-rs` contre `mix1248-prop-rs` - excursion inégale - RS dur
 
-Verdict : **non tranché** — contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
+Verdict : **non tranché** - contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
 
 - contre `mix1248-prop-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : témoin devant, 3598 ; ÷1,5 : témoin devant, 1642 ; ÷2 : témoin devant, 1761 ; ÷3 : témoin devant, 1289.

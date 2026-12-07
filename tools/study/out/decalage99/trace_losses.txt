@@ -38,8 +38,8 @@ Trace 1 : premier verrouillage à 5.39 s, 28 événements lock ; trace 2 : 84 é
   images traitées par seconde : moyenne 30.11, min 0, max 32
 
 Contrôle de l'hypothèse « pose à cheval sur une transition » :
-  [trace 2 en mouvement] taux d'échec par capture : B 22.1 %, H 33.9 %, V 33.3 %, D 32.7 % — fraction de poses à cheval (e=20 ms) : B 20 %, H/V/D 40 %
-  [trace 1 stable] taux d'échec par capture : B 1.0 %, H 6.5 %, V 4.6 %, D 3.0 % — fraction de poses à cheval (e=20 ms) : B 20 %, H/V/D 40 %
+  [trace 2 en mouvement] taux d'échec par capture : B 22.1 %, H 33.9 %, V 33.3 %, D 32.7 % - fraction de poses à cheval (e=20 ms) : B 20 %, H/V/D 40 %
+  [trace 1 stable] taux d'échec par capture : B 1.0 %, H 6.5 %, V 4.6 %, D 3.0 % - fraction de poses à cheval (e=20 ms) : B 20 %, H/V/D 40 %
 
 Symboles de données émis par seconde (nominal 120 Hz) : 147.66
 Trace 1 : 9973 symboles uniques en 86.5 s depuis le 1er verrouillage (≤ 12774 émis) : rendement apparent 0.781

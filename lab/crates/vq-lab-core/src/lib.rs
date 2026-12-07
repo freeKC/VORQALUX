@@ -1,4 +1,4 @@
-//! `vq-lab-core` — cœur de VORQALUX Optical Lab.
+//! `vq-lab-core` : cœur de VORQALUX Optical Lab.
 //!
 //! Le labo caractérise expérimentalement la capacité physique du couple écran-caméra,
 //! indépendamment du transport RaptorQ et du stockage (voir `lab/README.md`).

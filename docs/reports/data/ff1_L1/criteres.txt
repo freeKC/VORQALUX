@@ -13,7 +13,7 @@ bin-c2 LDPC(16128,8064) o-gauss : labo 345/408 ; flottant 345 (+0, réussi) ; en
 bin-c2-rs LDPC(16128,8064) o-gauss : labo 396/408 ; flottant 396 (+0, réussi) ; entier 399 (+3, +0.8 %, réussi) ; tolérance ±3 %
 bin-c3-rs LDPC(16128,8064) o-gauss : labo 180/180 ; flottant 180 (+0, réussi) ; entier 179 (-1, -0.6 %, réussi) ; tolérance ±3 %
 
-## (b) GMI aveugle / GMI oracle hist (i8, même règle d'assemblage) — seuil 0,97
+## (b) GMI aveugle / GMI oracle hist (i8, même règle d'assemblage) - seuil 0,97
 variante ; règle ; bin-c2 ; bin-c2-rs ; bin-c3-rs ; minimum ; verdict
 a-hist64-w1 ; meilleure ; 0.9987 ; 0.9980 ; 0.9971 ; 0.9971 ; réussi
 a-hist64-w1 ; union ; 0.9980 ; 0.9982 ; 0.9993 ; 0.9980 ; réussi
@@ -90,7 +90,7 @@ a-gauss4x4-w8 : bin-c2 0.845 ; bin-c2-rs 0.829 ; bin-c3-rs 0.718
 b-mix1x1 : bin-c2 0.296 ; bin-c2-rs 0.307 ; bin-c3-rs 0.418
 b-mix4x4 : bin-c2 0.427 ; bin-c2-rs 0.438 ; bin-c3-rs 0.456
 
-## (c) Code du réglage S en aveugle, décodeur entier — seuil ≥ 99 % des blocs
+## (c) Code du réglage S en aveugle, décodeur entier - seuil ≥ 99 % des blocs
 LDPC(16128,5376) a-hist64-w1 : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
 LDPC(16128,5376) a-hist64-w8 : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
 LDPC(16128,5376) a-hist64x2-w8 : meilleure 408/408 408/408 | union 408/408 408/408 | moyenne 408/408 408/408 → réussi
@@ -134,7 +134,7 @@ LDPC(18720,6240) a-hist64x2-w1 (balayage) : meilleure 348/348 348/348 | union 34
 LDPC(18720,6240) a-hist64x3-w8 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
 LDPC(18720,6240) a-hist32x2-w8 (balayage) : meilleure 348/348 348/348 | union 348/348 348/348 | moyenne 348/348 348/348 → réussi
 
-## (d) Entier contre flottant (codes décodés aussi en flottant), écart en blocs — seuil ±1
+## (d) Entier contre flottant (codes décodés aussi en flottant), écart en blocs - seuil ±1
 o-gauss : écart max +41 → ÉCHOUE ; bin-c2 meilleure LDPC(16128,5376) 401/407, bin-c2 meilleure LDPC(16128,8064) 362/345, bin-c2 union LDPC(16128,5376) 405/408, bin-c2 union LDPC(16128,8064) 402/381, bin-c2 moyenne LDPC(16128,5376) 405/408, bin-c2 moyenne LDPC(16128,8064) 405/407, bin-c2-rs meilleure LDPC(16128,5376) 403/408, bin-c2-rs meilleure LDPC(16128,8064) 399/396, bin-c2-rs union LDPC(16128,5376) 405/408, bin-c2-rs union LDPC(16128,8064) 390/349, bin-c2-rs moyenne LDPC(16128,5376) 404/408, bin-c2-rs moyenne LDPC(16128,8064) 401/387, bin-c3-rs union LDPC(16128,5376) 178/180, bin-c3-rs union LDPC(16128,8064) 178/180, bin-c3-rs moyenne LDPC(16128,5376) 177/180, bin-c3-rs moyenne LDPC(16128,8064) 177/180
 o-hist : écart max -1 → réussi
 a-hist64-w1 : écart max +0 → réussi

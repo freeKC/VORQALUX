@@ -413,7 +413,7 @@ impl Session {
     /// Rouvre une session persistée : relecture du journal, balayage des segments.
     ///
     /// Si ni `file.part` ni le fichier publié n'existent : une session finalisée (entrée
-    /// Finalized valide, tous les chunks commités) reste COMPLETE sans rien recréer — le
+    /// Finalized valide, tous les chunks commités) reste COMPLETE sans rien recréer : le
     /// fichier publié a été exporté ou supprimé, ce que `finalize` signale ; une session non
     /// finalisée a perdu ses octets : ses commits sont révoqués et `file.part` est recréé, dans
     /// la limite de `Limits::disk_budget`.

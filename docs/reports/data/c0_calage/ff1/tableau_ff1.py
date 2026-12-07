@@ -415,7 +415,7 @@ for c in cap_rows:
         f"{c['gmi_egaliseur_edge']}")
 
 say()
-say("## Pertes par code (p sur états affichés, %) et NET D5 (Kio/s, ε = 10 % fixe) — CALCUL sur REJEU")
+say("## Pertes par code (p sur états affichés, %) et NET D5 (Kio/s, ε = 10 % fixe) - CALCUL sur REJEU")
 for n in [c["capture"] for c in cap_rows]:
     for sel in ("toutes", "sans_incident"):
         for v, _ in VARS:

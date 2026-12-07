@@ -1,4 +1,4 @@
-//! `vq-rx` — récepteur persistant VORQALUX (contrat docs/ARCHITECTURE.md §3.7).
+//! `vq-rx` : récepteur persistant VORQALUX (contrat docs/ARCHITECTURE.md §3.7).
 //!
 //! Chaîne : paquets V1 (fragments de 32 octets) ou symboles bulk de 256 octets → assemblage
 //! avec détection de conflits → tampon borné avant manifeste → session attachée au

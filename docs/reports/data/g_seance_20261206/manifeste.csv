@@ -1,16 +1,16 @@
 fichier,source,transformation
-E20261206-223329-GC/GC-E1/check.txt,<séance>/GC-E1/check.txt (SHA-256 8915b404c4151a95821a4c0859f57754ea6deb3bf1ef4e9f71920c43f866c2dc),copie exacte
-E20261206-223329-GC/GC-E1/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec.log (SHA-256 f16c580a6bffb7d6f53a7644fb6150466198b1b7f1d331e13c9df75fdc74ba00),chemin → <séance>
+E20261206-223329-GC/GC-E1/check.txt,<séance>/GC-E1/check.txt (SHA-256 8915b404c4151a95821a4c0859f57754ea6deb3bf1ef4e9f71920c43f866c2dc),U+2014 → trait d'union (2026-12-07)
+E20261206-223329-GC/GC-E1/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec.log (SHA-256 f16c580a6bffb7d6f53a7644fb6150466198b1b7f1d331e13c9df75fdc74ba00),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E1/dec/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec/rapport/codes.csv (SHA-256 6457e7b1ec6930adbffa3c6ddcd8eb0a57c99858e27ca65209946ebfbd3b2dfb),copie exacte
 E20261206-223329-GC/GC-E1/dec/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec/reprise.json (SHA-256 e6a2d327c9255182bfff5bbcff3eb05913c823f76a1500c3a2d4985279f91c5e),chemin → <séance>
 E20261206-223329-GC/GC-E1/dec/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec/rapport/summary.json (SHA-256 d9a244758d8e30fe2c08918a2195a6b53b05dbae902ae889ef25c1ca7c3cedf0),chemin → <séance>
-E20261206-223329-GC/GC-E1/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec/rapport/summary.txt (SHA-256 a2acd5c4f39514582323380e3ba32c9d91bc6d84a7c6003b0e0b5fec16c0aa0c),chemin → <séance>
+E20261206-223329-GC/GC-E1/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec/rapport/summary.txt (SHA-256 a2acd5c4f39514582323380e3ba32c9d91bc6d84a7c6003b0e0b5fec16c0aa0c),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E1/dec/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec/rapport/types.csv (SHA-256 e447b0d7a0d2dbab9832df58aa91980fd02575dc892d1ce5773a77e9c6a9ca39),copie exacte
-E20261206-223329-GC/GC-E1/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec_eq.log (SHA-256 21aaa3448a12dc36e2963a22e8dfa8ce50ebe189a3a16c82cd89764fb4aa3e28),chemin → <séance>
+E20261206-223329-GC/GC-E1/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec_eq.log (SHA-256 21aaa3448a12dc36e2963a22e8dfa8ce50ebe189a3a16c82cd89764fb4aa3e28),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E1/dec_eq/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec_eq/rapport/codes.csv (SHA-256 c6d9c4e3d0a9390b0938dfcf497d625845b89854c15e3c78b382c289225be7e7),copie exacte
 E20261206-223329-GC/GC-E1/dec_eq/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec_eq/reprise.json (SHA-256 e6a2d327c9255182bfff5bbcff3eb05913c823f76a1500c3a2d4985279f91c5e),chemin → <séance>
 E20261206-223329-GC/GC-E1/dec_eq/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec_eq/rapport/summary.json (SHA-256 31b993390858ea17d520b2af76b66c1bc81c8bddb2bd3d399b5f164f46217545),chemin → <séance>
-E20261206-223329-GC/GC-E1/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec_eq/rapport/summary.txt (SHA-256 2193f9390343b4d23fba80abc82931850981afc720abb013d278baa102efbbf0),chemin → <séance>
+E20261206-223329-GC/GC-E1/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec_eq/rapport/summary.txt (SHA-256 2193f9390343b4d23fba80abc82931850981afc720abb013d278baa102efbbf0),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E1/dec_eq/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/dec_eq/rapport/types.csv (SHA-256 70a8d3c9052c34cb3cee12c38ac0e1e932b5fefa49eaa3c28a4858dd21fdb354),copie exacte
 E20261206-223329-GC/GC-E1/emission_prise.json,<séance>/GC-E1/emission_prise.json (SHA-256 4e8b7c34e6de6a53e0cedeca651464f6ccb5bb47c41de411ddf45bc937c2e855),chemin → <séance>
 E20261206-223329-GC/GC-E1/ff1run.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/ff1run.log (SHA-256 472b84e5c8f731b96cf27360a626abb7606559ef9c64d5717263033dc4933ffe),copie exacte
@@ -21,18 +21,18 @@ E20261206-223329-GC/GC-E1/ff1run_eq.log,<séance>/analyse/E20261206-223329-GC/rx
 E20261206-223329-GC/GC-E1/ff1run_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/ff1run_eq/summary.txt (SHA-256 14bb5fc5691d62fef3840e05cf09d43590012995881e5a9136add107fbe9f029),copie exacte
 E20261206-223329-GC/GC-E1/ff1run_eq/types_rejeu.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/ff1run_eq/types_rejeu.csv (SHA-256 fe47f4d9c7d12e288b1a347fca32c90a2e464ab488abc7f91a515f1fbfac487b),copie exacte
 E20261206-223329-GC/GC-E1/ff1run_eq/verdict.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E1/ff1run_eq/verdict.json (SHA-256 e8dfcffb1051e1f3b114678d22670c9b708e06032c2fd692ce862a49a5823687),copie exacte
-E20261206-223329-GC/GC-E2/check.txt,<séance>/GC-E2/check.txt (SHA-256 be20d2236b5a2479aba631df8a69cb969b1bdf5fa1e51298947838f8cb5527cf),copie exacte
-E20261206-223329-GC/GC-E2/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec.log (SHA-256 373b1ef3c0bc346908039e75c0d7995b04eee1835020ac103ed6e8fa3ade09ca),chemin → <séance>
+E20261206-223329-GC/GC-E2/check.txt,<séance>/GC-E2/check.txt (SHA-256 be20d2236b5a2479aba631df8a69cb969b1bdf5fa1e51298947838f8cb5527cf),U+2014 → trait d'union (2026-12-07)
+E20261206-223329-GC/GC-E2/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec.log (SHA-256 373b1ef3c0bc346908039e75c0d7995b04eee1835020ac103ed6e8fa3ade09ca),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E2/dec/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec/rapport/codes.csv (SHA-256 c1172d4a52099f9a619ce158a152be5ce5a458507003c090301f0e8600bb0cee),copie exacte
 E20261206-223329-GC/GC-E2/dec/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec/reprise.json (SHA-256 35da28f445f155666a26aff2328fa4af506fdd4b105316af8cc1059843b5044a),chemin → <séance>
 E20261206-223329-GC/GC-E2/dec/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec/rapport/summary.json (SHA-256 4ac965a6e8ffc697fcb637cc374e7ad9403eebbc91481ad7dfc4eeb315b4ff50),chemin → <séance>
-E20261206-223329-GC/GC-E2/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec/rapport/summary.txt (SHA-256 1734cbc2128ac70d5b8f902b65c5d775aeb99859c672d74e57dd3f049670eaa6),chemin → <séance>
+E20261206-223329-GC/GC-E2/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec/rapport/summary.txt (SHA-256 1734cbc2128ac70d5b8f902b65c5d775aeb99859c672d74e57dd3f049670eaa6),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E2/dec/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec/rapport/types.csv (SHA-256 4384ab9599ff185e040b5429e4199f9972369a44c13d3b1f651d60d3016d7932),copie exacte
-E20261206-223329-GC/GC-E2/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec_eq.log (SHA-256 c9b132996d1593926ef580169ffba280d00665ef955a016e40959c5a5dd20a67),chemin → <séance>
+E20261206-223329-GC/GC-E2/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec_eq.log (SHA-256 c9b132996d1593926ef580169ffba280d00665ef955a016e40959c5a5dd20a67),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E2/dec_eq/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec_eq/rapport/codes.csv (SHA-256 df752e2e5b122447160c0ffe026c32507b398631d950d9916f852b13d99f90b2),copie exacte
 E20261206-223329-GC/GC-E2/dec_eq/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec_eq/reprise.json (SHA-256 5e4ab4016ea64134dfc17abb79ba03f0431656e292f16da27c9d6545b2cdaec5),chemin → <séance>
 E20261206-223329-GC/GC-E2/dec_eq/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec_eq/rapport/summary.json (SHA-256 a22e100d9177408e4148b8fcb5f9ef46afeae009ab5bb64ea960217e0879cb6d),chemin → <séance>
-E20261206-223329-GC/GC-E2/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec_eq/rapport/summary.txt (SHA-256 0da0598e2c4f347bdca0557c7636722a9a954ea039ca36248d6e179e2a85e822),chemin → <séance>
+E20261206-223329-GC/GC-E2/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec_eq/rapport/summary.txt (SHA-256 0da0598e2c4f347bdca0557c7636722a9a954ea039ca36248d6e179e2a85e822),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E2/dec_eq/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/dec_eq/rapport/types.csv (SHA-256 a61612ca567077a20771d060eb24e63a7fc2049a75c7d4782795ba487f77e71e),copie exacte
 E20261206-223329-GC/GC-E2/emission_prise.json,<séance>/GC-E2/emission_prise.json (SHA-256 22d42e5d05e484a7c20b1f2fef8835ab5e1fc91b5d719b4ceae850eac39b564e),chemin → <séance>
 E20261206-223329-GC/GC-E2/ff1run.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/ff1run.log (SHA-256 9743aa7041ee74aef23762826f70a7b36a2508e481844c2e90eed16b06a14c1d),copie exacte
@@ -44,24 +44,24 @@ E20261206-223329-GC/GC-E2/ff1run_eq.log,<séance>/analyse/E20261206-223329-GC/rx
 E20261206-223329-GC/GC-E2/ff1run_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/ff1run_eq/summary.txt (SHA-256 5193dd4310d762d8a1459c56e997466c80ae3f5b1c3680ce5a74042180319f9e),copie exacte
 E20261206-223329-GC/GC-E2/ff1run_eq/types_rejeu.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/ff1run_eq/types_rejeu.csv (SHA-256 4eea3867681831514d7f5721d4d69aea8d1db2ed09eb4d95e71462695713c016),copie exacte
 E20261206-223329-GC/GC-E2/ff1run_eq/verdict.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E2/ff1run_eq/verdict.json (SHA-256 46c57f818bc6ac68d34438357c48b75e307a171f1153212abb54a41638e7e68b),copie exacte
-E20261206-223329-GC/GC-E3/check.txt,<séance>/GC-E3/check.txt (SHA-256 662006a81f75a8c5611360d2ac33cf6ee82d76c07eef3799ed8e7f9e48add62f),copie exacte
-E20261206-223329-GC/GC-E3/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec.log (SHA-256 d76e3367dd15690d8ce439918af81c8d3db92c170b93888029786da966997086),chemin → <séance>
+E20261206-223329-GC/GC-E3/check.txt,<séance>/GC-E3/check.txt (SHA-256 662006a81f75a8c5611360d2ac33cf6ee82d76c07eef3799ed8e7f9e48add62f),U+2014 → trait d'union (2026-12-07)
+E20261206-223329-GC/GC-E3/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec.log (SHA-256 d76e3367dd15690d8ce439918af81c8d3db92c170b93888029786da966997086),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E3/dec/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec/rapport/codes.csv (SHA-256 b87cbe8ee7d626a34ed513299de3b5817b923b716c3ad1b4f41c37ca59eabe2b),copie exacte
 E20261206-223329-GC/GC-E3/dec/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec/reprise.json (SHA-256 aeb5db1ccbf68ca1e17f500f250c6eed1046331f4f663f1cb037a86466b2917b),chemin → <séance>
 E20261206-223329-GC/GC-E3/dec/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec/rapport/summary.json (SHA-256 4fbbe866b5720bb4fcb9b6fa133ff28f57a5912891f24d1d689904e4735b7462),chemin → <séance>
-E20261206-223329-GC/GC-E3/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec/rapport/summary.txt (SHA-256 3b5db10abf0de4ef65eaf76ba5297626b5870df697d3c8bfd95ca53a2573b9e7),chemin → <séance>
+E20261206-223329-GC/GC-E3/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec/rapport/summary.txt (SHA-256 3b5db10abf0de4ef65eaf76ba5297626b5870df697d3c8bfd95ca53a2573b9e7),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E3/dec/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec/rapport/types.csv (SHA-256 1a5d512f0aff146bee7c198cc723d49c6ff4f1e7b1d8fb9bed91a08d533233f1),copie exacte
-E20261206-223329-GC/GC-E3/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq.log (SHA-256 11ebbe9a57013e97686679df789e41408d4b73a2c7a6d91d91bfd9c207cf1a6a),chemin → <séance>
+E20261206-223329-GC/GC-E3/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq.log (SHA-256 11ebbe9a57013e97686679df789e41408d4b73a2c7a6d91d91bfd9c207cf1a6a),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E3/dec_eq/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq/rapport/codes.csv (SHA-256 e45ea2ce30f1204e445bca10203626ab17e258c2fc76df3cf263c99547d3219d),copie exacte
 E20261206-223329-GC/GC-E3/dec_eq/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq/reprise.json (SHA-256 847166e3c600a795a1eb127755ce675f0632ad769e58052fcec398dc34dc06a1),chemin → <séance>
 E20261206-223329-GC/GC-E3/dec_eq/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq/rapport/summary.json (SHA-256 320dc22fe2479aeb48a9f9fe06605a2760844ed5af265e9da0f23acb9f65fa82),chemin → <séance>
-E20261206-223329-GC/GC-E3/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq/rapport/summary.txt (SHA-256 041118063018d96632e2956f26077fccb22f44c6f29d6198d015e18c020fc7b3),chemin → <séance>
+E20261206-223329-GC/GC-E3/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq/rapport/summary.txt (SHA-256 041118063018d96632e2956f26077fccb22f44c6f29d6198d015e18c020fc7b3),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E3/dec_eq/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq/rapport/types.csv (SHA-256 44086af8b9d9c8257b200ea93869d8873a05ea6f3e4e14889517648a94a4a34f),copie exacte
-E20261206-223329-GC/GC-E3/dec_xd.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_xd.log (SHA-256 82604d39b0e143323e04735bb2de1133f245c5ec3d2356949612718736af50c9),chemin → <séance>
+E20261206-223329-GC/GC-E3/dec_xd.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_xd.log (SHA-256 82604d39b0e143323e04735bb2de1133f245c5ec3d2356949612718736af50c9),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E3/dec_xd/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_xd/rapport/codes.csv (SHA-256 de9c06039b2308794e5e735457e6f0f4a9cb93e605cafebc063328617c0e9c58),copie exacte
 E20261206-223329-GC/GC-E3/dec_xd/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_xd/reprise.json (SHA-256 7b0a60b890c1dee1bcb894e60f08b8d66ecc96feb4fed6fdabea6d57aca396d9),chemin → <séance>
 E20261206-223329-GC/GC-E3/dec_xd/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_xd/rapport/summary.json (SHA-256 6a44fa98d8cef886098764b410a689db38ca36b0565ed141cbc8236ca0102107),chemin → <séance>
-E20261206-223329-GC/GC-E3/dec_xd/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_xd/rapport/summary.txt (SHA-256 18e0fce25a6d06b8a0974b1bc89c93f4b31756d1acc35c3a78bc4a5df537150c),chemin → <séance>
+E20261206-223329-GC/GC-E3/dec_xd/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_xd/rapport/summary.txt (SHA-256 18e0fce25a6d06b8a0974b1bc89c93f4b31756d1acc35c3a78bc4a5df537150c),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E3/dec_xd/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/dec_xd/rapport/types.csv (SHA-256 2956660f580d06663bafcf6fbd8af2e7f549c75fedbed8b37fa6f64ae041dd7b),copie exacte
 E20261206-223329-GC/GC-E3/emission_prise.json,<séance>/GC-E3/emission_prise.json (SHA-256 3103effab282f505ccbc784b964e42cfea76642ddb7f063e03a186f9037785b0),chemin → <séance>
 E20261206-223329-GC/GC-E3/ff1run.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/ff1run.log (SHA-256 d9eb6c79e517b68f374b0ffa2e853ce28d8b43e87b88759f99710ee7af4f87eb),copie exacte
@@ -73,18 +73,18 @@ E20261206-223329-GC/GC-E3/ff1run_eq/produit_rejeu.csv,<séance>/analyse/E2026120
 E20261206-223329-GC/GC-E3/ff1run_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/ff1run_eq/summary.txt (SHA-256 fafcfdc89984e93f635e51dc59117ee18ba2c48a967c02aa81033cd65965bbf9),copie exacte
 E20261206-223329-GC/GC-E3/ff1run_eq/types_rejeu.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/ff1run_eq/types_rejeu.csv (SHA-256 3915fb928e3db99009d2f27719e8abce888d1472a22406a230a60f828d8acd0e),copie exacte
 E20261206-223329-GC/GC-E3/ff1run_eq/verdict.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E3/ff1run_eq/verdict.json (SHA-256 73d83d268d1a5d93e99c8c870687c953fcb5171c42ec8e5cb330af40fefe9eef),copie exacte
-E20261206-223329-GC/GC-E4/check.txt,<séance>/GC-E4/check.txt (SHA-256 6bc6d1aeb126ef6a74a761dcb69d35f87a3e0cab1deaf34a79ca4060bafa3f81),copie exacte
-E20261206-223329-GC/GC-E4/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec.log (SHA-256 11268a8f951eea402de32730932b95e57db89ba3ea4e05eadf2f4d8cebd809d7),chemin → <séance>
+E20261206-223329-GC/GC-E4/check.txt,<séance>/GC-E4/check.txt (SHA-256 6bc6d1aeb126ef6a74a761dcb69d35f87a3e0cab1deaf34a79ca4060bafa3f81),U+2014 → trait d'union (2026-12-07)
+E20261206-223329-GC/GC-E4/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec.log (SHA-256 11268a8f951eea402de32730932b95e57db89ba3ea4e05eadf2f4d8cebd809d7),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E4/dec/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec/rapport/codes.csv (SHA-256 14f53f42b67c90052a6a8ea41c4b94d7837f3b9ade9ed3c31e3353a2e0f59502),copie exacte
 E20261206-223329-GC/GC-E4/dec/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec/reprise.json (SHA-256 4694e5a7a3a004229edd25f094dad8d1fccd9dd4212bdc0295568f8a19503987),chemin → <séance>
 E20261206-223329-GC/GC-E4/dec/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec/rapport/summary.json (SHA-256 a6d820ec0bfe4ce6ce3754b45b32dbc6d2207264d6b48dfb523e53bec7834c02),chemin → <séance>
-E20261206-223329-GC/GC-E4/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec/rapport/summary.txt (SHA-256 1c7029c0d4c893ad42e2d50cb87dfb37c5c3e9e8140417a579aa2f1b08fdc783),chemin → <séance>
+E20261206-223329-GC/GC-E4/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec/rapport/summary.txt (SHA-256 1c7029c0d4c893ad42e2d50cb87dfb37c5c3e9e8140417a579aa2f1b08fdc783),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E4/dec/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec/rapport/types.csv (SHA-256 e1f71f5fb2268f282f8ffad5d4be4a3f5361d022585572dee8c3ab7ee130014b),copie exacte
-E20261206-223329-GC/GC-E4/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec_eq.log (SHA-256 f388d97c37bab5eac7024599b032445991b2103491fc6debd997dc6aa8cdc72b),chemin → <séance>
+E20261206-223329-GC/GC-E4/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec_eq.log (SHA-256 f388d97c37bab5eac7024599b032445991b2103491fc6debd997dc6aa8cdc72b),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E4/dec_eq/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec_eq/rapport/codes.csv (SHA-256 97a2958e746eb53605fb953fe3af355aa5f14d9f99dd8a21982b8d0d2b4a9d18),copie exacte
 E20261206-223329-GC/GC-E4/dec_eq/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec_eq/reprise.json (SHA-256 4694e5a7a3a004229edd25f094dad8d1fccd9dd4212bdc0295568f8a19503987),chemin → <séance>
 E20261206-223329-GC/GC-E4/dec_eq/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec_eq/rapport/summary.json (SHA-256 c2a4526b88fd1fb63db14a067bcd77c170e8a4126c5389e0a4a42aa929d2f582),chemin → <séance>
-E20261206-223329-GC/GC-E4/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec_eq/rapport/summary.txt (SHA-256 9f39b4678f1ab313fa8f931b62b6618a4f118b4eec0b475e8a5db9865d6d1547),chemin → <séance>
+E20261206-223329-GC/GC-E4/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec_eq/rapport/summary.txt (SHA-256 9f39b4678f1ab313fa8f931b62b6618a4f118b4eec0b475e8a5db9865d6d1547),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E4/dec_eq/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/dec_eq/rapport/types.csv (SHA-256 d5181555f5c06c78dfb82a8bc197a1ff35d433583dcfde1ebbd84093473be8c9),copie exacte
 E20261206-223329-GC/GC-E4/emission_prise.json,<séance>/GC-E4/emission_prise.json (SHA-256 da8628ef4169e71949ec5625615db2dccf90e905707c59927bf438785721164b),chemin → <séance>
 E20261206-223329-GC/GC-E4/ff1run.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/ff1run.log (SHA-256 e2117b0aeab2eaba1e90a1205b9fcf89828acf6d796a7c7625330d1cc61cb8a7),copie exacte
@@ -95,40 +95,40 @@ E20261206-223329-GC/GC-E4/ff1run_eq.log,<séance>/analyse/E20261206-223329-GC/rx
 E20261206-223329-GC/GC-E4/ff1run_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/ff1run_eq/summary.txt (SHA-256 50aeed812e8fb9ca2b13f5569a2abf18d74fe11e94194a31dadf1e16f1d9ee33),copie exacte
 E20261206-223329-GC/GC-E4/ff1run_eq/types_rejeu.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/ff1run_eq/types_rejeu.csv (SHA-256 06278da70465ee8d82ed8bf5d11d48bb8c5b54d732f377208c29a61c8b578734),copie exacte
 E20261206-223329-GC/GC-E4/ff1run_eq/verdict.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E4/ff1run_eq/verdict.json (SHA-256 406990c228b9e118925911e46c5d015a6564f7e9a32872568b2a3fc8c8bebbef),copie exacte
-E20261206-223329-GC/GC-E5/check.txt,<séance>/GC-E5/check.txt (SHA-256 2b72a694c48a786467f05d57e7490abb94ac62e1060fab04195e03105440d7d2),copie exacte
-E20261206-223329-GC/GC-E5/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec.log (SHA-256 ab2ffcc6fee495e19cfbc59892a8c414da8ad9031ae7f9785d1f61b74324e8fc),chemin → <séance>
+E20261206-223329-GC/GC-E5/check.txt,<séance>/GC-E5/check.txt (SHA-256 2b72a694c48a786467f05d57e7490abb94ac62e1060fab04195e03105440d7d2),U+2014 → trait d'union (2026-12-07)
+E20261206-223329-GC/GC-E5/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec.log (SHA-256 ab2ffcc6fee495e19cfbc59892a8c414da8ad9031ae7f9785d1f61b74324e8fc),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E5/dec/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec/rapport/codes.csv (SHA-256 5fa2019519ad17fe7facbbc6c3e2ad3fe475819247eb62c939381b429b39798f),copie exacte
 E20261206-223329-GC/GC-E5/dec/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec/reprise.json (SHA-256 3db361de0ab30df280bf987c830b7aabbd86a704e448e14f20ceeacb7ca02067),chemin → <séance>
 E20261206-223329-GC/GC-E5/dec/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec/rapport/summary.json (SHA-256 93b92762a09e3fe1a3c7a77a4a91a31118d33c1b9feb6fe4312fe6dd0d173419),chemin → <séance>
-E20261206-223329-GC/GC-E5/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec/rapport/summary.txt (SHA-256 41c0d12c7778202a14b523ce411de6982b6f0990c4e1de8b33245d7460b0326a),chemin → <séance>
+E20261206-223329-GC/GC-E5/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec/rapport/summary.txt (SHA-256 41c0d12c7778202a14b523ce411de6982b6f0990c4e1de8b33245d7460b0326a),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E5/dec/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec/rapport/types.csv (SHA-256 51d62add2331d2dbba398bf69d449bed55b3555d84e0eaacfd9788441f58fcb6),copie exacte
-E20261206-223329-GC/GC-E5/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec_eq.log (SHA-256 2fdac492719b77bb68f22ab59e0acdc8eb295067ef2ba31b5079a3ea3583c9e4),chemin → <séance>
+E20261206-223329-GC/GC-E5/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec_eq.log (SHA-256 2fdac492719b77bb68f22ab59e0acdc8eb295067ef2ba31b5079a3ea3583c9e4),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E5/dec_eq/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec_eq/rapport/codes.csv (SHA-256 900d0bbca56c98615ac2d8e363596e4d3f6ac84545ba8e067604bcfa7259fb80),copie exacte
 E20261206-223329-GC/GC-E5/dec_eq/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec_eq/reprise.json (SHA-256 3db361de0ab30df280bf987c830b7aabbd86a704e448e14f20ceeacb7ca02067),chemin → <séance>
 E20261206-223329-GC/GC-E5/dec_eq/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec_eq/rapport/summary.json (SHA-256 c05becf6132b3b754065c850911064da678320f4dd9b13b2783342772141f790),chemin → <séance>
-E20261206-223329-GC/GC-E5/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec_eq/rapport/summary.txt (SHA-256 dc48becc78ff1d924edc948712dd2604b3a98ace1b32af486865f2276cc21626),chemin → <séance>
+E20261206-223329-GC/GC-E5/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec_eq/rapport/summary.txt (SHA-256 dc48becc78ff1d924edc948712dd2604b3a98ace1b32af486865f2276cc21626),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E5/dec_eq/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/dec_eq/rapport/types.csv (SHA-256 c868a5bb0d4c00e9f2b942273ab5200f5c4568de1e5217396486e7b150b82318),copie exacte
 E20261206-223329-GC/GC-E5/emission_prise.json,<séance>/GC-E5/emission_prise.json (SHA-256 a023516b2d24201310ddd4076ec14381eb18cc2286e4bb23a3dfaa52ba6fe925),chemin → <séance>
-E20261206-223329-GC/GC-E5/ff1run.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run.log (SHA-256 20bf14f9e8c82ffa1d482efb7c863f7dc7c9930cf9950ba16222eb82fa5f83a7),copie exacte
-E20261206-223329-GC/GC-E5/ff1run/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run/summary.txt (SHA-256 627ed3fe71b07ddfd196b4371699a45175a7d93df5ed3a54d4b494e0fa76fe83),copie exacte
+E20261206-223329-GC/GC-E5/ff1run.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run.log (SHA-256 20bf14f9e8c82ffa1d482efb7c863f7dc7c9930cf9950ba16222eb82fa5f83a7),U+2014 → trait d'union (2026-12-07)
+E20261206-223329-GC/GC-E5/ff1run/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run/summary.txt (SHA-256 627ed3fe71b07ddfd196b4371699a45175a7d93df5ed3a54d4b494e0fa76fe83),U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E5/ff1run/types_rejeu.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run/types_rejeu.csv (SHA-256 37c32b6e93dec98744e12ce13cdd5fa39434851d6a20979618e6f2e76b40390c),copie exacte
 E20261206-223329-GC/GC-E5/ff1run/verdict.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run/verdict.json (SHA-256 100a87b6bb6ce08f14dd4420009b67a021464b12380d1cd2ba68e5fa1d9ae1bb),copie exacte
-E20261206-223329-GC/GC-E5/ff1run_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run_eq.log (SHA-256 01f6297ddbe2fd94c6159d0d6c242db8390f7f9cca8ea0650a6d1ebe877120bc),copie exacte
-E20261206-223329-GC/GC-E5/ff1run_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run_eq/summary.txt (SHA-256 e9749d332c49c1b410307ee00fa9f0066a83d9e6772d12d0c4352b6c31b533b2),copie exacte
+E20261206-223329-GC/GC-E5/ff1run_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run_eq.log (SHA-256 01f6297ddbe2fd94c6159d0d6c242db8390f7f9cca8ea0650a6d1ebe877120bc),U+2014 → trait d'union (2026-12-07)
+E20261206-223329-GC/GC-E5/ff1run_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run_eq/summary.txt (SHA-256 e9749d332c49c1b410307ee00fa9f0066a83d9e6772d12d0c4352b6c31b533b2),U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E5/ff1run_eq/types_rejeu.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run_eq/types_rejeu.csv (SHA-256 61baca1e8e89737f6906bb5aabeff9c4261989869348c302f86e02f6d11fcc29),copie exacte
 E20261206-223329-GC/GC-E5/ff1run_eq/verdict.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5/ff1run_eq/verdict.json (SHA-256 680c5c19d2d753246436e89e8655e9b809d0166dc133fe1fae755139f6b52407),copie exacte
-E20261206-223329-GC/GC-E5p/check.txt,<séance>/GC-E5p/check.txt (SHA-256 a7d84a01168632835e8664387f2cde6bbae027e530d608ae28631c42b84c8482),copie exacte
-E20261206-223329-GC/GC-E5p/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec.log (SHA-256 f0365ebc5811a1bd5aaee3e9e5ec8d81746370ef2c13b305e8d36a72bee4d65e),chemin → <séance>
+E20261206-223329-GC/GC-E5p/check.txt,<séance>/GC-E5p/check.txt (SHA-256 a7d84a01168632835e8664387f2cde6bbae027e530d608ae28631c42b84c8482),U+2014 → trait d'union (2026-12-07)
+E20261206-223329-GC/GC-E5p/dec.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec.log (SHA-256 f0365ebc5811a1bd5aaee3e9e5ec8d81746370ef2c13b305e8d36a72bee4d65e),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E5p/dec/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec/rapport/codes.csv (SHA-256 95a01f3a43aa90a54cc2aa23f712b4572598e3725bde792cdc1ea5a2179f72ab),copie exacte
 E20261206-223329-GC/GC-E5p/dec/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec/reprise.json (SHA-256 769247fa486286aab315fd398835922f0e5ca7fbe9b932ffff048bdc14c05b50),chemin → <séance>
 E20261206-223329-GC/GC-E5p/dec/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec/rapport/summary.json (SHA-256 7268f11f465bdc863a278bb9b004b4f99f4d8b2ce1e44808041624d9be597481),chemin → <séance>
-E20261206-223329-GC/GC-E5p/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec/rapport/summary.txt (SHA-256 c7e0f60ea084f05e932821c13d369496eb3547b460d637a7f2fd502ff835b385),chemin → <séance>
+E20261206-223329-GC/GC-E5p/dec/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec/rapport/summary.txt (SHA-256 c7e0f60ea084f05e932821c13d369496eb3547b460d637a7f2fd502ff835b385),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E5p/dec/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec/rapport/types.csv (SHA-256 98697676a4bce65aba93433f7880da57bc238e8b72c4bd91a8e948707231f74f),copie exacte
-E20261206-223329-GC/GC-E5p/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec_eq.log (SHA-256 efdf6eeaabbd9419e13245e57f8dbceacf544428925053bc75697154f6d55fef),chemin → <séance>
+E20261206-223329-GC/GC-E5p/dec_eq.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec_eq.log (SHA-256 efdf6eeaabbd9419e13245e57f8dbceacf544428925053bc75697154f6d55fef),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E5p/dec_eq/codes.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec_eq/rapport/codes.csv (SHA-256 a80522c37ff9ccaec22266ebf18991c71041372ba521e123ccae8b5ffc53467a),copie exacte
 E20261206-223329-GC/GC-E5p/dec_eq/reprise.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec_eq/reprise.json (SHA-256 de7a1f9ba33a72c357e8dd3adf6a830ea905d92e5e09132ca5faaafd0bad3806),chemin → <séance>
 E20261206-223329-GC/GC-E5p/dec_eq/summary.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec_eq/rapport/summary.json (SHA-256 37f2b9e0a79486533522c4ee1b63c33d66d7803bd90d1e8e7e752e9b4d927f78),chemin → <séance>
-E20261206-223329-GC/GC-E5p/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec_eq/rapport/summary.txt (SHA-256 05491dc1cb8085a6a6f63bb0fc50781daec707a82f4f1a4fa49de13e663ee400),chemin → <séance>
+E20261206-223329-GC/GC-E5p/dec_eq/summary.txt,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec_eq/rapport/summary.txt (SHA-256 05491dc1cb8085a6a6f63bb0fc50781daec707a82f4f1a4fa49de13e663ee400),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/GC-E5p/dec_eq/types.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/dec_eq/rapport/types.csv (SHA-256 bb48ead5a4e0a817ec78da740df97f4fd060e0a4cf86cfdd68550236b4bac698),copie exacte
 E20261206-223329-GC/GC-E5p/emission_prise.json,<séance>/GC-E5p/emission_prise.json (SHA-256 777e05d4609bafe0e555f70801ed2f2b1b463dd075cdaf900a846f954f3d18b3),chemin → <séance>
 E20261206-223329-GC/GC-E5p/ff1run.log,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/ff1run.log (SHA-256 c70e809f55a971f46b2ae98a8be95fdb3c83ad2e4cf23293c2d8208113e74a0f),copie exacte
@@ -140,28 +140,28 @@ E20261206-223329-GC/GC-E5p/ff1run_eq/summary.txt,<séance>/analyse/E20261206-223
 E20261206-223329-GC/GC-E5p/ff1run_eq/types_rejeu.csv,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/ff1run_eq/types_rejeu.csv (SHA-256 d8f3cc1807d4b359a0f596ad858740bd2287cd3b3c50ba3628265bc0228c8374),copie exacte
 E20261206-223329-GC/GC-E5p/ff1run_eq/verdict.json,<séance>/analyse/E20261206-223329-GC/rx/GC-E5p/ff1run_eq/verdict.json (SHA-256 8c4f3b5cbb8d122dcea01fcb581c016b3460a721ea0a8c946d3e6d57b596f310),copie exacte
 E20261206-223329-GC/bilan.json,<séance>/analyse/E20261206-223329-GC/bilan.json (SHA-256 e9f690559c61df7b2ca71b614ae5f40c1d856986e57a8bd3e6fc97d39c51c951),copie exacte
-E20261206-223329-GC/bilan_sortie.txt,<journaux>/bilan_GC_sortie.txt (SHA-256 3665058531fe3de3a04fb6cf59efc39055f9049e31761425f8a85d56fff34f1a),copie exacte
+E20261206-223329-GC/bilan_sortie.txt,<journaux>/bilan_GC_sortie.txt (SHA-256 3665058531fe3de3a04fb6cf59efc39055f9049e31761425f8a85d56fff34f1a),U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/decoder.sh,<séance>/analyse/E20261206-223329-GC/decoder.sh (SHA-256 0985f5c96e14dd38d7f8faf6c59f00e16ec03dcc917312d3b82a7bd50fc96178),chemin → <séance>
 E20261206-223329-GC/decoder_journal.debut,<journaux>/decoder_G_E20261206-223329-GC.debut (SHA-256 f051693900e11808fc2a9fc11f0e08359937352e512d70b028a9c6537ba02ff7),copie exacte
 E20261206-223329-GC/decoder_journal.fin,<journaux>/decoder_G_E20261206-223329-GC.fin (SHA-256 64d6dd86c09d414481c283f0f729e6133aa2569f34a98049006744430ffea1a9),copie exacte
 E20261206-223329-GC/decoder_journal.log,<journaux>/decoder_G_E20261206-223329-GC.log (SHA-256 f501d1aad6627095644b78d408f897a9a736ac672b4a986e1eb8eb5db3dc1c2c),chemin → <séance>
 E20261206-223329-GC/emission.json,<séance>/emissions/E20261206-223329-GC/emission.json (SHA-256 960d1e0f25854a67420f1a1fe611dcbc08ed6416bc0b5e84298e42cfa34e2aeb),chemin → <séance>
-E20261206-223329-GC/emission_report.json,<séance>/emissions/E20261206-223329-GC/report.json (SHA-256 e029f481f58530406a49f3e9f7b03f14bedf56f1d8dab07f7ea33486ca561229),chemin → <séance>
-E20261206-223329-GC/emission_start_end.jsonl,<séance>/emissions/E20261206-223329-GC/txlog.jsonl (SHA-256 06d9f16287fb5248c86e5ceb74e49874328171ec277cb703665bd94c2fdd899a),extrait
-E20261206-223329-GC/emission_tx_out.txt,<séance>/emissions/E20261206-223329-GC/tx.out (SHA-256 ab5f840ac7cb53d3ef1615f936904da2168ab04519f4bd97dd41189807ebb287),chemin → <séance>
+E20261206-223329-GC/emission_report.json,<séance>/emissions/E20261206-223329-GC/report.json (SHA-256 e029f481f58530406a49f3e9f7b03f14bedf56f1d8dab07f7ea33486ca561229),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
+E20261206-223329-GC/emission_start_end.jsonl,<séance>/emissions/E20261206-223329-GC/txlog.jsonl (SHA-256 06d9f16287fb5248c86e5ceb74e49874328171ec277cb703665bd94c2fdd899a),extrait ; U+2014 → trait d'union (2026-12-07)
+E20261206-223329-GC/emission_tx_out.txt,<séance>/emissions/E20261206-223329-GC/tx.out (SHA-256 ab5f840ac7cb53d3ef1615f936904da2168ab04519f4bd97dd41189807ebb287),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-223329-GC/recepteurs.json,<séance>/analyse/E20261206-223329-GC/recepteurs.json (SHA-256 9dabfc5e6cca18e248b018f1c16a5dd8d55d3cebdca139cf85f18fb4cb9637dd),copie exacte
-E20261206-231249-GA/GA-E1/check.txt,<séance>/GA-E1/check.txt (SHA-256 a02c0cabbc6a0b804eb08eaab2e63bdf4bf7ba475adcbbcda12ff68514c767aa),copie exacte
-E20261206-231249-GA/GA-E1/dec.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec.log (SHA-256 9dcacfb0196c78638a530271fbc4211e85d58c4191e5fba8f44961711920c0f4),chemin → <séance>
+E20261206-231249-GA/GA-E1/check.txt,<séance>/GA-E1/check.txt (SHA-256 a02c0cabbc6a0b804eb08eaab2e63bdf4bf7ba475adcbbcda12ff68514c767aa),U+2014 → trait d'union (2026-12-07)
+E20261206-231249-GA/GA-E1/dec.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec.log (SHA-256 9dcacfb0196c78638a530271fbc4211e85d58c4191e5fba8f44961711920c0f4),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/GA-E1/dec/codes.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec/rapport/codes.csv (SHA-256 c3ee4fccf824e2f5eb1949b29193025b74a7008b8d9438216b92587234e65eb0),copie exacte
 E20261206-231249-GA/GA-E1/dec/reprise.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec/reprise.json (SHA-256 6de654c020b7c5bc09647813f89688957e644d109d924d3a001f1ee507accd2d),chemin → <séance>
 E20261206-231249-GA/GA-E1/dec/summary.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec/rapport/summary.json (SHA-256 b86db4c6b6e1954b34a87d604e95525757c05ca54c7d0c531928b78c2bc7f5ab),chemin → <séance>
-E20261206-231249-GA/GA-E1/dec/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec/rapport/summary.txt (SHA-256 44507e6aaf055bbfb42b494dbc3518d4f1f4c6e860473c29005c33fc78c66490),chemin → <séance>
+E20261206-231249-GA/GA-E1/dec/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec/rapport/summary.txt (SHA-256 44507e6aaf055bbfb42b494dbc3518d4f1f4c6e860473c29005c33fc78c66490),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/GA-E1/dec/types.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec/rapport/types.csv (SHA-256 0d7ed0e0a245f7caba9f4932c9dd23ebfb6b46506385db8f3fac73335a20fd18),copie exacte
-E20261206-231249-GA/GA-E1/dec_eq.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec_eq.log (SHA-256 b97b59f4694bb1cef791052d728f86b311167c57c85df2f6d5c05b9c2fb4affe),chemin → <séance>
+E20261206-231249-GA/GA-E1/dec_eq.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec_eq.log (SHA-256 b97b59f4694bb1cef791052d728f86b311167c57c85df2f6d5c05b9c2fb4affe),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/GA-E1/dec_eq/codes.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec_eq/rapport/codes.csv (SHA-256 5939ed63cfa2850fd2b97661fabae8d504a1feccb07cf8c67111c01091ce40dd),copie exacte
 E20261206-231249-GA/GA-E1/dec_eq/reprise.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec_eq/reprise.json (SHA-256 e09fb40d175bedc83b62db1ebf65fd6243d85113c79e8c256d0efcdf561905f5),chemin → <séance>
 E20261206-231249-GA/GA-E1/dec_eq/summary.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec_eq/rapport/summary.json (SHA-256 6121e69b5bb7799cea45bc626e1e0b2cce27e13d96a4b0b2506b5aebbca6344d),chemin → <séance>
-E20261206-231249-GA/GA-E1/dec_eq/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec_eq/rapport/summary.txt (SHA-256 8bc45e9a4241b59846efaece8f3883a3774a74a9b2752e20938f1cb837f8ea09),chemin → <séance>
+E20261206-231249-GA/GA-E1/dec_eq/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec_eq/rapport/summary.txt (SHA-256 8bc45e9a4241b59846efaece8f3883a3774a74a9b2752e20938f1cb837f8ea09),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/GA-E1/dec_eq/types.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/dec_eq/rapport/types.csv (SHA-256 54cfb657c273a1e64cf7f42cc42320509f782bcbe07eecad7a18deb0318c03a5),copie exacte
 E20261206-231249-GA/GA-E1/emission_prise.json,<séance>/GA-E1/emission_prise.json (SHA-256 3b2d9dd981a6f3abfc14220c60d401ff797e1b648bc346f82b55b54c77a3d709),chemin → <séance>
 E20261206-231249-GA/GA-E1/ff1run.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/ff1run.log (SHA-256 781e9d269c4be1ca7d24ffcc08ffe15332240370daffe22d98bf1b913b4e144d),copie exacte
@@ -172,24 +172,24 @@ E20261206-231249-GA/GA-E1/ff1run_eq.log,<séance>/analyse/E20261206-231249-GA/rx
 E20261206-231249-GA/GA-E1/ff1run_eq/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/ff1run_eq/summary.txt (SHA-256 e7fbf3a16a2b140c9c1c19f46888aa915dbc62d4bad6066c6bc0f30d31457be8),copie exacte
 E20261206-231249-GA/GA-E1/ff1run_eq/types_rejeu.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/ff1run_eq/types_rejeu.csv (SHA-256 ed07d758ffa89b7ebd198f7d322eae94b32a979382f7f8ca6cb6a4af111b27de),copie exacte
 E20261206-231249-GA/GA-E1/ff1run_eq/verdict.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E1/ff1run_eq/verdict.json (SHA-256 3d21c0cc3ce0bd95ea13678867b865d2ccbd6afe32a235db7b51726e05a0db7d),copie exacte
-E20261206-231249-GA/GA-E3/check.txt,<séance>/GA-E3/check.txt (SHA-256 bdbbbf8207c85fb4633c4583f7c9053e6a8ac466f5b91cb65e45041a642b1c7f),copie exacte
-E20261206-231249-GA/GA-E3/dec.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec.log (SHA-256 ad618c7b31795ee7edbee00ecc893b59f0673b340963a107fff80e35c40ce461),chemin → <séance>
+E20261206-231249-GA/GA-E3/check.txt,<séance>/GA-E3/check.txt (SHA-256 bdbbbf8207c85fb4633c4583f7c9053e6a8ac466f5b91cb65e45041a642b1c7f),U+2014 → trait d'union (2026-12-07)
+E20261206-231249-GA/GA-E3/dec.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec.log (SHA-256 ad618c7b31795ee7edbee00ecc893b59f0673b340963a107fff80e35c40ce461),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/GA-E3/dec/codes.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec/rapport/codes.csv (SHA-256 0c0dcbb943449f1eaebb8d8e613febbc4e3f7d73ce2f9f92ab2c0651c2ba436d),copie exacte
 E20261206-231249-GA/GA-E3/dec/reprise.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec/reprise.json (SHA-256 f578f351c7c01ef511400754f516622217ad3b88a3fb96b2ad98fa670f7e440f),chemin → <séance>
 E20261206-231249-GA/GA-E3/dec/summary.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec/rapport/summary.json (SHA-256 a07b7a5117f0522fa4f1c2710309f00af0c11258e3e883d17ede76ea65fb8db0),chemin → <séance>
-E20261206-231249-GA/GA-E3/dec/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec/rapport/summary.txt (SHA-256 12f3dfcb7b9f20ff21c67c6c1299e4dd41ae5db99711a0363530dd528b6ee358),chemin → <séance>
+E20261206-231249-GA/GA-E3/dec/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec/rapport/summary.txt (SHA-256 12f3dfcb7b9f20ff21c67c6c1299e4dd41ae5db99711a0363530dd528b6ee358),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/GA-E3/dec/types.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec/rapport/types.csv (SHA-256 572f3d6733590149af1e08e22a17cfe6e71778888b31e939d3ca39430ac99931),copie exacte
-E20261206-231249-GA/GA-E3/dec_eq.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_eq.log (SHA-256 534a328c7e5d7adde7c5d3a42211100560ed7012cde3bfa20f85af0e821f9565),chemin → <séance>
+E20261206-231249-GA/GA-E3/dec_eq.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_eq.log (SHA-256 534a328c7e5d7adde7c5d3a42211100560ed7012cde3bfa20f85af0e821f9565),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/GA-E3/dec_eq/codes.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_eq/rapport/codes.csv (SHA-256 e97222ba743e2a6640c634c32c2740977ef9b622e70fca504b99074ac348d173),copie exacte
 E20261206-231249-GA/GA-E3/dec_eq/reprise.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_eq/reprise.json (SHA-256 6f0e9ac431e19118548f914d65e48b9e88a4b66ac75538c8a54fd92fd0fdccde),chemin → <séance>
 E20261206-231249-GA/GA-E3/dec_eq/summary.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_eq/rapport/summary.json (SHA-256 80c3b7ec954eae245db0efecbcf0bd64d3b20bf108e73401ce2841ffc9c7b64f),chemin → <séance>
-E20261206-231249-GA/GA-E3/dec_eq/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_eq/rapport/summary.txt (SHA-256 6f3fcae5fc7917d4936b096d5cc24caf578ba61eaeadfecf7052cfcc27704569),chemin → <séance>
+E20261206-231249-GA/GA-E3/dec_eq/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_eq/rapport/summary.txt (SHA-256 6f3fcae5fc7917d4936b096d5cc24caf578ba61eaeadfecf7052cfcc27704569),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/GA-E3/dec_eq/types.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_eq/rapport/types.csv (SHA-256 4b583d020f224866ae008bed70da1809f923d2e9c807779ac8f4098d535d5298),copie exacte
-E20261206-231249-GA/GA-E3/dec_xd.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_xd.log (SHA-256 d5c336fe26ec86cecf119460ff8d5284340a9c0b57d4d1367da5c90edc172d97),chemin → <séance>
+E20261206-231249-GA/GA-E3/dec_xd.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_xd.log (SHA-256 d5c336fe26ec86cecf119460ff8d5284340a9c0b57d4d1367da5c90edc172d97),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/GA-E3/dec_xd/codes.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_xd/rapport/codes.csv (SHA-256 08fa6671b6582673d519dd0f4dd3f78b046d0962d27ed41b7b99eec2b7fc898b),copie exacte
 E20261206-231249-GA/GA-E3/dec_xd/reprise.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_xd/reprise.json (SHA-256 a4232ca2aa716c5c9e3a0ee8430f8472c1b94bf557ab7c8b37a9ace359b865fc),chemin → <séance>
 E20261206-231249-GA/GA-E3/dec_xd/summary.json,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_xd/rapport/summary.json (SHA-256 141fea91bc9c16afe089a390f8a735f7ad3e54582449c69def5c31d42ee36be3),chemin → <séance>
-E20261206-231249-GA/GA-E3/dec_xd/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_xd/rapport/summary.txt (SHA-256 e21d6c194a79311b799783c8e510c78e76b614526af3969a58fc151c428bd4d3),chemin → <séance>
+E20261206-231249-GA/GA-E3/dec_xd/summary.txt,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_xd/rapport/summary.txt (SHA-256 e21d6c194a79311b799783c8e510c78e76b614526af3969a58fc151c428bd4d3),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/GA-E3/dec_xd/types.csv,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/dec_xd/rapport/types.csv (SHA-256 a680e1c874cf3102d1ce15e276defbdf92d441cf67acb7e7fb10bc6e559cff08),copie exacte
 E20261206-231249-GA/GA-E3/emission_prise.json,<séance>/GA-E3/emission_prise.json (SHA-256 f2aef743361e10e9f3ddc4bf3cd28098f576b7003109cb1a51f39f9340bbb6b3),chemin → <séance>
 E20261206-231249-GA/GA-E3/ff1run.log,<séance>/analyse/E20261206-231249-GA/rx/GA-E3/ff1run.log (SHA-256 cf464b0befde4fb5f672a7a326987786ff9537ca38f133290415a17416b32307),copie exacte
@@ -208,9 +208,9 @@ E20261206-231249-GA/decoder_journal.debut,<journaux>/decoder_G_E20261206-231249-
 E20261206-231249-GA/decoder_journal.fin,<journaux>/decoder_G_E20261206-231249-GA.fin (SHA-256 ee8afa3024607710c1f4b58aea980b02d1e56e199ce40ddc22ff17ce84e78c0e),copie exacte
 E20261206-231249-GA/decoder_journal.log,<journaux>/decoder_G_E20261206-231249-GA.log (SHA-256 ea077f50d1a8f9bb5a00f5bdbd3a4893bea003ae0fba9b52d1b0ce396517c8ba),chemin → <séance>
 E20261206-231249-GA/emission.json,<séance>/emissions/E20261206-231249-GA/emission.json (SHA-256 7ec2ce22c9e9956159327aae5f3ab024a3da29c3c0b73ae0c407cf2f71b8a857),chemin → <séance>
-E20261206-231249-GA/emission_report.json,<séance>/emissions/E20261206-231249-GA/report.json (SHA-256 59e8701037280cc2aa482dac401dbe90484aea1aea9c64c3671792a7f5c8e102),chemin → <séance>
-E20261206-231249-GA/emission_start_end.jsonl,<séance>/emissions/E20261206-231249-GA/txlog.jsonl (SHA-256 36c458b7fdc5e693473edca9cf50878238008d28cf617080850edf2629146bd5),extrait
-E20261206-231249-GA/emission_tx_out.txt,<séance>/emissions/E20261206-231249-GA/tx.out (SHA-256 8cb38ffbb1ca484ff5d5e8eed45af9b5e2cafbf3a72f617d8a4bc6a526ac7f33),chemin → <séance>
+E20261206-231249-GA/emission_report.json,<séance>/emissions/E20261206-231249-GA/report.json (SHA-256 59e8701037280cc2aa482dac401dbe90484aea1aea9c64c3671792a7f5c8e102),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
+E20261206-231249-GA/emission_start_end.jsonl,<séance>/emissions/E20261206-231249-GA/txlog.jsonl (SHA-256 36c458b7fdc5e693473edca9cf50878238008d28cf617080850edf2629146bd5),extrait ; U+2014 → trait d'union (2026-12-07)
+E20261206-231249-GA/emission_tx_out.txt,<séance>/emissions/E20261206-231249-GA/tx.out (SHA-256 8cb38ffbb1ca484ff5d5e8eed45af9b5e2cafbf3a72f617d8a4bc6a526ac7f33),chemin → <séance> ; U+2014 → trait d'union (2026-12-07)
 E20261206-231249-GA/recepteurs.json,<séance>/analyse/E20261206-231249-GA/recepteurs.json (SHA-256 d2764e4e9f409373e9cd8d2a03cdb0128e1bcf40871010ef2bea51f0231ec4df),copie exacte
 calculs/appareil.json,<travail>/appareil.json (SHA-256 7c7eec0fcd51936c3980d5d6987c0e03c1b9226a1e5ac1a72f36ad5b11679768),copie exacte
 calculs/cadrages.csv,<travail>/cadrages.csv (SHA-256 7a24ff407cb9633df286882f96e70f0a2cd6dcad198c8e9fc1309c8b96924359),copie exacte

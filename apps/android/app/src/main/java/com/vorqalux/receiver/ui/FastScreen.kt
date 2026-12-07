@@ -60,7 +60,7 @@ import com.vorqalux.receiver.core.Format
  * Écran du mode « Rapide (FF1) » : réglages et sessions persistées, puis capture (aperçu de
  * cadrage, progression, débits, pertes, files, chauffe, mémoire, processeur), puis fin (nom,
  * taille, SHA-256 relu). Toutes les grandeurs viennent de l'instantané natif ou du relevé de
- * l'appareil ; inconnu = « — ».
+ * l'appareil ; inconnu = `Format.UNKNOWN` (tiret long).
  */
 @Composable
 fun FastScreen(

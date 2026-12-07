@@ -804,7 +804,7 @@ fn criterion_e_variants_table() {
                     .collect();
                 let tour = match (worst.tour, base.tour) {
                     (Some(a), Some(b)) => format!("{:.3}", a / b),
-                    _ => "—".into(),
+                    _ => "-".into(),
                 };
                 println!(
                     "| {variant:?} | {} | {label} | {} | {tour} | {} ; {} | {} |",

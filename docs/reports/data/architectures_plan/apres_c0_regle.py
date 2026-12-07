@@ -71,7 +71,7 @@ def eps_d5(p, m, k=K_D5):
 
 
 def pct(x):
-    return "—" if x is None else f"{100 * x:.4f}"
+    return "-" if x is None else f"{100 * x:.4f}"
 
 
 captures = {r["capture"]: r for r in lire("ff1", "captures.csv")}

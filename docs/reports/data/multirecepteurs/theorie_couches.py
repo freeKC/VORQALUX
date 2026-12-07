@@ -264,7 +264,7 @@ def run(meas, label, out_rows, wall=False):
                 "gain_haar_sur_surface_pct": round((a / b - 1) * 100, 1) if (a is not None and b) else "",
             })
             def k(x):
-                return "      —" if x is None else f"{x * KIO_PER_BIT_PX2:7.1f}"
+                return "      -" if x is None else f"{x * KIO_PER_BIT_PX2:7.1f}"
             print(f"   faible {rw * KIO_PER_BIT_PX2:7.1f} : fort surface {k(b)}, "
                   f"conventionnel {k(c)}, avec Haar {k(a)} ({gain:+.1f} %)")
 

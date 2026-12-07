@@ -19,19 +19,19 @@ lire MESURE pour les décodages et les admissions, CALCUL pour P et S (`G_seance
 | `vorqalux.exe` 0.1.0 (`<séance>/bin`) | `eb40b4445e3cfacb60e1c18404e84536068f465806d9fdea9e32a3b184d5d90a` |
 | `vorqalux-tx.exe` 0.2.1 (`<séance>/bin`) | `8b5e8010f1a72bab5314ead97405127719f17aacbbaee6169ad35b8e735a9346` |
 | `ff1-labreplay.exe` (`<séance>/bin`) | `ec1f1ae4395f35bddc41ad8fe12f8cd360a922cbf8159c0b34a6e957d0f7f3a0` |
-| bilan gelé `<séance>/gel-ec2a81c/bilan/ff1h_croise_bilan.py` (= `tools/ff1h_croise_bilan.py`) | `bd6aec512d4be41fd8ca3290f94b5d7513998699c6709b895e9a4a0671c0116d` |
+| bilan gelé `<séance>/gel-ec2a81c/bilan/ff1h_croise_bilan.py` (égale à `tools/ff1h_croise_bilan.py` jusqu'au 2026-12-07, voir la note datée) | `bd6aec512d4be41fd8ca3290f94b5d7513998699c6709b895e9a4a0671c0116d` |
 | fonction de prédiction `docs/reports/data/architectures_plan/apres_c0_registre.py` | `a3ba0a6cf5b7f70303c07dfe9fea69ecb4eea1694209ee880c4af11c089da406` |
 | `registre_G.json` (FIGÉ le 2026-12-06 à 22 h 30, commit `ec2a81c`, commit de base `2886173`) | `eaff331a962dac1f1788f20df7a3a64b733c26922c0a978193355e029504e3b5` |
 
 Les SHA-256 des trois binaires de `<séance>/bin` ont été relus le 2026-12-07 : identiques au registre.
-`geler_registre_G.py --verifier` : code 0 avant et après l'écriture de cette archive.
+`geler_registre_G.py --verifier` : code 0 avant et après l'écriture de cette archive (le 2026-12-07 ; à HEAD, voir la note datée en fin de fichier).
 
 ## Contenu
 
 `manifeste.csv` donne, pour CHAQUE fichier, sa source (chemin dans `<séance>`, `<travail>` ou
 `<journaux>` = dossier des journaux de la chaîne de décodage, hors dépôt), le SHA-256 de la source et
 la transformation : « copie exacte » ; « chemin → <séance> » (le chemin absolu du dossier de séance
-remplacé, seule modification) ; « extrait » (lignes choisies) ; « CRLF→LF ». `SHA256SUMS.txt` : empreintes
+remplacé, seule modification) ; « extrait » (lignes choisies) ; « CRLF→LF » ; « U+2014 → trait d'union (2026-12-07) » (note datée). `SHA256SUMS.txt` : empreintes
 des fichiers archivés (`sha256sum -c SHA256SUMS.txt` depuis ce dossier).
 
 Par émission (`E20261206-223329-GC` = G-C, `E20261206-231249-GA` = G-A) :
@@ -39,7 +39,8 @@ Par émission (`E20261206-223329-GC` = G-C, `E20261206-231249-GA` = G-A) :
 - `bilan.json`, `bilan_sortie.txt` : bilan gelé, commande `python -I -X utf8
   <séance>/gel-ec2a81c/bilan/ff1h_croise_bilan.py --work <séance>/analyse/<émission>` (codes de retour :
   G-C 1, VERDICT FAIL de l'outil, qui n'est PAS le critère de G ; G-A 0). Recalculé le 2026-12-07 sur une
-  copie des entrées : identique octet pour octet (`calculs/rebilan_controle.txt`).
+  copie des entrées : identique octet pour octet aux fichiers de la séance (`calculs/rebilan_controle.txt`) ;
+  la copie archivée `bilan_sortie.txt` de G-C en diffère depuis le 2026-12-07 par un caractère (note datée).
 - `recepteurs.json` : disposition écrite par `analyse_G.py` (première prise valide de chaque récepteur,
   rangs, décisions D1 à D5) ; aucune « autre prise », aucun récepteur filmé sans prise valide.
 - `decoder.sh` : les commandes exactes de décodage (chemins remplacés) ; `decoder_journal.log` : code de
@@ -96,9 +97,44 @@ fichier : ni numéro de série, ni motif R + 10 caractères, ni dossier utilisat
 
 ## Limites de l'archive
 
-- Les sorties des outils sont copiées telles quelles : elles portent leur propre typographie (dont des
-  tirets cadratins, écrits par les outils figés, et l'étiquette « REJEU » de `fast-decode`, qui désigne
-  ici le décodage hors ligne d'une capture réelle) ; elles ne sont pas réécrites.
+- Les sorties des outils ont été copiées telles quelles : elles portent leur propre typographie (dont
+  l'étiquette « REJEU » de `fast-decode`, qui désigne ici le décodage hors ligne d'une capture réelle) ;
+  seule exception, le tiret cadratin écrit par les outils figés, remplacé le 2026-12-07 (note datée).
 - Le bilan ne peut pas être relancé depuis cette archive seule : il lit aussi `tx_txlog.jsonl` (27 Mo pour
   G-C) et `images.csv` de chaque décodage, restés dans `<séance>`.
 - La vitesse du centre de l'image (géométrie) n'est pas calculée : NOT RUN (voir le rapport, § 9).
+
+## Note du 2026-12-07 : retrait du tiret cadratin
+
+Le 2026-12-07, par délégation du propriétaire, le caractère U+2014 (tiret cadratin) a été remplacé par
+un trait d'union dans 55 fichiers texte de cette archive, tous des sorties des binaires ou des outils
+figés de la séance (`emission_tx_out.txt`, `emission_report.json`, `emission_start_end.jsonl`,
+`check.txt`, journaux `*.log`, `summary.txt`, `bilan_sortie.txt` de G-C) : tiret entouré d'espaces
+remplacé par un trait d'union entouré d'espaces, tiret isolé par un trait d'union, aucun autre
+changement (TEST : chaque fichier est l'ancien contenu soumis à cette seule règle). Ces pièces ne sont
+donc plus identiques octet pour octet aux sorties des binaires.
+
+- `manifeste.csv` le déclare pour chacune : transformation « U+2014 → trait d'union (2026-12-07) »,
+  ajoutée à la précédente. La colonne source et ses SHA-256 ne changent pas : ils désignent toujours les
+  fichiers de `<séance>`, `<journaux>` ou `<travail>`, restés intacts. `SHA256SUMS.txt` a été recalculé
+  le même jour (mêmes fichiers, même ordre, même format).
+- La version archivée d'origine se lit au commit `78e772c` (étiquette `seance-G-registre-verifie`) ;
+  `scripts/archiver.py` reproduit l'archive d'AVANT ce remplacement, la substitution s'applique ensuite.
+- Les empreintes de `calculs/rebilan_controle.txt` (sorties « séance » et « recalculée ») désignent les
+  fichiers de la séance et restent exactes. La copie archivée `E20261206-223329-GC/bilan_sortie.txt`
+  en diffère par ce seul caractère : son SHA-256 est désormais
+  `8d49c230151a8f76ae1877abb8715f88092929306c72fd0cb0af0769c7025a30` (au lieu de `36650585…fff34f1a`,
+  celui de la source).
+- `tools/ff1h_croise_bilan.py` du dépôt diffère depuis de la copie gelée
+  `<séance>/gel-ec2a81c/bilan/ff1h_croise_bilan.py` par sa seule ligne 655 (même remplacement, dans un
+  message affiché ; SHA-256 du fichier du dépôt :
+  `3e2fa11f6f282e1787f6e6a0fc07d735caa62276f7872ba32cf3df51a3e65abb`). L'empreinte `bd6aec51…0116d`
+  du tableau ci-dessus est celle de la copie gelée, inchangée.
+- Registre : `docs/reports/data/g_seance/registre_G.json` n'a pas changé (identique à l'octet), et il
+  n'est pas « réparé ». `geler_registre_G.py --verifier` rend 0 au commit étiqueté
+  `seance-G-registre-verifie` (`78e772c`). À partir de ce remplacement, il ne concorde plus à HEAD, puisque
+  des fichiers dont il prend l'empreinte ont changé : écart `git/empreinte_sources` (et « arbre
+  modifié » tant que le remplacement n'est pas committé). Le plan `lab/campaigns/seanceG/plan_G.tsv` est
+  resté identique à l'octet, et le texte gelé que l'outil recalcule a été remis à l'identique (échappement
+  dans `geler_registre_G.py`) : la vérification partielle `--verifier --sans-binaires --sans-sources`
+  rend 0 (TEST du 2026-12-07) ; la vérification avec les binaires n'a pas été relancée (NOT RUN).

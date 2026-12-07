@@ -14,9 +14,9 @@
 //! * `summary.json` : bilan (réglages, quantiles des durées de préparation, empreinte du flux).
 //!
 //! `--verify` recalcule ensuite chaque état par un rendu de référence DIRECT de la
-//! bibliothèque — nouvelle session, nouveau `Ff1StateProducer`, nouvelle géométrie, rendu
+//! bibliothèque (nouvelle session, nouveau `Ff1StateProducer`, nouvelle géométrie, rendu
 //! séquentiel `Ff1Renderer` sans pré-calcul ni recyclage de tampons, et pour les deux premiers
-//! états la fonction unique `vq_fast::ff1::render_state` — et compte les octets d'écart (critère
+//! états la fonction unique `vq_fast::ff1::render_state`) et compte les octets d'écart (critère
 //! du lot L5 : 0 octet sur 100 états). C'est un contrôle de PLOMBERIE (fil de pré-calcul,
 //! recyclage des tampons, pool de rendu) : la référence vient du même producteur et du même rendu,
 //! elle ne peut détecter aucune erreur de ceux-ci. La preuve indépendante est la relecture des

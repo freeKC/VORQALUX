@@ -5,19 +5,19 @@ vorqalux=0
 2026-12-05 15:18:16 debut F-r3
 rc=0 F-r3
 durée 354.3 s ; fils rayon 8
-fast-decode --neighbor-eq F-r3 : rc=0 ; fast-decode : PASS — fichier reconstruit, SHA-256 identique
+fast-decode --neighbor-eq F-r3 : rc=0 ; fast-decode : PASS - fichier reconstruit, SHA-256 identique
 2026-12-05 15:25:13 debut F-r4
 rc=0 F-r4
 durée 362.8 s ; fils rayon 8
-fast-decode --neighbor-eq F-r4 : rc=0 ; fast-decode : PASS — fichier reconstruit, SHA-256 identique
+fast-decode --neighbor-eq F-r4 : rc=0 ; fast-decode : PASS - fichier reconstruit, SHA-256 identique
 2026-12-05 15:32:26 debut F-r2
 rc=0 F-r2
 durée 274.9 s ; fils rayon 8
-fast-decode --neighbor-eq F-r2 : rc=0 ; fast-decode : PASS — fichier reconstruit, SHA-256 identique
+fast-decode --neighbor-eq F-r2 : rc=0 ; fast-decode : PASS - fichier reconstruit, SHA-256 identique
 2026-12-05 15:38:00 debut F-r1
 rc=0 F-r1
 durée 344.9 s ; fils rayon 8
-fast-decode --neighbor-eq F-r1 : rc=0 ; fast-decode : PASS — fichier reconstruit, SHA-256 identique
+fast-decode --neighbor-eq F-r1 : rc=0 ; fast-decode : PASS - fichier reconstruit, SHA-256 identique
 2026-12-05 15:44:47 FIN rc=0
 code=0
 2026-12-05 15:44:47 FIN

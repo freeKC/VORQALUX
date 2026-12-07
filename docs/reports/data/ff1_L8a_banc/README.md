@@ -25,7 +25,7 @@ empreinte des sources `c099f1b9e52c2b64`, empreinte de configuration `433090d0a1
 | `compare_extrait_vs_fd.txt`, `compare_extrait_vs_fdplage.txt` | idem sur l'extrait, contre `fast-decode` sur l'extrait et sur la capture complète avec `--frames 20..46` | TEST : ACCORD |
 | `fastdecode_*_etats.csv` | les trois `etats.csv` de `fast-decode` comparés | TEST |
 | `prepare_controle_elf.txt` | contrôle de l'ELF Android par `tools/ff1_bench_phone.sh prepare` (DYN, PIE, LOAD 0x4000, NEEDED libc/libm/libdl, aucune importation réseau, taille) | TEST |
-| `prepare_manifeste.txt` | SHA-256 des binaires et de l'extrait préparés | — |
+| `prepare_manifeste.txt` | SHA-256 des binaires et de l'extrait préparés | - |
 | `faux_adb_journal.txt`, `faux_adb_resume.txt`, `faux_adb_compare_c0.txt` | enchaînement complet de `ff1_bench_phone.sh run` contre le FAUX adb (`crates/fast/devbench/tests/fake_adb.sh`, binaire Windows exécuté localement) | TEST de l'enchaînement, pas une mesure sur l'appareil |
 | `arbre_travail_stages_{complet,suivi,suivi_n4}.{json,txt}` | `stages --markers complet|suivi [--register-every 4] --detect-iso`, binaire construit avec `--features suivi-marqueurs` contre l'ARBRE DE TRAVAIL (travail NON COMMITÉ d'un autre agent sur `crates/fast/src`, 8 fichiers modifiés) | TEST provisoire : preuve du point de raccord, chiffres à refaire sur le code commité |
 

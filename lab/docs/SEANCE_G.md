@@ -1,4 +1,4 @@
-# Séance G — outils et mode d'emploi (émission continue, cadrage sur le signal, prises à la main)
+# Séance G : outils et mode d'emploi (émission continue, cadrage sur le signal, prises à la main)
 
 Date : 2026-12-06. Textes qui font foi : `docs/reports/ARCHITECTURES_plan.md`, révision après C0
 (R-1 à R-8) ; ADR 0013, révision après C0 (D-k1 à D-k7, registre, critère de G) ; ADR 0012, révision

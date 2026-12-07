@@ -1,4 +1,4 @@
-// VORQALUX Lab Capture — projet Gradle autonome (indépendant de apps/android).
+// VORQALUX Lab Capture : projet Gradle autonome (indépendant de apps/android).
 // Le réseau ne sert qu'au build, pour les dépôts Maven google() et mavenCentral().
 pluginManagement {
     repositories {

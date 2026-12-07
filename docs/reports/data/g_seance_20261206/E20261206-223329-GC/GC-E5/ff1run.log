@@ -29,7 +29,7 @@ compteurs incohérents (20 premiers) : 337266172, 337266300, 337266396, 33726642
 référence : 28309 états régénérés en 243.0 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 13345374 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 1055 (écarts 0)
 canal (états cohérents) : erreur dure 4.0070e-1 (162686723 / 406008221 cellules, moyenne des observations), pilotes 3.8459e-1 (2481424 / 6452079) ; information mutuelle Miller-Madow (labo, 2 × 64 cases sur [−0,5 ; 1,5]) 0.0319 bit/cellule sur la moyenne, 0.0308 sur les observations isolées ; observations 1376 dont 0 plus proches d'un état voisin (oracle d'identité par la vérité) et 828 d'identité douteuse (> 30 % d'erreur dure sans voisin c ± 1 plus proche : état plus éloigné, image à cheval ou canal très mauvais)
 bits affichés (cellules de données, états cohérents) : 0.50000 de 1 sur 601968600 (brouillage et bourrage pseudo-aléatoires : équilibre attendu à 0,5)
-états incohérents : erreur dure contre la référence 4.7824e-1 (25066 / 52413 cellules), pilotes 2.5287e-1 (22 / 87) — ≈ 0,5 sur les données avec des pilotes lus : les bits régénérés ne sont pas ceux affichés
+états incohérents : erreur dure contre la référence 4.7824e-1 (25066 / 52413 cellules), pilotes 2.5287e-1 (22 / 87) - ≈ 0,5 sur les données avec des pilotes lus : les bits régénérés ne sont pas ceux affichés
 carte de l'erreur dure par zone (‰, ligne = zone verticale) :
    404.448 404.205 404.761 404.476 403.678 405.510 407.949 415.993
    393.609 394.034 394.225 397.336 394.914 398.234 397.623 406.319
@@ -41,7 +41,7 @@ produit contre rejeu (code affiché de chaque état, états comparés 1041) : é
   type c2:2   états évalués    201 blocs    12060 décodés par le produit        0 (100.000 % perdus) ; rejeu réel 0 ; coset 0 ; GMI 0.0274
   type c4:3   états évalués    230 blocs     3220 décodés par le produit        0 (100.000 % perdus) ; rejeu réel 0 ; coset 0 ; GMI 0.1655
   type c8:0   états évalués    344 blocs     1032 décodés par le produit      438 (57.558 % perdus) ; rejeu réel 438 ; coset 438 ; GMI 0.8922
-rejeu en coset (états cohérents 1041, durée au format 52.050 s, au journal 52.075 s ; EXCLUS, non évalués (référence) : 14 états incohérents, 0 états hors de l'émission journalisée — pertes calculées SANS eux) :
+rejeu en coset (états cohérents 1041, durée au format 52.050 s, au journal 52.075 s ; EXCLUS, non évalués (référence) : 14 états incohérents, 0 états hors de l'émission journalisée - pertes calculées SANS eux) :
   c2  a-hist64x2-w8  LDPC(18088,10336)  id 2 blocs   28020 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.0242
   c2  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs   27553 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.0242
   c4  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs    3220 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.1655

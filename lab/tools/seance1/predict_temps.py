@@ -6,9 +6,9 @@ Usage : python -I -X utf8 lab/tools/seance1/predict_temps.py <dossier d'étape> 
 
 Pour chaque condition de données (binaire) de la campagne filmée :
   - rangée : fraction de poses propres d'UNE rangée (pureté ≥ 0,95 ⇔ α_max = 0,05), moyennée sur
-    la phase — à comparer à `clean_row_fraction` mesuré (rangées propres / rangées attribuées) ;
+    la phase - à comparer à `clean_row_fraction` mesuré (rangées propres / rangées attribuées) ;
   - état entier : fraction des états dont une même image contient toutes les rangées de la zone
-    de données propres — à comparer à `fraction_states_clean`. Sous obturateur déroulant, la zone
+    de données propres - à comparer à `fraction_states_clean`. Sous obturateur déroulant, la zone
     de données est lue en R_zone = skew × (hauteur de la zone en lignes capteur / hauteur capteur) :
     on l'ajoute à la pose (E_eff = E + R_zone). Le balayage de la dalle (inconnu, SUPPOSÉ nul ici)
     peut augmenter ou réduire R_zone : un écart systématique le mesure.

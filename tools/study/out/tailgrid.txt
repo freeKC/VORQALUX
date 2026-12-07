@@ -1,4 +1,4 @@
-726 exécutions en 9 s — SIMULATION, essai 2 rejoué (modèle S), C = 16
+726 exécutions en 9 s - SIMULATION, essai 2 rejoué (modèle S), C = 16
 Grille : décalage de la trace 2 [99.0, 101.4] s × t0 [-4.0, -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0] s ; 3 graines par point (médiane)
 Plage sur la grille des médianes par point : queue 93,75 %→100 % | temps total
     a V1 sans report (8/8 dans la même émission)     queue    16 à   107 s | total   341 à   434 s

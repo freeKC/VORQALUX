@@ -323,7 +323,7 @@ def multirecepteurs(screen, inverse=False):
 # Données PRBS NON codées (mode par défaut), pilotes au pas 8 (défaut) : tous les codes s'évaluent
 # ensuite en coset (`vqlab codes`). Les nombres d'états sont FIXÉS (ils ne dépendent plus de la
 # cadence réelle que par la durée) : d = (n − 0,5) × tenue / f donne exactement n états à 120 Hz.
-# (étiquette, modulation, cellule, tenue, états, paramètres) — durées à 120 Hz entre parenthèses.
+# (étiquette, modulation, cellule, tenue, états, paramètres) : durées à 120 Hz entre parenthèses.
 PR_APLATS = ("aplats-9", "flat", 16, 8, 15, {"levels": 9, "level_space": "linear"})  # 1,0 s
 PR_R1 = [
     PR_APLATS,
@@ -415,7 +415,7 @@ def profil_rapide_60(screen):
 
 def rep_variant(camp, rep):
     """Variante de la répétition `rep` ≥ 2 d'une campagne multi-récepteurs (MODULATIONS.md §6.1,
-    amendement 5) : conditions IDENTIQUES, graine `graine × 100 + rep` et nom suffixé `-rNN` —
+    amendement 5) : conditions IDENTIQUES, graine `graine × 100 + rep` et nom suffixé `-rNN` :
     l'étiquette de campagne change (FORMAT.md §1), une capture de la mauvaise variante est donc
     comptée « étrangère »."""
     assert rep >= 2
@@ -680,7 +680,7 @@ def build():
         for rep in range(2, nmax + 1):
             files[f"{REP_DIR}/{cname}_r{rep:02d}.json"] = json.dumps(
                 rep_variant(camps[cname], rep), ensure_ascii=False, indent=1) + "\n"
-    head = ("# Plan de la séance 1 — généré par lab/tools/seance1/gen_campaigns.py, NE PAS ÉDITER À LA MAIN.\n"
+    head = ("# Plan de la séance 1 - généré par lab/tools/seance1/gen_campaigns.py, NE PAS ÉDITER À LA MAIN.\n"
             "# Lu par lab/tools/lab-run.sh --step <étape>. Volumes CALCULÉS (images × octets), pas mesurés.\n"
             "# pose : S = pose de séance (session.env) ; sinon µs, ISO ajusté pour conserver pose × ISO.\n"
             "# frames = ⌈secondes × cadence⌉ + 2 ; cadence = 1e9 / frame_duration_ns si imposée.\n"

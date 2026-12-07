@@ -1,7 +1,7 @@
-# M4 — Ordonnancement de l'émetteur : fin de transfert sans attente du carrousel
+# M4, ordonnancement de l'émetteur : fin de transfert sans attente du carrousel
 
 Date : 2026-12-02. Nature des preuves : **simulation logique** (aucun canal optique, aucun
-matériel) — banc rapide au niveau paquet (`vq_sched::packet_sim`) recoupé par le pipeline
+matériel) : banc rapide au niveau paquet (`vq_sched::packet_sim`) recoupé par le pipeline
 complet RaptorQ + vq-rx de `vorqalux logical` (simulation logique : vrai codage RaptorQ, vrai
 récepteur vq-rx et son disque, mais ni optique ni téléphone). Essai physique avec le nouvel
 ordonnancement : **NOT RUN**. Décision : ADR 0010 (`docs/adr/0010-ordonnancement-fenetre-conjointe.md`).
@@ -146,11 +146,11 @@ de pertes. Effet sur l'usure de la mémoire flash du téléphone : NOT RUN (non 
 
 Rapport = durée jusqu'au fichier complet / minimum C·K à 157,5 symboles/s (104 s pour C = 16,
 833 s pour C = 128, 2606 s pour C = 400, 26 683 s pour C = 4096). « censurés » : runs non
-terminés dans la limite (2 cycles de B ; 4 pour `bonly`) — aucun dans cette campagne.
+terminés dans la limite (2 cycles de B ; 4 pour `bonly`) : aucun dans cette campagne.
 
 ### 4.1 Toutes les politiques (rapport médian / p95 / pire)
 
-#### C = 16 (40 graines par cas) — rapport médian / p95 / pire au minimum C·K
+#### C = 16 (40 graines par cas) : rapport médian / p95 / pire au minimum C·K
 
 | politique | i1 | i5 | i10 | trace | blind | late | bonly |
 |---|---|---|---|---|---|---|---|
@@ -167,7 +167,7 @@ terminés dans la limite (2 cycles de B ; 4 pour `bonly`) — aucun dans cette c
 | joint64 | 1,18 / 1,18 / 1,18 | 1,84 / 1,89 / 1,91 | 2,42 / 2,44 / 2,45 | 2,53 / 2,64 / 2,65 | 1,59 / 1,72 / 1,75 | 1,36 / 1,62 / 1,70 | 8,21 / 8,27 / 8,30 |
 | joint128 | 1,18 / 1,18 / 1,18 | 1,84 / 1,89 / 1,91 | 2,42 / 2,44 / 2,45 | 2,53 / 2,64 / 2,65 | 1,59 / 1,72 / 1,75 | 1,36 / 1,62 / 1,70 | 8,21 / 8,27 / 8,30 |
 
-#### C = 128 (20 graines par cas) — rapport médian / p95 / pire au minimum C·K
+#### C = 128 (20 graines par cas) : rapport médian / p95 / pire au minimum C·K
 
 | politique | i1 | i5 | i10 | trace | blind | late | bonly |
 |---|---|---|---|---|---|---|---|
@@ -184,7 +184,7 @@ terminés dans la limite (2 cycles de B ; 4 pour `bonly`) — aucun dans cette c
 | joint64 | 1,26 / 1,26 / 1,27 | 2,27 / 2,28 / 2,28 | 2,56 / 2,58 / 2,58 | 2,63 / 2,65 / 2,66 | 2,11 / 2,14 / 2,14 | 1,39 / 1,52 / 1,52 | 8,82 / 8,84 / 8,85 |
 | joint128 | 1,18 / 1,19 / 1,19 | 1,87 / 1,90 / 1,90 | 2,45 / 2,49 / 2,49 | 2,58 / 2,63 / 2,65 | 1,52 / 1,57 / 1,60 | 1,40 / 1,57 / 1,59 | 8,28 / 8,34 / 8,34 |
 
-#### C = 400 (10 graines par cas) — rapport médian / p95 / pire au minimum C·K
+#### C = 400 (10 graines par cas) : rapport médian / p95 / pire au minimum C·K
 
 | politique | i1 | i5 | i10 | trace | blind | late |
 |---|---|---|---|---|---|---|
@@ -201,7 +201,7 @@ terminés dans la limite (2 cycles de B ; 4 pour `bonly`) — aucun dans cette c
 | joint64 | 1,33 / 1,33 / 1,33 | 2,64 / 2,65 / 2,65 | 2,67 / 2,67 / 2,67 | 2,67 / 3,98 / 3,98 | 2,64 / 2,65 / 2,65 | 1,35 / 1,37 / 1,37 |
 | joint128 | 1,33 / 1,33 / 1,33 | 2,64 / 2,65 / 2,65 | 2,67 / 2,67 / 2,67 | 2,67 / 3,98 / 3,98 | 2,64 / 2,65 / 2,65 | 1,35 / 1,45 / 1,45 |
 
-#### C = 4096 (4 graines par cas) — rapport médian / p95 / pire au minimum C·K
+#### C = 4096 (4 graines par cas) : rapport médian / p95 / pire au minimum C·K
 
 | politique | i1 | i5 | i10 | trace | blind | late |
 |---|---|---|---|---|---|---|
@@ -222,7 +222,7 @@ terminés dans la limite (2 cycles de B ; 4 pour `bonly`) — aucun dans cette c
 
 « queue 15/16 → fin » : temps entre 93,75 % des chunks vérifiés et le fichier complet (la phase où l'essai 2 a attendu 100 s).
 
-#### C = 16, K = 1025 — minimum C·K = 104 s
+#### C = 16, K = 1025 : minimum C·K = 104 s
 
 | scénario | politique | médiane s | p95 s | pire s | queue 15/16→fin méd. / p95 s | blocs ouverts max | temp. max Mio | relectures segments méd. | relectures index fragments méd. |
 |---|---|---|---|---|---|---|---|---|---|
@@ -241,7 +241,7 @@ terminés dans la limite (2 cycles de B ; 4 pour `bonly`) — aucun dans cette c
 | bonly | p0 | 964 | 965 | 965 | 61 / 62 | 1 | 0,3 | 1 | 16 |
 | bonly | joint64 | 855 | 861 | 864 | 2 / 12 | 16 | 4,5 | 1 | 16 |
 
-#### C = 128, K = 1025 — minimum C·K = 833 s
+#### C = 128, K = 1025 : minimum C·K = 833 s
 
 | scénario | politique | médiane s | p95 s | pire s | queue 15/16→fin méd. / p95 s | blocs ouverts max | temp. max Mio | relectures segments méd. | relectures index fragments méd. |
 |---|---|---|---|---|---|---|---|---|---|
@@ -260,7 +260,7 @@ terminés dans la limite (2 cycles de B ; 4 pour `bonly`) — aucun dans cette c
 | bonly | p0 | 7771 | 7772 | 7772 | 486 / 487 | 1 | 0,3 | 10 | 128 |
 | bonly | joint64 | 7350 | 7365 | 7373 | 35 / 54 | 128 | 36,0 | 7 | 768 |
 
-#### C = 400, K = 1026 — minimum C·K = 2606 s
+#### C = 400, K = 1026 : minimum C·K = 2606 s
 
 | scénario | politique | médiane s | p95 s | pire s | queue 15/16→fin méd. / p95 s | blocs ouverts max | temp. max Mio | relectures segments méd. | relectures index fragments méd. |
 |---|---|---|---|---|---|---|---|---|---|
@@ -277,7 +277,7 @@ terminés dans la limite (2 cycles de B ; 4 pour `bonly`) — aucun dans cette c
 | late | p0 | 6078 | 6079 | 6079 | 750 / 1506 | 8 | 8,3 | 34 | 400 |
 | late | joint64 | 3509 | 3572 | 3572 | 9 / 189 | 128 | 35,3 | 13 | 464 |
 
-#### C = 4096, K = 1026 — minimum C·K = 26683 s
+#### C = 4096, K = 1026 : minimum C·K = 26683 s
 
 | scénario | politique | médiane s | p95 s | pire s | queue 15/16→fin méd. / p95 s | blocs ouverts max | temp. max Mio | relectures segments méd. | relectures index fragments méd. |
 |---|---|---|---|---|---|---|---|---|---|
@@ -376,7 +376,7 @@ Cellules : rapport au minimum C·K médian / p95 (queue 15/16 → fin au p95). L
 
 | politique | réparations par tour | i1 | i5 | i10 | trace | blind | late |
 |---|---|---|---|---|---|---|---|
-| p0 | — | 2,23 / 2,23 (58 s) | 3,34 / 3,35 (32 s) | 3,43 / 3,44 (32 s) | 4,10 / 4,63 (66 s) | 3,16 / 3,46 (122 s) | 2,29 / 2,30 (37 s) |
+| p0 | - | 2,23 / 2,23 (58 s) | 3,34 / 3,35 (32 s) | 3,43 / 3,44 (32 s) | 4,10 / 4,63 (66 s) | 3,16 / 3,46 (122 s) | 2,29 / 2,30 (37 s) |
 | joint64 | R (défaut) | 1,18 / 1,18 (2 s) | 1,84 / 1,89 (6 s) | 2,42 / 2,44 (4 s) | 2,53 / 2,64 (5 s) | 1,59 / 1,72 (3 s) | 1,36 / 1,62 (2 s) |
 | joint64q5 | 1,25 R | 1,18 / 1,18 (2 s) | 1,80 / 1,84 (5 s) | 2,44 / 2,46 (4 s) | 2,54 / 2,67 (8 s) | 1,56 / 1,60 (4 s) | 1,37 / 1,64 (3 s) |
 | joint64q6 | 1,5 R | 1,18 / 1,18 (2 s) | 1,77 / 1,81 (6 s) | 2,45 / 2,48 (5 s) | 2,49 / 2,65 (3 s) | 1,46 / 1,48 (2 s) | 1,33 / 1,71 (2 s) |
@@ -387,7 +387,7 @@ Cellules : rapport au minimum C·K médian / p95 (queue 15/16 → fin au p95). L
 
 | politique | réparations par tour | i1 | i5 | i10 | trace | blind | late |
 |---|---|---|---|---|---|---|---|
-| p0 | — | 2,32 / 2,32 (484 s) | 3,48 / 3,48 (245 s) | 3,49 / 3,49 (244 s) | 4,66 / 5,48 (1117 s) | 3,46 / 3,50 (969 s) | 2,33 / 2,33 (243 s) |
+| p0 | - | 2,32 / 2,32 (484 s) | 3,48 / 3,48 (245 s) | 3,49 / 3,49 (244 s) | 4,66 / 5,48 (1117 s) | 3,46 / 3,50 (969 s) | 2,33 / 2,33 (243 s) |
 | joint64 | R (défaut) | 1,26 / 1,26 (7 s) | 2,27 / 2,28 (26 s) | 2,56 / 2,58 (28 s) | 2,63 / 2,65 (24 s) | 2,11 / 2,14 (24 s) | 1,39 / 1,52 (15 s) |
 | joint64q5 | 1,25 R | 1,29 / 1,30 (6 s) | 2,32 / 2,33 (27 s) | 2,64 / 2,65 (35 s) | 2,66 / 2,71 (27 s) | 1,44 / 2,18 (21 s) | 1,37 / 1,50 (24 s) |
 | joint64q6 | 1,5 R | 1,33 / 1,33 (9 s) | 2,37 / 2,38 (28 s) | 2,71 / 2,73 (42 s) | 2,70 / 2,77 (44 s) | 1,44 / 1,48 (40 s) | 1,41 / 1,60 (18 s) |
@@ -398,7 +398,7 @@ Cellules : rapport au minimum C·K médian / p95 (queue 15/16 → fin au p95). L
 
 | politique | réparations par tour | i1 | i5 | i10 | trace | blind | late |
 |---|---|---|---|---|---|---|---|
-| p0 | — | 2,33 / 2,33 (1518 s) | 3,49 / 3,50 (761 s) | 3,50 / 3,50 (761 s) | 5,75 / 5,83 (3272 s) | 4,62 / 4,66 (3760 s) | 2,33 / 2,33 (1506 s) |
+| p0 | - | 2,33 / 2,33 (1518 s) | 3,49 / 3,50 (761 s) | 3,50 / 3,50 (761 s) | 5,75 / 5,83 (3272 s) | 4,62 / 4,66 (3760 s) | 2,33 / 2,33 (1506 s) |
 | joint64 | R (défaut) | 1,33 / 1,33 (197 s) | 2,64 / 2,65 (419 s) | 2,67 / 2,67 (237 s) | 2,67 / 3,98 (3613 s) | 2,64 / 2,65 (608 s) | 1,35 / 1,37 (189 s) |
 | joint64q5 | 1,25 R | 1,40 / 1,40 (223 s) | 2,77 / 2,77 (479 s) | 2,79 / 2,80 (278 s) | 2,79 / 4,17 (3826 s) | 2,76 / 2,77 (2310 s) | 1,39 / 1,46 (220 s) |
 | joint64q6 | 1,5 R | 1,46 / 1,46 (251 s) | 2,89 / 2,89 (535 s) | 2,92 / 2,92 (323 s) | 2,93 / 4,37 (4138 s) | 2,18 / 2,65 (3243 s) | 1,46 / 1,49 (249 s) |
@@ -409,7 +409,7 @@ Cellules : rapport au minimum C·K médian / p95 (queue 15/16 → fin au p95). L
 
 | politique | réparations par tour | i1 | i5 | i10 | trace | blind | late |
 |---|---|---|---|---|---|---|---|
-| p0 | — | 2,33 / 2,33 (15568 s) | 3,50 / 3,50 (7786 s) | 3,50 / 3,50 (7786 s) | 5,81 / 5,83 (40690 s) | 9,33 / 15,45 (172052 s) | 2,33 / 2,33 (7785 s) |
+| p0 | - | 2,33 / 2,33 (15568 s) | 3,50 / 3,50 (7786 s) | 3,50 / 3,50 (7786 s) | 5,81 / 5,83 (40690 s) | 9,33 / 15,45 (172052 s) | 2,33 / 2,33 (7785 s) |
 | joint64 | R (défaut) | 1,34 / 1,34 (2240 s) | 2,67 / 2,67 (2249 s) | 2,67 / 2,67 (2240 s) | 2,67 / 2,68 (2254 s) | 2,66 / 2,66 (2250 s) | 1,34 / 1,34 (2232 s) |
 | joint64q5 | 1,25 R | 1,40 / 1,40 (2345 s) | 2,79 / 2,79 (2355 s) | 2,80 / 2,80 (2352 s) | 2,81 / 2,81 (2436 s) | 2,77 / 2,79 (7590 s) | 1,41 / 1,41 (2289 s) |
 | joint64q6 | 1,5 R | 1,47 / 1,47 (2456 s) | 2,92 / 2,92 (2468 s) | 2,93 / 2,93 (2472 s) | 2,94 / 2,94 (2543 s) | 2,83 / 2,92 (40497 s) | 1,47 / 1,47 (2440 s) |

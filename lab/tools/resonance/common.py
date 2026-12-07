@@ -1,4 +1,4 @@
-"""Lot « résonance » — constantes et lecture des traces, partagées par les scripts du lot.
+"""Lot « résonance » - constantes et lecture des traces, partagées par les scripts du lot.
 
 Bibliothèque standard uniquement (aucune dépendance) : les scripts s'exécutent avec
 `python -I lab/tools/resonance/<script>.py` depuis la racine du dépôt.

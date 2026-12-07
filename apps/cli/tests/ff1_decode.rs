@@ -1,7 +1,7 @@
 //! Lot L6 de l'ADR 0012 : tests de bout en bout du récepteur hors ligne `fast-decode` sur des
 //! jeux `vqlab-capture-1` écrits par la caméra SYNTHÉTIQUE `fast-synth` (canal `vq-sim`, non
-//! calibré sur le matériel : SIMULATION, ces tests valident la CHAÎNE LOGICIELLE — bandeau,
-//! bourrage, brouillage, π, LDPC, ingestion, fontaine, SHA-256 — pas le canal).
+//! calibré sur le matériel : SIMULATION, ces tests valident la CHAÎNE LOGICIELLE [bandeau,
+//! bourrage, brouillage, π, LDPC, ingestion, fontaine, SHA-256], pas le canal).
 //!
 //! Petit format (écran 1280 × 800, M = 8, c = 2 ; capteur 1408 × 880, 1,047 px capteur par px
 //! écran) : fichier → états (producteur du lot L4) → rendu FF1 → caméra → jeu sur disque →

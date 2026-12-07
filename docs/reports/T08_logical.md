@@ -1,4 +1,4 @@
-# T08 — réception asynchrone, transport logique
+# T08 - réception asynchrone, transport logique
 
 **Résultats de SIMULATION LOGIQUE** (`vorqalux logical`) : paquets V1 du carrousel P0 → modèle de pertes de paquets → récepteur persistant `vq-rx` complet (assemblage, magasin sur disque, RaptorQ, Merkle, SHA-256 final). Aucun canal optique, aucun matériel.
 

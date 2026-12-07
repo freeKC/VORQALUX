@@ -1,4 +1,4 @@
-# VORQALUX Lab Capture — application Android de capture brute
+# VORQALUX Lab Capture : application Android de capture brute
 
 Application distincte du récepteur (`com.vorqalux.lab`, « VORQALUX Lab Capture »), sources dans
 `lab/android/`. Elle enregistre des **rafales bornées d'images caméra brutes** au format
@@ -43,7 +43,7 @@ Fichiers du CONTRAT `vqlab-capture-1` (champs exactement dans cet ordre) :
 
 | Fichier | Contenu |
 |---|---|
-| `meta.json` | `{"format":"vqlab-capture-1","device","camera_id","width","height","chroma","fps_target","exposure_ns_requested","iso_requested","focus_mode","notes","frame_count"}` — écrit **en dernier** (fichier temporaire puis renommage) : un jeu sans `meta.json` est incomplet |
+| `meta.json` | `{"format":"vqlab-capture-1","device","camera_id","width","height","chroma","fps_target","exposure_ns_requested","iso_requested","focus_mode","notes","frame_count"}`, écrit **en dernier** (fichier temporaire puis renommage) : un jeu sans `meta.json` est incomplet |
 | `frames.jsonl` | une ligne par image enregistrée : `{"index","sensor_timestamp_ns","exposure_ns","iso","frame_duration_ns","rolling_shutter_skew_ns","focus_distance","luma_offset","chroma_offset","dropped_before"}` ; `null` = valeur non fournie par le HAL |
 | `luma.raw` | plans Y 8 bits concaténés, `width×height` octets par image, sans bourrage de ligne |
 | `chroma.raw` | (si `chroma=true`) plans U,V entrelacés (U puis V), `(width/2)×(height/2)×2` octets par image |
@@ -157,13 +157,13 @@ visible (cycle onPause/onNewIntent/onResume) n'interrompt pas une rafale en cour
 |---|---|---|
 | `CAPTURE` | une rafale | voir tableau suivant |
 | `PREVIEW` | aperçu de cadrage (AE/AF auto) à la taille/cadence/caméra données | `camera`, `size`, `fps`, `preview` |
-| `STOP` | termine la rafale en cours (le jeu reste valide, `finish_reason`) | — |
-| `PROBE` | écrit `probe.json` : toutes les caméras, toutes les capacités utiles | — |
+| `STOP` | termine la rafale en cours (le jeu reste valide, `finish_reason`) | - |
+| `PROBE` | écrit `probe.json` : toutes les caméras, toutes les capacités utiles | - |
 | `BENCH` | débit d'écriture séquentielle (fichier temporaire supprimé) → `diskbench.json` | `mib` (1 024), `storage` |
-| `LIST` | écrit `sets.json` (jeux, emplacement, octets, complet) | — |
+| `LIST` | écrit `sets.json` (jeux, emplacement, octets, complet) | - |
 | `DELETE` | supprime un jeu ou tous (`all`) | `set` |
 | `CONFIG` | plafond disque persistant | `cap_mib` |
-| `STATUS` | republie `status.json` | — |
+| `STATUS` | republie `status.json` | - |
 
 Tout extra inconnu fait refuser la commande (faute de frappe détectée). `req_id` (texte libre)
 est recopié dans l'état, le bilan et `stats.json` pour corréler commande et résultat.
@@ -280,7 +280,7 @@ testDebugUnitTest assembleDebug` du 2026-12-02 20:46 après les corrections de r
 unique `kotlin-stdlib 2.4.21` (`./gradlew :app:dependencies --configuration
 debugRuntimeClasspath`), KGP 2.4.21 (`./gradlew buildEnvironment`).
 
-### 7.2 Émulateur (AVD osv35, API 35, caméra arrière émulée) — NON PHYSIQUE
+### 7.2 Émulateur (AVD osv35, API 35, caméra arrière émulée) : NON PHYSIQUE
 
 Ces chiffres valident la chaîne logicielle ; ils ne disent rien de la caméra ni du stockage du
 téléphone.
@@ -299,7 +299,7 @@ Défaut trouvé et corrigé grâce à ces essais : un `am start` sur l'activité
 déclenchait onPause et fermait la caméra (une rafale en cours aurait été interrompue). La caméra
 suit désormais onStart/onStop.
 
-### 7.3 Téléphone réel (Galaxy S24+, `S24PLUS-A`) — NOT RUN
+### 7.3 Téléphone réel (Galaxy S24+, `S24PLUS-A`) : NOT RUN
 
 Le 02/12/2026, de 18 h 32 à 19 h 12, `com.vorqalux.receiver` (autre agent) est resté l'activité
 au premier plan (`dumpsys activity activities` → `topResumedActivity`), puis l'appareil a

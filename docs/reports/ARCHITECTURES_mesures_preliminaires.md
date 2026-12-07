@@ -380,9 +380,9 @@ du binaire libre (0,203 à 0,259 bit par cellule) reste sous le rendement 1/3 du
 
 | Question | Réponse mesurée | Décision proposée |
 |---|---|---|
-| La couche de densité {1,3} est-elle lisible par un récepteur faible ? | Oui jusqu'à ÷2 sans flou (0,93 bit par bloc), à moitié à ÷2 avec flou (0,62) | — |
+| La couche de densité {1,3} est-elle lisible par un récepteur faible ? | Oui jusqu'à ÷2 sans flou (0,93 bit par bloc), à moitié à ÷2 avec flou (0,62) | - |
 | Donne-t-elle au faible plus que le binaire libre ? | Non avec un détecteur par bloc, sauf au plus faible (+6 %) ; oui avec les LLR par cellule (+6 à +18 %) | Comparer les pistes avec un détecteur conjoint, jamais avec des LLR par cellule seuls |
-| Combien coûte-t-elle au fort ? | 17 à 24 % | — |
+| Combien coûte-t-elle au fort ? | 17 à 24 % | - |
 | Bat-elle le partage de surface avec des super-blocs ? | Non, là où la question se pose (÷3 avec flou) | Ne pas prioriser la piste (3) ; garder les super-blocs (piste 4) comme couche robuste de référence |
 | Parité (OnionCode) ? | S'effondre (0,001 bit par bloc au plus faible) | Écartée, comme le recommandait l'antériorité |
 | Blocs 4 × 4 {7,9}, seuil 3 × 3 ? | Pas de marge pour une couche robuste (4,6 % et 6,7 % d'erreur au fort) | Écartés comme couche robuste |

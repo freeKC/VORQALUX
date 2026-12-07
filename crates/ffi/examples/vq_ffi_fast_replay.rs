@@ -1,4 +1,4 @@
-//! `vq_ffi_fast_replay` — rejeu d'un jeu `vqlab-capture-1` (meta.json, frames.jsonl, luma.raw)
+//! `vq_ffi_fast_replay` : rejeu d'un jeu `vqlab-capture-1` (meta.json, frames.jsonl, luma.raw)
 //! à travers la session rapide native `FastSession`, exactement comme le ferait le fil caméra de
 //! l'application : une image à la fois, à la cadence de ses horodatages capteur (accélérée d'un
 //! facteur `--speed`) ou sans cadence (`--free`), sans jamais attendre le pipeline. À la fin :

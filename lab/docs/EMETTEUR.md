@@ -1,4 +1,4 @@
-# VORQALUX Optical Lab — émetteur `lab-tx`
+# VORQALUX Optical Lab : émetteur `lab-tx`
 
 `lab-tx` (`lab/apps/lab-tx`) affiche une campagne `vqlab-campaign-1` en plein écran sur l'écran
 choisi : résolution physique exacte, pixel pour pixel, à la cadence imposée par la campagne
@@ -298,7 +298,7 @@ arrêt automatique, journal complet sous `D:/dev/VORQALUX/work/lab/labtx/` :
 
 | Commande (`play … --display 0 --windowed …`) | Présentations | Cadence mesurée | En retard (intervalles) | Manqués selon DXGI | Faute d'état prêt | États sautés |
 |---|---|---|---|---|---|---|
-| `exemple_minimal.json --windowed 800x500 --from binaire-c4 --to pam4-c4 --tours 1`, sans amorce (`win_tours1`) | 240 | 117,888 Hz | 4 (≈ 5) | — (référence DXGI faussée par des lectures nulles au démarrage, corrigé depuis) | 0 | 0 |
+| `exemple_minimal.json --windowed 800x500 --from binaire-c4 --to pam4-c4 --tours 1`, sans amorce (`win_tours1`) | 240 | 117,888 Hz | 4 (≈ 5) | - (référence DXGI faussée par des lectures nulles au démarrage, corrigé depuis) | 0 | 0 |
 | même commande, amorce 0,5 s (`win_tours1b`) | 300 dont 60 d'amorce | 120,003 Hz | 0 | 0 (239 présentations, 239 rafraîchissements) | 0 | 0 |
 | `bench_rendu.json --windowed 800x500 --from binaire-c1 --to pam4-rvb-c1 --seconds 3.5`, tenue 1 (`win_hold1`) | 419 | 120,009 Hz | 0 | 0 (358 / 358) | 2 (rendu sous charge) | 0 |
 | `caracterisation_v1.json --windowed 1280x800 --from binaire-c4-t1 --to pam4-rvb-c6 --seconds 4` (`win_carac`) | 480 | 119,718 Hz | 1 (intervalle de 15,33 ms) | 0 (421 / 421) | 0 | 0 |
@@ -482,7 +482,7 @@ atteignable qu'à deux CONDITIONS explicites : **PC au repos** (aucun autre calc
 les remplit pas ne tranche pas. **La vérification plein écran est NOT RUN** (§9).
 
 Autres leviers non retenus : file de présentation plus profonde (`desired_maximum_frame_latency`
-2) — absorberait un retard isolé mais brouillerait l'imputation des manqués ; la priorité des
+2) : absorberait un retard isolé mais brouillerait l'imputation des manqués ; la priorité des
 fils de rendu (les retards n'augmentent pas pendant les rendus lourds) ; le mode de présentation
 (Fifo reste exigé ; avec le HDR actif, DWM compose de toute façon).
 

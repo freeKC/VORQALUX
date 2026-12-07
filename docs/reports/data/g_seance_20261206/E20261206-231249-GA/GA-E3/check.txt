@@ -49,7 +49,7 @@
   [OK] bilan de l'application : ok=True error=None
   [OK] rapatriement : 3363769631 octets en 161.847 s (19.8 Mio/s, cat) ; SHA-256 vérifié
   [OK] état HDR de l'écran : HDR inactif (displays.json, écran 0) ; exigé inactif
-  [OK] émetteur pendant la rafale : COUVERT : avance 3.0 s, marge de fin 3.042 s, trou max 16.9 ms, incertitude 96.4 ms — extrait du journal d'une émission continue (E20261206-231249-GA)
+  [OK] émetteur pendant la rafale : COUVERT : avance 3.0 s, marge de fin 3.042 s, trou max 16.9 ms, incertitude 96.4 ms - extrait du journal d'une émission continue (E20261206-231249-GA)
   [OK] émission continue (avant et après la prise) : E20261206-231249-GA : même émission, émetteur vivant avant et après la prise
   [OK] programme de l'émission = plan : émission c2:3x10,c2:0x6, tenue 6, gA_12m.bin ; plan ff1h:program=c2:3x10+c2:0x6,hold=6,file=gA_12m.bin
   [OK] plage AE (30, 30) : stats.json → resolved.ae_range = [30,30]

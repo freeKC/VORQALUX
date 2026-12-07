@@ -1,4 +1,4 @@
-# VORQALUX Optical Lab — plan d'expériences de la séance 1
+# VORQALUX Optical Lab : plan d'expériences de la séance 1
 
 Ce plan fixe les questions de la première séance de mesures physiques du labo, dans l'ordre, et la
 campagne qui répond à chacune. La marche à suivre pas à pas est dans `PROCEDURE.md`.
@@ -32,7 +32,7 @@ Nature des chiffres : **MESURÉ** (matériel réel, commande citée), **SIMULATI
   8 ms laisse la marge pour τ et pour un état entier lu dans une seule image (E + R_zone, §(c)).
   Les étapes de la question (c) font varier la pose (4, 8, 12 ms) à pose × ISO constant.
 - **Cadence d'états « sûre »** des questions (a), (b), (d) : tenue 8 à 120 Hz (15,00 états/s) et
-  tenue 5 à 74,97 Hz (14,99 états/s) — deux images par état à 30 i/s, jamais f_états ≥ f_caméra
+  tenue 5 à 74,97 Hz (14,99 états/s) : deux images par état à 30 i/s, jamais f_états ≥ f_caméra
   (RESONANCE.md §5.2) ; la photométrie prend 12 et 8 (≈ 10 états/s, trois images par état).
 - **Écrans.** A : 3200 × 2000 à 120 Hz (ordonnancé à 120,00 Hz) ; B : 1920 × 1080 à 74,973 Hz,
   ordonnancé par `lab-tx` à **74,97 Hz** (fréquence exacte arrondie au centième, écrite dans les
@@ -77,8 +77,8 @@ simulé) :
 | A-m3 | ÷2 | 32 | 3 | 0,08 |
 | A-m6 | ÷3 | 22 | 22 | 0,96 (témoin devant en simulation) |
 | A-m7 | ÷4 | 1 | 1 | 0 (écart hors d'atteinte ; complétude de R) |
-| A-m2 (inverse ÷1) | — | 3 | 1 | contrôle de dérive (dérive forte seulement) |
-| A-m4 (inverse ÷2) | — | 3 | 3 | idem |
+| A-m2 (inverse ÷1) | - | 3 | 1 | contrôle de dérive (dérive forte seulement) |
+| A-m4 (inverse ÷2) | - | 3 | 3 | idem |
 
 Cible : 96 rafales directes (95,6 Gio), palier : 37 (36,3 Gio), plus l'ordre inverse (4 rafales,
 5,1 Gio au palier). L'amendement 3 annonçait 3 / 15 / 11 / 14 rafales (51 dans le texte, en fait
@@ -125,7 +125,7 @@ D: jusqu'à la fin**, et le verdict à codes souples exige `vqlab codes` sur cha
   rafale 4K de 377 images (2,91 Gio) dépasse la réserve de tampons (≤ 1,5 Gio) : elle exige
   ≈ 237 Mio/s d'écriture soutenue (7,91 Mio × 30 i/s), à vérifier par `BENCH` avant la séance
   (PROCEDURE.md §1) ; sinon, raccourcir les étapes 4K (`--frames`).
-- **PC** : tout est conservé pour le rejeu — en mode B sur la machine de calcul (brut) et sur le PC
+- **PC** : tout est conservé pour le rejeu ; en mode B sur la machine de calcul (brut) et sur le PC
   (rapports, `offload.json`, codes rapatriés). **D: n'avait que 14 Go libres** le 2026-12-02 à
   21 h 18 (`df -h /d`) : en mode B, une rafale + 2 Gio de marge suffisent à chaque étape ; en mode
   C, libérer de la place avant la séance (PROCEDURE.md §0).
@@ -141,7 +141,7 @@ D: jusqu'à la fin**, et le verdict à codes souples exige `vqlab codes` sur cha
 
 ## 1. Questions, dans l'ordre
 
-### (a) Photométrie — `photometrie_ecranA.json`, `photometrie_ecranB.json`
+### (a) Photométrie : `photometrie_ecranA.json`, `photometrie_ecranB.json`
 
 **Questions.** Courbe de transfert code émis → valeur caméra ; bruit par niveau ; nombre de
 niveaux discernables ; uniformité (vignettage, reflets) ; réponse des canaux R, V, B ; effet du
@@ -164,7 +164,7 @@ change), B-a1. Capture 1920 × 1080 **avec chroma**.
 
 **Décisions.** (1) Écrêtage : Y caméra du blanc < 250 (sinon ISO ÷ 2 et refaire). (2) État HDR
 retenu pour la suite de la séance : celui qui donne le plus d'information à `pam16-c16` (à
-égalité, le plus de niveaux discernables sur `aplats-17-lin`) — le choix est noté dans le
+égalité, le plus de niveaux discernables sur `aplats-17-lin`) : le choix est noté dans le
 rapport ; les étapes suivantes gardent ce réglage. (3) Nombre de niveaux à essayer ensuite : la
 plus grande puissance de deux L telle que la matrice de confusion de PAM-L en 16 px soit
 diagonale à mieux que 10⁻³ ; N discernables (formule à 3 σ) en est une estimation, la confusion
@@ -173,7 +173,7 @@ la preuve.
 **Ce que (a) ne dit pas.** Le comportement à petite cellule (interférences : question (b)) ;
 la luminance absolue (pas de photomètre) ; la stabilité thermique au-delà de la séance.
 
-### (b) Densité — `densite_ecranA.json`, `densite_ecranB.json`
+### (b) Densité : `densite_ecranA.json`, `densite_ecranB.json`
 
 **Questions.** Taux d'erreur et information par cellule en fonction de la taille de cellule, pour
 le binaire dense et le PAM-4/8/16 non codés, sur les écrans A et B, en capture 1920 × 1080 et
@@ -200,10 +200,10 @@ symboles par cellule), `information_bit_s`, `brut_affiche_bit_s`, `brut_recu_cor
 un RS en décision dure ne suffit plus en moyenne : RS(255,191) corrige 12,5 % d'octets faux, soit
 ≈ 1,6 % de bits faux indépendants). (2) Gain de la capture 4K : rapport des `information_bit_s`
 4K / 1080p au meilleur point. (3) Validité du rejeu réduit : `multires/x2` de A-b1 comparé à
-A-b2 (information et SER par condition, ± 10 % exigés, MODULATIONS.md §5) — tant que l'écart
+A-b2 (information et SER par condition, ± 10 % exigés, MODULATIONS.md §5) : tant que l'écart
 dépasse 10 %, les rejeux réduits restent « non validés ».
 
-### (c) Temps — `temps_ecranA.json`, `temps_ecranB.json`
+### (c) Temps : `temps_ecranA.json`, `temps_ecranB.json`
 
 **Questions.** Cadences d'états exploitables à 30 et 60 i/s selon la pose ; temps de lecture de
 l'obturateur déroulant mesuré par les règles temporelles (et comparé au `rolling_shutter_skew_ns`
@@ -244,8 +244,8 @@ vus : série des pertes, périodicités) ; `tx_log.jsonl` / `tx_bilan.json` de `
 `predict_temps.py <étape>` qui écrit `predict_temps.csv` (mesuré contre prédit).
 
 **Prédictions à vérifier** (CALCULÉ par `predict_temps.py --plan <étape> --tau-ms 0,2`, modèle de
-RESONANCE.md §2.2 ; SUPPOSÉS : skew 6,54 ms sur toute l'image 1080p — valeur rapportée par
-Camera2 à l'essai 2 —, échelle 0,486, τ ∈ {0 ; 2} ms, balayage de la dalle ignoré). « Rangée » :
+RESONANCE.md §2.2 ; SUPPOSÉS : skew 6,54 ms sur toute l'image 1080p, valeur rapportée par
+Camera2 à l'essai 2, échelle 0,486, τ ∈ {0 ; 2} ms, balayage de la dalle ignoré). « Rangée » :
 part des poses propres d'une rangée (pureté ≥ 0,95) ; « état » : part des états dont une même
 image lit toute la zone de données proprement (pose effective E + R_zone, R_zone = 4,71 ms).
 
@@ -281,12 +281,12 @@ dont `brut_recu_correct_bit_s` croît encore (lecture par rangées sur plusieurs
 l'analyse ne combine pas encore). (2) Modèle : écart |mesuré − prédit| ≤ 0,05 → modèle validé
 (τ, R_zone retenus) ; sinon, chercher la cause (balayage de la dalle, rotation, réponse non
 linéaire) avant toute conclusion. (3) Résonance : A-c5 (phase figée) contre A-c1 (moyenne sur la
-phase) — un écart supérieur à 0,05 sur une condition dit qu'une phase défavorable existe à cette
+phase) : un écart supérieur à 0,05 sur une condition dit qu'une phase défavorable existe à cette
 cadence ; les pertes dans `frames.csv` doivent être apériodiques une fois la règle E ≤ T_s − T_c − τ
 respectée ; toute prolongation d'état par `lab-tx` est confrontée aux sauts vus par la caméra
 (RESONANCE.md RZ-3). Aucun mécanisme de réparation n'est envisagé avant cette vérification.
 
-### (d) Modulations — `modulations_ecran{A,B}.json` et `_inverse` ; verdict multi-récepteurs — `multirecepteurs_ecran{A,B}.json` et `_inverse`
+### (d) Modulations : `modulations_ecran{A,B}.json` et `_inverse` ; verdict multi-récepteurs : `multirecepteurs_ecran{A,B}.json` et `_inverse`
 
 **Questions.** P1 Haar récursif contre binaire dense contre PAM classique, sur le même matériel,
 le même jeu de captures, les mêmes cellules et la même cadence ; débit utile final ; compatibilité
@@ -302,7 +302,7 @@ données) : aplats ; non codées `bin-c1`, `bin-c2`, `bin-c4`, `pam4-c2`, `pam4-
 `pam4-c4-rs`, `p0-c2-rs`, `p1d2-c1/c2-rs`, `p1d3-c1-rs`, `p1d3-c1-fins-rs`, `mix248-prop-rs`,
 `mix248-equi-rs`, `mix1248-prop-rs`, `mix248-prop-b-rs` (témoin aux niveaux de la couche B de
 P1, codes 149 / 218 : paire à excursion appariée de l'amendement 2 de MODULATIONS.md §6.1, qui a
-pris la place de `mix248-equi` non codée le 2026-12-03) — les meilleurs points de chaque famille en simulation
+pris la place de `mix248-equi` non codée le 2026-12-03) : les meilleurs points de chaque famille en simulation
 (MODULATIONS.md §8.6) et les témoins appariés à `p1d2-c2` (cellules de 2, 4, 8 px) et à
 `p1d3-c1` (1, 2, 4, 8 px), de même granule de 8 px donc de mêmes pilotes, avec des parts de
 surface fixées AVANT tout résultat (« prop » : mêmes rapports de bits entre classes que P1 ;
@@ -361,7 +361,7 @@ les deux résolutions qui suffisent à établir le compromis simulé (P1 devant 
 témoin devant à ÷3, 0,96) et ne fait que 3 rafales à ÷1,5 et ÷2 (puissance 0,08 : ces écarts ne
 seront pas tranchés) et 1 à ÷4 (exigée pour la complétude). Les paires D3 (`p1d3-c1-rs`,
 `p1d3-c1-fins-rs`) exigeraient 64 à 117 rafales par résolution (`p1d3-c1-fins-rs` : 18 à ÷1) :
-leur verdict restera « non tranché — puissance insuffisante » sauf écart physique bien plus grand
+leur verdict restera « non tranché : puissance insuffisante » sauf écart physique bien plus grand
 que simulé. **Ordre** : enchaîner des TOURS de répétitions (A-m1, A-m5, A-m3, A-m6, A-m7, puis
 A-m1 r2, A-m5 r2, A-m3 r2, A-m6 r2, …) plutôt que toutes les répétitions d'une taille à la suite,
 pour qu'une dérive lente pèse également sur toutes les tailles ; A-m7 s'arrête à 1, A-m5 et A-m3 à
@@ -370,7 +370,7 @@ pour qu'une dérive lente pèse également sur toutes les tailles ; A-m7 s'arrê
 1440p / 540p (capture, rapatriement, analyse), 4 à 6 min en 4K, + 6 à 9 min de `vqlab codes` par
 rafale ; palier (41 rafales avec l'ordre inverse) : ≈ 1 h 25 à 2 h 30 sans codes, ≈ 5 h 30 à
 8 h 40 avec `--codes`, ≈ 1 h 40 à 2 h 50 en mode B (déchargement vérifié vers la machine de
-calcul compris, codes sur la machine de calcul). Mode de traitement des jeux : §0.2 — mode B par
+calcul compris, codes sur la machine de calcul). Mode de traitement des jeux : §0.2 ; mode B par
 défaut, mode A (brut détruit) sur décision explicite seulement. Une taille refusée par l'application, sautée ou entièrement
 en ÉCHEC : **toutes les paires sortent « incomplet »** (amendement 5), sauf si `probe.json`
 n'annonce pas cette taille (elle sort alors de R, mention dans le verdict) ; le rejeu ÷1,5 ou ÷2
@@ -379,7 +379,7 @@ de la première répétition de A-m1 / A-m3 est publié, hors verdict.
 **Lecture.** `conditions.csv` (`utile_final_octet_s`, `blocks_unique_verified`,
 `verified_fraction_ci95_*` par blocs et `verified_fraction_cluster_ci95_*`, `state_clusters`,
 `n_eff` par grappes d'états, `information_bit_s`, `nouveaux`, `doublons`), `stages.csv` (par
-étage Haar et par classe de témoin : SER, gain, RSB — même échelle en pixels écran : E1 de
+étage Haar et par classe de témoin : SER, gain, RSB ; même échelle en pixels écran : E1 de
 `p1d2-c2` et classe `4px` de `mix248-*` ; contrôle du témoin contre le binaire simple de même
 taille, `bin-c2`, `bin-c4`, `bin-c8-rs`), `multires/multires.csv`. Puis :
 
@@ -390,7 +390,7 @@ python -I -X utf8 lab/tools/seance1/multirecepteurs.py $VQLAB_SESSION    # → b
 qui lit les étapes de la campagne dédiée A-m1, A-m5, A-m3, A-m6, A-m7 et toutes leurs
 répétitions (à défaut, celles de la campagne générale A-d1, A-d5, A-d3, A-d6, A-d7 ; `--etapes
 m,d` cumule les deux), les rejeux de remplacement (publiés, hors verdict) et l'ordre inverse
-A-m2, A-m4 (A-d2, A-d4) — contrôle de dérive, à ÷1 et ÷2 seulement —, tabule `utile_final` cumulé
+A-m2, A-m4 (A-d2, A-d4 ; contrôle de dérive, à ÷1 et ÷2 seulement), tabule `utile_final` cumulé
 avec son intervalle **conservateur par états** (amendement 3 ; celui de Kish de l'amendement 1 est
 publié à côté, signalé non conservateur), calcule la frontière prudente et écrit le verdict de
 chaque variante P1 contre ses témoins appariés (« suspendu » si une émission dérive d'un ordre à
@@ -406,9 +406,9 @@ en simulation (MODULATIONS.md §8.8 version 2, 2 rafales à ÷1 et ÷2, 1 ailleu
 verdicts (quatre paires, RS dur et codes souples) sont « non tranché » ; seuls écarts de paire
 établis : `p1d2-c2-rs` devant `mix248-equi-rs` à ÷1 (RS dur et codes souples) et
 `p1d3-c1-fins-rs` devant `mix1248-prop-rs` à ÷1 (codes souples). Au palier de la séance 1, si le
-matériel se comportait comme la simulation, on attendrait « non tranché — compromis établi » pour
+matériel se comportait comme la simulation, on attendrait « non tranché : compromis établi » pour
 les paires D2 (P1 devant à ÷1, témoin devant à ÷3 ; probabilité ≈ 0,88 pour la paire d'origine)
-et « non tranché — puissance insuffisante » pour les paires D3 ; « non tranché » ne dit jamais
+et « non tranché : puissance insuffisante » pour les paires D3 ; « non tranché » ne dit jamais
 « égalité ». Rejeux sur les mêmes données, à faire
 après la séance (aucune capture nouvelle) :
 
@@ -421,7 +421,7 @@ vqlab analyze <jeu> --campaign … --out analyse_s1 --decoder 'p1d3-c1-rs=haar_p
 **Décisions.** (1) Au meilleur point de chaque famille, à chaque résolution : `information_bit_s`
 et `utile_final` avec intervalles de Wilson ; conclusion seulement à intervalles disjoints
 (`bilan.py` l'écrit). (2) Multirésolution : règle de MODULATIONS.md §6.1, écrite avant tout
-résultat — vecteur des `utile_final` aux résolutions ÷1, ÷1,5, ÷2, ÷3, ÷4 d'UNE émission,
+résultat : vecteur des `utile_final` aux résolutions ÷1, ÷1,5, ÷2, ÷3, ÷4 d'UNE émission,
 dominance seulement à intervalles disjoints ; verdict « P1 sert mieux plusieurs résolutions que
 le multiplexage » seulement si la variante P1 domine chacun de ses témoins appariés et n'est
 dominée par aucune émission ; « le multiplexage suffit » si un témoin apparié ou un binaire simple
@@ -438,7 +438,7 @@ contrôle n'existe qu'à ÷1 (A-m2, A-d2) et ÷2 (A-m4, A-d4).
 campagne générale, MODULATIONS.md §8.7 et PROCEDURE.md §8.1 ; campagne dédiée avec répétitions
 et codes souples, MODULATIONS.md §8.8 et PROCEDURE.md §8.2.
 
-### (e) Bilan — `bilan.py` sur le dossier de séance
+### (e) Bilan : `bilan.py` sur le dossier de séance
 
 **Questions.** Quel débit utile est atteignable sur ce matériel, et quels choix faire pour viser
 100 Kio/s, puis 500 Kio/s, puis 1 Mio/s ?
@@ -528,7 +528,7 @@ et analyse ensuite (procédure : `PROCEDURE.md`, lot outils). Rien ici n'est enc
 
 ### 4.1 Questions posées
 
-1. **R0 — rapport des champs.** À position fixe, la capture 3840 × 2160 couvre-t-elle toute la
+1. **R0 : rapport des champs.** À position fixe, la capture 3840 × 2160 couvre-t-elle toute la
    largeur du capteur (lecture mise à l'échelle) ou n'en est-elle qu'un recadrage ? Lecture :
    rapport des échelles `scale` (pixels capteur par pixel d'écran, `frames.csv`) de A-r0b sur
    A-r0a : ≈ 1,000 → 3840 × 2160 est un recadrage (4080 × 3060 n'apporte que du champ) ;
@@ -541,7 +541,7 @@ et analyse ensuite (procédure : `PROCEDURE.md`, lot outils). Rien ici n'est enc
    et 6° de lacet (SIMULATION, §4.4) : les cellules de ce coin sont perdues et un marqueur
    manque. Vérification : aperçu de l'application au cadrage, puis avertissement « verrouillée(s)
    sur 3 marqueurs » de `vqlab analyze` (colonne `markers` de `frames.csv` ≠ 15).
-2. **R1 — réglage S, rendement 1/2, tenue 6, repli 3 px** (3840 × 2160, cadrage de A-d1) :
+2. **R1 : réglage S, rendement 1/2, tenue 6, repli 3 px** (3840 × 2160, cadrage de A-d1) :
    - `bin-c2-h8` (255 états) : borne basse conservatrice par états du réglage S (LDPC aligné
      (18720, 6240), 1/3) **en aveugle** ≥ 500 Kio/s (critère L2) ; BLER aveugle au rendement 1/2
      (16576) et au rendement intermédiaire (18088, 4/7) avec intervalles sur ≥ 100 états ;
@@ -551,7 +551,7 @@ et analyse ensuite (procédure : `PROCEDURE.md`, lot outils). Rien ici n'est enc
    - `bin-c3-h8` (45 états) : repli robuste 3 px.
    - Émetteur : états prolongés au repos (correction du 2026-12-03, EMETTEUR.md §7 bis), HDR
      vérifié coupé (`displays.json`).
-3. **R2 — 4080 × 3060 cadré en largeur** : information par cellule et BLER du binaire 2 px tenue 8
+3. **R2 (4080 × 3060 cadré en largeur)** : information par cellule et BLER du binaire 2 px tenue 8
    (270 états) à ≈ 1,2 pixel capteur par pixel d'écran, point manquant entre 1,85 et 2,77 pixels
    capteur par cellule (`gmi.csv` de A-d1) ; levier « pixels capteur par cellule » du palier
    1 Mio/s (ADR 0012, « Débits visés », ligne « Piste »).
@@ -644,8 +644,8 @@ perdu aucune).
 |---|---|---|---|---|---|
 | R1 sans perte | 3840 × 2160, rafraîchissements 1920 → (4 s) | 122 / 122 identifiées | 0,914 | 30 / 30 / 30 | 41 / 41 / 41 |
 | R1 avec pertes (5 images perdues) | idem | 122 / 122 | 0,914 | 30 / 30 / 30 | 45 / 42 / 40 |
-| R2 sans perte | 4080 × 3060, depuis le début (3 s) | 92 / 92 | 1,181 | 31 / 31 / 31 (aplats 15 / 15) | — |
-| R2 avec pertes (5 images perdues) | idem | 92 / 92 | 1,181 | 34 / 33 / 30 | — |
+| R2 sans perte | 4080 × 3060, depuis le début (3 s) | 92 / 92 | 1,181 | 31 / 31 / 31 (aplats 15 / 15) | - |
+| R2 avec pertes (5 images perdues) | idem | 92 / 92 | 1,181 | 34 / 33 / 30 | - |
 
 Nombres d'états affichés conformes au CALCUL (2,0 s de tenue 8 = 30 états ; 2,03 s de tenue 6 =
 41 ; 2,25 s = 45). À la tenue 6, une image perdue peut faire perdre un état entier (≈ 1,5 image

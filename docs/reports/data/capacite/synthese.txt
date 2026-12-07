@@ -16,7 +16,7 @@ Brut binaire à 20,000 états/s : 2691.7 Kio/s ; à 19.978 états/s (F-r3) : 268
   F-r4 : information à 19.989 états/s 2408.2 Kio/s ; utile MESURÉ 1990.5 ; rendement utile / information η = 0.827
   pour mémoire : NET (ε = 10 %) code 6 / information égaliseur F-r3 = 0.783 (réserve de conception, pas un rendement observé)
 
-Capacité par cellule (modèle, état de F-r3) — bits :
+Capacité par cellule (modèle, état de F-r3) - bits :
   sans                M=2 0.871  M=4 1.016  M=8 0.984
   lineaire            M=2 0.955  M=4 1.256  M=8 1.194
   lineaire_sans_nl    M=2 0.977  M=4 1.342  M=8 1.255

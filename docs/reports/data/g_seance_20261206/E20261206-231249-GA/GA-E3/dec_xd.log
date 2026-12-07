@@ -14,7 +14,7 @@
 [fast-decode] image 1399 (t = 46.63 s) : 1400 verrouillées, 343 états décodés, 19894 / 19894 blocs, chunks vérifiés 48 / 48
 [fast-decode] image 1499 (t = 49.97 s) : 1500 verrouillées, 368 états décodés, 21344 / 21344 blocs, chunks vérifiés 48 / 48
 [fast-decode] image 1599 (t = 53.30 s) : 1600 verrouillées, 393 états décodés, 22794 / 22794 blocs, chunks vérifiés 48 / 48
-fast-decode : PASS — fichier reconstruit, SHA-256 identique
+fast-decode : PASS - fichier reconstruit, SHA-256 identique
 nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
 égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8)
 types décodés : exclude-densest ; politique de saut : coupée

@@ -1,4 +1,4 @@
-# `vorqalux` — CLI VORQALUX
+# `vorqalux` : CLI VORQALUX
 
 Outils en ligne de commande du profil P0 (DOSSIER §9, RECHERCHE_V2 §7). Aucune sous-commande
 n'ouvre de socket ni n'accède au réseau. `sim` et `logical` produisent des résultats de
@@ -63,9 +63,9 @@ vorqalux analyze-trace avant.jsonl apres.jsonl --tx essai_tx.json --rx-offset-s 
 
 Lit une ou plusieurs traces JSONL du récepteur (Android ou CLI), dans l'ordre chronologique
 (reprise après arrêt : une trace par exécution du récepteur), et sort les débits du contrat
-docs/TRACE_FUNNEL.md §4 — `brut_affiche` (émetteur), `brut_recu_correct`, `corrige`,
+docs/TRACE_FUNNEL.md §4 : `brut_affiche` (émetteur), `brut_recu_correct`, `corrige`,
 `nouveaux`, `doublons`, `inutiles`, symboles nouveaux / doublons / inutiles par seconde,
-`utile_final` — en octet/s et en Kio/s, avec le rendement de chaque étage, au global, par
+`utile_final`, en octet/s et en Kio/s, avec le rendement de chaque étage, au global, par
 fenêtre (`--window`, 10 s par défaut) et par intervalle entre relevés (`series`, en JSON).
 Rapport détaillé et limites : `docs/reports/M4_instrumentation_analyse.md`.
 
@@ -109,7 +109,7 @@ Rapport détaillé et limites : `docs/reports/M4_instrumentation_analyse.md`.
 - **Détections.** Périodes sans symbole nouveau alors que des paquets valides arrivent, avec le
   taux d'échec RS de la période : sous `--loss-threshold`, rediffusion de données déjà reçues
   (queue d'ordonnancement) **probable** ; au-dessus ou inconnu, des fragments nouveaux affichés
-  puis perdus ne peuvent pas être exclus — seul le journal de l'émetteur peut trancher.
+  puis perdus ne peuvent pas être exclus : seul le journal de l'émetteur peut trancher.
   Périodes de pertes par voie (taux d'échec RS + CRC
   par capture ≥ `--loss-threshold`), changements de régime de pertes, attente entre
   l'avant-dernier et le dernier chunk, temps au premier accrochage, part du temps accroché /

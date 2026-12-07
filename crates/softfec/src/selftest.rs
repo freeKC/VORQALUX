@@ -265,7 +265,7 @@ mod tests {
             .find(|l| l.contains("case=awgn1"))
             .expect("ligne awgn");
         // σ altéré d'un ulp dans le fichier : l'entrée est reconstruite à partir du fichier,
-        // donc l'empreinte des LLR change (ou non) — jamais une « SORTIE » à tort si elle change.
+        // donc l'empreinte des LLR change (ou non) : jamais une « SORTIE » à tort si elle change.
         let (_, c, input) = parse_case(line).unwrap();
         let Input::Awgn { sigma, seed } = input else {
             panic!("cas awgn attendu")

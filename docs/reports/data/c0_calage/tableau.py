@@ -61,7 +61,7 @@ def ecrire_csv(rel, champs, lignes):
 def fr(x, nd=1, signe=False):
     """Nombre à la française : virgule décimale, espace des milliers."""
     if x is None or x == "":
-        return "—"
+        return "-"
     if isinstance(x, str):
         try:
             x = float(x)
@@ -213,9 +213,9 @@ def extraire(verifier_copies):
 def t_seance():
     et = lire_csv("seance/etapes.csv")
     rows = [[e["etape"], e["heure_debut_capture"], e["capture"], fr(e["ips"], 0), e["images"],
-             e["images_perdues"], e["controle"], e["emetteur"], e["etats_prolonges_rafale"] or "—", e["ecran"],
+             e["images_perdues"], e["controle"], e["emetteur"], e["etats_prolonges_rafale"] or "-", e["ecran"],
              fr(e["mise_au_point_dpt"], 3), e["thermique_fin"], fr(e["rapatriement_mib_s"], 1),
-             fr(e["dechargement"].split(" ")[0], 1), e["decodage_fast_decode"] or "—"] for e in et]
+             fr(e["dechargement"].split(" ")[0], 1), e["decodage_fast_decode"] or "-"] for e in et]
     out = ["## T1. Étapes filmées et contrôles (MESURE de séance ; pièce seance/etapes.csv)", "",
            table(["étape", "début", "capture", "i/s", "images", "perdues", "contrôle", "émetteur",
                   "états prolongés (rafale)", "écran", "mise au point (dpt)", "thermique fin",
@@ -246,7 +246,7 @@ def t_decodage():
              x["etats_jamais_decodes"], f"{x['blocs_decodes']} / {x['blocs_affiches']}",
              fr(x["pertes_pct"], 4), fr(x["pertes_avec_jamais_decodes_pct"], 4),
              fr(x["iterations_moyennes"], 2), x["fragments_verifies"],
-             fr(x["debit_fichier_kio_s"], 1) if x["debit_fichier_kio_s"] else "—",
+             fr(x["debit_fichier_kio_s"], 1) if x["debit_fichier_kio_s"] else "-",
              fr(x["net_calc_kio_s"], 1), fr(x["etats_s"], 3)] for x in d]
     by = {(x["etape"], x["variante"]): x for x in d}
     t3 = by[("F-t3", "produit")]
@@ -376,7 +376,7 @@ def t_gain_egaliseur():
                 src = "toute la capture" + (", non recalculée sans l'incident" if sel == "sans_incident" else "")
             rstar = 2048.4 * g
             if fal == "aucun":
-                d, e = "—", "— (aucun code ≤ 1 %)"
+                d, e = "-", "- (aucun code ≤ 1 %)"
             else:
                 r = next(x for x in codes if x["capture"] == c and x["selection"] == sel and x["variante"] == var
                          and x["code"] == fal)
@@ -437,7 +437,7 @@ def t_k2():
         pire = max(xs, key=lambda r: abs(float(r["ecart_relatif_a_sur_b"])))
         rows.append([f"{a} / {b}", f"{fr(ea, 4)} / {fr(eb, 4)} ({fr(pct(ea, eb), 1, True)} %)", len(ec),
                      fr(100 * med, 1), fr(100 * ec[-1], 1), f"{pire['label']} {pire['classe']}", fr(100 * dans, 1),
-                     fr(max(blocs), 2) if blocs else "—"])
+                     fr(max(blocs), 2) if blocs else "-"])
     out += ["", "Plancher entre deux captures DIRECTES à la main du même mode (MESURE ; classes à I ≥ 0,05 ; "
             "CALCUL des statistiques ; pièce labo/repetabilite_rafales.csv ; échelles dans l'unité de la capture) :", "",
             table(["paire", "échelles des deux prises (écart)", "classes", "écart absolu médian de I %",
@@ -473,7 +473,7 @@ def t_geometrie():
     bo = lire_csv("geometrie/bouge.csv")
     rows = [[r["etape"].replace("A-reglage-cadrage-180110", "cadrage"), fr(r["etendue_echelle_moy_par_seconde_pct_CALCUL"], 2),
              fr(r["etendue_centre_x_eq4K"], 1), fr(r["etendue_centre_y_eq4K"], 1),
-             f"{fr(r['rotation_min_deg'], 2)} à {fr(r['rotation_max_deg'], 2)}" if r["rotation_min_deg"] else "—",
+             f"{fr(r['rotation_min_deg'], 2)} à {fr(r['rotation_max_deg'], 2)}" if r["rotation_min_deg"] else "-",
              fr(r["vitesse_centre_max_eq4K_s"], 1), fr(r["vitesse_echelle_max_pct_s"], 2),
              fr(r["flou_bouge_max_cellules_a_8ms_CALCUL"], 2), fr(r["rms_recalage_mediane_px"], 3)] for r in bo]
     out += ["", "Mouvement de la main (MESURE ; flou de bougé : CALCUL ; pièce geometrie/bouge.csv) :", "",
@@ -529,7 +529,7 @@ def t_labo():
     k12 = lire_csv("labo/k12_surface.csv")
     rows = [[r["etape"], r["condition_2px"], r["condition_4px"], fr(r["I_2px_bit_par_cellule"], 4),
              fr(r["I_4px_bit_par_cellule"], 4), fr(r["rapport_surface_2px_sur_4px"], 3),
-             fr(r["rapport_surface_GMI"], 3), r["K12a_seuil_0.8"] or "—", r["P4_fourchette_0.91_1.55"] or "—",
+             fr(r["rapport_surface_GMI"], 3), r["K12a_seuil_0.8"] or "-", r["P4_fourchette_0.91_1.55"] or "-",
              r["statut"]] for r in k12]
     out += ["", "K12 (a) et P4 (MESURE ; pièce labo/k12_surface.csv) :", "",
             table(["rafale", "2 px", "4 px", "I 2 px", "I 4 px", "rapport par surface (I)", "rapport (GMI)",
@@ -564,8 +564,8 @@ def t_k4():
            table(["capture", "mode", "sélection", "décodeur", "GMI", "admis par R / GMI seul", "admis par D2.8"], rows)]
     vk = lire_csv("k4/verdict_k4.csv")
     rows = [[r["critere"], r["selection_F-r6"], r["decodeur_R3"], r["decodeur_R1"], r["code_robuste"], r["code_dense"],
-             r["methode"] or "—", f"{r['p']}/{r['k']}" if r["p"] else "—", fr(r["D_R3_kio_s"], 1) if r["D_R3_kio_s"] else "—",
-             fr(r["D_R1_kio_s"], 1) if r["D_R1_kio_s"] else "—", r["seuils_debit_K4_tenus"], r["remarque"]] for r in vk]
+             r["methode"] or "-", f"{r['p']}/{r['k']}" if r["p"] else "-", fr(r["D_R3_kio_s"], 1) if r["D_R3_kio_s"] else "-",
+             fr(r["D_R1_kio_s"], 1) if r["D_R1_kio_s"] else "-", r["seuils_debit_K4_tenus"], r["remarque"]] for r in vk]
     out += ["", "Programme de la règle de D3 (8) (CALCUL sur REJEU, signal mixte jamais affiché ; pièce k4/verdict_k4.csv) :", "",
             table(["critère", "sélection F-r6", "R3", "R1", "robuste", "dense", "méthode", "p / k", "D(R3)", "D(R1)",
                    "seuils de débit", "remarque"], rows)]
@@ -583,7 +583,7 @@ def t_predictions():
          f"F-t3 produit : code {k1[('F-t3', 'toutes')]['falaise_produit']} ; F-z3 : code {k1[('F-z3', 'toutes')]['falaise_produit']} "
          f"(égaliseur : {k1[('F-t3', 'toutes')]['falaise_egaliseur']} et {k1[('F-z3', 'toutes')]['falaise_egaliseur']})",
          "ff1/k1.csv"],
-        ["P2", "idem en R2", "NOT RUN (F-m5, F-z5 non filmées)", "—"],
+        ["P2", "idem en R2", "NOT RUN (F-m5, F-z5 non filmées)", "-"],
         ["P3", "GMI du produit en R3 : 0,203 à 0,537",
          f"F-t3 {fr(g('F-t3', 'gmi_produit_run'), 4)} ; F-z3 {fr(g('F-z3', 'gmi_produit_run'), 4)}", "ff1/captures.csv"],
         ["P4", "2 px / 4 px par surface en R3 : 0,91 à 1,55",
@@ -599,11 +599,11 @@ def t_predictions():
                  "NET D5 à ε fixe = brut × 0,998 / 1,10 ; seuls la cadence et le seuil ε ≤ 10 % sont testés",
                  "ff1/codes.csv (CALCUL sur REJEU)"])
     rows += [
-        ["P7, P8, P9", "8-CH et 8-IR (annexe A, hors critères)", "NOT RUN : outils du lot A16 non construits", "—"],
-        ["P10 à P13", "H2{1,3}", "NOT RUN : H2{1,3} non construite (lots A3, A6) ; aucune émission affichée en C0", "—"],
-        ["P14", "Haar-D1-E contre H2{1,3}", "NOT RUN : ni Haar-D1-E ni H2{1,3} construites", "—"],
-        ["P15, P15b, P16", "ON-P4, ON-D9, ON-D4", "NOT RUN : variantes non construites", "—"],
-        ["P17", "(7a), gain de base par groupe", "NOT RUN : (7a) non construite, ni filmée (S1, S2)", "—"],
+        ["P7, P8, P9", "8-CH et 8-IR (annexe A, hors critères)", "NOT RUN : outils du lot A16 non construits", "-"],
+        ["P10 à P13", "H2{1,3}", "NOT RUN : H2{1,3} non construite (lots A3, A6) ; aucune émission affichée en C0", "-"],
+        ["P14", "Haar-D1-E contre H2{1,3}", "NOT RUN : ni Haar-D1-E ni H2{1,3} construites", "-"],
+        ["P15, P15b, P16", "ON-P4, ON-D9, ON-D4", "NOT RUN : variantes non construites", "-"],
+        ["P17", "(7a), gain de base par groupe", "NOT RUN : (7a) non construite, ni filmée (S1, S2)", "-"],
         ["P18", "gain de l'égaliseur en R3 : inconnu ; modèle × 1,44 ; 4K × 1,08 à × 1,17",
          f"F-t3 × {fr(g('F-t3', 'gmi_egaliseur_edge') / g('F-t3', 'gmi_produit_run'), 3)} "
          f"(échantillon égal × {fr(g('F-t3', 'gmi_egaliseur_edge') / g('F-t3', 'gmi_produit_edge'), 3)}) ; "
@@ -611,7 +611,7 @@ def t_predictions():
          f"(× {fr(g('F-z3', 'gmi_egaliseur_edge') / g('F-z3', 'gmi_produit_edge'), 3)}) ; "
          f"F-r6 (4K) × {fr(g('F-r6', 'gmi_egaliseur_edge') / g('F-r6', 'gmi_produit_run'), 3)} "
          f"(× {fr(g('F-r6', 'gmi_egaliseur_edge') / g('F-r6', 'gmi_produit_edge'), 3)})", "ff1/captures.csv (CALCUL)"],
-        ["P19", "(6) chrominance : aucune prédiction chiffrée", "NOT RUN : A-a2 non filmée", "—"],
+        ["P19", "(6) chrominance : aucune prédiction chiffrée", "NOT RUN : A-a2 non filmée", "-"],
     ]
     prevu = {("produit", "produit"): (1497.3, 1341.2, 1081.1), ("produit", "egaliseur"): (1663.5, 1471.1, 1150.2)}
     for r in p6:
@@ -667,7 +667,7 @@ def t_decisions():
             dans = [c for c, v in faibles.items() if 20.0 <= v <= 80.0]
             rows.append(["produit" if var == "produit" else "égaliseur", code, fr(r1, 3), fr(p("F-r6", "sans_incident"), 3),
                          " ; ".join(f"{c} {fr(v, 3)}" for c, v in faibles.items()),
-                         "oui" if (r1 < 0.1 and dans) else "non", ", ".join(dans) or "—"])
+                         "oui" if (r1 < 0.1 and dans) else "non", ", ".join(dans) or "-"])
     out += ["", "G-0 (ADR D10) : un code où R1 perd < 0,1 % ET un mode faible entre 20 et 80 % (CALCUL sur REJEU ; "
             "pièce ff1/codes.csv ; R2 NOT RUN) :", "",
             table(["décodeur", "code", "R1 F-r6 toute la capture %", "R1 sans l'incident % (sensibilité)",

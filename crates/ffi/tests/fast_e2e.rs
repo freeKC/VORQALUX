@@ -1,7 +1,7 @@
 //! Lot L8 (ADR 0012 D6) : session rapide FF1 native (`vq_ffi::session::fast::FastSession`) sur
 //! PC, de bout en bout. Images : caméra SYNTHÉTIQUE `fast-synth` (SIMULATION, canal `vq-sim`
-//! non calibré : on valide la CHAÎNE LOGICIELLE — pipeline temps réel, ingestion, `vq-rx`,
-//! reprise, SHA-256 — pas le canal optique ni le coût sur le téléphone).
+//! non calibré : on valide la CHAÎNE LOGICIELLE [pipeline temps réel, ingestion, `vq-rx`,
+//! reprise, SHA-256], pas le canal optique ni le coût sur le téléphone).
 //!
 //! (a) bout en bout à cadence libre : fichier reconstruit, SHA-256 identique (relu sur disque),
 //!     trace JSONL lisible ;

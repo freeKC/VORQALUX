@@ -1,6 +1,6 @@
-# ADR 0005 — Ordonnanceur : carrousel P0 de référence, R1-S affine et entrelacement expérimentaux
+# ADR 0005 : Ordonnanceur, carrousel P0 de référence, R1-S affine et entrelacement expérimentaux
 
-Date : 2026-12-02 — Statut : accepté
+Date : 2026-12-02 ; Statut : accepté
 
 ## Contexte
 
@@ -20,13 +20,13 @@ Crate `vq-sched` (`crates/sched/src/policy.rs`), trait `SchedulePolicy` (un appe
 un slot de cette voie), mécanique de flux commune (`Core`) et trois politiques qui ne diffèrent
 que par l'ordre des blocs et des symboles :
 
-1. **`P0Carousel` — profil de référence.** Il était le défaut de `PolicyChoice` jusqu'à
+1. **`P0Carousel` : profil de référence.** Il était le défaut de `PolicyChoice` jusqu'à
    l'ADR 0010 ; depuis, l'émetteur part de la fenêtre conjointe (`joint:64`) et P0 reste le
    défaut de `TxSession::open_default` et des commandes `vorqalux logical|sim|export-frames`.
    Ordre exact du DOSSIER §7.1, mémoire constante indépendante de C, arithmétique en u64 pour
    les offsets et ESI. `Geometry::new` refuse C = 0, C = 0xffffffff, K = 0 et les géométries
    dont la plage de réparation de la voie D à e = 0 dépasse la borne d'ESI.
-2. **`R1sAffinePolicy` — EXPÉRIMENTAL** (`is_reference_p0()` = faux). Au cycle r de la voie l, la
+2. **`R1sAffinePolicy` : EXPÉRIMENTAL** (`is_reference_p0()` = faux). Au cycle r de la voie l, la
    position i visite le bloc (a·i + c) mod C avec (a, c) = `r1s_affine_params(manifest_id, r, l, C)` :
    - s = SHA-256(manifest_id ‖ `"VQ-R1S-AFFINE-v1"` ‖ u64be(r) ‖ u8(l)) ;
    - flux de mots u64 big-endian SHA-256(s ‖ u64be(compteur)), quatre mots par condensé ;
@@ -35,7 +35,7 @@ que par l'ordre des blocs et des symboles :
      a = 1) ; puis c : un tirage dans [0, C) ; C = 1 → (1, 0).
    r est le **compteur de cycles** de la voie (jamais remis à 0), distinct de l'époque de
    réparation e (qui revient à 0 avant l'épuisement des ESI). Chaque cycle reste une bijection.
-3. **`InterleavedPolicy { window }` — EXPÉRIMENTAL** : ordre des blocs de P0, symboles entrelacés
+3. **`InterleavedPolicy { window }`, EXPÉRIMENTAL** : ordre des blocs de P0, symboles entrelacés
    par rang entre W blocs consécutifs (W ≤ `MAX_INTERLEAVE_WINDOW` = 32) ; W = 1 redonne P0.
    Motivation : répartir une rafale de pertes sur W blocs.
 

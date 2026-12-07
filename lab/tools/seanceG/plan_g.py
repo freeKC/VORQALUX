@@ -73,7 +73,7 @@ REGLAGE = ("A-reglage\t1\tseance1/photometrie_ecranA.json\tA\t1920x1080\t30\t-\t
            "réglage : verrouillage, ISO de séance (2 s) ; séance G : AVANT toute émission continue, facultatif "
            "(sinon pose de C0 : --set EXPOSURE_US=8000 --set ISO=110)")
 
-ENTETE = """# Plan de la séance G — généré par lab/tools/seanceG/plan_g.py --write, NE PAS ÉDITER À LA MAIN.
+ENTETE = """# Plan de la séance G \u2014 généré par lab/tools/seanceG/plan_g.py --write, NE PAS ÉDITER À LA MAIN.
 # Source : docs/reports/ARCHITECTURES_plan.md, révision après C0, R-2 (groupes, priorités), R-5 (lignes) et R-9 (D4 : GC-E1 à 19 s).
 # Lu par lab/tools/lab-run.sh --step <étape> (VQ_PLAN). Volumes CALCULÉS (luminance 8 bits), pas mesurés :
 # frames = ⌈secondes × 30⌉ + 2 ; gib = largeur × hauteur × frames / 2³⁰ (volume d'UNE prise).

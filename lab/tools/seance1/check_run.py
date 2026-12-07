@@ -98,7 +98,7 @@ def fnum(x):
 def kio(bits_or_bytes, bits=False):
     v = fnum(bits_or_bytes)
     if v is None:
-        return "—"
+        return "-"
     return f"{v / (8192.0 if bits else 1024.0):.1f}"
 
 
@@ -176,7 +176,7 @@ def check_emitter(run, rj, ck, facts):
                                                     if tc.get("etats_rafale") is not None else None)
     detail = (f"{v} : avance {tc.get('avance_s')} s, marge de fin {tc.get('marge_fin_s')} s, trou max "
               f"{tc.get('trou_max_ms')} ms, incertitude {tc.get('incertitude_ms')} ms"
-              + (f" — {'; '.join(tc.get('raisons') or [])}" if tc.get("raisons") else ""))
+              + (f" - {'; '.join(tc.get('raisons') or [])}" if tc.get("raisons") else ""))
     verdict = {"COUVERT": "OK", "PARTIEL": "ALERTE", "NON COUVERT": "ÉCHEC"}.get(v, "ALERTE")
     # Couverture INDÉTERMINÉE avec un vorqalux-tx sorti SEUL en erreur : lab-run.sh a rendu 23
     # (« à refaire ») et l'a consigné dans tx_check.json (a_refaire) ; le statut de l'étape ne doit
@@ -185,7 +185,7 @@ def check_emitter(run, rj, ck, facts):
     lab_run = tc.get("verdict_lab_run") or str(rj.get("tx_check") or "")
     if verdict != "ÉCHEC" and (tc.get("a_refaire") or lab_run.startswith("INDÉTERMINÉ, vorqalux-tx sorti en erreur")):
         verdict = "ÉCHEC"
-        detail += f" — {lab_run or 'à refaire'} : rafale à refaire (lab-run.sh code 23)"
+        detail += f" - {lab_run or 'à refaire'} : rafale à refaire (lab-run.sh code 23)"
     ck.add(verdict, "émetteur pendant la rafale", detail)
 
 
@@ -345,10 +345,10 @@ def check_decode(run, ck, facts, frames, ff1h=False):
     facts["decodage"] = status
     facts["decodage_code"] = code
     facts["decodage_utile_kio_s"] = dj.get("useful_kio_s")
-    detail = (f"code {code} ({status}) : {dj.get('reason') or '—'} ; débit utile {dj.get('useful_kio_s')} Kio/s ; "
+    detail = (f"code {code} ({status}) : {dj.get('reason') or '-'} ; débit utile {dj.get('useful_kio_s')} Kio/s ; "
               f"résumé {dj.get('summary_txt')}")
     if code == 3:
-        detail += " — SHA-256 DIFFÉRENT : défaut grave, tout garder"
+        detail += " - SHA-256 DIFFÉRENT : défaut grave, tout garder"
     ck.add("OK" if code == 0 else "ALERTE", "décodage fast-decode", detail)
 
 

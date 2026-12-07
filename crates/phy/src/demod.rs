@@ -1254,8 +1254,8 @@ fn tile_phase2(t: &mut TileWork, cfg: &DemodConfig, pilot_x: &[[f32; 4]], pooled
 /// Les bandes suivent toujours les lignes du plan fourni (ordre de lecture du capteur, quelle
 /// que soit la rotation d'affichage). Pour chaque cellule, on ajuste donc `v = β + α·x` sur
 /// les cellules dont l'ordonnée capteur est proche (±0,75 macro-cellule) : l'anneau en damier
-/// (0,25/0,75 connus) et les pilotes ancrent l'ajustement — toute bande de lignes traverse
-/// l'anneau des deux côtés, quelle que soit l'orientation de l'écran —, puis les décisions
+/// (0,25/0,75 connus) et les pilotes ancrent l'ajustement (toute bande de lignes traverse
+/// l'anneau des deux côtés, quelle que soit l'orientation de l'écran), puis les décisions
 /// sur les données l'affinent (deux passes). `x = (v − β)/α` remplace l'estimation de B et
 /// passe par la même chaîne effacements + RS + CRC : seul un paquet au CRC valide est rendu.
 fn tile_phase3_b(t: &mut TileWork, s: &Shared<'_>) {

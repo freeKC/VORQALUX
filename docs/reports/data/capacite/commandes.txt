@@ -1,4 +1,4 @@
-Budget de capacité (docs/reports/CAPACITE_budget.md) — commandes pour tout régénérer
+Budget de capacité (docs/reports/CAPACITE_budget.md) - commandes pour tout régénérer
 (Git Bash, depuis la racine du dépôt, après `source tools/env.sh`). Données de séance en lecture
 seule : D:/dev/VORQALUX/work/lab/seanceB-20261204/F-r3 (rafale), D:/dev/VORQALUX/work/ff1/seanceB/f30m.bin
 (fichier émis), D:/dev/VORQALUX/work/lab/seance1-20261203 (séance 1, analyses du labo).

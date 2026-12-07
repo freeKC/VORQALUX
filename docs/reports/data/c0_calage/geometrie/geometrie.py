@@ -537,7 +537,7 @@ def main():
 
     # ------------------------------------------------------------------ resume.txt
     with open(os.path.join(HERE, "resume.txt"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("Géométrie de la séance C0 (2026-12-05) — produit par geometrie.py ; MESURE sauf CALCUL indiqué\n")
+        fh.write("Géométrie de la séance C0 (2026-12-05) - produit par geometrie.py ; MESURE sauf CALCUL indiqué\n")
         fh.write("Non filmées (NOT RUN) : " + ", ".join(NON_FILMEES) + "\n")
         fh.write("Téléphone TENU À LA MAIN pendant toute la séance (fait établi par l'utilisateur) : dérives "
                  "d'échelle et sauts entre rafales = mouvement de la main d'abord ; M3 (champ par mode) NON CONCLU "

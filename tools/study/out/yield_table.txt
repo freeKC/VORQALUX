@@ -13,7 +13,7 @@ pertes indépendantes par paquet ÉMIS (pas par capture). CALCUL, pas une mesure
  20.0% |      0.168 / eff 0.168 |      0.436 / eff 0.388 |      0.678 / eff 0.542 |      0.927 / eff 0.618 |      0.621 / eff 0.491 |      0.800 / eff 0.800 |      0.819 / eff 1.638
  30.0% |      0.058 / eff 0.058 |      0.196 / eff 0.174 |      0.383 / eff 0.306 |      0.724 / eff 0.482 |      0.239 / eff 0.189 |      0.700 / eff 0.700 |      0.652 / eff 1.303
 
-Seuil p* : rendement symbole = 0,8 (= K/(K+R), R = K/4) — au-delà, un bloc exige en moyenne
+Seuil p* : rendement symbole = 0,8 (= K/(K+R), R = K/4) - au-delà, un bloc exige en moyenne
 plus d'une visite du carrousel P0 (attente d'un autre passage : jusqu'à un cycle de voie).
   V1 8 fragments (a/b, une émission)   p* =  2.75 %
   XOR 9/8 (c)                          p* =  9.26 %

@@ -88,7 +88,7 @@ fn t09_logical_volume_with_10_percent_loss() {
     });
     let rate = r["logical_bytes_per_s"].as_f64().unwrap_or(0.0);
     let mut md = String::new();
-    let _ = writeln!(md, "# T09 — {gib} Gio logique de bout en bout\n");
+    let _ = writeln!(md, "# T09 - {gib} Gio logique de bout en bout\n");
     let _ = writeln!(
         md,
         "**Résultat de SIMULATION LOGIQUE** (`vorqalux logical`, aucun canal optique, aucun matériel). \

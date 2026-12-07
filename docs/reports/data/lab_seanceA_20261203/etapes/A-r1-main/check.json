@@ -83,7 +83,7 @@
   {
    "verdict": "ÉCHEC",
    "critere": "émetteur pendant la rafale",
-   "detail": "NON COUVERT : avance 3.738 s, marge de fin -0.84 s, trou max 61.7 ms, incertitude 85.6 ms — l'émetteur s'est arrêté 0.84 s AVANT la fin de la rafale"
+   "detail": "NON COUVERT : avance 3.738 s, marge de fin -0.84 s, trou max 61.7 ms, incertitude 85.6 ms - l'émetteur s'est arrêté 0.84 s AVANT la fin de la rafale"
   },
   {
    "verdict": "ÉCHEC",
@@ -136,8 +136,8 @@
    "brut_affiche_kio_s": "0.0",
    "brut_recu_correct_kio_s": "0.0",
    "information_kio_s": "0.0",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -152,10 +152,10 @@
    "mi_bits": "0.000000",
    "discernible_levels": "",
    "brut_affiche_kio_s": "2018.7",
-   "brut_recu_correct_kio_s": "—",
-   "information_kio_s": "—",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "brut_recu_correct_kio_s": "-",
+   "information_kio_s": "-",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -170,10 +170,10 @@
    "mi_bits": "0.000000",
    "discernible_levels": "",
    "brut_affiche_kio_s": "2691.7",
-   "brut_recu_correct_kio_s": "—",
-   "information_kio_s": "—",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "brut_recu_correct_kio_s": "-",
+   "information_kio_s": "-",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -188,10 +188,10 @@
    "mi_bits": "0.000000",
    "discernible_levels": "",
    "brut_affiche_kio_s": "896.2",
-   "brut_recu_correct_kio_s": "—",
-   "information_kio_s": "—",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "brut_recu_correct_kio_s": "-",
+   "information_kio_s": "-",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   }
  ]

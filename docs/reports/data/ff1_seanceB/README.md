@@ -3,7 +3,7 @@
 Rapport : `docs/reports/FF1_seanceB.md`. Procédure suivie : `docs/reports/FF1_seanceB_procedure.md`.
 
 Origine : dossier de séance hors dépôt `D:/dev/VORQALUX/work/lab/seanceB-20261204/` (lecture
-seule). Chaque pièce est copiée **octet pour octet** (SHA-256 dans `SHA256SUMS`), après une
+seule). Chaque pièce a été copiée **octet pour octet** (SHA-256 dans `SHA256SUMS` ; voir toutefois la note du 2026-12-07 en fin de fichier), après une
 recherche de motifs sensibles (numéro de série, « adb -s », adresse IPv4, « Users », nom de
 compte, « ssh », clé) qui n'a rien trouvé dans les pièces retenues. Aucune pièce ne dépasse
 5 Mo (la plus grosse, `F-r3/diag/state_codes.csv`, fait 0,86 Mo ; 11 Mo au total). Aucune image,
@@ -52,7 +52,7 @@ aucun brut (`luma.raw`, 7,2 Gio par rafale) n'est copié.
 | `tableau.py` | recalcul de `cadrages.csv`, `rafales.csv` et des chiffres dérivés du rapport (bibliothèque standard) ; réécrit ces deux CSV dans ce dossier (à l'identique) | CALCUL |
 | `session_verrouillee/controle_T8.json`, `controle_T8_deverr.json`, `controle_T8_deverr.out` | contrôle hors écran cadencé de l'émetteur, 400 états au code 3, même binaire et même commande : session verrouillée (préparation p50 29,5 ms) puis session ouverte (5,0 ms) ; état de la session relevé dans `STATUS.md`, non dans ces fichiers. Origine : `D:/dev/VORQALUX/work/ff1/seanceB/` | TEST (machine chargée) |
 | `session_verrouillee/pleine_T8.out`, `pleine_T8/decode.json` | essai croisé pleine résolution session ouverte (`tools/ff1_croise.sh --mode pleine`, 120 images synthétiques) : front de `fast-decode` 48,8 ms par image (`timing.front_ms.mean`) | SIMULATION + TEST (machine chargée) |
-| `SHA256SUMS` | empreintes de toutes les pièces de ce dossier (sauf lui-même) | — |
+| `SHA256SUMS` | empreintes de toutes les pièces de ce dossier (sauf lui-même) | - |
 
 ## Pièces écartées
 
@@ -69,3 +69,15 @@ aucun brut (`luma.raw`, 7,2 Gio par rafale) n'est copié.
 - `F-r2/net.out`, `F-r3/net.out`, `F-r4/net.out` : identiques octet pour octet à `diag/net.csv`.
 - Dans les dossiers de cadrage : `analyse/` (analyse lab-frame des mires du cadrage, hors sujet
   FF1), journaux et bilans de `lab-tx`.
+
+## Note du 2026-12-07 : retrait du tiret cadratin
+
+Le 2026-12-07, par délégation du propriétaire, le caractère U+2014 (tiret cadratin) a été remplacé
+par un trait d'union dans les fichiers texte de ce dossier : 28 pièces (sorties de `fast-decode`,
+bilans et journaux de l'émetteur, contrôles et cadrages, `cadrages.csv`,
+`session_verrouillee/controle_T8_deverr.out`) et ce fichier. Ces 28 pièces ne sont donc plus
+identiques octet pour octet aux sorties d'origine : elles n'en diffèrent que par ce caractère (tiret
+entouré d'espaces remplacé par un trait d'union entouré d'espaces, tiret isolé par un trait
+d'union). Les versions d'origine restent dans le dossier de séance (hors dépôt) et dans l'historique
+du dépôt (commit `c694979` et antérieurs). `SHA256SUMS` a été recalculé le même jour (mêmes
+fichiers, même ordre, même format). Les bruts (`luma.raw`, non copiés) ne sont pas concernés.

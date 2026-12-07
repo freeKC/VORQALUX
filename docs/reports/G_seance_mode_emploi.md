@@ -1,4 +1,4 @@
-# Séance G — mode d'emploi (à suivre même sans aucun contexte)
+# Séance G : mode d'emploi (à suivre même sans aucun contexte)
 
 Objet : filmer À LA MAIN, sur UNE émission continue par programme, l'échelle de récepteurs du registre
 (un signal FF1-H, des récepteurs de capacités différentes, sans retour ni changement de programme).
@@ -370,7 +370,7 @@ tableau ci-dessous décrivent l'état d'AVANT ces décisions.
 | 22. GC-E1 : 6 % de marge sur les 300 blocs de c8:0 | mineur | Vérifié (CALCUL 318,75) ; DÉCISION `duree_GC_E1` (17 s et texte d'avance, ou 19 s et plan révisé) |
 | 23. Éléments de la Rév. e absents du registre | mineur | Ajoutés : `critere_G_complements` (fourchette de débit de G-A, lecture « brut efficace » = NET D5 × 1,10 à confirmer ; échecs ; conclusion imposée), `decodage.net_etoile_E1`, `echelle_mediane`, `bilan` |
 | 24. GC-E6 (priorité 3) avant G-A | mineur | Suivi (R-7) : GC-E6 seulement avec au moins 107 min annoncées (108 depuis la décision D4, § 8) (§ 3, § 4 ; `lab/docs/SEANCE_G.md`) |
-| Question de la republication : aucun type admis en E5' au flou 0,4 (SIMULATION) | — | DÉCISION `type_admis_E5p` (garder ; 60 i/s ; tenue 8 ; c6:0) |
+| Question de la republication : aucun type admis en E5' au flou 0,4 (SIMULATION) | - | DÉCISION `type_admis_E5p` (garder ; 60 i/s ; tenue 8 ; c6:0) |
 
 ## 8. Décisions du 2026-12-06 (lot G0-bis) : appliquées avant le gel
 

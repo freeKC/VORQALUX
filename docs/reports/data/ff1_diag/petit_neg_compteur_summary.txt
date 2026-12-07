@@ -10,7 +10,7 @@ capture : 37 images lues (plage toutes), verrouillées 37, avec au moins un band
 compteurs incohérents (20 premiers) : 4294967275, 4294967276, 4294967277, 4294967278, 4294967279, 4294967280, 4294967281, 4294967282, 4294967283, 4294967284, 4294967285, 4294967286
 référence : 13 états régénérés en 0.1 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 127680 bits ; empreintes SHA-256 comparées 12 (écarts 12) ; compositions comparées au journal 12 (écarts 0)
 canal (états cohérents) : erreur dure NaN (0 / 0 cellules, moyenne des observations), pilotes NaN (0 / 0) ; information mutuelle Miller-Madow (labo, 2 × 64 cases sur [−0,5 ; 1,5]) 0.0000 bit/cellule sur la moyenne, 0.0000 sur les observations isolées ; observations 23 dont 0 plus proches d'un état voisin (oracle d'identité par la vérité)
-états incohérents : erreur dure contre la référence 4.6660e-1 (987447 / 2116240 cellules), pilotes 5.1577e-2 (1733 / 33600) — ≈ 0,5 sur les données avec des pilotes lus : les bits régénérés ne sont pas ceux affichés
+états incohérents : erreur dure contre la référence 4.6660e-1 (987447 / 2116240 cellules), pilotes 5.1577e-2 (1733 / 33600) - ≈ 0,5 sur les données avec des pilotes lus : les bits régénérés ne sont pas ceux affichés
 carte de l'erreur dure par zone (‰, ligne = zone verticale) :
        NaN     NaN     NaN     NaN     NaN     NaN     NaN     NaN
        NaN     NaN     NaN     NaN     NaN     NaN     NaN     NaN

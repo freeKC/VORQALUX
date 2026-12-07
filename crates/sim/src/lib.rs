@@ -1,4 +1,4 @@
-//! vq-sim — canal optique synthétique écran -> caméra (DOSSIER §3 et §12, RECHERCHE_V2 §5.2-5.3).
+//! vq-sim : canal optique synthétique écran -> caméra (DOSSIER §3 et §12, RECHERCHE_V2 §5.2-5.3).
 //!
 //! Modèle, pour un pixel capteur :
 //! `y = Q(g(intégrale d'exposition de [PSF * L(H(x,y), t) + A(x,y,t)]) + n)`.

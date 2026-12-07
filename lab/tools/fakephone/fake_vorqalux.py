@@ -92,8 +92,8 @@ def main():
                 fh.write(f"{i},{i},{i * 33333333},{i / 30:.6f},0,0,{int(lk)},{mask},{sc:.4f},0.650,0,0,0,0,0,0.95,0,0,0,0,"
                          "1.0,1.0,0.1,0.1,0.1,0.1,0.1,1.0,0.1\n")
     with open(os.path.join(rep, "summary.txt"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(f"fast-decode : {status} — {reason}\nFAUX récepteur des tests : aucune image décodée\n")
-    print(f"fast-decode : {status} — {reason} [FAUX]")
+        fh.write(f"fast-decode : {status} - {reason}\nFAUX récepteur des tests : aucune image décodée\n")
+    print(f"fast-decode : {status} - {reason} [FAUX]")
     return rc
 
 

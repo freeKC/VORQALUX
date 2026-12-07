@@ -1,4 +1,4 @@
-VORQALUX Optical Lab — vqlab 0.1.0 — campagne « s1-profil-rapide-ecranA »
+VORQALUX Optical Lab - vqlab 0.1.0 - campagne « s1-profil-rapide-ecranA »
 écran 3200×2000 à 120.000 Hz ; étiquette 0C026AF0 ; recalage Pilots ; égalisation local ; pureté ≥ 0.95 ; fenêtre 0.00
 images : 32 analysées, 32 verrouillées, 32 identifiées ; pertes déclarées 0 ; durée 1.03 s
 conditions absentes de ce jeu : aplats-9, bin-c2-h6, bin-c3-h8
@@ -7,7 +7,7 @@ AVERTISSEMENTS :
   - aplats-9 : 1 état(s) prolongé(s) sur 15 selon le journal de l'émetteur (durée × 1.0083)
   - bin-c2-h8 : 7 état(s) prolongé(s) sur 216 selon le journal de l'émetteur (durée × 1.0046)
 
-[1] bin-c2-h8 — binary (démodulateur binary) c=2 px, L=2, Luma, tenue 8, 15.00 états/s
+[1] bin-c2-h8 - binary (démodulateur binary) c=2 px, L=2, Luma, tenue 8, 15.00 états/s
     images 32 ; observations 32 ; tours 1 ; états affichés 16 / vus 16 / propres 12 (75.0 %) ; rangées propres 50.8 %
     durée 1.072 s (nominale 1.067 s, observée 1.067 s) ; journal émetteur × 1.0046
     SER 5.858e-2 ; BER 5.858e-2 ; I = 0.807 bit/symbole (plug-in 0.807) ; niveaux discernables 1.6 ; recalage score 0.84, décalage 3.76 px

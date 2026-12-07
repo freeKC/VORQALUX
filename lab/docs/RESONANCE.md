@@ -1,4 +1,4 @@
-# VORQALUX Optical Lab — Lot « résonance » : pertes périodiques et blocage de fin de transfert
+# VORQALUX Optical Lab : lot « résonance », pertes périodiques et blocage de fin de transfert
 
 Date : 2026-12-02. Objet : vérifier, **avant tout mécanisme de réparation**, s'il existe une
 résonance entre la cadence de capture, la cadence d'affichage et l'ordonnanceur, à partir des
@@ -49,7 +49,7 @@ Tout est sous `lab/tools/resonance/` (Python, bibliothèque standard uniquement)
 | `common.py` | constantes MESURÉES de l'essai 2, lecture des traces |
 | `trace_signature.py` | signature temporelle des pertes, paliers, dispersion, symboles uniques, queue |
 | `timing_model.py` | modèle temporel écran → caméra, balayage de phase, cadences sûres, dérive |
-| `sched_model.py` | portage Python, en lecture seule, de l'ordre d'émission de `crates/sched` (P0, entrelacé, décalé, conjoint) — le labo ne dépend jamais de `crates/sched` |
+| `sched_model.py` | portage Python, en lecture seule, de l'ordre d'émission de `crates/sched` (P0, entrelacé, décalé, conjoint) : le labo ne dépend jamais de `crates/sched` |
 | `sched_resonance.py` | répétition des positions d'un tour à l'autre et entre voies ; simulation du temps de fin |
 | `test_resonance.py` | 12 tests : modèle temporel (cas analytiques, seuil de tolérance α* confronté au balayage), portage P0 contre l'énumération littérale du DOSSIER §7.1, `current_block` du bilan émetteur de l'essai 2, partition des rangs de l'ordre conjoint, formule fermée du décalage par cycle |
 
@@ -111,7 +111,7 @@ Avec poses mixtes tolérées : le seuil exact, à τ = 0, est α* = (T_c + E −
 `out/timing_model.txt` : 0,7 % des phases perdent un état à α_max = 0,080, 0,0 % à 0,084 ;
 `timing_model.alpha_threshold`, test `test_alpha_threshold_matches_sweep`). Il découle de la
 condition du §2.2 avec n = 1. Avec une rampe de réponse τ, α*(τ) = (T_c + τ + E − T_s)/(2E) est
-suffisant (exact à τ = 0, prudent sinon) : 0,133 à τ = 2 ms, 0,196 à τ = 4,5 ms — 1/6 ne suffit
+suffisant (exact à τ = 0, prudent sinon) : 0,133 à τ = 2 ms, 0,196 à τ = 4,5 ms ; 1/6 ne suffit
 plus dès τ ≳ 3,3 ms. La pose la plus contaminée (jusqu'à 50 %) est toujours la seconde capture
 d'un état déjà vu. Les pertes par
 capture d'une rangée sont **quantifiées** : 0 ou 1/3 (test `test_frame_loss_is_quantized`).
@@ -195,7 +195,7 @@ l'attribution des sauts (émetteur ou téléphone). Mesures qui trancheraient : 
 
 La position d'un paquet dans le motif optique se déduit de son slot de voie : état = slot div 18,
 tuile = slot mod 18 (18 paquets consécutifs par mise à jour, depuis le slot 0, `broadcast.rs`).
-Classe d'une émission : (rangée, parité de l'état) pour H, V, D — position = slot mod 36 ; rangée
+Classe d'une émission : (rangée, parité de l'état) pour H, V, D ; position = slot mod 36 ; rangée
 seule pour B (un état B = un motif complet). L'essai 2 utilisait `P0Carousel` (contrôle : le
 portage retrouve les `current_block` 6, 0, 4, 8 et `cycles` = 0 du bilan émetteur, test
 `test_essai2_current_blocks`).
@@ -210,12 +210,12 @@ manifeste 1/16). Δ ≡ 0 (mod 36) ⇔ C·(K+R) ≡ 0 (mod 135).
 | 4 Mio (C = 16, essai) | 486,2 s | 972,4 s | 3 (27 %), 4 (73 %) |
 | 32 Mio (C = 128) | 3 889,7 s | 7 779,4 s | 29, 30 |
 | 100 Mio (C = 400) | 12 155,3 s | 24 310,5 s | 21, 22 |
-| C = 135, K = 1 025 | 4 102,4 s | 8 204,8 s | **0 (100 %)** — résonance exacte |
+| C = 135, K = 1 025 | 4 102,4 s | 8 204,8 s | **0 (100 %)** : résonance exacte |
 | C = 1, K = 108 (K+R = 135) | 3,2 s | 6,4 s | **0 (100 %)** |
 
 Énumération exacte sur 1 500 s (C = 16, K = 1 025) : même position d'un tour à l'autre 0 % pour
 toutes les politiques ; même classe 37,8 % (P0, Staggered W = 32 : décalage de 3 ou 4 tuiles),
-9,7 à 15,6 % (Joint W = 64, Δ ≡ 30 à 32 : changement de rangée presque toujours) — à comparer à
+9,7 à 15,6 % (Joint W = 64, Δ ≡ 30 à 32 : changement de rangée presque toujours) ; à comparer à
 1/6 = 16,7 % pour des positions aléatoires.
 
 ### 4.2 Entre voies (CALCULÉ)
@@ -263,12 +263,12 @@ E_max pour n poses strictement propres garanties à toute phase (`out/timing_saf
 | États/s (tenue à 120 Hz) | 30 i/s, n = 1 | 30 i/s, n = 2 | 60 i/s, n = 1 | 60 i/s, n = 2 |
 |---|---:|---:|---:|---:|
 | 10 (12) | 64,7 ms | 31,3 ms | 81,3 ms | 64,7 ms |
-| 15 (8) | 31,3 ms | — | 48,0 ms | 31,3 ms |
-| 20 (6) | **14,7 ms** | — | 31,3 ms | **14,7 ms** |
-| 24 (5) | 6,3 ms | — | 23,0 ms | 6,3 ms |
-| 30 (4) | — | — | 14,7 ms | — |
-| 40 (3) | — | — | 6,3 ms | — |
-| 60 (2) | — | — | — | — |
+| 15 (8) | 31,3 ms | - | 48,0 ms | 31,3 ms |
+| 20 (6) | **14,7 ms** | - | 31,3 ms | **14,7 ms** |
+| 24 (5) | 6,3 ms | - | 23,0 ms | 6,3 ms |
+| 30 (4) | - | - | 14,7 ms | - |
+| 40 (3) | - | - | 6,3 ms | - |
+| 60 (2) | - | - | - | - |
 
 - P0 actuel (B 10/s, détails 20/s) à 30 i/s : **E ≤ 12 ms** (marge 2,7 ms au-delà de τ = 2 ms)
   supprime toute dépendance à la phase ; la pose de 20 ms de l'essai la viole de 5,3 ms.

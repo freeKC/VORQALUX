@@ -1,4 +1,4 @@
-# VORQALUX Optical Lab — évaluation hors ligne des codes à décision souple
+# VORQALUX Optical Lab : évaluation hors ligne des codes à décision souple
 
 Ce document décrit `vqlab codes` (rejeu du **codage** sur des captures existantes) et
 `vqlab codes-bench` (banc synthétique des mêmes codes), leurs hypothèses, leurs limites, et les
@@ -53,8 +53,8 @@ les conditions **codées** des mots RS connus : dans les deux cas l'analyse conn
 émis `t`. Soit `C` un code linéaire binaire et un émetteur qui brouille chaque mot par une
 séquence connue `s` (il émet `c ⊕ s`, code « en coset ») : pour tout mot `c`, le choix
 `s = t ⊕ c` fait émettre exactement `t`. Le récepteur débrouille en multipliant chaque LLR par
-`1 − 2 s_i`. Pour un décodeur **symétrique** — min-somme (opérations sur les signes et les
-modules), RS à syndromes (`vq_wire::RsCodec`) — décoder `c` sous ce brouillage revient
+`1 − 2 s_i`. Pour un décodeur **symétrique**, comme min-somme (opérations sur les signes et les
+modules) ou RS à syndromes (`vq_wire::RsCodec`), décoder `c` sous ce brouillage revient
 EXACTEMENT à décoder le mot nul à partir des LLR `λ_i · (1 − 2 t_i)`, et le succès ne dépend
 pas de `c`. Pour un tel émetteur, ce n'est pas une approximation de canal symétrique : les bits
 physiquement émis sont ceux de la capture, et l'égalité est vérifiée bloc à bloc (§4.3, 0 écart
@@ -78,7 +78,7 @@ protocole de transport (FORMAT.md / transport), pas un détail d'implémentation
 « Bloc correct » = le décodeur rend le mot nul. LDPC : syndrome nul ET toutes les décisions à
 0 ; un syndrome nul sur un autre mot est compté à part (`undetected`, erreur non détectée par
 le code seul). Règle d'égalité : un LLR a posteriori exactement nul (bit effacé que le décodage
-n'a pas informé) est décidé « 1 », donc compté faux — sans elle, un bloc entièrement effacé
+n'a pas informé) est décidé « 1 », donc compté faux : sans elle, un bloc entièrement effacé
 serait déclaré décodé à l'itération 0 (défaut constaté pendant la mise au point : 242 blocs
 « décodés » à tous les rendements sur `pam4-c1`, corrigé, test
 `erased_block_is_never_a_success`).
@@ -93,7 +93,7 @@ identiques ; la colonne `data` (`prbs` / `rs`) le dit.
 `analyze_capture_with` appelle un observateur à chaque observation de données (un état vu dans
 une image) avec les décisions du démodulateur et les symboles émis. `SoftStore` garde, pour
 chaque occurrence d'affichage (visite, état), la **meilleure observation** : le plus de symboles
-observés, choisie sans la vérité terrain, la première à égalité — la règle de
+observés, choisie sans la vérité terrain, la première à égalité, selon la règle de
 `brut_recu_correct` et `information` (METRIQUES.md §2). Un symbole non observé (rangée
 rejetée) donne des bits effacés (LLR nul). Bits par symbole : MSB d'abord, comme le mode codé ;
 PAM : bits du code de Gray. Modulations à étages (Haar) : chaque classe (`B`, `E1`…) est évaluée
@@ -176,10 +176,10 @@ empaquetage égal :
 - `aucun` : le mot `j` prend les bits `[j·n, (j+1)·n)` de l'état (ordre des symboles : rangées
   de cellules, et étages successifs pour Haar) ;
 - `etat` : permutation pseudo-aléatoire fixe (Fisher-Yates, graine fixée) des bits de l'état,
-  identique pour tous les états — casse les erreurs spatialement corrélées (bords, vignettage,
+  identique pour tous les états : casse les erreurs spatialement corrélées (bords, vignettage,
   rangées mélangées). Même empaquetage que `aucun` ;
 - `suiteK` (défaut K = 3) : les bits de K états consécutifs d'une même visite sont concaténés
-  dans l'ordre, SANS permutation — témoin d'empaquetage de `etatsK` ;
+  dans l'ordre, SANS permutation : témoin d'empaquetage de `etatsK` ;
 - `etatsK` : mêmes bits concaténés, puis permutés ; un état affiché mais jamais observé y
   devient un tiers de bits effacés que le code peut encore combler (de même en `suiteK`, mais
   en un seul bloc contigu).
@@ -219,7 +219,7 @@ jamais observées sont perdus sans décodage (`blocks_lost`, `⌊bits / n⌋` pa
     blocs sont corrélés, publié pour mémoire ;
   `clusters`, `n_eff` et `m_eff` sont publiés à côté de chaque intervalle (`codes.csv`,
   `best.csv`) ;
-- `utile_octet_s = blocs corrects × k / 8 / T` — c'est `brut affiché × rendement × (1 − bler)`
+- `utile_octet_s = blocs corrects × k / 8 / T` : c'est `brut affiché × rendement × (1 − bler)`
   aux bits de fin d'état près (moins d'un mot), avec la même base de temps qu'`utile_final` ;
 - échantillonnage des LDPC seulement : au plus `--max-blocks` (4 000) blocs décodés,
   régulièrement espacés ; un premier lot de 256 blocs sans aucun succès arrête l'évaluation
@@ -350,7 +350,7 @@ concordent sur un biais optimiste d'environ 0,05 dB, dans la résolution annonc�
 Lecture (SYNTHÉTIQUE, écarts revalidés) : les LDPC du labo décodent à **0,60 à 1,72 dB** de la
 limite de Shannon en 16 128 bits et à **1,05 à 2,16 dB** en 2 016 bits (BLER 10⁻², ± 0,05 dB) ;
 les rendements bas (1/4, 1/3)
-sont les moins bons — la structure IRA à accumulateur y met 67 à 75 % de nœuds de degré 2, et un
+sont les moins bons : la structure IRA à accumulateur y met 67 à 75 % de nœuds de degré 2, et un
 profil optimisé par évolution de densité, une construction PEG complète ou un code protographe
 gagneraient probablement plusieurs dixièmes de dB (non essayé). RS(255,k) en décision dure est à
 3,3 à 8,4 dB de la limite BI-AWGN (dont 1 à 2 dB imputables à la seule décision dure, perte
@@ -559,7 +559,7 @@ Information grossière contre GMI (défaut relevé en relecture) : la GMI dépas
 0,001 bit pour 18 classes sur 94 (deux capteurs), jusqu'à 0,008 bit (`p1d3-c1-fins` E1 en
 1280 × 720 : I 0,7138, GMI `hist` 0,7219) ; dans tous ces cas sauf un, `I fine` rattrape la GMI
 (0,7225). L'exception est `bin-c1` en 1280 × 720 : GMI `gauss` 0,0461 contre I 0,0433 et I fine
-0,0435 — le modèle gaussien lit `y` sans quantification et récupère ce que les deux histogrammes
+0,0435 ; le modèle gaussien lit `y` sans quantification et récupère ce que les deux histogrammes
 perdent. La borne publiée (`bound_bits`, colonne « borne » du §6.2) prend le maximum.
 
 ### 6.2 Meilleur débit utile atteignable par modulation et par code (jeu de sélection)
@@ -574,16 +574,16 @@ validation est au §6.5.
 
 | Condition | 2560x1440: I | 2560x1440: borne | 2560x1440: RS dur | 2560x1440: meilleur | 2560x1440: étages | 1280x720: I | 1280x720: borne | 1280x720: RS dur | 1280x720: meilleur | 1280x720: étages |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `bin-c1` | 610,7 | 611,7 | 0,0 [0,0 ; 797,2] | 0 (aucun code) | — | 80,4 | 85,5 | 0,0 [0,0 ; 797,2] | 0 (aucun code) | — |
-| `bin-c2` | 624,8 | 625,0 | 1,9 [0,0 ; 201,0] | 568,1 [194,5 ; 568,1] m=2 LDPC(2016,1680) etats3 | — | 99,7 | 99,8 | 0,0 [0,0 ; 184,4] | 0 (aucun code) | — |
-| `bin-c3` | 302,5 | 302,5 | 223,8 [136,5 ; 223,8] | 263,5 [90,2 ; 263,5] m=2 RS(255,223) dur suite3 | — | 121,0 | 121,0 | 0,0 [0,0 ; 87,4] | 65,6 [29,5 ; 88,9] m=6 LDPC(16128,5376) etat | — |
-| `bin-c4` | 170,5 | 170,5 | 125,9 [76,8 ; 125,9] | 148,1 [50,7 ; 148,1] m=2 RS(255,223) dur suite3 | — | 114,8 | 114,9 | 0,0 [0,0 ; 49,1] | 71,8 [31,3 ; 100,4] m=6 LDPC(2016,1344) etat | — |
-| `bin-c8` | 42,6 | 42,6 | 30,8 [18,8 ; 30,8] | 37,0 [12,7 ; 37,0] m=2 RS(255,223) dur suite3 | — | 40,3 | 40,3 | 29,4 [17,1 ; 30,7] | 34,9 [11,9 ; 34,9] m=2 LDPC(2016,1680) etats3 | — |
-| `pam4-c1` | 460,4 | 461,2 | 0,0 [0,0 ; 1 479,0] | 0 (aucun code) | — | 88,3 | 88,5 | 0,0 [0,0 ; 1 479,0] | 0 (aucun code) | — |
-| `pam4-c2` | 675,1 | 675,6 | 0,0 [0,0 ; 398,6] | 340,7 [116,6 ; 340,8] m=2 LDPC(2016,504) etats3 | — | 118,9 | 119,1 | 0,0 [0,0 ; 500,3] | 0 (aucun code) | — |
-| `pam4-c4` | 332,1 | 332,2 | 251,8 [151,9 ; 254,6] | 284,0 [97,2 ; 284,0] m=2 LDPC(2016,1680) suite3 | — | 135,5 | 135,6 | 0,0 [0,0 ; 99,4] | 62,4 [16,2 ; 82,6] m=2 LDPC(2016,504) suite3 | — |
-| `pam8-c4` | 450,4 | 450,5 | 0,0 [0,0 ; 148,5] | 410,2 [245,3 ; 418,1] m=6 LDPC(16128,13440) etat | — | 161,9 | 161,9 | 0,0 [0,0 ; 148,5] | 0 (aucun code) | — |
-| `p0-c1` | 576,1 | 576,4 | 0,0 [0,0 ; 797,2] | 452,8 [108,7 ; 1 150,5] m=6 LDPC(16128,10752) aucun | 452,8 | 125,9 | 126,2 | 0,0 [0,0 ; 797,2] | 0 (aucun code) | — |
+| `bin-c1` | 610,7 | 611,7 | 0,0 [0,0 ; 797,2] | 0 (aucun code) | - | 80,4 | 85,5 | 0,0 [0,0 ; 797,2] | 0 (aucun code) | - |
+| `bin-c2` | 624,8 | 625,0 | 1,9 [0,0 ; 201,0] | 568,1 [194,5 ; 568,1] m=2 LDPC(2016,1680) etats3 | - | 99,7 | 99,8 | 0,0 [0,0 ; 184,4] | 0 (aucun code) | - |
+| `bin-c3` | 302,5 | 302,5 | 223,8 [136,5 ; 223,8] | 263,5 [90,2 ; 263,5] m=2 RS(255,223) dur suite3 | - | 121,0 | 121,0 | 0,0 [0,0 ; 87,4] | 65,6 [29,5 ; 88,9] m=6 LDPC(16128,5376) etat | - |
+| `bin-c4` | 170,5 | 170,5 | 125,9 [76,8 ; 125,9] | 148,1 [50,7 ; 148,1] m=2 RS(255,223) dur suite3 | - | 114,8 | 114,9 | 0,0 [0,0 ; 49,1] | 71,8 [31,3 ; 100,4] m=6 LDPC(2016,1344) etat | - |
+| `bin-c8` | 42,6 | 42,6 | 30,8 [18,8 ; 30,8] | 37,0 [12,7 ; 37,0] m=2 RS(255,223) dur suite3 | - | 40,3 | 40,3 | 29,4 [17,1 ; 30,7] | 34,9 [11,9 ; 34,9] m=2 LDPC(2016,1680) etats3 | - |
+| `pam4-c1` | 460,4 | 461,2 | 0,0 [0,0 ; 1 479,0] | 0 (aucun code) | - | 88,3 | 88,5 | 0,0 [0,0 ; 1 479,0] | 0 (aucun code) | - |
+| `pam4-c2` | 675,1 | 675,6 | 0,0 [0,0 ; 398,6] | 340,7 [116,6 ; 340,8] m=2 LDPC(2016,504) etats3 | - | 118,9 | 119,1 | 0,0 [0,0 ; 500,3] | 0 (aucun code) | - |
+| `pam4-c4` | 332,1 | 332,2 | 251,8 [151,9 ; 254,6] | 284,0 [97,2 ; 284,0] m=2 LDPC(2016,1680) suite3 | - | 135,5 | 135,6 | 0,0 [0,0 ; 99,4] | 62,4 [16,2 ; 82,6] m=2 LDPC(2016,504) suite3 | - |
+| `pam8-c4` | 450,4 | 450,5 | 0,0 [0,0 ; 148,5] | 410,2 [245,3 ; 418,1] m=6 LDPC(16128,13440) etat | - | 161,9 | 161,9 | 0,0 [0,0 ; 148,5] | 0 (aucun code) | - |
+| `p0-c1` | 576,1 | 576,4 | 0,0 [0,0 ; 797,2] | 452,8 [108,7 ; 1 150,5] m=6 LDPC(16128,10752) aucun | 452,8 | 125,9 | 126,2 | 0,0 [0,0 ; 797,2] | 0 (aucun code) | - |
 | `p0-c2` | 465,5 | 466,7 | 125,9 [30,0 ; 322,3] | 340,5 [116,5 ; 340,8] m=2 LDPC(2016,1008) etats3 | 399,1 | 132,5 | 132,6 | 0,0 [0,0 ; 198,8] | 72,2 [12,6 ; 252,2] m=6 LDPC(2016,1344) aucun | 84,9 |
 | `p1d2-c1` | 374,5 | 375,7 | 125,9 [10,3 ; 940,5] | 161,2 [37,3 ; 424,3] m=6 LDPC(16128,4032) aucun | 273,7 | 97,9 | 98,0 | 0,0 [0,0 ; 797,2] | 52,9 [2,9 ; 594,0] m=6 LDPC(2016,1008) aucun | 56,6 |
 | `p1d2-c1-forts` | 614,6 | 619,8 | 125,9 [10,3 ; 940,5] | 433,1 [100,8 ; 1 134,3] m=6 LDPC(16128,10752) aucun | 482,8 | 92,1 | 92,4 | 0,0 [0,0 ; 797,2] | 34,8 [0,5 ; 920,3] m=2 LDPC(2016,1008) suite3 | 37,7 |
@@ -785,15 +785,15 @@ biais de sélection.
 
 | Condition | capteur | choix (jeu de sélection) | estimation sur le jeu de sélection [IC cons.] m | validation [IC cons.] m | étages (sélection → validation) | meilleur du jeu de validation |
 |---|---|---|---|---|---|---|
-| `bin-c1` | 2560 × 1440 | aucun code | 0 | 0 | — | 0,0 |
-| `bin-c2` | 2560 × 1440 | LDPC(2016,1680) etats3 | 568,1 [194,5 ; 568,1] m=2 | 567,8 [410,0 ; 568,1] m=10 | — | 567,8 |
-| `bin-c3` | 2560 × 1440 | RS(255,223) dur suite3 | 263,5 [90,2 ; 263,5] m=2 | 246,0 [167,4 ; 261,2] m=10 | — | 246,0 |
-| `bin-c4` | 2560 × 1440 | RS(255,223) dur suite3 | 148,1 [50,7 ; 148,1] m=2 | 148,1 [107,0 ; 148,1] m=10 | — | 148,1 |
-| `bin-c8` | 2560 × 1440 | RS(255,223) dur suite3 | 37,0 [12,7 ; 37,0] m=2 | 36,9 [26,6 ; 36,9] m=10 | — | 36,9 |
-| `pam4-c1` | 2560 × 1440 | aucun code | 0 | 0 | — | 0,0 |
-| `pam4-c2` | 2560 × 1440 | LDPC(2016,504) etats3 | 340,7 [116,6 ; 340,8] m=2 | 340,7 [246,0 ; 340,8] m=10 | — | 340,7 |
-| `pam4-c4` | 2560 × 1440 | LDPC(2016,1680) suite3 | 284,0 [97,2 ; 284,0] m=2 | 284,0 [205,2 ; 284,0] m=10 | — | 284,0 |
-| `pam8-c4` | 2560 × 1440 | LDPC(16128,13440) etat | 410,2 [245,3 ; 418,1] m=6 | 418,4 [370,9 ; 418,4] m=30 | — | 418,4 |
+| `bin-c1` | 2560 × 1440 | aucun code | 0 | 0 | - | 0,0 |
+| `bin-c2` | 2560 × 1440 | LDPC(2016,1680) etats3 | 568,1 [194,5 ; 568,1] m=2 | 567,8 [410,0 ; 568,1] m=10 | - | 567,8 |
+| `bin-c3` | 2560 × 1440 | RS(255,223) dur suite3 | 263,5 [90,2 ; 263,5] m=2 | 246,0 [167,4 ; 261,2] m=10 | - | 246,0 |
+| `bin-c4` | 2560 × 1440 | RS(255,223) dur suite3 | 148,1 [50,7 ; 148,1] m=2 | 148,1 [107,0 ; 148,1] m=10 | - | 148,1 |
+| `bin-c8` | 2560 × 1440 | RS(255,223) dur suite3 | 37,0 [12,7 ; 37,0] m=2 | 36,9 [26,6 ; 36,9] m=10 | - | 36,9 |
+| `pam4-c1` | 2560 × 1440 | aucun code | 0 | 0 | - | 0,0 |
+| `pam4-c2` | 2560 × 1440 | LDPC(2016,504) etats3 | 340,7 [116,6 ; 340,8] m=2 | 340,7 [246,0 ; 340,8] m=10 | - | 340,7 |
+| `pam4-c4` | 2560 × 1440 | LDPC(2016,1680) suite3 | 284,0 [97,2 ; 284,0] m=2 | 284,0 [205,2 ; 284,0] m=10 | - | 284,0 |
+| `pam8-c4` | 2560 × 1440 | LDPC(16128,13440) etat | 410,2 [245,3 ; 418,1] m=6 | 418,4 [370,9 ; 418,4] m=30 | - | 418,4 |
 | `p0-c1` | 2560 × 1440 | LDPC(16128,10752) aucun | 452,8 [108,7 ; 1 150,5] m=6 | 451,5 [234,1 ; 772,0] m=30 | 452,8 → 451,5 | 452,8 |
 | `p0-c2` | 2560 × 1440 | LDPC(2016,1008) etats3 | 340,5 [116,5 ; 340,8] m=2 | 340,8 [246,2 ; 340,8] m=10 | 399,1 → 399,1 | 399,1 |
 | `p1d2-c1` | 2560 × 1440 | LDPC(16128,4032) aucun | 161,2 [37,3 ; 424,3] m=6 | 163,4 [83,6 ; 283,2] m=30 | 273,7 → 273,4 | 273,6 |
@@ -803,16 +803,16 @@ biais de sélection.
 | `p1d3-c1-excursion` | 2560 × 1440 | RS(255,223) dur aucun | 147,0 [12,0 ; 1 098,0] m=6 | 147,0 [38,9 ; 492,4] m=30 | 148,1 → 148,0 | 148,1 |
 | `p1d3-c1-forts` | 2560 × 1440 | LDPC(16128,5376) aucun | 182,1 [37,6 ; 538,0] m=6 | 186,0 [89,4 ; 343,3] m=30 | 315,4 → 314,8 | 315,1 |
 | `p1d3-c1-fins` | 2560 × 1440 | LDPC(16128,8064) aucun | 339,6 [81,5 ; 862,8] m=6 | 339,1 [175,9 ; 579,5] m=30 | 396,9 → 396,0 | 396,9 |
-| `bin-c1` | 1280 × 720 | aucun code | 0 | 0 | — | 0,0 |
-| `bin-c2` | 1280 × 720 | aucun code | 0 | 0 | — | 0,0 |
-| `bin-c3` | 1280 × 720 | LDPC(16128,5376) etat | 65,6 [29,5 ; 88,9] m=6 | 76,1 [59,9 ; 85,0] m=28 | — | 77,7 |
-| `bin-c4` | 1280 × 720 | LDPC(2016,1344) etat | 71,8 [31,3 ; 100,4] m=6 | 91,1 [73,0 ; 99,9] m=28 | — | 97,2 |
-| `bin-c8` | 1280 × 720 | LDPC(2016,1680) etats3 | 34,9 [11,9 ; 34,9] m=2 | 20,2 [10,3 ; 28,5] m=10 | — | 25,5 |
-| `pam4-c1` | 1280 × 720 | aucun code | 0 | 0 | — | 0,0 |
-| `pam4-c2` | 1280 × 720 | aucun code | 0 | 0 | — | 0,0 |
-| `pam4-c4` | 1280 × 720 | LDPC(2016,504) suite3 | 62,4 [16,2 ; 82,6] m=2 | 61,1 [35,1 ; 76,8] m=10 | — | 61,1 |
-| `pam8-c4` | 1280 × 720 | aucun code | 0 | 0 | — | 0,0 |
-| `p0-c1` | 1280 × 720 | aucun code | 0 | 0 | — | 0,0 |
+| `bin-c1` | 1280 × 720 | aucun code | 0 | 0 | - | 0,0 |
+| `bin-c2` | 1280 × 720 | aucun code | 0 | 0 | - | 0,0 |
+| `bin-c3` | 1280 × 720 | LDPC(16128,5376) etat | 65,6 [29,5 ; 88,9] m=6 | 76,1 [59,9 ; 85,0] m=28 | - | 77,7 |
+| `bin-c4` | 1280 × 720 | LDPC(2016,1344) etat | 71,8 [31,3 ; 100,4] m=6 | 91,1 [73,0 ; 99,9] m=28 | - | 97,2 |
+| `bin-c8` | 1280 × 720 | LDPC(2016,1680) etats3 | 34,9 [11,9 ; 34,9] m=2 | 20,2 [10,3 ; 28,5] m=10 | - | 25,5 |
+| `pam4-c1` | 1280 × 720 | aucun code | 0 | 0 | - | 0,0 |
+| `pam4-c2` | 1280 × 720 | aucun code | 0 | 0 | - | 0,0 |
+| `pam4-c4` | 1280 × 720 | LDPC(2016,504) suite3 | 62,4 [16,2 ; 82,6] m=2 | 61,1 [35,1 ; 76,8] m=10 | - | 61,1 |
+| `pam8-c4` | 1280 × 720 | aucun code | 0 | 0 | - | 0,0 |
+| `p0-c1` | 1280 × 720 | aucun code | 0 | 0 | - | 0,0 |
 | `p0-c2` | 1280 × 720 | LDPC(2016,1344) aucun | 72,2 [12,6 ; 252,2] m=6 | 60,0 [23,8 ; 134,0] m=30 | 84,9 → 71,2 | 71,2 |
 | `p1d2-c1` | 1280 × 720 | LDPC(2016,1008) aucun | 52,9 [2,9 ; 594,0] m=6 | 52,5 [10,3 ; 237,6] m=30 | 56,6 → 65,4 | 65,4 |
 | `p1d2-c1-forts` | 1280 × 720 | LDPC(2016,1008) suite3 | 34,8 [0,5 ; 920,3] m=2 | 42,3 [2,8 ; 448,4] m=10 | 37,7 → 48,5 | 48,5 |
@@ -831,7 +831,7 @@ s'appuient sur la validation.
 
 ## 7. Hypothèses et limites
 
-- **Brouillage — EXIGENCE** : l'équivalence « mot nul » n'est exacte que pour un émetteur qui
+- **Brouillage (EXIGENCE)** : l'équivalence « mot nul » n'est exacte que pour un émetteur qui
   brouille chaque mot par une séquence pseudo-aléatoire connue (§2.1) ; un canal dépendant des
   données (interférences entre cellules, non-linéarités, asymétrie des niveaux) voit alors des
   bits de statistiques PRBS, comme ici. Pour un émetteur SANS brouillage, l'estimation peut être
@@ -916,11 +916,11 @@ le matériel.
    certaines classes doit savoir quels blocs il a.
 4. **Un code par classe pour tous les récepteurs** : le verdict à codes souples choisit le
    meilleur code par résolution ; un émetteur unique devra choisir un code par classe (étage Haar,
-   taille de cellule) valable pour tous ses récepteurs — le compromis reste à mesurer.
+   taille de cellule) valable pour tous ses récepteurs : le compromis reste à mesurer.
 5. **Calibration aveugle des LLR** (pilotes ou décision rétroactive) : le labo les calibre avec
    les bits connus d'autres états (§2.3, §7) ; l'écart n'est pas mesuré.
 
-## 10. Rejeu en 3840 × 2160 : étape A-d1 simulée — le palier de 1 Mio/s est-il à portée ? (SIMULATION du 2026-12-03)
+## 10. Rejeu en 3840 × 2160 : étape A-d1 simulée ; le palier de 1 Mio/s est-il à portée ? (SIMULATION du 2026-12-03)
 
 **Aucun chiffre de ce paragraphe n'est une mesure physique.** Tout vient du canal `typical` de
 `vq-sim` (luminance seule) ; rien ne vient du téléphone. Question : en capture 3840 × 2160, taille
@@ -992,12 +992,12 @@ Débits = blocs corrects × k / 8 / T, CRC non déduit (§7).
 
 | Condition | données | symboles/état (*) | brut affiché | I (val.) | GMI gauss (val.) | RS(255,191) dur, validation [IC cons.] m | choix (sélection) | sélection [IC cons.] m | validation [IC cons.] m | étages sél. → val. | meilleur du jeu de val. |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `bin-c1` | prbs | 4 410 000 | 8 075,0 | 1 117,1 | 1 154,1 | 0,0 [0,0 ; 1 466,2] m=12 | aucun code | 0 | 0 | — | 0,0 |
-| `bin-c2` | prbs | 1 102 500 | 2 018,7 | 1 328,6 | 1 302,9 | 0,0 [0,0 ; 366,4] m=12 | LDPC(16128,8064) suite3 | 1 009,0 [345,5 ; 1 009,0] m=2 | 1 009,0 [514,7 ; 1 009,0] m=4 | — | 1 009,0 |
-| `bin-c4` | prbs | 275 650 | 504,7 | 504,7 | 504,7 | 377,7 [286,1 ; 377,7] m=12 | RS(255,223) dur aucun | 425,7 [251,0 ; 440,2] m=6 | 441,0 [334,1 ; 441,0] m=12 | — | 441,0 |
-| `pam4-c2` | prbs | 1 102 500 | 4 037,5 | 1 317,1 | 848,7 | 0,0 [0,0 ; 467,3] m=21 | aucun code | 0 | 0 | — | 0,0 |
-| `pam4-c4` | prbs | 275 650 | 1 009,5 | 861,7 | 854,6 | 0,0 [0,0 ; 121,7] m=20 | LDPC(2016,1512) suite3 | 756,7 [259,1 ; 756,7] m=2 | 756,6 [485,9 ; 756,6] m=6,9 | — | 756,6 |
-| `pam8-c4` | prbs | 275 650 | 1 514,2 | 1 139,8 | 1 055,5 | 0,0 [0,0 ; 274,8] m=12 | LDPC(2016,1008) aucun | 756,7 [461,4 ; 756,7] m=6 | 753,7 [568,7 ; 756,7] m=12 | — | 754,7 |
+| `bin-c1` | prbs | 4 410 000 | 8 075,0 | 1 117,1 | 1 154,1 | 0,0 [0,0 ; 1 466,2] m=12 | aucun code | 0 | 0 | - | 0,0 |
+| `bin-c2` | prbs | 1 102 500 | 2 018,7 | 1 328,6 | 1 302,9 | 0,0 [0,0 ; 366,4] m=12 | LDPC(16128,8064) suite3 | 1 009,0 [345,5 ; 1 009,0] m=2 | 1 009,0 [514,7 ; 1 009,0] m=4 | - | 1 009,0 |
+| `bin-c4` | prbs | 275 650 | 504,7 | 504,7 | 504,7 | 377,7 [286,1 ; 377,7] m=12 | RS(255,223) dur aucun | 425,7 [251,0 ; 440,2] m=6 | 441,0 [334,1 ; 441,0] m=12 | - | 441,0 |
+| `pam4-c2` | prbs | 1 102 500 | 4 037,5 | 1 317,1 | 848,7 | 0,0 [0,0 ; 467,3] m=21 | aucun code | 0 | 0 | - | 0,0 |
+| `pam4-c4` | prbs | 275 650 | 1 009,5 | 861,7 | 854,6 | 0,0 [0,0 ; 121,7] m=20 | LDPC(2016,1512) suite3 | 756,7 [259,1 ; 756,7] m=2 | 756,6 [485,9 ; 756,6] m=6,9 | - | 756,6 |
+| `pam8-c4` | prbs | 275 650 | 1 514,2 | 1 139,8 | 1 055,5 | 0,0 [0,0 ; 274,8] m=12 | LDPC(2016,1008) aucun | 756,7 [461,4 ; 756,7] m=6 | 753,7 [568,7 ; 756,7] m=12 | - | 754,7 |
 | `p0-c2` | prbs | 1 102 600 | 2 018,9 | 896,8 | 852,2 | 375,8 [133,4 ; 802,4] m=12 | LDPC(16128,5376) etats3 | 672,7 [230,3 ; 672,7] m=2 | 672,7 [343,1 ; 672,7] m=4 | 441,0 → 438,8 | 672,7 |
 | `p1d2-c1` | prbs | 4 410 400 | 8 075,7 | 828,3 | 750,1 | 377,7 [54,5 ; 1 983,9] m=12 | RS(255,223) dur aucun | 441,0 [36,4 ; 3 256,7] m=6 | 441,0 [63,6 ; 2 316,3] m=12 | 441,0 → 441,0 | 441,0 |
 | `p1d2-c1-forts` | prbs | 4 410 400 | 8 075,7 | 1 245,2 | 1 245,6 | 337,6 [44,7 ; 1 933,0] m=12 | LDPC(16128,5376) aucun | 669,4 [160,2 ; 1 704,9] m=6 | 669,4 [237,7 ; 1 428,1] m=12 | 922,4 → 922,4 | 922,4 |
@@ -1006,11 +1006,11 @@ Débits = blocs corrects × k / 8 / T, CRC non déduit (§7).
 | `p1d3-c1-fins` | prbs | 4 409 600 | 8 074,2 | 1 073,7 | 1 069,9 | 372,6 [53,2 ; 1 977,4] m=12 | RS(255,223) eff aucun | 421,9 [33,5 ; 3 236,4] m=6 | 421,4 [58,7 ; 2 291,5] m=12 | 772,1 → 757,4 | 757,5 |
 | `mix248-prop` | prbs | 440 978 | 807,5 | 492,7 | 481,1 | 151,1 [53,8 ; 321,7] m=12 | LDPC(16128,8064) etats3 | 403,6 [138,2 ; 403,6] m=2 | 403,6 [205,9 ; 403,6] m=4 | 376,7 → 376,3 | 403,6 |
 | `mix1248-prop` | prbs | 1 356 584 | 2 484,0 | 550,2 | 528,6 | 114,7 [16,4 ; 607,9] m=12 | LDPC(16128,5376) suite3 | 203,4 [21,4 ; 661,7] m=2 | 206,7 [37,7 ; 578,3] m=4 | 284,6 → 290,1 | 290,1 |
-| `bin-c2-rs` | rs | 1 102 500 | 2 018,7 | 1 329,8 | 1 303,7 | 0,0 [0,0 ; 366,4] m=12 | LDPC(16128,8064) suite3 | 1 009,0 [345,5 ; 1 009,0] m=2 | 1 009,0 [514,7 ; 1 009,0] m=4 | — | 1 009,0 |
-| `bin-c3-rs` | rs | 489 450 | 896,2 | 884,9 | 880,7 | 660,3 [494,1 ; 668,4] m=12 | RS(255,223) dur etats3 | 782,9 [268,0 ; 782,9] m=2 | 587,2 [235,4 ; 747,2] m=4 | — | 771,7 |
-| `bin-c4-rs` | rs | 275 650 | 504,7 | 504,7 | 504,7 | 377,7 [286,1 ; 377,7] m=12 | RS(255,223) dur aucun | 441,0 [268,9 ; 441,0] m=6 | 441,0 [334,1 ; 441,0] m=12 | — | 441,0 |
-| `bin-c8-rs` | rs | 68 900 | 126,2 | 126,2 | 126,2 | 92,3 [69,9 ; 92,3] m=12 | RS(255,223) dur suite3 | 110,0 [37,7 ; 110,0] m=2 | 110,0 [56,1 ; 110,0] m=4 | — | 110,0 |
-| `pam4-c4-rs` | rs | 275 650 | 1 009,5 | 861,6 | 854,4 | 0,0 [0,0 ; 183,2] m=12 | LDPC(2016,1512) suite3 | 756,7 [259,1 ; 756,7] m=2 | 756,5 [385,8 ; 756,7] m=4 | — | 756,7 |
+| `bin-c2-rs` | rs | 1 102 500 | 2 018,7 | 1 329,8 | 1 303,7 | 0,0 [0,0 ; 366,4] m=12 | LDPC(16128,8064) suite3 | 1 009,0 [345,5 ; 1 009,0] m=2 | 1 009,0 [514,7 ; 1 009,0] m=4 | - | 1 009,0 |
+| `bin-c3-rs` | rs | 489 450 | 896,2 | 884,9 | 880,7 | 660,3 [494,1 ; 668,4] m=12 | RS(255,223) dur etats3 | 782,9 [268,0 ; 782,9] m=2 | 587,2 [235,4 ; 747,2] m=4 | - | 771,7 |
+| `bin-c4-rs` | rs | 275 650 | 504,7 | 504,7 | 504,7 | 377,7 [286,1 ; 377,7] m=12 | RS(255,223) dur aucun | 441,0 [268,9 ; 441,0] m=6 | 441,0 [334,1 ; 441,0] m=12 | - | 441,0 |
+| `bin-c8-rs` | rs | 68 900 | 126,2 | 126,2 | 126,2 | 92,3 [69,9 ; 92,3] m=12 | RS(255,223) dur suite3 | 110,0 [37,7 ; 110,0] m=2 | 110,0 [56,1 ; 110,0] m=4 | - | 110,0 |
+| `pam4-c4-rs` | rs | 275 650 | 1 009,5 | 861,6 | 854,4 | 0,0 [0,0 ; 183,2] m=12 | LDPC(2016,1512) suite3 | 756,7 [259,1 ; 756,7] m=2 | 756,5 [385,8 ; 756,7] m=4 | - | 756,7 |
 | `p0-c2-rs` | rs | 1 102 600 | 2 018,9 | 900,5 | 855,1 | 377,7 [134,4 ; 804,2] m=12 | LDPC(16128,5376) etats3 | 672,7 [230,3 ; 672,7] m=2 | 672,7 [343,1 ; 672,7] m=4 | 441,0 → 441,0 | 672,7 |
 | `p1d2-c1-rs` | rs | 4 410 400 | 8 075,7 | 825,0 | 745,5 | 375,7 [63,6 ; 1 767,3] m=15 | RS(255,223) dur aucun | 441,0 [41,5 ; 3 029,3] m=7 | 438,6 [74,2 ; 2 063,4] m=15 | 441,0 → 438,6 | 438,6 |
 | `p1d2-c2-rs` | rs | 1 102 400 | 2 018,6 | 621,8 | 557,2 | 377,0 [180,8 ; 677,6] m=24 | LDPC(2016,1680) aucun | 419,9 [149,4 ; 894,1] m=12 | 419,9 [201,5 ; 754,1] m=24 | 424,8 → 424,8 | 424,8 |
@@ -1021,8 +1021,8 @@ Débits = blocs corrects × k / 8 / T, CRC non déduit (§7).
 | `mix1248-prop-rs` | rs | 1 356 584 | 2 484,0 | 549,4 | 527,6 | 114,7 [16,4 ; 607,9] m=12 | LDPC(2016,672) suite3 | 207,3 [22,2 ; 664,1] m=2 | 207,8 [38,0 ; 579,4] m=4 | 290,1 → 290,1 | 290,1 |
 | `mix248-prop-b-rs` | rs | 440 978 | 807,5 | 485,3 | 481,8 | 151,1 [53,8 ; 321,7] m=12 | LDPC(16128,8064) etat | 265,8 [124,8 ; 320,2] m=5 | 398,7 [302,0 ; 398,7] m=12 | 299,6 → 375,8 | 403,6 |
 
-GMI par classe (validation, bits par symbole ; détail dans `tables4k.md`) : `bin-c1` 0,143 —
-à 0,914 px capteur par cellule, aucun code de la liste (rendement ≥ 1/4) ne décode ; `bin-c2`
+GMI par classe (validation, bits par symbole ; détail dans `tables4k.md`) : `bin-c1` 0,143, si bas
+qu'à 0,914 px capteur par cellule aucun code de la liste (rendement ≥ 1/4) ne décode ; `bin-c2`
 0,645 (BER dur 0,107) ; `pam4-c2` 0,420 en `gauss`, 0,563 en `hist` sur 2 bits (0,28 par bit) ;
 `pam8-c4` 2,091 en `gauss`, 2,212 en `hist` sur 3 bits ; `p1d2-c1-forts` B 0,957, E1 0,450, E2
 0,013 ; `p1d3-c1-fins` B 0,973, E1 0,987, E2 0,332, E3 0,012. En débit, la GMI `hist` vaut sur le jeu de validation
@@ -1087,7 +1087,7 @@ C'est pourquoi la ligne `pam8-c4` est confirmée sur le 3e jeu ci-dessous.
 
 Sur la validation, `bin-c2` décode aussi LDPC(16128,9216) (4/7) `etat` à 815/816 (1 146,1
 [867,1 ; 1 147,5], m = 12) et `pam8-c4` décroche au-delà de 11/16 (5/7 : 20 à 212 blocs corrects
-sur 612 selon l'entrelacement) — lectures faites sur la validation, citées pour la forme de la
+sur 612 selon l'entrelacement) : lectures faites sur la validation, citées pour la forme de la
 courbe seulement.
 Le CRC de 32 bits par bloc qu'exige le transport (§9) retire 0,3 % (CALCUL : 1 170,3 et
 1 032,4 Kio/s).
@@ -1132,8 +1132,8 @@ rendements intermédiaires, le palier est franchi en ponctuel seulement, jamais 
 
 | Palier | ponctuel, liste par défaut (`gauss`) | borne basse, liste par défaut | avec `hist` (`pam8-c4`) | rendements intermédiaires (exploratoire) |
 |---|---|---|---|---|
-| 100 Kio/s | 26 conditions (toutes sauf `bin-c1`, `pam4-c2`) | 17 : `bin-c2`, `bin-c4`, `pam4-c4`, `pam8-c4`, `p0-c2`, `p1d2-c1-forts`, `p1d2-c2`, `mix248-prop`, et les codées `bin-c2-rs`, `bin-c3-rs`, `bin-c4-rs`, `pam4-c4-rs`, `p0-c2-rs`, `p1d2-c2-rs`, `mix248-prop-rs`, `mix248-equi-rs`, `mix248-prop-b-rs` | — | — |
-| 500 Kio/s | 9 : `bin-c2`, `bin-c2-rs` (1 009,0), `pam4-c4` (756,6), `pam4-c4-rs`, `pam8-c4` (753,7), `p0-c2`, `p0-c2-rs` (672,7), `p1d2-c1-forts` (669,4), `bin-c3-rs` (587,2) ; par étage, sans intervalle : `p1d2-c1-forts` 922,4, `p1d3-c1-fins` 757,4, `p1d3-c1-fins-rs` 753,0 | **3** : `pam8-c4` (568,7), `bin-c2` et `bin-c2-rs` (514,7) | `pam8-c4` 1 004,1, borne basse 760,6 | — |
+| 100 Kio/s | 26 conditions (toutes sauf `bin-c1`, `pam4-c2`) | 17 : `bin-c2`, `bin-c4`, `pam4-c4`, `pam8-c4`, `p0-c2`, `p1d2-c1-forts`, `p1d2-c2`, `mix248-prop`, et les codées `bin-c2-rs`, `bin-c3-rs`, `bin-c4-rs`, `pam4-c4-rs`, `p0-c2-rs`, `p1d2-c2-rs`, `mix248-prop-rs`, `mix248-equi-rs`, `mix248-prop-b-rs` | - | - |
+| 500 Kio/s | 9 : `bin-c2`, `bin-c2-rs` (1 009,0), `pam4-c4` (756,6), `pam4-c4-rs`, `pam8-c4` (753,7), `p0-c2`, `p0-c2-rs` (672,7), `p1d2-c1-forts` (669,4), `bin-c3-rs` (587,2) ; par étage, sans intervalle : `p1d2-c1-forts` 922,4, `p1d3-c1-fins` 757,4, `p1d3-c1-fins-rs` 753,0 | **3** : `pam8-c4` (568,7), `bin-c2` et `bin-c2-rs` (514,7) | `pam8-c4` 1 004,1, borne basse 760,6 | - |
 | 1 024 Kio/s | **aucune** (la plus proche : `bin-c2` 1 009,0, puis `pam8-c4` en `hist` 1 004,1) | aucune | aucune (1 004,1) | `bin-c2` 1 174,3 et `pam8-c4` 1 035,4 en ponctuel ; **aucune** par la borne basse (597,6 et 784,4) |
 
 Information au-dessus de 1 024 Kio/s sur le jeu de validation : `bin-c1` (1 117,1), `bin-c2`
@@ -1145,7 +1145,7 @@ Combien d'états pour établir le palier (CALCUL, modèle « tout ou rien » : b
 observée) : `bin-c2` à 7/12 `etats3` (plafond 1 177,1) demande **au moins 26 grappes, soit 78
 états, si aucun bloc n'échoue** (12 états ici, 4 grappes) ; **31 grappes (93 états) avec 1 %
 d'échecs** comme sur le 3e jeu, 36 grappes (108 états) avec 2 %. En `etat` (m = nombre d'états, et
-non de grappes ; plafond ≈ 1 171), il faudrait 27 états sans échec et 32 avec 1 % d'échecs — mais
+non de grappes ; plafond ≈ 1 171), il faudrait 27 états sans échec et 32 avec 1 % d'échecs, mais
 `etat` n'est pas le choix fait sur la sélection (lecture citée pour la forme seulement).
 `pam8-c4` à 11/16 (plafond 1 035,4) demande **346 états sans aucun échec** ; avec 1 % d'échecs, son
 ponctuel (≈ 1 025) touche le palier et le nombre d'états requis devient sans objet : il ne pourra
@@ -1188,10 +1188,10 @@ rappellent, **pour mémoire seulement**, le §6.5 (autre écran : 1920 × 1080 �
 | `bin-c2` | 1 009,0 [514,7 ; 1 009,0] m=4 | **0,0** [0,0 ; 122,2] m=12 | 0 (aucun code) | 1 328,6 / 536,9 / 99,4 | 567,8 / 0 |
 | `bin-c4` | 441,0 [334,1 ; 441,0] m=12 | 420,4 [214,5 ; 420,4] m=4 | 0 (aucun code) | 504,7 / 492,5 / 132,6 | 148,1 / 91,1 |
 | `pam4-c2` | 0 (aucun code) | 0 (aucun code) | 0 (aucun code) | 1 317,1 / 520,6 / 83,3 | 340,7 / 0 |
-| `pam4-c2` `hist` | 17,7 [0,5 ; 379,9] m=7 | 0 (aucun code) | 0 (aucun code) | — | — |
+| `pam4-c2` `hist` | 17,7 [0,5 ; 379,9] m=7 | 0 (aucun code) | 0 (aucun code) | - | - |
 | `pam4-c4` | 756,6 [485,9 ; 756,6] m=6,9 | 336,2 [215,9 ; 336,3] m=6,9 | 0 (aucun code) | 861,7 / 569,6 / 128,0 | 284,0 / 61,1 |
 | `pam8-c4` | 753,7 [568,7 ; 756,7] m=12 | **0,0** [0,0 ; 91,8] m=12 | 0 (aucun code) | 1 139,8 / 596,6 / 121,1 | 418,4 / 0 |
-| `pam8-c4` `hist` | 1 004,1 [760,6 ; 1 004,1] m=12 | 367,3 [271,9 ; 375,9] m=12 | 0 (aucun code) | — | — |
+| `pam8-c4` `hist` | 1 004,1 [760,6 ; 1 004,1] m=12 | 367,3 [271,9 ; 375,9] m=12 | 0 (aucun code) | - | - |
 | `p0-c2` | 672,7 [343,1 ; 672,7] m=4 (étages 438,8) | 372,8 [131,9 ; 798,1] m=12 (étages 372,8) | 0 (aucun code) | 896,8 / 486,0 / 107,4 | 340,8 / 60,0 |
 | `p1d2-c1` | 441,0 [63,6 ; 2 316,3] m=12 (étages 441,0) | 345,1 [46,5 ; 1 942,7] m=12 (étages 376,5) | 0 (aucun code) | 828,3 / 463,1 / 115,6 | 163,4 / 52,5 |
 | `p1d2-c1-forts` | 669,4 [237,7 ; 1 428,1] m=12 (étages 922,4) | 253,4 [14,7 ; 2 221,8] m=4 (étages 251,6) | 0 (aucun code) | 1 245,2 / 537,3 / 88,8 | 435,8 / 42,3 |
@@ -1250,7 +1250,7 @@ capture, telle que le simulateur la modélise) :
 
 ### 10.6 Limites (à lire avant tout usage des chiffres du §10)
 
-- **Simulateur** : `vq-sim` ne reproduit pas l'optique du téléphone — netteté réelle (flou modélisé
+- **Simulateur** : `vq-sim` ne reproduit pas l'optique du téléphone ; netteté réelle (flou modélisé
   par 1 px capteur), mosaïque de Bayer et dématriçage, accentuation et débruitage du traitement
   d'image, moiré entre la grille des pixels de l'écran et celle du capteur, bruit réel, obturateur
   et compression. À 0,914 px capteur par px écran, une cellule de 2 px couvre 1,83 px capteur :
@@ -1271,7 +1271,7 @@ capture, telle que le simulateur la modélise) :
 - **Calibration des LLR** avec les bits connus des états de parité opposée (§2.3, §7) ; avec 6
   états, chaque moitié n'en a que 3. Brouillage par mot et CRC exigés (§9).
 - **Coût de décodage** (INDICATIF, PC partagé, jusqu'à trois `vqlab` simultanés) : débit mesuré
-  par fil pendant le décodage de la validation — `bin-c2` LDPC(16128,8064) `suite3` 1,49 à
+  par fil pendant le décodage de la validation ; `bin-c2` LDPC(16128,8064) `suite3` 1,49 à
   2,29 Mbit/s codés par fil (6 à 7 itérations), soit 8 à 12 fils pour les 16,54 Mbit/s codés de
   `bin-c2` (CALCUL, arrondi à l'entier supérieur : 16,54 / 2,29 = 7,2 ; 16,54 / 1,49 = 11,1) ;
   LDPC(16128,9408) `etats3` 0,57 Mbit/s par fil (20 itérations), 29 fils (28,95) ;
@@ -1281,7 +1281,7 @@ capture, telle que le simulateur la modélise) :
 - **Mémoire et durée** : `--batch 3` (sélection) et `--batch 2` (validation) ; magasin de 610 Mio
   au plus ; ≈ 21 à 41 min par passage complet de 14 conditions sur ce PC partagé (§10.1).
 
-### 10.7 Ce qui pourrait franchir 1 024 Kio/s — HYPOTHÈSES à tester, pas des résultats
+### 10.7 Ce qui pourrait franchir 1 024 Kio/s : HYPOTHÈSES à tester, pas des résultats
 
 Avec la liste de codes par défaut, aucune condition de la campagne n'atteint 1 024 Kio/s, même en
 estimation ponctuelle ; les plus proches sont `bin-c2` (1 009,0) et `pam8-c4` en `hist`
@@ -1293,7 +1293,7 @@ et la densité de cellules (CALCUL sur les chiffres du §10.2) :
    rendement 7/12 décode 818 blocs sur 820 en validation (1 174,3 Kio/s ponctuel) et 1 285 sur
    1 298 sur le 3e jeu (1 165,1), mais seulement avec permutation entre états (`etat`, `etats3` ;
    17 à 20 % d'échecs sans, §10.3). Pour l'établir, au moins 78 états de `bin-c2` en 3840 × 2160 si
-   aucun bloc n'échoue, ≈ 93 avec 1 % d'échecs (§10.4) — soit ≈ 5,2 à 6,2 s d'affichage, possible
+   aucun bloc n'échoue, ≈ 93 avec 1 % d'échecs (§10.4) : soit ≈ 5,2 à 6,2 s d'affichage, possible
    dans une seule rafale de 386 images si la campagne y consacre l'essentiel du tour.
 2. **PAM-8 4 px en LLR `hist` à 11/16** : 1 035,4 ponctuel (1 030,4 sur le 3e jeu, 609 blocs
    sur 612), mais plafond trop proche du palier pour être établi (346 états sans aucun échec ;
@@ -1305,8 +1305,8 @@ et la densité de cellules (CALCUL sur les chiffres du §10.2) :
    et 0,28 à 2 px).
 3. **P1 D2 1 px « forts » codé par étage avec des rendements intermédiaires** : GMI par étage
    B 483,2 + E1 680,7 + E2 81,7 = 1 245,6 Kio/s ; la somme d'étages actuelle (922,4) en prend
-   74 %. Il faudrait ≈ 82 % : par exemple B à 7/8 (441,6) et E1 à ≥ 0,385 bit par bit (GMI 0,450)
-   — non essayé (rendements par étage 7/8 et 3/8 : NOT RUN), et sans intervalle par étage.
+   74 %. Il faudrait ≈ 82 % : par exemple B à 7/8 (441,6) et E1 à ≥ 0,385 bit par bit (GMI 0,450),
+   non essayé (rendements par étage 7/8 et 3/8 : NOT RUN), et sans intervalle par étage.
 4. **Cellules plus petites** : non. `bin-c1` (0,914 px capteur par cellule) garde 0,143 bit par
    cellule, sous le plus bas rendement de la liste, et `cell_px` est entier (rien entre 1 et 2 px
    sans changer le code). **Cadence d'états** : 15 états/s ici ; une tenue 6 (20 états/s) donnerait

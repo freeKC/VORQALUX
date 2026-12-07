@@ -2,8 +2,8 @@
 //!
 //! Le démodulateur ne lit jamais directement les constantes de [`crate::profile`] : il ne
 //! connaît qu'un [`RxProfile`], construit ici pour P0 par [`RxProfile::p0`]. Un futur profil
-//! (P0-S, P1-Turbo, profils denses) fournira son propre `RxProfile` — canvas, marqueurs,
-//! étalons, tuiles, anneau, positions intérieures, pilotes, niveaux — sans toucher à la
+//! (P0-S, P1-Turbo, profils denses) fournira son propre `RxProfile` (canvas, marqueurs,
+//! étalons, tuiles, anneau, positions intérieures, pilotes, niveaux) sans toucher à la
 //! détection, à l'homographie, à la calibration ni à la décision.
 //!
 //! Toutes les coordonnées continues sont en **sous-cellules du canvas** (repère de

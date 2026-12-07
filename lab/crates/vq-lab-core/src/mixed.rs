@@ -16,7 +16,7 @@
 //! `{"cells": [2, 4, 8], "shares": [0.3, 0.3, 0.4]}` : côté des cellules de chaque classe, en
 //! cellules de grille (`cell_px` pixels écran), strictement croissant, chacun divisant le plus
 //! grand ; part de la surface de données (granules non pilotes) de chaque classe, ≥ 0,001, de
-//! somme 1 à 10⁻⁶ près. Le granule de la grille — donc la taille des pilotes — est la plus grande
+//! somme 1 à 10⁻⁶ près. Le granule de la grille (donc la taille des pilotes) est la plus grande
 //! cellule `G` (≤ 16 cellules de grille). Deux à cinq classes. Binaire seulement (`levels` = 2,
 //! luma).
 //!
@@ -41,7 +41,7 @@
 //!
 //! Valeur d'une cellule de côté `c` : moyenne des valeurs caméra de ses cellules de grille
 //! centrales (la cellule centrale si `c` est impair, les 2 × 2 centrales si `c` est pair),
-//! toutes observées — sinon symbole non observé (effacement en mode codé) ; décision au centroïde
+//! toutes observées : sinon symbole non observé (effacement en mode codé) ; décision au centroïde
 //! le plus proche des pilotes égalisés au centre de la cellule (comme `binary`) ; sortie souple
 //! `indice continu − ½` (signe = décision, ±½ nominal : `gain` = transfert de contraste à
 //! l'échelle de la classe, relatif aux pilotes). Les décodeurs `binary_mix_sK` ne décodent que
@@ -306,7 +306,7 @@ impl MixedBinary {
 
     /// Décodeur `binary_mix_dd` (rejeu seulement, MODULATIONS.md §6.1 « Seuil ») : mêmes valeurs
     /// que `binary_mix`, puis seuil de chaque classe réajusté sur les valeurs souples de l'état
-    /// (k-moyennes 1D à deux classes, [`crate::modulation::lloyd_thresholds`]) — pendant, pour le
+    /// (k-moyennes 1D à deux classes, [`crate::modulation::lloyd_thresholds`]) : pendant, pour le
     /// témoin, de `binary_dd` et du seuil de B de Haar. Il chiffre ce que coûte au témoin de
     /// décider ses petites cellules aux centroïdes de pilotes de 8 px.
     pub fn data_driven() -> MixedBinary {

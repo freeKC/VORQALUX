@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lot « résonance » — signature temporelle des pertes dans les traces réelles de l'essai 2.
+"""Lot « résonance » - signature temporelle des pertes dans les traces réelles de l'essai 2.
 
 Entrées (MESURÉ) : docs/reports/data/m3_essai2_trace_avant_arret.jsonl et
 m3_essai2_trace_apres_reprise.jsonl (une ligne par seconde et par voie, compteurs CUMULÉS).
@@ -112,7 +112,7 @@ def main():
 
     smax_nominal = max_symbols_per_s(120.0)
     smax_mean = max_symbols_per_s(DISPLAY_HZ_MEAN)
-    say("# Signature temporelle des pertes — essai 2 (MESURÉ, traces à 1 ligne/s)")
+    say("# Signature temporelle des pertes - essai 2 (MESURÉ, traces à 1 ligne/s)")
     say()
     say(f"Maximum de symboles complets/s (CALCULÉ) : {smax_nominal:.2f} à 120 Hz nominal, "
         f"{smax_mean:.2f} à {DISPLAY_HZ_MEAN:.2f} Hz (moyenne mesurée par l'émetteur).")
@@ -139,7 +139,7 @@ def main():
                        str(r["verified"]), str(r["tiles_last_frame"])]
             csv_rows.append(",".join(fields))
 
-        say(f"## {tag} — {name}")
+        say(f"## {tag} - {name}")
         say()
         # Cadence caméra sur toute la trace (images traitées / durée), MESURÉ.
         # Fenêtre : de la première à la dernière seconde à cadence pleine (≥ 25 images), hors

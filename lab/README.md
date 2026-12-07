@@ -76,7 +76,7 @@ vqlab codes-bench --out bench/ --seed 2                      # banc SYNTHÉTIQUE
 Séance 1 (PLAN_EXPERIENCES.md, PROCEDURE.md) : `tools/lab-run.sh --step <étape> [--rep N]
 [--codes] [--simulate] [--offload | --drop-raw]` enchaîne une étape (capture ou simulation,
 analyse, rejeux réduits, codes, critères de validité, puis, avec `--offload`, déchargement vérifié
-du brut vers la machine de calcul — mode B, défaut de la séance ; `--drop-raw` = mode A, brut
+du brut vers la machine de calcul : mode B, défaut de la séance ; `--drop-raw` = mode A, brut
 détruit, sur décision explicite ; répétition N ≥ 2 d'une étape multi-récepteurs : variante à
 graine distincte `campaigns/seance1/repetitions/`) ; `python -I -X utf8
 tools/seance1/multirecepteurs.py <séance>` rend les verdicts multi-récepteurs de MODULATIONS.md
@@ -98,7 +98,7 @@ complet : rapatrié ; partiel : code 26, `--discard` ou `--accept-partial` ; abs
 close) ; une étape abandonnée (`--discard`) n'est plus jamais reprise.
 
 Machine de calcul (mode B, PROCEDURE.md §0, §4, §7, §9 ; destination dans `session.env` ou
-l'environnement : `OFFLOAD_SSH`, `OFFLOAD_DIR`, `OFFLOAD_LAB`, `OFFLOAD_TOOLCHAIN`… — aucune
+l'environnement : `OFFLOAD_SSH`, `OFFLOAD_DIR`, `OFFLOAD_LAB`, `OFFLOAD_TOOLCHAIN`… ; aucune
 valeur privée dans le dépôt) :
 
 ```sh
@@ -197,7 +197,7 @@ compilations : mesures dispersées de ±50 % d'un passage à l'autre ; médianes
 
 Lecture : la composition seule (≈ 10 ms) tient 60 états/s ; les cas extrêmes (1 px en couleur ou
 codé) exigent que l'émetteur prépare les plans de cellules d'avance (`cell_plane_into` sur des
-fils de travail) — le rendu étant déterministe, la campagne peut aussi être pré-rendue.
+fils de travail) : le rendu étant déterministe, la campagne peut aussi être pré-rendue.
 
 ## Limites connues
 

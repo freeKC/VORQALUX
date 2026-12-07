@@ -165,7 +165,7 @@ class MultirecepteursTest(unittest.TestCase):
         self.assertEqual(v[0], "P1 sert mieux plusieurs résolutions que le multiplexage")
 
     def test_structural_zero_is_not_significant_with_six_states(self):
-        # Défaut de la relecture : 0/3240 sur 6 états (« 0,0 [0,0 ; 1,8] ») — l'intervalle de Kish
+        # Défaut de la relecture : 0/3240 sur 6 états (« 0,0 [0,0 ; 1,8] »), l'intervalle de Kish
         # retombait sur les blocs ; par états, la borne haute de P1 à 0 bloc est 0,39 × débit brut.
         table = {"÷1": {"p1d2-c2-rs": 800, "mix248-prop-rs": 300, "mix248-equi-rs": 300},
                  "÷3": {"p1d2-c2-rs": 0, "mix248-prop-rs": 500, "mix248-equi-rs": 500}}
@@ -296,7 +296,7 @@ class MultirecepteursTest(unittest.TestCase):
         self.assertEqual(MR.main([s, "--out", out]), 0)
         text, _ = verdicts(out)
         first = text.splitlines()[0]
-        self.assertTrue(first.endswith("— MIXTE"), first)
+        self.assertTrue(first.endswith("- MIXTE"), first)
         self.assertIn("÷1 (3840×2160) : direct (A-d1), SIMULATION", text)
         self.assertIn("÷2 (1920×1080) : direct (A-d3), mesure physique", text)
 
@@ -390,7 +390,7 @@ class MultirecepteursTest(unittest.TestCase):
                  "÷4": {"p1d2-c2-rs": 0, "mix248-prop-rs": 30, "mix248-equi-rs": 0}}
         text, v = self.run_points(table, m=24, disp=2400)
         self.assertEqual(v[0], "non tranché")
-        self.assertIn("Verdict : **non tranché** — contre `mix248-prop-rs` : P1 significativement devant en ÷1, "
+        self.assertIn("Verdict : **non tranché** - contre `mix248-prop-rs` : P1 significativement devant en ÷1, "
                       "puissance insuffisante en ÷4", text)
         self.assertIn("domination de `mix248-prop-rs` par `p1d2-c2-rs` NON ÉTABLIE", text)
         prudent = [ln for ln in text.splitlines() if ln.startswith("**Frontière prudente**")][0]

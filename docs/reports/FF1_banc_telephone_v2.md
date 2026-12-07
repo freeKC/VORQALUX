@@ -63,13 +63,13 @@ compilation) : un `--no-build` sur un répertoire cible compilé depuis un autre
 
 | Étape | Mesure | Réglages |
 |---|---|---|
-| info | classes de cœurs, fréquences, mémoire | — |
+| info | classes de cœurs, fréquences, mémoire | - |
 | realtime x1, x1_d6, x1_f3 (15 s) | tenue à ×1, à froid, sans l'option (comme le matin) | 2 fronts ; allocation D6 ; 3 fronts |
 | realtime x1_f3_egal, x1_f4_egal (15 s) | **tenue à ×1 avec l'égaliseur**, occupation du fil d'étalonnage | 3 et 4 fronts |
 | stages c0, c1, c2 | coût par étage d'un fil épinglé, sans et avec l'option ; dont égaliseur | `les-deux` (4 réglages) |
 | stages c3 (classe la plus rapide) | idem, plus les variantes moins chères | `les-deux,oui:f32,oui:k2` (8 réglages) |
-| ldpc par classe, ingest c0 et c3 | comme le matin | — |
-| comparaison au PC | décodage de chaque réglage ; **identité au bit des réglages `_egal`** ; empreintes LDPC | — |
+| ldpc par classe, ingest c0 et c3 | comme le matin | - |
+| comparaison au PC | décodage de chaque réglage ; **identité au bit des réglages `_egal`** ; empreintes LDPC | - |
 
 Le résumé (`resume.txt`) donne pour chaque passe realtime l'état de l'option, l'étalonnage p50 /
 p95 et l'occupation du fil `vq-ff1-etalonnage`, et pour chaque réglage de `stages` la part
@@ -208,7 +208,7 @@ le piège : le banc continuerait sur le téléphone et son dossier y resterait.
 |---|---|---|
 | 0 | `tools/ff1_bench_phone.sh verifier --neighbor-eq` (sans téléphone ; attendu : code 0) | aucune |
 | 1 | `tools/ff1_bench_phone.sh run --neighbor-eq --out D:/dev/VORQALUX/work/ff1/banc_v2/mesures/run_egal` (arrière-plan) | ≈ 4 min 25 s (contrôles 3 s, envoi 7 s, info 2 s, 5 realtime ≈ 83 s, stages ≈ 134 s : c0 ≈ 62, c1 et c2 ≈ 22 chacune, c3 ≈ 28, ldpc 16 s, ingest 6 s, rapatriement et nettoyage ≈ 10 s) ; jusqu'à ≈ 5 min 35 s si le bridage double le front pendant `stages` ; borne : délai global 420 s + une étape (≤ 180 s) + ≈ 20 s ≈ 10 min 20 s |
-| 2 | pause, téléphone au repos, jusqu'à l'état thermique 0 (≈ 10 min ; le relevé « avant » de l'étape 3 le dira) | — |
+| 2 | pause, téléphone au repos, jusqu'à l'état thermique 0 (≈ 10 min ; le relevé « avant » de l'étape 3 le dira) | - |
 | 3 | `tools/ff1_bench_phone.sh soutenu --out D:/dev/VORQALUX/work/ff1/banc_v2/mesures/soutenu_usb` (arrière-plan) | 23 min 53 s annoncées (16 × 62 s + 18 × 22 s + 45 s) ; jusqu'à 24 min 48 s si le rapatriement en un appel échoue (reprise fichier par fichier) ; borne de l'attente : annonce + 5 min |
 | 4 (facultatif) | pause comme en 2, puis `tools/ff1_bench_phone.sh soutenu --detache --plan 4:4,4e:4 --balayage aucun --out D:/dev/VORQALUX/work/ff1/banc_v2/mesures/soutenu_batterie` (code 10 attendu) ; débrancher, garder l'écran allumé pendant le plan (8 × 62 s = 8 min 16 s, heure de fin annoncée dans la sortie), rebrancher | ≈ 20 s au lancement (contrôles, envoi 7 s, attente 3 s) |
 | 5 (après 4) | `tools/ff1_bench_phone.sh rapatrier --out D:/dev/VORQALUX/work/ff1/banc_v2/mesures/soutenu_batterie` | ≈ 30 s si le plan est fini (interrogation, un rapatriement, nettoyage, tableau) ; sinon attente de la fin, au plus fin annoncée + 10 min |

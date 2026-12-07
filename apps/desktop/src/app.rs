@@ -201,7 +201,7 @@ impl App {
             )));
         };
         let attrs = Window::default_attributes()
-            .with_title("VORQALUX — diffusion")
+            .with_title("VORQALUX - diffusion")
             .with_decorations(false)
             .with_resizable(false)
             .with_position(monitor.position())
@@ -339,7 +339,7 @@ impl App {
             }
         }
         let attrs = Window::default_attributes()
-            .with_title("VORQALUX — diffusion FF1")
+            .with_title("VORQALUX - diffusion FF1")
             .with_decorations(false)
             .with_resizable(false)
             .with_position(monitor.position())
@@ -625,7 +625,7 @@ impl ApplicationHandler<UserEvent> for App {
             Mode::Gui(initial) => {
                 self.mode = Mode::Gui(None);
                 let attrs = Window::default_attributes()
-                    .with_title("VORQALUX — émetteur")
+                    .with_title("VORQALUX - émetteur")
                     .with_inner_size(winit::dpi::LogicalSize::new(980.0, 820.0));
                 let window = match event_loop.create_window(attrs) {
                     Ok(w) => Arc::new(w),

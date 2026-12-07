@@ -1,6 +1,6 @@
-# ADR 0012 — Profil rapide FF1 : binaire dense 2 px, LDPC souple aligné sur les symboles RaptorQ, transport P0 inchangé
+# ADR 0012 : Profil rapide FF1 (binaire dense 2 px, LDPC souple aligné sur les symboles RaptorQ, transport P0 inchangé)
 
-Date : 2026-12-03 — Statut : accepté comme cadre de réalisation du profil rapide. Rien n'est
+Date : 2026-12-03 ; Statut : accepté comme cadre de réalisation du profil rapide. Rien n'est
 implémenté (à la rédaction ; depuis, le même jour : lots L1 et L3, lot des hauts rendements et lot
 L4, voir les sections finales « Précisions du lot L3 », « Décisions après le lot des hauts
 rendements » et « Précisions du lot L4 » ; le 2026-12-04 : lots L5 et L6 et leur intégration,
@@ -33,7 +33,7 @@ condition, écran interne 3200 × 2000 (115,8 Hz mesurés), Galaxy S24+ posé à
   |---|---|---|---|
   | LDPC(16128, 5376), 1/3 | 408, 5,49 | 407, 5,96 | 649,1 [395,7] et 649,7 [395,1] |
   | LDPC(16128, 8064), 1/2 | 396, 16,4 | 345, 18,9 | 945,0 [559,9] et 826,1 [437,4] |
-  | LDPC(16128, 8064), 1/2, **sans** entrelacement | 251 | 295 | — |
+  | LDPC(16128, 8064), 1/2, **sans** entrelacement | 251 | 295 | - |
   | LDPC(16128, 10752), 2/3 | 0 | 0 | 0 |
 
   Binaire 3 px (`bin-c3-rs`, 180 blocs) : 1/2 décode 180 / 180 (3,28 itérations), 2/3 décode
@@ -97,7 +97,7 @@ condition, écran interne 3200 × 2000 (115,8 Hz mesurés), Galaxy S24+ posé à
 | Rapatriement ≈ 14 Mio/s, ≈ 39 Go libres sur D: | 4,5 Mio/s mesurés sur le jeu complet ; 35 Go libres (relevé du 2026-12-03) | `A-d1-complet/check.txt` |
 | 500 Kio/s « avec marge, base mesurée » | Ponctuel seulement ; borne basse 395,7 | `codes.csv` |
 | « 1,6 million de cellules par état » | 1 120 000 cellules de 2 px dont 17 500 pilotes, soit 1 102 500 de données (`symbols_per_state` de `gmi.csv`) ; 1 282 050 avec M = 12 | CALCUL |
-| Bit « mire » pris sur un bit libre de l'octet [3] (proposition 2) | L'octet [3] y est entièrement occupé | — |
+| Bit « mire » pris sur un bit libre de l'octet [3] (proposition 2) | L'octet [3] y est entièrement occupé | - |
 | Le seul moyen d'éviter le conteneur de 263 octets serait un T variable | Ajuster n pour que la charge vaille m × 256 + en-tête garde T = 256 et vq-rx | `crates/softfec/src/code.rs` l. 109 |
 | STATUS.md : « un cœur suffit pour 1 Mio/s au rendement 1/2 » | Vrai seulement loin du seuil ; au seuil, `bloc_lot16` donne 14,86 < 16,8 Mbit/s requis, et moins encore avec des lots à 50 itérations | ci-dessus |
 
@@ -156,7 +156,7 @@ Désaccords tranchés :
 Chaque décision sépare ce qui est **DÉCIDÉ** maintenant, les **PARAMÈTRES** (et la mesure qui les
 fixera) et ce qui est **REPORTÉ**.
 
-#### D1 — Trame affichée FF1
+#### D1 : Trame affichée FF1
 
 DÉCIDÉ :
 - Géométrie lab-frame v2 (`FORMAT.md` §3) rendue à la résolution exacte de l'écran L × H :
@@ -198,7 +198,7 @@ PARAMÈTRES :
 
 REPORTÉ : suppression des rampes ; autre dictionnaire de marqueurs ; bandeau plus long.
 
-#### D2 — Temps
+#### D2 : Temps
 
 DÉCIDÉ :
 - 15 états/s nominaux (tenue 8 à 120 Hz). L'écran mesuré à 115,8 Hz donne **14,475 états/s** :
@@ -230,7 +230,7 @@ PARAMÈTRES :
 
 REPORTÉ : synchronisation de phase caméra / écran ; plus de 20 états/s.
 
-#### D3 — Valeurs souples, brouillage, entrelacement
+#### D3 : Valeurs souples, brouillage, entrelacement
 
 DÉCIDÉ :
 - Valeur souple : égaliseur local du labo (affine sur les pilotes de 3 × 3 tuiles, `FORMAT.md`
@@ -264,7 +264,7 @@ Critère : GMI aveugle ≥ 0,97 × GMI histogramme à bits connus.
 REPORTÉ : contexte des voisins (mesuré en L1 à titre exploratoire seulement) ; entrelacement entre
 états (seuls « aucun » et « etat » ont été mesurés physiquement).
 
-#### D4 — Code
+#### D4 : Code
 
 DÉCIDÉ :
 - `vq-softfec` `BlockCodec`, décodeur `IntMinSum`, lots de 16, 50 itérations au plus, CRC32C par
@@ -303,7 +303,7 @@ PARAMÈTRES :
 REPORTÉ : messages internes `i16` (plancher du décodeur entier, ADR 0011) ; QC-LDPC ;
 réalimentation des voies convergées d'un lot (nécessaire au réglage R, lot L9).
 
-#### D5 — Paquets et transport
+#### D5 : Paquets et transport
 
 DÉCIDÉ :
 - Charge d'un bloc : en-tête de 8 octets `[0]` type (0 données, 1 manifeste et données,
@@ -361,7 +361,7 @@ au réglage S ; 115 s au réglage R avec ε = 6,8 %.
 REPORTÉ : T variable ; réparation inter-chunks ; redondance incrémentale (parité supplémentaire
 émise plus tard) contre l'effet de falaise d'un rendement fixe.
 
-#### D6 — Récepteur temps réel sur le téléphone
+#### D6 : Récepteur temps réel sur le téléphone
 
 DÉCIDÉ :
 - Camera2 YUV 3840 × 2160 à 30 i/s, plan Y seul passé sans copie (ByteBuffer direct et
@@ -388,7 +388,7 @@ de fils par étage et affinité par classe de cœur ; plafond d'itérations ; ta
 REPORTÉ : 4080 × 3060 dans l'application produit (absent de `CaptureModes.TARGET_SIZES`,
 `CaptureModes.kt` l. 35) tant que la séance A ne l'a pas justifié.
 
-#### D7 — Chemin vers les paliers
+#### D7 : Chemin vers les paliers
 
 Voir le tableau « Débits visés ». DÉCIDÉ : **le réglage S (2 px, M = 20, 1/3, 3840 × 2160,
 tenue 8) est le réglage par défaut et vise 500 Kio/s avec marge** (remplacé le 2026-12-03 : défaut
@@ -399,7 +399,7 @@ le réglage R (1/2) n'est proposé que si la séance A montre ≤ 3 % de blocs p
 4080 × 3060 cadrée en largeur. PARAMÈTRE : le choix, après la séance A (tenue 6, 4080 × 3060)
 et la séance B (M = 12).
 
-#### D8 — Validation sans nouvelle séance
+#### D8 : Validation sans nouvelle séance
 
 DÉCIDÉ :
 - **Dès maintenant, par rejeu de A-d1**
@@ -419,12 +419,12 @@ DÉCIDÉ :
 - **Exige un transfert physique complet (séance C)** : temps réel, chaleur, abandons, ingestion
   `vq-rx` au rythme requis, débit soutenu sur 100 Mio, coupure et reprise.
 
-#### D9 — Lots
+#### D9 : Lots
 
 Voir « Lots de réalisation ». Le risque principal (étalonnage aveugle) est levé en premier, sur
 A-d1, avant toute construction.
 
-#### D10 — Ce que FF1 ne fait pas
+#### D10 : Ce que FF1 ne fait pas
 
 - Ondelettes (Haar P1) : étages à 1 px perdus, aucun avantage observé.
 - Multi-récepteurs à plusieurs résolutions : en SIMULATION, `bin-c2` tombe à 0 en 2560 × 1440
@@ -473,14 +473,14 @@ non couvertes par ε. À 14,0 états/s effectifs (bas de la plage mesurée), ret
 | R+ | M = 12, 1/2 | 307 | 1 111,0 | 1 038 (ε = 6,8 %) | ESPÉRÉ : M = 12 jamais filmé, ≤ 3 % de pertes requis |
 | R++ | M = 12, 4/7 | 349 | 1 262,9 | 1 146 (ε = 10 %) | ESPÉRÉ : 4/7 jamais rejoué sur capture réelle (SIMULATION : LDPC(16128, 9216) 815 / 816, `CODES.md` §10.3) |
 | R-t6 | M = 20, 1/2, tenue 6 (19,3 états/s) | 263 | 1 269 | 1 186 (ε = 6,8 %) | ESPÉRÉ : tenue 6 jamais mesurée |
-| Piste | 4080 × 3060 cadré en largeur, rendement > 1/2 | — | — | — | HYPOTHÈSE : ≈ 1,2 px capteur par px écran ; information par cellule inconnue à ce point (MESURÉ, `gmi.csv`, par cellule observée : 0,66-0,69 bit à 1,85 px capteur par cellule, 0,93 à 2,77 ; aucun point entre les deux) |
+| Piste | 4080 × 3060 cadré en largeur, rendement > 1/2 | - | - | - | HYPOTHÈSE : ≈ 1,2 px capteur par px écran ; information par cellule inconnue à ce point (MESURÉ, `gmi.csv`, par cellule observée : 0,66-0,69 bit à 1,85 px capteur par cellule, 0,93 à 2,77 ; aucun point entre les deux) |
 
 Au-delà de 1 Mio/s, sans aucune mesure : combinaisons des leviers ci-dessus, écran plus grand,
 couleur, PAM4 à 3 px.
 
 ## Lots de réalisation (dans l'ordre)
 
-**L1 — Rejeu de réception sur A-d1 (commence aujourd'hui, ne touche pas `lab/`).**
+**L1 : Rejeu de réception sur A-d1 (commence aujourd'hui, ne touche pas `lab/`).**
 - L1a, sans code nouveau : `vqlab codes` existant sur A-d1, `--conds bin-c2,bin-c2-rs,bin-c3-rs`,
   `--interleave etat`, `--llr gauss` puis `hist`, une passe par longueur (`--lengths 18720 --rates
   1/3`, `--lengths 16576 --rates 1/2`, `--lengths 18088 --rates 4/7`, `--lengths 16128 --rates
@@ -505,14 +505,14 @@ couleur, PAM4 à 3 px.
   ms par étape sur PC publiées. **Si (b) ou (c) échoue, le palier 500 est réexaminé avant tout
   autre lot.** Sortie : méthode d'étalonnage et réglages gelés, consignés avant la séance A.
 
-**L2 — Séance A : mires du labo (outils du labo seulement, dès que l'utilisateur est disponible et
+**L2 : Séance A, mires du labo (outils du labo seulement, dès que l'utilisateur est disponible et
 la méthode L1 gelée).** Contenu : section suivante. Critères : borne basse conservatrice par états
 du réglage S en aveugle ≥ 500 Kio/s sur `bin-c2` tenue 8 ; BLER aveugle à 1/2 et au rendement
 intermédiaire publiés avec intervalles sur ≥ 100 états ; couverture et pertes à la tenue 6 ;
 information par cellule et px capteur par cellule en 4080 × 3060 ; prolongations de l'émetteur au
 repos ; HDR vérifié coupé.
 
-**L3 — Format FF1 et `vq-fast` hors E/S.** Table des codes FF1 dans `vq-softfec` avec vecteurs
+**L3 : Format FF1 et `vq-fast` hors E/S.** Table des codes FF1 dans `vq-softfec` avec vecteurs
 produits par `labref` ; bandeau, géométrie à M paramétrable, π, bourrage, graines, en-tête de
 bloc ; `StateEncoder` et rendu R8 ; `StateDecoder` par lots de 16. Critères : boucle idéale sans
 canal, 0 bit faux sur 200 états × codes 0 et 1 × M ∈ {20, 12} ; amorçage sans connaissance de L × H
@@ -520,7 +520,7 @@ réussi sur 3200 × 2000, 2560 × 1600 et 1920 × 1080 simulés, temps publié ;
 `vq-sim typical` 3840 × 2160 publié (SIMULATION) ; vecteurs dorés figés ; `labreplay` en mode FF1
 reproduit L1 à ±1 bloc.
 
-**L4 — Transport FF1 en simulation logique.** `FastCarousel`, `TxSession::next_group(m)`,
+**L4 : Transport FF1 en simulation logique.** `FastCarousel`, `TxSession::next_group(m)`,
 sérialisation et reprise ; `vorqalux fast-logical` : pertes de blocs indépendantes (0, 1, 3, 15 %),
 états entiers perdus (5 %), motif réel exporté par L1, arrivée en cours de route, redémarrage de
 l'émetteur. Peut commencer aujourd'hui pour la partie indépendante. Critères : SHA-256 identique
@@ -528,33 +528,33 @@ pour 1 Mio, 100 Mio et 1 Gio dans tous les cas ; ε mesuré à ±1 point de la t
 95 % → fin publiée pour ρ = 0, 5 et 10 % et ρ fixé ; blocs ouverts ≤ 2W quand p est couvert par ε ;
 reprise à 15 / 60 / 95 % ; ingestion ≥ 20 000 symboles/s sur PC ; tests P0 et `joint` inchangés.
 
-**L5 — Émetteur `vorqalux-tx --profile fast`.** Rendu R8 sur fil de pré-calcul, tenue 8, journal
+**L5 : Émetteur `vorqalux-tx --profile fast`.** Rendu R8 sur fil de pré-calcul, tenue 8, journal
 `--txlog` par état. Critères : auto-test hors écran 0 octet d'écart sur 100 états ; préparation
 d'un état < 66 ms au 99ᵉ centile ; avec l'utilisateur, plein écran, PC au repos, 60 s : ≤ 2 %
 d'états prolongés (25 % mesurés en séance 1 sur PC chargé).
 
-**L6 — Récepteur hors ligne sur PC et banc sur l'appareil.** `vorqalux fast-decode` sur un jeu
+**L6 : Récepteur hors ligne sur PC et banc sur l'appareil.** `vorqalux fast-decode` sur un jeu
 `vqlab-capture-1` (front, assemblage, LDPC, `vq-rx`, entonnoir) ; `vq_fast_bench` sur l'appareil
 avec ≈ 26 images A-d1 poussées (≈ 216 Mo ; toute commande adb passée par l'utilisateur).
 Critères : SIMULATION, transfert de 8 Mio au réglage S par `vq-sim`, SHA-256 identique et débit à
 ±5 % du CALCUL ; banc : front ≤ 33 ms par image sur ≤ 2 fils, LDPC du réglage S à 14,5 états/s sur
 ≤ 2 fils, ms par étage et par classe de cœur publiées ; mêmes blocs décodés sur PC et téléphone.
 
-**L7 — Séance B : transfert FF1 enregistré puis décodé hors ligne.** Avec l'utilisateur : mire FF1
+**L7 : Séance B, transfert FF1 enregistré puis décodé hors ligne.** Avec l'utilisateur : mire FF1
 (M = 20 et M = 12, codes 0 et 1, 10 s chacune), puis transfert de 12 Mio au réglage S filmé par
 l'application du labo en 3840 × 2160 (≈ 25 s, ≈ 6,2 Go), décodé par `fast-decode`. Critères :
 bandeau lu sur ≥ 95 % des images, M = 12 verrouillé sur 100 % ; SHA-256 identique ; **débit =
 taille ÷ (horodatage capteur de l'image qui complète le dernier chunk − première image) ≥ 500
 Kio/s** ; BLER compatible avec L1 et L2.
 
-**L8 — Récepteur temps réel sur le Galaxy S24+ (séance C).** `FastSession` dans `vq-ffi` (ABI
+**L8 : Récepteur temps réel sur le Galaxy S24+ (séance C).** `FastSession` dans `vq-ffi` (ABI
 incrémentée), mode « Rapide » de l'application, file d'images, dégradation graduée. Critères :
 rejeu en boucle 10 min sur l'appareil, ≤ 1 % d'états abandonnés, température publiée ; transfert
 physique de 100 Mio au réglage S, SHA-256 recalculé sur le téléphone, débit soutenu (première image
 → finalisation, acquisition du manifeste comprise) ≥ 500 Kio/s ; coupure et reprise sans perte ;
 APK avec la seule permission CAMERA.
 
-**L9 — Palier 1 Mio/s.** Réglage choisi d'après L2 et L7 (M = 12, tenue 6, rendement > 1/2,
+**L9 : Palier 1 Mio/s.** Réglage choisi d'après L2 et L7 (M = 12, tenue 6, rendement > 1/2,
 4080 × 3060), réalimentation des voies du lot LDPC si le réglage est au seuil. Critères : borne
 basse ≥ 1 024 Kio/s sur ≥ 78 états (`CODES.md` §10.4) ; transfert de 100 Mio, SHA-256 identique,
 ≥ 1 024 Kio/s soutenus.
@@ -638,7 +638,7 @@ relecture » corrigent ou complètent la première version.
 | D1 : bornes des champs (non fixées) | Tranché : `6 ≤ M ≤ 64`, `c` ∈ {2, 3, 4}, `L, H ≤ 8192`, cellules de données ≤ 4 Mi, contrôlés avant toute allocation ; un bandeau valide dont `L/M`, `H/M` s'écartent de plus de 5 % des marqueurs est ignoré | rapport §2.2, §5.6 |
 | D1 / séance B : M = 12 « critère : verrouillage aussi bon qu'à M = 20 » | Risque nouveau, à TOUT M (corrigé après relecture : d'abord attribué à M = 12 seul) : les cellules du bandeau mesurent M × M comme les modules des marqueurs ; de faux candidats d'identifiant 0..3 y naissent (TEST, 200 images rendues : 3 images à M = 20, 5 à M = 12) et la règle du labo (plus grand à Hamming égal) peut en préférer un au vrai (0 image sur 200 à M = 20, 1 à M = 12, perte d'un état dans la boucle idéale). Le front FF1 écarte les détections non carrées (côtés > 1,6 : 1) ou hors d'un facteur 2 de la taille médiane (0 fausse retenue) ; le front lab-frame v2 (labo et lot L1) garde la règle d'origine. À vérifier sur vraie image à M = 20 ET à M = 12 (séance B) | rapport §5.1 (`markers.csv`) ; test `false_marker_in_the_banner_is_not_selected` |
 | D2 : « compteur qui recule … nouvelle époque » | Précisé : recul toléré de 16 états (images hors d'ordre), saut en avant au-delà de 2¹⁶, ou changement de session (format, drapeaux, étiquette) ; une rangée résolue à plus de 3 états du compteur du bandeau qui l'ancre (8 si l'état est prédit) est rejetée ; un état n'accepte que 8 observations ; un état déjà clos n'est pas rouvert. Image à cheval sur un redémarrage (même session) : une seule époque, les compteurs de l'ancien passage dans cette image sont ignorés. Image à cheval sur deux sessions : une moitié dont le bandeau est d'une autre session, ou sans bandeau de la nouvelle dans l'image du changement, est écartée (sinon état fantôme) | rapport §3, §5.1, §5.6 |
-| D3 : fenêtre causale de l'étalonnage (8 états) | Précisé : un état dont moins de 75 % des cellules de référence (pilotes, bourrage) s'accordent avec le niveau émis — ≈ 50 % sous une mauvaise identité — n'entre pas dans la fenêtre des états suivants ; un état réel faible mais bien identifié y reste | rapport §3, test `misidentified_state_is_kept_out_of_the_calibration_window` |
+| D3 : fenêtre causale de l'étalonnage (8 états) | Précisé : un état dont moins de 75 % des cellules de référence (pilotes, bourrage) s'accordent avec le niveau émis (≈ 50 % sous une mauvaise identité) n'entre pas dans la fenêtre des états suivants ; un état réel faible mais bien identifié y reste | rapport §3, test `misidentified_state_is_kept_out_of_the_calibration_window` |
 | D4 / L4 : l'ingestion exige l'étiquette (`ingest_symbol(tag, …)`) | Précisé : chaque état décodé porte la session (format, drapeaux, étiquette) de SON décodeur (`StateDecoded::session`) ; l'ingestion lit celle-ci, pas la session courante du récepteur (décodage sur d'autres fils, D6) | rapport §3 |
 | D2 : « au plus 4 états ouverts » | Tranché : au-delà, le plus ancien est CLOS ET DÉCODÉ (pas abandonné) ; seuls les changements d'époque abandonnent | rapport §3 |
 | D2 : prédiction par « la pente compteur / horodatage » | Implémentée sur les images à bandeau lu ; 15 états/s nominaux tant qu'elle n'est pas mesurée | `ff1/front.rs` |
@@ -738,8 +738,8 @@ l'intégration (deux lignes ajoutées en fin de table, marquées « intégration
 | Point de l'ADR | Précision ou contradiction | Preuve |
 |---|---|---|
 | Vue d'ensemble : « wgpu (chemin exact existant), tenue 8 » | Le chemin P0 (canevas 416 × 224 agrandi) ne convient pas : chemin séparé, texture `R8Uint` à la résolution native de l'écran, échelle 1, shader de copie exacte, cible non sRGB (conversion identique à `lab-tx`), deux textures (l'état suivant écrit pendant la tenue de l'affiché) ; P0 inchangé. HDR non géré : écran signalé HDR actif refusé | rapport §2.3 ; test GPU sans fenêtre (image FF1 3200 × 2000 identique pixel pour pixel) |
-| L5 : « rendu R8 sur fil de pré-calcul » ; précision L3 : « deux états préparés d'avance », « fil dédié ou pool borné » | Fil de pré-calcul « au-dessus de la normale », deux états prêts d'avance ; rendu sur un **pool borné de 8 fils par défaut** : sur ce PC, le fil unique (p50 133 à 145 ms) prolonge presque tous les états, 8 fils tiennent p99 47,5 à 60,4 ms. Corrigé après relecture : l'écart avec le lot L3 (fil unique p50 10,7 à 12,4 ms) **ne vient pas de la charge** — le même banc, code de rendu inchangé depuis L3, donne encore 118,7 à 122,7 ms sur un fil à 13 à 27 % de charge (≈ 10 fois L3) ; **cause non établie** (fréquence, plan d'alimentation, chauffe ?), la même que pour les marqueurs du lot L6 selon toute vraisemblance. Le choix de 8 fils et le critère de 66 ms reposent sur cet état dégradé : à remesurer une fois la cause trouvée ; contrôle bloquant avant la séance B (procédure §0) (voir « Précisions de la séance B (2026-12-04) ») | rapport §4.2, `data/ff1_L5/ff1_bench_render_relecture.csv` (TEST, machine chargée) |
-| L5 : « préparation d'un état < 66 ms au 99ᵉ centile » | Atteint à 3200 × 2000, codes 1 et 3, avec 8 fils (p99 ≤ 60,4 ms) ; non atteint avec 1 ou 4 fils sous la charge du moment. Les premiers états d'une fenêtre (encodeurs RaptorQ) coûtent 450 à 730 ms : absorbés par l'amorçage (deux états préparés avant la première image) ; aux changements de fenêtre (fichiers > 32 Mio), 0,75 % d'états prolongés hors écran cadencé — remède : pré-construire les encodeurs de la fenêtre suivante | rapport §3, §4.3 |
+| L5 : « rendu R8 sur fil de pré-calcul » ; précision L3 : « deux états préparés d'avance », « fil dédié ou pool borné » | Fil de pré-calcul « au-dessus de la normale », deux états prêts d'avance ; rendu sur un **pool borné de 8 fils par défaut** : sur ce PC, le fil unique (p50 133 à 145 ms) prolonge presque tous les états, 8 fils tiennent p99 47,5 à 60,4 ms. Corrigé après relecture : l'écart avec le lot L3 (fil unique p50 10,7 à 12,4 ms) **ne vient pas de la charge** ; le même banc, code de rendu inchangé depuis L3, donne encore 118,7 à 122,7 ms sur un fil à 13 à 27 % de charge (≈ 10 fois L3) ; **cause non établie** (fréquence, plan d'alimentation, chauffe ?), la même que pour les marqueurs du lot L6 selon toute vraisemblance. Le choix de 8 fils et le critère de 66 ms reposent sur cet état dégradé : à remesurer une fois la cause trouvée ; contrôle bloquant avant la séance B (procédure §0) (voir « Précisions de la séance B (2026-12-04) ») | rapport §4.2, `data/ff1_L5/ff1_bench_render_relecture.csv` (TEST, machine chargée) |
+| L5 : « préparation d'un état < 66 ms au 99ᵉ centile » | Atteint à 3200 × 2000, codes 1 et 3, avec 8 fils (p99 ≤ 60,4 ms) ; non atteint avec 1 ou 4 fils sous la charge du moment. Les premiers états d'une fenêtre (encodeurs RaptorQ) coûtent 450 à 730 ms : absorbés par l'amorçage (deux états préparés avant la première image) ; aux changements de fenêtre (fichiers > 32 Mio), 0,75 % d'états prolongés hors écran cadencé, remède : pré-construire les encodeurs de la fenêtre suivante | rapport §3, §4.3 |
 | L5 : « auto-test hors écran 0 octet d'écart sur 100 états » | Atteint : codes 1 et 3, 2 × 640 000 000 octets, contre un rendu de référence direct (nouvelle session, nouveau producteur, nouvelle géométrie, rendu séquentiel ; `render_state` pour 2 états), sur 1 et sur 8 fils. **Contrôle de PLOMBERIE** (fil de pré-calcul, recyclage, pool), pas une vérification indépendante : la référence vient du même producteur et du même rendu. La preuve indépendante est la relecture des images de l'émetteur par le récepteur (essai croisé, désormais aussi un test cargo : `apps/desktop/tests/ff1_croise.rs`) | rapport §4.1 (TEST) |
 | L5 : « ≤ 2 % d'états prolongés, plein écran, PC au repos, 60 s » | NOT RUN (aucune fenêtre ouverte) ; hors écran cadencé : 0 / 387 et 0 / 517 avec 8 fils | rapport §1, §7 (commande exacte) |
 | Décision 3 : tenue 6 paramètre expérimental | `--hold 6` (aide et avertissement « EXPÉRIMENTALE ») ; toute autre tenue refusée ; la tenue n'est pas écrite dans le bandeau | rapport §2.1 |
@@ -767,7 +767,7 @@ le canal. Banc sur le téléphone : NOT RUN. Texte proposé par l'auteur du lot 
 | L6 : « transfert de 8 Mio au réglage S par `vq-sim`, SHA-256 identique et débit à ± 5 % du CALCUL » | **Non atteint tel qu'écrit** (corrigé après relecture adverse) : SHA-256 identique, 639,9 Kio/s utiles, soit **+ 8,7 % du CALCUL de « Débits visés »** (NET 588,6, ε déduit) ; atteint (− 1,2 %) contre le CALCUL « débit brut × 0,998 » (647,4), référence REDÉFINIE APRÈS COUP parce que la réserve ε n'est pas émise dans une fenêtre unique ; l'accord à − 0,5 % avec `fast-logical` (643,4) n'est pas un CALCUL indépendant (même producteur d'états, même `vq-rx` : il ne teste que la caméra, le front et le LDPC, qui n'ont perdu aucun bloc). R 976,6 (− 0,6 % de `fast-logical`), T 1 301,7 (− 0,6 %), R tenue 6 1 301,6 (− 0,4 %). Modifier le texte du critère (CALCUL brut × 0,998 pour un passage en une fenêtre) est une **décision distincte, proposée, non prise** | rapport §4 (SIMULATION) |
 | D2 et décision 3 : la tenue n'a pas à être connue du récepteur ; « aucun test FF1 à 20 états/s » (L4) | Vérifié par exécution : tenue 6 décodée sans réglage (test cargo au code 0, campagne au code 1 : 19,975 états/s mesurés, 0 bloc perdu) | rapport §3, §4 (TEST, SIMULATION) |
 | D2 / D4 : images perdues | 10 % d'images perdues au réglage T : SHA-256 identique, − 9,1 % de débit utile ; pertes concentrées sur les états vus par une seule image (41 % de leurs blocs, couverture 0,61), aucune sur les états vus deux fois | rapport §4 (SIMULATION) |
-| L6 : « front ≤ 33 ms par image sur ≤ 2 fils, LDPC du réglage S à 14,5 états/s sur ≤ 2 fils » | **Non tenus sur PC** (machine chargée) : front 804 à 961 ms par image sur 2 fils (388 à 451 sur 32), dont détection des marqueurs ≈ 290 ms sur un fil — 12 fois les 22,9 ms mesurés au lot L1 sur A-d1, cause non établie ; le même rapport ≈ 10 à 12 se retrouve sur le banc de rendu du lot L3 rejoué à charge faible (précision L5) : cause commune probable, NON la charge ; LDPC du réglage S 12,4 états/s sur 2 fils (T 6,5). Sur le téléphone : NOT RUN. Hors ligne sans conséquence sur le résultat, mais une rafale de 932 images se décode en **≈ 9 à 12 min** sur ce PC (1,32 à 1,71 image/s sur 32 fils ; « 7 à 10 min » était sous-estimé) ; à traiter avant le lot L8 (suivi par région D6, coût des lots LDPC) | rapport §6 (TEST) |
+| L6 : « front ≤ 33 ms par image sur ≤ 2 fils, LDPC du réglage S à 14,5 états/s sur ≤ 2 fils » | **Non tenus sur PC** (machine chargée) : front 804 à 961 ms par image sur 2 fils (388 à 451 sur 32), dont détection des marqueurs ≈ 290 ms sur un fil ; 12 fois les 22,9 ms mesurés au lot L1 sur A-d1, cause non établie ; le même rapport ≈ 10 à 12 se retrouve sur le banc de rendu du lot L3 rejoué à charge faible (précision L5) : cause commune probable, NON la charge ; LDPC du réglage S 12,4 états/s sur 2 fils (T 6,5). Sur le téléphone : NOT RUN. Hors ligne sans conséquence sur le résultat, mais une rafale de 932 images se décode en **≈ 9 à 12 min** sur ce PC (1,32 à 1,71 image/s sur 32 fils ; « 7 à 10 min » était sous-estimé) ; à traiter avant le lot L8 (suivi par région D6, coût des lots LDPC) | rapport §6 (TEST) |
 | L6 : « ms par étage et par classe de cœur publiées » ; « mêmes blocs décodés sur PC et téléphone » (ajout après relecture) | **NOT RUN** : aucun téléphone ; ms par étage publiées sur PC seulement (32 et 2 fils), pas par classe de cœur | rapport §1 |
 | L6 : caméra synthétique | `vorqalux fast-synth` (caché, outil de test) : producteur d'états L4 + rendu L3 + `vq-sim` réutilisé, écrit un jeu `vqlab-capture-1` (tenue, phase, arrivée, perspective, flou, bruit, vignetage, obturateur 6,54 ms, images perdues déclarées, dérive) ; aucun paramètre calibré sur le matériel. Depuis l'intégration : `--emitted` filme les images exactes de l'émetteur produit (section suivante) | rapport §2.3 |
 
@@ -828,7 +828,7 @@ les changements de COMPORTEMENT et les décisions qui restent à prendre. Détai
 « ± 5 % du CALCUL » comme « ± 5 % du débit brut × 0,998 » pour un passage en une fenêtre ;
 (2) le sort du test temporel préexistant `long_trace_analysis_is_not_quadratic` (seuil mural de
 30 s, échec récurrent sous charge : 35,4 s, 31,2 s, 33,5 s) : le rendre relatif (rapport des
-durées de N et 4N) ou l'ignorer par défaut — il n'a PAS été modifié, les tests existants devant
+durées de N et 4N) ou l'ignorer par défaut : il n'a PAS été modifié, les tests existants devant
 rester inchangés ; (3) une option `--resume-state` de l'émetteur (reprise du carrousel), non
 réalisée ; (4) l'adoption de l'ε recommandé, provisoire, après la séance B.
 
@@ -1205,9 +1205,9 @@ marqueurs, 16 non verrouillées ; MESURE, `labo/information_directe.csv`, `C0_ca
 | Cellule de bandeau (`front.rs` `read_header_bits` l. 222) | M = 20 px | 6,3-6,7 px | 3,2-3,3 px | à 0,33 : bandeau lu sur 100 % des images (A-d6, à la main, 0,3335) et 75,1 % (A-m6, à la main, 0,3583) ; deux bandeaux sur 48 % (A-m6) ; front du labo seulement ; front FF1 : NOT RUN ; NOT RUN à 0,17 |
 | Bande de règle (`layout.rs` l. 172-176) | ⌊8M/12⌋ = 13 px | 4,1-4,3 px | 2,1-2,2 px | lue à 0,33 par le front du labo (A-d6, A-m6 : 358 images verrouillées sur 374) ; front FF1 : NOT RUN ; **élément le plus fragile à 0,17** (HYPOTHÈSE) |
 | Pas des rangées de règle (`ff1/front.rs` l. 1205) | ⌊0,5 / échelle⌋ px | 1 px | 3 px | sans effet sur la lecture |
-| Recalage par pilotes (`front.rs` l. 1684) | tuile 96·c px | — | — | proportionnel à la cellule : tient |
-| Échantillonnage (`front.rs` l. 1502) | 1 point par cellule | — | — | cellule ≥ 1,3 px capteur pour les types visés (§ 6 bis) |
-| 640 × 360 à double distance (E6, 0,079-0,083) | marqueurs 9,5-10,0 px | — | — | **refusé par construction** à M = 20 (seuil de 10 px) |
+| Recalage par pilotes (`front.rs` l. 1684) | tuile 96·c px | - | - | proportionnel à la cellule : tient |
+| Échantillonnage (`front.rs` l. 1502) | 1 point par cellule | - | - | cellule ≥ 1,3 px capteur pour les types visés (§ 6 bis) |
+| 640 × 360 à double distance (E6, 0,079-0,083) | marqueurs 9,5-10,0 px | - | - | **refusé par construction** à M = 20 (seuil de 10 px) |
 
 Remède écrit d'avance : **M = 32** (déjà admis, 6 ≤ M ≤ 64, annoncé par le bandeau) porte à 0,158 la
 bande de règle à 3,3 px, la cellule de bandeau à 5,1 px, les marqueurs à 30 px ; coût : zone de
@@ -1377,24 +1377,24 @@ séance G à plage large, G-C, cellule de 8 px). Estimations en lignes, tests co
 
 | Ordre | Fichier | A5-1 | A5-2 |
 |---|---|---|---|
-| 1 | `crates/fast/src/ff1/program.rs` (nouveau) : `Ff1Program` (analyse de `--program`, validation, disposition § 1.2, `T`), vecteurs G-A, G-C, P-A, P-C | 300 | — |
-| 2 | `ff1/mod.rs`, `ff1/banner.rs` : `FLAG_MIXED`, bits 2-3, `session_key`, refus | 120 | — |
+| 1 | `crates/fast/src/ff1/program.rs` (nouveau) : `Ff1Program` (analyse de `--program`, validation, disposition § 1.2, `T`), vecteurs G-A, G-C, P-A, P-C | 300 | - |
+| 2 | `ff1/mod.rs`, `ff1/banner.rs` : `FLAG_MIXED`, bits 2-3, `session_key`, refus | 120 | - |
 | 3 | `ff1/geometry.rs` : π partagée (`Arc`), caches ; `MAX_CELL_PX` → 12 et ensemble {2, 3, 4, 6, 8, 12} | 100 | 40 |
-| 4 | `crates/sched/src/fast.rs` : carrousel à N types, producteur, empreinte | 450 | — |
-| 5 | `crates/fast/src/front.rs`, `assemble.rs` : type par observation, refus des états mêlés | 60 | — |
+| 4 | `crates/sched/src/fast.rs` : carrousel à N types, producteur, empreinte | 450 | - |
+| 5 | `crates/fast/src/front.rs`, `assemble.rs` : type par observation, refus des états mêlés | 60 | - |
 | 6 | `ff1/front.rs` : clé de session aux six appels (§ 4.1), table `T` et contestation, géométrie par observation (`analyze_tail`), registre par cellule, filtre `--types` | 600 | 60 |
 | 6 bis | `crates/fast/src/ff1/render.rs` : `Ff1Renderer::new` accepte `FLAG_MIXED` et les bits 2-3 (l. 127), une géométrie par type (l. 102) | 120 | 20 |
-| 7 | `ff1/receiver.rs`, `ff1/decode.rs` : décodeurs par type, étalonnage par cellule, saut, cache LDPC par type | 400 | — |
-| 8 | `ff1/realtime.rs`, `apps/cli/src/fastrealtime.rs` | 120 | — |
-| 9 | `crates/rx` : test d'ingestion mêlant deux `m` (aucun code changé) | 60 | — |
+| 7 | `ff1/receiver.rs`, `ff1/decode.rs` : décodeurs par type, étalonnage par cellule, saut, cache LDPC par type | 400 | - |
+| 8 | `ff1/realtime.rs`, `apps/cli/src/fastrealtime.rs` | 120 | - |
+| 9 | `crates/rx` : test d'ingestion mêlant deux `m` (aucun code changé) | 60 | - |
 | 10 | `apps/desktop/src/fast_args.rs`, `fast_prod.rs`, `fast_log.rs`, `fast_offscreen.rs`, `selftest.rs` | 400 | 20 |
-| 11 | `apps/cli/src/fastdecode.rs` : `--types`, `--skip-policy`, `--resume`, `types.csv` | 350 | — |
+| 11 | `apps/cli/src/fastdecode.rs` : `--types`, `--skip-policy`, `--resume`, `types.csv` | 350 | - |
 | 12 | `apps/cli/src/fastlogical.rs`, `fastsynth.rs` | 300 | 40 |
 | 13 | `crates/fast/tests/ff1_mixed.rs` (nouveau), `ff1_hostile.rs`, tests de `vq-sched` | 600 | 200 |
-| 14 | `crates/fast/labreplay/src/ff1run.rs` (hors workspace) | 200 | — |
+| 14 | `crates/fast/labreplay/src/ff1run.rs` (hors workspace) | 200 | - |
 | 15 | `tools/ff1h_croise.sh` (essai croisé émetteur → caméras synthétiques → récepteur) | 120 | 30 |
 | 16 | Documentation : `FF1_L3_format.md` § 2-3, `ARCHITECTURE.md` § 3.4 et 3.7, précisions de cet ADR | 150 | 50 |
-| 17 | Lot outil (hors produit, pour mémoire) : `lab-run.sh --target-size 640x360`, étape `ff1h:program=…`, plage AE (30, 30) | — | — |
+| 17 | Lot outil (hors produit, pour mémoire) : `lab-run.sh --target-size 640x360`, étape `ff1h:program=…`, plage AE (30, 30) | - | - |
 | | **Total** | **≈ 4 450** (± 50 %) | **≈ 460** |
 
 **Tests** (TEST et SIMULATION ; aucun n'est une mesure) :

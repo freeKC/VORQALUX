@@ -380,7 +380,7 @@ pub fn summary(r: &AnalysisReport) -> String {
     let mut s = String::new();
     let _ = writeln!(
         s,
-        "VORQALUX Optical Lab — {} — campagne « {} »",
+        "VORQALUX Optical Lab - {} - campagne « {} »",
         r.tool, r.campaign
     );
     let _ = writeln!(
@@ -438,7 +438,7 @@ pub fn summary(r: &AnalysisReport) -> String {
                 "{d:.4}"
             )),
             if dev.is_some_and(|d| d > STEP_GUARD) {
-                " — ATTENTION : pureté surestimée ou temps de réponse de l'écran, SER et \
+                " - ATTENTION : pureté surestimée ou temps de réponse de l'écran, SER et \
                  information douteux"
             } else {
                 ""
@@ -455,7 +455,7 @@ pub fn summary(r: &AnalysisReport) -> String {
         let _ = writeln!(s);
         let _ = writeln!(
             s,
-            "[{}] {} — {} (démodulateur {}) c={} px, L={}, {:?}, tenue {}, {:.2} états/s",
+            "[{}] {} - {} (démodulateur {}) c={} px, L={}, {:?}, tenue {}, {:.2} états/s",
             c.index,
             c.label,
             c.modulation,
@@ -485,11 +485,7 @@ pub fn summary(r: &AnalysisReport) -> String {
             c.duration_nominal_s,
             c.duration_obs_s
                 .map_or("inconnue".into(), |d| format!("{d:.3} s")),
-            if c.duration_suspect {
-                " — ÉCART"
-            } else {
-                ""
-            },
+            if c.duration_suspect { " - ÉCART" } else { "" },
             c.tx_refresh_ratio
                 .map_or(String::new(), |x| format!(" ; journal émetteur × {x:.4}"))
         );

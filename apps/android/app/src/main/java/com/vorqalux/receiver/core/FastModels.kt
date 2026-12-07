@@ -14,7 +14,7 @@ import kotlinx.serialization.json.put
  * Modèle de l'instantané JSON de la session rapide FF1 ([NativeCore.nativeFastSnapshotJson],
  * contrat : crates/ffi/src/session/fast/snapshot.rs et la KDoc de NativeCore.kt). Seuls les
  * champs affichés ou relevés par l'application sont décrits ; les autres sont ignorés. Aucune
- * valeur n'est calculée ici : absent ou `null` reste `null` et s'affiche « — ».
+ * valeur n'est calculée ici : absent ou `null` reste `null` et s'affiche `Format.UNKNOWN` (tiret long).
  */
 @Serializable
 data class FastSnapshot(

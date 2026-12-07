@@ -1,4 +1,4 @@
-//! `ff1-labreplay ff1-run` — DIAGNOSTIC RÉFÉRENCÉ d'une rafale FF1 du produit (REJEU hors ligne,
+//! `ff1-labreplay ff1-run` : DIAGNOSTIC RÉFÉRENCÉ d'une rafale FF1 du produit (REJEU hors ligne,
 //! pas un transfert).
 //!
 //! Une trame produit ne porte pas de PRBS publique : ses cellules portent des symboles de
@@ -2217,7 +2217,7 @@ pub fn run(args: &[String]) -> Res<i32> {
         writeln!(
             summary,
             "états incohérents : erreur dure contre la référence {:.4e} ({} / {} cellules), \
-             pilotes {:.4e} ({} / {}) — ≈ 0,5 sur les données avec des pilotes lus : les bits \
+             pilotes {:.4e} ({} / {}) - ≈ 0,5 sur les données avec des pilotes lus : les bits \
              régénérés ne sont pas ceux affichés",
             ratio(ic[1], ic[0]),
             ic[1],
@@ -2558,7 +2558,7 @@ pub fn run(args: &[String]) -> Res<i32> {
     let excluded = if partial {
         format!(
             " ; EXCLUS, non évalués (référence) : {n_inc} états incohérents, {outside} états hors \
-             de l'émission journalisée — pertes calculées SANS eux"
+             de l'émission journalisée - pertes calculées SANS eux"
         )
     } else {
         String::new()

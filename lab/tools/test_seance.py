@@ -1419,7 +1419,7 @@ class T12CadrageSortiesFabriquees(unittest.TestCase):
         d = self.make([(1, 15, 0.513, "")] * 4 + [(0, 15, 0.61, self.REJ)] * 16)
         rc, c, cj = self.run_cadrage(d)
         self.assertEqual((rc, cj["verdict"]), (1, "marqueur coupé"))
-        self.assertIn("marqueur coupé, lequel : inconnu — recalage rejeté sur 16 image(s) sur 20", c)
+        self.assertIn("marqueur coupé, lequel : inconnu - recalage rejeté sur 16 image(s) sur 20", c)
         self.assertNotIn("reflets", c)
         self.assertEqual(cj["images_recalage_rejete"], 16)
         self.assertEqual(cj["marqueurs_vus"]["bas-droit"], 4, "images verrouillées seulement")

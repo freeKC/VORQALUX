@@ -1,4 +1,4 @@
-//! `vq-softfec` — blocs LDPC à décision souple pour le futur profil rapide (ADR 0011).
+//! `vq-softfec` : blocs LDPC à décision souple pour le futur profil rapide (ADR 0011).
 //!
 //! Cette crate n'est branchée nulle part : P0 (RS(96,60) en décision dure) reste inchangé. Elle
 //! fournit, prêts à être placés entre la couche physique (qui fournira un LLR par bit) et la

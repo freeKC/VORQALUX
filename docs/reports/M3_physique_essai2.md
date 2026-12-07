@@ -1,4 +1,4 @@
-# M3 — Transfert physique avec interruption et reprise (essai 2, 4 Mio)
+# M3 : Transfert physique avec interruption et reprise (essai 2, 4 Mio)
 
 Date : 2026-12-02, 17 h 21 – 17 h 28. Nature de la preuve : **matériel réel**. Verdict : **PASS**
 (fichier identique, reprise après arrêt forcé sans rien reperdre), avec un débit médiocre
@@ -29,11 +29,11 @@ Pièces : `data/m3_essai2_trace_avant_arret.jsonl`, `data/m3_essai2_trace_apres_
 |---|---|
 | 17:21:36 | ouverture de la caméra (début de la première trace) ; verrouillage de l'écran après 4,35 s |
 | 17:23:07,9 | **`adb shell am force-stop com.vorqalux.receiver`** en pleine réception : 7 chunks sur 16 vérifiés (1,75 Mio, 43,8 %), 4 partiels, 9 973 symboles uniques reçus |
-| 17:23:15 | relance de l'application : elle revient d'elle-même en réception, affiche « 7 vérifiés / 16 — 7 partiels », « Repris du disque : 1,75 Mio » |
+| 17:23:15 | relance de l'application : elle revient d'elle-même en réception, affiche « 7 vérifiés / 16 » et « 7 partiels » sur la même ligne, « Repris du disque : 1,75 Mio » |
 | 17:27:39 | événement `complete`, statut PASS, 261,6 s après le début de la seconde trace |
 
-Durée totale du premier verrouillage à la fin : environ 5 min 58 s, soit 11,7 Kio/s utiles en
-moyenne (l'application affiche 8,70 Kio/s pour la seule partie reprise : 2,25 Mio en 4 min 24 s).
+Durée totale du premier verrouillage à la fin : environ 5 min 58 s, soit 11,7 ko/s utiles en
+moyenne (unité corrigée le 2026-12-07, voir la note en fin de rapport ; l'application affiche 8,70 Kio/s pour la seule partie reprise : 2,25 Mio en 4 min 24 s).
 Minimum théorique sans perte : 16 × 1025 symboles à 157,5 symboles/s = 104 s.
 
 ## Pourquoi c'était lent (lecture des traces)
@@ -99,3 +99,17 @@ laissé tel quel ; c'est cet addendum qui fait foi.
 - **Suites réalisées** : ordonnancement par fenêtre conjointe (ADR 0010), pose plafonnée et
   diagnostics par tuile dans le récepteur. La « protection d'un fragment parmi huit » n'est
   **pas** retenue : les parités par symbole allongent le transfert de 25 à 36 % en simulation.
+
+## Correction d'unité (note du 2026-12-07)
+
+La chronologie (l. 35) écrivait « 11,7 Kio/s utiles en moyenne ». Cette valeur est en ko/s
+décimaux : 4 194 304 octets / 358 s / 1 000 = 11,7 ko/s (CALCUL), depuis le premier
+verrouillage ; en Kio/s sur la même base, 4 096 Kio / 358 s = 11,4 Kio/s, et 11,3 Kio/s sur
+363 s depuis l'ouverture de la caméra, base retenue dans l'addendum ci-dessus et dans
+`M4_etude_fragments.md` (l. 319 à 324). Seule l'unité a été corrigée, par délégation du
+propriétaire : les durées et le nombre d'octets mesurés ne changent pas (MESURE inchangée).
+
+Même date, autre retouche, typographique : le tiret cadratin (U+2014) du champ `display` de
+`data/m3_essai2_tx.json` (bilan de l'émetteur) a été remplacé par un trait d'union. Le bilan archivé
+n'est donc plus identique octet pour octet au fichier écrit par l'émetteur ; aucune valeur n'a changé.
+Le fichier d'origine reste dans l'historique du dépôt (commit `c694979` et antérieurs).

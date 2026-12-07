@@ -1,4 +1,4 @@
-# FF1 — lot L8 : récepteur rapide temps réel sur Android
+# FF1, lot L8 : récepteur rapide temps réel sur Android
 
 Date : 2026-12-05. Lot L8 (directive du 2026-12-05, point F ; ADR 0012 D6). Ce rapport a deux
 parties : la **partie native** (étape 1, ci-dessous : session rapide dans `vq-ffi`, JNI, tests
@@ -443,7 +443,7 @@ chiffre de l'appareil est NOT RUN ; les commandes qui le produisent sont au § 1
 
 ### 12.0 Résumé
 
-- **Mode « Rapide (FF1) — expérimental »** dans `com.vorqalux.receiver`, bouton de l'accueil à
+- **Mode « Rapide (FF1) », expérimental** dans `com.vorqalux.receiver`, bouton de l'accueil à
   côté de « Scanner ». Le mode existant (P0) est inchangé : mêmes écrans, même magasin
   `files/receiver`, même caméra `Camera2Source` ; seules retouches de fichiers existants : un
   bouton et une entrée de navigation (`Screens.kt`, `AppViewModel.kt` : valeur `Screen.FAST`), le
@@ -629,9 +629,9 @@ horodatages que `vq_ffi_fast_replay` sur PC (tour k : index + k × 26, horodatag
 jeu) ; consentement `first`, empreintes. Les plans comptent dans la RSS (extrait : 215 654 400
 octets, CALCUL). Sorties : `etat.json`, `trace.jsonl` (native), `metriques.jsonl`
 (application), `rapport.json` (écrit en dernier : paramètres, jeu, configuration native,
-rejeu ou essai réel — tours, codes, retard de soumission max et moyen, appel JNI max —, caméra —
-plan, verrous, compteurs —, mesures — thermique, marge, batterie, compteur de charge, énergie
-CALCUL, CPU —, bilan complet de `nativeFastFinalize`). Jeux préchargeables ≤ 2 Gio.
+rejeu ou essai réel (tours, codes, retard de soumission max et moyen, appel JNI max), caméra (
+plan, verrous, compteurs), mesures (thermique, marge, batterie, compteur de charge, énergie
+CALCUL, CPU), bilan complet de `nativeFastFinalize`). Jeux préchargeables ≤ 2 Gio.
 
 ### 12.7 Tests sur PC et en JVM (TEST)
 
@@ -669,23 +669,23 @@ Depuis `cd /d/dev/VORQALUX/VORQALUX_V3`. Sorties : `D:/dev/VORQALUX/work/ff1/L8/
 0. Si `crates/` a changé depuis la construction du § 15 (bibliothèque et APK reconstruites à la
    correction) : `CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=8 bash
    tools/build-android-libs.sh && (cd apps/android && ./gradlew --offline --max-workers=2
-   testDebugUnitTest assembleDebug checkDebugApkPolicy)` — sans téléphone.
+   testDebugUnitTest assembleDebug checkDebugApkPolicy)` : sans téléphone.
 1. **Tout d'un coup** (≈ 12 min + envoi de 206 Mio) :
    `bash tools/ff1_rx_phone.sh campagne` = étapes 2 à 7 puis `clean --sorties` ; code 0 si tout est
    rapatrié et l'empreinte du rejeu strict identique au PC.
-2. `bash tools/ff1_rx_phone.sh install` — installe l'APK de débogage (`-g` : CAMERA), crée les
+2. `bash tools/ff1_rx_phone.sh install`, installe l'APK de débogage (`-g` : CAMERA), crée les
    dossiers du banc.
-3. `bash tools/ff1_rx_phone.sh push` — pousse l'extrait F-r3 (26 images 4K, 206 Mio).
+3. `bash tools/ff1_rx_phone.sh push` : pousse l'extrait F-r3 (26 images 4K, 206 Mio).
 4. `bash tools/ff1_rx_phone.sh bench 0 0 non --strict --expect-decode 5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752`
-   — **identité** du décodage dans l'application (ART, JNI réel) avec le PC : 17 états,
+   vérifie l'**identité** du décodage dans l'application (ART, JNI réel) avec le PC : 17 états,
    1 003 blocs, empreinte identique, sinon code 4.
-5. `bash tools/ff1_rx_phone.sh bench 120 1 non` — **sans caméra**, cadence nominale : tenue,
+5. `bash tools/ff1_rx_phone.sh bench 120 1 non`, **sans caméra**, cadence nominale : tenue,
    états perdus, files, retards par étage, soumission JNI, RSS, CPU par fil, à comparer au banc en
    ligne de commande du 2026-12-05 (front p50 32,6 ms, 2,06 fils) : surcoût de l'application.
-6. `bash tools/ff1_rx_phone.sh bench 120 1 oui` — **avec la caméra 4K et l'aperçu** (images
+6. `bash tools/ff1_rx_phone.sh bench 120 1 oui` : **avec la caméra 4K et l'aperçu** (images
    jetées) : même mesure ; l'écart 6 − 5 est le **coût de la capture concurrente** (CPU, chauffe,
    files, cadence caméra `fps_64`, verrous confirmés).
-7. `bash tools/ff1_rx_phone.sh bench 300 1 oui` — **5 minutes** : tenue dans la durée, montée
+7. `bash tools/ff1_rx_phone.sh bench 300 1 oui`, **5 minutes** : tenue dans la durée, montée
    thermique et marge, mémoire (fuite éventuelle du canal d'événements, § 9.3), durée du relevé
    des compteurs (`pipeline.stats_refresh_ms_max`) et pire soumission (`latency_ms.submit.max`) ;
    énergie `null` (branché).
@@ -698,7 +698,7 @@ Depuis `cd /d/dev/VORQALUX/VORQALUX_V3`. Sorties : `D:/dev/VORQALUX/work/ff1/L8/
 9. **Essai réel devant l'écran** (téléphone posé sur son support, paysage, ≈ 27 cm comme la
    séance B, écran émetteur du PC) : sur le PC, `vorqalux-tx send <fichier> --profile fast --code 3
    --hold 8 --loop --duration 600 --display 1` (réglage de F-r2 ; SHA-256 du fichier noté) ; sur le
-   téléphone : `bash tools/ff1_rx_phone.sh reel 600 --config '{"expect_sha256":"<64 hex>"}'` —
+   téléphone : `bash tools/ff1_rx_phone.sh reel 600 --config '{"expect_sha256":"<64 hex>"}'`.
    **MESURE** : fichier reconstruit et SHA-256 relu, débit utile, tenue, chauffe et coût réels,
    caméra et pipeline ensemble. Cadrage préalable : lancer l'application (« Rapide (FF1) ») pour
    voir l'aperçu, puis la quitter. Puis, à la main, l'essai dans l'interface (mêmes réglages) et
@@ -707,7 +707,7 @@ Depuis `cd /d/dev/VORQALUX/VORQALUX_V3`. Sorties : `D:/dev/VORQALUX/work/ff1/L8/
    en arrière-plan) : `pipeline.segments` = 2, temps réel toujours « tenu », aucun état perdu dû
    à la pause. Traces de l'interface :
    `adb exec-out run-as com.vorqalux.receiver cat files/diagnostics/<trace>` (APK débogable).
-10. `bash tools/ff1_rx_phone.sh clean --sorties` — supprime du téléphone jeux et sorties, vérifie.
+10. `bash tools/ff1_rx_phone.sh clean --sorties` : supprime du téléphone jeux et sorties, vérifie.
 
 Codes : 0 mesure complète (lire « temps réel TENU » ou non dans le résumé) ; 1 étape en échec ;
 3 prérequis ; 4 rapport en échec ou empreinte différente ; 5 nettoyage non vérifié ou numéro de

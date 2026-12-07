@@ -1,4 +1,4 @@
-//! `vq_fast_bench` — banc de mesure du récepteur FF1 sur l'appareil (ADR 0012 D6, lots L6 et
+//! `vq_fast_bench` : banc de mesure du récepteur FF1 sur l'appareil (ADR 0012 D6, lots L6 et
 //! L8a). Un exécutable en ligne de commande, sans interface, pour Windows (essais sur PC) et
 //! aarch64-linux-android (`adb shell`, depuis /data/local/tmp). Aucun accès réseau ; aucun
 //! identifiant d'appareil lu ni écrit.

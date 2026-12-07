@@ -1,4 +1,4 @@
-# VORQALUX Optical Lab — formats (campagne v1, lab-frame v2)
+# VORQALUX Optical Lab : formats (campagne v1, lab-frame v2)
 
 Ce document est normatif pour le labo : campagne `vqlab-campaign-1`, générateur reproductible,
 image de test « lab-frame » v1, mode codé, jeu de captures `vqlab-capture-1`, chaîne d'analyse.
@@ -12,7 +12,7 @@ Implémentation de référence : `lab/crates/vq-lab-core` (les numéros de secti
 les commentaires du code). Toute modification d'un élément normatif impose une nouvelle version
 de format et la mise à jour des vecteurs de test (§2.1, test `tests/golden.rs`).
 
-Historique : lab-frame **v2** (2026-12-02, relecture) — l'étiquette de campagne couvre toute la
+Historique : lab-frame **v2** (2026-12-02, relecture) ; l'étiquette de campagne couvre toute la
 campagne et la version du format (§1) ; rien d'autre ne change dans l'image. Les captures v1
 (aucune mesure physique n'avait été faite) sont désormais « étrangères ».
 
@@ -33,13 +33,13 @@ Condition :
 
 | Champ | Défaut | Contraintes / sens |
 |---|---|---|
-| `label` | — | étiquette non vide (rapports, `--decoder`) |
-| `modulation` | — | `binary`, `pam`, `flat`, `checker`, `spatial_freq`, `temporal_step`, ou nom d'une modulation enregistrée (greffon, §5.5) |
+| `label` | - | étiquette non vide (rapports, `--decoder`) |
+| `modulation` | - | `binary`, `pam`, `flat`, `checker`, `spatial_freq`, `temporal_step`, ou nom d'une modulation enregistrée (greffon, §5.5) |
 | `cell_px` | 1 | côté de cellule en pixels écran, **entier** de 1 à 16 (une valeur non entière est refusée) |
 | `levels` | 2 (17 pour `flat`) | PAM : 2, 4, 8, 16 ; `binary` : 2 ; `flat` : 2 à 256 paliers ; autres étalonnages : 2 |
 | `channels` | `luma` | `luma` (R = V = B), `rgb` (trois symboles indépendants par cellule), `r`, `g`, `b` (canal seul, les deux autres à 0) |
-| `hold` | — | tenue d'un état en rafraîchissements écran, 1 à 255 |
-| `duration_s` | — | durée visée, ]0, 86 400] s |
+| `hold` | - | tenue d'un état en rafraîchissements écran, 1 à 255 |
+| `duration_s` | - | durée visée, ]0, 86 400] s |
 | `coding` | `{"mode":"uncoded"}` | ou `{"mode":"coded","rs_n":n,"rs_k":k,"interleave":bool}`, 5 ≤ k < n ≤ 255 (§6) |
 | `pilot_spacing` | 8 | pas du treillis de pilotes en granules (0 = aucun, sinon 2 à 64) |
 | `level_range` | `[0, 255]` | codes sRGB 8 bits du niveau bas et du niveau haut |
@@ -55,7 +55,7 @@ exactement le même ordonnancement.
 
 Étiquette de campagne (32 bits) : `crc32c` de la **sérialisation canonique** de la campagne :
 JSON compact, clés d'objet triées récursivement (`params` compris), valeurs par défaut explicites,
-contenant `{"conditions": [...], "format", "lab_frame_version": 2, "name", "seed"}` — sans `notes`
+contenant `{"conditions": [...], "format", "lab_frame_version": 2, "name", "seed"}` : sans `notes`
 ni `display` (texte libre et écran par défaut, sans effet sur les images : la résolution et la
 cadence réelles sont dans chaque en-tête). Modifier une condition (niveaux, `level_range`, codage,
 paramètres d'un greffon, ordre…) sans renommer la campagne change donc l'étiquette : une capture

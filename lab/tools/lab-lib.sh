@@ -11,7 +11,7 @@
 #
 # Réglages (environnement, pour les tests surtout) : VQ_CMD_TIMEOUT (10 lectures de status.json),
 # VQ_POLL (1 s), VQ_RECONNECT_WAIT (3 s), VQ_FG_WAIT (3 s), VQ_ADB_TIMEOUT (30 s : délai maximal de
-# chaque appel adb COURT — état, status.json, dumpsys, liste, commande ; adb peut rester bloqué
+# chaque appel adb COURT : état, status.json, dumpsys, liste, commande ; adb peut rester bloqué
 # quand l'appareil passe « offline » ; les transferts longs ont leur propre garde, pull-capture.sh).
 
 EXT_CAP=/sdcard/Android/data/${PKG:-com.vorqalux.lab}/files/captures

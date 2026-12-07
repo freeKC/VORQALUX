@@ -1,4 +1,4 @@
-//! `vq-wire` — formats filaires de VORQALUX (aucune E/S, aucune dépendance interne).
+//! `vq-wire` : formats filaires de VORQALUX (aucune E/S, aucune dépendance interne).
 //!
 //! Contenu, conformément au contrat §3.1 de `docs/ARCHITECTURE.md` :
 //! - [`crc32c`] : CRC32C Castagnoli réfléchi (DOSSIER §5) ;

@@ -1,4 +1,4 @@
-# Optical Lab — séance 1, premier contact physique (2026-12-03)
+# Optical Lab : séance 1, premier contact physique (2026-12-03)
 
 Mise à jour du 2026-12-03, 14 h 30 : une salve de cinq rafales prise à midi est décrite au §9 (elle ne modifie pas les §1 à §8, qui portent sur la rafale du matin).
 
@@ -284,8 +284,8 @@ transfert de fichier, un débit soutenu ni un décodage sur le téléphone.
 | `A-d2` (ordre inverse) | 3840 × 2160 | 386, 0 perdue | 379 | 0,818 (**0,727 à 0,988**) | cadrage instable (0,93, glissement jusqu'à 0,73, palier ≈ 0,81 sur les images 197 à 333) : non cumulée, non rejouée |
 | `A-d1-r3` | 3840 × 2160 | 386, 0 perdue | **161** | 0,910 (0,31 à 1,07) | ÉCHEC (géométrie instable ; téléphone probablement déplacé) |
 | `A-d8` (ajout de séance) | 4080 × 3060 | 386 écrites, **138 perdues** | 156 | 0,988 (0,26 à 1,04) | ÉCHEC |
-| `A-d8-pool` (second essai, réserve de 1 800 Mio) | 4080 × 3060 | 321 écrites, 408 perdues (13 i/s) | non rapatriée | — | ÉCHEC |
-| `t4080_a` (essai court, sans mire) | 4080 × 3060 | 90, 0 perdue, file d'écriture vide | — | — | la taille est offerte et tient 3 s |
+| `A-d8-pool` (second essai, réserve de 1 800 Mio) | 4080 × 3060 | 321 écrites, 408 perdues (13 i/s) | non rapatriée | - | ÉCHEC |
+| `t4080_a` (essai court, sans mire) | 4080 × 3060 | 90, 0 perdue, file d'écriture vide | - | - | la taille est offerte et tient 3 s |
 
 - Rapatriement différé : 21,7 / 10,9 / 20,7 / 13,0 Mio/s selon la rafale (SHA-256 identiques),
   puis suppression contrôlée sur le téléphone. Les quatre bruts sont copiés sur la machine de
@@ -421,3 +421,13 @@ matin (`a-hist64x4-w8` 338 et 408 / 408, `a-hist64x3-w8` 362 et 408, contre 148 
    bord entre 4/7 et 2/3 ne vaut que pour la variante gelée (148 et 369 / 408 au 2/3) : les zones
    3 × 3 et 4 × 4 décodent `bin-c2-rs` à 408 / 408 au 2/3, choix a posteriori à valider sur données
    neuves. La capture en 4080 × 3060 n'a rien donné d'exploitable.
+
+## Note du 2026-12-07 : pièces archivées et tiret cadratin
+
+Le 2026-12-07, par délégation du propriétaire, le caractère U+2014 (tiret cadratin) a été remplacé par
+un trait d'union dans 21 fichiers texte de `data/lab_seance1_20261203/` (`check.txt`, `summary.txt`,
+`summary_codes.txt`, `tx_bilan.json`, auto-tests `selftest_*.json`) : tiret entouré d'espaces remplacé par un trait d'union entouré d'espaces, tiret isolé par un trait
+d'union, aucun autre changement.
+Ces pièces ne sont donc plus identiques octet pour octet aux sorties des outils de la séance : elles
+n'en diffèrent que par ce caractère. Les fichiers d'origine restent dans le dossier de séance (hors
+dépôt) et dans l'historique du dépôt (commit `c694979` et antérieurs). Les bruts ne sont pas concernés.

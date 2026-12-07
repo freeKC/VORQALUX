@@ -1,6 +1,6 @@
-# ADR 0013 — Comparaison des architectures multirésolution : huit architectures, règles d'équité, critères écrits d'avance, démonstration du point G
+# ADR 0013 : Comparaison des architectures multirésolution (huit architectures, règles d'équité, critères écrits d'avance, démonstration du point G)
 
-Date : 2026-12-05 — Statut : proposé par le workflow de conception (trois propositions, trois
+Date : 2026-12-05 ; Statut : proposé par le workflow de conception (trois propositions, trois
 juges, deux travaux d'appui, synthèse), corrigé après cinq relectures adverses (tours 1 à 5),
 simplifié par la décision D-j, prise par délégation du propriétaire (accumulation entre états sortie
 des critères), et clos au tour 6 (quatre derniers constats ; section « Corrections après relecture » à la
@@ -111,11 +111,11 @@ Base : la proposition « contraintes du réel d'abord », classée première par
 | Fichier de G de 4 Mio | Le fort finirait en ≈ 2 à 3 s, débit dominé par l'acquisition ; règle de taille en D10 | CALCUL |
 | Oignon à débit plein (ON-D9, O9) sans mention de Δw = 1 | Écart déclaré à ANT § 8 point 7 ; propagation mesurée (D3, (5)) | ANT § 8 |
 | Chase « sans changement » du transport | Réémet les mêmes symboles, contre DIR C et ADR 0012 D5 : 8-CH n'est jamais le signal de G (D3, (8)) | DIR C, ADR 0012 D5 |
-| « Lot T3 en parallèle de T1 », mesure de (5) et (8b) dès l'analyse de C0 (modulation) | Les décodeurs et émulateurs doivent d'abord exister ; ordre corrigé dans les lots | — |
+| « Lot T3 en parallèle de T1 », mesure de (5) et (8b) dès l'analyse de C0 (modulation) | Les décodeurs et émulateurs doivent d'abord exister ; ordre corrigé dans les lots | - |
 
 ## Décision
 
-### D0 — Thèse de travail et ce qui la réfuterait
+### D0 : Thèse de travail et ce qui la réfuterait
 
 Thèse retenue, à mettre à l'épreuve et non à défendre : **jusqu'à 1920 × 1080, la compatibilité
 multirésolution s'obtient d'abord par le codage d'une monocouche binaire dense (famille (8)) ; une
@@ -129,7 +129,7 @@ au point G : la famille (8) y accède par la porte P1 (K4) ; la meilleure archit
 accède par une séance G-bis planifiée d'office, sous la même borne de débit et sans avoir à passer
 au-dessus de l'enveloppe (D10) ; chacune publie son surcoût avant sa séance.
 
-### D1 — Conventions
+### D1 : Conventions
 
 - **Débits.** Deux grandeurs, jamais mêlées : (a) **débit de fichier** = taille du fichier /
   (horodatage capteur de l'image qui complète le dernier chunk − première image), SHA-256 vérifié
@@ -170,11 +170,11 @@ au-dessus de l'enveloppe (D10) ; chacune publie son surcoût avant sa séance.
   | Nom ici | Construction | « information » | « modulation » | « réel » | Statut |
   |---|---|---|---|---|---|
   | **8-MR** | plusieurs rendements à motif fixe (types d'états), symboles nouveaux à chaque état ; M0 | 8c | 8a | 8a (FF1-H) | signal de G de la famille (8) (K4) |
-  | **8-CH** | répétition des mêmes mots LDPC, combinaison de Chase chez le faible ; M1 | 8a | — | — | annexe A ; **jamais signal de G** (DIR C) |
+  | **8-CH** | répétition des mêmes mots LDPC, combinaison de Chase chez le faible ; M1 | 8a | - | - | annexe A ; **jamais signal de G** (DIR C) |
   | **8-IR** | redondance incrémentale, parité neuve à chaque passage ; M1 | 8b | 8b | 8b | annexe A, hors critères |
-  | **8-SR** | code sans rendement à décisions souples ; M1 | — | — | 8c | annexe A, facultatif |
+  | **8-SR** | code sans rendement à décisions souples ; M1 | - | - | 8c | annexe A, facultatif |
 
-### D2 — Contrat commun à toutes les architectures
+### D2 : Contrat commun à toutes les architectures
 
 1. **Symboles nouveaux du même fichier.** Chaque couche porte des blocs LDPC distincts dont la charge
    est faite de symboles RaptorQ distincts du même fichier (identifiants ESI disjoints entre couches) ;
@@ -234,13 +234,13 @@ au-dessus de l'enveloppe (D10) ; chacune publie son surcoût avant sa séance.
    tout code du lot A5b**. **Aucun registre ne contient de programme d'accumulation** (annexe A). La
    session 1 de G (ou de G-bis) sert de pose de confirmation (K4, D10).
 
-### D3 — Les huit architectures (spécification arrêtée)
+### D3 : Les huit architectures (spécification arrêtée)
 
 Cellule de base : 2 px d'écran. Zone de données de la géométrie de la campagne (FF1 : M = 20,
 2 800 × 1 600 px, 1 400 × 800 cellules). Tenue 6 (20 états/s). Les rendements numériques sont fixés
 par la règle D2.7 ; seuls les modes cibles sont fixés ici. Tous les points jugés sont en M0 (D1).
 
-#### (1) FF1 binaire dense monocouche — référence permanente
+#### (1) FF1 binaire dense monocouche : référence permanente
 
 - Labo : `binary`, `cell_px` ∈ {2, 3, 4, 8} ; ancres `bin-c2`, `bin-c3`, `bin-c4`, `bin-c8` de toutes les
   campagnes. Produit : FF1 tel quel (ADR 0012), un code par session.
@@ -251,7 +251,7 @@ par la règle D2.7 ; seuls les modes cibles sont fixés ici. Tous les points jug
   **FF1*** = binaire 2 px, dans la même rafale, au code que la règle D2.7 fixe pour R1 (registre de
   S2 ; registre de G, D2.8, pour la séance G) ; FF1 au meilleur code a posteriori n'est qu'une borne.
 
-#### (2) Haar hiérarchique optimisé — référence obligatoire, défendue à son meilleur
+#### (2) Haar hiérarchique optimisé : référence obligatoire, défendue à son meilleur
 
 - Labo : `haar_p1`, `cell_px` 2. Convention d'amplitude unique : base B = 0,5 ± Δ en luminance
   linéaire, détails d'amplitude a_s par étage, contrainte de crête **Δ + 3 Σ a_s ≤ 0,5** (pleine
@@ -268,7 +268,7 @@ par la règle D2.7 ; seuls les modes cibles sont fixés ici. Tous les points jug
   (modification de `coding_segments` de `haar.rs`).
 - Couche robuste : B ; décodeur `haar_p1_s0`. Jamais retiré des campagnes ; verdict par K9.
 
-#### (3) Modulation hiérarchique binaire à densité contrôlée — construite et filmée, non prioritaire pour G
+#### (3) Modulation hiérarchique binaire à densité contrôlée : construite et filmée, non prioritaire pour G
 
 Nouvelle modulation `weight_class` (fichier `lab/crates/vq-lab-core/src/weight.rs`), qui sert aussi
 le témoin de fuite et (7a).
@@ -288,7 +288,7 @@ le témoin de fuite et (7a).
   |---|---|---|---|---|---|---|
   | **H2{1,3}** (exemple de la directive) | 2 × 2 | {1} {3} | 4 (4) | 1 + 2 | 0,750 | R3 (bloc de 4 px) |
   | **H3{2,7}** | 3 × 3 | {2} {7} | 36 (32) | 1 + 5 | 0,667 | R5 (bloc de 6 px) |
-  | **R4** (récursif 2 × 2 dans 2 × 2) | 4 × 4 | 4 × 4 : {6} {10} ; 2 × 2 : {1} {3} | — | 1 + 2 + 8 | 0,688 | B0 → R5, B1 → R3, A → R1 |
+  | **R4** (récursif 2 × 2 dans 2 × 2) | 4 × 4 | 4 × 4 : {6} {10} ; 2 × 2 : {1} {3} | - | 1 + 2 + 8 | 0,688 | B0 → R5, B1 → R3, A → R1 |
 
   Variantes **évaluées par conditionnement a posteriori** sur les champs i.i.d. filmés (`bin-c2`,
   méthode de PRE, `ff1-blocs` étendu, A3), sans temps d'écran : H3{1,8}, H3{3,6}, G3{0‑3 | 6‑9},
@@ -351,7 +351,7 @@ le témoin de fuite et (7a).
 - Couche robuste : la classe grossière (cible R3 pour 4 px, R5 pour 6 px) ; décodeur `binary_mix_s0`.
 - Le partage du temps pur n'est pas une condition : il se calcule exactement sur les ancres (D1).
 
-#### (5) Modulation hiérarchique inspirée d'OnionCode — décodeurs sur champ i.i.d.
+#### (5) Modulation hiérarchique inspirée d'OnionCode : décodeurs sur champ i.i.d.
 
 - Construction « oignon par densité » par inversion de polarité : bloc de n = 2m + 1 cellules, bit
   prioritaire u et 2m bits libres d ; si u = 1, émettre (d, 1) si poids(d) ≥ m, sinon (¬d, 0) ; si u = 0,
@@ -376,7 +376,7 @@ le témoin de fuite et (7a).
   données (u occupe toute la surface, comme la base de (3)) ; (5) est soumise à K5 comme toute
   variante et figure dans K12 (b).
 
-#### (6) Luminance haute résolution et chrominance basse résolution — conditionnée à un essai de chrominance
+#### (6) Luminance haute résolution et chrominance basse résolution : conditionnée à un essai de chrominance
 
 ```json
 {"modulation": "luma_chroma", "cell_px": 2, "channels": "rgb",
@@ -439,7 +439,7 @@ captures FF1, sans temps d'écran ; outils du lot A3.
   sur les captures FF1 longues (annexe A). 8-CH réémet les mêmes symboles d'un passage à l'autre
   (contre DIR C et ADR 0012 D5) : il n'est **jamais** le signal de G, quelle que soit la révision.
 
-### D4 — Règles d'équité et budgets communs
+### D4 : Règles d'équité et budgets communs
 
 - **E1 Surface** : même zone de données, mêmes marqueurs, bandeaux et règles (M = 20) ; pilotes 1/64 au
   granule ; classes réparties pour voir tout le champ (R2, anneau ou carte du flou, déclaré) ; marges
@@ -472,7 +472,7 @@ captures FF1, sans temps d'écran ; outils du lot A3.
   fichier déclarée (24 Mio par défaut pour les conversions).
 - **E9 Calcul** : même banc (S24+ bridé, 4 fils de front au plus) ; le faible mesuré à part.
 
-### D5 — Récepteurs de référence
+### D5 : Récepteurs de référence
 
 R1 = 3840 × 2160 à 30 i/s ; R2 = 2560 × 1440 à 30 i/s ; R3 = 1920 × 1080 à 30 i/s ; R4 = 1920 × 1080
 à 60 i/s ; R5 = 1280 × 720 à 60 i/s. Même S24+, même support, cadrage 4K 1,00 à 1,05, pose 8 ms, ISO de
@@ -485,7 +485,7 @@ caméras physiques de la caméra logique 0, qui regroupe les caméras physiques 
 caméra principale, focale 5,4 mm, et la caméra physique 2, focale 2,2 mm, qui voit ≈ 0,58 fois
 l'échelle, CALCUL sur `probe.json` repris dans CALC) : option G+, NOT RUN, hors chemin critique.
 
-### D6 — Métriques de la frontière de Pareto et protocole de chacune
+### D6 : Métriques de la frontière de Pareto et protocole de chacune
 
 | Métrique | Définition | Protocole | Étiquette |
 |---|---|---|---|
@@ -511,7 +511,7 @@ minimale M3, robustesse M4, complexité M5, énergie M7 ou son indicateur provis
 sur le seul débit (DIR D). Les points d'accumulation (annexe A) sont publiés à part, marqués « hors
 critères ». K16 choisit un candidat pour le produit ; il ne réduit pas la frontière publiée.
 
-### D7 — Statistique
+### D7 : Statistique
 
 - **Unité de réplication : la pose** (l'utilisateur repose le téléphone : nouveau champ de flou,
   nouvelle phase). Les états d'une pose ne sont pas indépendants.
@@ -539,7 +539,7 @@ critères ». K16 choisit un candidat pour le produit ; il ne réduit pas la fro
   Repère : GMI du produit sur les quatre rafales de la séance B (poses différentes) 0,8143 / 0,9114 /
   0,8662 / 0,8952, écart-type relatif 4,9 % ; avec l'égaliseur 1,8 % (CALCUL sur EG § 10). Règle K15.
 
-### D8 — Critères de décision écrits avant les résultats
+### D8 : Critères de décision écrits avant les résultats
 
 Tous les critères lisent des points en régime M0 (D1), aux codes d'un registre tirés du même menu
 pour les deux côtés (D2.5) ; aucun ne lit une grandeur d'accumulation entre états (annexe A).
@@ -679,7 +679,7 @@ pour les deux côtés (D2.5) ; aucun ne lit une grandeur d'accumulation entre é
   nouveaux à toutes les couches (DIR C), en M0.
 - **KG** : critère du point G, D10.
 
-### D9 — Registre des prédictions (enregistré avant toute donnée de C0)
+### D9 : Registre des prédictions (enregistré avant toute donnée de C0)
 
 Chaque prédiction est confrontée à sa mesure (K14). Les fourchettes « flou 0 / flou 0,8 » encadrent le
 résultat attendu ; une mesure hors fourchette réfute la prédiction, pas l'architecture. P7, P8 et P9
@@ -706,7 +706,7 @@ résultat attendu ; une mesure hors fourchette réfute la prédiction, pas l'arc
 | P19 | (6) | aucune prédiction chiffrée (HYPOTHÈSE de borne ≈ 220 Kio/s au faible, non retenue) | NOT RUN |
 | P20 | Branche de K4 (critère R / GMI ≤ 0,80 de D2.8 pour les types ; programme de la règle de D3 (8)) | flou 0 : branche (i), type robuste code 0 en R3 (GMI 0,537 ≥ 0,4167), programme de période 8 à 3 états robustes : D(R3) 294,3 et D(R1) 1 295,1 Kio/s sans égaliseur (type dense code 3), 1 414,2 avec égaliseur au fort (code 4) ; flou 0,8 : rien en R3, même 1/6 (0,80 × 0,203 = 0,162 < 1/6) ; en R2 (GMI 0,335), code 0 refusé, 1/4 admis : branche (ii) si A3 construit 1/4, programme de période 7 à 3 états robustes, D(R2) 252,3 et D(R1) 1 167,3 Kio/s (marge de 8,6 % sur le seuil de 1 075,2 ; HYPOTHÈSE de NET proportionnel au rendement), sinon branche (iii) ; **1/6 ne peut jamais être le type robuste d'un signal de G** sous cette règle (D(R1) 910,5 ou 992,2 < 1 075,2) | CALCUL `tour5.out` § 1 et 2 (types admis) et `tour6.out` (programme) sur REJEU NON VALIDÉ ; HYPOTHÈSE : la perte ≤ 0,1 % suit le critère R / GMI |
 
-### D10 — Démonstration du point G
+### D10 : Démonstration du point G
 
 **Chemin de G.** C0 (calage) → A2 (analyse) → A3 (outils de l'axe codage, menu déclaré) → **porte
 P1 (K4)**, avec le registre de G (D2.8) et le surcoût de la famille (8) publiés → A5 (un seul lot
@@ -875,10 +875,10 @@ L8 et le portage du signal retenu), même critère KG ; **seule G-2 peut être p
 Les efforts sont des HYPOTHÈSES de conduite. Chemin critique de G : A0 → A1 → A2 → A3 → A4 → A5 → A13.
 Chemin de G-bis : A6 → A7 → A8 → A9 → A10 → A5b → A13b. Hors chemin critique : A16 (accumulation).
 
-**A0 — Enregistrement.** Commit de cet ADR, du plan et du registre des prédictions D9 avant l'analyse de
+**A0 : Enregistrement.** Commit de cet ADR, du plan et du registre des prédictions D9 avant l'analyse de
 C0. Critère : commit daté antérieur au premier fichier d'analyse de C0.
 
-**A1 — Séance C0 (MESURE, prête).** Plan C0 plus les ajouts du plan (F-r1-c0 obligatoire ; **F-r6**
+**A1 : Séance C0 (MESURE, prête).** Plan C0 plus les ajouts du plan (F-r1-c0 obligatoire ; **F-r6**
 et F-t3 à tenue 6, paire de K4 ; F-z3b et F-z6b à 60 i/s ; A-a2 avec chrominance), sept groupes de
 ≤ 8 Gio. Préalables (plan § 2, § 3.2) : déchargement réglé et éprouvé avant toute rafale ;
 ≥ 20,38 Gio libres sur D: (CALC `tour4.out` § 1). Critères : chaque groupe fermé par `fin` en code 0
@@ -887,12 +887,12 @@ sans `run.json` mises de côté et reprises (`reste`) ; aucune rafale refusée p
 bruts gardés ≤ 12 Go, bruts locaux ≤ 19,08 Gio ; HDR coupé vérifié ; décodages FF1 après la
 séance ; ÉCHEC et reprises publiés (K14).
 
-**A2 — Analyse de C0 (REJEU).** K1, K2, GMI par mode et par zone (avec et sans égaliseur),
+**A2 : Analyse de C0 (REJEU).** K1, K2, GMI par mode et par zone (avec et sans égaliseur),
 synchronisation en R5, champ de vue, effet de la tenue (F-t3 contre F-z3, F-r6 contre F-r1-c0), carte
 du flou 8 × 5 et choix anneau / carte pour (4), plans U, V de A-a2, repère R*. Critère : rapport
 `docs/reports/C0_calage.md` régénéré par script ; P1 à P4 et P18 confrontées.
 
-**A3 — Outils de l'axe codage (`crates/fast/labreplay`, REJEU).** `ff1-multirate` (8-MR, NET D5),
+**A3 : Outils de l'axe codage (`crates/fast/labreplay`, REJEU).** `ff1-multirate` (8-MR, NET D5),
 `ff1-complete` (t95, seul outil pour G et G-bis, format commun, rééchantillonnage par blocs de 20
 états ou par poses), `ff1-onion` (ON-D4, ON-D9, ON-P4 ; suite des blocs du flux u, décodeur limité
 et complet), `ff1-blocs` étendu (dont H4{2,6,10,14} et R8, biais déclaré), LDPC 1/4 et 1/6.
@@ -901,65 +901,65 @@ limite à 1 % d'erreur de bloc (SIMULATION), sinon hors du menu ; t95 d'un motif
 de `vorqalux fast-logical` (SIMULATION) ; suites relues par `ff1-complete`, identité limité /
 complet sur u (TEST) ; **menu déclaré** dans le rapport du lot, committé avant A4 (D2.5).
 
-**A4 — Porte P1.** K4 sur F-r6 / F-t3 (et F-z5, F-m5 pour la branche (ii)) ; registre de G (D2.8) ;
+**A4 : Porte P1.** K4 sur F-r6 / F-t3 (et F-z5, F-m5 pour la branche (ii)) ; registre de G (D2.8) ;
 surcoût de la famille (8) publié. Critère : décision, estimations ponctuelles en NET D5, marge, t95,
 branche, seuils de confirmation sans marge et `registre_G.json` (SHA-256) committés avant tout code
 du lot A5 ; P6 et P20 confrontées.
 
-**A5 — Lot produit du signal de G (8-MR, FF1-H)** (après clôture de L8 et L8c ; branches (i) ou (ii)).
+**A5 : Lot produit du signal de G (8-MR, FF1-H)** (après clôture de L8 et L8c ; branches (i) ou (ii)).
 Révision de l'ADR 0012 ; `crates/fast`, `crates/sched`, `apps/desktop`, `apps/cli` (`fast-decode`,
 `--resume`, `--types robuste`), `crates/fast/labreplay` ; lot de type L4 (HYPOTHÈSE MRD). Critères :
 `vorqalux fast-logical` (SIMULATION) SHA-256 identique pour 16 et 100 Mio, pertes 0, 1, 3 %, arrivée en
 cours d'émission, reprise sur deux captures (`--resume`, fragments persistés) ; décodeur limité aux
 états robustes reconstruisant seul ; FF1 à un code et P0 inchangés (empreintes de F-r3 identiques).
 
-**A5b — Lot produit de G-bis** (après A10 et `registre_Gbis.json`, si K16 désigne une candidate).
+**A5b : Lot produit de G-bis** (après A10 et `registre_Gbis.json`, si K16 désigne une candidate).
 Même contenu et mêmes critères que A5 pour l'architecture à couches désignée.
 
-**A6 — Labo : modulations et codes.** `weight_class` ((3), témoin, (7a)), Haar par étage et démappeur
+**A6 : Labo, modulations et codes.** `weight_class` ((3), témoin, (7a)), Haar par étage et démappeur
 conjoint, `binary_mix` (`ring`, carte du flou, `holds`), codes LDPC par classe dans `vqlab codes`
 (menu de D2.5), décodeurs limités, **suite des blocs décodés état par état** par condition (limité et
 complet, format commun). Critères : boucle sans canal à 0 bit faux ; vecteurs dorés ; identité `_sK`
 / complet ; suite relue par `ff1-complete` (TEST) ; `archi_v1` validée par `vqlab validate`. Sans la
 suite de blocs, aucune de (2), (3), (4), (7) n'est désignable pour G-bis, ce qui est écrit.
 
-**A7 — Simulateur et présélection.** K3 ; paramètres Haar-D2 et variantes (3), (4) par la même
+**A7 : Simulateur et présélection.** K3 ; paramètres Haar-D2 et variantes (3), (4) par la même
 procédure ; placement de Z-30 ; registre des paramètres figé. Critère : calage publié (ou « K3 non
 tenu » et paramètres par défaut).
 
-**A8 — Séance S1 (MESURE).** 4 poses × 5 modes, `archi_v1` (15 conditions, tenue 6), deux rapatriements
+**A8 : Séance S1 (MESURE).** 4 poses × 5 modes, `archi_v1` (15 conditions, tenue 6), deux rapatriements
 par pose (6,31 et 2,68 Gio ; CALC). Critères : ≥ 90 % des états identifiés par condition, ordre
 direct / inverse alterné, aucune rafale refusée par le garde-fou.
 
-**A9 — Analyse de S1.** K5, codes des couches, des ancres et de FF1* (D2.7, menu de D2.5) dans
+**A9 : Analyse de S1.** K5, codes des couches, des ancres et de FF1* (D2.7, menu de D2.5) dans
 `rendements_S2.json`, σ_d, effectif de S2 (K15). Critère : registre committé (SHA-256) avant S2.
 
-**A10 — Séances S2 (MESURE).** ≥ 8 poses, survivants + ancres, (7a), (7b) et leurs jumeaux ; pose
+**A10 : Séances S2 (MESURE).** ≥ 8 poses, survivants + ancres, (7a), (7b) et leurs jumeaux ; pose
 défocalisée, pose lointaine, rafale à la main (R1 et R3). Critères : K6 à K9, K12, K13 (7), K16 et
 candidate de G-bis publiés (M0) ; `registre_Gbis.json` committé si une candidate est désignée.
 
-**A11 — Chrominance.** C1 (CAP § 9), puis `luma_chroma` et SC si K13 le permet. Critère : (6) jugée
+**A11 : Chrominance.** C1 (CAP § 9), puis `luma_chroma` et SC si K13 le permet. Critère : (6) jugée
 par K5 à K8 ou abandonnée par K13.
 
-**A12 — Cadences (point E).** ST1 : T5, T4a à T4c, M = 12 en R1 et R5 (CAP § 9) ; récepteurs en rejeu :
+**A12 : Cadences (point E).** ST1 : T5, T4a à T4c, M = 12 en R1 et R5 (CAP § 9) ; récepteurs en rejeu :
 (a) état dominant (T5), (b) décodeur à deux prises (T4a à T4c, CAP § 4), chacun ≥ 0,9 fois le gain
 calculé par CAP § 4, sinon « non tenu » ; ST2 : (7c) seulement si (b) tient, sinon NOT RUN.
 
-**A13 — Séance G (MESURE).** D10. Critère : KG (« G démontré hors ligne », ou G-R ; en branche (ii),
-« G partielle », non démonstrative). **A13b — Séance G-bis (MESURE).** D10, même critère.
+**A13 : Séance G (MESURE).** D10. Critère : KG (« G démontré hors ligne », ou G-R ; en branche (ii),
+« G partielle », non démonstrative). **A13b : Séance G-bis (MESURE).** D10, même critère.
 
-**A14 — Banc de complexité et d'énergie (TEST, MESURE).** `vq_fast_bench` étendu aux finalistes,
+**A14 : Banc de complexité et d'énergie (TEST, MESURE).** `vq_fast_bench` étendu aux finalistes,
 journal `BatteryManager`. Critères : K10, M6 et M7 publiés pour chaque finaliste.
 
-**A15 — Rapport final.** Frontières en M0 par mode et sur tous les axes, confrontation de D9, résultats
+**A15 : Rapport final.** Frontières en M0 par mode et sur tous les axes, confrontation de D9, résultats
 négatifs, points de l'annexe A à part, « Précisions » ajoutées à cet ADR. Critère : K14.
 
-**A16 — Accumulation entre états : émulation puis révision M1 de cet ADR** (hors chemin critique ;
+**A16 : Accumulation entre états, émulation puis révision M1 de cet ADR** (hors chemin critique ;
 annexe A). (a) Émulation par rejeu sur les captures FF1 longues de C0 (puis de G), publiée « à titre
 d'information, hors critères » ; (b) après C0 et S1, révision committée qui décide si M1 est ouvert,
 sur un critère écrit dans la révision, avant toute séance qui jugerait un point M1.
 
-## Annexe A — Accumulation entre états : axe d'étude, hors critères
+## Annexe A : Accumulation entre états, axe d'étude hors critères
 
 **A.1 Pourquoi hors critères (décision D-j).** Le régime M1 (8-IR, 8-CH, couches robustes
 accumulées entre états) portait presque tous les défauts restants des tours 1 à 4 : (a) il n'est
@@ -1108,7 +1108,7 @@ calculs `apres_c0_regle`, `apres_c0_registre`, `apres_c0_seance` (`.py`, `.out`,
 registre, échelle et règle de prédiction uniques, communs avec l'ADR 0012 ; planchers de la plage
 dynamique ; règle d'admission statistique ; durée de séance fondée sur la conduite mesurée en C0.
 
-### Rév. a — Ce que C0 a montré et démenti (détail : C0 § 0 à § 9)
+### Rév. a : Ce que C0 a montré et démenti (détail : C0 § 0 à § 9)
 
 - MESURE à la main, décodage hors ligne : `f24m.bin` (24 Mio) reconstruit en 1920 × 1080 au code 0
   (F-t3, 857,3 Kio/s de débit de fichier) et en 3840 × 2160 au code 3 (F-r6, 1 631,1 Kio/s). Deux
@@ -1129,9 +1129,9 @@ P17 et P19 NOT RUN (variantes non construites, A-a2 non filmée) ; P18 au-dessus
 (× 1,520 et × 1,574), × 1,172 à × 1,177 en 4K ; P20 en partie tenue (robuste code 0, programme 8 / 3
 retrouvé à 294,0 / 1 295,1 Kio/s au seul critère R / GMI), démentie pour la perte.
 
-### Rév. b — Décisions D-k1 à D-k7
+### Rév. b : Décisions D-k1 à D-k7
 
-**D-k1 — La main est la condition de référence.** *Texte.* Toute prise est faite téléphone tenu à
+**D-k1 : La main est la condition de référence.** *Texte.* Toute prise est faite téléphone tenu à
 la main. « Même pose » et « même support » se lisent « prises à la main répétées » ; l'unité de
 réplication de D7 est la prise ; l'échelle médiane (éq. 4K), son étendue et la vitesse du centre de
 chaque prise sont publiées avec toute comparaison ; M4d est sans objet. *Remplace.* D5 l. 478 ; E6
@@ -1145,7 +1145,7 @@ sur son support » (`docs/reports/FF1_seanceB.md` l. 80) ; `STATUS.md` (réponse
 établit que toutes les séances antérieures étaient à la main. D-k1 et `STATUS.md` priment ; le
 rapport n'est pas réécrit.
 
-**D-k2 — Règle d'admission d'un type à la main** (remplace la condition de perte de D2.8 ; corrigée
+**D-k2 : Règle d'admission d'un type à la main** (remplace la condition de perte de D2.8 ; corrigée
 après relecture : règle C3 de Rév. c). *Texte.* Un type (cellule, code) est admis à un mode cible si,
 sur une capture directe à la main de ce mode : (a) R / GMI ≤ 0,80, la GMI du type étant lue par le
 rejeu en coset (`ff1-run`, colonne `type`) ; (b) son NET D5 est publiable sur toute la capture
@@ -1166,7 +1166,7 @@ reconstruction. Sous 2 %, il faut 149 blocs sans perte, 236 avec une perte, 313 
 *Retrait.* Un type admis par une prise de G et non publiable sur une seconde prise du même mode :
 règle revue avant la suite.
 
-**D-k3 — Le chemin vers G ne passe plus par une porte K4 bloquante.** *Texte.* (a) Le lot produit
+**D-k3 : Le chemin vers G ne passe plus par une porte K4 bloquante.** *Texte.* (a) Le lot produit
 A5 (8-MR, « FF1-H » ; conception : ADR 0012, révision FF1-H) démarre maintenant, avec un programme
 paramétrable dans la grammaire `--program` de l'ADR 0012 : types (cellule, code), nombre d'états par
 type, période p ∈ {16, 32, 64}, disposition par la règle de l'ADR 0012 § 1.2, sans rang explicite ;
@@ -1187,7 +1187,7 @@ fichier dans leur mode (MESURE) ; l'utilisateur vient rarement ; DIR G demande l
 disparaît. *Retrait.* Programme paramétrable impossible sans changer FF1 à un code (empreintes de
 F-r3) : retour à un registre figé avant le code.
 
-**D-k4 — Cadrage à la main.** *Texte.* Fenêtre d'échelle 0,93 à 0,97 éq. 4K (divisée par k à k fois
+**D-k4 : Cadrage à la main.** *Texte.* Fenêtre d'échelle 0,93 à 0,97 éq. 4K (divisée par k à k fois
 la distance), cadrage fait dans le mode de la rafale qui suit. *Remplace.* D5 l. 478 (« cadrage 4K
 1,00 à 1,05 ») ; plan § 3.1 (cadrage en 1920 × 1080). *Motif.* À 0,986, les carrés noirs restaient
 à 20 px du bord sur les dix rafales de C0 ; à 0,967, à 40 px (C0 § 5.4). *Conséquence chiffrée.*
@@ -1198,7 +1198,7 @@ au lieu de 3 (`apres_c0_registre.out` § 3). Effet sur les pertes : NOT RUN. Pr�
 `cadrage.py` vise 1,00 à 1,05 (l. 56-57), `lab-run.sh --cadrage` filme en 1920 × 1080. *Retrait.*
 GMI avec égaliseur < 0,8333 (seuil du code 3) sur les prises E1 de G sans incident de cadrage.
 
-**D-k5 — Aucun rejeu réduit ne vaut capture directe.** *Texte.* Tout résultat fondé sur un rejeu
+**D-k5 : Aucun rejeu réduit ne vaut capture directe.** *Texte.* Tout résultat fondé sur un rejeu
 réduit par logiciel reste REJEU NON VALIDÉ, en information, hors de tout critère, registre et choix
 de code. *Remplace.* K2 l. 549-553 ; la présélection d'A7 se fait par K3 ou par défaut. *Motif.* K2
 non tenu ; deux prises directes à la main s'écartent déjà de plus de ± 10 %. *Conséquence chiffrée.*
@@ -1206,7 +1206,7 @@ Les modes réduits se mesurent en capture directe (S1, S2, G) ; P1 à P3, P6, P1
 P20 gardent leur base REJEU NON VALIDÉ. *Retrait.* K2 reformulé contre la dispersion entre prises
 directes, tenu sur deux séances.
 
-**D-k6 — Durée d'une rafale de transfert.** *Texte.* Toute rafale destinée à un transfert complet
+**D-k6 : Durée d'une rafale de transfert.** *Texte.* Toute rafale destinée à un transfert complet
 dure au moins 1,25 × F / D, D = NET D5 que le récepteur visé tire des types qu'il lit. Pour G, F est
 choisi pour que le plus faible récepteur visé finisse en moins de 60 s ; une prise de E3 ou d'un
 récepteur plus faible est dimensionnée pour le type le plus robuste qu'elle lit, seul (règle
@@ -1216,7 +1216,7 @@ fallait 1,25 × 24 576 / 587,6 = 52,3 s. *Conséquence chiffrée.* G-A : 12 Mio,
 et 54 s (E3) ; G-C : 512 Kio (deux chunks), captures de 17 s (E1), 20 s (E2), 58 s (E3 à E5).
 *Retrait.* t95 disponible (`ff1-complete`, A3) : la règle devient t95 ≤ 60 s.
 
-**D-k7 — Plage dynamique d'un signal unique** (corrigée après relecture). *Texte.* Le signal de G
+**D-k7 : Plage dynamique d'un signal unique** (corrigée après relecture). *Texte.* Le signal de G
 vise la plage dynamique la plus large que le matériel permette : programme périodique à N types
 (2 ≤ N ≤ 6), type = (cellule de 2, 3, 4, 6, 8 ou 12 px, code du menu), symboles nouveaux du même
 fichier, un tourniquet par type ; chaque récepteur décode tous les types qu'il peut ; le type le plus
@@ -1255,7 +1255,7 @@ sans plancher) se gonfle à volonté : d'où les conditions (iii) à (v) et la p
 plancher (iv) porte sur les types du programme, seuls mesurés ; un plancher sur η^menu serait plus
 juste, mais D*(r) est une prédiction croisée en E3 et au-delà : il est publié, pas exigé.
 
-### Rév. c — D-k2 : formulations candidates et effet sur C0 (CALCUL, en information)
+### Rév. c : Formulations candidates de D-k2 et effet sur C0 (CALCUL, en information)
 
 Toutes gardent R / GMI ≤ 0,80. A : NET D5 publiable sur toute la capture. B : A + pertes ≤ 0,1 %
 sur les états observés (forme proposée initialement). C1 : A + pertes ≤ 0,1 % sur les états
@@ -1279,7 +1279,7 @@ réglée sur C0 (borne statistique, niveau et plafond choisis avant de la calcul
 nombre de blocs écrit d'avance. Sur C0, aucun couple à R / GMI ≤ 0,80 ne perd plus de 0,1753 % sur
 les états vus sur 4 marqueurs ; ε_D5 ≤ 10 % tolère au moins 3 % de pertes (m = 8) et 5 % (m = 3).
 
-### Rév. d — Registre de G provisoire, UNIQUE (CALCUL ; figé avant la séance)
+### Rév. d : Registre de G provisoire, UNIQUE (CALCUL ; figé avant la séance)
 
 Corrigée après relecture. Ce registre REMPLACE le tableau G-A / G-B / G-C de la première rédaction
 (p = 8, 4 et 10, rangs explicites : non émissibles par le produit conçu dans l'ADR 0012) et le
@@ -1335,7 +1335,7 @@ E4 c3:0 349,3 (croisée) ; E5' et E5 c6:0 77,1 (croisée) ; E6 aucun (Kio/s).
 
 | Programme | `--program` (p = 16) | F | D(E1) | D(E2) | D(E3) | D(E4) | D(E5') = D(E5) | D(E6) | P | S |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **G-A** prudent | `c2:3x10,c2:0x6` | 12 Mio (48 chunks) | 1 295,1 | — | 294,3 (croisée) | 0 | — | — | 4,4 (E1 / E3) | 19,1 % |
+| **G-A** prudent | `c2:3x10,c2:0x6` | 12 Mio (48 chunks) | 1 295,1 | - | 294,3 (croisée) | 0 | - | - | 4,4 (E1 / E3) | 19,1 % |
 | **G-C** plage large | `c2:3x4,c2:2x3,c4:3x4,c8:0x5` | 512 Kio (2 chunks) | 760,1 | 359,8 | 105,5 | 11,3 (croisée) | 11,3 (croisée) | 0 | 67,0 (E1 / E5) | 52,5 % |
 
 - **Table T** (résidu du compteur → type ; règle de l'ADR 0012 § 1.2) : G-A, c2:0 aux résidus 0, 2,
@@ -1381,7 +1381,7 @@ E4 c3:0 349,3 (croisée) ; E5' et E5 c6:0 77,1 (croisée) ; E6 aucun (Kio/s).
   séance suivante, une seule émission continue, plus courte que le rebouclage des ESI (§ 7 : 166 min
   pour G-C, 2 338 min pour G-A).
 
-### Rév. e — Critère de G révisé (remplace KG l. 784-810 pour G ; G-bis le reprend)
+### Rév. e : Critère de G révisé (remplace KG l. 784-810 pour G ; G-bis le reprend)
 
 « **G démontré hors ligne** » pour un programme du registre si, pour UNE émission :
 
@@ -1429,7 +1429,7 @@ Pour G-C, la conclusion dit aussi que deux chunks n'exercent la reconstruction p
 minimum. Jamais « deux récepteurs », « simultanés », « temps réel » ni « validation finale »
 (réservée à G-2).
 
-### Rév. f — Plage dynamique des autres architectures : même mesure (M11, ajoutée à D6)
+### Rév. f : Plage dynamique des autres architectures, même mesure (M11, ajoutée à D6)
 
 **M11 Plage dynamique** : échelle E1 à E6 du registre (E5' compris), captures directes à la main
 d'une même émission ; D(r) = somme des NET D5 des couches ou types admis par D-k2 (D1, couche par
@@ -1442,13 +1442,13 @@ filmée dans la même séance, qui devient alors de priorité 1. Au labo, « rec
 partage du temps à D(r_min) égal, par S (lecture de K6) et par leur profil d'η. G-bis mesure M11 sur
 la même échelle.
 
-### Rév. g — Hors de cette révision
+### Rév. g : Hors de cette révision
 
 Inchangés : G-bis (D10), architectures (2) à (7), K5 à K16, annexe A, G-2. D-k1 touche D7, K15, A8 et
 A10 (« poses » : prises à la main ; pose défocalisée M4b, pose lointaine M4e) ; D-k5 touche A7 (K3
 seul sert la présélection) ; M11 s'ajoute à la frontière de Pareto (D6).
 
-### Rév. h — Points laissés ouverts
+### Rév. h : Points laissés ouverts
 
 Effet de la fenêtre D-k4 sur les pertes (NOT RUN) ; équivalence distance / mode (HYPOTHÈSE, testée par
 E5' contre E5) ; front FF1 en 1280 × 720 et au-delà (NOT RUN ; porte d'interprétation GC-E4) ; t95
@@ -1458,7 +1458,7 @@ transitions de groupe de C0 (22,2 et 13,3 min hors rapatriement, `apres_c0_seanc
 inexpliquées par les pièces ; conduite de séance éprouvée sur des séances factices seulement ;
 η^menu comme plancher (prédiction croisée : publié seulement).
 
-### Rév. i — Corrections après relecture (2026-12-05)
+### Rév. i : Corrections après relecture (2026-12-05)
 
 Relecture de la première rédaction (ADR 0013, plan, scripts `apres_c0_*` ; ADR 0012, révision FF1-H).
 Chaque constat a été vérifié sur les pièces avant d'être suivi. Constats propres à l'ADR 0012 : table

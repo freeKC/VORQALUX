@@ -1,4 +1,4 @@
-# Lot L5 (ADR 0012) — émetteur du profil rapide FF1 (`vorqalux-tx send --profile fast`)
+# Lot L5 (ADR 0012) : émetteur du profil rapide FF1 (`vorqalux-tx send --profile fast`)
 
 Date : 2026-12-03. Base : `HEAD` 8f513ab plus les modifications non commitées du lot L4
 (transport). Pièces : `docs/reports/data/ff1_L5/` (README).
@@ -43,13 +43,13 @@ avant (tests existants inchangés et passants, §5). Options :
 | `--rho R` | 0 | rattrapage ρ, `[0, 0,5]` |
 | `--window W` | auto | une fenêtre si C ≤ 128 chunks (précision du lot L4), sinon 64 |
 | `--module M`, `--cell c` | 20, 2 | contrôlés par `Ff1Format::capacity_in` ; écran trop petit refusé |
-| `--states N`, `--duration T` (= `--seconds T`) | — | arrêt après N états ou T secondes depuis la première présentation |
+| `--states N`, `--duration T` (= `--seconds T`) | - | arrêt après N états ou T secondes depuis la première présentation |
 | `--loop` | oui (défaut) | carrousel continu (réparations neuves à chaque tour), arrêt par Échap, `--states` ou `--duration` ; option gardée pour les scripts |
 | `--single-pass` | non | **un seul tour** (chaque chunk reçoit son quota `Q`), puis arrêt ; avertissement : un récepteur arrivé après la réserve ε d'un tour ne peut pas finir (ajout après relecture ; c'était le défaut) |
 | `--initial-counter N` | hasard | compteur du bandeau tiré au hasard à chaque démarrage (ADR D1) ; fixé : émission reproductible |
 | `--render-threads N` | 8 | pool `rayon` borné dédié (1 = rendu sur le fil de pré-calcul) |
-| `--display N`, `--txlog F.jsonl`, `--txlog-max-mb N`, `--report F.json` | — | comme P0 ; journal au format FF1 (§2.4) |
-| `--offscreen DOSSIER` | — | chemin hors écran (§2.5), avec `--screen LxH` (3200x2000), `--hz F` (120), `--store hashes\|raw`, `--max-raw-mb N` (1024), `--paced`, `--verify` |
+| `--display N`, `--txlog F.jsonl`, `--txlog-max-mb N`, `--report F.json` | - | comme P0 ; journal au format FF1 (§2.4) |
+| `--offscreen DOSSIER` | - | chemin hors écran (§2.5), avec `--screen LxH` (3200x2000), `--hz F` (120), `--store hashes\|raw`, `--max-raw-mb N` (1024), `--paced`, `--verify` |
 
 Refus vérifiés par test (code 2, avant préparation, sans fenêtre) : code expérimental sans
 l'option, code ≥ 7, tenue ≠ 6 et 8, ε ou ρ hors bornes, options de P0 sans effet en profil
@@ -173,8 +173,8 @@ Toutes : TEST, machine chargée ; `data/ff1_L5/essais_hors_ecran.csv`.
 |---|---|---|---|---|---|---|---|---|
 | `verify_c1` | 1 | 1 | 100 | 640 000 000 | 0 | 0 / 100 | 0 / 2 | 26,3 s |
 | `verify_c3` | 3 | 1 | 100 | 640 000 000 | 0 | 0 / 100 | 0 / 2 | 26,9 s |
-| `verify_t8_c1` | 1 | 8 | 100 | 640 000 000 | 0 | 0 / 100 | 0 / 2 | — |
-| `verify_t8_c3` | 3 | 8 | 100 | 640 000 000 | 0 | 0 / 100 | 0 / 2 | — |
+| `verify_t8_c1` | 1 | 8 | 100 | 640 000 000 | 0 | 0 / 100 | 0 / 2 | - |
+| `verify_t8_c3` | 3 | 8 | 100 | 640 000 000 | 0 | 0 / 100 | 0 / 2 | - |
 
 Empreintes de flux identiques entre 1 et 8 fils pour un même code (`68f5f729…` code 1,
 `06c8c856…` code 3) : le pool ne change pas les images.
@@ -189,7 +189,7 @@ Tour unique (fin `SinglePassDone`) : 517 états au code 1, 387 au code 3 (TEST ;
 |---|---|---|---|---|---|---|
 | 1 | 1 | 133,3 – 140,2 | 144,9 – 152,6 | 156,5 – 163,7 | 541 – 713 | 512 / 517 |
 | 1 | 3 | 134,1 – 144,4 | 145,2 – 156,9 | 163,2 – 174,3 | 543 – 727 | 383 / 387 |
-| 4 | 1 | 47,7 | 58,5 | 74,1 | 609 | — |
+| 4 | 1 | 47,7 | 58,5 | 74,1 | 609 | - |
 | 4 | 3 | 47,1 – 47,4 | 51,4 – 57,5 | 74,8 – 77,1 | 448 – 549 | 0 / 387 |
 | **8** | **1** | **29,8 – 31,2** | **34,2 – 35,0** | **47,5 – 55,8** | 475 – 493 | **0 / 517** |
 | **8** | **3** | **29,6 – 31,4** | **35,2 – 42,6** | **60,3 – 60,4** | 451 – 515 | **0 / 387** |
@@ -340,7 +340,7 @@ attribuée à la charge, absence de reprise du carrousel.)
 > |---|---|---|
 > | Vue d'ensemble : « wgpu (chemin exact existant), tenue 8 » | Le chemin P0 (canevas 416 × 224 agrandi) ne convient pas : chemin séparé, texture `R8Uint` à la résolution native de l'écran, échelle 1, shader de copie exacte, cible non sRGB (conversion identique à `lab-tx`), deux textures (l'état suivant écrit pendant la tenue de l'affiché) ; P0 inchangé. HDR non géré : écran signalé HDR actif refusé | rapport §2.3 ; test GPU sans fenêtre (image FF1 3200 × 2000 identique pixel pour pixel) |
 > | L5 : « rendu R8 sur fil de pré-calcul » ; précision L3 : « deux états préparés d'avance », « fil dédié ou pool borné » | Fil de pré-calcul « au-dessus de la normale », deux états prêts d'avance ; rendu sur un **pool borné de 8 fils par défaut** : sur le PC partagé chargé, le fil unique (p50 133 à 145 ms) prolonge presque tous les états, 8 fils tiennent p99 47,5 à 60,4 ms ; contredit le classement du lot L3 (fil unique le plus régulier), obtenu sous une autre charge : à remesurer au repos (`--render-threads 1`) | rapport §4.2 (TEST, machine chargée) |
-> | L5 : « préparation d'un état < 66 ms au 99ᵉ centile » | Atteint à 3200 × 2000, codes 1 et 3, avec 8 fils (p99 ≤ 60,4 ms) ; non atteint avec 1 ou 4 fils sous la charge du moment. Les premiers états d'une fenêtre (encodeurs RaptorQ) coûtent 450 à 730 ms : absorbés par l'amorçage (deux états préparés avant la première image) ; aux changements de fenêtre (fichiers > 32 Mio), 0,75 % d'états prolongés hors écran cadencé — remède : pré-construire les encodeurs de la fenêtre suivante | rapport §3, §4.3 |
+> | L5 : « préparation d'un état < 66 ms au 99ᵉ centile » | Atteint à 3200 × 2000, codes 1 et 3, avec 8 fils (p99 ≤ 60,4 ms) ; non atteint avec 1 ou 4 fils sous la charge du moment. Les premiers états d'une fenêtre (encodeurs RaptorQ) coûtent 450 à 730 ms : absorbés par l'amorçage (deux états préparés avant la première image) ; aux changements de fenêtre (fichiers > 32 Mio), 0,75 % d'états prolongés hors écran cadencé, remède : pré-construire les encodeurs de la fenêtre suivante | rapport §3, §4.3 |
 > | L5 : « auto-test hors écran 0 octet d'écart sur 100 états » | Atteint : codes 1 et 3, 2 × 640 000 000 octets, contre un rendu de référence direct (nouvelle session, nouveau producteur, nouvelle géométrie, rendu séquentiel ; `render_state` pour 2 états), sur 1 et sur 8 fils | rapport §4.1 (TEST) |
 > | L5 : « ≤ 2 % d'états prolongés, plein écran, PC au repos, 60 s » | NOT RUN (aucune fenêtre ouverte) ; hors écran cadencé : 0 / 387 et 0 / 517 avec 8 fils | rapport §1, §7 (commande exacte) |
 > | Décision 3 : tenue 6 paramètre expérimental | `--hold 6` (aide et avertissement « EXPÉRIMENTALE ») ; toute autre tenue refusée ; la tenue n'est pas écrite dans le bandeau | rapport §2.1 |

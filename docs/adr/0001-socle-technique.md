@@ -1,6 +1,6 @@
-# ADR 0001 — Socle technique et organisation du dépôt
+# ADR 0001 : Socle technique et organisation du dépôt
 
-Date : 2026-12-02 — Statut : accepté
+Date : 2026-12-02 ; Statut : accepté
 
 ## Contexte
 

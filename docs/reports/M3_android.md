@@ -1,4 +1,4 @@
-# M3 — Application Android « VORQALUX Receiver » 0.1.0
+# M3 : Application Android « VORQALUX Receiver » 0.1.0
 
 Date : 02/12/2026. Projet : `apps/android/` ; paquet : `releases/rx-android/0.1.0/`.
 Toutes les valeurs ci-dessous ont été mesurées ou observées pendant cette étape ; ce qui n'a pas
@@ -72,7 +72,7 @@ seulement : `google()` et `mavenCentral()` (plugins compris, `FAIL_ON_PROJECT_RE
   et nouveau point. Manuel (si MANUAL_SENSOR) appliqué APRÈS mesure de l'AE : `AE_MODE_OFF`,
   exposition parmi 1/60, 1/120, 1/240, 1/480 s valides, ISO le plus bas conservant le produit
   exposition × ISO de l'AE, `SENSOR_FRAME_DURATION` cohérent ; valeurs effectives affichées.
-  Stabilisation vidéo, OIS : OFF ; NR et contours : OFF sinon FAST — seulement si annoncés.
+  Stabilisation vidéo, OIS : OFF ; NR et contours : OFF sinon FAST, seulement si annoncés.
   Flash OFF ; `CONTROL_ZOOM_RATIO = 1.0` si la clé existe (aucun zoom numérique).
 - **Cycle de vie** : caméra relâchée en pause et en arrière-plan (`nativePause` + `nativeFlush`),
   reprise propre ; `FLAG_KEEP_SCREEN_ON` seulement quand la capture tourne ; refus de permission
@@ -142,7 +142,7 @@ DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION seulement ; `native-code: 'arm64-v8a' '
 
 ## 6. Essais sur appareil
 
-### Galaxy S24+ — NOT RUN
+### Galaxy S24+ : NOT RUN
 
 `adb devices` a montré `S24PLUS-A offline` ; `adb reconnect offline` l'a rendu `device`
 quelques secondes, puis il a disparu et n'est jamais revenu (attentes répétées de 1 à 2 min au
@@ -170,7 +170,7 @@ Diagnostics : mode obtenu, plage AE effective, NR/contours/OIS effectifs, cadenc
 Remarque : l'étape vq-ffi a laissé `/data/local/tmp/vq-ffi-m3` (≈ 165 Mo) sur le téléphone ;
 non supprimé ici (pas un fichier de cette étape, téléphone absent).
 
-### Émulateur x86_64 (AVD `osv35`, Android 15 / API 35) — PASS (test de fumée)
+### Émulateur x86_64 (AVD `osv35`, Android 15 / API 35) : PASS (test de fumée)
 
 Lancé par `$ANDROID_HOME/emulator/emulator -avd osv35 -no-snapshot -no-audio -no-boot-anim`
 (caméra arrière « emulated »), puis avec `-camera-back virtualscene` (scène 3D).
@@ -263,7 +263,7 @@ sha256sum test-1MiB.bin test-100MiB.bin | tee attendu.sha256
 D:/dev/VORQALUX/.target/android/release/vorqalux.exe inspect test-1MiB.bin     # C=4, durées théoriques
 ```
 
-Bornes théoriques (`vorqalux inspect`, 60 Hz, sans perte — PAS des mesures) : 1 Mio : cycle
+Bornes théoriques (`vorqalux inspect`, 60 Hz, sans perte, PAS des mesures) : 1 Mio : cycle
 243 s en voie B, 122 s par voie H/V/D ; 100 Mio (C = 400) : 24 330 s en voie B, 12 165 s par
 voie de détail ; avec les quatre voies et aucune perte, au mieux ≈ 45–50 min.
 

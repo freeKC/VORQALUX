@@ -1,4 +1,4 @@
-# FF1, séance B (2026-12-04) — premiers transferts de fichier filmés
+# FF1, séance B (2026-12-04) : premiers transferts de fichier filmés
 
 Date : 2026-12-04. Cadre : ADR 0012 (profil rapide FF1), procédure
 `docs/reports/FF1_seanceB_procedure.md`, diagnostic `docs/reports/FF1_diagnostic_reference.md`.

@@ -1,4 +1,4 @@
-//! `ff1-labreplay ff1-blocs` — MESURES PRÉLIMINAIRES PAR REJEU pour la piste (3) (densité +
+//! `ff1-labreplay ff1-blocs` : MESURES PRÉLIMINAIRES PAR REJEU pour la piste (3) (densité +
 //! arrangement) et les super-blocs, SANS RIEN FILMER (`docs/reports/ARCHITECTURES_mesures_preliminaires.md`,
 //! section 7.3 de `docs/reports/ANTERIORITE_multipriorite.md`). REJEU hors ligne, pas un transfert.
 //!

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Lot « résonance » — l'ordonnanceur replace-t-il un fragment au même endroit d'un tour à
+"""Lot « résonance » - l'ordonnanceur replace-t-il un fragment au même endroit d'un tour à
 l'autre, et qu'est-ce que cela coûte au temps de fin de transfert ? (CALCULÉ puis SIMULÉ)
 
 Classe d'une émission (motif 3 images / 2 états de l'essai 2) :
-  - voies H, V, D : (rangée de tuiles, parité de l'état) — la parité dit si l'état est vu par
+  - voies H, V, D : (rangée de tuiles, parité de l'état) - la parité dit si l'état est vu par
     deux images ou par une seule (timing_model.py §1) ; position = slot mod 36 ;
   - voie B : rangée seule (un état B = exactement un motif de 100 ms) ; position = slot mod 18.
 Le slot d'une voie donne l'état (slot // 18) et la tuile (slot mod 18) : broadcast.rs affecte
@@ -118,7 +118,7 @@ class Channel:
 
     def tick(self, t):
         """saut1 : la classe perdue (rangée, parité) est retirée au hasard à des instants
-        exponentiels (durée moyenne `mean_dwell_s`) — phase qui saute comme dans l'essai 2."""
+        exponentiels (durée moyenne `mean_dwell_s`) - phase qui saute comme dans l'essai 2."""
         if self.kind == "saut1" and t >= self.next_switch:
             self.cls = (self.rng.randrange(3), self.rng.randrange(2))
             self.next_switch = t + self.rng.expovariate(1 / self.mean_dwell_s)

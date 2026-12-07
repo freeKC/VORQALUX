@@ -1,6 +1,6 @@
-# ADR 0003 — Stockage du récepteur : segments append-only et `commits.log`, sans SQLite
+# ADR 0003 : Stockage du récepteur, segments append-only et `commits.log`, sans SQLite
 
-Date : 2026-12-02 — Statut : accepté
+Date : 2026-12-02 ; Statut : accepté
 
 ## Contexte
 

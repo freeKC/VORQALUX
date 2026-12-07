@@ -1,6 +1,6 @@
 > **Note de lecture (ajoutée après relecture, `annoter_lecture.py`)** : l'outil étiquette tous les points « direct » et « REJEU NON VALIDÉ » (option `--nature`). En réalité, ÷1 est la capture réelle (MESURE, aucun flou ajouté) ; ÷1,5, ÷2 et ÷3 sont des réductions de cette capture avec un flou AJOUTÉ de 0.8 px de sortie et un bruit de 1 code (REJEU NON VALIDÉ, MODULATIONS.md §5). Lecture manuelle, pas un verdict de séance.
 
-# Multirésolution : P1 contre multiplexage spatial (règle MODULATIONS.md §6.1) — REJEU NON VALIDÉ (MODULATIONS.md §5)
+# Multirésolution : P1 contre multiplexage spatial (règle MODULATIONS.md §6.1) - REJEU NON VALIDÉ (MODULATIONS.md §5)
 
 Résolutions : ÷1 (3840×2160) : direct, REJEU NON VALIDÉ (MODULATIONS.md §5), retenu pour le verdict ; ÷1,5 (2560×1440) : direct, REJEU NON VALIDÉ (MODULATIONS.md §5), retenu pour le verdict ; ÷2 (1920×1080) : direct, REJEU NON VALIDÉ (MODULATIONS.md §5), retenu pour le verdict ; ÷3 (1280×720) : direct, REJEU NON VALIDÉ (MODULATIONS.md §5), retenu pour le verdict.
 
@@ -29,7 +29,7 @@ Contrôle de dérive (ordre inverse, règle 1) : aucun ordre inverse fourni ; ja
 | `mix1248-prop-rs` | binary_mix | 26,6 [0,6 ; 719,2] (60/3978 ; m_eff 6,0 ; 1 rép.) | 26,1 [0,6 ; 718,7] (59/3978 ; m_eff 6,0 ; 1 rép.) | 26,1 [0,6 ; 718,7] (59/3978 ; m_eff 6,0 ; 1 rép.) | 17,7 [0,3 ; 708,7] (40/3978 ; m_eff 6,0 ; 1 rép.) |
 | `mix248-prop-b-rs` | binary_mix | 68,2 [9,6 ; 296,5] (154/1290 ; m_eff 6,0 ; 1 rép.) | 33,6 [2,6 ; 261,3] (76/1290 ; m_eff 6,0 ; 1 rép.) | 34,5 [2,8 ; 262,3] (78/1290 ; m_eff 6,0 ; 1 rép.) | 21,7 [1,2 ; 248,2] (49/1290 ; m_eff 6,0 ; 1 rép.) |
 
-Pour information, intervalle par grappes de Kish de l'amendement 1 — **NON CONSERVATEUR** (retombe sur l'intervalle par blocs quand aucune hétérogénéité n'est observée ; jamais utilisé pour un verdict) :
+Pour information, intervalle par grappes de Kish de l'amendement 1 - **NON CONSERVATEUR** (retombe sur l'intervalle par blocs quand aucune hétérogénéité n'est observée ; jamais utilisé pour un verdict) :
 
 | Émission | ÷1 | ÷1,5 | ÷2 | ÷3 |
 |---|---|---|---|---|
@@ -57,32 +57,32 @@ Frontière sur les valeurs (sans intervalles, pour information) : `bin-c3-rs`, `
 - domination de `mix248-equi-rs` par `bin-c3-rs` NON ÉTABLIE (amendement 5) : `mix248-equi-rs` est devant en valeur en ÷1,5, ÷2, écart non significatif (puissance insuffisante).
 - domination de `mix248-equi-rs` par `bin-c4-rs` NON ÉTABLIE (amendement 5) : `mix248-equi-rs` est devant en valeur en ÷1,5, ÷2, écart non significatif (puissance insuffisante).
 
-### `p1d2-c2-rs` contre `mix248-prop-rs`, `mix248-equi-rs` — excursion inégale (témoin ± 0,5, B de P1 ± 0,2) — RS dur
+### `p1d2-c2-rs` contre `mix248-prop-rs`, `mix248-equi-rs` - excursion inégale (témoin ± 0,5, B de P1 ± 0,2) - RS dur
 
-Verdict : **non tranché** — contre `mix248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 ; contre `mix248-equi-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
+Verdict : **non tranché** - contre `mix248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 ; contre `mix248-equi-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
 
 - contre `mix248-prop-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 265 ; ÷1,5 : P1 devant, 498 ; ÷2 : P1 devant, 1226 ; ÷3 : témoin devant, 1002.
 - contre `mix248-equi-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 2408 ; ÷1,5 : P1 devant, > 5 000 ; ÷2 : témoin devant, > 5 000.
 
-### `p1d2-c2-rs` contre `mix248-prop-b-rs` — excursion appariée (amendement 2 : témoin aux niveaux de B) — RS dur
+### `p1d2-c2-rs` contre `mix248-prop-b-rs` - excursion appariée (amendement 2 : témoin aux niveaux de B) - RS dur
 
-Verdict : **non tranché** — contre `mix248-prop-b-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
+Verdict : **non tranché** - contre `mix248-prop-b-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
 
 - contre `mix248-prop-b-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, > 5 000 ; ÷1,5 : P1 devant, 655 ; ÷2 : P1 devant, 2123 ; ÷3 : témoin devant, 413.
 
-### `p1d3-c1-rs` contre `mix1248-prop-rs` — excursion inégale — RS dur
+### `p1d3-c1-rs` contre `mix1248-prop-rs` - excursion inégale - RS dur
 
-Verdict : **non tranché** — contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
+Verdict : **non tranché** - contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
 
 - contre `mix1248-prop-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 922 ; ÷1,5 : P1 devant, 2195 ; ÷2 : P1 devant, > 5 000 ; ÷3 : témoin devant, 1914.
 
-### `p1d3-c1-fins-rs` contre `mix1248-prop-rs` — excursion inégale — RS dur
+### `p1d3-c1-fins-rs` contre `mix1248-prop-rs` - excursion inégale - RS dur
 
-Verdict : **non tranché** — contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
+Verdict : **non tranché** - contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
 
 - contre `mix1248-prop-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : témoin devant, 1285 ; ÷1,5 : témoin devant, 1307 ; ÷2 : témoin devant, 1307 ; ÷3 : témoin devant, 1930.
@@ -145,32 +145,32 @@ Frontière sur les valeurs (sans intervalles, pour information) : `bin-c2-rs`, `
 
 **Émissions incomplètes** (aucun point à une résolution retenue : ni dominantes ni dominées) : `bin-c1` (÷1,5, ÷2, ÷3) ; `bin-c2` (÷1,5, ÷2, ÷3) ; `bin-c4` (÷1,5, ÷2, ÷3) ; `pam4-c2` (÷1,5, ÷2, ÷3) ; `pam4-c4` (÷1,5, ÷2, ÷3) ; `pam8-c4` (÷1,5, ÷2, ÷3) ; `p0-c2` (÷1,5, ÷2, ÷3) ; `p1d2-c1` (÷1,5, ÷2, ÷3) ; `p1d2-c1-forts` (÷1,5, ÷2, ÷3) ; `p1d2-c2` (÷1,5, ÷2, ÷3) ; `p1d3-c1` (÷1,5, ÷2, ÷3) ; `p1d3-c1-fins` (÷1,5, ÷2, ÷3) ; `mix248-prop` (÷1,5, ÷2, ÷3) ; `mix1248-prop` (÷1,5, ÷2, ÷3) ; `pam4-c4-rs` (÷1,5, ÷2, ÷3).
 
-### `p1d2-c2-rs` contre `mix248-prop-rs`, `mix248-equi-rs` — excursion inégale (témoin ± 0,5, B de P1 ± 0,2) — codes souples
+### `p1d2-c2-rs` contre `mix248-prop-rs`, `mix248-equi-rs` - excursion inégale (témoin ± 0,5, B de P1 ± 0,2) - codes souples
 
-Verdict : **non tranché** — contre `mix248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 ; contre `mix248-equi-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
+Verdict : **non tranché** - contre `mix248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 ; contre `mix248-equi-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
 
 - contre `mix248-prop-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 74 ; ÷1,5 : témoin devant, 3629 ; ÷2 : P1 devant, 2755 ; ÷3 : P1 devant, 376.
 - contre `mix248-equi-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 69 ; ÷1,5 : témoin devant, 412 ; ÷2 : P1 devant, 634 ; ÷3 : témoin devant, 2299.
 
-### `p1d2-c2-rs` contre `mix248-prop-b-rs` — excursion appariée (amendement 2 : témoin aux niveaux de B) — codes souples
+### `p1d2-c2-rs` contre `mix248-prop-b-rs` - excursion appariée (amendement 2 : témoin aux niveaux de B) - codes souples
 
-Verdict : **non tranché** — contre `mix248-prop-b-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
+Verdict : **non tranché** - contre `mix248-prop-b-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
 
 - contre `mix248-prop-b-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 93 ; ÷1,5 : témoin devant, 2028 ; ÷2 : P1 devant, > 5 000 ; ÷3 : P1 devant, 1247.
 
-### `p1d3-c1-rs` contre `mix1248-prop-rs` — excursion inégale — codes souples
+### `p1d3-c1-rs` contre `mix1248-prop-rs` - excursion inégale - codes souples
 
-Verdict : **non tranché** — contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
+Verdict : **non tranché** - contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
 
 - contre `mix1248-prop-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 343 ; ÷1,5 : P1 devant, > 5 000 ; ÷2 : P1 devant, 3609 ; ÷3 : témoin devant, > 5 000.
 
-### `p1d3-c1-fins-rs` contre `mix1248-prop-rs` — excursion inégale — codes souples
+### `p1d3-c1-fins-rs` contre `mix1248-prop-rs` - excursion inégale - codes souples
 
-Verdict : **non tranché** — contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
+Verdict : **non tranché** - contre `mix1248-prop-rs` : puissance insuffisante en ÷1, ÷1,5, ÷2, ÷3 (sur ÷1, ÷1,5, ÷2, ÷3 ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540 ; R RÉDUIT déclaré par l'appelant (--resolutions) : lecture manuelle, pas un verdict de séance)).
 
 - contre `mix1248-prop-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷1, ÷1,5, ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷1 : P1 devant, 125 ; ÷1,5 : P1 devant, 231 ; ÷2 : P1 devant, 661 ; ÷3 : témoin devant, 1109.

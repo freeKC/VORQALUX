@@ -4,7 +4,7 @@ import com.vorqalux.receiver.engine.DeviceReading
 
 /**
  * Libellés de l'écran rapide (fonctions pures, testées en JVM). Aucune grandeur n'est inventée :
- * inconnu = « — ».
+ * inconnu = `Format.UNKNOWN` (tiret long).
  */
 object FastDisplay {
     fun realtime(held: Boolean?): String = when (held) {

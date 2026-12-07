@@ -53,8 +53,8 @@ de faisabilité `multi_rendement.md` et ses scripts).
 | Débit utile de FF1 en 4K | 977,8 à 1 990,5 Kio/s, fichiers reconstruits, quatre rafales (la plus rapide : F-r4, code 5 expérimental, tenue 6) | MESURE (décodage hors ligne) | `FF1_seanceB.md` |
 | Information par cellule en 4K, avec l'égaliseur | 0,81 à 0,91 → 0,94 à 0,98 bit | REJEU | `FF1_bord_gauche.md` § 10 |
 | Falaise de FF1 en 2560 × 1440, 1920 × 1080, 1280 × 720 | code 0 sans perte à ÷2 sans flou ajouté ; rien à flou 0,8 | REJEU NON VALIDÉ | `MULTIRECEPTEURS_preuves.md` § 4.2 |
-| Flou réel des modes moins définis | inconnu | NOT RUN | — |
-| Rejeu réduit fidèle à une capture directe | inconnu | NOT RUN | — |
+| Flou réel des modes moins définis | inconnu | NOT RUN | - |
+| Rejeu réduit fidèle à une capture directe | inconnu | NOT RUN | - |
 | Synchronisation FF1 en 1280 × 720 | non rejouée à ÷3 ; marge géométrique 4,2 pixels capteur par bande | CALCUL | proposition « réel » § 1.2 |
 | Haar sous contrainte de crête | 0,0 % de gain | CALCUL | `MULTIRECEPTEURS_preuves.md` § 6 |
 | Piste (3) {1,3} au fort | −17 % (produit), −24 % (détecteur conjoint) | REJEU (champ i.i.d. conditionné) | `ARCHITECTURES_mesures_preliminaires.md` |
@@ -64,7 +64,7 @@ de faisabilité `multi_rendement.md` et ses scripts).
 | Accumulation entre états (8-CH, 8-IR, couches accumulées) | gains calculés sous indépendance des bruits ; un programme 8-IR vaut nominalement le partage du temps entre ses deux rendements ; axe d'étude hors critères (ADR, annexe A) | CALCUL + HYPOTHÈSE | proposition « information » § 2 ; CALC `tour3.out` § 2, `tour4.out` § 2 |
 | Branche prédite de la porte P1 (K4) | flou 0 : (i), type robuste code 0 en R3 ; flou 0,8 : rien en R3 ; en R2, 1/4 admis si A3 le construit (branche (ii)), sinon (iii) | CALCUL sur REJEU NON VALIDÉ + HYPOTHÈSE | CALC `tour5.out` § 2 et § 3 (ADR P20) |
 | Part stable du résidu | 83 à 89 % | REJEU | `CAPACITE_budget.md` § 2.2 |
-| Modulations (3), (5), (6), (7), Haar optimisé, (8) | jamais affichées | NOT RUN | — |
+| Modulations (3), (5), (6), (7), Haar optimisé, (8) | jamais affichées | NOT RUN | - |
 | Chrominance sur le téléphone réel | jamais essayée | NOT RUN | `CAPACITE_budget.md` § 6 |
 | Temps réel FF1 sur le S24+ bridé | tenu à 4 fils de front, marge × 1,25 à × 1,5 | TEST | `FF1_L8_banc_S24.md` |
 | Énergie | non mesurée (impossible en charge) | NOT RUN | idem § 5 |
@@ -224,7 +224,7 @@ et 3 de la version d'avant relecture, à 8,19 / 9,28 / 8,53 Gio, auraient été 
 
 | Groupe (Gio) | Étape | Mode | Contenu | Gio (plan) |
 |---|---|---|---|---|
-| — | cadrage | `--cadrage` (1920 × 1080, ≈ 1 s) | échelle 4K visée 1,00 à 1,05 ; capture rapatriée et supprimée aussitôt, non comptée par le garde-fou | ≈ 0,1 |
+| - | cadrage | `--cadrage` (1920 × 1080, ≈ 1 s) | échelle 4K visée 1,00 à 1,05 ; capture rapatriée et supprimée aussitôt, non comptée par le garde-fou | ≈ 0,1 |
 | G1 (6,29) | A-m1, A-m5, A-m3, A-m6 | R1, R2, R3, 1280 × 720 à 30 i/s | campagne multirécepteurs (P1, `binary_mix`, `bin-c4`, `bin-c8`), tenue 8 | 2,89 + 1,28 + 0,72 + 0,32 |
 | G1 | A-d3, A-d6 | R3, 1280 × 720 à 30 i/s | campagne modulations (`bin-c1` à `bin-c8`, PAM, P0, P1, mélanges) | 0,75 + 0,33 |
 | G2 (6,91) | A-d1, A-d5 | R1, R2 | modulations | 2,98 + 1,33 |
@@ -490,7 +490,7 @@ FF1 ne sont **pas** dans cette durée : dix rafales après la séance, ≤ 1 h 4
 
 ## 4. Lots
 
-### A0 — Enregistrement (0,5 jour)
+### A0 : Enregistrement (0,5 jour)
 
 - Fichiers : `docs/adr/0013-comparaison-des-architectures-multiresolution.md`, ce plan,
   `docs/reports/data/architectures_plan/`.
@@ -498,7 +498,7 @@ FF1 ne sont **pas** dans cette durée : dix rafales après la séance, ≤ 1 h 4
   `STATUS.md`.
 - Critère : commit antérieur au premier fichier d'analyse de C0.
 
-### A1 — Séance C0 (MESURE)
+### A1 : Séance C0 (MESURE)
 
 § 3. Sorties hors dépôt : dossiers d'étape de la séance ; dans le dépôt (lot A2) : CSV et journaux.
 Critères : aucune rafale refusée par le garde-fou, aucun `--allow-unpulled`, chaque groupe fermé
@@ -507,7 +507,7 @@ fois sous la règle cumulative du § 2), étapes sans `run.json` mises de côté
 ≤ 12 Go, bruts locaux ≤ 19,08 Gio, décodages FF1 après la séance ; étapes en ÉCHEC, reprises et
 arrêt éventuel du cas (a) publiés (K14).
 
-### A2 — Analyse de C0 (REJEU, 2 à 4 jours)
+### A2 : Analyse de C0 (REJEU, 2 à 4 jours)
 
 - Fichiers à créer : `docs/reports/C0_calage.md` ; `docs/reports/data/c0_calage/` (scripts
   `falaise_directe.sh` adapté de `docs/reports/data/multirecepteurs/falaise_ff1_codes.sh` pour des
@@ -524,7 +524,7 @@ arrêt éventuel du cas (a) publiés (K14).
   et la décision est écrite) ; repère R* recalculé ; choix anneau ou carte pour Z-30 écrit ; décision
   G-0 écrite.
 
-### A3 — Outils de l'axe codage (REJEU, 3 à 6 jours ; `crates/fast/labreplay`, hors workspace)
+### A3 : Outils de l'axe codage (REJEU, 3 à 6 jours ; `crates/fast/labreplay`, hors workspace)
 
 - Fichiers à créer : `crates/fast/labreplay/src/ff1axe.rs` (sous-commandes `ff1-multirate`,
   `ff1-complete`), `crates/fast/labreplay/src/ff1onion.rs` (`ff1-onion` : ON-D4, ON-D9, ON-P4, flux u
@@ -568,7 +568,7 @@ arrêt éventuel du cas (a) publiés (K14).
 - Les émulateurs d'accumulation (`ff1-chase`, `ff1-ir`, famille compatible en rendement, `ff1-sr`)
   ne font pas partie de A3 : lot A16 (a), hors chemin critique.
 
-### A4 — Porte P1 (1 jour)
+### A4 : Porte P1 (1 jour)
 
 - Fichiers : `docs/reports/ARCHITECTURES_porte1.md`, `docs/reports/data/architectures/porte1/`,
   `docs/reports/data/architectures/registre_G.json` (et son SHA-256 dans le rapport).
@@ -589,7 +589,7 @@ arrêt éventuel du cas (a) publiés (K14).
   K4 (NET D5, sans marge : D(faible) ≥ 100 et D(R1) ≥ 1 024 Kio/s).
 - Critère : décision et registre committés avant tout code du lot A5.
 
-### A5 — Lot produit du signal de G (8-MR ; après clôture de L8 et L8c ; lot de type L4, HYPOTHÈSE)
+### A5 : Lot produit du signal de G (8-MR ; après clôture de L8 et L8c ; lot de type L4, HYPOTHÈSE)
 
 Seulement en branche (i) ou (ii) de K4.
 
@@ -611,7 +611,7 @@ Seulement en branche (i) ou (ii) de K4.
   reconstruit seul ; empreintes de décodage de F-r3 identiques (FF1 à un code inchangé) ; P0
   inchangé ; `cargo clippy` et `cargo fmt --check` propres.
 
-### A5b — Lot produit de G-bis (après A10 et `registre_Gbis.json`, si K16 désigne une candidate)
+### A5b : Lot produit de G-bis (après A10 et `registre_Gbis.json`, si K16 désigne une candidate)
 
 Même structure que A5 pour l'architecture à couches désignée (émetteur à symboles nouveaux à toutes
 les couches ; récepteur ; décodeur limité `_s0` ; `--resume` ; révision de l'ADR 0012), mêmes
@@ -621,7 +621,7 @@ critères. La faisabilité t95 de G-bis a été calculée avant la désignation 
 écrit aussi l'émetteur (inversion de polarité, ADR D3 (5)), que l'évaluation en coset n'exigeait
 pas.
 
-### A6 — Labo : modulations et codes (2 à 3 semaines, HYPOTHÈSE ; `lab/`)
+### A6 : Labo, modulations et codes (2 à 3 semaines, HYPOTHÈSE ; `lab/`)
 
 - Fichiers à créer : `lab/crates/vq-lab-core/src/weight.rs` (`weight_class` : H2{1,3}, H3{2,7}, R4,
   témoin `fixed_arrangement`, `base_hold`, démappeurs (a) et (b), décodeurs `_s0`, `_s1`) ;
@@ -646,7 +646,7 @@ pas.
 - Commandes : `cd lab && CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/lab cargo test --workspace -j 6
   --offline` ; `vqlab validate lab/campaigns/architectures/archi_v1.json`.
 
-### A7 — Simulateur et présélection (3 à 5 jours)
+### A7 : Simulateur et présélection (3 à 5 jours)
 
 - Fichiers : `docs/reports/ARCHITECTURES_simulation.md`, `docs/reports/data/architectures/simulation/`.
 - Contenu : calage par mode sur C0 au paramètre retenu (tableau publié), K3 ; si K3 tient, points
@@ -654,9 +654,9 @@ pas.
   paramètres par défaut de l'ADR ; placement de Z-30 (anneau, ou carte du flou de C0) figé.
 - Critère : paramètres et placement de `archi_v1` figés et committés avant S1.
 
-### A8 — Séance S1, sélection (MESURE) : § 5.2
+### A8 : Séance S1, sélection (MESURE), § 5.2
 
-### A9 — Analyse de S1 (3 jours)
+### A9 : Analyse de S1 (3 jours)
 
 - Fichiers : `docs/reports/ARCHITECTURES_S1.md` ; `docs/reports/data/architectures/rendements_S2.json`
   (+ SHA-256 dans le rapport).
@@ -669,20 +669,20 @@ pas.
   S2 (K15) ; confrontation de P10 à P17.
 - Critère : registre committé avant S2.
 
-### A10 — Séances S2, validation (MESURE) et analyse : § 5.3 ; rapport `docs/reports/ARCHITECTURES_S2.md`
+### A10 : Séances S2, validation (MESURE) et analyse, § 5.3 ; rapport `docs/reports/ARCHITECTURES_S2.md`
 
 Critères K6, K7, K9, K12, K13 (7) (critère chiffré de l'ADR : au repos en R3 et en R5, à la main
 en R3 seul), K16 et candidate de G-bis appliqués, tous en régime M0 ; faisabilité t95 de chaque
 architecture à couches par `ff1-complete` sur la suite de blocs de A6 (et de `ff1-onion`, A3, pour
 (5)) ; frontière M0 publiée ; `registre_Gbis.json` committé si une candidate est désignée.
 
-### A11 — Chrominance (après A2 ; 1 à 2 semaines si K13 le permet)
+### A11 : Chrominance (après A2 ; 1 à 2 semaines si K13 le permet)
 
 - C1 d'abord (campagne de capacité Y/U/V de `CAPACITE_budget.md` § 9 : conditions `rgb` à 2 et 4 px,
   `bin-c2` témoin avec `chroma=true`) ; puis `lab/crates/vq-lab-core/src/lumachroma.rs` et
   `lab/campaigns/architectures/couleur_v1.json` ; séance SC.
 
-### A12 — Cadences et zone (point E de la directive)
+### A12 : Cadences et zone (point E de la directive)
 
 - Séance ST1 : rafales T5 (tenue 5) et T4a, T4b, T4c (tenue 4) de `CAPACITE_budget.md` § 9, M = 12
   filmé en R1 et en R5.
@@ -693,9 +693,9 @@ architecture à couches par `ff1-complete` sur la suite de blocs de A6 (et de `f
   « non tenu », écrit.
 - Séance ST2 : campagne (7c) à 30 états/s, **seulement si (b) tient son critère** ; sinon (7c) NOT RUN.
 
-### A13 — Séance G (MESURE) : § 5.6 ; A13b — Séance G-bis : § 5.7
+### A13 : Séance G (MESURE), § 5.6 ; A13b : Séance G-bis, § 5.7
 
-### A14 — Complexité et énergie (TEST, MESURE)
+### A14 : Complexité et énergie (TEST, MESURE)
 
 - Fichiers : `crates/fast/devbench` (cas par finaliste, fort et faible séparés) après clôture de L8 ;
   journal `BatteryManager` (courant, tension, 1 Hz) dans l'application de capture du labo
@@ -704,13 +704,13 @@ architecture à couches par `ff1-complete` sur la suite de blocs de A6 (et de `f
   l'utilisateur.
 - Critères : K10, M6 (mémoire de pointe) et M7 pour chaque finaliste.
 
-### A15 — Rapport final
+### A15 : Rapport final
 
 `docs/reports/ARCHITECTURES_frontiere.md` : frontières en M0 par mode faible, ensemble non dominé
 sur les sept axes, confrontation de P1 à P6 et P10 à P20, résultats négatifs, points de l'annexe A
 de l'ADR publiés à part (« hors critères ») ; « Précisions » ajoutées à l'ADR 0013.
 
-### A16 — Accumulation entre états : émulation, puis révision M1 de l'ADR (hors chemin critique)
+### A16 : Accumulation entre états, émulation, puis révision M1 de l'ADR (hors chemin critique)
 
 - (a) Émulation (REJEU, publiée « à titre d'information, hors critères ») : `ff1-chase` (8-CH,
   v observations prises dans des états **et des positions** différents ; variante pessimiste à même
@@ -829,8 +829,8 @@ le récepteur à deux prises, A12) : (7c) en R1, R4, R5 (≈ 4,3 Go par pose, un
   chaque étape, garde-fou inchangé) est donc à ajouter à `lab-run.sh` avant G (lot outil, hors de ce
   plan), vérifié par une répétition sans téléphone (`tools/ff1_croise.sh`) puis une séance à blanc.
 - Par session (une pose) : lancement de l'émetteur (une fois) ; R1 25 à 29 s (5,8 à 6,7 Gio, soit 6,2
-  à 7,2 Go), rapatriement ; R3 120 s (6,96 Gio, 7,47 Go) — G partielle : R2 60 s (6,19 Gio, 6,64 Go ;
-  une capture R2 de 120 s ferait 12,37 Gio, CALC `tour5.out` § 6) —, rapatriement ; R1 10 s
+  à 7,2 Go), rapatriement ; R3 120 s (6,96 Gio, 7,47 Go ; en G partielle, R2 60 s : 6,19 Gio, 6,64 Go ;
+  une capture R2 de 120 s ferait 12,37 Gio, CALC `tour5.out` § 6), rapatriement ; R1 10 s
   (2,33 Gio) et facultatif R5 60 s (3,09 Gio), rapatriement. Au plus 19,1 Gio (20,5 Go) par session,
   38,2 Gio (41,1 Go) pour deux sessions (CALC) ; rapatriement 15 à 30 min par session.
 - **G-R** (si t95(R3, 16 Mio) est entre 110 et 330 s ; G partielle : t95(R2, 16 Mio) entre 50 et
@@ -906,7 +906,7 @@ semaines après S2 (lot A5b compris).
 | Mode réduit qui recadre le champ | échelles différentes des prévisions | échelle mesurée par homographie (M3) | A2 |
 | Synchronisation perdue en R5 | R5 retiré des récepteurs de référence | décision écrite en A2 ; G sur R3 | F-z6, F-z6b |
 | Chrominance inexploitable | (6) abandonnée sans développement | K13 | A-a2 |
-| Lot produit plus long que prévu ou en conflit avec L8c | G retardé | A5 après clôture de L8 et L8c ; taille de L4 annoncée | — |
+| Lot produit plus long que prévu ou en conflit avec L8c | G retardé | A5 après clôture de L8 et L8c ; taille de L4 annoncée | - |
 | `lab-run.sh --ff1` relance l'émetteur à chaque étape | point 1 de KG violé | mode « émetteur continu lancé à part » ajouté à `lab-run.sh` avant G (préalable outil, § 5.6) | répétition `tools/ff1_croise.sh`, séance à blanc |
 | Rafale du labo dont l'analyse échoue (brut tronqué, `frames.jsonl` discordant) | ni contrôle ni copie outillée (`vqremote.sh` exige contrôle et analyse) : `fin` en arrêt, séance arrêtée | cas (a) du § 2 : arrêt nommé par `fin`, `--check-only`, copie manuelle vérifiée et consignée, reprise en séance suivante ; lot outil qui rend une telle étape éligible à `--include-failed` | message « analyse en échec » de `fin` |
 | Disque (21,9 Gio libres le 2026-12-05, 20,38 exigés pour C0) et téléphone (écriture effondrée vers 10,7 Go d'affilée) | séance interrompue, images perdues | place exigée au § 2, garde-fou de 8 Gio, groupes du § 3.1 et du § 5, ordre de coupe de C0 | code 27, `df -h /d` |
@@ -915,8 +915,8 @@ semaines après S2 (lot A5b compris).
 | Bridage du téléphone pendant les longues séances | images perdues, pertes faussées | captures courtes, contrôle de couverture de `lab-run.sh` | `check.txt` |
 | Biais d'auteur (thèse D0) | couches défavorisées | toutes filmées en S1 ; K5 jamais sur le seul débit ; même menu et mêmes règles de codes pour ancres et candidats ; G-bis d'office ; K12 de réfutation ; Haar et (3) défendus à leur meilleur | relecture adverse |
 | Rendements figés sur une sélection courte | variante juste sous son seuil paraît nulle | marge au seuil publiée ; borne a posteriori publiée à côté, pour les ancres comme pour les candidats | A9 |
-| Un seul appareil | « deux récepteurs » non démontré au sens fort | formulation imposée (KG) ; G+ NOT RUN déclaré | — |
-| Énergie non mesurable avant A14 | axe vide sur la frontière | indicateur provisoire « secondes-cœur par Mio », dit tel quel | — |
+| Un seul appareil | « deux récepteurs » non démontré au sens fort | formulation imposée (KG) ; G+ NOT RUN déclaré | - |
+| Énergie non mesurable avant A14 | axe vide sur la frontière | indicateur provisoire « secondes-cœur par Mio », dit tel quel | - |
 
 ## Révision après C0 : séance G à la main (2026-12-05)
 

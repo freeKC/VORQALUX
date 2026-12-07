@@ -451,7 +451,7 @@ impl ChannelParams {
     }
 
     /// Smartphone tenu en main devant une dalle à haute densité : base `typical_phone`, plus
-    /// les mécanismes que le modèle idéal exclut — sous-pixels RGB en bandes (70 % de surface
+    /// les mécanismes que le modèle idéal exclut : sous-pixels RGB en bandes (70 % de surface
     /// émissive) vus par une mosaïque de Bayer réduite 2 × 2 avec un flou optique faible appliqué
     /// avant échantillonnage (moiré), PWM 240 Hz à 50 % de profondeur avec une exposition de
     /// 1/100 s (bandes de rolling shutter), bougé de 40 / -25 px/s, débruitage et accentuation
@@ -596,7 +596,7 @@ impl PresentationCache {
 /// Cartes spatiales séparables (gain et lumière parasite), précalculées par colonne et ligne.
 #[derive(Clone, Debug)]
 struct SpatialMaps {
-    /// `xn^2`, gradient de gain, gradient ambiant, tache — par colonne.
+    /// `xn^2`, gradient de gain, gradient ambiant, tache : par colonne.
     x_r2: Vec<f32>,
     x_gain: Vec<f32>,
     x_amb: Vec<f32>,

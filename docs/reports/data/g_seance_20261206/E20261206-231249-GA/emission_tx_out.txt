@@ -1,4 +1,4 @@
-Profil rapide FF1 — écran 0 : \\.\DISPLAY1 — 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 %, principal (120,000 Hz, tenue 6, 20,000 états/s nominaux) ; arrêt : Échap ou fermeture de la fenêtre :
+Profil rapide FF1 - écran 0 : \\.\DISPLAY1 - 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 %, principal (120,000 Hz, tenue 6, 20,000 états/s nominaux) ; arrêt : Échap ou fermeture de la fenêtre :
   fichier "gA_12m.bin", 12,00 Mio (12582912 octets), SHA-256 fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287, C=48 K=1025, étiquette 8472ff1e78b24bc6
   trame 3200×2000, M = 20, c = 2, code 3 (m = 6), 59 blocs par état, 353 symboles de données par état
   programme c2:3x10,c2:0x6 (période 16, drapeaux 0x02) : 0 = c2:3 ×10 (m = 6, 59 blocs, 353 symboles) ; 1 = c2:0 ×6 (m = 3, 58 blocs, 173 symboles)

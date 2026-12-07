@@ -4,7 +4,7 @@
 [fast-decode] image 399 (t = 13.30 s) : 400 verrouillées, 265 états décodés, 2782 / 8078 blocs, chunks vérifiés 2 / 2
 [fast-decode] image 499 (t = 16.63 s) : 500 verrouillées, 332 états décodés, 3515 / 10148 blocs, chunks vérifiés 2 / 2
 [fast-decode] image 599 (t = 19.97 s) : 600 verrouillées, 399 états décodés, 4280 / 12116 blocs, chunks vérifiés 2 / 2
-fast-decode : PASS — fichier reconstruit, SHA-256 identique
+fast-decode : PASS - fichier reconstruit, SHA-256 identique
 nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
 jeu : <séance>/GC-E2/capture/s1_GC-E2_225942 (2560 × 1440, frame_count 602) ; lignes 602, illisibles 0, hors plage 0, images décodées 602, dropped_before cumulé 0
 images : 602 verrouillées, 602 avec bandeau lu (402 avec les deux), 200 bandeaux refusés, 602 avec observations ; époques 1, états abandonnés 0

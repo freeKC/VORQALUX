@@ -1,4 +1,4 @@
-//! `ff1-labreplay` — rejeu du lot L1 (ADR 0012) : front produit `vq-fast` sur la rafale réelle
+//! `ff1-labreplay`, rejeu du lot L1 (ADR 0012) : front produit `vq-fast` sur la rafale réelle
 //! A-d1, comparaison au labo, étalonnages oracle / aveugles, décodage LDPC `vq-softfec` en coset.
 //!
 //! **REJEU hors ligne d'images réellement filmées, pas un transfert.** `vq-lab-core` ne sert

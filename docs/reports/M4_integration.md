@@ -1,4 +1,4 @@
-# M4 — Intégration : analyse des images caméra, rejeu PGM, vérification d'ensemble
+# M4, intégration : analyse des images caméra, rejeu PGM, vérification d'ensemble
 
 Date : 2026-12-02, 18 h 55 – 19 h 40. Arbre de travail sur `a06e32e` (branche main) avec les
 lots ordonnanceur (`M4_ordonnancement.md`, ADR 0010) et récepteur (`M4_recepteur_exposition.md`)
@@ -124,7 +124,7 @@ Seul enregistrement réel disponible : `D:/dev/VORQALUX/work/rxlot/pulled2/20261
 (20 PGM 1920×1080 de l'essai B du lot récepteur, téléphone posé, aucun écran filmé).
 
 * `vorqalux analyze-frames …/20261202-180235` : 20 images lues, 0 illisible, 20 « aucun écran »,
-  0 marqueur sur les 20, luminance moyenne 75,5 à 112,5 (médiane 100,4) — mêmes valeurs que la
+  0 marqueur sur les 20, luminance moyenne 75,5 à 112,5 (médiane 100,4) : mêmes valeurs que la
   mesure Python du lot récepteur (§8.1) ; poses/ISO : 19,99 ms × ISO 595 / 717 / 702 (1, 1, 3
   images), 8,333 ms × ISO 1684 / 1418 / 1232 (3, 4, 8 images) ; état identique au téléphone sur
   20/20 images ; démodulation PC médiane 9,7 ms (debug, opt-level 1).

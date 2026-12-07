@@ -1,6 +1,6 @@
-# ADR 0002 — Codec Reed-Solomon et CRC32C implémentés dans `vq-wire`
+# ADR 0002 : Codec Reed-Solomon et CRC32C implémentés dans `vq-wire`
 
-Date : 2026-12-02 — Statut : accepté
+Date : 2026-12-02 ; Statut : accepté
 
 ## Contexte
 

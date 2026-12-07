@@ -1,4 +1,4 @@
-# FF1 — Cause de l'excès d'erreurs du bord gauche (séance B) et gain d'une correction
+# FF1 : Cause de l'excès d'erreurs du bord gauche (séance B) et gain d'une correction
 
 Date : 2026-12-04. Commit de base : `11b7884`. Outil construit d'abord dans un arbre figé à ce
 commit, puis, après relecture, contre l'arbre courant du lot L8b (dont `crates/fast/src` modifié
@@ -29,7 +29,7 @@ l'écran » est RETIRÉE.
   restant comparable d'une colonne à l'autre à mi-hauteur.
   REJEU.
 - **Ce flou n'est pas seulement horizontal ni seulement à gauche** : c'est un **flou anisotrope
-  qui varie dans le champ** — horizontal au bord gauche et dans la tache zx = 6, vertical en haut
+  qui varie dans le champ** : horizontal au bord gauche et dans la tache zx = 6, vertical en haut
   et en bas au centre (diaphonie verticale 0,34 et 0,30 en haut au centre contre 0,14 à
   mi-hauteur), relevé dans les deux directions aux coins gauches (carte 8 × 5, § 2). La phrase
   « diaphonie verticale la même partout » de la première version était fausse (vraie seulement
@@ -55,7 +55,7 @@ l'écran » est RETIRÉE.
   aggravant seulement), effet temporel (H5), défaut du logiciel VORQALUX (H6). Le recalage (H2)
   est écarté pour le bord gauche. Le traitement d'image du téléphone (H7) n'est PAS testé.
 - **Gain chiffré d'une correction logicielle AVEUGLE (REJEU, F-r3 entière, blocs perdus en
-  coset)** — c'est un **égaliseur global**, pas une correction propre au bord gauche :
+  coset)** : c'est un **égaliseur global**, pas une correction propre au bord gauche :
 
   | Correction | code 4 (3/4) | code 5 (4/5) | code 6 (5/6) |
   |---|---|---|---|
@@ -72,7 +72,7 @@ l'écran » est RETIRÉE.
   d'une tranche de la rafale à l'autre (8 tranches de 77 ou 78 états) : au code 6, égaliseur
   global + produit de 0 à 1,42 % selon la tranche (médiane 0,02 %), égaliseur global + 8 × 5 de
   0 à 0,024 % ; produit actuel de 9,4 à 24,3 %. Ce qui revient au bord gauche seul : la ligne
-  « limitée aux colonnes zx 0 et 1 » — la plus grande part (code 5 : 7,45 → 0,70 % ; code 6 :
+  « limitée aux colonnes zx 0 et 1 », la plus grande part (code 5 : 7,45 → 0,70 % ; code 6 :
   16,7 → 4,38 %), le reste de l'écran apportant la suite (→ 0,003 % et 0,36 %).
 - **Limite principale** : une seule rafale avec brut, filmée hors de la cible de cadrage, qui a
   aussi servi à mettre l'outil au point (aucun jeu de validation indépendant). Les rendements
@@ -166,7 +166,7 @@ local, pas des noirs purs : les plateaux noirs des marqueurs valent 13 à 24 cod
 régression, sur les mêmes cellules, sépare les voisines gauche et droite
 (`… + h_g·b_g + h_d·b_d + …`) : diaphonies gauche h_g / c et droite h_d / c (asymétrie).
 
-### H1 — optique ou traitement d'image (flou, netteté variable) : mécanisme **CONFIRMÉ** (flou anisotrope variable dans le champ) ; origine **NON ÉTABLIE**
+### H1, optique ou traitement d'image (flou, netteté variable) : mécanisme **CONFIRMÉ** (flou anisotrope variable dans le champ) ; origine **NON ÉTABLIE**
 
 Mesures :
 - **Diaphonies dans les données** (cartes 8 × 5, `cartes_8x5.csv`, CALCUL sur `zones_fines.csv`,
@@ -262,7 +262,7 @@ données par deux mesures, dont une indépendante du recalage. Son origine physi
 l'objectif (décentrement, astigmatisme), la stabilisation optique, le traitement d'image du
 téléphone (H7) ou l'écran. Les valeurs de mise au point du téléphone ne sont pas étalonnées.
 
-### H2 — géométrique (recalage) : **ÉCARTÉE pour le bord gauche** ; pour la tache de droite, **non établie seule**
+### H2, géométrique (recalage) : **ÉCARTÉE pour le bord gauche** ; pour la tache de droite, **non établie seule**
 
 Mesure : pour chaque observation et chaque zone de 16 × 10, l'outil essaie 81 décalages
 (±1 pixel écran au pas de 0,25), ajoutés au champ du produit. Il retient celui qui maximise la
@@ -300,7 +300,7 @@ du décalage oracle est réel mais la cause n'est pas un défaut de recalage ét
 asymétrique d'abord. Pourquoi le champ du produit laisse ces décalages (tuiles de 192 pixels,
 barycentre du plateau, seuil de corrélation, ou biais dû au flou) n'est pas analysé.
 
-### H3 — photométrique (reflet, voile, angle, vignetage) : **ÉCARTÉE** (en 4K)
+### H3, photométrique (reflet, voile, angle, vignetage) : **ÉCARTÉE** (en 4K)
 
 - Niveau noir local à gauche : 79,6 codes, plus bas que le centre (89 à 91), pas plus haut. Un
   voile le relèverait. Plateaux noirs des règles : 22,5 à gauche, 23,6 à droite (4K).
@@ -313,7 +313,7 @@ barycentre du plateau, seuil de corrélation, ou biais dû au flou) n'est pas an
   (plateaux 22,5 et 23,6). Non expliqué.
 - Tache de droite de F-r3 : noir local 83,8 codes (normal), aucune saturation : pas un reflet.
 
-### H4 — étalonnage global : **ÉCARTÉE comme cause, CONFIRMÉE comme facteur aggravant**
+### H4, étalonnage global : **ÉCARTÉE comme cause, CONFIRMÉE comme facteur aggravant**
 
 Précision : l'étalonnage du produit n'est pas global. a-hist64x2-w8 travaille déjà par zones
 2 × 2 (`l1_pilot_config`). La valeur souple sort en outre d'un égaliseur local affine par
@@ -335,7 +335,7 @@ Effet sur les blocs (§ 3) : l'étalonnage par zones aveugle 8 × 5 divise les p
 code 5 et par 2,4 au code 6. Le seuil n'y joue presque aucun rôle (erreur de signe des LLR
 inchangée, 3,43 %) : c'est la juste confiance des LLR par zone qui aide le LDPC.
 
-### H5 — temporel, obturateur déroulant : **ÉCARTÉE**
+### H5, temporel, obturateur déroulant : **ÉCARTÉE**
 
 - Par classe d'observation (colonne de gauche, erreur dure des observations) : première image
   de l'état 8,83 %, suivante 8,75 %, observation complète 8,74 %, partielle 7,67 %.
@@ -349,7 +349,7 @@ inchangée, 3,43 %) : c'est la juste confiance des LLR par zone qui aide le LDPC
   10,8 / 14,9 % contre 3,5 / 2,3 / 4,3 / 5,0 / 3,3 % pour le reste). L'obturateur déroulant lit
   des rangées, il ne fait pas de colonnes.
 
-### H6 — logiciel VORQALUX : **ÉCARTÉE**
+### H6, logiciel VORQALUX : **ÉCARTÉE**
 
 Erreur dure de l'état par colonne de cellules (`colonnes.csv`) : 87 ‰ en colonne 0 (sa voisine
 de gauche est le fond uniforme), puis un plateau de 120 à 124 ‰ jusqu'à la colonne ≈ 40. Le
@@ -360,7 +360,7 @@ aux pas des tuiles (autocorrélation du résidu par colonne de −0,06 à 0,04 a
 et 96) ni alternance pair / impair (88,3 / 88,5 ‰). Cette hypothèse ne couvre que le logiciel
 VORQALUX, pas le traitement d'image du téléphone (H7).
 
-### H7 — traitement d'image du téléphone, stabilisation optique : **NON TESTÉE**
+### H7, traitement d'image du téléphone, stabilisation optique : **NON TESTÉE**
 
 Le récepteur reçoit un flux YUV 4K (luma 3840 × 2160, `meta.json`), pas le RAW du capteur : il
 passe par la chaîne du téléphone (correction de distorsion, débruitage et renforcement de
@@ -550,8 +550,8 @@ chiffré 0,99–1,01 et le critère de succès « diaphonie zx 0 < 0,2 après r�
   récepteur. Passes exploratoires sur F-r3, absentes des tableaux de la première version :
   `r3_c300` (images 300 à 420, 80 états, avec `oracle:8x1` : 6,11 % de blocs perdus au code 6
   sur cette tranche ; `oracle:8x1` est maintenant rejouée sur la rafale entière, § 3) et `r3_sub`
-  (une image sur 15 : 100 % de blocs perdus sous toutes les variantes, sortie jugée fautive —
-  états réduits à une observation hors du rythme de l'émetteur — et non exploitée ; cause non
+  (une image sur 15 : 100 % de blocs perdus sous toutes les variantes, sortie jugée fautive,
+  états réduits à une observation hors du rythme de l'émetteur, et non exploitée ; cause non
   analysée). Aucune autre passe.
 - **Codes non affichés** : les pertes aux codes 4 à 6 sont des prédictions du rejeu en coset,
   avec la convention de `ff1-run` (les cellules de queue du code X sont traitées en bourrage

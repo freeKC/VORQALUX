@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 /**
  * Entonnoir de débits du cœur natif (champs `funnel` et `funnel_rates` de l'instantané,
  * contrat docs/TRACE_FUNNEL.md). Seuls les champs affichés sont modélisés ; les autres sont
- * ignorés à la lecture. Une grandeur absente ou `null` reste `null` et s'affiche « — » : rien
+ * ignorés à la lecture. Une grandeur absente ou `null` reste `null` et s'affiche `Format.UNKNOWN` : rien
  * n'est recalculé ici, les débits viennent du cœur natif (`Funnel::rates_since`).
  */
 @Serializable
@@ -149,7 +149,7 @@ object FunnelTable {
         )
     }
 
-    /** Durée de la fenêtre glissante, lue de l'instantané (« — » si absente). */
+    /** Durée de la fenêtre glissante, lue de l'instantané (`Format.UNKNOWN` si absente). */
     private fun windowSeconds(s: Snapshot): String =
         s.funnelRates?.windowMs?.let { if (it % 1000 == 0L) "${it / 1000}" else Format.number(it / 1000.0, 1) } ?: Format.UNKNOWN
 

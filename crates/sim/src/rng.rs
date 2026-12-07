@@ -87,7 +87,7 @@ fn ziggurat() -> &'static Ziggurat {
 
 /// Gaussienne centrée réduite par ziggurat : dans ~99 % des cas un seul mot de 32 bits
 /// (7 bits de couche, 1 bit de signe, 24 bits d'abscisse) et une multiplication, sans
-/// logarithme ni racine — le bruit d'une image 1080p demande 2 millions de tirages.
+/// logarithme ni racine : le bruit d'une image 1080p demande 2 millions de tirages.
 /// La résolution de 24 bits par couche est très en deçà du pas de quantification 8 bits.
 #[inline]
 pub(crate) fn gaussian<R: Rng + ?Sized>(rng: &mut R) -> f64 {

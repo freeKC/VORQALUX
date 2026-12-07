@@ -8,8 +8,8 @@ Usage : python -I -X utf8 docs/reports/data/multirecepteurs/tableau_multires.py 
 classe des paires du §6.1).
 Nature : ÷1 = MESURE (rafale réelle, analyse identique à celle de la séance, aucun flou ajouté) ;
 ÷1,5, ÷2, ÷3 = REJEU dégradé NON VALIDÉ (MODULATIONS.md §5 : intégration en lumière linéaire,
-flou ajouté σ de la colonne `sigma_px` — 0,8 px dans multires_information.csv, 0 dans
-multires_information_s0.csv —, bruit 1 code ; 6 états par condition).
+flou ajouté σ de la colonne `sigma_px` (0,8 px dans multires_information.csv, 0 dans
+multires_information_s0.csv), bruit 1 code ; 6 états par condition).
 """
 
 import csv
@@ -59,7 +59,7 @@ def main():
         cells = []
         for f in factors:
             r = idx.get((f, lab, "*"))
-            cells.append(fr(float(r["information_bit_s"]) / 8192) if r else "—")
+            cells.append(fr(float(r["information_bit_s"]) / 8192) if r else "-")
         print(f"| `{lab}` | " + " | ".join(cells) + " |")
     print()
     print("| Émission | classe | " + " | ".join(f"÷{f:g}".replace(".", ",") for f in factors)
@@ -73,7 +73,7 @@ def main():
             for f in factors:
                 r = idx.get((f, lab, st))
                 cells.append(f'{fr(float(r["information_bit_s"]) / 8192)} ({fr(float(r["mi_bits"]), 3)} ; {fr(float(r["snr_db"]))} dB)'
-                             if r else "—")
+                             if r else "-")
             print(f"| `{lab}` | {st} | " + " | ".join(cells) + " |")
 
 

@@ -6,7 +6,7 @@
 use serde::Serialize;
 
 /// Mémoire et fils du processus, lus dans `/proc/self/status` (kio exacts ; `/proc/self/statm`
-/// compte en pages, dont la taille — 4 ou 16 Kio selon l'appareil — demanderait un appel
+/// compte en pages, dont la taille (4 ou 16 Kio selon l'appareil) demanderait un appel
 /// système de plus).
 #[derive(Clone, Copy, Debug, Default, Serialize, PartialEq, Eq)]
 pub struct ProcStatus {

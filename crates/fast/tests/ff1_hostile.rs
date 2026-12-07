@@ -1,4 +1,4 @@
-//! Lot L3, critère (f) (TEST) : entrées hostiles — bandeau corrompu, compteur qui recule
+//! Lot L3, critère (f) (TEST) : entrées hostiles ; bandeau corrompu, compteur qui recule
 //! (nouvelle époque), géométrie annoncée incohérente, image tronquée ou absurde, charges de
 //! longueur fausse, écran figé : erreurs propres, aucune panique, aucune croissance sans borne.
 

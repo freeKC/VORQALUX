@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Question (d), multirésolution : applique la règle d'équité de MODULATIONS.md §6.1 (écrite avant
-tout résultat, amendements 1 à 5 compris) — P1 Haar contre multiplexage spatial de cellules
+tout résultat, amendements 1 à 5 compris) - P1 Haar contre multiplexage spatial de cellules
 binaires (`binary_mix`).
 
 Usage :
@@ -99,7 +99,7 @@ SIMPLE_BINARY = ("binary",)
 SOFT_INTERLEAVES = ("aucun", "etat")
 Z = 1.959963984540054
 # Saturation (règle 6 de §6.1, mise en œuvre par l'amendement 5) : les deux fractions vérifiées
-# ≥ 0,99 — l'écart ne vient alors que du débit brut.
+# ≥ 0,99 : l'écart ne vient alors que du débit brut.
 SAT = 0.99
 
 
@@ -214,7 +214,7 @@ def nature_of(adir):
 
 def fmt(v, nd=1):
     if v is None or v != v:
-        return "—"
+        return "-"
     return f"{v:,.{nd}f}".replace(",", " ").replace(".", ",")
 
 
@@ -625,7 +625,7 @@ def judge(data, validated, inv, mod, missing_r=()):
                               ([f"témoin significativement devant en {', '.join(wp)}"] if wp else [])
                         parts.append(f"contre `{w}` : " + ", ".join(
                             sig + ["puissance insuffisante" + (f" en {', '.join(open_r)}" if open_r else "")]))
-                qualif = " — " + " ; ".join(parts)
+                qualif = " - " + " ; ".join(parts)
         for w in wits:
             if w not in labels or p1 not in labels:
                 continue
@@ -662,7 +662,7 @@ def rep_number(rj, d):
 
 def runs_of(session, step):
     """Dossiers d'analyse retenus d'une étape : TOUTE capture analysée et non ÉCHEC (amendement 5 :
-    une capture refaite ne remplace que si la première était en ÉCHEC — celle-ci est alors écartée
+    une capture refaite ne remplace que si la première était en ÉCHEC - celle-ci est alors écartée
     pour son ÉCHEC) ; rend [(répétition, dossier d'étape)] triés par répétition puis par date de
     capture, et la liste des dossiers écartés."""
     runs, dropped = [], []
@@ -771,11 +771,11 @@ def evaluate(points, inverse=None, required=None, r_note=""):
 
 def render_judgement(md, ev, j, validated, title_scope):
     md.append("Frontière sur les valeurs (sans intervalles, pour information) : "
-              + (", ".join(f"`{x}`" for x in j["values"]) or "—") + ".")
+              + (", ".join(f"`{x}`" for x in j["values"]) or "-") + ".")
     md.append("")
     md.append("**Frontière prudente** (dominance à intervalles par états disjoints, émissions complètes, "
               "résolutions retenues " + (", ".join(validated) or "aucune") + ") : "
-              + (", ".join(f"`{x}`" for x in j["prudent"]) or "—") + ".")
+              + (", ".join(f"`{x}`" for x in j["prudent"]) or "-") + ".")
     md.append("")
     for lab in j["complete"]:
         if j["dom"][lab]:
@@ -792,7 +792,7 @@ def render_judgement(md, ev, j, validated, title_scope):
     md.append("")
     for v in j["verdicts"]:
         md.append(f"### `{v['p1']}` contre " + ", ".join(f"`{w}`" for w in v["witnesses"])
-                  + f" — {v['scope']} — {title_scope}")
+                  + f" - {v['scope']} - {title_scope}")
         md.append("")
         absent_res = [r for r in ev["required"] if r not in validated]
         excluded = [r for r in RES if r not in ev["required"]]
@@ -840,7 +840,7 @@ def render(ev):
             return "sans intervalle par états (analyse antérieure à l'amendement 3 : exclu du verdict)"
         return "retenu pour le verdict"
 
-    md = [f"# Multirésolution : P1 contre multiplexage spatial (règle MODULATIONS.md §6.1) — {nature}", ""]
+    md = [f"# Multirésolution : P1 contre multiplexage spatial (règle MODULATIONS.md §6.1) - {nature}", ""]
     md.append("Résolutions : " + " ; ".join(
         f"{r} ({SIZES[r]}) : {points[r]['label']}, {ev['natures'][r]}, {status(r)}" for r in res) + ".")
     md.append("")
@@ -878,7 +878,7 @@ def render(ev):
             if p is None:
                 ab = (data[r].get(lab) or {}).get("absent_in")
                 cells.append(f"ABSENT de la répétition {', '.join(map(str, ab))} sur {data[r][lab]['reps']}"
-                             if ab else ("ABSENT" if r in ev["validated"] else "—"))
+                             if ab else ("ABSENT" if r in ev["validated"] else "-"))
                 continue
             m = "?" if p.get("m_eff") is None else fmt(p["m_eff"])
             cells.append(f"{fmt(p['u'])} [{fmt(p['lo'])} ; {fmt(p['hi'])}] "
@@ -899,7 +899,7 @@ def render(ev):
                          "debit_fraction_1_kio_s": f"{p['full']:.3f}"})
         md.append(f"| `{lab}` | {ev['mod'].get(lab, '')} | " + " | ".join(cells) + " |")
     md.append("")
-    md.append("Pour information, intervalle par grappes de Kish de l'amendement 1 — **NON CONSERVATEUR** "
+    md.append("Pour information, intervalle par grappes de Kish de l'amendement 1 - **NON CONSERVATEUR** "
               "(retombe sur l'intervalle par blocs quand aucune hétérogénéité n'est observée ; jamais "
               "utilisé pour un verdict) :")
     md.append("")
@@ -909,7 +909,7 @@ def render(ev):
         cells = []
         for r in res:
             p = pt(lab, r)
-            cells.append("—" if p is None or p.get("kish_lo") is None
+            cells.append("-" if p is None or p.get("kish_lo") is None
                          else f"[{fmt(p['kish_lo'])} ; {fmt(p['kish_hi'])}]")
         md.append(f"| `{lab}` | " + " | ".join(cells) + " |")
     md.append("")
@@ -969,7 +969,7 @@ def render(ev):
             for r in res:
                 p = soft[r].get(lab)
                 if p is None:
-                    cells.append("ABSENT" if r in sv else "—")
+                    cells.append("ABSENT" if r in sv else "-")
                 else:
                     cells.append(f"{fmt(p['u'])} [{fmt(p['lo'])} ; {fmt(p['hi'])}] "
                                  f"({fmt(p['m_eff'])} ; {p['reps']} rép.)")
@@ -986,7 +986,7 @@ def render(ev):
                 for c in p["classes"]:
                     ch = [p["choice"].get((c, ev_)) for ev_ in (0, 1)]
                     parts.append(f"{c} : " + " | ".join(
-                        "—" if x is None else f"{x[0][1]} {x[0][0]}" + (" (défaut)" if x[1] else "")
+                        "-" if x is None else f"{x[0][1]} {x[0][0]}" + (" (défaut)" if x[1] else "")
                         for x in ch))
                 md.append(f"- {r} `{lab}` : " + " ; ".join(parts) + ".")
         md.append("")

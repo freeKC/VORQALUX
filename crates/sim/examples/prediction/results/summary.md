@@ -1,5 +1,5 @@
 
-### Écran A — taux par voie (mode rates)
+### Écran A - taux par voie (mode rates)
 
 | Configuration | graines | macro-cellule (px caméra) | captures verrouillées | couverture B | H | V | D | paquets distincts/s (total) | captures à cheval B / H | succès tuile pure (≥0,98) B / H | succès tuile mélangée (<0,9) B / H |
 |---|---:|---:|---:|---|---|---|---|---:|---|---|---|
@@ -58,7 +58,7 @@
 | σ=2.5 | 4 | 5,9 | 100 % | 0,97 (0,94–0,99) | 0,00 (0,00–0,00) | 0,00 (0,00–0,00) | 0,00 (0,00–0,00) | 176 | 0,17 / 0,33 | 0,98 / 0,00 | 0,42 / 0,00 |
 | σ=3.0 | 4 | 5,8 | 70 % | 0,85 (0,83–0,88) | 0,00 (0,00–0,00) | 0,00 (0,00–0,00) | 0,00 (0,00–0,00) | 153 | 0,17 / 0,33 | 0,59 / 0,00 | 0,19 / 0,00 |
 
-### Écran B — taux par voie (mode rates)
+### Écran B - taux par voie (mode rates)
 
 | Configuration | graines | macro-cellule (px caméra) | captures verrouillées | couverture B | H | V | D | paquets distincts/s (total) | captures à cheval B / H | succès tuile pure (≥0,98) B / H | succès tuile mélangée (<0,9) B / H |
 |---|---:|---:|---:|---|---|---|---|---:|---|---|---|

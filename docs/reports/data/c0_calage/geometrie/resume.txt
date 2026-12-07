@@ -1,4 +1,4 @@
-Géométrie de la séance C0 (2026-12-05) — produit par geometrie.py ; MESURE sauf CALCUL indiqué
+Géométrie de la séance C0 (2026-12-05) - produit par geometrie.py ; MESURE sauf CALCUL indiqué
 Non filmées (NOT RUN) : A-d1, A-d5, F-m3, F-z6, F-r1-c0, F-m5, F-z5, F-z6b, A-a2
 Téléphone TENU À LA MAIN pendant toute la séance (fait établi par l'utilisateur) : dérives d'échelle et sauts entre rafales = mouvement de la main d'abord ; M3 (champ par mode) NON CONCLU (voir bouge.py, champ_modes.csv).
 

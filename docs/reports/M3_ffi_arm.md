@@ -1,4 +1,4 @@
-# M3 — Pont JNI `vq-ffi` et mesures sur ARM réel
+# M3 : Pont JNI `vq-ffi` et mesures sur ARM réel
 
 Date d'exécution : 2026-12-02. Poste : Windows 11 Pro (Git Bash), Rust 1.100.1, NDK 29.0.14033849,
 cargo-ndk 4.1.2, JDK 17.0.17 (Microsoft). Appareil : **Samsung Galaxy S24+ SM-S926B**, Android 17
@@ -31,9 +31,9 @@ Méthodes statiques (`@JvmStatic external fun` dans `object NativeCore`), 17 sym
 
 | Méthode | Rôle | Erreurs |
 |---|---|---|
-| `nativeVersion(): String` | JSON `{abi, crate_name, version, git_commit, target_arch, target_os, build_profile, profile, packet_format}` | — |
+| `nativeVersion(): String` | JSON `{abi, crate_name, version, git_commit, target_arch, target_os, build_profile, profile, packet_format}` | - |
 | `nativeCreate(storeDir, configJson): Long` | handle opaque ; config : `max_file_size_bytes`, `disk_budget_bytes`, `temp_cap_bytes`, `decode_threads` 0..2, `demod_threads` 0..16, `backlog_frames` 1..64, `auto_finalize`, `reverify_on_open`, `fsync_interval_ms` (champ inconnu refusé) | `[INVALID_ARGUMENT]`, `[STORE_IN_USE]`, `[IO]` |
-| `nativeDestroy(handle)` | ingère la file, fsync, ferme la trace, libère le magasin ; idempotent | — |
+| `nativeDestroy(handle)` | ingère la file, fsync, ferme la trace, libère le magasin ; idempotent | - |
 | `nativeProcessFrame(handle, yPlane, width, height, rowStride, pixelStride, rotationDeg, timestampNs, exposureNs, iso, frameDurationNs, readoutSkewNs): Int` | ≥ 0 : paquets valides remis ; codes `E_INVALID_HANDLE -1`, `E_INVALID_ARGUMENT -2`, `E_BUFFER_TOO_SMALL -3`, `E_BUSY -4`, `E_PAUSED -5`, `E_CLOSED -6`, `E_BACKLOG_FULL -7`, `E_INTERNAL -8` ; jamais d'exception | codes |
 | `nativeSnapshotJson(handle): String` | état complet (voir KDoc) | `[INVALID_HANDLE]`… |
 | `nativeConfirm` / `nativeReject` / `nativeResumeSession(handle, manifestIdHex)` | accord, refus local, reprise d'une session listée | `[FILE_TOO_LARGE]`, `[INSUFFICIENT_STORAGE]`, `[UNKNOWN_MANIFEST]`… |
@@ -81,7 +81,7 @@ Commande : `source tools/env.sh && CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/ffi 
 
 **Allocations sur le thread caméra** (allocateur global compteur, 40 images 1280×720 en régime,
 `demod_threads = 0`) : `vq_phy::Demodulator` seul : 2931 allocations (73,28/image,
-101 105 o/image) ; `NativeSession::process_frame` : **2931 allocations, identique** — vq-ffi
+101 105 o/image) ; `NativeSession::process_frame` : **2931 allocations, identique**, vq-ffi
 n'ajoute aucune allocation par image ; celles qui restent sont internes au démodulateur vq-phy.
 
 **Banc JNI sur la JVM du PC** (DLL Windows x86_64 release, 1460 images 1792×1024, stride 1856) :
@@ -132,17 +132,17 @@ cœur). Le `libvq_ffi.so` arm64 est **binairement identique** dans les deux
 | Mesure | Run 1 médiane | Run 2 médiane | Débit (run 1 / run 2) |
 |---|---:|---:|---|
 | Préparation SHA-256 + Merkle, 64 Mio | 98,7 ms | 84,4 ms | 648 / 758 Mio/s |
-| RaptorQ : plan K = 1026 | 4,41 ms | 2,38 ms | — |
+| RaptorQ : plan K = 1026 | 4,41 ms | 2,38 ms | - |
 | RaptorQ : encodeur (plan en cache), 10 rép. | 0,977 ms | 0,593 ms | 256 / 422 Mio/s |
 | RaptorQ : 2048 symboles de réparation | 1,90 ms | 1,46 ms | 1,08 / 1,41 M symboles/s |
 | **RaptorQ : décodage d'un bloc (10 % de réparations)**, 10 rép. | 2,75 ms | 1,94 ms | **91 / 129 Mio/s** |
 | **RS(96,60) encodage** ×2000 | 4,29 ms | 3,71 ms | **466 k / 539 k mots/s** |
 | **RS(96,60) décodage 18 erreurs** ×2000 (2000/2000 corrigés) | 24,9 ms | 23,6 ms | **80 k / 85 k mots/s** |
-| Rendu modulateur 416×224 | 89,4 µs | 89,3 µs | — |
-| **Démodulation 1920×1080, canal idéal, 1 thread** | 8,85 ms | 9,09 ms | — |
-| Démodulation 1920×1080, canal idéal, parallèle (pool rayon global) | 15,0 ms | 17,2 ms | — |
-| **Démodulation 1920×1080, canal vq-sim typical, 1 thread** | 8,97 ms | 8,44 ms | — |
-| Démodulation 1920×1080, canal vq-sim typical, parallèle | 23,0 ms | 15,8 ms | — |
+| Rendu modulateur 416×224 | 89,4 µs | 89,3 µs | - |
+| **Démodulation 1920×1080, canal idéal, 1 thread** | 8,85 ms | 9,09 ms | - |
+| Démodulation 1920×1080, canal idéal, parallèle (pool rayon global) | 15,0 ms | 17,2 ms | - |
+| **Démodulation 1920×1080, canal vq-sim typical, 1 thread** | 8,97 ms | 8,44 ms | - |
+| Démodulation 1920×1080, canal vq-sim typical, parallèle | 23,0 ms | 15,8 ms | - |
 
 72/72 paquets valides à chaque démodulation. Première campagne (même appareil, autres
 sources) : décodage RaptorQ 124,6 / 115,9 Mio/s, RS décodage 84,4 k / 84,2 k mots/s,
@@ -193,7 +193,7 @@ CLASSPATH=/data/local/tmp/vq-ffi-m3/harness.dex app_process -Djava.library.path=
 |---|---|---|---|
 | 1792×1024 (finale) | 29/29 | moyenne 8,53 ms, médiane **8,32 ms**, p95 8,82 ms, max 16,3 ms (1460 appels) | PASS : manifeste attendu, aucune session avant l'accord, pause → `E_PAUSED`/PAUSED, COMPLETE, `nativeFinalize`, **SHA-256 recalculé en Java sur l'appareil = attendu**, trace JSONL avec `complete`, liste/suppression |
 | 3584×2048 (première campagne, même .so) | 29/29 | moyenne 12,70 ms, médiane **12,13 ms**, p95 14,45 ms, max 32,0 ms | PASS, SHA exact |
-| 3584×2048 (finale) | 19 contrôles OK puis interruption | — | **NOT RUN complet** : le téléphone s'est déconnecté d'adb pendant ce dernier pas |
+| 3584×2048 (finale) | 19 contrôles OK puis interruption | - | **NOT RUN complet** : le téléphone s'est déconnecté d'adb pendant ce dernier pas |
 
 Contrôles d'erreur à travers JNI (sur ART comme sur la JVM) : ByteBuffer non direct →
 `E_INVALID_ARGUMENT`, tampon court d'un octet → `E_BUFFER_TOO_SMALL`, tampon null, handle

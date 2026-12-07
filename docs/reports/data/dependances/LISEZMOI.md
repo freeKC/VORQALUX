@@ -40,3 +40,10 @@ Reproductibilité : deux exécutions successives de la commande JSON ont donné 
 (SHA-256 `85cde377fcbffdcb523f282393a88f66c07ef6f510e36f97f4a6e5dc6c033166`). La sortie JSON est
 triée et ne contient ni date ni chemin absolu ; elle porte les empreintes de ses entrées
 (`entrees.manifestes`, `entrees.sources_dep3`, `cargo_lock.sha256`).
+
+Note du 2026-12-07 : le retrait du tiret cadratin (U+2014), fait ce jour par délégation du
+propriétaire, a modifié des commentaires de sources `src/` lues par l'outil. Relancé ce jour sans
+cargo (REJEU, arbre de travail non committé), `check_deps.py` rend `check_deps.txt` identique, et
+un JSON qui ne diffère de `check_deps.json` que par l'empreinte des sources (`entrees.sources_dep3.sha256`
+et `regles.DEP-3.sources.sha256`). Les sorties archivées restent celles de la révision `79df6c4` ;
+elles ne sont pas régénérées.

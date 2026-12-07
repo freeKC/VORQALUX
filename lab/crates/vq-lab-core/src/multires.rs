@@ -7,12 +7,12 @@
 //! Modèle du capteur réduit (paramètres écrits dans les sorties) :
 //! 0. linéarisation des codes caméra par la courbe de ton `tone` (défaut `srgb` ; `ramp` :
 //!    courbe estimée sur les rampes photométriques de la capture elle-même ; `codes` : aucune,
-//!    comportement historique) — un capteur intègre des photons, donc en lumière LINÉAIRE ;
+//!    comportement historique) : un capteur intègre des photons, donc en lumière LINÉAIRE ;
 //!    intégrer des codes gamma ne conserve pas la luminance moyenne, propriété même que Haar
 //!    exploite en multirésolution, et biaise différemment chaque modulation ;
 //! 1. intégration surfacique : chaque pixel de sortie est la moyenne exacte, pondérée par la
 //!    surface couverte, des pixels source sous son empreinte (`facteur × facteur` pixels source,
-//!    facteur non entier admis) — c'est la photosite plus grande d'un capteur moins défini ;
+//!    facteur non entier admis) : c'est la photosite plus grande d'un capteur moins défini ;
 //! 2. flou optique gaussien d'écart-type `sigma_px` pixels de SORTIE (optique et dématriçage du
 //!    capteur réduit ; le flou déjà présent dans la capture d'origine est conservé), en lumière
 //!    linéaire lui aussi ;

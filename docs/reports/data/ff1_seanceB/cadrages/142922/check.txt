@@ -40,7 +40,7 @@
   [OK] identification : 31/32 images identifiées
   [ALERTE] avertissement de l'analyse : jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL
   [ALERTE] avertissement de l'analyse : jeu de captures : stats.json : AF verrouillé sans netteté confirmée (NOT_FOCUSED_LOCKED)
-  [ALERTE] avertissement de l'analyse : 13 image(s) verrouillée(s) sur 3 marqueurs seulement (colonne markers de frames.csv ≠ 15) : marqueur hors champ ou masqué — cadrage à revoir
+  [ALERTE] avertissement de l'analyse : 13 image(s) verrouillée(s) sur 3 marqueurs seulement (colonne markers de frames.csv ≠ 15) : marqueur hors champ ou masqué - cadrage à revoir
   [ALERTE] avertissement de l'analyse : aplats-9-r : 3 état(s) prolongé(s) sur 9 selon le journal de l'émetteur (durée × 1.0278)
   [ALERTE] avertissement de l'analyse : aplats-9-v : 1 état(s) prolongé(s) sur 9 selon le journal de l'émetteur (durée × 1.0093)
   [OK] résidu d'homographie : médiane 0.70 px capteur sur 32 images verrouillées
@@ -48,12 +48,12 @@
   [OK] dynamique noir → blanc : 169.3 codes caméra (exigé ≥ 80)
   [OK] tour complet : toutes les conditions vues
   condition | états/s | captés | rangées | SER | I bit | N disc. | brut_aff | brut_ok | info | corrigé | utile (Kio/s)
-  aplats-33-srgb | 10.000000 | 0.142857 | 0.667946 |  |  | 2.043433 | 0.0 | 0.0 | 0.0 | — | —
-  aplats-17-lin | 10.000000 | 0.750000 | 0.979000 |  |  | 6.186782 | 0.0 | 0.0 | 0.0 | — | —
-  aplats-9-r | 10.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | — | —
-  aplats-9-v | 10.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | — | —
-  aplats-9-b | 10.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | — | —
-  pam4-c8 | 10.000000 |  |  |  | 0.000000 |  | 168.2 | — | — | — | —
-  pam8-c8 | 10.000000 |  |  |  | 0.000000 |  | 252.3 | — | — | — | —
-  pam16-c8 | 10.000000 |  |  |  | 0.000000 |  | 336.4 | — | — | — | —
-  pam16-c16 | 10.000000 |  |  |  | 0.000000 |  | 84.2 | — | — | — | —
+  aplats-33-srgb | 10.000000 | 0.142857 | 0.667946 |  |  | 2.043433 | 0.0 | 0.0 | 0.0 | - | -
+  aplats-17-lin | 10.000000 | 0.750000 | 0.979000 |  |  | 6.186782 | 0.0 | 0.0 | 0.0 | - | -
+  aplats-9-r | 10.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | - | -
+  aplats-9-v | 10.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | - | -
+  aplats-9-b | 10.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | - | -
+  pam4-c8 | 10.000000 |  |  |  | 0.000000 |  | 168.2 | - | - | - | -
+  pam8-c8 | 10.000000 |  |  |  | 0.000000 |  | 252.3 | - | - | - | -
+  pam16-c8 | 10.000000 |  |  |  | 0.000000 |  | 336.4 | - | - | - | -
+  pam16-c16 | 10.000000 |  |  |  | 0.000000 |  | 84.2 | - | - | - | -

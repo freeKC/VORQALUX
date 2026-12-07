@@ -1,6 +1,6 @@
-# ADR 0010 — Ordonnancement par défaut de l'émetteur : fenêtre conjointe des quatre voies
+# ADR 0010 : Ordonnancement par défaut de l'émetteur, fenêtre conjointe des quatre voies
 
-Date : 2026-12-02 — Statut : accepté. Remplace, pour l'émetteur `vorqalux-tx` seulement, le
+Date : 2026-12-02 ; Statut : accepté. Remplace, pour l'émetteur `vorqalux-tx` seulement, le
 choix « P0Carousel par défaut » du point 1 de l'ADR 0005 ; le carrousel P0 strict reste
 implémenté, sélectionnable et testé.
 

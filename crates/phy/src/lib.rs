@@ -1,4 +1,4 @@
-//! `vq-phy` — couche physique VORQALUX (voir `docs/ARCHITECTURE.md` §3.5).
+//! `vq-phy` : couche physique VORQALUX (voir `docs/ARCHITECTURE.md` §3.5).
 //!
 //! Partie émission et contrats d'acquisition :
 //!

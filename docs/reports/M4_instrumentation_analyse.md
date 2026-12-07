@@ -1,4 +1,4 @@
-# M4 — Instrumentation : analyse des traces (`vorqalux analyze-trace`)
+# M4, instrumentation : analyse des traces (`vorqalux analyze-trace`)
 
 Date : 2026-12-02. Lot « ANALYSE » du workflow d'instrumentation du pipeline. Contrat :
 `docs/TRACE_FUNNEL.md` (funnel_version 1), code de référence `crates/rx/src/funnel.rs`.
@@ -121,7 +121,7 @@ périodes, changements de régime), `instants_des_chunks`, `attente_finale`, `tu
 - **Tuiles** (lignes `tiles`) : échecs et SNR faible par tuile, par rangée (grille 6 × 3,
   `vq_phy::profile::TILE_COLS`) et par voie.
 - **Réception par paquet émis** (avec bilan) : captures valides par seconde / paquets affichés
-  par seconde, par voie — **pas un taux de réception par paquet émis** (recaptures comprises) ;
+  par seconde, par voie : **pas un taux de réception par paquet émis** (recaptures comprises) ;
   captures (`captures_valides_observees`) et durée (`secondes_observees`) prises sur les mêmes
   intervalles, hors pause et hors fin de transfert ; `captures_valides` garde le total brut ;
   avec un bilan `emission` : fragments nouveaux / paquets de manifeste et de données affichés
@@ -147,17 +147,17 @@ Sortie complète **[MESURE]** (débits tirés de compteurs relevés environ une 
 [MESURE matérielle] MESURE matérielle : traces du récepteur sur appareil réel ; les débits sont dérivés de compteurs relevés environ une fois par seconde
 trace 0 m3_essai2_trace_avant_arret.jsonl : 474 lignes, 89 relevés (0 avec entonnoir), 0 invalides, 0 trop longues, 0 événements inconnus, 0 hors bornes, 0 relevés mal datés
 trace 1 m3_essai2_trace_apres_reprise.jsonl : 1475 lignes, 278 relevés (0 avec entonnoir), 0 invalides, 0 trop longues, 0 événements inconnus, 0 hors bornes, 0 relevés mal datés
-segment 0 (m3_essai2_trace_avant_arret.jsonl, run rx-29422-18ed7c4d12c8b308) : horloge monotonic_ns, placement declare (décalage 0.000 s), 89.7 s observées, 89 relevés, base historique, statut —, chunks 7 ; premier accrochage 5.37 s après le début (time_to_lock_ms 4354)
+segment 0 (m3_essai2_trace_avant_arret.jsonl, run rx-29422-18ed7c4d12c8b308) : horloge monotonic_ns, placement declare (décalage 0.000 s), 89.7 s observées, 89 relevés, base historique, statut -, chunks 7 ; premier accrochage 5.37 s après le début (time_to_lock_ms 4354)
 segment 1 (m3_essai2_trace_apres_reprise.jsonl, run rx-10726-18ed7c6463f304ed) : horloge monotonic_ns, placement declare (décalage 101.400 s), 280.5 s observées, 278 relevés, base historique, statut PASS, chunks 16 ; premier accrochage 1.47 s après le début (time_to_lock_ms 0)
 [MESURE matérielle] entonnoir global (370.2 s observées, somme des segments) :
   brut affiché (émetteur)            120055.6 octet/s      117.24 Kio/s  
-  brut reçu correct                  153078.6 octet/s      149.49 Kio/s  rendement RS 88.1 % ; verrouillage —
-  corrigé (60 o, CRC compris)         95674.1 octet/s       93.43 Kio/s  remise —
-  fragments nouveaux                        — octet/s           — Kio/s  nouveauté —
-  fragments doublons                        — octet/s           — Kio/s  
-  fragments inutiles                        — octet/s           — Kio/s  
-  symboles/s : nouveaux 44.36, doublons 3.40, inutiles — ; rendement symboles —, décodage —
-  utile final (Merkle, optique)        11329.8 octet/s       11.06 Kio/s  utile/nouveaux — ; global 7.4 %
+  brut reçu correct                  153078.6 octet/s      149.49 Kio/s  rendement RS 88.1 % ; verrouillage -
+  corrigé (60 o, CRC compris)         95674.1 octet/s       93.43 Kio/s  remise -
+  fragments nouveaux                        - octet/s           - Kio/s  nouveauté -
+  fragments doublons                        - octet/s           - Kio/s  
+  fragments inutiles                        - octet/s           - Kio/s  
+  symboles/s : nouveaux 44.36, doublons 3.40, inutiles - ; rendement symboles -, décodage -
+  utile final (Merkle, optique)        11329.8 octet/s       11.06 Kio/s  utile/nouveaux - ; global 7.4 %
   bout en bout : 4194304 octets optiques en 381.9 s = 10982.9 octet/s (10.73 Kio/s)
   jusqu'au dernier chunk : 361.9 s, 11588.1 octet/s (11.32 Kio/s)
 [MESURE matérielle] temps : observé 370.2 s ; accroché 337.5 s (91.2 %), pas d'écran 10.1 s (2.7 %), sans image 1.5 s (0.4 %), pause 2.0 s (0.5 %), terminé 19.1 s (5.2 %) ; avant le premier relevé 2.0 s
@@ -181,7 +181,7 @@ segment 1 (m3_essai2_trace_apres_reprise.jsonl, run rx-10726-18ed7c6463f304ed) :
   changements de régime : 8 s : 31.6 %→8.0 % ; 22 s : 4.1 %→19.9 % ; 129 s : 29.2 %→36.1 % ; 142 s : 45.2 %→29.2 % ; 178 s : 27.0 %→0.6 % ; 197 s : 0.0 %→26.6 % ; 210 s : 22.8 %→1.4 % ; 218 s : 10.5 %→1.5 % ; 240 s : 8.0 %→27.8 % ; 248 s : 17.2 %→35.5 % ; 255 s : 36.3 %→5.7 % ; 281 s : 0.1 %→7.7 % ; 309 s : 1.5 %→13.2 % ; 322 s : 10.4 %→0.5 % ; 335 s : 6.3 %→20.4 % ; 347 s : 31.7 %→1.0 % ; 358 s : 5.7 %→0.0 %
 émetteur (bilan_historique) : 374.6 s d'émission (0.0 s de pause), brut affiché 120055.6 octet/s (117.24 Kio/s), 44616 présentations, 337 rafraîchissements manqués, 163 en retard
   hypothèse : bilan historique vorqalux-tx : géométrie P0 supposée (96 octets par mot de code), paquets par type inconnus
-rapprochement (aucun, décalage — s, incertitude — s) : recouvrement — s, brut reçu correct / affiché —, utile / affiché — ; non aligné : 1.275 / 0.0944 ; aucun recalage possible (ni --offset-s, ni UTC des deux côtés) : seuls les rapports des débits moyens de deux fenêtres non alignées sont donnés
+rapprochement (aucun, décalage - s, incertitude - s) : recouvrement - s, brut reçu correct / affiché -, utile / affiché - ; non aligné : 1.275 / 0.0944 ; aucun recalage possible (ni --offset-s, ni UTC des deux côtés) : seuls les rapports des débits moyens de deux fenêtres non alignées sont donnés
   voie B : 460.7 captures valides/s pour 178.7 paquets affichés/s = 2.578 capture(s) valide(s) par paquet affiché
   voie H : 401.5 captures valides/s pour 357.3 paquets affichés/s = 1.124 capture(s) valide(s) par paquet affiché
   voie V : 418.8 captures valides/s pour 357.3 paquets affichés/s = 1.172 capture(s) valide(s) par paquet affiché
@@ -218,8 +218,8 @@ avertissement : traces sans objet funnel (format 0.1.0) : repli sur les champs h
   sous-estimée. Taux d'échec RS + CRC par capture sur la période : 4,0 % (5 910 échecs sur
   148 469 tentatives) : l'outil écrit « rediffusion de données déjà reçues […] probable (queue
   d'ordonnancement), non établie sans journal de l'émetteur ». Cela décrit la période
-  elle-même (l'attente de la revisite) ; sa cause, selon `M4_etude_fragments.md` §4 — une
-  visite du bloc 7 rendue incomplète par des pertes optiques avant la période — n'est pas
+  elle-même (l'attente de la revisite) ; sa cause, selon `M4_etude_fragments.md` §4 (une
+  visite du bloc 7 rendue incomplète par des pertes optiques avant la période), n'est pas
   visible dans les seuls compteurs de la période. La période de 236,5 à 245,7 s (21,0 %
   d'échecs) reçoit l'interprétation prudente : des fragments nouveaux affichés puis perdus
   ne peuvent pas être exclus.
@@ -233,7 +233,7 @@ avertissement : traces sans objet funnel (format 0.1.0) : repli sur les champs h
   valides de B par paquet affiché).
 - Sans `--rx-offset-s` (commande identique sans ces options) : traces enchaînées sans écart
   (avertissement), même attente finale (102,1 s), 11,06 Kio/s sur 370,2 s observées et
-  11,69 Kio/s jusqu'au dernier chunk (350,3 s) — l'écart entre les traces n'étant pas compté.
+  11,69 Kio/s jusqu'au dernier chunk (350,3 s) : l'écart entre les traces n'étant pas compté.
 
 Ce que ces traces 0.1.0 ne donnent pas : fragments nouveaux / doublons / inutiles, rendements de
 remise, de nouveauté, de décodage, verrouillage par image, pertes par tuile (aucune ligne
@@ -259,7 +259,7 @@ d'entrée est reproduit par `random.seed(5)` puis `random.getrandbits(8)` octet 
 ```
 [SIMULATION] SIMULATION : aucune mesure physique ; débits sur l'horloge de la simulation
 trace 0 rx.jsonl : 667 lignes, 111 relevés (111 avec entonnoir), 0 invalides, 0 trop longues, 0 événements inconnus, 0 hors bornes, 0 relevés mal datés
-segment 0 (rx.jsonl, run optical-sim-7-17644-18ed89386f8d0590) : horloge sim_time_ns, placement origine (décalage 0.000 s), 109.3 s observées, 111 relevés, base funnel, statut PASS, chunks 2 ; premier accrochage 0.00 s après le début (time_to_lock_ms —)
+segment 0 (rx.jsonl, run optical-sim-7-17644-18ed89386f8d0590) : horloge sim_time_ns, placement origine (décalage 0.000 s), 109.3 s observées, 111 relevés, base funnel, statut PASS, chunks 2 ; premier accrochage 0.00 s après le début (time_to_lock_ms -)
 [SIMULATION] entonnoir global (109.3 s observées, somme des segments) :
   brut affiché (émetteur)            120986.3 octet/s      118.15 Kio/s  
   brut reçu correct                   68771.0 octet/s       67.16 Kio/s  rendement RS 53.1 % ; verrouillage 100.0 %
@@ -287,7 +287,7 @@ segment 0 (rx.jsonl, run optical-sim-7-17644-18ed89386f8d0590) : horloge sim_tim
 [SIMULATION] rangée de tuiles 1 : échec 47.8 % (B 2.1 % H 79.3 % V 71.7 % D 99.2 %), SNR faible 21.3 %
 [SIMULATION] rangée de tuiles 2 : échec 44.8 % (B 2.1 % H 72.5 % V 65.9 % D 99.0 %), SNR faible 20.5 %
 émetteur (emission, simulation) : 109.3 s d'émission (0.0 s de pause), brut affiché 120986.3 octet/s (118.15 Kio/s), 6561 présentations, 0 rafraîchissements manqués, 0 en retard
-rapprochement (simulation, décalage -0.002 s, incertitude 0.000 s) : recouvrement 109.3 s, brut reçu correct / affiché 0.570, utile / affiché 0.0227 ; non aligné : — / — ; recouvrement = intervalles du récepteur (hors fin de transfert) inclus dans la fenêtre d'émission recalée ; incertitude du recalage 0 s ; débit affiché pris au journal par présentation
+rapprochement (simulation, décalage -0.002 s, incertitude 0.000 s) : recouvrement 109.3 s, brut reçu correct / affiché 0.570, utile / affiché 0.0227 ; non aligné : - / - ; recouvrement = intervalles du récepteur (hors fin de transfert) inclus dans la fenêtre d'émission recalée ; incertitude du recalage 0 s ; débit affiché pris au journal par présentation
   voie B : 518.6 captures valides/s pour 180.1 paquets affichés/s = 2.879 capture(s) valide(s) par paquet affiché
   voie H : 88.6 captures valides/s pour 360.1 paquets affichés/s = 0.246 capture(s) valide(s) par paquet affiché
   voie V : 108.9 captures valides/s pour 360.1 paquets affichés/s = 0.303 capture(s) valide(s) par paquet affiché
@@ -297,7 +297,7 @@ rapprochement (simulation, décalage -0.002 s, incertitude 0.000 s) : recouvreme
 journal émetteur : 4 changement(s) de régime, 0 à moins de 1.00 s d'un rafraîchissement manqué (attendu par hasard : 0.00), 0 instant(s) de manque ; corrélation temporelle simple entre rafraîchissements manqués de l'émetteur et changements de régime de pertes du récepteur ; horloges des deux appareils NON synchronisées : recalage par un décalage annoncé (method, offset_s, uncertainty_s) ; une coïncidence n'établit pas une cause
 ```
 
-Lecture **[SIMULATION]** : l'entonnoir sépare ce que le débit utile seul cachait — 118,15 Kio/s
+Lecture **[SIMULATION]** : l'entonnoir sépare ce que le débit utile seul cachait ; 118,15 Kio/s
 affichés, 67,16 Kio/s reçus corrects (rendement RS 53,1 % : voies H, V, D en échec à 71 à 99 %
 par capture), 41,97 Kio/s corrigés, 4,98 Kio/s de fragments nouveaux (nouveauté 22,3 % :
 48 525 doublons et 12 345 fragments pour un chunk déjà vérifié sur 78 305 remis), 2,68 Kio/s
@@ -340,7 +340,7 @@ Répertoire de construction `D:/dev/VORQALUX/.target/wf-instr-cli` :
 - `cargo fmt -p vorqalux -- --check` : aucun écart.
 - `cargo clippy -p vorqalux --all-targets -- -D warnings` : aucun avertissement.
 - `cargo test -p vorqalux` (après les corrections du §7) : 55 réussis, 0 échec, 6 ignorés
-  (ignorés existants : volume, longues durées) — unitaires 16, `analyze_frames` 3,
+  (ignorés existants : volume, longues durées) ; unitaires 16, `analyze_frames` 3,
   `analyze_trace` 10, `cli_commands` 8, `manifest_refusal` 1, `t05_optical` 3,
   `t06_no_network` 4, `t07_resume` 4, `t08_async` 1, `t14_adversarial` 5.
 
@@ -401,7 +401,7 @@ borné, équivalence avec `Funnel::rates_since`, index des pauses (`pause_index_
 - **Simulation** : rafraîchissements manqués, retards et sous-alimentations de l'émetteur simulé
   valent 0 par construction ; les répétitions d'image du modèle d'écran (`repeat_prob`) sont un
   effet du canal, invisible de l'émetteur. Débits de `sim` sur l'horloge simulée.
-- **Matériel** : aucun nouvel essai — **NOT RUN**. Aucune trace Android à objet `funnel` (lot
+- **Matériel** : aucun nouvel essai ; **NOT RUN**. Aucune trace Android à objet `funnel` (lot
   FFI) n'a encore été produite sur appareil ; sa lecture repose sur le format partagé et les
   tests de simulation.
 
@@ -432,7 +432,7 @@ Fichiers temporaires sous `D:/dev/VORQALUX/work/instr/corr-analyse/`.
   Il vérifie aussi le bout en bout, la somme des fenêtres, l'intervalle de la reprise à 0, et le
   cas d'une reprise sur une session ouverte (`null`).
 - **Trace du relecteur** (`resume_mid.jsonl`) **[simulation logique écrite à la main]** :
-  - avant : « utile final — octet/s ; bout en bout : — octets optiques en 91.0 s » ;
+  - avant : « utile final - octet/s ; bout en bout : - octets optiques en 91.0 s » ;
   - après : « 25926.3 octet/s (25.32 Kio/s) ; bout en bout : 2359296 octets optiques en 91.0 s ».
 - **Essai 2** : aucun changement de chiffre. La base historique y donnait déjà les mêmes
   valeurs, ce qui a été vérifié par une comparaison champ par champ des sorties JSON avant et
@@ -568,9 +568,9 @@ Chaque point a été vérifié dans le code avant d'être écrit.
 Autres écarts trouvés en comparant champ par champ :
 
 - §7.6 écrivait `rx_window: {first_ns, last_ns}` ; la sortie porte `first_s`, `last_s`,
-  `seconds` (axe commun) — corrigé, l'exemple est remplacé par une sortie réelle.
+  `seconds` (axe commun) : corrigé, l'exemple est remplacé par une sortie réelle.
 - §6.3 disait `seconds = Δmonotonic_ns` ; l'analyse prend `sim_time_ns` quand tous les relevés le
-  portent — corrigé. Méthodes de recalage `simulation` et `aucun` ajoutées.
+  portent : corrigé. Méthodes de recalage `simulation` et `aucun` ajoutées.
 - `paused_s` : « temps en pause » précisé en « somme des intervalles qui se terminent sur une
   présentation en pause » ; `missed_refreshes` : seulement au-delà de 1,5 période ;
   `phy_low_snr` : images verrouillées seulement (`telemetry.rs`, `record_tiles`).
@@ -728,7 +728,7 @@ identiques après correction :
 
 ```
 [SIMULATION] perte par paquet émis (méthode journal, recalage simulation décalage -0.002 s ± 0.030 s) : 49 fenêtres packets lues, 47 retenues (47.0 s) ; exclues : terminé 0, pause récepteur 0, verrouillage inconnu 0, non verrouillé 0, hors journal 2, pause émetteur 0
-  voie B : 22972 paquets de données reçus, 7931 vus pour la première fois (2.90 capture(s) par paquet distinct), 0 non classés ; affichés 7932 (de 7898 à 7965) ; perte par paquet émis 0.01 % (de -0.42 % à 0.43 %) — HORS DE [0, 1], voir la note
+  voie B : 22972 paquets de données reçus, 7931 vus pour la première fois (2.90 capture(s) par paquet distinct), 0 non classés ; affichés 7932 (de 7898 à 7965) ; perte par paquet émis 0.01 % (de -0.42 % à 0.43 %) - HORS DE [0, 1], voir la note
     note : voie B : borne du taux de perte hors de [0, 1] (central 0.0001, bornes -0.0042 à 0.0043) : l'encadrement contient une perte nulle ; valeurs brutes, non tronquées
   voie H : 4641 paquets de données reçus, 4098 vus pour la première fois (1.13 capture(s) par paquet distinct), 0 non classés ; affichés 15863 (de 15829 à 15896) ; perte par paquet émis 74.17 % (de 74.11 % à 74.22 %)
     corrélation : pertes groupées : surdispersion (indice corrigé 37.35 > 2.00 à l'échelle de 1 fenêtre(s), 45 blocs) ; un modèle à pertes indépendantes n'est pas plausible ; …
@@ -780,7 +780,7 @@ traces 0.1.0 n'ont pas de ligne `packets`, `perte_par_paquet_emis` y vaut `null`
 - `cargo fmt --all -- --check` : aucun écart.
 - `cargo clippy -p vorqalux --all-targets -- -D warnings` : aucun avertissement.
 - `cargo test -p vorqalux` : **62 réussis, 0 échec, 6 ignorés** (ignorés existants : volume,
-  longues durées) — unitaires 17 (+1 : `packets`), `analyze_frames` 3, `analyze_trace` 10
+  longues durées), unitaires 17 (+1 : `packets`), `analyze_frames` 3, `analyze_trace` 10
   (test (a) renforcé : lignes `packets`, Σ `data` = `packets_data`, perte par paquet émis du
   canal idéal), `cli_commands` 8, `manifest_refusal` 1, `packet_loss` 5 (nouveau), `t05_optical`
   3, `t06_no_network` 4, `t07_resume` 4, `t08_async` 1, `t14_adversarial` 5, `txlog_fixture` 1
@@ -792,7 +792,7 @@ traces 0.1.0 n'ont pas de ligne `packets`, `perte_par_paquet_emis` y vaut `null`
 
 ### 8.8 Limites et NOT RUN
 
-- **NOT RUN** : toute donnée matérielle — trace Android à lignes `packets`, journal de
+- **NOT RUN** : toute donnée matérielle ; trace Android à lignes `packets`, journal de
   `vorqalux-tx send` en plein écran, essai téléphone. La perte par paquet émis n'a été calculée
   que sur des chaînes simulées.
 - Les bornes supposent que chaque état est vu, s'il l'est, avec un délai compris dans

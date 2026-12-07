@@ -251,7 +251,7 @@ pub struct Capacity {
 
 /// π et π⁻¹ des `D` cellules de données d'un état. Elles ne dépendent que de `D`
 /// (`interleave::ff1`, graine = constante ⊕ `D`) : les géométries d'une même (L, H, M, cellule)
-/// — les codes d'une même cellule dans une session mêlée — les partagent (`Arc`, révision
+/// (les codes d'une même cellule dans une session mêlée) les partagent (`Arc`, révision
 /// FF1-H § 1.1 et § 4.3). Construite seulement par [`Ff1Geometry`], après validation du format
 /// (`D ≤ MAX_DATA_CELLS`).
 #[derive(Debug, PartialEq, Eq)]

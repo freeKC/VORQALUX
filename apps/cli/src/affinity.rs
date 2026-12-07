@@ -17,8 +17,8 @@
 //! * Linux et Android (bibliothèque C) : `sched_setaffinity`, `sched_getaffinity`,
 //!   `sched_getcpu` ; topologie lue dans `/sys/devices/system/cpu` : classe par `cpu_capacity`
 //!   (sinon `cpufreq/cpuinfo_max_freq`), frères SMT par `topology/core_cpus_list` (sinon
-//!   `topology/thread_siblings_list`) — jamais par le couple (`physical_package_id`, `core_id`),
-//!   qui se répète d'une grappe à l'autre sur arm64 —, restreinte aux fils logiques de
+//!   `topology/thread_siblings_list`), jamais par le couple (`physical_package_id`, `core_id`)
+//!   (il se répète d'une grappe à l'autre sur arm64) ; restreinte aux fils logiques de
 //!   `/sys/devices/system/cpu/online` ET de l'affinité du processus (`sched_getaffinity`). La
 //!   priorité et la qualité de service n'y sont pas réglées (privilèges) : refus signalé, jamais
 //!   simulé. Cette branche est compilée pour `aarch64-linux-android` mais n'a JAMAIS été

@@ -1,4 +1,4 @@
-# Pièces de l'essai croisé du lot A5 (FF1-H, sessions à types mêlés) — republication
+# Pièces de l'essai croisé du lot A5 (FF1-H, sessions à types mêlés) : republication
 
 **SIMULATION** : caméras synthétiques `vorqalux fast-synth` non calibrées (ni le téléphone, ni
 l'écran) ; la chaîne logicielle est validée, jamais une marge physique ni un débit du téléphone.

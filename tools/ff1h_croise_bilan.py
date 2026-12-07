@@ -652,7 +652,7 @@ def main():
                    "pass": ok, "motifs": motifs, "predits_absents": absents, "autres_prises": autres}, fh,
                   ensure_ascii=False, indent=1)
     print("\nVERDICT (SIMULATION) :", ("PASS" + (" (INCOMPLET : " + ", ".join(absents) + " absents)" if absents else ""))
-          if ok else "FAIL" + " — " + " ; ".join(motifs))
+          if ok else "FAIL" + " - " + " ; ".join(motifs))
     return 0 if ok else 1
 
 

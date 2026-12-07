@@ -204,7 +204,7 @@ impl App {
         }
         let attrs = match req.windowed {
             None => Window::default_attributes()
-                .with_title("VORQALUX Optical Lab — émission")
+                .with_title("VORQALUX Optical Lab - émission")
                 .with_decorations(false)
                 .with_resizable(false)
                 .with_position(monitor.position())
@@ -212,7 +212,7 @@ impl App {
                 .with_fullscreen(Some(Fullscreen::Borderless(Some(monitor.clone())))),
             // Fenêtre d'essai : normale, non prioritaire, sans prise de focus.
             Some((w, h)) => Window::default_attributes()
-                .with_title("VORQALUX Optical Lab — essai fenêtré (Échap pour arrêter)")
+                .with_title("VORQALUX Optical Lab - essai fenêtré (Échap pour arrêter)")
                 .with_resizable(false)
                 .with_active(false)
                 .with_position(PhysicalPosition::new(

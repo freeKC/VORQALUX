@@ -121,9 +121,19 @@ loin ») sont listés dans `data/calculs/cadrages.csv`. L'échelle médiane MESU
 **Binaires et registre.** `vorqalux.exe` `eb40b444…5d90a`, `vorqalux-tx.exe` `8b5e8010…a9346`,
 `ff1-labreplay.exe` `ec1f1ae4…7f3a0` (SHA-256 complets : `data/LISEZMOI.md`), relus le 2026-12-07 dans
 `<séance>/bin` : identiques au registre. Bilan gelé `ff1h_croise_bilan.py` (`bd6aec51…0116d`, copie
-`<séance>/gel-ec2a81c/bilan/`, identique à `tools/`), fonction de prédiction figée
+`<séance>/gel-ec2a81c/bilan/`, identique à `tools/` jusqu'au 2026-12-07), fonction de prédiction figée
 `apres_c0_registre.py` (`a3ba0a6c…9da406`). Registre `registre_G.json` FIGÉ (SHA-256 `eaff331a…04e3b5`) ;
 `geler_registre_G.py --verifier` : code 0 avant et après l'écriture de ce rapport.
+
+**Note du 2026-12-07 (retrait du tiret cadratin).** Ce jour, par délégation du propriétaire, le
+caractère U+2014 a été remplacé par un trait d'union dans les fichiers texte du dépôt, archive de la
+séance comprise : 55 sorties brutes archivées n'en diffèrent que par ce caractère, déclaré dans
+`data/g_seance_20261206/manifeste.csv` (sommes recalculées ; détail dans `data/g_seance_20261206/LISEZMOI.md`).
+`tools/ff1h_croise_bilan.py` diffère depuis de la copie gelée par sa ligne 655 (même remplacement,
+dans un message affiché) ; l'empreinte `bd6aec51…0116d` de la copie gelée ne change pas. Le registre `registre_G.json` n'a
+pas changé ; il se vérifie au commit étiqueté `seance-G-registre-verifie` (`78e772c`). À HEAD,
+`--verifier` ne concorde plus (empreinte des sources, `git/empreinte_sources`), ce qui est attendu ; la
+vérification partielle `--sans-binaires --sans-sources` rend 0 (TEST du 2026-12-07).
 
 **Non filmé, et pourquoi.** GC-E6 (640 × 360 à double distance, point négatif prédit), GA-E4 (1280 × 720,
 point négatif prédit), les secondes émissions (groupes 5, 7 et 8 : GA-E1b, GA-E3b, GC-E1b, GC-E3b,

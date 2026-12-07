@@ -1,4 +1,4 @@
-//! Campagne de PRÉDICTION du premier transfert physique — tout résultat de ce programme est une
+//! Campagne de PRÉDICTION du premier transfert physique : tout résultat de ce programme est une
 //! SIMULATION (canal optique synthétique `vq-sim`), jamais une mesure physique.
 //!
 //! Chaîne exécutée, identique à `vorqalux sim` mais paramétrée pour les écrans et la caméra

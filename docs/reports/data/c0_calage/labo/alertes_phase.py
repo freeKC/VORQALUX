@@ -220,10 +220,10 @@ for r in par_etape:
         f"par condition) ; non propres : {r['etats_non_propres_une_image']} à une image, "
         f"{r['etats_non_propres_deux_images_ou_plus']} à deux images ou plus, {r['etats_sans_image']} sans image, "
         f"{r['etats_non_propres_toutes_images_sur_3_marqueurs']} dont toutes les images sont sur 3 marqueurs ; "
-        f"3 marqueurs : {r['verrouillees_3_marqueurs']} images (masque {r['masques_3_marqueurs'] or '—'}, images "
-        f"{r['plage_3_marqueurs'] or '—'}, rangées propres médianes {r['rangees_propres_mediane_3_marqueurs'] or '—'} "
+        f"3 marqueurs : {r['verrouillees_3_marqueurs']} images (masque {r['masques_3_marqueurs'] or '-'}, images "
+        f"{r['plage_3_marqueurs'] or '-'}, rangées propres médianes {r['rangees_propres_mediane_3_marqueurs'] or '-'} "
         f"contre {r['rangees_propres_mediane_4_marqueurs']} sur 4) ; non verrouillées {r['non_verrouillees']} "
-        f"({r['plage_non_verrouillees'] or '—'})")
+        f"({r['plage_non_verrouillees'] or '-'})")
 L.append("")
 L.append(f"Plages longues (≥ {LONG} images non identifiées en alternance) :")
 for r in plages:

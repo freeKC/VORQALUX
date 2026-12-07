@@ -342,7 +342,7 @@ fn main() {
             last_head = Some(head);
             writeln!(
                 out,
-                "\n### C = {c} (K = {k}), scénario {} — minimum C·K = {:.0} s\n\n\
+                "\n### C = {c} (K = {k}), scénario {} - minimum C·K = {:.0} s\n\n\
                  | politique | runs | finis | médiane s | p95 s | pire s | méd./CK | p95/CK | pire/CK | queue 15/16→fin méd. s | p95 s | blocs ouverts max | temp max Mio | relectures segments méd. | index frag. méd. | encodeurs TX/s méd. |\n\
                  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
                 scenarios[*si], min_s

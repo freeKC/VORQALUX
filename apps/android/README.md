@@ -56,7 +56,7 @@ pour des pages de 16 Kio dans l'APK (vérifié par `zipalign -c -P 16 -v 4`).
 `check<Variante>ApkPolicy` s'exécute après chaque `assemble<Variante>` (et dans `check`). Il
 analyse le manifeste FUSIONNÉ et l'APK final (`aapt2 dump permissions`) et échoue si une
 permission hors liste blanche apparaît (INTERNET, ACCESS_NETWORK_STATE, Wi-Fi, Bluetooth,
-RECORD_AUDIO… — y compris si une dépendance l'ajoute par fusion), si `allowBackup` n'est pas
+RECORD_AUDIO… : y compris si une dépendance l'ajoute par fusion), si `allowBackup` n'est pas
 `false`, si `libvq_ffi.so` manque ou est compressée, ou si l'APK n'est pas aligné 16 Kio.
 Rapport : `app/build/reports/vq/apk-policy-<variante>.txt`. Liste blanche : `CAMERA` et
 `com.vorqalux.receiver.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (niveau signature, ajoutée par

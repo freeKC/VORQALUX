@@ -156,7 +156,7 @@ class FunnelTableTest {
         assertTrue(FunnelTable.legend(old).startsWith("Brut = mots de code de — octets"))
     }
 
-    /** Instantané sans entonnoir (cœur plus ancien) : tout s'affiche « — », rien d'inventé. */
+    /** Instantané sans entonnoir (cœur plus ancien) : tout s'affiche `Format.UNKNOWN`, rien d'inventé. */
     @Test
     fun missingFunnelShowsDashes() {
         val old = Snapshot.parse(fixture("snapshot_searching.json"))

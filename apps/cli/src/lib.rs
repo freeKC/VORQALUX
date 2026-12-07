@@ -1,4 +1,4 @@
-//! `vorqalux` — interface en ligne de commande de VORQALUX (DOSSIER §9, RECHERCHE_V2 §7).
+//! `vorqalux` : interface en ligne de commande de VORQALUX (DOSSIER §9, RECHERCHE_V2 §7).
 //!
 //! Sous-commandes : `inspect`, `export-frames`, `decode-frames`, `analyze-frames` (diagnostic
 //! image par image d'un enregistrement de la caméra du récepteur), `sim` (boucle optique

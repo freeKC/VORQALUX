@@ -1,4 +1,4 @@
-"""Lot « résonance » — portage Python, LECTURE SEULE de l'ordre d'émission de crates/sched.
+"""Lot « résonance » - portage Python, LECTURE SEULE de l'ordre d'émission de crates/sched.
 
 Le labo ne dépend jamais de crates/sched (règle du labo) : ce module ré-écrit à l'identique la
 mécanique de `crates/sched/src/policy.rs` (Core::next, advance, Geometry) pour les politiques

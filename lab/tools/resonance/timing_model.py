@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lot « résonance » — modèle temporel exact écran → caméra (CALCULÉ).
+"""Lot « résonance » - modèle temporel exact écran → caméra (CALCULÉ).
 
 Modèle (lab/docs/RESONANCE.md §2) :
   - Écran : une voie change d'état toutes les T_s = tenue / f_affichage secondes. Pour une

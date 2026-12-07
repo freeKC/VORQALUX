@@ -1,4 +1,4 @@
-//! lab-tx — émetteur plein écran de VORQALUX Optical Lab (Windows, DX12).
+//! lab-tx : émetteur plein écran de VORQALUX Optical Lab (Windows, DX12).
 //!
 //! Affiche une campagne `vqlab-campaign-1` sur un écran choisi, à sa résolution physique exacte,
 //! pixel pour pixel, à la cadence imposée par la campagne (tenue en rafraîchissements), et

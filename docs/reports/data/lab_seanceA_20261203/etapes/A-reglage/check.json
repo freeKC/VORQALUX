@@ -165,8 +165,8 @@
    "brut_affiche_kio_s": "0.0",
    "brut_recu_correct_kio_s": "0.0",
    "information_kio_s": "0.0",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -183,8 +183,8 @@
    "brut_affiche_kio_s": "0.0",
    "brut_recu_correct_kio_s": "0.0",
    "information_kio_s": "0.0",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -201,8 +201,8 @@
    "brut_affiche_kio_s": "0.0",
    "brut_recu_correct_kio_s": "0.0",
    "information_kio_s": "0.0",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -219,8 +219,8 @@
    "brut_affiche_kio_s": "0.0",
    "brut_recu_correct_kio_s": "0.0",
    "information_kio_s": "0.0",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -237,8 +237,8 @@
    "brut_affiche_kio_s": "0.0",
    "brut_recu_correct_kio_s": "0.0",
    "information_kio_s": "0.0",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -253,10 +253,10 @@
    "mi_bits": "0.000000",
    "discernible_levels": "",
    "brut_affiche_kio_s": "168.2",
-   "brut_recu_correct_kio_s": "—",
-   "information_kio_s": "—",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "brut_recu_correct_kio_s": "-",
+   "information_kio_s": "-",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -271,10 +271,10 @@
    "mi_bits": "0.000000",
    "discernible_levels": "",
    "brut_affiche_kio_s": "252.3",
-   "brut_recu_correct_kio_s": "—",
-   "information_kio_s": "—",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "brut_recu_correct_kio_s": "-",
+   "information_kio_s": "-",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -289,10 +289,10 @@
    "mi_bits": "0.000000",
    "discernible_levels": "",
    "brut_affiche_kio_s": "336.4",
-   "brut_recu_correct_kio_s": "—",
-   "information_kio_s": "—",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "brut_recu_correct_kio_s": "-",
+   "information_kio_s": "-",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -307,10 +307,10 @@
    "mi_bits": "0.000000",
    "discernible_levels": "",
    "brut_affiche_kio_s": "84.2",
-   "brut_recu_correct_kio_s": "—",
-   "information_kio_s": "—",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "brut_recu_correct_kio_s": "-",
+   "information_kio_s": "-",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   }
  ]

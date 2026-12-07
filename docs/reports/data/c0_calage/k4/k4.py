@@ -203,7 +203,7 @@ def main():
     def dire(s=""):
         sortie.append(s)
 
-    dire("# Porte P1 (K4, ADR 0013) sur la paire F-r6 / F-t3 de C0 — tâche k4 (CALCUL sur REJEU)")
+    dire("# Porte P1 (K4, ADR 0013) sur la paire F-r6 / F-t3 de C0 - tâche k4 (CALCUL sur REJEU)")
     dire("# Téléphone TENU À LA MAIN pendant toute la séance : mesures en condition d'usage à la main,")
     dire("# décodées hors ligne ; F-r6 et F-t3 sont deux prises à la main à des échelles différentes.")
     dire()

@@ -112,7 +112,7 @@ def analyse(run, fen, dist_cm, min_lock, min_four):
                        f"immobile, face à l'écran ; {head}")
             return res, 1
     if lo <= med <= hi:
-        res.update(verdict="bon", consigne=f"bon — {head} : ne bougez plus, on filme")
+        res.update(verdict="bon", consigne=f"bon - {head} : ne bougez plus, on filme")
         return res, 0
     # Sténopé (échelle ∝ 1 / distance) : la distance de la prise (--distance-cm) est celle où l'échelle
     # vaut le centre de la fenêtre ; distance actuelle ≈ distance visée × centre / échelle mesurée.

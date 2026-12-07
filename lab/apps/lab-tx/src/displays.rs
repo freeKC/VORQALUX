@@ -62,7 +62,7 @@ impl DisplayInfo {
             format!("{} ({})", self.friendly_name, self.gdi_name)
         };
         format!(
-            "{} : {} — {}×{} px physiques, {}, échelle Windows {:.0} %{}",
+            "{} : {} - {}×{} px physiques, {}, échelle Windows {:.0} %{}",
             self.index,
             name,
             self.width,

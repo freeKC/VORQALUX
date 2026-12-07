@@ -200,7 +200,7 @@ object NativeCore {
      *   `active_lanes` : voies détectées actives dans la dernière image verrouillée ;
      * - `throughput` : `{window_ms (5000), verified_bytes_per_s_5s, verified_bytes_per_s_avg,
      *   optical_verified_bytes, resumed_verified_bytes, new_symbols_per_s_5s,
-     *   new_fragment_bytes_per_s_5s}` — le débit instantané est en dents de scie (commits par
+     *   new_fragment_bytes_per_s_5s}` : le débit instantané est en dents de scie (commits par
      *   chunk de 256 Kio) ; le moyen = octets vérifiés pendant ce handle / temps actif ;
      * - `time` : `{since_create_ms, wall_ms, active_ms, session_active_ms}` (actif = depuis la
      *   première image, pauses exclues) ;
@@ -301,7 +301,7 @@ object NativeCore {
      * reconstruit, le compare au manifeste et publie `final/<nom assaini>` dans le répertoire
      * de session. BLOQUANT (lecture complète du fichier) : appeler depuis `Dispatchers.IO`.
      * Idempotent (avec `auto_finalize`, le fichier est souvent déjà publié : `state ==
-     * COMPLETE`). Rend un JSON `{path, size, sha256, safe_name, manifest_id}` — uniquement
+     * COMPLETE`). Rend un JSON `{path, size, sha256, safe_name, manifest_id}` : uniquement
      * après SHA-256 complet et égal au manifeste. Erreurs : `[NOT_COMPLETE]`,
      * `[FINAL_HASH_MISMATCH]` (rien n'est publié), `[NO_ACTIVE_SESSION]`, `[IO]`.
      * L'export vers l'emplacement choisi par l'utilisateur (SAF) reste à la charge de
@@ -320,9 +320,9 @@ object NativeCore {
     /**
      * Démarre un journal de diagnostic local JSONL dans [path] (fichier créé ou remplacé, par
      * ex. dans `filesDir/diagnostics/`), au format de BENCHMARK.md / QUALIFICATION_V3.md :
-     * une ligne par événement (`start`, `lock`, `progress` chaque seconde — une ligne globale
-     * et une par voie —, `tiles` chaque seconde — champ `tiles`, mêmes compteurs cumulés par
-     * tuile que l'instantané —, `pause`, `resume`, `complete`, `fail`), `source = "materiel"`,
+     * une ligne par événement (`start`, `lock`, `progress` chaque seconde [une ligne globale
+     * et une par voie], `tiles` chaque seconde [champ `tiles`, mêmes compteurs cumulés par
+     * tuile que l'instantané], `pause`, `resume`, `complete`, `fail`), `source = "materiel"`,
      * champs inconnus `null`. Chaque ligne porte la pose `exposure_ns`, l'ISO `iso` et la durée
      * d'image `frame_duration_ns` de la dernière image démodulée (null avant la première). Ni contenu de fichier ni chemin journalisés. Rien n'est envoyé : c'est
      * à l'utilisateur d'exporter le fichier s'il le souhaite. Remplace une trace en cours.

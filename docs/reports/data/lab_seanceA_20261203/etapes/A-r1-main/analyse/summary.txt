@@ -1,4 +1,4 @@
-VORQALUX Optical Lab — vqlab 0.1.0 — campagne « s1-profil-rapide-ecranA »
+VORQALUX Optical Lab - vqlab 0.1.0 - campagne « s1-profil-rapide-ecranA »
 écran 3200×2000 à 120.000 Hz ; étiquette 0C026AF0 ; recalage Pilots ; égalisation local ; pureté ≥ 0.95 ; fenêtre 0.00
 images : 450 analysées, 0 verrouillées, 0 identifiées ; pertes déclarées 0 ; durée 14.97 s
 conditions absentes de ce jeu : aplats-9, bin-c2-h8, bin-c2-h6, bin-c3-h8

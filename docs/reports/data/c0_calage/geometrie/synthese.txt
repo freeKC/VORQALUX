@@ -28,7 +28,7 @@ Pièces (ce dossier) et commandes
   Unité commune : « éq. 4K » = pixels d'une image 3840 × 2160 = pixels capteur × 3840 / largeur
   (CALCUL ; tous les modes filmés sont en 16:9). Échelle = pixels capteur (éq. 4K) par pixel d'écran.
 
-a) M3 — échelle et position de l'écran par mode (modes.csv, champ_modes.csv, transitions.csv)
+a) M3 - échelle et position de l'écran par mode (modes.csv, champ_modes.csv, transitions.csv)
   MESURE, échelle éq. 4K médiane par rafale [min ; max] :
     cadrage 1920×1080@30   1,0252 [1,0217 ; 1,0285] (32 images, 1 s)
     A-m1    3840×2160@30   1,0389 [1,0338 ; 1,0616]
@@ -60,7 +60,7 @@ a) M3 — échelle et position de l'écran par mode (modes.csv, champ_modes.csv,
   −57,5 px éq. 4K en x et +30,8 en y (médianes) sur F-r6 ; médianes de −57,5 à +89,5 px en x et de
   −57,8 à +40,8 px en y selon la rafale (y vers le bas).
 
-b) Mouvement de la main pendant la rafale (derive.csv, bouge.csv, pose_par_seconde.csv) — MESURE
+b) Mouvement de la main pendant la rafale (derive.csv, bouge.csv, pose_par_seconde.csv) - MESURE
   Échelle éq. 4K (moyenne à ± 0,25 s) au début / 5 s / 10 s / 20 s / fin :
     F-r6  1,0886 / 1,0693 / 1,0683 / 1,0406 / 1,0322 (−5,17 % ; première image 1,0940)
     F-t3  1,0230 / 1,0011 / 0,9958 / 0,9912 / 0,9889 (−3,34 %)
@@ -74,7 +74,7 @@ b) Mouvement de la main pendant la rafale (derive.csv, bouge.csv, pose_par_secon
   max 1,86 (A-m5) à 11,7 %/s (A-m6) ; F-r6 max 8,19 %/s.
   Translation du centre de l'écran (bords, pas de lecture 1 à 3 images) : étendue 27 × 27 px éq. 4K
   (A-m5) à 121 × 103 (F-t3) ; F-r6 47 en x, 114 en y. Vitesse médiane 33 à 70 px éq. 4K/s, p95 77 à
-  231, max 91 (A-m5) à 480 px éq. 4K/s (F-t3) — moyennée sur 0,033 à 0,1 s, le pic réel peut être
+  231, max 91 (A-m5) à 480 px éq. 4K/s (F-t3) - moyennée sur 0,033 à 0,1 s, le pic réel peut être
   plus haut.
   Rotation de l'écran dans l'image : −0,76° à +0,87° selon la rafale (F-r6 −0,01° à +0,68°) ; vitesse
   p95 0,5 à 1,3 °/s. Trapèze (largeur haut / bas) 1,004 à 1,028 (marges.csv).
@@ -155,7 +155,7 @@ c) Incident de F-r6 et marqueurs hors champ (incident.csv, marqueurs.csv, seuil_
     ≈ −20 et +22 px éq. 4K selon le coin et le mode ; une marge exigée de 20 px éq. 4K (1 M) couvre
     tous les cas FF1 observés sauf l'imprécision des bords estimés ; 40 px (2 M) couvre aussi le labo.
 
-d) Conséquences pour la procédure — PROPOSITION chiffrée (ne modifie pas cadrage.py)
+d) Conséquences pour la procédure - PROPOSITION chiffrée (ne modifie pas cadrage.py)
   Règle 1, mesures comparatives (K2 : rejeu réduit de F-r6 contre F-t3 direct ; paire de K4 ;
   démonstration G ; M3) : la proposition initiale (téléphone sur support fixe, contrôlé par
   l'outil) est NON RETENUE (utilisateur, 19 h 45 : toujours à la main). Ce qui en reste, à la main :
@@ -196,7 +196,7 @@ d) Conséquences pour la procédure — PROPOSITION chiffrée (ne modifie pas ca
     labo). Équivalent distance : +5,7 % (1,025 / 0,97), ≈ 1,8 cm à 32 cm supposés.
 
 e) Synchronisation (synchro.csv ; critère A2 : verrou ≥ 95 % des images et bandeau lu sur ≥ 95 %
-  des états) — MESURE
+  des états) - MESURE
     F-z3b (R4, 1920×1080 à 60 i/s) : 1 862 / 1 862 images verrouillées (100 %), 466 compteurs lus
       pour 465 états de rafale selon tx_check.json (100 % ; un état de bord compté en plus par le
       décodeur), 466 décodés : critère TENU.
@@ -206,7 +206,7 @@ e) Synchronisation (synchro.csv ; critère A2 : verrou ≥ 95 % des images et ba
       localisées, 166 à 3 marqueurs), A-d3 100 / 100, A-d6 100 / 100 ; cadrage 100 / 100.
     R5 (1280 × 720 à 60 i/s, FF1) : NOT RUN (non filmé) ; aucune rafale du labo à 60 i/s.
 
-f) États prolongés de l'émetteur (tx_check.json, prolonges.csv, images_par_etat.csv) — MESURE
+f) États prolongés de l'émetteur (tx_check.json, prolonges.csv, images_par_etat.csv) - MESURE
     Dans la rafale : F-r6 0 ; F-t3 4 ; F-z3 6 ; F-z3b 3 + 1 incertain (part 0,64 %, 1,29 %, 0,65 %).
     Les 4 + 6 + 4 états concernés sont décodés à 58 / 58 blocs ; itérations LDPC moyennes 6,72 à
     9,36 contre 7,34 à 8,63 pour leurs voisins à ± 5 états ; images par état 2 (F-t3, F-z3) et 4 à 5

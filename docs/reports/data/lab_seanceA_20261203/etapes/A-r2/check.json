@@ -150,8 +150,8 @@
    "brut_affiche_kio_s": "0.0",
    "brut_recu_correct_kio_s": "0.0",
    "information_kio_s": "0.0",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   },
   {
@@ -168,8 +168,8 @@
    "brut_affiche_kio_s": "2018.7",
    "brut_recu_correct_kio_s": "1855.3",
    "information_kio_s": "1532.2",
-   "corrige_kio_s": "—",
-   "utile_final_kio_s": "—",
+   "corrige_kio_s": "-",
+   "utile_final_kio_s": "-",
    "blocs_uniques": ""
   }
  ]

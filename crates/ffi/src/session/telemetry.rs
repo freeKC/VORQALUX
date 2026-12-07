@@ -44,9 +44,9 @@ pub const MAX_TILES: usize = 18;
 /// échecs par tuile sont donc classés à partir du SNR et du seuil de décodage
 /// `DemodConfig::min_decode_snr` :
 ///
-/// * `rs_fail` : voie active, SNR ≥ seuil, aucun paquet valide — RS + CRC tenté et en échec
+/// * `rs_fail` : voie active, SNR ≥ seuil, aucun paquet valide ; RS + CRC tenté et en échec
 ///   (exact pour H, V, D : leur somme sur les tuiles égale `LaneCapture::rs_crc_failures`) ;
-/// * `low_snr` : voie active, SNR < seuil, aucun paquet valide — non tenté pour H, V, D ; pour
+/// * `low_snr` : voie active, SNR < seuil, aucun paquet valide ; non tenté pour H, V, D ; pour
 ///   B, le repli par bandes de lignes a pu tenter RS (et échouer) sur ces tuiles.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct TileCapture {

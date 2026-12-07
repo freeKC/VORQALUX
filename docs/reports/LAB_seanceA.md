@@ -1,4 +1,4 @@
-# Optical Lab — séance A du profil rapide (ADR 0012), 2026-12-03, 15 h 53 à 16 h 08
+# Optical Lab : séance A du profil rapide (ADR 0012), 2026-12-03, 15 h 53 à 16 h 08
 
 Statut : **PRÉLIMINAIRE**. Une seule rafale exploitable sur support (`A-r2`, 4080 × 3060, 10 s,
 149 états) et une rafale tenue à la main dont 337 images sur 787 ont été perdues à l'écriture
@@ -55,9 +55,9 @@ partie), CALCUL (formule appliquée à ces nombres), NOT RUN.
 | PC | un lot de calcul (`vorqalux-ff1-L3`) tournait pendant toute la séance (`STATUS.md`) : **PC non au repos**, contrairement à la procédure ; charge non relevée dans les pièces |
 
 Écarts au plan (ADR 0012, « Prochaine séance physique » ; `lab/docs/PROCEDURE.md`, « Séance A ») :
-R1 prévue sur 932 images au cadrage de A-d1 (≈ 0,92) — filmée, mais 133 images seulement
+R1 prévue sur 932 images au cadrage de A-d1 (≈ 0,92) : filmée, mais 133 images seulement
 verrouillées ; R2 prévue sur 602 images, téléphone rapproché (≈ 1,2 pixel capteur par pixel
-d'écran selon la campagne) — filmée sur 300 images à 0,843 ; deux rafales hors plan tenues à la
+d'écran selon la campagne) : filmée sur 300 images à 0,843 ; deux rafales hors plan tenues à la
 main ; rafale 1920 × 1080 à 60 i/s NOT RUN (campagne jamais créée) ; mesure des états prolongés
 sur PC au repos NOT RUN.
 
@@ -70,7 +70,7 @@ sur PC au repos NOT RUN.
 | `A-r0b` | 15:59:42 | 4080 × 3060 | 32 / 0 / 32 | 0,9079 | couvert | R0 : 16 états |
 | `A-r1` | 16:00:12 | 3840 × 2160 | 932 / 0 / **133** | 0,8386 [0,8273 ; 0,8509] | couvert | **échec** : téléphone déplacé |
 | `A-r2` | 16:02:59 | 4080 × 3060 | 300 / 0 / 300 | 0,8434 | couvert | **exploitable** : 149 états |
-| `A-r1-main` | 16:07:08 | 3840 × 2160 | 450 / 0 / **0** | — | **non couvert** | inutilisable |
+| `A-r1-main` | 16:07:08 | 3840 × 2160 | 450 / 0 / **0** | - | **non couvert** | inutilisable |
 | `A-r1-main2` | 16:07:51 | 3840 × 2160 | 450 / **337** / 450 | 1,0212 [1,0112 ; 1,0333] | couvert | exploitable en partie (tenue à la main) |
 
 Heures : début d'enregistrement du téléphone (`stats.json`), converti en heure de Paris. Séance
@@ -142,9 +142,9 @@ la durée du rejeu. Pour `A-r1-main2` en tenue 8, la durée état par état est 
 
 | Rafale | Condition | Pixel capteur par cellule | États affichés / vus / propres | Erreur symbole | Information (bit / cellule) | Information (Kio/s) | GMI gaussien / histogramme |
 |---|---|---|---|---|---|---|---|
-| `A-r0a` | `bin-c2-h8` | 1,70 | 16 / 16 / 12 | 5,86 % | 0,807 | 1 598,9 | — |
-| `A-r0b` | `bin-c2-h8` | 1,82 | 16 / 16 / 14 | 7,63 % | 0,699 | 1 392,1 | — |
-| `A-r1` (fin) | `bin-c2-h8` | 1,68 | 67 / 64 / 36 | 16,22 % | 0,434 | 816,6 | — |
+| `A-r0a` | `bin-c2-h8` | 1,70 | 16 / 16 / 12 | 5,86 % | 0,807 | 1 598,9 | - |
+| `A-r0b` | `bin-c2-h8` | 1,82 | 16 / 16 / 14 | 7,63 % | 0,699 | 1 392,1 | - |
+| `A-r1` (fin) | `bin-c2-h8` | 1,68 | 67 / 64 / 36 | 16,22 % | 0,434 | 816,6 | - |
 | **`A-r2`** | `bin-c2-h8` | 1,69 | **149 / 149 / 149** | 6,83 % | 0,770 | 1 532,2 | 0,743 / 0,773 |
 | `A-r1-main2` | `bin-c2-h8` | 2,04 | 221 / 197 / 194 | 4,06 % | 0,855 | 1 504,5 | 0,812 / 0,853 |
 | `A-r1-main2` | `bin-c2-h6` | 2,04 | 159 / 75 / 63 | 4,17 % | 0,849 | 983,2 | 0,809 / 0,850 |
@@ -161,8 +161,8 @@ vus sur 159). `A-r0a` n'a que 50,8 % de rangées propres contre 99,4 % pour `A-r
 |---|---|---|---|---|---|---|
 | matin `A-d1` | actif | 77 | 0,922 | 6 | 9,11 %, 0,665, 0,629 | 0,683 |
 | midi `A-d1-r2` | actif | 77 | 0,984 | 6 | 7,57 %, 0,711, 0,622 | 0,774 |
-| `A-r2` | coupé | 105 | 0,843 | 149 | 6,83 %, 0,770, 0,743 | — |
-| `A-r1-main2` | coupé | 105 | 1,021 | 197 | 4,06 %, 0,855, 0,812 | — |
+| `A-r2` | coupé | 105 | 0,843 | 149 | 6,83 %, 0,770, 0,743 | - |
+| `A-r1-main2` | coupé | 105 | 1,021 | 197 | 4,06 %, 0,855, 0,812 | - |
 
 À métrique égale (information mutuelle `I` du labo), `bin-c2` passe de 0,665 et 0,711 bit (HDR
 actif) à 0,770 et 0,855 bit (HDR coupé), et `A-r2` dépasse midi avec 14 % de pixels capteur en
@@ -406,19 +406,19 @@ images perdues et ses extrapolations (§7.4) sont des CALCULS. Le cumul de `A-r2
 diffèrent, et le cumul ne serait pas légitime sans le dire et le justifier. Critères du lot L2 (ADR
 0012) :
 
-- borne basse du réglage S ≥ 500 en aveugle sur `bin-c2` tenue 8 — **atteinte sur `A-r2` (567,2),
+- borne basse du réglage S ≥ 500 en aveugle sur `bin-c2` tenue 8 : **atteinte sur `A-r2` (567,2),
   à titre provisoire** : hors du réglage S défini par D7 (4080 × 3060 au lieu de 3840 × 2160,
   taille absente du produit), sur 149 états d'une seule rafale, moins que les « centaines d'états »
   de D8 ; à confirmer en 3840 × 2160. En 3840 × 2160 sur support, il n'y a que `A-r0a` (16 états,
   5,86 % d'erreur symbole) et la fin de `A-r1` (64 états vus, 16,2 %), jamais rejouées par le
   récepteur produit. La borne basse reste ≥ 500 pour ε ≤ 24,8 % (CALCUL, T4) ;
-- BLER aveugle à 1/2 et au 4/7 sur ≥ 100 états, avec intervalles — 1 / 9 834 et 1 / 8 940 sur 149
+- BLER aveugle à 1/2 et au 4/7 sur ≥ 100 états, avec intervalles : 1 / 9 834 et 1 / 8 940 sur 149
   états (`A-r2`) ; bornes hautes à 95 % par états (Wilson, `m_eff` = 149) : 2,53 % et 2,54 %
   (CALCUL, T4) ;
-- couverture et pertes à la tenue 6 — non établies (`A-r1` perdue, `A-r1-main2` amputée) ;
-- information par cellule en 4080 × 3060 — 0,770 bit à 1,69 pixel capteur par cellule (`A-r2`),
+- couverture et pertes à la tenue 6 : non établies (`A-r1` perdue, `A-r1-main2` amputée) ;
+- information par cellule en 4080 × 3060 : 0,770 bit à 1,69 pixel capteur par cellule (`A-r2`),
   0,699 bit à 1,82 (`A-r0b`, 16 états) ;
-- prolongations au repos — NOT RUN ; HDR vérifié coupé — oui.
+- prolongations au repos : NOT RUN ; HDR vérifié coupé : oui.
 
 Le seuil du réglage R (≤ 3 % de blocs perdus en aveugle sur ≥ 100 états, D7) est respecté sur
 `A-r2` seulement.

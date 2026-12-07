@@ -4,7 +4,7 @@
 //!
 //! Trois règles, mesurées côte à côte par le lot L1 :
 //! - [`Combine::Best`] : la meilleure observation seule (le plus de cellules observées, la
-//!   première à égalité) — règle du labo (`CODES.md` §2.2) ;
+//!   première à égalité) : règle du labo (`CODES.md` §2.2) ;
 //! - [`Combine::Union`] : union des rangées propres ; une rangée vue proprement dans plusieurs
 //!   images est prise dans celle de plus grande pureté (la première à égalité) ;
 //! - [`Combine::Mean`] : moyenne des valeurs souples de toutes les observations propres de

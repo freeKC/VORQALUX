@@ -1,4 +1,4 @@
-# vq-ffi — pont JNI Android du récepteur VORQALUX
+# vq-ffi : pont JNI Android du récepteur VORQALUX
 
 Bibliothèque `libvq_ffi.so` (cdylib) chargée par l'application Android
 (`System.loadLibrary("vq_ffi")`) et rlib testable sur PC.
@@ -53,7 +53,7 @@ Banc JNI sur la JVM du PC : comme ci-dessus (`javac` de `jvm/…/*.java`), puis
 com.vorqalux.receiver.core.FastJniHarness JEU MAGASIN_VIDE [empreinte_decodage]`.
 
 * fil caméra : `nativeFastSubmitFrame` (validation, verrou court, copie du plan Y dans un tampon
-  recyclé du pipeline) — n'attend jamais le traitement, aucune E/S ;
+  recyclé du pipeline), n'attend jamais le traitement, aucune E/S ;
 * `vq-ff1-front-K`, `vq-ff1-etalonnage`, `vq-ff1-ldpc-K` : pipeline `vq_fast::ff1::Ff1Realtime`
   (épinglés par étage en option) ;
 * `vq-ff1-ingest` : événements du pipeline → `Ff1Ingest` → `vq_rx::Receiver` (disque, commits,
@@ -69,7 +69,7 @@ complet ; à faire hors du fil principal.
 ## Fils d'exécution
 
 * thread caméra : `nativeProcessFrame` (validation du plan Y, démodulation, dépôt `try_send`
-  dans une file bornée) — jamais d'E/S disque, aucune allocation ajoutée par vq-ffi ;
+  dans une file bornée), jamais d'E/S disque, aucune allocation ajoutée par vq-ffi ;
 * `vq-rx-ingest` : récepteur, commits, fsync, finalisation automatique, trace JSONL ;
 * threads de décodage de vq-rx (`decode_threads`) : RaptorQ + Merkle ;
 * `vq-demod-N` (si `demod_threads > 0`) : tuiles en parallèle.

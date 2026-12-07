@@ -39,8 +39,8 @@
   [ÉCHEC] verrouillage géométrique : 133/932 images (14.3 %)
   [ÉCHEC] identification : 114/932 images identifiées
   [ALERTE] avertissement de l'analyse : jeu de captures : stats.json : dc : aucun mode annoncé, valeur par défaut du HAL
-  [ALERTE] avertissement de l'analyse : 26 image(s) écartée(s) : recalage incohérent (résidu des marqueurs > 12 px écran, faux marqueur probable ; un marqueur hors champ ?) — vérifier le cadrage
-  [ALERTE] avertissement de l'analyse : 2 image(s) verrouillée(s) sur 3 marqueurs seulement (colonne markers de frames.csv ≠ 15) : marqueur hors champ ou masqué — cadrage à revoir
+  [ALERTE] avertissement de l'analyse : 26 image(s) écartée(s) : recalage incohérent (résidu des marqueurs > 12 px écran, faux marqueur probable ; un marqueur hors champ ?) - vérifier le cadrage
+  [ALERTE] avertissement de l'analyse : 2 image(s) verrouillée(s) sur 3 marqueurs seulement (colonne markers de frames.csv ≠ 15) : marqueur hors champ ou masqué - cadrage à revoir
   [ALERTE] avertissement de l'analyse : bin-c2-h8 : 20 état(s) prolongé(s) sur 483 selon le journal de l'émetteur (durée × 1.0052)
   [ALERTE] avertissement de l'analyse : bin-c2-h6 : 5 état(s) prolongé(s) sur 160 selon le journal de l'émetteur (durée × 1.0052)
   [ALERTE] avertissement de l'analyse : bin-c3-h8 : 2 état(s) prolongé(s) sur 45 selon le journal de l'émetteur (durée × 1.0056)
@@ -50,7 +50,7 @@
   [ÉCHEC] tour complet : conditions absentes : bin-c2-h6, bin-c3-h8
   [ALERTE] états captés proprement (cadence sûre) : < 0,95 : bin-c2-h8 0.537
   condition | états/s | captés | rangées | SER | I bit | N disc. | brut_aff | brut_ok | info | corrigé | utile (Kio/s)
-  aplats-9 | 15.000000 | 1.000000 | 0.995000 |  |  | 1.596479 | 0.0 | 0.0 | 0.0 | — | —
-  bin-c2-h8 | 15.000000 | 0.537313 | 0.974112 | 0.162217 | 0.433757 | 1.388885 | 2018.7 | 1601.7 | 816.6 | — | —
-  bin-c2-h6 | 20.000000 |  |  |  | 0.000000 |  | 2691.7 | — | — | — | —
-  bin-c3-h8 | 15.000000 |  |  |  | 0.000000 |  | 896.2 | — | — | — | —
+  aplats-9 | 15.000000 | 1.000000 | 0.995000 |  |  | 1.596479 | 0.0 | 0.0 | 0.0 | - | -
+  bin-c2-h8 | 15.000000 | 0.537313 | 0.974112 | 0.162217 | 0.433757 | 1.388885 | 2018.7 | 1601.7 | 816.6 | - | -
+  bin-c2-h6 | 20.000000 |  |  |  | 0.000000 |  | 2691.7 | - | - | - | -
+  bin-c3-h8 | 15.000000 |  |  |  | 0.000000 |  | 896.2 | - | - | - | -

@@ -278,7 +278,7 @@
       }
     ],
     "cpu_s": 6.046875,
-    "display": "1 : \\\\.\\DISPLAY1 — 3200×2000 px physiques, 120,000 Hz, échelle Windows 200 %, principal",
+    "display": "1 : \\\\.\\DISPLAY1 - 3200×2000 px physiques, 120,000 Hz, échelle Windows 200 %, principal",
     "dxgi": {
       "failed_reads": 1,
       "first": {

@@ -1,4 +1,4 @@
-# C0 — Calage multi-modes, séance courte du 2026-12-05 (lot A2 de l'ADR 0013)
+# C0 : Calage multi-modes, séance courte du 2026-12-05 (lot A2 de l'ADR 0013)
 
 Rapport d'analyse de la séance physique C0, filmée de 18 h 01 à 19 h 07 : écran du PC
 3200 × 2000 à 120 Hz, récepteur Galaxy S24+, fichier émis `f24m.bin` (25 165 824 octets,
@@ -54,9 +54,9 @@ coset ou réduite par logiciel), CALCUL, HYPOTHÈSE, NOT RUN. Pièces : `docs/re
 
 | étape | début | capture | contrôle | décodage fast-decode |
 |---|---|---|---|---|
-| cadrage (`A-reglage-cadrage-180110`) | 18:01:10 | 1920 × 1080 à 30 i/s, 32 images | ALERTE | — |
-| A-m1 / A-m5 / A-m3 / A-m6 | 18:01:55 à 18:03:46 | 4K, 1440p, 1080p, 720p à 30 i/s, 374 images | ALERTE | — |
-| A-d3 / A-d6 | 18:04:23, 18:05:01 | 1080p, 720p à 30 i/s, 386 images | ALERTE | — |
+| cadrage (`A-reglage-cadrage-180110`) | 18:01:10 | 1920 × 1080 à 30 i/s, 32 images | ALERTE | - |
+| A-m1 / A-m5 / A-m3 / A-m6 | 18:01:55 à 18:03:46 | 4K, 1440p, 1080p, 720p à 30 i/s, 374 images | ALERTE | - |
+| A-d3 / A-d6 | 18:04:23, 18:05:01 | 1080p, 720p à 30 i/s, 386 images | ALERTE | - |
 | F-r6 (code 3, tenue 6) | 18:34:38 | 3840 × 2160 à 30 i/s, 932 images | OK | PASS |
 | F-t3 (code 0, tenue 6) | 18:54:50 | 1920 × 1080 à 30 i/s, 932 images | OK | PASS |
 | F-z3 (code 0, tenue 8) | 18:55:41 | 1920 × 1080 à 30 i/s, 932 images | ALERTE | INCOMPLETE |
@@ -114,10 +114,10 @@ MESURE de capture décodée hors ligne par le `vorqalux` figé de la séance ; p
 | F-r6 | `--neighbor-eq` | PASS | 35 577 / 36 226 | 1,7915 (3,0547) | 3,01 | 1 634,8 |
 | F-t3 | produit | PASS | 35 966 / 36 018 | 0,1444 | 7,96 | 857,3 |
 | F-t3 | `--neighbor-eq` | PASS | 36 018 / 36 018 | 0,0000 | 2,94 | 860,3 |
-| F-z3 | produit | INCOMPLETE, 0 / 96 | 27 025 / 27 028 | 0,0111 | 8,28 | — |
-| F-z3 | `--neighbor-eq` | INCOMPLETE | 27 028 / 27 028 | 0,0000 | 2,83 | — |
-| F-z3b | produit | INCOMPLETE, 0 / 96 | 27 028 / 27 028 | 0,0000 | 7,55 | — |
-| F-z3b | `--neighbor-eq` | INCOMPLETE | 27 028 / 27 028 | 0,0000 | 2,46 | — |
+| F-z3 | produit | INCOMPLETE, 0 / 96 | 27 025 / 27 028 | 0,0111 | 8,28 | - |
+| F-z3 | `--neighbor-eq` | INCOMPLETE | 27 028 / 27 028 | 0,0000 | 2,83 | - |
+| F-z3b | produit | INCOMPLETE, 0 / 96 | 27 028 / 27 028 | 0,0000 | 7,55 | - |
+| F-z3b | `--neighbor-eq` | INCOMPLETE | 27 028 / 27 028 | 0,0000 | 2,46 | - |
 
 - F-r6 et F-t3 reconstruisent le fichier, SHA-256 identique. Le débit de fichier est une MESURE ;
   il n'est jamais comparé à un NET D5 (ADR D1).
@@ -147,7 +147,7 @@ prise à la main distincte.
 | F-t3 | R3 1080p | 6, 30 | 0,4952 / 0,7528 | code 0 (783,9) | code 2 (1 354,9) |
 | F-z3 | R3 1080p | 8, 30 | 0,4890 / 0,7696 | code 0 (587,6) | code 2 (1 015,6) |
 | F-z3b | R4 1080p | 8, 60 | 0,5013 / 0,8054 | code 0 (588,0) | code 3 (1 199,7) |
-| R2 (1440p), R5 (720p à 60 i/s) | — | — | NOT RUN | NOT RUN | NOT RUN |
+| R2 (1440p), R5 (720p à 60 i/s) | - | - | NOT RUN | NOT RUN | NOT RUN |
 
 - **R1.** Sur toute la capture, F-r6 perd au moins 2,412 % à tous les codes, avec ou sans
   égaliseur (T3). La cause est l'incident de cadrage dû à la main (§ 5.3). Sans les 20 états vus
@@ -444,13 +444,13 @@ sont listées : chacune est confrontée ou déclarée NOT RUN avec sa cause.
 | P4 | rapport 2 px / 4 px par surface en R3 : 0,91 à 1,55 | 1,995 sur A-d3 (MESURE, `labo/k12_surface.csv`) | démentie, au-dessus |
 | P5 | FF1 code 3, NET D5 R1 / R3 : 1 601,3 / 0 | R1 1 601,3 (publiable même avec l'incident : ε = 8,19 % sur toute la capture) ; R3 non publiable (100 % de pertes sans égaliseur, 8,0 % avec) (CALCUL sur REJEU, `ff1/codes.csv`) | tenue ; en R1, concordance par construction (NET à ε fixe = brut × 0,998 / 1,10, le brut ne dépendant que de la cadence de 20,000 états/s) : seul le seuil ε ≤ 10 % est testé |
 | P6 | D(R1) pour 100 / 250 / 500 Kio/s en R3 : 1 497,3 / 1 341,2 / 1 081,1 sans égaliseur ; 1 663,5 / 1 471,1 / 1 150,2 avec égaliseur au fort | au critère R / GMI seul : 1 283,5 / 1 174,1 / 991,8 (−14,3 / −12,5 / −8,3 %) et 1 497,1 / 1 340,9 / 1 080,5 (−10,0 / −8,9 / −6,1 %) ; à la lettre de D2.8 sans égaliseur : aucun programme (CALCUL sur REJEU, `k4/p6.csv`) | dans la fourchette « flou 0 / flou 0,8 », mais sa base au fort (F-r3) est démentie : un code de moins en R1 à la main |
-| P7, P8, P9 | 8-CH, 8-IR (annexe A, hors critères) | — | NOT RUN : outils du lot A16 non construits |
-| P10 à P13 | H2{1,3} : information au fort, base en R3, contre binaire libre, contre partage libre | — | NOT RUN : H2{1,3} non construite (lots A3, A6), aucune émission en C0 |
-| P14 | Haar-D1-E contre H2{1,3} | — | NOT RUN : variantes non construites |
-| P15, P15b, P16 | ON-P4, ON-D9, ON-D4 | — | NOT RUN : variantes non construites |
-| P17 | (7a), gain de base par groupe | — | NOT RUN : (7a) non construite ni filmée (S1, S2) |
+| P7, P8, P9 | 8-CH, 8-IR (annexe A, hors critères) | - | NOT RUN : outils du lot A16 non construits |
+| P10 à P13 | H2{1,3} : information au fort, base en R3, contre binaire libre, contre partage libre | - | NOT RUN : H2{1,3} non construite (lots A3, A6), aucune émission en C0 |
+| P14 | Haar-D1-E contre H2{1,3} | - | NOT RUN : variantes non construites |
+| P15, P15b, P16 | ON-P4, ON-D9, ON-D4 | - | NOT RUN : variantes non construites |
+| P17 | (7a), gain de base par groupe | - | NOT RUN : (7a) non construite ni filmée (S1, S2) |
 | P18 | gain de l'égaliseur en R3 : inconnu ; modèle × 1,44 ; 4K × 1,08 à × 1,17 | × 1,520 (F-t3), × 1,574 (F-z3) ; 4K × 1,177 ; à échantillon égal × 1,521, × 1,574 et × 1,172 (CALCUL sur REJEU, T4) | au-dessus du modèle en R3 ; en 4K, 1,172 à 1,177 selon l'échantillon, à la limite haute de la plage |
-| P19 | (6) chrominance : aucune prédiction chiffrée | — | NOT RUN : A-a2 non filmée |
+| P19 | (6) chrominance : aucune prédiction chiffrée | - | NOT RUN : A-a2 non filmée |
 | P20 | branche (i), type robuste code 0 en R3 (R / GMI), programme 8 / 3 à 294,3 / 1 295,1 ; « la perte ≤ 0,1 % suit R / GMI » | type robuste code 0 au critère R / GMI : oui ; perte : non (F-t3 code 0 : R / GMI 0,673, perte 0,1444 %) ; type dense code 3 / code 4 : non (code 2 / code 3) ; programme 8 / 3 retrouvé (294,0 / 1 295,1) seulement au critère R / GMI seul, égaliseur en R1 ; partie R2 non testable (`k4/verdict_k4.txt` § 4) | en partie tenue, en partie démentie ; l'hypothèse sur la perte est démentie |
 
 ## 9. Réponse révisée aux trois questions de l'audit
@@ -600,3 +600,14 @@ sont identiques octet pour octet au rejeu).
 | 27 | Noms des scripts du plan ; SHA-256 du test d'identité | mineur | § Pièces : correspondance plan → pièce ; § 1.3 : SHA-256 par `fast-decode` |
 | 28 | Aucun test ne couvre `variantes_etats.csv` de `ff1-edge` | mineur | Non traité ici : la caisse `crates/fast/labreplay` est réservée à l'agent ff1. Signalé en § 11 (provenance) ; à faire par l'agent ff1 ou l'orchestrateur |
 | 29 | `Cargo.lock` et `*.stackdump` dans l'arbre | mineur | Vérifié à la fin de cette correction : ni `crates/fast/labreplay/Cargo.lock` ni `*.stackdump` à la racine. Pour l'orchestrateur : commit par chemins précis, sans les fichiers d'un autre lot |
+
+## Note du 2026-12-07 : pièces et tiret cadratin
+
+Le 2026-12-07, par délégation du propriétaire, le caractère U+2014 (tiret cadratin) a été remplacé par
+un trait d'union dans les pièces texte de `data/c0_calage/` : cinq sorties texte (`ff1/resume.txt`,
+`geometrie/resume.txt`, `geometrie/synthese.txt`, `k4/resume_k4.txt`, `labo/alertes_resume.txt`),
+les sorties de `multirecepteurs.py` (`labo/multirecepteurs_d.md`, `_m.md`, `_md.md`), `tableau.md` et
+les scripts qui les écrivent, de sorte que chaque sortie reste celle de son script : `tableau.py`
+régénère `tableau.md` identique à l'octet (TEST du 2026-12-07). Les pièces ne diffèrent des
+originales que par ce caractère ; les originales restent dans l'historique du dépôt (commit
+`c694979` et antérieurs). `SHA256SUMS`, qui ne porte que sur les bruts `luma.raw`, n'est pas concerné.

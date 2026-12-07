@@ -2,7 +2,7 @@
 [fast-decode] image 399 (t = 13.30 s) : 400 verrouillées, 198 états décodés, 13068 / 13068 blocs, chunks vérifiés 0 / 96
 [fast-decode] image 599 (t = 19.97 s) : 600 verrouillées, 298 états décodés, 19668 / 19668 blocs, chunks vérifiés 0 / 96
 [fast-decode] image 799 (t = 26.63 s) : 800 verrouillées, 398 états décodés, 26268 / 26268 blocs, chunks vérifiés 96 / 96
-fast-decode : PASS — fichier reconstruit, SHA-256 identique
+fast-decode : PASS - fichier reconstruit, SHA-256 identique
 nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
 jeu : D:/dev/VORQALUX/work/lab/seanceB-20261204/F-r1/capture/s1_F-r1_114839 (3840 × 2160, frame_count 932) ; lignes 932, illisibles 0, hors plage 0, images décodées 932, dropped_before cumulé 0
 images : 932 verrouillées, 932 avec bandeau lu (932 avec les deux), 0 bandeaux refusés, 932 avec observations ; époques 1, états abandonnés 0

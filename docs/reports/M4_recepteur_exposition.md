@@ -1,4 +1,4 @@
-# M4 — Récepteur : pose plafonnée, compteurs par tuile, images de diagnostic
+# M4, récepteur : pose plafonnée, compteurs par tuile, images de diagnostic
 
 Date : 2026-12-02, 17 h 30 – 18 h 05 ; corrections après relecture le même jour (§8 : les
 mesures sur téléphone des §1 et §3 ont été faites AVANT ces corrections). Nature des preuves :
@@ -72,7 +72,7 @@ de l'écran Diagnostics, trace JSONL rapatriée par `adb exec-out run-as … cat
 | Cadence de traitement natif (`fps_traitement_5s`, régime établi) | 29,8 – 30,3 i/s | 29,9 – 30,2 i/s |
 | Démodulation, moyenne 5 s / maximum | 8,3 – 15,9 ms / 32,8 ms | 13,5 – 19,2 ms / 34,5 ms |
 | Images abandonnées (application / natif) | 0 / 0 | 0 / 0 |
-| Images sans métadonnées associées | — | 6 sur 1992 |
+| Images sans métadonnées associées | - | 6 sur 1992 |
 
 La mesure de l'AE de l'essai B (19,99 ms) reproduit celle de l'essai physique 2 (20,0 ms) ; la
 pose effectivement appliquée devient 8,333 ms sans perte de cadence (30,0 i/s). Les temps de

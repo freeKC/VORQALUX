@@ -1,4 +1,4 @@
-# M3 — Prédiction par SIMULATION du premier transfert physique
+# M3 : Prédiction par SIMULATION du premier transfert physique
 
 Date : 2026-12-02. **Tout ce rapport est un résultat de SIMULATION** (canal optique synthétique
 `vq-sim` + vrais `vq-sched`, `vq-phy`, `vq-rx`, et transport logique `vorqalux logical` pour
@@ -81,19 +81,19 @@ Mesures ajoutées par le programme (vérité terrain du simulateur) :
 
 | Grandeur | Valeur de référence | Variations | Statut |
 |---|---|---|---|
-| Écran A | 3200×2000, 120,000 Hz, échelle 7, tenues 12/6 | — | relevé (le relevé M3_desktop donne 119,99988 Hz) |
-| Écran B | 1920×1080, 74,973 Hz, échelle 4, tenues 7/4 | — | relevé |
+| Écran A | 3200×2000, 120,000 Hz, échelle 7, tenues 12/6 | - | relevé (le relevé M3_desktop donne 119,99988 Hz) |
+| Écran B | 1920×1080, 74,973 Hz, échelle 4, tenues 7/4 | - | relevé |
 | Capteur | 1920×1080 à 30 i/s | 3840×2160 à 30 i/s ; 1920×1080 à 60 i/s | modes relevés |
 | Rolling shutter (readout) | 20 ms (1080p30), 28 ms (2160p30), 12 ms (1080p60) | 5, 10, 30 ms | **HYPOTHÈSE** (S24+ non mesuré) |
 | Exposition | 1/120 s | 85 µs, 1 ms, 1/480, 1/240, 1/60 s, 33 ms | plage relevée 85 µs – 100 ms |
 | Bruit | « typ » : 6000 e⁻, lecture 0,002 à 1/120 s | « low » 20 000 e⁻/0,001 ; « high » 1500 e⁻/0,006 | **HYPOTHÈSE** ; couplé à l'exposition (puits ∝ exposition, lecture ∝ 1/exposition) |
 | Occupation | écran entier = 70 % de la largeur de l'image | 50, 60, 80, 90 % | consigne |
-| Flou | σ = 1,0 px caméra | 0,5 à 3,0 (1080p) ; 2 à 4 (2160p) | — |
+| Flou | σ = 1,0 px caméra | 0,5 à 3,0 (1080p) ; 2 à 4 (2160p) | - |
 | Réponse des pixels | τ = 3 ms | 0,5 ms, 10 ms | **HYPOTHÈSE** |
 | Panneau | gamma 2,2, noir 0,004, pic 0,85 | γ 1,8 ; γ 2,6 ; noir 0,03 + pic 0,6 | sensibilité, pas un modèle du HDR |
-| Pose | 2°/6°/−4° | 12°/25°/−15° | — |
-| Bougé | aucun | 40/−25, 150/−100, 400/−250 px/s | — |
-| Fichier | 1 Mio pseudo-aléatoire (splitmix64, graine 20261202, SHA-256 `3490dacf…5764`), C = 4, K = 1025 | — | — |
+| Pose | 2°/6°/−4° | 12°/25°/−15° | - |
+| Bougé | aucun | 40/−25, 150/−100, 400/−250 px/s | - |
+| Fichier | 1 Mio pseudo-aléatoire (splitmix64, graine 20261202, SHA-256 `3490dacf…5764`), C = 4, K = 1025 | - | - |
 
 Graines : 1, 2, 3, 4 pour les taux (elles changent bruit, pertes **et phases** écran/caméra :
 phase écran = frac(graine·0,618…)/fréquence, phase caméra = 0,25 s + frac(graine·0,414…)/fps) ;
@@ -128,7 +128,7 @@ vorqalux logical <fichier> --store st --lanes {b|bhvd} --loss {0.01|0.02|0.05} \
 Une exécution isolée : `vq-prediction screen=B res=1080 fps=30 occ=0.7 sigma=1.0 seed=1
 seconds=4 work=<dir>` (une ligne JSON ; clés dans `Cfg::parse`).
 
-Campagne : 448 exécutions (438 « taux » de 4 s simulées — 1 s pour l'échantillonnage physique —
+Campagne : 448 exécutions (438 « taux » de 4 s simulées, 1 s pour l'échantillonnage physique,
 et 10 transferts complets), 106 938 captures simulées, 4 487 184 paquets validés, 12,73 h de
 temps mur cumulé (≈ 3,5 h réelles sur 4 processus). Temps mur moyen par capture, un thread :
 écran A 1080p30 0,52 s, 2160p30 0,91 s ; écran B 1080p30 0,30 s, 2160p30 0,81 s ;
@@ -146,7 +146,7 @@ Particularité : la configuration « occ = 0,5, σ = 2,0 » figure deux fois dan
 a été exécutée deux fois par graine avec des résultats identiques (simulation déterministe),
 d'où « 8 » graines dans `summary.md`.
 
-## 4. Question 1 — taux de paquets valides par voie
+## 4. Question 1 : taux de paquets valides par voie
 
 Couverture = part des paquets émis reçus au moins une fois (moyenne sur 4 graines, min–max
 entre parenthèses dans `results/summary.md`). Paquets émis par seconde : écran A 180 (B) +
@@ -234,7 +234,7 @@ la référence comme à occupation 0,5 / σ = 2 (0,96 BHVD contre 0,97 B seule s
 **Erreurs non détectées** : 0 paquet validé (RS + CRC) ne correspondant à aucun mot émis, sur
 4 487 184 paquets validés.
 
-## 5. Question 2 — images à cheval sur une transition
+## 5. Question 2 : images à cheval sur une transition
 
 ### 5.1 Part des captures concernées (référence 1080p30, occupation 0,7, par graine)
 
@@ -297,7 +297,7 @@ Les voies de détail (20 états/s vus à 30 i/s, soit 1,5 capture par état) son
 (V : 0,936–0,988). Cette conclusion dépend directement de l'hypothèse d'une dalle qui change
 d'un bloc (§8) : **à vérifier sur le matériel avant de la tenir pour acquise**.
 
-## 6. Question 3 — temps simulé pour recevoir 1 Mio
+## 6. Question 3 : temps simulé pour recevoir 1 Mio
 
 Transferts complets jusqu'au SHA-256 final relu (`mode=transfer`, 1080p30, `max_seconds=900`) :
 
@@ -323,7 +323,7 @@ Lecture :
 - Quand les détails sont illisibles et que B ne voit que 90–96 % de ses paquets, le temps
   **double** (426–448 s) : un symbole exige ses 8 fragments, et 0,956⁸ ≈ 0,70.
 
-**Ordre de grandeur 100 Mio** — extrapolation par le transport LOGIQUE (pas de canal optique),
+**Ordre de grandeur 100 Mio** : extrapolation par le transport LOGIQUE (pas de canal optique),
 pertes de paquets indépendantes ajustées sur les couvertures simulées ci-dessus, rapport de
 cadences P0 2:1 (`--p0-rates`), conversion en secondes à 180 paquets/s de B (écran A) ou
 192,8 (écran B). Fichier de 104 857 600 octets (C = 400, K = 1026 ; contenu aléatoire
@@ -342,19 +342,19 @@ Le contrôle 1 Mio concorde à 2–5 % avec la boucle optique. Limites : pertes 
 (l'optique perd par tuiles et par captures entières), rapport de cadences 2:1 alors que l'écran
 B a 7/4 = 1,75:1, aucune dérive de mise au point ni fatigue sur 2 h.
 
-## 7. Question 4 — réglages recommandés pour le premier essai
+## 7. Question 4 : réglages recommandés pour le premier essai
 
 | Réglage | Recommandation | Justification simulée | Repli |
 |---|---|---|---|
 | Écran | **B externe 1920×1080, 74,973 Hz** | même rendement simulé que A (1178 contre 1242 paquets distincts/s ; 1 Mio en 45 s contre 48 s) et pas de HDR, que le simulateur ne sait pas représenter | A seulement **HDR désactivé** |
-| Échelle | automatique maximale (B : 4, macro 8 px écran ; A : 7) | le rendement dépend des pixels caméra par macro-cellule ; réduire l'échelle équivaut à reculer | — |
+| Échelle | automatique maximale (B : 4, macro 8 px écran ; A : 7) | le rendement dépend des pixels caméra par macro-cellule ; réduire l'échelle équivaut à reculer | - |
 | Voies | **B+H+V+D** | ×4,8 sur 1 Mio, aucune régression de B observée | B seule si les détails restent < 0,5 |
 | Cadence | **normale** (B 10,7/s, détails 18,7/s sur l'écran B) | la lente divise le débit par 2 (96,8 s contre 45 s) sans gain de couverture ; elle n'aide pas quand le flou est en cause (occupation 0,5, σ = 2 : détails 0 dans les deux cadences) | lente si le matériel montre bien plus de captures mélangées que prévu (balayage du panneau non modélisé) |
 | Mode caméra | **1920×1080 à 30 i/s** (défaut de l'application) | couverture ≥ 0,95 sur les 4 voies à occupation ≥ 0,7 et σ ≤ 1 | **3840×2160 à 30 i/s** si les détails décrochent : macro-cellule doublée, toutes voies ≥ 0,99 de 50 à 90 % d'occupation, détails jusqu'à σ = 2 px 4K ; 1080p60 n'apporte rien de mesurable ici |
 | Exposition | **1/120 s** (8,3 ms) ; plage sûre simulée 2 à 33 ms | 85 µs : détails à 0 ; 1 ms : D 0,88 sur l'écran B | 1/240 s si le bougé est visible |
 | Occupation / distance | écran entier sur **70 à 90 %** de la largeur de l'image (macro-cellule ≥ 5,6 px caméra) ; jamais sous 60 % | à 50 % : D 0,24 (écran B) / 0,73 (A) même avec σ = 1 | 4K si l'on ne peut pas s'approcher |
-| Tenue | téléphone **posé** (support), écran de face | bougé ≤ 150 px/s sans effet notable ; 400 px/s : détails 0,91–0,98 ; forte inclinaison : détails 0,94–0,98 | — |
-| Mise au point | verrouiller l'AF sur l'écran (toucher l'aperçu) | le flou est le premier facteur de décrochage | — |
+| Tenue | téléphone **posé** (support), écran de face | bougé ≤ 150 px/s sans effet notable ; 400 px/s : détails 0,91–0,98 ; forte inclinaison : détails 0,94–0,98 | - |
+| Mise au point | verrouiller l'AF sur l'écran (toucher l'aperçu) | le flou est le premier facteur de décrochage | - |
 
 Distance indicative (calcul géométrique, HFOV supposé 70° comme dans la simulation, à
 confirmer par l'aperçu) : largeur vue = 2·d·tan 35° ≈ 1,40·d ; pour qu'un écran de largeur L
@@ -371,7 +371,7 @@ rapport ; régler par l'aperçu (indicateur de macro-cellule de l'application, �
 Autres seuils : macro-cellule < 5 px à σ = 1 → D dégradé (0,24–0,81) ; bruit « high » à 4 px →
 D à 0 ; exposition < 1–2 ms (avec l'hypothèse de bruit) → détails dégradés, < 0,1 ms → perdus.
 
-## 8. Question 5 — ce que le simulateur ne modélise pas (ou mal)
+## 8. Question 5 : ce que le simulateur ne modélise pas (ou mal)
 
 Effets susceptibles d'invalider la prédiction, du plus probable au moins probable :
 
@@ -394,8 +394,8 @@ Effets susceptibles d'invalider la prédiction, du plus probable au moins probab
    chromatique, de voile de diffusion. La relation σ ↔ distance ↔ réglage AF est inconnue : les
    seuils sont donnés en σ caméra, pas en centimètres.
 6. **Chaîne ISP du S24+** : débruitage, accentuation, tonalité locale, mise à l'échelle depuis le
-   capteur 50 Mpx (le flux 1080p est probablement sous-échantillonné, donc plus net que σ = 1 ?)
-   — approchés seulement dans 4 exécutions « sous-pixels + Bayer + ISP » d'une seconde sur
+   capteur 50 Mpx (le flux 1080p est probablement sous-échantillonné, donc plus net que σ = 1 ?),
+   approchés seulement dans 4 exécutions « sous-pixels + Bayer + ISP » d'une seconde sur
    l'écran B. Le mode 4K réel peut être plus ou moins net que « 2 × la 1080p ».
 7. **Moiré** : absent du modèle par défaut (pixels pleins) ; l'échantillonnage physique (bandes
    RGB, Bayer réduite 2×2) n'a été exécuté que sur l'écran B, 2 graines × 1 s, sans

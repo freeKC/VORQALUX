@@ -1707,7 +1707,7 @@ fn opt_f(v: Option<f64>, d: usize) -> String {
 
 /// Résumé lisible.
 pub fn print(out: &mut dyn Write, r: &FastDecodeReport) -> std::io::Result<()> {
-    writeln!(out, "fast-decode : {} — {}", r.status, r.reason)?;
+    writeln!(out, "fast-decode : {} - {}", r.status, r.reason)?;
     writeln!(out, "nature : {}", r.nature)?;
     if r.neighbor_eq {
         writeln!(

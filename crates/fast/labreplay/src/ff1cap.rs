@@ -1,4 +1,4 @@
-//! `ff1-labreplay ff1-cap` — MODÈLE DE CANAL MESURÉ d'une rafale FF1 à l'échelle de la cellule
+//! `ff1-labreplay ff1-cap` : MODÈLE DE CANAL MESURÉ d'une rafale FF1 à l'échelle de la cellule
 //! (REJEU hors ligne, pas un transfert) : budget de capacité (`docs/reports/CAPACITE_budget.md`).
 //!
 //! Même chaîne que `ff1-edge` ([`crate::ff1edge`]) : récepteur du PRODUIT (`Ff1Receiver`, réglages
@@ -255,7 +255,7 @@ struct Acc {
     reg: Vec<Ls<7>>,
     hist: Vec<u32>,
     pair: Vec<Pair>,
-    /// Par zone et motif : (n, Σ v, Σ v²) — table non linéaire exacte du voisinage.
+    /// Par zone et motif : (n, Σ v, Σ v²) ; table non linéaire exacte du voisinage.
     pat: Vec<[f64; 3]>,
 }
 

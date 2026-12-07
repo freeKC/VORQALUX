@@ -1,4 +1,4 @@
-# M2 — P0 synthétique : bilan T01–T09 et T14
+# M2, P0 synthétique : bilan T01–T09 et T14
 
 Date d'exécution : 2026-12-02. Machine de développement : Windows 11 Pro, 32 threads logiques,
 Rust 1.100.1 (MSVC). Commandes lancées depuis la racine du dépôt après
@@ -18,13 +18,13 @@ ce jalon.
 | T03 Haar | 16 combinaisons B,H,V,D inversées, moyenne exacte | `cargo test -p vq-phy --lib haar` | 4 tests OK (16 états = fixture V1, 65 536 états récursifs) | PASS |
 | T04 projection | marqueurs localisés, orientation, 4 voies décodées sans bruit | `cargo test -p vq-phy --test demod_t04` | 3 tests OK (72/72 paquets, perspective, 4 rotations) | PASS |
 | T05 dégradé | B seule reconstruit le fichier ; B+H+V+D apporte des paquets distincts ; détails illisibles → B termine | `cargo test -p vorqalux --test t05_optical` ; variante 1080p : `cargo test -p vorqalux --release --test t05_optical -- --ignored --nocapture` | voir §T05 | PASS (simulation) |
-| T06 sans ACK | aucun socket / permission INTERNET ; émetteur hors réseau | `cargo test -p vorqalux --test t06_no_network` | volet statique : 3 tests OK (Cargo.lock sans crate réseau, aucun usage des sockets de `std` dans `crates/` et `apps/`, pas de manifeste Android déclarant INTERNET — aucun manifeste Android n'existe encore) | PASS (statique) ; volet dynamique NOT RUN |
+| T06 sans ACK | aucun socket / permission INTERNET ; émetteur hors réseau | `cargo test -p vorqalux --test t06_no_network` | volet statique : 3 tests OK (Cargo.lock sans crate réseau, aucun usage des sockets de `std` dans `crates/` et `apps/`, pas de manifeste Android déclarant INTERNET ; aucun manifeste Android n'existe encore) | PASS (statique) ; volet dynamique NOT RUN |
 | T07 reprise | arrêt du RX à 15/60/95 %, kill du processus, relance : chunks vérifiés conservés, SHA identique | `cargo test -p vorqalux --test t07_resume` ; avec 10 % de pertes : `cargo test -p vorqalux --release --test t07_resume -- --ignored --nocapture` | voir §T07 | PASS (simulation logique) |
 | T08 asynchrone | 20 offsets, pertes 10–30 % et rafales : taux de réussite, p95 | `cargo test -p vorqalux --release --test t08_async -- --ignored --nocapture` | 120/120 runs terminés, SHA exact ; rapport `docs/reports/T08_logical.md` | PASS (simulation logique) |
 | T09 taille | 1 Gio et 10 Gio logiques sans lecture intégrale en RAM | `cargo test -p vorqalux --release --test t09_volume -- --ignored --nocapture` ; `VQ_T09_GIB=10 cargo test …` (même commande) | 1 Gio : PASS, 177,6 s, pic RSS 27,7 Mio ; 10 Gio : PASS, 1614,7 s, pic RSS 29,5 Mio ; rapports `T09_logical_1GiB.md`, `T09_logical_10GiB.md` | PASS (simulation logique) ; 100 Gio NOT RUN |
 | T14 adversarial | bloc corrompu, faux manifeste, taille excessive, conflits : jamais de fichier final incorrect | `cargo test -p vorqalux --test t14_adversarial` ; attaque lourde : `cargo test -p vorqalux --release --test t14_adversarial -- --ignored --nocapture` ; niveau symbole : `cargo test -p vq-rx --test adversarial` | voir §T14 | PASS |
 
-## T05 — boucle optique synthétique complète
+## T05 : boucle optique synthétique complète
 
 Chaîne réellement exécutée : `TxSession` → `Broadcaster` (tenues 6/3 à 60 Hz) → `Modulator` →
 écran `vq-sim` (réponse des pixels, rafraîchissements manqués) → caméra `vq-sim` à horloge
@@ -62,7 +62,7 @@ Lecture :
   varie d'un run à l'autre. Observation de simulation sur un seul couple de graines, à confirmer
   par une campagne multi-graines puis sur matériel.
 
-## T07 — reprise après arrêt brutal du processus
+## T07 : reprise après arrêt brutal du processus
 
 Le binaire `vorqalux logical` est lancé en sous-processus ; `--kill-at P` appelle
 `std::process::abort()` dès que P % des chunks sont vérifiés (aucun destructeur, aucune
@@ -80,7 +80,7 @@ Relance avec un autre offset et une autre graine. Fichier de 20 chunks (5 241 64
 Aucun fichier `final/` n'existe après l'arrêt ; la relance retrouve la session par son
 manifest_id (`resumed = true`).
 
-## T08 — offsets et pertes (transport logique)
+## T08 : offsets et pertes (transport logique)
 
 Rapport complet : `docs/reports/T08_logical.md` (commande, paramètres, valeur de chaque run).
 Fichier de 8 chunks, budget 40 cycles, 20 offsets, graines appariées.
@@ -98,7 +98,7 @@ Le coût dominant est la fragmentation V1 (8 fragments par symbole : (1−p)^8 =
 complets par visite à 30 % de pertes) combinée à l'éviction des fragments partiels par le LRU
 d'assemblage borné du récepteur entre deux visites d'un bloc (compteur `fragments_evicted`).
 
-## T09 — volume logique
+## T09 : volume logique
 
 | Taille | C | Statut | Slots de B | Transport | Débit (simulation logique) | Pic RSS |
 |---|---:|---|---:|---:|---:|---:|
@@ -110,7 +110,7 @@ code n'utilise pas `unsafe`, l'appel direct à `GetProcessMemoryInfo` est donc e
 de RSS ne croît pas avec la taille (×10 de données, +1,8 Mio). 100 Gio : NOT RUN (disque `D:`
 insuffisant : ~57 Go libres au départ, il faudrait ~215 Go).
 
-## T14 — adversarial
+## T14 : adversarial
 
 Tests de bout en bout côté paquets V1 (vraie `TxSession`, mot de code RS + CRC complet, pilote
 de réception de la CLI qui confirme automatiquement le manifeste) :

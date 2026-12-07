@@ -16,9 +16,9 @@ bin-c3-h8              *       7.49e-3   0.9823   0.9824   0.9020   0.9797   0.4
 Meilleur débit utile atteignable par condition (Kio/s) contre RS(255,191) dur sans entrelacement.
 IC à 95 % CONSERVATEUR (Wilson sur les grappes d'états, m = nombre de grappes) ; le « meilleur » est un maximum sur toutes les évaluations, biaisé vers le haut (valider sur un autre jeu : --select-from)
 condition              don.        info      borne            RS(255,191) dur           meilleur code (toute la condition)    par étage  util/I  util/B
-bin-c2-h8              prbs      1501.0     1501.3                          — 1148.4 [1074.5 ; 1204.0] m=197 LDPC(16128,12096) etat            —   0.765   0.765
-bin-c2-h6              prbs       983.2      983.4                          — 786.8 [693.7 ; 848.8] m=75 LDPC(16128,12096) etat            —   0.800   0.800
-bin-c3-h8              prbs       619.2      619.2                          — 460.5 [389.1 ; 489.6] m=34 LDPC(16128,12096) etat            —   0.744   0.744
+bin-c2-h8              prbs      1501.0     1501.3                          - 1148.4 [1074.5 ; 1204.0] m=197 LDPC(16128,12096) etat            -   0.765   0.765
+bin-c2-h6              prbs       983.2      983.4                          - 786.8 [693.7 ; 848.8] m=75 LDPC(16128,12096) etat            -   0.800   0.800
+bin-c3-h8              prbs       619.2      619.2                          - 460.5 [389.1 ; 489.6] m=34 LDPC(16128,12096) etat            -   0.744   0.744
 
 Objectifs utiles (meilleur code, toutes conditions de ce jeu ; estimation ponctuelle biaisée vers le haut, puis borne basse conservatrice du meilleur code sur toute la condition) :
   ≥ 100 Kio/s : bin-c2-h8, bin-c2-h6, bin-c3-h8 ; borne basse ≥ 100 : bin-c2-h8, bin-c2-h6, bin-c3-h8

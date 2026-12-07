@@ -1,6 +1,6 @@
 # Pièces du rapport `docs/reports/LAB_seanceA.md` (séance A du 2026-12-03)
 
-Copies fidèles (octet pour octet, `cp -p`) de fichiers produits pendant et après la séance, plus
+Copies fidèles (octet pour octet, `cp -p` ; voir toutefois la note du 2026-12-07 en fin de fichier) de fichiers produits pendant et après la séance, plus
 six fichiers écrits pour le rapport (`tableaux.py`, `tableaux_sortie.txt`, `extrait_echecs.py`,
 `echecs_par_etat.csv`, `extrait_tx.py`, `tx_etats.csv`) et les sorties de `net_rates.py`. Aucune
 capture brute (`luma.raw`), aucune image. Taille totale ≈ 1,26 Mo (116 fichiers ; somme des tailles,
@@ -80,3 +80,16 @@ restreint aux conditions rejouées ; `ff1-labreplay run --capture <jeu> --campai
    (D5, « Débits visés ») sans les vérifier.
 5. `duration_tx_s` (lu tel quel) applique le rapport moyen de prolongation de la condition entière
    aux états filmés ; la durée état par état est dans `tx_etats.csv` (T4b de `tableaux_sortie.txt`).
+
+## Note du 2026-12-07 : retrait du tiret cadratin
+
+Le 2026-12-07, par délégation du propriétaire, le caractère U+2014 (tiret cadratin) a été remplacé par
+un trait d'union dans 30 copies de `etapes/` (`check.txt`, `check.json`, `tx_bilan.json`,
+`analyse/summary.txt`, `codes/summary_codes.txt`) ainsi que dans `tableaux.py` et `tableaux_sortie.txt` : tiret entouré d'espaces remplacé par un trait d'union entouré d'espaces, tiret isolé par un trait
+d'union, aucun autre changement.
+Ces copies ne sont donc plus identiques octet pour octet aux fichiers de la séance : elles n'en
+diffèrent que par ce caractère. Dans les `check.json`, les champs qui valaient ce tiret pour « sans
+valeur » (`corrige_kio_s`, `utile_final_kio_s`, `brut_recu_correct_kio_s`, `information_kio_s`)
+valent désormais « - » ; aucun code du dépôt ne compare ces champs à ce texte. Les fichiers d'origine
+restent dans le dossier de séance (hors dépôt) et dans l'historique du dépôt (commit `c694979` et
+antérieurs). Les bruts ne sont pas concernés.

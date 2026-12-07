@@ -1,4 +1,4 @@
-//! `vqlab` — outil en ligne de commande de VORQALUX Optical Lab.
+//! `vqlab` : outil en ligne de commande de VORQALUX Optical Lab.
 //!
 //! Sous-commandes : `vectors`, `validate`, `txlog` (bilan d'un journal `lab-tx`), `render`,
 //! `bench-render`, `simulate`, `analyze`, `downscale` (jeu réduit) et `multires` (rejeu à

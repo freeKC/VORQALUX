@@ -1,4 +1,4 @@
-VORQALUX Optical Lab — vqlab 0.1.0 — campagne « s1-modulations-ecranA »
+VORQALUX Optical Lab - vqlab 0.1.0 - campagne « s1-modulations-ecranA »
 écran 3200×2000 à 120.000 Hz ; étiquette 228794F4 ; recalage Pilots ; égalisation local ; pureté ≥ 0.95 ; fenêtre 0.00
 images : 386 analysées, 386 verrouillées, 348 identifiées ; pertes déclarées 0 ; durée 12.83 s
 AVERTISSEMENTS :
@@ -33,55 +33,55 @@ AVERTISSEMENTS :
   - mix1248-prop-rs : 3 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0312)
   - mix248-prop-b-rs : 3 état(s) prolongé(s) sur 12 selon le journal de l'émetteur (durée × 1.0312)
 
-[0] aplats-9 — flat (démodulateur flat) c=16 px, L=9, Luma, tenue 8, 15.00 états/s
+[0] aplats-9 - flat (démodulateur flat) c=16 px, L=9, Luma, tenue 8, 15.00 états/s
     images 19 ; observations 19 ; tours 1 ; états affichés 9 / vus 9 / propres 0 (0.0 %) ; rangées propres 97.0 %
     durée 0.622 s (nominale 0.600 s, observée 0.633 s) ; journal émetteur × 1.0370
     étalonnage : {"kind":"flat","levels":[{"code":0,"frames":2,"level":0,"mean":7.386373778669888,"noise_std":3.9678559637441926,"std_total":4.461544801002483,"temporal_std_of_bin_means":0.193148163253702,"uniformity_min_over_max":0.3030403351840196},{"code":99,"frames":2,"level":1,"mean":88.48369698200052,"noise_std":4.489422757163444,"std_total":10.425999461512784,"temporal_std_of_bin_means":0.3509725214846714,"uniformity_min_over_max":0.6136557047897471},{"code":137,"frames":2,"level":2,"mean":124.54308876722999,"noise_std":3.603928086615219,"std_total":8.586136753293376,"temporal_std_of_bin_means":0.18562123802420302,"uniformity_min_over_max":0.7414639495700948},{"code":165,"frames":2,"level":3,"mean":145.71317194156367,"noise_std":3.3179537263877923,"std_total":7.716462501588792,"temporal_std_of_bin_means":0.1450126401975597,"uniformity_min_over_max":0.7949345609849332},{"code":188,"frames":2,"level":4,"mean":160.81213225284634,"noise_std":3.254441513656675,"std_total":7.540472778607844,"temporal_std_of_bin_means":0.16376438031258428,"uniformity_min_over_max":0.8205298738309265},{"code":207,"frames":3,"level":5,"mean":172.6108287759218,"noise_std":3.051611511189881,"std_total":6.829993266861474,"temporal_std_of_bin_means":0.2492654362609088,"uniformity_min_over_max":0.8468069454504142},{"code":225,"frames":2,"level":6,"mean":183.1322580531353,"noise_std":3.15197939266379,"std_total":6.707934756946941,"temporal_std_of_bin_means":0.2000253574569501,"uniformity_min_over_max":0.8677247265951576},{"code":240,"frames":2,"level":7,"mean":191.53612275518174,"noise_std":2.8868641908660884,"std_total":6.439821629503989,"temporal_std_of_bin_means":0.18635538884571506,"uniformity_min_over_max":0.8776342909401603},{"code":255,"frames":2,"level":8,"mean":199.18007329837025,"noise_std":2.7506172729992557,"std_total":6.257930562186172,"temporal_std_of_bin_means":0.15406613649640816,"uniformity_min_over_max":0.8869686577975363}]}
     niveaux discernables (3σ) : 9.6
 
-[1] bin-c1 — binary (démodulateur binary) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
+[1] bin-c1 - binary (démodulateur binary) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 97.1 %
     durée 0.417 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0417
     SER 3.038e-1 ; BER 3.038e-1 ; I = 0.154 bit/symbole (plug-in 0.154) ; niveaux discernables 1.2 ; recalage score 0.46, décalage 4.21 px
     brut_affiche 8075.0 Kio/s ; brut_recu_correct 5255.7 Kio/s ; information 1163.4 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 6
 
-[2] bin-c2 — binary (démodulateur binary) c=2 px, L=2, Luma, tenue 8, 15.00 états/s
+[2] bin-c2 - binary (démodulateur binary) c=2 px, L=2, Luma, tenue 8, 15.00 états/s
     images 13 ; observations 13 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 97.3 %
     durée 0.411 s (nominale 0.400 s, observée 0.433 s) ; journal émetteur × 1.0278
     SER 9.113e-2 ; BER 9.113e-2 ; I = 0.665 bit/symbole (plug-in 0.665) ; niveaux discernables 1.5 ; recalage score 0.79, décalage 4.16 px
     brut_affiche 2018.7 Kio/s ; brut_recu_correct 1739.2 Kio/s ; information 1271.7 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 7
 
-[3] bin-c4 — binary (démodulateur binary) c=4 px, L=2, Luma, tenue 8, 15.00 états/s
+[3] bin-c4 - binary (démodulateur binary) c=4 px, L=2, Luma, tenue 8, 15.00 états/s
     images 15 ; observations 15 ; tours 2 ; états affichés 8 / vus 8 / propres 2 (25.0 %) ; rangées propres 97.9 %
     durée 0.559 s (nominale 0.533 s, observée 0.533 s) ; journal émetteur × 1.0486
     SER 7.547e-3 ; BER 7.547e-3 ; I = 0.985 bit/symbole (plug-in 0.985) ; niveaux discernables 2.3 ; recalage score 0.94, décalage 3.49 px
     brut_affiche 504.7 Kio/s ; brut_recu_correct 468.0 Kio/s ; information 464.1 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 8 ; doublons 7
 
-[4] pam4-c2 — pam (démodulateur pam) c=2 px, L=4, Luma, tenue 8, 15.00 états/s
+[4] pam4-c2 - pam (démodulateur pam) c=2 px, L=4, Luma, tenue 8, 15.00 états/s
     images 20 ; observations 20 ; tours 2 ; états affichés 12 / vus 12 / propres 5 (41.7 %) ; rangées propres 98.3 %
     durée 0.828 s (nominale 0.800 s, observée 0.800 s) ; journal émetteur × 1.0347
     SER 4.749e-1 ; BER 2.863e-1 ; I = 0.523 bit/symbole (plug-in 0.523) ; niveaux discernables 1.5 ; recalage score 0.72, décalage 4.15 px
     brut_affiche 4037.5 Kio/s ; brut_recu_correct 2743.3 Kio/s ; information 1001.9 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 12 ; doublons 8
 
-[5] pam4-c4 — pam (démodulateur pam) c=4 px, L=4, Luma, tenue 8, 15.00 états/s
+[5] pam4-c4 - pam (démodulateur pam) c=4 px, L=4, Luma, tenue 8, 15.00 états/s
     images 13 ; observations 13 ; tours 2 ; états affichés 7 / vus 7 / propres 6 (85.7 %) ; rangées propres 99.4 %
     durée 0.489 s (nominale 0.467 s, observée 0.467 s) ; journal émetteur × 1.0486
     SER 1.758e-1 ; BER 9.129e-2 ; I = 1.426 bit/symbole (plug-in 1.426) ; niveaux discernables 2.7 ; recalage score 0.92, décalage 3.59 px
     brut_affiche 1009.5 Kio/s ; brut_recu_correct 868.1 Kio/s ; information 682.9 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 7 ; doublons 6
 
-[6] pam8-c4 — pam (démodulateur pam) c=4 px, L=8, Luma, tenue 8, 15.00 états/s
+[6] pam8-c4 - pam (démodulateur pam) c=4 px, L=8, Luma, tenue 8, 15.00 états/s
     images 10 ; observations 10 ; tours 1 ; états affichés 6 / vus 6 / propres 5 (83.3 %) ; rangées propres 99.5 %
     durée 0.394 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 0.9853
     SER 3.444e-1 ; BER 1.384e-1 ; I = 1.774 bit/symbole (plug-in 1.774) ; niveaux discernables 3.1 ; recalage score 0.93, décalage 3.69 px
     brut_affiche 1514.2 Kio/s ; brut_recu_correct 1321.3 Kio/s ; information 904.4 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 4
 
-[7] p0-c2 — haar_p0 (démodulateur haar_p0) c=2 px, L=8, Luma, tenue 8, 15.00 états/s
+[7] p0-c2 - haar_p0 (démodulateur haar_p0) c=2 px, L=8, Luma, tenue 8, 15.00 états/s
     images 11 ; observations 11 ; tours 1 ; états affichés 6 / vus 6 / propres 3 (50.0 %) ; rangées propres 99.5 %
     durée 0.421 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0521
     SER 2.179e-1 ; BER 2.179e-1 ; I = 0.365 bit/symbole (plug-in 0.365) ; niveaux discernables 2.3 ; recalage score 0.89, décalage 3.73 px
@@ -90,7 +90,7 @@ AVERTISSEMENTS :
     brut_affiche 2018.9 Kio/s ; brut_recu_correct 1480.9 Kio/s ; information 693.4 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 5
 
-[8] p1d2-c1 — haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
+[8] p1d2-c1 - haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
     images 10 ; observations 10 ; tours 1 ; états affichés 6 / vus 6 / propres 5 (83.3 %) ; rangées propres 99.5 %
     durée 0.408 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0208
     SER 4.275e-1 ; BER 4.275e-1 ; I = 0.079 bit/symbole (plug-in 0.079) ; niveaux discernables 2.7 ; recalage score 0.76, décalage 3.88 px
@@ -100,7 +100,7 @@ AVERTISSEMENTS :
     brut_affiche 8075.7 Kio/s ; brut_recu_correct 4497.1 Kio/s ; information 623.2 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 4
 
-[9] p1d2-c1-forts — haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
+[9] p1d2-c1-forts - haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
     images 11 ; observations 11 ; tours 1 ; états affichés 6 / vus 6 / propres 6 (100.0 %) ; rangées propres 99.7 %
     durée 0.413 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0312
     SER 3.941e-1 ; BER 3.941e-1 ; I = 0.112 bit/symbole (plug-in 0.112) ; niveaux discernables 3.0 ; recalage score 0.84, décalage 3.76 px
@@ -110,7 +110,7 @@ AVERTISSEMENTS :
     brut_affiche 8075.7 Kio/s ; brut_recu_correct 4729.2 Kio/s ; information 870.5 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 5
 
-[10] p1d2-c2 — haar_p1 (démodulateur haar_p1) c=2 px, L=8, Luma, tenue 8, 15.00 états/s
+[10] p1d2-c2 - haar_p1 (démodulateur haar_p1) c=2 px, L=8, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 4 (66.7 %) ; rangées propres 99.5 %
     durée 0.417 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0417
     SER 3.635e-1 ; BER 3.635e-1 ; I = 0.151 bit/symbole (plug-in 0.151) ; niveaux discernables 3.9 ; recalage score 0.81, décalage 3.36 px
@@ -120,7 +120,7 @@ AVERTISSEMENTS :
     brut_affiche 2018.6 Kio/s ; brut_recu_correct 1223.7 Kio/s ; information 290.6 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 6
 
-[11] p1d3-c1 — haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
+[11] p1d3-c1 - haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
     images 11 ; observations 11 ; tours 1 ; états affichés 6 / vus 6 / propres 3 (50.0 %) ; rangées propres 98.8 %
     durée 0.413 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0312
     SER 4.654e-1 ; BER 4.654e-1 ; I = 0.036 bit/symbole (plug-in 0.036) ; niveaux discernables 4.4 ; recalage score 0.68, décalage 3.30 px
@@ -131,7 +131,7 @@ AVERTISSEMENTS :
     brut_affiche 8074.2 Kio/s ; brut_recu_correct 4114.5 Kio/s ; information 277.6 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 5
 
-[12] p1d3-c1-fins — haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
+[12] p1d3-c1-fins - haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
     images 10 ; observations 10 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 95.2 %
     durée 0.417 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0417
     SER 4.430e-1 ; BER 4.430e-1 ; I = 0.052 bit/symbole (plug-in 0.052) ; niveaux discernables 4.9 ; recalage score 0.78, décalage 3.02 px
@@ -142,7 +142,7 @@ AVERTISSEMENTS :
     brut_affiche 8074.2 Kio/s ; brut_recu_correct 4058.5 Kio/s ; information 382.5 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 4
 
-[13] mix248-prop — binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
+[13] mix248-prop - binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
     images 11 ; observations 11 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 95.3 %
     durée 0.417 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0417
     SER 3.082e-1 ; BER 3.082e-1 ; I = 0.323 bit/symbole (plug-in 0.323) ; niveaux discernables 3.3 ; recalage score 0.61, décalage 3.12 px
@@ -152,7 +152,7 @@ AVERTISSEMENTS :
     brut_affiche 807.5 Kio/s ; brut_recu_correct 502.9 Kio/s ; information 235.3 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 5
 
-[14] mix1248-prop — binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
+[14] mix1248-prop - binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 95.1 %
     durée 0.408 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0208
     SER 4.230e-1 ; BER 4.230e-1 ; I = 0.111 bit/symbole (plug-in 0.111) ; niveaux discernables 3.6 ; recalage score 0.64, décalage 3.02 px
@@ -163,7 +163,7 @@ AVERTISSEMENTS :
     brut_affiche 2484.0 Kio/s ; brut_recu_correct 1333.7 Kio/s ; information 256.0 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 6 ; doublons 6
 
-[15] bin-c2-rs — binary (démodulateur binary) c=2 px, L=2, Luma, tenue 8, 15.00 états/s
+[15] bin-c2-rs - binary (démodulateur binary) c=2 px, L=2, Luma, tenue 8, 15.00 états/s
     images 9 ; observations 9 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 91.6 %
     durée 0.413 s (nominale 0.400 s, observée 0.433 s) ; journal émetteur × 1.0312
     SER 8.473e-2 ; BER 8.473e-2 ; I = 0.683 bit/symbole (plug-in 0.683) ; niveaux discernables 1.6 ; recalage score 0.81, décalage 4.20 px
@@ -171,7 +171,7 @@ AVERTISSEMENTS :
     corrige 0.0 Kio/s (avec doublons 0.0) ; nouveaux 0 (0.0/s) ; doublons 0 (0.0/s) ; utile_final 0.0 Kio/s
     blocs RS(255,191) : vérifiés 0 (uniques 0 sur 3240 affichés, IC95 conservateur par états [0.000 ; 0.390] (m_eff 6.0), par blocs [0.000 ; 0.001], par grappes de Kish [0.000 ; 0.001] (6 états, n_eff 3240.0) ; distincts sur la capture 0), CRC faux 4, RS en échec 4314, effacements 344, non vus 198, FAUX POSITIFS 0
 
-[16] bin-c3-rs — binary (démodulateur binary) c=3 px, L=2, Luma, tenue 8, 15.00 états/s
+[16] bin-c3-rs - binary (démodulateur binary) c=3 px, L=2, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 95.3 %
     durée 0.417 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0417
     SER 2.761e-2 ; BER 2.761e-2 ; I = 0.911 bit/symbole (plug-in 0.911) ; niveaux discernables 1.9 ; recalage score 0.91, décalage 4.00 px
@@ -179,7 +179,7 @@ AVERTISSEMENTS :
     corrige 359.8 Kio/s (avec doublons 625.4) ; nouveaux 821 (1970.4/s) ; doublons 606 (1454.4/s) ; utile_final 359.8 Kio/s
     blocs RS(255,191) : vérifiés 1427 (uniques 821 sur 1434 affichés, IC95 conservateur par états [0.234 ; 0.855] (m_eff 6.0), par blocs [0.547 ; 0.598], par grappes de Kish [0.484 ; 0.657] (6 états, n_eff 121.7) ; distincts sur la capture 821), CRC faux 0, RS en échec 1240, effacements 145, non vus 56, FAUX POSITIFS 0
 
-[17] bin-c4-rs — binary (démodulateur binary) c=4 px, L=2, Luma, tenue 8, 15.00 états/s
+[17] bin-c4-rs - binary (démodulateur binary) c=4 px, L=2, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 96.4 %
     durée 0.413 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0312
     SER 4.042e-3 ; BER 4.042e-3 ; I = 0.995 bit/symbole (plug-in 0.995) ; niveaux discernables 2.4 ; recalage score 0.95, décalage 3.66 px
@@ -187,7 +187,7 @@ AVERTISSEMENTS :
     corrige 342.7 Kio/s (avec doublons 662.3) ; nouveaux 774 (1876.4/s) ; doublons 722 (1750.3/s) ; utile_final 342.7 Kio/s
     blocs RS(255,191) : vérifiés 1496 (uniques 774 sur 810 affichés, IC95 conservateur par états [0.558 ; 0.997] (m_eff 6.0), par blocs [0.939 ; 0.968], par grappes de Kish [0.928 ; 0.973] (6 états, n_eff 331.7) ; distincts sur la capture 774), CRC faux 1, RS en échec 24, effacements 83, non vus 16, FAUX POSITIFS 0
 
-[18] bin-c8-rs — binary (démodulateur binary) c=8 px, L=2, Luma, tenue 8, 15.00 états/s
+[18] bin-c8-rs - binary (démodulateur binary) c=8 px, L=2, Luma, tenue 8, 15.00 états/s
     images 9 ; observations 9 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 96.1 %
     durée 0.413 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0312
     SER 0.000e0 ; BER 0.000e0 ; I = 1.000 bit/symbole (plug-in 1.000) ; niveaux discernables 4.2 ; recalage score 1.00, décalage 3.10 px
@@ -195,7 +195,7 @@ AVERTISSEMENTS :
     corrige 82.3 Kio/s (avec doublons 121.7) ; nouveaux 186 (450.9/s) ; doublons 89 (215.8/s) ; utile_final 82.3 Kio/s
     blocs RS(255,191) : vérifiés 275 (uniques 186 sur 198 affichés, IC95 conservateur par états [0.541 ; 0.995] (m_eff 6.0), par blocs [0.897 ; 0.965], par grappes de Kish [0.890 ; 0.967] (6 états, n_eff 155.0) ; distincts sur la capture 186), CRC faux 0, RS en échec 0, effacements 22, non vus 0, FAUX POSITIFS 0
 
-[19] pam4-c4-rs — pam (démodulateur pam) c=4 px, L=4, Luma, tenue 8, 15.00 états/s
+[19] pam4-c4-rs - pam (démodulateur pam) c=4 px, L=4, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 97.1 %
     durée 0.408 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0208
     SER 1.614e-1 ; BER 8.322e-2 ; I = 1.478 bit/symbole (plug-in 1.478) ; niveaux discernables 2.8 ; recalage score 0.93, décalage 3.57 px
@@ -203,7 +203,7 @@ AVERTISSEMENTS :
     corrige 0.0 Kio/s (avec doublons 0.0) ; nouveaux 0 (0.0/s) ; doublons 0 (0.0/s) ; utile_final 0.0 Kio/s
     blocs RS(255,191) : vérifiés 0 (uniques 0 sur 1620 affichés, IC95 conservateur par états [0.000 ; 0.390] (m_eff 6.0), par blocs [0.000 ; 0.002], par grappes de Kish [0.000 ; 0.002] (6 états, n_eff 1620.0) ; distincts sur la capture 0), CRC faux 1, RS en échec 3105, effacements 93, non vus 41, FAUX POSITIFS 0
 
-[20] p0-c2-rs — haar_p0 (démodulateur haar_p0) c=2 px, L=8, Luma, tenue 8, 15.00 états/s
+[20] p0-c2-rs - haar_p0 (démodulateur haar_p0) c=2 px, L=8, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 97.3 %
     durée 0.417 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0417
     SER 2.145e-1 ; BER 2.145e-1 ; I = 0.372 bit/symbole (plug-in 0.372) ; niveaux discernables 2.3 ; recalage score 0.89, décalage 3.64 px
@@ -213,7 +213,7 @@ AVERTISSEMENTS :
     corrige 292.8 Kio/s (avec doublons 556.2) ; nouveaux 668 (1603.2/s) ; doublons 601 (1442.4/s) ; utile_final 292.8 Kio/s
     blocs RS(255,191) : vérifiés 1269 (uniques 668 sur 3240 affichés, IC95 conservateur par états [0.043 ; 0.598] (m_eff 6.0), par blocs [0.193 ; 0.220], par grappes de Kish [0.193 ; 0.220] (6 états, n_eff 3240.0) ; distincts sur la capture 668), CRC faux 0, RS en échec 4944, effacements 137, non vus 130, FAUX POSITIFS 0
 
-[21] p1d2-c1-rs — haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
+[21] p1d2-c1-rs - haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
     images 9 ; observations 9 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 96.2 %
     durée 0.417 s (nominale 0.400 s, observée 0.433 s) ; journal émetteur × 1.0417
     SER 4.236e-1 ; BER 4.236e-1 ; I = 0.084 bit/symbole (plug-in 0.084) ; niveaux discernables 2.9 ; recalage score 0.76, décalage 3.60 px
@@ -224,7 +224,7 @@ AVERTISSEMENTS :
     corrige 242.4 Kio/s (avec doublons 358.1) ; nouveaux 553 (1327.2/s) ; doublons 264 (633.6/s) ; utile_final 242.4 Kio/s
     blocs RS(255,191) : vérifiés 817 (uniques 553 sur 12966 affichés, IC95 conservateur par états [0.003 ; 0.440] (m_eff 6.0), par blocs [0.039 ; 0.046], par grappes de Kish [0.039 ; 0.047] (6 états, n_eff 8527.2) ; distincts sur la capture 553), CRC faux 1, RS en échec 17554, effacements 443, non vus 634, FAUX POSITIFS 0
 
-[22] p1d2-c2-rs — haar_p1 (démodulateur haar_p1) c=2 px, L=8, Luma, tenue 8, 15.00 états/s
+[22] p1d2-c2-rs - haar_p1 (démodulateur haar_p1) c=2 px, L=8, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 96.6 %
     durée 0.408 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0208
     SER 3.524e-1 ; BER 3.524e-1 ; I = 0.163 bit/symbole (plug-in 0.163) ; niveaux discernables 4.1 ; recalage score 0.80, décalage 3.07 px
@@ -235,7 +235,7 @@ AVERTISSEMENTS :
     corrige 81.4 Kio/s (avec doublons 161.0) ; nouveaux 182 (445.7/s) ; doublons 178 (435.9/s) ; utile_final 81.4 Kio/s
     blocs RS(255,191) : vérifiés 360 (uniques 182 sur 3240 affichés, IC95 conservateur par états [0.004 ; 0.455] (m_eff 6.0), par blocs [0.049 ; 0.065], par grappes de Kish [0.049 ; 0.065] (6 états, n_eff 3240.0) ; distincts sur la capture 182), CRC faux 10, RS en échec 5687, effacements 276, non vus 147, FAUX POSITIFS 0
 
-[23] p1d3-c1-rs — haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
+[23] p1d3-c1-rs - haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
     images 13 ; observations 13 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 95.3 %
     durée 0.417 s (nominale 0.400 s, observée 0.433 s) ; journal émetteur × 1.0417
     SER 4.648e-1 ; BER 4.648e-1 ; I = 0.036 bit/symbole (plug-in 0.036) ; niveaux discernables 4.7 ; recalage score 0.67, décalage 3.04 px
@@ -247,7 +247,7 @@ AVERTISSEMENTS :
     corrige 76.7 Kio/s (avec doublons 155.6) ; nouveaux 175 (420.0/s) ; doublons 180 (432.0/s) ; utile_final 76.7 Kio/s
     blocs RS(255,191) : vérifiés 355 (uniques 175 sur 12966 affichés, IC95 conservateur par états [0.000 ; 0.407] (m_eff 6.0), par blocs [0.012 ; 0.016], par grappes de Kish [0.012 ; 0.016] (6 états, n_eff 12966.0) ; distincts sur la capture 175), CRC faux 16, RS en échec 24159, effacements 2789, non vus 774, FAUX POSITIFS 0
 
-[24] p1d3-c1-fins-rs — haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
+[24] p1d3-c1-fins-rs - haar_p1 (démodulateur haar_p1) c=1 px, L=8, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 97.0 %
     durée 0.413 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0312
     SER 4.452e-1 ; BER 4.452e-1 ; I = 0.052 bit/symbole (plug-in 0.052) ; niveaux discernables 5.0 ; recalage score 0.80, décalage 2.86 px
@@ -259,7 +259,7 @@ AVERTISSEMENTS :
     corrige 0.0 Kio/s (avec doublons 0.0) ; nouveaux 0 (0.0/s) ; doublons 0 (0.0/s) ; utile_final 0.0 Kio/s
     blocs RS(255,191) : vérifiés 0 (uniques 0 sur 12966 affichés, IC95 conservateur par états [0.000 ; 0.390] (m_eff 6.0), par blocs [0.000 ; 0.000], par grappes de Kish [0.000 ; 0.000] (6 états, n_eff 12966.0) ; distincts sur la capture 0), CRC faux 3, RS en échec 24441, effacements 952, non vus 536, FAUX POSITIFS 0
 
-[25] mix248-prop-rs — binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
+[25] mix248-prop-rs - binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
     images 13 ; observations 13 ; tours 1 ; états affichés 6 / vus 6 / propres 0 (0.0 %) ; rangées propres 96.0 %
     durée 0.429 s (nominale 0.400 s, observée 0.433 s) ; journal émetteur × 1.0729
     SER 3.073e-1 ; BER 3.073e-1 ; I = 0.331 bit/symbole (plug-in 0.331) ; niveaux discernables 3.4 ; recalage score 0.61, décalage 2.89 px
@@ -270,7 +270,7 @@ AVERTISSEMENTS :
     corrige 30.6 Kio/s (avec doublons 64.7) ; nouveaux 72 (167.8/s) ; doublons 80 (186.4/s) ; utile_final 30.6 Kio/s
     blocs RS(255,191) : vérifiés 152 (uniques 72 sur 1290 affichés, IC95 conservateur par états [0.004 ; 0.454] (m_eff 6.0), par blocs [0.045 ; 0.070], par grappes de Kish [0.045 ; 0.070] (6 états, n_eff 1290.0) ; distincts sur la capture 72), CRC faux 3, RS en échec 2333, effacements 276, non vus 31, FAUX POSITIFS 0
 
-[26] mix248-equi-rs — binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
+[26] mix248-equi-rs - binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 5 (83.3 %) ; rangées propres 99.3 %
     durée 0.417 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0417
     SER 1.836e-1 ; BER 1.836e-1 ; I = 0.626 bit/symbole (plug-in 0.626) ; niveaux discernables 3.1 ; recalage score 0.57, décalage 3.09 px
@@ -281,7 +281,7 @@ AVERTISSEMENTS :
     corrige 65.3 Kio/s (avec doublons 129.3) ; nouveaux 149 (357.6/s) ; doublons 146 (350.4/s) ; utile_final 65.3 Kio/s
     blocs RS(255,191) : vérifiés 295 (uniques 149 sur 450 affichés, IC95 conservateur par états [0.096 ; 0.698] (m_eff 6.0), par blocs [0.289 ; 0.376], par grappes de Kish [0.289 ; 0.376] (6 états, n_eff 450.0) ; distincts sur la capture 149), CRC faux 0, RS en échec 591, effacements 14, non vus 0, FAUX POSITIFS 0
 
-[27] mix1248-prop-rs — binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
+[27] mix1248-prop-rs - binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
     images 9 ; observations 9 ; tours 1 ; états affichés 6 / vus 6 / propres 5 (83.3 %) ; rangées propres 99.2 %
     durée 0.413 s (nominale 0.400 s, observée 0.433 s) ; journal émetteur × 1.0312
     SER 4.279e-1 ; BER 4.279e-1 ; I = 0.095 bit/symbole (plug-in 0.095) ; niveaux discernables 3.4 ; recalage score 0.63, décalage 2.90 px
@@ -293,7 +293,7 @@ AVERTISSEMENTS :
     corrige 26.6 Kio/s (avec doublons 39.8) ; nouveaux 60 (145.5/s) ; doublons 30 (72.7/s) ; utile_final 26.6 Kio/s
     blocs RS(255,191) : vérifiés 90 (uniques 60 sur 3978 affichés, IC95 conservateur par états [0.000 ; 0.408] (m_eff 6.0), par blocs [0.012 ; 0.019], par grappes de Kish [0.012 ; 0.019] (6 états, n_eff 3978.0) ; distincts sur la capture 60), CRC faux 11, RS en échec 5799, effacements 59, non vus 8, FAUX POSITIFS 0
 
-[28] mix248-prop-b-rs — binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
+[28] mix248-prop-b-rs - binary_mix (démodulateur binary_mix) c=1 px, L=2, Luma, tenue 8, 15.00 états/s
     images 12 ; observations 12 ; tours 1 ; états affichés 6 / vus 6 / propres 1 (16.7 %) ; rangées propres 98.8 %
     durée 0.413 s (nominale 0.400 s, observée 0.400 s) ; journal émetteur × 1.0312
     SER 2.595e-1 ; BER 2.595e-1 ; I = 0.323 bit/symbole (plug-in 0.323) ; niveaux discernables 2.6 ; recalage score 0.62, décalage 3.11 px

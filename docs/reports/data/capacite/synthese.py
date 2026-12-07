@@ -110,7 +110,7 @@ def main():
                                                              float(r["min_zone"]))
           for r in lire(d / "capacite_m.csv")}
     P("")
-    P("Capacité par cellule (modèle, état de F-r3) — bits :")
+    P("Capacité par cellule (modèle, état de F-r3) - bits :")
     for scen in ("sans", "lineaire", "lineaire_sans_nl", "lineaire_cellule", "genie_lin",
                  "genie_motif", "genie_motif_cellule", "plancher"):
         P(f"  {scen:19s} M=2 {cm[('etat_F-r3', scen, 2)][0]:.3f}  M=4 "

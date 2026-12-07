@@ -1,4 +1,4 @@
-# T09 — 100 Gio logique de bout en bout
+# T09 - 100 Gio logique de bout en bout
 
 > Exécuté le 2026-12-03 (4 h 13 à 10 h 52) sur le serveur de calcul `ai1` (Debian, 8 cœurs), sur une
 > copie de l'arbre du commit `9911f49` (`VORQALUX_GIT_COMMIT=9911f49`, relu dans la trace). Journal
@@ -49,12 +49,12 @@ Le débit est celui de la simulation logique sur la machine de développement (�
 |---|---|---|---|
 | Arbre | `0c84491` | `47920f8` | `9911f49` |
 | Statut | PASS | **arrêtée** à 12 % après 8 h | PASS |
-| Slots de B | 13 463 711 296 | — | 13 463 708 864 |
-| Symboles uniques / doublons | 420 689 414 / 172 475 069 | — | 420 749 703 / 92 415 534 |
-| Échecs FEC | 1 837 | — | 1 623 |
-| Transport logique | 16 130,4 s | — | 23 365,8 s |
+| Slots de B | 13 463 711 296 | - | 13 463 708 864 |
+| Symboles uniques / doublons | 420 689 414 / 172 475 069 | - | 420 749 703 / 92 415 534 |
+| Échecs FEC | 1 837 | - | 1 623 |
+| Transport logique | 16 130,4 s | - | 23 365,8 s |
 | Débit de la simulation | 6,3 Mio/s | ≈ 22 000 paquets valides/s | 4,4 Mio/s |
-| Pic de RSS | 54,6 Mio | — | 60,9 Mio |
+| Pic de RSS | 54,6 Mio | - | 60,9 Mio |
 
 - **Deuxième exécution : régression de passage à l'échelle.** Depuis `47920f8`, la boucle de
   `vorqalux logical` appelait `Receiver::snapshot()` tous les 16 slots, et l'instantané

@@ -1,4 +1,4 @@
-# VORQALUX Optical Lab — modulations Haar P0 / P1, décodeur, multirésolution, comparaison équitable
+# VORQALUX Optical Lab : modulations Haar P0 / P1, décodeur, multirésolution, comparaison équitable
 
 Ce document décrit les modulations Haar branchées dans le labo (`haar_p0`, `haar_p1`), leur
 décodeur, les métriques par étage, l'outil de rejeu multirésolution, les règles d'équité de la
@@ -42,10 +42,10 @@ Code : `lab/crates/vq-lab-core/src/haar.rs` (modulations et décodeur), `mixed.r
 | `pam` | log2 L bits par cellule et canal | 1 | PAM-L en code de Gray |
 | `haar_p0` | 1 bit par cellule : B + H, V, D par macro-cellule 2 × 2 | 2 | P0 (DOSSIER §4.2) transposé, densité = `cell_px` |
 | `haar_p1` | 1 bit par cellule : pyramide de profondeur `D` | `2^D` | P1 récursif ; `D = 2` par défaut = P1-Turbo (§4.5) |
-| `haar_p0_s0`, `haar_p1_s0` … `haar_p1_s3` | décodeurs seulement | — | même modulation décodée jusqu'à l'étage K (§3.4) |
+| `haar_p0_s0`, `haar_p1_s0` … `haar_p1_s3` | décodeurs seulement | - | même modulation décodée jusqu'à l'étage K (§3.4) |
 | `binary_mix` | 1 bit par cellule de sa classe : binaire à cellules de 2 à 5 tailles entrelacées | plus grande cellule | témoin multirésolution NON ondelette (§1.5) |
-| `binary_mix_s0` … `binary_mix_s3` | décodeurs seulement | — | même modulation, seules les `K + 1` classes les plus grossières décodées |
-| `binary_mix_dd` | décodeur seulement | — | même modulation, seuil de chaque classe adapté aux données (pendant de `binary_dd`, §6.1 « Seuil ») |
+| `binary_mix_s0` … `binary_mix_s3` | décodeurs seulement | - | même modulation, seules les `K + 1` classes les plus grossières décodées |
+| `binary_mix_dd` | décodeur seulement | - | même modulation, seuil de chaque classe adapté aux données (pendant de `binary_dd`, §6.1 « Seuil ») |
 
 Toutes sont enregistrées par `ModulationRegistry::default()` (donc disponibles pour l'émetteur,
 `simulate` et `analyze`). Le front-end (marqueurs, en-têtes, règles temporelles, recalage fin,
@@ -61,7 +61,7 @@ toutes les métriques sont **exactement** ceux du binaire et du PAM.
 - `depth` : `haar_p0` impose 1 ; `haar_p1` accepte 1 à 4 (défaut 2).
 - `b_levels` : luminances **linéaires** de B pour les bits 0 et 1 (défaut 0,30 / 0,70).
 - `amplitudes` : amplitude linéaire de chaque étage, du plus grossier au plus fin (défauts
-  0,055 ; 0,025 ; 0,0125 ; 0,006 — les deux premiers sont ceux de P0 et P1-Turbo).
+  0,055 ; 0,025 ; 0,0125 ; 0,006 : les deux premiers sont ceux de P0 et P1-Turbo).
 - Contrainte vérifiée : `b0 − 3 Σa ≥ 0` et `b1 + 3 Σa ≤ 1` (aucun écrêtage, quelle que soit la
   combinaison de bits).
 - Résolution 8 bits vérifiée au contrôle de campagne (`HaarParams::check_quantization`) :
@@ -263,8 +263,8 @@ survivent ? Le labo rejoue le **même** jeu de captures à résolution réduite 
    (courbe estimée sur les rampes photométriques de la capture elle-même : chaque plage grise de
    code émis `e` vue au code caméra `c` donne le point `(c, linéaire(e))`, écran sRGB supposé),
    `codes` (aucune : comportement d'avant la relecture). Un capteur intègre des photons : intégrer
-   des codes gamma ne conserve pas la luminance moyenne — propriété même que Haar exploite en
-   multirésolution — et biaise différemment chaque modulation (test
+   des codes gamma ne conserve pas la luminance moyenne, propriété même que Haar exploite en
+   multirésolution, et biaise différemment chaque modulation (test
    `linear_light_integration_preserves_mean_luminance` : un damier noir/blanc réduit de moitié
    donne le code 188 en lumière linéaire, 127,5 en codes) ;
 1. intégration surfacique exacte sur l'empreinte du pixel réduit (facteur non entier admis :
@@ -396,13 +396,13 @@ qu'un simple multiplexage spatial de cellules binaires de tailles différentes ?
 
   | Écran | Émission | 8 px (B) | 4 px (E1) | 2 px (E2) | 1 px |
   |---|---|---|---|---|---|
-  | A | `p1d2-c2-rs` (P1, plage unique) | 68 900, 33, 2,3 % | 206 700, 101, 0,3 % | 826 800, 404, 0,3 % | — |
-  | A | `mix248-prop-rs`, `mix248-prop-b-rs` | 27 558, 13, 3,8 % | 82 684, 40, 1,3 % | 330 736, 162, 0,1 % | — |
-  | A | `mix248-equi-rs` | 52 498, 25, 2,9 % | 52 504, 25, 2,9 % | 52 416, 25, 2,7 % | — |
+  | A | `p1d2-c2-rs` (P1, plage unique) | 68 900, 33, 2,3 % | 206 700, 101, 0,3 % | 826 800, 404, 0,3 % | - |
+  | A | `mix248-prop-rs`, `mix248-prop-b-rs` | 27 558, 13, 3,8 % | 82 684, 40, 1,3 % | 330 736, 162, 0,1 % | - |
+  | A | `mix248-equi-rs` | 52 498, 25, 2,9 % | 52 504, 25, 2,9 % | 52 416, 25, 2,7 % | - |
   | A | `mix1248-prop-rs` | 21 200, 10, 3,8 % | 63 608, 31, 0,6 % | 254 432, 124, 0,6 % | 1 017 344, 498, 0,1 % |
-  | B | `p1d2-c2-rs` (P1, plage unique) | 23 272, 11, 3,6 % | 69 816, 33, 3,6 % | 279 264, 136, 0,7 % | — |
-  | B | `mix248-prop-rs`, `mix248-prop-b-rs` | 9 308, 4, **12,3 %** | 27 924, 13, 5,0 % | 111 728, 54, 1,4 % | — |
-  | B | `mix248-equi-rs` | 17 732, 8, 8,0 % | 17 740, 8, 8,0 % | 17 680, 8, 7,7 % | — |
+  | B | `p1d2-c2-rs` (P1, plage unique) | 23 272, 11, 3,6 % | 69 816, 33, 3,6 % | 279 264, 136, 0,7 % | - |
+  | B | `mix248-prop-rs`, `mix248-prop-b-rs` | 9 308, 4, **12,3 %** | 27 924, 13, 5,0 % | 111 728, 54, 1,4 % | - |
+  | B | `mix248-equi-rs` | 17 732, 8, 8,0 % | 17 740, 8, 8,0 % | 17 680, 8, 7,7 % | - |
   | B | `mix1248-prop-rs` | 7 161, 3, **14,5 %** | 21 484, 10, 5,0 % | 85 920, 42, 0,3 % | 343 680, 168, 0,3 % |
 
   Sur A, l'asymétrie est faible (≤ 3,8 % pour le témoin, 2,3 % pour B de P1). **Sur B, elle
@@ -423,17 +423,17 @@ qu'un simple multiplexage spatial de cellules binaires de tailles différentes ?
 
   | Capteur | Décodeur | ± 0,5 px | ± 1 px | centre | `bin-c4` |
   |---|---|---|---|---|---|
-  | 2560 × 1440 | référence (centroïdes des pilotes) | 0,110 / 0,468 / 0,959 | 0,134 / 0,436 / 0,869 | 0,043 / 0,655 / 0,960 | 0,017 / — / 0,977 |
-  | 2560 × 1440 | seuil adapté (`binary_mix_dd`, `binary_dd`) | 0,027 / 0,468 / 0,959 | 0,057 / 0,435 / 0,869 | 0,027 / 0,655 / 0,960 | 0,021 / — / 0,977 |
-  | 3840 × 2160 | référence | 0,001 / 0,660 / 0,999 | 0,039 / 0,550 / 0,999 | 0 / 0,842 / 1,000 | 0 / — / 1,000 |
-  | 3840 × 2160 | seuil adapté | 0 / 0,660 / 0,999 | 3·10⁻⁴ / 0,550 / 0,999 | 0 / 0,842 / 1,000 | 0 / — / 1,000 |
+  | 2560 × 1440 | référence (centroïdes des pilotes) | 0,110 / 0,468 / 0,959 | 0,134 / 0,436 / 0,869 | 0,043 / 0,655 / 0,960 | 0,017 / - / 0,977 |
+  | 2560 × 1440 | seuil adapté (`binary_mix_dd`, `binary_dd`) | 0,027 / 0,468 / 0,959 | 0,057 / 0,435 / 0,869 | 0,027 / 0,655 / 0,960 | 0,021 / - / 0,977 |
+  | 3840 × 2160 | référence | 0,001 / 0,660 / 0,999 | 0,039 / 0,550 / 0,999 | 0 / 0,842 / 1,000 | 0 / - / 1,000 |
+  | 3840 × 2160 | seuil adapté | 0 / 0,660 / 0,999 | 3·10⁻⁴ / 0,550 / 0,999 | 0 / 0,842 / 1,000 | 0 / - / 1,000 |
 
   Lecture : l'échantillonnage hors centre **réduit le contraste** (gain 0,468 à ± 0,5 px contre
   0,655 au centre à ÷1,5, − 29 %) ; à ± 0,5 px (géométrie des campagnes) il ne coûte **pas
   d'information** (I 0,959 contre 0,960) et, à seuil adapté, pas d'erreurs (SER 0,027 dans les
   deux cas) ; à ± 1 px il coûte aussi de l'information (I 0,869). L'excès d'erreurs du décodeur
   de référence vient donc du **seuil aux centroïdes des pilotes de 8 px, aggravé par le contraste
-  réduit de l'échantillonnage** — et non du seul seuil comme l'écrivait la première version du
+  réduit de l'échantillonnage**, et non du seul seuil comme l'écrivait la première version du
   §8.7. Limite de l'essai : les voisines des cellules de 4 px diffèrent d'une géométrie à l'autre
   (2 / 8 px, 1 / 2 px en grille de 2 px, 8 px), l'effet n'est pas isolé parfaitement. Le
   décodeur de référence n'est pas changé (règle figée) ; une lecture au centre exigerait un
@@ -455,7 +455,7 @@ listées de la plus petite cellule à la plus grande) :
 | | | `mix248-equi`, `mix248-equi-rs` | 0,047619 / 0,190476 / 0,761905 | « équi-débit » : chaque classe porte le même nombre de bits (surface ∝ aire de la cellule) ; brut 14,3 % de P1 (`mix248-equi` non codée retirée par l'amendement 2) |
 | `p1d2-c2-rs` (amendement 2) | 8 / 4 / 2 | `mix248-prop-b-rs` | 0,3 / 0,3 / 0,4 | proportionnelle, **excursion de B** (codes 149 / 218) ; paire et verdict à part |
 | `p1d3-c1`, `p1d3-c1-rs`, `p1d3-c1-fins`, `p1d3-c1-fins-rs` | 8 / 4 / 2 / 1 | `mix1248-prop`, `mix1248-prop-rs` | 0,2307692 ×3 / 0,3076924 | proportionnelle (1 : 3 : 12 : 48 ⇒ 64 : 48 : 48 : 48) ; brut 30,8 % de P1 |
-| `p1d2-c1(-rs)`, `p1d2-c1-forts`, `p0-c2(-rs)` | 4 / 2 / 1 et 4 / 2 | aucun (budget de la séance) | — | comparés seulement dans l'ensemble de Pareto global |
+| `p1d2-c1(-rs)`, `p1d2-c1-forts`, `p0-c2(-rs)` | 4 / 2 / 1 et 4 / 2 | aucun (budget de la séance) | - | comparés seulement dans l'ensemble de Pareto global |
 
 Les binaires simples codés de la campagne (`bin-c2-rs`, `bin-c3-rs`, `bin-c4-rs`, `bin-c8-rs`)
 sont des témoins à une seule classe (part 1) et font partie de l'ensemble comparé, comme le PAM et
@@ -488,10 +488,10 @@ durée`). *Remplacé par l'intervalle par grappes d'états de l'amendement 1 (le
 
 **Sources de `u(r)`** :
 
-- en séance : captures **directes** de la même émission, sans bouger le téléphone — A-d1 (÷1),
+- en séance : captures **directes** de la même émission, sans bouger le téléphone ; A-d1 (÷1),
   A-d5 (÷1,5), A-d3 (÷2), A-d6 (÷3), A-d7 (÷4, si `PROBE` annonce 960 × 540). Une taille non
   annoncée est remplacée par le rejeu réduit (§5) : ÷1,5 de A-d1 pour ÷1,5, ÷1,5 de A-d3 pour ÷3,
-  ÷2 de A-d3 pour ÷4 — **aucun de ces rejeux n'est validé sur `utile_final`** (§5 exige ± 10 % sur
+  ÷2 de A-d3 pour ÷4 ; **aucun de ces rejeux n'est validé sur `utile_final`** (§5 exige ± 10 % sur
   l'information ET sur `utile_final` ; §8.3 : ÷1,5 ne l'est que sur l'information, en partant de
   2560 × 1440, et le rejeu 4K ÷1,5 donne un `utile_final` faux) : colonnes publiées et marquées
   « NON VALIDÉ », **exclues du verdict** *(correction du 2026-12-03 : la version d'origine
@@ -515,7 +515,7 @@ dominations, verdicts de chaque paire appariée ; nature SIMULATION / mesure phy
 point dans `run.json`, « MIXTE » si elles diffèrent). Tests : `python -I -X utf8
 lab/tools/seance1/test_multirecepteurs.py` (données synthétiques).
 
-**Amendement 1 (2026-12-03) — intervalle par grappes d'états.** Rédigé après une relecture
+**Amendement 1 (2026-12-03) : intervalle par grappes d'états.** Rédigé après une relecture
 adverse, **après** les résultats SIMULÉS de la première version du §8.7 et **avant** toute capture
 physique ; il remplace l'intervalle du critère pour toutes les paires. Défaut corrigé : l'intervalle
 de Wilson par blocs suppose des blocs indépendants ; or les blocs d'un même état partagent l'image,
@@ -543,22 +543,22 @@ blocs [172 ; 198] Kio/s, Wilson sur les états ≈ [70 ; 300]).
   information ; l'outil publie le nombre d'états de chaque point et exclut du verdict une
   résolution dont l'analyse n'a pas les colonnes par grappes (analyse antérieure).
 
-**Amendement 2 (2026-12-03) — paire à excursion appariée.** Rédigé avant toute simulation ou
+**Amendement 2 (2026-12-03) : paire à excursion appariée.** Rédigé avant toute simulation ou
 capture de la condition ajoutée. La règle d'origine donne au témoin ± 0,5 d'excursion contre ± 0,2
 pour la couche B de `p1d2-c2` (point 2 ci-dessus) ; la relecture a montré que le seul avantage du
 témoin en simulation (÷3) en dépend. Ajout aux campagnes `modulations_ecran*` (directes et
 inverses) de **`mix248-prop-b-rs`** : `mix248-prop-rs` (mêmes tailles 2 / 4 / 8 px, mêmes parts
 « prop », même code) avec `level_range` `[149, 218]`, codes sRGB des luminances linéaires 0,3005
-et 0,7011 — les niveaux de B de P1 (0,30 / 0,70) ; ses pilotes binaires ont les mêmes deux
+et 0,7011 : les niveaux de B de P1 (0,30 / 0,70) ; ses pilotes binaires ont les mêmes deux
 niveaux. Paire : `p1d2-c2-rs` contre `mix248-prop-b-rs` seul, même critère (amendement 1
 compris), verdict publié à part sous le titre « excursion appariée ». Les deux paires de
 `p1d2-c2-rs` encadrent l'excursion **totale** de P1 (± 0,28) : témoin à ± 0,5 (plus) et à ± 0,2
 (moins). Place prise dans le budget (tour ≤ 13 s, rafale 4K ≤ 3 Gio) : `mix248-equi` **non
-codée** est retirée — SER, information et gain des classes de 2, 4 et 8 px sont déjà mesurés par
+codée** est retirée : SER, information et gain des classes de 2, 4 et 8 px sont déjà mesurés par
 `mix248-prop` non codée dans la même rafale (seule la répartition des surfaces diffère), et
 `mix248-equi-rs` reste pour le verdict.
 
-**Amendement 3 (2026-12-03) — intervalle conservateur par états, puissance, campagne dédiée.**
+**Amendement 3 (2026-12-03) : intervalle conservateur par états, puissance, campagne dédiée.**
 Motif : relecture adverse du lot précédent. Rédigé **après** les résultats SIMULÉS des versions
 1 et 2 du §8.7 (connus à ce moment : trois verdicts « non tranché » et un « le multiplexage
 suffit » ; intervalle de l'amendement 1 égal à celui des blocs pour 63 points sur 70) et **avant
@@ -591,7 +591,7 @@ les paires ET pour la frontière prudente.
   puissance, la campagne dédiée et les répétitions ci-dessous.
 - *Répétitions* : une étape peut être filmée plusieurs fois (`lab-run.sh --rep N`) ;
   `multirecepteurs.py` cumule toutes les répétitions d'une même résolution (blocs, durées
-  d'affichage), **chaque état de chaque répétition formant une grappe** — cumul exact, l'intervalle
+  d'affichage), **chaque état de chaque répétition formant une grappe** : cumul exact, l'intervalle
   ne dépendant que de `Σk`, `Σn` et `Σn²`. Les visites d'un même état dans UNE rafale restent une
   seule grappe (définition de l'amendement 1). Une répétition en ÉCHEC est ignorée ; une répétition
   refaite (`--suffix bis`) ne compte qu'une fois (la dernière). **Limite** : les répétitions
@@ -608,7 +608,7 @@ les paires ET pour la frontière prudente.
   ou de `A-d1` et `A-d3`) : publiés, NON VALIDÉS, jamais dans un verdict (règle « Sources »
   ci-dessus, inchangée). Contrôle de dérive : `A-m2` (÷1) et `A-m4` (÷2), répétitions cumulées ;
   avec l'intervalle par états il ne détecte qu'une dérive forte, et toujours pas à ÷1,5, ÷3, ÷4.
-- *Analyse de puissance (CALCUL, intervalle par états, 95 %)* — écart de fraction vérifiée
+- *Analyse de puissance (CALCUL, intervalle par états, 95 %)* : écart de fraction vérifiée
   détectable à intervalles disjoints entre deux émissions de MÊME débit à fraction 1, selon le
   nombre `m` d'états (grappes) par émission comparée. L'intervalle conservateur ne dépend que de la
   fraction et de `m` : il est **le même dans le cas tout-ou-rien** (chaque état décodé en entier ou
@@ -651,9 +651,9 @@ les paires ET pour la frontière prudente.
   significatif sauf `p1d2-c2-rs` contre `bin-c8-rs` à ÷1 (7 états, à la limite). Les paires P1 D3
   exigent plus de 600 états par résolution (≈ 35 rafales) : hors de portée d'une séance.
 - *Campagne dédiée* (`seance1/multirecepteurs_ecran{A,B}.json` et `_inverse`, générées par
-  `gen_campaigns.py`) : les seules émissions des paires et leurs références — `p1d2-c2-rs`,
+  `gen_campaigns.py`) : les seules émissions des paires et leurs références (`p1d2-c2-rs`,
   `mix248-prop-rs`, `mix248-equi-rs`, `mix248-prop-b-rs`, `p1d3-c1-rs`, `p1d3-c1-fins-rs`,
-  `mix1248-prop-rs`, `bin-c4-rs`, `bin-c8-rs` — avec les paramètres EXACTS de
+  `mix1248-prop-rs`, `bin-c4-rs`, `bin-c8-rs`), avec les paramètres EXACTS de
   `modulations_ecran*.json` (copiés de cette campagne ; test `CampagneDedieeTest` de
   `test_multirecepteurs.py`), sans aplats, **19 états par condition** (le plus grand nombre tel que
   le tour reste ≤ 13 s et la rafale 4K d'un tour + 1 s ≤ 3 Gio : 171 états, 11,4 s, 374 images,
@@ -673,12 +673,12 @@ les paires ET pour la frontière prudente.
   Les fractions réelles décideront ; la colonne « États par émission qu'il faudrait » de
   `multirecepteurs.md` recalcule ce besoin sur les données de la séance.
 - *Reclassement* : `A-d5`, `A-d6` (priorité 1 → 2) et `A-d7` (2 → 3) font double emploi pour le
-  verdict — elles n'avaient été ajoutées que pour lui, et `A-m5`, `A-m6`, `A-m7` filment les mêmes
+  verdict : elles n'avaient été ajoutées que pour lui, et `A-m5`, `A-m6`, `A-m7` filment les mêmes
   émissions avec 19 états au lieu de 6 ; elles restent au plan pour la lecture par famille (PAM,
   P0, `bin-c2/c3-rs`… aux tailles ÷1,5, ÷3, ÷4). `A-d1` et `A-d3` restent en priorité 1 (question
   (d) générale, recalage du rejeu).
 
-**Amendement 4 (2026-12-03) — verdict à codes souples, au meilleur code par classe.** Rédigé
+**Amendement 4 (2026-12-03) : verdict à codes souples, au meilleur code par classe.** Rédigé
 **avant toute simulation ou capture de la campagne dédiée** et avant toute évaluation de codes
 d'une condition `binary_mix` (seul a tourné le test synthétique
 `binary_mix_coded_classes_and_per_state_rows`, qui vérifie la structure des résultats sans en lire
@@ -688,8 +688,8 @@ modulations. Il **complète, sans le remplacer**, le verdict en RS(255,191) dur 
 publiés côte à côte, et un désaccord est publié comme tel.
 
 - *Débit* : pour chaque émission codée E et chaque résolution r, `u_E(r)` = somme, sur les
-  **classes de E** — étages Haar (`B`, `E1`…), tailles de cellule du témoin (`8px`, `4px`…), la
-  condition entière (`*`) pour un binaire simple —, du débit utile de `vqlab codes` (CODES.md §2.7 :
+  **classes de E** [étages Haar (`B`, `E1`…), tailles de cellule du témoin (`8px`, `4px`…), la
+  condition entière (`*`) pour un binaire simple], du débit utile de `vqlab codes` (CODES.md §2.7 :
   `blocs corrects × k / 8 / T`, octets d'information, CRC non déduit) au meilleur couple (code,
   entrelacement) **de la classe**. Base de temps `T` : durée d'affichage de la condition
   (METRIQUES.md §1, nominale ou corrigée par `--txlog` ; même base qu'`utile_final`), sommée sur
@@ -703,7 +703,7 @@ publiés côte à côte, et un désaccord est publié comme tel.
   `aucun` et `etat` seulement : un mot y reste dans un état, la partition par état est nette
   (`suiteK` / `etatsK` mêlent des états des deux parités). Si aucun code ne décode un bloc sur la
   moitié de sélection, le code le plus robuste de la liste (rendement le plus bas, puis le plus
-  court) est appliqué — jamais « aucun code » : un émetteur émet toujours quelque chose.
+  court) est appliqué, jamais « aucun code » : un émetteur émet toujours quelque chose.
 - *Intervalle* : conservateur par états, comme l'amendement 3 : pour chaque état i (de chaque
   répétition), `y_i` = octets d'information corrects et `Y_i` = octets possibles (blocs affichés ×
   k / 8 du code appliqué), sommés sur les classes ; Wilson sur `Σy / ΣY` avec
@@ -723,7 +723,7 @@ publiés côte à côte, et un désaccord est publié comme tel.
   étape (`lab-run.sh --codes`, ou après coup sur les jeux conservés) puis `multirecepteurs.py`
   (section « Verdict à codes souples », `multirecepteurs_codes.csv`).
 
-**Amendement 5 (2026-12-03, rédigé vers 6 h 40) — complétude, dominance, saturation, répétitions,
+**Amendement 5 (2026-12-03, rédigé vers 6 h 40) : complétude, dominance, saturation, répétitions,
 puissance à 80 %.** Motif : troisième relecture adverse (défauts 1 à 5, 7 à 11). Rédigé **après** les
 résultats SIMULÉS du §8.8 (connus à ce moment : en RS dur, quatre « non tranché » ; en codes
 souples, « le multiplexage suffit » pour les deux paires de `p1d2-c2-rs` et « P1 sert mieux » pour
@@ -738,7 +738,7 @@ verdicts (RS dur et codes souples) et à la frontière prudente.
   moins les tailles que `probe.json` (caméra arrière principale, relevé au début de la séance,
   PROCEDURE.md §1, avant toute capture (d)) n'annonce pas. Une résolution de R sans **point direct
   valide** (aucune capture non ÉCHEC, ou analyse sans intervalle par états) rend **toutes** les
-  paires « incomplet » — y compris quand l'étape a été sautée, refusée par l'application ou
+  paires « incomplet », y compris quand l'étape a été sautée, refusée par l'application ou
   entièrement en ÉCHEC. Auparavant l'outil retirait la résolution et tranchait sur les autres :
   sauter ÷3, où les témoins sont devant en simulation, changeait « non tranché » en « P1 sert
   mieux ». Un rejeu réduit ne remplace jamais un point direct (inchangé). La lecture manuelle
@@ -777,7 +777,7 @@ verdicts (RS dur et codes souples) et à la frontière prudente.
   des codes hors préfixe rendent la résolution « incomplet ». Une émission dont une classe a été
   calibrée sur les symboles (`calib_split` ≠ `etats` dans `codes/gmi.csv` : une seule parité
   d'états observée) est retirée de ce verdict à cette résolution. **Limite** (écrite ici, non
-  corrigée) : la sélection n'est pas entièrement séparée de l'évaluation — les LLR des états de
+  corrigée) : la sélection n'est pas entièrement séparée de l'évaluation ; les LLR des états de
   sélection sont calibrés sur les états de l'autre parité, donc sur les états évalués (quelques
   paramètres du modèle `gauss` par classe) ; l'effet est jugé faible, il n'est pas chiffré.
 - *États de bord* (défaut 9, précision de l'amendement 4 et de METRIQUES.md §2.1) : `vqlab analyze`
@@ -831,11 +831,11 @@ verdicts (RS dur et codes souples) et à la frontière prudente.
   séance** (≈ 2 h 45 à 5 h 10 de captures et d'analyses, plus 9 h 30 à 14 h 30 de `vqlab codes` ;
   PLAN_EXPERIENCES.md §0.2) ; plusieurs séances seraient à cumuler, ce qui (positions du téléphone
   différentes) serait une nouvelle expérience, à enregistrer avant usage. **Palier de la séance 1**
-  (« verdict ») : la cible à ÷1 (8) et à ÷3 (22) — les deux résolutions où, si le matériel se
+  (« verdict ») : la cible à ÷1 (8) et à ÷3 (22), les deux résolutions où, si le matériel se
   comportait comme la simulation, P1 puis le témoin seraient significativement devant (puissance
-  0,92 et 0,96, soit ≈ 0,88 pour établir le compromis) —, 3 rafales à ÷1,5 et ÷2 (puissance
+  0,92 et 0,96, soit ≈ 0,88 pour établir le compromis), 3 rafales à ÷1,5 et ÷2 (puissance
   ≤ 0,08 : ces deux résolutions ne seront PAS tranchées), 1 à ÷4 ; 37 rafales, 36,3 Gio ; ordre
-  inverse 1 (÷1) et 3 (÷2). Lecture attendue au palier : au mieux « non tranché — compromis
+  inverse 1 (÷1) et 3 (÷2). Lecture attendue au palier : au mieux « non tranché : compromis
   établi » pour les paires D2 (`mix248-prop-rs`, `mix248-equi-rs`, `mix248-prop-b-rs` atteignent
   80 % à ÷1 et ÷3 avec 8 et 22 rafales), « puissance insuffisante » pour les paires D3. Un
   « P1 sert mieux » ou un « le multiplexage suffit » exigerait que l'une des émissions soit devant
@@ -923,7 +923,7 @@ vqlab multires s4k --campaign campaigns/comparaison_p1_sim.json --out mr4k --fac
 affichés par condition codée. Canal `typical` : flou 1 pixel capteur, vignettage, reflets,
 obturateur déroulant (lecture 20 ms, pose 1/120 s), pertes d'images. Images identifiées : 740 /
 740 en 3840 × 2160, 2560 × 1440 et 1706 × 960 ; 718 en 1280 × 720 ; 478 en 854 × 480 ; 515 (674
-verrouillées) en 640 × 360 — à basse résolution, l'identification (marqueurs, en-têtes, règle)
+verrouillées) en 640 × 360 : à basse résolution, l'identification (marqueurs, en-têtes, règle)
 compte dans les pertes, pour toutes les modulations à la fois.
 
 ### 8.1 Par étage, capteur 2560 × 1440 (`r_s1440/stages.csv`)
@@ -1038,7 +1038,7 @@ Détail du réglage par défaut (`--tone srgb --sigma 0.8 --noise 1`) :
 | `p0-c2` | -0,1 % | +21,8 % | +64,6 % | -34,5 % |
 | `p1d2-c1` | +1,2 % | +25,4 % | +50,6 % | +32,8 % |
 | `p1d2-c1-forts` | +1,4 % | +28,6 % | +79,2 % | -36,9 % |
-| `p1d2-c2` | -3,1 % | +66,5 % | -81,2 % | — |
+| `p1d2-c2` | -3,1 % | +66,5 % | -81,2 % | - |
 | `p1d3-c1` | -2,0 % | +37,0 % | +28,9 % | -23,0 % |
 | `p1d3-c1-excursion` | -4,5 % | +26,7 % | +49,0 % | -28,5 % |
 | `p1d3-c1-forts` | +14,1 % | +44,2 % | +100,8 % | +16,6 % |
@@ -1082,7 +1082,7 @@ rejeux ci-dessous sont **non validées** et ne servent qu'à illustrer l'outil.
 
 ### 8.4 Rejeux réduits (illustration ; ÷2 à ÷4 non validés)
 
-##### `utile_final`, 2560 × 1440 rejoué (srgb, σ 0,8, bruit 1) — SIMULATION
+##### `utile_final`, 2560 × 1440 rejoué (srgb, σ 0,8, bruit 1) : SIMULATION
 
 `utile_final` en Kio/s ; entre parenthèses blocs uniques vérifiés / blocs affichés, puis l'intervalle de Wilson à 95 % converti en Kio/s.
 
@@ -1118,7 +1118,7 @@ Frontière prudente (dominance seulement à intervalles disjoints quelque part e
 - `pam4-c2-rs` : dominée par `bin-c2-rs`, `bin-c3-rs`, `bin-c4-rs`, `bin-c8-rs`, `p0-c2-rs`, `p1d2-c1-rs`, `p1d2-c2-rs`, `p1d3-c1-fins-rs`, `p1d3-c1-forts-rs`, `p1d3-c1-rs`, `pam4-c4-rs` ; significativement par `bin-c3-rs`, `bin-c4-rs`, `bin-c8-rs`, `p0-c2-rs`, `p1d2-c1-rs`, `p1d2-c2-rs`, `p1d3-c1-fins-rs`, `p1d3-c1-forts-rs`, `p1d3-c1-rs`, `pam4-c4-rs`.
 - `pam8-c4-rs` : dominée par `bin-c2-rs`, `bin-c3-rs`, `bin-c4-rs`, `bin-c8-rs`, `p0-c2-rs`, `p1d2-c1-rs`, `p1d2-c2-rs`, `p1d3-c1-fins-rs`, `p1d3-c1-forts-rs`, `p1d3-c1-rs`, `pam4-c4-rs` ; significativement par `bin-c3-rs`, `bin-c4-rs`, `bin-c8-rs`, `p0-c2-rs`, `p1d2-c1-rs`, `p1d2-c2-rs`, `p1d3-c1-fins-rs`, `p1d3-c1-forts-rs`, `p1d3-c1-rs`, `pam4-c4-rs`.
 
-##### `utile_final`, 3840 × 2160 rejoué (srgb, σ 0,5, sans bruit) — SIMULATION
+##### `utile_final`, 3840 × 2160 rejoué (srgb, σ 0,5, sans bruit) : SIMULATION
 
 `utile_final` en Kio/s ; entre parenthèses blocs uniques vérifiés / blocs affichés, puis l'intervalle de Wilson à 95 % converti en Kio/s.
 
@@ -1161,19 +1161,19 @@ relecture sur l'ancien balayage), de même que `p1d3-c1-rs`.
 
 ### 8.5 Décodeurs à seuils adaptés aux données (§6, règle 5)
 
-##### Décodeurs nominaux contre `binary_dd` / `pam_dd`, 2560 × 1440 direct — SIMULATION
+##### Décodeurs nominaux contre `binary_dd` / `pam_dd`, 2560 × 1440 direct : SIMULATION
 
 | Condition | SER nominal → adapté | information (Kio/s) | `utile_final` (Kio/s) |
 |---|---|---|---|
-| `bin-c1` (binary_dd) | 2.731e-01 → 2.779e-01 | 612,0 → 612,0 | — |
-| `bin-c2` (binary_dd) | 3.200e-02 → 3.708e-02 | 626,0 → 626,0 | — |
-| `bin-c3` (binary_dd) | 3.000e-06 → 3.000e-06 | 302,5 → 302,5 | — |
-| `bin-c4` (binary_dd) | 0.000e+00 → 0.000e+00 | 170,5 → 170,5 | — |
-| `bin-c8` (binary_dd) | 0.000e+00 → 0.000e+00 | 42,6 → 42,6 | — |
-| `pam4-c1` (pam_dd) | 5.986e-01 → 6.410e-01 | 461,6 → 461,6 | — |
-| `pam4-c2` (pam_dd) | 3.470e-01 → 4.638e-01 | 677,2 → 677,2 | — |
-| `pam4-c4` (pam_dd) | 1.694e-02 → 2.355e-02 | 332,0 → 332,0 | — |
-| `pam8-c4` (pam_dd) | 1.243e-01 → 2.010e-01 | 450,2 → 450,2 | — |
+| `bin-c1` (binary_dd) | 2.731e-01 → 2.779e-01 | 612,0 → 612,0 | - |
+| `bin-c2` (binary_dd) | 3.200e-02 → 3.708e-02 | 626,0 → 626,0 | - |
+| `bin-c3` (binary_dd) | 3.000e-06 → 3.000e-06 | 302,5 → 302,5 | - |
+| `bin-c4` (binary_dd) | 0.000e+00 → 0.000e+00 | 170,5 → 170,5 | - |
+| `bin-c8` (binary_dd) | 0.000e+00 → 0.000e+00 | 42,6 → 42,6 | - |
+| `pam4-c1` (pam_dd) | 5.986e-01 → 6.410e-01 | 461,6 → 461,6 | - |
+| `pam4-c2` (pam_dd) | 3.470e-01 → 4.638e-01 | 677,2 → 677,2 | - |
+| `pam4-c4` (pam_dd) | 1.694e-02 → 2.355e-02 | 332,0 → 332,0 | - |
+| `pam8-c4` (pam_dd) | 1.243e-01 → 2.010e-01 | 450,2 → 450,2 | - |
 | `bin-c2-rs` (binary_dd) | 3.219e-02 → 3.725e-02 | 626,2 → 626,2 | 1,1 → 0,0 |
 | `bin-c3-rs` (binary_dd) | 6.000e-06 → 6.000e-06 | 299,7 → 299,7 | 216,7 → 216,7 |
 | `bin-c4-rs` (binary_dd) | 0.000e+00 → 0.000e+00 | 170,5 → 170,5 | 123,3 → 123,3 |
@@ -1215,7 +1215,7 @@ aux centroïdes des pilotes) n'est pas encore mesuré.
   21,9 [19,9 ; 23,6] pour `bin-c8-rs`, intervalles qui se chevauchent).
 - **À saturation, impossible de départager** : en 2560 × 1440, `bin-c4-rs`, `p0-c2-rs`,
   `p1d2-c1-rs`, `p1d2-c2-rs`, `p1d3-c1-rs` et `p1d3-c1-forts-rs` livrent tous 810 blocs uniques
-  (123,3 Kio/s) — pour `bin-c4-rs` tous ses blocs, pour chaque Haar exactement les blocs de ses
+  (123,3 Kio/s) : pour `bin-c4-rs` tous ses blocs, pour chaque Haar exactement les blocs de ses
   étages dont les blocs font 4 pixels écran ou plus (B seul de `p0-c2` et de `p1d2-c1`, B + E1
   de `p1d2-c2` et de `p1d3-c1` : étagement des blocs, §1.3), soit le même nombre de bits par
   surface que le binaire de 4 px. Cette égalité ne montre ni que l'orthogonalité de Haar « ne crée
@@ -1226,12 +1226,12 @@ aux centroïdes des pilotes) n'est pas encore mesuré.
   2560 × 1440).
 - **Le code compte plus que la modulation à fine échelle** : `bin-c2-rs` a 626 Kio/s
   d'information mais 1,1 Kio/s utiles en 2560 × 1440 (BER 3,2 % au-delà de RS(255,191) en
-  décision dure) ; `pam8-c4-rs` 450 Kio/s d'information et 0 utile. Un code souple (LLR, LDPC —
+  décision dure) ; `pam8-c4-rs` 450 Kio/s d'information et 0 utile. Un code souple (LLR, LDPC ;
   DOSSIER §4.4) doit être comparé avant de juger une modulation sur `utile_final`.
 - Rien de ce qui précède ne vaut pour le matériel : le canal simulé ignore la sous-structure des
   pixels, le moiré, le traitement d'image du téléphone, le HDR de l'écran A et la compression.
 
-### 8.7 P1 contre multiplexage spatial (règle §6.1) — SIMULATION du 2026-12-03
+### 8.7 P1 contre multiplexage spatial (règle §6.1) : SIMULATION du 2026-12-03
 
 **Aucun chiffre de ce paragraphe n'est une mesure physique.** *Ses intervalles sont ceux de
 l'amendement 1, non conservateurs ; l'amendement 3 les remplace : relecture des mêmes émissions
@@ -1257,7 +1257,7 @@ Blocs RS(255,191) par état sur A : `p1d2-c2-rs` 540 (B : 33 entiers + 1 à chev
 `mix248-equi-rs` 25 / 25 / 25, `mix1248-prop-rs` 10 / 31 / 124 / 498 (8 / 4 / 2 / 1 px),
 `bin-c8-rs` 33.
 
-##### `utile_final` aux cinq résolutions de réception, décodeurs de référence — SIMULATION (version 2)
+##### `utile_final` aux cinq résolutions de réception, décodeurs de référence : SIMULATION (version 2)
 
 Kio/s ; intervalle à 95 % par grappes d'états (amendement 1) ; blocs uniques vérifiés / affichés ;
 6 états par point (5 pour `bin-c3-rs` à ÷3, 4 pour `p1d3-c1-rs` à ÷4).
@@ -1279,7 +1279,7 @@ Kio/s ; intervalle à 95 % par grappes d'états (amendement 1) ; blocs uniques v
 | `bin-c2-rs`, `pam4-c4-rs` | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 |
 
 Effet de l'amendement 1 sur ces données : l'intervalle par grappes ne diffère de celui par blocs
-que pour 7 points sur 70 (états hétérogènes) — le plus net : `bin-c8-rs` à ÷3, [25,4 ; 37,2]
+que pour 7 points sur 70 (états hétérogènes), le plus net : `bin-c8-rs` à ÷3, [25,4 ; 37,2]
 par blocs contre [14,9 ; 52,4] (n_eff 16,7 pour 198 blocs), et `mix248-prop-b-rs` à ÷1,
 [103,7 ; 129,3] contre [76,6 ; 168,8] (n_eff 97,6 pour 1 290) ; partout ailleurs les états donnent
 la même fraction (résultats structurels) et l'intervalle par blocs est gardé. L'outil d'avant
@@ -1310,7 +1310,7 @@ session `…/phase3-mix/sim`) : mêmes trois verdicts d'origine, chiffres voisin
 `mix248-prop-rs` à ÷1 145,2 contre 141,1 : les rafales ne commencent pas au même endroit du tour
 depuis que la campagne a changé).
 
-##### Par classe et par étage (même échelle en pixels écran) — SIMULATION
+##### Par classe et par étage (même échelle en pixels écran) : SIMULATION
 
 SER, information I (bit/symbole) et gain (transfert de contraste, §4) ; conditions non codées,
 sauf `mix248-prop-b-rs` (codée : métriques par classe identiques en nature). Version 2.
@@ -1351,7 +1351,7 @@ sauf `mix248-prop-b-rs` (codée : métriques par classe identiques en nature). V
   à SER 0,024 à ÷1,5 avec le décodeur de référence.
 - *Bloc P1 à cheval* : à ÷1,5 et ÷2, `p1d2-c2-rs` décode environ 33 blocs B par affichage d'état
   (262 sur 8 affichages à ÷1,5 ; 204 sur 6 à ÷2 : le bloc à cheval passe parfois) ; sans ce bloc perdu P1 gagnerait
-  au plus 3 % — sans effet sur les verdicts.
+  au plus 3 % : sans effet sur les verdicts.
 - *Reste non codé du témoin* (tableau du §6.1) : sur A, 3,8 % de la classe de 8 px de
   `mix248-prop-rs` et de `mix248-prop-b-rs`, 2,3 % pour B de P1 ; récupéré, il ajouterait au plus
   un bloc par classe et par état (+2,7 Kio/s par classe) : sans effet sur les verdicts de A. Sur
@@ -1374,7 +1374,7 @@ sauf `mix248-prop-b-rs` (codée : métriques par classe identiques en nature). V
   vaut qu'entre ÷1 et ÷2 (à ÷1,5, `bin-c4-rs` vaut 185,4). L'écart aux témoins `binary_mix` à ÷1
   dépend aussi des familles de parts choisies : 30 % (« prop ») ou 4,8 % (« equi ») de la surface
   sont donnés à des cellules de 2 px qui ne décodent à aucune résolution simulée (classe 2px SER
-  ≥ 0,18 ; `bin-c2-rs` = 0 partout) — une autre famille de parts serait une nouvelle expérience
+  ≥ 0,18 ; `bin-c2-rs` = 0 partout) : une autre famille de parts serait une nouvelle expérience
   (§6.1).
 - D'où vient l'avantage du témoin à ÷3 : **pas de l'excursion**, contrairement à ce qu'écrivait la
   version 1 de ce paragraphe. À excursion appariée (amendement 2), la classe de 8 px de
@@ -1391,7 +1391,7 @@ sauf `mix248-prop-b-rs` (codée : métriques par classe identiques en nature). V
   séance. Seules les captures A-d1, A-d5, A-d3, A-d6 (et A-d7, A-d2, A-d4) de la séance 1 diront
   ce qu'il en est sur le matériel.
 
-### 8.8 Campagne dédiée, intervalle par états et codes souples (amendements 3 à 5) — SIMULATION du 2026-12-03
+### 8.8 Campagne dédiée, intervalle par états et codes souples (amendements 3 à 5) : SIMULATION du 2026-12-03
 
 **Aucun chiffre de ce paragraphe n'est une mesure physique.** Version 2 (après la troisième
 relecture) : les amendements 3 et 4 du §6.1 ont été écrits avant les simulations de la version 1,
@@ -1415,7 +1415,7 @@ identifiées 374 sur 374 sauf A-m6 (371) et A-m7 (341) ; échelle 0,914 / 0,610 
 une ; moins pour une condition à cheval sur le début de la rafale (états vus deux fois, blocs
 inégaux) ou dont un état de bord n'est pas capté.
 
-##### Verdict RS(255,191) dur — `utile_final` (Kio/s), intervalle conservateur par états (amendement 3), m_eff — SIMULATION
+##### Verdict RS(255,191) dur, `utile_final` (Kio/s), intervalle conservateur par états (amendement 3), m_eff : SIMULATION
 
 | Émission | ÷1 (2 rép.) | ÷1,5 (1 rép.) | ÷2 (2 rép.) | ÷3 (1 rép.) | ÷4 (1 rép.) |
 |---|---|---|---|---|---|
@@ -1437,7 +1437,7 @@ répétitions à mêmes données) : seule la largeur des intervalles change. Fro
 sont devant en valeur à ÷2, ÷3, ÷4, où `bin-c4-rs` ne décode rien), de `mix248-equi-rs` par
 `p1d2-c2-rs` (témoin devant à ÷3), de `bin-c8-rs` par trois émissions.
 
-##### Verdict à codes souples — somme par classe du meilleur code choisi sur l'autre moitié des états (amendement 4), Kio/s, intervalle par états — SIMULATION
+##### Verdict à codes souples, somme par classe du meilleur code choisi sur l'autre moitié des états (amendement 4), Kio/s, intervalle par états : SIMULATION
 
 | Émission | ÷1 | ÷1,5 | ÷2 | ÷3 | ÷4 |
 |---|---|---|---|---|---|
@@ -1455,7 +1455,7 @@ sont devant en valeur à ÷2, ÷3, ÷4, où `bin-c4-rs` ne décode rien), de `mi
 facteur 187/191 près pour RS(255,191).) Codes retenus (détail dans `multirecepteurs.md`) : à ÷1,
 RS(255,223) dur sur les classes ou étages grossiers, LDPC(2016,1680) ou (2016,672) sur les
 suivants ; aux résolutions basses, le code « défaut » (LDPC(2016,504), le plus robuste) sur les
-classes fines où rien ne décode — il n'y décode rien non plus et ne fait qu'élargir l'intervalle.
+classes fines où rien ne décode : il n'y décode rien non plus et ne fait qu'élargir l'intervalle.
 Couverture des codes complète (codes sur toutes les répétitions, toutes les classes en
 `calib_split = etats`). Frontière prudente : les neuf émissions (version 1 : `p1d3-c1-rs`,
 `p1d3-c1-fins-rs`, `bin-c4-rs`) ; la domination de `p1d2-c2-rs` par `bin-c4-rs` n'est plus établie
@@ -1466,10 +1466,10 @@ dérive)** :
 
 | Variante P1 | Témoins | RS dur (amendements 3 et 5) | Codes souples (amendements 4 et 5) | Version 1 de ce paragraphe (RS dur / codes souples) | §8.7 (amendement 1, 6 états) |
 |---|---|---|---|---|---|
-| `p1d2-c2-rs` | `mix248-prop-rs`, `mix248-equi-rs` | **non tranché** — P1 significativement devant `mix248-equi-rs` à ÷1 ; puissance insuffisante ailleurs | **non tranché** — idem (P1 devant `mix248-equi-rs` à ÷1) | non tranché / le multiplexage suffit (dominée par `bin-c4-rs`) | non tranché (P1 à ÷1–÷2, témoins à ÷3) |
-| `p1d2-c2-rs` | `mix248-prop-b-rs` (excursion appariée) | **non tranché** — puissance insuffisante partout | **non tranché** — idem | non tranché / le multiplexage suffit | non tranché |
-| `p1d3-c1-rs` | `mix1248-prop-rs` | **non tranché** — puissance insuffisante partout | **non tranché** — idem | non tranché / non tranché | non tranché |
-| `p1d3-c1-fins-rs` | `mix1248-prop-rs` | **non tranché** — puissance insuffisante partout | **non tranché** — P1 significativement devant à ÷1 ; témoin devant en valeur à ÷4 (18,9 contre 3,2), écart non significatif | non tranché / P1 sert mieux | le multiplexage suffit (dominée par `bin-c4-rs`) |
+| `p1d2-c2-rs` | `mix248-prop-rs`, `mix248-equi-rs` | **non tranché** : P1 significativement devant `mix248-equi-rs` à ÷1 ; puissance insuffisante ailleurs | **non tranché** : idem (P1 devant `mix248-equi-rs` à ÷1) | non tranché / le multiplexage suffit (dominée par `bin-c4-rs`) | non tranché (P1 à ÷1–÷2, témoins à ÷3) |
+| `p1d2-c2-rs` | `mix248-prop-b-rs` (excursion appariée) | **non tranché** : puissance insuffisante partout | **non tranché** : idem | non tranché / le multiplexage suffit | non tranché |
+| `p1d3-c1-rs` | `mix1248-prop-rs` | **non tranché** : puissance insuffisante partout | **non tranché** : idem | non tranché / non tranché | non tranché |
+| `p1d3-c1-fins-rs` | `mix1248-prop-rs` | **non tranché** : puissance insuffisante partout | **non tranché** : P1 significativement devant à ÷1 ; témoin devant en valeur à ÷4 (18,9 contre 3,2), écart non significatif | non tranché / P1 sert mieux | le multiplexage suffit (dominée par `bin-c4-rs`) |
 
 **Ce qui cesse ou devient significatif** :
 
@@ -1486,12 +1486,12 @@ dérive)** :
   fractions se maintenaient, 59 états à ÷1, ≈ 265 à ÷1,5 et ÷2 et ≈ 260 à ÷3 pour la paire
   `p1d2-c2-rs` / `mix248-prop-rs` (seuils à ≈ 50 % de puissance ; pour 80 %, voir l'amendement 5 :
   6, 27, 26 et 18 rafales de 19 états), plus de 600 pour les paires D3.
-- *Par rapport à la version 1 de ce paragraphe* (amendement 5 ; mêmes données à 0,4 Kio/s près —
+- *Par rapport à la version 1 de ce paragraphe* (amendement 5 ; mêmes données à 0,4 Kio/s près :
   l'essai des règles de l'amendement 5 sur les données de la version 1 rend exactement les mêmes
   verdicts que cette version 2) : les deux verdicts tranchés à codes souples **tombent**. « Le
   multiplexage suffit » pour les deux paires de `p1d2-c2-rs` reposait sur une domination par le
   binaire SIMPLE `bin-c4-rs` (significativement devant à ÷2 seulement) alors que P1 livre 63,3 et
-  34,5 Kio/s à ÷3 et ÷4 où `bin-c4-rs` ne livre rien — une asymétrie de l'intervalle conservateur
+  34,5 Kio/s à ÷3 et ÷4 où `bin-c4-rs` ne livre rien : une asymétrie de l'intervalle conservateur
   (borne haute d'une émission à fraction nulle proportionnelle à son débit brut), pas un résultat ;
   le libellé même était faux (un binaire simple n'est pas « le multiplexage »). « P1 sert mieux »
   pour `p1d3-c1-fins-rs` reposait sur ÷1 seul, le témoin étant devant en valeur à ÷4 et la borne
@@ -1504,7 +1504,7 @@ dérive)** :
   devant `mix1248-prop-rs` à ÷1 (746,2 [444,5 ; 1 129,6] contre 289,0 [180,5 ; 415,4]) et
   `bin-c4-rs` devant `p1d2-c2-rs` à ÷2 (250,9 [227,1 ; 251,0] contre 104,7 [52,0 ; 191,5]).
 - *Saturation (règle 6)* : en codes souples, à ÷1, `bin-c4-rs` (fraction 1,0000) devant
-  `mix248-prop-rs` (0,9991) et `mix248-prop-b-rs` (0,9995) — 441,0 contre 374,6 et 374,7 — et, à
+  `mix248-prop-rs` (0,9991) et `mix248-prop-b-rs` (0,9995), soit 441,0 contre 374,6 et 374,7, et, à
   ÷2, `bin-c4-rs` (0,9994) devant `bin-c8-rs` (0,9952) : écarts dus au seul débit brut, publiés,
   qui ne comptent plus pour une domination ; aucun cas en RS dur.
 - *Codes souples, lecture* : avec un code par classe, les classes fines des témoins (4 px, 2 px) et
@@ -1554,7 +1554,7 @@ répétition `repetitions/multirecepteurs_ecranA_r02.json` : 71,0 à 357,9 (mêm
    séances supplémentaires vers la cible de puissance 80 % (leur cumul, à positions différentes du
    téléphone, est à enregistrer comme amendement avant usage) ; campagne à graine différente par
    répétition : **fait** (amendement 5) ; au-delà de 30 états par émission, intervalle « robuste
-   par grappes » moins pessimiste que Wilson sur les états dans le cas structurel — à enregistrer
+   par grappes » moins pessimiste que Wilson sur les états dans le cas structurel : à enregistrer
    comme amendement AVANT d'en voir les résultats ; variante du verdict à codes souples avec UN
    code par classe pour toutes les résolutions (émission unique) ; LLR de la moitié de sélection
    calibrés sur elle-même (séparation complète sélection / évaluation, amendement 5).

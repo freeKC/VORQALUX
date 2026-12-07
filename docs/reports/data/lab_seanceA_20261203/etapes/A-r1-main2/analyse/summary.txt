@@ -1,4 +1,4 @@
-VORQALUX Optical Lab — vqlab 0.1.0 — campagne « s1-profil-rapide-ecranA »
+VORQALUX Optical Lab - vqlab 0.1.0 - campagne « s1-profil-rapide-ecranA »
 écran 3200×2000 à 120.000 Hz ; étiquette 0C026AF0 ; recalage Pilots ; égalisation local ; pureté ≥ 0.95 ; fenêtre 0.00
 images : 450 analysées, 450 verrouillées, 445 identifiées ; pertes déclarées 337 ; durée 26.20 s
 AVERTISSEMENTS :
@@ -8,27 +8,27 @@ AVERTISSEMENTS :
   - bin-c2-h6 : 9 état(s) prolongé(s) sur 160 selon le journal de l'émetteur (durée × 1.0104)
   - bin-c3-h8 : 6 état(s) prolongé(s) sur 45 selon le journal de l'émetteur (durée × 1.0167)
 
-[0] aplats-9 — flat (démodulateur flat) c=16 px, L=9, Luma, tenue 8, 15.00 états/s
+[0] aplats-9 - flat (démodulateur flat) c=16 px, L=9, Luma, tenue 8, 15.00 états/s
     images 5 ; observations 5 ; tours 1 ; états affichés 5 / vus 5 / propres 0 (0.0 %) ; rangées propres 98.0 %
     durée 0.335 s (nominale 0.333 s, observée 0.300 s) ; journal émetteur × 1.0042
     étalonnage : {"kind":"flat","levels":[{"code":0,"frames":1,"level":0,"mean":11.751290151428202,"noise_std":3.5471603564903313,"std_total":4.691893808207668,"temporal_std_of_bin_means":null,"uniformity_min_over_max":0.31900781701925685},{"code":99,"frames":1,"level":1,"mean":93.48408020597881,"noise_std":5.0877616770796195,"std_total":11.951861358478281,"temporal_std_of_bin_means":null,"uniformity_min_over_max":0.5910986752319719},{"code":137,"frames":1,"level":2,"mean":128.1260272430335,"noise_std":3.5560186044944766,"std_total":9.59550372437347,"temporal_std_of_bin_means":null,"uniformity_min_over_max":0.7301013668338417},{"code":165,"frames":1,"level":3,"mean":149.7936224565428,"noise_std":3.271945881813762,"std_total":8.863780306098507,"temporal_std_of_bin_means":null,"uniformity_min_over_max":0.7780062594517854},{"code":188,"frames":1,"level":4,"mean":165.51768731431477,"noise_std":4.229034829976985,"std_total":8.90100571867331,"temporal_std_of_bin_means":null,"uniformity_min_over_max":0.803491412603847},{"code":207,"frames":0,"level":5,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null},{"code":225,"frames":0,"level":6,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null},{"code":240,"frames":0,"level":7,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null},{"code":255,"frames":0,"level":8,"mean":null,"noise_std":null,"std_total":null,"temporal_std_of_bin_means":null,"uniformity_min_over_max":null}]}
     niveaux discernables (3σ) : 7.2
 
-[1] bin-c2-h8 — binary (démodulateur binary) c=2 px, L=2, Luma, tenue 8, 15.00 états/s
+[1] bin-c2-h8 - binary (démodulateur binary) c=2 px, L=2, Luma, tenue 8, 15.00 états/s
     images 330 ; observations 330 ; tours 1 ; états affichés 221 / vus 197 / propres 194 (87.8 %) ; rangées propres 89.0 %
     durée 14.812 s (nominale 14.733 s, observée 14.800 s) ; journal émetteur × 1.0054
     SER 4.055e-2 ; BER 4.055e-2 ; I = 0.855 bit/symbole (plug-in 0.855) ; niveaux discernables 1.7 ; recalage score 0.88, décalage 3.24 px
     brut_affiche 2018.7 Kio/s ; brut_recu_correct 1688.2 Kio/s ; information 1504.5 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 197 ; doublons 133
 
-[2] bin-c2-h6 — binary (démodulateur binary) c=2 px, L=2, Luma, tenue 6, 20.00 états/s
+[2] bin-c2-h6 - binary (démodulateur binary) c=2 px, L=2, Luma, tenue 6, 20.00 états/s
     images 75 ; observations 75 ; tours 1 ; états affichés 159 / vus 75 / propres 63 (39.6 %) ; rangées propres 92.1 %
     durée 8.033 s (nominale 7.950 s, observée 8.033 s) ; journal émetteur × 1.0104
     SER 4.170e-2 ; BER 4.170e-2 ; I = 0.849 bit/symbole (plug-in 0.849) ; niveaux discernables 1.7 ; recalage score 0.88, décalage 3.25 px
     brut_affiche 2691.7 Kio/s ; brut_recu_correct 1109.2 Kio/s ; information 983.2 Kio/s
     non codé : corrige et utile_final sans objet ; états nouveaux 75 ; doublons 0
 
-[3] bin-c3-h8 — binary (démodulateur binary) c=3 px, L=2, Luma, tenue 8, 15.00 états/s
+[3] bin-c3-h8 - binary (démodulateur binary) c=3 px, L=2, Luma, tenue 8, 15.00 états/s
     images 35 ; observations 35 ; tours 1 ; états affichés 44 / vus 34 / propres 11 (25.0 %) ; rangées propres 89.9 %
     durée 2.982 s (nominale 2.933 s, observée 2.967 s) ; journal émetteur × 1.0167
     SER 7.510e-3 ; BER 7.510e-3 ; I = 0.982 bit/symbole (plug-in 0.982) ; niveaux discernables 2.3 ; recalage score 0.95, décalage 2.94 px

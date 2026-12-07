@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VORQALUX Optical Lab — machine de calcul (mode B de PROCEDURE.md §0) : déchargement VÉRIFIÉ des
+"""VORQALUX Optical Lab - machine de calcul (mode B de PROCEDURE.md §0) : déchargement VÉRIFIÉ des
 captures brutes, codes souples à distance, rapatriement du brut, build et équivalence de `vqlab`.
 
 Usage (Git Bash : passer par lab/tools/remote/vqremote.sh, qui fournit le client ssh) :
@@ -46,7 +46,7 @@ Usage (Git Bash : passer par lab/tools/remote/vqremote.sh, qui fournit le client
   vqremote.sh status <étape|séance>         où est le brut, où sont les codes (sans réseau)
 
 Configuration (variable d'environnement, sinon ligne CLÉ=valeur de <séance>/session.env, écrite par
-`lab-run.sh --set`) — aucune valeur privée dans le dépôt :
+`lab-run.sh --set`) - aucune valeur privée dans le dépôt :
   OFFLOAD_SSH        commande ssh complète vers la machine de calcul (clé, options, compte@machine) ;
                      « local » (ou définie vide) = destination LOCALE (disque externe, tests) : seuls
                      offload, verify, fetch-raw et status sont alors possibles
@@ -915,7 +915,7 @@ def offload_step(cfg, t, run, keep_raw=False, include_failed=False, verify=False
             log(f"== {name} : déjà déchargé et vérifié le {prev.get('date')} (offload.json) ; --verify pour revérifier")
         return E_OK
     tx_guard(cfg)
-    log(f"== {name} : déchargement vers {t.label()} — {session}/{name}")
+    log(f"== {name} : déchargement vers {t.label()} - {session}/{name}")
     t0 = time.time()
     manifest = []
     for rel, src, raw in files:
@@ -935,7 +935,7 @@ def offload_step(cfg, t, run, keep_raw=False, include_failed=False, verify=False
                              f"vérifié du {prev.get('date')}) : "
                    + " ; ".join(f"{m['path']} local {m['sha256'][:16]}… ({m['size']} octets) ≠ attesté "
                                 f"{a['sha256'][:16]}… ({a['size']} octets)" for m, a in mism)
-                   + " — rien n'est copié ni supprimé, la copie distante vérifiée reste intacte ; remettre "
+                   + " - rien n'est copié ni supprimé, la copie distante vérifiée reste intacte ; remettre "
                      "l'original (vqremote.sh fetch-raw --replace) ou, sur décision explicite, --replace "
                      "(l'ancienne copie distante est alors gardée à côté)")
     host = t.ping()
@@ -952,7 +952,7 @@ def offload_step(cfg, t, run, keep_raw=False, include_failed=False, verify=False
             continue
         if m["_src"] is None:
             raise Fail(E_VERIFY, f"{m['path']} : absent en local (déchargé le {prev.get('date')}) et "
-                                 f"{'absent' if have is None else 'DIFFÉRENT'} sur la destination — rien n'est "
+                                 f"{'absent' if have is None else 'DIFFÉRENT'} sur la destination - rien n'est "
                                  "supprimé ; brut à retrouver (sauvegarde) ou étape à refaire")
         a = att.get(m["path"])
         if have is None:
@@ -971,7 +971,7 @@ def offload_step(cfg, t, run, keep_raw=False, include_failed=False, verify=False
                    + " ; ".join(f"{m['path']} distant {h[1][:16]}… ({h[0]} octets) ≠ local {m['sha256'][:16]}… "
                                 f"({m['size']} octets)" for m, h in conflicts[:6])
                    + (" …" if len(conflicts) > 6 else "")
-                   + " — rien n'est copié, écrasé ni supprimé ; renommer le dossier de séance, changer "
+                   + " - rien n'est copié, écrasé ni supprimé ; renommer le dossier de séance, changer "
                      "OFFLOAD_DIR, ou --replace (décision explicite : l'ancienne copie distante est gardée à côté)")
     need = sum(m["size"] for m in todo)
     if todo:
@@ -1001,7 +1001,7 @@ def offload_step(cfg, t, run, keep_raw=False, include_failed=False, verify=False
         why = {"existe": "fichier final apparu sur la destination pendant le transfert, jamais écrasé",
                "non conforme": "copie ≠ locale (taille ou SHA-256)"}
         raise Fail(E_VERIFY, "copie distante écartée : " + " ; ".join(f"{p} ({why.get(r, r)})" for p, r in bad)
-                   + " — rien n'est supprimé en local")
+                   + " - rien n'est supprimé en local")
     replaced = [{"path": m["path"], "kept_as": m["path"] + suffix, "old_size": m["_had"][0],
                  "old_sha256": m["_had"][1]} for m in todo if m["_mode"].startswith("aside:")]
     for r in replaced:
@@ -1011,7 +1011,7 @@ def offload_step(cfg, t, run, keep_raw=False, include_failed=False, verify=False
     bad = [m["path"] for m in entries if after.get(posixpath.join(dest, m["path"])) != (m["size"], m["sha256"])]
     if bad:
         raise Fail(E_VERIFY, "vérification finale en échec (taille ou SHA-256) : " + ", ".join(bad)
-                   + " — rien n'est supprimé")
+                   + " - rien n'est supprimé")
     verify_s = time.time() - t2
     hist = list((prev or {}).get("history", []))
     hist.append({"action": "offload", "date": now_iso(), "bytes_sent": sent, "files_sent": len(todo),
@@ -1062,7 +1062,7 @@ def offload_step(cfg, t, run, keep_raw=False, include_failed=False, verify=False
         oj["history"][-1]["raw_deleted"] = deleted
         write_json(os.path.join(run, "offload.json"), oj)
         rc, v, line = run_check(run)
-        log(f"   supprimé en local : {', '.join(deleted)} ; contrôle relancé : {v} — {line}")
+        log(f"   supprimé en local : {', '.join(deleted)} ; contrôle relancé : {v} - {line}")
         if v == "ÉCHEC" and verdict != "ÉCHEC":
             raise Fail(E_VERIFY, "le contrôle relancé après suppression est en ÉCHEC (voir check.txt)")
     return E_OK
@@ -1104,7 +1104,7 @@ def fetch_raw_step(cfg, t, run, force_disk=False, replace=False):
     if differ and not replace:
         raise Fail(E_VERIFY, "fichier local présent et DIFFÉRENT d'offload.json : "
                    + " ; ".join(f"{f['path']} local {lh[:16]}… ≠ attesté {f['sha256'][:16]}…" for f, lh in differ)
-                   + " — rien n'est écrasé ; --replace pour le garder à côté (<fichier>.avant-rapatriement-<date>) "
+                   + " - rien n'est écrasé ; --replace pour le garder à côté (<fichier>.avant-rapatriement-<date>) "
                      "et rapatrier l'original")
     aside = ".avant-rapatriement-" + stamp()
     if not todo:
@@ -1261,7 +1261,7 @@ def build(cfg, t, jobs=None):
           "nice": bool(nice), "busy": busy, "started": start, "ended": end,
           "seconds": round(time.time() - t0, 1)}
     t.write_text(lab + "/build.json", json.dumps(bj, ensure_ascii=False, indent=1) + "\n")
-    log(f"   {end} : construit en {bj['seconds']} s — {tool}, binaire SHA-256 {bsha[:16]}…, {bj['rustc']}")
+    log(f"   {end} : construit en {bj['seconds']} s - {tool}, binaire SHA-256 {bsha[:16]}…, {bj['rustc']}")
     return bj
 
 
@@ -1285,7 +1285,7 @@ def check_build(cfg, t, quiet=False):
         diff = sorted(f for f in set(remote) | set(lines) if remote.get(f) != lines.get(f))
         raise Fail(E_BUILD, f"binaire distant construit sur d'AUTRES sources (commit {bj['commit'][:10]}, "
                             f"empreinte {bj['src_fingerprint'][:16]}… ≠ locale {fp[:16]}…) : "
-                            + ", ".join(diff[:8]) + (" …" if len(diff) > 8 else "") + " — vqremote.sh build")
+                            + ", ".join(diff[:8]) + (" …" if len(diff) > 8 else "") + " - vqremote.sh build")
     if not quiet:
         log(f"== binaire distant conforme : {bj['tool']}, commit {bj['commit'][:10]}"
             f"{' (+ modifications)' if bj['dirty'] else ''}, sources {fp[:16]}…, binaire {bj['binary_sha256'][:16]}…")
@@ -1534,14 +1534,14 @@ def status(path):
             raw = "absent"
         cs = os.path.join(run, "codes", "codes_states.csv")
         codes = ("distant" if os.path.exists(os.path.join(run, "codes", "remote.json")) else "local") \
-            if os.path.exists(cs) else "—"
-        eq = "—"
+            if os.path.exists(cs) else "-"
+        eq = "-"
         try:
             e = load_json(os.path.join(run, "equiv", "equiv.json"))
             eq = "identiques" if e.get("identiques") else "équivalents" if e.get("equivalents") else "DIFFÉRENTS"
         except (OSError, ValueError):
             pass
-        rows.append((name, chk.get("verdict", "—"), raw, codes, eq))
+        rows.append((name, chk.get("verdict", "-"), raw, codes, eq))
     w = max(len(r[0]) for r in rows)
     log(f"{'étape'.ljust(w)}  verdict  brut                                 codes    équivalence")
     for r in rows:

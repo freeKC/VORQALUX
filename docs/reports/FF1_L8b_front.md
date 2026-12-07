@@ -1,4 +1,4 @@
-# FF1 — lot L8b : front temps réel du récepteur, dispersion, épinglage, coût du recalage (PC seulement)
+# FF1, lot L8b : front temps réel du récepteur, dispersion, épinglage, coût du recalage (PC seulement)
 
 Date : 2026-12-04 (soir), corrigé après relecture le 2026-12-05 (§ 6 bis, § 12). Base :
 commit 11b7884 (lot L8a). Rien n'a tourné sur le téléphone :
@@ -112,7 +112,7 @@ logique au début et à la fin de la démodulation (`GetCurrentProcessorNumber`)
 | `instr` tour 3, non épinglé | 1 / 931 | 242 | 0 | 27,6 / 62,6 | 11,6 / 15,0 |
 | `instr` tour 4, non épinglé | 0 / 932 | 275 | 0 | 27,5 / 62,3 | 11,7 / 14,9 |
 | `instr --pin p-cores`, tours 1 à 4 | 0 / 932 (chaque fois) | 0 | 0, 0, 0, 0 | 28,3 à 29,7 / 63,6 à 71,4 | 12,1 à 14,2 / 15,5 à 17,2 |
-| `avant`, tours 1 à 4 (non relevé) | — | — | 2, 4, 0, 0 | 54,4 ; 54,1 ; 32,5 ; 27,5 | 20,6 ; 20,4 ; 12,4 ; 11,6 |
+| `avant`, tours 1 à 4 (non relevé) | - | - | 2, 4, 0, 0 | 54,4 ; 54,1 ; 32,5 ; 27,5 | 20,6 ; 20,4 ; 12,4 ; 11,6 |
 
 Même image, même type, cœur E contre cœur P (essai `instr` tour 1, coût médian par image) :
 image ancre 118,2 contre 58,0 ms (recalage 64,6 contre 32,2) ; image qui réutilise un champ
@@ -279,7 +279,7 @@ faute de profileur sur ce PC, et n'a pas été réduit.
   `pearson`, recalage complet contre l'original sur un petit format synthétique bruité (scores de
   toutes les tuiles et décalages des tuiles estimées identiques au bit près).
 
-## 6. Marges avant / après, campagne d'origine (REJEU + TEST) — HISTORIQUE, voir § 6 bis
+## 6. Marges avant / après, campagne d'origine (REJEU + TEST) : HISTORIQUE, voir § 6 bis
 
 **Avertissement (relecture)** : les marges de cette campagne ne se sont pas reproduites. Le
 relecteur (72 essais dos à dos, 22 h 01 à 22 h 37, 4 essais par réglage à ×1,5) n'a tenu ×1,5 sur
@@ -301,15 +301,15 @@ inférieures n'ont perdu aucun état ET ont décodé 36 639 blocs (autant que ho
 
 | Réglage | ×1 | ×1,25 | ×1,5 | ×2 | ×2,5 | ×3 | **Marge** |
 |---|---|---|---|---|---|---|---|
-| avant, 2 fronts, non épinglé | 9 / 10 (12 perdus) | 3 / 5 (13, 33) | 2 / 5 | 0 / 5 | — | — | **< 1** |
-| lot, 2 fronts, non épinglé | 9 / 10 (3 perdus) | 3 / 5 (1, 2) | 2 / 5 | 0 / 5 | — | — | **< 1** |
-| lot, 2 fronts, épinglé P | 9 / 10 (8 perdus, lecteur arrêté 0,7 s) | 5 / 5 | 5 / 5 | 0 / 5 | — | — | **< 1** |
+| avant, 2 fronts, non épinglé | 9 / 10 (12 perdus) | 3 / 5 (13, 33) | 2 / 5 | 0 / 5 | - | - | **< 1** |
+| lot, 2 fronts, non épinglé | 9 / 10 (3 perdus) | 3 / 5 (1, 2) | 2 / 5 | 0 / 5 | - | - | **< 1** |
+| lot, 2 fronts, épinglé P | 9 / 10 (8 perdus, lecteur arrêté 0,7 s) | 5 / 5 | 5 / 5 | 0 / 5 | - | - | **< 1** |
 | avant, 3 fronts, non épinglé | 10 / 10 | 5 / 5 | 3 / 5 | 1 / 5 | 0 / 5 | 0 / 5 | **1,25** |
 | lot, 3 fronts, non épinglé | 10 / 10 | 5 / 5 | 5 / 5 | 1 / 5 | 0 / 5 | 0 / 5 | **1,5** |
 | lot, 3 fronts, épinglé P | 10 / 10 | 5 / 5 | 4 / 5 (lecteur arrêté 140 ms) | 3 / 5 | 0 / 5 | 0 / 5 | **1,25** |
-| lot, 4 fronts, épinglé P (exploratoire) | 3 / 3 | — | — | 1 / 3 (1 et 2 perdus) | 2 / 3 (3 perdus) | 1 / 3 (1 et 7 perdus) | 1 (3 essais seulement) |
-| lot, 2 fronts, épinglé E (comparaison) | 1 / 3 (5, 10 perdus) | — | — | — | — | — | < 1 |
-| lot, 3 fronts, épinglé E (comparaison) | 3 / 3 | — | — | — | — | — | — |
+| lot, 4 fronts, épinglé P (exploratoire) | 3 / 3 | - | - | 1 / 3 (1 et 2 perdus) | 2 / 3 (3 perdus) | 1 / 3 (1 et 7 perdus) | 1 (3 essais seulement) |
+| lot, 2 fronts, épinglé E (comparaison) | 1 / 3 (5, 10 perdus) | - | - | - | - | - | < 1 |
+| lot, 3 fronts, épinglé E (comparaison) | 3 / 3 | - | - | - | - | - | - |
 
 Coût du front, médiane [étendue] sur les essais à ×1 des p50 et p95 par essai (ms) :
 
@@ -356,7 +356,7 @@ Lecture :
   plus forte (charge avant jusqu'à 12,6 % ; fronts épinglés p50 jusqu'à 74 ms) : ils sont publiés tels
   quels.
 
-## 6 bis. Marges de la campagne de correction (REJEU + TEST) — CHIFFRES À RETENIR
+## 6 bis. Marges de la campagne de correction (REJEU + TEST) : CHIFFRES À RETENIR
 
 Campagne dos à dos du 2026-12-04, 23 h 21, au 2026-12-05, 0 h 39 : 168 essais, **8 par réglage et
 par vitesse**, ordre des réglages tourné d'un cran à chaque tour (`protocole/plan_rot.py`,
@@ -373,11 +373,11 @@ de soumission maximal dépasse 100 ms. Pièces : `rejeu_correction.csv` (un essa
 
 | Réglage | ×1 | ×1,25 | ×1,5 | ×2 | ×2,5 | Marge stricte | Marge banc valide |
 |---|---|---|---|---|---|---|---|
-| `avant3` : avant, 3 fronts, non épinglé | 8 / 8 | 8 / 8 | 8 / 8 | 0 / 8 (60 à 100 perdus ; 1 banc invalide) | — | **1,5** | 1,5 |
+| `avant3` : avant, 3 fronts, non épinglé | 8 / 8 | 8 / 8 | 8 / 8 | 0 / 8 (60 à 100 perdus ; 1 banc invalide) | - | **1,5** | 1,5 |
 | `c3` : lot, 3 fronts, non épinglé, lecture anticipée | 8 / 8 | 8 / 8 | 8 / 8 | 0 / 8 (12 à 39 perdus) | 0 / 8 (145 à 177 perdus) | **1,5** | 1,5 |
 | `c3P` : lot, 3 fronts, épinglé P, lecture anticipée | 8 / 8 | 8 / 8 | 8 / 8 | **8 / 8** | 0 / 8 (0 à 9 perdus ; tous sous 36 639 blocs) | **2** | 2 |
-| `c3P0` : lot, 3 fronts, épinglé P, SANS lecture anticipée | 8 / 8 | 8 / 8 | 8 / 8 | 7 / 8 (l'échec : lecteur arrêté 143 ms, banc invalide) | — | 1,5 | 2 |
-| `c2P` : lot, 2 fronts, épinglé P, lecture anticipée | 8 / 8 | 8 / 8 | 8 / 8 | non rejoué | — | ≥ 1,5 | ≥ 1,5 |
+| `c3P0` : lot, 3 fronts, épinglé P, SANS lecture anticipée | 8 / 8 | 8 / 8 | 8 / 8 | 7 / 8 (l'échec : lecteur arrêté 143 ms, banc invalide) | - | 1,5 | 2 |
+| `c2P` : lot, 2 fronts, épinglé P, lecture anticipée | 8 / 8 | 8 / 8 | 8 / 8 | non rejoué | - | ≥ 1,5 | ≥ 1,5 |
 
 Coût et occupation (médiane [min ; max] sur les 8 essais) :
 
@@ -601,18 +601,18 @@ système faute de mémoire (1 h 09). Pièces : `docs/reports/data/ff1_L8b/orches
   identique octet pour octet, `etats.csv` (22 colonnes) et `images.csv` (19 colonnes) identiques
   hors durées, SHA-256 du fichier identique, 36 639 / 36 639 blocs. **Confirmé.**
 - **Marges temps réel (REJEU + TEST, 60 essais dos à dos, session déverrouillée à chaque
-  essai)** — **machine NON au calme** : l'orchestrateur a lancé deux workflows et des commandes
+  essai)** : **machine NON au calme** ; deux autres traitements et des commandes ont été lancés
   pendant la série (9 h 24 et 9 h 37), et les essais de 9 h 32 à 9 h 34 ont un coût de front
   doublé sur TOUS les réglages (p50 43 à 70 ms contre 28 à 32). Ce contrôle ne vaut donc pas la
   campagne du § 6 bis ; il ne la contredit pas non plus.
 
 | Réglage | ×1 | ×1,5 | ×2 | ×2,5 |
 |---|---|---|---|---|
-| `A2` : avant le lot, 2 fronts, non épinglé | 4 / 5 (1 état perdu une fois) | — | — | — |
-| `N2P` : lot, 2 fronts épinglés P, lecture anticipée | 5 / 5 | 4 / 4 | 0 / 5 (20 à 236 perdus) | — |
-| `N3` : lot, 3 fronts non épinglés, lecture anticipée | 5 / 5 | 4 / 4 | 3 / 5 (les 2 échecs à 9 h 32 et 9 h 33 : 338 et 319 images sur cœur E, p50 65 à 70 ms) | — |
+| `A2` : avant le lot, 2 fronts, non épinglé | 4 / 5 (1 état perdu une fois) | - | - | - |
+| `N2P` : lot, 2 fronts épinglés P, lecture anticipée | 5 / 5 | 4 / 4 | 0 / 5 (20 à 236 perdus) | - |
+| `N3` : lot, 3 fronts non épinglés, lecture anticipée | 5 / 5 | 4 / 4 | 3 / 5 (les 2 échecs à 9 h 32 et 9 h 33 : 338 et 319 images sur cœur E, p50 65 à 70 ms) | - |
 | `N3P` : lot, 3 fronts épinglés P, lecture anticipée | 5 / 5 | 3 / 4 (l'échec : lecteur arrêté 12,1 s, banc invalide) | 3 / 5 (les 2 échecs à 9 h 32 et 9 h 34 : p50 55 à 63 ms, 0 image sur cœur E) | 0 / 3 (8 à 29 perdus) |
-| `N3P0` : comme `N3P` sans lecture anticipée | 4 / 5 (l'échec : lecteur arrêté 5,9 s, banc invalide) | — | 2 / 5 (deux des échecs avec retard de soumission 114 et 259 ms) | — |
+| `N3P0` : comme `N3P` sans lecture anticipée | 4 / 5 (l'échec : lecteur arrêté 5,9 s, banc invalide) | - | 2 / 5 (deux des échecs avec retard de soumission 114 et 259 ms) | - |
 
 Lecture :
 

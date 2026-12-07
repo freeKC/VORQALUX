@@ -1,4 +1,4 @@
-//! `ff1-labreplay ff1-edge` — ANALYSE SPATIALE RÉFÉRENCÉE d'une rafale FF1 (REJEU hors ligne,
+//! `ff1-labreplay ff1-edge` : ANALYSE SPATIALE RÉFÉRENCÉE d'une rafale FF1 (REJEU hors ligne,
 //! pas un transfert) : cause de l'excès d'erreurs du bord gauche de l'écran (séance B).
 //!
 //! Même chaîne que `ff1-run` ([`crate::ff1run`]) : récepteur du PRODUIT (`Ff1Receiver`, réglages

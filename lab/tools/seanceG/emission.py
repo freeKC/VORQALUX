@@ -658,7 +658,7 @@ def describe(session, em, js=None):
         if tours > 0:
             left = (wt - tours) * el / tours / 60
             parts.append(f"rebouclage des ESI : tour {tours} / {wt}, dans ≈ {left:.0f} min"
-                         + (" — PROCHE : arrêter l'émission" if left < 10 else ""))
+                         + (" - PROCHE : arrêter l'émission" if left < 10 else ""))
         else:
             parts.append(f"rebouclage des ESI après {wt} tours (premier tour en cours)")
     elif wt:
@@ -669,7 +669,7 @@ def describe(session, em, js=None):
                      f"{a.get('etats_presentes')} états présentés")
     if em.get("duration_max_s") and alive and t0:
         rest = em["duration_max_s"] - (now - t0)
-        parts.append(f"arrêt automatique (--duration) dans {rest / 60:.0f} min" + (" — PROCHE" if rest < 600 else ""))
+        parts.append(f"arrêt automatique (--duration) dans {rest / 60:.0f} min" + (" - PROCHE" if rest < 600 else ""))
     parts.append(f"journal {js['octets'] / 2 ** 20:.1f} Mio" + (" , ligne end présente" if js.get("end") else ""))
     return alive, " ; ".join(parts)
 
@@ -988,7 +988,7 @@ def cmd_apres(o):
            "identite_ok": not raisons, "couverture": None}
     dump_json(pj, rec)
     if raisons:
-        out(f"emission apres : ÉMISSION ROMPUE pendant la prise : {' ; '.join(raisons)} — prise en ÉCHEC (point 1 du "
+        out(f"emission apres : ÉMISSION ROMPUE pendant la prise : {' ; '.join(raisons)} - prise en ÉCHEC (point 1 du "
             "critère de G) ; code 23")
         # Portion du journal quand même versée (ce qui est sur disque), sans attente.
         o2 = dict(o, **{"wait-max": "0"})
@@ -1028,7 +1028,7 @@ def apres_differe(o, run, session, pj, avant, eid, cur):
     o2 = dict(o, **{"wait-max": "0"})
     rc = cmd_couverture(o2, quiet=bool(raisons))
     if raisons:
-        out(f"emission apres : prise « à vérifier » : continuité de l'émission NON ÉTABLIE ({' ; '.join(raisons)}) — prise "
+        out(f"emission apres : prise « à vérifier » : continuité de l'émission NON ÉTABLIE ({' ; '.join(raisons)}) - prise "
             "en ÉCHEC (point 1 du critère de G) ; code 23")
         return 23
     out(f"emission apres : prise « à vérifier » : même émission {eid}, continuité établie a posteriori ({preuve})")

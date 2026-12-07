@@ -1,4 +1,4 @@
-//! T04 (DOSSIER §12) : image synthétique sans bruit — marqueurs localisés, orientation
+//! T04 (DOSSIER §12) : image synthétique sans bruit ; marqueurs localisés, orientation
 //! correcte, les 4 voies × 18 tuiles décodées.
 
 mod common;

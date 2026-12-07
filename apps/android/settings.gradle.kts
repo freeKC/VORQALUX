@@ -1,4 +1,4 @@
-// VORQALUX Receiver — projet Gradle de l'application Android.
+// VORQALUX Receiver : projet Gradle de l'application Android.
 // Le réseau ne sert qu'au build, pour les dépôts Maven google() et mavenCentral().
 pluginManagement {
     repositories {

@@ -1,4 +1,4 @@
-# FF1, lot L3 — format FF1 v1 et bibliothèque `vq-fast` hors E/S
+# FF1, lot L3 : format FF1 v1 et bibliothèque `vq-fast` hors E/S
 
 Date : 2026-12-03 ; révisé le même jour après deux relectures adverses (constats et
 corrections : §10 ; relancés après correction : boucle idéale, amorçage, caméra dégradée,
@@ -410,7 +410,7 @@ lecture directe (« Anchored ») ; 0 échec.
 de π, règles, démodulation). Durées sur une machine partagée et chargée par d'autres calculs.
 
 Secours (corrigé après relecture : « codés mais jamais exercés ») : exercés par des estimations
-de `(A, B)` volontairement biaisées (TEST, `ff1_bootstrap.rs`) — biais de 2 % sur `A` : lu par
+de `(A, B)` volontairement biaisées (TEST, `ff1_bootstrap.rs`), biais de 2 % sur `A` : lu par
 balayage ; biais de 2 à 3 % avec le bandeau haut masqué : lu par balayage grâce à la lecture des
 deux bandeaux (avant correction : échec, renvoi à l'énumération) ; énumération appelée
 directement : écrans de la liste lus à leur géométrie exacte même avec un biais de 3 % sur `A`
@@ -487,7 +487,7 @@ compilation propre au lot, `D:/dev/VORQALUX/.target/ff1-revue`, l'exécutable de
 - `ad1_ff1_chain.csv` (ci-dessous) : identique au premier passage hors colonnes de durée.
 
 Nouveau (`ad1_ff1_chain.csv`) : la chaîne de décodage PRODUIT de FF1 sur les états réels
-assemblés par moyenne — a-hist64x2-w8 (`calibrate_with_known`, aucun bourrage sur une trame du
+assemblés par moyenne : a-hist64x2-w8 (`calibrate_with_known`, aucun bourrage sur une trame du
 labo), π FF1, puis `BlockCodec` (CRC32C, brouillage de graine FF1, lots de 16) en coset : une
 charge pseudo-aléatoire par bloc, encodée, dont les bits émis remplacent les bits affichés par
 le labo (`λ' = λ·(1 − 2t)·(1 − 2e)`) ; succès = charge rendue égale à la charge encodée.

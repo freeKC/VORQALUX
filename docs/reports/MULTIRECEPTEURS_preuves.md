@@ -17,7 +17,7 @@ face aux meilleures modulations conventionnelles, à matériel identique ?
 
 ## Résumé
 
-1. **Q1 — non démontré.** La propriété du code fontaine (tout récepteur qui reçoit assez de
+1. **Q1 : non démontré.** La propriété du code fontaine (tout récepteur qui reçoit assez de
    symboles reconstruit le fichier) est établie en SIMULATION, y compris pour un récepteur vierge
    arrivé en cours d'émission (T08 : 120 transferts sur 120 ; FF1 : 30 décalages sur 30). Sur
    matériel, seule la **reprise** d'un récepteur interrompu sur une émission qui a continué sans
@@ -34,7 +34,7 @@ face aux meilleures modulations conventionnelles, à matériel identique ?
    perte à ÷2, là où le code 3 affiché perd 61 % puis 100 % des blocs ; à flou ajouté 0,8 px, tous
    les codes perdent tout dès ÷1,5 (§4.2). La falaise tient d'abord au rendement fixe ; sa position
    dépend du flou réel.
-3. **Q2 — non démontré.** La règle du §6.1, appliquée telle qu'elle est écrite, rend « incomplet »
+3. **Q2 : non démontré.** La règle du §6.1, appliquée telle qu'elle est écrite, rend « incomplet »
    (aucune capture directe hors ÷1). La lecture manuelle sur rejeux (pas un verdict) ne trouve
    aucun écart significatif (6 états par condition), et **l'ordre des émissions dépend du flou
    supposé** du rejeu : à σ 0,8, des émissions à couches (P1, P0) sont devant le meilleur binaire
@@ -84,11 +84,11 @@ qu'à une seule définition. (iii) n'a jamais été tenté. **Q1 : non démontr�
 | Affirmation | Preuve existante | Étiquette | Effectif | Ce qui manque |
 |---|---|---|---|---|
 | Pour UN récepteur, Haar fait mieux que le binaire dense ou le PAM | A-d1 (`LAB_seance1_premier_contact.md` §4–5) : en valeur, le binaire au meilleur pas (3 px en RS dur, 2 px en codes souples) devance toutes les variantes P1 et tous les témoins ; information mesurée : binaire 2 px 1 246,8 Kio/s, PAM8 4 px 870,7, P1 « forts » 870,5, P0 697,9 | MESURE (RS dur), REJEU (codes souples) | 1 rafale, 6 états | rien n'appuie l'affirmation ; l'avance du binaire n'est significative (amendement 3) qu'en RS dur contre `mix248-equi-rs` et en codes souples contre `p1d2-c2-rs` et les quatre témoins, pas contre P1 à 1 px ni P0 |
-| Idem | `MODULATIONS.md` (en-tête, renvoi au §8.6) : « elles perdent en information pour quatre récepteurs sur six, gagnent pour un et font jeu égal pour le dernier » | SIMULATION | — | — |
+| Idem | `MODULATIONS.md` (en-tête, renvoi au §8.6) : « elles perdent en information pour quatre récepteurs sur six, gagnent pour un et font jeu égal pour le dernier » | SIMULATION | - | - |
 | Haar sert mieux plusieurs résolutions qu'un multiplexage de cellules (§6.1) | `MODULATIONS.md` §8.8 : 8 verdicts « non tranché » (4 paires × RS dur et codes souples) | SIMULATION | 19 à 38 états | captures directes à chaque résolution |
 | Idem, sur matériel | §6.1 appliqué tel qu'il est écrit à A-d1 : « incomplet » (aucune capture directe à ÷1,5, ÷2, ÷3) ; lecture manuelle sur rejeux : §3.6 | MESURE à ÷1, REJEU NON VALIDÉ ailleurs | 6 états | des captures directes ; effectifs : 8 / 33 / 32 / 22 rafales de ÷1 à ÷3 selon l'amendement 5 (CALCUL sur fractions **SIMULÉES**, marge de 20 % comprise) ; les fractions observées ici ne bornent pas l'effectif (§3.6) |
-| Avantage « spatio-temporel » (couches à cadences différentes) | P0 émet B à 10 états/s et H / V / D à 20 états/s ; aucune comparaison avec une émission à cadence unique de même débit brut ; `M3_prediction_physique.md` : la cadence lente divise le débit par 2 sans gain de couverture | SIMULATION | — | **NOT RUN** sur matériel |
-| Tous les records de débit | `FF1_seanceB.md` : 978 à 1 990 Kio/s utiles, binaire dense 2 px + LDPC + RaptorQ, sans ondelettes | MESURE (décodage hors ligne) | 4 rafales | — |
+| Avantage « spatio-temporel » (couches à cadences différentes) | P0 émet B à 10 états/s et H / V / D à 20 états/s ; aucune comparaison avec une émission à cadence unique de même débit brut ; `M3_prediction_physique.md` : la cadence lente divise le débit par 2 sans gain de couverture | SIMULATION | - | **NOT RUN** sur matériel |
+| Tous les records de débit | `FF1_seanceB.md` : 978 à 1 990 Kio/s utiles, binaire dense 2 px + LDPC + RaptorQ, sans ondelettes | MESURE (décodage hors ligne) | 4 rafales | - |
 
 **Q2 : non démontré.** Aucune mesure n'appuie un avantage de Haar ; les comparaisons à un récepteur
 le placent derrière le binaire dense, sans que l'écart soit toujours significatif.
@@ -121,7 +121,7 @@ l'identique (0 écart à ÷1,5, σ 0,8). Images identifiées : 348 / 386 à ÷1,
 ou 348 (σ 0) à ÷3. Échelle : 0,922 / 0,615 / 0,461 / 0,307 pixel capteur par pixel d'écran.
 
 **Limites (valent pour chaque chiffre de ce §3)** : 6 états par condition et une visite (≈ 0,4 s) ;
-÷1,5, ÷2, ÷3 sont des **rejeux dégradés non validés** — avec le réglage σ 0,8, le §5 de
+÷1,5, ÷2, ÷3 sont des **rejeux dégradés non validés** : avec le réglage σ 0,8, le §5 de
 MODULATIONS.md a mesuré jusqu'à +19 % d'écart à ÷2 entre rejeu et simulation directe ; aucun des
 deux réglages n'est validé sur matériel, ni sur l'information ni sur `utile_final` ; HDR actif ;
 phase caméra / écran non maîtrisée (§6 du rapport de séance).
@@ -260,8 +260,8 @@ nature de chaque point, l'outil les étiquetant tous « direct ») :
 
 | Flou ajouté | RS dur (4 paires) | codes souples (4 paires) | Écart significatif P1 / témoin apparié |
 |---|---|---|---|
-| σ 0,8 | « non tranché — puissance insuffisante » × 4 | « non tranché — puissance insuffisante » × 4 | aucun |
-| σ 0 | « non tranché — puissance insuffisante » × 4 | « non tranché — puissance insuffisante » × 4 | aucun |
+| σ 0,8 | « non tranché - puissance insuffisante » × 4 | « non tranché - puissance insuffisante » × 4 | aucun |
+| σ 0 | « non tranché - puissance insuffisante » × 4 | « non tranché - puissance insuffisante » × 4 | aucun |
 
 En valeur, P1 devance ses témoins à ÷1 (codes souples : 187,1 contre 102,0 à 119,1 pour
 `p1d2-c2-rs` ; 218,7 contre 84,1 pour `p1d3-c1-fins-rs`). Ailleurs, l'ordre dépend du flou : à
@@ -290,7 +290,7 @@ fourchette **n'est pas borné**, car à toutes les cases les intervalles sur 6 �
 (« P1 » ou « témoin » : émission devant en valeur ; « opt. » : effectif optimiste ; autre bout de
 la fourchette non borné partout ; toutes les paires dans les deux CSV.)
 
-Lecture : ces nombres ne dimensionnent rien de façon fiable — selon l'écart réel, de 1 rafale à
+Lecture : ces nombres ne dimensionnent rien de façon fiable ; selon l'écart réel, de 1 rafale à
 aucune limite ; ils changent d'un ordre de grandeur avec le flou supposé. La première version en
 tirait « ÷1 : 10 rafales atteignent 80 % » : phrase retirée. Le seul dimensionnement écrit avant
 les résultats reste celui de l'amendement 5 (fractions simulées : 8 / 33 / 32 / 22 rafales).
@@ -302,9 +302,9 @@ les résultats reste celui de l'amendement 5 (fractions simulées : 8 / 33 / 32 
 Rafale réelle F-r3 (séance B : code 3, rendement 2/3, tenue 6 soit 20 états/s, `f30m.bin` de
 30 Mio, 3840 × 2160, cadrage 0,964 pixel capteur par pixel d'écran, cellules de 2 px). Sous-ensemble
 des **600 premières images** (le fichier y est complet à l'image ≈ 528), réduit par `vqlab
-downscale` (intégration surfacique en lumière linéaire, **courbe de tons supposée sRGB** — la
+downscale` (intégration surfacique en lumière linéaire, **courbe de tons supposée sRGB** (la
 courbe réelle de la caméra, HDR actif, ne l'est pas ; le rejeu de A-d1 emploie la courbe estimée
-sur les rampes —, flou gaussien σ en pixels de sortie, bruit 1 code, graine 1) puis décodé par le
+sur les rampes), flou gaussien σ en pixels de sortie, bruit 1 code, graine 1) puis décodé par le
 récepteur du produit (`vorqalux fast-decode`, commit `ac188e0`, `--expect-sha256`). Référence : le
 même sous-ensemble sans réduction (`--frames 0..600` sur le brut). Script `falaise_ff1.sh`, résumé
 `falaise_ff1_tableau.py` → `falaise_ff1.csv`. **REJEU NON VALIDÉ** : aucune capture directe en
@@ -316,15 +316,15 @@ copie (§10).
 | Variante | px capteur par px écran | px capteur par cellule | Images verrouillées / bandeau lu / états identifiés | Blocs décodés / affichés | Fichier | Débit utile (Kio/s) |
 |---|---|---|---|---|---|---|
 | référence (aucune réduction) | 0,964 | 1,93 | 600 / 600 / 400 | 23 600 / 23 600 | **reconstruit**, SHA-256 identique | 1 745,4 |
-| ÷1, σ 0,8 (flou seul) | 0,964 | 1,93 | 600 / 600 / 400 | **0** / 23 600 | rien reçu | — |
-| ÷1,05 à ÷2, σ 0,8 (réglage par défaut du §5) | 0,918 à 0,482 | 1,84 à 0,96 | 600 / 600 / 400 | **0** / 23 600 | rien reçu | — |
+| ÷1, σ 0,8 (flou seul) | 0,964 | 1,93 | 600 / 600 / 400 | **0** / 23 600 | rien reçu | - |
+| ÷1,05 à ÷2, σ 0,8 (réglage par défaut du §5) | 0,918 à 0,482 | 1,84 à 0,96 | 600 / 600 / 400 | **0** / 23 600 | rien reçu | - |
 | ÷1,1, σ 0,4 | 0,876 | 1,75 | 600 / 600 / 400 | 23 600 / 23 600 | reconstruit | 1 745,4 |
 | ÷1,25, σ 0,4 | 0,771 | 1,54 | 600 / 600 / 400 | 23 598 / 23 600 | reconstruit | 1 735,6 |
 | ÷1,1, σ 0 | 0,876 | 1,75 | 600 / 600 / 400 | 23 600 / 23 600 | reconstruit | 1 745,4 |
 | ÷1,25, σ 0 | 0,771 | 1,54 | 600 / 600 / 400 | 23 599 / 23 600 | reconstruit | 1 735,6 |
 | ÷1,35, σ 0 | 0,714 | 1,43 | 600 / 600 / 400 | 23 597 / 23 600 | reconstruit | 1 735,6 |
-| **÷1,5, σ 0** (2560 × 1440) | 0,643 | 1,29 | 600 / 600 / 400 | **9 275** / 23 600 (39,3 %) | **0 / 120 chunks** | — |
-| ÷2, σ 0 (1920 × 1080) | 0,482 | 0,96 | 600 / 600 / 400 | **0** / 23 600 | rien reçu | — |
+| **÷1,5, σ 0** (2560 × 1440) | 0,643 | 1,29 | 600 / 600 / 400 | **9 275** / 23 600 (39,3 %) | **0 / 120 chunks** | - |
+| ÷2, σ 0 (1920 × 1080) | 0,482 | 0,96 | 600 / 600 / 400 | **0** / 23 600 | rien reçu | - |
 
 Lecture :
 
@@ -341,7 +341,7 @@ Lecture :
 3. **Réception partielle à ÷1,5** : 39 % des blocs passent. Le carrousel continu apportant des
    réparations neuves à chaque passage (ADR 0012, D5), un tel récepteur pourrait reconstruire le
    fichier en plusieurs passages, de l'ordre de 575 Kio/s utiles (CALCUL par la règle D5, §4.2
-   point 2) : **NOT RUN** — la rafale ne contient que ≈ 1,8 passage (621 états pour 352 par
+   point 2) : **NOT RUN** ; la rafale ne contient que ≈ 1,8 passage (621 états pour 352 par
    passage). C'est en principe un second récepteur à débit plus faible sur la même émission à une
    couche ; la première version de ce point (≈ 2,3 passages, ≈ 690 Kio/s de symboles neufs, sans la
    marge de 3 σ de D5) est remplacée par le calcul D5.
@@ -380,7 +380,7 @@ Lecture :
 1. **À flou ajouté nul, la falaise est d'abord une affaire de rendement** : la même modulation
    (binaire 2 px, même écran, même cadence) passe sans perte à ÷1,5 aux codes 0 à 2 et à ÷2 au
    code 0. Une émission FF1 à une seule couche, au code 0, servirait donc un récepteur 4K et un
-   récepteur 1920 × 1080 avec le même débit (NET 784,8 Kio/s, CALCUL sur REJEU NON VALIDÉ) — au prix
+   récepteur 1920 × 1080 avec le même débit (NET 784,8 Kio/s, CALCUL sur REJEU NON VALIDÉ) : au prix
    de la moitié du débit du code 3 pour le récepteur 4K.
 2. **Avec le code 3 actuel**, un récepteur à ÷1,5 (σ 0) perd 60,8 % des blocs ; la règle D5
    demanderait alors ε = 206 % (`eps_d5_pct`), soit ≈ 2,8 passages du carrousel continu, pour un
@@ -427,8 +427,8 @@ circulaire, colonne retirée.)
 
 **Récepteur limité à la voie B (CALCUL sur trace réelle)**. Hypothèses : carrousel séquentiel de
 l'émetteur 0.1.0 (chaque voie visite les blocs l'un après l'autre et émet les K = 1 025 sources et
-ses R = 257 réparations propres) — **périmé** (ordonnancement par fenêtre conjointe, ADR 0010) ;
-pertes par paquet émis indépendantes — **rejeté** par l'addendum de l'essai (« Un modèle à pertes
+ses R = 257 réparations propres) : **périmé** (ordonnancement par fenêtre conjointe, ADR 0010) ;
+pertes par paquet émis indépendantes : **rejeté** par l'addendum de l'essai (« Un modèle à pertes
 indépendantes est rejeté par les données ») ; 178,7 paquets/s sur B (bilan de l'émetteur), 8 paquets
 par symbole de 256 octets, un créneau sur 16 pour le manifeste ; RaptorQ décodable avec K + 2
 symboles.
@@ -537,7 +537,7 @@ grandeur tirés des débits de rapatriement mesurés) ; volumes sur la luminance
 rapatriement 11 à 22 Mio/s ; ≈ 25 Go libres sur le disque du PC (déchargement vers la machine de
 calcul ou rejeu et suppression au fil de l'eau) ; un seul téléphone ; 960 × 540 non offert.
 
-### 7.1 Étape 1 — caler la falaise et le rejeu (prérequis de Q1 et de Q2)
+### 7.1 Étape 1 : caler la falaise et le rejeu (prérequis de Q1 et de Q2)
 
 | Élément | Valeur |
 |---|---|
@@ -547,7 +547,7 @@ calcul ou rejeu et suppression au fil de l'eau) ; un seul téléphone ; 960 × 5
 | Durée de séance | ≈ 1 h 30 à 2 h (captures ≈ 10 min, quatre rapatriements ≈ 25 à 50 min au total, contrôles) |
 | Mesures tirées | blocs décodés par définition (récepteur produit), position réelle de la falaise ; pertes par code au rejeu (`ff1-run`) à chaque définition ; rejeu ÷r de la 4K comparé à la capture directe de même taille : le σ et le bruit du rejeu à retenir, critère ± 10 % sur l'information ET sur les blocs (MODULATIONS.md §5) |
 
-### 7.2 Q1 — démonstration à deux récepteurs
+### 7.2 Q1 : démonstration à deux récepteurs
 
 Le produit n'a pas de signal à couches (FF1) ou n'en a qu'un très lent (P0, ≈ 11 Kio/s). Trois
 voies, à choisir par le lot de conception :
@@ -584,7 +584,7 @@ Volume FF1 : 2 sessions × (une 4K de 31 s + une 1080p de 2 à 3 passages, ≈ 9
 ≈ 35 Gio, à rapatrier capture par capture ; quelques Gio en P0 (réception sur le téléphone, rien à
 rapatrier hors journaux).
 
-### 7.3 Q2 — rafales longues de la campagne dédiée
+### 7.3 Q2 : rafales longues de la campagne dédiée
 
 | Élément | Valeur |
 |---|---|

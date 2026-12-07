@@ -1,4 +1,4 @@
-# Multirésolution : P1 contre multiplexage spatial (règle MODULATIONS.md §6.1) — MESURE
+# Multirésolution : P1 contre multiplexage spatial (règle MODULATIONS.md §6.1) - MESURE
 
 Résolutions : ÷2 (1920×1080) : direct, MESURE, retenu pour le verdict ; ÷3 (1280×720) : direct, MESURE, retenu pour le verdict.
 
@@ -27,7 +27,7 @@ Contrôle de dérive (ordre inverse, règle 1) : aucun ordre inverse fourni ; ja
 | `mix1248-prop-rs` | binary_mix | 27,4 [0,6 ; 741,7] (60/3978 ; m_eff 6,0 ; 1 rép.) | 27,4 [0,6 ; 741,7] (60/3978 ; m_eff 6,0 ; 1 rép.) |
 | `mix248-prop-b-rs` | binary_mix | 64,8 [8,5 ; 300,4] (142/1290 ; m_eff 6,0 ; 1 rép.) | 35,6 [2,9 ; 270,4] (78/1290 ; m_eff 6,0 ; 1 rép.) |
 
-Pour information, intervalle par grappes de Kish de l'amendement 1 — **NON CONSERVATEUR** (retombe sur l'intervalle par blocs quand aucune hétérogénéité n'est observée ; jamais utilisé pour un verdict) :
+Pour information, intervalle par grappes de Kish de l'amendement 1 - **NON CONSERVATEUR** (retombe sur l'intervalle par blocs quand aucune hétérogénéité n'est observée ; jamais utilisé pour un verdict) :
 
 | Émission | ÷2 | ÷3 |
 |---|---|---|
@@ -52,7 +52,7 @@ Frontière sur les valeurs (sans intervalles, pour information) : `bin-c4-rs`, `
 
 - domination de `mix248-equi-rs` par `bin-c4-rs` NON ÉTABLIE (amendement 5) : `mix248-equi-rs` est devant en valeur en ÷3, écart non significatif (puissance insuffisante).
 
-### `p1d2-c2-rs` contre `mix248-prop-rs`, `mix248-equi-rs` — excursion inégale (témoin ± 0,5, B de P1 ± 0,2) — RS dur
+### `p1d2-c2-rs` contre `mix248-prop-rs`, `mix248-equi-rs` - excursion inégale (témoin ± 0,5, B de P1 ± 0,2) - RS dur
 
 Verdict : **incomplet (pas de capture directe valide en ÷1, ÷1,5 : amendement 5)** (sur ÷2, ÷3 ; SANS ÷1, ÷1,5 (pas de capture directe valide, ou rejeu non validé) ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
 
@@ -61,21 +61,21 @@ Verdict : **incomplet (pas de capture directe valide en ÷1, ÷1,5 : amendement 
 - contre `mix248-equi-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷2 : P1 devant, 3117 ; ÷3 : P1 devant, > 5 000.
 
-### `p1d2-c2-rs` contre `mix248-prop-b-rs` — excursion appariée (amendement 2 : témoin aux niveaux de B) — RS dur
+### `p1d2-c2-rs` contre `mix248-prop-b-rs` - excursion appariée (amendement 2 : témoin aux niveaux de B) - RS dur
 
 Verdict : **incomplet (pas de capture directe valide en ÷1, ÷1,5 : amendement 5)** (sur ÷2, ÷3 ; SANS ÷1, ÷1,5 (pas de capture directe valide, ou rejeu non validé) ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
 
 - contre `mix248-prop-b-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷2 : P1 devant, 3000 ; ÷3 : P1 devant, 418.
 
-### `p1d3-c1-rs` contre `mix1248-prop-rs` — excursion inégale — RS dur
+### `p1d3-c1-rs` contre `mix1248-prop-rs` - excursion inégale - RS dur
 
 Verdict : **incomplet (pas de capture directe valide en ÷1, ÷1,5 : amendement 5)** (sur ÷2, ÷3 ; SANS ÷1, ÷1,5 (pas de capture directe valide, ou rejeu non validé) ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
 
 - contre `mix1248-prop-rs` : P1 significativement meilleure en aucune ; témoin significativement meilleur en aucune ; intervalles qui se chevauchent en ÷2, ÷3.
   États par émission qu'il faudrait, si les fractions observées se maintenaient (CALCUL) : ÷2 : P1 devant, 856 ; ÷3 : P1 devant, 971.
 
-### `p1d3-c1-fins-rs` contre `mix1248-prop-rs` — excursion inégale — RS dur
+### `p1d3-c1-fins-rs` contre `mix1248-prop-rs` - excursion inégale - RS dur
 
 Verdict : **incomplet (pas de capture directe valide en ÷1, ÷1,5 : amendement 5)** (sur ÷2, ÷3 ; SANS ÷1, ÷1,5 (pas de capture directe valide, ou rejeu non validé) ; hors de R : ÷4 (taille(s) non annoncée(s) par probe.json : 960×540)).
 

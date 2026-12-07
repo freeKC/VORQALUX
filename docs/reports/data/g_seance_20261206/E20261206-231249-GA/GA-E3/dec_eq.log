@@ -14,7 +14,7 @@
 [fast-decode] image 1399 (t = 46.63 s) : 1400 verrouillées, 931 états décodés, 25311 / 54580 blocs, chunks vérifiés 48 / 48
 [fast-decode] image 1499 (t = 49.97 s) : 1500 verrouillées, 998 états décodés, 26820 / 58508 blocs, chunks vérifiés 48 / 48
 [fast-decode] image 1599 (t = 53.30 s) : 1600 verrouillées, 1065 états décodés, 28270 / 62436 blocs, chunks vérifiés 48 / 48
-fast-decode : PASS — fichier reconstruit, SHA-256 identique
+fast-decode : PASS - fichier reconstruit, SHA-256 identique
 nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
 égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8)
 jeu : <séance>/GA-E3/capture/s1_GA-E3_231821 (1920 × 1080, frame_count 1622) ; lignes 1622, illisibles 0, hors plage 0, images décodées 1622, dropped_before cumulé 0

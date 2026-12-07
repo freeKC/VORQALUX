@@ -1,4 +1,4 @@
-# FF1 — lot L8a : cœur temps réel du récepteur (PC seulement)
+# FF1, lot L8a : cœur temps réel du récepteur (PC seulement)
 
 Date : 2026-12-04. Base : `25238e0`. ADR : `docs/adr/0012-profil-rapide-binaire-dense-ldpc.md` (D6,
 « Budget temps réel », lots L6 et L8). Pièces : `docs/reports/data/ff1_L8a/`.
@@ -69,8 +69,8 @@ L8a, il coûte 0,01 ms par image (banc `ff1_rt`).
 
 **Marqueurs sur de vraies images** (REJEU, lecture seule,
 `work/lab/soir-20261203/A-r1/capture/`, 932 images 3840 × 2160) : détection complète 21,1 ms
-médiane (p95 22,5, max 26,8) — même ordre que les 22,9 ms du rapport L1 §8 sur A-d1.
-*Comparabilité* (vérifiée dans le code) : la trame du labo a les MÊMES marqueurs que FF1 —
+médiane (p95 22,5, max 26,8) : même ordre que les 22,9 ms du rapport L1 §8 sur A-d1.
+*Comparabilité* (vérifiée dans le code) : la trame du labo a les MÊMES marqueurs que FF1 :
 ArUco `DICT_4X4_50` d'identifiants 0..3, même détecteur `vq_phy::detect`, module
 `M = max(6, ⌊min(L, H)/100⌋) = 20` pour l'écran 3200 × 2000 (`FrameLayout::new`), donc carrés de
 6 modules aux mêmes positions que FF1 à M = 20 ; seuls diffèrent le bandeau (centré au labo, ancré
@@ -124,7 +124,7 @@ détection complète de la même image ; aucun verrouillage n'est maintenu sur u
 
 `FrontOptions::register_every` = N. Une image « ancre » recalcule le champ de décalages (recalage
 par pilotes) ; une ancre est due toutes les N images démodulées, sur une image dont une observation
-couvre au moins la moitié des rangées (sinon au plus tard après 2N) — sans cette condition, les
+couvre au moins la moitié des rangées (sinon au plus tard après 2N) : sans cette condition, les
 ancres tombaient toujours sur les images de transition (images propres et de transition
 alternent) et le champ venait d'une bande étroite. Toute image qui suit un repli de la détection,
 un changement de session ou un déplacement de l'écran de plus de la marge de dérive devient ancre
@@ -134,7 +134,7 @@ l'entrelacement) ; l'ancre publie son champ dès son recalage, avant l'échantil
 retard de 2, les images suivantes attendaient l'ancre 13 ms en moyenne dans le pipeline ; avec 3
 et la publication anticipée : 0,01 ms). L'homographie, elle, reste recalculée à chaque image à
 partir des marqueurs suivis (coût négligeable ; elle suit la dérive) : D6 parle d'homographie
-« figée », ce lot ne la fige pas — rien à gagner, et elle suit ainsi la dérive.
+« figée », ce lot ne la fige pas : rien à gagner, et elle suit ainsi la dérive.
 
 Effet de N (SIMULATION, un fil, suivi actif ; dérive de `fast-synth` par sauts d'une seconde ;
 pièce `recalage_amorti.csv`) :
@@ -177,7 +177,7 @@ submit() ──► [entrée : 3 images] ──► front × F ──► [étalonn
 - **Étalonnage × 1** (`Ff1DecodeStage`) : combinaison, étalonnage aveugle (fenêtre glissante),
   π⁻¹, graines ; **LDPC × L** (2) : un état entier par fil (`PreparedState::finish_with`, mémoire de
   lots gardée, `LdpcWorker`).
-- **Aucun fork-join par image** : inventaire de `rayon` à `HEAD` — `read_rulers` (rangées),
+- **Aucun fork-join par image** : inventaire de `rayon` à `HEAD`, soit `read_rulers` (rangées),
   `register` (tuiles), échantillonnage (rangées), égalisation (rangées), `decode_blocks` (lots
   LDPC) ; l'émetteur (`render.rs`) n'est pas concerné. Ces sites passent par `vq_fast::par`, qui
   calcule en séquentiel sur le fil appelant dans un `serial_scope` (tous les fils du pipeline) et
@@ -197,12 +197,12 @@ submit() ──► [entrée : 3 images] ──► front × F ──► [étalonn
   image refusée (`refused_queue_full`) ; (2) ≥ 2 images en attente → une observation dont toutes les
   rangées propres sont déjà couvertes par une image précédente du même état n'est pas démodulée
   (`observations_skipped_covered`) ; (3) ≥ 2 états en attente du LDPC → itérations plafonnées à 20
-  (`ldpc_capped_states`) — **le décodeur n'a pas de seconde passe** (D3 la mentionne « si retenue » :
+  (`ldpc_capped_states`) : **le décodeur n'a pas de seconde passe** (D3 la mentionne « si retenue » :
   non réalisée), rien à supprimer ; (4) file d'étalonnage ou LDPC pleine → l'état en attente le plus
   ancien est abandonné en entier (`abandoned_before_calibration`, `abandoned_before_ldpc`). Les
   abandons par changement d'époque (existants) sont comptés à part (`abandoned_epoch`).
 - **Équivalence** (TEST) : sans surcharge, mêmes états, mêmes blocs, mêmes itérations que
-  `Ff1Receiver` aux mêmes réglages — petit format (1280 × 800, M = 8, 28 images, caméra dégradée à
+  `Ff1Receiver` aux mêmes réglages : petit format (1280 × 800, M = 8, 28 images, caméra dégradée à
   obturateur déroulant) pour (F, L) = (1, 1), (2, 2), (3, 2), (4, 3), (2, 1), deux répétitions
   chacun (`pipeline_matches_the_offline_receiver_whatever_the_threads`) ; pleine résolution (c3) :
   `etats.csv` (17 colonnes : compteur, blocs, itérations, accord des références…) identique pour
@@ -210,7 +210,7 @@ submit() ──► [entrée : 3 images] ──► front × F ──► [étalonn
   `HEAD` aux réglages hors ligne (empreinte `8d2da9ac`). Test CLI
   `realtime_replay_matches_the_offline_decoder`.
 - **Copie de l'image** : 8,3 Mo (3840 × 2160) copiés par l'appelant en 2,7 à 3,5 ms (p50 ; max 7,2
-  à 9,2 ms) sur ce PC. Côté Android (NOT RUN) : ne pas copier — garder l'`Image` de l'`ImageReader`
+  à 9,2 ms) sur ce PC. Côté Android (NOT RUN) : ne pas copier ; garder l'`Image` de l'`ImageReader`
   (plan Y en `ByteBuffer` direct, `rowStride`) jusqu'à la fin de son front et la rendre ensuite
   (`MAX_IMAGES` = 6, D6) ; ou un pool de `ByteBuffer` directs recyclés. L'interface actuelle copie
   toujours ; une variante qui emprunte le plan et signale sa libération est à ajouter avec la
@@ -337,7 +337,7 @@ couvert. **NOT RUN : à établir par le banc sur l'appareil.**
 | Fils de front / étalonnage / LDPC | 2 / 1 / 2 ; le front est l'étage limitant ; 3 fils de front : marge 1,25 au lieu de 1,0 sur F-r3 (§12.4) | `RealtimeConfig`, `--front-threads`, `--ldpc-threads` |
 | Affinités par classe de cœur | non réglées (Windows) ; à épingler sur l'appareil (front et étalonnage sur A720, LDPC sur A720 ou A520 ?) | NOT RUN |
 | Plafond d'itérations (règle 3) et son déclenchement | 20 itérations à 2 états en attente : insuffisant sous forte surcharge | `ldpc_capped_iterations`, `ldpc_cap_backlog` |
-| Taille des files | entrée 3 (D6) — 5 absorbe le démarrage ; étalonnage 4 ; LDPC 4 | `input_queue`, `calib_queue`, `ldpc_queue` |
+| Taille des files | entrée 3 (D6) : 5 absorbe le démarrage ; étalonnage 4 ; LDPC 4 | `input_queue`, `calib_queue`, `ldpc_queue` |
 | Seuil de la règle (2) | 2 images en attente | `skip_covered_backlog` |
 | Suivi : marge de dérive, contrôle | 48 px ; contrôle toutes les 30 images | `TrackingOptions` |
 
@@ -430,22 +430,22 @@ CALCULÉ : états attendus − clos + abandonnés). Pièce `rejeu_reel.csv` (un 
 |---|---|---|---|---|---|---|---|
 | F-r1 (tenue 8, code 1) | 1 | v1, N = 4 | 2 | 139 et 170 / 0 | **0, 0** | 30 756 / 30 756 (2 / 2) | 69 – 70 |
 | F-r1 | 1,25 | v1, N = 4 | 1 | 362 / 8 (2 pertes consécutives) | 1 | 30 689 / 30 690 | 78 |
-| F-r1 | 1,5 / 2 | v1, N = 4 | 1 + 1 | 315 / 137 ; 129 / 458 | 14 ; 120 | — | 76 ; 79 |
+| F-r1 | 1,5 / 2 | v1, N = 4 | 1 + 1 | 315 / 137 ; 129 / 458 | 14 ; 120 | - | 76 ; 79 |
 | F-r3 (tenue 6, code 3) | 1 | ancien (lot A), N = 4 | 4 | 0 | 0 | **36 344 / 36 639** | 32 – 47 |
 | F-r3 | 1 | corrigé, N = 4 | 3 | 0 | 0 | **36 344 / 36 639** | 32 – 39 |
 | F-r3 | 1 | **final, N = 2** | 3 | 0 / 0 | **0, 0, 0** | **36 639 / 36 639** (3 / 3), SHA-256 identique | 36 – 38 |
-| F-r3 | 1 | corrigé, N = 1 | 2 | 156 – 176 / 0 | 16 ; 27 | — | 84 |
-| F-r3 | 1,25 | ancien, N = 4 | 2 | — / 47 ; 3 | 27 ; 2 | — | 36 – 47 |
-| F-r3 | 1,25 | corrigé, N = 4 | 2 | 26 ; 34 / 0 | 12 ; 18 | — | 45 – 46 |
-| F-r3 | 1,25 | final / corrigé, N = 2 | 3 | 32 – 182 / 0 – 8 | 9 ; 33 ; 72 | — | 45 – 53 |
-| F-r3 | 1,5 | ancien / corrigé, N = 4 | 2 + 2 | 99 – 144 refusées / 112 – 129 retirées | 38 – 63 / 40 – 55 | — | 39 – 45 |
+| F-r3 | 1 | corrigé, N = 1 | 2 | 156 – 176 / 0 | 16 ; 27 | - | 84 |
+| F-r3 | 1,25 | ancien, N = 4 | 2 | - / 47 ; 3 | 27 ; 2 | - | 36 – 47 |
+| F-r3 | 1,25 | corrigé, N = 4 | 2 | 26 ; 34 / 0 | 12 ; 18 | - | 45 – 46 |
+| F-r3 | 1,25 | final / corrigé, N = 2 | 3 | 32 – 182 / 0 – 8 | 9 ; 33 ; 72 | - | 45 – 53 |
+| F-r3 | 1,5 | ancien / corrigé, N = 4 | 2 + 2 | 99 – 144 refusées / 112 – 129 retirées | 38 – 63 / 40 – 55 | - | 39 – 45 |
 
 À ×1 (F-r3, binaire final, 3 essais) : front p50 36 à 38 ms (p95 97 à 99), étalonnage p50 13 ms,
 LDPC p50 18 ms, retard par état p50 72 ms (p95 125 ms), copie de l'image p50 0,7 ms, occupation :
 fronts 0,64 à 0,70, étalonnage 0,28, LDPC 0,17 à 0,20 ; débit utile 1 745,4 Kio/s ; retard de
 soumission p95 0,65 ms. À ×1 sur F-r1 (machine chargée : copie p50 4 ms), les deux fils de front
 étaient occupés à 0,97 : 15 à 18 % des images ont été retirées, une sur deux au plus, sans perte
-d'état — c'est la règle (1) corrigée qui tient ×1 ce jour-là ; avec l'ancienne règle, le relecteur
+d'état : c'est la règle (1) corrigée qui tient ×1 ce jour-là ; avec l'ancienne règle, le relecteur
 avait perdu 6 à 10 états dans les mêmes conditions de charge (essais non dos à dos : F-r1 a été
 supprimée avant que la comparaison puisse être refaite).
 
@@ -464,12 +464,12 @@ ni refusée : < 1 sur F-r1 (machine chargée), 1,0 sur F-r3.
 
 | Réglage | ×1 | ×1,25 | ×1,5 | Blocs |
 |---|---|---|---|---|
-| 2 fronts, N = 2 (défaut final) | tenu 5 / 5 | non tenu (3 / 3) | — | 36 639 / 36 639 à ×1 |
+| 2 fronts, N = 2 (défaut final) | tenu 5 / 5 | non tenu (3 / 3) | - | 36 639 / 36 639 à ×1 |
 | 2 fronts, N = 4 (ancien défaut) | tenu 3 / 3 (hors essais sous la suite de tests) | non tenu (2 / 2) | non tenu | **36 344 / 36 639** (295 perdus) |
-| 2 fronts, N = 8 | — | non tenu (3 et 9 perdus) | — | pertes |
-| 2 fronts, N = 1 | non tenu (16 et 27 perdus) | — | — | — |
-| **3 fronts, N = 2** | — | **tenu** (1 / 1) | non tenu (54 et 58) | 36 639 / 36 639 à ×1,25 |
-| 3 fronts, N = 4 | — | tenu (2 / 2) | tenu (2 / 2) | **36 344 / 36 639** |
+| 2 fronts, N = 8 | - | non tenu (3 et 9 perdus) | - | pertes |
+| 2 fronts, N = 1 | non tenu (16 et 27 perdus) | - | - | - |
+| **3 fronts, N = 2** | - | **tenu** (1 / 1) | non tenu (54 et 58) | 36 639 / 36 639 à ×1,25 |
+| 3 fronts, N = 4 | - | tenu (2 / 2) | tenu (2 / 2) | **36 344 / 36 639** |
 
 Lecture : N = 4 tient mieux la cadence mais perd 0,805 % des blocs sur cette rafale réelle au code
 3 (les 295 mêmes blocs à chaque essai : effet déterministe du champ réutilisé) ; N = 2 ne perd rien

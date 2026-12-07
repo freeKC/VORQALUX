@@ -46,5 +46,5 @@
   [OK] dynamique noir → blanc : 194.2 codes caméra (exigé ≥ 80)
   [OK] tour complet : toutes les conditions vues
   condition | états/s | captés | rangées | SER | I bit | N disc. | brut_aff | brut_ok | info | corrigé | utile (Kio/s)
-  aplats-9 | 15.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | — | —
-  bin-c2-h8 | 15.000000 | 1.000000 | 0.917683 | 0.068272 | 0.769972 | 1.584826 | 2018.7 | 1855.3 | 1532.2 | — | —
+  aplats-9 | 15.000000 |  |  |  |  |  | 0.0 | 0.0 | 0.0 | - | -
+  bin-c2-h8 | 15.000000 | 1.000000 | 0.917683 | 0.068272 | 0.769972 | 1.584826 | 2018.7 | 1855.3 | 1532.2 | - | -

@@ -1,4 +1,4 @@
-//! Variante a — étalonnage AVEUGLE sur les pilotes (ADR 0012 D3).
+//! Variante a : étalonnage AVEUGLE sur les pilotes (ADR 0012 D3).
 //!
 //! N'utilise que les cellules dont la valeur est connue d'un récepteur réel par le format : les
 //! pilotes du treillis au pas 8 (lab-frame v2 binaire : cellules `(cx, cy)` avec

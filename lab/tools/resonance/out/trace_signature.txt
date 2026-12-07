@@ -1,9 +1,9 @@
-# Signature temporelle des pertes — essai 2 (MESURÉ, traces à 1 ligne/s)
+# Signature temporelle des pertes - essai 2 (MESURÉ, traces à 1 ligne/s)
 
 Maximum de symboles complets/s (CALCULÉ) : 147.66 à 120 Hz nominal, 146.55 à 119.10 Hz (moyenne mesurée par l'émetteur).
 Perte par capture = 1 - valides / (18 × images traitées dans la seconde).
 
-## T1 — m3_essai2_trace_avant_arret.jsonl
+## T1 - m3_essai2_trace_avant_arret.jsonl
 
 Images traitées : 2631 en 89.66 s → 29.345 i/s (précision ± 2 images / durée, soit ± 0.022 i/s).
 
@@ -21,7 +21,7 @@ Plages de régimes (≥ 3 s) : régime, t début → t fin, durée, pertes moyen
 Changements de régime (instant, avant → après) :
   3 s aveugle→incomplet; 6 s incomplet→mixte; 21 s mixte→calme; 22 s calme→mixte; 31 s mixte→calme; 34 s calme→mixte; 35 s mixte→calme; 36 s calme→mixte; 38 s mixte→calme; 39 s calme→mixte; 40 s mixte→calme; 51 s calme→mixte; 52 s mixte→calme; 53 s calme→mixte; 55 s mixte→calme; 56 s calme→mixte; 58 s mixte→calme; 63 s calme→mixte; 64 s mixte→calme; 65 s calme→mixte; 66 s mixte→calme; 67 s calme→mixte; 69 s mixte→calme; 70 s calme→mixte; 73 s mixte→calme; 76 s calme→mixte; 77 s mixte→calme; 91 s calme→mixte
 
-## T2 — m3_essai2_trace_apres_reprise.jsonl
+## T2 - m3_essai2_trace_apres_reprise.jsonl
 
 Images traitées : 7709 en 259.34 s → 29.725 i/s (précision ± 2 images / durée, soit ± 0.008 i/s).
 

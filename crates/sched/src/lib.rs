@@ -1,4 +1,4 @@
-//! `vq-sched` — ordonnancement et session d'émission VORQALUX (contrat `docs/ARCHITECTURE.md`
+//! `vq-sched` : ordonnancement et session d'émission VORQALUX (contrat `docs/ARCHITECTURE.md`
 //! §3.4).
 //!
 //! - [`policy`] : trait [`SchedulePolicy`], carrousel [`P0Carousel`] à l'ordre exact du
@@ -9,13 +9,13 @@
 //!   sérialisables pour reprise du TX ;
 //! - [`packet_sim`] : banc de simulation logique au niveau paquet (temps de fin, ressources
 //!   du récepteur) servant à comparer les ordonnancements ;
-//! - [`session`] : [`TxSession`] — fichier gardé ouvert, préparation SHA-256/Merkle, manifeste,
+//! - [`session`] : [`TxSession`] ; fichier gardé ouvert, préparation SHA-256/Merkle, manifeste,
 //!   cache LRU borné d'encodeurs RaptorQ, `next_packet(lane)` ;
-//! - [`broadcast`] : [`Broadcaster`] — horloge de présentation (tenues B / détails), 18 paquets
+//! - [`broadcast`] : [`Broadcaster`] ; horloge de présentation (tenues B / détails), 18 paquets
 //!   par mise à jour de voie affectés aux tuiles en ordre ligne-major ;
-//! - [`pipeline`] : [`FramePipeline`] — pré-calcul borné sur un thread de travail pour ne
+//! - [`pipeline`] : [`FramePipeline`] ; pré-calcul borné sur un thread de travail pour ne
 //!   jamais bloquer une présentation ;
-//! - [`fast`] : profil rapide FF1 (ADR 0012 D5, lot L4) — [`FastCarousel`] (une voie, fenêtre de
+//! - [`fast`] : profil rapide FF1 (ADR 0012 D5, lot L4) ; [`FastCarousel`] (une voie, fenêtre de
 //!   W chunks, quota D5 par passage, réparations neuves à chaque tour, rattrapage ρ, état
 //!   sérialisable) et [`Ff1StateProducer`] (charges des blocs de chaque état, prêtes pour le
 //!   rendu `vq_fast::ff1::Ff1Renderer`), servi par [`TxSession::symbols_into`].

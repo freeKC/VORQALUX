@@ -1,4 +1,4 @@
-//! vq-fountain — adaptateur RaptorQ RFC 6330 pour les records VORQALUX (contrat docs/ARCHITECTURE.md §3.3).
+//! vq-fountain : adaptateur RaptorQ RFC 6330 pour les records VORQALUX (contrat docs/ARCHITECTURE.md §3.3).
 //!
 //! Chaque record de bloc (F = 262144 + 32*d octets, DOSSIER §6) est un objet RaptorQ indépendant,
 //! codé avec des paramètres **fixés** et non négociés : T = 256 octets, Z = 1 bloc source,

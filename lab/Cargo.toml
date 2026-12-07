@@ -1,4 +1,4 @@
-# VORQALUX Optical Lab — workspace cargo SÉPARÉ du workspace racine (son propre Cargo.lock).
+# VORQALUX Optical Lab : workspace cargo SÉPARÉ du workspace racine (son propre Cargo.lock).
 #
 # Le labo caractérise le couple écran-caméra indépendamment du transport RaptorQ et du stockage :
 # il peut dépendre par chemin de `crates/phy` (géométrie, ArUco, homographie), `crates/wire`

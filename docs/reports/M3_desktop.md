@@ -1,4 +1,4 @@
-# M3 — Émetteur Windows `vorqalux-tx` (apps/desktop)
+# M3 : Émetteur Windows `vorqalux-tx` (apps/desktop)
 
 Date : 2026-12-02. Poste : Windows 11 Pro 10.0.26220, Rust 1.100.1 (MSVC), portable hybride
 Intel UHD Graphics + NVIDIA GeForce RTX 4060 Laptop GPU. Toutes les valeurs ci-dessous ont été

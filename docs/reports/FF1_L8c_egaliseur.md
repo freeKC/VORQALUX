@@ -1,4 +1,4 @@
-# FF1 lot L8c — Égaliseur à voisinage aveugle dans le récepteur (option EXPÉRIMENTALE)
+# FF1 lot L8c : Égaliseur à voisinage aveugle dans le récepteur (option EXPÉRIMENTALE)
 
 Date : 2026-12-05. Arbre de base : commit `7a23d2b` (lot L8). Rafale réelle : **F-r3** de la séance B
 (code 3, rendement 2/3, tenue 6, 932 images 3840 × 2160, 621 états). Pièces :
@@ -63,7 +63,7 @@ agents actifs), relevées par les outils prévus (banc `vq_fast_bench stages`, r
 | `Ff1StateDecoder::with_neighbor_eq`, `neighbor_eq` ; appel avant l'étalonnage ; retrait de la fenêtre si l'état est écarté ; `StateReport::neighbor_ms`, `neighbor_identity_zones` | `crates/fast/src/ff1/decode.rs` | point d'insertion (avant `calibrate_with_known_at`) |
 | `Ff1ReceiverConfig::neighbor_eq` (défaut `None`), `Ff1ReceiverConfig::validate` ; `Ff1DecodeStage::from_config`, `with_neighbor_eq` (réglages invalides : égaliseur coupé, assertion en mise au point), `neighbor_eq`, `decoder` ; `Ff1Receiver::neighbor_eq` (égaliseur effectif) ; `Ff1DecodeStage::new` inchangé | `crates/fast/src/ff1/receiver.rs` | option hors ligne |
 | fil d'étalonnage du pipeline construit par `from_config` ; réglages invalides refusés au démarrage (`RealtimeConfig::validate` → `Ff1ReceiverConfig::validate`) | `crates/fast/src/ff1/realtime.rs` | option en temps réel |
-| `pub mod neighbor` et réexports | `crates/fast/src/ff1/mod.rs` | — |
+| `pub mod neighbor` et réexports | `crates/fast/src/ff1/mod.rs` | - |
 | `--neighbor-eq` ; `fastdecode::run_with(o, neighbor_eq, …)` (`run` inchangé) ; `RealtimeOptions::neighbor_eq` ; champ `neighbor_eq` des rapports et ligne « égaliseur à voisinage : ACTIVÉ » | `apps/cli/src/{fastdecode,fastrealtime,cli}.rs` | CLI |
 | champ `neighbor_eq` (faux par défaut) | `crates/ffi/src/session/fast/config.rs` | configuration JSON de `FastSession` |
 | `stages --neighbor-eq non|oui|les-deux|oui:SPEC[,…]` (réglages suffixés `_egal`, `_egal_SPEC`, étage « dont égaliseur à voisinage »), `realtime --neighbor-eq` | `crates/fast/devbench/src/{main,stages,realtime}.rs` | banc |
@@ -139,7 +139,7 @@ Le dénominateur de l'accord (CALCUL) : 621 états × (17 500 pilotes + 6 516 bi
 | produit actuel (a-hist64x2-w8) | 0 / 36 639 | 257 / 40 986 (0,627 %) | 2 822 / 37 881 (7,450 %) | 5 708 / 34 155 (16,712 %, dont 7 mots faux) | 0,8662 |
 | prototype `isi-aveugle+produit` | 0 | 0 | 1 (0,003 %) | 123 (0,360 %) | 0,9441 |
 | **produit L8c `isi-produit+produit`** | **0** | **0** | **1 (0,003 %)** | **123 (0,360 %)** | **0,9441** |
-| attendu (§ 10 du rapport bord gauche) | — | 0 | 1 | 123 | 0,9441 |
+| attendu (§ 10 du rapport bord gauche) | - | 0 | 1 | 123 | 0,9441 |
 
 **Ce que ce rejeu valide, et ce qu'il ne valide pas.** Aux codes 4 à 6 (et 3), c'est le MODULE
 de l'égaliseur du produit (`NeighborEqualizer::equalize`) qui est comparé au prototype : l'outil
@@ -228,11 +228,11 @@ avec l'implémentation du PRODUIT (`isi-produit:SPEC+produit`, pièces `F-r3_var
 
 | Variante (spec) | perdus code 4 / 5 / 6 (sur 40 986 / 37 881 / 34 155) | GMI (code 3) | erreur de signe (CALCUL) | itérations moy. code 6 | égaliseur p50, passes a / b / c | écart au livré (CALCUL, p50) |
 |---|---|---|---|---|---|---|
-| sans égaliseur (produit actuel) | 257 / 2 822 / 5 708 | 0,86623 | 3,43 % | 18,17 | — | — |
-| **livré** (défaut : 8 × 5, fenêtre 8, chaque état, `f64`) | **0 / 1 / 123** | **0,94414** | 1,37 % | 3,07 | 3,02 / 3,86 / 3,46 | — |
+| sans égaliseur (produit actuel) | 257 / 2 822 / 5 708 | 0,86623 | 3,43 % | 18,17 | - | - |
+| **livré** (défaut : 8 × 5, fenêtre 8, chaque état, `f64`) | **0 / 1 / 123** | **0,94414** | 1,37 % | 3,07 | 3,02 / 3,86 / 3,46 | - |
 | application en `f32` (`f32`) | 0 / 1 / 123 | 0,94414 | 1,37 % | 3,07 | 2,77 / 3,11 / 3,15 | −8 % / −19 % / −9 % |
 | apprentissage un état sur 2 (`k2`) | 1 / 2 / 158 | 0,94416 | 1,37 % | 3,12 | 2,65 / 2,71 / 2,95 | −12 % / −30 % / −15 % |
-| apprentissage un état sur 4 (`k4`) | 1 / 2 / 158 | 0,94419 | 1,37 % | 3,12 | NOT RUN | — |
+| apprentissage un état sur 4 (`k4`) | 1 / 2 / 158 | 0,94419 | 1,37 % | 3,12 | NOT RUN | - |
 | `f32` et un état sur 2 (`f32:k2`) | 1 / 2 / 158 | 0,94416 | 1,37 % | 3,12 | 2,78 / 2,51 / 2,74 | −8 % / −35 % / −21 % |
 | zones 1 × 1 (`z1x1`) | 0 / 43 / 338 | 0,93685 | 1,45 % | 3,83 | 3,14 / 3,80 / 3,83 | +4 % / −2 % / +11 % |
 
@@ -463,7 +463,7 @@ ingest.rs, mod tests : config_view_reports_the_neighbor_equalizer (faux par déf
 L'interface Kotlin ne lit pas `ConfigView` champ par champ (elle ne fait qu'écrire la
 configuration) : un champ de plus est sans effet sur l'application.
 
-## 9. Texte proposé pour l'ADR 0012 — « Précisions du lot L8c » (NON inséré)
+## 9. Texte proposé pour l'ADR 0012 : « Précisions du lot L8c » (NON inséré)
 
 > ## Précisions du lot L8c (2026-12-05)
 >
@@ -639,3 +639,13 @@ les codes non affichés ; REJEU du récepteur du produit pour le code affiché ;
 
 Restent NOT RUN : le banc sur le téléphone avec l'option (coût, tenue à froid et bridé), l'identité
 arm64 du vecteur figé, toute émission nouvelle aux codes 4 et 6.
+
+## 13. Note du 2026-12-07 : pièces et tiret cadratin
+
+Le 2026-12-07, par délégation du propriétaire, le caractère U+2014 (tiret cadratin) a été remplacé par
+un trait d'union dans 13 fichiers texte de `data/ff1_L8c/` (sorties de `fast-decode` sur les captures
+de la séance B, `summary.txt`, `go.out`) : tiret entouré d'espaces remplacé par un trait d'union entouré d'espaces, tiret isolé par un trait
+d'union, aucun autre changement.
+Ces pièces ne sont donc plus identiques octet pour octet aux sorties du programme : elles n'en
+diffèrent que par ce caractère. Les fichiers d'origine restent dans l'historique du dépôt (commit
+`c694979` et antérieurs).

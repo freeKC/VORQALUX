@@ -226,11 +226,11 @@ démontrée.
 | Récepteur (état moyen, F-r3, code 3) | GMI (REJEU) | Modèle (CALCUL) |
 |---|---|---|
 | Produit actuel (`a-hist64x2-w8`) | 0,866 | 0,871 (sans égaliseur) |
-| Étalonnage aveugle 8 × 5 | 0,879 | — |
+| Étalonnage aveugle 8 × 5 | 0,879 | - |
 | Égaliseur à voisinage aveugle + produit | 0,944 | 0,955 (égaliseur linéaire MMSE) |
-| Égaliseur + correction par cellule (§ 2.3) | — | 0,969 (hypothèse H-e) |
-| Égaliseur et étalonnage oracles (non réalisable) | 0,953 | — |
-| Voisines connues, modèle linéaire par niveau | — | 0,997 |
+| Égaliseur + correction par cellule (§ 2.3) | - | 0,969 (hypothèse H-e) |
+| Égaliseur et étalonnage oracles (non réalisable) | 0,953 | - |
+| Voisines connues, modèle linéaire par niveau | - | 0,997 |
 
 Aucun paramètre du modèle n'est ajusté sur la GMI. L'accord, à 0,005 et 0,011 bit près, est une
 **vérification sur la même rafale**, pas une validation indépendante. Sur les autres rafales
@@ -562,11 +562,11 @@ La mesure qui trancherait ne demande pas de code nouveau, mais un essai en banc 
 | Plus de 30 états/s, borne à voisines connues | × 1,64 à × 1,99 | CALCUL (borne ; détection conjointe NOT RUN) | idem + détection conjointe | semaines à mois |
 | PAM4 à 2 px, égaliseur linéaire | × 1,0 à × 1,32 (× 1,42 avec correction par cellule, H-e) | CALCUL ; mesure directe labo × 0,79 à × 1,16 | rafale PAM4 2 px et binaire jumeau, HDR coupé, rejouées avec égaliseur | nouveau format, étalonnage multiniveau, semaines |
 | PAM4 à 2 px, borne à voisines connues | × 1,53 à × 1,66 | CALCUL (borne ; détection conjointe NOT RUN) | idem + détection conjointe | semaines à mois |
-| PAM8 à 2 px | non tranché (modèle × 1,25, biaisé vers le bas) | — | `pam8-c2` dans la rafale P4 | nouveau format, semaines |
+| PAM8 à 2 px | non tranché (modèle × 1,25, biaisé vers le bas) | - | `pam8-c2` dans la rafale P4 | nouveau format, semaines |
 | Zone agrandie M = 12 / M = 6 | × 1,11 à × 1,16 / × 1,20 à × 1,29 | CALCUL (verrouillage NOT RUN) | rafales à M = 12 puis 8 : verrouillage, bandeaux, bord | paramètre existant, heures |
 | Couleur (chrominance 4:2:0) | × 1,0 à ≤ × 1,5 (sans la perte de luminance) | CALCUL prudent, NOT RUN | conditions `rgb` du labo, capture `chroma=true` | format et récepteur, semaines à mois |
 | Capture 4080 × 3060 | × 0,87 à × 1,07 | MESURE contradictoire + CALCUL | rafales jumelles 3840 / 4080 au même poste, ≥ 150 états | application produit, jours |
-| Structures de 1 px | aucun gain sans égaliseur (−7 à −9 %) | REJEU (labo) ; avec égaliseur NOT RUN | rejeu de `bin-c1` avec égaliseur | — |
+| Structures de 1 px | aucun gain sans égaliseur (−7 à −9 %) | REJEU (labo) ; avec égaliseur NOT RUN | rejeu de `bin-c1` avec égaliseur | - |
 
 ### 7.2 Plafonds (`empilement.csv`)
 

@@ -320,7 +320,7 @@ fn save_rgb_png(path: &Path, bgra: &[u8], w: u32, h: u32) -> std::io::Result<()>
 
 /// Résumé lisible.
 pub fn print_report(r: &SelftestReport, out: &mut dyn std::io::Write) -> std::io::Result<()> {
-    writeln!(out, "Auto-test de rendu — écran {}", r.display.label())?;
+    writeln!(out, "Auto-test de rendu - écran {}", r.display.label())?;
     for c in &r.captures {
         let p = &c.pixels;
         writeln!(

@@ -55,9 +55,9 @@ fn resume_label(
     }
 }
 
-/// Débit en ko/s (1 ko = 1000 o) à la française, « — » s'il n'est pas encore défini.
+/// Débit en ko/s (1 ko = 1000 o) à la française, « - » s'il n'est pas encore défini.
 fn kos(v: Option<f64>) -> String {
-    v.map_or("—".into(), |r| fr(r / 1000.0, 1))
+    v.map_or("-".into(), |r| fr(r / 1000.0, 1))
 }
 
 /// Fichier préparé, prêt à diffuser.
@@ -182,7 +182,7 @@ impl GuiState {
     pub fn ui(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
         egui::Frame::new().inner_margin(16).show(ui, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| {
-                ui.heading(RichText::new("VORQALUX — émetteur").strong());
+                ui.heading(RichText::new("VORQALUX - émetteur").strong());
                 ui.label("Transmission optique unidirectionnelle, de l'écran vers la caméra. Aucun réseau, aucun retour : l'émetteur ne sait jamais ce qui a été reçu.");
                 ui.add_space(8.0);
                 self.zone_file(ui, env);
@@ -517,7 +517,7 @@ impl GuiState {
                     ui.label(format!(
                         "cycle {}, bloc {}, {} paquets émis ({} états/s)",
                         l.cycles,
-                        l.current_block.map_or("—".into(), |b| b.to_string()),
+                        l.current_block.map_or("-".into(), |b| b.to_string()),
                         l.packets,
                         fr(l.states_per_s, 2)
                     ));
@@ -617,7 +617,7 @@ mod tests {
 
     #[test]
     fn rates_in_kilo_octets() {
-        assert_eq!(kos(None), "—");
+        assert_eq!(kos(None), "-");
         assert_eq!(kos(Some(259_416.18)), "259,4");
     }
 

@@ -1,4 +1,4 @@
-# FF1 — diagnostic RÉFÉRENCÉ d'une rafale du produit (`ff1-labreplay ff1-run`)
+# FF1 : diagnostic RÉFÉRENCÉ d'une rafale du produit (`ff1-labreplay ff1-run`)
 
 Date : 2026-12-04. Base : `HEAD` 260218d plus les modifications non commitées du workflow de
 préparation de la séance B. Cadre : ADR 0012 (décisions du 2026-12-03, précisions L4 à L6),
@@ -82,7 +82,7 @@ fichiers `src/ff1ref.rs` et `src/ff1run.rs` ; le mode `run` existant n'est pas m
    état au `etats.csv` d'un vrai passage de `vorqalux fast-decode`.
 6. **Verdict** (`summary.txt`, `verdict.json`, code de retour) : 0 `RÉFÉRENCE COHÉRENTE` ;
    3 `RÉFÉRENCE INCOHÉRENTE (identité de l'émission | données | empreintes | relecture |
-   compteurs filmés hors de l'émission journalisée | étiquette)` — AUCUN tableau de rejeu n'est
+   compteurs filmés hors de l'émission journalisée | étiquette)` : AUCUN tableau de rejeu n'est
    alors écrit ; 4 écarts rejeu / produit (à expliquer, `produit_rejeu.csv`) ; 5 aucun état
    décodé par le produit ; **6 `RÉFÉRENCE PARTIELLEMENT INCOHÉRENTE`** ; 1 erreur. Un état est
    « incohérent » quand son erreur dure dépasse 30 % ET dépasse de 20 points celle de ses pilotes
@@ -173,7 +173,7 @@ les codes FF1 non affichés : CRC et mots faux, décodage doublé), `--zones 8x5
 
 **Durée sur ce PC** (TEST, mesure unique) : rafale pleine résolution de 120 images / 60 états,
 douze codes, 32 fils : **30,0 s** au total (front du produit 83 ms par image, régénération
-18 ms par état, évaluation 0,30 s par état) — machine alors peu chargée. CALCUL pour une rafale de
+18 ms par état, évaluation 0,30 s par état) : machine alors peu chargée. CALCUL pour une rafale de
 la séance B (932 images, ≈ 465 états en 31 s) : ≈ 932 × 0,083 + 465 × 0,32 ≈ **3,8 min** dans le
 même état de la machine ; si la lenteur relevée aux lots L5 et L6 revient (front 388 à 451 ms
 par image, ≈ 5 fois plus), **≈ 15 à 20 min** (non mesuré sur un jeu de 932 images). Mémoire :
@@ -227,8 +227,8 @@ avec les rejeux lab-frame).
   récepteur (tardives, au-delà de 8 par état) ne sont pas rejouées.
 - Une image sans bandeau lu dont l'identité prédite est fausse dégrade l'état comme dans le
   produit ; l'oracle d'identité DOIT la signaler (voisin `c ± 1`, ou « identité douteuse » pour
-  un état plus éloigné) — déclenchement **non établi**, jamais exercé en SIMULATION (§2, point 2)
-  — et ne la corrige pas (pas de mode « oracle d'état »
+  un état plus éloigné), déclenchement **non établi**, jamais exercé en SIMULATION (§2, point 2),
+  et ne la corrige pas (pas de mode « oracle d'état »
   qui ré-attribuerait les images : NON RÉALISÉ, il exigerait de démoduler hors du front du
   produit).
 - Étalonnages oracle (`o-*`) : non pris en charge (ils exigent tous les états d'avance).
@@ -280,7 +280,7 @@ pourquoi (5,3 % d'erreur dure, pilotes lus, codes 0 à 4 sans perte, code 5 à 0
 
 | Référence fausse | Verdict | Mesure |
 |---|---|---|
-| Fichier différent (petit format) | `RÉFÉRENCE INCOHÉRENTE (identité de l'émission)`, code 3, avant toute lecture du jeu : SHA-256, nom, manifeste, étiquette ≠ journal | — |
+| Fichier différent (petit format) | `RÉFÉRENCE INCOHÉRENTE (identité de l'émission)`, code 3, avant toute lecture du jeu : SHA-256, nom, manifeste, étiquette ≠ journal | - |
 | Même, `--force-reference` | `RÉFÉRENCE INCOHÉRENTE (données, empreintes)`, code 3, aucun tableau | erreur dure **49,99 %** sur 60 états, pilotes 5,2 % |
 | Compteur initial + 5 (option contraire au journal, avertie) | `RÉFÉRENCE INCOHÉRENTE (données, empreintes)`, code 3, arrêt anticipé après 12 états | **46,7 %** (la case du manifeste du bloc 0, brouillée par le même compteur, coïncide), pilotes 5,2 % |
 | Pleine résolution, compteur initial + 1 | idem, arrêt anticipé | 49,4 à 49,6 % par état, pilotes ≤ 5,4 % |

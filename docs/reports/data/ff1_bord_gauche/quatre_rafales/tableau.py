@@ -42,7 +42,7 @@ for code in (3, 4, 5, 6):
         cases = []
         for r in presentes:
             d = donnees.get((r, v, code))
-            cases.append("—" if d is None else f"{d[0]} / {d[1]} ({d[2]:.3f} %)")
+            cases.append("-" if d is None else f"{d[0]} / {d[1]} ({d[2]:.3f} %)")
         print(f"| {v} | " + " | ".join(cases) + " |")
     print()
 print("Information par cellule (GMI, bit par cellule, états entiers)")
@@ -52,5 +52,5 @@ for v in VARIANTES:
     cases = []
     for r in presentes:
         d = donnees.get((r, v, 3))
-        cases.append("—" if d is None else d[3])
+        cases.append("-" if d is None else d[3])
     print(f"| {v} | " + " | ".join(cases) + " |")

@@ -1,4 +1,4 @@
-# FF1, lot L1b — front de réception produit (`vq-fast`) et étalonnage aveugle des LLR, rejoués sur la rafale réelle A-d1
+# FF1, lot L1b : front de réception produit (`vq-fast`) et étalonnage aveugle des LLR, rejoués sur la rafale réelle A-d1
 
 Date : 2026-12-03. Cadre : ADR 0012 (D1, D2, D3, D8, lot L1). **Aucun chiffre de ce rapport n'est
 un transfert** : c'est un **REJEU hors ligne** des images réellement filmées à la séance 1
@@ -212,8 +212,8 @@ d'assemblage**, donné pour chaque règle (`criteres.txt` §(b)) :
 
 | Variante | `bin-c2` | `bin-c2-rs` | `bin-c3-rs` | min du rapport à o-hist : meilleure / union / moyenne |
 |---|---|---|---|---|
-| o-gauss (`f32`, labo : 0,629 / 0,657 / 0,853) | 0,6292 | 0,6569 | 0,8532 | — |
-| o-hist (`f32`, labo : 0,6636 / 0,6908 / 0,9262) | 0,6636 | 0,6908 | 0,9262 | — |
+| o-gauss (`f32`, labo : 0,629 / 0,657 / 0,853) | 0,6292 | 0,6569 | 0,8532 | - |
+| o-hist (`f32`, labo : 0,6636 / 0,6908 / 0,9262) | 0,6636 | 0,6908 | 0,9262 | - |
 | o-hist (`i8`) | 0,6635 | 0,6907 | 0,9261 | 1 |
 | a-hist64-w1 | 0,6626 | 0,6893 | 0,9236 | 0,9971 / 0,9980 / 0,9907 |
 | a-hist64-w8 | 0,6628 | 0,6898 | 0,9250 | 0,9987 / 0,9988 / 0,9960 |
@@ -408,11 +408,11 @@ sous 87 à 100 % de charge (détection des marqueurs : 28,4 ms médians contre 2
 | Égalisation et valeurs souples | 34 | 4,4 | 8,2 | observation |
 | Front complet, toutes images | 386 | 27,4 | 47,1 | image |
 | Front du labo (`Analyzer::process`, toutes métriques) | 38 | 122,8 | 184,6 | image |
-| Assemblage meilleure / union / moyenne | 3 | 5,4 / 6,4 / 12,7 | — | moyenne par état de chaque condition |
+| Assemblage meilleure / union / moyenne | 3 | 5,4 / 6,4 / 12,7 | - | moyenne par état de chaque condition |
 | Étalonnage a-hist64-w8, moyenne (tables + LLR de 1,1 M cellules) | 18 | 25,2 | 32,9 | état |
 | Étalonnage a-hist64x2-w8, moyenne | 18 | 23,1 | 29,5 | état |
 | Étalonnage b-mix4x4, moyenne | 18 | 58,9 | 88,0 | état |
-| Étalonnage oracle (ajustement commun) | 3 | 13,8 à 20,3 | — | moyenne par état de chaque condition |
+| Étalonnage oracle (ajustement commun) | 3 | 13,8 à 20,3 | - | moyenne par état de chaque condition |
 | Signes et permutation | 276 | 9,2 | 20,0 | état |
 | Décodage entier par lots de 16, n = 16 128 | 828 | 0,07 | 0,38 | bloc (mur, 32 fils) |
 | Décodage flottant, n = 16 128 | 414 | 0,09 | 0,57 | bloc (mur, 32 fils) |
