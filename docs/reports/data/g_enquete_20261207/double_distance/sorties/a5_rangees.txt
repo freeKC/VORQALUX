@@ -1,0 +1,21 @@
+=== c1/rangees/GC-E5/rangees.csv : 1742 images résumées, 74760 rangées détaillées
+  côté gauche : rangées lues 930228 ; transition seule 42.1 % ; excès stable seul 2.6 % ; les deux 7.3 %
+  côté droit : rangées lues 930228 ; transition seule 53.5 % ; excès stable seul 1.4 % ; les deux 3.0 %
+  par dixième de hauteur de la zone de données (haut -> bas) : % impures (pureté < 0,95) [transition, excès stable]
+   60[62,34] 45[58,9] 35[48,1] 39[50,2] 43[51,3] 41[51,2] 40[50,2] 38[48,1] 36[49,1] 48[59,15]
+  terme de transition : médiane 0.0293 p75 0.0888 p90 0.2695 ; excès stable : médiane 0.0000 p75 0.0045 p90 0.0191 ; sc médian 0.0210
+  images-côtés détaillés 140 ; part impure moyenne 0.424 ; changements propre/impur le long de la hauteur (images partiellement impures) : médiane 16.0
+=== c1/rangees/GC-E5p/rangees.csv : 1742 images résumées, 74760 rangées détaillées
+  côté gauche : rangées lues 930228 ; transition seule 26.7 % ; excès stable seul 0.9 % ; les deux 0.5 %
+  côté droit : rangées lues 930228 ; transition seule 30.5 % ; excès stable seul 1.8 % ; les deux 0.9 %
+  par dixième de hauteur de la zone de données (haut -> bas) : % impures (pureté < 0,95) [transition, excès stable]
+   23[31,4] 20[30,0] 19[25,0] 19[28,2] 21[28,5] 20[27,6] 19[27,2] 18[27,1] 22[33,0] 23[35,1]
+  terme de transition : médiane 0.0062 p75 0.0314 p90 0.2716 ; excès stable : médiane 0.0000 p75 0.0039 p90 0.0121 ; sc médian 0.0097
+  images-côtés détaillés 140 ; part impure moyenne 0.203 ; changements propre/impur le long de la hauteur (images partiellement impures) : médiane 18.0
+=== c1/rangees/GC-E4/rangees.csv : 1742 images résumées, 224000 rangées détaillées
+  côté gauche : rangées lues 2787200 ; transition seule 11.5 % ; excès stable seul 0.1 % ; les deux 0.1 %
+  côté droit : rangées lues 2787200 ; transition seule 9.6 % ; excès stable seul 0.1 % ; les deux 0.0 %
+  par dixième de hauteur de la zone de données (haut -> bas) : % impures (pureté < 0,95) [transition, excès stable]
+   11[14,1] 10[11,0] 10[10,0] 10[10,0] 10[12,0] 10[15,0] 10[12,0] 10[10,0] 10[10,0] 9[12,1]
+  terme de transition : médiane 0.0000 p75 0.0086 p90 0.0432 ; excès stable : médiane 0.0000 p75 0.0014 p90 0.0060 ; sc médian 0.0069
+  images-côtés détaillés 140 ; part impure moyenne 0.101 ; changements propre/impur le long de la hauteur (images partiellement impures) : médiane 12.0

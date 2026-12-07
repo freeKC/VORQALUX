@@ -1,0 +1,147 @@
+--- a/crates/fast/labreplay/src/ff1run.rs
++++ b/crates/fast/labreplay/src/ff1run.rs
+@@ -131,9 +131,16 @@
+ //!     [--frames a..b] [--codes tous|ff1|affiche|0,3,16128:2/3,…] [--calibs a-hist64x2-w8,…]
+ //!     [--chain-coset] [--zones 8x5] [--force-reference] [--program c2:3x10,c2:0x6] [--pose N]
+ //!     [--neighbor-eq]
+-//! Codes de retour : 0 référence cohérente ; 3 RÉFÉRENCE INCOHÉRENTE ; 4 écarts entre le rejeu
+-//! et le décodage du produit (à expliquer) ; 5 aucun état décodé par le produit ; 6 RÉFÉRENCE
+-//! PARTIELLEMENT INCOHÉRENTE (tableaux écrits sans les états en cause) ; 1 erreur.
++//! Codes de retour : 0 référence cohérente ; 3 RÉFÉRENCE INCOHÉRENTE ; 4 écarts entre la chaîne
++//! rejouée et le décodage du produit (rejeu réel, étalonnage, charges ou décomptes : à expliquer) ;
++//! 5 aucun état décodé par le produit ; 6 RÉFÉRENCE PARTIELLEMENT INCOHÉRENTE (tableaux écrits
++//! sans les états en cause) ; 7 référence cohérente, chaîne rejouée identique au produit, écart du
++//! SEUL rejeu en coset du code affiché (blocs listés, par type, dans `verdict.json` →
++//! `types[].coset_only_blocks` / `product_only_blocks`) ; 8 comme 7 avec une référence
++//! partiellement incohérente ; 1 erreur. Avant le 2026-12-07 (proposition de l'enquête G),
++//! les cas 7 et 8 rendaient 4 ; `agreement.states_disagree` garde son sens d'origine (somme des
++//! deux sortes d'écarts) et deux champs le décomposent (`states_disagree_chain`,
++//! `states_disagree_coset_only`).
+ //! ```
+ 
+ use std::collections::{BTreeMap, BTreeSet};
+@@ -719,6 +726,11 @@
+     coset_block_diff: u64,
+     calib_diff: u64,
+     product_wrong_payload: u64,
++    /// États dont la chaîne rejouée diffère du produit (rejeu réel, étalonnage, charges,
++    /// décomptes) : c'est ce qui atteste, ou non, que le rejeu est la chaîne du produit.
++    states_disagree_chain: u64,
++    /// États dont SEUL le rejeu en coset du code affiché diffère du produit (chaîne identique).
++    states_disagree_coset_only: u64,
+ }
+ 
+ /// Rejeu d'une cellule : codes évalués, pistes, π et zones de SA géométrie (un seul à un type ;
+@@ -776,6 +788,11 @@
+     /// `--neighbor-eq` : GMI de la chaîne égalisée sur les seules cellules codées du code
+     /// affiché (`perm[..blocs·n]`, bourrage exclu) : celle de la clause (a) (D1).
+     gmi_coded: Gmi,
++    /// Blocs décodés par le rejeu en coset et pas par le produit, et l'inverse (ce type).
++    coset_only_blocks: u64,
++    product_only_blocks: u64,
++    /// États de ce type dont seul le rejeu en coset diffère du produit.
++    states_disagree_coset_only: u64,
+ }
+ 
+ /// Mesures d'un état assemblé contre sa référence.
+@@ -1347,20 +1364,29 @@
+             a.coset_block_diff += (coset_only.len() + prod_only.len()) as u64;
+             a.calib_diff += u64::from(!calib_same);
+             a.product_wrong_payload += pwrong;
+-            let disagree = real_diff > 0
+-                || !coset_only.is_empty()
+-                || !prod_only.is_empty()
++            // Deux sortes d'écarts, comptées à part : la chaîne rejouée (rejeu réel, étalonnage,
++            // charges, décomptes), qui atteste que le rejeu est la chaîne du produit, et le seul
++            // rejeu en coset du code affiché (enquête G, 2026-12-07 : écart par les égalités
++            // `L = 0`, voir `decode_int`).
++            let chain_disagree = real_diff > 0
+                 || !calib_same
+                 || pwrong > 0
+-                || (!dt.chain.is_empty() && !counts_same)
+-                || coset_und != r.lost_crc;
++                || (!dt.chain.is_empty() && !counts_same);
++            let coset_disagree =
++                !coset_only.is_empty() || !prod_only.is_empty() || coset_und != r.lost_crc;
++            let disagree = chain_disagree || coset_disagree;
+             a.states_disagree += u64::from(disagree);
++            a.states_disagree_chain += u64::from(chain_disagree);
++            a.states_disagree_coset_only += u64::from(coset_disagree && !chain_disagree);
+             let ta = &mut self.types[kind];
+             ta.states += 1;
+             ta.blocks += r.blocks as u64;
+             ta.product_decoded += r.decoded as u64;
+             ta.coset_ok += cset.len() as u64;
+             ta.real_ok += real_ok as u64;
++            ta.coset_only_blocks += coset_only.len() as u64;
++            ta.product_only_blocks += prod_only.len() as u64;
++            ta.states_disagree_coset_only += u64::from(coset_disagree && !chain_disagree);
+             if let Some(g) = &dt.gmi {
+                 ta.gmi.merge(g);
+             }
+@@ -2249,7 +2275,8 @@
+         summary,
+         "produit contre rejeu (code affiché {}, états comparés {}) : états en désaccord {} ; \
+          blocs différents rejeu réel / produit {} ; rejeu coset / produit {} ; étalonnages \
+-         différents {} ; charges décodées par le produit différentes de celles de l'émetteur {}",
++         différents {} ; charges décodées par le produit différentes de celles de l'émetteur {} \
++         (états : chaîne différente {}, seul le rejeu en coset différent {})",
+         if mixed {
+             "de chaque état".to_string()
+         } else {
+@@ -2260,7 +2287,9 @@
+         a.real_block_diff,
+         a.coset_block_diff,
+         a.calib_diff,
+-        a.product_wrong_payload
++        a.product_wrong_payload,
++        a.states_disagree_chain,
++        a.states_disagree_coset_only
+     )
+     .ok();
+     // Par type (session mêlée : un type par ligne ; à un type, une ligne).
+@@ -2418,6 +2447,9 @@
+             "type": t.label, "states": t.states, "blocks": t.blocks,
+             "product_decoded": t.product_decoded, "coset_ok": t.coset_ok,
+             "gmi_bits": t.gmi.result().gmi,
++            "coset_only_blocks": t.coset_only_blocks,
++            "product_only_blocks": t.product_only_blocks,
++            "states_disagree_coset_only": t.states_disagree_coset_only,
+         })).collect::<Vec<_>>(),
+         "states_type_mismatch": diag.states_type_mismatch.len(),
+         "label": label,
+@@ -2440,6 +2472,8 @@
+         "sha_mismatch": diag.sha_mismatch,
+         "counts_mismatch": diag.counts_mismatch,
+         "agreement": {"states": a.states, "states_disagree": a.states_disagree,
++            "states_disagree_chain": a.states_disagree_chain,
++            "states_disagree_coset_only": a.states_disagree_coset_only,
+             "real_block_diff": a.real_block_diff, "coset_block_diff": a.coset_block_diff,
+             "calib_diff": a.calib_diff, "product_wrong_payload": a.product_wrong_payload},
+         "fast_decode": fd_note,
+@@ -2733,7 +2767,7 @@
+         )
+         .ok();
+     }
+-    if a.states_disagree > 0 {
++    if a.states_disagree_chain > 0 {
+         let v = if partial {
+             format!("{partial_v}, ÉCARTS ENTRE LE REJEU ET LE PRODUIT (voir produit_rejeu.csv)")
+         } else {
+@@ -2742,6 +2776,16 @@
+         };
+         return finish(&mut summary, &v, 4, extra);
+     }
++    if a.states_disagree_coset_only > 0 {
++        // Chaîne rejouée identique au produit ; seul le rejeu en coset du code affiché diffère.
++        let what = "ÉCART DU SEUL REJEU EN COSET (chaîne rejouée identique au produit ; voir \
++                    produit_rejeu.csv et verdict.json → types)";
++        return if partial {
++            finish(&mut summary, &format!("{partial_v}, {what}"), 8, extra)
++        } else {
++            finish(&mut summary, &format!("RÉFÉRENCE COHÉRENTE, {what}"), 7, extra)
++        };
++    }
+     if partial {
+         return finish(&mut summary, &partial_v, 6, extra);
+     }

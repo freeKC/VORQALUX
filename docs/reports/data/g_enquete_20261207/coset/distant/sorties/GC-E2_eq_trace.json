@@ -1,0 +1,94 @@
+{
+ "etiquette": "GC-E2_eq",
+ "blocs_traces": 12249,
+ "controles": {
+  "miroir_ecarts_total (attendu 0)": 0,
+  "syndrome_coset_predit_ecarts_total (attendu 0)": 0,
+  "issue_reelle_predite_conforme": "12249/12249",
+  "issue_coset_predite_conforme": "12249/12249"
+ },
+ "recoupement_produit_rejeu": {
+  "blocs_fichier": 0,
+  "blocs_trace": 0,
+  "identiques": true
+ },
+ "par_type": {
+  "c2:2": {
+   "blocs": 4560,
+   "reel_ok": 4560,
+   "coset_ok": 4560,
+   "reel_ok_avec_egalite_c1": 77,
+   "coset_arret_retarde": 77,
+   "coset_retarde_mais_reussi": 77
+  },
+  "c2:3": {
+   "blocs": 5900,
+   "reel_ok": 5900,
+   "coset_ok": 5900,
+   "reel_ok_avec_egalite_c1": 67,
+   "coset_arret_retarde": 67,
+   "coset_retarde_mais_reussi": 67
+  },
+  "c4:3": {
+   "blocs": 1414,
+   "reel_ok": 1414,
+   "coset_ok": 1414,
+   "reel_ok_avec_egalite_c1": 1,
+   "coset_arret_retarde": 1,
+   "coset_retarde_mais_reussi": 1
+  },
+  "c8:0": {
+   "blocs": 375,
+   "reel_ok": 375,
+   "coset_ok": 375
+  }
+ },
+ "desaccords": [],
+ "taux_par_classe_de_pertes": {
+  "c2:2 pertes = 0": {
+   "etats": 76,
+   "blocs": 4560,
+   "reel_ok": 4560,
+   "reel_ok_avec_egalite_c1": 77,
+   "desaccords": 0
+  },
+  "c2:3 pertes = 0": {
+   "etats": 100,
+   "blocs": 5900,
+   "reel_ok": 5900,
+   "reel_ok_avec_egalite_c1": 67,
+   "desaccords": 0
+  },
+  "c4:3 pertes = 0": {
+   "etats": 101,
+   "blocs": 1414,
+   "reel_ok": 1414,
+   "reel_ok_avec_egalite_c1": 1,
+   "desaccords": 0
+  },
+  "c8:0 pertes = 0": {
+   "etats": 125,
+   "blocs": 375,
+   "reel_ok": 375,
+   "reel_ok_avec_egalite_c1": 0,
+   "desaccords": 0
+  }
+ },
+ "iterations_arret_reel": {
+  "tous_reussis": {
+   "0": 1320,
+   "1": 469,
+   "2": 2291,
+   "3": 7566,
+   "4": 583,
+   "5": 16,
+   "6": 4
+  },
+  "reussis_avec_egalite_c1": {
+   "0": 1,
+   "2": 119,
+   "3": 24,
+   "4": 1
+  }
+ }
+}

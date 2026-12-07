@@ -1,0 +1,82 @@
+# Journal des commandes (durées et dossiers : informatifs, hors relevé)
+[0] 0.3 s (essai 1, dossier <racine>) cargo build --release --locked --offline -j 4 -p vorqalux -p vorqalux-tx
+[0] 0.2 s (essai 1, dossier <racine>) cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay
+[0] 0.3 s (essai 1, dossier <racine>) cargo build --release --offline -j 4 --manifest-path crates/fast/labreplay/Cargo.toml
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_ff1_petit-c0-t8) <cible>/release/vorqalux-tx send source.bin --profile fast --code 0 --hold 8 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.1 s (essai 1, dossier <travail>\runs\emission_ff1_petit-c1-t8-verify) <cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --hold 8 --verify --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_ff1_petit-c2-t6) <cible>/release/vorqalux-tx send source.bin --profile fast --code 2 --hold 6 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_ff1_petit-c3-t6) <cible>/release/vorqalux-tx send source.bin --profile fast --code 3 --hold 6 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_ff1_petit-c3-t8-passe-unique) <cible>/release/vorqalux-tx send source.bin --profile fast --code 3 --hold 8 --single-pass --screen 1280x800 --module 8 --offscreen tx --store hashes --states 400 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_ff1_petit-c4-t6-experimental) <cible>/release/vorqalux-tx send source.bin --profile fast --code 4 --hold 6 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.1 s (essai 1, dossier <travail>\runs\emission_ff1_pleine-c3-t6) <cible>/release/vorqalux-tx send source.bin --profile fast --code 3 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 24 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.2 s (essai 1, dossier <travail>\runs\emission_ff1_G-A-t6) <cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.2 s (essai 1, dossier <travail>\runs\emission_ff1_G-A-t8) <cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 8 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.2 s (essai 1, dossier <travail>\runs\emission_ff1_G-C-t6) <cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.2 s (essai 1, dossier <travail>\runs\emission_ff1_G-C-t8) <cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 8 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_ff1_petit-c5-t8-experimental) <cible>/release/vorqalux-tx send source.bin --profile fast --code 5 --hold 8 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_ff1_petit-c6-t6-experimental) <cible>/release/vorqalux-tx send source.bin --profile fast --code 6 --hold 6 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_ff1_petit-cell3) <cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --cell 3 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.1 s (essai 1, dossier <travail>\runs\emission_ff1_pleine-cell12) <cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --cell 12 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 24 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.2 s (essai 1, dossier <travail>\runs\emission_ff1_pleine-prog-c3-c6-c12) <cible>/release/vorqalux-tx send source.bin --profile fast --program c3:1x8,c6:3x8,c12:3x16 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 64 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_ff1_petit-rho-fenetres) <cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --rho 0.25 --window 1 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_p0_inspect) <cible>/release/vorqalux inspect source.bin --json
+[0] 0.1 s (essai 1, dossier <travail>\runs\emission_p0_trames-p0) <cible>/release/vorqalux export-frames source.bin --out trames --count 36 --scale 1 --schedule p0 --json
+[0] 0.1 s (essai 1, dossier <travail>\runs\emission_p0_trames-joint64) <cible>/release/vorqalux export-frames source.bin --out trames --count 36 --scale 1 --schedule joint:64 --json
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_p0_simulation-p0) <cible>/release/vorqalux-tx simulate source.bin --schedule p0 --seconds 2 --report bilan.json --txlog journal.jsonl
+[0] 0.0 s (essai 1, dossier <travail>\runs\emission_p0_simulation-joint64) <cible>/release/vorqalux-tx simulate source.bin --schedule joint:64 --seconds 2 --report bilan.json --txlog journal.jsonl
+[0] 43.9 s (essai 1, dossier <travail>\runs\reception_fr3_fast-decode-sans-egaliseur) <cible>/release/vorqalux fast-decode --capture <capture> --out dec --expect-sha256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a --threads 4 --progress-every 0
+[0] 44.2 s (essai 1, dossier <travail>\runs\reception_fr3_fast-decode-egaliseur) <cible>/release/vorqalux fast-decode --capture <capture> --out dec --expect-sha256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a --threads 4 --progress-every 0 --neighbor-eq
+[0] 95.3 s (essai 1, dossier <travail>\runs\reception_fr3_ff1-run-sans-egaliseur) <cible_labreplay>/release/ff1-labreplay ff1-run --capture <capture> --file <fichier_fr3> --txlog <fr3>/tx_log.jsonl --out run --codes affiche --fast-decode <travail>/runs/reception_fr3_fast-decode-sans-egaliseur/dec/rapport
+[0] 3216.2 s (essai 1, dossier <travail>\runs\reception_fr3_ff1-run-egaliseur) <cible_labreplay>/release/ff1-labreplay ff1-run --capture <capture> --file <fichier_fr3> --txlog <fr3>/tx_log.jsonl --out run --codes affiche --fast-decode <travail>/runs/reception_fr3_fast-decode-egaliseur/dec/rapport --neighbor-eq
+[0] 0.4 s (essai 1, dossier <travail>\runs\reception_p0_logique) <cible>/release/vorqalux logical source.bin --store magasin --loss 0.1 --seed 1 --lanes bhvd --trace trace.jsonl --progress 0 --json
+[0] 3.7 s (essai 1, dossier <travail>\runs\reception_ff1_logique) <cible>/release/vorqalux fast-logical --work w --size 1Mio --gen-seed 1 --code 1 --width 1280 --height 800 --module 8 --block-loss 0.05 --state-loss 0.02 --seed 1 --csv etats.csv --json
+[0] 44.6 s (essai 1, dossier <travail>\runs\reception_p0_optique-synthetique) <cible>/release/vorqalux sim source.bin --store magasin --preset typical --seed 1 --max-seconds 60 --progress 0 --tx-report bilan_tx.json --json
+[0] 23.0 s (essai 1, dossier <travail>\runs\reception_p0_optique-synthetique-serie) <cible>/release/vorqalux sim source.bin --store magasin --preset typical --seed 1 --max-seconds 60 --progress 0 --tx-report bilan_tx.json --json --serial-demod
+[0] 0.7 s (essai 1, dossier <travail>\runs\reception_p0_decode-frames) <cible>/release/vorqalux export-frames source.bin --out trames --count 200 --scale 1 --refresh 20 --schedule joint:64 --json
+[0] 1.2 s (essai 1, dossier <travail>\runs\reception_p0_decode-frames) <cible>/release/vorqalux decode-frames trames --store magasin --trace trace.jsonl --progress-every 0 --json
+[0] 5.7 s (essai 1, dossier <travail>\runs\reception_ff1_croise-synthetique) bash <racine>/tools/ff1_croise.sh --work <travail>/runs/reception_ff1_croise-synthetique/croise --no-build --keep
+[0] 2.1 s (essai 1, dossier <travail>\runs\reception_ff1_croise-synthetique\croise) <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-un-fil/dec --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --threads 1 --progress-every 0 --json
+[2] 0.9 s (essai 1, dossier <travail>\runs\reception_ff1_croise-synthetique\croise) <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames ..60
+[0] 1.1 s (essai 1, dossier <travail>\runs\reception_ff1_croise-synthetique\croise) <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames 60.. --resume
+[0] 1.1 s (essai 1, dossier <travail>\runs\reception_ff1_croise-synthetique\croise) <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_magasin-avant-reprise/mag --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --frames 60.. --resume --progress-every 0 --json
+[0] 0.7 s (essai 1, dossier <travail>\runs\reception_ff1_ffi-fast-replay-croise) <cible>/release/examples/vq_ffi_fast_replay --capture <travail>/runs/reception_ff1_croise-synthetique/croise/cap --store magasin --config '{"accept":"first","fingerprint":true,"input_queue":4096,"degrade":false}' --free --out bilan.json
+[0] 0.0 s (essai 1, dossier <racine>) git ls-files -z -- 'fixtures/*' 'crates/*/tests/vectors/*' 'crates/*/tests/oracle/*' 'tools/sim/fixtures/*' 'apps/cli/tests/fixtures/**' 'apps/android/app/src/test/resources/native-fixtures/*' 'apps/android/app/src/testDebug/resources/bench-fixtures/**' reference_vectors.py research_vectors.py v3_vectors.py
+[0] 0.1 s (essai 1, dossier <racine>) python -I -B -X utf8 reference_vectors.py --check
+[0] 0.4 s (essai 1, dossier <racine>) python -E -s -B -X utf8 research_vectors.py --check
+[0] 0.1 s (essai 1, dossier <racine>) python -I -B -X utf8 v3_vectors.py --check
+[0] 0.1 s (essai 1, dossier <racine>) python -I -B -X utf8 crates/sched/tests/oracle/r1s_vectors.py
+[1] 0.1 s (essai 1, dossier <racine>) python -I -B -c 'import cv2, numpy'
+[0] 0.5 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-fast --test ff1_golden -- --test-threads=4
+[0] 0.4 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-fast --test lab_frame -- --test-threads=4
+[0] 1.2 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-softfec --test int_vectors -- --test-threads=4
+[0] 0.9 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-softfec --test lab_conformance -- --test-threads=4
+[0] 0.3 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-wire --test fixtures -- --test-threads=4
+[0] 0.5 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-content --test fixtures -- --test-threads=4
+[0] 0.3 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-phy --test oracle_p0 -- --test-threads=4
+[0] 0.2 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-sched --test r1s -- --test-threads=4
+[0] 0.2 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-sched --test p0_order -- --test-threads=4
+[0] 5.1 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-ffi --test diagnostics_e2e -- --test-threads=4
+[0] 32.8 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-ffi --test funnel_e2e -- --test-threads=4
+[0] 36.5 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vorqalux --test txlog_fixture -- --test-threads=4
+[0] 147.7 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vorqalux --test ff1h_e2e -- --test-threads=4
+[0] 3.7 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vorqalux-tx --test ff1_croise -- --test-threads=4
+[0] 51.6 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-ffi --test fast_e2e -- --test-threads=4
+[0] 20.8 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-ffi --test session_e2e -- --test-threads=4
+[0] 6.2 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-ffi --test fast_lifecycle -- --test-threads=4
+[0] 0.7 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-ffi --test fast_refusals -- --test-threads=4
+[0] 3.4 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-rx --test ff1_transport -- --test-threads=4
+[0] 2.9 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-rx --test resume -- --test-threads=4
+[0] 33.5 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vorqalux --test ff1_decode -- --test-threads=4
+[0] 1.5 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vorqalux --test t07_resume -- --test-threads=4
+[0] 0.5 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-phy --test demod_t04 -- --test-threads=4
+[0] 3.5 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-phy --test demod_channel -- --test-threads=4
+[0] 0.2 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-fountain --test conformance -- --test-threads=4
+[0] 0.2 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-fountain --test roundtrip -- --test-threads=4
+[0] 0.6 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-sched --test joint -- --test-threads=4
+[0] 0.3 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-sched --test emission_counters -- --test-threads=4
+[0] 49.3 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vq-fast --test ff1_mixed -- --test-threads=4
+[0] 2.0 s (essai 1, dossier <racine>) cargo test --locked --offline -j 4 -p vorqalux-tx --test cli -- --test-threads=4
+[0] 0.9 s (essai 1, dossier <racine>) python -I -B -X utf8 tools/check_deps.py --format texte --sortie <travail>/runs/outils_check_deps_texte/check_deps.txt
+[0] 0.8 s (essai 1, dossier <racine>) python -I -B -X utf8 tools/check_deps.py --format json --sortie <travail>/runs/outils_check_deps_json/check_deps.json
+[0] 1.3 s (essai 1, dossier <racine>) python -I -B -X utf8 tools/check_deps.py --cargo-tree --cargo-tree-brut <travail>/runs/outils_check_deps_cargo-tree/cargo_tree_normal.txt --format texte --sortie <travail>/runs/outils_check_deps_cargo-tree/check_deps_cargo_tree.txt
+[0] 0.8 s (essai 1, dossier <racine>) python -I -B -X utf8 tools/check_deps.py --cargo-tree-depuis <travail>/runs/outils_check_deps_cargo-tree/cargo_tree_normal.txt --format json --sortie <travail>/runs/outils_check_deps_cargo-tree/check_deps_cargo_tree.json

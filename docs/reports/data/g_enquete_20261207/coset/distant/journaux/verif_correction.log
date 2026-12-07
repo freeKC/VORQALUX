@@ -1,0 +1,40 @@
+patching file crates/fast/labreplay/src/ff1run.rs
+    Finished `release` profile [optimized + debuginfo] target(s) in 31.08s
+construction a : 0
+patching file crates/fast/labreplay/src/ff1run.rs
+patching file crates/softfec/tests/coset_egalites.rs
+    Finished `release` profile [optimized + debuginfo] target(s) in 31.63s
+construction ab : 0
+test softfec du patch = fichier livré
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.23s
+
+running 2 tests
+test explore_ties ... ignored
+50 itérations au plus : blocs 2000 ; réel 1812 ; mot nul 1811 ; désaccords mot nul 1 ; mot émis 0
+8 itérations au plus : blocs 2000 ; réel 230 ; mot nul 214 ; désaccords mot nul 16 ; mot émis 0
+test emitted_word_replay_equals_block_codec_and_zero_word_can_only_lose ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.10s
+
+test coset_egalites : 0 ; 10 s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+test coset_tests (ff1-labreplay) : 0 ; 15 s
+rejeu GA-E3 eq, correction a : code 4 ; Command exited with non-zero status 4
+517.70_s_1879464_Kio
+rejeu GC-E2 brut, correction a : code 7 ; Command exited with non-zero status 7
+387.49_s_3783084_Kio
+rejeu GC-E2 brut, correction ab : code 0 ; 392.93_s_3785996_Kio
+rejeu GC-E3 eq, correction a : code 7 ; Command exited with non-zero status 7
+468.41_s_2469700_Kio
+rejeu GC-E3 eq, correction ab : code 0 ; 492.54_s_2467504_Kio

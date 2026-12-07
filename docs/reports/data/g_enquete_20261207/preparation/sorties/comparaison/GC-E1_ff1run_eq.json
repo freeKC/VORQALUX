@@ -1,0 +1,184 @@
+{
+ "fichiers": {
+  "blocks.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "66736d560a512eb7bf5f470f705925d3c21e17099a9e9325758b061ae6b2315a",
+   "sha_rejeu": "434108f08f04f2e8cbbeeca95f81c776009db44573011e704dcf875beca272f4",
+   "lignes_ref": 5,
+   "lignes_rejeu": 5,
+   "entete_identique": true,
+   "lignes_differentes": 4,
+   "colonnes": {
+    "decode_ms": {
+     "lignes": 4,
+     "ecart_max": 704.4000000000001,
+     "exemple": [
+      "1365.8",
+      "2021.5"
+     ]
+    }
+   }
+  },
+  "ff1_blocks.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "6ae1799a0a753e398a977ed369f32e093d93485590b1ac018d90af1c8fbcabe2",
+   "sha_rejeu": "0106f5a5fb7114c9ce81a492241ea20b934b30a4fc195a2486d292bfd41a0bea",
+   "lignes_ref": 5,
+   "lignes_rejeu": 5,
+   "entete_identique": true,
+   "lignes_differentes": 4,
+   "colonnes": {
+    "total_ms": {
+     "lignes": 4,
+     "ecart_max": 818.3,
+     "exemple": [
+      "1528.2",
+      "2346.5"
+     ]
+    },
+    "decode_ms": {
+     "lignes": 4,
+     "ecart_max": 818.3,
+     "exemple": [
+      "1528.2",
+      "2346.5"
+     ]
+    }
+   }
+  },
+  "frames.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "8ee2d9575b8e1ea730f3c3ee69060b7c783019643598ce8642de9f861bb8c41c",
+   "sha_rejeu": "6cf642c81cd74bd6f77e288bd244d48d6a5c93b8470c6beb1be8d0f11d7df02d",
+   "lignes_ref": 573,
+   "lignes_rejeu": 573,
+   "entete_identique": true,
+   "lignes_differentes": 572,
+   "colonnes": {
+    "front_ms": {
+     "lignes": 572,
+     "ecart_max": 44.3,
+     "exemple": [
+      "20.1",
+      "25.9"
+     ]
+    }
+   }
+  },
+  "gmi.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "bfa89323ed9d115bc04e86e272cfd2a9c50c5bca0050c6066d59ac86c846c839"
+  },
+  "observations.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "97c75001beb7240fdc5eaae1b668975d5d6b6cdf82b188f9d0e5a9cd317c3d82"
+  },
+  "produit_rejeu.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "7d040ae029ff9d03a917b35150b401d56c597918d3fdf0c835d877a0b20a9016"
+  },
+  "reference.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "10a0c727a1adf3e5260acdf143de5825ea7315fa252bf4cd22822b60439b5f4b"
+  },
+  "state_codes.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "c4b07ebf36c9f7b2a50415b739e802a45c2e7e838ea52c394d0496089d83eaa4"
+  },
+  "state_obs.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "f375ffad91760d82b12d08af17f35f413500693ca086a97562aed5ba53156795"
+  },
+  "states.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "0f3ee5e8f22359e3504f1f267e90cb4e087c597286b96eee7ce71cbb2044ab6c",
+   "sha_rejeu": "c696959dfe8e3d4f27cd956ac0b206780a7a731ea1e6aaa4a6cc533fdbae7732",
+   "lignes_ref": 383,
+   "lignes_rejeu": 383,
+   "entete_identique": true,
+   "lignes_differentes": 1,
+   "colonnes": {
+    "mi_etat_bits": {
+     "lignes": 1,
+     "ecart_max": 1.0000000000287557e-06,
+     "exemple": [
+      "0.867542",
+      "0.867541"
+     ]
+    }
+   }
+  },
+  "suite_blocs.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "19ef8616f7c953f88fd9a4143c5c860bc65a1c136fd818baaee735d6f973e049"
+  },
+  "summary.txt": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "14bb5fc5691d62fef3840e05cf09d43590012995881e5a9136add107fbe9f029",
+   "sha_rejeu": "3b3f0ae55d527261ebbb3f83007286b0c81e65bc15d169eccdd1f12e7773b958",
+   "lignes_ref": 36,
+   "lignes_rejeu": 36,
+   "lignes_differentes": 3,
+   "numeros": [
+    12,
+    34,
+    36
+   ]
+  },
+  "types_rejeu.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "fe47f4d9c7d12e288b1a347fca32c90a2e464ab488abc7f91a515f1fbfac487b"
+  },
+  "verdict.json": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "e8dfcffb1051e1f3b114678d22670c9b708e06032c2fd692ce862a49a5823687",
+   "sha_rejeu": "ef88f861bade7c68d4423344096915ba38f0502dba166ae38cf329c506ffe15b",
+   "cles": {
+    "mi_obs_bits": [
+     0.8142496764632742,
+     0.8142496756203922
+    ],
+    "mi_state_bits": [
+     0.9307174201357176,
+     0.9307174204041181
+    ],
+    "types[0].gmi_bits": [
+     0.923237389508049,
+     0.9232373908622589
+    ],
+    "types[0].gmi_cellules_codees_bits": [
+     0.9232420705848646,
+     0.9232420719471224
+    ],
+    "types[0].gmi_sans_egaliseur_bits": [
+     0.7922239445282153,
+     0.7922239436600271
+    ],
+    "types[1].gmi_bits": [
+     0.923683279832301,
+     0.9236832785474163
+    ],
+    "types[1].gmi_cellules_codees_bits": [
+     0.9236678659907872,
+     0.9236678646855199
+    ],
+    "types[1].gmi_sans_egaliseur_bits": [
+     0.7910607792847996,
+     0.791060783908565
+    ]
+   }
+  },
+  "zones.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "5ee426ed8fdb2b77696dcd9b8a6c4915290a1bb914b68921edd67b6b4887246d"
+  },
+  "zones_etats.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "7fa3dbd0882931d3d79d3d65906ca5509b3d65960a8760bb6e5d004013c72e9d"
+  },
+  "analyse/conditions.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "b48afc4275332163699a13ae1993efa34d11ae49a038a3318ddd315d0b0370c8"
+  }
+ }
+}

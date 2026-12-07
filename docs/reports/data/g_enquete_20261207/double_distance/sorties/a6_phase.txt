@@ -1,0 +1,9 @@
+=== rangees/GC-E5/rangees.csv : inclinaison médiane du bord haut 1.39 degrés
+  côté gauche : % impures par huitième de phase : 38 38 37 42 44 40 38 39
+  côté droit : % impures par huitième de phase : 35 39 47 56 58 53 41 34
+=== rangees/GC-E5p/rangees.csv : inclinaison médiane du bord haut 1.59 degrés
+  côté gauche : % impures par huitième de phase : 19 18 20 21 21 19 18 18
+  côté droit : % impures par huitième de phase : 16 18 27 33 26 16 17 18
+=== rangees/GC-E4/rangees.csv : inclinaison médiane du bord haut 0.69 degrés
+  côté gauche : % impures par huitième de phase : 9 8 8 10 12 13 13 10
+  côté droit : % impures par huitième de phase : 10 10 10 10 10 10 10 10

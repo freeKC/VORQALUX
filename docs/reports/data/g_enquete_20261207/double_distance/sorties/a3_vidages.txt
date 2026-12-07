@@ -1,0 +1,399 @@
+=== c1/temoin/GC-E5/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1641 px capture / px écran ; cellule c8:0 = 1.313 px ; bande de règle (13 px écran) = 2.13 px
+  ampl_g: médiane 134.1700 ; p10 126.6400 ; p90 140.4700
+  ampl_d: médiane 148.7400 ; p10 143.6900 ; p90 171.2300
+  bruit_g: médiane 0.0462 ; p10 0.0352 ; p90 0.0574
+  bruit_d: médiane 0.0392 ; p10 0.0271 ; p90 0.0457
+  pur_med_g: médiane 0.9813 ; p10 0.6431 ; p90 1.0000
+  pur_med_d: médiane 0.9652 ; p10 0.6087 ; p90 0.9970
+  fraction_propres: médiane 0.3596 ; p10 0.0000 ; p90 0.8652
+  pur_ok_g / rangées : moyenne 0.598
+  pur_ok_d / rangées : moyenne 0.549
+  desaccords / rangées : moyenne 0.017
+  propres / rangées : moyenne 0.398
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.585 ; p90 1.237 ; p99 2.095 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.140 px = 0.107 cellule c8:0 ; p90 0.226 cellule
+  rotation entre images (degrés) : médiane 0.0132 ; p90 0.0389
+  position du centre : u 597.2 à 616.8 ; v 346.0 à 361.7 (étendue 19.6 × 15.8 px)
+  corrélation (déplacement, fraction propre) : -0.005
+    tiers lent : déplacement 0.267 px ; fraction propre moyenne 0.406
+    tiers moyen : déplacement 0.587 px ; fraction propre moyenne 0.392
+    tiers rapide : déplacement 1.169 px ; fraction propre moyenne 0.398
+=== c1/temoin/GC-E5p/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1600 px capture / px écran ; cellule c8:0 = 1.280 px ; bande de règle (13 px écran) = 2.08 px
+  ampl_g: médiane 139.6850 ; p10 131.9100 ; p90 151.8900
+  ampl_d: médiane 137.7650 ; p10 128.7800 ; p90 149.6800
+  bruit_g: médiane 0.0189 ; p10 0.0145 ; p90 0.0258
+  bruit_d: médiane 0.0198 ; p10 0.0141 ; p90 0.0278
+  pur_med_g: médiane 0.9935 ; p10 0.7208 ; p90 0.9991
+  pur_med_d: médiane 0.9920 ; p10 0.6688 ; p90 0.9979
+  fraction_propres: médiane 0.9419 ; p10 0.0000 ; p90 0.9944
+  pur_ok_g / rangées : moyenne 0.804
+  pur_ok_d / rangées : moyenne 0.783
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.757
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.138 ; p90 0.277 ; p99 0.404 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.033 px = 0.026 cellule c8:0 ; p90 0.052 cellule
+  rotation entre images (degrés) : médiane 0.0101 ; p90 0.0273
+  position du centre : u 280.1 à 290.7 ; v 183.2 à 186.8 (étendue 10.6 × 3.6 px)
+  corrélation (déplacement, fraction propre) : 0.008
+    tiers lent : déplacement 0.066 px ; fraction propre moyenne 0.756
+    tiers moyen : déplacement 0.140 px ; fraction propre moyenne 0.762
+    tiers rapide : déplacement 0.258 px ; fraction propre moyenne 0.752
+=== c1/temoin/GC-E4/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.3145 px capture / px écran ; cellule c8:0 = 2.516 px ; bande de règle (13 px écran) = 4.09 px
+  ampl_g: médiane 174.6550 ; p10 171.7800 ; p90 177.1200
+  ampl_d: médiane 172.4800 ; p10 170.5700 ; p90 175.7500
+  bruit_g: médiane 0.0172 ; p10 0.0135 ; p90 0.0246
+  bruit_d: médiane 0.0119 ; p10 0.0096 ; p90 0.0140
+  pur_med_g: médiane 0.9983 ; p10 0.9936 ; p90 1.0000
+  pur_med_d: médiane 0.9987 ; p10 0.9967 ; p90 0.9997
+  fraction_propres: médiane 0.9969 ; p10 0.9519 ; p90 0.9988
+  pur_ok_g / rangées : moyenne 0.909
+  pur_ok_d / rangées : moyenne 0.912
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.907
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.358 ; p90 0.746 ; p99 1.162 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.086 px = 0.034 cellule c8:0 ; p90 0.071 cellule
+  rotation entre images (degrés) : médiane 0.0113 ; p90 0.0273
+  position du centre : u 613.0 à 625.3 ; v 363.3 à 396.2 (étendue 12.3 × 32.9 px)
+  corrélation (déplacement, fraction propre) : 0.009
+    tiers lent : déplacement 0.155 px ; fraction propre moyenne 0.904
+    tiers moyen : déplacement 0.356 px ; fraction propre moyenne 0.907
+    tiers rapide : déplacement 0.692 px ; fraction propre moyenne 0.913
+=== c1/purete090/GC-E5/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1641 px capture / px écran ; cellule c8:0 = 1.313 px ; bande de règle (13 px écran) = 2.13 px
+  ampl_g: médiane 134.1700 ; p10 126.6400 ; p90 140.4700
+  ampl_d: médiane 148.7400 ; p10 143.6900 ; p90 171.2300
+  bruit_g: médiane 0.0462 ; p10 0.0352 ; p90 0.0574
+  bruit_d: médiane 0.0392 ; p10 0.0271 ; p90 0.0457
+  pur_med_g: médiane 0.9813 ; p10 0.6431 ; p90 1.0000
+  pur_med_d: médiane 0.9652 ; p10 0.6087 ; p90 0.9970
+  fraction_propres: médiane 0.8371 ; p10 0.0000 ; p90 0.9963
+  pur_ok_g / rangées : moyenne 0.772
+  pur_ok_d / rangées : moyenne 0.751
+  desaccords / rangées : moyenne 0.017
+  propres / rangées : moyenne 0.673
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.585 ; p90 1.237 ; p99 2.095 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.140 px = 0.107 cellule c8:0 ; p90 0.226 cellule
+  rotation entre images (degrés) : médiane 0.0132 ; p90 0.0389
+  position du centre : u 597.2 à 616.8 ; v 346.0 à 361.7 (étendue 19.6 × 15.8 px)
+  corrélation (déplacement, fraction propre) : -0.002
+    tiers lent : déplacement 0.267 px ; fraction propre moyenne 0.682
+    tiers moyen : déplacement 0.587 px ; fraction propre moyenne 0.665
+    tiers rapide : déplacement 1.169 px ; fraction propre moyenne 0.673
+=== c1/purete080/GC-E5/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1641 px capture / px écran ; cellule c8:0 = 1.313 px ; bande de règle (13 px écran) = 2.13 px
+  ampl_g: médiane 134.1700 ; p10 126.6400 ; p90 140.4700
+  ampl_d: médiane 148.7400 ; p10 143.6900 ; p90 171.2300
+  bruit_g: médiane 0.0462 ; p10 0.0352 ; p90 0.0574
+  bruit_d: médiane 0.0392 ; p10 0.0271 ; p90 0.0457
+  pur_med_g: médiane 0.9813 ; p10 0.6431 ; p90 1.0000
+  pur_med_d: médiane 0.9652 ; p10 0.6087 ; p90 0.9970
+  fraction_propres: médiane 0.9981 ; p10 0.0637 ; p90 1.0000
+  pur_ok_g / rangées : moyenne 0.882
+  pur_ok_d / rangées : moyenne 0.878
+  desaccords / rangées : moyenne 0.017
+  propres / rangées : moyenne 0.871
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.585 ; p90 1.237 ; p99 2.095 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.140 px = 0.107 cellule c8:0 ; p90 0.226 cellule
+  rotation entre images (degrés) : médiane 0.0132 ; p90 0.0389
+  position du centre : u 597.2 à 616.8 ; v 346.0 à 361.7 (étendue 19.6 × 15.8 px)
+  corrélation (déplacement, fraction propre) : 0.001
+    tiers lent : déplacement 0.267 px ; fraction propre moyenne 0.870
+    tiers moyen : déplacement 0.587 px ; fraction propre moyenne 0.876
+    tiers rapide : déplacement 1.169 px ; fraction propre moyenne 0.867
+=== c1/purete070/GC-E5/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1641 px capture / px écran ; cellule c8:0 = 1.313 px ; bande de règle (13 px écran) = 2.13 px
+  ampl_g: médiane 134.1700 ; p10 126.6400 ; p90 140.4700
+  ampl_d: médiane 148.7400 ; p10 143.6900 ; p90 171.2300
+  bruit_g: médiane 0.0462 ; p10 0.0352 ; p90 0.0574
+  bruit_d: médiane 0.0392 ; p10 0.0271 ; p90 0.0457
+  pur_med_g: médiane 0.9813 ; p10 0.6431 ; p90 1.0000
+  pur_med_d: médiane 0.9652 ; p10 0.6087 ; p90 0.9970
+  fraction_propres: médiane 1.0000 ; p10 0.2566 ; p90 1.0000
+  pur_ok_g / rangées : moyenne 0.912
+  pur_ok_d / rangées : moyenne 0.902
+  desaccords / rangées : moyenne 0.017
+  propres / rangées : moyenne 0.898
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.585 ; p90 1.237 ; p99 2.095 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.140 px = 0.107 cellule c8:0 ; p90 0.226 cellule
+  rotation entre images (degrés) : médiane 0.0132 ; p90 0.0389
+  position du centre : u 597.2 à 616.8 ; v 346.0 à 361.7 (étendue 19.6 × 15.8 px)
+  corrélation (déplacement, fraction propre) : 0.000
+    tiers lent : déplacement 0.267 px ; fraction propre moyenne 0.897
+    tiers moyen : déplacement 0.587 px ; fraction propre moyenne 0.904
+    tiers rapide : déplacement 1.169 px ; fraction propre moyenne 0.895
+=== c1/purete080/GC-E5p/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1600 px capture / px écran ; cellule c8:0 = 1.280 px ; bande de règle (13 px écran) = 2.08 px
+  ampl_g: médiane 139.6850 ; p10 131.9100 ; p90 151.8900
+  ampl_d: médiane 137.7650 ; p10 128.7800 ; p90 149.6800
+  bruit_g: médiane 0.0189 ; p10 0.0145 ; p90 0.0258
+  bruit_d: médiane 0.0198 ; p10 0.0141 ; p90 0.0278
+  pur_med_g: médiane 0.9935 ; p10 0.7208 ; p90 0.9991
+  pur_med_d: médiane 0.9920 ; p10 0.6688 ; p90 0.9979
+  fraction_propres: médiane 1.0000 ; p10 0.0056 ; p90 1.0000
+  pur_ok_g / rangées : moyenne 0.850
+  pur_ok_d / rangées : moyenne 0.842
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.841
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.138 ; p90 0.277 ; p99 0.404 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.033 px = 0.026 cellule c8:0 ; p90 0.052 cellule
+  rotation entre images (degrés) : médiane 0.0101 ; p90 0.0273
+  position du centre : u 280.1 à 290.7 ; v 183.2 à 186.8 (étendue 10.6 × 3.6 px)
+  corrélation (déplacement, fraction propre) : -0.003
+    tiers lent : déplacement 0.066 px ; fraction propre moyenne 0.840
+    tiers moyen : déplacement 0.140 px ; fraction propre moyenne 0.847
+    tiers rapide : déplacement 0.258 px ; fraction propre moyenne 0.835
+=== c1/bruit_apparie/GC-E5p/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1600 px capture / px écran ; cellule c8:0 = 1.280 px ; bande de règle (13 px écran) = 2.08 px
+  ampl_g: médiane 139.7200 ; p10 132.0400 ; p90 151.9100
+  ampl_d: médiane 137.7100 ; p10 128.7700 ; p90 149.5800
+  bruit_g: médiane 0.0196 ; p10 0.0156 ; p90 0.0260
+  bruit_d: médiane 0.0206 ; p10 0.0153 ; p90 0.0283
+  pur_med_g: médiane 0.9937 ; p10 0.7217 ; p90 0.9987
+  pur_med_d: médiane 0.9922 ; p10 0.6696 ; p90 0.9979
+  fraction_propres: médiane 0.9382 ; p10 0.0000 ; p90 0.9925
+  pur_ok_g / rangées : moyenne 0.803
+  pur_ok_d / rangées : moyenne 0.783
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.756
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.137 ; p90 0.280 ; p99 0.405 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.033 px = 0.026 cellule c8:0 ; p90 0.053 cellule
+  rotation entre images (degrés) : médiane 0.0102 ; p90 0.0273
+  position du centre : u 280.1 à 290.7 ; v 183.2 à 186.8 (étendue 10.6 × 3.6 px)
+  corrélation (déplacement, fraction propre) : 0.006
+    tiers lent : déplacement 0.066 px ; fraction propre moyenne 0.759
+    tiers moyen : déplacement 0.140 px ; fraction propre moyenne 0.761
+    tiers rapide : déplacement 0.258 px ; fraction propre moyenne 0.749
+=== c1/bruit_double/GC-E5p/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1600 px capture / px écran ; cellule c8:0 = 1.280 px ; bande de règle (13 px écran) = 2.08 px
+  ampl_g: médiane 139.8400 ; p10 132.1300 ; p90 151.7700
+  ampl_d: médiane 137.6300 ; p10 128.7800 ; p90 149.3900
+  bruit_g: médiane 0.0214 ; p10 0.0180 ; p90 0.0273
+  bruit_d: médiane 0.0230 ; p10 0.0180 ; p90 0.0296
+  pur_med_g: médiane 0.9941 ; p10 0.7221 ; p90 0.9982
+  pur_med_d: médiane 0.9927 ; p10 0.6701 ; p90 0.9976
+  fraction_propres: médiane 0.9307 ; p10 0.0000 ; p90 0.9831
+  pur_ok_g / rangées : moyenne 0.801
+  pur_ok_d / rangées : moyenne 0.782
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.753
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.138 ; p90 0.279 ; p99 0.407 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.033 px = 0.026 cellule c8:0 ; p90 0.052 cellule
+  rotation entre images (degrés) : médiane 0.0100 ; p90 0.0273
+  position du centre : u 280.1 à 290.7 ; v 183.2 à 186.8 (étendue 10.6 × 3.6 px)
+  corrélation (déplacement, fraction propre) : 0.004
+    tiers lent : déplacement 0.066 px ; fraction propre moyenne 0.753
+    tiers moyen : déplacement 0.140 px ; fraction propre moyenne 0.759
+    tiers rapide : déplacement 0.258 px ; fraction propre moyenne 0.746
+=== c1/flou0.2/GC-E5p/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1600 px capture / px écran ; cellule c8:0 = 1.280 px ; bande de règle (13 px écran) = 2.08 px
+  ampl_g: médiane 139.6850 ; p10 131.9100 ; p90 151.8900
+  ampl_d: médiane 137.7650 ; p10 128.7800 ; p90 149.6800
+  bruit_g: médiane 0.0189 ; p10 0.0145 ; p90 0.0258
+  bruit_d: médiane 0.0198 ; p10 0.0141 ; p90 0.0278
+  pur_med_g: médiane 0.9935 ; p10 0.7208 ; p90 0.9991
+  pur_med_d: médiane 0.9920 ; p10 0.6688 ; p90 0.9979
+  fraction_propres: médiane 0.9419 ; p10 0.0000 ; p90 0.9944
+  pur_ok_g / rangées : moyenne 0.804
+  pur_ok_d / rangées : moyenne 0.783
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.757
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.138 ; p90 0.277 ; p99 0.404 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.033 px = 0.026 cellule c8:0 ; p90 0.052 cellule
+  rotation entre images (degrés) : médiane 0.0101 ; p90 0.0273
+  position du centre : u 280.1 à 290.7 ; v 183.2 à 186.8 (étendue 10.6 × 3.6 px)
+  corrélation (déplacement, fraction propre) : 0.008
+    tiers lent : déplacement 0.066 px ; fraction propre moyenne 0.756
+    tiers moyen : déplacement 0.140 px ; fraction propre moyenne 0.762
+    tiers rapide : déplacement 0.258 px ; fraction propre moyenne 0.752
+=== c1/flou0.35/GC-E5p/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1600 px capture / px écran ; cellule c8:0 = 1.280 px ; bande de règle (13 px écran) = 2.08 px
+  ampl_g: médiane 136.7800 ; p10 128.3600 ; p90 149.7700
+  ampl_d: médiane 134.5950 ; p10 124.9900 ; p90 147.1400
+  bruit_g: médiane 0.0186 ; p10 0.0143 ; p90 0.0251
+  bruit_d: médiane 0.0198 ; p10 0.0140 ; p90 0.0277
+  pur_med_g: médiane 0.9932 ; p10 0.7209 ; p90 0.9991
+  pur_med_d: médiane 0.9917 ; p10 0.6682 ; p90 0.9978
+  fraction_propres: médiane 0.9419 ; p10 0.0000 ; p90 0.9944
+  pur_ok_g / rangées : moyenne 0.796
+  pur_ok_d / rangées : moyenne 0.778
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.748
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.139 ; p90 0.279 ; p99 0.405 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.033 px = 0.026 cellule c8:0 ; p90 0.052 cellule
+  rotation entre images (degrés) : médiane 0.0101 ; p90 0.0274
+  position du centre : u 280.1 à 290.7 ; v 183.2 à 186.8 (étendue 10.6 × 3.6 px)
+  corrélation (déplacement, fraction propre) : 0.013
+    tiers lent : déplacement 0.066 px ; fraction propre moyenne 0.741
+    tiers moyen : déplacement 0.140 px ; fraction propre moyenne 0.759
+    tiers rapide : déplacement 0.258 px ; fraction propre moyenne 0.745
+=== c1/flou0.5/GC-E5p/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1600 px capture / px écran ; cellule c8:0 = 1.280 px ; bande de règle (13 px écran) = 2.08 px
+  ampl_g: médiane 121.9450 ; p10 109.0100 ; p90 138.3800
+  ampl_d: médiane 117.8300 ; p10 102.7000 ; p90 133.2900
+  bruit_g: médiane 0.0168 ; p10 0.0131 ; p90 0.0227
+  bruit_d: médiane 0.0191 ; p10 0.0129 ; p90 0.0264
+  pur_med_g: médiane 0.9917 ; p10 0.7182 ; p90 0.9989
+  pur_med_d: médiane 0.9893 ; p10 0.6665 ; p90 0.9980
+  fraction_propres: médiane 0.9139 ; p10 0.0000 ; p90 0.9963
+  pur_ok_g / rangées : moyenne 0.735
+  pur_ok_d / rangées : moyenne 0.716
+  desaccords / rangées : moyenne 0.001
+  propres / rangées : moyenne 0.674
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.140 ; p90 0.281 ; p99 0.419 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.034 px = 0.026 cellule c8:0 ; p90 0.053 cellule
+  rotation entre images (degrés) : médiane 0.0106 ; p90 0.0281
+  position du centre : u 280.1 à 290.8 ; v 183.2 à 186.8 (étendue 10.7 × 3.6 px)
+  corrélation (déplacement, fraction propre) : 0.023
+    tiers lent : déplacement 0.067 px ; fraction propre moyenne 0.650
+    tiers moyen : déplacement 0.140 px ; fraction propre moyenne 0.704
+    tiers rapide : déplacement 0.260 px ; fraction propre moyenne 0.668
+=== c1/recherche/GC-E5/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1641 px capture / px écran ; cellule c8:0 = 1.313 px ; bande de règle (13 px écran) = 2.13 px
+  ampl_g: médiane 154.1600 ; p10 141.3400 ; p90 167.2400
+  ampl_d: médiane 165.5300 ; p10 156.0200 ; p90 176.4300
+  bruit_g: médiane 0.0404 ; p10 0.0325 ; p90 0.0487
+  bruit_d: médiane 0.0355 ; p10 0.0266 ; p90 0.0432
+  pur_med_g: médiane 0.9909 ; p10 0.6315 ; p90 1.0000
+  pur_med_d: médiane 0.9801 ; p10 0.6062 ; p90 0.9979
+  fraction_propres: médiane 0.6873 ; p10 0.0000 ; p90 0.9345
+  pur_ok_g / rangées : moyenne 0.708
+  pur_ok_d / rangées : moyenne 0.677
+  desaccords / rangées : moyenne 0.006
+  propres / rangées : moyenne 0.577
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.585 ; p90 1.237 ; p99 2.095 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.140 px = 0.107 cellule c8:0 ; p90 0.226 cellule
+  rotation entre images (degrés) : médiane 0.0132 ; p90 0.0389
+  position du centre : u 597.2 à 616.8 ; v 346.0 à 361.7 (étendue 19.6 × 15.8 px)
+  corrélation (déplacement, fraction propre) : -0.016
+    tiers lent : déplacement 0.267 px ; fraction propre moyenne 0.585
+    tiers moyen : déplacement 0.587 px ; fraction propre moyenne 0.572
+    tiers rapide : déplacement 1.169 px ; fraction propre moyenne 0.575
+=== c1/recherche/GC-E5p/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1600 px capture / px écran ; cellule c8:0 = 1.280 px ; bande de règle (13 px écran) = 2.08 px
+  ampl_g: médiane 146.8700 ; p10 139.0600 ; p90 154.2300
+  ampl_d: médiane 142.0050 ; p10 132.9200 ; p90 150.7000
+  bruit_g: médiane 0.0180 ; p10 0.0141 ; p90 0.0226
+  bruit_d: médiane 0.0190 ; p10 0.0133 ; p90 0.0254
+  pur_med_g: médiane 0.9964 ; p10 0.7148 ; p90 1.0000
+  pur_med_d: médiane 0.9939 ; p10 0.6693 ; p90 0.9993
+  fraction_propres: médiane 0.9691 ; p10 0.0000 ; p90 0.9963
+  pur_ok_g / rangées : moyenne 0.830
+  pur_ok_d / rangées : moyenne 0.800
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.794
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.138 ; p90 0.277 ; p99 0.404 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.033 px = 0.026 cellule c8:0 ; p90 0.052 cellule
+  rotation entre images (degrés) : médiane 0.0101 ; p90 0.0273
+  position du centre : u 280.1 à 290.7 ; v 183.2 à 186.8 (étendue 10.6 × 3.6 px)
+  corrélation (déplacement, fraction propre) : -0.003
+    tiers lent : déplacement 0.066 px ; fraction propre moyenne 0.793
+    tiers moyen : déplacement 0.140 px ; fraction propre moyenne 0.801
+    tiers rapide : déplacement 0.258 px ; fraction propre moyenne 0.788
+=== c1/reduit_moyenne/GC-E4/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1573 px capture / px écran ; cellule c8:0 = 1.258 px ; bande de règle (13 px écran) = 2.04 px
+  ampl_g: médiane 148.9900 ; p10 141.9900 ; p90 156.1700
+  ampl_d: médiane 146.7050 ; p10 141.7200 ; p90 157.9500
+  bruit_g: médiane 0.0321 ; p10 0.0184 ; p90 0.0432
+  bruit_d: médiane 0.0289 ; p10 0.0191 ; p90 0.0386
+  pur_med_g: médiane 0.9911 ; p10 0.9266 ; p90 1.0000
+  pur_med_d: médiane 0.9951 ; p10 0.9676 ; p90 1.0000
+  fraction_propres: médiane 0.7912 ; p10 0.3521 ; p90 0.9719
+  pur_ok_g / rangées : moyenne 0.772
+  pur_ok_d / rangées : moyenne 0.855
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.724
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.178 ; p90 0.377 ; p99 0.612 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.043 px = 0.034 cellule c8:0 ; p90 0.072 cellule
+  rotation entre images (degrés) : médiane 0.0126 ; p90 0.0323
+  position du centre : u 306.5 à 312.7 ; v 181.6 à 198.1 (étendue 6.2 × 16.4 px)
+  corrélation (déplacement, fraction propre) : -0.016
+    tiers lent : déplacement 0.078 px ; fraction propre moyenne 0.740
+    tiers moyen : déplacement 0.182 px ; fraction propre moyenne 0.712
+    tiers rapide : déplacement 0.358 px ; fraction propre moyenne 0.722
+=== c1/reduit_decimation/GC-E4/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1573 px capture / px écran ; cellule c8:0 = 1.258 px ; bande de règle (13 px écran) = 2.04 px
+  ampl_g: médiane 158.4000 ; p10 150.4200 ; p90 164.9000
+  ampl_d: médiane 158.0350 ; p10 151.4900 ; p90 165.1300
+  bruit_g: médiane 0.0452 ; p10 0.0275 ; p90 0.0663
+  bruit_d: médiane 0.0491 ; p10 0.0356 ; p90 0.0699
+  pur_med_g: médiane 0.9924 ; p10 0.9187 ; p90 1.0000
+  pur_med_d: médiane 0.9941 ; p10 0.9714 ; p90 1.0000
+  fraction_propres: médiane 0.6985 ; p10 0.2903 ; p90 0.9082
+  pur_ok_g / rangées : moyenne 0.754
+  pur_ok_d / rangées : moyenne 0.789
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.650
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.185 ; p90 0.425 ; p99 0.684 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.044 px = 0.035 cellule c8:0 ; p90 0.081 cellule
+  rotation entre images (degrés) : médiane 0.0147 ; p90 0.0477
+  position du centre : u 306.7 à 312.9 ; v 181.8 à 198.4 (étendue 6.2 × 16.6 px)
+  corrélation (déplacement, fraction propre) : 0.011
+    tiers lent : déplacement 0.080 px ; fraction propre moyenne 0.644
+    tiers moyen : déplacement 0.186 px ; fraction propre moyenne 0.647
+    tiers rapide : déplacement 0.393 px ; fraction propre moyenne 0.661
+=== c1/reduit_decimation_flou0.7/GC-E4/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1573 px capture / px écran ; cellule c8:0 = 1.258 px ; bande de règle (13 px écran) = 2.04 px
+  ampl_g: médiane 142.3700 ; p10 134.3800 ; p90 149.9900
+  ampl_d: médiane 138.7200 ; p10 132.1000 ; p90 152.4700
+  bruit_g: médiane 0.0319 ; p10 0.0189 ; p90 0.0406
+  bruit_d: médiane 0.0243 ; p10 0.0159 ; p90 0.0327
+  pur_med_g: médiane 0.9901 ; p10 0.9189 ; p90 1.0000
+  pur_med_d: médiane 0.9938 ; p10 0.9554 ; p90 1.0000
+  fraction_propres: médiane 0.7884 ; p10 0.2509 ; p90 0.9682
+  pur_ok_g / rangées : moyenne 0.765
+  pur_ok_d / rangées : moyenne 0.843
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.709
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.179 ; p90 0.386 ; p99 0.621 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.043 px = 0.034 cellule c8:0 ; p90 0.074 cellule
+  rotation entre images (degrés) : médiane 0.0124 ; p90 0.0331
+  position du centre : u 306.7 à 312.9 ; v 181.8 à 198.3 (étendue 6.2 × 16.5 px)
+  corrélation (déplacement, fraction propre) : -0.001
+    tiers lent : déplacement 0.078 px ; fraction propre moyenne 0.708
+    tiers moyen : déplacement 0.179 px ; fraction propre moyenne 0.705
+    tiers rapide : déplacement 0.359 px ; fraction propre moyenne 0.715
+=== c1/reduit_decimation_flou1.04/GC-E4/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1573 px capture / px écran ; cellule c8:0 = 1.258 px ; bande de règle (13 px écran) = 2.04 px
+  ampl_g: médiane 127.3300 ; p10 116.0400 ; p90 138.1500
+  ampl_d: médiane 122.8150 ; p10 111.1700 ; p90 140.6600
+  bruit_g: médiane 0.0337 ; p10 0.0207 ; p90 0.0420
+  bruit_d: médiane 0.0234 ; p10 0.0161 ; p90 0.0331
+  pur_med_g: médiane 0.9873 ; p10 0.8906 ; p90 1.0000
+  pur_med_d: médiane 0.9921 ; p10 0.9121 ; p90 1.0000
+  fraction_propres: médiane 0.6864 ; p10 0.0449 ; p90 0.9326
+  pur_ok_g / rangées : moyenne 0.724
+  pur_ok_d / rangées : moyenne 0.739
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.593
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.179 ; p90 0.377 ; p99 0.598 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.043 px = 0.034 cellule c8:0 ; p90 0.072 cellule
+  rotation entre images (degrés) : médiane 0.0118 ; p90 0.0302
+  position du centre : u 306.7 à 312.9 ; v 181.8 à 198.3 (étendue 6.2 × 16.5 px)
+  corrélation (déplacement, fraction propre) : 0.012
+    tiers lent : déplacement 0.079 px ; fraction propre moyenne 0.594
+    tiers moyen : déplacement 0.179 px ; fraction propre moyenne 0.587
+    tiers rapide : déplacement 0.351 px ; fraction propre moyenne 0.599
+=== c1/reduit_moyenne_flou1.04/GC-E4/diag_images.csv : 1742 images analysées (verrouillées et ancrées)
+  échelle médiane 0.1573 px capture / px écran ; cellule c8:0 = 1.258 px ; bande de règle (13 px écran) = 2.04 px
+  ampl_g: médiane 121.4250 ; p10 109.1400 ; p90 134.3600
+  ampl_d: médiane 117.3150 ; p10 103.8800 ; p90 136.0000
+  bruit_g: médiane 0.0337 ; p10 0.0207 ; p90 0.0426
+  bruit_d: médiane 0.0238 ; p10 0.0171 ; p90 0.0336
+  pur_med_g: médiane 0.9860 ; p10 0.8709 ; p90 1.0000
+  pur_med_d: médiane 0.9908 ; p10 0.8945 ; p90 1.0000
+  fraction_propres: médiane 0.6292 ; p10 0.0131 ; p90 0.9176
+  pur_ok_g / rangées : moyenne 0.694
+  pur_ok_d / rangées : moyenne 0.703
+  desaccords / rangées : moyenne 0.000
+  propres / rangées : moyenne 0.541
+  déplacement du centre entre images consécutives (px capture, 33,3 ms) : médiane 0.180 ; p90 0.372 ; p99 0.603 ; n = 1741
+    soit pendant la pose de 8 ms (si mouvement uniforme) : médiane 0.043 px = 0.034 cellule c8:0 ; p90 0.071 cellule
+  rotation entre images (degrés) : médiane 0.0119 ; p90 0.0295
+  position du centre : u 306.5 à 312.6 ; v 181.6 à 198.1 (étendue 6.1 × 16.5 px)
+  corrélation (déplacement, fraction propre) : 0.018
+    tiers lent : déplacement 0.079 px ; fraction propre moyenne 0.543
+    tiers moyen : déplacement 0.181 px ; fraction propre moyenne 0.525
+    tiers rapide : déplacement 0.351 px ; fraction propre moyenne 0.555

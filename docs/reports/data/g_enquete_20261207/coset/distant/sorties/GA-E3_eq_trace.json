@@ -1,0 +1,231 @@
+{
+ "etiquette": "GA-E3_eq",
+ "blocs_traces": 63374,
+ "controles": {
+  "miroir_ecarts_total (attendu 0)": 0,
+  "syndrome_coset_predit_ecarts_total (attendu 0)": 0,
+  "issue_reelle_predite_conforme": "63374/63374",
+  "issue_coset_predite_conforme": "63374/63374"
+ },
+ "recoupement_produit_rejeu": {
+  "blocs_fichier": 1,
+  "blocs_trace": 1,
+  "identiques": true
+ },
+ "par_type": {
+  "c2:0": {
+   "blocs": 23490,
+   "reel_ok": 23490,
+   "coset_ok": 23490,
+   "reel_ok_avec_egalite_c1": 308,
+   "coset_arret_retarde": 308,
+   "coset_retarde_mais_reussi": 308
+  },
+  "c2:3": {
+   "blocs": 39884,
+   "reel_ok": 5127,
+   "reel_ok_avec_egalite_c1": 168,
+   "coset_ok": 5126,
+   "coset_arret_retarde": 167,
+   "coset_retarde_mais_reussi": 167,
+   "desaccord_reel_seul": 1
+  }
+ },
+ "desaccords": [
+  {
+   "compteur": 3909474143,
+   "type": "c2:3",
+   "bloc": 41,
+   "chaine_issue": "Ok",
+   "chaine_iter": 50,
+   "coset_ok": 0,
+   "coset_iter": 50,
+   "t_reel": 50,
+   "t_coset": -1,
+   "zeros_c1_t": 1,
+   "zeros_c0_t": 0,
+   "min_abs_t": 0,
+   "petits2_t": 1,
+   "unsat_coset_t": 2,
+   "err_coset_t": 1,
+   "unsat_coset_min_apres": -1,
+   "unsat_coset_fin": 2,
+   "err_coset_fin": 1,
+   "etat_blocs": 59,
+   "etat_decodes_produit": 56,
+   "trajectoire_autour": [
+    {
+     "t": 48,
+     "unsat_reel": 12,
+     "unsat_coset": 12,
+     "err_reel": 10,
+     "err_coset": 10,
+     "zeros_c1": 0,
+     "zeros_c0": 1,
+     "min_abs": 0
+    },
+    {
+     "t": 49,
+     "unsat_reel": 2,
+     "unsat_coset": 2,
+     "err_reel": 4,
+     "err_coset": 4,
+     "zeros_c1": 0,
+     "zeros_c0": 0,
+     "min_abs": 1
+    },
+    {
+     "t": 50,
+     "unsat_reel": 0,
+     "unsat_coset": 2,
+     "err_reel": 0,
+     "err_coset": 1,
+     "zeros_c1": 1,
+     "zeros_c0": 0,
+     "min_abs": 0
+    }
+   ],
+   "unsat_coset_apres_arret_reel": []
+  }
+ ],
+ "taux_par_classe_de_pertes": {
+  "c2:0 pertes = 0": {
+   "etats": 405,
+   "blocs": 23490,
+   "reel_ok": 23490,
+   "reel_ok_avec_egalite_c1": 308,
+   "desaccords": 0
+  },
+  "c2:3 pertes (0.00 ; 0.25]": {
+   "etats": 18,
+   "blocs": 1062,
+   "reel_ok": 1019,
+   "reel_ok_avec_egalite_c1": 36,
+   "desaccords": 1
+  },
+  "c2:3 pertes (0.25 ; 0.50]": {
+   "etats": 2,
+   "blocs": 118,
+   "reel_ok": 83,
+   "reel_ok_avec_egalite_c1": 3,
+   "desaccords": 0
+  },
+  "c2:3 pertes (0.50 ; 0.75]": {
+   "etats": 7,
+   "blocs": 413,
+   "reel_ok": 142,
+   "reel_ok_avec_egalite_c1": 9,
+   "desaccords": 0
+  },
+  "c2:3 pertes (0.75 ; 1.00]": {
+   "etats": 585,
+   "blocs": 34515,
+   "reel_ok": 107,
+   "reel_ok_avec_egalite_c1": 2,
+   "desaccords": 0
+  },
+  "c2:3 pertes = 0": {
+   "etats": 64,
+   "blocs": 3776,
+   "reel_ok": 3776,
+   "reel_ok_avec_egalite_c1": 118,
+   "desaccords": 0
+  }
+ },
+ "iterations_arret_reel": {
+  "tous_reussis": {
+   "2": 71,
+   "3": 11805,
+   "4": 10995,
+   "5": 595,
+   "6": 97,
+   "7": 182,
+   "8": 315,
+   "9": 469,
+   "10": 454,
+   "11": 420,
+   "12": 365,
+   "13": 313,
+   "14": 291,
+   "15": 269,
+   "16": 238,
+   "17": 224,
+   "18": 178,
+   "19": 172,
+   "20": 149,
+   "21": 135,
+   "22": 93,
+   "23": 100,
+   "24": 79,
+   "25": 51,
+   "26": 68,
+   "27": 46,
+   "28": 54,
+   "29": 45,
+   "30": 37,
+   "31": 28,
+   "32": 29,
+   "33": 21,
+   "34": 26,
+   "35": 17,
+   "36": 11,
+   "37": 16,
+   "38": 14,
+   "39": 7,
+   "40": 17,
+   "41": 16,
+   "42": 13,
+   "43": 11,
+   "44": 11,
+   "45": 12,
+   "46": 14,
+   "47": 13,
+   "48": 10,
+   "49": 14,
+   "50": 7
+  },
+  "reussis_avec_egalite_c1": {
+   "2": 8,
+   "3": 270,
+   "4": 29,
+   "5": 1,
+   "6": 3,
+   "7": 9,
+   "8": 6,
+   "9": 12,
+   "10": 6,
+   "11": 5,
+   "12": 14,
+   "13": 19,
+   "14": 8,
+   "15": 8,
+   "16": 10,
+   "17": 10,
+   "18": 6,
+   "19": 9,
+   "20": 5,
+   "21": 4,
+   "22": 1,
+   "23": 7,
+   "24": 3,
+   "25": 2,
+   "27": 1,
+   "28": 1,
+   "29": 2,
+   "30": 2,
+   "31": 1,
+   "33": 1,
+   "34": 2,
+   "35": 1,
+   "38": 1,
+   "39": 1,
+   "40": 1,
+   "42": 1,
+   "43": 1,
+   "46": 1,
+   "47": 2,
+   "49": 1,
+   "50": 1
+  }
+ }
+}

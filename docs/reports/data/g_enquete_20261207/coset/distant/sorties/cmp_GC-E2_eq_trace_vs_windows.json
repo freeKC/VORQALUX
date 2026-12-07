@@ -1,0 +1,142 @@
+{
+ "fichiers": {
+  "blocks.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "3368c21796de0a56fe46b85a0f162b721748f633e71cbc54f7291bb05524c510",
+   "sha_rejeu": "8f6c308b62c3422be31cf2e103f66325c625108cda1c3fd408182ffd174a1d98",
+   "lignes_ref": 5,
+   "lignes_rejeu": 5,
+   "entete_identique": true,
+   "lignes_differentes": 4,
+   "colonnes": {
+    "decode_ms": {
+     "lignes": 4,
+     "ecart_max": 1014.0,
+     "exemple": [
+      "1521.0",
+      "2457.7"
+     ]
+    }
+   }
+  },
+  "ff1_blocks.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "ad1a20dc7a8961f63dc7af841c956817805323d643da82de9fe74853d64a8bea",
+   "sha_rejeu": "97098ee7b827552502ddc100a706732bfc07c4aa1cec50e222182dadf184aafe",
+   "lignes_ref": 5,
+   "lignes_rejeu": 5,
+   "entete_identique": true,
+   "lignes_differentes": 4,
+   "colonnes": {
+    "total_ms": {
+     "lignes": 4,
+     "ecart_max": 806.6999999999998,
+     "exemple": [
+      "1686.0",
+      "2492.7"
+     ]
+    },
+    "decode_ms": {
+     "lignes": 4,
+     "ecart_max": 806.6999999999998,
+     "exemple": [
+      "1686.0",
+      "2492.7"
+     ]
+    }
+   }
+  },
+  "frames.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "6750b7a395d33d14c0d960ac5e0ac9707711e7654ec34028ba0347d21faa25a0",
+   "sha_rejeu": "37bf711654701c752cb0429e9b87ec4496205ce37a84acefe19c867d7df5144f",
+   "lignes_ref": 603,
+   "lignes_rejeu": 603,
+   "entete_identique": true,
+   "lignes_differentes": 602,
+   "colonnes": {
+    "front_ms": {
+     "lignes": 602,
+     "ecart_max": 55.99999999999999,
+     "exemple": [
+      "36.1",
+      "60.7"
+     ]
+    }
+   }
+  },
+  "gmi.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "a057493da1178f2857129f0c62d56f68ad5760a82774e0253e33a1478cd57e99"
+  },
+  "observations.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "df5453fd456e3f88097b2ea50c33a39367b8b710caaccc8878cee3bb8dc1f013"
+  },
+  "produit_rejeu.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "51a4f2b39a231de21d4a31e43154ab65dc488f95fb542ea958e8aa37f292bfec"
+  },
+  "reference.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "ca6611f6e50ff74010e1473071fb7a6bbb09a77c9dd42967783c4bbf8cc40a51"
+  },
+  "state_codes.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "2eeb6787d2c9d7c4c4b358c8e349d3a5f9dafc26d01039dbddee3e82ff35f666"
+  },
+  "state_obs.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "871f08dc4d0174ddbe52dd2b57b43abf9c1c62bb96f9d98e8ecb3125ee19702c"
+  },
+  "states.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "46786fab58c2a93ed92b76cc088b747f455eacd7fb4aaa5bb02a96e3138968de"
+  },
+  "suite_blocs.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "3e031f5aa78b70a82b810fb85aa67270959dab22a042a68c293a4c867ebcf8ba"
+  },
+  "summary.txt": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "5193dd4310d762d8a1459c56e997466c80ae3f5b1c3680ce5a74042180319f9e",
+   "sha_rejeu": "0ea345f8186f5e0c3fe38edcc12533ccf23e803e95f92243e0a83225178547dd",
+   "lignes_ref": 36,
+   "lignes_rejeu": 36,
+   "lignes_differentes": 4,
+   "numeros": [
+    12,
+    27,
+    34,
+    36
+   ]
+  },
+  "types_rejeu.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "4eea3867681831514d7f5721d4d69aea8d1db2ed09eb4d95e71462695713c016"
+  },
+  "verdict.json": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "46c57f818bc6ac68d34438357c48b75e307a171f1153212abb54a41638e7e68b",
+   "sha_rejeu": "1182f38ed2db5815db85e30caacd28c2733f3ae92077def9ccf0659ae490e36b",
+   "cles": {
+    "fast_decode.rapport": [
+     "rx/GC-E2/dec_eq/rapport",
+     "<travail>/hors_bruts/seanceG-20261206/analyse/E20261206-223329-GC/rx/GC-E2/dec_eq/rapport"
+    ]
+   }
+  },
+  "zones.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "b74d97670c13dc4b377d2dff5fcf3f1e1912b23a69f50f91c8917e7541148ab9"
+  },
+  "zones_etats.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "a736b3270913a2ebfb5a1466f1de00691b303bcce701f4bac9d9b8a2225825ee"
+  },
+  "analyse/conditions.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "95fcab73ca6d0143c3f5bcd5cd03576e8c45977c735828d20688f1bc4087064c"
+  }
+ }
+}

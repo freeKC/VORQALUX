@@ -1,0 +1,9 @@
+=== GC-E5/dec_eq/rapport/images.csv : 19.9915 états/s ; résidu médian 0.222 état
+  rangées propres moyennes par dixième de phase : 0.45 0.48 0.48 0.45 0.14 0.20 0.45 0.45 0.47 0.41
+  part des images à moins de 5 % de rangées propres, par dixième : 0.16 0.13 0.12 0.17 0.74 0.59 0.15 0.18 0.14 0.19
+=== GC-E5p/dec_eq/rapport/images.csv : 19.9946 états/s ; résidu médian 0.209 état
+  rangées propres moyennes par dixième de phase : 0.93 0.94 0.88 0.91 0.14 0.08 0.85 0.90 0.93 0.89
+  part des images à moins de 5 % de rangées propres, par dixième : 0.00 0.00 0.00 0.00 0.84 0.90 0.00 0.00 0.00 0.00
+=== GC-E4/dec_eq/rapport/images.csv : 19.9966 états/s ; résidu médian 0.274 état
+  rangées propres moyennes par dixième de phase : 0.99 1.00 0.99 1.00 0.18 0.00 0.97 1.00 nan 0.99
+  part des images à moins de 5 % de rangées propres, par dixième : 0.00 0.00 0.00 0.00 0.81 1.00 0.02 0.00 nan 0.00

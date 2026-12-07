@@ -1,0 +1,21 @@
+s1_GC-E5_225601 : images analysées 30 ; échelle médiane 0.1642 px capture / px écran
+  règle gauche : décalage optimal médian par dixième de hauteur (haut -> bas, px écran) : +1.0 +1.5 +2.0 +2.5 +2.5 +2.5 +2.5 +2.0 +1.5 +1.0
+    soit en px capture : +0.16 +0.25 +0.33 +0.41 +0.41 +0.41 +0.41 +0.33 +0.25 +0.16
+    amplitude relative à l'optimum selon l'écart (px écran : médiane) : -3.0 : 0.737 ; -2.5 : 0.801 ; -2.0 : 0.861 ; -1.5 : 0.916 ; -1.0 : 0.959 ; -0.5 : 0.989 ; +0.5 : 0.987 ; +1.0 : 0.955 ; +1.5 : 0.918 ; +2.0 : 0.871 ; +2.5 : 0.818 ; +3.0 : 0.757
+  règle droite : décalage optimal médian par dixième de hauteur (haut -> bas, px écran) : -0.5 -1.0 -1.5 -2.0 -2.0 -2.0 -2.0 -2.0 -1.5 -1.0
+    soit en px capture : -0.08 -0.16 -0.25 -0.33 -0.33 -0.33 -0.33 -0.33 -0.25 -0.16
+    amplitude relative à l'optimum selon l'écart (px écran : médiane) : -3.0 : 0.738 ; -2.5 : 0.806 ; -2.0 : 0.867 ; -1.5 : 0.921 ; -1.0 : 0.961 ; -0.5 : 0.989 ; +0.5 : 0.988 ; +1.0 : 0.961 ; +1.5 : 0.924 ; +2.0 : 0.876 ; +2.5 : 0.819 ; +3.0 : 0.758
+s1_GC-E5p_225226 : images analysées 36 ; échelle médiane 0.1600 px capture / px écran
+  règle gauche : décalage optimal médian par dixième de hauteur (haut -> bas, px écran) : -1.0 -1.0 -1.5 -1.5 -1.0 -1.5 -1.5 -1.5 -1.5 -1.0
+    soit en px capture : -0.16 -0.16 -0.24 -0.24 -0.16 -0.24 -0.24 -0.24 -0.24 -0.16
+    amplitude relative à l'optimum selon l'écart (px écran : médiane) : -3.0 : 0.793 ; -2.5 : 0.848 ; -2.0 : 0.896 ; -1.5 : 0.936 ; -1.0 : 0.968 ; -0.5 : 0.991 ; +0.5 : 0.991 ; +1.0 : 0.968 ; +1.5 : 0.937 ; +2.0 : 0.899 ; +2.5 : 0.854 ; +3.0 : 0.801
+  règle droite : décalage optimal médian par dixième de hauteur (haut -> bas, px écran) : -0.5 -1.0 -1.0 -1.5 -1.5 -1.5 -1.5 -1.0 -1.0 -0.5
+    soit en px capture : -0.08 -0.16 -0.16 -0.24 -0.24 -0.24 -0.24 -0.16 -0.16 -0.08
+    amplitude relative à l'optimum selon l'écart (px écran : médiane) : -3.0 : 0.798 ; -2.5 : 0.849 ; -2.0 : 0.895 ; -1.5 : 0.935 ; -1.0 : 0.967 ; -0.5 : 0.990 ; +0.5 : 0.991 ; +1.0 : 0.970 ; +1.5 : 0.940 ; +2.0 : 0.904 ; +2.5 : 0.861 ; +3.0 : 0.813
+s1_GC-E4_223710 : images analysées 33 ; échelle médiane 0.3145 px capture / px écran
+  règle gauche : décalage optimal médian par dixième de hauteur (haut -> bas, px écran) : +0.0 +0.5 +1.0 +1.5 +1.5 +1.5 +1.5 +1.0 +0.5 +0.0
+    soit en px capture : +0.00 +0.16 +0.31 +0.47 +0.47 +0.47 +0.47 +0.31 +0.16 +0.00
+    amplitude relative à l'optimum selon l'écart (px écran : médiane) : -3.0 : 0.803 ; -2.5 : 0.866 ; -2.0 : 0.917 ; -1.5 : 0.954 ; -1.0 : 0.979 ; -0.5 : 0.994 ; +0.5 : 0.994 ; +1.0 : 0.983 ; +1.5 : 0.961 ; +2.0 : 0.929 ; +2.5 : 0.889 ; +3.0 : 0.838
+  règle droite : décalage optimal médian par dixième de hauteur (haut -> bas, px écran) : -0.5 -1.5 -1.5 -2.0 -2.0 -2.0 -2.0 -2.0 -1.5 -0.5
+    soit en px capture : -0.16 -0.47 -0.47 -0.63 -0.63 -0.63 -0.63 -0.63 -0.47 -0.16
+    amplitude relative à l'optimum selon l'écart (px écran : médiane) : -3.0 : 0.865 ; -2.5 : 0.912 ; -2.0 : 0.947 ; -1.5 : 0.971 ; -1.0 : 0.986 ; -0.5 : 0.995 ; +0.5 : 0.995 ; +1.0 : 0.985 ; +1.5 : 0.968 ; +2.0 : 0.942 ; +2.5 : 0.904 ; +3.0 : 0.854

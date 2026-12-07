@@ -1,0 +1,36 @@
+# ff1-labreplay ff1-run : diagnostic référencé d'une rafale FF1 (REJEU hors ligne en coset
+# référencé, même statut que les rejeux du labo : pas un transfert)
+émission régénérée : fichier "gC_512k.bin", 524288 octets, SHA-256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0, manifeste aa4f48cb76caa397b880e07493beddfc7dffb7c1db8ad42e26d0b97c25f0fbc0, étiquette aa4f48cb76caa397, 2 chunks, W = 128 ; format 3200×2000 M = 20 c = 2 code 3 ; tenue 6 à 119.99988141542548 Hz ; ε = 0.1 ; ρ = 0 ; compteur initial 337238869 ; carrousel continu ; 59 blocs et 353 symboles de données par état
+session à types mêlés : programme c2:3x4,c2:2x3,c4:3x4,c8:0x5 (période 16, drapeaux 0x02) ; types : c2:3 (59 blocs, 353 symboles), c2:2 (60 blocs, 299 symboles), c4:3 (14 blocs, 83 symboles), c8:0 (3 blocs, 8 symboles)
+journal : nature "écran", 1282 lignes state, ligne end absente, 0 lignes illisibles
+identité de l'émission conforme au journal (SHA-256, nom, manifeste, étiquette, chunks, blocs)
+codes rejoués : cellule 2 px : 2=LDPC(18088,10336), 3=LDPC(18576,12384) ; cellule 4 px : 3=LDPC(18576,12384) ; cellule 8 px : 0=LDPC(18720,6240) ; étalonnages : a-hist64x2-w8 ; chaîne BlockCodec réelle, code affiché seulement (--chain-coset pour les autres) ; zones 8×5
+égaliseur à voisinage : ACTIVÉ (--neighbor-eq ; récepteur du produit configuré comme par vorqalux fast-decode --neighbor-eq, zones 8 × 5, fenêtre 8 ; le même égaliseur, un par cellule, précède tous les étalonnages du rejeu : GMI, rejeu en coset, chaîne BlockCodec et mesures de l'état portent sur les valeurs égalisées, celles que voit le décodeur LDPC ; observations et cohérence de la référence sur les valeurs brutes ; GMI sans égaliseur publiée à côté, pour information, gmi_sans_egaliseur_bits de types_rejeu.csv)
+capture : 1742 images lues (plage toutes), verrouillées 1742, avec au moins un bandeau lu 1742 (100.00 %), verrouillées sans bandeau 0, images sans bandeau mais avec observation (identité prédite par le front) 0
+états décodés par le produit : 1161 ; d'une autre session (non évalués) 0 ; hors de l'émission régénérée 0 ; évalués 1161 ; incohérents (données ≠ référence, pilotes lus) 0
+états décodés par le produit sous un autre type que celui de la référence (non évalués) : 0
+référence : 19936 états régénérés en 192.3 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 14777456 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 1161 (écarts 0)
+canal (états cohérents) : erreur dure 9.1158e-2 (60532860 / 664046681 cellules, moyenne des observations), pilotes 8.8487e-2 (933375 / 10548219) ; information mutuelle Miller-Madow (labo, 2 × 64 cases sur [−0,5 ; 1,5]) 0.6922 bit/cellule sur la moyenne, 0.4424 sur les observations isolées ; observations 1742 dont 0 plus proches d'un état voisin (oracle d'identité par la vérité) et 0 d'identité douteuse (> 30 % d'erreur dure sans voisin c ± 1 plus proche : état plus éloigné, image à cheval ou canal très mauvais)
+bits affichés (cellules de données, états cohérents) : 0.50003 de 1 sur 665019200 (brouillage et bourrage pseudo-aléatoires : équilibre attendu à 0,5)
+carte de l'erreur dure par zone (‰, ligne = zone verticale) :
+   147.066  97.107  86.810  81.723  75.670  77.004  83.672  85.227
+   144.157  88.500  73.224  62.091  59.939  59.830  71.814  77.601
+   157.767  97.504  69.835  55.526  52.612  56.174  75.208  81.698
+   179.745 112.751  86.180  61.781  57.434  67.105  91.159  80.885
+   167.918 152.181 110.566  91.877  88.651  98.753  92.515  89.633
+produit contre rejeu (code affiché de chaque état, états comparés 1161) : états en désaccord 12 ; blocs différents rejeu réel / produit 0 ; rejeu coset / produit 14 ; étalonnages différents 0 ; charges décodées par le produit différentes de celles de l'émetteur 0 (états : chaîne différente 0, seul le rejeu en coset différent 12)
+  type c2:3   états évalués    291 blocs    17169 décodés par le produit       12 (99.930 % perdus) ; rejeu réel 12 ; coset 12 ; GMI 0.6446 (égaliseur ; sans égaliseur 0.4097)
+  type c2:2   états évalués    217 blocs    13020 décodés par le produit     8320 (36.098 % perdus) ; rejeu réel 8320 ; coset 8306 ; GMI 0.6344 (égaliseur ; sans égaliseur 0.4088)
+  type c4:3   états évalués    290 blocs     4060 décodés par le produit     4060 (0.000 % perdus) ; rejeu réel 4060 ; coset 4060 ; GMI 0.9985 (égaliseur ; sans égaliseur 0.9954)
+  type c8:0   états évalués    363 blocs     1089 décodés par le produit     1089 (0.000 % perdus) ; rejeu réel 1089 ; coset 1089 ; GMI 0.9991 (égaliseur ; sans égaliseur 0.9990)
+égaliseur : 1161 états égalisés ; zones laissées à l'identité 0 sur 46440 (zone × état, 0.00 %) ; états retirés de la fenêtre (accord des références sous 75 %) 0
+fast-decode (<travail>/hors_bruts/seanceG-20261206/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq/rapport) : 1161 états de etats.csv, 1161 en commun, 1161 identiques (décodés, non convergents, CRC faux, effacés, en-tête rejeté)
+rejeu en coset (états cohérents 1161, durée au format 58.050 s, au journal 58.067 s) :
+  c2  a-hist64x2-w8  LDPC(18088,10336)  id 2 blocs   30480 corrects   23262 perdus  23.68110 % mots faux 2 GMI 0.6403
+  c2  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs   29972 corrects      72 perdus  99.75978 % mots faux 0 GMI 0.6403
+  c4  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs    4060 corrects    4060 perdus   0.00000 % mots faux 0 GMI 0.9985
+  c8  a-hist64x2-w8  LDPC(18720,6240)   id 0 blocs    1089 corrects    1089 perdus   0.00000 % mots faux 0 GMI 0.9991
+net_rates.py : états affichés (étendue des compteurs évalués) 1161, durée 58.067 s (journal)
+coûts : front du produit 87.2 s (50 ms par image) ; régénération 192.3 s ; évaluation 184.8 s
+VERDICT : RÉFÉRENCE COHÉRENTE, ÉCART DU SEUL REJEU EN COSET (rejeu réel identique au produit rejoué, produit rejoué identique au rapport fast-decode ; voir produit_rejeu.csv et verdict.json → types) (code de retour 7)
+durée totale 468.3 s ; fils rayon 4

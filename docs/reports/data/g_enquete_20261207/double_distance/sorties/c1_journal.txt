@@ -1,0 +1,34 @@
+temoin GC-E5 code 2 Command exited with non-zero status 2
+89.34_s_84996_Kio 
+temoin GC-E5p code 0 101.15_s_81160_Kio 
+temoin GC-E4 code 0 111.10_s_84548_Kio 
+purete090 GC-E5 code 0 128.55_s_84640_Kio VQ_DIAG_PURITY=0.90
+purete080 GC-E5 code 0 133.70_s_82060_Kio VQ_DIAG_PURITY=0.80
+purete070 GC-E5 code 0 134.24_s_84440_Kio VQ_DIAG_PURITY=0.70
+purete080 GC-E5p code 0 123.62_s_81812_Kio VQ_DIAG_PURITY=0.80
+FIN
+rangees GC-E5 code 2 Command exited with non-zero status 2
+119.20_s_83020_Kio VQ_DIAG_ROWS=<travail>/double_distance/c1/rangees/GC-E5/rangees.csv VQ_DIAG_ROWS_EVERY=25
+rangees GC-E5p code 0 125.08_s_80976_Kio VQ_DIAG_ROWS=<travail>/double_distance/c1/rangees/GC-E5p/rangees.csv VQ_DIAG_ROWS_EVERY=25
+rangees GC-E4 code 0 125.10_s_84532_Kio VQ_DIAG_ROWS=<travail>/double_distance/c1/rangees/GC-E4/rangees.csv VQ_DIAG_ROWS_EVERY=25
+bruit_apparie GC-E5p code 0 104.22_s_81196_Kio
+bruit_double GC-E5p code 0 104.80_s_81168_Kio
+FIN2
+flou0.2 GC-E5p code 0 115.33_s_80576_Kio
+flou0.35 GC-E5p code 0 115.38_s_81116_Kio
+flou0.5 GC-E5p code 0 96.81_s_83112_Kio
+FIN3
+recherche GC-E5 code 2 Command exited with non-zero status 2
+141.51_s_83024_Kio VQ_DIAG_RULER_SEARCH=1
+recherche GC-E5p code 0 131.13_s_81196_Kio VQ_DIAG_RULER_SEARCH=1
+temoin2 GC-E5 code 2 Command exited with non-zero status 2
+121.56_s_83568_Kio 
+FIN4
+reduit_moyenne GC-E4 code 0 120.74_s_83508_Kio
+reduit_decimation GC-E4 code 0 118.63_s_82044_Kio
+FIN5
+reduit_decimation_flou1.04 GC-E4 code 0 118.88_s_81972_Kio
+reduit_decimation_flou0.7 GC-E4 code 0 112.36_s_82560_Kio
+reduit_moyenne_flou1.04 GC-E4 code 2 Command exited with non-zero status 2
+109.77_s_82508_Kio
+FIN6

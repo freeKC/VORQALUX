@@ -1,0 +1,19 @@
+# Relecture double distance : flou ajouté APRÈS capture, réglages du verdict (DIAGNOSTIC, hors registre)
+h0.35 : images 1742 ; rangées propres 0.391 ; bruit g/d 0.0453 / 0.0389 ; c8:0 641 / 1086 perdus (59.02 %) ; fast-decode : INCOMPLETE - 0 chunks vérifiés sur 2
+h0.5 : images 1742 ; rangées propres 0.367 ; bruit g/d 0.0397 / 0.0367 ; c8:0 703 / 1086 perdus (64.73 %) ; fast-decode : INCOMPLETE - 0 chunks vérifiés sur 2
+iso0.5 : images 1742 ; rangées propres 0.371 ; bruit g/d 0.0395 / 0.0364 ; c8:0 705 / 1086 perdus (64.92 %) ; fast-decode : INCOMPLETE - 0 chunks vérifiés sur 2
+h0.8 : images 1741 ; rangées propres 0.314 ; bruit g/d 0.0326 / 0.0341 ; c8:0 840 / 1086 perdus (77.35 %) ; fast-decode : INCOMPLETE - 0 chunks vérifiés sur 2
+e4dec_h0.5 : images 1742 ; rangées propres 0.605 ; bruit g/d 0.0451 / 0.0461 ; c8:0 90 / 1089 perdus (8.26 %) ; fast-decode : PASS - fichier reconstruit, SHA-256 identique
+
+# durées
+h0.5 GC-E5 code 2 Command exited with non-zero status 2
+101.05_s_84580_Kio
+iso0.5 GC-E5 code 2 Command exited with non-zero status 2
+106.72_s_85144_Kio
+h0.35 GC-E5 code 2 Command exited with non-zero status 2
+107.63_s_83204_Kio
+h0.8 GC-E5 code 2 Command exited with non-zero status 2
+77.58_s_83552_Kio
+FIN
+e4dec_h0.5 GC-E4 code 0 100.36_s_81852_Kio
+FIN2

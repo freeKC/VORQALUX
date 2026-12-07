@@ -1,0 +1,193 @@
+//! # `vorqalux-rx` : façade de réception VORQALUX
+//!
+//! **Prototype de recherche. API 0.x instable.** Cette crate est l'étape MIG-1a du plan de
+//! migration (`docs/product/SDK_ARCHITECTURE.md` § 17) : elle **réexporte** le moteur de
+//! réception existant, par une liste blanche explicite, sans aucun code propre. Aucun format,
+//! aucun identifiant, aucun algorithme ni aucun comportement de décodage n'est changé : appeler
+//! un élément par la façade revient exactement à l'appeler dans sa crate d'origine (mêmes types,
+//! pas d'enveloppe).
+//!
+//! Transfert écran vers caméra, sans canal de retour : le récepteur ne renvoie jamais rien à
+//! l'émetteur ; aucun accès réseau.
+//!
+//! ## Profils expérimentaux
+//!
+//! Les profils optiques P0 et FF1 (y compris la révision FF1-H) sont **EXPÉRIMENTAUX
+//! HISTORIQUES** (ADR 0014 § 1) : leurs identifiants sont gelés (par exemple la version `0xF1`
+//! du bandeau FF1), ils restent rejouables, mais **aucun n'est normatif ni stabilisé**, et un
+//! récepteur futur peut les retirer. Les codes LDPC 4 à 6 ne sont admis qu'avec
+//! [`ff1::Ff1CodeSet::WithExperimental`]. Le transport commun (manifeste V1, Merkle, SHA-256
+//! final) est provisoire, candidat à la voie normative. La famille de reconstruction actuelle
+//! (RaptorQ, seule implémentée) n'est exposée par aucun type de `vq-fountain` ni de la crate
+//! `raptorq` (ADR 0017 § 3.3) ; restent visibles le nom `esi` de l'identifiant de symbole du fil
+//! V1 (24 bits, [`wire::PacketV1`], [`Receiver::ingest_symbol`]) et, dans le module caché,
+//! l'identifiant de famille du manifeste V1 (`ManifestV1::FEC_RAPTORQ` = 1, gelé).
+//!
+//! ## Liste blanche
+//!
+//! | Chemin | Contenu | Origine |
+//! |---|---|---|
+//! | racine | récepteur logique persistant : [`Receiver`], [`Limits`], états, résultats d'ingestion, progression, erreurs ; [`sanitize_name`] | `vq-rx`, `vq-content` |
+//! | [`wire`] | paquets V1 lus par le récepteur | `vq-wire` |
+//! | [`frame`] | métadonnées d'une image de caméra (futur `vq-frame`, MIG-2) | `vq-phy::frame` |
+//! | [`p0`] | démodulateur P0 (EXPÉRIMENTAL) et voies | `vq-phy` |
+//! | [`ff1`] | ingestion FF1 vers le récepteur, récepteur FF1 hors ligne, bandeau, format, filtre des types FF1-H (EXPÉRIMENTAL) | `vq-rx::ff1`, `vq-fast` |
+//! | [`ff1::realtime`] | pipeline FF1 temps réel à fils | `vq-fast::ff1::realtime` |
+//!
+//! Critère de la liste : ce qu'un intégrateur de réception emploie aujourd'hui dans le dépôt
+//! (récepteur de la CLI `apps/cli` : `rxdrive`, `decode`, `fastdecode`, `fastrealtime` ;
+//! runtime de réception de `crates/ffi/src/session` ; bancs `crates/fast/devbench`), et les
+//! types nécessaires pour nommer leurs résultats. Des types de configuration et de diagnostic
+//! restent atteignables par les champs et les méthodes sans être nommables par la façade
+//! (réglages de détection et d'échantillonnage P0, homographie, options du front FF1, en-tête de
+//! bloc, `BulkV2`) : seules les valeurs par défaut sont prévues.
+//!
+//! **Pas exposé** : l'émission (ordonnancement `vq-sched`, rendu FF1, modulateur P0, P1 et
+//! `BulkV2`, générateur `labgen`), les étages internes des récepteurs (front, assemblage,
+//! étalonnage, LDPC, détection des marqueurs, homographie), l'adaptateur RaptorQ, les sources de
+//! rejeu (`ReplaySource`, `FakeSource`) ; les types de format réexportés ([`wire::PacketV1`],
+//! [`ff1::Ff1Header`]) gardent toutefois leurs constructeurs et sérialiseurs, qui servent aussi à
+//! l'émission. Les crates internes restent accessibles directement aux outils de recherche, qui
+//! ne passent pas par cette façade.
+//!
+//! **Caché** (`#[doc(hidden)]`, module `interne`) : instrumentation employée par la CLI de
+//! recherche et le runtime de `vq-ffi` (entonnoir de débits, compteurs physiques, types de
+//! champs du compte rendu FF1), manifeste V1 brut (persistance du runtime de `vq-ffi`). Aucune
+//! promesse : ces chemins peuvent disparaître sans préavis.
+//!
+//! ## Ce que la façade ne fait pas encore
+//!
+//! - Aucune des API proposées par `docs/product/PUBLIC_API_DESIGN.md` § 6 (`RxConfig`,
+//!   `FrameView`, `submit_frame`, événements, `Storage`, `CameraAdvice`, codes d'erreur
+//!   numériques stables) n'existe : seule l'API interne actuelle est réexportée.
+//! - Pas de runtime de réception unifié : il vit encore dans `vq-ffi` (`crates/ffi/src/session`)
+//!   et descendra ici à MIG-7 ; la façade ne dépend pas de `vq-ffi`.
+//! - Pas de features Cargo (`experimental`, `fs`, `threads`…) : P0 et FF1 sont toujours
+//!   compilés, les codes expérimentaux se refusent à l'exécution (`Ff1CodeSet`).
+//! - Système de fichiers obligatoire ([`Receiver::open`] prend un dossier), fils dans
+//!   [`ff1::realtime::Ff1Realtime`], horloge système dans les récepteurs optiques : rien n'est
+//!   portable vers `wasm32` (MIG-9).
+//! - Le consentement reste à l'appelant : rien ici ne confirme une session à sa place.
+//! - Types de configuration et de diagnostic non nommables par la façade (voir le critère de la
+//!   liste) : un réglage autre que la valeur par défaut exige aujourd'hui la crate d'origine.
+//! - Pas de constante de dimensionnement du récepteur FF1 : voir [`ff1`] (fenêtre 128).
+//! - Les types du récepteur logique implémentent `serde::Serialize` (serde 1) : engagement envers
+//!   une bibliothèque tierce à réexaminer avant une API 0.x publiée (feature `serde`
+//!   envisageable).
+//! - Graphe de dépendances : il contient encore le rendu FF1 et le modulateur P0 (dans `vq-fast`
+//!   et `vq-phy`, futurs `vq-ff1` et `vq-p0`, crates de format admises par la règle DEP-2), mais
+//!   ni `vq-sched` ni aucun runtime d'émission.
+//!
+//! ## Exemple : transport logique P0 (paquets V1 déjà démodulés)
+//!
+//! ```no_run
+//! # fn main() -> Result<(), vorqalux_rx::RxError> {
+//! use vorqalux_rx::wire::PacketV1;
+//! use vorqalux_rx::{Limits, Receiver, RxState};
+//!
+//! let mut rx = Receiver::open(std::path::Path::new("reception"), Limits::default())?;
+//! # let packets: Vec<PacketV1> = Vec::new();
+//! for (t, pkt) in packets.iter().enumerate() {
+//!     rx.set_time(t as u64); // horloge injectée par l'hôte (ms)
+//!     rx.ingest_v1(pkt);
+//!     if let Some(m) = rx.pending_manifest() {
+//!         // L'application montre m.name et m.file_size, puis demande l'accord.
+//!         rx.confirm(m.manifest_id)?;
+//!     }
+//!     rx.poll()?;
+//! }
+//! if rx.state() == RxState::FinalVerify {
+//!     let done = rx.finalize()?; // SHA-256 complet vérifié avant publication
+//!     println!("{} octets vérifiés", done.size);
+//! }
+//! # Ok(()) }
+//! ```
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
+// --- Récepteur logique persistant (vq-rx, couche 2) -------------------------------------------
+
+// `GIB` et `MIB` sont des aides d'écriture des plafonds de `Limits` ; `MAX_MAP_CELLS` borne la
+// carte de progression (`Progress`).
+pub use vq_rx::{
+    ChunkCell, ChunkCounts, ChunkState, Counters, FinalFile, FragmentOutcome, IngestOutcome,
+    Limits, ManifestInfo, ManifestOutcome, ManifestReject, MemoryReport, Progress, Receiver,
+    RxError, RxState, SymbolOutcome, GIB, MAX_MAP_CELLS, MIB,
+};
+
+/// Assainissement du nom de fichier reçu (le nom reçu n'est jamais un chemin).
+pub use vq_content::sanitize_name;
+
+/// Paquets du transport commun, tels que le récepteur les lit.
+pub mod wire {
+    pub use vq_wire::{PacketType, PacketV1, WireError};
+}
+
+/// Contrats d'une image de caméra : métadonnées, horodatage, nature de la source.
+///
+/// Ces types vivent aujourd'hui dans `vq-phy::frame` ; ils iront dans `vq-frame` à MIG-2
+/// (chemins d'origine conservés par réexport).
+pub mod frame {
+    pub use vq_phy::frame::{
+        CodecKind, CropRect, FrameError, FrameMeta, FrameTimestamp, SampleRange, SourceKind,
+        TimestampOrigin,
+    };
+}
+
+/// Réception du profil P0 (EXPÉRIMENTAL HISTORIQUE, ADR 0014) : image de luminance vers paquets
+/// V1, à remettre à [`Receiver::ingest_v1`](crate::Receiver::ingest_v1).
+pub mod p0 {
+    pub use vq_phy::demod::{
+        CaptureReport, CaptureStatus, DemodConfig, Demodulator, LaneMetrics, PacketObservation,
+        ScreenLock, StageTimings, TileMetrics,
+    };
+    pub use vq_phy::profile::TILE_COUNT;
+    pub use vq_phy::Lane;
+}
+
+pub mod ff1 {
+    //! Réception du profil FF1 et de sa révision FF1-H (EXPÉRIMENTAUX HISTORIQUES, ADR 0014).
+    //!
+    //! Deux chemins existent aujourd'hui : [`Ff1Receiver`] (hors ligne, pas à pas, sur le fil
+    //! appelant) et [`realtime::Ff1Realtime`] (fils et files bornées). Les deux rendent des
+    //! [`StateDecoded`], que [`Ff1Ingest`] remet au [`Receiver`](crate::Receiver) logique.
+    //! [`TypeFilter`] choisit les types décodés d'une session FF1-H à types mêlés (champ `types`
+    //! de [`Ff1ReceiverConfig`]).
+    //!
+    //! Dimensionnement : les récepteurs existants (CLI `fast-decode`, `fast-realtime`, runtime
+    //! de `vq-ffi`) ouvrent le récepteur logique avec `ff1_limits(128)`. 128 est la fenêtre W
+    //! maximale de l'émetteur (`MAX_FAST_WINDOW` de `vq-sched`), que la façade ne réexporte pas
+    //! (règle DEP-2) ; `vq-ffi` en garde une copie vérifiée par un test (`FAST_WINDOW`). Une
+    //! constante de réception viendra avec le runtime (MIG-7).
+
+    pub use vq_fast::ff1::{
+        BannerError, DecodedBlock, Ff1CodeSet, Ff1Format, Ff1Header, Ff1Receiver,
+        Ff1ReceiverConfig, Ff1Step, FrameReport, NeighborEqConfig, StateDecoded, StateReport,
+        TrackingOptions, TypeFilter,
+    };
+    pub use vq_fast::front::FrameInput;
+    pub use vq_rx::ff1::{
+        ff1_limits, BlockOutcome, BlockRefusal, Ff1Ingest, Ff1IngestStats, StateIngest,
+        FF1_PREBUFFER_BYTES,
+    };
+
+    /// Pipeline FF1 temps réel : fils à grain grossier, files bornées, dégradation graduée.
+    pub mod realtime {
+        pub use vq_fast::ff1::realtime::{
+            AbandonCause, AbandonEvent, Ff1Realtime, FrameEvent, FramePlane, Latency, QueueStats,
+            RealtimeConfig, RealtimeEvent, RealtimeStats, StateEvent, Submit, ThreadBusy,
+            DEFAULT_REGISTER_EVERY, MAX_THREADS,
+        };
+    }
+}
+
+/// Éléments employés par les outils de recherche et le runtime de `vq-ffi`, hors liste
+/// blanche : aucune promesse de stabilité, chemins susceptibles de disparaître sans préavis.
+#[doc(hidden)]
+pub mod interne {
+    pub use vq_fast::calib::pilots::PilotReport;
+    pub use vq_fast::ff1::Ff1FrameOutput;
+    pub use vq_rx::{Funnel, FunnelGeometry, FunnelRates, PhyCounters};
+    pub use vq_wire::ManifestV1;
+}

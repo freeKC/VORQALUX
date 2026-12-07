@@ -1,0 +1,27 @@
+s1_GC-E5_225601 : 88 images (une sur 20)
+  rampe haut noir     : niveau   11.8 ; bruit (écart type résiduel) 1.69 DN
+  rampe haut niveau0  : niveau   11.6 ; bruit (écart type résiduel) 1.84 DN
+  rampe haut niveau1  : niveau  225.6 ; bruit (écart type résiduel) 1.27 DN
+  rampe haut blanc    : niveau  220.5 ; bruit (écart type résiduel) 1.26 DN
+  rampe bas noir     : niveau   11.0 ; bruit (écart type résiduel) 1.67 DN
+  rampe bas niveau0  : niveau   12.2 ; bruit (écart type résiduel) 1.57 DN
+  rampe bas niveau1  : niveau  219.5 ; bruit (écart type résiduel) 1.19 DN
+  rampe bas blanc    : niveau  213.3 ; bruit (écart type résiduel) 1.20 DN
+s1_GC-E5p_225226 : 88 images (une sur 20)
+  rampe haut noir     : niveau   38.9 ; bruit (écart type résiduel) 0.92 DN
+  rampe haut niveau0  : niveau   47.5 ; bruit (écart type résiduel) 0.89 DN
+  rampe haut niveau1  : niveau  234.7 ; bruit (écart type résiduel) 0.82 DN
+  rampe haut blanc    : niveau  227.7 ; bruit (écart type résiduel) 0.86 DN
+  rampe bas noir     : niveau   35.4 ; bruit (écart type résiduel) 0.98 DN
+  rampe bas niveau0  : niveau   44.9 ; bruit (écart type résiduel) 0.92 DN
+  rampe bas niveau1  : niveau  229.0 ; bruit (écart type résiduel) 0.79 DN
+  rampe bas blanc    : niveau  217.1 ; bruit (écart type résiduel) 0.86 DN
+s1_GC-E4_223710 : 88 images (une sur 20)
+  rampe haut noir     : niveau   40.3 ; bruit (écart type résiduel) 1.57 DN
+  rampe haut niveau0  : niveau   49.9 ; bruit (écart type résiduel) 1.55 DN
+  rampe haut niveau1  : niveau  235.6 ; bruit (écart type résiduel) 1.29 DN
+  rampe haut blanc    : niveau  227.6 ; bruit (écart type résiduel) 1.40 DN
+  rampe bas noir     : niveau   36.5 ; bruit (écart type résiduel) 1.56 DN
+  rampe bas niveau0  : niveau   44.8 ; bruit (écart type résiduel) 1.54 DN
+  rampe bas niveau1  : niveau  225.6 ; bruit (écart type résiduel) 1.31 DN
+  rampe bas blanc    : niveau  213.9 ; bruit (écart type résiduel) 1.37 DN

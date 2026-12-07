@@ -23,14 +23,48 @@
 //!    produit pour un état de code X sur le même écran), les `D − B_X·n_X` cellules de queue de π
 //!    traitées en bourrage connu (bits affichés) ; étalonnage figé a-hist64x2-w8 sur pilotes ET
 //!    ce bourrage, fenêtre causale de 8 états, état écarté sous 75 % d'accord des références,
-//!    remise à zéro à chaque époque du récepteur (comme `Ff1StateDecoder`) ; LLR signés par les
-//!    bits affichés (mot nul) puis décodeur entier par lots de 16 (`entier_lot16` du mode `run`) ;
+//!    remise à zéro à chaque époque du récepteur (comme `Ff1StateDecoder`) ; décodeur entier par
+//!    lots de 16 (`entier_lot16` du mode `run`), avec deux cibles selon le code (`coset_stream`) :
+//!    - code AFFICHÉ (depuis le 2026-12-07) : vers le MOT ÉMIS. Le mot de code émis est connu
+//!      (`c = t ⊕ s`, `s` = suite de brouillage du bloc) : LLR ramenés par la seule suite `s`
+//!      (exactement l'entrée du décodeur de `BlockCodec`, `−128` lu `−127`), bloc correct =
+//!      décisions égales à `c`. Même décodeur, même règle d'égalité que le produit : issue et
+//!      nombre d'itérations sont ceux du décodage LDPC de `BlockCodec`, bloc pour bloc (le CRC,
+//!      qui ne peut que refuser un mot convergé, est contrôlé à part : `coset_und` contre
+//!      `lost_crc` ; un bloc entièrement effacé, tous LLR nuls, est rendu non décodé à 0
+//!      itération, comme par `BlockCodec`, qui le refuse avant décodage). C'est ce rejeu que mesurent `coset_corrects` (`types_rejeu.csv`), les
+//!      colonnes du coset de `produit_rejeu.csv` et les itérations du code affiché dans
+//!      `state_codes.csv` et `blocks.csv` ;
+//!    - autres codes : LLR signés par les bits affichés, MOT NUL visé (les bits affichés ne sont
+//!      pas un mot de ces codes), bloc correct = syndrome nul et toutes les décisions à 0.
+//!      Le décodeur entier est symétrique sous cette translation SAUF sa décision `L ≤ 0 → 1` :
+//!      une égalité `L = 0` sur un bit de code à 1, lue juste par le décodage réel, est lue
+//!      fausse au mot nul, qui peut alors manquer l'arrêt du décodage réel et, si celui-ci
+//!      s'arrêtait à la dernière itération permise, perdre le bloc (estimation légèrement
+//!      pessimiste au seuil ; enquête G du 2026-12-07 : 14 blocs de `c2:2` sur GC-E3, 1 de `c2:3`
+//!      sur GA-E3, 9 de `c2:2` sur GC-E2 sans égaliseur, tous « produit seulement ») ;
+//!    - colonne AU MOT NUL du code affiché : pour l'étalonnage figé, le code affiché est AUSSI
+//!      décodé au mot nul (méthode des codes non affichés), à côté, hors durée de décodage ;
+//!      publié par type dans `verdict.json` → `types[]` (`coset_mot_nul_corrects`,
+//!      `coset_mot_nul_mots_faux`, `produit_seulement_mot_nul`, `coset_seulement_mot_nul`,
+//!      `etats_ecart_mot_nul` ; `null` pour un type sans état évalué) et une ligne par type dans
+//!      `summary.txt`. C'est la mesure, sur chaque prise réelle, du biais qui touche encore les
+//!      codes non affichés ; elle n'entre PAS dans le code de retour ;
+//!
 //!    chaîne `BlockCodec` (CRC32C, brouillage) : RÉELLE pour le code affiché (graines vraies,
 //!    charges comparées à celles de l'émetteur) ; en coset pour les autres codes FF1 avec
 //!    `--chain-coset` (charge pseudo-aléatoire par bloc, comme `ff1::coset_chain` ; coût du
 //!    décodage doublé, d'où l'option) ;
-//! 4. comparaison au décodage réel : pour le code affiché, rejeu réel, rejeu coset et produit
-//!    doivent concorder bloc à bloc (`produit_rejeu.csv`) ; tout écart est compté et signalé.
+//! 4. comparaison au décodage réel : pour le code affiché, rejeu réel, rejeu coset (au mot émis)
+//!    et produit doivent concorder bloc à bloc (`produit_rejeu.csv`) ; tout écart est compté et
+//!    signalé, en deux sortes (`verdict.json` → `agreement`) : écart de CHAÎNE
+//!    (`states_disagree_chain` : rejeu réel, étalonnage, charges ou décomptes différents du
+//!    produit rejoué) et écart du SEUL rejeu en coset (`states_disagree_coset_only`) ; par type,
+//!    `coset_only_blocks`, `product_only_blocks`, `states_disagree_coset_only`.
+//!
+//! Le 2026-12-07 : les pièces de la séance G du 2026-12-06 ont été produites par l'outil d'AVANT
+//! ce correctif (commit gelé `ec2a81c` : rejeu en coset au mot nul pour tous les codes, pas de
+//! colonne au mot nul, pas de code 7 ni 8) ; leur verdict ne change pas.
 //!
 //! Garde-fous : identité de l'émission (SHA-256 du fichier, manifeste, étiquette, chunks, blocs)
 //! contrôlée contre le journal ; empreinte SHA-256 de chaque image régénérée contre le journal
@@ -104,7 +138,8 @@
 //! - la GMI n'est recevable pour la clause (a) que si le rejeu EST la chaîne du verdict :
 //!   `verdict.json` → `exit_code` 0 ou 6, `agreement.states_disagree` = 0 et, avec
 //!   `--fast-decode <dec_eq/rapport>`, `fast_decode.neighbor_eq` = vrai et `identical` =
-//!   `compared` > 0 (contrôlé par le bilan) ; au code 4, `types_rejeu.csv` est écrit quand même ;
+//!   `compared` > 0 (contrôlé par le bilan) ; au code 4, `types_rejeu.csv` est écrit quand même
+//!   (règle du registre de la séance G, écrite avant les codes 7 et 8) ;
 //! - chaque fichier dont le contenu dépend de la chaîne porte une colonne `egaliseur` (`oui`) EN
 //!   DERNIER (après `type`) : `states.csv`, `produit_rejeu.csv`, `state_codes.csv`,
 //!   `state_obs.csv`, `zones_etats.csv`, `zones.csv`, `blocks.csv`, `gmi.csv`, `ff1_blocks.csv`,
@@ -131,10 +166,31 @@
 //!     [--frames a..b] [--codes tous|ff1|affiche|0,3,16128:2/3,…] [--calibs a-hist64x2-w8,…]
 //!     [--chain-coset] [--zones 8x5] [--force-reference] [--program c2:3x10,c2:0x6] [--pose N]
 //!     [--neighbor-eq]
-//! Codes de retour : 0 référence cohérente ; 3 RÉFÉRENCE INCOHÉRENTE ; 4 écarts entre le rejeu
-//! et le décodage du produit (à expliquer) ; 5 aucun état décodé par le produit ; 6 RÉFÉRENCE
-//! PARTIELLEMENT INCOHÉRENTE (tableaux écrits sans les états en cause) ; 1 erreur.
+//! Codes de retour : 0 référence cohérente, rejeu et produit concordants ; 3 RÉFÉRENCE
+//! INCOHÉRENTE ; 4 écart de la CHAÎNE rejouée (rejeu réel, étalonnage, charges ou décomptes
+//! différents du produit rejoué : à expliquer), ou écart du seul rejeu en coset alors que, avec
+//! `--fast-decode`, le produit rejoué diffère du rapport comparé (chaîne non attestée) ; 5 aucun
+//! état décodé par le produit ; 6 RÉFÉRENCE PARTIELLEMENT INCOHÉRENTE (tableaux écrits sans les
+//! états en cause) ; 7 référence cohérente, rejeu réel, étalonnages, charges et décomptes
+//! identiques au produit rejoué ET, avec `--fast-decode`, produit rejoué identique au rapport
+//! comparé (`identical` = `compared` > 0 et, avec `--neighbor-eq`, rapport produit avec
+//! `--neighbor-eq`), écart du SEUL rejeu en coset du code affiché ; 8 comme 7
+//! avec une référence partiellement incohérente ; 1 erreur.
 //! ```
+//!
+//! Depuis le 2026-12-07 (enquête G) : le rejeu en coset du code affiché vise le mot émis et
+//! doit donc concorder avec la chaîne `BlockCodec` bloc pour bloc ; un code 7 ou 8 signale un
+//! DÉFAUT DE L'OUTIL, pas du canal. Avant cette date, les cas 7 et 8 rendaient 4. Avec
+//! `--fast-decode`, l'écart au rapport comparé est publié (`agreement.fast_decode_differ` =
+//! `compared − identical`, 0 sans l'option) ; non nul, il interdit 7 et 8 (le code reste 4).
+//! Interdisent aussi 7 et 8, et pour la même raison (rien n'atteste alors la chaîne) : un
+//! rapport comparé sans aucun état en commun (`compared` = 0) et, avec `--neighbor-eq`, un
+//! rapport comparé dont `summary.json` n'a pas `neighbor_eq` = vrai ; le verdict dit laquelle de
+//! ces raisons s'applique. Sans écart en coset, le code 0 ou 6 est rendu comme avant et `identical` = `compared` reste
+//! contrôlé par le bilan. `agreement.states_disagree` garde son sens d'origine (somme des deux
+//! sortes d'écarts) ; `states_disagree_chain` et `states_disagree_coset_only` le décomposent.
+//! L'écart du décodage au mot nul du code affiché (colonne au mot nul, point 3) n'entre dans
+//! aucun de ces codes.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -447,6 +503,9 @@ struct TrackOut {
     res: Vec<BlockOut>,
     chain: Vec<(ChainOut, u32)>,
     gmi_state: f64,
+    /// Code affiché, étalonnage figé : décodage AU MOT NUL (méthode des codes non affichés),
+    /// gardé pour mesurer son biais ; sans effet sur le code de retour. `None` ailleurs.
+    res_nul: Option<Vec<BlockOut>>,
     /// GMI de l'état (piste figée du code affiché seulement : cumul par type).
     gmi: Option<Gmi>,
     /// `--neighbor-eq` : GMI de l'état sur les seules cellules codées (piste figée du code
@@ -474,6 +533,7 @@ impl Track {
                 res: Vec::new(),
                 chain: Vec::new(),
                 gmi_state: f64::NAN,
+                res_nul: None,
                 gmi: None,
                 gmi_coded: None,
             };
@@ -501,6 +561,7 @@ impl Track {
             res: Vec::new(),
             chain: Vec::new(),
             gmi_state: f64::NAN,
+            res_nul: None,
             gmi: None,
             gmi_coded: None,
         };
@@ -537,22 +598,25 @@ impl Track {
                 out.gmi_coded = Some(gc);
             }
         }
-        // Coset : LLR signés par les bits affichés, mot nul visé.
+        // Coset. Code affiché : vers le mot de code émis (fidèle bloc à bloc au décodage réel,
+        // égalités comprises). Autres codes : LLR signés par les bits affichés, mot nul visé.
         let t = Instant::now();
-        let stream: Vec<i8> = x.perm[..used]
-            .iter()
-            .map(|&c| {
-                let v = llr[c as usize];
-                if x.truth.bit(c as usize) == 1 {
-                    v.saturating_neg()
-                } else {
-                    v
-                }
-            })
-            .collect();
+        let (stream, target) = coset_stream(cs, x, llr, used);
         let blocks: Vec<&[i8]> = stream.chunks(cs.n).collect();
-        out.res = decode_int(&cs.code, &blocks);
+        out.res = match &target {
+            Some(c) => {
+                let refs: Vec<&[u8]> = c.chunks(cs.n).collect();
+                decode_int_target(&cs.code, &blocks, &refs)
+            }
+            None => decode_int(&cs.code, &blocks),
+        };
         self.decode_ms += t.elapsed().as_secs_f64() * 1e3;
+        if target.is_some() && self.calib_name == FROZEN_CALIB {
+            // Mesure du biais du mot nul sur le code affiché (hors durée de décodage).
+            let zs = zero_word_stream(&x.perm[..used], llr, |c| x.truth.bit(c));
+            let zb: Vec<&[i8]> = zs.chunks(cs.n).collect();
+            out.res_nul = Some(decode_int(&cs.code, &zb));
+        }
         let ok = out.res.iter().filter(|r| r.0).count() as u64;
         self.states += 1;
         self.ok += ok;
@@ -629,6 +693,102 @@ impl Track {
         }
         out
     }
+}
+
+/// Flux du rejeu en coset d'un code et, pour le code AFFICHÉ, le mot de code émis visé.
+///
+/// Le décodeur entier est symétrique sous la translation par un mot de code SAUF sa décision
+/// `L ≤ 0 → 1` (`vq_softfec::int`, « aux égalités près ») : ramené au mot nul, un a posteriori
+/// nul là où le bit de code vaut 1 est lu faux alors que le décodage réel le lit juste ; le
+/// décodage au mot nul peut alors manquer l'arrêt du décodage réel et ne plus converger
+/// (enquête G du 2026-12-07 : 14 blocs de `c2:2` sur GC-E3, 1 de `c2:3` sur GA-E3, 9 de `c2:2`
+/// sur GC-E2 sans égaliseur, tous « produit seulement »). Pour le code affiché, le mot émis est
+/// connu (`c = t ⊕ s`, `s` = suite de brouillage du bloc) : on ramène les LLR par `s` seulement
+/// (exactement le débrouillage de `BlockCodec`, `−128` lu `−127`) et le succès est « décisions =
+/// `c` ». Pour les autres codes, les bits affichés ne sont pas un mot de ce code : mot nul, qui
+/// lit FAUSSES toutes les égalités (estimation légèrement pessimiste au seuil).
+fn coset_stream(cs: &CodeSpec, x: &Ctx<'_>, llr: &[i8], used: usize) -> (Vec<i8>, Option<Vec<u8>>) {
+    let bit = |c: usize| x.truth.bit(c);
+    if cs.ff1_id == Some(x.displayed) {
+        let (stream, target) =
+            emitted_word_stream(cs.n, cs.blocks, x.perm, llr, bit, &x.tag, x.counter);
+        (stream, Some(target))
+    } else {
+        (zero_word_stream(&x.perm[..used], llr, bit), None)
+    }
+}
+
+/// Rejeu au mot nul : LLR des cellules `perm` signés par les bits affichés `bit`.
+fn zero_word_stream(perm: &[u32], llr: &[i8], bit: impl Fn(usize) -> u8) -> Vec<i8> {
+    perm.iter()
+        .map(|&c| {
+            let v = llr[c as usize];
+            if bit(c as usize) == 1 {
+                v.saturating_neg()
+            } else {
+                v
+            }
+        })
+        .collect()
+}
+
+/// Rejeu vers le mot émis (code affiché) : LLR ramenés par la seule suite de brouillage de
+/// chaque bloc (`scramble_seed(tag, counter, j)`, celle de la chaîne `BlockCodec`), et mot de
+/// code émis `c = t ⊕ s` de chaque bloc, bout à bout.
+fn emitted_word_stream(
+    n: usize,
+    blocks: usize,
+    perm: &[u32],
+    llr: &[i8],
+    bit: impl Fn(usize) -> u8,
+    tag: &[u8; 8],
+    counter: u32,
+) -> (Vec<i8>, Vec<u8>) {
+    let mut stream = Vec::with_capacity(blocks * n);
+    let mut target = Vec::with_capacity(blocks * n);
+    for j in 0..blocks {
+        let key = vq_softfec::block::scramble_key(scramble_seed(tag, counter, j as u16));
+        for b in 0..n {
+            let cell = perm[j * n + b] as usize;
+            let s = ((vq_softfec::prng::word(key, (b / 64) as u64) >> (b % 64)) & 1) as u8;
+            let v = llr[cell];
+            stream.push(if s == 1 { v.saturating_neg() } else { v });
+            target.push(bit(cell) ^ s);
+        }
+    }
+    (stream, target)
+}
+
+/// Comme `decode_int`, succès = décisions égales au mot visé `target[i]` (et non au mot nul).
+/// Un bloc entièrement effacé (tous les LLR nuls) est rendu « ni décodé ni convergé, 0
+/// itération », comme `BlockCodec`, qui le refuse avant décodage (`DecodeError::Erased`).
+fn decode_int_target(code: &LdpcCode, blocks: &[&[i8]], target: &[&[u8]]) -> Vec<BlockOut> {
+    // Même décodeur que `BlockCodec::new` (`vq_softfec::block`, `with_decoder(code,
+    // IntMinSum::default())`) : à changer ensemble.
+    let dec = vq_softfec::IntMinSum::default();
+    let idx: Vec<usize> = (0..blocks.len()).collect();
+    let parts: Vec<Vec<BlockOut>> = idx
+        .par_chunks(vq_softfec::BATCH)
+        .map_init(
+            || vq_softfec::BatchScratch::<{ vq_softfec::BATCH }>::for_code(code),
+            |s, ch| {
+                let ll: Vec<&[i8]> = ch.iter().map(|&j| blocks[j]).collect();
+                let out = dec.decode_batch(code, &ll, s).expect("longueurs vérifiées");
+                ch.iter()
+                    .enumerate()
+                    .map(|(l, &j)| {
+                        if blocks[j].iter().all(|&v| v == 0) {
+                            return (false, false, 0);
+                        }
+                        let same = s.hard(l) == target[j];
+                        let o = out[l];
+                        (o.converged && same, o.converged && !same, o.iterations)
+                    })
+                    .collect()
+            },
+        )
+        .collect();
+    parts.concat()
 }
 
 /// Étalonnage d'un état par l'étalonnage `calib` (état `cal` pour les pilotes) avec les
@@ -719,6 +879,11 @@ struct Agreement {
     coset_block_diff: u64,
     calib_diff: u64,
     product_wrong_payload: u64,
+    /// États dont la chaîne rejouée diffère du produit (rejeu réel, étalonnage, charges,
+    /// décomptes) : c'est ce qui atteste, ou non, que le rejeu est la chaîne du produit.
+    states_disagree_chain: u64,
+    /// États dont SEUL le rejeu en coset du code affiché diffère du produit (chaîne identique).
+    states_disagree_coset_only: u64,
 }
 
 /// Rejeu d'une cellule : codes évalués, pistes, π et zones de SA géométrie (un seul à un type ;
@@ -776,6 +941,20 @@ struct TypeAcc {
     /// `--neighbor-eq` : GMI de la chaîne égalisée sur les seules cellules codées du code
     /// affiché (`perm[..blocs·n]`, bourrage exclu) : celle de la clause (a) (D1).
     gmi_coded: Gmi,
+    /// Blocs décodés par le rejeu en coset et pas par le produit, et l'inverse (ce type).
+    coset_only_blocks: u64,
+    product_only_blocks: u64,
+    /// États de ce type dont seul le rejeu en coset diffère du produit.
+    states_disagree_coset_only: u64,
+    /// Rejeu au mot nul du code affiché, gardé pour mesurer son biais (sans effet sur le code de
+    /// retour) : états, blocs corrects, mots faux, blocs « coset seulement » et « produit
+    /// seulement », états en écart.
+    nul_states: u64,
+    nul_ok: u64,
+    nul_wrong: u64,
+    nul_coset_only: u64,
+    nul_product_only: u64,
+    nul_states_disagree: u64,
 }
 
 /// Mesures d'un état assemblé contre sa référence.
@@ -1347,20 +1526,47 @@ impl Diag {
             a.coset_block_diff += (coset_only.len() + prod_only.len()) as u64;
             a.calib_diff += u64::from(!calib_same);
             a.product_wrong_payload += pwrong;
-            let disagree = real_diff > 0
-                || !coset_only.is_empty()
-                || !prod_only.is_empty()
+            // Deux sortes d'écarts, comptées à part : la chaîne rejouée (rejeu réel, étalonnage,
+            // charges, décomptes), qui atteste que le rejeu est la chaîne du produit, et le seul
+            // rejeu en coset du code affiché (enquête G, 2026-12-07 : écart par les égalités
+            // `L = 0`, voir `coset_stream`).
+            let chain_disagree = real_diff > 0
                 || !calib_same
                 || pwrong > 0
-                || (!dt.chain.is_empty() && !counts_same)
-                || coset_und != r.lost_crc;
+                || (!dt.chain.is_empty() && !counts_same);
+            let coset_disagree =
+                !coset_only.is_empty() || !prod_only.is_empty() || coset_und != r.lost_crc;
+            let disagree = chain_disagree || coset_disagree;
             a.states_disagree += u64::from(disagree);
+            a.states_disagree_chain += u64::from(chain_disagree);
+            a.states_disagree_coset_only += u64::from(coset_disagree && !chain_disagree);
             let ta = &mut self.types[kind];
             ta.states += 1;
             ta.blocks += r.blocks as u64;
             ta.product_decoded += r.decoded as u64;
             ta.coset_ok += cset.len() as u64;
             ta.real_ok += real_ok as u64;
+            ta.coset_only_blocks += coset_only.len() as u64;
+            ta.product_only_blocks += prod_only.len() as u64;
+            ta.states_disagree_coset_only += u64::from(coset_disagree && !chain_disagree);
+            if let Some(rn) = &dt.res_nul {
+                let nset: BTreeSet<usize> = rn
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, r)| r.0)
+                    .map(|(j, _)| j)
+                    .collect();
+                let (zc, zp) = (
+                    nset.difference(&pset).count() as u64,
+                    pset.difference(&nset).count() as u64,
+                );
+                ta.nul_states += 1;
+                ta.nul_ok += nset.len() as u64;
+                ta.nul_wrong += rn.iter().filter(|r| r.1).count() as u64;
+                ta.nul_coset_only += zc;
+                ta.nul_product_only += zp;
+                ta.nul_states_disagree += u64::from(zc + zp > 0);
+            }
             if let Some(g) = &dt.gmi {
                 ta.gmi.merge(g);
             }
@@ -2249,7 +2455,8 @@ pub fn run(args: &[String]) -> Res<i32> {
         summary,
         "produit contre rejeu (code affiché {}, états comparés {}) : états en désaccord {} ; \
          blocs différents rejeu réel / produit {} ; rejeu coset / produit {} ; étalonnages \
-         différents {} ; charges décodées par le produit différentes de celles de l'émetteur {}",
+         différents {} ; charges décodées par le produit différentes de celles de l'émetteur {} \
+         (états : chaîne différente {}, seul le rejeu en coset différent {})",
         if mixed {
             "de chaque état".to_string()
         } else {
@@ -2260,7 +2467,9 @@ pub fn run(args: &[String]) -> Res<i32> {
         a.real_block_diff,
         a.coset_block_diff,
         a.calib_diff,
-        a.product_wrong_payload
+        a.product_wrong_payload,
+        a.states_disagree_chain,
+        a.states_disagree_coset_only
     )
     .ok();
     // Par type (session mêlée : un type par ligne ; à un type, une ligne).
@@ -2353,10 +2562,34 @@ pub fn run(args: &[String]) -> Res<i32> {
         )
         .ok();
     }
+    // Rejeu au mot nul du code affiché : mesure du biais (sans effet sur le code de retour).
+    for t in diag.types.iter().filter(|t| t.nul_states > 0) {
+        writeln!(
+            summary,
+            "  rejeu au mot nul du code affiché (mesure du biais, sans effet sur le code de \
+             retour) : type {} : corrects {} ; mots faux {} ; produit seulement {} ; coset \
+             seulement {} ; états en écart {}",
+            t.label,
+            t.nul_ok,
+            t.nul_wrong,
+            t.nul_product_only,
+            t.nul_coset_only,
+            t.nul_states_disagree
+        )
+        .ok();
+    }
     write(&o.out, "types_rejeu.csv", &tcsv)?;
     write(&o.out, "suite_blocs.csv", &diag.seq_csv)?;
     // fast-decode (facultatif).
     let mut fd_note = serde_json::Value::Null;
+    // États en commun avec le rapport `--fast-decode` dont les décomptes diffèrent (0 sans
+    // l'option), publié dans `agreement.fast_decode_differ`.
+    let mut fd_gap = 0u64;
+    // Avec `--fast-decode`, la chaîne n'est PAS attestée par le rapport comparé (codes 7 et 8
+    // interdits) si aucun état n'est en commun, si un état en commun diffère, ou si, avec
+    // `--neighbor-eq`, le rapport comparé n'a pas `neighbor_eq` = vrai ; raisons pour le verdict.
+    let mut fd_unattested = false;
+    let mut fd_reasons: Vec<String> = Vec::new();
     if let Some(dir) = &o.fast_decode {
         let fd = read_fast_decode(dir)?;
         let (mut cmp, mut same) = (0u64, 0u64);
@@ -2388,6 +2621,8 @@ pub fn run(args: &[String]) -> Res<i32> {
         .ok();
         fd_note =
             serde_json::json!({"compared": cmp, "identical": same, "fast_decode_states": fd.len()});
+        fd_gap = cmp - same;
+        let mut theirs_eq = None;
         if eq_on {
             // Configuration du rapport comparé (champ `neighbor_eq` de summary.json).
             let theirs = std::fs::read_to_string(dir.join("summary.json"))
@@ -2407,6 +2642,22 @@ pub fn run(args: &[String]) -> Res<i32> {
                 )
                 .ok();
             }
+            theirs_eq = theirs;
+        }
+        fd_unattested = cmp == 0 || cmp != same || (eq_on && theirs_eq != Some(true));
+        if cmp == 0 {
+            fd_reasons.push("aucun état en commun avec le rapport fast-decode".to_string());
+        }
+        if cmp != same {
+            fd_reasons.push(format!(
+                "le produit rejoué diffère du rapport fast-decode sur {fd_gap} état{}",
+                if fd_gap > 1 { "s" } else { "" }
+            ));
+        }
+        if eq_on && theirs_eq != Some(true) {
+            fd_reasons.push(
+                "le rapport fast-decode comparé n'a pas été produit avec --neighbor-eq".into(),
+            );
         }
     }
     // Verdict.
@@ -2418,6 +2669,14 @@ pub fn run(args: &[String]) -> Res<i32> {
             "type": t.label, "states": t.states, "blocks": t.blocks,
             "product_decoded": t.product_decoded, "coset_ok": t.coset_ok,
             "gmi_bits": t.gmi.result().gmi,
+            "coset_only_blocks": t.coset_only_blocks,
+            "product_only_blocks": t.product_only_blocks,
+            "states_disagree_coset_only": t.states_disagree_coset_only,
+            "coset_mot_nul_corrects": (t.nul_states > 0).then_some(t.nul_ok),
+            "coset_mot_nul_mots_faux": (t.nul_states > 0).then_some(t.nul_wrong),
+            "produit_seulement_mot_nul": (t.nul_states > 0).then_some(t.nul_product_only),
+            "coset_seulement_mot_nul": (t.nul_states > 0).then_some(t.nul_coset_only),
+            "etats_ecart_mot_nul": (t.nul_states > 0).then_some(t.nul_states_disagree),
         })).collect::<Vec<_>>(),
         "states_type_mismatch": diag.states_type_mismatch.len(),
         "label": label,
@@ -2440,6 +2699,9 @@ pub fn run(args: &[String]) -> Res<i32> {
         "sha_mismatch": diag.sha_mismatch,
         "counts_mismatch": diag.counts_mismatch,
         "agreement": {"states": a.states, "states_disagree": a.states_disagree,
+            "states_disagree_chain": a.states_disagree_chain,
+            "states_disagree_coset_only": a.states_disagree_coset_only,
+            "fast_decode_differ": fd_gap,
             "real_block_diff": a.real_block_diff, "coset_block_diff": a.coset_block_diff,
             "calib_diff": a.calib_diff, "product_wrong_payload": a.product_wrong_payload},
         "fast_decode": fd_note,
@@ -2733,17 +2995,173 @@ pub fn run(args: &[String]) -> Res<i32> {
         )
         .ok();
     }
-    if a.states_disagree > 0 {
-        let v = if partial {
-            format!("{partial_v}, ÉCARTS ENTRE LE REJEU ET LE PRODUIT (voir produit_rejeu.csv)")
+    if a.states_disagree_chain > 0 || (a.states_disagree_coset_only > 0 && fd_unattested) {
+        // Écart de la chaîne rejouée, ou écart du seul coset alors que, avec `--fast-decode`, le
+        // rapport comparé n'atteste pas la chaîne (`fd_unattested`) : code 4.
+        let what = if a.states_disagree_chain > 0 {
+            "ÉCARTS ENTRE LE REJEU ET LE PRODUIT (voir produit_rejeu.csv)".to_string()
         } else {
-            "RÉFÉRENCE COHÉRENTE, ÉCARTS ENTRE LE REJEU ET LE PRODUIT (voir produit_rejeu.csv)"
-                .to_string()
+            format!(
+                "ÉCARTS ENTRE LE REJEU ET LE PRODUIT (seul le rejeu en coset diffère du produit \
+                 rejoué, mais {} : chaîne non attestée ; voir produit_rejeu.csv)",
+                fd_reasons.join(" ; ")
+            )
+        };
+        let v = if partial {
+            format!("{partial_v}, {what}")
+        } else {
+            format!("RÉFÉRENCE COHÉRENTE, {what}")
         };
         return finish(&mut summary, &v, 4, extra);
+    }
+    if a.states_disagree_coset_only > 0 {
+        // Rejeu réel, étalonnages, charges et décomptes identiques au produit rejoué (et, avec
+        // `--fast-decode`, produit rejoué identique au rapport) ; seul le rejeu en coset du code
+        // affiché diffère.
+        let what = format!(
+            "ÉCART DU SEUL REJEU EN COSET (rejeu réel identique au produit rejoué{} ; voir \
+             produit_rejeu.csv et verdict.json → types)",
+            if o.fast_decode.is_some() {
+                ", produit rejoué identique au rapport fast-decode"
+            } else {
+                ""
+            }
+        );
+        return if partial {
+            finish(&mut summary, &format!("{partial_v}, {what}"), 8, extra)
+        } else {
+            finish(
+                &mut summary,
+                &format!("RÉFÉRENCE COHÉRENTE, {what}"),
+                7,
+                extra,
+            )
+        };
     }
     if partial {
         return finish(&mut summary, &partial_v, 6, extra);
     }
     finish(&mut summary, "RÉFÉRENCE COHÉRENTE", 0, extra)
+}
+
+#[cfg(test)]
+mod coset_tests {
+    //! Rejeu en coset du code affiché vers le mot émis (proposition (b) de l'enquête G du
+    //! 2026-12-07) : bloc pour bloc, même issue et même nombre d'itérations que la chaîne
+    //! `BlockCodec` du produit (`decode_blocks`), bloc entièrement effacé compris (les égalités
+    //! `L = 0` sont couvertes par `coset_egalites.rs` de `vq-softfec`) ; et le rejeu au mot nul
+    //! ne réussit jamais là où la chaîne échoue. Canal ENTIER (aucun flottant).
+    use super::*;
+
+    /// LLR entiers des bits émis : `±m` plus la somme de 4 entiers uniformes de `[−k, k]`.
+    fn channel(t: &[u8], m: i32, k: i32, rng: &mut SplitMix) -> Vec<i8> {
+        let w = (2 * k + 1) as u64;
+        t.iter()
+            .map(|&b| {
+                let mut v = if b == 0 { m } else { -m };
+                for _ in 0..4 {
+                    v += (rng.next_u64() % w) as i32 - k;
+                }
+                v.clamp(-127, 127) as i8
+            })
+            .collect()
+    }
+
+    #[test]
+    fn emitted_word_replay_matches_block_codec_block_by_block() {
+        let code = LdpcCode::standard(2016, 1, 2).expect("code");
+        let codec = BlockCodec::new(code.clone()).expect("codec");
+        let (n, p) = (codec.coded_bits(), codec.payload_len());
+        let tag = *b"enqueteG";
+        let (mut checked, mut real_ok_total, mut nul_lost) = (0u64, 0u64, 0u64);
+        let mut erased = 0u64;
+        for state in 0..8u32 {
+            let counter = 337_257_000 + state;
+            let blocks = 64usize;
+            let mut rng = SplitMix::new(0xC05E_7E57 ^ u64::from(counter));
+            let seeds: Vec<u64> = (0..blocks)
+                .map(|j| scramble_seed(&tag, counter, j as u16))
+                .collect();
+            // Cellules permutées (comme `perm`) : le bit affiché de la cellule perm[i] est t[i].
+            let total = blocks * n;
+            let mut perm: Vec<u32> = (0..total as u32).collect();
+            for i in (1..total).rev() {
+                perm.swap(i, (rng.next_u64() % (i as u64 + 1)) as usize);
+            }
+            let mut shown = vec![0u8; total];
+            let mut payloads = Vec::new();
+            for (j, &seed) in seeds.iter().enumerate() {
+                let pl: Vec<u8> = (0..p).map(|_| rng.next_u64() as u8).collect();
+                let t = codec.encode(&pl, seed).expect("encodage");
+                for (b, &tb) in t.iter().enumerate() {
+                    shown[perm[j * n + b] as usize] = tb;
+                }
+                payloads.push(pl);
+            }
+            let by_cell = shown;
+            let t_seq: Vec<u8> = perm.iter().map(|&c| by_cell[c as usize]).collect();
+            let mut llr_seq = channel(&t_seq, 6, 4, &mut rng);
+            if state == 0 {
+                // Un bloc entièrement effacé : `BlockCodec` le refuse avant décodage.
+                llr_seq[3 * n..4 * n].fill(0);
+            }
+            let mut llr = vec![0i8; total];
+            for (i, &c) in perm.iter().enumerate() {
+                llr[c as usize] = llr_seq[i];
+            }
+            let bit = |c: usize| by_cell[c];
+            // Produit : chaîne BlockCodec sur les LLR dans l'ordre de `perm`.
+            let (outp, res) = decode_blocks(&codec, &llr_seq, &seeds);
+            // Rejeu vers le mot émis : fonctions du rejeu.
+            let (stream, target) = emitted_word_stream(n, blocks, &perm, &llr, bit, &tag, counter);
+            let bl: Vec<&[i8]> = stream.chunks(n).collect();
+            let tg: Vec<&[u8]> = target.chunks(n).collect();
+            let replay = decode_int_target(&code, &bl, &tg);
+            // Rejeu au mot nul (méthode des codes non affichés).
+            let zs = zero_word_stream(&perm, &llr, bit);
+            let zb: Vec<&[i8]> = zs.chunks(n).collect();
+            let nul = decode_int(&code, &zb);
+            for j in 0..blocks {
+                let (real_ok, real_conv, real_it) = match &res[j] {
+                    Ok(d) => (
+                        outp[j * p..(j + 1) * p] == payloads[j][..],
+                        true,
+                        d.iterations,
+                    ),
+                    Err(DecodeError::NotConverged { iterations }) => (false, false, *iterations),
+                    Err(DecodeError::CrcMismatch { iterations }) => (false, true, *iterations),
+                    Err(DecodeError::Erased) => {
+                        erased += 1;
+                        (false, false, 0)
+                    }
+                    Err(e) => panic!("bloc {j} : {e:?}"),
+                };
+                let (ok, wrong, it) = replay[j];
+                assert_eq!(ok, real_ok, "état {state} bloc {j} : issue");
+                assert_eq!(
+                    ok || wrong,
+                    real_conv,
+                    "état {state} bloc {j} : convergence"
+                );
+                assert_eq!(it, real_it, "état {state} bloc {j} : itérations");
+                assert!(
+                    !nul[j].0 || real_ok,
+                    "état {state} bloc {j} : mot nul seul réussi"
+                );
+                checked += 1;
+                real_ok_total += u64::from(real_ok);
+                nul_lost += u64::from(real_ok && !nul[j].0);
+            }
+        }
+        eprintln!(
+            "blocs {checked} ; chaîne réussie {real_ok_total} ; perdus au seul mot nul {nul_lost} ; \
+             effacés {erased}"
+        );
+        assert_eq!(erased, 1, "bloc effacé non vu par la chaîne");
+        // Le canal doit être au seuil : ni tout réussi, ni tout perdu.
+        assert!(
+            real_ok_total > 0 && real_ok_total < checked,
+            "canal hors du seuil"
+        );
+    }
 }

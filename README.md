@@ -108,6 +108,7 @@ and [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
 | `crates/rx` | persistent receiver: assembly, on-disk store, decoding, final file |
 | `crates/softfec`, `crates/fast` | soft-decision LDPC blocks; experimental fast profile FF1 / FF1-H |
 | `crates/ffi` | JNI bridge for the Android receiver |
+| `crates/vorqalux-rx` | reception facade: re-exports of the existing receiver, no code of its own; experimental, unstable 0.x API, not published as a package |
 | `apps/cli` | command-line tool `vorqalux` (inspection, simulation, offline decoding, benches) |
 | `apps/desktop` | Windows sender `vorqalux-tx` (wgpu, full screen) |
 | `apps/android` | Android receiver (Kotlin, Compose, Camera2) |

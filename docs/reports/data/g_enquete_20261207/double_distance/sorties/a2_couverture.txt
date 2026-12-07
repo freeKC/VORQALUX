@@ -1,0 +1,33 @@
+=== GC-E5
+c8:0 : couverture [lo,hi) -> états, blocs décodés / blocs
+  [0.0,0.2) états=85 blocs 0/255 (0.0 %)
+  [0.2,0.3) états=58 blocs 0/174 (0.0 %)
+  [0.3,0.4) états=47 blocs 4/141 (2.8 %)
+  [0.4,0.5) états=29 blocs 85/87 (97.7 %)
+  [0.5,0.6) états=37 blocs 111/111 (100.0 %)
+  [0.6,0.7) états=18 blocs 54/54 (100.0 %)
+  [0.7,0.8) états=39 blocs 117/117 (100.0 %)
+  [0.8,0.9) états=27 blocs 81/81 (100.0 %)
+  [0.9,1.0) états=4 blocs 12/12 (100.0 %)
+rangées propres moyennes par tranche de 5 s : 0.32 0.43 0.47 0.47 0.44 0.44 0.37 0.29 0.33 0.36 0.45 0.41
+histogramme rangées propres par image [0], ]0,.25[, [.25,.5[, [.5,.75[, [.75,.9[, [.9,1] :  [389, 358, 254, 377, 270, 94]
+c8:0 blocs décodés / blocs par tranche de 10 s : 74/174 83/180 76/174 78/177 90/180 63/147
+=== GC-E5p
+c8:0 : couverture [lo,hi) -> états, blocs décodés / blocs
+  [0.2,0.3) états=5 blocs 0/15 (0.0 %)
+  [0.3,0.4) états=8 blocs 2/24 (8.3 %)
+  [0.4,0.5) états=6 blocs 15/18 (83.3 %)
+  [0.5,0.6) états=2 blocs 6/6 (100.0 %)
+  [0.6,0.7) états=7 blocs 21/21 (100.0 %)
+  [0.7,0.8) états=27 blocs 81/81 (100.0 %)
+  [0.8,0.9) états=35 blocs 105/105 (100.0 %)
+  [0.9,1.0) états=272 blocs 816/816 (100.0 %)
+rangées propres moyennes par tranche de 5 s : 0.62 0.63 0.63 0.62 0.73 0.91 0.90 0.88 0.89 0.86 0.76 0.58
+histogramme rangées propres par image [0], ]0,.25[, [.25,.5[, [.5,.75[, [.75,.9[, [.9,1] :  [282, 12, 48, 92, 241, 1067]
+c8:0 blocs décodés / blocs par tranche de 10 s : 180/186 180/186 188/189 180/186 177/189 141/150
+=== GC-E4
+c8:0 : couverture [lo,hi) -> états, blocs décodés / blocs
+  [0.9,1.0) états=363 blocs 1089/1089 (100.0 %)
+rangées propres moyennes par tranche de 5 s : 0.67 0.66 0.98 0.99 1.00 0.99 0.99 0.99 1.00 0.99 0.86 0.67
+histogramme rangées propres par image [0], ]0,.25[, [.25,.5[, [.5,.75[, [.75,.9[, [.9,1] :  [122, 31, 0, 0, 4, 1585]
+c8:0 blocs décodés / blocs par tranche de 10 s : 186/186 189/189 186/186 189/189 186/186 153/153

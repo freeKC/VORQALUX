@@ -1,0 +1,10 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.05s
+     Running unittests src/main.rs (<travail>/coset/target2-ab/release/build/ff1-labreplay/e4055a409278ff74/out/ff1_labreplay-e4055a409278ff74)
+
+running 1 test
+blocs 512 ; chaîne réussie 468 ; perdus au seul mot nul 0
+test ff1run::coset_tests::emitted_word_replay_matches_block_codec_block_by_block ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.15s
+
+code 0 ; 0 s

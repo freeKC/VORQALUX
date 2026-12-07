@@ -1,0 +1,55 @@
+patching file crates/fast/labreplay/src/ff1run.rs
+   Compiling vq-sched v0.1.0 (<travail>/coset/src-a/crates/sched)
+   Compiling ff1-labreplay v0.1.0 (<travail>/coset/src-a/crates/fast/labreplay)
+    Finished `release` profile [optimized + debuginfo] target(s) in 32.66s
+construction a : 0
+patching file crates/fast/labreplay/src/ff1run.rs
+patching file crates/softfec/tests/coset_egalites.rs
+   Compiling vq-sched v0.1.0 (<travail>/coset/src-ab/crates/sched)
+   Compiling ff1-labreplay v0.1.0 (<travail>/coset/src-ab/crates/fast/labreplay)
+    Finished `release` profile [optimized + debuginfo] target(s) in 33.54s
+construction ab : 0
+   Compiling sha2 v0.11.0
+   Compiling rayon v1.12.0
+   Compiling thiserror-impl v2.0.21
+   Compiling vq-wire v0.1.0 (<travail>/coset/src-ab/crates/wire)
+   Compiling vq-softfec v0.1.0 (<travail>/coset/src-ab/crates/softfec)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.88s
+     Running tests/coset_egalites.rs (<travail>/coset/target-ab-ws/release/build/vq-softfec/ccb6cbd8416beaa2/out/coset_egalites-ccb6cbd8416beaa2)
+
+running 1 test
+LDPC(2016,1/2) échelle 2 σ 0.83 : (2000, 1968, 1968, 0, 0)
+LDPC(2016,1/2) échelle 2 σ 0.86 : (2000, 1747, 1745, 2, 0)
+LDPC(2016,1/2) échelle 2 σ 0.89 : (2000, 966, 966, 0, 0)
+LDPC(2016,1/2) échelle 2 σ 0.92 : (2000, 227, 227, 0, 0)
+LDPC(2016,1/2) échelle 8 σ 0.83 : (2000, 1971, 1971, 0, 0)
+LDPC(2016,1/2) échelle 8 σ 0.86 : (2000, 1841, 1841, 0, 0)
+LDPC(2016,1/2) échelle 8 σ 0.89 : (2000, 1252, 1252, 0, 0)
+LDPC(2016,1/2) échelle 8 σ 0.92 : (2000, 468, 468, 0, 0)
+LDPC(16128,1/2) échelle 2 σ 0.83 : (300, 300, 300, 0, 0)
+LDPC(16128,1/2) échelle 2 σ 0.86 : (300, 299, 299, 0, 0)
+LDPC(16128,1/2) échelle 2 σ 0.89 : (300, 224, 224, 0, 0)
+LDPC(16128,1/2) échelle 2 σ 0.92 : (300, 1, 1, 0, 0)
+LDPC(16128,1/2) échelle 8 σ 0.83 : (300, 300, 300, 0, 0)
+test explore_ties has been running for over 60 seconds
+LDPC(16128,1/2) échelle 8 σ 0.86 : (300, 299, 299, 0, 0)
+LDPC(16128,1/2) échelle 8 σ 0.89 : (300, 285, 285, 0, 0)
+LDPC(16128,1/2) échelle 8 σ 0.92 : (300, 37, 37, 0, 0)
+test explore_ties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 76.56s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+     Running tests/coset_egalites.rs (<travail>/coset/target-ab-ws/release/build/vq-softfec/ccb6cbd8416beaa2/out/coset_egalites-ccb6cbd8416beaa2)
+
+running 2 tests
+test explore_ties ... ignored
+blocs 2000 ; réel 1747 ; mot nul 1745 ; désaccords mot nul 2 ; mot émis 0
+test emitted_word_replay_equals_block_codec_and_zero_word_can_only_lose ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.17s
+
+test coset_egalites : 0
+rejeu GC-E2 brut, patch a : code 7 ; Command exited with non-zero status 7
+378.42_s_3783176_Kio
+rejeu GC-E2 brut, patch ab : code 0 ; 389.90_s_3789784_Kio

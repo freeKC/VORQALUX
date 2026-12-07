@@ -1,0 +1,27 @@
+fast-decode : INCOMPLETE - 1 chunks vérifiés sur 2
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8)
+jeu : <séance>/GC-E5/capture/s1_GC-E5_225601 (1280 × 720, frame_count 1742) ; lignes 1742, illisibles 0, hors plage 0, images décodées 1742, dropped_before cumulé 0
+images : 1742 verrouillées, 1742 avec bandeau lu (1523 avec les deux), 219 bandeaux refusés, 1514 avec observations ; époques 1, états abandonnés 0
+format : 3200 × 2000, M = 20, c = 4 px, code 3 ; étiquette aa4f48cb76caa397 ; - symboles de données par état
+états : 1158 décodés (0 en mode mire), compteurs 337266016 → 337267176, 3 jamais décodés dans l'intervalle, 1.31 images par état
+blocs : 774 décodés / 35308 affichés dans les états décodés (pertes 97.8079 %) ; avec les états jamais décodés : pertes 97.8141 %
+  code 0 : 362 états, 774 / 1086 blocs, non convergés 312, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 18.06 (max 50)
+  code 2 : 218 états, 0 / 13080 blocs, non convergés 13080, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 50.00 (max 50)
+  code 3 : 578 états, 0 / 21142 blocs, non convergés 21142, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 50.00 (max 50)
+types (session mêlée, période 16) : rangées sans type 0, contestées 0, bandeaux contraires à T 0, septième type refusé 0, observations d'un autre type refusées 0, états clos sans géométrie 0
+  type c2:2 (3 / 16 résidus, 60 blocs × 299 symboles de données par état) : 218 états affichés, 218 observés, 218 décodés, 0 sautés, 0 exclus ; 0 / 13080 blocs (pertes 100.0000 %) ; 0 symboles livrés ; NET D5 254.4 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 218 états, 13080 blocs, 13080 perdus
+  type c4:3 (4 / 16 résidus, 14 blocs × 83 symboles de données par état) : 291 états affichés, 288 observés, 288 décodés, 0 sautés, 0 exclus ; 0 / 4074 blocs (pertes 100.0000 %) ; 0 symboles livrés ; NET D5 94.2 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 288 états, 4032 blocs, 4032 perdus
+  type c8:0 (5 / 16 résidus, 3 blocs × 8 symboles de données par état) : 362 états affichés, 362 observés, 362 décodés, 0 sautés, 0 exclus ; 774 / 1086 blocs (pertes 28.7293 %) ; 2036 symboles livrés ; NET D5 11.3 Kio/s, livré 8.8 Kio/s ; vus sur 4 marqueurs : 362 états, 1086 blocs, 312 perdus
+  type c2:3 (4 / 16 résidus, 59 blocs × 353 symboles de données par état) : 291 états affichés, 290 observés, 290 décodés, 0 sautés, 0 exclus ; 0 / 17169 blocs (pertes 100.0000 %) ; 0 symboles livrés ; NET D5 400.4 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 290 états, 17110 blocs, 17110 perdus
+ingestion : 774 blocs, 259 manifestes (0 refusés), 2063 symboles (2028 stockés, 8 tampon, 0 doublons, 27 chunk déjà vérifié), refus 0 ; autres manifestes 0
+session retenue par : --expect-sha256 ; horodatages remplacés 0, images sautées (luma_offset aberrant) 0
+fichier : 524288 octets, 1 / 2 chunks vérifiés
+temps capteur : première image utile → complet - s ; première image → complet - s
+débit UTILE de fichier : - Kio/s (depuis la première image : -) ; symboles neufs en régime établi - Kio/s
+cadence mesurée 20.006 états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) 760.3 Kio/s ; brut 838.0 Kio/s
+SHA-256 relu - ; manifeste f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; attendu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; concordance manifeste - ; attendu -
+calcul (ce PC, 4 fils, durées murales, machine éventuellement chargée) : front 26.3 ms/image (p95 54.1, max 69.4) ; push 79.6 ms/image ; LDPC 65.9 ms/état (p95 108.1) soit 15.2 états/s ; étalonnage+π⁻¹ 10.4 ms/état ; ingestion 0.31 ms/état ; lecture 1.3 ms/image ; 12.31 images/s ; 141.5 s
+  front par étape (moyennes, ms) : marqueurs 5.53, bandeaux 0.16, règles 6.36, recalage 7.41, échantillonnage 4.63, égalisation 2.21
+mémoire : pic résident du processus 81.1 Mio ; pic estimé par vq-rx 0.5 Mio
+pièces : <travail>/double_distance/c1/recherche/GC-E5/dec/rapport

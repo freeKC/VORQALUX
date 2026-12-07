@@ -1,0 +1,18 @@
+patching file crates/fast/labreplay/src/ff1run.rs
+patching file crates/softfec/tests/coset_egalites.rs
+patch : 0
+test du patch = fichier livré
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.78s
+     Running tests/coset_egalites.rs (<travail>/relecture_coset/target-ab/release/build/vq-softfec/ccb6cbd8416beaa2/out/coset_egalites-ccb6cbd8416beaa2)
+
+running 2 tests
+test explore_ties ... ignored
+50 itérations au plus : blocs 2000 ; réel 1812 ; mot nul 1811 ; désaccords mot nul 1 ; mot émis 0
+8 itérations au plus : blocs 2000 ; réel 230 ; mot nul 214 ; désaccords mot nul 16 ; mot émis 0
+test emitted_word_replay_equals_block_codec_and_zero_word_can_only_lose ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.15s
+
+test : 0 ; 7 s
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.09s
+construction labreplay : 0

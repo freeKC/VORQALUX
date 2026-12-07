@@ -1,0 +1,193 @@
+--- a/crates/fast/labreplay/src/ff1run.rs
++++ b/crates/fast/labreplay/src/ff1run.rs
+@@ -131,9 +131,20 @@
+ //!     [--frames a..b] [--codes tous|ff1|affiche|0,3,16128:2/3,…] [--calibs a-hist64x2-w8,…]
+ //!     [--chain-coset] [--zones 8x5] [--force-reference] [--program c2:3x10,c2:0x6] [--pose N]
+ //!     [--neighbor-eq]
+-//! Codes de retour : 0 référence cohérente ; 3 RÉFÉRENCE INCOHÉRENTE ; 4 écarts entre le rejeu
+-//! et le décodage du produit (à expliquer) ; 5 aucun état décodé par le produit ; 6 RÉFÉRENCE
+-//! PARTIELLEMENT INCOHÉRENTE (tableaux écrits sans les états en cause) ; 1 erreur.
++//! Codes de retour : 0 référence cohérente ; 3 RÉFÉRENCE INCOHÉRENTE ; 4 écarts entre la chaîne
++//! rejouée et le décodage du produit (rejeu réel, étalonnage, charges ou décomptes : à expliquer) ;
++//! 5 aucun état décodé par le produit ; 6 RÉFÉRENCE PARTIELLEMENT INCOHÉRENTE (tableaux écrits
++//! sans les états en cause) ; 7 référence cohérente, rejeu réel, étalonnages, charges et
++//! décomptes identiques au produit rejoué ET, avec `--fast-decode`, produit rejoué identique au
++//! rapport comparé (`identical` = `compared`), écart du SEUL rejeu en coset du code affiché
++//! (blocs listés, par type, dans `verdict.json` → `types[].coset_only_blocks` /
++//! `product_only_blocks`) ; 8 comme 7 avec une référence partiellement incohérente ; 1 erreur.
++//! Avant le 2026-12-07 (proposition de l'enquête G), les cas 7 et 8 rendaient 4 ; avec
++//! `--fast-decode`, un écart au rapport comparé (`agreement.fast_decode_differ` > 0) interdit 7
++//! et 8 : le code reste alors 4 (sans écart en coset, le code 0 ou 6 est rendu comme avant et
++//! `identical` = `compared` reste contrôlé par le bilan) ; `agreement.states_disagree` garde son
++//! sens d'origine (somme des deux sortes d'écarts) et deux champs le décomposent
++//! (`states_disagree_chain`, `states_disagree_coset_only`).
+ //! ```
+ 
+ use std::collections::{BTreeMap, BTreeSet};
+@@ -719,6 +730,11 @@
+     coset_block_diff: u64,
+     calib_diff: u64,
+     product_wrong_payload: u64,
++    /// États dont la chaîne rejouée diffère du produit (rejeu réel, étalonnage, charges,
++    /// décomptes) : c'est ce qui atteste, ou non, que le rejeu est la chaîne du produit.
++    states_disagree_chain: u64,
++    /// États dont SEUL le rejeu en coset du code affiché diffère du produit (chaîne identique).
++    states_disagree_coset_only: u64,
+ }
+ 
+ /// Rejeu d'une cellule : codes évalués, pistes, π et zones de SA géométrie (un seul à un type ;
+@@ -776,6 +792,11 @@
+     /// `--neighbor-eq` : GMI de la chaîne égalisée sur les seules cellules codées du code
+     /// affiché (`perm[..blocs·n]`, bourrage exclu) : celle de la clause (a) (D1).
+     gmi_coded: Gmi,
++    /// Blocs décodés par le rejeu en coset et pas par le produit, et l'inverse (ce type).
++    coset_only_blocks: u64,
++    product_only_blocks: u64,
++    /// États de ce type dont seul le rejeu en coset diffère du produit.
++    states_disagree_coset_only: u64,
+ }
+ 
+ /// Mesures d'un état assemblé contre sa référence.
+@@ -1347,20 +1368,29 @@
+             a.coset_block_diff += (coset_only.len() + prod_only.len()) as u64;
+             a.calib_diff += u64::from(!calib_same);
+             a.product_wrong_payload += pwrong;
+-            let disagree = real_diff > 0
+-                || !coset_only.is_empty()
+-                || !prod_only.is_empty()
++            // Deux sortes d'écarts, comptées à part : la chaîne rejouée (rejeu réel, étalonnage,
++            // charges, décomptes), qui atteste que le rejeu est la chaîne du produit, et le seul
++            // rejeu en coset du code affiché (enquête G, 2026-12-07 : écart par les égalités
++            // `L = 0`, voir `decode_int`).
++            let chain_disagree = real_diff > 0
+                 || !calib_same
+                 || pwrong > 0
+-                || (!dt.chain.is_empty() && !counts_same)
+-                || coset_und != r.lost_crc;
++                || (!dt.chain.is_empty() && !counts_same);
++            let coset_disagree =
++                !coset_only.is_empty() || !prod_only.is_empty() || coset_und != r.lost_crc;
++            let disagree = chain_disagree || coset_disagree;
+             a.states_disagree += u64::from(disagree);
++            a.states_disagree_chain += u64::from(chain_disagree);
++            a.states_disagree_coset_only += u64::from(coset_disagree && !chain_disagree);
+             let ta = &mut self.types[kind];
+             ta.states += 1;
+             ta.blocks += r.blocks as u64;
+             ta.product_decoded += r.decoded as u64;
+             ta.coset_ok += cset.len() as u64;
+             ta.real_ok += real_ok as u64;
++            ta.coset_only_blocks += coset_only.len() as u64;
++            ta.product_only_blocks += prod_only.len() as u64;
++            ta.states_disagree_coset_only += u64::from(coset_disagree && !chain_disagree);
+             if let Some(g) = &dt.gmi {
+                 ta.gmi.merge(g);
+             }
+@@ -2249,7 +2279,8 @@
+         summary,
+         "produit contre rejeu (code affiché {}, états comparés {}) : états en désaccord {} ; \
+          blocs différents rejeu réel / produit {} ; rejeu coset / produit {} ; étalonnages \
+-         différents {} ; charges décodées par le produit différentes de celles de l'émetteur {}",
++         différents {} ; charges décodées par le produit différentes de celles de l'émetteur {} \
++         (états : chaîne différente {}, seul le rejeu en coset différent {})",
+         if mixed {
+             "de chaque état".to_string()
+         } else {
+@@ -2260,7 +2291,9 @@
+         a.real_block_diff,
+         a.coset_block_diff,
+         a.calib_diff,
+-        a.product_wrong_payload
++        a.product_wrong_payload,
++        a.states_disagree_chain,
++        a.states_disagree_coset_only
+     )
+     .ok();
+     // Par type (session mêlée : un type par ligne ; à un type, une ligne).
+@@ -2357,6 +2390,9 @@
+     write(&o.out, "suite_blocs.csv", &diag.seq_csv)?;
+     // fast-decode (facultatif).
+     let mut fd_note = serde_json::Value::Null;
++    // États en commun avec le rapport `--fast-decode` dont les décomptes diffèrent (0 sans
++    // l'option) : un écart interdit d'attester la chaîne (codes 7 et 8).
++    let mut fd_gap = 0u64;
+     if let Some(dir) = &o.fast_decode {
+         let fd = read_fast_decode(dir)?;
+         let (mut cmp, mut same) = (0u64, 0u64);
+@@ -2388,6 +2424,7 @@
+         .ok();
+         fd_note =
+             serde_json::json!({"compared": cmp, "identical": same, "fast_decode_states": fd.len()});
++        fd_gap = cmp - same;
+         if eq_on {
+             // Configuration du rapport comparé (champ `neighbor_eq` de summary.json).
+             let theirs = std::fs::read_to_string(dir.join("summary.json"))
+@@ -2418,6 +2455,9 @@
+             "type": t.label, "states": t.states, "blocks": t.blocks,
+             "product_decoded": t.product_decoded, "coset_ok": t.coset_ok,
+             "gmi_bits": t.gmi.result().gmi,
++            "coset_only_blocks": t.coset_only_blocks,
++            "product_only_blocks": t.product_only_blocks,
++            "states_disagree_coset_only": t.states_disagree_coset_only,
+         })).collect::<Vec<_>>(),
+         "states_type_mismatch": diag.states_type_mismatch.len(),
+         "label": label,
+@@ -2440,6 +2480,9 @@
+         "sha_mismatch": diag.sha_mismatch,
+         "counts_mismatch": diag.counts_mismatch,
+         "agreement": {"states": a.states, "states_disagree": a.states_disagree,
++            "states_disagree_chain": a.states_disagree_chain,
++            "states_disagree_coset_only": a.states_disagree_coset_only,
++            "fast_decode_differ": fd_gap,
+             "real_block_diff": a.real_block_diff, "coset_block_diff": a.coset_block_diff,
+             "calib_diff": a.calib_diff, "product_wrong_payload": a.product_wrong_payload},
+         "fast_decode": fd_note,
+@@ -2733,15 +2776,44 @@
+         )
+         .ok();
+     }
+-    if a.states_disagree > 0 {
++    if a.states_disagree_chain > 0 || (a.states_disagree_coset_only > 0 && fd_gap > 0) {
++        // Écart de la chaîne rejouée, ou écart du seul coset alors que le produit rejoué diffère
++        // du rapport comparé (chaîne non attestée) : code 4, comme avant la proposition.
++        let what = if a.states_disagree_chain > 0 {
++            "ÉCARTS ENTRE LE REJEU ET LE PRODUIT (voir produit_rejeu.csv)".to_string()
++        } else {
++            format!(
++                "ÉCARTS ENTRE LE REJEU ET LE PRODUIT (seul le rejeu en coset diffère du produit \
++                 rejoué, mais le produit rejoué diffère du rapport fast-decode sur {fd_gap} états : \
++                 chaîne non attestée ; voir produit_rejeu.csv)"
++            )
++        };
+         let v = if partial {
+-            format!("{partial_v}, ÉCARTS ENTRE LE REJEU ET LE PRODUIT (voir produit_rejeu.csv)")
++            format!("{partial_v}, {what}")
+         } else {
+-            "RÉFÉRENCE COHÉRENTE, ÉCARTS ENTRE LE REJEU ET LE PRODUIT (voir produit_rejeu.csv)"
+-                .to_string()
++            format!("RÉFÉRENCE COHÉRENTE, {what}")
+         };
+         return finish(&mut summary, &v, 4, extra);
+     }
++    if a.states_disagree_coset_only > 0 {
++        // Rejeu réel, étalonnages, charges et décomptes identiques au produit rejoué (et, avec
++        // `--fast-decode`, produit rejoué identique au rapport) ; seul le rejeu en coset du code
++        // affiché diffère.
++        let what = format!(
++            "ÉCART DU SEUL REJEU EN COSET (rejeu réel identique au produit rejoué{} ; voir \
++             produit_rejeu.csv et verdict.json → types)",
++            if o.fast_decode.is_some() {
++                ", produit rejoué identique au rapport fast-decode"
++            } else {
++                ""
++            }
++        );
++        return if partial {
++            finish(&mut summary, &format!("{partial_v}, {what}"), 8, extra)
++        } else {
++            finish(&mut summary, &format!("RÉFÉRENCE COHÉRENTE, {what}"), 7, extra)
++        };
++    }
+     if partial {
+         return finish(&mut summary, &partial_v, 6, extra);
+     }

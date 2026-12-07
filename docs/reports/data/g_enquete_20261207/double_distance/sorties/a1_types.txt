@@ -1,0 +1,33 @@
+=== GC-E5
+observations par type : n, douteuses, BER médiane, BER p10, rangées propres moy
+  c2:2: n=257 douteuses=257 BERmed=0.4128 BERp10=0.4057 propres=0.829
+  c2:3: n=383 douteuses=383 BERmed=0.4266 BERp10=0.4101 propres=0.540
+  c4:3: n=296 douteuses=185 BERmed=0.3187 BERp10=0.2826 propres=0.370
+  c8:0: n=440 douteuses=3 BERmed=0.0410 BERp10=0.0348 propres=0.376
+états par type : n, obs/état, couverture cellules (obs/affichées), union rangées propres/rangées, BER dure, blocs décodés/blocs
+  c2:2: états=201 obs/état=1.27 couverture moy=0.863 (complète 3) rangées union moy=0.863 BER moy=0.4136 BER méd=0.4114 blocs 0/12060
+  c2:3: états=266 obs/état=1.42 couverture moy=0.607 (complète 0) rangées union moy=0.607 BER moy=0.4332 BER méd=0.4286 blocs 0/15694
+  c4:3: états=230 obs/état=1.25 couverture moy=0.426 (complète 0) rangées union moy=0.426 BER moy=0.3188 BER méd=0.2982 blocs 0/3220
+  c8:0: états=344 obs/état=1.28 couverture moy=0.414 (complète 0) rangées union moy=0.414 BER moy=0.0223 BER méd=0.0047 blocs 464/1032
+=== GC-E5p
+observations par type : n, douteuses, BER médiane, BER p10, rangées propres moy
+  c2:2: n=292 douteuses=292 BERmed=0.4091 BERp10=0.4036 propres=0.941
+  c2:3: n=290 douteuses=290 BERmed=0.4084 BERp10=0.4031 propres=0.940
+  c4:3: n=403 douteuses=18 BERmed=0.2789 BERp10=0.2722 propres=0.888
+  c8:0: n=475 douteuses=0 BERmed=0.0327 BERp10=0.0296 propres=0.873
+états par type : n, obs/état, couverture cellules (obs/affichées), union rangées propres/rangées, BER dure, blocs décodés/blocs
+  c2:2: états=218 obs/état=1.34 couverture moy=0.956 (complète 2) rangées union moy=0.956 BER moy=0.4077 BER méd=0.4077 blocs 0/13080
+  c2:3: états=290 obs/état=1.00 couverture moy=0.940 (complète 2) rangées union moy=0.940 BER moy=0.4098 BER méd=0.4088 blocs 0/17110
+  c4:3: états=291 obs/état=1.38 couverture moy=0.913 (complète 22) rangées union moy=0.913 BER moy=0.2551 BER méd=0.2542 blocs 0/4074
+  c8:0: états=362 obs/état=1.31 couverture moy=0.904 (complète 32) rangées union moy=0.904 BER moy=0.0025 BER méd=0.0011 blocs 1046/1086
+=== GC-E4
+observations par type : n, douteuses, BER médiane, BER p10, rangées propres moy
+  c2:2: n=342 douteuses=36 BERmed=0.2972 BERp10=0.2952 propres=0.945
+  c2:3: n=290 douteuses=15 BERmed=0.2967 BERp10=0.2951 propres=0.993
+  c4:3: n=475 douteuses=13 BERmed=0.0609 BERp10=0.0589 propres=0.945
+  c8:0: n=543 douteuses=0 BERmed=0.0000 BERp10=0.0000 propres=0.960
+états par type : n, obs/état, couverture cellules (obs/affichées), union rangées propres/rangées, BER dure, blocs décodés/blocs
+  c2:2: états=218 obs/état=1.57 couverture moy=0.993 (complète 64) rangées union moy=0.993 BER moy=0.2641 BER méd=0.2679 blocs 0/13080
+  c2:3: états=290 obs/état=1.00 couverture moy=0.993 (complète 30) rangées union moy=0.993 BER moy=0.2711 BER méd=0.2708 blocs 0/17110
+  c4:3: états=291 obs/état=1.63 couverture moy=0.997 (complète 146) rangées union moy=0.997 BER moy=0.0044 BER méd=0.0039 blocs 4074/4074
+  c8:0: états=363 obs/état=1.50 couverture moy=0.996 (complète 247) rangées union moy=0.996 BER moy=0.0000 BER méd=0.0000 blocs 1089/1089

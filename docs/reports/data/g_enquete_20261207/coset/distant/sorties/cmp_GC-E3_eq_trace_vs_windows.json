@@ -1,0 +1,142 @@
+{
+ "fichiers": {
+  "blocks.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "8d069d53ed17d1c30db99f5d3b673ea871667285b11fc4e0a445ed3bac5c6484",
+   "sha_rejeu": "d80860ff7ad4c6a8b4800838fb01637627dfa31ddda67e5677943ee5517884f0",
+   "lignes_ref": 5,
+   "lignes_rejeu": 5,
+   "entete_identique": true,
+   "lignes_differentes": 4,
+   "colonnes": {
+    "decode_ms": {
+     "lignes": 4,
+     "ecart_max": 56685.4,
+     "exemple": [
+      "20667.6",
+      "60149.6"
+     ]
+    }
+   }
+  },
+  "ff1_blocks.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "f008222c6b918f86265a6ec6f8800b10f8fbac4d38e7eb99f9535fd7875d8d27",
+   "sha_rejeu": "99879015817416bfc7ff6e1c8674e26b6f8ac97a871af45513049b1c399df749",
+   "lignes_ref": 5,
+   "lignes_rejeu": 5,
+   "entete_identique": true,
+   "lignes_differentes": 4,
+   "colonnes": {
+    "total_ms": {
+     "lignes": 4,
+     "ecart_max": 95812.9,
+     "exemple": [
+      "20852.8",
+      "84369.3"
+     ]
+    },
+    "decode_ms": {
+     "lignes": 4,
+     "ecart_max": 95812.9,
+     "exemple": [
+      "20852.8",
+      "84369.3"
+     ]
+    }
+   }
+  },
+  "frames.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "c8cdcdd8af1302252a06a788c0694f41ee9ff5845c97d7b2aa9034d6d7e48a1f",
+   "sha_rejeu": "1af2c363a2a7cab84521216f1a18f2f95f944b9c9e107a69ac001ee733cea715",
+   "lignes_ref": 1743,
+   "lignes_rejeu": 1743,
+   "entete_identique": true,
+   "lignes_differentes": 1742,
+   "colonnes": {
+    "front_ms": {
+     "lignes": 1742,
+     "ecart_max": 128.70000000000002,
+     "exemple": [
+      "43.7",
+      "90.7"
+     ]
+    }
+   }
+  },
+  "gmi.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "1cfd142fcb7ae53bcaed1f6e51954ffebaa2ef0b66ba2f25df2b8a04bab38af0"
+  },
+  "observations.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "2c4001f47d20371d2e735c1f9a162c2f974702e2e854c304fca407b71dd80135"
+  },
+  "produit_rejeu.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "07a726d377f1611fcc4a20529ad3e83258d10517e8379c65714659c22425988b"
+  },
+  "reference.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "e49e8c96895ce51657b5f818df14f039d71efe3d51a738a28f9a88d8dbfe6357"
+  },
+  "state_codes.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "649cf00bb909eba5226fd610a5594897fd436b2433c49df7c346af637bcdaa5a"
+  },
+  "state_obs.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "4c8409c390fc583248222031e39e4313015871202a12d9704714ba68fe9f8b98"
+  },
+  "states.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "828a321cd0775cd69f7940a19e493a0263acfcd7f81efcbf1186635ba647d243"
+  },
+  "suite_blocs.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "3a93902e6a125a57d09bc5f4ce71384ccd29b2e766b5d6683d78a5b5cd9cf3d2"
+  },
+  "summary.txt": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "fafcfdc89984e93f635e51dc59117ee18ba2c48a967c02aa81033cd65965bbf9",
+   "sha_rejeu": "21e8ffe262b5c5e7060fb73bd1a69d1f676c0514569fe84f0f3d0fc0cf34a102",
+   "lignes_ref": 36,
+   "lignes_rejeu": 36,
+   "lignes_differentes": 4,
+   "numeros": [
+    12,
+    27,
+    34,
+    36
+   ]
+  },
+  "types_rejeu.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "3915fb928e3db99009d2f27719e8abce888d1472a22406a230a60f828d8acd0e"
+  },
+  "verdict.json": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "73d83d268d1a5d93e99c8c870687c953fcb5171c42ec8e5cb330af40fefe9eef",
+   "sha_rejeu": "1a99dd9d68cebe3a79ece548d1a28586682fdbd9c003cfca0aba646765035ea3",
+   "cles": {
+    "fast_decode.rapport": [
+     "rx/GC-E3/dec_eq/rapport",
+     "<travail>/hors_bruts/seanceG-20261206/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq/rapport"
+    ]
+   }
+  },
+  "zones.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "58094eae0a459b32b084dcf272a7b73982a57be646ac3e67d203af7f919c5b23"
+  },
+  "zones_etats.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "bc7defb89a07230af469e62c4bb3bf6aa03503bc182da9a17f3a6e5122ce03d0"
+  },
+  "analyse/conditions.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "e7d2dd0a4cee89da078f6720862b905a592506f3afd5e9b2bb70b43529fab563"
+  }
+ }
+}

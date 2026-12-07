@@ -1,0 +1,9 @@
+== temoin/GC-E5/diag_images.csv : images 1742
+  toutes : pur_g 0.598 pur_d 0.549 ; produit des moyennes 0.328 ; moyenne des produits par image 0.404 ; propres observées 0.398
+  images où chaque côté est pur à plus de 20 % (1206) : pur_g 0.753 pur_d 0.737 ; moyenne des produits 0.570 ; propres observées 0.567
+== temoin/GC-E5p/diag_images.csv : images 1742
+  toutes : pur_g 0.804 pur_d 0.783 ; produit des moyennes 0.629 ; moyenne des produits par image 0.756 ; propres observées 0.757
+  images où chaque côté est pur à plus de 20 % (1459) : pur_g 0.959 pur_d 0.935 ; moyenne des produits 0.903 ; propres observées 0.904
+== temoin/GC-E4/diag_images.csv : images 1742
+  toutes : pur_g 0.909 pur_d 0.912 ; produit des moyennes 0.829 ; moyenne des produits par image 0.907 ; propres observées 0.907
+  images où chaque côté est pur à plus de 20 % (1589) : pur_g 0.996 pur_d 0.998 ; moyenne des produits 0.994 ; propres observées 0.994

@@ -83,6 +83,57 @@ serait déclaré décodé à l'itération 0 (défaut constaté pendant la mise a
 « décodés » à tous les rendements sur `pam4-c1`, corrigé, test
 `erased_block_is_never_a_success`).
 
+**Exactitude « aux égalités près » (enquête G du 2026-12-07).** Cette règle d'égalité est la
+seule opération du décodeur entier (`vq_softfec::IntMinSum`, min-somme normalisé par couches)
+qui n'est pas symétrique sous la translation au mot nul : ramené au mot nul, il suit exactement
+la même trajectoire que le décodage du vrai mot, au signe près (vérifié sur 123 210 blocs de
+captures réelles, chaque bit, à chaque itération), mais un a posteriori nul là où le bit de code
+vaut 1, lu JUSTE par le décodage du vrai mot, est lu FAUX au mot nul. Le décodage au mot nul
+peut donc manquer l'arrêt du décodage réel et, quand celui-ci s'arrêtait à la dernière itération
+permise, perdre le bloc ; l'inverse n'arrive pas (sauf arrêt réel antérieur sur un autre mot de
+code, refusé par le CRC). L'estimation de la méthode est donc légèrement PESSIMISTE au seuil, et
+seulement là : de l'ordre de 0,1 à 0,5 % des blocs décodés pour les états entre 0 et 100 % de
+pertes, 0 pour les états sans perte (DIAGNOSTIC sur les captures de la séance G ; test
+`coset_egalites.rs` de `vq-softfec`, SIMULATION sur canal entier). Les 0 écarts du §4.3 ne le
+contredisent pas : le défaut demande un arrêt réel exactement à la dernière itération.
+
+**Rejeu d'une rafale du produit (`ff1-labreplay ff1-run`), depuis le 2026-12-07.** Le rejeu en
+coset sert de contrôle croisé du code AFFICHÉ et d'estimation pour les codes non affichés :
+
+- code affiché : le mot émis est connu (`c = t ⊕ s`, `s` = suite de brouillage du bloc). Le
+  rejeu ramène les LLR par la seule suite `s` (exactement l'entrée du décodeur de `BlockCodec`)
+  et compte un bloc correct quand les décisions valent `c`. Même décodeur, même règle d'égalité
+  que le produit : issue et itérations sont celles du décodage LDPC du produit, bloc pour bloc
+  (un bloc entièrement effacé, tous LLR nuls, est rendu non décodé à 0 itération, comme par
+  `BlockCodec`, qui le refuse avant décodage).
+  C'est ce que mesurent `coset_corrects` de `types_rejeu.csv`, les colonnes du coset de
+  `produit_rejeu.csv` et les itérations du code affiché (`state_codes.csv`, `blocks.csv`) ;
+- codes non affichés : les bits affichés ne sont pas un mot de ces codes, le mot nul reste visé,
+  avec le biais pessimiste décrit ci-dessus ;
+- colonne au mot nul : le code affiché est AUSSI décodé au mot nul (étalonnage figé), à côté,
+  et publié par type dans `verdict.json` → `types[]` (`coset_mot_nul_corrects`,
+  `coset_mot_nul_mots_faux`, `produit_seulement_mot_nul`, `coset_seulement_mot_nul`,
+  `etats_ecart_mot_nul`) et dans `summary.txt`. C'est la mesure, prise par prise et sur capture
+  réelle, du biais qui touche les codes non affichés ; elle n'entre PAS dans le code de retour ;
+- pour comparer les codes entre eux dans un même rejeu, lire pour le code affiché
+  `coset_mot_nul_corrects` (méthode commune) : le code affiché est compté au mot émis, les autres
+  au mot nul.
+
+Codes de retour de `ff1-run` liés à cet accord (les autres sont décrits dans l'en-tête de
+`crates/fast/labreplay/src/ff1run.rs`) :
+
+| Code | Signification |
+|---|---|
+| 0 | référence cohérente ; rejeu réel, rejeu en coset du code affiché et produit rejoué concordent bloc à bloc (un écart au mot nul est permis : il est seulement publié ; un `fast_decode_differ` non nul sans écart en coset laisse 0 ou 6 : `identical` = `compared` reste contrôlé par le bilan) |
+| 4 | écart de la CHAÎNE rejouée (`agreement.states_disagree_chain` > 0 : rejeu réel, étalonnage, charges ou décomptes différents du produit rejoué), ou écart du seul rejeu en coset alors que, avec `--fast-decode`, le rapport comparé n'atteste pas la chaîne : produit rejoué différent du rapport (`agreement.fast_decode_differ` > 0), aucun état en commun (`compared` = 0) ou, avec `--neighbor-eq`, rapport produit sans `--neighbor-eq` |
+| 6 | référence partiellement incohérente (tableaux écrits sans les états en cause), sans écart de chaîne ni du rejeu en coset (un `fast_decode_differ` non nul sans écart en coset laisse 0 ou 6 : `identical` = `compared` reste contrôlé par le bilan) |
+| 7 | écart du SEUL rejeu en coset du code affiché (`agreement.states_disagree_coset_only` > 0), chaîne identique au produit rejoué et, avec `--fast-decode`, chaîne attestée par le rapport (`identical` = `compared` > 0, même configuration d'égaliseur) : avec le rejeu au mot émis, ce code ne doit plus sortir et signale un défaut de l'outil ; 8 : la même chose avec une référence partiellement incohérente |
+
+`agreement.states_disagree` garde son sens (somme des deux sortes d'écarts). Le 2026-12-07 : les
+pièces de la séance G du 2026-12-06 ont été produites par l'outil d'AVANT ce correctif (commit
+gelé `ec2a81c` : mot nul pour tous les codes, pas de colonne au mot nul, écart du seul coset
+rendu en code 4) ; leur verdict ne change pas.
+
 Données d'entrée : les bits des conditions non codées sont un PRBS, comme ceux d'un émetteur
 brouillé. Les bits des conditions codées sont des mots RS
 (octets de charge pseudo-aléatoires, parité déterministe) : statistiquement proches, pas

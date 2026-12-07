@@ -2219,6 +2219,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "vorqalux-rx"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "vq-content",
+ "vq-fast",
+ "vq-phy",
+ "vq-rx",
+ "vq-sched",
+ "vq-wire",
+]
+
+[[package]]
 name = "vorqalux-tx"
 version = "0.2.1"
 dependencies = [

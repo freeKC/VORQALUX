@@ -1,0 +1,632 @@
+{
+ "fichiers": {
+  "blocks.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "b30830abfecc8e0e892b55a05f0d8cd88a2b487a1fe0c1a5bbbe9b08f7a2aec5",
+   "sha_rejeu": "e011886665e9a6e9456041be5a7134dc93af54f2fea9a47c5ac137fd3fe3f3f9",
+   "lignes_ref": 3,
+   "lignes_rejeu": 3,
+   "entete_identique": true,
+   "lignes_differentes": 2,
+   "colonnes": {
+    "decode_ms": {
+     "lignes": 2,
+     "ecart_max": 188546.6,
+     "exemple": [
+      "11691.1",
+      "21920.4"
+     ]
+    },
+    "blocks_ok": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "7481",
+      "7480"
+     ]
+    },
+    "bler": {
+     "lignes": 1,
+     "ecart_max": 1.599999999990498e-05,
+     "exemple": [
+      "0.882704",
+      "0.882720"
+     ]
+    },
+    "utile_kio_s": {
+     "lignes": 1,
+     "ecart_max": 0.030000000000001137,
+     "exemple": [
+      "209.24",
+      "209.21"
+     ]
+    },
+    "utile_lo_states_kio_s": {
+     "lignes": 1,
+     "ecart_max": 0.020000000000010232,
+     "exemple": [
+      "177.41",
+      "177.39"
+     ]
+    },
+    "utile_hi_states_kio_s": {
+     "lignes": 1,
+     "ecart_max": 0.029999999999972715,
+     "exemple": [
+      "245.89",
+      "245.86"
+     ]
+    },
+    "utile_tx_kio_s": {
+     "lignes": 1,
+     "ecart_max": 0.030000000000001137,
+     "exemple": [
+      "209.11",
+      "209.08"
+     ]
+    },
+    "utile_lo_states_tx_kio_s": {
+     "lignes": 1,
+     "ecart_max": 0.020000000000010232,
+     "exemple": [
+      "177.30",
+      "177.28"
+     ]
+    }
+   }
+  },
+  "ff1_blocks.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "29c8c9927727f4d829d8868e3a96a840e29228fea0b1ec3a5dbe5120de378767",
+   "sha_rejeu": "454ee3a559e0eee60f671bfab6b911c37432b89726e54ccfc1a738470d7ff7f5",
+   "lignes_ref": 3,
+   "lignes_rejeu": 3,
+   "entete_identique": true,
+   "lignes_differentes": 2,
+   "colonnes": {
+    "total_ms": {
+     "lignes": 2,
+     "ecart_max": 75446.09999999999,
+     "exemple": [
+      "13062.8",
+      "21494.0"
+     ]
+    },
+    "decode_ms": {
+     "lignes": 2,
+     "ecart_max": 75446.09999999999,
+     "exemple": [
+      "13062.8",
+      "21494.0"
+     ]
+    },
+    "blocks_ok": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "7482",
+      "7481"
+     ]
+    },
+    "not_converged": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "56297",
+      "56298"
+     ]
+    }
+   }
+  },
+  "frames.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "a7cd6d8276f312fcd65b1289b1e9d931c42518861072a431ac8f0e8a774c37d0",
+   "sha_rejeu": "1d28ed4ab3829923d709e885fc7b5e239997b896b60fc908a773d9f5b08720fe",
+   "lignes_ref": 1623,
+   "lignes_rejeu": 1623,
+   "entete_identique": true,
+   "lignes_differentes": 1618,
+   "colonnes": {
+    "front_ms": {
+     "lignes": 1618,
+     "ecart_max": 130.5,
+     "exemple": [
+      "37.7",
+      "72.0"
+     ]
+    },
+    "rms_px": {
+     "lignes": 2,
+     "ecart_max": 0.0020000000000000018,
+     "exemple": [
+      "0.745",
+      "0.746"
+     ]
+    }
+   }
+  },
+  "gmi.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "0791211a760c966f63fa5122562bf09074b05680a725ac25cefc370e8e3239f6",
+   "sha_rejeu": "3f7b4b2e4b257c918e6f5721f713770e9a71725372a4c585ba7cd79f4a506684",
+   "lignes_ref": 3,
+   "lignes_rejeu": 3,
+   "entete_identique": true,
+   "lignes_differentes": 2,
+   "colonnes": {
+    "gmi_opt_bits": {
+     "lignes": 2,
+     "ecart_max": 1.0000000000287557e-06,
+     "exemple": [
+      "0.682384",
+      "0.682385"
+     ]
+    }
+   }
+  },
+  "observations.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "9a823894d5fbe652e7cb499a250edd7ccb594b324b1bd5706f41688a66e83bd2",
+   "sha_rejeu": "ccacf6ffda03c1b05a338522a1346414a738e329166803155d3812fa4785383d",
+   "lignes_ref": 1622,
+   "lignes_rejeu": 1622,
+   "entete_identique": true,
+   "lignes_differentes": 2,
+   "colonnes": {
+    "erreurs": {
+     "lignes": 2,
+     "ecart_max": 7.0,
+     "exemple": [
+      "193699",
+      "193692"
+     ]
+    },
+    "ber_attribue": {
+     "lignes": 2,
+     "ecart_max": 1.5000000000015001e-05,
+     "exemple": [
+      "0.175914",
+      "0.175908"
+     ]
+    },
+    "ber_precedent": {
+     "lignes": 1,
+     "ecart_max": 3.000000000030756e-06,
+     "exemple": [
+      "0.499350",
+      "0.499347"
+     ]
+    },
+    "ber_suivant": {
+     "lignes": 2,
+     "ecart_max": 5.2000000000052005e-05,
+     "exemple": [
+      "0.500390",
+      "0.500338"
+     ]
+    },
+    "pilotes_erreurs": {
+     "lignes": 1,
+     "ecart_max": 3.0,
+     "exemple": [
+      "2931",
+      "2928"
+     ]
+    },
+    "ber_pilotes": {
+     "lignes": 1,
+     "ecart_max": 0.00017200000000000548,
+     "exemple": [
+      "0.167486",
+      "0.167314"
+     ]
+    }
+   }
+  },
+  "produit_rejeu.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "fe9d1fc44c8e7925bfbf94c01587e94fbd8ab3754ba8c135cd8bd9e8c500caeb",
+   "sha_rejeu": "527b0aac8b41e53afadb933e886795a9ee5f286a9aff0b7657e808e2bc8e0fff",
+   "lignes_ref": 1082,
+   "lignes_rejeu": 1082,
+   "entete_identique": true,
+   "lignes_differentes": 1,
+   "colonnes": {
+    "produit_decodes": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "56",
+      "55"
+     ]
+    },
+    "produit_non_convergents": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "3",
+      "4"
+     ]
+    },
+    "reel_corrects": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "56",
+      "55"
+     ]
+    },
+    "reel_non_convergents": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "3",
+      "4"
+     ]
+    },
+    "coset_corrects": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "56",
+      "55"
+     ]
+    }
+   }
+  },
+  "reference.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "791e2571b8355e200e7541a8d3b4b624c50fd6a7899cd60f512e66b55e7aba5d"
+  },
+  "state_codes.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "ed5631018568873532e3c0654fd0c52cac3a8f8e931df1a82d5724a3809a47cd",
+   "sha_rejeu": "bcc9ab2282664c0afdf8e383ed126aaeca717066765959dbd305435525cdb121",
+   "lignes_ref": 2163,
+   "lignes_rejeu": 2163,
+   "entete_identique": true,
+   "lignes_differentes": 11,
+   "colonnes": {
+    "iter_sum": {
+     "lignes": 11,
+     "ecart_max": 28.0,
+     "exemple": [
+      "206",
+      "209"
+     ]
+    },
+    "blocks_ok": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "56",
+      "55"
+     ]
+    }
+   }
+  },
+  "state_obs.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "dfcb8f2668119f77a7bf0b923466300bab5759692cb3700a220ee47318729c0f",
+   "sha_rejeu": "f54f528af35f533bd94fcc0e5f466e7910b8b1415ac779702e014206299629ea",
+   "lignes_ref": 1082,
+   "lignes_rejeu": 1082,
+   "entete_identique": true,
+   "lignes_differentes": 11,
+   "colonnes": {
+    "bit_errors": {
+     "lignes": 11,
+     "ecart_max": 101.0,
+     "exemple": [
+      "107999",
+      "107898"
+     ]
+    },
+    "ber_hard": {
+     "lignes": 11,
+     "ecart_max": 9.17299999999982e-05,
+     "exemple": [
+      "9.808283e-2",
+      "9.799110e-2"
+     ]
+    }
+   }
+  },
+  "states.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "79a829d5621ff97f746f272bfe346ea11ff3470b7fb7e09cf30d593ff474af48",
+   "sha_rejeu": "db1f0f27b471b396cbf550be7dadb28933a772d9784db6bc559e5fba12d997e8",
+   "lignes_ref": 1082,
+   "lignes_rejeu": 1082,
+   "entete_identique": true,
+   "lignes_differentes": 16,
+   "colonnes": {
+    "erreurs": {
+     "lignes": 11,
+     "ecart_max": 101.0,
+     "exemple": [
+      "107999",
+      "107898"
+     ]
+    },
+    "ber_dur": {
+     "lignes": 11,
+     "ecart_max": 9.17299999999982e-05,
+     "exemple": [
+      "9.808283e-2",
+      "9.799110e-2"
+     ]
+    },
+    "pilotes_erreurs": {
+     "lignes": 1,
+     "ecart_max": 2.0,
+     "exemple": [
+      "1576",
+      "1574"
+     ]
+    },
+    "ber_pilotes": {
+     "lignes": 1,
+     "ecart_max": 0.00011427999999999439,
+     "exemple": [
+      "9.005714e-2",
+      "8.994286e-2"
+     ]
+    },
+    "mi_etat_bits": {
+     "lignes": 11,
+     "ecart_max": 0.00017199999999994997,
+     "exemple": [
+      "0.677841",
+      "0.678013"
+     ]
+    },
+    "gmi_affiche_bits": {
+     "lignes": 15,
+     "ecart_max": 0.00016700000000002824,
+     "exemple": [
+      "0.676790",
+      "0.676957"
+     ]
+    },
+    "produit_decodes": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "56",
+      "55"
+     ]
+    },
+    "produit_non_convergents": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "3",
+      "4"
+     ]
+    },
+    "coset_affiche_corrects": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "56",
+      "55"
+     ]
+    },
+    "reel_affiche_corrects": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "56",
+      "55"
+     ]
+    }
+   }
+  },
+  "suite_blocs.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "94a188d6bbe8fd74ef984e499838414a74aab473d91776039998e849e62d2183",
+   "sha_rejeu": "c01ebf1e6ef855150067b571fecf755747f54f2950ff0ac28fa15b4233e0353d",
+   "lignes_ref": 1082,
+   "lignes_rejeu": 1082,
+   "entete_identique": true,
+   "lignes_differentes": 1,
+   "colonnes": {
+    "blocs_decodes": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "56",
+      "55"
+     ]
+    }
+   }
+  },
+  "summary.txt": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "0718517cd564d9c6cb6681ba81bec06b81914f1b576eeaace393ea2add2905ae",
+   "sha_rejeu": "f03a30e5ad6d5a40b13078b54ea8ece503309696674e54131a505c24b4b95ba8",
+   "lignes_ref": 32,
+   "lignes_rejeu": 32,
+   "lignes_differentes": 12,
+   "numeros": [
+    12,
+    13,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    25,
+    28,
+    30,
+    32
+   ]
+  },
+  "types_rejeu.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "c1acb1f91af103b2fa5a63a9169448071a79bd023ac2eae38645ab9950c5c814",
+   "sha_rejeu": "6acc4d74197744481f42e20ceaa21695ba971ef0bbfcd472f99d9d9a0969a5a3",
+   "lignes_ref": 3,
+   "lignes_rejeu": 3,
+   "entete_identique": true,
+   "lignes_differentes": 2,
+   "colonnes": {
+    "produit_decodes": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "5128",
+      "5127"
+     ]
+    },
+    "produit_pertes_pct": {
+     "lignes": 1,
+     "ecart_max": 0.0024999999999977263,
+     "exemple": [
+      "87.1427",
+      "87.1452"
+     ]
+    },
+    "reel_corrects": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "5128",
+      "5127"
+     ]
+    },
+    "coset_corrects": {
+     "lignes": 1,
+     "ecart_max": 1.0,
+     "exemple": [
+      "5127",
+      "5126"
+     ]
+    },
+    "gmi_bits": {
+     "lignes": 1,
+     "ecart_max": 1.0000000000287557e-06,
+     "exemple": [
+      "0.680785",
+      "0.680784"
+     ]
+    }
+   }
+  },
+  "verdict.json": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "c517742d28b1fc5fa0e32175aad920c1da17f9b7cc43967ba3d3b0916e9f857f",
+   "sha_rejeu": "2b585fc168c8f0c14e30c47c66292336e33a49656b938d8a784bdb7729559d88",
+   "cles": {
+    "ber_hard": [
+     0.09647252974494927,
+     0.09647247167194781
+    ],
+    "ber_pilots": [
+     0.09311155106426904,
+     0.09311144519318826
+    ],
+    "fast_decode.identical": [
+     1081,
+     1080
+    ],
+    "fast_decode.rapport": [
+     "rx/GA-E3/dec_eq/rapport",
+     "<travail>/hors_bruts/seanceG-20261206/analyse/E20261206-231249-GA/rx/GA-E3/dec_eq/rapport"
+    ],
+    "mi_obs_bits": [
+     0.44521636654302227,
+     0.4452164352285785
+    ],
+    "mi_state_bits": [
+     0.6809451747494955,
+     0.6809453494919939
+    ],
+    "types[0].coset_ok": [
+     5127,
+     5126
+    ],
+    "types[0].gmi_bits": [
+     0.6825776348907426,
+     0.6825780414953588
+    ],
+    "types[0].gmi_cellules_codees_bits": [
+     0.6825670382028114,
+     0.6825674436125709
+    ],
+    "types[0].gmi_sans_egaliseur_bits": [
+     0.4539256582647838,
+     0.4539258516064625
+    ],
+    "types[0].product_decoded": [
+     5128,
+     5127
+    ],
+    "types[1].gmi_bits": [
+     0.6807845705021723,
+     0.6807844425384106
+    ],
+    "types[1].gmi_cellules_codees_bits": [
+     0.6807560636040089,
+     0.6807559379219492
+    ],
+    "types[1].gmi_sans_egaliseur_bits": [
+     0.45366831244380523,
+     0.4536682640479013
+    ]
+   }
+  },
+  "zones.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "41f53e83badf7a050207c2cac5bca6d45d6915417ce0744a66c8cc88a0b945bf",
+   "sha_rejeu": "e14f239a8deb7885d825d1ca825fcdcf3b7489611d88d1462de98b28e559779e",
+   "lignes_ref": 41,
+   "lignes_rejeu": 41,
+   "entete_identique": true,
+   "lignes_differentes": 38,
+   "colonnes": {
+    "erreurs": {
+     "lignes": 38,
+     "ecart_max": 49.0,
+     "exemple": [
+      "3670063",
+      "3670067"
+     ]
+    },
+    "ber": {
+     "lignes": 35,
+     "ecart_max": 1.6500000000058135e-06,
+     "exemple": [
+      "1.239767e-1",
+      "1.239769e-1"
+     ]
+    }
+   }
+  },
+  "zones_etats.csv": {
+   "etat": "DIFFÉRENT",
+   "sha_ref": "92bc391937799cd33b014330c74e1aa8a72ce3e41819bbd8c7a6d0793493cc32",
+   "sha_rejeu": "842efa4d35563e56ca6f4db448dd15ae50a79980d42601dab185243c3426cb90",
+   "lignes_ref": 43241,
+   "lignes_rejeu": 43241,
+   "entete_identique": true,
+   "lignes_differentes": 133,
+   "colonnes": {
+    "erreurs": {
+     "lignes": 133,
+     "ecart_max": 48.0,
+     "exemple": [
+      "3352",
+      "3356"
+     ]
+    }
+   }
+  },
+  "analyse/conditions.csv": {
+   "etat": "identique à l'octet",
+   "sha256": "c03b218f31e3eaa7b4d74398b8eeb6a826c34f6e06b63eba8b04a4b6c64e408a"
+  }
+ }
+}

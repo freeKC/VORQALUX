@@ -1,0 +1,66 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling thiserror v2.0.21
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling simd-adler32 v0.3.10
+   Compiling const-oid v0.10.3
+   Compiling crc32fast v1.5.6
+   Compiling crossbeam-deque v0.8.8
+   Compiling adler2 v2.0.1
+   Compiling rayon-core v1.13.0
+   Compiling cpufeatures v0.3.1
+   Compiling miniz_oxide v0.9.1
+   Compiling tinyvec v1.13.3
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling hybrid-array v0.4.15
+   Compiling unicode-normalization v0.1.26
+   Compiling flate2 v1.1.11
+   Compiling either v1.19.0
+   Compiling bitflags v2.13.2
+   Compiling png v0.18.1
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling zerocopy v0.8.66
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling fastcdc v5.0.0
+   Compiling rayon v1.12.0
+   Compiling raptorq v2.0.2
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.0
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.19
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling syn v2.0.119
+   Compiling rand_core v0.10.1
+   Compiling anstyle v1.0.14
+   Compiling heck v0.5.0
+   Compiling clap_lex v0.7.7
+   Compiling clap_builder v4.5.42
+   Compiling vq-wire v0.1.0 (<enquete_G>/src/ec2a81c/crates/wire)
+   Compiling vq-fountain v0.1.0 (<enquete_G>/src/ec2a81c/crates/fountain)
+   Compiling vq-content v0.1.0 (<enquete_G>/src/ec2a81c/crates/content)
+   Compiling vq-softfec v0.1.0 (<enquete_G>/src/ec2a81c/crates/softfec)
+   Compiling vq-phy v0.1.0 (<enquete_G>/src/ec2a81c/crates/phy)
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.10.0
+   Compiling clap_derive v4.5.41
+   Compiling vq-sim v0.1.0 (<enquete_G>/src/ec2a81c/crates/sim)
+   Compiling vq-fast v0.1.0 (<enquete_G>/src/ec2a81c/crates/fast)
+   Compiling clap v4.5.42
+   Compiling vq-sched v0.1.0 (<enquete_G>/src/ec2a81c/crates/sched)
+   Compiling vq-rx v0.1.0 (<enquete_G>/src/ec2a81c/crates/rx)
+   Compiling vorqalux v0.1.0 (<enquete_G>/src/ec2a81c/apps/cli)
+    Finished `release` profile [optimized + debuginfo] target(s) in 31.81s
+code 0 ; duree 31.8 s

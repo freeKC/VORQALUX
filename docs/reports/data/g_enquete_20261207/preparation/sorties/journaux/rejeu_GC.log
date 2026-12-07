@@ -1,0 +1,5 @@
+rx/GC-E1/dec_eq : code 0 ; 26.23_s_108048_Kio
+rx/GC-E1/ff1run_eq : code 0 ; 128.58_s_1120288_Kio
+rx/GC-E3/dec_eq : code 0 ; 94.02_s_102556_Kio
+rx/GC-E3/ff1run_eq : code 4 ; Command exited with non-zero status 4
+462.12_s_2480940_Kio

@@ -589,3 +589,12 @@ incident de cadrage) : non déclenchée (minimum des types de 2 px : 0,9232 pour
    répond à la validation décisive.
 6. Calculer la vitesse du centre des prises (`bords.py` sur les bruts) quand la place et la mémoire le
    permettent.
+
+**Note du 2026-12-07, postérieure aux mesures.** Deux enquêtes ont suivi la séance, avec relecture
+adverse. `docs/reports/G_enquete_coset.md` établit (DIAGNOSTIC) la cause de l'écart du rejeu en coset
+des points 1 et 2 du § 7 (règle d'égalité du décodeur entier non symétrique sous la translation au mot
+nul) et propose des correctifs de `ff1-run` et une règle de recevabilité par type, non appliqués et à
+décider par le propriétaire ; `docs/reports/G_enquete_double_distance.md` établit le mécanisme de
+l'échec de GC-E5 côté décodeur (rangées effacées au contrôle de pureté des règles), ses causes physiques
+restant des HYPOTHÈSES (pièces : `docs/reports/data/g_enquete_20261207/`). Le verdict de la séance ne
+change pas.

@@ -1,0 +1,45 @@
+[fast-decode] image 99 (t = 3.30 s) : 100 verrouillées, 65 états décodés, 905 / 2007 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 199 (t = 6.63 s) : 200 verrouillées, 132 états décodés, 1842 / 3975 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 299 (t = 9.97 s) : 300 verrouillées, 198 états décodés, 2778 / 6042 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 399 (t = 13.30 s) : 400 verrouillées, 265 états décodés, 3670 / 8066 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 499 (t = 16.63 s) : 500 verrouillées, 331 états décodés, 4498 / 10088 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 599 (t = 19.97 s) : 600 verrouillées, 398 états décodés, 5252 / 12112 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 699 (t = 23.30 s) : 700 verrouillées, 465 états décodés, 5947 / 14182 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 799 (t = 26.63 s) : 800 verrouillées, 531 états décodés, 6647 / 16147 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 899 (t = 29.97 s) : 900 verrouillées, 598 états décodés, 7427 / 18217 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 999 (t = 33.30 s) : 1000 verrouillées, 665 états décodés, 8165 / 20241 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 1099 (t = 36.63 s) : 1100 verrouillées, 731 états décodés, 8937 / 22263 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 1199 (t = 39.97 s) : 1200 verrouillées, 798 états décodés, 9588 / 24287 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 1299 (t = 43.30 s) : 1300 verrouillées, 865 états décodés, 10286 / 26357 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 1399 (t = 46.63 s) : 1400 verrouillées, 931 états décodés, 10986 / 28322 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 1499 (t = 49.97 s) : 1500 verrouillées, 998 états décodés, 11688 / 30392 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 1599 (t = 53.30 s) : 1600 verrouillées, 1065 états décodés, 12458 / 32416 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 1699 (t = 56.63 s) : 1700 verrouillées, 1131 états décodés, 13215 / 34438 blocs, chunks vérifiés 2 / 2
+fast-decode : PASS - fichier reconstruit, SHA-256 identique
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8)
+jeu : <données>/GC-E3/capture/s1_GC-E3_224903 (1920 × 1080, frame_count 1742) ; lignes 1742, illisibles 0, hors plage 0, images décodées 1742, dropped_before cumulé 0
+images : 1742 verrouillées, 1742 avec bandeau lu (1742 avec les deux), 0 bandeaux refusés, 1742 avec observations ; époques 1, états abandonnés 0
+format : 3200 × 2000, M = 20, c = 2 px, code 3 ; étiquette aa4f48cb76caa397 ; - symboles de données par état
+états : 1161 décodés (0 en mode mire), compteurs 337257643 → 337258803, 0 jamais décodés dans l'intervalle, 1.50 images par état
+blocs : 13481 décodés / 35338 affichés dans les états décodés (pertes 61.8513 %) ; avec les états jamais décodés : pertes 61.8513 %
+  code 0 : 363 états, 1089 / 1089 blocs, non convergés 0, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 0.06 (max 1)
+  code 2 : 217 états, 8320 / 13020 blocs, non convergés 4700, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 32.08 (max 50)
+  code 3 : 581 états, 4072 / 21229 blocs, non convergés 17157, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 40.55 (max 50)
+types (session mêlée, période 16) : rangées sans type 0, contestées 0, bandeaux contraires à T 0, septième type refusé 0, observations d'un autre type refusées 0, états clos sans géométrie 0
+  type c2:2 (3 / 16 résidus, 60 blocs × 299 symboles de données par état) : 217 états affichés, 217 observés, 217 décodés, 0 sautés, 0 exclus ; 8320 / 13020 blocs (pertes 36.0983 %) ; 1440 symboles livrés ; NET D5 254.2 Kio/s, livré 220.4 Kio/s ; vus sur 4 marqueurs : 217 états, 13020 blocs, 4700 perdus
+  type c4:3 (4 / 16 résidus, 14 blocs × 83 symboles de données par état) : 290 états affichés, 290 observés, 290 décodés, 0 sautés, 0 exclus ; 4060 / 4060 blocs (pertes 0.0000 %) ; 664 symboles livrés ; NET D5 94.1 Kio/s, livré 101.6 Kio/s ; vus sur 4 marqueurs : 290 états, 4060 blocs, 0 perdus
+  type c8:0 (5 / 16 résidus, 3 blocs × 8 symboles de données par état) : 363 états affichés, 363 observés, 363 décodés, 0 sautés, 0 exclus ; 1089 / 1089 blocs (pertes 0.0000 %) ; 80 symboles livrés ; NET D5 11.3 Kio/s, livré 12.2 Kio/s ; vus sur 4 marqueurs : 363 états, 1089 blocs, 0 perdus
+  type c2:3 (4 / 16 résidus, 59 blocs × 353 symboles de données par état) : 291 états affichés, 291 observés, 291 décodés, 0 sautés, 0 exclus ; 12 / 17169 blocs (pertes 99.9301 %) ; 0 symboles livrés ; NET D5 400.1 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 291 états, 17169 blocs, 17157 perdus
+ingestion : 431 blocs, 23 manifestes (0 refusés), 2184 symboles (2101 stockés, 83 tampon, 0 doublons, 0 chunk déjà vérifié), refus 0 ; autres manifestes 0
+session retenue par : --expect-sha256 ; horodatages remplacés 0, images sautées (luma_offset aberrant) 0
+fichier : 524288 octets, 2 / 2 chunks vérifiés
+temps capteur : première image utile → complet 1.633 s ; première image → complet 1.633 s
+débit UTILE de fichier : 313.5 Kio/s (depuis la première image : 313.5) ; symboles neufs en régime établi 343.5 Kio/s
+cadence mesurée 19.988 états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) 759.7 Kio/s ; brut 837.3 Kio/s
+fichier reconstruit : rx/GC-E3/dec_eq/store/sessions/aa4f48cb76caa397b880e07493beddfc7dffb7c1db8ad42e26d0b97c25f0fbc0/final/gC_512k.bin
+SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; manifeste f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; attendu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; concordance manifeste OUI ; attendu OUI
+calcul (ce PC, 8 fils, durées murales, machine éventuellement chargée) : front 26.0 ms/image (p95 37.6, max 58.1) ; push 51.3 ms/image ; LDPC 27.4 ms/état (p95 77.7) soit 36.4 états/s ; étalonnage+π⁻¹ 7.7 ms/état ; ingestion 0.04 ms/état ; lecture 2.6 ms/image ; 18.53 images/s ; 94.0 s
+  front par étape (moyennes, ms) : marqueurs 13.58, bandeaux 0.11, règles 2.44, recalage 5.07, échantillonnage 3.02, égalisation 1.74
+mémoire : pic résident du processus 100.2 Mio ; pic estimé par vq-rx 0.5 Mio
+pièces : rx/GC-E3/dec_eq/rapport

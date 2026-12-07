@@ -1,0 +1,9 @@
+s1_GC-E5_225601 : images analysées 38
+  règle gauche : décalage optimal par rangée (px écran) médiane +2.00, écart interquartile 1.00 ; |décalage| ≥ 3,25 px (1/4 de bande) : 1 % ; gain d'amplitude au décalage optimal : médiane 1.159, p90 1.273 ; médiane par image : p10 +2.00 p90 +2.50
+  règle droite : décalage optimal par rangée (px écran) médiane -1.50, écart interquartile 1.00 ; |décalage| ≥ 3,25 px (1/4 de bande) : 0 % ; gain d'amplitude au décalage optimal : médiane 1.075, p90 1.164 ; médiane par image : p10 -1.50 p90 -1.50
+s1_GC-E5p_225226 : images analysées 37
+  règle gauche : décalage optimal par rangée (px écran) médiane -1.50, écart interquartile 0.50 ; |décalage| ≥ 3,25 px (1/4 de bande) : 0 % ; gain d'amplitude au décalage optimal : médiane 1.046, p90 1.094 ; médiane par image : p10 -1.50 p90 -1.00
+  règle droite : décalage optimal par rangée (px écran) médiane -1.00, écart interquartile 1.00 ; |décalage| ≥ 3,25 px (1/4 de bande) : 0 % ; gain d'amplitude au décalage optimal : médiane 1.030, p90 1.080 ; médiane par image : p10 -1.50 p90 -0.80
+s1_GC-E4_223710 : images analysées 41
+  règle gauche : décalage optimal par rangée (px écran) médiane +1.00, écart interquartile 1.00 ; |décalage| ≥ 3,25 px (1/4 de bande) : 0 % ; gain d'amplitude au décalage optimal : médiane 1.024, p90 1.076 ; médiane par image : p10 +1.00 p90 +1.50
+  règle droite : décalage optimal par rangée (px écran) médiane -1.50, écart interquartile 1.00 ; |décalage| ≥ 3,25 px (1/4 de bande) : 0 % ; gain d'amplitude au décalage optimal : médiane 1.034, p90 1.069 ; médiane par image : p10 -2.00 p90 -1.00

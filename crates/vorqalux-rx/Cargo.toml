@@ -1,0 +1,39 @@
+[package]
+name = "vorqalux-rx"
+license = "Apache-2.0"
+# Version propre à la façade (SemVer 0.x jusqu'au jalon I8, PUBLIC_API_DESIGN.md § 16) : elle
+# ne suit pas la version du workspace. API instable : tout peut changer d'une version mineure à
+# l'autre.
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+# Noms publics non décidés (SDK_ARCHITECTURE.md § 20, A1 ; DEC-26) et dépendances internes non
+# publiées : aucune publication.
+publish = false
+description = "Façade de réception VORQALUX (MIG-1a) : réexporte par liste blanche le récepteur logique et les récepteurs expérimentaux P0 et FF1 existants, sans code propre"
+
+# Étape MIG-1a de SDK_ARCHITECTURE.md § 17 : réexports seulement, aucune dépendance externe.
+# Règle DEP-2 (§ 5) : ni vq-sched ni runtime d'émission dans les dépendances normales. vq-fast
+# et vq-phy portent encore le rendu FF1 et le modulateur P0 (futurs vq-ff1 et vq-p0, crates de
+# format admises par DEP-2) ; ils sont déjà tirés par vq-rx, la façade n'ajoute aucun paquet au
+# graphe de la réception.
+[dependencies]
+# Récepteur logique persistant (couche 2) et ingestion FF1.
+vq-rx = { path = "../rx" }
+# Réception P0 : démodulateur, voies, contrats d'image (futur vq-frame).
+vq-phy = { path = "../phy" }
+# Réception FF1 : récepteur hors ligne, pipeline temps réel, bandeau et format.
+vq-fast = { path = "../fast" }
+# Paquets V1 et manifeste V1 lus par le récepteur.
+vq-wire = { path = "../wire" }
+# Assainissement du nom reçu (sanitize_name).
+vq-content = { path = "../content" }
+
+# DEP-5 : les dépendances de développement peuvent croiser. Les tests d'intégration fabriquent
+# leur flux avec l'émetteur logique existant (vq-sched) ; la réception passe par la façade seule.
+[dev-dependencies]
+vq-sched = { path = "../sched" }
+tempfile = "=3.27.0"
+
+[lints]
+workspace = true

@@ -1,0 +1,3 @@
+comparaison : référence releve.json ; relevé releve.json
+aucun écart sur les entrées
+comparaison rc=0

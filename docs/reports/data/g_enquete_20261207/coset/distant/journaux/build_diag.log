@@ -1,0 +1,60 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling thiserror v2.0.21
+   Compiling crossbeam-utils v0.8.23
+   Compiling simd-adler32 v0.3.10
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crc32fast v1.5.6
+   Compiling crossbeam-deque v0.8.8
+   Compiling hybrid-array v0.4.15
+   Compiling adler2 v2.0.1
+   Compiling syn v3.0.10
+   Compiling const-oid v0.10.3
+   Compiling cpufeatures v0.3.1
+   Compiling rayon-core v1.13.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling miniz_oxide v0.9.1
+   Compiling tinyvec v1.13.3
+   Compiling digest v0.11.3
+   Compiling sha2 v0.11.0
+   Compiling unicode-normalization v0.1.26
+   Compiling flate2 v1.1.11
+   Compiling miniz_oxide v0.8.9
+   Compiling thiserror-impl v2.0.21
+   Compiling fdeflate v0.3.7
+   Compiling zerocopy v0.8.66
+   Compiling either v1.19.0
+   Compiling bitflags v2.13.2
+   Compiling serde_core v1.0.229
+   Compiling vq-wire v0.1.0 (<travail>/coset/src/crates/wire)
+   Compiling rayon v1.12.0
+   Compiling png v0.18.1
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling vq-phy v0.1.0 (<travail>/coset/src/crates/phy)
+   Compiling itoa v1.0.19
+   Compiling rand_core v0.10.1
+   Compiling memchr v2.8.3
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.10.0
+   Compiling vq-softfec v0.1.0 (<travail>/coset/src/crates/softfec)
+   Compiling fastcdc v5.0.0
+   Compiling raptorq v2.0.2
+   Compiling vq-content v0.1.0 (<travail>/coset/src/crates/content)
+   Compiling vq-sim v0.1.0 (<travail>/coset/src/crates/sim)
+   Compiling vq-fast v0.1.0 (<travail>/coset/src/crates/fast)
+   Compiling vq-fountain v0.1.0 (<travail>/coset/src/crates/fountain)
+   Compiling vq-lab-core v0.1.0 (<travail>/coset/src/lab/crates/vq-lab-core)
+   Compiling vq-sched v0.1.0 (<travail>/coset/src/crates/sched)
+   Compiling ff1-labreplay v0.1.0 (<travail>/coset/src/crates/fast/labreplay)
+    Finished `release` profile [optimized + debuginfo] target(s) in 43.18s
+code 0 ; durée 43.2 s
+59740ef9c70ea1aa83d5bc026718d2bf41bfd17cd2b34399e5d51c588e1845b1  <travail>/coset/target-diag/release/ff1-labreplay

@@ -1,0 +1,18 @@
+=== GC-E5/dec_eq/rapport/images.csv : images hors transition 1217
+  rms_px médian 0.486 px = 0.228 bande de règle ; rangées propres moyennes 0.457
+  corrélation (rms_px, rangées propres) hors transition : -0.047
+    tiers bas : rms 0.466 px ; rangées propres 0.456
+    tiers moyen : rms 0.484 px ; rangées propres 0.480
+    tiers haut : rms 0.510 px ; rangées propres 0.438
+=== GC-E5p/dec_eq/rapport/images.csv : images hors transition 1226
+  rms_px médian 0.322 px = 0.155 bande de règle ; rangées propres moyennes 0.908
+  corrélation (rms_px, rangées propres) hors transition : -0.027
+    tiers bas : rms 0.292 px ; rangées propres 0.914
+    tiers moyen : rms 0.321 px ; rangées propres 0.910
+    tiers haut : rms 0.347 px ; rangées propres 0.899
+=== GC-E4/dec_eq/rapport/images.csv : images hors transition 1265
+  rms_px médian 0.441 px = 0.108 bande de règle ; rangées propres moyennes 0.994
+  corrélation (rms_px, rangées propres) hors transition : -0.065
+    tiers bas : rms 0.426 px ; rangées propres 0.994
+    tiers moyen : rms 0.440 px ; rangées propres 0.995
+    tiers haut : rms 0.454 px ; rangées propres 0.993

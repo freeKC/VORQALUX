@@ -1,0 +1,103 @@
+{
+  "agreement": {
+    "calib_diff": 0,
+    "coset_block_diff": 0,
+    "product_wrong_payload": 0,
+    "real_block_diff": 0,
+    "states": 1161,
+    "states_disagree": 0
+  },
+  "ber_hard": 0.0911575371611563,
+  "ber_incoherent_states": null,
+  "ber_pilots": 0.0884865018445294,
+  "ber_pilots_incoherent_states": null,
+  "counts_mismatch": 0,
+  "displayed_code": 3,
+  "displayed_ones_fraction": 0.5000282127192719,
+  "early_stop": false,
+  "egaliseur": "oui",
+  "exit_code": 0,
+  "fast_decode": {
+    "compared": 1161,
+    "fast_decode_states": 1161,
+    "identical": 1161,
+    "neighbor_eq": true,
+    "rapport": "<travail>/hors_bruts/seanceG-20261206/analyse/E20261206-223329-GC/rx/GC-E3/dec_eq/rapport"
+  },
+  "frames": 1742,
+  "frames_banner": 1742,
+  "frames_locked": 1742,
+  "frames_without_banner_with_obs": 0,
+  "incoherent_counters": [],
+  "journal_counters_range": "337238869 à 337258863 (rangs 0 à 19994, compteur initial de la ligne start)",
+  "label": "ff1h-p4-t6",
+  "mi_obs_bits": 0.44244186996399304,
+  "mi_state_bits": 0.6922168403610712,
+  "neighbor_eq": {
+    "apply_f32": false,
+    "config": "vorqalux fast-decode --neighbor-eq (NeighborEqConfig::default)",
+    "identity_zone_states": 0,
+    "learn_every": 1,
+    "states_discarded_from_window": 0,
+    "states_equalized": 1161,
+    "window": 8,
+    "zone_states": 46440,
+    "zones": "8x5"
+  },
+  "obs_closer_to_neighbour": 0,
+  "obs_doubtful_identity": 0,
+  "obs_total": 1742,
+  "outside_counters_range": "-",
+  "program": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+  "sha_checked": 0,
+  "sha_mismatch": 0,
+  "states_evaluated": 1161,
+  "states_foreign": 0,
+  "states_incoherent": 0,
+  "states_outside": 0,
+  "states_product": 1161,
+  "states_type_mismatch": 0,
+  "types": [
+    {
+      "blocks": 17169,
+      "coset_ok": 12,
+      "gmi_bits": 0.644610564587899,
+      "gmi_cellules_codees_bits": 0.6446017099272918,
+      "gmi_sans_egaliseur_bits": 0.40974042221956075,
+      "product_decoded": 12,
+      "states": 291,
+      "type": "c2:3"
+    },
+    {
+      "blocks": 13020,
+      "coset_ok": 8320,
+      "gmi_bits": 0.6344027781130224,
+      "gmi_cellules_codees_bits": 0.634373749111392,
+      "gmi_sans_egaliseur_bits": 0.40877760226784776,
+      "product_decoded": 8320,
+      "states": 217,
+      "type": "c2:2"
+    },
+    {
+      "blocks": 4060,
+      "coset_ok": 4060,
+      "gmi_bits": 0.9984713364520863,
+      "gmi_cellules_codees_bits": 0.998467551779537,
+      "gmi_sans_egaliseur_bits": 0.9954300024544248,
+      "product_decoded": 4060,
+      "states": 290,
+      "type": "c4:3"
+    },
+    {
+      "blocks": 1089,
+      "coset_ok": 1089,
+      "gmi_bits": 0.9991258282655744,
+      "gmi_cellules_codees_bits": 0.9991234508947994,
+      "gmi_sans_egaliseur_bits": 0.9990207622450636,
+      "product_decoded": 1089,
+      "states": 363,
+      "type": "c8:0"
+    }
+  ],
+  "verdict": "RÉFÉRENCE COHÉRENTE"
+}

@@ -113,6 +113,7 @@ plan de qualification (résultats attendus, non acquis) est dans [BENCHMARK.md](
 | `crates/rx` | récepteur persistant : assemblage, magasin sur disque, décodage, fichier final |
 | `crates/softfec`, `crates/fast` | blocs LDPC à décision souple ; profil rapide expérimental FF1 / FF1-H |
 | `crates/ffi` | pont JNI du récepteur Android |
+| `crates/vorqalux-rx` | façade de réception : réexports du récepteur existant, sans code propre ; expérimentale, API 0.x instable, non publiée comme paquet |
 | `apps/cli` | outil en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) |
 | `apps/desktop` | émetteur Windows `vorqalux-tx` (wgpu, plein écran) |
 | `apps/android` | récepteur Android (Kotlin, Compose, Camera2) |
