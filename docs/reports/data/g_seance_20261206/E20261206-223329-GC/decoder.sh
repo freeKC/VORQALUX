@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Décodages de l'émission E20261206-223329-GC (G-C, c2:3x4,c2:2x3,c4:3x4,c8:0x5) : commandes de FF1_A5_types_meles.md § 1, binaires figés de la séance. Reprise : relancer (fait = sauté).
+set -u
+RX=("<séance>/bin/vorqalux.exe")
+LR=("<séance>/bin/ff1-labreplay.exe")
+cd <séance>/analyse/E20261206-223329-GC
+d() { local o=$1; shift; if [ -f "$o/rapport/summary.json" ]; then echo "$o : déjà fait"; return 0; fi; "${RX[@]}" fast-decode "$@" --out "$o" --force > "$o.log" 2>&1; echo "$o : code $? (0 PASS, 2 INCOMPLETE, 3 FAIL, 4 REFUSED, 5 NOTHING_RECEIVED)"; }
+# GC-E1 (3840x2160, contrôle OK)
+d rx/GC-E1/dec_eq --capture "<séance>/GC-E1/capture/s1_GC-E1_223942" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 --neighbor-eq      # verdict
+d rx/GC-E1/dec --capture "<séance>/GC-E1/capture/s1_GC-E1_223942" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0                    # publié, sans égaliseur
+[ -f rx/GC-E1/ff1run_eq/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E1/capture/s1_GC-E1_223942" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E1/tx_log.jsonl" --out rx/GC-E1/ff1run_eq --neighbor-eq --codes affiche --fast-decode rx/GC-E1/dec_eq/rapport > rx/GC-E1/ff1run_eq.log 2>&1; echo "rx/GC-E1/ff1run_eq : code $? (0 cohérent)"; }      # GMI par type AVEC égaliseur : clause (a), D1
+[ -f rx/GC-E1/ff1run/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E1/capture/s1_GC-E1_223942" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E1/tx_log.jsonl" --out rx/GC-E1/ff1run --codes affiche > rx/GC-E1/ff1run.log 2>&1; echo "rx/GC-E1/ff1run : code $? (0 cohérent)"; }      # GMI du produit, sans égaliseur : publiée
+# GC-E2 (2560x1440, contrôle OK)
+d rx/GC-E2/dec_eq --capture "<séance>/GC-E2/capture/s1_GC-E2_225942" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 --neighbor-eq      # verdict
+d rx/GC-E2/dec --capture "<séance>/GC-E2/capture/s1_GC-E2_225942" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0                    # publié, sans égaliseur
+[ -f rx/GC-E2/ff1run_eq/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E2/capture/s1_GC-E2_225942" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E2/tx_log.jsonl" --out rx/GC-E2/ff1run_eq --neighbor-eq --codes affiche --fast-decode rx/GC-E2/dec_eq/rapport > rx/GC-E2/ff1run_eq.log 2>&1; echo "rx/GC-E2/ff1run_eq : code $? (0 cohérent)"; }      # GMI par type AVEC égaliseur : clause (a), D1
+[ -f rx/GC-E2/ff1run/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E2/capture/s1_GC-E2_225942" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E2/tx_log.jsonl" --out rx/GC-E2/ff1run --codes affiche > rx/GC-E2/ff1run.log 2>&1; echo "rx/GC-E2/ff1run : code $? (0 cohérent)"; }      # GMI du produit, sans égaliseur : publiée
+# GC-E3 (1920x1080, contrôle OK)
+d rx/GC-E3/dec_eq --capture "<séance>/GC-E3/capture/s1_GC-E3_224903" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 --neighbor-eq      # verdict
+d rx/GC-E3/dec --capture "<séance>/GC-E3/capture/s1_GC-E3_224903" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0                    # publié, sans égaliseur
+d rx/GC-E3/dec_xd --capture "<séance>/GC-E3/capture/s1_GC-E3_224903" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 --neighbor-eq --types exclude-densest      # condition 5
+[ -f rx/GC-E3/ff1run_eq/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E3/capture/s1_GC-E3_224903" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E3/tx_log.jsonl" --out rx/GC-E3/ff1run_eq --neighbor-eq --codes affiche --fast-decode rx/GC-E3/dec_eq/rapport > rx/GC-E3/ff1run_eq.log 2>&1; echo "rx/GC-E3/ff1run_eq : code $? (0 cohérent)"; }      # GMI par type AVEC égaliseur : clause (a), D1
+[ -f rx/GC-E3/ff1run/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E3/capture/s1_GC-E3_224903" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E3/tx_log.jsonl" --out rx/GC-E3/ff1run --codes affiche > rx/GC-E3/ff1run.log 2>&1; echo "rx/GC-E3/ff1run : code $? (0 cohérent)"; }      # GMI du produit, sans égaliseur : publiée
+# GC-E4 (1280x720, contrôle OK)
+d rx/GC-E4/dec_eq --capture "<séance>/GC-E4/capture/s1_GC-E4_223710" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 --neighbor-eq      # verdict
+d rx/GC-E4/dec --capture "<séance>/GC-E4/capture/s1_GC-E4_223710" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0                    # publié, sans égaliseur
+[ -f rx/GC-E4/ff1run_eq/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E4/capture/s1_GC-E4_223710" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E4/tx_log.jsonl" --out rx/GC-E4/ff1run_eq --neighbor-eq --codes affiche --fast-decode rx/GC-E4/dec_eq/rapport > rx/GC-E4/ff1run_eq.log 2>&1; echo "rx/GC-E4/ff1run_eq : code $? (0 cohérent)"; }      # GMI par type AVEC égaliseur : clause (a), D1
+[ -f rx/GC-E4/ff1run/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E4/capture/s1_GC-E4_223710" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E4/tx_log.jsonl" --out rx/GC-E4/ff1run --codes affiche > rx/GC-E4/ff1run.log 2>&1; echo "rx/GC-E4/ff1run : code $? (0 cohérent)"; }      # GMI du produit, sans égaliseur : publiée
+# GC-E5p (640x360, contrôle OK)
+d rx/GC-E5p/dec_eq --capture "<séance>/GC-E5p/capture/s1_GC-E5p_225226" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 --neighbor-eq      # verdict
+d rx/GC-E5p/dec --capture "<séance>/GC-E5p/capture/s1_GC-E5p_225226" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0                    # publié, sans égaliseur
+[ -f rx/GC-E5p/ff1run_eq/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E5p/capture/s1_GC-E5p_225226" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E5p/tx_log.jsonl" --out rx/GC-E5p/ff1run_eq --neighbor-eq --codes affiche --fast-decode rx/GC-E5p/dec_eq/rapport > rx/GC-E5p/ff1run_eq.log 2>&1; echo "rx/GC-E5p/ff1run_eq : code $? (0 cohérent)"; }      # GMI par type AVEC égaliseur : clause (a), D1
+[ -f rx/GC-E5p/ff1run/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E5p/capture/s1_GC-E5p_225226" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E5p/tx_log.jsonl" --out rx/GC-E5p/ff1run --codes affiche > rx/GC-E5p/ff1run.log 2>&1; echo "rx/GC-E5p/ff1run : code $? (0 cohérent)"; }      # GMI du produit, sans égaliseur : publiée
+# GC-E5 (1280x720, contrôle OK)
+d rx/GC-E5/dec_eq --capture "<séance>/GC-E5/capture/s1_GC-E5_225601" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 --neighbor-eq      # verdict
+d rx/GC-E5/dec --capture "<séance>/GC-E5/capture/s1_GC-E5_225601" --expect-sha256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0                    # publié, sans égaliseur
+[ -f rx/GC-E5/ff1run_eq/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E5/capture/s1_GC-E5_225601" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E5/tx_log.jsonl" --out rx/GC-E5/ff1run_eq --neighbor-eq --codes affiche --fast-decode rx/GC-E5/dec_eq/rapport > rx/GC-E5/ff1run_eq.log 2>&1; echo "rx/GC-E5/ff1run_eq : code $? (0 cohérent)"; }      # GMI par type AVEC égaliseur : clause (a), D1
+[ -f rx/GC-E5/ff1run/types_rejeu.csv ] || { "${LR[@]}" ff1-run --capture "<séance>/GC-E5/capture/s1_GC-E5_225601" --file "<séance>/gC_512k.bin" --txlog "<séance>/GC-E5/tx_log.jsonl" --out rx/GC-E5/ff1run --codes affiche > rx/GC-E5/ff1run.log 2>&1; echo "rx/GC-E5/ff1run : code $? (0 cohérent)"; }      # GMI du produit, sans égaliseur : publiée
+echo "decoder.sh : fini ; bilan : python -I -X utf8 <séance>/gel-ec2a81c/bilan/ff1h_croise_bilan.py --work <séance>/analyse/E20261206-223329-GC"

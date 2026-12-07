@@ -1,0 +1,58 @@
+1. Débits bruts à 1280 x 720 et 30 i/s (format non compressé ; MJPEG : taille inconnue)
+YUY2 (4:2:2, 2 o/px)     1843200 o/image    55296000 o/s    52.73 Mio/s   442.4 Mbit/s  10 s   527.3 Mio  45 min  139.05 Gio  1 h  185.39 Gio
+NV12 (4:2:0, 1,5 o/px)   1382400 o/image    41472000 o/s    39.55 Mio/s   331.8 Mbit/s  10 s   395.5 Mio  45 min  104.28 Gio  1 h  139.05 Gio
+luminance seule (Y8)      921600 o/image    27648000 o/s    26.37 Mio/s   221.2 Mbit/s  10 s   263.7 Mio  45 min   69.52 Gio  1 h   92.70 Gio
+
+2. Bande isochrone USB 2.0 grande vitesse, un point d'accès à haute bande passante
+   (3 transactions de 1 024 octets par microtrame de 125 us : valeur NON VÉRIFIÉE dans la
+   spécification, lue dans un extrait de recherche ; voir notes_sources_externes.md)
+   24576000 o/s = 23.44 Mio/s = 196.6 Mbit/s
+   YUY2 720p30 / borne USB 2.0 = 2.25
+   cadence YUY2 720p maximale sous cette borne = 13.33 i/s
+   NV12 720p30 / borne USB 2.0 = 1.69
+   Transfert en masse (bulk) USB 2.0 grande vitesse, maximum théorique : 13 paquets de
+   512 octets par microtrame (valeur NON VÉRIFIÉE dans la spécification, extraits de
+   recherche ; voir notes_sources_externes.md E14 et E19)
+   53248000 o/s = 50.78 Mio/s = 426.0 Mbit/s
+   YUY2 720p30 / borne bulk = 1.04 ; NV12 720p30 / borne bulk = 0.78
+   cadence YUY2 720p maximale sous la borne bulk = 28.89 i/s
+
+3. Échelle d'une webcam 720p cadrée sur tout l'écran EU-REF (3200 x 2000, 16:10)
+   hauteur limitante : s = 0,95 x 720 / 2000 = 0.342 ; largeur : 0.380
+   cellule FF1-H (px écran) -> px capteur, et période d'un motif alterné (2 cellules)
+   webcam 720p, s = 0,342           2 px -> 0.68 px (période 1.37 px, sous 2 px), 4 px -> 1.37 px (période 2.74 px, au-dessus de 2 px), 8 px -> 2.74 px (période 5.47 px, au-dessus de 2 px)
+   E4 du registre de G, s = 0,317   2 px -> 0.63 px (période 1.27 px, sous 2 px), 4 px -> 1.27 px (période 2.54 px, au-dessus de 2 px), 8 px -> 2.54 px (période 5.07 px, au-dessus de 2 px)
+   E5 et E5', s = 0,158             2 px -> 0.32 px (période 0.63 px, sous 2 px), 4 px -> 0.63 px (période 1.26 px, sous 2 px), 8 px -> 1.26 px (période 2.53 px, au-dessus de 2 px)
+   cellule de bandeau FF1 (M = 20 px écran) -> 6.84 px capteur à s = 0,342
+   cellules de 8 px vues à s = 0,342 par bloc JPEG de 8 x 8 px : 2.92 par côté
+
+4. P0 sur EU-REF : canevas 416 x 224 sous-cellules, facteur entier ScreenLayout::fit
+   facteur = min(3200 // 416, 2000 // 224) = 7 px écran par sous-cellule
+   sous-cellule vue à s = 0,342 : 2.39 px ; macro-cellule (2 x 2) : 4.79 px
+
+5. Cadence : programme G-C, tenue 6 à 120 Hz
+   états/s = 20 ; durée d'un état = 50.0 ms
+   capture à 30 i/s : 1.50 image par état ; période 33.3 ms ; part minimale d'états jamais capturés 0%
+   capture à 25 i/s : 1.25 image par état ; période 40.0 ms ; part minimale d'états jamais capturés 0%
+   capture à 20 i/s : 1.00 image par état ; période 50.0 ms ; part minimale d'états jamais capturés 0%
+   capture à 15 i/s : 0.75 image par état ; période 66.7 ms ; part minimale d'états jamais capturés 25%
+
+6. Pose réglable par IAMCameraControl / KSPROPERTY_CAMERACONTROL_EXPOSURE (log2 secondes)
+   valeur  -9 ->   1.953 ms
+   valeur  -8 ->   3.906 ms
+   valeur  -7 ->   7.812 ms
+   valeur  -6 ->  15.625 ms
+   valeur  -5 ->  31.250 ms
+   valeur  -4 ->  62.500 ms
+   (la pose de 8 ms des réglages FF1 du téléphone n'a pas d'équivalent exact dans cette échelle ; la commande étendue KSPROPERTY_CAMERACONTROL_EXTENDED_EXPOSUREMODE, si le pilote l'expose, est d'une autre forme)
+
+7. Ordres de grandeur de durée pour le fichier de 4 Mio de l'expérience (4 096 Kio)
+   à partir de NET D5 en SIMULATION (FF1_A5_types_meles.md, G-C, flou 0) : ce ne sont
+   pas des débits de fichier ; ordre de grandeur seulement
+   c8:0 seul, 11,3 Kio/s        ->    362.5 s
+   c4:3 et c8:0, 105,5 Kio/s    ->     38.8 s
+   quatre types, 759,4 Kio/s    ->      5.4 s
+   rapport 759,4 / 105,5 = 7.2 ; 759,4 / 11,3 = 67.2
+
+8. Copies en mémoire pour une source YUY2 désentrelacée avant soumission
+   plan Y extrait : 921600 o/image, 26.37 Mio/s à 30 i/s

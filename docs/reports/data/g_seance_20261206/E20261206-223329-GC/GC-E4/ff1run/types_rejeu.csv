@@ -1,0 +1,5 @@
+type,cellule,code,etats_evalues,blocs_affiches,produit_decodes,produit_pertes_pct,reel_corrects,coset_corrects,gmi_bits,cellules_gmi
+c2:3,2,3,290,17110,0,100.0000,0,0,0.171324,317392775
+c2:2,2,2,218,13080,0,100.0000,0,0,0.173780,238766675
+c4:3,4,3,291,4074,4074,0.0000,4074,4074,0.834174,79937721
+c8:0,8,0,363,1089,1089,0.0000,1089,1089,0.998773,24916252

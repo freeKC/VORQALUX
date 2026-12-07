@@ -1,0 +1,92 @@
+{
+  "agreement": {
+    "calib_diff": 0,
+    "coset_block_diff": 0,
+    "product_wrong_payload": 0,
+    "real_block_diff": 0,
+    "states": 1041,
+    "states_disagree": 0
+  },
+  "ber_hard": 0.4006981006426468,
+  "ber_incoherent_states": 0.47824013126514414,
+  "ber_pilots": 0.3845929350834049,
+  "ber_pilots_incoherent_states": 0.25287356321839083,
+  "counts_mismatch": 0,
+  "displayed_code": 3,
+  "displayed_ones_fraction": 0.5000026944927027,
+  "early_stop": false,
+  "exit_code": 6,
+  "fast_decode": null,
+  "frames": 1742,
+  "frames_banner": 1742,
+  "frames_locked": 1742,
+  "frames_without_banner_with_obs": 0,
+  "incoherent_counters": [
+    337266172,
+    337266300,
+    337266396,
+    337266428,
+    337266524,
+    337266620,
+    337266651,
+    337266672,
+    337266812,
+    337266876,
+    337266999,
+    337267067,
+    337267084,
+    337267163
+  ],
+  "journal_counters_range": "337238869 à 337267235 (rangs 0 à 28366, compteur initial de la ligne start)",
+  "label": "ff1h-p4-t6",
+  "mi_obs_bits": 0.03078145983872162,
+  "mi_state_bits": 0.031940129985878155,
+  "obs_closer_to_neighbour": 0,
+  "obs_doubtful_identity": 828,
+  "obs_total": 1376,
+  "outside_counters_range": "-",
+  "program": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+  "sha_checked": 0,
+  "sha_mismatch": 0,
+  "states_evaluated": 1041,
+  "states_foreign": 0,
+  "states_incoherent": 14,
+  "states_outside": 0,
+  "states_product": 1055,
+  "states_type_mismatch": 0,
+  "types": [
+    {
+      "blocks": 15694,
+      "coset_ok": 0,
+      "gmi_bits": 0.020768567977031527,
+      "product_decoded": 0,
+      "states": 266,
+      "type": "c2:3"
+    },
+    {
+      "blocks": 12060,
+      "coset_ok": 0,
+      "gmi_bits": 0.027375554115860568,
+      "product_decoded": 0,
+      "states": 201,
+      "type": "c2:2"
+    },
+    {
+      "blocks": 3220,
+      "coset_ok": 0,
+      "gmi_bits": 0.16553054489666552,
+      "product_decoded": 0,
+      "states": 230,
+      "type": "c4:3"
+    },
+    {
+      "blocks": 1032,
+      "coset_ok": 438,
+      "gmi_bits": 0.8922007183634793,
+      "product_decoded": 438,
+      "states": 344,
+      "type": "c8:0"
+    }
+  ],
+  "verdict": "RÉFÉRENCE PARTIELLEMENT INCOHÉRENTE (14 états incohérents et 0 hors de l'émission journalisée sur 1055 ; tableaux SANS eux)"
+}

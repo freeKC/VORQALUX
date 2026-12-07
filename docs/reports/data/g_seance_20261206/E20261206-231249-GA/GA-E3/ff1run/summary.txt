@@ -1,0 +1,29 @@
+# ff1-labreplay ff1-run : diagnostic référencé d'une rafale FF1 (REJEU hors ligne en coset
+# référencé, même statut que les rejeux du labo : pas un transfert)
+émission régénérée : fichier "gA_12m.bin", 12582912 octets, SHA-256 fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287, manifeste 8472ff1e78b24bc6c91856fede8d4042ba12d85da07515d103811ae2296d32f9, étiquette 8472ff1e78b24bc6, 48 chunks, W = 128 ; format 3200×2000 M = 20 c = 2 code 3 ; tenue 6 à 119.99988141542548 Hz ; ε = 0.1 ; ρ = 0 ; compteur initial 3909466376 ; carrousel continu ; 59 blocs et 353 symboles de données par état
+session à types mêlés : programme c2:3x10,c2:0x6 (période 16, drapeaux 0x02) ; types : c2:3 (59 blocs, 353 symboles), c2:0 (58 blocs, 173 symboles)
+journal : nature "écran", 1201 lignes state, ligne end absente, 0 lignes illisibles
+identité de l'émission conforme au journal (SHA-256, nom, manifeste, étiquette, chunks, blocs)
+codes rejoués : cellule 2 px : 0=LDPC(18720,6240), 3=LDPC(18576,12384) ; étalonnages : a-hist64x2-w8 ; chaîne BlockCodec réelle, code affiché seulement (--chain-coset pour les autres) ; zones 8×5
+capture : 1622 images lues (plage toutes), verrouillées 1622, avec au moins un bandeau lu 1622 (100.00 %), verrouillées sans bandeau 0, images sans bandeau mais avec observation (identité prédite par le front) 0
+états décodés par le produit : 1081 ; d'une autre session (non évalués) 0 ; hors de l'émission régénérée 0 ; évalués 1081 ; incohérents (données ≠ référence, pilotes lus) 0
+états décodés par le produit sous un autre type que celui de la référence (non évalués) : 0
+référence : 7966 états régénérés en 95.5 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 11184516 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 1081 (écarts 0)
+canal (états cohérents) : erreur dure 1.7593e-1 (209035907 / 1188159700 cellules, moyenne des observations), pilotes 1.7156e-1 (3240996 / 18890900) ; information mutuelle Miller-Madow (labo, 2 × 64 cases sur [−0,5 ; 1,5]) 0.4517 bit/cellule sur la moyenne, 0.4452 sur les observations isolées ; observations 1621 dont 0 plus proches d'un état voisin (oracle d'identité par la vérité) et 38 d'identité douteuse (> 30 % d'erreur dure sans voisin c ± 1 plus proche : état plus éloigné, image à cheval ou canal très mauvais)
+bits affichés (cellules de données, états cohérents) : 0.50001 de 1 sur 1191802500 (brouillage et bourrage pseudo-aléatoires : équilibre attendu à 0,5)
+carte de l'erreur dure par zone (‰, ligne = zone verticale) :
+   199.753 176.075 171.108 165.438 158.188 162.370 169.045 164.240
+   206.187 175.781 161.924 143.358 141.623 148.235 172.249 169.123
+   213.838 186.169 154.998 134.070 134.749 145.974 182.298 176.891
+   226.080 196.037 168.763 140.489 138.211 163.734 194.531 184.134
+   230.281 211.989 201.748 186.621 186.515 203.688 193.491 197.358
+produit contre rejeu (code affiché de chaque état, états comparés 1081) : états en désaccord 0 ; blocs différents rejeu réel / produit 0 ; rejeu coset / produit 0 ; étalonnages différents 0 ; charges décodées par le produit différentes de celles de l'émetteur 0
+  type c2:3   états évalués    676 blocs    39884 décodés par le produit        0 (100.000 % perdus) ; rejeu réel 0 ; coset 0 ; GMI 0.4539
+  type c2:0   états évalués    405 blocs    23490 décodés par le produit    23489 (0.004 % perdus) ; rejeu réel 23489 ; coset 23489 ; GMI 0.4537
+rejeu en coset (états cohérents 1081, durée au format 54.050 s, au journal 54.083 s) :
+  c2  a-hist64x2-w8  LDPC(18720,6240)   id 0 blocs   62698 corrects   62633 perdus   0.10367 % mots faux 0 GMI 0.4538
+  c2  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs   63779 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.4538
+net_rates.py : états affichés (étendue des compteurs évalués) 1081, durée 54.083 s (journal)
+coûts : front du produit 103.9 s (64 ms par image) ; régénération 95.5 s ; évaluation 208.2 s
+VERDICT : RÉFÉRENCE COHÉRENTE (code de retour 0)
+durée totale 409.7 s ; fils rayon 32

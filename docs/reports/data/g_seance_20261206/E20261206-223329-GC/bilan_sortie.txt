@@ -1,0 +1,66 @@
+--- bilan de l'essai croisé FF1-H, programme G-C (c2:3x4,c2:2x3,c4:3x4,c8:0x5) ; SIMULATION : caméras synthétiques non calibrées, aucune mesure ---
+fichier 524288 octets, SHA-256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; écran 3200x2000, M = 20, tenue 6 ; 45581 états émis
+
+== flou 0 px ==
+récepteur  capteur     échelle  statut      fichier Kio/s  en s   types lus (pertes ≤ 10 %)      D lus  η     D admis SIM  (sans égaliseur : statut, D lus, D admis SIM)  [D admis D-k2]
+E1         3840x2160   0.95     PASS               698.2    0.7  c2:2,c4:3,c8:0,c2:3              760.8  0.47    760.8      (PASS, 760.8, 760.8)  [760.8]
+    c2:2   blocs 4260/4260 pertes 0.00 % ; NET D5 254.5 Kio/s (plein temps 1357.5) ; 4 marqueurs 0/4260 perdus, CP95 0.0007 ; admis SIM oui ; (a) R / GMI égaliseur 0.619 ; admis D-k2 oui
+    c4:3   blocs 1330/1330 pertes 0.00 % ; NET D5 94.2 Kio/s (plein temps 376.8) ; 4 marqueurs 0/1330 perdus, CP95 0.0022 ; admis SIM oui ; (a) R / GMI égaliseur 0.667 ; admis D-k2 oui
+    c8:0   blocs 360/360 pertes 0.00 % ; NET D5 11.4 Kio/s (plein temps 36.3) ; 4 marqueurs 0/360 perdus, CP95 0.0083 ; admis SIM oui ; (a) R / GMI égaliseur 0.334 ; admis D-k2 oui
+    c2:3   blocs 5664/5664 pertes 0.00 % ; NET D5 400.7 Kio/s (plein temps 1602.7) ; 4 marqueurs 0/5664 perdus, CP95 0.0005 ; admis SIM oui ; (a) R / GMI égaliseur 0.722 ; admis D-k2 oui
+    GMI par type AVEC égaliseur, cellules codées (ff1-run --neighbor-eq, clause (a), prise E1) : c2:3 0.9232, c2:2 0.9237, c4:3 0.9988, c8:0 0.9992
+    GMI par type sans égaliseur (ff1-run, rejeu en coset, publiée, prise E1) : c2:3 0.7922, c2:2 0.7911, c4:3 0.9986, c8:0 0.9991
+E2         2560x1440   0.6333   PASS               808.4    0.6  c2:2,c4:3,c8:0,c2:3              760.8  0.47    760.8      (PASS, 105.6, 105.6)  [760.8]
+    c2:2   blocs 4560/4560 pertes 0.00 % ; NET D5 254.5 Kio/s (plein temps 1357.5) ; 4 marqueurs 0/4560 perdus, CP95 0.0007 ; admis SIM oui ; (a) R / GMI égaliseur 0.648 ; admis D-k2 oui
+    c4:3   blocs 1414/1414 pertes 0.00 % ; NET D5 94.2 Kio/s (plein temps 376.8) ; 4 marqueurs 0/1414 perdus, CP95 0.0021 ; admis SIM oui ; (a) R / GMI égaliseur 0.667 ; admis D-k2 oui
+    c8:0   blocs 375/375 pertes 0.00 % ; NET D5 11.4 Kio/s (plein temps 36.3) ; 4 marqueurs 0/375 perdus, CP95 0.0080 ; admis SIM oui ; (a) R / GMI égaliseur 0.334 ; admis D-k2 oui
+    c2:3   blocs 5900/5900 pertes 0.00 % ; NET D5 400.7 Kio/s (plein temps 1602.7) ; 4 marqueurs 0/5900 perdus, CP95 0.0005 ; admis SIM oui ; (a) R / GMI égaliseur 0.756 ; admis D-k2 oui
+    GMI par type AVEC égaliseur, cellules codées (ff1-run --neighbor-eq, clause (a), prise E2) : c2:3 0.8818, c2:2 0.8822, c4:3 0.9989, c8:0 0.9993
+    GMI par type sans égaliseur (ff1-run, rejeu en coset, publiée, prise E2) : c2:3 0.6188, c2:2 0.6197, c4:3 0.9988, c8:0 0.9993
+E3         1920x1080   0.475    PASS               313.5    1.6  c4:3,c8:0                        105.4  0.28    105.4      (PASS, 105.4, 105.4)  [0.0]
+    c2:2   blocs 8320/13020 pertes 36.10 % ; NET D5 254.2 Kio/s (plein temps 1355.6) ; 4 marqueurs 4700/13020 perdus, CP95 0.3680 ; admis SIM non ; (a) GMI avec égaliseur non recevable ; admis D-k2 non
+    c4:3   blocs 4060/4060 pertes 0.00 % ; NET D5 94.1 Kio/s (plein temps 376.3) ; 4 marqueurs 0/4060 perdus, CP95 0.0007 ; admis SIM oui ; (a) GMI avec égaliseur non recevable ; admis D-k2 non jugeable (a)
+    c8:0   blocs 1089/1089 pertes 0.00 % ; NET D5 11.3 Kio/s (plein temps 36.3) ; 4 marqueurs 0/1089 perdus, CP95 0.0027 ; admis SIM oui ; (a) GMI avec égaliseur non recevable ; admis D-k2 non jugeable (a)
+    c2:3   blocs 12/17169 pertes 99.93 % ; NET D5 400.1 Kio/s (plein temps 1600.4) ; 4 marqueurs 17157/17169 perdus, CP95 0.9996 ; admis SIM non ; (a) GMI avec égaliseur non recevable ; admis D-k2 non
+    GMI par type AVEC égaliseur, cellules codées (ff1-run --neighbor-eq, clause (a), prise E3) : c2:3 0.6446, c2:2 0.6344, c4:3 0.9985, c8:0 0.9991 (NON RECEVABLE : ne juge pas la clause (a))
+    clause (a) non jugeable pour toute la prise : GMI avec égaliseur NON RECEVABLE (ff1run_eq/verdict.json : exit_code 4 (recevables : 0, 6) ; agreement.states_disagree 12 (exigé : 0 ; sinon le rejeu n'est pas la chaîne du produit))
+    GMI par type sans égaliseur (ff1-run, rejeu en coset, publiée, prise E3) : c2:3 0.4097, c2:2 0.4088, c4:3 0.9954, c8:0 0.9990
+E4         1280x720    0.3167   PASS               114.6    4.5  c4:3,c8:0                        105.5  0.28    105.5      (PASS, 105.5, 105.5)  [105.5]
+    c2:2   blocs 0/13080 pertes 100.00 % ; NET D5 254.4 Kio/s (plein temps 1356.8) ; 4 marqueurs 13080/13080 perdus, CP95 1.0000 ; admis SIM non ; (a) R / GMI égaliseur 2.337 ; admis D-k2 non
+    c4:3   blocs 4074/4074 pertes 0.00 % ; NET D5 94.2 Kio/s (plein temps 376.6) ; 4 marqueurs 0/4074 perdus, CP95 0.0007 ; admis SIM oui ; (a) R / GMI égaliseur 0.675 ; admis D-k2 oui
+    c8:0   blocs 1089/1089 pertes 0.00 % ; NET D5 11.3 Kio/s (plein temps 36.3) ; 4 marqueurs 0/1089 perdus, CP95 0.0027 ; admis SIM oui ; (a) R / GMI égaliseur 0.334 ; admis D-k2 oui
+    c2:3   blocs 0/17110 pertes 100.00 % ; NET D5 400.4 Kio/s (plein temps 1601.8) ; 4 marqueurs 17110/17110 perdus, CP95 1.0000 ; admis SIM non ; (a) R / GMI égaliseur 2.912 ; admis D-k2 non
+    GMI par type AVEC égaliseur, cellules codées (ff1-run --neighbor-eq, clause (a), prise E4) : c2:3 0.2289, c2:2 0.2445, c4:3 0.9877, c8:0 0.9989
+    GMI par type sans égaliseur (ff1-run, rejeu en coset, publiée, prise E4) : c2:3 0.1713, c2:2 0.1738, c4:3 0.8342, c8:0 0.9988
+E5p        640x360     0.1583   PASS                11.9   43.0  c8:0                              11.3  0.31      0.0      (PASS, 11.3, 0.0)  [0.0]
+    c2:2   blocs 0/13080 pertes 100.00 % ; NET D5 254.2 Kio/s (plein temps 1355.6) ; 4 marqueurs 13080/13080 perdus, CP95 1.0000 ; admis SIM non ; (a) R / GMI égaliseur 16.992 ; admis D-k2 non
+    c4:3   blocs 0/4074 pertes 100.00 % ; NET D5 94.1 Kio/s (plein temps 376.3) ; 4 marqueurs 4074/4074 perdus, CP95 1.0000 ; admis SIM non ; (a) R / GMI égaliseur 2.398 ; admis D-k2 non
+    c8:0   blocs 1046/1086 pertes 3.68 % ; NET D5 11.3 Kio/s (plein temps 36.3) ; 4 marqueurs 40/1086 perdus, CP95 0.0477 ; admis SIM non ; (a) R / GMI égaliseur 0.337 ; admis D-k2 non
+    c2:3   blocs 0/17110 pertes 100.00 % ; NET D5 400.1 Kio/s (plein temps 1600.4) ; 4 marqueurs 17110/17110 perdus, CP95 1.0000 ; admis SIM non ; (a) R / GMI égaliseur 21.311 ; admis D-k2 non
+    GMI par type AVEC égaliseur, cellules codées (ff1-run --neighbor-eq, clause (a), prise E5p) : c2:3 0.0313, c2:2 0.0336, c4:3 0.2780, c8:0 0.9893
+    GMI par type sans égaliseur (ff1-run, rejeu en coset, publiée, prise E5p) : c2:3 0.0301, c2:2 0.0304, c4:3 0.2120, c8:0 0.9212
+    à 0.1583 : images verrouillées 1742/1742, avec bandeau 1695/1742, rangées propres (moyenne des images verrouillées) 0.757
+E5         1280x720    0.1583   INCOMPLETE             -      -  aucun                              0.0  0.00      0.0      (INCOMPLETE, 0.0, 0.0)  [0.0]
+    c2:2   blocs 0/13080 pertes 100.00 % ; NET D5 254.4 Kio/s (plein temps 1356.8) ; 4 marqueurs 12120/12120 perdus, CP95 1.0000 ; admis SIM non ; (a) R / GMI égaliseur 20.266 ; admis D-k2 non
+    c4:3   blocs 0/4074 pertes 100.00 % ; NET D5 94.2 Kio/s (plein temps 376.6) ; 4 marqueurs 3346/3346 perdus, CP95 1.0000 ; admis SIM non ; (a) R / GMI égaliseur 3.710 ; admis D-k2 non
+    c8:0   blocs 464/1086 pertes 57.27 % ; NET D5 11.3 Kio/s (plein temps 36.3) ; 4 marqueurs 568/1032 perdus, CP95 0.5762 ; admis SIM non ; (a) R / GMI égaliseur 0.351 ; admis D-k2 non
+    c2:3   blocs 0/17169 pertes 100.00 % ; NET D5 400.4 Kio/s (plein temps 1601.8) ; 4 marqueurs 15930/15930 perdus, CP95 1.0000 ; admis SIM non ; (a) R / GMI égaliseur 35.060 ; admis D-k2 non
+    GMI par type AVEC égaliseur, cellules codées (ff1-run --neighbor-eq, clause (a), prise E5) : c2:3 0.0190, c2:2 0.0282, c4:3 0.1797, c8:0 0.9503
+    GMI par type sans égaliseur (ff1-run, rejeu en coset, publiée, prise E5) : c2:3 0.0208, c2:2 0.0274, c4:3 0.1655, c8:0 0.8922
+    à 0.1583 : images verrouillées 1742/1742, avec bandeau 1742/1742, rangées propres (moyenne des images verrouillées) 0.398
+plage dynamique SIMULATION (types lus), lecture retenue : P = D(E1) / D(E5p) = 760.8 / 11.3 = 67.1 ; coût au plus fort S (au code affiché c2:3, pas NET*) = 52.5 %
+plage dynamique SIMULATION (types lus), lecture stricte : P = D(E1) / D(E4) = 760.8 / 105.5 = 7.2 ; coût au plus fort S (au code affiché c2:3, pas NET*) = 52.5 %
+plage dynamique SIMULATION (types admis SIMULATION), lecture retenue : P = D(E1) / D(E4) = 760.8 / 105.5 = 7.2 ; coût au plus fort S (au code affiché c2:3, pas NET*) = 52.5 %
+plage dynamique SIMULATION (types admis SIMULATION), lecture stricte : P = D(E1) / D(E4) = 760.8 / 105.5 = 7.2 ; coût au plus fort S (au code affiché c2:3, pas NET*) = 52.5 %
+plage dynamique SIMULATION (types admis D-k2, clause (a) avec égaliseur), lecture retenue : P = D(E1) / D(E2) = 760.8 / 760.8 = 1.0 ; coût au plus fort S (au code affiché c2:3, pas NET*) = 52.5 %
+plage dynamique SIMULATION (types admis D-k2, clause (a) avec égaliseur), lecture stricte : P = D(E1) / D(E2) = 760.8 / 760.8 = 1.0 ; coût au plus fort S (au code affiché c2:3, pas NET*) = 52.5 %
+plage dynamique SIMULATION (sans égaliseur, types lus), lecture retenue : P = D(E1) / D(E5p) = 760.8 / 11.3 = 67.1 ; coût au plus fort S (au code affiché c2:3, pas NET*) = 52.5 %
+plage dynamique SIMULATION (sans égaliseur, types lus), lecture stricte : P = D(E1) / D(E4) = 760.8 / 105.5 = 7.2 ; coût au plus fort S (au code affiché c2:3, pas NET*) = 52.5 %
+plage dynamique SIMULATION (sans égaliseur, types admis SIMULATION), lecture retenue : P = D(E1) / D(E4) = 760.8 / 105.5 = 7.2 ; coût au plus fort S (au code affiché c2:3, pas NET*) = 52.5 %
+plage dynamique SIMULATION (sans égaliseur, types admis SIMULATION), lecture stricte : P = D(E1) / D(E4) = 760.8 / 105.5 = 7.2 ; coût au plus fort S (au code affiché c2:3, pas NET*) = 52.5 %
+critère de G (SIMULATION, Rév. e) : point 2 (E1 et E3 reconstruisent) oui ; point 4 (D admis D-k2 (E3) 0.0 ≤ ½ D admis D-k2 (E1) 760.8 ; sans la clause (a) : 105.4 et 760.8 ; types lus : 105.4 et 760.8) oui ; point 5 (E3 --types exclude-densest : PASS, fichier en 2.2 s) oui
+
+lectures de P : contiguïté par rang (décision D3 du 2026-12-06) : rangs de recepteurs.json (E1 1, E2 2, E3 3, E4 4, E5p 5, E5 5) ; lecture retenue : un récepteur du rang compte s'il remplit lui-même D-k7 (tous les rangs plus forts comptant) ; lecture stricte : le rang ne compte que si TOUS ses récepteurs filmés comptent ; décision prise le 2026-12-06 après la SIMULATION au flou 0,4, où E5' refuse c8:0 et E5 l'admet ; l'ordre entre deux récepteurs de même échelle n'était écrit nulle part et deux pièces de la chaîne le tranchaient en sens contraire (précision de pièces : E5 n'a pas été filmé dans l'essai croisé du lot A5 ; « E5 l'admet » vient du scénario de TEST de la relecture du lot G0 (résumés fabriqués sur la SIMULATION d'E5') ; E5 en SIMULATION : NOT RUN).
+clause (a) de D-k2 : R / GMI ≤ 0,80 avec la GMI AVEC égaliseur (ff1-run --neighbor-eq, ff1run_eq/types_rejeu.csv, colonne gmi_cellules_codees_bits, décision D1), recevable seulement si ff1run_eq/verdict.json atteste la chaîne du verdict (exit_code 0 ou 6, 0 état en désaccord, fast-decode dec_eq/rapport identique) ; absente ou non recevable : « non jugeable (a) », compte 0 ; GMI sans égaliseur (ff1run/types_rejeu.csv) publiée à côté. Clause (c) : colonnes « 4 marqueurs » du produit (décision D2). Pertes par type : types.csv du verdict, jamais types_rejeu.csv.
+
+VERDICT (SIMULATION) : FAIL — E5 (flou 0) prédit lecteur, statut INCOMPLETE

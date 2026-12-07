@@ -1,0 +1,774 @@
+{
+ "fonction": "docs/reports/data/architectures_plan/apres_c0_registre.py",
+ "sha256": "a3ba0a6cf5b7f70303c07dfe9fea69ecb4eea1694209ee880c4af11c089da406",
+ "prises": {
+  "GC-E4": {
+   "recepteur": "E4",
+   "s_mode_mesuree": 0.3145,
+   "echelle_eq4K_mediane": 0.9435,
+   "cadence_etats_mesuree": 20.00558393653225,
+   "marqueurs_px": 37.7,
+   "predit": {
+    "unique": {
+     "types": [
+      "c8:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 11.34,
+     "D_cadence_mesuree": 11.34
+    },
+    "prudente": {
+     "types": [
+      "c8:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 11.34,
+     "D_cadence_mesuree": 11.34
+    },
+    "sans_egaliseur": {
+     "types": [
+      "c8:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 11.34,
+     "D_cadence_mesuree": 11.34
+    }
+   },
+   "detail": [
+    {
+     "type": "c2:3",
+     "x_px_mode": 0.629,
+     "I": 0.0,
+     "nature": "croisée",
+     "R": 0.6667,
+     "admis_predit": false
+    },
+    {
+     "type": "c2:2",
+     "x_px_mode": 0.629,
+     "I": 0.0,
+     "nature": "croisée",
+     "R": 0.5714,
+     "admis_predit": false
+    },
+    {
+     "type": "c4:3",
+     "x_px_mode": 1.258,
+     "I": 0.791,
+     "nature": "croisée",
+     "R": 0.6667,
+     "admis_predit": false
+    },
+    {
+     "type": "c8:0",
+     "x_px_mode": 2.516,
+     "I": 0.9998,
+     "nature": "croisée",
+     "R": 0.3333,
+     "admis_predit": true
+    }
+   ],
+   "D_etoile": {
+    "net_plein_20": 349.3,
+    "type": "c3:0",
+    "nature": "croisée"
+   },
+   "mesure": {
+    "statut": "PASS",
+    "types_admis_D_k2": [
+     "c4:3",
+     "c8:0"
+    ],
+    "D_admis_D_k2": 105.49990156166501,
+    "types_admis_SIM_b_c": [
+     "c4:3",
+     "c8:0"
+    ],
+    "D_admis_SIM_b_c": 105.49990156166501,
+    "types_lus": [
+     "c4:3",
+     "c8:0"
+    ],
+    "D_lu": 105.49990156166501,
+    "eta_admis_D_k2": 0.28012048192771083,
+    "eta_admis_SIM": 0.28012048192771083
+   }
+  },
+  "GC-E1": {
+   "recepteur": "E1",
+   "s_mode_mesuree": 0.9372,
+   "echelle_eq4K_mediane": 0.9372,
+   "cadence_etats_mesuree": 20.017357941081325,
+   "marqueurs_px": 112.5,
+   "predit": {
+    "unique": {
+     "types": [
+      "c2:3",
+      "c2:2",
+      "c4:3",
+      "c8:0"
+     ],
+     "natures": [
+      "même cellule",
+      "même cellule",
+      "même cellule",
+      "même cellule"
+     ],
+     "D_plein_20": 760.12,
+     "D_cadence_mesuree": 760.78
+    },
+    "prudente": {
+     "types": [
+      "c2:2",
+      "c4:3",
+      "c8:0"
+     ],
+     "natures": [
+      "même cellule",
+      "même cellule",
+      "même cellule"
+     ],
+     "D_plein_20": 359.79,
+     "D_cadence_mesuree": 360.1
+    },
+    "sans_egaliseur": {
+     "types": [
+      "c2:2",
+      "c4:3",
+      "c8:0"
+     ],
+     "natures": [
+      "même cellule",
+      "même cellule",
+      "même cellule"
+     ],
+     "D_plein_20": 359.79,
+     "D_cadence_mesuree": 360.1
+    }
+   },
+   "detail": [
+    {
+     "type": "c2:3",
+     "x_px_mode": 1.874,
+     "I": 0.9296,
+     "nature": "même cellule",
+     "R": 0.6667,
+     "admis_predit": true
+    },
+    {
+     "type": "c2:2",
+     "x_px_mode": 1.874,
+     "I": 0.9296,
+     "nature": "même cellule",
+     "R": 0.5714,
+     "admis_predit": true
+    },
+    {
+     "type": "c4:3",
+     "x_px_mode": 3.749,
+     "I": 0.9998,
+     "nature": "même cellule",
+     "R": 0.6667,
+     "admis_predit": true
+    },
+    {
+     "type": "c8:0",
+     "x_px_mode": 7.498,
+     "I": 1.0,
+     "nature": "même cellule",
+     "R": 0.3333,
+     "admis_predit": true
+    }
+   ],
+   "D_etoile": {
+    "net_plein_20": 1601.3,
+    "type": "c2:3",
+    "nature": "même cellule"
+   },
+   "mesure": {
+    "statut": "PASS",
+    "types_admis_D_k2": [
+     "c2:2",
+     "c4:3",
+     "c8:0",
+     "c2:3"
+    ],
+    "D_admis_D_k2": 760.7841415732805,
+    "types_admis_SIM_b_c": [
+     "c2:2",
+     "c4:3",
+     "c8:0",
+     "c2:3"
+    ],
+    "D_admis_SIM_b_c": 760.7841415732805,
+    "types_lus": [
+     "c2:2",
+     "c4:3",
+     "c8:0",
+     "c2:3"
+    ],
+    "D_lu": 760.7841415732805,
+    "eta_admis_D_k2": 0.4746813031161473,
+    "eta_admis_SIM": 0.4746813031161473
+   }
+  },
+  "GC-E3": {
+   "recepteur": "E3",
+   "s_mode_mesuree": 0.4725,
+   "echelle_eq4K_mediane": 0.945,
+   "cadence_etats_mesuree": 19.988354387034786,
+   "marqueurs_px": 56.7,
+   "predit": {
+    "unique": {
+     "types": [
+      "c4:3",
+      "c8:0"
+     ],
+     "natures": [
+      "même cellule",
+      "même cellule"
+     ],
+     "D_plein_20": 105.47,
+     "D_cadence_mesuree": 105.41
+    },
+    "prudente": {
+     "types": [
+      "c4:3",
+      "c8:0"
+     ],
+     "natures": [
+      "même cellule",
+      "même cellule"
+     ],
+     "D_plein_20": 105.47,
+     "D_cadence_mesuree": 105.41
+    },
+    "sans_egaliseur": {
+     "types": [
+      "c4:3",
+      "c8:0"
+     ],
+     "natures": [
+      "même cellule",
+      "même cellule"
+     ],
+     "D_plein_20": 105.47,
+     "D_cadence_mesuree": 105.41
+    }
+   },
+   "detail": [
+    {
+     "type": "c2:3",
+     "x_px_mode": 0.945,
+     "I": 0.6758,
+     "nature": "croisée",
+     "R": 0.6667,
+     "admis_predit": false
+    },
+    {
+     "type": "c2:2",
+     "x_px_mode": 0.945,
+     "I": 0.6758,
+     "nature": "croisée",
+     "R": 0.5714,
+     "admis_predit": false
+    },
+    {
+     "type": "c4:3",
+     "x_px_mode": 1.89,
+     "I": 0.9839,
+     "nature": "même cellule",
+     "R": 0.6667,
+     "admis_predit": true
+    },
+    {
+     "type": "c8:0",
+     "x_px_mode": 3.78,
+     "I": 1.0,
+     "nature": "même cellule",
+     "R": 0.3333,
+     "admis_predit": true
+    }
+   ],
+   "D_etoile": {
+    "net_plein_20": 1193.1,
+    "type": "c2:1",
+    "nature": "croisée"
+   },
+   "mesure": {
+    "statut": "PASS",
+    "types_admis_D_k2": [],
+    "D_admis_D_k2": 0,
+    "types_admis_SIM_b_c": [
+     "c4:3",
+     "c8:0"
+    ],
+    "D_admis_SIM_b_c": 105.40904114080945,
+    "types_lus": [
+     "c4:3",
+     "c8:0"
+    ],
+    "D_lu": 105.40904114080945,
+    "eta_admis_D_k2": 0.0,
+    "eta_admis_SIM": 0.28012048192771083
+   }
+  },
+  "GC-E5p": {
+   "recepteur": "E5'",
+   "s_mode_mesuree": 0.16,
+   "echelle_eq4K_mediane": 0.96,
+   "cadence_etats_mesuree": 19.988355463710924,
+   "marqueurs_px": 19.2,
+   "predit": {
+    "unique": {
+     "types": [
+      "c8:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 11.34,
+     "D_cadence_mesuree": 11.33
+    },
+    "prudente": {
+     "types": [
+      "c8:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 11.34,
+     "D_cadence_mesuree": 11.33
+    },
+    "sans_egaliseur": {
+     "types": [
+      "c8:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 11.34,
+     "D_cadence_mesuree": 11.33
+    }
+   },
+   "detail": [
+    {
+     "type": "c2:3",
+     "x_px_mode": 0.32,
+     "I": 0.0,
+     "nature": "croisée",
+     "R": 0.6667,
+     "admis_predit": false
+    },
+    {
+     "type": "c2:2",
+     "x_px_mode": 0.32,
+     "I": 0.0,
+     "nature": "croisée",
+     "R": 0.5714,
+     "admis_predit": false
+    },
+    {
+     "type": "c4:3",
+     "x_px_mode": 0.64,
+     "I": 0.0,
+     "nature": "croisée",
+     "R": 0.6667,
+     "admis_predit": false
+    },
+    {
+     "type": "c8:0",
+     "x_px_mode": 1.28,
+     "I": 0.5776,
+     "nature": "croisée",
+     "R": 0.3333,
+     "admis_predit": true
+    }
+   ],
+   "D_etoile": {
+    "net_plein_20": 77.1,
+    "type": "c6:0",
+    "nature": "croisée"
+   },
+   "mesure": {
+    "statut": "PASS",
+    "types_admis_D_k2": [],
+    "D_admis_D_k2": 0,
+    "types_admis_SIM_b_c": [],
+    "D_admis_SIM_b_c": 0,
+    "types_lus": [
+     "c8:0"
+    ],
+    "D_lu": 11.33430610953608,
+    "eta_admis_D_k2": 0.0,
+    "eta_admis_SIM": 0.0
+   }
+  },
+  "GC-E5": {
+   "recepteur": "E5",
+   "s_mode_mesuree": 0.1641,
+   "echelle_eq4K_mediane": 0.4923,
+   "cadence_etats_mesuree": 20.00558308816901,
+   "marqueurs_px": 19.7,
+   "predit": {
+    "unique": {
+     "types": [
+      "c8:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 11.34,
+     "D_cadence_mesuree": 11.34
+    },
+    "prudente": {
+     "types": [
+      "c8:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 11.34,
+     "D_cadence_mesuree": 11.34
+    },
+    "sans_egaliseur": {
+     "types": [
+      "c8:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 11.34,
+     "D_cadence_mesuree": 11.34
+    }
+   },
+   "detail": [
+    {
+     "type": "c2:3",
+     "x_px_mode": 0.328,
+     "I": 0.0,
+     "nature": "croisée",
+     "R": 0.6667,
+     "admis_predit": false
+    },
+    {
+     "type": "c2:2",
+     "x_px_mode": 0.328,
+     "I": 0.0,
+     "nature": "croisée",
+     "R": 0.5714,
+     "admis_predit": false
+    },
+    {
+     "type": "c4:3",
+     "x_px_mode": 0.656,
+     "I": 0.0,
+     "nature": "croisée",
+     "R": 0.6667,
+     "admis_predit": false
+    },
+    {
+     "type": "c8:0",
+     "x_px_mode": 1.313,
+     "I": 0.5876,
+     "nature": "croisée",
+     "R": 0.3333,
+     "admis_predit": true
+    }
+   ],
+   "D_etoile": {
+    "net_plein_20": 77.1,
+    "type": "c6:0",
+    "nature": "croisée"
+   },
+   "mesure": {
+    "statut": "INCOMPLETE",
+    "types_admis_D_k2": [],
+    "D_admis_D_k2": 0,
+    "types_admis_SIM_b_c": [],
+    "D_admis_SIM_b_c": 0,
+    "types_lus": [],
+    "D_lu": 0,
+    "eta_admis_D_k2": 0.0,
+    "eta_admis_SIM": 0.0
+   }
+  },
+  "GC-E2": {
+   "recepteur": "E2",
+   "s_mode_mesuree": 0.6286,
+   "echelle_eq4K_mediane": 0.9429,
+   "cadence_etats_mesuree": 20.016464368558225,
+   "marqueurs_px": 75.4,
+   "predit": {
+    "unique": {
+     "types": [
+      "c2:2",
+      "c4:3",
+      "c8:0"
+     ],
+     "natures": [
+      "même cellule",
+      "même cellule",
+      "même cellule"
+     ],
+     "D_plein_20": 359.79,
+     "D_cadence_mesuree": 360.09
+    },
+    "prudente": {
+     "types": [
+      "c2:2",
+      "c4:3",
+      "c8:0"
+     ],
+     "natures": [
+      "même cellule",
+      "même cellule",
+      "même cellule"
+     ],
+     "D_plein_20": 359.79,
+     "D_cadence_mesuree": 360.09
+    },
+    "sans_egaliseur": {
+     "types": [
+      "c4:3",
+      "c8:0"
+     ],
+     "natures": [
+      "même cellule",
+      "même cellule"
+     ],
+     "D_plein_20": 105.47,
+     "D_cadence_mesuree": 105.56
+    }
+   },
+   "detail": [
+    {
+     "type": "c2:3",
+     "x_px_mode": 1.257,
+     "I": 0.8062,
+     "nature": "même cellule",
+     "R": 0.6667,
+     "admis_predit": false
+    },
+    {
+     "type": "c2:2",
+     "x_px_mode": 1.257,
+     "I": 0.8062,
+     "nature": "même cellule",
+     "R": 0.5714,
+     "admis_predit": true
+    },
+    {
+     "type": "c4:3",
+     "x_px_mode": 2.514,
+     "I": 0.9994,
+     "nature": "même cellule",
+     "R": 0.6667,
+     "admis_predit": true
+    },
+    {
+     "type": "c8:0",
+     "x_px_mode": 5.029,
+     "I": 1.0,
+     "nature": "même cellule",
+     "R": 0.3333,
+     "admis_predit": true
+    }
+   ],
+   "D_etoile": {
+    "net_plein_20": 1356.4,
+    "type": "c2:2",
+    "nature": "même cellule"
+   },
+   "mesure": {
+    "statut": "PASS",
+    "types_admis_D_k2": [
+     "c2:2",
+     "c4:3",
+     "c8:0",
+     "c2:3"
+    ],
+    "D_admis_D_k2": 760.75018025796,
+    "types_admis_SIM_b_c": [
+     "c2:2",
+     "c4:3",
+     "c8:0",
+     "c2:3"
+    ],
+    "D_admis_SIM_b_c": 760.75018025796,
+    "types_lus": [
+     "c2:2",
+     "c4:3",
+     "c8:0",
+     "c2:3"
+    ],
+    "D_lu": 760.75018025796,
+    "eta_admis_D_k2": 0.47468130311614726,
+    "eta_admis_SIM": 0.47468130311614726
+   }
+  },
+  "GA-E1": {
+   "recepteur": "E1",
+   "s_mode_mesuree": 0.9565,
+   "echelle_eq4K_mediane": 0.9565,
+   "cadence_etats_mesuree": 19.948741025539608,
+   "marqueurs_px": 114.8,
+   "predit": {
+    "unique": {
+     "types": [
+      "c2:3",
+      "c2:0"
+     ],
+     "natures": [
+      "même cellule",
+      "même cellule"
+     ],
+     "D_plein_20": 1295.13,
+     "D_cadence_mesuree": 1291.81
+    },
+    "prudente": {
+     "types": [
+      "c2:0"
+     ],
+     "natures": [
+      "même cellule"
+     ],
+     "D_plein_20": 294.3,
+     "D_cadence_mesuree": 293.54
+    },
+    "sans_egaliseur": {
+     "types": [
+      "c2:0"
+     ],
+     "natures": [
+      "même cellule"
+     ],
+     "D_plein_20": 294.3,
+     "D_cadence_mesuree": 293.54
+    }
+   },
+   "detail": [
+    {
+     "type": "c2:3",
+     "x_px_mode": 1.913,
+     "I": 0.9373,
+     "nature": "même cellule",
+     "R": 0.6667,
+     "admis_predit": true
+    },
+    {
+     "type": "c2:0",
+     "x_px_mode": 1.913,
+     "I": 0.9373,
+     "nature": "même cellule",
+     "R": 0.3333,
+     "admis_predit": true
+    }
+   ],
+   "D_etoile": {
+    "net_plein_20": 1601.3,
+    "type": "c2:3",
+    "nature": "même cellule"
+   },
+   "mesure": {
+    "statut": "PASS",
+    "types_admis_D_k2": [
+     "c2:0",
+     "c2:3"
+    ],
+    "D_admis_D_k2": 1291.8124617422668,
+    "types_admis_SIM_b_c": [
+     "c2:0",
+     "c2:3"
+    ],
+    "D_admis_SIM_b_c": 1291.8124617422668,
+    "types_lus": [
+     "c2:0",
+     "c2:3"
+    ],
+    "D_lu": 1291.8124617422668,
+    "eta_admis_D_k2": 0.8087818696883853,
+    "eta_admis_SIM": 0.8087818696883853
+   }
+  },
+  "GA-E3": {
+   "recepteur": "E3",
+   "s_mode_mesuree": 0.4852,
+   "echelle_eq4K_mediane": 0.9704,
+   "cadence_etats_mesuree": 19.9875030102866,
+   "marqueurs_px": 58.2,
+   "predit": {
+    "unique": {
+     "types": [
+      "c2:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 294.3,
+     "D_cadence_mesuree": 294.11
+    },
+    "prudente": {
+     "types": [],
+     "natures": [],
+     "D_plein_20": 0.0,
+     "D_cadence_mesuree": 0.0
+    },
+    "sans_egaliseur": {
+     "types": [
+      "c2:0"
+     ],
+     "natures": [
+      "croisée"
+     ],
+     "D_plein_20": 294.3,
+     "D_cadence_mesuree": 294.11
+    }
+   },
+   "detail": [
+    {
+     "type": "c2:3",
+     "x_px_mode": 0.97,
+     "I": 0.7191,
+     "nature": "croisée",
+     "R": 0.6667,
+     "admis_predit": false
+    },
+    {
+     "type": "c2:0",
+     "x_px_mode": 0.97,
+     "I": 0.7191,
+     "nature": "croisée",
+     "R": 0.3333,
+     "admis_predit": true
+    }
+   ],
+   "D_etoile": {
+    "net_plein_20": 1356.4,
+    "type": "c2:2",
+    "nature": "croisée"
+   },
+   "mesure": {
+    "statut": "PASS",
+    "types_admis_D_k2": [],
+    "D_admis_D_k2": 0,
+    "types_admis_SIM_b_c": [
+     "c2:0"
+    ],
+    "D_admis_SIM_b_c": 294.1126998356268,
+    "types_lus": [
+     "c2:0"
+    ],
+    "D_lu": 294.1126998356268,
+    "eta_admis_D_k2": 0.0,
+    "eta_admis_SIM": 0.375
+   }
+  }
+ }
+}

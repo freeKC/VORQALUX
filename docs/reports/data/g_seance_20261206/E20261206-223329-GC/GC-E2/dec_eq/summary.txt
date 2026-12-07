@@ -1,0 +1,28 @@
+fast-decode : PASS — fichier reconstruit, SHA-256 identique
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8)
+jeu : <séance>/GC-E2/capture/s1_GC-E2_225942 (2560 × 1440, frame_count 602) ; lignes 602, illisibles 0, hors plage 0, images décodées 602, dropped_before cumulé 0
+images : 602 verrouillées, 602 avec bandeau lu (402 avec les deux), 200 bandeaux refusés, 602 avec observations ; époques 1, états abandonnés 0
+format : 3200 × 2000, M = 20, c = 4 px, code 3 ; étiquette aa4f48cb76caa397 ; - symboles de données par état
+états : 402 décodés (0 en mode mire), compteurs 337270464 → 337270865, 0 jamais décodés dans l'intervalle, 1.50 images par état
+blocs : 12249 décodés / 12249 affichés dans les états décodés (pertes 0.0000 %) ; avec les états jamais décodés : pertes 0.0000 %
+  code 0 : 125 états, 375 / 375 blocs, non convergés 0, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 0.17 (max 1)
+  code 2 : 76 états, 4560 / 4560 blocs, non convergés 0, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 2.60 (max 6)
+  code 3 : 201 états, 7314 / 7314 blocs, non convergés 0, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 2.50 (max 6)
+types (session mêlée, période 16) : rangées sans type 0, contestées 0, bandeaux contraires à T 0, septième type refusé 0, observations d'un autre type refusées 0, états clos sans géométrie 0
+  type c2:2 (3 / 16 résidus, 60 blocs × 299 symboles de données par état) : 76 états affichés, 76 observés, 76 décodés, 0 sautés, 0 exclus ; 4560 / 4560 blocs (pertes 0.0000 %) ; 897 symboles livrés ; NET D5 254.5 Kio/s, livré 354.1 Kio/s ; vus sur 4 marqueurs : 76 états, 4560 blocs, 0 perdus
+  type c4:3 (4 / 16 résidus, 14 blocs × 83 symboles de données par état) : 101 états affichés, 101 observés, 101 décodés, 0 sautés, 0 exclus ; 1414 / 1414 blocs (pertes 0.0000 %) ; 249 symboles livrés ; NET D5 94.2 Kio/s, livré 98.3 Kio/s ; vus sur 4 marqueurs : 101 états, 1414 blocs, 0 perdus
+  type c8:0 (5 / 16 résidus, 3 blocs × 8 symboles de données par état) : 125 états affichés, 125 observés, 125 décodés, 0 sautés, 0 exclus ; 375 / 375 blocs (pertes 0.0000 %) ; 24 symboles livrés ; NET D5 11.4 Kio/s, livré 9.5 Kio/s ; vus sur 4 marqueurs : 125 états, 375 blocs, 0 perdus
+  type c2:3 (4 / 16 résidus, 59 blocs × 353 symboles de données par état) : 100 états affichés, 100 observés, 100 décodés, 0 sautés, 0 exclus ; 5900 / 5900 blocs (pertes 0.0000 %) ; 1059 symboles livrés ; NET D5 400.7 Kio/s, livré 418.0 Kio/s ; vus sur 4 marqueurs : 100 états, 5900 blocs, 0 perdus
+ingestion : 408 blocs, 12 manifestes (0 refusés), 2229 symboles (1930 stockés, 299 tampon, 0 doublons, 0 chunk déjà vérifié), refus 0 ; autres manifestes 0
+session retenue par : --expect-sha256 ; horodatages remplacés 0, images sautées (luma_offset aberrant) 0
+fichier : 524288 octets, 2 / 2 chunks vérifiés
+temps capteur : première image utile → complet 0.633 s ; première image → complet 0.633 s
+débit UTILE de fichier : 808.4 Kio/s (depuis la première image : 808.4) ; symboles neufs en régime établi 851.5 Kio/s
+cadence mesurée 20.016 états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) 760.8 Kio/s ; brut 838.5 Kio/s
+fichier reconstruit : rx/GC-E2/dec_eq\store\sessions\aa4f48cb76caa397b880e07493beddfc7dffb7c1db8ad42e26d0b97c25f0fbc0\final\gC_512k.bin
+SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; manifeste f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; attendu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; concordance manifeste OUI ; attendu OUI
+calcul (ce PC, 32 fils, durées murales, machine éventuellement chargée) : front 13.5 ms/image (p95 18.9, max 37.3) ; push 20.6 ms/image ; LDPC 2.6 ms/état (p95 5.4) soit 384.8 états/s ; étalonnage+π⁻¹ 5.5 ms/état ; ingestion 0.11 ms/état ; lecture 0.5 ms/image ; 47.01 images/s ; 12.8 s
+  front par étape (moyennes, ms) : marqueurs 7.30, bandeaux 0.07, règles 2.32, recalage 1.34, échantillonnage 1.21, égalisation 1.23
+mémoire : pic résident du processus 93.1 Mio ; pic estimé par vq-rx 0.5 Mio
+pièces : rx/GC-E2/dec_eq\rapport

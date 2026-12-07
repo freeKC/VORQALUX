@@ -1,0 +1,14 @@
+Profil rapide FF1 — écran 0 : \\.\DISPLAY1 — 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 %, principal (120,000 Hz, tenue 6, 20,000 états/s nominaux) ; arrêt : Échap ou fermeture de la fenêtre :
+  fichier "gC_512k.bin", 512,00 Kio (524288 octets), SHA-256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0, C=2 K=1025, étiquette aa4f48cb76caa397
+  trame 3200×2000, M = 20, c = 2, code 3 (m = 6), 59 blocs par état, 353 symboles de données par état
+  programme c2:3x4,c2:2x3,c4:3x4,c8:0x5 (période 16, drapeaux 0x02) : 0 = c2:3 ×4 (m = 6, 59 blocs, 353 symboles) ; 1 = c2:2 ×3 (m = 5, 60 blocs, 299 symboles) ; 2 = c4:3 ×4 (m = 6, 14 blocs, 83 symboles) ; 3 = c8:0 ×5 (m = 3, 3 blocs, 8 symboles)
+  carrousel : ε 10,0 %, ρ 0,0 %, W = 128 (1 fenêtre(s)), quota 1130 symboles par chunk et par passage (189 blocs), carrousel continu (défaut) ; compteur initial 337238869, rendu sur 8 fil(s)
+  états : 45581 présentés (45580 complets, 54 prolongés, 9 prolongés incertains, 1 coupés par l'arrêt), 273485 présentations (0 faute d'état prêt), 64 rafraîchissements manqués estimés
+  préparation d'un état, ms (machine chargée) : p50 3,1 p90 4,3 p99 5,4 max 8,9 (n = 45581) ; dont symboles et charges p50 0,1 p90 0,5 p99 0,6 max 2,3 (n = 45581) ; rendu p50 3,0 p90 3,9 p99 4,9 max 6,6 (n = 45581)
+  écriture dans la texture, ms : p50 1,8 p90 2,0 p99 2,3 max 6,1 (n = 45581)
+  cadence : 19,995 états/s mesurés sur 2279,57 s ; part d'états prolongés 0,12 % (critère ADR ≤ 2 %) ; échecs d'acquisition 0
+  rendu : Intel(R) UHD Graphics (GPU qui pilote la sortie), surface (3200, 2000) Bgra8Unorm Srgb, HDR inactif
+  priorités : présentation la plus haute, pré-calcul au-dessus de la normale ; temps CPU 686,06 s
+  ! tenue 6 EXPÉRIMENTALE (20 états/s à 120 Hz) : 160 états rejoués seulement, à rejouer sur ≥ 500 états avant adoption
+  ! Réglage VRR de Windows non défini : fréquence variable non vérifiée.
+  journal <séance>/emissions/E20261206-223329-GC/txlog.jsonl (vorqalux-ff1-txlog-1) : 45584 lignes, 27264543 o, 0 perdues, 0 non écrites faute de place

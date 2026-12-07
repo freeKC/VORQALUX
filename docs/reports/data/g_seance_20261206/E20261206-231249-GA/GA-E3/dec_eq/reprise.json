@@ -1,0 +1,11 @@
+{
+  "captures": [
+    {
+      "capture": "<séance>/GA-E3/capture/s1_GA-E3_231821",
+      "complete": true,
+      "file": "sha256:fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287",
+      "seconds": 33.733596289000005
+    }
+  ],
+  "format": "vorqalux-fastdecode-reprise-1"
+}

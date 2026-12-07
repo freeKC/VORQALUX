@@ -1,0 +1,9 @@
+prise,recepteur,s_mode_mesuree,echelle_eq4K_mediane,cadence_etats_mesuree,types_predits,natures,D_predit_kio_s,types_predits_prudente,types_predits_sans_egaliseur,types_admis_D_k2_MESURE,D_admis_D_k2_kio_s,jugement_D_k2,types_admis_b_c_seules,D_b_c_kio_s,jugement_b_c_seules,D_etoile_kio_s_CALCUL,D_etoile_type,D_etoile_nature
+GC-E4,E4,0.3145,0.9435,20.006,c8:0,croisée,11.34,c8:0,c8:0,c4:3 c8:0,105.5,dépassée,c4:3 c8:0,105.5,dépassée,349.3,c3:0,croisée
+GC-E1,E1,0.9372,0.9372,20.017,c2:3 c2:2 c4:3 c8:0,même cellule même cellule même cellule même cellule,760.78,c2:2 c4:3 c8:0,c2:2 c4:3 c8:0,c2:2 c2:3 c4:3 c8:0,760.78,tenue,c2:2 c2:3 c4:3 c8:0,760.78,tenue,1601.3,c2:3,même cellule
+GC-E3,E3,0.4725,0.945,19.988,c4:3 c8:0,même cellule même cellule,105.41,c4:3 c8:0,c4:3 c8:0,aucun,0,démentie,c4:3 c8:0,105.41,tenue,1193.1,c2:1,croisée
+GC-E5p,E5',0.16,0.96,19.988,c8:0,croisée,11.33,c8:0,c8:0,aucun,0,démentie,aucun,0,démentie,77.1,c6:0,croisée
+GC-E5,E5,0.1641,0.4923,20.006,c8:0,croisée,11.34,c8:0,c8:0,aucun,0,démentie,aucun,0,démentie,77.1,c6:0,croisée
+GC-E2,E2,0.6286,0.9429,20.016,c2:2 c4:3 c8:0,même cellule même cellule même cellule,360.09,c2:2 c4:3 c8:0,c4:3 c8:0,c2:2 c2:3 c4:3 c8:0,760.75,dépassée,c2:2 c2:3 c4:3 c8:0,760.75,dépassée,1356.4,c2:2,même cellule
+GA-E1,E1,0.9565,0.9565,19.949,c2:3 c2:0,même cellule même cellule,1291.81,c2:0,c2:0,c2:0 c2:3,1291.81,tenue,c2:0 c2:3,1291.81,tenue,1601.3,c2:3,même cellule
+GA-E3,E3,0.4852,0.9704,19.988,c2:0,croisée,294.11,aucun,c2:0,aucun,0,démentie,c2:0,294.11,tenue,1356.4,c2:2,croisée

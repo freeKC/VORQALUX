@@ -1,0 +1,62 @@
+{
+ "format": "vqlab-g-prise-1",
+ "emission_id": "E20261206-223329-GC",
+ "avant": {
+  "format": "vqlab-g-prise-1",
+  "id": "E20261206-223329-GC",
+  "pid": 67172,
+  "process_creation": 134410664120197265,
+  "start_sha256": "5a20fbf12fcb477f8212662e5d4264bcf11f803a882268cbdfb907d991fa0e40",
+  "txlog": "<séance>/emissions/E20261206-223329-GC/txlog.jsonl",
+  "journal_octets": 18798275,
+  "journal_dernier_seq": 31456,
+  "unix": 1796594388.73,
+  "program": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+  "hold": 6,
+  "module": 20,
+  "display": 0,
+  "file": {
+   "path": "<séance>/gC_512k.bin",
+   "name": "gC_512k.bin",
+   "size": 524288,
+   "sha256": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0"
+  },
+  "tx": {
+   "binary": "<séance>/bin/vorqalux-tx.exe",
+   "sha256": "8b5e8010f1a72bab5314ead97405127719f17aacbbaee6169ad35b8e735a9346",
+   "version": "vorqalux-tx 0.2.1"
+  },
+  "first_present_unix_ms": 1796592812690,
+  "initial_counter": 337238869,
+  "tag": "aa4f48cb76caa397"
+ },
+ "apres": {
+  "unix": 1796594417.639,
+  "processus_vivant": true,
+  "emission_courante": "E20261206-223329-GC",
+  "start_sha256": "5a20fbf12fcb477f8212662e5d4264bcf11f803a882268cbdfb907d991fa0e40",
+  "journal_octets": 19125577,
+  "journal_dernier_seq": 32001,
+  "ligne_end": false
+ },
+ "identite": "même émission, émetteur vivant avant et après la prise",
+ "identite_ok": true,
+ "couverture": {
+  "etat": "journal complet pour la prise",
+  "complet": true,
+  "attente_s": 1.8,
+  "journal": "<séance>/emissions/E20261206-223329-GC/txlog.jsonl",
+  "journal_octets": 19190904,
+  "octets_portion": [
+   18845136,
+   19157441
+  ],
+  "seq": [
+   31535,
+   32055
+  ],
+  "etats": 521,
+  "extrait": "tx_log.jsonl (start, first_present, états de la prise ± 3 s)",
+  "date": "2026-12-06T23:00:19"
+ }
+}

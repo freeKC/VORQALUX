@@ -1,0 +1,10 @@
+rx/GA-E1/dec_eq : code 0 (0 PASS, 2 INCOMPLETE, 3 FAIL, 4 REFUSED, 5 NOTHING_RECEIVED)
+rx/GA-E1/dec : code 0 (0 PASS, 2 INCOMPLETE, 3 FAIL, 4 REFUSED, 5 NOTHING_RECEIVED)
+rx/GA-E1/ff1run_eq : code 0 (0 cohérent)
+rx/GA-E1/ff1run : code 0 (0 cohérent)
+rx/GA-E3/dec_eq : code 0 (0 PASS, 2 INCOMPLETE, 3 FAIL, 4 REFUSED, 5 NOTHING_RECEIVED)
+rx/GA-E3/dec : code 0 (0 PASS, 2 INCOMPLETE, 3 FAIL, 4 REFUSED, 5 NOTHING_RECEIVED)
+rx/GA-E3/dec_xd : code 0 (0 PASS, 2 INCOMPLETE, 3 FAIL, 4 REFUSED, 5 NOTHING_RECEIVED)
+rx/GA-E3/ff1run_eq : code 4 (0 cohérent)
+rx/GA-E3/ff1run : code 0 (0 cohérent)
+decoder.sh : fini ; bilan : python -I -X utf8 <séance>/gel-ec2a81c/bilan/ff1h_croise_bilan.py --work <séance>/analyse/E20261206-231249-GA

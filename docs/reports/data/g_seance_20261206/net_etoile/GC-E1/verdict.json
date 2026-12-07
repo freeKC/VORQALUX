@@ -1,0 +1,77 @@
+{
+  "agreement": {
+    "calib_diff": 0,
+    "coset_block_diff": 0,
+    "product_wrong_payload": 0,
+    "real_block_diff": 0,
+    "states": 382,
+    "states_disagree": 0
+  },
+  "ber_hard": 0.05478519254135249,
+  "ber_incoherent_states": null,
+  "ber_pilots": 0.053129405555311204,
+  "ber_pilots_incoherent_states": null,
+  "counts_mismatch": 0,
+  "displayed_code": 3,
+  "displayed_ones_fraction": 0.5000207986146458,
+  "early_stop": false,
+  "exit_code": 0,
+  "fast_decode": null,
+  "frames": 572,
+  "frames_banner": 572,
+  "frames_locked": 572,
+  "frames_without_banner_with_obs": 0,
+  "incoherent_counters": [],
+  "journal_counters_range": "337238869 à 337246881 (rangs 0 à 8012, compteur initial de la ligne start)",
+  "label": "ff1h-p4-t6",
+  "mi_obs_bits": 0.8142496764632742,
+  "mi_state_bits": 0.8053232365303624,
+  "obs_closer_to_neighbour": 0,
+  "obs_doubtful_identity": 0,
+  "obs_total": 572,
+  "outside_counters_range": "-",
+  "program": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+  "sha_checked": 0,
+  "sha_mismatch": 0,
+  "states_evaluated": 382,
+  "states_foreign": 0,
+  "states_incoherent": 0,
+  "states_outside": 0,
+  "states_product": 382,
+  "states_type_mismatch": 0,
+  "types": [
+    {
+      "blocks": 5664,
+      "coset_ok": 5605,
+      "gmi_bits": 0.7922239445282153,
+      "product_decoded": 5605,
+      "states": 96,
+      "type": "c2:3"
+    },
+    {
+      "blocks": 4260,
+      "coset_ok": 4260,
+      "gmi_bits": 0.7910607792847996,
+      "product_decoded": 4260,
+      "states": 71,
+      "type": "c2:2"
+    },
+    {
+      "blocks": 1330,
+      "coset_ok": 1330,
+      "gmi_bits": 0.9985577301670098,
+      "product_decoded": 1330,
+      "states": 95,
+      "type": "c4:3"
+    },
+    {
+      "blocks": 360,
+      "coset_ok": 360,
+      "gmi_bits": 0.9990653582405552,
+      "product_decoded": 360,
+      "states": 120,
+      "type": "c8:0"
+    }
+  ],
+  "verdict": "RÉFÉRENCE COHÉRENTE"
+}

@@ -1,0 +1,3 @@
+cond,label,code_id,code,states,blocks_evaluated,blocks_ok,wrong_payload,not_converged,crc_mismatch,erased,mean_iterations,total_ms,decode_ms,chain,type
+3,ff1h-p2-t6,0,"LDPC(18720,6240)",261,15138,15138,0,0,0,0,2.44,6006.3,6006.3,reelle,c2:0
+3,ff1h-p2-t6,3,"LDPC(18576,12384)",261,15399,15033,0,366,0,0,6.87,7656.7,7656.7,coset,c2:3

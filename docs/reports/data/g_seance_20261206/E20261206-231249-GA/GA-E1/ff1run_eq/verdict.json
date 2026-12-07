@@ -1,0 +1,83 @@
+{
+  "agreement": {
+    "calib_diff": 0,
+    "coset_block_diff": 0,
+    "product_wrong_payload": 0,
+    "real_block_diff": 0,
+    "states": 261,
+    "states_disagree": 0
+  },
+  "ber_hard": 0.02275778834011157,
+  "ber_incoherent_states": null,
+  "ber_pilots": 0.021981674692348848,
+  "ber_pilots_incoherent_states": null,
+  "counts_mismatch": 0,
+  "displayed_code": 3,
+  "displayed_ones_fraction": 0.4999936403680246,
+  "early_stop": false,
+  "egaliseur": "oui",
+  "exit_code": 0,
+  "fast_decode": {
+    "compared": 261,
+    "fast_decode_states": 261,
+    "identical": 261,
+    "neighbor_eq": true,
+    "rapport": "rx/GA-E1/dec_eq/rapport"
+  },
+  "frames": 392,
+  "frames_banner": 391,
+  "frames_locked": 392,
+  "frames_without_banner_with_obs": 0,
+  "incoherent_counters": [],
+  "journal_counters_range": "3909466376 à 3909471303 (rangs 0 à 4927, compteur initial de la ligne start)",
+  "label": "ff1h-p2-t6",
+  "mi_obs_bits": 0.7964283131074849,
+  "mi_state_bits": 0.9258788525565145,
+  "neighbor_eq": {
+    "apply_f32": false,
+    "config": "vorqalux fast-decode --neighbor-eq (NeighborEqConfig::default)",
+    "identity_zone_states": 0,
+    "learn_every": 1,
+    "states_discarded_from_window": 0,
+    "states_equalized": 261,
+    "window": 8,
+    "zone_states": 10440,
+    "zones": "8x5"
+  },
+  "obs_closer_to_neighbour": 0,
+  "obs_doubtful_identity": 0,
+  "obs_total": 377,
+  "outside_counters_range": "-",
+  "program": "c2:3x10,c2:0x6",
+  "sha_checked": 0,
+  "sha_mismatch": 0,
+  "states_evaluated": 261,
+  "states_foreign": 0,
+  "states_incoherent": 0,
+  "states_outside": 0,
+  "states_product": 261,
+  "states_type_mismatch": 0,
+  "types": [
+    {
+      "blocks": 9617,
+      "coset_ok": 9617,
+      "gmi_bits": 0.9298179792833013,
+      "gmi_cellules_codees_bits": 0.9298141054277854,
+      "gmi_sans_egaliseur_bits": 0.8126858074574186,
+      "product_decoded": 9617,
+      "states": 163,
+      "type": "c2:3"
+    },
+    {
+      "blocks": 5684,
+      "coset_ok": 5684,
+      "gmi_bits": 0.9268018138227011,
+      "gmi_cellules_codees_bits": 0.9267783703945636,
+      "gmi_sans_egaliseur_bits": 0.8114168557649718,
+      "product_decoded": 5684,
+      "states": 98,
+      "type": "c2:0"
+    }
+  ],
+  "verdict": "RÉFÉRENCE COHÉRENTE"
+}

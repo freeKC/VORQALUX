@@ -1,0 +1,50 @@
+images 100 ; états évalués 65 ; incohérents 0 ; 46 s
+images 200 ; états évalués 132 ; incohérents 0 ; 55 s
+images 300 ; états évalués 199 ; incohérents 0 ; 64 s
+images 400 ; états évalués 265 ; incohérents 0 ; 73 s
+images 500 ; états évalués 332 ; incohérents 0 ; 82 s
+images 600 ; états évalués 399 ; incohérents 0 ; 91 s
+images 700 ; états évalués 465 ; incohérents 0 ; 100 s
+images 800 ; états évalués 532 ; incohérents 0 ; 109 s
+images 900 ; états évalués 599 ; incohérents 0 ; 118 s
+images 1000 ; états évalués 665 ; incohérents 0 ; 127 s
+images 1100 ; états évalués 732 ; incohérents 0 ; 138 s
+images 1200 ; états évalués 799 ; incohérents 0 ; 149 s
+images 1300 ; états évalués 865 ; incohérents 0 ; 161 s
+images 1400 ; états évalués 932 ; incohérents 0 ; 171 s
+images 1500 ; états évalués 999 ; incohérents 0 ; 182 s
+images 1600 ; états évalués 1065 ; incohérents 0 ; 193 s
+images 1700 ; états évalués 1132 ; incohérents 0 ; 204 s
+# ff1-labreplay ff1-run : diagnostic référencé d'une rafale FF1 (REJEU hors ligne en coset
+# référencé, même statut que les rejeux du labo : pas un transfert)
+émission régénérée : fichier "gC_512k.bin", 524288 octets, SHA-256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0, manifeste aa4f48cb76caa397b880e07493beddfc7dffb7c1db8ad42e26d0b97c25f0fbc0, étiquette aa4f48cb76caa397, 2 chunks, W = 128 ; format 3200×2000 M = 20 c = 2 code 3 ; tenue 6 à 119.99988141542548 Hz ; ε = 0.1 ; ρ = 0 ; compteur initial 337238869 ; carrousel continu ; 59 blocs et 353 symboles de données par état
+session à types mêlés : programme c2:3x4,c2:2x3,c4:3x4,c8:0x5 (période 16, drapeaux 0x02) ; types : c2:3 (59 blocs, 353 symboles), c2:2 (60 blocs, 299 symboles), c4:3 (14 blocs, 83 symboles), c8:0 (3 blocs, 8 symboles)
+journal : nature "écran", 1248 lignes state, ligne end absente, 0 lignes illisibles
+identité de l'émission conforme au journal (SHA-256, nom, manifeste, étiquette, chunks, blocs)
+codes rejoués : cellule 2 px : 2=LDPC(18088,10336), 3=LDPC(18576,12384) ; cellule 4 px : 3=LDPC(18576,12384) ; cellule 8 px : 0=LDPC(18720,6240) ; étalonnages : a-hist64x2-w8 ; chaîne BlockCodec réelle, code affiché seulement (--chain-coset pour les autres) ; zones 8×5
+capture : 1742 images lues (plage toutes), verrouillées 1742, avec au moins un bandeau lu 1742 (100.00 %), verrouillées sans bandeau 0, images sans bandeau mais avec observation (identité prédite par le front) 0
+états décodés par le produit : 1162 ; d'une autre session (non évalués) 0 ; hors de l'émission régénérée 0 ; évalués 1162 ; incohérents (données ≠ référence, pilotes lus) 0
+états décodés par le produit sous un autre type que celui de la référence (non évalués) : 0
+référence : 5686 états régénérés en 46.8 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 14803746 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 1162 (écarts 0)
+canal (états cohérents) : erreur dure 2.5655e-1 (169580836 / 661013423 cellules, moyenne des observations), pilotes 2.5039e-1 (2629943 / 10503577) ; information mutuelle Miller-Madow (labo, 2 × 64 cases sur [−0,5 ; 1,5]) 0.2165 bit/cellule sur la moyenne, 0.2269 sur les observations isolées ; observations 1650 dont 0 plus proches d'un état voisin (oracle d'identité par la vérité) et 64 d'identité douteuse (> 30 % d'erreur dure sans voisin c ± 1 plus proche : état plus éloigné, image à cheval ou canal très mauvais)
+bits affichés (cellules de données, états cohérents) : 0.49997 de 1 sur 665294850 (brouillage et bourrage pseudo-aléatoires : équilibre attendu à 0,5)
+carte de l'erreur dure par zone (‰, ligne = zone verticale) :
+   261.880 255.040 251.158 246.843 244.175 245.803 248.519 250.444
+   263.437 258.224 248.461 244.912 244.302 244.350 251.032 250.168
+   267.072 263.895 250.240 245.535 244.283 245.434 254.177 252.068
+   273.519 267.602 256.825 248.580 246.017 249.724 258.897 252.759
+   284.806 278.042 276.581 270.507 266.171 268.983 264.819 267.127
+produit contre rejeu (code affiché de chaque état, états comparés 1162) : états en désaccord 0 ; blocs différents rejeu réel / produit 0 ; rejeu coset / produit 0 ; étalonnages différents 0 ; charges décodées par le produit différentes de celles de l'émetteur 0
+  type c2:3   états évalués    290 blocs    17110 décodés par le produit        0 (100.000 % perdus) ; rejeu réel 0 ; coset 0 ; GMI 0.1713
+  type c2:2   états évalués    218 blocs    13080 décodés par le produit        0 (100.000 % perdus) ; rejeu réel 0 ; coset 0 ; GMI 0.1738
+  type c4:3   états évalués    291 blocs     4074 décodés par le produit     4074 (0.000 % perdus) ; rejeu réel 4074 ; coset 4074 ; GMI 0.8342
+  type c8:0   états évalués    363 blocs     1089 décodés par le produit     1089 (0.000 % perdus) ; rejeu réel 1089 ; coset 1089 ; GMI 0.9988
+rejeu en coset (états cohérents 1162, durée au format 58.100 s, au journal 58.117 s) :
+  c2  a-hist64x2-w8  LDPC(18088,10336)  id 2 blocs   30480 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.1724
+  c2  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs   29972 corrects       0 perdus 100.00000 % mots faux 0 GMI 0.1724
+  c4  a-hist64x2-w8  LDPC(18576,12384)  id 3 blocs    4074 corrects    4074 perdus   0.00000 % mots faux 0 GMI 0.8342
+  c8  a-hist64x2-w8  LDPC(18720,6240)   id 0 blocs    1089 corrects    1089 perdus   0.00000 % mots faux 0 GMI 0.9988
+net_rates.py : états affichés (étendue des compteurs évalués) 1162, durée 58.117 s (journal)
+coûts : front du produit 55.3 s (32 ms par image) ; régénération 46.8 s ; évaluation 106.1 s
+VERDICT : RÉFÉRENCE COHÉRENTE (code de retour 0)
+durée totale 209.1 s ; fils rayon 32

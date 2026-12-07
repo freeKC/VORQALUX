@@ -1,0 +1,61 @@
+== GC-E3 : OK (mesure physique) ==
+  capture = 1920×1080
+  frame_count = 1742
+  chroma = False
+  brut = local
+  volume_gib = 3.364
+  volume_prevu_gib = 3.36
+  sensor_fps = 30.0
+  exposure_ns_median = 8000000
+  iso_median = 110
+  iso_requested = 110
+  rolling_shutter_skew_ms_median = 6.541
+  focus_distance_median_dpt = 3.219
+  focus_distance_range_dpt = [3.219115, 3.219115]
+  focus_mode = auto-locked
+  pool_drops = 0
+  dropped_total = 0
+  thermal_end = LIGHT
+  finish_reason = nombre d'images atteint
+  pull_mib_s = 15.3
+  hdr_actif = non
+  emetteur_avance_s = 3.028
+  emetteur_marge_fin_s = 3.047
+  emetteur_cadence_etats_rafale = 19.994
+  emetteur_etats_prolonges_rafale = 1 / 1162
+  emission = E20261206-223329-GC
+  ff1h_programme = c2:3x4,c2:2x3,c4:3x4,c8:0x5
+  distance_cm = 32.0
+  distance_classe = de près
+  emission_couverture = journal complet pour la prise
+  emission_etats_extraits = 1282
+  ae_range = [30,30]
+  cadence_etats_mesuree = 19.994
+  nature_emission = FF1, émetteur du produit (vorqalux-tx send --profile fast)
+  ff1_fichier = gC_512k.bin
+  ff1_sha256 = f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0
+  ff1_octets = 524288
+  ff1_code = None
+  ff1_tenue = 6
+  ff1_codes_experimentaux = None
+  decodage = non fait (facultatif : lab-run.sh --finish <étape> --ff1-decode)
+  [OK] taille de capture : 1920×1080 (demandée 1920x1080)
+  [OK] nombre d'images : 1742 enregistrées / 1742 prévues
+  [OK] volume luma.raw : 3612211200 octets = 1920×1080×1742 : conforme
+  [OK] images perdues : 0 (0.00 %) d'après dropped_before
+  [OK] cadence capteur : 30.000 i/s (visée 30.000)
+  [OK] pose effective : médiane 8.000 ms (demandée 8.000 ms)
+  [OK] mise au point stable : 3.219 à 3.219 dioptries
+  [OK] bilan de l'application : ok=True error=None
+  [OK] rapatriement : 3612630341 octets en 224.902 s (15.3 Mio/s, cat) ; SHA-256 vérifié
+  [OK] état HDR de l'écran : HDR inactif (displays.json, écran 0) ; exigé inactif
+  [OK] émetteur pendant la rafale : COUVERT : avance 3.028 s, marge de fin 3.047 s, trou max 16.8 ms, incertitude 93.0 ms — extrait du journal d'une émission continue (E20261206-223329-GC)
+  [OK] émission continue (avant et après la prise) : E20261206-223329-GC : même émission, émetteur vivant avant et après la prise
+  [OK] programme de l'émission = plan : émission c2:3x4,c2:2x3,c4:3x4,c8:0x5, tenue 6, gC_512k.bin ; plan ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin
+  [OK] plage AE (30, 30) : stats.json → resolved.ae_range = [30,30]
+  [OK] cadence d'états de l'émetteur = registre : 19.994 états/s mesurés pour 20.000 nominaux (± 5 %)
+  [OK] cadence de capture ≥ cadence d'états : 30.000 i/s pour 20.000 états/s
+  [OK] distance de la prise consignée : 32.0 cm (de près)
+  [OK] fichier émis consigné : gC_512k.bin : 524288 octets, SHA-256 f6b642dee9eacee2… (run.json → ff1)
+  [OK] horodatages capteur : 1742 horodatages, 0 non croissant(s), 0 absent(s)
+  [OK] analyse lab-frame : sans objet : prise FF1-H (décodage par vorqalux fast-decode, decode.json)

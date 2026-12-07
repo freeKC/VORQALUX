@@ -1,0 +1,33 @@
+[fast-decode] image 99 (t = 3.30 s) : 100 verrouillées, 65 états décodés, 805 / 2008 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 199 (t = 6.63 s) : 200 verrouillées, 132 états décodés, 1543 / 4032 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 299 (t = 9.97 s) : 300 verrouillées, 199 états décodés, 2173 / 6057 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 399 (t = 13.30 s) : 400 verrouillées, 265 états décodés, 2782 / 8078 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 499 (t = 16.63 s) : 500 verrouillées, 332 états décodés, 3515 / 10148 blocs, chunks vérifiés 2 / 2
+[fast-decode] image 599 (t = 19.97 s) : 600 verrouillées, 399 états décodés, 4280 / 12116 blocs, chunks vérifiés 2 / 2
+fast-decode : PASS — fichier reconstruit, SHA-256 identique
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+jeu : <séance>/GC-E2/capture/s1_GC-E2_225942 (2560 × 1440, frame_count 602) ; lignes 602, illisibles 0, hors plage 0, images décodées 602, dropped_before cumulé 0
+images : 602 verrouillées, 602 avec bandeau lu (402 avec les deux), 200 bandeaux refusés, 602 avec observations ; époques 1, états abandonnés 0
+format : 3200 × 2000, M = 20, c = 4 px, code 3 ; étiquette aa4f48cb76caa397 ; - symboles de données par état
+états : 402 décodés (0 en mode mire), compteurs 337270464 → 337270865, 0 jamais décodés dans l'intervalle, 1.50 images par état
+blocs : 4349 décodés / 12249 affichés dans les états décodés (pertes 64.4951 %) ; avec les états jamais décodés : pertes 64.4951 %
+  code 0 : 125 états, 375 / 375 blocs, non convergés 0, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 0.17 (max 1)
+  code 2 : 76 états, 2560 / 4560 blocs, non convergés 2000, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 41.19 (max 50)
+  code 3 : 201 états, 1414 / 7314 blocs, non convergés 5900, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 40.39 (max 50)
+types (session mêlée, période 16) : rangées sans type 0, contestées 0, bandeaux contraires à T 0, septième type refusé 0, observations d'un autre type refusées 0, états clos sans géométrie 0
+  type c2:2 (3 / 16 résidus, 60 blocs × 299 symboles de données par état) : 76 états affichés, 76 observés, 76 décodés, 0 sautés, 0 exclus ; 2560 / 4560 blocs (pertes 43.8596 %) ; 1415 symboles livrés ; NET D5 254.5 Kio/s, livré 241.2 Kio/s ; vus sur 4 marqueurs : 76 états, 4560 blocs, 2000 perdus
+  type c4:3 (4 / 16 résidus, 14 blocs × 83 symboles de données par état) : 101 états affichés, 101 observés, 101 décodés, 0 sautés, 0 exclus ; 1414 / 1414 blocs (pertes 0.0000 %) ; 622 symboles livrés ; NET D5 94.2 Kio/s, livré 106.0 Kio/s ; vus sur 4 marqueurs : 101 états, 1414 blocs, 0 perdus
+  type c8:0 (5 / 16 résidus, 3 blocs × 8 symboles de données par état) : 125 états affichés, 125 observés, 125 décodés, 0 sautés, 0 exclus ; 375 / 375 blocs (pertes 0.0000 %) ; 64 symboles livrés ; NET D5 11.4 Kio/s, livré 10.9 Kio/s ; vus sur 4 marqueurs : 125 états, 375 blocs, 0 perdus
+  type c2:3 (4 / 16 résidus, 59 blocs × 353 symboles de données par état) : 100 états affichés, 100 observés, 100 décodés, 0 sautés, 0 exclus ; 0 / 5900 blocs (pertes 100.0000 %) ; 0 symboles livrés ; NET D5 400.7 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 100 états, 5900 blocs, 5900 perdus
+ingestion : 420 blocs, 21 manifestes (0 refusés), 2143 symboles (1827 stockés, 274 tampon, 0 doublons, 42 chunk déjà vérifié), refus 0 ; autres manifestes 0
+session retenue par : --expect-sha256 ; horodatages remplacés 0, images sautées (luma_offset aberrant) 0
+fichier : 524288 octets, 2 / 2 chunks vérifiés
+temps capteur : première image utile → complet 1.467 s ; première image → complet 1.467 s
+débit UTILE de fichier : 349.1 Kio/s (depuis la première image : 349.1) ; symboles neufs en régime établi 348.5 Kio/s
+cadence mesurée 20.016 états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) 760.8 Kio/s ; brut 838.5 Kio/s
+fichier reconstruit : rx/GC-E2/dec\store\sessions\aa4f48cb76caa397b880e07493beddfc7dffb7c1db8ad42e26d0b97c25f0fbc0\final\gC_512k.bin
+SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; manifeste f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; attendu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; concordance manifeste OUI ; attendu OUI
+calcul (ce PC, 32 fils, durées murales, machine éventuellement chargée) : front 13.6 ms/image (p95 18.8, max 33.1) ; push 30.8 ms/image ; LDPC 18.8 ms/état (p95 43.3) soit 53.1 états/s ; étalonnage+π⁻¹ 4.2 ms/état ; ingestion 0.05 ms/état ; lecture 0.7 ms/image ; 31.65 images/s ; 19.0 s
+  front par étape (moyennes, ms) : marqueurs 7.36, bandeaux 0.07, règles 2.36, recalage 1.35, échantillonnage 1.22, égalisation 1.27
+mémoire : pic résident du processus 80.9 Mio ; pic estimé par vq-rx 0.5 Mio
+pièces : rx/GC-E2/dec\rapport

@@ -1,0 +1,4 @@
+code,etats,blocs,decodes,non_convergents,crc_faux,effaces,entete_rejete,iterations_moyennes,iterations_max
+0,363,1089,1089,0,0,0,0,0.055,1
+2,217,13020,0,13020,0,0,0,50.000,50
+3,581,21229,4060,17169,0,0,0,40.630,50

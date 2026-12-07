@@ -1,0 +1,5 @@
+type,cellule,code,etats_affiches,etats_observes,etats_decodes,etats_sautes,blocs_affiches,blocs_decodes,pertes_pct,iterations,symboles_livres,net_d5_kio_s,debit_livre_kio_s,etats_4_marqueurs,blocs_4_marqueurs,perdus_4_marqueurs
+c2:2,2,2,217,217,217,0,13020,0,100.0000,651000,0,254.17,0.00,217,13020,13020
+c4:3,4,3,290,290,290,0,4060,4060,0.0000,4079,1826,94.07,102.97,290,4060,0
+c8:0,8,0,363,363,363,0,1089,1089,0.0000,60,224,11.33,12.63,363,1089,0
+c2:3,2,3,291,291,291,0,17169,0,100.0000,858450,0,400.10,0.00,291,17169,17169

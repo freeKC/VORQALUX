@@ -1,0 +1,70 @@
+{
+ "programme": "G-A",
+ "texte": "c2:3x10,c2:0x6",
+ "taille": 12582912,
+ "sha256": "fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287",
+ "ecran": "3200x2000",
+ "module": 20,
+ "tenue": 6,
+ "etats_emis": 14667,
+ "emission": "E20261206-231249-GA",
+ "nature": "MESURE (captures à la main, décodage hors ligne)",
+ "ordre": "rang de l'échelle du registre (echelle_recepteurs → rang ; E5' et E5 de même rang, D3) ; première prise valide de chaque récepteur",
+ "predits_lecteurs": [
+  "E1",
+  "E3"
+ ],
+ "regles": {
+  "gmi_clause_a": {
+   "nom": "D1",
+   "choix": "egaliseur",
+   "date": "2026-12-06"
+  },
+  "definition_4_marqueurs": {
+   "nom": "D2",
+   "choix": "produit",
+   "date": "2026-12-06"
+  },
+  "ordre_E5p_E5": {
+   "nom": "D3",
+   "choix": "meme_rang",
+   "date": "2026-12-06"
+  },
+  "duree_GC_E1": {
+   "nom": "D4",
+   "choix": "19",
+   "date": "2026-12-06"
+  },
+  "type_admis_E5p": {
+   "nom": "D5",
+   "choix": "garder",
+   "date": "2026-12-06"
+  }
+ },
+ "recepteurs": [
+  {
+   "nom": "E1",
+   "rang": 1,
+   "dossier": "rx/GA-E1",
+   "capteur": "3840x2160",
+   "echelle": 0.95,
+   "flou": 0,
+   "secondes": 13.0,
+   "etape": "GA-E1",
+   "controle": "OK"
+  },
+  {
+   "nom": "E3",
+   "rang": 3,
+   "dossier": "rx/GA-E3",
+   "capteur": "1920x1080",
+   "echelle": 0.475,
+   "flou": 0,
+   "secondes": 54.0,
+   "etape": "GA-E3",
+   "controle": "OK"
+  }
+ ],
+ "autres_prises": [],
+ "filmes_sans_prise_valide": []
+}

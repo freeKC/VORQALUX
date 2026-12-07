@@ -1,0 +1,5 @@
+type,cellule,code,etats_evalues,blocs_affiches,produit_decodes,produit_pertes_pct,reel_corrects,coset_corrects,gmi_bits,cellules_gmi,gmi_sans_egaliseur_bits,gmi_cellules_codees_bits,cellules_codees_gmi,egaliseur
+c2:3,2,3,266,15694,0,100.0000,0,0,0.019063,177980250,0.020769,0.019015,176926630,oui
+c2:2,2,2,201,12060,0,100.0000,0,0,0.028293,191204650,0.027376,0.028196,188216611,oui
+c4:3,4,3,230,3220,0,100.0000,0,0,0.180119,27018517,0.165531,0.179675,25491733,oui
+c8:0,8,0,344,1032,464,55.0388,464,464,0.950722,9804804,0.892201,0.950308,7995065,oui

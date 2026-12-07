@@ -2,15 +2,17 @@
 
 Date : 2026-12-02. Dépôt au commit `830d937`. Ce document est un inventaire, pas un avis
 juridique (DOSSIER §13 : « aucun avis juridique dans ce dossier »).
+Corrections ponctuelles du 2026-12-06, datées sur place (§ 1, § 3, annexes A et B), d'après
+`docs/reports/NOTICES_TIERCES_rapport.md` § 6 et § 7 ; le reste de l'inventaire n'a pas été refait.
 
 ## 1. Méthode (commandes exécutées)
 
 | Étape | Commande (Git Bash, racine du dépôt, après `source tools/env.sh`) | Résultat |
 |---|---|---|
 | Inventaire Rust complet | `cargo metadata --format-version 1 --locked` | 284 paquets externes dans `Cargo.lock` (toutes plateformes confondues) + 10 crates du workspace. La première tentative en `--offline` a échoué (sources `js-sys` 0.3.105 et des crates `wasm-bindgen` 0.2.128 absentes du cache) ; la commande en ligne a téléchargé ces sources depuis crates.io (outil de développement, pas un produit). `--locked` : `Cargo.lock` inchangé. |
-| Arbre de l'émetteur Windows | `cargo tree --locked -p vorqalux-tx --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 157 paquets externes |
-| Arbre de la bibliothèque Android | `cargo tree --locked -p vq-ffi --target aarch64-linux-android -e normal --prefix none --no-dedupe` | 52 paquets externes |
-| Arbre de la CLI | `cargo tree --locked -p vorqalux --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 52 paquets externes |
+| Arbre de l'émetteur Windows | `cargo tree --locked -p vorqalux-tx --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 157 paquets externes, dont 139 liés au binaire et 18 utilisés à la compilation seulement (précision du 2026-12-06 : `docs/reports/NOTICES_TIERCES_rapport.md` § 7, point 1) |
+| Arbre de la bibliothèque Android | `cargo tree --locked -p vq-ffi --target aarch64-linux-android -e normal --prefix none --no-dedupe` | 52 paquets externes, dont 43 liés et 9 utilisés à la compilation seulement (précision du 2026-12-06 : même rapport, § 7, point 1) |
+| Arbre de la CLI | `cargo tree --locked -p vorqalux --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 52 paquets externes, dont 43 liés et 9 utilisés à la compilation seulement (précision du 2026-12-06 : même rapport, § 7, point 1) |
 | Paquets hors arbre normal | `cargo tree --locked --workspace --target all -e normal,build` comparé à l'inventaire | 16 paquets absents de tout arbre normal ou de build (dépendances de développement et dépendances qu'elles seules activent) |
 | Fonctionnalités `windows` / `windows-sys` | `cargo tree --locked -p vorqalux-tx --target x86_64-pc-windows-msvc -e features` | aucune fonctionnalité `Win32_Networking*` activée |
 | Recherche d'API réseau dans les sources des dépendances | `grep -rlE "std::net::\|TcpStream\|TcpListener\|UdpSocket\|tokio::net\|mio::net\|WSAStartup\|\bsocket\(\|getaddrinfo\|reqwest\|hyper::\|ureq"` sur les sources du registre de chaque paquet des trois arbres produits | voir §4 |
@@ -78,7 +80,7 @@ Aucune dépendance Rust sans licence déclarée ; aucune licence inconnue.
 | Paquet | Version | Licence | Présence | Commentaire |
 |---|---|---|---|---|
 | self_cell | 1.3.0 | Apache-2.0 **OR GPL-2.0-only** | émetteur Windows (via `epaint` ← egui) | Double licence au choix : la branche Apache-2.0 permet d'éviter GPL-2.0. Le choix doit être consigné dans les notices de distribution. |
-| epaint_default_fonts | 0.38.0 | (MIT OR Apache-2.0) AND **OFL-1.1** AND **Ubuntu-font-1.0** | émetteur Windows (fonctionnalité `default_fonts` d'egui demandée explicitement par `apps/desktop/Cargo.toml`) | Polices embarquées dans l'EXE (Ubuntu-Light, Hack, Noto Emoji, emoji-icon-font, egui-icons ; fichiers `OFL.txt`, `UFL.txt`, `Hack-Regular.txt`, `emoji-icon-font-mit-license.txt`, `egui-icons.txt` dans `fonts/` de la crate). Licences de polices non purement « logiciel permissif » : obligation de joindre les textes de licence ; la licence Ubuntu Font restreint la redistribution de versions modifiées sous le même nom. À intégrer aux notices de `releases/tx-windows/`. |
+| epaint_default_fonts | 0.38.0 | (MIT OR Apache-2.0) AND **OFL-1.1** AND **Ubuntu-font-1.0** | émetteur Windows (fonctionnalité `default_fonts` d'egui demandée explicitement par `apps/desktop/Cargo.toml`) | **Corrigé le 2026-12-06** (`docs/reports/NOTICES_TIERCES_rapport.md` § 6.2 et § 7, point 6) : la fonctionnalité `monochrome_emoji_fonts` n'est pas activée, donc seules trois polices sont compilées dans l'EXE : Hack-Regular (MIT et **Bitstream Vera License**, `fonts/Hack-Regular.txt`), Ubuntu-Light (Ubuntu Font Licence 1.0, `fonts/UFL.txt`) et egui-icons (sous-ensemble de cinq glyphes d'emoji-icon-font, MIT, `fonts/egui-icons.txt` et `fonts/emoji-icon-font-mit-license.txt`). Noto Emoji (seule police sous OFL-1.1) et emoji-icon-font complète ne sont **pas** compilées ; `fonts/OFL.txt` reste joint par prudence, OFL-1.1 figurant dans la licence déclarée. La version du 2026-12-02 rangeait à tort les cinq polices parmi les « polices embarquées dans l'EXE » et omettait la Bitstream Vera License de Hack. Licences de polices non purement « logiciel permissif » : obligation de joindre les textes de licence ; la Bitstream Vera License impose de renommer une version modifiée sans « Bitstream » ni « Vera » et interdit la vente de la police seule ; la licence Ubuntu Font restreint la redistribution de versions modifiées sous le même nom. Notices engendrées par `tools/third_party_notices.py` (`docs/reports/data/notices_tierces/`). |
 | r-efi | 6.0.0 | MIT OR Apache-2.0 OR **LGPL-2.1-or-later** | aucune (cible UEFI seulement, hors des trois arbres produits) | Choix permissif disponible ; non compilé pour Windows x86_64 ni Android. |
 | yoke, yoke-derive, zerofrom, zerofrom-derive | 0.8.4 / 0.1.8 | Unicode-3.0 | émetteur Windows | Licence permissive avec obligation de notice. |
 | unicode-ident, unicode-normalization, unicode-properties | 1.0.27 / 0.1.26 / 0.1.5 | (MIT OR Apache-2.0) AND Unicode-3.0 | unicode-normalization : les trois produits (via `vq-wire`) ; unicode-properties : émetteur seul ; unicode-ident : lié à l'émetteur seul (via `naga`, fonctionnalité `wgsl-in`, lexer WGSL), utilisé seulement à la compilation (`proc-macro2`/`syn`) pour la bibliothèque Android et la CLI (`cargo tree --locked -p <produit> -e normal -i unicode-ident --depth 1`) | Notice Unicode requise pour les paquets liés : unicode-normalization (trois produits), unicode-properties et unicode-ident (émetteur). |
@@ -267,7 +269,7 @@ binaire.
 
 | Paquet | Version | Licence (cargo metadata) | Présence | Note |
 |---|---|---|---|---|
-| accesskit | 0.25.2 | MIT OR Apache-2.0 | TX |  |
+| accesskit | 0.25.2 | MIT OR Apache-2.0 | TX | ajout du 2026-12-06 (`docs/reports/NOTICES_TIERCES_rapport.md` § 6.4) : `src/lib.rs` l. 6 à 9 annonce un code dérivé de l'abstraction d'accessibilité de Chromium (« The Chromium Authors »), sous une licence « BSD-style » renvoyant à un fichier `LICENSE.chromium` absent de l'archive ; `src/geometry.rs` l. 6 à 10, un code dérivé de kurbo (Apache-2.0 ou MIT) ; l'archive ne contient aucun fichier de licence |
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | TX, FFI, CLI |  |
 | ahash | 0.8.15 | MIT OR Apache-2.0 | TX |  |
 | allocator-api2 | 0.2.22 | MIT OR Apache-2.0 | TX |  |
@@ -559,6 +561,12 @@ binaire.
   Apache-2.0 de `self_cell`, notices Unicode-3.0 et Apache-2.0) et pour l'APK (AndroidX, Kotlin,
   kotlinx : Apache-2.0) : absentes des paquets `releases/` à cette date (non vérifié au-delà des
   fichiers `README.md` et `SHA256SUMS.txt` présents).
+  **Corrigé le 2026-12-06** (`docs/reports/NOTICES_TIERCES_rapport.md` § 6.2 et § 7, point 6) :
+  aucune police sous OFL-1.1 n'est compilée dans l'EXE ; les polices compilées relèvent du MIT et
+  de la Bitstream Vera License (Hack), de l'Ubuntu Font Licence 1.0 (Ubuntu-Light) et du MIT
+  (egui-icons). Notices des trois produits engendrées le 2026-12-06 par
+  `tools/third_party_notices.py` (`docs/reports/data/notices_tierces/`) ; ce qui reste avant un
+  binaire publié : rapport cité, § 11.
 - `fastcdc` est compilé dans les trois produits sans être appelé (ADR 0004).
 - `vq-fountain` déclare `thiserror = "2.0.12"` (contrainte semver, non exacte ;
   `crates/fountain/Cargo.toml` l. 16) ; seule la version de `Cargo.lock` (2.0.21) est fixée,

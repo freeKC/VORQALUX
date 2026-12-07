@@ -1,0 +1,118 @@
+{
+ "programme": "G-C",
+ "texte": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+ "taille": 524288,
+ "sha256": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+ "ecran": "3200x2000",
+ "module": 20,
+ "tenue": 6,
+ "etats_emis": 45581,
+ "emission": "E20261206-223329-GC",
+ "nature": "MESURE (captures à la main, décodage hors ligne)",
+ "ordre": "rang de l'échelle du registre (echelle_recepteurs → rang ; E5' et E5 de même rang, D3) ; première prise valide de chaque récepteur",
+ "predits_lecteurs": [
+  "E1",
+  "E2",
+  "E3",
+  "E4",
+  "E5p",
+  "E5"
+ ],
+ "regles": {
+  "gmi_clause_a": {
+   "nom": "D1",
+   "choix": "egaliseur",
+   "date": "2026-12-06"
+  },
+  "definition_4_marqueurs": {
+   "nom": "D2",
+   "choix": "produit",
+   "date": "2026-12-06"
+  },
+  "ordre_E5p_E5": {
+   "nom": "D3",
+   "choix": "meme_rang",
+   "date": "2026-12-06"
+  },
+  "duree_GC_E1": {
+   "nom": "D4",
+   "choix": "19",
+   "date": "2026-12-06"
+  },
+  "type_admis_E5p": {
+   "nom": "D5",
+   "choix": "garder",
+   "date": "2026-12-06"
+  }
+ },
+ "recepteurs": [
+  {
+   "nom": "E1",
+   "rang": 1,
+   "dossier": "rx/GC-E1",
+   "capteur": "3840x2160",
+   "echelle": 0.95,
+   "flou": 0,
+   "secondes": 19.0,
+   "etape": "GC-E1",
+   "controle": "OK"
+  },
+  {
+   "nom": "E2",
+   "rang": 2,
+   "dossier": "rx/GC-E2",
+   "capteur": "2560x1440",
+   "echelle": 0.6333,
+   "flou": 0,
+   "secondes": 20.0,
+   "etape": "GC-E2",
+   "controle": "OK"
+  },
+  {
+   "nom": "E3",
+   "rang": 3,
+   "dossier": "rx/GC-E3",
+   "capteur": "1920x1080",
+   "echelle": 0.475,
+   "flou": 0,
+   "secondes": 58.0,
+   "etape": "GC-E3",
+   "controle": "OK"
+  },
+  {
+   "nom": "E4",
+   "rang": 4,
+   "dossier": "rx/GC-E4",
+   "capteur": "1280x720",
+   "echelle": 0.3167,
+   "flou": 0,
+   "secondes": 58.0,
+   "etape": "GC-E4",
+   "controle": "OK"
+  },
+  {
+   "nom": "E5p",
+   "rang": 5,
+   "dossier": "rx/GC-E5p",
+   "capteur": "640x360",
+   "echelle": 0.1583,
+   "flou": 0,
+   "secondes": 58.0,
+   "etape": "GC-E5p",
+   "controle": "OK"
+  },
+  {
+   "nom": "E5",
+   "rang": 5,
+   "dossier": "rx/GC-E5",
+   "capteur": "1280x720",
+   "echelle": 0.1583,
+   "flou": 0,
+   "secondes": 58.0,
+   "etape": "GC-E5",
+   "controle": "OK"
+  }
+ ],
+ "autres_prises": [],
+ "filmes_sans_prise_valide": []
+}
