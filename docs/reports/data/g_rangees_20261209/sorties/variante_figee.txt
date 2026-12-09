@@ -1,0 +1,5 @@
+REC-G-21, variante figée AVANT le calcul des décomptes (DIAGNOSTIC), 2026-12-09T10:26:10+01:00
+rustine.patch (diff contre <travail>/purete/src_diag, copie src_depart) : 7af002338dcc476ef0c99a079d3666f430a028f252e0d8f8f9bc510ceae06e3e
+r_resume.py (règle de classement dans sa docstring) : eb43843151c19815a451dfdecc31334da545470c4c3767d86c5cfdd375cdde04
+binaires construits depuis la rustine : ff1-labreplay fdeee14bb820b91e6378402ca0cb7ec0f33bb6eece010a48ee347b11e62e22ef ; vorqalux 85374dda9d06c6ee92a255f0e099d78d8c12bc32f4a3df33a5d40216031ab53b
+Avant le figeage : un seul essai de mise au point, ff1-run sur les images 0 à 150 de GC-E1 au seuil du produit (lecture du voisin plus fin corrigée après cet essai, puis essai refait) ; aucun décompte calculé.

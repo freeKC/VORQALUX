@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 use vq_fast::ff1::realtime::{QueueStats, RealtimeStats};
 use vq_rx::ff1::Ff1IngestStats;
+use vq_rx::multi::{FusionStats, ObservationMeta, SourceInfo};
 use vq_rx::Counters;
 
 use super::config::{Accept, PinMode};
@@ -273,6 +274,8 @@ pub struct FramesInfo {
     pub refused_paused: u64,
     /// Refusées : session arrêtée (finalisée ou détruite).
     pub refused_closed: u64,
+    /// Refusées : source inconnue (jamais déclarée) ou arrêtée (multi-sources).
+    pub refused_unknown_source: u64,
     /// Erreurs internes rattrapées.
     pub internal_errors: u64,
     /// Images perdues déclarées par l'appelant ou déduites des numéros d'image.
@@ -607,6 +610,75 @@ pub struct ConfigView {
     pub neighbor_eq: bool,
     pub max_file_size_bytes: u64,
     pub disk_budget_bytes: Option<u64>,
+    /// Multi-sources (EXPÉRIMENTAL) : fils de pipeline au plus, toutes sources confondues
+    /// (budget effectif : valeur donnée, sinon max(16, fils de la source 0)).
+    pub max_pipeline_threads: usize,
+    /// Multi-sources : fenêtre de la table des symboles récents du collecteur.
+    pub fusion_symbol_window: usize,
+    /// Multi-sources : fenêtre de la table des états récents du collecteur.
+    pub fusion_state_window: usize,
+}
+
+/// Observations d'une source (métadonnées par image transmises par l'hôte : journalisées, sans
+/// logique).
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct ObservationInfo {
+    /// Dernières métadonnées reçues avec une image acceptée.
+    pub last: ObservationMeta,
+    /// Premier horodatage capteur accepté (ns).
+    pub first_timestamp_ns: Option<i64>,
+    /// Images acceptées portant un horodatage.
+    pub frames_with_timestamp: u64,
+    /// Cadence capteur moyenne (images acceptées horodatées − 1) ÷ (dernier − premier
+    /// horodatage) ; `null` avant deux images horodatées.
+    pub fps_sensor_avg: Option<f64>,
+}
+
+/// Pipeline d'une source (relevé ≤ 1 s).
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct SourcePipeline {
+    /// Compteurs (cumul des segments de cette source).
+    pub counters: PipelineCounters,
+    /// Temps réel tenu par cette source : aucun état perdu, aucun fil en panique.
+    pub realtime_held: bool,
+    /// Files.
+    pub queues: Queues,
+}
+
+/// Une source de la session rapide (EXPÉRIMENTAL, multi-sources). La source 0 est celle de
+/// `nativeFastSubmitFrame` et de `nativeFastCreate` ; les autres sont déclarées par
+/// `nativeFastDeclareSource`.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct SourceView {
+    /// Indice local (0 à 7).
+    pub index: u32,
+    /// Pipeline en marche.
+    pub running: bool,
+    /// Arrêtée par l'hôte (`nativeFastStopSource`) : images refusées jusqu'à une nouvelle
+    /// déclaration.
+    pub stopped: bool,
+    /// Déclarations reçues (0 : source 0 implicite).
+    pub declarations: u64,
+    /// Description statique déclarée.
+    pub info: Option<SourceInfo>,
+    /// Fils du pipeline : front, étalonnage, LDPC.
+    pub threads_config: [usize; 3],
+    /// Capacité de la file d'entrée.
+    pub input_queue: usize,
+    /// Segments de pipeline démarrés pour cette source.
+    pub segments: u64,
+    /// Images (fil appelant et front) de cette source.
+    pub frames: FramesInfo,
+    /// Métadonnées d'observation.
+    pub observation: ObservationInfo,
+    /// États de cette source.
+    pub states: StatesInfo,
+    /// Blocs de cette source.
+    pub blocks: BlocksInfo,
+    /// Pipeline.
+    pub pipeline: SourcePipeline,
+    /// Retard de soumission sur le fil appelant (ms).
+    pub submit_ms: LatencySummary,
 }
 
 /// Instantané (`nativeFastSnapshotJson`).
@@ -675,6 +747,13 @@ pub struct FastSnapshot {
     pub trace: TraceInfo,
     /// Réglages (instantané complet et ligne `start` de la trace ; `null` ailleurs).
     pub config: Option<ConfigView>,
+    /// Sources (EXPÉRIMENTAL, multi-sources) : une entrée par source existante, source 0
+    /// comprise. Les sections ci-dessus (`frames`, `states`, `blocks`, `pipeline`…) sont le
+    /// CUMUL de toutes les sources (identiques à la source 0 quand elle est seule).
+    pub sources: Vec<SourceView>,
+    /// Collecteur commun (EXPÉRIMENTAL) : statistiques par source et croisées
+    /// (`vq_rx::multi::FusionStats`).
+    pub fusion: FusionStats,
 }
 
 /// Bilan de `nativeFastFinalize`.

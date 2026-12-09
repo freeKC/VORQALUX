@@ -1,0 +1,13 @@
+== Essai de r_prise.sh (GC-E1 traitée comme nouvelle prise, seuil du produit)
+rangees_err.csv.gz contenu : essai 94cdedf11d498df4 ; lot 94cdedf11d498df4
+rangees_front.csv.gz contenu : essai 7581cb52a23441bc ; lot 7581cb52a23441bc
+c6d9c4e3d0a9390b
+70a8d3c9052c34cb
+545d31fc6dfb4399
+c6d9c4e3d0a9390b
+70a8d3c9052c34cb
+545d31fc6dfb4399
+decompte.csv de l essai = lignes GC-E1 ref du lot
+591M	runs
+12M	identite
+14M	prises

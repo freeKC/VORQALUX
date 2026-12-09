@@ -4,8 +4,8 @@
 # app/src/main/jniLibs/ de l'application).
 #
 # Vérifications (échec = code de sortie non nul) :
-#   - les 30 symboles JNI Java_com_vorqalux_receiver_core_NativeCore_* sont exportés (ABI 2 :
-#     19 du profil P0 et 11 du profil rapide FF1) ;
+#   - les 33 symboles JNI Java_com_vorqalux_receiver_core_NativeCore_* sont exportés (ABI 2.1 :
+#     19 du profil P0, 11 du profil rapide FF1 et 3 des sources multiples expérimentales) ;
 #   - chaque segment PT_LOAD est aligné sur au moins 16 Kio (pages 16 Kio, Android 15+) ;
 #   - aucune importation de fonction réseau (socket, connect, getaddrinfo, sendto, …) ;
 #   - dépendances dynamiques limitées aux bibliothèques système d'Android (pas de libc++_shared).
@@ -50,7 +50,7 @@ TARGET_ARGS=()
 for abi in "${ABIS[@]}"; do TARGET_ARGS+=(-t "$abi"); done
 cargo ndk "${TARGET_ARGS[@]}" --platform "$API" -o "$OUT" build --release -p vq-ffi
 
-EXPECTED_JNI=30
+EXPECTED_JNI=33
 status=0
 for abi in "${ABIS[@]}"; do
   so="$OUT/$abi/libvq_ffi.so"

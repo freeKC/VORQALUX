@@ -1,0 +1,6 @@
+GA-E3 0.70 rangees des etats en baisse 1600 erreur dure >= 0,35 : 0
+GA-E3 0.80 rangees des etats en baisse 2811 erreur dure >= 0,35 : 0
+GA-E3 0.90 rangees des etats en baisse 8962 erreur dure >= 0,35 : 0
+GC-E3 0.70 rangees des etats en baisse 3197 erreur dure >= 0,35 : 0
+GC-E3 0.80 rangees des etats en baisse 4796 erreur dure >= 0,35 : 0
+GC-E3 0.90 rangees des etats en baisse 11132 erreur dure >= 0,35 : 0

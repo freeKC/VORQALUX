@@ -11,7 +11,9 @@ import java.nio.ByteBuffer
  * `Java_com_vorqalux_receiver_core_NativeCore_<méthode>` : toute modification casse l'édition
  * de liens au premier appel (`UnsatisfiedLinkError`). Version de l'interface : [ABI_VERSION],
  * à comparer au champ `abi` de [nativeVersion]. ABI 2 : profil rapide FF1 (fonctions
- * `nativeFast…`, 30 symboles JNI au total).
+ * `nativeFast…`). ABI 2.1 ([ABI_MINOR]) : sources multiples EXPÉRIMENTALES de la session rapide
+ * ([nativeFastSubmitFrameSource], [nativeFastDeclareSource], [nativeFastStopSource], champs
+ * `sources` et `fusion` de [nativeFastSnapshotJson]) ; 33 symboles JNI au total.
  *
  * ## Règles générales
  *
@@ -46,6 +48,14 @@ object NativeCore {
     /** Version de l'interface native attendue par ce fichier (champ `abi` des JSON). */
     const val ABI_VERSION: Int = 2
 
+    /**
+     * Version mineure minimale attendue (champ `abi_minor` de [nativeVersion] ; absent = 0) :
+     * nouvelles fonctions et nouveaux champs JSON sans rupture. Les fonctions des sources
+     * multiples exigent `abi_minor >= 1` ; une bibliothèque plus ancienne lève
+     * `UnsatisfiedLinkError` à leur premier appel.
+     */
+    const val ABI_MINOR: Int = 1
+
     // ------------------------------------------------------------------ codes de nativeProcessFrame
 
     /** Handle inconnu ou détruit. */
@@ -74,10 +84,11 @@ object NativeCore {
 
     /**
      * Version de la bibliothèque, en JSON :
-     * `{"abi":2,"crate_name":"vq-ffi","version":"0.2.1","git_commit":null,
+     * `{"abi":2,"abi_minor":1,"crate_name":"vq-ffi","version":"0.2.1","git_commit":null,
      *   "target_arch":"aarch64","target_os":"android","build_profile":"release",
      *   "profile":"P0","packet_format":"V1","profiles":["P0","FF1"]}`.
-     * Vérifier `abi == ABI_VERSION` au démarrage.
+     * Vérifier `abi == ABI_VERSION` au démarrage, et `abi_minor >= ABI_MINOR` avant d'employer
+     * les sources multiples.
      */
     @JvmStatic external fun nativeVersion(): String
 
@@ -403,6 +414,13 @@ object NativeCore {
     const val E_QUEUE_FULL: Int = -9
 
     /**
+     * [nativeFastSubmitFrameSource] : source inconnue (jamais déclarée par
+     * [nativeFastDeclareSource]) ou arrêtée ([nativeFastStopSource]) ; image ignorée, comptée
+     * dans `frames.refused_unknown_source`.
+     */
+    const val E_UNKNOWN_SOURCE: Int = -10
+
+    /**
      * Ouvre le magasin et démarre la session rapide : pipeline temps réel FF1, fil d'ingestion
      * `vq-ff1-ingest` (récepteur vq-rx, disque), fils de décodage RaptorQ/Merkle. Bloquant
      * (ouverture du magasin, création des fils) : `Dispatchers.IO`.
@@ -427,7 +445,13 @@ object NativeCore {
      *     `temp_cap_bytes`, `decode_threads` 0..2 (2), `reverify_on_open`, `fsync_interval_ms`,
      *     `auto_finalize` (true) ;
      *   - diagnostic : `fingerprint` (false) : empreintes SHA-256 du décodage (définitions de
-     *     `vq_fast_bench stages` : identité du calcul entre PC et téléphone).
+     *     `vq_fast_bench stages` : identité du calcul entre PC et téléphone) ;
+     *   - sources multiples (EXPÉRIMENTAL, ABI 2.1) : `max_pipeline_threads` 3..64 ou null
+     *     (null : max(16, fils de la source 0) ; toute configuration valide avant l'ABI 2.1 le
+     *     reste) : fils de pipeline au plus, toutes sources confondues (une source compte front +
+     *     1 + LDPC) ; `fusion_symbol_window` 1024..262144 (65536, ≈ 7 Mio) et
+     *     `fusion_state_window` 64..65536 (4096) : tables bornées du collecteur commun. La source 0 est créée ici avec les réglages du
+     *     pipeline ci-dessus.
      * @return handle opaque (> 0), à détruire par [nativeFastDestroy].
      */
     @JvmStatic external fun nativeFastCreate(storeDir: String, configJson: String): Long
@@ -529,6 +553,7 @@ object NativeCore {
      *   ingest}}` ; chaque retard (ms) = `{n, mean, max, p50, p95 (cumulés, histogramme
      *   logarithmique ±1 %), recent_n, recent_p50, recent_p95, recent_max (1 024 derniers,
      *   exacts)}` ;
+     * - `frames.refused_unknown_source` (ABI 2.1) : images refusées par [E_UNKNOWN_SOURCE] ;
      * - `cpu` : `{probe, frames_by_core:[{core, frames}], frames_core_changed,
      *   frames_without_core, pin_plan, pinning:[{name, cpus, error, observed_cpu}],
      *   topology:[{cpu, capacity, max_khz}], cur_khz:[…]}` ;
@@ -538,7 +563,36 @@ object NativeCore {
      * - `storage` : `{temp_disk_bytes, temp_disk_cap, prebuffer_symbols}` ; `rx_counters` :
      *   compteurs bruts de vq-rx ; `fingerprint` : `{states, blocks_shown, blocks_decoded,
      *   decode_sha256, blocks_sha256, states_sha256}` ou null ; `trace` : `{active, lines,
-     *   run_id}` ; `config` : réglages effectifs.
+     *   run_id}` ; `config` : réglages effectifs ;
+     * - ABI 2.1, sources multiples (EXPÉRIMENTAL, schéma instable) : les sections ci-dessus sont
+     *   le CUMUL de toutes les sources (identiques à la source 0 quand elle est seule) ;
+     *   `sources` : `[{index, running, stopped, declarations, info, threads_config [F, 1, L],
+     *   input_queue, segments, frames:{… comme frames …}, observation:{last:{generation,
+     *   capture_number, timestamp_ns, exposure_ns, iso, rolling_shutter_skew_ns, focus_state,
+     *   quality}, first_timestamp_ns, frames_with_timestamp, fps_sensor_avg}, states:{…},
+     *   blocks:{…}, pipeline:{counters:{…}, realtime_held, queues:{…}}, submit_ms:{…}}]` ;
+     *   `fusion` (collecteur commun) : `{sources:[{source, declared, active, ended, info, states,
+     *   states_mire, states_repeated, states_exclusive, states_shared, states_other_emission,
+     *   blocks, blocks_accepted, blocks_padding, blocks_refused, refused:{mire, no_tag, code,
+     *   length, kind, esi, chunk}, manifests, symbols, symbols_new, symbols_stored,
+     *   symbols_buffered, symbols_other_emission, symbols_dup_self, symbols_dup_other,
+     *   symbols_dup_unattributed, symbols_for_verified, symbols_receiver_conflict, symbols_other,
+     *   contradictions}], emission_tag, states_distinct, states_common, states_single,
+     *   states_other_emission, overlap_states [[…]], overlap_symbols [[…]] (matrices indexées
+     *   comme `fusion.sources`, diagonale = vus par la source), contradictions,
+     *   contradictions_recent:[{tag, chunk, esi, source_a, source_b}], states_overflow,
+     *   symbol_window:{capacity, len, evicted}, state_window:{…}}` ; chaque symbole remis tombe
+     *   dans UNE colonne `symbols_*` ; `symbols_new` (= `symbols_stored`) = contribution marginale
+     *   certaine : écrit pour la première fois dans la session ACTIVE ; `symbols_buffered` = tampon
+     *   avant manifeste sans session active (potentiel, jamais compté nouveau) ;
+     *   `symbols_other_emission` = autre étiquette que la session active (jamais nouveau) ; états
+     *   et recouvrements décrits pour l'émission `emission_tag` (session active, sinon manifeste en
+     *   attente), les autres émissions à part ; cumul des premières vues dans des tables bornées
+     *   (une revisite après sortie de table est recomptée, voir `*_window.evicted`) ;
+     *   `contradictions` = symboles distincts vus avec deux charges (une fois chacun ; source_a et
+     *   source_b sont impliquées, aucune n'est désignée fautive) ; `config` : `max_pipeline_threads`, `fusion_symbol_window`,
+     *   `fusion_state_window`. Nouveaux événements : `source_declared`, `source_stopped`,
+     *   `source_ended`, `fusion_contradiction`.
      */
     @JvmStatic external fun nativeFastSnapshotJson(handle: Long): String
 
@@ -603,4 +657,82 @@ object NativeCore {
 
     /** Ligne `stop` et fermeture de la trace. Sans effet si aucune trace. */
     @JvmStatic external fun nativeFastStopTrace(handle: Long)
+
+    // ================================================================== sources multiples (ABI 2.1)
+    //
+    // EXPÉRIMENTAL, contrat instable (directive du 2026-12-09, étapes MS1 et MS3). 1 à 8 sources
+    // optiques (indices 0 à 7 ; caméras physiques d'un même appareil, de résolutions et cadences
+    // différentes) alimentent UNE session rapide : un pipeline par source, un collecteur commun,
+    // un seul récepteur vq-rx persistant (union des blocs décodés, aucune fusion de LLR, aucune
+    // synchronisation matérielle requise, émission inchangée). La source 0 est créée par
+    // [nativeFastCreate] et alimentée par [nativeFastSubmitFrame] ou
+    // [nativeFastSubmitFrameSource] avec `sourceIndex = 0`. Pause, reprise, finalisation et
+    // destruction valent pour toutes les sources. Exiger `abi_minor >= ABI_MINOR`.
+
+    /**
+     * Déclare la source [sourceIndex] (0..7) et sa description statique ; pour une source
+     * nouvelle ou arrêtée, démarre son pipeline. BLOQUANT (création de fils) : `Dispatchers.IO`.
+     * Pendant une pause, le pipeline démarre à la reprise.
+     *
+     * @param sourceJson JSON, vide = défauts ; champ inconnu = `[INVALID_ARGUMENT]` :
+     *   `{"front_threads": 1..8, "ldpc_threads": 1..8, "input_queue": 1..4096, "info": {…}}`
+     *   (réglages du pipeline, défauts : ceux de [nativeFastCreate] ; une source en marche ne
+     *   change pas de réglages : `[INVALID_STATE]`, l'arrêter d'abord) ; `info`, tout facultatif
+     *   et transporté sans logique : `label` (64 caractères, libre, JAMAIS un identifiant matériel
+     *   ni un numéro de série), `generation` (session de capture), `width`, `height`,
+     *   `pixel_format`, `orientation_deg` (0, 90, 180, 270), `crop` `{x, y, width, height}`,
+     *   `focal_length_mm`, `intrinsics` `{fx, fy, cx, cy, skew}`, `extrinsics` `{rotation:
+     *   [x, y, z, w], translation: [x, y, z]}`, `distortion` (16 coefficients au plus),
+     *   `timestamp_base`, `sync` (textes libres de 32 caractères).
+     * Erreurs : `[INVALID_ARGUMENT]` (indice, JSON, budget de fils `max_pipeline_threads`
+     * dépassé), `[INVALID_STATE]` (source en marche, session finalisée), `[CLOSED]`.
+     */
+    @JvmStatic external fun nativeFastDeclareSource(handle: Long, sourceIndex: Int, sourceJson: String)
+
+    /**
+     * Soumet le plan Y d'une image de la source [sourceIndex] : même contrat que
+     * [nativeFastSubmitFrame] (ByteBuffer DIRECT lu pendant l'appel seulement, fermer l'`Image`
+     * APRÈS le retour, jamais d'attente du traitement, verrous de CETTE source seulement, aucune
+     * allocation par image).
+     *
+     * @param timestampNs `Image.timestamp` (horloge capteur), négatif = inconnu.
+     * @param exposureNs `SENSOR_EXPOSURE_TIME`, négatif = inconnu.
+     * @param iso `SENSOR_SENSITIVITY`, négatif = inconnu.
+     * @param rollingShutterSkewNs `SENSOR_ROLLING_SHUTTER_SKEW`, négatif = inconnu.
+     *   Ces métadonnées sont journalisées (`sources[].observation.last`), sans logique.
+     * @param captureNumber numéro d'image de la caméra (`CaptureResult.getFrameNumber()` ou
+     *   compteur de l'application), négatif = inconnu (numérotation par la session) ; un saut
+     *   de numéro compte des images perdues par la caméra (`sources[].frames.camera_dropped`).
+     * @param generation génération de la session de capture (incrémentée à chaque réouverture
+     *   de la caméra), négatif = inconnue ; un changement fait repartir la numérotation de la
+     *   source sans perte inventée.
+     * @return [FAST_ACCEPTED], ou [E_UNKNOWN_SOURCE], [E_QUEUE_FULL], [E_INVALID_ARGUMENT],
+     *   [E_BUFFER_TOO_SMALL], [E_PAUSED], [E_CLOSED], [E_INVALID_HANDLE], [E_INTERNAL]. Jamais
+     *   d'exception.
+     */
+    @JvmStatic external fun nativeFastSubmitFrameSource(
+        handle: Long,
+        sourceIndex: Int,
+        yPlane: ByteBuffer,
+        width: Int,
+        height: Int,
+        rowStride: Int,
+        pixelStride: Int,
+        timestampNs: Long,
+        exposureNs: Long,
+        iso: Int,
+        rollingShutterSkewNs: Long,
+        captureNumber: Long,
+        generation: Int,
+    ): Int
+
+    /**
+     * Arrête la source [sourceIndex] (capteur perdu, repli vers moins de sources) : ses images
+     * suivantes sont refusées ([E_UNKNOWN_SOURCE]), son pipeline est vidé et tout ce qu'il a
+     * démodulé est ingéré ; RIEN de la progression acquise n'est perdu, les autres sources
+     * continuent. BLOQUANT : `Dispatchers.IO`. Idempotent ; [nativeFastDeclareSource] la
+     * redémarre. Erreurs : `[INVALID_ARGUMENT]` (source inconnue), `[INVALID_STATE]`
+     * (finalisée), `[CLOSED]`.
+     */
+    @JvmStatic external fun nativeFastStopSource(handle: Long, sourceIndex: Int)
 }

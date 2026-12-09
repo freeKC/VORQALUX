@@ -1,0 +1,18 @@
+== Passivité : ff1-run GC-E1 au seuil du produit AVEC VQ_DIAG_RANGEES et VQ_DIAG_RANGEES_ERR (A) contre la référence de l étude de pureté sans variable (B)
+analyse/conditions.csv : identique à l'octet
+blocks.csv : DIFFÉRENT ; lignes 5 / 5 ; colonnes decode_ms (écart max 724.8000000000002)
+ff1_blocks.csv : DIFFÉRENT ; lignes 5 / 5 ; colonnes total_ms (écart max 790.0999999999999), decode_ms (écart max 790.0999999999999)
+frames.csv : DIFFÉRENT ; lignes 573 / 573 ; colonnes front_ms (écart max 63.5)
+gmi.csv : identique à l'octet
+observations.csv : identique à l'octet
+produit_rejeu.csv : identique à l'octet
+reference.csv : identique à l'octet
+state_codes.csv : identique à l'octet
+state_obs.csv : identique à l'octet
+states.csv : identique à l'octet
+suite_blocs.csv : identique à l'octet
+summary.txt : DIFFÉRENT ; lignes [12, 34, 36]
+types_rejeu.csv : identique à l'octet
+verdict.json : identique à l'octet
+zones.csv : identique à l'octet
+zones_etats.csv : identique à l'octet

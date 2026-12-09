@@ -803,6 +803,12 @@ impl Receiver {
         ChunkCounts::from_array(&self.active.as_ref().map(|s| s.counts()).unwrap_or([0; 5]))
     }
 
+    /// Étiquette de la session active (lecture seule, O(1) ; sert au collecteur multi-sources
+    /// pour compter les symboles d'une autre émission, jamais rattachés à la session active).
+    pub fn active_tag(&self) -> Option<[u8; 8]> {
+        self.active.as_ref().map(|s| s.tag)
+    }
+
     /// Répertoire de la session active.
     pub fn session_dir(&self) -> Option<PathBuf> {
         self.active.as_ref().map(|s| s.dir().to_path_buf())

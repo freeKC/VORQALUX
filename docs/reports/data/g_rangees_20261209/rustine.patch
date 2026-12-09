@@ -1,0 +1,391 @@
+diff -ru src_depart/crates/fast/labreplay/src/ff1run.rs src_diag/crates/fast/labreplay/src/ff1run.rs
+--- src_depart/crates/fast/labreplay/src/ff1run.rs	2026-12-07 15:23:22.647953961 +0100
++++ src_diag/crates/fast/labreplay/src/ff1run.rs	2026-12-09 10:23:26.000000000 +0100
+@@ -1024,6 +1024,21 @@
+             // très mauvais) est comptée à part.
+             let doubtful = best == 0 && b0 > INCOHERENT_BER;
+             self.obs_doubtful += u64::from(doubtful);
++            if diag_rangees::enabled() {
++                let rref: &Reference = reference;
++                diag_rangees::observation(
++                    o,
++                    c,
++                    r.epoch,
++                    &tlabel,
++                    &truth,
++                    rref.geo_of(kind).grid,
++                    [c.wrapping_sub(1), c.wrapping_add(1)].map(|v| {
++                        rref.get(v)
++                            .map(|t| (t, rref.geo_of(t.kind).grid, rref.kind_label(t.kind)))
++                    }),
++                );
++            }
+             let (pn, pe) = pilot_errors(&o.pilot_soft, &o.pilot_level, None);
+             let clean = o.row_clean.iter().filter(|&&x| x).count();
+             for (a, &x) in union.iter_mut().zip(&o.row_clean) {
+@@ -2009,6 +2024,7 @@
+             diag.state(gr, d, &mut reference)?;
+         }
+     }
++    diag_rangees::flush();
+     let regen_s = reference.regen_ms / 1e3;
+     for (idx, row) in &frows {
+         let obs = diag
+@@ -2747,3 +2763,226 @@
+     }
+     finish(&mut summary, "RÉFÉRENCE COHÉRENTE", 0, extra)
+ }
++
++/// DIAGNOSTIC REC-G-21 (enquête G, hors gel) : erreur dure des cellules de chaque rangée admise
++/// d'une observation contre l'état attribué `c` et contre ses voisins `c - 1` et `c + 1`, état
++/// voisin régénéré et lu aux centres des cellules de la grille de `c` (un voisin d'une autre
++/// cellule est lu dans SA grille : bit majoritaire de ses cellules sous une sonde de ±0,5 px
++/// écran ; égalité, pilote ou hors de sa grille : cellule non comparable). Activé par `VQ_DIAG_RANGEES_ERR`
++/// (chemin du CSV) ; sans la variable, rien n'est calculé ni écrit.
++mod diag_rangees {
++    use std::collections::HashMap;
++    use std::io::{BufWriter, Write as _};
++    use std::sync::{Arc, Mutex, OnceLock};
++
++    use vq_fast::front::StateObservation;
++    use vq_fast::CellGrid;
++
++    use crate::ff1ref::RefState;
++
++    type Key = [u32; 12];
++
++    fn path() -> Option<&'static str> {
++        static V: OnceLock<Option<String>> = OnceLock::new();
++        V.get_or_init(|| std::env::var("VQ_DIAG_RANGEES_ERR").ok()).as_deref()
++    }
++
++    pub fn enabled() -> bool {
++        path().is_some()
++    }
++
++    fn out() -> &'static Mutex<Option<BufWriter<std::fs::File>>> {
++        static F: OnceLock<Mutex<Option<BufWriter<std::fs::File>>>> = OnceLock::new();
++        F.get_or_init(|| {
++            let w = path().map(|p| {
++                let mut w = BufWriter::new(std::fs::File::create(p).expect("VQ_DIAG_RANGEES_ERR"));
++                writeln!(
++                    w,
++                    "image,compteur,epoque,type,rangee,y,purete,cellules,erreurs,\
++                     type_p,comparables_p,differentes_p,vers_p,erreurs_egales_p,\
++                     type_s,comparables_s,differentes_s,vers_s,erreurs_egales_s"
++                )
++                .ok();
++                w
++            });
++            Mutex::new(w)
++        })
++    }
++
++    pub fn flush() {
++        if let Some(w) = out().lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
++            w.flush().ok();
++        }
++    }
++
++    fn key(a: &CellGrid, b: &CellGrid) -> Key {
++        [
++            a.cell_px, a.cols, a.rows, a.x0, a.y0, a.pilot_spacing, b.cell_px, b.cols, b.rows, b.x0,
++            b.y0, b.pilot_spacing,
++        ]
++    }
++
++    /// Rang de donnée de la cellule `(cx, cy)` de `g` (`None` : pilote).
++    fn data_index(g: &CellGrid, cx: u32, cy: u32) -> Option<usize> {
++        if g.pilot_at(cx, cy).is_some() {
++            return None;
++        }
++        let p = g.pilot_spacing;
++        let before = if g.row_has_pilots(cy) && p != 0 && cx > p / 2 {
++            ((cx - p / 2 - 1) / p + 1) as usize
++        } else {
++            0
++        };
++        Some(g.data_row_start(cy) + cx as usize - before)
++    }
++
++    /// Cellule de `g` qui contient le point écran `(x, y)` (`None` hors grille).
++    fn cell_of(g: &CellGrid, x: f64, y: f64) -> Option<(u32, u32)> {
++        let c = f64::from(g.cell_px);
++        let fx = ((x - f64::from(g.x0)) / c).floor();
++        let fy = ((y - f64::from(g.y0)) / c).floor();
++        if fx < 0.0 || fy < 0.0 || fx >= f64::from(g.cols) || fy >= f64::from(g.rows) {
++            return None;
++        }
++        Some((fx as u32, fy as u32))
++    }
++
++    /// Pour chaque cellule de données de `a`, rangs de donnée dans `b` des cellules de `b` sous la
++    /// sonde de ±0,5 px écran autour du centre (1 à 4 cellules distinctes, -1 : place libre ;
++    /// `[-2; 4]` : une sonde hors de la grille de `b` ou sur un pilote, non comparable). Le bit du
++    /// voisin est le bit majoritaire de ces cellules (égalité : non comparable). Mise en cache par
++    /// couple de grilles.
++    fn mapping(a: &CellGrid, b: &CellGrid) -> Arc<Vec<[i32; 4]>> {
++        static C: OnceLock<Mutex<HashMap<Key, Arc<Vec<[i32; 4]>>>>> = OnceLock::new();
++        let c = C.get_or_init(|| Mutex::new(HashMap::new()));
++        let k = key(a, b);
++        if let Some(m) = c.lock().unwrap_or_else(|e| e.into_inner()).get(&k) {
++            return Arc::clone(m);
++        }
++        let mut m = Vec::with_capacity(a.data_cells());
++        for cy in 0..a.rows {
++            for cx in 0..a.cols {
++                if a.pilot_at(cx, cy).is_some() {
++                    continue;
++                }
++                let (x, y) = a.cell_center(cx, cy);
++                let mut e = [-1i32; 4];
++                let mut nb = 0usize;
++                for (dx, dy) in [(-0.5, -0.5), (0.5, -0.5), (-0.5, 0.5), (0.5, 0.5)] {
++                    let j = cell_of(b, x + dx, y + dy)
++                        .and_then(|(bx, by)| data_index(b, bx, by))
++                        .map_or(-2, |j| j as i32);
++                    if j == -2 {
++                        e = [-2; 4];
++                        break;
++                    }
++                    if !e[..nb].contains(&j) {
++                        e[nb] = j;
++                        nb += 1;
++                    }
++                }
++                m.push(e);
++            }
++        }
++        let m = Arc::new(m);
++        c.lock()
++            .unwrap_or_else(|e| e.into_inner())
++            .insert(k, Arc::clone(&m));
++        m
++    }
++
++    /// Une ligne par rangée admise (propre) de l'observation `o` de l'état `c`.
++    #[allow(clippy::too_many_arguments)]
++    pub fn observation(
++        o: &StateObservation,
++        c: u32,
++        epoch: u32,
++        label: &str,
++        truth: &RefState,
++        grid: CellGrid,
++        neighbours: [Option<(&RefState, CellGrid, String)>; 2],
++    ) {
++        use std::fmt::Write as _;
++        let g = o.grid;
++        if g != grid || o.soft.len() != g.data_cells() || truth.bits.len() * 64 < g.data_cells() {
++            return;
++        }
++        let maps: Vec<Option<(&RefState, Arc<Vec<[i32; 4]>>, &str)>> = neighbours
++            .iter()
++            .map(|n| {
++                n.as_ref().map(|(t, gv, l)| {
++                    let m = if *gv == g {
++                        Arc::new(Vec::new())
++                    } else {
++                        mapping(&g, gv)
++                    };
++                    (*t, m, l.as_str())
++                })
++            })
++            .collect();
++        let mut s = String::new();
++        for cy in 0..g.rows {
++            if !o.row_clean.get(cy as usize).copied().unwrap_or(false) {
++                continue;
++            }
++            let start = g.data_row_start(cy);
++            let len = g.data_row_len(cy);
++            let (mut n, mut e) = (0u64, 0u64);
++            // Par voisin : cellules comparables ; différentes dans c et le voisin ; parmi elles,
++            // décidées comme le voisin ; erreurs parmi les cellules égales dans c et le voisin.
++            let mut v = [[0u64; 4]; 2];
++            for i in start..start + len {
++                let y = o.soft[i];
++                if !y.is_finite() {
++                    continue;
++                }
++                let dec = u8::from(y >= 0.5);
++                let tc = truth.bit(i);
++                n += 1;
++                e += u64::from(dec != tc);
++                for (k, m) in maps.iter().enumerate() {
++                    let Some((t, map, _)) = m else { continue };
++                    let nbits = t.bits.len() * 64;
++                    let tv = if map.is_empty() {
++                        if i >= nbits {
++                            continue;
++                        }
++                        t.bit(i)
++                    } else {
++                        let e = map[i];
++                        if e[0] < 0 || e.iter().any(|&j| j >= 0 && j as usize >= nbits) {
++                            continue;
++                        }
++                        let (mut ones, mut cnt) = (0u32, 0u32);
++                        for &j in e.iter().filter(|&&j| j >= 0) {
++                            cnt += 1;
++                            ones += u32::from(t.bit(j as usize));
++                        }
++                        if 2 * ones == cnt {
++                            continue;
++                        }
++                        u8::from(2 * ones > cnt)
++                    };
++                    v[k][0] += 1;
++                    if tv != tc {
++                        v[k][1] += 1;
++                        v[k][2] += u64::from(dec == tv);
++                    } else {
++                        v[k][3] += u64::from(dec != tc);
++                    }
++                }
++            }
++            let (_, yc) = g.cell_center(0, cy);
++            let pur = o.row_purity.get(cy as usize).copied().unwrap_or(f32::NAN);
++            write!(s, "{},{c},{epoch},{label},{cy},{yc:.1},{pur:.4},{n},{e}", o.frame).ok();
++            for (k, m) in maps.iter().enumerate() {
++                let l = m.as_ref().map_or("-", |x| x.2);
++                write!(s, ",{l},{},{},{},{}", v[k][0], v[k][1], v[k][2], v[k][3]).ok();
++            }
++            s.push('\n');
++        }
++        if let Some(w) = out().lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
++            w.write_all(s.as_bytes()).ok();
++        }
++    }
++}
+diff -ru src_depart/crates/fast/src/ff1/front.rs src_diag/crates/fast/src/ff1/front.rs
+--- src_depart/crates/fast/src/ff1/front.rs	2026-12-07 15:23:22.647953961 +0100
++++ src_diag/crates/fast/src/ff1/front.rs	2026-12-09 10:16:39.000000000 +0100
+@@ -1475,6 +1475,9 @@
+         // bandeau de la nouvelle peut montrer l'ancienne ; ni l'autre bandeau ni la prédiction
+         // ne l'identifient (état fantôme sinon).
+         let switched = l.had_session && out.session_change.is_some();
++        // DIAGNOSTIC REC-G-21 (VQ_DIAG_RANGEES) : une ligne par rangée de règle ; sans la
++        // variable, rien n'est calculé ni écrit.
++        let mut diag_rangees: Option<String> = crate::front::diag::rangees_path().map(|_| String::new());
+         for s in &samples {
+             let half = usize::from(s.y >= mid_y);
+             if foreign[half] || (switched && hpos[half].is_none()) {
+@@ -1482,6 +1485,9 @@
+                 if s.side.iter().any(|x| x.is_some()) {
+                     ruler_rows += 1;
+                 }
++                if let Some(dl) = diag_rangees.as_mut() {
++                    diag_rangee_line(dl, input.index, s, half, None, '-', total, None, "etrangere");
++                }
+                 row_state.push(None);
+                 continue;
+             }
+@@ -1494,6 +1500,7 @@
+                 }
+             };
+             let mut st = resolve_row(s, reference, total, crate::front::diag::purity().unwrap_or(self.opts.purity));
++            let st_diag = st;
+             // Une image ne couvre que quelques états : une rangée résolue loin de sa référence
+             // vient d'une lecture de règle aberrante (géométrie fausse), pas d'un état réel.
+             if let (Some((p, _, _)), Some(r)) = (st, reference) {
+@@ -1502,6 +1509,23 @@
+                     st = None;
+                 }
+             }
++            if let Some(dl) = diag_rangees.as_mut() {
++                let src = if a.or(b).is_some() { 'b' } else if reference.is_some() { 'p' } else { '-' };
++                let sides = [0usize, 1].map(|k| {
++                    s.side[k].and_then(|(code, _)| {
++                        reference.and_then(|r| crate::schedule::resolve_code(code, r, total))
++                    })
++                });
++                let cause = match (st_diag, st) {
++                    _ if reference.is_none() => "sans_reference",
++                    (None, _) => "sans_regle",
++                    (Some(_), None) => "ecart",
++                    (Some((_, true, _)), Some(_)) => "admise",
++                    _ if sides[0].is_some() && sides[1].is_some() && sides[0] != sides[1] => "desaccord",
++                    _ => "purete",
++                };
++                diag_rangee_line(dl, input.index, s, half, reference, src, total, st_diag, cause);
++            }
+             if s.side.iter().any(|x| x.is_some()) {
+                 ruler_rows += 1;
+             }
+@@ -1510,6 +1534,17 @@
+             }
+             row_state.push(st);
+         }
++        if let (Some(dl), Some(path)) = (diag_rangees, crate::front::diag::rangees_path()) {
++            use std::io::Write as _;
++            static FR: std::sync::OnceLock<Mutex<std::fs::File>> = std::sync::OnceLock::new();
++            let f = FR.get_or_init(|| {
++                let mut f = std::fs::File::create(path).expect("VQ_DIAG_RANGEES");
++                writeln!(f, "image,y,moitie,reference,source_ref,code_g,purete_g,etat_g,code_d,purete_d,etat_d,etat,purete,propre,cause").ok();
++                Mutex::new(f)
++            });
++            let mut g = f.lock().unwrap_or_else(|e| e.into_inner());
++            g.write_all(dl.as_bytes()).ok();
++        }
+         out.identified_by_previous = used_prev && hpos.iter().all(|h| h.is_none());
+         out.ruler_rows = ruler_rows;
+         out.clean_row_fraction = if row_state.is_empty() {
+@@ -1800,6 +1835,41 @@
+     }
+ }
+ 
++/// DIAGNOSTIC REC-G-21 : une ligne du vidage par rangée de règle (`VQ_DIAG_RANGEES`).
++/// `etat_g` / `etat_d` : état résolu par chaque côté seul ; `etat`, `purete`, `propre` : résultat
++/// de `resolve_row` avant le contrôle d'écart à la référence ; `cause` : issue de la rangée.
++#[allow(clippy::too_many_arguments)]
++fn diag_rangee_line(
++    dl: &mut String,
++    index: u64,
++    s: &crate::front::RulerSample,
++    half: usize,
++    reference: Option<u64>,
++    src: char,
++    total: u64,
++    st: Option<(u64, bool, f32)>,
++    cause: &str,
++) {
++    use std::fmt::Write as _;
++    let opt = |v: Option<u64>| v.map(|x| x.to_string()).unwrap_or_default();
++    write!(dl, "{index},{:.1},{half},{},{src}", s.y, opt(reference)).ok();
++    for k in 0..2 {
++        match s.side[k] {
++            Some((code, p)) => {
++                let e = reference.and_then(|r| crate::schedule::resolve_code(code, r, total));
++                write!(dl, ",{code},{p:.4},{}", opt(e)).ok();
++            }
++            None => {
++                dl.push_str(",,,");
++            }
++        }
++    }
++    match st {
++        Some((p, clean, pur)) => writeln!(dl, ",{p},{pur:.4},{},{cause}", u8::from(clean)).ok(),
++        None => writeln!(dl, ",,,,{cause}").ok(),
++    };
++}
++
+ /// Issue de la lecture des bandeaux.
+ enum Banners {
+     /// Pas de géométrie FF1 (aucune session) ou homographie impossible.
+diff -ru src_depart/crates/fast/src/front.rs src_diag/crates/fast/src/front.rs
+--- src_depart/crates/fast/src/front.rs	2026-12-07 15:23:22.647953961 +0100
++++ src_diag/crates/fast/src/front.rs	2026-12-09 10:16:08.000000000 +0100
+@@ -317,6 +317,12 @@
+         /// Par rangée et par côté lu : (y écran, côté, code, transition, excès stable, sc).
+         pub static ROWS: RefCell<Vec<(f64, u8, u8, f32, f32, f32)>> = RefCell::new(Vec::new());
+     }
++    /// DIAGNOSTIC REC-G-21 : chemin du vidage par rangée de règle du front FF1
++    /// (`VQ_DIAG_RANGEES`) ; absent : aucun vidage, aucun calcul en plus.
++    pub fn rangees_path() -> Option<&'static str> {
++        static V: OnceLock<Option<String>> = OnceLock::new();
++        V.get_or_init(|| std::env::var("VQ_DIAG_RANGEES").ok()).as_deref()
++    }
+ }
+ 
+ /// Tolérance de modèle sur un gain de bit de transition emprunté (voir le labo).

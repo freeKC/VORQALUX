@@ -1,0 +1,27 @@
+DEBUT 2026-12-09T10:26:11+01:00
+identite ref F-r3 code 0 468.28_s_430016_Kio rustine
+identite ref GC-E5p code 0 974.95_s_2905676_Kio purete
+identite ref GC-E5p code 0 975.19_s_2905708_Kio rustine
+identite fast-decode GC-E5p code 0 75.55_s_81136_Kio
+IDENTITE_FINIE 2026-12-09T10:43:42+01:00
+decompte ref GC-E1 code 0 207.27_s_1149544_Kio rustine
+decompte ref F-r3 code 0 320.96_s_427996_Kio rustine
+decompte ref GC-E3 code 4 817.69_s_2506376_Kio rustine
+decompte ref GA-E3 code 4 990.37_s_1876192_Kio rustine
+decompte 0.80 GC-E1 code 0 233.45_s_1148088_Kio rustine
+decompte 0.80 GC-E3 code 4 841.94_s_2513040_Kio rustine
+decompte 0.80 F-r3 code 0 321.36_s_424448_Kio rustine
+decompte 0.80 GA-E3 code 4 1004.63_s_1872036_Kio rustine
+decompte 0.70 GC-E1 code 0 228.82_s_1148560_Kio rustine
+decompte 0.70 GC-E3 code 4 830.07_s_2513100_Kio rustine
+decompte 0.70 F-r3 code 0 319.24_s_431200_Kio rustine
+decompte 0.70 GA-E3 code 4 995.77_s_1873268_Kio rustine
+decompte 0.90 GC-E3 code 4 846.37_s_2505172_Kio rustine
+decompte 0.90 GA-E3 code 0 1040.90_s_1874072_Kio rustine
+decompte 0.80 GC-E5 NOT RUN (perimetre reduit)
+decompte 0.80 GC-E5p NOT RUN (perimetre reduit)
+decompte ref GC-E5 code 6 956.79_s_3445960_Kio rustine
+decompte ref GC-E5p code 0 945.68_s_2952804_Kio rustine
+decompte 0.70 GC-E5 code 0 1001.83_s_3446068_Kio rustine
+decompte 0.70 GC-E5p code 0 919.42_s_2956192_Kio rustine
+FIN 2026-12-09T11:57:54+01:00

@@ -33,11 +33,20 @@
 //! | `auto_finalize` | booléen | true | SHA-256 final et publication dès que tous les chunks sont prouvés |
 //! | `fingerprint` | booléen | false | empreintes SHA-256 du décodage (mêmes définitions que `vq_fast_bench stages`) : identité PC / téléphone |
 //! | `neighbor_eq` | booléen | false | EXPÉRIMENTAL (lot L8c) : égaliseur à voisinage aveugle avant l'étalonnage (`vq_fast::ff1::neighbor`, zones 8 × 5, fenêtre de 8 états) ; son coût s'ajoute à l'étage d'étalonnage |
+//! | `max_pipeline_threads` | 3..=64 ou null | null : max(16, fils de la source 0) | EXPÉRIMENTAL (multi-sources) : fils de pipeline au plus, toutes sources confondues (une source compte front + 1 + LDPC) ; absent, il couvre toujours la source 0 (toute configuration valide avant les sources multiples le reste) ; donné, il doit couvrir la source 0 |
+//! | `fusion_symbol_window` | 1024..=262144 | 65536 | EXPÉRIMENTAL : symboles récents suivis par le collecteur commun (attribution par source, recouvrement, contradictions) ; ≈ 7 Mio à 65 536, ≈ 28 Mio au plafond |
+//! | `fusion_state_window` | 64..=65536 | 4096 | EXPÉRIMENTAL : états récents suivis par le collecteur (états communs et exclusifs) |
+//!
+//! Déclaration d'une source supplémentaire (`nativeFastDeclareSource`, [`SourceSpec`]) : JSON
+//! `{"front_threads": F, "ldpc_threads": L, "input_queue": Q, "info": {…}}`, tous facultatifs ;
+//! réglages du pipeline par défaut : ceux de la configuration de la session ; `info` : description
+//! statique (`vq_rx::multi::SourceInfo`). Champ inconnu refusé.
 
 use serde::Deserialize;
 use vq_fast::ff1::realtime::{RealtimeConfig, DEFAULT_REGISTER_EVERY, MAX_THREADS};
 use vq_fast::ff1::{Ff1CodeSet, NeighborEqConfig, TrackingOptions};
 use vq_rx::ff1::ff1_limits;
+use vq_rx::multi::{CollectorLimits, SourceInfo};
 use vq_rx::Limits;
 
 use crate::session::error::FfiError;
@@ -53,6 +62,14 @@ pub const MAX_INPUT_QUEUE: usize = 4096;
 pub const MAX_STATE_QUEUE: usize = 64;
 /// Plafond de `register_every`.
 pub const MAX_REGISTER_EVERY: u32 = 64;
+/// Sources au plus par session rapide (indices 0 à 7).
+pub const MAX_FAST_SOURCES: usize = 8;
+/// Plafond de `max_pipeline_threads`.
+pub const MAX_PIPELINE_THREADS: usize = 64;
+/// Budget de fils par défaut (au moins les fils de la source 0).
+pub const DEFAULT_PIPELINE_THREADS: usize = 16;
+/// Plafond de `fusion_symbol_window` (≈ 28 Mio de table).
+pub const MAX_SYMBOL_WINDOW: usize = 1 << 18;
 
 /// Consentement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize)]
@@ -108,6 +125,9 @@ pub struct FastConfig {
     pub auto_finalize: bool,
     pub fingerprint: bool,
     pub neighbor_eq: bool,
+    pub max_pipeline_threads: Option<usize>,
+    pub fusion_symbol_window: usize,
+    pub fusion_state_window: usize,
 }
 
 impl Default for FastConfig {
@@ -144,6 +164,9 @@ impl Default for FastConfig {
             auto_finalize: true,
             fingerprint: false,
             neighbor_eq: false,
+            max_pipeline_threads: None,
+            fusion_symbol_window: vq_rx::multi::DEFAULT_SYMBOL_WINDOW,
+            fusion_state_window: vq_rx::multi::DEFAULT_STATE_WINDOW,
         }
     }
 }
@@ -216,6 +239,24 @@ impl FastConfig {
         }
         if self.fsync_interval_ms == Some(0) {
             return Err(bad("fsync_interval_ms doit être > 0"));
+        }
+        let own = self.shape().threads();
+        if self
+            .max_pipeline_threads
+            .is_some_and(|m| !(own..=MAX_PIPELINE_THREADS).contains(&m))
+        {
+            return Err(bad(format!(
+                "max_pipeline_threads hors de {own}..={MAX_PIPELINE_THREADS} (la source 0 compte \
+                 front_threads + 1 + ldpc_threads fils)"
+            )));
+        }
+        if !(1024..=MAX_SYMBOL_WINDOW).contains(&self.fusion_symbol_window) {
+            return Err(bad(format!(
+                "fusion_symbol_window hors de 1024..={MAX_SYMBOL_WINDOW}"
+            )));
+        }
+        if !(64..=1 << 16).contains(&self.fusion_state_window) {
+            return Err(bad("fusion_state_window hors de 64..=65536"));
         }
         self.expected_sha256()?;
         self.expected_tag()?;
@@ -300,15 +341,159 @@ impl FastConfig {
         rt
     }
 
+    /// Budget de fils de pipeline : la valeur donnée, sinon max(16, fils de la source 0).
+    pub fn pipeline_budget(&self) -> usize {
+        self.max_pipeline_threads
+            .unwrap_or_else(|| DEFAULT_PIPELINE_THREADS.max(self.shape().threads()))
+    }
+
+    /// Plafonds du collecteur commun.
+    pub fn collector_limits(&self) -> CollectorLimits {
+        CollectorLimits {
+            symbol_window: self.fusion_symbol_window,
+            state_window: self.fusion_state_window,
+        }
+    }
+
+    /// Forme du pipeline de la source 0.
+    pub fn shape(&self) -> PipelineShape {
+        PipelineShape {
+            front_threads: self.front_threads,
+            ldpc_threads: self.ldpc_threads,
+            input_queue: self.input_queue,
+        }
+    }
+
     /// Un épinglage est demandé.
     pub fn pins_requested(&self) -> bool {
         self.pin_front.is_some() || self.pin_calib.is_some() || self.pin_ldpc.is_some()
     }
 }
 
+/// Forme du pipeline d'une source : fils de front et LDPC (l'étalonnage a toujours 1 fil),
+/// file d'entrée. Les autres réglages sont ceux de la session.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PipelineShape {
+    pub front_threads: usize,
+    pub ldpc_threads: usize,
+    pub input_queue: usize,
+}
+
+impl PipelineShape {
+    /// Fils du pipeline (front + étalonnage + LDPC).
+    pub fn threads(&self) -> usize {
+        self.front_threads + 1 + self.ldpc_threads
+    }
+}
+
+/// Déclaration d'une source (JSON de `nativeFastDeclareSource`, EXPÉRIMENTAL).
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct SourceSpec {
+    /// Fils de front (1..=8 ; défaut : ceux de la session).
+    pub front_threads: Option<usize>,
+    /// Fils LDPC (1..=8 ; défaut : ceux de la session).
+    pub ldpc_threads: Option<usize>,
+    /// File d'entrée (1..=4096 ; défaut : celle de la session).
+    pub input_queue: Option<usize>,
+    /// Description statique de la source.
+    pub info: Option<SourceInfo>,
+}
+
+impl SourceSpec {
+    /// Analyse et valide `json` ; chaîne vide : déclaration sans réglage ni description.
+    pub fn parse(json: &str) -> Result<SourceSpec, FfiError> {
+        let s: SourceSpec = if json.trim().is_empty() {
+            SourceSpec::default()
+        } else {
+            serde_json::from_str(json)
+                .map_err(|e| bad(format!("déclaration de source JSON invalide : {e}")))?
+        };
+        let t = 1..=MAX_THREADS;
+        if s.front_threads.is_some_and(|v| !t.contains(&v))
+            || s.ldpc_threads.is_some_and(|v| !t.contains(&v))
+        {
+            return Err(bad(format!(
+                "front_threads et ldpc_threads : 1 à {MAX_THREADS}"
+            )));
+        }
+        if s.input_queue
+            .is_some_and(|q| !(1..=MAX_INPUT_QUEUE).contains(&q))
+        {
+            return Err(bad(format!("input_queue hors de 1..={MAX_INPUT_QUEUE}")));
+        }
+        if let Some(i) = &s.info {
+            i.validate().map_err(|e| bad(format!("info : {e}")))?;
+        }
+        Ok(s)
+    }
+
+    /// Au moins un réglage du pipeline est donné.
+    pub fn has_pipeline(&self) -> bool {
+        self.front_threads.is_some() || self.ldpc_threads.is_some() || self.input_queue.is_some()
+    }
+
+    /// Forme demandée, complétée par `base`.
+    pub fn shape(&self, base: PipelineShape) -> PipelineShape {
+        PipelineShape {
+            front_threads: self.front_threads.unwrap_or(base.front_threads),
+            ldpc_threads: self.ldpc_threads.unwrap_or(base.ldpc_threads),
+            input_queue: self.input_queue.unwrap_or(base.input_queue),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn source_specs_are_checked_and_complete_the_session_shape() {
+        let base = FastConfig::default().shape();
+        let s = SourceSpec::parse("").unwrap();
+        assert!(!s.has_pipeline());
+        assert_eq!(s.shape(base), base);
+        let s = SourceSpec::parse(
+            r#"{"front_threads": 1, "input_queue": 6,
+                "info": {"label": "téléobjectif", "width": 960, "height": 720}}"#,
+        )
+        .unwrap();
+        assert!(s.has_pipeline());
+        let sh = s.shape(base);
+        assert_eq!(
+            (sh.front_threads, sh.ldpc_threads, sh.input_queue),
+            (1, 2, 6)
+        );
+        assert_eq!(sh.threads(), 4);
+        assert_eq!(s.info.unwrap().width, Some(960));
+        for bad in [
+            r#"{"front_threads": 0}"#,
+            r#"{"ldpc_threads": 9}"#,
+            r#"{"input_queue": 0}"#,
+            r#"{"info": {"orientation_deg": 45}}"#,
+            r#"{"info": {"numero_de_serie": "x"}}"#,
+            r#"{"inconnu": 1}"#,
+        ] {
+            let e = SourceSpec::parse(bad).unwrap_err();
+            assert_eq!(e.code(), "INVALID_ARGUMENT", "{bad}");
+        }
+        for bad in [
+            r#"{"max_pipeline_threads": 4}"#,
+            r#"{"max_pipeline_threads": 65}"#,
+            r#"{"fusion_symbol_window": 10}"#,
+            r#"{"fusion_state_window": 1}"#,
+        ] {
+            let e = FastConfig::parse(bad).unwrap_err();
+            assert_eq!(e.code(), "INVALID_ARGUMENT", "{bad}");
+        }
+        let c = FastConfig::parse(r#"{"max_pipeline_threads": 5}"#).unwrap();
+        assert_eq!(c.pipeline_budget(), 5);
+        assert_eq!(FastConfig::parse("").unwrap().pipeline_budget(), 16);
+        // I2 : une configuration valide avant les sources multiples le reste (8 + 1 + 8 fils).
+        let c = FastConfig::parse(r#"{"front_threads": 8, "ldpc_threads": 8}"#).unwrap();
+        assert_eq!(c.pipeline_budget(), 17);
+        assert!(FastConfig::parse(r#"{"fusion_symbol_window": 262145}"#).is_err());
+    }
 
     #[test]
     fn defaults_follow_the_realtime_pipeline_and_p0_transport() {

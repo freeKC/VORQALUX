@@ -16,6 +16,8 @@ public final class NativeCore {
     }
 
     public static final int ABI_VERSION = 2;
+    /** Version mineure attendue (champ {@code abi_minor}) : sources multiples. */
+    public static final int ABI_MINOR = 1;
     public static final int E_INVALID_HANDLE = -1;
     public static final int E_INVALID_ARGUMENT = -2;
     public static final int E_BUFFER_TOO_SMALL = -3;
@@ -28,6 +30,8 @@ public final class NativeCore {
     public static final int FAST_ACCEPTED = 0;
     /** Profil rapide : file d'entrée pleine, image refusée (règle (1)). */
     public static final int E_QUEUE_FULL = -9;
+    /** Sources multiples : source inconnue ou arrêtée. */
+    public static final int E_UNKNOWN_SOURCE = -10;
 
     public static native String nativeVersion();
     public static native long nativeCreate(String storeDir, String configJson);
@@ -64,4 +68,9 @@ public final class NativeCore {
     public static native void nativeFastSetDeviceState(long handle, String deviceJson);
     public static native void nativeFastStartTrace(long handle, String path);
     public static native void nativeFastStopTrace(long handle);
+    public static native void nativeFastDeclareSource(long handle, int sourceIndex, String sourceJson);
+    public static native int nativeFastSubmitFrameSource(long handle, int sourceIndex, ByteBuffer yPlane,
+            int width, int height, int rowStride, int pixelStride, long timestampNs, long exposureNs,
+            int iso, long rollingShutterSkewNs, long captureNumber, int generation);
+    public static native void nativeFastStopSource(long handle, int sourceIndex);
 }

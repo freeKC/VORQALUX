@@ -56,5 +56,9 @@ path = "examples/vq_ffi_bench.rs"
 name = "vq_ffi_fast_replay"
 path = "examples/vq_ffi_fast_replay.rs"
 
+[[example]]
+name = "vq_ffi_multi_replay"
+path = "examples/vq_ffi_multi_replay.rs"
+
 [lints]
 workspace = true

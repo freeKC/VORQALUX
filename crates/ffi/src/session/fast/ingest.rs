@@ -1,6 +1,13 @@
 //! Côté ingestion de la session rapide, possédé par le fil `vq-ff1-ingest` (et lu par
-//! l'interface sous le même verrou) : événements du pipeline → `Ff1Ingest` → `vq_rx::Receiver`
+//! l'interface sous le même verrou) : événements des pipelines (une ou plusieurs sources) →
+//! collecteur commun `vq_rx::multi::MultiCollector` → `Ff1Ingest` → `vq_rx::Receiver`
 //! persistant, consentement, complétion, finalisation SHA-256, débits, empreintes, trace JSONL.
+//!
+//! Plusieurs sources : les sections globales de l'instantané sont le cumul de toutes les sources
+//! (événements ingérés dans l'ordre d'arrivée ; les empreintes `fingerprint` suivent cet ordre,
+//! déterministe avec une seule source seulement) ; `sources` en donne le détail et `fusion` les
+//! statistiques du collecteur. Les débits « capteur » globaux suivent l'horodatage de la dernière
+//! image traitée, quelle que soit sa source (même base de temps supposée pour toutes).
 //!
 //! Adaptation LOCALE de la chaîne de transport de `apps/cli/src/fastrealtime.rs` (consommateur
 //! `consume`/`handle`) et de `apps/cli/src/fastdecode.rs` (`RxSide`, `note_tag`,
@@ -21,18 +28,18 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use vq_fast::ff1::realtime::{AbandonCause, FrameEvent, StateEvent};
 use vq_fast::ff1::{Ff1Header, RealtimeEvent, StateDecoded};
-use vq_rx::ff1::Ff1Ingest;
+use vq_rx::multi::{MultiCollector, SourceId};
 use vq_rx::{ManifestInfo, Progress, RxError, RxState};
 
 use super::config::{Accept, FastConfig};
 use super::snapshot::{
     BlocksInfo, ConfigView, CoreFrames, CpuSection, DeviceInfo, DeviceState, FastEvent,
     FastSnapshot, FinalFileInfo, FingerprintInfo, ForeignManifest, FramesInfo, ManifestView,
-    PipelineInfo, ProcessInfo, ProgressInfo, StageLatencies, StatesInfo, StorageInfo,
-    ThroughputInfo, TimeInfo, TraceInfo,
+    ObservationInfo, PipelineInfo, ProcessInfo, ProgressInfo, SourcePipeline, SourceView,
+    StageLatencies, StatesInfo, StorageInfo, ThroughputInfo, TimeInfo, TraceInfo,
 };
 use super::stats::{LatencyHist, RateSample, RateWindow, WINDOW_MS};
-use super::Shared;
+use super::{Shared, SourceSlot, SubmitSide};
 use crate::session::error::FfiError;
 use crate::session::trace::{thermal_name, GIT_COMMIT};
 use crate::session::util::{hex, lock};
@@ -49,6 +56,84 @@ const TAGS_KEPT: usize = 64;
 const CORES_KEPT: usize = 1024;
 /// Période des relevés de la progression de `vq-rx` (rattachement, fenêtre de débits).
 const PROGRESS_PERIOD_MS: u64 = 250;
+
+/// Compteurs d'une source tenus par le fil d'ingestion (événements de son pipeline).
+#[derive(Clone, Debug, Default)]
+struct SourceCounters {
+    frames_processed: u64,
+    frames_locked: u64,
+    frames_with_banner: u64,
+    states: StatesInfo,
+    blocks: BlocksInfo,
+}
+
+/// Cumul des côtés soumission des sources (images, retard de soumission, première image).
+pub(crate) struct SubmitTotals {
+    pub frames: FramesInfo,
+    pub submit_ms: LatencyHist,
+    pub first_ms: Option<u64>,
+}
+
+/// Cumule les côtés soumission ; une seule source : ses valeurs telles quelles.
+pub(crate) fn submit_totals(sh: &Shared) -> SubmitTotals {
+    let mut out: Option<SubmitTotals> = None;
+    let mut last: Option<u64> = None;
+    for slot in sh.slots() {
+        let s = lock(&slot.submit);
+        match out.as_mut() {
+            None => {
+                last = s.last_ms;
+                out = Some(SubmitTotals {
+                    frames: s.frames.clone(),
+                    submit_ms: s.submit_ms.clone(),
+                    first_ms: s.first_ms,
+                });
+            }
+            Some(t) => {
+                add_frames(&mut t.frames, &s.frames);
+                // Dernières valeurs : celles de la source soumise le plus récemment.
+                if s.last_ms.is_some() && s.last_ms >= last {
+                    last = s.last_ms;
+                    t.frames.last_width = s.frames.last_width;
+                    t.frames.last_height = s.frames.last_height;
+                    t.frames.last_timestamp_ns = s.frames.last_timestamp_ns;
+                }
+                if s.frames.last_error.is_some() {
+                    t.frames.last_error = s.frames.last_error.clone();
+                }
+                t.submit_ms.merge_from(&s.submit_ms);
+                t.first_ms = match (t.first_ms, s.first_ms) {
+                    (Some(a), Some(b)) => Some(a.min(b)),
+                    (a, b) => a.or(b),
+                };
+            }
+        }
+    }
+    let mut t = out.unwrap_or(SubmitTotals {
+        frames: FramesInfo::default(),
+        submit_ms: LatencyHist::default(),
+        first_ms: None,
+    });
+    let unknown = sh
+        .unknown_source_submits
+        .load(std::sync::atomic::Ordering::Acquire);
+    t.frames.submitted += unknown;
+    t.frames.refused_unknown_source += unknown;
+    t
+}
+
+fn add_frames(a: &mut FramesInfo, b: &FramesInfo) {
+    a.submitted += b.submitted;
+    a.accepted += b.accepted;
+    a.refused_queue_full += b.refused_queue_full;
+    a.refused_invalid += b.refused_invalid;
+    a.refused_buffer_too_small += b.refused_buffer_too_small;
+    a.refused_paused += b.refused_paused;
+    a.refused_closed += b.refused_closed;
+    a.refused_unknown_source += b.refused_unknown_source;
+    a.internal_errors += b.internal_errors;
+    a.camera_dropped += b.camera_dropped;
+}
 
 /// Rattachement de la session active à ce handle (base du débit moyen).
 #[derive(Clone, Copy, Debug)]
@@ -224,7 +309,10 @@ struct TraceLine<'a> {
 
 /// État possédé par le fil d'ingestion.
 pub(crate) struct IngestCore {
-    pub ingest: Ff1Ingest,
+    /// Collecteur commun (une ou plusieurs sources) et son consommateur `Ff1Ingest`.
+    pub fusion: MultiCollector,
+    /// Compteurs par source (indice local).
+    per_source: Vec<SourceCounters>,
     accept: Accept,
     expect_sha: Option<[u8; 32]>,
     expect_tag: Option<[u8; 8]>,
@@ -304,9 +392,10 @@ fn ratio(a: u64, b: u64) -> Option<f64> {
 }
 
 impl IngestCore {
-    pub fn new(ingest: Ff1Ingest, cfg: &FastConfig) -> Result<IngestCore, FfiError> {
+    pub fn new(fusion: MultiCollector, cfg: &FastConfig) -> Result<IngestCore, FfiError> {
         Ok(IngestCore {
-            ingest,
+            fusion,
+            per_source: Vec::new(),
             accept: cfg.accept,
             expect_sha: cfg.expected_sha256()?,
             expect_tag: cfg.expected_tag()?,
@@ -371,24 +460,56 @@ impl IngestCore {
 
     // ------------------------------------------------------------------ événements
 
-    /// Traite un événement du pipeline.
-    pub fn handle(&mut self, ev: RealtimeEvent, now_ms: u64, sh: &Shared) {
+    fn src(&mut self, source: u32) -> &mut SourceCounters {
+        let i = source as usize;
+        if self.per_source.len() <= i {
+            self.per_source.resize(i + 1, SourceCounters::default());
+        }
+        &mut self.per_source[i]
+    }
+
+    /// Traite un événement du pipeline de la source `source`.
+    pub fn handle(&mut self, ev: RealtimeEvent, source: u32, now_ms: u64, sh: &Shared) {
         match ev {
-            RealtimeEvent::Frame(e) => self.on_frame(&e),
-            RealtimeEvent::State(e) => self.on_state(&e, now_ms, sh),
+            RealtimeEvent::Frame(e) => self.on_frame(&e, source),
+            RealtimeEvent::State(e) => self.on_state(&e, source, now_ms, sh),
             RealtimeEvent::Abandoned(a) => match a.cause {
-                AbandonCause::BeforeCalibration => self.states.abandoned_before_calibration += 1,
-                AbandonCause::BeforeLdpc => self.states.abandoned_before_ldpc += 1,
+                AbandonCause::BeforeCalibration => {
+                    self.states.abandoned_before_calibration += 1;
+                    self.src(source).states.abandoned_before_calibration += 1;
+                }
+                AbandonCause::BeforeLdpc => {
+                    self.states.abandoned_before_ldpc += 1;
+                    self.src(source).states.abandoned_before_ldpc += 1;
+                }
             },
         }
     }
 
-    fn on_frame(&mut self, e: &FrameEvent) {
+    /// Fin d'une source arrêtée par l'hôte (tous ses événements ingérés) : close dans le
+    /// collecteur, rien n'est retiré.
+    pub fn source_ended(&mut self, source: u32, now_ms: u64) {
+        if !self.fusion.end_source(SourceId(source)) {
+            // Déjà close (arrêt pendant une pause puis fermeture de l'ancien canal).
+            return;
+        }
+        self.push_event(
+            "source_ended",
+            now_ms,
+            Some(format!("source {source} : tous ses états ingérés")),
+        );
+    }
+
+    fn on_frame(&mut self, e: &FrameEvent, source: u32) {
         let f = &e.frame;
         self.frames.processed += 1;
         self.frames.locked += u64::from(f.locked);
         let banners = f.headers.iter().flatten().count();
         self.frames.with_banner += u64::from(banners > 0);
+        let c = self.src(source);
+        c.frames_processed += 1;
+        c.frames_locked += u64::from(f.locked);
+        c.frames_with_banner += u64::from(banners > 0);
         if let Some(ts) = e.ts {
             self.last_sensor_ts = Some(ts);
             for h in f.headers.iter().flatten() {
@@ -416,9 +537,23 @@ impl IngestCore {
         }
     }
 
-    fn on_state(&mut self, e: &StateEvent, now_ms: u64, sh: &Shared) {
+    fn on_state(&mut self, e: &StateEvent, source: u32, now_ms: u64, sh: &Shared) {
         let st = &e.state;
         let r = &st.report;
+        {
+            let c = self.src(source);
+            c.states.decoded += 1;
+            c.states.mire += u64::from(st.session.mire());
+            c.states.ldpc_capped += u64::from(e.ldpc_capped);
+            let b = &mut c.blocks;
+            b.shown += r.blocks as u64;
+            b.decoded += st.blocks.len() as u64;
+            b.lost_not_converged += r.lost_not_converged as u64;
+            b.lost_crc += r.lost_crc as u64;
+            b.lost_erased += r.lost_erased as u64;
+            b.rejected_header += r.rejected_header as u64;
+            b.per_state = b.per_state.max(r.blocks as u64);
+        }
         self.states.decoded += 1;
         self.states.mire += u64::from(st.session.mire());
         self.states.ldpc_capped += u64::from(e.ldpc_capped);
@@ -443,12 +578,29 @@ impl IngestCore {
             self.last_closed_ts = e.closed_ts;
         }
         let t = Instant::now();
-        let rx = self.ingest.receiver_mut();
+        let rx = self.fusion.receiver_mut();
         rx.set_time(now_ms);
-        self.ingest.ingest_state(st);
+        let f = self.fusion.ingest_state(SourceId(source), st);
+        if f.contradictions > 0 {
+            // Signalée au 1ᵉʳ, 2ᵉ, 4ᵉ, 8ᵉ… cas (nombre d'événements borné, compte exact dans
+            // `fusion.contradictions`).
+            let total = self.fusion.stats().contradictions;
+            let before = total - u64::from(f.contradictions);
+            if (before + 1..=total).any(u64::is_power_of_two) {
+                self.push_event(
+                    "fusion_contradiction",
+                    now_ms,
+                    Some(format!(
+                        "source {source} : {} symbole(s) contraire(s) dans l'état {} ({total} au \
+                         total)",
+                        f.contradictions, r.counter
+                    )),
+                );
+            }
+        }
         self.confirm_pending(now_ms);
         self.refresh_attach(now_ms);
-        if let Err(err) = self.ingest.receiver_mut().poll() {
+        if let Err(err) = self.fusion.receiver_mut().poll() {
             self.background_error = Some(err.to_string());
         }
         self.check_completion(now_ms, sh);
@@ -477,7 +629,7 @@ impl IngestCore {
         if self.accept != Accept::First {
             return;
         }
-        let Some(pm) = self.ingest.receiver().pending_manifest() else {
+        let Some(pm) = self.fusion.receiver().pending_manifest() else {
             return;
         };
         let id_hex = hex(&pm.manifest_id);
@@ -498,7 +650,7 @@ impl IngestCore {
             self.note_foreign(&pm, "étiquette différente de tag");
             return;
         }
-        match self.ingest.receiver_mut().confirm(pm.manifest_id) {
+        match self.fusion.receiver_mut().confirm(pm.manifest_id) {
             Ok(()) => {
                 self.confirmed = Some(pm.manifest_id);
                 self.push_event("manifest_confirmed", now_ms, Some(id_hex));
@@ -518,7 +670,7 @@ impl IngestCore {
 
     /// Accord explicite de l'utilisateur (`nativeFastConfirm`).
     pub fn confirm(&mut self, id: [u8; 32], now_ms: u64) -> Result<(), FfiError> {
-        self.ingest.receiver_mut().confirm(id)?;
+        self.fusion.receiver_mut().confirm(id)?;
         self.confirmed = Some(id);
         self.foreign.retain(|f| f.manifest_id != hex(&id));
         self.push_event("manifest_confirmed", now_ms, Some(hex(&id)));
@@ -529,7 +681,7 @@ impl IngestCore {
     // ------------------------------------------------------------------ complétion
 
     fn check_completion(&mut self, now_ms: u64, _sh: &Shared) {
-        let rx = self.ingest.receiver();
+        let rx = self.fusion.receiver();
         let state = rx.state();
         if !matches!(state, RxState::FinalVerify | RxState::Complete) {
             return;
@@ -557,7 +709,7 @@ impl IngestCore {
 
     /// SHA-256 complet du fichier reconstruit par `vq-rx` et publication.
     fn publish(&mut self, now_ms: u64) {
-        let rx = self.ingest.receiver_mut();
+        let rx = self.fusion.receiver_mut();
         if let Err(e) = rx.run_until_idle() {
             self.background_error = Some(format!("décodages avant finalisation : {e}"));
         }
@@ -593,14 +745,14 @@ impl IngestCore {
 
     /// Tour périodique : temps actif, décodages, consentement, complétion, débits, trace.
     pub fn tick(&mut self, now_ms: u64, sh: &Shared) {
-        let started = lock(&sh.submit).first_ms.is_some();
+        let started = sh.slots().any(|s| lock(&s.submit).first_ms.is_some());
         if let Some(last) = self.last_tick_ms {
             if started && !self.paused && !self.pause_requested && !self.finished {
                 self.active_ms += now_ms.saturating_sub(last);
             }
         }
         self.last_tick_ms = Some(now_ms);
-        let rx = self.ingest.receiver_mut();
+        let rx = self.fusion.receiver_mut();
         rx.set_time(now_ms);
         if let Err(e) = rx.poll() {
             self.background_error = Some(e.to_string());
@@ -613,7 +765,7 @@ impl IngestCore {
             .is_none_or(|t| now_ms >= t.saturating_add(PROGRESS_PERIOD_MS))
         {
             self.last_progress_ms = Some(now_ms);
-            let p = self.ingest.receiver().snapshot();
+            let p = self.fusion.receiver().snapshot();
             let s = self.rate_sample(now_ms, &p, sh);
             self.window.maybe_push(s);
         }
@@ -640,7 +792,7 @@ impl IngestCore {
 
     /// Identifiant de la session active de `vq-rx` (nom de son répertoire).
     fn active_id(&self) -> Option<[u8; 32]> {
-        self.ingest.receiver().session_dir().and_then(|d| {
+        self.fusion.receiver().session_dir().and_then(|d| {
             d.file_name()
                 .and_then(|n| n.to_str())
                 .and_then(crate::session::util::parse_hex32)
@@ -655,7 +807,7 @@ impl IngestCore {
         match (id, self.attach) {
             (Some(id), Some(a)) if a.manifest_id == id => {}
             (Some(id), _) => {
-                let verified = self.ingest.receiver().verified_bytes();
+                let verified = self.fusion.receiver().verified_bytes();
                 if self.confirmed.is_none() {
                     // Reprise automatique d'une session persistée (vq-rx, sans confirmation) :
                     // elle est retenue par ce handle ; en mode `first`, un autre manifeste en
@@ -663,7 +815,7 @@ impl IngestCore {
                     // reprise en cours de transfert). Les filtres `expect_sha256` et `tag`
                     // s'appliquent au verdict final.
                     self.confirmed = Some(id);
-                    let m = self.ingest.receiver().snapshot().manifest;
+                    let m = self.fusion.receiver().snapshot().manifest;
                     if let Some(m) = m.filter(|m| m.manifest_id == id) {
                         let mut out = Vec::new();
                         if self.expect_sha.is_some_and(|s| s != m.file_sha256) {
@@ -698,8 +850,13 @@ impl IngestCore {
     }
 
     fn rate_sample(&self, now_ms: u64, p: &Progress, sh: &Shared) -> RateSample {
-        let submitted = lock(&sh.submit).frames.submitted;
-        let st = self.ingest.stats();
+        let submitted = sh
+            .slots()
+            .map(|s| lock(&s.submit).frames.submitted)
+            .sum::<u64>()
+            + sh.unknown_source_submits
+                .load(std::sync::atomic::Ordering::Acquire);
+        let st = self.fusion.ingest().stats();
         RateSample {
             t_ms: now_ms,
             submitted,
@@ -723,7 +880,7 @@ impl IngestCore {
             return;
         }
         self.paused = true;
-        let rx = self.ingest.receiver_mut();
+        let rx = self.fusion.receiver_mut();
         rx.set_time(now_ms);
         rx.pause();
         if let Err(e) = rx.flush() {
@@ -739,12 +896,12 @@ impl IngestCore {
     /// durables ; ni consentement, ni publication (pas de SHA-256 complet).
     pub fn close_flush(&mut self, now_ms: u64) {
         self.finished = true;
-        let rx = self.ingest.receiver_mut();
+        let rx = self.fusion.receiver_mut();
         rx.set_time(now_ms);
         if let Err(e) = rx.run_until_idle() {
             self.background_error = Some(format!("décodages à la fermeture : {e}"));
         }
-        if let Err(e) = self.ingest.receiver_mut().flush() {
+        if let Err(e) = self.fusion.receiver_mut().flush() {
             self.background_error = Some(format!("fsync à la fermeture : {e}"));
         }
     }
@@ -754,7 +911,7 @@ impl IngestCore {
     pub fn finish(&mut self, now_ms: u64, sh: &Shared, reread: bool) -> (String, String) {
         self.finished = true;
         self.pause_requested = false;
-        let rx = self.ingest.receiver_mut();
+        let rx = self.fusion.receiver_mut();
         // Fin du flux pendant une pause : le récepteur reprend pour terminer et publier (un
         // récepteur en pause rend l'état PAUSED et la complétion ne serait pas vue).
         if self.paused {
@@ -766,7 +923,7 @@ impl IngestCore {
             self.background_error = Some(format!("décodages finaux : {e}"));
         }
         self.confirm_pending(now_ms);
-        if let Err(e) = self.ingest.receiver_mut().run_until_idle() {
+        if let Err(e) = self.fusion.receiver_mut().run_until_idle() {
             self.background_error = Some(format!("décodages finaux : {e}"));
         }
         // Publication même si `auto_finalize` est faux : la finalisation est demandée.
@@ -786,7 +943,7 @@ impl IngestCore {
                 }
             }
         }
-        if let Err(e) = self.ingest.receiver_mut().flush() {
+        if let Err(e) = self.fusion.receiver_mut().flush() {
             self.background_error = Some(format!("fsync final : {e}"));
         }
         let (status, mut reason) = self.verdict(reread);
@@ -822,11 +979,11 @@ impl IngestCore {
         if let Some(r) = &self.refusal {
             return ("REFUSED".into(), r.clone());
         }
-        let rx = self.ingest.receiver();
+        let rx = self.fusion.receiver();
         if rx.state() == RxState::Error {
             return ("SUSPENDED".into(), "session suspendue".into());
         }
-        let st = self.ingest.stats();
+        let st = self.fusion.ingest().stats();
         if st.symbols == 0 && st.manifests == 0 {
             return ("NOTHING_RECEIVED".into(), "rien reçu".into());
         }
@@ -897,13 +1054,11 @@ impl IngestCore {
 
     /// Instantané (sections statiques (réglages, topologie, épinglage) si `full`).
     pub fn snapshot(&self, now_ms: u64, sh: &Shared, full: bool) -> FastSnapshot {
-        let rx = self.ingest.receiver();
+        let rx = self.fusion.receiver();
         let p = rx.snapshot();
         let cfg = &sh.cfg;
-        let (sub, submit_lat) = {
-            let s = lock(&sh.submit);
-            (s.frames.clone(), s.submit_ms.summary())
-        };
+        let totals = submit_totals(sh);
+        let (sub, submit_lat) = (totals.frames, totals.submit_ms.summary());
         let cache = lock(&sh.stats).clone();
         let frames = FramesInfo {
             processed: self.frames.processed,
@@ -936,7 +1091,10 @@ impl IngestCore {
         let pipeline = PipelineInfo {
             running: !sh.stopping.load(std::sync::atomic::Ordering::Acquire)
                 && !sh.paused.load(std::sync::atomic::Ordering::Acquire),
-            segments: sh.segments.load(std::sync::atomic::Ordering::Acquire),
+            segments: sh
+                .source0()
+                .segments
+                .load(std::sync::atomic::Ordering::Acquire),
             threads_config: [cfg.front_threads, 1, cfg.ldpc_threads],
             realtime_held: cache.reading.is_some()
                 && reading.counters.states_lost == 0
@@ -1100,14 +1258,14 @@ impl IngestCore {
             time: TimeInfo {
                 since_create_ms: now_ms,
                 active_ms: self.active_ms,
-                first_frame_ms: lock(&sh.submit).first_ms,
+                first_frame_ms: totals.first_ms,
                 attach_ms: attach.map(|a| a.t_ms),
                 complete_ms: completion.map(|c| c.t_ms),
             },
             frames,
             states: self.states.clone(),
             blocks,
-            ingest: *self.ingest.stats(),
+            ingest: *self.fusion.ingest().stats(),
             manifest: p.manifest.as_ref().map(manifest_view),
             pending_manifest: p
                 .pending_manifest
@@ -1132,6 +1290,75 @@ impl IngestCore {
             fingerprint: self.fingerprint.as_ref().map(Fingerprints::info),
             trace,
             config: full.then(|| config_view(cfg)),
+            sources: sh.slots().map(|slot| self.source_view(slot)).collect(),
+            fusion: self.fusion.stats(),
+        }
+    }
+
+    /// Vue d'une source (instantané).
+    fn source_view(&self, slot: &SourceSlot) -> SourceView {
+        use std::sync::atomic::Ordering;
+        let c = self
+            .per_source
+            .get(slot.index as usize)
+            .cloned()
+            .unwrap_or_default();
+        let (frames, observation, submit_ms) = {
+            let s: std::sync::MutexGuard<'_, SubmitSide> = lock(&slot.submit);
+            let fps = match (s.first_ts, s.frames.last_timestamp_ns) {
+                (Some(a), Some(b)) if b > a && s.ts_frames > 1 => {
+                    Some((s.ts_frames - 1) as f64 / ((b - a) as f64 / 1e9))
+                }
+                _ => None,
+            };
+            (
+                FramesInfo {
+                    processed: c.frames_processed,
+                    locked: c.frames_locked,
+                    with_banner: c.frames_with_banner,
+                    ..s.frames.clone()
+                },
+                ObservationInfo {
+                    last: s.meta,
+                    first_timestamp_ns: s.first_ts,
+                    frames_with_timestamp: s.ts_frames,
+                    fps_sensor_avg: fps,
+                },
+                s.submit_ms.summary(),
+            )
+        };
+        let reading = lock(&slot.reading).clone();
+        let shape = *lock(&slot.shape);
+        let mut blocks = c.blocks.clone();
+        blocks.loss_decoded_states = ratio(blocks.decoded, blocks.shown);
+        let pipeline = match &reading {
+            Some(r) => {
+                let lost = r.counters.states_lost + r.counters.states_undecodable;
+                blocks.loss_with_lost_states =
+                    ratio(blocks.decoded, blocks.shown + lost * blocks.per_state);
+                SourcePipeline {
+                    counters: r.counters.clone(),
+                    realtime_held: r.counters.states_lost == 0 && !r.counters.worker_panicked,
+                    queues: r.queues,
+                }
+            }
+            None => SourcePipeline::default(),
+        };
+        SourceView {
+            index: slot.index,
+            running: slot.running.load(Ordering::Acquire),
+            stopped: slot.stopped.load(Ordering::Acquire),
+            declarations: slot.declarations.load(Ordering::Acquire),
+            info: lock(&slot.info).clone(),
+            threads_config: [shape.front_threads, 1, shape.ldpc_threads],
+            input_queue: shape.input_queue,
+            segments: slot.segments.load(Ordering::Acquire),
+            frames,
+            observation,
+            states: c.states,
+            blocks,
+            pipeline,
+            submit_ms,
         }
     }
 }
@@ -1228,6 +1455,9 @@ fn config_view(c: &FastConfig) -> ConfigView {
         neighbor_eq: c.neighbor_eq,
         max_file_size_bytes: c.max_file_size_bytes,
         disk_budget_bytes: c.disk_budget_bytes,
+        max_pipeline_threads: c.pipeline_budget(),
+        fusion_symbol_window: c.fusion_symbol_window,
+        fusion_state_window: c.fusion_state_window,
     }
 }
 

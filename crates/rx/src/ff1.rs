@@ -150,6 +150,33 @@ pub struct StateIngest {
     pub new_symbols: u32,
 }
 
+/// Symbole remis à `vq-rx` et son issue (vu par un [`IngestObserver`]).
+#[derive(Debug, Clone, Copy)]
+pub struct SymbolSeen<'a> {
+    /// Étiquette de la session de l'état (bandeau).
+    pub tag: [u8; 8],
+    /// Chunk (le `block` de `vq-rx`).
+    pub chunk: u32,
+    /// ESI.
+    pub esi: u32,
+    /// Symbole.
+    pub data: &'a [u8; 256],
+    /// Issue rendue par [`Receiver::ingest_symbol`].
+    pub outcome: IngestOutcome,
+}
+
+/// Observateur de l'ingestion (collecteur multi-sources, `crate::multi`) : appelé APRÈS chaque
+/// décision, il ne change rien à l'ingestion ni aux compteurs de [`Ff1Ingest`].
+pub trait IngestObserver {
+    /// Issue d'un bloc (après ses symboles).
+    fn block(&mut self, _outcome: &BlockOutcome) {}
+    /// Symbole remis à `vq-rx`.
+    fn symbol(&mut self, _seen: &SymbolSeen<'_>) {}
+}
+
+/// Observateur vide (chemin historique).
+impl IngestObserver for () {}
+
 /// Consommateur d'états FF1 décodés : possède le [`Receiver`].
 pub struct Ff1Ingest {
     rx: Receiver,
@@ -202,6 +229,16 @@ impl Ff1Ingest {
 
     /// Ingère les blocs décodés d'un état, avec la session de CET état.
     pub fn ingest_state(&mut self, st: &StateDecoded) -> StateIngest {
+        self.ingest_state_observed(st, &mut ())
+    }
+
+    /// [`Self::ingest_state`] avec un observateur des blocs et des symboles (mêmes décisions,
+    /// mêmes compteurs).
+    pub fn ingest_state_observed(
+        &mut self,
+        st: &StateDecoded,
+        obs: &mut dyn IngestObserver,
+    ) -> StateIngest {
         self.stats.states += 1;
         self.stats.state_blocks += st.report.blocks as u64;
         self.stats.state_blocks_decoded += st.blocks.len() as u64;
@@ -213,7 +250,7 @@ impl Ff1Ingest {
             self.stats.states_mire += 1;
         }
         for b in &st.blocks {
-            match self.ingest_block(&st.session, &b.payload) {
+            match self.ingest_block_observed(&st.session, &b.payload, obs) {
                 BlockOutcome::Accepted { new_symbols, .. } => {
                     out.accepted += 1;
                     out.new_symbols += new_symbols;
@@ -259,6 +296,27 @@ impl Ff1Ingest {
     /// format, drapeaux, étiquette). Sert aussi aux simulations sans optique (charges passées
     /// directement de l'émetteur au récepteur).
     pub fn ingest_block(&mut self, session: &Ff1Header, payload: &[u8]) -> BlockOutcome {
+        self.ingest_block_observed(session, payload, &mut ())
+    }
+
+    /// [`Self::ingest_block`] avec un observateur (mêmes décisions, mêmes compteurs).
+    pub fn ingest_block_observed(
+        &mut self,
+        session: &Ff1Header,
+        payload: &[u8],
+        obs: &mut dyn IngestObserver,
+    ) -> BlockOutcome {
+        let out = self.ingest_block_inner(session, payload, obs);
+        obs.block(&out);
+        out
+    }
+
+    fn ingest_block_inner(
+        &mut self,
+        session: &Ff1Header,
+        payload: &[u8],
+        obs: &mut dyn IngestObserver,
+    ) -> BlockOutcome {
         self.stats.blocks += 1;
         if session.mire() {
             return self.refuse(BlockRefusal::Mire);
@@ -326,7 +384,15 @@ impl Ff1Ingest {
         for (esi, sym) in view.symbols() {
             symbols += 1;
             self.stats.symbols += 1;
-            match self.rx.ingest_symbol(tag, h.chunk, esi, sym) {
+            let outcome = self.rx.ingest_symbol(tag, h.chunk, esi, sym);
+            obs.symbol(&SymbolSeen {
+                tag,
+                chunk: h.chunk,
+                esi,
+                data: sym,
+                outcome,
+            });
+            match outcome {
                 IngestOutcome::Symbol(SymbolOutcome::Stored) => {
                     self.stats.symbols_stored += 1;
                     new_symbols += 1;

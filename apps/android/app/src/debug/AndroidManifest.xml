@@ -17,5 +17,15 @@
             android:permission="android.permission.DUMP"
             android:taskAffinity="com.vorqalux.receiver.bench"
             android:theme="@style/Theme.Vorqalux" />
+        <!-- Essai d'acquisition multicapteur (tools/mc_rx_phone.sh), mêmes protections que le banc. -->
+        <activity
+            android:name=".multicam.MultiCamActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:permission="android.permission.DUMP"
+            android:taskAffinity="com.vorqalux.receiver.multicam"
+            android:theme="@style/Theme.Vorqalux" />
     </application>
 </manifest>

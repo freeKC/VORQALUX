@@ -103,6 +103,24 @@ impl LatencyHist {
         self.n
     }
 
+    /// Ajoute les échantillons de `o` (cumul de plusieurs sources) : cases, nombre, somme et
+    /// maximum exacts ; l'anneau des récents reçoit ceux de `o` tant qu'il a de la place (les
+    /// centiles « récents » d'un cumul sont donc indicatifs).
+    pub fn merge_from(&mut self, o: &LatencyHist) {
+        for (a, b) in self.bins.iter_mut().zip(&o.bins) {
+            *a = a.saturating_add(*b);
+        }
+        for &v in &o.ring {
+            if self.ring.len() >= RECENT {
+                break;
+            }
+            self.ring.push(v);
+        }
+        self.n += o.n;
+        self.sum += o.sum;
+        self.max = self.max.max(o.max);
+    }
+
     fn quantile_hist(&self, q: f64) -> f64 {
         let total: u64 = self.bins.iter().map(|&c| u64::from(c)).sum();
         if total == 0 {

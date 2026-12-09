@@ -1,0 +1,101 @@
+== ff1-run F-r3, sans variable : binaire rustiné (A) contre la référence de l étude de pureté (B)
+analyse/conditions.csv : identique à l'octet
+blocks.csv : DIFFÉRENT ; lignes 2 / 2 ; colonnes decode_ms (écart max 8062.5999999999985)
+ff1_blocks.csv : DIFFÉRENT ; lignes 2 / 2 ; colonnes total_ms (écart max 7312.199999999999), decode_ms (écart max 7312.199999999999)
+frames.csv : DIFFÉRENT ; lignes 933 / 933 ; colonnes front_ms (écart max 465.7)
+gmi.csv : identique à l'octet
+observations.csv : identique à l'octet
+produit_rejeu.csv : identique à l'octet
+reference.csv : identique à l'octet
+state_codes.csv : identique à l'octet
+state_obs.csv : identique à l'octet
+states.csv : identique à l'octet
+suite_blocs.csv : identique à l'octet
+summary.txt : DIFFÉRENT ; lignes [10, 25, 27]
+types_rejeu.csv : identique à l'octet
+verdict.json : identique à l'octet
+zones.csv : identique à l'octet
+zones_etats.csv : identique à l'octet
+== ff1-run GC-E5p, sans variable : binaire rustiné (A) contre binaire de l étude de pureté (B)
+analyse/conditions.csv : identique à l'octet
+blocks.csv : DIFFÉRENT ; lignes 5 / 5 ; colonnes decode_ms (écart max 1644.6000000000058)
+ff1_blocks.csv : DIFFÉRENT ; lignes 5 / 5 ; colonnes total_ms (écart max 373.5), decode_ms (écart max 373.5)
+frames.csv : DIFFÉRENT ; lignes 1743 / 1743 ; colonnes front_ms (écart max 160.60000000000002)
+gmi.csv : identique à l'octet
+observations.csv : identique à l'octet
+produit_rejeu.csv : identique à l'octet
+reference.csv : identique à l'octet
+state_codes.csv : identique à l'octet
+state_obs.csv : identique à l'octet
+states.csv : identique à l'octet
+suite_blocs.csv : identique à l'octet
+summary.txt : DIFFÉRENT ; lignes [12, 34, 36]
+types_rejeu.csv : identique à l'octet
+verdict.json : identique à l'octet
+zones.csv : identique à l'octet
+zones_etats.csv : identique à l'octet
+== fast-decode GC-E5p, sans variable : binaire rustiné (A) contre la référence de l étude de pureté (B, = MESURE)
+codes.csv : identique à l'octet
+etats.csv : DIFFÉRENT ; lignes 1162 / 1162 ; colonnes etalonnage_ms (écart max 14.19), desentrelacement_ms (écart max 1.37), ldpc_ms (écart max 76.3), ingestion_ms (écart max 1.33)
+images.csv : DIFFÉRENT ; lignes 1743 / 1743 ; colonnes front_ms (écart max 38.67), marqueurs_ms (écart max 9.05), bandeaux_ms (écart max 4.12), regles_ms (écart max 17.32), recalage_ms (écart max 18.48), echantillonnage_ms (écart max 11.57), egalisation_ms (écart max 11.389999999999999), push_ms (écart max 91.89000000000001), lecture_ms (écart max 5.25)
+progression.csv : identique à l'octet
+summary.json : DIFFÉRENT ; clés final_path, peak_rss_bytes, report_dir, timing.calib_deint_ms.max, timing.calib_deint_ms.mean, timing.calib_deint_ms.p50, timing.calib_deint_ms.p95, timing.frames_per_s, timing.front_ms.max, timing.front_ms.mean, timing.front_ms.p50, timing.front_ms.p95, timing.front_stage_mean_ms[0], timing.front_stage_mean_ms[1], timing.front_stage_mean_ms[2], timing.front_stage_mean_ms[3], timing.front_stage_mean_ms[4], timing.front_stage_mean_ms[5], timing.ingest_ms.max, timing.ingest_ms.mean, timing.ingest_ms.p50, timing.ingest_ms.p95, timing.ldpc_ms.max, timing.ldpc_ms.mean, timing.ldpc_ms.p50, timing.ldpc_ms.p95, timing.ldpc_states_per_s, timing.push_ms.max, timing.push_ms.mean, timing.push_ms.p50, timing.push_ms.p95, timing.read_ms.max, timing.read_ms.mean, timing.read_ms.p50, timing.read_ms.p95, timing.wall_s
+summary.txt : DIFFÉRENT ; lignes [23, 25, 26, 27, 28]
+types.csv : identique à l'octet
+a80522c37ff9ccaec22266ebf18991c71041372ba521e123ccae8b5ffc53467a  codes.csv
+bb48ead5a4e0a817ec78da740df97f4fd060e0a4cf86cfdd68550236b4bac698  types.csv
+fde75a01006084742d0a35f396ceda0c4697a3ff0bd7918299885775e91da3c7  progression.csv
+a80522c37ff9ccaec22266ebf18991c71041372ba521e123ccae8b5ffc53467a  codes.csv
+bb48ead5a4e0a817ec78da740df97f4fd060e0a4cf86cfdd68550236b4bac698  types.csv
+rangees/identite/rustine/ref/F-r3/:
+run
+run.log
+time.txt
+
+rangees/identite/rustine/ref/GC-E5p/:
+run
+run.log
+time.txt
+
+== Lignes différentes des summary.txt (durées, chemins, fils ; dossier personnel remplacé par ~)
+-- rangees/identite/rustine/ref/F-r3/run contre purete/ff1run/ref/F-r3/run
+10c10
+< référence : 711 états régénérés en 21.4 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 4046436 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 621 (écarts 0)
+---
+> référence : 711 états régénérés en 12.6 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 4046436 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 621 (écarts 0)
+25c25
+< coûts : front du produit 164.6 s (177 ms par image) ; régénération 21.4 s ; évaluation 266.9 s
+---
+> coûts : front du produit 82.0 s (88 ms par image) ; régénération 12.6 s ; évaluation 132.3 s
+27c27
+< durée totale 468.2 s ; fils rayon 3
+---
+> durée totale 237.3 s ; fils rayon 4
+-- rangees/identite/rustine/ref/GC-E5p/run contre rangees/identite/purete/ref/GC-E5p/run
+12c12
+< référence : 24009 états régénérés en 462.1 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 14791006 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 1161 (écarts 0)
+---
+> référence : 24009 états régénérés en 466.7 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 14791006 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 1161 (écarts 0)
+34c34
+< coûts : front du produit 134.3 s (77 ms par image) ; régénération 462.1 s ; évaluation 376.5 s
+---
+> coûts : front du produit 134.9 s (77 ms par image) ; régénération 466.7 s ; évaluation 371.9 s
+36c36
+< durée totale 974.9 s ; fils rayon 3
+---
+> durée totale 974.7 s ; fils rayon 3
+-- rangees/identite/fastdecode/GC-E5p/dec/rapport contre purete/runs/ref/GC-E5p/dec/rapport
+23c23
+< fichier reconstruit : <travail>/rangees/identite/fastdecode/GC-E5p/dec/store/sessions/aa4f48cb76caa397b880e07493beddfc7dffb7c1db8ad42e26d0b97c25f0fbc0/final/gC_512k.bin
+---
+> fichier reconstruit : <travail>/purete/runs/ref/GC-E5p/dec/store/sessions/aa4f48cb76caa397b880e07493beddfc7dffb7c1db8ad42e26d0b97c25f0fbc0/final/gC_512k.bin
+25,28c25,28
+< calcul (ce PC, 4 fils, durées murales, machine éventuellement chargée) : front 11.6 ms/image (p95 25.0, max 31.8) ; push 43.0 ms/image ; LDPC 36.5 ms/état (p95 61.5) soit 27.4 états/s ; étalonnage+π⁻¹ 8.1 ms/état ; ingestion 0.27 ms/état ; lecture 0.0 ms/image ; 23.06 images/s ; 75.6 s
+<   front par étape (moyennes, ms) : marqueurs 1.68, bandeaux 0.12, règles 1.11, recalage 4.73, échantillonnage 2.63, égalisation 1.35
+< mémoire : pic résident du processus 79.2 Mio ; pic estimé par vq-rx 0.5 Mio
+< pièces : <travail>/rangees/identite/fastdecode/GC-E5p/dec/rapport
+---
+> calcul (ce PC, 4 fils, durées murales, machine éventuellement chargée) : front 17.5 ms/image (p95 42.8, max 57.4) ; push 66.0 ms/image ; LDPC 58.8 ms/état (p95 105.1) soit 17.0 états/s ; étalonnage+π⁻¹ 10.6 ms/état ; ingestion 0.25 ms/état ; lecture 0.8 ms/image ; 14.89 images/s ; 117.0 s
+>   front par étape (moyennes, ms) : marqueurs 2.08, bandeaux 0.16, règles 1.45, recalage 7.34, échantillonnage 4.42, égalisation 2.08
+> mémoire : pic résident du processus 79.1 Mio ; pic estimé par vq-rx 0.5 Mio
+> pièces : <travail>/purete/runs/ref/GC-E5p/dec/rapport

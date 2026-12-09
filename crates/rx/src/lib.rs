@@ -55,6 +55,7 @@ pub mod ff1;
 mod funnel;
 mod limits;
 mod lru;
+pub mod multi;
 mod progress;
 mod receiver;
 mod session;

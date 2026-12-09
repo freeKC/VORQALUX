@@ -580,6 +580,8 @@ fn parse_id(s: &str) -> Result<[u8; 32], FfiError> {
 #[derive(Debug, Clone, Serialize)]
 pub struct VersionInfo {
     pub abi: u32,
+    /// Version mineure (fonctions et champs ajoutés sans rupture).
+    pub abi_minor: u32,
     pub crate_name: &'static str,
     pub version: &'static str,
     pub git_commit: Option<&'static str>,
@@ -595,6 +597,7 @@ pub struct VersionInfo {
 pub fn version() -> VersionInfo {
     VersionInfo {
         abi: crate::ABI_VERSION,
+        abi_minor: crate::ABI_MINOR,
         crate_name: env!("CARGO_PKG_NAME"),
         version: env!("CARGO_PKG_VERSION"),
         git_commit: trace::GIT_COMMIT,

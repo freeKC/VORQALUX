@@ -33,6 +33,7 @@
 //! | [`p0`] | démodulateur P0 (EXPÉRIMENTAL) et voies | `vq-phy` |
 //! | [`ff1`] | ingestion FF1 vers le récepteur, récepteur FF1 hors ligne, bandeau, format, filtre des types FF1-H (EXPÉRIMENTAL) | `vq-rx::ff1`, `vq-fast` |
 //! | [`ff1::realtime`] | pipeline FF1 temps réel à fils | `vq-fast::ff1::realtime` |
+//! | [`multi`] | réception multi-sources EXPÉRIMENTALE et INSTABLE : contrat d'entrée générique (source, description, métadonnées d'observation), collecteur commun de fragments au-dessus de l'ingestion FF1, statistiques par source et croisées | `vq-rx::multi` |
 //!
 //! Critère de la liste : ce qu'un intégrateur de réception emploie aujourd'hui dans le dépôt
 //! (récepteur de la CLI `apps/cli` : `rxdrive`, `decode`, `fastdecode`, `fastrealtime` ;
@@ -168,8 +169,8 @@ pub mod ff1 {
     };
     pub use vq_fast::front::FrameInput;
     pub use vq_rx::ff1::{
-        ff1_limits, BlockOutcome, BlockRefusal, Ff1Ingest, Ff1IngestStats, StateIngest,
-        FF1_PREBUFFER_BYTES,
+        ff1_limits, BlockOutcome, BlockRefusal, Ff1Ingest, Ff1IngestStats, IngestObserver,
+        StateIngest, SymbolSeen, FF1_PREBUFFER_BYTES,
     };
 
     /// Pipeline FF1 temps réel : fils à grain grossier, files bornées, dégradation graduée.
@@ -180,6 +181,19 @@ pub mod ff1 {
             DEFAULT_REGISTER_EVERY, MAX_THREADS,
         };
     }
+}
+
+/// Réception multi-sources (EXPÉRIMENTALE, INSTABLE : tout peut changer avant les premières
+/// validations physiques) : 1 à N sources optiques démodulées chacune par le moteur existant
+/// contribuent à UNE session de reconstruction persistante par le collecteur commun
+/// [`MultiCollector`](multi::MultiCollector). Aucune fusion de LLR à ce niveau.
+pub mod multi {
+    pub use vq_rx::multi::{
+        CollectorLimits, Contradiction, CropZone, Extrinsics, FusionIngest, FusionStats,
+        Intrinsics, MultiCollector, ObservationMeta, RefusalCounts, SourceId, SourceInfo,
+        SourceStats, WindowStats, CONTRADICTIONS_KEPT, DEFAULT_STATE_WINDOW, DEFAULT_SYMBOL_WINDOW,
+        MAX_SOURCES,
+    };
 }
 
 /// Éléments employés par les outils de recherche et le runtime de `vq-ffi`, hors liste

@@ -88,5 +88,46 @@ androidx.core).
 Mode rapide FF1 et banc de rejeu : `docs/reports/FF1_L8_android.md` (essai du script contre un
 faux adb : `bash apps/android/tools/test_ff1_rx_phone.sh`).
 
+## Acquisition multicapteur (expérimentale, MS2)
+
+Directive : `docs/DIRECTIVE_2026-12-09_rx_multicapteur.md`. Code : `camera/multi/` (découverte,
+plan, chien de garde et supervision en logique pure testée en JVM ; source Camera2 : UNE caméra
+logique, un flux YUV_420_888 ou PRIVATE par capteur physique, plan Y remis sans copie au
+`SensorFrameSink`). Aucun identifiant de caméra n'est codé : les sources sont numérotées par
+focale croissante dans le groupe logique découvert (`s0`, `s1`, …). Le parcours de l'application
+et le mode monocaméra ne changent pas ; l'essai est une activité de DÉBOGAGE
+(`src/debug/…/multicam/`), lancée par adb, qui écrit `vq-multicam/<id>/` (decouverte.json,
+trace.jsonl à 1 Hz, rapport.json) dans le stockage propre de l'application.
+
+```bash
+adb install -r -g app/build/outputs/apk/debug/app-debug.apk   # -g : CAMERA accordée (sinon refus immédiat)
+adb shell am start -S -W -n com.vorqalux.receiver/.multicam.MultiCamActivity --ez vq_decouverte true --es vq_id d1
+adb shell am start -S -W -n com.vorqalux.receiver/.multicam.MultiCamActivity \
+    --es vq_capteurs 0,1,2 --es vq_tailles 960x720 --es vq_uc distincts --ei vq_secondes 60 --es vq_id trio-uc
+adb logcat -s VQ-MC          # une ligne par seconde : i/s, abandons, état, décalages entre capteurs
+```
+
+Extras : `vq_capteurs` (tous, natif, 0,1,2…), `vq_tailles` (une ou une par capteur),
+`vq_formats` (yuv, prive), `vq_uc` (aucun, distincts, 1,3,5), `vq_fps`, `vq_gabarit`
+(apercu, video), `vq_reglages` manuel avec `vq_pose_us` et `vq_iso`, `vq_groupe`, `vq_secondes`,
+`vq_seuil_ms` (chien de garde, 3 000), `vq_panne` (toutes@20 ; source1@20+5 ; puits@15+10),
+`vq_panne_persistante`, `vq_pause` (15+5), `vq_id`. Verdict du rapport : `etat` « termine »
+(plan tenu), « degrade » (un capteur abandonné en route : `ok` faux) ou « echec » (permission
+absente, combinaison refusée, abandon).
+
+Décodage (MS3, `engine/NativeMultiSink.kt`) : `--ez vq_decodage true` remet les images à UNE
+session rapide native multi-sources (ABI 2.1, `abi_minor` ≥ 1 exigé ; source sK = source native
+K ; la source native 0 créée d'office est arrêtée si s0 n'est pas choisi), consentement
+automatique « first » (filtre `vq_empreinte_attendue`), défauts de caméra du mode rapide (pose
+8 ms, ISO 110, gabarit vidéo) et 1920 × 1080 ; extras `vq_fils` (FRONT,LDPC par source),
+`vq_budget_fils`, `vq_egaliseur`, `vq_config`, `vq_arret_fichier`, `vq_trace_native`. Statistiques
+à 1 Hz et bilan recopiés des sections `sources` et `fusion` de l'instantané natif. Comparaison :
+`tools/mc_rx_phone.sh campagne-decodage --empreinte SHA256 [--secondes 120] [--tailles 1920x1080]`
+(natif au début et à la fin, natif à fils élargis et en 3840 × 2160, attente thermique avant
+chaque essai, `--ordre-inverse`).
+Campagne pilotée :
+`tools/mc_rx_phone.sh campagne [--secondes N] [--avec-pannes]` (numéro de série remplacé par
+S24PLUS-A ; essai du script contre un faux adb : `bash apps/android/tools/test_mc_rx_phone.sh`).
+
 Rapports : `docs/reports/M3_android.md`, `docs/reports/M4_recepteur_exposition.md` (pose plafonnée,
 compteurs par tuile, images de diagnostic ; rapatriement : `tools/pull-frames.sh`). Paquet livré : `releases/rx-android/0.1.0/`.

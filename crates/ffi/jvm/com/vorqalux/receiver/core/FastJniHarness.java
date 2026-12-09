@@ -19,6 +19,11 @@ import java.util.regex.Pattern;
  * des {@code ByteBuffer} DIRECTS, comme le ferait l'application avec {@code Image.planes[0]}.
  * REJEU d'images enregistrées, pas une capture ; sur PC, pas une mesure du téléphone.
  *
+ * <p>Sources multiples (ABI 2.1) : seconde session sur {@code <magasin_vide>-multi}, le même jeu
+ * soumis à la source 1 par {@code nativeFastSubmitFrameSource} (empreinte de décodage égale à
+ * celle de la première session), source 2 déclarée, numérotée avec un trou (pertes caméra
+ * comptées), arrêtée, refus propres.
+ *
  * <p>Usage : {@code FastJniHarness <jeu> <magasin_vide> [empreinte_decodage_attendue]}. Réglages
  * stricts (file d'entrée large, dégradation coupée, images soumises sans cadence) : le décodage
  * doit être identique au récepteur du PC. Sortie : lignes {@code CHECK ok|FAIL …}, puis
@@ -57,6 +62,55 @@ public final class FastJniHarness {
     static final class Frame {
         long index, ts, dropped;
         ByteBuffer plane;
+    }
+
+    /** Section ABI 2.1 : les trois fonctions des sources multiples par le vrai JNI. */
+    private static void multiSources(String store, List<Frame> frames, int w, int h, String decode) {
+        String version = NativeCore.nativeVersion();
+        check(version.contains("\"abi_minor\":" + NativeCore.ABI_MINOR), "abi_minor " + NativeCore.ABI_MINOR);
+        long hm = NativeCore.nativeFastCreate(store,
+                "{\"accept\":\"first\",\"fingerprint\":true,\"input_queue\":64,\"degrade\":false}");
+        check(hm > 0, "handle multi-sources " + hm);
+        Frame f0 = frames.get(0);
+        check(NativeCore.nativeFastSubmitFrameSource(hm, 1, f0.plane, w, h, w, 1, f0.ts, -1, -1, -1, -1, -1)
+                == NativeCore.E_UNKNOWN_SOURCE, "source 1 non déclarée : E_UNKNOWN_SOURCE");
+        check(NativeCore.nativeFastSubmitFrameSource(hm, -1, f0.plane, w, h, w, 1, f0.ts, -1, -1, -1, -1, -1)
+                == NativeCore.E_INVALID_ARGUMENT, "indice de source négatif : E_INVALID_ARGUMENT");
+        expectThrows(IllegalArgumentException.class, "[INVALID_ARGUMENT]",
+                () -> NativeCore.nativeFastDeclareSource(hm, 1, "{\"inconnu\": 1}"));
+        expectThrows(IllegalArgumentException.class, "[INVALID_ARGUMENT]",
+                () -> NativeCore.nativeFastDeclareSource(hm, 8, ""));
+        expectThrows(IllegalArgumentException.class, "[INVALID_ARGUMENT]",
+                () -> NativeCore.nativeFastStopSource(hm, 5));
+        NativeCore.nativeFastDeclareSource(hm, 1, "{\"info\": {\"label\": \"banc\", \"width\": " + w + "}}");
+        int accepted = 0;
+        for (Frame f : frames) {
+            if (NativeCore.nativeFastSubmitFrameSource(hm, 1, f.plane, w, h, w, 1, f.ts, 8000000L, 100,
+                    16000000L, f.index, 1) == NativeCore.FAST_ACCEPTED) accepted++;
+        }
+        check(accepted == frames.size(), "source 1 : images acceptées " + accepted + " / " + frames.size());
+        // Source 2 : deux images noires (aucun état), numéros 10 puis 13 : deux pertes caméra.
+        NativeCore.nativeFastDeclareSource(hm, 2, "{\"front_threads\": 1, \"ldpc_threads\": 1}");
+        ByteBuffer black = ByteBuffer.allocateDirect(w * h);
+        check(NativeCore.nativeFastSubmitFrameSource(hm, 2, black, w, h, w, 1, 1000L, -1, -1, -1, 10, 3)
+                == NativeCore.FAST_ACCEPTED, "source 2 : image 10 acceptée");
+        check(NativeCore.nativeFastSubmitFrameSource(hm, 2, black, w, h, w, 1, 2000L, -1, -1, -1, 13, 3)
+                == NativeCore.FAST_ACCEPTED, "source 2 : image 13 acceptée");
+        String snap = NativeCore.nativeFastSnapshotJson(hm);
+        int i2 = snap.indexOf("{\"index\":2,");
+        check(i2 > 0 && num(snap.substring(i2), "\"camera_dropped\":(\\d+)") == 2,
+                "source 2 : deux pertes caméra déduites du numéro de capture");
+        check(snap.contains("\"fusion\":{"), "instantané : section fusion");
+        NativeCore.nativeFastStopSource(hm, 2);
+        NativeCore.nativeFastStopSource(hm, 2);
+        check(NativeCore.nativeFastSubmitFrameSource(hm, 2, black, w, h, w, 1, 3000L, -1, -1, -1, 14, 3)
+                == NativeCore.E_UNKNOWN_SOURCE, "source 2 arrêtée : E_UNKNOWN_SOURCE");
+        String fin = NativeCore.nativeFastFinalize(hm);
+        String d1 = find(fin, "\"decode_sha256\":\"([0-9a-f]{64})\"");
+        System.out.println("multi-sources : statut " + find(fin, "\"status\":\"([A-Z_]+)\"") + ", empreinte " + d1);
+        check(decode != null && decode.equals(d1), "source 1 : même empreinte_decodage que la première session");
+        check(fin.contains("\"source_stopped\"") && fin.contains("\"source_ended\""), "événements d'arrêt de source");
+        NativeCore.nativeFastDestroy(hm);
     }
 
     public static void main(String[] args) throws Exception {
@@ -179,6 +233,8 @@ public final class FastJniHarness {
         long again = NativeCore.nativeFastCreate(store, "");
         check(again > hd, "magasin libéré, nouveau handle " + again);
         NativeCore.nativeFastDestroy(again);
+
+        multiSources(store + "-multi", frames, w, h, decode);
 
         System.out.println("RESULT " + (failures == 0 ? "PASS" : "FAIL (" + failures + ")"));
         System.exit(failures == 0 ? 0 : 1);

@@ -37,3 +37,10 @@ pub mod sysprobe;
 /// incompatible ; Kotlin la compare à sa propre constante au chargement. 2 : profil rapide FF1
 /// (fonctions `nativeFast…`, lot L8).
 pub const ABI_VERSION: u32 = 2;
+
+/// Version mineure de l'interface (règle de `docs/product/PUBLIC_API_DESIGN.md` § 16 : nouvelles
+/// fonctions et nouveaux champs JSON = mineure ; retrait ou changement de sens = majeure). Kotlin
+/// exige `abi == ABI_VERSION` et `abi_minor ≥` son minimum. 1 : sources multiples EXPÉRIMENTALES
+/// de la session rapide (`nativeFastSubmitFrameSource`, `nativeFastDeclareSource`,
+/// `nativeFastStopSource`, champs `sources` et `fusion` de l'instantané).
+pub const ABI_MINOR: u32 = 1;

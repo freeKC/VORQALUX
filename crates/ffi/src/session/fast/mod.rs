@@ -36,6 +36,23 @@
 //! relit son SHA-256. [`FastSession::close`] (destruction du handle) fait de même sans relire
 //! le fichier, rend tout durable et libère le magasin : une session interrompue est reprise
 //! par une nouvelle session rapide sur le même magasin dès que son manifeste réapparaît.
+//!
+//! # Sources multiples (EXPÉRIMENTAL, étapes MS1 et MS3 de la directive du 2026-12-09)
+//!
+//! Jusqu'à [`MAX_FAST_SOURCES`] sources optiques (caméras d'un même appareil, de résolutions et
+//! de cadences différentes) alimentent UNE session : un pipeline `Ff1Realtime` par source
+//! (dimensions propres, fils réglables par source, total borné par `max_pipeline_threads`), un
+//! seul fil d'ingestion et un seul transport, par le collecteur commun
+//! `vq_rx::multi::MultiCollector` (union des blocs décodés, aucune fusion de LLR, aucune
+//! synchronisation matérielle requise). La source 0 est créée avec la session
+//! ([`FastSession::submit`] lui est réservé) ; les autres sont déclarées par
+//! [`FastSession::declare_source`] (bloquant : démarrage d'un pipeline), alimentées par
+//! [`FastSession::submit_source`] (même contrat non bloquant, verrous de LA source seulement) et
+//! arrêtées par [`FastSession::stop_source`] (ses états déjà démodulés sont ingérés, rien de ce
+//! qui est acquis n'est perdu, les autres sources continuent). Pause, reprise, finalisation et
+//! destruction valent pour toutes les sources. Avec la seule source 0, le comportement et les
+//! compteurs sont ceux d'avant les sources multiples ; l'instantané y ajoute `sources` et
+//! `fusion`.
 
 pub mod config;
 mod ingest;
@@ -44,19 +61,21 @@ pub mod snapshot;
 pub mod stats;
 pub mod sysinfo;
 
+use std::collections::VecDeque;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver as ChanReceiver, RecvTimeoutError, TryRecvError};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use vq_fast::ff1::{Ff1Realtime, FramePlane, RealtimeEvent, RealtimeStats, Submit};
 use vq_rx::ff1::Ff1Ingest;
+use vq_rx::multi::{MultiCollector, ObservationMeta, SourceId, SourceInfo};
 use vq_rx::Receiver;
 
-pub use config::FastConfig;
+pub use config::{FastConfig, PipelineShape, SourceSpec, MAX_FAST_SOURCES};
 pub use ingest::{sha256_file, state_line};
 pub use snapshot::{DeviceState, FastFinal, FastSnapshot};
 
@@ -76,10 +95,19 @@ pub mod fast_codes {
     pub const ACCEPTED: i32 = 0;
     /// File d'entrée pleine : image refusée (règle (1)), l'appelant n'a pas attendu.
     pub const E_QUEUE_FULL: i32 = -9;
+    /// Source inconnue (jamais déclarée) ou arrêtée (`nativeFastSubmitFrameSource`).
+    pub const E_UNKNOWN_SOURCE: i32 = -10;
 }
 
 /// Attente maximale du fil d'ingestion entre deux tours (ms).
 const TICK_MS: u64 = 50;
+/// Attente maximale sur UN canal quand plusieurs sources sont en marche et que le tour précédent
+/// a porté des événements (ms) : les autres canaux sont réexaminés au plus tard après ce délai.
+const MULTI_TICK_MS: u64 = 5;
+/// Tours consécutifs sans aucun événement après lesquels l'attente à plusieurs sources revient à
+/// `TICK_MS` (sources muettes : ≈ 20 réveils par seconde au lieu de 200 ; un événement d'une
+/// autre source attend alors au plus `TICK_MS` dans son canal non borné, sans perte).
+const IDLE_TOURS: u32 = 4;
 /// Événements traités au plus par prise du verrou (l'interface reste servie).
 const EVENTS_PER_LOCK: usize = 32;
 /// Période minimale du relevé des compteurs du pipeline (ms).
@@ -161,6 +189,28 @@ fn merge_stats(base: &RealtimeStats, cur: Option<&RealtimeStats>) -> RealtimeSta
     m
 }
 
+/// Cumul des relevés de plusieurs sources (en parallèle, pas successives) : compteurs additionnés,
+/// files (maximum, sommes), fils préfixés `sK/` pour les sources K ≥ 1 (noms distincts), durée =
+/// la plus longue. Une seule source : `merge_stats(source, None)`, identique au relevé d'avant les
+/// sources multiples.
+fn aggregate_stats(per: &[(u32, RealtimeStats)]) -> RealtimeStats {
+    let mut it = per.iter();
+    let Some((_, first)) = it.next() else {
+        return RealtimeStats::default();
+    };
+    let mut m = merge_stats(first, None);
+    for (k, s) in it {
+        let mut r = merge_stats(s, None);
+        for t in &mut r.threads {
+            t.name = format!("s{k}/{}", t.name);
+        }
+        let wall = m.wall_s.max(r.wall_s);
+        m = merge_stats(&m, Some(&r));
+        m.wall_s = wall;
+    }
+    m
+}
+
 /// Lectures de `/proc` et `/sys` d'un relevé, faites AVANT de prendre le moindre verrou.
 struct IoReading {
     cpu_ns: Option<u64>,
@@ -215,6 +265,8 @@ pub enum FastSubmit {
     Paused,
     /// Session arrêtée (finalisée, détruite).
     Closed,
+    /// Source inconnue (jamais déclarée) ou arrêtée.
+    UnknownSource,
     /// Panique rattrapée.
     Internal,
 }
@@ -229,6 +281,7 @@ impl FastSubmit {
             FastSubmit::BufferTooSmall => codes::E_BUFFER_TOO_SMALL,
             FastSubmit::Paused => codes::E_PAUSED,
             FastSubmit::Closed => codes::E_CLOSED,
+            FastSubmit::UnknownSource => fast_codes::E_UNKNOWN_SOURCE,
             FastSubmit::Internal => codes::E_INTERNAL,
         }
     }
@@ -242,9 +295,54 @@ pub(crate) struct SubmitSide {
     pub submit_ms: LatencyHist,
     /// Première image soumise (ms de session).
     pub first_ms: Option<u64>,
+    /// Dernière image soumise (ms de session).
+    pub last_ms: Option<u64>,
+    /// Dernières métadonnées d'observation d'une image acceptée.
+    pub meta: ObservationMeta,
+    /// Premier horodatage capteur accepté.
+    pub first_ts: Option<i64>,
+    /// Images acceptées horodatées.
+    pub ts_frames: u64,
+    /// Génération de la session de capture des dernières images (`None` : inconnue).
+    generation: Option<u64>,
 }
 
 impl SubmitSide {
+    fn new() -> SubmitSide {
+        SubmitSide {
+            last_frame_number: None,
+            next_index: 0,
+            frames: FramesInfo::default(),
+            submit_ms: LatencyHist::default(),
+            first_ms: None,
+            last_ms: None,
+            meta: ObservationMeta::default(),
+            first_ts: None,
+            ts_frames: 0,
+            generation: None,
+        }
+    }
+
+    /// Nouvelle génération de capture : la numérotation de la caméra repart (aucun saut compté
+    /// comme perte entre deux générations).
+    fn note_generation(&mut self, g: Option<u64>) {
+        if g.is_some() && g != self.generation {
+            if self.generation.is_some() {
+                self.restart();
+            }
+            self.generation = g;
+        }
+    }
+
+    /// Redémarrage d'une source arrêtée : numérotation et cadence capteur repartent (les
+    /// compteurs cumulés sont gardés).
+    fn restart_capture(&mut self) {
+        self.restart();
+        self.first_ts = None;
+        self.ts_frames = 0;
+        self.generation = None;
+    }
+
     /// Rang et images perdues déclarées de l'image `f`.
     fn assign(&mut self, f: &FastFrame<'_>) -> (u64, u64) {
         let (index, dropped) = match f.frame_number {
@@ -347,7 +445,69 @@ impl StatsCache {
     }
 }
 
-/// État partagé entre le fil caméra, le fil d'ingestion et l'interface.
+/// Une source : son pipeline (segments successifs séparés par les pauses), ses compteurs de
+/// soumission et son relevé.
+pub(crate) struct SourceSlot {
+    /// Indice local.
+    pub index: u32,
+    /// Forme du pipeline (changée seulement à la redéclaration d'une source arrêtée).
+    pub shape: Mutex<PipelineShape>,
+    /// Segment de pipeline en cours (`None` pendant une pause, après l'arrêt de la source ou de
+    /// la session). Le fil caméra le prend à chaque image : seule la copie des compteurs (relevé)
+    /// le tient en plus, jamais un arrêt ni un démarrage.
+    pub pipeline: Mutex<Option<Ff1Realtime>>,
+    /// Compteurs cumulés des segments terminés.
+    pub base: Mutex<RealtimeStats>,
+    /// Changement de segment en cours : relevé différé pour ne pas compter deux fois.
+    pub transition: AtomicBool,
+    /// Canaux des segments suivants, dans l'ordre, repris un à un par le fil d'ingestion (une
+    /// file : deux segments démarrés dans un même tour ne s'écrasent pas).
+    pub next_events: Mutex<VecDeque<ChanReceiver<RealtimeEvent>>>,
+    /// Pipeline en marche (lu par l'instantané sans prendre le verrou du pipeline).
+    pub running: AtomicBool,
+    /// Segments démarrés.
+    pub segments: AtomicU64,
+    /// Côté soumission.
+    pub submit: Mutex<SubmitSide>,
+    /// Relevé de cette source (≤ 1 Hz).
+    pub reading: Mutex<Option<PipelineReading>>,
+    /// Arrêtée par l'hôte : images refusées, aucun pipeline relancé à la reprise.
+    pub stopped: AtomicBool,
+    /// Déclarations reçues.
+    pub declarations: AtomicU64,
+    /// Description statique déclarée.
+    pub info: Mutex<Option<SourceInfo>>,
+}
+
+impl SourceSlot {
+    fn new(index: u32, shape: PipelineShape) -> SourceSlot {
+        SourceSlot {
+            index,
+            shape: Mutex::new(shape),
+            pipeline: Mutex::new(None),
+            base: Mutex::new(RealtimeStats::default()),
+            transition: AtomicBool::new(false),
+            next_events: Mutex::new(VecDeque::new()),
+            running: AtomicBool::new(false),
+            segments: AtomicU64::new(0),
+            submit: Mutex::new(SubmitSide::new()),
+            reading: Mutex::new(None),
+            stopped: AtomicBool::new(false),
+            declarations: AtomicU64::new(0),
+            info: Mutex::new(None),
+        }
+    }
+
+    fn caps(&self, cfg: &FastConfig) -> [usize; 3] {
+        [
+            lock(&self.shape).input_queue,
+            cfg.calib_queue,
+            cfg.ldpc_queue,
+        ]
+    }
+}
+
+/// État partagé entre les fils caméra, le fil d'ingestion et l'interface.
 pub(crate) struct Shared {
     pub cfg: FastConfig,
     epoch: Instant,
@@ -358,27 +518,17 @@ pub(crate) struct Shared {
     /// Destruction faite (ou en cours).
     closed: AtomicBool,
     pub paused: AtomicBool,
-    /// Segment de pipeline en cours (`None` pendant une pause et après l'arrêt). Le fil caméra le
-    /// prend à chaque image : seule la copie des compteurs (relevé) le tient en plus, jamais un
-    /// arrêt ni un démarrage.
-    pipeline: Mutex<Option<Ff1Realtime>>,
-    /// Compteurs cumulés des segments terminés (pauses).
-    base: Mutex<RealtimeStats>,
-    /// Changement de segment en cours (pause) : relevé différé pour ne pas compter deux fois.
-    transition: AtomicBool,
-    /// Canal des événements du segment suivant, repris par le fil d'ingestion quand le canal en
-    /// cours est vidé et fermé.
-    next_events: Mutex<Option<ChanReceiver<RealtimeEvent>>>,
-    /// Segments démarrés.
-    pub segments: AtomicU64,
-    /// Sérialise pause, reprise, finalisation et destruction.
+    /// Sources (la 0 existe toujours) ; une source créée n'est jamais retirée.
+    sources: [OnceLock<SourceSlot>; MAX_FAST_SOURCES],
+    /// Soumissions à une source inexistante.
+    pub unknown_source_submits: AtomicU64,
+    /// Sérialise pause, reprise, finalisation, destruction, déclaration et arrêt de source.
     lifecycle: Mutex<()>,
-    pub submit: Mutex<SubmitSide>,
     pub core: Mutex<Option<IngestCore>>,
     pub stats: Mutex<StatsCache>,
     lease: Mutex<Option<StoreLease>>,
     store: PathBuf,
-    /// Bilan de l'épinglage du segment en cours.
+    /// Bilan de l'épinglage du segment en cours (source 0 seulement).
     pub pins: Mutex<Vec<ThreadPin>>,
     pub topology: Vec<CpuInfo>,
     /// Temps CPU du processus à la création (base de `process.cpu_cores_avg`).
@@ -395,34 +545,69 @@ impl Shared {
         u64::try_from(self.epoch.elapsed().as_nanos()).unwrap_or(u64::MAX)
     }
 
-    /// Relevé des compteurs du pipeline (fil d'ingestion, hors du verrou de l'ingestion). Les
-    /// lectures de `/proc` et `/sys` sont faites avant tout verrou ; le verrou du pipeline n'est
-    /// tenu que pendant la copie des compteurs de `vq-fast` (durée mesurée : `took`), le cumul
-    /// et la libération de la copie se font après.
+    /// Source `i`, si elle existe.
+    pub fn slot(&self, i: usize) -> Option<&SourceSlot> {
+        self.sources.get(i).and_then(OnceLock::get)
+    }
+
+    /// Source 0 (créée avec la session).
+    pub fn source0(&self) -> &SourceSlot {
+        self.slot(0).expect("source 0 créée avec la session")
+    }
+
+    /// Sources existantes, par indice croissant.
+    pub fn slots(&self) -> impl Iterator<Item = &SourceSlot> {
+        self.sources.iter().filter_map(OnceLock::get)
+    }
+
+    /// Fils de pipeline des sources non arrêtées, sauf `except`.
+    fn threads_in_use(&self, except: Option<u32>) -> usize {
+        self.slots()
+            .filter(|s| Some(s.index) != except && !s.stopped.load(Ordering::Acquire))
+            .map(|s| lock(&s.shape).threads())
+            .sum()
+    }
+
+    /// Relevé des compteurs des pipelines (fil d'ingestion, hors du verrou de l'ingestion). Les
+    /// lectures de `/proc` et `/sys` sont faites avant tout verrou ; le verrou du pipeline d'une
+    /// source n'est tenu que pendant la copie de ses compteurs de `vq-fast` (durée mesurée :
+    /// `took`, la plus longue des sources), le cumul et la libération des copies se font après.
     ///
-    /// Le verrou de la base (cumul des segments terminés) est tenu de la lecture au rangement :
-    /// un arrêt de segment ([`Self::end_segment`]) ne peut donc pas verser ses compteurs dans la
-    /// base entre la copie et le cumul (compte double), ni ranger son relevé avant celui-ci.
-    /// Ordre : base → pipeline (copie seule) → compteurs de l'instantané ; le fil caméra ne
-    /// prend ni la base ni les compteurs de l'instantané.
+    /// Les verrous des bases (cumul des segments terminés) de TOUTES les sources sont tenus, par
+    /// indice croissant, de la lecture au rangement : un arrêt de segment ([`Self::end_segment`],
+    /// qui ne prend que la base de SA source) ne peut donc pas verser ses compteurs dans sa base
+    /// entre la copie et le cumul (compte double), ni ranger son relevé avant celui-ci. Ordre :
+    /// bases → pipeline d'une source (copie seule) → relevés ; les fils caméra ne prennent ni
+    /// les bases ni les relevés.
     fn refresh_stats(&self) {
-        if self.transition.load(Ordering::Acquire) {
+        let slots: Vec<&SourceSlot> = self.slots().collect();
+        if slots.iter().any(|s| s.transition.load(Ordering::Acquire)) {
             return;
         }
         let io = IoReading::read(&self.topology);
-        let base = lock(&self.base);
-        if self.transition.load(Ordering::Acquire) {
+        let bases: Vec<_> = slots.iter().map(|s| lock(&s.base)).collect();
+        if slots.iter().any(|s| s.transition.load(Ordering::Acquire)) {
             return;
         }
-        let t = Instant::now();
-        let cur = lock(&self.pipeline).as_ref().map(Ff1Realtime::stats);
-        let took = cur.is_some().then(|| t.elapsed().as_secs_f64() * 1e3);
-        let merged = merge_stats(&base, cur.as_ref());
-        drop(cur);
-        let r = PipelineReading::of(&merged, self.caps());
+        let mut took: Option<f64> = None;
+        let mut per: Vec<(u32, RealtimeStats)> = Vec::with_capacity(slots.len());
+        for (s, base) in slots.iter().zip(&bases) {
+            let t = Instant::now();
+            let cur = lock(&s.pipeline).as_ref().map(Ff1Realtime::stats);
+            if cur.is_some() {
+                let ms = t.elapsed().as_secs_f64() * 1e3;
+                took = Some(took.map_or(ms, |m: f64| m.max(ms)));
+            }
+            per.push((s.index, merge_stats(base, cur.as_ref())));
+            drop(cur);
+        }
+        for (s, (_, m)) in slots.iter().zip(&per) {
+            *lock(&s.reading) = Some(PipelineReading::of(m, s.caps(&self.cfg)));
+        }
+        let r = PipelineReading::of(&aggregate_stats(&per), self.caps());
         let now = self.now_ms();
         lock(&self.stats).update(r, now, took, io);
-        drop(base);
+        drop(bases);
     }
 
     fn caps(&self) -> [usize; 3] {
@@ -433,18 +618,19 @@ impl Shared {
         ]
     }
 
-    /// Arrête le segment en cours (bloquant : files vidées, états ouverts clos et décodés, fils
-    /// rejoints) ; ses compteurs finaux rejoignent la base. Les événements restants sont dans le
-    /// canal du segment, que le fil d'ingestion vide avant de le quitter.
-    fn end_segment(&self) {
+    /// Arrête le segment en cours de la source `slot` (bloquant : files vidées, états ouverts
+    /// clos et décodés, fils rejoints) ; ses compteurs finaux rejoignent sa base. Les événements
+    /// restants sont dans le canal du segment, que le fil d'ingestion vide avant de le quitter.
+    fn end_segment(&self, slot: &SourceSlot) {
         // Relevés suspendus jusqu'au versement (un relevé déjà commencé tient la base : il range
         // au pire un cumul sans ce segment, corrigé par le relevé final ci-dessous).
-        self.transition.store(true, Ordering::Release);
-        let rt = lock(&self.pipeline).take();
+        slot.transition.store(true, Ordering::Release);
+        let rt = lock(&slot.pipeline).take();
+        slot.running.store(false, Ordering::Release);
         if let Some(mut rt) = rt {
             let fin = catch_unwind(AssertUnwindSafe(|| rt.finish()));
             {
-                let mut b = lock(&self.base);
+                let mut b = lock(&slot.base);
                 let mut m = match &fin {
                     Ok(st) => merge_stats(&b, Some(st)),
                     Err(_) => merge_stats(&b, None),
@@ -454,8 +640,22 @@ impl Shared {
             }
             let _ = catch_unwind(AssertUnwindSafe(move || drop(rt)));
         }
-        self.transition.store(false, Ordering::Release);
+        slot.transition.store(false, Ordering::Release);
         self.refresh_stats();
+    }
+
+    /// Démarre un segment de pipeline pour `slot` (création, reprise, redéclaration).
+    fn start_segment(&self, slot: &SourceSlot) -> Result<(), FfiError> {
+        let shape = *lock(&slot.shape);
+        let (rt, events, pins) = start_pipeline(&self.cfg, shape, slot.index == 0)?;
+        if slot.index == 0 {
+            *lock(&self.pins) = pins;
+        }
+        lock(&slot.next_events).push_back(events);
+        *lock(&slot.pipeline) = Some(rt);
+        slot.running.store(true, Ordering::Release);
+        slot.segments.fetch_add(1, Ordering::AcqRel);
+        Ok(())
     }
 }
 
@@ -473,8 +673,8 @@ impl FastSession {
         let cfg = FastConfig::parse(config_json)?;
         let lease = StoreLease::acquire(store)?;
         let rx = Receiver::open(lease.path(), cfg.limits())?;
-        let core = IngestCore::new(Ff1Ingest::new(rx, cfg.codes()), &cfg)?;
-        let (rt, events, pins) = start_pipeline(&cfg)?;
+        let fusion = MultiCollector::new(Ff1Ingest::new(rx, cfg.codes()), cfg.collector_limits());
+        let core = IngestCore::new(fusion, &cfg)?;
         let shared = Arc::new(Shared {
             store: lease.path().to_path_buf(),
             epoch: Instant::now(),
@@ -482,31 +682,24 @@ impl FastSession {
             finalized: AtomicBool::new(false),
             closed: AtomicBool::new(false),
             paused: AtomicBool::new(false),
-            pipeline: Mutex::new(Some(rt)),
-            base: Mutex::new(RealtimeStats::default()),
-            transition: AtomicBool::new(false),
-            next_events: Mutex::new(None),
-            segments: AtomicU64::new(1),
+            sources: std::array::from_fn(|_| OnceLock::new()),
+            unknown_source_submits: AtomicU64::new(0),
             lifecycle: Mutex::new(()),
-            submit: Mutex::new(SubmitSide {
-                last_frame_number: None,
-                next_index: 0,
-                frames: FramesInfo::default(),
-                submit_ms: LatencyHist::default(),
-                first_ms: None,
-            }),
             core: Mutex::new(Some(core)),
             stats: Mutex::new(StatsCache::default()),
             lease: Mutex::new(Some(lease)),
-            pins: Mutex::new(pins),
+            pins: Mutex::new(Vec::new()),
             topology: sysinfo::topology(),
             cpu_base_ns: crate::sysprobe::process_cpu_time_ns(),
             cfg,
         });
+        let slot0 = SourceSlot::new(0, shared.cfg.shape());
+        let _ = shared.sources[0].set(slot0);
+        shared.start_segment(shared.source0())?;
         let worker = Arc::clone(&shared);
         let thread = std::thread::Builder::new()
             .name("vq-ff1-ingest".into())
-            .spawn(move || ingest_loop(worker, events))
+            .spawn(move || ingest_loop(worker))
             .map_err(|e| FfiError::io("création du fil d'ingestion", e))?;
         Ok(FastSession {
             shared,
@@ -524,15 +717,37 @@ impl FastSession {
         &self.shared.cfg
     }
 
-    /// Soumet une image ; n'attend jamais le traitement (voir [`FastSubmit`]). Ne conserve
-    /// aucune référence à `f.luma` après le retour.
+    /// Soumet une image à la source 0 ; n'attend jamais le traitement (voir [`FastSubmit`]). Ne
+    /// conserve aucune référence à `f.luma` après le retour.
     pub fn submit(&self, f: &FastFrame<'_>) -> FastSubmit {
+        let meta = ObservationMeta {
+            capture_number: f.frame_number,
+            timestamp_ns: f.timestamp_ns,
+            ..ObservationMeta::default()
+        };
+        self.submit_source(0, f, &meta)
+    }
+
+    /// Soumet une image à la source `index` (EXPÉRIMENTAL, multi-sources) avec ses métadonnées
+    /// d'observation (journalisées, sans logique) ; même contrat que [`Self::submit`] : jamais
+    /// d'attente du traitement, seuls des verrous courts de CETTE source, aucune allocation.
+    /// Source inconnue ou arrêtée : [`FastSubmit::UnknownSource`].
+    pub fn submit_source(
+        &self,
+        index: u32,
+        f: &FastFrame<'_>,
+        meta: &ObservationMeta,
+    ) -> FastSubmit {
         let sh = &*self.shared;
+        let Some(slot) = sh.slot(index as usize) else {
+            sh.unknown_source_submits.fetch_add(1, Ordering::AcqRel);
+            return FastSubmit::UnknownSource;
+        };
         let t0 = Instant::now();
-        let out = self.submit_inner(f);
+        let out = self.submit_inner(slot, f, meta.generation);
         let ms = t0.elapsed().as_secs_f64() * 1e3;
         let now = sh.now_ms();
-        let mut s = lock(&sh.submit);
+        let mut s = lock(&slot.submit);
         let fr = &mut s.frames;
         fr.submitted += 1;
         let err: Option<&'static str> = match out {
@@ -560,6 +775,10 @@ impl FastSession {
                 fr.refused_closed += 1;
                 None
             }
+            FastSubmit::UnknownSource => {
+                fr.refused_unknown_source += 1;
+                None
+            }
             FastSubmit::Internal => {
                 fr.internal_errors += 1;
                 Some("panique rattrapée pendant la soumission")
@@ -576,14 +795,30 @@ impl FastSession {
             fr.last_timestamp_ns = f.timestamp_ns;
             s.submit_ms.add(ms);
             s.first_ms.get_or_insert(now);
+            s.last_ms = Some(now);
+        }
+        if out == FastSubmit::Accepted {
+            s.meta = *meta;
+            if let Some(ts) = f.timestamp_ns {
+                s.first_ts.get_or_insert(ts);
+                s.ts_frames += 1;
+            }
         }
         out
     }
 
-    fn submit_inner(&self, f: &FastFrame<'_>) -> FastSubmit {
+    fn submit_inner(
+        &self,
+        slot: &SourceSlot,
+        f: &FastFrame<'_>,
+        generation: Option<u64>,
+    ) -> FastSubmit {
         let sh = &*self.shared;
         if sh.stopping.load(Ordering::Acquire) {
             return FastSubmit::Closed;
+        }
+        if slot.stopped.load(Ordering::Acquire) {
+            return FastSubmit::UnknownSource;
         }
         if sh.paused.load(Ordering::Acquire) {
             return FastSubmit::Paused;
@@ -603,7 +838,8 @@ impl FastSession {
             return FastSubmit::BufferTooSmall;
         }
         let (index, dropped) = {
-            let mut s = lock(&sh.submit);
+            let mut s = lock(&slot.submit);
+            s.note_generation(generation);
             let r = s.assign(f);
             s.frames.camera_dropped += r.1;
             r
@@ -617,10 +853,12 @@ impl FastSession {
             ts: f.timestamp_ns,
             dropped_before: dropped,
         };
-        let g = lock(&sh.pipeline);
+        let g = lock(&slot.pipeline);
         let Some(rt) = g.as_ref() else {
-            // Segment arrêté entre le test de pause ci-dessus et ce verrou.
-            return if sh.paused.load(Ordering::Acquire) {
+            // Segment arrêté entre les tests ci-dessus et ce verrou.
+            return if slot.stopped.load(Ordering::Acquire) {
+                FastSubmit::UnknownSource
+            } else if sh.paused.load(Ordering::Acquire) {
                 FastSubmit::Paused
             } else {
                 FastSubmit::Closed
@@ -633,6 +871,137 @@ impl FastSession {
             Ok(Submit::RefusedStopped) => FastSubmit::Closed,
             Err(_) => FastSubmit::Internal,
         }
+    }
+
+    /// Déclare la source `index` (EXPÉRIMENTAL ; JSON de [`SourceSpec`]) : description statique
+    /// et, pour une source nouvelle ou arrêtée, démarrage de son pipeline (BLOQUANT : création
+    /// des fils ; hors du fil principal). Source en marche : seule la description change (un
+    /// réglage de pipeline différent est refusé, `[INVALID_STATE]` : arrêter la source d'abord).
+    /// Budget : les fils de toutes les sources non arrêtées ne dépassent pas
+    /// `max_pipeline_threads`. Pendant une pause, le pipeline démarre à la reprise.
+    pub fn declare_source(&self, index: u32, json: &str) -> Result<(), FfiError> {
+        let spec = SourceSpec::parse(json)?;
+        let i = index as usize;
+        if i >= MAX_FAST_SOURCES {
+            return Err(FfiError::InvalidArgument(format!(
+                "source {index} : indices 0 à {}",
+                MAX_FAST_SOURCES - 1
+            )));
+        }
+        let _l = lock(&self.shared.lifecycle);
+        self.check_running()?;
+        // Cœur hors d'usage : refus AVANT de démarrer quoi que ce soit.
+        self.with_core(|_, _| Ok(()))?;
+        let sh = &*self.shared;
+        let paused = sh.paused.load(Ordering::Acquire);
+        let budget = |shape: PipelineShape| -> Result<(), FfiError> {
+            let used = sh.threads_in_use(Some(index));
+            if used + shape.threads() > sh.cfg.pipeline_budget() {
+                return Err(FfiError::InvalidArgument(format!(
+                    "source {index} : {} fils de pipeline demandés, {used} déjà pris, plafond \
+                     max_pipeline_threads = {}",
+                    shape.threads(),
+                    sh.cfg.pipeline_budget()
+                )));
+            }
+            Ok(())
+        };
+        let restarted = match sh.slot(i) {
+            Some(slot) if !slot.stopped.load(Ordering::Acquire) => {
+                let cur = *lock(&slot.shape);
+                if spec.has_pipeline() && spec.shape(cur) != cur {
+                    return Err(FfiError::InvalidState(format!(
+                        "source {index} en marche : arrêter la source avant de changer son \
+                         pipeline"
+                    )));
+                }
+                false
+            }
+            Some(slot) => {
+                let shape = spec.shape(*lock(&slot.shape));
+                budget(shape)?;
+                *lock(&slot.shape) = shape;
+                lock(&slot.submit).restart_capture();
+                slot.stopped.store(false, Ordering::Release);
+                if !paused {
+                    if let Err(e) = sh.start_segment(slot) {
+                        slot.stopped.store(true, Ordering::Release);
+                        return Err(e);
+                    }
+                }
+                true
+            }
+            None => {
+                let shape = spec.shape(sh.cfg.shape());
+                budget(shape)?;
+                let slot = SourceSlot::new(index, shape);
+                if !paused {
+                    sh.start_segment(&slot)?;
+                }
+                if sh.sources[i].set(slot).is_err() {
+                    return Err(FfiError::Internal(format!(
+                        "source {index} créée deux fois"
+                    )));
+                }
+                true
+            }
+        };
+        let slot = sh.slot(i).expect("source déclarée");
+        slot.declarations.fetch_add(1, Ordering::AcqRel);
+        if spec.info.is_some() {
+            *lock(&slot.info) = spec.info.clone();
+        }
+        let info = spec.info;
+        self.with_core(move |core, s| {
+            core.fusion
+                .declare(SourceId(index), info)
+                .map_err(FfiError::InvalidArgument)?;
+            let what = if restarted { "démarrée" } else { "décrite" };
+            core.push_event(
+                "source_declared",
+                s.now_ms(),
+                Some(format!("source {index} {what}")),
+            );
+            Ok(())
+        })
+    }
+
+    /// Arrête la source `index` (disparition, panne de capteur) : images suivantes refusées
+    /// ([`FastSubmit::UnknownSource`]), son pipeline est vidé (états ouverts clos et décodés) et
+    /// tout ce qu'il a démodulé est ingéré ; rien de ce qui est acquis n'est perdu, les autres
+    /// sources continuent. BLOQUANT (vidage du pipeline). Idempotent. Une nouvelle déclaration la
+    /// redémarre.
+    pub fn stop_source(&self, index: u32) -> Result<(), FfiError> {
+        let _l = lock(&self.shared.lifecycle);
+        self.check_running()?;
+        let sh = &*self.shared;
+        let slot = sh.slot(index as usize).ok_or_else(|| {
+            FfiError::InvalidArgument(format!("source {index} inconnue (jamais déclarée)"))
+        })?;
+        if slot.stopped.swap(true, Ordering::AcqRel) {
+            return Ok(());
+        }
+        // Événement d'arrêt AVANT la fermeture du canal : `source_ended` (fil d'ingestion, une
+        // fois le canal vidé) le suit toujours.
+        self.with_core(|core, s| {
+            core.push_event(
+                "source_stopped",
+                s.now_ms(),
+                Some(format!("source {index} arrêtée par l'hôte")),
+            );
+            Ok(())
+        })?;
+        let had_pipeline = lock(&slot.pipeline).is_some();
+        sh.end_segment(slot);
+        if !had_pipeline {
+            // Pause : aucun segment à fermer. Si l'ancien canal se vide encore, sa fermeture
+            // rappellera la fin, sans double compte (`MultiCollector::end_source`).
+            self.with_core(|core, s| {
+                core.source_ended(index, s.now_ms());
+                Ok(())
+            })?;
+        }
+        Ok(())
     }
 
     /// Exécute `f` sur l'état d'ingestion (verrou court), paniques rattrapées.
@@ -709,7 +1078,9 @@ impl FastSession {
             Ok(())
         })?;
         sh.paused.store(true, Ordering::Release);
-        sh.end_segment();
+        for slot in sh.slots() {
+            sh.end_segment(slot);
+        }
         Ok(())
     }
 
@@ -722,21 +1093,22 @@ impl FastSession {
         if !sh.paused.load(Ordering::Acquire) {
             return Ok(());
         }
-        if lock(&sh.pipeline).is_none() {
-            let (rt, events, pins) = start_pipeline(&sh.cfg)?;
-            *lock(&sh.pins) = pins;
-            *lock(&sh.next_events) = Some(events);
-            *lock(&sh.pipeline) = Some(rt);
-            sh.segments.fetch_add(1, Ordering::AcqRel);
+        for slot in sh.slots() {
+            if slot.stopped.load(Ordering::Acquire) {
+                continue;
+            }
+            if lock(&slot.pipeline).is_none() {
+                sh.start_segment(slot)?;
+            }
+            lock(&slot.submit).restart();
         }
-        lock(&sh.submit).restart();
         let r = self.with_core(|core, s| {
             core.pause_requested = false;
             if !core.paused {
                 return Ok(());
             }
             core.paused = false;
-            core.ingest.receiver_mut().resume();
+            core.fusion.receiver_mut().resume();
             core.trace_line("resume", None, s.now_ms(), s, false)
         });
         sh.paused.store(false, Ordering::Release);
@@ -792,7 +1164,9 @@ impl FastSession {
     fn stop_pipeline(&self) {
         let sh = &*self.shared;
         sh.stopping.store(true, Ordering::Release);
-        sh.end_segment();
+        for slot in sh.slots() {
+            sh.end_segment(slot);
+        }
         if let Some(h) = lock(&self.thread).take() {
             // Le fil d'ingestion sort quand le canal est fermé et vidé.
             let _ = h.join();
@@ -856,7 +1230,7 @@ impl FastSession {
                     core.close_flush(now);
                 }
                 let _ = core.stop_trace(now, sh);
-                let _ = core.ingest.receiver_mut().flush();
+                let _ = core.fusion.receiver_mut().flush();
                 drop(core);
             }));
         }
@@ -870,16 +1244,22 @@ impl Drop for FastSession {
     }
 }
 
-/// Démarre un segment de pipeline (création ou reprise) : réglages, sonde du cœur, épinglage.
+/// Démarre un segment de pipeline (création, reprise, déclaration) : réglages de la session et
+/// forme de la source, sonde du cœur, épinglage (`pin` : source 0 seulement).
 fn start_pipeline(
     cfg: &FastConfig,
+    shape: PipelineShape,
+    pin: bool,
 ) -> Result<(Ff1Realtime, ChanReceiver<RealtimeEvent>, Vec<ThreadPin>), FfiError> {
     let mut rt_cfg = cfg.realtime();
+    rt_cfg.front_threads = shape.front_threads;
+    rt_cfg.ldpc_threads = shape.ldpc_threads;
+    rt_cfg.input_queue = shape.input_queue;
     if cfg.cpu_probe {
         rt_cfg.cpu_probe = Some(crate::affinity::current_cpu);
     }
-    let threads = cfg.front_threads + 1 + cfg.ldpc_threads;
-    let (rt, pins) = if cfg.pins_requested() {
+    let threads = shape.threads();
+    let (rt, pins) = if pin && cfg.pins_requested() {
         rt_cfg.on_thread_start = Some(pinning::hook);
         pinning::with_plan(pinning::PinPlan::of(cfg), threads, || {
             Ff1Realtime::start(rt_cfg)
@@ -894,29 +1274,89 @@ fn start_pipeline(
     Ok((rt, events, pins))
 }
 
-/// Boucle du fil d'ingestion : événements, tours périodiques, relevé des compteurs. Chaque
-/// segment de pipeline a son canal : quand le canal en cours est vidé et fermé (pause ou arrêt),
-/// l'ingestion le signale au cœur (`segment_end`) puis reprend le canal du segment suivant. Le
-/// fil sort quand le pipeline est arrêté définitivement et que tous les événements ont été
-/// traités.
-fn ingest_loop(sh: Arc<Shared>, first_events: ChanReceiver<RealtimeEvent>) {
-    let mut events = Some(first_events);
-    let mut last_refresh: Option<Instant> = None;
-    loop {
-        if events.is_none() {
-            events = lock(&sh.next_events).take();
-        }
-        let first = match &events {
-            Some(ch) => ch.recv_timeout(Duration::from_millis(TICK_MS)),
-            None => {
-                if sh.stopping.load(Ordering::Acquire) {
-                    break;
-                }
-                std::thread::sleep(Duration::from_millis(TICK_MS));
-                Err(RecvTimeoutError::Timeout)
+/// Premier événement d'un tour : (source, événement), ou rien (attente écoulée, canal fermé).
+fn wait_first(
+    chans: &[Option<ChanReceiver<RealtimeEvent>>],
+    live: &[usize],
+    rr: usize,
+    idle: bool,
+    ended: &mut [bool],
+) -> Option<(usize, RealtimeEvent)> {
+    let wait = |i: usize, ms: u64, ended: &mut [bool]| {
+        let ch = chans[i].as_ref()?;
+        match ch.recv_timeout(Duration::from_millis(ms)) {
+            Ok(ev) => Some((i, ev)),
+            Err(RecvTimeoutError::Timeout) => None,
+            Err(RecvTimeoutError::Disconnected) => {
+                ended[i] = true;
+                None
             }
-        };
-        let mut disconnected = matches!(first, Err(RecvTimeoutError::Disconnected));
+        }
+    };
+    match live.len() {
+        0 => None,
+        // Une seule source : attente sur son canal, comme avant les sources multiples.
+        1 => wait(live[0], TICK_MS, ended),
+        n => {
+            for k in 0..n {
+                let i = live[(rr + k) % n];
+                if let Some(ch) = &chans[i] {
+                    match ch.try_recv() {
+                        Ok(ev) => return Some((i, ev)),
+                        Err(TryRecvError::Empty) => {}
+                        Err(TryRecvError::Disconnected) => ended[i] = true,
+                    }
+                }
+            }
+            if ended.iter().any(|&e| e) {
+                return None;
+            }
+            let ms = if idle { TICK_MS } else { MULTI_TICK_MS };
+            wait(live[rr % n], ms, ended)
+        }
+    }
+}
+
+/// Boucle du fil d'ingestion : événements de toutes les sources, tours périodiques, relevé des
+/// compteurs. Chaque segment de pipeline d'une source a son canal : quand il est vidé et fermé
+/// (pause, arrêt de la source ou de la session), l'ingestion le quitte et reprend le canal du
+/// segment suivant de cette source s'il existe ; une source arrêtée par l'hôte est alors close
+/// dans le collecteur (`source_ended`). Quand plus aucun canal n'est ouvert après une fermeture,
+/// la fin de segment est signalée au cœur (`segment_end` : pause de `vq-rx`). Le fil sort quand
+/// la session est arrêtée et que tous les événements ont été traités.
+fn ingest_loop(sh: Arc<Shared>) {
+    let mut chans: Vec<Option<ChanReceiver<RealtimeEvent>>> =
+        (0..MAX_FAST_SOURCES).map(|_| None).collect();
+    let mut last_refresh: Option<Instant> = None;
+    let mut rr = 0usize;
+    let mut idle_tours = 0u32;
+    loop {
+        for slot in sh.slots() {
+            let i = slot.index as usize;
+            if chans[i].is_none() {
+                chans[i] = lock(&slot.next_events).pop_front();
+            }
+        }
+        let mut live = [0usize; MAX_FAST_SOURCES];
+        let mut n_live = 0;
+        for (i, c) in chans.iter().enumerate() {
+            if c.is_some() {
+                live[n_live] = i;
+                n_live += 1;
+            }
+        }
+        let live = &live[..n_live];
+        let mut ended = [false; MAX_FAST_SOURCES];
+        if live.is_empty() {
+            let pending = sh.slots().any(|s| !lock(&s.next_events).is_empty());
+            if sh.stopping.load(Ordering::Acquire) && !pending {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(TICK_MS));
+        }
+        let first = wait_first(&chans, live, rr, idle_tours >= IDLE_TOURS, &mut ended);
+        rr = rr.wrapping_add(1);
+        let mut handled = first.is_some();
         let period = lock(&sh.stats).period_ms.max(STATS_PERIOD_MS);
         if last_refresh.is_none_or(|t| t.elapsed() >= Duration::from_millis(period)) {
             last_refresh = Some(Instant::now());
@@ -926,37 +1366,68 @@ fn ingest_loop(sh: Arc<Shared>, first_events: ChanReceiver<RealtimeEvent>) {
             let mut guard = lock(&sh.core);
             let Some(core) = guard.as_mut() else { break };
             if core.fatal.is_some() {
-                // Ingestion hors d'usage : on vide le canal sans rien ingérer.
-                if let Some(ch) = &events {
-                    loop {
-                        match ch.try_recv() {
-                            Ok(_) => {}
-                            Err(TryRecvError::Empty) => break,
-                            Err(TryRecvError::Disconnected) => {
-                                disconnected = true;
-                                break;
+                // Ingestion hors d'usage : on vide les canaux sans rien ingérer.
+                for &i in live {
+                    if let Some(ch) = &chans[i] {
+                        loop {
+                            match ch.try_recv() {
+                                Ok(_) => {}
+                                Err(TryRecvError::Empty) => break,
+                                Err(TryRecvError::Disconnected) => {
+                                    ended[i] = true;
+                                    break;
+                                }
                             }
                         }
                     }
                 }
             } else {
                 let r = catch_unwind(AssertUnwindSafe(|| {
-                    if let Ok(ev) = first {
-                        core.handle(ev, sh.now_ms(), &sh);
+                    if let Some((i, ev)) = first {
+                        core.handle(ev, i as u32, sh.now_ms(), &sh);
                     }
-                    if let Some(ch) = &events {
-                        for _ in 0..EVENTS_PER_LOCK {
+                    let mut budget = EVENTS_PER_LOCK;
+                    'tour: while budget > 0 {
+                        let mut any = false;
+                        for &i in live {
+                            if ended[i] {
+                                continue;
+                            }
+                            let Some(ch) = &chans[i] else { continue };
                             match ch.try_recv() {
-                                Ok(ev) => core.handle(ev, sh.now_ms(), &sh),
-                                Err(TryRecvError::Empty) => break,
-                                Err(TryRecvError::Disconnected) => {
-                                    disconnected = true;
-                                    break;
+                                Ok(ev) => {
+                                    core.handle(ev, i as u32, sh.now_ms(), &sh);
+                                    any = true;
+                                    handled = true;
+                                    budget -= 1;
+                                    if budget == 0 {
+                                        break 'tour;
+                                    }
                                 }
+                                Err(TryRecvError::Empty) => {}
+                                Err(TryRecvError::Disconnected) => ended[i] = true,
                             }
                         }
+                        if !any {
+                            break;
+                        }
                     }
-                    if disconnected {
+                    for &i in live {
+                        if ended[i]
+                            && sh
+                                .slot(i)
+                                .is_some_and(|s| s.stopped.load(Ordering::Acquire))
+                        {
+                            core.source_ended(i as u32, sh.now_ms());
+                        }
+                    }
+                    let any_ended = live.iter().any(|&i| ended[i]);
+                    let still_open = live.iter().any(|&i| !ended[i]);
+                    // Fin de segment : à la fermeture du dernier canal ouvert, ou pause demandée
+                    // sans aucun canal (toutes les sources arrêtées) : `vq-rx` est mis en pause et
+                    // rendu durable dans les deux cas.
+                    let none_pending = || sh.slots().all(|s| lock(&s.next_events).is_empty());
+                    if (any_ended && !still_open) || (live.is_empty() && none_pending()) {
                         core.segment_end(sh.now_ms(), &sh);
                     }
                     core.tick(sh.now_ms(), &sh);
@@ -969,9 +1440,19 @@ fn ingest_loop(sh: Arc<Shared>, first_events: ChanReceiver<RealtimeEvent>) {
                 }
             }
         }
-        if disconnected {
-            events = None;
-            if sh.stopping.load(Ordering::Acquire) && lock(&sh.next_events).is_none() {
+        idle_tours = if handled {
+            0
+        } else {
+            idle_tours.saturating_add(1)
+        };
+        for (i, e) in ended.iter().enumerate() {
+            if *e {
+                chans[i] = None;
+            }
+        }
+        if chans.iter().all(Option::is_none) && sh.stopping.load(Ordering::Acquire) {
+            let pending = sh.slots().any(|s| !lock(&s.next_events).is_empty());
+            if !pending {
                 break;
             }
         }
@@ -983,13 +1464,7 @@ mod tests {
     use super::*;
 
     fn side() -> SubmitSide {
-        SubmitSide {
-            last_frame_number: None,
-            next_index: 0,
-            frames: FramesInfo::default(),
-            submit_ms: LatencyHist::default(),
-            first_ms: None,
-        }
+        SubmitSide::new()
     }
 
     fn frame(n: Option<u64>, d: Option<u64>) -> FastFrame<'static> {
@@ -1083,6 +1558,51 @@ mod tests {
     }
 
     #[test]
+    fn aggregate_of_one_source_is_its_reading_and_of_several_their_sum() {
+        let mut a = RealtimeStats {
+            submitted: 10,
+            states_output: 4,
+            wall_s: 3.0,
+            ..RealtimeStats::default()
+        };
+        a.threads.push(vq_fast::ff1::realtime::ThreadBusy {
+            name: "vq-ff1-front-0".into(),
+            busy_s: 1.5,
+        });
+        let one = aggregate_stats(&[(0, a.clone())]);
+        let r = |s: &RealtimeStats| PipelineReading::of(s, [3, 4, 4]);
+        assert_eq!(r(&one), r(&merge_stats(&a, None)));
+        let mut b = a.clone();
+        b.wall_s = 5.0;
+        b.worker_panicked = true;
+        let two = aggregate_stats(&[(0, a.clone()), (2, b)]);
+        assert_eq!(two.submitted, 20);
+        assert_eq!(two.states_output, 8);
+        assert!((two.wall_s - 5.0).abs() < 1e-12);
+        assert!(two.worker_panicked);
+        let names: Vec<&str> = two.threads.iter().map(|t| t.name.as_str()).collect();
+        assert_eq!(names, ["vq-ff1-front-0", "s2/vq-ff1-front-0"]);
+        assert_eq!(aggregate_stats(&[]).submitted, 0);
+    }
+
+    #[test]
+    fn merged_latencies_keep_exact_counts() {
+        let mut a = LatencyHist::default();
+        let mut b = LatencyHist::default();
+        for i in 1..=10 {
+            a.add(f64::from(i));
+            b.add(f64::from(i) * 2.0);
+        }
+        let mut m = a.clone();
+        m.merge_from(&b);
+        let s = m.summary();
+        assert_eq!(s.n, 20);
+        assert!((s.mean - 8.25).abs() < 1e-9);
+        assert!((s.max - 20.0).abs() < 1e-9);
+        assert_eq!(s.recent_n, 20);
+    }
+
+    #[test]
     fn submit_codes_are_stable() {
         assert_eq!(FastSubmit::Accepted.code(), 0);
         assert_eq!(FastSubmit::RefusedQueueFull.code(), -9);
@@ -1094,5 +1614,6 @@ mod tests {
         assert_eq!(FastSubmit::Paused.code(), codes::E_PAUSED);
         assert_eq!(FastSubmit::Closed.code(), codes::E_CLOSED);
         assert_eq!(FastSubmit::Internal.code(), codes::E_INTERNAL);
+        assert_eq!(FastSubmit::UnknownSource.code(), -10);
     }
 }

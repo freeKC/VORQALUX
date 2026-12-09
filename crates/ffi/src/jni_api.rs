@@ -10,7 +10,8 @@
 //!   pointeurs ;
 //! * le seul accès mémoire brut est la lecture du `ByteBuffer` direct du plan Y, pendant
 //!   l'appel uniquement (voir la justification au point d'utilisation) : `nativeProcessFrame`
-//!   (P0) et `nativeFastSubmitFrame` (profil rapide FF1, ABI 2).
+//!   (P0), `nativeFastSubmitFrame` (profil rapide FF1, ABI 2) et `nativeFastSubmitFrameSource`
+//!   (sources multiples, ABI 2.1).
 //!
 //! `unsafe` n'est autorisé que dans ce module (`#[unsafe(no_mangle)]` des symboles exportés, la
 //! vue sur le tampon direct et, en fin de module, les deux appels système de l'épinglage des fils
@@ -33,6 +34,7 @@ use crate::session::fast::{FastFrame, FastSession};
 use crate::session::{
     self, codes, delete_session, FfiError, FrameInput, JavaException, NativeSession,
 };
+use vq_rx::multi::ObservationMeta;
 
 impl From<jni::errors::Error> for FfiError {
     fn from(e: jni::errors::Error) -> FfiError {
@@ -142,6 +144,39 @@ fn opt_u64(v: jlong) -> Option<u64> {
 
 fn opt_u32(v: jint) -> Option<u32> {
     u32::try_from(v).ok()
+}
+
+/// Valeur signée facultative : négative = inconnue.
+fn opt_i64(v: jlong) -> Option<i64> {
+    (v >= 0).then_some(v)
+}
+
+/// Vue en lecture seule du `ByteBuffer` DIRECT d'un plan Y (profil rapide), valable pendant
+/// l'appel JNI seulement.
+fn direct_plane<'b>(env: &Env<'_>, y_plane: &'b JByteBuffer<'_>) -> Result<&'b [u8], FfiError> {
+    if y_plane.is_null() {
+        return Err(FfiError::InvalidArgument("yPlane est null".into()));
+    }
+    // Tampon non direct : GetDirectBufferAddress rend NULL, converti en erreur par jni.
+    let addr = env
+        .get_direct_buffer_address(y_plane)
+        .map_err(|_| FfiError::InvalidArgument("yPlane n'est pas un ByteBuffer direct".into()))?;
+    let capacity = env.get_direct_buffer_capacity(y_plane)?;
+    if addr.is_null() {
+        return Err(FfiError::InvalidArgument("adresse du tampon nulle".into()));
+    }
+    if capacity > isize::MAX as usize {
+        return Err(FfiError::InvalidArgument(
+            "capacité du tampon aberrante".into(),
+        ));
+    }
+    // SAFETY : mêmes garanties que dans `nativeProcessFrame` : `addr` est l'adresse de base
+    // d'un ByteBuffer direct vivant de `capacity` octets, gardé vivant par la référence locale
+    // `y_plane` (empruntée pour `'b`, qui ne dépasse pas l'appel JNI) ; le contrat des fonctions
+    // de soumission impose de ne fermer l'`Image` qu'après le retour. La tranche est en lecture
+    // seule et n'est jamais conservée : `FastSession::submit_source` copie le plan Y dans un
+    // tampon du pipeline avant de rendre la main. Alignement de `u8` : 1.
+    Ok(unsafe { std::slice::from_raw_parts(addr as *const u8, capacity) })
 }
 
 // ---------------------------------------------------------------------- cycle de vie
@@ -552,6 +587,95 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastSubm
         Ok(session.submit(&frame).code())
     })
     .resolve::<ReturnCode>()
+}
+
+/// Image d'une source (sources multiples EXPÉRIMENTALES, ABI 2.1) : métadonnées par image en
+/// arguments numériques (négatif = inconnu), aucune allocation. `capture_number` (numéro d'image
+/// de la caméra) sert à compter les pertes caméra de la source ; un changement de `generation`
+/// (session de capture rouverte) fait repartir sa numérotation sans perte inventée.
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)]
+pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastSubmitFrameSource<
+    'l,
+>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    handle: jlong,
+    source_index: jint,
+    y_plane: JByteBuffer<'l>,
+    width: jint,
+    height: jint,
+    row_stride: jint,
+    pixel_stride: jint,
+    timestamp_ns: jlong,
+    exposure_ns: jlong,
+    iso: jint,
+    rolling_shutter_skew_ns: jlong,
+    capture_number: jlong,
+    generation: jint,
+) -> jint {
+    env.with_env(|env| -> Result<jint, FfiError> {
+        let session = registry::get_fast(handle)?;
+        let index = arg_u32(source_index, "sourceIndex")?;
+        let plane = direct_plane(env, &y_plane)?;
+        let frame = FastFrame {
+            luma: plane,
+            width: arg_u32(width, "width")?,
+            height: arg_u32(height, "height")?,
+            row_stride: arg_u32(row_stride, "rowStride")?,
+            pixel_stride: arg_u32(pixel_stride, "pixelStride")?,
+            timestamp_ns: opt_i64(timestamp_ns),
+            frame_number: opt_u64(capture_number),
+            dropped_before: None,
+        };
+        let meta = ObservationMeta {
+            generation: opt_u32(generation).map(u64::from),
+            capture_number: opt_u64(capture_number),
+            timestamp_ns: opt_i64(timestamp_ns),
+            exposure_ns: opt_i64(exposure_ns),
+            iso: opt_u32(iso),
+            rolling_shutter_skew_ns: opt_i64(rolling_shutter_skew_ns),
+            ..ObservationMeta::default()
+        };
+        Ok(session.submit_source(index, &frame, &meta).code())
+    })
+    .resolve::<ReturnCode>()
+}
+
+/// Déclare une source (JSON de `session::fast::SourceSpec`) et démarre son pipeline si besoin.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastDeclareSource<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    handle: jlong,
+    source_index: jint,
+    source_json: JString<'l>,
+) {
+    env.with_env(|env| -> Result<(), FfiError> {
+        let index = arg_u32(source_index, "sourceIndex")?;
+        let json = if source_json.is_null() {
+            String::new()
+        } else {
+            source_json.try_to_string(env)?
+        };
+        registry::get_fast(handle)?.declare_source(index, &json)
+    })
+    .resolve::<ThrowJava>()
+}
+
+/// Arrête une source (pipeline vidé, états ingérés, rien de perdu).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastStopSource<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    handle: jlong,
+    source_index: jint,
+) {
+    env.with_env(|_env| -> Result<(), FfiError> {
+        let index = arg_u32(source_index, "sourceIndex")?;
+        registry::get_fast(handle)?.stop_source(index)
+    })
+    .resolve::<ThrowJava>()
 }
 
 #[unsafe(no_mangle)]
