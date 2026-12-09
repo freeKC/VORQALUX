@@ -8,7 +8,7 @@
 # Vérifie : --dry-run (intention imprimée, rien d'exécuté) ; usage (code 64) ; refus sans
 # appareil, avec deux appareils ou sans APK (code 3) ; install ; découverte ; essai avec use
 # cases ; essai avec panne injectée (redémarrage résumé) ; rapport en échec (code 4) ; campagne
-# (14 essais, 18 avec pannes) ; pull ; clean ; numéro de série absent de TOUTES les sorties et
+# (12 essais, 16 avec pannes ; ni « mixte » ni « trio-uc ») ; pull ; clean ; numéro de série absent de TOUTES les sorties et
 # remplacé par le libellé S24PLUS-A.
 set -uo pipefail
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -39,8 +39,8 @@ apk="$root/app-debug.apk"
 printf 'faux apk\n' > "$apk"
 O="$root/sorties"
 
-check "dry-run essai" 0 bash "$S" essai 0,1,2 --uc distincts --secondes 30 --panne 'toutes@20;puits@25+5' --id d1 --dry-run --adb "$FAKE" --out "$O/dry"
-has "dry-run : intention imprimée" "am start -S -W -n com.vorqalux.receiver/.multicam.MultiCamActivity --es vq_capteurs 0,1,2 --ei vq_secondes 30 --es vq_uc distincts --es vq_panne 'toutes@20;puits@25\+5' --es vq_id d1" "$O/dry-dry-run/journal.txt"
+check "dry-run essai" 0 bash "$S" essai 0,1,2 --uc distincts --risque-redemarrage --secondes 30 --panne 'toutes@20;puits@25+5' --id d1 --dry-run --adb "$FAKE" --out "$O/dry"
+has "dry-run : intention imprimée" "am start -S -W -n com.vorqalux.receiver/.multicam.MultiCamActivity --es vq_capteurs 0,1,2 --ei vq_secondes 30 --es vq_uc distincts --es vq_panne 'toutes@20;puits@25\+5' --ez vq_risque_redemarrage true --es vq_id d1" "$O/dry-dry-run/journal.txt"
 has "dry-run : rien d'exécuté" "dry-run : rien n'a été exécuté" "$O/dry-dry-run/journal.txt"
 yes_ "dry-run : faux téléphone intact" "[ ! -d '$FAKE_ROOT/sdcard/Android' ]"
 
@@ -58,8 +58,8 @@ has "install : libellé de l'appareil" "appareil : S24PLUS-A" "$O/i/journal.txt"
 check "découverte" 0 bash "$S" decouverte --id d-1 --adb "$FAKE" --out "$O/d"
 yes_ "découverte rapatriée" "[ -f '$O/d/d-1/decouverte.json' ]"
 has "découverte : numéro masqué dans le fichier rapatrié" "SIMULATION \(faux adb\) sur S24PLUS-A" "$O/d/d-1/decouverte.json"
-check "essai trio avec use cases" 0 bash "$S" essai 0,1,2 --uc distincts --secondes 5 --id e-trio --adb "$FAKE" --out "$O/e"
-has "essai : intention" "--es vq_capteurs 0,1,2 --ei vq_secondes 5 --es vq_uc distincts --es vq_id e-trio" "$O/e/journal.txt"
+check "essai trio avec use cases (risque délibéré)" 0 bash "$S" essai 0,1,2 --uc distincts --risque-redemarrage --secondes 5 --id e-trio --adb "$FAKE" --out "$O/e"
+has "essai : intention" "--es vq_capteurs 0,1,2 --ei vq_secondes 5 --es vq_uc distincts --ez vq_risque_redemarrage true --es vq_id e-trio" "$O/e/journal.txt"
 has "essai : cadence par source" "source 2 : 29.90 i/s sur 4.0 s d'activité" "$O/e/e-trio/resume.txt"
 has "essai : état et plan tenu" "état termine ; plan tenu True" "$O/e/e-trio/resume.txt"
 has "essai : métadonnées tardives" "non disponibles à l'image 5 .*tardives vues 5" "$O/e/e-trio/resume.txt"
@@ -76,12 +76,21 @@ check "essai dégradé (repli en route) : code 6" 6 env FAKE_DEGRADE=1 bash "$S"
 has "dégradé : signalé" "ESSAI DÉGRADÉ" "$O/e/e-degrade/resume.txt"
 
 check "campagne courte" 0 bash "$S" campagne --secondes 2 --id k --adb "$FAKE" --apk "$apk" --out "$O/camp"
-yes_ "campagne : 14 essais et la découverte" "[ \$(ls '$O/camp'/*/rapport.json | wc -l) = 15 ]"
+yes_ "campagne : 12 essais et la découverte" "[ \$(ls '$O/camp'/*/rapport.json | wc -l) = 13 ]"
 has "campagne : tailles différentes" "vq_tailles 960x720,1920x1440,960x720" "$O/camp/journal.txt"
-has "campagne : mixte" "vq_formats prive,yuv,prive" "$O/camp/journal.txt"
+has "campagne : aperçu coupé" "--ez vq_apercu false" "$O/camp/journal.txt"
+yes_ "essai interactif : aperçu actif par défaut" "! grep -q 'vq_apercu' '$O/e/journal.txt'"
+check "essai : rotation d'aperçu" 0 bash "$S" essai 1 --rotation 180 --secondes 3 --id e-rot --adb "$FAKE" --out "$O/rot"
+has "essai : rotation transmise" "--ei vq_rotation 180 --es vq_id e-rot" "$O/rot/journal.txt"
+check "essai : rotation invalide refusée" 64 bash "$S" essai 1 --rotation 45 --id e-rot2 --adb "$FAKE" --out "$O/rot"
+yes_ "campagne : ni mixte ni use cases imposés" "! grep -qE 'vq_formats prive|vq_uc ' '$O/camp/journal.txt'"
+check "PRIVATE sans --risque-redemarrage : refusé" 64 bash "$S" essai 0,1,2 --formats prive,yuv,prive --id r1 --adb "$FAKE" --out "$O/r"
+has "refus : l'incident est cité" "REFUS : --formats prive et --uc imposés ont fait redémarrer le téléphone le 2026-12-09" "$O/r/journal.txt"
+check "use cases sans --risque-redemarrage : refusés" 64 bash "$S" essai 0,1,2 --uc 1,3,5 --id r2 --adb "$FAKE" --out "$O/r"
+has "risque délibéré : avertissement" "ATTENTION : configuration à risque lancée délibérément" "$O/e/journal.txt"
 has "campagne : natif 4000" "--es vq_capteurs natif --ei vq_secondes 2 --es vq_tailles 4000x3000" "$O/camp/journal.txt"
 check "campagne avec pannes" 0 bash "$S" campagne --secondes 2 --avec-pannes --id kp --adb "$FAKE" --apk "$apk" --out "$O/camp2"
-yes_ "campagne avec pannes : 18 essais et la découverte" "[ \$(ls '$O/camp2'/*/rapport.json | wc -l) = 19 ]"
+yes_ "campagne avec pannes : 16 essais et la découverte" "[ \$(ls '$O/camp2'/*/rapport.json | wc -l) = 17 ]"
 has "campagne : source persistante" "--es vq_panne 'source2@20' --ez vq_panne_persistante true" "$O/camp2/journal.txt"
 
 SHA=$(printf 'ab%.0s' $(seq 1 32))
@@ -99,7 +108,7 @@ check "décodage : empreinte invalide refusée" 64 bash "$S" essai 0 --decodage 
 check "décodage : apostrophe refusée dans --config" 64 bash "$S" essai 0 --decodage --config "{'a':1}" --id d-z --adb "$FAKE" --out "$O/u"
 check "campagne de décodage" 0 bash "$S" campagne-decodage --secondes 5 --empreinte "$SHA" --adb "$FAKE" --apk "$apk" --out "$O/cd" --id kd
 yes_ "campagne de décodage : 11 essais (natif début et fin, 7 sélections, natif fils élargis, natif 4K)" "[ \$(ls '$O/cd'/*/rapport.json | wc -l) = 11 ]"
-has "campagne de décodage : natif avec autant de fils que le trio" "--es vq_capteurs natif --ei vq_secondes 5 --es vq_tailles 1920x1080 --ez vq_decodage true --es vq_empreinte_attendue $SHA --es vq_fils 7,7 --ei vq_budget_fils 16" "$O/cd/journal.txt"
+has "campagne de décodage : natif avec autant de fils que le trio" "--es vq_capteurs natif --ei vq_secondes 5 --es vq_tailles 1920x1080 --ez vq_apercu false --ez vq_decodage true --es vq_empreinte_attendue $SHA --es vq_fils 7,7 --ei vq_budget_fils 16" "$O/cd/journal.txt"
 has "campagne de décodage : natif 3840 × 2160" "--es vq_capteurs natif --ei vq_secondes 5 --es vq_tailles 3840x2160" "$O/cd/journal.txt"
 has "campagne de décodage : attente thermique tracée" "thermique 0 ≤ 1 après 0 s d'attente" "$O/cd/journal.txt"
 yes_ "campagne de décodage : natif au début et à la fin" "[ -f '$O/cd/kd-dec-natif-debut/rapport.json' ] && [ -f '$O/cd/kd-dec-natif-fin/rapport.json' ]"
@@ -108,15 +117,15 @@ check "campagne de décodage sans empreinte : refusée" 64 bash "$S" campagne-de
 check "campagne de décodage --sans-empreinte, ordre inversé, chaleur persistante" 0 env FAKE_THERMAL=3 MC_THERMAL_POLL=0 bash "$S" campagne-decodage --sans-empreinte --ordre-inverse --attente-max 0 --secondes 5 --adb "$FAKE" --apk "$apk" --out "$O/cd2" --id k2
 has "sans empreinte : avertissement visible" "ATTENTION : campagne SANS empreinte attendue" "$O/cd2/journal.txt"
 has "sans empreinte : colonne non vérifié" "k2-dec-trio .* \\| non vérifié$" "$O/cd2/bilan_campagne.txt"
-has "chaleur persistante : dépassement tracé" "k2-dec-s0 .*\\| 0 DÉPASSÉE \\|" "$O/cd2/bilan_campagne.txt"
+has "chaleur persistante : dépassement tracé" "k2-dec-s0 .*\\| [0-9]+ DÉPASSÉE \\|" "$O/cd2/bilan_campagne.txt"
 yes_ "ordre inversé (trio avant s0)" "[ \$(grep -n 'essai k2-dec-trio :' '$O/cd2/journal.txt' | head -1 | cut -d: -f1) -lt \$(grep -n 'essai k2-dec-s0 :' '$O/cd2/journal.txt' | head -1 | cut -d: -f1) ]"
 check "campagne de décodage dégradée : code 6" 6 env FAKE_DEGRADE=1 bash "$S" campagne-decodage --secondes 5 --empreinte "$SHA" --adb "$FAKE" --apk "$apk" --out "$O/cd3" --id k3
-has "campagne de décodage : même durée et mêmes tailles" "--es vq_capteurs 1,2 --ei vq_secondes 5 --es vq_tailles 1920x1080 --ez vq_decodage true" "$O/cd/journal.txt"
+has "campagne de décodage : même durée et mêmes tailles" "--es vq_capteurs 1,2 --ei vq_secondes 5 --es vq_tailles 1920x1080 --ez vq_apercu false --ez vq_decodage true" "$O/cd/journal.txt"
 has "campagne de décodage : tableau comparatif" "kd-dec-s1s2 \\| 1920x1080 \\| 2,2 \\| termine \\| PASS \\| 41.5 \\| 1300 \\|.*\\| True$" "$O/cd/bilan_campagne.txt"
 
 check "pull d'une sortie" 0 bash "$S" pull e-trio --adb "$FAKE" --out "$O/pull1"
 check "pull de tout (dont un rapport en échec)" 4 bash "$S" pull --adb "$FAKE" --out "$O/pull"
-yes_ "pull : sorties rapatriées" "[ -f '$O/pull/k-trio-uc/rapport.json' ]"
+yes_ "pull : sorties rapatriées" "[ -f '$O/pull/k-trio/rapport.json' ]"
 check "clean" 0 bash "$S" clean --adb "$FAKE" --out "$O/c"
 yes_ "faux téléphone nettoyé" "[ ! -e '$EXTF' ]"
 

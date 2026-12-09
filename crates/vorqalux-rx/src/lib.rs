@@ -29,7 +29,7 @@
 //! |---|---|---|
 //! | racine | récepteur logique persistant : [`Receiver`], [`Limits`], états, résultats d'ingestion, progression, erreurs ; [`sanitize_name`] | `vq-rx`, `vq-content` |
 //! | [`wire`] | paquets V1 lus par le récepteur | `vq-wire` |
-//! | [`frame`] | métadonnées d'une image de caméra (futur `vq-frame`, MIG-2) | `vq-phy::frame` |
+//! | [`frame`] | métadonnées d'une image de caméra | `vq-frame` (depuis MIG-2) |
 //! | [`p0`] | démodulateur P0 (EXPÉRIMENTAL) et voies | `vq-phy` |
 //! | [`ff1`] | ingestion FF1 vers le récepteur, récepteur FF1 hors ligne, bandeau, format, filtre des types FF1-H (EXPÉRIMENTAL) | `vq-rx::ff1`, `vq-fast` |
 //! | [`ff1::realtime`] | pipeline FF1 temps réel à fils | `vq-fast::ff1::realtime` |
@@ -127,10 +127,10 @@ pub mod wire {
 
 /// Contrats d'une image de caméra : métadonnées, horodatage, nature de la source.
 ///
-/// Ces types vivent aujourd'hui dans `vq-phy::frame` ; ils iront dans `vq-frame` à MIG-2
-/// (chemins d'origine conservés par réexport).
+/// Ces types vivent dans la crate `vq-frame` depuis MIG-2 ; `vq-phy` les réexporte aussi sous
+/// son ancien chemin `vq_phy::frame` (mêmes types).
 pub mod frame {
-    pub use vq_phy::frame::{
+    pub use vq_frame::{
         CodecKind, CropRect, FrameError, FrameMeta, FrameTimestamp, SampleRange, SourceKind,
         TimestampOrigin,
     };

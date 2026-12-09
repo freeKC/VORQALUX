@@ -1,0 +1,9 @@
+REC-G-14 / REC-G-23, variante figée AVANT tout décodage comparatif (DIAGNOSTIC), 2026-12-09T13:12:53+01:00
+rustine.patch (diff contre <travail>/arc/src_depart = sources de REC-G-21, <travail>/rangees/src_diag) : 5a7261b914971e7b0acf7939c77623b9783fd23995f1be642371431e9ba4ced2
+scripts/a_build.sh : 87c8189b2004933648eaf4827e2b80b42816c2a4124858996582bc4f381acf2c
+scripts/a_decode.sh : 30eeb548b60cc282996a5e751e877eb499c21d70e1f8f7e6e7c9d51ec918df33
+scripts/a_ff1run.sh : bc2841afa812a1bafbc256ed246b910df8c662f7bca1410b9f0ccdc1529dcfd9
+scripts/a_lot.sh : a1e7af6d9e131d925798a2c26abb10e6fafc38db88da8af7fad906dcb2cd7ccf
+scripts/a_resume.py : c4cbf82ed49acbe1fde338b6b4bea28d458f334679b3479fac00d134f3235772
+binaires : vorqalux f6572d17552683292862a74f135ee8a5c21acb6bb77ee3debc911cd32645a4ed ; ff1-labreplay c2c6d3481fba19a5526aca4e63832ab543e948c3c1070826335e9cd68f2d1174
+Avant le figeage : un seul essai de mise au point, fast-decode avec VQ_DIAG_RULER_ARC sur GC-E1 (prise courte, hors des comparaisons) : code 0, PASS, arc relevé ; aucune modification après l'essai.

@@ -1,0 +1,74 @@
+== Seconde variante : fast-decode GC-E5p SANS variable (A) contre la référence de l étude de pureté (B, = MESURE)
+codes.csv : identique à l'octet
+etats.csv : DIFFÉRENT ; lignes 1162 / 1162 ; colonnes etalonnage_ms (écart max 15.44), desentrelacement_ms (écart max 1.6400000000000001), ldpc_ms (écart max 47.64), ingestion_ms (écart max 1.9400000000000013)
+images.csv : DIFFÉRENT ; lignes 1743 / 1743 ; colonnes front_ms (écart max 38.809999999999995), marqueurs_ms (écart max 10.629999999999999), bandeaux_ms (écart max 4.13), regles_ms (écart max 17.37), recalage_ms (écart max 15.55), echantillonnage_ms (écart max 10.030000000000001), egalisation_ms (écart max 11.129999999999999), push_ms (écart max 74.85), lecture_ms (écart max 5.25)
+progression.csv : identique à l'octet
+summary.json : DIFFÉRENT ; clés final_path, peak_rss_bytes, report_dir, timing.calib_deint_ms.max, timing.calib_deint_ms.mean, timing.calib_deint_ms.p50, timing.calib_deint_ms.p95, timing.frames_per_s, timing.front_ms.max, timing.front_ms.mean, timing.front_ms.p50, timing.front_ms.p95, timing.front_stage_mean_ms[0], timing.front_stage_mean_ms[1], timing.front_stage_mean_ms[2], timing.front_stage_mean_ms[3], timing.front_stage_mean_ms[4], timing.front_stage_mean_ms[5], timing.ingest_ms.max, timing.ingest_ms.mean, timing.ingest_ms.p50, timing.ingest_ms.p95, timing.ldpc_ms.max, timing.ldpc_ms.mean, timing.ldpc_ms.p50, timing.ldpc_ms.p95, timing.ldpc_states_per_s, timing.push_ms.max, timing.push_ms.mean, timing.push_ms.p50, timing.push_ms.p95, timing.read_ms.max, timing.read_ms.mean, timing.read_ms.p50, timing.read_ms.p95, timing.threads, timing.wall_s
+summary.txt : DIFFÉRENT ; lignes [23, 25, 26, 27, 28]
+types.csv : identique à l'octet
+== Seconde variante : ff1-run F-r3 SANS variable (A) contre la sortie stockée de l étude de pureté (B)
+analyse/conditions.csv : identique à l'octet
+blocks.csv : DIFFÉRENT ; lignes 2 / 2 ; colonnes decode_ms (écart max 10540.0)
+ff1_blocks.csv : DIFFÉRENT ; lignes 2 / 2 ; colonnes total_ms (écart max 8600.5), decode_ms (écart max 8600.5)
+frames.csv : DIFFÉRENT ; lignes 933 / 933 ; colonnes front_ms (écart max 743.0)
+gmi.csv : identique à l'octet
+observations.csv : identique à l'octet
+produit_rejeu.csv : identique à l'octet
+reference.csv : identique à l'octet
+state_codes.csv : identique à l'octet
+state_obs.csv : identique à l'octet
+states.csv : identique à l'octet
+suite_blocs.csv : identique à l'octet
+summary.txt : DIFFÉRENT ; lignes [10, 21, 25, 27]
+types_rejeu.csv : identique à l'octet
+verdict.json : DIFFÉRENT ; clés fast_decode.rapport
+zones.csv : identique à l'octet
+zones_etats.csv : identique à l'octet
+-- lignes différentes de summary.txt
+10c10
+< référence : 711 états régénérés en 22.8 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 4046436 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 621 (écarts 0)
+---
+> référence : 711 états régénérés en 12.6 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 4046436 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 621 (écarts 0)
+21c21
+< fast-decode (<travail>/arc2/../purete/runs/ref/F-r3/dec/rapport) : 621 états de etats.csv, 621 en commun, 621 identiques (décodés, non convergents, CRC faux, effacés, en-tête rejeté)
+---
+> fast-decode (<travail>/purete/runs/ref/F-r3/dec/rapport) : 621 états de etats.csv, 621 en commun, 621 identiques (décodés, non convergents, CRC faux, effacés, en-tête rejeté)
+25c25
+< coûts : front du produit 183.7 s (197 ms par image) ; régénération 22.8 s ; évaluation 270.0 s
+---
+> coûts : front du produit 82.0 s (88 ms par image) ; régénération 12.6 s ; évaluation 132.3 s
+27c27
+< durée totale 492.9 s ; fils rayon 2
+---
+> durée totale 237.3 s ; fils rayon 4
+== Balayage seul (lecture du produit + vidage), 5 prises : empreintes contre sans_095
+GC-E5 codes.csv balayage 900d0bbca56c9861 sans 900d0bbca56c9861 IDENTIQUE
+GC-E5 types.csv balayage c868a5bb0d4c00e9 sans c868a5bb0d4c00e9 IDENTIQUE
+GC-E5 progression.csv balayage dac71a40af62ac49 sans dac71a40af62ac49 IDENTIQUE
+GC-E5p codes.csv balayage a80522c37ff9ccae sans a80522c37ff9ccae IDENTIQUE
+GC-E5p types.csv balayage bb48ead5a4e0a817 sans bb48ead5a4e0a817 IDENTIQUE
+GC-E5p progression.csv balayage fde75a0100608474 sans fde75a0100608474 IDENTIQUE
+GC-E4 codes.csv balayage 97a2958e746eb536 sans 97a2958e746eb536 IDENTIQUE
+GC-E4 types.csv balayage d5181555f5c06c78 sans d5181555f5c06c78 IDENTIQUE
+GC-E4 progression.csv balayage 787e1793a2bc7513 sans 787e1793a2bc7513 IDENTIQUE
+GC-E3 codes.csv balayage e45ea2ce30f1204e sans e45ea2ce30f1204e IDENTIQUE
+GC-E3 types.csv balayage 44086af8b9d9c825 sans 44086af8b9d9c825 IDENTIQUE
+GC-E3 progression.csv balayage 4e6e3ecc8e61becf sans 4e6e3ecc8e61becf IDENTIQUE
+GA-E3 codes.csv balayage 7304717e3736eb09 sans 7304717e3736eb09 IDENTIQUE
+GA-E3 types.csv balayage ac0b2713c995b5ad sans ac0b2713c995b5ad IDENTIQUE
+GA-E3 progression.csv balayage 1a26f82efc52cbb0 sans 1a26f82efc52cbb0 IDENTIQUE
+== Essai de b_prise.sh (GC-E1, seuil du produit)
+DEBUT essai-GC-E1 2026-12-09T15:44:28+01:00 fichier f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0
+fast-decode sans ref code 0 33.99_s_95608_Kio
+fast-decode amplitude ref code 0 38.33_s_95924_Kio
+fast-decode image ref code 0 39.37_s_95904_Kio
+fast-decode pur ref code 0 105.77_s_97620_Kio
+FIN essai-GC-E1 2026-12-09T15:48:06+01:00 resume code 0
+variante,seuil,statut,fichier_sha_attendu,rangees_propres_moy,crc_faux,perdus_c2:2,perdus_c4:3,perdus_c8:0,perdus_c2:3
+sans,ref,PASS,oui,0.8468,0,0/4260,0/1330,0/360,0/5664
+amplitude,ref,PASS,oui,0.8504,0,0/4260,0/1330,0/360,0/5664
+image,ref,PASS,oui,0.8486,0,0/4260,0/1330,0/360,0/5664
+pur,ref,PASS,oui,0.8455,0,0/4260,0/1330,0/360,0/5664
+c6d9c4e3d0a9390b
+70a8d3c9052c34cb
+545d31fc6dfb4399

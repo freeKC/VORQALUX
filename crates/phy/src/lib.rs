@@ -9,7 +9,8 @@
 //! * [`modulator`] : `FrameState` → canvas linéaire 416 × 224, rendu incrémental ;
 //! * [`srgb`] : conversion sRGB 8 bits unique et placement entier au plus proche voisin ;
 //! * [`p1`] : profil expérimental P1-Turbo (canvas 832 × 448, voies H2/V2/D2) ;
-//! * [`frame`] : `FrameMeta`, `FrameSource`, `FrameLease`, `FakeSource`, `ReplaySource`.
+//! * [`frame`] : `FrameMeta`, `FrameSource`, `FrameLease`, `FakeSource`, `ReplaySource` ;
+//!   réexport de la crate `vq-frame` (étape MIG-2), chemins `vq_phy::frame::…` inchangés.
 //!
 //! Partie réception (démodulateur P0, Rust pur, sans OpenCV) :
 //!
@@ -32,7 +33,7 @@ pub mod aruco;
 pub mod calib;
 pub mod demod;
 pub mod detect;
-pub mod frame;
+pub use vq_frame as frame;
 pub mod haar;
 pub mod homography;
 mod linalg;

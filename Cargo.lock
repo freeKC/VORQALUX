@@ -2252,6 +2252,7 @@ dependencies = [
  "tempfile",
  "vq-content",
  "vq-fast",
+ "vq-frame",
  "vq-phy",
  "vq-rx",
  "vq-sched",
@@ -2322,14 +2323,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "vq-phy"
+name = "vq-frame"
 version = "0.1.0"
 dependencies = [
  "png",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "vq-phy"
+version = "0.1.0"
+dependencies = [
  "rayon",
  "serde_json",
  "sha2",
  "thiserror 2.0.21",
+ "vq-frame",
  "vq-sim",
  "vq-wire",
 ]

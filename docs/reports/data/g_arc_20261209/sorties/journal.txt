@@ -1,0 +1,19 @@
+DEBUT 2026-12-09T13:12:54+01:00
+identite fast-decode GC-E5p code 0
+fast-decode arc ref GC-E5p code 0 146.03_s_78644_Kio
+fast-decode arc ref GC-E5 code 2 153.19_s_83236_Kio
+ff1-run identite ref F-r3 code 0 291.73_s_429768_Kio
+fast-decode arc ref GC-E4 code 0 163.61_s_82332_Kio
+fast-decode arc 0.70 GC-E5 code 0 162.60_s_80940_Kio
+fast-decode arc 0.70 GC-E3 code 0 163.77_s_91872_Kio
+fast-decode arc ref GC-E3 code 0 160.26_s_92452_Kio
+fast-decode arc ref GA-E3 code 0 218.76_s_89460_Kio
+fast-decode arc 0.70 GA-E3 code 0 218.26_s_90744_Kio
+fast-decode arc 0.70 GC-E5p code 0 106.12_s_79160_Kio
+DECODAGES_FINIS 2026-12-09T13:27:22+01:00
+ff1-run arc 0.70 GC-E3 code 4 921.93_s_2504036_Kio
+ff1-run arc ref GC-E3 code 4 922.28_s_2510084_Kio
+ff1-run arc ref GA-E3 code 4 1089.82_s_1870416_Kio
+ff1-run arc 0.70 GA-E3 code 4 856.46_s_1876576_Kio
+ff1-run arc ref GC-E5 code 6 864.03_s_3445808_Kio
+FIN 2026-12-09T13:57:19+01:00

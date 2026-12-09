@@ -1,0 +1,17 @@
+== Essai de a_prise.sh (GC-E1 traitée comme nouvelle prise, seuil du produit, FILS=2)
+DEBUT essai-GC-E1 2026-12-09T13:27:52+01:00 fichier f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0
+fast-decode sans ref code 0 52.35_s_93644_Kio
+fast-decode arc ref code 0 59.21_s_95740_Kio
+FIN essai-GC-E1 2026-12-09T13:29:44+01:00 resume code 0
+variante,seuil,statut,fichier_sha_attendu,rangees_propres_moy,crc_faux,perdus_c2:2,perdus_c4:3,perdus_c8:0,perdus_c2:3
+sans,ref,PASS,oui,0.8468,0,0/4260,0/1330,0/360,0/5664
+arc,ref,PASS,oui,0.8504,0,0/4260,0/1330,0/360,0/5664
+variante,seuil,type,etats_en_baisse,blocs_perdus_localement
+arc,ref,c2:2,0,0
+arc,ref,c2:3,0,0
+arc,ref,c4:3,0,0
+arc,ref,c8:0,0,0
+-- sans variante, SHA-256 (16 premiers caractères) de codes.csv, types.csv, progression.csv : comparer à la MESURE de GC-E1 (c6d9c4e3d0a9390b, 70a8d3c9052c34cb, 545d31fc6dfb4399, étude de pureté, controle.txt)
+c6d9c4e3d0a9390b
+70a8d3c9052c34cb
+545d31fc6dfb4399

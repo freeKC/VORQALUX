@@ -119,7 +119,7 @@ impl FrameSource for FakeSource {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::frame::{FrameMeta, FrameTimestamp, TimestampOrigin};
+    use crate::{FrameMeta, FrameTimestamp, TimestampOrigin};
 
     fn frame(seq: u64, value: u8) -> OwnedFrame {
         let mut meta = FrameMeta::packed8(seq, 3, 2, SourceKind::Synthetic);

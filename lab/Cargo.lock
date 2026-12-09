@@ -1682,6 +1682,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
 
 [[package]]
+name = "vq-frame"
+version = "0.1.0"
+dependencies = [
+ "png",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "vq-lab-core"
 version = "0.1.0"
 dependencies = [
@@ -1699,9 +1707,9 @@ dependencies = [
 name = "vq-phy"
 version = "0.1.0"
 dependencies = [
- "png",
  "rayon",
  "thiserror 2.0.21",
+ "vq-frame",
  "vq-wire",
 ]
 

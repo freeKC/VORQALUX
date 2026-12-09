@@ -1,0 +1,6 @@
+prise,seuil,code,fast_decode_identiques,compares,charges_fausses_produit,blocs_reel_desaccord,obs_plus_proches_voisin,identite_douteuse,obs,etats_incoherents
+GA-E3,ref,4,1081,1081,0,0,0,42,1622,0
+GC-E3,ref,4,1161,1161,0,0,0,0,1742,0
+GC-E5,ref,6,1137,1137,0,0,0,824,1490,3
+GA-E3,0.70,4,1081,1081,0,0,0,0,1622,0
+GC-E3,0.70,4,1161,1161,0,0,0,0,1742,0

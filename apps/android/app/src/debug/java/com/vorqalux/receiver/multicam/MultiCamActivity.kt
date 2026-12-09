@@ -6,6 +6,27 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
+import android.view.Surface
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.vorqalux.receiver.camera.multi.CapturePlan
+import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -90,16 +111,16 @@ class MultiCamActivity : ComponentActivity() {
             VqTheme {
                 val st by r.status.collectAsStateWithLifecycle()
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Column(
-                        Modifier.fillMaxSize().padding(12.dp).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text("Essai multicapteur (débogage)", style = MaterialTheme.typography.titleMedium)
-                        Text(st, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-                        Text(
-                            "Sorties : ${r.outDir.absolutePath}. Ne pas toucher l'écran ; l'activité se ferme à la fin.",
-                            style = MaterialTheme.typography.labelSmall,
-                        )
+                    Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Essai multicapteur (débogage)", style = MaterialTheme.typography.titleSmall)
+                        Viewfinder(r, Modifier.fillMaxWidth().weight(1f))
+                        Column(Modifier.fillMaxWidth().heightIn(max = 160.dp).verticalScroll(rememberScrollState())) {
+                            Text(st, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                            Text(
+                                "Sorties : ${r.outDir.absolutePath}. L'activité se ferme à la fin.",
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        }
                     }
                 }
             }
@@ -137,5 +158,81 @@ class MultiCamActivity : ComponentActivity() {
 
     companion object {
         private const val TAG = "VQ-MC"
+    }
+}
+
+/** Rotation de l'écran en degrés (0, 90, 180, 270). */
+@Suppress("DEPRECATION")
+private fun ComponentActivity.displayRotationDeg(): Int = when (windowManager.defaultDisplay.rotation) {
+    Surface.ROTATION_90 -> 90
+    Surface.ROTATION_180 -> 180
+    Surface.ROTATION_270 -> 270
+    else -> 0
+}
+
+/**
+ * Vignettes de visée (une par source, le capteur principal en plus grand) avec l'aide au cadrage
+ * en gros caractères, verte quand des états optiques arrivent. Rafraîchies 8 fois par seconde à
+ * partir des images déjà capturées ([PreviewSink]) : aucun flux caméra en plus.
+ */
+@Composable
+private fun ComponentActivity.Viewfinder(r: MultiCamRunner, modifier: Modifier) {
+    val framing by r.framing.collectAsStateWithLifecycle()
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(125)
+            tick++
+        }
+    }
+    // tick lu AVANT tout retour : sans cela, la fonction ne se recomposait jamais quand l'aperçu
+    // n'était pas encore prêt au premier affichage (r.preview et r.uiPlan ne sont pas des états
+    // Compose) : vignettes jamais rendues, aperçu noir (constaté sur l'appareil, rendu_ms = 0).
+    if (tick < 0) return
+    val pv = r.preview
+    val plan = r.uiPlan
+    if (pv == null || plan == null) {
+        Box(modifier, contentAlignment = Alignment.Center) {
+            Text(if (pv == null && plan != null) "aperçu coupé (vq_apercu false)" else "aperçu en préparation", style = MaterialTheme.typography.bodyMedium)
+        }
+        return
+    }
+    val rot = displayRotationDeg()
+    val main = plan.referenceSource
+    val others = plan.sources.filter { it != main }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Thumb(pv, plan, main, rot, r.previewRotation, framing[main], tick, Modifier.weight(2f).fillMaxHeight())
+        if (others.isNotEmpty()) {
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (s in others) Thumb(pv, plan, s, rot, r.previewRotation, framing[s], tick, Modifier.weight(1f).fillMaxWidth())
+            }
+        }
+    }
+}
+
+@Composable
+private fun Thumb(pv: PreviewSink, plan: CapturePlan, source: Int, displayRot: Int, extraRot: Int, f: Framing?, tick: Int, modifier: Modifier) {
+    val sp = plan.stream(source)
+    val rot = PreviewSink.rotationFor(sp?.sensorOrientation, displayRot, extraRot)
+    Box(modifier.background(Color.Black)) {
+        // tick lu ici : la vignette est redessinée à chaque rafraîchissement.
+        val bmp = if (tick >= 0) pv.render(source, rot) else null
+        if (bmp != null) {
+            Image(bmp.asImageBitmap(), contentDescription = "aperçu s$source", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+        }
+        Column(Modifier.align(Alignment.TopStart).background(Color(0x99000000)).padding(4.dp)) {
+            Text(
+                "s$source${sp?.focalMm?.let { " f=$it mm" } ?: ""}",
+                color = Color.White,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                f?.label ?: "-",
+                color = if (f?.good == true) Color(0xFF3DDC84) else Color(0xFFFFC107),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
     }
 }

@@ -90,6 +90,16 @@ faux adb : `bash apps/android/tools/test_ff1_rx_phone.sh`).
 
 ## Acquisition multicapteur (expérimentale, MS2)
 
+**Incident du 2026-12-09 (S24+, essai « mixte »)** : trois flux physiques en 960 × 720, PRIVATE
+par ImageReader pour s0 et s2 et YUV pour s1, sans use case : le TÉLÉPHONE A REDÉMARRÉ dans la
+seconde suivant la requête répétée (isSessionConfigurationSupported vrai ; chargeur : RESET
+CAUSE WATCHDOG RESET, pilote du capteur `[S5KGN3_P] … [ERR] NDONE` à la 13e image). L'essai
+précédent, use cases distincts imposés (« trio-uc »), avait rendu le téléobjectif muet (4
+redémarrages de la caméra puis repli). Cause exacte non établie. Désormais, le format PRIVATE
+par ImageReader et les use cases imposés sont REFUSÉS par défaut (activité et script) ; seuls
+`--ez vq_risque_redemarrage true` / `--risque-redemarrage` les lancent, délibérément ; ils ne
+font plus partie des campagnes.
+
 Directive : `docs/DIRECTIVE_2026-12-09_rx_multicapteur.md`. Code : `camera/multi/` (découverte,
 plan, chien de garde et supervision en logique pure testée en JVM ; source Camera2 : UNE caméra
 logique, un flux YUV_420_888 ou PRIVATE par capteur physique, plan Y remis sans copie au

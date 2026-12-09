@@ -77,13 +77,18 @@ fun interface SensorFrameSink {
 }
 
 /**
- * Anneau borné des métadonnées physiques récentes d'UNE source, indexé par SENSOR_TIMESTAMP
- * (égal à Image.getTimestamp de la même capture). Écrit par le fil caméra, lu par le fil des
- * images sans attente (le résultat peut arriver après l'image : alors −1). Tableaux primitifs,
- * aucune allocation.
+ * Anneau borné des métadonnées physiques récentes d'UNE source. Clé d'association : l'horodatage
+ * de l'IMAGE, qui (mesuré sur le S24+ le 2026-12-09) est celui du résultat LOGIQUE de la requête,
+ * identique pour les trois capteurs, alors que chaque résultat physique porte son propre
+ * SENSOR_TIMESTAMP (décalé de plusieurs ms). Chaque entrée garde donc les deux : [put] reçoit la
+ * clé (horodatage logique) et l'horodatage physique ; [resolve] accepte l'un ou l'autre (un autre
+ * appareil peut horodater l'image avec l'horodatage physique). Écrit par le fil caméra, lu par le
+ * fil des images SANS attente : si le résultat de cette image n'est pas encore là, les valeurs du
+ * résultat précédent du même capteur sont rendues et signalées ([PREVIOUS]). Tableaux primitifs.
  */
 class MetaRing(private val capacity: Int = 16) {
-    private val ts = LongArray(capacity) { Long.MIN_VALUE }
+    private val key = LongArray(capacity) { Long.MIN_VALUE }
+    private val phys = LongArray(capacity) { Long.MIN_VALUE }
     private val exposure = LongArray(capacity)
     private val iso = IntArray(capacity)
     private val skew = LongArray(capacity)
@@ -91,8 +96,9 @@ class MetaRing(private val capacity: Int = 16) {
     private var head = 0
 
     @Synchronized
-    fun put(timestampNs: Long, exposureNs: Long, isoValue: Int, skewNs: Long, frameNumber: Long = -1L) {
-        ts[head] = timestampNs
+    fun put(keyTs: Long, physicalTs: Long, exposureNs: Long, isoValue: Int, skewNs: Long, frameNumber: Long = -1L) {
+        key[head] = keyTs
+        phys[head] = physicalTs
         frame[head] = frameNumber
         exposure[head] = exposureNs
         iso[head] = isoValue
@@ -100,26 +106,55 @@ class MetaRing(private val capacity: Int = 16) {
         head = (head + 1) % capacity
     }
 
-    /** Copie dans [out] (pose, ISO, skew, numéro d'image ; 4 cases) les métadonnées de [timestampNs] ; faux si absentes. */
+    /** Compatibilité : clé = horodatage physique. */
+    fun put(timestampNs: Long, exposureNs: Long, isoValue: Int, skewNs: Long) = put(timestampNs, timestampNs, exposureNs, isoValue, skewNs, -1L)
+
+    /**
+     * Métadonnées de l'image d'horodatage [imageTs] dans [out] (5 cases : pose, ISO, skew, numéro
+     * d'image, horodatage physique) : [EXACT] si le résultat de cette capture est là ; sinon
+     * [PREVIOUS] avec le résultat le plus récent ANTÉRIEUR à l'image ; [NONE] sinon.
+     */
     @Synchronized
-    fun find(timestampNs: Long, out: LongArray): Boolean {
+    fun resolve(imageTs: Long, out: LongArray): Int {
+        var prev = -1
         for (k in 1..capacity) {
             val i = (head - k + capacity) % capacity
-            if (ts[i] == timestampNs) {
-                out[0] = exposure[i]
-                out[1] = iso[i].toLong()
-                out[2] = skew[i]
-                out[3] = frame[i]
-                return true
+            if (key[i] == Long.MIN_VALUE) break
+            if (key[i] == imageTs || phys[i] == imageTs) {
+                copy(i, out)
+                return EXACT
             }
+            if (prev < 0 && key[i] < imageTs) prev = i
         }
-        return false
+        if (prev >= 0) {
+            copy(prev, out)
+            return PREVIOUS
+        }
+        return NONE
+    }
+
+    /** Ancienne forme : vrai seulement pour une correspondance exacte. */
+    fun find(timestampNs: Long, out: LongArray): Boolean = resolve(timestampNs, out) == EXACT
+
+    private fun copy(i: Int, out: LongArray) {
+        out[0] = exposure[i]
+        out[1] = iso[i].toLong()
+        out[2] = skew[i]
+        if (out.size > 3) out[3] = frame[i]
+        if (out.size > 4) out[4] = phys[i]
     }
 
     @Synchronized
     fun clear() {
-        ts.fill(Long.MIN_VALUE)
+        key.fill(Long.MIN_VALUE)
+        phys.fill(Long.MIN_VALUE)
         head = 0
+    }
+
+    companion object {
+        const val NONE = 0
+        const val PREVIOUS = 1
+        const val EXACT = 2
     }
 }
 
@@ -136,6 +171,15 @@ class SourceCounters(val n: Int = CaptureWatchdog.MAX_SOURCES) {
     val metaLate = AtomicLongArray(n)
     /** Résultats physiques dont SENSOR_TIMESTAMP est identique à celui du résultat logique de la requête. */
     val tsEqualLogical = AtomicLongArray(n)
+    /** Images remises avec les métadonnées du résultat PRÉCÉDENT du même capteur (le leur n'était pas encore là). */
+    val metaPrevious = AtomicLongArray(n)
+    /**
+     * Écart SENSOR_TIMESTAMP physique − horodatage de l'image, mesuré quand le résultat physique
+     * arrive pour une image déjà reçue (cumuls en ns et nombre ; dernière valeur).
+     */
+    val imageGapSumNs = AtomicLongArray(n)
+    val imageGapN = AtomicLongArray(n)
+    val imageGapLastNs = AtomicLongArray(n)
     val buffersLost = AtomicLongArray(n)
     val physResultMissing = AtomicLongArray(n)
     val readerErrors = AtomicLongArray(n)

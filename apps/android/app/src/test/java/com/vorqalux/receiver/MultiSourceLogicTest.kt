@@ -173,4 +173,23 @@ class MultiSourceLogicTest {
         assertEquals(1L, c.next(1, 5, t0 + 101 * period))
         assertEquals(0L, c.next(2, 5, t0))
     }
+
+    @Test
+    fun captureNumbersStayRightWithTheMeasuredImageTimestamps() {
+        // Horodatages d'images du S24+ : communs aux trois capteurs (résultat logique), cadences
+        // mesurées 29,1 à 29,97 i/s (automatique) et 27,55 i/s (manuel 1080p), plan à 30 i/s.
+        val c = CaptureNumbering(1_000_000_000L / 30)
+        val t0 = 831_148_647_261_351L
+        for (fps in listOf(29.1, 29.97, 27.55)) {
+            val gen = (fps * 100).toInt()
+            val p = (1e9 / fps).toLong()
+            for (s in 0..2) {
+                val n = (0 until 60).map { k -> c.next(s, gen, t0 + k * p) }
+                assertEquals("aucune perte inventée à $fps i/s (source $s)", (0L until 60L).toList(), n)
+            }
+            // Une image réellement perdue par le capteur s2 : +2, pour lui seul.
+            assertEquals(61L, c.next(2, gen, t0 + 61 * p))
+            assertEquals(60L, c.next(0, gen, t0 + 60 * p))
+        }
+    }
 }

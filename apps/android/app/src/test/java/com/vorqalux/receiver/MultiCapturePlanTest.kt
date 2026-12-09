@@ -333,7 +333,7 @@ class MultiCapturePlanTest {
     fun metaRingFindsByTimestampAndForgetsOldEntries() {
         val ring = MetaRing(4)
         val out = LongArray(4)
-        for (k in 0 until 6) ring.put(1_000L + k, 8_000_000L + k, 100 + k, 10_000L + k, 500L + k)
+        for (k in 0 until 6) ring.put(1_000L + k, 1_000L + k, 8_000_000L + k, 100 + k, 10_000L + k, 500L + k)
         assertTrue(ring.find(1_005L, out))
         assertEquals(listOf(8_000_005L, 105L, 10_005L, 505L), out.toList())
         assertTrue(ring.find(1_002L, out))
@@ -372,5 +372,41 @@ class MultiCapturePlanTest {
         assertEquals(3, sink.accepted.get(1))
         assertEquals(2, sink.generation)
         assertNotNull(sink.takeMeanLuma(1))
+    }
+
+    @Test
+    fun imagesAreMatchedByTheLogicalTimestampAsMeasuredOnTheDevice() {
+        // Relevé du S24+ (2026-12-09, trio 1920 × 1080, pose 8 ms) : l'horodatage des IMAGES des trois
+        // capteurs est celui du résultat LOGIQUE ; les résultats physiques ont le leur, décalé de
+        // −43,97 ms (s0) et −16,16 ms (s2) par rapport à s1, qui est le capteur actif (égal au logique).
+        val period = 36_297_000L // 27,55 i/s mesurés
+        val t0 = 831_148_647_261_351L
+        val offsets = longArrayOf(-43_966_855L, 0L, -16_157_690L)
+        val skews = longArrayOf(8_317_445L, 6_540_750L, 14_826_435L)
+        val rings = Array(3) { MetaRing(16) }
+        val out = LongArray(5)
+        // L'image k arrive AVANT son résultat : valeurs de la capture précédente, comptées à part.
+        for (s in 0..2) rings[s].put(t0, t0 + offsets[s], 8_000_000L, 110, skews[s], 1_000L)
+        val img1 = t0 + period
+        for (s in 0..2) {
+            assertEquals(MetaRing.PREVIOUS, rings[s].resolve(img1, out))
+            assertEquals(8_000_000L, out[0])
+            assertEquals(skews[s], out[2])
+            assertEquals(t0 + offsets[s], out[4])
+        }
+        // Le résultat arrive : association EXACTE par l'horodatage logique, quel que soit le décalage physique.
+        for (s in 0..2) rings[s].put(img1, img1 + offsets[s] - 40_000L, 8_000_000L, 110, skews[s], 1_001L)
+        for (s in 0..2) {
+            assertEquals(MetaRing.EXACT, rings[s].resolve(img1, out))
+            assertEquals(1_001L, out[3])
+            assertEquals(offsets[s] - 40_000L, out[4] - img1) // écart physique − image tracé par source
+        }
+        // Ancienne association par l'horodatage PHYSIQUE : échouait pour s0 et s2 (cas mesuré).
+        assertEquals(MetaRing.EXACT, rings[1].resolve(img1 + offsets[1] - 40_000L, out))
+        // Appareil qui horodaterait l'image avec l'horodatage physique : accepté aussi.
+        assertEquals(MetaRing.EXACT, rings[0].resolve(img1 + offsets[0] - 40_000L, out))
+        // Aucun résultat antérieur : rien d'inventé.
+        assertEquals(MetaRing.NONE, MetaRing(4).resolve(img1, out))
+        assertEquals(MetaRing.NONE, rings[2].resolve(t0 - period, out))
     }
 }

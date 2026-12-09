@@ -64,6 +64,19 @@ class MultiCamRunner(
     private val _status = MutableStateFlow("préparation")
     val status: StateFlow<String> = _status
 
+    /** Aperçu de visée (null : coupé ou pas encore prêt) et plan affiché (fil de l'interface). */
+    @Volatile var preview: PreviewSink? = null
+        private set
+    @Volatile var uiPlan: CapturePlan? = null
+        private set
+    val previewRotation: Int get() = args.previewRotation
+
+    /** Aide au cadrage par source, une fois par seconde. */
+    private val _framing = MutableStateFlow<Map<Int, Framing>>(emptyMap())
+    val framing: StateFlow<Map<Int, Framing>> = _framing
+    private val framePrev = HashMap<String, Long>()
+    private var previewPrev = LongArray(4)
+
     private val errors = mutableListOf<String>()
     private val events = ConcurrentLinkedQueue<Pair<Long, Any>>()
     private var trace: BufferedWriter? = null
@@ -177,7 +190,9 @@ class MultiCamRunner(
         val ctl = MultiCaptureController(
             context = context,
             plan = plan,
-            sink = if (dec != null) DecodingSink(dec.native, sink) else sink,
+            sink = (if (dec != null) DecodingSink(dec.native, sink) else sink).let { inner ->
+                if (args.preview) PreviewSink(inner, plan).also { preview = it } else inner
+            },
             watchdogConfig = WatchdogConfig(stallMs = args.stallMs),
             gate = faults.gate,
             listener = { ev -> events.add(elapsedMs() to ev) },
@@ -234,13 +249,17 @@ class MultiCamRunner(
                 next += 1000L
                 drainEvents()
                 val reading = probe.read()
+                uiPlan = plan
                 var js = tick.second(now, reading, lastReading)
+                preview?.let { pv -> js = JsonObject(js + ("apercu" to previewJson(pv))) }
+                if (dec == null) _framing.value = framingFromCounters(ctl, plan)
                 lastReading = reading
                 var screen = tick.screen
                 var compact = tick.compact
                 if (dec != null) {
                     dec.setDevice(reading)
                     val v = dec.view()
+                    if (v != null) _framing.value = framingFrom(v, plan)
                     if (v != null) {
                         js = JsonObject(js + ("decodage" to dec.secondJson(v)))
                         compact += " | " + decodeCompact(v, plan)
@@ -410,7 +429,11 @@ class MultiCamRunner(
             put(
                 "nature",
                 if (args.discoveryOnly) "DÉCOUVERTE des caméras (aucune caméra ouverte)"
-                else "MESURE de capture multicapteur Camera2 sur l'appareil (puits de statistiques, AUCUN décodage optique)",
+                else if (args.decode != null) {
+                    "MESURE de capture multicapteur Camera2 AVEC DÉCODAGE : images soumises à la session rapide native multi-sources"
+                } else {
+                    "MESURE de capture multicapteur Camera2 sur l'appareil (puits de statistiques, AUCUN décodage optique)"
+                },
             )
             put("run_id", runId)
             put("debut_unix_ms", wallStart)
@@ -494,6 +517,43 @@ class MultiCamRunner(
         }
     }
 
+    /** Delta d'un compteur cumulé (clé libre), null si absent. */
+    private fun delta(key: String, cur: Long?): Long? {
+        if (cur == null) return null
+        val p = framePrev.put(key, cur)
+        return if (p == null) cur else cur - p
+    }
+
+    /** Aide au cadrage avec décodage : états, blocs valides, images avec bandeau, par seconde (instantané natif). */
+    private fun framingFrom(v: MultiSnapshotView, plan: CapturePlan): Map<Int, Framing> = plan.sources.associateWith { s ->
+        Framing(
+            statesPerS = delta("e$s", v.long(v.fusion(s), "states")),
+            blocksPerS = delta("b$s", v.long(v.fusion(s), "blocks_accepted")),
+            bannerPerS = delta("w$s", v.long(v.source(s), "frames", "with_banner")),
+            framesPerS = delta("f$s", v.long(v.source(s), "frames", "accepted")),
+            decoding = true,
+        )
+    }
+
+    /** Sans décodage : images reçues par seconde seulement. */
+    private fun framingFromCounters(ctl: MultiCaptureController, plan: CapturePlan): Map<Int, Framing> = plan.sources.associateWith { s ->
+        Framing(null, null, null, delta("r$s", ctl.counters.received.get(s)), decoding = false)
+    }
+
+    /** Coût de l'aperçu sur la dernière seconde (copies sur les fils des images, rendu sur le fil de l'interface). */
+    private fun previewJson(pv: PreviewSink): JsonObject {
+        val cur = longArrayOf(pv.copies.get(), pv.copyNs.get(), pv.renderNs.get(), pv.renders.get())
+        val d = LongArray(4) { cur[it] - previewPrev[it] }
+        previewPrev = cur
+        return buildJsonObject {
+            put("copies", d[0])
+            put("copie_ms", d[1] / 1e6)
+            put("rendu_ms", d[2] / 1e6)
+            put("rendus", d[3])
+            put("note", "vignettes tirées des images déjà capturées, aucun flux caméra en plus")
+        }
+    }
+
     /** Ligne de journal : progression et contribution par source (nombres de l'instantané natif). */
     private fun decodeCompact(v: MultiSnapshotView, plan: CapturePlan): String =
         "dec ${v.state} ${v.fraction?.let { "%.1f%%".format(Locale.ROOT, it * 100) } ?: "-"} premiers-arrivés " +
@@ -533,7 +593,7 @@ class MultiCamRunner(
  */
 private class StatsTick(private val ctl: MultiCaptureController, private val sink: StatsFrameSink, private val basePlan: CapturePlan) {
     private val n = ctl.counters.n
-    private val prev = Array(11) { LongArray(n) }
+    private val prev = Array(14) { LongArray(n) }
     private val activeTime = ActiveTime(n)
     private val tsRef = LongArray(64)
     private val tsOther = LongArray(64)
@@ -582,6 +642,9 @@ private class StatsTick(private val ctl: MultiCaptureController, private val sin
                 val re = delta(8, s, c.readerErrors.get(s))
                 val late = delta(9, s, c.metaLate.get(s))
                 val eqLog = delta(10, s, c.tsEqualLogical.get(s))
+                val metaPrev = delta(11, s, c.metaPrevious.get(s))
+                val gapSum = delta(12, s, c.imageGapSumNs.get(s))
+                val gapN = delta(13, s, c.imageGapN.get(s))
                 val st = statuses[s]
                 val period = win.periods.firstOrNull { it.source == s }
                 val luma = sink.takeMeanLuma(s)
@@ -605,6 +668,9 @@ private class StatsTick(private val ctl: MultiCaptureController, private val sin
                     put("meta_non_dispo_image", mm)
                     put("meta_tardives", late)
                     put("ts_egal_logique", eqLog)
+                    put("meta_precedentes", metaPrev)
+                    put("ecart_ts_physique_image_moy_us", jsonNumber(if (gapN > 0) gapSum / 1e3 / gapN else null))
+                    put("ecart_ts_physique_image_dernier_us", jsonNumber(if (c.imageGapN.get(s) > 0) c.imageGapLastNs.get(s) / 1e3 else null))
                     put("resultat_physique_absent", pm)
                     put("tampons_perdus", bl)
                     put("erreurs_lecteur", re)
@@ -718,7 +784,9 @@ private class StatsTick(private val ctl: MultiCaptureController, private val sin
             put(
                 "note_metadonnees",
                 "meta_non_dispo_image : résultat physique absent OU pas encore arrivé quand l'image est remise (pose, ISO, skew = -1) ; " +
-                    "meta_tardives : résultats arrivés après leur image ; ts_egal_logique : horodatage physique identique à celui du résultat " +
+                    "meta_tardives : résultats arrivés après leur image ; meta_precedentes : images remises avec la pose, l'ISO et le skew du " +
+                    "résultat précédent du même capteur ; association image / résultat par l'horodatage LOGIQUE de la requête (celui des " +
+                    "images) ; ecart_ts_physique_image : SENSOR_TIMESTAMP physique − horodatage de l'image ; ts_egal_logique : horodatage physique identique à celui du résultat " +
                     "logique (normal pour le capteur actif de la caméra logique, suspect pour les autres)",
             )
             put("sources", buildJsonArray {
@@ -735,6 +803,8 @@ private class StatsTick(private val ctl: MultiCaptureController, private val sin
                         put("meta_exactes", c.metaExact.get(s))
                         put("meta_non_dispo_image", c.metaMissing.get(s))
                         put("meta_tardives", c.metaLate.get(s))
+                        put("meta_precedentes", c.metaPrevious.get(s))
+                        put("ecart_ts_physique_image_moy_us", jsonNumber(c.imageGapN.get(s).takeIf { it > 0 }?.let { c.imageGapSumNs.get(s) / 1e3 / it }))
                         put("ts_egal_logique", c.tsEqualLogical.get(s))
                         put("resultat_physique_absent", c.physResultMissing.get(s))
                         put("tampons_perdus", c.buffersLost.get(s))

@@ -1,0 +1,78 @@
+prise,config,grandeur,sans_095,sans_070,recalage_095,part_apport_seuil_bas
+GC-E5,amp_095,blocs perdus c2:2,13080,13080,13080,
+GC-E5,amp_095,blocs perdus c2:3,17169,17169,17169,
+GC-E5,amp_095,blocs perdus c4:3,4074,4074,4074,
+GC-E5,amp_095,blocs perdus c8:0,622,0,495,0.2042
+GC-E5,amp_095,rangees propres,0.3984,0.8982,0.5558,0.3149
+GC-E5,img_095,blocs perdus c2:2,13080,13080,13080,
+GC-E5,img_095,blocs perdus c2:3,17169,17169,17169,
+GC-E5,img_095,blocs perdus c4:3,4074,4074,4074,
+GC-E5,img_095,blocs perdus c8:0,622,0,312,0.4984
+GC-E5,img_095,rangees propres,0.3984,0.8982,0.577,0.3573
+GC-E5,orc_095,blocs perdus c2:2,13080,13080,13080,
+GC-E5,orc_095,blocs perdus c2:3,17169,17169,17169,
+GC-E5,orc_095,blocs perdus c4:3,4074,4074,4074,
+GC-E5,orc_095,blocs perdus c8:0,622,0,368,0.4084
+GC-E5,orc_095,rangees propres,0.3984,0.8982,0.5319,0.267
+GC-E5,pur_095,blocs perdus c2:2,13080,13080,13080,
+GC-E5,pur_095,blocs perdus c2:3,17169,17169,17169,
+GC-E5,pur_095,blocs perdus c4:3,4074,4074,4074,
+GC-E5,pur_095,blocs perdus c8:0,622,0,203,0.6736
+GC-E5,pur_095,rangees propres,0.3984,0.8982,0.566,0.3352
+GC-E5p,amp_095,blocs perdus c2:2,13080,13080,13080,
+GC-E5p,amp_095,blocs perdus c2:3,17110,17110,17110,
+GC-E5p,amp_095,blocs perdus c4:3,4074,4074,4074,
+GC-E5p,amp_095,blocs perdus c8:0,40,0,0,1.0
+GC-E5p,amp_095,rangees propres,0.7568,0.8924,0.7939,0.2733
+GC-E5p,img_095,blocs perdus c2:2,13080,13080,13080,
+GC-E5p,img_095,blocs perdus c2:3,17110,17110,17110,
+GC-E5p,img_095,blocs perdus c4:3,4074,4074,4074,
+GC-E5p,img_095,blocs perdus c8:0,40,0,0,1.0
+GC-E5p,img_095,rangees propres,0.7568,0.8924,0.794,0.2742
+GC-E5p,orc_095,blocs perdus c2:2,13080,13080,13080,
+GC-E5p,orc_095,blocs perdus c2:3,17110,17110,17110,
+GC-E5p,orc_095,blocs perdus c4:3,4074,4074,4074,
+GC-E5p,orc_095,blocs perdus c8:0,40,0,0,1.0
+GC-E5p,orc_095,rangees propres,0.7568,0.8924,0.7894,0.2404
+GC-E5p,pur_095,blocs perdus c2:2,13080,13080,13080,
+GC-E5p,pur_095,blocs perdus c2:3,17110,17110,17110,
+GC-E5p,pur_095,blocs perdus c4:3,4074,4074,4074,
+GC-E5p,pur_095,blocs perdus c8:0,40,0,0,1.0
+GC-E5p,pur_095,rangees propres,0.7568,0.8924,0.7702,0.0984
+GC-E4,amp_095,blocs perdus c2:2,13080,13080,13080,
+GC-E4,amp_095,blocs perdus c2:3,17110,17110,17110,
+GC-E4,amp_095,blocs perdus c4:3,0,0,0,
+GC-E4,amp_095,blocs perdus c8:0,0,0,0,
+GC-E4,amp_095,rangees propres,0.9074,0.975,0.9107,0.049
+GC-E3,amp_095,blocs perdus c2:2,4700,4064,4646,0.0849
+GC-E3,amp_095,blocs perdus c2:3,17157,16381,17161,-0.0052
+GC-E3,amp_095,blocs perdus c4:3,0,0,0,
+GC-E3,amp_095,blocs perdus c8:0,0,0,0,
+GC-E3,amp_095,rangees propres,0.935,1.0,0.9344,-0.0093
+GC-E3,img_095,blocs perdus c2:2,4700,4064,5002,-0.4748
+GC-E3,img_095,blocs perdus c2:3,17157,16381,17158,-0.0013
+GC-E3,img_095,blocs perdus c4:3,0,0,0,
+GC-E3,img_095,blocs perdus c8:0,0,0,0,
+GC-E3,img_095,rangees propres,0.935,1.0,0.9346,-0.0061
+GC-E3,orc_095,blocs perdus c2:2,4700,4064,7354,-4.173
+GC-E3,orc_095,blocs perdus c2:3,17157,16381,17163,-0.0077
+GC-E3,orc_095,blocs perdus c4:3,0,0,0,
+GC-E3,orc_095,blocs perdus c8:0,0,0,0,
+GC-E3,orc_095,rangees propres,0.935,1.0,0.9084,-0.4096
+GC-E3,pur_095,blocs perdus c2:2,4700,4064,4703,-0.0047
+GC-E3,pur_095,blocs perdus c2:3,17157,16381,17162,-0.0064
+GC-E3,pur_095,blocs perdus c4:3,0,0,0,
+GC-E3,pur_095,blocs perdus c8:0,0,0,0,
+GC-E3,pur_095,rangees propres,0.935,1.0,0.934,-0.0152
+GA-E3,amp_095,blocs perdus c2:0,0,0,0,
+GA-E3,amp_095,blocs perdus c2:3,34757,25321,34766,-0.001
+GA-E3,amp_095,rangees propres,0.7837,0.9681,0.7824,-0.0069
+GA-E3,img_095,blocs perdus c2:0,0,0,0,
+GA-E3,img_095,blocs perdus c2:3,34757,25321,34800,-0.0046
+GA-E3,img_095,rangees propres,0.7837,0.9681,0.7813,-0.0131
+GA-E3,orc_095,blocs perdus c2:0,0,0,0,
+GA-E3,orc_095,blocs perdus c2:3,34757,25321,37420,-0.2822
+GA-E3,orc_095,rangees propres,0.7837,0.9681,0.711,-0.3946
+GA-E3,pur_095,blocs perdus c2:0,0,0,1319,
+GA-E3,pur_095,blocs perdus c2:3,34757,25321,35367,-0.0646
+GA-E3,pur_095,rangees propres,0.7837,0.9681,0.7441,-0.215

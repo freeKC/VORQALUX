@@ -1,0 +1,24 @@
+prise,grandeur,sans_095,sans_070,arc_095,arc_070,part_apport_seuil_bas
+GC-E5,blocs perdus c2:2,13080,13080,13080,13080,
+GC-E5,blocs perdus c2:3,17169,17169,17169,17169,
+GC-E5,blocs perdus c4:3,4074,4074,4074,4074,
+GC-E5,blocs perdus c8:0,622,0,495,0,0.2042
+GC-E5,rangees propres,0.3984,0.8982,0.5558,0.8985,0.3149
+GC-E5p,blocs perdus c2:2,13080,13080,13080,13080,
+GC-E5p,blocs perdus c2:3,17110,17110,17110,17110,
+GC-E5p,blocs perdus c4:3,4074,4074,4074,4074,
+GC-E5p,blocs perdus c8:0,40,0,0,0,1.0
+GC-E5p,rangees propres,0.7568,0.8924,0.7939,0.8924,0.2733
+GC-E4,blocs perdus c2:2,13080,13080,13080,,
+GC-E4,blocs perdus c2:3,17110,17110,17110,,
+GC-E4,blocs perdus c4:3,0,0,0,,
+GC-E4,blocs perdus c8:0,0,0,0,,
+GC-E4,rangees propres,0.9074,0.975,0.9107,,0.049
+GC-E3,blocs perdus c2:2,4700,4064,4646,4057,0.0849
+GC-E3,blocs perdus c2:3,17157,16381,17161,16381,-0.0052
+GC-E3,blocs perdus c4:3,0,0,0,0,
+GC-E3,blocs perdus c8:0,0,0,0,0,
+GC-E3,rangees propres,0.935,1.0,0.9344,1.0,-0.0093
+GA-E3,blocs perdus c2:0,0,0,0,0,
+GA-E3,blocs perdus c2:3,34757,25321,34766,25485,-0.001
+GA-E3,rangees propres,0.7837,0.9681,0.7824,0.9642,-0.0069

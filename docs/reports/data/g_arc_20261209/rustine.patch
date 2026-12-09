@@ -1,0 +1,260 @@
+diff -ru src_depart/crates/fast/src/ff1/front.rs src_diag/crates/fast/src/ff1/front.rs
+--- src_depart/crates/fast/src/ff1/front.rs	2026-12-09 10:16:39.000000000 +0100
++++ src_diag/crates/fast/src/ff1/front.rs	2026-12-09 13:09:28.000000000 +0100
+@@ -1464,6 +1464,33 @@
+             y += step;
+         }
+         let samples = read_rulers(&sensor, &fg, layout, &ys, &mut self.gains);
++        // DIAGNOSTIC REC-G-14 (VQ_DIAG_ARC_DUMP) : arc retenu et décalages par tranche, par image.
++        if let (true, Some(path)) = (crate::front::diag::arc_on(), crate::front::diag::arc_dump_path()) {
++            use std::io::Write as _;
++            static FA: std::sync::OnceLock<Mutex<std::fs::File>> = std::sync::OnceLock::new();
++            let f = FA.get_or_init(|| {
++                let mut f = std::fs::File::create(path).expect("VQ_DIAG_ARC_DUMP");
++                let segs: Vec<String> = ["g", "d"]
++                    .iter()
++                    .flat_map(|c| (0..crate::front::diag::ARC_SEGMENTS).map(move |k| format!("t{k}_{c}")))
++                    .collect();
++                writeln!(f, "image,echelle,a_g,b_g,c_g,a_d,b_d,c_d,{}", segs.join(",")).ok();
++                Mutex::new(f)
++            });
++            let a = crate::front::diag::ARC.with(|c| *c.borrow());
++            let s = crate::front::diag::ARC_SEG.with(|c| *c.borrow());
++            let mut line = format!(
++                "{},{:.5},{:.4},{:.4},{:.4},{:.4},{:.4},{:.4}",
++                input.index, fg.scale, a[0][0], a[0][1], a[0][2], a[1][0], a[1][1], a[1][2]
++            );
++            for side in s {
++                for v in side {
++                    line.push_str(&format!(",{v:.3}"));
++                }
++            }
++            let mut g = f.lock().unwrap_or_else(|e| e.into_inner());
++            writeln!(g, "{line}").ok();
++        }
+         let diag_r = crate::front::diag::LAST.with(|c| *c.borrow());
+         let mut used_prev = false;
+         let mut row_state: Vec<Option<(u64, bool, f32)>> = Vec::with_capacity(samples.len());
+diff -ru src_depart/crates/fast/src/front.rs src_diag/crates/fast/src/front.rs
+--- src_depart/crates/fast/src/front.rs	2026-12-09 10:16:08.000000000 +0100
++++ src_diag/crates/fast/src/front.rs	2026-12-09 13:09:32.000000000 +0100
+@@ -319,6 +319,26 @@
+     }
+     /// DIAGNOSTIC REC-G-21 : chemin du vidage par rangée de règle du front FF1
+     /// (`VQ_DIAG_RANGEES`) ; absent : aucun vidage, aucun calcul en plus.
++    /// DIAGNOSTIC REC-G-14 : recalage de la lecture des règles par rangée et par côté suivant un
++    /// arc (`VQ_DIAG_RULER_ARC`) ; absent : lecture inchangée.
++    pub fn arc_on() -> bool {
++        static V: OnceLock<bool> = OnceLock::new();
++        *V.get_or_init(|| std::env::var("VQ_DIAG_RULER_ARC").is_ok())
++    }
++    /// Chemin du vidage par image de l'arc estimé (`VQ_DIAG_ARC_DUMP`).
++    pub fn arc_dump_path() -> Option<&'static str> {
++        static V: OnceLock<Option<String>> = OnceLock::new();
++        V.get_or_init(|| std::env::var("VQ_DIAG_ARC_DUMP").ok()).as_deref()
++    }
++    /// Tranches de hauteur de la recherche de l'arc.
++    pub const ARC_SEGMENTS: usize = 10;
++    thread_local! {
++        /// Arc retenu par côté : d(t) = a + b t + c t², t = hauteur normalisée dans [-1, 1].
++        pub static ARC: RefCell<[[f64; 3]; 2]> = const { RefCell::new([[0.0; 3]; 2]) };
++        /// Décalage optimal par tranche et par côté (NaN : tranche non lue).
++        pub static ARC_SEG: RefCell<[[f64; ARC_SEGMENTS]; 2]> =
++            const { RefCell::new([[f64::NAN; ARC_SEGMENTS]; 2]) };
++    }
+     pub fn rangees_path() -> Option<&'static str> {
+         static V: OnceLock<Option<String>> = OnceLock::new();
+         V.get_or_init(|| std::env::var("VQ_DIAG_RANGEES").ok()).as_deref()
+@@ -455,6 +475,160 @@
+     }
+ }
+ 
++/// DIAGNOSTIC REC-G-14 : hauteur normalisée dans [-1, 1].
++fn arc_t(y: f64, y_lo: f64, y_hi: f64) -> f64 {
++    (2.0 * (y - y_lo) / (y_hi - y_lo).max(1e-9) - 1.0).clamp(-1.0, 1.0)
++}
++
++/// DIAGNOSTIC REC-G-14 : décalage (px écran) de l'arc `a` à la hauteur `t`, borné à ±4 px.
++fn arc_eval(a: &[f64; 3], t: f64) -> f64 {
++    (a[0] + a[1] * t + a[2] * t * t).clamp(-4.0, 4.0)
++}
++
++/// DIAGNOSTIC REC-G-14 : arc de décalage horizontal de la lecture des règles, par côté.
++/// Une rangée sur deux de `ys` ; pour chaque décalage de -4 à +4 px écran au pas de 0,5, amplitude
++/// de la rangée = somme sur les 6 bits de |bande paire - bande impaire| (bandes lues comme le front,
++/// trois points par bande) ; par tranche de hauteur (10), décalage d'amplitude maximale (à égalité,
++/// le plus petit en valeur absolue), affiné par une parabole sur les trois points voisins ;
++/// ajustement d(t) = a + b t + c t² par moindres carrés pondérés par le nombre de rangées, puis un
++/// second ajustement sans les tranches à plus de 1 px de la première courbe. Moins de 3 tranches
++/// lues : décalage constant (moyenne), aucune : nul.
++fn ruler_arc(
++    sensor: &Sensor<'_>,
++    geo: &FrameGeometry,
++    layout: &FrameLayout,
++    ys: &[f64],
++    half: f64,
++) -> [[f64; 3]; 2] {
++    const NJ: usize = 17;
++    let nseg = diag::ARC_SEGMENTS;
++    let y_lo = ys[0];
++    let y_hi = ys[ys.len() - 1];
++    let rows: Vec<f64> = ys.iter().step_by(2).copied().collect();
++    let amp: Vec<[[f64; NJ]; 2]> = crate::par::map_collect(&rows, |&y| {
++        let mut out = [[f64::NAN; NJ]; 2];
++        for (side, os) in out.iter_mut().enumerate() {
++            for (jj, o) in os.iter_mut().enumerate() {
++                let dxs = (jj as f64 - 8.0) * 0.5;
++                let mut vals = [0f32; RULER_STRIPES as usize];
++                let mut ok = true;
++                for (k, v) in vals.iter_mut().enumerate() {
++                    let x = layout.ruler_stripe_center(side, k as u32) + dxs;
++                    let mut acc = 0f32;
++                    for dx in [-half, 0.0, half] {
++                        match geo.map(x + dx, y).and_then(|(u, w)| sensor.y(u, w)) {
++                            Some(val) => acc += val,
++                            None => ok = false,
++                        }
++                    }
++                    *v = acc / 3.0;
++                }
++                if ok {
++                    let mut t = 0f64;
++                    for i in 0..RULER_BITS as usize {
++                        t += f64::from((vals[2 * i] - vals[2 * i + 1]).abs());
++                    }
++                    *o = t;
++                }
++            }
++        }
++        out
++    });
++    let mut result = [[0f64; 3]; 2];
++    let mut segs = [[f64::NAN; diag::ARC_SEGMENTS]; 2];
++    for side in 0..2 {
++        let mut tot = vec![[0f64; NJ]; nseg];
++        let mut cnt = vec![0usize; nseg];
++        for (y, a) in rows.iter().zip(&amp) {
++            let r = &a[side];
++            if r.iter().any(|v| !v.is_finite()) {
++                continue;
++            }
++            let t = arc_t(*y, y_lo, y_hi);
++            let s = (((t + 1.0) / 2.0 * nseg as f64).floor() as usize).min(nseg - 1);
++            cnt[s] += 1;
++            for j in 0..NJ {
++                tot[s][j] += r[j];
++            }
++        }
++        let mut pts: Vec<(f64, f64, f64)> = Vec::new();
++        for s in 0..nseg {
++            if cnt[s] < 4 {
++                continue;
++            }
++            let a = &tot[s];
++            let mut jm = 8usize;
++            for j in 0..NJ {
++                let better = a[j] > a[jm] + 1e-9
++                    || (a[j] >= a[jm] - 1e-9 && (j as i32 - 8).abs() < (jm as i32 - 8).abs());
++                if better {
++                    jm = j;
++                }
++            }
++            let mut d = (jm as f64 - 8.0) * 0.5;
++            if jm > 0 && jm + 1 < NJ {
++                let den = a[jm - 1] - 2.0 * a[jm] + a[jm + 1];
++                if den < 0.0 {
++                    d += 0.5 * (0.5 * (a[jm - 1] - a[jm + 1]) / den).clamp(-0.5, 0.5);
++                }
++            }
++            let tc = -1.0 + (2.0 * s as f64 + 1.0) / nseg as f64;
++            segs[side][s] = d;
++            pts.push((tc, d, cnt[s] as f64));
++        }
++        let fit = |p: &[(f64, f64, f64)]| -> [f64; 3] {
++            if p.len() >= 3 {
++                // Équations normales 3 × 3, pondérées.
++                let mut m = [[0f64; 4]; 3];
++                for &(t, d, w) in p {
++                    let b = [1.0, t, t * t];
++                    for i in 0..3 {
++                        for j in 0..3 {
++                            m[i][j] += w * b[i] * b[j];
++                        }
++                        m[i][3] += w * b[i] * d;
++                    }
++                }
++                for c in 0..3 {
++                    let piv = (c..3)
++                        .max_by(|&x, &y| m[x][c].abs().total_cmp(&m[y][c].abs()))
++                        .unwrap_or(c);
++                    m.swap(c, piv);
++                    if m[c][c].abs() < 1e-12 {
++                        let w: f64 = p.iter().map(|x| x.2).sum();
++                        return [p.iter().map(|x| x.1 * x.2).sum::<f64>() / w, 0.0, 0.0];
++                    }
++                    for r in 0..3 {
++                        if r != c {
++                            let f = m[r][c] / m[c][c];
++                            for k in c..4 {
++                                m[r][k] -= f * m[c][k];
++                            }
++                        }
++                    }
++                }
++                [m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]]
++            } else if !p.is_empty() {
++                let w: f64 = p.iter().map(|x| x.2).sum();
++                [p.iter().map(|x| x.1 * x.2).sum::<f64>() / w, 0.0, 0.0]
++            } else {
++                [0.0; 3]
++            }
++        };
++        let first = fit(&pts);
++        let kept: Vec<(f64, f64, f64)> = pts
++            .iter()
++            .copied()
++            .filter(|&(t, d, _)| (d - arc_eval(&first, t)).abs() <= 1.0)
++            .collect();
++        result[side] = if kept.len() >= 3 { fit(&kept) } else { first };
++    }
++    diag::ARC.with(|c| *c.borrow_mut() = result);
++    diag::ARC_SEG.with(|c| *c.borrow_mut() = segs);
++    diag::SHIFT.with(|c| *c.borrow_mut() = [arc_eval(&result[0], 0.0), arc_eval(&result[1], 0.0)]);
++    result
++}
++
+ /// Lit les règles aux ordonnées écran `ys` en tenant à jour `memory` (`FORMAT.md` §4.2).
+ pub fn read_rulers(
+     sensor: &Sensor<'_>,
+@@ -494,13 +668,30 @@
+         }
+         diag::SHIFT.with(|c| *c.borrow_mut() = shift);
+     }
++    // DIAGNOSTIC REC-G-14 : arc de décalage par côté, estimé sur cette image (échantillonnage du
++    // front : mêmes bandes, mêmes trois points par bande, même homographie).
++    let arc = if diag::arc_on() && ys.len() >= 2 * diag::ARC_SEGMENTS {
++        Some(ruler_arc(sensor, geo, layout, ys, half))
++    } else {
++        if diag::arc_on() {
++            diag::ARC.with(|c| *c.borrow_mut() = [[f64::NAN; 3]; 2]);
++            diag::ARC_SEG.with(|c| *c.borrow_mut() = [[f64::NAN; diag::ARC_SEGMENTS]; 2]);
++        }
++        None
++    };
++    let y_lo = ys.first().copied().unwrap_or(0.0);
++    let y_hi = ys.last().copied().unwrap_or(1.0);
+     let raw: Vec<[Option<[f32; RULER_BITS as usize]>; 2]> = crate::par::map_collect(ys, |&y| {
+         let mut out = [None; 2];
+         for (side, o) in out.iter_mut().enumerate() {
+             let mut vals = [0f32; RULER_STRIPES as usize];
+             let mut ok = true;
++            let d_arc = arc.map(|a| arc_eval(&a[side], arc_t(y, y_lo, y_hi)));
+             for (k, v) in vals.iter_mut().enumerate() {
+-                let x = layout.ruler_stripe_center(side, k as u32) + shift[side];
++                let x = match d_arc {
++                    None => layout.ruler_stripe_center(side, k as u32) + shift[side],
++                    Some(d) => layout.ruler_stripe_center(side, k as u32) + shift[side] + d,
++                };
+                 let mut acc = 0f32;
+                 for dx in [-half, 0.0, half] {
+                     match geo.map(x + dx, y).and_then(|(u, v)| sensor.y(u, v)) {

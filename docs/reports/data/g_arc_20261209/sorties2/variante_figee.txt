@@ -1,0 +1,9 @@
+Seconde variante (recalage choisi pour la pureté), figée AVANT ses comparaisons (DIAGNOSTIC), 2026-12-09T14:49:35+01:00
+rustine2.patch (diff contre <travail>/arc2/src_depart = sources de la première variante, <travail>/arc/src_diag) : a4531cc98fdb42f43d3fd77e751a8e4b423cc6ed4882f24ad078a5b0abcb243f
+scripts2/b_build.sh : 482cc77e02c5bca5ff487e3ed45eda0af1953513c042288653d2477886f9490d
+scripts2/b_decode.sh : f128be21210e7dc3584db5a160bb5fbe2eadee60baad5388974b956a7a147ac1
+scripts2/b_lot.sh : d85da19f583b8e4d8f7c464b6f0eab7a8fc9680a045831cff83684d1a9e3ccee
+scripts2/b_oracle.py : d5cad13aaa9d914fbe08b7a702f1a43771e06fcd44e0392f84b2336f67787a84
+scripts2/b_resume.py : 2525fd847bcbb3b618ce5a3eb230f603c1b3447f772a5fbd4f53cbd66eb73618
+binaires : vorqalux 81807319439419fb45d3afb502af368b92ac21287b05d903d6990f784c9d7bc7 ; ff1-labreplay b0320dac40c30e3595d291e00ae544005e4327c9ffa71ec4fb5eb5bb6ca627d7
+Mise au point avant le figeage, déclarée, sur GC-E1 seulement (hors comparaisons) : (1) balayage seul : codes.csv, types.csv, progression.csv identiques à la MESURE ; (2) estimation par image, première écriture (maximum strict, départage par somme des puretés) : 0,730 de rangées propres contre 0,847 sans variante, décalages aux bornes sur les dixièmes saturés ; corrigée par le milieu du plateau à 5 % (purity_fit) ; (3) après correction : 0,8455, profil stable. Aucune autre modification.

@@ -1,0 +1,37 @@
+DEBUT 2026-12-09T14:49:36+01:00
+fast-decode sans ref GC-E5p code 0 93.61_s_78588_Kio
+fast-decode balayage ref GC-E5 code 2 313.42_s_80636_Kio
+fast-decode balayage ref GC-E5p code 0 327.76_s_79056_Kio
+ff1-run identite F-r3 code 0
+fast-decode balayage ref GC-E3 code 0 678.12_s_90952_Kio
+fast-decode balayage ref GC-E4 code 0 619.09_s_82416_Kio
+fast-decode balayage ref GA-E3 code 0 681.81_s_90764_Kio
+BALAYAGE_FINI 2026-12-09T15:07:46+01:00
+ORACLE code 0
+fast-decode oracle ref GC-E5 code 2 212.69_s_82864_Kio
+fast-decode oracle 0.70 GC-E5 code 0 220.10_s_81848_Kio
+fast-decode pur ref GC-E5 code 0 330.42_s_83912_Kio
+fast-decode oracle ref GC-E5p code 0 173.41_s_78356_Kio
+fast-decode pur 0.70 GC-E5 code 0 292.77_s_85304_Kio
+fast-decode oracle 0.70 GC-E5p code 0 161.89_s_78688_Kio
+fast-decode pur ref GC-E5p code 0 256.65_s_81476_Kio
+fast-decode oracle ref GC-E3 code 0 182.49_s_90228_Kio
+fast-decode pur 0.70 GC-E5p code 0 258.39_s_78068_Kio
+fast-decode oracle 0.70 GC-E3 code 0 177.28_s_90816_Kio
+fast-decode pur ref GC-E3 code 0 466.52_s_89684_Kio
+fast-decode oracle ref GA-E3 code 0 240.93_s_88468_Kio
+fast-decode pur 0.70 GC-E3 code 0 469.09_s_89360_Kio
+fast-decode oracle 0.70 GA-E3 code 0 246.21_s_91236_Kio
+fast-decode pur ref GA-E3 code 0 515.01_s_90572_Kio
+fast-decode image ref GC-E5 code 2 171.89_s_81760_Kio
+fast-decode image ref GC-E5p code 0 166.62_s_78380_Kio
+fast-decode image 0.70 GC-E5 code 0 182.33_s_81788_Kio
+fast-decode pur 0.70 GA-E3 code 0 523.91_s_90192_Kio
+fast-decode image 0.70 GC-E5p code 0 170.46_s_79032_Kio
+fast-decode image ref GC-E3 code 0 208.68_s_91028_Kio
+fast-decode image 0.70 GC-E3 code 0 210.85_s_91212_Kio
+fast-decode image ref GA-E3 code 0 230.89_s_90172_Kio
+fast-decode image 0.70 GA-E3 code 0 214.28_s_91100_Kio
+DECODAGES_FINIS 2026-12-09T15:44:03+01:00
+FIN resume code 0 2026-12-09T15:44:04+01:00
+ff1-run pur ref GC-E5 code 6 661.36_s_3403984_Kio

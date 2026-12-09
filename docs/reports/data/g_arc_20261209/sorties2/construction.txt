@@ -1,0 +1,7 @@
+Construction de la seconde variante (DIAGNOSTIC) : hors ligne, --locked, aucun avertissement
+vorqalux code 0 24.28_s_940384_Kio
+ff1-labreplay code 0 18.43_s_975288_Kio
+81807319439419fb45d3afb502af368b92ac21287b05d903d6990f784c9d7bc7  target-vorqalux/release/vorqalux
+b0320dac40c30e3595d291e00ae544005e4327c9ffa71ec4fb5eb5bb6ca627d7  target-labreplay/release/ff1-labreplay
+FIN
+verrou ff1-labreplay identique a celui de la preparation

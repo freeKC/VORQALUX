@@ -67,6 +67,10 @@ data class MultiCamArgs(
     val runId: String? = null,
     /** `vq_decodage` : images remises à la session rapide native multi-sources (null : statistiques seules). */
     val decode: DecodeArgs? = null,
+    /** `vq_apercu` : vignettes de visée tirées des images déjà capturées (aucun flux en plus). */
+    val preview: Boolean = true,
+    /** `vq_rotation` : rotation ajoutée aux vignettes (0, 90, 180, 270) si l'image n'est pas droite. */
+    val previewRotation: Int = 0,
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("vq_decouverte", discoveryOnly)
@@ -97,6 +101,8 @@ data class MultiCamArgs(
         put("vq_pause", pause?.let { "${it.startS}+${it.durationS}" })
         put("vq_id", runId)
         put("vq_decodage", decode != null)
+        put("vq_apercu", preview)
+        put("vq_rotation", previewRotation)
         decode?.let { d ->
             put("vq_empreinte_attendue", d.expectedSha256)
             put("vq_fils", "${d.shape.front},${d.shape.ldpc}")
@@ -114,8 +120,18 @@ object MultiCamArgsParser {
         "vq_decouverte", "vq_capteurs", "vq_tailles", "vq_formats", "vq_uc", "vq_fps", "vq_gabarit", "vq_reglages",
         "vq_pose_us", "vq_iso", "vq_groupe", "vq_secondes", "vq_seuil_ms", "vq_panne", "vq_panne_persistante", "vq_pause", "vq_id",
         "vq_decodage", "vq_empreinte_attendue", "vq_fils", "vq_budget_fils", "vq_egaliseur", "vq_config", "vq_arret_fichier",
-        "vq_trace_native",
+        "vq_trace_native", "vq_risque_redemarrage", "vq_apercu", "vq_rotation",
     )
+
+    /**
+     * Incident du 2026-12-09 (S24+) : flux PRIVATE vers ImageReader mêlés à un flux YUV (essai
+     * « mixte ») = REDÉMARRAGE DU TÉLÉPHONE (WATCHDOG RESET, pilote du capteur en erreur NDONE) ; use
+     * cases distincts imposés (« trio-uc ») = téléobjectif muet, 4 redémarrages de la caméra puis
+     * repli. Ces configurations ne se lancent que sur `vq_risque_redemarrage true`.
+     */
+    const val RISK_MESSAGE = "format PRIVATE par ImageReader et stream use cases imposés refusés par défaut : le 2026-12-09, " +
+        "« mixte » (prive,yuv,prive) a fait REDÉMARRER LE TÉLÉPHONE (WATCHDOG RESET) et « trio-uc » a rendu un capteur muet ; " +
+        "à n'employer que délibérément, avec vq_risque_redemarrage true"
     private val SHA = Regex("^[0-9a-f]{64}$")
 
     /** Clés de nativeFastCreate que vq_config ne peut pas écraser (contrôles et rapport faussés sinon). */
@@ -147,6 +163,8 @@ object MultiCamArgsParser {
             ?: listOf(if (decoding) DECODE_DEFAULT_SIZE else MultiCapturePlanner.DEFAULT_SIZE)
         val formats = str(extras, "vq_formats")?.let { s -> s.split(',').map { format(it.trim()) } } ?: listOf(StreamFormat.YUV)
         val uc = useCases(str(extras, "vq_uc"))
+        val risky = StreamFormat.PRIVATE in formats || uc != UseCaseOption.None
+        require(!risky || bool(extras, "vq_risque_redemarrage") == true) { RISK_MESSAGE }
         val fps = int(extras, "vq_fps", 1, 240) ?: 30
         val template = when (val t = str(extras, "vq_gabarit")?.lowercase()) {
             null -> if (decoding) RequestTemplate.RECORD else RequestTemplate.PREVIEW
@@ -189,6 +207,10 @@ object MultiCamArgsParser {
             pause = pause,
             runId = id,
             decode = if (decoding) decodeArgs(extras) else null,
+            preview = bool(extras, "vq_apercu") ?: true,
+            previewRotation = (int(extras, "vq_rotation", 0, 270) ?: 0).also {
+                require(it % 90 == 0) { "vq_rotation : 0, 90, 180 ou 270" }
+            },
         )
     }
 
@@ -315,6 +337,22 @@ object MultiCamArgsParser {
         require(v == Math.floor(v) && v >= lo && v <= hi) { "$k : entier de $lo à $hi" }
         return v.toInt()
     }
+}
+
+/** Aide au cadrage d'une source sur la dernière seconde (nombres de l'instantané natif, ou images reçues sans décodage). */
+data class Framing(
+    val statesPerS: Long?,
+    val blocksPerS: Long?,
+    val bannerPerS: Long?,
+    val framesPerS: Long?,
+    val decoding: Boolean,
+) {
+    /** Des états optiques arrivent : cadrage bon (affiché en vert). */
+    val good: Boolean get() = (statesPerS ?: 0) > 0
+
+    val label: String
+        get() = if (decoding) "états ${statesPerS ?: "-"}/s  blocs ${blocksPerS ?: "-"}/s  bandeau ${bannerPerS ?: "-"}/${framesPerS ?: "-"}"
+        else "${framesPerS ?: "-"} i/s (sans décodage)"
 }
 
 /** Réglages du décodage natif d'un essai (`vq_decodage true`). */

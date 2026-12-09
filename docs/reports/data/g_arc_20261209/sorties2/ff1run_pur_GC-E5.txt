@@ -1,0 +1,3 @@
+ff1-run pur ref GC-E5 code 6 661.36_s_3403984_Kio
+code 6 fd 1121 1121 charges_fausses 0 reel_desaccord 0 plus_proche_voisin 0 douteuses 837 obs 1533 incoherents 3 etalonnage 0
+[('c2:3', 0, 16933), ('c2:2', 0, 12720), ('c4:3', 0, 3794), ('c8:0', 883, 1044)]

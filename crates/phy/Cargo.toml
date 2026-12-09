@@ -10,10 +10,10 @@ publish = false
 [dependencies]
 # Paquets V1, Reed-Solomon RS(96,60) et CRC32C du démodulateur (crate interne).
 vq-wire = { path = "../wire" }
+# Contrats d'image (crate interne, MIG-2) : réexportée sous vq_phy::frame.
+vq-frame = { path = "../vq-frame" }
 # Erreurs typées (MIT OR Apache-2.0).
 thiserror = "=2.0.21"
-# Lecture des PNG de ReplaySource (MIT OR Apache-2.0).
-png = "=0.18.1"
 # Parallélisme optionnel par tuile du démodulateur (MIT OR Apache-2.0, même version que vq-sim).
 rayon = "=1.12.0"
 

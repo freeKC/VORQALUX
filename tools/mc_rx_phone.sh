@@ -22,7 +22,7 @@
 #       séparées par « ; ») ; --persistante : la panne d'une source survit aux redémarrages.
 #   tools/mc_rx_phone.sh campagne [--secondes N] [--avec-pannes]
 #       install, découverte, puis (N s chacun, 60 par défaut) : chaque capteur seul, chaque paire,
-#       les trois sans puis avec use cases distincts, natif, à 960 × 720 en YUV ; mixte PRIVATE/YUV ;
+#       les trois, natif, à 960 × 720 en YUV ;
 #       tailles différentes ; trois capteurs en 1280 × 960 puis 1920 × 1440 ; natif 4000 × 3000.
 #       --avec-pannes : quatre essais de plus (blocage total, source persistante, puits lent, pause).
 #   Décodage (MS3) : essai … --decodage [--empreinte SHA256] [--fils F,L] [--budget-fils N]
@@ -38,6 +38,11 @@
 #       natif en 3840 × 2160, natif (fin) ; avant chaque essai, attente d'un statut thermique
 #       ≤ N (1) au plus S s (600), tracée ; tableau comparatif bilan_campagne.txt. --empreinte
 #       exigée (sinon --sans-empreinte : conformité « non vérifié »).
+#   Aperçu de visée (essais interactifs) : vignettes tirées des images déjà capturées, aucun flux
+#       en plus ; --sans-apercu le coupe ; --rotation 0|90|180|270 s'ajoute si l'image n'est pas
+#       droite ; coupé dans les campagnes (mesure non perturbée).
+#   --risque-redemarrage : seule façon de lancer --formats prive ou --uc imposés (le 2026-12-09,
+#       « mixte » a fait redémarrer le téléphone et « trio-uc » a rendu un capteur muet).
 #   tools/mc_rx_phone.sh pull [ID]        rapatrie une sortie (ou toutes).
 #   tools/mc_rx_phone.sh clean            supprime du téléphone les sorties (vq-multicam) ; vérifie.
 #
@@ -92,6 +97,9 @@ sans_empreinte=0
 thermique_max=1
 attente_max=600
 ordre_inverse=0
+risque=0
+apercu=1
+rotation=""
 
 cmd="${1:-}"
 [ $# -gt 0 ] && shift
@@ -128,6 +136,9 @@ while [ $# -gt 0 ]; do
     --thermique-max) thermique_max="$2"; shift 2 ;;
     --attente-max) attente_max="$2"; shift 2 ;;
     --ordre-inverse) ordre_inverse=1; shift ;;
+    --risque-redemarrage) risque=1; shift ;;
+    --sans-apercu) apercu=0; shift ;;
+    --rotation) rotation="$2"; shift 2 ;;
     -h|--help) sed -n '2,/^set -uo pipefail/p' "$0"; exit 0 ;;
     --*) echo "option inconnue : $1" >&2; exit 64 ;;
     *) pos+=("$1"); shift ;;
@@ -232,6 +243,15 @@ extras() {
     [[ "$v" =~ $re ]] || { log "valeur refusée (caractères permis : lettres, chiffres, . , + @ -) : $v" >&2; return 64; }
   done
   [[ "$panne" =~ $rep ]] || { log "--panne refusée (caractères permis : lettres, chiffres, . , + @ ; -) : $panne" >&2; return 64; }
+  # Incident du 2026-12-09 : PRIVATE par ImageReader ou use cases imposés = redémarrage du téléphone
+  # (« mixte ») ou capteur muet (« trio-uc ») ; seulement avec --risque-redemarrage.
+  if [[ ",$formats," =~ ,(prive|private|privé), ]] || { [ -n "$uc" ] && [ "$uc" != aucun ] && [ "$uc" != non ]; }; then
+    if [ "$risque" != 1 ]; then
+      log "REFUS : --formats prive et --uc imposés ont fait redémarrer le téléphone le 2026-12-09 (essai « mixte ») ou rendu un capteur muet (« trio-uc ») ; --risque-redemarrage pour les lancer délibérément" >&2
+      return 64
+    fi
+    log "ATTENTION : configuration à risque lancée délibérément (--risque-redemarrage)" >&2
+  fi
   e="--es vq_capteurs $caps --ei vq_secondes $secs"
   [ -n "$tailles" ] && e="$e --es vq_tailles $tailles"
   [ -n "$formats" ] && e="$e --es vq_formats $formats"
@@ -245,6 +265,12 @@ extras() {
   [ -n "$panne" ] && e="$e --es vq_panne '$panne'"
   [ "$persist" = 1 ] && e="$e --ez vq_panne_persistante true"
   [ -n "$pause" ] && e="$e --es vq_pause $pause"
+  [ "$risque" = 1 ] && e="$e --ez vq_risque_redemarrage true"
+  [ "$apercu" = 0 ] && e="$e --ez vq_apercu false"
+  if [ -n "$rotation" ]; then
+    [[ "$rotation" =~ ^(0|90|180|270)$ ]] || { log "--rotation : 0, 90, 180 ou 270" >&2; return 64; }
+    e="$e --ei vq_rotation $rotation"
+  fi
   if [ "$decodage" = 1 ]; then
     for v in "$fils" "$budget"; do
       [[ "$v" =~ $re ]] || { log "valeur refusée : $v" >&2; return 64; }
@@ -379,6 +405,7 @@ for s in c.get("sources") or []:
     print(f"source {s.get('source')} : {n(s.get('fps_moyen'), '{:.2f}')} i/s sur {n(s.get('temps_actif_s'))} s d'activité, reçues {s.get('recues')}, livrées {s.get('livrees')}, "
           f"abandonnées par le puits {s.get('abandonnees_puits')}, masquées (injection) {s.get('masquees_injection')}, "
           f"métadonnées exactes {s.get('meta_exactes')} / non disponibles à l'image {s.get('meta_non_dispo_image')} (dont tardives possibles ; tardives vues {s.get('meta_tardives')}), "
+          f"valeurs du résultat précédent {s.get('meta_precedentes')}, écart horodatage physique − image {s.get('ecart_ts_physique_image_moy_us')} µs, "
           f"horodatage égal au logique {s.get('ts_egal_logique')}, résultat physique absent {s.get('resultat_physique_absent')}, tampons perdus {s.get('tampons_perdus')}")
 # Synchronisation : moyenne et dispersion des décalages par paire sur toutes les secondes.
 pairs = {}
@@ -503,6 +530,9 @@ camp_run() {
   done
   run_id="${camp_prefix}-$label"
   pos=("$caps")
+  # Campagnes : aperçu de visée coupé (rendu à l'écran 8 fois par seconde : coût CPU et GPU qui
+  # fausserait la comparaison) ; viser d'abord avec un essai interactif.
+  apercu=0
   do_essai
 }
 
@@ -628,8 +658,7 @@ do_campagne() {
   local runs=(
     "s0|0|$base" "s1|1|$base" "s2|2|$base"
     "s0s1|0,1|$base" "s0s2|0,2|$base" "s1s2|1,2|$base"
-    "trio|0,1,2|$base" "trio-uc|0,1,2|$base uc=distincts" "natif|natif|$base"
-    "mixte|0,1,2|$base formats=prive,yuv,prive"
+    "trio|0,1,2|$base" "natif|natif|$base"
     "tailles-diff|0,1,2|tailles=960x720,1920x1440,960x720"
     "trio-1280|0,1,2|tailles=1280x960" "trio-1920|0,1,2|tailles=1920x1440"
     "natif-4000|natif|tailles=4000x3000"

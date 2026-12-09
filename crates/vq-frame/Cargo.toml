@@ -1,0 +1,21 @@
+[package]
+name = "vq-frame"
+license = "Apache-2.0"
+description = "Contrats d'image VORQALUX : métadonnées et bail d'une image de caméra, source factice, rejeu PNG"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Étape MIG-2 de docs/product/SDK_ARCHITECTURE.md § 17 : déplacement à l'identique de
+# crates/phy/src/frame.rs et frame/ ; vq-phy dépend de cette crate et la réexporte sous
+# vq_phy::frame. Couche 0 : aucune dépendance interne. ReplaySource lit des fichiers (std::fs) :
+# violation DEP-3 signalée par tools/check_deps.py, levée par MIG-9 (feature png ou fs).
+[dependencies]
+# Erreurs typées (MIT OR Apache-2.0, même version que vq-phy).
+thiserror = "=2.0.21"
+# Lecture des PNG de ReplaySource (MIT OR Apache-2.0, même version que vq-phy).
+png = "=0.18.1"
+
+[lints]
+workspace = true

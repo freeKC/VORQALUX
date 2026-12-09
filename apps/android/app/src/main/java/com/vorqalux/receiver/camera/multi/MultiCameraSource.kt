@@ -123,7 +123,7 @@ class MultiCameraSource(
     val imageTimestamps = Array(CaptureWatchdog.MAX_SOURCES) { TimestampRing() }
 
     // Propres à chaque fil d'images (un fil par source) : aucune allocation par image.
-    private val scratch = Array(CaptureWatchdog.MAX_SOURCES) { LongArray(4) }
+    private val scratch = Array(CaptureWatchdog.MAX_SOURCES) { LongArray(5) }
     private val cropCountdown = IntArray(CaptureWatchdog.MAX_SOURCES)
 
     // Propres au fil de contrôle.
@@ -392,7 +392,7 @@ class MultiCameraSource(
         val plan = st.plan
         val logicalTs = result.get(CaptureResult.SENSOR_TIMESTAMP)
         if (plan.native || plan.streams.size == 1 && plan.streams[0].physicalId == null) {
-            record(plan.streams[0].source, result, result.frameNumber)
+            record(plan.streams[0].source, result, result.frameNumber, logicalTs)
             return
         }
         val map: Map<String, CaptureResult> = when {
@@ -409,7 +409,7 @@ class MultiCameraSource(
                 counters.physResultMissing.incrementAndGet(sp.source)
                 continue
             }
-            if (record(sp.source, r, result.frameNumber)) {
+            if (record(sp.source, r, result.frameNumber, logicalTs)) {
                 present = present or (1 shl sp.source)
                 // Égal pour le capteur actif de la caméra logique ; égal pour les autres : horodatage recopié ?
                 if (logicalTs != null && syncTs[sp.source] == logicalTs) counters.tsEqualLogical.incrementAndGet(sp.source)
@@ -421,13 +421,30 @@ class MultiCameraSource(
     }
 
     /** Métadonnées physiques d'une source (absentes tolérées : −1). */
-    private fun record(s: Int, r: CaptureResult, frameNumber: Long): Boolean {
+    /**
+     * Métadonnées physiques d'une source (absentes tolérées : −1). Clé d'association avec l'image :
+     * l'horodatage LOGIQUE de la requête [logicalTs] (celui des images), l'horodatage physique
+     * étant gardé à côté ; si l'image est déjà arrivée, l'écart physique − image est mesuré.
+     */
+    private fun record(s: Int, r: CaptureResult, frameNumber: Long, logicalTs: Long?): Boolean {
         val ts = r.get(CaptureResult.SENSOR_TIMESTAMP) ?: return false
         val exp = r.get(CaptureResult.SENSOR_EXPOSURE_TIME) ?: -1L
         val iso = r.get(CaptureResult.SENSOR_SENSITIVITY) ?: -1
         val skew = r.get(CaptureResult.SENSOR_ROLLING_SHUTTER_SKEW) ?: -1L
-        rings[s].put(ts, exp, iso, skew, frameNumber)
-        if (imageTimestamps[s].contains(ts)) counters.metaLate.incrementAndGet(s)
+        val key = logicalTs ?: ts
+        rings[s].put(key, ts, exp, iso, skew, frameNumber)
+        val imageTs = when {
+            imageTimestamps[s].contains(key) -> key
+            imageTimestamps[s].contains(ts) -> ts
+            else -> null
+        }
+        if (imageTs != null) {
+            counters.metaLate.incrementAndGet(s)
+            val gap = ts - imageTs
+            counters.imageGapSumNs.addAndGet(s, gap)
+            counters.imageGapN.incrementAndGet(s)
+            counters.imageGapLastNs.set(s, gap)
+        }
         counters.lastExposureNs.set(s, exp)
         counters.lastIso.set(s, iso.toLong())
         counters.lastSkewNs.set(s, skew)
@@ -473,8 +490,13 @@ class MultiCameraSource(
                     continue
                 }
                 val m = scratch[s]
-                val exact = rings[s].find(ts, m)
+                // Jamais d'attente : résultat de CETTE capture s'il est là, sinon celui de la capture
+                // précédente du même capteur (compté à part), sinon −1.
+                val kind = rings[s].resolve(ts, m)
+                val exact = kind == MetaRing.EXACT
+                val known = kind != MetaRing.NONE
                 if (exact) counters.metaExact.incrementAndGet(s) else counters.metaMissing.incrementAndGet(s)
+                if (kind == MetaRing.PREVIOUS) counters.metaPrevious.incrementAndGet(s)
                 if (cropCountdown[s]-- <= 0) {
                     cropCountdown[s] = CROP_EVERY
                     val c = img.cropRect
@@ -483,7 +505,7 @@ class MultiCameraSource(
                 val p = img.planes[0]
                 val rc = sink.onFrame(
                     s, p.buffer, img.width, img.height, p.rowStride, p.pixelStride, ts,
-                    if (exact) m[0] else -1L, if (exact) m[1].toInt() else -1, if (exact) m[2] else -1L,
+                    if (known) m[0] else -1L, if (known) m[1].toInt() else -1, if (known) m[2] else -1L,
                     if (exact) m[3] else -1L, gen,
                 )
                 val ok = rc == SensorFrameSink.ACCEPTED

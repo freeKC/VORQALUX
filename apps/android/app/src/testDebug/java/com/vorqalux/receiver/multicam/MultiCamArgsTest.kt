@@ -40,6 +40,7 @@ class MultiCamArgsTest {
                 "vq_tailles" to "1920x1440,960x720,960×720",
                 "vq_formats" to "yuv,prive,yuv",
                 "vq_uc" to "distincts",
+                "vq_risque_redemarrage" to true,
                 "vq_secondes" to 120,
                 "vq_fps" to "30",
                 "vq_gabarit" to "video",
@@ -90,6 +91,12 @@ class MultiCamArgsTest {
         bad("vq_tailles" to "960")
         bad("vq_formats" to "jpeg")
         bad("vq_uc" to "7")
+        // Incident du 2026-12-09 : PRIVATE et use cases imposés seulement sur demande explicite.
+        val e = assertThrows(IllegalArgumentException::class.java) { MultiCamArgsParser.parse(mapOf("vq_formats" to "prive,yuv,prive")) }
+        assertTrue(e.message!!.contains("REDÉMARRER LE TÉLÉPHONE"))
+        bad("vq_uc" to "distincts")
+        bad("vq_uc" to "1,3,5", "vq_risque_redemarrage" to false)
+        MultiCamArgsParser.parse(mapOf("vq_uc" to "distincts", "vq_risque_redemarrage" to true))
         bad("vq_secondes" to 0)
         bad("vq_secondes" to "1.5")
         bad("vq_seuil_ms" to 100)
