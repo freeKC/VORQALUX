@@ -58,6 +58,22 @@ pub struct PipelineCounters {
     pub states_never_seen: u64,
     /// États perdus par le temps réel : abandons (4) + jamais vus.
     pub states_lost: u64,
+    /// Dont compteurs sautés pendant une absence de bandeau LISIBLE (au moins 3 images
+    /// finalisées consécutives sans bandeau lisible entre deux images à bandeau, aucune image
+    /// retenue par la veille entre elles) : écran hors du champ, ou bandeau illisible (flou de
+    /// bougé…).
+    pub states_never_seen_no_banner: u64,
+    /// Dont compteurs sautés pendant une veille : au moins une image retenue par la veille
+    /// entre deux images à bandeau (le bandeau était peut-être visible, ces images n'ont pas été
+    /// regardées).
+    pub states_never_seen_standby: u64,
+    /// Dont jamais vus entre deux états vus, sans absence ni veille (pertes du temps réel ou de
+    /// l'image). Somme des trois = `states_never_seen`.
+    pub states_never_seen_between: u64,
+    /// Session mêlée : états sautés par la politique de saut par type (une fois par image).
+    pub type_skipped: u64,
+    /// Session mêlée : états écartés par le filtre de types (une fois par image).
+    pub type_excluded: u64,
     /// Un fil du pipeline a paniqué.
     pub worker_panicked: bool,
     /// Durée depuis le démarrage du pipeline (s).
@@ -164,6 +180,11 @@ impl PipelineReading {
                 forced_closes: s.forced_closes,
                 states_never_seen: s.states_never_seen,
                 states_lost: s.states_lost(),
+                states_never_seen_no_banner: s.states_never_seen_no_banner,
+                states_never_seen_standby: s.states_never_seen_standby,
+                states_never_seen_between: s.states_never_seen_between,
+                type_skipped: s.type_skipped,
+                type_excluded: s.type_excluded,
                 worker_panicked: s.worker_panicked,
                 wall_s: s.wall_s,
             },
@@ -200,6 +221,10 @@ pub struct StageLatencies {
     pub front: LatencySummary,
     /// Attentes d'ordre entre fils de front.
     pub front_order_wait: LatencySummary,
+    /// Attente du verrou du front à l'entrée de l'analyse (hors `front`).
+    pub front_lock_wait: LatencySummary,
+    /// Finalisation et assemblage d'une image (hors `front`).
+    pub finalize: LatencySummary,
     /// Analyse (marqueurs, bandeaux, règles) sous le verrou du front.
     pub analysis: LatencySummary,
     /// Démodulation (recalage, échantillonnage, égalisation).
@@ -276,6 +301,9 @@ pub struct FramesInfo {
     pub refused_closed: u64,
     /// Refusées : source inconnue (jamais déclarée) ou arrêtée (multi-sources).
     pub refused_unknown_source: u64,
+    /// Ignorées sans copie : source en veille (`standby_after_frames` images traitées sans
+    /// bandeau).
+    pub skipped_standby: u64,
     /// Erreurs internes rattrapées.
     pub internal_errors: u64,
     /// Images perdues déclarées par l'appelant ou déduites des numéros d'image.
@@ -396,6 +424,12 @@ pub struct ThroughputInfo {
     pub seconds_useful_to_complete: Option<f64>,
     /// Débit UTILE de fichier (Kio/s, horloge capteur) : taille ÷ secondes ci-dessus.
     pub useful_kio_s_sensor: Option<f64>,
+    /// UNION des sources : secondes calendaires de session (horloge de l'ingestion), depuis le
+    /// rattachement de la session active, où AU MOINS UNE source a ingéré une image avec
+    /// bandeau. Une seconde vue par une seule source compte entière : ce n'est PAS un temps de
+    /// visée comparable d'une configuration à l'autre (plus de sources, plus de secondes) ;
+    /// aucun débit n'en est tiré. Temps visé par source : `sources[].aimed_s`.
+    pub aimed_s_union: Option<u64>,
 }
 
 /// Fichier final.
@@ -617,6 +651,103 @@ pub struct ConfigView {
     pub fusion_symbol_window: usize,
     /// Multi-sources : fenêtre de la table des états récents du collecteur.
     pub fusion_state_window: usize,
+    /// Veille des sources sans bandeau : images traitées consécutives sans bandeau avant la
+    /// veille (0 = jamais).
+    pub standby_after_frames: u64,
+    /// Veille : une image analysée sur N.
+    pub standby_every: u32,
+    /// Sources exemptes de veille d'après la configuration (une déclaration peut changer la
+    /// sienne : voir `sources[].standby.exempt`).
+    pub standby_exempt: Vec<u32>,
+    /// Veille aussi avec une seule source.
+    pub standby_single_source: bool,
+}
+
+/// Veille d'une source sans bandeau.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct StandbyInfo {
+    /// Veille possible pour cette session (plusieurs sources en marche, ou option).
+    pub enabled: bool,
+    /// Source exempte de veille (déclarée, ou implicitement : aucune source en marche
+    /// exempte, et c'est la première déclarée de celles en marche).
+    pub exempt: bool,
+    /// Exemption implicite.
+    pub exempt_implicit: bool,
+    /// En veille maintenant.
+    pub active: bool,
+    /// Entrées en veille.
+    pub entries: u64,
+    /// Images ignorées sans copie pendant la veille.
+    pub frames_skipped: u64,
+    /// Temps passé en veille (ms, veille en cours comprise).
+    pub standby_ms: u64,
+    /// Images TRAITÉES consécutives sans bandeau en ce moment (la veille commence à
+    /// `standby_after_frames`).
+    pub frames_without_banner: u64,
+    /// Réveils : sorties de veille parce qu'une image analysée portait de nouveau un bandeau.
+    pub wakeups: u64,
+    /// Coût des réveils : images ignorées après l'image analysée qui a vu revenir le bandeau,
+    /// jusqu'à la sortie de veille (cumul) ; le bandeau a pu revenir plus tôt, sur une image
+    /// ignorée, ce coût-là n'est pas mesurable.
+    pub wake_frames_skipped: u64,
+    /// Plus grand coût d'un réveil.
+    pub wake_frames_skipped_max: u64,
+    /// Âge du dernier bandeau ingéré (ms, horloge de l'ingestion ; information seulement) ;
+    /// `null` : aucun depuis le début du segment.
+    pub last_banner_age_ms: Option<u64>,
+}
+
+/// Gels d'une source, mesurés à son front : intervalles d'au moins une seconde sans image
+/// finalisée alors que du travail attendait (depuis la plus tardive de la finalisation
+/// précédente et de l'arrivée d'une image dans un pipeline vide). Une pause, une caméra arrêtée
+/// ou redémarrée, une veille, des images évincées, un retard de l'ingestion n'en sont pas.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct StallInfo {
+    /// Nombre.
+    pub count: u64,
+    /// Plus long (ms).
+    pub max_ms: u64,
+    /// Cumul (ms).
+    pub total_ms: u64,
+    /// Gel en cours (ms) s'il dure déjà depuis au moins une seconde (non compté ci-dessus).
+    pub open_ms: Option<u64>,
+}
+
+/// Retards d'une source (ms).
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct SourceLatencies {
+    /// Attente dans la file d'entrée.
+    pub input_wait: LatencySummary,
+    /// Attente du verrou du front.
+    pub front_lock_wait: LatencySummary,
+    /// Front (attentes d'ordre comprises).
+    pub front: LatencySummary,
+    /// Analyse.
+    pub analysis: LatencySummary,
+    /// Démodulation.
+    pub demod: LatencySummary,
+    /// Finalisation et assemblage.
+    pub finalize: LatencySummary,
+    /// Étalonnage d'un état.
+    pub calib: LatencySummary,
+    /// LDPC d'un état.
+    pub ldpc: LatencySummary,
+    /// Image qui clôt l'état → état rendu.
+    pub state_total: LatencySummary,
+}
+
+/// États et blocs d'un type (cellule, code) vus par une source.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct TypeCount {
+    /// Type (`c<cellule>:<code>`).
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// États décodés.
+    pub states: u64,
+    /// Blocs montrés.
+    pub blocks_shown: u64,
+    /// Blocs décodés.
+    pub blocks_decoded: u64,
 }
 
 /// Observations d'une source (métadonnées par image transmises par l'hôte : journalisées, sans
@@ -679,6 +810,19 @@ pub struct SourceView {
     pub pipeline: SourcePipeline,
     /// Retard de soumission sur le fil appelant (ms).
     pub submit_ms: LatencySummary,
+    /// Veille.
+    pub standby: StandbyInfo,
+    /// Secondes visées de CETTE source : secondes calendaires de session (horloge de
+    /// l'ingestion) où elle a ingéré au moins une image à bandeau. Sous-compté en veille (une
+    /// image sur `standby_every` regardée), surcompté pour une visée intermittente (une image
+    /// suffit pour la seconde entière).
+    pub aimed_s: u64,
+    /// Gels du pipeline de cette source.
+    pub stalls: StallInfo,
+    /// Retards de cette source.
+    pub latency_ms: SourceLatencies,
+    /// États et blocs par type (16 types au plus).
+    pub types: Vec<TypeCount>,
 }
 
 /// Instantané (`nativeFastSnapshotJson`).

@@ -70,6 +70,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use vq_fast::ff1::realtime::FrontWatch;
 use vq_fast::ff1::{Ff1Realtime, FramePlane, RealtimeEvent, RealtimeStats, Submit};
 use vq_rx::ff1::Ff1Ingest;
 use vq_rx::multi::{MultiCollector, ObservationMeta, SourceId, SourceInfo};
@@ -97,6 +98,8 @@ pub mod fast_codes {
     pub const E_QUEUE_FULL: i32 = -9;
     /// Source inconnue (jamais déclarée) ou arrêtée (`nativeFastSubmitFrameSource`).
     pub const E_UNKNOWN_SOURCE: i32 = -10;
+    /// Image ignorée sans copie : source en veille (aucun bandeau récent). Pas une erreur.
+    pub const SKIPPED_STANDBY: i32 = 1;
 }
 
 /// Attente maximale du fil d'ingestion entre deux tours (ms).
@@ -160,6 +163,11 @@ fn merge_stats(base: &RealtimeStats, cur: Option<&RealtimeStats>) -> RealtimeSta
         m.abandoned_before_ldpc += s.abandoned_before_ldpc;
         m.ldpc_capped_states += s.ldpc_capped_states;
         m.forced_closes += s.forced_closes;
+        m.states_never_seen_no_banner += s.states_never_seen_no_banner;
+        m.states_never_seen_standby += s.states_never_seen_standby;
+        m.states_never_seen_between += s.states_never_seen_between;
+        m.type_skipped += s.type_skipped;
+        m.type_excluded += s.type_excluded;
         for (q, x) in [
             (&mut m.input_queue, &s.input_queue),
             (&mut m.calib_queue, &s.calib_queue),
@@ -267,6 +275,8 @@ pub enum FastSubmit {
     Closed,
     /// Source inconnue (jamais déclarée) ou arrêtée.
     UnknownSource,
+    /// Ignorée sans copie : source en veille.
+    SkippedStandby,
     /// Panique rattrapée.
     Internal,
 }
@@ -282,6 +292,7 @@ impl FastSubmit {
             FastSubmit::Paused => codes::E_PAUSED,
             FastSubmit::Closed => codes::E_CLOSED,
             FastSubmit::UnknownSource => fast_codes::E_UNKNOWN_SOURCE,
+            FastSubmit::SkippedStandby => fast_codes::SKIPPED_STANDBY,
             FastSubmit::Internal => codes::E_INTERNAL,
         }
     }
@@ -305,7 +316,25 @@ pub(crate) struct SubmitSide {
     pub ts_frames: u64,
     /// Génération de la session de capture des dernières images (`None` : inconnue).
     generation: Option<u64>,
+    /// Veille : début de la veille en cours, entrées, durée cumulée (ms), rang dans la veille.
+    pub standby_since: Option<u64>,
+    pub standby_entries: u64,
+    pub standby_ms: u64,
+    standby_rank: u64,
+    /// Veille en cours : images analysées (rang, images ignorées juste après elle), les
+    /// [`STANDBY_PASSED_KEPT`] dernières ; images ignorées depuis son début.
+    standby_passed: VecDeque<(u64, u64)>,
+    standby_skipped_cur: u64,
+    /// Réveils (sorties de veille sur retour du bandeau).
+    pub wakeups: u64,
+    /// Coût des réveils : images ignorées après l'image analysée qui a vu revenir le bandeau,
+    /// jusqu'à la sortie de veille (cumul et plus grand).
+    pub wake_frames_skipped: u64,
+    pub wake_frames_skipped_max: u64,
 }
+
+/// Images analysées d'une veille gardées pour le coût du réveil.
+const STANDBY_PASSED_KEPT: usize = 32;
 
 impl SubmitSide {
     fn new() -> SubmitSide {
@@ -320,6 +349,16 @@ impl SubmitSide {
             first_ts: None,
             ts_frames: 0,
             generation: None,
+            standby_since: None,
+            standby_entries: 0,
+            standby_ms: 0,
+            standby_rank: 0,
+            // Capacité réservée : aucune allocation sur le fil caméra ensuite.
+            standby_passed: VecDeque::with_capacity(STANDBY_PASSED_KEPT),
+            standby_skipped_cur: 0,
+            wakeups: 0,
+            wake_frames_skipped: 0,
+            wake_frames_skipped_max: 0,
         }
     }
 
@@ -465,6 +504,19 @@ pub(crate) struct SourceSlot {
     pub next_events: Mutex<VecDeque<ChanReceiver<RealtimeEvent>>>,
     /// Pipeline en marche (lu par l'instantané sans prendre le verrou du pipeline).
     pub running: AtomicBool,
+    /// Observation du front (suite d'images traitées sans bandeau, retour du bandeau, gel en
+    /// cours), gardée d'un segment au suivant, remise à zéro au redémarrage de la source.
+    pub watch: Arc<FrontWatch>,
+    /// Exempte de veille (configuration `standby_exempt`, ou déclaration).
+    pub exempt: AtomicBool,
+    /// Rang de déclaration (création ou redémarrage) : la première source déclarée en marche
+    /// est exempte de veille si aucune ne l'est.
+    pub declared_seq: AtomicU64,
+    /// Dernière image avec bandeau ingérée (ms de session ; début du segment avant la première ;
+    /// information seulement, la veille n'en dépend pas).
+    pub last_banner_ms: AtomicU64,
+    /// Une image avec bandeau a été traitée depuis le début du segment.
+    pub banner_seen: AtomicBool,
     /// Segments démarrés.
     pub segments: AtomicU64,
     /// Côté soumission.
@@ -480,15 +532,20 @@ pub(crate) struct SourceSlot {
 }
 
 impl SourceSlot {
-    fn new(index: u32, shape: PipelineShape) -> SourceSlot {
+    fn new(index: u32, shape: PipelineShape, exempt: bool, seq: u64) -> SourceSlot {
         SourceSlot {
             index,
+            watch: Arc::default(),
+            exempt: AtomicBool::new(exempt),
+            declared_seq: AtomicU64::new(seq),
             shape: Mutex::new(shape),
             pipeline: Mutex::new(None),
             base: Mutex::new(RealtimeStats::default()),
             transition: AtomicBool::new(false),
             next_events: Mutex::new(VecDeque::new()),
             running: AtomicBool::new(false),
+            last_banner_ms: AtomicU64::new(0),
+            banner_seen: AtomicBool::new(false),
             segments: AtomicU64::new(0),
             submit: Mutex::new(SubmitSide::new()),
             reading: Mutex::new(None),
@@ -522,6 +579,8 @@ pub(crate) struct Shared {
     sources: [OnceLock<SourceSlot>; MAX_FAST_SOURCES],
     /// Soumissions à une source inexistante.
     pub unknown_source_submits: AtomicU64,
+    /// Déclarations (rang suivant).
+    declare_seq: AtomicU64,
     /// Sérialise pause, reprise, finalisation, destruction, déclaration et arrêt de source.
     lifecycle: Mutex<()>,
     pub core: Mutex<Option<IngestCore>>,
@@ -558,6 +617,45 @@ impl Shared {
     /// Sources existantes, par indice croissant.
     pub fn slots(&self) -> impl Iterator<Item = &SourceSlot> {
         self.sources.iter().filter_map(OnceLock::get)
+    }
+
+    /// Veille possible : seuil non nul, et plusieurs sources en marche (ou option).
+    pub fn standby_enabled(&self) -> bool {
+        self.cfg.standby_frames() > 0
+            && (self.cfg.standby_single_source
+                || self
+                    .slots()
+                    .filter(|s| !s.stopped.load(Ordering::Acquire))
+                    .count()
+                    >= 2)
+    }
+
+    /// Exemption de veille de `slot` : (exempte, implicitement). Implicite : aucune source en
+    /// marche n'est exempte, et `slot` est la première déclarée de celles en marche (jamais
+    /// toutes les sources en veille) ; sauf `standby_single_source` (essais).
+    pub fn exemption(&self, slot: &SourceSlot) -> (bool, bool) {
+        if slot.exempt.load(Ordering::Acquire) {
+            return (true, false);
+        }
+        if self.cfg.standby_single_source {
+            return (false, false);
+        }
+        let mut first: Option<(u64, u32)> = None;
+        for s in self.slots().filter(|s| !s.stopped.load(Ordering::Acquire)) {
+            if s.exempt.load(Ordering::Acquire) {
+                return (false, false);
+            }
+            let q = s.declared_seq.load(Ordering::Acquire);
+            if first.is_none_or(|(f, _)| q < f) {
+                first = Some((q, s.index));
+            }
+        }
+        let implicit = first.is_some_and(|(_, i)| i == slot.index);
+        (implicit, implicit)
+    }
+
+    fn next_declaration(&self) -> u64 {
+        self.declare_seq.fetch_add(1, Ordering::AcqRel)
     }
 
     /// Fils de pipeline des sources non arrêtées, sauf `except`.
@@ -647,11 +745,15 @@ impl Shared {
     /// Démarre un segment de pipeline pour `slot` (création, reprise, redéclaration).
     fn start_segment(&self, slot: &SourceSlot) -> Result<(), FfiError> {
         let shape = *lock(&slot.shape);
-        let (rt, events, pins) = start_pipeline(&self.cfg, shape, slot.index == 0)?;
+        let (rt, events, pins) =
+            start_pipeline(&self.cfg, shape, slot.index == 0, Arc::clone(&slot.watch))?;
         if slot.index == 0 {
             *lock(&self.pins) = pins;
         }
         lock(&slot.next_events).push_back(events);
+        // Âge du dernier bandeau (information) compté depuis le début du segment.
+        slot.last_banner_ms.store(self.now_ms(), Ordering::Release);
+        slot.banner_seen.store(false, Ordering::Release);
         *lock(&slot.pipeline) = Some(rt);
         slot.running.store(true, Ordering::Release);
         slot.segments.fetch_add(1, Ordering::AcqRel);
@@ -684,6 +786,7 @@ impl FastSession {
             paused: AtomicBool::new(false),
             sources: std::array::from_fn(|_| OnceLock::new()),
             unknown_source_submits: AtomicU64::new(0),
+            declare_seq: AtomicU64::new(0),
             lifecycle: Mutex::new(()),
             core: Mutex::new(Some(core)),
             stats: Mutex::new(StatsCache::default()),
@@ -693,7 +796,12 @@ impl FastSession {
             cpu_base_ns: crate::sysprobe::process_cpu_time_ns(),
             cfg,
         });
-        let slot0 = SourceSlot::new(0, shared.cfg.shape());
+        let slot0 = SourceSlot::new(
+            0,
+            shared.cfg.shape(),
+            shared.cfg.standby_exempt_at_start(0),
+            shared.next_declaration(),
+        );
         let _ = shared.sources[0].set(slot0);
         shared.start_segment(shared.source0())?;
         let worker = Arc::clone(&shared);
@@ -779,6 +887,10 @@ impl FastSession {
                 fr.refused_unknown_source += 1;
                 None
             }
+            FastSubmit::SkippedStandby => {
+                fr.skipped_standby += 1;
+                None
+            }
             FastSubmit::Internal => {
                 fr.internal_errors += 1;
                 Some("panique rattrapée pendant la soumission")
@@ -837,13 +949,23 @@ impl FastSession {
         if need.is_none_or(|n| f.luma.len() < n) {
             return FastSubmit::BufferTooSmall;
         }
-        let (index, dropped) = {
+        let (index, dropped, skip) = {
             let mut s = lock(&slot.submit);
             s.note_generation(generation);
-            let r = s.assign(f);
-            s.frames.camera_dropped += r.1;
-            r
+            // Numérotation tenue pour toute image (aucune perte caméra inventée ni oubliée).
+            let (index, dropped) = s.assign(f);
+            s.frames.camera_dropped += dropped;
+            let skip = self.standby_skip(slot, &mut s, index);
+            (index, dropped, skip)
         };
+        if skip {
+            // Rien n'est copié ; le pipeline compte l'image retenue (états jamais vus « pendant
+            // une veille »).
+            if let Some(rt) = lock(&slot.pipeline).as_ref() {
+                rt.note_withheld();
+            }
+            return FastSubmit::SkippedStandby;
+        }
         let plane = FramePlane {
             luma: f.luma,
             width: w,
@@ -871,6 +993,59 @@ impl FastSession {
             Ok(Submit::RefusedStopped) => FastSubmit::Closed,
             Err(_) => FastSubmit::Internal,
         }
+    }
+
+    /// Veille de la source (sous le verrou de sa soumission) : rend vrai si l'image de rang
+    /// `index` doit être ignorée. Entrée en veille : `standby_after_frames` images TRAITÉES
+    /// (finalisées par le front de la source) consécutives sans bandeau, jamais à l'horloge ; une
+    /// pause, une caméra arrêtée ou redémarrée, un retard d'ingestion n'y entrent donc pas. En
+    /// veille, une image sur `standby_every` passe (la première comprise) ; sortie dès que le
+    /// front a finalisé une image à bandeau (la suite sans bandeau repart de zéro). Source
+    /// exempte ([`Shared::exemption`]) : jamais en veille.
+    fn standby_skip(&self, slot: &SourceSlot, s: &mut SubmitSide, index: u64) -> bool {
+        let sh = &*self.shared;
+        let n = sh.cfg.standby_frames();
+        let applies = n > 0 && sh.standby_enabled() && !sh.exemption(slot).0;
+        let now = sh.now_ms();
+        if applies && slot.watch.frames_without_banner() >= n {
+            if s.standby_since.is_none() {
+                s.standby_since = Some(now);
+                s.standby_entries += 1;
+                s.standby_rank = 0;
+                s.standby_passed.clear();
+                s.standby_skipped_cur = 0;
+            }
+            let rank = s.standby_rank;
+            s.standby_rank += 1;
+            if rank % u64::from(sh.cfg.standby_every) != 0 {
+                s.standby_skipped_cur += 1;
+                if let Some(last) = s.standby_passed.back_mut() {
+                    last.1 += 1;
+                }
+                return true;
+            }
+            if s.standby_passed.len() == STANDBY_PASSED_KEPT {
+                s.standby_passed.pop_front();
+            }
+            s.standby_passed.push_back((index, 0));
+            return false;
+        }
+        if let Some(t) = s.standby_since.take() {
+            s.standby_ms += now.saturating_sub(t);
+            if applies {
+                // Sortie sur retour du bandeau : images ignorées après l'image analysée qui l'a
+                // vu revenir (toutes celles de la veille si cette image la précède).
+                let w = slot.watch.last_return().map(|(i, _)| i);
+                let cost = match s.standby_passed.iter().position(|e| Some(e.0) == w) {
+                    Some(k) => s.standby_passed.iter().skip(k).map(|e| e.1).sum(),
+                    None => s.standby_skipped_cur,
+                };
+                s.wakeups += 1;
+                s.wake_frames_skipped += cost;
+                s.wake_frames_skipped_max = s.wake_frames_skipped_max.max(cost);
+            }
+        }
+        false
     }
 
     /// Déclare la source `index` (EXPÉRIMENTAL ; JSON de [`SourceSpec`]) : description statique
@@ -922,6 +1097,12 @@ impl FastSession {
                 budget(shape)?;
                 *lock(&slot.shape) = shape;
                 lock(&slot.submit).restart_capture();
+                slot.watch.reset();
+                slot.declared_seq
+                    .store(sh.next_declaration(), Ordering::Release);
+                if let Some(e) = spec.standby_exempt {
+                    slot.exempt.store(e, Ordering::Release);
+                }
                 slot.stopped.store(false, Ordering::Release);
                 if !paused {
                     if let Err(e) = sh.start_segment(slot) {
@@ -934,7 +1115,13 @@ impl FastSession {
             None => {
                 let shape = spec.shape(sh.cfg.shape());
                 budget(shape)?;
-                let slot = SourceSlot::new(index, shape);
+                let slot = SourceSlot::new(
+                    index,
+                    shape,
+                    spec.standby_exempt
+                        .unwrap_or_else(|| sh.cfg.standby_exempt_at_start(index)),
+                    sh.next_declaration(),
+                );
                 if !paused {
                     sh.start_segment(&slot)?;
                 }
@@ -947,6 +1134,9 @@ impl FastSession {
             }
         };
         let slot = sh.slot(i).expect("source déclarée");
+        if let Some(e) = spec.standby_exempt {
+            slot.exempt.store(e, Ordering::Release);
+        }
         slot.declarations.fetch_add(1, Ordering::AcqRel);
         if spec.info.is_some() {
             *lock(&slot.info) = spec.info.clone();
@@ -1250,6 +1440,7 @@ fn start_pipeline(
     cfg: &FastConfig,
     shape: PipelineShape,
     pin: bool,
+    watch: Arc<FrontWatch>,
 ) -> Result<(Ff1Realtime, ChanReceiver<RealtimeEvent>, Vec<ThreadPin>), FfiError> {
     let mut rt_cfg = cfg.realtime();
     rt_cfg.front_threads = shape.front_threads;
@@ -1262,10 +1453,10 @@ fn start_pipeline(
     let (rt, pins) = if pin && cfg.pins_requested() {
         rt_cfg.on_thread_start = Some(pinning::hook);
         pinning::with_plan(pinning::PinPlan::of(cfg), threads, || {
-            Ff1Realtime::start(rt_cfg)
+            Ff1Realtime::start_watched(rt_cfg, watch)
         })
     } else {
-        (Ff1Realtime::start(rt_cfg), Vec::new())
+        (Ff1Realtime::start_watched(rt_cfg, watch), Vec::new())
     };
     let mut rt = rt.map_err(|e| FfiError::InvalidArgument(format!("pipeline : {e}")))?;
     let events = rt
@@ -1615,5 +1806,96 @@ mod tests {
         assert_eq!(FastSubmit::Closed.code(), codes::E_CLOSED);
         assert_eq!(FastSubmit::Internal.code(), codes::E_INTERNAL);
         assert_eq!(FastSubmit::UnknownSource.code(), -10);
+        assert_eq!(FastSubmit::SkippedStandby.code(), 1);
+    }
+
+    /// Lot 2, corrections (B2 c, I3). TEST, SIMULATION (caméra synthétique `fast-synth`) : le
+    /// fil d'ingestion est BLOQUÉ 2,5 s (verrou de l'ingestion tenu par le test) pendant qu'une
+    /// source non exempte reçoit, au rythme de la caméra, des images à bandeau. Ni veille (la
+    /// décision ne lit que le front), ni gel (mesuré au front, qui n'a pas cessé de finaliser).
+    #[test]
+    fn an_ingestion_delay_neither_puts_to_sleep_nor_counts_as_a_stall() {
+        use vorqalux_cli::capture::CaptureReader;
+        use vorqalux_cli::fastsynth::{self, FastSynthOptions};
+        let base = std::env::var_os("VQ_TEST_TMP")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| std::path::PathBuf::from("D:/dev/VORQALUX/work/ffi-tests"));
+        let base = if std::fs::create_dir_all(&base).is_ok() {
+            base
+        } else {
+            std::env::temp_dir()
+        };
+        let dir = tempfile::Builder::new()
+            .prefix("vqffi-fast-ingest-delay-")
+            .tempdir_in(base)
+            .unwrap();
+        let cap = dir.path().join("cap");
+        let mut o = FastSynthOptions::new(cap.clone());
+        o.format = vq_fast::ff1::Ff1Format {
+            width: 1280,
+            height: 800,
+            module: 8,
+            cell_px: 2,
+            code: 1,
+        };
+        o.sensor = Some((1408, 880));
+        o.size = Some(48 * 1024);
+        o.seed = 5;
+        o.gen_seed = 5 ^ 0x5EED;
+        fastsynth::run(&o, &mut std::io::sink()).unwrap();
+        let mut reader = CaptureReader::open(&cap).unwrap();
+        let (w, h) = (reader.meta.width, reader.meta.height);
+        let mut planes = Vec::new();
+        while let Some(rec) = reader.next_record().unwrap() {
+            let Ok(rec) = rec else { continue };
+            let mut buf = Vec::new();
+            reader.read_luma(&rec, &mut buf).unwrap();
+            planes.push(buf);
+        }
+        assert!(planes.len() >= 10);
+        let s = FastSession::create(
+            &dir.path().join("u"),
+            r#"{"input_queue": 4096, "degrade": false, "standby_after_frames": 5}"#,
+        )
+        .unwrap();
+        s.declare_source(1, "").unwrap();
+        let meta = ObservationMeta::default();
+        let frame = |k: usize| FastFrame {
+            luma: &planes[k % planes.len()],
+            width: w as u32,
+            height: h as u32,
+            row_stride: w as u32,
+            pixel_stride: 1,
+            timestamp_ns: None,
+            frame_number: None,
+            dropped_before: None,
+        };
+        let watch = Arc::clone(&s.shared.slot(1).unwrap().watch);
+        let held = lock(&s.shared.core);
+        let t = Instant::now();
+        let mut k = 0;
+        while t.elapsed() < Duration::from_millis(2_500) {
+            assert_eq!(s.submit_source(1, &frame(k), &meta), FastSubmit::Accepted);
+            k += 1;
+            std::thread::sleep(Duration::from_millis(33));
+        }
+        // Le front a continué pendant le blocage (images à bandeau finalisées).
+        assert!(watch.banner_frames() > 0);
+        drop(held);
+        let t = Instant::now();
+        let v = loop {
+            let v = s.snapshot().unwrap();
+            let x = &v.sources[1];
+            if x.frames.processed >= x.frames.accepted || t.elapsed() > Duration::from_secs(60) {
+                break v;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        };
+        let x = &v.sources[1];
+        assert_eq!(x.frames.processed, k as u64);
+        assert_eq!(x.frames.skipped_standby, 0);
+        assert_eq!(x.standby.entries, 0, "{:?}", x.standby);
+        assert!(!x.standby.exempt && x.standby.enabled);
+        assert_eq!(x.stalls.count, 0, "{:?}", x.stalls);
     }
 }

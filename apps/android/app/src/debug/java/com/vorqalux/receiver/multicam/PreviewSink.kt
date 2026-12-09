@@ -22,6 +22,8 @@ class PreviewSink(
     plan: CapturePlan,
     private val intervalMs: Long = 150,
     targetWidth: Int = 240,
+    /** Seule source copiée (null : toutes) : coût de l'aperçu égal d'une configuration à l'autre. */
+    only: Int? = null,
 ) : SensorFrameSink {
     private class Slot(val w: Int, val h: Int, val step: Int) {
         val cols = (w + step - 1) / step
@@ -52,10 +54,14 @@ class PreviewSink(
 
     init {
         for (sp in plan.streams) {
+            if (only != null && sp.source != only) continue
             val step = stepFor(sp.size.width, targetWidth)
             slots[sp.source] = Slot(sp.size.width, sp.size.height, step)
         }
     }
+
+    /** La source a-t-elle une vignette ? */
+    fun has(source: Int): Boolean = slots.getOrNull(source) != null
 
     override fun onFrame(
         source: Int,
@@ -65,6 +71,7 @@ class PreviewSink(
         rowStride: Int,
         pixelStride: Int,
         timestampNs: Long,
+        sensorTimestampNs: Long,
         exposureNs: Long,
         iso: Int,
         skewNs: Long,
@@ -89,7 +96,7 @@ class PreviewSink(
                 copyNs.addAndGet(System.nanoTime() - t0)
             }
         }
-        return inner.onFrame(source, yPlane, width, height, rowStride, pixelStride, timestampNs, exposureNs, iso, skewNs, captureNumber, generation)
+        return inner.onFrame(source, yPlane, width, height, rowStride, pixelStride, timestampNs, sensorTimestampNs, exposureNs, iso, skewNs, captureNumber, generation)
     }
 
     override fun onSourcesConfigured(generation: Int, sources: List<SourceDescriptor>) = inner.onSourcesConfigured(generation, sources)

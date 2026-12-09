@@ -11,9 +11,11 @@ import java.nio.ByteBuffer
  * `Java_com_vorqalux_receiver_core_NativeCore_<méthode>` : toute modification casse l'édition
  * de liens au premier appel (`UnsatisfiedLinkError`). Version de l'interface : [ABI_VERSION],
  * à comparer au champ `abi` de [nativeVersion]. ABI 2 : profil rapide FF1 (fonctions
- * `nativeFast…`). ABI 2.1 ([ABI_MINOR]) : sources multiples EXPÉRIMENTALES de la session rapide
+ * `nativeFast…`). ABI 2.1 : sources multiples EXPÉRIMENTALES de la session rapide
  * ([nativeFastSubmitFrameSource], [nativeFastDeclareSource], [nativeFastStopSource], champs
- * `sources` et `fusion` de [nativeFastSnapshotJson]) ; 33 symboles JNI au total.
+ * `sources` et `fusion` de [nativeFastSnapshotJson]) ; 33 symboles JNI au total. ABI 2.2
+ * ([ABI_MINOR]) : veille des sources sans bandeau ([FAST_SKIPPED_STANDBY]), mesures par source
+ * (temps visé, gels, retards, types), jamais vus séparés ; aucune fonction nouvelle.
  *
  * ## Règles générales
  *
@@ -54,7 +56,7 @@ object NativeCore {
      * multiples exigent `abi_minor >= 1` ; une bibliothèque plus ancienne lève
      * `UnsatisfiedLinkError` à leur premier appel.
      */
-    const val ABI_MINOR: Int = 1
+    const val ABI_MINOR: Int = 2
 
     // ------------------------------------------------------------------ codes de nativeProcessFrame
 
@@ -84,7 +86,7 @@ object NativeCore {
 
     /**
      * Version de la bibliothèque, en JSON :
-     * `{"abi":2,"abi_minor":1,"crate_name":"vq-ffi","version":"0.2.1","git_commit":null,
+     * `{"abi":2,"abi_minor":2,"crate_name":"vq-ffi","version":"0.2.1","git_commit":null,
      *   "target_arch":"aarch64","target_os":"android","build_profile":"release",
      *   "profile":"P0","packet_format":"V1","profiles":["P0","FF1"]}`.
      * Vérifier `abi == ABI_VERSION` au démarrage, et `abi_minor >= ABI_MINOR` avant d'employer
@@ -421,6 +423,15 @@ object NativeCore {
     const val E_UNKNOWN_SOURCE: Int = -10
 
     /**
+     * [nativeFastSubmitFrame] et [nativeFastSubmitFrameSource] (ABI 2.2) : image IGNORÉE sans
+     * copie, la source est en veille (`standby_after_frames` images TRAITÉES consécutives sans
+     * bandeau ; une image sur `standby_every` est encore analysée, plein régime dès qu'une image
+     * analysée porte un bandeau). Pas une erreur : fermer l'`Image` comme d'habitude ; comptée
+     * dans `frames.skipped_standby`.
+     */
+    const val FAST_SKIPPED_STANDBY: Int = 1
+
+    /**
      * Ouvre le magasin et démarre la session rapide : pipeline temps réel FF1, fil d'ingestion
      * `vq-ff1-ingest` (récepteur vq-rx, disque), fils de décodage RaptorQ/Merkle. Bloquant
      * (ouverture du magasin, création des fils) : `Dispatchers.IO`.
@@ -450,8 +461,17 @@ object NativeCore {
      *     (null : max(16, fils de la source 0) ; toute configuration valide avant l'ABI 2.1 le
      *     reste) : fils de pipeline au plus, toutes sources confondues (une source compte front +
      *     1 + LDPC) ; `fusion_symbol_window` 1024..262144 (65536, ≈ 7 Mio) et
-     *     `fusion_state_window` 64..65536 (4096) : tables bornées du collecteur commun. La source 0 est créée ici avec les réglages du
-     *     pipeline ci-dessus.
+     *     `fusion_state_window` 64..65536 (4096) : tables bornées du collecteur commun ;
+     *     veille (ABI 2.2) : `standby_after_frames` 0..100000 (60 ; 0 = jamais) : images
+     *     TRAITÉES (finalisées par le front de la source) consécutives sans bandeau avant la
+     *     veille, jamais une durée (pause, caméra muette ou redémarrée, retard d'ingestion
+     *     n'y entrent pas) ; `standby_after_ms` : 0 seulement (veille coupée, ancien nom) ;
+     *     `standby_every` 2..1000 (10) ; `standby_exempt` (liste d'indices de source, `[]`) :
+     *     sources jamais en veille (la source de visée) ; si aucune source en marche n'est
+     *     exempte, la première déclarée encore en marche l'est ; `standby_single_source` (false :
+     *     la veille n'agit qu'à partir de deux sources en marche ; une session à une source est
+     *     inchangée ; true, essais seulement : sans exemption implicite). La source 0 est créée
+     *     ici avec les réglages du pipeline ci-dessus.
      * @return handle opaque (> 0), à détruire par [nativeFastDestroy].
      */
     @JvmStatic external fun nativeFastCreate(storeDir: String, configJson: String): Long
@@ -592,7 +612,31 @@ object NativeCore {
      *   `contradictions` = symboles distincts vus avec deux charges (une fois chacun ; source_a et
      *   source_b sont impliquées, aucune n'est désignée fautive) ; `config` : `max_pipeline_threads`, `fusion_symbol_window`,
      *   `fusion_state_window`. Nouveaux événements : `source_declared`, `source_stopped`,
-     *   `source_ended`, `fusion_contradiction`.
+     *   `source_ended`, `fusion_contradiction` ;
+     * - ABI 2.2 : `frames.skipped_standby` ; `pipeline.counters` (global et par source) :
+     *   `states_never_seen_no_banner` (compteurs sautés pendant une absence de bandeau LISIBLE :
+     *   au moins 3 images sans bandeau lisible entre deux images à bandeau, aucune image retenue
+     *   par la veille entre elles ; écran hors du champ ou bandeau illisible),
+     *   `states_never_seen_standby` (au moins une image retenue par la veille entre deux images
+     *   à bandeau), `states_never_seen_between` (le reste ; somme des trois =
+     *   `states_never_seen`, inchangé), `type_skipped`, `type_excluded` ;
+     *   `pipeline.latency_ms.front_lock_wait` et `finalize` (attente du verrou du front et
+     *   finalisation, hors `front`) ; `throughput.aimed_s_union` (UNION des sources : secondes
+     *   calendaires depuis le rattachement où au moins une source a ingéré une image à
+     *   bandeau ; PAS comparable d'une configuration à l'autre, aucun débit n'en est tiré) ; par
+     *   source : `standby:{enabled, exempt, exempt_implicit, active, entries, frames_skipped,
+     *   standby_ms, frames_without_banner, wakeups, wake_frames_skipped,
+     *   wake_frames_skipped_max, last_banner_age_ms}` (coût d'un réveil : images ignorées après
+     *   l'image analysée qui a vu revenir le bandeau), `aimed_s` (secondes calendaires où CETTE
+     *   source a ingéré une image à bandeau ; sous-compté en veille), `stalls:{count, max_ms,
+     *   total_ms, open_ms}` (gel mesuré au front : au moins une seconde sans image finalisée
+     *   alors que du travail attendait ; pause, caméra muette, veille, évictions, retard
+     *   d'ingestion exclus ; `open_ms` : gel en cours), `latency_ms:{input_wait,
+     *   front_lock_wait, front, analysis, demod, finalize, calib, ldpc, state_total}`,
+     *   `types:[{type, states, blocks_shown, blocks_decoded}]` ; `fusion.sources[]` :
+     *   `symbols_exclusive`, `symbols_shared` ; `fusion` : `symbols_distinct`, `symbols_common` ;
+     *   `config` : `standby_after_frames`, `standby_every`, `standby_exempt`,
+     *   `standby_single_source`.
      */
     @JvmStatic external fun nativeFastSnapshotJson(handle: Long): String
 
@@ -675,9 +719,12 @@ object NativeCore {
      * Pendant une pause, le pipeline démarre à la reprise.
      *
      * @param sourceJson JSON, vide = défauts ; champ inconnu = `[INVALID_ARGUMENT]` :
-     *   `{"front_threads": 1..8, "ldpc_threads": 1..8, "input_queue": 1..4096, "info": {…}}`
-     *   (réglages du pipeline, défauts : ceux de [nativeFastCreate] ; une source en marche ne
-     *   change pas de réglages : `[INVALID_STATE]`, l'arrêter d'abord) ; `info`, tout facultatif
+     *   `{"front_threads": 1..8, "ldpc_threads": 1..8, "input_queue": 1..4096,
+     *   "standby_exempt": bool, "info": {…}}` (réglages du pipeline, défauts : ceux de
+     *   [nativeFastCreate] ; une source en marche ne change pas de réglages : `[INVALID_STATE]`,
+     *   l'arrêter d'abord ; `standby_exempt` : exemption de veille de cette source, modifiable
+     *   en marche, absent = inchangée, à la création : `standby_exempt` de [nativeFastCreate]) ;
+     *   `info`, tout facultatif
      *   et transporté sans logique : `label` (64 caractères, libre, JAMAIS un identifiant matériel
      *   ni un numéro de série), `generation` (session de capture), `width`, `height`,
      *   `pixel_format`, `orientation_deg` (0, 90, 180, 270), `crop` `{x, y, width, height}`,
@@ -706,7 +753,7 @@ object NativeCore {
      * @param generation génération de la session de capture (incrémentée à chaque réouverture
      *   de la caméra), négatif = inconnue ; un changement fait repartir la numérotation de la
      *   source sans perte inventée.
-     * @return [FAST_ACCEPTED], ou [E_UNKNOWN_SOURCE], [E_QUEUE_FULL], [E_INVALID_ARGUMENT],
+     * @return [FAST_ACCEPTED], [FAST_SKIPPED_STANDBY], ou [E_UNKNOWN_SOURCE], [E_QUEUE_FULL], [E_INVALID_ARGUMENT],
      *   [E_BUFFER_TOO_SMALL], [E_PAUSED], [E_CLOSED], [E_INVALID_HANDLE], [E_INTERNAL]. Jamais
      *   d'exception.
      */

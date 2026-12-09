@@ -19,7 +19,8 @@
 //!
 //! `DÉBUT:FIN` : tranche d'images `[DÉBUT, FIN)` du jeu (rang des lignes de `frames.jsonl`).
 //! `--config` : JSON de `nativeFastCreate` (défaut : `{"accept":"first","degrade":false,
-//! "input_queue":64}`). Le magasin `--store` doit être absent ou vide. Code de sortie : 0 PASS,
+//! "input_queue":64,"standby_after_frames":0}` : veille coupée ; elle se décide sur des images
+//! traitées, mais un rejeu sans cadence n'a pas le rythme d'une caméra). Le magasin `--store` doit être absent ou vide. Code de sortie : 0 PASS,
 //! 2 INCOMPLETE, 3 autre statut, 1 erreur.
 
 use std::path::PathBuf;
@@ -75,7 +76,8 @@ fn parse() -> Result<Args, String> {
     let mut a = Args {
         store: PathBuf::new(),
         sources: Vec::new(),
-        config: r#"{"accept":"first","degrade":false,"input_queue":64}"#.into(),
+        config: r#"{"accept":"first","degrade":false,"input_queue":64,"standby_after_frames":0}"#
+            .into(),
         interleaved: false,
         inflight: 8,
         out: None,

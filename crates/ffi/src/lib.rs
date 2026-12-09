@@ -42,5 +42,9 @@ pub const ABI_VERSION: u32 = 2;
 /// fonctions et nouveaux champs JSON = mineure ; retrait ou changement de sens = majeure). Kotlin
 /// exige `abi == ABI_VERSION` et `abi_minor ≥` son minimum. 1 : sources multiples EXPÉRIMENTALES
 /// de la session rapide (`nativeFastSubmitFrameSource`, `nativeFastDeclareSource`,
-/// `nativeFastStopSource`, champs `sources` et `fusion` de l'instantané).
-pub const ABI_MINOR: u32 = 1;
+/// `nativeFastStopSource`, champs `sources` et `fusion` de l'instantané). 2 : veille des sources
+/// sans bandeau (code de soumission 1 `SKIPPED_STANDBY` ; entrée après `standby_after_frames`
+/// images TRAITÉES sans bandeau, exemption `standby_exempt`), mesures par source (temps visé,
+/// gels mesurés au front, retards, types, coût des réveils), jamais vus séparés (absence de
+/// bandeau, veille, entre deux états vus).
+pub const ABI_MINOR: u32 = 2;

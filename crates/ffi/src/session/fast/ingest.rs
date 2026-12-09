@@ -35,8 +35,9 @@ use super::config::{Accept, FastConfig};
 use super::snapshot::{
     BlocksInfo, ConfigView, CoreFrames, CpuSection, DeviceInfo, DeviceState, FastEvent,
     FastSnapshot, FinalFileInfo, FingerprintInfo, ForeignManifest, FramesInfo, ManifestView,
-    ObservationInfo, PipelineInfo, ProcessInfo, ProgressInfo, SourcePipeline, SourceView,
-    StageLatencies, StatesInfo, StorageInfo, ThroughputInfo, TimeInfo, TraceInfo,
+    ObservationInfo, PipelineInfo, ProcessInfo, ProgressInfo, SourceLatencies, SourcePipeline,
+    SourceView, StageLatencies, StallInfo, StandbyInfo, StatesInfo, StorageInfo, ThroughputInfo,
+    TimeInfo, TraceInfo, TypeCount,
 };
 use super::stats::{LatencyHist, RateSample, RateWindow, WINDOW_MS};
 use super::{Shared, SourceSlot, SubmitSide};
@@ -65,7 +66,35 @@ struct SourceCounters {
     frames_with_banner: u64,
     states: StatesInfo,
     blocks: BlocksInfo,
+    /// Secondes visées et dernière seconde comptée.
+    aimed_s: u64,
+    last_aimed_s: Option<u64>,
+    /// Gels (mesurés au front : temps sans image finalisée avec du travail en attente).
+    stalls: StallInfo,
+    lat: SourceLat,
+    /// (cellule, code) → compteurs.
+    types: Vec<((u8, u8), TypeCount)>,
 }
+
+/// Retards d'une source.
+#[derive(Clone, Debug, Default)]
+struct SourceLat {
+    input_wait: LatencyHist,
+    lock_wait: LatencyHist,
+    front: LatencyHist,
+    analysis: LatencyHist,
+    demod: LatencyHist,
+    finalize: LatencyHist,
+    calib: LatencyHist,
+    ldpc: LatencyHist,
+    state_total: LatencyHist,
+}
+
+/// Types gardés par source.
+const TYPES_KEPT: usize = 16;
+/// Temps sans image finalisée par le front d'une source ALORS QUE des images attendaient, compté
+/// comme un gel (ms) ; mesuré au front (`FrameEvent::work_gap_ms`), pas à l'ingestion.
+const STALL_MS: u64 = 1_000;
 
 /// Cumul des côtés soumission des sources (images, retard de soumission, première image).
 pub(crate) struct SubmitTotals {
@@ -131,6 +160,7 @@ fn add_frames(a: &mut FramesInfo, b: &FramesInfo) {
     a.refused_paused += b.refused_paused;
     a.refused_closed += b.refused_closed;
     a.refused_unknown_source += b.refused_unknown_source;
+    a.skipped_standby += b.skipped_standby;
     a.internal_errors += b.internal_errors;
     a.camera_dropped += b.camera_dropped;
 }
@@ -142,6 +172,7 @@ struct Attach {
     verified_at_attach: u64,
     active_ms_at_attach: u64,
     t_ms: u64,
+    aimed_at_attach: u64,
 }
 
 /// Complétion (tous les chunks prouvés) de la session active.
@@ -160,6 +191,8 @@ pub(crate) struct Latencies {
     pub input_wait: LatencyHist,
     pub front: LatencyHist,
     pub order_wait: LatencyHist,
+    pub lock_wait: LatencyHist,
+    pub finalize: LatencyHist,
     pub analysis: LatencyHist,
     pub demod: LatencyHist,
     pub calib_wait: LatencyHist,
@@ -313,6 +346,9 @@ pub(crate) struct IngestCore {
     pub fusion: MultiCollector,
     /// Compteurs par source (indice local).
     per_source: Vec<SourceCounters>,
+    /// Secondes visées (toutes sources) et dernière seconde comptée.
+    aimed_s: u64,
+    last_aimed_s: Option<u64>,
     accept: Accept,
     expect_sha: Option<[u8; 32]>,
     expect_tag: Option<[u8; 8]>,
@@ -396,6 +432,8 @@ impl IngestCore {
         Ok(IngestCore {
             fusion,
             per_source: Vec::new(),
+            aimed_s: 0,
+            last_aimed_s: None,
             accept: cfg.accept,
             expect_sha: cfg.expected_sha256()?,
             expect_tag: cfg.expected_tag()?,
@@ -471,7 +509,7 @@ impl IngestCore {
     /// Traite un événement du pipeline de la source `source`.
     pub fn handle(&mut self, ev: RealtimeEvent, source: u32, now_ms: u64, sh: &Shared) {
         match ev {
-            RealtimeEvent::Frame(e) => self.on_frame(&e, source),
+            RealtimeEvent::Frame(e) => self.on_frame(&e, source, now_ms, sh),
             RealtimeEvent::State(e) => self.on_state(&e, source, now_ms, sh),
             RealtimeEvent::Abandoned(a) => match a.cause {
                 AbandonCause::BeforeCalibration => {
@@ -500,16 +538,52 @@ impl IngestCore {
         );
     }
 
-    fn on_frame(&mut self, e: &FrameEvent, source: u32) {
+    fn on_frame(&mut self, e: &FrameEvent, source: u32, now_ms: u64, sh: &Shared) {
         let f = &e.frame;
         self.frames.processed += 1;
         self.frames.locked += u64::from(f.locked);
         let banners = f.headers.iter().flatten().count();
         self.frames.with_banner += u64::from(banners > 0);
+        let sec = now_ms / 1000;
+        if banners > 0 && self.last_aimed_s != Some(sec) {
+            self.last_aimed_s = Some(sec);
+            self.aimed_s += 1;
+        }
+        let slot = sh.slot(source as usize);
+        if banners > 0 {
+            if let Some(slot) = slot {
+                slot.last_banner_ms
+                    .store(now_ms, std::sync::atomic::Ordering::Release);
+                slot.banner_seen
+                    .store(true, std::sync::atomic::Ordering::Release);
+            }
+        }
         let c = self.src(source);
+        // Gel : mesuré au front (une pause, une caméra arrêtée, une veille, une image évincée ou
+        // un retard de l'ingestion n'en sont pas).
+        if e.work_gap_ms >= STALL_MS as f64 {
+            let gap = e.work_gap_ms.round() as u64;
+            c.stalls.count += 1;
+            c.stalls.max_ms = c.stalls.max_ms.max(gap);
+            c.stalls.total_ms += gap;
+        }
         c.frames_processed += 1;
         c.frames_locked += u64::from(f.locked);
         c.frames_with_banner += u64::from(banners > 0);
+        if banners > 0 && c.last_aimed_s != Some(sec) {
+            c.last_aimed_s = Some(sec);
+            c.aimed_s += 1;
+        }
+        c.lat.input_wait.add(e.queue_wait_ms);
+        c.lat.lock_wait.add(e.lock_wait_ms);
+        c.lat.front.add(e.front_ms);
+        c.lat.analysis.add(e.analysis_ms);
+        c.lat.finalize.add(e.finalize_ms);
+        if e.demod_observations > 0 {
+            c.lat.demod.add(e.demod_ms);
+        }
+        self.lat.lock_wait.add(e.lock_wait_ms);
+        self.lat.finalize.add(e.finalize_ms);
         if let Some(ts) = e.ts {
             self.last_sensor_ts = Some(ts);
             for h in f.headers.iter().flatten() {
@@ -553,6 +627,33 @@ impl IngestCore {
             b.lost_erased += r.lost_erased as u64;
             b.rejected_header += r.rejected_header as u64;
             b.per_state = b.per_state.max(r.blocks as u64);
+            c.lat.calib.add(r.calib_ms + r.deinterleave_ms);
+            c.lat.ldpc.add(r.decode_ms);
+            if e.closed_by_frame != u64::MAX {
+                c.lat.state_total.add(e.latency_ms);
+            }
+            let fmt = st.session.format;
+            let key = (fmt.cell_px, fmt.code);
+            let i = match c.types.iter().position(|(k, _)| *k == key) {
+                Some(i) => Some(i),
+                None if c.types.len() < TYPES_KEPT => {
+                    c.types.push((
+                        key,
+                        TypeCount {
+                            kind: format!("c{}:{}", fmt.cell_px, fmt.code),
+                            ..TypeCount::default()
+                        },
+                    ));
+                    Some(c.types.len() - 1)
+                }
+                None => None,
+            };
+            if let Some(i) = i {
+                let t = &mut c.types[i].1;
+                t.states += 1;
+                t.blocks_shown += r.blocks as u64;
+                t.blocks_decoded += st.blocks.len() as u64;
+            }
         }
         self.states.decoded += 1;
         self.states.mire += u64::from(st.session.mire());
@@ -838,6 +939,7 @@ impl IngestCore {
                     verified_at_attach: verified,
                     active_ms_at_attach: self.active_ms,
                     t_ms: now_ms,
+                    aimed_at_attach: self.aimed_s,
                 });
                 self.push_event(
                     "session_attached",
@@ -1114,6 +1216,8 @@ impl IngestCore {
                 input_wait: l.input_wait.summary(),
                 front: l.front.summary(),
                 front_order_wait: l.order_wait.summary(),
+                front_lock_wait: l.lock_wait.summary(),
+                finalize: l.finalize.summary(),
                 analysis: l.analysis.summary(),
                 demod: l.demod.summary(),
                 calib_wait: l.calib_wait.summary(),
@@ -1187,6 +1291,7 @@ impl IngestCore {
             verified_bytes_per_s_avg: avg,
             seconds_useful_to_complete: secs,
             useful_kio_s_sensor: useful,
+            aimed_s_union: attach.map(|a| self.aimed_s.saturating_sub(a.aimed_at_attach)),
         };
         // Processeur, processus, appareil.
         let cpu = CpuSection {
@@ -1290,20 +1395,20 @@ impl IngestCore {
             fingerprint: self.fingerprint.as_ref().map(Fingerprints::info),
             trace,
             config: full.then(|| config_view(cfg)),
-            sources: sh.slots().map(|slot| self.source_view(slot)).collect(),
+            sources: sh
+                .slots()
+                .map(|slot| self.source_view(slot, sh, now_ms))
+                .collect(),
             fusion: self.fusion.stats(),
         }
     }
 
     /// Vue d'une source (instantané).
-    fn source_view(&self, slot: &SourceSlot) -> SourceView {
+    fn source_view(&self, slot: &SourceSlot, sh: &Shared, now: u64) -> SourceView {
         use std::sync::atomic::Ordering;
-        let c = self
-            .per_source
-            .get(slot.index as usize)
-            .cloned()
-            .unwrap_or_default();
-        let (frames, observation, submit_ms) = {
+        let empty = SourceCounters::default();
+        let c = self.per_source.get(slot.index as usize).unwrap_or(&empty);
+        let (frames, observation, submit_ms, standby) = {
             let s: std::sync::MutexGuard<'_, SubmitSide> = lock(&slot.submit);
             let fps = match (s.first_ts, s.frames.last_timestamp_ns) {
                 (Some(a), Some(b)) if b > a && s.ts_frames > 1 => {
@@ -1325,6 +1430,26 @@ impl IngestCore {
                     fps_sensor_avg: fps,
                 },
                 s.submit_ms.summary(),
+                {
+                    let (exempt, exempt_implicit) = sh.exemption(slot);
+                    StandbyInfo {
+                        enabled: sh.standby_enabled(),
+                        exempt,
+                        exempt_implicit,
+                        active: s.standby_since.is_some(),
+                        entries: s.standby_entries,
+                        frames_skipped: s.frames.skipped_standby,
+                        standby_ms: s.standby_ms
+                            + s.standby_since.map_or(0, |t| now.saturating_sub(t)),
+                        frames_without_banner: slot.watch.frames_without_banner(),
+                        wakeups: s.wakeups,
+                        wake_frames_skipped: s.wake_frames_skipped,
+                        wake_frames_skipped_max: s.wake_frames_skipped_max,
+                        last_banner_age_ms: slot.banner_seen.load(Ordering::Acquire).then(|| {
+                            now.saturating_sub(slot.last_banner_ms.load(Ordering::Acquire))
+                        }),
+                    }
+                },
             )
         };
         let reading = lock(&slot.reading).clone();
@@ -1355,8 +1480,30 @@ impl IngestCore {
             segments: slot.segments.load(Ordering::Acquire),
             frames,
             observation,
-            states: c.states,
+            states: c.states.clone(),
             blocks,
+            standby,
+            aimed_s: c.aimed_s,
+            stalls: StallInfo {
+                open_ms: slot
+                    .watch
+                    .open_gap()
+                    .map(|d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
+                    .filter(|&ms| ms >= STALL_MS),
+                ..c.stalls.clone()
+            },
+            latency_ms: SourceLatencies {
+                input_wait: c.lat.input_wait.summary(),
+                front_lock_wait: c.lat.lock_wait.summary(),
+                front: c.lat.front.summary(),
+                analysis: c.lat.analysis.summary(),
+                demod: c.lat.demod.summary(),
+                finalize: c.lat.finalize.summary(),
+                calib: c.lat.calib.summary(),
+                ldpc: c.lat.ldpc.summary(),
+                state_total: c.lat.state_total.summary(),
+            },
+            types: c.types.iter().map(|(_, t)| t.clone()).collect(),
             pipeline,
             submit_ms,
         }
@@ -1458,6 +1605,10 @@ fn config_view(c: &FastConfig) -> ConfigView {
         max_pipeline_threads: c.pipeline_budget(),
         fusion_symbol_window: c.fusion_symbol_window,
         fusion_state_window: c.fusion_state_window,
+        standby_after_frames: c.standby_frames(),
+        standby_every: c.standby_every,
+        standby_exempt: c.standby_exempt.clone(),
+        standby_single_source: c.standby_single_source,
     }
 }
 

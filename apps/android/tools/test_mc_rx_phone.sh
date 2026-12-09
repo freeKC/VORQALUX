@@ -8,8 +8,10 @@
 # Vérifie : --dry-run (intention imprimée, rien d'exécuté) ; usage (code 64) ; refus sans
 # appareil, avec deux appareils ou sans APK (code 3) ; install ; découverte ; essai avec use
 # cases ; essai avec panne injectée (redémarrage résumé) ; rapport en échec (code 4) ; campagne
-# (12 essais, 16 avec pannes ; ni « mixte » ni « trio-uc ») ; pull ; clean ; numéro de série absent de TOUTES les sorties et
-# remplacé par le libellé S24PLUS-A.
+# (12 essais, 16 avec pannes ; ni « mixte » ni « trio-uc ») ; protocole de visée, libellé,
+# horodatage, `top` trié par CPU ; comparaison en ordre alterné avec répétitions et tableau ;
+# enregistrement brut rapatrié puis effacé ; pull ; clean ; numéro de série absent de TOUTES les
+# sorties et remplacé par le libellé S24PLUS-A.
 set -uo pipefail
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 depot="$(cd "$ici/../../.." && pwd)"
@@ -122,6 +124,48 @@ yes_ "ordre inversé (trio avant s0)" "[ \$(grep -n 'essai k2-dec-trio :' '$O/cd
 check "campagne de décodage dégradée : code 6" 6 env FAKE_DEGRADE=1 bash "$S" campagne-decodage --secondes 5 --empreinte "$SHA" --adb "$FAKE" --apk "$apk" --out "$O/cd3" --id k3
 has "campagne de décodage : même durée et mêmes tailles" "--es vq_capteurs 1,2 --ei vq_secondes 5 --es vq_tailles 1920x1080 --ez vq_apercu false --ez vq_decodage true" "$O/cd/journal.txt"
 has "campagne de décodage : tableau comparatif" "kd-dec-s1s2 \\| 1920x1080 \\| 2,2 \\| termine \\| PASS \\| 41.5 \\| 1300 \\|.*\\| True$" "$O/cd/bilan_campagne.txt"
+
+# Protocole de visée, libellé, horodatage, aperçu de la source de visée, top trié par CPU.
+check "visée : options passées" 0 env FAKE_DELAI_RAPPORT=6 bash "$S" essai 1 --decodage --visee-s 3 --visee-max 5 --visee-source 1 --sans-bip --horodatage image --libelle s1-r1 --apercu-visee --secondes 2 --id v-1 --adb "$FAKE" --out "$O/v"
+has "visée : intention" "--es vq_apercu visee --es vq_libelle s1-r1 --ez vq_decodage true --ei vq_visee_s 3 --ei vq_visee_max_s 5 --ei vq_visee_source 1 --ez vq_bip false --es vq_horodatage image --es vq_id v-1" "$O/v/journal.txt"
+has "visée : bilan au temps visé, attente et pertes à part" "VISÉE : visee sur s1 \\(2.0 s de bandeau exigées, au plus 60 s\\) ; attente de visée 4.5 s ; temps visé 21.0 s ; pertes de visée 0.0 s" "$O/v/v-1/resume.txt"
+has "top : dernière itération retriée par CPU" "top \\(dernière itération, par %CPU\\) : 4321 302.0 com.vorqalux.receiver \\| 812 140.0 vendor" "$O/v/v-1/resume.txt"
+has "top : HAL caméra présent" "top \\(HAL caméra\\) : 812 140.0 vendor.hardware.camera.provider-service_64" "$O/v/v-1/resume.txt"
+yes_ "top : commande triée par CPU, liste entière" "grep -q 'PID' '$O/v/v-1/top_mi_parcours.txt' && grep -q -- '-s 2 -o PID' '$S' && ! grep -q -- '-m 20' '$S'"
+check "visée : jamais visé = échec motivé (code 4)" 4 env FAKE_VISEE=jamais bash "$S" essai 0,1,2 --decodage --secondes 5 --id v-jamais --adb "$FAKE" --out "$O/v"
+has "visée : motif jamais visé" "jamais visé : aucune visée stable" "$O/v/v-jamais/resume.txt"
+check "visée : options sans --decodage refusées" 64 bash "$S" essai 1 --visee-s 2 --id v-x --adb "$FAKE" --out "$O/u"
+check "visée : horodatage invalide refusé" 64 bash "$S" essai 1 --decodage --horodatage autre --id v-y --adb "$FAKE" --out "$O/u"
+check "libellé invalide refusé" 64 bash "$S" essai 1 --libelle 'deux mots' --id v-z --adb "$FAKE" --out "$O/u"
+
+# Comparaison : ordre alterné, répétitions, annonce, pause, tableau par configuration.
+check "comparaison" 0 bash "$S" comparaison --empreinte "$SHA" --configs s1,s0s1,trio --repetitions 2 --pause-entre 0 --secondes 5 --adb "$FAKE" --apk "$apk" --out "$O/cmp" --id kc
+yes_ "comparaison : 6 essais" "[ \$(ls '$O/cmp'/*/rapport.json | wc -l) = 6 ]"
+has "comparaison : ordre alterné annoncé" "ordre alterné : s1 s0s1 trio trio s0s1 s1" "$O/cmp/journal.txt"
+yes_ "comparaison : essais lancés dans l'ordre alterné" "[ \"\$(grep -oE 'essai kc-[a-z0-9]+-r[0-9] :' '$O/cmp/journal.txt' | tr '\\n' ' ')\" = 'essai kc-s1-r1 : essai kc-s0s1-r1 : essai kc-trio-r1 : essai kc-trio-r2 : essai kc-s0s1-r2 : essai kc-s1-r2 : ' ]"
+has "comparaison : annonce de chaque essai" "== ESSAI 4/6 : TRIO \\(répétition 2/2\\) : REPLACEZ-VOUS" "$O/cmp/journal.txt"
+has "comparaison : nom affiché, aperçu de la source de visée, essai de comparaison" "--es vq_tailles 1920x1080 --es vq_apercu visee --es vq_libelle trio-r2 --ez vq_decodage true --es vq_empreinte_attendue $SHA --ez vq_comparaison true --es vq_id kc-trio-r2" "$O/cmp/journal.txt"
+has "comparaison : réussis, fichier, premier bloc, octets à durée fixe" "^trio \\| 2 \\| 2 \\| 0 \\| 0 \\| 0 \\| 18.0 \\[18.0 – 18.0\\] \\(2\\) \\| 16.5 \\[16.5 – 16.5\\] \\(2\\) \\| 524288.0 \\[524288.0 – 524288.0\\] \\(2\\)" "$O/cmp/bilan_comparaison.txt"
+has "comparaison : rappel une séance, ordre équilibré" "RAPPEL : UNE séance, téléphone tenu À LA MAIN.*ordre équilibré \\(A B C C B A\\)" "$O/cmp/bilan_comparaison.txt"
+has "comparaison : fichier avant la visée impossible, dit" "Fichier reconstruit avant la visée stable : impossible" "$O/cmp/bilan_comparaison.txt"
+check "comparaison : nombre impair de répétitions refusé" 64 bash "$S" comparaison --empreinte "$SHA" --configs s1 --repetitions 3 --adb "$FAKE" --apk "$apk" --out "$O/cmp2"
+check "comparaison : --brut refusé" 64 bash "$S" comparaison --empreinte "$SHA" --configs s1 --brut --adb "$FAKE" --apk "$apk" --out "$O/cmp3"
+check "comparaison dégradée : code 6" 6 env FAKE_DEGRADE=1 bash "$S" comparaison --empreinte "$SHA" --configs s1,trio --repetitions 2 --pause-entre 0 --secondes 5 --adb "$FAKE" --apk "$apk" --out "$O/cmp4" --id kg
+has "comparaison dégradée : listée à part, hors moyennes" "^trio \\| 2 \\| 0 \\| 0 \\| 2 \\| 0 \\| - \\| - \\| - " "$O/cmp4/bilan_comparaison.txt"
+has "comparaison dégradée : essais nommés" "dégradé, hors moyennes : kg-trio-r1" "$O/cmp4/bilan_comparaison.txt"
+check "comparaison : configuration inconnue refusée" 64 bash "$S" comparaison --empreinte "$SHA" --configs s1,quatuor --adb "$FAKE" --apk "$apk" --out "$O/cmp0"
+check "comparaison sans empreinte refusée" 64 bash "$S" comparaison --configs s1 --adb "$FAKE" --apk "$apk" --out "$O/cmp1"
+
+# Enregistrement brut : demandé, rapatrié, vérifié, effacé.
+check "brut : essai avec enregistrement" 0 bash "$S" essai 1 --brut --brut-secondes 10 --brut-source 1 --secondes 2 --id b-1 --adb "$FAKE" --out "$O/b"
+has "brut : intention" "--ez vq_brut true --ei vq_brut_s 10 --ei vq_brut_source 1" "$O/b/journal.txt"
+has "brut : résumé" "ENREGISTREMENT BRUT : s1 4x2, 3 images écrites, 0 abandonnées" "$O/b/b-1/resume.txt"
+yes_ "brut : pas rapatrié par l'essai lui-même" "[ ! -e '$O/b/b-1/brut' ]"
+check "brut : rapatrier puis effacer" 0 bash "$S" brut b-1 --adb "$FAKE" --out "$O/b2"
+yes_ "brut : jeu complet rapatrié" "[ \$(wc -c < '$O/b2/b-1/brut/luma.raw') = 24 ] && [ -f '$O/b2/b-1/brut/meta.json' ] && [ \$(wc -l < '$O/b2/b-1/brut/frames.jsonl') = 3 ]"
+yes_ "brut : effacé du faux téléphone" "[ ! -e '$EXTF/b-1/brut' ] && [ -f '$EXTF/b-1/rapport.json' ]"
+check "brut : rien à rapatrier = échec, rien d'effacé" 1 bash "$S" brut b-1 --adb "$FAKE" --out "$O/b3"
+check "brut : options sans --brut refusées" 64 bash "$S" essai 1 --brut-secondes 5 --id b-x --adb "$FAKE" --out "$O/u"
 
 check "pull d'une sortie" 0 bash "$S" pull e-trio --adb "$FAKE" --out "$O/pull1"
 check "pull de tout (dont un rapport en échec)" 4 bash "$S" pull --adb "$FAKE" --out "$O/pull"

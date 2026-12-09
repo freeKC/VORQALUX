@@ -1,13 +1,17 @@
 package com.vorqalux.receiver.multicam
 
 import android.content.Context
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.os.Process
+import android.os.StatFs
 import android.os.SystemClock
 import android.util.Log
 import com.vorqalux.receiver.BuildConfig
 import com.vorqalux.receiver.camera.multi.Cam2
 import com.vorqalux.receiver.camera.multi.CapturePlan
+import com.vorqalux.receiver.camera.multi.CaptureWatchdog
 import com.vorqalux.receiver.camera.multi.DiscoveryReport
 import com.vorqalux.receiver.camera.multi.ImageSync
 import com.vorqalux.receiver.camera.multi.MultiCameraDiscovery
@@ -17,6 +21,7 @@ import com.vorqalux.receiver.camera.multi.PlanResult
 import com.vorqalux.receiver.camera.multi.SensorSelection
 import com.vorqalux.receiver.camera.multi.SourceEvent
 import com.vorqalux.receiver.camera.multi.StatsFrameSink
+import com.vorqalux.receiver.camera.multi.StreamFormat
 import com.vorqalux.receiver.camera.multi.SupervisorEvent
 import com.vorqalux.receiver.camera.multi.WatchPhase
 import com.vorqalux.receiver.camera.multi.WatchdogConfig
@@ -33,6 +38,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import java.io.BufferedWriter
 import java.io.File
@@ -41,6 +48,21 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentLinkedQueue
+
+/** État du protocole de visée affiché par l'activité (secondes). */
+data class AimUi(
+    val phase: AimGate.Phase,
+    val source: Int,
+    val stableS: Double,
+    val needS: Double,
+    val waitedS: Double,
+    val maxS: Double,
+    val aimedS: Double,
+    val lostS: Double,
+)
+
+/** Bascule de la session de visée à la session de mesure (horloge de l'essai, ms). */
+internal class SwitchInfo(val departMs: Long, val detachStartMs: Long, val aimClosedMs: Long, val originMs: Long, val attachedMs: Long)
 
 /** Racine des essais dans le stockage externe PROPRE de l'application (aucune permission). */
 class MultiCamDirs(context: Context) {
@@ -76,6 +98,26 @@ class MultiCamRunner(
     val framing: StateFlow<Map<Int, Framing>> = _framing
     private val framePrev = HashMap<String, Long>()
     private var previewPrev = LongArray(4)
+
+    /** Protocole de visée (essais avec décodage) : null sans protocole ou avant le début de la capture. */
+    private val _aim = MutableStateFlow<AimUi?>(null)
+    val aim: StateFlow<AimUi?> = _aim
+
+    /** Nom de la configuration (campagnes), affiché en grand avant le départ. */
+    val label: String? get() = args.label
+    private var aimSession: DecodeSession? = null
+    private var decodingSink: DecodingSink? = null
+    private var switchInfo: SwitchInfo? = null
+    private var exemptSupported = false
+    private var exemptChecked: Boolean? = null
+    private var firstBlockMs: Long? = null
+    private val bytesSeries = mutableListOf<LongArray>()
+    private var rawFirstSnap: JsonObject? = null
+    private var rawLastSnap: JsonObject? = null
+    private var visee: JsonObject? = null
+    private var raw: RawRecorder? = null
+    private var rawReport: JsonObject? = null
+    private var tone: ToneGenerator? = null
 
     private val errors = mutableListOf<String>()
     private val events = ConcurrentLinkedQueue<Pair<Long, Any>>()
@@ -150,8 +192,14 @@ class MultiCamRunner(
             errors += "${e.javaClass.simpleName} : ${e.message}"
             say("échec : ${e.message}")
         } finally {
-            // Session native jamais laissée ouverte (finalisée ou non).
+            // Session native jamais laissée ouverte (finalisée ou non) ; enregistreur brut fermé.
             if (decodeReport == null) decodeSession?.close()
+            aimSession?.discard()
+            raw?.let { r -> if (rawReport == null) rawReport = r.close(1_000) }
+            tone?.let { t ->
+                Thread.sleep(500) // fin du dernier bip
+                t.release()
+            }
             try {
                 trace?.close()
             } catch (e: IOException) {
@@ -179,24 +227,61 @@ class MultiCamRunner(
             put("plan", plan.toJson())
         })
         plan.notes.forEach { Log.i(TAG, "plan : $it") }
-        // Décodage natif (option) : session ouverte et sources déclarées AVANT la caméra.
-        val dec = args.decode?.let { d ->
-            say("ouverture de la session native de décodage")
-            DecodeSession(outDir, d, plan) { msg -> events.add(elapsedMs() to "decodage:$msg") }.also {
-                decodeSession = it
-                it.open()
+        // Source de visée et enregistrement brut : contrôlés AVANT toute session native et la caméra.
+        val aimSrc = args.decode?.let { d -> d.aimSource ?: plan.referenceSource }
+        if (aimSrc != null) require(aimSrc in plan.sources) { "vq_visee_source s$aimSrc absente du plan ${plan.sources}" }
+        val rec = args.raw?.let { r -> openRaw(plan, r, aimSrc) }
+        val decArgs = args.decode
+        val protocol = decArgs != null && decArgs.aimSeconds > 0
+        val onDecEvent: (String) -> Unit = { msg -> events.add(elapsedMs() to "decodage:$msg") }
+        // Avec le protocole : session de VISÉE jetable avant la caméra, session de MESURE neuve créée à
+        // l'origine (aucun symbole d'avance, par construction). Sans protocole : session de mesure
+        // avant la caméra (comportement antérieur).
+        var aimDec: DecodeSession? = null
+        var dec: DecodeSession? = null
+        if (decArgs != null) {
+            if (protocol) {
+                say("ouverture de la session native de visée (jetable)")
+                val a = DecodeSession(outDir, decArgs, plan, onDecEvent, DecodeSession.Role.AIM)
+                aimSession = a
+                a.open()
+                aimDec = a
+                exemptSupported = a.view()?.configHas(DecodeSession.STANDBY_FRAMES_KEY) == true
+                if (decArgs.comparison && plan.sources.size > 1 && !exemptSupported) {
+                    throw IllegalArgumentException(
+                        "comparaison refusée : la bibliothèque native ne permet pas d'exempter la source de visée de la veille " +
+                            "(${DecodeSession.STANDBY_FRAMES_KEY} absent de sa configuration : bibliothèque d'avant la correction) : le principal serait mis en veille " +
+                            "dans les seuls essais à plusieurs sources",
+                    )
+                }
+            } else {
+                say("ouverture de la session native de décodage")
+                val m = DecodeSession(outDir, decArgs, plan, onDecEvent)
+                decodeSession = m
+                m.open()
+                dec = m
             }
         }
+        val dsink = if (decArgs != null) DecodingSink(sink).also { ds -> ds.attach((aimDec ?: dec)!!.native) } else null
+        decodingSink = dsink
         val ctl = MultiCaptureController(
             context = context,
             plan = plan,
-            sink = (if (dec != null) DecodingSink(dec.native, sink) else sink).let { inner ->
-                if (args.preview) PreviewSink(inner, plan).also { preview = it } else inner
-            },
+            sink = (dsink ?: sink)
+                .let { inner -> rec?.let { RawRecordingSink(inner, it) } ?: inner }
+                .let { inner ->
+                    if (args.preview) {
+                        PreviewSink(inner, plan, only = if (args.previewAimOnly) aimSrc ?: plan.referenceSource else null).also { preview = it }
+                    } else {
+                        inner
+                    }
+                },
             watchdogConfig = WatchdogConfig(stallMs = args.stallMs),
             gate = faults.gate,
             listener = { ev -> events.add(elapsedMs() to ev) },
         )
+        // Session native active (visée, puis mesure) : pause et reprise volontaires.
+        fun activeDec(): DecodeSession? = dec ?: aimDec
         // Pannes du puits et pause volontaire : programmées sur le fil de contrôle, datées depuis la
         // MÊME origine que les pannes de source (début de l'essai, avant la découverte).
         val e0 = elapsedMs()
@@ -216,14 +301,15 @@ class MultiCamRunner(
             // pendant la pause compteraient comme perdus) ; appels BLOQUANTS sur un fil de fond.
             ctl.post(delayFromOrigin(p.startS, e0)) {
                 ctl.supervisor.pause()
-                dec?.let { d -> Thread({ d.pauseNative() }, "vq-mc-pause").start() }
+                activeDec()?.let { d -> Thread({ d.pauseNative() }, "vq-mc-pause").start() }
             }
             ctl.post(delayFromOrigin(p.startS + p.durationS, e0)) {
-                if (dec == null) {
+                val d = activeDec()
+                if (d == null) {
                     ctl.supervisor.resume()
                 } else {
                     Thread({
-                        dec.resumeNative()
+                        d.resumeNative()
                         ctl.post(0) { ctl.supervisor.resume() }
                     }, "vq-mc-reprise").start()
                 }
@@ -232,6 +318,56 @@ class MultiCamRunner(
         say("capture : ${plan.streams.size} flux, caméra ${plan.cameraId}${if (plan.native) " (natif)" else ""}")
         ctl.start()
         val ctlStartMs = elapsedMs()
+        // Protocole de visée (décodage seulement : le bandeau se lit dans l'instantané natif) ; sans
+        // décodage, l'enregistrement brut part avec la caméra.
+        val gate = decArgs?.let { d -> AimGate(d.aimSeconds * 1000L, d.aimMaxSeconds * 1000L) }
+        if (gate == null) rec?.arm()
+        val beepOn = decArgs?.beep == true
+        var aimPrev: LongArray? = null
+        var nextAim = 0L
+
+        /**
+         * Bascule à l'origine (fil de l'essai, BLOQUANT ; la caméra continue) : la session de visée
+         * est détachée, fermée et effacée ; la session de MESURE est créée (magasin neuf), ses
+         * sources déclarées, l'origine du chronomètre fixée à sa création, puis elle est attachée
+         * (la génération en cours lui est annoncée). Les images arrivées entre-temps sont refusées
+         * et comptées.
+         */
+        fun switchToMeasure() {
+            val g = gate ?: return
+            val ds = dsink ?: return
+            val a = aimDec ?: return
+            val t1 = elapsedMs()
+            if (!ds.detach()) errors += "bascule : soumissions à la session de visée encore en cours après 2 s"
+            a.discard()
+            a.errors.forEach { errors += "session de visée : $it" }
+            aimDec = null
+            aimSession = null
+            val t2 = elapsedMs()
+            val m = DecodeSession(outDir, decArgs, plan, onDecEvent, standbyExempt = if (exemptSupported) aimSrc else null)
+            decodeSession = m
+            m.open()
+            dec = m
+            val origin = (m.createdElapsedMs ?: SystemClock.elapsedRealtime()) - t0
+            g.startClock(origin)
+            // Exemption vérifiée dans l'instantané de la session de mesure (pas seulement demandée).
+            if (exemptSupported && plan.sources.size > 1) {
+                exemptChecked = m.view()?.standbyExempt(aimSrc!!)
+                if (exemptChecked != true) {
+                    val why = "source de visée s$aimSrc : exemption de veille demandée mais non confirmée par l'instantané (sources[].standby.exempt = $exemptChecked)"
+                    if (decArgs.comparison) throw IllegalStateException("comparaison interrompue : $why")
+                    errors += why
+                }
+            }
+            ds.attach(m.native)
+            val t3 = elapsedMs()
+            rec?.arm()
+            switchInfo = SwitchInfo(departMs = g.departMs ?: t1, detachStartMs = t1, aimClosedMs = t2, originMs = origin, attachedMs = t3)
+            events.add(
+                elapsedMs() to "visee:origine : session de mesure NEUVE créée à ${origin / 1000.0} s (fermeture de la visée ${t2 - t1} ms, " +
+                    "création et déclaration ${t3 - t2} ms) ; aucun symbole reçu avant l'origine",
+            )
+        }
         val tick = StatsTick(ctl, sink, plan)
         var next = 1000L
         var lastReading: DeviceReading = firstReading
@@ -239,8 +375,71 @@ class MultiCamRunner(
         try {
             while (!stopRequested && gaveUp == null) {
                 val now = elapsedMs()
-                // Durée de capture comptée depuis la première image de TOUTES les sources.
-                if (now >= captureDeadline(captureStartMs, ctlStartMs, args.seconds)) break
+                val cs = captureStartMs
+                if (gate != null && aimSrc != null && cs != null && gate.waitStartMs == null) {
+                    // Début de l'attente de visée : première image de TOUTES les sources.
+                    gate.start(cs)
+                    activeDec()?.view()?.let { v -> aimPrev = aimCounters(v, aimSrc) }
+                    publishAim(gate, aimSrc, now)
+                    if (gate.phase == AimGate.Phase.RUNNING) {
+                        // Pas de protocole (vq_visee_s 0) : origine au début de la capture.
+                        onDepart(gate, aimSrc)
+                        rec?.arm()
+                    }
+                }
+                // Durée de capture : depuis l'ORIGINE (protocole), sinon depuis la première image de
+                // TOUTES les sources ; avant l'origine, le protocole tranche (filet au-delà).
+                val origin = gate?.originMs
+                val deadline = when {
+                    gate == null -> captureDeadline(captureStartMs, ctlStartMs, args.seconds)
+                    origin != null -> origin + args.seconds * 1000L
+                    else -> captureDeadline(captureStartMs, ctlStartMs, (gate.maxWaitMs / 1000).toInt() + 2)
+                }
+                if (now >= deadline) {
+                    if (gate != null && origin == null) {
+                        // Filet : caméra jamais partie sur toutes les sources, ou instantané illisible.
+                        errors += if (captureStartMs == null) {
+                            "caméra : aucune image de TOUTES les sources en ${(deadline - ctlStartMs) / 1000} s (source muette ?) : protocole de visée jamais commencé"
+                        } else {
+                            "jamais visé : aucune visée stable constatée avant ${(deadline - ctlStartMs) / 1000} s"
+                        }
+                        stopReason = if (captureStartMs == null) "caméra muette" else "jamais visé"
+                    }
+                    break
+                }
+                if (gate != null && aimSrc != null && now >= nextAim) {
+                    val m = dec
+                    if (gate.phase == AimGate.Phase.WAITING && gate.waitStartMs != null) {
+                        nextAim = now + AimGate.WAIT_CHECK_MS
+                        val v = aimDec?.view()
+                        if (v != null) {
+                            val cur = aimCounters(v, aimSrc)
+                            val p = aimPrev ?: cur
+                            aimPrev = cur
+                            val ph = gate.observe(now, cur[0] - p[0], cur[1] - p[1])
+                            publishAim(gate, aimSrc, now)
+                            if (ph == AimGate.Phase.RUNNING) {
+                                onDepart(gate, aimSrc)
+                                switchToMeasure()
+                                aimPrev = null // compteurs de la session de mesure : repartent de zéro
+                                publishAim(gate, aimSrc, elapsedMs())
+                            }
+                            if (ph == AimGate.Phase.NEVER_AIMED) {
+                                val why = "jamais visé : aucune visée stable de ${gate.needMs / 1000.0} s sur s$aimSrc en ${gate.maxWaitMs / 1000} s"
+                                errors += why
+                                stopReason = "jamais visé"
+                                events.add(elapsedMs() to "visee:$why")
+                                say("JAMAIS VISÉ : fin de l'essai")
+                                break
+                            }
+                        }
+                    } else if (m != null && origin != null && firstBlockMs == null) {
+                        // Premier bloc accepté par la session de mesure (toutes sources), à 250 ms près.
+                        nextAim = now + AimGate.WAIT_CHECK_MS
+                        m.view()?.let { v -> if (plan.sources.any { (v.long(v.fusion(it), "blocks_accepted") ?: 0L) > 0 }) firstBlockMs = now }
+                    }
+                }
+                rec?.let { r -> rawMarks(r, dec, final = false) }
                 if (now < next) {
                     Thread.sleep(minOf(next - now, 100L))
                     drainEvents()
@@ -252,19 +451,32 @@ class MultiCamRunner(
                 uiPlan = plan
                 var js = tick.second(now, reading, lastReading)
                 preview?.let { pv -> js = JsonObject(js + ("apercu" to previewJson(pv))) }
-                if (dec == null) _framing.value = framingFromCounters(ctl, plan)
+                if (decArgs == null) _framing.value = framingFromCounters(ctl, plan)
                 lastReading = reading
                 var screen = tick.screen
                 var compact = tick.compact
-                if (dec != null) {
-                    dec.setDevice(reading)
-                    val v = dec.view()
-                    if (v != null) _framing.value = framingFrom(v, plan)
-                    if (v != null) {
-                        js = JsonObject(js + ("decodage" to dec.secondJson(v)))
+                val d = activeDec()
+                if (decArgs != null && d != null) {
+                    d.setDevice(reading)
+                    val v = d.view()
+                    if (v != null) _framing.value = framingFrom(v, plan, if (d === dec) "m" else "v")
+                    val o = gate?.originMs
+                    if (v != null && d === dec && gate != null && aimSrc != null && o != null && gate.phase == AimGate.Phase.RUNNING) {
+                        // Après l'origine : pertes de visée et gels relevés chaque seconde ; octets prouvés.
+                        val cur = aimCounters(v, aimSrc)
+                        val p = aimPrev ?: cur
+                        aimPrev = cur
+                        gate.observe(now, cur[0] - p[0], cur[1] - p[1])
+                        publishAim(gate, aimSrc, now)
+                        bytesSeries += longArrayOf(now - o, v.verifiedBytes ?: 0L)
+                        if (firstBlockMs == null && plan.sources.any { (v.long(v.fusion(it), "blocks_accepted") ?: 0L) > 0 }) firstBlockMs = now
+                    }
+                    if (gate != null) js = JsonObject(js + ("visee" to aimSecondJson(gate, now)))
+                    if (v != null && d === dec) {
+                        js = JsonObject(js + ("decodage" to d.secondJson(v)))
                         compact += " | " + decodeCompact(v, plan)
                         screen += "\n" + decodeScreen(v, plan)
-                        if (args.decode.stopOnFile && v.complete) {
+                        if (decArgs.stopOnFile && v.complete) {
                             line(js)
                             Log.i(TAG, compact)
                             say(screen)
@@ -272,6 +484,10 @@ class MultiCamRunner(
                             stopReason = "fichier reconstruit"
                             break
                         }
+                    } else if (v != null) {
+                        // Session de visée : bandeau par source seulement (aucun fichier n'y est ouvert).
+                        js = JsonObject(js + ("decodage_visee" to buildJsonObject { plan.sources.forEach { s -> put("s$s", v.sourceJson(s)["images_avec_bandeau"] ?: JsonNull) } }))
+                        compact += " | visée"
                     }
                 }
                 line(js)
@@ -282,14 +498,30 @@ class MultiCamRunner(
             say("arrêt de la capture")
             ctl.stop()
             captureEndMs = elapsedMs()
+            if (gate?.departMs != null && beepOn) beep(end = true)
         }
         drainEvents()
-        if (dec != null) {
+        rec?.let { r ->
+            say("fin de l'enregistrement brut")
+            rawMarks(r, dec, final = true)
+            rawReport = r.close().let { j ->
+                r.error?.let { e -> errors += "enregistrement brut : $e" }
+                JsonObject(j + mapOf("releve_natif_premiere" to (rawFirstSnap ?: JsonNull), "releve_natif_derniere" to (rawLastSnap ?: JsonNull)))
+            }
+        }
+        aimDec?.let { a ->
+            // Jamais visé : la session de visée est fermée et son magasin effacé ; aucune mesure.
+            a.discard()
+            aimSession = null
+        }
+        val m = dec
+        if (m != null) {
             say("finalisation du décodage")
-            decodeReport = dec.finish()
-            dec.errors.forEach { errors += it }
+            decodeReport = m.finish()
+            m.errors.forEach { errors += it }
             drainEvents()
         }
+        if (gate != null && aimSrc != null) visee = viseeJson(gate, plan, aimSrc, decodeReport, protocol)
         val last = probe.read()
         val totals = tick.totals(elapsedMs())
         verdict = PlanVerdict.of(plan.sources, ctl.watchdog.active, ctl.watchdog.fallbacks, gaveUp, configTimes.isNotEmpty(), errors.toList(),
@@ -312,6 +544,237 @@ class MultiCamRunner(
             put("note_cpu", "processus de l'application seulement ; le HAL caméra (processus fournisseur) se lit par top, relevé par le script")
         }
         return totals to dev
+    }
+
+    // ------------------------------------------------------------------ visée, enregistrement brut
+
+    /** Enregistreur brut prêt (BLOQUANT, avant la caméra) ; refus motivé si la place manque. */
+    private fun openRaw(plan: CapturePlan, r: RawArgs, aimSrc: Int?): RawRecorder {
+        val src = r.source ?: aimSrc ?: plan.referenceSource
+        val sp = requireNotNull(plan.stream(src)) { "vq_brut_source s$src absente du plan ${plan.sources}" }
+        require(sp.format == StreamFormat.YUV) { "enregistrement brut : s$src en ${sp.format.label}, plan Y lisible en YUV seulement" }
+        val planned = RawRecorder.plannedBytes(sp.size.width, sp.size.height, plan.fps, r.seconds)
+        val free = try {
+            outDir.mkdirs()
+            StatFs(outDir.absolutePath).availableBytes
+        } catch (e: Exception) {
+            null
+        }
+        RawRecorder.checkSpace(planned, free)?.let { throw IllegalArgumentException(it) }
+        val m = args.spec.manual
+        val meta = RawMeta(
+            device = "${Build.MANUFACTURER} ${Build.MODEL}",
+            cameraId = sp.physicalId ?: plan.cameraId,
+            fpsTarget = plan.fps,
+            exposureNsRequested = m?.exposureNs,
+            isoRequested = m?.iso,
+            focusMode = "gabarit ${args.spec.template.label}, mise au point non verrouillée",
+            notes = "essai multicapteur $runId, source s$src${sp.focalMm?.let { " f=$it mm" } ?: ""}, " +
+                (if (args.decode != null) "à partir du départ réel (visée stable)" else "à partir du démarrage de la caméra") + ", décodage normal en parallèle",
+        )
+        return RawRecorder(
+            File(outDir, RAW_DIR), src, sp.size.width, sp.size.height, 1_000_000_000L / plan.fps.coerceAtLeast(1), r.seconds * 1_000_000_000L, meta,
+            nativeMark = java.util.function.LongSupplier { decodingSink?.current?.submitCalls?.get(src) ?: -1L },
+        ).also {
+            raw = it
+            events.add(elapsedMs() to "brut:prêt : s$src ${sp.size.width}x${sp.size.height}, ${r.seconds} s au plus, ${planned shr 20} Mio prévus, ${free?.shr(20)} Mio libres")
+        }
+    }
+
+    /**
+     * Relevés des compteurs natifs de la source enregistrée à la PREMIÈRE et à la DERNIÈRE image
+     * écrite (lus par le fil de l'essai dès qu'il les voit, au plus 100 ms après ; le repère exact
+     * est le nombre d'appels de soumission noté par l'enregistreur sur le fil des images).
+     */
+    private fun rawMarks(r: RawRecorder, m: DecodeSession?, final: Boolean) {
+        if (m == null) return
+        if (rawFirstSnap == null && r.firstImageTs.get() >= 0) rawFirstSnap = rawSnap(r, m, r.firstNativeMark.get())
+        if (rawLastSnap == null && (r.done || final) && r.lastImageTs.get() >= 0) rawLastSnap = rawSnap(r, m, r.lastNativeMark.get())
+    }
+
+    private fun rawSnap(r: RawRecorder, m: DecodeSession, mark: Long): JsonObject {
+        val v = m.view()
+        val s = v?.source(r.source)
+        fun f(vararg p: String): JsonElement = v?.long(s, *p)?.let { JsonPrimitive(it) } ?: JsonNull
+        return buildJsonObject {
+            put("s", elapsedMs() / 1000.0)
+            put("soumissions_au_moment_de_l_image", mark)
+            put("soumissions_natif_au_releve", m.native.submitCalls.get(r.source))
+            put("images_soumises", f("frames", "submitted"))
+            put("images_traitees", f("frames", "processed"))
+            put("images_avec_bandeau", f("frames", "with_banner"))
+            put("etats_decodes", f("states", "decoded"))
+            put("blocs_decodes", f("blocks", "decoded"))
+            put("jamais_vus", f("pipeline", "counters", "states_never_seen"))
+            put("etats_fusion", v?.long(v.fusion(r.source), "states")?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("blocs_valides_fusion", v?.long(v.fusion(r.source), "blocks_accepted")?.let { JsonPrimitive(it) } ?: JsonNull)
+        }
+    }
+
+    /** Images avec bandeau et images traitées (cumuls) de la source de visée ; « accepted » si « processed » manque. */
+    private fun aimCounters(v: MultiSnapshotView, src: Int): LongArray {
+        val s = v.source(src)
+        return longArrayOf(
+            v.long(s, "frames", "with_banner") ?: 0L,
+            v.long(s, "frames", "processed") ?: v.long(s, "frames", "accepted") ?: 0L,
+        )
+    }
+
+    private fun publishAim(g: AimGate, src: Int, now: Long) {
+        _aim.value = AimUi(
+            phase = g.phase,
+            source = src,
+            stableS = g.stableMs(now) / 1000.0,
+            needS = g.needMs / 1000.0,
+            waitedS = g.waitedMs(now) / 1000.0,
+            maxS = g.maxWaitMs / 1000.0,
+            aimedS = (g.aimedMs(now) ?: 0L) / 1000.0,
+            lostS = g.lostMs / 1000.0,
+        )
+    }
+
+    /** Départ (fin de la visée stable) : bip, événement. L'origine suit (création de la session de mesure). */
+    private fun onDepart(g: AimGate, src: Int) {
+        if (args.decode?.beep == true) beep(end = false)
+        events.add(
+            elapsedMs() to "visee:départ : bandeau sur s$src depuis ${g.needMs / 1000.0} s (période stable commencée à " +
+                "${g.stableStartMs?.let { it / 1000.0 }} s) ; attente de visée ${g.waitedMs(elapsedMs()) / 1000.0} s",
+        )
+    }
+
+    /** Ligne `visee` de la seconde (trace). */
+    private fun aimSecondJson(g: AimGate, now: Long): JsonObject = buildJsonObject {
+        put("phase", g.phase.name)
+        put("stable_s", g.stableMs(now) / 1000.0)
+        put("attente_s", g.waitedMs(now) / 1000.0)
+        put("temps_vise_s", jsonNumber(g.aimedMs(now)?.let { it / 1000.0 }))
+        put("pertes_visee_s", g.lostMs / 1000.0)
+        put("gels_s", g.frozenMs / 1000.0)
+    }
+
+    private fun intervalsJson(l: List<LongArray>) =
+        buildJsonArray { l.forEach { add(buildJsonArray { add(JsonPrimitive(it[0] / 1000.0)); add(JsonPrimitive(it[1] / 1000.0)) }) } }
+
+    /**
+     * Section `visee` du rapport. Avec le protocole, la session de MESURE est créée à l'origine :
+     * aucun symbole reçu avant l'origine, par construction. Temps jusqu'au fichier = instant de
+     * reconstruction du natif depuis la création de cette session ; premier bloc accepté jusqu'au
+     * fichier ; octets prouvés relevés chaque seconde (grandeur définie pour tout essai, réussi ou
+     * non) ; débits et états par seconde rapportés au TEMPS VISÉ de la source de visée (défini par
+     * l'application, le même pour toutes les configurations ; le temps visé natif, union des sources,
+     * n'est pas employé) ; attente, pertes de visée et gels à part.
+     */
+    private fun viseeJson(g: AimGate, plan: CapturePlan, src: Int, report: JsonObject?, protocol: Boolean): JsonObject {
+        val end = captureEndMs ?: elapsedMs()
+        val fin = report?.get("final") as? JsonObject
+        val glob = fin?.get("global") as? JsonObject
+        val srcs = (fin?.get("sources") as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+        fun num(o: JsonObject?, k: String): Double? = (o?.get(k) as? JsonPrimitive)?.doubleOrNull
+        val o = g.originMs
+        val aimedMs = g.aimedMs(end)
+        val reconMs = num(glob, "reconstruction_depuis_creation_ms")
+        // Avec le protocole, origine = création de la session de mesure : time.complete_ms s'y rapporte.
+        val toFileS = if (protocol && o != null && reconMs != null) reconMs / 1000.0 else null
+        val firstBlockS = firstBlockMs?.let { b -> o?.let { (b - it) / 1000.0 } }
+        val spanS = toFileS?.takeIf { it > 0 } ?: aimedMs?.let { it / 1000.0 }
+        val bytes1 = num(glob, "octets_prouves")?.toLong()
+        fun rate(d: Double?): Double? = if (d != null && spanS != null && spanS > 0) d / spanS else null
+        val sw = switchInfo
+        val firstSubmit = decodingSink?.firstSubmitMs?.get()?.takeIf { it >= 0 }?.let { it - t0 }
+        return buildJsonObject {
+            put(
+                "protocole",
+                "départ après ${g.needMs / 1000.0} s consécutives où s$src voit le bandeau (au moins ${(g.minBannerFraction * 100).toInt()} % des images " +
+                    "traitées par le front, vérifié toutes les ${AimGate.WAIT_CHECK_MS} ms, dans une session native de VISÉE jetable) ; attente au plus " +
+                    "${g.maxWaitMs / 1000} s ; ORIGINE = création de la session de MESURE, neuve (caméra non rouverte, mêmes réglages)",
+            )
+            put("source", src)
+            put("n_s", g.needMs / 1000.0)
+            put("max_s", g.maxWaitMs / 1000)
+            put(
+                "etat",
+                when (g.phase) {
+                    AimGate.Phase.RUNNING -> if (g.needMs > 0) "visee" else "sans_protocole"
+                    AimGate.Phase.NEVER_AIMED -> "jamais_visee"
+                    AimGate.Phase.WAITING -> "non_visee_a_l_arret"
+                },
+            )
+            put("attente_visee_s", jsonNumber(g.waitStartMs?.let { g.waitedMs(end) / 1000.0 }))
+            put("periode_stable_debut_s", jsonNumber(g.stableStartMs?.let { it / 1000.0 }))
+            put("depart_s", jsonNumber(g.departMs?.let { it / 1000.0 }))
+            put("origine_s", jsonNumber(o?.let { it / 1000.0 }))
+            put("bascule", sw?.let { b ->
+                buildJsonObject {
+                    put("fermeture_visee_ms", b.aimClosedMs - b.detachStartMs)
+                    put("creation_mesure_ms", b.attachedMs - b.aimClosedMs)
+                    put("depart_a_origine_ms", b.originMs - b.departMs)
+                    put("depart_a_premiere_image_mesure_ms", jsonNumber(firstSubmit?.let { it - b.departMs }))
+                    put("origine_a_premiere_image_mesure_ms", jsonNumber(firstSubmit?.let { it - b.originMs }))
+                    put("images_refusees_pendant_bascule", buildJsonObject { plan.sources.forEach { s -> put("s$s", decodingSink?.switchRefused?.get(s) ?: 0L) } })
+                }
+            } ?: JsonNull)
+            put("symboles_recus_avant_origine", if (protocol && o != null) JsonPrimitive(0) else JsonNull)
+            put(
+                "note_symboles_avant_origine",
+                if (protocol) "0 : session de mesure neuve créée à l'origine (la session de visée, jetable, n'ouvre aucun fichier et son magasin est effacé)"
+                else "sans protocole (vq_visee_s 0) : la session décode dès l'ouverture de la caméra, origine au début de la capture",
+            )
+            put("fin_capture_s", end / 1000.0)
+            put("temps_vise_s", jsonNumber(aimedMs?.let { it / 1000.0 }))
+            put("pertes_visee_s", g.lostMs / 1000.0)
+            put("pertes_visee", intervalsJson(g.lossIntervals(end)))
+            put("gels_s", g.frozenMs / 1000.0)
+            put("gels", intervalsJson(g.freezeIntervals(end)))
+            put("verifications_apres_origine", g.checksAfter)
+            put("verifications_sans_bandeau", g.badChecksAfter)
+            put("verifications_sans_image_traitee", g.noDataChecksAfter)
+            put("temps_jusqu_au_fichier_s", jsonNumber(toFileS))
+            put("premier_bloc_s", jsonNumber(firstBlockS))
+            put("premier_bloc_jusqu_au_fichier_s", jsonNumber(if (toFileS != null && firstBlockS != null) toFileS - firstBlockS else null))
+            put("duree_debit_s", jsonNumber(spanS))
+            put("octets_prouves_fin", jsonNumber(bytes1))
+            put("octets_prouves_serie", buildJsonArray { bytesSeries.forEach { add(buildJsonArray { add(JsonPrimitive(it[0] / 1000.0)); add(JsonPrimitive(it[1])) }) } })
+            put("debit_utile_vise_o_s", jsonNumber(if (protocol && bytes1 != null) rate(bytes1.toDouble()) else null))
+            put("veille_source_de_visee", buildJsonObject {
+                put("exemptee", exemptChecked == true)
+                put("exemption_demandee", exemptSupported && plan.sources.size > 1)
+                put("veille_possible", plan.sources.size > 1)
+                put("images_ignorees_apres_origine", srcs.firstOrNull { (it["source"] as? JsonPrimitive)?.intOrNull == src }?.get("images_ignorees_veille") ?: JsonNull)
+            })
+            put("sources", buildJsonArray {
+                for (s in plan.sources) {
+                    val j = srcs.firstOrNull { (it["source"] as? JsonPrimitive)?.intOrNull == s }
+                    val st = if (protocol) num(j, "etats_vus") else null
+                    val bl = if (protocol) num(j, "blocs_valides") else null
+                    add(buildJsonObject {
+                        put("source", s)
+                        put("etats_depuis_origine", jsonNumber(st))
+                        put("etats_par_s_vise", jsonNumber(rate(st)))
+                        put("blocs_depuis_origine", jsonNumber(bl))
+                        put("blocs_par_s_vise", jsonNumber(rate(bl)))
+                    })
+                }
+            })
+            put(
+                "note",
+                "temps_jusqu_au_fichier_s : de l'origine (création de la session de mesure) à l'instant de reconstruction du natif " +
+                    "(time.complete_ms) ; premier_bloc_s à ${AimGate.WAIT_CHECK_MS} ms près ; octets_prouves_serie : [s depuis l'origine, octets], " +
+                    "relevé chaque seconde ; pertes_visee : images traitées SANS bandeau sur la source de visée ; gels : AUCUNE image traitée " +
+                    "(pipeline figé ou caméra muette), comptés à part ; débit et états par seconde sur duree_debit_s (jusqu'au fichier s'il est " +
+                    "reconstruit, sinon jusqu'à l'arrêt de la caméra ; la finalisation après l'arrêt peut prouver encore des octets) ; le temps " +
+                    "visé natif (throughput, union des sources) n'est pas employé",
+            )
+        }
+    }
+
+    /** Bip court au départ réel, double à la fin (aucune permission). */
+    private fun beep(end: Boolean) {
+        try {
+            val t = tone ?: ToneGenerator(AudioManager.STREAM_MUSIC, 90).also { tone = it }
+            t.startTone(if (end) ToneGenerator.TONE_PROP_BEEP2 else ToneGenerator.TONE_PROP_BEEP, if (end) 400 else 200)
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "bip impossible", e)
+        }
     }
 
     /** Événements de la supervision et de la source, en lignes `evt` (fil de l'essai). */
@@ -390,7 +853,12 @@ class MultiCamRunner(
             }
             is SourceEvent.DeviceProblem -> evt(s, "camera") { put("gen", ev.generation); put("quoi", ev.what); put("courante", ev.current) }
             is SourceEvent.RequestApplied -> evt(s, "requete") { put("gen", ev.generation); put("notes", buildJsonArray { ev.notes.forEach { add(JsonPrimitive(it)) } }) }
-            is String -> if (ev.startsWith("decodage:")) evt(s, "decodage") { put("quoi", ev.removePrefix("decodage:")) } else evt(s, "injection") { put("quoi", ev) }
+            is String -> when {
+                ev.startsWith("decodage:") -> evt(s, "decodage") { put("quoi", ev.removePrefix("decodage:")) }
+                ev.startsWith("visee:") -> evt(s, "visee") { put("quoi", ev.removePrefix("visee:")) }
+                ev.startsWith("brut:") -> evt(s, "brut") { put("quoi", ev.removePrefix("brut:")) }
+                else -> evt(s, "injection") { put("quoi", ev) }
+            }
             else -> null
         }
     }
@@ -480,8 +948,15 @@ class MultiCamRunner(
             put("arret", stopReason)
             put("debut_capture_s", jsonNumber(captureStartMs?.let { it / 1000.0 }))
             put("duree_capture_s", jsonNumber(captureStartMs?.let { s -> captureEndMs?.let { e -> (e - s) / 1000.0 } }))
-            put("note_duree", "duree_capture_s : de la première image de toutes les sources à l'arrêt de la caméra (vq_secondes s'y applique)")
+            put(
+                "note_duree",
+                "duree_capture_s : de la première image de toutes les sources à l'arrêt de la caméra ; vq_secondes s'applique depuis " +
+                    "l'origine de la visée stable (section visee) avec le protocole, sinon depuis la première image de toutes les sources",
+            )
             put("decodage", decodeReport ?: JsonNull)
+            put("visee", visee ?: JsonNull)
+            put("libelle", args.label)
+            put("enregistrement_brut", rawReport ?: JsonNull)
             put("gpu", "non sollicité : plan Y lu sur CPU ; un traitement GPU direct sur les textures reste à mesurer")
         }
         try {
@@ -525,13 +1000,15 @@ class MultiCamRunner(
     }
 
     /** Aide au cadrage avec décodage : états, blocs valides, images avec bandeau, par seconde (instantané natif). */
-    private fun framingFrom(v: MultiSnapshotView, plan: CapturePlan): Map<Int, Framing> = plan.sources.associateWith { s ->
+    private fun framingFrom(v: MultiSnapshotView, plan: CapturePlan, session: String): Map<Int, Framing> = plan.sources.associateWith { s ->
         Framing(
-            statesPerS = delta("e$s", v.long(v.fusion(s), "states")),
-            blocksPerS = delta("b$s", v.long(v.fusion(s), "blocks_accepted")),
-            bannerPerS = delta("w$s", v.long(v.source(s), "frames", "with_banner")),
-            framesPerS = delta("f$s", v.long(v.source(s), "frames", "accepted")),
+            statesPerS = delta("${session}e$s", v.long(v.fusion(s), "states")),
+            blocksPerS = delta("${session}b$s", v.long(v.fusion(s), "blocks_accepted")),
+            bannerPerS = delta("${session}w$s", v.long(v.source(s), "frames", "with_banner")),
+            framesPerS = delta("${session}f$s", v.long(v.source(s), "frames", "accepted")),
             decoding = true,
+            standby = v.standbyActive(s),
+            standbySkippedPerS = delta("${session}v$s", v.long(v.source(s), "frames", "skipped_standby")),
         )
     }
 
@@ -576,6 +1053,8 @@ class MultiCamRunner(
 
     companion object {
         private const val TAG = "VQ-MC"
+        private const val HISTORY = 256
+        const val RAW_DIR = "brut"
         const val TRACE_FORMAT = "vq-mc-trace-1"
         const val REPORT_FORMAT = "vq-mc-rapport-1"
 
@@ -593,7 +1072,7 @@ class MultiCamRunner(
  */
 private class StatsTick(private val ctl: MultiCaptureController, private val sink: StatsFrameSink, private val basePlan: CapturePlan) {
     private val n = ctl.counters.n
-    private val prev = Array(14) { LongArray(n) }
+    private val prev = Array(16) { LongArray(n) }
     private val activeTime = ActiveTime(n)
     private val tsRef = LongArray(64)
     private val tsOther = LongArray(64)
@@ -645,6 +1124,8 @@ private class StatsTick(private val ctl: MultiCaptureController, private val sin
                 val metaPrev = delta(11, s, c.metaPrevious.get(s))
                 val gapSum = delta(12, s, c.imageGapSumNs.get(s))
                 val gapN = delta(13, s, c.imageGapN.get(s))
+                val tsExact = delta(14, s, c.physTsExact.get(s))
+                val tsEst = delta(15, s, c.physTsEstimated.get(s))
                 val st = statuses[s]
                 val period = win.periods.firstOrNull { it.source == s }
                 val luma = sink.takeMeanLuma(s)
@@ -671,6 +1152,8 @@ private class StatsTick(private val ctl: MultiCaptureController, private val sin
                     put("meta_precedentes", metaPrev)
                     put("ecart_ts_physique_image_moy_us", jsonNumber(if (gapN > 0) gapSum / 1e3 / gapN else null))
                     put("ecart_ts_physique_image_dernier_us", jsonNumber(if (c.imageGapN.get(s) > 0) c.imageGapLastNs.get(s) / 1e3 else null))
+                    put("horodatage_physique_exact", tsExact)
+                    put("horodatage_physique_estime", tsEst)
                     put("resultat_physique_absent", pm)
                     put("tampons_perdus", bl)
                     put("erreurs_lecteur", re)
@@ -787,7 +1270,9 @@ private class StatsTick(private val ctl: MultiCaptureController, private val sin
                     "meta_tardives : résultats arrivés après leur image ; meta_precedentes : images remises avec la pose, l'ISO et le skew du " +
                     "résultat précédent du même capteur ; association image / résultat par l'horodatage LOGIQUE de la requête (celui des " +
                     "images) ; ecart_ts_physique_image : SENSOR_TIMESTAMP physique − horodatage de l'image ; ts_egal_logique : horodatage physique identique à celui du résultat " +
-                    "logique (normal pour le capteur actif de la caméra logique, suspect pour les autres)",
+                    "logique (normal pour le capteur actif de la caméra logique, suspect pour les autres) ; horodatage_physique_exact / _estime : " +
+                    "images remises avec le SENSOR_TIMESTAMP physique exact (résultat déjà là) ou estimé (horodatage de l'image + écart physique − " +
+                    "logique du résultat précédent du même capteur) ; le reste : horodatage de l'image",
             )
             put("sources", buildJsonArray {
                 for (sp in basePlan.streams) {
@@ -806,6 +1291,8 @@ private class StatsTick(private val ctl: MultiCaptureController, private val sin
                         put("meta_precedentes", c.metaPrevious.get(s))
                         put("ecart_ts_physique_image_moy_us", jsonNumber(c.imageGapN.get(s).takeIf { it > 0 }?.let { c.imageGapSumNs.get(s) / 1e3 / it }))
                         put("ts_egal_logique", c.tsEqualLogical.get(s))
+                        put("horodatage_physique_exact", c.physTsExact.get(s))
+                        put("horodatage_physique_estime", c.physTsEstimated.get(s))
                         put("resultat_physique_absent", c.physResultMissing.get(s))
                         put("tampons_perdus", c.buffersLost.get(s))
                         put("erreurs_lecteur", c.readerErrors.get(s))

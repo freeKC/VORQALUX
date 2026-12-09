@@ -39,11 +39,39 @@
 #       ≤ N (1) au plus S s (600), tracée ; tableau comparatif bilan_campagne.txt. --empreinte
 #       exigée (sinon --sans-empreinte : conformité « non vérifié »).
 #   Aperçu de visée (essais interactifs) : vignettes tirées des images déjà capturées, aucun flux
-#       en plus ; --sans-apercu le coupe ; --rotation 0|90|180|270 s'ajoute si l'image n'est pas
-#       droite ; coupé dans les campagnes (mesure non perturbée).
+#       en plus ; --sans-apercu le coupe ; --apercu-visee : vignette de la seule source de visée ;
+#       --rotation 0|90|180|270 s'ajoute si l'image n'est pas droite ; coupé dans les campagnes de
+#       capture et de décodage, réduit à la source de visée dans la comparaison.
+#   Protocole de mesure (essais avec --decodage) : une session native de VISÉE jetable lit le
+#       bandeau ; après --visee-s N (2) secondes consécutives de bandeau sur la source --visee-source
+#       K (principal par défaut), elle est fermée et effacée, et la session de MESURE est créée NEUVE :
+#       l'origine du chronomètre est sa création (aucun symbole d'avance, par construction ; caméra
+#       non rouverte). L'écran affiche « VISEZ L'ÉCRAN » et le compte à rebours ; sans visée stable
+#       en --visee-max S (60) s : échec « jamais visé » ; bip au départ et à la fin (--sans-bip) ;
+#       --visee-s 0 : pas de protocole. Bilan : temps jusqu'au fichier depuis l'origine, premier
+#       bloc jusqu'au fichier, octets prouvés chaque seconde, débits au temps visé ; attente, pertes
+#       de visée et gels à part. --libelle L : nom affiché en grand avant le départ.
+#       --horodatage physique : SENSOR_TIMESTAMP physique remis au natif (option ; défaut : horodatage
+#       de l'image ; l'écart physique − image est toujours tracé).
+#   tools/mc_rx_phone.sh comparaison --empreinte SHA256 [--configs s1,s0s1,trio] [--repetitions 2]
+#       [--pause-entre 20] [--secondes 40] [--octets-a 20] [--tailles T] [--fils F,L] [--egaliseur] …
+#       install puis, par paire de répétitions, les configurations en ordre ALTERNÉ (A B C C B A) ;
+#       nombre de répétitions PAIR (2, 4…) ; avant chaque essai : attente thermique, annonce (journal ;
+#       nom en grand sur le téléphone), pause pour se replacer ; protocole de visée ; source de visée
+#       exemptée de veille (essai refusé si la bibliothèque native ne le permet pas) ; --brut refusé.
+#       Tableau bilan_comparaison.txt : par configuration, essais, réussis, échecs, dégradés (à part),
+#       sans mesure (jamais visé, refusé) ; temps jusqu'au fichier des réussis ; octets prouvés à --octets-a s pour tous les
+#       essais visés non dégradés. Configurations : natif, s0, s1, s2, s0s1, s0s2, s1s2, trio, natif-4k.
+#   Enregistrement brut : essai … --brut [--brut-secondes N (20)] [--brut-source K] : plan Y complet
+#       d'une source (principal ou source de visée par défaut) écrit au format vqlab-capture-1 à partir
+#       du départ réel, en plus du décodage ; refusé si la place manque (réserve 2 Gio).
+#   tools/mc_rx_phone.sh brut ID : rapatrie <ID>/brut (luma.raw, frames.jsonl, meta.json), vérifie la
+#       taille de luma.raw, puis l'EFFACE du téléphone et vérifie l'effacement. Rejeu hors ligne :
+#       vorqalux fast-decode sur le dossier rapatrié.
 #   --risque-redemarrage : seule façon de lancer --formats prive ou --uc imposés (le 2026-12-09,
 #       « mixte » a fait redémarrer le téléphone et « trio-uc » a rendu un capteur muet).
-#   tools/mc_rx_phone.sh pull [ID]        rapatrie une sortie (ou toutes).
+#   `top` à mi-parcours : processus triés par CPU, liste entière (le HAL caméra y figure).
+#   tools/mc_rx_phone.sh pull [ID]        rapatrie une sortie (ou toutes), sans l'enregistrement brut.
 #   tools/mc_rx_phone.sh clean            supprime du téléphone les sorties (vq-multicam) ; vérifie.
 #
 # Options communes : --adb CHEMIN (faux adb de test), --dry-run (imprime sans exécuter), --out
@@ -100,6 +128,20 @@ ordre_inverse=0
 risque=0
 apercu=1
 rotation=""
+visee_s=""
+visee_max=""
+visee_source=""
+bip=1
+libelle=""
+horodatage=""
+brut=0
+brut_s=""
+brut_source=""
+configs="s1,s0s1,trio"
+reps=2
+octets_a=20
+comparaison=0
+pause_entre=20
 
 cmd="${1:-}"
 [ $# -gt 0 ] && shift
@@ -138,7 +180,21 @@ while [ $# -gt 0 ]; do
     --ordre-inverse) ordre_inverse=1; shift ;;
     --risque-redemarrage) risque=1; shift ;;
     --sans-apercu) apercu=0; shift ;;
+    --apercu-visee) apercu=visee; shift ;;
     --rotation) rotation="$2"; shift 2 ;;
+    --visee-s) visee_s="$2"; shift 2 ;;
+    --visee-max) visee_max="$2"; shift 2 ;;
+    --visee-source) visee_source="$2"; shift 2 ;;
+    --sans-bip) bip=0; shift ;;
+    --libelle) libelle="$2"; shift 2 ;;
+    --horodatage) horodatage="$2"; shift 2 ;;
+    --brut) brut=1; shift ;;
+    --brut-secondes) brut_s="$2"; shift 2 ;;
+    --brut-source) brut_source="$2"; shift 2 ;;
+    --configs) configs="$2"; shift 2 ;;
+    --repetitions) reps="$2"; shift 2 ;;
+    --pause-entre) pause_entre="$2"; shift 2 ;;
+    --octets-a) octets_a="$2"; shift 2 ;;
     -h|--help) sed -n '2,/^set -uo pipefail/p' "$0"; exit 0 ;;
     --*) echo "option inconnue : $1" >&2; exit 64 ;;
     *) pos+=("$1"); shift ;;
@@ -267,6 +323,19 @@ extras() {
   [ -n "$pause" ] && e="$e --es vq_pause $pause"
   [ "$risque" = 1 ] && e="$e --ez vq_risque_redemarrage true"
   [ "$apercu" = 0 ] && e="$e --ez vq_apercu false"
+  [ "$apercu" = visee ] && e="$e --es vq_apercu visee"
+  if [ -n "$libelle" ]; then
+    [[ "$libelle" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]{0,47}$ ]] || { log "--libelle : [A-Za-z0-9._+-], 48 caractères au plus" >&2; return 64; }
+    e="$e --es vq_libelle $libelle"
+  fi
+  if [ "$brut" = 1 ]; then
+    for v in "$brut_s" "$brut_source"; do [[ "$v" =~ ^[0-9]*$ ]] || { log "--brut-secondes, --brut-source : entiers" >&2; return 64; }; done
+    e="$e --ez vq_brut true"
+    [ -n "$brut_s" ] && e="$e --ei vq_brut_s $brut_s"
+    [ -n "$brut_source" ] && e="$e --ei vq_brut_source $brut_source"
+  elif [ -n "$brut_s$brut_source" ]; then
+    log "--brut-secondes, --brut-source exigent --brut" >&2; return 64
+  fi
   if [ -n "$rotation" ]; then
     [[ "$rotation" =~ ^(0|90|180|270)$ ]] || { log "--rotation : 0, 90, 180 ou 270" >&2; return 64; }
     e="$e --ei vq_rotation $rotation"
@@ -284,8 +353,18 @@ extras() {
     [ "$egaliseur" = 1 ] && e="$e --ez vq_egaliseur true"
     [ -n "$config" ] && e="$e --es vq_config '$config'"
     [ "$arret_fichier" = 0 ] && e="$e --ez vq_arret_fichier false"
-  elif [ -n "$empreinte$fils$budget$config" ] || [ "$egaliseur" = 1 ]; then
-    log "--empreinte, --fils, --budget-fils, --egaliseur, --config exigent --decodage" >&2; return 64
+    for v in "$visee_s" "$visee_max" "$visee_source"; do [[ "$v" =~ ^[0-9]*$ ]] || { log "--visee-s, --visee-max, --visee-source : entiers" >&2; return 64; }; done
+    [ -n "$visee_s" ] && e="$e --ei vq_visee_s $visee_s"
+    [ -n "$visee_max" ] && e="$e --ei vq_visee_max_s $visee_max"
+    [ -n "$visee_source" ] && e="$e --ei vq_visee_source $visee_source"
+    [ "$bip" = 0 ] && e="$e --ez vq_bip false"
+    [ "$comparaison" = 1 ] && e="$e --ez vq_comparaison true"
+    if [ -n "$horodatage" ]; then
+      [[ "$horodatage" =~ ^(physique|image)$ ]] || { log "--horodatage : physique ou image" >&2; return 64; }
+      e="$e --es vq_horodatage $horodatage"
+    fi
+  elif [ -n "$empreinte$fils$budget$config$visee_s$visee_max$visee_source$horodatage" ] || [ "$egaliseur" = 1 ] || [ "$bip" = 0 ]; then
+    log "--empreinte, --fils, --budget-fils, --egaliseur, --config, --visee-*, --sans-bip, --horodatage exigent --decodage" >&2; return 64
   fi
   printf '%s' "$e"
 }
@@ -299,8 +378,11 @@ do_essai() {
   local e
   e=$(extras "$caps") || return 64
   device || return $?
-  log "-- essai $run_id : capteurs $caps, ${secs} s${tailles:+, tailles $tailles}${formats:+, formats $formats}${uc:+, use cases $uc}${panne:+, panne $panne}${pause:+, pause $pause}"
-  launch "am start -S -W -n $ACT $e --es vq_id $run_id" "$((secs + 90))" "$secs"
+  log "-- essai $run_id : capteurs $caps, ${secs} s${tailles:+, tailles $tailles}${formats:+, formats $formats}${uc:+, use cases $uc}${panne:+, panne $panne}${pause:+, pause $pause}${libelle:+, libellé $libelle}"
+  # Avec décodage, l'attente de visée (au plus --visee-max, 60 s) précède la durée mesurée.
+  local wait=0
+  [ "$decodage" = 1 ] && wait="${visee_max:-60}"
+  launch "am start -S -W -n $ACT $e --es vq_id $run_id" "$((secs + 90 + wait))" "$((secs + wait))"
 }
 
 # Lance l'intention, attend rapport.json (relevé `top` à mi-parcours), rapatrie, résume.
@@ -330,8 +412,10 @@ launch() {
     if [ "$(Q shell "test -f $EXT/$run_id/rapport.json && echo oui")" = oui ]; then done=1; break; fi
     if [ "$topdone" = 0 ] && [ "$half" -gt 0 ] && [ $(( $(date +%s) - t0 )) -ge "$half" ]; then
       # Deux itérations à 1 s : la seconde donne un taux sur l'intervalle ; colonnes imposées
-      # (ligne de commande entière) pour ne pas perdre le nom du processus du HAL. À vérifier sur l'appareil.
-      A_to "$dir/top_mi_parcours.txt" shell top -b -n 2 -d 1 -m 20 -o PID,%CPU,CMDLINE || true
+      # (ligne de commande entière : nom du processus du HAL) ; tri par %CPU (2e colonne, -s 2) et
+      # liste ENTIÈRE (pas de -m) : le HAL caméra y figure même s'il n'est pas en tête. Le résumé
+      # retrie lui-même la dernière itération. À vérifier sur l'appareil.
+      A_to "$dir/top_mi_parcours.txt" shell top -b -n 2 -d 1 -s 2 -o PID,%CPU,CMDLINE || true
       topdone=1
     fi
     sleep 2
@@ -406,7 +490,8 @@ for s in c.get("sources") or []:
           f"abandonnées par le puits {s.get('abandonnees_puits')}, masquées (injection) {s.get('masquees_injection')}, "
           f"métadonnées exactes {s.get('meta_exactes')} / non disponibles à l'image {s.get('meta_non_dispo_image')} (dont tardives possibles ; tardives vues {s.get('meta_tardives')}), "
           f"valeurs du résultat précédent {s.get('meta_precedentes')}, écart horodatage physique − image {s.get('ecart_ts_physique_image_moy_us')} µs, "
-          f"horodatage égal au logique {s.get('ts_egal_logique')}, résultat physique absent {s.get('resultat_physique_absent')}, tampons perdus {s.get('tampons_perdus')}")
+          f"horodatage égal au logique {s.get('ts_egal_logique')}, horodatage physique exact / estimé {s.get('horodatage_physique_exact')} / {s.get('horodatage_physique_estime')}, "
+          f"résultat physique absent {s.get('resultat_physique_absent')}, tampons perdus {s.get('tampons_perdus')}")
 # Synchronisation : moyenne et dispersion des décalages par paire sur toutes les secondes.
 pairs = {}
 pairs_img = {}
@@ -457,18 +542,51 @@ if dc:
               f"(doublons soi {x.get('doublons_soi')}, autrui {x.get('doublons_autrui')}), codes {x.get('codes_soumission')}")
     if dc.get("source_native_0_arretee"):
         print("  source native 0 (créée d'office) arrêtée : s0 non choisi")
+    for x in fin.get("sources") or []:
+        if x.get("horodatage_remis_physique") is not None or x.get("jamais_vus") is not None:
+            print(f"  s{x.get('source')} : horodatage physique remis {x.get('horodatage_remis_physique')} images (écart moyen au logique {x.get('ecart_remis_image_moy_us')} µs) ; "
+                  f"jamais vus {x.get('jamais_vus')} (sans bandeau {x.get('jamais_vus_sans_bandeau')}, entre états vus {x.get('jamais_vus_entre_etats_vus')}, pendant une veille {x.get('jamais_vus_pendant_veille')}) ; "
+                  f"veille exemptée {x.get('veille_exemptee')}, réveils {x.get('reveils')} (images ignorées au réveil {x.get('images_ignorees_au_reveil')}, au plus {x.get('images_ignorees_au_reveil_max')}) ; "
+                  f"veille {x.get('images_ignorees_veille')} images ignorées ; secondes visées (natif) {x.get('secondes_visees_natif')} ; gels {x.get('gels')}")
+v = r.get("visee") or {}
+if v:
+    print(f"VISÉE : {v.get('etat')} sur s{v.get('source')} ({v.get('n_s')} s de bandeau exigées, au plus {v.get('max_s')} s) ; attente de visée {v.get('attente_visee_s')} s ; "
+          f"temps visé {v.get('temps_vise_s')} s ; pertes de visée {v.get('pertes_visee_s')} s {v.get('pertes_visee')} ; gels {v.get('gels_s')} s ; temps jusqu'au fichier (depuis l'origine) {v.get('temps_jusqu_au_fichier_s')} s ; "
+          f"premier bloc → fichier {v.get('premier_bloc_jusqu_au_fichier_s')} s ; débit utile au temps visé {v.get('debit_utile_vise_o_s')} o/s ; symboles avant l'origine {v.get('symboles_recus_avant_origine')}")
+    if v.get("bascule"):
+        print(f"  bascule visée → mesure : {v.get('bascule')}")
+    for x in v.get("sources") or []:
+        print(f"  s{x.get('source')} : {x.get('etats_par_s_vise')} états/s et {x.get('blocs_par_s_vise')} blocs/s au temps visé")
+b = r.get("enregistrement_brut") or {}
+if b:
+    print(f"ENREGISTREMENT BRUT : s{b.get('source')} {b.get('largeur')}x{b.get('hauteur')}, {b.get('images_ecrites')} images écrites, "
+          f"{b.get('images_abandonnees_enregistreur')} abandonnées par l'enregistreur, incomplet {b.get('incomplet')}, erreur {b.get('erreur')} "
+          f"(rapatrier puis effacer : tools/mc_rx_phone.sh brut {r.get('run_id')})")
 m = r.get("mesures") or {}
 if m:
     print(f"thermique {m.get('thermique_debut')} → {m.get('thermique_fin')} ; marge 10 s {m.get('marge_thermique_10s_debut')} → {m.get('marge_thermique_10s_fin')} ; "
           f"CPU de l'application {n(m.get('cpu_processus_coeurs_moyens'), '{:.2f}')} cœur")
 top = os.path.join(d, "top_mi_parcours.txt")
-hal = None
 if os.path.exists(top):
+    # Dernière itération (après la dernière ligne d'en-tête « PID »), retriée par %CPU ici même.
+    rows, hal = [], None
     for l in open(top, encoding="utf-8", errors="replace"):
-        if "camera" in l.lower() and "provider" in l.lower():
-            hal = " ".join(l.split())
-    if hal:
-        print("top (HAL, dernière itération) : " + hal)
+        f = l.split()
+        if len(f) >= 3 and f[0] == "PID":
+            rows, hal = [], None
+            continue
+        if len(f) >= 3 and f[0].isdigit():
+            try:
+                cpu = float(f[1])
+            except ValueError:
+                continue
+            rows.append((cpu, " ".join(f)))
+            if "camera" in l.lower() and "provider" in l.lower():
+                hal = " ".join(f)
+    rows.sort(key=lambda x: -x[0])
+    if rows:
+        print("top (dernière itération, par %CPU) : " + " | ".join(x[1] for x in rows[:8]))
+    print("top (HAL caméra) : " + (hal or "absent de la liste"))
 if r.get("ok"):
     sys.exit(0)
 if r.get("etat") == "degrade":
@@ -516,10 +634,11 @@ do_clean() {
 # Un essai de la campagne : réglages remis à zéro, identifiant préfixé.
 camp_run() {
   local label="$1" caps="$2"; shift 2
-  tailles=""; formats=""; uc=""; panne=""; persist=0; pause=""
+  tailles=""; formats=""; uc=""; panne=""; persist=0; pause=""; libelle=""
   while [ $# -gt 0 ]; do
     case "$1" in
       tailles=*) tailles="${1#tailles=}" ;;
+      libelle=*) libelle="${1#libelle=}" ;;
       formats=*) formats="${1#formats=}" ;;
       uc=*) uc="${1#uc=}" ;;
       panne=*) panne="${1#panne=}" ;;
@@ -531,8 +650,9 @@ camp_run() {
   run_id="${camp_prefix}-$label"
   pos=("$caps")
   # Campagnes : aperçu de visée coupé (rendu à l'écran 8 fois par seconde : coût CPU et GPU qui
-  # fausserait la comparaison) ; viser d'abord avec un essai interactif.
-  apercu=0
+  # fausserait la comparaison) ; viser d'abord avec un essai interactif. Comparaison : vignette de
+  # la seule source de visée (même coût d'une configuration à l'autre, camp_apercu=visee).
+  apercu="${camp_apercu:-0}"
   do_essai
 }
 
@@ -615,7 +735,8 @@ print("Comparaison : même durée de capture (depuis la première image de toute
 print("« utile s » = throughput.seconds_useful_to_complete du natif (temps capteur de la première vue de l'émission à la reconstruction) ;")
 print("« ouverture ms » = première image acceptée depuis la création de la session (ouverture de la caméra comprise), à part ;")
 print("« premiers arrivés » = symboles nouveaux crédités au premier arrivé (PAS une contribution marginale : comparer les essais entre eux).")
-print("essai | taille | fils | état | décodage | utile s | ouverture ms | octets prouvés | états distincts | communs | états exclusifs par source | premiers arrivés par source | thermique début→fin (marge) | attente thermique s | SHA-256 conforme")
+print("« visée » = protocole (fichier en s depuis l'origine de la visée stable / débit utile au temps visé en Kio/s / attente de visée s / pertes de visée s).")
+print("essai | taille | fils | état | décodage | utile s | ouverture ms | octets prouvés | états distincts | communs | états exclusifs par source | premiers arrivés par source | thermique début→fin (marge) | attente thermique s | visée | SHA-256 conforme")
 for i in ids:
     try:
         r = json.load(open(os.path.join(out, i, "rapport.json"), encoding="utf-8"))
@@ -638,13 +759,166 @@ for i in ids:
         att = "-"
     conf = b.get("conforme_attendu")
     conf = "non vérifié" if conf is None else conf
+    v = r.get("visee") or {}
+    rate = v.get("debit_utile_vise_o_s")
+    vis = f"{v.get('etat')} {v.get('temps_jusqu_au_fichier_s')} / {None if rate is None else round(rate / 1024, 1)} / {v.get('attente_visee_s')} / {v.get('pertes_visee_s')}" if v else "-"
     print(f"{i} | {p.get('vq_tailles')} | {p.get('vq_fils')} | {r.get('etat')} | {b.get('statut')} | {g.get('temps_utile_reconstruction_s')} | "
-          f"{g.get('ouverture_premiere_image_ms')} | {g.get('octets_prouves')} | {g.get('etats_distincts')} | {g.get('etats_communs')} | {excl} | {prem} | {th} | {att} | {conf}")
+          f"{g.get('ouverture_premiere_image_ms')} | {g.get('octets_prouves')} | {g.get('etats_distincts')} | {g.get('etats_communs')} | {excl} | {prem} | {th} | {att} | {vis} | {conf}")
 print("Réglages communs : pose 8 ms, ISO 110, gabarit vidéo, réduction de bruit, accentuation et stabilisations coupées si annoncées.")
 print("Différences restantes avec le chemin de production monocaméra (FastCamera) : pas de chauffe AE/AF/AWB suivie du verrouillage AF et AWB ;")
 print("AF continu du gabarit ; numérotation des images identique (écarts d'horodatage).")
 EOF
   log "campagne de décodage terminée : ${#runs[@]} essais de $secs s, tailles $t, code $st ; sorties dans $out"
+  return "$st"
+}
+
+# Rapatrie l'enregistrement brut d'un essai, vérifie, puis l'efface du téléphone.
+do_brut() {
+  local id="${pos[0]:-}"
+  [[ "$id" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || { log "brut : identifiant d'essai exigé (tools/mc_rx_phone.sh brut ID)"; return 64; }
+  device || return $?
+  local rem="$EXT/$id/brut" dir="$out/$id/brut"
+  mkdir -p "$out/$id"
+  if [ "$dry" = 1 ]; then
+    A pull "$rem" "$(winpath "$out/$id")"; A shell rm -rf "$rem"; return 0
+  fi
+  if [ "$(Q shell "test -f $rem/meta.json && echo oui")" != oui ]; then
+    log "brut : $rem/meta.json absent (pas d'enregistrement, ou enregistrement incomplet) : rien n'est effacé"; return 1
+  fi
+  local rsize lsize
+  rsize=$(Q shell "stat -c %s $rem/luma.raw")
+  A pull "$rem" "$(winpath "$out/$id")" >/dev/null || { log "brut : ÉCHEC du rapatriement : rien n'est effacé"; return 1; }
+  lsize=$(wc -c < "$dir/luma.raw" 2>/dev/null || echo -1)
+  if ! [[ "$rsize" =~ ^[0-9]+$ ]] || [ "$lsize" != "$rsize" ] || [ ! -f "$dir/meta.json" ] || [ ! -f "$dir/frames.jsonl" ]; then
+    log "brut : vérification en échec (luma.raw $lsize octets rapatriés pour ${rsize:-?} sur le téléphone) : rien n'est effacé"; return 1
+  fi
+  if [ -n "$SERIAL" ] && grep -qF -- "$SERIAL" "$dir/meta.json"; then masque < "$dir/meta.json" > "$dir/meta.json.tmp" && mv "$dir/meta.json.tmp" "$dir/meta.json"; fi
+  log "brut : $id rapatrié dans $dir ($lsize octets de luma.raw, $(wc -l < "$dir/frames.jsonl") images) ; rejeu : vorqalux fast-decode"
+  A shell rm -rf "$rem" || true
+  if [ "$(Q shell "test -e $rem && echo oui")" = oui ]; then log "ATTENTION : $rem subsiste sur le téléphone"; return 5; fi
+  log "brut : effacé du téléphone"
+  return 0
+}
+
+# Comparaison préparée pour la main : ordre ALTERNÉ, répétitions, annonce, pause, protocole de visée.
+do_comparaison() {
+  local st=0 rc
+  camp_prefix="${run_id:-cmp$stamp}"
+  [ "$secs_set" = 1 ] || secs=40
+  if [ -z "$empreinte" ] && [ "$sans_empreinte" = 0 ]; then
+    log "comparaison : --empreinte SHA256 exigée ; --sans-empreinte pour s'en passer"; return 64
+  fi
+  # Ordre équilibré seulement avec un nombre PAIR de répétitions (A B C C B A) : rangs moyens égaux.
+  [[ "$reps" =~ ^(2|4|6|8|10)$ ]] || { log "--repetitions : nombre PAIR de 2 à 10 (A B C C B A par paire ; un nombre impair déséquilibre l'ordre)"; return 64; }
+  [[ "$octets_a" =~ ^[1-9][0-9]*$ ]] || { log "--octets-a : entier > 0 (s)"; return 64; }
+  [ "$brut" = 1 ] && { log "comparaison : --brut refusé (l'écriture du plan Y chargerait certains essais seulement) ; faire un essai dédié hors tableau"; return 64; }
+  [[ "$pause_entre" =~ ^[0-9]+$ ]] && [ "$pause_entre" -le 600 ] || { log "--pause-entre : 0 à 600 s"; return 64; }
+  local t="${tailles:-1920x1080}" c caps tt
+  local -a cfgs order=()
+  IFS=',' read -r -a cfgs <<< "$configs"
+  [ "${#cfgs[@]}" -ge 1 ] || { log "--configs : au moins une configuration"; return 64; }
+  for c in "${cfgs[@]}"; do
+    case "$c" in natif|s0|s1|s2|s0s1|s0s2|s1s2|trio|natif-4k) ;; *) log "--configs : « $c » inconnue (natif, s0, s1, s2, s0s1, s0s2, s1s2, trio, natif-4k)"; return 64 ;; esac
+  done
+  local r k
+  for (( r=1; r<=reps; r++ )); do
+    if (( r % 2 == 1 )); then for c in "${cfgs[@]}"; do order+=("$c|$r"); done
+    else for (( k=${#cfgs[@]}-1; k>=0; k-- )); do order+=("${cfgs[$k]}|$r"); done; fi
+  done
+  decodage=1
+  comparaison=1
+  camp_apercu=visee
+  do_install; rc=$?
+  [ "$rc" = 0 ] || { log "comparaison interrompue : installation en échec (code $rc)"; return "$rc"; }
+  local n=${#order[@]} i=0 item rr ids=()
+  log "comparaison : ${#cfgs[@]} configuration(s) × $reps répétition(s) = $n essais de $secs s visées, ordre alterné : $(printf '%s ' "${order[@]%%|*}")"
+  log "   protocole : ${visee_s:-2} s de bandeau sur la source de visée avant le départ, attente au plus ${visee_max:-60} s ; pause de $pause_entre s avant chaque essai"
+  for item in "${order[@]}"; do
+    c="${item%%|*}"; rr="${item##*|}"; i=$((i + 1))
+    case "$c" in
+      natif) caps=natif; tt="$t" ;; natif-4k) caps=natif; tt=3840x2160 ;;
+      s0) caps=0; tt="$t" ;; s1) caps=1; tt="$t" ;; s2) caps=2; tt="$t" ;;
+      s0s1) caps=0,1; tt="$t" ;; s0s2) caps=0,2; tt="$t" ;; s1s2) caps=1,2; tt="$t" ;; trio) caps=0,1,2; tt="$t" ;;
+    esac
+    attente_thermique "$out/${camp_prefix}-$c-r$rr"
+    log "== ESSAI $i/$n : ${c^^} (répétition $rr/$reps) : REPLACEZ-VOUS, puis visez l'écran ; lancement dans $pause_entre s =="
+    [ "$dry" = 1 ] || sleep "$pause_entre"
+    camp_run "$c-r$rr" "$caps" "tailles=$tt" "libelle=$c-r$rr"; rc=$?
+    ids+=("${camp_prefix}-$c-r$rr")
+    [ "$rc" = 0 ] || log "   essai $c-r$rr : code $rc"
+    st=$(pire "$st" "$rc")
+  done
+  camp_apercu=0
+  comparaison=0
+  [ "$dry" = 1 ] || py - "$out" "$camp_prefix" "$octets_a" "$reps" "$secs" "${ids[@]}" <<'EOF' | tee -a "$journal" "$out/bilan_comparaison.txt"
+import json, os, statistics, sys
+out, prefix, T, reps, secs, ids = sys.argv[1], sys.argv[2], float(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), sys.argv[6:]
+def f(v, fmt="{:.1f}"):
+    return "-" if v is None else fmt.format(v)
+def bytes_at(v, t):
+    # Octets prouvés à t s de l'origine : fichier entier s'il est reconstruit avant t, sinon dernier relevé ≤ t.
+    tf = v.get("temps_jusqu_au_fichier_s")
+    if tf is not None and tf <= t and v.get("octets_prouves_fin") is not None:
+        return v.get("octets_prouves_fin")
+    pts = [p for p in (v.get("octets_prouves_serie") or []) if p[0] <= t]
+    return pts[-1][1] if pts else (0 if v.get("origine_s") is not None else None)
+print("Comparaison, protocole de visée : session de MESURE neuve créée à l'origine (aucun symbole d'avance) ; temps visé = celui de la source de visée.")
+print(f"essai | config | rép. | état | visée | décodage | fichier s | premier bloc → fichier s | octets prouvés à {T:g} s | débit visé Kio/s | attente visée s | pertes visée s | gels s | veille exemptée | thermique")
+rows_by = {}
+for i in ids:
+    cfg, rep = i[len(prefix) + 1:].rsplit("-r", 1)
+    try:
+        r = json.load(open(os.path.join(out, i, "rapport.json"), encoding="utf-8"))
+    except Exception:
+        rows_by.setdefault(cfg, []).append({"cat": "echec", "visee": None})
+        print(f"{i} | {cfg} | {rep} | rapport absent"); continue
+    v = r.get("visee") or {}
+    b = (r.get("decodage") or {}).get("bilan") or {}
+    m = r.get("mesures") or {}
+    etat, vis, statut = r.get("etat"), v.get("etat"), b.get("statut")
+    if vis == "jamais_visee" or (vis != "visee" and etat != "degrade"):
+        cat = "jamais_vise"
+    elif etat == "degrade":
+        cat = "degrade"
+    elif statut == "PASS" and etat == "termine":
+        cat = "reussi"
+    else:
+        cat = "echec"
+    rate = v.get("debit_utile_vise_o_s")
+    tf, fb = v.get("temps_jusqu_au_fichier_s"), v.get("premier_bloc_jusqu_au_fichier_s")
+    ba = bytes_at(v, T) if v else None
+    ex = (v.get("veille_source_de_visee") or {}).get("exemptee")
+    row = {"cat": cat, "fichier": tf if cat == "reussi" else None, "premier": fb if cat == "reussi" else None,
+           "octets": ba if cat in ("reussi", "echec") else None, "debit": None if rate is None else rate / 1024,
+           "attente": v.get("attente_visee_s"), "pertes": v.get("pertes_visee_s"), "gels": v.get("gels_s"), "rep": rep, "id": i}
+    rows_by.setdefault(cfg, []).append(row)
+    print(f"{i} | {cfg} | {rep} | {etat} | {vis} | {statut} | {f(tf)} | {f(fb)} | {f(ba, '{:.0f}')} | {f(row['debit'])} | {f(row['attente'])} | "
+          f"{f(row['pertes'])} | {f(row['gels'])} | {ex} | {m.get('thermique_debut')}→{m.get('thermique_fin')}")
+print()
+def agg(rows, k):
+    xs = [x[k] for x in rows if x.get(k) is not None]
+    if not xs:
+        return "-"
+    return f"{statistics.fmean(xs):.1f} [{min(xs):.1f} – {max(xs):.1f}] ({len(xs)})"
+print("Par configuration : moyenne [min – max] (n). Essais DÉGRADÉS (plan non tenu) et SANS MESURE (jamais visé, essai refusé) comptés à part, jamais moyennés.")
+print(f"config | essais | réussis | échecs | dégradés | sans mesure | fichier s (réussis) | premier bloc → fichier s (réussis) | octets prouvés à {T:g} s (réussis et échecs) | pertes visée s | gels s")
+for cfg, rows in rows_by.items():
+    c = {k: [x for x in rows if x["cat"] == k] for k in ("reussi", "echec", "degrade", "jamais_vise")}
+    kept = c["reussi"] + c["echec"]
+    print(f"{cfg} | {len(rows)} | {len(c['reussi'])} | {len(c['echec'])} | {len(c['degrade'])} | {len(c['jamais_vise'])} | {agg(c['reussi'], 'fichier')} | "
+          f"{agg(c['reussi'], 'premier')} | {agg(kept, 'octets')} | {agg(kept, 'pertes')} | {agg(kept, 'gels')}")
+    for x in c["degrade"]:
+        print(f"   dégradé, hors moyennes : {x['id']}")
+print()
+if T > secs:
+    print(f"ATTENTION : --octets-a {T:g} s dépasse la durée mesurée ({secs:g} s) : octets au dernier relevé.")
+print("Fichier reconstruit avant la visée stable : impossible (session de mesure neuve à l'origine).")
+print("Fils : la forme --fils F,L s'applique PAR SOURCE ; un essai à trois sources a trois fois plus de fils de pipeline qu'un essai à une source.")
+balanced = reps % 2 == 0
+print("RAPPEL : UNE séance, téléphone tenu À LA MAIN ; moyennes et étendues de cette séance seulement, sans barre d'erreur au-delà"
+      + (" ; ordre équilibré (A B C C B A) : compense une dérive LINÉAIRE (chauffe, fatigue), pas une dérive quelconque." if balanced else " ; ordre NON équilibré."))
+EOF
+  log "comparaison terminée : $n essais, code $st ; sorties dans $out (bilan_comparaison.txt)"
   return "$st"
 }
 
@@ -686,7 +960,7 @@ do_campagne() {
 do_campagne-decodage() { do_campagne_decodage; }
 
 case "$cmd" in
-  install|decouverte|essai|pull|clean|campagne|campagne-decodage) ;;
+  install|decouverte|essai|pull|clean|campagne|campagne-decodage|comparaison|brut) ;;
   -h|--help|"") sed -n '2,/^set -uo pipefail/p' "$0"; exit 0 ;;
   *) echo "sous-commande inconnue : $cmd" >&2; sed -n '2,/^set -uo pipefail/p' "$0"; exit 64 ;;
 esac

@@ -175,6 +175,17 @@ fn check_balance(f: &FusionStats) {
         }
     }
     assert_eq!(f.states_single + f.states_common, f.states_distinct);
+    // Exclusivité des symboles : chaque symbole distinct est exclusif à une source ou commun ;
+    // la diagonale du recouvrement = exclusifs + partagés de la source.
+    let excl: u64 = f.sources.iter().map(|s| s.symbols_exclusive).sum();
+    assert_eq!(excl + f.symbols_common, f.symbols_distinct);
+    for (i, s) in f.sources.iter().enumerate() {
+        assert_eq!(
+            s.symbols_exclusive + s.symbols_shared,
+            f.overlap_symbols[i][i],
+            "{s:?}"
+        );
+    }
 }
 
 /// Symboles de données d'un état (blocs de données et « manifeste + données » hors fin
@@ -275,8 +286,10 @@ fn duplicates_are_attributed_to_self_or_to_the_other_source() {
     assert_eq!(f.states_common, 4);
     assert_eq!(a.states_exclusive + b.states_exclusive, 0);
     assert_eq!(f.overlap_states, vec![vec![4, 4], vec![4, 4]]);
-    // Tout symbole de B est un symbole de A.
+    // Tout symbole de B est un symbole de A : B n'a aucun symbole exclusif.
     assert_eq!(f.overlap_symbols[0][0], f.overlap_symbols[0][1]);
+    assert_eq!(b.symbols_exclusive, 0);
+    assert!(a.symbols_exclusive > 0 || a.symbols_shared == f.overlap_symbols[1][1]);
     assert!(b.declared && b.info.as_ref().unwrap().width == Some(640));
 }
 

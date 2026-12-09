@@ -17,7 +17,9 @@ public final class NativeCore {
 
     public static final int ABI_VERSION = 2;
     /** Version mineure attendue (champ {@code abi_minor}) : sources multiples. */
-    public static final int ABI_MINOR = 1;
+    public static final int ABI_MINOR = 2;
+    /** Sources multiples : image ignorée sans copie, source en veille (pas une erreur). */
+    public static final int FAST_SKIPPED_STANDBY = 1;
     public static final int E_INVALID_HANDLE = -1;
     public static final int E_INVALID_ARGUMENT = -2;
     public static final int E_BUFFER_TOO_SMALL = -3;

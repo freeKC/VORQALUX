@@ -83,7 +83,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread::JoinHandle;
@@ -252,6 +252,152 @@ pub struct FrameEvent {
     pub cpu_start: Option<usize>,
     /// Cœur à la fin de la démodulation.
     pub cpu_end: Option<usize>,
+    /// Attente du verrou du front à l'entrée de l'analyse (ms) : temps pendant lequel un autre
+    /// fil tenait le verrou (analyse ou finalisation d'autres images) ; hors `front_ms`.
+    pub lock_wait_ms: f64,
+    /// Finalisation et assemblage de CETTE image, sur le fil qui l'a finalisée (ms) ; hors
+    /// `front_ms`.
+    pub finalize_ms: f64,
+    /// Temps sans image finalisée ALORS QUE du travail attendait (ms) : de la plus tardive de
+    /// la finalisation précédente et de l'arrivée d'une image dans un pipeline vide, jusqu'à la
+    /// finalisation de celle-ci. Une pause, une caméra arrêtée ou redémarrée, une veille, une
+    /// image évincée ou un retard du consommateur n'y entrent pas : seul un front qui ne
+    /// finalise rien avec des images en attente (gel) le fait croître.
+    pub work_gap_ms: f64,
+}
+
+/// Observation du front partagée avec l'appelant, sans verrou (atomiques) : suite d'images
+/// FINALISÉES sans bandeau (décision de veille sur des images traitées, jamais à l'horloge),
+/// réveil, et travail en attente (gel en cours). Peut survivre à un pipeline et servir au
+/// suivant ([`Ff1Realtime::start_watched`]) : une pause ne remet pas la suite à zéro.
+#[derive(Debug)]
+pub struct FrontWatch {
+    epoch: Instant,
+    run: AtomicU64,
+    banner_frames: AtomicU64,
+    wake_index: AtomicU64,
+    wake_run: AtomicU64,
+    in_pipeline: AtomicU64,
+    busy_since_ns: AtomicU64,
+    last_finalize_ns: AtomicU64,
+}
+
+impl Default for FrontWatch {
+    fn default() -> FrontWatch {
+        FrontWatch {
+            epoch: Instant::now(),
+            run: AtomicU64::new(0),
+            banner_frames: AtomicU64::new(0),
+            wake_index: AtomicU64::new(u64::MAX),
+            wake_run: AtomicU64::new(0),
+            in_pipeline: AtomicU64::new(0),
+            busy_since_ns: AtomicU64::new(0),
+            last_finalize_ns: AtomicU64::new(0),
+        }
+    }
+}
+
+impl FrontWatch {
+    /// Images finalisées consécutives sans bandeau (depuis la dernière à bandeau, ou depuis le
+    /// début).
+    pub fn frames_without_banner(&self) -> u64 {
+        self.run.load(Ordering::Acquire)
+    }
+
+    /// Images finalisées avec bandeau.
+    pub fn banner_frames(&self) -> u64 {
+        self.banner_frames.load(Ordering::Acquire)
+    }
+
+    /// Dernier retour du bandeau : rang de l'image à bandeau qui a clos une suite d'images
+    /// sans bandeau, et longueur de cette suite.
+    pub fn last_return(&self) -> Option<(u64, u64)> {
+        let i = self.wake_index.load(Ordering::Acquire);
+        (i != u64::MAX).then(|| (i, self.wake_run.load(Ordering::Acquire)))
+    }
+
+    /// Gel en cours : temps sans image finalisée alors que des images acceptées attendent
+    /// (`None` : pipeline vide).
+    pub fn open_gap(&self) -> Option<Duration> {
+        if self.in_pipeline.load(Ordering::Acquire) == 0 {
+            return None;
+        }
+        let since = self
+            .busy_since_ns
+            .load(Ordering::Acquire)
+            .max(self.last_finalize_ns.load(Ordering::Acquire));
+        Some(Duration::from_nanos(self.now_ns().saturating_sub(since)))
+    }
+
+    /// Remise à zéro (source redémarrée par l'hôte) ; pipeline arrêté.
+    pub fn reset(&self) {
+        self.run.store(0, Ordering::Release);
+        self.banner_frames.store(0, Ordering::Release);
+        self.wake_index.store(u64::MAX, Ordering::Release);
+        self.wake_run.store(0, Ordering::Release);
+        self.in_pipeline.store(0, Ordering::Release);
+    }
+
+    fn now_ns(&self) -> u64 {
+        u64::try_from(self.epoch.elapsed().as_nanos()).unwrap_or(u64::MAX)
+    }
+
+    fn ns_of(&self, t: Instant) -> u64 {
+        u64::try_from(t.saturating_duration_since(self.epoch).as_nanos()).unwrap_or(u64::MAX)
+    }
+
+    /// Image finalisée (dans l'ordre) : suite sans bandeau, retour du bandeau.
+    fn finalized(&self, index: u64, banner: bool) {
+        if banner {
+            let run = self.run.load(Ordering::Acquire);
+            if run > 0 {
+                // Rang et longueur publiés AVANT la remise à zéro de la suite : qui lit une
+                // suite courte lit au moins ce retour-ci.
+                self.wake_index.store(index, Ordering::Release);
+                self.wake_run.store(run, Ordering::Release);
+            }
+            self.banner_frames.fetch_add(1, Ordering::AcqRel);
+            self.run.store(0, Ordering::Release);
+        } else {
+            self.run.fetch_add(1, Ordering::AcqRel);
+        }
+    }
+
+    /// Une image entre dans le pipeline (sous le verrou de la file).
+    fn entered(&self, t: Instant) {
+        if self.in_pipeline.fetch_add(1, Ordering::AcqRel) == 0 {
+            self.busy_since_ns.store(self.ns_of(t), Ordering::Release);
+        }
+    }
+
+    /// Une image sort du pipeline sans être finalisée (évincée).
+    fn left(&self) {
+        let mut n = self.in_pipeline.load(Ordering::Acquire);
+        while n > 0 {
+            match self.in_pipeline.compare_exchange_weak(
+                n,
+                n - 1,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ) {
+                Ok(_) => break,
+                Err(x) => n = x,
+            }
+        }
+    }
+
+    /// Finalisation à l'instant `t` : temps sans finalisation avec du travail en attente
+    /// (avant de sortir l'image du compte).
+    fn work_gap(&self, t: Instant) -> Duration {
+        let since = self
+            .busy_since_ns
+            .load(Ordering::Acquire)
+            .max(self.last_finalize_ns.load(Ordering::Acquire));
+        let now = self.ns_of(t);
+        self.last_finalize_ns.store(now, Ordering::Release);
+        self.left();
+        Duration::from_nanos(now.saturating_sub(since))
+    }
 }
 
 /// État décodé (dans l'ordre de clôture).
@@ -405,6 +551,18 @@ pub struct RealtimeStats {
     /// États jamais vus : trous de compteur entre états clos d'une même époque (états dont
     /// toutes les images ont été jetées ; aucun abandon ne les signale).
     pub states_never_seen: u64,
+    /// Dont compteurs sautés pendant une absence de bandeau : entre deux images à bandeau
+    /// séparées par au moins [`NO_BANNER_RUN`] images finalisées sans bandeau LISIBLE (écran
+    /// hors du champ, ou bandeau illisible : flou de bougé…), sans image retenue par la veille
+    /// entre elles.
+    pub states_never_seen_no_banner: u64,
+    /// Dont compteurs sautés pendant une veille : entre deux images à bandeau séparées par au
+    /// moins une image retenue en amont ([`Ff1Realtime::note_withheld`]) ; le bandeau était
+    /// peut-être visible, ces images n'ont pas été regardées.
+    pub states_never_seen_standby: u64,
+    /// Dont trous entre deux états vus sans absence ni veille (pertes du temps réel ou de
+    /// l'image). Somme des trois = `states_never_seen`.
+    pub states_never_seen_between: u64,
     /// Refusées, plan Y incohérent.
     pub refused_invalid: u64,
     /// Refusées, pipeline arrêté.
@@ -583,6 +741,8 @@ struct FrameBuf {
     index: u64,
     ts: Option<i64>,
     dropped_before: u64,
+    /// Images retenues en amont (veille) depuis l'image acceptée précédente.
+    withheld_before: u64,
     submitted: Instant,
     /// L'image précédente (rang − 1) est perdue : jetée par la règle (1), déclarée perdue par
     /// la caméra, ou absente (rang non consécutif).
@@ -601,6 +761,8 @@ struct InputQ {
     last_index: Option<u64>,
     /// Rangs des dernières images jetées par la règle (1).
     lost: VecDeque<u64>,
+    /// Images retenues en amont depuis la dernière image acceptée.
+    withheld: u64,
 }
 
 impl InputQ {
@@ -679,13 +841,103 @@ struct FrontSeq {
     assembly: Ff1Assembly,
     next_analyze: u64,
     next_finalize: u64,
+    /// Compteurs sautés à travers une absence de bandeau ou une veille.
+    gaps: BannerGaps,
     pending: BTreeMap<u64, Pending>,
     next_job: u64,
     coverage: Coverage,
     seen: SeenTracker,
 }
 
+/// Compteurs sautés à travers une absence de bandeau ou une veille (images finalisées, dans
+/// l'ordre).
+#[derive(Default)]
+struct BannerGaps {
+    /// Images finalisées consécutives sans bandeau (en cours).
+    no_banner_run: u32,
+    /// Plus grand compteur de bandeau de la dernière image finalisée qui en portait un.
+    last_banner_counter: Option<u32>,
+    /// Images retenues en amont (veille) depuis la dernière image finalisée à bandeau.
+    withheld_since_banner: u64,
+    /// Intervalles fermés de compteurs sautés : absence de bandeau (`false`) ou veille (`true`)
+    /// (64 derniers).
+    absent: VecDeque<(u32, u32, bool)>,
+}
+
+impl BannerGaps {
+    /// Image finalisée : compteurs de ses bandeaux, images retenues en amont juste avant elle.
+    /// Une image peut montrer deux états : bornes prises au plus large (plus petit compteur de
+    /// cette image, plus grand de la précédente ; compteurs proches, sans bouclage).
+    fn note(&mut self, mut counters: impl Iterator<Item = u32>, withheld_before: u64) {
+        self.withheld_since_banner = self.withheld_since_banner.saturating_add(withheld_before);
+        let Some(first) = counters.next() else {
+            self.no_banner_run = self.no_banner_run.saturating_add(1);
+            return;
+        };
+        let (lo, hi) = counters.fold((first, first), |(a, b), c| (a.min(c), b.max(c)));
+        let standby = self.withheld_since_banner > 0;
+        if standby || self.no_banner_run >= NO_BANNER_RUN {
+            if let Some(prev) = self.last_banner_counter {
+                let d = lo.wrapping_sub(prev);
+                if (2..SeenTracker::SPAN).contains(&d) {
+                    if self.absent.len() == 64 {
+                        self.absent.pop_front();
+                    }
+                    self.absent
+                        .push_back((prev.wrapping_add(1), lo.wrapping_sub(1), standby));
+                }
+            }
+        }
+        self.no_banner_run = 0;
+        self.withheld_since_banner = 0;
+        self.last_banner_counter = Some(hi);
+    }
+
+    /// Compteurs de `[lo, hi]` sautés à travers une absence et à travers une veille.
+    fn parts(&self, lo: u32, hi: u32) -> [i64; 2] {
+        let mut parts = [0i64; 2];
+        for &(a, b, standby) in &self.absent {
+            // Intersection de [lo, hi] et [a, b] (compteurs proches : pas de bouclage ici).
+            let (x, y) = (lo.max(a), hi.min(b));
+            if x <= y {
+                parts[usize::from(standby)] += i64::from(y - x + 1);
+            }
+        }
+        parts
+    }
+}
+
 impl FrontSeq {
+    /// Image finalisée : tient la suite d'images sans bandeau et marque les compteurs sautés à
+    /// travers une absence de bandeau ou une veille.
+    fn note_banner(&mut self, frame: &Ff1FrameOutput, withheld_before: u64) {
+        self.gaps.note(
+            frame.headers.iter().flatten().map(|h| h.counter),
+            withheld_before,
+        );
+    }
+
+    /// [`Self::note_closed`] et les parts de la variation dues à une absence de bandeau et à
+    /// une veille (trous dont les compteurs ont été sautés à travers l'une ou l'autre).
+    fn note_closed_split(&mut self, job: &DecodeJob) -> (i64, i64, i64) {
+        let before = (self.seen.epoch, self.seen.max);
+        let d = self.note_closed(job);
+        if d <= 0 {
+            return (d, 0, 0);
+        }
+        let DecodeJob::Decode { epoch, .. } = job else {
+            return (d, 0, 0);
+        };
+        if before.0 != Some(*epoch) {
+            return (d, 0, 0);
+        }
+        let parts = self
+            .gaps
+            .parts(before.1.wrapping_add(1), self.seen.max.wrapping_sub(1));
+        let standby = parts[1].min(d);
+        (d, parts[0].min(d - standby), standby)
+    }
+
     /// Note les états clos par `job` ; rend la variation du nombre d'états jamais vus.
     fn note_closed(&mut self, job: &DecodeJob) -> i64 {
         match job {
@@ -699,6 +951,35 @@ impl FrontSeq {
 
 fn add_never_seen(s: &mut RealtimeStats, delta: i64) {
     s.states_never_seen = s.states_never_seen.saturating_add_signed(delta);
+}
+
+/// Images finalisées consécutives sans bandeau qui font d'un trou de compteur une absence de
+/// bandeau ([`RealtimeStats::states_never_seen_no_banner`]).
+pub const NO_BANNER_RUN: u32 = 3;
+
+/// Répartit une variation des états jamais vus (`absence`, `standby` : ses parts dues à une
+/// absence de bandeau et à une veille) ; négative (un état tardif comble un trou déjà compté),
+/// retirée d'abord des trous « entre deux états vus », puis de l'absence, puis de la veille. La
+/// somme des trois catégories suit `states_never_seen`.
+fn split_never_seen(s: &mut RealtimeStats, delta: i64, absence: i64, standby: i64) {
+    if delta >= 0 {
+        let v = standby.clamp(0, delta);
+        let a = absence.clamp(0, delta - v);
+        s.states_never_seen_standby += v as u64;
+        s.states_never_seen_no_banner += a as u64;
+        s.states_never_seen_between += (delta - v - a) as u64;
+    } else {
+        let mut d = delta.unsigned_abs();
+        for c in [
+            &mut s.states_never_seen_between,
+            &mut s.states_never_seen_no_banner,
+            &mut s.states_never_seen_standby,
+        ] {
+            let a = d.min(*c);
+            *c -= a;
+            d -= a;
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -743,6 +1024,8 @@ struct Shared {
     stats: Mutex<RealtimeStats>,
     failed: AtomicBool,
     start: Instant,
+    /// Observation du front partagée avec l'appelant.
+    watch: Arc<FrontWatch>,
     /// Registre des champs du recalage amorti (celui du front), fermé par [`Self::fail`].
     registry: Arc<FieldRegistry>,
     /// Politique de saut du front (session mêlée), à laquelle les fils LDPC rendent les états.
@@ -909,7 +1192,18 @@ fn spawn(
 impl Ff1Realtime {
     /// Démarre les fils (F front, 1 étalonnage, L LDPC).
     pub fn start(cfg: RealtimeConfig) -> Result<Ff1Realtime, String> {
+        Self::start_watched(cfg, Arc::default())
+    }
+
+    /// Comme [`Self::start`], avec une observation du front fournie par l'appelant (gardée d'un
+    /// pipeline au suivant : suite d'images sans bandeau, dernier retour du bandeau). Le
+    /// pipeline précédent qui la partageait doit être arrêté.
+    pub fn start_watched(
+        cfg: RealtimeConfig,
+        watch: Arc<FrontWatch>,
+    ) -> Result<Ff1Realtime, String> {
         cfg.validate()?;
+        watch.in_pipeline.store(0, Ordering::Release);
         let (tx, events) = mpsc::channel();
         let front = Ff1Front::from_config(&cfg.receiver);
         let registry = front.field_registry();
@@ -924,6 +1218,7 @@ impl Ff1Realtime {
                 assembly: Ff1Assembly::new(cfg.receiver),
                 next_analyze: 0,
                 next_finalize: 0,
+                gaps: BannerGaps::default(),
                 pending: BTreeMap::new(),
                 next_job: 0,
                 coverage: Coverage {
@@ -944,6 +1239,7 @@ impl Ff1Realtime {
             stats: Mutex::new(RealtimeStats::default()),
             failed: AtomicBool::new(false),
             start: Instant::now(),
+            watch,
             registry,
             skip,
         });
@@ -974,6 +1270,20 @@ impl Ff1Realtime {
     /// Réglages.
     pub fn config(&self) -> &RealtimeConfig {
         &self.shared.cfg
+    }
+
+    /// Observation du front (atomiques, sans verrou).
+    pub fn watch(&self) -> &Arc<FrontWatch> {
+        &self.shared.watch
+    }
+
+    /// Une image de la caméra est retenue en amont, jamais soumise (veille de l'appelant) :
+    /// seulement compté, pour ranger les états qu'elle aurait pu montrer en
+    /// [`RealtimeStats::states_never_seen_standby`]. Le décodage n'en dépend pas (le saut de
+    /// rang de l'image suivante est traité comme avant).
+    pub fn note_withheld(&self) {
+        let mut g = lock(&self.shared.input);
+        g.withheld = g.withheld.saturating_add(1);
     }
 
     /// Soumet une image : le plan Y est copié dans un tampon recyclé (aucune allocation en
@@ -1018,6 +1328,7 @@ impl Ff1Realtime {
                             None => prev_lost = true,
                         }
                         g.note_lost(old.index);
+                        sh.watch.left();
                         evicted = Some(old.prev_lost);
                         old.data
                     }),
@@ -1056,6 +1367,9 @@ impl Ff1Realtime {
         let copy_ms = ms_since(t);
         let mut g = lock(&sh.input);
         g.reserved -= 1;
+        let submitted = Instant::now();
+        let withheld_before = std::mem::take(&mut g.withheld);
+        sh.watch.entered(submitted);
         g.q.push_back(FrameBuf {
             data,
             width: w,
@@ -1063,7 +1377,8 @@ impl Ff1Realtime {
             index: f.index,
             ts: f.ts,
             dropped_before: f.dropped_before,
-            submitted: Instant::now(),
+            withheld_before,
+            submitted,
             prev_lost,
         });
         let len = g.q.len();
@@ -1133,11 +1448,12 @@ impl Ff1Realtime {
             for job in jobs {
                 let seq = g.next_job;
                 g.next_job += 1;
-                let never_seen = g.note_closed(&job);
+                let (never_seen, absent, standby) = g.note_closed_split(&job);
                 if matches!(job, DecodeJob::Decode { .. }) {
                     let mut s = lock(&sh.stats);
                     s.states_closed += 1;
                     add_never_seen(&mut s, never_seen);
+                    split_never_seen(&mut s, never_seen, absent, standby);
                 }
                 let meta = Meta {
                     closed_by_frame: u64::MAX,
@@ -1246,7 +1562,9 @@ fn front_worker(sh: &Shared, tx: &Sender<RealtimeEvent>, thread: usize) {
             height: buf.height,
         };
         // Analyse, dans l'ordre des images.
+        let tl = Instant::now();
         let mut g = lock(&sh.front);
+        let lock_wait_ms = ms_since(tl);
         let tw = Instant::now();
         while g.next_analyze != seq {
             if sh.failed() {
@@ -1294,6 +1612,7 @@ fn front_worker(sh: &Shared, tx: &Sender<RealtimeEvent>, thread: usize) {
         let ts = buf.ts;
         let index = buf.index;
         let submitted = buf.submitted;
+        let withheld_before = buf.withheld_before;
         sh.release_buffer(buf.data);
         // Finalisation et assemblage, dans l'ordre des images : l'image démodulée est déposée ;
         // le fil qui dépose l'image attendue finalise toutes les images consécutives prêtes
@@ -1307,6 +1626,7 @@ fn front_worker(sh: &Shared, tx: &Sender<RealtimeEvent>, thread: usize) {
                 ts,
                 index,
                 submitted,
+                withheld_before,
                 skipped,
                 all_skipped,
                 queue_wait_ms,
@@ -1318,26 +1638,38 @@ fn front_worker(sh: &Shared, tx: &Sender<RealtimeEvent>, thread: usize) {
                 cpu_start,
                 cpu_end,
                 thread,
+                lock_wait_ms,
             },
         );
         let t_fin = Instant::now();
         let mut finished = Vec::new();
         let mut never_seen = 0i64;
+        let mut seen_split: Vec<(i64, i64, i64)> = Vec::new();
         loop {
             let next = g.next_finalize;
             let Some(p) = g.pending.remove(&next) else {
                 break;
             };
+            let tf = Instant::now();
+            let work_gap_ms = sh.watch.work_gap(tf).as_secs_f64() * 1e3;
             g.front.finalize(&p.done);
             let mut frame = p.done.out;
+            g.note_banner(&frame, p.withheld_before);
+            sh.watch
+                .finalized(p.index, frame.headers.iter().flatten().next().is_some());
             let step = g.assembly.push_frame(&mut frame, p.ts);
             let now = Instant::now();
             let mut closed = 0u64;
             for job in step.jobs {
                 let js = g.next_job;
                 g.next_job += 1;
-                closed += u64::from(matches!(job, DecodeJob::Decode { .. }));
-                never_seen += g.note_closed(&job);
+                let is_decode = matches!(job, DecodeJob::Decode { .. });
+                closed += u64::from(is_decode);
+                let (d, absent, standby) = g.note_closed_split(&job);
+                never_seen += d;
+                if is_decode {
+                    seen_split.push((d, absent, standby));
+                }
                 let meta = Meta {
                     closed_by_frame: p.index,
                     closed_ts: p.ts,
@@ -1364,6 +1696,9 @@ fn front_worker(sh: &Shared, tx: &Sender<RealtimeEvent>, thread: usize) {
                     demod_observations: p.demod_observations,
                     cpu_start: p.cpu_start,
                     cpu_end: p.cpu_end,
+                    lock_wait_ms: p.lock_wait_ms,
+                    finalize_ms: ms_since(tf),
+                    work_gap_ms,
                 },
                 closed,
                 p.all_skipped,
@@ -1372,6 +1707,9 @@ fn front_worker(sh: &Shared, tx: &Sender<RealtimeEvent>, thread: usize) {
         {
             let mut s = lock(&sh.stats);
             add_never_seen(&mut s, never_seen);
+            for (d, absence, standby) in seen_split {
+                split_never_seen(&mut s, d, absence, standby);
+            }
             for (e, closed, all_skipped) in &finished {
                 s.frames_processed += 1;
                 s.observations_skipped_covered += e.skipped_observations as u64;
@@ -1412,6 +1750,7 @@ struct Pending {
     ts: Option<i64>,
     index: u64,
     submitted: Instant,
+    withheld_before: u64,
     skipped: usize,
     all_skipped: bool,
     queue_wait_ms: f64,
@@ -1423,6 +1762,7 @@ struct Pending {
     cpu_start: Option<usize>,
     cpu_end: Option<usize>,
     thread: usize,
+    lock_wait_ms: f64,
 }
 
 fn calib_worker(sh: &Shared) {
@@ -1619,5 +1959,118 @@ mod tests {
         assert_eq!(t.closed(2, 0), -1);
         // Recul (redémarrage de l'émetteur dans la même époque) : ni avance ni trou comblé.
         assert_eq!(t.closed(2, 1_000_000_000), 0);
+    }
+
+    #[test]
+    fn never_seen_split_follows_the_total() {
+        let mut s = RealtimeStats::default();
+        for (d, a, v) in [
+            (5i64, 3i64, 0i64),
+            (2, 0, 0),
+            (-1, 0, 0),
+            (-2, 0, 0),
+            (4, 9, 0),
+            (6, 2, 3),
+            (3, 0, 7),
+            (-4, 0, 0),
+        ] {
+            add_never_seen(&mut s, d);
+            split_never_seen(&mut s, d, a, v);
+            assert_eq!(
+                s.states_never_seen_no_banner
+                    + s.states_never_seen_between
+                    + s.states_never_seen_standby,
+                s.states_never_seen
+            );
+        }
+        // Veille d'abord (3, puis 3 : bornée par la variation) ; absence : 3 + 4 + 2 − 2 ; entre
+        // deux états vus : 2 + 2 − 1 − 2 + 1 − 2 (la variation − 4 vide « entre » d'abord).
+        assert_eq!(
+            (
+                s.states_never_seen_standby,
+                s.states_never_seen_no_banner,
+                s.states_never_seen_between
+            ),
+            (6, 7, 0)
+        );
+    }
+
+    /// Lot 2, corrections (I1, M1) : un trou traversé par une image retenue (veille) est rangé
+    /// « veille », jamais « entre deux états vus » ; trois images sans bandeau : « absence » ;
+    /// bornes prises sur le plus grand compteur de l'image précédente et le plus petit de
+    /// l'image courante.
+    #[test]
+    fn banner_gaps_tell_standby_from_absence() {
+        let mut g = BannerGaps::default();
+        let none = std::iter::empty::<u32>;
+        g.note([10, 11].into_iter(), 0);
+        // Veille : 9 images retenues, puis une image à bandeau (compteur 20).
+        g.note([20].into_iter(), 9);
+        // Une image sans bandeau, sans veille : trou de 21 à 24 « entre deux états vus ».
+        g.note(none(), 0);
+        g.note([25].into_iter(), 0);
+        // Trois images sans bandeau : absence (26 à 29).
+        for _ in 0..NO_BANNER_RUN {
+            g.note(none(), 0);
+        }
+        g.note([30].into_iter(), 0);
+        // Absence ET veille : la veille l'emporte (31 à 39).
+        g.note(none(), 4);
+        g.note(none(), 0);
+        g.note(none(), 0);
+        g.note([41, 40].into_iter(), 0);
+        // Images retenues entre deux images à bandeau consécutives (réveil) : veille (42 à 44).
+        g.note([45].into_iter(), 3);
+        assert_eq!(
+            g.absent.iter().copied().collect::<Vec<_>>(),
+            vec![
+                (12, 19, true),
+                (26, 29, false),
+                (31, 39, true),
+                (42, 44, true)
+            ]
+        );
+        assert_eq!(g.parts(12, 19), [0, 8]);
+        assert_eq!(g.parts(21, 24), [0, 0]);
+        assert_eq!(g.parts(15, 30), [4, 5]);
+        assert_eq!(g.parts(0, 100), [4, 20]);
+    }
+
+    /// Lot 2, corrections (I3) : le temps sans finalisation ne compte que si du travail
+    /// attendait ; une caméra arrêtée (pipeline vide) n'en est pas un, une image évincée non plus.
+    #[test]
+    fn work_gap_counts_only_time_with_work_waiting() {
+        let w = FrontWatch::default();
+        let t0 = w.epoch;
+        let at = |ms: u64| t0 + Duration::from_millis(ms);
+        // Image entrée à 0, finalisée à 40 : 40 ms.
+        w.entered(at(0));
+        assert_eq!(w.work_gap(at(40)).as_millis(), 40);
+        assert!(w.open_gap().is_none());
+        // Caméra arrêtée 3 s : image suivante entrée à 3 040, finalisée à 3 070 : 30 ms.
+        w.entered(at(3_040));
+        assert_eq!(w.work_gap(at(3_070)).as_millis(), 30);
+        // Deux images entrées, l'une évincée, l'autre finalisée 1,5 s après : gel de 1,5 s.
+        w.entered(at(4_000));
+        w.entered(at(4_010));
+        w.left();
+        assert!(w.open_gap().is_some());
+        assert_eq!(w.work_gap(at(5_500)).as_millis(), 1_500);
+        assert!(w.open_gap().is_none());
+        // Suite sans bandeau, retour du bandeau.
+        w.finalized(7, false);
+        w.finalized(8, false);
+        assert_eq!(w.frames_without_banner(), 2);
+        w.finalized(9, true);
+        assert_eq!(
+            (
+                w.frames_without_banner(),
+                w.last_return(),
+                w.banner_frames()
+            ),
+            (0, Some((9, 2)), 1)
+        );
+        w.finalized(10, true);
+        assert_eq!(w.last_return(), Some((9, 2)));
     }
 }

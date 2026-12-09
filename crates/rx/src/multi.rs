@@ -316,6 +316,14 @@ pub struct SourceStats {
     /// États distincts d'autres émissions (autres étiquettes, mire comprise) vus par cette
     /// source.
     pub states_other_emission: u64,
+    /// Symboles distincts de l'émission `emission_tag` vus par cette source et par AUCUNE
+    /// autre (contenu identique ; sémantique de cumul) : exclusivité réelle de la source. Table
+    /// bornée (`symbol_window`) : un symbole sorti de la table puis revu par une autre source y
+    /// est recompté distinct, et exclusif des deux côtés (sans effet sur un essai court ; à
+    /// considérer en endurance, voir `symbol_window.evicted`).
+    pub symbols_exclusive: u64,
+    /// Symboles distincts de l'émission vus aussi par au moins une autre source.
+    pub symbols_shared: u64,
     /// Blocs décodés remis.
     pub blocks: u64,
     /// Remis à `vq-rx` (dont « manifeste seul »).
@@ -399,6 +407,10 @@ pub struct FusionStats {
     pub states_common: u64,
     /// Dont vus par une seule source.
     pub states_single: u64,
+    /// Symboles distincts (contenu) de cette émission vus par au moins une source.
+    pub symbols_distinct: u64,
+    /// Dont vus par au moins deux sources.
+    pub symbols_common: u64,
     /// États distincts des autres émissions (étiquettes gardées, mire comprise).
     pub states_other_emission: u64,
     /// `[i][j]` : états distincts de l'émission vus par les sources i et j (diagonale : vus par i).
@@ -558,6 +570,31 @@ struct TagStats {
     shared: Vec<u64>,
     states: Matrix,
     symbols: Matrix,
+    /// Symboles (même contenu) : distincts, vus par au moins deux sources ; par source :
+    /// exclusifs, partagés.
+    sym_distinct: u64,
+    sym_common: u64,
+    sym_exclusive: Vec<u64>,
+    sym_shared: Vec<u64>,
+}
+
+impl TagStats {
+    /// La source `slot` voit un symbole (première version) déjà vu par `prior` (sans elle).
+    fn symbol_joins(&mut self, slot: usize, prior: u64) {
+        self.symbols.join(slot, prior);
+        if prior == 0 {
+            self.sym_distinct += 1;
+            bump(&mut self.sym_exclusive, slot, 1);
+            return;
+        }
+        if prior.count_ones() == 1 {
+            let other = prior.trailing_zeros() as usize;
+            bump(&mut self.sym_exclusive, other, -1);
+            bump(&mut self.sym_shared, other, 1);
+            self.sym_common += 1;
+        }
+        bump(&mut self.sym_shared, slot, 1);
+    }
 }
 
 fn bump(v: &mut Vec<u64>, i: usize, d: i64) {
@@ -633,7 +670,7 @@ impl StateObserver<'_> {
                     involved: 0,
                 },
             );
-            t.tags.get(seen.tag, keep).symbols.join(slot, 0);
+            t.tags.get(seen.tag, keep).symbol_joins(slot, 0);
             return Some(0);
         };
         let v = e.versions[..usize::from(e.n)]
@@ -645,7 +682,7 @@ impl StateObserver<'_> {
                 if prior & bit == 0 {
                     e.versions[i].1 |= bit;
                     if i == 0 {
-                        t.tags.get(seen.tag, keep).symbols.join(slot, prior);
+                        t.tags.get(seen.tag, keep).symbol_joins(slot, prior);
                     }
                 }
                 Some(prior)
@@ -966,6 +1003,8 @@ impl MultiCollector {
         for (i, s) in sources.iter_mut().enumerate() {
             s.states_exclusive = at(&cur.exclusive, i);
             s.states_shared = at(&cur.shared, i);
+            s.symbols_exclusive = at(&cur.sym_exclusive, i);
+            s.symbols_shared = at(&cur.sym_shared, i);
             s.states_other_emission = others().map(|t| at(&t.seen, i)).sum();
         }
         FusionStats {
@@ -974,6 +1013,8 @@ impl MultiCollector {
             states_distinct: cur.distinct,
             states_common: cur.common,
             states_single: cur.distinct - cur.common,
+            symbols_distinct: cur.sym_distinct,
+            symbols_common: cur.sym_common,
             states_other_emission: others().map(|t| t.distinct).sum(),
             overlap_states: cur.states.padded(n),
             overlap_symbols: cur.symbols.padded(n),

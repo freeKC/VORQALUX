@@ -34,8 +34,15 @@ data class SourceDescriptor(
  *   est fermée juste après le retour) ; position 0, limite = taille du plan ;
  * - l'octet du pixel (x, y) est à `y * rowStride + x * pixelStride` ; la zone utile est
  *   [cropLeft, cropTop, cropRight, cropBottom[ (Image.getCropRect, en général l'image entière) ;
- * - [timestampNs] : SENSOR_TIMESTAMP (début d'exposition de la première ligne, base
- *   [SourceDescriptor.timestampSource]) ; [exposureNs], [iso], [skewNs] : valeurs EFFECTIVES du
+ * - [timestampNs] : horodatage de l'IMAGE (Image.getTimestamp, base
+ *   [SourceDescriptor.timestampSource]) ; sur le S24+ c'est celui du résultat LOGIQUE, le même
+ *   pour tous les capteurs (mesuré le 2026-12-09) : base de la numérotation des captures ;
+ * - [sensorTimestampNs] : SENSOR_TIMESTAMP PHYSIQUE de ce capteur (début d'exposition de sa
+ *   première ligne) : EXACT si le résultat physique de cette capture est déjà là, sinon ESTIMÉ =
+ *   [timestampNs] + (physique − logique) du résultat précédent du même capteur et de la même
+ *   génération (écart stable à quelques dizaines de µs près dans une session, mesuré) ; −1 si
+ *   inconnu (aucun résultat encore) ; égal à [timestampNs] pour le capteur actif ou en mode natif ;
+ * - [exposureNs], [iso], [skewNs] : valeurs EFFECTIVES du
  *   résultat physique de la même capture, ou −1 si ce résultat n'est pas disponible au moment de
  *   l'image (absent, ou TARDIF : arrivé après l'image, compté à part ; l'image n'est jamais
  *   retenue pour l'attendre) ;
@@ -57,6 +64,7 @@ fun interface SensorFrameSink {
         rowStride: Int,
         pixelStride: Int,
         timestampNs: Long,
+        sensorTimestampNs: Long,
         exposureNs: Long,
         iso: Int,
         skewNs: Long,
@@ -110,8 +118,8 @@ class MetaRing(private val capacity: Int = 16) {
     fun put(timestampNs: Long, exposureNs: Long, isoValue: Int, skewNs: Long) = put(timestampNs, timestampNs, exposureNs, isoValue, skewNs, -1L)
 
     /**
-     * Métadonnées de l'image d'horodatage [imageTs] dans [out] (5 cases : pose, ISO, skew, numéro
-     * d'image, horodatage physique) : [EXACT] si le résultat de cette capture est là ; sinon
+     * Métadonnées de l'image d'horodatage [imageTs] dans [out] (6 cases : pose, ISO, skew, numéro
+     * d'image, horodatage physique, clé = horodatage logique) : [EXACT] si le résultat de cette capture est là ; sinon
      * [PREVIOUS] avec le résultat le plus récent ANTÉRIEUR à l'image ; [NONE] sinon.
      */
     @Synchronized
@@ -142,6 +150,7 @@ class MetaRing(private val capacity: Int = 16) {
         out[2] = skew[i]
         if (out.size > 3) out[3] = frame[i]
         if (out.size > 4) out[4] = phys[i]
+        if (out.size > 5) out[5] = key[i]
     }
 
     @Synchronized
@@ -155,6 +164,16 @@ class MetaRing(private val capacity: Int = 16) {
         const val NONE = 0
         const val PREVIOUS = 1
         const val EXACT = 2
+
+        /**
+         * SENSOR_TIMESTAMP physique de l'image [imageTs] d'après [resolve] ([out] de 6 cases) : exact
+         * ([EXACT]), estimé avec l'écart physique − clé du résultat précédent ([PREVIOUS]), −1 sinon.
+         */
+        fun physicalTimestamp(kind: Int, imageTs: Long, out: LongArray): Long = when (kind) {
+            EXACT -> out[4]
+            PREVIOUS -> imageTs + (out[4] - out[5])
+            else -> -1L
+        }
     }
 }
 
@@ -182,6 +201,10 @@ class SourceCounters(val n: Int = CaptureWatchdog.MAX_SOURCES) {
     val imageGapLastNs = AtomicLongArray(n)
     val buffersLost = AtomicLongArray(n)
     val physResultMissing = AtomicLongArray(n)
+    /** Images remises avec l'horodatage physique EXACT (résultat de la capture déjà là). */
+    val physTsExact = AtomicLongArray(n)
+    /** Images remises avec l'horodatage physique ESTIMÉ (écart du résultat précédent du même capteur). */
+    val physTsEstimated = AtomicLongArray(n)
     val readerErrors = AtomicLongArray(n)
     val privateFrames = AtomicLongArray(n)
 
@@ -466,6 +489,7 @@ class StatsFrameSink(private val n: Int = CaptureWatchdog.MAX_SOURCES) : SensorF
         rowStride: Int,
         pixelStride: Int,
         timestampNs: Long,
+        sensorTimestampNs: Long,
         exposureNs: Long,
         iso: Int,
         skewNs: Long,

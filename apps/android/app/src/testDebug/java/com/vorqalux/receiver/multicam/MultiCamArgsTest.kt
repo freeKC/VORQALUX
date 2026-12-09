@@ -247,4 +247,170 @@ class MultiCamArgsTest {
         // Pas encore d'image : démarrage de la caméra + durée + marge de mise en route.
         assertEquals(151_000L, captureDeadline(null, 1_000, 120))
     }
+
+    @Test
+    fun aimProtocolRecordingAndTimestampExtras() {
+        val d = MultiCamArgsParser.parse(mapOf("vq_decodage" to true))
+        val dd = d.decode!!
+        // Défauts : 2 s de bandeau, principal, 60 s au plus, bip, horodatage physique, aucun enregistrement.
+        assertEquals(2, dd.aimSeconds)
+        assertNull(dd.aimSource)
+        assertEquals(60, dd.aimMaxSeconds)
+        assertTrue(dd.beep)
+        assertFalse(dd.sensorTimestamps) // horodatage de l'image par défaut (relecture I4)
+        assertFalse(dd.comparison)
+        assertNull(d.raw)
+        assertTrue(d.preview)
+        assertFalse(d.previewAimOnly)
+        val a = MultiCamArgsParser.parse(
+            mapOf(
+                "vq_decodage" to true, "vq_visee_s" to 3, "vq_visee_source" to 2, "vq_visee_max_s" to "90", "vq_bip" to false,
+                "vq_horodatage" to "image", "vq_libelle" to "trio-r2", "vq_brut" to true, "vq_brut_s" to 15, "vq_brut_source" to 1,
+                "vq_apercu" to "visee",
+            ),
+        )
+        val ad = a.decode!!
+        assertEquals(3, ad.aimSeconds)
+        assertEquals(2, ad.aimSource)
+        assertEquals(90, ad.aimMaxSeconds)
+        assertFalse(ad.beep)
+        assertFalse(ad.sensorTimestamps)
+        assertEquals("trio-r2", a.label)
+        assertEquals(RawArgs(seconds = 15, source = 1), a.raw)
+        assertTrue(a.preview)
+        assertTrue(a.previewAimOnly)
+        val j = a.toJson()
+        assertEquals("visee", j["vq_apercu"]!!.jsonPrimitive.content)
+        assertEquals("image", j["vq_horodatage"]!!.jsonPrimitive.content)
+        assertEquals("15", j["vq_brut_s"]!!.jsonPrimitive.content)
+        // vq_apercu booléen (--ez) toujours accepté.
+        assertFalse(MultiCamArgsParser.parse(mapOf("vq_apercu" to false)).preview)
+        // Enregistrement brut sans décodage : permis (départ avec la caméra), 20 s par défaut.
+        assertEquals(RawArgs(seconds = 20, source = null), MultiCamArgsParser.parse(mapOf("vq_brut" to true)).raw)
+        fun bad(vararg kv: Pair<String, Any?>) = assertThrows(IllegalArgumentException::class.java) { MultiCamArgsParser.parse(mapOf(*kv)) }
+        bad("vq_visee_s" to 2) // protocole sans décodage
+        bad("vq_horodatage" to "image")
+        bad("vq_decodage" to true, "vq_visee_s" to 31)
+        bad("vq_decodage" to true, "vq_visee_max_s" to 2)
+        bad("vq_decodage" to true, "vq_horodatage" to "autre")
+        bad("vq_brut_s" to 10) // sans vq_brut
+        bad("vq_brut" to true, "vq_brut_s" to 121)
+        bad("vq_apercu" to "parfois")
+        assertTrue(MultiCamArgsParser.parse(mapOf("vq_decodage" to true, "vq_horodatage" to "physique")).decode!!.sensorTimestamps)
+        assertTrue(MultiCamArgsParser.parse(mapOf("vq_decodage" to true, "vq_comparaison" to true)).decode!!.comparison)
+        bad("vq_comparaison" to true) // sans décodage
+        bad("vq_decodage" to true, "vq_comparaison" to true, "vq_visee_s" to 0) // protocole obligatoire
+        bad("vq_decodage" to true, "vq_comparaison" to true, "vq_brut" to true) // aucune charge d'écriture propre à un essai
+        bad("vq_libelle" to "deux mots")
+        bad("vq_libelle" to "x".repeat(49))
+    }
+
+    @Test
+    fun departureNeedsConsecutiveBannerThenTheClockStartsAtTheMeasurementSession() {
+        val g = AimGate(needMs = 2_000, maxWaitMs = 60_000)
+        assertEquals(AimGate.Phase.WAITING, g.phase)
+        g.start(1_000)
+        // Bandeau vu par moments : la stabilité repart de zéro à chaque vérification MAUVAISE.
+        var t = 1_000L
+        fun step(banner: Long, processed: Long): AimGate.Phase {
+            t += 250
+            return g.observe(t, banner, processed)
+        }
+        repeat(4) { step(8, 8) } // 1 s stable
+        assertEquals(1_000L, g.stableMs(t))
+        step(2, 8) // 25 % : pas assez
+        assertEquals(0L, g.stableMs(t))
+        val runStart = t
+        repeat(3) { assertEquals(AimGate.Phase.WAITING, step(5, 8)) } // ≥ 50 %
+        // Aucune image traitée (gel) : ni bonne ni mauvaise, la stabilité continue, pas de départ sur elle.
+        assertEquals(AimGate.Phase.WAITING, step(0, 0))
+        assertEquals(1_000L, g.stableMs(t))
+        repeat(3) { assertEquals(AimGate.Phase.WAITING, step(5, 8)) }
+        assertEquals(AimGate.Phase.RUNNING, step(5, 8)) // 2 s : départ
+        assertEquals(runStart, g.stableStartMs)
+        assertEquals(t, g.departMs)
+        assertNull(g.originMs) // origine : création de la session de mesure, fixée par l'appelant
+        assertEquals(t - 1_000, g.waitedMs(t + 5_000)) // attente figée au départ
+        // Bascule en cours : aucune vérification comptée.
+        g.observe(t + 100, 0, 8)
+        assertEquals(0, g.checksAfter)
+        val origin = t + 300
+        g.startClock(origin)
+        // Après l'origine : pertes de visée (images traitées sans bandeau) et gels (aucune image) séparés.
+        var u = origin
+        u += 1_000; g.observe(u, 30, 30)
+        u += 1_000; g.observe(u, 0, 30)
+        u += 1_000; g.observe(u, 3, 30)
+        u += 1_000; g.observe(u, 0, 0)
+        u += 1_000; g.observe(u, 28, 30)
+        assertEquals(2_000L, g.lostMs)
+        assertEquals(1_000L, g.frozenMs)
+        assertEquals(5, g.checksAfter)
+        assertEquals(2, g.badChecksAfter)
+        assertEquals(1, g.noDataChecksAfter)
+        val l = g.lossIntervals(u)
+        assertEquals(1, l.size)
+        assertEquals(1_000L, l[0][0])
+        assertEquals(3_000L, l[0][1])
+        val f = g.freezeIntervals(u)
+        assertEquals(1, f.size)
+        assertEquals(3_000L, f[0][0])
+        assertEquals(4_000L, f[0][1])
+        assertEquals(u - origin, g.aimedMs(u))
+        // Perte en cours à l'arrêt : fermée à l'instant demandé.
+        u += 1_000; g.observe(u, 0, 30)
+        assertEquals(u - origin, g.lossIntervals(u).last()[1])
+    }
+
+    @Test
+    fun neverAimedAfterTheMaximumWaitAndNoProtocolStartsAtOnce() {
+        val g = AimGate(needMs = 2_000, maxWaitMs = 5_000)
+        g.start(0)
+        var t = 0L
+        var ph = g.phase
+        while (ph == AimGate.Phase.WAITING) {
+            t += 250
+            ph = g.observe(t, 0, 8)
+        }
+        assertEquals(AimGate.Phase.NEVER_AIMED, ph)
+        assertEquals(5_000L, t)
+        assertNull(g.originMs)
+        assertNull(g.aimedMs(t))
+        // Une visée stable qui se termine au-delà du maximum ne sauve pas l'essai.
+        val h = AimGate(needMs = 2_000, maxWaitMs = 3_000)
+        h.start(0)
+        t = 0
+        ph = h.phase
+        while (ph == AimGate.Phase.WAITING) {
+            t += 250
+            ph = h.observe(t, if (t > 1_500) 8 else 0, 8)
+        }
+        assertEquals(AimGate.Phase.NEVER_AIMED, ph)
+        // Gel permanent : jamais de départ, jamais visé au maximum.
+        val k = AimGate(needMs = 2_000, maxWaitMs = 3_000)
+        k.start(0)
+        t = 0
+        ph = k.phase
+        while (ph == AimGate.Phase.WAITING) {
+            t += 250
+            ph = k.observe(t, 0, 0)
+        }
+        assertEquals(AimGate.Phase.NEVER_AIMED, ph)
+        // vq_visee_s 0 : pas de protocole, départ et origine au début de la capture.
+        val z = AimGate(needMs = 0, maxWaitMs = 60_000)
+        z.start(4_200)
+        assertEquals(AimGate.Phase.RUNNING, z.phase)
+        assertEquals(4_200L, z.originMs)
+        assertEquals(0L, z.waitedMs(10_000))
+        assertThrows(IllegalStateException::class.java) { AimGate(2_000, 60_000).startClock(0) }
+    }
+
+    @Test
+    fun standbyIsShownOnTheThumbnailLabel() {
+        val f = Framing(0, 0, 3, 3, decoding = true, standby = true, standbySkippedPerS = 27)
+        assertTrue(f.label.endsWith("VEILLE (27 ignorées/s)"))
+        assertFalse(f.good)
+        assertFalse(Framing(18, 300, 30, 30, decoding = true, standby = false).label.contains("VEILLE"))
+        assertFalse(Framing(18, 300, 30, 30, decoding = true).label.contains("VEILLE"))
+    }
 }

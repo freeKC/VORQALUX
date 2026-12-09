@@ -35,12 +35,19 @@
 //! | `neighbor_eq` | booléen | false | EXPÉRIMENTAL (lot L8c) : égaliseur à voisinage aveugle avant l'étalonnage (`vq_fast::ff1::neighbor`, zones 8 × 5, fenêtre de 8 états) ; son coût s'ajoute à l'étage d'étalonnage |
 //! | `max_pipeline_threads` | 3..=64 ou null | null : max(16, fils de la source 0) | EXPÉRIMENTAL (multi-sources) : fils de pipeline au plus, toutes sources confondues (une source compte front + 1 + LDPC) ; absent, il couvre toujours la source 0 (toute configuration valide avant les sources multiples le reste) ; donné, il doit couvrir la source 0 |
 //! | `fusion_symbol_window` | 1024..=262144 | 65536 | EXPÉRIMENTAL : symboles récents suivis par le collecteur commun (attribution par source, recouvrement, contradictions) ; ≈ 7 Mio à 65 536, ≈ 28 Mio au plafond |
+//! | `standby_after_frames` | 0..=100000 | 60 | EXPÉRIMENTAL : une source passe en veille après N images TRAITÉES (finalisées par son front) consécutives sans bandeau (0 : jamais) ; jamais à l'horloge : une pause, une caméra arrêtée ou redémarrée, un retard d'ingestion ne comptent pas. En veille, une image sur `standby_every` est analysée, les autres sont ignorées sans copie ; plein régime dès qu'une image analysée porte un bandeau (noté par le front) |
+//! | `standby_after_ms` | 0 seulement | absent | REMPLACÉ par `standby_after_frames` : seule la valeur 0 (veille coupée) est encore admise |
+//! | `standby_every` | 2..=1000 | 10 | veille : une image analysée sur N |
+//! | `standby_exempt` | liste d'indices de source (0 à 7) | `[]` | sources jamais mises en veille (la source de visée) ; une déclaration de source peut changer la sienne. Si aucune source en marche n'est exempte, la première source déclarée encore en marche l'est (jamais toutes les sources en veille) |
+//! | `standby_single_source` | booléen | false | ESSAIS : veille aussi quand une seule source est en marche, et sans exemption implicite (sinon : à partir de deux sources ; une session à une source est inchangée) |
 //! | `fusion_state_window` | 64..=65536 | 4096 | EXPÉRIMENTAL : états récents suivis par le collecteur (états communs et exclusifs) |
 //!
 //! Déclaration d'une source supplémentaire (`nativeFastDeclareSource`, [`SourceSpec`]) : JSON
-//! `{"front_threads": F, "ldpc_threads": L, "input_queue": Q, "info": {…}}`, tous facultatifs ;
-//! réglages du pipeline par défaut : ceux de la configuration de la session ; `info` : description
-//! statique (`vq_rx::multi::SourceInfo`). Champ inconnu refusé.
+//! `{"front_threads": F, "ldpc_threads": L, "input_queue": Q, "standby_exempt": B, "info": {…}}`,
+//! tous facultatifs ; réglages du pipeline par défaut : ceux de la configuration de la session ;
+//! `standby_exempt` : source exempte de veille ou non (absent : inchangé ; à la création, la liste
+//! `standby_exempt` de la configuration) ; `info` : description statique
+//! (`vq_rx::multi::SourceInfo`). Champ inconnu refusé.
 
 use serde::Deserialize;
 use vq_fast::ff1::realtime::{RealtimeConfig, DEFAULT_REGISTER_EVERY, MAX_THREADS};
@@ -70,6 +77,8 @@ pub const MAX_PIPELINE_THREADS: usize = 64;
 pub const DEFAULT_PIPELINE_THREADS: usize = 16;
 /// Plafond de `fusion_symbol_window` (≈ 28 Mio de table).
 pub const MAX_SYMBOL_WINDOW: usize = 1 << 18;
+/// Plafond de `standby_after_frames`.
+pub const MAX_STANDBY_AFTER_FRAMES: u64 = 100_000;
 
 /// Consentement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize)]
@@ -128,6 +137,12 @@ pub struct FastConfig {
     pub max_pipeline_threads: Option<usize>,
     pub fusion_symbol_window: usize,
     pub fusion_state_window: usize,
+    pub standby_after_frames: u64,
+    /// Remplacé par `standby_after_frames` : seul 0 (veille coupée) est admis.
+    pub standby_after_ms: Option<u64>,
+    pub standby_every: u32,
+    pub standby_exempt: Vec<u32>,
+    pub standby_single_source: bool,
 }
 
 impl Default for FastConfig {
@@ -167,6 +182,11 @@ impl Default for FastConfig {
             max_pipeline_threads: None,
             fusion_symbol_window: vq_rx::multi::DEFAULT_SYMBOL_WINDOW,
             fusion_state_window: vq_rx::multi::DEFAULT_STATE_WINDOW,
+            standby_after_frames: 60,
+            standby_after_ms: None,
+            standby_every: 10,
+            standby_exempt: Vec::new(),
+            standby_single_source: false,
         }
     }
 }
@@ -253,6 +273,31 @@ impl FastConfig {
         if !(1024..=MAX_SYMBOL_WINDOW).contains(&self.fusion_symbol_window) {
             return Err(bad(format!(
                 "fusion_symbol_window hors de 1024..={MAX_SYMBOL_WINDOW}"
+            )));
+        }
+        if !(2..=1000).contains(&self.standby_every) {
+            return Err(bad("standby_every hors de 2..=1000"));
+        }
+        if self.standby_after_frames > MAX_STANDBY_AFTER_FRAMES {
+            return Err(bad(format!(
+                "standby_after_frames hors de 0..={MAX_STANDBY_AFTER_FRAMES}"
+            )));
+        }
+        if self.standby_after_ms.is_some_and(|v| v != 0) {
+            return Err(bad(
+                "standby_after_ms remplacé par standby_after_frames (images traitées sans \
+                 bandeau) ; seule la valeur 0 (veille coupée) est encore admise",
+            ));
+        }
+        if self.standby_exempt.len() > MAX_FAST_SOURCES
+            || self
+                .standby_exempt
+                .iter()
+                .any(|&i| i as usize >= MAX_FAST_SOURCES)
+        {
+            return Err(bad(format!(
+                "standby_exempt : indices de source 0 à {}",
+                MAX_FAST_SOURCES - 1
             )));
         }
         if !(64..=1 << 16).contains(&self.fusion_state_window) {
@@ -347,6 +392,20 @@ impl FastConfig {
             .unwrap_or_else(|| DEFAULT_PIPELINE_THREADS.max(self.shape().threads()))
     }
 
+    /// Images traitées sans bandeau avant la veille (0 : veille coupée).
+    pub fn standby_frames(&self) -> u64 {
+        if self.standby_after_ms == Some(0) {
+            0
+        } else {
+            self.standby_after_frames
+        }
+    }
+
+    /// Source `index` exempte de veille d'après la configuration.
+    pub fn standby_exempt_at_start(&self, index: u32) -> bool {
+        self.standby_exempt.contains(&index)
+    }
+
     /// Plafonds du collecteur commun.
     pub fn collector_limits(&self) -> CollectorLimits {
         CollectorLimits {
@@ -396,6 +455,8 @@ pub struct SourceSpec {
     pub ldpc_threads: Option<usize>,
     /// File d'entrée (1..=4096 ; défaut : celle de la session).
     pub input_queue: Option<usize>,
+    /// Exempte de veille (absent : inchangé).
+    pub standby_exempt: Option<bool>,
     /// Description statique de la source.
     pub info: Option<SourceInfo>,
 }
@@ -482,6 +543,10 @@ mod tests {
             r#"{"max_pipeline_threads": 65}"#,
             r#"{"fusion_symbol_window": 10}"#,
             r#"{"fusion_state_window": 1}"#,
+            r#"{"standby_after_ms": 2000}"#,
+            r#"{"standby_after_frames": 100001}"#,
+            r#"{"standby_exempt": [8]}"#,
+            r#"{"standby_exempt": 0}"#,
         ] {
             let e = FastConfig::parse(bad).unwrap_err();
             assert_eq!(e.code(), "INVALID_ARGUMENT", "{bad}");
@@ -493,6 +558,18 @@ mod tests {
         let c = FastConfig::parse(r#"{"front_threads": 8, "ldpc_threads": 8}"#).unwrap();
         assert_eq!(c.pipeline_budget(), 17);
         assert!(FastConfig::parse(r#"{"fusion_symbol_window": 262145}"#).is_err());
+        // Veille : images traitées (60 par défaut), ancien délai admis à 0 seulement (coupée).
+        let c = FastConfig::parse("").unwrap();
+        assert_eq!(c.standby_frames(), 60);
+        assert!(!c.standby_exempt_at_start(0));
+        let c = FastConfig::parse(r#"{"standby_after_ms": 0, "standby_exempt": [0, 2]}"#).unwrap();
+        assert_eq!(c.standby_frames(), 0);
+        assert!(c.standby_exempt_at_start(2) && !c.standby_exempt_at_start(1));
+        let c = FastConfig::parse(r#"{"standby_after_frames": 90}"#).unwrap();
+        assert_eq!(c.standby_frames(), 90);
+        let s = SourceSpec::parse(r#"{"standby_exempt": true}"#).unwrap();
+        assert_eq!(s.standby_exempt, Some(true));
+        assert!(!s.has_pipeline());
     }
 
     #[test]

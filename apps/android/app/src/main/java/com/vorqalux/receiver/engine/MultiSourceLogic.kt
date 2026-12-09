@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
@@ -73,7 +74,7 @@ object SourceMapping {
 object SourceSubmitCodes {
     val NAMES = listOf(
         "ACCEPTED", "E_QUEUE_FULL", "E_PAUSED", "E_CLOSED", "E_INVALID_HANDLE", "E_INVALID_ARGUMENT",
-        "E_BUFFER_TOO_SMALL", "E_INTERNAL", "E_UNKNOWN_SOURCE", "AUTRE",
+        "E_BUFFER_TOO_SMALL", "E_INTERNAL", "E_UNKNOWN_SOURCE", "VEILLE", "AUTRE",
     )
 
     fun index(code: Int): Int = when (code) {
@@ -86,15 +87,19 @@ object SourceSubmitCodes {
         NativeCore.E_BUFFER_TOO_SMALL -> 6
         NativeCore.E_INTERNAL -> 7
         NativeCore.E_UNKNOWN_SOURCE -> 8
-        else -> 9
+        NativeCore.FAST_SKIPPED_STANDBY -> 9
+        else -> 10
     }
 
     /**
      * Code rendu au puits : [SensorFrameSink.ACCEPTED] seulement si le natif a pris l'image ; tout
      * refus (file pleine : décodeur saturé ; source inconnue ; pause…) compte comme image
-     * abandonnée par le puits (état SLOW_SINK du chien de garde, jamais un redémarrage).
+     * abandonnée par le puits (état SLOW_SINK du chien de garde, jamais un redémarrage). Une image
+     * ignorée parce que la source est en VEILLE (ABI 2.2, `standby_after_frames` images traitées sans bandeau)
+     * n'est pas un refus : prise (comptée à part, code VEILLE).
      */
-    fun toSink(code: Int): Int = if (code == NativeCore.FAST_ACCEPTED) SensorFrameSink.ACCEPTED else SensorFrameSink.REFUSED_BUSY
+    fun toSink(code: Int): Int =
+        if (code == NativeCore.FAST_ACCEPTED || code == NativeCore.FAST_SKIPPED_STANDBY) SensorFrameSink.ACCEPTED else SensorFrameSink.REFUSED_BUSY
 }
 
 /**
@@ -102,11 +107,13 @@ object SourceSubmitCodes {
  * marche refuse tout réglage de pipeline : [shape] n'est donné que pour une source nouvelle).
  * `info.label` : « sK f=… mm », jamais un identifiant matériel.
  */
-fun sourceDeclareJson(sp: StreamPlan, generation: Int?, syncType: Int?, shape: PipelineShape?): String = buildJsonObject {
+fun sourceDeclareJson(sp: StreamPlan, generation: Int?, syncType: Int?, shape: PipelineShape?, standbyExempt: Boolean? = null): String = buildJsonObject {
     shape?.let {
         put("front_threads", it.front)
         put("ldpc_threads", it.ldpc)
     }
+    // ABI 2.2 corrigée : source exemptée de veille (la source de visée d'une comparaison).
+    standbyExempt?.let { put("standby_exempt", it) }
     put("info", buildJsonObject {
         put("label", sourceLabel(sp))
         generation?.let { put("generation", it) }
@@ -160,6 +167,18 @@ class MultiSnapshotView(private val snap: JsonObject) {
 
     fun long(o: JsonObject?, vararg path: String): Long? = (obj(o, *path) as? JsonPrimitive)?.longOrNull
 
+    /** Booléen (null si absent, ou bibliothèque plus ancienne). */
+    fun bool(o: JsonObject?, vararg path: String): Boolean? = (obj(o, *path) as? JsonPrimitive)?.booleanOrNull
+
+    /** La section `config` de l'instantané porte-t-elle la clé [key] ? (option connue de la bibliothèque) */
+    fun configHas(key: String): Boolean = (obj(snap, "config") as? JsonObject)?.containsKey(key) == true
+
+    /** Source déclarée exemptée de veille (`sources[].standby.exempt`) ; null si inconnu. */
+    fun standbyExempt(index: Int): Boolean? = bool(source(index), "standby", "exempt")
+
+    /** Source en veille maintenant (ABI 2.2, `sources[].standby.active`) ; null si inconnu. */
+    fun standbyActive(index: Int): Boolean? = bool(source(index), "standby", "active")
+
     /**
      * Symboles nouveaux pour le récepteur portés par cette source : crédit au PREMIER ARRIVÉ (une
      * source au pipeline plus lent perd le crédit des symboles partagés). Ce n'est PAS la
@@ -194,10 +213,32 @@ class MultiSnapshotView(private val snap: JsonObject) {
             put("blocs_refuses", p(f, "blocks_refused"))
             put("symboles", p(f, "symbols"))
             put("symboles_premiers_arrives", p(f, "symbols_new"))
+            // ABI 2.2 : symboles vus par cette source seule / aussi par une autre.
+            put("symboles_exclusifs", p(f, "symbols_exclusive"))
+            put("symboles_partages", p(f, "symbols_shared"))
             put("doublons_soi", p(f, "symbols_dup_self"))
             put("doublons_autrui", p(f, "symbols_dup_other"))
             put("symboles_pour_prouve", p(f, "symbols_for_verified"))
             put("contradictions", p(f, "contradictions"))
+            // ABI 2.2 (null avec une bibliothèque plus ancienne) : visée, veille, jamais vus séparés, gels, types.
+            put("images_traitees", p(s, "frames", "processed"))
+            put("images_avec_bandeau", p(s, "frames", "with_banner"))
+            put("images_ignorees_veille", p(s, "frames", "skipped_standby"))
+            put("secondes_visees_natif", p(s, "aimed_s"))
+            put("veille", p(s, "standby"))
+            put("veille_exemptee", p(s, "standby", "exempt"))
+            put("reveils", p(s, "standby", "wakeups"))
+            put("images_ignorees_au_reveil", p(s, "standby", "wake_frames_skipped"))
+            put("images_ignorees_au_reveil_max", p(s, "standby", "wake_frames_skipped_max"))
+            put("jamais_vus", p(s, "pipeline", "counters", "states_never_seen"))
+            put("jamais_vus_sans_bandeau", p(s, "pipeline", "counters", "states_never_seen_no_banner"))
+            put("jamais_vus_entre_etats_vus", p(s, "pipeline", "counters", "states_never_seen_between"))
+            put("jamais_vus_pendant_veille", p(s, "pipeline", "counters", "states_never_seen_standby"))
+            put("types_sautes", p(s, "pipeline", "counters", "type_skipped"))
+            put("types_ecartes", p(s, "pipeline", "counters", "type_excluded"))
+            put("gels", p(s, "stalls"))
+            put("par_type", p(s, "types"))
+            put("latences_ms", p(s, "latency_ms"))
         }
     }
 
@@ -230,6 +271,11 @@ class MultiSnapshotView(private val snap: JsonObject) {
         put("refus_source_inconnue", get("frames", "refused_unknown_source"))
         put("cpu_processus_coeurs_1s", get("process", "cpu_cores_1s"))
         put("rss_octets", get("process", "rss_bytes"))
+        // Le temps visé GLOBAL du natif (union des sources, secondes calendaires) n'est pas recopié :
+        // la comparaison emploie le temps visé de la source de visée, défini par l'application.
+        put("images_ignorees_veille", get("frames", "skipped_standby"))
+        put("symboles_distincts", get("fusion", "symbols_distinct"))
+        put("symboles_communs", get("fusion", "symbols_common"))
     }
 
     companion object {

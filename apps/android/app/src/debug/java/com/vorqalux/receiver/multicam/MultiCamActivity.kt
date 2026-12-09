@@ -110,17 +110,21 @@ class MultiCamActivity : ComponentActivity() {
         setContent {
             VqTheme {
                 val st by r.status.collectAsStateWithLifecycle()
+                val aim by r.aim.collectAsStateWithLifecycle()
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Essai multicapteur (débogage)", style = MaterialTheme.typography.titleSmall)
-                        Viewfinder(r, Modifier.fillMaxWidth().weight(1f))
-                        Column(Modifier.fillMaxWidth().heightIn(max = 160.dp).verticalScroll(rememberScrollState())) {
-                            Text(st, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-                            Text(
-                                "Sorties : ${r.outDir.absolutePath}. L'activité se ferme à la fin.",
-                                style = MaterialTheme.typography.labelSmall,
-                            )
+                    Box(Modifier.fillMaxSize()) {
+                        Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Essai multicapteur (débogage)", style = MaterialTheme.typography.titleSmall)
+                            Viewfinder(r, Modifier.fillMaxWidth().weight(1f))
+                            Column(Modifier.fillMaxWidth().heightIn(max = 160.dp).verticalScroll(rememberScrollState())) {
+                                Text(st, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                                Text(
+                                    "Sorties : ${r.outDir.absolutePath}. L'activité se ferme à la fin.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            }
                         }
+                        AimBanner(r.label, aim, Modifier.align(Alignment.BottomCenter).fillMaxWidth())
                     }
                 }
             }
@@ -198,14 +202,58 @@ private fun ComponentActivity.Viewfinder(r: MultiCamRunner, modifier: Modifier) 
         return
     }
     val rot = displayRotationDeg()
-    val main = plan.referenceSource
-    val others = plan.sources.filter { it != main }
+    // Aperçu de la seule source de visée (vq_apercu visee) : elle seule a une vignette.
+    val shown = plan.sources.filter { pv.has(it) }
+    val main = if (plan.referenceSource in shown) plan.referenceSource else shown.firstOrNull() ?: plan.referenceSource
+    val others = shown.filter { it != main }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Thumb(pv, plan, main, rot, r.previewRotation, framing[main], tick, Modifier.weight(2f).fillMaxHeight())
         if (others.isNotEmpty()) {
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (s in others) Thumb(pv, plan, s, rot, r.previewRotation, framing[s], tick, Modifier.weight(1f).fillMaxWidth())
             }
+        }
+    }
+}
+
+/**
+ * Protocole de visée en GROS, SOUS l'aperçu (la vignette de visée reste dégagée) : nom de la configuration (campagnes) ; « VISEZ L'ÉCRAN » et compte à
+ * rebours de stabilité avant le départ ; bandeau discret pendant la mesure ; « JAMAIS VISÉ » en
+ * cas d'échec. Rien sans protocole ni nom.
+ */
+@Composable
+private fun AimBanner(label: String?, aim: AimUi?, modifier: Modifier) {
+    if (label == null && aim == null) return
+    val waiting = aim == null || aim.phase == AimGate.Phase.WAITING
+    val bg = when {
+        aim?.phase == AimGate.Phase.NEVER_AIMED -> Color(0xE0B00020)
+        waiting -> Color(0xB0000000)
+        else -> Color(0x99000000)
+    }
+    Column(modifier.background(bg).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        label?.let {
+            Text(it.replace('_', ' '), color = Color.White, fontSize = if (waiting) 26.sp else 16.sp, fontWeight = FontWeight.Bold)
+        }
+        when (aim?.phase) {
+            null -> Text("préparation…", color = Color.White, fontSize = 22.sp)
+            AimGate.Phase.WAITING -> {
+                Text("VISEZ L'ÉCRAN", color = Color(0xFFFFC107), fontSize = 32.sp, fontWeight = FontWeight.Black)
+                val left = (aim.needS - aim.stableS).coerceAtLeast(0.0)
+                Text(
+                    if (aim.stableS > 0) "stable : départ dans %.1f s".format(java.util.Locale.ROOT, left) else "bandeau non vu sur s${aim.source}",
+                    color = if (aim.stableS > 0) Color(0xFF3DDC84) else Color.White,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text("attente %.0f / %.0f s".format(java.util.Locale.ROOT, aim.waitedS, aim.maxS), color = Color.White, fontSize = 16.sp)
+            }
+            AimGate.Phase.RUNNING -> Text(
+                "MESURE : %.0f s visées, pertes de visée %.0f s".format(java.util.Locale.ROOT, aim.aimedS, aim.lostS),
+                color = Color(0xFF3DDC84),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            AimGate.Phase.NEVER_AIMED -> Text("JAMAIS VISÉ", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
         }
     }
 }
@@ -227,6 +275,9 @@ private fun Thumb(pv: PreviewSink, plan: CapturePlan, source: Int, displayRot: I
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
             )
+            if (f?.standby == true) {
+                Text("VEILLE", color = Color(0xFFB0BEC5), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            }
             Text(
                 f?.label ?: "-",
                 color = if (f?.good == true) Color(0xFF3DDC84) else Color(0xFFFFC107),

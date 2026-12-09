@@ -15,6 +15,7 @@ import com.vorqalux.receiver.engine.SourceMapping
 import com.vorqalux.receiver.engine.SourceSubmitCodes
 import com.vorqalux.receiver.engine.sourceDeclareJson
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -69,6 +70,9 @@ class MultiSourceLogicTest {
         assertEquals("E_QUEUE_FULL", SourceSubmitCodes.NAMES[SourceSubmitCodes.index(NativeCore.E_QUEUE_FULL)])
         assertEquals("AUTRE", SourceSubmitCodes.NAMES[SourceSubmitCodes.index(-99)])
         assertEquals(SensorFrameSink.ACCEPTED, SourceSubmitCodes.toSink(NativeCore.FAST_ACCEPTED))
+        // ABI 2.2 : image ignorée par la veille d'une source sans bandeau = prise, comptée à part.
+        assertEquals("VEILLE", SourceSubmitCodes.NAMES[SourceSubmitCodes.index(NativeCore.FAST_SKIPPED_STANDBY)])
+        assertEquals(SensorFrameSink.ACCEPTED, SourceSubmitCodes.toSink(NativeCore.FAST_SKIPPED_STANDBY))
         for (c in listOf(NativeCore.E_QUEUE_FULL, NativeCore.E_UNKNOWN_SOURCE, NativeCore.E_PAUSED, NativeCore.E_CLOSED)) {
             assertEquals(SensorFrameSink.REFUSED_BUSY, SourceSubmitCodes.toSink(c))
         }
@@ -191,5 +195,43 @@ class MultiSourceLogicTest {
             assertEquals(61L, c.next(2, gen, t0 + 61 * p))
             assertEquals(60L, c.next(0, gen, t0 + 60 * p))
         }
+    }
+    @Test
+    fun abi22FieldsAreReadWhenPresentAndNullOtherwise() {
+        val v = MultiSnapshotView.parse(
+            """{"sources":[{"index":1,"frames":{"processed":30,"with_banner":29,"skipped_standby":0},"standby":{"enabled":true,"active":false},"aimed_s":12,
+            "pipeline":{"counters":{"states_never_seen":7,"states_never_seen_no_banner":5,"states_never_seen_between":2}}},
+            {"index":2,"frames":{"skipped_standby":270},"standby":{"enabled":true,"active":true}}],
+            "fusion":{"symbols_distinct":900,"symbols_common":40,"sources":[{"source":1,"symbols_exclusive":800,"symbols_shared":40}]},
+            "throughput":{"aimed_s_union":12}}""",
+        )
+        assertEquals(false, v.standbyActive(1))
+        assertEquals(true, v.standbyActive(2))
+        assertNull(v.standbyActive(0))
+        val s1 = v.sourceJson(1)
+        assertEquals(800L, s1["symboles_exclusifs"]!!.jsonPrimitive.long)
+        assertEquals(5L, s1["jamais_vus_sans_bandeau"]!!.jsonPrimitive.long)
+        assertEquals(2L, s1["jamais_vus_entre_etats_vus"]!!.jsonPrimitive.long)
+        assertEquals(12L, s1["secondes_visees_natif"]!!.jsonPrimitive.long)
+        val g = v.globalJson()
+        assertEquals(900L, g["symboles_distincts"]!!.jsonPrimitive.long)
+        assertNull(g["debit_utile_vise_natif_o_s"]) // temps visé global natif non employé
+        assertTrue(MultiSnapshotView.parse("""{"config":{"standby_after_frames":60,"standby_exempt":[1]}}""").configHas("standby_after_frames"))
+        assertFalse(v.configHas("standby_after_frames"))
+        val w = MultiSnapshotView.parse(
+            """{"sources":[{"index":1,"standby":{"exempt":true,"wakeups":3,"wake_frames_skipped":7,"wake_frames_skipped_max":4},
+            "pipeline":{"counters":{"states_never_seen":9,"states_never_seen_no_banner":5,"states_never_seen_between":2,"states_never_seen_standby":2}}}]}""",
+        )
+        assertEquals(true, w.standbyExempt(1))
+        assertNull(v.standbyExempt(1))
+        val ws = w.sourceJson(1)
+        assertEquals(2L, ws["jamais_vus_pendant_veille"]!!.jsonPrimitive.long)
+        assertEquals(3L, ws["reveils"]!!.jsonPrimitive.long)
+        assertEquals(7L, ws["images_ignorees_au_reveil"]!!.jsonPrimitive.long)
+        // Déclaration : exemption explicite pour la source de visée, absente sinon.
+        assertTrue(Snapshot.json.parseToJsonElement(sourceDeclareJson(sp1, null, null, null, true)).jsonObject["standby_exempt"]!!.jsonPrimitive.boolean)
+        assertNull(Snapshot.json.parseToJsonElement(sourceDeclareJson(sp1, null, null, null)).jsonObject["standby_exempt"])
+        // Bibliothèque plus ancienne : champs nuls, rien d'inventé.
+        assertEquals("null", MultiSnapshotView.parse("{}").sourceJson(1)["symboles_exclusifs"].toString())
     }
 }

@@ -1,0 +1,186 @@
+{
+ "format": "vorqalux-registre-H-1",
+ "statut": "PROJET",
+ "mention": "PROJET NON GELÉ, rédigé le 2026-12-09 sans le propriétaire ni le téléphone : rien n'est filmé avant le gel (registre_H.json FIGÉ par lab/tools/seanceH/geler_registre_H.py --figer, SHA-256 publié, commit, publication) ; aucune mesure ici",
+ "date_projet": "2026-12-09",
+ "seance": "H",
+ "objet": "Séance physique préenregistrée en deux volets : A, comparaison monocaméra contre multicapteur en réception TEMPS RÉEL sur le téléphone (étape MS4 de docs/DIRECTIVE_2026-12-09_rx_multicapteur.md § 12 à § 14) ; B, double distance (docs/backlog.csv REC-G-20, avec REC-G-03, REC-G-14, REC-G-21, REC-G-23).",
+ "textes": [
+  "docs/DIRECTIVE_2026-12-09_rx_multicapteur.md § 12 à § 14 (protocole et critères de réussite du multicapteur)",
+  "docs/DIRECTIVE_2026-12-07_decisions_seance_G.md (admission type par type pour les futures séances préenregistrées, sans effet rétroactif sur G)",
+  "docs/reports/MC_premieres_mesures.md (essais exploratoires du 2026-12-09 : une prise par configuration, aucun avantage multicapteur montré)",
+  "docs/reports/G_seance.md, docs/reports/G_enquete_double_distance.md § 9 et § 12, docs/reports/G_enquete_coset.md § 10",
+  "docs/reports/G_arc.md § 7 et § 10 (variante « forme (ii) gardée », figée le 2026-12-09 à 16:07:40)",
+  "docs/reports/G_rangees.md § 8 et § 9 (instrument par rangée, commande unique)",
+  "docs/reports/data/g_seance/registre_G.json (modèle ; figé, inchangé)"
+ ],
+ "etiquettes": {
+  "MESURE": "sortie d'un décodage ou de l'application sur l'appareil, écran réel filmé",
+  "MESURE antérieure": "mesure déjà publiée, d'une séance précédente (citée avec sa source)",
+  "DIAGNOSTIC": "analyse ou décodage d'enquête sur capture réelle, hors verdict",
+  "CALCUL": "dérivé arithmétiquement de valeurs citées",
+  "HYPOTHÈSE": "choix ou extrapolation sans appui de mesure suffisant",
+  "NOT RUN": "non exécuté"
+ },
+ "conditions_communes": {
+  "appareil": "S24PLUS-A (Samsung Galaxy S24+), TENU À LA MAIN, en paysage, aucun support ; branché en USB (banc de mesure seulement : protocole unidirectionnel)",
+  "ecran": "écran du portable, 3200 × 2000, 120 Hz, HDR inactif, PC sur secteur ; index d'écran lu sans fenêtre par vorqalux-tx displays --json",
+  "signal": "profil FF1-H, programme G-C c2:3x4,c2:2x3,c4:3x4,c8:0x5 (période 16), tenue 6 (20 états/s nominaux), émission continue jamais relancée entre deux essais ou prises d'une même émission",
+  "fichiers": {
+   "gA_12m.bin": "volet A : 12 Mio (12 582 912 octets, 48 chunks), générateur du dépôt random.Random(0xF1C8 ^ 0x4741), identique au fichier gA_12m.bin du registre G et au fichier f12m.bin des premières mesures multicapteur (SHA-256 fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287)",
+   "gC_512k.bin": "volet B : 512 Kio (524 288 octets, 2 chunks), générateur du dépôt random.Random(0xF1C8 ^ 0x4743), identique au fichier gC_512k.bin du registre G (SHA-256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0)"
+  },
+  "binaires": "construits par lab/tools/seanceH/preparer_seance_H.sh construire depuis le commit de base, arbre propre : cargo -p vorqalux -p vorqalux-desktop (vorqalux.exe, vorqalux-tx.exe), ff1-labreplay (manifeste crates/fast/labreplay), APK de débogage (gradle assembleDebug -Pvq.buildNative=true) ; SHA-256 inscrits au gel ; copie des binaires figés de G (registre_G.json) à côté, pour référence"
+ },
+ "decisions_avant_gel": [
+  {"cle": "configs_A", "question": "Configurations du volet A.", "options": {"natif-4k,s1,s0s1": "meilleur monocaméra connu, témoin même capteur, candidat multicapteur unique choisi d'avance", "natif-4k,s1,s0s1,trio": "16 essais en variante complète (+ 6 à 10 min, CALCUL), une comparaison de plus (multiplicité)"}, "recommandation": "natif-4k,s1,s0s1", "plan_suppose": "natif-4k,s1,s0s1", "choix": null},
+  {"cle": "thermique_A", "question": "Attente thermique avant chaque essai du volet A (--thermique-max / --attente-max).", "options": {"2/90": "statut ≤ 2 (les meilleurs essais du 2026-12-09 ont tourné en thermique 2, MESURE antérieure), au plus 90 s, dépassement tracé", "1/600": "défaut du script : jusqu'à 10 min d'attente par essai, incompatible avec une heure"}, "recommandation": "2/90", "plan_suppose": "2/90", "choix": null},
+  {"cle": "grandeur_principale_A", "question": "Grandeur principale du volet A.", "options": {"temps_fichier_censure_40": "temps de l'origine au fichier, non reconstruit en 40 s = « > 40 s »", "octets_prouves_20": "octets prouvés à 20 s : presque binaire pour un fichier d'une seule fenêtre (CALCUL, volet_A.pourquoi_pas_octets_prouves)"}, "recommandation": "temps_fichier_censure_40", "plan_suppose": "temps_fichier_censure_40", "choix": null},
+  {"cle": "seuil_rapport_A", "question": "Seuil du rapport des médianes pour conclure (avec la séparation complète).", "options": {"1.15": "gain d'au moins 15 %", "1.10": "plus permissif", "1.25": "plus exigeant"}, "recommandation": "1.15", "plan_suppose": "1.15", "choix": null},
+  {"cle": "binaires", "question": "Binaires d'émission et du verdict du volet B.", "options": {"H": "binaires construits pour H (produit actuel) ; décodage par le vorqalux.exe figé de G publié à côté (DIAGNOSTIC, comparabilité avec G)", "G": "binaires figés de G pour tout (comparabilité totale avec G, produit actuel non éprouvé)"}, "recommandation": "H", "plan_suppose": "H", "choix": null},
+  {"cle": "M32", "question": "Émission M = 32 (une prise GC-E5, une GC-E5p) dans la variante complète.", "options": {"garder": "REC-G-20 ; une prise par mode : conclusion limitée à ces prises", "retirer": "gagne environ 7 min (CALCUL) ; la question de la taille de trame reste ouverte"}, "recommandation": "garder", "plan_suppose": "garder", "choix": null},
+  {"cle": "appuye", "question": "Prise GC-E5 « téléphone appuyé » (H3 de l'enquête double distance), priorité 3.", "options": {"garder_p3": "seulement avec l'accord du propriétaire (coudes sur la table, aucun support) et s'il reste 8 min", "retirer": "une prise ne départage pas H3 (bougé à haute fréquence non mesurable) ; le téléphone est tenu à la main sans support"}, "recommandation": "retirer", "plan_suppose": "garder_p3", "choix": null},
+  {"cle": "seuils_REC_G_12", "question": "Seuils de la règle de recevabilité par type (10⁶ cellules codées ; écart en coset).", "options": {"tels_que_proposes": "10⁶ cellules codées ; écart en coset NUL exigé (outil corrigé (a) et (b), commit 35090f9) ; non revalidés (REC-G-12 TODO), écrit", "revalider_avant": "REC-G-12 d'abord (reporte la séance)"}, "recommandation": "tels_que_proposes", "plan_suppose": "tels_que_proposes", "choix": null},
+  {"cle": "ordre_volets", "question": "Ordre des volets.", "options": {"A_puis_B": "volet principal d'abord, téléphone froid au départ ; rapatriement des bruts de B après le départ du propriétaire", "B_puis_A": "captures d'abord ; le volet A commence sur un téléphone ayant capturé 4 à 7 min"}, "recommandation": "A_puis_B", "plan_suppose": "A_puis_B", "choix": null}
+ ],
+ "variantes": {
+  "regle_de_choix": "Au début, écran libre : « De combien de minutes disposez-vous ? » 60 ou plus : variante complète ; de 30 à 59 : variante courte ; moins de 30 : volet A de la variante courte seulement (volet B reporté, écrit). Le choix est écrit dans le journal de séance avant la première émission et n'est pas changé ensuite, sauf omissions ci-dessous.",
+  "courte": {"duree_calculee_min": "18,8 nominale ; 32,1 défavorable (CALCUL, plan_h.py --durees)", "volet_A": "natif-4k, s1, s0s1 × 2 répétitions : 6 essais, ordre A B C C B A", "volet_B": "émission H-B20 : HB-E5-1, HB-E5-2", "omission": "si plus de 22 min se sont écoulées au début du volet B : HB-E5-1 seulement (écrit)", "portee": "volet A : « indication » seulement, jamais « montré » (2 essais par configuration)"},
+  "complete": {"duree_calculee_min": "37,4 nominale ; 60,9 défavorable, prise HB-E5-app comprise (CALCUL, plan_h.py --durees)", "volet_A": "natif-4k, s1, s0s1 × 4 répétitions : 12 essais, ordre A B C C B A A B C C B A", "volet_B": "émission H-B20 : HB-E5-1, HB-E5p-1, HB-E5p-2, HB-E5-2 (ordre A B B A), HB-E5-app (priorité 3, décision « appuye ») ; émission H-B32 : HB32-E5, HB32-E5p", "omission": "à 45 min écoulées, ce qui reste de priorité 3 puis l'émission H-B32 sont omis (dans cet ordre), écrit ; une omission est publiée comme telle"}
+ },
+ "volet_A": {
+  "question": "Sur S24PLUS-A tenu à la main à environ 32 cm de l'écran (écran entier dans l'aperçu du principal), avec le signal G-C portant gA_12m.bin, la réception TEMPS RÉEL multicapteur s0s1 (ultra grand-angle + principal, 2 × 1920 × 1080) reconstruit-elle le fichier plus vite que le meilleur récepteur monocaméra connu (caméra unique native 3840 × 2160), et que le principal seul en 1920 × 1080 par le même chemin ?",
+  "configurations": {
+   "natif-4k": "caméra logique, un flux 3840 × 2160 : meilleur récepteur monocaméra connu (600,4 Kio/s, une prise, MESURE antérieure, dec-natif4k-12m) ; référence de la comparaison PRINCIPALE",
+   "s1": "capteur principal seul (5,4 mm), flux physique 1920 × 1080, chemin multicapteur : témoin à capteur et taille égaux ; référence de la comparaison SECONDAIRE",
+   "s0s1": "ultra grand-angle (2,2 mm) + principal, 2 × 1920 × 1080 : SEUL candidat multicapteur, choisi d'avance (fenêtre visée du 2026-12-09 : principal 526 blocs décodés/s contre 310 seul et 458 en natif 4K, MESURE antérieure, une fenêtre)"
+  },
+  "exclues": {
+   "trio": "à trois capteurs, 5,0 à 5,6 cœurs, 4 à 5 états/s jamais vus sur le principal visé (MESURE antérieure) : à comparer après correction de la charge (décision configs_A)",
+   "natif 1920 × 1080": "n'ajoute pas de question : s1 isole le second capteur, natif-4k est la meilleure référence",
+   "s2, s1s2, s0s2": "le téléobjectif n'a vu aucun état à cette distance dans le trio (MESURE antérieure)"
+  },
+  "emission": "UNE émission continue H-A pour tout le volet : vorqalux-tx send gA_12m.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 6 --module 20 --loop (lab/tools/seanceG/emission.py start, par emission_H A) ; contrôlée vivante, même module et même fichier avant et après la comparaison",
+  "commande": ["comparaison", "--empreinte", "fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287", "--configs", "natif-4k,s1,s0s1", "--secondes", "40", "--pause-entre", "20", "--octets-a", "20", "--thermique-max", "2", "--attente-max", "90", "--visee-s", "2", "--visee-max", "60", "--horodatage", "image"],
+  "commande_repetitions": {"courte": "2", "complete": "4"},
+  "commande_note": "tools/mc_rx_phone.sh de la copie figée de la séance, --apk de la séance, --out <séance>/volet_A ; protocole : visée d'abord (2 s de bandeau sur le principal), puis session de MESURE neuve créée à l'origine (aucun symbole d'avance), source de visée exemptée de veille (essai refusé sinon), horodatage de l'image remis au décodeur, --brut refusé ; tailles 1920 × 1080 sauf natif-4k ; fils par source (défaut), écrit au bilan",
+  "distance": "de près, environ 32 cm, l'écran entier dans l'aperçu (vignette de la seule source de visée, le principal) ; même consigne pour les trois configurations ; distance non mesurée en séance (pas de cadrage par l'échelle dans l'application de comparaison), écrit",
+  "grandeur_principale": {
+   "nom": "Q",
+   "definition": "temps (s) de l'ORIGINE (création de la session de mesure neuve, après 2 s consécutives de bandeau sur le principal) à la reconstruction du fichier au SHA-256 attendu : rapport.json → visee.temps_jusqu_au_fichier_s. Essai mesuré non reconstruit en 40 s : Q = « > 40 s » (censuré), rangé après tout essai reconstruit, ex aequo avec les autres censurés ; compté 40 s dans les médianes. Définie pour tout essai mesuré, réussi ou non.",
+   "pourquoi_pas_octets_prouves": "CALCUL : gA_12m.bin = 48 chunks, une seule fenêtre (W ≤ 64 chunks, ADR 0012 D5) servie en tourniquet ; les chunks se complètent presque ensemble à la fin du premier passage, donc « octets prouvés à 20 s » vaut presque 0 ou presque tout (HYPOTHÈSE appuyée par dec-s0s1-12m : 10,50 Mio prouvés sur 12 sans reconstruction) ; publiée (colonne du bilan), jamais décisive"
+  },
+  "grandeurs_publiees": ["premier bloc → fichier (s)", "octets prouvés à 20 s", "débit visé", "états/s et blocs décodés/s par source au temps visé", "jamais vus (sans bandeau, entre états vus, pendant une veille)", "symboles exclusifs et partagés par source (contribution marginale)", "attente de visée, pertes de visée, gels", "CPU, mémoire, thermique début → fin, attente thermique", "redémarrages de caméra, replis"],
+  "exclusions": {
+   "jamais_vise": "aucune période de 2 s de bandeau stable en 60 s : SANS MESURE, compté à part par configuration, jamais remplacé, jamais moyenné",
+   "degrade": "état « degrade » (capteur abandonné, repli du chien de garde) : hors critère, nommé ; deux essais dégradés ou plus dans une configuration sont un RÉSULTAT publié (stabilité)",
+   "refuse": "essai refusé (exemption de veille de la source de visée absente, configuration refusée) : défaut de préparation, comparaison arrêtée, rien n'est conclu",
+   "visee_perdue": "pertes de visée après l'origine (visee.pertes_visee_s) supérieures à 25 % de min(Q ; 40 s) : hors critère, publié à côté avec son Q (seuil fixé d'avance, HYPOTHÈSE de séance) ; les gels ne sont PAS une exclusion (ils appartiennent à la configuration)",
+   "echec_technique": "rapport.json absent, redémarrage du téléphone ou de l'application pendant l'essai : hors critère, nommé ; un redémarrage du téléphone est publié comme incident",
+   "emission": "émission H-A morte, relancée ou différente (module, fichier) pendant l'essai : essai hors critère ; une seule émission vaut pour tout le volet",
+   "thermique": "essai lancé au-dessus du seuil thermique après 90 s d'attente : GARDÉ, signalé",
+   "effectifs": "valides = mesurés moins exclus ; une comparaison exige au moins 3 essais valides de chaque côté (variante complète), 2 (variante courte) ; sinon « non concluant », avec la raison"
+  },
+  "critere": {
+   "comparaisons_decisives": ["PRINCIPALE : s0s1 contre natif-4k", "SECONDAIRE : s0s1 contre s1 (apport du second capteur à capteur principal égal)"],
+   "comparaison_publiee_sans_conclusion": "natif-4k contre s1 (aucune conclusion multicapteur)",
+   "regle": "Pour X = s0s1 et Y = natif-4k (principale) ou s1 (secondaire) : « avantage de X sur Y » si (i) effectifs suffisants ; (ii) SÉPARATION COMPLÈTE : chaque Q valide de X est strictement inférieur à chaque Q valide de Y (un ex aequo, censurés compris, empêche la séparation) ; (iii) médiane(Q de Y) / médiane(Q de X) ≥ 1,15, Q censuré compté 40 s. « Désavantage » : même règle, X et Y échangés. Sinon : « aucune différence établie ».",
+   "hasard_calcul": "CALCUL, sous l'hypothèse d'essais échangeables (aucune différence réelle) : probabilité d'une séparation complète dans un sens donné = 1 / C(n + m, n) : 1/70 ≈ 0,014 pour 4 contre 4 ; 1/35 pour 3 contre 4 ; 1/20 pour 3 contre 3 ; 1/6 ≈ 0,17 pour 2 contre 2. Deux comparaisons décisives, deux sens : au plus 4/70 ≈ 0,057 en variante complète (borne de Bonferroni). Aucun autre test.",
+   "seuil_rapport": "1,15 : fixé d'avance par jugement (HYPOTHÈSE de séance) : en dessous, le gain ne vaudrait pas la charge d'un second capteur (4,0 cœurs contre 2,4, MESURE antérieure) ; décision seuil_rapport_A",
+   "variante_courte": "mêmes règles avec 2 essais par configuration : le résultat s'écrit « indication » et jamais « montré »",
+   "multiplicite": "une seule configuration multicapteur, désignée d'avance ; aucune grandeur secondaire, aucune autre paire et aucun sous-ensemble d'essais ne peut conclure à un avantage"
+  },
+  "predictions": [
+   {"id": "P-A1", "enonce": "natif-4k : médiane de Q dans [17 ; 30] s ; 0 ou 1 essai censuré sur 4", "etiquette": "MESURE antérieure (20,47 s, une prise, dec-natif4k-12m) ; fourchette HYPOTHÈSE (pertes de visée à la main)"},
+   {"id": "P-A2", "enonce": "s1 : médiane de Q dans [26 ; 40] s", "etiquette": "MESURE antérieure (31,60 s, une prise, dec-s1-12m) ; fourchette HYPOTHÈSE"},
+   {"id": "P-A3", "enonce": "s0s1 : médiane de Q dans [14 ; 26] s, valeur centrale 17,8 s", "etiquette": "CALCUL : 526 blocs décodés/s du principal dans la seule fenêtre visée de dec-s0s1-12m (MESURE antérieure, NOTE_analyse § 2) × 1,311 Kio par bloc (600,4 Kio/s / 458 blocs/s en natif 4K) = 689,6 Kio/s sans l'apport propre de s0 ; 12 288 Kio / 689,6 = 17,8 s ; HYPOTHÈSE : une fenêtre de 17 s vaut pour un essai entier"},
+   {"id": "P-A4", "enonce": "comparaison SECONDAIRE s0s1 contre s1 : « avantage de s0s1 » (rapport des médianes ≥ 1,5)", "etiquette": "CALCUL de P-A2 et P-A3 : 31,60 / 17,8 = 1,78 ; HYPOTHÈSE : la charge de s0 ne dégrade pas le principal comme à trois capteurs"},
+   {"id": "P-A5", "enonce": "comparaison PRINCIPALE s0s1 contre natif-4k : rapport des médianes dans [0,8 ; 1,5] ; verdict NON prédit (valeur centrale au seuil)", "etiquette": "CALCUL de P-A1 et P-A3 : 20,47 / 17,8 = 1,15"},
+   {"id": "P-A6", "enonce": "aucun redémarrage du téléphone ; au plus un essai dégradé dans tout le volet", "etiquette": "MESURE antérieure : 14 essais en YUV sans redémarrage ni perte de tampon ; le redémarrage du 2026-12-09 venait d'un mélange PRIVATE / YUV, refusé depuis"},
+   {"id": "P-A7", "enonce": "CPU de l'application : s0s1 de 3,5 à 4,5 cœurs ; s1 de 2,0 à 2,8 ; natif-4k de 1,7 à 2,5", "etiquette": "MESURE antérieure (4,0 ; 2,4 ; 1,96 cœur, une prise chacune) ; fourchettes HYPOTHÈSE"}
+  ],
+  "conclusions_par_cas": {
+   "avantage_principal": "« Sur cette séance (un téléphone S24PLUS-A, tenu à la main, environ 32 cm, écran 3200 × 2000, signal G-C, fichier de 12 Mio, réception temps réel sur le téléphone), s0s1 a reconstruit le fichier plus vite que la caméra native 3840 × 2160 dans chacun des n essais valides ; rapport des médianes R. » Suivi de la probabilité de hasard (CALCUL) et des exclusions par configuration.",
+   "aucune_difference_principale": "« Aucun avantage multicapteur établi sur cette séance face au meilleur monocaméra comparable » (médianes, étendues, effectifs publiés) ; ce n'est pas la preuve d'une absence d'avantage.",
+   "desavantage_principal": "« Le monocaméra natif 3840 × 2160 a fait mieux que s0s1 sur cette séance » ; la cause (charge, visée, contenu des images) n'est pas établie par ce volet.",
+   "secondaire": "Même gabarit pour s0s1 contre s1 : « le second capteur a (ou n'a pas) accéléré la reconstruction à capteur principal égal ».",
+   "non_concluant": "« Non concluant : <raison> » (effectifs insuffisants après exclusions, émission interrompue, comparaison refusée) ; rien d'autre n'est conclu.",
+   "courte": "Variante courte : « indication en faveur de … » ou « aucune indication », jamais « montré »."
+  }
+ },
+ "volet_B": {
+  "questions": {
+   "QB1": "À M = 20, GC-E5 (1280 × 720, double distance, environ 64 cm) échoue-t-il encore au décodage du PRODUIT (front du verdict, seuil de pureté 0,95) sur de nouvelles prises (répétabilité de l'échec de la séance G) ?",
+   "QB2": "La variante de DIAGNOSTIC figée « forme (ii) gardée » (docs/reports/data/g_arc_20261209/rustine3.patch, SHA-256 3adf216aea2e6d020a25638b74a84717ba4704c04fc1b3a8adcbe12f2371bdff) reconstruit-elle GC-E5 sur ces prises, comme sur la prise de G ?",
+   "QB3": "Variante complète : à M = 32 (bandes de règle d'environ 3,4 px de capture), GC-E5 garde-t-il au moins 0,85 de rangées propres et perd-il au plus 5 % des blocs c8:0 ?",
+   "QB4": "Variante complète : l'écart de rangées propres entre GC-E5p (640 × 360 de près) et GC-E5 se retrouve-t-il dans chaque paire de la même émission ?"
+  },
+  "emissions": {
+   "H-B20": "vorqalux-tx send gC_512k.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 6 --module 20 --loop (emission_H B20)",
+   "H-B32": "même commande, --module 32 (emission_H B32) ; module contrôlé avant chaque cadrage et chaque prise (cadrer_H, cap_H : emission.json de l'émission courante)"
+  },
+  "prises": "plan_H_lab.tsv : 58 s, 30 i/s, 1 742 images, pose 8 ms, ISO 110 (session.env), application de capture du labo (lab-run.sh --defer-pull) ; cadrage par l'échelle du produit (cadrer_H) : fenêtre 0,465 à 0,485 éq. 4K à double distance, 0,93 à 0,97 de près ; quatre cadrages au plus, puis prise quand même, consignée",
+  "decodages": {
+   "verdict_produit": "vorqalux fast-decode --capture <prise> --out <d>/dec_eq --expect-sha256 <SHA de gC_512k.bin> --neighbor-eq (binaire figé de H, Windows) ; sans égaliseur publié à côté (--out <d>/dec)",
+   "admission_par_type": "ff1-labreplay ff1-run --capture <prise> --file gC_512k.bin --txlog <prise>/tx_log.jsonl --out <d>/ff1run_eq --neighbor-eq --codes affiche --fast-decode <d>/dec_eq/rapport (binaire figé de H, Windows)",
+   "reference_G": "même fast-decode par le vorqalux.exe figé de G (SHA-256 eb40b4445e3cfacb…, registre_G.json) : DIAGNOSTIC publié à côté (comparabilité avec G)",
+   "variante_forme_ii_gardee": "TRAVAIL=<travail> <travail>/arc3/scripts/c_prise.sh <nom> <prise> gC_512k.bin ref (G_arc.md § 7 ; scripts3/c_prise.sh SHA-256 9a1dc6bdbb658a9a28c1959f67aa061044ddb610d9fac17a90f1e80d92f77bd5) : DIAGNOSTIC, machine de calcul ; « sans » et « forme (ii) gardée » au seuil 0,95 ; rangées propres lues dans son resume.csv",
+   "instrument_par_rangee": "TRAVAIL=<travail> <travail>/rangees/scripts/r_prise.sh <nom> <prise> gC_512k.bin <prise>/tx_log.jsonl ref 0.80 0.70 (G_rangees.md § 8) : DIAGNOSTIC, rangées mêlées et plus proches de c ± 1, par bande de pureté",
+   "ordre": "tout décodage APRÈS la séance, sans le propriétaire ; aucun décodage pendant une émission ; chaque prise décodée seule, à froid"
+  },
+  "grandeurs": "par prise : statut (PASS ou INCOMPLETE), temps jusqu'au fichier, blocs c8:0 perdus / blocs c8:0, pertes par type, admission de chaque type (règle ci-dessous) ; rangées propres au seuil 0,95 (DIAGNOSTIC, c_prise.sh : « sans » et variante) ; échelle médiane éq. 4K, images à quatre marqueurs, vitesse du centre ; rangées mêlées (instrument par rangée)",
+  "exclusions": {
+   "echelle": "prise dont l'échelle médiane mesurée sort de [0,44 ; 0,52] éq. 4K (GC-E5, double distance) ou de [0,88 ; 1,04] (GC-E5p, de près) : hors QB1 à QB4, publiée (la prise E5 de G était à 0,492 : CALCUL 0,1641 × 3840 / 1280)",
+   "controle": "contrôle de prise en ÉCHEC, émission rompue ou non couverte (cap 23), jeu partiel : une seule reprise « -bis » sur la même émission ; un second échec est publié",
+   "emission": "émission morte ou relancée : nouvelle émission déclarée ; les prises de part et d'autre ne forment pas une paire pour QB4"
+  },
+  "admission_type_par_type": {
+   "decision": "Décision du propriétaire du 2026-12-07 (docs/DIRECTIVE_2026-12-07_decisions_seance_G.md, REC-G-03) : admission TYPE PAR TYPE pour les futures séances préenregistrées, sans modifier rétroactivement le verdict de G.",
+   "regle": "Un type T d'une prise P est ADMIS si et seulement si les clauses (a), (b) et (c) sont tenues pour T. Clause (a) : R / GMI ≤ 0,80, GMI avec égaliseur du type (colonne gmi_cellules_codees_bits de <d>/ff1run_eq/types_rejeu.csv) ; elle n'est RECEVABLE pour T que si : 1. (chaîne attestée, pour la prise) <d>/ff1run_eq/verdict.json porte egaliseur = oui, fast_decode.neighbor_eq vrai, fast_decode.identical = fast_decode.compared > 0, rapport = <d>/dec_eq/rapport, agreement.real_block_diff = 0, calib_diff = 0, product_wrong_payload = 0, states_disagree_chain = 0, exit_code ∈ {0, 6, 7, 8} ; 2. (type mesuré) T a au moins un état évalué et au moins 10⁶ cellules codées (cellules_codees_gmi) ; 3. (plateforme du verdict) rejeu par le ff1-labreplay figé de H, sous Windows, comme le verdict ; 4. (écart en coset) l'outil porte les correctifs (a) et (b) (commit 35090f9 ou postérieur) : l'écart du rejeu en coset doit être NUL pour T ; un écart non nul rend non recevable la GMI du SEUL type T, jusqu'à explication. Une prise qui manque le point 1 : tous ses types « non jugeable (a) », comptés non admis. Clause (b) : ε_D5 ≤ 10 % sur toute la capture (un état affiché jamais observé compte ses B blocs). Clause (c) : borne haute unilatérale de Clopper-Pearson à 95 % des pertes sur les états des colonnes « 4 marqueurs » de types.csv du verdict (décision D2 de G) ≤ 2 %, sur au moins 300 blocs ; sous 300 blocs : non jugeable, non admis. Pertes des clauses (b) et (c) : types.csv du verdict, jamais types_rejeu.csv.",
+   "seuils": "10⁶ cellules codées et écart nul : seuils de la proposition du 2026-12-07 (G_enquete_coset.md § 10), calibrés sur G et NON revalidés (REC-G-12) ; décision seuils_REC_G_12",
+   "portee": "Aucune clause transitoire : les pièces de H sont produites par l'outil corrigé. Aucun effet sur le verdict de G (registre_G.json figé, commit ec2a81c)."
+  },
+  "predictions": [
+   {"id": "P-B1", "enonce": "GC-E5, M = 20, produit : INCOMPLETE dans chaque prise admise ; rangées propres < 0,60 ; c8:0 perdus > 30 %", "etiquette": "MESURE antérieure (G : INCOMPLETE ; 0,398 ; 622 / 1 086 = 57 %, une prise) et HYPOTHÈSE de répétabilité (G_enquete_double_distance § 9, point 2)"},
+   {"id": "P-B2", "enonce": "GC-E5, M = 20, forme (ii) gardée : PASS dans chaque prise admise ; c8:0 perdus ≤ 25 %", "etiquette": "DIAGNOSTIC (G_arc § 10 : PASS en 50,0 s, 162 / 1 086 = 14,9 %, une prise) et HYPOTHÈSE de répétabilité"},
+   {"id": "P-B3", "enonce": "GC-E5p, M = 20, produit : PASS ; rangées propres dans [0,65 ; 0,85] ; c8:0 non admis par la clause (c)", "etiquette": "MESURE antérieure (G : PASS ; 0,757 ; 40 / 1 086, refusé par (c))"},
+   {"id": "P-B4", "enonce": "GC-E5p, M = 20, forme (ii) gardée : 0 bloc c8:0 perdu", "etiquette": "DIAGNOSTIC (G_arc § 10 : 40 → 0, une prise)"},
+   {"id": "P-B5", "enonce": "GC-E5, M = 32, produit : rangées propres ≥ 0,85 ; c8:0 perdus ≤ 5 % ; PASS", "etiquette": "HYPOTHÈSE de dimensionnement (G_enquete_double_distance § 9, point 2), non tirée d'une mesure ; appui indirect : GC-E4, bandes de 4,09 px, 0,907 (MESURE antérieure)"},
+   {"id": "P-B6", "enonce": "GC-E5p, M = 32, produit : PASS ; rangées propres ≥ 0,90", "etiquette": "HYPOTHÈSE (même appui que P-B5)"},
+   {"id": "P-B7", "enonce": "QB4 : rangées propres GC-E5p − GC-E5 ≥ 0,20 dans chaque paire de H-B20", "etiquette": "MESURE antérieure (G : 0,757 − 0,398 = 0,359, une paire) et HYPOTHÈSE"},
+   {"id": "P-B8", "enonce": "instrument par rangée : rangées admises plus proches de c ± 1 que de c ≤ 0,1 % à chaque seuil", "etiquette": "DIAGNOSTIC (G_rangees : 2 rangées sur GC-E3) et HYPOTHÈSE ; GC-E5 et GC-E5p au seuil 0,80 : NOT RUN jusqu'ici"}
+  ],
+  "criteres": {
+   "QB1": "Sur les prises GC-E5 M = 20 admises (au moins 2 exigées, sinon « non concluant ») : toutes INCOMPLETE → « la double distance échoue encore à M = 20 avec le décodeur du produit » ; toutes PASS → « la double distance passe à M = 20 sur ces prises » ; sinon « non répétable : k sur n ».",
+   "QB2": "Sur les prises GC-E5 M = 20 admises INCOMPLETE au produit : toutes PASS avec la variante → « diagnostic de G_arc § 10 répliqué sur n prises » ; aucune → « réplication démentie » ; sinon « k sur n ». Sans prise INCOMPLETE : « sans objet », valeurs publiées.",
+   "QB3": "Une prise par mode : « hypothèse de dimensionnement tenue sur cette prise » si rangées propres ≥ 0,85 et c8:0 perdus ≤ 5 % pour HB32-E5 ; sinon « démentie sur cette prise ».",
+   "QB4": "« Écart répété » si rangées propres de GC-E5p − GC-E5 ≥ 0,20 dans chacune des deux paires (HB-E5-1 avec HB-E5p-1, HB-E5-2 avec HB-E5p-2) ; sinon « non répété ».",
+   "predictions": "chaque prédiction P-B1 à P-B8 publiée « tenue », « démentie » ou « non jugeable » (prise absente ou exclue), avec la valeur mesurée"
+  },
+  "conclusions_par_cas": {
+   "echec_repete": "« La double distance échoue encore : GC-E5 à M = 20 n'est pas reconstruit par le décodeur du produit (n prises sur n) » ; la cause physique reste non établie.",
+   "echec_non_repete": "« L'échec de G n'est pas répété (k prises sur n reconstruites) » ; l'échec de G n'est pas réinterprété (verdict figé).",
+   "variante_repliquee": "« La variante forme (ii) gardée reconstruit GC-E5 sur n nouvelles prises (DIAGNOSTIC) » ; elle reste NON candidate pour le produit (critère de G_arc § 10 : pertes sur des prises de près) ; toute modification du décodeur de production revient au propriétaire.",
+   "variante_dementie": "« La reconstruction de GC-E5 par la variante ne se répète pas » (DIAGNOSTIC).",
+   "M32": "« À M = 32, cette prise GC-E5 garde / ne garde pas … » : si M = 32 rétablit GC-E5 et M = 20 échoue, la taille de la trame en pixels de capture est en cause, SANS séparer bandes de règle et marqueurs (M = 32 agrandit les deux et change la grille)."
+  }
+ },
+ "ne_pourra_pas_etre_conclu": [
+  "une généralisation à un autre téléphone, une autre distance, un autre écran, un autre signal ou un autre fichier : une séance, un téléphone, tenu à la main",
+  "un avantage multicapteur en portée, en mouvement, en endurance (30 min) ou en énergie : non mesurés ici",
+  "la cause d'un écart entre configurations (charge, phase caméra / écran, mode du capteur, visée) : le rejeu hors ligne des images du principal n'est pas dans cette séance",
+  "un gain hors ligne : volet A en temps réel seulement ; gains hors ligne et temps réel restent distincts",
+  "une signification statistique au-delà de la probabilité de hasard calculée (aucun autre test)",
+  "la cause physique de l'échec à double distance (H1 à H4 de l'enquête non séparées) ; le rôle du bougé (H3) : aucun support",
+  "à M = 32, la part des bandes de règle et celle des marqueurs",
+  "une admission de la variante de diagnostic dans le produit ; tout effet rétroactif sur le verdict de G"
+ ],
+ "interdits": ["« deux récepteurs », « simultanés » (au sens de deux appareils), « validation finale »", "conclure sur une grandeur, une paire ou un sous-ensemble non désignés ici", "décoder pendant une émission", "relancer ou toucher l'émetteur entre deux essais ou prises d'une émission", "filmer avant le gel publié"],
+ "pieces": {
+  "volet_A": "<séance>/volet_A : bilan_comparaison.txt, journal.txt, un dossier par essai (rapport.json, trace.jsonl, résumé, thermique, top), contrôle de l'émission avant et après",
+  "volet_B": "<séance>/<étape> : run.json, tx_log.jsonl, emission_prise.json, capture (bruts gardés hors dépôt) ; décodages sous <séance>/decodages",
+  "emissions": "<séance>/emissions/<id> : emission.json, txlog.jsonl, report.json, tx.out",
+  "depot": "aucun brut, aucun run.json ni session.env dans le dépôt ; extraits texte sans chemin de machine ni numéro de série"
+ },
+ "gel": "lab/tools/seanceH/geler_registre_H.py --figer --seance <séance> : choix des décisions écrits dans ce fichier (commit), arbre propre sur les chemins suivis, binaires construits par preparer_seance_H.sh construire ; registre_H.json FIGÉ committé SEUL, SHA-256 publié avant la première prise"
+}

@@ -23,6 +23,7 @@ import com.vorqalux.receiver.camera.multi.StreamFormat
 import com.vorqalux.receiver.camera.multi.SyncAccumulator
 import com.vorqalux.receiver.camera.multi.TimestampRing
 import com.vorqalux.receiver.camera.multi.UseCaseOption
+import com.vorqalux.receiver.engine.NativeMultiSink
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -358,17 +359,17 @@ class MultiCapturePlanTest {
         assertEquals(-1, StatsFrameSink.sampleMean(ByteBuffer.allocateDirect(10), 0, 0, 8, 8, 16, 1))
 
         val sink = StatsFrameSink()
-        assertEquals(SensorFrameSink.ACCEPTED, sink.onFrame(1, buf, w, h, 16, 1, 1L, -1, -1, -1, -1L, 1))
+        assertEquals(SensorFrameSink.ACCEPTED, sink.onFrame(1, buf, w, h, 16, 1, 1L, -1L, -1, -1, -1, -1L, 1))
         sink.onCrop(1, 0, 0, 6, 2)
-        assertEquals(SensorFrameSink.ACCEPTED, sink.onFrame(1, buf, w, h, 16, 1, 2L, 8_000_000, 110, 20_000_000, -1L, 1))
+        assertEquals(SensorFrameSink.ACCEPTED, sink.onFrame(1, buf, w, h, 16, 1, 2L, -1L, 8_000_000, 110, 20_000_000, -1L, 1))
         assertEquals(100.0, sink.takeMeanLuma(1)!!, 1e-9)
         assertNull(sink.takeMeanLuma(1))
         sink.refuse = true
-        assertEquals(SensorFrameSink.REFUSED_BUSY, sink.onFrame(1, buf, w, h, 16, 1, 3L, -1, -1, -1, -1L, 1))
+        assertEquals(SensorFrameSink.REFUSED_BUSY, sink.onFrame(1, buf, w, h, 16, 1, 3L, -1L, -1, -1, -1, -1L, 1))
         sink.refuse = false
         // La progression survit aux reconfigurations (nouvelle génération).
         sink.onSourcesConfigured(2, listOf(SourceDescriptor(1, 2, "x-w", w, h, StreamFormat.YUV, 5.4f, 90, 1, null)))
-        assertEquals(SensorFrameSink.ACCEPTED, sink.onFrame(1, buf, w, h, 16, 1, 4L, -1, -1, -1, -1L, 1))
+        assertEquals(SensorFrameSink.ACCEPTED, sink.onFrame(1, buf, w, h, 16, 1, 4L, -1L, -1, -1, -1, -1L, 1))
         assertEquals(3, sink.accepted.get(1))
         assertEquals(2, sink.generation)
         assertNotNull(sink.takeMeanLuma(1))
@@ -408,5 +409,40 @@ class MultiCapturePlanTest {
         // Aucun résultat antérieur : rien d'inventé.
         assertEquals(MetaRing.NONE, MetaRing(4).resolve(img1, out))
         assertEquals(MetaRing.NONE, rings[2].resolve(t0 - period, out))
+    }
+
+    @Test
+    fun physicalTimestampIsExactOrEstimatedFromThePreviousResultOfTheSameSensor() {
+        // Mêmes valeurs mesurées : image = horodatage logique ; physique décalé, dérive ≈ 40 µs/s.
+        val period = 36_297_000L
+        val t0 = 831_148_647_261_351L
+        val offsets = longArrayOf(-43_966_855L, 0L, -16_157_690L)
+        val out = LongArray(6)
+        val rings = Array(3) { MetaRing(16) }
+        for (s in 0..2) rings[s].put(t0, t0 + offsets[s], 8_000_000L, 110, 1L, 1_000L)
+        val img1 = t0 + period
+        val drift = 1_500L // dérive sur une période (≈ 40 µs/s × 36 ms)
+        for (s in 0..2) {
+            // Image arrivée avant son résultat : physique ESTIMÉ par l'écart du résultat précédent.
+            val kind = rings[s].resolve(img1, out)
+            assertEquals(MetaRing.PREVIOUS, kind)
+            val est = MetaRing.physicalTimestamp(kind, img1, out)
+            assertEquals(img1 + offsets[s], est)
+            // Le vrai physique (connu plus tard) ne s'en écarte que de la dérive.
+            val truth = img1 + offsets[s] + drift
+            assertTrue(kotlin.math.abs(truth - est) <= drift)
+            // Résultat arrivé : physique EXACT.
+            rings[s].put(img1, truth, 8_000_000L, 110, 1L, 1_001L)
+            val k2 = rings[s].resolve(img1, out)
+            assertEquals(MetaRing.EXACT, k2)
+            assertEquals(truth, MetaRing.physicalTimestamp(k2, img1, out))
+        }
+        // Capteur actif (s1) : physique = image. Aucun résultat : inconnu (−1), jamais inventé.
+        assertEquals(img1 + drift, MetaRing.physicalTimestamp(rings[1].resolve(img1, out), img1, out))
+        assertEquals(-1L, MetaRing.physicalTimestamp(MetaRing(4).resolve(img1, out), img1, LongArray(6)))
+        // Remis au natif : physique s'il est connu, sinon l'image ; option coupée : toujours l'image.
+        assertEquals(img1 - 5L, NativeMultiSink.submittedTimestamp(true, img1, img1 - 5L))
+        assertEquals(img1, NativeMultiSink.submittedTimestamp(true, img1, -1L))
+        assertEquals(img1, NativeMultiSink.submittedTimestamp(false, img1, img1 - 5L))
     }
 }

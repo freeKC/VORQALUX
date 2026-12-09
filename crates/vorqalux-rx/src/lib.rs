@@ -176,9 +176,9 @@ pub mod ff1 {
     /// Pipeline FF1 temps réel : fils à grain grossier, files bornées, dégradation graduée.
     pub mod realtime {
         pub use vq_fast::ff1::realtime::{
-            AbandonCause, AbandonEvent, Ff1Realtime, FrameEvent, FramePlane, Latency, QueueStats,
-            RealtimeConfig, RealtimeEvent, RealtimeStats, StateEvent, Submit, ThreadBusy,
-            DEFAULT_REGISTER_EVERY, MAX_THREADS,
+            AbandonCause, AbandonEvent, Ff1Realtime, FrameEvent, FramePlane, FrontWatch, Latency,
+            QueueStats, RealtimeConfig, RealtimeEvent, RealtimeStats, StateEvent, Submit,
+            ThreadBusy, DEFAULT_REGISTER_EVERY, MAX_THREADS,
         };
     }
 }

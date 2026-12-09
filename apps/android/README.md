@@ -135,6 +135,37 @@ automatique « first » (filtre `vq_empreinte_attendue`), défauts de caméra du
 `tools/mc_rx_phone.sh campagne-decodage --empreinte SHA256 [--secondes 120] [--tailles 1920x1080]`
 (natif au début et à la fin, natif à fils élargis et en 3840 × 2160, attente thermique avant
 chaque essai, `--ordre-inverse`).
+
+Protocole de mesure (avec décodage) : une session native de VISÉE jetable (consentement manuel,
+veille coupée, magasin effacé) lit le bandeau ; après `vq_visee_s` (2) secondes consécutives où la
+source `vq_visee_source` (principal par défaut) voit le bandeau (au moins la moitié des images
+traitées par le front, vérifié toutes les 250 ms), elle est fermée et la session de MESURE est
+créée NEUVE, caméra non rouverte : l'ORIGINE du chronomètre est sa création, aucun symbole n'est
+reçu avant (la bascule et les images refusées pendant celle-ci sont tracées). Avant le départ,
+l'écran affiche en grand « VISEZ L'ÉCRAN » et le compte à rebours ; sans visée stable en
+`vq_visee_max_s` (60) s : échec « jamais visé ». Bip au départ et double bip à la fin (`vq_bip`).
+Section `visee` du rapport : attente de visée, temps visé de la source de visée, pertes de visée
+(images traitées sans bandeau) et gels (aucune image traitée) à part, temps jusqu'au fichier et
+premier bloc jusqu'au fichier depuis l'origine, octets prouvés chaque seconde, débit et états par
+seconde au temps visé ; le temps visé natif (union des sources) n'est pas employé. `vq_libelle` :
+nom affiché en grand ; `vq_apercu visee` : vignette de la seule source de visée ; « VEILLE » sur la
+vignette d'une source mise en veille par le natif. `vq_horodatage` : `image` (défaut) ou `physique`
+(option : SENSOR_TIMESTAMP du capteur, exact ou estimé par l'écart du résultat précédent du même
+capteur) ; l'écart physique − image est toujours tracé ; numérotation des captures sur
+l'horodatage de l'image. Comparaison préparée : `tools/mc_rx_phone.sh comparaison --empreinte
+SHA256 [--configs s1,s0s1,trio] [--repetitions 2] [--pause-entre 20] [--secondes 40] [--octets-a
+20]` (`vq_comparaison` : répétitions en nombre PAIR, ordre A B C C B A, source de visée exemptée de
+veille ou essai refusé, enregistrement brut refusé ; annonce et pause avant chaque essai, attente
+thermique ; `bilan_comparaison.txt` : essais, réussis, échecs, dégradés et sans mesure à part,
+temps jusqu'au fichier des réussis, octets prouvés à durée fixe pour tous les essais mesurés).
+
+Enregistrement brut pour rejeu hors ligne : `vq_brut true` (`--brut`), `vq_brut_s` (20),
+`vq_brut_source` : plan Y complet d'UNE source, en plus du décodage, à partir du départ réel, au
+format `vqlab-capture-1` (`vq-multicam/<id>/brut/` : `luma.raw`, `frames.jsonl`, `meta.json` écrit
+en dernier) ; file bornée, images abandonnées par l'enregistreur comptées, jamais d'attente sur le
+fil des images ; refusé avant la caméra si l'espace libre ne garde pas 2 Gio de réserve.
+`tools/mc_rx_phone.sh brut ID` rapatrie, vérifie la taille, puis efface du téléphone ; rejeu :
+`vorqalux fast-decode` sur le dossier.
 Campagne pilotée :
 `tools/mc_rx_phone.sh campagne [--secondes N] [--avec-pannes]` (numéro de série remplacé par
 S24PLUS-A ; essai du script contre un faux adb : `bash apps/android/tools/test_mc_rx_phone.sh`).

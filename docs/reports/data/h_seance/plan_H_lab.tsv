@@ -1,0 +1,12 @@
+# Prises du volet B de la séance H : généré par lab/tools/seanceH/plan_h.py --write, NE PAS ÉDITER À LA MAIN.
+# Format de plan_G.tsv (lu par lab-run.sh, VQ_PLAN) : images = ⌈s × 30⌉ + 2 ; Gio = L × H × images / 2³⁰.
+# Campagne « ff1h:… » : prise filmée sur l'émission continue en cours (emission_H B20 ou B32) ; le module (M = 20
+# ou 32) est contrôlé par cap_H et cadrer_H (conduite_H.sh), pas par lab-run.sh. Pose 8 ms, ISO 110 (session.env).
+step	priority	campaign	screen	size	fps	frame_duration_ns	exposure	chroma	seconds	tour_s	frames	gib	repetitions	repetitions_s1	description
+HB-E5-1	1	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	1280x720	30	-	S	false	58.0	-	1742	1.50	1	1	séance H, volet B, M = 20, E5 : 1280×720 à 30 i/s, double distance, 0,465 à 0,485 éq. 4K (répétition 1)
+HB-E5p-1	2	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	640x360	30	-	S	false	58.0	-	1742	0.37	1	1	séance H, volet B, M = 20, E5' : 640×360 à 30 i/s, de près, 0,93 à 0,97 éq. 4K (répétition 1)
+HB-E5p-2	2	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	640x360	30	-	S	false	58.0	-	1742	0.37	1	1	séance H, volet B, M = 20, E5' : 640×360 à 30 i/s, de près, 0,93 à 0,97 éq. 4K (répétition 2)
+HB-E5-2	1	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	1280x720	30	-	S	false	58.0	-	1742	1.50	1	1	séance H, volet B, M = 20, E5 : 1280×720 à 30 i/s, double distance, 0,465 à 0,485 éq. 4K (répétition 2)
+HB-E5-app	3	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	1280x720	30	-	S	false	58.0	-	1742	1.50	1	1	séance H, volet B, M = 20, E5 : 1280×720 à 30 i/s, double distance, 0,465 à 0,485 éq. 4K (téléphone appuyé, accord du propriétaire)
+HB32-E5	2	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	1280x720	30	-	S	false	58.0	-	1742	1.50	1	1	séance H, volet B, M = 32, E5 : 1280×720 à 30 i/s, double distance, 0,465 à 0,485 éq. 4K (répétition 1)
+HB32-E5p	2	ff1h:program=c2:3x4+c2:2x3+c4:3x4+c8:0x5,hold=6,file=gC_512k.bin	A	640x360	30	-	S	false	58.0	-	1742	0.37	1	1	séance H, volet B, M = 32, E5' : 640×360 à 30 i/s, de près, 0,93 à 0,97 éq. 4K (répétition 1)

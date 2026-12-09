@@ -69,8 +69,14 @@ data class MultiCamArgs(
     val decode: DecodeArgs? = null,
     /** `vq_apercu` : vignettes de visée tirées des images déjà capturées (aucun flux en plus). */
     val preview: Boolean = true,
+    /** `vq_apercu visee` : vignette de la seule source de visée (coût égal d'une configuration à l'autre). */
+    val previewAimOnly: Boolean = false,
     /** `vq_rotation` : rotation ajoutée aux vignettes (0, 90, 180, 270) si l'image n'est pas droite. */
     val previewRotation: Int = 0,
+    /** `vq_libelle` : nom de la configuration affiché en grand avant le départ (campagnes). */
+    val label: String? = null,
+    /** `vq_brut` : enregistrement brut du plan Y d'une source (null : aucun). */
+    val raw: RawArgs? = null,
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("vq_decouverte", discoveryOnly)
@@ -101,8 +107,14 @@ data class MultiCamArgs(
         put("vq_pause", pause?.let { "${it.startS}+${it.durationS}" })
         put("vq_id", runId)
         put("vq_decodage", decode != null)
-        put("vq_apercu", preview)
+        put("vq_apercu", if (!preview) "false" else if (previewAimOnly) "visee" else "true")
         put("vq_rotation", previewRotation)
+        put("vq_libelle", label)
+        put("vq_brut", raw != null)
+        raw?.let { r ->
+            put("vq_brut_s", r.seconds)
+            put("vq_brut_source", r.source)
+        }
         decode?.let { d ->
             put("vq_empreinte_attendue", d.expectedSha256)
             put("vq_fils", "${d.shape.front},${d.shape.ldpc}")
@@ -111,6 +123,12 @@ data class MultiCamArgs(
             put("vq_config", d.configJson)
             put("vq_arret_fichier", d.stopOnFile)
             put("vq_trace_native", d.nativeTrace)
+            put("vq_visee_s", d.aimSeconds)
+            put("vq_visee_source", d.aimSource)
+            put("vq_visee_max_s", d.aimMaxSeconds)
+            put("vq_bip", d.beep)
+            put("vq_horodatage", if (d.sensorTimestamps) "physique" else "image")
+            put("vq_comparaison", d.comparison)
         }
     }
 }
@@ -121,6 +139,8 @@ object MultiCamArgsParser {
         "vq_pose_us", "vq_iso", "vq_groupe", "vq_secondes", "vq_seuil_ms", "vq_panne", "vq_panne_persistante", "vq_pause", "vq_id",
         "vq_decodage", "vq_empreinte_attendue", "vq_fils", "vq_budget_fils", "vq_egaliseur", "vq_config", "vq_arret_fichier",
         "vq_trace_native", "vq_risque_redemarrage", "vq_apercu", "vq_rotation",
+        "vq_visee_s", "vq_visee_source", "vq_visee_max_s", "vq_bip", "vq_horodatage", "vq_libelle",
+        "vq_brut", "vq_brut_s", "vq_brut_source", "vq_comparaison",
     )
 
     /**
@@ -143,6 +163,10 @@ object MultiCamArgsParser {
     /** Réglages de caméra par défaut du décodage : ceux du mode rapide FF1 (pose 8 ms, ISO 110, gabarit vidéo). */
     val DECODE_DEFAULT_MANUAL = ManualExposure(8_000_000L, 110)
     private val NAME = Regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+    private val LABEL = Regex("^[A-Za-z0-9][A-Za-z0-9._+-]{0,47}$")
+    private const val PREVIEW_ALL = 1
+    private const val PREVIEW_NONE = 0
+    private const val PREVIEW_AIM = 2
     private val SIZE = Regex("^(\\d{2,5})[x×X](\\d{2,5})$")
     private val FAULT = Regex("^(toutes|puits|s(?:ource)?(\\d))@(\\d+(?:[.,]\\d+)?)(?:\\+(\\d+(?:[.,]\\d+)?))?$")
     private val PAUSE = Regex("^(\\d+(?:[.,]\\d+)?)\\+(\\d+(?:[.,]\\d+)?)$")
@@ -157,7 +181,10 @@ object MultiCamArgsParser {
         val id = str(extras, "vq_id")?.also { require(NAME.matches(it)) { "vq_id « $it » : nom simple attendu [A-Za-z0-9._-]" } }
         val selection = selection(str(extras, "vq_capteurs"))
         val decoding = bool(extras, "vq_decodage") ?: false
-        val decodeKeys = listOf("vq_empreinte_attendue", "vq_fils", "vq_budget_fils", "vq_egaliseur", "vq_config", "vq_arret_fichier", "vq_trace_native")
+        val decodeKeys = listOf(
+            "vq_empreinte_attendue", "vq_fils", "vq_budget_fils", "vq_egaliseur", "vq_config", "vq_arret_fichier", "vq_trace_native",
+            "vq_visee_s", "vq_visee_source", "vq_visee_max_s", "vq_bip", "vq_horodatage", "vq_comparaison",
+        )
         if (!decoding) require(decodeKeys.none { extras[it] != null }) { "${decodeKeys.filter { extras[it] != null }} exigent vq_decodage true" }
         val sizes = str(extras, "vq_tailles")?.let { s -> s.split(',').map { size(it.trim()) } }
             ?: listOf(if (decoding) DECODE_DEFAULT_SIZE else MultiCapturePlanner.DEFAULT_SIZE)
@@ -193,6 +220,16 @@ object MultiCamArgsParser {
         val seconds = int(extras, "vq_secondes", 1, 86_400) ?: 60
         val stall = (int(extras, "vq_seuil_ms", 500, 60_000) ?: 3_000).toLong()
         val faults = str(extras, "vq_panne")?.let { faults(it) } ?: emptyList()
+        val preview = when (val v = extras["vq_apercu"]) {
+            null -> PREVIEW_ALL
+            is String -> when (v.trim().lowercase()) {
+                "true", "1", "oui", "yes", "toutes" -> PREVIEW_ALL
+                "false", "0", "non", "no" -> PREVIEW_NONE
+                "visee", "visée" -> PREVIEW_AIM
+                else -> throw IllegalArgumentException("vq_apercu « $v » : true, false ou visee")
+            }
+            else -> if (bool(extras, "vq_apercu") == true) PREVIEW_ALL else PREVIEW_NONE
+        }
         val pause = str(extras, "vq_pause")?.let { p ->
             val m = PAUSE.matchEntire(p.trim()) ?: throw IllegalArgumentException("vq_pause « $p » : DÉBUT+DURÉE en secondes (ex. 15+5)")
             PauseSpec(num(m.groupValues[1]), num(m.groupValues[2])).also { require(it.durationS > 0) { "vq_pause : durée > 0" } }
@@ -207,7 +244,18 @@ object MultiCamArgsParser {
             pause = pause,
             runId = id,
             decode = if (decoding) decodeArgs(extras) else null,
-            preview = bool(extras, "vq_apercu") ?: true,
+            preview = preview != PREVIEW_NONE,
+            previewAimOnly = preview == PREVIEW_AIM,
+            label = str(extras, "vq_libelle")?.also { require(LABEL.matches(it)) { "vq_libelle « $it » : [A-Za-z0-9._+-], 48 caractères au plus" } },
+            raw = if (bool(extras, "vq_brut") == true) {
+                RawArgs(
+                    seconds = int(extras, "vq_brut_s", 1, RawArgs.MAX_SECONDS) ?: RawArgs.DEFAULT_SECONDS,
+                    source = int(extras, "vq_brut_source", 0, 7),
+                )
+            } else {
+                require(extras["vq_brut_s"] == null && extras["vq_brut_source"] == null) { "vq_brut_s et vq_brut_source exigent vq_brut true" }
+                null
+            },
             previewRotation = (int(extras, "vq_rotation", 0, 270) ?: 0).also {
                 require(it % 90 == 0) { "vq_rotation : 0, 90, 180 ou 270" }
             },
@@ -243,7 +291,24 @@ object MultiCamArgsParser {
             configJson = config,
             stopOnFile = bool(extras, "vq_arret_fichier") ?: true,
             nativeTrace = bool(extras, "vq_trace_native") ?: true,
-        )
+            aimSeconds = int(extras, "vq_visee_s", 0, 30) ?: DecodeArgs.DEFAULT_AIM_S,
+            aimSource = int(extras, "vq_visee_source", 0, 7),
+            aimMaxSeconds = int(extras, "vq_visee_max_s", 5, 3_600) ?: DecodeArgs.DEFAULT_AIM_MAX_S,
+            beep = bool(extras, "vq_bip") ?: true,
+            sensorTimestamps = when (val h = str(extras, "vq_horodatage")?.lowercase()) {
+                "physique" -> true
+                null, "image", "logique" -> false
+                else -> throw IllegalArgumentException("vq_horodatage « $h » : physique ou image")
+            },
+            comparison = bool(extras, "vq_comparaison") ?: false,
+        ).also { d ->
+            // Comparaison : protocole de visée obligatoire (session de mesure neuve à l'origine) et
+            // aucune charge d'écriture propre à certains essais.
+            require(!d.comparison || d.aimSeconds > 0) { "vq_comparaison exige le protocole de visée (vq_visee_s > 0)" }
+            require(!d.comparison || bool(extras, "vq_brut") != true) {
+                "vq_comparaison : vq_brut refusé (l'écriture du plan Y chargerait certains essais seulement ; faire un essai dédié hors tableau)"
+            }
+        }
     }
 
     fun selection(v: String?): SensorSelection {
@@ -346,12 +411,19 @@ data class Framing(
     val bannerPerS: Long?,
     val framesPerS: Long?,
     val decoding: Boolean,
+    /** Source en veille côté natif (aucun bandeau depuis 2 s : une image analysée sur 10) ; null si inconnu. */
+    val standby: Boolean? = null,
+    /** Images ignorées par la veille sur la dernière seconde. */
+    val standbySkippedPerS: Long? = null,
 ) {
     /** Des états optiques arrivent : cadrage bon (affiché en vert). */
     val good: Boolean get() = (statesPerS ?: 0) > 0
 
     val label: String
-        get() = if (decoding) "états ${statesPerS ?: "-"}/s  blocs ${blocksPerS ?: "-"}/s  bandeau ${bannerPerS ?: "-"}/${framesPerS ?: "-"}"
+        get() = if (decoding) {
+            "états ${statesPerS ?: "-"}/s  blocs ${blocksPerS ?: "-"}/s  bandeau ${bannerPerS ?: "-"}/${framesPerS ?: "-"}" +
+                if (standby == true) "  VEILLE (${standbySkippedPerS ?: "-"} ignorées/s)" else ""
+        }
         else "${framesPerS ?: "-"} i/s (sans décodage)"
 }
 
@@ -371,7 +443,41 @@ data class DecodeArgs(
     val stopOnFile: Boolean = true,
     /** `vq_trace_native` : trace JSONL native (≈ 10 Kio par seconde). */
     val nativeTrace: Boolean = true,
-)
+    /** `vq_visee_s` : secondes consécutives de bandeau exigées avant le départ ([AimGate]) ; 0 : aucun protocole. */
+    val aimSeconds: Int = DEFAULT_AIM_S,
+    /** `vq_visee_source` : source dont le bandeau décide de la visée (null : le capteur principal du plan). */
+    val aimSource: Int? = null,
+    /** `vq_visee_max_s` : attente de visée au plus, puis échec « jamais visé ». */
+    val aimMaxSeconds: Int = DEFAULT_AIM_MAX_S,
+    /** `vq_bip` : bip court au départ réel, deux à la fin. */
+    val beep: Boolean = true,
+    /** `vq_horodatage` : image (défaut) ou physique (SENSOR_TIMESTAMP du capteur quand il est connu, option). */
+    val sensorTimestamps: Boolean = false,
+    /**
+     * `vq_comparaison` : essai d'une campagne de comparaison : protocole de visée obligatoire,
+     * source de visée exemptée de veille (essai refusé si la bibliothèque ne le permet pas),
+     * enregistrement brut refusé.
+     */
+    val comparison: Boolean = false,
+) {
+    companion object {
+        const val DEFAULT_AIM_S = 2
+        const val DEFAULT_AIM_MAX_S = 60
+    }
+}
+
+/** Enregistrement brut (`vq_brut true`) : plan Y complet d'UNE source, format vqlab-capture-1. */
+data class RawArgs(
+    /** `vq_brut_s` : durée enregistrée au plus. */
+    val seconds: Int = DEFAULT_SECONDS,
+    /** `vq_brut_source` : source enregistrée (null : capteur principal du plan, ou source de visée). */
+    val source: Int? = null,
+) {
+    companion object {
+        const val DEFAULT_SECONDS = 20
+        const val MAX_SECONDS = 120
+    }
+}
 
 /**
  * Verdict d'un essai de MESURE : le plan demandé a-t-il été TENU (mêmes capteurs, tailles et
@@ -441,6 +547,191 @@ class ActiveTime(n: Int) {
  */
 fun captureDeadline(captureStartMs: Long?, cameraStartMs: Long, seconds: Int, startupAllowanceMs: Long = 30_000): Long =
     if (captureStartMs != null) captureStartMs + seconds * 1000L else cameraStartMs + seconds * 1000L + startupAllowanceMs
+
+/**
+ * Protocole de mesure « visée d'abord » (essais avec décodage). Phase de VISÉE : une session
+ * native jetable lit le bandeau ; le départ exige [needMs] consécutives où la source désignée voit
+ * le bandeau (une vérification est BONNE si des images ont été traitées par le front et qu'au moins
+ * [minBannerFraction] d'entre elles portaient un bandeau, MAUVAISE si des images ont été traitées
+ * sans assez de bandeau, SANS DONNÉE si aucune image n'a été traitée : gel ou caméra muette, ni
+ * bonne ni mauvaise, elle n'interrompt pas la stabilité et ne décide jamais du départ). Au départ,
+ * l'appelant ferme la session de visée, crée la session de MESURE (neuve : aucun symbole d'avance)
+ * et fixe l'ORIGINE du chronomètre à sa création ([startClock]). Sans visée stable [maxWaitMs]
+ * après le début de la capture : échec « jamais visé ». Après l'origine, chaque vérification
+ * MAUVAISE est une PERTE de visée, chaque vérification SANS DONNÉE un GEL (comptes séparés).
+ * [needMs] = 0 : pas de protocole (départ et origine au début de la capture). Logique pure.
+ */
+class AimGate(val needMs: Long, val maxWaitMs: Long, val minBannerFraction: Double = DEFAULT_FRACTION) {
+    enum class Phase { WAITING, RUNNING, NEVER_AIMED }
+
+    /** Verdict d'une vérification. */
+    enum class Check { GOOD, BAD, NO_DATA }
+
+    var phase: Phase = Phase.WAITING
+        private set
+
+    /** Début de la capture (ms, horloge de l'essai) : départ de l'attente de visée. */
+    var waitStartMs: Long? = null
+        private set
+
+    /** Début de la période stable qui a décidé du départ. */
+    var stableStartMs: Long? = null
+        private set
+
+    /** Fin de la période stable : départ (fin de l'attente de visée). */
+    var departMs: Long? = null
+        private set
+
+    /** Origine du chronomètre : création de la session de mesure (null : pas encore). */
+    var originMs: Long? = null
+        private set
+
+    private var runStartMs: Long? = null
+    private var lastCheckMs: Long? = null
+    private val lost = Intervals()
+    private val frozen = Intervals()
+
+    /** Durée cumulée des pertes de visée après l'origine (ms) : images traitées sans bandeau. */
+    val lostMs: Long get() = lost.totalMs
+
+    /** Durée cumulée des gels après l'origine (ms) : aucune image traitée. */
+    val frozenMs: Long get() = frozen.totalMs
+
+    /** Vérifications après l'origine : toutes, mauvaises, sans donnée. */
+    var checksAfter = 0
+        private set
+    var badChecksAfter = 0
+        private set
+    var noDataChecksAfter = 0
+        private set
+
+    fun start(nowMs: Long) {
+        if (waitStartMs != null) return
+        waitStartMs = nowMs
+        lastCheckMs = nowMs
+        if (needMs <= 0) {
+            phase = Phase.RUNNING
+            stableStartMs = nowMs
+            departMs = nowMs
+            originMs = nowMs
+        }
+    }
+
+    /** Origine du chronomètre (création de la session de mesure), après le départ. */
+    fun startClock(originMs: Long) {
+        check(phase == Phase.RUNNING) { "origine avant le départ" }
+        this.originMs = originMs
+        lastCheckMs = originMs
+    }
+
+    fun classify(banner: Long, processed: Long): Check = when {
+        processed <= 0 -> Check.NO_DATA
+        banner > 0 && banner >= minBannerFraction * processed -> Check.GOOD
+        else -> Check.BAD
+    }
+
+    /**
+     * Une vérification à [nowMs] : [banner] images avec bandeau et [processed] images traitées sur
+     * l'intervalle depuis la précédente. Rend la phase après la vérification.
+     */
+    fun observe(nowMs: Long, banner: Long, processed: Long): Phase {
+        val ws = waitStartMs ?: return phase
+        val prev = lastCheckMs ?: nowMs
+        lastCheckMs = nowMs
+        val c = classify(banner, processed)
+        when (phase) {
+            Phase.WAITING -> {
+                when (c) {
+                    Check.GOOD -> {
+                        val rs = runStartMs ?: prev.also { runStartMs = it }
+                        if (nowMs - rs >= needMs) {
+                            phase = Phase.RUNNING
+                            stableStartMs = rs
+                            departMs = nowMs
+                            return phase
+                        }
+                    }
+                    Check.BAD -> runStartMs = null
+                    Check.NO_DATA -> {}
+                }
+                if (nowMs - ws >= maxWaitMs) phase = Phase.NEVER_AIMED
+            }
+            Phase.RUNNING -> {
+                if (originMs == null) return phase // bascule de session en cours
+                checksAfter++
+                when (c) {
+                    Check.GOOD -> {
+                        lost.close(prev)
+                        frozen.close(prev)
+                    }
+                    Check.BAD -> {
+                        badChecksAfter++
+                        frozen.close(prev)
+                        lost.add(prev, nowMs)
+                    }
+                    Check.NO_DATA -> {
+                        noDataChecksAfter++
+                        lost.close(prev)
+                        frozen.add(prev, nowMs)
+                    }
+                }
+            }
+            Phase.NEVER_AIMED -> {}
+        }
+        return phase
+    }
+
+    /** Intervalles de perte de visée [début, fin] (ms depuis l'origine ; perte en cours fermée à [nowMs]). */
+    fun lossIntervals(nowMs: Long): List<LongArray> = lost.relative(originMs, nowMs)
+
+    /** Intervalles de gel [début, fin] (ms depuis l'origine). */
+    fun freezeIntervals(nowMs: Long): List<LongArray> = frozen.relative(originMs, nowMs)
+
+    /** Stabilité acquise (ms) pour le compte à rebours ; 0 hors période stable. */
+    fun stableMs(nowMs: Long): Long = runStartMs?.let { (nowMs - it).coerceAtLeast(0) } ?: 0
+
+    /** Attente de visée (ms) : du début de la capture au départ (ou à [nowMs] avant le départ). */
+    fun waitedMs(nowMs: Long): Long {
+        val ws = waitStartMs ?: return 0
+        return (departMs ?: nowMs) - ws
+    }
+
+    /** Temps visé (ms) de l'origine à [endMs] ; null sans origine. */
+    fun aimedMs(endMs: Long): Long? = originMs?.let { (endMs - it).coerceAtLeast(0) }
+
+    /** Intervalles ouverts / fermés d'une catégorie (horloge de l'essai). */
+    private class Intervals {
+        private val done = mutableListOf<LongArray>()
+        private var openMs: Long? = null
+        var totalMs = 0L
+            private set
+
+        fun add(fromMs: Long, toMs: Long) {
+            totalMs += toMs - fromMs
+            if (openMs == null) openMs = fromMs
+        }
+
+        fun close(atMs: Long) {
+            val o = openMs ?: return
+            done += longArrayOf(o, atMs)
+            openMs = null
+        }
+
+        fun relative(originMs: Long?, nowMs: Long): List<LongArray> {
+            val o = originMs ?: return emptyList()
+            val all = done.toMutableList()
+            openMs?.let { all += longArrayOf(it, nowMs) }
+            return all.map { longArrayOf(it[0] - o, it[1] - o) }
+        }
+    }
+
+    companion object {
+        const val DEFAULT_FRACTION = 0.5
+
+        /** Période d'une vérification pendant l'attente de visée (ms). */
+        const val WAIT_CHECK_MS = 250L
+    }
+}
 
 /** Délai à programmer pour un instant [startS] mesuré depuis l'origine de l'essai, à [elapsedMs] écoulées. */
 fun delayFromOrigin(startS: Double, elapsedMs: Long): Long = ((startS * 1000).toLong() - elapsedMs).coerceAtLeast(0L)

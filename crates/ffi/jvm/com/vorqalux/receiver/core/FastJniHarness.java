@@ -19,10 +19,12 @@ import java.util.regex.Pattern;
  * des {@code ByteBuffer} DIRECTS, comme le ferait l'application avec {@code Image.planes[0]}.
  * REJEU d'images enregistrées, pas une capture ; sur PC, pas une mesure du téléphone.
  *
- * <p>Sources multiples (ABI 2.1) : seconde session sur {@code <magasin_vide>-multi}, le même jeu
- * soumis à la source 1 par {@code nativeFastSubmitFrameSource} (empreinte de décodage égale à
- * celle de la première session), source 2 déclarée, numérotée avec un trou (pertes caméra
- * comptées), arrêtée, refus propres.
+ * <p>Sources multiples (ABI 2.1) : session de référence à une source puis session
+ * multi-sources, toutes deux à file large (4096, aucune image retirée : décodage déterministe) et
+ * veille coupée ; le même jeu soumis à la source 1 par {@code nativeFastSubmitFrameSource} donne la
+ * même empreinte de décodage que la référence ; source 2 déclarée, numérotée avec un trou (pertes
+ * caméra comptées), arrêtée, refus propres. (La première section garde sa file de 64 images :
+ * à cadence libre, des images peuvent y être retirées et son empreinte varier.)
  *
  * <p>Usage : {@code FastJniHarness <jeu> <magasin_vide> [empreinte_decodage_attendue]}. Réglages
  * stricts (file d'entrée large, dégradation coupée, images soumises sans cadence) : le décodage
@@ -68,8 +70,15 @@ public final class FastJniHarness {
     private static void multiSources(String store, List<Frame> frames, int w, int h, String decode) {
         String version = NativeCore.nativeVersion();
         check(version.contains("\"abi_minor\":" + NativeCore.ABI_MINOR), "abi_minor " + NativeCore.ABI_MINOR);
-        long hm = NativeCore.nativeFastCreate(store,
-                "{\"accept\":\"first\",\"fingerprint\":true,\"input_queue\":64,\"degrade\":false}");
+        String cfg = "{\"accept\":\"first\",\"fingerprint\":true,\"input_queue\":4096,"
+                + "\"degrade\":false,\"standby_after_frames\":0}";
+        long hr = NativeCore.nativeFastCreate(store + "-ref", cfg);
+        for (Frame f : frames) {
+            NativeCore.nativeFastSubmitFrame(hr, f.plane, w, h, w, 1, f.ts, f.index, (int) f.dropped);
+        }
+        String ref = find(NativeCore.nativeFastFinalize(hr), "\"decode_sha256\":\"([0-9a-f]{64})\"");
+        NativeCore.nativeFastDestroy(hr);
+        long hm = NativeCore.nativeFastCreate(store, cfg);
         check(hm > 0, "handle multi-sources " + hm);
         Frame f0 = frames.get(0);
         check(NativeCore.nativeFastSubmitFrameSource(hm, 1, f0.plane, w, h, w, 1, f0.ts, -1, -1, -1, -1, -1)
@@ -108,7 +117,10 @@ public final class FastJniHarness {
         String fin = NativeCore.nativeFastFinalize(hm);
         String d1 = find(fin, "\"decode_sha256\":\"([0-9a-f]{64})\"");
         System.out.println("multi-sources : statut " + find(fin, "\"status\":\"([A-Z_]+)\"") + ", empreinte " + d1);
-        check(decode != null && decode.equals(d1), "source 1 : même empreinte_decodage que la première session");
+        System.out.println("multi-sources : évictions " + num(fin, "\"evicted_predicted_covered\":(\\d+)")
+                + ", ignorées en veille " + num(fin, "\"skipped_standby\":(\\d+)")
+                + ", états perdus " + num(fin, "\"states_lost\":(\\d+)"));
+        check(ref != null && ref.equals(d1), "source 1 : même empreinte_decodage que la référence à une source " + ref);
         check(fin.contains("\"source_stopped\"") && fin.contains("\"source_ended\""), "événements d'arrêt de source");
         NativeCore.nativeFastDestroy(hm);
     }

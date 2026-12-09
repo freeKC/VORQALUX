@@ -8,7 +8,10 @@
 # Variables : FAKE_ROOT (obligatoire) ; FAKE_DEVICES (1 par défaut ; 0 ou 2 pour éprouver les
 # refus) ; FAKE_ECHEC=1 (rapport en échec, « ok »: false) ; FAKE_DEGRADE=1 (repli en route : état
 # « degrade », plan non tenu) ; FAKE_DECODE_STATUS (PASS par défaut ; INCOMPLETE…) pour les essais
-# avec vq_decodage ; FAKE_THERMAL (0 par défaut) : statut rendu par dumpsys thermalservice.
+# avec vq_decodage ; FAKE_THERMAL (0 par défaut) : statut rendu par dumpsys thermalservice ;
+# FAKE_VISEE=jamais : protocole de visée en échec (« jamais visé ») ; FAKE_DELAI_RAPPORT=N : rapport
+# publié N s après le lancement. vq_brut true : un petit
+# enregistrement brut (brut/ : meta.json, frames.jsonl, luma.raw de 3 images 4 × 2).
 #
 # Le faux appareil a un numéro de série de test (FAKE0SERIAL0123) que le script doit masquer
 # partout : `devices`, `am start`, `logcat`, messages d'erreur ET fichiers rapatriés (la
@@ -41,11 +44,12 @@ essai() {
   local decodage sha
   decodage=$(extra vq_decodage "$line"); sha=$(extra vq_empreinte_attendue "$line")
   local fils; fils=$(extra vq_fils "$line")
+  local libelle brut; libelle=$(extra vq_libelle "$line"); brut=$(extra vq_brut "$line")
   local o="$EXT/$id"
   mkdir -p "$o"
-  PYTHONIOENCODING=utf-8 python -I -X utf8 - "$o" "$id" "${caps:-tous}" "${secs:-60}" "${uc:-aucun}" "${panne:-}" "${tailles:-960x720}" "${formats:-yuv}" "${dec:-false}" "${FAKE_ECHEC:-0}" "$SERIAL" "${FAKE_DEGRADE:-0}" "${decodage:-false}" "${sha:-}" "${FAKE_DECODE_STATUS:-PASS}" "${fils:-}" <<'EOF'
+  PYTHONIOENCODING=utf-8 python -I -X utf8 - "$o" "$id" "${caps:-tous}" "${secs:-60}" "${uc:-aucun}" "${panne:-}" "${tailles:-960x720}" "${formats:-yuv}" "${dec:-false}" "${FAKE_ECHEC:-0}" "$SERIAL" "${FAKE_DEGRADE:-0}" "${decodage:-false}" "${sha:-}" "${FAKE_DECODE_STATUS:-PASS}" "${fils:-}" "${libelle:-}" "${brut:-false}" "${FAKE_VISEE:-}" <<'EOF'
 import json, os, sys
-o, rid, caps, secs, uc, panne, tailles, formats, dec, echec, serial, degrade, decodage, sha, dstatus, fils = sys.argv[1:17]
+o, rid, caps, secs, uc, panne, tailles, formats, dec, echec, serial, degrade, decodage, sha, dstatus, fils, libelle, brut, fvisee = sys.argv[1:20]
 secs = int(secs)
 disc = {"format": "vq-mc-decouverte-1", "ids_publics": ["0", "1"], "groupes_logiques": [{"camera_logique": "0", "ids_physiques": ["a", "b", "c"]}],
         "notes": [f"SIMULATION (faux adb) sur {serial}"]}
@@ -87,11 +91,46 @@ if decodage == "true" and dec != "true":
                   "sources": [{"source": f["source"], "images_soumises": 30 * secs, "images_acceptees": 30 * secs, "etats_vus": 450, "etats_exclusifs": 430, "etats_partages": 20,
                                "blocs_valides": 400, "symboles_premiers_arrives": 600 + f["source"], "doublons_soi": 3, "doublons_autrui": 7, "codes_soumission": {"ACCEPTED": 30 * secs}} for f in srcs_d]}}
     open(os.path.join(o, "trace_natif.jsonl"), "w", encoding="utf-8").write(json.dumps({"event": "start"}) + "\n")
+    ref = 1 if 1 in srcs else srcs[0]
+    if fvisee == "jamais":
+        r["visee"] = {"etat": "jamais_visee", "source": ref, "n_s": 2.0, "max_s": 60, "attente_visee_s": 60.0, "temps_vise_s": None, "pertes_visee_s": 0.0,
+                      "pertes_visee": [], "temps_jusqu_au_fichier_s": None, "debit_utile_vise_o_s": None, "sources": []}
+        r["ok"], r["etat"] = False, "echec"
+        r["erreurs"] = ["jamais visé : aucune visée stable de 2.0 s sur s%d en 60 s" % ref]
+        r["arret"] = "jamais visé"
+        r["decodage"]["bilan"]["statut"] = "NOTHING_RECEIVED"
+    else:
+        # Valeurs FICTIVES dépendant de la configuration (tableau de la comparaison).
+        k = len(srcs)
+        tf = (12.0 + 2 * k) if reread else None
+        r["visee"] = {"etat": "visee", "source": ref, "n_s": 2.0, "max_s": 60, "attente_visee_s": 3.5 + k, "origine_s": 9.0, "temps_vise_s": 20.0 + k,
+                      "pertes_visee_s": float(k - 1), "pertes_visee": [[5.0, 5.0 + k - 1]] if k > 1 else [], "gels_s": 0.5 * (k - 1), "gels": [],
+                      "symboles_recus_avant_origine": 0, "temps_jusqu_au_fichier_s": tf, "premier_bloc_jusqu_au_fichier_s": (tf - 1.5) if tf else None,
+                      "octets_prouves_fin": 524288 if reread else 300000, "octets_prouves_serie": [[float(t), 20000 * t // k] for t in range(1, 11)],
+                      "debit_utile_vise_o_s": 40960.0 / k, "veille_source_de_visee": {"exemptee": k > 1, "veille_possible": k > 1},
+                      "sources": [{"source": s, "etats_par_s_vise": 18.0 - k, "blocs_par_s_vise": 300.0} for s in srcs]}
+if libelle:
+    r["libelle"] = libelle
+if brut == "true" and dec != "true":
+    bd = os.path.join(o, "brut")
+    os.makedirs(bd, exist_ok=True)
+    w, h, n = 4, 2, 3
+    open(os.path.join(bd, "luma.raw"), "wb").write(bytes(range(w * h * n)))
+    with open(os.path.join(bd, "frames.jsonl"), "w", encoding="utf-8") as fr:
+        for i in range(n):
+            fr.write(json.dumps({"index": i, "sensor_timestamp_ns": 1000 + i * 33333333, "luma_offset": i * w * h, "dropped_before": 0}) + "\n")
+    open(os.path.join(bd, "meta.json"), "w", encoding="utf-8").write(json.dumps({"format": "vqlab-capture-1", "width": w, "height": h, "frame_count": n, "device": serial}) + "\n")
+    r["enregistrement_brut"] = {"source": 1, "largeur": w, "hauteur": h, "images_ecrites": n, "images_abandonnees_enregistreur": 0, "incomplet": False, "erreur": None}
 tmp = os.path.join(o, "rapport.json.tmp")
 open(tmp, "w", encoding="utf-8").write(json.dumps(r, ensure_ascii=False) + "\n")
-os.replace(tmp, os.path.join(o, "rapport.json"))
 open(os.path.join(o, "etat.json"), "w", encoding="utf-8").write(json.dumps({"run_id": rid, "etat": "termine"}) + "\n")
 EOF
+  # Rapport publié tout de suite, ou après FAKE_DELAI_RAPPORT s (le relevé `top` à mi-parcours a alors lieu).
+  if [ -n "${FAKE_DELAI_RAPPORT:-}" ]; then
+    ( sleep "$FAKE_DELAI_RAPPORT"; mv "$o/rapport.json.tmp" "$o/rapport.json" ) >/dev/null 2>&1 &
+  else
+    mv "$o/rapport.json.tmp" "$o/rapport.json"
+  fi
   echo "Status: ok"
 }
 
@@ -114,7 +153,12 @@ case "${1:-}" in
       "am force-stop"*) exit 0 ;;
       "dumpsys battery") printf 'Current Battery Service state:\n  USB powered: true\n  level: 80\n  temperature: 310\n'; exit 0 ;;
       "dumpsys thermalservice") printf 'IsStatusOverride: false\nThermal Status: %s\n' "${FAKE_THERMAL:-0}"; exit 0 ;;
-      top*) printf '  PID USER  %%CPU ARGS\n 812 cameraserver 140.0 vendor.hardware.camera.provider-service_64\n'; exit 0 ;;
+      top*)
+        # Deux itérations, colonnes PID %CPU ARGS, PAS triées (le résumé retrie la dernière).
+        for it in 1 2; do
+          printf '  PID %%CPU ARGS\n 101 3.0 system_server\n 812 %s.0 vendor.hardware.camera.provider-service_64\n 4321 %s.0 com.vorqalux.receiver\n' "$((100 + it * 20))" "$((300 + it))"
+        done
+        exit 0 ;;
       date*) echo "12-09 11:00:00.000"; exit 0 ;;
       logcat*) echo "12-09 11:00:01.000 I/VQ-MC( 1234): VQMC DONE run=x ok=true ($SERIAL)"; exit 0 ;;
     esac

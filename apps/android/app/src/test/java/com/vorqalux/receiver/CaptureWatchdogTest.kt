@@ -380,7 +380,7 @@ class CaptureWatchdogTest {
         private fun frame(gen: Int, s: Int) {
             if (gen != currentGen) return
             if (!frozen && !paused) {
-                val ok = sink.onFrame(s, y, 64, 48, 64, 1, loop.now * 1_000_000, -1, -1, -1, -1L, gen) == SensorFrameSink.ACCEPTED
+                val ok = sink.onFrame(s, y, 64, 48, 64, 1, loop.now * 1_000_000, -1L, -1, -1, -1, -1L, gen) == SensorFrameSink.ACCEPTED
                 sup.watchdog.onFrame(gen, s, loop.now, ok)
             }
             loop.post(33) { frame(gen, s) }

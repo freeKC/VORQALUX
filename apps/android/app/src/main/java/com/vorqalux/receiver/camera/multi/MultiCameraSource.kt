@@ -123,7 +123,7 @@ class MultiCameraSource(
     val imageTimestamps = Array(CaptureWatchdog.MAX_SOURCES) { TimestampRing() }
 
     // Propres à chaque fil d'images (un fil par source) : aucune allocation par image.
-    private val scratch = Array(CaptureWatchdog.MAX_SOURCES) { LongArray(5) }
+    private val scratch = Array(CaptureWatchdog.MAX_SOURCES) { LongArray(6) }
     private val cropCountdown = IntArray(CaptureWatchdog.MAX_SOURCES)
 
     // Propres au fil de contrôle.
@@ -497,6 +497,12 @@ class MultiCameraSource(
                 val known = kind != MetaRing.NONE
                 if (exact) counters.metaExact.incrementAndGet(s) else counters.metaMissing.incrementAndGet(s)
                 if (kind == MetaRing.PREVIOUS) counters.metaPrevious.incrementAndGet(s)
+                // Horodatage PHYSIQUE : exact (résultat de cette capture), sinon estimé avec l'écart
+                // physique − logique du résultat précédent du même capteur (même génération : anneau
+                // vidé à chaque configuration), sinon inconnu (−1).
+                val sensorTs = MetaRing.physicalTimestamp(kind, ts, m)
+                if (kind == MetaRing.EXACT) counters.physTsExact.incrementAndGet(s)
+                if (kind == MetaRing.PREVIOUS) counters.physTsEstimated.incrementAndGet(s)
                 if (cropCountdown[s]-- <= 0) {
                     cropCountdown[s] = CROP_EVERY
                     val c = img.cropRect
@@ -504,7 +510,7 @@ class MultiCameraSource(
                 }
                 val p = img.planes[0]
                 val rc = sink.onFrame(
-                    s, p.buffer, img.width, img.height, p.rowStride, p.pixelStride, ts,
+                    s, p.buffer, img.width, img.height, p.rowStride, p.pixelStride, ts, sensorTs,
                     if (known) m[0] else -1L, if (known) m[1].toInt() else -1, if (known) m[2] else -1L,
                     if (exact) m[3] else -1L, gen,
                 )
