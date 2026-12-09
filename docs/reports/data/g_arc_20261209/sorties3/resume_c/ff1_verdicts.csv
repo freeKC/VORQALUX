@@ -1,0 +1,7 @@
+config,prise,code,fd_identiques,compares,charges_fausses,reel_desaccord,plus_proche_voisin,douteuses,obs,incoherents
+sans,GC-E5,6,1055,1055,0,0,0,828,1376,14
+sans,GC-E3,4,1161,1161,0,0,0,0,1742,0
+sans,GA-E3,4,1081,1081,0,0,0,38,1621,0
+purg,GC-E5,0,1120,1120,0,0,0,795,1505,0
+purg,GC-E3,4,1161,1161,0,0,0,0,1742,0
+purg,GA-E3,4,1081,1081,0,0,0,17,1622,0

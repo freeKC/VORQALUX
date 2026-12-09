@@ -1,0 +1,9 @@
+--- natif4k : MESURE de capture multicapteur Camera2 sur l'appareil (puits de statistiques, AUCUN décodage optique)
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=natif, vq_tailles=3840x2160, vq_formats=yuv, vq_uc=aucun, vq_secondes=20, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 0 : capteur natif, f = 5.4 mm, 3840x2160 yuv, use case non imposé
+source 0 : 28.86 i/s sur 21.0 s d'activité, reçues 606, livrées 606, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 1 / non disponibles à l'image 605 (dont tardives possibles ; tardives vues 605), horodatage égal au logique 0, résultat physique absent 0, tampons perdus 0
+redémarrages 0, replis 0, abandon None ; configuration [302] ms ; première image [955] ms ; récupération [] ms ; fermeture [225] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+thermique 1 → 1 ; marge 10 s 0.831005871295929 → 0.8229190707206726 ; CPU de l'application 0.26 cœur

@@ -14,41 +14,27 @@ l'enquête G ; « sans » = front du produit ; « arc » = variante ; 0,95 = seu
   `5a7261b914971e7b0acf7939c77623b9783fd23995f1be642371431e9ba4ced2`, figée le 2026-12-09 à 13:12:53
   avec les scripts de lot et de résumé (`sorties/variante_figee.txt`). Seul essai préalable : GC-E1,
   hors comparaisons, PASS (déclaratif, sans pièce). Écrits après le figeage : `a_prise.sh`, `a_prise_resume.py`.
-- `VQ_DIAG_RULER_ARC` (dans `read_rulers`, même échantillonnage que le front : mêmes bandes, trois
-  points par bande, même homographie) : par image et par côté, une rangée de règle sur deux ; pour
-  chaque décalage horizontal de -4 à +4 px écran au pas de 0,5, amplitude = somme sur les 6 bits de
-  |bande paire - bande impaire| ; par dixième de hauteur, décalage d'amplitude maximale affiné par une
-  parabole ; ajustement d(t) = a + b t + c t² (moindres carrés pondérés, puis second ajustement sans
-  les tranches à plus de 1 px) ; chaque rangée est lue décalée de d(t) (borné à ±4 px).
-  `VQ_DIAG_ARC_DUMP` : vidage par image des coefficients et des décalages par tranche.
-- Corrige : un décalage HORIZONTAL de lecture variable selon la hauteur, estimé sur chaque image
-  sans mémoire. Ne corrige pas : décalage vertical, autres déformations, phase sous-pixel (H4),
-  bruit ; ne touche ni le seuil de pureté ni la lecture des cellules.
-- Construction hors ligne, `--locked`, aucun avertissement : `vorqalux` `f6572d17…`,
-  `ff1-labreplay` `c2c6d348…` (`sorties/construction.txt`).
+- `VQ_DIAG_RULER_ARC` (échantillonnage du front) : par image et par côté, pour chaque décalage de -4 à
+  +4 px écran (pas 0,5), amplitude = somme sur les 6 bits de |bande paire - bande impaire| ; par
+  dixième, décalage d'amplitude maximale (parabole) ; ajustement d(t) = a + b t + c t² ; chaque rangée
+  lue décalée de d(t). Corrige un décalage HORIZONTAL selon la hauteur, sans mémoire entre images ;
+  ni vertical, ni phase sous-pixel (H4), ni seuil, ni cellules. Construction sans avertissement.
 
 ## 2. Contrôles (DIAGNOSTIC, `sorties/controle_identite.txt`)
 
-| Contrôle (aucune variable) | Résultat |
-|---|---|
-| fast-decode GC-E5p, binaire de la variante, contre la référence de l'étude de pureté (= MESURE) | `codes.csv`, `types.csv`, `progression.csv` identiques à l'octet ; durées et chemins seuls différents |
-| ff1-run F-r3 contre la sortie stockée de l'étude de pureté | 13 fichiers identiques à l'octet (`observations.csv`, `states.csv`, `gmi.csv`…) ; `verdict.json` ne diffère que par le texte du chemin du rapport comparé (`<travail>/arc/../purete/…` contre `<travail>/purete/…`, même dossier) ; durées |
-| Rejeux avec la variante (5) | `fast_decode` identique sur tous les états comparés (1 081 à 1 161) ; 0 charge fausse ; 0 bloc réel en désaccord ; 0 observation plus proche d'un voisin (`sorties/resume_rangees/ff1_verdicts.csv`) |
-| `a_prise.sh` (GC-E1 en nouvelle prise) | « sans » : empreintes de la MESURE ; « arc » : même résultat que l'essai (`sorties/controle_a_prise.txt`) |
+Sans variable : fast-decode GC-E5p = MESURE à l'octet (`codes.csv`, `types.csv`, `progression.csv`) ;
+ff1-run F-r3 : 13 fichiers identiques à l'octet, `verdict.json` ne diffère que par le texte du chemin
+du rapport comparé (même dossier). Rejeux avec la variante (5) : `fast_decode` identique, 0 charge
+fausse, 0 bloc réel en désaccord. `a_prise.sh` sur GC-E1 : « sans » = MESURE.
 
 Décodages « sans » : ceux de l'étude de pureté (`<travail>/purete/runs`, identité à la MESURE établie).
 
 ## 3. L'arc trouvé (DIAGNOSTIC, `sorties/resume/arc_profils.csv`)
 
-Médiane par image du décalage par dixième de hauteur (px écran, haut → bas), à comparer à E2
-(enquête double distance, § 12, autre échantillonnage, une image sur 45) :
-
-| Prise, règle | Variante (10 tranches) | E2, mi-hauteur |
-|---|---|---|
-| GC-E5 gauche | +1,0 +1,7 +2,2 +2,5 +2,7 +2,7 +2,5 +2,2 +1,7 +1,2 | +2,5 |
-| GC-E5 droite | -0,4 -1,0 -1,4 -1,8 -2,0 -2,0 -1,9 -1,6 -1,2 -0,7 | -2,0 |
-| GC-E5p gauche / droite | -0,9 … -1,4 … -0,8 / -0,4 … -1,5 … -0,4 | -1,0 à -1,5 / -1,5 |
-| GC-E4 gauche / droite | +0,2 … +1,8 … +0,2 / -0,5 … -2,0 … -0,5 | +1,5 / -2,0 |
+Médiane par image du décalage par dixième (px écran, haut → bas ; E2 : enquête double distance, § 12) :
+GC-E5 gauche +1,0 … +2,7 … +1,2 (E2 +2,5 à mi-hauteur), droite -0,4 … -2,0 … -0,7 (E2 -2,0) ;
+GC-E5p -0,9 … -1,4 … -0,8 / -0,4 … -1,5 … -0,4 (E2 -1,0 à -1,5 / -1,5) ; GC-E4 +0,2 … +1,8 … +0,2 /
+-0,5 … -2,0 … -0,5 (E2 +1,5 / -2,0).
 
 La variante retrouve l'arc de E2 avec l'échantillonnage du front. Sur GC-E3 et GA-E3, le profil de
 gauche a une autre forme (GC-E3 : -1,1, +0,1 à mi-hauteur, -1,4) ; E2 n'a pas mesuré ces prises ; non
@@ -120,10 +106,6 @@ perdus, 79 états en baisse (346 blocs), solde -302 blocs, contre +54 pour l'arc
 (gauche négatif aux extrémités, proche de 0 au milieu) est un autre motif que l'arc de E2 : non
 expliqué.
 
-Instrument par rangée (REC-G-21) sur les rejeux avec la variante (`sorties/resume_rangees/`) : parts
-de rangées mêlées semblables à celles sans variante ; GC-E5 `c8:0` : 45 258 rangées admises contre
-33 049, 0 mêlée ; ff1-run : 3 états incohérents contre 14.
-
 ## 6. Seconde variante, figée le 2026-12-09 à 14:49:35 (DIAGNOSTIC, `sorties2/`)
 
 - `rustine2.patch` (diff contre `<travail>/arc2/src_depart` = sources de la première variante),
@@ -132,22 +114,17 @@ de rangées mêlées semblables à celles sans variante ; GC-E5 `c8:0` : 45 258 
   sur GC-E1 seulement : la première écriture de la forme (ii) donnait 0,730 de rangées propres
   (0,847 sans) en choisissant les bords des plateaux saturés ; corrigée (milieu du plateau), 0,8455.
   Écrits APRÈS le figeage : `b_ff1run.sh`, `b_prise.sh`, `b_prise_resume.py`.
-- La lecture des règles du produit devient un cœur paramétré par un décalage par côté et par
-  ordonnée. Mesure `VQ_DIAG_PUR_SWEEP` : sur chaque image (toutes, sans sous-échantillonnage), lecture
-  refaite pour 33 décalages constants (-4 à +4 px écran, pas 0,25) appliqués à TOUTE l'image, gains
-  sur une copie de la mémoire ; rangées dont la pureté de chaque côté atteint 0,95, par dixième.
-- Forme (i), « profil fixe a posteriori » (appelée « oracle » dans les scripts ; `VQ_DIAG_RULER_PROFILE`) :
-  optimum par dixième du balayage cumulé sur la capture (milieu du plateau à 0,5 %), interpolé ; fixé
-  a posteriori, ni une méthode ni un plafond.
-- Forme (ii) (`VQ_DIAG_RULER_PUR`) : par image, même balayage sur l'image seule ; par côté et dixième,
-  décalage qui maximise les rangées pures (milieu du plateau à 5 %) ; ajustement quadratique comme
-  l'arc. Choisie plutôt que l'arc d'amplitude ramené par un rapport, parce que ce rapport aurait été
-  mesuré sur ces mêmes captures et parce que le critère est la grandeur visée. Coût : décodage
-  environ deux fois plus long. Réglages (milieu de plateau, 5 %, 4 rangées) choisis sur une prise de
-  près, non éprouvés ailleurs.
-- Contrôles (`sorties2/controles.txt`) : sans variable, fast-decode GC-E5p = MESURE à l'octet, ff1-run
-  F-r3 comme au § 2 ; balayage seul : `codes.csv`, `types.csv`, `progression.csv` identiques au
-  produit sur les 5 prises (`passivite.txt`).
+- Lecture des règles du produit refaite en cœur paramétré (décalage par côté et ordonnée). Mesure
+  `VQ_DIAG_PUR_SWEEP` : sur chaque image, lecture refaite pour 33 décalages constants (-4 à +4 px, pas
+  0,25) sur TOUTE l'image, gains sur une copie de la mémoire ; rangées dont la pureté d'un côté
+  atteint 0,95, par dixième. Forme (i), « profil fixe a posteriori » (« oracle » dans les scripts,
+  `VQ_DIAG_RULER_PROFILE`) : optimum par dixième du balayage cumulé sur la capture (milieu du plateau à
+  0,5 %) ; ni une méthode ni un plafond. Forme (ii) (`VQ_DIAG_RULER_PUR`) : même balayage sur l'image
+  seule, décalage qui maximise les rangées pures par côté et dixième (milieu du plateau à 5 %),
+  ajustement quadratique ; préférée à l'arc d'amplitude ramené par un rapport (rapport mesuré sur ces
+  mêmes captures) ; décodage deux fois plus long ; réglages choisis sur une prise de près, non éprouvés
+  ailleurs. Contrôles : sans variable = MESURE (GC-E5p), ff1-run F-r3 comme au § 2 ; balayage seul
+  identique au produit sur 5 prises (`sorties2/controles.txt`, `passivite.txt`).
 
 **Arc de pureté (DIAGNOSTIC, `resume_b/arc_purete.csv`).** GC-E5 à gauche : optimum +2,75 à +3,5
 px sur les dixièmes 0 à 7 et 9 (+0,6 au dixième 8, plateau double) contre +1,0 à +2,7 pour l'arc
@@ -213,12 +190,12 @@ l'instrument par rangée : NOT RUN. À gauche, dixièmes 0 à 2 ignorés dans 39
 
 ## 7. Mode d'emploi pour une nouvelle prise (commande unique)
 
-`TRAVAIL=<travail> <travail>/arc2/scripts/b_prise.sh <nom> <dossier de capture> <fichier émis> ref 0.70`
-(`TRAVAIL` obligatoire ; `ORACLE=1` ajoute le balayage et le profil fixe a posteriori ; `OPTIONS`, `FILS`). Par
-seuil : fast-decode `--neighbor-eq` sans recalage, arc d'amplitude, décalage par image, forme (ii) ;
-sorties dans `<travail>/arc2/prises/<nom>/` (`resume.csv`, `etats_en_baisse.csv`, `journal.txt`).
-Essayé sur GC-E1 : « sans » = MESURE, 4 formes PASS (`sorties2/controles.txt`). 0,6 min par décodage
-pour 570 images (1,8 pour la forme (ii)), 2 à 9 min pour 1 700. Rejeu : `b_ff1run.sh`.
+`TRAVAIL=<travail> <travail>/arc3/scripts/c_prise.sh <nom> <dossier de capture> <fichier émis> ref`
+(`TRAVAIL` obligatoire ; `ORACLE=1` ajoute le profil fixe a posteriori ; `OPTIONS`, `FILS`). Par seuil :
+fast-decode `--neighbor-eq` sans recalage, arc d'amplitude, décalage par image, forme (ii), forme
+(ii) gardée ; sorties dans `<travail>/arc3/prises/<nom>/` (`resume.csv`, `etats_en_baisse.csv`).
+Essayé sur GC-E1 : « sans » = MESURE, 5 formes PASS (`sorties3/controle_c_prise.txt`) ; 0,5 à 1,4 min
+par décodage pour 570 images, 2 à 9 min pour 1 700. Rejeux : `b_ff1run.sh`, `c_ff1run.sh`.
 
 ## 8. Limites et NOT RUN
 
@@ -227,12 +204,59 @@ pour 570 images (1,8 pour la forme (ii)), 2 à 9 min pour 1 700. Rejeu : `b_ff1r
 - NOT RUN : rejeux ff1-run des formes (i) et (ii) hors GC-E5 0,95 (dont GA-E3) ; GC-E4 décodée avec
   les formes (i) et (ii) ; optimum par image et par côté (vrai plafond) ; mémoire entre images ;
   recalage par les pilotes ; transplantation ; préfiltre (H4).
-- Coût : première variante 50 min ; seconde environ 70 min (balayage 18, décodages 36, rejeu 11, essais 5).
+- NOT RUN (troisième variante) : seuil 0,70 ; rejeux ff1-run hors GC-E5, GC-E3, GA-E3 ; répétition
+  des prises avec variante.
+- Coût : première variante 50 min ; seconde 70 min ; troisième 45 min (décodages 15, rejeux 23, essais 7).
 
 ## 9. Pièces et corrections après relecture adverse (2026-12-09)
 
-`rustine.patch`, `rustine2.patch` ; `scripts/`, `scripts2/` (`TRAVAIL`, `DONNEES`, `FICHIERS`, `CHAINE`
-obligatoires) ; `sorties/`, `sorties2/` ; `SHA256SUMS.txt` ; sur la machine de calcul : rapports,
-vidages, sources, binaires. Corrections : B1, B2, I1 → § 4 ; I2 → § 3, § 5 ; I3 → réponses « non
-tranché » ; M1 à M5 → § 1, § 5, § 8 ; seconde passe → § 6 (décalages retenus, effacement GA-E3, rejeu sans instrument, profil fixe) ; apports du relecteur cités comme contrôles de relecture ;
-seconde variante (§ 6) d'après la section 5 de la relecture.
+`rustine.patch`, `rustine2.patch`, `rustine3.patch` ; `scripts/`, `scripts2/`, `scripts3/` (`TRAVAIL`,
+`DONNEES`, `FICHIERS`, `CHAINE` obligatoires) ; `sorties/`, `sorties2/`, `sorties3/` ; `SHA256SUMS.txt`.
+Corrections : B1, B2, I1 → § 4 ; I2 → § 3, § 5 ; I3 → « non tranché » ; M1 à M5 → § 1, § 5, § 8 ;
+seconde passe → § 6 ; troisième variante (§ 10) d'après la section (5) de la seconde passe.
+
+## 10. Troisième variante, forme (ii) gardée, figée le 2026-12-09 à 16:07:40 (DIAGNOSTIC, `sorties3/`)
+
+**Critère écrit AVANT les décodages comparatifs.** La variante est « candidate pour la séance » si
+GC-E5 est reconstruit au seuil du produit (PASS, fichier au SHA-256 attendu) ET si, pour chaque prise
+de près (GC-E5p, GC-E4, GC-E3, GC-E2, GC-E1, GA-E1, GA-E3) et chaque type, les blocs perdus avec la
+variante ne dépassent pas ceux du front du produit de plus que le bruit de répétition du type (plus
+grand écart mesuré entre deux exécutions sans variante de la même prise ; 0 si le décodage est
+déterministe). Sinon : NON candidate, avec ce qui échoue (`c_resume.py`, `critere.txt`).
+
+- `rustine3.patch` (diff contre `<travail>/arc3/src_depart` = sources de la seconde variante), SHA-256
+  `3adf216aea2e6d020a25638b74a84717ba4704c04fc1b3a8adcbe12f2371bdff`, figée avec `c_lot.sh`,
+  `c_decode.sh`, `c_ff1run.sh`, `c_resume.py` et ce critère (`sorties3/variante_figee.txt`). Marge de
+  la garde fixée AVANT tout essai à 2 % des rangées de règle de l'image. Mise au point déclarée : un
+  essai sur GC-E1 (89 images gardées sur 572 ; 0,854 de rangées propres contre 0,847), aucune
+  modification ensuite. Écrits après le figeage : `c_prise.sh`, `c_prise_resume.py`.
+- `VQ_DIAG_RULER_PURG` : forme (ii), plus (1) décalage 0 dans un dixième dont le plateau contient 0 ;
+  (2) dixièmes ignorés lus au nominal (courbe évaluée seulement dans les dixièmes estimés) ; (3) garde
+  par image : profil gardé seulement si les rangées aux deux côtés purs (porte 0,95) dépassent celles
+  de la lecture nominale d'au moins 2 % des rangées, sinon lecture du produit. `VQ_DIAG_GUARD_DUMP`.
+- Bruit de répétition : 4 exécutions sans variable (GC-E5p, GC-E2, GA-E1 deux fois) identiques à
+  l'octet à la référence (`bruit.txt`), comme les 5 balayages passifs du § 6 : bruit 0.
+
+| Prise | Images gardées | Rangées propres sans → gardée | Blocs perdus sans → gardée (types qui changent) |
+|---|---|---|---|
+| GC-E5 | 952 / 1 742 | 0,398 → 0,589 | `c8:0` 622 → 162 ; INCOMPLETE → **PASS, 50,0 s** |
+| GC-E5p | 315 / 1 742 | 0,757 → 0,785 | `c8:0` 40 → 0 |
+| GA-E3 | 152 / 1 622 | 0,784 → 0,790 | `c2:3` 34 757 → 34 717 ; `c2:0` 0 → 0 |
+| GC-E3 | 55 / 1 742 | 0,935 → 0,937 | `c2:2` 4 700 → 4 706 (**+6** : 7 états, 12 blocs perdus ; 5 états, 6 gagnés) |
+| GC-E2 | 31 / 602 | 0,733 → 0,732 | `c4:3` 0 → **14** |
+| GC-E4, GC-E1, GA-E1 | 72, 89, 70 | 0,907 → 0,912 ; 0,847 → 0,854 ; 0,935 → 0,949 | aucun changement |
+
+Toutes PASS au SHA-256 attendu, 0 CRC faux (`sorties3/resume_c/`). Rejeux ff1-run avec l'instrument
+par rangée (GC-E5, GC-E3, GA-E3) : 0 charge fausse, 0 bloc réel en désaccord, `fast_decode` identique
+(1 120, 1 161, 1 081 états), 0 observation plus proche d'un voisin ; GC-E5 : 0 état incohérent (14
+sans, code 0 au lieu de 6). Rangées mêlées admises (décisions dures, règle REC-G-21) : GC-E5 `c8:0` :
+58 464 rangées admises (33 049 sans), 0 mêlée, 5,5 % à x >= 0,05 (6,4 %), erreur dure 0,041 (0,045) ;
+GA-E3 `c2:3` : 161 mêlées sur 644 704 (32 sur 639 215) ; GC-E3 `c2:2` : 3 107 (3 060).
+
+**Verdict selon le critère figé : NON candidate** (`critere.txt`). GC-E5 est reconstruit au seuil du
+produit, mais deux prises de près perdent plus que le bruit (0) : GC-E3 `c2:2` +6 blocs (7 états
+décodés à la limite, 42 à 49 itérations, couverture inchangée) et GC-E2 `c4:3` +14 blocs (un état vu
+sur 2 images sans variante n'est plus vu que sur 1 image avec 3,5 % de ses cellules : effacement, 14
+blocs non convergents). Ce qui échoue : la garde ne protège ni contre un changement d'attribution des
+rangées dans une image gardée (GC-E2), ni contre la sensibilité des types décodés à la limite à tout
+changement d'entrée (GC-E3). DIAGNOSTIC sur une exécution par prise ; mécanisme : HYPOTHÈSE.

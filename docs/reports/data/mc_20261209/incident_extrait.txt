@@ -1,0 +1,20 @@
+Incident du 2026-12-09 : redémarrage du téléphone d'essai pendant l'essai « mixte » (campagne 20261209-145356).
+Extraits recopiés à la main ; les fichiers complets restent hors dépôt (identifiants de construction de l'appareil).
+
+1. Paramètres de l'essai (trace de l'application, ligne 1, extrait du champ "parametres") :
+   "vq_capteurs": "0,1,2", "vq_tailles": "960x720", "vq_formats": "prive,yuv,prive", "vq_uc": "aucun", "vq_fps": 30, "vq_secondes": 60, "vq_decodage": false
+
+2. Trace de l'application (lignes 3, 6 et 7, extraits) :
+   {"t": "evt", "s": 0.108, "type": "controle_session", "gen": 1, "isSessionConfigurationSupported": true, "detail": null, "note": "contrôle préalable, pas une preuve de stabilité"}
+   {"t":"evt","s":1.786,"type":"configuree","gen":1,"configuration_ms":1697}
+   {"t":"stats","s":2.0,"gen":1,"phase":"RUNNING", ... (0 image reçue sur chaque source)
+   La ligne 8 et la suite du fichier ne contiennent que des octets nuls : écriture interrompue par le redémarrage.
+
+3. Journal noyau lu après le redémarrage (last_kmsg), lignes 304, 307, 339 et 352 ; nom de modèle du
+   capteur remplacé par <capteur principal> :
+   [0:    2.385123] [RERE] set_reset_reason: set_reset_reason: set RR_THIS as DP(3, WATCHDOG)
+   [0:    2.386892] RESET CAUSE - WATCHDOG RESET
+   [0:    2.397615] [DSOC] set_watchdog_caller_info: [484833.213583:0] is_debug_s2d+0x1e8/0x20c [pablo_libs], msg:
+   [0:    2.530853] [EXIN] sec_debug_set_extra_info_lastklog: [484833.234351] [7:  kworker/u21:2:18384] [@][0:<capteur principal>][G:SS0][F13][ERR] NDONE(6, E2)
+
+4. Enregistrement de démarrage du système (dropbox SYSTEM_BOOT) : 2026-12-09 15:07:12.

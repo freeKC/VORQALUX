@@ -1,0 +1,12 @@
+--- dec-natif4k-12m : MESURE de capture multicapteur Camera2 AVEC DÉCODAGE : images soumises à la session rapide native multi-sources
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=natif, vq_tailles=3840x2160, vq_formats=yuv, vq_uc=aucun, vq_secondes=75, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 0 : capteur natif, f = 5.4 mm, 3840x2160 yuv, use case non imposé
+source 0 : 28.09 i/s sur 23.0 s d'activité, reçues 646, livrées 646, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 5 / non disponibles à l'image 641 (dont tardives possibles ; tardives vues 641), valeurs du résultat précédent 640, écart horodatage physique − image 0.0 µs, horodatage égal au logique 0, résultat physique absent 0, tampons perdus 0
+redémarrages 0, replis 0, abandon None ; configuration [235] ms ; première image [1368] ms ; récupération [] ms ; fermeture [190] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+DÉCODAGE : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 32 état(s) perdu(s) (4 abandonné(s), 28 jamais vu(s))) ; fichier f12m.bin 12582912 octets ; SHA-256 relu fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287 ; attendu fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287 : True ; arrêt : fichier reconstruit
+  global : états distincts 365, communs 0, uniques 365 ; contradictions 0 ; octets prouvés 12582912 ; temps utile jusqu'au fichier 20.466830625 s (ouverture 1414 ms à part) ; débit utile moyen 618051.5742423498 o/s ; recouvrement des états [[365]] (ordre [0])
+  s0 : images 646 soumises / 646 acceptées, états vus 365 (exclusifs 365, partagés 0), blocs valides 9574, symboles « premiers arrivés » 49913 (doublons soi 0, autrui 0), codes {'ACCEPTED': 646, 'appel_jni_max_ms': 13.380079}
+thermique 2 → 2 ; marge 10 s 0.8633334040641785 → 0.8829059600830078 ; CPU de l'application 1.96 cœur

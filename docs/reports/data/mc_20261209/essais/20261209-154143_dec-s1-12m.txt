@@ -1,0 +1,13 @@
+--- dec-s1-12m : MESURE de capture multicapteur Camera2 AVEC DÉCODAGE : images soumises à la session rapide native multi-sources
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=1, vq_tailles=1920x1080, vq_formats=yuv, vq_uc=aucun, vq_secondes=75, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 1 : capteur 5, f = 5.4 mm, 1920x1080 yuv, use case non imposé
+source 1 : 29.09 i/s sur 33.0 s d'activité, reçues 960, livrées 950, abandonnées par le puits 10, masquées (injection) 0, métadonnées exactes 2 / non disponibles à l'image 958 (dont tardives possibles ; tardives vues 958), valeurs du résultat précédent 957, écart horodatage physique − image 0.0 µs, horodatage égal au logique 960, résultat physique absent 0, tampons perdus 0
+redémarrages 0, replis 0, abandon None ; configuration [216] ms ; première image [924] ms ; récupération [] ms ; fermeture [203] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+DÉCODAGE : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 36 état(s) perdu(s) (18 abandonné(s), 18 jamais vu(s))) ; fichier f12m.bin 12582912 octets ; SHA-256 relu fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287 ; attendu fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287 : True ; arrêt : fichier reconstruit
+  global : états distincts 600, communs 0, uniques 600 ; contradictions 0 ; octets prouvés 12582912 ; temps utile jusqu'au fichier 31.600268321 s (ouverture 945 ms à part) ; débit utile moyen 398420.36603128363 o/s ; recouvrement des états [[600]] (ordre [1])
+  s1 : images 960 soumises / 950 acceptées, états vus 600 (exclusifs 600, partagés 0), blocs valides 10246, symboles « premiers arrivés » 49417 (doublons soi 0, autrui 0), codes {'ACCEPTED': 950, 'E_QUEUE_FULL': 10, 'appel_jni_max_ms': 7.432656}
+  source native 0 (créée d'office) arrêtée : s0 non choisi
+thermique 0 → 0 ; marge 10 s 0.699999988079071 → 0.8129180669784546 ; CPU de l'application 2.48 cœur

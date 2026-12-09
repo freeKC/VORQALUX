@@ -1,0 +1,25 @@
+sans GC-E5p codes.csv a80522c37ff9ccae sans a80522c37ff9ccae IDENTIQUE
+sans GC-E5p types.csv bb48ead5a4e0a817 sans bb48ead5a4e0a817 IDENTIQUE
+sans GC-E5p progression.csv fde75a0100608474 sans fde75a0100608474 IDENTIQUE
+sans GC-E5p c2:2 perdus 13080 sans 13080 ecart 0
+sans GC-E5p c4:3 perdus 4074 sans 4074 ecart 0
+sans GC-E5p c8:0 perdus 40 sans 40 ecart 0
+sans GC-E5p c2:3 perdus 17110 sans 17110 ecart 0
+sans GC-E2 codes.csv df752e2e5b122447 sans df752e2e5b122447 IDENTIQUE
+sans GC-E2 types.csv a61612ca567077a2 sans a61612ca567077a2 IDENTIQUE
+sans GC-E2 progression.csv d92ed5d9fb658ca5 sans d92ed5d9fb658ca5 IDENTIQUE
+sans GC-E2 c2:2 perdus 0 sans 0 ecart 0
+sans GC-E2 c4:3 perdus 0 sans 0 ecart 0
+sans GC-E2 c8:0 perdus 0 sans 0 ecart 0
+sans GC-E2 c2:3 perdus 0 sans 0 ecart 0
+sans GA-E1 codes.csv 5939ed63cfa2850f sans 5939ed63cfa2850f IDENTIQUE
+sans GA-E1 types.csv 54cfb657c273a1e6 sans 54cfb657c273a1e6 IDENTIQUE
+sans GA-E1 progression.csv b962c558fb0ec2bd sans b962c558fb0ec2bd IDENTIQUE
+sans GA-E1 c2:0 perdus 0 sans 0 ecart 0
+sans GA-E1 c2:3 perdus 0 sans 0 ecart 0
+sans2 GA-E1 codes.csv 5939ed63cfa2850f sans 5939ed63cfa2850f IDENTIQUE
+sans2 GA-E1 types.csv 54cfb657c273a1e6 sans 54cfb657c273a1e6 IDENTIQUE
+sans2 GA-E1 progression.csv b962c558fb0ec2bd sans b962c558fb0ec2bd IDENTIQUE
+sans2 GA-E1 c2:0 perdus 0 sans 0 ecart 0
+sans2 GA-E1 c2:3 perdus 0 sans 0 ecart 0
+bruit de répétition par type (plus grand écart absolu) : c2:0 0, c2:2 0, c2:3 0, c4:3 0, c8:0 0

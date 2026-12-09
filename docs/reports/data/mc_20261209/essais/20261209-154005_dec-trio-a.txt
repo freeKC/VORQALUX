@@ -1,0 +1,22 @@
+--- dec-trio-a : MESURE de capture multicapteur Camera2 AVEC DÉCODAGE : images soumises à la session rapide native multi-sources
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=0,1,2, vq_tailles=1920x1080, vq_formats=yuv, vq_uc=aucun, vq_secondes=60, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 0 : capteur 2, f = 2.2 mm, 1920x1080 yuv, use case non imposé
+  flux source 1 : capteur 5, f = 5.4 mm, 1920x1080 yuv, use case non imposé
+  flux source 2 : capteur 6, f = 7.0 mm, 1920x1080 yuv, use case non imposé
+source 0 : 19.50 i/s sur 8.0 s d'activité, reçues 156, livrées 156, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 0 / non disponibles à l'image 156 (dont tardives possibles ; tardives vues 155), valeurs du résultat précédent 153, écart horodatage physique − image -34468.48685806452 µs, horodatage égal au logique 0, résultat physique absent 0, tampons perdus 0
+source 1 : 19.38 i/s sur 8.0 s d'activité, reçues 155, livrées 155, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 2 / non disponibles à l'image 153 (dont tardives possibles ; tardives vues 153), valeurs du résultat précédent 152, écart horodatage physique − image 0.0 µs, horodatage égal au logique 155, résultat physique absent 0, tampons perdus 0
+source 2 : 19.50 i/s sur 8.0 s d'activité, reçues 156, livrées 156, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 0 / non disponibles à l'image 156 (dont tardives possibles ; tardives vues 155), valeurs du résultat précédent 154, écart horodatage physique − image -37971.62981290323 µs, horodatage égal au logique 0, résultat physique absent 0, tampons perdus 0
+décalage s0 − s1 (métadonnées, synchronisation APPROXIMATE) : moyenne -39115.2 µs, dispersion des moyennes à la seconde 12297.7 µs, min -66601.7, max -33347.5 (6 s)
+décalage s2 − s1 (métadonnées, synchronisation APPROXIMATE) : moyenne -37960.0 µs, dispersion des moyennes à la seconde 53.9 µs, min -38036.8, max -37894.4 (6 s)
+décalage s0 − s1 (horodatages d'images) : moyenne +0.0 µs, min +0.0, max +0.0 ; images appariées à moins d'une demi-période 291 / 295
+décalage s2 − s1 (horodatages d'images) : moyenne +0.0 µs, min +0.0, max +0.0 ; images appariées à moins d'une demi-période 291 / 295
+redémarrages 0, replis 0, abandon None ; configuration [1668] ms ; première image [3819] ms ; récupération [] ms ; fermeture [191] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+DÉCODAGE : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 33 état(s) perdu(s) (0 abandonné(s), 33 jamais vu(s))) ; fichier gC_512k.bin 524288 octets ; SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; attendu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 : True ; arrêt : fichier reconstruit
+  global : états distincts 98, communs 64, uniques 34 ; contradictions 0 ; octets prouvés 524288 ; temps utile jusqu'au fichier 3.933361484 s (ouverture 3777 ms à part) ; débit utile moyen 143013.63884342607 o/s ; recouvrement des états [[81, 64, 0], [64, 81, 0], [0, 0, 0]] (ordre [0, 1, 2])
+  s0 : images 156 soumises / 156 acceptées, états vus 81 (exclusifs 17, partagés 64), blocs valides 303, symboles « premiers arrivés » 756 (doublons soi 0, autrui 329), codes {'ACCEPTED': 156, 'appel_jni_max_ms': 6.67043}
+  s1 : images 155 soumises / 155 acceptées, états vus 81 (exclusifs 17, partagés 64), blocs valides 944, symboles « premiers arrivés » 1272 (doublons soi 0, autrui 922), codes {'ACCEPTED': 155, 'appel_jni_max_ms': 1.719766}
+  s2 : images 156 soumises / 156 acceptées, états vus 0 (exclusifs 0, partagés 0), blocs valides 0, symboles « premiers arrivés » 0 (doublons soi 0, autrui 0), codes {'ACCEPTED': 156, 'appel_jni_max_ms': 6.673789}
+thermique 0 → 0 ; marge 10 s 0.6433333158493042 → 0.6433333158493042 ; CPU de l'application 2.77 cœur

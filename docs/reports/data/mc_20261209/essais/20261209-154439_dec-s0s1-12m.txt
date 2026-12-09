@@ -1,0 +1,17 @@
+--- dec-s0s1-12m : MESURE de capture multicapteur Camera2 AVEC DÉCODAGE : images soumises à la session rapide native multi-sources
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=0,1, vq_tailles=1920x1080, vq_formats=yuv, vq_uc=aucun, vq_secondes=75, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 0 : capteur 2, f = 2.2 mm, 1920x1080 yuv, use case non imposé
+  flux source 1 : capteur 5, f = 5.4 mm, 1920x1080 yuv, use case non imposé
+source 0 : 30.04 i/s sur 75.0 s d'activité, reçues 2253, livrées 2253, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 1 / non disponibles à l'image 2252 (dont tardives possibles ; tardives vues 2251), valeurs du résultat précédent 2250, écart horodatage physique − image -29125.69013194136 µs, horodatage égal au logique 0, résultat physique absent 0, tampons perdus 0
+source 1 : 30.04 i/s sur 75.0 s d'activité, reçues 2253, livrées 2253, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 7 / non disponibles à l'image 2246 (dont tardives possibles ; tardives vues 2245), valeurs du résultat précédent 2245, écart horodatage physique − image 0.0 µs, horodatage égal au logique 2252, résultat physique absent 0, tampons perdus 0
+décalage s0 − s1 (métadonnées, synchronisation APPROXIMATE) : moyenne -29452.1 µs, dispersion des moyennes à la seconde 3763.6 µs, min -60500.2, max -27195.8 (75 s)
+décalage s0 − s1 (horodatages d'images) : moyenne +0.0 µs, min +0.0, max +0.0 ; images appariées à moins d'une demi-période 4648 / 4712
+redémarrages 0, replis 0, abandon None ; configuration [1266] ms ; première image [1696] ms ; récupération [] ms ; fermeture [233] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+DÉCODAGE : INCOMPLETE (42 chunks vérifiés ; temps réel NON TENU : 820 état(s) perdu(s) (6 abandonné(s), 814 jamais vu(s))) ; fichier None None octets ; SHA-256 relu None ; attendu fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287 : None ; arrêt : durée atteinte
+  global : états distincts 445, communs 259, uniques 186 ; contradictions 0 ; octets prouvés 11010048 ; temps utile jusqu'au fichier None s (ouverture 1696 ms à part) ; débit utile moyen 307088.6118316459 o/s ; recouvrement des états [[302, 259], [259, 402]] (ordre [0, 1])
+  s0 : images 2253 soumises / 2253 acceptées, états vus 302 (exclusifs 43, partagés 259), blocs valides 978, symboles « premiers arrivés » 2801 (doublons soi 0, autrui 1723), codes {'ACCEPTED': 2253, 'appel_jni_max_ms': 6.602617}
+  s1 : images 2253 soumises / 2253 acceptées, états vus 402 (exclusifs 143, partagés 259), blocs valides 9217, symboles « premiers arrivés » 46599 (doublons soi 0, autrui 2603), codes {'ACCEPTED': 2253, 'appel_jni_max_ms': 6.671836}
+thermique 2 → 2 ; marge 10 s 0.8867097496986389 → 0.9431447386741638 ; CPU de l'application 2.53 cœur

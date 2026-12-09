@@ -1,0 +1,13 @@
+--- dec-s1-a : MESURE de capture multicapteur Camera2 sur l'appareil (puits de statistiques, AUCUN décodage optique)
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=1, vq_tailles=1920x1080, vq_formats=yuv, vq_uc=aucun, vq_secondes=60, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 1 : capteur 5, f = 5.4 mm, 1920x1080 yuv, use case non imposé
+source 1 : 29.56 i/s sur 61.0 s d'activité, reçues 1803, livrées 1803, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 7 / non disponibles à l'image 1796 (dont tardives possibles ; tardives vues 1796), valeurs du résultat précédent None, écart horodatage physique − image None µs, horodatage égal au logique 1803, résultat physique absent 0, tampons perdus 0
+redémarrages 0, replis 0, abandon None ; configuration [194] ms ; première image [945] ms ; récupération [] ms ; fermeture [208] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+DÉCODAGE : INCOMPLETE (0 chunks vérifiés ; temps réel NON TENU : 66 état(s) perdu(s) (0 abandonné(s), 66 jamais vu(s))) ; fichier None None octets ; SHA-256 relu None ; attendu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 : None ; arrêt : durée atteinte
+  global : états distincts 7, communs 0, uniques 7 ; contradictions 0 ; octets prouvés 0 ; temps utile jusqu'au fichier None s (ouverture 962 ms à part) ; débit utile moyen 0.0 o/s ; recouvrement des états [[7]] (ordre [1])
+  s1 : images 1803 soumises / 1803 acceptées, états vus 7 (exclusifs 7, partagés 0), blocs valides 3, symboles « premiers arrivés » 0 (doublons soi 0, autrui 0), codes {'ACCEPTED': 1803, 'appel_jni_max_ms': 7.992969}
+  source native 0 (créée d'office) arrêtée : s0 non choisi
+thermique 0 → 0 ; marge 10 s 0.6166666746139526 → 0.6745499968528748 ; CPU de l'application 1.01 cœur

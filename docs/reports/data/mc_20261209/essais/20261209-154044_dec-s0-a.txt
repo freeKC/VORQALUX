@@ -1,0 +1,12 @@
+--- dec-s0-a : MESURE de capture multicapteur Camera2 AVEC DÉCODAGE : images soumises à la session rapide native multi-sources
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=0, vq_tailles=1920x1080, vq_formats=yuv, vq_uc=aucun, vq_secondes=60, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 0 : capteur 2, f = 2.2 mm, 1920x1080 yuv, use case non imposé
+source 0 : 28.83 i/s sur 24.0 s d'activité, reçues 692, livrées 692, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 4 / non disponibles à l'image 688 (dont tardives possibles ; tardives vues 689), valeurs du résultat précédent 687, écart horodatage physique − image 0.0 µs, horodatage égal au logique 692, résultat physique absent 0, tampons perdus 0
+redémarrages 0, replis 0, abandon None ; configuration [409] ms ; première image [906] ms ; récupération [] ms ; fermeture [173] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+DÉCODAGE : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 199 état(s) perdu(s) (0 abandonné(s), 199 jamais vu(s))) ; fichier gC_512k.bin 524288 octets ; SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; attendu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 : True ; arrêt : fichier reconstruit
+  global : états distincts 263, communs 0, uniques 263 ; contradictions 0 ; octets prouvés 524288 ; temps utile jusqu'au fichier 21.932422344000003 s (ouverture 928 ms à part) ; débit utile moyen 23981.703412313604 o/s ; recouvrement des états [[263]] (ordre [0])
+  s0 : images 692 soumises / 692 acceptées, états vus 263 (exclusifs 263, partagés 0), blocs valides 513, symboles « premiers arrivés » 2061 (doublons soi 0, autrui 0), codes {'ACCEPTED': 692, 'appel_jni_max_ms': 11.160469}
+thermique 0 → 0 ; marge 10 s 0.7201327085494995 → 0.7370113134384155 ; CPU de l'application 1.61 cœur

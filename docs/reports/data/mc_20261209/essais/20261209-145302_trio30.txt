@@ -1,0 +1,17 @@
+--- trio30 : MESURE de capture multicapteur Camera2 sur l'appareil (puits de statistiques, AUCUN décodage optique)
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=0,1,2, vq_tailles=960x720, vq_formats=yuv, vq_uc=aucun, vq_secondes=30, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 0 : capteur 2, f = 2.2 mm, 960x720 yuv, use case non imposé
+  flux source 1 : capteur 5, f = 5.4 mm, 960x720 yuv, use case non imposé
+  flux source 2 : capteur 6, f = 7.0 mm, 960x720 yuv, use case non imposé
+source 0 : 28.31 i/s sur 32.0 s d'activité, reçues 906, livrées 906, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 0 / non disponibles à l'image 906 (dont tardives possibles ; tardives vues 0), horodatage égal au logique 0, résultat physique absent 0, tampons perdus 0
+source 1 : 28.28 i/s sur 32.0 s d'activité, reçues 905, livrées 905, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 1 / non disponibles à l'image 904 (dont tardives possibles ; tardives vues 904), horodatage égal au logique 905, résultat physique absent 0, tampons perdus 0
+source 2 : 28.31 i/s sur 32.0 s d'activité, reçues 906, livrées 906, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 0 / non disponibles à l'image 906 (dont tardives possibles ; tardives vues 0), horodatage égal au logique 0, résultat physique absent 0, tampons perdus 0
+décalage s0 − s1 (métadonnées, synchronisation APPROXIMATE) : moyenne -33445.7 µs, dispersion des moyennes à la seconde 431.2 µs, min -34172.7, max -32739.6 (30 s)
+décalage s2 − s1 (métadonnées, synchronisation APPROXIMATE) : moyenne -8199.9 µs, dispersion des moyennes à la seconde 273.9 µs, min -8659.9, max -7750.5 (30 s)
+décalage s0 − s1 (horodatages d'images) : moyenne +0.0 µs, min +0.0, max +0.0 ; images appariées à moins d'une demi-période 1814 / 1836
+décalage s2 − s1 (horodatages d'images) : moyenne +0.0 µs, min +0.0, max +0.0 ; images appariées à moins d'une demi-période 1815 / 1836
+redémarrages 0, replis 0, abandon None ; configuration [527] ms ; première image [2751] ms ; récupération [] ms ; fermeture [240] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+thermique 0 → 0 ; marge 10 s 0.6000000238418579 → 0.6742351651191711 ; CPU de l'application 0.29 cœur

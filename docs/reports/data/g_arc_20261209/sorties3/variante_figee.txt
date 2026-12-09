@@ -1,0 +1,10 @@
+Troisième variante (forme (ii) gardée), figée AVANT ses comparaisons (DIAGNOSTIC), 2026-12-09T16:07:40+01:00
+rustine3.patch (diff contre <travail>/arc3/src_depart = sources de la seconde variante) : 3adf216aea2e6d020a25638b74a84717ba4704c04fc1b3a8adcbe12f2371bdff
+scripts3/c_build.sh : f8249460816dc2834e7e7f89cf55ad7f96ab6a615ec76d2f1220bcb588ecc3ab
+scripts3/c_decode.sh : 8d319f54f428a0e549316e495049122ee99efde6f44a149245587bf48b6080ad
+scripts3/c_ff1run.sh : 11d5ef6f76f10d03a52a8a7cc0c51f7a7704b791b200bfdfcba870823120cc32
+scripts3/c_lot.sh : a2bf71e05e0497673babcb499ad0319b0494221e17fadd548512e4afc44ddaef
+scripts3/c_resume.py : 3daa5a2d8ead2ba0e06ecbd624abb6450d40ba34d776c00d68ffbae9ab4d882b
+binaires : vorqalux 35ed60bda9591b8a5598b579bec43c1550bf559b51417b7564f97e4004fec2dd ; ff1-labreplay 6715e3d57b57efc094d620f325eca52ca6d67e05ce6b8c99962ea598208e1353
+Marge de la garde fixée à 2 % des rangées de règle de l'image AVANT tout essai (GUARD_MARGIN). Mise au point déclarée sur GC-E1 seulement : un essai, aucune modification ensuite (572 images ; 89 gardées ; 0,854 de rangées propres contre 0,847 sans).
+Critère écrit dans NOTE_arc.md § 10 avant les comparaisons : NOTE_arc.md SHA-256 06fd6fb51fb13daa490695ffb0492cc343cd550708708847e0efaa3bc1119488

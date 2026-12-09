@@ -1,0 +1,19 @@
+DEBUT 2026-12-09T16:07:42+01:00
+fast-decode purg GC-E5 code 0 236.48_s_83392_Kio
+fast-decode purg GC-E3 code 0 450.84_s_92108_Kio
+fast-decode purg GC-E5p code 0 247.35_s_78868_Kio
+fast-decode purg GA-E3 code 0 494.55_s_91452_Kio
+fast-decode purg GC-E2 code 0 133.14_s_86688_Kio
+fast-decode purg GC-E1 code 0 136.40_s_97928_Kio
+fast-decode purg GA-E1 code 0 118.07_s_95368_Kio
+fast-decode sans GC-E2 code 0 35.90_s_86448_Kio
+fast-decode sans GC-E5p code 0 149.57_s_79336_Kio
+fast-decode sans GA-E1 code 0 45.77_s_92988_Kio
+fast-decode sans2 GA-E1 code 0 54.08_s_91268_Kio
+fast-decode purg GC-E4 code 0 438.21_s_81528_Kio
+DECODAGES_FINIS 2026-12-09T16:22:31+01:00
+ff1-run purg GC-E5 code 0 1219.07_s_3445560_Kio
+ff1-run purg GC-E3 code 4 1280.33_s_2508692_Kio
+ff1-run purg GA-E3 code 4 1383.15_s_1870704_Kio
+REJEUX_FINIS 2026-12-09T16:45:40+01:00
+FIN 2026-12-09T16:46:14+01:00

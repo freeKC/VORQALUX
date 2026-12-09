@@ -1,10 +1,28 @@
-# VORQALUX
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-fr-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/brand/banner-fr-light.svg">
+  <img alt="VORQALUX : les données voyagent par la lumière. Transfert optique ouvert de fichiers." src="assets/brand/banner-fr-light.svg" width="100%">
+</picture>
 
-*[English version](README.md)*
+<p align="center"><b>Les données voyagent par la lumière.</b><br>
+Transfert optique ouvert de fichiers, d'un écran vers une caméra, dans un seul sens.</p>
 
-VORQALUX est un prototype de recherche de transfert de fichiers à sens unique, d'un écran vers une
-caméra : un ordinateur affiche une suite d'images, un téléphone la filme, puis reconstruit le
-fichier et vérifie son SHA-256, sans aucun autre lien entre les deux appareils.
+<p align="center"><a href="README.md">English version</a> · <a href="#ce-qui-est-démontré-aujourdhui">Résultats</a> · <a href="#feuille-de-route">Feuille de route</a> · <a href="#prochaines-démonstrations">Prochaines démonstrations</a> · <a href="#compiler-et-tester">Compiler</a></p>
+
+**Démontré à ce jour**, en exécutions uniques avec l'écran d'un portable et un téléphone : un fichier affiché par l'écran et filmé par le téléphone est reconstruit avec un SHA-256
+identique, sans aucun autre lien entre les deux appareils. Décodé hors ligne sur un PC : 1 303,5 Kio/s
+au réglage retenu. Décodé en temps réel sur le téléphone, lors d'une première prise : 600,4 Kio/s.
+
+**La vision**, non atteinte : *n'importe quel écran, n'importe quelle caméra, n'importe quel fichier,
+un seul signal optique.* Une émission unique que des récepteurs de qualités très différentes décodent
+tous, chacun à son débit, sans jamais rien renvoyer à l'émetteur. C'est un objectif de recherche, pas
+une promesse de compatibilité.
+
+> [!WARNING]
+> **Le signal scintille, en plein écran.** Les personnes atteintes d'épilepsie photosensible ou
+> sensibles aux lumières clignotantes ne doivent pas le regarder. VORQALUX est un **prototype de
+> recherche** : aucune application ni aucun binaire n'est publié, l'API des bibliothèques est
+> instable (0.x) et les profils optiques sont des expériences.
 
 ## Statut
 
@@ -16,9 +34,19 @@ fichier et vérifie son SHA-256, sans aucun autre lien entre les deux appareils.
 - La documentation détaillée (conception, décisions d'architecture, rapports) est **en français**
   pour l'instant.
 
-## Invariants
+## Comment ça marche
 
-Ces contraintes valent pour tout le projet :
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/01-screen-to-camera-fr-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/01-screen-to-camera-fr-light.svg">
+  <img alt="Transfert optique à sens unique, de l'écran vers la caméra" src="assets/diagrams/01-screen-to-camera-fr-light.svg" width="100%">
+</picture>
+
+*Démontré : le transfert n'utilise que le signal optique affiché. Le motif d'écran dessiné ici est une
+illustration, pas une trame VORQALUX réelle.*
+
+Un ordinateur affiche une suite d'images, un téléphone la filme, puis reconstruit le fichier et
+vérifie son SHA-256. Ces contraintes valent pour tout le projet :
 
 - **De l'écran vers la caméra seulement.** Le seul canal est la lumière de l'écran vers la caméra.
 - **Aucun canal de retour.** Ni Bluetooth, ni Wi-Fi, ni audio, ni liaison de données USB, ni QR
@@ -31,8 +59,6 @@ Ces contraintes valent pour tout le projet :
 Un récepteur qui arrive en retard, perd des images ou ne lit qu'une partie du signal recueille
 quand même des symboles utiles, grâce à un code fontaine (RaptorQ, RFC 6330) ; le fichier n'est
 accepté que si son SHA-256 correspond au manifeste.
-
-## Chaîne de traitement
 
 ```mermaid
 flowchart LR
@@ -47,14 +73,70 @@ flowchart LR
   X --> O[Fichier, SHA-256 vérifié]
 ```
 
-## Résultats à ce jour
+### Interrompre, reprendre, vérifier
 
-Les étiquettes sont celles des rapports : **MESURE** (écran réel filmé par un téléphone réel),
-**TEST** (exécution logicielle, ici sur le téléphone lui-même), **SIMULATION** (caméra synthétique
-ou transport logique, sans canal optique), **NOT RUN** (non fait). Matériel : l'écran d'un
-portable Windows (3200 × 2000, 120 Hz) et un Samsung Galaxy S24+.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/03-resume-fr-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/03-resume-fr-light.svg">
+  <img alt="Illustration d'une réception persistante, interrompue puis reprise" src="assets/diagrams/03-resume-fr-light.svg" width="100%">
+</picture>
 
-### Mesuré : écran réel filmé par un téléphone réel (étiquette MESURE)
+*Progression illustrative, pas une mesure.* Le récepteur garde sur disque les chunks vérifiés. Mesuré
+une fois avec le profil P0 : un transfert de 4 Mio arrêté de force puis repris, reconstruit avec un
+SHA-256 identique ([M3_physique_essai2.md](docs/reports/M3_physique_essai2.md)).
+
+### Un signal, des récepteurs différents
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/02-one-signal-fr-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/02-one-signal-fr-light.svg">
+  <img alt="Une émission optique, des récepteurs hétérogènes, le même fichier complet" src="assets/diagrams/02-one-signal-fr-light.svg" width="100%">
+</picture>
+
+*Architecture cible. Deux récepteurs physiques sur une même émission n'ont jamais été essayés (NOT
+RUN).* Ce qui existe : un signal à types mêlés (FF1-H) décodé par cinq récepteurs synthétiques
+(simulation), et une séance où un téléphone a filmé la même émission dans six modes de capture, l'un
+après l'autre ; le critère préenregistré de plage dynamique large de cette séance n'est **pas
+atteint** ([G_seance.md](docs/reports/G_seance.md)).
+
+### Plusieurs capteurs, un fichier
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/04-multisensor-fr-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/04-multisensor-fr-light.svg">
+  <img alt="Trois chaînes de caméra alimentent un collecteur commun de fragments" src="assets/diagrams/04-multisensor-fr-light.svg" width="100%">
+</picture>
+
+*Prototype ; aucun avantage de performance établi.* Un mode Android expérimental ouvre jusqu'à trois
+caméras d'un même téléphone et alimente un récepteur commun. Premières prises, à la main, non
+préenregistrées : un fichier reconstruit avec trois capteurs ouverts, mais aucun avantage sur une
+caméra seule n'est montré ([MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md)).
+
+### Deux bibliothèques
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/05-sdk-fr-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/05-sdk-fr-light.svg">
+  <img alt="Deux bibliothèques portables d'émission et de réception, et les plateformes visées" src="assets/diagrams/05-sdk-fr-light.svg" width="100%">
+</picture>
+
+*Écosystème visé, pas une liste de plateformes prises en charge.* Aujourd'hui : deux crates façades,
+[`vorqalux-tx`](crates/vorqalux-tx) et [`vorqalux-rx`](crates/vorqalux-rx), qui ne font que réexporter
+le moteur existant (API 0.x instable, non publiées comme paquets), et une crate interne
+[`vq-frame`](crates/vq-frame) pour les contrats d'image de caméra. Seuls un émetteur Windows et un
+récepteur Android existent comme applications (versions de développement), plus un outil en ligne de
+commande ; ni ABI C, ni autre liaison, ni version WebAssembly.
+
+## Ce qui est démontré aujourd'hui
+
+Les étiquettes sont celles des rapports : **MESURE** (écran réel
+filmé par un téléphone réel), **TEST** (exécution logicielle, ici sur le téléphone lui-même),
+**DIAGNOSTIC** (analyse ou décodage postérieur aux mesures, sur captures réelles, sans changer aucun
+verdict), **CALCUL** (calcul sur des sorties enregistrées), **SIMULATION** (caméra synthétique ou transport logique, sans canal optique), **NOT RUN**
+(non fait). Matériel : l'écran d'un portable Windows (3200 × 2000, 120 Hz) et un Samsung Galaxy S24+.
+Le décodage hors ligne sur PC et le décodage en temps réel sur le téléphone sont rapportés à part.
+
+### Mesuré : écran réel, téléphone réel, décodage hors ligne sur PC (étiquette MESURE)
 
 | Quoi | Résultat | Rapport |
 |---|---|---|
@@ -64,11 +146,32 @@ portable Windows (3200 × 2000, 120 Hz) et un Samsung Galaxy S24+.
 | Profil FF1, séance courte, téléphone tenu à la main, décodage hors ligne | La capture 1080p reconstruit un fichier de 24 Mio au code 0 (857,3 Kio/s de débit de fichier) ; la capture 4K au code 3 (1 631,1 Kio/s) ; deux signaux différents, deux prises distinctes | [C0_calage.md](docs/reports/C0_calage.md) |
 | Profil FF1-H, séance G : une émission continue d'un signal à quatre types (fichier de 512 Kio) filmée par un téléphone tenu à la main dans six modes de capture, l'un après l'autre, décodage **hors ligne sur le PC** ; le registre des critères et des prédictions a été gelé et publié avant tout résultat | Fichier reconstruit, SHA-256 identique, dans cinq modes : 3840 × 2160, 2560 × 1440, 1920 × 1080, 1280 × 720 et 640 × 360 à environ 32 cm (débits de fichier entre 808,4 et 11,9 Kio/s) ; non reconstruit en 1280 × 720 à double distance. Une seconde émission (signal à deux types, fichier de 12 Mio) est reconstruite en 3840 × 2160 (1 401,7 Kio/s) et en 1920 × 1080 (364,3 Kio/s). Le critère préenregistré de plage dynamique large n'est **pas atteint** : la règle d'admission des types n'a pas pu être jugée sur les prises en 1920 × 1080. Une séance, une prise par mode, un seul téléphone : non répliqué, pas deux récepteurs physiques, pas de temps réel | [G_seance.md](docs/reports/G_seance.md) |
 
-### Test logiciel sur le téléphone, caméra arrêtée : pas une réception (étiquette TEST)
+### Mesuré : écran réel, téléphone réel, décodage en temps réel sur le téléphone (étiquette MESURE)
+
+Premières prises exploratoires, 2026-12-09 : une prise par configuration, téléphone tenu à la main,
+ordre fixe, non préenregistrées, non répliquées.
+
+| Quoi | Résultat | Rapport |
+|---|---|---|
+| Profil FF1-H, signal à quatre types, décodage sur le téléphone pendant la capture | Fichier de 12 Mio reconstruit, SHA-256 identique : caméra unique en 3840 × 2160 en 20,47 s de temps utile (600,4 Kio/s) ; caméra principale seule en 1920 × 1080 en 31,60 s (388,9 Kio/s). Le temps réel n'est pas tenu : des états sont perdus, le code fontaine les compense | [MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md) |
+| Mode multicapteur expérimental (jusqu'à trois caméras du téléphone) | Un à trois flux YUV simultanés capturés à 27,55 à 29,67 images/s chacun. Un fichier de 512 Kio reconstruit avec trois capteurs ouverts (deux y ont contribué). À deux et à trois capteurs, le fichier de 12 Mio n'est **pas** reconstruit en 75 s ; l'écran est resté hors du champ pendant des dizaines de secondes (diagnostic), les autres causes ne sont pas séparées. **Aucun avantage multicapteur montré.** Une configuration mêlant flux PRIVATE et YUV a fait redémarrer le téléphone ; elle est désormais refusée sans demande explicite | [MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md) |
+
+### Enquêtes après la séance G : verdict inchangé (étiquette DIAGNOSTIC)
+
+| Quoi | Résultat | Rapport |
+|---|---|---|
+| Désaccord entre le rejeu « en coset » et le décodeur du produit | Entièrement expliqué par la règle d'égalité du décodeur entier à la dernière itération permise (24 blocs sur trois prises) : une propriété du rejeu, pas du signal capturé | [G_enquete_coset.md](docs/reports/G_enquete_coset.md) |
+| Échec à double distance (1280 × 720, environ 64 cm) | Rangées entières effacées par le contrôle de pureté des règles (39,8 % de rangées gardées), pas des cellules mal lues ; avec le seuil abaissé à 0,80, un décodage de diagnostic reconstruit le fichier (0 bloc `c8:0` perdu sur 1 086). Ce n'est pas une réparation de la prise | [G_enquete_double_distance.md](docs/reports/G_enquete_double_distance.md) |
+| Seuils de pureté plus bas sur 16 prises | Aucun coût net ni aucun CRC faux, mais des pertes locales de blocs sur deux prises ; décodeur du produit inchangé | [G_etude_purete.md](docs/reports/G_etude_purete.md) |
+| Instrument de diagnostic par rangée | Ne voit que les décisions dures ; contamination des valeurs souples non mesurée ; cause des pertes locales non établie | [G_rangees.md](docs/reports/G_rangees.md) |
+| Recalage de la lecture des règles | Des variantes par image reconstruisent la prise à double distance au seuil du produit mais perdent des blocs sur des prises de près : non retenu comme candidat ; la question reste ouverte | [G_arc.md](docs/reports/G_arc.md) |
+
+### Contrôles logiciels (étiquettes TEST, CALCUL)
 
 | Quoi | Résultat | Rapport |
 |---|---|---|
 | Budget de calcul du récepteur FF1 sur le téléphone (26 images 4K réelles rejouées, caméra arrêtée : ce n'est pas une réception) | Tient la cadence nominale (4K, 30 images/s, 20 états/s (tenue 6, expérimentale), code 3) avec 4 fils de front sur 4 passes de 60 s ; le téléphone se bride après 2 à 3 minutes ; marge entre ×1,25 et ×1,5 | [FF1_L8_banc_S24.md](docs/reports/FF1_L8_banc_S24.md) |
+| Empreintes de référence avant la migration des bibliothèques | Sorties figées et rejeux relevés par empreintes, reproduits deux fois ; chaque étape de migration y est comparée, écarts attendus décrits | [EMPREINTES_reference.md](docs/reports/EMPREINTES_reference.md) |
 
 ### Simulations : aucun canal optique (étiquette SIMULATION)
 
@@ -81,16 +184,17 @@ portable Windows (3200 × 2000, 120 Hz) et un Samsung Galaxy S24+.
 
 | Quoi | Résultat | Rapport |
 |---|---|---|
-| Deux récepteurs réels filmant la même émission | Jamais tenté | [MULTIRECEPTEURS_preuves.md](docs/reports/MULTIRECEPTEURS_preuves.md) |
+| Deux récepteurs réels filmant la même émission | Jamais tenté ; protocole écrit à l'avance | [MULTIRECEPTEURS_preuves.md](docs/reports/MULTIRECEPTEURS_preuves.md), [DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md) |
+| Comparaison préenregistrée d'une caméra seule contre plusieurs capteurs | Non faite | [MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md) |
 
 Kio = 1 024 octets. La matrice d'état complète est dans [docs/MATRIX.md](docs/MATRIX.md) ; le
 plan de qualification (résultats attendus, non acquis) est dans [BENCHMARK.md](BENCHMARK.md) et
 [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
 
-## Ce qui n'existe pas encore
+### Ce qui n'existe pas encore
 
-- La réception FF1 en temps réel par la caméra du téléphone (les transferts FF1 ci-dessus ont été
-  décodés hors ligne).
+- Une réception en temps réel qualifiée sur des essais répétés, et 1 Mio/s soutenu en temps réel
+  (les chiffres de temps réel ci-dessus sont des prises uniques).
 - Un transfert simultané vers plusieurs récepteurs physiques.
 - Un SDK ou une API de bibliothèque stable.
 - Des applications grand public, des versions signées pour la diffusion, des paquets de magasin
@@ -100,30 +204,55 @@ plan de qualification (résultats attendus, non acquis) est dans [BENCHMARK.md](
 - Les notices tierces nécessaires à la diffusion de binaires.
 - Une traduction anglaise de la documentation détaillée.
 
-## Organisation du dépôt
+## Feuille de route
 
-| Chemin | Contenu |
-|---|---|
-| `crates/wire` | CRC32C, Reed-Solomon GF(256), formats de paquets, manifeste |
-| `crates/content` | SHA-256 en flux, arbre de Merkle, records, catalogue de recherche |
-| `crates/fountain` | adaptateur RaptorQ (crate `raptorq`) |
-| `crates/sched` | ordonnancement de l'émission (carrousel P0, états FF1) |
-| `crates/phy` | géométrie P0/P1, modulation, détection, démodulation |
-| `crates/sim` | canal synthétique écran → caméra |
-| `crates/rx` | récepteur persistant : assemblage, magasin sur disque, décodage, fichier final |
-| `crates/softfec`, `crates/fast` | blocs LDPC à décision souple ; profil rapide expérimental FF1 / FF1-H |
-| `crates/ffi` | pont JNI du récepteur Android |
-| `crates/vorqalux-rx` | façade de réception : réexports du récepteur existant, sans code propre ; expérimentale, API 0.x instable, non publiée comme paquet |
-| `apps/cli` | outil en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) |
-| `apps/desktop` | émetteur Windows `vorqalux-tx` (wgpu, plein écran) |
-| `apps/android` | récepteur Android (Kotlin, Compose, Camera2) |
-| `lab/` | Optical Lab : workspace séparé de caractérisation du canal écran → caméra |
-| `tools/` | scripts et oracle Python indépendant (`tools/sim`) |
-| `docs/` | architecture, décisions (`docs/adr`), rapports et leurs pièces (`docs/reports`), SBOM |
-| racine | kit de conception d'origine : `DOSSIER.md` (spécification d'origine), `RECHERCHE_V2.md`, `RECHERCHE_V3.md`, `QUALIFICATION_V3.md`, `BENCHMARK.md`, vecteurs de référence (`*_vectors.py`, `fixtures/`), `backlog.csv` (liste de tâches initiale, non tenue à jour) |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/06-roadmap-fr-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/06-roadmap-fr-light.svg">
+  <img alt="Sept jalons, de la preuve optique à un standard ouvert" src="assets/diagrams/06-roadmap-fr-light.svg" width="100%">
+</picture>
 
-Point d'entrée : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ; [DOSSIER.md](DOSSIER.md) est la
-spécification d'origine à laquelle il renvoie.
+*Jalons par maturité, sans dates de livraison ; ils se chevauchent. État rapproché des rapports le
+2026-12-09.*
+
+| Jalon | État | Où en est-on |
+|---|---|---|
+| 01 Preuve optique | Démontrée, exécutions uniques | Transferts physiques au SHA-256 identique, reprise persistante (P0) ; fichiers FF1 de 24 à 30 Mio décodés hors ligne |
+| 02 Récepteur optique adaptatif | En développement | Premières prises en temps réel sur le téléphone, non répliquées ; comparaison caméra seule contre multicapteur encore à faire ; échec à double distance en cours d'étude |
+| 03 Profil optique universel | Objectif, non atteint | Un téléphone dans six modes successifs, critère de plage large non atteint ; récepteurs hétérogènes simultanés jamais essayés ; 1 Mio/s soutenu en temps réel non atteint ; confort visuel non qualifié |
+| 04 SDK multiplateforme | Migration engagée | Premières étapes faites : empreintes de référence, façades d'émission et de réception, `vq-frame` ; ni API stable, ni ABI C, ni liaisons natives, ni WebAssembly |
+| 05 Applications grand public | Planifiées | Seulement des versions de développement de l'émetteur Windows et du récepteur Android ; rien de publié |
+| 06 Lunettes et optique avancée | Recherche | Aucun appareil portable essayé |
+| 07 Standard optique ouvert | Vision long terme | Profils expérimentaux, non normatifs ; ni spécification, ni implémentation indépendante |
+
+Objectifs, pas résultats : **1 Mio/s soutenu en temps réel**, **des récepteurs hétérogènes décodant la
+même émission en même temps**, **un confort visuel qualifié**. Aucun n'est atteint.
+
+## Prochaines démonstrations
+
+Des expériences à mener, chacune avec ses critères écrits avant la
+mesure. Chacune peut donner un résultat négatif, qui sera publié comme tel.
+
+- **Une caméra contre plusieurs capteurs**, préenregistrée : essais alternés et répétés, attente
+  thermique, jugement sur le temps où l'écran est réellement dans le champ
+  ([MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md)).
+- **Séance à double distance** : une nouvelle séance préenregistrée sur l'échec à double distance
+  ([G_enquete_double_distance.md](docs/reports/G_enquete_double_distance.md)).
+- **Deux récepteurs physiques différents sur la même émission** : protocole écrit, jamais exécuté
+  ([DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md)).
+- **Débit soutenu en temps réel sur le téléphone**, sur des essais répétés plutôt que des prises
+  uniques.
+
+## Méthode
+
+- Chaque chiffre porte l'étiquette de son rapport (MESURE, TEST, DIAGNOSTIC, SIMULATION, NOT RUN) ;
+  décodage hors ligne, rejeu et temps réel ne sont jamais confondus.
+- Pour une séance physique, les critères et les prédictions sont gelés dans un registre avant toute
+  capture ([G_seance.md](docs/reports/G_seance.md)) ; les analyses ultérieures sont étiquetées
+  DIAGNOSTIC et ne changent pas le verdict.
+- Les résultats négatifs sont gardés et publiés, y compris les critères non atteints.
+- La plupart des rapports sont relus de façon adverse avant d'être versés ; les corrections y sont
+  consignées.
 
 ## Compiler et tester
 
@@ -152,6 +281,33 @@ Les commandes ci-dessous sont celles consignées dans le dépôt. Cet instantan�
 - Les fins de ligne sont mêlées (LF et CRLF) et `.gitattributes` interdit toute conversion : ne
   les normalisez pas, certains fichiers sont comparés octet pour octet.
 
+## Organisation du dépôt
+
+| Chemin | Contenu |
+|---|---|
+| `crates/wire` | CRC32C, Reed-Solomon GF(256), formats de paquets, manifeste |
+| `crates/content` | SHA-256 en flux, arbre de Merkle, records, catalogue de recherche |
+| `crates/fountain` | adaptateur RaptorQ (crate `raptorq`) |
+| `crates/sched` | ordonnancement de l'émission (carrousel P0, états FF1) |
+| `crates/phy` | géométrie P0/P1, modulation, détection, démodulation |
+| `crates/vq-frame` | contrats d'image de caméra, déplacés à l'identique hors de `crates/phy` ; interne |
+| `crates/sim` | canal synthétique écran → caméra |
+| `crates/rx` | récepteur persistant : assemblage, magasin sur disque, décodage, fichier final, collecteur multi-sources |
+| `crates/softfec`, `crates/fast` | blocs LDPC à décision souple ; profil rapide expérimental FF1 / FF1-H |
+| `crates/ffi` | pont JNI du récepteur Android |
+| `crates/vorqalux-tx`, `crates/vorqalux-rx` | façades d'émission et de réception : réexports du moteur existant, sans code propre ; expérimentales, API 0.x instable, non publiées comme paquets |
+| `apps/cli` | outil en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) |
+| `apps/desktop` | émetteur Windows, paquet `vorqalux-desktop`, binaire `vorqalux-tx` (wgpu, plein écran) |
+| `apps/android` | récepteur Android (Kotlin, Compose, Camera2), avec un mode multicapteur expérimental de débogage |
+| `lab/` | Optical Lab : workspace séparé de caractérisation du canal écran → caméra |
+| `tools/` | scripts et oracle Python indépendant (`tools/sim`) |
+| `docs/` | architecture, décisions (`docs/adr`), rapports et leurs pièces (`docs/reports`), SBOM |
+| `assets/` | identité visuelle, version 1 (une proposition) : logos, bannières, schémas, palette ; voir [assets/LISEZMOI.md](assets/LISEZMOI.md) |
+| racine | kit de conception d'origine : `DOSSIER.md` (spécification d'origine), `RECHERCHE_V2.md`, `RECHERCHE_V3.md`, `QUALIFICATION_V3.md`, `BENCHMARK.md`, vecteurs de référence (`*_vectors.py`, `fixtures/`), `backlog.csv` (liste de tâches initiale, non tenue à jour) |
+
+Point d'entrée : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ; [DOSSIER.md](DOSSIER.md) est la
+spécification d'origine à laquelle il renvoie.
+
 ## À propos de cet instantané
 
 - Ce dépôt est un instantané sans historique. Les identifiants de commit cités dans les rapports
@@ -172,13 +328,13 @@ Les commandes ci-dessous sont celles consignées dans le dépôt. Cet instantan�
   ont changé depuis (champ `license` des manifestes de paquet, typographie des commentaires et des
   chaînes affichées) ; ces empreintes ne se retrouvent donc pas à partir de cet instantané.
 
+## Sécurité
+
+Vulnérabilités de sécurité : signalez-les en privé, voir [SECURITY.md](SECURITY.md). Anomalies et
+questions : ouvrez une « issue » sur ce dépôt.
+
 ## Licence
 
 Licence Apache 2.0 : voir [LICENSE](LICENSE) et [NOTICE](NOTICE). Les composants tiers gardent
 leur propre licence (voir [docs/SBOM.md](docs/SBOM.md)). La licence n'accorde aucun droit sur le
 nom « VORQALUX ».
-
-## Signaler un problème
-
-- Anomalies et questions : ouvrez une « issue » sur ce dépôt.
-- Vulnérabilités de sécurité : signalez-les en privé, voir [SECURITY.md](SECURITY.md).

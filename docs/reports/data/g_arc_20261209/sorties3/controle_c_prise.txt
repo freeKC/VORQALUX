@@ -1,0 +1,31 @@
+== Essai de c_prise.sh (GC-E1 traitée comme nouvelle prise, seuil du produit, écrit après le figeage)
+DEBUT essai-GC-E1 2026-12-09T16:46:27+01:00 fichier f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0
+fast-decode sans ref code 0 27.70_s_100224_Kio
+fast-decode amplitude ref code 0 28.55_s_98356_Kio
+fast-decode image ref code 0 31.12_s_98244_Kio
+fast-decode pur ref code 0 81.16_s_98428_Kio
+fast-decode purg ref code 0 84.63_s_98712_Kio
+FIN essai-GC-E1 2026-12-09T16:50:41+01:00 resume code 0
+variante,seuil,statut,fichier_sha_attendu,rangees_propres_moy,crc_faux,perdus_c2:2,perdus_c4:3,perdus_c8:0,perdus_c2:3
+sans,ref,PASS,oui,0.8468,0,0/4260,0/1330,0/360,0/5664
+amplitude,ref,PASS,oui,0.8504,0,0/4260,0/1330,0/360,0/5664
+image,ref,PASS,oui,0.8486,0,0/4260,0/1330,0/360,0/5664
+pur,ref,PASS,oui,0.8455,0,0/4260,0/1330,0/360,0/5664
+purg,ref,PASS,oui,0.8541,0,0/4260,0/1330,0/360,0/5664
+variante,seuil,type,etats_en_baisse,blocs_perdus_localement
+amplitude,ref,c2:2,0,0
+amplitude,ref,c2:3,0,0
+amplitude,ref,c4:3,0,0
+amplitude,ref,c8:0,0,0
+image,ref,c2:2,0,0
+image,ref,c2:3,0,0
+image,ref,c4:3,0,0
+image,ref,c8:0,0,0
+pur,ref,c2:2,0,0
+pur,ref,c2:3,0,0
+pur,ref,c4:3,0,0
+pur,ref,c8:0,0,0
+purg,ref,c2:2,0,0
+purg,ref,c2:3,0,0
+purg,ref,c4:3,0,0
+purg,ref,c8:0,0,0

@@ -1,0 +1,6 @@
+Critère écrit d'avance : GC-E5 reconstruit au seuil du produit ET, pour chaque prise de près
+(GA-E3, GC-E3, GC-E5p, GC-E4, GC-E2, GC-E1, GA-E1) et chaque type, blocs perdus (forme (ii) gardée) - blocs perdus (sans) <= bruit de
+répétition du type.
+Verdict : NON candidate
+  échec : GC-E3 c2:2 : 6 blocs perdus de plus (bruit 0)
+  échec : GC-E2 c4:3 : 14 blocs perdus de plus (bruit 0)

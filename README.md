@@ -1,10 +1,27 @@
-# VORQALUX
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/brand/banner-en-light.svg">
+  <img alt="VORQALUX: Data travels as light. Open optical file transfer." src="assets/brand/banner-en-light.svg" width="100%">
+</picture>
 
-*[Version française](README.fr.md)*
+<p align="center"><b>Data travels as light.</b><br>
+Open optical file transfer, from a screen to a camera, in one direction only.</p>
 
-VORQALUX is a research prototype for one-way file transfer from a screen to a camera: a computer
-displays a sequence of images, a phone films it, and the phone rebuilds the file and checks its
-SHA-256, with no other link between the two devices.
+<p align="center"><a href="README.fr.md">Version française</a> · <a href="#what-is-demonstrated-today">Results</a> · <a href="#roadmap">Roadmap</a> · <a href="#next-demonstrations">Next demonstrations</a> · <a href="#building-and-testing">Build</a></p>
+
+**Demonstrated so far**, in single runs with one laptop screen and one phone: a file shown
+by the screen and filmed by the phone is rebuilt with an identical SHA-256, with no other link between
+the two devices. Decoded offline on a PC: 1,303.5 KiB/s with the chosen setting. Decoded in real time
+on the phone, in a first take: 600.4 KiB/s.
+
+**The vision**, not achieved: *any screen, any camera, any file, one optical signal.* A single
+emission that receivers of very different quality all decode, each at its own rate, without ever
+talking back to the sender. This is a research goal, not a compatibility promise.
+
+> [!WARNING]
+> **The signal flickers, full screen.** People with photosensitive epilepsy or sensitivity to
+> flashing light should not look at it. VORQALUX is a **research prototype**: no application or
+> binary is published, the library API is unstable (0.x), and the optical profiles are experiments.
 
 ## Status
 
@@ -15,9 +32,19 @@ SHA-256, with no other link between the two devices.
   quoted below comes with the label used in its report.
 - The detailed documentation (design notes, decision records, reports) is **in French** for now.
 
-## Invariants
+## How it works
 
-These constraints hold for every part of the project:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/01-screen-to-camera-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/01-screen-to-camera-en-light.svg">
+  <img alt="One-way optical data transfer from screen to camera" src="assets/diagrams/01-screen-to-camera-en-light.svg" width="100%">
+</picture>
+
+*Demonstrated: transfer uses only the displayed optical signal. The screen pattern drawn here is an
+illustration, not a real VORQALUX frame.*
+
+A computer displays a sequence of images, a phone films it, and the phone rebuilds the file and
+checks its SHA-256. These constraints hold for every part of the project:
 
 - **Screen to camera only.** The only channel is light from the screen to the camera.
 - **No return channel.** No Bluetooth, Wi-Fi, audio, USB data link or QR code in the other
@@ -29,8 +56,6 @@ These constraints hold for every part of the project:
 A receiver that joins late, loses images or reads only part of the signal still collects useful
 symbols, thanks to a fountain code (RaptorQ, RFC 6330); the file is accepted only when its
 SHA-256 matches the manifest.
-
-## Pipeline
 
 ```mermaid
 flowchart LR
@@ -45,14 +70,71 @@ flowchart LR
   X --> O[File, SHA-256 checked]
 ```
 
-## Results so far
+### Interrupted, resumed, verified
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/03-resume-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/03-resume-en-light.svg">
+  <img alt="Illustration of persistent interrupted and resumed reception" src="assets/diagrams/03-resume-en-light.svg" width="100%">
+</picture>
+
+*Illustrative progress, not a benchmark.* The receiver keeps verified chunks on disk. Measured once
+with profile P0: a 4 MiB transfer stopped by force and resumed, rebuilt with an identical SHA-256
+([M3_physique_essai2.md](docs/reports/M3_physique_essai2.md)).
+
+### One signal, different receivers
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/02-one-signal-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/02-one-signal-en-light.svg">
+  <img alt="One optical emission, heterogeneous receivers, same complete file" src="assets/diagrams/02-one-signal-en-light.svg" width="100%">
+</picture>
+
+*Target architecture. Two physical receivers on the same emission have never been tried (NOT RUN).*
+What exists: a mixed-type signal (FF1-H) decoded by five synthetic receivers (simulation), and one
+session in which one phone filmed the same emission in six capture modes, one after the other; the
+pre-registered wide dynamic range criterion of that session is **not met**
+([G_seance.md](docs/reports/G_seance.md)).
+
+### Several sensors, one file
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/04-multisensor-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/04-multisensor-en-light.svg">
+  <img alt="Three camera pipelines feed a shared fragment collector" src="assets/diagrams/04-multisensor-en-light.svg" width="100%">
+</picture>
+
+*Prototype; no performance advantage established.* An experimental Android mode opens up to three
+cameras of one phone and feeds one shared receiver. First takes, by hand, not pre-registered: one
+file rebuilt with three sensors open, but no advantage over a single camera shown
+([MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md)).
+
+### Two libraries
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/05-sdk-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/05-sdk-en-light.svg">
+  <img alt="Two portable TX and RX libraries with target platform integrations" src="assets/diagrams/05-sdk-en-light.svg" width="100%">
+</picture>
+
+*Target ecosystem, not a list of supported platforms.* Today: two facade crates,
+[`vorqalux-tx`](crates/vorqalux-tx) and [`vorqalux-rx`](crates/vorqalux-rx), which only re-export the
+existing engine (unstable 0.x API, not published as packages), and an internal crate
+[`vq-frame`](crates/vq-frame) for camera frame contracts. Only a Windows sender and an Android
+receiver exist as applications (development builds), plus a command-line tool; no C ABI, no other
+binding, no WebAssembly build.
+
+## What is demonstrated today
 
 Labels are those of the reports: **MESURE** (real screen filmed by a real phone), **TEST**
-(software run, here on the phone itself), **SIMULATION** (synthetic camera or logical transport,
-no optical channel), **NOT RUN** (not done). Hardware: one Windows laptop screen
-(3200 × 2000, 120 Hz) and one Samsung Galaxy S24+.
+(software run, here on the phone itself), **DIAGNOSTIC** (analysis or decoding after the
+measurements, on real captures, without changing any verdict), **CALCUL** (computation on recorded
+outputs), **SIMULATION** (synthetic camera or
+logical transport, no optical channel), **NOT RUN** (not done). Hardware: one Windows laptop screen
+(3200 × 2000, 120 Hz) and one Samsung Galaxy S24+. Offline decoding on a PC and real-time decoding
+on the phone are reported separately.
 
-### Measured: real screen filmed by a real phone (label MESURE)
+### Measured: real screen, real phone, decoded offline on a PC (label MESURE)
 
 | What | Result | Report |
 |---|---|---|
@@ -62,11 +144,32 @@ no optical channel), **NOT RUN** (not done). Hardware: one Windows laptop screen
 | Profile FF1, short session, phone held by hand, decoded offline | 1080p capture rebuilds a 24 MiB file at code 0 (857.3 KiB/s file rate); 4K capture at code 3 (1,631.1 KiB/s); two different signals, two separate takes | [C0_calage.md](docs/reports/C0_calage.md) |
 | Profile FF1-H, session G: one continuous emission of a four-type signal (512 KiB file) filmed by one hand-held phone in six capture modes, one after the other, decoded **offline on the PC**; the registry of criteria and predictions was frozen and published before any result | File rebuilt, SHA-256 identical, in five modes: 3840 × 2160, 2560 × 1440, 1920 × 1080, 1280 × 720 and 640 × 360 at about 32 cm (file rates between 808.4 and 11.9 KiB/s); not rebuilt in 1280 × 720 at double distance. A second emission (two-type signal, 12 MiB file) is rebuilt at 3840 × 2160 (1,401.7 KiB/s) and at 1920 × 1080 (364.3 KiB/s). The pre-registered wide dynamic range criterion is **not met**: the type admission rule could not be judged on the 1920 × 1080 takes. One session, one take per mode, one phone: not replicated, not two physical receivers, not real time | [G_seance.md](docs/reports/G_seance.md) |
 
-### Software test on the phone, camera off: not a reception (label TEST)
+### Measured: real screen, real phone, decoded in real time on the phone (label MESURE)
+
+First exploratory takes, 2026-12-09: one take per configuration, phone held by hand, fixed order,
+not pre-registered, not replicated.
+
+| What | Result | Report |
+|---|---|---|
+| Profile FF1-H, four-type signal, decoding on the phone during capture | 12 MiB file rebuilt, SHA-256 identical: single camera at 3840 × 2160 in 20.47 s of useful time (600.4 KiB/s); main camera alone at 1920 × 1080 in 31.60 s (388.9 KiB/s). Real time is not held: states are lost and the fountain code makes up for them | [MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md) |
+| Experimental multi-sensor mode (up to three cameras of the phone) | One to three simultaneous YUV streams captured at 27.55 to 29.67 frames/s each. A 512 KiB file rebuilt with three sensors open (two contributed). With two and three sensors, the 12 MiB file was **not** rebuilt in 75 s; the screen was out of the field for tens of seconds (diagnostic), other causes are not separated. **No multi-sensor advantage shown.** A mixed PRIVATE / YUV stream configuration rebooted the phone; it is now refused unless explicitly requested | [MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md) |
+
+### Investigations after session G: verdict unchanged (label DIAGNOSTIC)
+
+| What | Result | Report |
+|---|---|---|
+| Disagreement between the "coset" replay and the product decoder | Fully explained by the tie rule of the integer decoder at the last permitted iteration (24 blocks over three takes): a property of the replay, not of the captured signal | [G_enquete_coset.md](docs/reports/G_enquete_coset.md) |
+| Failure at double distance (1280 × 720, about 64 cm) | Whole rows erased by the ruler purity check (39.8 % of rows kept), not misread cells; with the threshold lowered to 0.80, a diagnostic decoding rebuilds the file (0 of 1,086 `c8:0` blocks lost). Not a repair of the take | [G_enquete_double_distance.md](docs/reports/G_enquete_double_distance.md) |
+| Lower purity thresholds on 16 takes | No net cost and no false CRC, but local block losses on two takes; production decoder unchanged | [G_etude_purete.md](docs/reports/G_etude_purete.md) |
+| Per-row diagnostic instrument | Sees hard decisions only; soft-value contamination not measured; cause of local losses not established | [G_rangees.md](docs/reports/G_rangees.md) |
+| Re-alignment of the ruler reading | Per-image variants rebuild the double-distance take at the production threshold but lose blocks on close-range takes: not retained as a candidate; the question stays open | [G_arc.md](docs/reports/G_arc.md) |
+
+### Software checks (labels TEST, CALCUL)
 
 | What | Result | Report |
 |---|---|---|
 | FF1 receiver compute budget on the phone (26 real 4K images replayed, camera off: not a reception) | Holds the nominal rate (4K, 30 images/s, 20 states/s (hold 6, experimental), code 3) with 4 front-end threads over 4 runs of 60 s; the phone throttles after 2 to 3 minutes; margin between ×1.25 and ×1.5 | [FF1_L8_banc_S24.md](docs/reports/FF1_L8_banc_S24.md) |
+| Reference fingerprints before the library migration | Frozen outputs and replays fingerprinted, reproduced twice; each migration step is compared with them, expected differences listed | [EMPREINTES_reference.md](docs/reports/EMPREINTES_reference.md) |
 
 ### Simulations: no optical channel (label SIMULATION)
 
@@ -79,15 +182,17 @@ no optical channel), **NOT RUN** (not done). Hardware: one Windows laptop screen
 
 | What | Result | Report |
 |---|---|---|
-| Two real receivers filming the same emission | Never attempted | [MULTIRECEPTEURS_preuves.md](docs/reports/MULTIRECEPTEURS_preuves.md) |
+| Two real receivers filming the same emission | Never attempted; protocol written in advance | [MULTIRECEPTEURS_preuves.md](docs/reports/MULTIRECEPTEURS_preuves.md), [DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md) |
+| Pre-registered comparison of one camera against several sensors | Not done | [MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md) |
 
 KiB = 1,024 bytes. The full status matrix is in [docs/MATRIX.md](docs/MATRIX.md); the
 qualification plan (expected results, not obtained results) is in [BENCHMARK.md](BENCHMARK.md)
 and [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
 
-## What does not exist yet
+### What does not exist yet
 
-- Real-time FF1 reception with the phone camera (FF1 transfers above were decoded offline).
+- Real-time reception qualified over repeated runs, and 1 MiB/s sustained in real time (the
+  real-time figures above are single takes).
 - A simultaneous transfer to several physical receivers.
 - An SDK or a stable library API.
 - Consumer applications, signed release builds, app store packages.
@@ -95,30 +200,54 @@ and [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
 - Third-party notices for binary distribution.
 - An English translation of the detailed documentation.
 
-## Repository layout
+## Roadmap
 
-| Path | Content |
-|---|---|
-| `crates/wire` | CRC32C, Reed-Solomon GF(256), packet formats, manifest |
-| `crates/content` | streaming SHA-256, Merkle tree, records, research catalogue |
-| `crates/fountain` | RaptorQ adapter (crate `raptorq`) |
-| `crates/sched` | emission scheduling (P0 carousel, FF1 states) |
-| `crates/phy` | P0/P1 geometry, modulation, detection, demodulation |
-| `crates/sim` | synthetic screen-to-camera channel |
-| `crates/rx` | persistent receiver: assembly, on-disk store, decoding, final file |
-| `crates/softfec`, `crates/fast` | soft-decision LDPC blocks; experimental fast profile FF1 / FF1-H |
-| `crates/ffi` | JNI bridge for the Android receiver |
-| `crates/vorqalux-rx` | reception facade: re-exports of the existing receiver, no code of its own; experimental, unstable 0.x API, not published as a package |
-| `apps/cli` | command-line tool `vorqalux` (inspection, simulation, offline decoding, benches) |
-| `apps/desktop` | Windows sender `vorqalux-tx` (wgpu, full screen) |
-| `apps/android` | Android receiver (Kotlin, Compose, Camera2) |
-| `lab/` | Optical Lab: separate workspace to characterise the screen-to-camera channel |
-| `tools/` | scripts and an independent Python oracle (`tools/sim`) |
-| `docs/` | architecture, decision records (`docs/adr`), reports and their data (`docs/reports`), SBOM |
-| root | original design kit: `DOSSIER.md` (original specification), `RECHERCHE_V2.md`, `RECHERCHE_V3.md`, `QUALIFICATION_V3.md`, `BENCHMARK.md`, reference vectors (`*_vectors.py`, `fixtures/`), `backlog.csv` (initial task list, not maintained) |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/06-roadmap-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/06-roadmap-en-light.svg">
+  <img alt="Seven milestones from optical proof of concept to an open standard" src="assets/diagrams/06-roadmap-en-light.svg" width="100%">
+</picture>
 
-Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); [DOSSIER.md](DOSSIER.md) is the original
-specification it refers to.
+*Milestones by maturity, not delivery dates; they overlap. Status reconciled with the reports on
+2026-12-09.*
+
+| Milestone | Status | Where it stands |
+|---|---|---|
+| 01 Optical proof of concept | Demonstrated, single runs | Physical transfers with identical SHA-256, persistent resume (P0); FF1 files of 24 to 30 MiB decoded offline |
+| 02 Adaptive optical receiver | In development | First real-time takes on the phone, not replicated; one-camera against multi-sensor comparison still to do; failure at double distance under investigation |
+| 03 Universal optical profile | Objective, not achieved | One phone in six modes in sequence, wide-range criterion not met; simultaneous heterogeneous receivers not tried; 1 MiB/s sustained in real time not reached; visual comfort not qualified |
+| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`; no stable API, no C ABI, no native bindings, no WebAssembly |
+| 05 Consumer applications | Planned | Development builds of the Windows sender and Android receiver only; nothing published |
+| 06 Wearables and advanced optics | Research | No wearable device tested |
+| 07 Open optical standard | Long-term vision | Profiles are experimental and not normative; no specification, no independent implementation |
+
+Objectives, not results: **1 MiB/s sustained in real time**, **heterogeneous receivers decoding the
+same emission at the same time**, **qualified visual comfort**. None of them is achieved.
+
+## Next demonstrations
+
+Experiments to run, each with its criteria written before the measurement. Any of them may give a
+negative result, which will be published as such.
+
+- **One camera against several sensors**, pre-registered: alternating and repeated runs, thermal
+  wait, judged on the time the screen is actually in the field
+  ([MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md)).
+- **Double-distance session**: a new pre-registered session on the failure at double distance
+  ([G_enquete_double_distance.md](docs/reports/G_enquete_double_distance.md)).
+- **Two different physical receivers on the same emission**: protocol written, never run
+  ([DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md)).
+- **Sustained real-time throughput on the phone**, over repeated runs rather than single takes.
+
+## Method
+
+- Every figure carries the label of its report (MESURE, TEST, DIAGNOSTIC, SIMULATION, NOT RUN);
+  offline decoding, replay and real time are never mixed.
+- For a physical session, the criteria and predictions are frozen in a registry before any capture
+  ([G_seance.md](docs/reports/G_seance.md)); later analyses are labelled DIAGNOSTIC and do not
+  change the verdict.
+- Negative results are kept and published, including criteria that are not met.
+- Most reports are reviewed adversarially before they are committed; the corrections are recorded
+  in them.
 
 ## Building and testing
 
@@ -144,6 +273,33 @@ rebuilt on a clean machine; treat them as a starting point.
 - Line endings are mixed (LF and CRLF) and `.gitattributes` disables any conversion: do not
   normalise them, some files are compared byte for byte.
 
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `crates/wire` | CRC32C, Reed-Solomon GF(256), packet formats, manifest |
+| `crates/content` | streaming SHA-256, Merkle tree, records, research catalogue |
+| `crates/fountain` | RaptorQ adapter (crate `raptorq`) |
+| `crates/sched` | emission scheduling (P0 carousel, FF1 states) |
+| `crates/phy` | P0/P1 geometry, modulation, detection, demodulation |
+| `crates/vq-frame` | camera frame contracts, moved unchanged out of `crates/phy`; internal |
+| `crates/sim` | synthetic screen-to-camera channel |
+| `crates/rx` | persistent receiver: assembly, on-disk store, decoding, final file, multi-source collector |
+| `crates/softfec`, `crates/fast` | soft-decision LDPC blocks; experimental fast profile FF1 / FF1-H |
+| `crates/ffi` | JNI bridge for the Android receiver |
+| `crates/vorqalux-tx`, `crates/vorqalux-rx` | emission and reception facades: re-exports of the existing engine, no code of their own; experimental, unstable 0.x API, not published as packages |
+| `apps/cli` | command-line tool `vorqalux` (inspection, simulation, offline decoding, benches) |
+| `apps/desktop` | Windows sender, package `vorqalux-desktop`, binary `vorqalux-tx` (wgpu, full screen) |
+| `apps/android` | Android receiver (Kotlin, Compose, Camera2), with an experimental multi-sensor debug mode |
+| `lab/` | Optical Lab: separate workspace to characterise the screen-to-camera channel |
+| `tools/` | scripts and an independent Python oracle (`tools/sim`) |
+| `docs/` | architecture, decision records (`docs/adr`), reports and their data (`docs/reports`), SBOM |
+| `assets/` | visual identity, version 1 (a proposal): logos, banners, diagrams, palette; see [assets/LISEZMOI.md](assets/LISEZMOI.md) |
+| root | original design kit: `DOSSIER.md` (original specification), `RECHERCHE_V2.md`, `RECHERCHE_V3.md`, `QUALIFICATION_V3.md`, `BENCHMARK.md`, reference vectors (`*_vectors.py`, `fixtures/`), `backlog.csv` (initial task list, not maintained) |
+
+Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); [DOSSIER.md](DOSSIER.md) is the original
+specification it refers to.
+
 ## Notes on this snapshot
 
 - This repository is a snapshot without history. Commit identifiers quoted in the reports refer
@@ -164,13 +320,13 @@ rebuilt on a clean machine; treat them as a starting point.
   field in the package manifests, typography of comments and displayed strings), so these
   fingerprints cannot be reproduced from this snapshot.
 
+## Security
+
+Security vulnerabilities: please report them privately, see [SECURITY.md](SECURITY.md). Bugs and
+questions: open an issue on this repository.
+
 ## Licence
 
 Apache License 2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components keep
 their own licences (see [docs/SBOM.md](docs/SBOM.md)). The licence does not grant rights to the
 “VORQALUX” name.
-
-## Reporting a problem
-
-- Bugs and questions: open an issue on this repository.
-- Security vulnerabilities: please report them privately, see [SECURITY.md](SECURITY.md).

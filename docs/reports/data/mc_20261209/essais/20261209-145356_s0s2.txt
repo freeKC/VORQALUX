@@ -1,0 +1,13 @@
+--- c20261209-145356-s0s2 : MESURE de capture multicapteur Camera2 sur l'appareil (puits de statistiques, AUCUN décodage optique)
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=0,2, vq_tailles=960x720, vq_formats=yuv, vq_uc=aucun, vq_secondes=60, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 0 : capteur 2, f = 2.2 mm, 960x720 yuv, use case non imposé
+  flux source 2 : capteur 6, f = 7.0 mm, 960x720 yuv, use case non imposé
+source 0 : 29.15 i/s sur 62.0 s d'activité, reçues 1807, livrées 1807, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 0 / non disponibles à l'image 1807 (dont tardives possibles ; tardives vues 1807), horodatage égal au logique 1807, résultat physique absent 0, tampons perdus 0
+source 2 : 29.15 i/s sur 62.0 s d'activité, reçues 1807, livrées 1807, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 0 / non disponibles à l'image 1807 (dont tardives possibles ; tardives vues 0), horodatage égal au logique 0, résultat physique absent 0, tampons perdus 0
+décalage s2 − s0 (métadonnées, synchronisation APPROXIMATE) : moyenne +9542.6 µs, dispersion des moyennes à la seconde 314.9 µs, min +9004.8, max +10078.8 (60 s)
+décalage s2 − s0 (horodatages d'images) : moyenne +0.0 µs, min +0.0, max +0.0 ; images appariées à moins d'une demi-période 3775 / 3803
+redémarrages 0, replis 0, abandon None ; configuration [826] ms ; première image [1946] ms ; récupération [] ms ; fermeture [223] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+thermique 0 → 0 ; marge 10 s 0.719976544380188 → 0.7316542267799377 ; CPU de l'application 0.30 cœur

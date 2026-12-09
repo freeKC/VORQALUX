@@ -1,0 +1,13 @@
+--- dec-s1-b : MESURE de capture multicapteur Camera2 AVEC DÉCODAGE : images soumises à la session rapide native multi-sources
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=1, vq_tailles=1920x1080, vq_formats=yuv, vq_uc=aucun, vq_secondes=120, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 1 : capteur 5, f = 5.4 mm, 1920x1080 yuv, use case non imposé
+source 1 : 22.60 i/s sur 5.0 s d'activité, reçues 113, livrées 113, abandonnées par le puits 0, masquées (injection) 0, métadonnées exactes 0 / non disponibles à l'image 113 (dont tardives possibles ; tardives vues 113), valeurs du résultat précédent 112, écart horodatage physique − image 0.0 µs, horodatage égal au logique 113, résultat physique absent 0, tampons perdus 0
+redémarrages 0, replis 0, abandon None ; configuration [446] ms ; première image [1167] ms ; récupération [] ms ; fermeture [166] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+DÉCODAGE : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 8 état(s) perdu(s) (0 abandonné(s), 8 jamais vu(s))) ; fichier gC_512k.bin 524288 octets ; SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; attendu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 : True ; arrêt : fichier reconstruit
+  global : états distincts 68, communs 0, uniques 68 ; contradictions 0 ; octets prouvés 524288 ; temps utile jusqu'au fichier 2.766696914 s (ouverture 1186 ms à part) ; débit utile moyen 214169.93464052287 o/s ; recouvrement des états [[68]] (ordre [1])
+  s1 : images 113 soumises / 113 acceptées, états vus 68 (exclusifs 68, partagés 0), blocs valides 800, symboles « premiers arrivés » 2390 (doublons soi 0, autrui 0), codes {'ACCEPTED': 113, 'appel_jni_max_ms': 2.973203}
+  source native 0 (créée d'office) arrêtée : s0 non choisi
+thermique 0 → 0 ; marge 10 s 0.6166666746139526 → 0.6166666746139526 ; CPU de l'application 1.69 cœur

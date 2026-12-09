@@ -1,0 +1,87 @@
+== Capture (essais sans décodage)
+20261209-145302_trio30.txt : capteurs 0,1,2, tailles 960x720, état termine, redémarrages 0, replis 0,, i/s par source [28.31, 28.28, 28.31], thermique 0 → 0
+    décalage s0 − s1 (métadonnées) -33.4 ms
+    décalage s2 − s1 (métadonnées) -8.2 ms
+    décalage s0 − s1 (horodatages d'images) 0.0 µs
+    décalage s2 − s1 (horodatages d'images) 0.0 µs
+20261209-145356_natif.txt : capteurs natif, tailles 960x720, état termine, redémarrages 0, replis 0,, i/s par source [29.61], thermique 0 → 0
+20261209-145356_s0.txt : capteurs 0, tailles 960x720, état termine, redémarrages 0, replis 0,, i/s par source [29.54], thermique 0 → 0
+20261209-145356_s0s1.txt : capteurs 0,1, tailles 960x720, état termine, redémarrages 0, replis 0,, i/s par source [29.66, 29.64], thermique 0 → 0
+    décalage s0 − s1 (métadonnées) -39.6 ms
+    décalage s0 − s1 (horodatages d'images) 0.0 µs
+20261209-145356_s0s2.txt : capteurs 0,2, tailles 960x720, état termine, redémarrages 0, replis 0,, i/s par source [29.15, 29.15], thermique 0 → 0
+    décalage s2 − s0 (métadonnées) 9.5 ms
+    décalage s2 − s0 (horodatages d'images) 0.0 µs
+20261209-145356_s1.txt : capteurs 1, tailles 960x720, état termine, redémarrages 0, replis 0,, i/s par source [29.64], thermique 0 → 0
+20261209-145356_s1s2.txt : capteurs 1,2, tailles 960x720, état termine, redémarrages 0, replis 0,, i/s par source [29.13, 29.14], thermique 0 → 0
+    décalage s2 − s1 (métadonnées) -8.8 ms
+    décalage s2 − s1 (horodatages d'images) 0.0 µs
+20261209-145356_s2.txt : capteurs 2, tailles 960x720, état termine, redémarrages 0, replis 0,, i/s par source [29.67], thermique 0 → 0
+20261209-145356_trio-uc.txt : capteurs 0,1,2, tailles 960x720, état degrade, redémarrages 4, replis 1,, i/s par source [23.42, 23.53, 0.0], thermique 0 → 0
+    décalage s0 − s1 (métadonnées) -44.0 ms
+    décalage s0 − s1 (horodatages d'images) 0.0 µs
+20261209-145356_trio.txt : capteurs 0,1,2, tailles 960x720, état termine, redémarrages 0, replis 0,, i/s par source [29.15, 29.13, 29.15], thermique 0 → 0
+    décalage s0 − s1 (métadonnées) -31.4 ms
+    décalage s2 − s1 (métadonnées) -9.6 ms
+    décalage s0 − s1 (horodatages d'images) 0.0 µs
+    décalage s2 − s1 (horodatages d'images) 0.0 µs
+20261209-150852_trio1080.txt : capteurs 0,1,2, tailles 1920x1080, état termine, redémarrages 0, replis 0,, i/s par source [29.1, 29.1, 29.1], thermique 2 → 2
+    décalage s0 − s1 (métadonnées) -20.5 ms
+    décalage s2 − s1 (métadonnées) -7.7 ms
+    décalage s0 − s1 (horodatages d'images) 0.0 µs
+    décalage s2 − s1 (horodatages d'images) 0.0 µs
+20261209-150928_trio1080m.txt : capteurs 0,1,2, tailles 1920x1080, état termine, redémarrages 0, replis 0,, i/s par source [27.55, 27.55, 27.55], thermique 2 → 2
+    décalage s0 − s1 (métadonnées) -44.3 ms
+    décalage s2 − s1 (métadonnées) -16.4 ms
+    décalage s0 − s1 (horodatages d'images) 0.0 µs
+    décalage s2 − s1 (horodatages d'images) 0.0 µs
+20261209-151114_taillesdiff.txt : capteurs 0,1,2, tailles 1920x1440,960x720,960x720, état termine, redémarrages 0, replis 0,, i/s par source [28.71, 28.67, 28.67], thermique 1 → 1
+    décalage s0 − s1 (métadonnées) -36.0 ms
+    décalage s2 − s1 (métadonnées) -8.6 ms
+    décalage s0 − s1 (horodatages d'images) 0.0 µs
+    décalage s2 − s1 (horodatages d'images) 0.0 µs
+20261209-151145_trio1440.txt : capteurs 0,1,2, tailles 2560x1440, état termine, redémarrages 0, replis 0,, i/s par source [27.59, 27.55, 27.59], thermique 1 → 1
+    décalage s0 − s1 (métadonnées) -38.3 ms
+    décalage s2 − s1 (métadonnées) -28.1 ms
+    décalage s0 − s1 (horodatages d'images) 0.0 µs
+    décalage s2 − s1 (horodatages d'images) 0.0 µs
+20261209-151217_natif4k.txt : capteurs natif, tailles 3840x2160, état termine, redémarrages 0, replis 0,, i/s par source [28.86], thermique 1 → 1
+  plage des cadences, essais terminés, 1920x1080 : 27.55 à 29.10 i/s (6 flux)
+  plage des cadences, essais terminés, 1920x1440,960x720,960x720 : 28.67 à 28.71 i/s (3 flux)
+  plage des cadences, essais terminés, 2560x1440 : 27.55 à 27.59 i/s (3 flux)
+  plage des cadences, essais terminés, 3840x2160 : 28.86 à 28.86 i/s (1 flux)
+  plage des cadences, essais terminés, 960x720 : 28.28 à 29.67 i/s (16 flux)
+
+== Décodage temps réel sur l'appareil
+20261209-152116_dec-s1-a.txt : capteurs 1, 1920x1080, INCOMPLETE, octets prouvés 0 (0.00 Mio), états perdus par le temps réel 66 (0 abandonnés, 66 jamais vus)
+    s1 : images 1803, états vus 7 (exclusifs 7, partagés 0), blocs valides 3, symboles premiers arrivés 0
+    i/s par source [29.56] sur [61.0] s
+20261209-153942_dec-s1-b.txt : capteurs 1, 1920x1080, PASS, octets prouvés 524288 (0.50 Mio), états perdus par le temps réel 8 (0 abandonnés, 8 jamais vus), temps utile 2.77 s, débit utile de fichier 185.1 Kio/s (taille / temps utile), moyenne native 209.2 Kio/s
+    s1 : images 113, états vus 68 (exclusifs 68, partagés 0), blocs valides 800, symboles premiers arrivés 2390
+    i/s par source [22.6] sur [5.0] s
+20261209-154005_dec-trio-a.txt : capteurs 0,1,2, 1920x1080, PASS, octets prouvés 524288 (0.50 Mio), états perdus par le temps réel 33 (0 abandonnés, 33 jamais vus), temps utile 3.93 s, débit utile de fichier 130.2 Kio/s (taille / temps utile), moyenne native 139.7 Kio/s
+    s0 : images 156, états vus 81 (exclusifs 17, partagés 64), blocs valides 303, symboles premiers arrivés 756
+    s1 : images 155, états vus 81 (exclusifs 17, partagés 64), blocs valides 944, symboles premiers arrivés 1272
+    s2 : images 156, états vus 0 (exclusifs 0, partagés 0), blocs valides 0, symboles premiers arrivés 0
+    i/s par source [19.5, 19.38, 19.5] sur [8.0, 8.0, 8.0] s
+20261209-154021_dec-s2-a.txt : capteurs 2, 1920x1080, PASS, octets prouvés 524288 (0.50 Mio), états perdus par le temps réel 10 (0 abandonnés, 10 jamais vus), temps utile 3.07 s, débit utile de fichier 167.0 Kio/s (taille / temps utile), moyenne native 177.3 Kio/s
+    s2 : images 370, états vus 59 (exclusifs 59, partagés 0), blocs valides 485, symboles premiers arrivés 2237
+    i/s par source [26.43] sur [14.0] s
+20261209-154044_dec-s0-a.txt : capteurs 0, 1920x1080, PASS, octets prouvés 524288 (0.50 Mio), états perdus par le temps réel 199 (0 abandonnés, 199 jamais vus), temps utile 21.93 s, débit utile de fichier 23.3 Kio/s (taille / temps utile), moyenne native 23.4 Kio/s
+    s0 : images 692, états vus 263 (exclusifs 263, partagés 0), blocs valides 513, symboles premiers arrivés 2061
+    i/s par source [28.83] sur [24.0] s
+20261209-154143_dec-s1-12m.txt : capteurs 1, 1920x1080, PASS, octets prouvés 12582912 (12.00 Mio), états perdus par le temps réel 36 (18 abandonnés, 18 jamais vus), temps utile 31.60 s, débit utile de fichier 388.9 Kio/s (taille / temps utile), moyenne native 389.1 Kio/s
+    s1 : images 960, états vus 600 (exclusifs 600, partagés 0), blocs valides 10246, symboles premiers arrivés 49417
+    i/s par source [29.09] sur [33.0] s
+20261209-154226_dec-trio-12m.txt : capteurs 0,1,2, 1920x1080, INCOMPLETE, octets prouvés 0 (0.00 Mio), états perdus par le temps réel 710 (49 abandonnés, 661 jamais vus)
+    s0 : images 2256, états vus 592 (exclusifs 86, partagés 506), blocs valides 1584, symboles premiers arrivés 5238
+    s1 : images 2255, états vus 687 (exclusifs 181, partagés 506), blocs valides 6707, symboles premiers arrivés 30074
+    s2 : images 2256, états vus 0 (exclusifs 0, partagés 0), blocs valides 0, symboles premiers arrivés 0
+    i/s par source [29.3, 29.29, 29.3] sur [77.0, 77.0, 77.0] s
+20261209-154411_dec-natif4k-12m.txt : capteurs natif, 3840x2160, PASS, octets prouvés 12582912 (12.00 Mio), états perdus par le temps réel 32 (4 abandonnés, 28 jamais vus), temps utile 20.47 s, débit utile de fichier 600.4 Kio/s (taille / temps utile), moyenne native 603.6 Kio/s
+    s0 : images 646, états vus 365 (exclusifs 365, partagés 0), blocs valides 9574, symboles premiers arrivés 49913
+    i/s par source [28.09] sur [23.0] s
+20261209-154439_dec-s0s1-12m.txt : capteurs 0,1, 1920x1080, INCOMPLETE, octets prouvés 11010048 (10.50 Mio), états perdus par le temps réel 820 (6 abandonnés, 814 jamais vus)
+    s0 : images 2253, états vus 302 (exclusifs 43, partagés 259), blocs valides 978, symboles premiers arrivés 2801
+    s1 : images 2253, états vus 402 (exclusifs 143, partagés 259), blocs valides 9217, symboles premiers arrivés 46599
+    i/s par source [30.04, 30.04] sur [75.0, 75.0] s

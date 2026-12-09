@@ -1,0 +1,157 @@
+diff -ru src_depart/crates/fast/src/ff1/front.rs src_diag/crates/fast/src/ff1/front.rs
+--- src_depart/crates/fast/src/ff1/front.rs	2026-12-09 14:41:28.000000000 +0100
++++ src_diag/crates/fast/src/ff1/front.rs	2026-12-09 16:03:43.000000000 +0100
+@@ -1467,7 +1467,7 @@
+         let samples = read_rulers(&sensor, &fg, layout, &ys, &mut self.gains);
+         // DIAGNOSTIC REC-G-14 (VQ_DIAG_ARC_DUMP) : arc retenu et décalages par tranche, par image.
+         if let (true, Some(path)) = (
+-            crate::front::diag::arc_on() || crate::front::diag::pur_on(),
++            crate::front::diag::arc_on() || crate::front::diag::pur_on() || crate::front::diag::purg_on(),
+             crate::front::diag::arc_dump_path(),
+         ) {
+             use std::io::Write as _;
+diff -ru src_depart/crates/fast/src/front.rs src_diag/crates/fast/src/front.rs
+--- src_depart/crates/fast/src/front.rs	2026-12-09 14:45:45.000000000 +0100
++++ src_diag/crates/fast/src/front.rs	2026-12-09 16:03:43.000000000 +0100
+@@ -338,6 +338,18 @@
+         static V: OnceLock<bool> = OnceLock::new();
+         *V.get_or_init(|| std::env::var("VQ_DIAG_RULER_PUR").is_ok())
+     }
++    /// DIAGNOSTIC (troisième variante) : forme (ii) gardée (`VQ_DIAG_RULER_PURG`).
++    pub fn purg_on() -> bool {
++        static V: OnceLock<bool> = OnceLock::new();
++        *V.get_or_init(|| std::env::var("VQ_DIAG_RULER_PURG").is_ok())
++    }
++    /// Chemin du vidage de la garde par image (`VQ_DIAG_GUARD_DUMP`).
++    pub fn guard_path() -> Option<&'static str> {
++        static V: OnceLock<Option<String>> = OnceLock::new();
++        V.get_or_init(|| std::env::var("VQ_DIAG_GUARD_DUMP").ok()).as_deref()
++    }
++    /// Marge de la garde : part des rangées de règle de l'image (fixée avant les comparaisons).
++    pub const GUARD_MARGIN: f64 = 0.02;
+     /// Chemin du vidage du balayage de pureté par image (`VQ_DIAG_PUR_SWEEP`).
+     pub fn sweep_path() -> Option<&'static str> {
+         static V: OnceLock<Option<String>> = OnceLock::new();
+@@ -863,6 +875,81 @@
+     (p[k] * (1.0 - w) + p[k + 1] * w).clamp(-4.0, 4.0)
+ }
+ 
++/// DIAGNOSTIC (troisième variante, forme (ii) gardée) : comme `purity_fit`, mais (1) décalage 0 pour
++/// un dixième dont le plateau contient 0 ; (2) dixièmes ignorés marqués (pas d'extrapolation :
++/// lecture nominale) ; rend l'ajustement et les dixièmes estimés par côté.
++fn purity_fit_guarded(
++    counts: &SweepCounts,
++    rows: &[u32; diag::ARC_SEGMENTS],
++    sums: &SweepSums,
++) -> ([[f64; 3]; 2], [[bool; diag::ARC_SEGMENTS]; 2], [[f64; diag::ARC_SEGMENTS]; 2]) {
++    let mut result = [[0f64; 3]; 2];
++    let mut est = [[false; diag::ARC_SEGMENTS]; 2];
++    let mut segs = [[f64::NAN; diag::ARC_SEGMENTS]; 2];
++    for side in 0..2 {
++        let mut pts = Vec::new();
++        for k in 0..diag::ARC_SEGMENTS {
++            if rows[k] < 4 {
++                continue;
++            }
++            let mut best = diag::SWEEP_N / 2;
++            for j in 0..diag::SWEEP_N {
++                let (c, cb) = (counts[side][k][j], counts[side][k][best]);
++                let (sj, sb) = (sums[side][k][j], sums[side][k][best]);
++                let better = c > cb
++                    || (c == cb && sj > sb + 1e-9)
++                    || (c == cb && (sj - sb).abs() <= 1e-9 && (j as i32 - 16).abs() < (best as i32 - 16).abs());
++                if better {
++                    best = j;
++                }
++            }
++            let m = counts[side][k][best];
++            if m < 4 {
++                continue;
++            }
++            let tol = ((f64::from(rows[k]) * 0.05).round() as u32).max(1);
++            let (mut lo, mut hi) = (best, best);
++            while lo > 0 && counts[side][k][lo - 1] + tol >= m {
++                lo -= 1;
++            }
++            while hi + 1 < diag::SWEEP_N && counts[side][k][hi + 1] + tol >= m {
++                hi += 1;
++            }
++            let zero = diag::SWEEP_N / 2;
++            let d = if lo <= zero && zero <= hi { 0.0 } else { -4.0 + 0.25 * (lo + hi) as f64 / 2.0 };
++            est[side][k] = true;
++            segs[side][k] = d;
++            let tc = -1.0 + (2.0 * k as f64 + 1.0) / diag::ARC_SEGMENTS as f64;
++            pts.push((tc, d, f64::from(rows[k])));
++        }
++        let first = quad_fit(&pts);
++        let kept: Vec<(f64, f64, f64)> =
++            pts.iter().copied().filter(|&(t, d, _)| (d - arc_eval(&first, t)).abs() <= 1.0).collect();
++        result[side] = if kept.len() >= 3 { quad_fit(&kept) } else { first };
++    }
++    (result, est, segs)
++}
++
++/// DIAGNOSTIC (troisième variante) : rangées dont les DEUX côtés sont lus avec une pureté >= 0,95.
++fn both_pure(v: &[RulerSample]) -> usize {
++    v.iter()
++        .filter(|s| s.side.iter().all(|x| matches!(x, Some((_, p)) if *p >= 0.95)))
++        .count()
++}
++
++/// DIAGNOSTIC (troisième variante) : vidage de la garde, une ligne par image.
++fn write_guard(path: &str, kept: bool, n0: usize, n1: usize, rows: usize, margin: usize) {
++    use std::io::Write as _;
++    static F: std::sync::OnceLock<std::sync::Mutex<std::fs::File>> = std::sync::OnceLock::new();
++    let f = F.get_or_init(|| {
++        let mut f = std::fs::File::create(path).expect("VQ_DIAG_GUARD_DUMP");
++        writeln!(f, "image,garde,propres_nominal,propres_profil,rangees,marge").ok();
++        std::sync::Mutex::new(f)
++    });
++    let mut g = f.lock().unwrap_or_else(|e| e.into_inner());
++    writeln!(g, "{},{},{n0},{n1},{rows},{margin}", diag::FRAME.with(|c| c.get()), u8::from(kept)).ok();
++}
++
+ /// Lit les règles aux ordonnées écran `ys` en tenant à jour `memory` (`FORMAT.md` §4.2).
+ pub fn read_rulers(
+     sensor: &Sensor<'_>,
+@@ -931,7 +1018,40 @@
+         diag::ARC.with(|c| *c.borrow_mut() = [[f64::NAN; 3]; 2]);
+         diag::ARC_SEG.with(|c| *c.borrow_mut() = [[f64::NAN; diag::ARC_SEGMENTS]; 2]);
+     }
++    // DIAGNOSTIC (troisième variante) : forme (ii) gardée. Profil estimé sur l'image (règle 0 dans le
++    // plateau, dixièmes ignorés lus au nominal), gardé seulement si les rangées dont les deux côtés sont
++    // purs (porte 0,95) dépassent celles de la lecture nominale d'au moins GUARD_MARGIN des rangées.
++    let mut purg: Option<([[f64; 3]; 2], [[bool; diag::ARC_SEGMENTS]; 2])> = None;
++    if diag::purg_on() {
++        let mut fitted = None;
++        if ys.len() >= 2 * diag::ARC_SEGMENTS {
++            let (counts, rows, sums) = purity_sweep(sensor, geo, layout, ys, memory, half, shift);
++            let (fit, est, segs) = purity_fit_guarded(&counts, &rows, &sums);
++            let cand = |side: usize, y: f64| -> Option<f64> {
++                est[side][decile_of(y, y_lo, y_hi)].then(|| arc_eval(&fit[side], arc_t(y, y_lo, y_hi)))
++            };
++            let n0 = both_pure(&read_rulers_core(sensor, geo, layout, ys, &mut memory.clone(), half, shift, &|_, _| None));
++            let n1 = both_pure(&read_rulers_core(sensor, geo, layout, ys, &mut memory.clone(), half, shift, &cand));
++            let margin = ((diag::GUARD_MARGIN * ys.len() as f64).ceil() as usize).max(1);
++            let keep = n1 >= n0 + margin;
++            if let Some(path) = diag::guard_path() {
++                write_guard(path, keep, n0, n1, ys.len(), margin);
++            }
++            diag::ARC.with(|c| *c.borrow_mut() = if keep { fit } else { [[f64::NAN; 3]; 2] });
++            diag::ARC_SEG.with(|c| *c.borrow_mut() = segs);
++            if keep {
++                fitted = Some((fit, est));
++            }
++        } else {
++            diag::ARC.with(|c| *c.borrow_mut() = [[f64::NAN; 3]; 2]);
++            diag::ARC_SEG.with(|c| *c.borrow_mut() = [[f64::NAN; diag::ARC_SEGMENTS]; 2]);
++        }
++        purg = fitted;
++    }
+     let off = |side: usize, y: f64| -> Option<f64> {
++        if let Some((fit, est)) = purg {
++            return est[side][decile_of(y, y_lo, y_hi)].then(|| arc_eval(&fit[side], arc_t(y, y_lo, y_hi)));
++        }
+         if let Some(p) = profile {
+             Some(profile_eval(&p[side], arc_t(y, y_lo, y_hi)))
+         } else if let Some(a) = pur_fit {

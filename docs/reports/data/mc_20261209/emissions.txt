@@ -1,0 +1,29 @@
+Émissions des essais de décodage du 2026-12-09 : extraits de la sortie de l'émetteur (tx.out).
+Recopiés sans la ligne « journal » (chemin de la machine) ; le tiret cadratin de la première ligne est
+remplacé par deux-points. Émetteur : binaire gelé de la séance G (vorqalux-tx 0.2.1, SHA-256
+8b5e8010f1a72bab5314ead97405127719f17aacbbaee6169ad35b8e735a9346), arguments
+--profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 6 --module 20 --loop --display 3.
+
+E20261209-152106-MC (essai dec-s1-a)
+Profil rapide FF1 : écran 3 : 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 % (120,000 Hz, tenue 6, 20,000 états/s nominaux)
+  fichier "gC_512k.bin", 512,00 Kio (524288 octets), SHA-256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0, C=2 K=1025, étiquette aa4f48cb76caa397
+  trame 3200×2000, M = 20, c = 2, code 3 (m = 6), 59 blocs par état, 353 symboles de données par état
+  programme c2:3x4,c2:2x3,c4:3x4,c8:0x5 (période 16, drapeaux 0x02) : identique aux émissions suivantes
+  cadence : 18,096 états/s mesurés sur 83,77 s ; part d'états prolongés 12,08 % (critère ADR ≤ 2 %) ; échecs d'acquisition 0
+
+E20261209-153940-MC (essais dec-s1-b, dec-trio-a, dec-s2-a, dec-s0-a)
+Profil rapide FF1 : écran 3 : 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 % (120,000 Hz, tenue 6, 20,000 états/s nominaux)
+  fichier "gC_512k.bin", 512,00 Kio (524288 octets), SHA-256 f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0, C=2 K=1025, étiquette aa4f48cb76caa397
+  trame 3200×2000, M = 20, c = 2, code 3 (m = 6), 59 blocs par état, 353 symboles de données par état
+  programme c2:3x4,c2:2x3,c4:3x4,c8:0x5 (période 16, drapeaux 0x02) : 0 = c2:3 ×4 (m = 6, 59 blocs, 353 symboles) ; 1 = c2:2 ×3 (m = 5, 60 blocs, 299 symboles) ; 2 = c4:3 ×4 (m = 6, 14 blocs, 83 symboles) ; 3 = c8:0 ×5 (m = 3, 3 blocs, 8 symboles)
+  cadence : 19,998 états/s mesurés sur 115,76 s ; part d'états prolongés 0,13 % (critère ADR ≤ 2 %) ; échecs d'acquisition 0
+  rendu : Intel(R) UHD Graphics (GPU qui pilote la sortie), surface (3200, 2000) Bgra8Unorm Srgb, HDR inactif
+
+E20261209-154141-MC12 (essais dec-s1-12m, dec-trio-12m, dec-natif4k-12m, dec-s0s1-12m)
+Profil rapide FF1 : écran 3 : 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 % (120,000 Hz, tenue 6, 20,000 états/s nominaux)
+  fichier "f12m.bin", 12,00 Mio (12582912 octets), SHA-256 fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287, C=48 K=1025, étiquette bfe03022a8d01741
+  trame 3200×2000, M = 20, c = 2, code 3 (m = 6), 59 blocs par état, 353 symboles de données par état
+  programme c2:3x4,c2:2x3,c4:3x4,c8:0x5 (période 16, drapeaux 0x02) : identique à l'émission précédente
+  états : 5186 présentés (5186 complets, 96 prolongés, 4 prolongés incertains, 0 coupés par l'arrêt), 31116 présentations (0 faute d'état prêt), 307 rafraîchissements manqués estimés
+  cadence : 19,804 états/s mesurés sur 261,86 s ; part d'états prolongés 1,85 % (critère ADR ≤ 2 %) ; échecs d'acquisition 0
+  rendu : Intel(R) UHD Graphics (GPU qui pilote la sortie), surface (3200, 2000) Bgra8Unorm Srgb, HDR inactif
