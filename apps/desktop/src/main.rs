@@ -1131,11 +1131,12 @@ fn print_fast_window(
     Ok(())
 }
 
-/// Provenance du binaire, écrite dans les bilans `--report` de `send` et `selftest` : version du
-/// paquet et commit du dépôt (`VORQALUX_GIT_COMMIT` à la compilation, `null` sinon).
+/// Provenance du binaire, écrite dans les bilans `--report` de `send` et `selftest` : nom du
+/// binaire (`vorqalux-tx`, gardé au renommage du paquet en `vorqalux-desktop`, MIG-1b), version
+/// du paquet et commit du dépôt (`VORQALUX_GIT_COMMIT` à la compilation, `null` sinon).
 fn software_info() -> serde_json::Value {
     serde_json::json!({
-        "name": env!("CARGO_PKG_NAME"),
+        "name": env!("CARGO_BIN_NAME"),
         "version": env!("CARGO_PKG_VERSION"),
         "git_commit": option_env!("VORQALUX_GIT_COMMIT"),
     })

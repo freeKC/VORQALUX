@@ -2219,20 +2219,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "vorqalux-rx"
-version = "0.1.0"
-dependencies = [
- "tempfile",
- "vq-content",
- "vq-fast",
- "vq-phy",
- "vq-rx",
- "vq-sched",
- "vq-wire",
-]
-
-[[package]]
-name = "vorqalux-tx"
+name = "vorqalux-desktop"
 version = "0.2.1"
 dependencies = [
  "clap",
@@ -2256,6 +2243,31 @@ dependencies = [
  "wgpu",
  "windows-sys 0.61.2",
  "winit",
+]
+
+[[package]]
+name = "vorqalux-rx"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "vq-content",
+ "vq-fast",
+ "vq-phy",
+ "vq-rx",
+ "vq-sched",
+ "vq-wire",
+]
+
+[[package]]
+name = "vorqalux-tx"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "vq-content",
+ "vq-fast",
+ "vq-phy",
+ "vq-sched",
+ "vq-wire",
 ]
 
 [[package]]

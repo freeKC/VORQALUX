@@ -1,0 +1,13 @@
+comparaison : référence releve.json ; relevé releve.json
+  (information, hors comparaison) contexte arbre : [" M crates/fast/labreplay/src/ff1run.rs", " M lab/docs/CODES.md", "?? crates/softfec/tests/coset_egalites.rs"] -> []
+  (information, hors comparaison) contexte binaires : {"ff1-labreplay.exe": "635d4bd6d311af0452c50e8d1ff4a6802512b58bf12d0c47c4f04261a372c7f3", "vorqalux-tx.exe": "4461b7e48c107f656b701d5ef0bb8011fd4372141cb1518a969caca7ba822e70", "vorqalux.exe": "c64ba554d3f90d0337498d61a6f578458854bf4e3be071f1ad814bd1fd4a6692", "vq_ffi_fast_replay.exe": "0a42991c9cd606caeaf8028024607331872b79f267b80e8843bbcfa1f2c6446a"} -> {"ff1-labreplay.exe": "bfc9e2f54c4330d551536067a39a4f67fdb3537b3e07e6d202dc791170cf8046", "vorqalux-tx.exe": "f63b54aa396ea191e66e932c2025164371ad54f76e0184e89e220010e5b0e647", "vorqalux.exe": "6cacb7cf2c89e3f9b8bc5aa15d75af9cd8855ee129b29656cf50471141d36a74", "vq_ffi_fast_replay.exe": "cf5b710487e928fb08e124ab2b5991fff967979eff0c6e9b445bf8a0d8936e01"}
+  (information, hors comparaison) contexte revision : "169ad88cf86cabbc1fc73d6bf53f19ac88644ae8" -> "496a2ba2306bb2444946cd76259c8b050bfa194a"
+ÉCARTS : 8
+  formats/abi-jni : abi_jni.txt (signatures relevées, espaces normalisés) 638c7dff79f18303dc0b8b04f6bf00b052e27d78468b66b586eb7838c05b1677 -> 157089d1b37d12a52215ce752a5a306682ef56db97df03f49aa2af0c6ddfe3e6
+  formats/abi-jni : valeur declarations_kotlin : 30 -> 33
+  formats/abi-jni : valeur fonctions_rust : 30 -> 33
+  formats/abi-jni : valeur sha256_noms : 'c717b28f022dba0369727a40b2d9731a7f10a5c3dd130a2fb23e7b41d4ed7c94' -> '6d34db94e86568944da84eb04c26f32929892b3d3e72fd3aa5d3e1bd6c44b1a0'
+  formats/vecteurs-figes : fichier apps/android/app/src/test/resources/native-fixtures/fast_final_multi_two_sources.json absent de la référence
+  formats/vecteurs-figes : valeur fichiers : 35 -> 36
+  reception/ff1/ffi-fast-replay-croise : bilan.json e9b991fb1ef829e6afaeea467241feff9ced1a1852fc07d64b209378c04716ed -> 5878fcd472f9de4a8acf5e4ed87f7cbb0d22edf84e165b95302b85cbc3faed82
+  reception/ff1/ffi-fast-replay-croise : bilan_stable.json (chemins FFI_STABLES de bilan.json) a4c677ae003454ecb82e972e3dd46339e0a00f24eaf31be474688eee948dd91e -> e12296dca9fc1edec0238305a1888d38de1e96b92fdb4348127f09634f9a742c

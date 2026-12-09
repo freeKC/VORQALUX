@@ -135,9 +135,10 @@ Les commandes ci-dessous sont celles consignées dans le dépôt. Cet instantan�
   propre chaîne Rust (le workspace déclare `rust-version = "1.85"`), un JDK 17, le SDK et le NDK
   Android. Certains scripts, tests et rapports contiennent aussi des chemins absolus de cette
   machine.
-- Workspace Rust (racine du dépôt) : `cargo test --locked --workspace --exclude vorqalux-tx`,
-  commande consignée dans [docs/MATRIX.md](docs/MATRIX.md). Le paquet exclu est l'émetteur
-  (`apps/desktop`), qui vise Windows.
+- Workspace Rust (racine du dépôt) : `cargo test --locked --workspace --exclude vorqalux-desktop`.
+  Le paquet exclu est l'émetteur (`apps/desktop`), qui vise Windows ;
+  [docs/MATRIX.md](docs/MATRIX.md) consigne la même commande avec l'ancien nom de ce paquet
+  (`vorqalux-tx`, désormais le nom de la crate façade d'émission et du binaire de l'émetteur).
 - Optical Lab : workspace séparé, voir [lab/README.md](lab/README.md).
 - Récepteur Android : voir [apps/android/README.md](apps/android/README.md)
   (`./gradlew assembleDebug`, `./gradlew testDebugUnitTest` ; bibliothèques natives construites

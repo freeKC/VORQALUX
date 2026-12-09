@@ -14,14 +14,17 @@ cohérence) sans rien compiler, puis évalue :
 * DEP-5 : seules les dépendances normales comptent ; les dépendances de développement sont
   listées à part (croisements admis).
 
-Les bibliothèques vorqalux-tx et vorqalux-rx de l'architecture cible n'existent pas encore :
-l'outil évalue DEP-1 et DEP-2 sur des racines de substitution (table RACINES, justifiée) et sur
-les façades réelles dès qu'elles apparaîtront (paquet `vorqalux-rx`, paquet `vorqalux-tx` hors
-de `apps/`). Une racine de substitution conditionnelle (paquet de `apps/desktop`) n'est gardée
-que tant que le fait observable qui la justifie tient (paquet encore nommé `vorqalux-tx`, aucune
-façade `vorqalux-tx` hors de `apps/`). Pour chaque constat, il donne les chemins de dépendance
-complets et l'étape MIG qui les lèvera, ou « OUVERT » si aucune étape du plan ne les lève ; une
-échéance de réexamen (dérogation) n'est jamais présentée comme une levée.
+Les bibliothèques vorqalux-tx et vorqalux-rx de l'architecture cible existent sous forme de
+façades de réexport (`crates/vorqalux-rx` depuis MIG-1a, `crates/vorqalux-tx` depuis MIG-1b) ;
+leurs runtimes vivent encore dans `vq-ffi` et `apps/desktop`. L'outil évalue DEP-1 et DEP-2 sur
+ces façades, reconnues par leur nom hors de `apps/`, et sur des racines de substitution (table
+RACINES, justifiée). Une racine de substitution conditionnelle (paquet de `apps/desktop`) n'est
+gardée que tant que le fait observable qui la justifie tient (paquet encore nommé `vorqalux-tx`,
+aucune façade `vorqalux-tx` hors de `apps/`) : depuis MIG-1b, le paquet s'appelle
+`vorqalux-desktop` et la racine est écartée (rubrique « racines écartées »). Pour chaque
+constat, il donne les chemins de dépendance complets et l'étape MIG qui les lèvera, ou
+« OUVERT » si aucune étape du plan ne les lève ; une échéance de réexamen (dérogation) n'est
+jamais présentée comme une levée.
 
 Mode rapport par défaut : code de retour 0 même avec des violations. `--strict` rend 1 s'il
 reste une violation non couverte par une dérogation (usage prévu à MIG-6, par exemple avec
@@ -144,6 +147,13 @@ LEVEES_ARETES = {
     "DEP-1": {
         ("crates/sched", "crates/fast"): ("MIG-4", "vq-sched dépend de vq-ff1 au lieu de vq-fast"),
         ("crates/sched", "crates/phy"): ("MIG-5", "vq-sched dépend de vq-p0 au lieu de vq-phy"),
+        # Façade d'émission (MIG-1b) : elle ne réexporte de vq-fast que le format et le rendu FF1
+        # (futur vq-ff1), de vq-phy que le modulateur P0 et le profil (futur vq-p0) ; aucun
+        # élément de réception (crates/vorqalux-tx/src/lib.rs).
+        ("crates/vorqalux-tx", "crates/fast"): ("MIG-4", "la façade vorqalux-tx dépend de vq-ff1 "
+                                                "au lieu de vq-fast (format et rendu FF1)"),
+        ("crates/vorqalux-tx", "crates/phy"): ("MIG-5", "la façade vorqalux-tx dépend de vq-p0 "
+                                               "au lieu de vq-phy (modulateur P0, profil)"),
     },
 }
 

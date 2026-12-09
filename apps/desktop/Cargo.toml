@@ -1,5 +1,8 @@
 [package]
-name = "vorqalux-tx"
+# Paquet renommé à l'étape MIG-1b (SDK_ARCHITECTURE.md § 15 et § 17) : le nom vorqalux-tx
+# désigne désormais la façade d'émission (crates/vorqalux-tx). Le binaire garde son nom
+# vorqalux-tx ([[bin]] ci-dessous) jusqu'au jalon I2.
+name = "vorqalux-desktop"
 license = "Apache-2.0"
 description = "Émetteur Windows VORQALUX : préparation, diffusion plein écran P0 (wgpu), CLI et auto-test de rendu"
 version = "0.2.1"
@@ -11,6 +14,9 @@ publish = false
 [[bin]]
 name = "vorqalux-tx"
 path = "src/main.rs"
+# La documentation du binaire irait dans target/doc/vorqalux_tx/, comme celle de la façade
+# vorqalux-tx : `cargo doc --workspace` signalait une collision de noms de sortie (MIG-1b).
+doc = false
 
 # Versions externes épinglées exactement. Licences vérifiées dans les sources téléchargées du
 # registre (fichiers Cargo.toml + LICENSE*) :

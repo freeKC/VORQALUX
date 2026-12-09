@@ -1,0 +1,8 @@
+comparaison : référence releve.json ; relevé releve.json
+  (information, hors comparaison) contexte binaires : {"ff1-labreplay.exe": "bfc9e2f54c4330d551536067a39a4f67fdb3537b3e07e6d202dc791170cf8046", "vorqalux-tx.exe": "f63b54aa396ea191e66e932c2025164371ad54f76e0184e89e220010e5b0e647", "vorqalux.exe": "6cacb7cf2c89e3f9b8bc5aa15d75af9cd8855ee129b29656cf50471141d36a74", "vq_ffi_fast_replay.exe": "cf5b710487e928fb08e124ab2b5991fff967979eff0c6e9b445bf8a0d8936e01"} -> {"ff1-labreplay.exe": "bfc9e2f54c4330d551536067a39a4f67fdb3537b3e07e6d202dc791170cf8046", "vorqalux-tx.exe": "c7ad2298b4279797e72b6a98d2697404bd30a0e1f25a92b222b7db90526f1599", "vorqalux.exe": "6cacb7cf2c89e3f9b8bc5aa15d75af9cd8855ee129b29656cf50471141d36a74", "vq_ffi_fast_replay.exe": "cf5b710487e928fb08e124ab2b5991fff967979eff0c6e9b445bf8a0d8936e01"}
+  (information, hors comparaison) contexte construction : "cargo build --release --locked --offline -j 4 -p vorqalux -p vorqalux-tx ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay" -> "cargo build --release --locked --offline -j 4 -p vorqalux -p vorqalux-desktop ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay"
+  (information, hors comparaison) contexte revision : "496a2ba2306bb2444946cd76259c8b050bfa194a" -> "7de059f930fa6b629d8f4f372c99d83e45234ccd"
+  (information, hors comparaison) contexte script_sha256 : "71f7efdf2d35cb2d3e330c5c6cb011456ad71026354583b0a32ff53f0088edd7" -> "b46af42ef99baca6172e0986edc5969f41dd98adeeab4d112e0f2833496f11d2"
+ÉCARTS : 2
+  formats/test/vorqalux-tx/cli : commandes différentes
+  formats/test/vorqalux-tx/ff1_croise : commandes différentes

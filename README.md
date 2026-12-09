@@ -129,9 +129,10 @@ rebuilt on a clean machine; treat them as a starting point.
   Windows paths). It will not work as is elsewhere: set up your own Rust toolchain (the workspace
   declares `rust-version = "1.85"`), JDK 17, Android SDK and NDK instead. Some scripts, tests and
   reports also contain absolute paths from that machine.
-- Rust workspace (repository root): `cargo test --locked --workspace --exclude vorqalux-tx`, the
-  command recorded in [docs/MATRIX.md](docs/MATRIX.md). The excluded package is the Windows
-  sender (`apps/desktop`), which targets Windows.
+- Rust workspace (repository root): `cargo test --locked --workspace --exclude vorqalux-desktop`.
+  The excluded package is the Windows sender (`apps/desktop`), which targets Windows;
+  [docs/MATRIX.md](docs/MATRIX.md) records the same command with the former name of that package
+  (`vorqalux-tx`, now the name of the emission facade crate and of the sender binary).
 - Optical Lab: a separate workspace, see [lab/README.md](lab/README.md).
 - Android receiver: see [apps/android/README.md](apps/android/README.md) (`./gradlew assembleDebug`,
   `./gradlew testDebugUnitTest`; native libraries built by `tools/build-android-libs.sh`).

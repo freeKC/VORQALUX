@@ -326,3 +326,32 @@ celui d'après ces correctifs (révision `169ad88`, arbre modifié par ce lot ; 
 `635d4bd6…` (valeur complète dans le `contexte`). Le dossier de travail de ce relevé était sur un
 autre disque que les précédents (le script de l'essai croisé exige 6 Go libres sur le disque du
 dossier de travail) ; les chemins sont masqués et le relevé n'en dépend pas.
+
+## Relevé après les lots multi-sources (2026-12-09)
+
+Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `496a2ba`, arbre
+propre (76 entrées, 75 OK, 1 NOT RUN, 0 échec), après les lots de réception multi-sources et
+d'acquisition multicapteur. Comparé au relevé précédent (`comparaison_multi_sources.txt`, invariants
+seuls) : 8 écarts, tous attendus. `formats/abi-jni` (4 lignes) : 30 → 33 déclarations Kotlin et
+fonctions Rust (trois fonctions par source ajoutées, ABI 2, mineure 1). `formats/vecteurs-figes`
+(2 lignes) : 35 → 36 fichiers, un vecteur natif à deux sources ajouté pour les tests JVM.
+`reception/ff1/ffi-fast-replay-croise` (2 lignes) : le bilan porte quatre champs de plus
+(`frames.refused_unknown_source`, `config.max_pipeline_threads`, `config.fusion_symbol_window`,
+`config.fusion_state_window`) ; ces quatre champs retirés, `bilan_stable.json` redonne exactement
+l'empreinte précédente `a4c677ae…dd91e` (recalculé avec la normalisation de l'outil). Aucun écart
+d'émission, de format optique ni de valeur de décodage. Empreinte invariante : ancienne
+`2f5e03b4363104313a40cce4c89ed2ecb54489d79c1779569e8d3acc0ce27ec5`, nouvelle
+`96aff81879fb11b10e8431d8ee036ea67a13b3d211cfa26935ff79e9b74f2a76` ; empreinte globale nouvelle
+`22e3d0bf949af69bab8a86c28dba422e79dc022336916c038313618d24328824`.
+
+## Relevé après MIG-1b (2026-12-09)
+
+Le relevé archivé est désormais celui de la révision `7de059f`, arbre propre, après le renommage
+du paquet de l'application de bureau en `vorqalux-desktop` et la création de la façade
+`vorqalux-tx`. Comparé au relevé précédent (`comparaison_mig1b.txt`, invariants seuls) : 2 écarts,
+`formats/test/vorqalux-tx/cli` et `formats/test/vorqalux-tx/ff1_croise`, « commandes différentes »
+seulement (`-p vorqalux-tx` devient `-p vorqalux-desktop`), sorties identiques. Aucun écart
+d'émission, de format ni de réception. Empreinte invariante : ancienne
+`96aff81879fb11b10e8431d8ee036ea67a13b3d211cfa26935ff79e9b74f2a76`, nouvelle
+`d9a1cab61314ccd2519136707ee37c623949af2a122efea8b91fed47a24de6b5` ; empreinte globale nouvelle
+`f7530a4179f5391ddd219e92a8cd769069afe51feca1bfe808f3daa3ba542ac7`.

@@ -78,9 +78,11 @@ PRODUITS = (
                      "x86_64-pc-windows-msvc)",
      "fichier": "THIRD_PARTY_NOTICES_vorqalux.txt",
      "titre": "outil en ligne de commande vorqalux (apps/cli), binaire vorqalux.exe"},
-    {"id": "vorqalux-tx", "paquet": "vorqalux-tx", "dossier": "apps/desktop",
+    # Paquet renommé vorqalux-desktop à l'étape MIG-1b ; le produit (binaire vorqalux-tx.exe)
+    # garde son identifiant et ses fichiers de notices.
+    {"id": "vorqalux-tx", "paquet": "vorqalux-desktop", "dossier": "apps/desktop",
      "cibles": ("x86_64-pc-windows-msvc",),
-     "construction": "cargo build --release --offline -p vorqalux-tx (paquet seul, cible "
+     "construction": "cargo build --release --offline -p vorqalux-desktop (paquet seul, cible "
                      "x86_64-pc-windows-msvc)",
      "fichier": "THIRD_PARTY_NOTICES_vorqalux-tx.txt",
      "titre": "émetteur Windows vorqalux-tx (apps/desktop), binaire vorqalux-tx.exe"},

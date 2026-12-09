@@ -99,7 +99,7 @@ states=$(( (max_s + 2) * states_per_s ))
 source "$depot/tools/env.sh"
 bin="$CARGO_TARGET_DIR/release"
 if [ "$build" = 1 ]; then
-  (cd "$depot" && cargo build --release --offline -j 8 -p vorqalux-tx -p vorqalux)
+  (cd "$depot" && cargo build --release --offline -j 8 -p vorqalux-desktop -p vorqalux)
 fi
 labbin="${CARGO_TARGET_DIR%/*}/ff1-labreplay/release/ff1-labreplay.exe"
 if [ "$ff1run" = 1 ] && [ ! -x "$labbin" ]; then

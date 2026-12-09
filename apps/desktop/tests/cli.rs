@@ -2,7 +2,8 @@
 //! lisible par un processus parent via les tubes hérités).
 //!
 //! Les tests qui ouvrent une diffusion plein écran réelle sont marqués `#[ignore]` (ils
-//! occupent les écrans quelques secondes) : `cargo test -p vorqalux-tx -- --ignored`.
+//! occupent les écrans quelques secondes) : `cargo test -p vorqalux-desktop -- --ignored` (paquet
+//! de l'application, nommé `vorqalux-tx` avant MIG-1b ; ce nom désigne désormais la façade).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

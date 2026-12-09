@@ -50,6 +50,11 @@ Corrections après la relecture adverse du lot G0-bis : § 9.
 Chaque appel Bash part d'un environnement neuf : la chaîne d'outils (hors PATH) n'est chargée que par
 `source tools/env.sh`, à répéter DANS chaque appel qui lance `cargo` (préfixe ci-dessous).
 
+**Avertissement daté du 2026-12-09 (MIG-1b), ajouté sans réécrire ce mode d'emploi** : le paquet de
+l'émetteur s'appelle désormais `vorqalux-desktop` (binaire toujours `vorqalux-tx.exe`). L'étape (b)
+doit construire `-p vorqalux -p vorqalux-desktop` : `-p vorqalux-tx` désigne la façade d'émission,
+ne reconstruit plus l'exécutable de l'émetteur et laisse l'ancien binaire en place, sans message.
+
 ```sh
 cd /d/dev/VORQALUX/VORQALUX_V3 && git status --short -- Cargo.toml Cargo.lock crates apps/cli apps/desktop lab/tools lab/campaigns/seanceG docs/reports/data/architectures_plan/apres_c0_registre.py docs/reports/data/g_seance tools/ff1h_croise_bilan.py docs/reports/data/c0_calage/geometrie   # chemins de SUIVIS (geler_registre_G.py) : vide, sinon committer (a)
 # (b) binaires construits depuis CE commit (une commande par appel, chacune avec son source) :

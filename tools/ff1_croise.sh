@@ -74,7 +74,7 @@ esac
 source "$depot/tools/env.sh"
 bin="$CARGO_TARGET_DIR/release"
 if [ "$build" = 1 ]; then
-  (cd "$depot" && cargo build --release --offline -p vorqalux-tx -p vorqalux)
+  (cd "$depot" && cargo build --release --offline -p vorqalux-desktop -p vorqalux)
 fi
 
 mkdir -p "$work"

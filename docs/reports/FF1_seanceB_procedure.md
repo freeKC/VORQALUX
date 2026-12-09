@@ -45,6 +45,10 @@ l'orchestrateur, pas un agent, qui lance les commandes de rafale (elles ouvrent 
 
 ## 0. Préparation sans téléphone (la veille ou juste avant)
 
+Avertissement daté du 2026-12-09 (MIG-1b) : construire `-p vorqalux-desktop` (paquet de l'émetteur,
+binaire `vorqalux-tx.exe`) ; `-p vorqalux-tx` désigne désormais la façade d'émission et laisse
+l'ancien exécutable de l'émetteur en place, sans message.
+
 ```bash
 cd D:/dev/VORQALUX/VORQALUX_V3 && source tools/env.sh
 cargo build --release --offline -p vorqalux-tx -p vorqalux

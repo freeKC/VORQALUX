@@ -1261,7 +1261,7 @@ else
   FF1_SHA=$(sha256sum "$FF1_FILE" | cut -d' ' -f1)
   [[ "$FF1_SHA" =~ ^[0-9a-f]{64}$ ]] || die "--ff1 : SHA-256 de $FF1_FILE incalculable"
   if [ "$DRY" = 0 ] && ! [ -x "$VQ_TX" ] && ! command -v "$VQ_TX" > /dev/null 2>&1; then
-    die "vorqalux-tx introuvable : $VQ_TX (cargo build --release --offline -p vorqalux-tx, ou VQ_TX=…) ; rien n'a été lancé"
+    die "vorqalux-tx introuvable : $VQ_TX (cargo build --release --offline -p vorqalux-desktop, ou VQ_TX=…) ; rien n'a été lancé"
   fi
   TX_VERSION=$("$VQ_TX" --version 2> /dev/null | tr -d '\r' | head -1 || true)
   TX_BIN_SHA=$(sha256sum "$(command -v "$VQ_TX" 2> /dev/null || echo "$VQ_TX")" 2> /dev/null | cut -d' ' -f1 || true)

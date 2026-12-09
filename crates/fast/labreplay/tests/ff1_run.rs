@@ -5,11 +5,12 @@
 //! état à 30 i/s), soit par la caméra synthétique du produit (`vorqalux fast-synth --emitted`).
 //! Aucune trame n'est filmée par un téléphone.
 //!
-//! Binaires du produit exigés (`cargo build --release --offline -p vorqalux-tx -p vorqalux` dans
-//! le workspace principal) : dossier `VQ_MAIN_BIN`, sinon `<répertoire cible voisin>/main/release`
-//! (convention du dépôt : `.target/main` à côté de `.target/ff1-labreplay`). Absents : le test
-//! ÉCHOUE avec un message (il ne passe jamais sans avoir tourné). Les jeux sont écrits sous
-//! `CARGO_TARGET_TMPDIR` et supprimés à la fin de chaque test, même en échec.
+//! Binaires du produit exigés (`cargo build --release --offline -p vorqalux-desktop -p vorqalux`
+//! dans le workspace principal ; binaire `vorqalux-tx`) : dossier `VQ_MAIN_BIN`, sinon
+//! `<répertoire cible voisin>/main/release` (convention du dépôt : `.target/main` à côté de
+//! `.target/ff1-labreplay`). Absents : le test ÉCHOUE avec un message (il ne passe jamais
+//! sans avoir tourné). Les jeux sont écrits sous `CARGO_TARGET_TMPDIR` et supprimés à la fin
+//! de chaque test, même en échec.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

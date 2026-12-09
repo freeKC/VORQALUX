@@ -1152,7 +1152,7 @@ TESTS_RUST = [
                               "VQ_WRITE_FUNNEL_RESUMED_FIXTURE": "snapshot_funnel_resumed.json"}),
     ("vorqalux", "txlog_fixture", {}),
     ("vorqalux", "ff1h_e2e", {}),
-    ("vorqalux-tx", "ff1_croise", {}),
+    ("vorqalux-desktop", "ff1_croise", {}),
     # Contrôles nommés par le plan de migration (MIG-2 bis, MIG-4, MIG-5, MIG-6 bis, MIG-7,
     # MIG-8a, MIG-9) et reprise persistante.
     ("vq-ffi", "fast_e2e", {}),
@@ -1172,8 +1172,13 @@ TESTS_RUST = [
     ("vq-fast", "ff1_mixed", {}),
     # Sans --ignored : seul `hardware_selftest_every_display` (ignoré) ouvre un plein écran ; les
     # autres sont refusés avant toute fenêtre ou passent par --offscreen / simulate.
-    ("vorqalux-tx", "cli", {}),
+    ("vorqalux-desktop", "cli", {}),
 ]
+# Nom de paquet employé dans le NOM des entrées `formats/test/…`, quand il diffère du paquet
+# construit : le paquet de l'application de bureau s'appelait vorqalux-tx avant l'étape MIG-1b
+# (binaire vorqalux-tx inchangé) ; garder le nom d'entrée permet de comparer ses résultats au
+# relevé de référence (seules les commandes diffèrent).
+NOM_ENTREE_PAQUET = {"vorqalux-desktop": "vorqalux-tx"}
 
 # ABI JNI : fonctions exportées par vq-ffi et déclarations `external fun` de l'application.
 ABI_RUST = "crates/ffi/src"
@@ -1246,7 +1251,7 @@ def entree_test(rel, paquet, test, ecrits):
         if code != 0:
             raise Echec(f"cargo test -p {paquet} --test {test} : code {code} ; "
                         + " ; ".join(l for l in lignes if "FAILED" in l))
-    e = rel.nouvelle(f"formats/test/{paquet}/{test}", "formats", "TEST",
+    e = rel.nouvelle(f"formats/test/{NOM_ENTREE_PAQUET.get(paquet, paquet)}/{test}", "formats", "TEST",
                      f"cargo test -p {paquet} --test {test} (profil de test) : liste des tests et résultat"
                      + (" ; fichiers JSON écrits par le test" if ecrits else ""))
     rel.executer(e, faire)
@@ -1351,8 +1356,10 @@ def construire(rel, contexte):
     commandes = [
         # Binaires du produit, puis, dans une commande à part (l'unification des features de
         # cargo dépend des paquets demandés ensemble : les binaires restent ceux d'un `cargo
-        # build -p vorqalux -p vorqalux-tx`), l'exemple de rejeu natif de vq-ffi.
-        ["cargo", "build", "--release", "--locked", "--offline", "-j", "4", "-p", "vorqalux", "-p", "vorqalux-tx"],
+        # build -p vorqalux -p vorqalux-desktop`, paquet nommé vorqalux-tx avant MIG-1b, binaire
+        # vorqalux-tx), l'exemple de rejeu natif de vq-ffi.
+        ["cargo", "build", "--release", "--locked", "--offline", "-j", "4", "-p", "vorqalux", "-p",
+         "vorqalux-desktop"],
         ["cargo", "build", "--release", "--locked", "--offline", "-j", "4", "-p", "vq-ffi", "--example",
          "vq_ffi_fast_replay"],
     ]

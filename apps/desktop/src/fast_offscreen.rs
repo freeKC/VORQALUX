@@ -171,7 +171,8 @@ pub fn start_line(
     serde_json::json!({
         "type": "start",
         "format": FF1_TXLOG_FORMAT,
-        "software": {"name": env!("CARGO_PKG_NAME"), "version": env!("CARGO_PKG_VERSION")},
+        // Nom du binaire (`vorqalux-tx`), pas celui du paquet (`vorqalux-desktop` depuis MIG-1b).
+        "software": {"name": env!("CARGO_BIN_NAME"), "version": env!("CARGO_PKG_VERSION")},
         "nature": nature,
         "profile": "fast",
         "screen": screen,

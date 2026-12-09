@@ -1,0 +1,38 @@
+[package]
+name = "vorqalux-tx"
+license = "Apache-2.0"
+# Version propre à la façade (SemVer 0.x jusqu'au jalon I8, PUBLIC_API_DESIGN.md § 16) : elle
+# ne suit ni la version du workspace ni celle de l'application de bureau. API instable : tout
+# peut changer d'une version mineure à l'autre.
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+# Noms publics non décidés (SDK_ARCHITECTURE.md § 20, A1 ; DEC-26) et dépendances internes non
+# publiées : aucune publication.
+publish = false
+description = "Façade d'émission VORQALUX (MIG-1b) : réexporte par liste blanche la session d'émission, l'ordonnancement P0 et FF1, le modulateur P0 et le rendu FF1 existants, sans code propre"
+
+# Étape MIG-1b de SDK_ARCHITECTURE.md § 17 : réexports seulement, aucune dépendance externe.
+# Règle DEP-1 (§ 5) : ni vq-rx, ni vq-ffi, ni vorqalux-rx dans les dépendances normales. vq-phy
+# et vq-fast mêlent encore format, émission et réception (modulateur P0 et rendu FF1, futurs
+# vq-p0 et vq-ff1, sortis à MIG-5 et MIG-4) : la façade n'en réexporte que la part format et
+# émission, et tools/check_deps.py signale ces deux liens comme violations DEP-1 levées par ces
+# étapes. vq-sched les tire déjà : la façade n'ajoute aucun paquet au graphe de l'émission.
+[dependencies]
+# Session d'émission, ordonnancement P0 (carrousel, diffuseur, pré-calcul) et FF1 (carrousel,
+# producteur d'états) : couche 2.
+vq-sched = { path = "../sched" }
+# Modulateur P0, disposition à l'écran, constantes du profil (futur vq-p0, MIG-5).
+vq-phy = { path = "../phy" }
+# Format FF1 (bandeau, géométrie, programme de types) et rendu des états (futur vq-ff1, MIG-4).
+vq-fast = { path = "../fast" }
+# Paquets V1 et manifeste V1 produits par la session.
+vq-wire = { path = "../wire" }
+# Préparation du fichier (empreintes, Merkle) et erreurs de contenu remontées par la session.
+vq-content = { path = "../content" }
+
+[dev-dependencies]
+tempfile = "=3.27.0"
+
+[lints]
+workspace = true
