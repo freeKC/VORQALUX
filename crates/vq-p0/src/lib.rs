@@ -14,6 +14,8 @@
 //!
 //! [`modulator::read_ideal`] reste la référence sans canal du démodulateur de `vq-phy`.
 
+#![forbid(unsafe_code)]
+
 pub mod aruco;
 pub mod haar;
 pub mod modulator;

@@ -34,6 +34,8 @@
 //!
 //! [`modulator::read_ideal`] reste la référence sans canal du démodulateur.
 
+#![forbid(unsafe_code)]
+
 pub mod calib;
 pub mod demod;
 pub mod detect;

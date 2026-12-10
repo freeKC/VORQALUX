@@ -218,7 +218,7 @@ and [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
 | 01 Optical proof of concept | Demonstrated, single runs | Physical transfers with identical SHA-256, persistent resume (P0); FF1 files of 24 to 30 MiB decoded offline |
 | 02 Adaptive optical receiver | In development | A 12 MiB file rebuilt on the phone during capture in 8 trials of 8 of a pre-registered session (states are still lost and made up for by the fountain code); no difference established between one camera and two; double distance still fails with the product decoder, two diagnostic variants rebuild it |
 | 03 Universal optical profile | Objective, not achieved | One phone in six modes in sequence, wide-range criterion not met; simultaneous heterogeneous receivers not tried; 1 MiB/s sustained in real time not reached; visual comfort not qualified |
-| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`, `vq-ff1`, `vq-p0`; the sending facade no longer links any reception code (checked by `tools/ci.sh`); no stable API, no C ABI, no native bindings, no WebAssembly |
+| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`; the sending facade no longer links any reception code (checked by `tools/ci.sh`); no stable API, no C ABI, no native bindings, no WebAssembly |
 | 05 Consumer applications | Planned | Development builds of the Windows sender and Android receiver only; nothing published |
 | 06 Wearables and advanced optics | Research | No wearable device tested |
 | 07 Open optical standard | Long-term vision | Profiles are experimental and not normative; no specification, no independent implementation |
@@ -287,6 +287,7 @@ rebuilt on a clean machine; treat them as a starting point.
 | `crates/phy` | P0 reception: detection, homography, sampling, demodulation |
 | `crates/vq-p0` | P0/P1 format and emission (profile, markers, modulator), moved unchanged out of `crates/phy`; internal |
 | `crates/vq-frame` | camera frame contracts, moved unchanged out of `crates/phy`; internal |
+| `crates/vq-sys` | system calls (thread pinning, current core, process measurements), moved unchanged out of `crates/ffi`; the only crate below the bindings allowed to contain unsafe code; internal |
 | `crates/sim` | synthetic screen-to-camera channel |
 | `crates/rx` | persistent receiver: assembly, on-disk store, decoding, final file, multi-source collector |
 | `crates/softfec`, `crates/fast` | soft-decision LDPC blocks; experimental fast profile FF1 / FF1-H (reception) |

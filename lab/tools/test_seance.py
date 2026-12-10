@@ -2693,12 +2693,16 @@ class T18SeanceGRelecture(unittest.TestCase):
             voix = g.ph.root + "/voix.txt"
             rc, out = g.op("cadrer GC-E4", FAKE_RX_IMAGES=json.dumps({"echelle": 0.80 / 6}), VQ_G_VOIX_FICHIER=voix)
             self.assertEqual(rc, 28, out)
+            out_cadrer = out
             rc, out = g.op("cap GC-E4", VQ_G_VOIX_FICHIER=voix)
             self.assertEqual(rc, 0, out)
             with open(voix, encoding="utf-8") as fh:
                 dit = fh.read()
-            self.assertIn("Cadrage : rapprochez-vous de l'écran", dit)
-            self.assertIn("Prise GC-E4. Ne bougez plus.", dit)
+            # Voix : seulement l'action, arrondie au centimètre ; la consigne complète reste écrite.
+            self.assertIn("Approchez-vous de 6 centimètres.", dit)
+            self.assertNotIn("chelle", dit)
+            self.assertIn("CONSIGNE : rapprochez-vous de l'écran d'environ 6,0 cm (échelle", out_cadrer)
+            self.assertIn("Ne bougez plus. Je filme, jusqu'au mot fini.", dit)   # annonce courte (ac2114f)
             self.assertIn("Fini. Vous pouvez bouger.", dit)
             rc, out = g.op("fin")
             self.assertEqual(rc, 0, out)

@@ -1,13 +1,14 @@
 //! Affinité des fils du pipeline FF1 (épinglage sur des cœurs) et relevé du cœur courant, en
 //! code SÛR.
 //!
-//! Règle 9 du lot L8 : aucun `unsafe` hors de `jni_api`. Les deux appels système
-//! (`sched_setaffinity`, `sched_getcpu`, sans enveloppe sûre dans `std`) sont donc dans
-//! `crate::jni_api` (fonctions `sys_pin_current_thread` et `sys_current_cpu`, avec leur
-//! justification) ; ce module construit et vérifie le masque, choisit la plateforme et met en
+//! Les deux appels système (`sched_setaffinity`, `sched_getcpu`, sans enveloppe sûre dans `std`)
+//! sont dans le module privé `crate::raw` (fonctions `sys_pin_current_thread` et
+//! `sys_current_cpu`, avec leur justification ; avant l'étape MIG-6 bis, en fin de
+//! `vq_ffi::jni_api`) ; ce module construit et vérifie le masque, choisit la plateforme et met en
 //! forme les erreurs. Ils sont appelés par les fils de calcul créés par `vq-fast` (crochet
 //! `RealtimeConfig::on_thread_start` et sonde `RealtimeConfig::cpu_probe`) ; toute la logique
-//! (quel fil sur quels cœurs, attente des crochets, bilan) est dans `session::fast::pinning`.
+//! (quel fil sur quels cœurs, attente des crochets, bilan) est dans
+//! `vq_ffi::session::fast::pinning`, qui appelle ce module par le réexport `vq_ffi::affinity`.
 //!
 //! Android et Linux 64 bits seulement ; ailleurs (PC Windows des tests), l'épinglage rend une
 //! erreur explicite et le relevé du cœur rend `None` : jamais une valeur inventée.
@@ -16,11 +17,11 @@
 pub const MAX_CPUS: usize = 1024;
 
 /// Masque de `cpus` (ensemble non vide de cœurs logiques, chacun < [`MAX_CPUS`]).
-fn mask(cpus: &[usize]) -> Result<crate::jni_api::CpuMask, String> {
+fn mask(cpus: &[usize]) -> Result<crate::raw::CpuMask, String> {
     if cpus.is_empty() {
         return Err("liste de cœurs vide".into());
     }
-    let mut set: crate::jni_api::CpuMask = [0u64; MAX_CPUS / 64];
+    let mut set: crate::raw::CpuMask = [0u64; MAX_CPUS / 64];
     for &c in cpus {
         if c >= MAX_CPUS {
             return Err(format!("cœur {c} hors du masque ({MAX_CPUS} cœurs)"));
@@ -37,7 +38,7 @@ fn mask(cpus: &[usize]) -> Result<crate::jni_api::CpuMask, String> {
 ))]
 pub fn pin_current_thread(cpus: &[usize]) -> Result<(), String> {
     let set = mask(cpus)?;
-    crate::jni_api::sys_pin_current_thread(&set)
+    crate::raw::sys_pin_current_thread(&set)
         .map_err(|e| format!("sched_setaffinity({cpus:?}) refusé : {e}"))
 }
 
@@ -56,7 +57,7 @@ pub fn pin_current_thread(cpus: &[usize]) -> Result<(), String> {
 /// Cœur logique sur lequel tourne le fil appelant (`sched_getcpu`), `None` en cas d'échec.
 #[cfg(any(target_os = "android", target_os = "linux"))]
 pub fn current_cpu() -> Option<usize> {
-    crate::jni_api::sys_current_cpu()
+    crate::raw::sys_current_cpu()
 }
 
 /// Cœur courant : non relevé sur cette plateforme.

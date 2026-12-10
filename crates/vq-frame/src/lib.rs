@@ -22,6 +22,8 @@
 //! `Image.close()` côté Camera2). Pour conserver une image au-delà, la copier
 //! ([`FrameLease::to_owned_frame`]).
 
+#![forbid(unsafe_code)]
+
 mod fake;
 mod replay;
 

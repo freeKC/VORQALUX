@@ -9,7 +9,7 @@
 //!   tourne sur les threads de travail de vq-rx). Le thread caméra ne touche jamais au disque.
 //! * [`jni_api`] : fonctions `extern "system"` exportées pour la classe Kotlin
 //!   `com.vorqalux.receiver.core.NativeCore` (référence : `crates/ffi/kotlin/NativeCore.kt`).
-//!   Seule partie du dépôt où `unsafe` est permis ; aucune panique ne traverse la frontière
+//!   Seul module de `vq-ffi` où `unsafe` est permis ; aucune panique ne traverse la frontière
 //!   (chaque appel passe par `catch_unwind` via `EnvUnowned::with_env`, et le cœur rattrape
 //!   lui-même les paniques de ses dépendances).
 //!
@@ -20,18 +20,20 @@
 //! Profil rapide FF1 (lot L8, ADR 0012 D6) : [`session::fast::FastSession`] possède le pipeline
 //! temps réel `vq_fast::ff1::Ff1Realtime` et la même chaîne de transport `vq-rx` persistante ;
 //! fonctions JNI `nativeFast…` de la même classe `NativeCore`. L'épinglage des fils du pipeline
-//! et le relevé du cœur courant sont en code sûr dans [`affinity`] ; leurs deux appels système
-//! (`sched_setaffinity`, `sched_getcpu`) sont dans [`jni_api`], seul module avec `unsafe` (outre
-//! `sysprobe`, antérieur au lot L8).
+//! et le relevé du cœur courant ([`affinity`]) ainsi que les mesures du processus ([`sysprobe`])
+//! vivent dans la crate système `vq-sys` (étape MIG-6 bis), qui porte leurs appels non sûrs
+//! (`sched_setaffinity`, `sched_getcpu`, `clock_gettime`) ; `vq-ffi` les réexporte sous leurs
+//! anciens chemins (`vq_ffi::affinity`, `vq_ffi::sysprobe`, `crate::affinity` dans `session`).
 //!
 //! Aucune dépendance réseau, aucun socket, aucune télémétrie : les traces JSONL sont écrites
 //! seulement dans le fichier local demandé par l'application.
 
-pub mod affinity;
 pub mod jni_api;
 pub mod registry;
 pub mod session;
-pub mod sysprobe;
+
+/// Modules système déplacés dans `vq-sys` (MIG-6 bis), réexportés sous leurs anciens chemins.
+pub use vq_sys::{affinity, sysprobe};
 
 /// Version de l'interface native (JSON + signatures JNI). Incrémentée à toute modification
 /// incompatible ; Kotlin la compare à sa propre constante au chargement. 2 : profil rapide FF1

@@ -2307,7 +2307,6 @@ name = "vq-ffi"
 version = "0.2.1"
 dependencies = [
  "jni",
- "libc",
  "png",
  "rayon",
  "serde",
@@ -2322,6 +2321,7 @@ dependencies = [
  "vq-rx",
  "vq-sched",
  "vq-sim",
+ "vq-sys",
  "vq-wire",
 ]
 
@@ -2412,6 +2412,13 @@ dependencies = [
  "sha2",
  "thiserror 2.0.21",
  "vq-wire",
+]
+
+[[package]]
+name = "vq-sys"
+version = "0.1.0"
+dependencies = [
+ "libc",
 ]
 
 [[package]]

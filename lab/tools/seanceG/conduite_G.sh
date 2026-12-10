@@ -165,6 +165,26 @@ emission_arreter() {
   return "$rc"
 }
 
+# Phrase DITE pour une consigne de cadrage : seulement l'action, distance arrondie au centimètre (au moins 1) ;
+# la ligne CONSIGNE complète (échelle, compteurs, estimation) reste écrite à l'écran et au journal.
+_g_consigne_dite() {
+  local c=${1#CONSIGNE*: } n u
+  if [[ "$c" =~ ^(rapprochez-vous de l\'écran|reculez)\ d\'environ\ ([0-9]+([.,][0-9]+)?)\ cm ]]; then
+    n=$(awk -v x="${BASH_REMATCH[2]/,/.}" 'BEGIN { n = int(x + 0.5); if (n < 1) n = 1; print n }')
+    u=centimètres; [ "$n" = 1 ] && u=centimètre
+    case "${BASH_REMATCH[1]}" in
+      reculez) echo "Reculez de $n $u." ;;
+      *) echo "Approchez-vous de $n $u." ;;
+    esac
+  elif [[ "$c" =~ décalez\ le\ téléphone\ ([^,\;]+)\ et\ ([^,\;]+), ]]; then
+    echo "Décalez le téléphone ${BASH_REMATCH[1]} et ${BASH_REMATCH[2]}."
+  elif [[ "$c" == "verrouillage insuffisant"* ]]; then
+    echo "Tenez le téléphone plus immobile, face à l'écran."
+  else
+    echo "Corrigez le cadrage."
+  fi
+}
+
 cadrer() {
   _g_need cadrer || return $?
   local step=$1 given="" d out rc=0
@@ -176,7 +196,7 @@ cadrer() {
   printf '%s\n' "$out"
   case "$rc" in
     0) dire "Bon. Ne bougez plus." ;;
-    28) dire "Cadrage : $(printf '%s\n' "$out" | grep '^CONSIGNE' | tail -1 | sed 's/^CONSIGNE *: *//')" ;;
+    28) dire "$(_g_consigne_dite "$(printf '%s\n' "$out" | grep '^CONSIGNE' | tail -1)")" ;;
     1) dire "Je ne vois pas tout l'écran. Montrez ses quatre coins." ;;
     30) ;;
     *) dire "Un instant, je vérifie." ;;

@@ -12,6 +12,8 @@
 //! Tous les parseurs prennent des tampons de taille fixe ou vérifient la longueur avant toute
 //! lecture : aucune entrée arbitraire ne peut provoquer de panique ni d'allocation non bornée.
 
+#![forbid(unsafe_code)]
+
 mod bulk;
 mod crc;
 pub mod e3;

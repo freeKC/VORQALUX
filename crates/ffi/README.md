@@ -8,12 +8,12 @@ Bibliothèque `libvq_ffi.so` (cdylib) chargée par l'application Android
 | Contrat JNI (Kotlin, KDoc complète) | `kotlin/NativeCore.kt` → à copier dans `com/vorqalux/receiver/core/` |
 | Bibliothèques livrées (release, API 26, pages 16 Kio, sans infos de débogage) | `jniLibs/arm64-v8a/libvq_ffi.so`, `jniLibs/x86_64/libvq_ffi.so` → `app/src/main/jniLibs/` |
 | Cœur en Rust pur (sans JNI ni `unsafe`) | `src/session/` |
-| Couche JNI (seul `unsafe` du dépôt) | `src/jni_api.rs` |
+| Couche JNI (seul `unsafe` de `vq-ffi`) | `src/jni_api.rs` |
 | Table des handles (identifiants opaques, jamais des pointeurs) | `src/registry.rs` |
 | Banc JNI réel (JVM du PC ou ART du téléphone) | `jvm/com/vorqalux/receiver/core/{NativeCore,JniHarness}.java` |
 | Banc du cœur sur dossier PNG | `examples/vq_ffi_bench.rs` |
 | Session rapide FF1 (lot L8, ABI 2) : pipeline temps réel + transport vq-rx | `src/session/fast/` ; JNI `nativeFast…` dans `src/jni_api.rs` |
-| Épinglage des fils et cœur courant (`sched_setaffinity`, `sched_getcpu`) | `src/affinity.rs` (code sûr) ; les deux appels système en fin de `src/jni_api.rs`, seul module `unsafe` (Android et Linux 64 bits) |
+| Épinglage des fils et cœur courant (`sched_setaffinity`, `sched_getcpu`), mesures du processus (`clock_gettime`, `/proc/self/status`) | crate système `crates/vq-sys` (MIG-6 bis : `src/affinity.rs` en code sûr, les deux appels de l'épinglage dans `src/raw.rs`, `src/sysprobe.rs`), réexportée sous `vq_ffi::affinity` et `vq_ffi::sysprobe` (épinglage : Android et Linux 64 bits) |
 | Rejeu d'un jeu `vqlab-capture-1` dans la session rapide | `examples/vq_ffi_fast_replay.rs` |
 | Banc JNI réel de la session rapide (JVM du PC ou ART) | `jvm/com/vorqalux/receiver/core/FastJniHarness.java` |
 | Mesures ARM reproductibles | `tools/arm-measure.sh`, `tools/summarize-arm.py` ; rapport `docs/reports/M3_ffi_arm.md` |

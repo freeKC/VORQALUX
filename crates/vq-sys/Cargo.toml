@@ -1,0 +1,21 @@
+[package]
+name = "vq-sys"
+license = "Apache-2.0"
+description = "Appels système de VORQALUX (épinglage des fils, cœur courant, mesures du processus) : seule crate de couche 3 ou inférieure avec du code non sûr"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Étape MIG-6 bis de docs/product/SDK_ARCHITECTURE.md § 17 : modules `affinity` et `sysprobe` et
+# appels non sûrs sortis de vq-ffi, déplacés à l'identique ; vq-ffi les réexporte sous leurs
+# anciens chemins. Aucune dépendance externe nouvelle (version déjà épinglée dans le workspace).
+#
+# Temps CPU du processus (clock_gettime(CLOCK_PROCESS_CPUTIME_ID)) ; épinglage des fils et cœur
+# courant (sched_setaffinity, sched_getcpu : module `affinity`, Android et Linux)
+# (libc : MIT OR Apache-2.0).
+[target.'cfg(unix)'.dependencies]
+libc = "=0.2.191"
+
+[lints]
+workspace = true

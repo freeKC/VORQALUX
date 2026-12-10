@@ -13,11 +13,11 @@
 //!   (P0), `nativeFastSubmitFrame` (profil rapide FF1, ABI 2) et `nativeFastSubmitFrameSource`
 //!   (sources multiples, ABI 2.1).
 //!
-//! `unsafe` n'est autorisé que dans ce module (`#[unsafe(no_mangle)]` des symboles exportés, la
-//! vue sur le tampon direct et, en fin de module, les deux appels système de l'épinglage des fils
-//! du pipeline FF1 : `sched_setaffinity` et `sched_getcpu`, sans enveloppe sûre dans `std`,
-//! appelés par le code sûr de [`crate::affinity`]). Seule exception antérieure : la lecture du
-//! temps CPU du processus dans `sysprobe` (`clock_gettime`, avant le lot L8).
+//! `unsafe` n'est autorisé dans `vq-ffi` que dans ce module (`#[unsafe(no_mangle)]` des symboles
+//! exportés et la vue sur le tampon direct). Les appels système de l'épinglage des fils du
+//! pipeline FF1 (`sched_setaffinity`, `sched_getcpu`) et la lecture du temps CPU du processus
+//! (`clock_gettime`) sont dans la crate système `vq-sys` (étape MIG-6 bis), réexportée sous
+//! [`crate::affinity`] et [`crate::sysprobe`].
 
 #![allow(unsafe_code)]
 
@@ -774,44 +774,4 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastStop
 ) {
     env.with_env(|_env| -> Result<(), FfiError> { registry::get_fast(handle)?.stop_trace() })
         .resolve::<ThrowJava>()
-}
-
-// ---------------------------------------------------------------------------- appels système
-
-/// Masque d'affinité de `sched_setaffinity` : 1024 cœurs (`cpu_set_t` de bionic et de glibc en
-/// 64 bits : 16 mots de 64 bits).
-pub(crate) type CpuMask = [u64; 16];
-
-/// Épingle le fil appelant sur les cœurs du masque `set` (appelé seulement par
-/// [`crate::affinity::pin_current_thread`], qui construit et vérifie le masque en code sûr).
-#[cfg(all(
-    any(target_os = "android", target_os = "linux"),
-    target_pointer_width = "64"
-))]
-pub(crate) fn sys_pin_current_thread(set: &CpuMask) -> std::io::Result<()> {
-    // SAFETY : `set` est un tableau de 16 mots de 64 bits entièrement initialisé, de même taille
-    // et d'alignement au moins égal à celui de `cpu_set_t` en 64 bits (bionic et glibc : 1024
-    // bits, mots `unsigned long`) ; il est emprunté pendant tout l'appel ; pid 0 vise le seul fil
-    // appelant ; le noyau ne lit que la taille annoncée et ne retient pas le pointeur. Un code
-    // non nul signale le refus (errno relu aussitôt).
-    let r = unsafe {
-        libc::sched_setaffinity(
-            0,
-            std::mem::size_of_val(set),
-            set.as_ptr().cast::<libc::cpu_set_t>(),
-        )
-    };
-    if r == 0 {
-        Ok(())
-    } else {
-        Err(std::io::Error::last_os_error())
-    }
-}
-
-/// Cœur logique sur lequel tourne le fil appelant (`sched_getcpu`), `None` en cas d'échec.
-#[cfg(any(target_os = "android", target_os = "linux"))]
-pub(crate) fn sys_current_cpu() -> Option<usize> {
-    // SAFETY : appel sans argument ni pointeur ; rend -1 en cas d'erreur.
-    let c = unsafe { libc::sched_getcpu() };
-    usize::try_from(c).ok()
 }

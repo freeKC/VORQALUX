@@ -17,6 +17,8 @@
 //! Un décodage réussi signifie seulement « système linéaire résolu » : le résultat n'est
 //! **jamais** vérifié ici. Seule la preuve Merkle (crate `vq-content` / `vq-rx`) l'authentifie.
 
+#![forbid(unsafe_code)]
+
 mod decoder;
 mod encoder;
 mod error;

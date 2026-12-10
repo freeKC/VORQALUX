@@ -47,6 +47,8 @@
 //! # Ok(()) }
 //! ```
 
+#![forbid(unsafe_code)]
+
 mod assembly;
 mod commits;
 mod decode;

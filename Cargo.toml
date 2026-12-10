@@ -16,6 +16,7 @@ members = [
     "crates/fast",
     "crates/vorqalux-rx",
     "crates/vorqalux-tx",
+    "crates/vq-sys",
     "apps/cli",
     "apps/desktop",
 ]

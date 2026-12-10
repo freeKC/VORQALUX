@@ -83,19 +83,36 @@ G=$DEPOT/docs/reports/data/g_seance_20261206/E20261206-223329-GC
 verif "admission par type sur G : GC-E3 au point 1" 0 "GC-E3 \(exit_code 4\) : point 1 : exit_code 4" -- PY "$ICI/admission_par_type.py" "$G/GC-E3" --plateforme-verdict oui --information
 verif "admission par type sur G : à la lettre, rien d'admis" 0 "states_disagree_chain absent" -- PY "$ICI/admission_par_type.py" "$G/GC-E1" --plateforme-verdict oui
 
-echo "== préparation simulée (lit l'arbre RÉEL du dépôt, modifié ou non : les refus attendus n'en dépendent pas)"
+echo "== préparation simulée (arbre RÉEL du dépôt, ou clone au projet du pré-gel si les décisions mécaniques y sont fixées)"
+# Après la mise en route, le projet réel porte ses décisions mécaniques fixées (bloc_A, duree_mesure_A) : les
+# contrôles d'avant la mise en route se rejouent alors, tous, sur un clone jetable du dépôt portant le projet du
+# pré-gel (décisions mécaniques rouvertes) et les outils de l'arbre de travail ; avant, sur l'arbre réel.
+OUTILS=$ICI
+if PY -c 'import json, sys; p = json.load(open(sys.argv[1], encoding="utf-8"))
+sys.exit(0 if any(d.get("mecanique") and d.get("choix") is not None for d in p["decisions_avant_gel"]) else 1)' \
+   "$DEPOT/docs/reports/data/h_seance/registre_H_projet.json"; then
+  AV=$T/depot_avant
+  C=$(git -C "$DEPOT" log -1 --format=%H -- docs/reports/data/h_seance/pregel_H.json)
+  if git clone -q --shared "$DEPOT" "$AV" && git -C "$DEPOT" show "$C:docs/reports/data/h_seance/registre_H_projet.json" \
+       > "$AV/docs/reports/data/h_seance/registre_H_projet.json" && cp "$ICI"/*.py "$ICI"/*.sh "$AV/lab/tools/seanceH/"; then
+    OUTILS=$(cygpath -m "$AV/lab/tools/seanceH" 2> /dev/null || echo "$AV/lab/tools/seanceH")
+    echo "   (décisions mécaniques déjà fixées au projet réel : contrôles rejoués sur le projet du pré-gel, commit ${C:0:7}, clone $AV)"
+  else
+    ko=$((ko + 1)); echo "   ÉCHEC : clone de travail au projet du pré-gel impossible ($AV)"
+  fi
+fi
 S=$T/seance
-verif "construire --simulation" 0 "SIMULATION" -- bash "$ICI/preparer_seance_H.sh" construire --seance "$S" --simulation
-verif "construire refuse un dossier déjà construit" 1 "dossier de séance neuf" -- bash "$ICI/preparer_seance_H.sh" construire --seance "$S" --simulation
-verif "gel refusé : décisions mécaniques non encore fixées (mise en route)" 1 "décision OUVERTE duree_mesure_A" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --sortie "$T/figer_essai.json"
-verif "gel refusé : binaires de simulation" 1 "binaires de SIMULATION" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --sortie "$T/figer_essai.json"
+verif "construire --simulation" 0 "SIMULATION" -- bash "$OUTILS/preparer_seance_H.sh" construire --seance "$S" --simulation
+verif "construire refuse un dossier déjà construit" 1 "dossier de séance neuf" -- bash "$OUTILS/preparer_seance_H.sh" construire --seance "$S" --simulation
+verif "gel refusé : décisions mécaniques non encore fixées (mise en route)" 1 "décision OUVERTE duree_mesure_A" -- PY "$OUTILS/geler_registre_H.py" --figer --seance "$S" --sortie "$T/figer_essai.json"
+verif "gel refusé : binaires de simulation" 1 "binaires de SIMULATION" -- PY "$OUTILS/geler_registre_H.py" --figer --seance "$S" --sortie "$T/figer_essai.json"
 printf '{"statut": "FIGÉ"}\n' > "$T/deja.json"
-verif "gel refuse d'écraser un registre existant" 1 "jamais écrasé" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --sortie "$T/deja.json"
-verif "provisoire refusé dans le dépôt" 2 "hors du dépôt" -- PY "$ICI/geler_registre_H.py" --provisoire --seance "$S"
-verif "finaliser --simulation" 0 "prêt" -- bash "$ICI/preparer_seance_H.sh" finaliser --seance "$S" --simulation --serie FAUX0000000
-verif "finaliser sans registre figé refusé" 3 "registre" -- bash "$ICI/preparer_seance_H.sh" finaliser --seance "$S"
-verif "K5 : pré-gel écrit (hors dépôt pour l'essai)" 0 "pré-gel : .* écrit" -- PY "$ICI/geler_registre_H.py" --pre-geler --pregel "$T/pregel.json" --sans-sources
-verif "K5 : pré-gel jamais écrasé" 1 "jamais écrasé" -- PY "$ICI/geler_registre_H.py" --pre-geler --pregel "$T/pregel.json" --sans-sources
+verif "gel refuse d'écraser un registre existant" 1 "jamais écrasé" -- PY "$OUTILS/geler_registre_H.py" --figer --seance "$S" --sortie "$T/deja.json"
+verif "provisoire refusé dans le dépôt" 2 "hors du dépôt" -- PY "$OUTILS/geler_registre_H.py" --provisoire --seance "$S"
+verif "finaliser --simulation" 0 "prêt" -- bash "$OUTILS/preparer_seance_H.sh" finaliser --seance "$S" --simulation --serie FAUX0000000
+verif "finaliser sans registre figé refusé" 3 "registre" -- bash "$OUTILS/preparer_seance_H.sh" finaliser --seance "$S"
+verif "K5 : pré-gel écrit (hors dépôt pour l'essai)" 0 "pré-gel : .* écrit" -- PY "$OUTILS/geler_registre_H.py" --pre-geler --pregel "$T/pregel.json" --sans-sources
+verif "K5 : pré-gel jamais écrasé" 1 "jamais écrasé" -- PY "$OUTILS/geler_registre_H.py" --pre-geler --pregel "$T/pregel.json" --sans-sources
 # Mise en route fabriquée (rapports factices, aucune mesure) : combinaison tenue, R en 35 s : principal, D = 60.
 MER=$S/mise_en_route
 mkdir -p "$MER/c" "$MER/r" "$MER/m"
@@ -103,15 +120,15 @@ printf 'ordre\tbloc\tconfig\tid\tcompte\tclasse\n1\tmise_en_route\tcapture\tc\tm
 for e in c r m; do
   printf '{"etat": "termine", "plan_tenu": true, "erreurs": [], "visee": {"etat": "visee", "temps_jusqu_au_fichier_s": 35.0, "origine_s": 7.0, "depart_s": 6.8, "attente_visee_s": 3.0, "veille_source_de_visee": {"exemptee": true}}, "decodage": {"bilan": {"statut": "PASS", "conforme_attendu": true}}}\n' > "$MER/$e/rapport.json"
 done
-verif "K10 : --appliquer-mise-en-route écrit bloc, durée, secondes (projet hors dépôt)" 0 "bloc_A = principal, duree_mesure_A = 60" -- PY "$ICI/geler_registre_H.py" --appliquer-mise-en-route --seance "$S" --projet-sortie "$T/projet_applique.json"
+verif "K10 : --appliquer-mise-en-route écrit bloc, durée, secondes (projet hors dépôt)" 0 "bloc_A = principal, duree_mesure_A = 60" -- PY "$OUTILS/geler_registre_H.py" --appliquer-mise-en-route --seance "$S" --projet-sortie "$T/projet_applique.json"
 verif "K10 : regles.secondes et --secondes alignés sur D = 60" 0 "^60 60 60 principal$" -- PY -c 'import json, sys; r = json.load(open(sys.argv[1], encoding="utf-8")); c = r["volet_A"]["commande_essai"]; d = {x["cle"]: x["choix"] for x in r["decisions_avant_gel"]}
 print(r["volet_A"]["regles"]["secondes"], c[c.index("--secondes") + 1], d["duree_mesure_A"], d["bloc_A"])' "$T/projet_applique.json"
 PY -c 'import json, sys; p = json.load(open(sys.argv[1], encoding="utf-8")); [d for d in p["projet"]["decisions_avant_gel"] if d["cle"] == "chronometre_critere"][0]["choix"] = "a_total_utilisateur"; json.dump(p, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "$T/pregel.json" "$T/pregel_modifie.json"
-verif "K5 : gel refusé : projet différent du pré-gel" 1 "chronometre_critere/choix changé depuis le pré-gel" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --pregel "$T/pregel_modifie.json" --sortie "$T/figer_k5.json"
-verif "K5 : gel refusé : choix mécanique différent de la règle de mise en route" 1 "duree_mesure_A = None ≠ règle écrite appliquée à la mise en route \(60\)" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --pregel "$T/pregel.json" --sortie "$T/figer_k5.json"
-verif "K5 : gel refusé sans pré-gel" 1 "pré-gel absent" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --pregel "$T/absent.json" --sortie "$T/figer_k5.json"
+verif "K5 : gel refusé : projet différent du pré-gel" 1 "chronometre_critere/choix changé depuis le pré-gel" -- PY "$OUTILS/geler_registre_H.py" --figer --seance "$S" --pregel "$T/pregel_modifie.json" --sortie "$T/figer_k5.json"
+verif "K5 : gel refusé : choix mécanique différent de la règle de mise en route" 1 "duree_mesure_A = None ≠ règle écrite appliquée à la mise en route \(60\)" -- PY "$OUTILS/geler_registre_H.py" --figer --seance "$S" --pregel "$T/pregel.json" --sortie "$T/figer_k5.json"
+verif "K5 : gel refusé sans pré-gel" 1 "pré-gel absent" -- PY "$OUTILS/geler_registre_H.py" --figer --seance "$S" --pregel "$T/absent.json" --sortie "$T/figer_k5.json"
 rm -rf "$MER"
-verif "chemin à espace refusé" 2 "SANS espace" -- bash "$ICI/preparer_seance_H.sh" construire --seance "$T/a b" --simulation
+verif "chemin à espace refusé" 2 "SANS espace" -- bash "$OUTILS/preparer_seance_H.sh" construire --seance "$T/a b" --simulation
 
 echo "== faux git : arbre propre (B1), HEAD avancé (B2)"
 cat > "$T/faux_git.sh" <<'EOF'

@@ -383,3 +383,28 @@ entrées », 75 OK et 1 NOT RUN, empreinte invariante inchangée
 (`fce4495e73db18e84f58447c78b4df136e27d18435046ef5e7b8402696082615`). L'extraction de `vq-p0` ne change
 aucune sortie invariante. Le relevé archivé reste celui de la révision `86bad4b` ; ses entrées
 évolutives `outils/check_deps/*` décrivent donc le graphe d'avant MIG-5.
+
+## Relevé après MIG-6 bis (2026-12-10)
+
+Relevé fait sur l'arbre de travail de MIG-6 bis avant son commit (option `--arbre-modifie`), comparé
+au relevé archivé (`comparaison_mig6b.txt`, invariants seuls) : 75 OK et 1 NOT RUN, **1 écart**, sur
+`formats/test/vq-ffi/diagnostics_e2e`, fichier `snapshot_frame_dump.json`. Cet écart ne vient pas de
+MIG-6 bis (DIAGNOSTIC) :
+
+- le fichier relevé est la structure d'un instantané (chemins des clés) ; ses clés
+  `funnel_rates.instant` et `funnel_rates.average` valent nul quand moins de 0,5 s séparent deux
+  relevés de l'entonnoir pendant le test, un objet de 18 champs sinon ;
+- le relevé a tourné sur une machine ralentie (session Windows verrouillée, 2 440 s contre une
+  quinzaine de minutes d'ordinaire) : les deux objets étaient présents ;
+- le binaire de test construit AVANT MIG-6 bis (celui du relevé d'après MIG-5), relancé trois fois
+  sur la machine dans cet état, donne les deux objets présents, comme le binaire d'après (trois fois
+  aussi).
+
+Correction de l'outil (`tools/empreintes_reference.py`, table `FEUILLES_SCHEMA`) : pour ce fichier,
+la structure s'arrête à ces deux clés, sans descendre ; la règle est déclarée dans le champ
+`normalisation` du fichier. L'entrée rejouée seule avec l'outil corrigé (`--filtre diagnostics_e2e`,
+arbre de MIG-6 bis) rend pour ses deux instantanés les empreintes du relevé archivé
+(`99bab3d4…e740` et `f42773f6…409c`). La création de `vq-sys` ne change donc aucune sortie
+invariante relevée. Comme la règle déclarée entre dans l'empreinte de l'entrée, l'empreinte
+invariante globale change avec l'outil corrigé : le relevé archivé (révision `86bad4b`) est à
+régénérer sur un arbre propre ; d'ici là, la comparaison fichier par fichier reste valable.

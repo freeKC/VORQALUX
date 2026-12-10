@@ -140,16 +140,27 @@ SCHEMA = ("toutes les valeurs : instantanés pris pendant un test qui tourne en 
           "débits, durées, comptes dépendant de la cadence) ; seule la structure (chemins des clés) est relevée")
 
 
-def _schema(obj, prefixe, chemins):
-    """Chemins des clés d'un objet JSON (listes notées [] ; valeurs ignorées)."""
+# Clés dont la valeur est nulle ou un objet selon le temps RÉEL écoulé pendant le test : la structure
+# relevée s'arrête à la clé, sans descendre. Constat du 2026-12-10 (relevé après MIG-6 bis, machine
+# ralentie) : dans snapshot_frame_dump.json, les débits de l'entonnoir sont nuls quand moins de 0,5 s
+# séparent deux relevés du test et présents sinon ; le binaire de test d'AVANT la modification
+# donne le même écart sur la machine ralentie. Les autres instantanés (tests plus longs) portent
+# toujours ces objets et gardent leur structure complète.
+FEUILLES_SCHEMA = {"snapshot_frame_dump.json": ("funnel_rates.instant", "funnel_rates.average")}
+
+
+def _schema(obj, prefixe, chemins, feuilles=()):
+    """Chemins des clés d'un objet JSON (listes notées [] ; valeurs ignorées ; `feuilles` : chemins
+    sous lesquels on ne descend pas)."""
     if isinstance(obj, dict):
         for k, v in obj.items():
             chemin = f"{prefixe}.{k}" if prefixe else k
             chemins.add(chemin)
-            _schema(v, chemin, chemins)
+            if chemin not in feuilles:
+                _schema(v, chemin, chemins, feuilles)
     elif isinstance(obj, list):
         for v in obj:
-            _schema(v, prefixe + "[]", chemins)
+            _schema(v, prefixe + "[]", chemins, feuilles)
 
 
 def instable(cle, supplementaires):
@@ -459,7 +470,7 @@ class Releve:
         return obj
 
     def fichier(self, entree, chemin, nom, mode="brut", supp=None, substitutions=None,
-                lignes_retirees=None, role="sortie", ancre=None):
+                lignes_retirees=None, role="sortie", ancre=None, feuilles=None):
         """Hache un fichier après normalisation et l'inscrit dans l'entrée.
 
         modes : brut (octets tels quels), json, jsonl, csv (colonnes retirées par nom),
@@ -527,10 +538,13 @@ class Releve:
                     else [json.loads(texte)]
                 chemins = set()
                 for obj in objets:
-                    _schema(obj, "", chemins)
+                    _schema(obj, "", chemins, feuilles or ())
                 contenu = "".join(c + "\n" for c in sorted(chemins))
                 retires["(valeurs)"] = supp.get("(valeurs)", SCHEMA)
                 normalisation.append("structure seule : chemins des clés triés, valeurs retirées")
+                if feuilles:
+                    normalisation.append("clés non descendues (nulles ou objets selon le temps réel écoulé) : "
+                                         + ", ".join(feuilles))
             elif mode == "texte":
                 lignes = []
                 for ligne in texte.replace("\r\n", "\n").split("\n"):
@@ -674,6 +688,9 @@ CONFIGS_FF1 = [
 
 TEXTE_DUREES = [
     (r"calcul [0-9]+[,.][0-9]+ s", "calcul <durée>"),
+    # Durée réelle de la vérification de --verify (0,1 s ou 0,2 s selon la charge : constat du
+    # 2026-12-10, deux relevés du même arbre).
+    (r"(états différents du rendu unique) ; [0-9]+[,.][0-9]+ s", r"\1 ; <durée>"),
     (r"([0-9]+ lignes), [0-9]+ o,", r"\1, <octets> o,"),
 ]
 SUPP_JOURNAL = {"bytes_written": JOURNAL}
@@ -1246,7 +1263,8 @@ def entree_test(rel, paquet, test, ecrits):
         rel.fichier(e, d / "resultats.txt", "resultats.txt (lignes « test » triées, durée retirée)", "texte")
         for v in ecrits.values():
             p = d / v
-            rel.fichier(e, p, v, "schema-jsonl" if p.suffix == ".jsonl" else "schema")
+            rel.fichier(e, p, v, "schema-jsonl" if p.suffix == ".jsonl" else "schema",
+                        feuilles=FEUILLES_SCHEMA.get(v))
         e["valeurs"]["resultat"] = [l for l in lignes if l.startswith("test result:")]
         if code != 0:
             raise Echec(f"cargo test -p {paquet} --test {test} : code {code} ; "
