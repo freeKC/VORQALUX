@@ -93,7 +93,7 @@ pub fn topology() -> Vec<CpuInfo> {
         return Vec::new();
     };
     cpus.into_iter()
-        .take(crate::affinity::MAX_CPUS)
+        .take(vq_sys::affinity::MAX_CPUS)
         .map(|cpu| {
             let b = format!("/sys/devices/system/cpu/cpu{cpu}");
             CpuInfo {

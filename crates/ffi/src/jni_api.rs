@@ -36,9 +36,28 @@ use crate::session::{
 };
 use vq_rx::multi::ObservationMeta;
 
-impl From<jni::errors::Error> for FfiError {
-    fn from(e: jni::errors::Error) -> FfiError {
-        FfiError::Jni(e.to_string())
+/// Erreur des fermetures JNI (étape MIG-7a) : une [`FfiError`] du runtime, ou une erreur de
+/// `jni` convertie en `FfiError::Jni` (même texte qu'avant). `EnvUnowned::with_env` exige
+/// `From<jni::errors::Error>` du type d'erreur de la fermeture ; depuis que `FfiError` vit dans
+/// `vorqalux-rx` (qui ne dépend pas de `jni`), la règle des implémentations orphelines interdit
+/// de l'écrire pour `FfiError` ici : cette enveloppe locale la porte. Mêmes exceptions, mêmes
+/// messages et mêmes codes que lorsque les fermetures rendaient `FfiError`.
+pub struct JniError(FfiError);
+
+/// Erreur de `jni` vue comme une erreur du runtime (conversion d'avant MIG-7a, inchangée).
+fn jni_error(e: jni::errors::Error) -> FfiError {
+    FfiError::Jni(e.to_string())
+}
+
+impl From<jni::errors::Error> for JniError {
+    fn from(e: jni::errors::Error) -> JniError {
+        JniError(jni_error(e))
+    }
+}
+
+impl From<FfiError> for JniError {
+    fn from(e: FfiError) -> JniError {
+        JniError(e)
     }
 }
 
@@ -57,13 +76,13 @@ fn throw(env: &mut Env<'_>, kind: JavaException, msg: &str) {
     let _ = env.throw_new(class, JNIString::new(msg));
 }
 
-impl<T: Default> ErrorPolicy<T, FfiError> for ThrowJava {
+impl<T: Default> ErrorPolicy<T, JniError> for ThrowJava {
     type Captures<'unowned_env_local: 'native_method, 'native_method> = ();
 
     fn on_error<'unowned_env_local: 'native_method, 'native_method>(
         env: &mut Env<'unowned_env_local>,
         _cap: &mut (),
-        err: FfiError,
+        JniError(err): JniError,
     ) -> jni::errors::Result<T> {
         if !env.exception_check() {
             throw(env, err.java_exception(), &err.to_string());
@@ -93,13 +112,13 @@ impl<T: Default> ErrorPolicy<T, FfiError> for ThrowJava {
 /// [`codes`]). Une exception JNI éventuellement pendante est effacée.
 pub struct ReturnCode;
 
-impl ErrorPolicy<jint, FfiError> for ReturnCode {
+impl ErrorPolicy<jint, JniError> for ReturnCode {
     type Captures<'unowned_env_local: 'native_method, 'native_method> = ();
 
     fn on_error<'unowned_env_local: 'native_method, 'native_method>(
         env: &mut Env<'unowned_env_local>,
         _cap: &mut (),
-        err: FfiError,
+        JniError(err): JniError,
     ) -> jni::errors::Result<jint> {
         if env.exception_check() {
             env.exception_clear();
@@ -130,7 +149,7 @@ fn arg_string(env: &Env<'_>, s: &JString<'_>, name: &str) -> Result<String, FfiE
     if s.is_null() {
         return Err(FfiError::InvalidArgument(format!("{name} est null")));
     }
-    Ok(s.try_to_string(env)?)
+    s.try_to_string(env).map_err(jni_error)
 }
 
 fn arg_u32(v: jint, name: &str) -> Result<u32, FfiError> {
@@ -161,7 +180,7 @@ fn direct_plane<'b>(env: &Env<'_>, y_plane: &'b JByteBuffer<'_>) -> Result<&'b [
     let addr = env
         .get_direct_buffer_address(y_plane)
         .map_err(|_| FfiError::InvalidArgument("yPlane n'est pas un ByteBuffer direct".into()))?;
-    let capacity = env.get_direct_buffer_capacity(y_plane)?;
+    let capacity = env.get_direct_buffer_capacity(y_plane).map_err(jni_error)?;
     if addr.is_null() {
         return Err(FfiError::InvalidArgument("adresse du tampon nulle".into()));
     }
@@ -186,7 +205,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeVersion<
     mut env: EnvUnowned<'l>,
     _class: JClass<'l>,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, FfiError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         Ok(JString::from_str(env, session::version_json())?)
     })
     .resolve::<ThrowJava>()
@@ -199,7 +218,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeCreate<'
     store_dir: JString<'l>,
     config_json: JString<'l>,
 ) -> jlong {
-    env.with_env(|env| -> Result<jlong, FfiError> {
+    env.with_env(|env| -> Result<jlong, JniError> {
         let store = PathBuf::from(arg_string(env, &store_dir, "storeDir")?);
         let config = if config_json.is_null() {
             String::new()
@@ -218,7 +237,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeDestroy<
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> {
+    env.with_env(|_env| -> Result<(), JniError> {
         registry::destroy(handle);
         Ok(())
     })
@@ -245,10 +264,10 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeProcessF
     frame_duration_ns: jlong,
     readout_skew_ns: jlong,
 ) -> jint {
-    env.with_env(|env| -> Result<jint, FfiError> {
+    env.with_env(|env| -> Result<jint, JniError> {
         let session = registry::get(handle)?;
         if y_plane.is_null() {
-            return Err(FfiError::InvalidArgument("yPlane est null".into()));
+            return Err(FfiError::InvalidArgument("yPlane est null".into()).into());
         }
         let input = FrameInput {
             width: arg_u32(width, "width")?,
@@ -269,12 +288,10 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeProcessF
         })?;
         let capacity = env.get_direct_buffer_capacity(&y_plane)?;
         if addr.is_null() {
-            return Err(FfiError::InvalidArgument("adresse du tampon nulle".into()));
+            return Err(FfiError::InvalidArgument("adresse du tampon nulle".into()).into());
         }
         if capacity > isize::MAX as usize {
-            return Err(FfiError::InvalidArgument(
-                "capacité du tampon aberrante".into(),
-            ));
+            return Err(FfiError::InvalidArgument("capacité du tampon aberrante".into()).into());
         }
         // SAFETY : `addr` est l'adresse de base d'un ByteBuffer direct vivant de `capacity`
         // octets (GetDirectBufferAddress/GetDirectBufferCapacity). La référence locale
@@ -297,7 +314,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeSnapshot
     _class: JClass<'l>,
     handle: jlong,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, FfiError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         let json = registry::get(handle)?.snapshot_json()?;
         Ok(JString::from_str(env, json)?)
     })
@@ -311,9 +328,9 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeConfirm<
     handle: jlong,
     manifest_id_hex: JString<'l>,
 ) {
-    env.with_env(|env| -> Result<(), FfiError> {
+    env.with_env(|env| -> Result<(), JniError> {
         let id = arg_string(env, &manifest_id_hex, "manifestIdHex")?;
-        registry::get(handle)?.confirm(&id)
+        Ok(registry::get(handle)?.confirm(&id)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -325,9 +342,9 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeReject<'
     handle: jlong,
     manifest_id_hex: JString<'l>,
 ) {
-    env.with_env(|env| -> Result<(), FfiError> {
+    env.with_env(|env| -> Result<(), JniError> {
         let id = arg_string(env, &manifest_id_hex, "manifestIdHex")?;
-        registry::get(handle)?.reject(&id)
+        Ok(registry::get(handle)?.reject(&id)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -339,9 +356,9 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeResumeSe
     handle: jlong,
     manifest_id_hex: JString<'l>,
 ) {
-    env.with_env(|env| -> Result<(), FfiError> {
+    env.with_env(|env| -> Result<(), JniError> {
         let id = arg_string(env, &manifest_id_hex, "manifestIdHex")?;
-        registry::get(handle)?.resume_session(&id)
+        Ok(registry::get(handle)?.resume_session(&id)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -352,7 +369,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativePause<'l
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> { registry::get(handle)?.pause() })
+    env.with_env(|_env| -> Result<(), JniError> { Ok(registry::get(handle)?.pause()?) })
         .resolve::<ThrowJava>()
 }
 
@@ -362,7 +379,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeResume<'
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> { registry::get(handle)?.resume() })
+    env.with_env(|_env| -> Result<(), JniError> { Ok(registry::get(handle)?.resume()?) })
         .resolve::<ThrowJava>()
 }
 
@@ -372,7 +389,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFlush<'l
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> { registry::get(handle)?.flush() })
+    env.with_env(|_env| -> Result<(), JniError> { Ok(registry::get(handle)?.flush()?) })
         .resolve::<ThrowJava>()
 }
 
@@ -382,7 +399,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFinalize
     _class: JClass<'l>,
     handle: jlong,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, FfiError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         let json = registry::get(handle)?.finalize_json()?;
         Ok(JString::from_str(env, json)?)
     })
@@ -396,8 +413,8 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeSetTherm
     handle: jlong,
     status: jint,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> {
-        registry::get(handle)?.set_thermal_status(status)
+    env.with_env(|_env| -> Result<(), JniError> {
+        Ok(registry::get(handle)?.set_thermal_status(status)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -411,9 +428,9 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeStartTra
     handle: jlong,
     path: JString<'l>,
 ) {
-    env.with_env(|env| -> Result<(), FfiError> {
+    env.with_env(|env| -> Result<(), JniError> {
         let p = PathBuf::from(arg_string(env, &path, "path")?);
-        registry::get(handle)?.start_trace(&p)
+        Ok(registry::get(handle)?.start_trace(&p)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -424,7 +441,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeStopTrac
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> { registry::get(handle)?.stop_trace() })
+    env.with_env(|_env| -> Result<(), JniError> { Ok(registry::get(handle)?.stop_trace()?) })
         .resolve::<ThrowJava>()
 }
 
@@ -440,13 +457,13 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeStartFra
     max_frames: jint,
     max_bytes: jlong,
 ) {
-    env.with_env(|env| -> Result<(), FfiError> {
+    env.with_env(|env| -> Result<(), JniError> {
         let d = PathBuf::from(arg_string(env, &dir, "dir")?);
         let every_n = arg_u32(every_n, "everyN")?;
         let max_frames = arg_u32(max_frames, "maxFrames")?;
         let max_bytes = u64::try_from(max_bytes)
             .map_err(|_| FfiError::InvalidArgument(format!("maxBytes négatif : {max_bytes}")))?;
-        registry::get(handle)?.start_frame_dump(&d, every_n, max_frames, max_bytes)
+        Ok(registry::get(handle)?.start_frame_dump(&d, every_n, max_frames, max_bytes)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -457,7 +474,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeStopFram
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> { registry::get(handle)?.stop_frame_dump() })
+    env.with_env(|_env| -> Result<(), JniError> { Ok(registry::get(handle)?.stop_frame_dump()?) })
         .resolve::<ThrowJava>()
 }
 
@@ -469,7 +486,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeListSess
     _class: JClass<'l>,
     store_dir: JString<'l>,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, FfiError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         let store = PathBuf::from(arg_string(env, &store_dir, "storeDir")?);
         let json = session::list_sessions_json(&store)?;
         Ok(JString::from_str(env, json)?)
@@ -484,10 +501,10 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeDeleteSe
     store_dir: JString<'l>,
     manifest_id_hex: JString<'l>,
 ) -> jboolean {
-    env.with_env(|env| -> Result<jboolean, FfiError> {
+    env.with_env(|env| -> Result<jboolean, JniError> {
         let store = PathBuf::from(arg_string(env, &store_dir, "storeDir")?);
         let id = arg_string(env, &manifest_id_hex, "manifestIdHex")?;
-        delete_session(&store, id.trim())
+        Ok(delete_session(&store, id.trim())?)
     })
     .resolve::<ThrowJava>()
 }
@@ -505,7 +522,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastCrea
     store_dir: JString<'l>,
     config_json: JString<'l>,
 ) -> jlong {
-    env.with_env(|env| -> Result<jlong, FfiError> {
+    env.with_env(|env| -> Result<jlong, JniError> {
         let store = PathBuf::from(arg_string(env, &store_dir, "storeDir")?);
         let config = if config_json.is_null() {
             String::new()
@@ -524,7 +541,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastDest
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> {
+    env.with_env(|_env| -> Result<(), JniError> {
         registry::destroy_fast(handle);
         Ok(())
     })
@@ -546,10 +563,10 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastSubm
     frame_number: jlong,
     dropped_before: jint,
 ) -> jint {
-    env.with_env(|env| -> Result<jint, FfiError> {
+    env.with_env(|env| -> Result<jint, JniError> {
         let session = registry::get_fast(handle)?;
         if y_plane.is_null() {
-            return Err(FfiError::InvalidArgument("yPlane est null".into()));
+            return Err(FfiError::InvalidArgument("yPlane est null".into()).into());
         }
         let (width, height) = (arg_u32(width, "width")?, arg_u32(height, "height")?);
         let row_stride = arg_u32(row_stride, "rowStride")?;
@@ -560,12 +577,10 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastSubm
         })?;
         let capacity = env.get_direct_buffer_capacity(&y_plane)?;
         if addr.is_null() {
-            return Err(FfiError::InvalidArgument("adresse du tampon nulle".into()));
+            return Err(FfiError::InvalidArgument("adresse du tampon nulle".into()).into());
         }
         if capacity > isize::MAX as usize {
-            return Err(FfiError::InvalidArgument(
-                "capacité du tampon aberrante".into(),
-            ));
+            return Err(FfiError::InvalidArgument("capacité du tampon aberrante".into()).into());
         }
         // SAFETY : mêmes garanties que dans `nativeProcessFrame` : `addr` est l'adresse de base
         // d'un ByteBuffer direct vivant de `capacity` octets, gardé vivant par la référence
@@ -614,7 +629,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastSubm
     capture_number: jlong,
     generation: jint,
 ) -> jint {
-    env.with_env(|env| -> Result<jint, FfiError> {
+    env.with_env(|env| -> Result<jint, JniError> {
         let session = registry::get_fast(handle)?;
         let index = arg_u32(source_index, "sourceIndex")?;
         let plane = direct_plane(env, &y_plane)?;
@@ -651,14 +666,14 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastDecl
     source_index: jint,
     source_json: JString<'l>,
 ) {
-    env.with_env(|env| -> Result<(), FfiError> {
+    env.with_env(|env| -> Result<(), JniError> {
         let index = arg_u32(source_index, "sourceIndex")?;
         let json = if source_json.is_null() {
             String::new()
         } else {
             source_json.try_to_string(env)?
         };
-        registry::get_fast(handle)?.declare_source(index, &json)
+        Ok(registry::get_fast(handle)?.declare_source(index, &json)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -671,9 +686,9 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastStop
     handle: jlong,
     source_index: jint,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> {
+    env.with_env(|_env| -> Result<(), JniError> {
         let index = arg_u32(source_index, "sourceIndex")?;
-        registry::get_fast(handle)?.stop_source(index)
+        Ok(registry::get_fast(handle)?.stop_source(index)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -684,7 +699,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastSnap
     _class: JClass<'l>,
     handle: jlong,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, FfiError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         let json = registry::get_fast(handle)?.snapshot_json()?;
         Ok(JString::from_str(env, json)?)
     })
@@ -698,9 +713,9 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastConf
     handle: jlong,
     manifest_id_hex: JString<'l>,
 ) {
-    env.with_env(|env| -> Result<(), FfiError> {
+    env.with_env(|env| -> Result<(), JniError> {
         let id = arg_string(env, &manifest_id_hex, "manifestIdHex")?;
-        registry::get_fast(handle)?.confirm(&id)
+        Ok(registry::get_fast(handle)?.confirm(&id)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -711,7 +726,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastPaus
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> { registry::get_fast(handle)?.pause() })
+    env.with_env(|_env| -> Result<(), JniError> { Ok(registry::get_fast(handle)?.pause()?) })
         .resolve::<ThrowJava>()
 }
 
@@ -721,7 +736,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastResu
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> { registry::get_fast(handle)?.resume() })
+    env.with_env(|_env| -> Result<(), JniError> { Ok(registry::get_fast(handle)?.resume()?) })
         .resolve::<ThrowJava>()
 }
 
@@ -731,7 +746,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastFina
     _class: JClass<'l>,
     handle: jlong,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, FfiError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         let json = registry::get_fast(handle)?.finalize_json()?;
         Ok(JString::from_str(env, json)?)
     })
@@ -745,9 +760,9 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastSetD
     handle: jlong,
     device_json: JString<'l>,
 ) {
-    env.with_env(|env| -> Result<(), FfiError> {
+    env.with_env(|env| -> Result<(), JniError> {
         let json = arg_string(env, &device_json, "deviceJson")?;
-        registry::get_fast(handle)?.set_device_state(&json)
+        Ok(registry::get_fast(handle)?.set_device_state(&json)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -759,9 +774,9 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastStar
     handle: jlong,
     path: JString<'l>,
 ) {
-    env.with_env(|env| -> Result<(), FfiError> {
+    env.with_env(|env| -> Result<(), JniError> {
         let p = PathBuf::from(arg_string(env, &path, "path")?);
-        registry::get_fast(handle)?.start_trace(&p)
+        Ok(registry::get_fast(handle)?.start_trace(&p)?)
     })
     .resolve::<ThrowJava>()
 }
@@ -772,6 +787,32 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastStop
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), FfiError> { registry::get_fast(handle)?.stop_trace() })
+    env.with_env(|_env| -> Result<(), JniError> { Ok(registry::get_fast(handle)?.stop_trace()?) })
         .resolve::<ThrowJava>()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// MIG-7a : l'enveloppe `JniError` ne change ni le texte, ni la classe d'exception, ni le code
+    /// de retour d'une erreur `jni` (convertie comme avant en `FfiError::Jni(e.to_string())`) ou
+    /// d'une `FfiError` ordinaire (gardée telle quelle).
+    #[test]
+    fn jni_error_garde_texte_classe_et_code() {
+        let JniError(vu) = JniError::from(jni::errors::Error::WrongObjectType);
+        assert_eq!(vu.to_string(), "[JNI] Invalid object type");
+        assert_eq!(vu.java_exception(), JavaException::Runtime);
+        assert!(matches!(vu, FfiError::Jni(ref m) if m == "Invalid object type"));
+        let JniError(vu) = JniError::from(FfiError::InvalidArgument("rotation 7".into()));
+        assert_eq!(vu.to_string(), "[INVALID_ARGUMENT] rotation 7");
+        assert_eq!(vu.java_exception(), JavaException::IllegalArgument);
+        let JniError(vu) = JniError::from(FfiError::InvalidHandle);
+        assert_eq!(
+            vu.to_string(),
+            FfiError::InvalidHandle.to_string(),
+            "texte d'une FfiError inchangé"
+        );
+        assert!(matches!(vu, FfiError::InvalidHandle));
+    }
 }

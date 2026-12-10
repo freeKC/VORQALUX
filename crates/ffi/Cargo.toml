@@ -5,7 +5,7 @@ version = "0.2.1"
 edition.workspace = true
 rust-version.workspace = true
 publish = false
-description = "Pont JNI Android du récepteur VORQALUX (démodulateur vq-phy + récepteur vq-rx) ; cœur testable sur PC dans le module `session`"
+description = "Pont JNI Android du récepteur VORQALUX : liaison JNI et table des poignées au-dessus du runtime de réception de vorqalux-rx (réexporté sous `vq_ffi::session`, testable sur PC)"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -13,32 +13,34 @@ crate-type = ["cdylib", "rlib"]
 # Versions externes épinglées exactement. Licences vérifiées dans les sources téléchargées du
 # registre (fichiers Cargo.toml et LICENSE-*) :
 #   jni 0.22.4, jni-macros 0.22.4, jni-sys 0.4.1, jni-sys-macros 0.4.1 : MIT OR Apache-2.0 ;
-#   serde 1.0.229, serde_json 1.0.154, thiserror 2.0.21, rayon 1.12.0, sha2 0.11.0 :
-#   MIT OR Apache-2.0 ; tempfile 3.27.0 (tests) : MIT OR Apache-2.0 ; libc 0.2.191 (MIT OR
-#   Apache-2.0) n'est plus une dépendance directe depuis MIG-6 bis : elle vient par vq-sys.
+#   serde_json 1.0.154, sha2 0.11.0 (tests et exemples depuis MIG-7a) : MIT OR Apache-2.0 ;
+#   tempfile 3.27.0 (tests) : MIT OR Apache-2.0 ; libc 0.2.191 (MIT OR Apache-2.0) n'est plus une
+#   dépendance directe depuis MIG-6 bis : elle vient par vq-sys. serde, thiserror et rayon,
+#   employés par le runtime, viennent par vorqalux-rx depuis MIG-7a.
 # Dépendances transitives de jni (cargo tree) : cfg-if, combine, log, simd_cesu8,
 # windows-link (Windows seulement), walkdir (build) : MIT et/ou Apache-2.0 (voir le rapport
 # docs/reports/M3_ffi_arm.md). Aucune ne fait d'accès réseau.
 [dependencies]
-vq-wire = { path = "../wire" }
-vq-content = { path = "../content" }
-vq-phy = { path = "../phy" }
+# Runtime de réception (MIG-7a : ancien module `session`, désormais `vorqalux_rx::runtime`,
+# réexporté sous `vq_ffi::session` ; constantes ABI_VERSION et ABI_MINOR réexportées à la racine).
+vorqalux-rx = { path = "../vorqalux-rx" }
+# Type de métadonnées d'observation pris par la liaison JNI des sources multiples (jni_api.rs).
 vq-rx = { path = "../rx" }
-# Profil rapide FF1 (lot L8) : pipeline temps réel Ff1Realtime, états décodés (crate interne).
-vq-fast = { path = "../fast" }
 # Crate système (MIG-6 bis) : épinglage des fils et cœur courant (sched_setaffinity,
 # sched_getcpu : module `affinity`, Android et Linux) et temps CPU du processus
-# (clock_gettime(CLOCK_PROCESS_CPUTIME_ID)) pour les traces JSONL ; réexportés sous
-# `vq_ffi::affinity` et `vq_ffi::sysprobe`.
+# (clock_gettime(CLOCK_PROCESS_CPUTIME_ID)) ; réexportés sous `vq_ffi::affinity` et
+# `vq_ffi::sysprobe` (le runtime les appelle directement depuis MIG-7a).
 vq-sys = { path = "../vq-sys" }
 jni = { version = "=0.22.4", default-features = false }
-serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
-thiserror = "=2.0.21"
-rayon = "=1.12.0"
-sha2 = "=0.11.0"
 
 [dev-dependencies]
+# Employées par les tests et les exemples (dépendances normales avant MIG-7a, quand le runtime
+# vivait ici) : mêmes chemins, mêmes versions.
+vq-wire = { path = "../wire" }
+vq-phy = { path = "../phy" }
+vq-fast = { path = "../fast" }
+serde_json = "=1.0.154"
+sha2 = "=0.11.0"
 vq-sched = { path = "../sched" }
 vq-sim = { path = "../sim" }
 tempfile = "=3.27.0"

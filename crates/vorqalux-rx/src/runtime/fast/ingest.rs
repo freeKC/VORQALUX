@@ -41,9 +41,9 @@ use super::snapshot::{
 };
 use super::stats::{LatencyHist, RateSample, RateWindow, WINDOW_MS};
 use super::{Shared, SourceSlot, SubmitSide};
-use crate::session::error::FfiError;
-use crate::session::trace::{thermal_name, GIT_COMMIT};
-use crate::session::util::{hex, lock};
+use crate::runtime::error::FfiError;
+use crate::runtime::trace::{thermal_name, GIT_COMMIT};
+use crate::runtime::util::{hex, lock};
 
 /// Période des lignes `progress` de la trace (ms).
 const TRACE_PERIOD_MS: u64 = 1_000;
@@ -896,7 +896,7 @@ impl IngestCore {
         self.fusion.receiver().session_dir().and_then(|d| {
             d.file_name()
                 .and_then(|n| n.to_str())
-                .and_then(crate::session::util::parse_hex32)
+                .and_then(crate::runtime::util::parse_hex32)
         })
     }
 
@@ -1295,7 +1295,7 @@ impl IngestCore {
         };
         // Processeur, processus, appareil.
         let cpu = CpuSection {
-            probe: cfg.cpu_probe && crate::affinity::supported(),
+            probe: cfg.cpu_probe && vq_sys::affinity::supported(),
             frames_by_core: self
                 .frames_by_core
                 .iter()
@@ -1350,7 +1350,7 @@ impl IngestCore {
             },
         };
         FastSnapshot {
-            abi: crate::ABI_VERSION,
+            abi: crate::runtime::ABI_VERSION,
             profile: "FF1".into(),
             state: display_state(&p, &self.foreign),
             paused: self.paused || self.pause_requested,

@@ -368,8 +368,8 @@ impl RxCore {
         r.verified_chunks = Some(p.chunks.verified);
         r.rs_failures = Some(tele.lanes.iter().map(|l| l.rs_crc_failures()).sum());
         r.dropped_frames = Some(tele.frames_busy + tele.frames_backlog_dropped);
-        r.rss_bytes = crate::sysprobe::rss_bytes();
-        r.cpu_time_ns = crate::sysprobe::process_cpu_time_ns();
+        r.rss_bytes = vq_sys::sysprobe::rss_bytes();
+        r.cpu_time_ns = vq_sys::sysprobe::process_cpu_time_ns();
         r.disk_temp_bytes = Some(p.temp_disk_bytes);
         r.thermal_status = self
             .thermal_status

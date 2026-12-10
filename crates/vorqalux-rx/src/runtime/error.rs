@@ -122,7 +122,8 @@ impl From<RxError> for FfiError {
 }
 
 /// Texte d'une charge de panique (`&str` ou `String`), sans jamais paniquer.
-pub(crate) fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
+#[doc(hidden)]
+pub fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
     if let Some(s) = payload.downcast_ref::<&'static str>() {
         (*s).to_owned()
     } else if let Some(s) = payload.downcast_ref::<String>() {

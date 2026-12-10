@@ -101,8 +101,8 @@ RACINES = (
      "motif": "moteur logique de réception (couche 2), futur cœur de vorqalux-rx (§ 3)"},
     {"regle": "DEP-2", "role": "réception", "dossier": "crates/ffi", "si_nom": None,
      "sortie": None,
-     "motif": "porte aujourd'hui le runtime de réception (crates/ffi/src/session/**), "
-              "futur runtime de vorqalux-rx à MIG-7 (§ 4)"},
+     "motif": "liaison JNI au-dessus du runtime de réception, descendu dans vorqalux-rx à "
+              "MIG-7a (crates/vorqalux-rx/src/runtime/**, § 4)"},
 )
 NOTE_SORTIE = {
     "apps/desktop": "sortie du périmètre de DEP-1, pas une levée : après le renommage du paquet "
@@ -133,11 +133,11 @@ ADMIS_DEP2 = {
         "vq-rx → vq-fast reste jusqu'à MIG-7 (sortie de Ff1Ingest vers vorqalux-rx)",
     ("crates/rx", "vq-phy"): "admis par DEP-2 : atteint seulement par vq-fast (vq-fast → vq-phy) ; "
         "aucun import vq_phy dans crates/rx/src",
-    ("crates/ffi", "vq-fast"): "admis par DEP-2 : runtime de réception FF1 de vq-ffi, "
-        "Ff1Realtime importé par crates/ffi/src/session/fast/mod.rs l. 55, StateDecoded par "
-        "crates/ffi/src/session/fast/ingest.rs l. 23",
-    ("crates/ffi", "vq-phy"): "admis par DEP-2 : réception P0 de vq-ffi, Demodulator importé par "
-        "crates/ffi/src/session/mod.rs l. 47",
+    ("crates/ffi", "vq-fast"): "admis par DEP-2 : runtime de réception FF1 (dans vorqalux-rx "
+        "depuis MIG-7a), Ff1Realtime importé par crates/vorqalux-rx/src/runtime/fast/mod.rs l. 74, "
+        "StateDecoded par crates/vorqalux-rx/src/runtime/fast/ingest.rs l. 30",
+    ("crates/ffi", "vq-phy"): "admis par DEP-2 : réception P0 du runtime (dans vorqalux-rx depuis "
+        "MIG-7a), Demodulator importé par crates/vorqalux-rx/src/runtime/mod.rs l. 47",
     "vq-fast": "admis par DEP-2 : réception FF1",
     "vq-phy": "admis par DEP-2 : réception P0",
 }

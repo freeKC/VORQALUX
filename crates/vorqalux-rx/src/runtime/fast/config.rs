@@ -56,8 +56,8 @@ use vq_rx::ff1::ff1_limits;
 use vq_rx::multi::{CollectorLimits, SourceInfo};
 use vq_rx::Limits;
 
-use crate::session::error::FfiError;
-use crate::session::util::parse_hex32;
+use crate::runtime::error::FfiError;
+use crate::runtime::util::parse_hex32;
 
 /// Fenêtre W maximale du carrousel rapide (`vq_sched::MAX_FAST_WINDOW`, égalité vérifiée par
 /// un test) : limites de `vq-rx` du profil rapide, comme `vorqalux fast-decode`.
@@ -246,7 +246,7 @@ impl FastConfig {
                 if l.is_empty() || l.len() > 64 {
                     return Err(bad(format!("{n} : 1 à 64 cœurs")));
                 }
-                if let Some(c) = l.iter().find(|&&c| c >= crate::affinity::MAX_CPUS) {
+                if let Some(c) = l.iter().find(|&&c| c >= vq_sys::affinity::MAX_CPUS) {
                     return Err(bad(format!("{n} : cœur {c} hors du masque")));
                 }
             }

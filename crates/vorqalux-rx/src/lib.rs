@@ -2,10 +2,12 @@
 //!
 //! **Prototype de recherche. API 0.x instable.** Cette crate est l'étape MIG-1a du plan de
 //! migration (`docs/product/SDK_ARCHITECTURE.md` § 17) : elle **réexporte** le moteur de
-//! réception existant, par une liste blanche explicite, sans aucun code propre. Aucun format,
-//! aucun identifiant, aucun algorithme ni aucun comportement de décodage n'est changé : appeler
-//! un élément par la façade revient exactement à l'appeler dans sa crate d'origine (mêmes types,
-//! pas d'enveloppe).
+//! réception existant, par une liste blanche explicite, sans code propre pour cette liste. Aucun
+//! format, aucun identifiant, aucun algorithme ni aucun comportement de décodage n'est changé :
+//! appeler un élément par la façade revient exactement à l'appeler dans sa crate d'origine (mêmes
+//! types, pas d'enveloppe). Depuis l'étape MIG-7a, elle porte en outre, hors liste blanche, le
+//! runtime de réception EXPÉRIMENTAL et INSTABLE de l'application Android ([`runtime`], ancien
+//! module `session` de `vq-ffi`, déplacé sans changement de comportement).
 //!
 //! Transfert écran vers caméra, sans canal de retour : le récepteur ne renvoie jamais rien à
 //! l'émetteur ; aucun accès réseau.
@@ -34,10 +36,12 @@
 //! | [`ff1`] | ingestion FF1 vers le récepteur, récepteur FF1 hors ligne, bandeau, format, filtre des types FF1-H (EXPÉRIMENTAL) | `vq-rx::ff1`, `vq-fast` |
 //! | [`ff1::realtime`] | pipeline FF1 temps réel à fils | `vq-fast::ff1::realtime` |
 //! | [`multi`] | réception multi-sources EXPÉRIMENTALE et INSTABLE : contrat d'entrée générique (source, description, métadonnées d'observation), collecteur commun de fragments au-dessus de l'ingestion FF1, statistiques par source et croisées | `vq-rx::multi` |
+//! | [`runtime`] (hors liste blanche) | runtime de réception EXPÉRIMENTAL et INSTABLE : sessions P0 et FF1 à fils, consentement, instantanés et traces JSON, magasin persistant ; interface interne de l'application Android | code propre depuis MIG-7a (ancien `vq_ffi::session`) |
 //!
 //! Critère de la liste : ce qu'un intégrateur de réception emploie aujourd'hui dans le dépôt
 //! (récepteur de la CLI `apps/cli` : `rxdrive`, `decode`, `fastdecode`, `fastrealtime` ;
-//! runtime de réception de `crates/ffi/src/session` ; bancs `crates/fast/devbench`), et les
+//! runtime de réception [`runtime`], ancien `crates/ffi/src/session` ; bancs
+//! `crates/fast/devbench`), et les
 //! types nécessaires pour nommer leurs résultats. Des types de configuration et de diagnostic
 //! restent atteignables par les champs et les méthodes sans être nommables par la façade
 //! (réglages de détection et d'échantillonnage P0, homographie, options du front FF1, en-tête de
@@ -52,17 +56,20 @@
 //! ne passent pas par cette façade.
 //!
 //! **Caché** (`#[doc(hidden)]`, module `interne`) : instrumentation employée par la CLI de
-//! recherche et le runtime de `vq-ffi` (entonnoir de débits, compteurs physiques, types de
-//! champs du compte rendu FF1), manifeste V1 brut (persistance du runtime de `vq-ffi`). Aucune
-//! promesse : ces chemins peuvent disparaître sans préavis.
+//! recherche et le runtime de réception (entonnoir de débits, compteurs physiques, types de
+//! champs du compte rendu FF1), manifeste V1 brut (persistance du runtime). Aucune promesse :
+//! ces chemins peuvent disparaître sans préavis.
 //!
 //! ## Ce que la façade ne fait pas encore
 //!
 //! - Aucune des API proposées par `docs/product/PUBLIC_API_DESIGN.md` § 6 (`RxConfig`,
 //!   `FrameView`, `submit_frame`, événements, `Storage`, `CameraAdvice`, codes d'erreur
 //!   numériques stables) n'existe : seule l'API interne actuelle est réexportée.
-//! - Pas de runtime de réception unifié : il vit encore dans `vq-ffi` (`crates/ffi/src/session`)
-//!   et descendra ici à MIG-7 ; la façade ne dépend pas de `vq-ffi`.
+//! - Runtime de réception : descendu ici à MIG-7a ([`runtime`]) tel qu'il était dans `vq-ffi`
+//!   (API interne de la FFI, noms et codes compris), sans les API du § 6 ci-dessus ; `vq-ffi`
+//!   dépend de la façade, jamais l'inverse. La CLI ne l'appelle pas encore et garde ses copies
+//!   de l'ingestion FF1 et de la fenêtre de paquets (MIG-7c) ; l'ingestion FF1 (`Ff1Ingest`) vit
+//!   encore dans `vq-rx` (MIG-7b).
 //! - Pas de features Cargo (`experimental`, `fs`, `threads`…) : P0 et FF1 sont toujours
 //!   compilés, les codes expérimentaux se refusent à l'exécution (`Ff1CodeSet`).
 //! - Système de fichiers obligatoire ([`Receiver::open`] prend un dossier), fils dans
@@ -157,10 +164,11 @@ pub mod ff1 {
     //! de [`Ff1ReceiverConfig`]).
     //!
     //! Dimensionnement : les récepteurs existants (CLI `fast-decode`, `fast-realtime`, runtime
-    //! de `vq-ffi`) ouvrent le récepteur logique avec `ff1_limits(128)`. 128 est la fenêtre W
+    //! de réception) ouvrent le récepteur logique avec `ff1_limits(128)`. 128 est la fenêtre W
     //! maximale de l'émetteur (`MAX_FAST_WINDOW` de `vq-sched`), que la façade ne réexporte pas
-    //! (règle DEP-2) ; `vq-ffi` en garde une copie vérifiée par un test (`FAST_WINDOW`). Une
-    //! constante de réception viendra avec le runtime (MIG-7).
+    //! (règle DEP-2) ; le runtime en garde une copie vérifiée par un test de `vq-ffi`
+    //! (`runtime::fast::config::FAST_WINDOW`, hors liste blanche). Une constante de réception
+    //! de la liste blanche reste à décider.
 
     pub use vq_fast::ff1::{
         BannerError, DecodedBlock, Ff1CodeSet, Ff1Format, Ff1Header, Ff1Receiver,
@@ -196,7 +204,20 @@ pub mod multi {
     };
 }
 
-/// Éléments employés par les outils de recherche et le runtime de `vq-ffi`, hors liste
+/// Runtime de réception (EXPÉRIMENTAL, INSTABLE : interface interne de l'application Android,
+/// pas une API publiée) : sessions P0 ([`runtime::NativeSession`]) et FF1
+/// ([`runtime::fast::FastSession`]) avec leurs fils, files bornées, consentement, instantanés et
+/// traces JSON, entonnoir de débits, magasin persistant. C'est l'ancien module `session` de
+/// `vq-ffi`, descendu ici à l'étape MIG-7a (`docs/product/SDK_ARCHITECTURE.md` § 17) par simple
+/// déplacement, sans changement de comportement ; `vq-ffi` le réexporte sous son ancien chemin
+/// `vq_ffi::session` (mêmes types) et n'en garde que la liaison JNI et la table des poignées. Les
+/// noms (`FfiError`, `JavaException`, codes de l'ABI JNI `ABI_VERSION` et `ABI_MINOR`) sont ceux
+/// de la FFI ; ce module n'est pas couvert par la liste blanche et tout peut y changer sans
+/// préavis (API de runtime prévue : `docs/product/PUBLIC_API_DESIGN.md` § 6).
+#[allow(missing_docs)]
+pub mod runtime;
+
+/// Éléments employés par les outils de recherche et le runtime de réception, hors liste
 /// blanche : aucune promesse de stabilité, chemins susceptibles de disparaître sans préavis.
 #[doc(hidden)]
 pub mod interne {

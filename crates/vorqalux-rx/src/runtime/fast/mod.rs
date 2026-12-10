@@ -85,10 +85,10 @@ use self::pinning::ThreadPin;
 use self::snapshot::{FramesInfo, PipelineReading};
 use self::stats::LatencyHist;
 use self::sysinfo::{CpuInfo, ProcStatus};
-use crate::session::error::{panic_message, FfiError};
-use crate::session::frame::{codes, MAX_DIMENSION};
-use crate::session::store::StoreLease;
-use crate::session::util::{lock, parse_hex32};
+use crate::runtime::error::{panic_message, FfiError};
+use crate::runtime::frame::{codes, MAX_DIMENSION};
+use crate::runtime::store::StoreLease;
+use crate::runtime::util::{lock, parse_hex32};
 
 /// Codes propres à `nativeFastSubmitFrame` (les autres sont ceux de [`codes`]).
 pub mod fast_codes {
@@ -229,7 +229,7 @@ struct IoReading {
 impl IoReading {
     fn read(topo: &[CpuInfo]) -> IoReading {
         IoReading {
-            cpu_ns: crate::sysprobe::process_cpu_time_ns(),
+            cpu_ns: vq_sys::sysprobe::process_cpu_time_ns(),
             proc: sysinfo::proc_status(),
             cur_khz: sysinfo::cur_freqs_khz(topo),
         }
@@ -793,7 +793,7 @@ impl FastSession {
             lease: Mutex::new(Some(lease)),
             pins: Mutex::new(Vec::new()),
             topology: sysinfo::topology(),
-            cpu_base_ns: crate::sysprobe::process_cpu_time_ns(),
+            cpu_base_ns: vq_sys::sysprobe::process_cpu_time_ns(),
             cfg,
         });
         let slot0 = SourceSlot::new(
@@ -1385,7 +1385,7 @@ impl FastSession {
             let _ = core.trace_line("finish", Some(&reason), now, s, false);
             let snapshot = core.snapshot(now, s, true);
             Ok(FastFinal {
-                abi: crate::ABI_VERSION,
+                abi: crate::runtime::ABI_VERSION,
                 status,
                 reason,
                 final_file: core.final_file(),
@@ -1447,7 +1447,7 @@ fn start_pipeline(
     rt_cfg.ldpc_threads = shape.ldpc_threads;
     rt_cfg.input_queue = shape.input_queue;
     if cfg.cpu_probe {
-        rt_cfg.cpu_probe = Some(crate::affinity::current_cpu);
+        rt_cfg.cpu_probe = Some(vq_sys::affinity::current_cpu);
     }
     let threads = shape.threads();
     let (rt, pins) = if pin && cfg.pins_requested() {

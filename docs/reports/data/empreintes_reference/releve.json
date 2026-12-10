@@ -2,10 +2,10 @@
  "contexte": {
   "arbre": [],
   "binaires": {
-   "ff1-labreplay.exe": "7b2b5919e8ca51cb741ddd8bd0b838d614eff566138d30754a8690e4821a599c",
-   "vorqalux-tx.exe": "88a4df503653bb90075d3304a07ba7cfda1f5db8050fe5229ed7ed7b407f0c07",
-   "vorqalux.exe": "0becaeab5ee5dae3b3b23e6bc875660592fe2ba6341fceace8ea11009bab6553",
-   "vq_ffi_fast_replay.exe": "4511382bdf00384e5c592cc5c824dff0b01a3cece30f0598cf42134b83536fb2"
+   "ff1-labreplay.exe": "63a8f1232eda63ada0cc35ee55e11b40a9ac2c98325b724fc8c58ec34b205891",
+   "vorqalux-tx.exe": "dbceb2d72615c9343540d69e98eb092b4785d6d655501aaa28deda70066d95b1",
+   "vorqalux.exe": "d27580b5e358dc5f88970830ff285a41c1760d3bf59d71ecd2402adf94e520aa",
+   "vq_ffi_fast_replay.exe": "a9df94985200500f8d65a7de77eb03d414baa1a5033bbbaa1fb8496c8fd28447"
   },
   "binaires_reconstruits": true,
   "construction": "cargo build --release --locked --offline -j 4 -p vorqalux -p vorqalux-desktop ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay",
@@ -20,8 +20,8 @@
    "formats",
    "outils"
   ],
-  "revision": "86bad4b12182564e6f3de8be77d12dd3af7860c8",
-  "script_sha256": "b46af42ef99baca6172e0986edc5969f41dd98adeeab4d112e0f2833496f11d2",
+  "revision": "2aaa80ffede135fc62b63273c8e665fa934ee875",
+  "script_sha256": "80f6bab2a8bbb5e9777cb6d73c298bf0d9969f822d480a40eb57cefaa60581bc",
   "variables": {
    "VORQALUX_BASH": false,
    "VORQALUX_FR3": true,
@@ -34,8 +34,8 @@
    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
   }
  },
- "empreinte_globale": "5607a0afac1d04508c7cc339b2bd00d9fe2acb9bfe3de4d3f38440da5b860d76",
- "empreinte_invariante": "fce4495e73db18e84f58447c78b4df136e27d18435046ef5e7b8402696082615",
+ "empreinte_globale": "a8aa5160856033287acc7074f606db236442f31e731bcc8b9bb2db23466dee21",
+ "empreinte_invariante": "88320022ac818a4cb2d8241dfd0c1a3178e379621d61c968c8c176f988e12de4",
  "entrees": [
   {
    "champs_retires": [
@@ -119,7 +119,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1287,
      "role": "sortie",
      "sha256": "f14f87616dd8d3792dea0ed6b28897d7fda37bfb1a719408dfcc19c21a53a746"
@@ -129,7 +129,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-A-t6",
    "partie": "emission",
-   "sha256": "b6138e6dd9c62c192877a8fea0ec8bad7eb00005bc9713a3aabc970f5de28874",
+   "sha256": "cd3ffc608cbc3f66d3a00168928584b1701052ab10f5ae0a146f25d1183ba7b5",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "7e01298aa98cd4518523f3cadd9d0f586e76e3e8337cdd9fa6dfc49782f54aa0",
@@ -228,7 +228,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1287,
      "role": "sortie",
      "sha256": "b54e0a85a36ffe04cff1eea27fde31bed3fcc792aa2ff88999cc269fd698fbde"
@@ -238,7 +238,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-A-t8",
    "partie": "emission",
-   "sha256": "3a35455e751b6e13b5d5692f52eb465d801c3063815f89e25fcb45acea30206e",
+   "sha256": "9cfc43274381ff12a6f1e80085b40ec91fc8228e6eeea1e4993c4cfd8ad1446d",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "7e01298aa98cd4518523f3cadd9d0f586e76e3e8337cdd9fa6dfc49782f54aa0",
@@ -337,7 +337,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1387,
      "role": "sortie",
      "sha256": "e3cf700b3cb3c0083d680d7555e516fb9bd03a733adba7a36a9e6caafad88b1f"
@@ -347,7 +347,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-C-t6",
    "partie": "emission",
-   "sha256": "7cd2de98cfc4f8e38330da4e782a66d121c520bc09402542b5d6dc29247b5152",
+   "sha256": "07c23992f3f796055c710d4306da537a5c1779683e274eb308bc508d8ec02309",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "8694b9fa420299cdde0e9fc8010b1b65328b6f70e8465abdb3e0490cde98431f",
@@ -446,7 +446,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1387,
      "role": "sortie",
      "sha256": "60fc0f9b81d25a66051f2f15a3445ced067341858ec5e8662763f7d0ffa52a68"
@@ -456,7 +456,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-C-t8",
    "partie": "emission",
-   "sha256": "1560d2f2e0fbc66f173f3a61d0c7e077057262310390360731567576fdf83c74",
+   "sha256": "e903ce5c0052ca1e3f915bbcc65366145390e22bf686611c9da73f84ae348cf8",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "8694b9fa420299cdde0e9fc8010b1b65328b6f70e8465abdb3e0490cde98431f",
@@ -555,7 +555,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1130,
      "role": "sortie",
      "sha256": "3f6f8e903e7adbb44db178a9455ef7c8f8bfe95e1c21fabdb358d1287814bcf6"
@@ -565,7 +565,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c0-t8",
    "partie": "emission",
-   "sha256": "6b5b45360a384bc4554023f14f1eebbf9e1f4d7eba36b4f4db64f3ad8192d4a0",
+   "sha256": "7f935ed2d5e3c5335ad72c87260bfc5caa0e82ac22b758020856948de37764f8",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "43d5f9339ff6204da76b0ecf20687ee7438e010cf25491bbc63e4375361d0c1e",
@@ -664,17 +664,17 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
-     "octets": 1458,
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "octets": 1461,
      "role": "sortie",
-     "sha256": "77a29ae7c83f2c00f9b31b471d0c3df3024014c28f04a553c88d57fddc2514d5"
+     "sha256": "829b423c2341384ead69c9896119d6b1d753286fa83f7f3b7995c3a55f6efd22"
     }
    ],
    "invariant": true,
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c1-t8-verify",
    "partie": "emission",
-   "sha256": "b182e564610cd1f35049e27dc7c74f76e959b27727445ff12b09f47ec637b8f6",
+   "sha256": "ce0bf702cd46348400fe50d3542c03374e882361e82d298260a9f1673e5663bb",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "c2fc7ce1d06322ce92cfe350e10e4fc7ada5d1794eb09940337be9c44f88092b",
@@ -773,7 +773,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1130,
      "role": "sortie",
      "sha256": "00429c43c0ed22b35f89f01d1f121a74c62e32bda519e5b28863f7901cad12ed"
@@ -783,7 +783,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c2-t6",
    "partie": "emission",
-   "sha256": "8b91b675c744a72595ffc6574b4e6b5fddeba6fa631bcae80482596a31a94412",
+   "sha256": "7326ee75a479ce98b72f64943b0eae63bb474f434045717da657f5d3c7b71165",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "b97bec3167344a5d53db8032702d3bdbee16baa11a9da4299f899493cfd96284",
@@ -882,7 +882,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1130,
      "role": "sortie",
      "sha256": "2aad3ab716b18e6bde657d19773ee7dbc2dbad5e4c68dee979330c4aa9d32811"
@@ -892,7 +892,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c3-t6",
    "partie": "emission",
-   "sha256": "6775a086a420dee6bbd3902d84aff1bb66b9259241acf96636c97362356d774a",
+   "sha256": "4e8603319802855576f97da7f7c83f7c30808f07cc558553294c12f1a412b3f5",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "de602ab76f8bde249fe89fd180f59e5b3d52a4a2262a3874391c128b40169102",
@@ -991,7 +991,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1117,
      "role": "sortie",
      "sha256": "a2e4ac12b82cea0b3a128ec7e7a9deacca34371f4d2e1885d544736961d47559"
@@ -1001,7 +1001,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c3-t8-passe-unique",
    "partie": "emission",
-   "sha256": "d75169ce40c93aa39f7cc760c5b8827e443173370b8e6dc22c5406cdf947b617",
+   "sha256": "2d8985e5f20f58476714a9bed5834cdae273e14dd775ef2932097c1854857f78",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "76ec04cf72f698b48e6ec7c08647c2d5a6d2399a65fc990b78ceaaa23edd6588",
@@ -1100,7 +1100,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1145,
      "role": "sortie",
      "sha256": "556bd1f2ed10e066c06e166cca82b2179828bab9f898992e95ea8460793ef132"
@@ -1110,7 +1110,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c4-t6-experimental",
    "partie": "emission",
-   "sha256": "1db1351e812b2bc14e144a12e28eb4bb6a3561e28dab5573cac984be12223443",
+   "sha256": "3c9a60b57087043884fd2c387ef6542504d037dd729bfe04130014254fa235d0",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "3ad544d3177f812eb2c0b503813c8b4ca25bf16299a2ad50badf7faad6a44c21",
@@ -1209,7 +1209,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1144,
      "role": "sortie",
      "sha256": "169436cbe4c4619076202666918850c0b4611a42cf56457e9c011c273658304e"
@@ -1219,7 +1219,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c5-t8-experimental",
    "partie": "emission",
-   "sha256": "cf9c8be046e386f2d65e4858c9fc780c5adb6da428b8ab7ba599d1b1ce16b7f0",
+   "sha256": "d5824fa8be4a10e9bac0602fa95501a7c2d1f1c95461b3c9721c52fca0a440ff",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "cc1b3c74dda05e4dc11ad46c47fe41667c198b7ca9ac9e7af158ec1dd8dab9fa",
@@ -1318,7 +1318,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1144,
      "role": "sortie",
      "sha256": "5be6c2bc0d6fcfbd0f015a8bd3c18982189baaf89df9056b5384a70ea1e5b5c5"
@@ -1328,7 +1328,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c6-t6-experimental",
    "partie": "emission",
-   "sha256": "5015f70844d066692b328d9158533acd0a0ccc5aed662995e07ce0bf834eec1c",
+   "sha256": "86757d7a7726d447519d4548070cbb714524ce7445adb2d40a0aea987c5da42e",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "919a32bcd56e9eda5ffc0096badfd147efb5f84f49f31fb73a3b71907fefcf8c",
@@ -1427,7 +1427,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1130,
      "role": "sortie",
      "sha256": "9a1aefd4832dbb2436e7298df9f726cbeed2860269d81ec800174f20fd5e8856"
@@ -1437,7 +1437,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-cell3",
    "partie": "emission",
-   "sha256": "515ed13f1adcdcf987b52b70fcc73604b0043bd7cd4f96d82baec2a33601b0a9",
+   "sha256": "a528324c3ed24350be6b461f3280f52fb440a1531bbaa0567b8b482dd4ca9ebd",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "9f44891c6d461030f0f77ccab10d51f62d5e8a7f6fde45b2b4193fbc951b85e2",
@@ -1536,7 +1536,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1130,
      "role": "sortie",
      "sha256": "2f580a849a690c732561cdd50a0dea0d266676f6c23a2b53923e5ac04d09db85"
@@ -1546,7 +1546,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-rho-fenetres",
    "partie": "emission",
-   "sha256": "2e1c5d7f2d27bb818dc9f230b8618a016c3f024f82207d1630ee8041db59f66d",
+   "sha256": "d1e1b59101b84a2bcf577a9102399ea838554c2ff0bd7f88f3fb4e98ef7dc595",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "6a388229c53f3be2c94a0a70df660493c7d47cf77d804a401dca99994cba3abb",
@@ -1645,7 +1645,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1133,
      "role": "sortie",
      "sha256": "0891fb8b02bd9fe9b39d37c59c1c0843a144fe5c3bbf6221b47d62ad73bfaae2"
@@ -1655,7 +1655,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/pleine-c3-t6",
    "partie": "emission",
-   "sha256": "4b8fab707b5ce712be2f2bd0d43a840c78c1c686a25e51e667884c2a8cd59c94",
+   "sha256": "ab9750d56dac1cbbfa330fb88e3784209b613e38ac129371f9b5e7a372260d49",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "64705fd15477e22f8b9d6b0dbff5be41e95e8b919c895166d513a56cf32c78be",
@@ -1754,7 +1754,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1131,
      "role": "sortie",
      "sha256": "62281ff3547a0054ea1b722c7c5ffc66ee31eedfaf60c6651904c64ba4b7d16a"
@@ -1764,7 +1764,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/pleine-cell12",
    "partie": "emission",
-   "sha256": "0dde1ebc216269c3c00adf2dcda976c72ec8d8d6d3ad10e7e67025a933482ab1",
+   "sha256": "1b560e7f98ce212b3e73fac4340b2e111c8a2ce53eafa020212b5f33e8bb02f7",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "de0a3f5000e8329cfae1fb355a4c54c65a2fb2b7c2c0be589c6be290555e7750",
@@ -1863,7 +1863,7 @@
     },
     {
      "nom": "console.txt",
-     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
+     "normalisation": "texte, fins de ligne LF ; lignes retirées : ms \\(machine chargée\\) ; ^\\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \\1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \\1, <octets> o,",
      "octets": 1335,
      "role": "sortie",
      "sha256": "3b969b40dd57363161e60cf7d6defe80e58082ab9c5c3b06c28114ef91dc4554"
@@ -1873,7 +1873,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/pleine-prog-c3-c6-c12",
    "partie": "emission",
-   "sha256": "0f2fca278402e1bc82397298fd9c0dbe034ba8167641c1c24392fd581f0aea96",
+   "sha256": "061b282fb7648e2a06252a7f608ea05a33bbebc5b6871edbd6d048318d000793",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "f0b2bf6541f7df9772ee4eef4de3488385e8196185c95fda338dc26c124d2766",
@@ -2597,7 +2597,7 @@
     },
     {
      "nom": "snapshot_frame_dump.json",
-     "normalisation": "structure seule : chemins des clés triés, valeurs retirées",
+     "normalisation": "structure seule : chemins des clés triés, valeurs retirées ; clés non descendues (nulles ou objets selon le temps réel écoulé) : funnel_rates.instant, funnel_rates.average",
      "octets": 7542,
      "role": "sortie",
      "sha256": "99bab3d48d6a93036754f6c9cb8293ec11cb17336f2d3fd30148a555de61e740"
@@ -2607,7 +2607,7 @@
    "nature": "TEST",
    "nom": "formats/test/vq-ffi/diagnostics_e2e",
    "partie": "formats",
-   "sha256": "212ff8ec221dabb884f43cc82411a51870fa846be07002df0e65db9b70b0657b",
+   "sha256": "8f06235052c6c03930e96a54cc598c76f489f7732a6b2ff0cf835473736ac6bb",
    "statut": "OK",
    "valeurs": {
     "resultat": [
@@ -3435,30 +3435,30 @@
     {
      "nom": "cargo_tree_normal.txt",
      "normalisation": "aucune",
-     "octets": 16585,
+     "octets": 16676,
      "role": "sortie",
-     "sha256": "adef5251237cc82bb33e83c5759e5d00628d309686239c19c316de92b1d8e5d3"
+     "sha256": "32268a0d465c367ec6e918f7222b22c33c26619580c6f1252844e24103c77d24"
     },
     {
      "nom": "check_deps_cargo_tree.txt",
      "normalisation": "aucune",
-     "octets": 21535,
+     "octets": 20737,
      "role": "sortie",
-     "sha256": "17c0962e91ef10be6b51c29d0f34feb1082533401f7e7b6ca95ebd357803e1cf"
+     "sha256": "c08b99a582021d54d0a81c1c5fb5b7f87be8de73350fb0f88a52e9e02edf4ad9"
     },
     {
      "nom": "check_deps_cargo_tree.json",
      "normalisation": "aucune",
-     "octets": 85082,
+     "octets": 81937,
      "role": "sortie",
-     "sha256": "b8720d42e75e339372616825d3565478fba0ff3ca078a02eecb4dc266f1eca5c"
+     "sha256": "2603859bd4c3327927c67839e243e41945f5f2aa5fece6dabc79de05f96b4710"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/cargo-tree",
    "partie": "outils",
-   "sha256": "0e91d25669b372d750010b4e525c775bda6fb3ce896a04b631b8b05610ccc4ce",
+   "sha256": "3229a79118d8278b947608e95ea5771ca8f82540e6f9ffb91ec955bc499f6bfd",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3472,16 +3472,16 @@
     {
      "nom": "check_deps.json",
      "normalisation": "aucune",
-     "octets": 84682,
+     "octets": 81537,
      "role": "sortie",
-     "sha256": "6bb29726c56d76ebb5a4a94a11f012b92b571797216b1a75c7fd24f58c9acc9a"
+     "sha256": "264514a1e7cf82742ebce229e134fa1d9a93760ab05072f912361d8b34679aad"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/json",
    "partie": "outils",
-   "sha256": "72a8ca7f77433ba4ae9e0974cb83e967519170b782fb2e5457698212bb567030",
+   "sha256": "ca10bef7ee86298dd3c562dcb3a62cbc39066a61f97dfb2e67b40ec294dbfa2e",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3495,16 +3495,16 @@
     {
      "nom": "check_deps.txt",
      "normalisation": "aucune",
-     "octets": 21354,
+     "octets": 20556,
      "role": "sortie",
-     "sha256": "db1506da132a3cd9a08b6e5f482c5286b62e77059254d5b078ec222244719dc2"
+     "sha256": "225a56c61fbbdad2bc4da2fab75de7d99636feefc1fa11fe2cf77a23f6b9bfea"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/texte",
    "partie": "outils",
-   "sha256": "738e39783e17b31b828cf884ddfee8e319a872ee4935770eb0f80e80d9477694",
+   "sha256": "0f1a10a932207a9a9a4709b3414d5c8b8e0aa73d2396b89980642d3fe87e39ed",
    "statut": "OK",
    "valeurs": {}
   },

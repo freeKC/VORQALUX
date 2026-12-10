@@ -10,9 +10,11 @@ rust-version.workspace = true
 # Noms publics non décidés (SDK_ARCHITECTURE.md § 20, A1 ; DEC-26) et dépendances internes non
 # publiées : aucune publication.
 publish = false
-description = "Façade de réception VORQALUX (MIG-1a) : réexporte par liste blanche le récepteur logique et les récepteurs expérimentaux P0 et FF1 existants, sans code propre"
+description = "Façade de réception VORQALUX (MIG-1a) : réexporte par liste blanche le récepteur logique et les récepteurs expérimentaux P0 et FF1 existants ; porte depuis MIG-7a le runtime de réception EXPÉRIMENTAL (module `runtime`, ancien `vq_ffi::session`)"
 
-# Étape MIG-1a de SDK_ARCHITECTURE.md § 17 : réexports seulement, aucune dépendance externe.
+# Étape MIG-1a de SDK_ARCHITECTURE.md § 17 : réexports. Étape MIG-7a : le runtime de réception
+# (ancien crates/ffi/src/session, module `runtime`) apporte ses dépendances externes, épinglées à
+# l'identique de crates/ffi/Cargo.toml (aucune version nouvelle dans Cargo.lock).
 # Règle DEP-2 (§ 5) : ni vq-sched ni runtime d'émission dans les dépendances normales. vq-ff1
 # (rendu FF1, sorti de vq-fast à MIG-4) et vq-p0 (modulateur P0, sorti de vq-phy à MIG-5) sont
 # des crates de format admises par DEP-2 ; ils sont déjà tirés par vq-rx et vq-phy, la façade
@@ -30,12 +32,27 @@ vq-fast = { path = "../fast" }
 vq-wire = { path = "../wire" }
 # Assainissement du nom reçu (sanitize_name).
 vq-content = { path = "../content" }
+# Runtime (MIG-7a) : épinglage des fils et cœur courant (`affinity`), temps CPU et mémoire du
+# processus (`sysprobe`) ; seule crate de couche 3 ou inférieure avec du code non sûr (DEP-7).
+vq-sys = { path = "../vq-sys" }
+# Runtime (MIG-7a) : configuration et instantanés JSON, erreurs, pool de démodulation P0,
+# SHA-256 final. Licences : serde 1.0.229, serde_json 1.0.154, thiserror 2.0.21, rayon 1.12.0,
+# sha2 0.11.0 : MIT OR Apache-2.0 (vérifiées pour vq-ffi, crates/ffi/Cargo.toml).
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+thiserror = "=2.0.21"
+rayon = "=1.12.0"
+sha2 = "=0.11.0"
 
 # DEP-5 : les dépendances de développement peuvent croiser. Les tests d'intégration fabriquent
 # leur flux avec l'émetteur logique existant (vq-sched) ; la réception passe par la façade seule.
 [dev-dependencies]
 vq-sched = { path = "../sched" }
 tempfile = "=3.27.0"
+# MIG-7a : un test interne du runtime (`runtime::fast`, délai d'ingestion) fabrique sa capture
+# avec la caméra synthétique de la CLI (`fast-synth`), comme lorsqu'il vivait dans vq-ffi ; crate
+# interne du workspace, qui ne dépend pas de vorqalux-rx (aucun cycle).
+vorqalux = { path = "../../apps/cli" }
 
 [lints]
 workspace = true

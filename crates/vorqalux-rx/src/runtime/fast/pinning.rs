@@ -1,5 +1,5 @@
-//! Épinglage des fils du pipeline FF1 par étage (code sûr ; masque dans [`crate::affinity`], les
-//! deux appels système dans `crate::jni_api`).
+//! Épinglage des fils du pipeline FF1 par étage (code sûr ; masque dans [`vq_sys::affinity`], les
+//! deux appels système dans le module privé `raw` de `vq-sys`).
 //!
 //! Le crochet `RealtimeConfig::on_thread_start` de `vq-fast` est un simple `fn(&str)` (aucun
 //! état capturé) : le plan est posé dans un état global le temps du démarrage du pipeline. Pour
@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 
 use super::config::{FastConfig, PinMode};
-use crate::session::util::lock;
+use crate::runtime::util::lock;
 
 /// Cœurs par étage.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
@@ -98,14 +98,14 @@ pub fn hook(name: &str) {
     let error = if cpus.is_empty() {
         None
     } else {
-        crate::affinity::pin_current_thread(&cpus).err()
+        vq_sys::affinity::pin_current_thread(&cpus).err()
     };
     std::thread::yield_now();
     let r = ThreadPin {
         name: name.to_string(),
         cpus,
         error,
-        observed_cpu: crate::affinity::current_cpu(),
+        observed_cpu: vq_sys::affinity::current_cpu(),
     };
     lock(&HOOK).results.push(r);
     HOOK_CV.notify_all();
@@ -194,7 +194,7 @@ mod tests {
         assert_eq!(pins.len(), 3);
         for p in &pins {
             assert_eq!(p.cpus, vec![0]);
-            assert_eq!(p.error.is_none(), crate::affinity::supported(), "{p:?}");
+            assert_eq!(p.error.is_none(), vq_sys::affinity::supported(), "{p:?}");
         }
         // Plan retiré : un crochet tardif n'épingle plus rien.
         assert!(lock(&HOOK).plan.is_none());

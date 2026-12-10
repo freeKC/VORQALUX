@@ -402,7 +402,7 @@ pub(crate) fn build(i: &Inputs<'_>, since_create_ms: u64, backlog_batches: u64) 
         .map(|m| format!("récepteur hors d'usage après une panique : {m}"))
         .or_else(|| p.error.clone());
     Snapshot {
-        abi: crate::ABI_VERSION,
+        abi: crate::runtime::ABI_VERSION,
         state: display_state(i),
         rx_state: state_name(p.state),
         paused: i.paused,
@@ -506,8 +506,8 @@ pub(crate) fn build(i: &Inputs<'_>, since_create_ms: u64, backlog_batches: u64) 
             safe_name: f.safe_name.clone(),
         }),
         process: ProcessView {
-            rss_bytes: crate::sysprobe::rss_bytes(),
-            cpu_time_ns: crate::sysprobe::process_cpu_time_ns(),
+            rss_bytes: vq_sys::sysprobe::rss_bytes(),
+            cpu_time_ns: vq_sys::sysprobe::process_cpu_time_ns(),
             thermal_status: core.thermal_status.and_then(super::trace::thermal_name),
             trace_active: core.trace.is_some(),
         },

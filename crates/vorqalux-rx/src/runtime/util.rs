@@ -7,7 +7,8 @@ use vq_phy::Lane;
 /// Verrouille sans propager l'empoisonnement : une panique rattrapée ailleurs ne doit pas
 /// rendre la session inutilisable ; les états fragiles sont protégés par leurs propres
 /// indicateurs (démodulateur réinitialisé, récepteur marqué en erreur fatale).
-pub(crate) fn lock<T: ?Sized>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+#[doc(hidden)]
+pub fn lock<T: ?Sized>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 

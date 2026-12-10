@@ -576,6 +576,22 @@ fn parse_id(s: &str) -> Result<[u8; 32], FfiError> {
     })
 }
 
+/// Version de l'interface native (JSON + signatures JNI). Incrémentée à toute modification
+/// incompatible ; Kotlin la compare à sa propre constante au chargement. 2 : profil rapide FF1
+/// (fonctions `nativeFast…`, lot L8).
+pub const ABI_VERSION: u32 = 2;
+
+/// Version mineure de l'interface (règle de `docs/product/PUBLIC_API_DESIGN.md` § 16 : nouvelles
+/// fonctions et nouveaux champs JSON = mineure ; retrait ou changement de sens = majeure). Kotlin
+/// exige `abi == ABI_VERSION` et `abi_minor ≥` son minimum. 1 : sources multiples EXPÉRIMENTALES
+/// de la session rapide (`nativeFastSubmitFrameSource`, `nativeFastDeclareSource`,
+/// `nativeFastStopSource`, champs `sources` et `fusion` de l'instantané). 2 : veille des sources
+/// sans bandeau (code de soumission 1 `SKIPPED_STANDBY` ; entrée après `standby_after_frames`
+/// images TRAITÉES sans bandeau, exemption `standby_exempt`), mesures par source (temps visé,
+/// gels mesurés au front, retards, types, coût des réveils), jamais vus séparés (absence de
+/// bandeau, veille, entre deux états vus).
+pub const ABI_MINOR: u32 = 2;
+
 /// Version et ABI (contrat de `nativeVersion`).
 #[derive(Debug, Clone, Serialize)]
 pub struct VersionInfo {
@@ -596,10 +612,13 @@ pub struct VersionInfo {
 
 pub fn version() -> VersionInfo {
     VersionInfo {
-        abi: crate::ABI_VERSION,
-        abi_minor: crate::ABI_MINOR,
-        crate_name: env!("CARGO_PKG_NAME"),
-        version: env!("CARGO_PKG_VERSION"),
+        abi: crate::runtime::ABI_VERSION,
+        abi_minor: crate::runtime::ABI_MINOR,
+        // Le runtime porte encore l'identité du paquet de liaison (vq-ffi), figée ici depuis MIG-7a
+        // (égalité avec le Cargo.toml de vq-ffi vérifiée par crates/ffi/tests/runtime_reexport.rs) ;
+        // à régler avec l'ABI 3 (MIG-10).
+        crate_name: "vq-ffi",
+        version: "0.2.1",
         git_commit: trace::GIT_COMMIT,
         target_arch: std::env::consts::ARCH,
         target_os: std::env::consts::OS,
@@ -616,7 +635,7 @@ pub fn version() -> VersionInfo {
 
 pub fn version_json() -> String {
     serde_json::to_string(&version())
-        .unwrap_or_else(|_| format!("{{\"abi\":{}}}", crate::ABI_VERSION))
+        .unwrap_or_else(|_| format!("{{\"abi\":{}}}", crate::runtime::ABI_VERSION))
 }
 
 /// Liste JSON des sessions persistées du magasin (contrat de `nativeListSessionsJson`).
@@ -628,7 +647,7 @@ pub fn list_sessions_json(store: &Path) -> Result<String, FfiError> {
         sessions: Vec<SessionSummary>,
     }
     let listing = Listing {
-        abi: crate::ABI_VERSION,
+        abi: crate::runtime::ABI_VERSION,
         store_open: store::is_open(store),
         sessions: list_sessions(store)?,
     };

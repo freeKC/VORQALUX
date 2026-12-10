@@ -408,3 +408,29 @@ arbre de MIG-6 bis) rend pour ses deux instantanés les empreintes du relevé ar
 invariante relevée. Comme la règle déclarée entre dans l'empreinte de l'entrée, l'empreinte
 invariante globale change avec l'outil corrigé : le relevé archivé (révision `86bad4b`) est à
 régénérer sur un arbre propre ; d'ici là, la comparaison fichier par fichier reste valable.
+
+## Relevé après MIG-7a et nouvelle référence archivée (2026-12-10)
+
+Deux relevés sur arbre propre encadrent MIG-7a (descente du runtime de réception de `vq-ffi` dans
+`vorqalux-rx`) : celui de la révision `12da64d` (après MIG-6 bis, gardé hors dépôt) et celui de la
+révision `2aaa80f` (après MIG-7a, 1 836 s, 76 entrées, 75 OK et 1 NOT RUN). Leur comparaison
+(`comparaison_mig7a.txt`, invariants seuls) liste 17 écarts, dont aucun ne vient du code (CALCUL,
+comparaison champ par champ des deux relevés) :
+
+- 16 entrées `emission/ff1/*` : tous les fichiers ont les mêmes empreintes ; seul change le texte
+  de la règle de normalisation de `console.txt`, enregistré dans l'entrée, parce que l'outil a
+  gagné entre les deux relevés la substitution de la durée réelle de `--verify` ;
+- `emission/ff1/petit-c1-t8-verify`, `console.txt` : une seule ligne diffère, « ; 0,2 s » dans
+  l'ancien relevé contre « ; <durée> » dans le nouveau (cette même substitution).
+
+Toutes les entrées de réception et de formats sont identiques, y compris les tests de `vq-ffi`
+(`diagnostics_e2e`, `fast_e2e`, `fast_lifecycle`, `fast_refusals`, `funnel_e2e`, `session_e2e`) et
+le rejeu croisé `reception/ff1/ffi-fast-replay-croise`, qui passent désormais par le runtime
+déplacé. Les entrées évolutives `outils/check_deps/*` changent, comme attendu (arêtes de `vq-ffi`
+et de `vorqalux-rx`).
+
+**Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `2aaa80f`**,
+arbre propre, produit par l'outil corrigé (tables `FEUILLES_SCHEMA` et `TEXTE_DUREES`) : empreinte
+invariante `88320022ac818a4cb2d8241dfd0c1a3178e379621d61c968c8c176f988e12de4`, empreinte globale
+`a8aa5160856033287acc7074f606db236442f31e731bcc8b9bb2db23466dee21`. Les empreintes invariantes
+citées plus haut (`fce4495e…2615`) valent pour l'outil d'avant ces deux corrections.

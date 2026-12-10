@@ -7,12 +7,12 @@ Bibliothèque `libvq_ffi.so` (cdylib) chargée par l'application Android
 |---|---|
 | Contrat JNI (Kotlin, KDoc complète) | `kotlin/NativeCore.kt` → à copier dans `com/vorqalux/receiver/core/` |
 | Bibliothèques livrées (release, API 26, pages 16 Kio, sans infos de débogage) | `jniLibs/arm64-v8a/libvq_ffi.so`, `jniLibs/x86_64/libvq_ffi.so` → `app/src/main/jniLibs/` |
-| Cœur en Rust pur (sans JNI ni `unsafe`) | `src/session/` |
+| Cœur en Rust pur (sans JNI ni `unsafe`) : runtime de réception EXPÉRIMENTAL, descendu dans la façade `vorqalux-rx` à l'étape MIG-7a et réexporté sous son ancien chemin `vq_ffi::session` (constantes `vq_ffi::ABI_VERSION` et `vq_ffi::ABI_MINOR` aussi) | `crates/vorqalux-rx/src/runtime/` |
 | Couche JNI (seul `unsafe` de `vq-ffi`) | `src/jni_api.rs` |
 | Table des handles (identifiants opaques, jamais des pointeurs) | `src/registry.rs` |
 | Banc JNI réel (JVM du PC ou ART du téléphone) | `jvm/com/vorqalux/receiver/core/{NativeCore,JniHarness}.java` |
 | Banc du cœur sur dossier PNG | `examples/vq_ffi_bench.rs` |
-| Session rapide FF1 (lot L8, ABI 2) : pipeline temps réel + transport vq-rx | `src/session/fast/` ; JNI `nativeFast…` dans `src/jni_api.rs` |
+| Session rapide FF1 (lot L8, ABI 2) : pipeline temps réel + transport vq-rx | `crates/vorqalux-rx/src/runtime/fast/` ; JNI `nativeFast…` dans `src/jni_api.rs` |
 | Épinglage des fils et cœur courant (`sched_setaffinity`, `sched_getcpu`), mesures du processus (`clock_gettime`, `/proc/self/status`) | crate système `crates/vq-sys` (MIG-6 bis : `src/affinity.rs` en code sûr, les deux appels de l'épinglage dans `src/raw.rs`, `src/sysprobe.rs`), réexportée sous `vq_ffi::affinity` et `vq_ffi::sysprobe` (épinglage : Android et Linux 64 bits) |
 | Rejeu d'un jeu `vqlab-capture-1` dans la session rapide | `examples/vq_ffi_fast_replay.rs` |
 | Banc JNI réel de la session rapide (JVM du PC ou ART) | `jvm/com/vorqalux/receiver/core/FastJniHarness.java` |
@@ -24,6 +24,7 @@ Bibliothèque `libvq_ffi.so` (cdylib) chargée par l'application Android
 source tools/env.sh
 tools/build-android-libs.sh          # .so arm64-v8a + x86_64, vérifie symboles, alignement, réseau
 cargo test -p vq-ffi                 # tests sur PC (images vq-phy + vq-sim)
+cargo test -p vorqalux-rx            # tests internes du runtime (module runtime, depuis MIG-7a)
 ```
 
 Banc JNI sur la JVM du PC (DLL Windows) :
@@ -87,9 +88,9 @@ complet ; à faire hors du fil principal.
   est un événement propre à ce projet (absent de BENCHMARK.md) ; ses compteurs de progression
   valent `null` (pas de double compte), mais une agrégation doit filtrer sur `event` ;
 * chaque ligne de trace porte `exposure_ns`, `iso` et `frame_duration_ns` de la dernière image ;
-* enregistreur d'images (`src/session/framedump.rs`), rapatriement par
+* enregistreur d'images (`crates/vorqalux-rx/src/runtime/framedump.rs`), rapatriement par
   `tools/pull-frames.sh <serie-adb> <dossier>`. Rapport : `docs/reports/M4_recepteur_exposition.md`.
-* entonnoir de débits (`src/session/funnel.rs`, contrat `docs/TRACE_FUNNEL.md`) : champ `funnel`
+* entonnoir de débits (`crates/vorqalux-rx/src/runtime/funnel.rs`, contrat `docs/TRACE_FUNNEL.md`) : champ `funnel`
   des lignes `progress` sans voie, `complete` et `fail`, champs `funnel` et `funnel_rates`
   (débits instantanés 5 s et moyens de la session active, du rattachement à la complétion) de
   l'instantané ; une ligne `complete` par session ; ligne de
