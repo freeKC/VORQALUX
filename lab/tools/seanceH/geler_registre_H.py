@@ -531,6 +531,12 @@ def main():
             if reg.get("statut") == "FIGÉ" and not calc["git"].get("arbre_propre"):
                 ecarts.append("registre FIGÉ mais arbre modifié sur les chemins suivis")
             # Le projet ne doit pas avoir changé depuis le gel (sinon le registre ne dit plus ce qui est fait).
+        # Référence au pré-gel inscrite au gel (--figer) : recalculée ici sur pregel_H.json, sinon tout registre FIGÉ
+        # serait refusé (« pre_gel : absent du recalcul ») ; un pré-gel absent ou changé reste un écart.
+        if "pre_gel" in reg and os.path.isfile(o.pregel):
+            pg = lire_json(o.pregel)
+            calc["pre_gel"] = {"sha256": sha256_fichier(o.pregel), "projet_sha256": pg.get("projet_sha256"),
+                               "commit_base": pg.get("commit_base"), "date": pg.get("date")}
         if reg.get("projet_sha256") != calc.get("projet_sha256"):
             ecarts.append("registre_H_projet.json modifié depuis le gel")
         ecarts += comparer(reg, calc)

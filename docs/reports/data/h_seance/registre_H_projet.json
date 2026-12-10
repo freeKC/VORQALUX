@@ -166,7 +166,8 @@
    "recommandation": "40",
    "plan_suppose": "40",
    "mecanique": true,
-   "choix": null
+   "choix": "40",
+   "decide_par": "règle écrite appliquée à la mise en route (2026-12-10)"
   },
   {
    "cle": "bloc_A",
@@ -178,7 +179,8 @@
    "recommandation": "principal",
    "plan_suppose": "principal",
    "mecanique": true,
-   "choix": null
+   "choix": "principal",
+   "decide_par": "règle écrite appliquée à la mise en route (2026-12-10)"
   }
  ],
  "variantes": {
