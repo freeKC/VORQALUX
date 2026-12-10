@@ -310,7 +310,7 @@ private fun CapturePanel(vm: AppViewModel, ui: UiState, snap: Snapshot?, modifie
                     KeyValue("Vérifié", "${Format.bytes(p.verifiedBytes)} / ${Format.bytes(p.fileSize)} (${Format.percent(p.fraction)})")
                 }
                 val c = snap.chunks
-                KeyValue("Chunks", "${c.verified} vérifiés / ${m.chunkCount} — ${c.partial} partiels, ${c.decoding} en décodage, ${c.quarantined} en quarantaine")
+                KeyValue("Chunks", "${c.verified} vérifiés / ${m.chunkCount}, ${c.partial} partiels, ${c.decoding} en décodage, ${c.quarantined} en quarantaine")
                 ChunkMap(snap.chunkMap)
             }
         }
@@ -324,7 +324,7 @@ private fun CapturePanel(vm: AppViewModel, ui: UiState, snap: Snapshot?, modifie
             KeyValue("Symboles nouveaux (5 s)", "${Format.number(t.newSymbolsPerS5s)} /s")
             KeyValue("Temps actif", Format.duration(snap.time.sessionActiveMs ?: snap.time.activeMs))
             val remaining = p?.let { it.fileSize - it.verifiedBytes }
-            KeyValue("Temps restant (estimation)", if (m == null) "—" else Format.eta(remaining, t.verifiedBytesPerSAvg))
+            KeyValue("Temps restant (estimation)", if (m == null) "-" else Format.eta(remaining, t.verifiedBytesPerSAvg))
             if ((t.resumedVerifiedBytes ?: 0) > 0) {
                 KeyValue("Repris du disque", Format.bytes(t.resumedVerifiedBytes))
             }
@@ -339,9 +339,9 @@ private fun CapturePanel(vm: AppViewModel, ui: UiState, snap: Snapshot?, modifie
         SectionCard("Écran émetteur et voies") {
             val sc = snap.screen
             KeyValue("Accroché", if (sc.locked) "oui" else "non", if (sc.locked) VqColors.Locked else VqColors.Warning)
-            KeyValue("Marqueurs d'angle", Advice.markerCount(sc.markersMask)?.let { "$it / 4" } ?: "—")
-            KeyValue("Résidu de reprojection", sc.residualRmsPx?.let { "${Format.number(it, 2)} px" } ?: "—")
-            KeyValue("Macro-cellule projetée", sc.macroCellPx?.let { "${Format.number(it, 1)} px capteur" } ?: "—")
+            KeyValue("Marqueurs d'angle", Advice.markerCount(sc.markersMask)?.let { "$it / 4" } ?: "-")
+            KeyValue("Résidu de reprojection", sc.residualRmsPx?.let { "${Format.number(it, 2)} px" } ?: "-")
+            KeyValue("Macro-cellule projetée", sc.macroCellPx?.let { "${Format.number(it, 1)} px capteur" } ?: "-")
             KeyValue("Contraste B", Format.number(snap.laneB?.contrast, 3))
             KeyValue("Voies actives", snap.activeLanes.joinToString(" ").ifEmpty { "aucune" })
             LaneTable(snap.lanes)
@@ -353,12 +353,12 @@ private fun CapturePanel(vm: AppViewModel, ui: UiState, snap: Snapshot?, modifie
             KeyValue("FPS capteur / traitement (5 s)", "${Format.number(f.fpsCaptureSensor5s)} / ${Format.number(f.fpsProcessing5s)} i/s")
             KeyValue("Démodulation (moy. 5 s / max)", "${Format.number(f.procMsAvg5s, 1)} / ${Format.number(f.procMsMax, 1)} ms")
             KeyValue("Pose réelle", Format.exposure(stats?.lastMeta?.exposureNs))
-            KeyValue("ISO réel", stats?.lastMeta?.iso?.toString() ?: "—")
+            KeyValue("ISO réel", stats?.lastMeta?.iso?.toString() ?: "-")
             stats?.cap?.let { c ->
                 if (c.phase != CapPhase.OFF) {
                     KeyValue(
                         "Plafond de pose",
-                        c.phase.label + (c.capNs?.let { " — ${Format.exposure(it)}" } ?: "") +
+                        c.phase.label + (c.capNs?.let { " : ${Format.exposure(it)}" } ?: "") +
                             (if (c.hold) " (figée, écran accroché)" else "") +
                             if (c.isoLimited) " (ISO en butée)" else "",
                         if (c.phase == CapPhase.UNSUPPORTED) VqColors.Warning else Color.Unspecified,
@@ -382,7 +382,7 @@ private fun CapturePanel(vm: AppViewModel, ui: UiState, snap: Snapshot?, modifie
                 KeyValue(
                     "Images caméra enregistrées",
                     "${d.written} / ${d.maxFrames}" + (if (d.droppedFull > 0) " (${d.droppedFull} sautées)" else "") +
-                        if (d.limitReached) " — plafond atteint" else "",
+                        if (d.limitReached) " (plafond atteint)" else "",
                     if (d.error != null) VqColors.Error else Color.Unspecified,
                 )
             }

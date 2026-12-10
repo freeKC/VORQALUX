@@ -70,7 +70,7 @@ data class CameraInfo(
             CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_FULL -> "FULL"
             CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_3 -> "LEVEL_3"
             CameraMetadata.INFO_SUPPORTED_HARDWARE_LEVEL_EXTERNAL -> "EXTERNAL"
-            null -> "—"
+            null -> "-"
             else -> "?$l"
         }
 
@@ -102,7 +102,7 @@ data class CameraInfo(
         fun timestampSourceName(t: Int?): String = when (t) {
             CameraMetadata.SENSOR_INFO_TIMESTAMP_SOURCE_UNKNOWN -> "UNKNOWN (horloge capteur non comparable)"
             CameraMetadata.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME -> "REALTIME (elapsedRealtimeNanos)"
-            null -> "—"
+            null -> "-"
             else -> "?$t"
         }
 

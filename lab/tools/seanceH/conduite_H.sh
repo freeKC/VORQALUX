@@ -19,6 +19,8 @@
 #   cadrer_H <étape> / cap_H <étape>  module contrôlé (« M = 20 » ou « M = 32 » du plan) ; cap_H exige le
 #                                 registre FIGÉ (phase comptée)
 #   place_H                       place libre du dossier de séance et variante permise (règle de place)
+#   nettoyer_H                    à l'accueil : mc_rx_phone.sh clean (identifiants d'essai fixes)
+#   analyse_A [courte|complete]   APRÈS le volet A : un seul appel de analyse_H_A.py sur TOUS les blocs volet_A-*
 #   decoder_B <étape…>            APRÈS la séance, aucune émission vivante : décodages du verdict, admission par
 #                                 type (ff1-run) et référence G, une prise à la fois
 #   etat_seance_H                 état des émissions, des prises, du volet A et de la place
@@ -262,7 +264,8 @@ comparaison_A() {
     0) dire "Bloc terminé. Vous pouvez baisser le téléphone." ;;
     *) dire "Bloc arrêté. Baissez le téléphone, attendez la suite." ;;
   esac
-  _h_dry || _g_py "$H_ANALYSE" --volet "$out" --registre "$VQ_REGISTRE" --json "$out/bilan_H_A.json" | tr -d '\r' > "$out/bilan_H_A.txt"
+  # Bilan d'INFORMATION : un seul appel sur TOUS les blocs de la séance (une famille, relecture K4).
+  _h_dry || _g_py "$H_ANALYSE" --volet $(_h_blocs_A) --registre "$VQ_REGISTRE" --json "$out/bilan_H_A.json" | tr -d '\r' > "$out/bilan_H_A.txt"
   case "$stop" in
     0) echo "comparaison_A $bloc : essais $depuis à $n faits, sorties $out (essais.tsv, bilan_H_A.txt : information ; analyse comptée après la séance) ; code 0" ;;
     23) echo "comparaison_A $bloc : ARRÊT avant l'essai $i : émission H-A absente ou différente (heure dans emission_absente.txt) ; essais faits gardés ; code 23" ;;
@@ -270,6 +273,34 @@ comparaison_A() {
     31) echo "comparaison_A $bloc : ARRÊT à l'essai $i : essai REFUSÉ ($cfg : exemption de veille ou configuration refusée) : défaut de préparation, rien n'est conclu ; code 31" ;;
   esac
   return "$stop"
+}
+
+# Tous les blocs du volet A de la séance (dossiers volet_A-* qui portent un essais.tsv) : l'analyse n'en accepte pas d'autre liste.
+_h_blocs_A() {
+  local d
+  for d in "$VQLAB_SESSION"/volet_A-*/; do [ -f "${d}essais.tsv" ] && printf '%s\n' "${d%/}"; done
+}
+
+analyse_A() {
+  _g_need analyse_A || return $?
+  local v=${1:-courte} rc=0
+  case "$v" in courte|complete) ;; *) echo "analyse_A [courte|complete] ; code 2"; return 2 ;; esac
+  _g_py "$H_ANALYSE" --volet $(_h_blocs_A) --registre "$VQ_REGISTRE" --variante "$v" --json "$VQLAB_SESSION/analyse_H_A.json" \
+    | tr -d '\r' | tee "$VQLAB_SESSION/analyse_H_A.txt" || rc=$?
+  echo "analyse_A $v : TOUS les blocs du volet A ($(_h_blocs_A | wc -l)), une seule famille ; sorties $VQLAB_SESSION/analyse_H_A.* ; code $rc"
+  return "$rc"
+}
+
+# Identifiants d'essai FIXES (H-MR-…, H-pri-…) : mc_rx_phone.sh refuse un identifiant déjà présent sur le téléphone ;
+# à l'accueil (et à toute reprise un autre jour), les sorties anciennes de l'application sont effacées, effacement vérifié.
+nettoyer_H() {
+  _g_need nettoyer_H || return $?
+  local dry=() rc=0
+  _h_dry && dry=(--dry-run --adb "$VQ_H_FAKE_ADB")
+  bash "$MC" clean --out "$VQLAB_SESSION/nettoyage-$(date +%H%M%S)" "${dry[@]}" 2>&1 | tr -d '\r' | masque | sed 's/^/   /'
+  rc=${PIPESTATUS[0]}
+  echo "nettoyer_H : sorties anciennes de l'application effacées du téléphone (mc_rx_phone.sh clean) ; code $rc"
+  return "$rc"
 }
 
 place_H() {

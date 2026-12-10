@@ -1,0 +1,2 @@
+Ingestion vq-rx (code 3, 30 Mio, 120 chunks, 387 états produits, 352 ingérés) : 40827 symboles/s, 115.7 états/s sur un fil ; par état p50    1.983  p95   16.940  max  987.543  (moy.    8.640, n = 352) ms ; finalisation 70.8 ms ; SHA-256 identique
+  besoin au rythme réel (CALCUL) : 5295 symboles/s à 15 états/s, 7060 à 20 ; préparation 99 ms, production des états 912 ms

@@ -1,0 +1,81 @@
+prise,seuil,reference,fichier,resultat
+GC-E1,ref,c_prise.sh sans,codes.csv,IDENTIQUE
+GC-E1,ref,c_prise.sh sans,etats.csv,identique hors durées
+GC-E1,ref,c_prise.sh sans,images.csv,identique hors durées
+GC-E1,ref,c_prise.sh sans,progression.csv,IDENTIQUE
+GC-E1,ref,c_prise.sh sans,summary.json,DIFFÉRENT
+GC-E1,ref,c_prise.sh sans,summary.txt,"DIFFÉRENT, lignes 23 25 26 27 28"
+GC-E1,ref,c_prise.sh sans,types.csv,IDENTIQUE
+GC-E1,ref,c_prise.sh sans,sha_fichier.txt,IDENTIQUE
+GC-E5p,ref,c_decode.sh sans,codes.csv,IDENTIQUE
+GC-E5p,ref,c_decode.sh sans,etats.csv,identique hors durées
+GC-E5p,ref,c_decode.sh sans,images.csv,identique hors durées
+GC-E5p,ref,c_decode.sh sans,progression.csv,IDENTIQUE
+GC-E5p,ref,c_decode.sh sans,summary.json,DIFFÉRENT
+GC-E5p,ref,c_decode.sh sans,summary.txt,"DIFFÉRENT, lignes 23 25 26 27 28"
+GC-E5p,ref,c_decode.sh sans,types.csv,IDENTIQUE
+GC-E5p,ref,c_decode.sh sans,sha_fichier.txt,IDENTIQUE
+GC-E5,ref,étude de pureté ref,codes.csv,IDENTIQUE
+GC-E5,ref,étude de pureté ref,etats.csv,identique hors durées
+GC-E5,ref,étude de pureté ref,images.csv,identique hors durées
+GC-E5,ref,étude de pureté ref,progression.csv,IDENTIQUE
+GC-E5,ref,étude de pureté ref,summary.json,DIFFÉRENT
+GC-E5,ref,étude de pureté ref,summary.txt,"DIFFÉRENT, lignes 24 25 26 27"
+GC-E5,ref,étude de pureté ref,types.csv,IDENTIQUE
+GC-E5,ref,étude de pureté ref,sha_fichier.txt,ABSENT d'un côté
+GC-E5,0.70,étude de pureté 0.70,codes.csv,IDENTIQUE
+GC-E5,0.70,étude de pureté 0.70,etats.csv,identique hors durées
+GC-E5,0.70,étude de pureté 0.70,images.csv,identique hors durées
+GC-E5,0.70,étude de pureté 0.70,progression.csv,IDENTIQUE
+GC-E5,0.70,étude de pureté 0.70,summary.json,DIFFÉRENT
+GC-E5,0.70,étude de pureté 0.70,summary.txt,"DIFFÉRENT, lignes 23 25 26 27 28"
+GC-E5,0.70,étude de pureté 0.70,types.csv,IDENTIQUE
+GC-E5,0.70,étude de pureté 0.70,sha_fichier.txt,IDENTIQUE
+GC-E5p,ref,étude de pureté ref,codes.csv,IDENTIQUE
+GC-E5p,ref,étude de pureté ref,etats.csv,identique hors durées
+GC-E5p,ref,étude de pureté ref,images.csv,identique hors durées
+GC-E5p,ref,étude de pureté ref,progression.csv,IDENTIQUE
+GC-E5p,ref,étude de pureté ref,summary.json,DIFFÉRENT
+GC-E5p,ref,étude de pureté ref,summary.txt,"DIFFÉRENT, lignes 23 25 26 27 28"
+GC-E5p,ref,étude de pureté ref,types.csv,IDENTIQUE
+GC-E5p,ref,étude de pureté ref,sha_fichier.txt,IDENTIQUE
+GC-E5p,0.70,étude de pureté 0.70,codes.csv,IDENTIQUE
+GC-E5p,0.70,étude de pureté 0.70,etats.csv,identique hors durées
+GC-E5p,0.70,étude de pureté 0.70,images.csv,identique hors durées
+GC-E5p,0.70,étude de pureté 0.70,progression.csv,IDENTIQUE
+GC-E5p,0.70,étude de pureté 0.70,summary.json,DIFFÉRENT
+GC-E5p,0.70,étude de pureté 0.70,summary.txt,"DIFFÉRENT, lignes 23 25 26 27 28"
+GC-E5p,0.70,étude de pureté 0.70,types.csv,IDENTIQUE
+GC-E5p,0.70,étude de pureté 0.70,sha_fichier.txt,IDENTIQUE
+GC-E1,ref,étude de pureté ref,codes.csv,IDENTIQUE
+GC-E1,ref,étude de pureté ref,etats.csv,identique hors durées
+GC-E1,ref,étude de pureté ref,images.csv,identique hors durées
+GC-E1,ref,étude de pureté ref,progression.csv,IDENTIQUE
+GC-E1,ref,étude de pureté ref,summary.json,DIFFÉRENT
+GC-E1,ref,étude de pureté ref,summary.txt,"DIFFÉRENT, lignes 23 25 26 27 28"
+GC-E1,ref,étude de pureté ref,types.csv,IDENTIQUE
+GC-E1,ref,étude de pureté ref,sha_fichier.txt,IDENTIQUE
+GC-E1,0.70,étude de pureté 0.70,codes.csv,IDENTIQUE
+GC-E1,0.70,étude de pureté 0.70,etats.csv,identique hors durées
+GC-E1,0.70,étude de pureté 0.70,images.csv,identique hors durées
+GC-E1,0.70,étude de pureté 0.70,progression.csv,IDENTIQUE
+GC-E1,0.70,étude de pureté 0.70,summary.json,DIFFÉRENT
+GC-E1,0.70,étude de pureté 0.70,summary.txt,"DIFFÉRENT, lignes 23 25 26 27 28"
+GC-E1,0.70,étude de pureté 0.70,types.csv,IDENTIQUE
+GC-E1,0.70,étude de pureté 0.70,sha_fichier.txt,IDENTIQUE
+GC-E3,ref,étude de pureté ref,codes.csv,IDENTIQUE
+GC-E3,ref,étude de pureté ref,etats.csv,identique hors durées
+GC-E3,ref,étude de pureté ref,images.csv,identique hors durées
+GC-E3,ref,étude de pureté ref,progression.csv,IDENTIQUE
+GC-E3,ref,étude de pureté ref,summary.json,DIFFÉRENT
+GC-E3,ref,étude de pureté ref,summary.txt,"DIFFÉRENT, lignes 23 25 26 27 28"
+GC-E3,ref,étude de pureté ref,types.csv,IDENTIQUE
+GC-E3,ref,étude de pureté ref,sha_fichier.txt,IDENTIQUE
+GC-E3,0.70,étude de pureté 0.70,codes.csv,IDENTIQUE
+GC-E3,0.70,étude de pureté 0.70,etats.csv,identique hors durées
+GC-E3,0.70,étude de pureté 0.70,images.csv,identique hors durées
+GC-E3,0.70,étude de pureté 0.70,progression.csv,IDENTIQUE
+GC-E3,0.70,étude de pureté 0.70,summary.json,DIFFÉRENT
+GC-E3,0.70,étude de pureté 0.70,summary.txt,"DIFFÉRENT, lignes 23 25 26 27 28"
+GC-E3,0.70,étude de pureté 0.70,types.csv,IDENTIQUE
+GC-E3,0.70,étude de pureté 0.70,sha_fichier.txt,IDENTIQUE

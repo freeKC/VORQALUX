@@ -16,7 +16,7 @@ class FormatTest {
         assertEquals("100 Mio", Format.bytes(104_857_600))
         assertEquals("1,00 Gio", Format.bytes(1L shl 30))
         assertEquals("10,0 Gio", Format.bytes(10L shl 30))
-        assertEquals("—", Format.bytes(null))
+        assertEquals("-", Format.bytes(null))
     }
 
     @Test
@@ -29,20 +29,20 @@ class FormatTest {
 
     @Test
     fun rateHasExplicitUnitsAndUnknownIsDash() {
-        assertEquals("—", Format.rate(null))
+        assertEquals("-", Format.rate(null))
         assertEquals("0 o/s", Format.rate(0.0))
         assertEquals("512 o/s", Format.rate(512.0))
         assertEquals("29,3 Kio/s", Format.rate(30_000.0))
-        assertEquals("—", Format.rate(Double.NaN))
+        assertEquals("-", Format.rate(Double.NaN))
     }
 
     @Test
     fun percentAndNumber() {
         assertEquals("42,3 %", Format.percent(0.4234))
         assertEquals("100 %", Format.percent(1.0, 0))
-        assertEquals("—", Format.percent(null))
+        assertEquals("-", Format.percent(null))
         assertEquals("29,9", Format.number(29.94))
-        assertEquals("—", Format.number(null))
+        assertEquals("-", Format.number(null))
     }
 
     @Test
@@ -51,7 +51,7 @@ class FormatTest {
         assertEquals("12 s", Format.duration(12_999))
         assertEquals("3 min 05 s", Format.duration(185_000))
         assertEquals("1 h 02 min 03 s", Format.duration(3_723_000))
-        assertEquals("—", Format.duration(null))
+        assertEquals("-", Format.duration(null))
     }
 
     @Test
@@ -70,7 +70,7 @@ class FormatTest {
     fun exposureAndHex() {
         assertEquals("1/120 s (8,33 ms)", Format.exposure(8_333_333))
         assertEquals("1/60 s (16,67 ms)", Format.exposure(16_666_667))
-        assertEquals("—", Format.exposure(-1))
+        assertEquals("-", Format.exposure(-1))
         assertEquals("33,33 ms", Format.nanosAsMs(33_333_333))
         assertEquals("01234567 89abcdef", Format.groupedHex("0123456789abcdef"))
     }

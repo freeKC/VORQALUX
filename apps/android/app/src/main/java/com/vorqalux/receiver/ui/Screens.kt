@@ -115,7 +115,7 @@ fun HomeScreen(vm: AppViewModel, ui: UiState, requestCameraPermission: () -> Uni
     ) {
         Spacer(Modifier.height(12.dp))
         Text("VORQALUX", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-        Text("Receiver — Data travels as light.", style = MaterialTheme.typography.titleMedium, color = VqColors.Muted)
+        Text("Receiver · Data travels as light.", style = MaterialTheme.typography.titleMedium, color = VqColors.Muted)
         Spacer(Modifier.height(8.dp))
 
         val native = ui.native
@@ -153,7 +153,7 @@ fun HomeScreen(vm: AppViewModel, ui: UiState, requestCameraPermission: () -> Uni
 
         val resumable = ui.sessions.size
         FilledTonalButton(onClick = { vm.navigate(Screen.FAST) }, enabled = ui.nativeOk, modifier = col) {
-            Text("Rapide (FF1) — expérimental")
+            Text("Rapide (FF1, expérimental)")
         }
         FilledTonalButton(onClick = { vm.navigate(Screen.SESSIONS) }, enabled = ui.nativeOk, modifier = col) {
             Text(if (resumable > 0) "Reprendre ($resumable session${if (resumable > 1) "s" else ""})" else "Reprendre")
@@ -166,7 +166,7 @@ fun HomeScreen(vm: AppViewModel, ui: UiState, requestCameraPermission: () -> Uni
         }
         ui.camera?.let { c ->
             Text(
-                "${c.title} — ${ui.captureMode?.label ?: "aucun mode compatible"} — mode ${ui.settings.receptionMode.label}",
+                "${c.title} : ${ui.captureMode?.label ?: "aucun mode compatible"}, mode ${ui.settings.receptionMode.label}",
                 style = MaterialTheme.typography.bodySmall,
                 color = VqColors.Muted,
                 textAlign = TextAlign.Center,
@@ -190,7 +190,7 @@ fun HomeScreen(vm: AppViewModel, ui: UiState, requestCameraPermission: () -> Uni
 }
 
 fun formatDate(unixMs: Long?): String =
-    if (unixMs == null || unixMs <= 0) "—"
+    if (unixMs == null || unixMs <= 0) "-"
     else DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.FRANCE).format(Date(unixMs))
 
 @Composable
@@ -228,7 +228,7 @@ fun SessionsScreen(vm: AppViewModel, ui: UiState) {
                     } else if (s.fileSize == 0L && s.finalized) 1.0 else null
                     KeyValue("Taille", Format.bytes(s.fileSize))
                     KeyValue("Vérifié", "${Format.percent(fraction)} (${Format.bytes(s.verifiedBytes)})")
-                    KeyValue("Chunks vérifiés", "${s.verifiedChunks ?: "—"} / ${s.chunkCount ?: "—"}")
+                    KeyValue("Chunks vérifiés", "${s.verifiedChunks ?: "-"} / ${s.chunkCount ?: "-"}")
                     KeyValue("État", if (s.finalized) "fichier vérifié (SHA-256)" else "partiel")
                     KeyValue("Dernière activité", formatDate(s.lastModifiedUnixMs))
                     KeyValue("Disque occupé", Format.bytes(s.diskBytes))

@@ -700,7 +700,7 @@ class CaptureEngine(context: Context, private val storage: LabStorage) {
             .put("finish_reason", b.finishReason).put("warnings", b.warnings.toList())
             .put("settings_confirmed", b.settingsConfirmed)
         lastResultLine = "${b.name} : $frames images, perdues ${r?.droppedTotal ?: "?"}, " +
-            "${recFps?.let { Json.number(Math.round(it * 100) / 100.0) } ?: "?"} i/s" + (err?.let { " — ERREUR $it" } ?: "")
+            "${recFps?.let { Json.number(Math.round(it * 100) / 100.0) } ?: "?"} i/s" + (err?.let { ", ERREUR $it" } ?: "")
         Log.i(TAG, "DONE set=${b.name} ok=${err == null} frames=$frames dropped=${r?.droppedTotal} pool_drops=${b.poolDrops.get()} " +
             "capture_failures=${b.captureFailures.get()} buffers_lost=${b.buffersLost.get()} recorded_fps=${recFps?.let { Json.number(it) }} " +
             "sensor_fps=${sensorFps?.let { Json.number(it) }} bytes=${r?.bytesWritten} write_mib_s=${mibCalls?.let { Json.number(it) }} " +
@@ -1320,23 +1320,23 @@ class CaptureEngine(context: Context, private val storage: LabStorage) {
         val sb = StringBuilder()
         val k = curCaps
         val mode = curMode
-        sb.append("VORQALUX Lab Capture — ").append(phase.label)
+        sb.append("VORQALUX Lab Capture : ").append(phase.label)
         error?.let { sb.append("\nERREUR : ").append(it) }
-        sb.append("\ncaméra ").append(k?.id ?: "—").append("  ")
-            .append(mode?.let { "${it.width}×${it.height} à ${it.fps} i/s" } ?: "—")
-            .append("  mesuré ").append(if (readerFps.isNaN()) "—" else String.format(Locale.ROOT, "%.2f", readerFps)).append(" i/s")
+        sb.append("\ncaméra ").append(k?.id ?: "-").append("  ")
+            .append(mode?.let { "${it.width}×${it.height} à ${it.fps} i/s" } ?: "-")
+            .append("  mesuré ").append(if (readerFps.isNaN()) "-" else String.format(Locale.ROOT, "%.2f", readerFps)).append(" i/s")
         if (previewInfo == null && camera != null) sb.append("  (aperçu désactivé)")
         val sh = sharpness
         val bar = if (sh.isNaN()) "" else "▮".repeat((sh / 2).toInt().coerceIn(0, 20)) + "▯".repeat(20 - (sh / 2).toInt().coerceIn(0, 20))
-        sb.append("\nnetteté ").append(if (sh.isNaN()) "—" else String.format(Locale.ROOT, "%5.1f", sh)).append(' ').append(bar)
-            .append("   luma ").append(if (meanLuma.isNaN()) "—" else String.format(Locale.ROOT, "%.0f", meanLuma))
+        sb.append("\nnetteté ").append(if (sh.isNaN()) "-" else String.format(Locale.ROOT, "%5.1f", sh)).append(' ').append(bar)
+            .append("   luma ").append(if (meanLuma.isNaN()) "-" else String.format(Locale.ROOT, "%.0f", meanLuma))
         lastMeta?.let {
-            sb.append("\npose ").append(it.exposureNs?.let { e -> String.format(Locale.ROOT, "%.3f ms", e / 1e6) } ?: "—")
-                .append("  ISO ").append(it.iso ?: "—")
-                .append("  durée ").append(it.frameDurationNs?.let { d -> String.format(Locale.ROOT, "%.2f ms", d / 1e6) } ?: "—")
-                .append("  skew ").append(it.rollingShutterSkewNs?.let { d -> String.format(Locale.ROOT, "%.2f ms", d / 1e6) } ?: "—")
-                .append("  AE ").append(it.aeState ?: "—").append(" AF ").append(it.afState ?: "—")
-                .append("  mise au point ").append(it.focusDistance?.let { f -> String.format(Locale.ROOT, "%.2f δ", f) } ?: "—")
+            sb.append("\npose ").append(it.exposureNs?.let { e -> String.format(Locale.ROOT, "%.3f ms", e / 1e6) } ?: "-")
+                .append("  ISO ").append(it.iso ?: "-")
+                .append("  durée ").append(it.frameDurationNs?.let { d -> String.format(Locale.ROOT, "%.2f ms", d / 1e6) } ?: "-")
+                .append("  skew ").append(it.rollingShutterSkewNs?.let { d -> String.format(Locale.ROOT, "%.2f ms", d / 1e6) } ?: "-")
+                .append("  AE ").append(it.aeState ?: "-").append(" AF ").append(it.afState ?: "-")
+                .append("  mise au point ").append(it.focusDistance?.let { f -> String.format(Locale.ROOT, "%.2f δ", f) } ?: "-")
         }
         burst?.let { b ->
             val w = b.writer

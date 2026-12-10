@@ -45,6 +45,8 @@ REL_REGISTRE = REL_DOSSIER + "/registre_H.json"
 REL_PLANS = [REL_DOSSIER + "/plan_H.tsv", REL_DOSSIER + "/plan_H_lab.tsv", "lab/tools/seanceH/plan_h.py"]
 REL_REGISTRE_G = "docs/reports/data/g_seance/registre_G.json"
 REL_MODE_EMPLOI = "docs/reports/H_seance_mode_emploi.md"
+REL_PREGEL = REL_DOSSIER + "/pregel_H.json"
+MECANIQUES = ("duree_mesure_A", "bloc_A")
 FORMAT = "vorqalux-registre-H-1"
 FICHIERS = [("gA_12m.bin", "A", 12 * 1024 * 1024, 0x4741), ("gC_512k.bin", "B", 512 * 1024, 0x4743)]
 # Pièces figées des variantes de DIAGNOSTIC employées par le volet B (SHA-256 recalculés).
@@ -144,6 +146,64 @@ def lire_json(chemin):
         return json.load(f)
 
 
+def ecarts_pregel(avant, apres, chemin=()):
+    """Écarts entre le projet PRÉ-GELÉ (avant la mise en route) et le projet présenté au gel. Seuls admis (relecture K5) :
+    choix et decide_par des décisions mécaniques (duree_mesure_A, bloc_A), volet_A.regles.secondes et la valeur de
+    --secondes de volet_A.commande_essai, que la règle de durée commande."""
+    out = []
+    if chemin == ("decisions_avant_gel",) and isinstance(avant, list) and isinstance(apres, list):
+        if [d.get("cle") for d in avant] != [d.get("cle") for d in apres]:
+            return ["decisions_avant_gel : liste des décisions changée"]
+        for da, db in zip(avant, apres):
+            for k in sorted(set(da) | set(db)):
+                if da.get(k) != db.get(k) and not (da.get("cle") in MECANIQUES and k in ("choix", "decide_par")):
+                    out.append(f"decisions_avant_gel/{da.get('cle')}/{k} changé depuis le pré-gel")
+        return out
+    if chemin == ("volet_A", "commande_essai") and isinstance(avant, list) and isinstance(apres, list):
+        if len(avant) != len(apres) or "--secondes" not in avant:
+            return ["volet_A/commande_essai changée depuis le pré-gel"]
+        i = avant.index("--secondes") + 1
+        return [f"volet_A/commande_essai/{j} changé depuis le pré-gel" for j, (x, y) in enumerate(zip(avant, apres))
+                if x != y and j != i]
+    if chemin == ("volet_A", "regles", "secondes"):
+        return []
+    if isinstance(avant, dict) and isinstance(apres, dict):
+        for k in sorted(set(avant) | set(apres)):
+            if k not in avant or k not in apres:
+                out.append(f"{'/'.join(chemin + (k,))} ajouté ou retiré depuis le pré-gel")
+            else:
+                out += ecarts_pregel(avant[k], apres[k], chemin + (k,))
+        return out
+    if isinstance(avant, list) and isinstance(apres, list) and len(avant) == len(apres):
+        for i, (x, y) in enumerate(zip(avant, apres)):
+            out += ecarts_pregel(x, y, chemin + (str(i),))
+        return out
+    if avant != apres:
+        out.append(f"{'/'.join(map(str, chemin))} changé depuis le pré-gel")
+    return out
+
+
+def budget_fils(va):
+    """Pic de fils de pipeline de chaque configuration, compté comme l'application (MultiSourceLogic.kt,
+    SourceMapping.peakThreads : |capteurs ∪ {0}| × (front + 1 + LDPC), la source native 0 tournant pendant la mise en
+    place), contre --budget-fils de commande_essai (défaut de l'application : 16). Rend (budget, {config: pic})."""
+    cmd = va.get("commande_essai", [])
+    budget = int(cmd[cmd.index("--budget-fils") + 1]) if "--budget-fils" in cmd else 16
+    pics = {}
+    for c, d in (va.get("configurations") or {}).items():
+        caps = {int(x) for x in str(d.get("capteurs", "")).split(",") if x.strip().isdigit()}
+        f, l = (int(x) for x in str(d.get("fils", "2,2")).split(","))
+        pics[c] = len(caps | {0}) * (f + 1 + l)
+    return budget, pics
+
+
+def analyse_h():
+    spec = importlib.util.spec_from_file_location("analyse_h_gel", os.path.join(ICI, "analyse_H_A.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def plan_h():
     spec = importlib.util.spec_from_file_location("plan_h_gel", os.path.join(ICI, "plan_h.py"))
     mod = importlib.util.module_from_spec(spec)
@@ -152,6 +212,18 @@ def plan_h():
 
 
 # --- Contrôle du projet ---------------------------------------------------------------------------------
+A_RENSEIGNER = "À RENSEIGNER AVANT LE GEL"
+
+
+def a_renseigner(o, chemin=""):
+    """Chemins des valeurs qui contiennent encore « À RENSEIGNER AVANT LE GEL »."""
+    if isinstance(o, dict):
+        return [c for k, v in o.items() for c in a_renseigner(v, f"{chemin}/{k}")]
+    if isinstance(o, list):
+        return [c for i, v in enumerate(o) for c in a_renseigner(v, f"{chemin}/{i}")]
+    return [chemin or "/"] if isinstance(o, str) and A_RENSEIGNER in o else []
+
+
 def controler(projet, exiger_decisions=False):
     err = []
     for k in CLES:
@@ -165,6 +237,13 @@ def controler(projet, exiger_decisions=False):
                 err.append(f"prédiction {p.get('id')} : étiquette absente (MESURE antérieure, DIAGNOSTIC, CALCUL, HYPOTHÈSE)")
             if not p.get("enonce"):
                 err.append(f"prédiction {p.get('id')} : énoncé vide")
+    # Champs à renseigner avant le gel (commande et empreinte d'une variante livrée à part) : listés ; le gel les REFUSE.
+    if exiger_decisions:
+        for chemin in a_renseigner(projet):
+            err.append(f"champ « {A_RENSEIGNER} » : {chemin} (à remplir avant le gel)")
+    for k in ("QB1", "QB2", "QB2b", "QB3", "QB4"):
+        if k not in projet.get("volet_B", {}).get("questions", {}) or k not in projet.get("volet_B", {}).get("criteres", {}):
+            err.append(f"volet B : question ou critère {k} absent")
     for d in projet.get("decisions_avant_gel", []):
         opts = d.get("options", {})
         for k in ("recommandation", "plan_suppose"):
@@ -200,6 +279,10 @@ def controler(projet, exiger_decisions=False):
         for c in set(b):
             if c not in cfgs or not all(cfgs[c].get(k) for k in ("capteurs", "tailles", "fils")):
                 err.append(f"volet A : configuration {c} incomplète (capteurs, tailles, fils)")
+    budget, pics = budget_fils(va)
+    for c, pic in sorted(pics.items()):
+        if pic > budget:
+            err.append(f"volet A : configuration {c} : {pic} fils de pipeline au plus > --budget-fils {budget} (refusée à l'ouverture)")
     for nom, cp in (va.get("critere", {}).get("comparaisons") or {}).items():
         if cp.get("X") not in cfgs or cp.get("Y") not in cfgs:
             err.append(f"volet A : comparaison {nom} sur une configuration inconnue")
@@ -207,7 +290,10 @@ def controler(projet, exiger_decisions=False):
     ch = {d["cle"]: d.get("choix") for d in projet.get("decisions_avant_gel", [])}
     attendus = {
         "thermique_A": lambda c: [rg.get("thermique_max"), rg.get("attente_max_s")] == [int(x) for x in c.split("/")],
-        "seuil_rapport_A": lambda c: float(c) == float(rg.get("seuil_rapport", -1)),
+        "gain_A": lambda c: c != "reduction_15" or rg.get("reduction_mediane_min") == 0.15,
+        "chronometre_critere": lambda c: "CRITÈRE" in str((va.get("chronometres") or {}).get(c, {}).get("role", "")),
+        "origine_chronometre_total": lambda c: (c == "lancement_essai") == ("LANCEMENT" in str(
+            ((va.get("chronometres") or {}).get("a_total_utilisateur") or {}).get("definition", ""))),
         "duree_mesure_A": lambda c: int(c) == int(rg.get("secondes", -1)),
         "M32": lambda c: (c == "garder") == bool(getattr(ph, "M32", False)),
         "fils_M": lambda c: c != "4,4_uniforme" or cfgs.get("M", {}).get("fils") == "4,4",
@@ -287,6 +373,15 @@ def construire(projet, seance, sans_binaires=False, sans_sources=False, base=Non
             reg["outils_diagnostic"][rel] = sha256_fichier(depot(rel))
         else:
             err.append(f"{rel} absent")
+    # Variante de pureté 0,70 (QB2b) : pièce versée sous h_seance/purete070 ; son SHA-256 doit être celui du registre.
+    p070 = depot(REL_DOSSIER + "/purete070/c_prise_purete.sh")
+    attendu070 = ((projet.get("volet_B") or {}).get("decodages") or {}).get("variante_purete_070", {}).get("sha256_variante")
+    if os.path.isfile(p070):
+        reg["outils_diagnostic"][REL_DOSSIER + "/purete070/c_prise_purete.sh"] = sha256_fichier(p070)
+        if sha256_fichier(p070) != attendu070:
+            err.append("purete070/c_prise_purete.sh : SHA-256 ≠ volet_B.decodages.variante_purete_070.sha256_variante")
+    else:
+        reg["outils_diagnostic"][REL_DOSSIER + "/purete070/c_prise_purete.sh"] = None
     if reg["outils_diagnostic"].get(OUTILS_DIAG[0]) != ATTENDU_RUSTINE3:
         err.append("rustine3.patch : SHA-256 ≠ G_arc.md § 10")
     if not sans_binaires:
@@ -308,7 +403,7 @@ def construire(projet, seance, sans_binaires=False, sans_sources=False, base=Non
         if not sans_binaires and rev.get("commit") and rev["commit"] != b:
             try:
                 ch = [x for x in git("diff", "--name-only", rev["commit"], b, "--", *SUIVIS).split()
-                      if x not in (REL_PROJET, REL_REGISTRE)]
+                      if x not in (REL_PROJET, REL_REGISTRE, REL_PREGEL)]
             except RuntimeError as e:
                 ch = [f"git diff impossible ({e})"]
             if ch:
@@ -356,12 +451,14 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     ap = argparse.ArgumentParser(description="Registre de la séance H : contrôle, gel et vérification")
     for o in ("--controler", "--figer", "--provisoire", "--verifier", "--sha256-fichiers", "--sans-binaires",
-              "--sans-sources", "--suivis"):
+              "--sans-sources", "--suivis", "--pre-geler", "--appliquer-mise-en-route"):
         ap.add_argument(o, action="store_true")
     ap.add_argument("--seance")
     ap.add_argument("--sortie", default=depot(REL_REGISTRE))
     ap.add_argument("--registre", default=depot(REL_REGISTRE))
     ap.add_argument("--engendrer")
+    ap.add_argument("--pregel", default=depot(REL_PREGEL))
+    ap.add_argument("--projet-sortie", default=depot(REL_PROJET), help="--appliquer-mise-en-route : projet écrit (essais : hors dépôt)")
     o = ap.parse_args()
     try:
         projet = lire_json(depot(REL_PROJET))
@@ -394,9 +491,13 @@ def main():
     if o.controler:
         err = controler(projet)
         ouvertes = [d["cle"] for d in projet.get("decisions_avant_gel", []) if d.get("choix") is None]
+        libres = [d["cle"] for d in projet.get("decisions_avant_gel", []) if d.get("choix") is None and not d.get("mecanique")]
         for e in err:
             sortie("   ÉCART : " + e)
-        sortie(f"   statut du projet : {projet.get('statut')} ; décisions ouvertes : {len(ouvertes)} ({', '.join(ouvertes) or 'aucune'})")
+        sortie(f"   statut du projet : {projet.get('statut')} ; décisions ouvertes : {len(ouvertes)} ({', '.join(ouvertes) or 'aucune'}) ; "
+               f"dont décisions LIBRES ouvertes : {len(libres)} ({', '.join(libres) or 'aucune'})")
+        ar = a_renseigner(projet)
+        sortie(f"   champs « {A_RENSEIGNER} » : {len(ar)} ({', '.join(ar) or 'aucun'}) : le gel les refuse")
         sortie(f"controler : {'conforme' if not err else str(len(err)) + ' écart(s)'} ; code {1 if err else 0}")
         return 1 if err else 0
 
@@ -445,6 +546,61 @@ def main():
         sortie(f"verifier : {'tout concorde' if not ecarts else str(len(ecarts)) + ' écart(s)'} ; code {rc}")
         return rc
 
+    if o.pre_geler:
+        # AVANT la mise en route : fige TOUT le projet (décisions libres, chronomètres, seuils, prédictions) ; seules les
+        # décisions mécaniques restent à fixer, par leur règle (relecture K5).
+        if os.path.isfile(o.pregel):
+            sortie(f"--pre-geler : {o.pregel} existe déjà : jamais écrasé ; code 1")
+            return 1
+        err = controler(projet)
+        for d in projet.get("decisions_avant_gel", []):
+            if d.get("mecanique") and d.get("choix") is not None:
+                err.append(f"décision mécanique {d['cle']} déjà fixée : elle ne se fixe qu'après la mise en route")
+            if not d.get("mecanique") and d.get("choix") is None:
+                err.append(f"décision libre {d['cle']} ouverte")
+        for chemin in a_renseigner(projet):
+            err.append(f"champ « {A_RENSEIGNER} » : {chemin}")
+        if os.path.normcase(os.path.abspath(o.pregel)) == os.path.normcase(depot(REL_PREGEL)):
+            _, _, sale = empreinte_sources()
+            if sale:
+                err.append(f"arbre modifié sur les chemins suivis ({len(sale)} fichier(s)) : committer le projet d'abord")
+        for e in err:
+            sortie("   ÉCART : " + e)
+        if err:
+            sortie(f"pré-gel : {len(err)} écart(s) : rien n'est écrit ; code 1")
+            return 1
+        with open(depot(REL_PROJET), "rb") as f:
+            sha_p = sha256_octets(f.read())
+        ecrire_json(o.pregel, {"format": FORMAT + "-pregel", "date": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                               "projet_sha256": sha_p, "commit_base": None if o.sans_sources else git("rev-parse", "HEAD").strip(),
+                               "admis_apres": "choix et decide_par de duree_mesure_A et bloc_A (règles écrites), volet_A.regles.secondes "
+                                              "et --secondes de volet_A.commande_essai ; rien d'autre",
+                               "projet": projet})
+        with open(o.pregel, "rb") as f:
+            sha = sha256_octets(f.read())
+        sortie(f"pré-gel : {o.pregel} écrit (projet {sha_p[:16]}…), SHA-256 {sha} : committer ce fichier SEUL et publier ce "
+               "SHA-256 AVANT la mise en route ; code 0")
+        return 0
+
+    if o.appliquer_mise_en_route:
+        # Écrit au projet les deux décisions mécaniques telles que leurs règles les donnent (K10) ; rien d'autre.
+        if not o.seance or not os.path.isfile(os.path.join(o.seance, "mise_en_route", "essais.tsv")):
+            sortie("--appliquer-mise-en-route : --seance DOSSIER avec mise_en_route/essais.tsv exigé ; code 2")
+            return 2
+        _, choix, texte = analyse_h().regle_mise_en_route(os.path.join(o.seance, "mise_en_route"), projet)
+        for d in projet["decisions_avant_gel"]:
+            if d["cle"] in MECANIQUES:
+                d["choix"] = choix[d["cle"]]
+                d["decide_par"] = "règle écrite appliquée à la mise en route (" + time.strftime("%Y-%m-%d") + ")"
+        projet["volet_A"]["regles"]["secondes"] = int(choix["duree_mesure_A"])
+        cmd = projet["volet_A"]["commande_essai"]
+        cmd[cmd.index("--secondes") + 1] = choix["duree_mesure_A"]
+        ecrire_json(o.projet_sortie, projet)
+        sortie(f"mise en route : {texte}")
+        sortie(f"appliquer-mise-en-route : bloc_A = {choix['bloc_A']}, duree_mesure_A = {choix['duree_mesure_A']} (regles.secondes "
+               "et --secondes alignés) écrits au projet ; committer le projet, puis --figer ; code 0")
+        return 0
+
     if o.figer or o.provisoire:
         if o.figer and (o.sans_binaires or o.sans_sources):
             sortie("--figer : --sans-binaires et --sans-sources refusés ; code 2")
@@ -467,6 +623,24 @@ def main():
             return 2
         err += err2
         if o.figer:
+            if not os.path.isfile(o.pregel):
+                err.append("pré-gel absent (pregel_H.json) : --pre-geler AVANT la mise en route, commit, publication")
+            else:
+                pg = lire_json(o.pregel)
+                err += ecarts_pregel(pg.get("projet"), projet)
+                reg["pre_gel"] = {"sha256": sha256_fichier(o.pregel), "projet_sha256": pg.get("projet_sha256"),
+                                  "commit_base": pg.get("commit_base"), "date": pg.get("date")}
+            mer = os.path.join(o.seance or "", "mise_en_route")
+            if not os.path.isfile(os.path.join(mer, "essais.tsv")):
+                err.append("mise en route absente de la séance (<séance>/mise_en_route/essais.tsv)")
+            else:
+                _, choix, _ = analyse_h().regle_mise_en_route(mer, projet)
+                ch = {d["cle"]: d.get("choix") for d in projet.get("decisions_avant_gel", [])}
+                for k in MECANIQUES:
+                    if ch.get(k) != choix[k]:
+                        err.append(f"{k} = {ch.get(k)} ≠ règle écrite appliquée à la mise en route ({choix[k]})")
+            if not reg["outils_diagnostic"].get(REL_DOSSIER + "/purete070/c_prise_purete.sh"):
+                err.append("pièce de la variante 0,70 absente : docs/reports/data/h_seance/purete070/c_prise_purete.sh (verser le dossier)")
             if not reg["git"].get("arbre_propre"):
                 err.append(f"arbre modifié sur les chemins suivis ({reg['git'].get('fichiers_modifies_ou_nouveaux')} "
                            "fichier(s)) : committer d'abord")

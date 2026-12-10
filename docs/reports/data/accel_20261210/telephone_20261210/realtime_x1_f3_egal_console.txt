@@ -1,0 +1,12 @@
+realtime ×1 pendant 15.0 s (17.31 tours de 26 images) ; fils front 3, étalonnage 1, LDPC 2 ; suivi true ; recalage une image sur 2 ; égaliseur à voisinage ACTIVÉ (EXPÉRIMENTAL) ; amorçage 104 ms
+images : 450 soumises, 450 acceptées dont 0 retirées (prédites couvertes), 0 refusées, 0 pertes consécutives ; 450 traitées
+états : 260 clos, 260 décodés ; abandonnés : époque 34 (jointures des tours), avant étalonnage 0, avant LDPC 0 ; jamais vus 0 ; LDPC plafonné 0
+temps réel : TENU (0 état(s) perdu(s)) ; blocs 15340 / 15340 (0.000 % perdus, états perdus compris)
+  copie de l'image   p50     3.17 ms  p95     3.78 ms  max    17.00 ms
+  attente d'entrée   p50     0.38 ms  p95     0.83 ms  max    24.99 ms
+  front              p50    40.84 ms  p95    73.28 ms  max   156.68 ms
+  étalonnage         p50    22.48 ms  p95    27.79 ms  max    64.06 ms
+  LDPC               p50    22.23 ms  p95    69.07 ms  max   122.97 ms
+  total par état     p50    84.40 ms  p95   139.66 ms  max   216.56 ms
+fils occupés (équivalent) : 2.16 ; vq-ff1-front-0 0.42, vq-ff1-front-1 0.44, vq-ff1-front-2 0.42, vq-ff1-etalonnage 0.40, vq-ff1-ldpc-0 0.23, vq-ff1-ldpc-1 0.24
+épinglage : 0 échec(s) ; retard de soumission p95 0.85 ms

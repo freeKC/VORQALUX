@@ -1,0 +1,63 @@
+== e4_r1
+statut : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 101 état(s) perdu(s) (0 abandonné(s), 101 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 1 source(s), ordre successif, 9.1 s ; images refusées 0
+fichier : 524288 octets, SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0
+chunks prouvés : 2 / 2
+source 0 : 600 images, 300 états, 1775 / 6232 blocs ; symboles 9300 : nouveaux 2050 (session 2050, tampon 83), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 7167 ; autre émission 0 ; états exclusifs 300, partagés 0
+collecteur : 300 états distincts, 0 communs, 300 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[9300]] ; des états [[300]]
+== e4_r2
+statut : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 104 état(s) perdu(s) (0 abandonné(s), 104 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 1 source(s), ordre successif, 9.2 s ; images refusées 0
+fichier : 524288 octets, SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0
+chunks prouvés : 2 / 2
+source 0 : 600 images, 297 états, 1775 / 6054 blocs ; symboles 9300 : nouveaux 2050 (session 2050, tampon 83), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 7167 ; autre émission 0 ; états exclusifs 297, partagés 0
+collecteur : 297 états distincts, 0 communs, 297 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[9300]] ; des états [[297]]
+== e4_r3
+statut : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 102 état(s) perdu(s) (0 abandonné(s), 102 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 1 source(s), ordre successif, 8.4 s ; images refusées 0
+fichier : 524288 octets, SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0
+chunks prouvés : 2 / 2
+source 0 : 600 images, 299 états, 1775 / 6173 blocs ; symboles 9300 : nouveaux 2050 (session 2050, tampon 83), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 7167 ; autre émission 0 ; états exclusifs 299, partagés 0
+collecteur : 299 états distincts, 0 communs, 299 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[9300]] ; des états [[299]]
+== e5_r1
+statut : INCOMPLETE (0 chunks vérifiés ; temps réel NON TENU : 167 état(s) perdu(s) (0 abandonné(s), 167 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 1 source(s), ordre successif, 10.2 s ; images refusées 0
+chunks prouvés : 0 / 2
+source 0 : 600 images, 232 états, 136 / 5485 blocs ; symboles 363 : nouveaux 355 (session 355, tampon 8), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 0 ; autre émission 0 ; états exclusifs 232, partagés 0
+collecteur : 232 états distincts, 0 communs, 232 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[363]] ; des états [[232]]
+== e5_r2
+statut : INCOMPLETE (0 chunks vérifiés ; temps réel NON TENU : 169 état(s) perdu(s) (0 abandonné(s), 169 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 1 source(s), ordre successif, 10.3 s ; images refusées 0
+chunks prouvés : 0 / 2
+source 0 : 600 images, 230 états, 136 / 5458 blocs ; symboles 363 : nouveaux 355 (session 355, tampon 8), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 0 ; autre émission 0 ; états exclusifs 230, partagés 0
+collecteur : 230 états distincts, 0 communs, 230 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[363]] ; des états [[230]]
+== e5_r3
+statut : INCOMPLETE (0 chunks vérifiés ; temps réel NON TENU : 169 état(s) perdu(s) (0 abandonné(s), 169 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 1 source(s), ordre successif, 9.3 s ; images refusées 0
+chunks prouvés : 0 / 2
+source 0 : 600 images, 230 états, 136 / 5365 blocs ; symboles 363 : nouveaux 355 (session 355, tampon 8), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 0 ; autre émission 0 ; états exclusifs 230, partagés 0
+collecteur : 230 états distincts, 0 communs, 230 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[363]] ; des états [[230]]
+== e4e5_r1
+statut : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 280 état(s) perdu(s) (0 abandonné(s), 280 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 2 source(s), ordre entrelacé, 12.5 s ; images refusées 0
+fichier : 524288 octets, SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0
+chunks prouvés : 2 / 2
+source 0 : 600 images, 295 états, 1775 / 5937 blocs ; symboles 9300 : nouveaux 2042 (session 2042, tampon 0), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 7258 ; autre émission 0 ; états exclusifs 295, partagés 0
+source 1 : 600 images, 226 états, 136 / 5175 blocs ; symboles 363 : nouveaux 67 (session 67, tampon 8), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 288 ; autre émission 0 ; états exclusifs 226, partagés 0
+collecteur : 521 états distincts, 0 communs, 521 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[363, 0], [0, 9300]] ; des états [[226, 0], [0, 295]]
+== e4e5_r2
+statut : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 280 état(s) perdu(s) (0 abandonné(s), 280 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 2 source(s), ordre entrelacé, 12.5 s ; images refusées 0
+fichier : 524288 octets, SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0
+chunks prouvés : 2 / 2
+source 0 : 600 images, 290 états, 1775 / 5639 blocs ; symboles 9300 : nouveaux 1959 (session 1959, tampon 83), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 7258 ; autre émission 0 ; états exclusifs 290, partagés 0
+source 1 : 600 images, 230 états, 136 / 5366 blocs ; symboles 363 : nouveaux 67 (session 67, tampon 0), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 296 ; autre émission 0 ; états exclusifs 230, partagés 0
+collecteur : 520 états distincts, 0 communs, 520 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[363, 0], [0, 9300]] ; des états [[230, 0], [0, 290]]
+== e4e5_r3
+statut : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 279 état(s) perdu(s) (0 abandonné(s), 279 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 2 source(s), ordre entrelacé, 12.2 s ; images refusées 0
+fichier : 524288 octets, SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0
+chunks prouvés : 2 / 2
+source 0 : 600 images, 291 états, 1775 / 5701 blocs ; symboles 9300 : nouveaux 1959 (session 1959, tampon 83), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 7258 ; autre émission 0 ; états exclusifs 291, partagés 0
+source 1 : 600 images, 230 états, 136 / 5412 blocs ; symboles 363 : nouveaux 64 (session 64, tampon 0), doublons de soi 0, d'une autre source 0, non attribuables 0, chunk déjà prouvé 0, autres 299 ; autre émission 0 ; états exclusifs 230, partagés 0
+collecteur : 521 états distincts, 0 communs, 521 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[363, 0], [0, 9300]] ; des états [[230, 0], [0, 291]]

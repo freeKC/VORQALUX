@@ -1,0 +1,103 @@
+{
+  "agreement": {
+    "calib_diff": 0,
+    "coset_block_diff": 0,
+    "product_wrong_payload": 0,
+    "real_block_diff": 0,
+    "states": 1162,
+    "states_disagree": 0
+  },
+  "ber_hard": 0.3693999790337857,
+  "ber_incoherent_states": null,
+  "ber_pilots": 0.35516087888213793,
+  "ber_pilots_incoherent_states": null,
+  "counts_mismatch": 0,
+  "displayed_code": 3,
+  "displayed_ones_fraction": 0.5000005492786628,
+  "early_stop": false,
+  "egaliseur": "oui",
+  "exit_code": 0,
+  "fast_decode": {
+    "compared": 1162,
+    "fast_decode_states": 1162,
+    "identical": 1162,
+    "neighbor_eq": true,
+    "rapport": "<travail>/arc3/prises_purete/ff1-GC-E5/sans/0.70/ff1-GC-E5/dec/rapport"
+  },
+  "frames": 1742,
+  "frames_banner": 1742,
+  "frames_locked": 1742,
+  "frames_without_banner_with_obs": 0,
+  "incoherent_counters": [],
+  "journal_counters_range": "337238869 à 337267235 (rangs 0 à 28366, compteur initial de la ligne start)",
+  "label": "ff1h-p4-t6",
+  "mi_obs_bits": 0.04679070410752569,
+  "mi_state_bits": 0.085502687352096,
+  "neighbor_eq": {
+    "apply_f32": false,
+    "config": "vorqalux fast-decode --neighbor-eq (NeighborEqConfig::default)",
+    "identity_zone_states": 1710,
+    "learn_every": 1,
+    "states_discarded_from_window": 679,
+    "states_equalized": 1162,
+    "window": 8,
+    "zone_states": 46480,
+    "zones": "8x5"
+  },
+  "obs_closer_to_neighbour": 0,
+  "obs_doubtful_identity": 841,
+  "obs_total": 1742,
+  "outside_counters_range": "-",
+  "program": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+  "sha_checked": 0,
+  "sha_mismatch": 0,
+  "states_evaluated": 1162,
+  "states_foreign": 0,
+  "states_incoherent": 0,
+  "states_outside": 0,
+  "states_product": 1162,
+  "states_type_mismatch": 0,
+  "types": [
+    {
+      "blocks": 17169,
+      "coset_ok": 0,
+      "gmi_bits": 0.03629534273821533,
+      "gmi_cellules_codees_bits": 0.036240809780307304,
+      "gmi_sans_egaliseur_bits": 0.03284781039516338,
+      "product_decoded": 0,
+      "states": 291,
+      "type": "c2:3"
+    },
+    {
+      "blocks": 13080,
+      "coset_ok": 0,
+      "gmi_bits": 0.03648508889093993,
+      "gmi_cellules_codees_bits": 0.03637973129872707,
+      "gmi_sans_egaliseur_bits": 0.03276620578567313,
+      "product_decoded": 0,
+      "states": 218,
+      "type": "c2:2"
+    },
+    {
+      "blocks": 4074,
+      "coset_ok": 0,
+      "gmi_bits": 0.274081033918412,
+      "gmi_cellules_codees_bits": 0.2739574984040918,
+      "gmi_sans_egaliseur_bits": 0.20637853982478904,
+      "product_decoded": 0,
+      "states": 291,
+      "type": "c4:3"
+    },
+    {
+      "blocks": 1086,
+      "coset_ok": 1086,
+      "gmi_bits": 0.9667155812219905,
+      "gmi_cellules_codees_bits": 0.9664176694466161,
+      "gmi_sans_egaliseur_bits": 0.9135694691307695,
+      "product_decoded": 1086,
+      "states": 362,
+      "type": "c8:0"
+    }
+  ],
+  "verdict": "RÉFÉRENCE COHÉRENTE"
+}

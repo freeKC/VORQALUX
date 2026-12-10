@@ -60,7 +60,7 @@ import com.vorqalux.receiver.core.Format
  * Écran du mode « Rapide (FF1) » : réglages et sessions persistées, puis capture (aperçu de
  * cadrage, progression, débits, pertes, files, chauffe, mémoire, processeur), puis fin (nom,
  * taille, SHA-256 relu). Toutes les grandeurs viennent de l'instantané natif ou du relevé de
- * l'appareil ; inconnu = `Format.UNKNOWN` (tiret long).
+ * l'appareil ; inconnu = `Format.UNKNOWN` (trait d'union).
  */
 @Composable
 fun FastScreen(
@@ -182,7 +182,7 @@ private fun FastSetup(
                     val f = if (st.fileSize != null && st.verifiedBytes != null && st.fileSize > 0) st.verifiedBytes.toDouble() / st.fileSize else null
                     KeyValue(
                         st.safeName ?: "(nom illisible)",
-                        if (st.finalized) "vérifié (SHA-256) — ${Format.bytes(st.fileSize)}" else "${Format.percent(f)} de ${Format.bytes(st.fileSize)}",
+                        if (st.finalized) "vérifié (SHA-256), ${Format.bytes(st.fileSize)}" else "${Format.percent(f)} de ${Format.bytes(st.fileSize)}",
                     )
                 }
             }
@@ -357,7 +357,7 @@ private fun FastPanel(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot?, 
                         color = VqColors.Verified,
                     )
                     KeyValue("Vérifié (Merkle)", "${Format.bytes(p.verifiedBytes)} / ${Format.bytes(p.fileSize)} (${Format.percent(p.fraction)})")
-                    KeyValue("Chunks", "${p.verified} vérifiés / ${p.chunkCount} — ${p.partial} partiels, ${p.decoding} en décodage")
+                    KeyValue("Chunks", "${p.verified} vérifiés / ${p.chunkCount}, ${p.partial} partiels, ${p.decoding} en décodage")
                 }
             }
         }
@@ -367,7 +367,7 @@ private fun FastPanel(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot?, 
             KeyValue("Instantané (5 s)", Format.rate(t.window.verifiedBytesPerS))
             KeyValue("Moyen (temps actif)", Format.rate(t.verifiedBytesPerSAvg))
             KeyValue("Temps actif", Format.duration(snap.time.activeMs))
-            KeyValue("Temps restant (estimation)", if (m == null) "—" else Format.eta(p?.let { it.fileSize - it.verifiedBytes }, t.verifiedBytesPerSAvg))
+            KeyValue("Temps restant (estimation)", if (m == null) "-" else Format.eta(p?.let { it.fileSize - it.verifiedBytes }, t.verifiedBytesPerSAvg))
             if ((t.resumedVerifiedBytes ?: 0) > 0) KeyValue("Repris du disque", Format.bytes(t.resumedVerifiedBytes))
         }
 
@@ -397,7 +397,7 @@ private fun FastPanel(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot?, 
             KeyValue("Mémoire (RSS / pic)", "${Format.bytes(snap.process.rssBytes)} / ${Format.bytes(snap.process.rssPeakBytes)}")
             KeyValue("Java / tas natif", "${Format.bytes(d?.javaUsedBytes)} / ${Format.bytes(d?.nativeHeapAllocatedBytes)}")
             KeyValue("Processeur (cœurs, 1 s)", Format.number(snap.process.cpuCores1s, 2))
-            KeyValue("Pose / ISO réels", "${Format.exposure(fvm.camera.lastMeta?.exposureNs)} / ${fvm.camera.lastMeta?.iso ?: "—"}")
+            KeyValue("Pose / ISO réels", "${Format.exposure(fvm.camera.lastMeta?.exposureNs)} / ${fvm.camera.lastMeta?.iso ?: "-"}")
             KeyValue("AF / AWB", "${CamConst.afName(fvm.camera.lastMeta?.afState)} / ${CamConst.awbName(fvm.camera.lastMeta?.awbState)}")
             KeyValue("Caméra", cam.phase.label + if (cam.settingsConfirmed == false) " (verrous non confirmés)" else "")
             ui.traceName?.let { KeyValue("Trace native", it) }

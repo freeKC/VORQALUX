@@ -1,0 +1,13 @@
+summary.json GC-E1, c_prise_purete.sh contre c_prise.sh sans (0,95) : clés différentes :
+/final_path /peak_rss_bytes /report_dir /timing/calib_deint_ms/max /timing/calib_deint_ms/mean /timing/calib_deint_ms/p50 /timing/calib_deint_ms/p95 /timing/frames_per_s /timing/front_ms/max /timing/front_ms/mean /timing/front_ms/p50 /timing/front_ms/p95 /timing/front_stage_mean_ms /timing/ingest_ms/max /timing/ingest_ms/mean /timing/ingest_ms/p50 /timing/ingest_ms/p95 /timing/ldpc_ms/max /timing/ldpc_ms/mean /timing/ldpc_ms/p50 /timing/ldpc_ms/p95 /timing/ldpc_states_per_s /timing/push_ms/max /timing/push_ms/mean /timing/push_ms/p50 /timing/push_ms/p95 /timing/read_ms/max /timing/read_ms/mean /timing/read_ms/p50 /timing/read_ms/p95 /timing/threads /timing/wall_s
+summary.txt GC-E1 (même comparaison) : lignes différentes :
+< fichier reconstruit : <travail>
+> fichier reconstruit : <travail>
+< calcul (ce PC, 2 fils, durées murales, machine éventuell
+<   front par étape (moyennes, ms) : marqueurs 28.60, bande
+< mémoire : pic résident du processus 91.2 Mio ; pic estim
+< pièces : <travail>/arc3/prises
+> calcul (ce PC, 4 fils, durées murales, machine éventuell
+>   front par étape (moyennes, ms) : marqueurs 19.62, bande
+> mémoire : pic résident du processus 97.9 Mio ; pic estim
+> pièces : <travail>/arc3/../arc

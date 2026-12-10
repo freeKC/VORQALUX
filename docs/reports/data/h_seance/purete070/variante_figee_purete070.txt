@@ -1,0 +1,8 @@
+Seuil de pureté 0,70, volet B de la séance H (DIAGNOSTIC) : commande figée APRÈS son contrôle sur les prises de la séance G, 2026-12-10T09:55:51+01:00
+c_prise_purete.sh : 98dfee28248ff44614465adbfd05d11f12fed55db597d7e06394c42ee63521c1
+c_prise_resume.py (de c_prise.sh, appelé inchangé) : 933f2023d25e1afc9118074093e15b69f3b1be5b9c54a19bb46485b23243f42c
+c_prise.sh (non modifié, pour mémoire) : 9a1dc6bdbb658a9a28c1959f67aa061044ddb610d9fac17a90f1e80d92f77bd5
+rustine : aucune nouvelle ; chaîne de <travail>/arc3 (rustine3.patch 3adf216aea2e6d020a25638b74a84717ba4704c04fc1b3a8adcbe12f2371bdff), variantes de recalage inactives
+binaires (ceux de c_prise.sh) : vorqalux 35ed60bda9591b8a5598b579bec43c1550bf559b51417b7564f97e4004fec2dd ; ff1-labreplay 6715e3d57b57efc094d620f325eca52ca6d67e05ce6b8c99962ea598208e1353
+outils de contrôle (hors commande) : k_controle.sh c40b599d15730e1b04f216f370ddf7108f50e6415063d1fd548a83b72c92a550 ; k_compare.py 98ac230d798d0f6f992acb478b5deb3a8e02478da23dd5af6a5065ceaca1f2f9
+Seule différence avec la forme « sans » de c_prise.sh : VQ_DIAG_PURITY=0.70 au second décodage ; liste de variables retirées de l'environnement étendue aux variables des lots souple, poids, échelle et norme (sans effet sur ce binaire, qui ne les lit pas).

@@ -111,7 +111,7 @@ fun SettingsScreen(vm: AppViewModel, ui: UiState) {
                 for (c in ui.cameras) {
                     val selected = (s.cameraId ?: def?.id) == c.id
                     Choice(
-                        c.title + if (c.id == def?.id) " — principale" else "",
+                        c.title + if (c.id == def?.id) " (principale)" else "",
                         selected,
                         c.modes.isNotEmpty(),
                         "${c.modes.size} mode(s) compatible(s), niveau ${CameraInfo.hardwareLevelName(c.hardwareLevel)}",
@@ -149,7 +149,7 @@ fun SettingsScreen(vm: AppViewModel, ui: UiState) {
                     }
                     Text(
                         "ISO : le plus bas conservant la luminosité mesurée par l'auto-exposition (plage annoncée " +
-                            "${cam.isoRange?.let { "${it.first}–${it.second}" } ?: "—"}). Les valeurs EFFECTIVES sont affichées pendant la capture.",
+                            "${cam.isoRange?.let { "${it.first}–${it.second}" } ?: "-"}). Les valeurs EFFECTIVES sont affichées pendant la capture.",
                         style = MaterialTheme.typography.labelSmall,
                         color = VqColors.Muted,
                     )
@@ -329,11 +329,11 @@ fun DiagnosticsScreen(vm: AppViewModel, ui: UiState) {
                 }
 
                 SectionCard("Mode réellement obtenu") {
-                    KeyValue("Caméra", camStatus.cameraId ?: "—")
+                    KeyValue("Caméra", camStatus.cameraId ?: "-")
                     KeyValue("Phase", camStatus.phase.label)
-                    KeyValue("Mode demandé", camStatus.requestedMode?.label ?: "—")
-                    KeyValue("Mode obtenu", camStatus.activeMode?.label ?: "—")
-                    KeyValue("Aperçu", camStatus.previewSize?.toString() ?: "—")
+                    KeyValue("Mode demandé", camStatus.requestedMode?.label ?: "-")
+                    KeyValue("Mode obtenu", camStatus.activeMode?.label ?: "-")
+                    KeyValue("Aperçu", camStatus.previewSize?.toString() ?: "-")
                     camStatus.error?.let { KeyValue("Erreur", it, VqColors.Error) }
                     camStatus.note?.let { KeyValue("Note", it, VqColors.Warning) }
                     val st = stats
@@ -341,20 +341,20 @@ fun DiagnosticsScreen(vm: AppViewModel, ui: UiState) {
                         val e = st.effective
                         val m = st.lastMeta
                         KeyValue("Cadence caméra mesurée", "${Format.number(st.cameraFps)} i/s (résultats de capture)")
-                        KeyValue("Plage AE effective", e?.aeTargetFps?.toString() ?: "—")
+                        KeyValue("Plage AE effective", e?.aeTargetFps?.toString() ?: "-")
                         KeyValue("Pose réelle (résultat de capture)", Format.exposure(m?.exposureNs))
-                        KeyValue("ISO réel", m?.iso?.toString() ?: "—")
+                        KeyValue("ISO réel", m?.iso?.toString() ?: "-")
                         CapLines(st.cap)
-                        KeyValue("Luminance moyenne (plan Y)", st.lastLuma?.let { "${Format.number(it, 0)} / 255" } ?: "—")
+                        KeyValue("Luminance moyenne (plan Y)", st.lastLuma?.let { "${Format.number(it, 0)} / 255" } ?: "-")
                         KeyValue("Durée d'image effective", Format.nanosAsMs(m?.frameDurationNs))
                         KeyValue("Rolling shutter skew", Format.nanosAsMs(m?.rollingShutterSkewNs))
-                        KeyValue("Distance de mise au point", m?.focusDistanceDiopters?.let { "${Format.number(it.toDouble(), 2)} dioptries" } ?: "—")
+                        KeyValue("Distance de mise au point", m?.focusDistanceDiopters?.let { "${Format.number(it.toDouble(), 2)} dioptries" } ?: "-")
                         KeyValue("États AE / AWB / AF", "${CamConst.aeName(m?.aeState)} / ${CamConst.awbName(m?.awbState)} / ${CamConst.afName(m?.afState)}")
-                        KeyValue("Modes AE / AF", "${e?.aeMode?.let { if (it == 0) "OFF" else "ON ($it)" } ?: "—"} / ${e?.afMode?.let { CameraInfo.afModeName(it) } ?: "—"}")
-                        KeyValue("Verrous AE / AWB (résultat)", "${e?.aeLock ?: "—"} / ${e?.awbLock ?: "—"}")
-                        KeyValue("Réduction de bruit / contours", "${e?.noiseReductionMode?.let { CameraInfo.offFastHqName(it) } ?: "—"} / ${e?.edgeMode?.let { CameraInfo.offFastHqName(it) } ?: "—"}")
-                        KeyValue("OIS / stabilisation vidéo", "${e?.oisMode?.let { if (it == 0) "OFF" else "ON" } ?: "—"} / ${e?.videoStabilizationMode?.let { CameraInfo.stabilizationName(it) } ?: "—"}")
-                        KeyValue("Flash / zoom", "${e?.flashMode?.let { if (it == 0) "OFF" else "ACTIF ($it)" } ?: "—"} / ${e?.zoomRatio?.let { "×" + Format.number(it.toDouble(), 2) } ?: "—"}")
+                        KeyValue("Modes AE / AF", "${e?.aeMode?.let { if (it == 0) "OFF" else "ON ($it)" } ?: "-"} / ${e?.afMode?.let { CameraInfo.afModeName(it) } ?: "-"}")
+                        KeyValue("Verrous AE / AWB (résultat)", "${e?.aeLock ?: "-"} / ${e?.awbLock ?: "-"}")
+                        KeyValue("Réduction de bruit / contours", "${e?.noiseReductionMode?.let { CameraInfo.offFastHqName(it) } ?: "-"} / ${e?.edgeMode?.let { CameraInfo.offFastHqName(it) } ?: "-"}")
+                        KeyValue("OIS / stabilisation vidéo", "${e?.oisMode?.let { if (it == 0) "OFF" else "ON" } ?: "-"} / ${e?.videoStabilizationMode?.let { CameraInfo.stabilizationName(it) } ?: "-"}")
+                        KeyValue("Flash / zoom", "${e?.flashMode?.let { if (it == 0) "OFF" else "ACTIF ($it)" } ?: "-"} / ${e?.zoomRatio?.let { "×" + Format.number(it.toDouble(), 2) } ?: "-"}")
                         KeyValue("Manuel appliqué", if (st.manualApplied) "oui : ${Format.exposure(st.manualExposureNs)}, ISO ${st.manualIso}" else "non")
                         KeyValue("Rotation passée au natif", "${st.rotationDeg}°")
                         st.cropRect?.let { KeyValue("Recadrage image", it) }
@@ -365,8 +365,8 @@ fun DiagnosticsScreen(vm: AppViewModel, ui: UiState) {
                         KeyValue("Erreurs d'acquisition", st.acquireErrors.toString())
                         KeyValue("Images remises au natif", st.framesSubmitted.toString())
                         KeyValue("Sans métadonnées associées", st.metaUnmatched.toString())
-                        KeyValue("Codes de retour", st.returnCodes.entries.joinToString { "${it.key}=${it.value}" }.ifEmpty { "—" })
-                        KeyValue("Dernier appel JNI", st.lastJniCallMs?.let { "${Format.number(it, 2)} ms" } ?: "—")
+                        KeyValue("Codes de retour", st.returnCodes.entries.joinToString { "${it.key}=${it.value}" }.ifEmpty { "-" })
+                        KeyValue("Dernier appel JNI", st.lastJniCallMs?.let { "${Format.number(it, 2)} ms" } ?: "-")
                     }
                 }
 
@@ -390,7 +390,7 @@ fun DiagnosticsScreen(vm: AppViewModel, ui: UiState) {
                         KeyValue("Trous / régressions d'horodatage", "${f.timestampGapFrames} / ${f.timestampRegressions}")
                         KeyValue("FPS traitement / capteur (5 s)", "${Format.number(f.fpsProcessing5s)} / ${Format.number(f.fpsCaptureSensor5s)}")
                         KeyValue("Démodulation moy. / 5 s / max", "${Format.number(f.procMsAvg, 2)} / ${Format.number(f.procMsAvg5s, 2)} / ${Format.number(f.procMsMax, 2)} ms")
-                        KeyValue("Dernière image", "${f.lastWidth ?: "—"}×${f.lastHeight ?: "—"}, rotation ${f.lastRotationDeg ?: "—"}°")
+                        KeyValue("Dernière image", "${f.lastWidth ?: "-"}×${f.lastHeight ?: "-"}, rotation ${f.lastRotationDeg ?: "-"}°")
                         s.lastFrameError?.let { KeyValue("Dernière image refusée", it, VqColors.Warning) }
                         val c = s.counters
                         if (c != null) {
@@ -410,7 +410,7 @@ fun DiagnosticsScreen(vm: AppViewModel, ui: UiState) {
                             KeyValue("Temps CPU du processus", Format.duration(it.cpuTimeNs?.div(1_000_000)))
                         }
                         KeyValue("Écran : acquisitions / délai 1er accrochage", "${s.screen.lockAcquisitions} / ${Format.duration(s.screen.timeToLockMs)}")
-                        KeyValue("Pose / ISO de la dernière image (natif)", "${Format.exposure(f.lastExposureNs)} / ${f.lastIso ?: "—"}")
+                        KeyValue("Pose / ISO de la dernière image (natif)", "${Format.exposure(f.lastExposureNs)} / ${f.lastIso ?: "-"}")
                         s.frameDump?.let { FrameDumpLines(it) }
                         if (s.tiles.isNotEmpty()) TileTable(s.tiles)
                         s.rxCounters?.let { rc ->
@@ -436,7 +436,7 @@ fun DiagnosticsScreen(vm: AppViewModel, ui: UiState) {
 fun CapLines(c: CapStatus) {
     KeyValue(
         "Plafond de pose",
-        c.phase.label + (c.capNs?.let { " — ${Format.exposure(it)}" } ?: ""),
+        c.phase.label + (c.capNs?.let { " : ${Format.exposure(it)}" } ?: ""),
         when (c.phase) {
             CapPhase.CAPPED -> VqColors.Locked
             CapPhase.UNSUPPORTED -> VqColors.Warning
@@ -444,8 +444,8 @@ fun CapLines(c: CapStatus) {
         },
     )
     c.plan?.let { KeyValue("Pose / ISO imposés", "${Format.exposure(it.exposureNs)} / ${it.iso}" + if (c.isoLimited) " (ISO en butée)" else "") }
-    if (c.aeExposureNs != null) KeyValue("Mesure de l'AE (pose × ISO)", "${Format.exposure(c.aeExposureNs)} × ${c.aeIso ?: "—"}")
-    c.mains?.let { KeyValue("Plafond automatique", (it.hz?.let { hz -> "$hz Hz — " } ?: "") + it.reason) }
+    if (c.aeExposureNs != null) KeyValue("Mesure de l'AE (pose × ISO)", "${Format.exposure(c.aeExposureNs)} × ${c.aeIso ?: "-"}")
+    c.mains?.let { KeyValue("Plafond automatique", (it.hz?.let { hz -> "$hz Hz : " } ?: "") + it.reason) }
     if (c.phase == CapPhase.CAPPED) {
         KeyValue("Luminance cible / mesurée", "${Format.number(c.targetLuma, 0)} / ${Format.number(c.lastLuma, 0)}")
         KeyValue("Réajustements", c.adjustments.toString() + if (c.hold) " (régulation figée : écran accroché)" else "")
@@ -463,7 +463,7 @@ fun CapLines(c: CapStatus) {
 fun FrameDumpLines(d: FrameDumpView) {
     KeyValue(
         "Images caméra enregistrées",
-        "${d.written} écrites / ${d.queued} retenues (1 sur ${d.everyN}, max ${d.maxFrames})" + if (d.active) "" else " — arrêté",
+        "${d.written} écrites / ${d.queued} retenues (1 sur ${d.everyN}, max ${d.maxFrames})" + if (d.active) "" else ", arrêté",
     )
     KeyValue("Sautées : file pleine / plafond", "${d.droppedFull} / ${d.skippedCap}")
     KeyValue("Volume écrit", Format.bytes(d.bytesWritten) + if (d.limitReached) " (plafond atteint)" else "")
@@ -493,12 +493,12 @@ private fun CameraCard(c: CameraInfo) {
         KeyValue("Orientation capteur", "${c.sensorOrientation}°")
         KeyValue("Niveau matériel", CameraInfo.hardwareLevelName(c.hardwareLevel))
         KeyValue("Capacités", c.capabilities.joinToString { CameraInfo.capabilityName(it) })
-        KeyValue("Matrice / zone active", "${c.pixelArray ?: "—"} / ${c.activeArray?.let { "${it.width()}×${it.height()}" } ?: "—"}")
+        KeyValue("Matrice / zone active", "${c.pixelArray ?: "-"} / ${c.activeArray?.let { "${it.width()}×${it.height()}" } ?: "-"}")
         KeyValue("Plages AE (i/s)", c.aeFpsRanges.joinToString(" "))
-        KeyValue("Exposition", c.exposureRangeNs?.let { "${Format.nanos(it.first)} à ${Format.nanos(it.second)}" } ?: "—")
-        KeyValue("ISO", c.isoRange?.let { "${it.first} à ${it.second}" } ?: "—")
+        KeyValue("Exposition", c.exposureRangeNs?.let { "${Format.nanos(it.first)} à ${Format.nanos(it.second)}" } ?: "-")
+        KeyValue("ISO", c.isoRange?.let { "${it.first} à ${it.second}" } ?: "-")
         KeyValue("Durée d'image max", Format.nanosAsMs(c.maxFrameDurationNs))
-        KeyValue("Mise au point minimale", c.minFocusDistanceDiopters?.let { if (it == 0f) "focale fixe" else "${Format.number(it.toDouble(), 2)} dioptries (${Format.number(100.0 / it, 1)} cm)" } ?: "—")
+        KeyValue("Mise au point minimale", c.minFocusDistanceDiopters?.let { if (it == 0f) "focale fixe" else "${Format.number(it.toDouble(), 2)} dioptries (${Format.number(100.0 / it, 1)} cm)" } ?: "-")
         KeyValue("Focales", c.focalLengthsMm.joinToString { "${Format.number(it.toDouble(), 2)} mm" })
         KeyValue("Modes AF", c.afModes.joinToString { CameraInfo.afModeName(it) })
         KeyValue("Verrous AE / AWB", "${c.aeLockAvailable} / ${c.awbLockAvailable}")
@@ -508,11 +508,11 @@ private fun CameraCard(c: CameraInfo) {
         KeyValue("Réduction de bruit", c.noiseReductionModes.joinToString { CameraInfo.offFastHqName(it) })
         KeyValue("Contours", c.edgeModes.joinToString { CameraInfo.offFastHqName(it) })
         KeyValue("Source d'horodatage", CameraInfo.timestampSourceName(c.timestampSource))
-        KeyValue("Zoom (plage)", c.zoomRatioRange?.let { "${it.first} à ${it.second}" } ?: "—")
+        KeyValue("Zoom (plage)", c.zoomRatioRange?.let { "${it.first} à ${it.second}" } ?: "-")
         KeyValue("Flash", if (c.flashAvailable) "présent (maintenu éteint)" else "absent")
         if (c.physicalCameraIds.isNotEmpty()) KeyValue("Caméras physiques", c.physicalCameraIds.joinToString())
         KeyValue("Clés de requête", "${c.requestKeys.size}")
-        KeyValue("Haute vitesse (tailles)", c.highSpeedSizes.joinToString(" ").ifEmpty { "—" })
+        KeyValue("Haute vitesse (tailles)", c.highSpeedSizes.joinToString(" ").ifEmpty { "-" })
         Text("Modes candidats retenus : ${c.modes.joinToString { it.label }.ifEmpty { "aucun" }}", style = MaterialTheme.typography.bodySmall, color = VqColors.Accent)
         Text("Tailles YUV_420_888 (durée minimale d'image) :", style = MaterialTheme.typography.labelSmall, color = VqColors.Muted)
         Text(

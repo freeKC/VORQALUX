@@ -29,6 +29,54 @@ PY() { python -I -B -X utf8 "$@"; }
 echo "== plan, registre, analyse figée, règle d'admission"
 verif "plan à jour" 0 "à jour" -- PY "$ICI/plan_h.py" --check
 verif "projet conforme" 0 "conforme" -- PY "$ICI/geler_registre_H.py" --controler
+verif "décisions du 2026-12-10 : aucune décision LIBRE ouverte" 0 "dont décisions LIBRES ouvertes : 0" -- PY "$ICI/geler_registre_H.py" --controler
+verif "critère : réduction du temps médian ≥ 15 % au registre" 0 "^0.15 reduction_15 b_depuis_origine" -- PY -c 'import json, sys; r = json.load(open(sys.argv[1], encoding="utf-8")); d = {x["cle"]: x.get("choix") for x in r["decisions_avant_gel"]}; print(r["volet_A"]["regles"]["reduction_mediane_min"], d["gain_A"], d["chronometre_critere"])' "$DEPOT/docs/reports/data/h_seance/registre_H_projet.json"
+# Contrôles des choix (M1) et champs à renseigner, sur une copie modifiée du projet en mémoire.
+CTRL='import importlib.util, sys
+s = importlib.util.spec_from_file_location("g", sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+p = m.lire_json(m.depot(m.REL_PROJET))
+cas = sys.argv[2]
+if cas == "gain": p["volet_A"]["regles"]["reduction_mediane_min"] = 0.13
+if cas == "chrono": p["volet_A"]["chronometres"]["b_depuis_origine"]["role"] = "information"
+if cas == "a_renseigner":
+    v = p["volet_B"]["decodages"]["variante_purete_070"]; v["commande"] = "À RENSEIGNER AVANT LE GEL"
+if cas == "origine": p["volet_A"]["chronometres"]["a_total_utilisateur"]["definition"] = "de la caméra prête au fichier"
+if cas == "sans_QB2b": del p["volet_B"]["questions"]["QB2b"]
+if cas == "budget":
+    c = p["volet_A"]["commande_essai"]; i = c.index("--budget-fils"); del c[i:i + 2]
+print("\n".join(m.controler(p, exiger_decisions=True)))'
+verif "variante 0,70 renseignée au registre : aucun champ à renseigner" 1 "^0$" -- bash -c 'python -I -B -X utf8 -c "$1" "$2" tel | grep -c RENSEIGNER' bash "$CTRL" "$ICI/geler_registre_H.py"
+verif "champ remis « à renseigner » : gel refusé" 0 "À RENSEIGNER AVANT LE GEL.*variante_purete_070/commande" -- PY -c "$CTRL" "$ICI/geler_registre_H.py" a_renseigner
+verif "variante 0,70 : commande et empreinte figées au registre" 0 "c_prise_purete.sh.*98dfee28248ff44614465adbfd05d11f12fed55db597d7e06394c42ee63521c1" -- PY -c 'import json, sys; v = json.load(open(sys.argv[1], encoding="utf-8"))["volet_B"]["decodages"]["variante_purete_070"]; print(v["commande"], v["sha256_variante"])' "$DEPOT/docs/reports/data/h_seance/registre_H_projet.json"
+verif "origine du temps total non suivie par sa définition : refusée (M1)" 0 "décision origine_chronometre_total" -- PY -c "$CTRL" "$ICI/geler_registre_H.py" origine
+verif "réduction 13 % au lieu de 15 % : refusée (M1)" 0 "décision gain_A" -- PY -c "$CTRL" "$ICI/geler_registre_H.py" gain
+verif "chronomètre du critère non suivi : refusé (M1)" 0 "décision chronometre_critere" -- PY -c "$CTRL" "$ICI/geler_registre_H.py" chrono
+verif "QB2b absente : refusée" 0 "critère QB2b absent" -- PY -c "$CTRL" "$ICI/geler_registre_H.py" sans_QB2b
+verif "K1 : budget de fils : R et M à 18 ≤ --budget-fils 18 au registre" 0 "^18 18 18 10 10$" -- PY -c 'import importlib.util, sys
+s = importlib.util.spec_from_file_location("g", sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+b, p = m.budget_fils(m.lire_json(m.depot(m.REL_PROJET))["volet_A"]); print(b, p["R"], p["M"], p["S"], p["P"])' "$ICI/geler_registre_H.py"
+verif "K1 : sans --budget-fils, R et M refusés (16)" 0 "configuration M : 18 fils.*16" -- PY -c "$CTRL" "$ICI/geler_registre_H.py" budget
+# K5 : écarts admis et refusés entre le pré-gel et le projet du gel.
+PREG='import importlib.util, json, sys
+s = importlib.util.spec_from_file_location("g", sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+a = m.lire_json(m.depot(m.REL_PROJET)); b = json.loads(json.dumps(a))
+for d in b["decisions_avant_gel"]:
+    if d["cle"] == "duree_mesure_A": d["choix"] = "60"; d["decide_par"] = "règle"
+    if d["cle"] == "bloc_A": d["choix"] = "repli"
+b["volet_A"]["regles"]["secondes"] = 60
+c = b["volet_A"]["commande_essai"]; c[c.index("--secondes") + 1] = "60"
+cas = sys.argv[2]
+if cas == "chrono":
+    [d for d in b["decisions_avant_gel"] if d["cle"] == "chronometre_critere"][0]["choix"] = "a_total_utilisateur"
+if cas == "seuil": b["volet_A"]["regles"]["reduction_mediane_min"] = 0.10
+if cas == "prediction": b["volet_A"]["predictions"][0]["enonce"] = "autre"
+if cas == "budget": c[c.index("--budget-fils") + 1] = "20"
+e = m.ecarts_pregel(a, b); print(len(e)); print("\n".join(e))'
+verif "K5 : seuls les champs mécaniques ont changé : admis" 0 "^0$" -- PY -c "$PREG" "$ICI/geler_registre_H.py" aucun
+verif "K5 : chronomètre du critère changé après le pré-gel : refusé" 0 "chronometre_critere/choix changé depuis le pré-gel" -- PY -c "$PREG" "$ICI/geler_registre_H.py" chrono
+verif "K5 : seuil de réduction changé après le pré-gel : refusé" 0 "reduction_mediane_min changé depuis le pré-gel" -- PY -c "$PREG" "$ICI/geler_registre_H.py" seuil
+verif "K5 : prédiction changée après le pré-gel : refusée" 0 "predictions/0/enonce changé" -- PY -c "$PREG" "$ICI/geler_registre_H.py" prediction
+verif "K5 : autre argument de la commande changé : refusé" 0 "commande_essai/.* changé depuis le pré-gel" -- PY -c "$PREG" "$ICI/geler_registre_H.py" budget
 verif "fichiers = registre G" 0 "f6b642dee9eacee2" -- PY "$ICI/geler_registre_H.py" --sha256-fichiers
 verif "analyse du volet A : autotest" 0 "tout passe" -- PY "$ICI/analyse_H_A.py" --autotest
 G=$DEPOT/docs/reports/data/g_seance_20261206/E20261206-223329-GC
@@ -39,13 +87,30 @@ echo "== préparation simulée (lit l'arbre RÉEL du dépôt, modifié ou non : 
 S=$T/seance
 verif "construire --simulation" 0 "SIMULATION" -- bash "$ICI/preparer_seance_H.sh" construire --seance "$S" --simulation
 verif "construire refuse un dossier déjà construit" 1 "dossier de séance neuf" -- bash "$ICI/preparer_seance_H.sh" construire --seance "$S" --simulation
-verif "gel refusé : décisions ouvertes" 1 "décision OUVERTE thermique_A" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --sortie "$T/figer_essai.json"
+verif "gel refusé : décisions mécaniques non encore fixées (mise en route)" 1 "décision OUVERTE duree_mesure_A" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --sortie "$T/figer_essai.json"
 verif "gel refusé : binaires de simulation" 1 "binaires de SIMULATION" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --sortie "$T/figer_essai.json"
 printf '{"statut": "FIGÉ"}\n' > "$T/deja.json"
 verif "gel refuse d'écraser un registre existant" 1 "jamais écrasé" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --sortie "$T/deja.json"
 verif "provisoire refusé dans le dépôt" 2 "hors du dépôt" -- PY "$ICI/geler_registre_H.py" --provisoire --seance "$S"
 verif "finaliser --simulation" 0 "prêt" -- bash "$ICI/preparer_seance_H.sh" finaliser --seance "$S" --simulation --serie FAUX0000000
 verif "finaliser sans registre figé refusé" 3 "registre" -- bash "$ICI/preparer_seance_H.sh" finaliser --seance "$S"
+verif "K5 : pré-gel écrit (hors dépôt pour l'essai)" 0 "pré-gel : .* écrit" -- PY "$ICI/geler_registre_H.py" --pre-geler --pregel "$T/pregel.json" --sans-sources
+verif "K5 : pré-gel jamais écrasé" 1 "jamais écrasé" -- PY "$ICI/geler_registre_H.py" --pre-geler --pregel "$T/pregel.json" --sans-sources
+# Mise en route fabriquée (rapports factices, aucune mesure) : combinaison tenue, R en 35 s : principal, D = 60.
+MER=$S/mise_en_route
+mkdir -p "$MER/c" "$MER/r" "$MER/m"
+printf 'ordre\tbloc\tconfig\tid\tcompte\tclasse\n1\tmise_en_route\tcapture\tc\tmise_en_route\t-\n2\tmise_en_route\tR\tr\tmise_en_route\t-\n3\tmise_en_route\tM\tm\tmise_en_route\t-\n' > "$MER/essais.tsv"
+for e in c r m; do
+  printf '{"etat": "termine", "plan_tenu": true, "erreurs": [], "visee": {"etat": "visee", "temps_jusqu_au_fichier_s": 35.0, "origine_s": 7.0, "depart_s": 6.8, "attente_visee_s": 3.0, "veille_source_de_visee": {"exemptee": true}}, "decodage": {"bilan": {"statut": "PASS", "conforme_attendu": true}}}\n' > "$MER/$e/rapport.json"
+done
+verif "K10 : --appliquer-mise-en-route écrit bloc, durée, secondes (projet hors dépôt)" 0 "bloc_A = principal, duree_mesure_A = 60" -- PY "$ICI/geler_registre_H.py" --appliquer-mise-en-route --seance "$S" --projet-sortie "$T/projet_applique.json"
+verif "K10 : regles.secondes et --secondes alignés sur D = 60" 0 "^60 60 60 principal$" -- PY -c 'import json, sys; r = json.load(open(sys.argv[1], encoding="utf-8")); c = r["volet_A"]["commande_essai"]; d = {x["cle"]: x["choix"] for x in r["decisions_avant_gel"]}
+print(r["volet_A"]["regles"]["secondes"], c[c.index("--secondes") + 1], d["duree_mesure_A"], d["bloc_A"])' "$T/projet_applique.json"
+PY -c 'import json, sys; p = json.load(open(sys.argv[1], encoding="utf-8")); [d for d in p["projet"]["decisions_avant_gel"] if d["cle"] == "chronometre_critere"][0]["choix"] = "a_total_utilisateur"; json.dump(p, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)' "$T/pregel.json" "$T/pregel_modifie.json"
+verif "K5 : gel refusé : projet différent du pré-gel" 1 "chronometre_critere/choix changé depuis le pré-gel" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --pregel "$T/pregel_modifie.json" --sortie "$T/figer_k5.json"
+verif "K5 : gel refusé : choix mécanique différent de la règle de mise en route" 1 "duree_mesure_A = None ≠ règle écrite appliquée à la mise en route \(60\)" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --pregel "$T/pregel.json" --sortie "$T/figer_k5.json"
+verif "K5 : gel refusé sans pré-gel" 1 "pré-gel absent" -- PY "$ICI/geler_registre_H.py" --figer --seance "$S" --pregel "$T/absent.json" --sortie "$T/figer_k5.json"
+rm -rf "$MER"
 verif "chemin à espace refusé" 2 "SANS espace" -- bash "$ICI/preparer_seance_H.sh" construire --seance "$T/a b" --simulation
 
 echo "== faux git : arbre propre (B1), HEAD avancé (B2)"
@@ -96,6 +161,7 @@ export VQ_H_CLASSES=reussi,reussi,jamais_vise,reussi,reussi,reussi,reussi,reussi
 verif "bloc principal : 8 essais, un « jamais visé » refait une fois" 0 "essais 1 à 8 faits" -- bouchon comparaison_A principal
 verif "ordre R M M R R M M R et reprise dans essais.tsv" 0 "^3.principal.M.H-pri-3-M-reprise.oui.reussi" -- cat "$S/volet_A-principal/essais.tsv"
 verif "fils et tailles de M transmis" 0 "vq_fils 4,4.*|vq_tailles 1920x1080,3840x2160" -- grep -h "H-pri-2-M" "$S/volet_A-principal-dry-run/journal.txt"
+verif "K1 : budget de fils 18 transmis à R et M" 0 "H-pri-1-R.*vq_budget_fils 18|vq_budget_fils 18.*H-pri-1-R" -- grep -h "am start" "$S/volet_A-principal-dry-run/journal.txt"
 verif "relance refusée" 1 "existe déjà" -- bouchon comparaison_A principal
 export VQ_H_CLASSES=technique,reussi,reussi,technique VQ_H_SUFFIXE=t1
 verif "deux échecs techniques de suite de R : arrêt (30)" 30 "deux échecs techniques de suite pour R" -- bouchon comparaison_A principal
@@ -104,6 +170,9 @@ verif "essai refusé : arrêt (31)" 31 "REFUSÉ" -- bouchon comparaison_A princi
 export VQ_H_CLASSES=reussi,reussi,reussi,reussi VQ_H_SUFFIXE=bis
 verif "reprise déclarée --depuis 5" 0 "essais 5 à 8 faits" -- bouchon comparaison_A principal --depuis 5
 unset VQ_H_CLASSES VQ_H_SUFFIXE
+verif "K4 : analyse d'un seul bloc quand d'autres existent : refusée" 3 "une seule famille.*oubliés" -- PY "$ICI/analyse_H_A.py" --volet "$S/volet_A-principal" --registre "$S/registre_H.json"
+verif "K4 : analyse_A passe TOUS les blocs de la séance" 0 "TOUS les blocs du volet A \(4\)" -- bouchon analyse_A courte
+verif "K12 : nettoyer_H (mc_rx_phone.sh clean)" 0 "nettoyer_H : .* ; code 0" -- bouchon nettoyer_H
 verif "place : 6 Gio, variante courte au plus" 0 "COURTE au plus" -- env VQ_H_LIBRE_GIO=6 bash -c '. "$1/env_H.sh" > /dev/null && place_H' bash "$S"
 verif "place : 3 Gio, volet B retiré" 4 "RETIRÉ" -- env VQ_H_LIBRE_GIO=3 bash -c '. "$1/env_H.sh" > /dev/null && place_H' bash "$S"
 verif "annonces dites" 0 "Essai 2 sur 8 : principal 4 K et grand-angle" -- cat "$T/voix.txt"

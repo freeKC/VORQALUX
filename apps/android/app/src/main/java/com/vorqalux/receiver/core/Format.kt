@@ -7,10 +7,10 @@ import kotlin.math.roundToLong
 /**
  * Mise en forme des grandeurs affichées (unités explicites, virgule décimale française).
  * Unités binaires : 1 Kio = 1024 o, 1 Mio = 1024 Kio, 1 Gio = 1024 Mio (DOSSIER §11).
- * Une valeur inconnue (`null`) s'affiche `Format.UNKNOWN` (tiret long), jamais 0.
+ * Une valeur inconnue (`null`) s'affiche `Format.UNKNOWN` (trait d'union), jamais 0.
  */
 object Format {
-    const val UNKNOWN = "—"
+    const val UNKNOWN = "-"
 
     private fun decimal(value: Double, digits: Int): String =
         String.format(Locale.ROOT, "%.${digits}f", value).replace('.', ',')

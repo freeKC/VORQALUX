@@ -34,7 +34,7 @@ object CamConst {
         AE_STATE_LOCKED -> "LOCKED"
         AE_STATE_FLASH_REQUIRED -> "FLASH_REQUIRED"
         AE_STATE_PRECAPTURE -> "PRECAPTURE"
-        null -> "—"
+        null -> "-"
         else -> "?$s"
     }
 
@@ -46,7 +46,7 @@ object CamConst {
         AF_STATE_FOCUSED_LOCKED -> "FOCUSED_LOCKED"
         AF_STATE_NOT_FOCUSED_LOCKED -> "NOT_FOCUSED_LOCKED"
         AF_STATE_PASSIVE_UNFOCUSED -> "PASSIVE_UNFOCUSED"
-        null -> "—"
+        null -> "-"
         else -> "?$s"
     }
 
@@ -55,7 +55,7 @@ object CamConst {
         AWB_STATE_SEARCHING -> "SEARCHING"
         AWB_STATE_CONVERGED -> "CONVERGED"
         AWB_STATE_LOCKED -> "LOCKED"
-        null -> "—"
+        null -> "-"
         else -> "?$s"
     }
 }

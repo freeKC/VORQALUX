@@ -358,7 +358,7 @@ class FastLogicTest {
     fun unknownFieldsAndNullsDoNotBreakParsing() {
         val s = FastSnapshot.parse("""{"abi":2,"state":"SEARCHING","futur":{"x":1},"pipeline":{"realtime_held":null},"process":{"rss_bytes":null}}""")
         assertNull(s.pipeline.realtimeHeld)
-        assertEquals("—", FastDisplay.realtime(null))
+        assertEquals("-", FastDisplay.realtime(null))
         assertNull(s.manifest)
         assertNull(s.progress)
     }
@@ -367,9 +367,9 @@ class FastLogicTest {
     fun displayStringsNeverInventValues() {
         assertEquals("0", FastDisplay.lostStates(FastCounters()))
         assertEquals("5 (2 jamais vus, 3 avant LDPC)", FastDisplay.lostStates(FastCounters(statesLost = 5, statesNeverSeen = 2, abandonedBeforeLdpc = 3)))
-        assertEquals("—", FastDisplay.thermal(null))
+        assertEquals("-", FastDisplay.thermal(null))
         assertEquals("modéré", FastDisplay.thermal(2))
-        assertEquals("—", FastDisplay.battery(null))
+        assertEquals("-", FastDisplay.battery(null))
         val d = reading(batteryLevelPct = 82, batteryTemperatureDc = 315, batteryVoltageMv = 4050, batteryCurrentUa = -850_000, charging = true)
         assertEquals("82 %, 31,5 °C, 4,05 V, -850 mA, en charge", FastDisplay.battery(d))
     }

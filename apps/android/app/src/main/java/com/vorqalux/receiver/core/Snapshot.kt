@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonObject
 /**
  * Modèle de l'instantané JSON rendu par [NativeCore.nativeSnapshotJson] (contrat documenté dans
  * NativeCore.kt et crates/ffi/src/session/snapshot.rs). Aucune valeur n'est calculée ici : une
- * grandeur absente du JSON (ou `null`) reste `null` et s'affiche `Format.UNKNOWN` (tiret long).
+ * grandeur absente du JSON (ou `null`) reste `null` et s'affiche `Format.UNKNOWN` (trait d'union).
  */
 @Serializable
 data class Snapshot(

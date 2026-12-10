@@ -152,8 +152,8 @@ class FunnelTableTest {
         assertTrue(FunnelTable.spans(d), "(fenêtre 2,5 s)" in FunnelTable.spans(d))
         // Instantané sans débits : tailles inconnues, jamais inventées.
         val old = Snapshot.parse(fixture("snapshot_searching.json"))
-        assertEquals("Inst. — s", FunnelTable.instantHeader(old))
-        assertTrue(FunnelTable.legend(old).startsWith("Brut = mots de code de — octets"))
+        assertEquals("Inst. - s", FunnelTable.instantHeader(old))
+        assertTrue(FunnelTable.legend(old).startsWith("Brut = mots de code de - octets"))
     }
 
     /** Instantané sans entonnoir (cœur plus ancien) : tout s'affiche `Format.UNKNOWN`, rien d'inventé. */

@@ -1,0 +1,117 @@
+== Réglage complet (marqueurs complet, recalage une image sur 1) ==
+Par image (ms, hors amorçage et réamorçage ; 52 images mesurées dont 2 d'amorçage, 0 de réamorçage ; 0 suivies) :
+  marqueurs (détection/suivi + homographie)  p50   30.348  p95   32.470  max   35.988  (moy.   30.674, n = 50)
+  bandeaux                                   p50    0.123  p95    0.135  max    0.138  (moy.    0.126, n = 50)
+  règles                                     p50    4.481  p95    4.570  max    4.622  (moy.    4.493, n = 50)
+  recalage                                   p50   36.044  p95   36.409  max   36.476  (moy.   29.855, n = 50)
+  échantillonnage                            p50   22.879  p95   23.244  max   23.394  (moy.   19.267, n = 50)
+  égalisation                                p50   10.970  p95   11.307  max   11.396  (moy.    9.439, n = 50)
+  front, images à 1 état(s) observé(s)       p50  104.872  p95  107.238  max  111.148  (moy.   93.853, n = 50)
+  front (somme des six)                      p50  104.872  p95  107.238  max  111.148  (moy.   93.853, n = 50)
+  assemblage et divers (par différence)      p50    8.726  p95   10.362  max   10.465  (moy.    6.445, n = 50)
+  push_frame complet                         p50  115.387  p95  152.722  max  155.852  (moy.  122.804, n = 50)
+  amorçage (image qui amorce)                p50   67.408  p95  103.904  max  103.904  (moy.   85.656, n = 2)
+  réamorçage (tentatives)                    -
+  lecture du plan (hors chaîne)              p50    0.001  p95    0.001  max    0.002  (moy.    0.001, n = 52)
+Par état (34 états décodés) :
+  étalonnage                                 p50    8.833  p95    9.056  max    9.061  (moy.    8.854, n = 34)
+  dont égaliseur à voisinage                 p50    0.000  p95    0.000  max    0.000  (moy.    0.000, n = 34)
+  π⁻¹ et débrouillage                        p50    2.440  p95    2.661  max    2.666  (moy.    2.454, n = 34)
+  LDPC (lots de 16, un fil)                  p50   25.072  p95   33.283  max   33.483  (moy.   25.968, n = 34)
+  itérations moyennes par bloc               p50    3.153  p95    4.576  max    4.576  (moy.    3.331, n = 34)
+  itérations max d'un bloc                   p50    4.000  p95    6.000  max    6.000  (moy.    4.412, n = 34)
+  images par état                            p50    2.000  p95    2.000  max    2.000  (moy.    1.529, n = 34)
+Charge (CALCUL, moyennes de ce banc, cœurs de cette classe) à 30 images/s : 15 états/s → 3.568 cœur(s) ; 20 états/s → 3.754 cœur(s)
+Décodage : 17 états, 1003 / 1003 blocs ; empreinte_decodage 5062269c0c5cacaf ; empreinte_blocs 34d8e5161c729f56 ; empreinte_etats 789095f897192b1f ; identiques sur 2 répétition(s) × 1 copie(s) : oui
+== Réglage complet_egal (marqueurs complet, recalage une image sur 1) ==
+Par image (ms, hors amorçage et réamorçage ; 52 images mesurées dont 2 d'amorçage, 0 de réamorçage ; 0 suivies) :
+  marqueurs (détection/suivi + homographie)  p50   30.444  p95   32.969  max   33.897  (moy.   30.761, n = 50)
+  bandeaux                                   p50    0.125  p95    0.139  max    0.157  (moy.    0.127, n = 50)
+  règles                                     p50    4.477  p95    4.569  max    4.668  (moy.    4.486, n = 50)
+  recalage                                   p50   36.016  p95   36.386  max   36.416  (moy.   29.830, n = 50)
+  échantillonnage                            p50   22.752  p95   23.118  max   23.221  (moy.   19.146, n = 50)
+  égalisation                                p50   10.959  p95   11.062  max   11.206  (moy.    9.397, n = 50)
+  front, images à 1 état(s) observé(s)       p50  104.600  p95  107.501  max  108.621  (moy.   93.748, n = 50)
+  front (somme des six)                      p50  104.600  p95  107.501  max  108.621  (moy.   93.748, n = 50)
+  assemblage et divers (par différence)      p50    8.743  p95   10.376  max   10.505  (moy.    6.462, n = 50)
+  push_frame complet                         p50  110.334  p95  148.374  max  148.576  (moy.  119.816, n = 50)
+  amorçage (image qui amorce)                p50   67.942  p95   68.540  max   68.540  (moy.   68.241, n = 2)
+  réamorçage (tentatives)                    -
+  lecture du plan (hors chaîne)              p50    0.001  p95    0.001  max    0.002  (moy.    0.001, n = 52)
+Par état (34 états décodés) :
+  étalonnage                                 p50   12.852  p95   16.661  max   17.066  (moy.   13.103, n = 34)
+  dont égaliseur à voisinage                 p50    4.039  p95    7.871  max    8.126  (moy.    4.277, n = 34)
+  π⁻¹ et débrouillage                        p50    2.422  p95    2.731  max    2.752  (moy.    2.445, n = 34)
+  LDPC (lots de 16, un fil)                  p50   16.017  p95   21.339  max   21.528  (moy.   16.996, n = 34)
+  itérations moyennes par bloc               p50    2.017  p95    2.831  max    2.831  (moy.    2.074, n = 34)
+  itérations max d'un bloc                   p50    3.000  p95    4.000  max    4.000  (moy.    2.647, n = 34)
+  images par état                            p50    2.000  p95    2.000  max    2.000  (moy.    1.529, n = 34)
+Charge (CALCUL, moyennes de ce banc, cœurs de cette classe) à 30 images/s : 15 états/s → 3.494 cœur(s) ; 20 états/s → 3.657 cœur(s)
+Décodage : 17 états, 1003 / 1003 blocs ; empreinte_decodage 5062269c0c5cacaf ; empreinte_blocs ef84496468a0bff2 ; empreinte_etats 60e26be9a71989e5 ; identiques sur 2 répétition(s) × 1 copie(s) : oui
+== Réglage suivi_n2 (marqueurs suivi, recalage une image sur 2) ==
+Par image (ms, hors amorçage et réamorçage ; 52 images mesurées dont 2 d'amorçage, 0 de réamorçage ; 50 suivies) :
+  marqueurs (détection/suivi + homographie)  p50    2.104  p95    2.403  max    2.601  (moy.    2.149, n = 50)
+  bandeaux                                   p50    0.133  p95    0.164  max    0.181  (moy.    0.136, n = 50)
+  règles                                     p50    4.492  p95    5.131  max    5.313  (moy.    4.592, n = 50)
+  recalage                                   p50    0.002  p95   36.412  max   36.519  (moy.   14.448, n = 50)
+  échantillonnage                            p50   22.782  p95   23.080  max   23.128  (moy.   19.163, n = 50)
+  égalisation                                p50   10.975  p95   11.204  max   11.211  (moy.    9.361, n = 50)
+  front, images à 1 état(s) observé(s)       p50   40.711  p95   77.227  max   77.736  (moy.   49.850, n = 50)
+  front (somme des six)                      p50   40.711  p95   77.227  max   77.736  (moy.   49.850, n = 50)
+  assemblage et divers (par différence)      p50    8.622  p95   10.332  max   10.473  (moy.    6.386, n = 50)
+  push_frame complet                         p50   78.537  p95   90.440  max   95.641  (moy.   78.833, n = 50)
+  amorçage (image qui amorce)                p50   68.665  p95   69.373  max   69.373  (moy.   69.019, n = 2)
+  réamorçage (tentatives)                    -
+  lecture du plan (hors chaîne)              p50    0.001  p95    0.001  max    0.002  (moy.    0.001, n = 52)
+Par état (34 états décodés) :
+  étalonnage                                 p50    8.831  p95    8.921  max    9.149  (moy.    8.843, n = 34)
+  dont égaliseur à voisinage                 p50    0.000  p95    0.000  max    0.000  (moy.    0.000, n = 34)
+  π⁻¹ et débrouillage                        p50    2.426  p95    2.534  max    2.730  (moy.    2.438, n = 34)
+  LDPC (lots de 16, un fil)                  p50   24.875  p95   34.415  max   34.891  (moy.   26.076, n = 34)
+  itérations moyennes par bloc               p50    3.153  p95    4.525  max    4.525  (moy.    3.356, n = 34)
+  itérations max d'un bloc                   p50    4.000  p95    6.000  max    6.000  (moy.    4.471, n = 34)
+  images par état                            p50    2.000  p95    2.000  max    2.000  (moy.    1.529, n = 34)
+Charge (CALCUL, moyennes de ce banc, cœurs de cette classe) à 30 images/s : 15 états/s → 2.247 cœur(s) ; 20 états/s → 2.434 cœur(s)
+Décodage : 17 états, 1003 / 1003 blocs ; empreinte_decodage 5062269c0c5cacaf ; empreinte_blocs cb677edb1eb83343 ; empreinte_etats e1b53c5f246ea2c8 ; identiques sur 2 répétition(s) × 1 copie(s) : oui
+== Réglage suivi_n2_egal (marqueurs suivi, recalage une image sur 2) ==
+Par image (ms, hors amorçage et réamorçage ; 52 images mesurées dont 2 d'amorçage, 0 de réamorçage ; 50 suivies) :
+  marqueurs (détection/suivi + homographie)  p50    2.127  p95    2.234  max    2.326  (moy.    2.125, n = 50)
+  bandeaux                                   p50    0.130  p95    0.158  max    0.217  (moy.    0.136, n = 50)
+  règles                                     p50    4.476  p95    4.832  max    5.091  (moy.    4.516, n = 50)
+  recalage                                   p50    0.002  p95   36.324  max   36.413  (moy.   14.445, n = 50)
+  échantillonnage                            p50   22.812  p95   23.093  max   23.227  (moy.   19.178, n = 50)
+  égalisation                                p50   10.976  p95   11.080  max   11.303  (moy.    9.359, n = 50)
+  front, images à 1 état(s) observé(s)       p50   40.651  p95   76.994  max   77.198  (moy.   49.758, n = 50)
+  front (somme des six)                      p50   40.651  p95   76.994  max   77.198  (moy.   49.758, n = 50)
+  assemblage et divers (par différence)      p50    8.634  p95   10.452  max   10.484  (moy.    6.400, n = 50)
+  push_frame complet                         p50   78.437  p95   83.449  max   86.491  (moy.   75.496, n = 50)
+  amorçage (image qui amorce)                p50   67.643  p95   67.837  max   67.837  (moy.   67.740, n = 2)
+  réamorçage (tentatives)                    -
+  lecture du plan (hors chaîne)              p50    0.001  p95    0.001  max    0.003  (moy.    0.001, n = 52)
+Par état (34 états décodés) :
+  étalonnage                                 p50   12.874  p95   16.705  max   16.790  (moy.   13.125, n = 34)
+  dont égaliseur à voisinage                 p50    4.036  p95    7.924  max    7.975  (moy.    4.280, n = 34)
+  π⁻¹ et débrouillage                        p50    2.457  p95    2.516  max    2.545  (moy.    2.448, n = 34)
+  LDPC (lots de 16, un fil)                  p50   15.177  p95   21.359  max   21.377  (moy.   16.570, n = 34)
+  itérations moyennes par bloc               p50    2.000  p95    2.814  max    2.814  (moy.    2.081, n = 34)
+  itérations max d'un bloc                   p50    2.000  p95    4.000  max    4.000  (moy.    2.529, n = 34)
+  images par état                            p50    2.000  p95    2.000  max    2.000  (moy.    1.529, n = 34)
+Charge (CALCUL, moyennes de ce banc, cœurs de cette classe) à 30 images/s : 15 états/s → 2.167 cœur(s) ; 20 états/s → 2.328 cœur(s)
+Décodage : 17 états, 1003 / 1003 blocs ; empreinte_decodage 5062269c0c5cacaf ; empreinte_blocs d495423db21114b8 ; empreinte_etats 72af0c7acaf95fc7 ; identiques sur 2 répétition(s) × 1 copie(s) : oui
+== Côte à côte (ms : moyenne (p50)) ==
+                                                    complet           complet_egal               suivi_n2          suivi_n2_egal
+  marqueurs                                   30.67 (30.35)          30.76 (30.44)            2.15 (2.10)            2.12 (2.13)
+  bandeaux                                      0.13 (0.12)            0.13 (0.13)            0.14 (0.13)            0.14 (0.13)
+  regles                                        4.49 (4.48)            4.49 (4.48)            4.59 (4.49)            4.52 (4.48)
+  recalage                                    29.86 (36.04)          29.83 (36.02)           14.45 (0.00)           14.45 (0.00)
+  echantillonnage                             19.27 (22.88)          19.15 (22.75)          19.16 (22.78)          19.18 (22.81)
+  egalisation                                  9.44 (10.97)           9.40 (10.96)           9.36 (10.97)           9.36 (10.98)
+  front (somme des six)                      93.85 (104.87)         93.75 (104.60)          49.85 (40.71)          49.76 (40.65)
+  push_frame                                122.80 (115.39)        119.82 (110.33)          78.83 (78.54)          75.50 (78.44)
+  étalonnage par état                           8.85 (8.83)          13.10 (12.85)            8.84 (8.83)          13.12 (12.87)
+  dont égaliseur à voisinage                    0.00 (0.00)            4.28 (4.04)            0.00 (0.00)            4.28 (4.04)
+  LDPC par état                               25.97 (25.07)          17.00 (16.02)          26.08 (24.87)          16.57 (15.18)
+  cœurs à 30 i/s, 15 états/s                           3.57                   3.49                   2.25                   2.17
+  blocs décodés / affichés                      1003 / 1003            1003 / 1003            1003 / 1003            1003 / 1003
+  empreinte_decodage                       5062269c0c5cacaf       5062269c0c5cacaf       5062269c0c5cacaf       5062269c0c5cacaf
+Épinglage : cœurs [6, 5, 4] ; échecs 0 ; images vues sur un autre cœur 0 ; effectif

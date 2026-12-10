@@ -1,0 +1,8 @@
+vq_fast_bench 0.1.0 (aarch64-android), sources 23407671f651c453, configuration 108d86bf52864f25
+10 fils logiques ; épinglage possible
+  classe c0 : cœurs [0, 1, 2, 3], 1959000 kHz max, capacité 253, CPU part 0xd80
+  classe c1 : cœurs [4, 5, 6], 2592000 kHz max, capacité 653, CPU part 0xd81
+  classe c2 : cœurs [7, 8], 2900000 kHz max, capacité 730, CPU part 0xd81
+  classe c3 : cœurs [9], 3207000 kHz max, capacité 1024, CPU part 0xd82
+cœurs permis au processus : Some([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+température max processeur : None °C

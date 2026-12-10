@@ -1,0 +1,88 @@
+# stages
+08:59:56 fr3 r1 LogonUI=0 charge="12/10/2026 08:59:56.860","6.981525"
+code 0
+09:02:02 fr3 r2 LogonUI=0 charge="12/10/2026 09:02:02.026","8.674437"
+code 0
+09:04:14 fr3 r3 LogonUI=0 charge="12/10/2026 09:04:14.222","11.375724"
+code 0
+09:06:24 gce1 r1 LogonUI=0 charge="12/10/2026 09:06:24.789","8.763566"
+code 0
+09:07:51 gce1 r2 LogonUI=0 charge="12/10/2026 09:07:51.318","17.697774"
+code 0
+09:09:21 gce1 r3 LogonUI=0 charge="12/10/2026 09:09:20.956","13.468017"
+code 0
+09:10:48 gce3 r1 LogonUI=0 charge="12/10/2026 09:10:48.100","5.833617"
+code 0
+09:17:31 gce3 r2 LogonUI=0 charge="12/10/2026 09:17:31.405","13.150299"
+code 0
+09:24:55 gce3 r3 LogonUI=0 charge="12/10/2026 09:24:55.277","11.887781"
+code 0
+09:31:41 gce5p r1 LogonUI=0 charge="12/10/2026 09:31:41.555","10.201211"
+code 0
+09:38:02 gce5p r2 LogonUI=0 charge="12/10/2026 09:38:02.819","8.665108"
+code 0
+09:44:08 gce5p r3 LogonUI=0 charge="12/10/2026 09:44:08.333","5.697452"
+code 0
+FIN
+# realtime
+09:50:46 ext_f2 r1 LogonUI=0 charge="12/10/2026 09:50:46.178","11.315863"
+code 0
+09:51:09 ext_f2 r2 LogonUI=0 charge="12/10/2026 09:51:09.500","28.640701"
+code 0
+09:51:32 ext_f2 r3 LogonUI=0 charge="12/10/2026 09:51:32.863","26.103351"
+code 0
+09:51:56 ext_f3 r1 LogonUI=0 charge="12/10/2026 09:51:56.287","22.580469"
+code 0
+09:52:19 ext_f3 r2 LogonUI=0 charge="12/10/2026 09:52:19.399","14.972610"
+code 0
+09:52:42 ext_f3 r3 LogonUI=0 charge="12/10/2026 09:52:42.488","16.405329"
+code 0
+09:53:05 ext_f3_egal r1 LogonUI=0 charge="12/10/2026 09:53:05.649","14.671449"
+code 0
+09:53:28 ext_f3_egal r2 LogonUI=0 charge="12/10/2026 09:53:28.777","15.680524"
+code 0
+09:53:52 ext_f3_egal r3 LogonUI=0 charge="12/10/2026 09:53:52.075","20.786143"
+code 0
+09:54:15 ext_f3_x15 r1 LogonUI=0 charge="12/10/2026 09:54:15.419","23.280197"
+code 0
+09:54:38 ext_f3_x15 r2 LogonUI=0 charge="12/10/2026 09:54:38.921","20.212582"
+code 0
+09:55:02 ext_f3_x15 r3 LogonUI=0 charge="12/10/2026 09:55:02.305","14.474924"
+code 0
+09:55:25 gce1_f3 r1 LogonUI=0 charge="12/10/2026 09:55:25.858","22.161060"
+code 0
+09:55:49 gce1_f3 r2 LogonUI=0 charge="12/10/2026 09:55:49.216","13.006181"
+code 0
+09:56:12 gce1_f3 r3 LogonUI=0 charge="12/10/2026 09:56:12.668","12.208942"
+code 0
+09:56:35 gce1_f3_egal r1 LogonUI=0 charge="12/10/2026 09:56:35.849","8.824278"
+code 0
+09:56:59 gce1_f3_egal r2 LogonUI=0 charge="12/10/2026 09:56:59.074","11.354139"
+code 0
+09:57:22 gce1_f3_egal r3 LogonUI=0 charge="12/10/2026 09:57:22.345","13.736247"
+code 0
+FIN
+10:04:08 gce3_f3 r1 LogonUI=0 charge="12/10/2026 10:04:11.695","16.593481"
+10:04:32 gce3_f3 r2 LogonUI=0 charge="12/10/2026 10:04:35.144","24.760650"
+10:04:55 gce3_f3 r3 LogonUI=0 charge="12/10/2026 10:04:58.447","16.046990"
+10:05:18 gce5p_f3 r1 LogonUI=0 charge="12/10/2026 10:05:21.732","19.214289"
+10:05:42 gce5p_f3 r2 LogonUI=0 charge="12/10/2026 10:05:45.284","30.552117"
+10:06:05 gce5p_f3 r3 LogonUI=0 charge="12/10/2026 10:06:08.409","18.574664"
+# ldpc et ingest
+09:58:22 r1 LogonUI=0
+09:58:30 r2 LogonUI=0
+09:58:37 r3 LogonUI=0
+# rendu
+09:59:12 r1 LogonUI=0
+09:59:59 r2 LogonUI=0
+10:00:34 r3 LogonUI=0
+# multi
+10:01:46 e4 r1 LogonUI=0
+10:02:06 e5 r1 LogonUI=0
+10:02:17 e4e5 r1 LogonUI=0
+10:02:30 e4 r2 LogonUI=0
+10:02:40 e5 r2 LogonUI=0
+10:02:51 e4e5 r2 LogonUI=0
+10:03:04 e4 r3 LogonUI=0
+10:03:13 e5 r3 LogonUI=0
+10:03:23 e4e5 r3 LogonUI=0

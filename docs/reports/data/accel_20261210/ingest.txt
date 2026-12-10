@@ -1,0 +1,9 @@
+== passe 1
+Ingestion vq-rx (code 3, 30 Mio, 120 chunks, 387 états produits, 352 ingérés) : 54013 symboles/s, 153.0 états/s sur un fil ; par état p50    0.309  p95   50.680  max  453.329  (moy.    6.535, n = 352) ms ; finalisation 24.6 ms ; SHA-256 identique
+  besoin au rythme réel (CALCUL) : 5295 symboles/s à 15 états/s, 7060 à 20 ; préparation 42 ms, production des états 101 ms
+== passe 2
+Ingestion vq-rx (code 3, 30 Mio, 120 chunks, 387 états produits, 352 ingérés) : 54554 symboles/s, 154.5 états/s sur un fil ; par état p50    0.314  p95   49.371  max  449.321  (moy.    6.470, n = 352) ms ; finalisation 24.6 ms ; SHA-256 identique
+  besoin au rythme réel (CALCUL) : 5295 symboles/s à 15 états/s, 7060 à 20 ; préparation 41 ms, production des états 100 ms
+== passe 3
+Ingestion vq-rx (code 3, 30 Mio, 120 chunks, 387 états produits, 352 ingérés) : 52222 symboles/s, 147.9 états/s sur un fil ; par état p50    0.340  p95   52.199  max  477.130  (moy.    6.759, n = 352) ms ; finalisation 27.8 ms ; SHA-256 identique
+  besoin au rythme réel (CALCUL) : 5295 symboles/s à 15 états/s, 7060 à 20 ; préparation 40 ms, production des états 101 ms

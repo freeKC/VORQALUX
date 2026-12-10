@@ -108,7 +108,7 @@ fun DoneScreen(vm: AppViewModel, ui: UiState) {
                     val r = e.result
                     KeyValue("Octets écrits", Format.exactBytes(r.bytesWritten))
                     KeyValue("SHA-256 lu à la source", Format.groupedHex(r.sourceSha256), mono = true)
-                    KeyValue("SHA-256 relu à la destination", r.readBackSha256?.let { Format.groupedHex(it) } ?: "—", mono = true)
+                    KeyValue("SHA-256 relu à la destination", r.readBackSha256?.let { Format.groupedHex(it) } ?: "-", mono = true)
                     if (r.verified) {
                         Text("Copie vérifiée : relecture identique au SHA-256 du manifeste.", color = VqColors.Verified)
                     } else if (r.readBackError != null) {

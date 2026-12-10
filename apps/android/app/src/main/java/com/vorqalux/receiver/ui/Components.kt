@@ -48,7 +48,7 @@ fun stateLabel(state: String?): String = when (state) {
     "LOW_STORAGE" -> "Stockage insuffisant"
     "THERMAL" -> "Surchauffe"
     "ERROR" -> "Erreur"
-    null -> "—"
+    null -> "-"
     else -> state
 }
 
@@ -119,7 +119,7 @@ fun chunkColor(c: Char): Color = when (c) {
 fun ChunkMap(map: ChunkMapView, modifier: Modifier = Modifier) {
     val n = map.worst.length
     if (n == 0) {
-        Text("Carte des chunks : —", style = MaterialTheme.typography.bodySmall, color = VqColors.Muted)
+        Text("Carte des chunks : -", style = MaterialTheme.typography.bodySmall, color = VqColors.Muted)
         return
     }
     val cols = max(1, ceil(sqrt(n * 4.0)).toInt()).coerceAtMost(64)

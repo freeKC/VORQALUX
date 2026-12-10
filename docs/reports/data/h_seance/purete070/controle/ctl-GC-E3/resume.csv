@@ -1,0 +1,3 @@
+variante,seuil,statut,fichier_sha_attendu,rangees_propres_moy,crc_faux,perdus_c2:2,perdus_c4:3,perdus_c8:0,perdus_c2:3
+sans,0.70,PASS,oui,1.0,0,4064/13020,0/4060,0/1089,16381/17169
+sans,ref,PASS,oui,0.935,0,4700/13020,0/4060,0/1089,17157/17169
