@@ -162,7 +162,7 @@ def sequence(variante):
             if bloc == "secondaire" and i == 1:
                 cmd += " ; seulement si 30 min au plus se sont écoulées depuis l'accueil"
             add("A", f"A-{bloc[:3]}-{i:02d}", f"bloc {bloc}, essai {i}/{len(ordre)} : {c} ({LIBELLES[c]})", "H-A",
-                cmd, n, dv, f"Essai {i} sur {len(ordre)} : {LIBELLES[c]}. Replacez-vous, puis visez l'écran.")
+                cmd, n, dv, f"Essai {i} sur {len(ordre)}. Visez l'écran.")
     add("A", "A-arret", "contrôle et arrêt de l'émission H-A", "H-A", "emission_etat ; emission_arreter",
         d["emission_arreter"][0], d["emission_arreter"][1], "-")
     add("B", "B-transition", "application de capture du labo, statut du téléphone", "aucune", "bash \"$R\" --status",

@@ -43,7 +43,10 @@ durées : `plan_H.tsv` (`plan_h.py --durees`) ; outils : `lab/tools/seanceH/`. R
 - Avant chaque émission, écran libre : « Je vais lancer l'émission EN PLEIN ÉCRAN. Avertissement : la
   diffusion fait scintiller des motifs à 5 à 20 Hz ; déconseillé aux personnes photosensibles ; ne fixez
   pas l'écran. Répondez « go » pour lancer. »
-- Volet A (dit par les fonctions) : « Essai i sur n : <configuration>. Replacez-vous, puis visez l'écran. »
+- Annonces COURTES (demande du propriétaire du 2026-12-10) : seulement ce qu'il doit faire. Un « go » lui est
+  redemandé avant chaque émission ; pause possible ENTRE deux émissions ou deux blocs, à sa demande seulement,
+  horodatée au journal (`variantes.pauses` : règles de temps en présence effective). Aucun résultat ne lui est dit.
+- Volet A (dit par les fonctions) : « Essai i sur n. Visez l'écran. »
   Le téléphone affiche « VISEZ L'ÉCRAN », bipe au départ réel (2 s de visée stable) et deux fois à la fin.
   Environ 32 cm, l'écran entier dans l'aperçu.
 - Avant le gel : « Je fige le registre : quelques minutes de pause pour vous. »

@@ -13,14 +13,14 @@ courte	5	MR	MR-M	essai de décodage de mise en route : M (principal 4 K et grand
 courte	6	MR	MR-arret	arrêt de l'émission de mise en route	H-A-MR	emission_arreter	10	20	-
 courte	7	-	gel	GEL du registre (durée d'essai par la règle écrite, repli éventuel), commit, publication	aucune	geler_registre_H.py --figer ; commit ; finaliser	300	600	Je fige le registre : quelques minutes de pause pour vous.
 courte	8	A	A-emission	émission continue H-A (12 Mio, M = 20), comptée	H-A	emission_H A, puis « go », puis emission_H A go	45	90	Je vais lancer l'émission EN PLEIN ÉCRAN. Avertissement : motifs qui scintillent à 5 à 20 Hz ; déconseillé aux personnes photosensibles ; ne fixez pas l'écran. Répondez « go » pour lancer.
-courte	9	A	A-pri-01	bloc principal, essai 1/8 : R (principal 4 K seul)	H-A	comparaison_A principal (une commande pour les 8 essais du bloc, en arrière-plan)	85	190	Essai 1 sur 8 : principal 4 K seul. Replacez-vous, puis visez l'écran.
-courte	10	A	A-pri-02	bloc principal, essai 2/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 2 sur 8 : principal 4 K et grand-angle. Replacez-vous, puis visez l'écran.
-courte	11	A	A-pri-03	bloc principal, essai 3/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 3 sur 8 : principal 4 K et grand-angle. Replacez-vous, puis visez l'écran.
-courte	12	A	A-pri-04	bloc principal, essai 4/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 4 sur 8 : principal 4 K seul. Replacez-vous, puis visez l'écran.
-courte	13	A	A-pri-05	bloc principal, essai 5/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 5 sur 8 : principal 4 K seul. Replacez-vous, puis visez l'écran.
-courte	14	A	A-pri-06	bloc principal, essai 6/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 6 sur 8 : principal 4 K et grand-angle. Replacez-vous, puis visez l'écran.
-courte	15	A	A-pri-07	bloc principal, essai 7/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 7 sur 8 : principal 4 K et grand-angle. Replacez-vous, puis visez l'écran.
-courte	16	A	A-pri-08	bloc principal, essai 8/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 8 sur 8 : principal 4 K seul. Replacez-vous, puis visez l'écran.
+courte	9	A	A-pri-01	bloc principal, essai 1/8 : R (principal 4 K seul)	H-A	comparaison_A principal (une commande pour les 8 essais du bloc, en arrière-plan)	85	190	Essai 1 sur 8. Visez l'écran.
+courte	10	A	A-pri-02	bloc principal, essai 2/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 2 sur 8. Visez l'écran.
+courte	11	A	A-pri-03	bloc principal, essai 3/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 3 sur 8. Visez l'écran.
+courte	12	A	A-pri-04	bloc principal, essai 4/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 4 sur 8. Visez l'écran.
+courte	13	A	A-pri-05	bloc principal, essai 5/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 5 sur 8. Visez l'écran.
+courte	14	A	A-pri-06	bloc principal, essai 6/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 6 sur 8. Visez l'écran.
+courte	15	A	A-pri-07	bloc principal, essai 7/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 7 sur 8. Visez l'écran.
+courte	16	A	A-pri-08	bloc principal, essai 8/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 8 sur 8. Visez l'écran.
 courte	17	A	A-arret	contrôle et arrêt de l'émission H-A	H-A	emission_etat ; emission_arreter	10	20	-
 courte	18	B	B-transition	application de capture du labo, statut du téléphone	aucune	bash "$R" --status	90	150	Ouvrez l'application VORQALUX Lab Capture, téléphone toujours branché.
 courte	19	B	B-emission-20	émission continue H-B20 (512 Kio, M = 20)	H-B20	emission_H B20, puis « go », puis emission_H B20 go	45	90	Je vais lancer l'émission EN PLEIN ÉCRAN. Avertissement : motifs qui scintillent à 5 à 20 Hz ; déconseillé aux personnes photosensibles ; ne fixez pas l'écran. Répondez « go » pour lancer.
@@ -38,22 +38,22 @@ complete	7	MR	MR-P	essai de décodage de mise en route : P (deux capteurs en 108
 complete	8	MR	MR-arret	arrêt de l'émission de mise en route	H-A-MR	emission_arreter	10	20	-
 complete	9	-	gel	GEL du registre (durée d'essai par la règle écrite, repli éventuel), commit, publication	aucune	geler_registre_H.py --figer ; commit ; finaliser	300	600	Je fige le registre : quelques minutes de pause pour vous.
 complete	10	A	A-emission	émission continue H-A (12 Mio, M = 20), comptée	H-A	emission_H A, puis « go », puis emission_H A go	45	90	Je vais lancer l'émission EN PLEIN ÉCRAN. Avertissement : motifs qui scintillent à 5 à 20 Hz ; déconseillé aux personnes photosensibles ; ne fixez pas l'écran. Répondez « go » pour lancer.
-complete	11	A	A-pri-01	bloc principal, essai 1/8 : R (principal 4 K seul)	H-A	comparaison_A principal (une commande pour les 8 essais du bloc, en arrière-plan)	85	190	Essai 1 sur 8 : principal 4 K seul. Replacez-vous, puis visez l'écran.
-complete	12	A	A-pri-02	bloc principal, essai 2/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 2 sur 8 : principal 4 K et grand-angle. Replacez-vous, puis visez l'écran.
-complete	13	A	A-pri-03	bloc principal, essai 3/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 3 sur 8 : principal 4 K et grand-angle. Replacez-vous, puis visez l'écran.
-complete	14	A	A-pri-04	bloc principal, essai 4/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 4 sur 8 : principal 4 K seul. Replacez-vous, puis visez l'écran.
-complete	15	A	A-pri-05	bloc principal, essai 5/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 5 sur 8 : principal 4 K seul. Replacez-vous, puis visez l'écran.
-complete	16	A	A-pri-06	bloc principal, essai 6/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 6 sur 8 : principal 4 K et grand-angle. Replacez-vous, puis visez l'écran.
-complete	17	A	A-pri-07	bloc principal, essai 7/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 7 sur 8 : principal 4 K et grand-angle. Replacez-vous, puis visez l'écran.
-complete	18	A	A-pri-08	bloc principal, essai 8/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 8 sur 8 : principal 4 K seul. Replacez-vous, puis visez l'écran.
-complete	19	A	A-sec-01	bloc secondaire, essai 1/8 : S (principal 1080 seul)	H-A	comparaison_A secondaire (une commande pour les 8 essais du bloc, en arrière-plan) ; seulement si 30 min au plus se sont écoulées depuis l'accueil	76	150	Essai 1 sur 8 : principal 1080 seul. Replacez-vous, puis visez l'écran.
-complete	20	A	A-sec-02	bloc secondaire, essai 2/8 : P (deux capteurs en 1080)	H-A	(suite)	65	150	Essai 2 sur 8 : deux capteurs en 1080. Replacez-vous, puis visez l'écran.
-complete	21	A	A-sec-03	bloc secondaire, essai 3/8 : P (deux capteurs en 1080)	H-A	(suite)	65	150	Essai 3 sur 8 : deux capteurs en 1080. Replacez-vous, puis visez l'écran.
-complete	22	A	A-sec-04	bloc secondaire, essai 4/8 : S (principal 1080 seul)	H-A	(suite)	76	150	Essai 4 sur 8 : principal 1080 seul. Replacez-vous, puis visez l'écran.
-complete	23	A	A-sec-05	bloc secondaire, essai 5/8 : S (principal 1080 seul)	H-A	(suite)	76	150	Essai 5 sur 8 : principal 1080 seul. Replacez-vous, puis visez l'écran.
-complete	24	A	A-sec-06	bloc secondaire, essai 6/8 : P (deux capteurs en 1080)	H-A	(suite)	65	150	Essai 6 sur 8 : deux capteurs en 1080. Replacez-vous, puis visez l'écran.
-complete	25	A	A-sec-07	bloc secondaire, essai 7/8 : P (deux capteurs en 1080)	H-A	(suite)	65	150	Essai 7 sur 8 : deux capteurs en 1080. Replacez-vous, puis visez l'écran.
-complete	26	A	A-sec-08	bloc secondaire, essai 8/8 : S (principal 1080 seul)	H-A	(suite)	76	150	Essai 8 sur 8 : principal 1080 seul. Replacez-vous, puis visez l'écran.
+complete	11	A	A-pri-01	bloc principal, essai 1/8 : R (principal 4 K seul)	H-A	comparaison_A principal (une commande pour les 8 essais du bloc, en arrière-plan)	85	190	Essai 1 sur 8. Visez l'écran.
+complete	12	A	A-pri-02	bloc principal, essai 2/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 2 sur 8. Visez l'écran.
+complete	13	A	A-pri-03	bloc principal, essai 3/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 3 sur 8. Visez l'écran.
+complete	14	A	A-pri-04	bloc principal, essai 4/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 4 sur 8. Visez l'écran.
+complete	15	A	A-pri-05	bloc principal, essai 5/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 5 sur 8. Visez l'écran.
+complete	16	A	A-pri-06	bloc principal, essai 6/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 6 sur 8. Visez l'écran.
+complete	17	A	A-pri-07	bloc principal, essai 7/8 : M (principal 4 K et grand-angle)	H-A	(suite)	65	150	Essai 7 sur 8. Visez l'écran.
+complete	18	A	A-pri-08	bloc principal, essai 8/8 : R (principal 4 K seul)	H-A	(suite)	65	150	Essai 8 sur 8. Visez l'écran.
+complete	19	A	A-sec-01	bloc secondaire, essai 1/8 : S (principal 1080 seul)	H-A	comparaison_A secondaire (une commande pour les 8 essais du bloc, en arrière-plan) ; seulement si 30 min au plus se sont écoulées depuis l'accueil	76	150	Essai 1 sur 8. Visez l'écran.
+complete	20	A	A-sec-02	bloc secondaire, essai 2/8 : P (deux capteurs en 1080)	H-A	(suite)	65	150	Essai 2 sur 8. Visez l'écran.
+complete	21	A	A-sec-03	bloc secondaire, essai 3/8 : P (deux capteurs en 1080)	H-A	(suite)	65	150	Essai 3 sur 8. Visez l'écran.
+complete	22	A	A-sec-04	bloc secondaire, essai 4/8 : S (principal 1080 seul)	H-A	(suite)	76	150	Essai 4 sur 8. Visez l'écran.
+complete	23	A	A-sec-05	bloc secondaire, essai 5/8 : S (principal 1080 seul)	H-A	(suite)	76	150	Essai 5 sur 8. Visez l'écran.
+complete	24	A	A-sec-06	bloc secondaire, essai 6/8 : P (deux capteurs en 1080)	H-A	(suite)	65	150	Essai 6 sur 8. Visez l'écran.
+complete	25	A	A-sec-07	bloc secondaire, essai 7/8 : P (deux capteurs en 1080)	H-A	(suite)	65	150	Essai 7 sur 8. Visez l'écran.
+complete	26	A	A-sec-08	bloc secondaire, essai 8/8 : S (principal 1080 seul)	H-A	(suite)	76	150	Essai 8 sur 8. Visez l'écran.
 complete	27	A	A-arret	contrôle et arrêt de l'émission H-A	H-A	emission_etat ; emission_arreter	10	20	-
 complete	28	B	B-transition	application de capture du labo, statut du téléphone	aucune	bash "$R" --status	90	150	Ouvrez l'application VORQALUX Lab Capture, téléphone toujours branché.
 complete	29	B	B-emission-20	émission continue H-B20 (512 Kio, M = 20)	H-B20	emission_H B20, puis « go », puis emission_H B20 go	45	90	Je vais lancer l'émission EN PLEIN ÉCRAN. Avertissement : motifs qui scintillent à 5 à 20 Hz ; déconseillé aux personnes photosensibles ; ne fixez pas l'écran. Répondez « go » pour lancer.

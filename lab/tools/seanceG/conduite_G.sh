@@ -175,9 +175,9 @@ cadrer() {
   out=$(_g bash "$R" --cadrage --step "$step" --distance-cm "$d" "$@") || rc=$?
   printf '%s\n' "$out"
   case "$rc" in
-    0) dire "Cadrage bon. Gardez cette position." ;;
+    0) dire "Bon. Ne bougez plus." ;;
     28) dire "Cadrage : $(printf '%s\n' "$out" | grep '^CONSIGNE' | tail -1 | sed 's/^CONSIGNE *: *//')" ;;
-    1) dire "Écran non localisé : l'écran entier doit être dans l'image, ses quatre coins visibles." ;;
+    1) dire "Je ne vois pas tout l'écran. Montrez ses quatre coins." ;;
     30) ;;
     *) dire "Un instant, je vérifie." ;;
   esac
@@ -201,9 +201,9 @@ cap() {
     echo "cap $step : REFUS : le dossier $(basename "$run") existe déjà (prise déjà tentée) : « reste $step » dit si elle est filmée ; sinon reprise UNE fois : « cap $step --suffix bis » ; rien n'est filmé ; code 1"
     return 1
   fi
-  dire "Prise $step. Ne bougez plus. Je filme dans trois secondes, jusqu'au mot fini."
+  dire "Ne bougez plus. Je filme, jusqu'au mot fini."
   _g bash "$R" --step "$step" --defer-pull --distance-cm "$d" --countdown "${VQ_G_COUNTDOWN:-3}" "$@" || rc=$?
-  if [ "$rc" = 0 ]; then dire "Fini. Vous pouvez bouger."; else dire "Fini. Un problème, attendez la suite."; fi
+  if [ "$rc" = 0 ]; then dire "Fini. Vous pouvez bouger."; else dire "Fini. Attendez la suite."; fi
   # CAPTURE envoyée sans fin de rafale constatée (codes 20 ou 1 « À VÉRIFIER ») : la même cap serait refusée.
   st=""
   [ "$rc" != 0 ] && [ -f "$run/run.json" ] && st=$(_g_py "$G_EMI" prises --session "$VQLAB_SESSION" --etapes "$step" | tr -d '\r' | cut -f2)
@@ -263,7 +263,7 @@ fin() {
   _g_need fin || return $?
   local rc=0 pend todo free raw
   # Rien n'est dit si une autre commande tient le verrou de séance (une prise peut être en cours).
-  [ -d "$VQLAB_SESSION/.lab-run.verrou" ] || dire "Posez le téléphone, toujours branché. Je rapatrie les images."
+  [ -d "$VQLAB_SESSION/.lab-run.verrou" ] || dire "Posez le téléphone, toujours branché."
   _g bash "$R" --finish "$VQLAB_SESSION" || rc=$?
   [ "$rc" = 30 ] || dire "Rapatriement fini."
   if [ "$rc" = 30 ]; then

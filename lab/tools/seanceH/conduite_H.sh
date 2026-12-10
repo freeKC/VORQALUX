@@ -170,7 +170,7 @@ _h_essai_A() {
     args+=(--fils "$fils")
   fi
   _h_thermique "$out/$id" "$(_h_reg "r['volet_A']['regles']['thermique_max']")" "$(_h_reg "r['volet_A']['regles']['attente_max_s']")"
-  dire "Essai $i sur $n : $(_h_nom_parle "$cfg"). Replacez-vous, puis visez l'écran." &
+  dire "Essai $i sur $n. Visez l'écran." &
   _h_dry || sleep "$(_h_reg "r['volet_A']['regles']['pause_entre_s']")"
   echo "-- essai $i/$n : $cfg ($id, $compte)"
   bash "$MC" essai "$caps" --tailles "$tailles" --libelle "$cfg-$i" --id "$id" --out "$out" "${args[@]}" "${dry[@]}" 2>&1 \
@@ -211,7 +211,7 @@ mise_en_route_A() {
   module_courant 20 gA_12m.bin > /dev/null || { echo "mise_en_route_A : émission H-A-MR absente ou différente : rien n'est lancé ; code 29"; return 29; }
   out=$VQLAB_SESSION/mise_en_route
   _h_nouveau_dossier "$out" > /dev/null || { echo "mise_en_route_A : $out existe déjà ; code 1"; return 1; }
-  dire "Mise en route : rien ne compte encore. Suivez l'écran du téléphone."
+  dire "Mise en route. À chaque annonce, visez l'écran jusqu'au double bip."
   _h_installer "$out" || { echo "mise_en_route_A : installation en échec : volet A NON lancé (registre) ; code 1"; return 1; }
   mapfile -t cfgs < <(_h_reg "r['volet_A']['mise_en_route']['$v']")
   n=$(( ${#cfgs[@]} + 1 ))
@@ -223,7 +223,7 @@ mise_en_route_A() {
   done
   wait
   _h_dry || { _g_py "$H_ANALYSE" --mise-en-route "$out" --registre "$VQ_REGISTRE" | tr -d '\r' | tee "$out/resume_mise_en_route.txt"; }
-  dire "Mise en route terminée. Vous pouvez baisser le téléphone."
+  dire "Terminé. Posez le téléphone."
   echo "mise_en_route_A $v : $n essais NE COMPTANT PAS, sorties $out (resume_mise_en_route.txt : durée d'essai et bloc par la règle écrite) ; code $rc"
   return "$rc"
 }
@@ -242,7 +242,7 @@ comparaison_A() {
   _h_nouveau_dossier "$out" > /dev/null || { echo "comparaison_A : $out existe déjà (bloc lancé) : reprise déclarée par VQ_H_SUFFIXE=bis et --depuis K ; code 1"; return 1; }
   mapfile -t ordre < <(_h_reg "r['volet_A']['blocs']['$bloc']")
   n=${#ordre[@]}
-  dire "Volet A, bloc $bloc : $n essais. Suivez l'écran du téléphone : visez l'écran, il bipe au départ et à la fin."
+  dire "$n essais. À chaque annonce, visez l'écran jusqu'au double bip."
   _h_installer "$out" || { echo "comparaison_A : installation en échec ; code 1"; return 1; }
   H_BLOC=$bloc
   for (( i = depuis; i <= n; i++ )); do
@@ -252,7 +252,7 @@ comparaison_A() {
     fi
     _h_essai_A "$out" "$cfg" "H-${bloc:0:3}-$i-$cfg" oui "$i" "$n"
     if [ "$H_CLASSE" = jamais_vise ]; then
-      dire "Écran jamais visé : le même essai, une seconde et dernière fois." &
+      dire "On recommence cet essai. Visez l'écran." &
       _h_essai_A "$out" "$cfg" "H-${bloc:0:3}-$i-$cfg-reprise" oui "$i" "$n"
     fi
     [ "$H_CLASSE" = refuse ] && { stop=31; break; }
@@ -261,8 +261,8 @@ comparaison_A() {
   done
   wait
   case "$stop" in
-    0) dire "Bloc terminé. Vous pouvez baisser le téléphone." ;;
-    *) dire "Bloc arrêté. Baissez le téléphone, attendez la suite." ;;
+    0) dire "Terminé. Posez le téléphone." ;;
+    *) dire "Arrêt. Posez le téléphone." ;;
   esac
   # Bilan d'INFORMATION : un seul appel sur TOUS les blocs de la séance (une famille, relecture K4).
   _h_dry || _g_py "$H_ANALYSE" --volet $(_h_blocs_A) --registre "$VQ_REGISTRE" --json "$out/bilan_H_A.json" | tr -d '\r' > "$out/bilan_H_A.txt"

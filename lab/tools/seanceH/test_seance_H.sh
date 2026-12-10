@@ -175,7 +175,7 @@ verif "K4 : analyse_A passe TOUS les blocs de la séance" 0 "TOUS les blocs du v
 verif "K12 : nettoyer_H (mc_rx_phone.sh clean)" 0 "nettoyer_H : .* ; code 0" -- bouchon nettoyer_H
 verif "place : 6 Gio, variante courte au plus" 0 "COURTE au plus" -- env VQ_H_LIBRE_GIO=6 bash -c '. "$1/env_H.sh" > /dev/null && place_H' bash "$S"
 verif "place : 3 Gio, volet B retiré" 4 "RETIRÉ" -- env VQ_H_LIBRE_GIO=3 bash -c '. "$1/env_H.sh" > /dev/null && place_H' bash "$S"
-verif "annonces dites" 0 "Essai 2 sur 8 : principal 4 K et grand-angle" -- cat "$T/voix.txt"
+verif "annonces dites" 0 "Essai 2 sur 8. Visez l'écran." -- cat "$T/voix.txt"
 verif "decoder_B imprime les commandes" 0 "ff1-run --capture" -- conduite decoder_B HB-E5-1
 echo "test_seance_H : $ok réussis, $ko en échec ; dossier $T ; code $([ "$ko" = 0 ] && echo 0 || echo 1)"
 [ "$ko" = 0 ]

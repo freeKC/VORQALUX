@@ -187,14 +187,15 @@
    "duree_calculee_min": "29,7 nominale ; 58,1 défavorable avant omissions (CALCUL, plan_h.py --durees ; mise en route et gel compris)",
    "volet_A": "mise en route (R, M) ; bloc compté de 8 essais R M M R R M M R (ou bloc de repli S P P S S P P S)",
    "volet_B": "émission H-B20 : HB-E5-1, HB-E5-2",
-   "omission": "HB-E5-2 omise si plus de 45 min sont écoulées au début du volet B (écrit)"
+   "omission": "HB-E5-2 omise si plus de 45 min de présence effective (variantes.pauses) sont écoulées au début du volet B (écrit)"
   },
   "complete": {
-   "duree_calculee_min": "51,1 nominale ; 96,5 défavorable AVANT omissions (CALCUL) : les omissions par le temps bornent la présence à une heure",
-   "volet_A": "mise en route (R, M, S, P) ; bloc principal (8 essais) ; bloc secondaire S P P S S P P S (8 essais) SEULEMENT si 30 min au plus se sont écoulées depuis l'accueil à son départ (règle de temps, jamais de résultat) ; en repli : bloc secondaire seul",
+   "duree_calculee_min": "51,1 nominale ; 96,5 défavorable AVANT omissions (CALCUL) : les omissions par le temps bornent la présence EFFECTIVE (pauses déduites) à une heure",
+   "volet_A": "mise en route (R, M, S, P) ; bloc principal (8 essais) ; bloc secondaire S P P S S P P S (8 essais) SEULEMENT si 30 min au plus de PRÉSENCE EFFECTIVE (variantes.pauses) se sont écoulées depuis l'accueil à son départ (règle de temps, jamais de résultat) ; en repli : bloc secondaire seul",
    "volet_B": "émission H-B20 : HB-E5-1, HB-E5p-1, HB-E5p-2, HB-E5-2 (ordre A B B A) ; émission H-B32 : HB32-E5, HB32-E5p (si M32 gardé)",
-   "omission": "à 45 min écoulées au début de l'émission H-B32, elle est omise ; une omission est publiée comme telle"
-  }
+   "omission": "à 45 min de présence effective (variantes.pauses) écoulées au début de l'émission H-B32, elle est omise ; une omission est publiée comme telle"
+  },
+  "pauses": "Demande du propriétaire du 2026-12-10 vers 10 h 45, AVANT le pré-gel définitif et avant toute mesure : un « go » lui est redemandé avant chaque émission, et il peut prendre une pause (repas) ENTRE deux émissions ou entre deux blocs. Jamais de pause à l'intérieur d'un bloc compté du volet A, ni entre les prises d'une même émission du volet B. Une pause n'est prise qu'à la demande du propriétaire, jamais sur proposition du conducteur ni au vu d'un résultat : aucun résultat d'essai ou de prise ne lui est communiqué avant la fin de la séance. Chaque pause est horodatée (début, fin) dans le journal de séance et publiée. Les durées des règles de temps (30 min, 45 min) se comptent en PRÉSENCE EFFECTIVE : temps écoulé depuis l'accueil, moins les pauses. Mise en route, gel et séance restent dans la même journée ; après une pause, chaque émission reste déclarée (avertissement, « go »)."
  },
  "mise_en_route": {
   "statut": "HORS REGISTRE, déclarée ici AVANT le gel ; ne compte pour aucun critère ; publiée comme telle",
@@ -606,7 +607,12 @@
    "grandeurs secondaires conservées (volet_A.grandeurs_secondaires)",
    "volet B : seuil de pureté 0,70, deuxième variante préenregistrée (QB2b)",
    "exclusion des trois capteurs validée"
-  ]
+  ],
+  "complement": {
+   "date": "2026-12-10, vers 10 h 45",
+   "texte": "« soit plus concis que la dernière fois pour la voix off, je n'ai pas besoin des détails techniques, juste de ce que je dois faire » ; « go pour la version longue, mais idéalement me redemander un go entre chaque de façon à ce que je puisse faire une pause pour aller manger et continuer en revenant »",
+   "effet": "variante complète choisie par le propriétaire ; annonces vocales raccourcies (conduite_H.sh, conduite_G.sh, plan) ; pauses admises entre émissions ou blocs et règles de temps en présence effective (variantes.pauses) ; premier pré-gel (SHA-256 28c183a5ab5906c00485ecebccdcaca5ca88e6beec2e629fbcd1bed45ba46f5c, commit public 17abc55) REMPLACÉ avant la mise en route, rien n'ayant été filmé"
+  }
  },
  "decisions_prises": [
   {
