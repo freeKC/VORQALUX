@@ -54,8 +54,8 @@ pub use session::{
     PolicyChoice, TxConfig, TxSession, TxStats, MAX_ENCODER_CACHE, MAX_INTERLEAVE_WINDOW,
     MAX_JOINT_WINDOW,
 };
-/// Voies P0, définies dans `vq-phy`.
-pub use vq_phy::Lane;
+/// Voies P0, définies dans `vq-p0`.
+pub use vq_p0::Lane;
 
 #[cfg(test)]
 mod send_checks {

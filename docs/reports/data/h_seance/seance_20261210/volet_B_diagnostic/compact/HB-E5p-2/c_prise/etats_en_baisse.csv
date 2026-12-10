@@ -1,0 +1,17 @@
+variante,seuil,type,etats_en_baisse,blocs_perdus_localement
+amplitude,ref,c2:2,0,0
+amplitude,ref,c2:3,0,0
+amplitude,ref,c4:3,0,0
+amplitude,ref,c8:0,7,19
+image,ref,c2:2,0,0
+image,ref,c2:3,0,0
+image,ref,c4:3,0,0
+image,ref,c8:0,1,1
+pur,ref,c2:2,0,0
+pur,ref,c2:3,0,0
+pur,ref,c4:3,0,0
+pur,ref,c8:0,2,6
+purg,ref,c2:2,0,0
+purg,ref,c2:3,0,0
+purg,ref,c4:3,0,0
+purg,ref,c8:0,1,3

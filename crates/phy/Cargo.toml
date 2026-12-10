@@ -1,7 +1,7 @@
 [package]
 name = "vq-phy"
 license = "Apache-2.0"
-description = "Couche physique VORQALUX : géométrie P0/P1, modulateur Haar, sRGB, contrats d'acquisition, démodulateur P0"
+description = "Couche physique VORQALUX, réception P0 : démodulateur P0 (détection, homographie, échantillonnage, étalonnage) ; réexporte le format et l'émission P0 de vq-p0 et les contrats d'acquisition de vq-frame"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,8 +12,9 @@ publish = false
 vq-wire = { path = "../wire" }
 # Contrats d'image (crate interne, MIG-2) : réexportée sous vq_phy::frame.
 vq-frame = { path = "../vq-frame" }
-# Erreurs typées (MIT OR Apache-2.0).
-thiserror = "=2.0.21"
+# Format et émission P0 (crate interne, MIG-5) : profile, aruco, haar, modulator, srgb, p1,
+# réexportés sous leurs anciens chemins vq_phy::….
+vq-p0 = { path = "../vq-p0" }
 # Parallélisme optionnel par tuile du démodulateur (MIT OR Apache-2.0, même version que vq-sim).
 rayon = "=1.12.0"
 

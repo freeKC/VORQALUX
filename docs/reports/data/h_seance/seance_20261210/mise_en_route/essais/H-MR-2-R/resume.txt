@@ -1,0 +1,17 @@
+--- H-MR-2-R : MESURE de capture multicapteur Camera2 AVEC DÉCODAGE : images soumises à la session rapide native multi-sources
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=1, vq_tailles=3840x2160, vq_formats=yuv, vq_uc=aucun, vq_secondes=40, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 1 : capteur 5, f = 5.4 mm, 3840x2160 yuv, use case non imposé
+source 1 : 28.33 i/s sur 24.0 s d'activité, reçues 680, livrées 679, abandonnées par le puits 1, masquées (injection) 0, métadonnées exactes 7 / non disponibles à l'image 673 (dont tardives possibles ; tardives vues 673), valeurs du résultat précédent 672, écart horodatage physique − image 0.0 µs, horodatage égal au logique 680, horodatage physique exact / estimé 7 / 672, résultat physique absent 0, tampons perdus 0
+redémarrages 0, replis 0, abandon None ; configuration [432] ms ; première image [1214] ms ; récupération [] ms ; fermeture [182] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+DÉCODAGE : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 3 état(s) perdu(s) (0 abandonné(s), 3 jamais vu(s))) ; fichier gA_12m.bin 12582912 octets ; SHA-256 relu fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287 ; attendu fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287 : True ; arrêt : fichier reconstruit
+  global : états distincts 398, communs 0, uniques 398 ; contradictions 0 ; octets prouvés 12582912 ; temps utile jusqu'au fichier 19.300156836000003 s (ouverture 31 ms à part) ; débit utile moyen 665868.2330528655 o/s ; recouvrement des états [[398]] (ordre [1])
+  s1 : images 602 soumises / 602 acceptées, états vus 398 (exclusifs 398, partagés 0), blocs valides 9852, symboles « premiers arrivés » 49495 (doublons soi 0, autrui 0), codes {'ACCEPTED': 602, 'appel_jni_max_ms': 12.887304}
+  source native 0 (créée d'office) arrêtée : s0 non choisi
+  s1 : horodatage physique remis 0 images (écart moyen au logique None µs) ; jamais vus 3 (sans bandeau 0, entre états vus 3, pendant une veille 0) ; veille exemptée True, réveils 0 (images ignorées au réveil 0, au plus 0) ; veille 0 images ignorées ; secondes visées (natif) 21 ; gels {'count': 0, 'max_ms': 0, 'total_ms': 0, 'open_ms': None}
+VISÉE : visee sur s1 (2.0 s de bandeau exigées, au plus 60 s) ; attente de visée 2.288 s ; temps visé 20.254 s ; pertes de visée 0.0 s [] ; gels 0.114 s ; temps jusqu'au fichier (depuis l'origine) 19.501 s ; premier bloc → fichier 18.939 s ; débit utile au temps visé 645244.4490026152 o/s ; symboles avant l'origine 0
+  bascule visée → mesure : {'fermeture_visee_ms': 18, 'creation_mesure_ms': 12, 'depart_a_origine_ms': 80, 'depart_a_premiere_image_mesure_ms': 109, 'origine_a_premiere_image_mesure_ms': 29, 'images_refusees_pendant_bascule': {'s1': 1}}
+  s1 : 20.409209784113635 états/s et 505.2048612891646 blocs/s au temps visé
+thermique 0 → 0 ; marge 10 s 0.54666668176651 → 0.6374941468238831 ; CPU de l'application 2.23 cœur

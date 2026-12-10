@@ -35,7 +35,7 @@ meme_type! {
     vorqalux_tx::wire::ManifestV1 => vq_wire::ManifestV1,
     vorqalux_tx::wire::WireError => vq_wire::WireError,
     // p0
-    vorqalux_tx::p0::Lane => vq_phy::Lane,
+    vorqalux_tx::p0::Lane => vq_p0::Lane,
     vorqalux_tx::p0::LaneSet => vq_sched::LaneSet,
     vorqalux_tx::p0::BroadcastConfig => vq_sched::BroadcastConfig,
     vorqalux_tx::p0::Broadcaster => vq_sched::Broadcaster,
@@ -46,13 +46,13 @@ meme_type! {
     vorqalux_tx::p0::ThroughputEstimate => vq_sched::ThroughputEstimate,
     vorqalux_tx::p0::FramePipeline => vq_sched::FramePipeline,
     vorqalux_tx::p0::PipelineEvent => vq_sched::PipelineEvent,
-    vorqalux_tx::p0::Modulator => vq_phy::Modulator,
-    vorqalux_tx::p0::FrameState => vq_phy::FrameState,
-    vorqalux_tx::p0::Canvas => vq_phy::Canvas,
-    vorqalux_tx::p0::LaneWord => vq_phy::LaneWord,
-    vorqalux_tx::p0::ScreenLayout => vq_phy::ScreenLayout,
-    vorqalux_tx::p0::LayoutError => vq_phy::LayoutError,
-    vorqalux_tx::p0::Rect => vq_phy::profile::Rect,
+    vorqalux_tx::p0::Modulator => vq_p0::Modulator,
+    vorqalux_tx::p0::FrameState => vq_p0::FrameState,
+    vorqalux_tx::p0::Canvas => vq_p0::Canvas,
+    vorqalux_tx::p0::LaneWord => vq_p0::LaneWord,
+    vorqalux_tx::p0::ScreenLayout => vq_p0::ScreenLayout,
+    vorqalux_tx::p0::LayoutError => vq_p0::LayoutError,
+    vorqalux_tx::p0::Rect => vq_p0::profile::Rect,
     // ff1
     vorqalux_tx::ff1::Ff1StateProducer => vq_sched::Ff1StateProducer,
     vorqalux_tx::ff1::ProducedState<'static> => vq_sched::ProducedState<'static>,
@@ -95,11 +95,11 @@ fn constantes_identiques() {
     meme(p0::PACKET_BYTES, vq_sched::PACKET_BYTES);
     meme(p0::SYMBOL_BYTES, vq_sched::SYMBOL_BYTES);
     meme(p0::TILES_PER_STATE, vq_sched::TILES_PER_STATE);
-    meme(p0::CANVAS_W, vq_phy::profile::CANVAS_W);
-    meme(p0::CANVAS_H, vq_phy::profile::CANVAS_H);
-    meme(p0::SUB, vq_phy::profile::SUB);
-    meme(p0::TILE_COUNT, vq_phy::profile::TILE_COUNT);
-    meme(p0::NEUTRAL_FILL_SRGB8, vq_phy::srgb::NEUTRAL_FILL_SRGB8);
+    meme(p0::CANVAS_W, vq_p0::profile::CANVAS_W);
+    meme(p0::CANVAS_H, vq_p0::profile::CANVAS_H);
+    meme(p0::SUB, vq_p0::profile::SUB);
+    meme(p0::TILE_COUNT, vq_p0::profile::TILE_COUNT);
+    meme(p0::NEUTRAL_FILL_SRGB8, vq_p0::srgb::NEUTRAL_FILL_SRGB8);
     meme(ff1::CRITERION_E_ARRIVALS, vq_sched::CRITERION_E_ARRIVALS);
     meme(ff1::CRITERION_E_LIMIT, vq_sched::CRITERION_E_LIMIT);
     meme(ff1::DEFAULT_EPSILON_PPM, vq_sched::DEFAULT_EPSILON_PPM);
@@ -121,12 +121,12 @@ fn constantes_identiques() {
 fn fonctions_de_signature_identique() {
     let rendu: fn(&vq_ff1::Ff1Header, &[&[u8]]) -> Result<Vec<u8>, vq_ff1::RenderError> =
         vorqalux_tx::ff1::render_state;
-    let tranche: fn(&vq_sched::Geometry, vq_phy::Lane) -> u32 = vorqalux_tx::interne::joint_slice;
+    let tranche: fn(&vq_sched::Geometry, vq_p0::Lane) -> u32 = vorqalux_tx::interne::joint_slice;
     // Même élément d'origine : mêmes résultats sur une entrée simple.
     let g = vq_sched::Geometry::new(3, 1025).expect("géométrie");
     assert_eq!(
-        tranche(&g, vq_phy::Lane::B),
-        vq_sched::joint_slice(&g, vq_phy::Lane::B)
+        tranche(&g, vq_p0::Lane::B),
+        vq_sched::joint_slice(&g, vq_p0::Lane::B)
     );
     let _ = rendu;
 }

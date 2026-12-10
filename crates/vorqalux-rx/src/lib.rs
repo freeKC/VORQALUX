@@ -76,8 +76,8 @@
 //!   une bibliothèque tierce à réexaminer avant une API 0.x publiée (feature `serde`
 //!   envisageable).
 //! - Graphe de dépendances : il contient encore le rendu FF1 et le modulateur P0 (dans `vq-ff1`,
-//!   tiré par `vq-fast` depuis MIG-4, et dans `vq-phy`, futur `vq-p0` : crates de format admises
-//!   par la règle DEP-2), mais ni `vq-sched` ni aucun runtime d'émission.
+//!   tiré par `vq-fast` depuis MIG-4, et dans `vq-p0`, tiré par `vq-phy` depuis MIG-5 : crates de
+//!   format admises par la règle DEP-2), mais ni `vq-sched` ni aucun runtime d'émission.
 //!
 //! ## Exemple : transport logique P0 (paquets V1 déjà démodulés)
 //!

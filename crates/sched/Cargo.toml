@@ -14,7 +14,9 @@ description = "Ordonnancement VORQALUX : carrousel P0 exact, politiques R1 expé
 vq-wire = { path = "../wire" }
 vq-content = { path = "../content" }
 vq-fountain = { path = "../fountain" }
-vq-phy = { path = "../phy" }
+# Voies et état optique P0 (format P0, crate interne) : vq-p0 au lieu de vq-phy (réception P0)
+# depuis MIG-5, règle DEP-1.
+vq-p0 = { path = "../vq-p0" }
 # Profil rapide FF1 (ADR 0012, lot L4) : format, capacité d'un état, charges de blocs (crate
 # interne, sans E/S ; aucune dépendance circulaire : vq-ff1 ne dépend pas de vq-sched). Format
 # seul depuis MIG-4 : vq-ff1 au lieu de vq-fast (réception FF1), règle DEP-1.

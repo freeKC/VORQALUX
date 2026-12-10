@@ -1,6 +1,8 @@
-//! `vq-phy` : couche physique VORQALUX (voir `docs/ARCHITECTURE.md` §3.5).
+//! `vq-phy` : couche physique VORQALUX (voir `docs/ARCHITECTURE.md` §3.5), réception P0.
 //!
-//! Partie émission et contrats d'acquisition :
+//! Format et émission P0, dans la crate `vq-p0` depuis l'étape MIG-5
+//! (`docs/product/SDK_ARCHITECTURE.md` § 17) et réexportés ici sous leurs anciens chemins
+//! (`vq_phy::profile`, `vq_phy::modulator`… désignent les mêmes éléments que `vq_p0::…`) :
 //!
 //! * [`profile`] : géométrie normative P0 v1 (grille, tuiles, marqueurs, étalons, bordures,
 //!   pilotes) et correspondances position ↔ coordonnées, partagées avec le démodulateur ;
@@ -8,7 +10,10 @@
 //! * [`haar`] : synthèse/analyse exactes (premier étage P0, deuxième étage P1) ;
 //! * [`modulator`] : `FrameState` → canvas linéaire 416 × 224, rendu incrémental ;
 //! * [`srgb`] : conversion sRGB 8 bits unique et placement entier au plus proche voisin ;
-//! * [`p1`] : profil expérimental P1-Turbo (canvas 832 × 448, voies H2/V2/D2) ;
+//! * [`p1`] : profil expérimental P1-Turbo (canvas 832 × 448, voies H2/V2/D2).
+//!
+//! Contrats d'acquisition :
+//!
 //! * [`frame`] : `FrameMeta`, `FrameSource`, `FrameLease`, `FakeSource`, `ReplaySource` ;
 //!   réexport de la crate `vq-frame` (étape MIG-2), chemins `vq_phy::frame::…` inchangés.
 //!
@@ -29,66 +34,18 @@
 //!
 //! [`modulator::read_ideal`] reste la référence sans canal du démodulateur.
 
-pub mod aruco;
 pub mod calib;
 pub mod demod;
 pub mod detect;
 pub use vq_frame as frame;
-pub mod haar;
 pub mod homography;
 mod linalg;
-pub mod modulator;
-pub mod p1;
-pub mod profile;
 pub mod rxprofile;
 pub mod sample;
-pub mod srgb;
+// Format et émission P0 (MIG-5) : modules de vq-p0 réexportés entiers sous leurs anciens chemins.
+pub use vq_p0::{aruco, haar, modulator, p1, profile, srgb};
 
 pub use demod::{CaptureReport, DemodConfig, Demodulator, PacketObservation};
 pub use modulator::{Canvas, FrameState, LaneReading, LaneWord, Modulator, TileLanes};
 pub use profile::Lane;
 pub use srgb::{LayoutError, ScreenLayout};
-
-#[cfg(test)]
-pub(crate) mod test_util {
-    use crate::modulator::FrameState;
-    use crate::profile::WORD_BYTES;
-
-    /// Générateur déterministe minimal (SplitMix64) : les tests restent reproductibles sans
-    /// dépendance de hasard.
-    pub struct SplitMix64(pub u64);
-
-    impl SplitMix64 {
-        pub fn next(&mut self) -> u64 {
-            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            let mut z = self.0;
-            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-            z ^ (z >> 31)
-        }
-
-        pub fn fill(&mut self, out: &mut [u8]) {
-            for chunk in out.chunks_mut(8) {
-                let v = self.next().to_le_bytes();
-                chunk.copy_from_slice(&v[..chunk.len()]);
-            }
-        }
-    }
-
-    /// État aléatoire ; avec `with_inactive`, environ une voie sur cinq est inactive.
-    pub fn random_state(rng: &mut SplitMix64, with_inactive: bool) -> FrameState {
-        let mut s = FrameState::default();
-        for tile in s.tiles.iter_mut() {
-            for lane in tile.iter_mut() {
-                if with_inactive && rng.next() % 5 == 0 {
-                    *lane = None;
-                } else {
-                    let mut w = [0u8; WORD_BYTES];
-                    rng.fill(&mut w);
-                    *lane = Some(w);
-                }
-            }
-        }
-        s
-    }
-}

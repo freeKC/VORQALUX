@@ -1,0 +1,23 @@
+--- H-pri-7-M : MESURE de capture multicapteur Camera2 AVEC DÉCODAGE : images soumises à la session rapide native multi-sources
+ok True ; état termine ; plan tenu True ; erreurs : aucune
+paramètres : vq_capteurs=0,1, vq_tailles=1920x1080,3840x2160, vq_formats=yuv, vq_uc=aucun, vq_secondes=40, vq_panne=[], vq_pause=None
+découverte : groupes ['0:2/5/6'], défaut 0, synchronisation APPROXIMATE, use cases [0, 1, 2, 3, 4, 5], concurrentes ['0,1', '0,3']
+  flux source 0 : capteur 2, f = 2.2 mm, 1920x1080 yuv, use case non imposé
+  flux source 1 : capteur 5, f = 5.4 mm, 3840x2160 yuv, use case non imposé
+source 0 : 27.05 i/s sur 21.0 s d'activité, reçues 568, livrées 559, abandonnées par le puits 9, masquées (injection) 0, métadonnées exactes 0 / non disponibles à l'image 568 (dont tardives possibles ; tardives vues 567), valeurs du résultat précédent 566, écart horodatage physique − image -26289.22971957672 µs, horodatage égal au logique 0, horodatage physique exact / estimé 0 / 566, résultat physique absent 0, tampons perdus 0
+source 1 : 27.00 i/s sur 21.0 s d'activité, reçues 567, livrées 559, abandonnées par le puits 8, masquées (injection) 0, métadonnées exactes 3 / non disponibles à l'image 564 (dont tardives possibles ; tardives vues 564), valeurs du résultat précédent 563, écart horodatage physique − image 0.0 µs, horodatage égal au logique 567, horodatage physique exact / estimé 3 / 563, résultat physique absent 0, tampons perdus 0
+décalage s0 − s1 (métadonnées, synchronisation APPROXIMATE) : moyenne -26433.2 µs, dispersion des moyennes à la seconde 11912.1 µs, min -53801.6, max -20543.6 (19 s)
+décalage s0 − s1 (horodatages d'images) : moyenne +0.0 µs, min +0.0, max +0.0 ; images appariées à moins d'une demi-période 1154 / 1172
+redémarrages 0, replis 0, abandon None ; configuration [796] ms ; première image [1956] ms ; récupération [] ms ; fermeture [200] ms
+  isSessionConfigurationSupported (gén. 1) : True 
+DÉCODAGE : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 168 état(s) perdu(s) (0 abandonné(s), 168 jamais vu(s))) ; fichier gA_12m.bin 12582912 octets ; SHA-256 relu fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287 ; attendu fb46d22b627d02ff23506c4d6b5a8bcd5ad8faaa8da5fa54ef33da72e900b287 : True ; arrêt : fichier reconstruit
+  global : états distincts 328, communs 160, uniques 168 ; contradictions 0 ; octets prouvés 12582912 ; temps utile jusqu'au fichier 16.000125937 s (ouverture 38 ms à part) ; débit utile moyen 788008.0160320641 o/s ; recouvrement des états [[160, 160], [160, 328]] (ordre [0, 1])
+  s0 : images 491 soumises / 491 acceptées, états vus 160 (exclusifs 0, partagés 160), blocs valides 294, symboles « premiers arrivés » 474 (doublons soi 0, autrui 280), codes {'ACCEPTED': 491, 'appel_jni_max_ms': 5.379453}
+  s1 : images 491 soumises / 491 acceptées, états vus 328 (exclusifs 168, partagés 160), blocs valides 9540, symboles « premiers arrivés » 49080 (doublons soi 0, autrui 499), codes {'ACCEPTED': 491, 'appel_jni_max_ms': 18.236015}
+  s0 : horodatage physique remis 0 images (écart moyen au logique None µs) ; jamais vus 168 (sans bandeau 0, entre états vus 168, pendant une veille 0) ; veille exemptée False, réveils 0 (images ignorées au réveil 0, au plus 0) ; veille 0 images ignorées ; secondes visées (natif) 17 ; gels {'count': 0, 'max_ms': 0, 'total_ms': 0, 'open_ms': None}
+  s1 : horodatage physique remis 0 images (écart moyen au logique None µs) ; jamais vus 0 (sans bandeau 0, entre états vus 0, pendant une veille 0) ; veille exemptée True, réveils 0 (images ignorées au réveil 0, au plus 0) ; veille 0 images ignorées ; secondes visées (natif) 17 ; gels {'count': 0, 'max_ms': 0, 'total_ms': 0, 'open_ms': None}
+VISÉE : visee sur s1 (2.0 s de bandeau exigées, au plus 60 s) ; attente de visée 2.11 s ; temps visé 16.607 s ; pertes de visée 0.0 s [] ; gels 0.383 s ; temps jusqu'au fichier (depuis l'origine) 16.162 s ; premier bloc → fichier 15.779 s ; débit utile au temps visé 778549.1894567504 o/s ; symboles avant l'origine 0
+  bascule visée → mesure : {'fermeture_visee_ms': 254, 'creation_mesure_ms': 17, 'depart_a_origine_ms': 291, 'depart_a_premiere_image_mesure_ms': 328, 'origine_a_premiere_image_mesure_ms': 37, 'images_refusees_pendant_bascule': {'s0': 9, 's1': 8}}
+  s0 : 9.899764880584087 états/s et 18.190817968073258 blocs/s au temps visé
+  s1 : 20.29451800519738 états/s et 590.2734810048262 blocs/s au temps visé
+thermique 0 → 0 ; marge 10 s 0.7266666293144226 → 0.7980661988258362 ; CPU de l'application 3.09 cœur

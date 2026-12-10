@@ -21,8 +21,8 @@
 
 use std::sync::Arc;
 
-use vq_phy::profile::{TILE_COUNT, WORD_BYTES};
-use vq_phy::{FrameState, Lane};
+use vq_p0::profile::{TILE_COUNT, WORD_BYTES};
+use vq_p0::{FrameState, Lane};
 use vq_wire::{ManifestV1, PacketType, PacketV1};
 
 use crate::error::TxError;

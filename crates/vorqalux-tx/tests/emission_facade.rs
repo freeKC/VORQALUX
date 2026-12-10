@@ -1,6 +1,6 @@
 //! Tests d'intégration de la façade `vorqalux-tx` (étape MIG-1b), sans écran ni optique (TEST) :
 //! l'émission passe par la façade seule, puis le même fichier est émis par les crates d'origine
-//! (`vq_sched`, `vq_phy`, `vq_ff1`, dépendances normales de la façade, nommées seulement dans les
+//! (`vq_sched`, `vq_p0`, `vq_ff1`, dépendances normales de la façade, nommées seulement dans les
 //! fonctions `origine_*`) ; les sorties doivent être identiques octet pour octet.
 //!
 //! 1. P0 : fichier de 3 chunks, manifeste, premiers paquets V1 de chaque voie, puis premières
@@ -144,7 +144,7 @@ fn origine_p0(path: &Path) -> SortieP0 {
         vq_sched::BroadcastConfig::p0_120hz(vq_sched::LaneSet::ALL),
     )
     .expect("diffuseur par vq-sched");
-    let mut modulateur = vq_phy::Modulator::new();
+    let mut modulateur = vq_p0::Modulator::new();
     let mut images = Vec::new();
     for _ in 0..PRESENTATIONS {
         let tick = diffuseur.step().expect("présentation par vq-sched");
@@ -177,7 +177,7 @@ fn p0_paquets_et_canvas_par_la_facade() {
     assert_eq!(
         facade,
         origine_p0(&path),
-        "sortie P0 différente de vq-sched + vq-phy"
+        "sortie P0 différente de vq-sched + vq-p0"
     );
 }
 

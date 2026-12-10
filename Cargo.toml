@@ -6,6 +6,7 @@ members = [
     "crates/fountain",
     "crates/sched",
     "crates/vq-frame",
+    "crates/vq-p0",
     "crates/phy",
     "crates/sim",
     "crates/rx",

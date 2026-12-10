@@ -1,0 +1,171 @@
+fichier,source,sha256_source,transformation
+gel/premier_gel_ecarts.txt,<calcul>/premier_gel_ecarts.txt,f5c437ff345447eeb45d59f69cf2cc7f8971fb22523124a2f53453718397e0e3,CRLF→LF
+journal_seance.txt,<séance>/journal_seance.txt,253a11eb97df8efb243e6c7e0fa468bbf6a948cc0cce2ee4bb678b132df61191,copie exacte
+mise_en_route/essais.tsv,<séance>/mise_en_route/essais.tsv,5d579d1db21415395cb76a2a35671ae922629bdcd4c73692fc0619d1d3aeed00,copie exacte
+mise_en_route/essais/H-MR-1-capture/resume.txt,<séance>/mise_en_route/H-MR-1-capture/resume.txt,27fc6115d0daa6aae4098e40521c880ee7637c49f5aac21796421bab86095d15,copie exacte
+mise_en_route/essais/H-MR-2-R/resume.txt,<séance>/mise_en_route/H-MR-2-R/resume.txt,5221c4e0987680a248eaf38eab6e2e1a6163d023ea3c542791a904fe36d5d7b8,copie exacte
+mise_en_route/essais/H-MR-3-M/resume.txt,<séance>/mise_en_route/H-MR-3-M/resume.txt,ef1cb24c09a7fec7abcc81c4ee8031b2d958ef8926772db349fb660742786cf8,copie exacte
+mise_en_route/essais/H-MR-4-S/resume.txt,<séance>/mise_en_route/H-MR-4-S/resume.txt,e06eb57ec495f048bbe5b1fc3c1772c132fc3f9ff3919931e66b69f72560734f,copie exacte
+mise_en_route/essais/H-MR-5-P/resume.txt,<séance>/mise_en_route/H-MR-5-P/resume.txt,acabdcd4fcb20bed147e6f69df3b06b3800ea16639f0dfaad52a85726b1b43fb,copie exacte
+mise_en_route/resume_mise_en_route.txt,<séance>/mise_en_route/resume_mise_en_route.txt,93339078f52bf01e4727cc07ebd350e57204c39103b16c8f2f6abf7fb3407c80,copie exacte
+volet_A/analyse_H_A.json,<séance>/analyse_H_A.json,2bad66edefc791c538897865d892693115b2004c635ee83b313ad8f2fdbc40d2,copie exacte
+volet_A/analyse_H_A.txt,<séance>/analyse_H_A.txt,2edb0d2e8fb0ccb0c5dc8a9e9c25533abf85d8e98316b16a70c3c606e84ad318,copie exacte
+volet_A/essais.tsv,<séance>/volet_A-principal/essais.tsv,f7126df00c216ac82fa774de91c60ceb735f101334bda95f0d9c670c470fdf91,copie exacte
+volet_A/essais/H-pri-1-R/attente_thermique.json,<séance>/volet_A-principal/H-pri-1-R/attente_thermique.json,0ef5a5fafeb19590faa16f19db9228690f08e7ee549029fe88c8acea91edb179,copie exacte
+volet_A/essais/H-pri-1-R/resume.txt,<séance>/volet_A-principal/H-pri-1-R/resume.txt,c4bfd18403251262c443ac464ba7f27ca9fe059123388820e0d87b73d6d49060,copie exacte
+volet_A/essais/H-pri-2-M/attente_thermique.json,<séance>/volet_A-principal/H-pri-2-M/attente_thermique.json,0ef5a5fafeb19590faa16f19db9228690f08e7ee549029fe88c8acea91edb179,copie exacte
+volet_A/essais/H-pri-2-M/resume.txt,<séance>/volet_A-principal/H-pri-2-M/resume.txt,6e6c02c3c85cd69e57b772326b36ee2f842a3864818013d6980cfc1f62c36646,copie exacte
+volet_A/essais/H-pri-3-M/attente_thermique.json,<séance>/volet_A-principal/H-pri-3-M/attente_thermique.json,0ef5a5fafeb19590faa16f19db9228690f08e7ee549029fe88c8acea91edb179,copie exacte
+volet_A/essais/H-pri-3-M/resume.txt,<séance>/volet_A-principal/H-pri-3-M/resume.txt,2de1ac7c9d855d1da2ab63acb6595f2560ce5271779389e0309ad85e0686b25a,copie exacte
+volet_A/essais/H-pri-4-R/attente_thermique.json,<séance>/volet_A-principal/H-pri-4-R/attente_thermique.json,8d3830be0c16158eaaf23be5018ea4adc16b5fdff7dec66744eca52eb4fc79c6,copie exacte
+volet_A/essais/H-pri-4-R/resume.txt,<séance>/volet_A-principal/H-pri-4-R/resume.txt,5f32e4551bc4fdfae2124d04d87dcadac5b99faf86ceb106ceeb38d1e039386c,copie exacte
+volet_A/essais/H-pri-5-R/attente_thermique.json,<séance>/volet_A-principal/H-pri-5-R/attente_thermique.json,0ef5a5fafeb19590faa16f19db9228690f08e7ee549029fe88c8acea91edb179,copie exacte
+volet_A/essais/H-pri-5-R/resume.txt,<séance>/volet_A-principal/H-pri-5-R/resume.txt,7671bff5239bbf1fa050b8170bc11e5d7b71db512a90002a3be81a441b085360,copie exacte
+volet_A/essais/H-pri-6-M/attente_thermique.json,<séance>/volet_A-principal/H-pri-6-M/attente_thermique.json,0ef5a5fafeb19590faa16f19db9228690f08e7ee549029fe88c8acea91edb179,copie exacte
+volet_A/essais/H-pri-6-M/resume.txt,<séance>/volet_A-principal/H-pri-6-M/resume.txt,0e459a5abe472620e3ccdb3a089cb295c165091604598a6ecfddba52faaf5afd,copie exacte
+volet_A/essais/H-pri-7-M/attente_thermique.json,<séance>/volet_A-principal/H-pri-7-M/attente_thermique.json,0ef5a5fafeb19590faa16f19db9228690f08e7ee549029fe88c8acea91edb179,copie exacte
+volet_A/essais/H-pri-7-M/resume.txt,<séance>/volet_A-principal/H-pri-7-M/resume.txt,213c58c48b58d0c037d3e468ebc030fda18d995e2ed492cdd8dc5cea595e133f,copie exacte
+volet_A/essais/H-pri-8-R/attente_thermique.json,<séance>/volet_A-principal/H-pri-8-R/attente_thermique.json,0ef5a5fafeb19590faa16f19db9228690f08e7ee549029fe88c8acea91edb179,copie exacte
+volet_A/essais/H-pri-8-R/resume.txt,<séance>/volet_A-principal/H-pri-8-R/resume.txt,401014a613677442935dc41494baa67f44b27e3ea4926b714f19ca21ebf0da1d,copie exacte
+volet_B/HB-E5-1/admission.json,<calcul>/HB-E5-1.json,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,copie exacte
+volet_B/HB-E5-1/admission.txt,<calcul>/HB-E5-1.txt,78d3e5ed6220091c7cd8b54ab81a8c9f797244722e918c212b954a850e06118e,copie exacte
+volet_B/HB-E5-1/check.txt,<séance>/HB-E5-1/check.txt,4d0017fe683f88282bd15ee94fa7f47ae5d016c4abd6f23ee6c09d0b3f86f799,copie exacte
+volet_B/HB-E5-1/dec/summary.txt,<séance>/decodages/HB-E5-1/dec/rapport/summary.txt,9113848e1c808dd4517b19cb63717db44c2d6b79244b3c3f7853c0cd66e33888,chemin → <séance>
+volet_B/HB-E5-1/dec/types.csv,<séance>/decodages/HB-E5-1/dec/rapport/types.csv,87564ee36f3601ca9822e70a9f23d139789b9fbc37c43eb0a2a2d4b7ea5b4056,copie exacte
+volet_B/HB-E5-1/dec_eq/summary.txt,<séance>/decodages/HB-E5-1/dec_eq/rapport/summary.txt,6d959d6b40887504cb199895c5a12cdcd4e9ca1aec8492127968c4a71c121137,chemin → <séance>
+volet_B/HB-E5-1/dec_eq/types.csv,<séance>/decodages/HB-E5-1/dec_eq/rapport/types.csv,38bda4b47297f9ab7cf08df32b52bc5179a4eee8a8a13f1dff3397aa519c94ce,copie exacte
+volet_B/HB-E5-1/dec_eq_G/summary.txt,<séance>/decodages/HB-E5-1/dec_eq_G/rapport/summary.txt,b1acd3c520dee7948e6e6fdedec9b31b6d96a78fc762b85261c0cbf8cc8ff7f4,chemin → <séance> ; U+2014 → trait d'union
+volet_B/HB-E5-1/dec_eq_G/types.csv,<séance>/decodages/HB-E5-1/dec_eq_G/rapport/types.csv,38bda4b47297f9ab7cf08df32b52bc5179a4eee8a8a13f1dff3397aa519c94ce,copie exacte
+volet_B/HB-E5-1/ff1run_eq/summary.txt,<séance>/decodages/HB-E5-1/ff1run_eq/summary.txt,fbfdafb537502c5a13bb3f6109eca2f1d81f2d2fd858ff357e7e903da6d37e2b,chemin → <séance>
+volet_B/HB-E5-1/ff1run_eq/types_rejeu.csv,<séance>/decodages/HB-E5-1/ff1run_eq/types_rejeu.csv,bf1436e7b8d2695c3237b7972a92aeadf598b64acb1c4700ff016e87dafb997e,copie exacte
+volet_B/HB-E5-1/ff1run_eq/verdict.json,<séance>/decodages/HB-E5-1/ff1run_eq/verdict.json,6ee022ebf6cc721febd5d1832631444b1eb3bbc86b21afbbd35f0070a4c106bf,chemin → <séance>
+volet_B/HB-E5-2/admission.json,<calcul>/HB-E5-2.json,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,copie exacte
+volet_B/HB-E5-2/admission.txt,<calcul>/HB-E5-2.txt,87c816fc2b4f67d7622730591c346061f18c371a33430fcf1d8ff3f8fb7de751,copie exacte
+volet_B/HB-E5-2/check.txt,<séance>/HB-E5-2/check.txt,5d26ae4ba41bb4a3b753a9ca3f022e331c7bd951120eb015c2b78cb98f9ad8eb,copie exacte
+volet_B/HB-E5-2/dec/summary.txt,<séance>/decodages/HB-E5-2/dec/rapport/summary.txt,554c9d4663674fb452f4933349d14d9f23d315c947cf499ea8946e2ef3beb658,chemin → <séance>
+volet_B/HB-E5-2/dec/types.csv,<séance>/decodages/HB-E5-2/dec/rapport/types.csv,95a8585eeda73f667988cec967c23a26783e58984c5f56bfb00d0b25258b4914,copie exacte
+volet_B/HB-E5-2/dec_eq/summary.txt,<séance>/decodages/HB-E5-2/dec_eq/rapport/summary.txt,ee6fc30d7ab34289e6bc1cb5f7fd9753da4d744d5a13284baae4a7d9a81d646e,chemin → <séance>
+volet_B/HB-E5-2/dec_eq/types.csv,<séance>/decodages/HB-E5-2/dec_eq/rapport/types.csv,12cdc73a7db6298ed5c3ee03d959720b30860fc813ca7d5472c9a1af32c9e069,copie exacte
+volet_B/HB-E5-2/dec_eq_G/summary.txt,<séance>/decodages/HB-E5-2/dec_eq_G/rapport/summary.txt,f4193e33c1bad51bc4980ad8ee1cd2ea1762aac3a0b41a1bff41d0a5ecf87254,chemin → <séance> ; U+2014 → trait d'union
+volet_B/HB-E5-2/dec_eq_G/types.csv,<séance>/decodages/HB-E5-2/dec_eq_G/rapport/types.csv,12cdc73a7db6298ed5c3ee03d959720b30860fc813ca7d5472c9a1af32c9e069,copie exacte
+volet_B/HB-E5-2/ff1run_eq/summary.txt,<séance>/decodages/HB-E5-2/ff1run_eq/summary.txt,2410f716f2fd9f0c473c602c6a544687dfe333fabd18a894a4b5a72fe339c3d7,chemin → <séance>
+volet_B/HB-E5-2/ff1run_eq/types_rejeu.csv,<séance>/decodages/HB-E5-2/ff1run_eq/types_rejeu.csv,059681c78b4ccbed1490aa51418cbb48048036314ac9febb80d4ea4c0f32aaef,copie exacte
+volet_B/HB-E5-2/ff1run_eq/verdict.json,<séance>/decodages/HB-E5-2/ff1run_eq/verdict.json,c454df61121ff9f48b0412bdcd1d6b845f456771e230bf40456618033741665e,chemin → <séance>
+volet_B/HB-E5p-1/admission.json,<calcul>/HB-E5p-1.json,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,copie exacte
+volet_B/HB-E5p-1/admission.txt,<calcul>/HB-E5p-1.txt,e162bb3c74a5c392d5abf6c7e10cf23a99b9d3b0f25c853f7640fc962cfa92e8,copie exacte
+volet_B/HB-E5p-1/check.txt,<séance>/HB-E5p-1/check.txt,dd039ed43823a4fd8e796274fb5aff3696361b2683a87ed1b71193157c10888b,copie exacte
+volet_B/HB-E5p-1/dec/summary.txt,<séance>/decodages/HB-E5p-1/dec/rapport/summary.txt,536476901c75a7e4f19e86bb5b225ae575de5c962b78c9be5fe3446f72eafa24,chemin → <séance>
+volet_B/HB-E5p-1/dec/types.csv,<séance>/decodages/HB-E5p-1/dec/rapport/types.csv,ee1af9400d454641c1b228b2d311f4666f81e547ebc06ef0c6c176eb2e8a92a0,copie exacte
+volet_B/HB-E5p-1/dec_eq/summary.txt,<séance>/decodages/HB-E5p-1/dec_eq/rapport/summary.txt,d81a3e24e264b5171248b480c3e4349cc13d65b2d45f243a5fbe638504c439ac,chemin → <séance>
+volet_B/HB-E5p-1/dec_eq/types.csv,<séance>/decodages/HB-E5p-1/dec_eq/rapport/types.csv,f381b4bd24205b366d0fe01fd2af23f2a67fbea732de77e292c1b3e8c81cda5b,copie exacte
+volet_B/HB-E5p-1/dec_eq_G/summary.txt,<séance>/decodages/HB-E5p-1/dec_eq_G/rapport/summary.txt,70628e563757407fa18f6884027e7030e6ea1b648d79d0bf6176d0f3b8a75889,chemin → <séance> ; U+2014 → trait d'union
+volet_B/HB-E5p-1/dec_eq_G/types.csv,<séance>/decodages/HB-E5p-1/dec_eq_G/rapport/types.csv,f381b4bd24205b366d0fe01fd2af23f2a67fbea732de77e292c1b3e8c81cda5b,copie exacte
+volet_B/HB-E5p-1/ff1run_eq/summary.txt,<séance>/decodages/HB-E5p-1/ff1run_eq/summary.txt,5bf0fced0b34ea47a0cbf2a666cf1886e08e087c0b5922519a97bc8930f1211a,chemin → <séance>
+volet_B/HB-E5p-1/ff1run_eq/types_rejeu.csv,<séance>/decodages/HB-E5p-1/ff1run_eq/types_rejeu.csv,108b6b29b08ead4138a0e6cf1d0a5fd36a6f82fc2f80a593b07ebe64e18bd710,copie exacte
+volet_B/HB-E5p-1/ff1run_eq/verdict.json,<séance>/decodages/HB-E5p-1/ff1run_eq/verdict.json,86472ef7c83c70896d574e27b4db599349a1913efa03fefb4422a413638ac2e3,chemin → <séance>
+volet_B/HB-E5p-2/admission.json,<calcul>/HB-E5p-2.json,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,copie exacte
+volet_B/HB-E5p-2/admission.txt,<calcul>/HB-E5p-2.txt,ed6604cbf427b59d20a081a073b991f982b179d7e8c1e475b38a6c59421e68f5,copie exacte
+volet_B/HB-E5p-2/check.txt,<séance>/HB-E5p-2/check.txt,ba678e7659f93aa959f19d397d05733cf1ca3310695df6202d7876bb2ec4f40b,copie exacte
+volet_B/HB-E5p-2/dec/summary.txt,<séance>/decodages/HB-E5p-2/dec/rapport/summary.txt,51a57d9acc40194209151fbfc9c64a90592aa952381a37794178bd6ead7730da,chemin → <séance>
+volet_B/HB-E5p-2/dec/types.csv,<séance>/decodages/HB-E5p-2/dec/rapport/types.csv,f55bef00b706da63d8e93120a94ba6a65dec2c2d927906ac15538c364eb5d4ec,copie exacte
+volet_B/HB-E5p-2/dec_eq/summary.txt,<séance>/decodages/HB-E5p-2/dec_eq/rapport/summary.txt,06c6fb94c2f62c0d8759187670cecde4c006473b7cd034b52bc2c1b5448ef901,chemin → <séance>
+volet_B/HB-E5p-2/dec_eq/types.csv,<séance>/decodages/HB-E5p-2/dec_eq/rapport/types.csv,14bc66bf3e0ac5513245a95a77190dcc3fdda5378666be09660766313aa2406a,copie exacte
+volet_B/HB-E5p-2/dec_eq_G/summary.txt,<séance>/decodages/HB-E5p-2/dec_eq_G/rapport/summary.txt,f393322015767922c5f5771c62cd656f986c1df734f137ae49ed99d9ef047d86,chemin → <séance> ; U+2014 → trait d'union
+volet_B/HB-E5p-2/dec_eq_G/types.csv,<séance>/decodages/HB-E5p-2/dec_eq_G/rapport/types.csv,14bc66bf3e0ac5513245a95a77190dcc3fdda5378666be09660766313aa2406a,copie exacte
+volet_B/HB-E5p-2/ff1run_eq/summary.txt,<séance>/decodages/HB-E5p-2/ff1run_eq/summary.txt,8104db6af4a15e2ff876faa537ab7a4bca836a53b47fbdc15d7e34529ee70f0e,chemin → <séance>
+volet_B/HB-E5p-2/ff1run_eq/types_rejeu.csv,<séance>/decodages/HB-E5p-2/ff1run_eq/types_rejeu.csv,81d8b3254b504a7e493c2a6e38087cc7f8dbee06c895ce83a0135ca50ac4b240,copie exacte
+volet_B/HB-E5p-2/ff1run_eq/verdict.json,<séance>/decodages/HB-E5p-2/ff1run_eq/verdict.json,cd166ebb6c2c91fa0335f3da66fc723485e6dd1242cbfb620f491f0cd492c5a1,chemin → <séance>
+volet_B/echelles.py,<calcul>/echelles.py,1799b1504f73f57f28db3983b3a1ad14fe7db052fbb0a3c95f0205c2a705c564,copie exacte
+volet_B/echelles.txt,<calcul>/echelles.txt,cf1984ac051df06aef00149dfda4f6234f654ad978c792e3a1815101fe668275,CRLF→LF
+volet_B_diagnostic/BILAN_volet_B.md,<lot volet B>/BILAN_volet_B.md,fd01d0b8c75acb969767383c2dfc995990b1a216bcc7ce85ba0b863c40fcaff2,copie exacte
+volet_B_diagnostic/b_criteres.py,<lot volet B>/b_criteres.py,1ba16f9fa4876d69be9eaf166b474c28065bf0736d62f3cb9fe26a0d07b7d31d,copie exacte
+volet_B_diagnostic/b_produit.py,<lot volet B>/b_produit.py,067eca20ac1fd843ee197471698edab52907df9fd3d57953cb9bef0e071caca4,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/c_prise/etats_en_baisse.csv,<lot volet B>/compact/HB-E5-1/c_prise/etats_en_baisse.csv,b689582a8787e36b948d46b6a6b7414cab25c458f2b5ec94d853d11f1fe58c41,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-1/c_prise/journal.txt,<lot volet B>/compact/HB-E5-1/c_prise/journal.txt,8e47cf2dcf5b99aa67ea985ba8880d21465cdeda92a7e7670cdbd25f7b5132c8,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/c_prise/resume.csv,<lot volet B>/compact/HB-E5-1/c_prise/resume.csv,99e48fe3e7545daa5d12ad1ee5aeeb9bce4f1cec92d2e7a892fad3c29a50809a,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-1/c_prise_purete/etats_en_baisse.csv,<lot volet B>/compact/HB-E5-1/c_prise_purete/etats_en_baisse.csv,91071844441e889f83dc178c9dee7378c9dd0e5a4c258ed9521cd8bf97b63086,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-1/c_prise_purete/ff1.csv,<lot volet B>/compact/HB-E5-1/c_prise_purete/ff1.csv,b112c4150fa6e22b6c86b0fefe75f5d28e40c1904aa543066d700477cf2e5048,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/c_prise_purete/ff1_summary.txt,<lot volet B>/compact/HB-E5-1/c_prise_purete/ff1_summary.txt,c0ab6ab846659e03d37a34ad7464662f9a62b35123d3a3a1ba25cb8a9b98f4e0,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/c_prise_purete/ff1_verdict.json,<lot volet B>/compact/HB-E5-1/c_prise_purete/ff1_verdict.json,bd55e9bfd801202704bc75d5133c922809dab0fafcc7094247e06e131403a411,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/c_prise_purete/journal.txt,<lot volet B>/compact/HB-E5-1/c_prise_purete/journal.txt,ee4e01d4488f69cfd4147a87a2789cb64011024cc5f7de250cb4392961d43e47,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/c_prise_purete/resume.csv,<lot volet B>/compact/HB-E5-1/c_prise_purete/resume.csv,cfed7aa1a420cb1b4ca96f1d3216949b214e8adb0d29838c9cac94ddd047a738,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-1/r_prise/croisement.csv,<lot volet B>/compact/HB-E5-1/r_prise/croisement.csv,48910543bdc84b1362a83a8938c906f4fb579263ad17724e9675dacc2cee8c10,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-1/r_prise/decompte.csv,<lot volet B>/compact/HB-E5-1/r_prise/decompte.csv,2e32a71a1703e0926b7d3b23f6ad79040cdabe7fe1728413efff427ccb924391,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-1/r_prise/etats_en_baisse_detail.csv,<lot volet B>/compact/HB-E5-1/r_prise/etats_en_baisse_detail.csv,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/r_prise/ff1_0.70_summary.txt,<lot volet B>/compact/HB-E5-1/r_prise/ff1_0.70_summary.txt,08d43a11b68afda6451faf6a7d8291ed549306090fa32f9590b6c71604284524,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/r_prise/ff1_0.70_verdict.json,<lot volet B>/compact/HB-E5-1/r_prise/ff1_0.70_verdict.json,d8471915bee5328d52c8baf10d6f93dc1297abc5d893c6686ef34dd402139edd,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/r_prise/ff1_0.80_summary.txt,<lot volet B>/compact/HB-E5-1/r_prise/ff1_0.80_summary.txt,46ffacc76c76bf3225a4022f8687c8b826344ad77aa446c9f970f24002bd7125,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/r_prise/ff1_0.80_verdict.json,<lot volet B>/compact/HB-E5-1/r_prise/ff1_0.80_verdict.json,d9814f17141b3e7a075a330b8fecae6e92ef96ecffea8df92697401d7393470d,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/r_prise/ff1_ref_summary.txt,<lot volet B>/compact/HB-E5-1/r_prise/ff1_ref_summary.txt,809b3b7b54e2020f6712ac4accd6ceec03c72c2d5f099b02605dc7d1954c6506,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/r_prise/ff1_ref_verdict.json,<lot volet B>/compact/HB-E5-1/r_prise/ff1_ref_verdict.json,954ff24e3471a2b56fbc6fee0c0fea02b348210b0ef9d450ba217b60b6b477d3,copie exacte
+volet_B_diagnostic/compact/HB-E5-1/r_prise/front_issues.csv,<lot volet B>/compact/HB-E5-1/r_prise/front_issues.csv,396aef095ee6cf797bb89de198b6c320ef0bfae141bb7647206592458d0014b6,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-1/r_prise/journal.txt,<lot volet B>/compact/HB-E5-1/r_prise/journal.txt,cfa4db9cb0b12064199183005b2efbed0a0038f6553910e22bc6494318343c7b,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/c_prise/etats_en_baisse.csv,<lot volet B>/compact/HB-E5-2/c_prise/etats_en_baisse.csv,4770264fa6e20f5f9de2698d6939a4f64b19409ec9bf766769b6fab3fc982960,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-2/c_prise/journal.txt,<lot volet B>/compact/HB-E5-2/c_prise/journal.txt,fba694534a111b131e6235c703d4ff4e0af3e2290bbc021b3ba307ae2e08259a,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/c_prise/resume.csv,<lot volet B>/compact/HB-E5-2/c_prise/resume.csv,9732d06ae52064469cf0ef722640468d8202df7d94de075fbf19dfe697e951e3,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-2/c_prise_purete/etats_en_baisse.csv,<lot volet B>/compact/HB-E5-2/c_prise_purete/etats_en_baisse.csv,91071844441e889f83dc178c9dee7378c9dd0e5a4c258ed9521cd8bf97b63086,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-2/c_prise_purete/ff1.csv,<lot volet B>/compact/HB-E5-2/c_prise_purete/ff1.csv,63a5b62e30886d60b320555850088a97131ecc7d0e067d832f5e287930a042b7,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/c_prise_purete/ff1_summary.txt,<lot volet B>/compact/HB-E5-2/c_prise_purete/ff1_summary.txt,cd3291e0ac71df4df58ca309fbcda73f6a99d439f2e618619edbd4049c715a10,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/c_prise_purete/ff1_verdict.json,<lot volet B>/compact/HB-E5-2/c_prise_purete/ff1_verdict.json,32176f173db34e7f10cf18dd9ccd541324590ea2ad21459e7ca74041c486d26e,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/c_prise_purete/journal.txt,<lot volet B>/compact/HB-E5-2/c_prise_purete/journal.txt,2934840ed8dfcfac71659815a85eccdb7bbedb787cdfdb3d9c6998d2adb56393,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/c_prise_purete/resume.csv,<lot volet B>/compact/HB-E5-2/c_prise_purete/resume.csv,95e50fe0d01f77f908df558d8a50b697f0fe59445c9ed28e4c98a71bbfd9c47f,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-2/r_prise/croisement.csv,<lot volet B>/compact/HB-E5-2/r_prise/croisement.csv,68eec600935b5e874da289d6f391294e45f0a997396726105e65fefd1f7b3609,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-2/r_prise/decompte.csv,<lot volet B>/compact/HB-E5-2/r_prise/decompte.csv,6606f6673435effc807adbd9e9d8bc07898e1adfef69d79c38330ad70e0c37c0,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-2/r_prise/etats_en_baisse_detail.csv,<lot volet B>/compact/HB-E5-2/r_prise/etats_en_baisse_detail.csv,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/r_prise/ff1_0.70_summary.txt,<lot volet B>/compact/HB-E5-2/r_prise/ff1_0.70_summary.txt,f2e178980af73556404d0f5026d44367e83d149eb2d4ad9ea435fcea5d09fd72,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/r_prise/ff1_0.70_verdict.json,<lot volet B>/compact/HB-E5-2/r_prise/ff1_0.70_verdict.json,f4fdb690b59dbd35605f502cf433be1116a6e683f977f232ebaac8541b767c09,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/r_prise/ff1_0.80_summary.txt,<lot volet B>/compact/HB-E5-2/r_prise/ff1_0.80_summary.txt,2c082b47cd2585d6d3925cff946837bae5283b710b96590a8e352be1c13a71a8,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/r_prise/ff1_0.80_verdict.json,<lot volet B>/compact/HB-E5-2/r_prise/ff1_0.80_verdict.json,5ea393fb8408fc87665b2f3da5fd623e9c730a18d2ebe6a9d7984561cf90086a,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/r_prise/ff1_ref_summary.txt,<lot volet B>/compact/HB-E5-2/r_prise/ff1_ref_summary.txt,2ce61817bc52d3b066e2b5908f20051f5f0e88500d8ad19b9b1e4fe51a05babc,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/r_prise/ff1_ref_verdict.json,<lot volet B>/compact/HB-E5-2/r_prise/ff1_ref_verdict.json,6a389e7aa26d0a1478e794bc23ba3bc0a69bcf5b4b04db039b3b178aaa35dce8,copie exacte
+volet_B_diagnostic/compact/HB-E5-2/r_prise/front_issues.csv,<lot volet B>/compact/HB-E5-2/r_prise/front_issues.csv,a459fae5a445bf24ff7ce5d7468a72a65b8772d0e96b55278ac5760eff4e7315,CRLF→LF
+volet_B_diagnostic/compact/HB-E5-2/r_prise/journal.txt,<lot volet B>/compact/HB-E5-2/r_prise/journal.txt,d42fbde2a866e82c9eb3961137585b46e089ad7183321ad0520f5bc14905580f,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/c_prise/etats_en_baisse.csv,<lot volet B>/compact/HB-E5p-1/c_prise/etats_en_baisse.csv,5735398a6ed1797304dffc940fca2e2283950e597f70029c27a3633ea1c1ce97,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-1/c_prise/journal.txt,<lot volet B>/compact/HB-E5p-1/c_prise/journal.txt,c82a61e697e401be0708de48d5bc8e6109afd01ab8e06f4fa2872c4416adc0b0,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/c_prise/resume.csv,<lot volet B>/compact/HB-E5p-1/c_prise/resume.csv,db3461669edd0103e3ffbe3e761e1a96e5be44983a1bf2f5aa92c34ebe87a564,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-1/c_prise_purete/etats_en_baisse.csv,<lot volet B>/compact/HB-E5p-1/c_prise_purete/etats_en_baisse.csv,91071844441e889f83dc178c9dee7378c9dd0e5a4c258ed9521cd8bf97b63086,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-1/c_prise_purete/ff1.csv,<lot volet B>/compact/HB-E5p-1/c_prise_purete/ff1.csv,08b273b7b763ad8e587e17f33fe5957b9254096ca2d4e7c76b1a3cf8ada9fde4,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/c_prise_purete/ff1_summary.txt,<lot volet B>/compact/HB-E5p-1/c_prise_purete/ff1_summary.txt,3ffd6e986ae80acf7ab74bdce2de1a2e9ac2d93c36e0646cd24464f77584a674,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/c_prise_purete/ff1_verdict.json,<lot volet B>/compact/HB-E5p-1/c_prise_purete/ff1_verdict.json,0285c8720f500b62de292d55646ee80cc0ab219114f11385309985c9cae8981a,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/c_prise_purete/journal.txt,<lot volet B>/compact/HB-E5p-1/c_prise_purete/journal.txt,7d8efb2c7177e44581ec9bdd4f783693af5f299d3616d64e3d6f24efc33c3b0a,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/c_prise_purete/resume.csv,<lot volet B>/compact/HB-E5p-1/c_prise_purete/resume.csv,6bd57dc52eb30a2900aa23873cca193b3bab098471408e844b818577a57563c2,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/croisement.csv,<lot volet B>/compact/HB-E5p-1/r_prise/croisement.csv,ea2a88375655465f58633f1ea60098c7e7bc2795f6cc9760e4f84c6e7f211a10,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/decompte.csv,<lot volet B>/compact/HB-E5p-1/r_prise/decompte.csv,d8c76f8dceb9ec902317540c50b69f46ed29634b9c06336f6098982b3fdcbafc,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/etats_en_baisse_detail.csv,<lot volet B>/compact/HB-E5p-1/r_prise/etats_en_baisse_detail.csv,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/ff1_0.70_summary.txt,<lot volet B>/compact/HB-E5p-1/r_prise/ff1_0.70_summary.txt,cece9b5d8c644b2aff5cba7fef3f231cb679785c8a9cb987cf6cfdce1bffb5c2,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/ff1_0.70_verdict.json,<lot volet B>/compact/HB-E5p-1/r_prise/ff1_0.70_verdict.json,7e6a2bcb695099e567a7a2c98434b3c38897d2856d2af0ca946bc782ad3c324c,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/ff1_0.80_summary.txt,<lot volet B>/compact/HB-E5p-1/r_prise/ff1_0.80_summary.txt,5d051b0d22e48ab8273321970c8a915ba4c14e634eca1510376fb7f7130d2e92,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/ff1_0.80_verdict.json,<lot volet B>/compact/HB-E5p-1/r_prise/ff1_0.80_verdict.json,ede4915aa241068202adbffd215d95fd14784ce1e3b9eeecd19efdd91bc3b798,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/ff1_ref_summary.txt,<lot volet B>/compact/HB-E5p-1/r_prise/ff1_ref_summary.txt,55cc434699a3428d5725b18b6a6bf585b7c0baf6fae45f34d01a2b4758ffc4de,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/ff1_ref_verdict.json,<lot volet B>/compact/HB-E5p-1/r_prise/ff1_ref_verdict.json,5401211b1ae798be5ff89638b52b70486f171a549c6e69bc87c469ef32953f6c,copie exacte
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/front_issues.csv,<lot volet B>/compact/HB-E5p-1/r_prise/front_issues.csv,56e96657f36f2deaa9fb624fca9ce56229074ec51e8d4476a085eebf38ea171f,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-1/r_prise/journal.txt,<lot volet B>/compact/HB-E5p-1/r_prise/journal.txt,0e1f2733bfd01281aa0c6f71c3f10afc5813e988394b8be81e018530f662cb0c,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/c_prise/etats_en_baisse.csv,<lot volet B>/compact/HB-E5p-2/c_prise/etats_en_baisse.csv,4984f1da18f70dd4f08f772a95c0ae9e699d82dfe8f17799ba283d1b1d4c8e89,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-2/c_prise/journal.txt,<lot volet B>/compact/HB-E5p-2/c_prise/journal.txt,f06ac6083093f2b7be6a4ebf52918b17e1a53a768a77ab654a71c7285de53037,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/c_prise/resume.csv,<lot volet B>/compact/HB-E5p-2/c_prise/resume.csv,e4949e0757c4de7fd5b111abd810fe969ca863d7b8cea5e77e21b9419639860e,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-2/c_prise_purete/etats_en_baisse.csv,<lot volet B>/compact/HB-E5p-2/c_prise_purete/etats_en_baisse.csv,91071844441e889f83dc178c9dee7378c9dd0e5a4c258ed9521cd8bf97b63086,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-2/c_prise_purete/ff1.csv,<lot volet B>/compact/HB-E5p-2/c_prise_purete/ff1.csv,5b00c0216d00ecfe17aa91ceaeb6150380bf15bf0c1a122478e7d168203cf299,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/c_prise_purete/ff1_summary.txt,<lot volet B>/compact/HB-E5p-2/c_prise_purete/ff1_summary.txt,a102082e338d3987c23626fb574b9277b46c3a0f6310dd8f9ba9394fe2c03ed4,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/c_prise_purete/ff1_verdict.json,<lot volet B>/compact/HB-E5p-2/c_prise_purete/ff1_verdict.json,bd5a032208dcc2cbd67f1c622b55d36f871fd60f6ffb8a9a1e7cb8cd22d424a1,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/c_prise_purete/journal.txt,<lot volet B>/compact/HB-E5p-2/c_prise_purete/journal.txt,e64dea9410589522fe60f8e3dc894d737e86f43d286b11d6f78535ac5e180b5c,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/c_prise_purete/resume.csv,<lot volet B>/compact/HB-E5p-2/c_prise_purete/resume.csv,79c9a1a3719f4e8de94ee459e17a0360735bf27bbad8b59f74c29711d7866923,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/croisement.csv,<lot volet B>/compact/HB-E5p-2/r_prise/croisement.csv,be287293675a1fdb4a6d844e87dac255223a65ec98c556ad86ee5b37d9570fe4,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/decompte.csv,<lot volet B>/compact/HB-E5p-2/r_prise/decompte.csv,41fdca1d88046509be69ae2f6eed797b3fec56b10bae49a6544a49f3c810439c,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/etats_en_baisse_detail.csv,<lot volet B>/compact/HB-E5p-2/r_prise/etats_en_baisse_detail.csv,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/ff1_0.70_summary.txt,<lot volet B>/compact/HB-E5p-2/r_prise/ff1_0.70_summary.txt,7c6edfbf20d846d27cd3b54447b6b6c84f39ec128cd24890050cd0a51ed48e91,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/ff1_0.70_verdict.json,<lot volet B>/compact/HB-E5p-2/r_prise/ff1_0.70_verdict.json,8016652c939d9b3cf6faac216ef8aa338c8b0c1ea26bfa2df7dbafc3e62f2b27,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/ff1_0.80_summary.txt,<lot volet B>/compact/HB-E5p-2/r_prise/ff1_0.80_summary.txt,8bc2d96cf4b58dbde0c272d5c863de50a38d060e4d9f078d3dfe0d159941f0c6,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/ff1_0.80_verdict.json,<lot volet B>/compact/HB-E5p-2/r_prise/ff1_0.80_verdict.json,f3fdcceff6022f4389b4d6eb271ba6715266c68ec9365ed3d263aa60f1024ddf,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/ff1_ref_summary.txt,<lot volet B>/compact/HB-E5p-2/r_prise/ff1_ref_summary.txt,34e7e8c703d59fa6c3532dfc77d5f4a5736404de22c33bd4401af3d8518769e9,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/ff1_ref_verdict.json,<lot volet B>/compact/HB-E5p-2/r_prise/ff1_ref_verdict.json,9c205400511458b52bc38e276a3427b1d171d853543e73be4b2958e9655eaaae,copie exacte
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/front_issues.csv,<lot volet B>/compact/HB-E5p-2/r_prise/front_issues.csv,4bf8a0cf0b308fb926ba0af736c3e3d1ddd1455bceb99ba77830a4270c886a04,CRLF→LF
+volet_B_diagnostic/compact/HB-E5p-2/r_prise/journal.txt,<lot volet B>/compact/HB-E5p-2/r_prise/journal.txt,084dc1d3b77f8d9e6cdebcbee225d00f365174f2fb8f1a6e5b2d72c54a1b2095,copie exacte
+volet_B_diagnostic/compact/incoherents_chaine_diagnostic.csv,<lot volet B>/compact/incoherents_chaine_diagnostic.csv,08a37478073e1ccb7eac9492170e7d610ec6e28b1338bae299d54c5121fdd1a6,CRLF→LF
+volet_B_diagnostic/compact/produit.csv,<lot volet B>/compact/produit.csv,960754ec992c1470bd676c9a754f5b1f1e6ce58952d045c18fcfed6117516ea0,CRLF→LF
+volet_B_diagnostic/criteres/criteres.txt,<lot volet B>/criteres/criteres.txt,046cbd00105d5028abd2a0ff10b305f904da5ac415d5b6e788298bddc4019365,CRLF→LF
+volet_B_diagnostic/criteres/tableau.csv,<lot volet B>/criteres/tableau.csv,810e6dc1cb83f2c6216281f9dbe0bb06efaa0cd5496911170bfa1a15717d64f3,CRLF→LF
+volet_B_diagnostic/h_collecte.sh,<lot volet B>/h_collecte.sh,e5914c1462631025ea260bc401e7d6527cd918c3c8c2dbf9ab49befff1d23af6,copie exacte
+volet_B_diagnostic/h_volet_B.sh,<lot volet B>/h_volet_B.sh,02104ca3dfbfdd54c275edddeb4099e46da16cc9fcd3bd71414195350483c07f,copie exacte
+volet_B_diagnostic/journal_calcul.txt,<lot volet B>/journal_calcul.txt,8ca644d390b97b27161213adf78d830e2bc5d62cda9c2bc122b196af13b47853,copie exacte
+volet_B_diagnostic/k_incoh.py,<lot volet B>/k_incoh.py,043287d7a888d0406457e691abdcef3c143c7e95e9b11456908b9540fa388eb1,copie exacte
+volet_B_diagnostic/point4/incoherents_PC.csv,<lot volet B>/point4/incoherents_PC.csv,51feac81a19343f3b022f86da8139f9bc10304e1e2c268bd80aac2eb9ca46967,CRLF→LF

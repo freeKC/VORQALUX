@@ -1,0 +1,5 @@
+prise | capture | images verrouillées | échelle médiane | éq. 4K | fenêtre d'exclusion | retenue
+HB-E5-1 | 1280 px de large | 1742 / 1742 | 0.1580 | 0.474 | [0.44 ; 0.52] (double) | oui
+HB-E5-2 | 1280 px de large | 1742 / 1742 | 0.1600 | 0.480 | [0.44 ; 0.52] (double) | oui
+HB-E5p-1 | 640 px de large | 1741 / 1742 | 0.1570 | 0.942 | [0.88 ; 1.04] (de près) | oui
+HB-E5p-2 | 640 px de large | 1742 / 1742 | 0.1578 | 0.947 | [0.88 ; 1.04] (de près) | oui

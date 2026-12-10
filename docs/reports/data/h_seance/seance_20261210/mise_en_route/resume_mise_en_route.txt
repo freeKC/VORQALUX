@@ -1,0 +1,8 @@
+mise en route (NE COMPTE PAS) : H-MR-1-capture | capture | tenue | -
+mise en route (NE COMPTE PAS) : H-MR-2-R | R | reussi | 19.50 s
+mise en route (NE COMPTE PAS) : H-MR-3-M | M | reussi | 20.88 s
+mise en route (NE COMPTE PAS) : H-MR-4-S | S | censure | -
+mise en route (NE COMPTE PAS) : H-MR-5-P | P | censure | -
+règle écrite : combinaison 3840 × 2160 + 1920 × 1080 tenue : bloc compté « principal » (bloc_A = principal) ; durée d'essai D = 40 s (duree_mesure_A) : référence R reconstruite en 19.5 s, seuil 30 s
+choix mécaniques : bloc_A = principal, duree_mesure_A = 40 (geler_registre_H.py --appliquer-mise-en-route les écrit au projet)
+Ces essais NE COMPTENT PAS ; un échec technique de la mise en route (rapport absent, refus, redémarrage) : volet A non lancé, volet B seul.

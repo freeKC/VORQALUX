@@ -1,0 +1,22 @@
+[package]
+name = "vq-p0"
+license = "Apache-2.0"
+description = "Format et émission du profil P0, hors E/S : géométrie P0/P1, motifs ArUco, Haar, modulateur, sRGB et disposition à l'écran"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Étape MIG-5 de docs/product/SDK_ARCHITECTURE.md § 17 : modules de format et d'émission sortis
+# de vq-phy, déplacés à l'identique ; vq-phy (réception P0) les réexporte sous leurs anciens
+# chemins. Aucune dépendance externe nouvelle (versions déjà épinglées dans le workspace).
+[dependencies]
+# Erreurs typées de la disposition à l'écran (srgb.rs) (MIT OR Apache-2.0).
+thiserror = "=2.0.21"
+
+[dev-dependencies]
+# Lecture des fixtures JSON (motifs ArUco, vecteurs Haar) par les tests unitaires (MIT OR Apache-2.0).
+serde_json = "=1.0.154"
+
+[lints]
+workspace = true

@@ -374,3 +374,12 @@ invariante. Empreinte invariante : ancienne
 `fce4495e73db18e84f58447c78b4df136e27d18435046ef5e7b8402696082615` ; empreinte globale nouvelle
 `5607a0afac1d04508c7cc339b2bd00d9fe2acb9bfe3de4d3f38440da5b860d76`. La procédure du § 6 (code 0 de
 la comparaison des invariants) est rétablie à partir de cette révision.
+
+## Relevé après MIG-5 (2026-12-10)
+
+Relevé fait sur l'arbre de travail de MIG-5 avant son commit (`2c6c2db` ; option `--arbre-modifie`),
+comparé au relevé archivé (`comparaison_mig5.txt`, invariants seuls) : code 0, « aucun écart sur les
+entrées », 75 OK et 1 NOT RUN, empreinte invariante inchangée
+(`fce4495e73db18e84f58447c78b4df136e27d18435046ef5e7b8402696082615`). L'extraction de `vq-p0` ne change
+aucune sortie invariante. Le relevé archivé reste celui de la révision `86bad4b` ; ses entrées
+évolutives `outils/check_deps/*` décrivent donc le graphe d'avant MIG-5.

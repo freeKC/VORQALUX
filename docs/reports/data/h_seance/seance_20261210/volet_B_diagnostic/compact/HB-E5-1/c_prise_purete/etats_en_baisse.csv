@@ -1,0 +1,5 @@
+variante,seuil,type,etats_en_baisse,blocs_perdus_localement
+sans,0.70,c2:2,0,0
+sans,0.70,c2:3,0,0
+sans,0.70,c4:3,0,0
+sans,0.70,c8:0,0,0

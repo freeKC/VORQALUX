@@ -1,0 +1,16 @@
+Prises retenues : HB-E5-1 (oui ; échelle 0.474 éq. 4K), HB-E5-2 (oui ; échelle 0.48 éq. 4K), HB-E5p-1 (oui ; échelle 0.942 éq. 4K), HB-E5p-2 (oui ; échelle 0.9468 éq. 4K)
+QB1 (rapporté, verdict du produit) : « la double distance échoue encore à M = 20 avec le décodeur du produit » (HB-E5-1 INCOMPLETE, HB-E5-2 INCOMPLETE)
+QB2 : « répliqué sur 2 prises » ; HB-E5-1 : réplication ; HB-E5-2 : réplication
+QB2b : « répliqué sur 2 prises » ; HB-E5-1 : réplication (c8:0 perdus 0,95 535/1089, 0,70 0/1089 ; rangées propres 0.4668 → 0.9419 ; ff1-run code 0, charges fausses 0, réel 0, coset 0, incohérents 0, CRC faux 0) ; HB-E5-2 : réplication (c8:0 perdus 0,95 447/1086, 0,70 0/1086 ; rangées propres 0.4183 → 0.8341 ; ff1-run code 0, charges fausses 0, réel 0, coset 0, incohérents 0, CRC faux 0)
+QB4 : « non répété » ; écarts de rangées propres « sans » (E5p - E5) : [0.1695, 0.2337]
+QB3 : sans objet (émission M = 32 omise par la règle de temps)
+P-B1 : tenue (HB-E5-1 INCOMPLETE, c8:0 49.1%; HB-E5-2 INCOMPLETE, c8:0 41.2%)
+P-B2 : tenue (HB-E5-1 sans INCOMPLETE, gardée PASS, c8:0 gardée 128/1089 = 11.8%; HB-E5-2 sans INCOMPLETE, gardée PASS, c8:0 gardée 81/1086 = 7.5%)
+P-B2b : tenue (HB-E5-1 ref INCOMPLETE, 0,70 PASS (fichier oui), c8:0 0,70 0/1089, charges fausses 0, CRC faux 0; HB-E5-2 ref INCOMPLETE, 0,70 PASS (fichier oui), c8:0 0,70 0/1086, charges fausses 0, CRC faux 0)
+P-B3 : démentie (HB-E5p-1 PASS, c8:0 sur 4 marqueurs 161/1035, borne (c) 0.1753, rangées propres « sans » 0.6363; HB-E5p-2 PASS, c8:0 sur 4 marqueurs 80/1071, borne (c) 0.0893, rangées propres « sans » 0.652)
+P-B4 : démentie (HB-E5p-1 gardée c8:0 77/1086; HB-E5p-2 gardée c8:0 57/1086)
+P-B4b : tenue (HB-E5p-1 0,70 c8:0 0/1086; HB-E5p-2 0,70 c8:0 0/1086)
+P-B5 : non jugeable (émission M = 32 omise)
+P-B6 : non jugeable (émission M = 32 omise)
+P-B7 : démentie (écarts [0.1695, 0.2337])
+P-B8 : démentie (HB-E5-1 ref 622/481235 = 0.129 %; HB-E5-1 0.80 5261/832115 = 0.632 %; HB-E5-1 0.70 12777/858860 = 1.488 %; HB-E5-2 ref 274/413337 = 0.066 %; HB-E5-2 0.80 2781/711721 = 0.391 %; HB-E5-2 0.70 6730/750933 = 0.896 %; HB-E5p-1 ref 147/600325 = 0.024 %; HB-E5p-1 0.80 68/773140 = 0.009 %; HB-E5p-1 0.70 81/774120 = 0.010 %; HB-E5p-2 ref 98/606192 = 0.016 %; HB-E5p-2 0.80 66/714301 = 0.009 %; HB-E5p-2 0.70 1137/720767 = 0.158 %)

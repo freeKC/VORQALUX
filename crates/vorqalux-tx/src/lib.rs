@@ -37,7 +37,7 @@
 //! | racine | session d'émission persistante : [`TxSession`], [`TxConfig`], [`PolicyChoice`], géométrie d'ordonnancement ([`Geometry`]), compteurs, erreurs | `vq-sched` |
 //! | [`content`] | fichier préparé et erreurs de contenu remontées par la session (fichier modifié pendant l'émission) | `vq-content` |
 //! | [`wire`] | paquets V1 et manifeste V1 produits par la session | `vq-wire` |
-//! | [`p0`] | P0 (EXPÉRIMENTAL) : voies, diffuseur et horloge de présentation, pré-calcul borné à fil, modulateur, disposition à l'écran, constantes du canvas | `vq-sched`, `vq-phy` |
+//! | [`p0`] | P0 (EXPÉRIMENTAL) : voies, diffuseur et horloge de présentation, pré-calcul borné à fil, modulateur, disposition à l'écran, constantes du canvas | `vq-sched`, `vq-p0` |
 //! | [`ff1`] | FF1 et FF1-H (EXPÉRIMENTAUX) : carrousel et producteur d'états, format, géométrie, programme de types, bandeau, rendu des états, jeu de codes LDPC admis (`Ff1CodeSet`) | `vq-sched`, `vq-ff1` (`Ff1CodeSet` : `vq-softfec`, réexporté par `vq-ff1`) |
 //!
 //! Critère de la liste : ce qu'un intégrateur d'émission emploie aujourd'hui dans le dépôt
@@ -79,13 +79,10 @@
 //!   un `rayon::ThreadPool` (feature `rayon` envisagée, dérogation DEP-3 du rendu jusqu'à
 //!   MIG-9) ; les états sérialisés de reprise (`save_state`, `restore_state`) sont des octets
 //!   opaques sans version publique.
-//! - Graphe de dépendances : il contient encore la crate mixte `vq-phy`, qui porte aussi la
-//!   réception P0 (la façade n'en réexporte que la part format et émission ; `vq-ff1` en tire
-//!   les motifs ArUco du rendu). La règle DEP-1 n'est donc pas encore tenue :
-//!   `tools/check_deps.py` signale ce lien, levé quand le modulateur sort dans `vq-p0` (MIG-5) ;
-//!   le contrôle devient bloquant à MIG-6. Le format et le rendu FF1 viennent de `vq-ff1`
-//!   depuis MIG-4 : `vq-fast` (réception FF1) n'y figure plus. Ni `vq-rx`, ni `vq-ffi`, ni
-//!   `vorqalux-rx` n'y figurent.
+//! - Graphe de dépendances : le format et le rendu FF1 viennent de `vq-ff1` depuis MIG-4, le
+//!   modulateur et le profil P0 de `vq-p0` depuis MIG-5 ; ni `vq-fast` (réception FF1), ni
+//!   `vq-phy` (réception P0), ni `vq-rx`, ni `vq-ffi`, ni `vorqalux-rx` n'y figurent (règle
+//!   DEP-1, signalée par `tools/check_deps.py` ; le contrôle devient bloquant à MIG-6).
 //!
 //! ## Exemple : premiers paquets P0 d'une émission
 //!
@@ -132,6 +129,10 @@
 //! ```compile_fail,E0432
 //! use vq_rx::Receiver; // vq-rx n'est pas dans le graphe de la façade
 //! ```
+//!
+//! ```compile_fail,E0432
+//! use vq_phy::Demodulator; // vq-phy (réception P0) non plus, depuis MIG-5
+//! ```
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
@@ -158,12 +159,12 @@ pub mod wire {
 /// Émission du profil P0 (EXPÉRIMENTAL HISTORIQUE, ADR 0014) : quatre voies, horloge de
 /// présentation, état optique de 18 tuiles, modulateur vers un canvas sRGB 8 bits.
 ///
-/// Les modules d'origine `vq_sched::broadcast` et `vq_phy::modulator` restent ceux de la
-/// recherche ; le modulateur ira dans `vq-p0` à MIG-5 (chemins d'origine conservés par réexport).
+/// Les modules d'origine `vq_sched::broadcast` et `vq_p0::modulator` restent ceux de la
+/// recherche ; le modulateur est dans `vq-p0` depuis MIG-5 (`vq_phy::modulator` le réexporte).
 pub mod p0 {
-    pub use vq_phy::profile::{Rect, CANVAS_H, CANVAS_W, SUB, TILE_COUNT};
-    pub use vq_phy::srgb::NEUTRAL_FILL_SRGB8;
-    pub use vq_phy::{Canvas, FrameState, LaneWord, LayoutError, Modulator, ScreenLayout};
+    pub use vq_p0::profile::{Rect, CANVAS_H, CANVAS_W, SUB, TILE_COUNT};
+    pub use vq_p0::srgb::NEUTRAL_FILL_SRGB8;
+    pub use vq_p0::{Canvas, FrameState, LaneWord, LayoutError, Modulator, ScreenLayout};
     pub use vq_sched::{
         BroadcastConfig, BroadcastCounters, Broadcaster, DataId, FramePipeline, Lane, LaneSet,
         PipelineEvent, StateSummary, ThroughputEstimate, TickFrame, CODEWORD_BYTES,

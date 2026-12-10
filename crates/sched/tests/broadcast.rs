@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use common::random_file;
-use vq_phy::profile::TILE_COUNT;
+use vq_p0::profile::TILE_COUNT;
 use vq_sched::{
     BroadcastConfig, Broadcaster, FramePipeline, Lane, LaneSet, PipelineEvent, PolicyChoice,
     TickFrame, TxConfig, TxError, TxSession,

@@ -1,0 +1,28 @@
+fast-decode : PASS - fichier reconstruit, SHA-256 identique
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8)
+jeu : <séance>/HB-E5p-1/capture/s1_HB-E5p-1_131849 (640 × 360, frame_count 1742) ; lignes 1742, illisibles 0, hors plage 0, images décodées 1742, dropped_before cumulé 0
+images : 1741 verrouillées, 1549 avec bandeau lu (1549 avec les deux), 384 bandeaux refusés, 1492 avec observations ; époques 1, états abandonnés 0
+format : 3200 × 2000, M = 20, c = 4 px, code 3 ; étiquette aa4f48cb76caa397 ; - symboles de données par état
+états : 1125 décodés (0 en mode mire), compteurs 3073916438 → 3073917596, 34 jamais décodés dans l'intervalle, 1.33 images par état
+blocs : 874 décodés / 34987 affichés dans les états décodés (pertes 97.5019 %) ; avec les états jamais décodés : pertes 97.5224 %
+  code 0 : 345 états, 874 / 1035 blocs, non convergés 161, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 10.49 (max 50)
+  code 2 : 217 états, 0 / 13020 blocs, non convergés 13020, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 50.00 (max 50)
+  code 3 : 563 états, 0 / 20932 blocs, non convergés 20932, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 50.00 (max 50)
+types (session mêlée, période 16) : rangées sans type 0, contestées 0, bandeaux contraires à T 0, septième type refusé 0, observations d'un autre type refusées 0, états clos sans géométrie 0
+  type c2:2 (3 / 16 résidus, 60 blocs × 299 symboles de données par état) : 217 états affichés, 217 observés, 217 décodés, 0 sautés, 0 exclus ; 0 / 13020 blocs (pertes 100.0000 %) ; 0 symboles livrés ; NET D5 254.0 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 217 états, 13020 blocs, 13020 perdus
+  type c4:3 (4 / 16 résidus, 14 blocs × 83 symboles de données par état) : 290 états affichés, 273 observés, 273 décodés, 0 sautés, 0 exclus ; 0 / 4060 blocs (pertes 100.0000 %) ; 0 symboles livrés ; NET D5 94.0 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 273 états, 3822 blocs, 3822 perdus
+  type c8:0 (5 / 16 résidus, 3 blocs × 8 symboles de données par état) : 362 états affichés, 345 observés, 345 décodés, 0 sautés, 0 exclus ; 874 / 1086 blocs (pertes 19.5212 %) ; 2054 symboles livrés ; NET D5 11.3 Kio/s, livré 9.7 Kio/s ; vus sur 4 marqueurs : 345 états, 1035 blocs, 161 perdus
+  type c2:3 (4 / 16 résidus, 59 blocs × 353 symboles de données par état) : 290 états affichés, 290 observés, 290 décodés, 0 sautés, 0 exclus ; 0 / 17110 blocs (pertes 100.0000 %) ; 0 symboles livrés ; NET D5 399.9 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 290 états, 17110 blocs, 17110 perdus
+ingestion : 793 blocs, 264 manifestes (0 refusés), 2115 symboles (2046 stockés, 8 tampon, 0 doublons, 61 chunk déjà vérifié), refus 0 ; autres manifestes 0
+session retenue par : --expect-sha256 ; horodatages remplacés 0, images sautées (luma_offset aberrant) 0
+fichier : 524288 octets, 2 / 2 chunks vérifiés
+temps capteur : première image utile → complet 53.134 s ; première image → complet 53.167 s
+débit UTILE de fichier : 9.6 Kio/s (depuis la première image : 9.6) ; symboles neufs en régime établi 9.9 Kio/s
+cadence mesurée 19.977 états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) 759.2 Kio/s ; brut 836.8 Kio/s
+fichier reconstruit : <séance>/decodages/HB-E5p-1/dec_eq\store\sessions\aa4f48cb76caa397b880e07493beddfc7dffb7c1db8ad42e26d0b97c25f0fbc0\final\gC_512k.bin
+SHA-256 relu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; manifeste f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; attendu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; concordance manifeste OUI ; attendu OUI
+calcul (ce PC, 32 fils, durées murales, machine éventuellement chargée) : front 6.5 ms/image (p95 10.7, max 19.3) ; push 39.5 ms/image ; LDPC 41.7 ms/état (p95 77.5) soit 24.0 états/s ; étalonnage+π⁻¹ 6.4 ms/état ; ingestion 0.27 ms/état ; lecture 0.1 ms/image ; 25.06 images/s ; 69.5 s
+  front par étape (moyennes, ms) : marqueurs 1.48, bandeaux 0.09, règles 1.20, recalage 1.27, échantillonnage 1.19, égalisation 1.25
+mémoire : pic résident du processus 89.3 Mio ; pic estimé par vq-rx 0.5 Mio
+pièces : <séance>/decodages/HB-E5p-1/dec_eq\rapport

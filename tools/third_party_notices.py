@@ -162,12 +162,14 @@ REMARQUES = {
 }
 
 # Éléments tiers incorporés au code du projet lui-même (hors cargo tree), par crate du projet.
+# Les motifs ArUco sont dans vq-p0 depuis MIG-5 (crates/phy/src/aruco.rs avant) : tout produit
+# qui lie vq-phy lie aussi vq-p0.
 INCORPORES = {
-    "vq-phy": ("Motifs des marqueurs ArUco DICT_4X4_50 (identifiants 0 à 3) produits avec "
-               "OpenCV 5.0.0 (cv2.aruco.generateImageMarker) et figés dans "
-               "crates/phy/src/aruco.rs (l. 1 à 5) ; licence d'OpenCV déclarée Apache-2.0 par "
-               "son éditeur pour les versions 4.5 et suivantes, NON VÉRIFIÉE "
-               "(docs/product/OPEN_SOURCE_STRATEGY.md § 5.2) ; citée par prudence."),
+    "vq-p0": ("Motifs des marqueurs ArUco DICT_4X4_50 (identifiants 0 à 3) produits avec "
+              "OpenCV 5.0.0 (cv2.aruco.generateImageMarker) et figés dans "
+              "crates/vq-p0/src/aruco.rs (l. 1 à 5) ; licence d'OpenCV déclarée Apache-2.0 par "
+              "son éditeur pour les versions 4.5 et suivantes, NON VÉRIFIÉE "
+              "(docs/product/OPEN_SOURCE_STRATEGY.md § 5.2) ; citée par prudence."),
 }
 
 # Règle de choix des expressions à alternative (décidée le 2026-12-06 par délégation du

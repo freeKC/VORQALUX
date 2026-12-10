@@ -6,7 +6,7 @@ use std::sync::atomic::AtomicBool;
 
 use vq_content::Prepared;
 use vq_fountain::{BlockEncoder, EncodingPlan, SYMBOL_SIZE};
-use vq_phy::Lane;
+use vq_p0::Lane;
 use vq_wire::{ManifestV1, PacketV1};
 
 use crate::error::TxError;

@@ -1,0 +1,9 @@
+Écarts entre le premier gel (SHA-256 28763dadce8d7fd42df004221decd13c69e21c34b3fbcf6830a9460304cc071f, commit privé 20127b8, jamais publié) et le gel retenu (registre_H.json, SHA-256 4e45f6cacd43b63063a2c8676d8867188dbcaeb27108d4a3927131395f3dfcfb, commit 939b767).
+CALCUL : comparaison champ à champ des deux JSON (git show 20127b8:docs/reports/data/h_seance/registre_H.json), le 2026-12-10 après la séance ; tout autre champ est identique (projet, plans, binaires et leurs SHA-256, pré-gel, outils hors geler_registre_H.py).
+/binaires/revision/commit : ac2114fe5d35720caf015c1ebc35330a3f9938d2 -> 00cb09f6ff782d5fad42ba18cc6b79b514258753
+/binaires/revision/date : 2026-12-10T11:39:37 -> 2026-12-10T12:32:34
+/date_gel : 2026-12-10T12:25:44 -> 2026-12-10T12:34:49
+/git/commit_base : 5929c94c341c0f51107c65ddfca0fb127824f9c9 -> 00cb09f6ff782d5fad42ba18cc6b79b514258753
+/git/empreinte_sources : abe47a6fd69062cdc893691487c14b869bb9e69f4fc8032d93555542b6a131f6 -> 6bba5b516f81a4f94e61e2e41d0f478e69b7e1865d113feb79204dcd601e0e40
+/outils_seance/lab/tools/seanceH/geler_registre_H.py : 17a5cf7320778aee85630102c769d9bf0deab336f1bad1210f94e28d1c425b89 -> 217d566eb83163d3113a34b32cea05c83ddda415c3f62d1055d41948de128bcb
+champs différents : 6

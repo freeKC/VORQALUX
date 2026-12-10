@@ -33,7 +33,7 @@ use std::sync::Arc;
 
 use crate::policy::{PacketSpec, SchedulePolicy, FRAGMENTS};
 use crate::LaneSet;
-use vq_phy::Lane;
+use vq_p0::Lane;
 
 /// Paquets émis par voie et par top (B, H, V, D).
 pub const PACKETS_PER_TICK: [u32; 4] = [1, 2, 2, 2];

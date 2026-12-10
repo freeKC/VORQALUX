@@ -1,0 +1,25 @@
+2026-12-10 11:45:57 journal de la séance H (tenu par le conducteur)
+11:45:57 variante COMPLÈTE choisie par le propriétaire (message de 10 h 45 environ : « go pour la version longue ») ; « go » redemandé avant chaque émission ; pauses à sa demande seulement
+11:45:57 pré-gel révisé publié (commit public ce04cd6, SHA-256 a146373b…35fa) ; finaliser --mise-en-route fait (registre provisoire, écran 2 : 3200x2000, 120 Hz, HDR coupé) ; place 28,9 Gio
+11:45:57 accueil : téléphone NON branché (adb sans appareil) : nettoyer_H code 3, à refaire au branchement ; attente du propriétaire
+12:19:38 propriétaire présent, téléphone branché, « go » écrit pour la mise en route (avertissement de scintillement donné par écrit avant)
+12:19:50 emission_H A go (émission de mise en route) lancée
+12:25:34 mise_en_route_A terminée ; emission_arreter
+12:25:39 début du gel (propriétaire en pause de gel)
+12:30:14 ÉCART D'OUTIL : premier gel écrit (SHA-256 28763dad…071f, commit privé 20127b8, JAMAIS publié) ; geler_registre_H.py --verifier le refuse (« pre_gel : absent du recalcul ») : défaut de la fonction de vérification, qui ne recalcule pas la référence au pré-gel inscrite au gel. Correction de la seule vérification, puis nouveau gel AVANT tout essai compté ; projet inchangé (contrôlé contre le pré-gel publié).
+12:35:02 nouveau gel : registre_H.json FIGÉ, SHA-256 4e45f6cacd43b63063a2c8676d8867188dbcaeb27108d4a3927131395f3dfcfb, commit privé 939b767 ; verifier : tout concorde ; 6 champs seulement diffèrent du premier gel (commit et date des binaires, date du gel, commit de base, empreinte des sources, SHA de geler_registre_H.py) ; binaires identiques (mêmes SHA-256) ; simulation rejouée : 63 réussis, 5 échecs sur des contrôles qui supposent les décisions mécaniques encore ouvertes (à confirmer après la séance)
+12:40:12 registre figé PUBLIÉ (commit public 86cb4e7) avant tout essai compté
+12:43:43 « go » écrit du propriétaire pour l'émission H-A (bloc principal)
+12:43:52 comparaison_A principal lancée
+12:51:17 comparaison_A principal terminée
+12:51:32 emission_arreter (H-A) ; bloc principal : 8 essais faits
+12:51:32 RÈGLE DE TEMPS : accueil 12:19:35, aucune pause déclarée, présence effective au départ possible du bloc secondaire = 31,8 min > 30 min : bloc secondaire OMIS (règle écrite, non liée aux résultats)
+13:09:24 « go » écrit du propriétaire pour l'émission H-B20 (volet B)
+13:14:22 HB-E5-1 : cadrage, 4 essais (0,977 ; 0,377 ; 0,494 ; 0,464 éq. 4K, fenêtre 0,465 à 0,485) : jamais « bon », prise filmée après le 4e essai comme prévu
+13:18:39 HB-E5p-1 : cadrage bon au 3e essai (1,016 ; 0,921 ; 0,945)
+13:20:53 HB-E5p-2 : cadrage bon au 1er essai (0,954)
+13:24:19 HB-E5-2 : cadrage bon au 2e essai (0,430 ; 0,480)
+13:25:47 emission_arreter (H-B20) ; 4 prises filmées
+13:25:54 RÈGLE DE TEMPS : présence effective 66 min (accueil 12:19:35, aucune pause déclarée) > 45 min au début possible de l'émission H-B32 : émission M = 32 OMISE (règle écrite, non liée aux résultats)
+13:25:54 fin de la présence du propriétaire ; fin lancé
+13:33:18 rapatriement terminé (jeux vérifiés, effacés du téléphone) ; analyse_A complete faite (une famille, un bloc)

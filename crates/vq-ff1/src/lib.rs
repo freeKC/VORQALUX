@@ -21,8 +21,8 @@
 //! `étiquette_u64` = les 8 octets de l'étiquette lus en gros-boutiste.
 //!
 //! Écarts à la règle DEP-3 (dérogation datée jusqu'à MIG-9) : le rendu ([`render`]) emploie
-//! `Instant::now` et rayon ; il lit les motifs ArUco de `vq_phy::aruco` (dépendance à `vq-phy`
-//! jusqu'à MIG-5, qui les placera dans `vq-p0`).
+//! `Instant::now` et rayon ; il lit les motifs ArUco de `vq_p0::aruco` (crate de format P0,
+//! depuis MIG-5 ; `vq-phy` avant).
 
 #![forbid(unsafe_code)]
 

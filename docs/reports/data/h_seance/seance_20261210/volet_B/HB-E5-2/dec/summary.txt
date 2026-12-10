@@ -1,0 +1,26 @@
+fast-decode : INCOMPLETE - 0 chunks vérifiés sur 2
+nature : REJEU hors ligne d'un jeu de capture (si le jeu vient de fast-synth : SIMULATION, caméra synthétique, pas une mesure)
+jeu : <séance>/HB-E5-2/capture/s1_HB-E5-2_132429 (1280 × 720, frame_count 1742) ; lignes 1742, illisibles 0, hors plage 0, images décodées 1742, dropped_before cumulé 0
+images : 1742 verrouillées, 1742 avec bandeau lu (1323 avec les deux), 419 bandeaux refusés, 1340 avec observations ; époques 1, états abandonnés 0
+format : 3200 × 2000, M = 20, c = 4 px, code 3 ; étiquette aa4f48cb76caa397 ; - symboles de données par état
+états : 1098 décodés (0 en mode mire), compteurs 3073923221 → 3073924380, 62 jamais décodés dans l'intervalle, 1.22 images par état
+blocs : 569 décodés / 33786 affichés dans les états décodés (pertes 98.3159 %) ; avec les états jamais décodés : pertes 98.3897 %
+  code 0 : 349 états, 569 / 1047 blocs, non convergés 478, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 25.71 (max 50)
+  code 2 : 203 états, 0 / 12180 blocs, non convergés 12180, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 50.00 (max 50)
+  code 3 : 546 états, 0 / 20559 blocs, non convergés 20559, CRC faux 0, effacés 0, en-tête rejeté 0, itérations moyennes 50.00 (max 50)
+types (session mêlée, période 16) : rangées sans type 0, contestées 0, bandeaux contraires à T 0, septième type refusé 0, observations d'un autre type refusées 0, états clos sans géométrie 0
+  type c2:2 (3 / 16 résidus, 60 blocs × 299 symboles de données par état) : 218 états affichés, 203 observés, 203 décodés, 0 sautés, 0 exclus ; 0 / 13080 blocs (pertes 100.0000 %) ; 0 symboles livrés ; NET D5 254.0 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 203 états, 12180 blocs, 12180 perdus
+  type c4:3 (4 / 16 résidus, 14 blocs × 83 symboles de données par état) : 290 états affichés, 259 observés, 259 décodés, 0 sautés, 0 exclus ; 0 / 4060 blocs (pertes 100.0000 %) ; 0 symboles livrés ; NET D5 94.0 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 259 états, 3626 blocs, 3626 perdus
+  type c8:0 (5 / 16 résidus, 3 blocs × 8 symboles de données par état) : 362 états affichés, 349 observés, 349 décodés, 0 sautés, 0 exclus ; 569 / 1086 blocs (pertes 47.6059 %) ; 1516 symboles livrés ; NET D5 11.3 Kio/s, livré 6.5 Kio/s ; vus sur 4 marqueurs : 349 états, 1047 blocs, 478 perdus
+  type c2:3 (4 / 16 résidus, 59 blocs × 353 symboles de données par état) : 290 états affichés, 287 observés, 287 décodés, 0 sautés, 0 exclus ; 0 / 17110 blocs (pertes 100.0000 %) ; 0 symboles livrés ; NET D5 399.8 Kio/s, livré 0.0 Kio/s ; vus sur 4 marqueurs : 287 états, 16933 blocs, 16933 perdus
+ingestion : 569 blocs, 191 manifestes (0 refusés), 1516 symboles (1508 stockés, 8 tampon, 0 doublons, 0 chunk déjà vérifié), refus 0 ; autres manifestes 0
+session retenue par : --expect-sha256 ; horodatages remplacés 0, images sautées (luma_offset aberrant) 0
+fichier : 524288 octets, 0 / 2 chunks vérifiés
+temps capteur : première image utile → complet - s ; première image → complet - s
+débit UTILE de fichier : - Kio/s (depuis la première image : -) ; symboles neufs en régime établi - Kio/s
+cadence mesurée 19.971 états/s ; NET CALCULÉ à cette cadence (ε = 10 %, × 0,998) 759.0 Kio/s ; brut 836.6 Kio/s
+SHA-256 relu - ; manifeste f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; attendu f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0 ; concordance manifeste - ; attendu -
+calcul (ce PC, 32 fils, durées murales, machine éventuellement chargée) : front 8.5 ms/image (p95 13.3, max 31.8) ; push 42.9 ms/image ; LDPC 47.0 ms/état (p95 77.5) soit 21.3 états/s ; étalonnage+π⁻¹ 4.2 ms/état ; ingestion 0.24 ms/état ; lecture 0.2 ms/image ; 23.07 images/s ; 75.5 s
+  front par étape (moyennes, ms) : marqueurs 3.78, bandeaux 0.10, règles 1.31, recalage 1.00, échantillonnage 1.12, égalisation 1.17
+mémoire : pic résident du processus 76.3 Mio ; pic estimé par vq-rx 0.5 Mio
+pièces : <séance>/decodages/HB-E5-2/dec\rapport

@@ -1,0 +1,6 @@
+ordre	bloc	config	id	compte	classe	emission_avant	emission_apres	heure	code
+1	mise_en_route	capture	H-MR-1-capture	mise_en_route	-	vivante	vivante	12:20:57	0
+2	mise_en_route	R	H-MR-2-R	mise_en_route	reussi	vivante	vivante	12:21:50	0
+3	mise_en_route	M	H-MR-3-M	mise_en_route	reussi	vivante	vivante	12:22:53	0
+4	mise_en_route	S	H-MR-4-S	mise_en_route	censure	vivante	vivante	12:24:07	0
+5	mise_en_route	P	H-MR-5-P	mise_en_route	censure	vivante	vivante	12:25:23	0

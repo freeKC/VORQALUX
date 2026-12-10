@@ -14,17 +14,15 @@ description = "Façade d'émission VORQALUX (MIG-1b) : réexporte par liste blan
 
 # Étape MIG-1b de SDK_ARCHITECTURE.md § 17 : réexports seulement, aucune dépendance externe.
 # Règle DEP-1 (§ 5) : ni vq-rx, ni vq-ffi, ni vorqalux-rx dans les dépendances normales. Depuis
-# MIG-4, le format et le rendu FF1 viennent de vq-ff1 (plus de vq-fast, réception FF1). vq-phy
-# mêle encore format, émission et réception (modulateur P0, futur vq-p0, sorti à MIG-5) : la
-# façade n'en réexporte que la part format et émission, et tools/check_deps.py signale ce lien
-# comme violation DEP-1 levée par MIG-5. vq-sched tire déjà ces crates : la façade n'ajoute aucun
-# paquet au graphe de l'émission.
+# MIG-4, le format et le rendu FF1 viennent de vq-ff1 (plus de vq-fast, réception FF1) ; depuis
+# MIG-5, le modulateur et le profil P0 viennent de vq-p0 (plus de vq-phy, réception P0). vq-sched
+# tire déjà ces crates : la façade n'ajoute aucun paquet au graphe de l'émission.
 [dependencies]
 # Session d'émission, ordonnancement P0 (carrousel, diffuseur, pré-calcul) et FF1 (carrousel,
 # producteur d'états) : couche 2.
 vq-sched = { path = "../sched" }
-# Modulateur P0, disposition à l'écran, constantes du profil (futur vq-p0, MIG-5).
-vq-phy = { path = "../phy" }
+# Modulateur P0, disposition à l'écran, constantes du profil (MIG-5).
+vq-p0 = { path = "../vq-p0" }
 # Format FF1 (bandeau, géométrie, programme de types) et rendu des états (MIG-4).
 vq-ff1 = { path = "../vq-ff1" }
 # Paquets V1 et manifeste V1 produits par la session.

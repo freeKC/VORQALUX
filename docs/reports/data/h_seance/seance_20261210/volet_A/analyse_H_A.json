@@ -1,0 +1,659 @@
+{
+ "essais": [
+  {
+   "id": "H-pri-1-R",
+   "config": "R",
+   "bloc": "principal",
+   "compte": "oui",
+   "classe": "reussi",
+   "Q": 17.619,
+   "details": {
+    "etat": "termine",
+    "visee": "visee",
+    "statut": "PASS",
+    "attente_visee_s": 3.065,
+    "secondaires": {
+     "octets_prouves": 12582912.0,
+     "symboles_distincts": 52601.0,
+     "octets_uniques_recus": 13465856.0,
+     "thermique_debut": 0,
+     "thermique_fin": 0,
+     "marge_10s_debut": 0.5299999713897705,
+     "marge_10s_fin": 0.6391685605049133,
+     "thermique_max_pendant": 0.0,
+     "gels_visee_s": 0.245,
+     "pertes_visee_s": 0.0,
+     "sources": [
+      {
+       "source": 1,
+       "symboles_exclusifs": 52601,
+       "symboles_partages": 0,
+       "etats_exclusifs": 363,
+       "symboles_premiers_arrives": 49324,
+       "refus_file_pleine": 0,
+       "etats_perdus": 2,
+       "jamais_vus": 2,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 2,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 0.8821832924112385,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      }
+     ],
+     "thermique_avant": 0,
+     "attente_thermique_s": 0,
+     "thermique_depasse": false
+    },
+    "Q_total": [
+     "reussi",
+     22.385
+    ],
+    "composantes": {
+     "lancement_a_camera_prete_s": 1.564,
+     "premiere_image_ms": 1310,
+     "attente_visee_s": 3.065,
+     "bascule_s": 0.137
+    },
+    "temps_jusqu_au_fichier_s": 17.619
+   }
+  },
+  {
+   "id": "H-pri-2-M",
+   "config": "M",
+   "bloc": "principal",
+   "compte": "oui",
+   "classe": "reussi",
+   "Q": 15.409,
+   "details": {
+    "etat": "termine",
+    "visee": "visee",
+    "statut": "PASS",
+    "attente_visee_s": 2.204,
+    "secondaires": {
+     "octets_prouves": 12582912.0,
+     "symboles_distincts": 54807.0,
+     "octets_uniques_recus": 14030592.0,
+     "thermique_debut": 0,
+     "thermique_fin": 0,
+     "marge_10s_debut": 0.5900000333786011,
+     "marge_10s_fin": 0.7051546573638916,
+     "thermique_max_pendant": 0.0,
+     "gels_visee_s": 0.365,
+     "pertes_visee_s": 0.0,
+     "sources": [
+      {
+       "source": 0,
+       "symboles_exclusifs": 0,
+       "symboles_partages": 803,
+       "etats_exclusifs": 1,
+       "symboles_premiers_arrives": 421,
+       "refus_file_pleine": 0,
+       "etats_perdus": 165,
+       "jamais_vus": 165,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 165,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 2.237519872921078,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      },
+      {
+       "source": 1,
+       "symboles_exclusifs": 54004,
+       "symboles_partages": 803,
+       "etats_exclusifs": 166,
+       "symboles_premiers_arrives": 49551,
+       "refus_file_pleine": 0,
+       "etats_perdus": 0,
+       "jamais_vus": 0,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 0,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 1.7642691500266046,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      }
+     ],
+     "thermique_avant": 0,
+     "attente_thermique_s": 0,
+     "thermique_depasse": false
+    },
+    "Q_total": [
+     "reussi",
+     20.044
+    ],
+    "composantes": {
+     "lancement_a_camera_prete_s": 2.223,
+     "premiere_image_ms": 1997,
+     "attente_visee_s": 2.204,
+     "bascule_s": 0.208
+    },
+    "temps_jusqu_au_fichier_s": 15.409
+   }
+  },
+  {
+   "id": "H-pri-3-M",
+   "config": "M",
+   "bloc": "principal",
+   "compte": "oui",
+   "classe": "reussi",
+   "Q": 15.754,
+   "details": {
+    "etat": "termine",
+    "visee": "visee",
+    "statut": "PASS",
+    "attente_visee_s": 2.184,
+    "secondaires": {
+     "octets_prouves": 12582912.0,
+     "symboles_distincts": 53013.0,
+     "octets_uniques_recus": 13571328.0,
+     "thermique_debut": 0,
+     "thermique_fin": 0,
+     "marge_10s_debut": 0.6566666960716248,
+     "marge_10s_fin": 0.724105179309845,
+     "thermique_max_pendant": 0.0,
+     "gels_visee_s": 0.248,
+     "pertes_visee_s": 0.0,
+     "sources": [
+      {
+       "source": 0,
+       "symboles_exclusifs": 0,
+       "symboles_partages": 776,
+       "etats_exclusifs": 1,
+       "symboles_premiers_arrives": 482,
+       "refus_file_pleine": 0,
+       "etats_perdus": 171,
+       "jamais_vus": 171,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 171,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 0.8150009996111335,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      },
+      {
+       "source": 1,
+       "symboles_exclusifs": 52237,
+       "symboles_partages": 776,
+       "etats_exclusifs": 171,
+       "symboles_premiers_arrives": 49270,
+       "refus_file_pleine": 0,
+       "etats_perdus": 0,
+       "jamais_vus": 0,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 0,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 1.21104861309192,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      }
+     ],
+     "thermique_avant": 0,
+     "attente_thermique_s": 0,
+     "thermique_depasse": false
+    },
+    "Q_total": [
+     "reussi",
+     20.512
+    ],
+    "composantes": {
+     "lancement_a_camera_prete_s": 2.454,
+     "premiere_image_ms": 2102,
+     "attente_visee_s": 2.184,
+     "bascule_s": 0.12
+    },
+    "temps_jusqu_au_fichier_s": 15.754
+   }
+  },
+  {
+   "id": "H-pri-4-R",
+   "config": "R",
+   "bloc": "principal",
+   "compte": "oui",
+   "classe": "reussi",
+   "Q": 15.469,
+   "details": {
+    "etat": "termine",
+    "visee": "visee",
+    "statut": "PASS",
+    "attente_visee_s": 2.219,
+    "secondaires": {
+     "octets_prouves": 12582912.0,
+     "symboles_distincts": 53919.0,
+     "octets_uniques_recus": 13803264.0,
+     "thermique_debut": 0,
+     "thermique_fin": 0,
+     "marge_10s_debut": 0.6733333468437195,
+     "marge_10s_fin": 0.7265715003013611,
+     "thermique_max_pendant": 0.0,
+     "gels_visee_s": 0.117,
+     "pertes_visee_s": 0.0,
+     "sources": [
+      {
+       "source": 1,
+       "symboles_exclusifs": 53919,
+       "symboles_partages": 0,
+       "etats_exclusifs": 321,
+       "symboles_premiers_arrives": 49483,
+       "refus_file_pleine": 0,
+       "etats_perdus": 0,
+       "jamais_vus": 0,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 0,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 1.8722565361614332,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      }
+     ],
+     "thermique_avant": 0,
+     "attente_thermique_s": 1,
+     "thermique_depasse": false
+    },
+    "Q_total": [
+     "reussi",
+     19.384
+    ],
+    "composantes": {
+     "lancement_a_camera_prete_s": 1.538,
+     "premiere_image_ms": 1178,
+     "attente_visee_s": 2.219,
+     "bascule_s": 0.158
+    },
+    "temps_jusqu_au_fichier_s": 15.469
+   }
+  },
+  {
+   "id": "H-pri-5-R",
+   "config": "R",
+   "bloc": "principal",
+   "compte": "oui",
+   "classe": "reussi",
+   "Q": 15.468,
+   "details": {
+    "etat": "termine",
+    "visee": "visee",
+    "statut": "PASS",
+    "attente_visee_s": 2.194,
+    "secondaires": {
+     "octets_prouves": 12582912.0,
+     "symboles_distincts": 54010.0,
+     "octets_uniques_recus": 13826560.0,
+     "thermique_debut": 0,
+     "thermique_fin": 0,
+     "marge_10s_debut": 0.6766666173934937,
+     "marge_10s_fin": 0.7272505164146423,
+     "thermique_max_pendant": 0.0,
+     "gels_visee_s": 0.118,
+     "pertes_visee_s": 0.0,
+     "sources": [
+      {
+       "source": 1,
+       "symboles_exclusifs": 54010,
+       "symboles_partages": 0,
+       "etats_exclusifs": 324,
+       "symboles_premiers_arrives": 49927,
+       "refus_file_pleine": 0,
+       "etats_perdus": 0,
+       "jamais_vus": 0,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 0,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 1.3638374359659087,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      }
+     ],
+     "thermique_avant": 0,
+     "attente_thermique_s": 0,
+     "thermique_depasse": false
+    },
+    "Q_total": [
+     "reussi",
+     19.35
+    ],
+    "composantes": {
+     "lancement_a_camera_prete_s": 1.568,
+     "premiere_image_ms": 1221,
+     "attente_visee_s": 2.194,
+     "bascule_s": 0.12
+    },
+    "temps_jusqu_au_fichier_s": 15.468
+   }
+  },
+  {
+   "id": "H-pri-6-M",
+   "config": "M",
+   "bloc": "principal",
+   "compte": "oui",
+   "classe": "reussi",
+   "Q": 15.465,
+   "details": {
+    "etat": "termine",
+    "visee": "visee",
+    "statut": "PASS",
+    "attente_visee_s": 3.177,
+    "secondaires": {
+     "octets_prouves": 12582912.0,
+     "symboles_distincts": 51161.0,
+     "octets_uniques_recus": 13097216.0,
+     "thermique_debut": 0,
+     "thermique_fin": 0,
+     "marge_10s_debut": 0.6833333373069763,
+     "marge_10s_fin": 0.7825777530670166,
+     "thermique_max_pendant": 0.0,
+     "gels_visee_s": 0.775,
+     "pertes_visee_s": 0.0,
+     "sources": [
+      {
+       "source": 0,
+       "symboles_exclusifs": 0,
+       "symboles_partages": 752,
+       "etats_exclusifs": 0,
+       "symboles_premiers_arrives": 440,
+       "refus_file_pleine": 0,
+       "etats_perdus": 161,
+       "jamais_vus": 161,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 161,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 0.9934816708161212,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      },
+      {
+       "source": 1,
+       "symboles_exclusifs": 50409,
+       "symboles_partages": 752,
+       "etats_exclusifs": 161,
+       "symboles_premiers_arrives": 49152,
+       "refus_file_pleine": 0,
+       "etats_perdus": 0,
+       "jamais_vus": 0,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 0,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 1.7995545330271367,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      }
+     ],
+     "thermique_avant": 0,
+     "attente_thermique_s": 0,
+     "thermique_depasse": false
+    },
+    "Q_total": [
+     "reussi",
+     20.695
+    ],
+    "composantes": {
+     "lancement_a_camera_prete_s": 1.935,
+     "premiere_image_ms": 1700,
+     "attente_visee_s": 3.177,
+     "bascule_s": 0.118
+    },
+    "temps_jusqu_au_fichier_s": 15.465
+   }
+  },
+  {
+   "id": "H-pri-7-M",
+   "config": "M",
+   "bloc": "principal",
+   "compte": "oui",
+   "classe": "reussi",
+   "Q": 16.162,
+   "details": {
+    "etat": "termine",
+    "visee": "visee",
+    "statut": "PASS",
+    "attente_visee_s": 2.11,
+    "secondaires": {
+     "octets_prouves": 12582912.0,
+     "symboles_distincts": 52406.0,
+     "octets_uniques_recus": 13415936.0,
+     "thermique_debut": 0,
+     "thermique_fin": 0,
+     "marge_10s_debut": 0.7266666293144226,
+     "marge_10s_fin": 0.7980661988258362,
+     "thermique_max_pendant": 0.0,
+     "gels_visee_s": 0.383,
+     "pertes_visee_s": 0.0,
+     "sources": [
+      {
+       "source": 0,
+       "symboles_exclusifs": 5,
+       "symboles_partages": 779,
+       "etats_exclusifs": 0,
+       "symboles_premiers_arrives": 474,
+       "refus_file_pleine": 0,
+       "etats_perdus": 168,
+       "jamais_vus": 168,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 168,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 0.7990205878540525,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      },
+      {
+       "source": 1,
+       "symboles_exclusifs": 51622,
+       "symboles_partages": 779,
+       "etats_exclusifs": 168,
+       "symboles_premiers_arrives": 49080,
+       "refus_file_pleine": 0,
+       "etats_perdus": 0,
+       "jamais_vus": 0,
+       "jamais_vus_sans_bandeau": 0,
+       "jamais_vus_entre_etats_vus": 0,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 0.8313010196033562,
+       "attente_verrou_front_p95_ms": 0.001,
+       "images_evincees": 0,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      }
+     ],
+     "thermique_avant": 0,
+     "attente_thermique_s": 0,
+     "thermique_depasse": false
+    },
+    "Q_total": [
+     "reussi",
+     20.779
+    ],
+    "composantes": {
+     "lancement_a_camera_prete_s": 2.216,
+     "premiere_image_ms": 1956,
+     "attente_visee_s": 2.11,
+     "bascule_s": 0.291
+    },
+    "temps_jusqu_au_fichier_s": 16.162
+   }
+  },
+  {
+   "id": "H-pri-8-R",
+   "config": "R",
+   "bloc": "principal",
+   "compte": "oui",
+   "classe": "reussi",
+   "Q": 23.018,
+   "details": {
+    "etat": "termine",
+    "visee": "visee",
+    "statut": "PASS",
+    "attente_visee_s": 2.799,
+    "secondaires": {
+     "octets_prouves": 12582912.0,
+     "symboles_distincts": 53172.0,
+     "octets_uniques_recus": 13612032.0,
+     "thermique_debut": 0,
+     "thermique_fin": 0,
+     "marge_10s_debut": 0.7566667199134827,
+     "marge_10s_fin": 0.8064843416213989,
+     "thermique_max_pendant": 0.0,
+     "gels_visee_s": 0.384,
+     "pertes_visee_s": 1.999,
+     "sources": [
+      {
+       "source": 1,
+       "symboles_exclusifs": 53172,
+       "symboles_partages": 0,
+       "etats_exclusifs": 426,
+       "symboles_premiers_arrives": 49906,
+       "refus_file_pleine": 2,
+       "etats_perdus": 42,
+       "jamais_vus": 42,
+       "jamais_vus_sans_bandeau": 41,
+       "jamais_vus_entre_etats_vus": 1,
+       "jamais_vus_pendant_veille": 0,
+       "images_ignorees_veille": 0,
+       "gels_nombre": 0,
+       "gels_total_ms": 0,
+       "attente_file_entree_p95_ms": 64.83299742233221,
+       "attente_verrou_front_p95_ms": 2.1506342492513246,
+       "images_evincees": 13,
+       "etats_abandonnes": 0,
+       "etats_ldpc_plafonnes": 0
+      }
+     ],
+     "thermique_avant": 0,
+     "attente_thermique_s": 0,
+     "thermique_depasse": false
+    },
+    "Q_total": [
+     "reussi",
+     27.634
+    ],
+    "composantes": {
+     "lancement_a_camera_prete_s": 1.547,
+     "premiere_image_ms": 1170,
+     "attente_visee_s": 2.799,
+     "bascule_s": 0.27
+    },
+    "temps_jusqu_au_fichier_s": 23.018
+   }
+  }
+ ],
+ "effectifs": {
+  "R": 4,
+  "M": 4
+ },
+ "comparaisons": [
+  {
+   "n_X": 4,
+   "n_Y": 4,
+   "Q_X": [
+    15.409,
+    15.465,
+    15.754,
+    16.162
+   ],
+   "Q_Y": [
+    15.468,
+    15.469,
+    17.619,
+    23.018
+   ],
+   "mediane_X": 15.6095,
+   "mediane_Y": 16.544,
+   "reduction_X_sur_Y": 0.056485735009671134,
+   "separation_X_plus_rapide": false,
+   "separation_Y_plus_rapide": false,
+   "borne_hasard": 0.02857142857142857,
+   "resultat": "aucune différence établie",
+   "nom": "principale",
+   "chronometre": "Q",
+   "X": "M",
+   "Y": "R",
+   "decisive": true,
+   "verdict": "aucune différence établie"
+  },
+  {
+   "n_X": 4,
+   "n_Y": 4,
+   "Q_X": [
+    20.044,
+    20.512,
+    20.695,
+    20.779
+   ],
+   "Q_Y": [
+    19.35,
+    19.384,
+    22.385,
+    27.634
+   ],
+   "mediane_X": 20.6035,
+   "mediane_Y": 20.884500000000003,
+   "reduction_X_sur_Y": 0.01345495463142532,
+   "separation_X_plus_rapide": false,
+   "separation_Y_plus_rapide": false,
+   "borne_hasard": 0.02857142857142857,
+   "resultat": "aucune différence établie",
+   "nom": "principale",
+   "chronometre": "Q_total",
+   "X": "M",
+   "Y": "R",
+   "decisive": false,
+   "verdict": "aucune différence établie"
+  }
+ ],
+ "borne_famille": 0.02857142857142857,
+ "D": 40.0,
+ "reduction_mediane_min": 0.15
+}

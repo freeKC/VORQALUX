@@ -1704,12 +1704,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "vq-p0"
+version = "0.1.0"
+dependencies = [
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "vq-phy"
 version = "0.1.0"
 dependencies = [
  "rayon",
- "thiserror 2.0.21",
  "vq-frame",
+ "vq-p0",
  "vq-wire",
 ]
 

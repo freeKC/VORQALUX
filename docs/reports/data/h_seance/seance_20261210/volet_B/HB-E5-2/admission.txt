@@ -1,0 +1,6 @@
+Admission type par type, RÈGLE À LA LETTRE ; plateforme du verdict : oui
+HB-E5-2 (exit_code 6) : point 1 : tenu
+   c2:2 : (a) non (R/GMI 22.222) ; (b) non (100.00 %) ; (c) non (12180 / 12180, borne 1.0000) ; ADMIS non
+   c4:3 : (a) non (R/GMI 3.508) ; (b) non (100.00 %) ; (c) non (3626 / 3626, borne 1.0000) ; ADMIS non
+   c8:0 : (a) oui (R/GMI 0.348) ; (b) non (41.16 %) ; (c) non (408 / 1047, borne 0.4152) ; ADMIS non
+   c2:3 : (a) non (R/GMI 30.923) ; (b) non (100.00 %) ; (c) non (16933 / 16933, borne 1.0000) ; ADMIS non

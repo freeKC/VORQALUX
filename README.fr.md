@@ -108,9 +108,10 @@ atteint** ([G_seance.md](docs/reports/G_seance.md)).
 </picture>
 
 *Prototype ; aucun avantage de performance établi.* Un mode Android expérimental ouvre jusqu'à trois
-caméras d'un même téléphone et alimente un récepteur commun. Premières prises, à la main, non
-préenregistrées : un fichier reconstruit avec trois capteurs ouverts, mais aucun avantage sur une
-caméra seule n'est montré ([MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md)).
+caméras d'un même téléphone et alimente un récepteur commun. Une séance préenregistrée (2026-12-10,
+une caméra contre deux, 4 essais chacune) n'a établi aucune différence ; le second capteur n'a
+presque ajouté aucun symbole exclusif ([H_seance.md](docs/reports/H_seance.md)). Trois capteurs
+n'ont pas été comparés.
 
 ### Deux bibliothèques
 
@@ -155,6 +156,8 @@ ordre fixe, non préenregistrées, non répliquées.
 |---|---|---|
 | Profil FF1-H, signal à quatre types, décodage sur le téléphone pendant la capture | Fichier de 12 Mio reconstruit, SHA-256 identique : caméra unique en 3840 × 2160 en 20,47 s de temps utile (600,4 Kio/s) ; caméra principale seule en 1920 × 1080 en 31,60 s (388,9 Kio/s). Le temps réel n'est pas tenu : des états sont perdus, le code fontaine les compense | [MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md) |
 | Mode multicapteur expérimental (jusqu'à trois caméras du téléphone) | Un à trois flux YUV simultanés capturés à 27,55 à 29,67 images/s chacun. Un fichier de 512 Kio reconstruit avec trois capteurs ouverts (deux y ont contribué). À deux et à trois capteurs, le fichier de 12 Mio n'est **pas** reconstruit en 75 s ; l'écran est resté hors du champ pendant des dizaines de secondes (diagnostic), les autres causes ne sont pas séparées. **Aucun avantage multicapteur montré.** Une configuration mêlant flux PRIVATE et YUV a fait redémarrer le téléphone ; elle est désormais refusée sans demande explicite | [MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md) |
+| Séance H (2026-12-10), préenregistrée, registre figé et publié avant tout essai compté ; volet A : caméra principale seule en 3840 × 2160 contre le même flux plus l'ultra grand-angle en 1920 × 1080, décodage sur le téléphone pendant la capture, 4 essais chacun en ordre alterné | **Aucune différence établie** (temps médian de l'origine de la mesure au fichier : 15,61 s à deux capteurs, 16,54 s à un seul ; réduction de 5,6 % pour un seuil de 15 %, séries qui se chevauchent). Le second capteur a apporté 0 à 5 symboles exclusifs sur environ 52 000. Les 8 essais comptés ont reconstruit le fichier de 12 Mio sur le téléphone, SHA-256 identique, en 15,4 à 23,0 s (534 à 797 Kio/s, taille du fichier divisée par ce temps) ; l'application signale encore des états perdus sur 6 essais sur 8, compensés par le code fontaine. Avec 4 essais contre 4, seule une réduction de 35 % ou plus avait des chances d'être vue | [H_seance.md](docs/reports/H_seance.md) |
+| Séance H, volet B : double distance (1280 × 720 à environ 64 cm), deux nouvelles prises, décodées hors ligne | **Échoue encore avec le décodeur du produit** (2 prises sur 2 non reconstruites) ; le mode de près (640 × 360) est reconstruit sur 2 prises sur 2. DIAGNOSTIC, pas le produit : chacune des deux variantes préenregistrées (recalage local des règles ; seuil de pureté des règles abaissé à 0,70) reconstruit les deux prises, le seuil 0,70 sans aucune charge fausse. Une prise par condition ; l'émission à module 32 et le bloc secondaire ont été omis par les règles de temps écrites | [H_seance.md](docs/reports/H_seance.md) |
 
 ### Enquêtes après la séance G : verdict inchangé (étiquette DIAGNOSTIC)
 
@@ -213,14 +216,14 @@ plan de qualification (résultats attendus, non acquis) est dans [BENCHMARK.md](
 </picture>
 
 *Jalons par maturité, sans dates de livraison ; ils se chevauchent. État rapproché des rapports le
-2026-12-09.*
+2026-12-10.*
 
 | Jalon | État | Où en est-on |
 |---|---|---|
 | 01 Preuve optique | Démontrée, exécutions uniques | Transferts physiques au SHA-256 identique, reprise persistante (P0) ; fichiers FF1 de 24 à 30 Mio décodés hors ligne |
-| 02 Récepteur optique adaptatif | En développement | Premières prises en temps réel sur le téléphone, non répliquées ; comparaison caméra seule contre multicapteur encore à faire ; échec à double distance en cours d'étude |
+| 02 Récepteur optique adaptatif | En développement | Fichier de 12 Mio reconstruit sur le téléphone pendant la capture dans 8 essais sur 8 d'une séance préenregistrée (des états sont encore perdus et compensés par le code fontaine) ; aucune différence établie entre une caméra et deux ; la double distance échoue encore avec le décodeur du produit, deux variantes de diagnostic la reconstruisent |
 | 03 Profil optique universel | Objectif, non atteint | Un téléphone dans six modes successifs, critère de plage large non atteint ; récepteurs hétérogènes simultanés jamais essayés ; 1 Mio/s soutenu en temps réel non atteint ; confort visuel non qualifié |
-| 04 SDK multiplateforme | Migration engagée | Premières étapes faites : empreintes de référence, façades d'émission et de réception, `vq-frame`, `vq-ff1` ; ni API stable, ni ABI C, ni liaisons natives, ni WebAssembly |
+| 04 SDK multiplateforme | Migration engagée | Premières étapes faites : empreintes de référence, façades d'émission et de réception, `vq-frame`, `vq-ff1`, `vq-p0` ; la façade d'émission ne lie plus aucun code de réception (contrôlé par `tools/ci.sh`) ; ni API stable, ni ABI C, ni liaisons natives, ni WebAssembly |
 | 05 Applications grand public | Planifiées | Seulement des versions de développement de l'émetteur Windows et du récepteur Android ; rien de publié |
 | 06 Lunettes et optique avancée | Recherche | Aucun appareil portable essayé |
 | 07 Standard optique ouvert | Vision long terme | Profils expérimentaux, non normatifs ; ni spécification, ni implémentation indépendante |
@@ -233,11 +236,13 @@ même émission en même temps**, **un confort visuel qualifié**. Aucun n'est a
 Des expériences à mener, chacune avec ses critères écrits avant la
 mesure. Chacune peut donner un résultat négatif, qui sera publié comme tel.
 
-- **Une caméra contre plusieurs capteurs**, préenregistrée : essais alternés et répétés, attente
-  thermique, jugement sur le temps où l'écran est réellement dans le champ
-  ([MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md)).
-- **Séance à double distance** : une nouvelle séance préenregistrée sur l'échec à double distance
-  ([G_enquete_double_distance.md](docs/reports/G_enquete_double_distance.md)).
+- **Une caméra contre plusieurs capteurs là où la caméra principale peine** (distance, cadrage
+  partiel, basse résolution), et à trois capteurs : la séance H n'a montré aucune différence de près
+  en 3840 × 2160 ([H_seance.md](docs/reports/H_seance.md)).
+- **Seuil de pureté des règles abaissé dans le décodeur du produit** : il a reconstruit les prises à
+  double distance comme variante de diagnostic ; à mesurer dans le produit, hors ligne sur toutes
+  les prises conservées et en temps réel, avant tout changement de valeur par défaut
+  ([H_seance.md](docs/reports/H_seance.md)).
 - **Deux récepteurs physiques différents sur la même émission** : protocole écrit, jamais exécuté
   ([DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md)).
 - **Débit soutenu en temps réel sur le téléphone**, sur des essais répétés plutôt que des prises
@@ -289,7 +294,8 @@ Les commandes ci-dessous sont celles consignées dans le dépôt. Cet instantan�
 | `crates/content` | SHA-256 en flux, arbre de Merkle, records, catalogue de recherche |
 | `crates/fountain` | adaptateur RaptorQ (crate `raptorq`) |
 | `crates/sched` | ordonnancement de l'émission (carrousel P0, états FF1) |
-| `crates/phy` | géométrie P0/P1, modulation, détection, démodulation |
+| `crates/phy` | réception P0 : détection, homographie, échantillonnage, démodulation |
+| `crates/vq-p0` | format et émission P0/P1 (profil, marqueurs, modulateur), déplacés à l'identique hors de `crates/phy` ; interne |
 | `crates/vq-frame` | contrats d'image de caméra, déplacés à l'identique hors de `crates/phy` ; interne |
 | `crates/sim` | canal synthétique écran → caméra |
 | `crates/rx` | récepteur persistant : assemblage, magasin sur disque, décodage, fichier final, collecteur multi-sources |

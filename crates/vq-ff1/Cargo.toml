@@ -15,8 +15,8 @@ publish = false
 vq-softfec = { path = "../softfec" }
 # CRC32C et Reed-Solomon RS(32,24) des bandeaux (crate interne).
 vq-wire = { path = "../wire" }
-# Motifs des marqueurs ArUco 0..3 du rendu (crate interne) ; passera à vq-p0 à MIG-5.
-vq-phy = { path = "../phy" }
+# Motifs des marqueurs ArUco 0..3 du rendu (crate interne) : vq-p0 depuis MIG-5 (plus vq-phy).
+vq-p0 = { path = "../vq-p0" }
 # Rendu FF1 en parallèle (MIT OR Apache-2.0, même version que vq-fast) ; dérogation datée à
 # DEP-3 jusqu'à MIG-9 (feature rayon).
 rayon = "=1.12.0"

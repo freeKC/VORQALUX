@@ -8,7 +8,7 @@
 //!
 //! Éléments communs avec lab-frame v2 (`FORMAT.md` §3 à §5), peints exactement comme le labo
 //! (contrôle par `ff1-labreplay render-check`) : fond 188, anneaux blancs et marqueurs ArUco
-//! 0..3 (`vq_phy::aruco`), rampes (noir, niveau 0, niveau 1, blanc), règles (12 bandes,
+//! 0..3 (`vq_p0::aruco`), rampes (noir, niveau 0, niveau 1, blanc), règles (12 bandes,
 //! `gray(compteur mod 64)`), grille centrée et pilotes au pas 8. Seuls changent : la position des
 //! bandeaux (ancrés à `x = 10M`), leur contenu (bandeau FF1), les niveaux des pilotes et le
 //! contenu des cellules de données.
@@ -178,8 +178,8 @@ impl Ff1Renderer {
             let r = l.marker[id];
             for j in 0..6u32 {
                 for i in 0..6u32 {
-                    let white = vq_phy::aruco::marker_cell_white(id, i as usize, j as usize)
-                        .unwrap_or(true);
+                    let white =
+                        vq_p0::aruco::marker_cell_white(id, i as usize, j as usize).unwrap_or(true);
                     let (x0, y0) = (r.x0 + i * m, r.y0 + j * m);
                     fill(
                         &mut t,

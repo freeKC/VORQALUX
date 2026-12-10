@@ -125,8 +125,8 @@ INTERDITS_DOSSIERS = {"DEP-1": set(), "DEP-2": {"apps/desktop"}}
 # Clé : (dossier de la racine, nom de la cible) ; repli par nom de cible pour une autre racine.
 # Les fichiers et lignes cités ont été relus dans le code à la révision du rapport.
 FORMAT_ADMIS = ("vq-fast réexporte le format et le rendu FF1 de vq-ff1 (crate de format admise, "
-                "sortie à MIG-4) ; vq-phy contient aussi le modulateur P0, futur vq-p0, crate de "
-                "format admise")
+                "sortie à MIG-4) ; vq-phy réexporte le format et le modulateur P0 de vq-p0 (crate "
+                "de format admise, sortie à MIG-5)")
 ADMIS_DEP2 = {
     ("crates/rx", "vq-fast"): "admis par DEP-2 : sortie du décodeur FF1 StateDecoded importée par "
         "crates/rx/src/ff1.rs l. 21 (définie dans crates/fast/src/ff1/decode.rs l. 128) ; le lien "
@@ -145,17 +145,10 @@ ADMIS_DEP2 = {
 # Arêtes coupées par une étape du plan, par règle (clé : dossier source, dossier cible).
 LEVEES_ARETES = {
     "DEP-1": {
-        # Les arêtes vers vq-fast (vq-sched et la façade vorqalux-tx) ont été coupées à MIG-4 :
-        # ils dépendent de vq-ff1 (format et rendu FF1).
-        ("crates/sched", "crates/phy"): ("MIG-5", "vq-sched dépend de vq-p0 au lieu de vq-phy"),
-        # Façade d'émission (MIG-1b) : elle ne réexporte de vq-phy que le modulateur P0 et le
-        # profil (futur vq-p0) ; aucun élément de réception (crates/vorqalux-tx/src/lib.rs).
-        ("crates/vorqalux-tx", "crates/phy"): ("MIG-5", "la façade vorqalux-tx dépend de vq-p0 "
-                                               "au lieu de vq-phy (modulateur P0, profil)"),
-        # Rendu FF1 (MIG-4) : il lit les motifs ArUco de vq_phy::aruco (crates/vq-ff1/src/render.rs
-        # l. 181), qui iront dans vq-p0.
-        ("crates/vq-ff1", "crates/phy"): ("MIG-5", "vq-ff1 dépend de vq-p0 au lieu de vq-phy "
-                                          "(motifs ArUco du rendu FF1)"),
+        # Aucune arête en attente. Coupées à MIG-4 : vq-sched → vq-fast et vorqalux-tx → vq-fast
+        # (ils dépendent de vq-ff1, format et rendu FF1). Coupées à MIG-5 : vq-sched → vq-phy,
+        # vorqalux-tx → vq-phy et vq-ff1 → vq-phy (ils dépendent de vq-p0, format et modulateur
+        # P0, motifs ArUco). Une arête interdite nouvelle reste une violation sans levée.
     },
 }
 

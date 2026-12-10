@@ -1,0 +1,105 @@
+{
+  "agreement": {
+    "calib_diff": 0,
+    "coset_block_diff": 0,
+    "product_wrong_payload": 0,
+    "real_block_diff": 0,
+    "states": 1137,
+    "states_disagree": 0
+  },
+  "ber_hard": 0.38634893876232157,
+  "ber_incoherent_states": 0.44857142857142857,
+  "ber_pilots": 0.37038315553889384,
+  "ber_pilots_incoherent_states": null,
+  "counts_mismatch": 0,
+  "displayed_code": 3,
+  "displayed_ones_fraction": 0.4999730976143044,
+  "early_stop": false,
+  "egaliseur": "oui",
+  "exit_code": 6,
+  "fast_decode": {
+    "compared": 1138,
+    "fast_decode_states": 1138,
+    "identical": 1138,
+    "neighbor_eq": true,
+    "rapport": "<travail>/rangees/prises/HB-E5p-2/fd/ref/HB-E5p-2/dec/rapport"
+  },
+  "frames": 1742,
+  "frames_banner": 1418,
+  "frames_locked": 1742,
+  "frames_without_banner_with_obs": 0,
+  "incoherent_counters": [
+    3073919665
+  ],
+  "journal_counters_range": "3073905093 à 3073920279 (rangs 0 à 15186, compteur initial de la ligne start)",
+  "label": "ff1h-p4-t6",
+  "mi_obs_bits": 0.039659017718911914,
+  "mi_state_bits": 0.06543409278848335,
+  "neighbor_eq": {
+    "apply_f32": false,
+    "config": "vorqalux fast-decode --neighbor-eq (NeighborEqConfig::default)",
+    "identity_zone_states": 3137,
+    "learn_every": 1,
+    "states_discarded_from_window": 739,
+    "states_equalized": 1138,
+    "window": 8,
+    "zone_states": 45520,
+    "zones": "8x5"
+  },
+  "obs_closer_to_neighbour": 0,
+  "obs_doubtful_identity": 671,
+  "obs_total": 1393,
+  "outside_counters_range": "-",
+  "program": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+  "sha_checked": 0,
+  "sha_mismatch": 0,
+  "states_evaluated": 1137,
+  "states_foreign": 0,
+  "states_incoherent": 1,
+  "states_outside": 0,
+  "states_product": 1138,
+  "states_type_mismatch": 0,
+  "types": [
+    {
+      "blocks": 17110,
+      "coset_ok": 0,
+      "gmi_bits": 0.024978185499135552,
+      "gmi_cellules_codees_bits": 0.024929611926888473,
+      "gmi_sans_egaliseur_bits": 0.025070330310928757,
+      "product_decoded": 0,
+      "states": 290,
+      "type": "c2:3"
+    },
+    {
+      "blocks": 13080,
+      "coset_ok": 0,
+      "gmi_bits": 0.03089541226653081,
+      "gmi_cellules_codees_bits": 0.03079068768268345,
+      "gmi_sans_egaliseur_bits": 0.02819941022705108,
+      "product_decoded": 0,
+      "states": 218,
+      "type": "c2:2"
+    },
+    {
+      "blocks": 3808,
+      "coset_ok": 0,
+      "gmi_bits": 0.2440237157489923,
+      "gmi_cellules_codees_bits": 0.24381544077688422,
+      "gmi_sans_egaliseur_bits": 0.1919581606946381,
+      "product_decoded": 0,
+      "states": 272,
+      "type": "c4:3"
+    },
+    {
+      "blocks": 1071,
+      "coset_ok": 991,
+      "gmi_bits": 0.9669836822440914,
+      "gmi_cellules_codees_bits": 0.966645158106114,
+      "gmi_sans_egaliseur_bits": 0.8782187349571898,
+      "product_decoded": 991,
+      "states": 357,
+      "type": "c8:0"
+    }
+  ],
+  "verdict": "RÉFÉRENCE PARTIELLEMENT INCOHÉRENTE (1 états incohérents et 0 hors de l'émission journalisée sur 1138 ; tableaux SANS eux)"
+}

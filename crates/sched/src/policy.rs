@@ -19,7 +19,7 @@
 //! s'annoncent expérimentales via [`SchedulePolicy::is_reference_p0`].
 
 use sha2::{Digest, Sha256};
-use vq_phy::Lane;
+use vq_p0::Lane;
 use vq_wire::MAX_ESI;
 
 use crate::error::SchedError;

@@ -1,0 +1,9 @@
+ordre	bloc	config	id	compte	classe	emission_avant	emission_apres	heure	code
+1	principal	R	H-pri-1-R	oui	reussi	vivante	vivante	12:44:58	0
+2	principal	M	H-pri-2-M	oui	reussi	vivante	vivante	12:45:52	0
+3	principal	M	H-pri-3-M	oui	reussi	vivante	vivante	12:46:44	0
+4	principal	R	H-pri-4-R	oui	reussi	vivante	vivante	12:47:37	0
+5	principal	R	H-pri-5-R	oui	reussi	vivante	vivante	12:48:29	0
+6	principal	M	H-pri-6-M	oui	reussi	vivante	vivante	12:49:20	0
+7	principal	M	H-pri-7-M	oui	reussi	vivante	vivante	12:50:12	0
+8	principal	R	H-pri-8-R	oui	reussi	vivante	vivante	12:51:12	0

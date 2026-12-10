@@ -1,0 +1,33 @@
+prise,chaine,variante,seuil,statut,perdus_c8:0,rangees_propres,crc_faux,charges_fausses,echelle_eq4K,fichier_sha_attendu,perdus_c4:3,perdus_c2:2,perdus_c2:3
+HB-E5-1,"produit (PC, binaire de H, égaliseur)",produit,0.95,INCOMPLETE,535/1089,0.4668,0,,0.474,,,,
+HB-E5-1,c_prise.sh,sans,ref,INCOMPLETE,535/1089,0.4668,0,,,non,4060/4060,13020/13020,17110/17110
+HB-E5-1,c_prise.sh,amplitude,ref,INCOMPLETE,419/1089,0.5831,0,,,non,4060/4060,13020/13020,17110/17110
+HB-E5-1,c_prise.sh,image,ref,PASS,291/1089,0.5982,0,,,oui,4060/4060,13020/13020,17110/17110
+HB-E5-1,c_prise.sh,pur,ref,PASS,180/1089,0.583,0,,,oui,4060/4060,13020/13020,17110/17110
+HB-E5-1,c_prise.sh,purg,ref,PASS,128/1089,0.6351,0,,,oui,4060/4060,13020/13020,17110/17110
+HB-E5-1,c_prise_purete.sh,sans,0.70,PASS,0/1089,0.9419,0,0,,oui,4060/4060,13020/13020,17110/17110
+HB-E5-1,c_prise_purete.sh,sans,ref,INCOMPLETE,535/1089,0.4668,0,,,non,4060/4060,13020/13020,17110/17110
+HB-E5-2,"produit (PC, binaire de H, égaliseur)",produit,0.95,INCOMPLETE,447/1086,0.4183,0,,0.48,,,,
+HB-E5-2,c_prise.sh,sans,ref,INCOMPLETE,447/1086,0.4183,0,,,non,4060/4060,13080/13080,17110/17110
+HB-E5-2,c_prise.sh,amplitude,ref,PASS,284/1086,0.5333,0,,,oui,4060/4060,13080/13080,17110/17110
+HB-E5-2,c_prise.sh,image,ref,PASS,177/1086,0.5554,0,,,oui,4060/4060,13080/13080,17110/17110
+HB-E5-2,c_prise.sh,pur,ref,PASS,157/1086,0.5076,0,,,oui,4060/4060,13080/13080,17110/17110
+HB-E5-2,c_prise.sh,purg,ref,PASS,81/1086,0.5532,0,,,oui,4060/4060,13080/13080,17110/17110
+HB-E5-2,c_prise_purete.sh,sans,0.70,PASS,0/1086,0.8341,0,0,,oui,4060/4060,13080/13080,17110/17110
+HB-E5-2,c_prise_purete.sh,sans,ref,INCOMPLETE,447/1086,0.4183,0,,,non,4060/4060,13080/13080,17110/17110
+HB-E5p-1,"produit (PC, binaire de H, égaliseur)",produit,0.95,PASS,212/1086,0.6363,0,,0.942,,,,
+HB-E5p-1,c_prise.sh,sans,ref,PASS,212/1086,0.6363,0,,,oui,4060/4060,13020/13020,17110/17110
+HB-E5p-1,c_prise.sh,amplitude,ref,PASS,177/1086,0.6871,0,,,oui,4060/4060,13020/13020,17110/17110
+HB-E5p-1,c_prise.sh,image,ref,PASS,141/1086,0.706,0,,,oui,4060/4060,13020/13020,17110/17110
+HB-E5p-1,c_prise.sh,pur,ref,PASS,106/1086,0.6592,0,,,oui,4060/4060,13020/13020,17110/17110
+HB-E5p-1,c_prise.sh,purg,ref,PASS,77/1086,0.7244,0,,,oui,4060/4060,13020/13020,17110/17110
+HB-E5p-1,c_prise_purete.sh,sans,0.70,PASS,0/1086,0.8884,0,0,,oui,4060/4060,13020/13020,17110/17110
+HB-E5p-1,c_prise_purete.sh,sans,ref,PASS,212/1086,0.6363,0,,,oui,4060/4060,13020/13020,17110/17110
+HB-E5p-2,"produit (PC, binaire de H, égaliseur)",produit,0.95,PASS,95/1086,0.652,0,,0.9468,,,,
+HB-E5p-2,c_prise.sh,sans,ref,PASS,95/1086,0.652,0,,,oui,4046/4046,13080/13080,17110/17110
+HB-E5p-2,c_prise.sh,amplitude,ref,PASS,106/1086,0.6367,0,,,oui,4046/4046,13080/13080,17110/17110
+HB-E5p-2,c_prise.sh,image,ref,PASS,78/1086,0.6615,0,,,oui,4046/4046,13080/13080,17110/17110
+HB-E5p-2,c_prise.sh,pur,ref,PASS,60/1086,0.6442,0,,,oui,4046/4046,13080/13080,17110/17110
+HB-E5p-2,c_prise.sh,purg,ref,PASS,57/1086,0.699,0,,,oui,4046/4046,13080/13080,17110/17110
+HB-E5p-2,c_prise_purete.sh,sans,0.70,PASS,0/1086,0.8217,0,0,,oui,4046/4046,13080/13080,17110/17110
+HB-E5p-2,c_prise_purete.sh,sans,ref,PASS,95/1086,0.652,0,,,oui,4046/4046,13080/13080,17110/17110

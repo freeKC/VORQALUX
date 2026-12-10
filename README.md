@@ -105,9 +105,9 @@ pre-registered wide dynamic range criterion of that session is **not met**
 </picture>
 
 *Prototype; no performance advantage established.* An experimental Android mode opens up to three
-cameras of one phone and feeds one shared receiver. First takes, by hand, not pre-registered: one
-file rebuilt with three sensors open, but no advantage over a single camera shown
-([MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md)).
+cameras of one phone and feeds one shared receiver. A pre-registered session (2026-12-10, one
+camera against two, 4 trials each) established no difference; the second sensor added almost no
+exclusive symbol ([H_seance.md](docs/reports/H_seance.md)). Three sensors were not compared.
 
 ### Two libraries
 
@@ -153,6 +153,8 @@ not pre-registered, not replicated.
 |---|---|---|
 | Profile FF1-H, four-type signal, decoding on the phone during capture | 12 MiB file rebuilt, SHA-256 identical: single camera at 3840 × 2160 in 20.47 s of useful time (600.4 KiB/s); main camera alone at 1920 × 1080 in 31.60 s (388.9 KiB/s). Real time is not held: states are lost and the fountain code makes up for them | [MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md) |
 | Experimental multi-sensor mode (up to three cameras of the phone) | One to three simultaneous YUV streams captured at 27.55 to 29.67 frames/s each. A 512 KiB file rebuilt with three sensors open (two contributed). With two and three sensors, the 12 MiB file was **not** rebuilt in 75 s; the screen was out of the field for tens of seconds (diagnostic), other causes are not separated. **No multi-sensor advantage shown.** A mixed PRIVATE / YUV stream configuration rebooted the phone; it is now refused unless explicitly requested | [MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md) |
+| Session H (2026-12-10), pre-registered, registry frozen and published before any counted trial; part A: main camera alone at 3840 × 2160 against the same stream plus the ultra-wide camera at 1920 × 1080, decoding on the phone during capture, 4 trials each in alternating order | **No difference established** (median time from the start of the measurement to the file: 15.61 s with two sensors, 16.54 s with one; reduction 5.6 % for a threshold of 15 %, series overlap). The second sensor brought 0 to 5 exclusive symbols out of about 52,000. All 8 counted trials rebuilt the 12 MiB file on the phone, SHA-256 identical, in 15.4 to 23.0 s (534 to 797 KiB/s, file size divided by that time); the application still reports lost states on 6 of 8 trials, made up for by the fountain code. With 4 trials against 4, only a reduction of 35 % or more was likely to be seen | [H_seance.md](docs/reports/H_seance.md) |
+| Session H, part B: double distance (1280 × 720 at about 64 cm), two new takes, decoded offline | **Fails again with the product decoder** (2 takes of 2 not rebuilt); the close-range mode (640 × 360) is rebuilt on 2 takes of 2. DIAGNOSTIC, not the product: each of the two pre-registered variants (local re-registration of the rulers; ruler purity threshold lowered to 0.70) rebuilds both takes, the 0.70 threshold with no false payload. One take per condition; the module-32 emission and the secondary block were omitted by the written time rules | [H_seance.md](docs/reports/H_seance.md) |
 
 ### Investigations after session G: verdict unchanged (label DIAGNOSTIC)
 
@@ -209,14 +211,14 @@ and [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
 </picture>
 
 *Milestones by maturity, not delivery dates; they overlap. Status reconciled with the reports on
-2026-12-09.*
+2026-12-10.*
 
 | Milestone | Status | Where it stands |
 |---|---|---|
 | 01 Optical proof of concept | Demonstrated, single runs | Physical transfers with identical SHA-256, persistent resume (P0); FF1 files of 24 to 30 MiB decoded offline |
-| 02 Adaptive optical receiver | In development | First real-time takes on the phone, not replicated; one-camera against multi-sensor comparison still to do; failure at double distance under investigation |
+| 02 Adaptive optical receiver | In development | A 12 MiB file rebuilt on the phone during capture in 8 trials of 8 of a pre-registered session (states are still lost and made up for by the fountain code); no difference established between one camera and two; double distance still fails with the product decoder, two diagnostic variants rebuild it |
 | 03 Universal optical profile | Objective, not achieved | One phone in six modes in sequence, wide-range criterion not met; simultaneous heterogeneous receivers not tried; 1 MiB/s sustained in real time not reached; visual comfort not qualified |
-| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`, `vq-ff1`; no stable API, no C ABI, no native bindings, no WebAssembly |
+| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`, `vq-ff1`, `vq-p0`; the sending facade no longer links any reception code (checked by `tools/ci.sh`); no stable API, no C ABI, no native bindings, no WebAssembly |
 | 05 Consumer applications | Planned | Development builds of the Windows sender and Android receiver only; nothing published |
 | 06 Wearables and advanced optics | Research | No wearable device tested |
 | 07 Open optical standard | Long-term vision | Profiles are experimental and not normative; no specification, no independent implementation |
@@ -229,11 +231,12 @@ same emission at the same time**, **qualified visual comfort**. None of them is 
 Experiments to run, each with its criteria written before the measurement. Any of them may give a
 negative result, which will be published as such.
 
-- **One camera against several sensors**, pre-registered: alternating and repeated runs, thermal
-  wait, judged on the time the screen is actually in the field
-  ([MC_premieres_mesures.md](docs/reports/MC_premieres_mesures.md)).
-- **Double-distance session**: a new pre-registered session on the failure at double distance
-  ([G_enquete_double_distance.md](docs/reports/G_enquete_double_distance.md)).
+- **One camera against several sensors where the main camera struggles** (distance, partial
+  framing, low resolution), and with three sensors: session H showed no difference at close range
+  in 3840 × 2160 ([H_seance.md](docs/reports/H_seance.md)).
+- **Lower ruler purity threshold in the product decoder**: it rebuilt the double-distance takes as
+  a diagnostic variant; to be measured in the product, offline on all kept takes and in real time,
+  before any change of default ([H_seance.md](docs/reports/H_seance.md)).
 - **Two different physical receivers on the same emission**: protocol written, never run
   ([DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md)).
 - **Sustained real-time throughput on the phone**, over repeated runs rather than single takes.
@@ -281,7 +284,8 @@ rebuilt on a clean machine; treat them as a starting point.
 | `crates/content` | streaming SHA-256, Merkle tree, records, research catalogue |
 | `crates/fountain` | RaptorQ adapter (crate `raptorq`) |
 | `crates/sched` | emission scheduling (P0 carousel, FF1 states) |
-| `crates/phy` | P0/P1 geometry, modulation, detection, demodulation |
+| `crates/phy` | P0 reception: detection, homography, sampling, demodulation |
+| `crates/vq-p0` | P0/P1 format and emission (profile, markers, modulator), moved unchanged out of `crates/phy`; internal |
 | `crates/vq-frame` | camera frame contracts, moved unchanged out of `crates/phy`; internal |
 | `crates/sim` | synthetic screen-to-camera channel |
 | `crates/rx` | persistent receiver: assembly, on-disk store, decoding, final file, multi-source collector |
