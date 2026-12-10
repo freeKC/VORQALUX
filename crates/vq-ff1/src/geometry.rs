@@ -29,10 +29,8 @@ use std::sync::{Arc, Weak};
 pub use vq_softfec::Ff1CodeSet;
 use vq_softfec::{BlockCodec, LdpcCode};
 
-use crate::calib::pilots::KnownCell;
-use crate::front::CondFormat;
 use crate::interleave;
-use crate::layout::{CellGrid, FrameLayout, HeaderPlacement};
+use crate::layout::{CellGrid, CondFormat, FrameLayout, HeaderPlacement};
 
 /// Largeur ou hauteur d'écran maximale acceptée (pixels).
 pub const MAX_SCREEN: u16 = 8192;
@@ -295,6 +293,15 @@ impl Ff1Permutation {
     pub fn bytes(&self) -> usize {
         (self.perm.len() + self.inverse.len()) * std::mem::size_of::<u32>()
     }
+}
+
+/// Cellule de données dont le bit émis est connu du récepteur par le format (bourrage FF1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct KnownCell {
+    /// Rang de la cellule parmi les cellules de données (ordre ligne-major de la grille).
+    pub cell: u32,
+    /// Bit émis (1 = blanc).
+    pub bit: u8,
 }
 
 /// Géométrie complète d'un format (code construit, π et π⁻¹ calculées) : à construire une fois

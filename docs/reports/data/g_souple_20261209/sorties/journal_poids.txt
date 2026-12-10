@@ -1,0 +1,13 @@
+DEBUT 2026-12-09T19:39:05+01:00
+fast-decode poids GC-E5 code 0 175.35_s_83744_Kio
+fast-decode poids GC-E3 code 0 187.96_s_94872_Kio
+fast-decode poids GA-E3 code 0 266.67_s_94684_Kio
+fast-decode poids GC-E5p code 0 150.18_s_82440_Kio
+fast-decode sans GC-E5p code 0 141.10_s_77800_Kio
+DECODAGES_FINIS 2026-12-09T19:44:34+01:00
+ff1-run poids GC-E3 code 4 899.84_s_2509896_Kio
+ff1-run poids GC-E5 code 0 1090.55_s_3446924_Kio
+ff1-run poids GA-E3 code 4 1107.04_s_1875708_Kio
+ff1-run poids GC-E5p code 0 715.33_s_2955320_Kio
+REJEUX_FINIS 2026-12-09T20:12:14+01:00
+FIN resume code 0 2026-12-09T20:12:14+01:00

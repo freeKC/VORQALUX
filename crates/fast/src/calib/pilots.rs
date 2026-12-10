@@ -31,6 +31,9 @@ use std::collections::VecDeque;
 
 use super::{log2_q16, nobs_class, region_of, sat_i8, BinTable, NOBS_CLASSES};
 use crate::assemble::AssembledState;
+// Cellule connue par le format : définie dans le module de format `ff1::geometry` depuis
+// MIG-3, réexportée ici sous son ancien chemin `vq_fast::calib::pilots::KnownCell` (même type).
+pub use crate::ff1::geometry::KnownCell;
 
 /// Modèle de la variante a.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -77,15 +80,6 @@ struct PilotStats {
 pub struct PilotCalibrator {
     cfg: PilotConfig,
     history: VecDeque<PilotStats>,
-}
-
-/// Cellule de données dont le bit émis est connu du récepteur par le format (bourrage FF1).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct KnownCell {
-    /// Rang de la cellule parmi les cellules de données (ordre ligne-major de la grille).
-    pub cell: u32,
-    /// Bit émis (1 = blanc).
-    pub bit: u8,
 }
 
 /// Diagnostic d'un étalonnage.

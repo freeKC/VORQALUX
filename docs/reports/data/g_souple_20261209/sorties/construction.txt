@@ -1,0 +1,7 @@
+Construction de l'instrument souple (DIAGNOSTIC) : hors ligne, --locked, aucun avertissement
+vorqalux code 0 32.70_s_936820_Kio
+ff1-labreplay code 0 29.39_s_989296_Kio
+1cd8e76b6e14a2569244b466a118e1fc4daf4831ac886c60bb4112ab56852101  target-vorqalux/release/vorqalux
+08d54b569f289109e8967926aeb4bdff9ae1ca183390f34b6bf24812424aa7ae  target-labreplay/release/ff1-labreplay
+FIN
+verrou ff1-labreplay identique a celui de la preparation

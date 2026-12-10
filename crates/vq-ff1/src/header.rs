@@ -3,7 +3,7 @@
 //!
 //! Message de 20 octets gros-boutistes, CRC32C, RS(32, 24) systématique ; 256 bits MSB d'abord
 //! dans 64 × 4 cellules, bit 1 = blanc. Le bandeau FF1 (ADR 0012 D1) garde ce codage
-//! ([`message_bits`], [`decode_message`]) avec un autre contenu : [`crate::ff1::banner`].
+//! ([`message_bits`], [`decode_message`]) avec un autre contenu : [`crate::banner`].
 
 use std::sync::OnceLock;
 

@@ -355,3 +355,22 @@ d'émission, de format ni de réception. Empreinte invariante : ancienne
 `96aff81879fb11b10e8431d8ee036ea67a13b3d211cfa26935ff79e9b74f2a76`, nouvelle
 `d9a1cab61314ccd2519136707ee37c623949af2a122efea8b91fed47a24de6b5` ; empreinte globale nouvelle
 `f7530a4179f5391ddd219e92a8cd769069afe51feca1bfe808f3daa3ba542ac7`.
+
+## Relevé après MIG-4 (2026-12-10)
+
+Le relevé archivé est désormais celui de la révision `86bad4b`, arbre propre (76 entrées, 75 OK,
+1 NOT RUN, 0 échec), après le second lot de réception multi-sources (veille d'une source, compteurs
+de visée, `4acbfa5`), MIG-2 (`vq-frame`), MIG-3 et MIG-4 (`vq-ff1`). Comparé au relevé précédent
+(`comparaison_mig4.txt`, invariants seuls) : 2 écarts, tous deux sur
+`reception/ff1/ffi-fast-replay-croise`, et dus au seul lot multi-sources : le bilan stable porte dix
+champs de plus (`config.standby_after_frames`, `standby_every`, `standby_exempt`,
+`standby_single_source` ; `frames.skipped_standby` ; `pipeline.counters.states_never_seen_between`,
+`states_never_seen_no_banner`, `states_never_seen_standby`, `type_excluded`, `type_skipped`), tous
+les autres champs ont la même valeur (comparaison ligne à ligne des deux bilans normalisés : aucune
+ligne retirée ni changée). Les trois étapes de migration ne changent aucune entrée invariante : les
+relevés faits après le lot multi-sources, après MIG-3 et après MIG-4 ont la même empreinte
+invariante. Empreinte invariante : ancienne
+`d9a1cab61314ccd2519136707ee37c623949af2a122efea8b91fed47a24de6b5`, nouvelle
+`fce4495e73db18e84f58447c78b4df136e27d18435046ef5e7b8402696082615` ; empreinte globale nouvelle
+`5607a0afac1d04508c7cc339b2bd00d9fe2acb9bfe3de4d3f38440da5b860d76`. La procédure du § 6 (code 0 de
+la comparaison des invariants) est rétablie à partir de cette révision.

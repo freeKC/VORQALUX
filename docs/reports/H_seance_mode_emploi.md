@@ -1,111 +1,114 @@
-# Séance H : mode d'emploi (projet du 2026-12-09, non gelé)
+# Séance H : mode d'emploi (projet du 2026-12-09, corrigé après relecture adverse, non gelé)
 
-Objet : volet A, comparaison monocaméra contre multicapteur en réception temps réel sur le téléphone
-(MS4) ; volet B, double distance (REC-G-20). Questions, exclusions, critères et prédictions :
+Objet : volet A, apport d'un capteur supplémentaire au meilleur monocaméra connu (principal 3840 × 2160
+seul, R, contre le même flux plus l'ultra grand-angle 1920 × 1080, M), en temps réel sur le téléphone ;
+volet B, double distance (REC-G-20). Questions, règles, critères, prédictions :
 `docs/reports/data/h_seance/registre_H_projet.json` (fait foi). Déroulé et durées : `plan_H.tsv`
 (`lab/tools/seanceH/plan_h.py --durees`). Outils : `lab/tools/seanceH/`. Rien ici n'est une mesure.
 
 ## 0. Règles (toujours)
 
 - Téléphone S24PLUS-A TENU À LA MAIN, en paysage, aucun support, branché en USB (banc de mesure).
-- AVANT TOUT PLEIN ÉCRAN (chaque `emission_H … go`) : dire la phrase d'avertissement (§ 2), puis ATTENDRE
-  le « go » écrit du propriétaire. Sans « go », rien.
+- AVANT TOUT PLEIN ÉCRAN (chaque `emission_H … go`) : phrase d'avertissement (§ 2), puis « go » écrit.
 - Pendant une émission, l'écran unique est couvert et le clavier pris : aucune question écrite ; les
-  consignes sont DITES par le PC (`dire`, annonces de `comparaison_A`, `cadrer_H`, `cap_H`, `fin`).
-- Un appel Bash par commande, préfixe `. $S/env_H.sh && ` (`$S` écrit en toutes lettres, SANS espace) ;
-  la dernière ligne finit par « ; code N ». `comparaison_A` et `fin` EN ARRIÈRE-PLAN : attendre leur
-  dernière ligne avant toute autre commande.
-- INTERDIT : filmer avant la publication du registre FIGÉ ; relancer ou toucher l'émetteur entre deux
-  essais ou prises d'une émission ; décoder pendant une émission ; `--brut` dans la comparaison ;
-  copier dans le dépôt un brut, `run.json`, `session.env` ; `git add -A`.
+  consignes sont DITES par le PC (`dire`, annonces de `mise_en_route_A`, `comparaison_A`, `cadrer_H`, `cap_H`).
+- Un appel Bash par commande, préfixe `. $S/env_H.sh && ` ; `$S` = dossier de séance sur C:, hors dépôt,
+  SANS espace, écrit en toutes lettres. `mise_en_route_A`, `comparaison_A` et `fin` EN ARRIÈRE-PLAN :
+  attendre leur dernière ligne (« ; code N ») avant toute autre commande.
+- INTERDIT : compter quoi que ce soit avant le gel publié ; relancer ou toucher l'émetteur entre deux essais
+  ou prises comptés d'une émission ; décoder pendant une émission ; `--brut` ; copier dans le dépôt un brut,
+  `run.json`, `session.env` ; `git add -A` ; tout commit sous les chemins suivis (`geler_registre_H.py
+  --suivis`) entre le gel et la fin de la séance : le dire à toute personne qui travaille sur le dépôt.
 
-## 1. Avant la séance, sans le propriétaire
+## 1. La veille, sans le propriétaire
 
-1. Décisions (`decisions_avant_gel` du projet) : écrire chaque `choix` ; si un choix diffère de
-   `plan_suppose`, modifier `plan_h.py` (ou la commande du volet A), `plan_h.py --write`, puis mettre
-   `plan_suppose` = choix. Contrôle : `python -I -B -X utf8 lab/tools/seanceH/geler_registre_H.py --controler`.
-2. Committer par chemins précis ; arbre propre sous `geler_registre_H.py --suivis`.
-3. Construction (≈ 5 à 20 min ; aucun autre cargo ni gradle pendant ce temps) :
-   `bash lab/tools/seanceH/preparer_seance_H.sh construire --seance $S --binaires-G <dossier bin de la séance G>`.
-   Elle construit `-p vorqalux -p vorqalux-desktop` (jamais `-p vorqalux-tx`, qui laisserait un vieil
-   émetteur en place sans message), ff1-labreplay et l'APK, et refuse un exécutable non déclaré par cargo.
-4. Gel : `python -I -B -X utf8 lab/tools/seanceH/geler_registre_H.py --figer --seance $S` (code 0,
-   affiche le SHA-256) ; committer `docs/reports/data/h_seance/registre_H.json` SEUL ; publier le SHA-256.
-5. `bash lab/tools/seanceH/preparer_seance_H.sh finaliser --seance $S --reglages-de <session.env de G>
-   --ecran <index de l'écran 3200 × 2000>` : vérifie le registre, fige les outils, écrit `env_H.sh`, lit
-   l'écran sans fenêtre (l'index varie d'une configuration à l'autre : le lire dans sa sortie) et la place
-   (courte 4,99 Gio, complète 9,10 Gio).
-6. Le jour même : `touch <travail>/wf/PAUSE_SEANCE` (aucun cargo) ; session Windows OUVERTE ; PC sur
-   secteur ; écran à 120 Hz ; HDR coupé ; haut-parleurs allumés ; téléphone branché, déverrouillé.
-
-Essai à blanc (sans téléphone ni construction) : `bash lab/tools/seanceH/test_seance_H.sh` (24 contrôles).
+1. Décisions encore ouvertes (`decisions_avant_gel`, sauf `duree_mesure_A` et `bloc_A`, fixées à la mise
+   en route) : écrire `choix` ; si un choix diffère de `plan_suppose`, adapter `plan_h.py` ou les règles,
+   `plan_h.py --write`, aligner `plan_suppose`. Contrôle : `python -I -B -X utf8 lab/tools/seanceH/geler_registre_H.py --controler`.
+2. Committer par chemins précis ; arbre propre sous les chemins suivis.
+3. `bash lab/tools/seanceH/preparer_seance_H.sh construire --seance $S --binaires-G <dossier bin de la séance G>`
+   (aucun autre cargo ni gradle pendant ce temps) : `-p vorqalux -p vorqalux-desktop` (jamais `-p vorqalux-tx`),
+   ff1-labreplay, APK ; exécutable non déclaré par cargo : code 3.
+4. Essai à blanc : `bash lab/tools/seanceH/test_seance_H.sh` (41 contrôles, sans téléphone ni construction).
 
 ## 2. Phrases exactes
 
-- Début, écran libre : « De combien de minutes disposez-vous ? » (60 ou plus : variante complète ; 30 à
-  59 : courte ; moins de 30 : volet A de la variante courte seulement). Puis : « Pendant chaque émission,
-  l'écran sera entièrement couvert et le clavier pris : vous ne verrez plus cette conversation. Je vous
-  parlerai par les haut-parleurs du PC. N'appuyez sur aucune touche ; Échap arrête l'émission en cas de
-  besoin. Les haut-parleurs sont-ils audibles ? »
+- Accueil, écran libre : « De combien de minutes disposez-vous ? » (60 ou plus : complète ; 40 à 59 :
+  courte ; 25 à 39 : volet A de la courte seulement ; moins de 25 : séance reportée), puis `place_H`
+  (règle de place). Puis : « Pendant chaque émission, l'écran sera entièrement couvert et le clavier pris ;
+  je vous parlerai par les haut-parleurs du PC. N'appuyez sur aucune touche ; Échap arrête l'émission en cas
+  de besoin. Les haut-parleurs sont-ils audibles ? »
 - Avant chaque émission, écran libre : « Je vais lancer l'émission EN PLEIN ÉCRAN. Avertissement : la
   diffusion fait scintiller des motifs à 5 à 20 Hz ; déconseillé aux personnes photosensibles ; ne fixez
   pas l'écran. Répondez « go » pour lancer. »
-- Volet A (dit par `comparaison_A`) : « Essai i sur n : <configuration>. Replacez-vous, puis visez
-  l'écran. » Le téléphone affiche « VISEZ L'ÉCRAN » et le nom de la configuration, bipe au départ réel
-  (après 2 s de visée stable) et deux fois à la fin. Tenir à environ 32 cm, l'écran entier dans l'aperçu.
-- Volet B, avant chaque prise : `dire "Prise <étape> : téléphone en paysage, à environ <32 ou 64>
-  centimètres de l'écran, l'écran entier dans l'image, ses quatre coins visibles. Je cadre d'abord."`
+- Volet A (dit par les fonctions) : « Essai i sur n : <configuration>. Replacez-vous, puis visez l'écran. »
+  Le téléphone affiche « VISEZ L'ÉCRAN », bipe au départ réel (2 s de visée stable) et deux fois à la fin.
+  Environ 32 cm, l'écran entier dans l'aperçu.
+- Avant le gel : « Je fige le registre : quelques minutes de pause pour vous. »
+- Volet B : `dire "Prise <étape> : téléphone en paysage, à environ <32 ou 64> centimètres de l'écran,
+  l'écran entier dans l'image, ses quatre coins visibles. Je cadre d'abord."`
 
-## 3. Séquence (préfixe omis ; durées CALCULÉES, `plan_H.tsv`)
-
-Variante courte (18,8 min nominale, 32,1 défavorable) :
+## 3. Séquence le jour même (préfixe omis)
 
 ```text
-emission_H A            → phrase, « go »  ;  emission_H A go ; emission_etat
-comparaison_A courte    # EN ARRIÈRE-PLAN ; 6 essais natif-4k s1 s0s1 s0s1 s1 natif-4k ; 8 à 15 min
-emission_arreter        # écran libre : « ouvrez l'application VORQALUX Lab Capture » ; bash "$R" --status
-emission_H B20          → phrase, « go »  ;  emission_H B20 go ; emission_etat
-dire "…" ; cadrer_H HB-E5-1 ; cap_H HB-E5-1      # 1280 × 720, 64 cm, 58 s
-dire "…" ; cadrer_H HB-E5-2 ; cap_H HB-E5-2      # omise si plus de 22 min écoulées au début du volet B
-emission_arreter ; dire "Posez le téléphone, toujours branché. C'est fini pour vous."
-fin                     # EN ARRIÈRE-PLAN, sans le propriétaire : 2,99 Gio, 2,5 à 5,7 min
+# Avant l'arrivée du propriétaire (arbre propre, même commit que la construction ou seul le projet changé) :
+touch <travail>/wf/PAUSE_SEANCE ; session Windows ouverte, secteur, 120 Hz, HDR coupé, haut-parleurs allumés
+bash lab/tools/seanceH/preparer_seance_H.sh finaliser --seance $S --mise-en-route --reglages-de <session.env de G> --ecran <index 3200 × 2000>
+etat_seance_H ; place_H                 # accueil, phrases, variante
+emission_H A → phrase, « go » ; emission_H A go      # émission de MISE EN ROUTE (étiquette H-A-MR)
+mise_en_route_A courte|complete          # EN ARRIÈRE-PLAN ; hors registre ; 4 à 14 min
+emission_arreter                         # écran libre ; lire $S/mise_en_route/resume_mise_en_route.txt
+# GEL (propriétaire en pause, 5 à 10 min) : écrire duree_mesure_A et bloc_A tels que la règle les donne,
+# committer le projet, geler_registre_H.py --figer --seance $S, committer registre_H.json SEUL, publier
+# son SHA-256, puis : preparer_seance_H.sh finaliser --seance $S --reglages-de … --ecran …   (sans --mise-en-route)
+emission_H A → phrase, « go » ; emission_H A go      # émission comptée H-A
+comparaison_A principal                  # EN ARRIÈRE-PLAN ; 8 essais R M M R R M M R (repli : « secondaire »)
+comparaison_A secondaire                 # complète seulement, et seulement si 30 min au plus depuis l'accueil
+emission_arreter                         # « ouvrez l'application VORQALUX Lab Capture » ; bash "$R" --status
+emission_H B20 → phrase, « go » ; emission_H B20 go
+dire "…" ; cadrer_H HB-E5-1 ; cap_H HB-E5-1          # 1280 × 720, 64 cm, 58 s ; puis (complète) HB-E5p-1,
+dire "…" ; cadrer_H HB-E5-2 ; cap_H HB-E5-2          # HB-E5p-2 (640 × 360, 32 cm) avant HB-E5-2
+emission_arreter                         # complète, si M32 gardé et moins de 45 min écoulées :
+emission_H B32 (« go ») ; HB32-E5, HB32-E5p ; emission_arreter
+dire "Posez le téléphone, toujours branché. C'est fini pour vous."
+fin                                      # EN ARRIÈRE-PLAN, sans le propriétaire
 ```
 
-Variante complète (37,4 min nominale, 60,9 défavorable) : `comparaison_A complete` (12 essais, ordre
-A B C C B A A B C C B A, 15 à 28 min) ; puis sur H-B20 : HB-E5-1, HB-E5p-1, HB-E5p-2, HB-E5-2 (32 cm pour
-E5p), HB-E5-app (priorité 3, accord du propriétaire, coudes sur la table, sans support) ;
-`emission_arreter` ; `emission_H B32` (phrase, « go ») ; HB32-E5, HB32-E5p ; `emission_arreter` ; `fin`
-(7,10 Gio, 5,9 à 13,5 min). À 45 min écoulées : omettre ce qui reste de priorité 3, puis l'émission B32.
-`cadrer_H` : recommencer jusqu'à « CONSIGNE : bon », 4 essais au plus, puis filmer et le consigner.
+Durées CALCULÉES : courte 29,7 min nominale (58,1 défavorable avant omissions) ; complète 51,1 (96,5
+avant omissions ; les omissions par le temps la bornent à une heure). `cadrer_H` : jusqu'à « CONSIGNE :
+bon », 4 essais au plus, puis filmer et consigner.
 
 ## 4. Échecs
 
-- `emission_H … go` 25 : HDR, écran pas à 120 Hz, index d'écran faux (DISPLAY_A de `session.env`) ;
-  rien n'émet. 29 : une émission vit déjà (`emission_etat`).
-- `comparaison_A` 29 : émission H-A absente ou différente, rien n'est lancé. Code final 23 : l'émission
-  a changé ou est morte pendant le volet : essais postérieurs hors critère (registre). Un essai « jamais
-  visé » n'est jamais remplacé.
-- Redémarrage du téléphone ou de l'application : `comparaison_A` s'interrompt (essais suivants en échec
-  technique). Attendre le redémarrage, déverrouiller ; si au moins 10 min restent, relancer UNE fois
-  `VQ_H_SUFFIXE=bis comparaison_A courte` sur la MÊME émission (vivante : `emission_etat`) ; les deux
-  blocs sont publiés, l'ordre n'est plus équilibré (écrit). Sinon arrêter le volet A et le publier.
-- `cap_H` / `cadrer_H` 29 : émission absente ou de mauvais module. Autres codes de `cap` : § 5 du mode
-  d'emploi de la séance G (une reprise « -bis » au plus, `fin` avant de relancer une prise « à vérifier »).
-- Échap pressé par erreur : l'émission meurt ; nouvelle émission déclarée (phrase, « go ») ; pour le
-  volet B, les prises de part et d'autre ne forment plus une paire.
+- Mise en route : rapport absent, refus ou redémarrage du téléphone : volet A NON lancé, volet B seul
+  (le dire, le publier). Combinaison refusée ou instable : la règle donne le REPLI (`bloc_A = repli`,
+  `comparaison_A secondaire` à la place du principal).
+- `emission_H … go` 25 : HDR, écran pas à 120 Hz, index d'écran faux ; 29 : une émission vit déjà.
+- `comparaison_A` 32 : registre pas FIGÉ ou phase de mise en route (refaire `finaliser` sans
+  `--mise-en-route`). 29 : émission absente. Arrêt 23 (émission absente avant un essai), 30 (deux échecs
+  techniques de suite d'une configuration), 31 (essai refusé) : essais faits gardés ; 30 et 31 arrêtent le
+  volet A (le dire). « Jamais visé » : refait une fois automatiquement.
+- Redémarrage du téléphone pendant un bloc : attendre, déverrouiller ; si 10 min restent, UNE reprise sur
+  une émission vivante : `VQ_H_SUFFIXE=bis comparaison_A <bloc> --depuis <essai suivant>` ; tous les essais
+  comptés des deux parties sont réunis ; l'essai interrompu est un échec technique ; ordre non équilibré, écrit.
+- `cap_H` / `cadrer_H` 29 : émission absente ou de mauvais module ; autres codes de `cap` : § 5 du mode
+  d'emploi de la séance G (une reprise « -bis » au plus).
+- Échap pressé : l'émission meurt ; nouvelle émission déclarée (phrase, « go ») ; pour le volet B, les
+  prises de part et d'autre ne forment plus une paire.
 
 ## 5. Après la séance (sans le propriétaire)
 
-1. ATTENDRE la fin de `fin` ; `etat_seance_H` ; retirer `PAUSE_SEANCE`.
-2. Volet A : lire `$S/volet_A/bilan_comparaison.txt` ; appliquer les exclusions et le critère du registre
-   (Q, séparation complète, rapport des médianes ≥ 1,15) essai par essai.
-3. Volet B : `decoder_B HB-E5-1 HB-E5-2 …` (verdict du produit, admission par type, référence G) ; puis,
-   sur la machine de calcul après déchargement vérifié des bruts : `c_prise.sh` (variante forme (ii)
-   gardée, `G_arc.md` § 7) et `r_prise.sh … ref 0.80 0.70` (`G_rangees.md` § 8), une prise à la fois.
+1. ATTENDRE la fin de `fin` ; `etat_seance_H` ; retirer le verrou de pause des constructions.
+2. Volet A : `python -I -B -X utf8 $H_GEL/lab/tools/seanceH/analyse_H_A.py --volet $S/volet_A-<bloc>
+   [$S/volet_A-<bloc>-bis] --registre $S/registre_H.json --variante <v> --json …` : seule analyse qui conclut.
+3. Volet B : `decoder_B HB-E5-1 HB-E5-2 …` (verdict du produit, ff1-run) ; `admission_par_type.py
+   $S/decodages/<prise> --plateforme-verdict oui` ; sur la machine de calcul, après déchargement vérifié des
+   bruts : `c_prise.sh` (« sans » et « gardée », QB2) et `r_prise.sh … ref 0.80 0.70`, une prise à la fois.
 4. Rapport : chaque prédiction « tenue », « démentie » ou « non jugeable » ; écarts au plan ; ce qui ne
-   peut pas être conclu (registre, `ne_pourra_pas_etre_conclu`).
+   peut pas être conclu (`ne_pourra_pas_etre_conclu`) ; mise en route publiée comme ne comptant pas.
 
 ## 6. NOT RUN à la rédaction
 
-Construction réelle, gel, `finaliser` hors simulation, lecture d'écran, `emission_H … go`, tout adb réel,
-`decoder_B` réel, décodage d'une prise à M = 32 par le produit et par les outils de diagnostic.
+Construction réelle, gel, `finaliser` hors simulation, lecture d'écran, `emission_H … go`, tout adb réel
+(dont la combinaison 3840 × 2160 + 1920 × 1080 jamais essayée), `decoder_B` réel, outils de diagnostic à
+M = 32 ; M = 32 seulement décodé en SIMULATION.

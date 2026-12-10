@@ -115,8 +115,13 @@ def engendrer(dossier, nom, octets, graine):
     return sha256_fichier(chemin)
 
 
+def git_argv():
+    # VQ_H_GIT (essais à blanc seulement) : script bash qui remplace git (arbre propre, HEAD avancé).
+    return ["bash", os.environ["VQ_H_GIT"]] if os.environ.get("VQ_H_GIT") else ["git"]
+
+
 def git(*a):
-    p = subprocess.run(["git", "-C", DEPOT, *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    p = subprocess.run([*git_argv(), "-C", DEPOT, *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if p.returncode != 0:
         raise RuntimeError(f"git {' '.join(a)} : {p.stderr.strip()}")
     return p.stdout
@@ -171,21 +176,45 @@ def controler(projet, exiger_decisions=False):
             if d.get("choix") is None:
                 err.append(f"décision OUVERTE {d.get('cle')} : {d.get('question')} (recommandation : {d.get('recommandation')}) : "
                            "écrire « choix » dans registre_H_projet.json, committer, puis --figer")
-            elif d["choix"] != d.get("plan_suppose"):
+            elif d["choix"] != d.get("plan_suppose") and not d.get("mecanique"):
                 err.append(f"décision {d.get('cle')} : choix « {d['choix']} » ≠ plan (« {d.get('plan_suppose')} ») : modifier "
                            "plan_h.py, conduite_H.sh ou le projet en conséquence, régénérer (plan_h.py --write), puis "
                            "« plan_suppose » = choix")
     va = projet.get("volet_A", {})
     sha_a = empreinte_engendree(FICHIERS[0][2], FICHIERS[0][3])
-    cmd = va.get("commande", [])
+    cmd = va.get("commande_essai", [])
+    rg = va.get("regles", {})
+    ph = plan_h()
     if "--empreinte" not in cmd or cmd[cmd.index("--empreinte") + 1] != sha_a:
-        err.append("volet A : --empreinte de la commande ≠ SHA-256 de gA_12m.bin")
-    if "--configs" not in cmd or cmd[cmd.index("--configs") + 1].split(",") != plan_h().CONFIGS_A:
-        err.append("volet A : --configs de la commande ≠ CONFIGS_A de plan_h.py")
-    if va.get("commande_repetitions") != {k: str(v) for k, v in plan_h().REPETITIONS.items()}:
-        err.append("volet A : répétitions ≠ REPETITIONS de plan_h.py")
-    if "--brut" in cmd:
-        err.append("volet A : --brut interdit dans la comparaison")
+        err.append("volet A : --empreinte de commande_essai ≠ SHA-256 de gA_12m.bin")
+    if "--secondes" not in cmd or cmd[cmd.index("--secondes") + 1] != str(rg.get("secondes")):
+        err.append("volet A : --secondes de commande_essai ≠ regles.secondes")
+    if "--brut" in cmd or "--sans-empreinte" in cmd:
+        err.append("volet A : --brut et --sans-empreinte interdits")
+    if va.get("blocs") != ph.BLOCS:
+        err.append("volet A : blocs du registre ≠ BLOCS de plan_h.py")
+    if va.get("mise_en_route") != ph.MISE_EN_ROUTE:
+        err.append("volet A : mise_en_route du registre ≠ MISE_EN_ROUTE de plan_h.py")
+    cfgs = va.get("configurations", {})
+    for b in ph.BLOCS.values():
+        for c in set(b):
+            if c not in cfgs or not all(cfgs[c].get(k) for k in ("capteurs", "tailles", "fils")):
+                err.append(f"volet A : configuration {c} incomplète (capteurs, tailles, fils)")
+    for nom, cp in (va.get("critere", {}).get("comparaisons") or {}).items():
+        if cp.get("X") not in cfgs or cp.get("Y") not in cfgs:
+            err.append(f"volet A : comparaison {nom} sur une configuration inconnue")
+    # Choix écrits : la commande, les règles et le plan doivent les suivre (relecture M1).
+    ch = {d["cle"]: d.get("choix") for d in projet.get("decisions_avant_gel", [])}
+    attendus = {
+        "thermique_A": lambda c: [rg.get("thermique_max"), rg.get("attente_max_s")] == [int(x) for x in c.split("/")],
+        "seuil_rapport_A": lambda c: float(c) == float(rg.get("seuil_rapport", -1)),
+        "duree_mesure_A": lambda c: int(c) == int(rg.get("secondes", -1)),
+        "M32": lambda c: (c == "garder") == bool(getattr(ph, "M32", False)),
+        "fils_M": lambda c: c != "4,4_uniforme" or cfgs.get("M", {}).get("fils") == "4,4",
+    }
+    for k, f in attendus.items():
+        if ch.get(k) is not None and not f(ch[k]):
+            err.append(f"décision {k} : choix « {ch[k]} » non suivi par les règles, la commande ou le plan")
     # Aucun tiret cadratin dans les fichiers de la séance (règle du projet).
     fichiers = [depot(REL_PROJET), depot(REL_MODE_EMPLOI)] + [depot(p) for p in REL_PLANS]
     fichiers += [os.path.join(ICI, n) for n in sorted(os.listdir(ICI)) if n.endswith((".py", ".sh")) and n != "plan_h.py"]
@@ -233,7 +262,7 @@ def binaires_de(seance, err):
     return out
 
 
-def construire(projet, seance, sans_binaires=False, sans_sources=False):
+def construire(projet, seance, sans_binaires=False, sans_sources=False, base=None):
     err = []
     reg = json.loads(json.dumps(projet))
     with open(depot(REL_PROJET), "rb") as f:
@@ -264,14 +293,27 @@ def construire(projet, seance, sans_binaires=False, sans_sources=False):
         reg["binaires"] = binaires_de(seance, err) if seance else {}
         if not seance:
             err.append("--seance DOSSIER exigé (binaires)")
+    # Outils de la séance (analyse figée du volet A, admission par type, conduite, préparation) : SHA-256.
+    reg["outils_seance"] = {f"lab/tools/seanceH/{n}": sha256_fichier(os.path.join(ICI, n))
+                            for n in sorted(os.listdir(ICI)) if n.endswith((".py", ".sh"))}
     info = {"chemins_suivis": SUIVIS}
     if not sans_sources:
         emp, n, sale = empreinte_sources()
         info.update({"commit_base": git("rev-parse", "HEAD").strip(), "arbre_propre": not sale,
                      "fichiers_modifies_ou_nouveaux": len(sale), "empreinte_sources": emp, "fichiers_suivis": n})
+        # Binaires : construits au commit C ; entre C et la base du gel (HEAD au gel, ou commit_base FIGÉ du registre
+        # à la vérification), seul le projet du registre peut avoir changé sous les chemins suivis (relecture B2).
         rev = (reg.get("binaires") or {}).get("revision") or {}
-        if not sans_binaires and rev.get("commit") and rev.get("commit") != info["commit_base"]:
-            err.append(f"binaires construits au commit {rev.get('commit')[:12]} ≠ HEAD {info['commit_base'][:12]}")
+        b = base or info["commit_base"]
+        if not sans_binaires and rev.get("commit") and rev["commit"] != b:
+            try:
+                ch = [x for x in git("diff", "--name-only", rev["commit"], b, "--", *SUIVIS).split()
+                      if x not in (REL_PROJET, REL_REGISTRE)]
+            except RuntimeError as e:
+                ch = [f"git diff impossible ({e})"]
+            if ch:
+                err.append(f"binaires construits au commit {rev['commit'][:12]} ; depuis, chemins suivis changés jusqu'à "
+                           f"{b[:12]} : {', '.join(ch[:5])}{' …' if len(ch) > 5 else ''} (reconstruire)")
     info["regle"] = ("empreinte_sources = SHA-256 des lignes « <SHA-256 du contenu>  <chemin> » de git ls-files -co "
                      "--exclude-standard sur les chemins suivis, registre_H.json exclu")
     reg["git"] = info
@@ -366,7 +408,8 @@ def main():
             return 2
         seance = o.seance
         try:
-            calc, ecarts = construire(projet, seance, o.sans_binaires, o.sans_sources)
+            calc, ecarts = construire(projet, seance, o.sans_binaires, o.sans_sources,
+                                      base=None if o.sans_sources else reg.get("git", {}).get("commit_base"))
         except (OSError, ValueError, RuntimeError, KeyError) as e:
             sortie(f"recalcul impossible : {e} ; code 2")
             return 2
@@ -380,7 +423,7 @@ def main():
             calc["git"] = reg.get("git")
         else:
             base = reg.get("git", {}).get("commit_base")
-            ok = base and subprocess.run(["git", "-C", DEPOT, "merge-base", "--is-ancestor", base, "HEAD"],
+            ok = base and subprocess.run([*git_argv(), "-C", DEPOT, "merge-base", "--is-ancestor", base, "HEAD"],
                                          capture_output=True).returncode == 0
             if not ok:
                 ecarts.append(f"commit_base {base} n'est pas un ancêtre de HEAD")
@@ -409,6 +452,13 @@ def main():
         if o.provisoire and os.path.normcase(os.path.abspath(o.sortie)) == os.path.normcase(depot(REL_REGISTRE)):
             sortie("--provisoire : --sortie hors du dépôt exigée (registre_H.json est réservé au gel) ; code 2")
             return 2
+        if o.figer and os.path.isfile(o.sortie):
+            try:
+                deja = lire_json(o.sortie).get("statut")
+            except (OSError, ValueError):
+                deja = "illisible"
+            sortie(f"--figer : {o.sortie} existe déjà (statut {deja}) : jamais écrasé ; code 1")
+            return 1
         err = controler(projet, exiger_decisions=o.figer)
         try:
             reg, err2 = construire(projet, o.seance, o.sans_binaires, o.sans_sources)
@@ -426,7 +476,7 @@ def main():
                            "sans --simulation, arbre propre")
         reg["statut"] = "FIGÉ" if o.figer else "PROVISOIRE"
         reg["mention"] = ("FIGÉ : committer ce fichier seul, publier son SHA-256, puis seulement filmer" if o.figer
-                          else "PROVISOIRE : essai à blanc, jamais employé pour une séance")
+                          else "PROVISOIRE : essai à blanc ou mise en route, jamais pour un essai ou une prise comptés")
         reg["date_gel"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         for e in err:
             sortie("   ÉCART : " + e)

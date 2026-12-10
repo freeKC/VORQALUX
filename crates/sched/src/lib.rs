@@ -18,7 +18,7 @@
 //! - [`fast`] : profil rapide FF1 (ADR 0012 D5, lot L4) ; [`FastCarousel`] (une voie, fenêtre de
 //!   W chunks, quota D5 par passage, réparations neuves à chaque tour, rattrapage ρ, état
 //!   sérialisable) et [`Ff1StateProducer`] (charges des blocs de chaque état, prêtes pour le
-//!   rendu `vq_fast::ff1::Ff1Renderer`), servi par [`TxSession::symbols_into`].
+//!   rendu `vq_ff1::Ff1Renderer`), servi par [`TxSession::symbols_into`].
 //!
 //! L'émetteur est aveugle : rien ici ne dépend d'un récepteur ni n'en reflète la progression.
 

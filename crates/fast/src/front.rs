@@ -21,6 +21,9 @@ pub use crate::ff1::track::TrackingOptions;
 use crate::header::{decode_bits, LabHeader, HEADER_BITS, LAB_FRAME_VERSION};
 use crate::labgen;
 use crate::layout::{CellGrid, FrameLayout, HEADER_COLS, RULER_BITS, RULER_STRIPES};
+// Format d'une condition : défini dans le module de format `layout` depuis MIG-3, réexporté
+// ici sous son ancien chemin `vq_fast::front::CondFormat` (même type).
+pub use crate::layout::CondFormat;
 use crate::schedule::{previous_reference, resolve_code, temporal_order, CycleSchedule};
 
 /// Image capteur (plan Y seul).
@@ -956,21 +959,6 @@ pub fn read_ramp(
             (k > 0).then(|| (s / k as f64) as f32)
         })
         .collect()
-}
-
-/// Format d'une condition de la trame (connu du récepteur).
-#[derive(Clone, Debug, PartialEq)]
-pub struct CondFormat {
-    /// Binaire dense en luma (seules conditions démodulées par ce front).
-    pub binary: bool,
-    /// Côté de cellule (pixels écran).
-    pub cell_px: u32,
-    /// Pas des pilotes.
-    pub pilot_spacing: u32,
-    /// Codes sRGB des niveaux (binaire : bas, haut).
-    pub level_codes: Vec<u8>,
-    /// Rampe : (code affiché, niveau de la condition s'il y a lieu), dans l'ordre des plages.
-    pub ramp: Vec<(u8, Option<u16>)>,
 }
 
 /// Format complet d'une trame lab-frame v2 (géométrie, cycle, générateur des pilotes).

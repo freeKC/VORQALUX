@@ -77,9 +77,9 @@
 //!   [`FastCarousel::criterion_e_prediction`] prédit ce rapport pour l'avertissement de
 //!   l'émetteur.
 
-use vq_fast::ff1::geometry::Capacity;
-use vq_fast::ff1::packet::{build_payload, payload_len, BlockHeader, BlockKind, SYMBOL_LEN};
-use vq_fast::ff1::{Ff1CodeSet, Ff1Format, Ff1Program};
+use vq_ff1::geometry::Capacity;
+use vq_ff1::packet::{build_payload, payload_len, BlockHeader, BlockKind, SYMBOL_LEN};
+use vq_ff1::{Ff1CodeSet, Ff1Format, Ff1Program};
 use vq_wire::NO_BLOCK;
 
 use crate::error::{SchedError, TxError};
@@ -101,7 +101,7 @@ pub const MAX_CATCHUP_PERMILLE: u32 = 500;
 pub const CATCHUP_ESI_BASE: u32 = 1 << 23;
 
 /// Types au plus d'une session mêlée (révision FF1-H § 1.1, `MAX_TYPES`).
-pub const MAX_FAST_TYPES: usize = vq_fast::ff1::MAX_TYPES;
+pub const MAX_FAST_TYPES: usize = vq_ff1::MAX_TYPES;
 
 const FAST_STATE_MAGIC: [u8; 8] = *b"VQFCST02";
 /// En-tête de l'état de reprise d'un carrousel de session mêlée (jamais confondu avec celui
@@ -142,7 +142,7 @@ impl FastProgram {
         }) {
             return Err(SchedError::State("m ou blocs par état hors bornes"));
         }
-        if !vq_fast::ff1::program::PERIODS
+        if !vq_ff1::program::PERIODS
             .iter()
             .any(|&p| p as usize == self.slots.len())
         {
@@ -456,7 +456,7 @@ impl FastCarousel {
         };
         // Espace des ESI des tours : tout [0, 2²⁴) sans rattrapage, [0, 2²³) sinon.
         let tour_space = if r == 0 {
-            u64::from(vq_fast::ff1::packet::MAX_ESI) + 1
+            u64::from(vq_ff1::packet::MAX_ESI) + 1
         } else {
             half
         };
@@ -1090,7 +1090,7 @@ impl Reader<'_> {
 }
 
 /// État produit : compteur, type et charges des `B_t` blocs, prêtes pour
-/// `vq_fast::ff1::Ff1Renderer::render_state(counter, &refs)` (session à un type) ou
+/// `vq_ff1::Ff1Renderer::render_state(counter, &refs)` (session à un type) ou
 /// `Ff1Renderer::render_typed(kind, counter, &refs)` (session mêlée).
 #[derive(Debug)]
 pub struct ProducedState<'a> {

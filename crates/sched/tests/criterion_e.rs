@@ -15,8 +15,8 @@
 //! - `criterion_e_variants_table` (ignoré : plusieurs minutes en `--release`) : le tableau
 //!   variante × programme × fenêtres × récepteur publié dans le rapport du lot A5 (§ 5 point 5).
 
-use vq_fast::ff1::program::ProgramEntry;
-use vq_fast::ff1::{Ff1CodeSet, Ff1Program, Ff1Type};
+use vq_ff1::program::ProgramEntry;
+use vq_ff1::{Ff1CodeSet, Ff1Program, Ff1Type};
 use vq_sched::{
     BlockSpec, FastCarousel, FastConfig, FastProgram, TypeShape, CRITERION_E_ARRIVALS,
     CRITERION_E_LIMIT,

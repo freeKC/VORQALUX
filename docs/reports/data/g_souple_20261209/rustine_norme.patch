@@ -1,0 +1,73 @@
+diff -ru src_depart/crates/fast/src/assemble.rs src_diag/crates/fast/src/assemble.rs
+--- src_depart/crates/fast/src/assemble.rs	2026-12-09 20:26:27.877909205 +0100
++++ src_diag/crates/fast/src/assemble.rs	2026-12-09 20:26:27.933909003 +0100
+@@ -183,6 +183,53 @@
+                 }
+             }
+         }
++        Combine::Mean if crate::front::diag::poids_norm_on() => {
++            // DIAGNOSTIC (REC-G-22, B2) : cellule de données = somme des w y / somme des w sur les
++            // observations finies de poids w > 0 (loi figée `diag::poids`) ; effectif `nobs` = nombre
++            // de ces observations. Aucune valeur n'est ramenée vers 0,5. Pilotes : moyenne simple du
++            // produit sur les observations admises (aucun poids).
++            let mut row = vec![0u32; nd];
++            for cy in 0..grid.rows {
++                let a = grid.data_row_start(cy);
++                for r in &mut row[a..a + grid.data_row_len(cy)] {
++                    *r = cy;
++                }
++            }
++            for i in 0..nd {
++                let (mut acc, mut ws, mut n) = (0f64, 0f64, 0u8);
++                for o in obs {
++                    let v = o.soft[i];
++                    if v.is_finite() {
++                        let w = crate::front::diag::poids(
++                            o.row_purity.get(row[i] as usize).copied().unwrap_or(f32::NAN),
++                        );
++                        if w > 0.0 {
++                            acc += w * f64::from(v);
++                            ws += w;
++                            n = n.saturating_add(1);
++                        }
++                    }
++                }
++                if n > 0 {
++                    st.soft[i] = (acc / ws) as f32;
++                    st.nobs[i] = n;
++                }
++            }
++            for i in 0..np {
++                let (mut acc, mut n) = (0f64, 0u8);
++                for o in obs {
++                    let v = o.pilot_soft[i];
++                    if v.is_finite() {
++                        acc += f64::from(v);
++                        n = n.saturating_add(1);
++                    }
++                }
++                if n > 0 {
++                    st.pilot_soft[i] = (acc / f64::from(n)) as f32;
++                    st.pilot_nobs[i] = n;
++                }
++            }
++        }
+         Combine::Mean if crate::front::diag::poids_on() => {
+             // DIAGNOSTIC (REC-G-22) : valeur de chaque observation ramenée vers 0,5 selon le poids
+             // de sa rangée, y' = 0,5 + w (y - 0,5), puis moyenne comme le produit (même effectif).
+diff -ru src_depart/crates/fast/src/front.rs src_diag/crates/fast/src/front.rs
+--- src_depart/crates/fast/src/front.rs	2026-12-09 20:26:27.877909205 +0100
++++ src_diag/crates/fast/src/front.rs	2026-12-09 20:26:27.933909003 +0100
+@@ -321,6 +321,12 @@
+     /// (`VQ_DIAG_RANGEES`) ; absent : aucun vidage, aucun calcul en plus.
+     /// DIAGNOSTIC (REC-G-22, pondération) : chaque rangée entre dans la combinaison avec un poids
+     /// fonction de sa pureté (`VQ_DIAG_POIDS`) ; absent : combinaison du produit.
++    /// DIAGNOSTIC (REC-G-22, contrôle B2) : moyenne NORMALISÉE des cellules de données par le poids
++    /// de la rangée (`VQ_DIAG_POIDS_NORM`) ; pilotes : moyenne du produit. Absent : produit.
++    pub fn poids_norm_on() -> bool {
++        static V: OnceLock<bool> = OnceLock::new();
++        *V.get_or_init(|| std::env::var("VQ_DIAG_POIDS_NORM").is_ok())
++    }
+     pub fn poids_on() -> bool {
+         static V: OnceLock<bool> = OnceLock::new();
+         *V.get_or_init(|| std::env::var("VQ_DIAG_POIDS").is_ok())

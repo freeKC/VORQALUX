@@ -1,0 +1,54 @@
+diff -ru src_depart/crates/fast/src/calib/mod.rs src_diag/crates/fast/src/calib/mod.rs
+--- src_depart/crates/fast/src/calib/mod.rs	2026-12-09 20:23:48.750481402 +0100
++++ src_diag/crates/fast/src/calib/mod.rs	2026-12-09 20:23:48.790481258 +0100
+@@ -63,6 +63,18 @@
+     }
+ }
+ 
++/// DIAGNOSTIC (contrôle B1 de REC-G-22) : facteur appliqué à l'échelle des LLR AVANT l'arrondi en
++/// `i8` (`VQ_DIAG_ECHELLE`, réel > 0) ; absent : chaîne du produit, inchangée.
++pub fn diag_echelle() -> Option<f64> {
++    static V: std::sync::OnceLock<Option<f64>> = std::sync::OnceLock::new();
++    *V.get_or_init(|| {
++        std::env::var("VQ_DIAG_ECHELLE")
++            .ok()
++            .and_then(|s| s.trim().parse::<f64>().ok())
++            .filter(|f| f.is_finite() && *f > 0.0)
++    })
++}
++
+ /// Sature une valeur à ± 127.
+ #[inline]
+ pub fn sat_i8(v: i64) -> i8 {
+@@ -148,7 +160,16 @@
+         // λ·8 = 8 ln2 · [log2(2c0+1) − log2(2n0+B) − log2(2c1+1) + log2(2n1+B)].
+         let base = log2_q16(2 * n1 + b) - log2_q16(2 * n0 + b);
+         let raw: Vec<i64> = (0..nb)
+-            .map(|i| llr8_from_log2_diff(log2_q16(2 * c0[i] + 1) - log2_q16(2 * c1[i] + 1) + base))
++            .map(|i| {
++                let d = log2_q16(2 * c0[i] + 1) - log2_q16(2 * c1[i] + 1) + base;
++                match diag_echelle() {
++                    None => llr8_from_log2_diff(d),
++                    // λ·8·f, arrondi symétrique (demi loin de zéro, comme `llr8_from_log2_diff`).
++                    Some(f) => {
++                        (d as f64 * EIGHT_LN2_Q20 as f64 / (1u64 << 36) as f64 * f).round() as i64
++                    }
++                }
++            })
+             .collect();
+         let w: Vec<u64> = (0..nb).map(|i| c0[i] + c1[i]).collect();
+         let vals = if monotone {
+diff -ru src_depart/crates/fast/src/calib/pilots.rs src_diag/crates/fast/src/calib/pilots.rs
+--- src_depart/crates/fast/src/calib/pilots.rs	2026-12-09 20:23:48.750481402 +0100
++++ src_diag/crates/fast/src/calib/pilots.rs	2026-12-09 20:23:48.790481258 +0100
+@@ -409,6 +409,10 @@
+         let d1 = y - self.mu[1];
+         // λ = ln p(y|0) − ln p(y|1) = (y−μ1)²/(2v1) − (y−μ0)²/(2v0) + ln(σ1/σ0).
+         let l8 = 8.0 * (d1 * d1 * self.inv2[1] - d0 * d0 * self.inv2[0]) + self.log_ratio8;
++        let l8 = match super::diag_echelle() {
++            Some(f) => l8 * f,
++            None => l8,
++        };
+         sat_i8(l8.round() as i64)
+     }
+ }

@@ -1,0 +1,2 @@
+Critère écrit après B1 et avant les décodages de B2 (docstring de n_resume.py), relatif au bruit B1.
+Verdict : REMPLI sur tout ce qui a tourné

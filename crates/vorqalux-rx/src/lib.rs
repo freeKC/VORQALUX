@@ -75,9 +75,9 @@
 //! - Les types du récepteur logique implémentent `serde::Serialize` (serde 1) : engagement envers
 //!   une bibliothèque tierce à réexaminer avant une API 0.x publiée (feature `serde`
 //!   envisageable).
-//! - Graphe de dépendances : il contient encore le rendu FF1 et le modulateur P0 (dans `vq-fast`
-//!   et `vq-phy`, futurs `vq-ff1` et `vq-p0`, crates de format admises par la règle DEP-2), mais
-//!   ni `vq-sched` ni aucun runtime d'émission.
+//! - Graphe de dépendances : il contient encore le rendu FF1 et le modulateur P0 (dans `vq-ff1`,
+//!   tiré par `vq-fast` depuis MIG-4, et dans `vq-phy`, futur `vq-p0` : crates de format admises
+//!   par la règle DEP-2), mais ni `vq-sched` ni aucun runtime d'émission.
 //!
 //! ## Exemple : transport logique P0 (paquets V1 déjà démodulés)
 //!

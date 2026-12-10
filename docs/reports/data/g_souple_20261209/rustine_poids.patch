@@ -1,0 +1,76 @@
+diff -ru src_depart/crates/fast/src/assemble.rs src_diag/crates/fast/src/assemble.rs
+--- src_depart/crates/fast/src/assemble.rs	2026-12-07 15:23:22.647953961 +0100
++++ src_diag/crates/fast/src/assemble.rs	2026-12-09 19:08:34.000000000 +0100
+@@ -183,6 +183,49 @@
+                 }
+             }
+         }
++        Combine::Mean if crate::front::diag::poids_on() => {
++            // DIAGNOSTIC (REC-G-22) : valeur de chaque observation ramenée vers 0,5 selon le poids
++            // de sa rangée, y' = 0,5 + w (y - 0,5), puis moyenne comme le produit (même effectif).
++            let mut row = vec![0u32; nd];
++            for cy in 0..grid.rows {
++                let a = grid.data_row_start(cy);
++                for r in &mut row[a..a + grid.data_row_len(cy)] {
++                    *r = cy;
++                }
++            }
++            let w = |o: &StateObservation, cy: u32| {
++                crate::front::diag::poids(o.row_purity.get(cy as usize).copied().unwrap_or(f32::NAN))
++            };
++            for i in 0..nd {
++                let (mut acc, mut n) = (0f64, 0u8);
++                for o in obs {
++                    let v = o.soft[i];
++                    if v.is_finite() {
++                        acc += 0.5 + w(o, row[i]) * (f64::from(v) - 0.5);
++                        n = n.saturating_add(1);
++                    }
++                }
++                if n > 0 {
++                    st.soft[i] = (acc / f64::from(n)) as f32;
++                    st.nobs[i] = n;
++                }
++            }
++            for i in 0..np {
++                let cy = grid.pilot_cell(i as u32).1;
++                let (mut acc, mut n) = (0f64, 0u8);
++                for o in obs {
++                    let v = o.pilot_soft[i];
++                    if v.is_finite() {
++                        acc += 0.5 + w(o, cy) * (f64::from(v) - 0.5);
++                        n = n.saturating_add(1);
++                    }
++                }
++                if n > 0 {
++                    st.pilot_soft[i] = (acc / f64::from(n)) as f32;
++                    st.pilot_nobs[i] = n;
++                }
++            }
++        }
+         Combine::Mean => {
+             // Cellule par cellule (lot L8a) : mêmes sommes en f64 dans l'ordre des observations,
+             // sans tableau intermédiaire de 8 octets par cellule (8,8 Mo par état en FF1).
+diff -ru src_depart/crates/fast/src/front.rs src_diag/crates/fast/src/front.rs
+--- src_depart/crates/fast/src/front.rs	2026-12-09 10:16:08.000000000 +0100
++++ src_diag/crates/fast/src/front.rs	2026-12-09 19:08:34.000000000 +0100
+@@ -319,6 +319,19 @@
+     }
+     /// DIAGNOSTIC REC-G-21 : chemin du vidage par rangée de règle du front FF1
+     /// (`VQ_DIAG_RANGEES`) ; absent : aucun vidage, aucun calcul en plus.
++    /// DIAGNOSTIC (REC-G-22, pondération) : chaque rangée entre dans la combinaison avec un poids
++    /// fonction de sa pureté (`VQ_DIAG_POIDS`) ; absent : combinaison du produit.
++    pub fn poids_on() -> bool {
++        static V: OnceLock<bool> = OnceLock::new();
++        *V.get_or_init(|| std::env::var("VQ_DIAG_POIDS").is_ok())
++    }
++    /// Loi FIGÉE : 0 sous 0,70 ; (p - 0,70) / 0,25 de 0,70 à 0,95 ; 1 au-dessus (pureté inconnue : 1).
++    pub fn poids(p: f32) -> f64 {
++        if !p.is_finite() {
++            return 1.0;
++        }
++        (f64::from(p - 0.70) / 0.25).clamp(0.0, 1.0)
++    }
+     pub fn rangees_path() -> Option<&'static str> {
+         static V: OnceLock<Option<String>> = OnceLock::new();
+         V.get_or_init(|| std::env::var("VQ_DIAG_RANGEES").ok()).as_deref()

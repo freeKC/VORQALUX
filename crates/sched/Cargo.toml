@@ -16,8 +16,9 @@ vq-content = { path = "../content" }
 vq-fountain = { path = "../fountain" }
 vq-phy = { path = "../phy" }
 # Profil rapide FF1 (ADR 0012, lot L4) : format, capacité d'un état, charges de blocs (crate
-# interne, sans E/S ; aucune dépendance circulaire : vq-fast ne dépend pas de vq-sched).
-vq-fast = { path = "../fast" }
+# interne, sans E/S ; aucune dépendance circulaire : vq-ff1 ne dépend pas de vq-sched). Format
+# seul depuis MIG-4 : vq-ff1 au lieu de vq-fast (réception FF1), règle DEP-1.
+vq-ff1 = { path = "../vq-ff1" }
 # SHA-256 : dérivation des permissions affines R1-S (RECHERCHE_V2 §3.2).
 sha2 = "=0.11.0"
 thiserror = "=2.0.21"

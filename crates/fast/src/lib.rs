@@ -2,6 +2,10 @@
 //! FF1 complet hors E/S (lot L3, module [`ff1`] : bandeau, géométrie, blocs, rendu, récepteur
 //! aveugle ; spécification dans `docs/reports/FF1_L3_format.md`).
 //!
+//! Depuis MIG-4, le format (lab-frame et FF1), la permutation des cellules et le rendu sont
+//! définis dans la crate `vq-ff1` ; ils restent accessibles ici sous leurs anciens chemins
+//! ([`header`], [`interleave`], [`labgen`], [`layout`], modules de format de [`ff1`]).
+//!
 //! Cette crate n'est branchée nulle part et ne fait aucune E/S. Elle porte PAR COPIE ADAPTÉE le
 //! front du labo (`lab/crates/vq-lab-core`, qui reste intact et dont la crate ne dépend pas)
 //! pour le seul binaire dense, et y ajoute ce que le produit fera en plus du labo :
@@ -55,12 +59,12 @@ pub mod calib;
 pub mod equalize;
 pub mod ff1;
 pub mod front;
-pub mod header;
-pub mod interleave;
-pub mod labgen;
-pub mod layout;
 pub mod par;
 pub mod schedule;
+
+// Modules de format lab-frame et FF1 : définis dans vq-ff1 depuis MIG-4, réexportés ici sous
+// leurs anciens chemins (mêmes modules).
+pub use vq_ff1::{header, interleave, labgen, layout};
 
 pub use assemble::{combine, AssembledState, Combine, StateAssembler};
 pub use front::{

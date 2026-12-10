@@ -11,6 +11,7 @@ members = [
     "crates/rx",
     "crates/ffi",
     "crates/softfec",
+    "crates/vq-ff1",
     "crates/fast",
     "crates/vorqalux-rx",
     "crates/vorqalux-tx",

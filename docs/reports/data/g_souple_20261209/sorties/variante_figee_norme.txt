@@ -1,0 +1,9 @@
+REC-G-22, contrôle B2 (moyenne NORMALISÉE par le poids de pureté) : variante et critère figés APRÈS le contrôle B1 et AVANT tout décodage de B2 (DIAGNOSTIC), 2026-12-09T20:38:23+01:00
+rustine_norme.patch (diff contre <travail>/norme/src_depart = sources du contrôle B1, <travail>/echelle/src_diag) : 6d4868ae84be0b9223b75942262a91cfd138ec4ead9bb630e4b1a73d6ea206e7
+scripts_echelle/e_build.sh : c287fdd2add36de3f2d0196b31abd489fcf330c3c136753dd486a69beed529a6
+scripts_norme/n_decode.sh : 2f9594c42034d09396a2c05b6c8db5555d710dd47fb6e486eade3b2d1007cd27
+scripts_norme/n_ff1run.sh : 04bd08d65816b9679f2b827e412d226caecc6948109d4f976496e2f8de759ffe
+scripts_norme/n_lot.sh : c95c0c95fb2b3ae0545a72b0f8c57485818357810705ea4a7feec94537e53b1d
+scripts_norme/n_resume.py : 503a271fabf53f60930831f962abe131d964a9e69f53e1fd9085a1cc20a9c688
+binaires : vorqalux cc01ec073f4983a8f73d3bd6b3e5ace4c971159e56343fc5523466d650c45fbf ; ff1-labreplay e640d06f6f6fc561d9cafef8af0e358fb3ec0aae9364161e3c7b416c8996e1bf (construction sans avertissement, verrou identique)
+VQ_DIAG_POIDS_NORM (avec VQ_DIAG_PURITY=0.70) : cellule de données = somme des w y / somme des w sur les observations de poids w > 0 (w nul sous 0,70, (p - 0,70) / 0,25, plein au-dessus de 0,95), effectif = nombre de ces observations ; aucune valeur ramenée vers 0,5 ; pilotes : moyenne simple du produit sur les observations admises. Critère dans la docstring de n_resume.py, relatif au bruit B1 (<travail>/echelle/resume/bruit.csv, variation 1 % : GC-E3 c2:2 49 états, 67 blocs ; c2:3 3, 4 ; c4:3 et c8:0 0, 0 ; GA-E3 c2:3 17, 24 ; c2:0 0, 0). Mise au point : un passage de n_resume.py sans aucun décodage B2 (verdict NON ÉTABLI attendu), corrigé une fois (verdict à vide), aucun décodage avant ce figeage.

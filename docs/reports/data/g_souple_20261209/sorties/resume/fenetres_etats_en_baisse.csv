@@ -1,0 +1,38 @@
+prise,seuil,compteur,type,etape,etats_fenetre,rangees_nouvelles_fenetre,rangees_nouvelles_etat
+GA-E3,0.70,3909474083,c2:3,front,7,20,1
+GA-E3,0.70,autres (moyenne),c2:0,,405,1524.0,
+GA-E3,0.70,autres (moyenne),c2:3,,675,1547.5,
+GA-E3,0.90,3909473270,c2:3,front,7,244,75
+GA-E3,0.90,3909473278,c2:3,front,7,234,80
+GA-E3,0.90,3909473340,c2:3,front,7,240,82
+GA-E3,0.90,3909473500,c2:3,front,7,230,80
+GA-E3,0.90,3909474073,c2:3,front,7,10,2
+GA-E3,0.90,3909474083,c2:3,front,7,15,1
+GA-E3,0.90,3909474095,c2:3,front,7,13,1
+GA-E3,0.90,autres (moyenne),c2:0,,405,212.8,
+GA-E3,0.90,autres (moyenne),c2:3,,669,218.6,
+GC-E3,0.70,337257701,c2:2,front,7,128,1
+GC-E3,0.70,337258160,c2:2,egaliseur,7,668,0
+GC-E3,0.70,337258320,c2:2,egaliseur,7,749,0
+GC-E3,0.70,337258672,c2:2,egaliseur,7,776,0
+GC-E3,0.70,autres (moyenne),c2:2,,213,631.7,
+GC-E3,0.70,autres (moyenne),c2:3,,291,628.4,
+GC-E3,0.70,autres (moyenne),c4:3,,290,210.1,
+GC-E3,0.70,autres (moyenne),c8:0,,363,123.1,
+GC-E3,0.90,337258016,c2:2,egaliseur,7,438,0
+GC-E3,0.90,337258058,c2:2,egaliseur,7,433,0
+GC-E3,0.90,337258096,c2:2,egaliseur,7,469,0
+GC-E3,0.90,337258160,c2:2,egaliseur,7,473,0
+GC-E3,0.90,337258229,c2:2,front,7,444,87
+GC-E3,0.90,337258368,c2:2,egaliseur,7,447,0
+GC-E3,0.90,337258384,c2:2,egaliseur,7,472,0
+GC-E3,0.90,337258512,c2:2,egaliseur,7,493,0
+GC-E3,0.90,337258544,c2:2,egaliseur,7,458,0
+GC-E3,0.90,337258608,c2:2,egaliseur,7,436,0
+GC-E3,0.90,337258672,c2:2,egaliseur,7,455,0
+GC-E3,0.90,337258704,c2:2,egaliseur,7,446,0
+GC-E3,0.90,337258768,c2:2,egaliseur,7,459,0
+GC-E3,0.90,autres (moyenne),c2:2,,204,369.5,
+GC-E3,0.90,autres (moyenne),c2:3,,291,373.2,
+GC-E3,0.90,autres (moyenne),c4:3,,290,103.5,
+GC-E3,0.90,autres (moyenne),c8:0,,363,63.8,

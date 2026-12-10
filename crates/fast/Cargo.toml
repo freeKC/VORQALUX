@@ -5,11 +5,13 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish = false
-description = "Profil rapide FF1 (ADR 0012) : front de réception porté du labo, assemblage des états, étalonnage aveugle des LLR, permutation des cellules (lot L1) ; format FF1, rendu et récepteur hors E/S (lot L3)"
+description = "Profil rapide FF1 (ADR 0012) : front de réception porté du labo, assemblage des états, étalonnage aveugle des LLR, récepteur FF1 hors E/S (lot L3) ; le format FF1, la permutation des cellules et le rendu sont définis dans vq-ff1 (MIG-4) et réexportés ici"
 
 # Aucune dépendance externe nouvelle : crates internes et versions déjà épinglées dans le
 # workspace (Cargo.lock). rayon 1.12.0 = MIT OR Apache-2.0 (licence vérifiée par vq-phy).
 [dependencies]
+# Format FF1 et rendu, trame lab-frame (crate interne, MIG-4) : réexportés sous leurs anciens chemins.
+vq-ff1 = { path = "../vq-ff1" }
 # Détecteur ArUco (IDs 0..3), homographie et vue luma (crate interne).
 vq-phy = { path = "../phy" }
 # CRC32C et Reed-Solomon RS(32,24) des bandeaux (crate interne).

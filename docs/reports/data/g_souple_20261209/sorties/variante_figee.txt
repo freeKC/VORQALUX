@@ -1,0 +1,8 @@
+Préalable de REC-G-22 (vidage souple), variante figée AVANT tout décompte (DIAGNOSTIC), 2026-12-09T18:27:11+01:00
+rustine.patch (diff contre <travail>/souple/src_depart = sources de REC-G-21, <travail>/rangees/src_diag) : 97c4aea34ff63d2fc89e7b0a5cdda8ef033f1b408bdb5aaad4067c50e6ecc492
+scripts/s_build.sh : 8aa247198363ff0c4616a3833044d7df428bcafa83f1c0c8028509c34c497006
+scripts/s_ff1run.sh : f284c611eee5d91142152bb17aca60b9edc997ddb7a710db22cee91968caf76e
+scripts/s_lot.sh : 827047226942a76f690fc12cc208371bb2d79c4e1729699b30c068a393de0144
+scripts/s_resume.py : ff27061900deb10e4c2b2942c1d9b18dc95cd5c399494408eb0242aecea4ac4c
+binaires : ff1-labreplay 08d54b569f289109e8967926aeb4bdff9ae1ca183390f34b6bf24812424aa7ae ; vorqalux 1cd8e76b6e14a2569244b466a118e1fc4daf4831ac886c60bb4112ab56852101 (sources de vorqalux inchangées : la rustine ne touche que ff1run.rs)
+Règles de mesure dans la docstring de s_resume.py. Mise au point déclarée : un ff1-run sur les images 0 à 150 de GC-E1 au seuil du produit (vidages relus, résumé essayé), aucune modification ensuite.

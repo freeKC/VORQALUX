@@ -1,0 +1,7 @@
+comparaison : référence releve.json ; relevé releve.json
+  (information, hors comparaison) contexte binaires : {"ff1-labreplay.exe": "bfc9e2f54c4330d551536067a39a4f67fdb3537b3e07e6d202dc791170cf8046", "vorqalux-tx.exe": "c7ad2298b4279797e72b6a98d2697404bd30a0e1f25a92b222b7db90526f1599", "vorqalux.exe": "6cacb7cf2c89e3f9b8bc5aa15d75af9cd8855ee129b29656cf50471141d36a74", "vq_ffi_fast_replay.exe": "cf5b710487e928fb08e124ab2b5991fff967979eff0c6e9b445bf8a0d8936e01"} -> {"ff1-labreplay.exe": "7b2b5919e8ca51cb741ddd8bd0b838d614eff566138d30754a8690e4821a599c", "vorqalux-tx.exe": "88a4df503653bb90075d3304a07ba7cfda1f5db8050fe5229ed7ed7b407f0c07", "vorqalux.exe": "0becaeab5ee5dae3b3b23e6bc875660592fe2ba6341fceace8ea11009bab6553", "vq_ffi_fast_replay.exe": "4511382bdf00384e5c592cc5c824dff0b01a3cece30f0598cf42134b83536fb2"}
+  (information, hors comparaison) contexte binaires_reconstruits : false -> true
+  (information, hors comparaison) contexte revision : "7de059f930fa6b629d8f4f372c99d83e45234ccd" -> "86bad4b12182564e6f3de8be77d12dd3af7860c8"
+ÉCARTS : 2
+  reception/ff1/ffi-fast-replay-croise : bilan.json 5878fcd472f9de4a8acf5e4ed87f7cbb0d22edf84e165b95302b85cbc3faed82 -> ca5524ae72854c02cbd225114723993da28ef3485e7adbb4ff87195de7d0cbfb
+  reception/ff1/ffi-fast-replay-croise : bilan_stable.json (chemins FFI_STABLES de bilan.json) e12296dca9fc1edec0238305a1888d38de1e96b92fdb4348127f09634f9a742c -> 7c834c5b61a66a2a67f477632c7cfe5f8dcbd5edda951419f4653d77631a6dc4

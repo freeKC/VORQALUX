@@ -22,8 +22,11 @@
 #     4. fichiers émis gA_12m.bin et gC_512k.bin engendrés dans DOSSIER, fichiers_sha256.txt.
 #     Ensuite : geler_registre_H.py --figer --seance DOSSIER, commit du registre SEUL, publication.
 #
-#   bash lab/tools/seanceH/preparer_seance_H.sh finaliser --seance DOSSIER [--reglages-de session.env |
-#        --serie SÉRIE] [--ecran 0] [--distance-cm 32] [--simulation]
+#   bash lab/tools/seanceH/preparer_seance_H.sh finaliser --seance DOSSIER [--mise-en-route] [--reglages-de
+#        session.env | --serie SÉRIE] [--ecran N] [--distance-cm 32] [--simulation]
+#     --mise-en-route (le jour même, AVANT le gel) : registre PROVISOIRE calculé sur l'arbre propre, env_H.sh
+#     pour la seule mise en route du volet A (VQ_H_PHASE=mise_en_route : rien de compté) ; après le gel,
+#     relancer finaliser SANS cette option (registre FIGÉ) avant le premier essai compté ;
 #     1. registre docs/reports/data/h_seance/registre_H.json FIGÉ et vérifié (--verifier --seance, code 0) ;
 #     2. copie figée des outils dans DOSSIER/gel-<commit>/ (lab/tools, lab/campaigns, tools/mc_rx_phone.sh,
 #        tools/env.sh, h_seance), registre copié, plan des prises copié (VQ_PLAN) ;
@@ -49,14 +52,17 @@ CIBLES=$(cygpath -m "$CIBLES" 2> /dev/null || echo "$CIBLES")
 REG_DEPOT=$DEPOT/docs/reports/data/h_seance/registre_H.json
 PY() { python -I -B -X utf8 "$@" | tr -d '\r'; }
 fin() { echo "preparer_seance_H $PHASE : $2 ; code $1"; exit "$1"; }
+# VQ_H_GIT (essais à blanc seulement) : script bash qui remplace git (arbre propre, HEAD avancé).
+git() { if [ -n "${VQ_H_GIT:-}" ]; then bash "$VQ_H_GIT" "$@"; else command git "$@"; fi; }
 
 PHASE=${1:-}
 [ $# -gt 0 ] && shift
-S="" SIMU=0 BING="" J=4 REGLAGES="" SERIE="" ECRAN=0 DIST=32
+S="" SIMU=0 BING="" J=4 REGLAGES="" SERIE="" ECRAN=0 DIST=32 MER=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --seance) S=$2; shift 2 ;;
     --simulation) SIMU=1; shift ;;
+    --mise-en-route) MER=1; shift ;;
     --binaires-G) BING=$2; shift 2 ;;
     -j) J=$2; shift 2 ;;
     --reglages-de) REGLAGES=$2; shift 2 ;;
@@ -79,7 +85,9 @@ S=$(cd "$S" && pwd); S=$(cygpath -m "$S" 2> /dev/null || echo "$S")
 [ "$SIMU" = 1 ] && echo "== SIMULATION : rien n'est construit ; ce dossier ne sert jamais à filmer"
 
 mapfile -t SUIVIS < <(PY "$GELER" --suivis)
-etat_arbre() { git -C "$DEPOT" status --porcelain --untracked-files=all -- "${SUIVIS[@]}" | grep -v 'docs/reports/data/h_seance/registre_H.json$' | wc -l; }
+# Relecture B1 : « grep -v » sans ligne rend 1 ; sous set -euo pipefail l'affectation quittait le script en silence
+# quand l'arbre était PROPRE (seul cas admis hors simulation).
+etat_arbre() { git -C "$DEPOT" status --porcelain --untracked-files=all -- "${SUIVIS[@]}" | { grep -v 'docs/reports/data/h_seance/registre_H.json$' || true; } | wc -l; }
 
 # ======================================================================== construire
 if [ "$PHASE" = construire ]; then
@@ -211,10 +219,16 @@ fi
 
 # ======================================================================== finaliser
 [ -f "$S/bin/revision.json" ] || fin 3 "$S/bin/revision.json absent : phase « construire » d'abord"
-if [ "$SIMU" = 1 ]; then
+# --mise-en-route : AVANT le gel, registre PROVISOIRE (mise en route seulement, rien de compté) ; arbre propre exigé
+# hors simulation. Sans --mise-en-route : registre FIGÉ du dépôt exigé (hors simulation).
+if [ "$SIMU" = 1 ] || [ "$MER" = 1 ]; then
   REG=$S/registre_H_provisoire.json
   vopt=()
-  [ "$(etat_arbre)" -gt 0 ] && vopt=(--sans-sources)
+  if [ "$(etat_arbre)" -gt 0 ]; then
+    [ "$SIMU" = 1 ] || fin 3 "mise en route : arbre modifié sous les chemins suivis : committer d'abord"
+    vopt=(--sans-sources)
+  fi
+  rm -f "$REG"
   PY "$GELER" --provisoire --seance "$S" --sortie "$REG" "${vopt[@]}" | sed 's/^/   /' || fin 3 "registre provisoire non écrit"
 else
   REG=$REG_DEPOT
@@ -254,17 +268,31 @@ else
   echo "   session.env présent : gardé tel quel"
 fi
 shaof() { awk -v n="$1" '$2 == n { print $1 }' "$S/fichiers_sha256.txt"; }
+# Émetteur selon la décision « binaires » (choix, sinon plan_suppose) : G_emetteur : vorqalux-tx figé de G.
+choix_bin=$(PY -c 'import json,sys; d=[x for x in json.load(open(sys.argv[1], encoding="utf-8"))["decisions_avant_gel"] if x["cle"]=="binaires"][0]; print(d.get("choix") or d["plan_suppose"])' "$REG")
+if [ "$choix_bin" = G_emetteur ]; then
+  TX=$S/bin/G/vorqalux-tx.exe
+  if [ ! -f "$TX" ]; then
+    [ "$SIMU" = 1 ] || fin 3 "décision binaires = G_emetteur : $TX absent (construire --binaires-G)"
+    TX=$S/bin/vorqalux-tx.exe
+    echo "   SIMULATION : émetteur de G absent (construire sans --binaires-G) : émetteur de H employé à sa place"
+  fi
+else
+  TX=$S/bin/vorqalux-tx.exe
+fi
+echo "   émetteur : $TX (décision binaires = $choix_bin)"
 {
   echo "# Environnement de la séance H (preparer_seance_H.sh finaliser, $(date +%Y-%m-%d\ %H:%M), commit $commit) : à sourcer."
   printf 'export VQLAB_SESSION=%q\n' "$S"
   printf 'export VQ_PLAN=%q\n' "$S/plan_H_lab.tsv"
   printf 'export DIST_PRES_CM=%q\n' "$DIST"
   echo "export VQ_G_VOIX=\${VQ_G_VOIX:-1}"
-  printf 'export VQ_TX=%q VQ_RX=%q VQ_LABREPLAY=%q VQ_APK=%q\n' "$S/bin/vorqalux-tx.exe" "$S/bin/vorqalux.exe" "$S/bin/ff1-labreplay.exe" "$S/bin/app-debug.apk"
+  printf 'export VQ_TX=%q VQ_RX=%q VQ_LABREPLAY=%q VQ_APK=%q\n' "$TX" "$S/bin/vorqalux.exe" "$S/bin/ff1-labreplay.exe" "$S/bin/app-debug.apk"
   printf 'export VQ_REGISTRE=%q\n' "$S/registre_H.json"
   printf 'export F_GA=%q SHA_GA=%q F_GC=%q SHA_GC=%q\n' "$S/gA_12m.bin" "$(shaof gA_12m.bin)" "$S/gC_512k.bin" "$(shaof gC_512k.bin)"
   printf 'export H_GEL=%q MC=%q\n' "$GEL" "$GEL/tools/mc_rx_phone.sh"
   [ "$SIMU" = 1 ] && echo "export VQ_H_SIMULATION=1"
+  echo "export VQ_H_PHASE=$([ "$MER" = 1 ] && echo mise_en_route || echo comptee)"
   printf 'S=%q\n' "$S"
   printf '. %q\n' "$GEL/lab/tools/seanceH/conduite_H.sh"
 } > "$S/env_H.sh"
@@ -275,21 +303,22 @@ echo "   env_H.sh écrit et relu (fonctions emission_H, comparaison_A, cadrer_H,
 if [ "$SIMU" = 1 ]; then
   echo "   écrans : NOT RUN (simulation ; aucune fenêtre, aucun binaire lancé)"
 else
-  dj=$("$S/bin/vorqalux-tx.exe" displays --json 2> /dev/null || true)
+  dj=$("$TX" displays --json 2> /dev/null || true)
   printf '%s' "$dj" | PY -c '
 import json, sys
 try:
     ds = json.load(sys.stdin)
 except ValueError:
-    print("   écrans : liste illisible : contrôle refait par emission_H"); sys.exit(0)
+    print("   écrans : liste illisible"); sys.exit(3)
 e = [d for d in ds if str(d.get("index")) == sys.argv[1]]
 if not e:
-    print(f"   écran {sys.argv[1]} ABSENT : corriger DISPLAY_A dans session.env"); sys.exit(0)
+    print(f"   écran {sys.argv[1]} ABSENT : corriger DISPLAY_A dans session.env"); sys.exit(3)
 w, h = e[0].get("width"), e[0].get("height")
 t = f"{w}x{h}"
 print(f"   écran A (index {sys.argv[1]}) : {t}" + ("" if t == "3200x2000" else " ≠ 3200x2000 du registre") + " ; HDR "
       + {True: "ACTIF : Win + Alt + B avant la séance", False: "coupé"}.get(e[0].get("hdr_enabled"), "inconnu"))
-' "$ECRAN"
+sys.exit(0 if t == "3200x2000" and e[0].get("hdr_enabled") is False else 3)
+' "$ECRAN" || fin 3 "écran A absent, différent de 3200 × 2000 ou HDR actif (relecture M9) : corriger (--ecran, Win + Alt + B), relancer"
 fi
 libre=${VQ_H_LIBRE_GIO:-$(df -Pk "$S" | awk 'NR == 2 { printf "%.2f", $4 / 2^20 }')}
 read -r pc pk < <(PY - "$GEL/lab/tools/seanceH/plan_h.py" <<'EOF'
@@ -300,5 +329,5 @@ EOF
 )
 echo "   place libre : $libre Gio ; exigée : courte $pc Gio, complète $pk Gio (bruts du volet B + 2 Gio de réserve)"
 awk -v a="$libre" -v b="$pc" 'BEGIN { exit !(a + 0 >= b + 0) }' || fin 4 "place insuffisante même pour la variante courte"
-awk -v a="$libre" -v b="$pk" 'BEGIN { exit !(a + 0 >= b + 0) }' || echo "   ATTENTION : place insuffisante pour la variante complète"
-fin 0 "$S prêt$([ "$SIMU" = 1 ] && echo ' (SIMULATION : ne sert jamais à filmer)') ; à sourcer : . $S/env_H.sh"
+awk -v a="$libre" -v b="$pk" 'BEGIN { exit !(a + 0 >= b + 0) }' || echo "   ATTENTION : place insuffisante pour la variante complète : variante courte au plus (règle de place)"
+fin 0 "$S prêt$([ "$SIMU" = 1 ] && echo ' (SIMULATION : ne sert jamais à filmer)')$([ "$MER" = 1 ] && echo ' pour la MISE EN ROUTE seulement (registre provisoire) : geler puis refaire finaliser avant tout essai compté') ; à sourcer : . $S/env_H.sh"

@@ -1,0 +1,25 @@
+[package]
+name = "vq-ff1"
+license = "Apache-2.0"
+description = "Format FF1 (ADR 0012) et rendu d'un état, hors E/S : géométrie, bandeau, programme de types, blocs, rendu ; trame lab-frame v2 (grille, bandeau, permutation, générateur)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Étape MIG-4 de docs/product/SDK_ARCHITECTURE.md § 17 : modules de format sortis de vq-fast,
+# déplacés à l'identique ; vq-fast les réexporte sous leurs anciens chemins. Aucune dépendance
+# externe nouvelle (versions déjà épinglées dans le workspace).
+[dependencies]
+# SplitMix64 et générateur (permutation π, pilotes, bourrage), codes LDPC des blocs (crate interne).
+vq-softfec = { path = "../softfec" }
+# CRC32C et Reed-Solomon RS(32,24) des bandeaux (crate interne).
+vq-wire = { path = "../wire" }
+# Motifs des marqueurs ArUco 0..3 du rendu (crate interne) ; passera à vq-p0 à MIG-5.
+vq-phy = { path = "../phy" }
+# Rendu FF1 en parallèle (MIT OR Apache-2.0, même version que vq-fast) ; dérogation datée à
+# DEP-3 jusqu'à MIG-9 (feature rayon).
+rayon = "=1.12.0"
+
+[lints]
+workspace = true

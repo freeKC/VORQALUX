@@ -1,0 +1,8 @@
+REC-G-22, contrôle B1 (aléa de décodage à la limite : échelle des LLR) : variante et règle de lecture figées AVANT tout décodage (DIAGNOSTIC), 2026-12-09T20:25:33+01:00
+rustine_echelle.patch (diff contre <travail>/echelle/src_depart = sources de la pondération, <travail>/poids/src_diag) : 207d17f9fde14445d87db8639b771a42d4ffa61bedaa0204273c4cddc4ecbb3a
+scripts_echelle/e_build.sh : c287fdd2add36de3f2d0196b31abd489fcf330c3c136753dd486a69beed529a6
+scripts_echelle/e_decode.sh : a0e646415d3a44d38b1415c27ea8323486432a5d3faaa303260930cbe1ae833f
+scripts_echelle/e_lot.sh : 5a5c5f59e82927697f23896f7e39258f09b8da46bc4f7bd40d06274cff94dc1f
+scripts_echelle/e_resume.py : 8fc6cb044b86b73242952d98b9eb3c9a17df4ec931884f34209f15b63ede9b44
+binaires : vorqalux 8a916c4943d784627e32c9c4ccbcfee2180d5b009af4587732120fa0f48eeeac ; ff1-labreplay e2752838a1fc026401420136b42759d72abb558adea4bd0ae2bb9a3eb2a375b2 (construction sans avertissement, verrou identique)
+VQ_DIAG_ECHELLE = f : LLR des tables de l'étalonnage (modèle par cases et repli gaussien) multipliés par f AVANT l'arrondi en i8 et la saturation ; absent : produit. Facteurs 0,99, 1,01, 0,995, 1,005 au seuil 0,95 ; règle de lecture dans la docstring de e_resume.py. Aucune mise au point : aucun décodage avant ce figeage.

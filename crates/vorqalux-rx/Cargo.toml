@@ -13,10 +13,10 @@ publish = false
 description = "Façade de réception VORQALUX (MIG-1a) : réexporte par liste blanche le récepteur logique et les récepteurs expérimentaux P0 et FF1 existants, sans code propre"
 
 # Étape MIG-1a de SDK_ARCHITECTURE.md § 17 : réexports seulement, aucune dépendance externe.
-# Règle DEP-2 (§ 5) : ni vq-sched ni runtime d'émission dans les dépendances normales. vq-fast
-# et vq-phy portent encore le rendu FF1 et le modulateur P0 (futurs vq-ff1 et vq-p0, crates de
-# format admises par DEP-2) ; ils sont déjà tirés par vq-rx, la façade n'ajoute aucun paquet au
-# graphe de la réception.
+# Règle DEP-2 (§ 5) : ni vq-sched ni runtime d'émission dans les dépendances normales. vq-ff1
+# (rendu FF1, sorti de vq-fast à MIG-4) et vq-phy (modulateur P0, futur vq-p0) sont des crates
+# de format admises par DEP-2 ; ils sont déjà tirés par vq-rx, la façade n'ajoute aucun paquet
+# au graphe de la réception.
 [dependencies]
 # Récepteur logique persistant (couche 2) et ingestion FF1.
 vq-rx = { path = "../rx" }

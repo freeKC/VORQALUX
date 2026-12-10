@@ -1,0 +1,18 @@
+DEBUT 2026-12-09T18:27:13+01:00
+ff1-run identite ref F-r3 code 0 265.86_s_425256_Kio
+ff1-run souple ref GC-E3 code 4 837.28_s_2509152_Kio
+ff1-run souple ref GA-E3 code 4 1033.33_s_1877004_Kio
+ff1-run souple ref GC-E5 code 6 958.07_s_3445568_Kio
+ff1-run souple 0.70 GC-E3 code 4 895.16_s_2508028_Kio
+ff1-run souple 0.70 GA-E3 code 4 1087.39_s_1878460_Kio
+ff1-run souple 0.70 GC-E5 code 0 1116.03_s_3445696_Kio
+ff1-run souple ref GC-E1 code 0 311.99_s_1149776_Kio
+ff1-run souple 0.90 GC-E3 code 4 974.71_s_2509700_Kio
+ff1-run souple 0.70 GC-E1 code 0 228.91_s_1148704_Kio
+ff1-run souple 0.90 GA-E3 code 0 1149.94_s_1879020_Kio
+ff1-run souple ref F-r3 code 0 342.27_s_430624_Kio
+ff1-run souple ref GC-E5p code 0 965.50_s_2952844_Kio
+ff1-run souple 0.70 GC-E5p code 0 951.62_s_2956212_Kio
+ff1-run souple 0.70 F-r3 code 0 241.90_s_430588_Kio
+REJEUX_FINIS 2026-12-09T19:33:41+01:00
+FIN resume code 0 2026-12-09T19:38:58+01:00

@@ -1,6 +1,6 @@
 //! Tests d'intégration de la façade `vorqalux-tx` (étape MIG-1b), sans écran ni optique (TEST) :
 //! l'émission passe par la façade seule, puis le même fichier est émis par les crates d'origine
-//! (`vq_sched`, `vq_phy`, `vq_fast`, dépendances normales de la façade, nommées seulement dans les
+//! (`vq_sched`, `vq_phy`, `vq_ff1`, dépendances normales de la façade, nommées seulement dans les
 //! fonctions `origine_*`) ; les sorties doivent être identiques octet pour octet.
 //!
 //! 1. P0 : fichier de 3 chunks, manifeste, premiers paquets V1 de chaque voie, puis premières
@@ -225,25 +225,24 @@ fn ff1_par_la_facade(path: &Path) -> Vec<Vec<u8>> {
 }
 
 fn origine_ff1(path: &Path) -> Vec<Vec<u8>> {
-    let format = vq_fast::ff1::Ff1Format {
+    let format = vq_ff1::Ff1Format {
         code: 1,
-        ..vq_fast::ff1::Ff1Format::default_for(1280, 720)
+        ..vq_ff1::Ff1Format::default_for(1280, 720)
     };
     let session = origine_ouvrir(path, vq_sched::PolicyChoice::P0Carousel);
     let mut producteur = vq_sched::Ff1StateProducer::new(
         session,
         format,
-        vq_fast::ff1::Ff1CodeSet::Decided,
+        vq_ff1::Ff1CodeSet::Decided,
         vq_sched::FastConfig::default(),
         COMPTEUR,
     )
     .expect("producteur par vq-sched");
     let geo = Arc::new(
-        vq_fast::ff1::Ff1Geometry::new_in(format, vq_fast::ff1::Ff1CodeSet::Decided)
-            .expect("géométrie"),
+        vq_ff1::Ff1Geometry::new_in(format, vq_ff1::Ff1CodeSet::Decided).expect("géométrie"),
     );
-    let mut rendu = vq_fast::ff1::Ff1Renderer::new(geo, producteur.flags(), producteur.tag())
-        .expect("rendu par vq-fast");
+    let mut rendu = vq_ff1::Ff1Renderer::new(geo, producteur.flags(), producteur.tag())
+        .expect("rendu par vq-ff1");
     (0..ETATS)
         .map(|_| {
             let etat = producteur.next_state().expect("état par vq-sched");
@@ -272,6 +271,6 @@ fn ff1_etats_par_la_facade() {
     assert_eq!(
         facade,
         origine_ff1(&path),
-        "états FF1 différents de vq-sched + vq-fast"
+        "états FF1 différents de vq-sched + vq-ff1"
     );
 }

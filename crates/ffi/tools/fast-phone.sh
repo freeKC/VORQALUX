@@ -70,12 +70,58 @@ case "$seconds" in ''|*[!0-9]*) echo "--seconds : entier attendu" >&2; exit 64 ;
 
 py() { PYTHONIOENCODING=utf-8 python -I -X utf8 "$@"; }
 
+# Dossiers (relatifs au dépôt) des crates du graphe NORMAL d'un paquet : le paquet et ses
+# dépendances par chemin, de proche en proche ([dependencies], [build-dependencies],
+# [target.*.dependencies]), lues dans les Cargo.toml (tomllib ; ni cargo ni réseau). Une crate
+# ajoutée au graphe (vq-frame à MIG-2, vq-ff1 à MIG-4, vq-p0 à MIG-5…) entre d'elle-même dans
+# l'empreinte. Échec (code non nul, rien sur la sortie) si une dépendance passe par le
+# workspace (`workspace = true`), forme que ce calcul ne suit pas.
+crates_du_paquet() {
+  (cd "$depot" && py - "$1" <<'PY'
+import pathlib
+import sys
+import tomllib
+
+racine = pathlib.Path.cwd().resolve()
+vus, pile = set(), [(racine / sys.argv[1]).resolve()]
+while pile:
+    d = pile.pop()
+    if d in vus:
+        continue
+    vus.add(d)
+    with open(d / "Cargo.toml", "rb") as f:
+        m = tomllib.load(f)
+    tables = [m.get("dependencies", {}), m.get("build-dependencies", {})]
+    tables += [t.get("dependencies", {}) for t in m.get("target", {}).values()]
+    for t in tables:
+        for nom, spec in t.items():
+            if isinstance(spec, dict) and spec.get("workspace"):
+                sys.exit(f"dépendance {nom} de {d.name} héritée du workspace : non suivie")
+            if isinstance(spec, dict) and "path" in spec:
+                pile.append((d / spec["path"]).resolve())
+# Fins de ligne LF même sous Windows (sinon chaque dossier finirait par un retour chariot).
+sys.stdout.reconfigure(newline="\n")
+for d in sorted(vus):
+    print(d.relative_to(racine).as_posix())
+PY
+  ) | tr -d '\r'
+}
+
+# Empreinte des sources (16 hex, consignée au manifeste) : sources (src/**/*.rs) et manifestes de
+# toutes les crates du graphe de vq-ffi, exemples et sources Java de crates/ffi, Cargo.lock.
 sources_fp() {
-  (cd "$depot" && { find crates/ffi/src crates/ffi/examples crates/ffi/jvm crates/fast/src \
-       crates/rx/src crates/softfec/src crates/phy/src crates/wire/src crates/content/src \
-       crates/fountain/src -type f \( -name '*.rs' -o -name '*.java' \)
-     ls crates/ffi/Cargo.toml crates/fast/Cargo.toml crates/rx/Cargo.toml Cargo.lock; } \
-     | sort | xargs sha256sum | sha256sum | cut -c1-16)
+  local dirs d liste h
+  dirs=$(crates_du_paquet crates/ffi) && [ -n "$dirs" ] \
+    || { echo "ÉCHEC : graphe des crates de vq-ffi illisible (Cargo.toml)" >&2; return 1; }
+  liste=$(cd "$depot" && { for d in $dirs; do
+       find "$d/src" -type f -name '*.rs' || exit 1; echo "$d/Cargo.toml"; done
+     find crates/ffi/examples crates/ffi/jvm -type f \( -name '*.rs' -o -name '*.java' \) || exit 1
+     echo Cargo.lock; } | sort) \
+    || { echo "ÉCHEC : sources de vq-ffi introuvables" >&2; return 1; }
+  # Rien sur la sortie en cas d'échec (fichier absent) : jamais d'empreinte partielle.
+  h=$(cd "$depot" && printf '%s\n' "$liste" | xargs sha256sum | sha256sum | cut -c1-16) \
+    || { echo "ÉCHEC : empreinte des sources de vq-ffi incalculable" >&2; return 1; }
+  echo "$h"
 }
 
 do_prepare() {

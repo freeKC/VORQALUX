@@ -216,7 +216,7 @@ and [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
 | 01 Optical proof of concept | Demonstrated, single runs | Physical transfers with identical SHA-256, persistent resume (P0); FF1 files of 24 to 30 MiB decoded offline |
 | 02 Adaptive optical receiver | In development | First real-time takes on the phone, not replicated; one-camera against multi-sensor comparison still to do; failure at double distance under investigation |
 | 03 Universal optical profile | Objective, not achieved | One phone in six modes in sequence, wide-range criterion not met; simultaneous heterogeneous receivers not tried; 1 MiB/s sustained in real time not reached; visual comfort not qualified |
-| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`; no stable API, no C ABI, no native bindings, no WebAssembly |
+| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`, `vq-ff1`; no stable API, no C ABI, no native bindings, no WebAssembly |
 | 05 Consumer applications | Planned | Development builds of the Windows sender and Android receiver only; nothing published |
 | 06 Wearables and advanced optics | Research | No wearable device tested |
 | 07 Open optical standard | Long-term vision | Profiles are experimental and not normative; no specification, no independent implementation |
@@ -285,7 +285,8 @@ rebuilt on a clean machine; treat them as a starting point.
 | `crates/vq-frame` | camera frame contracts, moved unchanged out of `crates/phy`; internal |
 | `crates/sim` | synthetic screen-to-camera channel |
 | `crates/rx` | persistent receiver: assembly, on-disk store, decoding, final file, multi-source collector |
-| `crates/softfec`, `crates/fast` | soft-decision LDPC blocks; experimental fast profile FF1 / FF1-H |
+| `crates/softfec`, `crates/fast` | soft-decision LDPC blocks; experimental fast profile FF1 / FF1-H (reception) |
+| `crates/vq-ff1` | FF1 format and rendering, moved unchanged out of `crates/fast`; internal |
 | `crates/ffi` | JNI bridge for the Android receiver |
 | `crates/vorqalux-tx`, `crates/vorqalux-rx` | emission and reception facades: re-exports of the existing engine, no code of their own; experimental, unstable 0.x API, not published as packages |
 | `apps/cli` | command-line tool `vorqalux` (inspection, simulation, offline decoding, benches) |

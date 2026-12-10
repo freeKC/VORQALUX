@@ -38,7 +38,7 @@
 //! | [`content`] | fichier préparé et erreurs de contenu remontées par la session (fichier modifié pendant l'émission) | `vq-content` |
 //! | [`wire`] | paquets V1 et manifeste V1 produits par la session | `vq-wire` |
 //! | [`p0`] | P0 (EXPÉRIMENTAL) : voies, diffuseur et horloge de présentation, pré-calcul borné à fil, modulateur, disposition à l'écran, constantes du canvas | `vq-sched`, `vq-phy` |
-//! | [`ff1`] | FF1 et FF1-H (EXPÉRIMENTAUX) : carrousel et producteur d'états, format, géométrie, programme de types, bandeau, rendu des états, jeu de codes LDPC admis (`Ff1CodeSet`) | `vq-sched`, `vq-fast` (`Ff1CodeSet` : `vq-softfec`, réexporté par `vq-fast`) |
+//! | [`ff1`] | FF1 et FF1-H (EXPÉRIMENTAUX) : carrousel et producteur d'états, format, géométrie, programme de types, bandeau, rendu des états, jeu de codes LDPC admis (`Ff1CodeSet`) | `vq-sched`, `vq-ff1` (`Ff1CodeSet` : `vq-softfec`, réexporté par `vq-ff1`) |
 //!
 //! Critère de la liste : ce qu'un intégrateur d'émission emploie aujourd'hui dans le dépôt
 //! (émetteur de bureau `apps/desktop` : session, diffusion P0, producteur et rendu FF1, chemin
@@ -79,12 +79,13 @@
 //!   un `rayon::ThreadPool` (feature `rayon` envisagée, dérogation DEP-3 du rendu jusqu'à
 //!   MIG-9) ; les états sérialisés de reprise (`save_state`, `restore_state`) sont des octets
 //!   opaques sans version publique.
-//! - Graphe de dépendances : il contient encore les crates mixtes `vq-phy` et `vq-fast`, qui
-//!   portent aussi la réception P0 et FF1 (la façade n'en réexporte que la part format et
-//!   émission). La règle DEP-1 n'est donc pas encore tenue : `tools/check_deps.py` signale ces
-//!   liens, levés quand le modulateur sort dans `vq-p0` (MIG-5) et le rendu dans `vq-ff1`
-//!   (MIG-4) ; le contrôle devient bloquant à MIG-6. Ni `vq-rx`, ni `vq-ffi`, ni `vorqalux-rx`
-//!   n'y figurent.
+//! - Graphe de dépendances : il contient encore la crate mixte `vq-phy`, qui porte aussi la
+//!   réception P0 (la façade n'en réexporte que la part format et émission ; `vq-ff1` en tire
+//!   les motifs ArUco du rendu). La règle DEP-1 n'est donc pas encore tenue :
+//!   `tools/check_deps.py` signale ce lien, levé quand le modulateur sort dans `vq-p0` (MIG-5) ;
+//!   le contrôle devient bloquant à MIG-6. Le format et le rendu FF1 viennent de `vq-ff1`
+//!   depuis MIG-4 : `vq-fast` (réception FF1) n'y figure plus. Ni `vq-rx`, ni `vq-ffi`, ni
+//!   `vorqalux-rx` n'y figurent.
 //!
 //! ## Exemple : premiers paquets P0 d'une émission
 //!
@@ -182,9 +183,9 @@ pub mod ff1 {
     //! Le compteur initial est tiré au hasard par l'émetteur de bureau à chaque démarrage
     //! (ADR 0012 D1) ; la façade le laisse à l'appelant.
 
-    pub use vq_fast::ff1::geometry::{Capacity, DEFAULT_CELL_PX, DEFAULT_MODULE};
-    pub use vq_fast::ff1::render::{RenderTimes, BACKGROUND};
-    pub use vq_fast::ff1::{
+    pub use vq_ff1::geometry::{Capacity, DEFAULT_CELL_PX, DEFAULT_MODULE};
+    pub use vq_ff1::render::{RenderTimes, BACKGROUND};
+    pub use vq_ff1::{
         render_state, Ff1CodeSet, Ff1Format, Ff1Geometry, Ff1GeometryCache, Ff1Header, Ff1Program,
         Ff1Renderer, Ff1Type, FormatError, ProgramError, RenderError, MAX_TYPES,
     };

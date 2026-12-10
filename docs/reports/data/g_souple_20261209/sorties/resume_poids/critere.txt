@@ -1,0 +1,4 @@
+Critère écrit avant les décodages (docstring de p_resume.py).
+Verdict : NON (critère non rempli)
+  échec : GC-E3 c2:2 : 12 états en baisse (22 blocs) contre le seuil 0,95
+  échec : GA-E3 c2:3 : 2 états en baisse (6 blocs) contre le seuil 0,95

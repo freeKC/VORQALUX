@@ -122,7 +122,9 @@ set -uo pipefail
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 depot="$(cd "$ici/.." && pwd)"
 DEV=/data/local/tmp/vqbench
-TARGET_DIR=D:/dev/VORQALUX/.target/ff1-devbench
+# Répertoire cible du banc (VQ_BENCH_TARGET_DIR : autre répertoire, par exemple pour un essai
+# sur une copie du dépôt).
+TARGET_DIR="${VQ_BENCH_TARGET_DIR:-D:/dev/VORQALUX/.target/ff1-devbench}"
 BASE=D:/dev/VORQALUX/work/ff1/banc_v2
 prep=$BASE/prep
 out=""
@@ -192,16 +194,59 @@ EQ_FAST="les-deux,oui:f32,oui:k2"
 
 py() { PYTHONIOENCODING=utf-8 python -I -X utf8 "$@"; }
 
-# Empreinte des sources compilées (16 hex) : sources et manifestes des crates du récepteur et du
-# banc, et Cargo.lock du dépôt (versions des dépendances).
+# Dossiers (relatifs au dépôt) des crates du graphe NORMAL d'un paquet : le paquet et ses
+# dépendances par chemin, de proche en proche ([dependencies], [build-dependencies],
+# [target.*.dependencies]), lues dans les Cargo.toml (tomllib ; ni cargo ni réseau). Une crate
+# ajoutée au graphe (vq-frame à MIG-2, vq-ff1 à MIG-4, vq-p0 à MIG-5…) entre d'elle-même dans
+# l'empreinte. Échec (code non nul, rien sur la sortie) si une dépendance passe par le
+# workspace (`workspace = true`), forme que ce calcul ne suit pas.
+crates_du_paquet() {
+  (cd "$depot" && py - "$1" <<'PY'
+import pathlib
+import sys
+import tomllib
+
+racine = pathlib.Path.cwd().resolve()
+vus, pile = set(), [(racine / sys.argv[1]).resolve()]
+while pile:
+    d = pile.pop()
+    if d in vus:
+        continue
+    vus.add(d)
+    with open(d / "Cargo.toml", "rb") as f:
+        m = tomllib.load(f)
+    tables = [m.get("dependencies", {}), m.get("build-dependencies", {})]
+    tables += [t.get("dependencies", {}) for t in m.get("target", {}).values()]
+    for t in tables:
+        for nom, spec in t.items():
+            if isinstance(spec, dict) and spec.get("workspace"):
+                sys.exit(f"dépendance {nom} de {d.name} héritée du workspace : non suivie")
+            if isinstance(spec, dict) and "path" in spec:
+                pile.append((d / spec["path"]).resolve())
+# Fins de ligne LF même sous Windows (sinon chaque dossier finirait par un retour chariot).
+sys.stdout.reconfigure(newline="\n")
+for d in sorted(vus):
+    print(d.relative_to(racine).as_posix())
+PY
+  ) | tr -d '\r'
+}
+
+# Empreinte des sources compilées (16 hex) : sources (src/**/*.rs) et manifestes de toutes les
+# crates du graphe du banc (crates/fast/devbench), et Cargo.lock du dépôt (versions des
+# dépendances). Graphe illisible : code non nul et rien sur la sortie (préparation refusée ou
+# déclarée périmée).
 sources_fp() {
-  (cd "$depot" && { find crates/fast/src crates/fast/devbench/src crates/softfec/src crates/rx/src \
-       crates/sched/src crates/wire/src crates/content/src crates/fountain/src crates/phy/src \
-       -type f -name '*.rs'
-     ls crates/fast/Cargo.toml crates/fast/devbench/Cargo.toml crates/softfec/Cargo.toml \
-       crates/rx/Cargo.toml crates/sched/Cargo.toml crates/wire/Cargo.toml crates/content/Cargo.toml \
-       crates/fountain/Cargo.toml crates/phy/Cargo.toml Cargo.lock; } \
-     | sort | xargs sha256sum | sha256sum | cut -c1-16)
+  local dirs d liste h
+  dirs=$(crates_du_paquet crates/fast/devbench) && [ -n "$dirs" ] \
+    || { echo "ÉCHEC : graphe des crates du banc illisible (Cargo.toml)" >&2; return 1; }
+  liste=$(cd "$depot" && { for d in $dirs; do
+       find "$d/src" -type f -name '*.rs' || exit 1; echo "$d/Cargo.toml"; done
+     echo Cargo.lock; } | sort) \
+    || { echo "ÉCHEC : sources du banc introuvables" >&2; return 1; }
+  # Rien sur la sortie en cas d'échec (fichier absent) : jamais d'empreinte partielle.
+  h=$(cd "$depot" && printf '%s\n' "$liste" | xargs sha256sum | sha256sum | cut -c1-16) \
+    || { echo "ÉCHEC : empreinte des sources du banc incalculable" >&2; return 1; }
+  echo "$h"
 }
 
 # ---------------------------------------------------------------------------------------------

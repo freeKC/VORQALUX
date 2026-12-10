@@ -220,7 +220,7 @@ plan de qualification (résultats attendus, non acquis) est dans [BENCHMARK.md](
 | 01 Preuve optique | Démontrée, exécutions uniques | Transferts physiques au SHA-256 identique, reprise persistante (P0) ; fichiers FF1 de 24 à 30 Mio décodés hors ligne |
 | 02 Récepteur optique adaptatif | En développement | Premières prises en temps réel sur le téléphone, non répliquées ; comparaison caméra seule contre multicapteur encore à faire ; échec à double distance en cours d'étude |
 | 03 Profil optique universel | Objectif, non atteint | Un téléphone dans six modes successifs, critère de plage large non atteint ; récepteurs hétérogènes simultanés jamais essayés ; 1 Mio/s soutenu en temps réel non atteint ; confort visuel non qualifié |
-| 04 SDK multiplateforme | Migration engagée | Premières étapes faites : empreintes de référence, façades d'émission et de réception, `vq-frame` ; ni API stable, ni ABI C, ni liaisons natives, ni WebAssembly |
+| 04 SDK multiplateforme | Migration engagée | Premières étapes faites : empreintes de référence, façades d'émission et de réception, `vq-frame`, `vq-ff1` ; ni API stable, ni ABI C, ni liaisons natives, ni WebAssembly |
 | 05 Applications grand public | Planifiées | Seulement des versions de développement de l'émetteur Windows et du récepteur Android ; rien de publié |
 | 06 Lunettes et optique avancée | Recherche | Aucun appareil portable essayé |
 | 07 Standard optique ouvert | Vision long terme | Profils expérimentaux, non normatifs ; ni spécification, ni implémentation indépendante |
@@ -293,7 +293,8 @@ Les commandes ci-dessous sont celles consignées dans le dépôt. Cet instantan�
 | `crates/vq-frame` | contrats d'image de caméra, déplacés à l'identique hors de `crates/phy` ; interne |
 | `crates/sim` | canal synthétique écran → caméra |
 | `crates/rx` | récepteur persistant : assemblage, magasin sur disque, décodage, fichier final, collecteur multi-sources |
-| `crates/softfec`, `crates/fast` | blocs LDPC à décision souple ; profil rapide expérimental FF1 / FF1-H |
+| `crates/softfec`, `crates/fast` | blocs LDPC à décision souple ; profil rapide expérimental FF1 / FF1-H (réception) |
+| `crates/vq-ff1` | format FF1 et rendu, déplacés à l'identique hors de `crates/fast` ; interne |
 | `crates/ffi` | pont JNI du récepteur Android |
 | `crates/vorqalux-tx`, `crates/vorqalux-rx` | façades d'émission et de réception : réexports du moteur existant, sans code propre ; expérimentales, API 0.x instable, non publiées comme paquets |
 | `apps/cli` | outil en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) |

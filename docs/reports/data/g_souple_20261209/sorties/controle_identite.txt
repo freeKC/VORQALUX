@@ -1,0 +1,35 @@
+== ff1-run F-r3 SANS variable, binaire de l instrument souple (A) contre la sortie stockée de l étude de pureté (B)
+analyse/conditions.csv : identique à l'octet
+blocks.csv : DIFFÉRENT ; lignes 2 / 2 ; colonnes decode_ms (écart max 941.2999999999993)
+ff1_blocks.csv : DIFFÉRENT ; lignes 2 / 2 ; colonnes total_ms (écart max 1122.3999999999996), decode_ms (écart max 1122.3999999999996)
+frames.csv : DIFFÉRENT ; lignes 933 / 933 ; colonnes front_ms (écart max 87.0)
+gmi.csv : identique à l'octet
+observations.csv : identique à l'octet
+produit_rejeu.csv : identique à l'octet
+reference.csv : identique à l'octet
+state_codes.csv : identique à l'octet
+state_obs.csv : identique à l'octet
+states.csv : identique à l'octet
+suite_blocs.csv : identique à l'octet
+summary.txt : DIFFÉRENT ; lignes [10, 21, 25, 27]
+types_rejeu.csv : identique à l'octet
+verdict.json : DIFFÉRENT ; clés fast_decode.rapport
+zones.csv : identique à l'octet
+zones_etats.csv : identique à l'octet
+-- lignes différentes de summary.txt
+10c10
+< référence : 711 états régénérés en 13.5 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 4046436 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 621 (écarts 0)
+---
+> référence : 711 états régénérés en 12.6 s ; contrôle flux ↔ image 3 / 3 ; pixels de cellule ni noirs ni blancs 0 ; bourrage relu = générateur : 0 écarts sur 4046436 bits ; empreintes SHA-256 comparées 0 (écarts 0) ; compositions comparées au journal 621 (écarts 0)
+21c21
+< fast-decode (<travail>/souple/../purete/runs/ref/F-r3/dec/rapport) : 621 états de etats.csv, 621 en commun, 621 identiques (décodés, non convergents, CRC faux, effacés, en-tête rejeté)
+---
+> fast-decode (<travail>/purete/runs/ref/F-r3/dec/rapport) : 621 états de etats.csv, 621 en commun, 621 identiques (décodés, non convergents, CRC faux, effacés, en-tête rejeté)
+25c25
+< coûts : front du produit 91.5 s (98 ms par image) ; régénération 13.5 s ; évaluation 150.6 s
+---
+> coûts : front du produit 82.0 s (88 ms par image) ; régénération 12.6 s ; évaluation 132.3 s
+27c27
+< durée totale 265.8 s ; fils rayon 3
+---
+> durée totale 237.3 s ; fils rayon 4

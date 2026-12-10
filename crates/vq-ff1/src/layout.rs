@@ -330,6 +330,21 @@ impl CellGrid {
     }
 }
 
+/// Format d'une condition de la trame (connu du récepteur).
+#[derive(Clone, Debug, PartialEq)]
+pub struct CondFormat {
+    /// Binaire dense en luma (seules conditions démodulées par ce front).
+    pub binary: bool,
+    /// Côté de cellule (pixels écran).
+    pub cell_px: u32,
+    /// Pas des pilotes.
+    pub pilot_spacing: u32,
+    /// Codes sRGB des niveaux (binaire : bas, haut).
+    pub level_codes: Vec<u8>,
+    /// Rampe : (code affiché, niveau de la condition s'il y a lieu), dans l'ordre des plages.
+    pub ramp: Vec<(u8, Option<u16>)>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

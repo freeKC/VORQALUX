@@ -1,12 +1,12 @@
 Relevé des empreintes de référence (vorqalux-empreintes-1)
-révision 7de059f930fa6b629d8f4f372c99d83e45234ccd ; arbre modifié : non
-empreinte globale (noms et SHA-256 de toutes les entrées, évolutives comprises) : f7530a4179f5391ddd219e92a8cd769069afe51feca1bfe808f3daa3ba542ac7
-empreinte invariante (entrées invariantes seulement : témoin d'identité) : d9a1cab61314ccd2519136707ee37c623949af2a122efea8b91fed47a24de6b5
+révision 86bad4b12182564e6f3de8be77d12dd3af7860c8 ; arbre modifié : non
+empreinte globale (noms et SHA-256 de toutes les entrées, évolutives comprises) : 5607a0afac1d04508c7cc339b2bd00d9fe2acb9bfe3de4d3f38440da5b860d76
+empreinte invariante (entrées invariantes seulement : témoin d'identité) : fce4495e73db18e84f58447c78b4df136e27d18435046ef5e7b8402696082615
 
-binaire ff1-labreplay.exe : bfc9e2f54c4330d551536067a39a4f67fdb3537b3e07e6d202dc791170cf8046
-binaire vorqalux-tx.exe : c7ad2298b4279797e72b6a98d2697404bd30a0e1f25a92b222b7db90526f1599
-binaire vorqalux.exe : 6cacb7cf2c89e3f9b8bc5aa15d75af9cd8855ee129b29656cf50471141d36a74
-binaire vq_ffi_fast_replay.exe : cf5b710487e928fb08e124ab2b5991fff967979eff0c6e9b445bf8a0d8936e01
+binaire ff1-labreplay.exe : 7b2b5919e8ca51cb741ddd8bd0b838d614eff566138d30754a8690e4821a599c
+binaire vorqalux-tx.exe : 88a4df503653bb90075d3304a07ba7cfda1f5db8050fe5229ed7ed7b407f0c07
+binaire vorqalux.exe : 0becaeab5ee5dae3b3b23e6bc875660592fe2ba6341fceace8ea11009bab6553
+binaire vq_ffi_fast_replay.exe : 4511382bdf00384e5c592cc5c824dff0b01a3cece30f0598cf42134b83536fb2
 
 [SIMULATION] emission/ff1/G-A-t6 : b6138e6dd9c62c192877a8fea0ec8bad7eb00005bc9713a3aabc970f5de28874
     $ <cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
@@ -322,18 +322,18 @@ binaire vq_ffi_fast_replay.exe : cf5b710487e928fb08e124ab2b5991fff967979eff0c6e9
     aeca5f2ad6261d4547b765b0b8291b778c34561313dd32a4d5953d295652b0c6  tools/sim/fixtures/aruco_4x4_50.json (vecteur figé ; aucune)
     f45f870ce0a80da0d062d1f60f9e3c2373959e9318e247f5163a178811c806bf  tools/sim/fixtures/p0_canvas.json (vecteur figé ; aucune)
     ce7ce8b84fe40e6da591ac6f21f630a02b59ea2d12f672c38496f95bf501806f  v3_vectors.py (vecteur figé ; aucune)
-[CALCUL] outils/check_deps/cargo-tree (évolutive) : d05801f592f490b9e002ae236ff338335a51fd0a56cbedd370734aa9711f529a
+[CALCUL] outils/check_deps/cargo-tree (évolutive) : 0e91d25669b372d750010b4e525c775bda6fb3ce896a04b631b8b05610ccc4ce
     $ python -I -B -X utf8 tools/check_deps.py --cargo-tree --cargo-tree-brut <travail>/runs/outils_check_deps_cargo-tree/cargo_tree_normal.txt --format texte --sortie <travail>/runs/outils_check_deps_cargo-tree/check_deps_cargo_tree.txt
     $ python -I -B -X utf8 tools/check_deps.py --cargo-tree-depuis <travail>/runs/outils_check_deps_cargo-tree/cargo_tree_normal.txt --format json --sortie <travail>/runs/outils_check_deps_cargo-tree/check_deps_cargo_tree.json
-    2357c5ceffab43d7ba28175e20389c5ed102f8e3141beefb4d426b077966bd11  cargo_tree_normal.txt (sortie ; aucune)
-    24a7ffffb5feadb6db3a571e4f862f28cc781c5a065813ee2a00c1ea82046d44  check_deps_cargo_tree.txt (sortie ; aucune)
-    f6de588d9a6337ef7031a22fe4ca3227fa0fddc6abbd5f0e49d9dc27a525aa3e  check_deps_cargo_tree.json (sortie ; aucune)
-[CALCUL] outils/check_deps/json (évolutive) : 7d07bd0d581cbd741ee2746da469cb488b6a734b4e0fa7b284f517cc848318f6
+    adef5251237cc82bb33e83c5759e5d00628d309686239c19c316de92b1d8e5d3  cargo_tree_normal.txt (sortie ; aucune)
+    17c0962e91ef10be6b51c29d0f34feb1082533401f7e7b6ca95ebd357803e1cf  check_deps_cargo_tree.txt (sortie ; aucune)
+    b8720d42e75e339372616825d3565478fba0ff3ca078a02eecb4dc266f1eca5c  check_deps_cargo_tree.json (sortie ; aucune)
+[CALCUL] outils/check_deps/json (évolutive) : 72a8ca7f77433ba4ae9e0974cb83e967519170b782fb2e5457698212bb567030
     $ python -I -B -X utf8 tools/check_deps.py --format json --sortie <travail>/runs/outils_check_deps_json/check_deps.json
-    cfac9ea975f0105b83f6c96a92bb0dfb501f62f6a06e12908810fbad36b5479e  check_deps.json (sortie ; aucune)
-[CALCUL] outils/check_deps/texte (évolutive) : df546658c461aaa08471a62da18c49cc05bf8d7e29b2a8e2508a35100abdbb7a
+    6bb29726c56d76ebb5a4a94a11f012b92b571797216b1a75c7fd24f58c9acc9a  check_deps.json (sortie ; aucune)
+[CALCUL] outils/check_deps/texte (évolutive) : 738e39783e17b31b828cf884ddfee8e319a872ee4935770eb0f80e80d9477694
     $ python -I -B -X utf8 tools/check_deps.py --format texte --sortie <travail>/runs/outils_check_deps_texte/check_deps.txt
-    f62a99c40a2ab8497a7445e748e3d145799e6dcb15cd07bb854dbbafa55e371c  check_deps.txt (sortie ; aucune)
+    db1506da132a3cd9a08b6e5f482c5286b62e77059254d5b078ec222244719dc2  check_deps.txt (sortie ; aucune)
 [SIMULATION] reception/ff1/croise-reprise : 7729324ac8617e9d4f76a867927cdf01c409b00a2eeaa963226b23cf80bcb384
     $ <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames ..60
     $ <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames 60.. --resume
@@ -396,10 +396,10 @@ binaire vq_ffi_fast_replay.exe : cf5b710487e928fb08e124ab2b5991fff967979eff0c6e9
     90d94cea85432e8b4edccb97cfef18cb5753fdc3cf17ef9bf7a32950ecde5f2d  dec/reprise.json (sortie ; JSON relu et réécrit trié)
     b30e007b49c4194debdbcdc8ee8f784d9bd1e88f735fe80d1a4eb812cceca9b7  decode.json (sortie ; JSON relu et réécrit trié ; chemins de la machine remplacés par des marqueurs)
     champs retirés : bandeaux_ms, desentrelacement_ms, echantillonnage_ms, egalisation_ms, etalonnage_ms, front_ms, ingestion_ms, ldpc_ms, lecture_ms, marqueurs_ms, peak_rss_bytes, push_ms, recalage_ms, regles_ms, timing
-[SIMULATION] reception/ff1/ffi-fast-replay-croise : 1a8363d5ce220ac523bba23a81146be16f531eacf22f86e7709a97de205feca6
+[SIMULATION] reception/ff1/ffi-fast-replay-croise : 9e680686ceb0dadbe59b36660fbc57477cce928a36b95b6aa575069917475ad6
     $ <cible>/release/examples/vq_ffi_fast_replay --capture <travail>/runs/reception_ff1_croise-synthetique/croise/cap --store magasin --config '{"accept":"first","fingerprint":true,"input_queue":4096,"degrade":false}' --free --out bilan.json
-    e12296dca9fc1edec0238305a1888d38de1e96b92fdb4348127f09634f9a742c  bilan_stable.json (chemins FFI_STABLES de bilan.json) (sortie ; JSON relu et réécrit trié)
-    5878fcd472f9de4a8acf5e4ed87f7cbb0d22edf84e165b95302b85cbc3faed82  bilan.json (sortie ; structure seule : chemins des clés triés, valeurs retirées)
+    7c834c5b61a66a2a67f477632c7cfe5f8dcbd5edda951419f4653d77631a6dc4  bilan_stable.json (chemins FFI_STABLES de bilan.json) (sortie ; JSON relu et réécrit trié)
+    ca5524ae72854c02cbd225114723993da28ef3485e7adbb4ff87195de7d0cbfb  bilan.json (sortie ; structure seule : chemins des clés triés, valeurs retirées)
     champs retirés : (valeurs), wall_s
 [SIMULATION] reception/ff1/logique : 1974e31034eaa5539bd927f079c4a743ee1e8640d94e752bca44640d49576e72
     $ <cible>/release/vorqalux fast-logical --work w --size 1Mio --gen-seed 1 --code 1 --width 1280 --height 800 --module 8 --block-loss 0.05 --state-loss 0.02 --seed 1 --csv etats.csv --json

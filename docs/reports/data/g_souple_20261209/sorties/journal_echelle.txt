@@ -1,0 +1,14 @@
+DEBUT 2026-12-09T20:25:49+01:00
+fast-decode sans GC-E3 code 0 263.19_s_88888_Kio
+fast-decode 1.01 GC-E3 code 0 264.29_s_88572_Kio
+fast-decode 0.99 GC-E3 code 0 265.41_s_88572_Kio
+fast-decode 0.995 GC-E3 code 0 266.75_s_87568_Kio
+fast-decode 1.005 GC-E3 code 0 230.60_s_88716_Kio
+fast-decode 0.99 GA-E3 code 0 321.34_s_87696_Kio
+fast-decode 1.01 GA-E3 code 0 320.78_s_87444_Kio
+fast-decode 0.995 GA-E3 code 0 321.36_s_87332_Kio
+fast-decode 0.99 GC-E2 code 0 38.34_s_83288_Kio
+fast-decode 1.01 GC-E2 code 0 37.84_s_83116_Kio
+fast-decode 1.005 GA-E3 code 0 227.64_s_86448_Kio
+DECODAGES_FINIS 2026-12-09T20:37:51+01:00
+FIN resume code 0 2026-12-09T20:37:51+01:00

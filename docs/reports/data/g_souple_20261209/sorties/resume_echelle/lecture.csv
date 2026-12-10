@@ -1,0 +1,13 @@
+prise,type,seuil,etats_en_baisse,blocs_perdus_localement,bruit_1pc_etats,bruit_1pc_blocs,R_etats,R_blocs,classe
+GC-E3,c2:2,0.90,13,34,49,67,0.27,0.51,dans le bruit
+GC-E3,c2:2,0.70,4,8,49,67,0.08,0.12,dans le bruit
+GC-E3,c2:3,0.90,0,0,3,4,0.0,0.0,dans le bruit
+GC-E3,c2:3,0.70,0,0,3,4,0.0,0.0,dans le bruit
+GC-E3,c4:3,0.90,0,0,0,0,0.0,0.0,dans le bruit
+GC-E3,c4:3,0.70,0,0,0,0,0.0,0.0,dans le bruit
+GC-E3,c8:0,0.90,0,0,0,0,0.0,0.0,dans le bruit
+GC-E3,c8:0,0.70,0,0,0,0,0.0,0.0,dans le bruit
+GA-E3,c2:0,0.90,0,0,0,0,0.0,0.0,dans le bruit
+GA-E3,c2:0,0.70,0,0,0,0,0.0,0.0,dans le bruit
+GA-E3,c2:3,0.90,7,16,17,24,0.41,0.67,dans le bruit
+GA-E3,c2:3,0.70,1,4,17,24,0.06,0.17,dans le bruit

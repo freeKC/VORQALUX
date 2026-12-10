@@ -1,0 +1,4 @@
+GC-E3 sans variable codes.csv e45ea2ce30f1204e référence e45ea2ce30f1204e IDENTIQUE
+GC-E3 sans variable types.csv 44086af8b9d9c825 référence 44086af8b9d9c825 IDENTIQUE
+GC-E3 sans variable progression.csv 4e6e3ecc8e61becf référence 4e6e3ecc8e61becf IDENTIQUE
+GC-E3 sans variable : decodes état par état identiques (1161 états)

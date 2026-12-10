@@ -479,8 +479,8 @@ pub fn render_state(header: &Ff1Header, payloads: &[&[u8]]) -> Result<Vec<u8>, R
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ff1::geometry::{Ff1CodeSet, Ff1Format};
-    use crate::ff1::{mixed_flags, Ff1Program};
+    use crate::geometry::{Ff1CodeSet, Ff1Format};
+    use crate::{mixed_flags, Ff1Program};
 
     const TAG: [u8; 8] = *b"A5-MIXTE";
 
@@ -513,7 +513,7 @@ mod tests {
     /// Géométries des types d'un programme sur 1280 × 800, M = 8, π partagée par cellule.
     fn geos(text: &str) -> (Ff1Program, Vec<Arc<Ff1Geometry>>) {
         let p = Ff1Program::parse(text, Ff1CodeSet::Decided).unwrap();
-        let mut cache = crate::ff1::Ff1GeometryCache::new(Ff1CodeSet::Decided, p.len());
+        let mut cache = crate::Ff1GeometryCache::new(Ff1CodeSet::Decided, p.len());
         let g = p
             .formats(1280, 800, 8)
             .into_iter()

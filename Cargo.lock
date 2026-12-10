@@ -2265,7 +2265,7 @@ version = "0.1.0"
 dependencies = [
  "tempfile",
  "vq-content",
- "vq-fast",
+ "vq-ff1",
  "vq-phy",
  "vq-sched",
  "vq-wire",
@@ -2283,6 +2283,17 @@ dependencies = [
 
 [[package]]
 name = "vq-fast"
+version = "0.1.0"
+dependencies = [
+ "rayon",
+ "vq-ff1",
+ "vq-phy",
+ "vq-softfec",
+ "vq-wire",
+]
+
+[[package]]
+name = "vq-ff1"
 version = "0.1.0"
 dependencies = [
  "rayon",
@@ -2366,7 +2377,7 @@ dependencies = [
  "sha2",
  "thiserror 2.0.21",
  "vq-content",
- "vq-fast",
+ "vq-ff1",
  "vq-fountain",
  "vq-phy",
  "vq-wire",

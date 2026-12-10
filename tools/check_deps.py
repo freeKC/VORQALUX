@@ -124,9 +124,9 @@ INTERDITS_DOSSIERS = {"DEP-1": set(), "DEP-2": {"apps/desktop"}}
 # Liens présents sous une racine de réception et admis par DEP-2 (signalés pour mémoire).
 # Clé : (dossier de la racine, nom de la cible) ; repli par nom de cible pour une autre racine.
 # Les fichiers et lignes cités ont été relus dans le code à la révision du rapport.
-FORMAT_ADMIS = ("vq-fast contient aussi le rendu FF1 (crates/fast/src/ff1/render.rs), futur "
-                "vq-ff1, crate de format admise ; vq-phy contient aussi le modulateur P0, futur "
-                "vq-p0, crate de format admise")
+FORMAT_ADMIS = ("vq-fast réexporte le format et le rendu FF1 de vq-ff1 (crate de format admise, "
+                "sortie à MIG-4) ; vq-phy contient aussi le modulateur P0, futur vq-p0, crate de "
+                "format admise")
 ADMIS_DEP2 = {
     ("crates/rx", "vq-fast"): "admis par DEP-2 : sortie du décodeur FF1 StateDecoded importée par "
         "crates/rx/src/ff1.rs l. 21 (définie dans crates/fast/src/ff1/decode.rs l. 128) ; le lien "
@@ -145,15 +145,17 @@ ADMIS_DEP2 = {
 # Arêtes coupées par une étape du plan, par règle (clé : dossier source, dossier cible).
 LEVEES_ARETES = {
     "DEP-1": {
-        ("crates/sched", "crates/fast"): ("MIG-4", "vq-sched dépend de vq-ff1 au lieu de vq-fast"),
+        # Les arêtes vers vq-fast (vq-sched et la façade vorqalux-tx) ont été coupées à MIG-4 :
+        # ils dépendent de vq-ff1 (format et rendu FF1).
         ("crates/sched", "crates/phy"): ("MIG-5", "vq-sched dépend de vq-p0 au lieu de vq-phy"),
-        # Façade d'émission (MIG-1b) : elle ne réexporte de vq-fast que le format et le rendu FF1
-        # (futur vq-ff1), de vq-phy que le modulateur P0 et le profil (futur vq-p0) ; aucun
-        # élément de réception (crates/vorqalux-tx/src/lib.rs).
-        ("crates/vorqalux-tx", "crates/fast"): ("MIG-4", "la façade vorqalux-tx dépend de vq-ff1 "
-                                                "au lieu de vq-fast (format et rendu FF1)"),
+        # Façade d'émission (MIG-1b) : elle ne réexporte de vq-phy que le modulateur P0 et le
+        # profil (futur vq-p0) ; aucun élément de réception (crates/vorqalux-tx/src/lib.rs).
         ("crates/vorqalux-tx", "crates/phy"): ("MIG-5", "la façade vorqalux-tx dépend de vq-p0 "
                                                "au lieu de vq-phy (modulateur P0, profil)"),
+        # Rendu FF1 (MIG-4) : il lit les motifs ArUco de vq_phy::aruco (crates/vq-ff1/src/render.rs
+        # l. 181), qui iront dans vq-p0.
+        ("crates/vq-ff1", "crates/phy"): ("MIG-5", "vq-ff1 dépend de vq-p0 au lieu de vq-phy "
+                                          "(motifs ArUco du rendu FF1)"),
     },
 }
 
@@ -202,9 +204,13 @@ CLASSES_MODULES = {
 DEROGATIONS_DEP3 = (
     {"fichier": "crates/content/src/prepare.rs", "categories": ("fils",), "jusqua": "MIG-9",
      "motif": "vq-content::prepare (thread::scope), dérogation datée jusqu'à MIG-9"},
-    {"fichier": "crates/fast/src/ff1/render.rs", "categories": ("horloge", "rayon"),
+    {"fichier": "crates/vq-ff1/src/render.rs", "categories": ("horloge", "rayon"),
      "jusqua": "MIG-9",
-     "motif": "rendu FF1, futur vq-ff1 (Instant::now, rayon), dérogation datée jusqu'à MIG-9"},
+     "motif": "rendu FF1 de vq-ff1 (Instant::now, rayon), dérogation datée jusqu'à MIG-9"},
+    # Dépendance (catégorie « dépendance <nom> ») : vq-ff1 tire rayon pour son seul rendu.
+    {"fichier": "crates/vq-ff1/Cargo.toml", "categories": ("dépendance rayon",),
+     "jusqua": "MIG-9",
+     "motif": "rayon du rendu FF1 de vq-ff1, dérogation datée jusqu'à MIG-9 (feature rayon)"},
 )
 FEATURES_DEP3 = ("fs", "threads", "timing", "rayon")
 MOTIFS_DEP3 = {
@@ -805,16 +811,21 @@ def evaluer_dep3(ws):
                 lignes = (racine / d / "Cargo.toml").read_text(encoding="utf-8").splitlines()
                 ligne = next((k for k, x in enumerate(lignes, 1)
                               if re.match(rf"\s*{re.escape(a['nom'])}\s*=", x)), 0)
+                categorie = "dépendance " + a["nom"]
+                der = next((x for x in DEROGATIONS_DEP3
+                            if x["fichier"] == f"{d}/Cargo.toml"
+                            and categorie in x["categories"]), None)
                 constats.append({
                     "regle": "DEP-3", "racine": nom, "racine_dossier": d,
-                    "categorie": "dépendance " + a["nom"], "statut": "violation", "nombre": 1,
-                    "correspondances": 1,
+                    "categorie": categorie, "statut": "dérogation" if der else "violation",
+                    "nombre": 1, "correspondances": 1,
                     "occurrences": [{"fichier": f"{d}/Cargo.toml", "ligne": ligne,
                                      "correspondances": 1,
                                      "texte": a["nom"] + (f" (cfg {a['cfg']})" if a["cfg"]
                                                           else "")}],
                     "levee_complete": "(MIG-9)",
-                    "note": "dépendance normale non optionnelle ; feature rayon à MIG-9"})
+                    "note": der["motif"] if der else
+                    "dépendance normale non optionnelle ; feature rayon à MIG-9"})
     constats.sort(key=lambda c: (c["racine_dossier"], c["categorie"], c["statut"]))
     empreintes.sort()
     return {"paquets": [paquets[d]["nom"] for d in cibles],

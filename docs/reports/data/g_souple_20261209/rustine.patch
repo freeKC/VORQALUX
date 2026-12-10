@@ -1,0 +1,433 @@
+diff -ru src_depart/crates/fast/labreplay/src/ff1run.rs src_diag/crates/fast/labreplay/src/ff1run.rs
+--- src_depart/crates/fast/labreplay/src/ff1run.rs	2026-12-09 10:23:26.000000000 +0100
++++ src_diag/crates/fast/labreplay/src/ff1run.rs	2026-12-09 18:22:49.000000000 +0100
+@@ -1039,6 +1039,21 @@
+                     }),
+                 );
+             }
++            if diag_souple::enabled() {
++                let rref: &Reference = reference;
++                diag_souple::observation(
++                    o,
++                    c,
++                    r.epoch,
++                    &tlabel,
++                    &truth,
++                    rref.geo_of(kind).grid,
++                    [c.wrapping_sub(1), c.wrapping_add(1)].map(|v| {
++                        rref.get(v)
++                            .map(|t| (t, rref.geo_of(t.kind).grid, rref.kind_label(t.kind)))
++                    }),
++                );
++            }
+             let (pn, pe) = pilot_errors(&o.pilot_soft, &o.pilot_level, None);
+             let clean = o.row_clean.iter().filter(|&&x| x).count();
+             for (a, &x) in union.iter_mut().zip(&o.row_clean) {
+@@ -1272,6 +1287,7 @@
+             .collect();
+         // `--neighbor-eq` : un état que l'étalonnage figé écarte (mauvaise identité) sort aussi
+         // de la fenêtre de l'égaliseur, comme dans `Ff1StateDecoder::prepare_in`.
++        let eq_disc_before = self.eq_discarded;
+         if let Some(eq) = cell.eq.as_mut() {
+             let (pilots, agreeing) = outs[dti].refs;
+             if (agreeing as f64) < MIN_REFERENCE_AGREEMENT * pilots as f64 && eq.discard_last() {
+@@ -1279,6 +1295,49 @@
+             }
+         }
+         let cell = &self.cells[ci];
++        if diag_souple::enabled() {
++            let cs = &cell.codes[cell.tracks[dti].code];
++            let (pil, agr) = outs[dti].refs;
++            let iters: u64 = outs[dti].chain.iter().map(|x| u64::from(x.1)).sum();
++            let itmax = outs[dti].chain.iter().map(|x| x.1).max().unwrap_or(0);
++            let reel_ok = outs[dti].chain.iter().filter(|x| matches!(x.0, ChainOut::Ok)).count();
++            let line = diag_souple::StateLine {
++                ordre: self.states_seen,
++                head: format!(
++                    "{},{},{},{},{},{},{},{:.6},{pil},{agr}",
++                    group.iter().map(|o| o.frame).collect::<BTreeSet<_>>().len(),
++                    group.len(),
++                    u8::from(incoherent),
++                    raw.obs,
++                    raw.err,
++                    obs,
++                    err,
++                    outs[dti].gmi_state
++                ),
++                tail: format!("{},{},{reel_ok},{iters},{itmax}", cs.blocks, r.decoded),
++                cell: ci,
++                eq_len: cell.eq.as_ref().map(NeighborEqualizer::window_len),
++                eq_discarded: self.eq_discarded > eq_disc_before,
++                cal_len: cell.shared.as_ref().map(PilotCalibrator::window_len),
++                cal_discarded: (agr as f64) < MIN_REFERENCE_AGREEMENT * pil as f64,
++            };
++            let rref: &Reference = reference;
++            diag_souple::state(
++                line,
++                c,
++                r.epoch,
++                &tlabel,
++                &truth,
++                rref.geo_of(kind).grid,
++                [c.wrapping_sub(1), c.wrapping_add(1)].map(|v| {
++                    rref.get(v).map(|t| (t, rref.geo_of(t.kind).grid, rref.kind_label(t.kind)))
++                }),
++                st_ch,
++                shared.as_ref().map(|x| x.0.as_slice()),
++                &cell.perm[..cs.blocks * cs.n],
++                &group,
++            );
++        }
+         let (cond, label) = (self.cond, self.label.clone());
+         let frames: Vec<u64> = group.iter().map(|o| o.frame).collect();
+         if !incoherent {
+@@ -2025,6 +2084,7 @@
+         }
+     }
+     diag_rangees::flush();
++    diag_souple::flush();
+     let regen_s = reference.regen_ms / 1e3;
+     for (idx, row) in &frows {
+         let obs = diag
+@@ -2852,7 +2912,7 @@
+     /// `[-2; 4]` : une sonde hors de la grille de `b` ou sur un pilote, non comparable). Le bit du
+     /// voisin est le bit majoritaire de ces cellules (égalité : non comparable). Mise en cache par
+     /// couple de grilles.
+-    fn mapping(a: &CellGrid, b: &CellGrid) -> Arc<Vec<[i32; 4]>> {
++    pub(super) fn mapping(a: &CellGrid, b: &CellGrid) -> Arc<Vec<[i32; 4]>> {
+         static C: OnceLock<Mutex<HashMap<Key, Arc<Vec<[i32; 4]>>>>> = OnceLock::new();
+         let c = C.get_or_init(|| Mutex::new(HashMap::new()));
+         let k = key(a, b);
+@@ -2986,3 +3046,332 @@
+         }
+     }
+ }
++
++/// DIAGNOSTIC (préalable de REC-G-22, hors gel) : contamination des valeurs SOUPLES. Activé par
++/// `VQ_DIAG_SOUPLE` (dossier) ; sans la variable, rien n'est calculé ni écrit. Trois vidages :
++/// - `souple_obs.csv` : par rangée admise de chaque observation (image x état c), valeurs souples
++///   du front (égalisées par le front, avant combinaison) : effectifs et sommes par bit de c, somme
++///   des carrés, et pour chaque voisin c - 1, c + 1 (lu comme dans `diag_rangees`) les effectifs et
++///   sommes des valeurs par couple (bit de c, bit du voisin), plus les compteurs durs de REC-G-21 ;
++/// - `souple_etat_rangees.csv` : par rangée de la grille de chaque état, LLR remis au décodeur
++///   (étalonnage figé commun du code affiché, session mêlée) : |LLR|, signes faux contre c, LLR nuls,
++///   mêmes groupes par voisin (valeur y = -LLR / LLR_SCALE, croissante vers le bit 1), et les
++///   observations qui ont contribué à la rangée (nombre, pureté minimale, nombre sous 0,95) ;
++/// - `souple_etats.csv` : par état, dans l'ordre de décodage : erreur dure brute (combinée) et
++///   égalisée, GMI, références de l'étalonnage, LLR des cellules codées, blocs, itérations, et
++///   fenêtres RÉELLES de l'égaliseur et de l'étalonnage (compteurs des états qui y restent).
++mod diag_souple {
++    use std::collections::{HashMap, VecDeque};
++    use std::io::{BufWriter, Write as _};
++    use std::sync::{Arc, Mutex, OnceLock};
++
++    use vq_fast::front::StateObservation;
++    use vq_fast::{AssembledState, CellGrid};
++    use vq_softfec::LLR_SCALE;
++
++    use crate::ff1ref::RefState;
++
++    type W = BufWriter<std::fs::File>;
++
++    struct Out {
++        obs: W,
++        rows: W,
++        states: W,
++        /// Par cellule (indice du rejeu) : fenêtres de l'égaliseur et de l'étalonnage.
++        win: HashMap<usize, (VecDeque<u32>, VecDeque<u32>)>,
++    }
++
++    fn dir() -> Option<&'static str> {
++        static V: OnceLock<Option<String>> = OnceLock::new();
++        V.get_or_init(|| std::env::var("VQ_DIAG_SOUPLE").ok()).as_deref()
++    }
++
++    pub fn enabled() -> bool {
++        dir().is_some()
++    }
++
++    fn groups_header(k: &str) -> String {
++        let mut h = format!("type_{k},n_{k},d_{k},vers_{k},err_egales_{k}");
++        for g in ["00", "01", "10", "11"] {
++            h.push_str(&format!(",n{g}_{k},s{g}_{k}"));
++        }
++        h
++    }
++
++    fn out() -> &'static Mutex<Option<Out>> {
++        static F: OnceLock<Mutex<Option<Out>>> = OnceLock::new();
++        F.get_or_init(|| {
++            let o = dir().map(|d| {
++                std::fs::create_dir_all(d).expect("VQ_DIAG_SOUPLE");
++                let open = |n: &str| BufWriter::new(std::fs::File::create(format!("{d}/{n}")).expect("VQ_DIAG_SOUPLE"));
++                let mut obs = open("souple_obs.csv");
++                writeln!(obs, "image,compteur,epoque,type,rangee,purete,cellules,erreurs,n1,s0,s1,ss,{},{}",
++                    groups_header("p"), groups_header("s")).ok();
++                let mut rows = open("souple_etat_rangees.csv");
++                writeln!(rows, "ordre,compteur,epoque,type,rangee,cellules,contributions,purete_min,nouvelles,\
++                    llr_abs,llr_faux,llr_nuls,{},{}", groups_header("p"), groups_header("s")).ok();
++                let mut states = open("souple_etats.csv");
++                writeln!(states, "ordre,compteur,epoque,type,images,observations,incoherent,cellules_brutes,\
++                    erreurs_brutes,cellules_egalisees,erreurs_egalisees,gmi_affiche,refs_pilotes,refs_accord,\
++                    codees_vues,llr_abs_codees,llr_faux_codees,llr_nuls_codees,blocs,produit_decodes,reel_ok,\
++                    iterations,iterations_max,fenetre_egaliseur,fenetre_etalonnage").ok();
++                Out { obs, rows, states, win: HashMap::new() }
++            });
++            Mutex::new(o)
++        })
++    }
++
++    pub fn flush() {
++        if let Some(o) = out().lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
++            o.obs.flush().ok();
++            o.rows.flush().ok();
++            o.states.flush().ok();
++        }
++    }
++
++    type Nb<'a> = Option<(&'a RefState, Arc<Vec<[i32; 4]>>, &'a str)>;
++
++    fn maps<'a>(g: &CellGrid, neighbours: &'a [Option<(&'a RefState, CellGrid, String)>; 2]) -> Vec<Nb<'a>> {
++        neighbours
++            .iter()
++            .map(|n| {
++                n.as_ref().map(|(t, gv, l)| {
++                    let m = if *gv == *g { Arc::new(Vec::new()) } else { super::diag_rangees::mapping(g, gv) };
++                    (*t, m, l.as_str())
++                })
++            })
++            .collect()
++    }
++
++    /// Bit du voisin pour la cellule de données `i` (`None` : non comparable), comme `diag_rangees`.
++    fn vbit(t: &RefState, map: &[[i32; 4]], i: usize) -> Option<u8> {
++        let nbits = t.bits.len() * 64;
++        if map.is_empty() {
++            return (i < nbits).then(|| t.bit(i));
++        }
++        let e = map[i];
++        if e[0] < 0 || e.iter().any(|&j| j >= 0 && j as usize >= nbits) {
++            return None;
++        }
++        let (mut ones, mut cnt) = (0u32, 0u32);
++        for &j in e.iter().filter(|&&j| j >= 0) {
++            cnt += 1;
++            ones += u32::from(t.bit(j as usize));
++        }
++        (2 * ones != cnt).then(|| u8::from(2 * ones > cnt))
++    }
++
++    /// Accumulateurs par voisin : [n, d, vers, err_egales] et (n, somme) par couple (c, v).
++    #[derive(Default, Clone, Copy)]
++    struct Acc {
++        hard: [u64; 4],
++        g: [(u64, f64); 4],
++    }
++
++    fn acc_add(a: &mut Acc, tc: u8, tv: u8, y: f64, dec: u8) {
++        a.hard[0] += 1;
++        if tv != tc {
++            a.hard[1] += 1;
++            a.hard[2] += u64::from(dec == tv);
++        } else {
++            a.hard[3] += u64::from(dec != tc);
++        }
++        let k = usize::from(tc) * 2 + usize::from(tv);
++        a.g[k].0 += 1;
++        a.g[k].1 += y;
++    }
++
++    fn acc_fmt(s: &mut String, label: &str, a: &Acc) {
++        use std::fmt::Write as _;
++        write!(s, ",{label},{},{},{},{}", a.hard[0], a.hard[1], a.hard[2], a.hard[3]).ok();
++        for (n, sum) in a.g {
++            write!(s, ",{n},{sum:.4}").ok();
++        }
++    }
++
++    /// Rangées admises d'une observation : valeurs souples du front.
++    pub fn observation(
++        o: &StateObservation,
++        c: u32,
++        epoch: u32,
++        label: &str,
++        truth: &RefState,
++        grid: CellGrid,
++        neighbours: [Option<(&RefState, CellGrid, String)>; 2],
++    ) {
++        use std::fmt::Write as _;
++        let g = o.grid;
++        if g != grid || o.soft.len() != g.data_cells() || truth.bits.len() * 64 < g.data_cells() {
++            return;
++        }
++        let mp = maps(&g, &neighbours);
++        let mut s = String::new();
++        for cy in 0..g.rows {
++            if !o.row_clean.get(cy as usize).copied().unwrap_or(false) {
++                continue;
++            }
++            let start = g.data_row_start(cy);
++            let (mut n, mut e, mut n1, mut s0, mut s1, mut ss) = (0u64, 0u64, 0u64, 0f64, 0f64, 0f64);
++            let mut acc = [Acc::default(); 2];
++            for i in start..start + g.data_row_len(cy) {
++                let y = o.soft[i];
++                if !y.is_finite() {
++                    continue;
++                }
++                let y = f64::from(y);
++                let dec = u8::from(y >= 0.5);
++                let tc = truth.bit(i);
++                n += 1;
++                e += u64::from(dec != tc);
++                ss += y * y;
++                if tc == 1 {
++                    n1 += 1;
++                    s1 += y;
++                } else {
++                    s0 += y;
++                }
++                for (k, m) in mp.iter().enumerate() {
++                    let Some((t, map, _)) = m else { continue };
++                    if let Some(tv) = vbit(t, map, i) {
++                        acc_add(&mut acc[k], tc, tv, y, dec);
++                    }
++                }
++            }
++            let pur = o.row_purity.get(cy as usize).copied().unwrap_or(f32::NAN);
++            write!(s, "{},{c},{epoch},{label},{cy},{pur:.4},{n},{e},{n1},{s0:.4},{s1:.4},{ss:.4}", o.frame).ok();
++            for (k, m) in mp.iter().enumerate() {
++                acc_fmt(&mut s, m.as_ref().map_or("-", |x| x.2), &acc[k]);
++            }
++            s.push('\n');
++        }
++        if let Some(w) = out().lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
++            w.obs.write_all(s.as_bytes()).ok();
++        }
++    }
++
++    /// Résumé d'état déjà mis en forme par l'appelant (colonnes « images » à « iterations_max »).
++    pub struct StateLine {
++        pub ordre: u64,
++        /// Colonnes « images » à « refs_accord ».
++        pub head: String,
++        /// Colonnes « blocs » à « iterations_max ».
++        pub tail: String,
++        pub cell: usize,
++        pub eq_len: Option<usize>,
++        pub eq_discarded: bool,
++        pub cal_len: Option<usize>,
++        pub cal_discarded: bool,
++    }
++
++    /// État : LLR par rangée de sa grille, résumé, fenêtres réelles.
++    #[allow(clippy::too_many_arguments)]
++    pub fn state(
++        line: StateLine,
++        c: u32,
++        epoch: u32,
++        label: &str,
++        truth: &RefState,
++        grid: CellGrid,
++        neighbours: [Option<(&RefState, CellGrid, String)>; 2],
++        st: &AssembledState,
++        llr: Option<&[i8]>,
++        coded: &[u32],
++        group: &[StateObservation],
++    ) {
++        use std::fmt::Write as _;
++        let mut guard = out().lock().unwrap_or_else(|e| e.into_inner());
++        let Some(w) = guard.as_mut() else { return };
++        // Fenêtres réelles : l'état courant entre, sort s'il est écarté, puis on garde les
++        // `len` derniers (longueur lue sur l'égaliseur et l'étalonnage après l'état).
++        let wins = w.win.entry(line.cell).or_default();
++        let upd = |q: &mut VecDeque<u32>, len: Option<usize>, disc: bool| {
++            let Some(len) = len else {
++                q.clear();
++                return;
++            };
++            q.push_back(c);
++            if disc {
++                q.pop_back();
++            }
++            while q.len() > len {
++                q.pop_front();
++            }
++        };
++        upd(&mut wins.0, line.eq_len, line.eq_discarded);
++        upd(&mut wins.1, line.cal_len, line.cal_discarded);
++        let fmt_q = |q: &VecDeque<u32>| q.iter().map(u32::to_string).collect::<Vec<_>>().join(";");
++        let (weq, wcal) = (fmt_q(&wins.0), fmt_q(&wins.1));
++        // LLR des cellules codées.
++        let (mut cn, mut cabs, mut cbad, mut czero) = (0u64, 0f64, 0u64, 0u64);
++        if let Some(l) = llr {
++            for &ci in coded {
++                let i = ci as usize;
++                if i >= l.len() || st.nobs.get(i).copied().unwrap_or(0) == 0 {
++                    continue;
++                }
++                let v = i32::from(l[i]);
++                cn += 1;
++                cabs += f64::from(v.unsigned_abs()) / f64::from(LLR_SCALE);
++                let sgn = if truth.bit(i) == 1 { -v } else { v };
++                cbad += u64::from(sgn < 0);
++                czero += u64::from(v == 0);
++            }
++        }
++        writeln!(w.states, "{},{c},{epoch},{label},{},{cn},{:.4},{cbad},{czero},{},{weq},{wcal}", line.ordre, line.head,
++            if cn > 0 { cabs / cn as f64 } else { f64::NAN }, line.tail).ok();
++        // Rangées de la grille de l'état.
++        let g = grid;
++        if st.soft.len() != g.data_cells() || truth.bits.len() * 64 < g.data_cells() {
++            return;
++        }
++        let mp = maps(&g, &neighbours);
++        let mut s = String::new();
++        for cy in 0..g.rows {
++            let mut contrib = 0u32;
++            let mut nouv = 0u32;
++            let mut pmin = f32::INFINITY;
++            for o in group {
++                if o.grid == g && o.row_clean.get(cy as usize).copied().unwrap_or(false) {
++                    contrib += 1;
++                    let p = o.row_purity.get(cy as usize).copied().unwrap_or(f32::NAN);
++                    pmin = pmin.min(p);
++                    nouv += u32::from(p < 0.95);
++                }
++            }
++            let start = g.data_row_start(cy);
++            let (mut n, mut labs, mut lbad, mut lzero) = (0u64, 0f64, 0u64, 0u64);
++            let mut acc = [Acc::default(); 2];
++            for i in start..start + g.data_row_len(cy) {
++                if st.nobs[i] == 0 {
++                    continue;
++                }
++                let Some(l) = llr else { break };
++                let v = i32::from(l[i]);
++                let y = -f64::from(v) / f64::from(LLR_SCALE);
++                let tc = truth.bit(i);
++                let dec = u8::from(v < 0);
++                n += 1;
++                labs += y.abs();
++                let sgn = if tc == 1 { -v } else { v };
++                lbad += u64::from(sgn < 0);
++                lzero += u64::from(v == 0);
++                for (k, m) in mp.iter().enumerate() {
++                    let Some((t, map, _)) = m else { continue };
++                    if let Some(tv) = vbit(t, map, i) {
++                        acc_add(&mut acc[k], tc, tv, y, dec);
++                    }
++                }
++            }
++            if n == 0 && contrib == 0 {
++                continue;
++            }
++            let pm = if pmin.is_finite() { format!("{pmin:.4}") } else { String::new() };
++            write!(s, "{},{c},{epoch},{label},{cy},{n},{contrib},{pm},{nouv},{labs:.3},{lbad},{lzero}", line.ordre).ok();
++            for (k, m) in mp.iter().enumerate() {
++                acc_fmt(&mut s, m.as_ref().map_or("-", |x| x.2), &acc[k]);
++            }
++            s.push('\n');
++        }
++        w.rows.write_all(s.as_bytes()).ok();
++    }
++}

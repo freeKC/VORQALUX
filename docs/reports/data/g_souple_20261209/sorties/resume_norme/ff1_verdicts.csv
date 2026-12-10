@@ -1,0 +1,5 @@
+prise,code,fast_decode_identiques,compares,charges_fausses,blocs_reel_desaccord,blocs_coset_desaccord,etats_incoherents
+GC-E3,4,1161,1161,0,0,10,0
+GC-E5,0,1162,1162,0,0,0,0
+GA-E3,4,1081,1081,0,0,2,0
+GC-E5p,0,1161,1161,0,0,0,0

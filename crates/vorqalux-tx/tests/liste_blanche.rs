@@ -65,19 +65,19 @@ meme_type! {
     vorqalux_tx::ff1::TypeShape => vq_sched::TypeShape,
     vorqalux_tx::ff1::CriterionEPrediction => vq_sched::CriterionEPrediction,
     vorqalux_tx::ff1::CriterionERatio => vq_sched::CriterionERatio,
-    vorqalux_tx::ff1::Ff1Renderer => vq_fast::ff1::Ff1Renderer,
-    vorqalux_tx::ff1::RenderError => vq_fast::ff1::RenderError,
-    vorqalux_tx::ff1::RenderTimes => vq_fast::ff1::render::RenderTimes,
-    vorqalux_tx::ff1::Ff1Format => vq_fast::ff1::Ff1Format,
-    vorqalux_tx::ff1::Ff1CodeSet => vq_fast::ff1::Ff1CodeSet,
-    vorqalux_tx::ff1::FormatError => vq_fast::ff1::FormatError,
-    vorqalux_tx::ff1::Capacity => vq_fast::ff1::geometry::Capacity,
-    vorqalux_tx::ff1::Ff1Geometry => vq_fast::ff1::Ff1Geometry,
-    vorqalux_tx::ff1::Ff1GeometryCache => vq_fast::ff1::Ff1GeometryCache,
-    vorqalux_tx::ff1::Ff1Program => vq_fast::ff1::Ff1Program,
-    vorqalux_tx::ff1::Ff1Type => vq_fast::ff1::Ff1Type,
-    vorqalux_tx::ff1::ProgramError => vq_fast::ff1::ProgramError,
-    vorqalux_tx::ff1::Ff1Header => vq_fast::ff1::Ff1Header,
+    vorqalux_tx::ff1::Ff1Renderer => vq_ff1::Ff1Renderer,
+    vorqalux_tx::ff1::RenderError => vq_ff1::RenderError,
+    vorqalux_tx::ff1::RenderTimes => vq_ff1::render::RenderTimes,
+    vorqalux_tx::ff1::Ff1Format => vq_ff1::Ff1Format,
+    vorqalux_tx::ff1::Ff1CodeSet => vq_ff1::Ff1CodeSet,
+    vorqalux_tx::ff1::FormatError => vq_ff1::FormatError,
+    vorqalux_tx::ff1::Capacity => vq_ff1::geometry::Capacity,
+    vorqalux_tx::ff1::Ff1Geometry => vq_ff1::Ff1Geometry,
+    vorqalux_tx::ff1::Ff1GeometryCache => vq_ff1::Ff1GeometryCache,
+    vorqalux_tx::ff1::Ff1Program => vq_ff1::Ff1Program,
+    vorqalux_tx::ff1::Ff1Type => vq_ff1::Ff1Type,
+    vorqalux_tx::ff1::ProgramError => vq_ff1::ProgramError,
+    vorqalux_tx::ff1::Ff1Header => vq_ff1::Ff1Header,
 }
 
 /// Même type (inférence commune) et même valeur.
@@ -107,13 +107,10 @@ fn constantes_identiques() {
     meme(ff1::MAX_CATCHUP_PERMILLE, vq_sched::MAX_CATCHUP_PERMILLE);
     meme(ff1::MAX_FAST_WINDOW, vq_sched::MAX_FAST_WINDOW);
     meme(ff1::MAX_FAST_WINDOW_MULTI, vq_sched::MAX_FAST_WINDOW_MULTI);
-    meme(ff1::BACKGROUND, vq_fast::ff1::render::BACKGROUND);
-    meme(
-        ff1::DEFAULT_CELL_PX,
-        vq_fast::ff1::geometry::DEFAULT_CELL_PX,
-    );
-    meme(ff1::DEFAULT_MODULE, vq_fast::ff1::geometry::DEFAULT_MODULE);
-    meme(ff1::MAX_TYPES, vq_fast::ff1::MAX_TYPES);
+    meme(ff1::BACKGROUND, vq_ff1::render::BACKGROUND);
+    meme(ff1::DEFAULT_CELL_PX, vq_ff1::geometry::DEFAULT_CELL_PX);
+    meme(ff1::DEFAULT_MODULE, vq_ff1::geometry::DEFAULT_MODULE);
+    meme(ff1::MAX_TYPES, vq_ff1::MAX_TYPES);
     meme(
         vorqalux_tx::interne::MANIFEST_CYCLE_SLOTS,
         vq_sched::MANIFEST_CYCLE_SLOTS,
@@ -122,10 +119,8 @@ fn constantes_identiques() {
 
 #[test]
 fn fonctions_de_signature_identique() {
-    let rendu: fn(
-        &vq_fast::ff1::Ff1Header,
-        &[&[u8]],
-    ) -> Result<Vec<u8>, vq_fast::ff1::RenderError> = vorqalux_tx::ff1::render_state;
+    let rendu: fn(&vq_ff1::Ff1Header, &[&[u8]]) -> Result<Vec<u8>, vq_ff1::RenderError> =
+        vorqalux_tx::ff1::render_state;
     let tranche: fn(&vq_sched::Geometry, vq_phy::Lane) -> u32 = vorqalux_tx::interne::joint_slice;
     // Même élément d'origine : mêmes résultats sur une entrée simple.
     let g = vq_sched::Geometry::new(3, 1025).expect("géométrie");

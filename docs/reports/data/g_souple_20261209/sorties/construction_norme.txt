@@ -1,0 +1,7 @@
+vorqalux code 0 59.42_s_933524_Kio
+ff1-labreplay code 0 52.01_s_927080_Kio
+cc01ec073f4983a8f73d3bd6b3e5ace4c971159e56343fc5523466d650c45fbf  target-vorqalux/release/vorqalux
+e640d06f6f6fc561d9cafef8af0e358fb3ec0aae9364161e3c7b416c8996e1bf  target-labreplay/release/ff1-labreplay
+<travail>/norme/build_vq.log:0
+<travail>/norme/build_lr.log:0
+FIN

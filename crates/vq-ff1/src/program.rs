@@ -480,7 +480,7 @@ impl fmt::Display for Ff1Program {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ff1::{flags_period, FLAG_MIXED};
+    use crate::{flags_period, FLAG_MIXED};
     use vq_softfec::prng::mix64;
 
     const D: Ff1CodeSet = Ff1CodeSet::Decided;

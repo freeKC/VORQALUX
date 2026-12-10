@@ -1,0 +1,9 @@
+REC-G-22, pondération des rangées par leur pureté : variante et critère figés AVANT les décodages (DIAGNOSTIC), 2026-12-09T19:12:34+01:00
+rustine_poids.patch (diff contre <travail>/poids/src_depart = sources de l'instrument souple, <travail>/souple/src_diag) : f1b42e93a5450e8d670b328825ba5c76ff3f2f093d58b8374a48292577436941
+scripts_poids/p_build.sh : 8611f9165b6b8e302e967167a7f871f09212ee121503bb03395d5583f612bf9f
+scripts_poids/p_decode.sh : ca82e10b8d7c315783b26884978df500526e7ea40949e0c97515ac9cfff68f95
+scripts_poids/p_ff1run.sh : 050ba2f04c04f1641a68c74ad152089c75447835ffd80121861f20a7c28be34f
+scripts_poids/p_lot.sh : 1ed71f4b69c9c5cadd4cdd5010b1cc9263dd4dbfc4eabeec7fadee8be297c19a
+scripts_poids/p_resume.py : b2653a9dec8bc59802c8cef6e9e7cf493203947816bd161ba54d566255362d29
+binaires : vorqalux 7dbca45e1d763ffc3508501316169c3385b3f46b9b91507142460fcf1d43276e ; ff1-labreplay 64115202ef272d6b6a1a029d53c5943dd72439d4516f32f2d7e4080a067a3bcc
+Loi : poids nul sous 0,70, (p - 0,70) / 0,25 de 0,70 à 0,95, plein au-dessus ; valeur ramenée vers 0,5 : y' = 0,5 + w (y - 0,5), données et pilotes ; rangées admises dès 0,70. Critère dans la docstring de p_resume.py. Décision de lancer le point 3 prise sur les résultats provisoires du point 2 (mélange souple croissant quand la pureté baisse ; pertes de GC-E3 à 0,70 formées à l'égaliseur), AVANT tout décodage pondéré des prises comparées. Mise au point déclarée : un fast-decode pondéré de GC-E1 au seuil 0,70 (PASS, 0,9997 de rangées propres), aucune modification ensuite.

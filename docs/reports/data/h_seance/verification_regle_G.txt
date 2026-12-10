@@ -1,0 +1,80 @@
+# Vérification de la règle d'admission type par type (REC-G-03) sur les pièces archivées de la séance G
+# (docs/reports/data/g_seance_20261206, rejeux du binaire figé ec2a81c, Windows). Application MÉCANIQUE par
+# lab/tools/seanceH/admission_par_type.py, le 2026-12-09, à titre de vérification de la règle : AUCUN effet sur le
+# verdict de G (registre_G.json figé). Deux lectures : règle à la lettre, puis information (champs du correctif ignorés).
+
+Admission type par type, RÈGLE À LA LETTRE ; plateforme du verdict : oui
+GC-E1 (exit_code 0) : point 1 : states_disagree_chain absent (outil antérieur au correctif (a))
+   c2:2 : (a) non jugeable (a) (R/GMI 0.619) ; (b) oui (0.00 %) ; (c) oui (0 / 4260, borne 0.0007) ; ADMIS non
+   c4:3 : (a) non jugeable (a) (R/GMI 0.667) ; (b) oui (0.00 %) ; (c) oui (0 / 1330, borne 0.0022) ; ADMIS non
+   c8:0 : (a) non jugeable (a) (R/GMI 0.334) ; (b) oui (0.00 %) ; (c) oui (0 / 360, borne 0.0083) ; ADMIS non
+   c2:3 : (a) non jugeable (a) (R/GMI 0.722) ; (b) oui (0.00 %) ; (c) oui (0 / 5664, borne 0.0005) ; ADMIS non
+GC-E2 (exit_code 0) : point 1 : states_disagree_chain absent (outil antérieur au correctif (a))
+   c2:2 : (a) non jugeable (a) (R/GMI 0.648) ; (b) oui (0.00 %) ; (c) oui (0 / 4560, borne 0.0007) ; ADMIS non
+   c4:3 : (a) non jugeable (a) (R/GMI 0.667) ; (b) oui (0.00 %) ; (c) oui (0 / 1414, borne 0.0021) ; ADMIS non
+   c8:0 : (a) non jugeable (a) (R/GMI 0.334) ; (b) oui (0.00 %) ; (c) oui (0 / 375, borne 0.0080) ; ADMIS non
+   c2:3 : (a) non jugeable (a) (R/GMI 0.756) ; (b) oui (0.00 %) ; (c) oui (0 / 5900, borne 0.0005) ; ADMIS non
+GC-E3 (exit_code 4) : point 1 : states_disagree_chain absent (outil antérieur au correctif (a)); exit_code 4 ∉ {0, 6, 7, 8}
+   c2:2 : (a) non jugeable (a) (R/GMI 0.901) ; (b) non (36.10 %) ; (c) non (4700 / 13020, borne 0.3680) ; ADMIS non
+   c4:3 : (a) non jugeable (a) (R/GMI 0.668) ; (b) oui (0.00 %) ; (c) oui (0 / 4060, borne 0.0007) ; ADMIS non
+   c8:0 : (a) non jugeable (a) (R/GMI 0.334) ; (b) oui (0.00 %) ; (c) oui (0 / 1089, borne 0.0027) ; ADMIS non
+   c2:3 : (a) non jugeable (a) (R/GMI 1.034) ; (b) non (99.93 %) ; (c) non (17157 / 17169, borne 0.9996) ; ADMIS non
+GC-E4 (exit_code 0) : point 1 : states_disagree_chain absent (outil antérieur au correctif (a))
+   c2:2 : (a) non jugeable (a) (R/GMI 2.337) ; (b) non (100.00 %) ; (c) non (13080 / 13080, borne 1.0000) ; ADMIS non
+   c4:3 : (a) non jugeable (a) (R/GMI 0.675) ; (b) oui (0.00 %) ; (c) oui (0 / 4074, borne 0.0007) ; ADMIS non
+   c8:0 : (a) non jugeable (a) (R/GMI 0.334) ; (b) oui (0.00 %) ; (c) oui (0 / 1089, borne 0.0027) ; ADMIS non
+   c2:3 : (a) non jugeable (a) (R/GMI 2.912) ; (b) non (100.00 %) ; (c) non (17110 / 17110, borne 1.0000) ; ADMIS non
+GC-E5p (exit_code 0) : point 1 : states_disagree_chain absent (outil antérieur au correctif (a))
+   c2:2 : (a) non jugeable (a) (R/GMI 16.992) ; (b) non (100.00 %) ; (c) non (13080 / 13080, borne 1.0000) ; ADMIS non
+   c4:3 : (a) non jugeable (a) (R/GMI 2.398) ; (b) non (100.00 %) ; (c) non (4074 / 4074, borne 1.0000) ; ADMIS non
+   c8:0 : (a) non jugeable (a) (R/GMI 0.337) ; (b) oui (3.68 %) ; (c) non (40 / 1086, borne 0.0477) ; ADMIS non
+   c2:3 : (a) non jugeable (a) (R/GMI 21.311) ; (b) non (100.00 %) ; (c) non (17110 / 17110, borne 1.0000) ; ADMIS non
+GC-E5 (exit_code 6) : point 1 : states_disagree_chain absent (outil antérieur au correctif (a))
+   c2:2 : (a) non jugeable (a) (R/GMI 20.266) ; (b) non (100.00 %) ; (c) non (12120 / 12120, borne 1.0000) ; ADMIS non
+   c4:3 : (a) non jugeable (a) (R/GMI 3.710) ; (b) non (100.00 %) ; (c) non (3346 / 3346, borne 1.0000) ; ADMIS non
+   c8:0 : (a) non jugeable (a) (R/GMI 0.351) ; (b) non (57.27 %) ; (c) non (568 / 1032, borne 0.5762) ; ADMIS non
+   c2:3 : (a) non jugeable (a) (R/GMI 35.060) ; (b) non (100.00 %) ; (c) non (15930 / 15930, borne 1.0000) ; ADMIS non
+GA-E1 (exit_code 0) : point 1 : states_disagree_chain absent (outil antérieur au correctif (a))
+   c2:0 : (a) non jugeable (a) (R/GMI 0.360) ; (b) oui (0.00 %) ; (c) oui (0 / 5684, borne 0.0005) ; ADMIS non
+   c2:3 : (a) non jugeable (a) (R/GMI 0.717) ; (b) oui (0.00 %) ; (c) oui (0 / 9617, borne 0.0003) ; ADMIS non
+GA-E3 (exit_code 4) : point 1 : states_disagree_chain absent (outil antérieur au correctif (a)); exit_code 4 ∉ {0, 6, 7, 8}
+   c2:0 : (a) non jugeable (a) (R/GMI 0.490) ; (b) oui (0.00 %) ; (c) oui (0 / 23490, borne 0.0001) ; ADMIS non
+   c2:3 : (a) non jugeable (a) (R/GMI 0.977) ; (b) non (87.14 %) ; (c) non (34756 / 39884, borne 0.8742) ; ADMIS non
+
+Admission type par type, INFORMATION (champs du correctif absents ignorés ; n'admet rien) ; plateforme du verdict : oui
+GC-E1 (exit_code 0) : point 1 : tenu
+   c2:2 : (a) oui (R/GMI 0.619) ; (b) oui (0.00 %) ; (c) oui (0 / 4260, borne 0.0007) ; ADMIS oui
+   c4:3 : (a) oui (R/GMI 0.667) ; (b) oui (0.00 %) ; (c) oui (0 / 1330, borne 0.0022) ; ADMIS oui
+   c8:0 : (a) oui (R/GMI 0.334) ; (b) oui (0.00 %) ; (c) oui (0 / 360, borne 0.0083) ; ADMIS oui
+   c2:3 : (a) oui (R/GMI 0.722) ; (b) oui (0.00 %) ; (c) oui (0 / 5664, borne 0.0005) ; ADMIS oui
+GC-E2 (exit_code 0) : point 1 : tenu
+   c2:2 : (a) oui (R/GMI 0.648) ; (b) oui (0.00 %) ; (c) oui (0 / 4560, borne 0.0007) ; ADMIS oui
+   c4:3 : (a) oui (R/GMI 0.667) ; (b) oui (0.00 %) ; (c) oui (0 / 1414, borne 0.0021) ; ADMIS oui
+   c8:0 : (a) oui (R/GMI 0.334) ; (b) oui (0.00 %) ; (c) oui (0 / 375, borne 0.0080) ; ADMIS oui
+   c2:3 : (a) oui (R/GMI 0.756) ; (b) oui (0.00 %) ; (c) oui (0 / 5900, borne 0.0005) ; ADMIS oui
+GC-E3 (exit_code 4) : point 1 : exit_code 4 ∉ {0, 6, 7, 8}
+   c2:2 : (a) non jugeable (a) (R/GMI 0.901) ; (b) non (36.10 %) ; (c) non (4700 / 13020, borne 0.3680) ; ADMIS non
+   c4:3 : (a) non jugeable (a) (R/GMI 0.668) ; (b) oui (0.00 %) ; (c) oui (0 / 4060, borne 0.0007) ; ADMIS non
+   c8:0 : (a) non jugeable (a) (R/GMI 0.334) ; (b) oui (0.00 %) ; (c) oui (0 / 1089, borne 0.0027) ; ADMIS non
+   c2:3 : (a) non jugeable (a) (R/GMI 1.034) ; (b) non (99.93 %) ; (c) non (17157 / 17169, borne 0.9996) ; ADMIS non
+GC-E4 (exit_code 0) : point 1 : tenu
+   c2:2 : (a) non (R/GMI 2.337) ; (b) non (100.00 %) ; (c) non (13080 / 13080, borne 1.0000) ; ADMIS non
+   c4:3 : (a) oui (R/GMI 0.675) ; (b) oui (0.00 %) ; (c) oui (0 / 4074, borne 0.0007) ; ADMIS oui
+   c8:0 : (a) oui (R/GMI 0.334) ; (b) oui (0.00 %) ; (c) oui (0 / 1089, borne 0.0027) ; ADMIS oui
+   c2:3 : (a) non (R/GMI 2.912) ; (b) non (100.00 %) ; (c) non (17110 / 17110, borne 1.0000) ; ADMIS non
+GC-E5p (exit_code 0) : point 1 : tenu
+   c2:2 : (a) non (R/GMI 16.992) ; (b) non (100.00 %) ; (c) non (13080 / 13080, borne 1.0000) ; ADMIS non
+   c4:3 : (a) non (R/GMI 2.398) ; (b) non (100.00 %) ; (c) non (4074 / 4074, borne 1.0000) ; ADMIS non
+   c8:0 : (a) oui (R/GMI 0.337) ; (b) oui (3.68 %) ; (c) non (40 / 1086, borne 0.0477) ; ADMIS non
+   c2:3 : (a) non (R/GMI 21.311) ; (b) non (100.00 %) ; (c) non (17110 / 17110, borne 1.0000) ; ADMIS non
+GC-E5 (exit_code 6) : point 1 : tenu
+   c2:2 : (a) non (R/GMI 20.266) ; (b) non (100.00 %) ; (c) non (12120 / 12120, borne 1.0000) ; ADMIS non
+   c4:3 : (a) non (R/GMI 3.710) ; (b) non (100.00 %) ; (c) non (3346 / 3346, borne 1.0000) ; ADMIS non
+   c8:0 : (a) oui (R/GMI 0.351) ; (b) non (57.27 %) ; (c) non (568 / 1032, borne 0.5762) ; ADMIS non
+   c2:3 : (a) non (R/GMI 35.060) ; (b) non (100.00 %) ; (c) non (15930 / 15930, borne 1.0000) ; ADMIS non
+GA-E1 (exit_code 0) : point 1 : tenu
+   c2:0 : (a) oui (R/GMI 0.360) ; (b) oui (0.00 %) ; (c) oui (0 / 5684, borne 0.0005) ; ADMIS oui
+   c2:3 : (a) oui (R/GMI 0.717) ; (b) oui (0.00 %) ; (c) oui (0 / 9617, borne 0.0003) ; ADMIS oui
+GA-E3 (exit_code 4) : point 1 : exit_code 4 ∉ {0, 6, 7, 8}
+   c2:0 : (a) non jugeable (a) (R/GMI 0.490) ; (b) oui (0.00 %) ; (c) oui (0 / 23490, borne 0.0001) ; ADMIS non
+   c2:3 : (a) non jugeable (a) (R/GMI 0.977) ; (b) non (87.14 %) ; (c) non (34756 / 39884, borne 0.8742) ; ADMIS non
