@@ -17,7 +17,8 @@ use winit::keyboard::{Key, NamedKey};
 use winit::monitor::MonitorHandle;
 use winit::window::{Fullscreen, Window, WindowId};
 
-use vq_sched::{LaneSet, TxSession};
+use vorqalux_tx::p0::LaneSet;
+use vorqalux_tx::TxSession;
 
 use crate::broadcast::{self, BroadcastParams, Command, LiveStats, Shared};
 use crate::cadence::{Cadence, CadenceMode};

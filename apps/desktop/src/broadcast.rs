@@ -35,8 +35,10 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-use vq_phy::Modulator;
-use vq_sched::{Broadcaster, FramePipeline, Lane, LaneSet, PipelineEvent, TickFrame, TxSession};
+use vorqalux_tx::p0::{
+    Broadcaster, FramePipeline, Lane, LaneSet, Modulator, PipelineEvent, TickFrame,
+};
+use vorqalux_tx::TxSession;
 use winit::window::{Window, WindowLevel};
 
 use crate::cadence::{Cadence, PIPELINE_DEPTH};

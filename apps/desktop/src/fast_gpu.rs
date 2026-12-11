@@ -9,7 +9,7 @@
 //! `(v, v, v) / 255` dans une cible **non sRGB** (`Bgra8Unorm`, sinon `Rgba8Unorm`) : la
 //! conversion flottant → UNORM restitue exactement l'octet `v` (code sRGB, aucun second gamma).
 //! Niveaux FF1 : noir 0, blanc 255 (cellules, pilotes, bandeaux, règles, marqueurs), fond 188
-//! (`vq_fast::ff1::render::BACKGROUND`, comme lab-frame v2). Pas de MSAA, pas de mélange, pas de
+//! (`vorqalux_tx::ff1::BACKGROUND`, comme lab-frame v2). Pas de MSAA, pas de mélange, pas de
 //! dithering. HDR NON GÉRÉ : avec la « couleur avancée » active, Windows convertit l'image SDR et
 //! les niveaux affichés ne sont plus ces octets (avertissement ; le profil exige HDR coupé).
 //!
@@ -187,7 +187,7 @@ impl LumaPipeline {
 mod tests {
     use super::*;
     use std::sync::Arc;
-    use vq_fast::ff1::{Ff1Format, Ff1Geometry, Ff1Renderer};
+    use vorqalux_tx::ff1::{Ff1Format, Ff1Geometry, Ff1Renderer};
 
     fn device() -> Option<(wgpu::Device, wgpu::Queue, String)> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {

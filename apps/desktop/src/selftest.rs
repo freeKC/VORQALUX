@@ -2,10 +2,10 @@
 //! état connu, puis
 //!
 //! (a) comparaison PIXEL PAR PIXEL, tolérance 0, de tout l'écran (canvas + fond 0,5) avec les
-//!     octets sRGB attendus du modulateur placés par `vq_phy::ScreenLayout` ; seul le bandeau
-//!     d'informations (rectangle connu, hors canvas) est exclu ;
-//! (b) démodulation de la capture par `vq_phy::Demodulator` et contrôle que chaque paquet
-//!     valide est exactement l'un des mots émis dans l'état figé, et qu'ils y sont tous.
+//!     octets sRGB attendus du modulateur placés par `vorqalux_tx::p0::ScreenLayout` ; seul le
+//!     bandeau d'informations (rectangle connu, hors canvas) est exclu ;
+//! (b) démodulation de la capture par `vorqalux_rx::p0::Demodulator` et contrôle que chaque
+//!     paquet valide est exactement l'un des mots émis dans l'état figé, et qu'ils y sont tous.
 //!
 //! La capture GDI lit le tampon d'image composé par Windows (après le rendu wgpu et la
 //! composition DWM, avant la LUT matérielle / l'étalonnage de l'écran) : elle prouve que les
@@ -16,11 +16,11 @@ use std::sync::mpsc::{self, Sender};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-use vq_phy::demod::{CaptureStatus, DemodConfig, Demodulator};
-use vq_phy::frame::{FrameMeta, SourceKind};
-use vq_phy::profile::TILE_COUNT;
-use vq_phy::{FrameState, Modulator};
-use vq_sched::LaneSet;
+// Démodulation de la capture (partie b) : façade de réception (A15, voie 1) ; comparaison
+// pixel par pixel (partie a) : modulateur de la façade d'émission.
+use vorqalux_rx::frame::{FrameMeta, SourceKind};
+use vorqalux_rx::p0::{CaptureStatus, DemodConfig, Demodulator, TILE_COUNT};
+use vorqalux_tx::p0::{FrameState, LaneSet, Modulator};
 
 use crate::broadcast::{wait_frozen, Command, Frozen, Phase, Shared};
 use crate::displays::DisplayInfo;
@@ -323,9 +323,9 @@ pub fn demodulate(
         let tile = usize::from(o.tile);
         out.rs_corrected_total += o.rs_corrected;
         match o.packet.ptype {
-            vq_wire::PacketType::Manifest => out.manifest_packets += 1,
-            vq_wire::PacketType::Data => out.data_packets += 1,
-            vq_wire::PacketType::Idle => out.idle_packets += 1,
+            vorqalux_rx::wire::PacketType::Manifest => out.manifest_packets += 1,
+            vorqalux_rx::wire::PacketType::Data => out.data_packets += 1,
+            vorqalux_rx::wire::PacketType::Idle => out.idle_packets += 1,
         }
         let emitted = state.word(tile, o.lane);
         let got = o.packet.try_to_wire().ok();
@@ -437,7 +437,7 @@ pub fn print_report(r: &SelftestReport, out: &mut dyn std::io::Write) -> std::io
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vq_phy::Lane;
+    use vorqalux_tx::p0::Lane;
 
     fn state(seed: u8) -> FrameState {
         let mut s = FrameState::inactive();
@@ -501,16 +501,18 @@ mod tests {
                 .collect::<Vec<_>>(),
         )
         .unwrap();
-        let session = vq_sched::TxSession::open(
+        let session = vorqalux_tx::TxSession::open(
             &path,
-            &vq_sched::TxConfig::default(),
+            &vorqalux_tx::TxConfig::default(),
             &mut |_, _| {},
             &AtomicBool::new(false),
         )
         .unwrap();
-        let mut b =
-            vq_sched::Broadcaster::new(session, vq_sched::BroadcastConfig::p0_120hz(LaneSet::ALL))
-                .unwrap();
+        let mut b = vorqalux_tx::p0::Broadcaster::new(
+            session,
+            vorqalux_tx::p0::BroadcastConfig::p0_120hz(LaneSet::ALL),
+        )
+        .unwrap();
         let mut f = b.step().unwrap();
         for _ in 0..30 {
             f = b.step().unwrap();

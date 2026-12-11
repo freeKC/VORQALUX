@@ -2,8 +2,9 @@
 //!
 //! Garanties (vérifiées par les tests hors écran et par `selftest` sur l'écran réel) :
 //!
-//! * le canvas sRGB 8 bits produit par `vq_phy::Modulator::srgb8` est envoyé tel quel dans une
-//!   texture `R8Uint` (entiers : aucune conversion, aucun échantillonneur, aucun filtrage) ;
+//! * le canvas sRGB 8 bits produit par `vorqalux_tx::p0::Modulator::srgb8` est envoyé tel quel
+//!   dans une texture `R8Uint` (entiers : aucune conversion, aucun échantillonneur, aucun
+//!   filtrage) ;
 //! * le shader lit le texel par `textureLoad` à la coordonnée entière
 //!   `(pixel − décalage) / échelle` (plus proche voisin exact, aucune interpolation) et écrit
 //!   `v / 255` dans une cible **non sRGB** (`Bgra8Unorm` / `Rgba8Unorm`) : la conversion
@@ -11,9 +12,7 @@
 //! * hors du canvas, le fond vaut l'octet `NEUTRAL_FILL_SRGB8` (0,5 linéaire) ;
 //! * pas de MSAA, pas de mélange (blend), pas de dithering.
 
-use vq_phy::profile::{CANVAS_H, CANVAS_W};
-use vq_phy::srgb::NEUTRAL_FILL_SRGB8;
-use vq_phy::ScreenLayout;
+use vorqalux_tx::p0::{ScreenLayout, CANVAS_H, CANVAS_W, NEUTRAL_FILL_SRGB8};
 
 const SHADER: &str = r#"
 struct Params {
@@ -324,7 +323,7 @@ pub fn render_offscreen(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vq_phy::{FrameState, Lane, Modulator};
+    use vorqalux_tx::p0::{FrameState, Lane, Modulator};
 
     fn device() -> Option<(wgpu::Device, wgpu::Queue, String)> {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {

@@ -31,8 +31,7 @@
 use std::path::PathBuf;
 
 use clap::{Args, ValueEnum};
-use vq_fast::ff1::{Ff1CodeSet, Ff1Program, ProgramError};
-use vq_sched::MAX_FAST_WINDOW;
+use vorqalux_tx::ff1::{Ff1CodeSet, Ff1Program, ProgramError, MAX_FAST_WINDOW};
 
 use crate::fast_settings::{
     FastSettings, OffscreenSettings, Store, DECIDED_CODES, DEFAULT_CODE, DEFAULT_EPSILON,
@@ -227,7 +226,7 @@ pub fn resolve(a: &FastArgs, seconds: Option<f64>) -> Result<FastSettings, Strin
     let (code, cell, program, single_type_program) = match &a.program {
         None => (
             a.code.unwrap_or(DEFAULT_CODE),
-            a.cell.unwrap_or(vq_fast::ff1::geometry::DEFAULT_CELL_PX),
+            a.cell.unwrap_or(vorqalux_tx::ff1::DEFAULT_CELL_PX),
             None,
             None,
         ),
@@ -399,7 +398,7 @@ pub fn resolve(a: &FastArgs, seconds: Option<f64>) -> Result<FastSettings, Strin
         epsilon,
         rho,
         window: a.window,
-        module: a.module.unwrap_or(vq_fast::ff1::geometry::DEFAULT_MODULE),
+        module: a.module.unwrap_or(vorqalux_tx::ff1::DEFAULT_MODULE),
         cell,
         program,
         single_type_program,

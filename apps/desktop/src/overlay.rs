@@ -3,7 +3,7 @@
 //! d'egui applique en rectangle de ciseaux GPU.
 
 use egui::{Align2, Color32, FontId, Pos2, Rect, Vec2};
-use vq_phy::profile::Rect as PxRect;
+use vorqalux_tx::p0::Rect as PxRect;
 
 pub struct Overlay {
     ctx: egui::Context,

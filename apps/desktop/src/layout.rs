@@ -5,8 +5,7 @@
 //! [`MIN_MARGIN_PX`] pixels de fond de chaque côté (zone calme autour des marqueurs) :
 //! 7 sur 3200 × 2000, 4 sur 1920 × 1080.
 
-use vq_phy::profile::{Rect, CANVAS_H, CANVAS_W, SUB};
-use vq_phy::{LayoutError, ScreenLayout};
+use vorqalux_tx::p0::{LayoutError, Rect, ScreenLayout, CANVAS_H, CANVAS_W, SUB};
 
 /// Marge minimale de fond autour du canvas (pixels physiques).
 pub const MIN_MARGIN_PX: u32 = 16;

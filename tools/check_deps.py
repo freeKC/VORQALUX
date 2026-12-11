@@ -123,8 +123,8 @@ NOTE_SORTIE = {
                     "(MIG-1b), l'application ne joue plus le rôle de racine d'émission et ses "
                     "dépendances à vq-fast et vq-phy relèvent de DEP-4 (voir ce constat) ; "
                     "depuis MIG-8c, le runtime d'émission est dans la façade vorqalux-tx ; "
-                    "l'auto-test reste lié au démodulateur P0 (apps/desktop/src/selftest.rs "
-                    "l. 19)",
+                    "depuis MIG-8d, l'application ne dépend plus que des façades vorqalux-tx et "
+                    "vorqalux-rx (démodulation de l'auto-test, A15 voie 1)",
 }
 
 # Cibles interdites. DEP-1 : crates de réception (§ 5) ; vq-ffi et vorqalux-rx y sont ajoutées
@@ -168,24 +168,19 @@ LEVEES_ARETES = {
 # DEP-4 : traitement par application. `levee` : étape du plan qui supprime les arêtes (None :
 # aucune, OUVERT). `reexamen` : échéance de réexamen d'une dérogation, qui n'est pas une levée.
 LEVEES_DEP4 = {
-    "apps/desktop": {
-        "statut": "violation", "levee": None, "reexamen": None,
-        "note": "aucune étape du plan ne supprime ces arêtes : MIG-8c a descendu le runtime "
-                "d'émission (§ 4, 10 modules) dans vorqalux-tx, mais les modules d'interface et "
-                "les modules mixtes gardent des imports directs (liste « imports » ci-dessous) ; "
-                "il faudrait en plus migrer ces imports vers vorqalux-tx (étape non numérotée) "
-                "et scinder les modules mixtes (sans numéro, sauf fast_args à MIG-8a)",
-    },
+    # apps/desktop : plus aucune arête vers les couches 1 et 2 depuis MIG-8d (2026-12-11) : ses
+    # imports passent par les façades vorqalux-tx et vorqalux-rx (auto-test, A15 voie 1) ; vq-fast
+    # et vq-sched ne sont plus que des dépendances de développement (DEP-5). Une arête nouvelle
+    # serait une violation sans levée.
     # apps/cli : plus de dérogation depuis le 2026-12-11, outil de recherche hors DEP-4
     # (OUTILS_RECHERCHE).
 }
 # Remarques complémentaires sur une arête précise (fait relu dans le code).
 REMARQUES_DEP4 = {
-    ("apps/desktop", "crates/phy"): "apps/desktop/src/selftest.rs l. 19 importe "
-        "vq_phy::demod::Demodulator (réception P0) pour l'auto-test de rendu : l'application "
-        "garde un besoin de réception après MIG-8c (voie à choisir : OUVERT)",
     # Les arêtes apps/desktop → vq-ff1 et → vq-p0 (ajoutées à MIG-8b pour le seul runtime) ont
-    # quitté l'application avec lui à MIG-8c.
+    # quitté l'application avec lui à MIG-8c. L'arête apps/desktop → vq-phy (démodulateur de
+    # l'auto-test, selftest.rs) a disparu à MIG-8d : la démodulation passe par vorqalux-rx (A15,
+    # voie 1) ; l'arête vers vq-wire (couche 0, remarque) aussi : PacketType vient de la façade.
 }
 # Classes des modules de apps/desktop (SDK_ARCHITECTURE.md § 4, l. 171-173 ; audit
 # d'architecture § 4) : ce que devient chaque fichier dans le plan.
@@ -197,7 +192,9 @@ CLASSES_MODULES = {
         # Scission MIG-8a faite le 2026-12-11 : les types de réglage sans clap sont dans
         # fast_settings (runtime) ; fast_args ne garde que l'analyse de la ligne de commande.
         "fast_args": "interface (analyse CLI ; types de réglage sortis à MIG-8a)",
-        **{m: "mixte (scission sans numéro d'étape)" for m in (
+        # MIG-8d (2026-12-11) : imports passés par la façade, scission non faite (non requise par
+        # DEP-4 ; broadcast et fast_window portent les boucles de présentation).
+        **{m: "mixte (scission non faite à MIG-8d)" for m in (
             "broadcast", "fast_window", "layout")},
         **{m: "interface (reste dans l'application)" for m in (
             "app", "gui", "control", "overlay", "displays", "gpu", "fast_gpu", "win32",

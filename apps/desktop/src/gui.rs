@@ -10,7 +10,8 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use egui::{Color32, RichText};
-use vq_sched::{Lane, LaneSet, PolicyChoice, TxSession};
+use vorqalux_tx::p0::{Lane, LaneSet};
+use vorqalux_tx::{PolicyChoice, TxSession};
 
 use crate::broadcast::{LiveStats, Phase};
 use crate::cadence::{fr, human_duration, human_size, Cadence, CadenceMode};

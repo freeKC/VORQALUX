@@ -258,6 +258,27 @@ def essai_outil_de_recherche(tmp):
              paires(constats(doc, "DEP-4", "violation")))
 
 
+def essai_apres_mig8d(tmp):
+    print("\n# I. Après MIG-8d et A15 voie 1 (application de bureau sur les deux façades)")
+    ws = dict(BASE)
+    ws["crates/sched"] = ("vq-sched", ["crates/wire"], [])
+    ws["crates/tx"] = ("vorqalux-tx", ["crates/sched", "crates/wire"], [])
+    ws["crates/vorqalux-rx"] = ("vorqalux-rx", ["crates/rx", "crates/phy", "crates/fast",
+                                                "crates/wire"], [])
+    ws["apps/desktop"] = ("vorqalux-desktop", ["crates/tx", "crates/vorqalux-rx"],
+                          ["crates/fast", "crates/sched"])
+    ecrire_workspace(tmp, ws)
+    code, doc, _ = lancer(tmp, "--format", "json")
+    d4 = [c for c in doc["regles"]["DEP-4"]["constats"] if c["racine_dossier"] == "apps/desktop"]
+    verifier("I1 aucun constat DEP-4 pour l'application de bureau (façades seules, vq-fast et "
+             "vq-sched en dépendances de développement)", not d4, paires(d4))
+    verifier("I2 DEP-1 conforme : la réception de l'auto-test n'entre pas dans le graphe de la "
+             "façade vorqalux-tx", doc["regles"]["DEP-1"]["violations"] == 0,
+             str(doc["regles"]["DEP-1"]["violations"]))
+    code, _, _ = lancer(tmp, "--strict", "--regles", "DEP-1,DEP-2,DEP-4")
+    verifier("I3 --strict --regles DEP-1,DEP-2,DEP-4 rend 0", code == 0, str(code))
+
+
 def arbre_cargo(ws, sep):
     """Sortie de `cargo tree --workspace --prefix depth -f "{p}"` simulée (racine <racine>)."""
     lignes, vus = [], set()
@@ -300,7 +321,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     print("Essais de tools/check_deps.py sur des workspaces simulés (TEST)")
     for essai in (essai_etat_present, essai_apres_mig1b, essai_apres_mig5, essai_facade_fautive,
-                  essai_nettoyage, essai_regles, essai_cargo_tree, essai_outil_de_recherche):
+                  essai_nettoyage, essai_regles, essai_cargo_tree, essai_outil_de_recherche,
+                  essai_apres_mig8d):
         with tempfile.TemporaryDirectory(prefix="vq_check_deps_") as d:
             essai(Path(d))
     n, ok = len(RESULTATS), sum(RESULTATS)

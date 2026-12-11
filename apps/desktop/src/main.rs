@@ -61,11 +61,12 @@ use std::time::Instant;
 use clap::{Parser, Subcommand, ValueEnum};
 // Runtime d'émission, descendu dans la façade vorqalux-tx à MIG-8c : les modules gardent leurs
 // noms courts (`crate::cadence`, `crate::txlog`…) dans toute l'application.
+use vorqalux_tx::p0::LaneSet;
 use vorqalux_tx::runtime::{
     cadence, emission, fast_log, fast_offscreen, fast_present, fast_prod, fast_settings, offscreen,
     prepare, txlog,
 };
-use vq_sched::{LaneSet, PolicyChoice, TxConfig, TxSession};
+use vorqalux_tx::{PolicyChoice, TxConfig, TxSession};
 use winit::event_loop::EventLoop;
 
 use crate::app::{App, CliBroadcast, Mode, UserEvent};
@@ -346,7 +347,7 @@ fn prepare_cli(path: &std::path::Path, b: &BroadcastArgs) -> Result<TxSession, S
 /// pour B seule, 157,5 pour les 4 voies, moitié en cadence lente).
 fn minimum_line(
     schedule: PolicyChoice,
-    geom: &vq_sched::Geometry,
+    geom: &vorqalux_tx::Geometry,
     lanes: LaneSet,
     mode: CadenceMode,
 ) -> String {
@@ -1535,7 +1536,7 @@ mod tests {
     /// 157,5 symboles/s, faux d'un facteur 7 avec `--lanes b`).
     #[test]
     fn minimum_line_follows_lanes_and_cadence() {
-        let g = vq_sched::Geometry::new(16, 1025).unwrap();
+        let g = vorqalux_tx::Geometry::new(16, 1025).unwrap();
         let joint = PolicyChoice::default();
         let all = minimum_line(joint, &g, LaneSet::ALL, CadenceMode::Normal);
         assert!(all.contains("voies BHVD"), "{all}");
