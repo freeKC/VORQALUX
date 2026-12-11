@@ -1,0 +1,3 @@
+f0a06f9113d3cc16a2ea214df0018c580342fa9dbfabec03881a9e428a1b27fe  vorqalux-tx.exe
+69394febd5bebbddbde5d022280a1c235f3bd45b9ecab10625b11dd54343a34a  vorqalux.exe
+0b6fbbf9973e5396efa1d4409114dd0a8a6a0d4a070e85ed32299b04ca204a4e  app-debug.apk

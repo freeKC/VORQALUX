@@ -1,0 +1,9 @@
+ordre	bloc	variante	id	compte	classe	emission_avant	emission_apres	heure	code
+1	1	D	I-b1-1-D	oui	reussi	vivante	vivante	21:12:20	0
+2	1	P	I-b1-2-P	oui	reussi	vivante	vivante	21:13:33	0
+3	1	P	I-b1-3-P	oui	reussi	vivante	vivante	21:14:46	0
+4	1	D	I-b1-4-D	oui	reussi	vivante	vivante	21:16:33	0
+5	1	P	I-b1-5-P	oui	reussi	vivante	vivante	21:17:46	0
+6	1	D	I-b1-6-D	oui	reussi	vivante	vivante	21:19:31	0
+7	1	D	I-b1-7-D	oui	reussi	vivante	vivante	21:21:01	0
+8	1	P	I-b1-8-P	oui	reussi	vivante	vivante	21:22:15	0

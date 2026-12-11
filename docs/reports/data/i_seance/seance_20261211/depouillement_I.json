@@ -1,0 +1,927 @@
+{
+ "registre_statut": "FIGÉ",
+ "registre_gel": "2026-12-11T20:56:58",
+ "blocs": {
+  "1": {
+   "resume": {
+    "D": {
+     "essais": 4,
+     "valides": 4,
+     "reussis": 4,
+     "taux": 1.0,
+     "temps_median_s": 65.835,
+     "temps_reussis_s": [
+      43.603,
+      59.573,
+      72.097,
+      75.237
+     ],
+     "nuls": {}
+    },
+    "P": {
+     "essais": 4,
+     "valides": 4,
+     "reussis": 4,
+     "taux": 1.0,
+     "temps_median_s": 41.36150000000001,
+     "temps_reussis_s": [
+      41.327,
+      41.337,
+      41.386,
+      41.536
+     ],
+     "nuls": {}
+    }
+   },
+   "essais": {
+    "D": [
+     {
+      "dossier": "I-b1-1-D",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 2.135,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 44.735,
+      "temps_fichier_s": 43.603,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": null,
+      "purete_effective": 0.95,
+      "trace_finish": true,
+      "types": {
+       "c4:3": {
+        "etats": 37,
+        "blocs_montres": 518,
+        "blocs_decodes": 0
+       },
+       "c2:2": {
+        "etats": 28,
+        "blocs_montres": 1680,
+        "blocs_decodes": 0
+       },
+       "c8:0": {
+        "etats": 279,
+        "blocs_montres": 837,
+        "blocs_decodes": 793
+       },
+       "c2:3": {
+        "etats": 45,
+        "blocs_montres": 2655,
+        "blocs_decodes": 0
+       }
+      },
+      "type_skipped": 835,
+      "etats_perdus": 503,
+      "crc_faux": 0,
+      "non_convergents": 4897,
+      "blocs_decodes": 793,
+      "abandons": 0,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       335,
+       335
+      ],
+      "batterie_avant": {
+       "niveau": 90,
+       "temperature_c": 33.7
+      },
+      "batterie_apres": {
+       "niveau": 90,
+       "temperature_c": 34.5
+      },
+      "bloc": "1",
+      "ordre": "1",
+      "variante": "D",
+      "id": "I-b1-1-D",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     },
+     {
+      "dossier": "I-b1-4-D",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 2.171,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 72.769,
+      "temps_fichier_s": 72.097,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": null,
+      "purete_effective": 0.95,
+      "trace_finish": true,
+      "types": {
+       "c2:3": {
+        "etats": 68,
+        "blocs_montres": 4012,
+        "blocs_decodes": 0
+       },
+       "c4:3": {
+        "etats": 58,
+        "blocs_montres": 812,
+        "blocs_decodes": 0
+       },
+       "c8:0": {
+        "etats": 453,
+        "blocs_montres": 1359,
+        "blocs_decodes": 781
+       },
+       "c2:2": {
+        "etats": 61,
+        "blocs_montres": 3660,
+        "blocs_decodes": 0
+       }
+      },
+      "type_skipped": 1365,
+      "etats_perdus": 808,
+      "crc_faux": 0,
+      "non_convergents": 9062,
+      "blocs_decodes": 781,
+      "abandons": 0,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       349,
+       361
+      ],
+      "batterie_avant": {
+       "niveau": 91,
+       "temperature_c": 35.5
+      },
+      "batterie_apres": {
+       "niveau": 91,
+       "temperature_c": 36.3
+      },
+      "bloc": "1",
+      "ordre": "4",
+      "variante": "D",
+      "id": "I-b1-4-D",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     },
+     {
+      "dossier": "I-b1-6-D",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 2.138,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 75.748,
+      "temps_fichier_s": 75.237,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": null,
+      "purete_effective": 0.95,
+      "trace_finish": true,
+      "types": {
+       "c4:3": {
+        "etats": 66,
+        "blocs_montres": 924,
+        "blocs_decodes": 0
+       },
+       "c8:0": {
+        "etats": 473,
+        "blocs_montres": 1419,
+        "blocs_decodes": 779
+       },
+       "c2:3": {
+        "etats": 70,
+        "blocs_montres": 4130,
+        "blocs_decodes": 0
+       },
+       "c2:2": {
+        "etats": 69,
+        "blocs_montres": 4140,
+        "blocs_decodes": 0
+       }
+      },
+      "type_skipped": 1620,
+      "etats_perdus": 833,
+      "crc_faux": 0,
+      "non_convergents": 9834,
+      "blocs_decodes": 779,
+      "abandons": 0,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       362,
+       362
+      ],
+      "batterie_avant": {
+       "niveau": 91,
+       "temperature_c": 36.2
+      },
+      "batterie_apres": {
+       "niveau": 91,
+       "temperature_c": 36.8
+      },
+      "bloc": "1",
+      "ordre": "6",
+      "variante": "D",
+      "id": "I-b1-6-D",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     },
+     {
+      "dossier": "I-b1-7-D",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 2.178,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 60.605,
+      "temps_fichier_s": 59.573,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": null,
+      "purete_effective": 0.95,
+      "trace_finish": true,
+      "types": {
+       "c2:2": {
+        "etats": 55,
+        "blocs_montres": 3300,
+        "blocs_decodes": 0
+       },
+       "c2:3": {
+        "etats": 58,
+        "blocs_montres": 3422,
+        "blocs_decodes": 0
+       },
+       "c4:3": {
+        "etats": 56,
+        "blocs_montres": 784,
+        "blocs_decodes": 0
+       },
+       "c8:0": {
+        "etats": 377,
+        "blocs_montres": 1131,
+        "blocs_decodes": 798
+       }
+      },
+      "type_skipped": 1237,
+      "etats_perdus": 659,
+      "crc_faux": 0,
+      "non_convergents": 7839,
+      "blocs_decodes": 798,
+      "abandons": 1,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       369,
+       364
+      ],
+      "batterie_avant": {
+       "niveau": 92,
+       "temperature_c": 36.6
+      },
+      "batterie_apres": {
+       "niveau": 92,
+       "temperature_c": 36.9
+      },
+      "bloc": "1",
+      "ordre": "7",
+      "variante": "D",
+      "id": "I-b1-7-D",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     }
+    ],
+    "P": [
+     {
+      "dossier": "I-b1-2-P",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 2.073,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 42.040000000000006,
+      "temps_fichier_s": 41.536,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": 0.7,
+      "purete_effective": 0.7,
+      "trace_finish": true,
+      "types": {
+       "c2:3": {
+        "etats": 41,
+        "blocs_montres": 2419,
+        "blocs_decodes": 0
+       },
+       "c4:3": {
+        "etats": 35,
+        "blocs_montres": 490,
+        "blocs_decodes": 0
+       },
+       "c2:2": {
+        "etats": 29,
+        "blocs_montres": 1740,
+        "blocs_decodes": 0
+       },
+       "c8:0": {
+        "etats": 261,
+        "blocs_montres": 783,
+        "blocs_decodes": 778
+       }
+      },
+      "type_skipped": 800,
+      "etats_perdus": 470,
+      "crc_faux": 0,
+      "non_convergents": 4654,
+      "blocs_decodes": 778,
+      "abandons": 1,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       347,
+       352
+      ],
+      "batterie_avant": {
+       "niveau": 90,
+       "temperature_c": 34.5
+      },
+      "batterie_apres": {
+       "niveau": 91,
+       "temperature_c": 35.3
+      },
+      "bloc": "1",
+      "ordre": "2",
+      "variante": "P",
+      "id": "I-b1-2-P",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     },
+     {
+      "dossier": "I-b1-3-P",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 2.234,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 41.638,
+      "temps_fichier_s": 41.327,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": 0.7,
+      "purete_effective": 0.7,
+      "trace_finish": true,
+      "types": {
+       "c4:3": {
+        "etats": 37,
+        "blocs_montres": 518,
+        "blocs_decodes": 0
+       },
+       "c8:0": {
+        "etats": 258,
+        "blocs_montres": 774,
+        "blocs_decodes": 774
+       },
+       "c2:3": {
+        "etats": 42,
+        "blocs_montres": 2478,
+        "blocs_decodes": 0
+       },
+       "c2:2": {
+        "etats": 28,
+        "blocs_montres": 1680,
+        "blocs_decodes": 0
+       }
+      },
+      "type_skipped": 715,
+      "etats_perdus": 464,
+      "crc_faux": 0,
+      "non_convergents": 4676,
+      "blocs_decodes": 774,
+      "abandons": 2,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       352,
+       349
+      ],
+      "batterie_avant": {
+       "niveau": 91,
+       "temperature_c": 35.0
+      },
+      "batterie_apres": {
+       "niveau": 91,
+       "temperature_c": 35.6
+      },
+      "bloc": "1",
+      "ordre": "3",
+      "variante": "P",
+      "id": "I-b1-3-P",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     },
+     {
+      "dossier": "I-b1-5-P",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 2.162,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 41.655,
+      "temps_fichier_s": 41.386,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": 0.7,
+      "purete_effective": 0.7,
+      "trace_finish": true,
+      "types": {
+       "c2:2": {
+        "etats": 41,
+        "blocs_montres": 2460,
+        "blocs_decodes": 0
+       },
+       "c2:3": {
+        "etats": 42,
+        "blocs_montres": 2478,
+        "blocs_decodes": 0
+       },
+       "c4:3": {
+        "etats": 39,
+        "blocs_montres": 546,
+        "blocs_decodes": 0
+       },
+       "c8:0": {
+        "etats": 259,
+        "blocs_montres": 777,
+        "blocs_decodes": 777
+       }
+      },
+      "type_skipped": 678,
+      "etats_perdus": 448,
+      "crc_faux": 0,
+      "non_convergents": 5484,
+      "blocs_decodes": 777,
+      "abandons": 1,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       363,
+       362
+      ],
+      "batterie_avant": {
+       "niveau": 91,
+       "temperature_c": 35.8
+      },
+      "batterie_apres": {
+       "niveau": 91,
+       "temperature_c": 36.4
+      },
+      "bloc": "1",
+      "ordre": "5",
+      "variante": "P",
+      "id": "I-b1-5-P",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     },
+     {
+      "dossier": "I-b1-8-P",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 2.171,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 41.69799999999999,
+      "temps_fichier_s": 41.337,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": 0.7,
+      "purete_effective": 0.7,
+      "trace_finish": true,
+      "types": {
+       "c2:2": {
+        "etats": 41,
+        "blocs_montres": 2460,
+        "blocs_decodes": 0
+       },
+       "c4:3": {
+        "etats": 41,
+        "blocs_montres": 574,
+        "blocs_decodes": 0
+       },
+       "c8:0": {
+        "etats": 258,
+        "blocs_montres": 774,
+        "blocs_decodes": 774
+       },
+       "c2:3": {
+        "etats": 43,
+        "blocs_montres": 2537,
+        "blocs_decodes": 0
+       }
+      },
+      "type_skipped": 656,
+      "etats_perdus": 443,
+      "crc_faux": 0,
+      "non_convergents": 5571,
+      "blocs_decodes": 774,
+      "abandons": 0,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       369,
+       366
+      ],
+      "batterie_avant": {
+       "niveau": 92,
+       "temperature_c": 36.6
+      },
+      "batterie_apres": {
+       "niveau": 92,
+       "temperature_c": 37.0
+      },
+      "bloc": "1",
+      "ordre": "8",
+      "variante": "P",
+      "id": "I-b1-8-P",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     }
+    ]
+   }
+  },
+  "2": {
+   "resume": {
+    "D": {
+     "essais": 2,
+     "valides": 2,
+     "reussis": 2,
+     "taux": 1.0,
+     "temps_median_s": 4.715,
+     "temps_reussis_s": [
+      4.599,
+      4.831
+     ],
+     "nuls": {}
+    },
+    "P": {
+     "essais": 2,
+     "valides": 2,
+     "reussis": 2,
+     "taux": 1.0,
+     "temps_median_s": 4.666,
+     "temps_reussis_s": [
+      4.633,
+      4.699
+     ],
+     "nuls": {}
+    }
+   },
+   "essais": {
+    "D": [
+     {
+      "dossier": "I-b2-1-D",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 4.856,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 5.400000000000001,
+      "temps_fichier_s": 4.831,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": null,
+      "purete_effective": 0.95,
+      "trace_finish": true,
+      "types": {
+       "c4:3": {
+        "etats": 24,
+        "blocs_montres": 336,
+        "blocs_decodes": 336
+       },
+       "c8:0": {
+        "etats": 33,
+        "blocs_montres": 99,
+        "blocs_decodes": 99
+       },
+       "c2:3": {
+        "etats": 12,
+        "blocs_montres": 708,
+        "blocs_decodes": 0
+       },
+       "c2:2": {
+        "etats": 11,
+        "blocs_montres": 660,
+        "blocs_decodes": 0
+       }
+      },
+      "type_skipped": 28,
+      "etats_perdus": 23,
+      "crc_faux": 0,
+      "non_convergents": 1368,
+      "blocs_decodes": 435,
+      "abandons": 2,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       354,
+       350
+      ],
+      "batterie_avant": {
+       "niveau": 92,
+       "temperature_c": 34.9
+      },
+      "batterie_apres": {
+       "niveau": 92,
+       "temperature_c": 35.0
+      },
+      "bloc": "2",
+      "ordre": "1",
+      "variante": "D",
+      "id": "I-b2-1-D",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     },
+     {
+      "dossier": "I-b2-4-D",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 3.339,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 5.327999999999999,
+      "temps_fichier_s": 4.599,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": null,
+      "purete_effective": 0.95,
+      "trace_finish": true,
+      "types": {
+       "c4:3": {
+        "etats": 25,
+        "blocs_montres": 350,
+        "blocs_decodes": 350
+       },
+       "c8:0": {
+        "etats": 32,
+        "blocs_montres": 96,
+        "blocs_decodes": 96
+       },
+       "c2:3": {
+        "etats": 12,
+        "blocs_montres": 708,
+        "blocs_decodes": 0
+       },
+       "c2:2": {
+        "etats": 11,
+        "blocs_montres": 660,
+        "blocs_decodes": 0
+       }
+      },
+      "type_skipped": 36,
+      "etats_perdus": 22,
+      "crc_faux": 0,
+      "non_convergents": 1368,
+      "blocs_decodes": 446,
+      "abandons": 1,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       358,
+       356
+      ],
+      "batterie_avant": {
+       "niveau": 93,
+       "temperature_c": 35.8
+      },
+      "batterie_apres": {
+       "niveau": 93,
+       "temperature_c": 35.9
+      },
+      "bloc": "2",
+      "ordre": "4",
+      "variante": "D",
+      "id": "I-b2-4-D",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     }
+    ],
+    "P": [
+     {
+      "dossier": "I-b2-2-P",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 4.057,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 5.651000000000001,
+      "temps_fichier_s": 4.699,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": 0.7,
+      "purete_effective": 0.7,
+      "trace_finish": true,
+      "types": {
+       "c2:2": {
+        "etats": 11,
+        "blocs_montres": 660,
+        "blocs_decodes": 0
+       },
+       "c4:3": {
+        "etats": 28,
+        "blocs_montres": 392,
+        "blocs_decodes": 392
+       },
+       "c8:0": {
+        "etats": 33,
+        "blocs_montres": 99,
+        "blocs_decodes": 99
+       },
+       "c2:3": {
+        "etats": 11,
+        "blocs_montres": 649,
+        "blocs_decodes": 0
+       }
+      },
+      "type_skipped": 52,
+      "etats_perdus": 26,
+      "crc_faux": 0,
+      "non_convergents": 1309,
+      "blocs_decodes": 491,
+      "abandons": 0,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       356,
+       355
+      ],
+      "batterie_avant": {
+       "niveau": 92,
+       "temperature_c": 35.5
+      },
+      "batterie_apres": {
+       "niveau": 92,
+       "temperature_c": 35.5
+      },
+      "bloc": "2",
+      "ordre": "2",
+      "variante": "P",
+      "id": "I-b2-2-P",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     },
+     {
+      "dossier": "I-b2-3-P",
+      "rapport": true,
+      "etat": "termine",
+      "plan_tenu": true,
+      "erreurs": [],
+      "redemarrages": 0,
+      "visee": "visee",
+      "attente_visee_s": 2.107,
+      "pertes_visee_s": 0.0,
+      "duree_depuis_origine_s": 5.195,
+      "temps_fichier_s": 4.633,
+      "statut": "PASS",
+      "conforme": true,
+      "sha256_relu": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+      "purete_envoyee": 0.7,
+      "purete_effective": 0.7,
+      "trace_finish": true,
+      "types": {
+       "c2:2": {
+        "etats": 10,
+        "blocs_montres": 600,
+        "blocs_decodes": 0
+       },
+       "c4:3": {
+        "etats": 25,
+        "blocs_montres": 350,
+        "blocs_decodes": 350
+       },
+       "c8:0": {
+        "etats": 31,
+        "blocs_montres": 93,
+        "blocs_decodes": 93
+       },
+       "c2:3": {
+        "etats": 12,
+        "blocs_montres": 708,
+        "blocs_decodes": 0
+       }
+      },
+      "type_skipped": 44,
+      "etats_perdus": 21,
+      "crc_faux": 0,
+      "non_convergents": 1308,
+      "blocs_decodes": 443,
+      "abandons": 0,
+      "thermique": [
+       0,
+       0
+      ],
+      "batterie_dc": [
+       359,
+       359
+      ],
+      "batterie_avant": {
+       "niveau": 92,
+       "temperature_c": 35.5
+      },
+      "batterie_apres": {
+       "niveau": 92,
+       "temperature_c": 35.5
+      },
+      "bloc": "2",
+      "ordre": "3",
+      "variante": "P",
+      "id": "I-b2-3-P",
+      "code": "0",
+      "emission": "vivante",
+      "classe": "reussi"
+     }
+    ]
+   }
+  }
+ },
+ "verdict": {
+  "garde_fous": {
+   "G1": true,
+   "G2": true,
+   "G3": true
+  },
+  "verdict": "FAVORABLE",
+  "motif": "réussites égales, temps médian de P réduit d'au moins 15 %"
+ }
+}

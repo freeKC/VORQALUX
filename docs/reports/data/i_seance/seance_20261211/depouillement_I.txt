@@ -1,0 +1,24 @@
+Séance I : registre FIGÉ ; tableau par essai (temps depuis l'origine ; pureté effective = trace native, ligne start)
+bloc | ordre | var. | essai | classe | pureté eff./envoyée | statut | fichier s | blocs par type (décodés/montrés) | type_skipped | CRC faux | abandons | perdus | visée att./pertes s | thermique | batterie niv. et °C avant→après
+1 | 1 | D | I-b1-1-D | reussi | 0.95/None | PASS | 43.6 | c2:2 0/1680 c2:3 0/2655 c4:3 0/518 c8:0 793/837 | 835 | 0 | 0 | 503 | 2.1/0.0 | [0, 0] | 90 % 33.7 → 90 % 34.5
+1 | 2 | P | I-b1-2-P | reussi | 0.7/0.7 | PASS | 41.5 | c2:2 0/1740 c2:3 0/2419 c4:3 0/490 c8:0 778/783 | 800 | 0 | 1 | 470 | 2.1/0.0 | [0, 0] | 90 % 34.5 → 91 % 35.3
+1 | 3 | P | I-b1-3-P | reussi | 0.7/0.7 | PASS | 41.3 | c2:2 0/1680 c2:3 0/2478 c4:3 0/518 c8:0 774/774 | 715 | 0 | 2 | 464 | 2.2/0.0 | [0, 0] | 91 % 35.0 → 91 % 35.6
+1 | 4 | D | I-b1-4-D | reussi | 0.95/None | PASS | 72.1 | c2:2 0/3660 c2:3 0/4012 c4:3 0/812 c8:0 781/1359 | 1365 | 0 | 0 | 808 | 2.2/0.0 | [0, 0] | 91 % 35.5 → 91 % 36.3
+1 | 5 | P | I-b1-5-P | reussi | 0.7/0.7 | PASS | 41.4 | c2:2 0/2460 c2:3 0/2478 c4:3 0/546 c8:0 777/777 | 678 | 0 | 1 | 448 | 2.2/0.0 | [0, 0] | 91 % 35.8 → 91 % 36.4
+1 | 6 | D | I-b1-6-D | reussi | 0.95/None | PASS | 75.2 | c2:2 0/4140 c2:3 0/4130 c4:3 0/924 c8:0 779/1419 | 1620 | 0 | 0 | 833 | 2.1/0.0 | [0, 0] | 91 % 36.2 → 91 % 36.8
+1 | 7 | D | I-b1-7-D | reussi | 0.95/None | PASS | 59.6 | c2:2 0/3300 c2:3 0/3422 c4:3 0/784 c8:0 798/1131 | 1237 | 0 | 1 | 659 | 2.2/0.0 | [0, 0] | 92 % 36.6 → 92 % 36.9
+1 | 8 | P | I-b1-8-P | reussi | 0.7/0.7 | PASS | 41.3 | c2:2 0/2460 c2:3 0/2537 c4:3 0/574 c8:0 774/774 | 656 | 0 | 0 | 443 | 2.2/0.0 | [0, 0] | 92 % 36.6 → 92 % 37.0
+2 | 1 | D | I-b2-1-D | reussi | 0.95/None | PASS | 4.8 | c2:2 0/660 c2:3 0/708 c4:3 336/336 c8:0 99/99 | 28 | 0 | 2 | 23 | 4.9/0.0 | [0, 0] | 92 % 34.9 → 92 % 35.0
+2 | 2 | P | I-b2-2-P | reussi | 0.7/0.7 | PASS | 4.7 | c2:2 0/660 c2:3 0/649 c4:3 392/392 c8:0 99/99 | 52 | 0 | 0 | 26 | 4.1/0.0 | [0, 0] | 92 % 35.5 → 92 % 35.5
+2 | 3 | P | I-b2-3-P | reussi | 0.7/0.7 | PASS | 4.6 | c2:2 0/600 c2:3 0/708 c4:3 350/350 c8:0 93/93 | 44 | 0 | 0 | 21 | 2.1/0.0 | [0, 0] | 92 % 35.5 → 92 % 35.5
+2 | 4 | D | I-b2-4-D | reussi | 0.95/None | PASS | 4.6 | c2:2 0/660 c2:3 0/708 c4:3 350/350 c8:0 96/96 | 36 | 0 | 1 | 22 | 3.3/0.0 | [0, 0] | 93 % 35.8 → 93 % 35.9
+
+bloc | variante | essais | valides | reconstruits | taux | temps médian s (censure à la durée du bloc) | temps des reconstruits | nuls
+1 | D | 4 | 4 | 4 | 1.00 | 65.8 | [43.603, 59.573, 72.097, 75.237] | -
+1 | P | 4 | 4 | 4 | 1.00 | 41.4 | [41.327, 41.337, 41.386, 41.536] | -
+2 | D | 2 | 2 | 2 | 1.00 | 4.7 | [4.599, 4.831] | -
+2 | P | 2 | 2 | 2 | 1.00 | 4.7 | [4.633, 4.699] | -
+
+Garde-fous : {'G1': True, 'G2': True, 'G3': True}
+VERDICT (règle du registre) : FAVORABLE (réussites égales, temps médian de P réduit d'au moins 15 %)
+Portée : FAVORABLE valide 0,70 EN TEMPS RÉEL pour ce téléphone, ce signal, ces distances ; la bascule du défaut reste une décision du propriétaire et la validation complète exige aussi les charges fausses à 0,70 (REC-H-01 § 5)
