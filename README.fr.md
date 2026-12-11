@@ -242,8 +242,10 @@ mesure. Chacune peut donner un résultat négatif, qui sera publié comme tel.
   partiel, basse résolution), et à trois capteurs : la séance H n'a montré aucune différence de près
   en 3840 × 2160 ([H_seance.md](docs/reports/H_seance.md)).
 - **Seuil de pureté des règles abaissé dans le décodeur du produit** : il a reconstruit les prises à
-  double distance comme variante de diagnostic ; à mesurer dans le produit, hors ligne sur toutes
-  les prises conservées et en temps réel, avant tout changement de valeur par défaut
+  double distance comme variante de diagnostic. Le seuil est désormais un réglage de session du
+  décodeur du produit (valeur par défaut 0,95 inchangée) et, sur quatre prises conservées, ce
+  réglage reproduit les chiffres du diagnostic ; reste à mesurer hors ligne sur toutes les prises
+  conservées et en temps réel, avant tout changement de valeur par défaut
   ([H_seance.md](docs/reports/H_seance.md)).
 - **Deux récepteurs physiques différents sur la même émission** : protocole écrit, jamais exécuté
   ([DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md)).

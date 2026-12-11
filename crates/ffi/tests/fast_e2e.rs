@@ -313,6 +313,7 @@ fn same_states_as_the_cli_realtime_chain_and_same_blocks_as_offline() {
         stop_when_complete: false,
         force: false,
         progress_every: 0,
+        ruler_purity: None,
     };
     let rt = RealtimeOptions {
         speed: 4.0,

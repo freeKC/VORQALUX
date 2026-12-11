@@ -28,6 +28,7 @@ use vorqalux_rx::ff1::{
     ff1_limits, Ff1CodeSet, Ff1Ingest, Ff1IngestStats, NeighborEqConfig, TrackingOptions,
     MAX_RX_WINDOW,
 };
+use vorqalux_rx::runtime::fast::config::{check_ruler_purity, default_ruler_purity};
 use vorqalux_rx::runtime::fast::verdict::fallback_verdict;
 use vq_rx::RxState;
 
@@ -292,6 +293,10 @@ pub struct RealtimeReport {
     pub read_ahead: usize,
     /// Égaliseur à voisinage (option EXPÉRIMENTALE `--neighbor-eq`, lot L8c) activé.
     pub neighbor_eq: bool,
+    /// `--ruler-purity` (REC-H-01), seulement si la valeur diffère du défaut du front (0.95) :
+    /// absent du JSON sinon (rapport d'un rejeu par défaut inchangé).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ruler_purity: Option<f32>,
     /// Images lues dans le jeu.
     pub frames_read: u64,
     /// Soumises.
@@ -530,6 +535,9 @@ pub fn run_with(
             "--frames n'est pas pris en charge avec --realtime".into(),
         ));
     }
+    if let Some(p) = o.ruler_purity {
+        check_ruler_purity(p).map_err(|e| CliError::Usage(format!("--ruler-purity : {e}")))?;
+    }
     if rt_opts.read_ahead > MAX_READ_AHEAD {
         return Err(CliError::Usage(format!(
             "--read-ahead {} : 0 à {MAX_READ_AHEAD} images",
@@ -557,6 +565,9 @@ pub fn run_with(
         capped_iterations: rt_opts.capped_iterations,
         read_ahead: rt_opts.read_ahead,
         neighbor_eq: rt_opts.neighbor_eq,
+        ruler_purity: o
+            .ruler_purity
+            .filter(|p| p.to_bits() != default_ruler_purity().to_bits()),
         ..RealtimeReport::default()
     };
     fs::create_dir_all(&o.out).ctx(format!("création de {}", o.out.display()))?;
@@ -663,6 +674,9 @@ pub fn run_with(
     };
     cfg.receiver.front.register_every = rt_opts.register_every.max(1);
     cfg.receiver.neighbor_eq = rt_opts.neighbor_eq.then(NeighborEqConfig::default);
+    if let Some(p) = o.ruler_purity {
+        cfg.receiver.front.purity = p;
+    }
     // Cœur courant relevé autour de la démodulation de chaque image (instrumentation L8b).
     cfg.cpu_probe = Some(crate::affinity::current_cpu);
     // Plan des fils posé pour tout le processus : retiré par la garde à sa destruction, aussi sur
@@ -1202,6 +1216,14 @@ pub fn print(out: &mut dyn Write, r: &RealtimeReport) -> std::io::Result<()> {
             out,
             "égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8 ; \
              son coût est compris dans l'étage d'étalonnage)"
+        )?;
+    }
+    // REC-H-01 : ligne absente au défaut (rapport inchangé).
+    if let Some(p) = r.ruler_purity {
+        writeln!(
+            out,
+            "pureté des règles latérales : {p} (--ruler-purity, RECHERCHE ; défaut {})",
+            default_ruler_purity()
         )?;
     }
     writeln!(

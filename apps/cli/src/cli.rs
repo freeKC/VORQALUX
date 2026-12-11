@@ -604,11 +604,11 @@ fn dispatch(cmd: Command, out: &mut dyn Write, err: &mut dyn Write) -> Result<i3
             if a.realtime {
                 // Le rejeu cadencé hérite des sessions mêlées par la bibliothèque (politique de
                 // saut active par défaut) ; --types, --skip-policy et --resume sont des options
-                // du décodage hors ligne (révision FF1-H § 4.6).
+                // du décodage hors ligne (révision FF1-H § 4.6), comme le relevé --blocks-csv.
                 if a.types_options() != fastdecode::FastDecodeTypes::default() {
                     return Err(CliError::Usage(
-                        "--types, --skip-policy et --resume : décodage hors ligne seulement \
-                         (sans --realtime)"
+                        "--types, --skip-policy, --resume et --blocks-csv : décodage hors ligne \
+                         seulement (sans --realtime)"
                             .into(),
                     ));
                 }

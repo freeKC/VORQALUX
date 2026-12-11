@@ -44,7 +44,8 @@ fn constantes_abi_inchangees() {
     assert_eq!(nouveau, 2);
     let (ancien, nouveau): (u32, u32) = (vq_ffi::ABI_MINOR, vorqalux_rx::runtime::ABI_MINOR);
     assert_eq!(ancien, nouveau);
-    assert_eq!(nouveau, 2);
+    // 3 depuis REC-H-01 (champ `ruler_purity` de la configuration rapide).
+    assert_eq!(nouveau, 3);
 }
 
 #[test]

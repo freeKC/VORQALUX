@@ -589,8 +589,11 @@ pub const ABI_VERSION: u32 = 2;
 /// sans bandeau (code de soumission 1 `SKIPPED_STANDBY` ; entrée après `standby_after_frames`
 /// images TRAITÉES sans bandeau, exemption `standby_exempt`), mesures par source (temps visé,
 /// gels mesurés au front, retards, types, coût des réveils), jamais vus séparés (absence de
-/// bandeau, veille, entre deux états vus).
-pub const ABI_MINOR: u32 = 2;
+/// bandeau, veille, entre deux états vus). 3 : champ `ruler_purity` de la configuration rapide
+/// (pureté minimale des règles latérales, REC-H-01 ; défaut 0.95, décodage inchangé), tracé dans
+/// `config` ; une bibliothèque plus ancienne refuse ce champ (champ inconnu), l'appelant vérifie
+/// `abi_minor ≥ 3` avant de l'envoyer.
+pub const ABI_MINOR: u32 = 3;
 
 /// Version et ABI (contrat de `nativeVersion`).
 #[derive(Debug, Clone, Serialize)]

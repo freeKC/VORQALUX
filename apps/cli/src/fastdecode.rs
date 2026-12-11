@@ -44,6 +44,7 @@ use vorqalux_rx::ff1::{
     ff1_limits, BannerError, Ff1CodeSet, Ff1Format, Ff1Header, Ff1Ingest, Ff1IngestStats,
     Ff1Receiver, Ff1ReceiverConfig, FrameInput, NeighborEqConfig, StateDecoded, MAX_RX_WINDOW,
 };
+use vorqalux_rx::runtime::fast::config::{check_ruler_purity, default_ruler_purity};
 use vorqalux_rx::runtime::util::{parse_hex32, parse_tag_hex, TagHexError};
 use vq_rx::{ManifestInfo, RxError, RxState};
 
@@ -151,6 +152,17 @@ pub fn parse_sha256(s: &str) -> Result<[u8; 32], String> {
     parse_hex32(s).ok_or_else(|| format!("SHA-256 « {s} » : caractère non hexadécimal"))
 }
 
+/// Analyse `--ruler-purity` (REC-H-01) : nombre décimal lu directement en `f32`, fini, de 0.50
+/// à 1.00 (règle du runtime de réception, `check_ruler_purity`).
+pub fn parse_ruler_purity(s: &str) -> Result<f32, String> {
+    let v: f32 = s
+        .trim()
+        .parse()
+        .map_err(|_| format!("« {s} » : nombre décimal de 0.50 à 1.00 attendu"))?;
+    check_ruler_purity(v)?;
+    Ok(v)
+}
+
 /// Options de [`run`].
 #[derive(Debug, Clone)]
 pub struct FastDecodeOptions {
@@ -175,11 +187,15 @@ pub struct FastDecodeOptions {
     pub force: bool,
     /// Ligne de progression toutes les N images (0 : aucune).
     pub progress_every: u64,
+    /// Pureté minimale des règles latérales d'une rangée propre (`--ruler-purity`, REC-H-01),
+    /// hors ligne et avec `--realtime` ; `None` : seuil du front inchangé (0.95).
+    pub ruler_purity: Option<f32>,
 }
 
-/// Options de la révision FF1-H (sessions à types mêlés, lot A5) : types décodés, politique de
-/// saut, reprise d'un magasin. Le défaut (tous les types, politique coupée, magasin neuf) est
-/// le décodage d'avant le lot.
+/// Options du décodage hors ligne seul : révision FF1-H (sessions à types mêlés, lot A5) : types
+/// décodés, politique de saut, reprise d'un magasin ; relevé par bloc (`--blocks-csv`). Le
+/// défaut (tous les types, politique coupée, magasin neuf, sans relevé) est le décodage d'avant
+/// le lot.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FastDecodeTypes {
     /// `--types` : les observations des autres types sont écartées avant démodulation.
@@ -190,6 +206,8 @@ pub struct FastDecodeTypes {
     /// `--resume` : rouvre le magasin `<out>/store` d'une capture précédente au lieu de le
     /// refuser (exige `--expect-sha256` ou `--tag` ; incompatible avec `--force`).
     pub resume: bool,
+    /// `--blocks-csv` : écrit [`BLOCKS_CSV`] (une ligne par bloc affiché), coupé par défaut.
+    pub blocks_csv: bool,
 }
 
 /// Fichier de `<out>` qui garde, d'une capture à l'autre, les durées de capture décodées dans
@@ -550,6 +568,13 @@ pub struct FastDecodeReport {
     pub type_filter: String,
     /// `--skip-policy on`.
     pub skip_policy: bool,
+    /// `--ruler-purity`, seulement si la valeur diffère du défaut du front (0.95) : absent du
+    /// JSON sinon (rapport d'un décodage par défaut inchangé).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ruler_purity: Option<f32>,
+    /// `--blocks-csv` : relevé par bloc écrit ; absent du JSON sinon.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub blocks_csv: bool,
     /// Session du fichier à types mêlés (bandeaux à `FLAG_MIXED`).
     pub mixed: bool,
     /// Période de la table `T` apprise (session mêlée).
@@ -658,11 +683,57 @@ blocs_refuses,symboles_neufs,ingestion_ms,ts_cloture_ns,chunks_verifies";
 /// (session à un type : fichier identique octet pour octet à celui d'avant le lot A5).
 const STATES_PARTIAL: &str = "etats.csv.partiel";
 
+/// Relevé par bloc (`--blocks-csv`, outil de mesure d'ACC-03), écrit dans le dossier du rapport.
+pub const BLOCKS_CSV: &str = "blocs.csv";
+
+/// En-tête de [`BLOCKS_CSV`].
+pub const BLOCKS_CSV_HEADER: &str = "compteur,epoque,type,rang,issue,iterations,\
+cellules_reference,references_accord,iterations_etat";
+
+/// Lignes de [`BLOCKS_CSV`] d'un état : une par bloc affiché, par rang croissant. Un bloc décodé
+/// porte l'issue `decode` et ses itérations LDPC. L'API publique de `vq-fast` ne rend, bloc par
+/// bloc, ni l'issue ni les itérations des autres blocs (seulement leurs comptes par état) : leur
+/// issue n'est écrite que si l'état n'a qu'une sorte d'échec (`non_convergent`, `crc_faux`,
+/// `efface`, `entete_rejete`), sinon `autre`, et leurs itérations restent vides. Par état :
+/// cellules de référence observées, cellules de référence en accord, itérations cumulées des
+/// blocs tentés (`iterations_etat`, d'où se déduisent celles des blocs non décodés).
+fn write_block_lines(w: &mut impl Write, st: &StateDecoded) -> std::io::Result<()> {
+    let r = &st.report;
+    let mut failures = [
+        (r.lost_not_converged, "non_convergent"),
+        (r.lost_crc, "crc_faux"),
+        (r.lost_erased, "efface"),
+        (r.rejected_header, "entete_rejete"),
+    ]
+    .into_iter()
+    .filter(|(n, _)| *n > 0);
+    let failed = match (failures.next(), failures.next()) {
+        (Some((_, k)), None) => k,
+        _ => "autre",
+    };
+    let kind = st.session.kind();
+    let mut decoded = st.blocks.iter().peekable();
+    for j in 0..r.blocks {
+        let (issue, iterations) = match decoded.next_if(|b| b.index == j) {
+            Some(b) => ("decode", b.iterations.to_string()),
+            None => (failed, String::new()),
+        };
+        writeln!(
+            w,
+            "{},{},{kind},{j},{issue},{iterations},{},{},{}",
+            r.counter, r.epoch, r.reference_cells, r.reference_agreeing, r.iterations
+        )?;
+    }
+    Ok(())
+}
+
 struct Csvs {
     dir: PathBuf,
     frames: BufWriter<File>,
     states: BufWriter<File>,
     progress: BufWriter<File>,
+    /// [`BLOCKS_CSV`] (`--blocks-csv`).
+    blocks: Option<BufWriter<File>>,
 }
 
 impl Csvs {
@@ -697,12 +768,25 @@ impl Csvs {
                  octets_verifies",
                 ),
             )?,
+            blocks: None,
         })
+    }
+
+    /// Ouvre [`BLOCKS_CSV`] (en-tête écrit).
+    fn open_blocks(&mut self) -> Result<(), CliError> {
+        let p = self.dir.join(BLOCKS_CSV);
+        let mut w = BufWriter::new(File::create(&p).ctx(format!("création de {}", p.display()))?);
+        writeln!(w, "{BLOCKS_CSV_HEADER}").ctx(format!("écriture de {}", p.display()))?;
+        self.blocks = Some(w);
+        Ok(())
     }
 
     fn flush(&mut self) -> Result<(), CliError> {
         self.frames.flush().ctx("écriture de images.csv")?;
         self.states.flush().ctx("écriture de etats.csv")?;
+        if let Some(b) = self.blocks.as_mut() {
+            b.flush().ctx("écriture de blocs.csv")?;
+        }
         self.progress.flush().ctx("écriture de progression.csv")
     }
 
@@ -718,8 +802,9 @@ impl Csvs {
             frames,
             states,
             progress,
+            blocks,
         } = self;
-        drop((frames, states, progress));
+        drop((frames, states, progress, blocks));
         let part = dir.join(STATES_PARTIAL);
         let out = dir.join("etats.csv");
         let mut w =
@@ -850,6 +935,9 @@ pub fn run_typed(
             "égaliseur à voisinage : réglages invalides".into(),
         ));
     }
+    if let Some(p) = o.ruler_purity {
+        check_ruler_purity(p).map_err(|e| CliError::Usage(format!("--ruler-purity : {e}")))?;
+    }
     if t.resume && o.force {
         return Err(CliError::Usage(
             "--resume et --force sont incompatibles (reprendre ou remplacer le magasin)".into(),
@@ -881,6 +969,10 @@ pub fn run_typed(
         neighbor_eq: neighbor_eq.is_some(),
         type_filter: t.types.label(),
         skip_policy: t.skip_policy,
+        ruler_purity: o
+            .ruler_purity
+            .filter(|p| p.to_bits() != default_ruler_purity().to_bits()),
+        blocks_csv: t.blocks_csv,
         ..FastDecodeReport::default()
     };
     if let Some(n) = reader.meta.frame_count {
@@ -908,6 +1000,9 @@ pub fn run_typed(
     let report_dir = o.report.clone().unwrap_or_else(|| o.out.join("rapport"));
     rep.report_dir = report_dir.display().to_string();
     let mut csv = Csvs::create(&report_dir)?;
+    if t.blocks_csv {
+        csv.open_blocks()?;
+    }
     let mut rx = vq_rx::Receiver::open(&store, ff1_limits(MAX_RX_WINDOW))?;
     let selector = match (o.expect_sha256, o.tag) {
         (_, Some(t)) => Selector::Tag(t),
@@ -961,13 +1056,17 @@ pub fn run_typed(
         complete: false,
         finalized: None,
     };
-    let mut receiver = Ff1Receiver::new(Ff1ReceiverConfig {
+    let mut receiver_config = Ff1ReceiverConfig {
         codes,
         neighbor_eq,
         types: type_filter,
         skip_policy: t.skip_policy,
         ..Ff1ReceiverConfig::default()
-    });
+    };
+    if let Some(p) = o.ruler_purity {
+        receiver_config.front.purity = p;
+    }
+    let mut receiver = Ff1Receiver::new(receiver_config);
     let mut ledger = TypeLedger::new();
     let period_ns: i64 = reader
         .meta
@@ -1100,6 +1199,9 @@ pub fn run_typed(
                 st.session.kind()
             )
             .ctx("écriture de etats.csv")?;
+            if let Some(b) = csv.blocks.as_mut() {
+                write_block_lines(b, &st).ctx("écriture de blocs.csv")?;
+            }
         }
         Ok(())
     }
@@ -1702,6 +1804,17 @@ pub fn print(out: &mut dyn Write, r: &FastDecodeReport) -> std::io::Result<()> {
             "égaliseur à voisinage : ACTIVÉ (--neighbor-eq, EXPÉRIMENTAL, zones 8 × 5, fenêtre 8)"
         )?;
     }
+    // REC-H-01 et relevé par bloc : lignes absentes au défaut (résumé inchangé).
+    if let Some(p) = r.ruler_purity {
+        writeln!(
+            out,
+            "pureté des règles latérales : {p} (--ruler-purity, RECHERCHE ; défaut {})",
+            default_ruler_purity()
+        )?;
+    }
+    if r.blocks_csv {
+        writeln!(out, "relevé par bloc : {BLOCKS_CSV} (--blocks-csv)")?;
+    }
     // Options de la révision FF1-H : lignes absentes au défaut (résumé d'une session à un type
     // identique à celui d'avant le lot A5).
     if (!r.type_filter.is_empty() && r.type_filter != "all") || r.skip_policy {
@@ -2104,13 +2217,24 @@ pub struct FastDecodeArgs {
     pub types: TypesArg,
     /// Politique de saut sans retour (on, off) : un type sans aucun bloc décodé sur 8 états
     /// n'est plus démodulé pendant au plus 2 s ; coupée par défaut hors ligne.
-    #[arg(long, default_value = "off", value_parser = parse_on_off)]
+    #[arg(long, default_value = "off", value_parser = parse_on_off, action = clap::ArgAction::Set)]
     pub skip_policy: bool,
     /// Rouvre le magasin <out>/store d'une capture précédente au lieu de le refuser (exige
     /// --expect-sha256 ou --tag ; incompatible avec --force) ; le débit est aussi compté sur le
     /// temps de capture cumulé.
     #[arg(long, conflicts_with = "force")]
     pub resume: bool,
+    /// RECHERCHE (REC-H-01) : pureté minimale des règles latérales d'une rangée propre (0.50 à
+    /// 1.00 ; défaut du front 0.95) ; hors ligne et avec --realtime. Une rangée moins pure n'est
+    /// pas démodulée.
+    #[arg(long, value_parser = parse_ruler_purity)]
+    pub ruler_purity: Option<f32>,
+    /// Outil de mesure (ACC-03), hors ligne seulement : écrit blocs.csv dans le dossier du
+    /// rapport, une ligne par bloc affiché (compteur, époque, type, rang, issue, itérations LDPC
+    /// des blocs décodés, cellules de référence et leur accord, itérations de l'état). Coupé par
+    /// défaut.
+    #[arg(long)]
+    pub blocks_csv: bool,
 }
 
 impl FastDecodeArgs {
@@ -2120,6 +2244,7 @@ impl FastDecodeArgs {
             types: self.types.clone(),
             skip_policy: self.skip_policy,
             resume: self.resume,
+            blocks_csv: self.blocks_csv,
         }
     }
 
@@ -2171,6 +2296,7 @@ impl FastDecodeArgs {
             stop_when_complete: self.stop_when_complete,
             force: self.force,
             progress_every: self.progress_every,
+            ruler_purity: self.ruler_purity,
         }
     }
 }
@@ -2178,6 +2304,63 @@ impl FastDecodeArgs {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Lignes de commande analysées par clap : `--skip-policy on|off` prend sa valeur (séparée
+    /// ou après `=`, défaut off ; le booléen gardait l'action par défaut de clap et refusait
+    /// toute valeur), `--ruler-purity` (REC-H-01) de 0.50 à 1.00 lu en `f32` (absent : aucun
+    /// réglage), `--blocks-csv` coupé par défaut.
+    #[test]
+    fn offline_options_take_their_values_on_the_command_line() {
+        #[derive(clap::Parser)]
+        struct Cmd {
+            #[command(flatten)]
+            a: FastDecodeArgs,
+        }
+        let parse = |extra: &[&str]| {
+            let mut v = vec!["fast-decode", "--capture", "c", "--out", "o"];
+            v.extend_from_slice(extra);
+            <Cmd as clap::Parser>::try_parse_from(v).map(|c| c.a)
+        };
+        let d = parse(&[]).unwrap();
+        assert!(!d.skip_policy && !d.blocks_csv && d.ruler_purity.is_none());
+        assert_eq!(d.types_options(), FastDecodeTypes::default());
+        assert!(d.options().ruler_purity.is_none());
+        for (args, on) in [
+            (&["--skip-policy", "on"][..], true),
+            (&["--skip-policy=on"], true),
+            (&["--skip-policy", "off"], false),
+            (&["--skip-policy=off"], false),
+        ] {
+            let a = parse(args).unwrap();
+            assert_eq!(a.skip_policy, on, "{args:?}");
+            assert_eq!(a.types_options().skip_policy, on, "{args:?}");
+        }
+        for (arg, v) in [("0.70", 0.70f32), ("0.5", 0.5), ("1", 1.0), ("0.95", 0.95)] {
+            let a = parse(&["--ruler-purity", arg]).unwrap();
+            assert_eq!(a.ruler_purity.map(f32::to_bits), Some(v.to_bits()), "{arg}");
+            let o = a.options();
+            assert_eq!(o.ruler_purity.map(f32::to_bits), Some(v.to_bits()), "{arg}");
+        }
+        let a = parse(&["--blocks-csv", "--skip-policy", "on"]).unwrap();
+        assert!(a.types_options().blocks_csv && a.types_options().skip_policy);
+        for bad in [
+            &["--skip-policy"][..],
+            &["--skip-policy", "true"],
+            &["--skip-policy", "oui"],
+            &["--ruler-purity"],
+            &["--ruler-purity", "0.49"],
+            &["--ruler-purity", "1.01"],
+            &["--ruler-purity=-1"],
+            &["--ruler-purity", "NaN"],
+            &["--ruler-purity", "inf"],
+            &["--ruler-purity", "0,7"],
+            &["--blocks-csv", "on"],
+        ] {
+            assert!(parse(bad).is_err(), "{bad:?}");
+        }
+        assert!(parse_ruler_purity(" 0.7 ").is_ok());
+        assert!(parse_ruler_purity("-1").is_err());
+    }
 
     #[test]
     fn ranges_and_sha_parse() {
@@ -2441,6 +2624,7 @@ mod tests {
                     stop_when_complete: false,
                     force: false,
                     progress_every: 0,
+                    ruler_purity: None,
                 },
                 &mut std::io::sink(),
             )

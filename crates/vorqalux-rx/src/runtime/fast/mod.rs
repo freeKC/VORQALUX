@@ -1823,6 +1823,59 @@ mod tests {
         assert_eq!(FastSubmit::SkippedStandby.code(), 1);
     }
 
+    /// REC-H-01 (TEST) : le seuil de pureté des règles latérales effectif paraît dans les trois
+    /// sorties de la vue de configuration : instantané complet, ligne `start` de la trace JSONL
+    /// et rapport final ; 0.95 sans le champ, la valeur donnée sinon.
+    #[test]
+    fn ruler_purity_is_traced_in_snapshot_trace_and_final_report() {
+        let dir = tempfile::Builder::new()
+            .prefix("vqrx-ruler-purity-")
+            .tempdir()
+            .unwrap();
+        for (k, (json, v, text)) in [
+            ("", 0.95f32, "0.95"),
+            (r#"{"ruler_purity": 0.7}"#, 0.7f32, "0.7"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let sub = dir.path().join(format!("s{k}"));
+            let s = FastSession::create(&sub.join("store"), json).unwrap();
+            let trace = sub.join("trace.jsonl");
+            s.start_trace(&trace).unwrap();
+            let field = format!(r#""ruler_purity":{text}}}"#);
+            let snap = s.snapshot().unwrap();
+            assert_eq!(
+                snap.config.as_ref().unwrap().ruler_purity.to_bits(),
+                v.to_bits()
+            );
+            assert!(s.snapshot_json().unwrap().contains(&field), "{json}");
+            let fin = s.finalize().unwrap();
+            let c = fin
+                .snapshot
+                .config
+                .as_ref()
+                .expect("vue de configuration finale");
+            assert_eq!(c.ruler_purity.to_bits(), v.to_bits());
+            assert!(
+                serde_json::to_string(&fin).unwrap().contains(&field),
+                "{json}"
+            );
+            s.stop_trace().unwrap();
+            s.close();
+            let text_trace = std::fs::read_to_string(&trace).unwrap();
+            let start = text_trace.lines().next().expect("ligne start");
+            let line: serde_json::Value = serde_json::from_str(start).unwrap();
+            assert_eq!(line["event"], "start");
+            assert!(start.contains(&field), "{start}");
+            assert_eq!(
+                line["config"]["ruler_purity"].as_f64().map(|x| x as f32),
+                Some(v),
+                "{json}"
+            );
+        }
+    }
+
     /// Lot 2, corrections (B2 c, I3). TEST, SIMULATION (caméra synthétique `fast-synth`) : le
     /// fil d'ingestion est BLOQUÉ 2,5 s (verrou de l'ingestion tenu par le test) pendant qu'une
     /// source non exempte reçoit, au rythme de la caméra, des images à bandeau. Ni veille (la

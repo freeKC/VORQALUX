@@ -434,3 +434,26 @@ arbre propre, produit par l'outil corrigé (tables `FEUILLES_SCHEMA` et `TEXTE_D
 invariante `88320022ac818a4cb2d8241dfd0c1a3178e379621d61c968c8c176f988e12de4`, empreinte globale
 `a8aa5160856033287acc7074f606db236442f31e731bcc8b9bb2db23466dee21`. Les empreintes invariantes
 citées plus haut (`fce4495e…2615`) valent pour l'outil d'avant ces deux corrections.
+
+## Relevé après MIG-8c et REC-H-01, nouvelle référence archivée (2026-12-11)
+
+Relevé sur arbre propre de la révision `3fb6051` (après MIG-8c, descente du runtime d'émission dans
+`vorqalux-tx`, et après REC-H-01, seuil de pureté des règles latérales réglable) : 1 147 s,
+76 entrées, 75 OK et 1 NOT RUN (`formats/oracle/p0_reference`, faute de cv2 et de numpy). Sa
+comparaison complète à la référence précédente (`comparaison_rec_h_01.txt`) liste 7 écarts :
+
+- 5 entrées évolutives `outils/check_deps/*` (arbre des dépendances et sorties de l'outil) :
+  attendues, elles datent de MIG-8c (arêtes de `vorqalux-desktop` et de `vorqalux-tx`, règle des
+  outils de recherche). Le relevé de MIG-8c seul (arbre modifié, gardé hors dépôt) n'avait aucun
+  écart invariant : empreinte invariante `88320022…12de4` inchangée ;
+- une seule entrée invariante, `reception/ff1/ffi-fast-replay-croise` (`bilan.json` et
+  `bilan_stable.json`) : la configuration tracée de la session gagne le champ
+  `snapshot.config.ruler_purity = 0.95` ; aucune autre clé ajoutée, retirée ou changée (CALCUL,
+  comparaison aplatie des deux bilans).
+
+Toutes les entrées de décodage (fichier reconstruit, blocs, états, rejeu F-r3 et `ff1-labreplay`
+compris) sont identiques : le réglage est sans effet à sa valeur par défaut.
+
+**Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `3fb6051`** :
+empreinte invariante `b6005f747b24990c3807be1704ddef19a174408a86f1920880e4f190b996ef58`, empreinte
+globale `8515fbdbb83961be2e38c81eff15bc0ee1ce909a5e2c596154bbe3a7b5486056`.

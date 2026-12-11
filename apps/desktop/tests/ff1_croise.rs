@@ -145,6 +145,7 @@ fn real_emitter_offscreen_synthetic_camera_late_arrival_fast_decode_pass() {
             stop_when_complete: false,
             force: false,
             progress_every: 0,
+            ruler_purity: None,
         },
         &mut std::io::sink(),
     )

@@ -15,7 +15,9 @@ import java.nio.ByteBuffer
  * ([nativeFastSubmitFrameSource], [nativeFastDeclareSource], [nativeFastStopSource], champs
  * `sources` et `fusion` de [nativeFastSnapshotJson]) ; 33 symboles JNI au total. ABI 2.2
  * ([ABI_MINOR]) : veille des sources sans bandeau ([FAST_SKIPPED_STANDBY]), mesures par source
- * (temps visé, gels, retards, types), jamais vus séparés ; aucune fonction nouvelle.
+ * (temps visé, gels, retards, types), jamais vus séparés ; aucune fonction nouvelle. ABI 2.3 :
+ * champ `ruler_purity` de la configuration de [nativeFastCreate] (RECHERCHE) ; aucune fonction
+ * nouvelle, [ABI_MINOR] reste 2 (l'application n'envoie pas ce champ).
  *
  * ## Règles générales
  *
@@ -54,7 +56,10 @@ object NativeCore {
      * Version mineure minimale attendue (champ `abi_minor` de [nativeVersion] ; absent = 0) :
      * nouvelles fonctions et nouveaux champs JSON sans rupture. Les fonctions des sources
      * multiples exigent `abi_minor >= 1` ; une bibliothèque plus ancienne lève
-     * `UnsatisfiedLinkError` à leur premier appel.
+     * `UnsatisfiedLinkError` à leur premier appel. Reste 2 avec une bibliothèque 2.3 : le
+     * minimum vaut pour ce que l'application emploie, et elle n'envoie pas `ruler_purity`
+     * (ABI 2.3) ; vérifier `abi_minor >= 3` avant d'envoyer ce champ (une bibliothèque 2.2 le
+     * refuse : champ inconnu).
      */
     const val ABI_MINOR: Int = 2
 
@@ -86,7 +91,7 @@ object NativeCore {
 
     /**
      * Version de la bibliothèque, en JSON :
-     * `{"abi":2,"abi_minor":2,"crate_name":"vq-ffi","version":"0.2.1","git_commit":null,
+     * `{"abi":2,"abi_minor":3,"crate_name":"vq-ffi","version":"0.2.1","git_commit":null,
      *   "target_arch":"aarch64","target_os":"android","build_profile":"release",
      *   "profile":"P0","packet_format":"V1","profiles":["P0","FF1"]}`.
      * Vérifier `abi == ABI_VERSION` au démarrage, et `abi_minor >= ABI_MINOR` avant d'employer
@@ -471,7 +476,11 @@ object NativeCore {
      *     exempte, la première déclarée encore en marche l'est ; `standby_single_source` (false :
      *     la veille n'agit qu'à partir de deux sources en marche ; une session à une source est
      *     inchangée ; true, essais seulement : sans exemption implicite). La source 0 est créée
-     *     ici avec les réglages du pipeline ci-dessus.
+     *     ici avec les réglages du pipeline ci-dessus ;
+     *   - RECHERCHE (ABI 2.3, exiger `abi_minor >= 3`) : `ruler_purity` 0.50..1.00 (0.95) :
+     *     pureté minimale des règles latérales d'une rangée propre du front FF1, seuil commun à
+     *     toutes les sources de la session ; absent, décodage inchangé ; valeur effective dans
+     *     `config.ruler_purity` de l'instantané, de la trace et du bilan.
      * @return handle opaque (> 0), à détruire par [nativeFastDestroy].
      */
     @JvmStatic external fun nativeFastCreate(storeDir: String, configJson: String): Long

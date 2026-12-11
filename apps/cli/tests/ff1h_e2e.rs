@@ -460,6 +460,7 @@ fn decode(capture: &Path, out: &Path, sha: &str) -> FastDecodeOptions {
         stop_when_complete: false,
         force: false,
         progress_every: 0,
+        ruler_purity: None,
     }
 }
 

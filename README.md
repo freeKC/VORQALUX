@@ -237,8 +237,10 @@ negative result, which will be published as such.
   framing, low resolution), and with three sensors: session H showed no difference at close range
   in 3840 × 2160 ([H_seance.md](docs/reports/H_seance.md)).
 - **Lower ruler purity threshold in the product decoder**: it rebuilt the double-distance takes as
-  a diagnostic variant; to be measured in the product, offline on all kept takes and in real time,
-  before any change of default ([H_seance.md](docs/reports/H_seance.md)).
+  a diagnostic variant. The threshold is now a session setting of the product decoder (default
+  0.95 unchanged) and, on four kept takes, the product setting reproduces the diagnostic figures;
+  still to be measured offline on all kept takes and in real time, before any change of default
+  ([H_seance.md](docs/reports/H_seance.md)).
 - **Two different physical receivers on the same emission**: protocol written, never run
   ([DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md)).
 - **Sustained real-time throughput on the phone**, over repeated runs rather than single takes.

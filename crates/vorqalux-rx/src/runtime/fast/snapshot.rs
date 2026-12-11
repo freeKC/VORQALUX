@@ -661,6 +661,9 @@ pub struct ConfigView {
     pub standby_exempt: Vec<u32>,
     /// Veille aussi avec une seule source.
     pub standby_single_source: bool,
+    /// Pureté minimale des règles latérales du front FF1, valeur effective (REC-H-01, ABI 2.3 ;
+    /// 0.95 par défaut), commune à toutes les sources de la session.
+    pub ruler_purity: f32,
 }
 
 /// Veille d'une source sans bandeau.

@@ -33,6 +33,7 @@
 //! | `auto_finalize` | booléen | true | SHA-256 final et publication dès que tous les chunks sont prouvés |
 //! | `fingerprint` | booléen | false | empreintes SHA-256 du décodage (mêmes définitions que `vq_fast_bench stages`) : identité PC / téléphone |
 //! | `neighbor_eq` | booléen | false | EXPÉRIMENTAL (lot L8c) : égaliseur à voisinage aveugle avant l'étalonnage (`vq_fast::ff1::neighbor`, zones 8 × 5, fenêtre de 8 états) ; son coût s'ajoute à l'étage d'étalonnage |
+//! | `ruler_purity` | 0.50..=1.00 | 0.95 | RECHERCHE (REC-H-01, ABI 2.3) : pureté minimale des règles latérales d'une rangée propre (`FrontOptions::purity` du front FF1) ; seuil GLOBAL de la session, le même pour toutes les sources ; une rangée moins pure n'est pas démodulée. Absent : 0.95, décodage inchangé |
 //! | `max_pipeline_threads` | 3..=64 ou null | null : max(16, fils de la source 0) | EXPÉRIMENTAL (multi-sources) : fils de pipeline au plus, toutes sources confondues (une source compte front + 1 + LDPC) ; absent, il couvre toujours la source 0 (toute configuration valide avant les sources multiples le reste) ; donné, il doit couvrir la source 0 |
 //! | `fusion_symbol_window` | 1024..=262144 | 65536 | EXPÉRIMENTAL : symboles récents suivis par le collecteur commun (attribution par source, recouvrement, contradictions) ; ≈ 7 Mio à 65 536, ≈ 28 Mio au plafond |
 //! | `standby_after_frames` | 0..=100000 | 60 | EXPÉRIMENTAL : une source passe en veille après N images TRAITÉES (finalisées par son front) consécutives sans bandeau (0 : jamais) ; jamais à l'horloge : une pause, une caméra arrêtée ou redémarrée, un retard d'ingestion ne comptent pas. En veille, une image sur `standby_every` est analysée, les autres sont ignorées sans copie ; plein régime dès qu'une image analysée porte un bandeau (noté par le front) |
@@ -52,6 +53,7 @@
 use serde::Deserialize;
 use vq_fast::ff1::realtime::{RealtimeConfig, DEFAULT_REGISTER_EVERY, MAX_THREADS};
 use vq_fast::ff1::{Ff1CodeSet, NeighborEqConfig, TrackingOptions};
+use vq_fast::FrontOptions;
 use vq_rx::ff1::ff1_limits;
 use vq_rx::multi::{CollectorLimits, SourceInfo};
 use vq_rx::Limits;
@@ -80,6 +82,27 @@ pub const DEFAULT_PIPELINE_THREADS: usize = 16;
 pub const MAX_SYMBOL_WINDOW: usize = 1 << 18;
 /// Plafond de `standby_after_frames`.
 pub const MAX_STANDBY_AFTER_FRAMES: u64 = 100_000;
+/// Borne basse de `ruler_purity` (REC-H-01).
+pub const MIN_RULER_PURITY: f32 = 0.50;
+/// Borne haute de `ruler_purity` (REC-H-01).
+pub const MAX_RULER_PURITY: f32 = 1.00;
+
+/// Contrôle d'un seuil de pureté des règles latérales (`ruler_purity`, option `--ruler-purity`
+/// de la CLI de recherche) : valeur finie de [`MIN_RULER_PURITY`] à [`MAX_RULER_PURITY`].
+pub fn check_ruler_purity(v: f32) -> Result<(), String> {
+    if v.is_finite() && (MIN_RULER_PURITY..=MAX_RULER_PURITY).contains(&v) {
+        Ok(())
+    } else {
+        Err(format!(
+            "ruler_purity {v} : valeur finie de {MIN_RULER_PURITY:.2} à {MAX_RULER_PURITY:.2} attendue"
+        ))
+    }
+}
+
+/// Seuil de pureté par défaut du front FF1 (0.95, `FrontOptions::default().purity`).
+pub fn default_ruler_purity() -> f32 {
+    FrontOptions::default().purity
+}
 
 /// Consentement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize)]
@@ -102,7 +125,7 @@ pub enum PinMode {
 }
 
 /// Configuration validée d'une session rapide.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields, default)]
 pub struct FastConfig {
     pub front_threads: usize,
@@ -135,6 +158,8 @@ pub struct FastConfig {
     pub auto_finalize: bool,
     pub fingerprint: bool,
     pub neighbor_eq: bool,
+    /// Pureté minimale des règles latérales (REC-H-01) ; défaut 0.95.
+    pub ruler_purity: f32,
     pub max_pipeline_threads: Option<usize>,
     pub fusion_symbol_window: usize,
     pub fusion_state_window: usize,
@@ -180,6 +205,7 @@ impl Default for FastConfig {
             auto_finalize: true,
             fingerprint: false,
             neighbor_eq: false,
+            ruler_purity: default_ruler_purity(),
             max_pipeline_threads: None,
             fusion_symbol_window: vq_rx::multi::DEFAULT_SYMBOL_WINDOW,
             fusion_state_window: vq_rx::multi::DEFAULT_STATE_WINDOW,
@@ -304,6 +330,7 @@ impl FastConfig {
         if !(64..=1 << 16).contains(&self.fusion_state_window) {
             return Err(bad("fusion_state_window hors de 64..=65536"));
         }
+        check_ruler_purity(self.ruler_purity).map_err(bad)?;
         self.expected_sha256()?;
         self.expected_tag()?;
         self.limits().validate().map_err(|e| bad(e.to_string()))
@@ -377,6 +404,7 @@ impl FastConfig {
         rt.receiver.front.register_every = self.register_every;
         rt.receiver.back_tolerance = self.back_tolerance;
         rt.receiver.neighbor_eq = self.neighbor_eq.then(NeighborEqConfig::default);
+        rt.receiver.front.purity = self.ruler_purity;
         rt
     }
 
@@ -671,5 +699,95 @@ mod tests {
             let e = FastConfig::parse(bad).unwrap_err();
             assert_eq!(e.code(), "INVALID_ARGUMENT", "{bad}");
         }
+    }
+
+    /// Corps de `realtime()` d'avant REC-H-01 (sans la ligne de `ruler_purity`) : référence de
+    /// la non-régression au défaut.
+    fn realtime_before_ruler_purity(c: &FastConfig) -> RealtimeConfig {
+        let mut rt = RealtimeConfig {
+            front_threads: c.front_threads,
+            ldpc_threads: c.ldpc_threads,
+            input_queue: c.input_queue,
+            calib_queue: c.calib_queue,
+            ldpc_queue: c.ldpc_queue,
+            degrade: c.degrade,
+            skip_covered_backlog: c.skip_covered_backlog,
+            ldpc_cap_backlog: c.ldpc_cap_backlog,
+            ldpc_capped_iterations: c.ldpc_capped_iterations,
+            ..RealtimeConfig::default()
+        };
+        rt.receiver.codes = c.codes();
+        rt.receiver.front.tracking = if c.tracking {
+            TrackingOptions::enabled()
+        } else {
+            TrackingOptions::default()
+        };
+        rt.receiver.front.register_every = c.register_every;
+        rt.receiver.back_tolerance = c.back_tolerance;
+        rt.receiver.neighbor_eq = c.neighbor_eq.then(NeighborEqConfig::default);
+        rt
+    }
+
+    /// REC-H-01 : `ruler_purity` absent ou égal à 0.95 = seuil du front au bit près et mêmes
+    /// réglages du pipeline qu'avant le champ ; une valeur admise atteint le front ; hors bornes,
+    /// non finie ou non numérique : INVALID_ARGUMENT.
+    #[test]
+    fn ruler_purity_keeps_the_default_bit_for_bit_and_reaches_the_front() {
+        let d = FastConfig::parse("").unwrap();
+        assert_eq!(d.ruler_purity.to_bits(), 0.95f32.to_bits());
+        assert_eq!(
+            d.ruler_purity.to_bits(),
+            FrontOptions::default().purity.to_bits()
+        );
+        let rt = d.realtime();
+        assert_eq!(
+            rt.receiver.front.purity.to_bits(),
+            RealtimeConfig::default().receiver.front.purity.to_bits()
+        );
+        assert_eq!(
+            format!("{rt:?}"),
+            format!("{:?}", realtime_before_ruler_purity(&d))
+        );
+        // 0.95 écrit dans le JSON : la même valeur f32, bit à bit.
+        let e = FastConfig::parse(r#"{"ruler_purity": 0.95}"#).unwrap();
+        assert_eq!(e.ruler_purity.to_bits(), 0.95f32.to_bits());
+        assert_eq!(e, d);
+        assert_eq!(format!("{:?}", e.realtime()), format!("{rt:?}"));
+        // Une configuration d'avant le champ garde ses réglages.
+        let old = r#"{"front_threads": 3, "neighbor_eq": true, "register_every": 1}"#;
+        let c = FastConfig::parse(old).unwrap();
+        assert_eq!(
+            format!("{:?}", c.realtime()),
+            format!("{:?}", realtime_before_ruler_purity(&c))
+        );
+        // Valeur admise : transmise au front (seul champ du pipeline qui change).
+        for (json, v) in [("0.70", 0.70f32), ("0.5", 0.5), ("1", 1.0), ("1.00", 1.0)] {
+            let c = FastConfig::parse(&format!(r#"{{"ruler_purity": {json}}}"#)).unwrap();
+            assert_eq!(c.ruler_purity.to_bits(), v.to_bits(), "{json}");
+            let rt = c.realtime();
+            assert_eq!(rt.receiver.front.purity.to_bits(), v.to_bits(), "{json}");
+            let mut before = realtime_before_ruler_purity(&c);
+            before.receiver.front.purity = v;
+            assert_eq!(format!("{rt:?}"), format!("{before:?}"), "{json}");
+        }
+        for bad in [
+            r#"{"ruler_purity": 0.49}"#,
+            r#"{"ruler_purity": 1.01}"#,
+            r#"{"ruler_purity": -1}"#,
+            r#"{"ruler_purity": 0}"#,
+            r#"{"ruler_purity": 1e40}"#,
+            r#"{"ruler_purity": "0.9"}"#,
+            r#"{"ruler_purity": null}"#,
+            r#"{"ruler_purity": true}"#,
+            r#"{"ruler_purety": 0.9}"#,
+        ] {
+            let e = FastConfig::parse(bad).unwrap_err();
+            assert_eq!(e.code(), "INVALID_ARGUMENT", "{bad}");
+        }
+        assert!(check_ruler_purity(f32::NAN).is_err());
+        assert!(check_ruler_purity(f32::INFINITY).is_err());
+        assert!(check_ruler_purity(MIN_RULER_PURITY).is_ok());
+        assert!(check_ruler_purity(MAX_RULER_PURITY).is_ok());
+        assert_eq!(default_ruler_purity().to_bits(), 0.95f32.to_bits());
     }
 }

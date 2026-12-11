@@ -2,12 +2,12 @@
  "contexte": {
   "arbre": [],
   "binaires": {
-   "ff1-labreplay.exe": "63a8f1232eda63ada0cc35ee55e11b40a9ac2c98325b724fc8c58ec34b205891",
-   "vorqalux-tx.exe": "dbceb2d72615c9343540d69e98eb092b4785d6d655501aaa28deda70066d95b1",
-   "vorqalux.exe": "d27580b5e358dc5f88970830ff285a41c1760d3bf59d71ecd2402adf94e520aa",
-   "vq_ffi_fast_replay.exe": "a9df94985200500f8d65a7de77eb03d414baa1a5033bbbaa1fb8496c8fd28447"
+   "ff1-labreplay.exe": "16245d401aaf68b09906faa00d3bcef2e428d0f61c4e54f5913fab3c7bf8be79",
+   "vorqalux-tx.exe": "f0a06f9113d3cc16a2ea214df0018c580342fa9dbfabec03881a9e428a1b27fe",
+   "vorqalux.exe": "69394febd5bebbddbde5d022280a1c235f3bd45b9ecab10625b11dd54343a34a",
+   "vq_ffi_fast_replay.exe": "35091b242b106942bfb1d1490ff4e050379f0e81373921adcb6055e0f7bd7062"
   },
-  "binaires_reconstruits": true,
+  "binaires_reconstruits": false,
   "construction": "cargo build --release --locked --offline -j 4 -p vorqalux -p vorqalux-desktop ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay",
   "options": {
    "filtre": null,
@@ -20,7 +20,7 @@
    "formats",
    "outils"
   ],
-  "revision": "2aaa80ffede135fc62b63273c8e665fa934ee875",
+  "revision": "3fb60514a8471edb2992017dbc9cdd98853c847c",
   "script_sha256": "80f6bab2a8bbb5e9777cb6d73c298bf0d9969f822d480a40eb57cefaa60581bc",
   "variables": {
    "VORQALUX_BASH": false,
@@ -34,8 +34,8 @@
    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
   }
  },
- "empreinte_globale": "a8aa5160856033287acc7074f606db236442f31e731bcc8b9bb2db23466dee21",
- "empreinte_invariante": "88320022ac818a4cb2d8241dfd0c1a3178e379621d61c968c8c176f988e12de4",
+ "empreinte_globale": "8515fbdbb83961be2e38c81eff15bc0ee1ce909a5e2c596154bbe3a7b5486056",
+ "empreinte_invariante": "b6005f747b24990c3807be1704ddef19a174408a86f1920880e4f190b996ef58",
  "entrees": [
   {
    "champs_retires": [
@@ -3435,30 +3435,30 @@
     {
      "nom": "cargo_tree_normal.txt",
      "normalisation": "aucune",
-     "octets": 16676,
+     "octets": 16830,
      "role": "sortie",
-     "sha256": "32268a0d465c367ec6e918f7222b22c33c26619580c6f1252844e24103c77d24"
+     "sha256": "78f87743ea53c24a2381b8005586fdbb4d7e820ad7e60a0f018c04c50f3b1a99"
     },
     {
      "nom": "check_deps_cargo_tree.txt",
      "normalisation": "aucune",
-     "octets": 20737,
+     "octets": 14116,
      "role": "sortie",
-     "sha256": "c08b99a582021d54d0a81c1c5fb5b7f87be8de73350fb0f88a52e9e02edf4ad9"
+     "sha256": "17418bd203e5eb5d523caed77b40ac9caedd76eb8ceee827faa15a6a3e1b8932"
     },
     {
      "nom": "check_deps_cargo_tree.json",
      "normalisation": "aucune",
-     "octets": 81937,
+     "octets": 63108,
      "role": "sortie",
-     "sha256": "2603859bd4c3327927c67839e243e41945f5f2aa5fece6dabc79de05f96b4710"
+     "sha256": "cbe5b8f2c3c794afb6591fd71ccf81eeafaa946fa12f02aee39fd8cf9948da37"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/cargo-tree",
    "partie": "outils",
-   "sha256": "3229a79118d8278b947608e95ea5771ca8f82540e6f9ffb91ec955bc499f6bfd",
+   "sha256": "d7f77d126a84165af27fabcf76cf1bd747600ec3e5252b2ea4c9713ce065c521",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3472,16 +3472,16 @@
     {
      "nom": "check_deps.json",
      "normalisation": "aucune",
-     "octets": 81537,
+     "octets": 62708,
      "role": "sortie",
-     "sha256": "264514a1e7cf82742ebce229e134fa1d9a93760ab05072f912361d8b34679aad"
+     "sha256": "ddd6f76ec12d37555c726e86f54f634bc6999ca58a1072871f1b3e74d1df5c78"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/json",
    "partie": "outils",
-   "sha256": "ca10bef7ee86298dd3c562dcb3a62cbc39066a61f97dfb2e67b40ec294dbfa2e",
+   "sha256": "e2c76d2c33ad50f9696660a0a63616d3af05590dff18fbb2eb6e2362f4b60c45",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3495,16 +3495,16 @@
     {
      "nom": "check_deps.txt",
      "normalisation": "aucune",
-     "octets": 20556,
+     "octets": 13935,
      "role": "sortie",
-     "sha256": "225a56c61fbbdad2bc4da2fab75de7d99636feefc1fa11fe2cf77a23f6b9bfea"
+     "sha256": "ba81abe6d015e555de12704b150909a72a8f3393a2d3bf502a26219102ecdd7f"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/texte",
    "partie": "outils",
-   "sha256": "0f1a10a932207a9a9a4709b3414d5c8b8e0aa73d2396b89980642d3fe87e39ed",
+   "sha256": "c533296c186697464544d4f96f3e043541d90cc8018cca8657981a61ad419aaf",
    "statut": "OK",
    "valeurs": {}
   },
@@ -4227,23 +4227,23 @@
     {
      "nom": "bilan_stable.json (chemins FFI_STABLES de bilan.json)",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 3864,
+     "octets": 3888,
      "role": "sortie",
-     "sha256": "7c834c5b61a66a2a67f477632c7cfe5f8dcbd5edda951419f4653d77631a6dc4"
+     "sha256": "655acd430adc401ba9ff0d5564c2fe829512b7b2d1e87ad413663dcbbb7e333a"
     },
     {
      "nom": "bilan.json",
      "normalisation": "structure seule : chemins des clés triés, valeurs retirées",
-     "octets": 29547,
+     "octets": 29576,
      "role": "sortie",
-     "sha256": "ca5524ae72854c02cbd225114723993da28ef3485e7adbb4ff87195de7d0cbfb"
+     "sha256": "d67b3cc72770b2bacd34c6420f9aa652c082283367e24a738bf0f4aecd6c1ee1"
     }
    ],
    "invariant": true,
    "nature": "SIMULATION",
    "nom": "reception/ff1/ffi-fast-replay-croise",
    "partie": "reception",
-   "sha256": "9e680686ceb0dadbe59b36660fbc57477cce928a36b95b6aa575069917475ad6",
+   "sha256": "75979a3fa50f6b74f47351fa7261c310d829946ab48b798071c5ff579b0bcf2e",
    "statut": "OK",
    "valeurs": {
     "final_file.sha256": "896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62",
