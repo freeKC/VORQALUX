@@ -5,10 +5,99 @@
 //! rafraîchissements : sur un écran dont la fréquence n'est pas multiple de la cible, la
 //! cadence effective (affichée) diffère légèrement de la cible.
 
-use vq_phy::profile::TILE_COUNT;
+use std::sync::OnceLock;
+use std::time::Instant;
+
+use vq_p0::profile::TILE_COUNT;
 use vq_sched::{
     joint_slice, BroadcastConfig, Geometry, Lane, LaneSet, PolicyChoice, MANIFEST_CYCLE_SLOTS,
 };
+
+/// Profondeur de pré-calcul (DOSSIER §9 : 2 à 4 états préparés au maximum).
+pub const PIPELINE_DEPTH: usize = 4;
+
+/// Fil de calcul du runtime d'émission signalé à l'hôte à son démarrage
+/// ([`TxPlatform::on_thread_start`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TxThread {
+    /// Fil de pré-calcul des états FF1 (`vq-ff1-precalc`), un par émission.
+    Precalc,
+    /// Fil du pool de rendu FF1 (`vq-ff1-render-N`, seulement si `render_threads` > 1), un
+    /// appel par fil du pool.
+    Render,
+}
+
+/// Services de l'hôte injectés dans le runtime d'émission (étape MIG-8b) : horloge monotone,
+/// fréquence de son compteur et libellé, crochet de démarrage des fils de calcul, identité du
+/// logiciel. Pointeurs de fonction et chaînes statiques : valeur `Copy`, sans état ni
+/// allocation. L'application fournit la sienne et la passe à chaque
+/// point d'entrée ; [`TxPlatform::PORTABLE`] ne sert qu'aux tests et aux hôtes sans horloge
+/// propre.
+///
+/// Cohérence de base exigée : `now_ns` doit être l'horloge que l'hôte lit lui-même sur son fil
+/// de présentation, car l'instant d'acquisition qu'il y lit est comparé à
+/// `PreparedState::ready_ns` (horloge injectée) pour `lead_ms`.
+#[derive(Debug, Clone, Copy)]
+pub struct TxPlatform {
+    /// Horloge monotone (ns) : fin de préparation de chaque état FF1, ancres des journaux,
+    /// origine des horloges simulées hors écran, attente des chemins cadencés (`--paced`) et
+    /// mesure du coût d'instrumentation de `simulate`.
+    pub now_ns: fn() -> u64,
+    /// Fréquence (Hz) du compteur sous-jacent, `None` si elle n'a pas de sens : champ
+    /// `qpc_frequency_hz` de la ligne `start` du journal P0.
+    pub frequency_hz: fn() -> Option<u64>,
+    /// Libellé de l'horloge `now_ns` : champ `clock` des lignes `start` des journaux FF1 et P0
+    /// et de l'objet `emission` du bilan P0.
+    pub clock_label: &'static str,
+    /// Appelé au début de chaque fil de calcul du runtime, sur ce fil ; rend vrai si l'hôte a
+    /// relevé sa priorité (`precalc_priority_raised` pour [`TxThread::Precalc`], valeur
+    /// ignorée pour [`TxThread::Render`]). Aucun autre fil du runtime ne l'appelle.
+    pub on_thread_start: fn(TxThread) -> bool,
+    /// Identité du logiciel hôte : objet `software` de la ligne `start` du journal FF1.
+    pub software: TxSoftware,
+}
+
+/// Nom et version du logiciel qui emploie le runtime d'émission.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxSoftware {
+    pub name: &'static str,
+    pub version: &'static str,
+}
+
+impl TxPlatform {
+    /// Défaut portable : temps écoulé depuis la première lecture (`Instant`), fréquence
+    /// absente, crochet de fil sans effet (rend faux), identité du paquet qui porte le runtime.
+    pub const PORTABLE: TxPlatform = TxPlatform {
+        now_ns: portable_now_ns,
+        frequency_hz: no_frequency,
+        clock_label: "Instant (ns depuis la première lecture)",
+        on_thread_start: no_thread_hook,
+        software: TxSoftware {
+            name: env!("CARGO_PKG_NAME"),
+            version: env!("CARGO_PKG_VERSION"),
+        },
+    };
+}
+
+impl Default for TxPlatform {
+    fn default() -> TxPlatform {
+        TxPlatform::PORTABLE
+    }
+}
+
+/// Horloge de [`TxPlatform::PORTABLE`] : nanosecondes écoulées depuis le premier appel.
+fn portable_now_ns() -> u64 {
+    static ORIGIN: OnceLock<Instant> = OnceLock::new();
+    ORIGIN.get_or_init(Instant::now).elapsed().as_nanos() as u64
+}
+
+fn no_frequency() -> Option<u64> {
+    None
+}
+
+fn no_thread_hook(_: TxThread) -> bool {
+    false
+}
 
 /// Mode de cadence choisi par l'utilisateur.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

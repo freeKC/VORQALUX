@@ -14,11 +14,9 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use vq_sched::{Broadcaster, FramePipeline, LaneSet, PipelineEvent, TxSession};
 
-use crate::broadcast::PIPELINE_DEPTH;
-use crate::cadence::{Cadence, CadenceMode};
+use crate::cadence::{Cadence, CadenceMode, TxPlatform, PIPELINE_DEPTH};
 use crate::emission::{Emission, EmissionMeta, EmissionRecorder, EmissionSource, PresentKind};
 use crate::txlog::{StartLine, TxLog, TxLogSummary, TxLogTarget, DEFAULT_CAPACITY};
-use crate::win32;
 
 /// Nature recopiée dans le bilan et le journal.
 pub const NATURE: &str = "simulation, sans écran";
@@ -38,9 +36,13 @@ pub struct SimOptions {
     /// Cadencé en temps réel : attendre l'instant simulé de chaque présentation (le thread
     /// d'écriture et le pré-calcul travaillent alors au rythme d'une vraie diffusion).
     pub paced: bool,
+    /// Services de l'hôte : horloge (origine de l'horloge simulée, attente cadencée, mesure du
+    /// coût d'instrumentation) et fréquence de la ligne `start` du journal.
+    pub platform: TxPlatform,
 }
 
-/// Coût mesuré de l'instrumentation par présentation (QPC autour de `on_present` + dépôt).
+/// Coût mesuré de l'instrumentation par présentation (horloge de l'hôte autour de
+/// `on_present` + dépôt).
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct CostStats {
     pub samples: u64,
@@ -96,10 +98,11 @@ pub fn run(session: TxSession, o: &SimOptions) -> Result<SimOutcome, String> {
     let cadence = Cadence::for_refresh(o.hz, o.mode)
         .map_err(|e| e.to_string())?
         .for_schedule(session.policy_choice());
-    let meta = EmissionMeta::for_session(&session, o.hz, EmissionSource::Simulation);
-    // Horloge simulée : origine = QPC au départ, puis période nominale exacte. Aucune ancre
-    // UTC : les instants simulés ne correspondent à aucune heure réelle.
-    let t_base = win32::qpc_ns();
+    let meta = EmissionMeta::for_session(&session, o.hz, EmissionSource::Simulation, o.platform);
+    let now_ns = o.platform.now_ns;
+    // Horloge simulée : origine = horloge de l'hôte au départ, puis période nominale exacte.
+    // Aucune ancre UTC : les instants simulés ne correspondent à aucune heure réelle.
+    let t_base = now_ns();
     let mut txlog = match &o.txlog {
         Some(target) => {
             let start = StartLine::new(
@@ -151,17 +154,17 @@ pub fn run(session: TxSession, o: &SimOptions) -> Result<SimOutcome, String> {
         }
         let t_ns = t_base + (elapsed_periods as f64 * period).round() as u64;
         if o.paced {
-            let now = win32::qpc_ns();
+            let now = now_ns();
             if t_ns > now {
                 std::thread::sleep(Duration::from_nanos(t_ns - now));
             }
         }
-        let c0 = win32::qpc_ns();
+        let c0 = now_ns();
         let record = recorder.on_present(t_ns, kind, false, &current);
         if let Some(log) = txlog.as_mut() {
             log.push(&record);
         }
-        costs.push(win32::qpc_ns().saturating_sub(c0));
+        costs.push(now_ns().saturating_sub(c0));
     }
     let wall_s = wall.elapsed().as_secs_f64();
     drop(pipe);
@@ -224,6 +227,7 @@ mod tests {
                 missed_every: Some(60),
                 txlog: Some(TxLogTarget::new(log.clone(), crate::txlog::DEFAULT_MAX_MB)),
                 paced: false,
+                platform: TxPlatform::PORTABLE,
             },
         )
         .unwrap();
@@ -316,6 +320,7 @@ mod tests {
                 crate::txlog::DEFAULT_MAX_MB,
             )),
             paced: false,
+            platform: TxPlatform::PORTABLE,
         }
     }
 
@@ -367,6 +372,55 @@ mod tests {
         let end: serde_json::Value = serde_json::from_str(text.lines().last().unwrap()).unwrap();
         assert_eq!(end["emission"]["utc_start"], serde_json::Value::Null);
         assert_eq!(end["emission"]["source"], "simulation");
+        crate::emission::tests::cleanup(&path);
+    }
+
+    /// Horloge factice constante (MIG-8b).
+    const FAKE_NS: u64 = 5_000_000_000;
+
+    fn fake_now() -> u64 {
+        FAKE_NS
+    }
+
+    fn fake_frequency() -> Option<u64> {
+        Some(1234)
+    }
+
+    /// Simulation P0 avec une plateforme factice : ancre `t_ns_ref`, `clock` et
+    /// `qpc_frequency_hz` de la ligne `start`, `clock` du bilan, origine des instants simulés (`t_ns` de la première ligne `present`,
+    /// `first_present_ns` du bilan) et mesure du coût d'instrumentation (nulle avec une horloge
+    /// constante) viennent de la valeur injectée.
+    #[test]
+    fn simulation_reads_only_the_injected_platform() {
+        let path = crate::emission::tests::sample_file("sim-plat", 100_000);
+        let log = path.with_file_name("plat.jsonl");
+        let o = SimOptions {
+            platform: TxPlatform {
+                now_ns: fake_now,
+                frequency_hz: fake_frequency,
+                clock_label: "test",
+                ..TxPlatform::PORTABLE
+            },
+            ..options(&log)
+        };
+        let out = run(open_session(&path), &o).unwrap();
+        assert_eq!(out.emission.first_present_ns, Some(FAKE_NS));
+        assert_eq!(out.instrumentation_cost.max_ns, 0);
+        assert_eq!(out.emission.clock, "test");
+        let text = std::fs::read_to_string(&log).unwrap();
+        let lines: Vec<serde_json::Value> = text
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect();
+        assert_eq!(lines[0]["event"], "start");
+        assert_eq!(lines[0]["t_ns_ref"], FAKE_NS);
+        assert_eq!(lines[0]["qpc_frequency_hz"], 1234);
+        assert_eq!(lines[0]["clock"], "test");
+        let end = lines.last().unwrap();
+        assert_eq!(end["event"], "end");
+        assert_eq!(end["emission"]["clock"], "test");
+        assert_eq!(lines[1]["event"], "present");
+        assert_eq!(lines[1]["t_ns"], FAKE_NS);
         crate::emission::tests::cleanup(&path);
     }
 }

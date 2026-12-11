@@ -16,7 +16,7 @@
 //! `--verify` recalcule ensuite chaque état par un rendu de référence DIRECT de la
 //! bibliothèque (nouvelle session, nouveau `Ff1StateProducer`, nouvelle géométrie, rendu
 //! séquentiel `Ff1Renderer` sans pré-calcul ni recyclage de tampons, et pour les deux premiers
-//! états la fonction unique `vq_fast::ff1::render_state`) et compte les octets d'écart (critère
+//! états la fonction unique `vq_ff1::render_state`) et compte les octets d'écart (critère
 //! du lot L5 : 0 octet sur 100 états). C'est un contrôle de PLOMBERIE (fil de pré-calcul,
 //! recyclage des tampons, pool de rendu) : la référence vient du même producteur et du même rendu,
 //! elle ne peut détecter aucune erreur de ceux-ci. La preuve indépendante est la relecture des
@@ -36,19 +36,21 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
-use vq_fast::ff1::{Ff1CodeSet, Ff1Header};
+use vq_ff1::{Ff1CodeSet, Ff1Header};
 use vq_sched::{FastConfig, PolicyChoice, TxConfig, TxSession};
 
-use crate::fast_args::{fast_config, framing_for, random_counter, FastSettings, Framing, Store};
+use crate::cadence::TxPlatform;
 use crate::fast_log::{Ff1TxLog, Ff1TxLogSummary, FF1_TXLOG_FORMAT};
 use crate::fast_present::{PresentSummary, Presenter, StateMeta};
 use crate::fast_prod::{
     producer_and_renderer, EmissionInfo, EndReason, Event, FastPipeline, FastSource, Next,
     PreparedState,
 };
-use crate::prepare::hex;
+use crate::fast_settings::{
+    fast_config, framing_for, random_counter, FastSettings, Framing, Store,
+};
+use crate::prepare::{hex, same_file};
 use crate::txlog::TxLogTarget;
-use crate::win32;
 
 /// Nature recopiée dans le bilan et le journal.
 pub const NATURE: &str = "simulation, sans écran";
@@ -56,7 +58,7 @@ pub const NATURE: &str = "simulation, sans écran";
 /// Délai maximal d'attente d'un état (pré-calcul bloqué).
 const STATE_TIMEOUT: Duration = Duration::from_secs(120);
 
-/// États rendus aussi par la fonction unique `vq_fast::ff1::render_state` à la vérification.
+/// États rendus aussi par la fonction unique `vq_ff1::render_state` à la vérification.
 const ONE_SHOT_STATES: u64 = 2;
 
 /// Résultat de `--verify`.
@@ -71,7 +73,7 @@ pub struct VerifyOutcome {
     /// Empreintes SHA-256 comparées (toujours).
     pub sha256_compared: u64,
     pub sha256_mismatches: u64,
-    /// États rendus aussi par `vq_fast::ff1::render_state` (codes décidés seulement).
+    /// États rendus aussi par `vq_ff1::render_state` (codes décidés seulement).
     pub one_shot_states: u64,
     pub one_shot_differing: u64,
     pub wall_s: f64,
@@ -156,7 +158,8 @@ pub fn open_session(file: &Path) -> Result<TxSession, String> {
     .map_err(|e| format!("{} : {e}", file.display()))
 }
 
-/// Ligne `start` du journal.
+/// Ligne `start` du journal ; libellé de l'horloge et identité du logiciel fournis par l'hôte
+/// (`platform`).
 #[allow(clippy::too_many_arguments)] // champs indépendants de la ligne, tous nommés
 pub fn start_line(
     nature: &str,
@@ -167,12 +170,14 @@ pub fn start_line(
     t_ns_ref: u64,
     utc_ref: Option<String>,
     warnings: &[String],
+    platform: TxPlatform,
 ) -> serde_json::Value {
     serde_json::json!({
         "type": "start",
         "format": FF1_TXLOG_FORMAT,
-        // Nom du binaire (`vorqalux-tx`), pas celui du paquet (`vorqalux-desktop` depuis MIG-1b).
-        "software": {"name": env!("CARGO_BIN_NAME"), "version": env!("CARGO_PKG_VERSION")},
+        // Identité donnée par l'hôte (émetteur de bureau : nom du binaire `vorqalux-tx`, pas
+        // celui du paquet `vorqalux-desktop` depuis MIG-1b).
+        "software": {"name": platform.software.name, "version": platform.software.version},
         "nature": nature,
         "profile": "fast",
         "screen": screen,
@@ -180,7 +185,7 @@ pub fn start_line(
         "hold": hold,
         "nominal_states_per_s": hz / f64::from(hold),
         "emission": info,
-        "clock": "QueryPerformanceCounter (ns)",
+        "clock": platform.clock_label,
         "t_ns_ref": t_ns_ref,
         "utc_ref": utc_ref,
         "warnings": warnings,
@@ -188,12 +193,14 @@ pub fn start_line(
 }
 
 /// Pré-calcul de la session `session` sur l'écran `width × height` : trame (format, ou
-/// programme validé type par type sur cet écran), réglages du carrousel.
+/// programme validé type par type sur cet écran), réglages du carrousel ; `platform` : horloge
+/// et crochet de fil de l'hôte ([`FastSource::new`]).
 pub fn source_for(
     session: TxSession,
     width: u32,
     height: u32,
     s: &FastSettings,
+    platform: TxPlatform,
 ) -> Result<(FastSource, Framing, FastConfig), String> {
     let framing = framing_for(width, height, s)?;
     let config = fast_config(s, session.manifest().chunk_count);
@@ -205,14 +212,16 @@ pub fn source_for(
         config,
         counter0,
         s.render_threads,
+        platform,
     )?;
     Ok((src, framing, config))
 }
 
-/// Attend l'instant `target_ns` de l'horloge monotone (sommeil puis attente active courte).
-fn wait_until(target_ns: u64) {
+/// Attend l'instant `target_ns` de l'horloge monotone `now_ns` (sommeil puis attente active
+/// courte).
+fn wait_until(now_ns: fn() -> u64, target_ns: u64) {
     loop {
-        let now = win32::qpc_ns();
+        let now = now_ns();
         if now >= target_ns {
             return;
         }
@@ -226,10 +235,13 @@ fn wait_until(target_ns: u64) {
 }
 
 /// Lance le chemin hors écran. Aucune fenêtre n'est ouverte, aucun GPU n'est utilisé.
+/// `platform` : horloge de l'hôte (ancre du journal, origine de l'horloge simulée, attente de
+/// `--paced`) et crochet de fil du pré-calcul.
 pub fn run(
     file: &Path,
     s: &FastSettings,
     txlog: Option<&TxLogTarget>,
+    platform: TxPlatform,
 ) -> Result<OffscreenOutcome, String> {
     let o = s
         .offscreen
@@ -238,7 +250,13 @@ pub fn run(
     std::fs::create_dir_all(&o.dir).map_err(|e| format!("{} : {e}", o.dir.display()))?;
     let wall = Instant::now();
     let session = open_session(file)?;
-    let (src, framing, config) = source_for(session, u32::from(o.width), u32::from(o.height), s)?;
+    let (src, framing, config) = source_for(
+        session,
+        u32::from(o.width),
+        u32::from(o.height),
+        s,
+        platform,
+    )?;
     let info = src.info.clone();
     let counter0 = info.initial_counter;
     let warnings = s.warnings();
@@ -249,7 +267,7 @@ pub fn run(
         .into_iter()
         .flatten()
     {
-        if crate::same_file(p, file) {
+        if same_file(p, file) {
             return Err(format!(
                 "{} désigne le fichier à diffuser : refusé (il serait écrasé)",
                 p.display()
@@ -266,7 +284,7 @@ pub fn run(
         )),
         None => None,
     };
-    let t_base = win32::qpc_ns();
+    let t_base = (platform.now_ns)();
     let mut log = match txlog {
         Some(t) => Some(
             Ff1TxLog::create(
@@ -281,6 +299,7 @@ pub fn run(
                     t_base,
                     None,
                     &warnings,
+                    platform,
                 ),
             )
             .map_err(|e| format!("journal {} : {e}", t.path.display()))?,
@@ -427,10 +446,10 @@ pub fn run(
         // du fil (granularité de l'ordonnanceur Windows) n'est pas un rafraîchissement manqué
         // d'écran. Seules les présentations faute d'état prêt prolongent un état.
         let acquire = match target {
-            None => *base.insert(win32::qpc_ns()),
+            None => *base.insert((platform.now_ns)()),
             Some(t) => {
                 if o.paced {
-                    wait_until(t);
+                    wait_until(platform.now_ns, t);
                 }
                 t
             }
@@ -573,7 +592,7 @@ pub fn verify(
                 counter,
                 tag,
             };
-            let one = vq_fast::ff1::render_state(&header, &refs)
+            let one = vq_ff1::render_state(&header, &refs)
                 .map_err(|e| format!("référence, état {seq} : {e}"))?;
             v.one_shot_states += 1;
             if one != img {
@@ -605,4 +624,110 @@ pub fn verify(
     }
     v.wall_s = t0.elapsed().as_secs_f64();
     Ok(v)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::cadence::{TxSoftware, TxThread};
+    use crate::fast_settings::{OffscreenSettings, DEFAULT_EPSILON, DEFAULT_HOLD, DEFAULT_HZ};
+
+    /// Horloge factice constante (MIG-8b) : tout instant lu par le runtime vaut cette valeur.
+    const FAKE_NS: u64 = 5_000_000_000;
+
+    fn fake_now() -> u64 {
+        FAKE_NS
+    }
+
+    fn fake_frequency() -> Option<u64> {
+        Some(1234)
+    }
+
+    /// Crochet qui ne relève rien : sous Windows, le crochet de l'application rendrait vrai.
+    fn fake_hook(_: TxThread) -> bool {
+        false
+    }
+
+    fn fake_platform() -> TxPlatform {
+        TxPlatform {
+            now_ns: fake_now,
+            frequency_hz: fake_frequency,
+            clock_label: "test",
+            on_thread_start: fake_hook,
+            software: TxSoftware {
+                name: "hôte de test",
+                version: "9.8.7",
+            },
+        }
+    }
+
+    fn settings(dir: &Path) -> FastSettings {
+        FastSettings {
+            code: 1,
+            codes: Ff1CodeSet::Decided,
+            hold: DEFAULT_HOLD,
+            epsilon: DEFAULT_EPSILON,
+            rho: 0.0,
+            window: None,
+            module: 8,
+            cell: 2,
+            program: None,
+            single_type_program: None,
+            max_states: Some(5),
+            max_seconds: None,
+            looped: true,
+            initial_counter: Some(7),
+            render_threads: 2,
+            offscreen: Some(OffscreenSettings {
+                dir: dir.join("tx"),
+                width: 1280,
+                height: 800,
+                hz: DEFAULT_HZ,
+                store: Store::Hashes,
+                max_raw_bytes: 0,
+                paced: false,
+                verify: false,
+            }),
+        }
+    }
+
+    /// Chemin hors écran FF1 avec une plateforme factice : l'ancre `t_ns_ref`, le libellé
+    /// `clock` et l'objet `software` de la ligne `start`, l'origine de l'horloge simulée (`t_acquired_ns` de `first_present`), le
+    /// `t_ready_ns` de chaque ligne `state` et `precalc_priority_raised` viennent de la valeur
+    /// injectée, pas de l'horloge ni du crochet de l'application.
+    #[test]
+    fn offscreen_ff1_reads_only_the_injected_platform() {
+        let dir = std::env::temp_dir().join(format!("vq-fastoff-plat-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("source.bin");
+        let data: Vec<u8> = (0..300_000u32)
+            .map(|i| (i.wrapping_mul(2_654_435_761) >> 11) as u8)
+            .collect();
+        std::fs::write(&file, data).unwrap();
+        let log = dir.join("txlog.jsonl");
+        let target = TxLogTarget::new(log.clone(), crate::txlog::DEFAULT_MAX_MB);
+        let out = run(&file, &settings(&dir), Some(&target), fake_platform()).unwrap();
+        assert_eq!(out.states_indexed, 5);
+        assert!(!out.precalc_priority_raised);
+        let lines: Vec<serde_json::Value> = std::fs::read_to_string(&log)
+            .unwrap()
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect();
+        assert_eq!(lines[0]["type"], "start");
+        assert_eq!(lines[0]["t_ns_ref"], FAKE_NS);
+        assert_eq!(lines[0]["clock"], "test");
+        assert_eq!(lines[0]["software"]["name"], "hôte de test");
+        assert_eq!(lines[0]["software"]["version"], "9.8.7");
+        assert_eq!(lines[1]["type"], "first_present");
+        assert_eq!(lines[1]["t_acquired_ns"], FAKE_NS);
+        let states: Vec<&serde_json::Value> =
+            lines.iter().filter(|l| l["type"] == "state").collect();
+        assert_eq!(states.len(), 5);
+        assert!(
+            states.iter().all(|l| l["t_ready_ns"] == FAKE_NS),
+            "{states:?}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

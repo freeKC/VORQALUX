@@ -36,6 +36,10 @@ vq-sched = { path = "../../crates/sched" }
 vq-phy = { path = "../../crates/phy" }
 # Profil rapide FF1 (ADR 0012, lot L5) : format, rendu des états (crate interne).
 vq-fast = { path = "../../crates/fast" }
+# Crates de format (MIG-8b) : le runtime d'émission importe le format et le rendu FF1 de vq-ff1
+# et le format P0 de vq-p0 directement, sans passer par les réexports de vq-fast et vq-phy.
+vq-ff1 = { path = "../../crates/vq-ff1" }
+vq-p0 = { path = "../../crates/vq-p0" }
 # Pool borné du fil de pré-calcul FF1 et empreintes SHA-256 des états hors écran : versions
 # déjà épinglées dans le workspace (Cargo.lock), MIT OR Apache-2.0, sans E/S réseau.
 rayon = "=1.12.0"

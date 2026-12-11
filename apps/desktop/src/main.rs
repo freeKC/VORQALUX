@@ -50,6 +50,7 @@ mod fast_log;
 mod fast_offscreen;
 mod fast_present;
 mod fast_prod;
+mod fast_settings;
 mod fast_window;
 mod gpu;
 mod gui;
@@ -75,7 +76,7 @@ use crate::app::{App, CliBroadcast, Mode, UserEvent};
 use crate::cadence::{fr, human_duration, human_size, CadenceMode};
 use crate::emission::Emission;
 use crate::fast_args::{FastArgs, Profile};
-use crate::prepare::FileInfo;
+use crate::prepare::{same_file, FileInfo};
 use crate::selftest::SelftestOptions;
 use crate::txlog::{TxLogSummary, TxLogTarget, DEFAULT_MAX_MB};
 
@@ -569,22 +570,6 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
     }
 }
 
-/// Vrai si `a` et `b` désignent le même fichier : chemins canoniques s'ils existent tous deux,
-/// sinon chemins absolus normalisés (casse ignorée sous Windows). Limite : deux liens physiques
-/// distincts vers un même fichier ne sont pas reconnus.
-fn same_file(a: &std::path::Path, b: &std::path::Path) -> bool {
-    if let (Ok(x), Ok(y)) = (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
-        return x == y;
-    }
-    match (std::path::absolute(a), std::path::absolute(b)) {
-        (Ok(x), Ok(y)) if cfg!(windows) => {
-            x.to_string_lossy().to_lowercase() == y.to_string_lossy().to_lowercase()
-        }
-        (Ok(x), Ok(y)) => x == y,
-        _ => false,
-    }
-}
-
 /// Refuse, avant toute écriture, un bilan ou un journal qui écraserait le fichier à diffuser,
 /// ou un bilan et un journal confondus.
 fn check_outputs(
@@ -667,6 +652,7 @@ fn run_simulate(
             missed_every,
             txlog,
             paced,
+            platform: win32::TX_PLATFORM,
         },
     )?;
     let mut so = std::io::stdout().lock();
@@ -749,14 +735,14 @@ fn run_fast_send(
     // avant la préparation du fichier (à l'écran, le même contrôle a lieu avant la création de
     // la fenêtre).
     if let Some(o) = &settings.offscreen {
-        match fast_args::framing_for(u32::from(o.width), u32::from(o.height), &settings) {
+        match fast_settings::framing_for(u32::from(o.width), u32::from(o.height), &settings) {
             Err(e) => return usage(e),
-            Ok(fast_args::Framing::Mixed {
+            Ok(fast_settings::Framing::Mixed {
                 program,
                 capacities,
                 ..
             }) => {
-                for l in fast_args::program_lines(
+                for l in fast_settings::program_lines(
                     &program,
                     &capacities,
                     settings.epsilon,
@@ -765,7 +751,7 @@ fn run_fast_send(
                     eprintln!("  {l}");
                 }
             }
-            Ok(fast_args::Framing::Single(_)) => {}
+            Ok(fast_settings::Framing::Single(_)) => {}
         }
     }
     check_outputs(
@@ -783,7 +769,7 @@ fn run_fast_send(
             fast_offscreen::NATURE,
             b.file.display()
         );
-        let out = fast_offscreen::run(&b.file, &settings, txlog.as_ref())?;
+        let out = fast_offscreen::run(&b.file, &settings, txlog.as_ref(), win32::TX_PLATFORM)?;
         let mut so = std::io::stdout().lock();
         let _ = print_fast_offscreen(&out, &mut so);
         drop(so);

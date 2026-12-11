@@ -26,12 +26,12 @@ use winit::window::{Window, WindowLevel};
 
 use crate::broadcast::{Command, EndReport, GpuInfo, LiveStats, Phase, Shared};
 use crate::displays::DisplayInfo;
-use crate::fast_args::FastSettings;
 use crate::fast_gpu::LumaPipeline;
 use crate::fast_log::{Ff1TxLog, Ff1TxLogSummary};
 use crate::fast_offscreen::start_line;
 use crate::fast_present::{PresentSummary, Presenter, StateMeta};
 use crate::fast_prod::{EmissionInfo, EndReason, Event, FastPipeline, FastSource, Next};
+use crate::fast_settings::FastSettings;
 use crate::gpu::choose_target_format;
 use crate::txlog::TxLogTarget;
 use crate::win32;
@@ -358,6 +358,7 @@ fn present_thread(
                 anchor_ns,
                 Some(utc),
                 &warnings,
+                win32::TX_PLATFORM,
             ),
         ) {
             Ok(l) => Some(l),

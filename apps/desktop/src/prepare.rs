@@ -57,6 +57,22 @@ pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// Vrai si `a` et `b` désignent le même fichier : chemins canoniques s'ils existent tous deux,
+/// sinon chemins absolus normalisés (casse ignorée sous Windows). Limite : deux liens physiques
+/// distincts vers un même fichier ne sont pas reconnus.
+pub fn same_file(a: &Path, b: &Path) -> bool {
+    if let (Ok(x), Ok(y)) = (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
+        return x == y;
+    }
+    match (std::path::absolute(a), std::path::absolute(b)) {
+        (Ok(x), Ok(y)) if cfg!(windows) => {
+            x.to_string_lossy().to_lowercase() == y.to_string_lossy().to_lowercase()
+        }
+        (Ok(x), Ok(y)) => x == y,
+        _ => false,
+    }
+}
+
 /// Résultat d'une préparation.
 pub type PrepResult = Result<(TxSession, FileInfo), String>;
 

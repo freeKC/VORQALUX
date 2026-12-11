@@ -28,7 +28,7 @@ use vq_sched::{DataId, Lane, LaneSet, StateSummary, TxSession, TILES_PER_STATE};
 
 use crate::cadence::Cadence;
 use crate::emission::{
-    lane_name, utc_rfc3339, Emission, EmissionGeometry, EmissionMeta, PresentRecord, CLOCK,
+    lane_name, utc_rfc3339, Emission, EmissionGeometry, EmissionMeta, PresentRecord,
     EMISSION_VERSION, MISSED_METHOD,
 };
 
@@ -123,8 +123,8 @@ impl StartLine {
             manifest_id: meta.manifest_id.clone(),
             utc_ref: utc_ref.map(utc_rfc3339),
             t_ns_ref,
-            clock: CLOCK.into(),
-            qpc_frequency_hz: crate::win32::qpc_frequency(),
+            clock: meta.platform.clock_label.into(),
+            qpc_frequency_hz: (meta.platform.frequency_hz)(),
             nominal_hz: cadence.refresh_hz,
             period_ns: 1e9 / cadence.refresh_hz,
             hold_b: cadence.hold_b,
@@ -772,7 +772,12 @@ mod tests {
         let b = crate::emission::tests::broadcaster(&path, LaneSet::ALL);
         let session = b.session();
         let cadence = Cadence::for_refresh(120.0, CadenceMode::Normal).unwrap();
-        let meta = EmissionMeta::for_session(session, 120.0, EmissionSource::Materiel);
+        let meta = EmissionMeta::for_session(
+            session,
+            120.0,
+            EmissionSource::Materiel,
+            crate::cadence::TxPlatform::PORTABLE,
+        );
         let anchor = UtcAnchor {
             utc: UNIX_EPOCH + Duration::from_millis(1_796_205_600_250),
             t_ns: 7_000_000_000,
@@ -799,7 +804,12 @@ mod tests {
         rec.on_present(anchor.t_ns + 1_500_000_000, PresentKind::New, false, &f);
         let e = rec.emission(&meta, 0);
         assert_eq!(e.utc_start.as_deref(), Some("2026-12-02T10:00:01.750Z"));
-        let sim_meta = EmissionMeta::for_session(session, 120.0, EmissionSource::Simulation);
+        let sim_meta = EmissionMeta::for_session(
+            session,
+            120.0,
+            EmissionSource::Simulation,
+            crate::cadence::TxPlatform::PORTABLE,
+        );
         let sim = StartLine::new(
             &sim_meta,
             session,

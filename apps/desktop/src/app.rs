@@ -23,7 +23,7 @@ use crate::broadcast::{self, BroadcastParams, Command, LiveStats, Shared};
 use crate::cadence::{Cadence, CadenceMode};
 use crate::control::ControlWindow;
 use crate::displays::{self, DisplayInfo};
-use crate::fast_args::FastSettings;
+use crate::fast_settings::FastSettings;
 use crate::fast_window::{FastJob, FastWindowOutcome};
 use crate::gui::{Action, Env, GuiState, Ready};
 use crate::selftest::{self, SelftestOptions, SelftestReport};
@@ -293,11 +293,16 @@ impl App {
         }
         let hz = d.refresh_hz().ok_or("fréquence de l'écran inconnue")?;
         let session = b.session.take().ok_or("session absente")?;
-        let (source, framing, _) =
-            crate::fast_offscreen::source_for(session, d.width, d.height, &b.settings)?;
+        let (source, framing, _) = crate::fast_offscreen::source_for(
+            session,
+            d.width,
+            d.height,
+            &b.settings,
+            crate::win32::TX_PLATFORM,
+        )?;
         let states_per_s = hz / f64::from(b.settings.hold);
         match &framing {
-            crate::fast_args::Framing::Single(format) => eprintln!(
+            crate::fast_settings::Framing::Single(format) => eprintln!(
                 "  écran {} : trame FF1 {}×{}, M = {}, c = {}, code {}, {} blocs par état, \
                  {} symboles de données par état, {:.3} Hz, tenue {} → {:.3} états/s",
                 d.index,
@@ -312,7 +317,7 @@ impl App {
                 b.settings.hold,
                 states_per_s
             ),
-            crate::fast_args::Framing::Mixed {
+            crate::fast_settings::Framing::Mixed {
                 program,
                 formats,
                 capacities,
@@ -328,7 +333,7 @@ impl App {
                     b.settings.hold,
                     states_per_s
                 );
-                for l in crate::fast_args::program_lines(
+                for l in crate::fast_settings::program_lines(
                     program,
                     capacities,
                     b.settings.epsilon,

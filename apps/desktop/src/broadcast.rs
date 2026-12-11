@@ -39,7 +39,7 @@ use vq_phy::Modulator;
 use vq_sched::{Broadcaster, FramePipeline, Lane, LaneSet, PipelineEvent, TickFrame, TxSession};
 use winit::window::{Window, WindowLevel};
 
-use crate::cadence::Cadence;
+use crate::cadence::{Cadence, PIPELINE_DEPTH};
 use crate::displays::DisplayInfo;
 use crate::emission::{
     Emission, EmissionMeta, EmissionRecorder, EmissionSource, PresentKind, UtcAnchor,
@@ -49,9 +49,6 @@ use crate::layout::Placement;
 use crate::overlay::Overlay;
 use crate::txlog::{StartLine, TxLog, TxLogSummary, TxLogTarget};
 use crate::win32;
-
-/// Profondeur de pré-calcul (DOSSIER §9 : 2 à 4 états préparés au maximum).
-pub const PIPELINE_DEPTH: usize = 4;
 
 /// Paramètres d'une diffusion.
 #[derive(Debug, Clone)]
@@ -571,6 +568,7 @@ fn render_thread(
         &session,
         params.cadence.refresh_hz,
         EmissionSource::Materiel,
+        win32::TX_PLATFORM,
     );
     // Une seule ancre UTC, QPC et horloge murale lus l'un juste après l'autre : elle sert au
     // bilan (`utc_start`, `utc_end`) et à la ligne `start` du journal (`utc_ref`, `t_ns_ref`).

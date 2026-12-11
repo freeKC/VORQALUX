@@ -655,6 +655,15 @@ fn fast_offscreen_single_pass_hold_6_and_experimental_code() {
         6 * n + underflows
     );
     assert_eq!(s["presents"]["states_truncated"], 0);
+    // Horloge injectée (MIG-8b) : l'avance minimale d'un état (instant de présentation moins
+    // fin de préparation, deux lectures de la même horloge) est présente et plausible ; une
+    // base d'horloge fausse donnerait un écart de l'ordre du temps de fonctionnement.
+    let lead = s["presents"]["lead_ms_min"].as_f64().unwrap();
+    assert!((-1_000.0..=10_000.0).contains(&lead), "{lead}");
+    // Crochet de fil de l'application : priorité du fil de pré-calcul relevée sous Windows.
+    if cfg!(windows) {
+        assert_eq!(s["precalc_priority_raised"], true);
+    }
     drop(dir);
 }
 

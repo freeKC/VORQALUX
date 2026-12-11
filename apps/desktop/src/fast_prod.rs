@@ -1,13 +1,13 @@
 //! Pré-calcul des états FF1 (ADR 0012, lot L5) : un fil dédié (priorité « au-dessus de la
 //! normale ») possède le producteur d'états `vq_sched::Ff1StateProducer` (carrousel, symboles
-//! RaptorQ, charges des blocs) et le rendu `vq_fast::ff1::Ff1Renderer` (LDPC, brouillage,
+//! RaptorQ, charges des blocs) et le rendu `vq_ff1::Ff1Renderer` (LDPC, brouillage,
 //! permutation, peinture), et dépose chaque image luma prête dans une file bornée.
 //!
 //! Avance : au plus [`AHEAD`] états prêts attendent la présentation (un dans la file, un dans la
 //! main du fil, bloqué sur la file pleine), précision du lot L3 : « deux états préparés
 //! d'avance ». Le rendu (codage LDPC, permutation, peinture) tourne sur un pool `rayon` borné
 //! et dédié (`--render-threads N`, 8 fils par défaut, priorité « au-dessus de la normale »), ou
-//! sur le seul fil de pré-calcul (`--render-threads 1`) ; voir `fast_args::DEFAULT_RENDER_THREADS`.
+//! sur le seul fil de pré-calcul (`--render-threads 1`) ; voir `fast_settings::DEFAULT_RENDER_THREADS`.
 //!
 //! Les tampons d'image (L × H octets) circulent : le consommateur rend chaque tampon après usage
 //! ([`FastPipeline::recycle`]) ; aucune allocation proportionnelle à l'image par état une fois
@@ -35,16 +35,16 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-use vq_fast::ff1::geometry::Capacity;
-use vq_fast::ff1::{Ff1CodeSet, Ff1Geometry, Ff1GeometryCache, Ff1Program, Ff1Renderer};
+use vq_ff1::geometry::Capacity;
+use vq_ff1::{Ff1CodeSet, Ff1Geometry, Ff1GeometryCache, Ff1Program, Ff1Renderer};
 use vq_sched::{
     BlockSpec, CriterionEPrediction, FastConfig, Ff1StateProducer, TxSession, CRITERION_E_ARRIVALS,
     CRITERION_E_LIMIT,
 };
 
-use crate::fast_args::Framing;
+use crate::cadence::{TxPlatform, TxThread};
+use crate::fast_settings::Framing;
 use crate::prepare::hex;
-use crate::win32;
 
 /// États prêts d'avance au plus (précision du lot L3).
 pub const AHEAD: usize = 2;
@@ -121,7 +121,7 @@ pub struct PreparedState {
     pub symbols_ms: f64,
     pub render_ms: f64,
     pub prep_ms: f64,
-    /// Horloge monotone (ns, `win32::qpc_ns`) à la fin de la préparation.
+    /// Horloge monotone de l'hôte (ns, [`TxPlatform::now_ns`]) à la fin de la préparation.
     pub ready_ns: u64,
 }
 
@@ -383,6 +383,8 @@ pub struct FastSource {
     pub producer: Ff1StateProducer,
     pub renderer: Ff1Renderer,
     pub info: EmissionInfo,
+    /// Horloge et crochet de fil de l'hôte (fin de préparation, fils de pré-calcul et de rendu).
+    platform: TxPlatform,
 }
 
 /// Producteur d'états et rendu de la trame `framing` (sans pool de rendu) : chemin du
@@ -436,6 +438,8 @@ pub fn producer_and_renderer(
 impl FastSource {
     /// Producteur pour `session`, la trame `framing` (déjà contrôlée sur l'écran), jeu de codes,
     /// réglages du carrousel et compteur initial ; rendu sur la géométrie de chaque type.
+    /// `platform` : horloge de l'hôte et crochet appelé au démarrage de chaque fil du pool de
+    /// rendu ([`TxThread::Render`]) puis du fil de pré-calcul ([`FastPipeline::spawn`]).
     pub fn new(
         session: TxSession,
         framing: &Framing,
@@ -443,6 +447,7 @@ impl FastSource {
         config: FastConfig,
         initial_counter: u32,
         render_threads: usize,
+        platform: TxPlatform,
     ) -> Result<FastSource, String> {
         let m = session.manifest().clone();
         let manifest_id = hex(session.manifest_id());
@@ -451,11 +456,12 @@ impl FastSource {
         let tag = producer.tag();
         let format = framing.first_format();
         if render_threads > 1 {
+            let on_thread_start = platform.on_thread_start;
             let pool = rayon::ThreadPoolBuilder::new()
                 .num_threads(render_threads)
                 .thread_name(|i| format!("vq-ff1-render-{i}"))
-                .start_handler(|_| {
-                    let _ = win32::raise_current_thread_priority(false);
+                .start_handler(move |_| {
+                    let _ = on_thread_start(TxThread::Render);
                 })
                 .build()
                 .map_err(|e| format!("pool de rendu : {e}"))?;
@@ -526,6 +532,7 @@ impl FastSource {
             producer,
             renderer,
             info,
+            platform,
         })
     }
 
@@ -576,7 +583,7 @@ impl FastSource {
             symbols_ms: (t1 - t0).as_secs_f64() * 1e3,
             render_ms: (t2 - t1).as_secs_f64() * 1e3,
             prep_ms: (t2 - t0).as_secs_f64() * 1e3,
-            ready_ns: win32::qpc_ns(),
+            ready_ns: (self.platform.now_ns)(),
         }))
     }
 }
@@ -599,13 +606,11 @@ impl FastPipeline {
         let stop = Arc::new(AtomicBool::new(false));
         let priority = Arc::new(AtomicBool::new(false));
         let (stop2, prio2) = (stop.clone(), priority.clone());
+        let on_thread_start = src.platform.on_thread_start;
         let handle = std::thread::Builder::new()
             .name("vq-ff1-precalc".into())
             .spawn(move || {
-                prio2.store(
-                    win32::raise_current_thread_priority(false),
-                    Ordering::Relaxed,
-                );
+                prio2.store(on_thread_start(TxThread::Precalc), Ordering::Relaxed);
                 produce(&mut src, max_states, &tx, &recycled, &stop2);
             })?;
         Ok(FastPipeline {
@@ -785,7 +790,16 @@ mod tests {
         };
         let source = |framing: &Framing, window| {
             let session = TxSession::open_default(&path).unwrap();
-            FastSource::new(session, framing, Ff1CodeSet::Decided, config(window), 7, 1).unwrap()
+            FastSource::new(
+                session,
+                framing,
+                Ff1CodeSet::Decided,
+                config(window),
+                7,
+                1,
+                TxPlatform::PORTABLE,
+            )
+            .unwrap()
         };
         let three = source(&mixed, 2);
         assert_eq!(three.info.windows, 3);
@@ -808,6 +822,83 @@ mod tests {
         assert!(plain.info.criterion_e.is_none());
         let v = serde_json::to_value(&plain.info).unwrap();
         assert!(v.get("criterion_e").is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Crochet de fil injecté (MIG-8b) : avec 4 fils de rendu, le crochet de l'hôte est appelé
+    /// une fois par fil du pool ([`TxThread::Render`]) et une fois par le fil de pré-calcul
+    /// ([`TxThread::Precalc`]), jamais davantage ; sa valeur pour le pré-calcul devient
+    /// [`FastPipeline::priority_raised`], son horloge `ready_ns` de chaque état.
+    #[test]
+    fn injected_thread_hook_sees_precalc_once_and_each_render_thread() {
+        use std::sync::atomic::AtomicUsize;
+        static PRECALC: AtomicUsize = AtomicUsize::new(0);
+        static RENDER: AtomicUsize = AtomicUsize::new(0);
+        fn hook(t: TxThread) -> bool {
+            match t {
+                TxThread::Precalc => PRECALC.fetch_add(1, Ordering::SeqCst),
+                TxThread::Render => RENDER.fetch_add(1, Ordering::SeqCst),
+            };
+            true
+        }
+        fn clock() -> u64 {
+            42_000_000_000
+        }
+        let platform = TxPlatform {
+            now_ns: clock,
+            on_thread_start: hook,
+            ..TxPlatform::PORTABLE
+        };
+        let dir = std::env::temp_dir().join(format!("vq-fastprod-hook-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("hook.bin");
+        let data: Vec<u8> = (0..300_000u32)
+            .map(|i| (i.wrapping_mul(2_654_435_761) >> 13) as u8)
+            .collect();
+        std::fs::write(&path, data).unwrap();
+        let framing = Framing::Single(vq_ff1::Ff1Format {
+            width: 1280,
+            height: 800,
+            module: 8,
+            cell_px: 2,
+            code: 1,
+        });
+        let session = TxSession::open_default(&path).unwrap();
+        let src = FastSource::new(
+            session,
+            &framing,
+            Ff1CodeSet::Decided,
+            FastConfig::default(),
+            7,
+            4,
+            platform,
+        )
+        .unwrap();
+        let pipeline = FastPipeline::spawn(src, Some(3)).unwrap();
+        let mut ready = Vec::new();
+        loop {
+            match pipeline.next_timeout(Duration::from_secs(60)) {
+                Next::Ready(Event::State(st)) => {
+                    ready.push(st.ready_ns);
+                    pipeline.recycle(st.luma);
+                }
+                Next::Ready(Event::End(_)) => break,
+                Next::Ready(Event::Failed(e)) => panic!("{e}"),
+                Next::Pending => panic!("aucun état en 60 s"),
+                Next::Closed => panic!("fil de pré-calcul arrêté"),
+            }
+        }
+        // Les fils du pool appellent le crochet à leur démarrage, de façon asynchrone.
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while RENDER.load(Ordering::SeqCst) < 4 && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+        assert_eq!(PRECALC.load(Ordering::SeqCst), 1);
+        assert_eq!(RENDER.load(Ordering::SeqCst), 4);
+        assert!(pipeline.priority_raised());
+        assert_eq!(ready, vec![42_000_000_000; 3]);
+        drop(pipeline);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

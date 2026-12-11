@@ -108,9 +108,10 @@ RACINES = (
 NOTE_SORTIE = {
     "apps/desktop": "sortie du périmètre de DEP-1, pas une levée : après le renommage du paquet "
                     "(MIG-1b), l'application ne joue plus le rôle de racine d'émission et ses "
-                    "dépendances à vq-fast et vq-phy relèvent de DEP-4 (voir ce constat) ; le "
-                    "runtime d'émission reste lié à vq-fast et vq-phy jusqu'à MIG-8c, et "
-                    "l'auto-test au démodulateur P0 au-delà (apps/desktop/src/selftest.rs l. 19)",
+                    "dépendances à vq-fast et vq-phy relèvent de DEP-4 (voir ce constat) ; "
+                    "depuis MIG-8b, le runtime d'émission n'importe plus vq-fast ni vq-phy mais "
+                    "les crates de format vq-ff1 et vq-p0 ; l'auto-test reste lié au "
+                    "démodulateur P0 au-delà de MIG-8c (apps/desktop/src/selftest.rs l. 19)",
 }
 
 # Cibles interdites. DEP-1 : crates de réception (§ 5) ; vq-ffi et vorqalux-rx y sont ajoutées
@@ -178,6 +179,13 @@ REMARQUES_DEP4 = {
     ("apps/desktop", "crates/phy"): "apps/desktop/src/selftest.rs l. 19 importe "
         "vq_phy::demod::Demodulator (réception P0) pour l'auto-test de rendu : l'application "
         "gardera un besoin de réception après MIG-8c (voie à choisir : OUVERT)",
+    ("apps/desktop", "crates/vq-ff1"): "arête ajoutée à MIG-8b : seuls des modules du runtime "
+        "d'émission l'importent (fast_offscreen, fast_prod, fast_settings), à la place des "
+        "réexports de vq-fast ; elle quitte l'application avec eux à MIG-8c (vorqalux-tx dépend "
+        "déjà de vq-ff1)",
+    ("apps/desktop", "crates/vq-p0"): "arête ajoutée à MIG-8b : seul cadence.rs (runtime "
+        "d'émission) l'importe, à la place du réexport de vq-phy ; elle quitte l'application "
+        "avec lui à MIG-8c (vorqalux-tx dépend déjà de vq-p0)",
 }
 # Classes des modules de apps/desktop (SDK_ARCHITECTURE.md § 4, l. 171-173 ; audit
 # d'architecture § 4) : ce que devient chaque fichier dans le plan.
@@ -185,8 +193,10 @@ CLASSES_MODULES = {
     "apps/desktop": {
         **{m: "runtime (descend à MIG-8c)" for m in (
             "fast_prod", "fast_present", "cadence", "emission", "txlog", "fast_log",
-            "fast_offscreen", "offscreen", "prepare")},
-        "fast_args": "mixte (types de réglage à MIG-8a, analyse CLI reste)",
+            "fast_offscreen", "offscreen", "prepare", "fast_settings")},
+        # Scission MIG-8a faite le 2026-12-11 : les types de réglage sans clap sont dans
+        # fast_settings (runtime) ; fast_args ne garde que l'analyse de la ligne de commande.
+        "fast_args": "interface (analyse CLI ; types de réglage sortis à MIG-8a)",
         **{m: "mixte (scission sans numéro d'étape)" for m in (
             "broadcast", "fast_window", "layout")},
         **{m: "interface (reste dans l'application)" for m in (

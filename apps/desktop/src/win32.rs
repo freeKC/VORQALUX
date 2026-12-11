@@ -22,6 +22,8 @@
 
 use std::time::Duration;
 
+use crate::cadence::{TxPlatform, TxSoftware, TxThread};
+
 /// Garde RAII : tant qu'elle vit, Windows ne met ni l'écran ni le système en veille.
 ///
 /// L'état est attaché au thread appelant (`ES_CONTINUOUS`) ; la garde doit donc être créée et
@@ -217,6 +219,29 @@ pub fn qpc_ns() -> u64 {
         .get_or_init(std::time::Instant::now)
         .elapsed()
         .as_nanos() as u64
+}
+
+/// Services de l'émetteur Windows injectés dans le runtime d'émission (étape MIG-8b), seule
+/// valeur passée à ses points d'entrée par l'application : horloge [`qpc_ns`] (celle que lisent
+/// aussi les boucles de présentation, d'où une base commune pour `lead_ms`), fréquence
+/// [`qpc_frequency`] et libellé des journaux, priorité « au-dessus de la normale » des fils de
+/// pré-calcul et de rendu, identité du binaire (nom `vorqalux-tx`, pas celui du paquet
+/// `vorqalux-desktop` depuis MIG-1b ; version du paquet).
+pub const TX_PLATFORM: TxPlatform = TxPlatform {
+    now_ns: qpc_ns,
+    frequency_hz: qpc_frequency,
+    clock_label: "QueryPerformanceCounter (ns)",
+    on_thread_start: raise_tx_thread_priority,
+    software: TxSoftware {
+        name: env!("CARGO_BIN_NAME"),
+        version: env!("CARGO_PKG_VERSION"),
+    },
+};
+
+/// Crochet de [`TX_PLATFORM`] : priorité « au-dessus de la normale » pour tout fil de calcul du
+/// runtime (pré-calcul et pool de rendu), comme avant l'injection.
+fn raise_tx_thread_priority(_: TxThread) -> bool {
+    raise_current_thread_priority(false)
 }
 
 /// Description d'un chemin d'affichage actif (QueryDisplayConfig).
@@ -552,6 +577,82 @@ mod tests {
             b - a >= 19_000_000 && b - a <= dt + 1_000_000,
             "{a} {b} {dt}"
         );
+    }
+
+    /// Plateforme passée au runtime d'émission par l'application (MIG-8b) : son horloge est
+    /// QPC (lectures successives à moins d'1 ms de [`qpc_ns`] dans les deux ordres ; une horloge
+    /// « depuis le premier appel » s'en écarterait de tout le temps de fonctionnement de la
+    /// machine), sa fréquence celle de QPC, son crochet relève la priorité du fil appelant.
+    #[test]
+    fn tx_platform_is_qpc_and_raises_priority() {
+        let a = (TX_PLATFORM.now_ns)();
+        let b = qpc_ns();
+        assert!(b >= a && b - a < 1_000_000, "{a} {b}");
+        let c = qpc_ns();
+        let d = (TX_PLATFORM.now_ns)();
+        assert!(d >= c && d - c < 1_000_000, "{c} {d}");
+        assert_eq!((TX_PLATFORM.frequency_hz)(), qpc_frequency());
+        // Libellé et identité écrits dans les journaux avant l'injection, inchangés.
+        assert_eq!(TX_PLATFORM.clock_label, "QueryPerformanceCounter (ns)");
+        assert_eq!(TX_PLATFORM.software.name, "vorqalux-tx");
+        assert_eq!(TX_PLATFORM.software.version, env!("CARGO_PKG_VERSION"));
+        // Sur un fil à part, pour ne pas changer la priorité du fil du test.
+        let raised = std::thread::spawn(|| (TX_PLATFORM.on_thread_start)(TxThread::Render))
+            .join()
+            .unwrap();
+        assert_eq!(raised, cfg!(windows));
+    }
+
+    /// Recherche textuelle (MIG-8b) : hors des modules de test, aucun fichier de l'application
+    /// n'emploie le défaut portable du runtime d'émission (seule [`TX_PLATFORM`] est passée à
+    /// ses points d'entrée) ; les modules du runtime ne nomment ni ce module ni le nom du
+    /// binaire (identité fournie par l'hôte).
+    #[test]
+    fn runtime_receives_only_the_application_platform() {
+        const RUNTIME: [&str; 10] = [
+            "fast_prod",
+            "fast_present",
+            "cadence",
+            "emission",
+            "txlog",
+            "fast_log",
+            "fast_offscreen",
+            "offscreen",
+            "prepare",
+            "fast_settings",
+        ];
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut seen = 0;
+        for entry in std::fs::read_dir(&src).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|e| e != "rs") {
+                continue;
+            }
+            let name = path.file_stem().unwrap().to_string_lossy().into_owned();
+            let text = std::fs::read_to_string(&path).unwrap();
+            // Code hors module de test (`mod tests` ou `pub(crate) mod tests`, en fin de fichier).
+            let code = text.split("mod tests {").next().unwrap();
+            if name != "cadence" {
+                for bad in [
+                    "TxPlatform::PORTABLE",
+                    "TxPlatform::default",
+                    "EmissionMeta::default",
+                    "portable_now_ns",
+                ] {
+                    assert!(!code.contains(bad), "{name}.rs : {bad}");
+                }
+            }
+            if RUNTIME.contains(&name.as_str()) {
+                seen += 1;
+                let lower = text.to_lowercase();
+                assert!(!lower.contains("win32"), "{name}.rs nomme win32");
+                assert!(
+                    !text.contains("CARGO_BIN_NAME"),
+                    "{name}.rs : CARGO_BIN_NAME"
+                );
+            }
+        }
+        assert_eq!(seen, RUNTIME.len());
     }
 
     #[test]

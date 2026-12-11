@@ -32,6 +32,8 @@ use vq_sched::{
     FRAGMENTS_PER_SYMBOL, FRAGMENT_PAYLOAD_BYTES, PACKET_BYTES, SYMBOL_BYTES, TILES_PER_STATE,
 };
 
+use crate::cadence::TxPlatform;
+
 /// Version de l'objet `emission`.
 pub const EMISSION_VERSION: u32 = 1;
 
@@ -358,7 +360,7 @@ impl EmissionRecorder {
             active_s,
             logical_presentations: self.logical_frames,
             nominal_hz: meta.nominal_hz,
-            clock: CLOCK.into(),
+            clock: meta.platform.clock_label.into(),
             missed_refreshes_method: MISSED_METHOD.into(),
             nature: meta.source.nature().into(),
             source: meta.source.source().into(),
@@ -366,9 +368,6 @@ impl EmissionRecorder {
         }
     }
 }
-
-/// Horloge des champs `*_ns`.
-pub const CLOCK: &str = "QueryPerformanceCounter (ns)";
 
 /// Identification de la diffusion.
 #[derive(Debug, Clone, Default)]
@@ -380,14 +379,19 @@ pub struct EmissionMeta {
     pub nominal_hz: f64,
     /// Écran réel ou simulation (champs `source` et `nature`).
     pub source: EmissionSource,
+    /// Services de l'hôte (libellé de l'horloge des champs `*_ns`, fréquence de la ligne
+    /// `start` du journal).
+    pub platform: TxPlatform,
 }
 
 impl EmissionMeta {
-    /// Identification d'une diffusion de `session` (nouvel identifiant `run_id`).
+    /// Identification d'une diffusion de `session` (nouvel identifiant `run_id`) ; `platform` :
+    /// services de l'hôte, ceux de l'horloge qui horodate les présentations.
     pub fn for_session(
         session: &TxSession,
         nominal_hz: f64,
         source: EmissionSource,
+        platform: TxPlatform,
     ) -> EmissionMeta {
         EmissionMeta {
             run_id: new_run_id(),
@@ -396,6 +400,7 @@ impl EmissionMeta {
             manifest_id: crate::prepare::hex(session.manifest_id()),
             nominal_hz,
             source,
+            platform,
         }
     }
 }
@@ -665,6 +670,7 @@ pub(crate) mod tests {
             manifest_id: "00".into(),
             nominal_hz: 120.0,
             source: EmissionSource::Materiel,
+            platform: crate::cadence::TxPlatform::PORTABLE,
         };
         let e = rec.emission(&meta, 3);
         assert_eq!(

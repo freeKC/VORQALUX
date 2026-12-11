@@ -2238,6 +2238,8 @@ dependencies = [
  "thiserror 2.0.21",
  "vorqalux",
  "vq-fast",
+ "vq-ff1",
+ "vq-p0",
  "vq-phy",
  "vq-sched",
  "vq-wire",
