@@ -60,6 +60,7 @@ pub mod pinning;
 pub mod snapshot;
 pub mod stats;
 pub mod sysinfo;
+pub mod verdict;
 
 use std::collections::VecDeque;
 use std::panic::{catch_unwind, AssertUnwindSafe};

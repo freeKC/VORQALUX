@@ -67,9 +67,10 @@
 //!   numériques stables) n'existe : seule l'API interne actuelle est réexportée.
 //! - Runtime de réception : descendu ici à MIG-7a ([`runtime`]) tel qu'il était dans `vq-ffi`
 //!   (API interne de la FFI, noms et codes compris), sans les API du § 6 ci-dessus ; `vq-ffi`
-//!   dépend de la façade, jamais l'inverse. La CLI ne l'appelle pas encore et garde ses copies
-//!   de l'ingestion FF1 et de la fenêtre de paquets (MIG-7c) ; l'ingestion FF1 (`Ff1Ingest`) vit
-//!   encore dans `vq-rx` (MIG-7b).
+//!   dépend de la façade, jamais l'inverse. La CLI de recherche en emploie la fenêtre de
+//!   paquets, l'analyse d'étiquette et le verdict de repli, et garde sa propre politique
+//!   d'ingestion FF1, voulue (MIG-7c, `docs/reports/MIG7C_duplication_ingestion.md`) ;
+//!   l'ingestion FF1 (`Ff1Ingest`) vit dans `vq-rx`, qui ne dépend plus du décodeur (MIG-7b).
 //! - Pas de features Cargo (`experimental`, `fs`, `threads`…) : P0 et FF1 sont toujours
 //!   compilés, les codes expérimentaux se refusent à l'exécution (`Ff1CodeSet`).
 //! - Système de fichiers obligatoire ([`Receiver::open`] prend un dossier), fils dans

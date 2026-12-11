@@ -133,7 +133,7 @@ FORMAT_ADMIS = ("vq-fast réexporte le format et le rendu FF1 de vq-ff1 (crate d
                 "de format admise, sortie à MIG-5)")
 ADMIS_DEP2 = {
     ("crates/ffi", "vq-fast"): "admis par DEP-2 : runtime de réception FF1 (dans vorqalux-rx "
-        "depuis MIG-7a), Ff1Realtime importé par crates/vorqalux-rx/src/runtime/fast/mod.rs l. 74, "
+        "depuis MIG-7a), Ff1Realtime importé par crates/vorqalux-rx/src/runtime/fast/mod.rs l. 75, "
         "StateDecoded par crates/vorqalux-rx/src/runtime/fast/ingest.rs l. 30",
     ("crates/ffi", "vq-phy"): "admis par DEP-2 : réception P0 du runtime (dans vorqalux-rx depuis "
         "MIG-7a), Demodulator importé par crates/vorqalux-rx/src/runtime/mod.rs l. 47",
@@ -163,11 +163,14 @@ LEVEES_DEP4 = {
                 "et scinder les modules mixtes (sans numéro, sauf fast_args à MIG-8a)",
     },
     "apps/cli": {
-        "statut": "dérogation", "levee": None, "reexamen": "MIG-7",
-        "note": "dérogation transitoire de la CLI de recherche (DEP-4) ; réexamen à MIG-7, où la "
-                "CLI appelle le runtime de vorqalux-rx ; aucune étape du plan ne retire ses "
-                "dépendances aux crates de couches 1 et 2 ; échéance de réexamen décidée le "
-                "2026-12-06 par délégation du propriétaire, révisable par lui",
+        "statut": "dérogation", "levee": None, "reexamen": "MIG-9",
+        "note": "dérogation transitoire de la CLI de recherche (DEP-4) ; aucune étape du plan ne "
+                "retire ses dépendances aux crates de couches 1 et 2 ; réexamen fait à MIG-7 "
+                "le 2026-12-11 : MIG-7 n'en retire aucune (A14, SDK_ARCHITECTURE.md § 20) ; "
+                "dérogation maintenue jusqu'à la décision du propriétaire (dérogation durable "
+                "datée, ou reclassement de apps/cli en outil hors DEP-4), prochain réexamen à "
+                "MIG-9 ; échéance initiale décidée le 2026-12-06 par délégation du propriétaire, "
+                "révisable par lui",
     },
 }
 # Remarques complémentaires sur une arête précise (fait relu dans le code).

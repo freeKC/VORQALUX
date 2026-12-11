@@ -20,15 +20,16 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-use vq_fast::ff1::realtime::{
-    Latency, QueueStats, RealtimeConfig, DEFAULT_REGISTER_EVERY, MAX_THREADS,
+use vorqalux_rx::ff1::realtime::{
+    Ff1Realtime, FramePlane, Latency, QueueStats, RealtimeConfig, RealtimeEvent, Submit,
+    DEFAULT_REGISTER_EVERY, MAX_THREADS,
 };
-use vq_fast::ff1::{
-    Ff1CodeSet, Ff1Realtime, FramePlane, NeighborEqConfig, RealtimeEvent, Submit, TrackingOptions,
+use vorqalux_rx::ff1::{
+    ff1_limits, Ff1CodeSet, Ff1Ingest, Ff1IngestStats, NeighborEqConfig, TrackingOptions,
+    MAX_RX_WINDOW,
 };
-use vq_rx::ff1::{ff1_limits, Ff1Ingest, Ff1IngestStats};
+use vorqalux_rx::runtime::fast::verdict::fallback_verdict;
 use vq_rx::RxState;
-use vq_sched::MAX_FAST_WINDOW;
 
 use crate::affinity::{
     plan_policy, plan_shares_cpus, LogicalCpu, Policy, Priority, StagePins, ThreadPlan,
@@ -443,7 +444,7 @@ struct Consumer {
 }
 
 impl Consumer {
-    fn frame(&mut self, e: &vq_fast::ff1::realtime::FrameEvent) -> Result<(), CliError> {
+    fn frame(&mut self, e: &vorqalux_rx::ff1::realtime::FrameEvent) -> Result<(), CliError> {
         let f = &e.frame;
         self.frames_locked += u64::from(f.locked);
         let nb = f.headers.iter().flatten().count();
@@ -607,7 +608,7 @@ pub fn run_with(
         .map(|c| c.class)
         .min()
         .zip(topo.iter().map(|c| c.class).max());
-    let rx = vq_rx::Receiver::open(&store, ff1_limits(MAX_FAST_WINDOW))?;
+    let rx = vq_rx::Receiver::open(&store, ff1_limits(MAX_RX_WINDOW))?;
     let selector = match (o.expect_sha256, o.tag) {
         (_, Some(t)) => Selector::Tag(t),
         (Some(s), None) => Selector::Sha(s),
@@ -991,18 +992,16 @@ pub fn run_with(
         verdict = Some((status, reason));
     }
     let blocked = c.side.ingest.receiver().state() == RxState::Error;
+    // Sans fichier publié : règle commune avec le runtime de réception (MIG-7c).
     (rep.status, rep.reason) = if let Some((s, r)) = verdict {
         (s.into(), r.into())
-    } else if let Some(r) = &c.side.refusal {
-        ("REFUSED".into(), r.clone())
-    } else if blocked {
-        ("SUSPENDED".into(), "session suspendue".into())
-    } else if rep.ingest.symbols == 0 && rep.ingest.manifests == 0 {
-        ("NOTHING_RECEIVED".into(), "rien reçu".into())
     } else {
-        (
-            "INCOMPLETE".into(),
-            format!("{} chunks vérifiés", rep.chunks_verified),
+        fallback_verdict(
+            c.side.refusal.as_deref(),
+            blocked,
+            rep.ingest.symbols,
+            rep.ingest.manifests,
+            rep.chunks_verified,
         )
     };
     // Le statut dit si le FICHIER est reconstruit ; le motif dit aussi si le temps réel a tenu
@@ -1190,7 +1189,7 @@ fn handle(c: &mut Consumer, ev: RealtimeEvent) -> Result<(), CliError> {
 }
 
 /// Horodatage capteur d'une image.
-fn frame_ts(e: &vq_fast::ff1::realtime::FrameEvent) -> Option<i64> {
+fn frame_ts(e: &vorqalux_rx::ff1::realtime::FrameEvent) -> Option<i64> {
     e.ts
 }
 

@@ -40,6 +40,7 @@ use super::snapshot::{
     TimeInfo, TraceInfo, TypeCount,
 };
 use super::stats::{FusionTiming, LatencyHist, RateSample, RateWindow, WINDOW_MS};
+use super::verdict::fallback_verdict;
 use super::{Shared, SourceSlot, SubmitSide};
 use crate::runtime::error::FfiError;
 use crate::runtime::trace::{thermal_name, GIT_COMMIT};
@@ -1084,20 +1085,15 @@ impl IngestCore {
             let expect = self.expect_sha.map(|s| hex(&s));
             return file_verdict(f, reread, self.reread_error.as_deref(), expect.as_deref());
         }
-        if let Some(r) = &self.refusal {
-            return ("REFUSED".into(), r.clone());
-        }
+        // Sans fichier publié : règle commune avec la CLI (`super::verdict`).
         let rx = self.fusion.receiver();
-        if rx.state() == RxState::Error {
-            return ("SUSPENDED".into(), "session suspendue".into());
-        }
         let st = self.fusion.ingest().stats();
-        if st.symbols == 0 && st.manifests == 0 {
-            return ("NOTHING_RECEIVED".into(), "rien reçu".into());
-        }
-        (
-            "INCOMPLETE".into(),
-            format!("{} chunks vérifiés", rx.chunk_counts().verified),
+        fallback_verdict(
+            self.refusal.as_deref(),
+            rx.state() == RxState::Error,
+            st.symbols,
+            st.manifests,
+            rx.chunk_counts().verified,
         )
     }
 

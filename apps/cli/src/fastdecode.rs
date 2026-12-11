@@ -40,14 +40,12 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use serde::Serialize;
-use vq_fast::ff1::{
-    BannerError, Ff1CodeSet, Ff1Format, Ff1Header, Ff1Receiver, Ff1ReceiverConfig,
-    NeighborEqConfig, StateDecoded,
+use vorqalux_rx::ff1::{
+    ff1_limits, BannerError, Ff1CodeSet, Ff1Format, Ff1Header, Ff1Ingest, Ff1IngestStats,
+    Ff1Receiver, Ff1ReceiverConfig, FrameInput, NeighborEqConfig, StateDecoded, MAX_RX_WINDOW,
 };
-use vq_fast::front::FrameInput;
-use vq_rx::ff1::{ff1_limits, Ff1Ingest, Ff1IngestStats};
+use vorqalux_rx::runtime::util::{parse_hex32, parse_tag_hex, TagHexError};
 use vq_rx::{ManifestInfo, RxError, RxState};
-use vq_sched::MAX_FAST_WINDOW;
 
 use crate::capture::{CaptureReader, FrameIssue};
 use crate::common::{hex, peak_rss, sha256_file, CliError, IoCtx};
@@ -71,17 +69,10 @@ pub(crate) fn secs_between(a: i64, b: i64) -> f64 {
 /// Analyse une étiquette de session (16 chiffres hexadécimaux, 8 octets).
 pub fn parse_tag(s: &str) -> Result<[u8; 8], String> {
     let s = s.trim();
-    if s.len() != 16 || !s.is_ascii() {
-        return Err(format!(
-            "étiquette « {s} » : 16 chiffres hexadécimaux attendus"
-        ));
-    }
-    let mut out = [0u8; 8];
-    for (i, o) in out.iter_mut().enumerate() {
-        *o = u8::from_str_radix(&s[2 * i..2 * i + 2], 16)
-            .map_err(|_| format!("étiquette « {s} » : caractère non hexadécimal"))?;
-    }
-    Ok(out)
+    parse_tag_hex(s).map_err(|e| match e {
+        TagHexError::Length => format!("étiquette « {s} » : 16 chiffres hexadécimaux attendus"),
+        TagHexError::Digit => format!("étiquette « {s} » : caractère non hexadécimal"),
+    })
 }
 
 /// Verdict final sur le fichier publié (fonction pure, testée) : `sha_out` relu sur disque,
@@ -148,7 +139,8 @@ impl FrameRange {
     }
 }
 
-/// Analyse un SHA-256 hexadécimal (64 caractères).
+/// Analyse un SHA-256 hexadécimal (64 chiffres, minuscules ou majuscules), par la règle du
+/// runtime de réception (`parse_hex32`) : un caractère non ASCII ou un « + » est refusé.
 pub fn parse_sha256(s: &str) -> Result<[u8; 32], String> {
     let s = s.trim();
     if s.len() != 64 {
@@ -156,12 +148,7 @@ pub fn parse_sha256(s: &str) -> Result<[u8; 32], String> {
             "SHA-256 « {s} » : 64 chiffres hexadécimaux attendus"
         ));
     }
-    let mut out = [0u8; 32];
-    for (i, o) in out.iter_mut().enumerate() {
-        *o = u8::from_str_radix(&s[2 * i..2 * i + 2], 16)
-            .map_err(|_| format!("SHA-256 « {s} » : caractère non hexadécimal"))?;
-    }
-    Ok(out)
+    parse_hex32(s).ok_or_else(|| format!("SHA-256 « {s} » : caractère non hexadécimal"))
 }
 
 /// Options de [`run`].
@@ -921,7 +908,7 @@ pub fn run_typed(
     let report_dir = o.report.clone().unwrap_or_else(|| o.out.join("rapport"));
     rep.report_dir = report_dir.display().to_string();
     let mut csv = Csvs::create(&report_dir)?;
-    let mut rx = vq_rx::Receiver::open(&store, ff1_limits(MAX_FAST_WINDOW))?;
+    let mut rx = vq_rx::Receiver::open(&store, ff1_limits(MAX_RX_WINDOW))?;
     let selector = match (o.expect_sha256, o.tag) {
         (_, Some(t)) => Selector::Tag(t),
         (Some(s), None) => Selector::Sha(s),
@@ -1066,7 +1053,7 @@ pub fn run_typed(
             }
             let ti = Instant::now();
             let ing = if side.complete {
-                vq_rx::ff1::StateIngest::default()
+                vorqalux_rx::ff1::StateIngest::default()
             } else {
                 side.ingest.ingest_state(&st)
             };
@@ -2053,7 +2040,7 @@ pub struct FastDecodeArgs {
     #[arg(long, default_value_t = 1.0)]
     pub speed: f64,
     /// --realtime : recalage amorti, champ de décalages recalculé une image sur N.
-    #[arg(long, default_value_t = vq_fast::ff1::realtime::DEFAULT_REGISTER_EVERY)]
+    #[arg(long, default_value_t = vorqalux_rx::ff1::realtime::DEFAULT_REGISTER_EVERY)]
     pub register_every: u32,
     /// --realtime : détection complète des marqueurs à chaque image (sans suivi par région).
     #[arg(long)]
@@ -2230,6 +2217,36 @@ mod tests {
         assert!(parse_sha256("abc").is_err());
     }
 
+    /// `--expect-sha256` : 64 chiffres hexadécimaux exactement. Une entrée non ASCII de 64
+    /// octets est une erreur (jamais une panique par découpe au milieu d'un caractère) et un
+    /// « + » en tête de paire est refusé ; les entrées valides, minuscules ou majuscules, sont
+    /// lues comme avant.
+    #[test]
+    fn sha_parse_rejects_non_ascii_and_plus() {
+        let non_ascii = format!("aé{}", "a".repeat(61));
+        assert_eq!(non_ascii.len(), 64);
+        assert_eq!(
+            parse_sha256(&non_ascii).unwrap_err(),
+            format!("SHA-256 « {non_ascii} » : caractère non hexadécimal")
+        );
+        let plus = "+f".repeat(32);
+        assert_eq!(
+            parse_sha256(&plus).unwrap_err(),
+            format!("SHA-256 « {plus} » : caractère non hexadécimal")
+        );
+        assert_eq!(
+            parse_sha256(" abc ").unwrap_err(),
+            "SHA-256 « abc » : 64 chiffres hexadécimaux attendus"
+        );
+        let lower = "0123456789abcdef".repeat(4);
+        let want: Vec<u8> = (0..32)
+            .map(|i| [0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef][i % 8])
+            .collect();
+        assert_eq!(parse_sha256(&lower).unwrap().to_vec(), want);
+        let upper = format!(" {} ", lower.to_uppercase());
+        assert_eq!(parse_sha256(&upper).unwrap().to_vec(), want);
+    }
+
     #[test]
     fn steady_rate_uses_the_10_90_interval() {
         let s: Vec<ProgressSample> = (0..=10)
@@ -2276,6 +2293,20 @@ mod tests {
         assert_eq!(parse_tag("0123456789abcdef").unwrap()[7], 0xef);
         assert!(parse_tag("0123").is_err() && parse_tag("zz23456789abcdef").is_err());
         assert!(parse_tag("é123456789abcde").is_err());
+        // Messages de `--tag` gardés à l'octet depuis le partage de `parse_tag_hex` (MIG-7c).
+        assert_eq!(
+            parse_tag(" 0123 ").unwrap_err(),
+            "étiquette « 0123 » : 16 chiffres hexadécimaux attendus"
+        );
+        assert_eq!(
+            parse_tag("é123456789abcde").unwrap_err(),
+            "étiquette « é123456789abcde » : 16 chiffres hexadécimaux attendus"
+        );
+        assert_eq!(
+            parse_tag("zz23456789abcdef").unwrap_err(),
+            "étiquette « zz23456789abcdef » : caractère non hexadécimal"
+        );
+        assert_eq!(parse_tag("+f+f+f+f+f+f+f+f").unwrap(), [0x0f; 8]);
     }
 
     fn unit_dir(label: &str) -> PathBuf {

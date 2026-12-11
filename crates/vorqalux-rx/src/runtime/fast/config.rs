@@ -57,7 +57,7 @@ use vq_rx::multi::{CollectorLimits, SourceInfo};
 use vq_rx::Limits;
 
 use crate::runtime::error::FfiError;
-use crate::runtime::util::parse_hex32;
+use crate::runtime::util::{parse_hex32, parse_tag_hex};
 
 /// Fenêtre W maximale du carrousel rapide (`vq_sched::MAX_FAST_WINDOW`, égalité vérifiée par
 /// un test) : limites de `vq-rx` du profil rapide, comme `vorqalux fast-decode`. Exposée dans la
@@ -325,16 +325,9 @@ impl FastConfig {
         let Some(s) = self.tag.as_deref() else {
             return Ok(None);
         };
-        let s = s.trim();
-        let err = || bad("tag : 16 chiffres hexadécimaux attendus");
-        if s.len() != 16 || !s.is_ascii() {
-            return Err(err());
-        }
-        let mut out = [0u8; 8];
-        for (i, o) in out.iter_mut().enumerate() {
-            *o = u8::from_str_radix(&s[2 * i..2 * i + 2], 16).map_err(|_| err())?;
-        }
-        Ok(Some(out))
+        parse_tag_hex(s.trim())
+            .map(Some)
+            .map_err(|_| bad("tag : 16 chiffres hexadécimaux attendus"))
     }
 
     /// Identifiants de code admis.
@@ -639,6 +632,20 @@ mod tests {
         ] {
             let e = FastConfig::parse(bad).unwrap_err();
             assert_eq!(e.code(), "INVALID_ARGUMENT", "{bad}");
+        }
+        // Filtre d'étiquette : règle commune `parse_tag_hex` (blancs retirés avant), un seul
+        // message pour les refus de longueur et de caractère.
+        let tag = |t: &str| FastConfig::parse(&format!(r#"{{"tag": "{t}"}}"#));
+        assert_eq!(
+            tag(" 0011223344556677 ").unwrap().expected_tag().unwrap(),
+            Some([0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77])
+        );
+        for t in ["0123", "é123456789abcde", "zz23456789abcdef"] {
+            assert_eq!(
+                tag(t).unwrap_err().to_string(),
+                "[INVALID_ARGUMENT] tag : 16 chiffres hexadécimaux attendus",
+                "{t}"
+            );
         }
     }
 
