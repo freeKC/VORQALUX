@@ -265,8 +265,12 @@ mesure. Chacune peut donner un résultat négatif, qui sera publié comme tel.
 
 ## Compiler et tester
 
-Les commandes ci-dessous sont celles consignées dans le dépôt. Cet instantané public n'a **pas**
-été recompilé sur une machine vierge : ce sont des points de départ.
+Les commandes ci-dessous sont celles consignées dans le dépôt. Le 2026-12-11, un clone neuf de ce
+dépôt public a été compilé et testé sous Windows avec un simple `cargo` dans le chemin et sans
+`tools/env.sh` : tout le workspace compile, 911 tests passent (857 hors émetteur Windows, 54 pour
+lui) et les trois oracles du kit passent. Cela a été fait sur la machine de développement, avec
+les paquets tiers de son cache local ; il n'a **pas** été reconstruit sur une autre machine, ni
+sous Linux ni sous macOS, et la construction Android ne faisait pas partie de ce contrôle.
 
 - `tools/env.sh` configure la chaîne d'outils **de la machine de développement d'origine**
   (chemins Windows écrits en dur). Il ne fonctionnera pas tel quel ailleurs : installez votre

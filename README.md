@@ -258,8 +258,12 @@ negative result, which will be published as such.
 
 ## Building and testing
 
-The commands below are the ones recorded in the repository. This public snapshot has **not** been
-rebuilt on a clean machine; treat them as a starting point.
+The commands below are the ones recorded in the repository. On 2026-12-11 a fresh clone of this
+public repository was built and tested on Windows with a plain `cargo` in the path and without
+`tools/env.sh`: the whole workspace builds, 911 tests pass (857 without the Windows sender, 54 for
+it) and the three kit oracles pass. This was done on the development machine, with third-party
+crates taken from its local cache; it has **not** been rebuilt on another machine, on Linux or on
+macOS, and the Android build was not part of that check.
 
 - `tools/env.sh` sets up the toolchain **of the original development machine** (hard-coded
   Windows paths). It will not work as is elsewhere: set up your own Rust toolchain (the workspace
