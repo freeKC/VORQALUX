@@ -33,6 +33,17 @@
 //! (`StateReport::neighbor_ms`). Les empreintes d'un réglage `_egal` servent à l'identité PC /
 //! téléphone de l'égaliseur.
 //!
+//! Option `--skip-policy non|oui|les-deux` (ACC-02) : chaque réglage est mesuré sans (`non`),
+//! avec (`oui`, suffixe `_saut`) ou sans PUIS avec (`les-deux`) la politique de saut d'une
+//! session mêlée (`Ff1ReceiverConfig::skip_policy`, active en temps réel, coupée hors ligne) ;
+//! récepteur neuf à chaque répétition, la politique repart donc de zéro à chaque passage de
+//! l'extrait. Option absente : réglages et sorties inchangés (politique coupée, comme
+//! `fast-decode`). Option présente (même `non`) : chaque réglage publie en plus
+//! `par_seconde_de_flux` (sommes MESURÉES des étages, ramenées à la durée de l'extrait selon
+//! ses horodatages : valable avec et sans saut, contrairement à la charge CALCULÉE à 15 ou
+//! 20 états/s sur les moyennes par état) et `par_type` (états décodés, sautés par la politique,
+//! écartés, blocs, itérations LDPC, étalonnage et LDPC par type).
+//!
 //! Option `--detect-iso` : détection complète des marqueurs mesurée À PART sur chaque image
 //! (`Locator::detect`), sans effet sur la réception (une fois par image, au premier réglage).
 //!
@@ -47,14 +58,17 @@
 //!   convergents,CRC faux,effacés,en-tête rejeté,itérations moyennes (2 décimales),
 //!   itérations max » : recalculable depuis le `etats.csv` de `fast-decode` (commande `compare`).
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Barrier};
 use std::time::Instant;
 
 use serde_json::{json, Value};
+use vq_fast::ff1::front::TypeDropCause;
 use vq_fast::ff1::realtime::DEFAULT_REGISTER_EVERY;
 use vq_fast::ff1::{
-    Ff1CodeSet, Ff1Receiver, Ff1ReceiverConfig, NeighborEqConfig, StateDecoded, TrackingOptions,
+    Ff1CodeSet, Ff1Receiver, Ff1ReceiverConfig, Ff1Type, NeighborEqConfig, StateDecoded,
+    TrackingOptions,
 };
 use vq_fast::front::{FrameInput, Locator, Sensor};
 
@@ -82,6 +96,8 @@ pub struct RxSetting {
     pub register_every: u32,
     /// Égaliseur à voisinage avant l'étalonnage (EXPÉRIMENTAL, lot L8c) : `None` coupé.
     pub neighbor_eq: Option<NeighborEqConfig>,
+    /// Politique de saut d'une session mêlée (ACC-02) : coupée par défaut, comme hors ligne.
+    pub skip_policy: bool,
 }
 
 impl RxSetting {
@@ -94,12 +110,14 @@ impl RxSetting {
             markers: MarkerMode::Complet,
             register_every: 1,
             neighbor_eq: None,
+            skip_policy: false,
         };
         let suivi = RxSetting {
             name: format!("suivi_n{n}"),
             markers: MarkerMode::Suivi,
             register_every: n,
             neighbor_eq: None,
+            skip_policy: false,
         };
         match markers {
             "complet" => Ok(vec![complet]),
@@ -149,6 +167,30 @@ impl RxSetting {
             .collect())
     }
 
+    /// Réglages `v` déclinés selon `mode` : `non` (inchangés), `oui` (politique de saut active,
+    /// suffixe `_saut`), `les-deux` (chaque réglage suivi de sa déclinaison `_saut`).
+    pub fn with_skip_policy(v: Vec<RxSetting>, mode: &str) -> Result<Vec<RxSetting>, String> {
+        let variants: &[bool] = match mode {
+            "non" => &[false],
+            "oui" => &[true],
+            "les-deux" => &[false, true],
+            o => return Err(format!("--skip-policy « {o} » : non, oui ou les-deux")),
+        };
+        Ok(v.iter()
+            .flat_map(|s| {
+                variants.iter().map(move |&on| RxSetting {
+                    name: if on {
+                        format!("{}_saut", s.name)
+                    } else {
+                        s.name.clone()
+                    },
+                    skip_policy: on,
+                    ..s.clone()
+                })
+            })
+            .collect())
+    }
+
     /// Réglages de l'égaliseur en clair (`null` s'il est coupé).
     fn neighbor_json(&self) -> Value {
         match self.neighbor_eq {
@@ -179,6 +221,7 @@ pub fn receiver_config(s: &RxSetting, codes: Ff1CodeSet) -> Ff1ReceiverConfig {
     }
     cfg.front.register_every = s.register_every.max(1);
     cfg.neighbor_eq = s.neighbor_eq;
+    cfg.skip_policy = s.skip_policy;
     cfg
 }
 
@@ -205,6 +248,8 @@ pub struct StagesOpts {
     pub experimental: bool,
     /// Images chargées en mémoire avant la mesure (sinon relues à chaque répétition).
     pub preload: bool,
+    /// Rapport par type et par seconde de flux (option `--skip-policy` donnée, ACC-02).
+    pub type_report: bool,
 }
 
 /// Ligne par image.
@@ -251,6 +296,26 @@ struct StateRow {
     deint_ms: f64,
     ldpc_ms: f64,
     at_flush: bool,
+    /// Type de l'état (`c2:3`…), lu dans la session portée par l'état.
+    kind: String,
+}
+
+/// État écarté avant démodulation en raison de son type (une ligne par image qui le montre).
+#[derive(Clone, Debug)]
+struct DropRow {
+    repeat: usize,
+    pos: u64,
+    kind: String,
+    skipped: bool,
+}
+
+/// Bilan de la politique de saut d'un type à la fin d'une répétition.
+#[derive(Clone, Debug)]
+struct PolicyRow {
+    repeat: usize,
+    kind: String,
+    skipped: u64,
+    level: u32,
 }
 
 /// Ligne d'état servant à l'empreinte `empreinte_etats` (même texte que celui recalculé
@@ -308,6 +373,10 @@ struct SettingResult {
     frames: Vec<FrameRow>,
     states: Vec<StateRow>,
     repeats: Vec<RepeatOutcome>,
+    /// États écartés en raison de leur type (rapport par type seulement).
+    drops: Vec<DropRow>,
+    /// Bilan de la politique de saut par type et par répétition (politique active seulement).
+    policy: Vec<PolicyRow>,
 }
 
 /// Résultat d'une copie.
@@ -379,7 +448,15 @@ fn note_state(
         deint_ms: r.deinterleave_ms,
         ldpc_ms: r.decode_ms,
         at_flush,
+        kind: st.session.kind().to_string(),
     });
+}
+
+/// Ajoute `k` à `v` s'il n'y est pas (types vus pendant une répétition).
+fn note_kind(v: &mut Vec<Ff1Type>, k: Ff1Type) {
+    if !v.contains(&k) {
+        v.push(k);
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -426,6 +503,7 @@ fn run_copy(
             let mut fp = Prints::default();
             let mut rx = Ff1Receiver::new(*cfg);
             let mut locator = Locator::default();
+            let mut kinds: Vec<Ff1Type> = Vec::new();
             let sr = &mut res.per_setting[si];
             for (i, rec) in recs.iter().enumerate() {
                 let tr = Instant::now();
@@ -482,6 +560,20 @@ fn run_copy(
                 for st in &step.states {
                     note_state(st, rep, false, &mut fp, &mut out, &mut sr.states);
                 }
+                if o.type_report {
+                    for st in &step.states {
+                        note_kind(&mut kinds, st.session.kind());
+                    }
+                    for d in &step.frame.type_drops {
+                        note_kind(&mut kinds, d.kind);
+                        sr.drops.push(DropRow {
+                            repeat: rep,
+                            pos: d.pos,
+                            kind: d.kind.to_string(),
+                            skipped: d.cause == TypeDropCause::Skipped,
+                        });
+                    }
+                }
                 let bootstrap = step.frame.bootstrap.is_some();
                 sr.frames.push(FrameRow {
                     rank: rec.rank,
@@ -505,6 +597,23 @@ fn run_copy(
             let rest = pool.install(|| rx.flush());
             for st in &rest {
                 note_state(st, rep, true, &mut fp, &mut out, &mut sr.states);
+            }
+            if o.type_report {
+                for st in &rest {
+                    note_kind(&mut kinds, st.session.kind());
+                }
+                // Bilan de la politique (active seulement) : états sautés et niveau j par type.
+                if let Some(p) = rx.front().skip_policy() {
+                    let p = p.lock().unwrap_or_else(|e| e.into_inner());
+                    for k in &kinds {
+                        sr.policy.push(PolicyRow {
+                            repeat: rep,
+                            kind: k.to_string(),
+                            skipped: p.skipped(*k),
+                            level: p.level(*k),
+                        });
+                    }
+                }
             }
             out.fp_blocks = fp.blocks.finish();
             out.fp_decode = fp.decode.finish();
@@ -584,13 +693,14 @@ pub fn run(o: &StagesOpts, topo: &Topology) -> Result<(Value, String), String> {
     });
     let wall_s = t_start.elapsed().as_secs_f64();
     let results: Vec<CopyResult> = results.into_iter().collect::<Result<_, _>>()?;
+    let flux_s = flux_seconds(&recs);
     let mut text = String::new();
     let mut per_setting = Vec::new();
     let mut side = Vec::new();
     let mut all_stable = true;
     for (si, s) in o.settings.iter().enumerate() {
         let rs: Vec<&SettingResult> = results.iter().map(|r| &r.per_setting[si]).collect();
-        let (j, t, key, stable) = setting_report(o, s, &rs);
+        let (j, t, key, stable) = setting_report(o, s, &rs, flux_s);
         all_stable &= stable;
         text.push_str(&format!(
             "== Réglage {} (marqueurs {}, recalage une image sur {}) ==\n",
@@ -602,7 +712,7 @@ pub fn run(o: &StagesOpts, topo: &Topology) -> Result<(Value, String), String> {
         per_setting.push(j);
         side.push((s.name.clone(), key));
     }
-    text.push_str(&side_by_side(&side));
+    text.push_str(&side_by_side(&side, o.type_report));
     let pins: Vec<Value> = results
         .iter()
         .map(|r| {
@@ -643,7 +753,7 @@ pub fn run(o: &StagesOpts, topo: &Topology) -> Result<(Value, String), String> {
         .flat_map(|r| r.per_setting.iter().map(|s| s.repeats.len()))
         .min()
         .unwrap_or(0);
-    let j = json!({
+    let mut j = json!({
         "nature": "TEST de coût sur des images enregistrées (si le jeu vient de fast-synth : images SIMULÉES ; si c'est une rafale filmée : REJEU d'images réelles) ; pas une réception en temps réel, pas de caméra en marche",
         "parametres": {
             "plage": o.frames.map(|r| r.text()),
@@ -684,7 +794,46 @@ pub fn run(o: &StagesOpts, topo: &Topology) -> Result<(Value, String), String> {
         "temperatures_apres": sys::thermal_snapshot(),
         "memoire": sys::memory_snapshot(),
     });
+    // Champs nouveaux (ACC-02) : seulement si --skip-policy est donnée (sorties par défaut
+    // inchangées).
+    if o.type_report {
+        j["parametres"]["duree_flux_s"] = json!((flux_s * 1e6).round() / 1e6);
+        if let Some(v) = j["parametres"]["reglages"].as_array_mut() {
+            for (r, s) in v.iter_mut().zip(&o.settings) {
+                r["politique_de_saut"] = json!(s.skip_policy);
+            }
+        }
+    }
     Ok((j, text))
+}
+
+/// Durée de flux de l'extrait (s) : écart des horodatages capteur de la première et de la
+/// dernière image, plus une période (médiane des écarts positifs) ; sans horodatage, images ×
+/// période de 1/30 s.
+fn flux_seconds(recs: &[Record]) -> f64 {
+    let mut d: Vec<i64> = recs
+        .windows(2)
+        .filter_map(|w| Some(w[1].ts? - w[0].ts?))
+        .filter(|&d| d > 0)
+        .collect();
+    d.sort_unstable();
+    let period = d.get(d.len() / 2).copied().unwrap_or(33_333_333) as f64 * 1e-9;
+    match (
+        recs.first().and_then(|r| r.ts),
+        recs.last().and_then(|r| r.ts),
+    ) {
+        (Some(a), Some(b)) if b > a => (b - a) as f64 * 1e-9 + period,
+        _ => recs.len() as f64 * period,
+    }
+}
+
+/// Coût mesuré par seconde de flux (ms de calcul d'un fil par seconde de flux).
+#[derive(Clone, Copy, Debug, Default)]
+struct FluxCost {
+    total: f64,
+    front: f64,
+    ldpc: f64,
+    other: f64,
 }
 
 /// Chiffres clés d'un réglage (tableau côte à côte).
@@ -699,12 +848,206 @@ struct Key {
     cores15: f64,
     fp_decode: String,
     blocks: (u64, u64),
+    /// Rapport par type (ACC-02) : coût par seconde de flux, états sautés (politique, premier
+    /// passage), itérations LDPC du premier passage.
+    flux: FluxCost,
+    skipped: u64,
+    iterations: u64,
+}
+
+/// Coût par seconde de flux et rapport par type d'un réglage (ACC-02) : (JSON du coût, JSON par
+/// type, texte, coût résumé, états sautés et itérations du premier passage).
+fn type_report(
+    results: &[&SettingResult],
+    flux_s: f64,
+) -> (Value, Value, String, FluxCost, u64, u64) {
+    let r3 = |x: f64| (x * 1000.0).round() / 1000.0;
+    // Passages (copie × répétition) faits : les sommes leur sont ramenées.
+    let runs = results
+        .iter()
+        .map(|r| r.repeats.len())
+        .sum::<usize>()
+        .max(1) as f64;
+    let per_s = |sum: f64| sum / runs / flux_s.max(1e-9);
+    let frames = || results.iter().flat_map(|r| r.frames.iter());
+    let states = || results.iter().flat_map(|r| r.states.iter());
+    let mut parts: Vec<(&str, f64)> = FRONT_STAGES
+        .iter()
+        .enumerate()
+        .map(|(i, n)| (*n, per_s(frames().map(|f| f.stages[i]).sum())))
+        .collect();
+    parts.push((
+        "assemblage_et_divers",
+        per_s(frames().map(|f| f.rest_ms).sum()),
+    ));
+    parts.push((
+        "etalonnage_llr",
+        per_s(states().map(|s| s.calib_ms - s.neighbor_ms).sum()),
+    ));
+    parts.push((
+        "egaliseur_voisinage",
+        per_s(states().map(|s| s.neighbor_ms).sum()),
+    ));
+    parts.push(("pi_inverse", per_s(states().map(|s| s.deint_ms).sum())));
+    parts.push(("ldpc", per_s(states().map(|s| s.ldpc_ms).sum())));
+    let total: f64 = parts.iter().map(|p| p.1).sum();
+    let front: f64 = parts[..FRONT_STAGES.len()].iter().map(|p| p.1).sum();
+    let optical: f64 = parts
+        .iter()
+        .filter(|p| ["regles", "recalage", "echantillonnage", "egalisation"].contains(&p.0))
+        .map(|p| p.1)
+        .sum();
+    let ldpc = parts.last().map_or(0.0, |p| p.1);
+    let cost = FluxCost {
+        total,
+        front,
+        ldpc,
+        other: total - front - ldpc,
+    };
+    let share = |x: f64| if total > 0.0 { x / total } else { 0.0 };
+    let mut detail = serde_json::Map::new();
+    for (n, v) in &parts {
+        detail.insert(
+            (*n).into(),
+            json!({"ms_par_s": r3(*v), "part": (share(*v) * 1e4).round() / 1e4}),
+        );
+    }
+    let flux_json = json!({
+        "nature": "MESURE : sommes des étages sur tous les passages (copies × répétitions), divisées par le nombre de passages et par la durée de flux de l'extrait ; ms de calcul d'un fil par seconde de flux ; images d'amorçage et de réamorçage comprises ; lecture du plan exclue",
+        "duree_flux_s": r3(flux_s),
+        "passages": runs,
+        "total_ms_par_s": r3(total),
+        "front_six_etages_ms_par_s": r3(front),
+        "front_optique_ms_par_s": r3(optical),
+        "ldpc_ms_par_s": r3(ldpc),
+        "autres_ms_par_s": r3(cost.other),
+        "part_front": (share(front) * 1e4).round() / 1e4,
+        "part_front_optique": (share(optical) * 1e4).round() / 1e4,
+        "part_ldpc": (share(ldpc) * 1e4).round() / 1e4,
+        "part_autres": (share(cost.other) * 1e4).round() / 1e4,
+        "detail": detail,
+    });
+    let mut text = format!(
+        "Par seconde de flux (MESURE : sommes sur {} passage(s) de {:.2} s de flux, ms d'un fil) : total {:.1} ms/s ; front (six étages) {:.1} ({:.1} %, dont optique {:.1} %) ; LDPC {:.1} ({:.1} %) ; autres {:.1} ({:.1} %)\n",
+        runs,
+        flux_s,
+        total,
+        front,
+        100.0 * share(front),
+        100.0 * share(optical),
+        ldpc,
+        100.0 * share(ldpc),
+        cost.other,
+        100.0 * share(cost.other)
+    );
+    // Par type : comptes du PREMIER passage (copie 0, répétition 0 : le décodage est le même
+    // à chaque passage), temps moyens par passage.
+    #[derive(Default)]
+    struct T {
+        states: u64,
+        blocks: u64,
+        decoded: u64,
+        iterations: u64,
+        iterations_max: u32,
+        calib_ms: f64,
+        ldpc_ms: f64,
+        skipped_frames: u64,
+        skipped: BTreeSet<u64>,
+        excluded_frames: u64,
+        excluded: BTreeSet<u64>,
+        policy: Option<(u64, u32)>,
+    }
+    let mut by: BTreeMap<String, T> = BTreeMap::new();
+    let first = results.first();
+    for r in results {
+        for s in &r.states {
+            let t = by.entry(s.kind.clone()).or_default();
+            t.calib_ms += s.calib_ms / runs;
+            t.ldpc_ms += s.ldpc_ms / runs;
+        }
+    }
+    if let Some(r) = first {
+        for s in r.states.iter().filter(|s| s.repeat == 0) {
+            let t = by.entry(s.kind.clone()).or_default();
+            t.states += 1;
+            t.blocks += s.blocks as u64;
+            t.decoded += s.decoded as u64;
+            t.iterations += s.iterations;
+            t.iterations_max = t.iterations_max.max(s.iterations_max);
+        }
+        for d in r.drops.iter().filter(|d| d.repeat == 0) {
+            let t = by.entry(d.kind.clone()).or_default();
+            if d.skipped {
+                t.skipped_frames += 1;
+                t.skipped.insert(d.pos);
+            } else {
+                t.excluded_frames += 1;
+                t.excluded.insert(d.pos);
+            }
+        }
+        for p in r.policy.iter().filter(|p| p.repeat == 0) {
+            by.entry(p.kind.clone()).or_default().policy = Some((p.skipped, p.level));
+        }
+    }
+    let mut types = serde_json::Map::new();
+    let (mut skipped_all, mut iterations_all) = (0u64, 0u64);
+    text.push_str(
+        "Par type (comptes du premier passage ; ms : moyenne par passage, sommes sur l'extrait) :\n",
+    );
+    for (k, t) in &by {
+        skipped_all += t.skipped.len() as u64;
+        iterations_all += t.iterations;
+        types.insert(
+            k.clone(),
+            json!({
+                "etats_decodes": t.states,
+                "etats_sautes": t.skipped.len(),
+                "etats_sautes_selon_la_politique": t.policy.map(|p| p.0),
+                "niveau_final_de_la_politique": t.policy.map(|p| p.1),
+                "images_x_etats_sautes": t.skipped_frames,
+                "etats_ecartes_filtre": t.excluded.len(),
+                "blocs_affiches": t.blocks,
+                "blocs_decodes": t.decoded,
+                "iterations_ldpc": t.iterations,
+                "iterations_max": t.iterations_max,
+                "etalonnage_ms": r3(t.calib_ms),
+                "ldpc_ms": r3(t.ldpc_ms),
+                "ldpc_ms_par_s": r3(t.ldpc_ms / flux_s.max(1e-9)),
+            }),
+        );
+        text.push_str(&format!(
+            "  {:<6} {} états décodés, {} sautés{} ; blocs {} / {} ; itérations LDPC {} (max {}) ; étalonnage {:.1} ms ; LDPC {:.1} ms ({:.1} ms/s)\n",
+            k,
+            t.states,
+            t.skipped.len(),
+            t.policy.map_or(String::new(), |p| format!(" (politique : {}, niveau final {})", p.0, p.1)),
+            t.decoded,
+            t.blocks,
+            t.iterations,
+            t.iterations_max,
+            t.calib_ms,
+            t.ldpc_ms,
+            t.ldpc_ms / flux_s.max(1e-9)
+        ));
+    }
+    text.push_str(&format!(
+        "  total : {skipped_all} états sautés, {iterations_all} itérations LDPC\n"
+    ));
+    (
+        flux_json,
+        Value::Object(types),
+        text,
+        cost,
+        skipped_all,
+        iterations_all,
+    )
 }
 
 fn setting_report(
     o: &StagesOpts,
     s: &RxSetting,
     results: &[&SettingResult],
+    flux_s: f64,
 ) -> (Value, String, Key, bool) {
     let frames: Vec<&FrameRow> = results.iter().flat_map(|r| r.frames.iter()).collect();
     let states: Vec<&StateRow> = results.iter().flat_map(|r| r.states.iter()).collect();
@@ -941,7 +1284,7 @@ fn setting_report(
             })
         })
         .collect();
-    let j = json!({
+    let mut j = json!({
         "nom": s.name,
         "marqueurs": s.markers_name(),
         "recalage_une_image_sur": s.register_every,
@@ -974,11 +1317,22 @@ fn setting_report(
         "images": frame_rows,
         "etats": state_rows,
     });
+    if o.type_report {
+        let (flux, types, t, cost, skipped, iterations) = type_report(results, flux_s);
+        j["politique_de_saut"] = json!(s.skip_policy);
+        j["par_seconde_de_flux"] = flux;
+        j["par_type"] = types;
+        text.push_str(&t);
+        key.flux = cost;
+        key.skipped = skipped;
+        key.iterations = iterations;
+    }
     (j, text, key, all_same)
 }
 
-/// Tableau côte à côte des réglages (moyennes ; p50 entre parenthèses).
-fn side_by_side(side: &[(String, Key)]) -> String {
+/// Tableau côte à côte des réglages (moyennes ; p50 entre parenthèses) ; `flux` : lignes du
+/// rapport par type en plus (ACC-02).
+fn side_by_side(side: &[(String, Key)], flux: bool) -> String {
     if side.len() < 2 {
         return String::new();
     }
@@ -1017,6 +1371,21 @@ fn side_by_side(side: &[(String, Key)]) -> String {
         format!("{} / {}", k.blocks.0, k.blocks.1)
     });
     row("empreinte_decodage", &|k| k.fp_decode.clone());
+    if flux {
+        let pct = |x: f64, k: &Key| {
+            if k.flux.total > 0.0 {
+                format!("{:.1} %", 100.0 * x / k.flux.total)
+            } else {
+                "-".into()
+            }
+        };
+        row("ms/s de flux (MESURE)", &|k| format!("{:.1}", k.flux.total));
+        row("part front (six étages)", &|k| pct(k.flux.front, k));
+        row("part LDPC", &|k| pct(k.flux.ldpc, k));
+        row("part autres", &|k| pct(k.flux.other, k));
+        row("états sautés", &|k| k.skipped.to_string());
+        row("itérations LDPC", &|k| k.iterations.to_string());
+    }
     t
 }
 
@@ -1098,5 +1467,46 @@ mod tests {
         let c = var[2].neighbor_eq.unwrap();
         assert!(c.apply_f32 && c.learn_every == 2);
         assert!(RxSetting::with_neighbor_eq(v, "oui:k0").is_err());
+    }
+
+    /// `--skip-policy` (ACC-02) : `non` laisse les réglages intacts (politique coupée, comme
+    /// hors ligne) ; `oui` et `les-deux` déclinent chaque réglage en `_saut`, politique active.
+    #[test]
+    fn skip_policy_settings() {
+        let v = RxSetting::parse("suivi", None).unwrap();
+        let n = format!("suivi_n{DEFAULT_REGISTER_EVERY}");
+        assert_eq!(RxSetting::with_skip_policy(v.clone(), "non").unwrap(), v);
+        assert!(!receiver_config(&v[0], Ff1CodeSet::Decided).skip_policy);
+        let both = RxSetting::with_skip_policy(v.clone(), "les-deux").unwrap();
+        let names: Vec<&str> = both.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, [n.clone(), format!("{n}_saut")]);
+        assert!(!receiver_config(&both[0], Ff1CodeSet::Decided).skip_policy);
+        let on = receiver_config(&both[1], Ff1CodeSet::Decided);
+        assert!(on.skip_policy && on.front.tracking.enabled);
+        // Avec l'égaliseur : chaque déclinaison garde ses autres réglages.
+        let eq = RxSetting::with_neighbor_eq(v.clone(), "les-deux").unwrap();
+        let all = RxSetting::with_skip_policy(eq, "oui").unwrap();
+        assert_eq!(all[1].name, format!("{n}_egal_saut"));
+        assert!(all[1].neighbor_eq.is_some() && all[1].skip_policy);
+        assert!(RxSetting::with_skip_policy(v, "on").is_err());
+    }
+
+    /// Durée de flux : horodatages (écart + une période), sinon images × 1/30 s.
+    #[test]
+    fn flux_duration() {
+        let rec = |rank: u64, ts: Option<i64>| Record {
+            rank,
+            index: rank,
+            ts,
+            dropped_before: 0,
+            offset: 0,
+            line: Value::Null,
+        };
+        let v: Vec<Record> = (0..31)
+            .map(|k| rec(k, Some(1_000 + k as i64 * 33_333_333)))
+            .collect();
+        assert!((flux_seconds(&v) - 31.0 * 0.033_333_333).abs() < 1e-6);
+        let w: Vec<Record> = (0..30).map(|k| rec(k, None)).collect();
+        assert!((flux_seconds(&w) - 1.0).abs() < 1e-6);
     }
 }

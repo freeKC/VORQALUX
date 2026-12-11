@@ -1,0 +1,33 @@
+prise,seuil,run,statut,fichier,blocs_decodes,blocs_affiches,par_type,crc_faux,non_convergents,mur_s,logonui,archive
+GC-E1,0.95,rech01:GC-E1_off,PASS,gC (attendu),11614,11614,c2:2 4260/4260 c4:3 1330/1330 c8:0 360/360 c2:3 5664/5664,0,0,42.7,0,archive G identique
+GC-E1,0.70,V3_GC-E1_070,PASS,gC (attendu),11614,11614,c2:2 4260/4260 c4:3 1330/1330 c8:0 360/360 c2:3 5664/5664,0,0,24.4,0,archive G identique
+GC-E2,0.95,V3_GC-E2_095,PASS,gC (attendu),12249,12249,c2:2 4560/4560 c4:3 1414/1414 c8:0 375/375 c2:3 5900/5900,0,0,17.6,0,archive G identique
+GC-E2,0.70,V3_GC-E2_070,PASS,gC (attendu),12249,12249,c2:2 4560/4560 c4:3 1414/1414 c8:0 375/375 c2:3 5900/5900,0,0,20.3,0,archive G identique
+GC-E3,0.95,rech01:GC-E3_ref,PASS,gC (attendu),13481,35338,c2:2 8320/13020 c4:3 4060/4060 c8:0 1089/1089 c2:3 12/17169,0,21857,148.2,0,archive G identique
+GC-E3,0.70,rech01:GC-E3_070,PASS,gC (attendu),14893,35338,c2:2 8956/13020 c4:3 4060/4060 c8:0 1089/1089 c2:3 788/17169,0,20445,144.0,0,archive G identique
+GC-E4,0.95,V3_GC-E4_095,PASS,gC (attendu),5163,35353,c2:2 0/13080 c4:3 4074/4074 c8:0 1089/1089 c2:3 0/17110,0,30190,63.9,0,archive G identique
+GC-E4,0.70,V3_GC-E4_070,PASS,gC (attendu),5163,35353,c2:2 0/13080 c4:3 4074/4074 c8:0 1089/1089 c2:3 0/17110,0,30190,74.6,0,archive G identique
+GC-E5,0.95,rech01:GC-E5_ref,INCOMPLETE,aucun,464,35409,c2:2 0/13080 c4:3 0/4074 c8:0 464/1086 c2:3 0/17169,0,31964,118.4,0,archive G identique
+GC-E5,0.70,rech01:GC-E5_070,PASS,gC (attendu),1086,35409,c2:2 0/13080 c4:3 0/4074 c8:0 1086/1086 c2:3 0/17169,0,34323,135.1,0,archive G identique
+GC-E5p,0.95,rech01:GC-E5p_ref,PASS,gC (attendu),1046,35350,c2:2 0/13080 c4:3 0/4074 c8:0 1046/1086 c2:3 0/17110,0,34304,118.6,0,archive G identique
+GC-E5p,0.70,rech01:GC-E5p_070,PASS,gC (attendu),1086,35350,c2:2 0/13080 c4:3 0/4074 c8:0 1086/1086 c2:3 0/17110,0,34264,119.8,0,archive G identique
+GA-E1,0.95,V3_GA-E1_095,PASS,gA (attendu),15301,15301,c2:0 5684/5684 c2:3 9617/9617,0,0,29.8,0,archive G identique
+GA-E1,0.70,V3_GA-E1_070,PASS,gA (attendu),15301,15301,c2:0 5684/5684 c2:3 9617/9617,0,0,24.0,0,archive G identique
+GA-E3,0.95,V3_GA-E3_095,PASS,gA (attendu),28618,63374,c2:0 23490/23490 c2:3 5128/39884,0,34756,116.0,0,ÉCART archive G (PASS 28617/63374 crc 0)
+GA-E3,0.70,V3_GA-E3_070,PASS,gA (attendu),38054,63374,c2:0 23490/23490 c2:3 14564/39884,0,25320,151.2,0,ÉCART archive G (PASS 38053/63374 crc 0)
+HB-E5-1,0.95,rech01:HB-E5-1_ref,INCOMPLETE,aucun,554,35279,c2:2 0/13020 c4:3 0/4060 c8:0 554/1089 c2:3 0/17110,0,32279,121.8,0,archive H identique
+HB-E5-1,0.70,rech01:HB-E5-1_070,PASS,gC (attendu),1089,35279,c2:2 0/13020 c4:3 0/4060 c8:0 1089/1089 c2:3 0/17110,0,34190,135.9,0,archive H identique
+HB-E5-2,0.95,V2_HB-E5-2_095_off,INCOMPLETE,aucun,639,35336,c2:2 0/13080 c4:3 0/4060 c8:0 639/1086 c2:3 0/17110,0,33147,82.0,0,archive H identique
+HB-E5-2,0.70,V2_HB-E5-2_070_off,PASS,gC (attendu),1086,35336,c2:2 0/13080 c4:3 0/4060 c8:0 1086/1086 c2:3 0/17110,0,34250,83.5,0,archive H identique
+HB-E5p-1,0.95,V2_HB-E5p-1_095_off,PASS,gC (attendu),874,35276,c2:2 0/13020 c4:3 0/4060 c8:0 874/1086 c2:3 0/17110,0,34113,61.7,0,archive H identique
+HB-E5p-1,0.70,V2_HB-E5p-1_070_off,PASS,gC (attendu),1086,35276,c2:2 0/13020 c4:3 0/4060 c8:0 1086/1086 c2:3 0/17110,0,34190,72.0,0,archive H identique
+HB-E5p-2,0.95,V2_HB-E5p-2_095_off,PASS,gC (attendu),991,35322,c2:2 0/13080 c4:3 0/4046 c8:0 991/1086 c2:3 0/17110,0,34092,84.9,0,archive H identique
+HB-E5p-2,0.70,V2_HB-E5p-2_070_off,PASS,gC (attendu),1086,35322,c2:2 0/13080 c4:3 0/4046 c8:0 1086/1086 c2:3 0/17110,0,34236,79.8,0,archive H identique
+F-r1,0.95,V3_F-r1_095,NOT RUN,,,,,,,,,
+F-r1,0.70,V3_F-r1_070,NOT RUN,,,,,,,,,
+F-r2,0.95,V3_F-r2_095,NOT RUN,,,,,,,,,
+F-r2,0.70,V3_F-r2_070,NOT RUN,,,,,,,,,
+F-r3,0.95,rech01:F-r3_off,PASS,f30m (attendu),36639,36639,c2:3 36639/36639,0,0,106.9,0,archive G identique
+F-r3,0.70,V3_F-r3_070,PASS,f30m (attendu),36639,36639,c2:3 36639/36639,0,0,67.1,0,archive G identique
+F-r4,0.95,V3_F-r4_095,NOT RUN,,,,,,,,,
+F-r4,0.70,V3_F-r4_070,NOT RUN,,,,,,,,,

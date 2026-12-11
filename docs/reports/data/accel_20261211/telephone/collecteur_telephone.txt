@@ -1,0 +1,17 @@
+Collecteur multicapteur sur l'appareil (REJEU sans cadence, vq_ffi_multi_replay, MESURE) ;
+référence PC du 2026-12-11 : docs/reports/data/accel_20261211/collecteur.txt (mêmes sources).
+== multi_s1
+statut : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 105 état(s) perdu(s) (0 abandonné(s), 105 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 1 source(s), ordre successif, 7.2 s ; images refusées 0
+collecteur : 294 états distincts, 0 communs, 294 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[9300]] ; des états [[294]]
+chronométrage du collecteur (ingest_state) : 294 appels, 67451173 ns cumulés (67.451 ms), maximum 5658828 ns, moyenne 229426 ns
+== multi_s2
+statut : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 298 état(s) perdu(s) (0 abandonné(s), 298 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 2 source(s), ordre entrelacé, 9.4 s ; images refusées 0
+collecteur : 500 états distincts, 0 communs, 500 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[363, 0], [0, 9300]] ; des états [[212, 0], [0, 288]]
+chronométrage du collecteur (ingest_state) : 500 appels, 41547013 ns cumulés (41.547 ms), maximum 3773125 ns, moyenne 83094 ns
+== multi_s3
+statut : PASS (fichier reconstruit, SHA-256 relu identique ; temps réel NON TENU : 430 état(s) perdu(s) (0 abandonné(s), 430 jamais vu(s)))
+nature : REJEU hors ligne sur PC, 3 source(s), ordre entrelacé, 15.1 s ; images refusées 0
+collecteur : 771 états distincts, 1 communs, 770 vus par une seule source ; contradictions 0 ; recouvrement des symboles [[363, 0, 0], [0, 9300, 0], [0, 0, 9300]] ; des états [[203, 0, 0], [0, 286, 1], [0, 1, 283]]
+chronométrage du collecteur (ingest_state) : 772 appels, 54458609 ns cumulés (54.459 ms), maximum 5118359 ns, moyenne 70542 ns

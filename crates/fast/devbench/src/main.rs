@@ -12,18 +12,23 @@
 //!   stages --capture DIR [--frames a..b] [--affinity SPEC] [--repeat R] [--copies K]
 //!          [--markers les-deux|complet|suivi] [--register-every N] [--detect-iso]
 //!          [--budget-s S] [--no-preload] [--experimental-codes]
-//!          [--neighbor-eq non|oui|les-deux|oui:SPEC[,…]]
+//!          [--neighbor-eq non|oui|les-deux|oui:SPEC[,…]] [--skip-policy non|oui|les-deux]
 //!                             coût par étage de la chaîne FF1 sur UN fil (épinglé sauf Windows),
 //!                             détection complète ET suivi des marqueurs avec recalage amorti
 //!                             (N = 2 par défaut, celui du temps réel) côte à côte ; p50 / p95 / max par image et par
-//!                             état ; empreintes du décodage et des blocs
+//!                             état ; empreintes du décodage et des blocs ; avec
+//!                             --skip-policy (ACC-02) : politique de saut d'une session
+//!                             mêlée (`_saut`), coût par seconde de flux et rapport par type
 //!   realtime --capture DIR [--frames a..b] [--speed X] [--seconds S] [--front-threads 2]
 //!          [--ldpc-threads 2] [--input-queue 3] [--calib-queue 4] [--ldpc-queue 4]
 //!          [--register-every 4] [--no-tracking] [--no-degrade] [--capped-iterations 20]
 //!          [--affinity-front SPEC] [--affinity-calib SPEC] [--affinity-ldpc SPEC]
 //!          [--affinity-submit SPEC] [--experimental-codes] [--neighbor-eq]
+//!          [--single-pass] [--no-skip-policy]
 //!                             pipeline temps réel (Ff1Realtime) sur le jeu rejoué en boucle au
-//!                             rythme du capteur : images jetées, états perdus, retards par étage
+//!                             rythme du capteur : images jetées, états perdus, retards par étage ;
+//!                             --single-pass (ACC-02) : une seule passe, sans boucle ni nouvelle
+//!                             époque (la politique de saut garde son état), compteurs par type
 //!   ldpc [--codes 0,1,2,3] [--affinity SPEC] [--threads 1,2] [--blocks 64] [--passes 3]
 //!        [--max-iter 50] [--budget-s S]
 //!                             débit du décodeur entier par lots de 16, mots synthétiques
@@ -282,6 +287,7 @@ fn dispatch(cmd: &str, a: &Args) -> Result<(), Fail> {
                 "--no-preload",
                 "--experimental-codes",
                 "--neighbor-eq",
+                "--skip-policy",
             ])?;
             let capture = PathBuf::from(
                 a.get("--capture")
@@ -308,6 +314,12 @@ fn dispatch(cmd: &str, a: &Args) -> Result<(), Fail> {
                     &a.get("--neighbor-eq").unwrap_or_else(|| "non".into()),
                 )
             })
+            .and_then(|v| {
+                stages::RxSetting::with_skip_policy(
+                    v,
+                    &a.get("--skip-policy").unwrap_or_else(|| "non".into()),
+                )
+            })
             .map_err(Fail::Usage)?;
             let o = stages::StagesOpts {
                 capture,
@@ -320,6 +332,7 @@ fn dispatch(cmd: &str, a: &Args) -> Result<(), Fail> {
                 budget_s: a.num("--budget-s", 600.0f64).map_err(Fail::Usage)?,
                 experimental: a.flag("--experimental-codes"),
                 preload: !a.flag("--no-preload"),
+                type_report: a.get("--skip-policy").is_some(),
             };
             let (j, text) = stages::run(&o, &topo)?;
             print!("{text}");
@@ -358,6 +371,8 @@ fn dispatch(cmd: &str, a: &Args) -> Result<(), Fail> {
                 "--affinity-submit",
                 "--experimental-codes",
                 "--neighbor-eq",
+                "--single-pass",
+                "--no-skip-policy",
             ])?;
             let capture = PathBuf::from(
                 a.get("--capture")
@@ -377,6 +392,13 @@ fn dispatch(cmd: &str, a: &Args) -> Result<(), Fail> {
                 }
             };
             let aff = |k: &str| affinity_of(a, k, &topo).map_err(Fail::Usage);
+            // Une passe (ACC-02) : sans --seconds, tout l'extrait ; avec, au plus S secondes.
+            let single_pass = a.flag("--single-pass");
+            let seconds = if single_pass && a.get("--seconds").is_none() {
+                f64::INFINITY
+            } else {
+                a.num("--seconds", 20.0f64).map_err(Fail::Usage)?.max(1.0)
+            };
             let o = realtime::RtOpts {
                 capture,
                 frames: a
@@ -385,7 +407,7 @@ fn dispatch(cmd: &str, a: &Args) -> Result<(), Fail> {
                     .transpose()
                     .map_err(Fail::Usage)?,
                 speed: a.num("--speed", 1.0f64).map_err(Fail::Usage)?,
-                seconds: a.num("--seconds", 20.0f64).map_err(Fail::Usage)?.max(1.0),
+                seconds,
                 front_threads: threads("--front-threads", d.front_threads)?,
                 ldpc_threads: threads("--ldpc-threads", d.ldpc_threads)?,
                 input_queue: a.num("--input-queue", d.input_queue).map_err(Fail::Usage)?,
@@ -407,6 +429,8 @@ fn dispatch(cmd: &str, a: &Args) -> Result<(), Fail> {
                 ],
                 experimental: a.flag("--experimental-codes"),
                 neighbor_eq: a.flag("--neighbor-eq"),
+                single_pass,
+                skip_policy: !a.flag("--no-skip-policy"),
             };
             let (j, text) = realtime::run(&o, &topo)?;
             print!("{text}");

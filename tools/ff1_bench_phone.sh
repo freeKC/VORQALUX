@@ -77,6 +77,50 @@
 #       etat_banc.txt) : banc de provenance inconnue laissé sur le téléphone (« reliquat ») : il est
 #       arrêté, ses sorties rapatriées, le dossier supprimé et la suppression vérifiée.
 #
+# ACC-02 (profilage avec la politique de production active : saut adaptatif des types hors de
+# portée, dégradation, plafond LDPC 20 en retard) : extraits FF1-H nommés de la séance G.
+#   tools/ff1_bench_phone.sh prepare --extrait NOM [--prep D] [--no-build]
+#   tools/ff1_bench_phone.sh verifier --extrait NOM
+#   tools/ff1_bench_phone.sh run --extrait NOM [--out D] [--adb CHEMIN] [--dry-run] [--court]
+#       [--classes auto|toutes|cA,cB] [--chauffe S] [--allow-stale]
+#   NOM : GC-E1 (3840 × 2160, images 100..220, 4 s, ≈ 995 Mo), GC-E3 (1920 × 1080, 300..900,
+#   20 s, ≈ 1 244 Mo), GC-E5p (640 × 360, 300..1200, 30 s, ≈ 207 Mo) ; prises lues sous
+#   VQB_CAPTURES (défaut : dossier « lab » voisin de « ff1 », celui des séances) ; préparation
+#   dans banc_acc02/NOM, à côté de banc_v2 (--prep pour un autre dossier) ; --extrait vaut --saut.
+#   prepare : référence PC `stages --markers suivi --skip-policy les-deux` (réglage du temps réel
+#   suivi_n2 sans PUIS avec la politique de saut, une répétition, --no-preload au-delà de
+#   500 Mo) et `realtime --single-pass` (une passe sans boucle, politique active puis coupée) ;
+#   pas de référence LDPC synthétique ; tableau de la référence PC (tableau_saut.md).
+#   run : vérifie la mémoire disponible du téléphone (MemAvailable ≥ extrait × 1,5 + 512 Mio,
+#   le temps réel charge tout l'extrait), annonce la durée, puis : info, (--chauffe S : charge
+#   de S secondes AVANT les mesures, pour un profil bridé), realtime une passe politique active
+#   (réglages du produit : 2 fronts, saut, dégradation, plafond 20), realtime une passe
+#   politique coupée (sauf --court), stages par classe de cœurs (de la plus rapide à la plus
+#   lente ; défaut « auto » : toutes sauf la plus lente s'il y en a au moins trois, la plus
+#   rapide seule avec --court ; « toutes » ; ou une liste) avec et sans saut, un fil épinglé,
+#   une répétition ; délais par étape tirés de la durée de flux et du temps de la référence
+#   PC ; rapatriement, nettoyage vérifié, comparaison au PC (mêmes empreintes de décodage par
+#   réglage), tableau ACC-02 (tableau_saut.md : par classe et réglage, ms par seconde de flux,
+#   parts front / LDPC / autres, états sautés, itérations ; temps réel une passe : tenu, perdus,
+#   sautés, fils occupés). Sorties par défaut : banc_acc02/mesures/NOM/<horodatage>.
+# ACC-02, collecteur multicapteur (`FastSession::fusion_timing`) sur l'appareil :
+#   tools/ff1_bench_phone.sh prepare --multi [--prep D] [--no-build]
+#   tools/ff1_bench_phone.sh verifier --multi
+#   tools/ff1_bench_phone.sh run --multi [--out D] [--adb CHEMIN] [--dry-run] [--allow-stale]
+#   prepare : compile l'exemple vq_ffi_multi_replay (crate vq-ffi, workspace principal) pour
+#   aarch64-linux-android (cargo ndk, API 26, pages de 16 Kio, --locked ; répertoire cible
+#   VQB_MULTI_TARGET_DIR, sinon CARGO_TARGET_DIR de tools/env.sh), contrôle l'ELF comme celui du
+#   banc, écrit trois sources 720p de 600 images (prises de la séance G, sous VQB_CAPTURES :
+#   GC-E4 images 0..600, GC-E5 0..600, GC-E4 600..1200 ; ≈ 553 Mo chacune), dans banc_acc02/multi.
+#   Empreinte des sources : contenu des fichiers de crates/, apps/, Cargo.toml et Cargo.lock
+#   (indépendante des commits). Pas de référence PC ici : celle du 2026-12-11 (mêmes sources, même exemple)
+#   est docs/reports/data/accel_20261211/collecteur.txt.
+#   run : pousse l'exemple SOUS LE NOM vq_fast_bench (arrêt, nettoyage et vérification par nom
+#   s'appliquent tels quels) et les trois sources, puis rejoue 1, 2 puis 3 sources (ordre
+#   entrelacé à 2 et 3, comme sur PC ; une passe chacune, sans cadence), rapatrie, nettoie et
+#   vérifie, et résume (resume_multi.txt : statut, durée, états, chronométrage du collecteur).
+# VQB_JOBS : fils de compilation de prepare (défaut 8).
+#
 # Garanties : aucun réglage du téléphone n'est modifié (ni settings, ni setprop, ni svc, ni
 # racine), rien n'est installé ; seules sont lues `dumpsys battery`, `dumpsys thermalservice`,
 # /proc et /sys ; tout est poussé dans /data/local/tmp/vqbench. `run` et `soutenu` REFUSENT
@@ -127,6 +171,17 @@ DEV=/data/local/tmp/vqbench
 TARGET_DIR="${VQ_BENCH_TARGET_DIR:-D:/dev/VORQALUX/.target/ff1-devbench}"
 BASE=D:/dev/VORQALUX/work/ff1/banc_v2
 prep=$BASE/prep
+# ACC-02 : préparations et mesures à côté de banc_v2 ; prises de la séance G sous VQB_CAPTURES.
+ACC02="${BASE%/*}/banc_acc02"
+CAPTURES="${VQB_CAPTURES:-${BASE%/ff1/*}/lab}"
+JOBS="${VQB_JOBS:-8}"
+prep_set=0
+saut=0
+extrait_nom=""
+classes_opt=auto
+chauffe=0
+court=0
+multi=0
 out=""
 adb_bin=""
 dry=0
@@ -154,7 +209,13 @@ cmd="${1:-}"
 need_arg() { [ $# -ge 2 ] || { echo "option $1 : valeur exigée" >&2; exit 64; }; }
 while [ $# -gt 0 ]; do
   case "$1" in
-    --prep) need_arg "$@"; prep="$2"; shift 2 ;;
+    --prep) need_arg "$@"; prep="$2"; prep_set=1; shift 2 ;;
+    --saut) saut=1; shift ;;
+    --extrait) need_arg "$@"; extrait_nom="$2"; saut=1; shift 2 ;;
+    --classes) need_arg "$@"; classes_opt="$2"; shift 2 ;;
+    --chauffe) need_arg "$@"; chauffe="$2"; shift 2 ;;
+    --court) court=1; shift ;;
+    --multi) multi=1; shift ;;
     --out) need_arg "$@"; out="$2"; shift 2 ;;
     --adb) need_arg "$@"; adb_bin="$2"; shift 2 ;;
     --dry-run) dry=1; shift ;;
@@ -180,7 +241,32 @@ while [ $# -gt 0 ]; do
 done
 entier() { case "$2" in ''|*[!0-9]*) echo "$1 : entier attendu (« $2 »)" >&2; exit 64 ;; esac; }
 entier --thermal "$thermal"; entier --passe-s "$passe_s"; entier --balayage-s "$sweep_s"
-entier --releve-s "$releve_s"; entier --minutes "$minutes"
+entier --releve-s "$releve_s"; entier --minutes "$minutes"; entier --chauffe "$chauffe"
+case "$JOBS" in ''|*[!0-9]*|0) echo "VQB_JOBS : entier positif attendu (« $JOBS »)" >&2; exit 64 ;; esac
+# Extraits nommés d'ACC-02 : prise (relative à VQB_CAPTURES) et plage d'images.
+preset() {
+  case "$1" in
+    GC-E1) echo "seanceG-20261206/GC-E1/capture/s1_GC-E1_223942 100..220" ;;
+    GC-E3) echo "seanceG-20261206/GC-E3/capture/s1_GC-E3_224903 300..900" ;;
+    GC-E5p) echo "seanceG-20261206/GC-E5p/capture/s1_GC-E5p_225226 300..1200" ;;
+    *) return 1 ;;
+  esac
+}
+if [ -n "$extrait_nom" ]; then
+  pr=$(preset "$extrait_nom") || { echo "--extrait « $extrait_nom » : GC-E1, GC-E3 ou GC-E5p" >&2; exit 64; }
+  [ "$prep_set" = 1 ] || prep="$ACC02/$extrait_nom"
+  # Prise et plage : seulement pour créer l'extrait (prepare, extrait absent).
+  if [ "$cmd" = prepare ] && [ -z "$capture" ] && [ ! -f "$prep/extrait/meta.json" ]; then
+    capture="$CAPTURES/${pr%% *}"; frames="${pr##* }"
+  fi
+fi
+if [ "$multi" = 1 ]; then
+  [ "$saut" = 0 ] && [ "$neq" = 0 ] || { echo "--multi exclut --extrait, --saut et --neighbor-eq" >&2; exit 64; }
+  [ "$prep_set" = 1 ] || prep="$ACC02/multi"
+fi
+case "$classes_opt" in auto|toutes) ;; *)
+  [[ "$classes_opt" =~ ^c[0-9]+(,c[0-9]+)*$ ]] || { echo "--classes : auto, toutes ou une liste cA,cB" >&2; exit 64; } ;;
+esac
 [ -z "$attente_max" ] || entier --attente-max "$attente_max"
 [ "$releve_s" -ge 1 ] || { echo "--releve-s : au moins 1" >&2; exit 64; }
 
@@ -252,7 +338,126 @@ sources_fp() {
 # ---------------------------------------------------------------------------------------------
 # prepare : sans téléphone.
 # ---------------------------------------------------------------------------------------------
+# Contrôle d'un exécutable Android (type DYN, PIE et linker64, segments LOAD alignés sur 16 Kio,
+# pas de TEXTREL, dépendances libc/libm/libdl, aucune importation réseau). $1 : binaire
+# dépouillé ; $2 : binaire complet (taille seulement). Rend 0 si tout est conforme.
+elf_check() {
+  local f="$1" full="$2"
+  local ndk_bin="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/windows-x86_64/bin"
+  local readelf="$ndk_bin/llvm-readelf.exe" nm="$ndk_bin/llvm-nm.exe"
+  local status=0
+  local type; type=$("$readelf" -hW "$f" | awk -F: '/Type:/{gsub(/^ +/,"",$2); print $2}')
+  echo "type : $type"
+  case "$type" in DYN*) echo "  type DYN : OK" ;;
+    *) echo "ÉCHEC : type ELF $type (DYN attendu)" >&2; status=1 ;; esac
+  if "$readelf" -dW "$f" | grep -q 'FLAGS_1.*PIE' \
+     && "$readelf" -lW "$f" | grep -q 'interpreter: /system/bin/linker64'; then
+    echo "  exécutable PIE (FLAGS_1 PIE, interpréteur /system/bin/linker64) : OK"
+  else
+    echo "ÉCHEC : drapeau PIE ou interpréteur linker64 absent" >&2; status=1
+  fi
+  "$readelf" -lW "$f" | awk '$1=="LOAD"{print "  " $0}'
+  local bad; bad=$("$readelf" -lW "$f" | awk '$1=="LOAD"{a=strtonum($NF); if (a < 16384) print a}')
+  if [ -n "$bad" ]; then echo "ÉCHEC : segment LOAD aligné sous 16 Kio" >&2; status=1; else echo "  alignement des segments LOAD ≥ 16 Kio : OK"; fi
+  if "$readelf" -lW "$f" | awk '$1=="TLS"' | grep -q .; then
+    echo "  segment TLS présent (bionic exige un alignement ≥ 64 octets) :"; "$readelf" -lW "$f" | awk '$1=="TLS"{print "  " $0}'
+  else
+    echo "  aucun segment TLS"
+  fi
+  if "$readelf" -dW "$f" | grep -q TEXTREL; then echo "ÉCHEC : relocations de texte (TEXTREL)" >&2; status=1; else echo "  aucune TEXTREL : OK"; fi
+  echo "dépendances dynamiques :"
+  "$readelf" -dW "$f" | awk '/NEEDED/{print "  " $NF}'
+  local extra; extra=$("$readelf" -dW "$f" | awk '/NEEDED/{print $NF}' | tr -d '[]' \
+    | grep -vE '^(libc|libm|libdl)\.so$' || true)
+  if [ -n "$extra" ]; then echo "ÉCHEC : dépendances hors libc/libm/libdl : $extra" >&2; status=1; else echo "  limitées à libc, libm, libdl : OK"; fi
+  local net; net=$("$nm" -D --undefined-only "$f" | awk '{print $NF}' \
+    | grep -E '^(socket|connect|bind|listen|accept4?|getaddrinfo|gethostbyname|sendto|recvfrom|sendmsg|recvmsg)(@.*)?$' || true)
+  if [ -n "$net" ]; then echo "ÉCHEC : importations réseau : $net" >&2; status=1; else echo "  importations réseau : aucune"; fi
+  echo "taille : $(wc -c < "$f") octets (dépouillé), $(wc -c < "$full") octets (complet)"
+  return "$status"
+}
+
+# Empreinte des sources de l'exemple multicapteur (16 hex) : contenu des fichiers suivis ou
+# non ignorés de crates/, apps/, Cargo.toml et Cargo.lock (indépendante des commits).
+multi_fp() {
+  (cd "$depot" && git ls-files -c -o --exclude-standard -- crates apps Cargo.toml Cargo.lock | sort -u \
+    | while IFS= read -r f; do if [ -f "$f" ]; then sha256sum "$f"; fi; done) | sha256sum | cut -c1-16
+}
+
+# Sources du collecteur (nom, prise relative à VQB_CAPTURES, plage).
+MULTI_SOURCES="e4a:seanceG-20261206/GC-E4/capture/s1_GC-E4_223710:0..600 e5:seanceG-20261206/GC-E5/capture/s1_GC-E5_225601:0..600 e4b:seanceG-20261206/GC-E4/capture/s1_GC-E4_223710:600..1200"
+
+do_prepare_multi() {
+  set -e
+  # shellcheck disable=SC1091
+  source "$depot/tools/env.sh"
+  local mt="${VQB_MULTI_TARGET_DIR:-$CARGO_TARGET_DIR}" fp; fp=$(multi_fp)
+  local mbin="$prep/bin/vq_ffi_multi_replay" full="$mt/aarch64-linux-android/release/examples/vq_ffi_multi_replay"
+  mkdir -p "$prep/bin" "$prep/sources"
+  if [ "$build" = 1 ]; then
+    echo "== compilation de vq_ffi_multi_replay pour aarch64-linux-android (cargo ndk, API 26, pages de 16 Kio, -j $JOBS, --locked ; sources $fp) =="
+    (cd "$depot" && \
+      CARGO_TARGET_DIR="$mt" \
+      CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384" \
+      cargo ndk -t arm64-v8a --platform 26 build --release --offline --locked -j "$JOBS" -p vq-ffi --example vq_ffi_multi_replay)
+  fi
+  local ndk_bin="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/windows-x86_64/bin"
+  "$ndk_bin/llvm-strip.exe" --strip-debug -o "$mbin" "$full"
+  echo "== contrôle de l'ELF Android (vq_ffi_multi_replay) =="
+  elf_check "$mbin" "$full" || exit 1
+  # Extraits : outil `excerpt` du banc (binaire Windows du répertoire cible du banc).
+  local xb="$TARGET_DIR/release/vq_fast_bench.exe" it nom cap fr
+  for it in $MULTI_SOURCES; do
+    nom="${it%%:*}"; cap="${it#*:}"; fr="${cap##*:}"; cap="${cap%:*}"
+    if [ ! -f "$prep/sources/$nom/meta.json" ]; then
+      [ -x "$xb" ] || { echo "$xb absent : compiler d'abord le banc (prepare --extrait GC-E5p)" >&2; exit 3; }
+      echo "== source $nom : images $fr de $(basename "$cap") =="
+      "$xb" excerpt --capture "$CAPTURES/$cap" --frames "$fr" --out "$prep/sources/$nom"
+    fi
+  done
+  {
+    echo "sources $fp"
+    echo "commit $(git -C "$depot" rev-parse --short HEAD 2>/dev/null || echo inconnu) (pour information ; l'empreinte des sources fait foi)"
+    echo "mode multi"
+    (cd "$prep" && sha256sum bin/vq_ffi_multi_replay)
+    for it in $MULTI_SOURCES; do
+      nom="${it%%:*}"
+      (cd "$prep" && sha256sum "sources/$nom/meta.json" "sources/$nom/frames.jsonl")
+      echo "source $nom ${it#*:} luma.raw $(wc -c < "$prep/sources/$nom/luma.raw") octets"
+    done
+  } > "$prep/manifeste.txt"
+  cat "$prep/manifeste.txt"
+  echo "préparation terminée : $prep"
+}
+
+# Préparation de `run --multi` complète et à jour ? (0, ou 3 avec un message)
+check_prep_multi() {
+  local f nom it
+  [ -f "$prep/bin/vq_ffi_multi_replay" ] && [ -f "$prep/manifeste.txt" ] \
+    || { log "prérequis absent dans $prep (lancer d'abord : tools/ff1_bench_phone.sh prepare --multi)"; return 3; }
+  grep -qx "mode multi" "$prep/manifeste.txt" || { log "$prep n'est pas une préparation --multi"; return 3; }
+  for it in $MULTI_SOURCES; do
+    nom="${it%%:*}"
+    for f in meta.json frames.jsonl luma.raw; do
+      [ -f "$prep/sources/$nom/$f" ] || { log "prérequis absent : $prep/sources/$nom/$f (prepare --multi)"; return 3; }
+    done
+  done
+  local now; now=$(sha256sum "$prep/bin/vq_ffi_multi_replay" | cut -c1-64)
+  if [ "$now" != "$(awk '{f=$2; sub(/^\*/,"",f)} f=="bin/vq_ffi_multi_replay"{print $1}' "$prep/manifeste.txt")" ]; then
+    log "préparation INCOHÉRENTE : bin/vq_ffi_multi_replay ne correspond pas au manifeste ; relancer prepare --multi"; return 3
+  fi
+  local fp_now fp_prep; fp_now=$(multi_fp); fp_prep=$(awk '$1=="sources"{print $2}' "$prep/manifeste.txt")
+  if [ "$fp_now" != "$fp_prep" ]; then
+    if [ "$stale_ok" = 1 ]; then log "ATTENTION : préparation --multi PÉRIMÉE (sources $fp_prep, dépôt $fp_now) acceptée par --allow-stale"
+    else log "préparation --multi PÉRIMÉE : sources $fp_prep, dépôt $fp_now ; relancer prepare --multi (ou --allow-stale)"; return 3; fi
+  else
+    log "préparation --multi à jour (sources $fp_now) : $prep"
+  fi
+  return 0
+}
+
 do_prepare() {
+  if [ "$multi" = 1 ]; then do_prepare_multi; return; fi
   set -e
   # shellcheck disable=SC1091
   source "$depot/tools/env.sh"
@@ -266,13 +471,13 @@ do_prepare() {
   trap 'if [ "$made_lock" = 1 ]; then rm -f "$lock"; fi' EXIT
   if [ "$build" = 1 ]; then
     if [ ! -e "$lock" ]; then cp "$depot/Cargo.lock" "$lock"; made_lock=1; fi
-    echo "== compilation Windows (release, hors ligne, -j 8 ; sources $fp) =="
-    (cd "$depot/crates/fast/devbench" && cargo build --release --offline -j 8)
-    echo "== compilation aarch64-linux-android (cargo ndk, API 26, pages de 16 Kio, -j 8) =="
+    echo "== compilation Windows (release, hors ligne, -j $JOBS ; sources $fp) =="
+    (cd "$depot/crates/fast/devbench" && cargo build --release --offline -j "$JOBS")
+    echo "== compilation aarch64-linux-android (cargo ndk, API 26, pages de 16 Kio, -j $JOBS) =="
     local page="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384"
     (cd "$depot/crates/fast/devbench" && \
       CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS="$page" \
-      cargo ndk -t arm64-v8a --platform 26 build --release --offline -j 8)
+      cargo ndk -t arm64-v8a --platform 26 build --release --offline -j "$JOBS")
     if [ "$made_lock" = 1 ]; then rm -f "$lock"; made_lock=0; fi
   fi
   cp "$TARGET_DIR/release/vq_fast_bench.exe" "$host_bin"
@@ -294,36 +499,7 @@ do_prepare() {
   done
   echo "empreinte des sources $fp portée par les deux binaires : OK"
   echo "== contrôle de l'ELF Android =="
-  local status=0
-  local type; type=$("$readelf" -hW "$android_bin" | awk -F: '/Type:/{gsub(/^ +/,"",$2); print $2}')
-  echo "type : $type"
-  case "$type" in DYN*) echo "  type DYN : OK" ;;
-    *) echo "ÉCHEC : type ELF $type (DYN attendu)" >&2; status=1 ;; esac
-  if "$readelf" -dW "$android_bin" | grep -q 'FLAGS_1.*PIE' \
-     && "$readelf" -lW "$android_bin" | grep -q 'interpreter: /system/bin/linker64'; then
-    echo "  exécutable PIE (FLAGS_1 PIE, interpréteur /system/bin/linker64) : OK"
-  else
-    echo "ÉCHEC : drapeau PIE ou interpréteur linker64 absent" >&2; status=1
-  fi
-  "$readelf" -lW "$android_bin" | awk '$1=="LOAD"{print "  " $0}'
-  local bad; bad=$("$readelf" -lW "$android_bin" | awk '$1=="LOAD"{a=strtonum($NF); if (a < 16384) print a}')
-  if [ -n "$bad" ]; then echo "ÉCHEC : segment LOAD aligné sous 16 Kio" >&2; status=1; else echo "  alignement des segments LOAD ≥ 16 Kio : OK"; fi
-  if "$readelf" -lW "$android_bin" | awk '$1=="TLS"' | grep -q .; then
-    echo "  segment TLS présent (bionic exige un alignement ≥ 64 octets) :"; "$readelf" -lW "$android_bin" | awk '$1=="TLS"{print "  " $0}'
-  else
-    echo "  aucun segment TLS"
-  fi
-  if "$readelf" -dW "$android_bin" | grep -q TEXTREL; then echo "ÉCHEC : relocations de texte (TEXTREL)" >&2; status=1; else echo "  aucune TEXTREL : OK"; fi
-  echo "dépendances dynamiques :"
-  "$readelf" -dW "$android_bin" | awk '/NEEDED/{print "  " $NF}'
-  local extra; extra=$("$readelf" -dW "$android_bin" | awk '/NEEDED/{print $NF}' | tr -d '[]' \
-    | grep -vE '^(libc|libm|libdl)\.so$' || true)
-  if [ -n "$extra" ]; then echo "ÉCHEC : dépendances hors libc/libm/libdl : $extra" >&2; status=1; else echo "  limitées à libc, libm, libdl : OK"; fi
-  local net; net=$("$nm" -D --undefined-only "$android_bin" | awk '{print $NF}' \
-    | grep -E '^(socket|connect|bind|listen|accept4?|getaddrinfo|gethostbyname|sendto|recvfrom|sendmsg|recvmsg)(@.*)?$' || true)
-  if [ -n "$net" ]; then echo "ÉCHEC : importations réseau : $net" >&2; status=1; else echo "  importations réseau : aucune"; fi
-  echo "taille : $(wc -c < "$android_bin") octets (dépouillé), $(wc -c < "$TARGET_DIR/aarch64-linux-android/release/vq_fast_bench") octets (complet)"
-  [ "$status" = 0 ] || exit 1
+  elf_check "$android_bin" "$TARGET_DIR/aarch64-linux-android/release/vq_fast_bench" || exit 1
 
   if [ -n "$capture" ]; then
     [ -n "$frames" ] || { echo "--capture exige --frames a..b" >&2; exit 64; }
@@ -333,7 +509,11 @@ do_prepare() {
     printf 'jeu source : %s, images %s\n' "$(basename "$capture")" "$frames" > "$prep/extrait_source.txt"
   fi
   [ -f "$excerpt/meta.json" ] || { echo "extrait absent ($excerpt) : --capture JEU --frames a..b" >&2; exit 3; }
-  rm -f "$prep"/reference_pc/*.json "$prep"/reference_pc/*.txt
+  rm -f "$prep"/reference_pc/*.json "$prep"/reference_pc/*.txt "$prep"/reference_pc/*.md
+  if [ "$saut" = 1 ]; then
+    prepare_saut_reference
+    return
+  fi
   local eqarg=() eqtxt="sans l'égaliseur"
   if [ "$neq" = 1 ]; then eqarg=(--neighbor-eq "$EQ_FAST"); eqtxt="sans et avec l'égaliseur ($EQ_FAST)"; fi
   echo "== référence PC : stages sur l'extrait (Windows, sans épinglage ; complet et suivi côte à côte ; $eqtxt) =="
@@ -359,6 +539,133 @@ do_prepare() {
   } > "$prep/manifeste.txt"
   cat "$prep/manifeste.txt"
   echo "préparation terminée : $prep"
+}
+
+# Extrait de plus de 500 Mo : `stages --no-preload` (images relues à chaque passage, lecture
+# exclue des étages) ; le temps réel charge toujours tout l'extrait.
+preload_arg() {
+  if [ "$(wc -c < "$excerpt/luma.raw")" -gt 524288000 ]; then echo "--no-preload"; fi
+}
+
+# Répétitions de `stages` en ACC-02 selon la longueur de l'extrait (mêmes sur le PC et le
+# téléphone) : 3 jusqu'à 150 images (5 s), 2 jusqu'à 360 (12 s), 1 au-delà.
+saut_repeat() {
+  local n; n=$(grep -c . "$excerpt/frames.jsonl")
+  if [ "$n" -le 150 ]; then echo 3; elif [ "$n" -le 360 ]; then echo 2; else echo 1; fi
+}
+
+# Référence PC d'ACC-02 (politique de saut) et manifeste ; appelée par do_prepare.
+prepare_saut_reference() {
+  local np rp; np=$(preload_arg); rp=$(saut_repeat)
+  echo "== référence PC (ACC-02) : stages, réglage du temps réel suivi_n2 sans PUIS avec la politique de saut, $rp répétition(s)${np:+, $np} =="
+  "$host_bin" stages --capture "$excerpt" --markers suivi --skip-policy les-deux --repeat "$rp" $np \
+    --out "$prep/reference_pc" --label pc
+  echo "== référence PC (ACC-02) : realtime une passe, politique active (réglages du produit) =="
+  "$host_bin" realtime --capture "$excerpt" --single-pass --out "$prep/reference_pc" --label pc_une_passe || true
+  echo "== référence PC (ACC-02) : realtime une passe, politique coupée =="
+  "$host_bin" realtime --capture "$excerpt" --single-pass --no-skip-policy --out "$prep/reference_pc" --label pc_une_passe_sans_saut || true
+  local flux_s pc_s
+  flux_s=$(json_get "$ref" parametres.duree_flux_s)
+  pc_s=$(json_get "$ref" duree_mesure_s)
+  {
+    echo "sources $fp"
+    echo "commit $(git -C "$depot" rev-parse --short HEAD 2>/dev/null || echo inconnu) (pour information ; l'empreinte des sources fait foi)"
+    (cd "$prep" && sha256sum bin/vq_fast_bench bin/vq_fast_bench.exe extrait/meta.json extrait/frames.jsonl)
+    echo "luma.raw $(wc -c < "$excerpt/luma.raw") octets"
+    [ -f "$prep/extrait_source.txt" ] && cat "$prep/extrait_source.txt"
+    echo "egaliseur non"
+    echo "mode saut"
+    echo "extrait_nom ${extrait_nom:-$(basename "$prep")}"
+    echo "duree_flux_s $flux_s"
+    echo "duree_stages_pc_s $pc_s"
+    echo "repetitions_stages $rp"
+    echo "reglages_reference $(ref_settings "$ref" | tr '\n' ' ')"
+  } > "$prep/manifeste.txt"
+  cat "$prep/manifeste.txt"
+  tableau_saut "" "$prep/reference_pc" > "$prep/reference_pc/tableau_saut.md" || true
+  cat "$prep/reference_pc/tableau_saut.md"
+  echo "préparation terminée : $prep"
+}
+
+# Valeur d'un champ (chemin a.b.c) d'un JSON ; vide si absent.
+json_get() {
+  py - "$1" "$2" <<'EOF'
+import json, sys
+sys.stdout.reconfigure(newline=chr(10))
+try:
+    v = json.load(open(sys.argv[1], encoding="utf-8"))
+    for k in sys.argv[2].split("."):
+        v = v[k]
+    print(v)
+except Exception:
+    pass
+EOF
+}
+
+# Tableau ACC-02 (Markdown) : sorties du téléphone ($1, vide : aucune) et référence PC ($2).
+tableau_saut() {
+  py - "$1" "$2" <<'EOF'
+import glob, json, os, sys
+sys.stdout.reconfigure(newline=chr(10))
+dev, refdir = sys.argv[1], sys.argv[2]
+def load(p):
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return None
+src = [("PC", p) for p in sorted(glob.glob(os.path.join(refdir, "stages_*.json")))]
+if dev:
+    src += [("téléphone", p) for p in sorted(glob.glob(os.path.join(dev, "stages_*.json")))]
+print("## Coût par étage, un fil (stages ; MESURE, ms de calcul par seconde de flux)\n")
+print("| Machine | Classe | Cœurs | Réglage | Total ms/s | Front (6 étages) | dont optique | LDPC | Autres | États sautés | Itérations LDPC | Blocs décodés / affichés | Empreinte |")
+print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+for m, p in src:
+    j = load(p)
+    if not j:
+        continue
+    lab = os.path.basename(p)[7:-5]
+    aff = j.get("affinite") or {}
+    cores = aff.get("coeurs") or "-"
+    for r in j.get("reglages", []):
+        f = r.get("par_seconde_de_flux")
+        if not f:
+            continue
+        sk = sum(t.get("etats_sautes", 0) for t in (r.get("par_type") or {}).values())
+        it = sum(t.get("iterations_ldpc", 0) for t in (r.get("par_type") or {}).values())
+        d = r.get("decodage") or {}
+        pct = lambda x: f"{100 * x:.1f} %"
+        print(f"| {m} | {lab} | {cores} | {r['nom']} | {f['total_ms_par_s']:.1f} | {pct(f['part_front'])} | {pct(f['part_front_optique'])} | "
+              f"{pct(f['part_ldpc'])} | {pct(f['part_autres'])} | {sk} | {it} | {d.get('blocs_decodes', '-')} / {d.get('blocs_affiches', '-')} | "
+              f"{(d.get('empreinte_decodage') or '-')[:16]} |")
+print("\n## Par type (premier passage ; MESURE)\n")
+print("| Machine | Classe | Réglage | Type | États décodés | Sautés | Blocs décodés / affichés | Itérations LDPC | LDPC ms/s |")
+print("|---|---|---|---|---|---|---|---|---|")
+for m, p in src:
+    j = load(p)
+    if not j:
+        continue
+    lab = os.path.basename(p)[7:-5]
+    for r in j.get("reglages", []):
+        for k, t in (r.get("par_type") or {}).items():
+            print(f"| {m} | {lab} | {r['nom']} | {k} | {t['etats_decodes']} | {t['etats_sautes']} | {t['blocs_decodes']} / {t['blocs_affiches']} | "
+                  f"{t['iterations_ldpc']} | {t['ldpc_ms_par_s']:.1f} |")
+rts = [("PC", p) for p in sorted(glob.glob(os.path.join(refdir, "realtime_*.json")))]
+if dev:
+    rts += [("téléphone", p) for p in sorted(glob.glob(os.path.join(dev, "realtime_*.json")))]
+print("\n## Temps réel, une passe (realtime --single-pass ; REJEU cadencé, MESURE)\n")
+print("Avec la politique active, les états sautés ne sont jamais clos : le pipeline les compte parmi les « jamais vus », donc parmi les perdus, et `realtime_held` devient faux. Colonne « hors sautés » : perdus moins états sautés distincts, borné à 0 (CALCUL).\n")
+print("| Machine | Passe | Politique | Durée s | Tenu (indicateur du pipeline) | États clos / décodés | Perdus (jamais vus ; abandonnés) | Perdus hors sautés (CALCUL) | Sautés (états ; images × états) | LDPC plafonné | Fils occupés | Front p50 / p95 ms | État p95 ms | Itérations LDPC |")
+print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+for m, p in rts:
+    j = load(p)
+    if not j or "politique_de_saut" not in j:
+        continue
+    b, L = j["politique_de_saut"], j["latency_ms"]
+    lost_ab = j["abandoned_before_calibration"] + j["abandoned_before_ldpc"]
+    print(f"| {m} | {os.path.basename(p)[9:-5]} | {'active' if b['active'] else 'coupée'} | {j['replay_wall_s']:.1f} | {'oui' if j['realtime_held'] else 'NON'} | "
+          f"{j['states_closed']} / {j['states_decoded']} | {j['states_lost']} ({j['states_never_seen']} ; {lost_ab}) | {max(0, j['states_lost'] - b['etats_sautes'])} | {b['etats_sautes']} ; {b['type_skipped']} | "
+          f"{j['ldpc_capped_states']} | {j['busy_threads_equivalent']:.2f} | {L['front']['p50']:.1f} / {L['front']['p95']:.1f} | {L['state_total']['p95']:.1f} | {b['iterations_ldpc']} |")
+EOF
 }
 
 # Noms des réglages d'une sortie stages (un par ligne).
@@ -479,7 +786,9 @@ device_check() {
 # Préparation complète et à jour ? (rend 0, ou 3 avec un message)
 check_prep() {
   local need=("$android_bin" "$excerpt/meta.json" "$excerpt/frames.jsonl" "$excerpt/luma.raw" "$prep/manifeste.txt")
-  if [ "$cmd" != soutenu ]; then
+  if [ "$cmd" != soutenu ] && [ "$saut" = 1 ]; then
+    need+=("$host_bin" "$ref")
+  elif [ "$cmd" != soutenu ]; then
     need+=("$host_bin" "$ref" "$prep/reference_pc/ldpc_pc.json" "$prep/reference_pc/ldpc_pc16.json")
   fi
   for f in "${need[@]}"; do
@@ -508,6 +817,23 @@ check_prep() {
     fi
   else
     log "préparation à jour (sources $fp_now) : $prep"
+  fi
+  if [ "$saut" = 1 ]; then
+    if ! grep -qx "mode saut" "$prep/manifeste.txt"; then
+      log "préparation sans la référence ACC-02 (politique de saut) : relancer tools/ff1_bench_phone.sh prepare --extrait NOM (ou --saut)"
+      return 3
+    fi
+    local have_s; have_s=$(ref_settings "$ref" | tr '\n' ' ')
+    local rs
+    for rs in suivi_n2 suivi_n2_saut; do
+      case " $have_s" in *" $rs "*) ;; *)
+        log "référence PC sans le réglage $rs : relancer prepare --extrait NOM"; return 3 ;;
+      esac
+    done
+    log "référence PC d'ACC-02 présente ($have_s)"
+  elif [ "$cmd" != soutenu ] && grep -qx "mode saut" "$prep/manifeste.txt"; then
+    log "préparation ACC-02 (politique de saut) : la lancer avec --extrait NOM ou --saut"
+    return 3
   fi
   if [ "$neq" = 1 ] && [ "$cmd" != soutenu ]; then
     local have; have=$(ref_settings "$ref" | tr '\n' ' ')
@@ -698,7 +1024,7 @@ setup_out() {
   source "$depot/tools/env.sh"
   if [ -n "$adb_bin" ]; then ADB="$adb_bin"; else ADB="$ANDROID_HOME/platform-tools/adb"; fi
   stamp=$(date +%Y%m%d-%H%M%S)
-  [ -n "$out" ] || out="$BASE/$1/$stamp"
+  [ -n "$out" ] || out="${2:-$BASE}/$1/$stamp"
   if [ "$dry" = 1 ]; then out="$out-dry-run"; fi
   # Un dossier déjà rempli mêlerait deux bancs (fichiers « déjà présents » non rapatriés, état de
   # reprise d'un autre banc) : refus (sauf en --dry-run, qui n'écrit que son journal).
@@ -715,19 +1041,23 @@ setup_out() {
 # run : banc court.
 # ---------------------------------------------------------------------------------------------
 do_run() {
-  setup_out mesures
+  if [ "$multi" = 1 ]; then setup_out mesures/multi "$ACC02"
+  elif [ "$saut" = 1 ]; then setup_out "mesures/$(basename "$prep")" "$ACC02"; else setup_out mesures; fi
   arm_trap
+  if [ "$multi" = 1 ]; then run_multi; return $?; fi
   local repeat=2 st_budget=20 ld_budget=15 ld_blocks=32 ld_passes=2 rt_s=15
   if [ "$quick" = 1 ]; then repeat=1 st_budget=10 ld_budget=8 ld_blocks=16 ld_passes=1 rt_s=10; fi
   rt_s="${RT_SECONDS:-$rt_s}"
-  log "== banc FF1 sur l'appareil ($stamp) : sorties $out ; égaliseur à voisinage : $([ "$neq" = 1 ] && echo OUI || echo non) =="
+  log "== banc FF1 sur l'appareil ($stamp) : sorties $out ; égaliseur à voisinage : $([ "$neq" = 1 ] && echo OUI || echo non)$([ "$saut" = 1 ] && echo " ; ACC-02, politique de saut : extrait $(basename "$prep")") =="
   check_prep || return 3
   local ex_bytes; ex_bytes=$(( $(wc -c < "$excerpt/luma.raw") + $(wc -c < "$android_bin") ))
   log "à pousser : $((ex_bytes / 1048576)) Mio (binaire + extrait)"
   t0=$(date +%s)
   device_check "$ex_bytes" || return 3
+  if [ "$saut" = 1 ]; then memory_check || return 3; fi
   previous_check || return 3
   etat_set mode run; etat_set prep "$prep"; etat_set neighbor_eq "$neq"; etat_set debut_unix "$t0"
+  etat_set saut "$saut"
   local deadline="${DEADLINE:-$([ "$neq" = 1 ] && echo 420 || echo 255)}"
   local step_s="${STEP_TIMEOUT:-180}"
   local remote_s=$(( step_s - 10 ))
@@ -776,6 +1106,11 @@ do_run() {
   local ncls; ncls=$(echo "$classes" | wc -w)
   local first last
   first=$(echo "$classes" | awk '{print $1}'); last=$(echo "$classes" | awk '{print $NF}')
+  if [ "$saut" = 1 ]; then
+    run_saut_steps
+    finish_run
+    return $?
+  fi
   # 3. realtime : la question de D6 (tient-on ×1 ?) d'abord.
   run_step "realtime ×1 sans épinglage" "$out/realtime_x1_console.txt" \
     "realtime --capture $DEV/extrait --seconds $rt_s --speed 1 --label x1 --out $DEV/out"
@@ -828,6 +1163,171 @@ do_run() {
     if [ -n "$saved_step" ]; then export STEP_TIMEOUT="$saved_step"; else unset STEP_TIMEOUT; fi
   fi
   finish_run
+}
+
+# Mémoire disponible du téléphone (ACC-02) : le temps réel charge tout l'extrait ; exige
+# MemAvailable ≥ extrait × 1,5 + 512 Mio (sinon code 3, rien poussé). Lecture de /proc seulement.
+memory_check() {
+  local lb need_kb avail
+  lb=$(wc -c < "$excerpt/luma.raw")
+  need_kb=$(( lb / 1024 * 3 / 2 + 524288 ))
+  if [ "$dry" = 1 ]; then
+    log "[dry-run] adb shell grep MemAvailable /proc/meminfo   (≥ $(( need_kb / 1024 )) Mio exigés, sinon code 3)"
+    return 0
+  fi
+  avail=$(Q "grep MemAvailable /proc/meminfo" | awk '{print $2}')
+  case "$avail" in ''|*[!0-9]*) log "MemAvailable illisible : contrôle de mémoire non fait"; return 0 ;; esac
+  if [ "$avail" -lt "$need_kb" ]; then
+    log "mémoire insuffisante : $(( avail / 1024 )) Mio disponibles, $(( need_kb / 1024 )) Mio exigés (extrait chargé en entier par le temps réel) : fermer des applications et relancer"
+    return 3
+  fi
+  log "mémoire du téléphone : $(( avail / 1024 )) Mio disponibles, $(( need_kb / 1024 )) Mio exigés : OK"
+}
+
+# Facteur de durée d'une classe de cœurs par rapport au PC de la référence (CALCUL sur le profil
+# du 2026-12-10, extrait F-r3 : grand cœur ≈ PC, moyens × 1,5 à 1,8, petits × 10 ; majoré).
+class_factor() { # classe dernière première → facteur (texte décimal)
+  if [ "$1" = "$2" ]; then echo 1.3; elif [ "$1" = "$3" ]; then echo 12; else echo 2.2; fi
+}
+
+# Étapes d'ACC-02 (appelée par do_run, dont elle partage run_step, classes, first et last).
+run_saut_steps() {
+  local flux_s pc_s np rp sel c k t_rt t_st f
+  flux_s=$(awk '$1=="duree_flux_s"{print $2}' "$prep/manifeste.txt")
+  pc_s=$(awk '$1=="duree_stages_pc_s"{print $2}' "$prep/manifeste.txt")
+  np=$(preload_arg); rp=$(saut_repeat)
+  # Classes mesurées, de la plus rapide à la plus lente.
+  if [ "$classes" = aucune ]; then sel=aucune
+  elif [ "$classes_opt" = toutes ]; then sel=$(echo "$classes" | tr ' ' '\n' | grep . | tac | tr '\n' ' ')
+  elif [ "$classes_opt" = auto ]; then
+    if [ "$court" = 1 ]; then sel="$last"
+    elif [ "$ncls" -ge 3 ]; then sel=$(echo "$classes" | tr ' ' '\n' | grep . | grep -vx "$first" | tac | tr '\n' ' ')
+    else sel=$(echo "$classes" | tr ' ' '\n' | grep . | tac | tr '\n' ' '); fi
+  else
+    sel=""
+    for c in ${classes_opt//,/ }; do
+      case " $classes " in *" $c "*) ;; *) log "--classes : $c absente de l'appareil ($classes) : ignorée" ;; esac
+    done
+    # Classes demandées présentes sur l'appareil, de la plus rapide à la plus lente.
+    for c in $(echo "$classes" | tr ' ' '
+' | grep . | tac); do
+      case ",$classes_opt," in *",$c,"*) sel="$sel $c" ;; esac
+    done
+    [ -n "$sel" ] || { log "--classes : aucune classe retenue"; status=1; return 0; }
+  fi
+  # Délais (CALCUL) : temps réel = durée de flux + 90 s ; stages = 60 s + 2 × estimation
+  # (référence PC × facteur de classe) ; annonce = somme des estimations.
+  t_rt=$(awk -v f="$flux_s" 'BEGIN{printf "%d", f + 90}')
+  local announce; announce=$(awk -v f="$flux_s" -v c="$chauffe" -v k="$court" 'BEGIN{printf "%d", c + (f + 8) * (k == 1 ? 1 : 2) + 45}')
+  local push_s=$(( ex_bytes / 31457280 + 5 ))
+  for c in $sel; do
+    [ "$c" = aucune ] && f=1.3 || f=$(class_factor "$c" "$last" "$first")
+    announce=$(awk -v a="$announce" -v p="$pc_s" -v f="$f" 'BEGIN{printf "%d", a + p * f}')
+  done
+  log "ACC-02 : extrait $(basename "$prep") ($(awk -v f="$flux_s" 'BEGIN{printf "%.1f", f}') s de flux), référence PC stages $pc_s s ($rp répétition(s)) ; classes mesurées : $sel ; chauffe ${chauffe} s"
+  log "DURÉE ANNONCÉE (CALCUL, majorant) : envoi ≈ $push_s s (fait), puis ≈ $(mmss "$announce") de mesures, rapatriement et nettoyage ; délais par étape : temps réel $t_rt s, stages 60 s + 2 × estimation"
+  etat_set estimation_s "$announce"
+  deadline="${DEADLINE:-$(( announce * 3 + 600 ))}"
+  local saved_step="${STEP_TIMEOUT:-}" saved_remote="$remote_s"
+  if [ "$chauffe" != 0 ]; then
+    export STEP_TIMEOUT=$(( chauffe + 60 )); remote_s=$(( chauffe + 50 ))
+    run_step "chauffe ($chauffe s, 5 fils)" "$out/thermal_chauffe_console.txt" \
+      "thermal --seconds $chauffe --threads 5 --interval-s 10 --label chauffe --out $DEV/out"
+  fi
+  export STEP_TIMEOUT="$t_rt"; remote_s=$(( t_rt - 10 ))
+  run_step "realtime une passe, politique active (réglages du produit)" "$out/realtime_une_passe_console.txt" \
+    "realtime --capture $DEV/extrait --single-pass --speed 1 --label une_passe --out $DEV/out"
+  if [ "$court" = 0 ]; then
+    run_step "realtime une passe, politique coupée" "$out/realtime_une_passe_sans_saut_console.txt" \
+      "realtime --capture $DEV/extrait --single-pass --no-skip-policy --speed 1 --label une_passe_sans_saut --out $DEV/out"
+  fi
+  for c in $sel; do
+    [ "$c" = aucune ] && f=1.3 || f=$(class_factor "$c" "$last" "$first")
+    t_st=$(awk -v p="$pc_s" -v f="$f" 'BEGIN{t = 60 + 2 * p * f; if (t < 180) t = 180; printf "%d", t}')
+    export STEP_TIMEOUT="$t_st"; remote_s=$(( t_st - 10 ))
+    local affarg=""; [ "$c" = aucune ] || affarg="--affinity $c "
+    k=$([ "$c" = aucune ] && echo pc_libre || echo "$c")
+    run_step "stages $k, sans puis avec la politique de saut (délai $t_st s)" "$out/stages_${k}_console.txt" \
+      "stages --capture $DEV/extrait ${affarg}--markers suivi --skip-policy les-deux --repeat $rp --budget-s $(( t_st - 30 )) ${np:+$np }--label $k --out $DEV/out"
+  done
+  remote_s="$saved_remote"
+  if [ -n "$saved_step" ]; then export STEP_TIMEOUT="$saved_step"; else unset STEP_TIMEOUT; fi
+  return 0
+}
+
+# run --multi : collecteur multicapteur sur l'appareil (exemple vq_ffi_multi_replay poussé sous
+# le nom vq_fast_bench : arrêt, nettoyage et vérification par nom inchangés).
+run_multi() {
+  log "== collecteur multicapteur sur l'appareil ($stamp) : sorties $out =="
+  check_prep_multi || return 3
+  local it nom ex_bytes; ex_bytes=$(wc -c < "$prep/bin/vq_ffi_multi_replay")
+  for it in $MULTI_SOURCES; do ex_bytes=$(( ex_bytes + $(wc -c < "$prep/sources/${it%%:*}/luma.raw") )); done
+  log "à pousser : $((ex_bytes / 1048576)) Mio (exemple + trois sources 720p)"
+  log "DURÉE ANNONCÉE (CALCUL, majorant) : envoi ≈ $(( ex_bytes / 31457280 + 5 )) s, puis trois rejeux (1, 2, 3 sources ; 10 à 25 s chacun sur le PC, délai 600 s chacun), rapatriement et nettoyage ≈ 30 s"
+  t0=$(date +%s)
+  device_check "$ex_bytes" || return 3
+  previous_check || return 3
+  etat_set mode run; etat_set prep "$prep"; etat_set multi 1; etat_set debut_unix "$t0"
+  phone_dirty=1
+  A shell "mkdir -p $DEV/out $DEV/src && printf 'out %s\nmode %s\n' '$(cygpath -m "$out")' 'run --multi' > $DEV/origine.txt" \
+    || { log "adb shell impossible"; status=1; finish_multi; return $?; }
+  local tp; tp=$(date +%s)
+  if ! A push "$(cygpath -m "$prep/bin/vq_ffi_multi_replay")" "$DEV/vq_fast_bench" || ! A shell "chmod 755 $DEV/vq_fast_bench"; then
+    log "envoi incomplet : arrêt"; status=1; finish_multi; return $?
+  fi
+  for it in $MULTI_SOURCES; do
+    nom="${it%%:*}"
+    if ! A shell "mkdir -p $DEV/src/$nom" || ! A push "$(cygpath -m "$prep/sources/$nom/meta.json")" "$(cygpath -m "$prep/sources/$nom/frames.jsonl")" \
+        "$(cygpath -m "$prep/sources/$nom/luma.raw")" "$DEV/src/$nom/"; then
+      log "envoi incomplet : arrêt"; status=1; finish_multi; return $?
+    fi
+  done
+  log "envoi : $(( $(date +%s) - tp )) s"
+  local k srcs order step_s=600
+  for k in 1 2 3; do
+    srcs=""; order=""
+    for nom in $(echo $MULTI_SOURCES | tr ' ' '\n' | head -n "$k" | cut -d: -f1); do srcs="$srcs --source $DEV/src/$nom"; done
+    [ "$k" -gt 1 ] && order=" --order interleaved"
+    local f="$out/multi_s${k}_console.txt" rc=0 ts; ts=$(date +%s)
+    if [ "$link_lost" = 1 ]; then log "-- multi $k source(s) : NOT RUN (liaison perdue)"; partial=1; continue; fi
+    log "-- multi $k source(s)"
+    STEP_TIMEOUT="$step_s" A_to "$f" shell "cd $DEV && if command -v timeout >/dev/null 2>&1; then timeout -k 5 $(( step_s - 10 )) ./vq_fast_bench --store $DEV/store_s$k$srcs$order --out $DEV/out/multi_s$k.json; else ./vq_fast_bench --store $DEV/store_s$k$srcs$order --out $DEV/out/multi_s$k.json; fi" || rc=$?
+    case "$rc" in
+      0) ;;
+      124|137) log "ÉCHEC : délai de $step_s s dépassé (code $rc)"; status=1 ;;
+      *) log "ÉCHEC du rejeu à $k source(s) (code $rc : 2 INCOMPLETE, 3 autre statut, 1 erreur ; voir $(basename "$f"))"; status=1 ;;
+    esac
+    [ "$dry" = 1 ] || grep -E "^(statut|nature|collecteur|chronométrage)" "$f" | masque | tee -a "$journal"
+    if [ "$rc" != 0 ] && ! link_alive; then log "LIAISON ADB PERDUE : étapes restantes NOT RUN"; link_lost=1; etat_set liaison_perdue 1; fi
+    etat_set statut_etapes "$status"
+    log "   ($(( $(date +%s) - ts )) s)"
+  done
+  finish_multi
+}
+
+# Rapatriement, nettoyage vérifié et résumé de `run --multi`.
+finish_multi() {
+  pull_out || status=1
+  if cleanup_dev; then cleaned=1; etat_set nettoye 1; else cleaned=0; fi
+  phone_dirty=0
+  log "durée de connexion : $(( $(date +%s) - t0 )) s"
+  [ "$dry" = 1 ] && { log "dry-run : rien n'a été exécuté"; return 0; }
+  {
+    echo "Collecteur multicapteur sur l'appareil (REJEU sans cadence, vq_ffi_multi_replay, MESURE) ;"
+    echo "référence PC du 2026-12-11 : docs/reports/data/accel_20261211/collecteur.txt (mêmes sources)."
+    local f
+    for f in "$out"/multi_s*_console.txt; do
+      [ -f "$f" ] || continue
+      echo "== $(basename "$f" _console.txt)"
+      grep -E "^(statut|nature|collecteur|chronométrage)" "$f" || echo "(aucun bilan : voir $(basename "$f"))"
+    done
+  } | masque > "$out/resume_multi.txt"
+  tee -a "$journal" < "$out/resume_multi.txt"
+  if [ "$cleaned" != 1 ]; then log "nettoyage du téléphone NON VÉRIFIÉ : code 5"; return 5; fi
+  if serial_leak; then log "ÉCHEC : numéro de série retrouvé dans $out : code 9"; return 9; fi
+  if [ "$status" != 0 ]; then log "un rejeu a échoué ou n'a pas été lancé : code 1"; return 1; fi
+  log "collecteur multicapteur : trois rejeux faits, téléphone nettoyé"
+  return 0
 }
 
 # Rapatriement, nettoyage vérifié, comparaison au PC et code de retour de `run`.
@@ -956,6 +1456,11 @@ print(f"empreintes LDPC différentes du PC : {ldpc_bad} ; non comparées : {ldpc
 sys.exit(4 if (ldpc_bad or ldpc_missing or eq_fail) else (7 if pin_bad else 0))
 EOF
   case "${PIPESTATUS[0]}" in 0) ;; 7) pin_fail=1 ;; *) cmp_status=4 ;; esac
+  if [ "$saut" = 1 ]; then
+    tableau_saut "$out/json" "$prep/reference_pc" > "$out/tableau_saut.md" 2>&1 || log "tableau ACC-02 en échec (voir $out/tableau_saut.md)"
+    masque < "$out/tableau_saut.md" | tee -a "$journal" >/dev/null
+    log "tableau ACC-02 : $out/tableau_saut.md"
+  fi
   if [ "$cleaned" != 1 ]; then log "nettoyage du téléphone NON VÉRIFIÉ : code 5"; return 5; fi
   if serial_leak; then log "ÉCHEC : numéro de série retrouvé dans $out : code 9"; return 9; fi
   if [ "$repro_fail" = 1 ]; then log "calcul non reproductible sur l'appareil (stages, code 4 de l'étape) : code 4"; return 4; fi
@@ -1237,6 +1742,8 @@ do_rapatrier() {
   if [ "$mode" != reliquat ]; then
     prep=$(etat_get prep); host_bin="$prep/bin/vq_fast_bench.exe"; ref="$prep/reference_pc/stages_pc.json"
     neq=$(etat_get neighbor_eq); neq=${neq:-0}
+    saut=$(etat_get saut); saut=${saut:-0}
+    multi=$(etat_get multi); multi=${multi:-0}
     status=$(etat_get statut_etapes); status=${status:-0}
     partial=$(etat_get partiel); partial=${partial:-0}
     pin_fail=$(etat_get epinglage_echec); pin_fail=${pin_fail:-0}
@@ -1288,7 +1795,7 @@ do_rapatrier() {
   case "$mode" in
     soutenu) finish_soutenu ;;
     reliquat) finish_reliquat ;;
-    *) finish_run ;;
+    *) if [ "$multi" = 1 ]; then finish_multi; else finish_run; fi ;;
   esac
 }
 
@@ -1310,7 +1817,7 @@ case "$cmd" in
   prepare) do_prepare ;;
   verifier)
     journal=/dev/null
-    check_prep; rc=$?
+    if [ "$multi" = 1 ]; then check_prep_multi; else check_prep; fi; rc=$?
     exit "$rc" ;;
   run) do_run; exit $? ;;
   soutenu) do_soutenu; exit $? ;;

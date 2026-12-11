@@ -29,15 +29,27 @@
 //!   par étage (copie, attente d'entrée, front, étalonnage, LDPC, total par état) ; files ; fils.
 //!   L'ingestion `vq-rx` n'est pas faite ici (commande `ingest`).
 //!
+//! - `--single-pass` (ACC-02) : l'extrait est soumis UNE fois, à la cadence de ses horodatages,
+//!   sans boucle ni jointure (recul toléré par défaut du récepteur, aucune époque ouverte par
+//!   le banc) : la politique de saut d'une session mêlée garde son état d'un bout à l'autre,
+//!   comme en réception. Sans `--seconds`, tout l'extrait ; avec, au plus S secondes. Le JSON
+//!   publie en plus `politique_de_saut` : compteurs du pipeline (`type_skipped`,
+//!   `type_excluded`, rangées sans type, observations d'un autre type) et, par type, états
+//!   décodés, sautés (états distincts et images × états), blocs, itérations LDPC, états à
+//!   itérations plafonnées, LDPC. `--no-skip-policy` coupe la politique (active par défaut,
+//!   `RealtimeConfig::default`) ; le bloc `politique_de_saut` est alors publié aussi.
+//!
 //! REJEU : sur un PC ou un téléphone, des images enregistrées (synthétiques ou filmées) ; ni
 //! caméra en marche, ni application au premier plan (`adb shell`).
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::mpsc::Receiver;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
+use vq_fast::ff1::front::TypeDropCause;
 use vq_fast::ff1::realtime::{Latency, QueueStats};
 use vq_fast::ff1::{
     Ff1CodeSet, Ff1Realtime, FramePlane, RealtimeConfig, RealtimeEvent, TrackingOptions,
@@ -82,6 +94,10 @@ pub struct RtOpts {
     pub experimental: bool,
     /// Égaliseur à voisinage (EXPÉRIMENTAL, lot L8c).
     pub neighbor_eq: bool,
+    /// Une seule passe de l'extrait, sans boucle (ACC-02).
+    pub single_pass: bool,
+    /// Politique de saut d'une session mêlée (active par défaut, comme en réception).
+    pub skip_policy: bool,
 }
 
 /// Recul du compteur toléré pendant le rejeu en boucle (au-delà : nouvelle époque).
@@ -132,6 +148,21 @@ fn queue(capacity: usize, q: &QueueStats) -> Value {
     json!({"capacity": capacity, "max": q.max, "mean": (q.mean() * 1000.0).round() / 1000.0})
 }
 
+/// Comptes par type (ACC-02).
+#[derive(Default)]
+struct TypeCount {
+    states: u64,
+    blocks_shown: u64,
+    blocks_decoded: u64,
+    iterations: u64,
+    capped: u64,
+    ldpc_ms: f64,
+    skipped_frames: u64,
+    skipped: BTreeSet<u64>,
+    excluded_frames: u64,
+    excluded: BTreeSet<u64>,
+}
+
 /// Comptes du fil consommateur.
 #[derive(Default)]
 struct Consumed {
@@ -145,6 +176,8 @@ struct Consumed {
     abandoned_events: u64,
     /// (époque, compteur, décodé) dans l'ordre de clôture (2¹⁶ au plus).
     closed: Vec<(u32, u32, bool)>,
+    /// Par type (`c2:3`…) : états décodés et écartés (ACC-02).
+    types: BTreeMap<String, TypeCount>,
 }
 
 fn consume(events: Receiver<RealtimeEvent>) -> Consumed {
@@ -159,6 +192,16 @@ fn consume(events: Receiver<RealtimeEvent>) -> Consumed {
                     c.frames_out_of_order += 1;
                 }
                 last = Some(f.frame.index);
+                for d in &f.frame.type_drops {
+                    let t = c.types.entry(d.kind.to_string()).or_default();
+                    if d.cause == TypeDropCause::Skipped {
+                        t.skipped_frames += 1;
+                        t.skipped.insert(d.pos);
+                    } else {
+                        t.excluded_frames += 1;
+                        t.excluded.insert(d.pos);
+                    }
+                }
             }
             RealtimeEvent::State(s) => {
                 let r = &s.state.report;
@@ -166,6 +209,16 @@ fn consume(events: Receiver<RealtimeEvent>) -> Consumed {
                 c.blocks_shown += r.blocks as u64;
                 c.blocks_decoded += s.state.blocks.len() as u64;
                 c.blocks_per_state = c.blocks_per_state.max(r.blocks as u64);
+                let t = c
+                    .types
+                    .entry(s.state.session.kind().to_string())
+                    .or_default();
+                t.states += 1;
+                t.blocks_shown += r.blocks as u64;
+                t.blocks_decoded += s.state.blocks.len() as u64;
+                t.iterations += r.iterations;
+                t.capped += u64::from(s.ldpc_capped);
+                t.ldpc_ms += r.decode_ms;
                 if c.closed.len() < 1 << 16 {
                     c.closed.push((r.epoch, r.counter, true));
                 }
@@ -233,12 +286,16 @@ pub fn run(o: &RtOpts, topo: &Topology) -> Result<(Value, String), String> {
         ..RealtimeConfig::default()
     };
     cfg.receiver.codes = codes;
+    cfg.receiver.skip_policy = o.skip_policy;
     // Rejeu en boucle : à chaque jointure le compteur recule de toute la longueur de l'extrait
     // (17 états pour 26 images en tenue 6, 13 en tenue 8) ; avec le recul toléré par défaut
     // (16), les états du tour suivant seraient pris pour des observations en retard et jetés.
     // Un recul de plus de BACK_TOLERANCE_LOOP états ouvre donc une nouvelle époque (un flux
-    // réel ne recule pas de plus d'un ou deux états).
-    cfg.receiver.back_tolerance = BACK_TOLERANCE_LOOP;
+    // réel ne recule pas de plus d'un ou deux états). Une seule passe (ACC-02) : aucune
+    // jointure, recul toléré par défaut du récepteur.
+    if !o.single_pass {
+        cfg.receiver.back_tolerance = BACK_TOLERANCE_LOOP;
+    }
     cfg.receiver.front.tracking = if o.tracking {
         TrackingOptions::enabled()
     } else {
@@ -295,6 +352,9 @@ pub fn run(o: &RtOpts, topo: &Topology) -> Result<(Value, String), String> {
         let k = (i % recs.len() as u64) as usize;
         // Instant de rejeu de l'image i (la première image, déjà soumise, est l'origine).
         let sensor = lap * loop_ns + rel[k] - rel[0];
+        if o.single_pass && i >= n {
+            break;
+        }
         let due = Duration::from_secs_f64(sensor as f64 * 1e-9 / o.speed);
         if due.as_secs_f64() > o.seconds {
             break;
@@ -349,7 +409,7 @@ pub fn run(o: &RtOpts, topo: &Topology) -> Result<(Value, String), String> {
         .collect();
     let lateness_s = Summary::of(&lateness);
     let laps = i as f64 / recs.len() as f64;
-    let j = json!({
+    let mut j = json!({
         "nature": "REJEU CADENCÉ en boucle d'images enregistrées dans le pipeline temps réel Ff1Realtime (images synthétiques : SIMULATION ; rafale filmée : REJEU d'images réelles) ; ni caméra en marche, ni application au premier plan",
         "parametres": {
             "capture_images": recs.len(),
@@ -366,7 +426,7 @@ pub fn run(o: &RtOpts, topo: &Topology) -> Result<(Value, String), String> {
             "degrade": o.degrade,
             "capped_iterations": cfg.ldpc_capped_iterations,
             "periode_ms": period_ns as f64 / 1e6,
-            "recul_tolere_etats": BACK_TOLERANCE_LOOP,
+            "recul_tolere_etats": cfg.receiver.back_tolerance,
             "tour_ms": loop_ns as f64 / 1e6,
         },
         "affinites": {
@@ -499,5 +559,90 @@ pub fn run(o: &RtOpts, topo: &Topology) -> Result<(Value, String), String> {
         "épinglage : {} échec(s) ; retard de soumission p95 {:.2} ms\n",
         pin_failures, lateness_s.p95
     ));
+    // Champs nouveaux (ACC-02) : une passe, ou politique coupée ; sorties par défaut inchangées.
+    if o.single_pass || !o.skip_policy {
+        let (b, t) = skip_block(o, &cfg, &st, &c, replay_s);
+        j["politique_de_saut"] = b;
+        j["parametres"]["une_passe"] = json!(o.single_pass);
+        j["parametres"]["politique_de_saut"] = json!(o.skip_policy);
+        text.push_str(&t);
+    }
     Ok((j, text))
+}
+
+/// Bloc `politique_de_saut` (ACC-02) : compteurs du pipeline et comptes par type ; texte.
+fn skip_block(
+    o: &RtOpts,
+    cfg: &RealtimeConfig,
+    st: &vq_fast::ff1::RealtimeStats,
+    c: &Consumed,
+    replay_s: f64,
+) -> (Value, String) {
+    let r3 = |x: f64| (x * 1000.0).round() / 1000.0;
+    let mut types = serde_json::Map::new();
+    let mut text = format!(
+        "politique de saut {} ; {} ; états sautés (images × états) {}, écartés par le filtre {} ; rangées sans type ou contestées {} ; observations d'un autre type {} ; jamais vus : {} sans bandeau, {} en veille, {} entre états vus ; abandonnés (dégradation) {}\n",
+        if o.skip_policy { "ACTIVE" } else { "COUPÉE" },
+        if o.single_pass {
+            format!(
+                "une passe de {replay_s:.1} s, sans boucle, recul toléré {}",
+                cfg.receiver.back_tolerance
+            )
+        } else {
+            "rejeu en boucle".to_string()
+        },
+        st.type_skipped,
+        st.type_excluded,
+        st.untyped_rows,
+        st.mixed_type_observations,
+        st.states_never_seen_no_banner,
+        st.states_never_seen_standby,
+        st.states_never_seen_between,
+        st.abandoned_degradation()
+    );
+    for (k, t) in &c.types {
+        types.insert(
+            k.clone(),
+            json!({
+                "etats_decodes": t.states,
+                "etats_sautes": t.skipped.len(),
+                "images_x_etats_sautes": t.skipped_frames,
+                "etats_ecartes_filtre": t.excluded.len(),
+                "blocs_affiches": t.blocks_shown,
+                "blocs_decodes": t.blocks_decoded,
+                "iterations_ldpc": t.iterations,
+                "etats_ldpc_plafonne": t.capped,
+                "ldpc_ms": r3(t.ldpc_ms),
+            }),
+        );
+        text.push_str(&format!(
+            "  {:<6} {} états décodés, {} sautés ; blocs {} / {} ; itérations LDPC {} ; {} plafonné(s) ; LDPC {:.1} ms\n",
+            k,
+            t.states,
+            t.skipped.len(),
+            t.blocks_decoded,
+            t.blocks_shown,
+            t.iterations,
+            t.capped,
+            t.ldpc_ms
+        ));
+    }
+    let b = json!({
+        "active": o.skip_policy,
+        "une_passe": o.single_pass,
+        "recul_tolere_etats": cfg.receiver.back_tolerance,
+        "type_skipped": st.type_skipped,
+        "type_excluded": st.type_excluded,
+        "untyped_rows": st.untyped_rows,
+        "mixed_type_observations": st.mixed_type_observations,
+        "states_never_seen_no_banner": st.states_never_seen_no_banner,
+        "states_never_seen_standby": st.states_never_seen_standby,
+        "states_never_seen_between": st.states_never_seen_between,
+        "abandoned_degradation": st.abandoned_degradation(),
+        "iterations_ldpc": c.types.values().map(|t| t.iterations).sum::<u64>(),
+        "etats_sautes": c.types.values().map(|t| t.skipped.len()).sum::<usize>(),
+        "par_type": types,
+        "note": "type_skipped et type_excluded : une fois par image qui montre l'état (compteurs du pipeline) ; etats_sautes : états distincts (position) relevés dans les bilans d'image ; par type : états décodés rendus par le pipeline",
+    });
+    (b, text)
 }

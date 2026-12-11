@@ -155,3 +155,59 @@ PC partagé (charge 6 à 31 %) ; affinité posée 20 ms après le lancement ; je
 20 états/s partout ; LDPC plafonné à 50 hors ligne, 20 en dégradé ; énergie, GPU : NOT RUN. Rejeu :
 `scripts/campagne.sh` (variables `VQ_BENCH`, `VQ_EX`, `CAPTURES`, `EXTRAIT`, `OUT`), puis
 `resume_stages.py`, `resume_rt.py`, `parts_telephone.py 20261205=<…> 20261210=<…>` (`python -I -X utf8`).
+
+## 9. Téléphone, politique de production active (2026-12-11)
+
+Banc `tools/ff1_bench_phone.sh run --extrait NOM` (commit `d949a44` : `stages --skip-policy
+les-deux`, `realtime --single-pass`), S24+ branché en USB, écran allumé, posé ; extraits FF1-H de
+la séance G sans égaliseur à voisinage ; un fil épinglé par classe de cœurs ; décodage identique au
+PC pour chaque classe et chaque réglage (empreintes). MESURE, pièces dans
+`data/accel_20261211/telephone/`. « Avec saut » = politique de saut des types hors de portée, celle
+du produit en temps réel ; le profil des § 2 à 6 était mesuré saut coupé.
+
+| Extrait | Classe | Total ms par s de flux, sans → avec saut | LDPC sans → avec | Front optique sans → avec | Blocs décodés |
+|---|---|---|---|---|---|
+| GC-E5p 360p, 30 s | c3 (grand cœur) | 1 788 → 343 (÷ 5,2) | 64,7 % → 56,1 % | 27,2 % → 32,6 % | 540 = 540 |
+| | c2 | 3 003 → 571 (÷ 5,3) | 68,4 % → 59,1 % | 24,4 % → 30,3 % | 540 = 540 |
+| | c1 | 3 360 → 650 (÷ 5,2) | 68,3 % → 58,5 % | 24,5 % → 30,8 % | 540 = 540 |
+| GC-E3 1080p, 20 s | c3 | 1 873 → 564 (÷ 3,3) | 53,8 % → 34,6 % | 36,1 % → 48,4 % | 1 775 = 1 775 |
+| | c2 | 3 139 → 863 (÷ 3,6) | 57,6 % → 39,3 % | 33,1 % → 44,9 % | 1 775 = 1 775 |
+| | c1 | 3 459 → 965 (÷ 3,6) | 57,6 % → 39,3 % | 33,1 % → 45,1 % | 1 775 = 1 775 |
+| GC-E1 4K, 4 s, à froid | c3 | 923 → 924 (aucun saut) | 17,7 % | 60,7 % | 2 435 = 2 435 |
+| | c2 | 1 478 → 1 472 | 20,1 % | 59,1 % | 2 435 = 2 435 |
+| | c1 | 1 654 → 1 654 | 20,0 % | 59,2 % | 2 435 = 2 435 |
+| GC-E1 4K, après 300 s de charge sur 5 fils | c3 | 1 385 (× 1,50 contre le froid) | 17,6 % | 61,0 % | 2 435 = 2 435 |
+| | c2 | 1 680 (× 1,14) | 20,0 % | 59,4 % | 2 435 = 2 435 |
+
+Temps réel, une passe sans boucle (REJEU cadencé ×1, 2 fronts, 1 étalonnage, 2 LDPC) :
+
+| Extrait | Politique | États clos / décodés | Abandonnés | États sautés | LDPC plafonné | Fils occupés | État p95 |
+|---|---|---|---|---|---|---|---|
+| GC-E5p | active | 281 / 281 | 0 | 319 | 2 | 1,15 | 256,5 ms |
+| GC-E5p | coupée | 600 / 600 | 0 | 0 | 4 | 2,55 | 230,5 ms |
+| GC-E3 | active | 272 / 272 | 0 | 128 | 1 | 1,35 | 262,1 ms |
+| GC-E3 | coupée | 400 / 400 | 0 | 0 | 3 | 2,62 | 235,9 ms |
+| GC-E1 à froid | active | 80 / 80 | 0 | 0 | 2 | 1,70 | 164,9 ms |
+| GC-E1 à chaud | active | 79 / 79 (1 jamais vu) | 0 | 0 | 0 | 2,31 | 238,0 ms |
+| GC-E1 à chaud | coupée | 80 / 80 | 0 | 0 | 1 | 2,20 | 218,0 ms |
+
+- **Le saut existant fait l'essentiel du gain en réception dégradée** : calcul divisé par 5,2 à 5,3
+  en 360p et par 3,3 à 3,6 en 1080p, à blocs décodés identiques ; fils occupés en temps réel
+  divisés par 2 environ. Le « calcul perdu » du § 7 valait pour le saut coupé.
+- **Avec le saut, le premier poste en 1080p dégradé devient le front optique** (45 à 48 %) ; le LDPC
+  restant (35 à 39 %, et 56 à 59 % en 360p sur un total de 0,34 à 0,65 cœur) vient des états sondés
+  des types hors de portée, à 50 itérations par bloc.
+- Le téléphone tient ces trois extraits en temps réel même saut coupé (0 abandon), avec 2,6 fils.
+- FF1-H en 4K : même profil que FF1 code 3 du § 6 (front optique 59 à 61 %, LDPC 18 à 20 %).
+- À chaud (état thermique 1 en fin de mesure, batterie 37,8 °C ; débit de la charge de chauffe
+  passé de 176 à 113 Mbit/s) : grand cœur × 1,50, cœurs c2 × 1,14 ; parts par étage inchangées ;
+  temps réel 4K tenu avec 2,2 à 2,3 fils.
+- Collecteur multicapteur sur l'appareil (`run --multi`, rejeu sans cadence, 1, 2, 3 sources 720p,
+  fichier reconstruit) : 229, 83 et 71 µs par état en moyenne, 42 à 67 ms cumulés pour des rejeux
+  de 7 à 15 s (CALCUL : moins de 1 %) ; PC : 29 à 51 µs (§ 4). La fusion n'est pas un goulot. Le
+  texte « REJEU hors ligne sur PC » de la sortie est le libellé fixe de l'exemple.
+- Indicateur à revoir (DIAGNOSTIC) : le pipeline compte les états sautés parmi les « jamais vus »,
+  donc `realtime_held` est faux dès qu'un type est sauté, même sans aucune perte.
+- Limites : extraits courts (4 à 30 s), une passe de temps réel par réglage, sans égaliseur, caméra
+  arrêtée ; petits cœurs (c0) non mesurés ; charge de chauffe limitée à l'état thermique 1 ;
+  multicapteur cadencé sur l'appareil NOT RUN.
