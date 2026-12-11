@@ -26,8 +26,8 @@ use std::time::SystemTime;
 use serde::Serialize;
 use vq_sched::{DataId, Lane, LaneSet, StateSummary, TxSession, TILES_PER_STATE};
 
-use crate::cadence::Cadence;
-use crate::emission::{
+use super::cadence::Cadence;
+use super::emission::{
     lane_name, utc_rfc3339, Emission, EmissionGeometry, EmissionMeta, PresentRecord,
     EMISSION_VERSION, MISSED_METHOD,
 };
@@ -99,7 +99,7 @@ pub struct StartLine {
 
 impl StartLine {
     /// Ligne `start` d'une diffusion. `t_ns_ref` et `utc_ref` sont l'ancre de la diffusion
-    /// ([`crate::emission::UtcAnchor`], la même que celle du bilan) ; `utc_ref = None` en
+    /// ([`super::emission::UtcAnchor`], la même que celle du bilan) ; `utc_ref = None` en
     /// simulation.
     #[allow(clippy::too_many_arguments)] // identification de la diffusion, tous nommés
     pub fn new(
@@ -513,7 +513,7 @@ impl<W: Write> Write for Counting<W> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::emission::{EmissionRecorder, PresentKind};
+    use crate::runtime::emission::{EmissionRecorder, PresentKind};
     use std::sync::{Arc, Condvar, Mutex};
     use vq_sched::LaneSet;
 
@@ -556,8 +556,8 @@ mod tests {
     /// écrites restent dans l'ordre ; chaque ligne est un JSON valide de la forme attendue.
     #[test]
     fn full_queue_drops_and_counts_and_lines_are_ordered_json() {
-        let path = crate::emission::tests::sample_file("txlog", 100_000);
-        let mut b = crate::emission::tests::broadcaster(&path, LaneSet::ALL);
+        let path = crate::runtime::emission::tests::sample_file("txlog", 100_000);
+        let mut b = crate::runtime::emission::tests::broadcaster(&path, LaneSet::ALL);
         let gate = Arc::new((Mutex::new(false), Condvar::new()));
         let out = Arc::new(Mutex::new(Vec::new()));
         let writer = GatedWriter {
@@ -671,7 +671,7 @@ mod tests {
         assert_eq!(end["emission"]["presentations"], pushes);
         assert_eq!(end["emission"]["pipeline_underflows"], 1);
         drop(b);
-        crate::emission::tests::cleanup(&path);
+        crate::runtime::emission::tests::cleanup(&path);
     }
 
     /// Erreur d'écriture : le dépôt ne bloque pas, l'erreur est rapportée.
@@ -686,8 +686,8 @@ mod tests {
                 Ok(())
             }
         }
-        let path = crate::emission::tests::sample_file("txlog-err", 10_000);
-        let mut b = crate::emission::tests::broadcaster(&path, LaneSet::B_ONLY);
+        let path = crate::runtime::emission::tests::sample_file("txlog-err", 10_000);
+        let mut b = crate::runtime::emission::tests::broadcaster(&path, LaneSet::B_ONLY);
         let mut rec = EmissionRecorder::new(60.0, LaneSet::B_ONLY);
         let mut log = TxLog::spawn(Broken, 4, u64::MAX, start_line()).unwrap();
         for p in 0..100u64 {
@@ -701,7 +701,7 @@ mod tests {
         assert_eq!(s.lines_written, 0);
         assert!(s.error.unwrap().contains("disque plein"));
         drop(b);
-        crate::emission::tests::cleanup(&path);
+        crate::runtime::emission::tests::cleanup(&path);
     }
 
     /// Taille maximale : au-delà, les lignes `present` sont comptées (`journal_truncated`) au
@@ -709,8 +709,8 @@ mod tests {
     /// complet (avant correction : aucune borne, 157 Mo/h à 120 Hz sur quatre voies).
     #[test]
     fn journal_size_is_bounded_and_end_is_always_written() {
-        let path = crate::emission::tests::sample_file("txlog-max", 50_000);
-        let mut b = crate::emission::tests::broadcaster(&path, LaneSet::ALL);
+        let path = crate::runtime::emission::tests::sample_file("txlog-max", 50_000);
+        let mut b = crate::runtime::emission::tests::broadcaster(&path, LaneSet::ALL);
         let out = Arc::new(Mutex::new(Vec::new()));
         let writer = GatedWriter {
             out: out.clone(),
@@ -758,25 +758,25 @@ mod tests {
         assert!(s.bytes_written - end_len <= max_bytes);
         assert_eq!(s.bytes_written, text.len() as u64);
         drop(b);
-        crate::emission::tests::cleanup(&path);
+        crate::runtime::emission::tests::cleanup(&path);
     }
 
     /// Une seule ancre UTC : la ligne `start` (`utc_ref`, `t_ns_ref`) et le bilan (`utc_start`)
     /// en dérivent tous deux ; en simulation (`utc_ref = None`), aucune heure n'est écrite.
     #[test]
     fn start_line_and_report_share_one_utc_anchor() {
-        use crate::cadence::{Cadence, CadenceMode};
-        use crate::emission::{EmissionSource, UtcAnchor};
+        use crate::runtime::cadence::{Cadence, CadenceMode};
+        use crate::runtime::emission::{EmissionSource, UtcAnchor};
         use std::time::{Duration, UNIX_EPOCH};
-        let path = crate::emission::tests::sample_file("txlog-anchor", 20_000);
-        let b = crate::emission::tests::broadcaster(&path, LaneSet::ALL);
+        let path = crate::runtime::emission::tests::sample_file("txlog-anchor", 20_000);
+        let b = crate::runtime::emission::tests::broadcaster(&path, LaneSet::ALL);
         let session = b.session();
         let cadence = Cadence::for_refresh(120.0, CadenceMode::Normal).unwrap();
         let meta = EmissionMeta::for_session(
             session,
             120.0,
             EmissionSource::Materiel,
-            crate::cadence::TxPlatform::PORTABLE,
+            crate::runtime::cadence::TxPlatform::PORTABLE,
         );
         let anchor = UtcAnchor {
             utc: UNIX_EPOCH + Duration::from_millis(1_796_205_600_250),
@@ -798,7 +798,7 @@ mod tests {
         assert_eq!(start.journal_max_bytes, 1_000);
         let mut rec = EmissionRecorder::new(120.0, LaneSet::ALL);
         rec.anchor_utc(anchor);
-        let mut b2 = crate::emission::tests::broadcaster(&path, LaneSet::ALL);
+        let mut b2 = crate::runtime::emission::tests::broadcaster(&path, LaneSet::ALL);
         let f = b2.step().unwrap();
         // Première présentation 1,5 s après l'ancre : utc_start = utc_ref + 1,5 s exactement.
         rec.on_present(anchor.t_ns + 1_500_000_000, PresentKind::New, false, &f);
@@ -808,7 +808,7 @@ mod tests {
             session,
             120.0,
             EmissionSource::Simulation,
-            crate::cadence::TxPlatform::PORTABLE,
+            crate::runtime::cadence::TxPlatform::PORTABLE,
         );
         let sim = StartLine::new(
             &sim_meta,
@@ -826,6 +826,6 @@ mod tests {
             ("simulation", "simulation, sans écran")
         );
         drop((b, b2));
-        crate::emission::tests::cleanup(&path);
+        crate::runtime::emission::tests::cleanup(&path);
     }
 }

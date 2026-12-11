@@ -14,9 +14,9 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use vq_sched::{Broadcaster, FramePipeline, LaneSet, PipelineEvent, TxSession};
 
-use crate::cadence::{Cadence, CadenceMode, TxPlatform, PIPELINE_DEPTH};
-use crate::emission::{Emission, EmissionMeta, EmissionRecorder, EmissionSource, PresentKind};
-use crate::txlog::{StartLine, TxLog, TxLogSummary, TxLogTarget, DEFAULT_CAPACITY};
+use super::cadence::{Cadence, CadenceMode, TxPlatform, PIPELINE_DEPTH};
+use super::emission::{Emission, EmissionMeta, EmissionRecorder, EmissionSource, PresentKind};
+use super::txlog::{StartLine, TxLog, TxLogSummary, TxLogTarget, DEFAULT_CAPACITY};
 
 /// Nature recopiée dans le bilan et le journal.
 pub const NATURE: &str = "simulation, sans écran";
@@ -204,7 +204,7 @@ mod tests {
     /// 2 s simulées à 120 Hz, journal compris : bilan cohérent avec le journal relu.
     #[test]
     fn simulation_produces_consistent_report_and_journal() {
-        let path = crate::emission::tests::sample_file("sim", 600_000);
+        let path = crate::runtime::emission::tests::sample_file("sim", 600_000);
         let session = TxSession::open(
             &path,
             &TxConfig {
@@ -225,7 +225,10 @@ mod tests {
                 mode: CadenceMode::Normal,
                 underflow_every: Some(40),
                 missed_every: Some(60),
-                txlog: Some(TxLogTarget::new(log.clone(), crate::txlog::DEFAULT_MAX_MB)),
+                txlog: Some(TxLogTarget::new(
+                    log.clone(),
+                    crate::runtime::txlog::DEFAULT_MAX_MB,
+                )),
                 paced: false,
                 platform: TxPlatform::PORTABLE,
             },
@@ -264,7 +267,7 @@ mod tests {
             lines[241]["emission"]["totals"]["packets"],
             e.totals.packets
         );
-        crate::emission::tests::cleanup(&path);
+        crate::runtime::emission::tests::cleanup(&path);
     }
 
     /// Ligne `present` telle que la lit `vorqalux analyze-trace` (copie conforme de
@@ -317,7 +320,7 @@ mod tests {
             missed_every: None,
             txlog: Some(TxLogTarget::new(
                 log.to_path_buf(),
-                crate::txlog::DEFAULT_MAX_MB,
+                crate::runtime::txlog::DEFAULT_MAX_MB,
             )),
             paced: false,
             platform: TxPlatform::PORTABLE,
@@ -329,7 +332,7 @@ mod tests {
     /// ligne, comptée invalide par analyze-trace, ses 72 paquets perdus).
     #[test]
     fn every_present_line_parses_with_the_analyzer_schema() {
-        let path = crate::emission::tests::sample_file("sim-schema", 200_000);
+        let path = crate::runtime::emission::tests::sample_file("sim-schema", 200_000);
         let log = path.with_file_name("schema.jsonl");
         let out = run(open_session(&path), &options(&log)).unwrap();
         let text = std::fs::read_to_string(&log).unwrap();
@@ -348,7 +351,7 @@ mod tests {
         }
         assert_eq!(presents, out.emission.presentations);
         assert_eq!(packets, out.emission.totals.packets);
-        crate::emission::tests::cleanup(&path);
+        crate::runtime::emission::tests::cleanup(&path);
     }
 
     /// Une simulation n'a pas d'heure murale : `utc_start` / `utc_end` à `null` (avant
@@ -356,7 +359,7 @@ mod tests {
     /// dure quelques millisecondes).
     #[test]
     fn simulation_fabricates_no_wall_clock() {
-        let path = crate::emission::tests::sample_file("sim-utc", 100_000);
+        let path = crate::runtime::emission::tests::sample_file("sim-utc", 100_000);
         let log = path.with_file_name("utc.jsonl");
         let out = run(open_session(&path), &options(&log)).unwrap();
         assert_eq!(out.emission.utc_start, None);
@@ -372,7 +375,7 @@ mod tests {
         let end: serde_json::Value = serde_json::from_str(text.lines().last().unwrap()).unwrap();
         assert_eq!(end["emission"]["utc_start"], serde_json::Value::Null);
         assert_eq!(end["emission"]["source"], "simulation");
-        crate::emission::tests::cleanup(&path);
+        crate::runtime::emission::tests::cleanup(&path);
     }
 
     /// Horloge factice constante (MIG-8b).
@@ -392,7 +395,7 @@ mod tests {
     /// constante) viennent de la valeur injectée.
     #[test]
     fn simulation_reads_only_the_injected_platform() {
-        let path = crate::emission::tests::sample_file("sim-plat", 100_000);
+        let path = crate::runtime::emission::tests::sample_file("sim-plat", 100_000);
         let log = path.with_file_name("plat.jsonl");
         let o = SimOptions {
             platform: TxPlatform {
@@ -421,6 +424,6 @@ mod tests {
         assert_eq!(end["emission"]["clock"], "test");
         assert_eq!(lines[1]["event"], "present");
         assert_eq!(lines[1]["t_ns"], FAKE_NS);
-        crate::emission::tests::cleanup(&path);
+        crate::runtime::emission::tests::cleanup(&path);
     }
 }

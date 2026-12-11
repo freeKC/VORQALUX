@@ -120,7 +120,8 @@ exclusive symbol ([H_seance.md](docs/reports/H_seance.md)). Three sensors were n
 *Target ecosystem, not a list of supported platforms.* Today: two facade crates,
 [`vorqalux-tx`](crates/vorqalux-tx) and [`vorqalux-rx`](crates/vorqalux-rx), which re-export the
 existing engine (unstable 0.x API, not published as packages; the reception facade also holds the
-experimental reception runtime of the Android receiver), and an internal crate
+experimental reception runtime of the Android receiver, and the emission facade the experimental
+emission runtime of the Windows sender), and an internal crate
 [`vq-frame`](crates/vq-frame) for camera frame contracts. Only a Windows sender and an Android
 receiver exist as applications (development builds), plus a command-line tool; no C ABI, no other
 binding, no WebAssembly build.
@@ -219,7 +220,7 @@ and [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
 | 01 Optical proof of concept | Demonstrated, single runs | Physical transfers with identical SHA-256, persistent resume (P0); FF1 files of 24 to 30 MiB decoded offline |
 | 02 Adaptive optical receiver | In development | A 12 MiB file rebuilt on the phone during capture in 8 trials of 8 of a pre-registered session (states are still lost and made up for by the fountain code); no difference established between one camera and two; double distance still fails with the product decoder, two diagnostic variants rebuild it |
 | 03 Universal optical profile | Objective, not achieved | One phone in six modes in sequence, wide-range criterion not met; simultaneous heterogeneous receivers not tried; 1 MiB/s sustained in real time not reached; visual comfort not qualified |
-| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, reception runtime moved from the JNI bridge into the reception facade; the sending facade no longer links any reception code (checked by `tools/ci.sh`); no stable API, no C ABI, no native bindings, no WebAssembly |
+| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, reception runtime moved from the JNI bridge into the reception facade, emission runtime moved from the Windows sender into the emission facade; the sending facade no longer links any reception code (checked by `tools/ci.sh`); no stable API, no C ABI, no native bindings, no WebAssembly |
 | 05 Consumer applications | Planned | Development builds of the Windows sender and Android receiver only; nothing published |
 | 06 Wearables and advanced optics | Research | No wearable device tested |
 | 07 Open optical standard | Long-term vision | Profiles are experimental and not normative; no specification, no independent implementation |
@@ -294,9 +295,9 @@ rebuilt on a clean machine; treat them as a starting point.
 | `crates/softfec`, `crates/fast` | soft-decision LDPC blocks; experimental fast profile FF1 / FF1-H (reception) |
 | `crates/vq-ff1` | FF1 format and rendering, moved unchanged out of `crates/fast`; internal |
 | `crates/ffi` | JNI bridge for the Android receiver: JNI bindings and handle table only, on top of the reception runtime of `crates/vorqalux-rx` |
-| `crates/vorqalux-tx`, `crates/vorqalux-rx` | emission and reception facades: re-exports of the existing engine; `vorqalux-rx` also holds the reception runtime (sessions, threads, consent, JSON snapshots and traces, persistent store), moved unchanged out of `crates/ffi`; experimental, unstable 0.x API, not published as packages |
-| `apps/cli` | command-line tool `vorqalux` (inspection, simulation, offline decoding, benches) |
-| `apps/desktop` | Windows sender, package `vorqalux-desktop`, binary `vorqalux-tx` (wgpu, full screen) |
+| `crates/vorqalux-tx`, `crates/vorqalux-rx` | emission and reception facades: re-exports of the existing engine; `vorqalux-rx` also holds the reception runtime (sessions, threads, consent, JSON snapshots and traces, persistent store), moved unchanged out of `crates/ffi`; `vorqalux-tx` also holds the emission runtime (pacing, FF1 state producer, logs, off-screen paths), moved unchanged out of `apps/desktop`; experimental, unstable 0.x API, not published as packages |
+| `apps/cli` | command-line research tool `vorqalux` (inspection, simulation, offline decoding, benches); it uses internal crates directly and is not an SDK example |
+| `apps/desktop` | Windows sender, package `vorqalux-desktop`, binary `vorqalux-tx` (wgpu, full screen): windows, display and command line, on top of the emission runtime of `crates/vorqalux-tx` |
 | `apps/android` | Android receiver (Kotlin, Compose, Camera2), with an experimental multi-sensor debug mode |
 | `lab/` | Optical Lab: separate workspace to characterise the screen-to-camera channel |
 | `tools/` | scripts and an independent Python oracle (`tools/sim`) |

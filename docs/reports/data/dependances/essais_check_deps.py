@@ -228,6 +228,36 @@ def essai_regles(tmp):
         verifier(f"F --regles {valeur!r} rend {attendu}", code == attendu, f"{code} {err}")
 
 
+def essai_outil_de_recherche(tmp):
+    print("\n# H. CLI de recherche apps/cli hors du champ de DEP-4 (décision du 2026-12-11)")
+    ws = dict(BASE)
+    ws["apps/desktop"] = ("vorqalux-desktop", ["crates/tx"], [])
+    ws["crates/sched"] = ("vq-sched", ["crates/wire"], [])
+    ws["crates/tx"] = ("vorqalux-tx", ["crates/sched"], [])
+    ws["apps/cli"] = ("vorqalux", ["crates/sched", "crates/rx", "crates/phy", "crates/wire"], [])
+    ecrire_workspace(tmp, ws)
+    code, doc, _ = lancer(tmp, "--format", "json", "--regles", "DEP-4")
+    r4 = doc["regles"]["DEP-4"]
+    verifier("H1 aucun constat DEP-4 pour apps/cli (ni violation, ni dérogation, ni remarque)",
+             not [c for c in r4["constats"] if c["racine_dossier"] == "apps/cli"],
+             paires(r4["constats"]))
+    verifier("H2 apps/cli listée hors du champ (outil de recherche), absente des applications",
+             [o["dossier"] for o in r4["hors_champ"]] == ["apps/cli"]
+             and r4["hors_champ"][0]["statut"] == "outil de recherche"
+             and "apps/cli" not in r4["applications"])
+    verifier("H3 couche « outil » pour apps/cli",
+             [p["couche"] for p in doc["paquets"] if p["dossier"] == "apps/cli"] == ["outil"])
+    code, _, _ = lancer(tmp, "--strict", "--regles", "DEP-4")
+    verifier("H4 --strict --regles DEP-4 rend 0 (application de bureau sur la façade seule)",
+             code == 0, str(code))
+    ws["apps/autre"] = ("autre-app", ["crates/sched"], [])
+    ecrire_workspace(tmp, ws)
+    code, doc, _ = lancer(tmp, "--format", "json", "--regles", "DEP-4")
+    verifier("H5 une autre application vers vq-sched reste une violation DEP-4",
+             paires(constats(doc, "DEP-4", "violation")) == ["autre-app → vq-sched"],
+             paires(constats(doc, "DEP-4", "violation")))
+
+
 def arbre_cargo(ws, sep):
     """Sortie de `cargo tree --workspace --prefix depth -f "{p}"` simulée (racine <racine>)."""
     lignes, vus = [], set()
@@ -270,7 +300,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     print("Essais de tools/check_deps.py sur des workspaces simulés (TEST)")
     for essai in (essai_etat_present, essai_apres_mig1b, essai_apres_mig5, essai_facade_fautive,
-                  essai_nettoyage, essai_regles, essai_cargo_tree):
+                  essai_nettoyage, essai_regles, essai_cargo_tree, essai_outil_de_recherche):
         with tempfile.TemporaryDirectory(prefix="vq_check_deps_") as d:
             essai(Path(d))
     n, ok = len(RESULTATS), sum(RESULTATS)

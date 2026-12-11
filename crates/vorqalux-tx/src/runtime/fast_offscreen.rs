@@ -39,18 +39,18 @@ use sha2::{Digest, Sha256};
 use vq_ff1::{Ff1CodeSet, Ff1Header};
 use vq_sched::{FastConfig, PolicyChoice, TxConfig, TxSession};
 
-use crate::cadence::TxPlatform;
-use crate::fast_log::{Ff1TxLog, Ff1TxLogSummary, FF1_TXLOG_FORMAT};
-use crate::fast_present::{PresentSummary, Presenter, StateMeta};
-use crate::fast_prod::{
+use super::cadence::TxPlatform;
+use super::fast_log::{Ff1TxLog, Ff1TxLogSummary, FF1_TXLOG_FORMAT};
+use super::fast_present::{PresentSummary, Presenter, StateMeta};
+use super::fast_prod::{
     producer_and_renderer, EmissionInfo, EndReason, Event, FastPipeline, FastSource, Next,
     PreparedState,
 };
-use crate::fast_settings::{
+use super::fast_settings::{
     fast_config, framing_for, random_counter, FastSettings, Framing, Store,
 };
-use crate::prepare::{hex, same_file};
-use crate::txlog::TxLogTarget;
+use super::prepare::{hex, same_file};
+use super::txlog::TxLogTarget;
 
 /// Nature recopiée dans le bilan et le journal.
 pub const NATURE: &str = "simulation, sans écran";
@@ -629,8 +629,10 @@ pub fn verify(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::cadence::{TxSoftware, TxThread};
-    use crate::fast_settings::{OffscreenSettings, DEFAULT_EPSILON, DEFAULT_HOLD, DEFAULT_HZ};
+    use crate::runtime::cadence::{TxSoftware, TxThread};
+    use crate::runtime::fast_settings::{
+        OffscreenSettings, DEFAULT_EPSILON, DEFAULT_HOLD, DEFAULT_HZ,
+    };
 
     /// Horloge factice constante (MIG-8b) : tout instant lu par le runtime vaut cette valeur.
     const FAKE_NS: u64 = 5_000_000_000;
@@ -705,7 +707,7 @@ mod tests {
             .collect();
         std::fs::write(&file, data).unwrap();
         let log = dir.join("txlog.jsonl");
-        let target = TxLogTarget::new(log.clone(), crate::txlog::DEFAULT_MAX_MB);
+        let target = TxLogTarget::new(log.clone(), crate::runtime::txlog::DEFAULT_MAX_MB);
         let out = run(&file, &settings(&dir), Some(&target), fake_platform()).unwrap();
         assert_eq!(out.states_indexed, 5);
         assert!(!out.precalc_priority_raised);

@@ -5,8 +5,8 @@
 //! vers ces réglages) reste dans le module `fast_args` de l'application, qui dépend de celui-ci
 //! et jamais l'inverse.
 //!
-//! Scission de l'étape MIG-8a (docs/product/SDK_ARCHITECTURE.md § 17) : ce module suit le
-//! runtime d'émission lors de sa descente dans `vorqalux-tx` (MIG-8c). Contenu déplacé tel
+//! Scission de l'étape MIG-8a (docs/product/SDK_ARCHITECTURE.md § 17) : ce module a suivi le
+//! runtime d'émission dans sa descente dans `vorqalux-tx` (MIG-8c). Contenu déplacé tel
 //! quel depuis `fast_args.rs` ; seul [`Store`] y perd la dérivation de clap (l'application
 //! garde son type d'argument `StoreArg`, mêmes valeurs, converti en [`Store`]).
 

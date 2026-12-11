@@ -17,7 +17,7 @@
 
 use serde::Serialize;
 
-use crate::fast_prod::{BlockCounts, PreparedState, StateType};
+use super::fast_prod::{BlockCounts, PreparedState, StateType};
 
 /// Identité et coûts d'un état présenté (sans l'image).
 #[derive(Debug, Clone, Default, PartialEq)]

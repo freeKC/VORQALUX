@@ -7,7 +7,7 @@
 //!   écriture, comme `lab-tx`, pour qu'un outil externe puisse attendre le début de
 //!   l'émission avant de lancer la capture) ;
 //! * `{"type":"state", …}` : une ligne par état RÉELLEMENT présenté, écrite quand il quitte
-//!   l'écran ([`crate::fast_present::StateRecord`] : compteur du bandeau, rang, instants,
+//!   l'écran ([`super::fast_present::StateRecord`] : compteur du bandeau, rang, instants,
 //!   présentations et rafraîchissements tenus, prolongé ou non, durée de préparation) ;
 //! * `{"type":"end", …}` : bilan final.
 //!

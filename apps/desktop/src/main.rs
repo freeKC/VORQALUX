@@ -40,26 +40,16 @@
 
 mod app;
 mod broadcast;
-mod cadence;
 mod control;
 mod displays;
-mod emission;
 mod fast_args;
 mod fast_gpu;
-mod fast_log;
-mod fast_offscreen;
-mod fast_present;
-mod fast_prod;
-mod fast_settings;
 mod fast_window;
 mod gpu;
 mod gui;
 mod layout;
-mod offscreen;
 mod overlay;
-mod prepare;
 mod selftest;
-mod txlog;
 mod win32;
 
 use std::io::Write;
@@ -69,6 +59,12 @@ use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
 use clap::{Parser, Subcommand, ValueEnum};
+// Runtime d'émission, descendu dans la façade vorqalux-tx à MIG-8c : les modules gardent leurs
+// noms courts (`crate::cadence`, `crate::txlog`…) dans toute l'application.
+use vorqalux_tx::runtime::{
+    cadence, emission, fast_log, fast_offscreen, fast_present, fast_prod, fast_settings, offscreen,
+    prepare, txlog,
+};
 use vq_sched::{LaneSet, PolicyChoice, TxConfig, TxSession};
 use winit::event_loop::EventLoop;
 

@@ -5,7 +5,9 @@
 //! existant, par une liste blanche explicite, sans aucun code propre. Aucun format, aucun
 //! identifiant, aucun algorithme ni aucun comportement d'émission n'est changé : appeler un
 //! élément par la façade revient exactement à l'appeler dans sa crate d'origine (mêmes types,
-//! pas d'enveloppe).
+//! pas d'enveloppe). Depuis l'étape MIG-8c, elle porte en outre, hors liste blanche, le runtime
+//! d'émission EXPÉRIMENTAL et INSTABLE de l'émetteur de bureau ([`runtime`], ancien moteur de
+//! `apps/desktop`).
 //!
 //! Transfert écran vers caméra, sans canal de retour : l'émetteur est aveugle, rien ici ne
 //! dépend d'un récepteur ni n'en reflète la progression ; aucun accès réseau. La façade produit
@@ -39,6 +41,7 @@
 //! | [`wire`] | paquets V1 et manifeste V1 produits par la session | `vq-wire` |
 //! | [`p0`] | P0 (EXPÉRIMENTAL) : voies, diffuseur et horloge de présentation, pré-calcul borné à fil, modulateur, disposition à l'écran, constantes du canvas | `vq-sched`, `vq-p0` |
 //! | [`ff1`] | FF1 et FF1-H (EXPÉRIMENTAUX) : carrousel et producteur d'états, format, géométrie, programme de types, bandeau, rendu des états, jeu de codes LDPC admis (`Ff1CodeSet`) | `vq-sched`, `vq-ff1` (`Ff1CodeSet` : `vq-softfec`, réexporté par `vq-ff1`) |
+//! | [`runtime`] (hors liste blanche) | runtime d'émission EXPÉRIMENTAL et INSTABLE : cadence, pré-calcul et rendu FF1 à fils, comptes de présentation, journaux d'émission JSON, chemins hors écran (`--offscreen`, `simulate`) ; interface interne de l'émetteur de bureau | code propre depuis MIG-8c (ancien moteur de `apps/desktop`) |
 //!
 //! Critère de la liste : ce qu'un intégrateur d'émission emploie aujourd'hui dans le dépôt
 //! (émetteur de bureau `apps/desktop` : session, diffusion P0, producteur et rendu FF1, chemin
@@ -59,17 +62,18 @@
 //! restent accessibles directement aux outils de recherche, qui ne passent pas par cette façade.
 //!
 //! **Caché** (`#[doc(hidden)]`, module `interne`) : aides du calcul de cadence de l'émetteur de
-//! bureau (tranche de la fenêtre conjointe, période du manifeste), qui descendront avec son
-//! runtime (MIG-8c). Aucune promesse : ces chemins peuvent disparaître sans préavis.
+//! bureau (tranche de la fenêtre conjointe, période du manifeste), que `runtime::cadence` importe
+//! directement de `vq-sched`. Aucune promesse : ces chemins peuvent disparaître sans préavis.
 //!
 //! ## Ce que la façade ne fait pas encore
 //!
 //! - Aucune des API proposées par `docs/product/PUBLIC_API_DESIGN.md` (`TxConfig` public unifié,
 //!   événements, `Source`, recommandations d'affichage, codes d'erreur numériques stables)
 //!   n'existe : seule l'API interne actuelle est réexportée.
-//! - Pas de runtime d'émission : la cadence, le pré-calcul FF1 à fils, les journaux d'émission
-//!   (`txlog`) et le chemin hors écran vivent encore dans l'application de bureau
-//!   (`apps/desktop`) et descendront ici à MIG-8c ; la façade ne dépend pas de l'application.
+//! - Runtime d'émission : descendu ici à MIG-8c ([`runtime`]) tel qu'il était dans l'application
+//!   de bureau, sans API stable ; horloge, crochet de démarrage des fils et identité du logiciel
+//!   sont fournis par l'hôte ([`runtime::TxPlatform`]) ; la fenêtre, le GPU et la présentation
+//!   restent dans l'application, et la façade ne dépend pas d'elle.
 //! - Pas de features Cargo (`experimental`, `fs`, `threads`, `rayon`…) : P0 et FF1 sont toujours
 //!   compilés, les codes expérimentaux se refusent à l'exécution ([`ff1::Ff1CodeSet`]).
 //! - Système de fichiers obligatoire ([`TxSession::open`] prend un chemin et garde le fichier
@@ -82,7 +86,9 @@
 //! - Graphe de dépendances : le format et le rendu FF1 viennent de `vq-ff1` depuis MIG-4, le
 //!   modulateur et le profil P0 de `vq-p0` depuis MIG-5 ; ni `vq-fast` (réception FF1), ni
 //!   `vq-phy` (réception P0), ni `vq-rx`, ni `vq-ffi`, ni `vorqalux-rx` n'y figurent (règle
-//!   DEP-1, signalée par `tools/check_deps.py` ; le contrôle devient bloquant à MIG-6).
+//!   DEP-1, contrôle bloquant de `tools/ci.sh` depuis MIG-6). Le runtime (MIG-8c) ajoute serde
+//!   et serde_json (journaux JSON) ; rayon, sha2 et thiserror y étaient déjà par `vq-sched` et
+//!   `vq-ff1`. Ni clap ni code propre à Windows.
 //!
 //! ## Exemple : premiers paquets P0 d'une émission
 //!
@@ -197,6 +203,21 @@ pub mod ff1 {
         MAX_FAST_WINDOW, MAX_FAST_WINDOW_MULTI,
     };
 }
+
+/// Runtime d'émission (EXPÉRIMENTAL, INSTABLE : interface interne de l'émetteur de bureau, pas
+/// une API publiée) : cadences P0 ([`runtime::cadence`]), producteur et pré-calcul FF1 à fils
+/// ([`runtime::fast_prod`]), comptes de présentation, enregistreur d'émission et journaux JSON
+/// (`txlog`, `fast_log`), chemins hors écran FF1 ([`runtime::fast_offscreen`]) et P0
+/// ([`runtime::offscreen`]), préparation du fichier, réglages FF1 sans clap. Ce sont les modules
+/// du moteur de `apps/desktop`, descendus ici à l'étape MIG-8c
+/// (`docs/product/SDK_ARCHITECTURE.md` § 17) par simple déplacement, sans changement de
+/// comportement. L'hôte passe à chaque point d'entrée sa [`runtime::TxPlatform`] (horloge,
+/// fréquence et libellé de son compteur, crochet de démarrage des fils, identité du logiciel) ;
+/// [`runtime::TxPlatform::PORTABLE`] ne sert qu'aux tests. Ce module n'est pas couvert par la
+/// liste blanche et tout peut y changer sans préavis (API prévue :
+/// `docs/product/PUBLIC_API_DESIGN.md`).
+#[allow(missing_docs)]
+pub mod runtime;
 
 /// Éléments employés par le calcul de cadence de l'émetteur de bureau, hors liste blanche :
 /// aucune promesse de stabilité, chemins susceptibles de disparaître sans préavis.

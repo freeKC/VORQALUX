@@ -10,13 +10,15 @@ rust-version.workspace = true
 # Noms publics non décidés (SDK_ARCHITECTURE.md § 20, A1 ; DEC-26) et dépendances internes non
 # publiées : aucune publication.
 publish = false
-description = "Façade d'émission VORQALUX (MIG-1b) : réexporte par liste blanche la session d'émission, l'ordonnancement P0 et FF1, le modulateur P0 et le rendu FF1 existants, sans code propre"
+description = "Façade d'émission VORQALUX (MIG-1b) : réexporte par liste blanche la session d'émission, l'ordonnancement P0 et FF1, le modulateur P0 et le rendu FF1 existants ; porte depuis MIG-8c le runtime d'émission EXPÉRIMENTAL de l'émetteur de bureau (module `runtime`)"
 
-# Étape MIG-1b de SDK_ARCHITECTURE.md § 17 : réexports seulement, aucune dépendance externe.
+# Étape MIG-1b de SDK_ARCHITECTURE.md § 17 : réexports. Étape MIG-8c : le runtime d'émission
+# (ancien moteur de apps/desktop/src, module `runtime`) apporte ses dépendances externes,
+# épinglées à l'identique du reste du workspace (aucune version nouvelle dans Cargo.lock).
 # Règle DEP-1 (§ 5) : ni vq-rx, ni vq-ffi, ni vorqalux-rx dans les dépendances normales. Depuis
 # MIG-4, le format et le rendu FF1 viennent de vq-ff1 (plus de vq-fast, réception FF1) ; depuis
 # MIG-5, le modulateur et le profil P0 viennent de vq-p0 (plus de vq-phy, réception P0). vq-sched
-# tire déjà ces crates : la façade n'ajoute aucun paquet au graphe de l'émission.
+# tire déjà ces crates. Ni clap ni code propre à Windows (DEP-7).
 [dependencies]
 # Session d'émission, ordonnancement P0 (carrousel, diffuseur, pré-calcul) et FF1 (carrousel,
 # producteur d'états) : couche 2.
@@ -29,6 +31,17 @@ vq-ff1 = { path = "../vq-ff1" }
 vq-wire = { path = "../wire" }
 # Préparation du fichier (empreintes, Merkle) et erreurs de contenu remontées par la session.
 vq-content = { path = "../content" }
+# Runtime (MIG-8c) : journaux et bilans JSON (serde, serde_json, seuls paquets nouveaux dans le
+# graphe de la façade, avec leurs dépendances), pool de rendu et fil de pré-calcul FF1 (rayon,
+# déjà tiré par vq-ff1), empreintes SHA-256 des états hors écran (sha2) et erreur de cadence
+# (thiserror), déjà tirés par vq-sched. Licences : serde 1.0.229, serde_json 1.0.154, rayon
+# 1.12.0, sha2 0.11.0, thiserror 2.0.21 : MIT OR Apache-2.0 (vérifiées pour l'application de
+# bureau, apps/desktop/Cargo.toml).
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+rayon = "=1.12.0"
+sha2 = "=0.11.0"
+thiserror = "=2.0.21"
 
 [dev-dependencies]
 tempfile = "=3.27.0"

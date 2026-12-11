@@ -22,7 +22,7 @@
 
 use std::time::Duration;
 
-use crate::cadence::{TxPlatform, TxSoftware, TxThread};
+use vorqalux_tx::runtime::{TxPlatform, TxSoftware, TxThread};
 
 /// Garde RAII : tant qu'elle vit, Windows ne met ni l'écran ni le système en veille.
 ///
@@ -606,7 +606,9 @@ mod tests {
     /// Recherche textuelle (MIG-8b) : hors des modules de test, aucun fichier de l'application
     /// n'emploie le défaut portable du runtime d'émission (seule [`TX_PLATFORM`] est passée à
     /// ses points d'entrée) ; les modules du runtime ne nomment ni ce module ni le nom du
-    /// binaire (identité fournie par l'hôte).
+    /// binaire (identité fournie par l'hôte). Depuis MIG-8c, le runtime est dans la façade
+    /// (`crates/vorqalux-tx/src/runtime`) : les deux dossiers sont lus, et tout fichier du
+    /// runtime (`mod.rs` compris) est soumis au contrôle de `win32` et de `CARGO_BIN_NAME`.
     #[test]
     fn runtime_receives_only_the_application_platform() {
         const RUNTIME: [&str; 10] = [
@@ -621,38 +623,55 @@ mod tests {
             "prepare",
             "fast_settings",
         ];
-        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let app = manifest.join("src");
+        let runtime = manifest.join("../../crates/vorqalux-tx/src/runtime");
         let mut seen = 0;
-        for entry in std::fs::read_dir(&src).unwrap() {
-            let path = entry.unwrap().path();
-            if path.extension().is_none_or(|e| e != "rs") {
-                continue;
-            }
-            let name = path.file_stem().unwrap().to_string_lossy().into_owned();
-            let text = std::fs::read_to_string(&path).unwrap();
-            // Code hors module de test (`mod tests` ou `pub(crate) mod tests`, en fin de fichier).
-            let code = text.split("mod tests {").next().unwrap();
-            if name != "cadence" {
-                for bad in [
-                    "TxPlatform::PORTABLE",
-                    "TxPlatform::default",
-                    "EmissionMeta::default",
-                    "portable_now_ns",
-                ] {
-                    assert!(!code.contains(bad), "{name}.rs : {bad}");
+        let mut app_files = 0;
+        for (dir, in_runtime) in [(&app, false), (&runtime, true)] {
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.extension().is_none_or(|e| e != "rs") {
+                    continue;
                 }
-            }
-            if RUNTIME.contains(&name.as_str()) {
-                seen += 1;
-                let lower = text.to_lowercase();
-                assert!(!lower.contains("win32"), "{name}.rs nomme win32");
-                assert!(
-                    !text.contains("CARGO_BIN_NAME"),
-                    "{name}.rs : CARGO_BIN_NAME"
-                );
+                let name = path.file_stem().unwrap().to_string_lossy().into_owned();
+                let text = std::fs::read_to_string(&path).unwrap();
+                // Code hors module de test (`mod tests` ou `pub(crate) mod tests`, en fin de
+                // fichier).
+                let code = text.split("mod tests {").next().unwrap();
+                if !(in_runtime && name == "cadence") {
+                    for bad in [
+                        "TxPlatform::PORTABLE",
+                        "TxPlatform::default",
+                        "EmissionMeta::default",
+                        "portable_now_ns",
+                    ] {
+                        assert!(!code.contains(bad), "{name}.rs : {bad}");
+                    }
+                }
+                if in_runtime {
+                    // Aucun module du runtime ne reste dans l'application.
+                    assert!(
+                        !app.join(path.file_name().unwrap()).exists(),
+                        "{name}.rs dans les deux dossiers"
+                    );
+                    if RUNTIME.contains(&name.as_str()) {
+                        seen += 1;
+                    }
+                    let lower = text.to_lowercase();
+                    assert!(!lower.contains("win32"), "{name}.rs nomme win32");
+                    assert!(
+                        !text.contains("CARGO_BIN_NAME"),
+                        "{name}.rs : CARGO_BIN_NAME"
+                    );
+                } else {
+                    app_files += 1;
+                }
             }
         }
         assert_eq!(seen, RUNTIME.len());
+        // L'application est bien lue (main.rs, win32.rs et les modules d'interface).
+        assert!(app_files >= 2, "{app_files}");
     }
 
     #[test]

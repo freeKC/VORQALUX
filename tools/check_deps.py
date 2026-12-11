@@ -10,14 +10,15 @@ cohérence) sans rien compiler, puis évalue :
 * DEP-3 : couches 0 à 2 sans fil, sans horloge système, sans système de fichiers, sans rayon
   (hors features `fs`, `threads`, `timing`, `rayon`) ; contrôle textuel des sources `src/`
   (commentaires et littéraux retirés, éléments `#[cfg(test)]` exclus) et des dépendances rayon ;
-* DEP-4 : aucune dépendance directe d'une application (`apps/*`) aux crates de couche 1 ou 2 ;
+* DEP-4 : aucune dépendance directe d'une application (`apps/*`) aux crates de couche 1 ou 2,
+  hors outils de recherche (table OUTILS_RECHERCHE : `apps/cli`, décision du 2026-12-11) ;
 * DEP-5 : seules les dépendances normales comptent ; les dépendances de développement sont
   listées à part (croisements admis).
 
 Les bibliothèques vorqalux-tx et vorqalux-rx de l'architecture cible existent sous forme de
 façades de réexport (`crates/vorqalux-rx` depuis MIG-1a, `crates/vorqalux-tx` depuis MIG-1b) ;
-le runtime de réception est dans `crates/vorqalux-rx` depuis MIG-7a, celui d'émission vit encore
-dans `apps/desktop`. L'outil évalue DEP-1 et DEP-2 sur
+le runtime de réception est dans `crates/vorqalux-rx` depuis MIG-7a, celui d'émission dans
+`crates/vorqalux-tx` depuis MIG-8c. L'outil évalue DEP-1 et DEP-2 sur
 ces façades, reconnues par leur nom hors de `apps/`, et sur des racines de substitution (table
 RACINES, justifiée). Une racine de substitution conditionnelle (paquet de `apps/desktop`) n'est
 gardée que tant que le fait observable qui la justifie tient (paquet encore nommé `vorqalux-tx`,
@@ -82,6 +83,18 @@ COUCHES = {
     "vq-sim": "outil",
 }
 
+# Outils de recherche : applications hors du champ de DEP-4, au même titre que la crate vq-sim
+# (couche « outil »). Elles peuvent dépendre directement des crates de couches 1 et 2 : ce n'est
+# ni une dérogation (aucune échéance de réexamen) ni une levée, mais leur statut. DEP-1, DEP-2 et
+# DEP-5 ne changent pas. Clé : dossier ; valeur : motif affiché.
+OUTILS_RECHERCHE = {
+    # Décision du propriétaire du 2026-12-11 (A14, SDK_ARCHITECTURE.md § 20) : la CLI est un outil
+    # de recherche ; un exemple de CLI n'employant que les API publiques des SDK est prévu à part.
+    "apps/cli": "CLI de recherche (outils, rejeu, analyse, pilotage récepteur) reclassée en outil "
+                "de recherche hors DEP-4 par décision du propriétaire du 2026-12-11 (A14, "
+                "SDK_ARCHITECTURE.md § 20)",
+}
+
 # Racines de substitution : tant que les bibliothèques publiques n'existent pas, la règle est
 # évaluée sur les paquets qui en jouent aujourd'hui le rôle (SDK_ARCHITECTURE.md § 2 à § 4).
 # `si_nom` : la racine n'est gardée que si le paquet du dossier porte encore ce nom et qu'aucune
@@ -109,9 +122,9 @@ NOTE_SORTIE = {
     "apps/desktop": "sortie du périmètre de DEP-1, pas une levée : après le renommage du paquet "
                     "(MIG-1b), l'application ne joue plus le rôle de racine d'émission et ses "
                     "dépendances à vq-fast et vq-phy relèvent de DEP-4 (voir ce constat) ; "
-                    "depuis MIG-8b, le runtime d'émission n'importe plus vq-fast ni vq-phy mais "
-                    "les crates de format vq-ff1 et vq-p0 ; l'auto-test reste lié au "
-                    "démodulateur P0 au-delà de MIG-8c (apps/desktop/src/selftest.rs l. 19)",
+                    "depuis MIG-8c, le runtime d'émission est dans la façade vorqalux-tx ; "
+                    "l'auto-test reste lié au démodulateur P0 (apps/desktop/src/selftest.rs "
+                    "l. 19)",
 }
 
 # Cibles interdites. DEP-1 : crates de réception (§ 5) ; vq-ffi et vorqalux-rx y sont ajoutées
@@ -157,43 +170,30 @@ LEVEES_ARETES = {
 LEVEES_DEP4 = {
     "apps/desktop": {
         "statut": "violation", "levee": None, "reexamen": None,
-        "note": "aucune étape du plan ne supprime ces arêtes : MIG-8c descend le runtime "
-                "d'émission (§ 4, 9 modules) dans vorqalux-tx, mais les modules d'interface et "
+        "note": "aucune étape du plan ne supprime ces arêtes : MIG-8c a descendu le runtime "
+                "d'émission (§ 4, 10 modules) dans vorqalux-tx, mais les modules d'interface et "
                 "les modules mixtes gardent des imports directs (liste « imports » ci-dessous) ; "
                 "il faudrait en plus migrer ces imports vers vorqalux-tx (étape non numérotée) "
                 "et scinder les modules mixtes (sans numéro, sauf fast_args à MIG-8a)",
     },
-    "apps/cli": {
-        "statut": "dérogation", "levee": None, "reexamen": "MIG-9",
-        "note": "dérogation transitoire de la CLI de recherche (DEP-4) ; aucune étape du plan ne "
-                "retire ses dépendances aux crates de couches 1 et 2 ; réexamen fait à MIG-7 "
-                "le 2026-12-11 : MIG-7 n'en retire aucune (A14, SDK_ARCHITECTURE.md § 20) ; "
-                "dérogation maintenue jusqu'à la décision du propriétaire (dérogation durable "
-                "datée, ou reclassement de apps/cli en outil hors DEP-4), prochain réexamen à "
-                "MIG-9 ; échéance initiale décidée le 2026-12-06 par délégation du propriétaire, "
-                "révisable par lui",
-    },
+    # apps/cli : plus de dérogation depuis le 2026-12-11, outil de recherche hors DEP-4
+    # (OUTILS_RECHERCHE).
 }
 # Remarques complémentaires sur une arête précise (fait relu dans le code).
 REMARQUES_DEP4 = {
     ("apps/desktop", "crates/phy"): "apps/desktop/src/selftest.rs l. 19 importe "
         "vq_phy::demod::Demodulator (réception P0) pour l'auto-test de rendu : l'application "
-        "gardera un besoin de réception après MIG-8c (voie à choisir : OUVERT)",
-    ("apps/desktop", "crates/vq-ff1"): "arête ajoutée à MIG-8b : seuls des modules du runtime "
-        "d'émission l'importent (fast_offscreen, fast_prod, fast_settings), à la place des "
-        "réexports de vq-fast ; elle quitte l'application avec eux à MIG-8c (vorqalux-tx dépend "
-        "déjà de vq-ff1)",
-    ("apps/desktop", "crates/vq-p0"): "arête ajoutée à MIG-8b : seul cadence.rs (runtime "
-        "d'émission) l'importe, à la place du réexport de vq-phy ; elle quitte l'application "
-        "avec lui à MIG-8c (vorqalux-tx dépend déjà de vq-p0)",
+        "garde un besoin de réception après MIG-8c (voie à choisir : OUVERT)",
+    # Les arêtes apps/desktop → vq-ff1 et → vq-p0 (ajoutées à MIG-8b pour le seul runtime) ont
+    # quitté l'application avec lui à MIG-8c.
 }
 # Classes des modules de apps/desktop (SDK_ARCHITECTURE.md § 4, l. 171-173 ; audit
 # d'architecture § 4) : ce que devient chaque fichier dans le plan.
 CLASSES_MODULES = {
     "apps/desktop": {
-        **{m: "runtime (descend à MIG-8c)" for m in (
-            "fast_prod", "fast_present", "cadence", "emission", "txlog", "fast_log",
-            "fast_offscreen", "offscreen", "prepare", "fast_settings")},
+        # Runtime d'émission (fast_prod, fast_present, cadence, emission, txlog, fast_log,
+        # fast_offscreen, offscreen, prepare, fast_settings) : descendu dans vorqalux-tx à MIG-8c
+        # (crates/vorqalux-tx/src/runtime), il n'est plus dans l'application.
         # Scission MIG-8a faite le 2026-12-11 : les types de réglage sans clap sont dans
         # fast_settings (runtime) ; fast_args ne garde que l'analyse de la ligne de commande.
         "fast_args": "interface (analyse CLI ; types de réglage sortis à MIG-8a)",
@@ -354,6 +354,8 @@ def lire_workspace(racine):
 
 
 def couche(paquet):
+    if paquet["dossier"] in OUTILS_RECHERCHE:
+        return "outil"
     if paquet["dossier"].startswith("apps/"):
         return "5"
     return COUCHES.get(paquet["nom"], "inconnue")
@@ -527,7 +529,10 @@ def evaluer_dep12(ws, regle):
 def evaluer_dep4(ws):
     paquets, constats = ws["paquets"], []
     g = graphe(ws)
-    apps = sorted(d for d in paquets if d.startswith("apps/"))
+    apps = sorted(d for d in paquets if d.startswith("apps/") and d not in OUTILS_RECHERCHE)
+    # Outils de recherche : hors du champ de la règle, listés pour mémoire (aucun constat).
+    outils = [{"dossier": d, "nom": paquets[d]["nom"], "statut": "outil de recherche",
+               "motif": OUTILS_RECHERCHE[d]} for d in sorted(OUTILS_RECHERCHE) if d in paquets]
     for app in apps:
         for cible in g[app]:
             p = paquets[cible]
@@ -565,7 +570,8 @@ def evaluer_dep4(ws):
                        if d.is_dir() and relatif(racine, d) not in paquets) \
         if (racine / "apps").is_dir() else []
     constats.sort(key=lambda c: (c["racine_dossier"], c["statut"], c["cible_dossier"]))
-    return {"applications": apps, "non_controlees": non_cargo, "constats": constats}
+    return {"applications": apps, "hors_champ": outils, "non_controlees": non_cargo,
+            "constats": constats}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1106,6 +1112,10 @@ def rendre_texte(doc):
         if r_id == "DEP-3":
             s = r["sources"]
             L.append(f"  paquets : {', '.join(r['paquets'])} ; {s['fichiers']} fichiers src lus")
+        if r_id == "DEP-4":
+            for o in r["hors_champ"]:
+                L.append(f"  hors du champ ({o['statut']}) : {o['nom']} [{o['dossier']}] : "
+                         f"{o['motif']}")
         if r_id == "DEP-4" and r["non_controlees"]:
             L.append(f"  non contrôlées (hors Cargo) : {', '.join(r['non_controlees'])}")
         for c in r["constats"]:

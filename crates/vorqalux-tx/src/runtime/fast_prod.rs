@@ -42,9 +42,9 @@ use vq_sched::{
     CRITERION_E_LIMIT,
 };
 
-use crate::cadence::{TxPlatform, TxThread};
-use crate::fast_settings::Framing;
-use crate::prepare::hex;
+use super::cadence::{TxPlatform, TxThread};
+use super::fast_settings::Framing;
+use super::prepare::hex;
 
 /// États prêts d'avance au plus (précision du lot L3).
 pub const AHEAD: usize = 2;

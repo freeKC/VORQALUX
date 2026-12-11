@@ -32,7 +32,7 @@ use vq_sched::{
     FRAGMENTS_PER_SYMBOL, FRAGMENT_PAYLOAD_BYTES, PACKET_BYTES, SYMBOL_BYTES, TILES_PER_STATE,
 };
 
-use crate::cadence::TxPlatform;
+use super::cadence::TxPlatform;
 
 /// Version de l'objet `emission`.
 pub const EMISSION_VERSION: u32 = 1;
@@ -397,7 +397,7 @@ impl EmissionMeta {
             run_id: new_run_id(),
             profile: "P0".into(),
             schedule: session.policy_choice().name(),
-            manifest_id: crate::prepare::hex(session.manifest_id()),
+            manifest_id: super::prepare::hex(session.manifest_id()),
             nominal_hz,
             source,
             platform,
@@ -670,7 +670,7 @@ pub(crate) mod tests {
             manifest_id: "00".into(),
             nominal_hz: 120.0,
             source: EmissionSource::Materiel,
-            platform: crate::cadence::TxPlatform::PORTABLE,
+            platform: crate::runtime::cadence::TxPlatform::PORTABLE,
         };
         let e = rec.emission(&meta, 3);
         assert_eq!(

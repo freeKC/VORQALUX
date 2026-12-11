@@ -4,7 +4,7 @@
 # vorqalux-tx ([[bin]] ci-dessous) jusqu'au jalon I2.
 name = "vorqalux-desktop"
 license = "Apache-2.0"
-description = "Émetteur Windows VORQALUX : préparation, diffusion plein écran P0 (wgpu), CLI et auto-test de rendu"
+description = "Émetteur Windows VORQALUX : préparation, diffusion plein écran P0 (wgpu), CLI et auto-test de rendu, au-dessus du runtime d'émission de la façade vorqalux-tx"
 version = "0.2.1"
 edition.workspace = true
 # egui 0.38 exige Rust 1.95 (le reste du workspace vise 1.85).
@@ -26,24 +26,19 @@ doc = false
 #   rfd 0.18.0 : MIT (dialogue natif IFileOpenDialog sous Windows) ;
 #   windows-sys 0.61.2 : MIT OR Apache-2.0 ;
 #   pollster 0.4.0 : Apache-2.0 OR MIT ;
-#   thiserror 2.0.21, serde 1.0.229, serde_json 1.0.154, png 0.18.1,
+#   serde 1.0.229, serde_json 1.0.154, png 0.18.1,
 #   clap 4.5.42 (couleur et suggestions désactivées, comme apps/cli) : MIT OR Apache-2.0.
 # Aucune de ces dépendances n'ouvre de socket : les fonctions « links » (webbrowser) et
 # « clipboard » d'egui-winit sont désactivées, ainsi que les portails XDG/Wayland de rfd.
 [dependencies]
+# Façade d'émission : runtime d'émission (MIG-8c, module `runtime` : cadence, producteur FF1,
+# journaux, chemins hors écran), que l'application appelle avec sa plate-forme Windows.
+vorqalux-tx = { path = "../../crates/vorqalux-tx" }
 vq-wire = { path = "../../crates/wire" }
 vq-sched = { path = "../../crates/sched" }
 vq-phy = { path = "../../crates/phy" }
 # Profil rapide FF1 (ADR 0012, lot L5) : format, rendu des états (crate interne).
 vq-fast = { path = "../../crates/fast" }
-# Crates de format (MIG-8b) : le runtime d'émission importe le format et le rendu FF1 de vq-ff1
-# et le format P0 de vq-p0 directement, sans passer par les réexports de vq-fast et vq-phy.
-vq-ff1 = { path = "../../crates/vq-ff1" }
-vq-p0 = { path = "../../crates/vq-p0" }
-# Pool borné du fil de pré-calcul FF1 et empreintes SHA-256 des états hors écran : versions
-# déjà épinglées dans le workspace (Cargo.lock), MIT OR Apache-2.0, sans E/S réseau.
-rayon = "=1.12.0"
-sha2 = "=0.11.0"
 egui = { version = "=0.38.0", default-features = false, features = ["default_fonts"] }
 egui-winit = { version = "=0.38.0", default-features = false }
 egui-wgpu = { version = "=0.38.0", default-features = false }
@@ -52,7 +47,6 @@ winit = { version = "=0.30.13", default-features = false, features = ["rwh_06"] 
 rfd = { version = "=0.18.0", default-features = false }
 pollster = "=0.4.0"
 log = "=0.4.35"
-thiserror = "=2.0.21"
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
 png = "=0.18.1"
@@ -62,6 +56,9 @@ clap = { version = "=4.5.42", default-features = false, features = ["std", "help
 # (tests/ff1_croise.rs) par la bibliothèque de la CLI du workspace ; aucune nouvelle crate externe.
 [dev-dependencies]
 vorqalux = { path = "../cli" }
+# Empreinte SHA-256 du flux dans l'essai croisé (tests/ff1_croise.rs) ; normale jusqu'à MIG-8c,
+# où son usage hors test (états hors écran) est parti avec le runtime. MIT OR Apache-2.0.
+sha2 = "=0.11.0"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "=0.61.2", features = [
