@@ -1,0 +1,182 @@
+{
+ "format": "vorqalux-registre-I-1",
+ "statut": "PROJET",
+ "mention": "Projet de registre de la séance I, écrit AVANT tout essai compté ; rien ici n'est une mesure, sauf les références hors ligne citées comme telles. Figé par lab/tools/seanceI/seance_I.py --figer, registre_I.json committé seul avant le premier essai compté.",
+ "date_projet": "2026-12-11",
+ "seance": "I",
+ "objet": "Valider EN TEMPS RÉEL SUR LE TÉLÉPHONE le seuil de pureté des règles latérales 0,70 (variante P) contre le défaut 0,95 (variante D), politique de production active (saut par type et dégradation graduée du temps réel, égaliseur coupé comme dans le produit), et observer l'interaction entre la pureté et le saut adaptatif. Aucun changement du décodeur, du défaut ni du signal émis.",
+ "decisions_proprietaire": [
+  "2026-12-11 : seuil 0,95 conservé par défaut jusqu'à la validation complète de 0,70",
+  "2026-12-11 : vérifier l'interaction entre la pureté et le saut adaptatif",
+  "2026-12-11 : essais physiques en priorité ; pas de nouveau chantier majeur",
+  "2026-12-10 : annonces vocales courtes (seulement quoi faire), « go » redemandé avant chaque émission"
+ ],
+ "etiquettes": {
+  "MESURE": "décodage fait (hors ligne ou sur le téléphone)",
+  "CALCUL": "arithmétique sur des mesures",
+  "HYPOTHÈSE": "prédiction à juger après la séance",
+  "NOT RUN": "non fait"
+ },
+ "conditions_communes": {
+  "telephone": "S24PLUS-A TENU À LA MAIN, en paysage, aucun support, branché en USB (banc de mesure, aucun retour vers l'émetteur)",
+  "application": "com.vorqalux.receiver 0.2.1 (versionCode 3), APK de débogage de la séance (bibliothèque native ABI 2.3 qui lit ruler_purity), installé par adb install -r -g : données de l'application gardées",
+  "ecran": "dalle du PORTABLE 3200 × 2000 à 120 Hz, HDR coupé ; son index est lu dans la liste ENTIÈRE de vorqalux-tx displays (fonction ecran_I) ; refus de lancer si la dalle est absente ou si plusieurs écrans conviennent",
+  "emission": {
+   "programme": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+   "tenue": 6,
+   "module": 20,
+   "fichier": "gC_512k.bin",
+   "sha256": "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0",
+   "etiquette": "I-B20",
+   "nature": "UNE émission continue pour tous les essais (comme le volet B de la séance H) ; module, fichier et vie contrôlés avant CHAQUE essai et relevés après (essais.tsv) ; binaire vorqalux-tx de la séance"
+  },
+  "reception": {
+   "capteur": "natif : caméra logique 0, celle de la prise HB-E5 de la séance H (meta.json : camera_id 0)",
+   "cadence_i_s": 30,
+   "pose_us": 8000,
+   "iso": 110,
+   "gabarit": "video",
+   "fils": "2,2",
+   "egaliseur": false,
+   "egaliseur_motif": "défaut du produit (neighbor_eq false) ; MESURE hors ligne du 2026-12-11, binaire de la séance, HB-E5-1 SANS égaliseur, saut actif : 0,70 PASS en 41,2 s de temps capteur, c8:0 1 089 / 1 089 ; 0,95 INCOMPLETE, c8:0 484 / 1 089 (mêmes verdicts qu'avec l'égaliseur, REC-H-01)",
+   "saut_par_type": "actif (défaut du temps réel ; aucun réglage de session ne le coupe)",
+   "degradation": "active (défaut)",
+   "visee": "2 s consécutives de bandeau, 60 s au plus ; session de mesure neuve à l'origine",
+   "horodatage": "image"
+  }
+ },
+ "variantes": {
+  "D": {
+   "nom": "défaut",
+   "config": null,
+   "ruler_purity_attendue": 0.95,
+   "description": "aucun vq_config : seuil par défaut de la bibliothèque"
+  },
+  "P": {
+   "nom": "pureté 0,70",
+   "config": "{\"ruler_purity\":0.70}",
+   "ruler_purity_attendue": 0.7,
+   "description": "vq_config fusionné en dernier par l'application (MultiCamLogic, DecodeSession) ; aussi appliqué à la session de visée jetable (même fusion) ; tout le reste identique à D"
+  }
+ },
+ "commande_commune": ["--decodage", "--empreinte", "f6b642dee9eacee28887c0101c275a5f9792c7eae3c487f557559742b6a2ddd0", "--fils", "2,2", "--visee-s", "2", "--visee-max", "60", "--horodatage", "image", "--apercu-visee"],
+ "commande_note": "bloc_I (conduite_I.sh) : tools/mc_rx_phone.sh essai natif --tailles <tailles du bloc> --secondes <durée du bloc> --libelle <variante>-<i> --id I-b<bloc>-<i>-<variante> --out <séance>/bloc_<bloc> plus commande_commune, plus --config <config de P> pour P ; copie figée du script ; --brut jamais",
+ "blocs": {
+  "1": {
+   "role": "PRINCIPAL",
+   "distance_cm": 64,
+   "consigne": "environ 64 centimètres, l'écran entier dans l'aperçu",
+   "tailles": "1280x720",
+   "secondes": 90,
+   "ordre": ["D", "P", "P", "D", "P", "D", "D", "P"],
+   "reference_hors_ligne": "prises HB-E5-1, HB-E5-2 (séance H) et GC-E5 (séance G) : caméra 0, 1280 × 720 à 30 i/s, 0,47 éq. 4K",
+   "regle_duree": "90 s depuis l'origine : CALCUL, environ 2,2 fois le temps hors ligne de P (41,2 s, HB-E5-1, binaire de la séance, saut actif, sans égaliseur) pour la tenue à la main ; environ le temps CALCULÉ de D (41,2 s ÷ 0,444, part des blocs c8:0 décodés à 0,95 : environ 93 s) ; au-delà, la séance dépasse 30 minutes"
+  },
+  "2": {
+   "role": "GARDE-FOU (si décidé avant le gel et si la règle de temps le permet)",
+   "distance_cm": 32,
+   "consigne": "environ 32 centimètres, l'écran entier dans l'aperçu",
+   "tailles": "1920x1080",
+   "secondes": 60,
+   "ordre": ["D", "P", "P", "D"],
+   "reference_hors_ligne": "prise GC-E3 (séance G), 1920 × 1080 : PASS aux deux seuils ; avec le saut, 0,70 garde 693 blocs c2:3 contre 0 à 0,95 et en perd 95 par le saut (REC-H-01 § 3)",
+   "regle_temps": "lancé seulement si la décision bloc_2 vaut « oui_si_temps » ET si au plus 22 minutes de présence effective du propriétaire sont écoulées depuis l'accueil (accueil_I) à la fin du bloc 1 ; contrôlé par bloc_I 2 (code 33), non lié aux résultats"
+  }
+ },
+ "mise_en_route": {
+  "compte": false,
+  "essai": "UN essai P du bloc 1 (64 cm, 1280 × 720), 30 s, hors compte, après l'installation",
+  "but": "vérifier, AVANT tout essai compté, que la bibliothèque installée applique ruler_purity 0,7 (trace native, ligne start, config.ruler_purity) et que la caméra 0 tient 1280 × 720 avec décodage",
+  "regle": "réglage non appliqué (valeur absente ou ≠ 0,7), rapport absent ou refusé : aucun bloc compté (code 31) ; fichier reconstruit ou non : sans importance, rien n'est compté"
+ },
+ "regles": {
+  "pause_entre_s": 15,
+  "thermique_max": 2,
+  "attente_max_s": 90,
+  "tolerance_purete": 0.001,
+  "pertes_visee_max": 0.25,
+  "effectif_minimum": 3,
+  "reduction_mediane": 0.15,
+  "aggravation_mediane": 0.15,
+  "marge_bloc2": 0.20,
+  "bloc2_presence_max_min": 22,
+  "jamais_vise": "refait UNE fois aussitôt, même variante ; un second « jamais visé » est NUL",
+  "arrets": "arrêt du bloc : 31 si un essai n'a pas la pureté attendue (défaut de préparation, rien n'est conclu) ; 30 si deux essais NUL technique de suite d'une même variante ; 23 si l'émission est absente avant un essai ; essais faits gardés"
+ },
+ "decisions_avant_gel": [
+  {
+   "cle": "bloc_2",
+   "question": "Le bloc 2 (32 cm, 1920 × 1080, 4 essais) est-il au programme ?",
+   "options": ["oui_si_temps", "non"],
+   "plan_suppose": "oui_si_temps",
+   "choix": "oui_si_temps",
+   "decide_par": "conducteur de séance le 2026-12-11 avant le gel (plan supposé gardé ; le propriétaire a donné son accord à la séance)"
+  }
+ ],
+ "grandeurs_par_essai": [
+  "variante ; valeur EFFECTIVE de ruler_purity (trace native, ligne start, config.ruler_purity) et valeur envoyée (rapport, decodage.config_native)",
+  "verdict : statut du bilan natif, SHA-256 relu = attendu",
+  "temps jusqu'au fichier depuis l'origine (visee.temps_jusqu_au_fichier_s) ; censuré à la durée du bloc s'il n'est pas reconstruit",
+  "blocs décodés et montrés par type, états par type (trace native, finish, sources[].types)",
+  "états sautés par la politique de saut (pipeline.counters.type_skipped ; le bilan natif ne donne PAS le détail par type)",
+  "blocs à CRC faux (blocks.lost_crc), non convergés, états abandonnés (avant étalonnage, avant LDPC), états perdus",
+  "attente de visée, pertes de visée, redémarrages de caméra",
+  "statut thermique et température de la batterie (rapport, début et fin), niveau et température de la batterie avant et après (dumpsys battery)",
+  "émission vivante avant et après (essais.tsv)"
+ ],
+ "classes": {
+  "reussi": "essai valide, bilan PASS et SHA-256 relu = attendu",
+  "non_reconstruit": "essai valide, fichier non reconstruit dans la durée du bloc",
+  "faux": "essai valide, bilan FAIL ou SHA-256 relu ≠ attendu (garde-fou G1)",
+  "jamais_vise": "origine jamais atteinte : refait une fois, sans mesure",
+  "nul_reglage": "valeur effective de ruler_purity absente ou ≠ attendue (NUL, pas un échec ; arrêt 31)",
+  "nul_cadrage": "pertes de visée > 25 % du temps depuis l'origine",
+  "nul_technique": "rapport absent, échec de l'essai, plan non tenu, redémarrage de caméra, émission absente avant ou après",
+  "ordre_d_examen": "rapport → visée → réglage → fichier faux → émission → technique (état, plan, redémarrage, code de mc_rx_phone.sh ≠ 0, trace native sans bilan) → cadrage → verdict ; règle unique, appliquée par seance_I.py, identique pour D et P"
+ },
+ "question_principale": "Bloc 1 (64 cm, 1280 × 720) : en temps réel sur le téléphone, la variante P (ruler_purity 0,70) reconstruit-elle le fichier plus souvent et plus vite que la variante D (défaut 0,95) ?",
+ "garde_fous": {
+  "G1": "aucun fichier faux, dans aucun essai valide des deux variantes",
+  "G2": "aucun bloc à CRC faux (blocks.lost_crc = 0) dans les essais valides de P",
+  "G3": "bloc 2, s'il est fait : réussite de P ≥ réussite de D et temps médian de P ≤ 1,20 × celui de D (censure à 60 s)"
+ },
+ "regle_decision": {
+  "temps": "temps médian par variante sur les essais VALIDES, un non reconstruit compté à la durée du bloc (censure)",
+  "taux": "réussite = reconstruits ÷ valides, par variante",
+  "NON_CONCLUANT": "moins de 3 essais valides pour D ou pour P au bloc 1",
+  "DÉFAVORABLE": "G1, G2 ou G3 non tenu ; ou réussite de P < réussite de D ; ou réussites égales et temps médian de P > 1,15 × celui de D",
+  "FAVORABLE": "garde-fous tenus ET (réussite de P > réussite de D, ou réussites égales non nulles et temps médian de P ≤ 0,85 × celui de D)",
+  "NEUTRE": "tous les autres cas",
+  "portee": "FAVORABLE valide 0,70 EN TEMPS RÉEL pour ce téléphone, ce signal, ces distances ; la bascule du défaut reste une décision du propriétaire et la validation complète exige aussi les charges fausses à 0,70 (REC-H-01 § 5)"
+ },
+ "predictions": [
+  {"id": "PI-1", "etiquette": "HYPOTHÈSE", "enonce": "bloc 1 : P reconstruit dans au moins 3 essais valides sur 4", "fondement": "MESURE hors ligne : 0,70 PASS sur les 5 prises lointaines (GC-E5, HB-E5-1, HB-E5-2, HB-E5p-1, HB-E5p-2), saut actif ou non, égaliseur ou non"},
+  {"id": "PI-2", "etiquette": "HYPOTHÈSE", "enonce": "bloc 1 : D reconstruit dans au plus 1 essai valide sur 4 ; s'il reconstruit, en plus de 70 s", "fondement": "MESURE : 0,95 INCOMPLETE sur 58 s de capture pour GC-E5, HB-E5-1, HB-E5-2 ; CALCUL : environ 93 s attendues"},
+  {"id": "PI-3", "etiquette": "HYPOTHÈSE", "enonce": "bloc 1 : temps médian de P entre 30 et 60 s depuis l'origine", "fondement": "MESURE : 41,2 s hors ligne (HB-E5-1, sans égaliseur, saut actif)"},
+  {"id": "PI-4", "etiquette": "HYPOTHÈSE", "enonce": "aucun fichier faux et aucun bloc à CRC faux, dans les deux variantes et les deux blocs", "fondement": "MESURE : 0 CRC faux sur 13 prises aux deux seuils (REC-H-01 § 2)"},
+  {"id": "PI-5", "etiquette": "HYPOTHÈSE", "enonce": "bloc 1 : type_skipped > 0 dans chaque essai valide, du même ordre pour D et P ; blocs décodés de c2:2, c2:3 et c4:3 = 0 ; seuls des blocs c8:0", "fondement": "MESURE hors ligne, saut actif : 613 à 700 états sautés par prise lointaine, aux deux seuils, aucun bloc hors c8:0 (hors ligne : états ; temps réel : une fois par image, unités différentes, seuls le signe et l'ordre D/P se comparent)"},
+  {"id": "PI-6", "etiquette": "HYPOTHÈSE", "enonce": "bloc 2 : D et P reconstruisent dans chaque essai valide ; G3 tenu", "fondement": "MESURE hors ligne : GC-E3 PASS aux deux seuils, saut actif ou non"},
+  {"id": "PI-7", "etiquette": "HYPOTHÈSE", "enonce": "bloc 2 (interaction pureté × saut) : P décode des blocs c2:3 dans au moins 3 essais valides sur 4, D dans au plus 1", "fondement": "MESURE hors ligne, saut actif, avec égaliseur : GC-E3 c2:3 693 blocs à 0,70 contre 0 à 0,95 ; sans égaliseur NOT RUN"}
+ ],
+ "ne_pourra_pas_etre_conclu": [
+  "pas de statistique fine : 4 essais par variante au bloc 1, 2 au bloc 2 ; une différence de taux de 1 essai n'est pas un effet établi",
+  "rien sur d'autres distances, écrans, téléphones, fichiers ou programmes",
+  "aucune mesure des charges fausses à 0,70 (seul le SHA-256 du fichier final est vu) : la validation complète de 0,70 l'exige encore",
+  "l'effet du saut n'est pas isolé : aucun réglage de session ne le coupe en temps réel ; seuls type_skipped et les blocs par type sont publiés",
+  "l'égaliseur reste coupé (défaut du produit) : rien sur 0,70 avec égaliseur en temps réel",
+  "la visée applique aussi la variante (même fusion de vq_config) : une différence d'attente de visée entre D et P est publiée, pas interprétée",
+  "rien sur la chauffe à long terme : essais courts, attente thermique avant chacun"
+ ],
+ "interdits": [
+  "aucun changement du décodeur, du défaut, du signal émis, de l'application",
+  "compter quoi que ce soit avant le gel publié ; relancer ou toucher l'émetteur entre deux essais comptés",
+  "décoder hors ligne pendant une émission ; --brut ; copier dans le dépôt un brut, un rapport non masqué, session.env",
+  "dire un résultat au propriétaire pendant la séance",
+  "tout commit sous lab/tools/seanceI, lab/tools/seanceH, lab/tools/seanceG, tools/mc_rx_phone.sh ou docs/reports/data/i_seance entre le gel et la fin de la séance"
+ ],
+ "pieces": {
+  "outils": "lab/tools/seanceI/ (conduite_I.sh, preparer_seance_I.sh, seance_I.py, faux_adb_I.sh, test_seance_I.sh) ; réutilise lab/tools/seanceH/conduite_H.sh et lab/tools/seanceG/ (dire, émission, masque)",
+  "mode_emploi": "docs/reports/I_seance_mode_emploi.md",
+  "references": "docs/reports/REC_H_01_reglage_purete.md ; docs/reports/H_seance.md ; docs/reports/data/rec_h_01_20261211/"
+ }
+}
