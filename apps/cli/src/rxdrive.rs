@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
+use vorqalux_rx::runtime::funnel::PacketWindow;
 use vq_phy::Lane;
 use vq_rx::{
     FragmentOutcome, Funnel, IngestOutcome, Limits, ManifestInfo, ManifestOutcome, ManifestReject,
@@ -12,7 +13,6 @@ use vq_rx::{
 use vq_wire::{PacketType, PacketV1};
 
 use crate::common::{hex, lane_name, sha256_file, CliError};
-use crate::packets::PacketWindow;
 
 /// Statistiques réelles d'une voie, telles que le récepteur les a classées.
 #[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]

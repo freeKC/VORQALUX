@@ -16,7 +16,8 @@ cohérence) sans rien compiler, puis évalue :
 
 Les bibliothèques vorqalux-tx et vorqalux-rx de l'architecture cible existent sous forme de
 façades de réexport (`crates/vorqalux-rx` depuis MIG-1a, `crates/vorqalux-tx` depuis MIG-1b) ;
-leurs runtimes vivent encore dans `vq-ffi` et `apps/desktop`. L'outil évalue DEP-1 et DEP-2 sur
+le runtime de réception est dans `crates/vorqalux-rx` depuis MIG-7a, celui d'émission vit encore
+dans `apps/desktop`. L'outil évalue DEP-1 et DEP-2 sur
 ces façades, reconnues par leur nom hors de `apps/`, et sur des racines de substitution (table
 RACINES, justifiée). Une racine de substitution conditionnelle (paquet de `apps/desktop`) n'est
 gardée que tant que le fait observable qui la justifie tient (paquet encore nommé `vorqalux-tx`,
@@ -124,15 +125,13 @@ INTERDITS_DOSSIERS = {"DEP-1": set(), "DEP-2": {"apps/desktop"}}
 # Liens présents sous une racine de réception et admis par DEP-2 (signalés pour mémoire).
 # Clé : (dossier de la racine, nom de la cible) ; repli par nom de cible pour une autre racine.
 # Les fichiers et lignes cités ont été relus dans le code à la révision du rapport.
+# Depuis MIG-7b, vq-rx (racine crates/rx) n'atteint plus ni vq-fast ni vq-phy par ses dépendances
+# normales : il lit les états décodés par le trait DecodedStateView de vq-ff1 (crate de format),
+# que vq-fast implémente ; vq-fast n'est plus qu'une dépendance de développement de vq-rx (DEP-5).
 FORMAT_ADMIS = ("vq-fast réexporte le format et le rendu FF1 de vq-ff1 (crate de format admise, "
                 "sortie à MIG-4) ; vq-phy réexporte le format et le modulateur P0 de vq-p0 (crate "
                 "de format admise, sortie à MIG-5)")
 ADMIS_DEP2 = {
-    ("crates/rx", "vq-fast"): "admis par DEP-2 : sortie du décodeur FF1 StateDecoded importée par "
-        "crates/rx/src/ff1.rs l. 21 (définie dans crates/fast/src/ff1/decode.rs l. 128) ; le lien "
-        "vq-rx → vq-fast reste jusqu'à MIG-7 (sortie de Ff1Ingest vers vorqalux-rx)",
-    ("crates/rx", "vq-phy"): "admis par DEP-2 : atteint seulement par vq-fast (vq-fast → vq-phy) ; "
-        "aucun import vq_phy dans crates/rx/src",
     ("crates/ffi", "vq-fast"): "admis par DEP-2 : runtime de réception FF1 (dans vorqalux-rx "
         "depuis MIG-7a), Ff1Realtime importé par crates/vorqalux-rx/src/runtime/fast/mod.rs l. 74, "
         "StateDecoded par crates/vorqalux-rx/src/runtime/fast/ingest.rs l. 30",

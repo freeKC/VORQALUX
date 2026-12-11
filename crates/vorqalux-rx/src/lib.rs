@@ -166,9 +166,16 @@ pub mod ff1 {
     //! Dimensionnement : les récepteurs existants (CLI `fast-decode`, `fast-realtime`, runtime
     //! de réception) ouvrent le récepteur logique avec `ff1_limits(128)`. 128 est la fenêtre W
     //! maximale de l'émetteur (`MAX_FAST_WINDOW` de `vq-sched`), que la façade ne réexporte pas
-    //! (règle DEP-2) ; le runtime en garde une copie vérifiée par un test de `vq-ffi`
-    //! (`runtime::fast::config::FAST_WINDOW`, hors liste blanche). Une constante de réception
-    //! de la liste blanche reste à décider.
+    //! (règle DEP-2). La constante de réception [`MAX_RX_WINDOW`] la donne : à passer à
+    //! [`ff1_limits`] pour accepter toute fenêtre que l'émetteur peut choisir. Elle est définie
+    //! par la valeur du runtime (`runtime::fast::config::FAST_WINDOW`, une seule valeur) et son
+    //! égalité avec la constante de l'émetteur est vérifiée par un test de cette crate.
+
+    /// Fenêtre W maximale (en chunks) du carrousel FF1 pour laquelle le récepteur est
+    /// dimensionné : `ff1_limits(MAX_RX_WINDOW)` donne les limites du récepteur logique qui
+    /// acceptent toute fenêtre de l'émetteur (égale à `MAX_FAST_WINDOW` de l'émetteur, vérifié
+    /// par test). Valeur du runtime de réception, sans dépendance à l'ordonnancement d'émission.
+    pub const MAX_RX_WINDOW: u32 = crate::runtime::fast::config::FAST_WINDOW;
 
     pub use vq_fast::ff1::{
         BannerError, DecodedBlock, Ff1CodeSet, Ff1Format, Ff1Header, Ff1Receiver,

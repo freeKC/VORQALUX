@@ -72,7 +72,7 @@ use std::collections::{HashMap, VecDeque};
 use std::hash::{Hash, Hasher};
 
 use serde::{Deserialize, Serialize};
-use vq_fast::ff1::StateDecoded;
+use vq_ff1::DecodedStateView;
 
 use crate::ff1::{BlockOutcome, BlockRefusal, Ff1Ingest, IngestObserver, StateIngest, SymbolSeen};
 use crate::{IngestOutcome, Receiver, SymbolOutcome};
@@ -899,9 +899,14 @@ impl MultiCollector {
         }
     }
 
-    /// Ingère un état décodé par la source `id` (enregistrée à son premier état si besoin).
-    /// Mêmes décisions et mêmes compteurs de [`Ff1Ingest`] qu'avec une source unique.
-    pub fn ingest_state(&mut self, id: SourceId, st: &StateDecoded) -> FusionIngest {
+    /// Ingère un état décodé par la source `id` (enregistrée à son premier état si besoin), par
+    /// exemple un `vq_fast::ff1::StateDecoded`. Mêmes décisions et mêmes compteurs de
+    /// [`Ff1Ingest`] qu'avec une source unique.
+    pub fn ingest_state<S: DecodedStateView + ?Sized>(
+        &mut self,
+        id: SourceId,
+        st: &S,
+    ) -> FusionIngest {
         let Some(slot) = self.slot_of(id) else {
             self.states_overflow += 1;
             return FusionIngest {
@@ -914,12 +919,12 @@ impl MultiCollector {
         {
             let s = &mut self.tables.slots[slot];
             s.states += 1;
-            s.states_mire += u64::from(st.session.mire());
+            s.states_mire += u64::from(st.session().mire());
         }
         let active_tag = self.ingest.receiver().active_tag();
         let key = StateKey {
-            tag: st.session.tag,
-            counter: st.report.counter,
+            tag: st.session().tag,
+            counter: st.counter(),
         };
         let prior = match self.states.get_mut(&key) {
             Some(mask) if *mask & bit != 0 => {

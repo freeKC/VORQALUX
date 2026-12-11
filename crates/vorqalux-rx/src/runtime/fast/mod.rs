@@ -79,6 +79,7 @@ use vq_rx::Receiver;
 pub use config::{FastConfig, PipelineShape, SourceSpec, MAX_FAST_SOURCES};
 pub use ingest::{sha256_file, state_line};
 pub use snapshot::{DeviceState, FastFinal, FastSnapshot};
+pub use stats::FusionTiming;
 
 use self::ingest::{FastTrace, IngestCore};
 use self::pinning::ThreadPin;
@@ -1220,6 +1221,18 @@ impl FastSession {
         let core = guard.as_ref().ok_or(FfiError::Closed)?;
         catch_unwind(AssertUnwindSafe(|| core.snapshot(s.now_ms(), s, true)))
             .map_err(|p| FfiError::Internal(format!("instantané : {}", panic_message(p.as_ref()))))
+    }
+
+    /// Chronométrage du collecteur multi-sources depuis la création (EXPÉRIMENTAL, INSTABLE ;
+    /// voir [`FusionTiming`]) : appels de `MultiCollector::ingest_state`, durée cumulée et plus
+    /// long appel. Accesseur Rust seulement, absent de l'ABI JNI, de l'instantané JSON, de la
+    /// trace et du résultat de la finalisation ; lisible jusqu'à la destruction (après
+    /// [`Self::close`] : `Closed`). Prend le verrou court de l'instantané, jamais celui de la
+    /// caméra.
+    pub fn fusion_timing(&self) -> Result<FusionTiming, FfiError> {
+        let guard = lock(&self.shared.core);
+        let core = guard.as_ref().ok_or(FfiError::Closed)?;
+        Ok(core.fusion_timing())
     }
 
     /// Instantané JSON (contrat de `nativeFastSnapshotJson`).

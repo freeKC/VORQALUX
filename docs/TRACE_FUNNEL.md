@@ -277,11 +277,13 @@ session et une seule ligne finale.
 
 #### 6.1.2 Ligne `packets` (extension : identité des paquets reçus)
 
-Récepteur Android (`crates/ffi/src/session/funnel.rs`, `PacketWindow`, configuration
+Récepteur Android (`crates/vorqalux-rx/src/runtime/funnel.rs` depuis MIG-7a, auparavant
+`crates/ffi/src/session/funnel.rs`, `PacketWindow`, configuration
 `trace_packets`, active par défaut pendant une trace) : une ligne par seconde, écrite juste
 après la ligne `tiles` de la même seconde, plus une à l'arrêt de la trace pour la fenêtre
 entamée. `vorqalux sim --trace … --progress N` écrit la même ligne à chaque relevé et à la fin
-(`apps/cli/src/packets.rs`, même sémantique). Identification et instant repris de la ligne
+(même `PacketWindow` depuis MIG-7c ; auparavant une copie, `apps/cli/src/packets.rs`, même
+sémantique). Identification et instant repris de la ligne
 `progress` ; compteurs de progression et `funnel` à `null`. Champ `packets` :
 
 | Champ | Définition |

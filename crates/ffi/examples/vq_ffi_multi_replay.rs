@@ -17,6 +17,10 @@
 //!                     [--order sequential|interleaved] [--inflight N] [--out FICHIER.json]
 //! ```
 //!
+//! Le bilan donne aussi le chronométrage du collecteur (`FastSession::fusion_timing`,
+//! EXPÉRIMENTAL) : appels de `MultiCollector::ingest_state`, durée cumulée, plus long appel ; il
+//! n'entre pas dans le JSON de `--out` (résultat de la finalisation, format inchangé).
+//!
 //! `DÉBUT:FIN` : tranche d'images `[DÉBUT, FIN)` du jeu (rang des lignes de `frames.jsonl`).
 //! `--config` : JSON de `nativeFastCreate` (défaut : `{"accept":"first","degrade":false,
 //! "input_queue":64,"standby_after_frames":0}` : veille coupée ; elle se décide sur des images
@@ -334,6 +338,18 @@ fn run(a: &Args) -> Result<String, String> {
         f.contradictions,
         f.overlap_symbols,
         f.overlap_states
+    );
+    // Chronométrage du collecteur (EXPÉRIMENTAL, ACC-02) : accesseur Rust, absent du JSON.
+    let ft = session.fusion_timing().map_err(|e| e.to_string())?;
+    println!(
+        "chronométrage du collecteur (ingest_state) : {} appels, {} ns cumulés ({:.3} ms), \
+         maximum {} ns, moyenne {}",
+        ft.calls,
+        ft.total_ns,
+        ft.total_ns as f64 / 1e6,
+        ft.max_ns,
+        ft.mean_ns()
+            .map_or_else(|| "-".into(), |m| format!("{:.0} ns", m))
     );
     if let Some(out) = &a.out {
         let j = serde_json::to_string_pretty(&fin).map_err(|e| e.to_string())?;

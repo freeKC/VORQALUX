@@ -38,7 +38,6 @@ pub mod framedir;
 pub mod inspect;
 pub mod logical;
 pub mod optical;
-pub mod packets;
 pub mod rxdrive;
 pub mod screen;
 pub mod sim;

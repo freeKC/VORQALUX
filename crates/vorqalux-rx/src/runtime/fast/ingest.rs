@@ -39,7 +39,7 @@ use super::snapshot::{
     SourceView, StageLatencies, StallInfo, StandbyInfo, StatesInfo, StorageInfo, ThroughputInfo,
     TimeInfo, TraceInfo, TypeCount,
 };
-use super::stats::{LatencyHist, RateSample, RateWindow, WINDOW_MS};
+use super::stats::{FusionTiming, LatencyHist, RateSample, RateWindow, WINDOW_MS};
 use super::{Shared, SourceSlot, SubmitSide};
 use crate::runtime::error::FfiError;
 use crate::runtime::trace::{thermal_name, GIT_COMMIT};
@@ -344,6 +344,8 @@ struct TraceLine<'a> {
 pub(crate) struct IngestCore {
     /// Collecteur commun (une ou plusieurs sources) et son consommateur `Ff1Ingest`.
     pub fusion: MultiCollector,
+    /// Chronométrage des appels du collecteur (EXPÉRIMENTAL, hors instantané et hors trace).
+    fusion_timing: FusionTiming,
     /// Compteurs par source (indice local).
     per_source: Vec<SourceCounters>,
     /// Secondes visées (toutes sources) et dernière seconde comptée.
@@ -431,6 +433,7 @@ impl IngestCore {
     pub fn new(fusion: MultiCollector, cfg: &FastConfig) -> Result<IngestCore, FfiError> {
         Ok(IngestCore {
             fusion,
+            fusion_timing: FusionTiming::default(),
             per_source: Vec::new(),
             aimed_s: 0,
             last_aimed_s: None,
@@ -681,7 +684,10 @@ impl IngestCore {
         let t = Instant::now();
         let rx = self.fusion.receiver_mut();
         rx.set_time(now_ms);
+        // Chronométrage du collecteur (ACC-02) : deux lectures d'horloge, rien d'autre.
+        let t_fusion = Instant::now();
         let f = self.fusion.ingest_state(SourceId(source), st);
+        self.fusion_timing.record(t_fusion.elapsed());
         if f.contradictions > 0 {
             // Signalée au 1ᵉʳ, 2ᵉ, 4ᵉ, 8ᵉ… cas (nombre d'événements borné, compte exact dans
             // `fusion.contradictions`).
@@ -1097,6 +1103,11 @@ impl IngestCore {
 
     pub fn final_file(&self) -> Option<FinalFileInfo> {
         self.final_file.clone()
+    }
+
+    /// Chronométrage du collecteur depuis la création.
+    pub fn fusion_timing(&self) -> FusionTiming {
+        self.fusion_timing
     }
 
     // ------------------------------------------------------------------ appareil, trace

@@ -31,6 +31,7 @@ pub mod realtime;
 pub mod receiver;
 pub mod track;
 pub mod types;
+mod view;
 
 // Modules et éléments de format : définis dans vq-ff1 depuis MIG-4, réexportés ici sous leurs
 // anciens chemins (mêmes éléments).

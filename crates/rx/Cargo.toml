@@ -15,9 +15,10 @@ description = "Récepteur persistant VORQALUX : assemblage, magasin de symboles 
 vq-wire = { path = "../wire" }
 vq-content = { path = "../content" }
 vq-fountain = { path = "../fountain" }
-# Profil rapide FF1 (ADR 0012, lot L4, module `ff1`) : en-tête et lecture des charges de blocs,
-# états décodés (crate interne sans E/S ; elle ne dépend pas de vq-rx).
-vq-fast = { path = "../fast" }
+# Profil rapide FF1 (ADR 0012, lot L4, module `ff1`) : en-tête, lecture des charges de blocs et
+# vue d'un état décodé (trait `DecodedStateView`, MIG-7b) ; crate de format sans E/S, elle ne
+# dépend pas de vq-rx. Depuis MIG-7b, vq-rx ne dépend plus du décodeur (vq-fast).
+vq-ff1 = { path = "../vq-ff1" }
 sha2 = "=0.11.0"
 thiserror = "=2.0.21"
 serde = { version = "=1.0.229", features = ["derive"] }
@@ -27,6 +28,9 @@ serde_json = "=1.0.154"
 tempfile = "=3.27.0"
 # Tests du transport FF1 (lot L4) : émetteur réel (FastCarousel, producteur d'états).
 vq-sched = { path = "../sched" }
+# Tests du transport FF1 et des sources multiples : états décodés réels (StateDecoded) et types
+# de format par leurs chemins de vq-fast (DEP-5 : dépendance de développement seulement).
+vq-fast = { path = "../fast" }
 
 [lints]
 workspace = true

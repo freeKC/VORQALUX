@@ -282,9 +282,65 @@ impl RateWindow {
     }
 }
 
+/// Chronométrage du collecteur multi-sources (EXPÉRIMENTAL, INSTABLE ; backlog ACC-02) : durée
+/// des appels de `MultiCollector::ingest_state` dans le fil d'ingestion (la fusion proprement
+/// dite, puis `Ff1Ingest` et le récepteur `vq-rx` qu'elle appelle), lue par
+/// [`FastSession::fusion_timing`](super::FastSession::fusion_timing).
+///
+/// Toujours actif : deux lectures de l'horloge monotone par état remis au collecteur, aucune
+/// allocation, aucun verrou de plus. Accessible en Rust SEULEMENT : ni l'instantané JSON, ni la
+/// trace JSONL, ni le résultat de la finalisation ne le portent (formats figés).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FusionTiming {
+    /// Appels chronométrés (un par état remis au collecteur).
+    pub calls: u64,
+    /// Durée cumulée des appels (ns, saturée à `u64::MAX`).
+    pub total_ns: u64,
+    /// Durée du plus long appel (ns).
+    pub max_ns: u64,
+}
+
+impl FusionTiming {
+    /// Compte un appel de durée `d`.
+    pub fn record(&mut self, d: std::time::Duration) {
+        let ns = u64::try_from(d.as_nanos()).unwrap_or(u64::MAX);
+        self.calls += 1;
+        self.total_ns = self.total_ns.saturating_add(ns);
+        self.max_ns = self.max_ns.max(ns);
+    }
+
+    /// Durée moyenne d'un appel (ns), `None` sans appel.
+    pub fn mean_ns(&self) -> Option<f64> {
+        (self.calls > 0).then(|| self.total_ns as f64 / self.calls as f64)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fusion_timing_counts_calls_and_keeps_total_above_max() {
+        use std::time::Duration;
+        let mut t = FusionTiming::default();
+        assert_eq!(t.mean_ns(), None);
+        for ns in [300u64, 1_200, 50] {
+            t.record(Duration::from_nanos(ns));
+        }
+        assert_eq!(
+            t,
+            FusionTiming {
+                calls: 3,
+                total_ns: 1_550,
+                max_ns: 1_200
+            }
+        );
+        assert!(t.total_ns >= t.max_ns);
+        assert_eq!(t.mean_ns(), Some(1_550.0 / 3.0));
+        // Saturation : le cumul ne déborde pas.
+        t.record(Duration::from_secs(u64::MAX));
+        assert_eq!((t.calls, t.total_ns, t.max_ns), (4, u64::MAX, u64::MAX));
+    }
 
     #[test]
     fn histogram_quantiles_are_within_two_percent_and_memory_is_fixed() {

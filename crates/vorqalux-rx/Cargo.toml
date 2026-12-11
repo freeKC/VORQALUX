@@ -51,7 +51,10 @@ vq-sched = { path = "../sched" }
 tempfile = "=3.27.0"
 # MIG-7a : un test interne du runtime (`runtime::fast`, délai d'ingestion) fabrique sa capture
 # avec la caméra synthétique de la CLI (`fast-synth`), comme lorsqu'il vivait dans vq-ffi ; crate
-# interne du workspace, qui ne dépend pas de vorqalux-rx (aucun cycle).
+# interne du workspace. Depuis MIG-7c, la CLI dépend de vorqalux-rx (fenêtre de paquets du
+# runtime) : ce cycle ne passe que par cette dépendance de développement, ce que cargo admet ; le
+# test se lie alors à une seconde copie de la bibliothèque, sans échanger avec la CLI aucun type
+# de vorqalux-rx (seulement des types de vq-fast).
 vorqalux = { path = "../../apps/cli" }
 
 [lints]

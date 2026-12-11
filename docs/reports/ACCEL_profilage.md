@@ -87,7 +87,13 @@ Dispersion des parts entre passes ≤ 0,7 point (`stages_parts.csv`). Front opti
   7 060 à 20 états/s : 13 % d'un fil (CALCUL).
 - Multi-sources (`vq_ffi_multi_replay`, REJEU sans cadence, GC-E4 et GC-E5, 720p, 600 images) :
   8,4 à 10,3 s par source seule, 12,2 à 12,5 s ensemble, aucun état commun (prises successives).
-  **Collecteur et fusion : aucun instrument ne les chronomètre, NOT RUN.**
+  Collecteur (`FastSession::fusion_timing`, appel `MultiCollector::ingest_state`, ingestion
+  `vq-rx` comprise : majorant du coût propre de la fusion), 2026-12-11, mêmes jeux 720p,
+  3 passes, session déverrouillée mais charge de fond de 15 à 36 % (MESURE) : 29 à 51 µs par
+  état en moyenne, maximum 0,7 à 7,3 ms ; cumul 13 à 15 ms à 1 source (297 états), 21 à 23 ms
+  à 2 (521), 23 à 36 ms à 3 (808 ; 3ᵉ source : GC-E4 images 600 à 1 200). 0,1 à 0,2 % du
+  rejeu, 0,3 % d'un cœur au plus à 3 × 20 états/s (CALCUL) : **la fusion n'est pas un
+  goulot.** Journaux : `data/accel_20261211/collecteur.txt`. Sur le téléphone : NOT RUN.
 - Téléphone, multicapteur : 2,4 cœurs à un capteur, 4,0 à deux, 5,0 à 5,6 à trois en 1080p, temps
   réel jamais tenu (repris, `MC_premieres_mesures.md`, 2026-12-09) ; capture seule le 2026-12-10
   (MESURE, hors dépôt) : 4K + ultra grand-angle 1080p à 29,97 i/s chacun pendant 30 min, 0 image
@@ -126,7 +132,8 @@ froid (thermique 0, branché en USB), 2 répétitions, une passe par classe (MES
 - **Ce que cette mesure ne couvre pas** : à froid seulement (bridé, le front double : 67 ms p50,
   4 fronts, marge 1,25 à 1,5, repris de `FF1_L8_banc_S24.md`) ; FF1 code 3 en 4K seulement (ni
   FF1-H, ni 1080p, ni 360p) ; un seul flux, pas de multicapteur ; caméra arrêtée. NOT RUN :
-  profils FF1-H et bridé sur l'appareil, chronométrage de la fusion.
+  profils FF1-H et bridé sur l'appareil, chronométrage de la fusion sur l'appareil (fait sur PC
+  le 2026-12-11, § 4).
 
 ## 7. Conclusion : candidats classés (CALCUL sur les parts mesurées)
 

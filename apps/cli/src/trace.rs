@@ -11,11 +11,11 @@ use std::path::Path;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
+use vorqalux_rx::runtime::funnel::PacketsView;
 use vq_rx::Funnel;
 
 use crate::common::{CliError, IoCtx};
 use crate::optical::TileCounts;
-use crate::packets::PacketsView;
 
 /// Révision du code, si l'environnement de compilation la fournit (le dépôt n'est pas
 /// forcément un dépôt git : `null` sinon).
@@ -66,8 +66,9 @@ pub struct TraceRecord {
     /// récepteur Android ; `null` ailleurs.
     pub tiles: Option<Vec<TileCounts>>,
     /// Événement `packets` (`sim`) : paquets de données distincts, vus pour la première fois
-    /// et recaptures, par voie et par fenêtre, même forme que la trace du récepteur Android ;
-    /// `null` ailleurs.
+    /// et recaptures, par voie et par fenêtre, même forme que la trace du récepteur Android
+    /// (même fenêtre, `vorqalux_rx::runtime::funnel::PacketWindow`) ; bornes de la fenêtre sur
+    /// l'horloge de la trace qui l'écrit (`sim_time_ns` pour `sim`) ; `null` ailleurs.
     pub packets: Option<PacketsView>,
 }
 

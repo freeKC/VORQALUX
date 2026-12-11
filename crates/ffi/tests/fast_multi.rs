@@ -31,7 +31,7 @@ use std::time::Duration;
 
 use fast_common::*;
 use vorqalux_cli::capture::FrameRecord;
-use vq_ffi::session::fast::{FastFrame, FastSession, FastSnapshot, FastSubmit};
+use vq_ffi::session::fast::{FastFrame, FastSession, FastSnapshot, FastSubmit, FusionTiming};
 use vq_rx::multi::ObservationMeta;
 
 /// Réglages des tests : file large, dégradation coupée ; veille coupée (rejeu sans cadence : la
@@ -258,7 +258,8 @@ fn one_source_by_submit_and_by_submit_source_decode_the_same() {
 /// (M2) Deux capteurs de résolutions différentes (1408 × 880 et 1696 × 1060) filment la même
 /// émission sur deux tranches de temps qui se recouvrent de 10 % : chacun seul ne reconstruit
 /// pas, l'union reconstruit (SHA-256 identique) ; états communs et doublons d'une autre source
-/// dans le recouvrement, contribution marginale de chacun.
+/// dans le recouvrement, contribution marginale de chacun. Chronométrage du collecteur
+/// (`FastSession::fusion_timing`, ACC-02) : autant d'appels que d'états ingérés.
 #[test]
 fn two_sources_of_different_resolutions_rebuild_together_only() {
     let _g = heavy();
@@ -271,6 +272,7 @@ fn two_sources_of_different_resolutions_rebuild_together_only() {
     assert_eq!(alone(&dir.path().join("sa"), &ca, 0, a_end), "INCOMPLETE");
     assert_eq!(alone(&dir.path().join("sb"), &cb, b_start, n), "INCOMPLETE");
     let s = FastSession::create(&dir.path().join("u"), CONFIG).unwrap();
+    assert_eq!(s.fusion_timing().unwrap(), FusionTiming::default());
     s.declare_source(
         1,
         r#"{"input_queue": 4096, "info": {"label": "seconde", "width": 1696, "height": 1060,
@@ -319,6 +321,22 @@ fn two_sources_of_different_resolutions_rebuild_together_only() {
         v.fusion.overlap_symbols
     );
     assert!(v.fusion.overlap_symbols[0][1] > 0);
+    // Chronométrage du collecteur (ACC-02) : un appel par état remis au collecteur (deux
+    // sources), cumul au moins égal au plus long appel ; accesseur lisible après la finalisation.
+    let ft = s.fusion_timing().unwrap();
+    assert_eq!(ft.calls, v.states.decoded, "{ft:?}");
+    assert_eq!(ft.calls, v.ingest.states, "{ft:?}");
+    assert_eq!(
+        ft.calls,
+        v.fusion.sources.iter().map(|x| x.states).sum::<u64>(),
+        "{ft:?}"
+    );
+    assert!(
+        ft.calls > 0 && ft.total_ns > 0 && ft.total_ns >= ft.max_ns,
+        "{ft:?}"
+    );
+    s.close();
+    assert!(s.fusion_timing().is_err(), "illisible après la destruction");
     println!(
         "M2 : {} états distincts, {} communs ; source 0 : {} nouveaux / {} ; source 1 : {} \
          nouveaux / {}",

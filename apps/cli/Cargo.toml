@@ -31,6 +31,12 @@ vq-sim = { path = "../../crates/sim" }
 vq-rx = { path = "../../crates/rx" }
 # Profil rapide FF1 (ADR 0012, lot L4 : `fast-logical`) : format et charges de blocs.
 vq-fast = { path = "../../crates/fast" }
+# Runtime de réception (MIG-7c, première partie) : fenêtre de la ligne de trace `packets` de `sim`
+# (`vorqalux_rx::runtime::funnel::PacketWindow`), la même que celle du récepteur Android, au lieu
+# de la copie qu'en gardait la CLI (`src/packets.rs`, supprimé). vorqalux-rx dépend de la CLI en
+# dépendance de développement seulement (un test interne de son runtime) : cycle admis par cargo
+# et par DEP-5.
+vorqalux-rx = { path = "../../crates/vorqalux-rx" }
 # Fonctions par défaut désactivées : pas de couleur ni de détection de terminal (moins de
 # dépendances transitives) ; « derive » pour décrire les sous-commandes par des structures.
 clap = { version = "=4.5.42", default-features = false, features = ["std", "help", "usage", "error-context", "derive"] }

@@ -60,7 +60,8 @@ use crate::runtime::error::FfiError;
 use crate::runtime::util::parse_hex32;
 
 /// Fenêtre W maximale du carrousel rapide (`vq_sched::MAX_FAST_WINDOW`, égalité vérifiée par
-/// un test) : limites de `vq-rx` du profil rapide, comme `vorqalux fast-decode`.
+/// un test) : limites de `vq-rx` du profil rapide, comme `vorqalux fast-decode`. Exposée dans la
+/// liste blanche sous [`crate::ff1::MAX_RX_WINDOW`] (même valeur, définie à partir de celle-ci).
 pub const FAST_WINDOW: u32 = 128;
 
 /// Plafond de la file d'entrée (images 4K : 8 Mio chacune).

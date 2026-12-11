@@ -10,6 +10,7 @@
 //! | [`banner`] | bandeau de 20 octets (version 0xF1) + CRC32C + RS(32, 24), ancré à `x = 10M` ; clé de session |
 //! | [`program`] | programme de types d'une session mêlée (révision FF1-H) : grammaire `--program`, validation, disposition, table `T` |
 //! | [`packet`] | charge utile d'un bloc : en-tête de 8 octets + `m` symboles de 256 octets |
+//! | [`decoded`] | vue d'un état décodé lue par l'ingestion du transport ([`DecodedStateView`], MIG-7b) |
 //! | [`render`] | image luma d'un état (tampon réutilisable) |
 //! | [`layout`] | géométrie de la trame lab-frame v2 (rectangles, grille des cellules, format d'une condition) |
 //! | [`header`] | bandeau d'en-tête lab-frame v2 (CRC32C, RS(32, 24)), codage repris par le bandeau FF1 |
@@ -27,6 +28,7 @@
 #![forbid(unsafe_code)]
 
 pub mod banner;
+pub mod decoded;
 pub mod geometry;
 pub mod header;
 pub mod interleave;
@@ -39,6 +41,7 @@ pub mod render;
 use vq_softfec::prng::mix64;
 
 pub use banner::{BannerError, Ff1Header, SessionKey};
+pub use decoded::DecodedStateView;
 pub use geometry::{
     Ff1CodeSet, Ff1Format, Ff1Geometry, Ff1GeometryCache, Ff1Permutation, FormatError,
 };

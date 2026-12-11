@@ -18,6 +18,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use serde::Serialize;
+use vorqalux_rx::runtime::funnel::PacketWindow;
 use vq_phy::demod::{DemodConfig, Demodulator};
 use vq_phy::frame::{FrameMeta, FrameTimestamp, SourceKind, TimestampOrigin};
 use vq_phy::{FrameState, Lane};
@@ -29,7 +30,6 @@ use crate::common::{hex, lane_name, lanes_label, open_tx, CliError, IoCtx};
 use crate::emission::{self, Emission, EmissionTracker};
 use crate::inspect::holds_for_refresh;
 use crate::optical::{ingest_report, OpticalStats};
-use crate::packets::PacketWindow;
 use crate::rxdrive::{FinalCheck, LaneStats, RxCounters, RxDriver};
 use crate::screen::ScreenRenderer;
 use crate::trace::Trace;

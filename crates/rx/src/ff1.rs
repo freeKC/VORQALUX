@@ -1,10 +1,11 @@
-//! Ingestion du profil rapide FF1 (ADR 0012 D4 et D5, lot L4) : états décodés
-//! (`vq_fast::ff1::StateDecoded`) ou charges de blocs FF1 → [`Receiver`] par
+//! Ingestion du profil rapide FF1 (ADR 0012 D4 et D5, lot L4) : états décodés (lus par le trait
+//! [`DecodedStateView`] de `vq-ff1`, que `vq_fast::ff1::StateDecoded` implémente : `vq-rx` ne
+//! dépend pas du décodeur depuis MIG-7b) ou charges de blocs FF1 → [`Receiver`] par
 //! `ingest_manifest` et `ingest_symbol`, SANS modification du récepteur ni de ses invariants
 //! (tampon borné avant manifeste, accord avant écriture, preuves Merkle, SHA-256 final).
 //!
-//! Chaque bloc est lu avec l'étiquette de la session de SON état (`StateDecoded::session`, lue
-//! dans le bandeau), jamais une étiquette courante : `vq-rx` refuse un manifeste dont le SHA-256
+//! Chaque bloc est lu avec l'étiquette de la session de SON état
+//! ([`DecodedStateView::session`], lue dans le bandeau), jamais une étiquette courante : `vq-rx` refuse un manifeste dont le SHA-256
 //! ne commence pas par cette étiquette, et range dans le tampon avant manifeste (borné) les
 //! symboles d'une étiquette sans session. Refus propres, comptés, sans panique et sans
 //! allocation pilotée par l'entrée : mode mire ou étiquette nulle, identifiant de code hors du
@@ -17,8 +18,8 @@
 //! ([`Receiver::pending_manifest`], [`Receiver::confirm`]).
 
 use serde::Serialize;
-use vq_fast::ff1::packet::{payload_len, BlockKind, BlockView, PacketError};
-use vq_fast::ff1::{Ff1CodeSet, Ff1Header, StateDecoded};
+use vq_ff1::packet::{payload_len, BlockKind, BlockView, PacketError};
+use vq_ff1::{DecodedStateView, Ff1CodeSet, Ff1Header};
 use vq_wire::{ManifestV1, NO_BLOCK};
 
 use crate::{IngestOutcome, Limits, ManifestOutcome, Receiver, SymbolOutcome, MIB};
@@ -227,30 +228,33 @@ impl Ff1Ingest {
         &self.stats
     }
 
-    /// Ingère les blocs décodés d'un état, avec la session de CET état.
-    pub fn ingest_state(&mut self, st: &StateDecoded) -> StateIngest {
+    /// Ingère les blocs décodés d'un état, avec la session de CET état (par exemple un
+    /// `vq_fast::ff1::StateDecoded`).
+    pub fn ingest_state<S: DecodedStateView + ?Sized>(&mut self, st: &S) -> StateIngest {
         self.ingest_state_observed(st, &mut ())
     }
 
     /// [`Self::ingest_state`] avec un observateur des blocs et des symboles (mêmes décisions,
     /// mêmes compteurs).
-    pub fn ingest_state_observed(
+    pub fn ingest_state_observed<S: DecodedStateView + ?Sized>(
         &mut self,
-        st: &StateDecoded,
+        st: &S,
         obs: &mut dyn IngestObserver,
     ) -> StateIngest {
+        let session = st.session();
+        let decoded = st.decoded_count();
         self.stats.states += 1;
-        self.stats.state_blocks += st.report.blocks as u64;
-        self.stats.state_blocks_decoded += st.blocks.len() as u64;
+        self.stats.state_blocks += st.block_count() as u64;
+        self.stats.state_blocks_decoded += decoded as u64;
         let mut out = StateIngest {
-            blocks: st.blocks.len() as u32,
+            blocks: decoded as u32,
             ..StateIngest::default()
         };
-        if st.session.mire() {
+        if session.mire() {
             self.stats.states_mire += 1;
         }
-        for b in &st.blocks {
-            match self.ingest_block_observed(&st.session, &b.payload, obs) {
+        for i in 0..decoded {
+            match self.ingest_block_observed(session, st.decoded_payload(i), obs) {
                 BlockOutcome::Accepted { new_symbols, .. } => {
                     out.accepted += 1;
                     out.new_symbols += new_symbols;
