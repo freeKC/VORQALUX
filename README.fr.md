@@ -129,7 +129,9 @@ d'émission expérimental de l'émetteur Windows), et une crate interne
 [`vq-frame`](crates/vq-frame) pour les contrats d'image de caméra. Seuls un émetteur Windows et un
 récepteur Android existent comme applications (versions de développement), plus un outil en ligne de
 commande et un premier récepteur expérimental par webcam pour Windows (vérifié par le rejeu d'une
-capture enregistrée, jamais encore sur une émission réelle) ; ni ABI C, ni autre liaison, ni version WebAssembly.
+capture enregistrée, jamais encore sur une émission réelle) ; ni ABI C, ni autre liaison, ni SDK Web. Les crates de format et de rendu
+côté émission se compilent en WebAssembly et un petit module de contrôle exécuté sous Node reproduit
+les vecteurs de test figés ; rien de plus pour l'instant.
 
 ## Ce qui est démontré aujourd'hui
 
@@ -226,7 +228,7 @@ plan de qualification (résultats attendus, non acquis) est dans [BENCHMARK.md](
 | 01 Preuve optique | Démontrée, exécutions uniques | Transferts physiques au SHA-256 identique, reprise persistante (P0) ; fichiers FF1 de 24 à 30 Mio décodés hors ligne |
 | 02 Récepteur optique adaptatif | En développement | Fichier de 12 Mio reconstruit sur le téléphone pendant la capture dans 8 essais sur 8 d'une séance préenregistrée (des états sont encore perdus et compensés par le code fontaine) ; aucune différence établie entre une caméra et deux ; la double distance échoue encore avec le décodeur du produit, deux variantes de diagnostic la reconstruisent |
 | 03 Profil optique universel | Objectif, non atteint | Un téléphone dans six modes successifs, critère de plage large non atteint ; récepteurs hétérogènes simultanés jamais essayés ; 1 Mio/s soutenu en temps réel non atteint ; confort visuel non qualifié |
-| 04 SDK multiplateforme | Migration engagée | Premières étapes faites : empreintes de référence, façades d'émission et de réception, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, runtime de réception descendu du pont JNI dans la façade de réception, runtime d'émission descendu de l'émetteur Windows dans la façade d'émission ; la façade d'émission ne lie plus aucun code de réception (contrôlé par `tools/ci.sh`) ; ni API stable, ni ABI C, ni liaisons natives, ni WebAssembly |
+| 04 SDK multiplateforme | Migration engagée | Premières étapes faites : empreintes de référence, façades d'émission et de réception, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, runtime de réception descendu du pont JNI dans la façade de réception, runtime d'émission descendu de l'émetteur Windows dans la façade d'émission ; la façade d'émission ne lie plus aucun code de réception (contrôlé par `tools/ci.sh`) ; première compilation WebAssembly des crates de format et de rendu côté émission, contrôlée sous Node contre des vecteurs figés ; ni API stable, ni ABI C, ni liaisons natives, ni SDK Web |
 | 05 Applications grand public | Planifiées | Seulement des versions de développement de l'émetteur Windows et du récepteur Android ; rien de publié |
 | 06 Lunettes et optique avancée | Recherche | Aucun appareil portable essayé |
 | 07 Standard optique ouvert | Vision long terme | Profils expérimentaux, non normatifs ; ni spécification, ni implémentation indépendante |
@@ -271,7 +273,11 @@ dépôt public a été compilé et testé sous Windows avec un simple `cargo` da
 `tools/env.sh` : tout le workspace compile, 911 tests passent (857 hors émetteur Windows, 54 pour
 lui) et les trois oracles du kit passent. Cela a été fait sur la machine de développement, avec
 les paquets tiers de son cache local ; il n'a **pas** été reconstruit sur une autre machine, ni
-sous Linux ni sous macOS, et la construction Android ne faisait pas partie de ce contrôle.
+sous Linux ni sous macOS, et la construction Android ne faisait pas partie de ce contrôle. À noter :
+sur cette machine, l'heuristique d'un antivirus a mis en quarantaine quelques exécutables de test
+tout juste compilés dans des dossiers de compilation neufs (faux positifs sur des binaires non
+signés) ; les tests concernés passent quand on les relance, et exclure le dossier de compilation
+de l'analyse l'évite.
 
 - `tools/env.sh` configure la chaîne d'outils **de la machine de développement d'origine**
   (chemins Windows écrits en dur). Il ne fonctionnera pas tel quel ailleurs : installez votre

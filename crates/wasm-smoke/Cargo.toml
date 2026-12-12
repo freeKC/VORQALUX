@@ -1,0 +1,50 @@
+# Démonstration WebAssembly (étape MIG-9a de docs/product/SDK_ARCHITECTURE.md § 17) : première
+# exécution `wasm32-unknown-unknown` des couches 0 et 1 côté émission, vérifiable hors navigateur.
+# HORS du workspace (la table [workspace] ci-dessous en fait son propre workspace), comme
+# crates/fast/devbench ; outil de contrôle, pas une bibliothèque publiée.
+#
+# Une fonction pure (`empreintes`) recalcule des vecteurs figés du dépôt : rendu FF1 séquentiel de
+# crates/fast/tests/vectors/ff1_golden_vectors.txt, manifeste V1, racine Merkle et CRC32C de
+# fixtures/v1.json, aller-retour RaptorQ. Le test natif (tests/natif.rs) et le script Node
+# tools/wasm_smoke.mjs comparent la même liste au même fichier d'attendus (attendu.txt).
+#
+# Lancement en une commande (Git Bash, à la racine du dépôt) : `bash tools/ci.sh --wasm-seul`.
+# Le Cargo.lock est copié du workspace avant la construction (mêmes versions, hors ligne), puis
+# supprimé (non suivi).
+[package]
+name = "vq-wasm-smoke"
+license = "Apache-2.0"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+# cdylib : module .wasm chargé par Node ; rlib : test natif.
+crate-type = ["cdylib", "rlib"]
+
+# Couches 0 et 1 seulement, sans features par défaut (ni rayon, ni horloge, ni PNG) ; aucune
+# dépendance externe directe. vq-p0 (motifs ArUco du rendu) vient par vq-ff1.
+[dependencies]
+vq-wire = { path = "../wire", default-features = false }
+vq-content = { path = "../content", default-features = false }
+vq-fountain = { path = "../fountain", default-features = false }
+vq-frame = { path = "../vq-frame", default-features = false }
+vq-softfec = { path = "../softfec", default-features = false }
+vq-ff1 = { path = "../vq-ff1", default-features = false }
+
+[workspace]
+
+# Mêmes réglages que le workspace : le solveur de raptorq et le rendu sont inutilisables sans
+# optimisation.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.raptorq]
+debug-assertions = false
+overflow-checks = false
+
+[profile.release]
+opt-level = 3

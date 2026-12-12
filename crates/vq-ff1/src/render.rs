@@ -27,6 +27,12 @@
 //! seul resté sous 66 ms au p99 dans tous les réglages mesurés ; un pool borné
 //! ([`Ff1Renderer::set_thread_pool`]) est entre les deux.
 //!
+//! Features (MIG-9a, `docs/product/SDK_ARCHITECTURE.md` § 17), actives par défaut : `rayon`
+//! (mode parallèle et pool dédié ; sans elle, rendu sur le fil appelant par le chemin séquentiel
+//! existant, `set_parallel` sans effet, pas de `set_thread_pool`) et `timing` (durées
+//! [`Ff1Renderer::last`] ; sans elle, aucune lecture d'horloge et `last` reste à
+//! `RenderTimes::default()`). Les images rendues sont les mêmes avec et sans ces features.
+//!
 //! Session à types mêlés (ADR 0012, révision FF1-H § 2 et § 3 ; lot A5) :
 //! [`Ff1Renderer::new_typed`] prend une géométrie par type (même écran, même module ; π
 //! partagée par cellule si les géométries ont été construites avec
@@ -37,8 +43,10 @@
 
 use std::fmt;
 use std::sync::Arc;
+#[cfg(feature = "timing")]
 use std::time::Instant;
 
+#[cfg(feature = "rayon")]
 use rayon::prelude::*;
 use vq_softfec::EncodeError;
 
@@ -116,7 +124,9 @@ pub struct Ff1Renderer {
     geos: Vec<Arc<Ff1Geometry>>,
     flags: u8,
     tag: [u8; 8],
+    #[cfg_attr(not(feature = "rayon"), allow(dead_code))]
     parallel: bool,
+    #[cfg(feature = "rayon")]
     pool: Option<Arc<rayon::ThreadPool>>,
     template: Vec<u8>,
     image: Vec<u8>,
@@ -218,19 +228,22 @@ impl Ff1Renderer {
             flags,
             tag,
             parallel: true,
+            #[cfg(feature = "rayon")]
             pool: None,
             last: RenderTimes::default(),
         })
     }
 
-    /// Codage et peinture en parallèle (`rayon`, défaut) ou sur le seul fil appelant.
+    /// Codage et peinture en parallèle (`rayon`, défaut) ou sur le seul fil appelant. Sans la
+    /// feature `rayon` : sans effet, rendu sur le fil appelant.
     pub fn set_parallel(&mut self, parallel: bool) {
         self.parallel = parallel;
     }
 
     /// Pool de fils du mode parallèle : `None` (défaut) = pool global de `rayon` ; un pool
     /// dédié et borné isole le rendu des autres calculs du processus et limite le nombre de
-    /// fils qu'un retard de l'ordonnanceur peut bloquer.
+    /// fils qu'un retard de l'ordonnanceur peut bloquer. Feature `rayon`.
+    #[cfg(feature = "rayon")]
     pub fn set_thread_pool(&mut self, pool: Option<Arc<rayon::ThreadPool>>) {
         self.pool = pool;
     }
@@ -322,6 +335,7 @@ impl Ff1Renderer {
     }
 
     /// Rendu (type `t`, indice déjà contrôlé) sur le pool choisi ([`Self::set_thread_pool`]).
+    #[cfg(feature = "rayon")]
     fn render_with<'p, F>(&mut self, t: usize, counter: u32, payload: F) -> Result<(), RenderError>
     where
         F: Fn(usize) -> &'p [u8] + Sync,
@@ -335,6 +349,16 @@ impl Ff1Renderer {
         }
     }
 
+    /// Rendu (type `t`, indice déjà contrôlé) sur le fil appelant (sans la feature `rayon`).
+    #[cfg(not(feature = "rayon"))]
+    fn render_with<'p, F>(&mut self, t: usize, counter: u32, payload: F) -> Result<(), RenderError>
+    where
+        F: Fn(usize) -> &'p [u8] + Sync,
+    {
+        let geo = Arc::clone(&self.geos[t]);
+        self.render_inner(&geo, counter, &payload)
+    }
+
     fn render_inner<'p, F>(
         &mut self,
         geo: &Ff1Geometry,
@@ -344,6 +368,7 @@ impl Ff1Renderer {
     where
         F: Fn(usize) -> &'p [u8] + Sync,
     {
+        #[cfg(feature = "timing")]
         let t0 = Instant::now();
         let cap = geo.capacity;
         let n = cap.n;
@@ -356,17 +381,24 @@ impl Ff1Renderer {
                 .encode_into(payload(j), scramble_seed(&tag, counter, j as u16), out)
                 .map_err(|error| RenderError::Payload { block: j, error })
         };
+        #[cfg(feature = "rayon")]
         if self.parallel {
             coded.par_chunks_mut(n).enumerate().try_for_each(enc)?;
         } else {
+            coded.chunks_mut(n).enumerate().try_for_each(enc)?;
+        }
+        #[cfg(not(feature = "rayon"))]
+        {
             coded.chunks_mut(n).enumerate().try_for_each(enc)?;
         }
         let key = stream_key(&self.tag, counter, STREAM_PAD);
         for (k, b) in self.stream[cap.blocks * n..d].iter_mut().enumerate() {
             *b = pad_bit(key, k as u64);
         }
+        #[cfg(feature = "timing")]
         let t1 = Instant::now();
         let (stream, inv) = (&self.stream[..d], geo.inverse());
+        #[cfg(feature = "rayon")]
         if self.parallel {
             self.cells[..d]
                 .par_iter_mut()
@@ -377,15 +409,24 @@ impl Ff1Renderer {
                 *c = stream[i as usize];
             }
         }
+        #[cfg(not(feature = "rayon"))]
+        for (c, &i) in self.cells[..d].iter_mut().zip(inv) {
+            *c = stream[i as usize];
+        }
+        #[cfg(feature = "timing")]
         let t2 = Instant::now();
         self.paint(geo, counter);
+        #[cfg(feature = "timing")]
         let t3 = Instant::now();
-        self.last = RenderTimes {
-            encode_ms: (t1 - t0).as_secs_f64() * 1e3,
-            interleave_ms: (t2 - t1).as_secs_f64() * 1e3,
-            paint_ms: (t3 - t2).as_secs_f64() * 1e3,
-            total_ms: (t3 - t0).as_secs_f64() * 1e3,
-        };
+        #[cfg(feature = "timing")]
+        {
+            self.last = RenderTimes {
+                encode_ms: (t1 - t0).as_secs_f64() * 1e3,
+                interleave_ms: (t2 - t1).as_secs_f64() * 1e3,
+                paint_ms: (t3 - t2).as_secs_f64() * 1e3,
+                total_ms: (t3 - t0).as_secs_f64() * 1e3,
+            };
+        }
         Ok(())
     }
 
@@ -460,9 +501,14 @@ impl Ff1Renderer {
                 chunk.copy_within(gx0..gx0 + span, r * w + gx0);
             }
         };
+        #[cfg(feature = "rayon")]
         if self.parallel {
             region.par_chunks_mut(c * w).enumerate().for_each(paint_row);
         } else {
+            region.chunks_mut(c * w).enumerate().for_each(paint_row);
+        }
+        #[cfg(not(feature = "rayon"))]
+        {
             region.chunks_mut(c * w).enumerate().for_each(paint_row);
         }
     }

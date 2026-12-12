@@ -13,3 +13,5 @@ local.properties
 .cxx/
 # Bibliothèques natives régénérées par tools/build-android-libs.sh
 /crates/ffi/jniLibs/
+# Verrou copié du workspace par tools/ci.sh pour la démonstration WebAssembly, supprimé après
+/crates/wasm-smoke/Cargo.lock

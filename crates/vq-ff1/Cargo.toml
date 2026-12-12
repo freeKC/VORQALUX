@@ -17,9 +17,20 @@ vq-softfec = { path = "../softfec" }
 vq-wire = { path = "../wire" }
 # Motifs des marqueurs ArUco 0..3 du rendu (crate interne) : vq-p0 depuis MIG-5 (plus vq-phy).
 vq-p0 = { path = "../vq-p0" }
-# Rendu FF1 en parallèle (MIT OR Apache-2.0, même version que vq-fast) ; dérogation datée à
-# DEP-3 jusqu'à MIG-9 (feature rayon).
-rayon = "=1.12.0"
+# Rendu FF1 en parallèle (MIT OR Apache-2.0, même version que vq-fast), facultatif depuis MIG-9a
+# (feature rayon).
+rayon = { version = "=1.12.0", optional = true }
+
+# Features (MIG-9a, SDK_ARCHITECTURE.md § 17 et § 20, A7 et A10), actives par défaut : constructions
+# natives inchangées ; WebAssembly et cœur sans fil ni horloge par `default-features = false`.
+#   rayon  : rendu parallèle (`set_parallel`, `set_thread_pool`) ; sans elle, rendu sur le fil
+#            appelant par le chemin séquentiel, images identiques ;
+#   timing : durées du dernier rendu (`Ff1Renderer::last`, `Instant::now`) ; sans elle, aucune
+#            lecture d'horloge et durées à zéro.
+[features]
+default = ["rayon", "timing"]
+rayon = ["dep:rayon"]
+timing = []
 
 [lints]
 workspace = true

@@ -83,6 +83,10 @@ COUCHES = {
     "vorqalux-tx": "3", "vorqalux-rx": "3", "vq-sys": "3",
     "vq-ffi": "3-4",
     "vq-sim": "outil",
+    # Démonstration WebAssembly de MIG-9a (crates/wasm-smoke) : outil de contrôle HORS du
+    # workspace (table [workspace] propre, comme crates/fast/devbench) ; l'outil ne lit que les
+    # membres du workspace, l'entrée fixe son statut si elle y entrait un jour.
+    "vq-wasm-smoke": "outil",
 }
 
 # Outils de recherche : applications hors du champ de DEP-4, au même titre que la crate vq-sim
@@ -204,19 +208,16 @@ CLASSES_MODULES = {
     },
 }
 
-# DEP-3 : dérogations datées (SDK_ARCHITECTURE.md § 5).
+# DEP-3 : dérogations datées (SDK_ARCHITECTURE.md § 5). Celles du rendu FF1 de vq-ff1
+# (render.rs : horloge, rayon ; Cargo.toml : dépendance rayon) sont levées depuis MIG-9a par les
+# features `timing` et `rayon` (zones exclues ci-dessous, dépendance rayon facultative).
 DEROGATIONS_DEP3 = (
     {"fichier": "crates/content/src/prepare.rs", "categories": ("fils",), "jusqua": "MIG-9",
      "motif": "vq-content::prepare (thread::scope), dérogation datée jusqu'à MIG-9"},
-    {"fichier": "crates/vq-ff1/src/render.rs", "categories": ("horloge", "rayon"),
-     "jusqua": "MIG-9",
-     "motif": "rendu FF1 de vq-ff1 (Instant::now, rayon), dérogation datée jusqu'à MIG-9"},
-    # Dépendance (catégorie « dépendance <nom> ») : vq-ff1 tire rayon pour son seul rendu.
-    {"fichier": "crates/vq-ff1/Cargo.toml", "categories": ("dépendance rayon",),
-     "jusqua": "MIG-9",
-     "motif": "rayon du rendu FF1 de vq-ff1, dérogation datée jusqu'à MIG-9 (feature rayon)"},
 )
-FEATURES_DEP3 = ("fs", "threads", "timing", "rayon")
+# Features qui admettent fil, horloge, fichiers ou rayon (A10, SDK_ARCHITECTURE.md § 20) ; `png`
+# (MIG-9a, vq-frame) lit des fichiers PNG (ReplaySource) : admise au même titre que `fs`.
+FEATURES_DEP3 = ("fs", "threads", "timing", "rayon", "png")
 MOTIFS_DEP3 = {
     "fils": re.compile(r"\bstd::thread\b|(?<![\w:])thread::(?:spawn|scope|Builder|sleep|"
                        r"available_parallelism|current|park|yield_now)\b"),
@@ -279,6 +280,19 @@ def iter_deps(manifeste):
         for genre, cle in tables:
             for nom, spec in sorted(table.get(cle, {}).items()):
                 yield genre, cfg, nom, spec
+
+
+def features_activant(manifeste, dep):
+    """Features qui activent directement la dépendance facultative `dep` : celles qui citent
+    `dep:x`, `x/…` ou `x?/…`, et la feature implicite `x` si aucune ne cite `dep:x`. Une mention
+    nue `x` (par exemple dans `default`) désigne la feature `x`, pas la dépendance."""
+    features = manifeste.get("features", {})
+    res = {f for f, liste in features.items()
+           if any(e == f"dep:{dep}" or ("/" in e and e.split("/")[0].rstrip("?") == dep)
+                  for e in liste)}
+    if not any(f"dep:{dep}" in liste for liste in features.values()):
+        res.add(dep)
+    return sorted(res)
 
 
 def features_actives_par_defaut(manifeste):
@@ -586,6 +600,9 @@ def evaluer_dep4(ws):
 RE_BRUTE = re.compile(r'(?:br|r)(#*)"')
 RE_ATTR_CFG = re.compile(r"#\s*(!?)\s*\[\s*cfg\s*\(")
 RE_MOD_DECL = re.compile(r"\s*(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+(\w+)\s*;")
+# Champ de structure ou membre d'une initialisation : `nom: …` (pas `chemin::…`).
+RE_CHAMP = re.compile(r"\s*(?:pub(?:\s*\([^)]*\))?\s+)?\w+\s*:(?!:)")
+RE_ELSE = re.compile(r"\s*else\b")
 
 
 def nettoyer(src):
@@ -674,13 +691,20 @@ def classer_cfg(predicat):
     return None
 
 
-def zones_exclues(propre):
-    """Éléments sous `#[cfg(test)]` ou sous une feature admise ; modules externes associés."""
+def zones_exclues(propre, texte=None):
+    """Éléments sous `#[cfg(test)]` ou sous une feature admise ; modules externes associés.
+
+    `texte` : source d'origine, mêmes positions que `propre` ; le prédicat y est lu, parce que
+    le nettoyage blanchit les littéraux (`feature = "rayon"` deviendrait `feature =`). Fin d'un
+    élément : `;` ou bloc `{...}` (suivi de ses `else`) au niveau 0, `,` pour un champ ou un
+    membre d'initialisation (`nom: type,`, chevrons comptés), ou la fermeture du conteneur.
+    """
+    texte = propre if texte is None else texte
     zones, modules = [], []
     for m in RE_ATTR_CFG.finditer(propre):
         p = m.end() - 1
         fin_pred = apparier(propre, p, "(", ")")
-        motif = classer_cfg(propre[p + 1:fin_pred])
+        motif = classer_cfg(texte[p + 1:fin_pred])
         if motif is None:
             continue
         if m.group(1) == "!":
@@ -695,15 +719,31 @@ def zones_exclues(propre):
                 j = apparier(propre, b, "[", "]") + 1
                 continue
             break
-        debut, prof = j, 0
+        debut, prof, chevrons = j, 0, 0
+        champ = RE_CHAMP.match(propre, debut) is not None
         while j < len(propre):
             ch = propre[j]
             if ch in "([":
                 prof += 1
             elif ch in ")]":
+                if prof == 0:
+                    break
                 prof -= 1
+            elif ch == "}" and prof == 0:
+                break
+            elif champ and ch == "<":
+                chevrons += 1
+            elif champ and ch == ">" and propre[j - 1] != "-":
+                chevrons -= 1
+            elif champ and ch == "," and prof == 0 and chevrons <= 0:
+                j += 1
+                break
             elif ch == "{" and prof == 0:
                 j = apparier(propre, j, "{", "}") + 1
+                suite = RE_ELSE.match(propre, j)
+                if suite:
+                    j = suite.end()
+                    continue
                 break
             elif ch == ";" and prof == 0:
                 j += 1
@@ -732,8 +772,9 @@ def lire_sources(racine, dossier):
     lus, exclus_fichiers, exclus_dossiers = [], {}, []
     for f in fichiers:
         brut = f.read_bytes()
-        propre = nettoyer(brut.decode("utf-8"))
-        zones, modules = zones_exclues(propre)
+        texte = brut.decode("utf-8")
+        propre = nettoyer(texte)
+        zones, modules = zones_exclues(propre, texte)
         lus.append({"fichier": f, "rel": relatif(racine, f), "brut": brut, "propre": propre,
                     "zones": zones})
         for mod, motif in modules:
@@ -822,12 +863,27 @@ def evaluer_dep3(ws):
                                       "(MIG-9)")
             constats.append(c)
         for a in ws["externes"]:
-            if a["de"] == d and a["genre"] == "normal" and a["nom"] in DEPS_DEP3 \
-                    and a["active_sans_features"]:
+            if a["de"] == d and a["genre"] == "normal" and a["nom"] in DEPS_DEP3:
+                # Dépendance facultative nommée par les seules features admises : exclue
+                # (comme une zone `#[cfg(feature = …)]` des sources).
+                activant = features_activant(paquets[d]["manifeste"], a["nom"]) \
+                    if a["optionnelle"] else []
+                admise = bool(activant) and all(f in FEATURES_DEP3 for f in activant)
+                if not admise and not a["active_sans_features"]:
+                    continue
                 lignes = (racine / d / "Cargo.toml").read_text(encoding="utf-8").splitlines()
                 ligne = next((k for k, x in enumerate(lignes, 1)
                               if re.match(rf"\s*{re.escape(a['nom'])}\s*=", x)), 0)
                 categorie = "dépendance " + a["nom"]
+                occ = [{"fichier": f"{d}/Cargo.toml", "ligne": ligne, "correspondances": 1,
+                        "texte": a["nom"] + (f" (cfg {a['cfg']})" if a["cfg"] else "")}]
+                if admise:
+                    constats.append({
+                        "regle": "DEP-3", "racine": nom, "racine_dossier": d,
+                        "categorie": categorie,
+                        "statut": "exclu-" + ",".join("feature:" + f for f in activant),
+                        "nombre": 1, "correspondances": 1, "occurrences": occ})
+                    continue
                 der = next((x for x in DEROGATIONS_DEP3
                             if x["fichier"] == f"{d}/Cargo.toml"
                             and categorie in x["categories"]), None)

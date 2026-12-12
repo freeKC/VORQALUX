@@ -279,6 +279,94 @@ def essai_apres_mig8d(tmp):
     verifier("I3 --strict --regles DEP-1,DEP-2,DEP-4 rend 0", code == 0, str(code))
 
 
+# Extrait du rendu FF1 après MIG-9a : zones sous feature admise (use, champ, membre
+# d'initialisation, fonction, if/else, let, bloc), zone `not(...)` non exclue, feature non admise.
+EXTRAIT_FEATURES = """\
+#[cfg(feature = "timing")]
+use std::time::Instant;
+#[cfg(feature = "rayon")]
+use rayon::prelude::*;
+pub struct R {
+    #[cfg(feature = "rayon")]
+    pool: Option<std::sync::Arc<rayon::ThreadPool>>,
+    v: Vec<u8>,
+}
+pub fn fuite() -> u64 { let t = std::time::Instant::now(); t.elapsed().as_nanos() as u64 }
+impl R {
+    pub fn new() -> R {
+        R {
+            #[cfg(feature = "rayon")]
+            pool: None,
+            v: Vec::new(),
+        }
+    }
+    #[cfg(feature = "rayon")]
+    pub fn pool(&mut self, p: Option<std::sync::Arc<rayon::ThreadPool>>) { self.pool = p; }
+    pub fn go(&mut self, par: bool) {
+        #[cfg(feature = "timing")]
+        let t0 = Instant::now();
+        #[cfg(feature = "rayon")]
+        if par {
+            self.v.par_iter_mut().for_each(|x| *x += 1);
+        } else {
+            self.v.iter_mut().for_each(|x| *x += 1);
+        }
+        #[cfg(not(feature = "rayon"))]
+        {
+            self.v.iter_mut().for_each(|x| *x += 1);
+        }
+        #[cfg(feature = "timing")]
+        {
+            let _ = t0.elapsed();
+        }
+        let _ = std::time::Instant::now();
+        #[cfg(feature = "autre")]
+        let _ = std::time::Instant::now();
+    }
+}
+"""
+
+
+def essai_features_mig9a(tmp):
+    print("\n# J. Features admises par DEP-3 (MIG-9a) : sources et dépendance facultative")
+    manifeste = ('[package]\nname = "vq-ff1"\nversion = "0.1.0"\nedition = "2021"\n\n'
+                 '[dependencies]\nrayon = { version = "=1.12.0", optional = true }\n\n'
+                 '[features]\ndefault = ["rayon", "timing"]\nrayon = ["dep:rayon"]\n'
+                 'timing = []\n')
+    autre = ('[package]\nname = "vq-phy"\nversion = "0.1.0"\nedition = "2021"\n\n'
+             '[dependencies]\nrayon = { version = "=1.12.0", optional = true }\n\n'
+             '[features]\ndefault = ["calcul"]\ncalcul = ["dep:rayon"]\n')
+    ws = {"crates/vq-ff1": ("vq-ff1", [], []), "crates/phy": ("vq-phy", [], [])}
+    ecrire_workspace(tmp, ws, {"crates/vq-ff1/src/lib.rs": EXTRAIT_FEATURES,
+                               "crates/vq-ff1/Cargo.toml": manifeste,
+                               "crates/phy/Cargo.toml": autre})
+    code, doc, _ = lancer(tmp, "--format", "json", "--regles", "DEP-3")
+    cs = doc["regles"]["DEP-3"]["constats"]
+
+    def lignes(racine, cat, statut):
+        return sorted(o["ligne"] for c in cs if c["racine"] == racine and c["categorie"] == cat
+                      and c["statut"] == statut for o in c["occurrences"])
+    verifier("J1 horloge sous feature timing exclue (let l. 23 seulement)",
+             lignes("vq-ff1", "horloge", "exclu-feature:timing") == [23],
+             str(lignes("vq-ff1", "horloge", "exclu-feature:timing")))
+    verifier("J2 horloge hors feature admise en violation : fonction suivant le champ (l. 10), "
+             "appel nu (l. 38), feature non admise (l. 40)",
+             lignes("vq-ff1", "horloge", "violation") == [10, 38, 40],
+             str(lignes("vq-ff1", "horloge", "violation")))
+    verifier("J3 rayon sous feature rayon exclu (use, champ, fonction, branche parallèle)",
+             lignes("vq-ff1", "rayon", "exclu-feature:rayon") == [4, 7, 20, 26],
+             str(lignes("vq-ff1", "rayon", "exclu-feature:rayon")))
+    verifier("J4 aucune violation rayon (le else et le bloc not(...) sont séquentiels)",
+             lignes("vq-ff1", "rayon", "violation") == [],
+             str(lignes("vq-ff1", "rayon", "violation")))
+    verifier("J5 dépendance rayon facultative activée par la seule feature rayon : exclue",
+             lignes("vq-ff1", "dépendance rayon", "exclu-feature:rayon") == [7],
+             str([(c["racine"], c["categorie"], c["statut"]) for c in cs]))
+    verifier("J6 dépendance rayon activée par défaut par une feature non admise : violation",
+             lignes("vq-phy", "dépendance rayon", "violation") == [7],
+             str([(c["racine"], c["categorie"], c["statut"]) for c in cs]))
+
+
 def arbre_cargo(ws, sep):
     """Sortie de `cargo tree --workspace --prefix depth -f "{p}"` simulée (racine <racine>)."""
     lignes, vus = [], set()
@@ -322,7 +410,7 @@ def main():
     print("Essais de tools/check_deps.py sur des workspaces simulés (TEST)")
     for essai in (essai_etat_present, essai_apres_mig1b, essai_apres_mig5, essai_facade_fautive,
                   essai_nettoyage, essai_regles, essai_cargo_tree, essai_outil_de_recherche,
-                  essai_apres_mig8d):
+                  essai_apres_mig8d, essai_features_mig9a):
         with tempfile.TemporaryDirectory(prefix="vq_check_deps_") as d:
             essai(Path(d))
     n, ok = len(RESULTATS), sum(RESULTATS)

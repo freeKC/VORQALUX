@@ -3,7 +3,8 @@
 //! Ce module ne contient aucune API fabricant : `Camera2Source`, une future `WearableSource`
 //! ou `WebcamSource` implémenteront [`FrameSource`] ailleurs (JNI, applications). Ici :
 //! les métadonnées [`FrameMeta`], le bail de tampon [`FrameLease`], la source de test
-//! [`FakeSource`] et la source de rejeu [`ReplaySource`] (PNG en niveaux de gris).
+//! [`FakeSource`] et la source de rejeu `ReplaySource` (PNG en niveaux de gris, feature `png`
+//! active par défaut ; sans elle, aucune lecture de fichier : MIG-9a).
 //!
 //! # Métadonnées absentes
 //!
@@ -25,9 +26,11 @@
 #![forbid(unsafe_code)]
 
 mod fake;
+#[cfg(feature = "png")]
 mod replay;
 
 pub use fake::FakeSource;
+#[cfg(feature = "png")]
 pub use replay::{ReplayConfig, ReplaySource};
 
 use thiserror::Error;

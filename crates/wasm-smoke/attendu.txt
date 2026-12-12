@@ -1,0 +1,35 @@
+# Empreintes attendues de la démonstration WebAssembly (MIG-9a), une ligne `nom valeur` chacune,
+# dans l'ordre de vq_wasm_smoke::empreintes. Fichier UNIQUE, lu tel quel par le test natif
+# (tests/natif.rs) et par tools/wasm_smoke.mjs ; aucun des deux ne le réécrit. Les lignes `#`
+# et vides sont ignorées.
+#
+# Provenance (contrôlée par tests/natif.rs, qui relit les sources figées) :
+#   crc32c-123456789, manifeste-v1-id, merkle-trois-chunks-racine : fixtures/v1.json
+#     (crc32c_123456789, manifest_id_hex, merkle_three_chunks.root_hex) ;
+#   ff1-N-bandeau, ff1-N-image, ff1-N-charges : crates/fast/tests/vectors/ff1_golden_vectors.txt,
+#     réglage N (lignes banner, image, payloads) ;
+#   vq-frame-copie-luma8 : ligne image du réglage 1 (même image relue par un bail vq-frame) ;
+#   raptorq-k40-* : AUCUN vecteur figé RaptorQ dans le dépôt (crates/fountain/tests/conformance.rs) ;
+#     empreinte des dix symboles de réparation relevée par le calcul natif le 2026-12-12 sur
+#     vq-fountain inchangé (raptorq 2.0.2), aller-retour attendu « ok ».
+crc32c-123456789 e3069283
+manifeste-v1-id 3cae81ac4aa005396ab48a50b2d184a8e259e112f043cf42209842071190e238
+merkle-trois-chunks-racine e31de760e24057a88e0aa4638818092eba13a5d6416c79479c79e363cc4bece3
+ff1-1-bandeau f100050003200820fffffffef10a112233445566
+ff1-1-image 5ee78e2f
+ff1-1-charges dbee8108 61ff59af e04bf724 2cc0d6d9 3a2ed3c1 689d2616 c53987b5 5f6ca349 513ba5f7
+ff1-2-bandeau f100050003200c3100000007474f4c44454e2d31
+ff1-2-image cc401d7c
+ff1-2-charges 46571b7a 331840eb 427faf02
+ff1-3-bandeau f101050003200822000004d20000000000000000
+ff1-3-image 3079f4b8
+ff1-3-charges 66a5cddc 9864816a 3b773149 2aea8f1d ffc0c9dc 049357e0 af80b6b4 bf3b9f4c 50dbca2e
+ff1-4-bandeau f100050003200824000102034849474852415445
+ff1-4-image 604423a1
+ff1-4-charges fe955a0d 3866c271 21403c1a 898d8c85 209eab21 7242afe5 70a284da 61df3256 99e133e0 944850a8
+ff1-5-bandeau f100050003200c367fffffff48522d352f362d33
+ff1-5-image 7230f042
+ff1-5-charges 4bc6331d 0b3f1031 7c565376
+vq-frame-copie-luma8 5ee78e2f
+raptorq-k40-reparation-sha256 d2739cc21b23e245a266b4d0ef299e8a1d8bf3c77a7621ad3b9c3ff7a1a4236e
+raptorq-k40-aller-retour ok
