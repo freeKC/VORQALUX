@@ -2431,6 +2431,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "vq-webcam-rx"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "vorqalux-rx",
+ "windows",
+]
+
+[[package]]
 name = "vq-wire"
 version = "0.1.0"
 dependencies = [

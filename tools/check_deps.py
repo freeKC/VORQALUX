@@ -11,7 +11,9 @@ cohérence) sans rien compiler, puis évalue :
   (hors features `fs`, `threads`, `timing`, `rayon`) ; contrôle textuel des sources `src/`
   (commentaires et littéraux retirés, éléments `#[cfg(test)]` exclus) et des dépendances rayon ;
 * DEP-4 : aucune dépendance directe d'une application (`apps/*`) aux crates de couche 1 ou 2,
-  hors outils de recherche (table OUTILS_RECHERCHE : `apps/cli`, décision du 2026-12-11) ;
+  hors outils de recherche (table OUTILS_RECHERCHE : `apps/cli`, décision du 2026-12-11) ; les
+  applications sans aucun constat (dépendances internes limitées aux façades, par exemple
+  `apps/webcam-rx`, récepteur webcam sur vorqalux-rx) sont listées comme conformes ;
 * DEP-5 : seules les dépendances normales comptent ; les dépendances de développement sont
   listées à part (croisements admis).
 
@@ -567,8 +569,14 @@ def evaluer_dep4(ws):
                        if d.is_dir() and relatif(racine, d) not in paquets) \
         if (racine / "apps").is_dir() else []
     constats.sort(key=lambda c: (c["racine_dossier"], c["statut"], c["cible_dossier"]))
+    # Applications sans aucun constat : leurs dépendances internes normales ne vont qu'aux
+    # façades vorqalux-tx et vorqalux-rx (ou à aucune crate interne).
+    avec_constat = {c["racine_dossier"] for c in constats}
+    conformes = [{"dossier": d, "nom": paquets[d]["nom"],
+                  "dependances_internes": [paquets[c]["nom"] for c in g[d]]}
+                 for d in apps if d not in avec_constat]
     return {"applications": apps, "hors_champ": outils, "non_controlees": non_cargo,
-            "constats": constats}
+            "conformes": conformes, "constats": constats}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1113,6 +1121,10 @@ def rendre_texte(doc):
             for o in r["hors_champ"]:
                 L.append(f"  hors du champ ({o['statut']}) : {o['nom']} [{o['dossier']}] : "
                          f"{o['motif']}")
+        if r_id == "DEP-4":
+            for o in r["conformes"]:
+                deps = ", ".join(o["dependances_internes"]) or "aucune crate interne"
+                L.append(f"  conforme : {o['nom']} [{o['dossier']}] → {deps}")
         if r_id == "DEP-4" and r["non_controlees"]:
             L.append(f"  non contrôlées (hors Cargo) : {', '.join(r['non_controlees'])}")
         for c in r["constats"]:

@@ -1,0 +1,43 @@
+[package]
+name = "vq-webcam-rx"
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Récepteur VORQALUX EXPÉRIMENTAL par webcam sous Windows (Media Foundation) sur la session rapide FF1 de la façade vorqalux-rx ; source simulée qui rejoue un jeu vqlab-capture-1 par le même chemin"
+
+[[bin]]
+name = "vq-webcam-rx"
+path = "src/main.rs"
+
+# Règle DEP-4 (docs/product/SDK_ARCHITECTURE.md § 5) : côté moteur, l'application ne dépend que de
+# la façade vorqalux-rx (runtime de réception `runtime::fast`, la même session que le téléphone).
+# Versions externes épinglées exactement, identiques à celles déjà résolues dans Cargo.lock et
+# présentes dans le cache local (aucune résolution réseau). Licences lues dans les sources du
+# registre : serde_json 1.0.154 : MIT OR Apache-2.0 ; windows 0.62.2 (et windows-core 0.62.2,
+# windows-future 0.3.2, windows-collections 0.3.2, windows-numerics 0.3.1, windows-threading
+# 0.2.1, déjà tirés par wgpu-hal) : MIT OR Apache-2.0. Aucune de ces dépendances n'ouvre de
+# socket ; Media Foundation est démarré avec MFSTARTUP_NOSOCKET.
+[dependencies]
+vorqalux-rx = { path = "../../crates/vorqalux-rx" }
+serde_json = "=1.0.154"
+
+# Capture (module `mf`, seul endroit du paquet où le code non sûr est admis, règle DEP-7) :
+# Media Foundation (énumération, Source Reader), commandes de la caméra par les interfaces
+# DirectShow exposées par la source, console (Ctrl+C) et compteur QPC.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.62.2", default-features = false, features = [
+    "std",
+    "Win32_Foundation",
+    "Win32_Media_DirectShow",
+    "Win32_Media_MediaFoundation",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Console",
+    "Win32_System_Performance",
+    "Win32_System_Variant",
+] }
+
+[lints]
+workspace = true

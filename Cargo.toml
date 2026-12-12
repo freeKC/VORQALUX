@@ -19,6 +19,7 @@ members = [
     "crates/vq-sys",
     "apps/cli",
     "apps/desktop",
+    "apps/webcam-rx",
 ]
 
 [workspace.package]

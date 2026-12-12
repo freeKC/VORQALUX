@@ -1,0 +1,129 @@
+# vq-webcam-rx : récepteur VORQALUX par webcam (Windows)
+
+**EXPÉRIMENTAL.** Second récepteur de l'expérience à deux récepteurs : une webcam USB (ou
+intégrée) filme l'écran de l'émetteur et reconstruit le fichier, sans canal retour ni adaptation
+de l'émission. Réception par la **session rapide native** de la façade `vorqalux-rx`
+(`vorqalux_rx::runtime::fast::FastSession`) : la même chaîne que le téléphone (pipeline FF1 temps
+réel, ingestion, magasin persistant, reprise, SHA-256 relu). Étapes W-1 (réduite) et W-3b de
+`docs/reports/RX_DESKTOP_webcam_etude.md`.
+
+## Construire
+
+```sh
+source tools/env.sh
+cargo build --release -p vq-webcam-rx --locked --offline
+```
+
+Un seul exécutable, `vq-webcam-rx.exe`, copiable tel quel sur un autre ordinateur Windows 10 ou
+11 (Media Foundation fait partie du système ; les éditions « N » demandent le Media Feature
+Pack). Il importe `VCRUNTIME140.dll` (Visual C++ 2015-2022, présent sur la plupart des
+postes) ; pour un exécutable qui ne l'importe pas, construire avec
+`RUSTFLAGS="-C target-feature=+crt-static"` dans un répertoire cible à part. Hors Windows, le programme compile, la source simulée fonctionne et la capture répond
+« capture non disponible sur cette plateforme ».
+
+Accès à la caméra : Paramètres > Confidentialité et sécurité > Caméra > « Autoriser les
+applications de bureau à accéder à votre caméra ». Sans cet accès, `--list` ne voit aucune
+caméra ou l'activation échoue ; le message le dit sans affirmer l'absence de caméra.
+
+## Usage
+
+```sh
+vq-webcam-rx --list                       # caméras, types de média natifs, commandes
+vq-webcam-rx --list --camera "FHD"        # n'active que la caméra dont le nom contient FHD
+vq-webcam-rx --probe --camera 0 --seconds 5   # statistiques de capture, rien n'est enregistré
+vq-webcam-rx --camera 0 --size 1280x720 --fps 30 --store magasin --out recus
+vq-webcam-rx --sim DOSSIER_JEU --store magasin --out recus --expect-sha256 HEX
+```
+
+Réception : une ligne par seconde, par exemple
+
+```text
+[   12 s] images 360 (30 i/s) perdues 0 refusées 0 | trame vue 100 % bandeau lu 97 % | états 230 (+20/s) | blocs c4:3 120/300 | prouvés 123456 / 524288 o (23.5 %) | débit 42.1 Kio/s | reste ≈ 9 s | Y moy 87
+```
+
+* `trame vue` et `bandeau lu` : part des images de la dernière seconde où le front a verrouillé
+  les marqueurs et lu le bandeau. C'est l'aperçu de cadrage : viser 100 % des deux.
+* `perdues` : images manquantes déduites des horodatages ou signalées par la plateforme.
+* `refusées` : images que la session n'a pas prises (file pleine : le PC ne tient pas le débit).
+* `Y moy` : luminance moyenne (0 à 255) ; près de 255, l'image sature (baisser la pose).
+
+Le programme s'arrête quand le fichier est reconstruit (sauf `--keep-running`), à `--seconds` ou
+par Ctrl+C (un second Ctrl+C sort immédiatement ; le magasin reste cohérent). Relancé sur le
+même `--store`, il reprend la session interrompue dès que l'émission repasse son manifeste.
+
+Codes de sortie : 0 fichier reconstruit (et conforme à `--expect-sha256`), 1 erreur, 2 usage,
+3 arrêt sans fichier complet, 4 SHA-256 différent de l'attendu.
+
+## Options
+
+| Option | Rôle |
+|---|---|
+| `--camera N\|NOM` | caméra par rang (`--list`) ou partie du nom (défaut 0) |
+| `--size LxH`, `--fps F`, `--format nv12\|yuy2\|mjpg` | mode natif exigé ; défaut : le plus grand mode d'au moins 24,5 i/s, NV12 puis YUY2 puis MJPG à taille égale |
+| `--exposure auto\|LOG2` | pose automatique, ou manuelle en log2 secondes (-7 = 7,8 ms, -8 = 3,9 ms) |
+| `--gain auto\|V`, `--focus auto\|V` | gain et mise au point (unités du pilote) |
+| `--max-buffers N` | tampons de la source Media Foundation |
+| `--timestamps auto\|device\|sample` | origine des horodatages passés à la session |
+| `--sim DOSSIER`, `--sim-speed X`, `--sim-free` | source simulée : rejoue un jeu `vqlab-capture-1` |
+| `--store DOSSIER` | magasin persistant (défaut `magasin-vq-webcam-rx`) |
+| `--config JSON` | réglages de la session fusionnés aux défauts, par exemple `{"ruler_purity":0.70}` |
+| `--seconds S`, `--keep-running` | durée maximale ; ne pas s'arrêter au fichier reconstruit |
+| `--out DOSSIER` | copie du fichier reconstruit et SHA-256 relu (défaut `recus`) |
+| `--expect-sha256 HEX` | SHA-256 attendu, comparé à la fin (jamais donné à la session) |
+| `--bilan FICHIER` | bilan JSON (défaut `<out>/bilan-vq-webcam-rx.json`) |
+| `--journal FICHIER` | journal par image (JSONL) |
+| `--trace FICHIER` | trace JSONL de la session |
+| `--record DOSSIER` | enregistre aussi un jeu `vqlab-capture-1` relisible par `vorqalux fast-decode --capture` |
+| `--probe` | capture sans session ni écriture d'image : mode, cadence, horodatages, trous, luminance |
+| `--test-abort-at F` | essai : arrêt brutal du processus quand la fraction F est prouvée |
+
+Réglages par défaut de la session : ceux du produit (`FastConfig` par défaut, donc
+`ruler_purity` 0,95), plus `accept: "first"` (premier manifeste valide, aucune information de
+l'émission donnée au récepteur) et `fingerprint: true` (empreintes de décodage, sans effet sur
+le décodage).
+
+## Capture (Media Foundation)
+
+* Énumération `MFEnumDeviceSources`, Source Reader synchrone, Media Foundation démarré sans
+  sockets. Seul le nom convivial de la caméra est publié, jamais son lien symbolique.
+* NV12 et YUY2 natifs : luminance lue sans conversion ni rééchelonnage. MJPG natif : la sortie
+  demandée au Source Reader est YUY2 puis NV12 ; le décodeur MJPEG du système est alors inséré,
+  à moins que le Source Reader ne retienne un autre type natif de même taille (vu sur une
+  webcam intégrée qui annonce aussi du NV12 à 30 i/s). Le bilan dit le sous-type natif relu sur
+  la source, le sous-type livré et la conversion.
+* Horodatage : `MFSampleExtension_DeviceTimestamp` (pilote, horloge QPC) ; à défaut temps
+  d'échantillon, origine écrite au bilan. Seul un horodatage strictement croissant est passé à la
+  session (sinon `None`, compté par cause) ; jamais l'instant d'arrivée.
+* Pertes : trous signalés (`STREAMTICK`, discontinuité ; le tick du démarrage n'en est pas un)
+  et images manquantes déduites des horodatages (écart de plus de 1,5 période, médiane glissante
+  de 31 écarts, rien avant 5 écarts : la cadence réelle d'une webcam en pose automatique peut
+  être bien sous celle du mode) ; passées à la session comme `dropped_before`.
+* Commandes : pose, mise au point (`IAMCameraControl`) et gain (`IAMVideoProcAmp`), quand la
+  source les expose ; plages, valeurs avant, demandées et relues (au réglage et à la fin).
+* Le fil de capture ne fait ni E/S disque ni attente : enregistrement et journal passent par un
+  fil d'écriture et une file bornée (image non enregistrée comptée si la file est pleine).
+* Code non sûr confiné au module `src/mf.rs`, chaque bloc justifié ; le reste du paquet est sous
+  `unsafe_code = "deny"`.
+
+## Dépendances
+
+Côté moteur, la seule façade `vorqalux-rx` (règle DEP-4, contrôlée par `tools/check_deps.py`) ;
+`serde_json` 1.0.154 ; sous Windows, `windows` 0.62.2 (MIT OR Apache-2.0), déjà résolu dans
+`Cargo.lock`. Aucune API réseau.
+
+## Limites (à lire avant un essai)
+
+* Aucune fenêtre d'aperçu : le cadrage se règle avec `trame vue` et `bandeau lu` de la ligne de
+  progression.
+* Le flux natif MJPEG n'est pas gardé (`--record` écrit la luminance décodée par le système) ;
+  l'outil d'enregistrement complet O-4 (étape W-2 de l'étude) n'est pas fait.
+* Pas de journal par état O-1 ni de limitation aux types dans la session (étape W-3a) ; le
+  verrou de magasin entre processus est celui de l'outil (fichier `.verrou-vq-webcam-rx` ouvert
+  sans partage, Windows seulement), pas celui de la session.
+* Pose : propriété classique en log2 secondes seulement (pas de mode étendu `LOCK`) ; un pilote
+  peut ignorer une commande acceptée : se fier aux valeurs relues.
+* Cadence : se fier à la cadence mesurée (bilan, `--probe`), pas à celle du mode ; une webcam
+  en pose automatique dans une pièce sombre peut livrer bien moins d'images qu'annoncé, sous la
+  cadence d'états de l'émetteur.
+* Tenue du temps réel sur un PC donné : à vérifier par la ligne `refusées` et le bilan
+  (`realtime_held`).

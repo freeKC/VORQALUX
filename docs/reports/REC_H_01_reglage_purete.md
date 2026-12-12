@@ -64,9 +64,33 @@ canal de l'étalonnage seul (égaliseur coupé, réglage par défaut du produit 
 sans égaliseur sur GC-E3) ; GA-E3 avec le saut ; canaux propres au temps réel (recalage amorti,
 choix de l'ancre, dégradation graduée).
 
-## 5. Reste à faire pour valider 0,70
+## 5. Charges fausses à 0,70 (MESURE du 2026-12-11 au soir ; `charges_fausses_070.csv`)
 
-Charges fausses à 0,70 (option de seuil dans `ff1-run` ou binaire de diagnostic) ; prises F-r1,
-F-r2, F-r4 ; temps réel sur le téléphone, seuil 0,70 contre défaut, saut actif, essais alternés à
-64 cm (taux de PASS, temps jusqu'au fichier, CRC faux) et en 1920 × 1080 (blocs `c2:3` perdus par
-le saut, charge du LDPC).
+Rejeu par `ff1-run` de `ff1-labreplay`, qui compare chaque charge décodée à la charge émise (fichier
+et journal d'émission), avec l'option de recherche `--ruler-purity` ajoutée ce jour (front du
+récepteur du produit ; sans l'option, sorties identiques à l'octet : relevé F-r3 sans écart).
+
+- **0 charge fausse à 0,70 sur 115 043 blocs au CRC juste** (13 rejeux, 10 prises des séances B, G
+  et H : GC-E1, GC-E3, GC-E5, GC-E5p, GA-E3, HB-E5-1, HB-E5-2, HB-E5p-1, HB-E5p-2, F-r3 ; dont 3 sans
+  égaliseur, réglage du produit) ; à 0,95 : 0 sur 121 517 (6 rejeux).
+- États : 0 état incohérent, 0 état de type faux, 0 observation plus proche d'un état voisin à 0,70,
+  sur 13 689 états et 20 239 observations ; les 19 rejeux concordent état par état avec le rapport
+  `fast-decode` du même seuil.
+- Point à suivre (DIAGNOSTIC) : à 0,70, 14 petites observations du type `c8:0` sont classées
+  « identité douteuse » sur les prises lointaines (GC-E5 4, GC-E5p 1, HB-E5p-1 1, HB-E5p-2 8, contre
+  1 à 0,95 sur cette dernière) : 0,5 à 8,5 % de rangées propres, erreur dure de 0,32 à 0,46 ; leurs
+  états ont tous décodé leurs 3 blocs, justes. HYPOTHÈSE non vérifiée : des rangées d'un autre état
+  admises à 0,70 ; le code correcteur et le CRC les ont absorbées dans tous les cas observés.
+- Écart aux archives : GC-E3, seuls les champs du rejeu « en coset » diffèrent de l'étude G (code 4
+  devenu 0) ; cause non établie ; charges fausses, rejeu réel et étalonnage identiques.
+- NOT RUN : six rejeux à 0,95 avec égaliseur (couverts par les archives G et H), la plupart des prises
+  sans égaliseur, GC-E2, GC-E4, GA-E1, F-r1, F-r2, F-r4, le saut actif (non réglable dans `ff1-run`),
+  le comptage par rangée.
+
+## 6. Reste à faire pour valider 0,70
+
+Faits depuis : charges fausses à 0,70 (§ 5) ; temps réel sur le téléphone (séance I,
+`I_seance.md` : verdict favorable). Restent : prises F-r1, F-r2, F-r4 (images brutes absentes en
+local) ; vidage par rangée des observations « identité douteuse » ; un essai où `c2:2` et `c2:3`
+décodent en temps réel, pour l'interaction avec le saut. Le changement du défaut est une décision
+du propriétaire.

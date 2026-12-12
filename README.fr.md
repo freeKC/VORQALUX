@@ -128,7 +128,8 @@ le runtime de réception expérimental du récepteur Android, et la façade d'é
 d'émission expérimental de l'émetteur Windows), et une crate interne
 [`vq-frame`](crates/vq-frame) pour les contrats d'image de caméra. Seuls un émetteur Windows et un
 récepteur Android existent comme applications (versions de développement), plus un outil en ligne de
-commande ; ni ABI C, ni autre liaison, ni version WebAssembly.
+commande et un premier récepteur expérimental par webcam pour Windows (vérifié par le rejeu d'une
+capture enregistrée, jamais encore sur une émission réelle) ; ni ABI C, ni autre liaison, ni version WebAssembly.
 
 ## Ce qui est démontré aujourd'hui
 
@@ -315,6 +316,7 @@ sous Linux ni sous macOS, et la construction Android ne faisait pas partie de ce
 | `apps/cli` | outil de recherche en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) ; il emploie directement des crates internes et n'est pas un exemple des SDK |
 | `apps/desktop` | émetteur Windows, paquet `vorqalux-desktop`, binaire `vorqalux-tx` (wgpu, plein écran) : fenêtres, affichage et ligne de commande, au-dessus du runtime d'émission de `crates/vorqalux-tx` |
 | `apps/android` | récepteur Android (Kotlin, Compose, Camera2), avec un mode multicapteur expérimental de débogage |
+| `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; pas encore essayé sur une émission réelle |
 | `lab/` | Optical Lab : workspace séparé de caractérisation du canal écran → caméra |
 | `tools/` | scripts et oracle Python indépendant (`tools/sim`) |
 | `docs/` | architecture, décisions (`docs/adr`), rapports et leurs pièces (`docs/reports`), SBOM |

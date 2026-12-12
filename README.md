@@ -123,7 +123,9 @@ existing engine (unstable 0.x API, not published as packages; the reception faca
 experimental reception runtime of the Android receiver, and the emission facade the experimental
 emission runtime of the Windows sender), and an internal crate
 [`vq-frame`](crates/vq-frame) for camera frame contracts. Only a Windows sender and an Android
-receiver exist as applications (development builds), plus a command-line tool; no C ABI, no other
+receiver exist as applications (development builds), plus a command-line tool and a first
+experimental webcam receiver for Windows (checked by replaying a recorded capture, never yet on a
+real emission); no C ABI, no other
 binding, no WebAssembly build.
 
 ## What is demonstrated today
@@ -305,6 +307,7 @@ macOS, and the Android build was not part of that check.
 | `apps/cli` | command-line research tool `vorqalux` (inspection, simulation, offline decoding, benches); it uses internal crates directly and is not an SDK example |
 | `apps/desktop` | Windows sender, package `vorqalux-desktop`, binary `vorqalux-tx` (wgpu, full screen): windows, display and command line, on top of the emission runtime of `crates/vorqalux-tx` |
 | `apps/android` | Android receiver (Kotlin, Compose, Camera2), with an experimental multi-sensor debug mode |
+| `apps/webcam-rx` | experimental webcam receiver for Windows, binary `vq-webcam-rx` (Media Foundation capture into the same native reception session as the phone, persistent resume); depends only on the reception facade; rebuilt the session G file by replaying a recorded capture; not yet tried on a real emission |
 | `lab/` | Optical Lab: separate workspace to characterise the screen-to-camera channel |
 | `tools/` | scripts and an independent Python oracle (`tools/sim`) |
 | `docs/` | architecture, decision records (`docs/adr`), reports and their data (`docs/reports`), SBOM |
