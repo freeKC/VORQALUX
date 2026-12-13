@@ -34,7 +34,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -157,6 +157,23 @@ pub enum SourceChoice {
     /// Rejeu d'un jeu `vqlab-capture-1` par le chemin de la caméra (source simulée).
     Replay(PathBuf),
 }
+
+/// Préréglage de séance (sous-commande `receive`) : l'application s'ouvre sur l'écran Recevoir
+/// des outils experts avec ces réglages et la réception démarre sans clic.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct RecvPreset {
+    /// Taille de capture exigée (30 i/s).
+    pub size: Option<(u32, u32)>,
+    /// Pose manuelle (log2 secondes).
+    pub exposure: Option<i32>,
+    /// Gain manuel (unités du pilote).
+    pub gain: Option<i32>,
+    /// Demander l'accord avant de recevoir (défaut : premier fichier accepté).
+    pub ask: bool,
+}
+
+/// Préréglage donné sur la ligne de commande, lu une fois à la création de l'interface.
+pub static PRESET: OnceLock<RecvPreset> = OnceLock::new();
 
 /// Réglages de l'écran Recevoir.
 #[derive(Debug, Clone, PartialEq)]
@@ -596,6 +613,8 @@ pub struct RecvState {
     /// Parcours simple : démarrer la réception dès qu'une caméra est connue (armé par le clic
     /// sur « Recevoir »).
     pub auto_start: bool,
+    /// Outils experts : démarrage sans clic demandé par un préréglage de séance.
+    pub preset_start: bool,
     /// Parcours simple : caméra changée pendant une réception ; elle reprend sur la nouvelle à
     /// la fin de l'arrêt.
     restart_pending: bool,
@@ -627,6 +646,7 @@ impl RecvState {
             last_notes: Vec::new(),
             message: None,
             auto_start: false,
+            preset_start: false,
             restart_pending: false,
             preview_tex: None,
             preview_size: None,
@@ -705,6 +725,26 @@ impl RecvState {
         if !self.has_camera() {
             self.list_cameras();
         }
+    }
+
+    /// Applique un préréglage de séance : format, pose, accord, et démarrage sans clic à la
+    /// prochaine image de l'écran Recevoir des outils experts.
+    pub fn apply_preset(&mut self, p: &RecvPreset) {
+        if let Some((width, height)) = p.size {
+            self.form.format = FormatChoice::Size {
+                width,
+                height,
+                fps: 30.0,
+            };
+        }
+        if let Some(e) = p.exposure {
+            self.form.exposure = Ctl::Manual(e);
+        }
+        if let Some(g) = p.gain {
+            self.form.gain = Ctl::Manual(g);
+        }
+        self.form.ask_consent = p.ask;
+        self.preset_start = true;
     }
 
     /// Le démarrage automatique peut avoir lieu maintenant : armé, aucune réception ni émission
@@ -1156,6 +1196,13 @@ impl RecvState {
         if self.cameras.is_none() && !self.listing {
             self.list_cameras();
         }
+        if advanced && self.preset_start && !self.listing && self.cameras.is_some() {
+            // Préréglage de séance : un seul essai de démarrage, sans clic.
+            self.preset_start = false;
+            if !sending && self.has_camera() && !self.running() {
+                self.start(true);
+            }
+        }
         let running = self.running();
         ui.label(
             RichText::new(
@@ -1206,13 +1253,16 @@ impl RecvState {
             if let Some(job) = &self.job {
                 let live = lock(&job.live);
                 let phase = live.phase;
+                // L'arrêt reprend le verrou de `live` : il n'est demandé qu'une fois ce verrou
+                // rendu (un appel fait ici, sous le verrou, figeait l'application).
+                let mut stop_clicked = false;
                 ui.horizontal(|ui| {
                     let stopping = phase == Phase::Stopping;
                     if ui
                         .add_enabled(!stopping, egui::Button::new("Arrêter la réception"))
                         .clicked()
                     {
-                        job.request_stop();
+                        stop_clicked = true;
                     }
                     ui.label(match phase {
                         Phase::Opening => "Ouverture de la caméra…",
@@ -1239,6 +1289,9 @@ impl RecvState {
                 }
                 let (sample, reading) = (live.sample.clone(), live.reading.clone());
                 drop(live);
+                if stop_clicked {
+                    job.request_stop();
+                }
                 if let Some(q) = job.question() {
                     ui.separator();
                     if let Some(accept) = consent_question(ui, &q) {

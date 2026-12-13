@@ -12,6 +12,8 @@ Transfert optique ouvert de fichiers, d'un écran vers une caméra, dans un seul
 **Démontré à ce jour**, en exécutions uniques avec l'écran d'un portable et un téléphone : un fichier affiché par l'écran et filmé par le téléphone est reconstruit avec un SHA-256
 identique, sans aucun autre lien entre les deux appareils. Décodé hors ligne sur un PC : 1 303,5 Kio/s
 au réglage retenu. Décodé en temps réel sur le téléphone, lors d'une première prise : 600,4 Kio/s.
+Dans l'autre sens, de l'écran du téléphone vers la webcam intégrée d'un portable, récepteur bien
+plus modeste : 36,7 Kio/s en temps réel (fichier de 1 Mio).
 
 **La vision**, non atteinte : *n'importe quel écran, n'importe quelle caméra, n'importe quel fichier,
 un seul signal optique.* Une émission unique que des récepteurs de qualités très différentes décodent
@@ -146,9 +148,12 @@ pour la première fois (un défaut qui figeait l'écran Envoyer sur un appareil 
 corrigé) : 19,96 états par seconde pendant 371 s à 119,88 Hz mesurés, 0,61 % d'états tenus trop
 longtemps, pixels exacts, trame de 2528 x 1344 dans la mise en page de l'application ; le démarrage
 depuis le menu de partage d'Android et les arrêts immédiats ont été constatés par le propriétaire.
-Le sens du téléphone vers la webcam d'un PC en est à un stade précoce : la webcam se verrouille déjà
-sur la trame et décode le type le plus robuste du signal, et le travail en cours porte sur le débit (voir
-[les essais du 2026-12-13](docs/reports/ESSAIS_telephone_webcam_2026-12-13.md)).
+Le 2026-12-13, un fichier de 1 Mio émis par l'écran du téléphone a été reconstruit en temps réel par
+la webcam intégrée d'un portable (1920 × 1080, 30 images/s), SHA-256 identique, à 36,7 Kio/s
+utiles, avec un programme d'émission adapté aux webcams (type `c6:0` seul) et une pose courte.
+Mesure informelle : une webcam, un téléphone, à main levée ; ce sont des réglages experts, pas
+encore les réglages par défaut des applications (voir [la séance webcam du
+2026-12-13](docs/reports/SEANCE_webcam_2026-12-13.md)).
 **Pas encore exécuté** : l'affichage de la progression d'après les symboles collectés. Une émission fenêtrée a été lue par le téléphone dans un essai informel arrêté à 80 %
 d'un fichier de 25,5 Mo. La trame émise est ajustée à la surface
 disponible par une règle unique, sans aucun format optique nouveau ; ni ABI C, ni autre liaison,
@@ -356,7 +361,7 @@ passent aussi.
 | `apps/cli` | outil de recherche en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) ; il emploie directement des crates internes et n'est pas un exemple des SDK |
 | `apps/desktop` | application Windows, paquet `vorqalux-desktop`, binaire `vorqalux-tx` (wgpu, egui) : émetteur plein écran et ligne de commande au-dessus du runtime d'émission de `crates/vorqalux-tx` ; accueil expérimental Envoyer / Recevoir / Mode avancé, émission dans une fenêtre redimensionnable (la trame est réajustée à la fenêtre, le même fichier se poursuit) et réception par webcam par la bibliothèque de `apps/webcam-rx`, avec un aperçu de la caméra en miroir gardé en mémoire et une question d'accord pour chaque fichier annoncé ; les deux écrans ont servi sur du matériel réel le 2026-12-13 (voir plus haut) |
 | `apps/android` | application Android (Kotlin, Compose, Camera2) : récepteur, avec un mode multicapteur expérimental de débogage, et premier écran Envoyer expérimental (accueil Envoyer / Recevoir / Mode avancé ; première émission sur un appareil le 2026-12-13) ; accord demandé pour chaque fichier annoncé |
-| `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; premières réceptions d'une émission réelle du téléphone le 2026-12-13, à un stade précoce (voir [le rapport](docs/reports/ESSAIS_telephone_webcam_2026-12-13.md)) ; aussi une bibliothèque employée par l'écran Recevoir de l'application Windows |
+| `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; a reconstruit le 2026-12-13 un fichier de 1 Mio depuis une émission réelle du téléphone (voir [le rapport](docs/reports/SEANCE_webcam_2026-12-13.md)) ; aussi une bibliothèque employée par l'écran Recevoir de l'application Windows |
 | `lab/` | Optical Lab : workspace séparé de caractérisation du canal écran → caméra |
 | `tools/` | scripts et oracle Python indépendant (`tools/sim`) |
 | `docs/` | architecture, décisions (`docs/adr`), rapports et leurs pièces (`docs/reports`), SBOM |

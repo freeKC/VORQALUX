@@ -156,6 +156,23 @@ impl BroadcastArgs {
 enum Cmd {
     /// Interface graphique (défaut), avec un fichier facultatif à préparer.
     Gui { file: Option<PathBuf> },
+    /// Outil de séance : ouvre l'écran Recevoir des outils experts avec ces réglages et
+    /// démarre la réception sans clic (la caméra s'ouvre aussitôt).
+    #[command(hide = true)]
+    Receive {
+        /// Taille de capture exigée, par exemple 1920x1080 (30 i/s).
+        #[arg(long)]
+        size: Option<String>,
+        /// Pose manuelle en log2 secondes (-7 = 7,8 ms).
+        #[arg(long, allow_negative_numbers = true)]
+        exposure: Option<i32>,
+        /// Gain manuel (unités du pilote).
+        #[arg(long)]
+        gain: Option<i32>,
+        /// Demander l'accord avant de recevoir (défaut : premier fichier accepté).
+        #[arg(long)]
+        ask: bool,
+    },
     /// Liste les écrans : index, résolution physique, fréquence, échelle.
     Displays {
         /// Sortie JSON.
@@ -387,6 +404,24 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
     match cli.command {
         None | Some(Cmd::Gui { file: None }) => run_gui(None),
         Some(Cmd::Gui { file }) => run_gui(file),
+        Some(Cmd::Receive {
+            size,
+            exposure,
+            gain,
+            ask,
+        }) => {
+            let size = size
+                .as_deref()
+                .map(vq_webcam_rx::mode::parse_size)
+                .transpose()?;
+            let _ = recv::PRESET.set(recv::RecvPreset {
+                size,
+                exposure,
+                gain,
+                ask,
+            });
+            run_gui(None)
+        }
         Some(Cmd::Displays { json }) => {
             let el = event_loop()?;
             let mut app = App::new(Mode::Displays, el.create_proxy());

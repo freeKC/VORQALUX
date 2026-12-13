@@ -1052,6 +1052,10 @@ impl ApplicationHandler<UserEvent> for App {
                 if let Some(p) = initial {
                     gui.screen = Screen::Send;
                     gui.open_file(p);
+                } else if let Some(p) = crate::recv::PRESET.get() {
+                    gui.advanced = true;
+                    gui.screen = Screen::Receive;
+                    gui.recv.apply_preset(p);
                 }
                 self.gui = Some(gui);
             }
