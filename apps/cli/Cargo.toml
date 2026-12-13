@@ -30,7 +30,9 @@ vq-sched = { path = "../../crates/sched" }
 # (analyze, optical, sim).
 vq-phy = { path = "../../crates/phy", features = ["rayon", "timing"] }
 vq-sim = { path = "../../crates/sim" }
-vq-rx = { path = "../../crates/rx" }
+# Features explicites (MIG-9c) : magasins dans des dossiers (`--store`) et fils de décodage
+# (`--workers`).
+vq-rx = { path = "../../crates/rx", features = ["fs", "threads"] }
 # Profil rapide FF1 (ADR 0012, lot L4 : `fast-logical`) : format et charges de blocs. Features
 # explicites (MIG-9d) : `fast-decode` (pool rayon, durées) et `--realtime` (pipeline à fils).
 vq-fast = { path = "../../crates/fast", features = ["rayon", "timing", "threads"] }

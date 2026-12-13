@@ -1,4 +1,4 @@
-# Empreintes attendues de la démonstration WebAssembly (MIG-9a, MIG-9d), une ligne `nom valeur` chacune,
+# Empreintes attendues de la démonstration WebAssembly (MIG-9a, MIG-9d, MIG-9c), une ligne `nom valeur` chacune,
 # dans l'ordre de vq_wasm_smoke::empreintes. Fichier UNIQUE, lu tel quel par le test natif
 # (tests/natif.rs) et par tools/wasm_smoke.mjs ; aucun des deux ne le réécrit. Les lignes `#`
 # et vides sont ignorées.
@@ -14,7 +14,11 @@
 #   vq-frame-copie-luma8 : ligne image du réglage 1 (même image relue par un bail vq-frame) ;
 #   raptorq-k40-* : AUCUN vecteur figé RaptorQ dans le dépôt (crates/fountain/tests/conformance.rs) ;
 #     empreinte des dix symboles de réparation relevée par le calcul natif le 2026-12-12 sur
-#     vq-fountain inchangé (raptorq 2.0.2), aller-retour attendu « ok ».
+#     vq-fountain inchangé (raptorq 2.0.2), aller-retour attendu « ok » ;
+#   reconstruction-memoire-* (MIG-9c) : AUCUN vecteur figé ; SHA-256 de la source (30 000 octets
+#     pseudo-aléatoires) et du fichier publié relu depuis MemoryStorage (égaux, contrôlé), bilan
+#     (« identique à la source : oui », contrôlé) et fichiers du stockage relevés par le calcul
+#     natif le 2026-12-13.
 crc32c-123456789 e3069283
 manifeste-v1-id 3cae81ac4aa005396ab48a50b2d184a8e259e112f043cf42209842071190e238
 merkle-trois-chunks-racine e31de760e24057a88e0aa4638818092eba13a5d6416c79479c79e363cc4bece3
@@ -38,3 +42,7 @@ reception-ff1-1-etats 1 état(s), 9 bloc(s) décodé(s), 0 perdu(s)
 vq-frame-copie-luma8 5ee78e2f
 raptorq-k40-reparation-sha256 d2739cc21b23e245a266b4d0ef299e8a1d8bf3c77a7621ad3b9c3ff7a1a4236e
 raptorq-k40-aller-retour ok
+reconstruction-memoire-source-sha256 4c9ce5c42db88c6584aca096a742bbcb6f1786f175d0e973bc2bc5782d5c33f7
+reconstruction-memoire-sha256 4c9ce5c42db88c6584aca096a742bbcb6f1786f175d0e973bc2bc5782d5c33f7
+reconstruction-memoire-bilan 11 état(s) émis, 9 décodé(s), 30000 octets publiés, identique à la source : oui
+reconstruction-memoire-stockage sessions/896c8f89b02c1aa952d2f18d6e155aa9276f354374857602f300a97593194053/commits.log:116 sessions/896c8f89b02c1aa952d2f18d6e155aa9276f354374857602f300a97593194053/final/demo-memoire.bin:30000 sessions/896c8f89b02c1aa952d2f18d6e155aa9276f354374857602f300a97593194053/manifest.bin:256

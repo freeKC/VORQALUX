@@ -1,7 +1,6 @@
 //! Petits utilitaires internes.
 
 use std::io::{self, Read};
-use std::path::Path;
 
 /// Hexadécimal minuscule.
 pub(crate) fn hex(bytes: &[u8]) -> String {
@@ -41,20 +40,6 @@ pub(crate) fn read_full<R: Read + ?Sized>(reader: &mut R, buf: &mut [u8]) -> io:
         }
     }
     Ok(filled)
-}
-
-/// Rend durable une création ou un renommage dans `dir`. Sous Windows, std ne permet pas
-/// d'ouvrir un répertoire : NTFS journalise de toute façon les métadonnées, on ne fait rien.
-pub(crate) fn sync_dir(dir: &Path) -> io::Result<()> {
-    #[cfg(unix)]
-    {
-        std::fs::File::open(dir)?.sync_all()?;
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = dir;
-    }
-    Ok(())
 }
 
 /// Générateur SplitMix64 : choix déterministes (sous-ensembles de symboles) reproductibles,

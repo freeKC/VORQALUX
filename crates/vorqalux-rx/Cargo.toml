@@ -20,8 +20,10 @@ description = "Façade de réception VORQALUX (MIG-1a) : réexporte par liste bl
 # des crates de format admises par DEP-2 ; ils sont déjà tirés par vq-rx et vq-phy, la façade
 # n'ajoute aucun paquet au graphe de la réception.
 [dependencies]
-# Récepteur logique persistant (couche 2) et ingestion FF1.
-vq-rx = { path = "../rx" }
+# Récepteur logique persistant (couche 2) et ingestion FF1. Features explicites (MIG-9c) :
+# magasin dans un dossier (`Receiver::open`, chemins des sessions et du fichier publié) et fils de
+# décodage (`decode_threads` de la configuration).
+vq-rx = { path = "../rx", features = ["fs", "threads"] }
 # Réception P0 : démodulateur, voies. Features explicites (MIG-9d) : tuiles en parallèle et
 # durées des étapes du démodulateur.
 vq-phy = { path = "../phy", features = ["rayon", "timing"] }

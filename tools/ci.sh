@@ -11,14 +11,16 @@
 #   2. cargo clippy --workspace --all-targets -- -D warnings
 #   3. cargo test --workspace --no-fail-fast            (sauté avec --rapide)
 #   4. python tools/check_deps.py                        (rapport complet, pour information)
-#   5. python tools/check_deps.py --strict --regles DEP-1,DEP-2      BLOQUANT :
-#      le graphe normal de vorqalux-tx ne contient aucune crate de réception (DEP-1) et celui de
-#      vorqalux-rx ni l'ordonnancement ni les runtimes d'émission (DEP-2).
+#   5. python tools/check_deps.py --strict --regles DEP-1,DEP-2,DEP-3      BLOQUANT :
+#      le graphe normal de vorqalux-tx ne contient aucune crate de réception (DEP-1), celui de
+#      vorqalux-rx ni l'ordonnancement ni les runtimes d'émission (DEP-2), et les couches 0 à 2
+#      n'emploient ni fil, ni horloge, ni fichier, ni rayon hors de leurs features (DEP-3, depuis
+#      MIG-9c).
 #   6. WebAssembly (MIG-9a), BLOQUANT : cargo build --target wasm32-unknown-unknown
 #      --no-default-features de vq-wire, vq-content, vq-fountain, vq-frame, vq-softfec, vq-p0,
-#      vq-ff1, vq-sched (depuis MIG-9b), vq-phy et vq-fast (depuis MIG-9d) ; démonstration
-#      crates/wasm-smoke (hors workspace) : fmt, clippy et test natif, module .wasm, puis
-#      node tools/wasm_smoke.mjs (Node requis : son absence est un échec).
+#      vq-ff1, vq-sched (depuis MIG-9b), vq-phy et vq-fast (depuis MIG-9d), vq-rx (depuis MIG-9c) ;
+#      démonstration crates/wasm-smoke (hors workspace) : fmt, clippy et test natif, module
+#      .wasm, puis node tools/wasm_smoke.mjs (Node requis : son absence est un échec).
 #
 # --wasm-seul : étape 6 seule (démonstration WebAssembly en une commande). -j N : parallélisme de
 # cargo et des tests (défaut 4). --sortie : dossier des journaux (défaut : un
@@ -37,7 +39,7 @@ while [ $# -gt 0 ]; do
     --wasm-seul) wasm_seul=1; shift ;;
     -j) j="${2:?-j : nombre attendu}"; shift 2 ;;
     --sortie) sortie="${2:?--sortie : dossier attendu}"; shift 2 ;;
-    -h|--help) sed -n '2,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,30p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "option inconnue : $1" >&2; exit 64 ;;
   esac
 done
@@ -94,7 +96,7 @@ smoke_node() {
 }
 etapes_wasm() {
   local c
-  for c in vq-wire vq-content vq-fountain vq-frame vq-softfec vq-p0 vq-ff1 vq-sched vq-phy vq-fast; do
+  for c in vq-wire vq-content vq-fountain vq-frame vq-softfec vq-p0 vq-ff1 vq-sched vq-phy vq-fast vq-rx; do
     etape "wasm_$c" oui cargo build -p "$c" --target wasm32-unknown-unknown --no-default-features \
       --locked --offline -j "$j"
   done
@@ -117,7 +119,7 @@ if [ "$wasm_seul" = 0 ]; then
   fi
   etape check_deps non py tools/check_deps.py
   tail -1 "$sortie/check_deps.txt" | sed 's/^/      /'
-  etape check_deps_dep1_dep2 oui py tools/check_deps.py --strict --regles DEP-1,DEP-2
+  etape check_deps_strict oui py tools/check_deps.py --strict --regles DEP-1,DEP-2,DEP-3
 fi
 etapes_wasm
 

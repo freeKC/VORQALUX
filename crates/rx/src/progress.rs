@@ -3,6 +3,7 @@
 //! Tout ce qui est exposé ici est un fait mesuré : aucun compteur n'est estimé ni simulé. La
 //! progression principale est la somme exacte des longueurs réelles des chunks VERIFIED.
 
+#[cfg(feature = "fs")]
 use std::path::PathBuf;
 
 use serde::{Serialize, Serializer};
@@ -238,8 +239,12 @@ pub struct ManifestInfo {
 }
 
 /// Fichier publié après vérification intégrale (preuves de tous les chunks puis SHA-256).
+/// Contenu relisible depuis le stockage par [`crate::Receiver::open_final_file`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct FinalFile {
+    /// Emplacement dans le système de fichiers ([`crate::Storage::locate`]) ; chemin logique
+    /// relatif à la racine du stockage si celui-ci n'en a pas (feature `fs`).
+    #[cfg(feature = "fs")]
     pub path: PathBuf,
     pub size: u64,
     #[serde(serialize_with = "ser_hex")]

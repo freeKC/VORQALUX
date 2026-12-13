@@ -1,7 +1,9 @@
 # Démonstration WebAssembly (étape MIG-9a de docs/product/SDK_ARCHITECTURE.md § 17) : première
 # exécution `wasm32-unknown-unknown` des couches 0 et 1 côté émission, vérifiable hors navigateur ;
 # première réception FF1 (MIG-9d) : états rendus par vq-ff1, relus par le récepteur hors ligne de
-# vq-fast (`Ff1Receiver`) sur le fil appelant, sans horloge.
+# vq-fast (`Ff1Receiver`) sur le fil appelant, sans horloge ; première reconstruction de fichier
+# (MIG-9c) : préparation depuis la mémoire, états FF1, Ff1Receiver, puis récepteur persistant de
+# vq-rx sur un stockage en mémoire.
 # HORS du workspace (la table [workspace] ci-dessous en fait son propre workspace), comme
 # crates/fast/devbench ; outil de contrôle, pas une bibliothèque publiée.
 #
@@ -37,6 +39,9 @@ vq-softfec = { path = "../softfec", default-features = false }
 vq-ff1 = { path = "../vq-ff1", default-features = false }
 # Réception FF1 (MIG-9d) : récepteur hors ligne sans rayon, sans horloge, sans pipeline à fils.
 vq-fast = { path = "../fast", default-features = false }
+# Récepteur persistant (MIG-9c) : ingestion FF1 et reconstruction du fichier sur un stockage en
+# mémoire (MemoryStorage), sans les features `fs` ni `threads`.
+vq-rx = { path = "../rx", default-features = false }
 
 [workspace]
 

@@ -1,0 +1,177 @@
+== ouverture
+create_dir_all sessions : ok
+list sessions
+fin de list sessions : ok
+== confirmation
+create_dir_all sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745 : ok
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/manifest.tmp -w-ct -> #1
+  #1 write 256 -> 256
+  #1 sync_all
+  #1 close
+rename sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/manifest.tmp -> sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/manifest.bin : ok
+exists sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols : false
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/file.part rw-ct -> #2
+  #2 set_len 1571864
+  #2 sync_all
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/commits.log rw-ct -> #3
+  #3 write 52 -> 52
+  #3 sync_all
+create_dir_all sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols : ok
+list sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols
+fin de list sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols : ok
+sync_dir sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745 : ok
+== blocs 0 et 1 entrelacés
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg --ac- -> #4
+  #4 write 65424 -> 65424
+  #4 write 65392 -> 65392 ×3
+  #4 write 6432 -> 6432
+  #4 sync_data
+  #4 write 65392 -> 65392
+== décodage du bloc 0
+  #2 seek Start(0)
+  #2 write 262144 -> 262144
+  #2 sync_data
+  #3 seek Start(52)
+  #3 write 116 -> 116
+  #3 sync_data
+== suite du bloc 1
+  #4 write 65392 -> 65392
+  #4 write 50920 -> 50920
+  #4 close
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg r---- -> #5
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.tmp -w-ct -> #6
+  #6 write 65424 -> 65424
+  #6 write 65392 -> 65392
+  #5 close
+  #6 write 44220 -> 44220
+  #6 sync_all
+  #6 close
+rename sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.tmp -> sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg : ok
+sync_dir sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols : ok
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg --ac- -> #7
+  #7 write 65392 -> 65392
+  #7 write 20904 -> 20904
+  #7 sync_data
+== décodage du bloc 1
+  #2 seek Start(262144)
+  #2 write 262144 -> 262144
+  #2 sync_data
+  #3 seek Start(168)
+  #3 write 116 -> 116
+  #3 sync_data
+  #7 write 13400 -> 13400
+  #7 close
+remove_file sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg : ok
+== bloc 2 partiel
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg --ac- -> #8
+  #8 write 65424 -> 65424
+== arrêt
+  #8 write 26264 -> 26264
+  #8 sync_data
+  #8 close
+  #3 close
+  #2 close
+== réouverture
+create_dir_all sessions : ok
+list sessions
+  entrée bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/manifest.bin r---- -> #9
+  #9 close
+fin de list sessions : ok
+== reprise
+exists sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/file.part : true
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/file.part rw--- -> #10
+  #10 size
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/commits.log rw--- -> #11
+  #11 size
+  #11 seek Start(284)
+  #10 size
+create_dir_all sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols : ok
+list sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols
+  entrée seg-00000000.seg
+  taille de l'entrée seg-00000000.seg : ok
+fin de list sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols : ok
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg rw--- -> #12
+  #12 size
+  #12 close
+== bloc 2
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg r---- -> #13
+  #13 close
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg --ac- -> #14
+  #14 write 268 -> 268
+  #14 sync_data
+  #14 write 65392 -> 65392 ×2
+  #14 write 47972 -> 47972
+  #14 sync_data
+  #14 write 4020 -> 4020
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg r---- -> #15
+  #15 close
+  #10 seek Start(524288)
+  #10 write 262144 -> 262144
+  #10 sync_data
+  #11 seek Start(284)
+  #11 write 116 -> 116
+  #11 sync_data
+  #14 close
+remove_file sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg : ok
+== bloc 3
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg --ac- -> #16
+  #16 write 65424 -> 65424
+  #16 write 65392 -> 65392 ×3
+  #16 write 268 -> 268
+  #16 sync_data
+  #10 seek Start(786432)
+  #10 write 262144 -> 262144
+  #10 sync_data
+  #11 seek Start(400)
+  #11 write 116 -> 116
+  #11 sync_data
+  #16 write 12864 -> 12864
+  #16 close
+remove_file sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg : ok
+== bloc 4
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg --ac- -> #17
+  #17 write 65424 -> 65424
+  #17 write 65392 -> 65392 ×2
+  #17 write 58960 -> 58960
+  #17 sync_data
+  #10 seek Start(1048576)
+  #10 write 262144 -> 262144
+  #10 sync_data
+  #11 seek Start(516)
+  #11 write 116 -> 116
+  #11 sync_data
+  #17 write 19564 -> 19564
+  #17 close
+remove_file sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg : ok
+== bloc 5
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg --ac- -> #18
+  #18 write 65424 -> 65424
+  #18 write 65392 -> 65392 ×2
+  #18 write 52260 -> 52260
+  #18 sync_data
+  #10 seek Start(1310720)
+  #10 write 261144 -> 261144
+  #10 sync_data
+  #11 seek Start(632)
+  #11 write 116 -> 116
+  #11 sync_data
+  #18 write 26264 -> 26264
+  #18 close
+remove_file sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols/seg-00000000.seg : ok
+== finalisation
+  #10 sync_all
+  #10 seek Start(0)
+create_dir_all sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/final : ok
+  #10 close
+rename sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/file.part -> sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/final/ops.bin : ok
+sync_dir sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/final : ok
+  #11 seek Start(748)
+  #11 write 44 -> 44
+  #11 sync_data
+remove_dir_all sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/symbols : ok
+== relecture du fichier publié
+open sessions/bea8a87e2e2e9d497b47ea9dc52a64510981485d80f6ab52133f0b17e5156745/final/ops.bin r---- -> #19
+  #19 close
+== fermeture
+  #11 close

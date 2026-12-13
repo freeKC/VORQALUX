@@ -1,5 +1,6 @@
 //! Démonstration WebAssembly des couches 0 et 1 côté émission (MIG-9a,
-//! `docs/product/SDK_ARCHITECTURE.md` § 17) et première réception FF1 (MIG-9d).
+//! `docs/product/SDK_ARCHITECTURE.md` § 17), première réception FF1 (MIG-9d) et première
+//! reconstruction de fichier par le récepteur persistant sur un stockage en mémoire (MIG-9c).
 //!
 //! [`empreintes`] est une fonction pure : sans fichier, sans fil, sans horloge, elle recalcule une
 //! liste d'empreintes à partir de vecteurs figés du dépôt et la rend en texte (une ligne
@@ -17,7 +18,12 @@
 //!   `timing` ni `threads` : CRC32C des charges décodées, par rang de bloc (égales aux charges
 //!   émises, ligne `ff1-1-charges`), et nombre d'états et de blocs décodés ;
 //! * `raptorq-k40-*` : aller-retour RaptorQ de `vq-fountain` (aucun vecteur figé RaptorQ dans le
-//!   dépôt, voir `crates/fountain/tests/conformance.rs` : empreinte relevée par le calcul natif).
+//!   dépôt, voir `crates/fountain/tests/conformance.rs` : empreinte relevée par le calcul natif) ;
+//! * `reconstruction-memoire-*` : un fichier de 30 000 octets préparé depuis la mémoire, émis en
+//!   états FF1 (1920 × 1080, M = 8, code 3), rendu, relu par `Ff1Receiver`, puis reçu par le
+//!   récepteur persistant de `vq-rx` sur `MemoryStorage` (sans fichier ni fil) jusqu'au fichier
+//!   publié, relu depuis le stockage : SHA-256 de la source et du fichier relu (égaux), bilan et
+//!   fichiers du stockage avec leur taille.
 //!
 //! Exports C (module `.wasm`) : [`vq_smoke_calculer`] calcule la liste et rend sa longueur en
 //! octets, [`vq_smoke_octet`] en rend un octet. Aucun pointeur n'est partagé avec l'hôte : il lit
@@ -26,14 +32,19 @@
 #![deny(unsafe_code)]
 
 use std::fmt::Write as _;
+use std::io::Read as _;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
+use vq_content::{prepare_source, MemorySource};
 use vq_fast::ff1::{Ff1Receiver, Ff1ReceiverConfig};
 use vq_fast::front::FrameInput;
 use vq_ff1::packet::{build_payload, BlockHeader, BlockKind, SYMBOL_LEN};
 use vq_ff1::{mire_payload, Ff1CodeSet, Ff1Format, Ff1Geometry, Ff1Header, Ff1Renderer, FLAG_MIRE};
 use vq_fountain::{BlockDecoder, BlockEncoder};
 use vq_frame::{FrameMeta, OwnedFrame, SourceKind};
+use vq_rx::ff1::{ff1_limits, Ff1Ingest};
+use vq_rx::{MemoryStorage, Receiver};
 use vq_softfec::prng::SplitMix;
 
 fn hex(b: &[u8]) -> String {
@@ -257,6 +268,152 @@ fn raptorq(s: &mut String) {
     );
 }
 
+/// Reconstruction d'un fichier en mémoire (MIG-9c) : 30 000 octets pseudo-aléatoires préparés
+/// depuis la mémoire (`MemorySource`, préparation mono-fil de `vq-content`), émis en états FF1
+/// (1920 × 1080, M = 8, code 3 : 21 blocs de 6 symboles par état ; symboles RaptorQ du chunk,
+/// sources puis réparations, manifeste dans le premier bloc de chaque état ; un chunk exige
+/// K = 1024 symboles, soit 9 états), rendus par `vq-ff1`, relus par
+/// `Ff1Receiver` (caméra identité), remis au récepteur persistant de `vq-rx` sur
+/// `MemoryStorage` (sans les features `fs` ni `threads`) jusqu'au fichier publié, relu depuis le
+/// stockage. Rend les lignes du SHA-256 relu, du bilan et du contenu du stockage.
+fn reconstruction(s: &mut String) {
+    const TAILLE: usize = 30_000;
+    const MAX_ETATS: u32 = 16;
+    let mut rng = SplitMix::new(0x9C_F11E);
+    let data: Vec<u8> = (0..TAILLE.div_ceil(8))
+        .flat_map(|_| rng.next_u64().to_le_bytes())
+        .take(TAILLE)
+        .collect();
+    let mut src = MemorySource::new(data.clone());
+    let prepared =
+        prepare_source(&mut src, &mut |_, _| {}, &AtomicBool::new(false)).expect("préparation");
+    let manifest = vq_wire::ManifestV1::new(
+        prepared.file_size,
+        prepared.file_sha256,
+        prepared.merkle_root,
+        "demo-memoire.bin",
+    )
+    .expect("manifeste");
+    let manifest_bytes = manifest.to_bytes();
+
+    // Émission : symboles du chunk 0, sources puis réparations, dans l'ordre des blocs.
+    let format = Ff1Format {
+        width: 1920,
+        height: 1080,
+        module: 8,
+        cell_px: 2,
+        code: 3,
+    };
+    let codes = Ff1CodeSet::Decided;
+    let geo = Arc::new(Ff1Geometry::new_in(format, codes).expect("géométrie"));
+    let mut renderer = Ff1Renderer::new(Arc::clone(&geo), 0, manifest.tag()).expect("rendu");
+    let m = geo.capacity.symbols_per_block;
+    let record = prepared.read_record_from(&mut src, 0).expect("record");
+    let encoder = BlockEncoder::new(&record).expect("encodeur");
+    let mut esi = 0u32;
+    let mut charges = || -> Vec<Vec<u8>> {
+        (0..geo.capacity.blocks)
+            .map(|j| {
+                let kind = if j == 0 {
+                    BlockKind::ManifestAndData
+                } else {
+                    BlockKind::Data
+                };
+                let h = BlockHeader {
+                    kind,
+                    first_esi: esi,
+                    chunk: 0,
+                };
+                let syms: Vec<[u8; SYMBOL_LEN]> = (0..h.data_symbols(m) as u32)
+                    .map(|i| encoder.symbol(esi + i))
+                    .collect();
+                esi += syms.len() as u32;
+                let mut out = vec![0u8; geo.payload_len()];
+                build_payload(&h, (j == 0).then_some(&manifest_bytes), &syms, m, &mut out)
+                    .expect("charge valide");
+                out
+            })
+            .collect()
+    };
+
+    // Réception : récepteur hors ligne, puis récepteur persistant sur un stockage en mémoire.
+    let storage = MemoryStorage::new();
+    let rx = Receiver::with_storage(Box::new(storage.clone()), ff1_limits(64)).expect("récepteur");
+    let mut ingest = Ff1Ingest::new(rx, codes);
+    let mut front = Ff1Receiver::new(Ff1ReceiverConfig::default());
+    let mut etats = 0u32;
+    let avancer = |ingest: &mut Ff1Ingest, decodes: &[vq_fast::ff1::StateDecoded], n: u32| {
+        for st in decodes {
+            ingest.ingest_state(st);
+        }
+        let r = ingest.receiver_mut();
+        r.set_time(u64::from(n) * 67);
+        if let Some(pm) = r.pending_manifest() {
+            r.confirm(pm.manifest_id).expect("accord");
+        }
+        r.run_until_idle().expect("décodage");
+        r.chunk_counts().verified == prepared.chunk_count
+    };
+    let mut complet = false;
+    for n in 0..MAX_ETATS {
+        let counter = 0x0C00_0000 + n;
+        let pl = charges();
+        let refs: Vec<&[u8]> = pl.iter().map(Vec::as_slice).collect();
+        let img = renderer
+            .render_state(counter, &refs)
+            .expect("rendu")
+            .to_vec();
+        let step = front.push_frame(&FrameInput {
+            index: u64::from(n),
+            ts: None,
+            dropped_before: 0,
+            luma: &img,
+            width: 1920,
+            height: 1080,
+        });
+        etats = n + 1;
+        complet = avancer(&mut ingest, &step.states, n);
+        if complet {
+            break;
+        }
+    }
+    if !complet {
+        let reste = front.flush();
+        avancer(&mut ingest, &reste, etats);
+    }
+    let r = ingest.receiver_mut();
+    let fin = r.finalize().expect("finalisation");
+    let mut relu = Vec::new();
+    r.open_final_file()
+        .expect("fichier publié")
+        .read_to_end(&mut relu)
+        .expect("lecture");
+    let _ = writeln!(
+        s,
+        "reconstruction-memoire-source-sha256 {}",
+        hex(&vq_content::sha256(&data))
+    );
+    let _ = writeln!(
+        s,
+        "reconstruction-memoire-sha256 {}",
+        hex(&vq_content::sha256(&relu))
+    );
+    let _ = writeln!(
+        s,
+        "reconstruction-memoire-bilan {} état(s) émis, {} décodé(s), {} octets publiés, identique à la source : {}",
+        etats,
+        ingest.stats().states,
+        fin.size,
+        if relu == data { "oui" } else { "NON" }
+    );
+    let fichiers: Vec<String> = storage
+        .files()
+        .iter()
+        .map(|p| format!("{p}:{}", storage.read_file(p).map_or(0, |b| b.len())))
+        .collect();
+    let _ = writeln!(s, "reconstruction-memoire-stockage {}", fichiers.join(" "));
+}
+
 /// Liste des empreintes, une ligne `nom valeur` chacune, dans un ordre fixe.
 pub fn empreintes() -> String {
     let mut s = String::new();
@@ -267,6 +424,7 @@ pub fn empreintes() -> String {
     reception(&mut s, &first);
     let _ = writeln!(s, "vq-frame-copie-luma8 {}", frame_copy(first));
     raptorq(&mut s);
+    reconstruction(&mut s);
     s
 }
 

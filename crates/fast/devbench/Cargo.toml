@@ -35,8 +35,9 @@ path = "src/main.rs"
 vq-fast = { path = "..", features = ["rayon", "timing", "threads"] }
 # Décodeur LDPC entier par lots de 16, bruit portable, codes FF1.
 vq-softfec = { path = "../../softfec" }
-# Ingestion FF1 (`Ff1Ingest`) et récepteur de fichiers.
-vq-rx = { path = "../../rx" }
+# Ingestion FF1 (`Ff1Ingest`) et récepteur de fichiers. Feature explicite (MIG-9c) : magasin dans
+# un dossier (`Receiver::open`) ; aucun fil de décodage (`worker_threads = 0`).
+vq-rx = { path = "../../rx", features = ["fs"] }
 # Producteur d'états FF1 (fichier → charges de blocs) pour l'ingestion sans optique.
 vq-sched = { path = "../../sched" }
 rayon = "=1.12.0"

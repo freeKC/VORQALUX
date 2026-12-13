@@ -58,14 +58,13 @@
 //! quand les morts dominent. Écritures tamponnées ; fsync par lots à l'initiative de l'appelant.
 
 use std::collections::{BTreeSet, HashMap};
-use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufReader, BufWriter, Seek, SeekFrom, Write};
-use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 use vq_wire::{crc32c, MAX_ESI};
 
 use crate::lru::Lru;
+use crate::storage::{OpenMode, Storage, StorageFile, StorePath};
 use crate::util::read_full;
 
 pub(crate) const SEG_MAGIC: [u8; 8] = *b"VQRXSEG1";
@@ -184,7 +183,7 @@ pub(crate) mod fault {
 }
 
 /// Fichier de segment ; en test, point d'injection de fautes. Sans surcoût hors test.
-struct SegFile(File);
+struct SegFile(Box<dyn StorageFile>);
 
 impl SegFile {
     fn sync_data(&self) -> io::Result<()> {
@@ -237,14 +236,14 @@ pub(crate) struct ScanStats {
 }
 
 pub(crate) struct SymbolStore {
-    dir: PathBuf,
+    dir: StorePath,
     tag: [u8; 8],
     group_blocks: u32,
     /// Taille de chaque segment (en-tête + enregistrements, tampon d'écriture compris).
     sizes: HashMap<u32, u64>,
     writers: Lru<u32, BufWriter<SegFile>>,
     /// Descripteurs de lecture ponctuelle, par groupe.
-    readers: Lru<u32, File>,
+    readers: Lru<u32, Box<dyn StorageFile>>,
     /// Groupes écrits depuis le dernier fsync réussi.
     dirty: BTreeSet<u32>,
     total: u64,
@@ -253,31 +252,34 @@ pub(crate) struct SymbolStore {
 impl SymbolStore {
     /// Ouvre (ou crée) le répertoire ; supprime les réécritures interrompues (`*.tmp`).
     pub(crate) fn open(
-        dir: &Path,
+        st: &mut dyn Storage,
+        dir: &StorePath,
         tag: [u8; 8],
         group_blocks: u32,
         open_segments: usize,
     ) -> io::Result<SymbolStore> {
-        fs::create_dir_all(dir)?;
+        st.create_dir_all(dir)?;
         let mut sizes = HashMap::new();
         let mut total = 0u64;
-        for entry in fs::read_dir(dir)? {
-            let entry = entry?;
-            let name = entry.file_name();
-            let Some(name) = name.to_str() else { continue };
+        st.list(dir, &mut |st, entry| {
+            let Some(name) = entry.name() else {
+                return Ok(());
+            };
             if name.ends_with(".tmp") {
-                fs::remove_file(entry.path())?;
-                continue;
+                let path = dir.join(name);
+                st.remove_file(&path)?;
+                return Ok(());
             }
             let Some(group) = parse_segment_name(name) else {
-                continue;
+                return Ok(());
             };
-            let len = entry.metadata()?.len();
+            let len = entry.size()?;
             sizes.insert(group, len);
             total = total.saturating_add(len);
-        }
+            Ok(())
+        })?;
         Ok(SymbolStore {
-            dir: dir.to_path_buf(),
+            dir: dir.clone(),
             tag,
             group_blocks: group_blocks.max(1),
             sizes,
@@ -315,12 +317,12 @@ impl SymbolStore {
         self.sizes.len()
     }
 
-    fn seg_path(&self, group: u32) -> PathBuf {
-        self.dir.join(format!("seg-{group:08x}.seg"))
+    fn seg_path(&self, group: u32) -> StorePath {
+        self.dir.join(&format!("seg-{group:08x}.seg"))
     }
 
-    fn tmp_path(&self, group: u32) -> PathBuf {
-        self.dir.join(format!("seg-{group:08x}.tmp"))
+    fn tmp_path(&self, group: u32) -> StorePath {
+        self.dir.join(&format!("seg-{group:08x}.tmp"))
     }
 
     /// Ferme le tampon d'écriture d'un groupe après l'avoir vidé (sans fsync). En cas
@@ -341,6 +343,7 @@ impl SymbolStore {
     /// invalide ou incomplète est tronquée. Un en-tête invalide fait écarter tout le segment.
     pub(crate) fn scan(
         &mut self,
+        st: &mut dyn Storage,
         group: u32,
         chunk_count: u32,
         visit: &mut dyn FnMut(u32, u32, u8),
@@ -349,16 +352,16 @@ impl SymbolStore {
         self.readers.remove(&group);
         let path = self.seg_path(group);
         let mut stats = ScanStats::default();
-        let file = OpenOptions::new().read(true).write(true).open(&path)?;
-        let file_len = file.metadata()?.len();
-        let mut reader = BufReader::with_capacity(READ_BUFFER, &file);
+        let mut file = st.open(&path, OpenMode::READ_WRITE)?;
+        let file_len = file.size()?;
+        let mut reader = BufReader::with_capacity(READ_BUFFER, &mut *file);
         let mut h = [0u8; SEG_HEADER_LEN];
         let header_ok = read_full(&mut reader, &mut h)? == SEG_HEADER_LEN
             && h == header(group, self.group_blocks, &self.tag);
         if !header_ok {
             drop(reader);
             drop(file);
-            fs::remove_file(&path)?;
+            st.remove_file(&path)?;
             let old = self.sizes.remove(&group).unwrap_or(file_len);
             self.total = self.total.saturating_sub(old);
             self.dirty.remove(&group);
@@ -406,7 +409,12 @@ impl SymbolStore {
 
     /// Ajoute un enregistrement au segment de son bloc (écriture tamponnée, sans fsync) ;
     /// retourne son offset dans le segment.
-    pub(crate) fn append(&mut self, block: u32, record: &[u8; RECORD_LEN]) -> io::Result<u64> {
+    pub(crate) fn append(
+        &mut self,
+        st: &mut dyn Storage,
+        block: u32,
+        record: &[u8; RECORD_LEN],
+    ) -> io::Result<u64> {
         let group = self.group_of(block);
         if !self.writers.contains(&group) {
             if self.writers.len() >= self.writers.capacity() {
@@ -425,7 +433,7 @@ impl SymbolStore {
             }
             let path = self.seg_path(group);
             let exists = self.sizes.contains_key(&group);
-            let file = OpenOptions::new().create(true).append(true).open(&path)?;
+            let file = st.open(&path, OpenMode::APPEND_CREATE)?;
             let mut w = BufWriter::with_capacity(WRITE_BUFFER, SegFile(file));
             if !exists {
                 w.write_all(&header(group, self.group_blocks, &self.tag))?;
@@ -448,26 +456,31 @@ impl SymbolStore {
         Ok(offset)
     }
 
-    fn open_reader(&mut self, group: u32) -> io::Result<BufReader<File>> {
+    fn open_reader(
+        &mut self,
+        st: &mut dyn Storage,
+        group: u32,
+    ) -> io::Result<BufReader<Box<dyn StorageFile>>> {
         if let Some(w) = self.writers.peek_mut(&group) {
             w.flush()?;
         }
         Ok(BufReader::with_capacity(
             READ_BUFFER,
-            File::open(self.seg_path(group))?,
+            st.open(&self.seg_path(group), OpenMode::READ)?,
         ))
     }
 
     /// Relit tous les enregistrements valides du groupe : `visit(en-tête, données, offset)`.
     pub(crate) fn read_group(
         &mut self,
+        st: &mut dyn Storage,
         group: u32,
         visit: &mut dyn FnMut(&RecordHead, &[u8; 256], u64),
     ) -> io::Result<()> {
         if !self.sizes.contains_key(&group) {
             return Ok(());
         }
-        let mut reader = self.open_reader(group)?;
+        let mut reader = self.open_reader(st, group)?;
         let mut h = [0u8; SEG_HEADER_LEN];
         if read_full(&mut reader, &mut h)? != SEG_HEADER_LEN {
             return Ok(());
@@ -486,11 +499,12 @@ impl SymbolStore {
     /// Relit les symboles complets valides de `block` : `visit(ESI, données)`.
     pub(crate) fn read_block(
         &mut self,
+        st: &mut dyn Storage,
         block: u32,
         visit: &mut dyn FnMut(u32, &[u8; 256]),
     ) -> io::Result<()> {
         let group = self.group_of(block);
-        self.read_group(group, &mut |h, data, _| {
+        self.read_group(st, group, &mut |h, data, _| {
             if h.block == block && h.mask == 0 {
                 visit(h.esi, data);
             }
@@ -500,6 +514,7 @@ impl SymbolStore {
     /// Lecture ponctuelle d'un enregistrement à `offset` ; `None` s'il est invalide.
     pub(crate) fn read_at(
         &mut self,
+        st: &mut dyn Storage,
         group: u32,
         offset: u64,
     ) -> io::Result<Option<[u8; RECORD_LEN]>> {
@@ -510,7 +525,7 @@ impl SymbolStore {
             w.flush()?;
         }
         if self.readers.get_mut(&group).is_none() {
-            let f = File::open(self.seg_path(group))?;
+            let f = st.open(&self.seg_path(group), OpenMode::READ)?;
             self.readers.insert(group, f);
         }
         let Some(f) = self.readers.get_mut(&group) else {
@@ -527,7 +542,7 @@ impl SymbolStore {
     /// Vide les tampons et fsync les segments modifiés ; retourne le nombre de fsync. Un
     /// groupe ne quitte l'ensemble des groupes à rendre durables qu'après un fsync réussi :
     /// après un échec, tous les groupes non traités seront retentés.
-    pub(crate) fn sync(&mut self) -> io::Result<u64> {
+    pub(crate) fn sync(&mut self, st: &mut dyn Storage) -> io::Result<u64> {
         let dirty: Vec<u32> = self.dirty.iter().copied().collect();
         let mut n = 0;
         for g in dirty {
@@ -540,7 +555,7 @@ impl SymbolStore {
                     // Tampon déjà vidé et fermé (réécriture échouée, fermeture) : le fichier
                     // doit tout de même être rendu durable.
                     if self.sizes.contains_key(&g) {
-                        let f = OpenOptions::new().write(true).open(self.seg_path(g))?;
+                        let f = st.open(&self.seg_path(g), OpenMode::WRITE)?;
                         SegFile(f).sync_data()?;
                     }
                 }
@@ -556,14 +571,14 @@ impl SymbolStore {
     }
 
     /// Supprime le segment d'un groupe ; retourne les octets libérés.
-    pub(crate) fn delete_group(&mut self, group: u32) -> io::Result<u64> {
+    pub(crate) fn delete_group(&mut self, st: &mut dyn Storage, group: u32) -> io::Result<u64> {
         self.writers.remove(&group);
         self.readers.remove(&group);
         self.dirty.remove(&group);
         let Some(len) = self.sizes.remove(&group) else {
             return Ok(0);
         };
-        match fs::remove_file(self.seg_path(group)) {
+        match st.remove_file(&self.seg_path(group)) {
             Ok(()) => {}
             Err(e) if e.kind() == io::ErrorKind::NotFound => {}
             Err(e) => return Err(e),
@@ -576,6 +591,7 @@ impl SymbolStore {
     /// (et une seule copie de chaque enregistrement identique). Retourne (gardés, retirés).
     pub(crate) fn rewrite_group(
         &mut self,
+        st: &mut dyn Storage,
         group: u32,
         keep: &dyn Fn(u32) -> bool,
     ) -> io::Result<(u64, u64)> {
@@ -586,13 +602,13 @@ impl SymbolStore {
         self.readers.remove(&group);
         let path = self.seg_path(group);
         let tmp = self.tmp_path(group);
-        let mut reader = BufReader::with_capacity(READ_BUFFER, File::open(&path)?);
+        let mut reader = BufReader::with_capacity(READ_BUFFER, st.open(&path, OpenMode::READ)?);
         let mut h = [0u8; SEG_HEADER_LEN];
         let header_ok = read_full(&mut reader, &mut h)? == SEG_HEADER_LEN;
         let mut kept = 0u64;
         let mut removed = 0u64;
         let mut seen = BTreeSet::new();
-        let out = File::create(&tmp)?;
+        let out = st.open(&tmp, OpenMode::CREATE)?;
         let mut w = BufWriter::with_capacity(WRITE_BUFFER, out);
         let written = (|| -> io::Result<()> {
             w.write_all(&header(group, self.group_blocks, &self.tag))?;
@@ -612,31 +628,31 @@ impl SymbolStore {
         let file = match written.and_then(|()| w.into_inner().map_err(|e| e.into_error())) {
             Ok(f) => f,
             Err(e) => {
-                let _ = fs::remove_file(&tmp);
+                let _ = st.remove_file(&tmp);
                 return Err(e);
             }
         };
         if let Err(e) = file.sync_all() {
             drop(file);
-            let _ = fs::remove_file(&tmp);
+            let _ = st.remove_file(&tmp);
             return Err(e);
         }
         drop(file);
         let old = self.sizes.get(&group).copied().unwrap_or(0);
         if kept == 0 {
-            fs::remove_file(&tmp)?;
-            fs::remove_file(&path)?;
+            st.remove_file(&tmp)?;
+            st.remove_file(&path)?;
             self.sizes.remove(&group);
             self.total = self.total.saturating_sub(old);
         } else {
-            fs::rename(&tmp, &path)?;
+            st.rename(&tmp, &path)?;
             let new_len = SEG_HEADER_LEN as u64 + kept * RECORD_LEN as u64;
             self.sizes.insert(group, new_len);
             self.total = self.total.saturating_sub(old).saturating_add(new_len);
         }
         // Le nouveau segment est durable (fsync ci-dessus) : plus rien à synchroniser.
         self.dirty.remove(&group);
-        crate::util::sync_dir(&self.dir)?;
+        st.sync_dir(&self.dir)?;
         Ok((kept, removed))
     }
 
@@ -652,10 +668,10 @@ impl SymbolStore {
     }
 
     /// Supprime tout le magasin (session finalisée).
-    pub(crate) fn remove_all(mut self) -> io::Result<()> {
+    pub(crate) fn remove_all(mut self, st: &mut dyn Storage) -> io::Result<()> {
         self.writers.clear();
         self.readers.clear();
-        match fs::remove_dir_all(&self.dir) {
+        match st.remove_dir_all(&self.dir) {
             Ok(()) => Ok(()),
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
             Err(e) => Err(e),
@@ -671,20 +687,27 @@ fn parse_segment_name(name: &str) -> Option<u32> {
     u32::from_str_radix(hex, 16).ok()
 }
 
-/// Lit le contenu brut d'un fichier existant, borné ; utilitaire de test.
-#[cfg(test)]
-pub(crate) fn file_len(path: &Path) -> u64 {
-    fs::metadata(path).map(|m| m.len()).unwrap_or(0)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::storage::MemoryStorage;
 
-    fn tmpdir(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("vq-rx-store-{name}-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&d);
-        d
+    /// Exécute `scenario` sur le stockage en mémoire puis, avec la feature `fs`, sur le système
+    /// de fichiers (répertoire temporaire propre au test).
+    fn on_both(name: &str, scenario: fn(&mut dyn Storage, &StorePath)) {
+        let dir = StorePath::root().join("symbols");
+        scenario(&mut MemoryStorage::new(), &dir);
+        #[cfg(feature = "fs")]
+        {
+            let root =
+                std::env::temp_dir().join(format!("vq-rx-store-{name}-{}", std::process::id()));
+            let mut st = crate::FsStorage::new(&root);
+            let _ = st.remove_dir_all(&StorePath::root());
+            scenario(&mut st, &dir);
+            let _ = st.remove_dir_all(&StorePath::root());
+        }
+        #[cfg(not(feature = "fs"))]
+        let _ = name;
     }
 
     #[test]
@@ -703,134 +726,140 @@ mod tests {
 
     #[test]
     fn append_scan_truncate_and_rewrite() {
-        let dir = tmpdir("a");
-        let mut s = SymbolStore::open(&dir, [1; 8], 4, 2).expect("ouverture");
-        for block in 0..8u32 {
-            for esi in 0..3u32 {
-                s.append(block, &encode_record(block, esi, &[block as u8; 256]))
-                    .expect("ajout");
+        on_both("a", |st, dir| {
+            let mut s = SymbolStore::open(st, dir, [1; 8], 4, 2).expect("ouverture");
+            for block in 0..8u32 {
+                for esi in 0..3u32 {
+                    s.append(st, block, &encode_record(block, esi, &[block as u8; 256]))
+                        .expect("ajout");
+                }
             }
-        }
-        s.sync().expect("fsync");
-        assert_eq!(s.segment_count(), 2);
-        assert_eq!(s.total_bytes(), 2 * 32 + 24 * RECORD_LEN as u64);
-        drop(s);
+            s.sync(st).expect("fsync");
+            assert_eq!(s.segment_count(), 2);
+            assert_eq!(s.total_bytes(), 2 * 32 + 24 * RECORD_LEN as u64);
+            drop(s);
 
-        // Queue déchirée : 100 octets de trop dans le segment 0.
-        let p0 = dir.join("seg-00000000.seg");
-        let mut f = OpenOptions::new().append(true).open(&p0).expect("seg");
-        f.write_all(&[0xaa; 100]).expect("écriture");
-        drop(f);
-        let mut s = SymbolStore::open(&dir, [1; 8], 4, 2).expect("réouverture");
-        let mut seen = Vec::new();
-        let st = s
-            .scan(0, 8, &mut |b, e, _| seen.push((b, e)))
-            .expect("scan");
-        assert_eq!(st.records, 12);
-        assert_eq!(st.truncated_bytes, 100);
-        assert_eq!(file_len(&p0), 32 + 12 * RECORD_LEN as u64);
-        let mut esis = Vec::new();
-        s.read_block(2, &mut |e, d| {
-            assert_eq!(d[0], 2);
-            esis.push(e)
-        })
-        .expect("lecture");
-        assert_eq!(esis, vec![0, 1, 2]);
-        let at = s.read_at(0, 32).expect("lecture").expect("valide");
-        assert_eq!(decode_record(&at).map(|h| (h.block, h.esi)), Some((0, 0)));
-        let (kept, removed) = s.rewrite_group(0, &|b| b != 1).expect("réécriture");
-        assert_eq!((kept, removed), (9, 3));
-        assert_eq!(s.segment_bytes(0), 32 + 9 * RECORD_LEN as u64);
-        assert_eq!(
-            s.delete_group(1).expect("suppression"),
-            32 + 12 * RECORD_LEN as u64
-        );
-        assert_eq!(s.total_bytes(), 32 + 9 * RECORD_LEN as u64);
-        s.remove_all().expect("nettoyage");
-        assert!(!dir.exists());
+            // Queue déchirée : 100 octets de trop dans le segment 0.
+            let p0 = dir.join("seg-00000000.seg");
+            let mut f = st.open(&p0, OpenMode::APPEND_CREATE).expect("seg");
+            f.write_all(&[0xaa; 100]).expect("écriture");
+            drop(f);
+            let mut s = SymbolStore::open(st, dir, [1; 8], 4, 2).expect("réouverture");
+            let mut seen = Vec::new();
+            let stats = s
+                .scan(st, 0, 8, &mut |b, e, _| seen.push((b, e)))
+                .expect("scan");
+            assert_eq!(stats.records, 12);
+            assert_eq!(stats.truncated_bytes, 100);
+            assert_eq!(st.size(&p0).expect("taille"), 32 + 12 * RECORD_LEN as u64);
+            let mut esis = Vec::new();
+            s.read_block(st, 2, &mut |e, d| {
+                assert_eq!(d[0], 2);
+                esis.push(e)
+            })
+            .expect("lecture");
+            assert_eq!(esis, vec![0, 1, 2]);
+            let at = s.read_at(st, 0, 32).expect("lecture").expect("valide");
+            assert_eq!(decode_record(&at).map(|h| (h.block, h.esi)), Some((0, 0)));
+            let (kept, removed) = s.rewrite_group(st, 0, &|b| b != 1).expect("réécriture");
+            assert_eq!((kept, removed), (9, 3));
+            assert_eq!(s.segment_bytes(0), 32 + 9 * RECORD_LEN as u64);
+            assert_eq!(
+                s.delete_group(st, 1).expect("suppression"),
+                32 + 12 * RECORD_LEN as u64
+            );
+            assert_eq!(s.total_bytes(), 32 + 9 * RECORD_LEN as u64);
+            s.remove_all(st).expect("nettoyage");
+            assert!(!st.exists(dir));
+        });
     }
 
     #[test]
     fn bad_header_discards_segment() {
-        let dir = tmpdir("b");
-        let mut s = SymbolStore::open(&dir, [1; 8], 4, 2).expect("ouverture");
-        s.append(0, &encode_record(0, 0, &[0; 256])).expect("ajout");
-        s.sync().expect("fsync");
-        drop(s);
-        // Autre tag : segment d'une autre session, écarté.
-        let mut s = SymbolStore::open(&dir, [2; 8], 4, 2).expect("réouverture");
-        let st = s.scan(0, 8, &mut |_, _, _| {}).expect("scan");
-        assert!(st.discarded);
-        assert_eq!(s.total_bytes(), 0);
-        let _ = fs::remove_dir_all(&dir);
+        on_both("b", |st, dir| {
+            let mut s = SymbolStore::open(st, dir, [1; 8], 4, 2).expect("ouverture");
+            s.append(st, 0, &encode_record(0, 0, &[0; 256]))
+                .expect("ajout");
+            s.sync(st).expect("fsync");
+            drop(s);
+            // Autre tag : segment d'une autre session, écarté.
+            let mut s = SymbolStore::open(st, dir, [2; 8], 4, 2).expect("réouverture");
+            let stats = s.scan(st, 0, 8, &mut |_, _, _| {}).expect("scan");
+            assert!(stats.discarded);
+            assert_eq!(s.total_bytes(), 0);
+            assert!(!st.exists(&dir.join("seg-00000000.seg")));
+        });
     }
 
     /// Disque plein pendant l'éviction d'un tampon de segment : écriture courte puis
     /// StorageFull. Tout enregistrement accepté doit rester relisable et aligné.
     #[test]
     fn enospc_on_evicted_writer_loses_nothing() {
-        let dir = tmpdir("c");
-        // Un seul segment ouvert, un bloc par groupe.
-        let mut s = SymbolStore::open(&dir, [1; 8], 1, 1).expect("ouverture");
-        let mut accepted = 0u32;
-        for esi in 0..200u32 {
-            s.append(0, &encode_record(0, esi, &[esi as u8; 256]))
+        on_both("c", |st, dir| {
+            // Un seul segment ouvert, un bloc par groupe.
+            let mut s = SymbolStore::open(st, dir, [1; 8], 1, 1).expect("ouverture");
+            let mut accepted = 0u32;
+            for esi in 0..200u32 {
+                s.append(st, 0, &encode_record(0, esi, &[esi as u8; 256]))
+                    .expect("ajout");
+                accepted += 1;
+            }
+            // ≈ 53 Kio dans le tampon ; il ne reste que 30 000 octets « libres ».
+            fault::set_write_budget(Some(30_000));
+            let r = s.append(st, 1, &encode_record(1, 0, &[7; 256]));
+            assert_eq!(
+                r.map(|_| ()).map_err(|e| e.kind()),
+                Err(io::ErrorKind::StorageFull)
+            );
+            // L'espace revient ; d'autres symboles du bloc 0 sont acceptés.
+            fault::set_write_budget(None);
+            for esi in 200..210u32 {
+                s.append(st, 0, &encode_record(0, esi, &[esi as u8; 256]))
+                    .expect("ajout");
+                accepted += 1;
+            }
+            s.append(st, 1, &encode_record(1, 0, &[7; 256]))
                 .expect("ajout");
-            accepted += 1;
-        }
-        // ≈ 53 Kio dans le tampon ; il ne reste que 30 000 octets « libres ».
-        fault::set_write_budget(Some(30_000));
-        let r = s.append(1, &encode_record(1, 0, &[7; 256]));
-        assert_eq!(
-            r.map(|_| ()).map_err(|e| e.kind()),
-            Err(io::ErrorKind::StorageFull)
-        );
-        // L'espace revient ; d'autres symboles du bloc 0 sont acceptés.
-        fault::set_write_budget(None);
-        for esi in 200..210u32 {
-            s.append(0, &encode_record(0, esi, &[esi as u8; 256]))
-                .expect("ajout");
-            accepted += 1;
-        }
-        s.append(1, &encode_record(1, 0, &[7; 256])).expect("ajout");
-        let mut esis = Vec::new();
-        s.read_block(0, &mut |e, d| {
-            assert_eq!(d[0], e as u8);
-            esis.push(e)
-        })
-        .expect("lecture");
-        assert_eq!(esis, (0..accepted).collect::<Vec<_>>());
-        s.sync().expect("fsync");
-        drop(s);
-        let mut s = SymbolStore::open(&dir, [1; 8], 1, 1).expect("réouverture");
-        let st = s.scan(0, 8, &mut |_, _, _| {}).expect("scan");
-        assert_eq!(st.records, u64::from(accepted));
-        assert_eq!((st.corrupt, st.truncated_bytes), (0, 0));
-        let _ = fs::remove_dir_all(&dir);
+            let mut esis = Vec::new();
+            s.read_block(st, 0, &mut |e, d| {
+                assert_eq!(d[0], e as u8);
+                esis.push(e)
+            })
+            .expect("lecture");
+            assert_eq!(esis, (0..accepted).collect::<Vec<_>>());
+            s.sync(st).expect("fsync");
+            drop(s);
+            let mut s = SymbolStore::open(st, dir, [1; 8], 1, 1).expect("réouverture");
+            let stats = s.scan(st, 0, 8, &mut |_, _, _| {}).expect("scan");
+            assert_eq!(stats.records, u64::from(accepted));
+            assert_eq!((stats.corrupt, stats.truncated_bytes), (0, 0));
+        });
     }
 
     /// Un fsync en échec ne fait sortir aucun groupe de l'ensemble à rendre durable.
     #[test]
     fn failed_sync_keeps_groups_dirty() {
-        let dir = tmpdir("d");
-        let mut s = SymbolStore::open(&dir, [1; 8], 1, 4).expect("ouverture");
-        for b in 0..3u32 {
-            s.append(b, &encode_record(b, 0, &[1; 256])).expect("ajout");
-        }
-        fault::fail_next_syncs(1);
-        assert!(s.sync().is_err());
-        assert!(
-            s.has_unsynced(),
-            "les groupes non traités restent à synchroniser"
-        );
-        assert_eq!(s.dirty.len(), 3);
-        assert_eq!(s.sync().expect("fsync"), 3);
-        assert!(!s.has_unsynced());
-        // Un groupe dont le tampon a été fermé est tout de même synchronisé.
-        s.append(0, &encode_record(0, 1, &[1; 256])).expect("ajout");
-        s.close_writer(0).expect("fermeture");
-        assert!(s.has_unsynced());
-        assert_eq!(s.sync().expect("fsync"), 1);
-        let _ = fs::remove_dir_all(&dir);
+        on_both("d", |st, dir| {
+            let mut s = SymbolStore::open(st, dir, [1; 8], 1, 4).expect("ouverture");
+            for b in 0..3u32 {
+                s.append(st, b, &encode_record(b, 0, &[1; 256]))
+                    .expect("ajout");
+            }
+            fault::fail_next_syncs(1);
+            assert!(s.sync(st).is_err());
+            assert!(
+                s.has_unsynced(),
+                "les groupes non traités restent à synchroniser"
+            );
+            assert_eq!(s.dirty.len(), 3);
+            assert_eq!(s.sync(st).expect("fsync"), 3);
+            assert!(!s.has_unsynced());
+            // Un groupe dont le tampon a été fermé est tout de même synchronisé.
+            s.append(st, 0, &encode_record(0, 1, &[1; 256]))
+                .expect("ajout");
+            s.close_writer(0).expect("fermeture");
+            assert!(s.has_unsynced());
+            assert_eq!(s.sync(st).expect("fsync"), 1);
+        });
     }
 }

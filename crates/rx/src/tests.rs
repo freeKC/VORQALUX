@@ -1,11 +1,34 @@
-//! Tests internes nécessitant l'accès aux champs privés (collision de tag simulée).
+//! Tests internes nécessitant l'accès aux champs privés (collision de tag simulée). Chaque
+//! scénario tourne sur le stockage en mémoire puis, avec la feature `fs`, sur le système de
+//! fichiers.
 
 use std::sync::atomic::AtomicBool;
 
 use vq_fountain::BlockEncoder;
 use vq_wire::{ManifestV1, PacketV1};
 
-use crate::{IngestOutcome, Limits, ManifestOutcome, Receiver, RxError, RxState, SymbolOutcome};
+use crate::{
+    IngestOutcome, Limits, ManifestOutcome, MemoryStorage, Receiver, RxError, RxState, Storage,
+    SymbolOutcome,
+};
+
+/// Fabrique de stockages qui partagent le même contenu (réouverture d'un récepteur).
+type Backend = Box<dyn Fn() -> Box<dyn Storage + Send>>;
+
+/// Mémoire, puis système de fichiers sous `dir` (feature `fs`).
+fn backends(dir: &std::path::Path) -> Vec<Backend> {
+    let mem = MemoryStorage::new();
+    #[cfg_attr(not(feature = "fs"), allow(unused_mut))]
+    let mut v: Vec<Backend> = vec![Box::new(move || Box::new(mem.clone()))];
+    #[cfg(feature = "fs")]
+    {
+        let root = dir.join("rx");
+        v.push(Box::new(move || Box::new(crate::FsStorage::new(&root))));
+    }
+    #[cfg(not(feature = "fs"))]
+    let _ = dir;
+    v
+}
 
 struct Tx {
     manifest: ManifestV1,
@@ -43,10 +66,16 @@ fn manifest_packets(t: &Tx, tag: [u8; 8]) -> Vec<PacketV1> {
 #[test]
 fn simulated_tag_collision_suspends_sessions() {
     let dir = tempfile::tempdir().expect("tempdir");
-    let a = tx(dir.path(), "a.bin", &[1u8; 1000]);
-    let b = tx(dir.path(), "b.bin", &[2u8; 1000]);
+    for storage in backends(dir.path()) {
+        tag_collision(dir.path(), storage);
+    }
+}
+
+fn tag_collision(dir: &std::path::Path, storage: Backend) {
+    let a = tx(dir, "a.bin", &[1u8; 1000]);
+    let b = tx(dir, "b.bin", &[2u8; 1000]);
     assert_ne!(a.manifest.id(), b.manifest.id());
-    let mut rx = Receiver::open(&dir.path().join("rx"), Limits::default()).expect("open");
+    let mut rx = Receiver::with_storage(storage(), Limits::default()).expect("open");
     // Sans affaiblissement, un manifeste annoncé sous un autre tag est rejeté.
     let out = manifest_packets(&b, [0x55; 8])
         .iter()
@@ -101,7 +130,7 @@ fn simulated_tag_collision_suspends_sessions() {
     assert!(matches!(rx.finalize(), Err(RxError::Suspended(_))));
     drop(rx);
     // Au redémarrage, la session persistée est reprise ; une nouvelle collision la suspend.
-    let mut rx = Receiver::open(&dir.path().join("rx"), Limits::default()).expect("open");
+    let mut rx = Receiver::with_storage(storage(), Limits::default()).expect("open");
     rx.weaken_tag_check_for_tests(0);
     assert_eq!(
         rx.ingest_manifest(a.tag, &b.bytes),
@@ -118,12 +147,18 @@ fn simulated_tag_collision_suspends_sessions() {
 #[test]
 fn failed_batch_fsync_does_not_double_count_symbol() {
     let dir = tempfile::tempdir().expect("tempdir");
-    let a = tx(dir.path(), "s.bin", &[3u8; 5000]);
+    for storage in backends(dir.path()) {
+        failed_batch_fsync(dir.path(), storage);
+    }
+}
+
+fn failed_batch_fsync(dir: &std::path::Path, storage: Backend) {
+    let a = tx(dir, "s.bin", &[3u8; 5000]);
     let limits = Limits {
         fsync_interval_ms: 0,
         ..Limits::default()
     };
-    let mut rx = Receiver::open(&dir.path().join("rx"), limits).expect("open");
+    let mut rx = Receiver::with_storage(storage(), limits).expect("open");
     rx.ingest_manifest(a.tag, &a.bytes);
     let info = rx.pending_manifest().expect("manifeste en attente");
     rx.confirm(info.manifest_id).expect("confirmation");

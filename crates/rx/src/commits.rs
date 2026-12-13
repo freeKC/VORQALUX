@@ -30,12 +30,11 @@
 //! Relecture : la première entrée incomplète, de longueur aberrante, de CRC invalide ou
 //! refusée par l'appelant marque la fin du journal ; le reste (queue déchirée) est tronqué.
 
-use std::fs::{File, OpenOptions};
 use std::io::{self, BufReader, Seek, SeekFrom, Write};
-use std::path::Path;
 
 use vq_wire::crc32c;
 
+use crate::storage::{OpenMode, Storage, StorageFile, StorePath};
 use crate::util::read_full;
 
 pub(crate) const LOG_MAGIC: [u8; 8] = *b"VQRXLOG1";
@@ -162,7 +161,7 @@ pub(crate) struct ReplayStats {
 }
 
 pub(crate) struct CommitLog {
-    file: File,
+    file: Box<dyn StorageFile>,
     len: u64,
     group_blocks: u32,
 }
@@ -170,16 +169,12 @@ pub(crate) struct CommitLog {
 impl CommitLog {
     /// Crée un journal vide (en-tête seul) et le rend durable.
     pub(crate) fn create(
-        path: &Path,
+        st: &mut dyn Storage,
+        path: &StorePath,
         manifest_id: &[u8; 32],
         group_blocks: u32,
     ) -> io::Result<CommitLog> {
-        let mut file = OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .open(path)?;
+        let mut file = st.open(path, OpenMode::READ_WRITE_TRUNCATE)?;
         file.write_all(&header(group_blocks, manifest_id))?;
         file.sync_all()?;
         Ok(CommitLog {
@@ -194,15 +189,16 @@ impl CommitLog {
     ///
     /// Erreur `InvalidData` si l'en-tête est invalide ou appartient à un autre manifeste.
     pub(crate) fn open(
-        path: &Path,
+        st: &mut dyn Storage,
+        path: &StorePath,
         manifest_id: &[u8; 32],
         visit: &mut dyn FnMut(CommitEntry) -> bool,
     ) -> io::Result<(CommitLog, ReplayStats)> {
-        let mut file = OpenOptions::new().read(true).write(true).open(path)?;
-        let file_len = file.metadata()?.len();
+        let mut file = st.open(path, OpenMode::READ_WRITE)?;
+        let file_len = file.size()?;
         let mut stats = ReplayStats::default();
         let (group_blocks, valid_end) = {
-            let mut reader = BufReader::with_capacity(256 * 1024, &file);
+            let mut reader = BufReader::with_capacity(256 * 1024, &mut *file);
             let mut h = [0u8; LOG_HEADER_LEN];
             if read_full(&mut reader, &mut h)? != LOG_HEADER_LEN {
                 return Err(io::Error::new(
@@ -334,27 +330,17 @@ pub fn verified_entry_len(depth: u32) -> u64 {
     8 + 12 + 32 * u64::from(depth)
 }
 
-/// Lit tout le corps du journal ; utilitaire de diagnostic borné à la taille du fichier.
-#[cfg(test)]
-pub(crate) fn read_all(path: &Path) -> io::Result<Vec<u8>> {
-    use std::io::Read;
-    let mut v = Vec::new();
-    File::open(path)?.read_to_end(&mut v)?;
-    Ok(v)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::storage::MemoryStorage;
 
     #[test]
     fn replay_truncates_torn_tail() {
-        let dir = std::env::temp_dir().join(format!("vq-rx-log-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).expect("répertoire");
-        let path = dir.join("commits.log");
+        let mut st = MemoryStorage::new();
+        let path = StorePath::root().join("commits.log");
         let id = [5u8; 32];
-        let mut log = CommitLog::create(&path, &id, 8).expect("création");
+        let mut log = CommitLog::create(&mut st, &path, &id, 8).expect("création");
         let entries = vec![
             CommitEntry::Verified {
                 block: 0,
@@ -372,39 +358,38 @@ mod tests {
 
         // Relecture complète.
         let mut seen = Vec::new();
-        let (log, st) = CommitLog::open(&path, &id, &mut |e| {
+        let (log, st2) = CommitLog::open(&mut st, &path, &id, &mut |e| {
             seen.push(e);
             true
         })
         .expect("ouverture");
         assert_eq!(seen, entries);
         assert_eq!(
-            (st.entries, st.truncated_bytes, log.group_blocks()),
+            (st2.entries, st2.truncated_bytes, log.group_blocks()),
             (3, 0, 8)
         );
         drop(log);
 
         // Troncature au milieu de la troisième entrée.
-        let f = OpenOptions::new().write(true).open(&path).expect("log");
-        f.set_len(full - 5).expect("troncature");
-        drop(f);
+        let mut bytes = st.read_file(&path).expect("journal");
+        bytes.truncate((full - 5) as usize);
+        st.write_file(&path, &bytes).expect("troncature");
         let mut n = 0;
-        let (mut log, st) = CommitLog::open(&path, &id, &mut |_| {
+        let (mut log, st2) = CommitLog::open(&mut st, &path, &id, &mut |_| {
             n += 1;
             true
         })
         .expect("ouverture");
-        assert_eq!((n, st.truncated_bytes), (2, 44 - 5));
+        assert_eq!((n, st2.truncated_bytes), (2, 44 - 5));
         log.append(&[CommitEntry::Revoked { block: 1 }])
             .expect("ajout");
         drop(log);
         assert_eq!(
-            read_all(&path).expect("lecture").len() as u64,
+            st.read_file(&path).expect("lecture").len() as u64,
             full - 44 + 16
         );
 
         // Autre manifeste : refus.
-        assert!(CommitLog::open(&path, &[6; 32], &mut |_| true).is_err());
-        let _ = std::fs::remove_dir_all(&dir);
+        assert!(CommitLog::open(&mut st, &path, &[6; 32], &mut |_| true).is_err());
     }
 }

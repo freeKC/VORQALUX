@@ -1,8 +1,8 @@
 //! Récepteur : aiguillage des paquets, manifestes, machine d'états globale (DOSSIER §8.1).
 
 use std::collections::{BTreeMap, HashSet};
-use std::fs;
 use std::io::Read;
+#[cfg(feature = "fs")]
 use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
@@ -10,7 +10,9 @@ use vq_content::sanitize_name;
 use vq_wire::{BulkV2, ManifestV1, PacketType, PacketV1, MAX_ESI, NO_BLOCK};
 
 use crate::assembly::{AsmKey, Assembler, FragOutcome, Partial, PreBuffer, PreOutcome};
-use crate::decode::{run_job_guarded, WorkerPool};
+use crate::decode::run_job_guarded;
+#[cfg(feature = "threads")]
+use crate::decode::WorkerPool;
 use crate::error::{IoContext, RxError};
 use crate::lru::Lru;
 use crate::progress::{
@@ -18,6 +20,7 @@ use crate::progress::{
     RxState,
 };
 use crate::session::{Session, MANIFEST_FILE};
+use crate::storage::{OpenMode, Storage, StorageFile, StorePath};
 use crate::util::{hex, parse_hex32};
 use crate::Limits;
 
@@ -139,9 +142,11 @@ fn tag_of(id: &[u8; 32]) -> [u8; 8] {
 ///
 /// Le temps est un paramètre : l'appelant fournit son horloge monotone en millisecondes via
 /// [`Receiver::set_time`] ; la logique n'appelle jamais l'horloge système, ce qui rend les
-/// tests déterministes.
+/// tests déterministes. Le stockage aussi : tous les fichiers passent par le [`Storage`] reçu
+/// à la construction ([`Receiver::with_storage`] ; [`Receiver::open`] pour un répertoire).
 pub struct Receiver {
-    sessions_dir: PathBuf,
+    storage: Box<dyn Storage + Send>,
+    sessions_dir: StorePath,
     limits: Limits,
     now_ms: u64,
     counters: Counters,
@@ -158,6 +163,7 @@ pub struct Receiver {
     /// Bits du tag comparés au SHA-256 du manifeste (64 ; réduit seulement par les tests
     /// internes pour simuler une collision de tag).
     tag_check_bits: u32,
+    #[cfg(feature = "threads")]
     workers: Option<WorkerPool>,
 }
 
@@ -165,32 +171,51 @@ impl Receiver {
     /// Ouvre le répertoire racine et inventorie les sessions persistées
     /// (`<root>/sessions/<manifest_id hex>/manifest.bin`). Une session n'est rechargée
     /// (journal, segments) que lorsque son manifeste est revu, ou par [`Receiver::resume_session`].
+    /// Équivaut à [`Receiver::with_storage`] sur un [`crate::FsStorage`] enraciné en `root`.
+    #[cfg(feature = "fs")]
     pub fn open(root: &Path, limits: Limits) -> Result<Receiver, RxError> {
+        Receiver::with_storage(Box::new(crate::FsStorage::new(root)), limits)
+    }
+
+    /// Ouvre le récepteur sur un stockage quelconque (mémoire, stockage fourni par l'hôte) et
+    /// inventorie les sessions persistées (`sessions/<manifest_id hex>/manifest.bin`), comme
+    /// [`Receiver::open`].
+    pub fn with_storage(
+        mut storage: Box<dyn Storage + Send>,
+        limits: Limits,
+    ) -> Result<Receiver, RxError> {
         limits.validate()?;
-        let sessions_dir = root.join("sessions");
-        fs::create_dir_all(&sessions_dir).ctx("création de sessions/")?;
+        let sessions_dir = StorePath::root().join("sessions");
+        storage
+            .create_dir_all(&sessions_dir)
+            .ctx("création de sessions/")?;
         let mut persisted = BTreeMap::new();
         let mut counters = Counters::default();
-        for entry in fs::read_dir(&sessions_dir).ctx("lecture de sessions/")? {
-            let entry = entry.ctx("lecture de sessions/")?;
-            let Some(id) = entry.file_name().to_str().and_then(parse_hex32) else {
-                continue;
-            };
-            match read_persisted_manifest(&entry.path(), &id) {
-                Some((bytes, manifest)) => {
-                    persisted.insert(
-                        id,
-                        Known {
+        storage
+            .list(&sessions_dir, &mut |st, entry| {
+                let Some((name, id)) = entry
+                    .name()
+                    .and_then(|n| parse_hex32(n).map(|id| (n.to_owned(), id)))
+                else {
+                    return Ok(());
+                };
+                match read_persisted_manifest(st, &sessions_dir.join(&name), &id) {
+                    Some((bytes, manifest)) => {
+                        persisted.insert(
                             id,
-                            tag: tag_of(&id),
-                            bytes,
-                            manifest,
-                        },
-                    );
+                            Known {
+                                id,
+                                tag: tag_of(&id),
+                                bytes,
+                                manifest,
+                            },
+                        );
+                    }
+                    None => counters.manifests_rejected += 1,
                 }
-                None => counters.manifests_rejected += 1,
-            }
-        }
+                Ok(())
+            })
+            .ctx("lecture de sessions/")?;
         // Deux sessions persistées de même tag : collision, toutes deux suspendues.
         let mut suspended = HashSet::new();
         let mut tags = HashSet::new();
@@ -199,12 +224,16 @@ impl Receiver {
                 counters.tag_collisions += 1;
             }
         }
+        // Sans la feature `threads`, `worker_threads` est sans effet : décodage sur le fil appelant
+        // dans `poll` (mêmes résultats, budget `poll_budget` par appel).
+        #[cfg(feature = "threads")]
         let workers = if limits.worker_threads > 0 {
             Some(WorkerPool::new(limits.worker_threads).ctx("création des threads de décodage")?)
         } else {
             None
         };
         Ok(Receiver {
+            storage,
             sessions_dir,
             assembler: Assembler::new(limits.assembly_capacity, limits.conflict_lead),
             prebuffer: PreBuffer::new(limits.prebuffer_bytes, limits.prebuffer_max_age_ms),
@@ -220,6 +249,7 @@ impl Receiver {
             last_error: None,
             last_rejection: None,
             tag_check_bits: 64,
+            #[cfg(feature = "threads")]
             workers,
         })
     }
@@ -308,7 +338,14 @@ impl Receiver {
                     self.active
                         .as_mut()
                         .filter(|s| s.tag == pkt.tag)
-                        .and_then(|s| s.restore_fragments(pkt.block, pkt.esi, &mut self.counters))
+                        .and_then(|s| {
+                            s.restore_fragments(
+                                &mut *self.storage,
+                                pkt.block,
+                                pkt.esi,
+                                &mut self.counters,
+                            )
+                        })
                 };
                 let r =
                     self.assembler
@@ -376,9 +413,13 @@ impl Receiver {
     /// écrits dans le magasin de la session active si possible, sinon comptés perdus.
     fn on_assembly_eviction(&mut self, key: AsmKey, mut p: Partial) {
         let lost = match self.active.as_mut() {
-            Some(s) if s.tag == key.tag && !key.is_manifest() => {
-                s.persist_fragments(key.block, key.esi, &mut p, &mut self.counters)
-            }
+            Some(s) if s.tag == key.tag && !key.is_manifest() => s.persist_fragments(
+                &mut *self.storage,
+                key.block,
+                key.esi,
+                &mut p,
+                &mut self.counters,
+            ),
             _ => p.unpersisted_count(),
         };
         self.counters.fragments_evicted += lost;
@@ -392,8 +433,9 @@ impl Receiver {
         };
         let tag = s.tag;
         let counters = &mut self.counters;
+        let st = &mut *self.storage;
         self.assembler.for_each_incomplete(&tag, &mut |k, p| {
-            let _ = s.persist_fragments(k.block, k.esi, p, counters);
+            let _ = s.persist_fragments(st, k.block, k.esi, p, counters);
         });
     }
 
@@ -410,7 +452,7 @@ impl Receiver {
         }
         let now = self.now_ms;
         if let Some(s) = self.active.as_mut().filter(|s| s.tag == tag) {
-            return s.ingest(block, esi, sym, now, &mut self.counters);
+            return s.ingest(&mut *self.storage, block, esi, sym, now, &mut self.counters);
         }
         // Tag inconnu, manifeste non confirmé ou autre session : tampon borné, jamais attaché
         // à une session avant validation complète de son manifeste.
@@ -583,8 +625,9 @@ impl Receiver {
             }
         }
         self.close_active()?;
-        let dir = self.sessions_dir.join(hex(&known.id));
+        let dir = self.sessions_dir.join(&hex(&known.id));
         let session = Session::create(
+            &mut *self.storage,
             &dir,
             known.manifest.clone(),
             &known.bytes,
@@ -624,8 +667,9 @@ impl Receiver {
             .cloned()
             .ok_or(RxError::UnknownManifest)?;
         self.close_active()?;
-        let dir = self.sessions_dir.join(hex(id));
+        let dir = self.sessions_dir.join(&hex(id));
         let session = Session::open(
+            &mut *self.storage,
             &dir,
             known.manifest.clone(),
             &known.bytes,
@@ -645,7 +689,8 @@ impl Receiver {
     fn close_active(&mut self) -> Result<(), RxError> {
         self.persist_assembly();
         if let Some(mut s) = self.active.take() {
-            s.close(&mut self.counters).ctx("fermeture de la session")?;
+            s.close(&mut *self.storage, &mut self.counters)
+                .ctx("fermeture de la session")?;
         }
         Ok(())
     }
@@ -656,7 +701,14 @@ impl Receiver {
         if let Some(s) = self.active.as_mut() {
             for p in syms {
                 self.counters.prebuffer_drained += 1;
-                s.ingest(p.block, p.esi, &p.data, now, &mut self.counters);
+                s.ingest(
+                    &mut *self.storage,
+                    p.block,
+                    p.esi,
+                    &p.data,
+                    now,
+                    &mut self.counters,
+                );
             }
         }
     }
@@ -675,7 +727,10 @@ impl Receiver {
             self.poll_inner(true)?;
             // Chaque tour vide la file des blocs prêts ou récupère un résultat : la boucle se
             // termine, car un bloc en échec n'est reproposé qu'avec de nouveaux symboles.
+            #[cfg(feature = "threads")]
             let busy = self.workers.as_ref().is_some_and(|p| p.busy_count() > 0);
+            #[cfg(not(feature = "threads"))]
+            let busy = false;
             let ready = self
                 .active
                 .as_ref()
@@ -692,9 +747,10 @@ impl Receiver {
         let Some(s) = self.active.as_mut() else {
             return Ok(0);
         };
+        let st = &mut *self.storage;
         // Un fsync en échec (disque plein : LOW_STORAGE ; autre : session suspendue) est
         // retenté au lot suivant ; il n'empêche pas la collecte des résultats en vol.
-        let sync_err = match s.maybe_sync(now, &mut self.counters) {
+        let sync_err = match s.maybe_sync(st, now, &mut self.counters) {
             Ok(()) => None,
             Err(e) => s.sync_failure(e, &mut self.counters),
         };
@@ -702,10 +758,16 @@ impl Receiver {
         // obtenus (collectés ou calculés) : ils sont appliqués avant de la rendre.
         let mut results = Vec::new();
         let mut sched_err = None;
-        match self.workers.as_mut() {
+        #[cfg(feature = "threads")]
+        let pool = self.workers.as_mut();
+        #[cfg(not(feature = "threads"))]
+        let pool: Option<std::convert::Infallible> = None;
+        #[cfg(not(feature = "threads"))]
+        let _ = blocking;
+        match pool {
             None => {
                 for _ in 0..self.limits.poll_budget {
-                    match s.next_job(&mut self.counters) {
+                    match s.next_job(st, &mut self.counters) {
                         Ok(Some(job)) => results.push(run_job_guarded(&job)),
                         Ok(None) => break,
                         Err(e) => {
@@ -715,10 +777,13 @@ impl Receiver {
                     }
                 }
             }
+            #[cfg(not(feature = "threads"))]
+            Some(never) => match never {},
+            #[cfg(feature = "threads")]
             Some(pool) => {
                 results.extend(pool.try_collect());
                 while pool.has_idle() {
-                    match s.next_job(&mut self.counters) {
+                    match s.next_job(st, &mut self.counters) {
                         Ok(Some(job)) => {
                             if let Some(r) = pool.dispatch(job) {
                                 results.push(r);
@@ -739,7 +804,7 @@ impl Receiver {
             }
         }
         let n = results.len();
-        let applied = s.apply(results, &mut self.counters);
+        let applied = s.apply(st, results, &mut self.counters);
         s.update_low_storage();
         if let Some(e) = sched_err {
             return Err(e);
@@ -755,7 +820,8 @@ impl Receiver {
     pub fn flush(&mut self) -> Result<(), RxError> {
         self.persist_assembly();
         if let Some(s) = self.active.as_mut() {
-            s.close(&mut self.counters).ctx("fsync des segments")?;
+            s.close(&mut *self.storage, &mut self.counters)
+                .ctx("fsync des segments")?;
         }
         Ok(())
     }
@@ -764,7 +830,24 @@ impl Receiver {
     /// `final/<nom assaini>` dans le répertoire de session.
     pub fn finalize(&mut self) -> Result<FinalFile, RxError> {
         let s = self.active.as_mut().ok_or(RxError::NoActiveSession)?;
-        s.finalize(&mut self.counters)
+        s.finalize(&mut *self.storage, &mut self.counters)
+    }
+
+    /// Chemin logique, dans le stockage, du fichier publié de la session active (après
+    /// [`Receiver::finalize`], ou à la reprise d'une session déjà finalisée).
+    pub fn final_location(&self) -> Option<StorePath> {
+        let s = self.active.as_ref()?;
+        let f = s.final_file()?;
+        Some(s.dir().join(crate::session::FINAL_DIR).join(&f.safe_name))
+    }
+
+    /// Ouvre en lecture seule le fichier publié de la session active, depuis le stockage :
+    /// accès au fichier reconstruit pour un hôte sans système de fichiers (export par flux).
+    pub fn open_final_file(&mut self) -> Result<Box<dyn StorageFile>, RxError> {
+        let path = self.final_location().ok_or(RxError::NoActiveSession)?;
+        self.storage
+            .open(&path, OpenMode::READ)
+            .ctx("ouverture du fichier final")
     }
 
     // ------------------------------------------------------------------ observation
@@ -809,9 +892,21 @@ impl Receiver {
         self.active.as_ref().map(|s| s.tag)
     }
 
-    /// Répertoire de la session active.
+    /// Répertoire de la session active ([`Storage::locate`] ; chemin logique relatif à la racine
+    /// du stockage si celui-ci n'a pas d'emplacement dans le système de fichiers).
+    #[cfg(feature = "fs")]
     pub fn session_dir(&self) -> Option<PathBuf> {
-        self.active.as_ref().map(|s| s.dir().to_path_buf())
+        let dir = self.active.as_ref()?.dir();
+        Some(
+            self.storage
+                .locate(dir)
+                .unwrap_or_else(|| dir.to_path_buf()),
+        )
+    }
+
+    /// Chemin logique, dans le stockage, du répertoire de la session active.
+    pub fn session_location(&self) -> Option<StorePath> {
+        self.active.as_ref().map(|s| s.dir().clone())
     }
 
     pub fn counters(&self) -> &Counters {
@@ -903,7 +998,7 @@ impl Drop for Receiver {
         // ici équivaut à un crash, cas que la reprise traite.
         self.persist_assembly();
         if let Some(s) = self.active.as_mut() {
-            let _ = s.close(&mut self.counters);
+            let _ = s.close(&mut *self.storage, &mut self.counters);
         }
     }
 }
@@ -919,8 +1014,12 @@ fn frag_outcome(o: FragOutcome) -> FragmentOutcome {
 
 /// Lit et valide `manifest.bin` d'une session : parse strict et SHA-256 égal au nom du
 /// répertoire.
-fn read_persisted_manifest(dir: &Path, id: &[u8; 32]) -> Option<([u8; 256], ManifestV1)> {
-    let mut f = fs::File::open(dir.join(MANIFEST_FILE)).ok()?;
+fn read_persisted_manifest(
+    st: &mut dyn Storage,
+    dir: &StorePath,
+    id: &[u8; 32],
+) -> Option<([u8; 256], ManifestV1)> {
+    let mut f = st.open(&dir.join(MANIFEST_FILE), OpenMode::READ).ok()?;
     let mut bytes = [0u8; 256];
     if crate::util::read_full(&mut f, &mut bytes).ok()? != 256 {
         return None;

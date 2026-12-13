@@ -19,9 +19,8 @@
 //! bloc ne reste en DECODING sans travail en vol et aucun résultat déjà obtenu n'est perdu.
 
 use std::collections::{BTreeSet, HashMap};
-use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read, Seek, SeekFrom, Write};
-use std::path::{Path, PathBuf};
+use std::io::{self, Seek, SeekFrom, Write};
+use std::path::Path;
 
 use sha2::{Digest, Sha256};
 use vq_content::{leaf_hash, sanitize_name, verify_proof, CHUNK_SIZE_U64};
@@ -33,11 +32,12 @@ use crate::decode::{proof_of, DecodeJob, DecodeResult, Verdict};
 use crate::error::{IoContext, RxError};
 use crate::lru::Lru;
 use crate::progress::{ChunkCell, ChunkState, Counters, FinalFile, MapCounts, RxState};
+use crate::storage::{OpenMode, Storage, StorageFile, StorePath};
 use crate::store::{
     decode_record, encode_fragments, encode_record, fingerprint, record_data, Fingerprint,
     SymbolStore, RECORD_LEN,
 };
-use crate::util::{read_full, sync_dir};
+use crate::util::read_full;
 use crate::{Limits, SymbolOutcome};
 
 pub(crate) const MANIFEST_FILE: &str = "manifest.bin";
@@ -230,7 +230,7 @@ pub(crate) struct Session {
     pub(crate) id: [u8; 32],
     pub(crate) tag: [u8; 8],
     pub(crate) manifest: ManifestV1,
-    dir: PathBuf,
+    dir: StorePath,
     k: u32,
     record_len: u64,
     depth: u32,
@@ -245,8 +245,8 @@ pub(crate) struct Session {
     frag_records: u64,
     store: Option<SymbolStore>,
     log: CommitLog,
-    part: Option<File>,
-    data_path: PathBuf,
+    part: Option<Box<dyn StorageFile>>,
+    data_path: StorePath,
     trackers: Lru<u32, Tracker>,
     hot: Lru<u32, HotBlock>,
     frag_index: Lru<u32, FragIndex>,
@@ -288,27 +288,66 @@ fn storage_full(e: &io::Error) -> bool {
     e.kind() == io::ErrorKind::StorageFull
 }
 
-/// Écrit un fichier de façon atomique : temporaire, fsync, renommage.
-fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    let tmp = path.with_extension("tmp");
-    let mut f = File::create(&tmp)?;
+/// Écrit un fichier de façon atomique : temporaire (même nom, extension `tmp`), fsync,
+/// renommage.
+fn write_atomic(st: &mut dyn Storage, path: &StorePath, bytes: &[u8]) -> io::Result<()> {
+    let name = path.name().unwrap_or_default();
+    let tmp_name = Path::new(name).with_extension("tmp");
+    let tmp = path
+        .parent()
+        .unwrap_or_default()
+        .join(&tmp_name.to_string_lossy());
+    let mut f = st.open(&tmp, OpenMode::CREATE)?;
     f.write_all(bytes)?;
     f.sync_all()?;
     drop(f);
-    fs::rename(&tmp, path)
+    st.rename(&tmp, path)
+}
+
+/// Fichier publié d'une session : emplacement dans le système de fichiers de l'hôte s'il en a
+/// un, chemin logique sinon (feature `fs`).
+#[cfg(feature = "fs")]
+fn published(
+    st: &dyn Storage,
+    path: &StorePath,
+    size: u64,
+    sha256: [u8; 32],
+    safe_name: String,
+) -> FinalFile {
+    FinalFile {
+        path: st.locate(path).unwrap_or_else(|| path.to_path_buf()),
+        size,
+        sha256,
+        safe_name,
+    }
+}
+
+#[cfg(not(feature = "fs"))]
+fn published(
+    _st: &dyn Storage,
+    _path: &StorePath,
+    size: u64,
+    sha256: [u8; 32],
+    safe_name: String,
+) -> FinalFile {
+    FinalFile {
+        size,
+        sha256,
+        safe_name,
+    }
 }
 
 impl Session {
     #[allow(clippy::too_many_arguments)]
     fn assemble(
-        dir: &Path,
+        dir: &StorePath,
         id: [u8; 32],
         manifest: ManifestV1,
         slots: Vec<Slot>,
         store: Option<SymbolStore>,
         log: CommitLog,
-        part: Option<File>,
-        data_path: PathBuf,
+        part: Option<Box<dyn StorageFile>>,
+        data_path: StorePath,
         limits: &Limits,
         now_ms: u64,
     ) -> Session {
@@ -324,7 +363,7 @@ impl Session {
             map: MapCounts::new(manifest.chunk_count),
             temp_cap: limits.temp_cap_for(manifest.file_size),
             manifest,
-            dir: dir.to_path_buf(),
+            dir: dir.clone(),
             slots,
             counts: [0; 5],
             verified_bytes: 0,
@@ -359,7 +398,8 @@ impl Session {
 
     /// Crée une session neuve (après confirmation de l'utilisateur).
     pub(crate) fn create(
-        dir: &Path,
+        st: &mut dyn Storage,
+        dir: &StorePath,
         manifest: ManifestV1,
         bytes: &[u8; 256],
         limits: &Limits,
@@ -367,35 +407,33 @@ impl Session {
     ) -> Result<Session, RxError> {
         let id: [u8; 32] = Sha256::digest(bytes).into();
         let slots = alloc_slots(manifest.chunk_count)?;
-        fs::create_dir_all(dir).ctx("création du répertoire de session")?;
-        write_atomic(&dir.join(MANIFEST_FILE), bytes).ctx("écriture de manifest.bin")?;
+        st.create_dir_all(dir)
+            .ctx("création du répertoire de session")?;
+        write_atomic(st, &dir.join(MANIFEST_FILE), bytes).ctx("écriture de manifest.bin")?;
         let symbols = dir.join(SYMBOLS_DIR);
-        if symbols.exists() {
-            fs::remove_dir_all(&symbols).ctx("nettoyage de symbols/")?;
+        if st.exists(&symbols) {
+            st.remove_dir_all(&symbols).ctx("nettoyage de symbols/")?;
         }
         let part_path = dir.join(PART_FILE);
-        let part = OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .open(&part_path)
+        let part = st
+            .open(&part_path, OpenMode::READ_WRITE_TRUNCATE)
             .ctx("création de file.part")?;
         // Longueur logique S sans écrire d'octets : fichier creux sur ext4/f2fs/APFS ; sous
         // NTFS, l'espace est réservé mais les zéros ne sont matérialisés qu'à l'écriture.
         part.set_len(manifest.file_size)
             .ctx("dimensionnement de file.part")?;
         part.sync_all().ctx("fsync de file.part")?;
-        let log = CommitLog::create(&dir.join(LOG_FILE), &id, limits.group_blocks)
+        let log = CommitLog::create(st, &dir.join(LOG_FILE), &id, limits.group_blocks)
             .ctx("création de commits.log")?;
         let store = SymbolStore::open(
+            st,
             &symbols,
             tag_of(&id),
             limits.group_blocks,
             limits.open_segments,
         )
         .ctx("création du magasin de symboles")?;
-        sync_dir(dir).ctx("fsync du répertoire de session")?;
+        st.sync_dir(dir).ctx("fsync du répertoire de session")?;
         Ok(Session::assemble(
             dir,
             id,
@@ -418,7 +456,8 @@ impl Session {
     /// finalisée a perdu ses octets : ses commits sont révoqués et `file.part` est recréé, dans
     /// la limite de `Limits::disk_budget`.
     pub(crate) fn open(
-        dir: &Path,
+        st: &mut dyn Storage,
+        dir: &StorePath,
         manifest: ManifestV1,
         bytes: &[u8; 256],
         limits: &Limits,
@@ -431,25 +470,21 @@ impl Session {
         let safe = sanitize_name(&manifest.name);
         let part_path = dir.join(PART_FILE);
         let final_path = dir.join(FINAL_DIR).join(&safe);
-        let mut data: Option<(File, PathBuf)> = if part_path.exists() {
-            let f = OpenOptions::new()
-                .read(true)
-                .write(true)
-                .open(&part_path)
+        let mut data: Option<(Box<dyn StorageFile>, StorePath)> = if st.exists(&part_path) {
+            let f = st
+                .open(&part_path, OpenMode::READ_WRITE)
                 .ctx("ouverture de file.part")?;
             Some((f, part_path.clone()))
-        } else if final_path.exists() {
-            let f = OpenOptions::new()
-                .read(true)
-                .write(true)
-                .open(&final_path)
+        } else if st.exists(&final_path) {
+            let f = st
+                .open(&final_path, OpenMode::READ_WRITE)
                 .ctx("ouverture du fichier final")?;
             Some((f, final_path.clone()))
         } else {
             None
         };
         let part_len = match &data {
-            Some((f, _)) => Some(f.metadata().ctx("taille de file.part")?.len()),
+            Some((f, _)) => Some(f.size().ctx("taille de file.part")?),
             None => None,
         };
 
@@ -492,7 +527,7 @@ impl Session {
                         }
                         if let (true, Some((part, _))) = (reverify, data.as_mut()) {
                             counters.reverify_checked += 1;
-                            let ok = reread_leaf(part, block, chunk_len, &mut chunk_buf)
+                            let ok = reread_leaf(&mut **part, block, chunk_len, &mut chunk_buf)
                                 .is_some_and(|leaf| verify_proof(&leaf, block, &proof, &root));
                             if !ok {
                                 counters.reverify_failures += 1;
@@ -523,15 +558,15 @@ impl Session {
                     }
                 }
             };
-            CommitLog::open(&log_path, &id, &mut visit)
+            CommitLog::open(st, &log_path, &id, &mut visit)
         };
         let mut log = match opened {
-            Ok((log, st)) => {
-                counters.commit_tail_truncated_bytes += st.truncated_bytes;
+            Ok((log, replay)) => {
+                counters.commit_tail_truncated_bytes += replay.truncated_bytes;
                 log
             }
             Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                CommitLog::create(&log_path, &id, limits.group_blocks)
+                CommitLog::create(st, &log_path, &id, limits.group_blocks)
                     .ctx("création de commits.log")?
             }
             Err(e) if e.kind() == io::ErrorKind::InvalidData => {
@@ -541,9 +576,9 @@ impl Session {
                 slots.iter_mut().for_each(|s| s.state = ChunkState::Missing);
                 revoke.clear();
                 finalized = false;
-                fs::rename(&log_path, dir.join("commits.log.bad"))
+                st.rename(&log_path, &dir.join("commits.log.bad"))
                     .ctx("mise à l'écart de commits.log")?;
-                CommitLog::create(&log_path, &id, limits.group_blocks)
+                CommitLog::create(st, &log_path, &id, limits.group_blocks)
                     .ctx("création de commits.log")?
             }
             Err(e) => {
@@ -574,12 +609,8 @@ impl Session {
                     return Err(RxError::InsufficientStorage { needed, budget });
                 }
             }
-            let f = OpenOptions::new()
-                .read(true)
-                .write(true)
-                .create(true)
-                .truncate(false)
-                .open(&part_path)
+            let f = st
+                .open(&part_path, OpenMode::READ_WRITE_CREATE)
                 .ctx("création de file.part")?;
             data = Some((f, part_path.clone()));
         }
@@ -598,18 +629,23 @@ impl Session {
         let group_blocks = log.group_blocks();
         let (store, part, data_path) = match data {
             Some((part, path)) if !finalized => {
-                let len = part.metadata().ctx("taille de file.part")?.len();
+                let len = part.size().ctx("taille de file.part")?;
                 if len != manifest.file_size {
                     part.set_len(manifest.file_size)
                         .ctx("dimensionnement de file.part")?;
                     part.sync_all().ctx("fsync de file.part")?;
                 }
-                let mut store =
-                    SymbolStore::open(&symbols, tag_of(&id), group_blocks, limits.open_segments)
-                        .ctx("ouverture du magasin de symboles")?;
+                let mut store = SymbolStore::open(
+                    st,
+                    &symbols,
+                    tag_of(&id),
+                    group_blocks,
+                    limits.open_segments,
+                )
+                .ctx("ouverture du magasin de symboles")?;
                 for g in store.groups() {
-                    let st = store
-                        .scan(g, c, &mut |block, _, mask| {
+                    let scanned = store
+                        .scan(st, g, c, &mut |block, _, mask| {
                             if let Some(s) = slots.get_mut(block as usize) {
                                 if mask == 0 {
                                     s.stored = s.stored.saturating_add(1);
@@ -619,10 +655,10 @@ impl Session {
                             }
                         })
                         .ctx("balayage d'un segment")?;
-                    counters.segment_records_recovered += st.records;
-                    counters.segment_corrupt_records += st.corrupt;
-                    counters.segment_tail_truncated_bytes += st.truncated_bytes;
-                    if st.discarded {
+                    counters.segment_records_recovered += scanned.records;
+                    counters.segment_corrupt_records += scanned.corrupt;
+                    counters.segment_tail_truncated_bytes += scanned.truncated_bytes;
+                    if scanned.discarded {
                         counters.segments_discarded += 1;
                     }
                 }
@@ -631,8 +667,8 @@ impl Session {
             other => {
                 // Session finalisée : plus de magasin ni de fichier de travail.
                 drop(other);
-                if symbols.exists() {
-                    fs::remove_dir_all(&symbols).ctx("suppression de symbols/")?;
+                if st.exists(&symbols) {
+                    st.remove_dir_all(&symbols).ctx("suppression de symbols/")?;
                 }
                 (None, None, final_path.clone())
             }
@@ -643,12 +679,13 @@ impl Session {
         );
         if finalized {
             let size = s.manifest.file_size;
-            s.final_file = Some(FinalFile {
-                path: final_path,
+            s.final_file = Some(published(
+                st,
+                &final_path,
                 size,
-                sha256: s.manifest.file_sha256,
-                safe_name: safe,
-            });
+                s.manifest.file_sha256,
+                safe,
+            ));
         } else {
             for b in 0..c {
                 let slot = s.slots[b as usize];
@@ -662,7 +699,7 @@ impl Session {
             if s.dead_records > 0 {
                 let groups = s.store.as_ref().map(|st| st.groups()).unwrap_or_default();
                 for g in groups {
-                    s.reclaim_group(g, false, None, counters)
+                    s.reclaim_group(st, g, false, None, counters)
                         .ctx("récupération des enregistrements morts")?;
                 }
             }
@@ -801,7 +838,7 @@ impl Session {
         }
     }
 
-    pub(crate) fn dir(&self) -> &Path {
+    pub(crate) fn dir(&self) -> &StorePath {
         &self.dir
     }
 
@@ -892,6 +929,7 @@ impl Session {
     /// Range un symbole complet (déjà associé à ce manifeste par son tag validé).
     pub(crate) fn ingest(
         &mut self,
+        st: &mut dyn Storage,
         block: u32,
         esi: u32,
         data: &[u8; 256],
@@ -919,7 +957,7 @@ impl Session {
         }
         let record = encode_record(block, esi, data);
         let fp = fingerprint(data);
-        if let Err(e) = self.ensure_tracker(block, counters) {
+        if let Err(e) = self.ensure_tracker(st, block, counters) {
             return self.note_io_error(e, counters);
         }
         let lead = self.lead;
@@ -948,7 +986,7 @@ impl Session {
             counters.symbols_refused_block_full += 1;
             return SymbolOutcome::RefusedBlockFull;
         }
-        match self.ensure_space(RECORD_LEN as u64, counters) {
+        match self.ensure_space(st, RECORD_LEN as u64, counters) {
             Ok(true) => {}
             Ok(false) => {
                 counters.symbols_refused_low_storage += 1;
@@ -959,7 +997,7 @@ impl Session {
         let Some(store) = self.store.as_mut() else {
             return SymbolOutcome::SessionComplete;
         };
-        if let Err(e) = store.append(block, &record) {
+        if let Err(e) = store.append(st, block, &record) {
             return self.note_io_error(e, counters);
         }
         if let Some(t) = self.trackers.get_mut(&block) {
@@ -998,13 +1036,18 @@ impl Session {
         self.check_ready(block);
         // Le symbole est écrit et compté : un échec du fsync par lots qui suit ne change pas
         // son issue (il est compté à part, et la session passe en LOW_STORAGE ou ERROR).
-        if let Err(e) = self.maybe_sync(now_ms, counters) {
+        if let Err(e) = self.maybe_sync(st, now_ms, counters) {
             let _ = self.sync_failure(e, counters);
         }
         outcome
     }
 
-    fn ensure_tracker(&mut self, block: u32, counters: &mut Counters) -> io::Result<()> {
+    fn ensure_tracker(
+        &mut self,
+        st: &mut dyn Storage,
+        block: u32,
+        counters: &mut Counters,
+    ) -> io::Result<()> {
         if self.trackers.get_mut(&block).is_some() {
             return Ok(());
         }
@@ -1014,7 +1057,7 @@ impl Session {
             }
             return Ok(());
         }
-        self.load_trackers(block, counters)
+        self.load_trackers(st, block, counters)
     }
 
     /// Reconstruit d'un seul balayage du segment l'ensemble des versions de `block` et, si le
@@ -1022,7 +1065,12 @@ impl Session {
     /// ordre d'émission entrelacé sur plus de `tracked_blocks` blocs coûte alors un balayage
     /// par groupe de blocs et non un par symbole. Les ensembles encore en RAM (votes compris)
     /// sont conservés tels quels.
-    fn load_trackers(&mut self, block: u32, counters: &mut Counters) -> io::Result<()> {
+    fn load_trackers(
+        &mut self,
+        st: &mut dyn Storage,
+        block: u32,
+        counters: &mut Counters,
+    ) -> io::Result<()> {
         let Some(store) = self.store.as_ref() else {
             return Ok(());
         };
@@ -1046,7 +1094,7 @@ impl Session {
         let Some(store) = self.store.as_mut() else {
             return Ok(());
         };
-        store.read_group(group, &mut |h, data, _| {
+        store.read_group(st, group, &mut |h, data, _| {
             if h.mask != 0 || h.block < first {
                 return;
             }
@@ -1085,7 +1133,12 @@ impl Session {
 
     /// Reconstruit depuis le segment l'image RAM des symboles d'un bloc (et l'ensemble de ses
     /// versions s'il a été évincé ; un ensemble encore en RAM garde ses votes).
-    fn load_block(&mut self, block: u32, counters: &mut Counters) -> io::Result<()> {
+    fn load_block(
+        &mut self,
+        st: &mut dyn Storage,
+        block: u32,
+        counters: &mut Counters,
+    ) -> io::Result<()> {
         let keep_tracker = self.trackers.contains(&block);
         let Some(store) = self.store.as_mut() else {
             return Ok(());
@@ -1093,7 +1146,7 @@ impl Session {
         let lead = self.lead;
         let mut tracker = Tracker::default();
         let mut hot = HotBlock::default();
-        store.read_block(block, &mut |esi, data| {
+        store.read_block(st, block, &mut |esi, data| {
             let fp = fingerprint(data);
             match tracker.classify(esi, fp) {
                 Classify::New | Classify::NewVersion => tracker.insert(esi, fp, lead),
@@ -1136,7 +1189,12 @@ impl Session {
         }
     }
 
-    fn ensure_space(&mut self, extra: u64, counters: &mut Counters) -> io::Result<bool> {
+    fn ensure_space(
+        &mut self,
+        st: &mut dyn Storage,
+        extra: u64,
+        counters: &mut Counters,
+    ) -> io::Result<bool> {
         if self.temp_bytes().saturating_add(extra) <= self.temp_cap {
             return Ok(true);
         }
@@ -1145,7 +1203,7 @@ impl Session {
             // doublons de versions, fragments) sont supprimés ; jamais un symbole encore utile.
             let groups = self.store.as_ref().map(|s| s.groups()).unwrap_or_default();
             for g in groups {
-                self.reclaim_group(g, true, None, counters)?;
+                self.reclaim_group(st, g, true, None, counters)?;
             }
             if self.temp_bytes().saturating_add(extra) <= self.temp_cap {
                 return Ok(true);
@@ -1162,6 +1220,7 @@ impl Session {
     /// blocs vérifiés (et, si `purge`, ceux d'un bloc purgé après trop de quarantaines).
     fn reclaim_group(
         &mut self,
+        st: &mut dyn Storage,
         group: u32,
         force: bool,
         purge: Option<u32>,
@@ -1189,13 +1248,13 @@ impl Session {
         }
         let seg = store.segment_bytes(group);
         if live == 0 {
-            store.delete_group(group)?;
+            store.delete_group(st, group)?;
         } else if force
             || purged > 0
             || (dead * RECORD_LEN as u64 * 2 >= seg && seg >= COMPACT_MIN_BYTES)
         {
             let slots = &self.slots;
-            store.rewrite_group(group, &|b| {
+            store.rewrite_group(st, group, &|b| {
                 Some(b) != purge
                     && slots
                         .get(b as usize)
@@ -1222,20 +1281,29 @@ impl Session {
     }
 
     /// fsync par lots des segments selon l'horloge fournie.
-    pub(crate) fn maybe_sync(&mut self, now_ms: u64, counters: &mut Counters) -> io::Result<()> {
+    pub(crate) fn maybe_sync(
+        &mut self,
+        st: &mut dyn Storage,
+        now_ms: u64,
+        counters: &mut Counters,
+    ) -> io::Result<()> {
         if now_ms.saturating_sub(self.last_sync_ms) < self.fsync_interval_ms {
             return Ok(());
         }
         // Un échec est retenté au lot suivant (les groupes restent à synchroniser), pas à
         // chaque symbole.
         self.last_sync_ms = now_ms;
-        self.sync_store(counters)
+        self.sync_store(st, counters)
     }
 
-    pub(crate) fn sync_store(&mut self, counters: &mut Counters) -> io::Result<()> {
+    pub(crate) fn sync_store(
+        &mut self,
+        st: &mut dyn Storage,
+        counters: &mut Counters,
+    ) -> io::Result<()> {
         if let Some(store) = self.store.as_mut() {
             if store.has_unsynced() {
-                counters.segment_fsyncs += store.sync()?;
+                counters.segment_fsyncs += store.sync(st)?;
             }
         }
         Ok(())
@@ -1264,14 +1332,19 @@ impl Session {
             && self.slots[block as usize].state != ChunkState::Verified
     }
 
-    fn load_frag_index(&mut self, block: u32, counters: &mut Counters) -> io::Result<()> {
+    fn load_frag_index(
+        &mut self,
+        st: &mut dyn Storage,
+        block: u32,
+        counters: &mut Counters,
+    ) -> io::Result<()> {
         let Some(store) = self.store.as_mut() else {
             return Ok(());
         };
         let group = store.group_of(block);
         let mut ix = FragIndex::default();
         let mut complete = BTreeSet::new();
-        store.read_group(group, &mut |h, _, offset| {
+        store.read_group(st, group, &mut |h, _, offset| {
             if h.block != block {
                 return;
             }
@@ -1294,6 +1367,7 @@ impl Session {
     /// assemblage (union des enregistrements, copies différentes gardées comme conflits).
     pub(crate) fn restore_fragments(
         &mut self,
+        st: &mut dyn Storage,
         block: u32,
         esi: u32,
         counters: &mut Counters,
@@ -1302,7 +1376,7 @@ impl Session {
             return None;
         }
         if !self.frag_index.contains(&block) {
-            if let Err(e) = self.load_frag_index(block, counters) {
+            if let Err(e) = self.load_frag_index(st, block, counters) {
                 let _ = self.io_failure(e, "relecture des fragments persistés", counters);
                 return None;
             }
@@ -1317,7 +1391,7 @@ impl Session {
         };
         let mut failure = None;
         for off in offsets {
-            let rec = match store.read_at(group, off) {
+            let rec = match store.read_at(st, group, off) {
                 Ok(Some(rec)) => rec,
                 Ok(None) => continue,
                 Err(e) => {
@@ -1368,6 +1442,7 @@ impl Session {
     /// qui ne sont pas sur disque à l'issue de l'appel (perdus si l'entrée est évincée).
     pub(crate) fn persist_fragments(
         &mut self,
+        st: &mut dyn Storage,
         block: u32,
         esi: u32,
         p: &mut Partial,
@@ -1411,7 +1486,7 @@ impl Session {
         let mut offsets = Vec::with_capacity(records.len());
         let mut failure = None;
         for (mask, data) in &records {
-            match store.append(block, &encode_fragments(block, esi, *mask, data)) {
+            match store.append(st, block, &encode_fragments(block, esi, *mask, data)) {
                 Ok(off) => offsets.push(off),
                 Err(e) => {
                     failure = Some(e);
@@ -1463,6 +1538,7 @@ impl Session {
     /// laisse le bloc dans son état (jamais DECODING) ; il sera reproposé au prochain symbole.
     pub(crate) fn next_job(
         &mut self,
+        st: &mut dyn Storage,
         counters: &mut Counters,
     ) -> Result<Option<DecodeJob>, RxError> {
         if self.error.is_some() {
@@ -1476,7 +1552,7 @@ impl Session {
             // Les deux LRU sont indépendants : l'image RAM n'est exploitable qu'avec l'ensemble
             // des versions qui l'accompagne ; sinon les deux sont reconstruits ensemble.
             if self.hot.get_mut(&block).is_none() || self.trackers.get_mut(&block).is_none() {
-                if let Err(e) = self.load_block(block, counters) {
+                if let Err(e) = self.load_block(st, block, counters) {
                     self.slots[block as usize].retry_at = slot.stored.saturating_add(1);
                     return match self.io_failure(e, "relecture d'un bloc", counters) {
                         Some(err) => Err(err),
@@ -1539,6 +1615,7 @@ impl Session {
     /// est rendue après coup) : aucun bloc ne reste en DECODING, aucun chunk prouvé n'est jeté.
     pub(crate) fn apply(
         &mut self,
+        st: &mut dyn Storage,
         results: Vec<DecodeResult>,
         counters: &mut Counters,
     ) -> Result<(), RxError> {
@@ -1580,7 +1657,7 @@ impl Session {
                     let retry_at = r.stored_at_dispatch.saturating_add(step);
                     let purge = slot.q_rounds >= self.max_q_rounds;
                     let purge_err = if purge {
-                        self.purge_block(b, counters).err()
+                        self.purge_block(st, b, counters).err()
                     } else {
                         None
                     };
@@ -1602,7 +1679,7 @@ impl Session {
             }
         }
         if !verified.is_empty() {
-            if let Err(e) = self.commit(verified, counters) {
+            if let Err(e) = self.commit(st, verified, counters) {
                 first_err.get_or_insert(e);
             }
         }
@@ -1612,9 +1689,14 @@ impl Session {
         }
     }
 
-    fn purge_block(&mut self, block: u32, counters: &mut Counters) -> io::Result<()> {
+    fn purge_block(
+        &mut self,
+        st: &mut dyn Storage,
+        block: u32,
+        counters: &mut Counters,
+    ) -> io::Result<()> {
         let group = self.store.as_ref().map(|s| s.group_of(block)).unwrap_or(0);
-        self.reclaim_group(group, true, Some(block), counters)?;
+        self.reclaim_group(st, group, true, Some(block), counters)?;
         counters.quarantine_purges += 1;
         self.trackers.remove(&block);
         self.hot.remove(&block);
@@ -1632,6 +1714,7 @@ impl Session {
     /// file.part → fsync → commits.log → fsync, pour un lot de chunks prouvés.
     fn commit(
         &mut self,
+        st: &mut dyn Storage,
         verified: Vec<(u32, Vec<u8>)>,
         counters: &mut Counters,
     ) -> Result<(), RxError> {
@@ -1675,7 +1758,7 @@ impl Session {
             }
         }
         for g in groups {
-            if let Err(e) = self.reclaim_group(g, false, None, counters) {
+            if let Err(e) = self.reclaim_group(st, g, false, None, counters) {
                 // Les chunks sont commités ; seuls des enregistrements morts restent sur disque.
                 counters.io_errors += 1;
                 return Err(RxError::Io {
@@ -1731,10 +1814,15 @@ impl Session {
     /// chunk altéré localement après son commit est révoqué durablement et redevient à
     /// recevoir (`NotComplete`). Si toutes les preuves tiennent, c'est le manifeste qui est
     /// incohérent : la session est suspendue (`FinalHashMismatch`). Rien n'est publié.
-    pub(crate) fn finalize(&mut self, counters: &mut Counters) -> Result<FinalFile, RxError> {
+    pub(crate) fn finalize(
+        &mut self,
+        st: &mut dyn Storage,
+        counters: &mut Counters,
+    ) -> Result<FinalFile, RxError> {
         if let Some(f) = &self.final_file {
-            let len = fs::metadata(&f.path)
-                .map(|m| m.len())
+            // Fichier publié : `data_path` le désigne (finalisation ou réouverture).
+            let len = st
+                .size(&self.data_path)
                 .map_err(|_| RxError::Corrupt("fichier final absent".into()))?;
             if len != f.size {
                 return Err(RxError::Corrupt("taille du fichier final modifiée".into()));
@@ -1756,7 +1844,7 @@ impl Session {
         };
         part.sync_all().ctx("fsync de file.part")?;
         counters.part_fsyncs += 1;
-        let digest = hash_prefix(part, size).ctx("hachage de file.part")?;
+        let digest = hash_prefix(&mut **part, size).ctx("hachage de file.part")?;
         if digest != self.manifest.file_sha256 {
             let revoked = self.reverify_commits(counters)?;
             if revoked == 0 {
@@ -1772,12 +1860,13 @@ impl Session {
         }
         let safe_name = sanitize_name(&self.manifest.name);
         let final_dir = self.dir.join(FINAL_DIR);
-        fs::create_dir_all(&final_dir).ctx("création de final/")?;
+        st.create_dir_all(&final_dir).ctx("création de final/")?;
         let target = final_dir.join(&safe_name);
         self.part = None;
         if self.data_path != target {
-            fs::rename(&self.data_path, &target).ctx("publication du fichier final")?;
-            sync_dir(&final_dir).ctx("fsync de final/")?;
+            st.rename(&self.data_path, &target)
+                .ctx("publication du fichier final")?;
+            st.sync_dir(&final_dir).ctx("fsync de final/")?;
         }
         self.data_path = target.clone();
         self.log
@@ -1786,7 +1875,7 @@ impl Session {
         self.log.sync().ctx("fsync de commits.log")?;
         counters.commit_fsyncs += 1;
         if let Some(store) = self.store.take() {
-            if store.remove_all().is_err() {
+            if store.remove_all(st).is_err() {
                 counters.io_errors += 1;
             }
         }
@@ -1794,12 +1883,7 @@ impl Session {
         self.hot.clear();
         self.frag_index.clear();
         self.ready.clear();
-        let f = FinalFile {
-            path: target,
-            size,
-            sha256: digest,
-            safe_name,
-        };
+        let f = published(st, &target, size, digest, safe_name);
         self.final_file = Some(f.clone());
         Ok(f)
     }
@@ -1832,7 +1916,7 @@ impl Session {
                         return;
                     }
                     counters.reverify_checked += 1;
-                    let ok = reread_leaf(part, block, chunk_len, &mut buf)
+                    let ok = reread_leaf(&mut **part, block, chunk_len, &mut buf)
                         .is_some_and(|leaf| verify_proof(&leaf, block, &proof, &root));
                     if !ok {
                         counters.reverify_failures += 1;
@@ -1865,11 +1949,15 @@ impl Session {
     }
 
     /// Vide les tampons et rend durables les segments (fermeture propre).
-    pub(crate) fn close(&mut self, counters: &mut Counters) -> io::Result<()> {
+    pub(crate) fn close(
+        &mut self,
+        st: &mut dyn Storage,
+        counters: &mut Counters,
+    ) -> io::Result<()> {
         if let Some(store) = self.store.as_mut() {
             store.flush_all()?;
         }
-        self.sync_store(counters)
+        self.sync_store(st, counters)
     }
 }
 
@@ -1880,7 +1968,12 @@ fn tag_of(id: &[u8; 32]) -> [u8; 8] {
 }
 
 /// Relit un chunk de file.part et calcule sa feuille Merkle.
-fn reread_leaf(part: &mut File, block: u32, chunk_len: u32, buf: &mut Vec<u8>) -> Option<[u8; 32]> {
+fn reread_leaf(
+    part: &mut dyn StorageFile,
+    block: u32,
+    chunk_len: u32,
+    buf: &mut Vec<u8>,
+) -> Option<[u8; 32]> {
     let offset = u64::from(block).checked_mul(CHUNK_SIZE_U64)?;
     let len = chunk_len as usize;
     buf.resize(len, 0);
@@ -1892,7 +1985,7 @@ fn reread_leaf(part: &mut File, block: u32, chunk_len: u32, buf: &mut Vec<u8>) -
 }
 
 /// SHA-256 des `size` premiers octets ; erreur si le fichier est plus court.
-fn hash_prefix(file: &mut File, size: u64) -> io::Result<[u8; 32]> {
+fn hash_prefix(file: &mut dyn StorageFile, size: u64) -> io::Result<[u8; 32]> {
     file.seek(SeekFrom::Start(0))?;
     let mut h = Sha256::new();
     let mut buf = vec![0u8; HASH_BUFFER];

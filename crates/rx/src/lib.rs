@@ -24,9 +24,19 @@
 //! Profil rapide FF1 (ADR 0012, lot L4) : [`ff1`] remet les blocs des états décodés au même
 //! récepteur par `ingest_manifest` et `ingest_symbol` (limites [`ff1::ff1_limits`]).
 //!
+//! Stockage (MIG-9c, docs/product/SDK_ARCHITECTURE.md § 10.1) : tous les fichiers passent par le
+//! trait synchrone [`Storage`] ; [`Receiver::open`] l'enracine dans un répertoire
+//! ([`FsStorage`]), [`Receiver::with_storage`] accepte tout stockage, dont [`MemoryStorage`].
+//!
+//! Features (actives par défaut) : `fs` ([`FsStorage`], [`Receiver::open`],
+//! [`Receiver::session_dir`], [`FinalFile::path`]) et `threads` (fils de décodage de
+//! [`Limits::worker_threads`] ; sans elle, décodage sur le fil appelant, mêmes résultats). Sans
+//! features, la crate ne touche ni au système de fichiers ni aux fils (WebAssembly).
+//!
 //! Usage :
 //!
 //! ```no_run
+//! # #[cfg(feature = "fs")]
 //! # fn main() -> Result<(), vq_rx::RxError> {
 //! use vq_rx::{Limits, Receiver};
 //! let mut rx = Receiver::open(std::path::Path::new("recv"), Limits::default())?;
@@ -45,6 +55,8 @@
 //!     println!("{} vérifié", done.path.display());
 //! }
 //! # Ok(()) }
+//! # #[cfg(not(feature = "fs"))]
+//! # fn main() {}
 //! ```
 
 #![forbid(unsafe_code)]
@@ -54,6 +66,8 @@ mod commits;
 mod decode;
 mod error;
 pub mod ff1;
+#[cfg(feature = "fs")]
+mod fs_storage;
 mod funnel;
 mod limits;
 mod lru;
@@ -61,11 +75,14 @@ pub mod multi;
 mod progress;
 mod receiver;
 mod session;
+mod storage;
 mod store;
 mod util;
 
 pub use commits::verified_entry_len;
 pub use error::RxError;
+#[cfg(feature = "fs")]
+pub use fs_storage::FsStorage;
 pub use funnel::{Funnel, FunnelGeometry, FunnelRates, PhyCounters, FUNNEL_VERSION};
 pub use limits::{Limits, GIB, MIB};
 pub use progress::{
@@ -74,6 +91,9 @@ pub use progress::{
 };
 pub use receiver::{
     FragmentOutcome, IngestOutcome, ManifestOutcome, ManifestReject, Receiver, SymbolOutcome,
+};
+pub use storage::{
+    ListVisitor, MemoryStorage, OpenMode, Storage, StorageEntry, StorageFile, StorePath,
 };
 
 /// Taille d'un enregistrement de symbole sur disque (bloc, ESI, 256 octets, CRC32C).

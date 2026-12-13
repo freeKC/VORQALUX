@@ -32,7 +32,7 @@ jamais présentée comme une levée.
 
 Mode rapport par défaut : code de retour 0 même avec des violations. `--strict` rend 1 s'il
 reste une violation non couverte par une dérogation (usage prévu à MIG-6, par exemple avec
-`--regles DEP-1,DEP-2`). Code 2 : entrée illisible, liste de règles vide ou inconnue, commande
+`--regles DEP-1,DEP-2` ; tools/ci.sh emploie `--regles DEP-1,DEP-2,DEP-3` depuis MIG-9c). Code 2 : entrée illisible, liste de règles vide ou inconnue, commande
 cargo refusée ou en échec. DEP-5 s'applique toujours (seules les dépendances normales entrent
 dans DEP-1 à DEP-4) ; elle est acceptée dans `--regles` sans effet, mais ne s'évalue pas seule.
 
@@ -214,7 +214,9 @@ CLASSES_MODULES = {
 # Celle de vq-content::prepare (thread::scope) est levée depuis MIG-9b par la feature `threads`.
 # Les violations de vq-phy et vq-fast (horloge, rayon, fils du pipeline temps réel) sont levées
 # depuis MIG-9d par les features `timing`, `rayon` et `threads` (chronomètre privé par crate,
-# module `ff1::realtime` sous `threads`) ; restent celles de vq-rx (fils, fs : MIG-9c).
+# module `ff1::realtime` sous `threads`) ; celles de vq-rx (fils, fs) depuis MIG-9c par les
+# features `fs` (trait Storage, FsStorage) et `threads` (fils de décodage) : DEP-3 ne liste plus
+# aucune violation et entre dans le contrôle strict de tools/ci.sh.
 DEROGATIONS_DEP3 = ()
 # Features qui admettent fil, horloge, fichiers ou rayon (A10, SDK_ARCHITECTURE.md § 20) ; `png`
 # (MIG-9a, vq-frame) lit des fichiers PNG (ReplaySource) : admise au même titre que `fs`.

@@ -3,7 +3,7 @@
 //!
 //! Le travail est une fonction pure d'un [`DecodeJob`] (symboles copiés, aucun état partagé) :
 //! il s'exécute indifféremment dans le thread appelant (`poll()` synchrone, déterministe) ou
-//! dans un thread de travail ([`WorkerPool`], canaux bornés).
+//! dans un thread de travail (`WorkerPool`, canaux bornés, feature `threads`).
 //!
 //! Stratégie, au plus `max_attempts` reconstructions :
 //! 1. tous les symboles utilisables (concaténation directe si les K sources sont présentes) ;
@@ -15,7 +15,9 @@
 //! Un échec de rang (moins d'équations indépendantes que K) n'est pas une quarantaine : il
 //! faut simplement plus de symboles.
 
+#[cfg(feature = "threads")]
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
+#[cfg(feature = "threads")]
 use std::thread::JoinHandle;
 
 use vq_content::{verify_record, CHUNK_SIZE};
@@ -61,6 +63,8 @@ pub(crate) struct DecodeResult {
     pub fec_failures: u32,
     pub merkle_failures: u32,
     pub stored_at_dispatch: u32,
+    /// Fil de travail qui a rendu le résultat (lu par le pool de la feature `threads`).
+    #[cfg_attr(not(feature = "threads"), allow(dead_code))]
     pub worker: usize,
     /// La bibliothèque de décodage a paniqué sur ce travail.
     pub panicked: bool,
@@ -262,6 +266,8 @@ pub(crate) fn proof_of(record: &[u8]) -> Vec<[u8; 32]> {
 /// Un à deux threads de décodage. Chaque thread a sa propre file d'un seul travail ; les
 /// résultats reviennent par une file bornée au nombre de threads. Le thread propriétaire ne
 /// confie un travail qu'à un thread libre : aucune file ne peut croître, aucun envoi ne bloque.
+/// Feature `threads` ; sans elle, le récepteur décode sur le fil appelant.
+#[cfg(feature = "threads")]
 pub(crate) struct WorkerPool {
     senders: Vec<SyncSender<DecodeJob>>,
     busy: Vec<bool>,
@@ -269,6 +275,7 @@ pub(crate) struct WorkerPool {
     handles: Vec<JoinHandle<()>>,
 }
 
+#[cfg(feature = "threads")]
 impl WorkerPool {
     pub(crate) fn new(threads: usize) -> std::io::Result<WorkerPool> {
         let (res_tx, results) = mpsc::sync_channel::<DecodeResult>(threads.max(1));
@@ -360,6 +367,7 @@ impl WorkerPool {
     }
 }
 
+#[cfg(feature = "threads")]
 impl Drop for WorkerPool {
     fn drop(&mut self) {
         // Fermer les files de travail fait sortir les threads de leur boucle.

@@ -13,12 +13,15 @@ description = "Récepteur persistant VORQALUX : assemblage, magasin de symboles 
 #   tempfile 3.27.0 (tests uniquement) : MIT OR Apache-2.0.
 [dependencies]
 vq-wire = { path = "../wire" }
-vq-content = { path = "../content" }
+# Preuves, feuilles, nom assaini. Sans features par défaut (MIG-9c) : `fs` et `threads` de vq-rx
+# activent celles de vq-content (graphe natif inchangé).
+vq-content = { path = "../content", default-features = false }
 vq-fountain = { path = "../fountain" }
 # Profil rapide FF1 (ADR 0012, lot L4, module `ff1`) : en-tête, lecture des charges de blocs et
 # vue d'un état décodé (trait `DecodedStateView`, MIG-7b) ; crate de format sans E/S, elle ne
-# dépend pas de vq-rx. Depuis MIG-7b, vq-rx ne dépend plus du décodeur (vq-fast).
-vq-ff1 = { path = "../vq-ff1" }
+# dépend pas de vq-rx. Depuis MIG-7b, vq-rx ne dépend plus du décodeur (vq-fast). Sans features
+# (MIG-9c) : vq-rx n'emploie ni le rendu ni ses durées, donc ni `rayon` ni `timing`.
+vq-ff1 = { path = "../vq-ff1", default-features = false }
 sha2 = "=0.11.0"
 thiserror = "=2.0.21"
 serde = { version = "=1.0.229", features = ["derive"] }
@@ -31,6 +34,16 @@ vq-sched = { path = "../sched" }
 # Tests du transport FF1 et des sources multiples : états décodés réels (StateDecoded) et types
 # de format par leurs chemins de vq-fast (DEP-5 : dépendance de développement seulement).
 vq-fast = { path = "../fast" }
+
+# Features (MIG-9c, décision A10 de docs/product/SDK_ARCHITECTURE.md § 20), actives par défaut :
+# `fs` = stockage sur le système de fichiers (FsStorage, Receiver::open, Receiver::session_dir,
+# FinalFile::path) ; `threads` = fils de décodage (Limits::worker_threads ; sans elle, décodage
+# sur le fil appelant). Sans features : récepteur sur un stockage fourni (MemoryStorage ou
+# celui de l'hôte), sans fichier ni fil (WebAssembly).
+[features]
+default = ["fs", "threads"]
+fs = ["vq-content/fs"]
+threads = ["vq-content/threads"]
 
 [lints]
 workspace = true
