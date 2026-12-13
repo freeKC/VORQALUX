@@ -82,7 +82,13 @@ COUCHES = {
     "vq-sched": "2", "vq-rx": "2",
     "vorqalux-tx": "3", "vorqalux-rx": "3", "vq-sys": "3",
     "vq-ffi": "3-4",
+    # Liaison JNI d'émission EXPÉRIMENTALE (lot émission Android du 2026-12-13), au-dessus de la
+    # seule façade vorqalux-tx ; bibliothèque libvq_ffi_tx.so distincte de libvq_ffi.so.
+    "vq-ffi-tx": "3-4",
     "vq-sim": "outil",
+    # Lecteur des jeux vqlab-capture-1 (MIG-9f, duplication n° 4) : crate d'outil employée par la
+    # CLI, devbench et labreplay, hors des façades vorqalux-tx et vorqalux-rx.
+    "vq-replay": "outil",
     # Démonstration WebAssembly de MIG-9a (crates/wasm-smoke) : outil de contrôle HORS du
     # workspace (table [workspace] propre, comme crates/fast/devbench) ; l'outil ne lit que les
     # membres du workspace, l'entrée fixe son statut si elle y entrait un jour.
@@ -116,6 +122,10 @@ RACINES = (
      "motif": "porte aujourd'hui le nom de paquet vorqalux-tx et le runtime d'émission (§ 2, "
               "§ 4) ; gardée tant que le paquet s'appelle vorqalux-tx et qu'aucune façade "
               "vorqalux-tx n'existe hors de apps/ (renommage prévu à MIG-1b)"},
+    {"regle": "DEP-1", "role": "émission", "dossier": "crates/ffi-tx", "si_nom": None,
+     "sortie": None,
+     "motif": "liaison JNI d'émission expérimentale au-dessus de la façade vorqalux-tx (lot "
+              "émission Android) : ni réception ni liaison de réception dans son graphe"},
     {"regle": "DEP-2", "role": "réception", "dossier": "crates/rx", "si_nom": None,
      "sortie": None,
      "motif": "moteur logique de réception (couche 2), futur cœur de vorqalux-rx (§ 3)"},
@@ -135,10 +145,11 @@ NOTE_SORTIE = {
 
 # Cibles interdites. DEP-1 : crates de réception (§ 5) ; vq-ffi et vorqalux-rx y sont ajoutées
 # parce qu'elles portent la réception. DEP-2 : vq-sched et les runtimes d'émission (paquet de
-# `apps/desktop` jusqu'à MIG-8c, façade vorqalux-tx ensuite).
+# `apps/desktop` jusqu'à MIG-8c, façade vorqalux-tx ensuite), et la liaison JNI d'émission
+# vq-ffi-tx (lot émission Android).
 INTERDITS_NOMS = {
     "DEP-1": {"vq-rx", "vq-fast", "vq-phy", "vq-ffi", "vorqalux-rx"},
-    "DEP-2": {"vq-sched", "vorqalux-tx"},
+    "DEP-2": {"vq-sched", "vorqalux-tx", "vq-ffi-tx"},
 }
 INTERDITS_DOSSIERS = {"DEP-1": set(), "DEP-2": {"apps/desktop"}}
 

@@ -31,6 +31,9 @@ vq-sim = { path = "../../sim" }
 # internes du workspace, aucune dépendance externe nouvelle.
 vq-sched = { path = "../../sched" }
 vq-content = { path = "../../content" }
+# Lecture des jeux vqlab-capture-1 (crate d'outil du workspace, MIG-9f) : lignes, champs et plans
+# par les briques partagées avec la CLI et devbench ; la politique brute de l'outil reste ici.
+vq-replay = { path = "../../vq-replay" }
 serde_json = "=1.0.154"
 rayon = "=1.12.0"
 

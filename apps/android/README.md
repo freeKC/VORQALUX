@@ -6,7 +6,8 @@ permission réseau, aucun canal retour : l'émetteur ne sait jamais ce que ce t�
 - `applicationId` `com.vorqalux.receiver`, minSdk 26, compileSdk/targetSdk 36, ABI `arm64-v8a`
   (téléphones) et `x86_64` (émulateur).
 - Kotlin (Kotlin intégré à AGP 9), Jetpack Compose Material 3 (thème sombre), Camera2 réel
-  (`camera/Camera2Source.kt`), cœur natif Rust `libvq_ffi.so` (crate `crates/ffi`) via JNI.
+  (`camera/Camera2Source.kt`), cœur natif Rust `libvq_ffi.so` (crate `crates/ffi`) via JNI ;
+  émission EXPÉRIMENTALE par `libvq_ffi_tx.so` (crate `crates/ffi-tx`), voir plus bas.
 
 ## Versions épinglées (`gradle/libs.versions.toml`)
 
@@ -57,7 +58,7 @@ pour des pages de 16 Kio dans l'APK (vérifié par `zipalign -c -P 16 -v 4`).
 analyse le manifeste FUSIONNÉ et l'APK final (`aapt2 dump permissions`) et échoue si une
 permission hors liste blanche apparaît (INTERNET, ACCESS_NETWORK_STATE, Wi-Fi, Bluetooth,
 RECORD_AUDIO… : y compris si une dépendance l'ajoute par fusion), si `allowBackup` n'est pas
-`false`, si `libvq_ffi.so` manque ou est compressée, ou si l'APK n'est pas aligné 16 Kio.
+`false`, si `libvq_ffi.so` ou `libvq_ffi_tx.so` manque ou est compressée, ou si l'APK n'est pas aligné 16 Kio.
 Rapport : `app/build/reports/vq/apk-policy-<variante>.txt`. Liste blanche : `CAMERA` et
 `com.vorqalux.receiver.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (niveau signature, ajoutée par
 androidx.core).
@@ -87,6 +88,34 @@ androidx.core).
 
 Mode rapide FF1 et banc de rejeu : `docs/reports/FF1_L8_android.md` (essai du script contre un
 faux adb : `bash apps/android/tools/test_ff1_rx_phone.sh`).
+
+## Émission par l'écran (« Envoyer », EXPÉRIMENTALE)
+
+Accueil (`start/HomeActivity.kt`, lanceur) : « Envoyer », « Recevoir » (le récepteur existant,
+`MainActivity`, inchangé, qui n'est plus le lanceur) et « Mode avancé » (réglages d'émission).
+« Envoyer » (`tx/SendActivity.kt`) : fichier choisi par le sélecteur du système (aucune
+permission de stockage), copié dans `files/tx/source/`, préparé par la bibliothèque d'émission
+`libvq_ffi_tx.so` (crate `crates/ffi-tx`, au-dessus de la seule façade `vorqalux-tx`, DISTINCTE
+de `libvq_ffi.so`), avertissement de scintillement à valider, puis plein écran PAYSAGE :
+luminosité de la fenêtre au maximum, écran allumé, barres masquées, mode d'affichage de même
+résolution à la fréquence la plus haute demandé puis relu, cadence MESURÉE sur ~1 s de
+synchronisations verticales, durée d'état en TEMPS (50 ms par défaut), trame FF1 en pixels
+physiques exacts (refus si la surface n'a pas la taille du mode), marges pour l'encoche et les
+coins arrondis. Défauts : émission de référence pour une webcam (programme
+`c2:3x4,c2:2x3,c4:3x4,c8:0x5`, module 20, en boucle). Tout appui, la touche retour, la mise en
+arrière-plan, la perte du focus ou l'extinction arrêtent l'émission immédiatement (image fixe
+sombre). Journal `vorqalux-ff1-txlog-1` et bilan dans `files/tx/journaux/`, exportables.
+
+| Fichier | Rôle |
+|---|---|
+| `tx/TxNative.kt` | contrat JNI de `libvq_ffi_tx.so` (13 symboles `Java_com_vorqalux_receiver_tx_TxNative_*`) |
+| `tx/TxPresenter.kt` | présentation : `SurfaceView`, `lockHardwareCanvas` à chaque rafraîchissement, `Choreographer` sur un fil dédié, fil de travail pour l'état suivant |
+| `tx/TxCadence.kt`, `tx/TxFrame.kt`, `tx/TxFlow.kt`, `tx/TxReport.kt`, `tx/TxSettings.kt` | logique pure testée en JVM (`TxLogicTest`) : cadence, tenue, mode, trame, états, arrêt, JSON |
+| `tx/SendViewModel.kt`, `tx/SendScreens.kt`, `start/*` | écrans (kit graphique `assets/`) |
+
+Bibliothèque : `tools/build-android-tx-libs.sh` (écrit `crates/ffi-tx/jniLibs/`, non suivi ;
+copiée et contrôlée par la tâche `syncVqTxNativeLibs`, comme `libvq_ffi.so`). NOT RUN sur
+appareil au moment de l'écriture.
 
 ## Acquisition multicapteur (expérimentale, MS2)
 

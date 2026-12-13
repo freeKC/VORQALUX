@@ -44,6 +44,8 @@ vq-fast = { path = "../../crates/fast", features = ["rayon", "timing", "threads"
 # dépendance de développement seulement (un test interne de son runtime) : cycle admis par cargo
 # et par DEP-5.
 vorqalux-rx = { path = "../../crates/vorqalux-rx" }
+# Lecteur et écrivain des jeux vqlab-capture-1 (fast-decode, fast-synth), crate d'outil (MIG-9f).
+vq-replay = { path = "../../crates/vq-replay" }
 # Fonctions par défaut désactivées : pas de couleur ni de détection de terminal (moins de
 # dépendances transitives) ; « derive » pour décrire les sous-commandes par des structures.
 clap = { version = "=4.5.42", default-features = false, features = ["std", "help", "usage", "error-context", "derive"] }

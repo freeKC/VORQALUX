@@ -1,0 +1,22 @@
+[package]
+name = "vq-replay"
+license = "Apache-2.0"
+description = "Outil VORQALUX : lecteur unique des jeux de capture vqlab-capture-1 (CLI, devbench, labreplay) et source de rejeu vq_frame::FrameSource"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Étape MIG-9f de docs/product/SDK_ARCHITECTURE.md § 17 (duplication n° 4) : crate d'OUTIL (classée
+# « outil » par tools/check_deps.py, comme vq-sim), hors des façades vorqalux-tx et vorqalux-rx.
+# Lecteur (et écrivain) du format de capture de l'application de labo, déplacé de
+# apps/cli/src/capture.rs ; briques partagées avec crates/fast/devbench et crates/fast/labreplay,
+# dont les politiques (tolérante, stricte, brute) restent explicites chez chaque outil.
+# Aucune dépendance tierce nouvelle : serde_json à la version déjà épinglée dans le workspace.
+[dependencies]
+# Contrats d'image (trait FrameSource) ; sans la feature png : aucun décodeur d'image ici.
+vq-frame = { path = "../vq-frame", default-features = false }
+serde_json = "=1.0.154"
+
+[lints]
+workspace = true

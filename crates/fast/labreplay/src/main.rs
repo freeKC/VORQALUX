@@ -63,7 +63,7 @@ mod synth;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::fs::File;
-use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
+use std::io::{BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -343,26 +343,28 @@ impl FrameRec {
     }
 }
 
+/// Lecture du jeu par les briques de la crate d'outil `vq-replay` (MIG-9f), politique BRUTE de
+/// l'outil de recherche, gardée telle quelle : lignes comme `BufRead::lines` (UTF-8 invalide =
+/// erreur), JSON analysé sur la ligne NON trimée, toute ligne illisible arrête l'outil (messages
+/// `e.to_string()` et « index »), aucun contrôle de `meta.json` ici (largeur et hauteur lues par
+/// chaque site d'appel avec ses messages).
 fn read_frames(dir: &Path) -> Res<Vec<FrameRec>> {
     let f = File::open(dir.join("frames.jsonl")).map_err(|e| e.to_string())?;
     let mut v = Vec::new();
-    for line in BufReader::new(f).lines() {
-        let line = line.map_err(|e| e.to_string())?;
-        if line.trim().is_empty() {
-            continue;
-        }
-        let j: serde_json::Value = serde_json::from_str(&line).map_err(|e| e.to_string())?;
-        let i = |k: &str| j.get(k).and_then(|x| x.as_i64());
+    let mut lines = vq_replay::Utf8Lines::new(BufReader::new(f));
+    while let Some((rank, line)) = lines.next_line().map_err(|e| e.to_string())? {
+        let j: serde_json::Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
+        let r = vq_replay::FrameRecord::from_json(rank, &j).ok_or("index")?;
         v.push(FrameRec {
-            index: j["index"].as_u64().ok_or("index")?,
-            ts: i("sensor_timestamp_ns"),
-            exposure: i("exposure_ns"),
-            iso: i("iso"),
-            frame_duration: i("frame_duration_ns"),
-            skew: i("rolling_shutter_skew_ns"),
-            focus: j.get("focus_distance").and_then(|x| x.as_f64()),
-            luma_offset: j.get("luma_offset").and_then(|x| x.as_u64()),
-            dropped: j.get("dropped_before").and_then(|x| x.as_u64()),
+            index: r.index,
+            ts: r.sensor_timestamp_ns,
+            exposure: r.exposure_ns,
+            iso: r.iso,
+            frame_duration: r.frame_duration_ns,
+            skew: r.rolling_shutter_skew_ns,
+            focus: r.focus_distance,
+            luma_offset: r.luma_offset,
+            dropped: r.dropped_before,
         });
     }
     Ok(v)
@@ -374,13 +376,11 @@ struct LumaReader {
 }
 
 impl LumaReader {
+    /// Politique brute : `luma_offset`, sinon `index × plan` en arithmétique native, aucun
+    /// contrôle de bornes ; l'erreur est celle de la lecture (`vq_replay::read_plane_at`).
     fn read(&mut self, r: &FrameRec, buf: &mut Vec<u8>) -> Res<()> {
         let off = r.luma_offset.unwrap_or(r.index * self.plane as u64);
-        buf.resize(self.plane, 0);
-        self.f
-            .seek(SeekFrom::Start(off))
-            .map_err(|e| e.to_string())?;
-        self.f.read_exact(buf).map_err(|e| e.to_string())
+        vq_replay::read_plane_at(&mut self.f, off, self.plane, buf).map_err(|e| e.to_string())
     }
 }
 

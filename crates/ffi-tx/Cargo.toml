@@ -1,0 +1,32 @@
+[package]
+name = "vq-ffi-tx"
+license = "Apache-2.0"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Liaison JNI d'émission EXPÉRIMENTALE pour Android (libvq_ffi_tx.so) : cœur Rust sans JNI au-dessus du runtime d'émission de la façade vorqalux-tx, couche JNI mince ; aucune crate de réception"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Règle DEP-1 (docs/product/SDK_ARCHITECTURE.md § 5) : la seule crate interne des dépendances
+# normales est la façade d'émission ; ni vq-rx, ni vq-fast, ni vq-phy, ni vq-ffi, ni vorqalux-rx.
+# Versions externes épinglées à l'identique du reste du workspace (aucune version nouvelle dans
+# Cargo.lock) : jni 0.22.4 (MIT OR Apache-2.0, comme pour vq-ffi), serde 1.0.229 et serde_json
+# 1.0.154 (MIT OR Apache-2.0, déjà tirées par la façade).
+[dependencies]
+vorqalux-tx = { path = "../vorqalux-tx" }
+jni = { version = "=0.22.4", default-features = false }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+
+# Règle DEP-5 : les tests d'aller-retour relisent les images émises par la réception (façade
+# vorqalux-rx : récepteur FF1 hors ligne, ingestion, récepteur persistant).
+[dev-dependencies]
+vorqalux-rx = { path = "../vorqalux-rx" }
+sha2 = "=0.11.0"
+tempfile = "=3.27.0"
+
+[lints]
+workspace = true

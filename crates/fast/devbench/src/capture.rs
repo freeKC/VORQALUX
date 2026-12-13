@@ -1,11 +1,12 @@
 //! Jeu `vqlab-capture-1` (format de l'application de labo, `lab/docs/FORMAT.md` §7) : lecture
 //! des images d'une plage et écriture d'un EXTRAIT valide (commande `excerpt`).
 //!
-//! Lecture alignée sur `vorqalux fast-decode` (`apps/cli/src/capture.rs`, non importé : le banc
-//! ne dépend que des crates de bibliothèque) pour que l'ENTRÉE du récepteur soit la même :
-//! rang = numéro de ligne non vide de `frames.jsonl` ; `index`, `sensor_timestamp_ns` et
-//! `dropped_before` passés tels quels à `FrameInput` ; plan Y lu à `luma_offset`, ou à
-//! `index × plan` si absent. Différence assumée : une ligne illisible ou un plan hors de
+//! Lecture par les briques de la crate d'outil `vq-replay` (MIG-9f), les mêmes que celles de
+//! `vorqalux fast-decode`, pour que l'ENTRÉE du récepteur soit la même : rang = numéro de ligne
+//! non vide de `frames.jsonl` ; `index`, `sensor_timestamp_ns` et `dropped_before` passés tels
+//! quels à `FrameInput` ; plan Y lu à `luma_offset`, ou à `index × plan` si absent. Politique
+//! STRICTE du banc, gardée ici avec ses messages : `meta.json` lu en entier, lignes lues comme
+//! `BufRead::lines` (UTF-8 invalide = erreur), et une ligne illisible ou un plan hors de
 //! `luma.raw` arrête le banc avec une erreur (un banc ne doit pas mesurer un jeu abîmé).
 //!
 //! Extrait : `meta.json` recopié (champs inconnus conservés) avec `frame_count` mis à jour et
@@ -15,18 +16,14 @@
 //! exactement les mêmes images, dans le même ordre, avec les mêmes champs.
 
 use std::fs::{self, File};
-use std::io::{BufRead, BufReader, BufWriter, Read, Seek, SeekFrom, Write};
+use std::io::{BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
+pub use vq_replay::CAPTURE_FORMAT;
+use vq_replay::{meta_dim, meta_format, plane_offset, FrameRecord, LumaFile, Utf8Lines};
 
 use crate::util::{sha256_hex, Range};
-
-/// Identifiant du format.
-pub const CAPTURE_FORMAT: &str = "vqlab-capture-1";
-
-/// Côté maximal (pixels).
-const MAX_SIDE: u64 = 16_384;
 
 /// Métadonnées utiles.
 #[derive(Clone, Debug)]
@@ -63,17 +60,14 @@ pub fn read_meta(dir: &Path) -> Result<Meta, String> {
         .map_err(|e| format!("lecture de {} : {e} (jeu incomplet ?)", p.display()))?;
     let raw: Value =
         serde_json::from_str(&text).map_err(|e| format!("meta.json illisible : {e}"))?;
-    let fmt = raw.get("format").and_then(Value::as_str).unwrap_or("");
+    let fmt = meta_format(&raw);
     if fmt != CAPTURE_FORMAT {
         return Err(format!(
             "meta.json : format « {fmt} », « {CAPTURE_FORMAT} » attendu"
         ));
     }
     let dim = |k: &str| -> Result<usize, String> {
-        match raw.get(k).and_then(Value::as_u64) {
-            Some(v) if v > 0 && v <= MAX_SIDE => Ok(v as usize),
-            _ => Err(format!("meta.json : « {k} » absent ou hors bornes")),
-        }
+        meta_dim(&raw, k).map_err(|_| format!("meta.json : « {k} » absent ou hors bornes"))
     };
     Ok(Meta {
         width: dim("width")?,
@@ -88,37 +82,27 @@ pub fn read_records(dir: &Path, meta: &Meta, range: Option<Range>) -> Result<Vec
     let f = File::open(&p).map_err(|e| format!("ouverture de {} : {e}", p.display()))?;
     let plane = (meta.width * meta.height) as u64;
     let mut out = Vec::new();
-    let mut rank = 0u64;
-    for line in BufReader::new(f).lines() {
-        let line = line.map_err(|e| format!("lecture de frames.jsonl : {e}"))?;
-        let t = line.trim();
-        if t.is_empty() {
-            continue;
-        }
-        let r = rank;
-        rank += 1;
+    let mut lines = Utf8Lines::new(BufReader::new(f));
+    while let Some((r, line)) = lines
+        .next_line()
+        .map_err(|e| format!("lecture de frames.jsonl : {e}"))?
+    {
         if range.is_some_and(|g| !g.contains(r)) {
             if range.is_some_and(|g| g.end.is_some_and(|e| r >= e)) {
                 break;
             }
             continue;
         }
-        let j: Value = serde_json::from_str(t)
+        let j: Value = serde_json::from_str(line.trim())
             .map_err(|e| format!("frames.jsonl, ligne {r} illisible : {e}"))?;
-        let index = j
-            .get("index")
-            .and_then(Value::as_u64)
+        let rec = FrameRecord::from_json(r, &j)
             .ok_or_else(|| format!("frames.jsonl, ligne {r} : champ index absent"))?;
-        let offset = j
-            .get("luma_offset")
-            .and_then(Value::as_u64)
-            .unwrap_or(index.saturating_mul(plane));
         out.push(Record {
             rank: r,
-            index,
-            ts: j.get("sensor_timestamp_ns").and_then(Value::as_i64),
-            dropped_before: j.get("dropped_before").and_then(Value::as_u64).unwrap_or(0),
-            offset,
+            index: rec.index,
+            ts: rec.sensor_timestamp_ns,
+            dropped_before: rec.dropped_before.unwrap_or(0),
+            offset: plane_offset(&rec, plane),
             line: j,
         });
     }
@@ -127,9 +111,7 @@ pub fn read_records(dir: &Path, meta: &Meta, range: Option<Range>) -> Result<Vec
 
 /// Lecteur des plans Y.
 pub struct Luma {
-    file: File,
-    len: u64,
-    plane: usize,
+    file: LumaFile,
 }
 
 impl Luma {
@@ -137,35 +119,28 @@ impl Luma {
     pub fn open(dir: &Path, meta: &Meta) -> Result<Luma, String> {
         let p = dir.join("luma.raw");
         let file = File::open(&p).map_err(|e| format!("ouverture de {} : {e}", p.display()))?;
-        let len = file
-            .metadata()
-            .map_err(|e| format!("taille de {} : {e}", p.display()))?
-            .len();
-        Ok(Luma {
-            file,
-            len,
-            plane: meta.width * meta.height,
-        })
+        let file = LumaFile::new(file, meta.width * meta.height)
+            .map_err(|e| format!("taille de {} : {e}", p.display()))?;
+        Ok(Luma { file })
     }
 
     /// Taille d'un plan.
     pub fn plane(&self) -> usize {
-        self.plane
+        self.file.plane()
     }
 
     /// Lit le plan de `rec` dans `buf`.
     pub fn read(&mut self, rec: &Record, buf: &mut Vec<u8>) -> Result<(), String> {
-        let end = rec.offset.saturating_add(self.plane as u64);
-        if end > self.len {
+        if !self.file.fits(rec.offset) {
             return Err(format!(
                 "image de rang {} : plan à l'octet {} au-delà de luma.raw ({} octets)",
-                rec.rank, rec.offset, self.len
+                rec.rank,
+                rec.offset,
+                self.file.file_len()
             ));
         }
-        buf.resize(self.plane, 0);
         self.file
-            .seek(SeekFrom::Start(rec.offset))
-            .and_then(|_| self.file.read_exact(buf))
+            .read_at(rec.offset, buf)
             .map_err(|e| format!("lecture de l'image de rang {} : {e}", rec.rank))
     }
 }

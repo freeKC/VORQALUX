@@ -1,0 +1,45 @@
+package com.vorqalux.receiver.tx
+
+import android.content.Context
+import androidx.core.content.edit
+
+/** Réglages d'émission du mode avancé, gardés dans les préférences privées de l'application. */
+class TxSettingsStore(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences("vq_tx_settings", Context.MODE_PRIVATE)
+
+    fun load(): TxSettings {
+        val d = TxSettings()
+        return TxSettings(
+            program = prefs.getString("program", d.program) ?: d.program,
+            code = prefs.getInt("code", d.code),
+            cell = prefs.getInt("cell", d.cell),
+            module = prefs.getInt("module", -1).takeIf { it > 0 },
+            stateMs = prefs.getFloat("state_ms", d.stateMs.toFloat()).toDouble(),
+            looped = prefs.getBoolean("looped", d.looped),
+            epsilon = prefs.getFloat("epsilon", d.epsilon.toFloat()).toDouble(),
+            renderThreads = prefs.getInt("render_threads", d.renderThreads),
+            initialCounter = prefs.getLong("initial_counter", -1L).takeIf { it >= 0 },
+            marginPx = prefs.getInt("margin_px", d.marginPx),
+            allowScaled = prefs.getBoolean("allow_scaled", d.allowScaled),
+        )
+    }
+
+    fun save(s: TxSettings) {
+        prefs.edit {
+            putString("program", s.program)
+            putInt("code", s.code)
+            putInt("cell", s.cell)
+            putInt("module", s.module ?: -1)
+            putFloat("state_ms", s.stateMs.toFloat())
+            putBoolean("looped", s.looped)
+            putFloat("epsilon", s.epsilon.toFloat())
+            putInt("render_threads", s.renderThreads)
+            putLong("initial_counter", s.initialCounter ?: -1L)
+            putInt("margin_px", s.marginPx)
+            putBoolean("allow_scaled", s.allowScaled)
+        }
+    }
+
+    /** Retour aux défauts (émission de référence). */
+    fun reset() = prefs.edit { clear() }
+}

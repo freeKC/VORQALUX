@@ -52,6 +52,19 @@ impl<T> IoCtx<T> for std::io::Result<T> {
     }
 }
 
+/// Erreurs du lecteur et de l'écrivain de jeux (`vq-replay`, MIG-9f) : même variante et même
+/// message qu'avant le déplacement (`Io` avec son contexte, `Other`, `Usage`, `Json`).
+impl From<vq_replay::ReplayError> for CliError {
+    fn from(e: vq_replay::ReplayError) -> CliError {
+        match e {
+            vq_replay::ReplayError::Io { context, source } => CliError::Io { context, source },
+            vq_replay::ReplayError::Invalid(s) => CliError::Other(s),
+            vq_replay::ReplayError::Usage(s) => CliError::Usage(s),
+            vq_replay::ReplayError::Json(e) => CliError::Json(e),
+        }
+    }
+}
+
 /// Hexadécimal minuscule.
 pub fn hex(bytes: &[u8]) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";

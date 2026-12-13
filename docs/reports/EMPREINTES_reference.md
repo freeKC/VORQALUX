@@ -490,3 +490,28 @@ change aucune entrée invariante.
 **Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `70a7f8e`** :
 empreinte invariante `ad994ed9771b82b2567f6e99e59457a8b0043458e54863e7cbbfe71297bead33`, empreinte
 globale `1b380d80f79a26c5b9c0979b1302358ae94b24c5c38347ee9b59ffe8b4cab687`.
+
+## Relevé après MIG-9c, MIG-9d et MIG-9e, nouvelle référence archivée (2026-12-13)
+
+Relevé sur arbre propre de la révision `2b792a5` (après MIG-9d, réception sans horloge ni fil
+imposés, MIG-9c, stockage de la réception derrière le trait `Storage`, et MIG-9e, feature
+`experimental`) : 1 446 s, 76 entrées, 75 OK et 1 NOT RUN (`formats/oracle/p0_reference`, faute de
+cv2 et de numpy). Sa comparaison complète à la référence précédente
+(`comparaison_mig9c_mig9e.txt`) liste 6 écarts dans 4 entrées :
+
+- 3 entrées évolutives `outils/check_deps/*` (4 écarts) : attendues (DEP-3 sans violation depuis
+  MIG-9c, motifs DEP-2 propres à la façade `vorqalux-rx` et features nouvelles depuis MIG-9e) ;
+- l'entrée invariante `formats/vecteurs-figes` (2 écarts) : un vecteur figé de plus,
+  `crates/rx/tests/vectors/storage_ops.txt` (suite d'opérations de stockage figée par MIG-9c),
+  36 fichiers vers 37 ; les 36 autres fichiers ont la même empreinte. L'empreinte invariante
+  change donc par ce seul ajout. Le relevé du lot MIG-9c (arbre modifié, fichier pas encore
+  suivi) avait l'empreinte invariante de la référence précédente ; celui du lot MIG-9e (arbre
+  modifié) a les mêmes empreintes globale et invariante que celui-ci (TEST, deux relevés).
+
+Aucune entrée d'émission, de réception ni de formats autre que ce décompte ne change : fichiers
+reconstruits, blocs, états, verdicts et octets des magasins identiques ; le magasin archivé
+d'avant MIG-9 (`magasin_avant`) se rouvre.
+
+**Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `2b792a5`** :
+empreinte invariante `d8d74216bb4ec59e6e67982c5c512cfd0ca2a04ca5e4bc4a965736fc2ae836c2`, empreinte
+globale `f2ceeb09f90d15222c8494c96c809f018cc52efe541fe2a84b9e5604c064af82`.

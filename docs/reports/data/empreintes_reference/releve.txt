@@ -1,12 +1,12 @@
 Relevé des empreintes de référence (vorqalux-empreintes-1)
-révision 70a7f8ea4a7822cafce885d4624b802237b33263 ; arbre modifié : non
-empreinte globale (noms et SHA-256 de toutes les entrées, évolutives comprises) : 1b380d80f79a26c5b9c0979b1302358ae94b24c5c38347ee9b59ffe8b4cab687
-empreinte invariante (entrées invariantes seulement : témoin d'identité) : ad994ed9771b82b2567f6e99e59457a8b0043458e54863e7cbbfe71297bead33
+révision 2b792a543c18d7bb659a5366c48524af1f2e9873 ; arbre modifié : non
+empreinte globale (noms et SHA-256 de toutes les entrées, évolutives comprises) : f2ceeb09f90d15222c8494c96c809f018cc52efe541fe2a84b9e5604c064af82
+empreinte invariante (entrées invariantes seulement : témoin d'identité) : d8d74216bb4ec59e6e67982c5c512cfd0ca2a04ca5e4bc4a965736fc2ae836c2
 
-binaire ff1-labreplay.exe : a2c8f35f7c76962b3a239ffe0833678f59c308541d1b56d2d169c497ee80c0d0
-binaire vorqalux-tx.exe : 0de42912b24e197e0c1a0df8665de1e2840b70a3c36655f9af82d329bde07507
-binaire vorqalux.exe : cd6d72aec13570a33df21b4aa434ea104b178a37c822c0627e09697fe8c74401
-binaire vq_ffi_fast_replay.exe : 7b6361e54562ddd65220f56dcbf43b8cf2af2a2757881121efc807929aa9f75c
+binaire ff1-labreplay.exe : 260764ab26f15d32cedd0e38b010e11cf645c8b52c9218f719b6410beba50826
+binaire vorqalux-tx.exe : bd29eea177f15934d20025c5780abc854e51202aebcb4f14d207ceeaeb336767
+binaire vorqalux.exe : 2dfa71466671b2cc18c52c0fcc0a0327ed1f38702767636bc3d4a729e86bbc3d
+binaire vq_ffi_fast_replay.exe : ba9b4d50ae942e1af619821f398ac5a2b0cbc769fba9717ddd82429acb12d69d
 
 [SIMULATION] emission/ff1/G-A-t6 : cd3ffc608cbc3f66d3a00168928584b1701052ab10f5ae0a146f25d1183ba7b5
     $ <cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
@@ -284,7 +284,7 @@ binaire vq_ffi_fast_replay.exe : 7b6361e54562ddd65220f56dcbf43b8cf2af2a275788112
 [TEST] formats/test/vq-wire/fixtures : 0e19d6513504d2e92a4ac1b05b9c0979c29dc6959bf46b4d10f98d67eb09e700
     $ cargo test --locked --offline -j 4 -p vq-wire --test fixtures -- --test-threads=4
     6adfbdf3a51aa51ede83a3f4430e9167bdb425fa713d3a3ea7a43211d28d2d51  resultats.txt (lignes « test » triées, durée retirée) (sortie ; texte, fins de ligne LF)
-[CALCUL] formats/vecteurs-figes : 8c896208f3a32a1414fdc6221eb74b232ac74caca96c26a2cc4ffb0ee3d5155d
+[CALCUL] formats/vecteurs-figes : cf3127e7c13fc4931bb50514f5b6a83203e73ab18f9ec7a4b97c694bd20e236d
     $ git ls-files -z -- 'fixtures/*' 'crates/*/tests/vectors/*' 'crates/*/tests/oracle/*' 'tools/sim/fixtures/*' 'apps/cli/tests/fixtures/**' 'apps/android/app/src/test/resources/native-fixtures/*' 'apps/android/app/src/testDebug/resources/bench-fixtures/**' reference_vectors.py research_vectors.py v3_vectors.py
     4c37584a6901d202a94e66bb528189ff54882a2bcbab02748a75373ebeb3f4a4  apps/android/app/src/test/resources/native-fixtures/fast_final_multi_two_sources.json (vecteur figé ; aucune)
     4ab61364db9cfbf0f0d73a320230984b3135af9af10b9051c5f4ed435ca56356  apps/android/app/src/test/resources/native-fixtures/fast_final_strict.json (vecteur figé ; aucune)
@@ -309,6 +309,7 @@ binaire vq_ffi_fast_replay.exe : 7b6361e54562ddd65220f56dcbf43b8cf2af2a275788112
     76c288420907bd87bd23c02015ac058cb4342036c741db14e891bb5b5da9a3e5  crates/fast/tests/vectors/ff1_golden_vectors.txt (vecteur figé ; aucune)
     1036c2fd0418a3291494b6e0672e3e664b33a16f78cc2c5544f84767eeb7b011  crates/fast/tests/vectors/lab_frame_vectors.txt (vecteur figé ; aucune)
     3eb61e71ffde9cc443cda7c2227f6043b123deb5ac0e95ace00eae1c277c6c63  crates/fast/tests/vectors/lab_front_vectors.txt (vecteur figé ; aucune)
+    8dcb0602e1e232a06a01a9ad242f799618ddd3f12fefff8861d3c50266cd6bcb  crates/rx/tests/vectors/storage_ops.txt (vecteur figé ; aucune)
     65304f064ec529de82501f1d9d58aafab653a67d69f556eababf19d3dd201699  crates/sched/tests/oracle/r1s_vectors.py (vecteur figé ; aucune)
     6789e623989198ec899b7c24f2d9c6abba8fe7d4edafce75a5b3a7649e93f4da  crates/softfec/tests/vectors/int_decoder_vectors.txt (vecteur figé ; aucune)
     818f7ccb4d9a18abeee2fe7c60e24c56e9dd689bd26d2b1443478746438b92ca  crates/softfec/tests/vectors/lab_ldpc_ff1_hr_vectors.txt (vecteur figé ; aucune)
@@ -322,18 +323,18 @@ binaire vq_ffi_fast_replay.exe : 7b6361e54562ddd65220f56dcbf43b8cf2af2a275788112
     aeca5f2ad6261d4547b765b0b8291b778c34561313dd32a4d5953d295652b0c6  tools/sim/fixtures/aruco_4x4_50.json (vecteur figé ; aucune)
     f45f870ce0a80da0d062d1f60f9e3c2373959e9318e247f5163a178811c806bf  tools/sim/fixtures/p0_canvas.json (vecteur figé ; aucune)
     ce7ce8b84fe40e6da591ac6f21f630a02b59ea2d12f672c38496f95bf501806f  v3_vectors.py (vecteur figé ; aucune)
-[CALCUL] outils/check_deps/cargo-tree (évolutive) : 5ce992da659072a757cd20f26a92dfc80dda8b9b2a7e66938f460262115e433b
+[CALCUL] outils/check_deps/cargo-tree (évolutive) : 7934c06e8f4fb9117ef2d9b7c9bb8c9740ab721352962e2e14d9a376de6b8569
     $ python -I -B -X utf8 tools/check_deps.py --cargo-tree --cargo-tree-brut <travail>/runs/outils_check_deps_cargo-tree/cargo_tree_normal.txt --format texte --sortie <travail>/runs/outils_check_deps_cargo-tree/check_deps_cargo_tree.txt
     $ python -I -B -X utf8 tools/check_deps.py --cargo-tree-depuis <travail>/runs/outils_check_deps_cargo-tree/cargo_tree_normal.txt --format json --sortie <travail>/runs/outils_check_deps_cargo-tree/check_deps_cargo_tree.json
     521d9f0921a71bd63a3862034aa5eb891eb532b668499dff4c57b8a64accd61a  cargo_tree_normal.txt (sortie ; aucune)
-    29421412703b0e2ee848d6538fe210a1f19a38d5ffb11ac12bbee17962be758c  check_deps_cargo_tree.txt (sortie ; aucune)
-    877e5d164158dcd9b27e0a16a7ed4441e2eea2e8ef39a9e05d86f322d3811650  check_deps_cargo_tree.json (sortie ; aucune)
-[CALCUL] outils/check_deps/json (évolutive) : 502f62ee39edf419aa4a6a01b786c74d99859227d178492f48564125f717c609
+    aa4f26b31701153dee62abd955a485a094091a1a210e23dd3db0d3ec998399fd  check_deps_cargo_tree.txt (sortie ; aucune)
+    a0b4941110cd495e13e8a6292a1568c8b8f5160b6e3bf55ce2f3ac5e657b5e5b  check_deps_cargo_tree.json (sortie ; aucune)
+[CALCUL] outils/check_deps/json (évolutive) : aea6b2219311e95b41ae15614617a0fdfb6491b6e7e4780e2561112416c77629
     $ python -I -B -X utf8 tools/check_deps.py --format json --sortie <travail>/runs/outils_check_deps_json/check_deps.json
-    dd9350dbc82108abdbfbe62ec0412917aa2dfd9edc626b7a184cab038de0fca3  check_deps.json (sortie ; aucune)
-[CALCUL] outils/check_deps/texte (évolutive) : e1ee1b6195d66a39fdae113606c74ee99bab251cd28715f43f82da807eb4fd17
+    5197de3901a6c957afab2e8cd2c838831fe373b0f6c4e3f19f51b3210eb2027e  check_deps.json (sortie ; aucune)
+[CALCUL] outils/check_deps/texte (évolutive) : 637c8348f0ecc13b0a4f4d6c410f8909c04ecf24e89fd3f1aef6bf02a0462129
     $ python -I -B -X utf8 tools/check_deps.py --format texte --sortie <travail>/runs/outils_check_deps_texte/check_deps.txt
-    69d2884833eeb5832eb0a187266be7a1075a300ae95760116adf4092d869dd35  check_deps.txt (sortie ; aucune)
+    06e6d896156a7e91332ebf7df7da0b602df4ee210dbf9cd694e9488cb2c3b050  check_deps.txt (sortie ; aucune)
 [SIMULATION] reception/ff1/croise-reprise : a929a157d1512f37ce3b35db54f062f67f7852957cc09b58104d524f5bffaee9
     $ <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames ..60
     $ <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames 60.. --resume

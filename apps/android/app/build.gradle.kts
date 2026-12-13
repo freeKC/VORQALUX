@@ -92,14 +92,18 @@ dependencies {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Bibliothèques natives vq-ffi : copiées (et contrôlées) depuis crates/ffi/jniLibs/<abi>/.
+// Bibliothèques natives : vq-ffi (réception, crates/ffi/jniLibs/<abi>/libvq_ffi.so) et vq-ffi-tx
+// (émission expérimentale, crates/ffi-tx/jniLibs/<abi>/libvq_ffi_tx.so), copiées et contrôlées
+// par la même tâche paramétrée.
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Copie libvq_ffi.so de chaque ABI vers un répertoire généré, après contrôle : fichier ELF64
- * de la bonne architecture, chaque segment PT_LOAD aligné sur au moins 16 Kio, et symboles JNI
- * exportés (.dynsym) identiques aux `external fun` déclarées dans NativeCore.kt (même contrôle
- * que le nombre attendu de tools/build-android-libs.sh, mais par nom).
+ * Copie la bibliothèque [libName] de chaque ABI vers un répertoire généré, après contrôle :
+ * fichier ELF64 de la bonne architecture, chaque segment PT_LOAD aligné sur au moins 16 Kio, et
+ * symboles JNI exportés (.dynsym) de préfixe [jniPrefix] identiques aux `external fun` déclarées
+ * dans le fichier Kotlin du contrat (NativeCore.kt pour la réception, TxNative.kt pour
+ * l'émission ; même contrôle que le nombre attendu des scripts tools/build-android-*libs.sh, mais
+ * par nom).
  */
 abstract class SyncVqNativeLibs : DefaultTask() {
     @get:InputDirectory
@@ -113,6 +117,18 @@ abstract class SyncVqNativeLibs : DefaultTask() {
     @get:Input
     abstract val abis: ListProperty<String>
 
+    /** Nom du fichier (libvq_ffi.so, libvq_ffi_tx.so). */
+    @get:Input
+    abstract val libName: Property<String>
+
+    /** Préfixe des symboles JNI de la classe Kotlin du contrat. */
+    @get:Input
+    abstract val jniPrefix: Property<String>
+
+    /** Script de construction cité dans les messages d'erreur. */
+    @get:Input
+    abstract val buildScript: Property<String>
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -120,15 +136,16 @@ abstract class SyncVqNativeLibs : DefaultTask() {
     fun run() {
         val out = outputDir.get().asFile
         out.deleteRecursively()
-        val prefix = "Java_com_vorqalux_receiver_core_NativeCore_"
+        val prefix = jniPrefix.get()
+        val lib = libName.get()
         val declared = Regex("""external\s+fun\s+(\w+)\s*\(""").findAll(nativeCoreKt.get().asFile.readText())
             .map { prefix + it.groupValues[1] }.toSortedSet()
         if (declared.isEmpty()) throw GradleException("aucune external fun dans ${nativeCoreKt.get().asFile}")
         for (abi in abis.get()) {
-            val src = sourceDir.get().asFile.resolve("$abi/libvq_ffi.so")
+            val src = sourceDir.get().asFile.resolve("$abi/$lib")
             if (!src.isFile) {
                 throw GradleException(
-                    "libvq_ffi.so absente pour $abi ($src). Lancer tools/build-android-libs.sh " +
+                    "$lib absente pour $abi ($src). Lancer ${buildScript.get()} " +
                         "ou ./gradlew assembleDebug -Pvq.buildNative=true",
                 )
             }
@@ -136,18 +153,18 @@ abstract class SyncVqNativeLibs : DefaultTask() {
             val exported = jniSymbols(src, prefix)
             if (exported != declared) {
                 throw GradleException(
-                    "$src : symboles JNI exportés ≠ NativeCore.kt\n" +
+                    "$src : symboles JNI exportés ≠ ${nativeCoreKt.get().asFile.name}\n" +
                         "  absents de la .so : ${(declared - exported).sorted()}\n" +
                         "  non déclarés en Kotlin : ${(exported - declared).sorted()}\n" +
-                        "Recompiler avec tools/build-android-libs.sh.",
+                        "Recompiler avec ${buildScript.get()}.",
                 )
             }
-            val dst = out.resolve("$abi/libvq_ffi.so")
+            val dst = out.resolve("$abi/$lib")
             dst.parentFile.mkdirs()
             src.copyTo(dst, overwrite = true)
             logger.lifecycle(
-                "vq-ffi $abi : ${src.length()} octets, segments LOAD alignés ≥ 16 Kio, " +
-                    "${exported.size} symboles JNI = NativeCore.kt",
+                "$lib $abi : ${src.length()} octets, segments LOAD alignés ≥ 16 Kio, " +
+                    "${exported.size} symboles JNI = ${nativeCoreKt.get().asFile.name}",
             )
         }
     }
@@ -223,9 +240,35 @@ val syncVqNativeLibs = tasks.register<SyncVqNativeLibs>("syncVqNativeLibs") {
     sourceDir.set(monorepoRoot.resolve("crates/ffi/jniLibs"))
     nativeCoreKt.set(layout.projectDirectory.file("src/main/java/com/vorqalux/receiver/core/NativeCore.kt"))
     abis.set(vqAbis)
+    libName.set("libvq_ffi.so")
+    jniPrefix.set("Java_com_vorqalux_receiver_core_NativeCore_")
+    buildScript.set("tools/build-android-libs.sh")
     outputDir.set(layout.buildDirectory.dir("generated/vqJniLibs"))
     if (providers.gradleProperty("vq.buildNative").orNull == "true") {
         dependsOn(buildVqNativeLibs)
+    }
+}
+
+val buildVqTxNativeLibs = tasks.register<Exec>("buildVqTxNativeLibs") {
+    group = "vorqalux"
+    description = "Recompile libvq_ffi_tx.so (arm64-v8a, x86_64) via tools/build-android-tx-libs.sh."
+    workingDir = monorepoRoot
+    commandLine("bash", "tools/build-android-tx-libs.sh")
+}
+
+/** Bibliothèque d'émission EXPÉRIMENTALE (vq-ffi-tx), distincte de celle de la réception. */
+val syncVqTxNativeLibs = tasks.register<SyncVqNativeLibs>("syncVqTxNativeLibs") {
+    group = "vorqalux"
+    description = "Copie et contrôle libvq_ffi_tx.so depuis crates/ffi-tx/jniLibs."
+    sourceDir.set(monorepoRoot.resolve("crates/ffi-tx/jniLibs"))
+    nativeCoreKt.set(layout.projectDirectory.file("src/main/java/com/vorqalux/receiver/tx/TxNative.kt"))
+    abis.set(vqAbis)
+    libName.set("libvq_ffi_tx.so")
+    jniPrefix.set("Java_com_vorqalux_receiver_tx_TxNative_")
+    buildScript.set("tools/build-android-tx-libs.sh")
+    outputDir.set(layout.buildDirectory.dir("generated/vqTxJniLibs"))
+    if (providers.gradleProperty("vq.buildNative").orNull == "true") {
+        dependsOn(buildVqTxNativeLibs)
     }
 }
 
@@ -236,8 +279,8 @@ val syncVqNativeLibs = tasks.register<SyncVqNativeLibs>("syncVqNativeLibs") {
 /**
  * Échoue si le manifeste fusionné ou l'APK déclarent une permission hors liste blanche (en
  * particulier INTERNET / ACCESS_NETWORK_STATE, qu'une dépendance pourrait ajouter par fusion),
- * si allowBackup n'est pas false, si libvq_ffi.so manque ou est compressée, ou si l'APK n'est pas
- * aligné pour des pages de 16 Kio (zipalign -c -P 16).
+ * si allowBackup n'est pas false, si libvq_ffi.so ou libvq_ffi_tx.so manque ou est compressée, ou
+ * si l'APK n'est pas aligné pour des pages de 16 Kio (zipalign -c -P 16).
  */
 abstract class CheckVqApkPolicy : DefaultTask() {
     @get:InputFile
@@ -259,6 +302,10 @@ abstract class CheckVqApkPolicy : DefaultTask() {
 
     @get:Input
     abstract val abis: ListProperty<String>
+
+    /** Bibliothèques natives attendues dans l'APK, non compressées. */
+    @get:Input
+    abstract val nativeLibs: ListProperty<String>
 
     @get:OutputFile
     abstract val report: RegularFileProperty
@@ -339,14 +386,14 @@ abstract class CheckVqApkPolicy : DefaultTask() {
                 else if (p !in allowed) errors += "APK : permission hors liste blanche $p"
             }
             ZipFile(apk).use { zip ->
-                for (abi in abis.get()) {
-                    val entry = zip.getEntry("lib/$abi/libvq_ffi.so")
+                for (abi in abis.get()) for (lib in nativeLibs.get()) {
+                    val entry = zip.getEntry("lib/$abi/$lib")
                     if (entry == null) {
-                        errors += "APK : lib/$abi/libvq_ffi.so absente"
+                        errors += "APK : lib/$abi/$lib absente"
                     } else {
-                        lines += "lib/$abi/libvq_ffi.so : ${entry.size} octets, " +
+                        lines += "lib/$abi/$lib : ${entry.size} octets, " +
                             if (entry.method == ZipEntry.STORED) "non compressée" else "COMPRESSÉE"
-                        if (entry.method != ZipEntry.STORED) errors += "APK : lib/$abi/libvq_ffi.so compressée"
+                        if (entry.method != ZipEntry.STORED) errors += "APK : lib/$abi/$lib compressée"
                     }
                 }
             }
@@ -378,6 +425,7 @@ abstract class CheckVqApkPolicy : DefaultTask() {
 androidComponents {
     onVariants { variant ->
         variant.sources.jniLibs?.addGeneratedSourceDirectory(syncVqNativeLibs, SyncVqNativeLibs::outputDir)
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(syncVqTxNativeLibs, SyncVqNativeLibs::outputDir)
 
         val cap = variant.name.replaceFirstChar { it.uppercase() }
         val check = tasks.register<CheckVqApkPolicy>("check${cap}ApkPolicy") {
@@ -396,6 +444,7 @@ androidComponents {
             // propre à l'application, sans accès réseau.
             allowedPermissions.add(variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" })
             abis.set(vqAbis)
+            nativeLibs.set(listOf("libvq_ffi.so", "libvq_ffi_tx.so"))
             report.set(layout.buildDirectory.file("reports/vq/apk-policy-${variant.name}.txt"))
         }
         tasks.matching { it.name == "assemble$cap" }.configureEach { finalizedBy(check) }

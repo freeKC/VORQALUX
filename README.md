@@ -125,7 +125,9 @@ emission runtime of the Windows sender), and an internal crate
 [`vq-frame`](crates/vq-frame) for camera frame contracts. Only a Windows sender and an Android
 receiver exist as applications (development builds), plus a command-line tool and a first
 experimental webcam receiver for Windows (checked by replaying a recorded capture, never yet on a
-real emission); no C ABI, no other
+real emission). The Android application also has a first experimental **Send** screen (emission by
+the phone screen through the emission facade; checked on a PC only, where the emitted images are
+decoded back to the source file; **never yet run on a device**); no C ABI, no other
 binding and no Web SDK. The format and rendering crates of the sending side, the
 reception front and decoder and the persistent receiver compile to WebAssembly; a small check
 module run under Node reproduces the frozen test vectors and rebuilds a 30 000-byte file end to
@@ -313,10 +315,12 @@ the build directory from scanning avoids it.
 | `crates/softfec`, `crates/fast` | soft-decision LDPC blocks; experimental fast profile FF1 / FF1-H (reception) |
 | `crates/vq-ff1` | FF1 format and rendering, moved unchanged out of `crates/fast`; internal |
 | `crates/ffi` | JNI bridge for the Android receiver: JNI bindings and handle table only, on top of the reception runtime of `crates/vorqalux-rx` |
+| `crates/ffi-tx` | experimental JNI bridge for emission on Android (separate native library), on top of the emission facade `crates/vorqalux-tx` only: a core without JNI, tested on a PC, and thin JNI bindings; not yet run on a device |
+| `crates/vq-replay` | tool crate: single reader of recorded capture sets, shared by the command-line tool and the research benches |
 | `crates/vorqalux-tx`, `crates/vorqalux-rx` | emission and reception facades: re-exports of the existing engine; `vorqalux-rx` also holds the reception runtime (sessions, threads, consent, JSON snapshots and traces, persistent store), moved unchanged out of `crates/ffi`; `vorqalux-tx` also holds the emission runtime (pacing, FF1 state producer, logs, off-screen paths), moved unchanged out of `apps/desktop`; experimental, unstable 0.x API, not published as packages |
 | `apps/cli` | command-line research tool `vorqalux` (inspection, simulation, offline decoding, benches); it uses internal crates directly and is not an SDK example |
 | `apps/desktop` | Windows sender, package `vorqalux-desktop`, binary `vorqalux-tx` (wgpu, full screen): windows, display and command line, on top of the emission runtime of `crates/vorqalux-tx` |
-| `apps/android` | Android receiver (Kotlin, Compose, Camera2), with an experimental multi-sensor debug mode |
+| `apps/android` | Android application (Kotlin, Compose, Camera2): receiver, with an experimental multi-sensor debug mode, and a first experimental Send screen (home screen Send / Receive / Advanced mode; emission not yet run on a device) |
 | `apps/webcam-rx` | experimental webcam receiver for Windows, binary `vq-webcam-rx` (Media Foundation capture into the same native reception session as the phone, persistent resume); depends only on the reception facade; rebuilt the session G file by replaying a recorded capture; not yet tried on a real emission |
 | `lab/` | Optical Lab: separate workspace to characterise the screen-to-camera channel |
 | `tools/` | scripts and an independent Python oracle (`tools/sim`) |

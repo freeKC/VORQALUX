@@ -11,7 +11,8 @@ local.properties
 .idea/
 *.iml
 .cxx/
-# Bibliothèques natives régénérées par tools/build-android-libs.sh
+# Bibliothèques natives régénérées par tools/build-android-libs.sh et tools/build-android-tx-libs.sh
 /crates/ffi/jniLibs/
+/crates/ffi-tx/jniLibs/
 # Verrou copié du workspace par tools/ci.sh pour la démonstration WebAssembly, supprimé après
 /crates/wasm-smoke/Cargo.lock

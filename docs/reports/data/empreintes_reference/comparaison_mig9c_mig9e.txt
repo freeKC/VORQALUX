@@ -1,0 +1,11 @@
+comparaison : référence releve.json ; relevé releve.json
+  (information, hors comparaison) contexte binaires : {"ff1-labreplay.exe": "a2c8f35f7c76962b3a239ffe0833678f59c308541d1b56d2d169c497ee80c0d0", "vorqalux-tx.exe": "0de42912b24e197e0c1a0df8665de1e2840b70a3c36655f9af82d329bde07507", "vorqalux.exe": "cd6d72aec13570a33df21b4aa434ea104b178a37c822c0627e09697fe8c74401", "vq_ffi_fast_replay.exe": "7b6361e54562ddd65220f56dcbf43b8cf2af2a2757881121efc807929aa9f75c"} -> {"ff1-labreplay.exe": "260764ab26f15d32cedd0e38b010e11cf645c8b52c9218f719b6410beba50826", "vorqalux-tx.exe": "bd29eea177f15934d20025c5780abc854e51202aebcb4f14d207ceeaeb336767", "vorqalux.exe": "2dfa71466671b2cc18c52c0fcc0a0327ed1f38702767636bc3d4a729e86bbc3d", "vq_ffi_fast_replay.exe": "ba9b4d50ae942e1af619821f398ac5a2b0cbc769fba9717ddd82429acb12d69d"}
+  (information, hors comparaison) contexte binaires_reconstruits : true -> false
+  (information, hors comparaison) contexte revision : "70a7f8ea4a7822cafce885d4624b802237b33263" -> "2b792a543c18d7bb659a5366c48524af1f2e9873"
+ÉCARTS : 6
+  formats/vecteurs-figes : fichier crates/rx/tests/vectors/storage_ops.txt absent de la référence
+  formats/vecteurs-figes : valeur fichiers : 36 -> 37
+  outils/check_deps/cargo-tree : check_deps_cargo_tree.json 877e5d164158dcd9b27e0a16a7ed4441e2eea2e8ef39a9e05d86f322d3811650 -> a0b4941110cd495e13e8a6292a1568c8b8f5160b6e3bf55ce2f3ac5e657b5e5b
+  outils/check_deps/cargo-tree : check_deps_cargo_tree.txt 29421412703b0e2ee848d6538fe210a1f19a38d5ffb11ac12bbee17962be758c -> aa4f26b31701153dee62abd955a485a094091a1a210e23dd3db0d3ec998399fd
+  outils/check_deps/json : check_deps.json dd9350dbc82108abdbfbe62ec0412917aa2dfd9edc626b7a184cab038de0fca3 -> 5197de3901a6c957afab2e8cd2c838831fe373b0f6c4e3f19f51b3210eb2027e
+  outils/check_deps/texte : check_deps.txt 69d2884833eeb5832eb0a187266be7a1075a300ae95760116adf4092d869dd35 -> 06e6d896156a7e91332ebf7df7da0b602df4ee210dbf9cd694e9488cb2c3b050

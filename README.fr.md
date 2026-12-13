@@ -129,7 +129,10 @@ d'émission expérimental de l'émetteur Windows), et une crate interne
 [`vq-frame`](crates/vq-frame) pour les contrats d'image de caméra. Seuls un émetteur Windows et un
 récepteur Android existent comme applications (versions de développement), plus un outil en ligne de
 commande et un premier récepteur expérimental par webcam pour Windows (vérifié par le rejeu d'une
-capture enregistrée, jamais encore sur une émission réelle) ; ni ABI C, ni autre liaison, ni SDK Web. Les crates de format et de rendu
+capture enregistrée, jamais encore sur une émission réelle). L'application Android a aussi un premier
+écran **Envoyer** expérimental (émission par l'écran du téléphone à travers la façade d'émission ;
+vérifiée sur PC seulement, où les images émises sont redécodées jusqu'au fichier source ; **jamais
+encore exécutée sur un appareil**) ; ni ABI C, ni autre liaison, ni SDK Web. Les crates de format et de rendu
 côté émission, le front et le décodeur de réception et le récepteur persistant se compilent en
 WebAssembly ; un petit module de contrôle exécuté sous Node reproduit les vecteurs de test figés et
 reconstruit de bout en bout en mémoire un fichier de 30 000 octets, des états FF1 rendus jusqu'au
@@ -324,10 +327,12 @@ de l'analyse l'évite.
 | `crates/softfec`, `crates/fast` | blocs LDPC à décision souple ; profil rapide expérimental FF1 / FF1-H (réception) |
 | `crates/vq-ff1` | format FF1 et rendu, déplacés à l'identique hors de `crates/fast` ; interne |
 | `crates/ffi` | pont JNI du récepteur Android : liaison JNI et table des poignées seulement, au-dessus du runtime de réception de `crates/vorqalux-rx` |
+| `crates/ffi-tx` | pont JNI expérimental de l'émission sur Android (bibliothèque native distincte), au-dessus de la seule façade d'émission `crates/vorqalux-tx` : cœur sans JNI, testé sur PC, et liaison JNI mince ; pas encore exécuté sur un appareil |
+| `crates/vq-replay` | crate d'outil : lecteur unique des jeux de capture enregistrés, partagé par l'outil en ligne de commande et les bancs de recherche |
 | `crates/vorqalux-tx`, `crates/vorqalux-rx` | façades d'émission et de réception : réexports du moteur existant ; `vorqalux-rx` porte aussi le runtime de réception (sessions, fils, consentement, instantanés et traces JSON, magasin persistant), déplacé à l'identique hors de `crates/ffi` ; `vorqalux-tx` porte aussi le runtime d'émission (cadence, producteur d'états FF1, journaux, chemins hors écran), déplacé à l'identique hors de `apps/desktop` ; expérimentales, API 0.x instable, non publiées comme paquets |
 | `apps/cli` | outil de recherche en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) ; il emploie directement des crates internes et n'est pas un exemple des SDK |
 | `apps/desktop` | émetteur Windows, paquet `vorqalux-desktop`, binaire `vorqalux-tx` (wgpu, plein écran) : fenêtres, affichage et ligne de commande, au-dessus du runtime d'émission de `crates/vorqalux-tx` |
-| `apps/android` | récepteur Android (Kotlin, Compose, Camera2), avec un mode multicapteur expérimental de débogage |
+| `apps/android` | application Android (Kotlin, Compose, Camera2) : récepteur, avec un mode multicapteur expérimental de débogage, et premier écran Envoyer expérimental (accueil Envoyer / Recevoir / Mode avancé ; émission pas encore exécutée sur un appareil) |
 | `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; pas encore essayé sur une émission réelle |
 | `lab/` | Optical Lab : workspace séparé de caractérisation du canal écran → caméra |
 | `tools/` | scripts et oracle Python indépendant (`tools/sim`) |

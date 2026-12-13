@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  VORQALUX Receiver : récepteur optique unidirectionnel.
-  Seule permission : CAMERA. Aucune permission réseau (INTERNET, ACCESS_NETWORK_STATE…) ; le
-  contrôle checkDebugApkPolicy / checkReleaseApkPolicy échoue si une dépendance en ajoute une
-  par fusion. FLAG_KEEP_SCREEN_ON (fenêtre) ne demande pas WAKE_LOCK.
+  VORQALUX : récepteur optique unidirectionnel (MainActivity, inchangé) et émission par l'écran
+  (SendActivity, EXPÉRIMENTALE, bibliothèque libvq_ffi_tx.so) ; accueil Envoyer / Recevoir
+  (HomeActivity). Seule permission : CAMERA (l'émission n'en demande aucune : fichier choisi par
+  le sélecteur du système, luminosité réglée pour la seule fenêtre). Aucune permission réseau
+  (INTERNET, ACCESS_NETWORK_STATE…) ; le contrôle checkDebugApkPolicy / checkReleaseApkPolicy
+  échoue si une dépendance en ajoute une par fusion. FLAG_KEEP_SCREEN_ON (fenêtre) ne demande pas WAKE_LOCK.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -25,16 +27,31 @@
         android:usesCleartextTraffic="false"
         tools:targetApi="36">
 
+        <!-- Accueil (lanceur) : Envoyer, Recevoir, Mode avancé. -->
         <activity
-            android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+            android:name=".start.HomeActivity"
             android:exported="true"
-            android:launchMode="singleTask"
             android:theme="@style/Theme.Vorqalux">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Récepteur existant (« Recevoir »), inchangé ; il n'est plus le lanceur. -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Vorqalux" />
+
+        <!-- Émission par l'écran (« Envoyer ») : orientation verrouillée en paysage pendant l'émission
+             par le code, sans recréation de l'activité (configChanges). -->
+        <activity
+            android:name=".tx.SendActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+            android:exported="false"
+            android:theme="@style/Theme.Vorqalux" />
     </application>
 </manifest>

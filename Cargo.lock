@@ -2213,6 +2213,7 @@ dependencies = [
  "vq-fast",
  "vq-fountain",
  "vq-phy",
+ "vq-replay",
  "vq-rx",
  "vq-sched",
  "vq-sim",
@@ -2334,6 +2335,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "vq-ffi-tx"
+version = "0.1.0"
+dependencies = [
+ "jni",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "vorqalux-rx",
+ "vorqalux-tx",
+]
+
+[[package]]
 name = "vq-fountain"
 version = "0.1.0"
 dependencies = [
@@ -2368,6 +2382,14 @@ dependencies = [
  "vq-p0",
  "vq-sim",
  "vq-wire",
+]
+
+[[package]]
+name = "vq-replay"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "vq-frame",
 ]
 
 [[package]]

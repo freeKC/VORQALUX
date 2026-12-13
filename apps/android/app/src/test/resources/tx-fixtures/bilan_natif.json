@@ -1,0 +1,117 @@
+{
+  "nature": "écran Android (synchronisation verticale de l'hôte)",
+  "txlog_format": "vorqalux-ff1-txlog-1",
+  "display": "écran simulé 1920×1080 à 120 Hz (test du cœur sur PC)",
+  "frame": [
+    1920,
+    1080
+  ],
+  "refresh_hz": 120.0,
+  "mode_hz": 120.0,
+  "hold": 6,
+  "state_ms_requested": 50.0,
+  "state_ms_effective": 50.0,
+  "nominal_states_per_s": 20.0,
+  "emission": {
+    "file_name": "source.bin",
+    "file_size": 300000,
+    "file_sha256": "53f822cbd1a484341ca23236f078a40fd5b40948bb1c32cd91f77dba34a623b0",
+    "manifest_id": "76b12027db1c0b9c129aa9113ac5cc7a9da7ed474c78e6183b7ecf855c47b905",
+    "tag": "76b12027db1c0b9c",
+    "chunk_count": 2,
+    "k": 1025,
+    "format": {
+      "width": 1920,
+      "height": 1080,
+      "module": 8,
+      "cell_px": 2,
+      "code": 1,
+      "experimental_code": false
+    },
+    "capacity": {
+      "data_cells": 398530,
+      "n": 16576,
+      "k_bits": 8288,
+      "symbols_per_block": 4,
+      "blocks": 24,
+      "padding_bits": 706,
+      "data_symbols": 95
+    },
+    "epsilon": 0.1,
+    "rho": 0.0,
+    "window": 128,
+    "windows": 1,
+    "quota_symbols_per_chunk_pass": 1132,
+    "blocks_per_chunk_pass": 283,
+    "single_pass": false,
+    "initial_counter": 2282065617,
+    "render_threads": 1
+  },
+  "end_reason": null,
+  "stopped_by": "fin du test",
+  "presents": {
+    "presents": 139,
+    "underflow_presents": 0,
+    "late_presents": 0,
+    "missed_refreshes_est": 0,
+    "states_presented": 24,
+    "states_complete": 23,
+    "states_prolonged": 0,
+    "states_prolonged_uncertain": 0,
+    "states_truncated": 1,
+    "prolonged_ratio": 0.0,
+    "span_s": 1.149999954,
+    "states_per_s": 20.71942528324624,
+    "prep_ms": {
+      "n": 24,
+      "mean": 3.911266666666666,
+      "p50": 3.7531,
+      "p90": 4.4479999999999995,
+      "p99": 5.629300000000001,
+      "max": 5.629300000000001
+    },
+    "symbols_ms": {
+      "n": 24,
+      "mean": 0.09275833333333333,
+      "p50": 0.0153,
+      "p90": 0.1115,
+      "p99": 1.6078,
+      "max": 1.6078
+    },
+    "render_ms": {
+      "n": 24,
+      "mean": 3.8185083333333334,
+      "p50": 3.6792000000000002,
+      "p90": 4.3609,
+      "p99": 4.4315999999999995,
+      "max": 4.4315999999999995
+    },
+    "upload_ms": {
+      "n": 24,
+      "mean": 0.24747500000000003,
+      "p50": 0.205,
+      "p90": 0.2908,
+      "p99": 0.6778,
+      "max": 0.6778
+    },
+    "lead_ms_min": 993.6931
+  },
+  "vsyncs": 139,
+  "states_staged": 24,
+  "states_shown": 24,
+  "precalc_priority_raised": false,
+  "warnings": [
+    "tenue 6 EXPÉRIMENTALE (20 états/s à 120 Hz) : 160 états rejoués seulement, à rejouer sur ≥ 500 états avant adoption"
+  ],
+  "txlog": {
+    "path": "/data/user/0/com.vorqalux.receiver/files/tx/journaux/txlog-20261213-101500.jsonl",
+    "format": "vorqalux-ff1-txlog-1",
+    "lines_written": 27,
+    "bytes_written": 15218,
+    "dropped_lines": 0,
+    "truncated_lines": 0,
+    "max_bytes": 256000000,
+    "error": null
+  },
+  "error": null
+}
