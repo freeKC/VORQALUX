@@ -11,6 +11,13 @@
 //! état prolongé faute d'état prêt, aucun état sauté), journal `vorqalux-ff1-txlog-1`
 //! (`runtime::fast_log::Ff1TxLog`, ligne `start` par `fast_offscreen::start_line`).
 //!
+//! Zone et trame : l'hôte décrit la ZONE d'émission dont il dispose ([`ScreenSpec`], pixels
+//! physiques, par exemple le contenu de l'application sous son habillage) ; la trame émise, son
+//! origine dans la zone, le module et au besoin le programme sont décidés par la règle PARTAGÉE de
+//! la façade (`vorqalux_tx::runtime::surface::fit_surface`, la même que pour la fenêtre de
+//! l'application Windows) dans [`fit_zone`] : aucune règle de taille propre à Android. La même
+//! fonction sert à la prévisualisation sans émission ([`preview`]).
+//!
 //! Modèle « tiré » par l'hôte, une étape par rafraîchissement, comme la boucle de bureau :
 //! 1. [`Emission::stage`] retire sans attendre l'état suivant du pré-calcul et l'écrit dans le
 //!    tampon fourni par l'hôte (luminance, ou RGBA à R = V = B pour un `Bitmap`) : c'est l'image
@@ -36,6 +43,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use serde::{Deserialize, Serialize};
 use vorqalux_tx::content::{ContentError, MemorySource};
+use vorqalux_tx::ff1::Ff1Type;
 use vorqalux_tx::runtime::emission::utc_rfc3339;
 use vorqalux_tx::runtime::fast_log::{Ff1TxLog, Ff1TxLogSummary, FF1_TXLOG_FORMAT};
 use vorqalux_tx::runtime::fast_offscreen::{source_for, start_line};
@@ -43,8 +51,9 @@ use vorqalux_tx::runtime::fast_present::{PresentSummary, Presenter, StateMeta};
 use vorqalux_tx::runtime::fast_prod::{
     EmissionInfo, EndReason, Event, FastPipeline, Next, PreparedState,
 };
-use vorqalux_tx::runtime::fast_settings::{framing_for, program_lines, Framing};
+use vorqalux_tx::runtime::fast_settings::{program_lines, FastSettings, Framing};
 use vorqalux_tx::runtime::prepare::hex;
+use vorqalux_tx::runtime::surface::{fit_surface, FitLevel, SurfaceFit};
 use vorqalux_tx::runtime::{TxPlatform, TxSoftware, TxThread};
 use vorqalux_tx::{PolicyChoice, TxConfig, TxError, TxSession};
 
@@ -294,18 +303,18 @@ impl Prepared {
         &self.info
     }
 
-    /// Contrôle les réglages sur l'écran sans rien consommer (la session reste utilisable).
+    /// Contrôle les réglages sur la zone sans rien consommer (la session reste utilisable) :
+    /// réglages refusés ou zone sous la taille minimale de la règle partagée.
     pub fn check(&self, settings: &EmitSettings, screen: &ScreenSpec) -> Result<(), TxCoreError> {
-        screen.check()?;
-        let fs = resolve(settings, screen.width, screen.height, screen.refresh_hz)?;
-        framing_for(screen.width, screen.height, &fs).map_err(TxCoreError::InvalidArgument)?;
-        Ok(())
+        fit_zone(settings, screen).map(|_| ())
     }
 
-    /// Démarre l'émission sur la trame `screen` (taille en pixels physiques de la zone
-    /// d'émission, cadence MESURÉE) : trame, producteur, géométries (coûteuses : avant le plein
-    /// écran), fil de pré-calcul, journal facultatif (`txlog` : chemin et taille maximale en
-    /// octets).
+    /// Démarre l'émission dans la zone `screen` (taille en pixels physiques de la zone
+    /// d'émission, cadence MESURÉE) : trame décidée par la règle partagée ([`fit_zone`]),
+    /// producteur, géométries (coûteuses : avant l'affichage), fil de pré-calcul, journal
+    /// facultatif (`txlog` : chemin et taille maximale en octets). L'hôte dessine la trame
+    /// ([`StartInfo::frame_width`] × [`StartInfo::frame_height`]) au coin
+    /// ([`StartInfo::origin_x`], [`StartInfo::origin_y`]) de la zone, le reste sombre.
     pub fn start(
         self,
         settings: &EmitSettings,
@@ -318,15 +327,21 @@ impl Prepared {
         if control.stopped() {
             return Err(TxCoreError::Cancelled);
         }
-        let fs = resolve(settings, screen.width, screen.height, screen.refresh_hz)?;
+        let ZoneFit {
+            fit,
+            info: fit_info,
+        } = fit_zone(settings, &screen)?;
+        let fs = fit.settings.clone();
         let hz = screen.refresh_hz;
         let hold = fs.hold;
+        let (fw, fh) = (u32::from(fit.frame.0), u32::from(fit.frame.1));
         let (src, framing, _config) =
-            source_for(self.session, screen.width, screen.height, &fs, platform)
-                .map_err(TxCoreError::Emission)?;
+            source_for(self.session, fw, fh, &fs, platform).map_err(TxCoreError::Emission)?;
         let info = src.info.clone();
         let states_per_s = hz / f64::from(hold);
-        let mut warnings = fs.warnings();
+        // Replis de la règle d'abord (trame, module, types), puis les avertissements des réglages.
+        let mut warnings = fit.warnings.clone();
+        warnings.extend(fs.warnings());
         let effective_ms = 1000.0 * f64::from(hold) / hz;
         if (effective_ms - settings.state_ms).abs() > 0.02 * settings.state_ms {
             warnings.push(format!(
@@ -359,7 +374,12 @@ impl Prepared {
             warnings.extend(ce.warnings.iter().cloned());
         }
         let label = if screen.label.is_empty() {
-            format!("{}×{} à {} Hz", screen.width, screen.height, fr(hz, 2))
+            format!(
+                "zone {}×{}, trame {fw}×{fh} à {} Hz",
+                screen.width,
+                screen.height,
+                fr(hz, 2)
+            )
         } else {
             screen.label.clone()
         };
@@ -387,8 +407,12 @@ impl Prepared {
         let pipeline = FastPipeline::spawn(src, fs.max_states)
             .map_err(|e| TxCoreError::Emission(format!("fil de pré-calcul : {e}")))?;
         let start = StartInfo {
-            frame_width: screen.width,
-            frame_height: screen.height,
+            zone_width: screen.width,
+            zone_height: screen.height,
+            frame_width: fw,
+            frame_height: fh,
+            origin_x: fit.origin.0,
+            origin_y: fit.origin.1,
             module: fs.module,
             hold,
             refresh_hz: hz,
@@ -401,6 +425,7 @@ impl Prepared {
             warnings,
             txlog: txlog.map(|(p, _)| p.display().to_string()),
             emission: info,
+            fit: fit_info,
         };
         Ok(Emission {
             control,
@@ -410,7 +435,7 @@ impl Prepared {
             back: None,
             ended: None,
             log,
-            frame_len: screen.width as usize * screen.height as usize,
+            frame_len: fw as usize * fh as usize,
             start,
             vsyncs: 0,
             staged: 0,
@@ -430,11 +455,14 @@ fn fr(v: f64, d: usize) -> String {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ScreenSpec {
-    /// Largeur de la trame FF1 (pixels physiques, marges déduites).
+    /// Largeur de la ZONE disponible pour la trame (pixels physiques ; habillage, barres du
+    /// système, encoche, coins arrondis et marges déjà déduits par l'hôte). La trame émise est
+    /// décidée dans cette zone par la règle partagée ([`fit_zone`]).
     pub width: u32,
-    /// Hauteur de la trame.
+    /// Hauteur de la zone.
     pub height: u32,
-    /// Cadence MESURÉE des rafraîchissements (Hz).
+    /// Cadence MESURÉE des rafraîchissements (Hz) ; pour une prévisualisation, la fréquence du
+    /// mode d'affichage.
     pub refresh_hz: f64,
     /// Fréquence du mode d'affichage relu (Hz), pour mémoire.
     #[serde(default)]
@@ -448,7 +476,7 @@ impl ScreenSpec {
     fn check(&self) -> Result<(), TxCoreError> {
         if self.width == 0 || self.height == 0 || self.width > 8192 || self.height > 8192 {
             return Err(TxCoreError::InvalidArgument(format!(
-                "trame {}×{} hors de 1..=8192",
+                "zone {}×{} hors de 1..=8192",
                 self.width, self.height
             )));
         }
@@ -459,8 +487,16 @@ impl ScreenSpec {
 /// Réponse du démarrage (JSON).
 #[derive(Debug, Clone, Serialize)]
 pub struct StartInfo {
+    /// Zone donnée par l'hôte (pixels physiques).
+    pub zone_width: u32,
+    pub zone_height: u32,
+    /// Trame EFFECTIVE (pixels physiques ; 1 pixel de trame = 1 pixel de l'écran).
     pub frame_width: u32,
     pub frame_height: u32,
+    /// Coin haut gauche de la trame dans la zone.
+    pub origin_x: u32,
+    pub origin_y: u32,
+    /// Module émis.
     pub module: u8,
     /// Tenue en rafraîchissements.
     pub hold: u32,
@@ -475,6 +511,203 @@ pub struct StartInfo {
     pub warnings: Vec<String>,
     pub txlog: Option<String>,
     pub emission: EmissionInfo,
+    /// Trame décidée par la règle partagée : programme émis, blocs par type, états par seconde,
+    /// débits CALCULÉS, replis.
+    pub fit: FitInfo,
+}
+
+// ------------------------------------------------------------------------- zone et trame
+
+/// Un type de la trame émise (JSON) : blocs et symboles par état, cadence et débits CALCULÉS.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct FitType {
+    /// Type `cC:K` (cellule en pixels, code).
+    pub kind: String,
+    /// États du type par période (1 pour une session à un type).
+    pub count: u32,
+    /// Blocs par état.
+    pub blocks: usize,
+    /// Symboles par bloc.
+    pub symbols_per_block: usize,
+    /// Symboles de données par état.
+    pub data_symbols: usize,
+    /// États par seconde de ce type.
+    pub states_per_s: f64,
+    /// Débit brut du type (Kio/s, symboles de 256 octets).
+    pub raw_kio_s: f64,
+    /// Débit NET D5 du type (Kio/s).
+    pub net_kio_s: f64,
+}
+
+/// Trame décidée pour une zone par la règle partagée de la façade (JSON de la prévisualisation,
+/// du démarrage et du bilan). Valeurs CALCULÉES (aucune mesure) : les états par seconde viennent
+/// de la fréquence donnée et de la tenue, les débits des capacités du format.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct FitInfo {
+    /// Zone donnée par l'hôte.
+    pub zone_width: u32,
+    pub zone_height: u32,
+    /// Trame émise (pixels physiques).
+    pub frame_width: u16,
+    pub frame_height: u16,
+    /// Coin haut gauche de la trame dans la zone (trame centrée, reste sombre).
+    pub origin_x: u32,
+    pub origin_y: u32,
+    /// Module émis et module demandé.
+    pub module: u8,
+    pub module_requested: u8,
+    /// Palier de la règle : `requested` (types demandés au complet, module éventuellement
+    /// réduit), `reduced` (programme privé de ses types sans bloc), `fallback` (type unique de
+    /// repli).
+    pub level: &'static str,
+    /// Vrai si les réglages demandés sont émis tels quels.
+    pub as_requested: bool,
+    /// Programme émis (`c2:3x4,…`) ou type unique (`c2:1`).
+    pub program: String,
+    /// Programme ou type demandé.
+    pub requested_program: String,
+    /// Session à un type.
+    pub single_type: bool,
+    /// Période du programme (1 pour une session à un type).
+    pub period: u32,
+    pub types: Vec<FitType>,
+    /// Fréquence employée (Hz) et tenue (rafraîchissements par état).
+    pub refresh_hz: f64,
+    pub hold: u32,
+    pub state_ms_effective: f64,
+    /// États par seconde (`refresh_hz / hold`).
+    pub states_per_s: f64,
+    /// Débit brut calculé (Kio/s) et débit NET D5 calculé (Kio/s).
+    pub raw_kio_s: f64,
+    pub net_kio_s: f64,
+    /// Replis de la règle, en phrases (vide : réglages demandés gardés).
+    pub fallbacks: Vec<String>,
+    /// Résumé d'une ligne de la règle.
+    pub summary: String,
+}
+
+impl FitInfo {
+    fn of(fit: &SurfaceFit, requested: &FastSettings) -> FitInfo {
+        let s = &fit.settings;
+        FitInfo {
+            zone_width: fit.surface.0,
+            zone_height: fit.surface.1,
+            frame_width: fit.frame.0,
+            frame_height: fit.frame.1,
+            origin_x: fit.origin.0,
+            origin_y: fit.origin.1,
+            module: fit.module,
+            module_requested: requested.module,
+            level: match fit.level {
+                FitLevel::Requested => "requested",
+                FitLevel::Reduced => "reduced",
+                FitLevel::Fallback => "fallback",
+            },
+            as_requested: fit.as_requested(),
+            program: fit.program_text(),
+            requested_program: match &requested.program {
+                Some(p) => p.to_string(),
+                None => Ff1Type {
+                    cell_px: requested.cell,
+                    code: requested.code,
+                }
+                .to_string(),
+            },
+            single_type: s.program.is_none(),
+            period: fit.period,
+            types: fit
+                .types
+                .iter()
+                .map(|t| FitType {
+                    kind: t.kind.to_string(),
+                    count: t.count,
+                    blocks: t.blocks,
+                    symbols_per_block: t.symbols_per_block,
+                    data_symbols: t.data_symbols,
+                    states_per_s: t.states_per_s,
+                    raw_kio_s: t.raw_kio_s,
+                    net_kio_s: t.net_kio_s,
+                })
+                .collect(),
+            refresh_hz: fit.hz,
+            hold: s.hold,
+            state_ms_effective: 1000.0 * f64::from(s.hold) / fit.hz,
+            states_per_s: fit.states_per_s,
+            raw_kio_s: fit.raw_kio_s,
+            net_kio_s: fit.net_kio_s,
+            fallbacks: fit.warnings.clone(),
+            summary: fit.summary(),
+        }
+    }
+}
+
+/// Trame d'une zone : résultat de la règle partagée et sa forme JSON.
+#[derive(Debug, Clone)]
+pub struct ZoneFit {
+    /// Résultat de `fit_surface` (réglages émis compris).
+    pub fit: SurfaceFit,
+    /// Forme JSON.
+    pub info: FitInfo,
+}
+
+/// Trame à émettre dans la zone `screen` pour les réglages `settings` : réglages résolus à la
+/// fréquence de `screen` ([`resolve`]), puis règle partagée de la façade
+/// (`vorqalux_tx::runtime::surface::fit_surface`) ; refus motivé de la règle (zone trop petite)
+/// ou des réglages en [`TxCoreError::InvalidArgument`]. Pure : ni fichier, ni fil, ni horloge.
+pub fn fit_zone(settings: &EmitSettings, screen: &ScreenSpec) -> Result<ZoneFit, TxCoreError> {
+    screen.check()?;
+    let requested = resolve(settings, screen.refresh_hz)?;
+    let fit = fit_surface(screen.width, screen.height, screen.refresh_hz, &requested)
+        .map_err(TxCoreError::InvalidArgument)?;
+    let info = FitInfo::of(&fit, &requested);
+    Ok(ZoneFit { fit, info })
+}
+
+/// Réponse de la prévisualisation (JSON) : trame qui serait émise, ou refus motivé.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct PreviewInfo {
+    /// Vrai si une trame peut être émise dans la zone.
+    pub ok: bool,
+    /// Refus motivé (réglages, zone trop petite, JSON), sans code entre crochets.
+    pub error: Option<String>,
+    pub fit: Option<FitInfo>,
+}
+
+/// Prévisualisation SANS émission ni préparation : réglages (JSON de [`EmitSettings`], vide :
+/// défauts) et zone (JSON de [`ScreenSpec`]) ; rend la trame que [`TxEngine::start`] émettrait
+/// dans cette zone à cette fréquence, ou le refus motivé. Jamais d'erreur : un refus est une
+/// réponse.
+pub fn preview(settings_json: &str, screen_json: &str) -> PreviewInfo {
+    let r = parse_settings(settings_json).and_then(|settings| {
+        let screen = parse_screen(screen_json)?;
+        fit_zone(&settings, &screen)
+    });
+    match r {
+        Ok(z) => PreviewInfo {
+            ok: true,
+            error: None,
+            fit: Some(z.info),
+        },
+        Err(e) => PreviewInfo {
+            ok: false,
+            error: Some(e.detail().to_string()),
+            fit: None,
+        },
+    }
+}
+
+fn parse_settings(settings_json: &str) -> Result<EmitSettings, TxCoreError> {
+    if settings_json.trim().is_empty() {
+        Ok(EmitSettings::default())
+    } else {
+        serde_json::from_str(settings_json)
+            .map_err(|e| TxCoreError::InvalidArgument(format!("réglages JSON : {e}")))
+    }
+}
+
+fn parse_screen(screen_json: &str) -> Result<ScreenSpec, TxCoreError> {
+    serde_json::from_str(screen_json)
+        .map_err(|e| TxCoreError::InvalidArgument(format!("zone JSON : {e}")))
 }
 
 // ------------------------------------------------------------------------- émission
@@ -555,7 +788,10 @@ pub struct EmissionReport {
     pub nature: &'static str,
     pub txlog_format: &'static str,
     pub display: String,
+    /// Zone donnée par l'hôte, trame effective et son origine dans la zone (pixels physiques).
+    pub zone: (u32, u32),
     pub frame: (u32, u32),
+    pub origin: (u32, u32),
     pub refresh_hz: f64,
     pub mode_hz: Option<f64>,
     pub hold: u32,
@@ -578,6 +814,8 @@ pub struct EmissionReport {
     pub warnings: Vec<String>,
     pub txlog: Option<Ff1TxLogSummary>,
     pub error: Option<String>,
+    /// Trame décidée par la règle partagée (voir [`FitInfo`]).
+    pub fit: FitInfo,
 }
 
 /// Émission en cours.
@@ -820,7 +1058,9 @@ impl Emission {
             nature: NATURE,
             txlog_format: FF1_TXLOG_FORMAT,
             display: s.display.clone(),
+            zone: (s.zone_width, s.zone_height),
             frame: (s.frame_width, s.frame_height),
+            origin: (s.origin_x, s.origin_y),
             refresh_hz: s.refresh_hz,
             mode_hz: s.mode_hz,
             hold: s.hold,
@@ -838,6 +1078,7 @@ impl Emission {
             warnings: s.warnings.clone(),
             txlog: None,
             error,
+            fit: s.fit.clone(),
         };
         if let Some(l) = self.log.take() {
             report.txlog = Some(l.finish(&serde_json::json!({
@@ -945,8 +1186,9 @@ impl TxEngine {
         self.control.stop();
     }
 
-    /// Démarre l'émission (JSON des réglages et de l'écran ; journal facultatif). Des réglages
-    /// refusés par le contrôle préalable (JSON, [`Prepared::check`]) laissent la session préparée
+    /// Démarre l'émission (JSON des réglages et de la zone ; journal facultatif). Des réglages
+    /// ou une zone refusés par le contrôle préalable (JSON, [`Prepared::check`], règle partagée)
+    /// laissent la session préparée
     /// (nouvel essai possible) ; toute autre erreur du démarrage (journal, fil, trame) la consomme :
     /// il faut préparer de nouveau.
     pub fn start(
@@ -955,14 +1197,8 @@ impl TxEngine {
         screen_json: &str,
         txlog: Option<PathBuf>,
     ) -> Result<StartInfo, TxCoreError> {
-        let settings: EmitSettings = if settings_json.trim().is_empty() {
-            EmitSettings::default()
-        } else {
-            serde_json::from_str(settings_json)
-                .map_err(|e| TxCoreError::InvalidArgument(format!("réglages JSON : {e}")))?
-        };
-        let screen: ScreenSpec = serde_json::from_str(screen_json)
-            .map_err(|e| TxCoreError::InvalidArgument(format!("écran JSON : {e}")))?;
+        let settings = parse_settings(settings_json)?;
+        let screen = parse_screen(screen_json)?;
         let mut phase = self.lock();
         let Phase::Prepared(p) = &*phase else {
             return Err(TxCoreError::InvalidState(

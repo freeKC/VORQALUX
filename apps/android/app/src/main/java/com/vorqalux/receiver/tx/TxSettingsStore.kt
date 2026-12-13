@@ -21,6 +21,8 @@ class TxSettingsStore(context: Context) {
             initialCounter = prefs.getLong("initial_counter", -1L).takeIf { it >= 0 },
             marginPx = prefs.getInt("margin_px", d.marginPx),
             allowScaled = prefs.getBoolean("allow_scaled", d.allowScaled),
+            fullScreen = prefs.getBoolean("full_screen", d.fullScreen),
+            portrait = prefs.getBoolean("portrait", d.portrait),
         )
     }
 
@@ -37,6 +39,8 @@ class TxSettingsStore(context: Context) {
             putLong("initial_counter", s.initialCounter ?: -1L)
             putInt("margin_px", s.marginPx)
             putBoolean("allow_scaled", s.allowScaled)
+            putBoolean("full_screen", s.fullScreen)
+            putBoolean("portrait", s.portrait)
         }
     }
 

@@ -158,6 +158,8 @@ private fun AdvancedScreen(onBack: () -> Unit, openReceiver: () -> Unit) {
     var margin by remember { mutableStateOf(s.marginPx.toString()) }
     var looped by remember { mutableStateOf(s.looped) }
     var allowScaled by remember { mutableStateOf(s.allowScaled) }
+    var fullScreen by remember { mutableStateOf(s.fullScreen) }
+    var portrait by remember { mutableStateOf(s.portrait) }
     var message by remember { mutableStateOf<String?>(null) }
 
     fun build(): TxSettings? = runCatching {
@@ -173,6 +175,8 @@ private fun AdvancedScreen(onBack: () -> Unit, openReceiver: () -> Unit) {
             initialCounter = counter.trim().ifEmpty { null }?.toLong(),
             marginPx = margin.trim().toInt(),
             allowScaled = allowScaled,
+            fullScreen = fullScreen,
+            portrait = portrait,
         )
     }.getOrNull()
 
@@ -191,8 +195,9 @@ private fun AdvancedScreen(onBack: () -> Unit, openReceiver: () -> Unit) {
         BrandCard("Émission (profil rapide FF1 / FF1-H, EXPÉRIMENTAL)") {
             Text(
                 "Défauts : émission de référence pour une webcam (programme ${TxSettings.REFERENCE_PROGRAM}, " +
-                    "50 ms par état, module 20, en boucle). Ce sont des valeurs de départ, non mesurées sur " +
-                    "ce téléphone.",
+                    "50 ms par état, module 20 demandé, en boucle, sous l'habillage, en paysage). Ce sont des " +
+                    "valeurs de départ, non mesurées sur ce téléphone. Le module et au besoin le programme sont " +
+                    "ajustés à la zone d'émission par la règle partagée ; l'écran Envoyer montre la trame prévue.",
                 style = MaterialTheme.typography.bodySmall,
                 color = VqBrand.MutedDark,
             )
@@ -203,7 +208,7 @@ private fun AdvancedScreen(onBack: () -> Unit, openReceiver: () -> Unit) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Field("Durée d'état (ms)", stateMs, Modifier.weight(1f), KeyboardType.Decimal) { stateMs = it }
-                Field("Module px (vide : auto)", module, Modifier.weight(1f), KeyboardType.Number) { module = it }
+                Field("Module px demandé (vide : 20)", module, Modifier.weight(1f), KeyboardType.Number) { module = it }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Field("ε", epsilon, Modifier.weight(1f), KeyboardType.Decimal) { epsilon = it }
@@ -215,6 +220,16 @@ private fun AdvancedScreen(onBack: () -> Unit, openReceiver: () -> Unit) {
             }
             SwitchRow("En boucle jusqu'à l'arrêt", looped) { looped = it }
             SwitchRow("Accepter une surface mise à l'échelle (pixels NON exacts, essais)", allowScaled) { allowScaled = it }
+            SwitchRow(
+                "Plein écran sans habillage (barres du système masquées, pas de barre « Arrêter » : arrêt par un appui " +
+                    "n'importe où, la touche retour ou la mise en veille)",
+                fullScreen,
+            ) { fullScreen = it }
+            SwitchRow(
+                "Portrait (trame plus haute que large : relue par le récepteur du dépôt en simulation, jamais filmée ; " +
+                    "une webcam couchée en perd une grande part)",
+                portrait,
+            ) { portrait = it }
             message?.let { Text(it, color = if (it.startsWith("Enregistré")) VqBrand.VerifiedText else VqBrand.Error) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
@@ -243,6 +258,8 @@ private fun AdvancedScreen(onBack: () -> Unit, openReceiver: () -> Unit) {
                     margin = d.marginPx.toString()
                     looped = d.looped
                     allowScaled = d.allowScaled
+                    fullScreen = d.fullScreen
+                    portrait = d.portrait
                     message = "Enregistré : défauts rétablis"
                 }) { Text("Défauts") }
             }

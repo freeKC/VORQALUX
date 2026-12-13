@@ -46,14 +46,6 @@ class SendActions(
     val back: () -> Unit,
 )
 
-/** Texte de l'avertissement de scintillement (photosensibilité), à valider avant chaque émission. */
-const val FLICKER_WARNING =
-    "Pendant l'émission, tout l'écran du téléphone change d'image environ 20 fois par seconde, à " +
-        "luminosité maximale. Ce scintillement peut provoquer des crises chez les personnes atteintes " +
-        "d'épilepsie photosensible et gêner tout le monde. Ne regardez pas l'écran pendant l'émission ; " +
-        "tournez-le vers la caméra. Un appui n'importe où sur l'écran, la touche retour ou la mise en " +
-        "veille arrêtent l'émission immédiatement."
-
 @Composable
 fun SendScreen(vm: SendViewModel, actions: SendActions) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -89,7 +81,7 @@ fun SendScreen(vm: SendViewModel, actions: SendActions) {
                 )
                 SendPhase.READY, SendPhase.WARNING -> Ready(ui, actions)
                 SendPhase.DONE, SendPhase.FAILED -> Done(ui, actions)
-                // Plein écran : rien ici (la vue sombre et la surface sont au-dessus).
+                // Écran d'émission : rien ici (la surface, la vue sombre et la barre sont au-dessus).
                 SendPhase.CALIBRATING, SendPhase.STARTING, SendPhase.EMITTING, SendPhase.STOPPING -> Unit
             }
         }
@@ -97,7 +89,7 @@ fun SendScreen(vm: SendViewModel, actions: SendActions) {
             AlertDialog(
                 onDismissRequest = actions.decline,
                 title = { Text("Avertissement : scintillement") },
-                text = { Text(FLICKER_WARNING) },
+                text = { Text(TxFlow.flickerWarning(ui.settings.fullScreen)) },
                 confirmButton = { Button(onClick = actions.accept) { Text("J'ai compris, démarrer") } },
                 dismissButton = { TextButton(onClick = actions.decline) { Text("Annuler") } },
             )
@@ -119,7 +111,39 @@ private fun Idle(ui: SendUi, actions: SendActions) {
         Text("Choisir un fichier")
     }
     Settings(ui, actions)
+    FramePreview(ui)
     ui.message?.let { Text(it, color = VqBrand.Error, style = MaterialTheme.typography.bodySmall) }
+}
+
+/**
+ * Trame prévue AVANT le démarrage (comme l'écran Envoyer de l'application Windows) : réponse de
+ * `nativePreview` pour la zone prévue (règle partagée de la façade) ; valeurs CALCULÉES.
+ */
+@Composable
+private fun FramePreview(ui: SendUi) {
+    BrandCard("Trame prévue") {
+        val o = ui.preview
+        val f = o?.let { TxReport.fit(it) }
+        val refusal = o?.let { TxReport.previewRefusal(it) }
+        when {
+            o == null -> Text("Calcul en cours…", style = MaterialTheme.typography.bodySmall, color = VqBrand.MutedDark)
+            refusal != null -> Text("Émission impossible dans cette zone : $refusal", style = MaterialTheme.typography.bodySmall, color = VqBrand.Error)
+            f != null -> {
+                TxReport.fitLines(f).forEach { (k, v) -> BrandKeyValue(k, v) }
+                TxReport.fitTypes(f).forEach {
+                    Text("• $it", style = MaterialTheme.typography.bodySmall, fontFamily = VqBrand.Mono)
+                }
+                val fallbacks = TxReport.fallbacks(f)
+                if (fallbacks.isEmpty()) {
+                    Text("Réglages demandés gardés tels quels.", style = MaterialTheme.typography.bodySmall, color = VqBrand.MutedDark)
+                } else {
+                    Text("Replis de la règle", style = MaterialTheme.typography.labelMedium, color = VqBrand.Warning)
+                    fallbacks.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = VqBrand.Warning) }
+                }
+            }
+        }
+        ui.previewNotes.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = VqBrand.MutedDark) }
+    }
 }
 
 @Composable
@@ -160,15 +184,32 @@ private fun Ready(ui: SendUi, actions: SendActions) {
         BrandKeyValue("Chunks", p?.let { TxReport.long(it, "chunk_count") }?.toString() ?: "-")
     }
     Settings(ui, actions)
+    FramePreview(ui)
     BrandCard("Avant de démarrer") {
+        val s = ui.settings
+        val orientation = if (s.portrait) "PORTRAIT" else "PAYSAGE"
         Text(
-            "Le téléphone passera en plein écran PAYSAGE, luminosité au maximum. Posez-le stable, écran " +
-                "face à la caméra, à 30 cm environ (valeur de départ). Un appui n'importe où arrête " +
-                "l'émission ; elle tourne en boucle jusque-là.",
+            (
+                if (s.fullScreen) {
+                    "Le téléphone passera en plein écran $orientation sans habillage, luminosité au maximum. "
+                } else {
+                    "Le téléphone passera en $orientation, luminosité au maximum ; la trame occupe la zone sous " +
+                        "l'habillage, à côté de la barre « Arrêter ». "
+                }
+                ) +
+                "Posez-le stable, écran face à la caméra, à 30 cm environ (valeur de départ). " +
+                (if (s.fullScreen) "Un appui n'importe où" else "Le bouton « Arrêter » ou un appui n'importe où") +
+                " arrête l'émission ; elle tourne en boucle jusque-là. La taille de la trame est fixe : un " +
+                "changement de taille de fenêtre (écran partagé, pliage) arrête l'émission.",
             style = MaterialTheme.typography.bodySmall,
         )
     }
-    Button(onClick = actions.requestStart, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text("Démarrer l'émission") }
+    // Zone refusée par la règle (prévisualisation) : démarrage impossible, motif affiché.
+    val refused = ui.preview?.let { TxReport.previewRefusal(it) } != null
+    ui.message?.let { Text(it, color = VqBrand.Warning, style = MaterialTheme.typography.bodySmall) }
+    Button(onClick = actions.requestStart, enabled = !refused, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Text(if (refused) "Démarrage impossible : zone refusée (voir « Trame prévue »)" else "Démarrer l'émission")
+    }
     OutlinedButton(onClick = actions.reset, modifier = Modifier.fillMaxWidth()) { Text("Choisir un autre fichier") }
 }
 
@@ -180,6 +221,12 @@ private fun Done(ui: SendUi, actions: SendActions) {
     ui.report?.let { r ->
         BrandCard("Bilan de l'émission") {
             TxReport.reportLines(r).forEach { (k, v) -> BrandKeyValue(k, v) }
+            TxReport.fit(r)?.let { f ->
+                TxReport.fitLines(f).forEach { (k, v) -> BrandKeyValue(k, v) }
+                TxReport.fitTypes(f).forEach {
+                    Text("• $it", style = MaterialTheme.typography.bodySmall, fontFamily = VqBrand.Mono)
+                }
+            }
             ui.androidStats?.let { s ->
                 BrandKeyValue("Rappels de rafraîchissement en retard", s.lateCallbacks.toString())
                 BrandKeyValue("Échecs de dessin", s.drawFailures.toString())

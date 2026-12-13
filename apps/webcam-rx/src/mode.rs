@@ -122,6 +122,21 @@ pub fn choose<'a>(modes: &'a [NativeMode], req: &ModeRequest) -> Result<&'a Nati
     Ok(best)
 }
 
+/// Mode retenu pour `req`, ou à défaut pour `fallback` (écran Recevoir de l'application de
+/// bureau : 1280 × 720 à 30 i/s s'il est annoncé, sinon le choix par défaut) ; sans repli
+/// (ligne de commande), exactement [`choose`].
+pub fn choose_with_fallback<'a>(
+    modes: &'a [NativeMode],
+    req: &ModeRequest,
+    fallback: Option<&ModeRequest>,
+) -> Result<&'a NativeMode, String> {
+    match (choose(modes, req), fallback) {
+        (Ok(m), _) => Ok(m),
+        (Err(_), Some(f)) => choose(modes, f),
+        (Err(e), None) => Err(e),
+    }
+}
+
 /// Analyse `LxH`.
 pub fn parse_size(s: &str) -> Result<(u32, u32), String> {
     let (w, h) = s
@@ -195,6 +210,34 @@ mod tests {
             ..ModeRequest::default()
         };
         assert_eq!(choose(&v, &req).unwrap().index, 0);
+    }
+
+    /// Repli de l'écran Recevoir : 1280 × 720 à 30 i/s s'il est annoncé, sinon le choix par
+    /// défaut ; sans repli, le refus de la ligne de commande.
+    #[test]
+    fn the_fallback_is_taken_only_when_the_request_is_not_announced() {
+        let v = modes();
+        let req = ModeRequest {
+            size: Some((1280, 720)),
+            fps: Some(30.0),
+            ..ModeRequest::default()
+        };
+        let auto = ModeRequest::default();
+        assert_eq!(
+            choose_with_fallback(&v, &req, Some(&auto)).unwrap().index,
+            0
+        );
+        let without_720p: Vec<NativeMode> = v.iter().filter(|m| m.height != 720).cloned().collect();
+        assert_eq!(
+            choose_with_fallback(&without_720p, &req, Some(&auto))
+                .unwrap()
+                .index,
+            3
+        );
+        assert_eq!(
+            choose_with_fallback(&without_720p, &req, None).unwrap_err(),
+            choose(&without_720p, &req).unwrap_err()
+        );
     }
 
     #[test]

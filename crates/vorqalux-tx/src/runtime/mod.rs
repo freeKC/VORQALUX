@@ -12,6 +12,7 @@ pub mod fast_prod;
 pub mod fast_settings;
 pub mod offscreen;
 pub mod prepare;
+pub mod surface;
 pub mod txlog;
 
 pub use cadence::{TxPlatform, TxSoftware, TxThread, PIPELINE_DEPTH};

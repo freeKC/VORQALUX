@@ -8,53 +8,23 @@
 //! et la source simulée fonctionne ; la capture répond « capture non disponible sur cette
 //! plateforme ».
 //!
-//! Usage : `vq-webcam-rx --help` ; page `apps/webcam-rx/README.md`.
-
-mod args;
-// Conversion de luminance et choix du mode : employés par la capture (Windows), éprouvés par
-// les tests sur toute plateforme.
-#[cfg_attr(not(windows), allow(dead_code))]
-mod luma;
-#[cfg(windows)]
-mod mf;
-#[cfg_attr(not(windows), allow(dead_code))]
-mod mode;
-mod record;
-mod rx;
-mod sim;
-mod source;
-mod timing;
+//! Usage : `vq-webcam-rx --help` ; page `apps/webcam-rx/README.md`. Le code est dans la
+//! bibliothèque du paquet (`src/lib.rs`), partagée avec l'écran Recevoir de l'application de
+//! bureau ; ce fichier ne garde que la ligne de commande.
 
 use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 
-use source::FrameSource;
+#[cfg(not(windows))]
+use vq_webcam_rx::NO_CAPTURE;
+use vq_webcam_rx::{args, open_source, rx};
 
 /// Arrêt demandé (Ctrl+C, durée maximale, fichier reconstruit).
 static STOP: AtomicBool = AtomicBool::new(false);
 
-/// Message hors Windows.
-#[cfg(not(windows))]
-const NO_CAPTURE: &str = "capture non disponible sur cette plateforme (Windows seulement) ; \
-                          --sim DOSSIER rejoue un jeu vqlab-capture-1";
-
-fn open_source(a: &args::Args) -> Result<Box<dyn FrameSource>, String> {
-    if let Some(d) = &a.sim {
-        return Ok(Box::new(sim::SimSource::open(d, a.sim_speed)?));
-    }
-    #[cfg(windows)]
-    {
-        Ok(Box::new(mf::WebcamSource::open(&a.capture)?))
-    }
-    #[cfg(not(windows))]
-    {
-        Err(NO_CAPTURE.into())
-    }
-}
-
 fn install_ctrl_c() {
     #[cfg(windows)]
-    if let Err(e) = mf::install_ctrl_c(&STOP) {
+    if let Err(e) = vq_webcam_rx::mf::install_ctrl_c(&STOP) {
         eprintln!("avertissement : {e} (arrêt par --seconds seulement)");
     }
 }
@@ -69,7 +39,7 @@ fn main() -> ExitCode {
     };
     if a.list {
         #[cfg(windows)]
-        return match mf::list(a.camera_given.then_some(&a.capture.camera)) {
+        return match vq_webcam_rx::mf::list(a.camera_given.then_some(&a.capture.camera)) {
             Ok(_) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("erreur : {e}");

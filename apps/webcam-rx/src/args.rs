@@ -146,6 +146,10 @@ pub struct CaptureRequest {
     pub camera: CameraSel,
     /// Mode.
     pub mode: ModeRequest,
+    /// Mode de repli si `mode` n'est pas annoncé (`None` : refus motivé, comme la ligne de
+    /// commande ; l'écran Recevoir demande 1280 × 720 à 30 i/s avec repli sur le choix par
+    /// défaut).
+    pub mode_fallback: Option<ModeRequest>,
     /// Pose.
     pub exposure: Ctl,
     /// Gain.

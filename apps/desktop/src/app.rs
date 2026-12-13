@@ -18,18 +18,20 @@ use winit::monitor::MonitorHandle;
 use winit::window::{Fullscreen, Window, WindowId};
 
 use vorqalux_tx::p0::LaneSet;
-use vorqalux_tx::TxSession;
+use vorqalux_tx::{PolicyChoice, TxSession};
 
 use crate::broadcast::{self, BroadcastParams, Command, LiveStats, Shared};
 use crate::cadence::{Cadence, CadenceMode};
 use crate::control::ControlWindow;
 use crate::displays::{self, DisplayInfo};
+use crate::fast_resizable::{FirstSegment, ResizableJob, SurfaceEvent};
 use crate::fast_settings::FastSettings;
 use crate::fast_window::{FastJob, FastWindowOutcome};
-use crate::gui::{Action, Env, GuiState, Ready};
+use crate::gui::{Action, Env, GuiState, Ready, Screen};
 use crate::selftest::{self, SelftestOptions, SelftestReport};
-use crate::txlog::TxLogTarget;
+use crate::txlog::{TxLogTarget, DEFAULT_MAX_MB};
 use crate::win32::KeepAwake;
+use crate::window_surface::{SurfaceLive, SurfaceMode, Target, FREE_MIN};
 
 /// Événements utilisateur de la boucle.
 #[derive(Debug, Clone, Copy)]
@@ -87,6 +89,10 @@ pub struct Outcome {
 /// couvre l'écran ne doit jamais rester ouverte parce qu'un appel graphique ne revient pas.
 const STOP_GRACE: Duration = Duration::from_secs(3);
 
+/// Délai laissé à la réception (écran Recevoir) pour finaliser sa session à la fermeture de
+/// l'application ; au-delà, le processus se termine et le système rend la caméra.
+const RECV_GRACE: Duration = Duration::from_secs(5);
+
 /// Code de sortie quand le thread de rendu n'a pas répondu à l'arrêt dans [`STOP_GRACE`].
 const EXIT_RENDER_STUCK: i32 = 3;
 
@@ -132,6 +138,10 @@ struct Active {
     params: Option<BroadcastParams>,
     /// Espace met en pause / reprend (désactivé pendant l'auto-test, piloté par ses gels).
     pause_key: bool,
+    /// Fenêtre d'émission redimensionnable : changements relayés au fil de présentation, et
+    /// écran (nom GDI) qui l'affichait au dernier relais.
+    surface_events: Option<Sender<SurfaceEvent>>,
+    surface_gdi: Option<String>,
 }
 
 pub struct App {
@@ -266,6 +276,8 @@ impl App {
             driver,
             params: Some(params),
             pause_key,
+            surface_events: None,
+            surface_gdi: None,
         });
         Ok(())
     }
@@ -395,8 +407,164 @@ impl App {
             driver: None,
             params: None,
             pause_key: false,
+            surface_events: None,
+            surface_gdi: None,
         });
         Ok(())
+    }
+
+    /// Profil rapide FF1 dans une FENÊTRE redimensionnable : contrôle de l'écran et premier
+    /// segment (trame de la règle pour la zone cliente demandée) AVANT toute fenêtre, puis
+    /// fenêtre décorée, redimensionnable, centrée sur l'écran choisi, et fil de présentation
+    /// `fast_resizable`. En cas d'échec, la session est rendue si elle n'a pas été consommée.
+    #[allow(clippy::too_many_arguments)] // réglages indépendants, tous nommés
+    fn start_fast_window(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        session: TxSession,
+        file: PathBuf,
+        settings: FastSettings,
+        display: usize,
+        size: (u32, u32),
+        live: Arc<std::sync::Mutex<SurfaceLive>>,
+        result: Arc<std::sync::Mutex<Option<FastWindowOutcome>>>,
+    ) -> Result<(), StartError> {
+        let Some((d, monitor)) = self
+            .monitors
+            .iter()
+            .find(|(d, _)| d.index == display)
+            .map(|(d, m)| (d.clone(), m.clone()))
+        else {
+            return Err(Box::new((
+                format!("écran {display} introuvable"),
+                Some(session),
+            )));
+        };
+        let target = Target {
+            size,
+            display: d.clone(),
+        };
+        let fit = match crate::window_surface::plan(&target, &settings) {
+            Ok(f) => f,
+            Err(e) => return Err(Box::new((e, Some(session)))),
+        };
+        let manifest_id = *session.manifest_id();
+        let (source, _, _) = crate::fast_offscreen::source_for(
+            session,
+            u32::from(fit.frame.0),
+            u32::from(fit.frame.1),
+            &fit.settings,
+            crate::win32::TX_PLATFORM,
+        )
+        .map_err(|e| Box::new((e, None)))?;
+        eprintln!(
+            "  écran {} : fenêtre {} × {} px physiques, {}",
+            d.index,
+            size.0,
+            size.1,
+            fit.summary()
+        );
+        let pos = monitor.position();
+        let msize = monitor.size();
+        let x = pos.x + (i64::from(msize.width) - i64::from(size.0)).max(0) as i32 / 2;
+        let y = pos.y + (i64::from(msize.height) - i64::from(size.1)).max(0) as i32 / 2;
+        let attrs = Window::default_attributes()
+            .with_title("VORQALUX - émission FF1 (Échap : arrêt)")
+            .with_resizable(true)
+            .with_inner_size(winit::dpi::PhysicalSize::new(size.0, size.1))
+            .with_min_inner_size(winit::dpi::PhysicalSize::new(FREE_MIN.0, FREE_MIN.1))
+            .with_position(winit::dpi::PhysicalPosition::new(x, y));
+        let window = event_loop
+            .create_window(attrs)
+            .map(Arc::new)
+            .map_err(|e| Box::new((format!("fenêtre d'émission : {e}"), None)))?;
+        window.focus_window();
+        let surface = self
+            .instance
+            .create_surface(window.clone())
+            .map_err(|e| Box::new((format!("surface wgpu : {e}"), None)))?;
+        let (tx, rx) = mpsc::channel();
+        let (etx, erx) = mpsc::channel();
+        let shared = Shared::new();
+        let proxy = self.proxy.clone();
+        let awake = KeepAwake::new();
+        self.outcome.keep_awake_ok = Some(awake.is_active());
+        let job = ResizableJob {
+            first: FirstSegment {
+                target,
+                fit,
+                source,
+            },
+            file,
+            manifest_id,
+            settings,
+            events: erx,
+            live,
+            result,
+        };
+        let thread = crate::fast_resizable::spawn(
+            self.instance.clone(),
+            window.clone(),
+            surface,
+            job,
+            rx,
+            shared.clone(),
+            Box::new(move || {
+                let _ = proxy.send_event(UserEvent::BroadcastEnded);
+            }),
+        )
+        .map_err(|e| Box::new((format!("fil de présentation : {e}"), None)))?;
+        self.active = Some(Active {
+            window,
+            cmd: tx,
+            shared,
+            thread: Some(thread),
+            _awake: awake,
+            driver: None,
+            params: None,
+            pause_key: false,
+            surface_events: Some(etx),
+            surface_gdi: Some(d.gdi_name),
+        });
+        Ok(())
+    }
+
+    /// Fenêtre d'émission redimensionnée, déplacée ou changée d'échelle : taille de la zone
+    /// cliente et, si l'écran qui l'affiche a changé (ou son échelle), son inventaire relu
+    /// (fréquence exacte, HDR), relayés au fil de présentation.
+    fn relay_surface_change(&mut self, event_loop: &ActiveEventLoop, rescan: bool) {
+        let Some(a) = self.active.as_ref() else {
+            return;
+        };
+        if a.surface_events.is_none() {
+            return;
+        }
+        let size = a.window.inner_size();
+        let gdi = a.window.current_monitor().map(|m| displays::native_id(&m));
+        let changed = gdi.is_some() && gdi != a.surface_gdi;
+        let display = if changed || rescan {
+            self.monitors = displays::enumerate(event_loop);
+            gdi.as_ref().and_then(|g| {
+                self.monitors
+                    .iter()
+                    .find(|(d, _)| &d.gdi_name == g)
+                    .map(|(d, _)| d.clone())
+            })
+        } else {
+            None
+        };
+        let Some(a) = self.active.as_mut() else {
+            return;
+        };
+        if changed {
+            a.surface_gdi = gdi;
+        }
+        if let Some(tx) = &a.surface_events {
+            let _ = tx.send(SurfaceEvent {
+                size: (size.width, size.height),
+                display,
+            });
+        }
     }
 
     fn send(&self, c: Command) {
@@ -429,7 +597,12 @@ impl App {
         drop(active); // détruit la fenêtre plein écran et rend la veille
         match &mut self.mode {
             Mode::Gui(_) => {
-                if let (Some(gui), Some(report)) = (self.gui.as_mut(), report) {
+                let fast = self.gui.as_mut().and_then(|g| g.fast_result.take());
+                if let (Some(gui), Some(slot)) = (self.gui.as_mut(), fast) {
+                    // Profil rapide : la session a été consommée par le producteur FF1.
+                    let out = slot.lock().ok().and_then(|mut r| r.take());
+                    gui.on_fast_end(out, report.map(|r| r.stats));
+                } else if let (Some(gui), Some(report)) = (self.gui.as_mut(), report) {
                     if let Some(ready) = gui.ready.as_mut() {
                         ready.session = report.session;
                         if ready.session.is_some() {
@@ -530,11 +703,19 @@ impl App {
                 Action::RefreshDisplays => {
                     self.monitors = displays::enumerate(event_loop);
                 }
+                Action::StartFast => self.start_gui_fast(event_loop),
                 Action::Pause => self.send(Command::Pause),
                 Action::Resume => self.send(Command::Resume),
                 Action::Stop => self.request_stop(),
                 Action::Start => {
                     let Some(gui) = self.gui.as_mut() else { return };
+                    if gui.recv.running() {
+                        gui.message = Some((
+                            true,
+                            "Une réception est en cours : arrêtez-la avant d'émettre.".into(),
+                        ));
+                        continue;
+                    }
                     let (display, lanes, mode, overlay) = (
                         gui.display_idx,
                         gui.lanes(),
@@ -592,6 +773,178 @@ impl App {
         }
     }
 
+    /// Écran Envoyer, profil rapide : mêmes contrôles et même démarrage que `send --profile
+    /// fast` ([`App::start_fast`]) ; la session préparée repart de l'état initial du carrousel
+    /// (`PolicyChoice::P0Carousel`, comme la préparation de la ligne de commande).
+    fn start_gui_fast(&mut self, event_loop: &ActiveEventLoop) {
+        let Some(gui) = self.gui.as_mut() else { return };
+        if gui.recv.running() || self.active.is_some() {
+            gui.message = Some((true, "Une réception ou une émission est en cours.".into()));
+            return;
+        }
+        let settings = match gui.fast_settings() {
+            Ok(s) => s,
+            Err(e) => {
+                gui.message = Some((true, e));
+                return;
+            }
+        };
+        let txlog = gui
+            .advanced
+            .then(|| gui.fast_form.txlog.clone())
+            .flatten()
+            .map(|p| TxLogTarget::new(p, DEFAULT_MAX_MB));
+        let display = gui.display_idx;
+        let mode = gui.surface_mode;
+        if mode == SurfaceMode::Window {
+            if txlog.is_some() || !settings.looped {
+                gui.message = Some((
+                    true,
+                    "Fenêtre : le journal par présentation et l'émission d'un seul tour sont \
+                     réservés au plein écran."
+                        .into(),
+                ));
+                return;
+            }
+            self.start_gui_fast_window(event_loop, settings, display);
+            return;
+        }
+        // Plein écran : trame de la règle sur l'écran entier (réglages demandés s'ils
+        // tiennent, sinon replis dits sur l'écran Envoyer).
+        let settings = match self
+            .monitors
+            .iter()
+            .find(|(d, _)| d.index == display)
+            .map(|(d, _)| crate::gui::fast_plan(d, Ok(settings), (d.width, d.height)))
+        {
+            Some(Ok(p)) => p.fit.settings,
+            Some(Err(e)) => {
+                if let Some(gui) = self.gui.as_mut() {
+                    gui.message = Some((true, e));
+                }
+                return;
+            }
+            None => {
+                if let Some(gui) = self.gui.as_mut() {
+                    gui.message = Some((true, format!("écran {display} introuvable")));
+                }
+                return;
+            }
+        };
+        let Some(gui) = self.gui.as_mut() else { return };
+        let Some(ready) = gui.ready.as_mut() else {
+            return;
+        };
+        if let Some(t) = &txlog {
+            let check = if crate::prepare::same_file(&t.path, &ready.info.path) {
+                Err(format!(
+                    "journal {} : même fichier que le fichier à émettre, refusé",
+                    t.path.display()
+                ))
+            } else {
+                std::fs::File::create(&t.path)
+                    .map(drop)
+                    .map_err(|e| format!("journal {} : {e}", t.path.display()))
+            };
+            if let Err(e) = check {
+                gui.message = Some((true, e));
+                return;
+            }
+        }
+        let Some(mut session) = ready.session.take() else {
+            return;
+        };
+        if let Err(e) = session.set_policy(PolicyChoice::P0Carousel) {
+            ready.session = Some(session);
+            gui.message = Some((true, e.to_string()));
+            return;
+        }
+        ready.resume_state = None;
+        gui.message = None;
+        let result = Arc::new(std::sync::Mutex::new(None));
+        let mut job = FastCli {
+            session: Some(session),
+            settings,
+            display: Some(display),
+            txlog,
+            result: result.clone(),
+        };
+        let r = self.start_fast(event_loop, &mut job);
+        let Some(gui) = self.gui.as_mut() else { return };
+        match r {
+            Ok(()) => gui.fast_result = Some(result),
+            Err(e) => {
+                match (job.session.take(), gui.ready.as_mut()) {
+                    (Some(s), Some(ready)) => ready.session = Some(s),
+                    _ => {
+                        // Session consommée avant l'échec : nouvelle préparation du fichier.
+                        if let Some(r) = gui.ready.take() {
+                            gui.open_file(r.info.path);
+                        }
+                    }
+                }
+                gui.message = Some((true, e));
+            }
+        }
+    }
+
+    /// Écran Envoyer, surface « Fenêtre » : la session préparée sert au premier segment ; les
+    /// suivants repréparent le même fichier (même manifeste exigé).
+    fn start_gui_fast_window(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        settings: FastSettings,
+        display: usize,
+    ) {
+        let Some(gui) = self.gui.as_mut() else { return };
+        let size = gui.window_size();
+        let Some(ready) = gui.ready.as_mut() else {
+            return;
+        };
+        let file = ready.info.path.clone();
+        let Some(mut session) = ready.session.take() else {
+            return;
+        };
+        if let Err(e) = session.set_policy(PolicyChoice::P0Carousel) {
+            ready.session = Some(session);
+            gui.message = Some((true, e.to_string()));
+            return;
+        }
+        ready.resume_state = None;
+        gui.message = None;
+        let live = Arc::new(std::sync::Mutex::new(SurfaceLive::default()));
+        let result = Arc::new(std::sync::Mutex::new(None));
+        let r = self.start_fast_window(
+            event_loop,
+            session,
+            file,
+            settings,
+            display,
+            size,
+            live.clone(),
+            result.clone(),
+        );
+        let Some(gui) = self.gui.as_mut() else { return };
+        match r {
+            Ok(()) => {
+                gui.fast_result = Some(result);
+                gui.fast_live = Some(live);
+            }
+            Err(err) => {
+                let (e, session) = *err;
+                match (session, gui.ready.as_mut()) {
+                    (Some(s), Some(ready)) => ready.session = Some(s),
+                    _ => {
+                        if let Some(r) = gui.ready.take() {
+                            gui.open_file(r.info.path);
+                        }
+                    }
+                }
+                gui.message = Some((true, e));
+            }
+        }
+    }
+
     fn paint_control(&mut self, event_loop: &ActiveEventLoop) {
         let displays = self.display_infos();
         let live = self.active.as_ref().map(|a| a.shared.snapshot());
@@ -606,7 +959,7 @@ impl App {
             broadcasting,
         };
         let delay = control.frame(|ui| gui.ui(ui, &env));
-        let busy = broadcasting || gui.prep.is_some() || gui.picking;
+        let busy = broadcasting || gui.prep.is_some() || gui.picking || gui.recv.busy();
         let delay = if busy {
             delay.min(Duration::from_millis(250))
         } else {
@@ -614,6 +967,13 @@ impl App {
         };
         self.next_paint = (delay < Duration::from_secs(3600)).then(|| Instant::now() + delay);
         self.handle_gui_actions(event_loop);
+    }
+}
+
+/// Thème de la charte graphique sur la fenêtre de contrôle.
+fn apply_brand(control: &Option<ControlWindow>) {
+    if let Some(c) = control {
+        c.ctx().set_visuals(crate::brand::visuals());
     }
 }
 
@@ -631,7 +991,7 @@ impl ApplicationHandler<UserEvent> for App {
             Mode::Gui(initial) => {
                 self.mode = Mode::Gui(None);
                 let attrs = Window::default_attributes()
-                    .with_title("VORQALUX - émetteur")
+                    .with_title("VORQALUX - Envoyer / Recevoir")
                     .with_inner_size(winit::dpi::LogicalSize::new(980.0, 820.0));
                 let window = match event_loop.create_window(attrs) {
                     Ok(w) => Arc::new(w),
@@ -653,8 +1013,10 @@ impl ApplicationHandler<UserEvent> for App {
                 let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(move || {
                     let _ = proxy.send_event(UserEvent::Wake);
                 });
+                apply_brand(&self.control);
                 let mut gui = GuiState::new(wake, self.primary_index());
                 if let Some(p) = initial {
+                    gui.screen = Screen::Send;
                     gui.open_file(p);
                 }
                 self.gui = Some(gui);
@@ -730,6 +1092,12 @@ impl ApplicationHandler<UserEvent> for App {
                     }
                 }
                 WindowEvent::CloseRequested => self.request_stop(),
+                WindowEvent::Resized(_) | WindowEvent::Moved(_) => {
+                    self.relay_surface_change(event_loop, false)
+                }
+                WindowEvent::ScaleFactorChanged { .. } => {
+                    self.relay_surface_change(event_loop, true)
+                }
                 _ => {}
             }
             return;
@@ -821,6 +1189,11 @@ impl ApplicationHandler<UserEvent> for App {
             if let Some(d) = a.driver.take() {
                 self.outcome.selftest = d.join().ok();
             }
+        }
+        // Réception en cours (écran Recevoir), après l'arrêt de toute diffusion : arrêt borné,
+        // caméra fermée par son fil.
+        if let Some(g) = self.gui.as_mut() {
+            g.recv.shutdown(RECV_GRACE);
         }
     }
 }

@@ -126,13 +126,16 @@ n'ont pas été comparés.
 le moteur existant (API 0.x instable, non publiées comme paquets ; la façade de réception porte aussi
 le runtime de réception expérimental du récepteur Android, et la façade d'émission le runtime
 d'émission expérimental de l'émetteur Windows), et une crate interne
-[`vq-frame`](crates/vq-frame) pour les contrats d'image de caméra. Seuls un émetteur Windows et un
-récepteur Android existent comme applications (versions de développement), plus un outil en ligne de
-commande et un premier récepteur expérimental par webcam pour Windows (vérifié par le rejeu d'une
-capture enregistrée, jamais encore sur une émission réelle). L'application Android a aussi un premier
-écran **Envoyer** expérimental (émission par l'écran du téléphone à travers la façade d'émission ;
-vérifiée sur PC seulement, où les images émises sont redécodées jusqu'au fichier source ; **jamais
-encore exécutée sur un appareil**) ; ni ABI C, ni autre liaison, ni SDK Web. Les crates de format et de rendu
+[`vq-frame`](crates/vq-frame) pour les contrats d'image de caméra. Deux applications existent en
+versions de développement, plus un outil en ligne de commande. Ce qui a servi sur du matériel réel :
+l'émetteur Windows en plein écran et le récepteur Android. Les deux applications ont désormais aussi
+des écrans **Envoyer / Recevoir** expérimentaux, **pas encore exécutés sur du matériel réel** : sous
+Windows, un accueil, l'émission dans une fenêtre redimensionnable et la réception par webcam (le
+chemin webcam n'est vérifié que par le rejeu d'une capture enregistrée) ; sous Android, l'émission
+par l'écran du téléphone dans la mise en page de l'application, avec un bouton d'arrêt toujours
+visible (vérifiée sur PC seulement, où les images émises sont redécodées jusqu'au fichier source).
+La trame émise est ajustée à la surface disponible par une règle unique, sans aucun format optique
+nouveau ; ni ABI C, ni autre liaison, ni SDK Web. Les crates de format et de rendu
 côté émission, le front et le décodeur de réception et le récepteur persistant se compilent en
 WebAssembly ; un petit module de contrôle exécuté sous Node reproduit les vecteurs de test figés et
 reconstruit de bout en bout en mémoire un fichier de 30 000 octets, des états FF1 rendus jusqu'au
@@ -331,9 +334,9 @@ de l'analyse l'évite.
 | `crates/vq-replay` | crate d'outil : lecteur unique des jeux de capture enregistrés, partagé par l'outil en ligne de commande et les bancs de recherche |
 | `crates/vorqalux-tx`, `crates/vorqalux-rx` | façades d'émission et de réception : réexports du moteur existant ; `vorqalux-rx` porte aussi le runtime de réception (sessions, fils, consentement, instantanés et traces JSON, magasin persistant), déplacé à l'identique hors de `crates/ffi` ; `vorqalux-tx` porte aussi le runtime d'émission (cadence, producteur d'états FF1, journaux, chemins hors écran), déplacé à l'identique hors de `apps/desktop` ; expérimentales, API 0.x instable, non publiées comme paquets |
 | `apps/cli` | outil de recherche en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) ; il emploie directement des crates internes et n'est pas un exemple des SDK |
-| `apps/desktop` | émetteur Windows, paquet `vorqalux-desktop`, binaire `vorqalux-tx` (wgpu, plein écran) : fenêtres, affichage et ligne de commande, au-dessus du runtime d'émission de `crates/vorqalux-tx` |
+| `apps/desktop` | application Windows, paquet `vorqalux-desktop`, binaire `vorqalux-tx` (wgpu, egui) : émetteur plein écran et ligne de commande au-dessus du runtime d'émission de `crates/vorqalux-tx` ; accueil expérimental Envoyer / Recevoir / Mode avancé, émission dans une fenêtre redimensionnable (la trame est réajustée à la fenêtre, le même fichier se poursuit) et réception par webcam par la bibliothèque de `apps/webcam-rx` ; les nouveaux écrans n'ont pas encore été exécutés à l'écran ni avec une caméra réelle |
 | `apps/android` | application Android (Kotlin, Compose, Camera2) : récepteur, avec un mode multicapteur expérimental de débogage, et premier écran Envoyer expérimental (accueil Envoyer / Recevoir / Mode avancé ; émission pas encore exécutée sur un appareil) |
-| `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; pas encore essayé sur une émission réelle |
+| `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; pas encore essayé sur une émission réelle ; aussi une bibliothèque employée par l'écran Recevoir de l'application Windows |
 | `lab/` | Optical Lab : workspace séparé de caractérisation du canal écran → caméra |
 | `tools/` | scripts et oracle Python indépendant (`tools/sim`) |
 | `docs/` | architecture, décisions (`docs/adr`), rapports et leurs pièces (`docs/reports`), SBOM |

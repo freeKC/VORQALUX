@@ -39,18 +39,23 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod app;
+mod brand;
 mod broadcast;
 mod control;
 mod displays;
 mod fast_args;
+mod fast_form;
 mod fast_gpu;
+mod fast_resizable;
 mod fast_window;
 mod gpu;
 mod gui;
 mod layout;
 mod overlay;
+mod recv;
 mod selftest;
 mod win32;
+mod window_surface;
 
 use std::io::Write;
 use std::path::PathBuf;

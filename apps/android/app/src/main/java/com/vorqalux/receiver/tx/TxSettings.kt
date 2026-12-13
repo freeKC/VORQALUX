@@ -14,13 +14,18 @@ import kotlinx.serialization.json.put
  * natif a les mêmes défauts ; l'application envoie toujours tous les champs.
  *
  * @param program programme de types (vide : session à un type, [code] et [cell]).
- * @param module module en pixels physiques ; null : automatique (20, réduit si la trame est petite).
+ * @param module module DEMANDÉ en pixels physiques ; null : 20. La règle partagée de la façade le
+ *   garde s'il tient dans la zone d'émission, sinon le réduit (et au besoin retire des types) :
+ *   la trame prévue est montrée avant le démarrage.
  * @param stateMs durée d'un état (ms).
  * @param looped carrousel continu jusqu'à l'arrêt (sinon un seul tour, refusé avec un programme mêlé).
  * @param marginPx marge supplémentaire autour de la trame (pixels physiques), en plus de celles
  *   qu'imposent l'encoche et les coins arrondis.
  * @param allowScaled émettre même si la surface n'est pas à la résolution native de l'écran
  *   (pixels NON exacts : déconseillé, essais seulement).
+ * @param fullScreen plein écran SANS habillage (mode avancé : barres du système masquées, pas de
+ *   barre d'application, arrêt par appui) ; défaut : sous l'habillage (barre avec « Arrêter »).
+ * @param portrait émission en portrait (trame plus haute que large) ; défaut : paysage.
  */
 data class TxSettings(
     val program: String = REFERENCE_PROGRAM,
@@ -34,8 +39,10 @@ data class TxSettings(
     val initialCounter: Long? = null,
     val marginPx: Int = 8,
     val allowScaled: Boolean = false,
+    val fullScreen: Boolean = false,
+    val portrait: Boolean = false,
 ) {
-    /** JSON des réglages natifs (les champs propres à l'application, marge et mise à l'échelle, n'y sont pas). */
+    /** JSON des réglages natifs (les champs propres à l'application, marge, mise à l'échelle, surface et orientation, n'y sont pas). */
     fun toNativeJson(): JsonObject = buildJsonObject {
         val p = program.trim()
         if (p.isEmpty()) {
@@ -71,8 +78,11 @@ data class TxSettings(
     /** Résumé d'une ligne (écran d'envoi). */
     fun summary(): String {
         val prog = program.ifBlank { "un type c$cell, code $code" }
-        val m = module?.let { "M = $it" } ?: "M auto"
-        return "$prog · ${TxCadence.formatMs(stateMs)} par état · $m" + if (looped) " · en boucle" else " · un tour"
+        val m = module?.let { "M demandé = $it" } ?: "M demandé = 20"
+        val surface = if (fullScreen) "plein écran sans habillage" else "sous l'habillage"
+        val orientation = if (portrait) "portrait" else "paysage"
+        return "$prog · ${TxCadence.formatMs(stateMs)} par état · $m" + (if (looped) " · en boucle" else " · un tour") +
+            " · $surface · $orientation"
     }
 
     companion object {

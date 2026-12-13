@@ -1,0 +1,229 @@
+{
+  "zone_width": 2340,
+  "zone_height": 900,
+  "frame_width": 2340,
+  "frame_height": 900,
+  "origin_x": 0,
+  "origin_y": 0,
+  "module": 9,
+  "hold": 6,
+  "refresh_hz": 120.0,
+  "mode_hz": 120.0,
+  "state_ms_requested": 50.0,
+  "state_ms_effective": 50.0,
+  "nominal_states_per_s": 20.0,
+  "display": "zone",
+  "program_lines": [
+    "programme c2:3x4,c2:2x3,c4:3x4,c8:0x5 : 4 types, période 16 états (bandeau : session mêlée)",
+    "  type 0 c2:3 : 4 états sur 16, B = 20 blocs, m = 6, S = 119 symboles par état, NET D5 135,0 Kio/s à 5,000 états/s du type",
+    "  type 1 c2:2 : 3 états sur 16, B = 21 blocs, m = 5, S = 104 symboles par état, NET D5 88,5 Kio/s à 3,750 états/s du type",
+    "  type 2 c4:3 : 4 états sur 16, B = 5 blocs, m = 6, S = 29 symboles par état, NET D5 32,9 Kio/s à 5,000 états/s du type",
+    "  type 3 c8:0 : 5 états sur 16, B = 1 blocs, m = 3, S = 2 symboles par état, NET D5 2,8 Kio/s à 6,250 états/s du type",
+    "  table T (compteur mod 16) : 1 2 3 0 2 1 3 0 2 3 1 0 2 3 3 0"
+  ],
+  "warnings": [
+    "module réduit de 20 à 9 px pour tenir dans 2340 × 900 (seul M = 20 a été filmé ; les modules plus petits ne sont relus qu'en simulation)",
+    "tenue 6 EXPÉRIMENTALE (20 états/s à 120 Hz) : 160 états rejoués seulement, à rejouer sur ≥ 500 états avant adoption"
+  ],
+  "txlog": null,
+  "emission": {
+    "file_name": "s.bin",
+    "file_size": 100000,
+    "file_sha256": "c506b2c69827f265315197b8637046466acc29e2deefa9a5c60c4163a30fa98c",
+    "manifest_id": "61efa7fff0754010241dc373f971b142531703bb413ed921cdcf3e0c098bafc9",
+    "tag": "61efa7fff0754010",
+    "chunk_count": 1,
+    "k": 1024,
+    "format": {
+      "width": 2340,
+      "height": 900,
+      "module": 9,
+      "cell_px": 2,
+      "code": 3,
+      "experimental_code": false
+    },
+    "capacity": {
+      "data_cells": 382725,
+      "n": 18576,
+      "k_bits": 12384,
+      "symbols_per_block": 6,
+      "blocks": 20,
+      "padding_bits": 11205,
+      "data_symbols": 119
+    },
+    "epsilon": 0.1,
+    "rho": 0.0,
+    "window": 128,
+    "windows": 1,
+    "quota_symbols_per_chunk_pass": 1129,
+    "blocks_per_chunk_pass": 189,
+    "single_pass": false,
+    "initial_counter": 3355380645,
+    "render_threads": 1,
+    "program": {
+      "text": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+      "p": 16,
+      "flags": 2,
+      "types": [
+        {
+          "cell": 2,
+          "code": 3,
+          "count": 4,
+          "m": 6,
+          "blocks": 20,
+          "data_symbols": 119
+        },
+        {
+          "cell": 2,
+          "code": 2,
+          "count": 3,
+          "m": 5,
+          "blocks": 21,
+          "data_symbols": 104
+        },
+        {
+          "cell": 4,
+          "code": 3,
+          "count": 4,
+          "m": 6,
+          "blocks": 5,
+          "data_symbols": 29
+        },
+        {
+          "cell": 8,
+          "code": 0,
+          "count": 5,
+          "m": 3,
+          "blocks": 1,
+          "data_symbols": 2
+        }
+      ],
+      "slots": [
+        1,
+        2,
+        3,
+        0,
+        2,
+        1,
+        3,
+        0,
+        2,
+        3,
+        1,
+        0,
+        2,
+        3,
+        3,
+        0
+      ],
+      "most_robust": 3
+    },
+    "criterion_e": {
+      "nature": "CALCUL (modèle de comptage du carrousel, 0 % de pertes)",
+      "limit": 1.15,
+      "windows": 1,
+      "arrivals_tours": [
+        0.0,
+        0.37,
+        1.71
+      ],
+      "states_simulated": 1673,
+      "receivers": [
+        {
+          "types": "c2:3",
+          "ratio": 1.0438596491228072,
+          "complete": true
+        },
+        {
+          "types": "c2:2",
+          "ratio": 1.0073099415204678,
+          "complete": true
+        },
+        {
+          "types": "c4:3",
+          "ratio": 1.0175438596491229,
+          "complete": true
+        },
+        {
+          "types": "c8:0",
+          "ratio": 0.9996345029239767,
+          "complete": true
+        },
+        {
+          "types": "tous",
+          "ratio": 1.1135477582846005,
+          "complete": true
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "fit": {
+    "zone_width": 2340,
+    "zone_height": 900,
+    "frame_width": 2340,
+    "frame_height": 900,
+    "origin_x": 0,
+    "origin_y": 0,
+    "module": 9,
+    "module_requested": 20,
+    "level": "requested",
+    "as_requested": false,
+    "program": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+    "requested_program": "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+    "single_type": false,
+    "period": 16,
+    "types": [
+      {
+        "kind": "c2:3",
+        "count": 4,
+        "blocks": 20,
+        "symbols_per_block": 6,
+        "data_symbols": 119,
+        "states_per_s": 5.0,
+        "raw_kio_s": 148.75,
+        "net_kio_s": 134.95681818181816
+      },
+      {
+        "kind": "c2:2",
+        "count": 3,
+        "blocks": 21,
+        "symbols_per_block": 5,
+        "data_symbols": 104,
+        "states_per_s": 3.75,
+        "raw_kio_s": 97.5,
+        "net_kio_s": 88.4590909090909
+      },
+      {
+        "kind": "c4:3",
+        "count": 4,
+        "blocks": 5,
+        "symbols_per_block": 6,
+        "data_symbols": 29,
+        "states_per_s": 5.0,
+        "raw_kio_s": 36.25,
+        "net_kio_s": 32.888636363636365
+      },
+      {
+        "kind": "c8:0",
+        "count": 5,
+        "blocks": 1,
+        "symbols_per_block": 3,
+        "data_symbols": 2,
+        "states_per_s": 6.25,
+        "raw_kio_s": 3.125,
+        "net_kio_s": 2.8352272727272725
+      }
+    ],
+    "refresh_hz": 120.0,
+    "hold": 6,
+    "state_ms_effective": 50.0,
+    "states_per_s": 20.0,
+    "raw_kio_s": 285.625,
+    "net_kio_s": 259.13977272727266,
+    "fallbacks": [
+      "module réduit de 20 à 9 px pour tenir dans 2340 × 900 (seul M = 20 a été filmé ; les modules plus petits ne sont relus qu'en simulation)"
+    ],
+    "summary": "trame 2340 × 900 (M = 9), programme c2:3x4,c2:2x3,c4:3x4,c8:0x5, 20,00 états/s, débit brut 285,6 Kio/s (NET D5 259,1 Kio/s)"
+  }
+}

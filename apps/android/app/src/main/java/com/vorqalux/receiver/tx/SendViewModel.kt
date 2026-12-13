@@ -25,12 +25,17 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Zone d'émission mesurée par l'activité (pixels physiques, cadence mesurée, mode relu). */
+/**
+ * Zone d'émission mesurée par l'activité au démarrage (rectangle dans la surface, pixels
+ * physiques), cadence mesurée, mode relu. La trame y est placée d'après la réponse native.
+ */
 data class ScreenInfo(
-    val frame: TxFrame.Rect,
+    val zone: TxFrame.Rect,
     val refreshHz: Double,
     val modeHz: Double?,
     val label: String,
+    /** Disposition de l'écran d'émission (surface, barres, encoche, barre d'application, zone), pour le bilan. */
+    val layout: JsonObject? = null,
 )
 
 /** État de l'écran « Envoyer ». */
@@ -49,6 +54,12 @@ data class SendUi(
     val report: JsonObject? = null,
     val androidStats: TxPresenter.Stats? = null,
     val calibration: TxCadence.Measure? = null,
+    /** Prévisualisation native (`nativePreview` : `ok`, `error`, `fit`) pour la zone prévue. */
+    val preview: JsonObject? = null,
+    /** Remarques sur la zone prévue (estimation avant bascule, pixels non exacts…). */
+    val previewNotes: List<String> = emptyList(),
+    /** Disposition de l'écran d'émission figée au démarrage (bilan). */
+    val layout: JsonObject? = null,
     val message: String? = null,
     val journal: File? = null,
     val bilan: File? = null,
@@ -89,6 +100,41 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Relit les réglages (retour du mode avancé). */
     fun reloadSettings() = _ui.update { it.copy(settings = store.load()) }
+
+    private var previewJob: Job? = null
+
+    /**
+     * Trame prévue pour la zone [zone] (JSON de [TxZone.zoneJson]) avec les réglages courants :
+     * calcul natif court (`nativePreview`, règle partagée), hors du fil principal ; [notes] :
+     * remarques de l'activité affichées avec.
+     */
+    fun updatePreview(zone: JsonObject?, notes: List<String>, emptyReason: String = "zone d'émission vide") {
+        if (_ui.value.libError != null) return
+        if (zone == null) {
+            // Rien ne reste après l'habillage et les marges : refus sans appel natif.
+            previewJob?.cancel()
+            val refusal = buildJsonObject {
+                put("ok", false)
+                put("error", emptyReason)
+            }
+            _ui.update { it.copy(preview = refusal, previewNotes = notes) }
+            return
+        }
+        val settings = _ui.value.settings.toNativeJson().toString()
+        previewJob?.cancel()
+        previewJob = viewModelScope.launch {
+            val r = withContext(Dispatchers.Default) {
+                runCatching { TxNative.nativePreview(settings, zone.toString()) }
+            }
+            val o = r.getOrNull()?.let { TxReport.parse(it) }
+            _ui.update {
+                it.copy(
+                    preview = o,
+                    previewNotes = if (o == null) notes + "prévisualisation impossible : ${r.exceptionOrNull()?.message}" else notes,
+                )
+            }
+        }
+    }
 
     private fun fail(msg: String) = _ui.update { it.copy(phase = SendPhase.FAILED, message = msg) }
 
@@ -205,34 +251,45 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
     fun startEmission(
         screen: ScreenInfo,
         measure: TxCadence.Measure,
-        onStarted: (TxFrame.Rect, Double) -> Unit,
+        onStarted: (frame: TxFrame.Rect, hz: Double, started: JsonObject) -> Unit,
         onFailed: (String) -> Unit,
     ) {
         if (phase != SendPhase.CALIBRATING) return
         val h = handle
         val settings = _ui.value.settings
-        _ui.update { it.copy(phase = SendPhase.STARTING, calibration = measure) }
+        _ui.update { it.copy(phase = SendPhase.STARTING, calibration = measure, layout = screen.layout) }
         viewModelScope.launch {
             try {
                 val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())
                 val journal = File(journalDir, "txlog-$stamp.jsonl")
-                val screenJson = buildJsonObject {
-                    put("width", screen.frame.width)
-                    put("height", screen.frame.height)
-                    put("refresh_hz", screen.refreshHz)
-                    screen.modeHz?.let { put("mode_hz", it) }
-                    put("label", screen.label)
-                }.toString()
+                val screenJson = TxZone.zoneJson(screen.zone, screen.refreshHz, screen.modeHz, screen.label).toString()
                 val started = withContext(Dispatchers.IO) {
                     journalDir.mkdirs()
                     TxNative.nativeStart(h, settings.toNativeJson().toString(), screenJson, journal.path)
                 }
                 if (phase != SendPhase.STARTING) return@launch // arrêté pendant le démarrage
-                _ui.update { it.copy(phase = SendPhase.EMITTING, started = TxReport.parse(started), journal = journal) }
-                onStarted(screen.frame, screen.refreshHz)
+                val o = TxReport.parse(started)
+                // Trame de la règle, au pixel près, à son origine dans la zone.
+                val frame = o?.let { TxZone.placeFrame(screen.zone, it) }
+                if (o == null || frame == null) {
+                    onFailed("démarrage : réponse native sans trame placée dans la zone")
+                    return@launch
+                }
+                _ui.update { it.copy(phase = SendPhase.EMITTING, started = o, journal = journal) }
+                onStarted(frame, screen.refreshHz, o)
             } catch (e: Exception) {
-                // Arrêt complet par l'activité (présentation, vue sombre, natif, bilan).
-                if (phase == SendPhase.STARTING) onFailed("démarrage : ${e.message}")
+                if (phase != SendPhase.STARTING) return@launch
+                if (TxFlow.startRefusalKeepsSession(e.message)) {
+                    // Réglages ou zone refusés par le contrôle préalable du cœur : la session
+                    // préparée est intacte (aucun arrêt natif) ; retour à « Fichier prêt », motif
+                    // affiché. L'activité quitte l'écran d'émission en suivant la phase.
+                    _ui.update {
+                        it.copy(phase = SendPhase.READY, layout = null, message = "Démarrage refusé : ${e.message?.removePrefix("[INVALID_ARGUMENT] ")}")
+                    }
+                } else {
+                    // Arrêt complet par l'activité (présentation, vue sombre, natif, bilan).
+                    onFailed("démarrage : ${e.message}")
+                }
             }
         }
     }
@@ -282,6 +339,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
                                 put("ecart_p95_pct", m.p95DeviationPct)
                             })
                         }
+                        _ui.value.layout?.let { put("disposition_ecran", it) }
                         put("arret", cause.label)
                         detail?.let { put("detail", it) }
                     }
@@ -304,7 +362,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
     /** Nouvelle émission du même fichier (nouvelle préparation). */
     fun sendAgain() {
         val f = _ui.value.fileName?.let { File(sourceDir, it) }?.takeIf { it.isFile } ?: return reset()
-        _ui.update { it.copy(report = null, started = null, androidStats = null, message = null, journal = null, bilan = null) }
+        _ui.update { it.copy(report = null, started = null, androidStats = null, message = null, journal = null, bilan = null, layout = null) }
         job = viewModelScope.launch { prepare(f) }
     }
 

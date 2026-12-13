@@ -7,7 +7,7 @@ import java.nio.ByteBuffer
  * `crates/ffi-tx`, au-dessus de la façade `vorqalux-tx`). Bibliothèque DISTINCTE du récepteur
  * (`libvq_ffi.so`, [com.vorqalux.receiver.core.NativeCore]) : aucune n'est nécessaire à l'autre.
  *
- * Contrat figé par les symboles `Java_com_vorqalux_receiver_tx_TxNative_<méthode>` (13) : le
+ * Contrat figé par les symboles `Java_com_vorqalux_receiver_tx_TxNative_<méthode>` (14) : le
  * paquet, la classe, les noms, l'ordre et les types des paramètres ne changent pas sans changer
  * la bibliothèque. Version de l'interface : [TX_ABI_VERSION] (champ `tx_abi` de [nativeVersion]).
  *
@@ -21,10 +21,14 @@ import java.nio.ByteBuffer
  * - [nativePrepareFile], [nativeStart], [nativeFinish] et [nativeDestroy] peuvent durer (lecture
  *   du fichier, géométries, attente de la fin du pré-calcul) : jamais sur le fil principal ;
  *   [nativeStop], [nativeCancel] et [nativeProgressJson] sont immédiats et sans verrou ;
+ *   [nativePreview] est un calcul court, sans poignée ;
+ * - la ZONE donnée à [nativePreview] et [nativeStart] est la place disponible pour la trame
+ *   (pixels physiques) ; la trame émise, son origine dans la zone, le module et au besoin le
+ *   programme sont décidés par la règle partagée de la façade (objet `fit` des réponses) ;
  * - aucun réseau ; l'émetteur est aveugle (aucune information de réception).
  */
 object TxNative {
-    const val TX_ABI_VERSION: Int = 1
+    const val TX_ABI_VERSION: Int = 2
 
     /** Formats du tampon de [nativeStage]. */
     const val PIXEL_LUMA8: Int = 1
@@ -74,9 +78,19 @@ object TxNative {
     @JvmStatic external fun nativeCancel(handle: Long)
 
     /**
-     * Démarre l'émission : réglages ([TxSettings.toNativeJson]), écran (`width`, `height` de la
-     * trame en pixels physiques, `refresh_hz` mesurée, `mode_hz`, `label`), chemin du journal
-     * (null : sans journal). Rend le JSON du démarrage (tenue, trame, avertissements…). Appel long.
+     * Prévisualisation sans poignée, sans préparation ni émission : réglages
+     * ([TxSettings.toNativeJson]) et zone ([TxZone.zoneJson]) ; rend `{"ok", "error", "fit"}` :
+     * la trame que [nativeStart] émettrait dans cette zone, ou le refus motivé (`ok` faux, jamais
+     * d'exception pour un refus). Calcul court.
+     */
+    @JvmStatic external fun nativePreview(settingsJson: String?, screenJson: String): String
+
+    /**
+     * Démarre l'émission : réglages ([TxSettings.toNativeJson]), ZONE ([TxZone.zoneJson] :
+     * `width`, `height` de la zone en pixels physiques, `refresh_hz` mesurée, `mode_hz`, `label`),
+     * chemin du journal (null : sans journal). Rend le JSON du démarrage (zone, trame effective
+     * `frame_width` × `frame_height` à l'origine `origin_x`, `origin_y` de la zone, tenue, objet
+     * `fit` de la règle, avertissements…). Appel long.
      */
     @JvmStatic external fun nativeStart(handle: Long, settingsJson: String?, screenJson: String, txlogPath: String?): String
 

@@ -4,7 +4,7 @@
 # vorqalux-tx ([[bin]] ci-dessous) jusqu'au jalon I2.
 name = "vorqalux-desktop"
 license = "Apache-2.0"
-description = "Émetteur Windows VORQALUX : préparation, diffusion plein écran P0 (wgpu), CLI et auto-test de rendu, au-dessus du runtime d'émission de la façade vorqalux-tx"
+description = "Application Windows VORQALUX Envoyer / Recevoir : préparation, diffusion plein écran P0 et FF1 (wgpu), CLI et auto-test de rendu, au-dessus du runtime d'émission de la façade vorqalux-tx ; réception par webcam par la bibliothèque vq-webcam-rx"
 version = "0.2.1"
 edition.workspace = true
 # egui 0.38 exige Rust 1.95 (le reste du workspace vise 1.85).
@@ -42,6 +42,11 @@ vorqalux-tx = { path = "../../crates/vorqalux-tx" }
 # reste aveugle : rien ne vient d'un récepteur. DEP-1 porte sur le graphe de la façade
 # vorqalux-tx, pas sur celui de l'application.
 vorqalux-rx = { path = "../../crates/vorqalux-rx" }
+# Bibliothèque du récepteur par webcam (apps/webcam-rx) pour l'écran Recevoir : capture Media
+# Foundation, source simulée (rejeu d'un jeu), réception par la session rapide de la façade
+# vorqalux-rx, exactement le chemin du binaire vq-webcam-rx. Application (couche 5), aucune
+# crate de moteur ; rien n'en revient à l'émission.
+vq-webcam-rx = { path = "../webcam-rx" }
 egui = { version = "=0.38.0", default-features = false, features = ["default_fonts"] }
 egui-winit = { version = "=0.38.0", default-features = false }
 egui-wgpu = { version = "=0.38.0", default-features = false }

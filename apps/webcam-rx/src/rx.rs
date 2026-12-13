@@ -131,72 +131,173 @@ struct Prev {
     states: u64,
 }
 
-/// Ligne de progression (une par seconde).
-fn progress_line(
+/// Blocs d'un type de la session (montrés et décodés).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TypeBlocks {
+    /// Type (`c8:0`…).
+    pub kind: String,
+    /// Blocs décodés.
+    pub decoded: u64,
+    /// Blocs montrés.
+    pub shown: u64,
+}
+
+/// Relevé d'une seconde de réception, tiré des compteurs réels de la capture et de l'instantané
+/// de la session : la ligne de progression de la console ([`ProgressSample::line`]) et les
+/// indicateurs de l'écran Recevoir de l'application de bureau en sont deux présentations.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProgressSample {
+    /// Secondes depuis le début de la capture (horloge de l'hôte).
+    pub t_s: f64,
+    /// Images reçues de la source (cumul).
+    pub images: u64,
+    /// Images reçues pendant la dernière seconde.
+    pub images_last_s: u64,
+    /// Images perdues passées à la session (cumul).
+    pub lost: u64,
+    /// Images que la session n'a pas prises (cumul).
+    pub refused: u64,
+    /// Images traitées par la session pendant la dernière seconde.
+    pub processed_last_s: u64,
+    /// Dont trame vue (marqueurs verrouillés).
+    pub locked_last_s: u64,
+    /// Dont bandeau lu.
+    pub banner_last_s: u64,
+    /// États décodés (cumul).
+    pub states: u64,
+    /// États décodés pendant la dernière seconde.
+    pub states_last_s: u64,
+    /// Blocs par type (source 0) ; vide si la session ne les détaille pas encore.
+    pub types: Vec<TypeBlocks>,
+    /// Blocs décodés (tous types).
+    pub blocks_decoded: u64,
+    /// Blocs montrés (tous types).
+    pub blocks_shown: u64,
+    /// Octets prouvés (vérifiés), si un manifeste est accepté.
+    pub verified_bytes: Option<u64>,
+    /// Taille du fichier, si un manifeste est accepté.
+    pub file_size: Option<u64>,
+    /// Fraction prouvée.
+    pub fraction: Option<f64>,
+    /// Débit utile moyen (octets prouvés par seconde), s'il est positif.
+    pub rate_bytes_per_s: Option<f64>,
+    /// Luminance moyenne de la dernière image mesurée (0 à 255).
+    pub y_mean: f64,
+    /// Fichier publié par la session.
+    pub complete: bool,
+}
+
+impl ProgressSample {
+    /// Part (0 à 1) des images traitées dans la dernière seconde comptées dans `x`.
+    pub fn share(&self, x: u64) -> Option<f64> {
+        (self.processed_last_s > 0).then(|| x as f64 / self.processed_last_s as f64)
+    }
+
+    /// Temps restant estimé au débit utile moyen (s).
+    pub fn remaining_s(&self) -> Option<f64> {
+        match (self.verified_bytes, self.file_size, self.rate_bytes_per_s) {
+            (Some(v), Some(n), Some(r)) if v < n => Some(n.saturating_sub(v) as f64 / r),
+            _ => None,
+        }
+    }
+
+    /// Ligne de progression de la console (une par seconde).
+    pub fn line(&self) -> String {
+        let pct = |x: u64| {
+            if self.processed_last_s == 0 {
+                "-".to_string()
+            } else {
+                format!("{:.0} %", 100.0 * x as f64 / self.processed_last_s as f64)
+            }
+        };
+        let t = self.t_s;
+        let rec = self.images;
+        let mut line = format!(
+            "[{t:>5.0} s] images {rec} ({} i/s) perdues {} refusées {} | trame vue {} bandeau lu {} \
+             | états {} (+{}/s)",
+            self.images_last_s,
+            self.lost,
+            self.refused,
+            pct(self.locked_last_s),
+            pct(self.banner_last_s),
+            self.states,
+            self.states_last_s,
+        );
+        let types: Vec<String> = self
+            .types
+            .iter()
+            .map(|t| format!("{} {}/{}", t.kind, t.decoded, t.shown))
+            .collect();
+        if types.is_empty() {
+            line.push_str(&format!(
+                " | blocs {}/{}",
+                self.blocks_decoded, self.blocks_shown
+            ));
+        } else {
+            line.push_str(&format!(" | blocs {}", types.join(" ")));
+        }
+        match (self.verified_bytes, self.file_size, self.fraction) {
+            (Some(v), Some(n), Some(f)) => {
+                line.push_str(&format!(" | prouvés {v} / {n} o ({:.1} %)", 100.0 * f));
+                if let Some(r) = self.rate_bytes_per_s {
+                    line.push_str(&format!(" | débit {} Kio/s", kio(r)));
+                    if let Some(rest) = self.remaining_s() {
+                        line.push_str(&format!(" | reste ≈ {}", fmt_s(rest)));
+                    }
+                }
+            }
+            _ => line.push_str(" | aucun manifeste"),
+        }
+        line.push_str(&format!(" | Y moy {:.0}", self.y_mean));
+        line
+    }
+}
+
+/// Relevé d'une seconde (met à jour les totaux précédents).
+fn sample(
     t: f64,
     s: &vorqalux_rx::runtime::fast::FastSnapshot,
     live: &Live,
     prev: &mut Prev,
-) -> String {
+) -> ProgressSample {
     let rec = live.received.load(Ordering::Relaxed);
     let f = &s.frames;
     let d = |a: u64, b: u64| a.saturating_sub(b);
-    let dp = d(f.processed, prev.processed);
-    let pct = |x: u64| {
-        if dp == 0 {
-            "-".to_string()
-        } else {
-            format!("{:.0} %", 100.0 * x as f64 / dp as f64)
-        }
-    };
-    let mut line = format!(
-        "[{t:>5.0} s] images {rec} ({} i/s) perdues {} refusées {} | trame vue {} bandeau lu {} \
-         | états {} (+{}/s)",
-        d(rec, prev.received),
-        live.lost.load(Ordering::Relaxed),
-        live.refused.load(Ordering::Relaxed),
-        pct(d(f.locked, prev.locked)),
-        pct(d(f.with_banner, prev.banner)),
-        s.states.decoded,
-        d(s.states.decoded, prev.states),
-    );
-    let types: Vec<String> = s
+    let types = s
         .sources
         .first()
         .map(|src| {
             src.types
                 .iter()
-                .map(|t| format!("{} {}/{}", t.kind, t.blocks_decoded, t.blocks_shown))
+                .map(|t| TypeBlocks {
+                    kind: t.kind.to_string(),
+                    decoded: t.blocks_decoded,
+                    shown: t.blocks_shown,
+                })
                 .collect()
         })
         .unwrap_or_default();
-    if types.is_empty() {
-        line.push_str(&format!(" | blocs {}/{}", s.blocks.decoded, s.blocks.shown));
-    } else {
-        line.push_str(&format!(" | blocs {}", types.join(" ")));
-    }
-    match &s.progress {
-        Some(p) => {
-            line.push_str(&format!(
-                " | prouvés {} / {} o ({:.1} %)",
-                p.verified_bytes,
-                p.file_size,
-                100.0 * p.fraction
-            ));
-            if let Some(r) = s.throughput.verified_bytes_per_s_avg.filter(|r| *r > 0.0) {
-                line.push_str(&format!(" | débit {} Kio/s", kio(r)));
-                let rest = p.file_size.saturating_sub(p.verified_bytes) as f64 / r;
-                if p.verified_bytes < p.file_size {
-                    line.push_str(&format!(" | reste ≈ {}", fmt_s(rest)));
-                }
-            }
-        }
-        None => line.push_str(" | aucun manifeste"),
-    }
-    line.push_str(&format!(
-        " | Y moy {:.0}",
-        live.mean_x100.load(Ordering::Relaxed) as f64 / 100.0
-    ));
+    let out = ProgressSample {
+        t_s: t,
+        images: rec,
+        images_last_s: d(rec, prev.received),
+        lost: live.lost.load(Ordering::Relaxed),
+        refused: live.refused.load(Ordering::Relaxed),
+        processed_last_s: d(f.processed, prev.processed),
+        locked_last_s: d(f.locked, prev.locked),
+        banner_last_s: d(f.with_banner, prev.banner),
+        states: s.states.decoded,
+        states_last_s: d(s.states.decoded, prev.states),
+        types,
+        blocks_decoded: s.blocks.decoded,
+        blocks_shown: s.blocks.shown,
+        verified_bytes: s.progress.as_ref().map(|p| p.verified_bytes),
+        file_size: s.progress.as_ref().map(|p| p.file_size),
+        fraction: s.progress.as_ref().map(|p| p.fraction),
+        rate_bytes_per_s: s.throughput.verified_bytes_per_s_avg.filter(|r| *r > 0.0),
+        y_mean: live.mean_x100.load(Ordering::Relaxed) as f64 / 100.0,
+        complete: s.final_file.is_some(),
+    };
     *prev = Prev {
         received: rec,
         processed: f.processed,
@@ -204,7 +305,79 @@ fn progress_line(
         banner: f.with_banner,
         states: s.states.decoded,
     };
-    line
+    out
+}
+
+/// Destinataire des messages de la réception : la console pour le binaire ([`Console`]),
+/// l'écran Recevoir pour l'application de bureau. Appelé depuis le fil de capture et le fil de
+/// relevé (d'où `Sync`).
+pub trait Report: Sync {
+    /// Ligne d'information (sortie standard de la console).
+    fn out(&self, line: &str);
+    /// Ligne d'erreur ou d'essai (sortie d'erreur de la console).
+    fn err(&self, line: &str);
+    /// Source ouverte et configuration de la session, avant la première image.
+    fn started(&self, _desc: &crate::source::SourceDesc, _config: &str) {}
+    /// Relevé de chaque seconde (même sans ligne de progression, `--quiet`).
+    fn progress(&self, _sample: &ProgressSample) {}
+}
+
+/// Console du binaire : sorties standard et d'erreur.
+pub struct Console;
+
+impl Report for Console {
+    fn out(&self, line: &str) {
+        println!("{line}");
+    }
+    fn err(&self, line: &str) {
+        eprintln!("{line}");
+    }
+}
+
+/// Fichier reconstruit et livré dans le dossier de sortie.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Delivered {
+    /// Copie écrite dans le dossier de sortie (jamais un fichier existant écrasé).
+    pub path: PathBuf,
+    /// Taille (octets).
+    pub size: u64,
+    /// SHA-256 relu sur la copie.
+    pub sha256: String,
+    /// SHA-256 annoncé par le manifeste.
+    pub manifest_sha256: String,
+    /// Copie conforme au manifeste.
+    pub manifest_ok: bool,
+    /// Copie conforme au SHA-256 attendu, s'il est donné.
+    pub expected_ok: Option<bool>,
+}
+
+/// Issue d'une réception.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RunOutcome {
+    /// Code de sortie ([`exit`]).
+    pub code: u8,
+    /// Verdict lisible (première ligne du résumé).
+    pub verdict: String,
+    /// Cause de l'arrêt de la capture.
+    pub stop_reason: String,
+    /// Fichier livré.
+    pub file: Option<Delivered>,
+    /// Bilan JSON écrit.
+    pub bilan: PathBuf,
+    /// Erreur de capture.
+    pub capture_error: Option<String>,
+    /// Temps jusqu'au fichier (horloge de la session, s).
+    pub time_to_file_s: Option<f64>,
+    /// Seuil de pureté effectif de la session.
+    pub ruler_purity: f32,
+    /// Images reçues de la source.
+    pub images: u64,
+    /// Images perdues passées à la session.
+    pub lost: u64,
+    /// Cadence mesurée sur les horodatages retenus (i/s).
+    pub fps_measured: Option<f64>,
+    /// Statut final de la session (`PASS`, `INCOMPLETE`…).
+    pub status: String,
 }
 
 /// Copie le fichier publié dans `out` (sans écraser) ; rend le chemin et son SHA-256 relu.
@@ -221,13 +394,26 @@ fn deliver(src: &Path, out: &Path, name: &str) -> Result<(PathBuf, String), Stri
     Ok((dst, sha))
 }
 
-/// Réception complète ; rend le code de sortie.
-pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Result<u8, String> {
+/// Réception complète sur la console ; rend le code de sortie.
+pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &AtomicBool) -> Result<u8, String> {
+    run_with(a, src, stop, &Console, std::env::args().skip(1).collect()).map(|o| o.code)
+}
+
+/// Réception complète : messages vers `report`, issue détaillée. `command_line` est recopiée
+/// dans le bilan (`ligne_de_commande`). `stop` : arrêt demandé de l'extérieur (Ctrl+C, bouton
+/// d'arrêt) ; la réception le lève aussi à la reconstruction du fichier et à la durée maximale.
+pub fn run_with(
+    a: &Args,
+    src: &mut dyn FrameSource,
+    stop: &AtomicBool,
+    report: &dyn Report,
+    command_line: Vec<String>,
+) -> Result<RunOutcome, String> {
     let config = merged_config(a.config.as_deref())?;
     let _lock = lock_store(&a.store)?;
     let before = list_sessions(&a.store).map_err(|e| e.to_string())?;
     for s in &before {
-        println!(
+        report.out(&format!(
             "magasin : session {} « {} » {} / {} octets prouvés{} : reprise si son manifeste \
              réapparaît",
             &s.manifest_id[..16.min(s.manifest_id.len())],
@@ -239,7 +425,7 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
             } else {
                 ""
             }
-        );
+        ));
     }
     let session = FastSession::create(&a.store, &config).map_err(|e| e.to_string())?;
     if let Some(t) = &a.trace {
@@ -277,7 +463,8 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
         a.journal.as_deref(),
         rec_meta,
     )?;
-    println!(
+    report.started(&desc, &config);
+    report.out(&format!(
         "source : {} « {} » {}x{} ; natif {} ; sortie {} ; conversion : {} ; configuration {}",
         desc.kind,
         desc.device,
@@ -287,7 +474,7 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
         desc.output_subtype,
         desc.conversion,
         config
-    );
+    ));
     let live = Live::default();
     let complete = AtomicBool::new(false);
     let t0 = Instant::now();
@@ -307,6 +494,7 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
         let session_ref = &session;
         let live_ref = &live;
         let complete_ref = &complete;
+        let report_ref = report;
         let monitor = sc.spawn(move || {
             let mut prev = Prev::default();
             let mut done_at: Option<f64> = None;
@@ -323,23 +511,27 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
                 let Ok(s) = session_ref.snapshot() else {
                     continue;
                 };
+                let sm = sample(t, &s, live_ref, &mut prev);
+                report_ref.progress(&sm);
                 if !a.quiet {
-                    println!("{}", progress_line(t, &s, live_ref, &mut prev));
+                    report_ref.out(&sm.line());
                 }
                 if let (Some(f), Some(p)) = (a.test_abort_at, s.progress.as_ref()) {
                     if p.fraction >= f && p.verified_bytes < p.file_size {
-                        eprintln!(
+                        report_ref.err(&format!(
                             "ESSAI : arrêt brutal du processus à {:.1} % prouvés ({} octets)",
                             100.0 * p.fraction,
                             p.verified_bytes
-                        );
+                        ));
                         std::process::abort();
                     }
                 }
                 if s.final_file.is_some() && done_at.is_none() {
                     done_at = Some(t);
                     complete_ref.store(true, Ordering::Release);
-                    println!("fichier reconstruit et publié par la session à {t:.1} s");
+                    report_ref.out(&format!(
+                        "fichier reconstruit et publié par la session à {t:.1} s"
+                    ));
                     if !a.keep_running {
                         stop.store(true, Ordering::Release);
                         return done_at;
@@ -473,7 +665,9 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
     });
 
     let capture_s = t0.elapsed().as_secs_f64();
-    println!("arrêt : {stop_reason} ; finalisation de la session…");
+    report.out(&format!(
+        "arrêt : {stop_reason} ; finalisation de la session…"
+    ));
     let fin: FastFinal = session.finalize().map_err(|e| e.to_string())?;
     let _ = session.stop_trace();
     let effective_purity = session.config().ruler_purity;
@@ -486,6 +680,7 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
     // Fichier : copie dans --out et SHA-256 relu sur la copie.
     let s = &fin.snapshot;
     let mut delivered = serde_json::Value::Null;
+    let mut delivered_file: Option<Delivered> = None;
     let mut code = exit::INCOMPLETE;
     let mut verdict = format!("{} : pas de fichier complet ({})", fin.status, fin.reason);
     if let Some(ff) = fin.final_file.as_ref().or(s.final_file.as_ref()) {
@@ -524,6 +719,14 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
                     "conforme_manifeste": manifest_ok,
                     "conforme_attendu": expected,
                 });
+                delivered_file = Some(Delivered {
+                    path: p.clone(),
+                    size: ff.size,
+                    sha256: sha.clone(),
+                    manifest_sha256: ff.manifest_sha256.clone(),
+                    manifest_ok,
+                    expected_ok: expected,
+                });
             }
             Err(e) => {
                 code = exit::ERROR;
@@ -548,7 +751,7 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
             "REJEU d'un jeu enregistré par la source simulée, même chemin que la webcam \
              (jeu de fast-synth : SIMULATION) ; pas une capture"
         },
-        "ligne_de_commande": std::env::args().skip(1).collect::<Vec<_>>(),
+        "ligne_de_commande": command_line,
         "source": {
             "type": desc.kind,
             "appareil": desc.device,
@@ -616,8 +819,8 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
 
     // Résumé lisible.
     let c = &s.pipeline.counters;
-    println!("== vq-webcam-rx : {verdict}");
-    println!(
+    report.out(&format!("== vq-webcam-rx : {verdict}"));
+    report.out(&format!(
         "source : {} « {} » {}x{} ; natif {} ; livré {} ; conversion : {} ; horodatage : {}",
         desc.kind,
         desc.device,
@@ -627,8 +830,8 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
         desc.output_subtype,
         desc.conversion,
         desc.timestamp_origin
-    );
-    println!(
+    ));
+    report.out(&format!(
         "capture : {} images en {:.1} s ; cadence mesurée {} i/s (nominale {}) ; perdues {} \
          (déduites {}, trous signalés {}) ; horodatages absents {}, reculs {}, égalités {}",
         live.received.load(Ordering::Relaxed),
@@ -641,8 +844,8 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
         ts_policy.absent,
         ts_policy.backwards,
         ts_policy.equal
-    );
-    println!(
+    ));
+    report.out(&format!(
         "session : soumises {} (acceptées {}, file pleine {}) ; états {} décodés ; blocs {} / {} ; \
          temps réel {} ; ruler_purity {:.2}",
         s.frames.submitted,
@@ -657,16 +860,16 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
             "NON TENU"
         },
         effective_purity
-    );
-    println!(
+    ));
+    report.out(&format!(
         "pipeline : {} traitées, {} retirées, états {} clos, {} non décodables, jamais vus {}",
         c.frames_processed,
         c.evicted_predicted_covered,
         c.states_closed,
         c.states_undecodable,
         c.states_never_seen
-    );
-    println!(
+    ));
+    report.out(&format!(
         "fichier : temps jusqu'au fichier {} ; débit utile moyen {} Kio/s (horloge de la \
          source {} Kio/s) ; déjà prouvés à la reprise {} octets",
         time_to_file_s.map_or("-".into(), |v| format!("{v:.1} s")),
@@ -677,9 +880,9 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
             .useful_kio_s_sensor
             .map_or("-".into(), |v| format!("{v:.1}")),
         s.throughput.resumed_verified_bytes.unwrap_or(0)
-    );
+    ));
     if let Some(fp) = &s.fingerprint {
-        println!(
+        report.out(&format!(
             "empreintes : {} états, {} / {} blocs ; empreinte_decodage {} ; empreinte_blocs {} ; \
              empreinte_etats {}",
             fp.states,
@@ -688,13 +891,26 @@ pub fn run(a: &Args, src: &mut dyn FrameSource, stop: &'static AtomicBool) -> Re
             fp.decode_sha256,
             fp.blocks_sha256,
             fp.states_sha256
-        );
+        ));
     }
-    println!("bilan : {}", bilan_path.display());
+    report.out(&format!("bilan : {}", bilan_path.display()));
     if let Some(e) = &capture_error {
-        eprintln!("erreur de capture : {e}");
+        report.err(&format!("erreur de capture : {e}"));
     }
-    Ok(code)
+    Ok(RunOutcome {
+        code,
+        verdict,
+        stop_reason: stop_reason.to_string(),
+        file: delivered_file,
+        bilan: bilan_path,
+        capture_error,
+        time_to_file_s,
+        ruler_purity: effective_purity,
+        images: live.received.load(Ordering::Relaxed),
+        lost: live.lost.load(Ordering::Relaxed),
+        fps_measured: cadence.fps(),
+        status: fin.status.clone(),
+    })
 }
 
 /// `--probe` : capture pendant `seconds` sans session ni écriture d'image ; statistiques

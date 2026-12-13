@@ -96,21 +96,32 @@ Accueil (`start/HomeActivity.kt`, lanceur) : « Envoyer », « Recevoir » (le r
 « Envoyer » (`tx/SendActivity.kt`) : fichier choisi par le sélecteur du système (aucune
 permission de stockage), copié dans `files/tx/source/`, préparé par la bibliothèque d'émission
 `libvq_ffi_tx.so` (crate `crates/ffi-tx`, au-dessus de la seule façade `vorqalux-tx`, DISTINCTE
-de `libvq_ffi.so`), avertissement de scintillement à valider, puis plein écran PAYSAGE :
-luminosité de la fenêtre au maximum, écran allumé, barres masquées, mode d'affichage de même
-résolution à la fréquence la plus haute demandé puis relu, cadence MESURÉE sur ~1 s de
-synchronisations verticales, durée d'état en TEMPS (50 ms par défaut), trame FF1 en pixels
-physiques exacts (refus si la surface n'a pas la taille du mode), marges pour l'encoche et les
-coins arrondis. Défauts : émission de référence pour une webcam (programme
-`c2:3x4,c2:2x3,c4:3x4,c8:0x5`, module 20, en boucle). Tout appui, la touche retour, la mise en
-arrière-plan, la perte du focus ou l'extinction arrêtent l'émission immédiatement (image fixe
-sombre). Journal `vorqalux-ff1-txlog-1` et bilan dans `files/tx/journaux/`, exportables.
+de `libvq_ffi.so`), trame prévue affichée AVANT le démarrage (prévisualisation native :
+dimensions, module, programme, états par seconde, débit brut calculé, replis), avertissement de
+scintillement à valider, puis écran d'émission en PAYSAGE (portrait en mode avancé) SOUS
+L'HABILLAGE : barre d'application (rail du côté de l'encoche, bouton « Arrêter » toujours
+visible), barre de navigation du système laissée en place, barre d'état masquée ; la trame
+occupe une zone de taille FIXE calculée une fois au démarrage (pixels physiques : barres
+visibles, encoche, coins arrondis, barre d'application, marge, `tx/TxZone.kt`) ; dans cette zone,
+trame, origine, module et au besoin programme sont décidés par la règle PARTAGÉE de la façade
+(`vorqalux_tx::runtime::surface::fit_surface`, la même que la fenêtre de l'application
+Windows). Mode avancé : plein écran sans habillage (barres masquées), par la même règle.
+Luminosité de la fenêtre au maximum, écran allumé, mode d'affichage de même résolution à la
+fréquence la plus haute demandé puis relu, cadence MESURÉE sur ~1 s de synchronisations
+verticales, durée d'état en TEMPS (50 ms par défaut), trame en pixels physiques exacts (refus si
+la surface n'a pas la taille du mode ou si la résolution d'écran est réduite, sauf option d'essai
+du mode avancé). Défauts : émission de référence pour une webcam (programme
+`c2:3x4,c2:2x3,c4:3x4,c8:0x5`, module 20 demandé, en boucle). Le bouton « Arrêter », tout appui,
+la touche retour, la mise en arrière-plan, la perte du focus, l'extinction ou un changement de
+taille ou d'orientation de la fenêtre (écran partagé, pliage) arrêtent l'émission immédiatement
+(image fixe sombre). Journal `vorqalux-ff1-txlog-1` et bilan dans `files/tx/journaux/`,
+exportables.
 
 | Fichier | Rôle |
 |---|---|
-| `tx/TxNative.kt` | contrat JNI de `libvq_ffi_tx.so` (13 symboles `Java_com_vorqalux_receiver_tx_TxNative_*`) |
+| `tx/TxNative.kt` | contrat JNI de `libvq_ffi_tx.so` (14 symboles `Java_com_vorqalux_receiver_tx_TxNative_*`, dont `nativePreview`) |
 | `tx/TxPresenter.kt` | présentation : `SurfaceView`, `lockHardwareCanvas` à chaque rafraîchissement, `Choreographer` sur un fil dédié, fil de travail pour l'état suivant |
-| `tx/TxCadence.kt`, `tx/TxFrame.kt`, `tx/TxFlow.kt`, `tx/TxReport.kt`, `tx/TxSettings.kt` | logique pure testée en JVM (`TxLogicTest`) : cadence, tenue, mode, trame, états, arrêt, JSON |
+| `tx/TxCadence.kt`, `tx/TxFrame.kt`, `tx/TxZone.kt`, `tx/TxFlow.kt`, `tx/TxReport.kt`, `tx/TxSettings.kt` | logique pure testée en JVM (`TxLogicTest`, `TxZoneTest`) : cadence, tenue, mode, zone sous l'habillage, états, arrêts, JSON |
 | `tx/SendViewModel.kt`, `tx/SendScreens.kt`, `start/*` | écrans (kit graphique `assets/`) |
 
 Bibliothèque : `tools/build-android-tx-libs.sh` (écrit `crates/ffi-tx/jniLibs/`, non suivi ;

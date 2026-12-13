@@ -1,0 +1,5 @@
+{
+  "ok": false,
+  "error": "surface 500 × 280 px trop petite pour une trame FF1 : même au module plancher (6 px) et avec le type unique de repli (c2:0, c2:1), aucun bloc ne tient (il faut L ≥ 504 px, H ≥ 180 px et au moins un bloc de données ; plus petite surface 16:9 admise : 518 × 291 px)",
+  "fit": null
+}

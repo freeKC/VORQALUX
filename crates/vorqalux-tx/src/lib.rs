@@ -215,7 +215,9 @@ pub mod ff1 {
 /// une API publiée) : cadences P0 ([`runtime::cadence`]), producteur et pré-calcul FF1 à fils
 /// ([`runtime::fast_prod`]), comptes de présentation, enregistreur d'émission et journaux JSON
 /// (`txlog`, `fast_log`), chemins hors écran FF1 ([`runtime::fast_offscreen`]) et P0
-/// ([`runtime::offscreen`]), préparation du fichier, réglages FF1 sans clap. Ce sont les modules
+/// ([`runtime::offscreen`]), préparation du fichier, réglages FF1 sans clap, et règle PURE
+/// d'ajustement de la trame FF1 à une surface de taille quelconque ([`runtime::surface`] :
+/// fenêtre redimensionnable, zone d'une application, élément HTML ; formats inchangés). Ce sont les modules
 /// du moteur de `apps/desktop`, descendus ici à l'étape MIG-8c
 /// (`docs/product/SDK_ARCHITECTURE.md` § 17) par simple déplacement, sans changement de
 /// comportement. L'hôte passe à chaque point d'entrée sa [`runtime::TxPlatform`] (horloge,

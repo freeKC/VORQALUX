@@ -35,7 +35,9 @@ use crate::error::{panic_message, JavaException, TxCoreError};
 use crate::registry;
 
 /// Version de l'interface JNI d'émission (EXPÉRIMENTALE ; changera avec l'ABI 3, MIG-10).
-pub const TX_ABI_VERSION: u32 = 1;
+/// 2 (2026-12-13) : `nativePreview` ajouté ; la zone donnée à `nativeStart` est la zone
+/// disponible, la trame est décidée par la règle partagée (`fit` dans les JSON).
+pub const TX_ABI_VERSION: u32 = 2;
 
 /// Codes de `nativeStage`.
 pub mod stage {
@@ -293,6 +295,28 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeCancel<'l>(
     env.with_env(|_env| -> Result<(), TxCoreError> {
         registry::get(handle)?.cancel();
         Ok(())
+    })
+    .resolve::<ThrowJava>()
+}
+
+// ---------------------------------------------------------------------- prévisualisation
+
+/// Trame qui serait émise dans une zone (JSON de `PreviewInfo` : `ok`, `error`, `fit`), sans
+/// poignée, sans préparation ni émission : règle partagée de la façade (`fit_surface`). Un refus
+/// (réglages, zone trop petite) est une réponse `ok: false`, pas une exception ; seules une
+/// chaîne `screenJson` nulle ou une panique lèvent une exception. Appel court (calcul pur).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativePreview<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    settings_json: JString<'l>,
+    screen_json: JString<'l>,
+) -> JString<'l> {
+    env.with_env(|env| -> Result<JString<'l>, TxCoreError> {
+        let settings = opt_string(env, &settings_json)?.unwrap_or_default();
+        let screen = arg_string(env, &screen_json, "screenJson")?;
+        let info = crate::engine::preview(&settings, &screen);
+        Ok(JString::from_str(env, to_json(&info)?)?)
     })
     .resolve::<ThrowJava>()
 }

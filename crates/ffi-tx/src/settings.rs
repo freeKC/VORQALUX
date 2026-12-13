@@ -6,7 +6,10 @@
 //! --hold 6 --module 20 --loop`) : même programme de types, même carrousel continu, même code et
 //! mêmes ε et ρ par défaut ; la tenue y est exprimée en TEMPS (50 ms, soit 6 rafraîchissements à
 //! 120 Hz) et convertie en rafraîchissements d'après la cadence MESURÉE de l'écran du téléphone
-//! ([`hold_for`]) ; le module est choisi pour l'écran du téléphone ([`auto_module`]).
+//! ([`hold_for`]). Le module demandé ([`DEFAULT_PHONE_MODULE`] par défaut) n'est PAS ajusté ici :
+//! la trame, le module et au besoin le programme émis sont décidés pour la zone d'émission par la
+//! règle partagée de la façade (`vorqalux_tx::runtime::surface::fit_surface`, appelée par
+//! [`crate::engine::fit_zone`]), la même que celle de l'application Windows.
 //!
 //! Les contrôles reprennent ceux de l'analyse de la ligne de commande de l'émetteur de bureau
 //! (`apps/desktop/src/fast_args.rs`, fonction `resolve`), qui vit dans l'application et n'est donc
@@ -26,8 +29,9 @@ use crate::error::TxCoreError;
 pub const REFERENCE_PROGRAM: &str = "c2:3x4,c2:2x3,c4:3x4,c8:0x5";
 /// Durée d'état de l'émission de référence : tenue 6 à 120 Hz, soit 50 ms (20 états/s).
 pub const REFERENCE_STATE_MS: f64 = 50.0;
-/// Module par défaut (pixels physiques) : celui de la référence (M = 20, ADR 0012 D1, le seul
-/// filmé), réduit automatiquement si la trame est trop petite ([`auto_module`]). CALCUL pour
+/// Module demandé par défaut (pixels physiques) : celui de la référence (M = 20, ADR 0012 D1, le
+/// seul filmé) ; si la zone d'émission est trop petite, la règle partagée de la façade
+/// (`fit_surface`) le réduit (module proportionnel `⌊min(L, H)/100⌋`, plancher 6). CALCUL pour
 /// l'écran du S24+ en paysage (3120 × 1440, pas de pixel ≈ 0,0495 mm ; trame d'environ
 /// 3072 × 1392 après marges) reçu par une webcam 1280 × 720 (champ horizontal SUPPOSÉ de 65°) :
 /// M = 20 fait ≈ 0,99 mm, soit ≈ 3,3 px de webcam à 30 cm et 2,0 px à 50 cm (prise G-C de la
@@ -56,7 +60,8 @@ pub struct EmitSettings {
     pub code: Option<u8>,
     /// Cellule d'une session à un type (défaut : 2 px).
     pub cell: Option<u8>,
-    /// Module (pixels physiques) ; `None` : choix automatique ([`auto_module`]).
+    /// Module demandé (pixels physiques) ; `None` : [`DEFAULT_PHONE_MODULE`]. La règle partagée
+    /// le garde s'il tient dans la zone, le réduit sinon.
     pub module: Option<u8>,
     /// Durée d'un état (ms), convertie en rafraîchissements par [`hold_for`].
     pub state_ms: f64,
@@ -126,22 +131,11 @@ pub fn hold_for(state_ms: f64, hz: f64) -> Result<u32, TxCoreError> {
     Ok(hold as u32)
 }
 
-/// Module automatique pour une trame `width × height` : [`DEFAULT_PHONE_MODULE`] s'il tient,
-/// sinon le plus grand qui tient (`84·M ≤ L`, `30·M ≤ H`, bornes de `Ff1Format::validate`), au
-/// moins 6 (le format refusera ensuite un écran trop petit).
-pub fn auto_module(width: u32, height: u32) -> u8 {
-    let fit = (width / 84).min(height / 30);
-    fit.clamp(6, u32::from(DEFAULT_PHONE_MODULE)) as u8
-}
-
-/// Résout les réglages pour une trame `width × height` à `hz` (cadence mesurée) : réglages du
-/// runtime de la façade, tenue en rafraîchissements comprise. Aucune E/S.
-pub fn resolve(
-    s: &EmitSettings,
-    width: u32,
-    height: u32,
-    hz: f64,
-) -> Result<FastSettings, TxCoreError> {
+/// Résout les réglages DEMANDÉS à `hz` (cadence mesurée, ou fréquence du mode pour une
+/// prévisualisation) : réglages du runtime de la façade, tenue en rafraîchissements comprise,
+/// module demandé tel quel. Aucune E/S. La trame et le module émis viennent ensuite de la règle
+/// partagée ([`crate::engine::fit_zone`]).
+pub fn resolve(s: &EmitSettings, hz: f64) -> Result<FastSettings, TxCoreError> {
     let bad = |m: String| Err(TxCoreError::InvalidArgument(m));
     let codes = if s.experimental_codes {
         Ff1CodeSet::WithExperimental
@@ -233,7 +227,7 @@ pub fn resolve(
         epsilon: s.epsilon,
         rho: s.rho,
         window: s.window,
-        module: s.module.unwrap_or_else(|| auto_module(width, height)),
+        module: s.module.unwrap_or(DEFAULT_PHONE_MODULE),
         cell,
         program,
         single_type_program,
@@ -267,18 +261,6 @@ mod tests {
         assert!(hold_for(10_000.0, 120.0).is_err());
     }
 
-    /// Module automatique : 20 sur l'écran du S24+ en paysage (avec ou sans marges) et sur un
-    /// écran FHD+, plus petit sur un petit écran, au moins 6.
-    #[test]
-    fn auto_module_fits_the_frame_and_is_capped() {
-        assert_eq!(auto_module(3120, 1440), 20);
-        assert_eq!(auto_module(3072, 1392), 20);
-        assert_eq!(auto_module(2292, 1032), 20);
-        assert_eq!(auto_module(1600, 720), 19);
-        assert_eq!(auto_module(1280, 600), 15);
-        assert_eq!(auto_module(100, 100), 6);
-    }
-
     /// CALCUL du choix du module (voir [`DEFAULT_PHONE_MODULE`]) : blocs par état de chaque type
     /// du programme de référence sur la trame du S24+ en paysage (3072 × 1392 après marges) ; le
     /// type robuste c8:0 garde deux blocs jusqu'à M = 22 et n'en a plus qu'un au-delà.
@@ -309,7 +291,7 @@ mod tests {
     #[test]
     fn defaults_are_the_reference_emission() {
         let s = EmitSettings::default();
-        let f = resolve(&s, 3072, 1392, 120.0).unwrap();
+        let f = resolve(&s, 120.0).unwrap();
         assert_eq!(f.hold, 6);
         assert_eq!(f.module, 20);
         assert!(f.looped);
@@ -319,9 +301,9 @@ mod tests {
         assert_eq!(f.render_threads, PHONE_RENDER_THREADS);
         let partial: EmitSettings = serde_json::from_str(r#"{"state_ms": 66.7}"#).unwrap();
         assert_eq!(partial.program.as_deref(), Some(REFERENCE_PROGRAM));
-        assert_eq!(resolve(&partial, 3072, 1392, 120.0).unwrap().hold, 8);
+        assert_eq!(resolve(&partial, 120.0).unwrap().hold, 8);
         assert!(serde_json::from_str::<EmitSettings>(r#"{"holdd": 6}"#).is_err());
-        let at60 = resolve(&s, 3072, 1392, 60.0).unwrap();
+        let at60 = resolve(&s, 60.0).unwrap();
         assert_eq!(at60.hold, 3);
     }
 
@@ -330,7 +312,7 @@ mod tests {
     #[test]
     fn refusals_are_explicit() {
         let base = EmitSettings::default;
-        let r = |s: EmitSettings| resolve(&s, 3072, 1392, 120.0).unwrap_err().to_string();
+        let r = |s: EmitSettings| resolve(&s, 120.0).unwrap_err().to_string();
         assert!(r(EmitSettings {
             program: Some("c2:4x2,c8:0x2".into()),
             ..base()
@@ -381,8 +363,6 @@ mod tests {
                 looped: false,
                 ..base()
             },
-            1280,
-            800,
             60.0,
         )
         .unwrap();
@@ -394,8 +374,6 @@ mod tests {
                 program: Some("c8:0x16".into()),
                 ..base()
             },
-            1280,
-            800,
             60.0,
         )
         .unwrap();

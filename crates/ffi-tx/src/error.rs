@@ -61,6 +61,19 @@ impl TxCoreError {
             TxCoreError::Emission(_) | TxCoreError::Internal(_) => JavaException::Runtime,
         }
     }
+
+    /// Message sans le code entre crochets (affichage d'un refus).
+    pub fn detail(&self) -> &str {
+        match self {
+            TxCoreError::InvalidArgument(m)
+            | TxCoreError::InvalidState(m)
+            | TxCoreError::Io(m)
+            | TxCoreError::Emission(m)
+            | TxCoreError::Internal(m) => m,
+            TxCoreError::InvalidHandle => "poignée d'émission inconnue",
+            TxCoreError::Cancelled => "préparation annulée",
+        }
+    }
 }
 
 impl fmt::Display for TxCoreError {
@@ -96,6 +109,7 @@ mod tests {
     fn codes_messages_and_exceptions() {
         let e = TxCoreError::InvalidArgument("durée".into());
         assert_eq!(e.to_string(), "[INVALID_ARGUMENT] durée");
+        assert_eq!(e.detail(), "durée");
         assert_eq!(e.java_exception(), JavaException::IllegalArgument);
         assert_eq!(
             TxCoreError::InvalidHandle.to_string(),

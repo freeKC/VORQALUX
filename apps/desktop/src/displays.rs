@@ -157,13 +157,14 @@ pub fn enumerate(event_loop: &ActiveEventLoop) -> Vec<(DisplayInfo, MonitorHandl
         .collect()
 }
 
+/// Identifiant natif d'un écran (nom GDI sous Windows), celui de [`DisplayInfo::gdi_name`].
 #[cfg(windows)]
-fn native_id(m: &MonitorHandle) -> String {
+pub fn native_id(m: &MonitorHandle) -> String {
     use winit::platform::windows::MonitorHandleExtWindows;
     m.native_id()
 }
 
 #[cfg(not(windows))]
-fn native_id(m: &MonitorHandle) -> String {
+pub fn native_id(m: &MonitorHandle) -> String {
     m.name().unwrap_or_default()
 }

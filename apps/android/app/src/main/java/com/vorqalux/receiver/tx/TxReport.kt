@@ -63,6 +63,50 @@ object TxReport {
         val h = long(o, "frame_height")
         val hz = double(o, "refresh_hz")?.let { TxCadence.formatHz(it) } ?: "-"
         val ms = double(o, "state_ms_effective")?.let { TxCadence.formatMs(it) } ?: "-"
-        return "trame ${w ?: "-"}×${h ?: "-"}, M = ${long(o, "module") ?: "-"}, $hz, tenue ${long(o, "hold") ?: "-"} ($ms par état)"
+        val zone = "zone ${long(o, "zone_width") ?: "-"}×${long(o, "zone_height") ?: "-"}, "
+        val origin = " en (${long(o, "origin_x") ?: "-"}, ${long(o, "origin_y") ?: "-"})"
+        val program = string(o, "fit", "program")?.let { ", $it" } ?: ""
+        return zone + "trame ${w ?: "-"}×${h ?: "-"}$origin, M = ${long(o, "module") ?: "-"}$program, $hz, " +
+            "tenue ${long(o, "hold") ?: "-"} ($ms par état)"
     }
+
+    /** Objet `fit` (trame décidée par la règle partagée) d'une réponse native, ou null. */
+    fun fit(o: JsonObject): JsonObject? = o["fit"] as? JsonObject
+
+    /** Refus motivé d'une prévisualisation (`ok` faux), ou null si une trame est possible. */
+    fun previewRefusal(o: JsonObject): String? = if (bool(o, "ok") == false) string(o, "error") ?: "refus sans motif" else null
+
+    private fun fr(v: Double?, d: Int): String = v?.let { String.format(Locale.FRANCE, "%.${d}f", it) } ?: "-"
+
+    /** Lignes clé : valeur d'une trame décidée par la règle (objet `fit`) ; valeurs CALCULÉES. */
+    fun fitLines(f: JsonObject): List<Pair<String, String>> {
+        val single = bool(f, "single_type") == true
+        return listOf(
+            "Zone" to "${long(f, "zone_width") ?: "-"} × ${long(f, "zone_height") ?: "-"} px",
+            "Trame émise" to "${long(f, "frame_width") ?: "-"} × ${long(f, "frame_height") ?: "-"} px, origine " +
+                "(${long(f, "origin_x") ?: "-"}, ${long(f, "origin_y") ?: "-"})",
+            "Module" to "M = ${long(f, "module") ?: "-"} (demandé ${long(f, "module_requested") ?: "-"})",
+            (if (single) "Type unique" else "Programme émis") to (string(f, "program") ?: "-"),
+            "États par seconde" to "${fr(double(f, "states_per_s"), 2)} (tenue ${long(f, "hold") ?: "-"} à " +
+                "${double(f, "refresh_hz")?.let { TxCadence.formatHz(it) } ?: "-"})",
+            "Débit brut calculé" to "${fr(double(f, "raw_kio_s"), 1)} Kio/s",
+            "Débit NET D5 calculé" to "${fr(double(f, "net_kio_s"), 1)} Kio/s",
+        )
+    }
+
+    /** Une ligne par type de la trame (blocs, symboles, cadence, débit brut ; CALCUL). */
+    fun fitTypes(f: JsonObject): List<String> =
+        (f["types"] as? JsonArray)?.mapNotNull { it as? JsonObject }?.map { t ->
+            "${string(t, "kind") ?: "-"} ×${long(t, "count") ?: "-"} : B = ${long(t, "blocks") ?: "-"}, " +
+                "S = ${long(t, "data_symbols") ?: "-"}, ${fr(double(t, "states_per_s"), 2)} états/s, " +
+                "brut ${fr(double(t, "raw_kio_s"), 1)} Kio/s"
+        } ?: emptyList()
+
+    /** Replis de la règle (vide : réglages demandés gardés). */
+    fun fallbacks(f: JsonObject): List<String> = strings(f, "fallbacks")
+
+    /** Résumé court pour la barre d'application pendant l'émission. */
+    fun fitShort(f: JsonObject): String =
+        "${long(f, "frame_width") ?: "-"}×${long(f, "frame_height") ?: "-"}\nM = ${long(f, "module") ?: "-"}\n" +
+            "${fr(double(f, "states_per_s"), 1)} ét./s"
 }

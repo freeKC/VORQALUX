@@ -2240,6 +2240,7 @@ dependencies = [
  "vorqalux-tx",
  "vq-fast",
  "vq-sched",
+ "vq-webcam-rx",
  "wgpu",
  "windows-sys 0.61.2",
  "winit",

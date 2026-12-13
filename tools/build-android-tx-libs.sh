@@ -6,7 +6,7 @@
 # règles DEP-1 et DEP-2 de docs/product/SDK_ARCHITECTURE.md § 5.
 #
 # Vérifications (mêmes contrôles que tools/build-android-libs.sh ; échec = code non nul) :
-#   - les 13 symboles JNI Java_com_vorqalux_receiver_tx_TxNative_* sont exportés, et aucun
+#   - les 14 symboles JNI Java_com_vorqalux_receiver_tx_TxNative_* sont exportés, et aucun
 #     symbole JNI de la réception (Java_com_vorqalux_receiver_core_*) : aucun symbole commun ;
 #   - chaque segment PT_LOAD est aligné sur au moins 16 Kio (pages 16 Kio, Android 15+) ;
 #   - aucune importation de fonction réseau (socket, connect, getaddrinfo, sendto, …) ;
@@ -53,7 +53,7 @@ TARGET_ARGS=()
 for abi in "${ABIS[@]}"; do TARGET_ARGS+=(-t "$abi"); done
 cargo ndk "${TARGET_ARGS[@]}" --platform "$API" -o "$OUT" build --release --locked --offline -p vq-ffi-tx
 
-EXPECTED_JNI=13
+EXPECTED_JNI=14
 status=0
 for abi in "${ABIS[@]}"; do
   so="$OUT/$abi/$LIB"

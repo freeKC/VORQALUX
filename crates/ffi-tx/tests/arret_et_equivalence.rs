@@ -19,7 +19,8 @@ use vorqalux_tx::runtime::fast_offscreen;
 use vorqalux_tx::runtime::fast_settings::{OffscreenSettings, Store};
 use vorqalux_tx::runtime::txlog::TxLogTarget;
 use vorqalux_tx::runtime::TxPlatform;
-use vq_ffi_tx::settings::{resolve, EmitSettings};
+use vq_ffi_tx::fit_zone;
+use vq_ffi_tx::settings::EmitSettings;
 use vq_ffi_tx::{registry, PixelFormat, Stage, TxEngine, Vsync};
 
 const W: u32 = 1920;
@@ -220,8 +221,12 @@ fn states_equal_the_desktop_offscreen_path() {
         ..EmitSettings::default()
     };
 
-    // Chemin hors écran de l'émetteur de bureau, mêmes réglages résolus.
-    let mut fs = resolve(&emit, W, H, 120.0).unwrap();
+    // Chemin hors écran de l'émetteur de bureau, mêmes réglages résolus pour la même zone (règle
+    // partagée : la zone entière, réglages demandés gardés).
+    let zone = fit_zone(&emit, &serde_json::from_str(SCREEN).unwrap()).unwrap();
+    assert!(zone.fit.as_requested());
+    assert_eq!(zone.fit.frame, (W as u16, H as u16));
+    let mut fs = zone.fit.settings.clone();
     assert_eq!(fs.hold, 6);
     fs.offscreen = Some(OffscreenSettings {
         dir: dir.path().join("bureau"),

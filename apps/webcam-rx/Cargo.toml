@@ -5,11 +5,20 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish = false
-description = "Récepteur VORQALUX EXPÉRIMENTAL par webcam sous Windows (Media Foundation) sur la session rapide FF1 de la façade vorqalux-rx ; source simulée qui rejoue un jeu vqlab-capture-1 par le même chemin"
+description = "Récepteur VORQALUX EXPÉRIMENTAL par webcam sous Windows (Media Foundation) sur la session rapide FF1 de la façade vorqalux-rx ; source simulée qui rejoue un jeu vqlab-capture-1 par le même chemin ; bibliothèque partagée avec l'écran Recevoir de l'application de bureau"
+
+# Bibliothèque (capture, source simulée, réception) partagée par le binaire et par l'écran
+# Recevoir de l'application de bureau (apps/desktop), qui en dépend : un seul chemin de réception.
+[lib]
+name = "vq_webcam_rx"
+path = "src/lib.rs"
 
 [[bin]]
 name = "vq-webcam-rx"
 path = "src/main.rs"
+# La documentation du binaire porterait le même nom de sortie que celle de la bibliothèque
+# (collision signalée par `cargo doc`, comme pour apps/desktop à MIG-1b).
+doc = false
 
 # Règle DEP-4 (docs/product/SDK_ARCHITECTURE.md § 5) : côté moteur, l'application ne dépend que de
 # la façade vorqalux-rx (runtime de réception `runtime::fast`, la même session que le téléphone).

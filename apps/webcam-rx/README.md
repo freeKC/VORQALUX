@@ -7,6 +7,14 @@ de l'émission. Réception par la **session rapide native** de la façade `vorqa
 réel, ingestion, magasin persistant, reprise, SHA-256 relu). Étapes W-1 (réduite) et W-3b de
 `docs/reports/RX_DESKTOP_webcam_etude.md`.
 
+Le paquet est une bibliothèque (`vq_webcam_rx`, `src/lib.rs`) et ce binaire. L'écran Recevoir de
+l'application de bureau (`apps/desktop`, binaire `vorqalux-tx`) emploie la même bibliothèque :
+même ouverture de la source (`open_source`), même réception (`rx::run_with`, dont `rx::run` est la
+version console), mêmes réglages par défaut ; seul le destinataire des messages change. Pour cet
+écran seulement, le format demandé est 1280x720 à 30 i/s avec repli sur le choix par défaut si
+la caméra ne l'annonce pas (`CaptureRequest::mode_fallback`, sans effet sur la ligne de
+commande).
+
 ## Construire
 
 ```sh

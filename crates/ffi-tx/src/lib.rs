@@ -13,7 +13,9 @@
 //!   un tampon fourni par l'hôte, décision d'affichage à chaque synchronisation verticale, arrêt
 //!   immédiat, bilan ;
 //! * [`settings`] : réglages de l'émission Android (défauts : émission de référence pour une
-//!   webcam, durée d'état en TEMPS) et leur résolution en réglages du runtime ;
+//!   webcam, durée d'état en TEMPS) et leur résolution en réglages du runtime ; la trame émise
+//!   dans la zone donnée par l'hôte vient de la règle partagée de la façade
+//!   (`vorqalux_tx::runtime::surface::fit_surface`, [`engine::fit_zone`], [`engine::preview`]) ;
 //! * [`registry`] : poignées opaques remises à Kotlin ;
 //! * [`jni_api`] : fonctions `extern "system"` de `com.vorqalux.receiver.tx.TxNative`, seul
 //!   module où `unsafe` est permis.
@@ -29,8 +31,9 @@ pub mod registry;
 pub mod settings;
 
 pub use engine::{
-    Control, Emission, EmissionReport, PixelFormat, PrepareInfo, Prepared, ScreenSpec, Stage,
-    StartInfo, TxEngine, Vsync, ANDROID_PLATFORM,
+    fit_zone, preview, Control, Emission, EmissionReport, FitInfo, FitType, PixelFormat,
+    PrepareInfo, Prepared, PreviewInfo, ScreenSpec, Stage, StartInfo, TxEngine, Vsync, ZoneFit,
+    ANDROID_PLATFORM,
 };
 pub use error::TxCoreError;
 pub use settings::EmitSettings;

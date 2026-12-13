@@ -56,7 +56,7 @@ use windows::Win32::System::Performance::{QueryPerformanceCounter, QueryPerforma
 
 use crate::args::{CameraSel, CaptureRequest, Ctl, TsChoice};
 use crate::luma::{extract_plane, extract_rows, PixelFormat};
-use crate::mode::{choose, NativeMode};
+use crate::mode::{choose_with_fallback, NativeMode};
 use crate::source::{FrameMeta, FrameSource, SourceDesc};
 
 const VIDEO: u32 = MF_SOURCE_READER_FIRST_VIDEO_STREAM.0 as u32;
@@ -519,6 +519,32 @@ pub fn list(only: Option<&CameraSel>) -> Result<serde_json::Value, String> {
     out
 }
 
+/// Noms conviviaux des caméras, dans l'ordre de l'énumération (rang de `--camera`), SANS en
+/// activer aucune : seule l'énumération Media Foundation est faite (écran Recevoir).
+pub fn camera_names() -> Result<Vec<String>, String> {
+    let rt = MfRuntime::start()?;
+    let out = devices().map(|d| d.into_iter().map(|d| d.name).collect());
+    drop(rt);
+    out
+}
+
+/// Types natifs annoncés par la caméra `sel` : la caméra est ACTIVÉE (source Media Foundation)
+/// le temps de lire ses types, sans flux ni image, puis arrêtée (comme `--list --camera`).
+pub fn camera_modes(sel: &CameraSel) -> Result<Vec<NativeMode>, String> {
+    let rt = MfRuntime::start()?;
+    let out = (|| {
+        let devs = devices()?;
+        let names: Vec<String> = devs.iter().map(|d| d.name.clone()).collect();
+        let d = &devs[sel.pick(&names)?];
+        let src = activate(d, None)?;
+        let modes = source_types(&src).map(|(m, _)| m);
+        release(d, &src);
+        modes
+    })();
+    drop(rt);
+    out
+}
+
 // ---------------------------------------------------------------------------------------------
 // Source webcam
 
@@ -574,7 +600,8 @@ impl WebcamSource {
         let source = activate(&device, req.max_buffers)?;
         let setup = (|| {
             let (modes, types) = source_types(&source)?;
-            let chosen = choose(&modes, &req.mode)?.clone();
+            let chosen =
+                choose_with_fallback(&modes, &req.mode, req.mode_fallback.as_ref())?.clone();
             let native = types
                 .get(modes.iter().position(|m| *m == chosen).unwrap_or(0))
                 .ok_or("type natif introuvable")?

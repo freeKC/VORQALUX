@@ -122,12 +122,15 @@ exclusive symbol ([H_seance.md](docs/reports/H_seance.md)). Three sensors were n
 existing engine (unstable 0.x API, not published as packages; the reception facade also holds the
 experimental reception runtime of the Android receiver, and the emission facade the experimental
 emission runtime of the Windows sender), and an internal crate
-[`vq-frame`](crates/vq-frame) for camera frame contracts. Only a Windows sender and an Android
-receiver exist as applications (development builds), plus a command-line tool and a first
-experimental webcam receiver for Windows (checked by replaying a recorded capture, never yet on a
-real emission). The Android application also has a first experimental **Send** screen (emission by
-the phone screen through the emission facade; checked on a PC only, where the emitted images are
-decoded back to the source file; **never yet run on a device**); no C ABI, no other
+[`vq-frame`](crates/vq-frame) for camera frame contracts. Two applications exist as
+development builds, plus a command-line tool. What has been used on real hardware is the Windows
+full-screen sender and the Android receiver. Both applications now also have experimental
+**Send / Receive** screens that have **not yet been run on real hardware**: on Windows, a home
+screen, emission in a resizable window and reception by webcam (the webcam path is checked by
+replaying a recorded capture only); on Android, emission by the phone screen inside the
+application layout, with a stop button always visible (checked on a PC only, where the emitted
+images are decoded back to the source file). The emitted frame is fitted to the available surface
+by one shared rule, without any new optical format; no C ABI, no other
 binding and no Web SDK. The format and rendering crates of the sending side, the
 reception front and decoder and the persistent receiver compile to WebAssembly; a small check
 module run under Node reproduces the frozen test vectors and rebuilds a 30 000-byte file end to
@@ -319,9 +322,9 @@ the build directory from scanning avoids it.
 | `crates/vq-replay` | tool crate: single reader of recorded capture sets, shared by the command-line tool and the research benches |
 | `crates/vorqalux-tx`, `crates/vorqalux-rx` | emission and reception facades: re-exports of the existing engine; `vorqalux-rx` also holds the reception runtime (sessions, threads, consent, JSON snapshots and traces, persistent store), moved unchanged out of `crates/ffi`; `vorqalux-tx` also holds the emission runtime (pacing, FF1 state producer, logs, off-screen paths), moved unchanged out of `apps/desktop`; experimental, unstable 0.x API, not published as packages |
 | `apps/cli` | command-line research tool `vorqalux` (inspection, simulation, offline decoding, benches); it uses internal crates directly and is not an SDK example |
-| `apps/desktop` | Windows sender, package `vorqalux-desktop`, binary `vorqalux-tx` (wgpu, full screen): windows, display and command line, on top of the emission runtime of `crates/vorqalux-tx` |
+| `apps/desktop` | Windows application, package `vorqalux-desktop`, binary `vorqalux-tx` (wgpu, egui): full-screen sender and command line on top of the emission runtime of `crates/vorqalux-tx`; experimental home screen Send / Receive / Advanced mode, emission in a resizable window (the frame is refitted to the window, same file continued) and reception by webcam through the `apps/webcam-rx` library; the new screens have not yet been run on screen or with a real camera |
 | `apps/android` | Android application (Kotlin, Compose, Camera2): receiver, with an experimental multi-sensor debug mode, and a first experimental Send screen (home screen Send / Receive / Advanced mode; emission not yet run on a device) |
-| `apps/webcam-rx` | experimental webcam receiver for Windows, binary `vq-webcam-rx` (Media Foundation capture into the same native reception session as the phone, persistent resume); depends only on the reception facade; rebuilt the session G file by replaying a recorded capture; not yet tried on a real emission |
+| `apps/webcam-rx` | experimental webcam receiver for Windows, binary `vq-webcam-rx` (Media Foundation capture into the same native reception session as the phone, persistent resume); depends only on the reception facade; rebuilt the session G file by replaying a recorded capture; not yet tried on a real emission; also a library used by the Receive screen of the Windows application |
 | `lab/` | Optical Lab: separate workspace to characterise the screen-to-camera channel |
 | `tools/` | scripts and an independent Python oracle (`tools/sim`) |
 | `docs/` | architecture, decision records (`docs/adr`), reports and their data (`docs/reports`), SBOM |

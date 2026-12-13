@@ -16,8 +16,9 @@ import java.util.concurrent.TimeUnit
 /**
  * Présentation de l'émission calée sur la synchronisation verticale.
  *
- * Chemin d'affichage : `SurfaceView` plein écran (tampon à la taille de la surface, en pixels
- * physiques), dessin par `SurfaceHolder.lockHardwareCanvas` à CHAQUE rafraîchissement : fond noir,
+ * Chemin d'affichage : `SurfaceView` de la fenêtre entière (tampon à la taille de la surface, en
+ * pixels physiques ; la barre d'application de l'habillage est une vue posée par-dessus, hors de
+ * la zone de la trame), dessin par `SurfaceHolder.lockHardwareCanvas` à CHAQUE rafraîchissement : fond noir,
  * puis l'image de l'état affiché, un `Bitmap` ARGB_8888 (R = V = B = luminance, A = 255) posé à un
  * décalage entier, sans matrice ni filtrage (`Paint` sans filtrage, sans lissage, sans tramage) :
  * un pixel de l'image = un pixel du tampon. Redessiner à chaque rafraîchissement garde l'écran à
@@ -114,7 +115,8 @@ class TxPresenter(private val holder: SurfaceHolder, private val listener: Liste
     }
 
     /**
-     * Démarre l'émission de la poignée [handle] dans le rectangle [frame] à la cadence mesurée
+     * Démarre l'émission de la poignée [handle] dans le rectangle [frame] de la surface (trame de
+     * la règle partagée à son origine dans la zone, dimensions de la réponse native) à la cadence mesurée
      * [hz] : images allouées et premier état préparé sur le fil de travail (attente bornée à 60 s),
      * puis présentation.
      */

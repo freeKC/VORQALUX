@@ -6,6 +6,7 @@ import com.vorqalux.receiver.tx.StopCause
 import com.vorqalux.receiver.tx.TxCadence
 import com.vorqalux.receiver.tx.TxFlow
 import com.vorqalux.receiver.tx.TxFrame
+import com.vorqalux.receiver.tx.TxOrientation
 import com.vorqalux.receiver.tx.TxReport
 import com.vorqalux.receiver.tx.TxSettings
 import kotlinx.serialization.json.JsonNull
@@ -135,19 +136,24 @@ class TxLogicTest {
     }
 
     @Test
-    fun windowIsFullScreenBrightAndLandscapeOnlyWhileEmitting() {
-        val e = TxFlow.window(SendPhase.EMITTING)
-        assertTrue(e.brightnessMax && e.keepScreenOn && e.immersive && e.landscape && e.surface)
-        assertFalse(e.cover)
-        val c = TxFlow.window(SendPhase.CALIBRATING)
+    fun windowIsBrightAndLockedOnlyOnTheEmissionScreen() {
+        // Plein écran sans habillage (mode avancé) : barres masquées, pas de barre d'application.
+        val e = TxFlow.window(SendPhase.EMITTING, dressed = false)
+        assertTrue(e.brightnessMax && e.keepScreenOn && e.hideStatusBar && e.hideNavigationBar && e.surface)
+        assertEquals(TxOrientation.LANDSCAPE, e.orientation)
+        assertFalse(e.cover || e.appBar)
+        val c = TxFlow.window(SendPhase.CALIBRATING, dressed = false)
         assertTrue(c.brightnessMax && c.cover && c.surface)
         // Arrêt : image sombre tout de suite, luminosité rendue, écran plus maintenu allumé.
-        val s = TxFlow.window(SendPhase.STOPPING)
+        val s = TxFlow.window(SendPhase.STOPPING, dressed = false)
         assertTrue(s.cover)
         assertFalse(s.brightnessMax || s.keepScreenOn)
         for (p in listOf(SendPhase.IDLE, SendPhase.READY, SendPhase.WARNING, SendPhase.DONE, SendPhase.FAILED)) {
-            val w = TxFlow.window(p)
-            assertFalse("$p", w.brightnessMax || w.keepScreenOn || w.immersive || w.landscape || w.cover || w.surface)
+            for (dressed in listOf(true, false)) {
+                val w = TxFlow.window(p, dressed)
+                assertFalse("$p", w.brightnessMax || w.keepScreenOn || w.hideStatusBar || w.hideNavigationBar || w.cover || w.surface || w.appBar)
+                assertNull("$p", w.orientation)
+            }
         }
     }
 
