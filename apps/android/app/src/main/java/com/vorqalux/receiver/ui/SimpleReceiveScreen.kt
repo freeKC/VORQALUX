@@ -64,10 +64,14 @@ import kotlinx.coroutines.delay
 
 /**
  * Parcours simple « Recevoir » : la caméra s'ouvre tout de suite (permission demandée la première
- * fois), aucun réglage visible (réglages par défaut de la réception rapide), fichier annoncé
- * accepté sans question sauf fichier de plus de 100 Mio ou place insuffisante ([AutoAccept]),
- * état en trois temps (recherche, réception avec pourcentage des octets vérifiés, fichier reçu),
- * puis « Enregistrer » et « Terminer ». Le détail technique reste derrière « Détails ».
+ * fois), aucun réglage visible (réglages par défaut de la réception rapide). Chaque fichier
+ * annoncé est proposé dans le panneau : « Recevoir ce fichier ? », nom et taille, « Recevoir » ou
+ * « Refuser » ; la réception ne commence qu'après « Recevoir » ; « Refuser » revient à la
+ * recherche et ce fichier n'est plus proposé tant que l'écran reste ouvert ; un fichier déjà
+ * accepté dont la session est conservée reprend sans question ; si la place manque, le message
+ * de place remplace la question ([ConsentGate]). Puis état en trois temps (recherche, réception
+ * avec pourcentage, fichier reçu), « Enregistrer » et « Terminer ». Le détail technique reste
+ * derrière « Détails ».
  *
  * [onExit] : quitter l'écran (appelé une fois la session fermée, tout étant durable).
  */
@@ -119,7 +123,12 @@ fun SimpleReceiveScreen(
     BackHandler(enabled = true) { leave() }
 
     val s = snap
-    val announcedManifest = s?.manifest ?: s?.pendingManifest
+    // Un fichier qui attend l'accord n'est montré que par la question ; un fichier refusé revu
+    // laisse l'écran en recherche.
+    val announced = SimpleReceive.announced(
+        s?.manifest != null, s?.pendingManifest?.manifestId, ui.refused,
+        awaitingConsent = ui.simple && s?.state == "AWAIT_CONFIRMATION",
+    )
     val manualQuestion = !ui.simple && ui.phase == FastPhase.CAPTURE && s?.state == "AWAIT_CONFIRMATION" &&
         s.pendingManifest != null && s.finalFile == null
     val stage = SimpleReceive.stage(
@@ -131,7 +140,7 @@ fun SimpleReceiveScreen(
         busy = ui.busy != null,
         startError = ui.error != null && !wantStart,
         nativeState = s?.state,
-        announced = announcedManifest != null,
+        announced = announced,
         question = ui.question != null || manualQuestion,
         cameraError = cam.phase == FastCameraPhase.ERROR,
         passed = ui.final?.passed,
@@ -185,26 +194,19 @@ fun SimpleReceiveScreen(
         else -> CameraLayout(fvm, ui, s, stage, exiting, retry, leave)
     }
 
-    // Question en langage courant (fichier volumineux, place insuffisante ; session de l'écran
-    // technique ouverte avant d'arriver ici : accord manuel).
+    // « Recevoir ce fichier ? » est posée dans le panneau (StatusPanel). Place insuffisante :
+    // message en dialogue ; « Réessayer » rouvre la session (nouveau budget disque) une fois la
+    // place libérée ; le même fichier revu reprend le message si la place manque encore. Session
+    // de l'écran technique ouverte avant d'arriver ici : accord manuel.
     val q = ui.question
-    if (q != null && ui.phase == FastPhase.CAPTURE) {
-        if (q.decision == AutoAccept.Decision.ASK_SPACE) {
-            // Place insuffisante : « Réessayer » rouvre la session (nouveau budget disque) une fois
-            // la place libérée ; le même fichier revu reprend la question si la place manque encore.
-            QuestionDialog(q.manifest, q.decision, q.freeBytes, {
-                wantStart = true
-                fvm.answerQuestion(false)
-            }, {
-                exiting = true
-                fvm.answerQuestion(false)
-            })
-        } else {
-            QuestionDialog(q.manifest, q.decision, q.freeBytes, { fvm.answerQuestion(true) }, {
-                exiting = true
-                fvm.answerQuestion(false)
-            })
-        }
+    if (q != null && ui.phase == FastPhase.CAPTURE && q.decision == ReceiveConsent.Decision.ASK_SPACE) {
+        QuestionDialog(q.manifest, q.decision, q.freeBytes, {
+            wantStart = true
+            fvm.closeSpaceQuestion(q.manifest.manifestId)
+        }, {
+            exiting = true
+            fvm.closeSpaceQuestion(q.manifest.manifestId)
+        })
     } else if (manualQuestion) {
         val m = s.pendingManifest
         QuestionDialog(m, null, -1, { fvm.confirm(m.manifestId) }, { leave() })
@@ -312,6 +314,8 @@ private fun StatusPanel(
     LaunchedEffect(stage) { stageSince = System.currentTimeMillis() }
     // Progression en temps réel (symboles collectés), rythme et signal : ReceiveMeter.
     val meter by fvm.meterView.collectAsStateWithLifecycle()
+    // Question « Recevoir ce fichier ? » en cours (la place insuffisante passe par un dialogue).
+    val ask = ui.question?.takeIf { stage == SimpleRxStage.QUESTION && it.decision == ReceiveConsent.Decision.ASK && !exiting }
 
     Column(
         modifier
@@ -325,14 +329,34 @@ private fun StatusPanel(
             else -> when (stage) {
                 SimpleRxStage.OPENING -> PlainText.RX_OPENING
                 SimpleRxStage.SEARCHING -> PlainText.SEARCHING
-                SimpleRxStage.RECEIVING, SimpleRxStage.QUESTION -> PlainText.RECEIVING
+                SimpleRxStage.QUESTION ->
+                    if (ui.question?.decision == ReceiveConsent.Decision.ASK_SPACE) PlainText.RX_ASK_SPACE_TITLE else PlainText.RX_ASK_TITLE
+                SimpleRxStage.RECEIVING -> PlainText.RECEIVING
                 SimpleRxStage.VERIFYING -> PlainText.RX_VERIFYING
                 else -> PlainText.RECEIVING
             }
         }
         Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = VqBrand.LightSurface)
         val m = snap?.manifest ?: snap?.pendingManifest
-        if (snap != null && m != null && (stage == SimpleRxStage.RECEIVING || stage == SimpleRxStage.VERIFYING || stage == SimpleRxStage.QUESTION ||
+        if (ask != null) {
+            // Rien ne commence avant « Recevoir » ; « Refuser » revient à la recherche.
+            val am = ask.manifest
+            Text(
+                PlainText.rxFile(am.safeName, Format.bytes(am.fileSize)),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (am.fileSize > ReceiveConsent.LARGE_BYTES) {
+                Text(PlainText.RX_ASK_LARGE_LINE, style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark)
+            }
+            Button(onClick = { fvm.acceptAnnounced(am.manifestId) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Text(PlainText.RECEIVE, style = MaterialTheme.typography.titleMedium)
+            }
+            OutlinedButton(onClick = { fvm.refuseAnnounced(am.manifestId) }, modifier = Modifier.fillMaxWidth()) {
+                Text(PlainText.REFUSE)
+            }
+        } else if (snap != null && m != null && (stage == SimpleRxStage.RECEIVING || stage == SimpleRxStage.VERIFYING ||
                 stage == SimpleRxStage.CAMERA_ERROR || stage == SimpleRxStage.STORAGE_LOW)
         ) {
             Text(
@@ -356,8 +380,18 @@ private fun StatusPanel(
             if (resumed) Text(PlainText.RX_RESUMED, style = MaterialTheme.typography.bodyMedium, color = VqBrand.VerifiedText)
         }
         when (stage) {
-            SimpleRxStage.SEARCHING -> if (now - stageSince > SimpleReceive.SEARCH_HINT_MS) {
-                Text(PlainText.RX_SEARCH_HINT, style = MaterialTheme.typography.bodyMedium, color = VqBrand.Warning)
+            SimpleRxStage.SEARCHING -> {
+                // Fichier refusé : dit en une ligne ; tant que l'émetteur l'annonce encore et que
+                // le signal arrive, le conseil « Toujours rien ? » serait faux (l'écran est bien
+                // capté). Signal perdu depuis 3 s (émetteur arrêté, caméra détournée) : conseil.
+                val refusedSeen = snap != null && snap.state == "AWAIT_CONFIRMATION" &&
+                    snap.pendingManifest?.manifestId in ui.refused && meter?.signal != RxSignal.LOST
+                if (ui.refused.isNotEmpty()) {
+                    Text(PlainText.RX_REFUSED_LINE, style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark)
+                }
+                if (!refusedSeen && now - stageSince > SimpleReceive.SEARCH_HINT_MS) {
+                    Text(PlainText.RX_SEARCH_HINT, style = MaterialTheme.typography.bodyMedium, color = VqBrand.Warning)
+                }
             }
             SimpleRxStage.RECEIVING -> when (meter?.signal) {
                 RxSignal.LOST -> Text(PlainText.RX_SIGNAL_LOST, style = MaterialTheme.typography.titleMedium, color = VqBrand.Warning)
@@ -435,32 +469,27 @@ private fun DonePage(
 }
 
 @Composable
-private fun QuestionDialog(m: FastManifest, decision: AutoAccept.Decision?, freeBytes: Long, accept: () -> Unit, refuse: () -> Unit) {
+private fun QuestionDialog(m: FastManifest, decision: ReceiveConsent.Decision?, freeBytes: Long, accept: () -> Unit, refuse: () -> Unit) {
     val size = Format.bytes(m.fileSize)
     AlertDialog(
         onDismissRequest = {},
         title = {
             Text(
-                when (decision) {
-                    AutoAccept.Decision.ASK_SPACE -> PlainText.RX_ASK_SPACE_TITLE
-                    AutoAccept.Decision.ASK_LARGE -> PlainText.RX_ASK_LARGE_TITLE
-                    else -> PlainText.RX_ASK_OTHER_TITLE
-                },
+                if (decision == ReceiveConsent.Decision.ASK_SPACE) PlainText.RX_ASK_SPACE_TITLE else PlainText.RX_ASK_TITLE,
             )
         },
         text = {
             Text(
-                when (decision) {
-                    AutoAccept.Decision.ASK_SPACE ->
-                        PlainText.rxAskSpace(m.safeName, size, Format.bytes(AutoAccept.neededBytes(m.fileSize)), Format.bytes(freeBytes))
-                    AutoAccept.Decision.ASK_LARGE -> PlainText.rxAskLarge(m.safeName, size)
-                    else -> PlainText.rxAskOther(m.safeName, size)
+                if (decision == ReceiveConsent.Decision.ASK_SPACE) {
+                    PlainText.rxAskSpace(m.safeName, size, Format.bytes(ReceiveConsent.neededBytes(m.fileSize)), Format.bytes(freeBytes))
+                } else {
+                    PlainText.rxAskOther(m.safeName, size)
                 },
             )
         },
         confirmButton = {
             TextButton(onClick = accept) {
-                Text(if (decision == AutoAccept.Decision.ASK_SPACE) PlainText.RETRY else PlainText.RECEIVE)
+                Text(if (decision == ReceiveConsent.Decision.ASK_SPACE) PlainText.RETRY else PlainText.RECEIVE)
             }
         },
         dismissButton = { TextButton(onClick = refuse) { Text(PlainText.CANCEL) } },
@@ -476,11 +505,12 @@ private fun DetailsBlock(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot
     if (!open) return
     val lines = buildList {
         ui.active?.let { add("Réglages de la session : pose ${Format.exposure(it.exposureNs)}, ISO ${it.iso}, fils ${it.frontThreads}, trace native ${if (it.nativeTrace) "oui" else "non"}") }
-        add("Parcours simple : ${if (ui.simple) "oui (acceptation automatique jusqu'à ${Format.bytes(AutoAccept.LARGE_BYTES)})" else "non"}")
+        add("Parcours simple : ${if (ui.simple) "oui (accord demandé pour chaque manifeste ; refusés pendant cette ouverture : ${ui.refused.size})" else "non"}")
+        ui.question?.let { add("Question : ${it.decision} pour ${it.manifest.manifestId}") }
         add("Phase : ${ui.phase}")
         ui.busy?.let { add("En cours : $it") }
         ui.error?.let { add("Erreur : $it") }
-        ui.acceptError?.let { add("Acceptation automatique refusée : $it") }
+        ui.acceptError?.let { add("Confirmation refusée : $it") }
         add("Caméra : ${cam.phase.label}${cam.error?.let { e -> " ($e)" } ?: ""}")
         cam.lockNote?.let { add("Caméra : $it") }
         snap?.let { s ->

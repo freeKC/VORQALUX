@@ -3,9 +3,9 @@ package com.vorqalux.receiver
 import com.vorqalux.receiver.tx.SendTrouble
 import com.vorqalux.receiver.tx.SendTroubles
 import com.vorqalux.receiver.tx.StopCause
-import com.vorqalux.receiver.ui.AutoAccept
 import com.vorqalux.receiver.ui.FastLifecycle
 import com.vorqalux.receiver.ui.FastPhase
+import com.vorqalux.receiver.ui.ReceiveConsent
 import com.vorqalux.receiver.ui.SimpleReceive
 import com.vorqalux.receiver.ui.SimpleRxStage
 import org.junit.Assert.assertEquals
@@ -15,38 +15,44 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Règles du parcours simple : acceptation automatique, cycle de vie, étapes, raisons d'arrêt. */
+/** Règles du parcours simple : consentement, cycle de vie, étapes, raisons d'arrêt. */
 class SimpleFlowTest {
     private val mib = 1L shl 20
     private val gib = 1L shl 30
 
     @Test
-    fun autoAcceptSmallFileWithoutQuestion() {
-        // Fichiers des essais du 2026-12-13 (environ 1,9 Mo) : acceptés sans question.
-        assertEquals(AutoAccept.Decision.ACCEPT, AutoAccept.decide(1_900_000, 50 * gib))
-        assertEquals(AutoAccept.Decision.ACCEPT, AutoAccept.decide(100 * mib, 50 * gib))
-        // Espace libre inconnu : la place n'est pas en cause.
-        assertEquals(AutoAccept.Decision.ACCEPT, AutoAccept.decide(1_900_000, -1))
+    fun everyAnnouncedFileIsAsked() {
+        // Consentement gardé (décision du 2026-12-13) : plus d'acceptation automatique, quelle que
+        // soit la taille (fichiers des essais, environ 1,9 Mo ; 100 Mio ; au-delà).
+        for (size in listOf(0L, 1_900_000L, 100 * mib, 100 * mib + 1, 4 * gib)) {
+            assertEquals(ReceiveConsent.Decision.ASK, ReceiveConsent.decide(size, 50 * gib, resumable = false, refused = false))
+        }
+        // Espace libre inconnu : la place n'est pas en cause, la question est posée.
+        assertEquals(ReceiveConsent.Decision.ASK, ReceiveConsent.decide(1_900_000, -1, resumable = false, refused = false))
     }
 
     @Test
-    fun autoAcceptAsksAbove100MiB() {
-        assertEquals(AutoAccept.Decision.ASK_LARGE, AutoAccept.decide(100 * mib + 1, 50 * gib))
-        assertEquals(AutoAccept.Decision.ASK_LARGE, AutoAccept.decide(4 * gib, -1))
-    }
-
-    @Test
-    fun autoAcceptAsksWhenSpaceIsShort() {
+    fun spaceMessageReplacesTheQuestion() {
         // Règle du cœur : fichier + temporaires (fichier + moitié + 64 Mio) dans la place libre.
-        assertEquals(5 * mib + 64 * mib, AutoAccept.neededBytes(2 * mib))
-        assertEquals(AutoAccept.Decision.ASK_SPACE, AutoAccept.decide(200 * mib, 100 * mib))
+        assertEquals(5 * mib + 64 * mib, ReceiveConsent.neededBytes(2 * mib))
+        fun d(size: Long, free: Long) = ReceiveConsent.decide(size, free, resumable = false, refused = false)
+        assertEquals(ReceiveConsent.Decision.ASK_SPACE, d(200 * mib, 100 * mib))
         // Cas relevé en relecture : 80 Mio avec 200 Mio libres, le cœur refuserait (264 Mio nécessaires).
-        assertEquals(AutoAccept.Decision.ASK_SPACE, AutoAccept.decide(80 * mib, 200 * mib))
-        // La place passe avant la taille.
-        assertEquals(AutoAccept.Decision.ASK_SPACE, AutoAccept.decide(500 * mib, gib))
-        assertEquals(AutoAccept.Decision.ASK_SPACE, AutoAccept.decide(2 * mib, 50 * mib))
-        assertEquals(AutoAccept.Decision.ACCEPT, AutoAccept.decide(2 * mib, AutoAccept.neededBytes(2 * mib)))
-        assertEquals(AutoAccept.Decision.ASK_SPACE, AutoAccept.decide(2 * mib, AutoAccept.neededBytes(2 * mib) - 1))
+        assertEquals(ReceiveConsent.Decision.ASK_SPACE, d(80 * mib, 200 * mib))
+        assertEquals(ReceiveConsent.Decision.ASK_SPACE, d(500 * mib, gib))
+        assertEquals(ReceiveConsent.Decision.ASK_SPACE, d(2 * mib, 50 * mib))
+        assertEquals(ReceiveConsent.Decision.ASK, d(2 * mib, ReceiveConsent.neededBytes(2 * mib)))
+        assertEquals(ReceiveConsent.Decision.ASK_SPACE, d(2 * mib, ReceiveConsent.neededBytes(2 * mib) - 1))
+    }
+
+    @Test
+    fun resumeAndRefusalComeFirst() {
+        // Fichier déjà accepté (session conservée) : reprise sans question, même si la place a
+        // baissé depuis (le cœur ne contrôle pas le budget en reprise).
+        assertEquals(ReceiveConsent.Decision.RESUME, ReceiveConsent.decide(200 * mib, 10 * mib, resumable = true, refused = false))
+        // Un refus passe avant tout.
+        assertEquals(ReceiveConsent.Decision.REFUSED, ReceiveConsent.decide(2 * mib, 50 * gib, resumable = false, refused = true))
+        assertEquals(ReceiveConsent.Decision.REFUSED, ReceiveConsent.decide(200 * mib, 10 * mib, resumable = true, refused = true))
     }
 
     @Test
@@ -93,7 +99,7 @@ class SimpleFlowTest {
         assertEquals(SimpleRxStage.CAMERA_ERROR, stage(cameraError = true))
         assertEquals(SimpleRxStage.STORAGE_LOW, stage(state = "LOW_STORAGE", announced = true))
         assertEquals(SimpleRxStage.FAILED, stage(state = "ERROR"))
-        // Acceptation automatique refusée par le cœur : visible, avec « Réessayer ».
+        // Confirmation refusée par le cœur : visible, avec « Réessayer ».
         assertEquals(
             SimpleRxStage.FAILED,
             SimpleReceive.stage(FastPhase.CAPTURE, true, false, true, true, false, false, "AWAIT_CONFIRMATION", true, false, false, null, acceptFailed = true),

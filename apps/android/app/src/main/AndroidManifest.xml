@@ -22,6 +22,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Vorqalux"
         android:usesCleartextTraffic="false"
@@ -55,7 +56,8 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
             android:exported="false"
             android:theme="@style/Theme.Vorqalux" />
-        <!-- Cible de partage du système (« Partager », VORQALUX) : relais EXPORTÉ et sans
+        <!-- Cible de partage du système (« Partager », VORQALUX), même icône que le lanceur (le « V »
+             du kit graphique) : relais EXPORTÉ et sans
              interface, qui ne fait que lire l'intention (fichier par URI content, texte seul) et
              ouvrir l'écran Envoyer, non exporté, en parcours simple. Un seul élément à la fois
              (ACTION_SEND_MULTIPLE non déclaré). Aucune permission de stockage : la lecture passe
@@ -65,6 +67,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:label="@string/share_label"
+            android:roundIcon="@mipmap/ic_launcher_round"
             android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter android:label="@string/share_label">

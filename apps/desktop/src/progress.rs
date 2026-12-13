@@ -225,6 +225,7 @@ mod tests {
             rate_bytes_per_s: None,
             y_mean: 120.0,
             complete: false,
+            pending_file: None,
         }
     }
 

@@ -31,6 +31,8 @@ object PlainText {
     const val ESTIMATED_DURATION = "Durée estimée"
     const val FLICKER_SOON = "L'écran va scintiller"
     const val I_UNDERSTAND = "J'ai compris"
+    const val RX_ASK_TITLE = "Recevoir ce fichier ?"
+    const val REFUSE = "Refuser"
 
     // ------------------------------------------------------------- accueil, À propos
     const val BACK = "Retour"
@@ -63,11 +65,9 @@ object PlainText {
     const val RX_STORAGE_LOW = "Le téléphone manque de place. Libérez de l'espace, puis réessayez."
     const val RX_FAILED = "La réception s'est arrêtée à cause d'un problème. Réessayez ; si cela se reproduit, redémarrez l'application."
     const val RX_CLOSING = "Fermeture…"
-    const val RX_ASK_LARGE_TITLE = "Fichier volumineux"
+    const val RX_ASK_LARGE_LINE = "C'est un gros fichier : la réception peut prendre longtemps."
+    const val RX_REFUSED_LINE = "Fichier refusé : il ne vous sera plus proposé tant que cet écran reste ouvert."
     const val RX_ASK_SPACE_TITLE = "Place insuffisante"
-    const val RX_ASK_OTHER_TITLE = "Recevoir ce fichier ?"
-    fun rxAskLarge(name: String, size: String): String =
-        "« $name » pèse $size. La réception peut prendre longtemps. Voulez-vous le recevoir ?"
     fun rxAskSpace(name: String, size: String, needed: String, free: String): String =
         "« $name » pèse $size. Pour le recevoir, il faut environ $needed de libre sur ce téléphone ; il en " +
             "reste $free. Libérez de la place, puis réessayez."
@@ -181,9 +181,9 @@ object PlainText {
         BACK, HOME_SENTENCE, HOME_SEND_LINE, HOME_RECEIVE_LINE, ABOUT_PROTOTYPE, ABOUT_OFFLINE, aboutVersion("0.2.1"),
         RX_CAMERA_NEEDED, RX_ALLOW_CAMERA, RX_CAMERA_REFUSED, RX_OPEN_SETTINGS, RX_NO_CAMERA, RX_OPENING, RX_SEARCH_HINT,
         RX_SIGNAL_LOST, RX_GET_CLOSER, RX_RESUMED, RX_VERIFYING, RX_RECEIVED_LINE, RX_SAVING, RX_SAVED, RX_SAVED_BAD, RX_SAVE_FAILED,
-        RX_NOT_VERIFIED, RX_CAMERA_BUSY, RX_STORAGE_LOW, RX_FAILED, RX_CLOSING, RX_ASK_LARGE_TITLE, RX_ASK_SPACE_TITLE,
-        RX_ASK_OTHER_TITLE,
-        rxAskLarge("photo.jpg", "120 Mio"), rxAskSpace("photo.jpg", "120 Mio", "364 Mio", "80 Mio"), rxAskOther("photo.jpg", "1,90 Mio"),
+        RX_NOT_VERIFIED, RX_CAMERA_BUSY, RX_STORAGE_LOW, RX_FAILED, RX_CLOSING, RX_ASK_SPACE_TITLE,
+        RX_ASK_TITLE, REFUSE, RX_ASK_LARGE_LINE, RX_REFUSED_LINE,
+        rxAskSpace("photo.jpg", "120 Mio", "364 Mio", "80 Mio"), rxAskOther("photo.jpg", "1,90 Mio"),
         rxFile("photo.jpg", "1,90 Mio"), percent(42),
         TX_INTRO, TX_SAFETY_TITLE, TX_SAFETY_TEXT, TX_SAFETY_HOW, TX_INSTRUCTION, TX_TOUCH_TO_STOP, TX_SENDING, TX_STOPPED,
         TX_STOPPED_LINE, TX_SEND_AGAIN, TX_UNAVAILABLE, TX_ADVICE_RESOLUTION, TX_ADVICE_WINDOW, TX_ADVICE_TOO_SMALL,

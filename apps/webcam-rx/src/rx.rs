@@ -199,6 +199,21 @@ pub struct ProgressSample {
     pub y_mean: f64,
     /// Fichier publié par la session.
     pub complete: bool,
+    /// Fichier annoncé qui attend l'accord de l'utilisateur (session en mode d'acceptation
+    /// `manual`, état `AWAIT_CONFIRMATION`) ; absent de la ligne de la console.
+    pub pending_file: Option<PendingFile>,
+}
+
+/// Fichier annoncé par l'émetteur, en attente de l'accord de l'utilisateur (manifeste en attente
+/// de l'instantané de la session).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PendingFile {
+    /// Identifiant du manifeste (64 chiffres hexadécimaux), à rendre à [`Report::take_confirm`].
+    pub manifest_id: String,
+    /// Nom assaini du fichier.
+    pub name: String,
+    /// Taille (octets).
+    pub size: u64,
 }
 
 impl ProgressSample {
@@ -320,6 +335,15 @@ fn sample(
         rate_bytes_per_s: s.throughput.verified_bytes_per_s_avg.filter(|r| *r > 0.0),
         y_mean: live.mean_x100.load(Ordering::Relaxed) as f64 / 100.0,
         complete: s.final_file.is_some(),
+        pending_file: s
+            .pending_manifest
+            .as_ref()
+            .filter(|_| s.state == "AWAIT_CONFIRMATION")
+            .map(|m| PendingFile {
+                manifest_id: m.manifest_id.clone(),
+                name: m.safe_name.clone(),
+                size: m.file_size,
+            }),
     };
     *prev = Prev {
         received: rec,
@@ -343,6 +367,20 @@ pub trait Report: Sync {
     fn started(&self, _desc: &crate::source::SourceDesc, _config: &str) {}
     /// Relevé de chaque seconde (même sans ligne de progression, `--quiet`).
     fn progress(&self, _sample: &ProgressSample) {}
+    /// Aperçu de la caméra (écran Recevoir) : si présent, le fil de capture y propose chaque
+    /// image APRÈS sa remise à la session ([`crate::preview`] : copie réduite, en mémoire, jamais
+    /// d'attente). Absent pour la console.
+    fn preview(&self) -> Option<&crate::preview::PreviewTap> {
+        None
+    }
+    /// Accord de l'utilisateur à transmettre à la session (identifiant d'un manifeste en
+    /// attente, [`PendingFile::manifest_id`]) : relevé toutes les 50 ms par le fil de relevé.
+    /// Toujours `None` pour la console (acceptation `first` de la ligne de commande).
+    fn take_confirm(&self) -> Option<String> {
+        None
+    }
+    /// Issue de l'accord transmis (`Err` : refus de la session, par exemple place insuffisante).
+    fn confirmed(&self, _manifest_id: &str, _result: Result<(), String>) {}
 }
 
 /// Console du binaire : sorties standard et d'erreur.
@@ -527,6 +565,10 @@ pub fn run_with(
                     if stop.load(Ordering::Acquire) {
                         return done_at;
                     }
+                    if let Some(id) = report_ref.take_confirm() {
+                        let r = session_ref.confirm(&id).map_err(|e| e.to_string());
+                        report_ref.confirmed(&id, r);
+                    }
                     std::thread::sleep(Duration::from_millis(50));
                 }
                 next += Duration::from_secs(1);
@@ -640,6 +682,10 @@ pub fn run_with(
                 _ => 5,
             };
             submits[k] += 1;
+            // Aperçu (écran Recevoir seulement) : après la remise à la session, sans attente.
+            if let Some(p) = report.preview() {
+                p.offer(&luma_buf, w, h);
+            }
             if rank % 4 == 0 {
                 let m = luma::mean(&luma_buf, 8);
                 lumas.0 += m;

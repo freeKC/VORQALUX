@@ -100,6 +100,24 @@ class PlainTextTest {
     }
 
     @Test
+    fun consentWordsMatchWindowsApplication() {
+        // Consentement à la réception : mots communs avec l'application Windows, tels quels.
+        assertEquals("Recevoir ce fichier ?", PlainText.RX_ASK_TITLE)
+        assertEquals("Recevoir", PlainText.RECEIVE)
+        assertEquals("Refuser", PlainText.REFUSE)
+        // Une ligne, sans terme technique (vérifié aussi par simplePathHasNoTechnicalWord).
+        for (t in listOf(PlainText.RX_ASK_TITLE, PlainText.REFUSE, PlainText.RX_ASK_LARGE_LINE, PlainText.RX_REFUSED_LINE)) {
+            assertTrue("« $t » absent de PlainText.all()", t in PlainText.all())
+            assertTrue(forbiddenIn(t).isEmpty())
+            assertTrue(!t.contains('\n'))
+        }
+        // La question ne montre que le nom et la taille (rxFile) : aucune empreinte, aucun terme
+        // technique ; l'empreinte reste sous « Détails ».
+        assertEquals("photo.jpg, 1,90 Mio", PlainText.rxFile("photo.jpg", "1,90 Mio"))
+        assertTrue(forbiddenIn(PlainText.RX_ASK_TITLE + " " + PlainText.rxFile("photo.jpg", "1,90 Mio")).isEmpty())
+    }
+
+    @Test
     fun senderNeverClaimsDelivery() {
         // L'émetteur est aveugle : la consigne renvoie à l'autre appareil, rien ne dit « reçu » ici.
         assertEquals(

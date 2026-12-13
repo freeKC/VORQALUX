@@ -8,7 +8,10 @@
 //! Deux clients, un seul chemin : le binaire `vq-webcam-rx` (ligne de commande, `src/main.rs`)
 //! et l'écran Recevoir de l'application de bureau (`apps/desktop`), qui construit les mêmes
 //! [`args::Args`], ouvre la source par [`open_source`] et reçoit par [`rx::run_with`] (le
-//! binaire passe par [`rx::run`], qui imprime sur la console).
+//! binaire passe par [`rx::run`], qui imprime sur la console). L'écran ajoute deux points
+//! facultatifs portés par son destinataire des messages ([`rx::Report`]), absents pour la
+//! console : l'aperçu de la caméra pour viser ([`preview`], en mémoire seulement) et l'accord
+//! de l'utilisateur au fichier annoncé ([`rx::Report::take_confirm`]).
 
 pub mod args;
 // Conversion de luminance et choix du mode : employés par la capture (Windows), éprouvés par
@@ -19,6 +22,7 @@ pub mod luma;
 pub mod mf;
 #[cfg_attr(not(windows), allow(dead_code))]
 pub mod mode;
+pub mod preview;
 pub mod record;
 pub mod rx;
 pub mod sim;

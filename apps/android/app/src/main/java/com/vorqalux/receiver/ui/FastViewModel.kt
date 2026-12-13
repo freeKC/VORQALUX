@@ -14,7 +14,6 @@ import com.vorqalux.receiver.camera.FastCameraStatus
 import com.vorqalux.receiver.camera.FastCaptureSettings
 import com.vorqalux.receiver.core.FastConfig
 import com.vorqalux.receiver.core.FastFinal
-import com.vorqalux.receiver.core.FastManifest
 import com.vorqalux.receiver.core.FastSnapshot
 import com.vorqalux.receiver.core.NativeError
 import com.vorqalux.receiver.core.StoredSession
@@ -31,6 +30,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -106,20 +106,19 @@ data class FastUiState(
     /** La dernière demande de permission caméra a été refusée (réglages de l'application proposés). */
     val permissionDenied: Boolean = false,
     /**
-     * Session du parcours simple (« Recevoir » de l'accueil) : réglages par défaut, fichier
-     * annoncé accepté sans confirmation sauf question ([question]).
+     * Session du parcours simple (« Recevoir » de l'accueil) : réglages par défaut, accord
+     * demandé pour chaque fichier annoncé ([question], [ConsentGate]).
      */
     val simple: Boolean = false,
     /** Réglages de la session ouverte (null hors session). */
     val active: FastSettings? = null,
-    /** Question du parcours simple en attente (fichier volumineux, place insuffisante). */
+    /** Question du parcours simple en attente (« Recevoir ce fichier ? », place insuffisante). */
     val question: AcceptQuestion? = null,
-    /** Parcours simple : l'acceptation du fichier annoncé a échoué (détail technique). */
+    /** Parcours simple : la confirmation du fichier accepté a échoué (détail technique). */
     val acceptError: String? = null,
+    /** Parcours simple : fichiers refusés pendant cette ouverture de l'écran (identifiants). */
+    val refused: Set<String> = emptySet(),
 )
-
-/** Question posée avant d'accepter un fichier annoncé, dans le parcours simple. */
-data class AcceptQuestion(val manifest: FastManifest, val decision: AutoAccept.Decision, val freeBytes: Long)
 
 /**
  * Coordination du mode rapide FF1 : session native ([FastEngine]), caméra 4K ([FastCamera]),
@@ -243,8 +242,8 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * Ouvre la session native rapide et la caméra 4K (dès que l'aperçu existe). [simple] : parcours
      * grand public : réglages PAR DÉFAUT ([FastSettings]) quels que soient ceux enregistrés par
-     * l'écran technique, et fichier annoncé accepté sans confirmation sauf question
-     * ([AutoAccept]) ; la configuration native est la même (acceptation `manual`, confirmée ici).
+     * l'écran technique, et accord demandé pour chaque fichier annoncé ([ConsentGate]) ; la
+     * configuration native est la même (acceptation `manual`, confirmée ici après « Recevoir »).
      */
     fun start(cameraId: String?, simple: Boolean = false) {
         if (engine.isOpen || _ui.value.phase == FastPhase.OPENING) return
@@ -253,7 +252,8 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val s = if (simple) FastSettings() else _ui.value.settings
-        decidedManifest = null
+        // Nouvelle session : la question est reposée ; les refus de cette ouverture de l'écran restent.
+        consent.newSession()
         meter.reset()
         _meter.value = null
         _ui.update {
@@ -268,6 +268,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                 // Fermeture précédente encore en cours (fil de fond) : le magasin serait pris.
                 if (!NativeCloser.awaitIdle(CLOSE_WAIT_MS)) error("[STORE_IN_USE] fermeture de la session précédente encore en cours")
                 val free = storage.freeBytes()
+                sessionBudget = free
                 val cfg = FastConfig(
                     frontThreads = s.frontThreads,
                     accept = FastConfig.ACCEPT_MANUAL,
@@ -323,49 +324,96 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                 _ui.update { it.copy(error = null) }
             } catch (e: Throwable) {
                 setError(e)
-                // Parcours simple : l'échec doit se voir (étape « problème », « Réessayer »).
-                if (_ui.value.simple) _ui.update { it.copy(acceptError = NativeError.from(e).userText()) }
+                // Parcours simple : l'échec doit se voir (étape « problème », « Réessayer »), sauf
+                // si un autre fichier attendait à cet instant (deux émetteurs, UNKNOWN_MANIFEST) :
+                // la confirmation est alors refaite quand ce fichier attend de nouveau.
+                val err = NativeError.from(e)
+                val transient = err.code == "UNKNOWN_MANIFEST" && _snapshot.value?.pendingManifest?.manifestId != manifestId
+                if (_ui.value.simple && !transient) _ui.update { it.copy(acceptError = err.userText()) }
             }
         }
     }
 
-    /** Dernier fichier annoncé déjà traité par l'acceptation automatique (un seul passage par fichier). */
-    @Volatile private var decidedManifest: String? = null
+    /** Consentement du parcours simple : refus de cette ouverture de l'écran, question en cours. */
+    private val consent = ConsentGate()
+
+    /** Budget disque de la session ouverte (place libre à l'ouverture ; négatif : inconnu). */
+    @Volatile private var sessionBudget = -1L
+
+    private fun nowMs(): Long = System.nanoTime() / 1_000_000L
 
     /**
-     * Parcours simple : fichier annoncé ([FastSnapshot.pendingManifest]) accepté tout de suite, ou
-     * question si [AutoAccept] l'exige. Rien après la publication d'un fichier (l'émetteur peut
-     * passer au suivant) ni hors capture.
+     * Nouvelle ouverture de l'écran simple « Recevoir » : les fichiers refusés lors d'une
+     * ouverture précédente seront de nouveau proposés.
      */
-    private fun autoAccept(snap: FastSnapshot) {
+    fun beginSimpleScreen() {
+        consent.newScreen()
+        _ui.update { it.copy(refused = emptySet(), question = null) }
+    }
+
+    /**
+     * Parcours simple : fichier annoncé ([FastSnapshot.pendingManifest]) : « Recevoir ce
+     * fichier ? », message de place, reprise sans question d'un fichier déjà accepté, ou rien
+     * pour un fichier refusé ([ConsentGate]). Rien après la publication d'un fichier (l'émetteur
+     * peut passer au suivant) ni hors capture.
+     */
+    private fun askConsent(snap: FastSnapshot) {
         val u = _ui.value
-        if (!u.simple || u.phase != FastPhase.CAPTURE || snap.finalFile != null) return
-        val m = snap.pendingManifest?.takeIf { snap.state == "AWAIT_CONFIRMATION" }
-        // Question devenue sans objet (l'émetteur est passé à un autre fichier, ou plus rien
-        // n'attend) : elle est retirée, pour ne pas confirmer ni fermer à tort.
-        u.question?.let { q -> if (q.manifest.manifestId != m?.manifestId) _ui.update { it.copy(question = null) } }
-        if (m == null || m.manifestId == decidedManifest) return
-        decidedManifest = m.manifestId
-        val free = storage.freeBytes()
-        when (val d = AutoAccept.decide(m.fileSize, free)) {
-            AutoAccept.Decision.ACCEPT -> {
-                Log.i(TAG, "parcours simple : fichier annoncé accepté sans question (${m.fileSize} octets, $free libres)")
-                confirm(m.manifestId)
+        if (!u.simple || u.phase != FastPhase.CAPTURE) return
+        val m = SimpleReceive.consentCandidate(snap.state, snap.pendingManifest, snap.finalFile != null)
+        when (val a = consent.onAnnounced(m, u.question, nowMs()) { SimpleReceive.spaceForConsent(storage.freeBytes(), sessionBudget) }) {
+            ConsentAction.None -> Unit
+            // Question devenue sans objet (fichier plus annoncé depuis quelques secondes) : elle
+            // est retirée, pour ne pas confirmer à tort ; jamais une question posée entre-temps.
+            is ConsentAction.Withdraw -> _ui.update { if (it.question?.manifest?.manifestId == a.manifestId) it.copy(question = null) else it }
+            is ConsentAction.Ask -> _ui.update { it.copy(question = a.question) }
+            is ConsentAction.Confirm -> {
+                Log.i(TAG, "parcours simple : fichier déjà accepté, confirmation sans question")
+                _ui.update { if (it.question?.manifest?.manifestId == a.manifestId) it.copy(question = null) else it }
+                confirm(a.manifestId)
             }
-            else -> _ui.update { it.copy(question = AcceptQuestion(m, d, free)) }
         }
     }
 
-    /** Réponse à la question du parcours simple : accepter, ou quitter la session. */
-    fun answerQuestion(accept: Boolean) {
-        val q = _ui.value.question ?: return
-        _ui.update { it.copy(question = null) }
-        if (!accept) {
-            leave()
-        } else if (_snapshot.value?.pendingManifest?.manifestId == q.manifest.manifestId) {
-            // Seulement si ce fichier est encore celui qui attend.
-            confirm(q.manifest.manifestId)
+    /**
+     * « Recevoir » sur la question du fichier [manifestId] : confirmation, seulement si cette
+     * question est encore posée et ce fichier encore celui qui attend.
+     */
+    fun acceptAnnounced(manifestId: String) {
+        // Retrait atomique : seulement si c'est encore cette question qui est posée.
+        val q = _ui.getAndUpdate { if (it.question?.manifest?.manifestId == manifestId) it.copy(question = null) else it }
+            .question?.takeIf { it.manifest.manifestId == manifestId } ?: return
+        // Retenu pour la session : si un autre fichier attend à cet instant (deux émetteurs), la
+        // confirmation est refaite dès que celui-ci attend de nouveau (ConsentGate).
+        val waiting = _snapshot.value?.pendingManifest?.manifestId == manifestId
+        consent.accept(manifestId, nowMs(), confirmSent = waiting)
+        Log.i(TAG, "parcours simple : fichier accepté par l'utilisateur (${q.manifest.fileSize} octets)")
+        if (waiting) confirm(manifestId)
+    }
+
+    /**
+     * « Refuser » : retour à la recherche sans quitter l'écran ; ce fichier n'est plus proposé
+     * pendant cette ouverture de l'écran. Rien n'est écrit (la session native n'a pas de refus :
+     * le fichier reste en attente dans le cœur, sans écriture).
+     */
+    fun refuseAnnounced(manifestId: String) {
+        _ui.value.question?.takeIf { it.manifest.manifestId == manifestId } ?: return
+        consent.refuse(manifestId)
+        Log.i(TAG, "parcours simple : fichier refusé par l'utilisateur")
+        _ui.update {
+            it.copy(
+                question = it.question?.takeIf { q -> q.manifest.manifestId != manifestId },
+                refused = consent.refusedIds(),
+            )
         }
+    }
+
+    /** Message de place insuffisante sur le fichier [manifestId] : « Réessayer » ou « Annuler », la session est fermée. */
+    fun closeSpaceQuestion(manifestId: String) {
+        val q = _ui.getAndUpdate { if (it.question?.manifest?.manifestId == manifestId) it.copy(question = null) else it }
+            .question?.takeIf { it.manifest.manifestId == manifestId } ?: return
+        consent.dismiss(q.manifest.manifestId)
+        leave()
     }
 
     fun refocus() = camera.refocus()
@@ -413,7 +461,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                 if (snap != null && isActive) {
                     _snapshot.value = snap
                     _meter.value = meter.update(System.nanoTime() / 1_000_000L, MeterSample.of(snap))
-                    if (snap.isVerifiedComplete && _ui.value.phase == FastPhase.CAPTURE) onComplete() else autoAccept(snap)
+                    if (snap.isVerifiedComplete && _ui.value.phase == FastPhase.CAPTURE) onComplete() else askConsent(snap)
                 }
                 delay(POLL_MS)
             }

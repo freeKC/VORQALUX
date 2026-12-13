@@ -62,7 +62,7 @@ import com.vorqalux.receiver.tx.TxSettingsStore
 /**
  * Accueil de l'application, parcours grand public : deux actions, « Envoyer » (émission par
  * l'écran, réglages automatiques) et « Recevoir » (réception par la caméra, réglages automatiques,
- * acceptation automatique), sans terme technique ni choix à faire. Les outils scientifiques
+ * accord demandé pour chaque fichier), sans terme technique ni choix à faire. Les outils scientifiques
  * (réglages de l'émission, écrans techniques, récepteur d'origine P0, diagnostics, traces) sont
  * derrière une entrée discrète : « À propos » en bas de l'accueil, puis « Outils experts ».
  */

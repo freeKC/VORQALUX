@@ -129,7 +129,13 @@ d'émission expérimental de l'émetteur Windows), et une crate interne
 [`vq-frame`](crates/vq-frame) pour les contrats d'image de caméra. Deux applications existent en
 versions de développement, plus un outil en ligne de commande. Toutes deux ont un accueil simple
 **Envoyer / Recevoir**, aux réglages automatiques et sans vocabulaire technique (les outils experts
-sont derrière un écran À propos). Ce qui a servi sur du matériel réel : l'émetteur Windows en plein
+sont derrière un écran À propos). Sur l'écran Recevoir des deux applications, chaque fichier annoncé
+demande désormais l'accord de l'utilisateur (« Recevoir ce fichier ? », boutons Recevoir / Refuser ;
+un fichier déjà accepté reprend sans nouvelle question) ; il n'y a plus d'acceptation automatique. L'écran Recevoir de l'application Windows montre ce que voit
+la caméra, pour aider à viser : en miroir, à partir d'une copie réduite gardée en mémoire seulement
+(aucune image n'est écrite sur disque), dans un cadre dont la couleur dépend de la part d'images où
+la trame VORQALUX est vue. Les deux applications ont pour icône le « V » de l'identité graphique
+(icône adaptative sous Android). Ce qui a servi sur du matériel réel : l'émetteur Windows en plein
 écran et le récepteur Android dans les séances filmées, et, le 2026-12-13, l'écran Envoyer de
 l'application Windows reçu par l'écran Recevoir de l'application Android dans trois sessions sur
 trois (fichiers d'environ 1,9 Mo, SHA-256 identique, 10 à 21 s ; un téléphone, un écran, tenu à la
@@ -138,10 +144,17 @@ pour la première fois (un défaut qui figeait l'écran Envoyer sur un appareil 
 corrigé) : 19,96 états par seconde pendant 371 s à 119,88 Hz mesurés, 0,61 % d'états tenus trop
 longtemps, pixels exacts, trame de 2528 x 1344 dans la mise en page de l'application ; le démarrage
 depuis le menu de partage d'Android et les arrêts immédiats ont été constatés par le propriétaire.
-**Pas encore fonctionnel ou pas encore exécuté** : la réception de l'émission du téléphone par la
-webcam d'un PC (un essai, sans succès, pas encore analysé ; le chemin webcam n'est sinon vérifié
-que par le rejeu d'une capture enregistrée), et l'affichage de la progression d'après les symboles
-collectés. Une émission fenêtrée a été lue par le téléphone dans un essai informel arrêté à 80 %
+Toujours le 2026-12-13, l'émission du téléphone (dans la mise en page de l'application) a été filmée
+par la webcam 720p intégrée d'un portable (1280 × 720, 29 images/s) et décodée par l'écran Recevoir
+de l'application Windows, en deux essais (étiquette MESURE). Sans l'aperçu de la caméra : trame
+verrouillée sur 13 % des images, 121 blocs décodés (242 symboles) en 550 s, pour un fichier de
+76,7 Mo hors de portée. Avec l'aperçu : trame verrouillée sur 88 % des images, bandeau lu sur 72 %,
+526 blocs décodés, 1 052 symboles utiles sur les 8 200 nécessaires en 148 s pour un fichier de
+1,93 Mo, arrêté avant la fin : environ 7 symboles par seconde (environ 1,8 Kio/s). Dans les deux
+essais, la webcam n'a lu que le type le plus robuste du programme émis (`c8:0`). La chaîne du
+téléphone vers la webcam fonctionne au niveau de ce type robuste, mais **aucun fichier n'a encore
+été reconstruit dans ce sens** ; le débit accessible à une webcam 720p est une question ouverte.
+**Pas encore exécuté** : l'affichage de la progression d'après les symboles collectés. Une émission fenêtrée a été lue par le téléphone dans un essai informel arrêté à 80 %
 d'un fichier de 25,5 Mo. La trame émise est ajustée à la surface
 disponible par une règle unique, sans aucun format optique nouveau ; ni ABI C, ni autre liaison,
 ni SDK Web. Les crates de format et de rendu
@@ -298,7 +311,10 @@ partie d'aucun des deux contrôles. À noter :
 sur cette machine, l'heuristique d'un antivirus a mis en quarantaine quelques exécutables de test
 tout juste compilés dans des dossiers de compilation neufs (faux positifs sur des binaires non
 signés) ; les tests concernés passent quand on les relance, et exclure le dossier de compilation
-de l'analyse l'évite.
+de l'analyse l'évite. Le 2026-12-13, le contrôle complet de la machine de développement est passé
+sur le code de cet instantané (révision privée `76618be`) : 1 065 tests passent, 0 échoue, 21 sont
+ignorés ; la mise en forme, les lints, le contrôle des dépendances et les étapes WebAssembly
+passent aussi.
 
 - `tools/env.sh` configure la chaîne d'outils **de la machine de développement d'origine**
   (chemins Windows écrits en dur). Il ne fonctionnera pas tel quel ailleurs : installez votre
@@ -339,13 +355,13 @@ de l'analyse l'évite.
 | `crates/softfec`, `crates/fast` | blocs LDPC à décision souple ; profil rapide expérimental FF1 / FF1-H (réception) |
 | `crates/vq-ff1` | format FF1 et rendu, déplacés à l'identique hors de `crates/fast` ; interne |
 | `crates/ffi` | pont JNI du récepteur Android : liaison JNI et table des poignées seulement, au-dessus du runtime de réception de `crates/vorqalux-rx` |
-| `crates/ffi-tx` | pont JNI expérimental de l'émission sur Android (bibliothèque native distincte), au-dessus de la seule façade d'émission `crates/vorqalux-tx` : cœur sans JNI, testé sur PC, et liaison JNI mince ; pas encore exécuté sur un appareil |
+| `crates/ffi-tx` | pont JNI expérimental de l'émission sur Android (bibliothèque native distincte), au-dessus de la seule façade d'émission `crates/vorqalux-tx` : cœur sans JNI, testé sur PC, et liaison JNI mince ; employé par l'écran Envoyer de l'application Android, exécuté pour la première fois sur un appareil le 2026-12-13 |
 | `crates/vq-replay` | crate d'outil : lecteur unique des jeux de capture enregistrés, partagé par l'outil en ligne de commande et les bancs de recherche |
 | `crates/vorqalux-tx`, `crates/vorqalux-rx` | façades d'émission et de réception : réexports du moteur existant ; `vorqalux-rx` porte aussi le runtime de réception (sessions, fils, consentement, instantanés et traces JSON, magasin persistant), déplacé à l'identique hors de `crates/ffi` ; `vorqalux-tx` porte aussi le runtime d'émission (cadence, producteur d'états FF1, journaux, chemins hors écran), déplacé à l'identique hors de `apps/desktop` ; expérimentales, API 0.x instable, non publiées comme paquets |
 | `apps/cli` | outil de recherche en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) ; il emploie directement des crates internes et n'est pas un exemple des SDK |
-| `apps/desktop` | application Windows, paquet `vorqalux-desktop`, binaire `vorqalux-tx` (wgpu, egui) : émetteur plein écran et ligne de commande au-dessus du runtime d'émission de `crates/vorqalux-tx` ; accueil expérimental Envoyer / Recevoir / Mode avancé, émission dans une fenêtre redimensionnable (la trame est réajustée à la fenêtre, le même fichier se poursuit) et réception par webcam par la bibliothèque de `apps/webcam-rx` ; les nouveaux écrans n'ont pas encore été exécutés à l'écran ni avec une caméra réelle |
-| `apps/android` | application Android (Kotlin, Compose, Camera2) : récepteur, avec un mode multicapteur expérimental de débogage, et premier écran Envoyer expérimental (accueil Envoyer / Recevoir / Mode avancé ; émission pas encore exécutée sur un appareil) |
-| `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; pas encore essayé sur une émission réelle ; aussi une bibliothèque employée par l'écran Recevoir de l'application Windows |
+| `apps/desktop` | application Windows, paquet `vorqalux-desktop`, binaire `vorqalux-tx` (wgpu, egui) : émetteur plein écran et ligne de commande au-dessus du runtime d'émission de `crates/vorqalux-tx` ; accueil expérimental Envoyer / Recevoir / Mode avancé, émission dans une fenêtre redimensionnable (la trame est réajustée à la fenêtre, le même fichier se poursuit) et réception par webcam par la bibliothèque de `apps/webcam-rx`, avec un aperçu de la caméra en miroir gardé en mémoire et une question d'accord pour chaque fichier annoncé ; les deux écrans ont servi sur du matériel réel le 2026-12-13 (voir plus haut) |
+| `apps/android` | application Android (Kotlin, Compose, Camera2) : récepteur, avec un mode multicapteur expérimental de débogage, et premier écran Envoyer expérimental (accueil Envoyer / Recevoir / Mode avancé ; première émission sur un appareil le 2026-12-13) ; accord demandé pour chaque fichier annoncé |
+| `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; sur une émission réelle du téléphone, n'a lu que le type robuste et n'a encore reconstruit aucun fichier (voir plus haut) ; aussi une bibliothèque employée par l'écran Recevoir de l'application Windows |
 | `lab/` | Optical Lab : workspace séparé de caractérisation du canal écran → caméra |
 | `tools/` | scripts et oracle Python indépendant (`tools/sim`) |
 | `docs/` | architecture, décisions (`docs/adr`), rapports et leurs pièces (`docs/reports`), SBOM |

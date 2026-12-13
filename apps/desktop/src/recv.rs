@@ -10,8 +10,19 @@
 //!   aucune. Seul le bouton « Lire les formats annoncés » du mode avancé active la caméra choisie,
 //!   le temps de lire ses types de média, sans flux ni image.
 //! * Aucune image de la caméra n'est écrite sur disque par défaut (l'enregistrement d'un jeu pour
-//!   rejeu est un choix du mode avancé) ; aucun aperçu vidéo. Le magasin de la session (chunks
-//!   vérifiés, pour la reprise) et le bilan JSON sont dans un dossier de données local.
+//!   rejeu est un choix du mode avancé). Le magasin de la session (chunks vérifiés, pour la
+//!   reprise) et le bilan JSON sont dans un dossier de données local.
+//! * Aperçu pour viser : pendant la réception seulement, la bibliothèque dépose une copie
+//!   RÉDUITE de la luminance ([`vq_webcam_rx::preview`], au plus 12,5 images par seconde, jamais
+//!   d'attente pour la capture) que l'écran affiche en niveaux de gris dans un cadre de visée
+//!   (couleur d'après [`crate::aim`]) ; en mémoire seulement, rien n'est écrit ni envoyé, et la
+//!   texture est libérée à la fin de la réception.
+//! * Consentement : le parcours simple reçoit en mode d'acceptation `manual` ; dès qu'un fichier
+//!   est annoncé, l'écran demande « Recevoir ce fichier ? » (nom, taille, « Recevoir »,
+//!   « Refuser ») et la session ne crée la réception qu'après « Recevoir ». « Refuser » revient
+//!   à la recherche ; un fichier déjà accepté (session dans le magasin) reprend sans question.
+//!   Outils experts : premier fichier accepté (comportement de la ligne de commande) sauf case
+//!   « Demander avant de recevoir ».
 //! * Aucun réseau. La réception n'influence jamais une émission : l'application n'en lance
 //!   aucune pendant une réception, et l'écran Envoyer n'affiche rien de la réception.
 //! * Parcours simple ([`RecvState::ui_simple`]) : c'est le clic sur « Recevoir » qui ouvre la
@@ -30,9 +41,11 @@ use std::time::{Duration, Instant};
 use egui::RichText;
 use vq_webcam_rx::args::{Args, CameraSel, Ctl};
 use vq_webcam_rx::mode::{ModeRequest, NativeMode};
-use vq_webcam_rx::rx::{self, ProgressSample, Report, RunOutcome};
+use vq_webcam_rx::preview::PreviewTap;
+use vq_webcam_rx::rx::{self, PendingFile, ProgressSample, Report, RunOutcome};
 use vq_webcam_rx::source::SourceDesc;
 
+use crate::aim::{self, ExposureWatch, FrameSeen};
 use crate::brand;
 use crate::cadence::{fr, human_duration, human_size};
 use crate::plain::{self, big_button, details};
@@ -43,6 +56,14 @@ pub type Wake = Arc<dyn Fn() + Send + Sync>;
 
 /// Nom du bilan JSON de la dernière réception, dans le dossier de données.
 pub const BILAN_NAME: &str = "bilan-derniere-reception.json";
+
+/// Réglage de session du parcours simple : accord de l'utilisateur avant toute réception
+/// (décision du propriétaire du 2026-12-13, « on garde le consentement »). Seul réglage passé à
+/// la session ; tous les autres gardent les défauts du produit.
+pub const ASK_CONFIG: &str = r#"{"accept":"manual"}"#;
+
+/// Largeur maximale de l'aperçu à l'écran (points).
+const PREVIEW_MAX_W: f32 = 480.0;
 
 /// Format de capture demandé.
 #[derive(Debug, Clone, PartialEq)]
@@ -160,6 +181,8 @@ pub struct RecvForm {
     pub expect_sha256: String,
     /// Réglages de session supplémentaires (objet JSON, comme `--config`).
     pub extra_config: String,
+    /// Outils experts : demander l'accord avant de recevoir (parcours simple : toujours).
+    pub ask_consent: bool,
 }
 
 /// Dossier personnel de l'utilisateur, s'il est connu.
@@ -192,6 +215,7 @@ impl RecvForm {
             record: None,
             expect_sha256: String::new(),
             extra_config: String::new(),
+            ask_consent: false,
         }
     }
 
@@ -201,7 +225,8 @@ impl RecvForm {
     }
 
     /// Arguments de la bibliothèque du récepteur. Hors mode avancé, seuls la caméra, le format
-    /// et le dossier de sortie comptent : les réglages avancés gardent leurs défauts.
+    /// et le dossier de sortie comptent : les réglages avancés gardent leurs défauts, et la
+    /// session demande l'accord de l'utilisateur ([`ASK_CONFIG`]).
     pub fn args(&self, advanced: bool) -> Result<Args, String> {
         let mut a = Args::default();
         a.capture.camera = CameraSel::Index(self.camera);
@@ -217,6 +242,7 @@ impl RecvForm {
         a.bilan = Some(self.data_dir.join(BILAN_NAME));
         a.quiet = true;
         if !advanced {
+            a.config = Some(ASK_CONFIG.into());
             return Ok(a);
         }
         if let SourceChoice::Replay(d) = &self.source {
@@ -247,6 +273,11 @@ impl RecvForm {
                 return Err(format!("seuil de pureté {p} hors de ]0, 1]"));
             }
             cfg.insert("ruler_purity".into(), serde_json::json!(p));
+        }
+        if self.ask_consent {
+            // Un `accept` donné dans les réglages JSON l'emporte.
+            cfg.entry("accept")
+                .or_insert_with(|| serde_json::json!("manual"));
         }
         if !cfg.is_empty() {
             let text = serde_json::Value::Object(cfg).to_string();
@@ -289,6 +320,22 @@ pub struct Live {
     /// Dernières lignes d'information de la réception (au plus 40).
     pub notes: Vec<String>,
     pub outcome: Option<Result<RunOutcome, String>>,
+    /// Réponses de l'utilisateur aux fichiers annoncés, pour cette réception.
+    pub consent: Consent,
+}
+
+/// Réponses de l'utilisateur aux fichiers annoncés (identifiants de manifeste), pour une
+/// réception : chaque fichier n'est demandé qu'une fois ; « Réessayer » repart de zéro.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Consent {
+    /// Accord à transmettre à la session (pris par le fil de relevé dans les 50 ms).
+    pub request: Option<String>,
+    /// Fichiers acceptés.
+    pub accepted: Vec<String>,
+    /// Fichiers refusés (ou dont l'accord a été refusé par la session).
+    pub refused: Vec<String>,
+    /// Refus de la session à un accord (message brut, « Détails »).
+    pub failed: Option<String>,
 }
 
 /// Relevés gardés pour la progression (un par seconde).
@@ -318,6 +365,7 @@ impl Live {
             reading: None,
             notes: Vec::new(),
             outcome: None,
+            consent: Consent::default(),
         }
     }
 }
@@ -329,6 +377,7 @@ fn lock(m: &Mutex<Live>) -> std::sync::MutexGuard<'_, Live> {
 /// Messages de la réception vers l'écran.
 struct ScreenReport {
     live: Arc<Mutex<Live>>,
+    preview: Arc<PreviewTap>,
     wake: Wake,
 }
 
@@ -363,12 +412,30 @@ impl Report for ScreenReport {
         lock(&self.live).push_sample(sample);
         (self.wake)();
     }
+    fn preview(&self) -> Option<&PreviewTap> {
+        Some(&self.preview)
+    }
+    fn take_confirm(&self) -> Option<String> {
+        lock(&self.live).consent.request.take()
+    }
+    fn confirmed(&self, manifest_id: &str, result: Result<(), String>) {
+        if let Err(e) = result {
+            let mut l = lock(&self.live);
+            let c = &mut l.consent;
+            c.accepted.retain(|a| a != manifest_id);
+            c.refused.push(manifest_id.to_string());
+            c.failed = Some(e);
+        }
+        (self.wake)();
+    }
 }
 
 /// Réception en cours (fil dédié, qui possède la caméra).
 pub struct RecvJob {
     stop: Arc<AtomicBool>,
     pub live: Arc<Mutex<Live>>,
+    /// Aperçu de la caméra déposé par le fil de capture (en mémoire seulement).
+    pub preview: Arc<PreviewTap>,
     handle: Option<JoinHandle<()>>,
     pub started: Instant,
 }
@@ -379,12 +446,14 @@ impl RecvJob {
     pub fn spawn(args: Args, wake: Wake) -> RecvJob {
         let stop = Arc::new(AtomicBool::new(false));
         let live = Arc::new(Mutex::new(Live::new()));
-        let (stop2, live2) = (stop.clone(), live.clone());
+        let preview = Arc::new(PreviewTap::new());
+        let (stop2, live2, preview2) = (stop.clone(), live.clone(), preview.clone());
         let handle = std::thread::Builder::new()
             .name("vq-recv".into())
             .spawn(move || {
                 let report = ScreenReport {
                     live: live2.clone(),
+                    preview: preview2,
                     wake: wake.clone(),
                 };
                 let r = match vq_webcam_rx::open_source(&args) {
@@ -416,8 +485,39 @@ impl RecvJob {
         RecvJob {
             stop,
             live,
+            preview,
             handle,
             started: Instant::now(),
+        }
+    }
+
+    /// Fichier annoncé qui attend une réponse : présent dans le dernier relevé, ni accepté ni
+    /// refusé pendant cette réception.
+    pub fn question(&self) -> Option<PendingFile> {
+        let l = lock(&self.live);
+        let p = l.sample.as_ref()?.pending_file.clone()?;
+        let c = &l.consent;
+        (!c.accepted.contains(&p.manifest_id) && !c.refused.contains(&p.manifest_id)).then_some(p)
+    }
+
+    /// Réponse de l'utilisateur : « Recevoir » transmet l'accord à la session (fil de relevé),
+    /// « Refuser » écarte ce fichier pour cette réception (la recherche continue).
+    pub fn answer(&self, manifest_id: &str, accept: bool) {
+        let mut l = lock(&self.live);
+        let c = &mut l.consent;
+        if c.accepted
+            .iter()
+            .chain(&c.refused)
+            .any(|x| x == manifest_id)
+        {
+            return;
+        }
+        if accept {
+            c.accepted.push(manifest_id.to_string());
+            c.request = Some(manifest_id.to_string());
+            c.failed = None;
+        } else {
+            c.refused.push(manifest_id.to_string());
         }
     }
 
@@ -499,6 +599,14 @@ pub struct RecvState {
     /// Parcours simple : caméra changée pendant une réception ; elle reprend sur la nouvelle à
     /// la fin de l'arrêt.
     restart_pending: bool,
+    /// Aperçu affiché (texture egui, en mémoire ; libérée à la fin de la réception).
+    preview_tex: Option<egui::TextureHandle>,
+    /// Taille de l'image d'aperçu (pixels).
+    preview_size: Option<[u32; 2]>,
+    /// Images d'aperçu affichées pendant la réception en cours.
+    pub preview_shown: u64,
+    /// Exposition d'après les images d'aperçu.
+    exposure: ExposureWatch,
     wake: Wake,
 }
 
@@ -520,8 +628,64 @@ impl RecvState {
             message: None,
             auto_start: false,
             restart_pending: false,
+            preview_tex: None,
+            preview_size: None,
+            preview_shown: 0,
+            exposure: ExposureWatch::default(),
             wake,
         }
+    }
+
+    /// Aperçu : prend la dernière image déposée par le fil de capture et la met dans la texture
+    /// (niveaux de gris) ; demande un nouvel affichage dans 80 ms tant que la réception dure.
+    fn update_preview(&mut self, ctx: &egui::Context) {
+        let Some(job) = &self.job else {
+            return;
+        };
+        ctx.request_repaint_after(Duration::from_millis(80));
+        let Some(f) = job.preview.take() else {
+            return;
+        };
+        if let Some(s) = aim::luma_stats(&f.luma) {
+            self.exposure.push(s);
+        }
+        let img = egui::ColorImage::from_gray([f.width as usize, f.height as usize], &f.luma);
+        match &mut self.preview_tex {
+            Some(t) => t.set(img, egui::TextureOptions::LINEAR),
+            None => {
+                self.preview_tex =
+                    Some(ctx.load_texture("vq-apercu-camera", img, egui::TextureOptions::LINEAR));
+            }
+        }
+        self.preview_size = Some([f.width, f.height]);
+        self.preview_shown += 1;
+    }
+
+    /// Fin de la réception : l'aperçu disparaît (texture libérée).
+    fn drop_preview(&mut self) {
+        self.preview_tex = None;
+        self.preview_size = None;
+        self.preview_shown = 0;
+        self.exposure = ExposureWatch::default();
+    }
+
+    /// Aperçu, cadre de visée et aide à l'exposition (parcours simple et outils experts).
+    fn preview_block(
+        &self,
+        ui: &mut egui::Ui,
+        sample: Option<&ProgressSample>,
+        reading: Option<&Reading>,
+    ) {
+        preview_ui(
+            ui,
+            self.preview_tex.as_ref(),
+            self.preview_size,
+            aim::frame_seen(sample),
+        );
+        if let Some(h) = self.exposure.hint(aim::going_well(sample, reading)) {
+            ui.colored_label(brand::WARNING, h);
+        }
+        ui.small(plain::PREVIEW_PRIVATE);
     }
 
     /// Au moins une caméra est connue.
@@ -647,6 +811,7 @@ impl RecvState {
         if let Some(mut j) = self.job.take() {
             j.shutdown(grace);
         }
+        self.drop_preview();
     }
 
     /// Avance les travaux de fond.
@@ -680,6 +845,7 @@ impl RecvState {
                 self.last_notes = std::mem::take(&mut lock(&j.live).notes);
                 self.last = Some(r);
                 self.job = None;
+                self.drop_preview();
                 if std::mem::take(&mut self.restart_pending) {
                     // Parcours simple : caméra changée en cours de réception.
                     self.last = None;
@@ -807,13 +973,16 @@ impl RecvState {
         }
     }
 
-    /// Réception en cours : consigne, état en trois temps, progression, « Arrêter ».
-    fn simple_live(&self, ui: &mut egui::Ui) {
+    /// Réception en cours : consigne, question « Recevoir ce fichier ? » dès qu'un fichier est
+    /// annoncé, état en trois temps, progression, aperçu de la caméra dans son cadre de visée,
+    /// aide à l'exposition, « Arrêter ».
+    fn simple_live(&mut self, ui: &mut egui::Ui) {
+        self.update_preview(ui.ctx());
         let Some(job) = &self.job else {
             return;
         };
-        // Valeurs lues puis verrou rendu (l'arrêt reprend le même verrou).
-        let (phase, receiving) = {
+        // Valeurs lues puis verrou rendu (l'arrêt et la réponse reprennent le même verrou).
+        let (phase, receiving, sample, reading, refused, failed) = {
             let l = lock(&job.live);
             let receiving = l.sample.as_ref().and_then(|s| {
                 s.file_size.map(|n| {
@@ -824,8 +993,16 @@ impl RecvState {
                     )
                 })
             });
-            (l.phase, receiving)
+            (
+                l.phase,
+                receiving,
+                l.sample.clone(),
+                l.reading.clone(),
+                !l.consent.refused.is_empty(),
+                l.consent.failed.clone(),
+            )
         };
+        let question = job.question();
         ui.label(
             RichText::new(plain::AIM)
                 .strong()
@@ -833,17 +1010,27 @@ impl RecvState {
                 .color(egui::Color32::WHITE),
         );
         ui.add_space(6.0);
-        match (phase, &receiving) {
-            (Phase::Opening, _) => {
+        match (phase, &question, &receiving) {
+            (Phase::Opening, _, _) => {
                 ui.label(RichText::new(plain::OPENING_CAMERA).size(18.0));
             }
-            (Phase::Stopping, _) => {
+            (Phase::Stopping, _, _) => {
                 ui.label(RichText::new(plain::STOPPING).size(18.0));
             }
-            (_, None) => {
-                ui.label(RichText::new(plain::SEARCHING).size(18.0));
+            (_, Some(q), _) => {
+                if let Some(accept) = consent_question(ui, q) {
+                    job.answer(&q.manifest_id, accept);
+                }
             }
-            (_, Some((reading, name, size))) => {
+            (_, None, None) => {
+                ui.label(RichText::new(plain::SEARCHING).size(18.0));
+                if failed.is_some() {
+                    ui.colored_label(brand::ERROR, plain::ACCEPT_FAILED);
+                } else if refused {
+                    ui.label(plain::REFUSED_WAITING);
+                }
+            }
+            (_, None, Some((reading, name, size))) => {
                 ui.label(RichText::new(plain::RECEIVING).size(18.0));
                 // Symboles collectés (pas seulement les octets vérifiés, qui ne montent qu'à la
                 // fin de chaque chunk) ; jamais en recul, 100 % seulement à « Fichier reçu ».
@@ -872,6 +1059,8 @@ impl RecvState {
             }
         }
         ui.add_space(6.0);
+        self.preview_block(ui, sample.as_ref(), reading.as_ref());
+        ui.add_space(6.0);
         if ui
             .add_enabled(phase != Phase::Stopping, big_button(plain::STOP))
             .clicked()
@@ -879,6 +1068,8 @@ impl RecvState {
             job.request_stop();
         }
         let live = job.live.clone();
+        let stats = job.preview.stats();
+        let last = self.exposure.last;
         details(ui, "simple_recv_live", |ui| {
             let l = lock(&live);
             if let Some(d) = &l.desc {
@@ -887,6 +1078,10 @@ impl RecvState {
             if let Some(s) = &l.sample {
                 indicators(ui, s);
             }
+            if let Some(e) = &failed {
+                ui.small(format!("Accord refusé par la session : {e}"));
+            }
+            preview_details(ui, &stats, last);
             notes(ui, &l.notes, &l.config);
         });
     }
@@ -957,6 +1152,7 @@ impl RecvState {
     /// Écran Recevoir. `sending` : une émission est en cours (réception refusée).
     pub fn ui(&mut self, ui: &mut egui::Ui, advanced: bool, sending: bool) {
         self.poll();
+        self.update_preview(ui.ctx());
         if self.cameras.is_none() && !self.listing {
             self.list_cameras();
         }
@@ -1041,6 +1237,17 @@ impl RecvState {
                 if advanced {
                     notes(ui, &live.notes, &live.config);
                 }
+                let (sample, reading) = (live.sample.clone(), live.reading.clone());
+                drop(live);
+                if let Some(q) = job.question() {
+                    ui.separator();
+                    if let Some(accept) = consent_question(ui, &q) {
+                        job.answer(&q.manifest_id, accept);
+                    }
+                }
+                ui.separator();
+                self.preview_block(ui, sample.as_ref(), reading.as_ref());
+                preview_details(ui, &job.preview.stats(), self.exposure.last);
             } else {
                 let can = !sending && !self.picking;
                 ui.horizontal(|ui| {
@@ -1269,6 +1476,13 @@ impl RecvState {
                         .desired_width(420.0),
                 );
                 ui.end_row();
+                ui.label("Accord avant réception");
+                ui.checkbox(
+                    &mut self.form.ask_consent,
+                    "Demander « Recevoir ce fichier ? » (sinon le premier fichier annoncé est \
+                     accepté, comme la ligne de commande)",
+                );
+                ui.end_row();
                 ui.label("Réglages de session (JSON)");
                 ui.add(
                     egui::TextEdit::singleline(&mut self.form.extra_config)
@@ -1291,6 +1505,106 @@ impl RecvState {
             self.form.store_dir().display(),
             self.form.data_dir.join(BILAN_NAME).display(),
             self.form.camera
+        ));
+    }
+}
+
+/// Question du consentement : « Recevoir ce fichier ? », nom et taille, « Recevoir » et
+/// « Refuser » ; rend la réponse donnée à cette image.
+fn consent_question(ui: &mut egui::Ui, q: &PendingFile) -> Option<bool> {
+    ui.label(
+        RichText::new(plain::ACCEPT_QUESTION)
+            .strong()
+            .size(20.0)
+            .color(egui::Color32::WHITE),
+    );
+    ui.label(format!("{} ({})", q.name, plain::file_size(q.size)));
+    ui.horizontal(|ui| {
+        if ui.add(big_button(plain::RECEIVE)).clicked() {
+            return Some(true);
+        }
+        if ui.add(big_button(plain::REFUSE)).clicked() {
+            return Some(false);
+        }
+        None
+    })
+    .inner
+}
+
+/// Aperçu en niveaux de gris à son rapport d'aspect (16:9 tant qu'aucune image n'est arrivée),
+/// bordure et coins de visée gris, orangés ou verts selon [`FrameSeen`].
+fn preview_ui(
+    ui: &mut egui::Ui,
+    tex: Option<&egui::TextureHandle>,
+    size: Option<[u32; 2]>,
+    seen: FrameSeen,
+) {
+    let w = ui.available_width().clamp(160.0, PREVIEW_MAX_W);
+    let aspect = size
+        .filter(|s| s[0] > 0)
+        .map_or(9.0 / 16.0, |s| s[1] as f32 / s[0] as f32);
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(w, w * aspect), egui::Sense::hover());
+    let p = ui.painter_at(rect);
+    p.rect_filled(rect, 4.0, egui::Color32::from_gray(10));
+    if let Some(t) = tex {
+        // Aperçu en MIROIR (affichage seulement, la session reçoit l'image telle quelle) : avec
+        // une webcam tournée vers l'utilisateur, déplacer l'écran émetteur vers la droite le
+        // déplace vers la droite à l'écran, comme dans une application de visioconférence.
+        let uv = egui::Rect::from_min_max(egui::pos2(1.0, 0.0), egui::pos2(0.0, 1.0));
+        p.image(t.id(), rect, uv, egui::Color32::WHITE);
+    }
+    let color = match seen {
+        FrameSeen::Nothing => egui::Color32::from_gray(150),
+        FrameSeen::Partly => brand::WARNING,
+        FrameSeen::Mostly => brand::VERIFIED,
+    };
+    p.rect_stroke(
+        rect,
+        4.0,
+        egui::Stroke::new(3.0, color),
+        egui::StrokeKind::Inside,
+    );
+    // Coins de visée : rectangle central de 80 % de la largeur et de la hauteur.
+    let inner = rect.shrink2(rect.size() * 0.1);
+    let arm = inner.width().min(inner.height()) * 0.15;
+    let stroke = egui::Stroke::new(2.5, color);
+    for (c, dx, dy) in [
+        (inner.left_top(), 1.0, 1.0),
+        (inner.right_top(), -1.0, 1.0),
+        (inner.left_bottom(), 1.0, -1.0),
+        (inner.right_bottom(), -1.0, -1.0),
+    ] {
+        p.line_segment([c, c + egui::vec2(dx * arm, 0.0)], stroke);
+        p.line_segment([c, c + egui::vec2(0.0, dy * arm)], stroke);
+    }
+}
+
+/// Mesures de l'aperçu (« Détails » et outils experts) : images, coût sur le fil de capture,
+/// images sautées, luminance de la dernière image.
+fn preview_details(
+    ui: &mut egui::Ui,
+    s: &vq_webcam_rx::preview::PreviewStats,
+    last: Option<aim::LumaStats>,
+) {
+    let ms = |ns: u64| fr(ns as f64 / 1e6, 2);
+    ui.small(format!(
+        "Aperçu : {} images réduites sur {} reçues ({} prises par l'écran) ; coût sur le fil de \
+         capture {} ms par image réduite en moyenne, {} ms au plus ; sautées : {} (cadence), {} \
+         (écran en retard)",
+        s.delivered,
+        s.offered,
+        s.taken,
+        s.cost_ns_mean().map_or("-".into(), ms),
+        ms(s.cost_ns_max),
+        s.skipped_rate,
+        s.skipped_busy
+    ));
+    if let Some(l) = last {
+        ui.small(format!(
+            "Luminance de l'aperçu : moyenne {}, saturés {} %, centile 99 : {}",
+            fr(l.mean, 0),
+            fr(100.0 * l.clipped, 1),
+            l.p99
         ));
     }
 }
@@ -1532,8 +1846,9 @@ mod tests {
         Arc::new(|| {})
     }
 
-    /// Parcours simple : caméra, format recommandé avec repli, dossier de sortie ; aucun
-    /// réglage de session (défauts du produit, pureté 0,70), aucune image écrite, pas de rejeu.
+    /// Parcours simple : caméra, format recommandé avec repli, dossier de sortie ; un seul
+    /// réglage de session, l'accord de l'utilisateur (`accept` `manual`) ; pour le reste les
+    /// défauts du produit (pureté 0,70), aucune image écrite, pas de rejeu.
     #[test]
     fn simple_mode_keeps_the_product_defaults() {
         let mut f = RecvForm::new();
@@ -1546,7 +1861,17 @@ mod tests {
         assert_eq!(a.capture.mode.size, Some((1280, 720)));
         assert_eq!(a.capture.mode.fps, Some(30.0));
         assert!(a.capture.mode_fallback.is_some());
-        assert!(a.config.is_none() && a.record.is_none() && a.sim.is_none());
+        assert_eq!(a.config.as_deref(), Some(ASK_CONFIG));
+        let c: serde_json::Value =
+            serde_json::from_str(&rx::merged_config(a.config.as_deref()).unwrap()).unwrap();
+        assert_eq!(
+            c,
+            serde_json::json!({"accept": "manual", "fingerprint": true}),
+            "seul l'accord change par rapport à la ligne de commande"
+        );
+        f.ask_consent = false;
+        assert_eq!(f.args(false).unwrap().config.as_deref(), Some(ASK_CONFIG));
+        assert!(a.record.is_none() && a.sim.is_none());
         assert!(a.journal.is_none() && a.trace.is_none() && a.expect_sha256.is_none());
         assert_eq!(
             (a.capture.exposure, a.capture.gain),
@@ -1588,6 +1913,18 @@ mod tests {
         f.purity = Purity::Custom(1.5);
         assert!(f.args(true).is_err());
         f.purity = Purity::Product;
+        // Outils experts : premier fichier accepté (ligne de commande) sauf demande.
+        assert!(f.args(true).unwrap().config.is_none());
+        f.ask_consent = true;
+        let c: serde_json::Value =
+            serde_json::from_str(f.args(true).unwrap().config.as_deref().unwrap()).unwrap();
+        assert_eq!(c, serde_json::json!({"accept": "manual"}));
+        f.extra_config = r#"{"accept":"first"}"#.into();
+        let c: serde_json::Value =
+            serde_json::from_str(f.args(true).unwrap().config.as_deref().unwrap()).unwrap();
+        assert_eq!(c["accept"], "first", "le JSON donné l'emporte");
+        f.extra_config.clear();
+        f.ask_consent = false;
         f.out_dir = PathBuf::new();
         assert!(f.args(true).is_err());
     }
@@ -1667,8 +2004,20 @@ mod tests {
         RecvJob {
             stop: Arc::new(AtomicBool::new(false)),
             live: Arc::new(Mutex::new(live)),
+            preview: Arc::new(PreviewTap::new()),
             handle: None,
             started: Instant::now(),
+        }
+    }
+
+    fn pending(name: &str) -> ProgressSample {
+        ProgressSample {
+            pending_file: Some(PendingFile {
+                manifest_id: "ab".repeat(32),
+                name: name.into(),
+                size: 1_900_000,
+            }),
+            ..sample(false)
         }
     }
 
@@ -1703,6 +2052,7 @@ mod tests {
             rate_bytes_per_s: manifest.then_some(90_000.0),
             y_mean: 120.0,
             complete: false,
+            pending_file: None,
         }
     }
 
@@ -1847,6 +2197,95 @@ mod tests {
         st.job = Some(fake_job(Phase::Stopping, vec![sample(true)]));
         let (t, _) = draw(&mut st, false, "Recevoir : arrêt");
         assert!(t.contains(plain::STOPPING), "{t}");
+        // Consentement : la question, puis le refus (retour à la recherche, plus de question),
+        // puis l'accord (transmis à la session), puis un accord refusé par la session.
+        st.job = Some(fake_job(
+            Phase::Receiving,
+            vec![pending("photo-vacances.jpg")],
+        ));
+        let (t, _) = draw(&mut st, false, "Recevoir : fichier annoncé");
+        for w in [
+            plain::AIM,
+            plain::ACCEPT_QUESTION,
+            plain::RECEIVE,
+            plain::REFUSE,
+            plain::PREVIEW_PRIVATE,
+        ] {
+            assert!(t.contains(w), "{w} absent : {t}");
+        }
+        assert!(t.contains("photo-vacances.jpg (1,9 Mo)"), "{t}");
+        assert!(!t.contains(plain::SEARCHING), "{t}");
+        let job = st.job.as_ref().unwrap();
+        job.answer(&"ab".repeat(32), false);
+        assert!(job.question().is_none());
+        assert_eq!(lock(&job.live).consent.request, None, "rien transmis");
+        let (t, _) = draw(&mut st, false, "Recevoir : fichier refusé");
+        assert!(
+            t.contains(plain::SEARCHING) && t.contains(plain::REFUSED_WAITING),
+            "{t}"
+        );
+        assert!(!t.contains(plain::ACCEPT_QUESTION), "{t}");
+        st.job = Some(fake_job(
+            Phase::Receiving,
+            vec![pending("photo-vacances.jpg")],
+        ));
+        let job = st.job.as_ref().unwrap();
+        job.answer(&"ab".repeat(32), true);
+        job.answer(&"ab".repeat(32), false);
+        let c = lock(&job.live).consent.clone();
+        assert_eq!(c.request, Some("ab".repeat(32)), "accord transmis une fois");
+        assert!(c.refused.is_empty(), "réponse unique");
+        let (t, _) = draw(&mut st, false, "Recevoir : fichier accepté, en attente");
+        assert!(
+            t.contains(plain::SEARCHING) && !t.contains(plain::ACCEPT_QUESTION),
+            "{t}"
+        );
+        let report = ScreenReport {
+            live: st.job.as_ref().unwrap().live.clone(),
+            preview: st.job.as_ref().unwrap().preview.clone(),
+            wake: wake(),
+        };
+        assert_eq!(report.take_confirm(), Some("ab".repeat(32)));
+        assert_eq!(report.take_confirm(), None);
+        report.confirmed(&"ab".repeat(32), Err("fichier trop gros".into()));
+        let (t, _) = draw(&mut st, false, "Recevoir : accord refusé par la session");
+        assert!(t.contains(plain::ACCEPT_FAILED), "{t}");
+        assert!(
+            !t.contains("trop gros"),
+            "message brut dans « Détails » : {t}"
+        );
+        // Aperçu : une image déposée par la dérivation est affichée ; image trop sombre puis
+        // trop claire (messages d'exposition), cadre selon la trame vue.
+        let unseen = ProgressSample {
+            locked_last_s: 0,
+            banner_last_s: 0,
+            ..sample(false)
+        };
+        st.job = Some(fake_job(Phase::Receiving, vec![unseen]));
+        let dark = vec![8u8; 1280 * 720];
+        for i in 0..aim::HOLD_FRAMES {
+            let job = st.job.as_ref().unwrap();
+            assert!(job.preview.offer(&dark, 1280, 720));
+            let (t, _) = draw(&mut st, false, "Recevoir : aperçu sombre");
+            if i + 1 < aim::HOLD_FRAMES {
+                assert!(!t.contains(plain::TOO_DARK), "{t}");
+            }
+            std::thread::sleep(Duration::from_millis(85));
+        }
+        let (t, _) = draw(&mut st, false, "Recevoir : image trop sombre");
+        assert!(st.preview_shown >= 1, "aperçu affiché");
+        assert_eq!(st.preview_size, Some([427, 240]));
+        assert!(t.contains(plain::TOO_DARK), "{t}");
+        let bright = vec![255u8; 1280 * 720];
+        for _ in 0..=aim::HOLD_FRAMES {
+            st.job.as_ref().unwrap().preview.offer(&bright, 1280, 720);
+            draw(&mut st, false, "Recevoir : aperçu clair");
+            std::thread::sleep(Duration::from_millis(85));
+        }
+        let (t, _) = draw(&mut st, false, "Recevoir : image trop claire");
+        assert!(t.contains(plain::TOO_BRIGHT), "{t}");
+        st.job = None;
+        st.drop_preview();
         st.job = None;
         st.last = Some(Ok(outcome_with(Some((true, "Recus")), None)));
         let (t, _) = draw(&mut st, false, "Recevoir : fichier reçu");
@@ -1927,10 +2366,55 @@ mod tests {
     /// choisi, SHA-256 attendu, pureté effective 0,70, indicateurs en direct alimentés.
     #[test]
     fn receive_screen_reconstructs_a_synthetic_capture() {
+        let w = work("recv");
+        let (capture, sha) = synth_capture(&w, None);
+        let mut st = RecvState::new(wake());
+        st.form.out_dir = w.0.join("recus");
+        st.form.data_dir = w.0.join("donnees");
+        st.form.source = SourceChoice::Replay(capture);
+        st.form.replay_speed = Some(1.0);
+        st.form.expect_sha256 = sha.clone();
+        st.start(true);
+        assert!(st.running());
+        let t0 = Instant::now();
+        let mut saw_progress = false;
+        while st.running() {
+            assert!(
+                t0.elapsed() < Duration::from_secs(300),
+                "réception trop longue"
+            );
+            if let Some(j) = &st.job {
+                saw_progress |= lock(&j.live).sample.is_some();
+                assert!(j.question().is_none(), "outils experts : aucune question");
+            }
+            std::thread::sleep(Duration::from_millis(50));
+            st.poll();
+        }
+        let o = st.last.clone().unwrap().unwrap();
+        assert_eq!(o.code, rx::exit::OK, "{}", o.verdict);
+        assert_eq!(o.status, "PASS");
+        let f = o.file.unwrap();
+        assert!(f.manifest_ok);
+        assert_eq!(f.expected_ok, Some(true));
+        assert_eq!(f.sha256, sha);
+        assert!(f.path.starts_with(w.0.join("recus")));
+        assert_eq!(sha256_hex(&std::fs::read(&f.path).unwrap()), sha);
+        assert!((o.ruler_purity - 0.70).abs() < 1e-6, "{}", o.ruler_purity);
+        assert!(o.bilan.is_file());
+        assert!(saw_progress || o.images > 0);
+        println!(
+            "écran Recevoir (SIMULATION) : {} images, fichier en {:?} s, SHA-256 {}",
+            o.images, o.time_to_file_s, f.sha256
+        );
+    }
+
+    /// Jeu de la caméra SYNTHÉTIQUE (`fast-synth`, SIMULATION : valide la chaîne logicielle, pas
+    /// le canal optique) d'un fichier pseudo-aléatoire de 48 Kio `source.bin`, filmé `seconds`
+    /// secondes (sinon la durée par défaut de `fast-synth`) : (jeu, SHA-256).
+    fn synth_capture(w: &Work, seconds: Option<f64>) -> (PathBuf, String) {
         use vorqalux_cli::fastsynth::{self, FastSynthOptions};
         use vq_fast::ff1::Ff1Format;
 
-        let w = work("recv");
         let src = w.0.join("source.bin");
         let mut x = 0x2545_F491_4F6C_DD1Du64;
         let data: Vec<u8> = (0..48 * 1024)
@@ -1954,45 +2438,140 @@ mod tests {
             code: 3,
         };
         o.sensor = Some((1408, 880));
+        o.seconds = seconds;
         fastsynth::run(&o, &mut std::io::sink()).unwrap();
+        (capture, sha)
+    }
 
-        let mut st = RecvState::new(wake());
-        st.form.out_dir = w.0.join("recus");
-        st.form.data_dir = w.0.join("donnees");
-        st.form.source = SourceChoice::Replay(capture);
-        st.form.replay_speed = Some(1.0);
-        st.form.expect_sha256 = sha.clone();
-        st.start(true);
-        assert!(st.running());
+    /// Ce qu'une réception du parcours simple a montré (rejeu dessiné hors écran image par
+    /// image, comme l'application).
+    struct SimpleRun {
+        outcome: RunOutcome,
+        asked: bool,
+        preview_shown: u64,
+        preview: vq_webcam_rx::preview::PreviewStats,
+    }
+
+    /// Réception du parcours simple (réglages `RecvForm::args(false)`, donc accord demandé) sur
+    /// la source simulée `capture`, par le même fil, la même bibliothèque et le même écran ;
+    /// `answer` : réponse donnée à la question (aucune si `None`).
+    fn simple_run(
+        st: &mut RecvState,
+        capture: &Path,
+        speed: Option<f64>,
+        answer: Option<bool>,
+    ) -> SimpleRun {
+        let ctx = egui::Context::default();
+        let mut a = st.form.args(false).unwrap();
+        a.sim = Some(capture.to_path_buf());
+        a.sim_speed = speed;
+        st.job = Some(RecvJob::spawn(a, wake()));
+        let (mut asked, mut answered, mut shown) = (false, false, 0);
+        let mut preview = Default::default();
         let t0 = Instant::now();
-        let mut saw_progress = false;
-        while st.running() {
+        loop {
             assert!(
                 t0.elapsed() < Duration::from_secs(300),
                 "réception trop longue"
             );
-            if let Some(j) = &st.job {
-                saw_progress |= lock(&j.live).sample.is_some();
+            let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                st.ui_simple(ui, false);
+            });
+            let texts = plain::shapes_text(&out);
+            out.drop_without_applying_deltas();
+            plain::assert_plain(&texts, "Recevoir (rejeu)");
+            shown = shown.max(st.preview_shown);
+            let Some(job) = &st.job else {
+                break;
+            };
+            preview = job.preview.stats();
+            if let Some(q) = job.question() {
+                assert!(
+                    texts.iter().any(|t| t.contains(plain::ACCEPT_QUESTION)),
+                    "{texts:?}"
+                );
+                assert_eq!((q.name.as_str(), q.size), ("source.bin", 48 * 1024));
+                assert!(!answered, "un fichier refusé n'est pas redemandé");
+                // Avant la réponse, aucune réception n'est créée.
+                let l = lock(&job.live);
+                assert!(l.sample.as_ref().is_some_and(|s| s.file_size.is_none()));
+                drop(l);
+                asked = true;
+                if let Some(a) = answer {
+                    job.answer(&q.manifest_id, a);
+                    answered = true;
+                }
             }
-            std::thread::sleep(Duration::from_millis(50));
-            st.poll();
+            std::thread::sleep(Duration::from_millis(40));
         }
-        let o = st.last.clone().unwrap().unwrap();
-        assert_eq!(o.code, rx::exit::OK, "{}", o.verdict);
-        assert_eq!(o.status, "PASS");
-        let f = o.file.unwrap();
-        assert!(f.manifest_ok);
-        assert_eq!(f.expected_ok, Some(true));
-        assert_eq!(f.sha256, sha);
-        assert!(f.path.starts_with(w.0.join("recus")));
-        assert_eq!(sha256_hex(&std::fs::read(&f.path).unwrap()), sha);
-        assert!((o.ruler_purity - 0.70).abs() < 1e-6, "{}", o.ruler_purity);
-        assert!(o.bilan.is_file());
-        assert!(saw_progress || o.images > 0);
-        println!(
-            "écran Recevoir (SIMULATION) : {} images, fichier en {:?} s, SHA-256 {}",
-            o.images, o.time_to_file_s, f.sha256
+        SimpleRun {
+            outcome: st.last.take().unwrap().unwrap(),
+            asked,
+            preview_shown: shown,
+            preview,
+        }
+    }
+
+    /// Parcours simple, de bout en bout par le chemin de l'écran sur un jeu SYNTHÉTIQUE
+    /// (SIMULATION) : (1) refus : la question n'est plus posée, aucune session n'est créée dans
+    /// le magasin, aucun fichier ; (2) accord : fichier reconstruit et conforme, et l'aperçu a
+    /// reçu et affiché des images pendant le rejeu (coût mesuré) ; (3) même fichier de nouveau
+    /// sur le même magasin : reprise sans question (accord déjà donné pour ce manifeste).
+    #[test]
+    fn simple_path_asks_before_receiving_and_previews_the_camera() {
+        let w = work("accord");
+        // 8 s filmées : le temps de voir la question au rythme de la prise (×1).
+        let (capture, sha) = synth_capture(&w, Some(8.0));
+        let mut st = RecvState::new(wake());
+        st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+        st.form.out_dir = w.0.join("recus");
+        st.form.data_dir = w.0.join("donnees");
+
+        let r = simple_run(&mut st, &capture, Some(1.0), Some(false));
+        assert!(r.asked, "question posée");
+        assert!(r.outcome.file.is_none(), "{}", r.outcome.verdict);
+        assert_eq!(
+            r.outcome.code,
+            rx::exit::INCOMPLETE,
+            "{}",
+            r.outcome.verdict
         );
+        let sessions = vorqalux_rx::runtime::list_sessions(&st.form.store_dir()).unwrap();
+        assert!(sessions.is_empty(), "aucune réception créée : {sessions:?}");
+        assert!(!w.0.join("recus").join("source.bin").exists());
+        println!(
+            "refus : {} ; {} images",
+            r.outcome.verdict, r.outcome.images
+        );
+
+        let r = simple_run(&mut st, &capture, Some(1.0), Some(true));
+        assert!(r.asked);
+        assert_eq!(r.outcome.code, rx::exit::OK, "{}", r.outcome.verdict);
+        let f = r.outcome.file.clone().unwrap();
+        assert!(f.manifest_ok);
+        assert_eq!(f.sha256, sha);
+        assert_eq!(sha256_hex(&std::fs::read(&f.path).unwrap()), sha);
+        assert!(
+            r.preview.delivered > 0 && r.preview.taken > 0,
+            "{:?}",
+            r.preview
+        );
+        assert!(r.preview_shown > 0, "aperçu affiché pendant le rejeu");
+        assert!(r.preview.delivered <= r.preview.offered);
+        println!(
+            "accord : {} images, fichier en {:?} s ; aperçu {:?}, coût moyen {:?} ns",
+            r.outcome.images,
+            r.outcome.time_to_file_s,
+            r.preview,
+            r.preview.cost_ns_mean()
+        );
+        assert!(st.preview_tex.is_none(), "aperçu libéré à la fin");
+
+        let r = simple_run(&mut st, &capture, None, None);
+        assert!(!r.asked, "reprise sans question");
+        assert_eq!(r.outcome.code, rx::exit::OK, "{}", r.outcome.verdict);
+        assert_eq!(r.outcome.file.unwrap().sha256, sha);
+        println!("reprise : {}", r.outcome.verdict);
     }
 
     /// Rejeu d'une prise RÉELLE enregistrée (jeu `vqlab-capture-1`, lecture seule) par le même

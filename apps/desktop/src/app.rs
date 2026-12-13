@@ -222,7 +222,7 @@ impl App {
                 Some(session),
             )));
         };
-        let attrs = Window::default_attributes()
+        let attrs = crate::icon::with_icons(Window::default_attributes())
             .with_title("VORQALUX - diffusion")
             .with_decorations(false)
             .with_resizable(false)
@@ -367,7 +367,7 @@ impl App {
                 }
             }
         }
-        let attrs = Window::default_attributes()
+        let attrs = crate::icon::with_icons(Window::default_attributes())
             .with_title("VORQALUX - diffusion FF1")
             .with_decorations(false)
             .with_resizable(false)
@@ -479,7 +479,7 @@ impl App {
         let msize = monitor.size();
         let x = pos.x + (i64::from(msize.width) - i64::from(size.0)).max(0) as i32 / 2;
         let y = pos.y + (i64::from(msize.height) - i64::from(size.1)).max(0) as i32 / 2;
-        let attrs = Window::default_attributes()
+        let attrs = crate::icon::with_icons(Window::default_attributes())
             .with_title("VORQALUX - émission FF1 (Échap : arrêt)")
             .with_resizable(true)
             .with_inner_size(winit::dpi::PhysicalSize::new(size.0, size.1))
@@ -1024,7 +1024,7 @@ impl ApplicationHandler<UserEvent> for App {
             Mode::Displays => event_loop.exit(),
             Mode::Gui(initial) => {
                 self.mode = Mode::Gui(None);
-                let attrs = Window::default_attributes()
+                let attrs = crate::icon::with_icons(Window::default_attributes())
                     .with_title("VORQALUX - Envoyer / Recevoir")
                     .with_inner_size(winit::dpi::LogicalSize::new(980.0, 820.0));
                 let window = match event_loop.create_window(attrs) {

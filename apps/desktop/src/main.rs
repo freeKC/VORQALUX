@@ -38,6 +38,7 @@
 //! hérités, par exemple sous Git Bash).
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+mod aim;
 mod app;
 mod brand;
 mod broadcast;
@@ -51,6 +52,8 @@ mod fast_resizable;
 mod fast_window;
 mod gpu;
 mod gui;
+mod icon;
+mod icon_pixels;
 mod layout;
 mod overlay;
 mod plain;

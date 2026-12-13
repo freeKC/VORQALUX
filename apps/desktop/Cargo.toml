@@ -73,6 +73,13 @@ vq-sched = { path = "../../crates/sched" }
 # où son usage hors test (états hors écran) est parti avec le runtime. MIT OR Apache-2.0.
 sha2 = "=0.11.0"
 
+# Construction seulement (build.rs : icône du fichier .exe, assets/brand/app-icon-dark.png
+# réduit et compilé en ressource par rc.exe du Windows SDK s'il est présent, repli silencieux
+# sinon) : png, déjà dépendance de l'application ci-dessus, même version épinglée ; aucune
+# crate nouvelle.
+[build-dependencies]
+png = "=0.18.1"
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "=0.61.2", features = [
     "Win32_Foundation",

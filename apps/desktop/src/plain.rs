@@ -27,6 +27,8 @@ pub const SIGNAL_LOST: &str = "Signal perdu : visez l'écran qui émet";
 pub const MOVE_CLOSER: &str = "Rapprochez-vous de l'écran";
 pub const FLICKER_SOON: &str = "L'écran va scintiller";
 pub const UNDERSTOOD: &str = "J'ai compris";
+pub const ACCEPT_QUESTION: &str = "Recevoir ce fichier ?";
+pub const REFUSE: &str = "Refuser";
 
 // Accueil.
 pub const TAGLINE: &str =
@@ -95,6 +97,13 @@ pub const BAD_FILE: &str = "Le fichier reconstitué ne correspond pas à l'origi
 pub const SENDING_ELSEWHERE: &str =
     "Une émission est en cours sur cet ordinateur : arrêtez-la avant de recevoir.";
 pub const RECEIVE_IDLE: &str = "Cliquez sur Démarrer pour ouvrir la caméra.";
+pub const REFUSED_WAITING: &str = "Fichier refusé : en attente d'un autre fichier.";
+pub const ACCEPT_FAILED: &str = "Ce fichier ne peut pas être reçu sur cet ordinateur : la place \
+     libre est peut-être insuffisante.";
+pub const TOO_BRIGHT: &str =
+    "Image trop claire : éloignez l'écran d'une lampe ou baissez sa luminosité";
+pub const TOO_DARK: &str = "Image trop sombre : augmentez la luminosité de l'écran qui émet";
+pub const PREVIEW_PRIVATE: &str = "L'image de la caméra n'est ni enregistrée ni envoyée.";
 
 // À propos.
 pub const RESEARCH_PROTOTYPE: &str = "Prototype de recherche.";
@@ -378,6 +387,13 @@ mod tests {
             MOVE_CLOSER,
             FLICKER_SOON,
             UNDERSTOOD,
+            ACCEPT_QUESTION,
+            REFUSE,
+            REFUSED_WAITING,
+            ACCEPT_FAILED,
+            TOO_BRIGHT,
+            TOO_DARK,
+            PREVIEW_PRIVATE,
             FLICKER_ONCE,
             CLICK_TO_START,
             COUNTDOWN_INTERRUPTED,

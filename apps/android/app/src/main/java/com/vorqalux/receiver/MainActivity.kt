@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Vrai si l'activité a été ouverte par « Recevoir » de l'accueil ([SCREEN_RECEIVE]) : parcours
-     * simple (écran [SimpleReceiveScreen], réglages par défaut, acceptation automatique). Les
+     * simple (écran [SimpleReceiveScreen], réglages par défaut, accord demandé pour chaque fichier). Les
      * entrées [SCREEN_FAST], [SCREEN_HOME] et le lancement sans extra (bancs) gardent les écrans
      * techniques.
      */
@@ -106,6 +106,9 @@ class MainActivity : ComponentActivity() {
             SCREEN_RECEIVE -> {
                 simpleEntry = true
                 fastEntry = true
+                // Nouvelle ouverture de « Recevoir » (activité neuve ou rappelée depuis l'accueil) :
+                // les fichiers refusés lors d'une ouverture précédente seront de nouveau proposés.
+                fvm.beginSimpleScreen()
                 if (vm.ui.value.screen == Screen.HOME) vm.navigate(Screen.FAST)
             }
             SCREEN_FAST -> {
