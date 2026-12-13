@@ -8,11 +8,15 @@
 //! Deux sortes de sessions partagent la même numérotation : P0 ([`NativeSession`]) et rapide
 //! FF1 ([`FastSession`]). Un handle d'une sorte passé à une fonction de l'autre est refusé
 //! comme un handle inconnu (`[INVALID_HANDLE]`).
+//!
+//! La table est une [`vq_abi::HandleTable`] (étape MIG-10a) : même numérotation qu'avant (1, 2,
+//! 3… dans `libvq_ffi.so`, seule table de la bibliothèque), verrou empoisonné repris.
 
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+
+use vq_abi::HandleTable;
 
 use crate::session::fast::FastSession;
-use crate::session::util::lock;
 use crate::session::{FfiError, NativeSession};
 
 enum Entry {
@@ -29,27 +33,12 @@ impl Entry {
     }
 }
 
-struct Registry {
-    next: u64,
-    entries: Vec<(u64, Entry)>,
-}
-
-static REGISTRY: Mutex<Registry> = Mutex::new(Registry {
-    next: 1,
-    entries: Vec::new(),
-});
+static REGISTRY: HandleTable<Entry> = HandleTable::new();
 
 fn insert_entry(e: Entry) -> i64 {
-    let mut r = lock(&REGISTRY);
-    let id = r.next;
-    // 2^63 créations ne sont pas atteignables ; on reste néanmoins dans les i64 positifs.
-    r.next = if r.next >= i64::MAX as u64 {
-        1
-    } else {
-        r.next + 1
-    };
-    r.entries.push((id, e));
-    id as i64
+    // Poignées de 1 à i64::MAX (repli à 1 au-delà, 2^63 créations n'étant pas atteignables) :
+    // toujours des i64 positifs.
+    REGISTRY.insert(e) as i64
 }
 
 /// Enregistre une session P0 et rend son handle (> 0).
@@ -65,12 +54,10 @@ pub fn insert_fast(session: FastSession) -> i64 {
 /// Session P0 d'un handle.
 pub fn get(handle: i64) -> Result<Arc<NativeSession>, FfiError> {
     let id = u64::try_from(handle).map_err(|_| FfiError::InvalidHandle)?;
-    lock(&REGISTRY)
-        .entries
-        .iter()
-        .find_map(|(h, e)| match e {
-            Entry::P0(s) if *h == id => Some(Arc::clone(s)),
-            _ => None,
+    REGISTRY
+        .find_map(id, |e| match e {
+            Entry::P0(s) => Some(Arc::clone(s)),
+            Entry::Fast(_) => None,
         })
         .ok_or(FfiError::InvalidHandle)
 }
@@ -78,12 +65,10 @@ pub fn get(handle: i64) -> Result<Arc<NativeSession>, FfiError> {
 /// Session rapide d'un handle.
 pub fn get_fast(handle: i64) -> Result<Arc<FastSession>, FfiError> {
     let id = u64::try_from(handle).map_err(|_| FfiError::InvalidHandle)?;
-    lock(&REGISTRY)
-        .entries
-        .iter()
-        .find_map(|(h, e)| match e {
-            Entry::Fast(s) if *h == id => Some(Arc::clone(s)),
-            _ => None,
+    REGISTRY
+        .find_map(id, |e| match e {
+            Entry::Fast(s) => Some(Arc::clone(s)),
+            Entry::P0(_) => None,
         })
         .ok_or(FfiError::InvalidHandle)
 }
@@ -103,14 +88,7 @@ fn destroy_if(handle: i64, kind: impl Fn(&Entry) -> bool) -> bool {
     let Ok(id) = u64::try_from(handle) else {
         return false;
     };
-    let removed = {
-        let mut r = lock(&REGISTRY);
-        r.entries
-            .iter()
-            .position(|(h, e)| *h == id && kind(e))
-            .map(|i| r.entries.swap_remove(i).1)
-    };
-    match removed {
+    match REGISTRY.remove_if(id, kind) {
         Some(e) => {
             // Hors du verrou de la table : la fermeture attend les fils de la session.
             e.close();
@@ -122,5 +100,5 @@ fn destroy_if(handle: i64, kind: impl Fn(&Entry) -> bool) -> bool {
 
 /// Nombre de handles vivants (diagnostic, tests).
 pub fn live_handles() -> usize {
-    lock(&REGISTRY).entries.len()
+    REGISTRY.len()
 }

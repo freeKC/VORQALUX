@@ -58,6 +58,11 @@ pub struct ProgressView {
     /// `verified_bytes / file_size` ; fichier vide : 1 seulement après SHA-256 et publication.
     pub fraction: Option<f64>,
     pub chunk_count: u32,
+    /// Symboles à réunir pour tout le fichier : C·K (ABI 2.5, `vq_rx::Progress`).
+    pub symbols_needed: u64,
+    /// Symboles utiles détenus : Σ min(symboles complets du chunk, K), K par chunk vérifié,
+    /// reprise depuis le magasin comprise (ABI 2.5).
+    pub symbols_useful: u64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -395,6 +400,8 @@ pub(crate) fn build(i: &Inputs<'_>, since_create_ms: u64, backlog_batches: u64) 
             p.verified_bytes as f64 / p.file_size as f64
         }),
         chunk_count: p.chunk_count,
+        symbols_needed: p.symbols_needed,
+        symbols_useful: p.symbols_useful,
     });
     let error = core
         .fatal

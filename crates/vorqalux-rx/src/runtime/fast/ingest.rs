@@ -1258,6 +1258,8 @@ impl IngestCore {
             decoding: p.chunks.decoding,
             verified: p.chunks.verified,
             quarantined: p.chunks.quarantined,
+            symbols_needed: p.symbols_needed,
+            symbols_useful: p.symbols_useful,
         });
         let attach = self
             .attach

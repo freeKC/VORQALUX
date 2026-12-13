@@ -1,6 +1,7 @@
 package com.vorqalux.receiver
 
 import com.vorqalux.receiver.core.FastIngest
+import com.vorqalux.receiver.core.FastProgress
 import com.vorqalux.receiver.core.Snapshot
 import com.vorqalux.receiver.core.VqFormat
 import com.vorqalux.receiver.start.PlainText
@@ -142,6 +143,57 @@ class ReceiveMeterTest {
         assertEquals(2_050L, v.needed)
         // Sans reprise : C·K.
         assertEquals(8_200L, ReceiveProgress.remainingNeeded(8, 1_933_548, 0))
+    }
+
+    @Test
+    fun exactCoreCountsTakePrecedenceOverTheEstimate() {
+        // Cœur 2.5 : session reprise, 100 symboles nouveaux pour ce handle, 4 100 utiles sur
+        // 8 200 pour le cœur (symboles déjà sur disque compris) : 50 %, sans ajustement de reprise.
+        val exact = MeterSample("m1", 1_933_548, 8, 0, 100, 0, 0, exactNeeded = 8_200, exactUseful = 4_100)
+        val v = ReceiveMeter().update(0, exact)
+        assertEquals(50, v.percent)
+        assertEquals(4_100L, v.collected)
+        assertEquals(8_200L, v.needed)
+        // Cœur plus ancien (champs absents) : estimation d'avant (100 ÷ 8 200).
+        assertEquals(1, ReceiveMeter().update(0, sample(0, 100)).percent)
+        // Un seul champ, ou zéro symbole nécessaire : estimation.
+        assertNull(exact.copy(exactNeeded = null).exact)
+        assertNull(exact.copy(exactNeeded = 0).exact)
+        assertEquals(1, ReceiveMeter().update(0, exact.copy(exactUseful = null)).percent)
+        // Tout réuni avant « Fichier reçu » : 99 % ; jamais en recul si la valeur exacte baisse.
+        val m = ReceiveMeter()
+        assertEquals(99, m.update(0, exact.copy(exactUseful = 8_200)).percent)
+        assertEquals(99, m.update(250, exact.copy(exactUseful = 7_000)).percent)
+    }
+
+    @Test
+    fun remainingTimeFromExactCoreCounts() {
+        // 100 symboles utiles par seconde à 4 Hz, 3 100 au départ (reprise), 8 200 nécessaires.
+        val m = ReceiveMeter()
+        var v = m.update(0, MeterSample("m1", 1_933_548, 8, 0, 0, 0, 0, exactNeeded = 8_200, exactUseful = 3_100))
+        for (i in 1..28) {
+            val useful = 3_100L + i * 25L
+            v = m.update(i * 250L, MeterSample("m1", 1_933_548, 8, 0, i * 25L, 0, 0, exactNeeded = 8_200, exactUseful = useful))
+        }
+        // Reste 8 200 − 3 800 = 4 400 symboles à 100 par seconde : 44 s.
+        assertEquals(44L, v.remainingS)
+    }
+
+    @Test
+    fun progressFieldsOfAbi25AreOptionalInJson() {
+        val old = Snapshot.json.decodeFromString(
+            FastProgress.serializer(),
+            """{"verified_bytes":0,"file_size":1933548,"fraction":0.0,"chunk_count":8}""",
+        )
+        assertNull(old.symbolsNeeded)
+        assertNull(old.symbolsUseful)
+        val now = Snapshot.json.decodeFromString(
+            FastProgress.serializer(),
+            """{"verified_bytes":0,"file_size":1933548,"fraction":0.0,"chunk_count":8,""" +
+                """"symbols_needed":8200,"symbols_useful":4100}""",
+        )
+        assertEquals(8_200L, now.symbolsNeeded)
+        assertEquals(4_100L, now.symbolsUseful)
     }
 
     @Test

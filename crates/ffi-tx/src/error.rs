@@ -92,13 +92,10 @@ impl fmt::Display for TxCoreError {
 
 impl std::error::Error for TxCoreError {}
 
-/// Texte d'une charge de panique (`String` ou `&str`).
+/// Texte d'une charge de panique (`String` ou `&str`, [`vq_abi::panic_text`]) ; repli propre à
+/// la liaison d'émission : « cause inconnue ».
 pub fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
-    payload
-        .downcast_ref::<String>()
-        .cloned()
-        .or_else(|| payload.downcast_ref::<&str>().map(|m| (*m).to_string()))
-        .unwrap_or_else(|| "cause inconnue".into())
+    vq_abi::panic_text(payload).unwrap_or_else(|| "cause inconnue".into())
 }
 
 #[cfg(test)]
@@ -129,5 +126,9 @@ mod tests {
         );
         let p: Box<dyn std::any::Any + Send> = Box::new("boum");
         assert_eq!(panic_message(p.as_ref()), "boum");
+        let p: Box<dyn std::any::Any + Send> = Box::new(String::from("boum 2"));
+        assert_eq!(panic_message(p.as_ref()), "boum 2");
+        let p: Box<dyn std::any::Any + Send> = Box::new(3u8);
+        assert_eq!(panic_message(p.as_ref()), "cause inconnue");
     }
 }

@@ -515,3 +515,29 @@ d'avant MIG-9 (`magasin_avant`) se rouvre.
 **Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `2b792a5`** :
 empreinte invariante `d8d74216bb4ec59e6e67982c5c512cfd0ca2a04ca5e4bc4a965736fc2ae836c2`, empreinte
 globale `f2ceeb09f90d15222c8494c96c809f018cc52efe541fe2a84b9e5604c064af82`.
+
+## Relevé après la progression exacte (ABI 2.5) et MIG-10a, nouvelle référence archivée (2026-12-13)
+
+Relevé sur arbre propre de la révision `e91272b` (code de `16476fe` : progression exacte de la
+réception, couche commune `vq-abi`, applications Envoyer / Recevoir, émission Android, crate
+`vq-replay`) : 911 s, 76 entrées, 75 OK et 1 NOT RUN (`formats/oracle/p0_reference`, faute de cv2
+et de numpy). Sa comparaison complète à la référence précédente
+(`comparaison_progression_exacte.txt`) liste 9 écarts dans 5 entrées :
+
+- 3 entrées évolutives `outils/check_deps/*` (5 écarts) : attendues (crates `vq-replay`,
+  `vq-ffi-tx` et `vq-abi`, arête de l'application de bureau vers `vq-webcam-rx`) ;
+- `formats/test/vq-ffi/funnel_e2e` (2 écarts : schémas de `snapshot_funnel.json` et de
+  `snapshot_funnel_resumed.json`) et `reception/ff1/ffi-fast-replay-croise` (2 écarts :
+  `bilan.json` et `bilan_stable.json`) : l'objet `progress` des instantanés de session gagne les
+  deux champs `symbols_needed` et `symbols_useful`, et `abi_minor` passe de 4 à 5. Ce sont les
+  écarts annoncés avant le relevé par le lot qui a ajouté ces champs, et les seuls.
+
+Aucune entrée d'émission ni de formats autre que ces instantanés ne change ; fichiers
+reconstruits, blocs, états, verdicts et octets des magasins sont identiques. L'empreinte
+invariante change donc par ces seuls champs ajoutés. Un premier relevé de la même révision de
+code, fait pendant qu'un fichier Kotlin de l'application Android était modifié, a rendu les
+mêmes empreintes globale et invariante (TEST, deux relevés).
+
+**Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `e91272b`** :
+empreinte invariante `a22c872b605f29a5d8c95167d673357235c0ba485f68e2fc21e96e9e783ac154`, empreinte
+globale `bac8402a3adaef80bf99f38fd582e106f48a8fd9f6fc5031a7d31a2a176f4fc6`.

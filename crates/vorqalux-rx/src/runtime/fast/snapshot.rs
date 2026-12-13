@@ -403,6 +403,12 @@ pub struct ProgressInfo {
     pub verified: u32,
     /// En quarantaine.
     pub quarantined: u32,
+    /// Symboles à réunir pour tout le fichier : C·K (ABI 2.5, `vq_rx::Progress`).
+    pub symbols_needed: u64,
+    /// Symboles utiles détenus : Σ min(symboles complets du chunk, K), K par chunk vérifié,
+    /// reprise depuis le magasin comprise (ABI 2.5) ; égal à `symbols_needed` quand tout est
+    /// vérifié.
+    pub symbols_useful: u64,
 }
 
 /// Débits utiles.

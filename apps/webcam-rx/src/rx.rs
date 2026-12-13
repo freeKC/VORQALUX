@@ -185,6 +185,12 @@ pub struct ProgressSample {
     pub symbols_unique: u64,
     /// Symboles remis au récepteur (cumul, doublons compris) : présence du signal.
     pub symbols_received: u64,
+    /// Symboles à réunir pour le fichier (C·K, champ `progress.symbols_needed` de l'instantané,
+    /// ABI 2.5), si un manifeste est accepté.
+    pub symbols_needed: Option<u64>,
+    /// Symboles utiles détenus (Σ min(symboles complets du chunk, K), K par chunk vérifié,
+    /// reprise comprise : `progress.symbols_useful`), si un manifeste est accepté.
+    pub symbols_useful: Option<u64>,
     /// Fraction prouvée.
     pub fraction: Option<f64>,
     /// Débit utile moyen (octets prouvés par seconde), s'il est positif.
@@ -308,6 +314,8 @@ fn sample(
             .map(|m| m.safe_name.clone()),
         symbols_unique: s.rx_counters.symbols_unique,
         symbols_received: s.ingest.symbols,
+        symbols_needed: s.progress.as_ref().map(|p| p.symbols_needed),
+        symbols_useful: s.progress.as_ref().map(|p| p.symbols_useful),
         fraction: s.progress.as_ref().map(|p| p.fraction),
         rate_bytes_per_s: s.throughput.verified_bytes_per_s_avg.filter(|r| *r > 0.0),
         y_mean: live.mean_x100.load(Ordering::Relaxed) as f64 / 100.0,

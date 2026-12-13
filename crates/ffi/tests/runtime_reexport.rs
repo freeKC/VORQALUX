@@ -45,8 +45,9 @@ fn constantes_abi_inchangees() {
     let (ancien, nouveau): (u32, u32) = (vq_ffi::ABI_MINOR, vorqalux_rx::runtime::ABI_MINOR);
     assert_eq!(ancien, nouveau);
     // 3 depuis REC-H-01 (champ `ruler_purity` de la configuration rapide) ; 4 depuis la
-    // décision du 2026-12-12 (défaut de `ruler_purity` passé à 0.70).
-    assert_eq!(nouveau, 4);
+    // décision du 2026-12-12 (défaut de `ruler_purity` passé à 0.70) ; 5 depuis les champs
+    // `symbols_needed` et `symbols_useful` de l'objet `progress` des instantanés.
+    assert_eq!(nouveau, 5);
 }
 
 #[test]

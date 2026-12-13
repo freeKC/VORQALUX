@@ -19,6 +19,7 @@ members = [
     "crates/vorqalux-tx",
     "crates/vq-sys",
     "crates/vq-replay",
+    "crates/vq-abi",
     "apps/cli",
     "apps/desktop",
     "apps/webcam-rx",

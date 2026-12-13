@@ -85,6 +85,9 @@ COUCHES = {
     # Liaison JNI d'émission EXPÉRIMENTALE (lot émission Android du 2026-12-13), au-dessus de la
     # seule façade vorqalux-tx ; bibliothèque libvq_ffi_tx.so distincte de libvq_ffi.so.
     "vq-ffi-tx": "3-4",
+    # Couche commune des liaisons (MIG-10a, nom provisoire) : poignées, garde anti-panique,
+    # sortie en deux temps ; exposition sans JNI ni code non sûr, aucune dépendance.
+    "vq-abi": "4",
     "vq-sim": "outil",
     # Lecteur des jeux vqlab-capture-1 (MIG-9f, duplication n° 4) : crate d'outil employée par la
     # CLI, devbench et labreplay, hors des façades vorqalux-tx et vorqalux-rx.

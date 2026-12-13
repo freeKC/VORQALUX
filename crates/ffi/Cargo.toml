@@ -32,6 +32,8 @@ vq-rx = { path = "../rx" }
 # `vq_ffi::sysprobe` (le runtime les appelle directement depuis MIG-7a).
 vq-sys = { path = "../vq-sys" }
 jni = { version = "=0.22.4", default-features = false }
+# Couche commune des liaisons (MIG-10a, nom provisoire) : table des poignées ; sans dépendance.
+vq-abi = { path = "../vq-abi" }
 
 [dev-dependencies]
 # Employées par les tests et les exemples (dépendances normales avant MIG-7a, quand le runtime

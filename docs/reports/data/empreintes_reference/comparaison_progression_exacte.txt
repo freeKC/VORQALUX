@@ -1,0 +1,13 @@
+comparaison : référence releve.json ; relevé releve.json
+  (information, hors comparaison) contexte binaires : {"ff1-labreplay.exe": "260764ab26f15d32cedd0e38b010e11cf645c8b52c9218f719b6410beba50826", "vorqalux-tx.exe": "bd29eea177f15934d20025c5780abc854e51202aebcb4f14d207ceeaeb336767", "vorqalux.exe": "2dfa71466671b2cc18c52c0fcc0a0327ed1f38702767636bc3d4a729e86bbc3d", "vq_ffi_fast_replay.exe": "ba9b4d50ae942e1af619821f398ac5a2b0cbc769fba9717ddd82429acb12d69d"} -> {"ff1-labreplay.exe": "857b54abfc08c1a00518c982460e473526b8a7a5da57ea166ca1f27b3c914b61", "vorqalux-tx.exe": "107e4bde95a03087b200459cec3205600bb12970b6320632bb6a854e73ed89aa", "vorqalux.exe": "0df7a7e123353d725ecc5dd30685458012587b53e9844d189845dc4d4fd93dda", "vq_ffi_fast_replay.exe": "1313808210e60af2405bd9b229a7632c43d277adfc391013352098480f831bc4"}
+  (information, hors comparaison) contexte revision : "2b792a543c18d7bb659a5366c48524af1f2e9873" -> "e91272bf16a1b4cefeaf5a172c14934c11c6b8e1"
+ÉCARTS : 9
+  formats/test/vq-ffi/funnel_e2e : snapshot_funnel.json afe7614846e0f2c74236dfe002c70fbb2466b52b202717308be122bbbdb21625 -> e3bdf99b385b87a0aa740706fca51bb101ab3be97af82d24682f9e9dc42f23c5
+  formats/test/vq-ffi/funnel_e2e : snapshot_funnel_resumed.json afe7614846e0f2c74236dfe002c70fbb2466b52b202717308be122bbbdb21625 -> e3bdf99b385b87a0aa740706fca51bb101ab3be97af82d24682f9e9dc42f23c5
+  outils/check_deps/cargo-tree : cargo_tree_normal.txt 521d9f0921a71bd63a3862034aa5eb891eb532b668499dff4c57b8a64accd61a -> b38220ced7401a77640ee440d2551bb4bcdc548264a49ea538ef8729520e0a23
+  outils/check_deps/cargo-tree : check_deps_cargo_tree.json a0b4941110cd495e13e8a6292a1568c8b8f5160b6e3bf55ce2f3ac5e657b5e5b -> 079a5a037e65a1feb285829d4ae8d785b88c62ca5ccc90618dc78d485d5cc334
+  outils/check_deps/cargo-tree : check_deps_cargo_tree.txt aa4f26b31701153dee62abd955a485a094091a1a210e23dd3db0d3ec998399fd -> e121868c6ca7955447a132462753cf8689a9af2860cd66018c2437b51143182a
+  outils/check_deps/json : check_deps.json 5197de3901a6c957afab2e8cd2c838831fe373b0f6c4e3f19f51b3210eb2027e -> 4ed48f9875cd450e18e5afb65fbd6d3c948698718868fa2241c665a08b27d4ab
+  outils/check_deps/texte : check_deps.txt 06e6d896156a7e91332ebf7df7da0b602df4ee210dbf9cd694e9488cb2c3b050 -> 9c22a727c2ad3785d81fe44ed47bf71f3c6b70984761a674dca1938eb4280299
+  reception/ff1/ffi-fast-replay-croise : bilan.json d67b3cc72770b2bacd34c6420f9aa652c082283367e24a738bf0f4aecd6c1ee1 -> 809440a2766b1bc826d7c6266e06eb2297a30b1a0b8cc6fa47f3998e24eb6b65
+  reception/ff1/ffi-fast-replay-croise : bilan_stable.json (chemins FFI_STABLES de bilan.json) 3c404097ed49edae376fb61b44d812c82f0663aee00defe9e9099a137fab1a2d -> 11f2746a694dc852379bb70ad7cec485cd826a44aa320dcf09ac13dcf816fd3d

@@ -3,49 +3,33 @@
 //! réutilisé dans la vie du processus), pas un pointeur ; une poignée détruite, inventée ou
 //! corrompue est simplement introuvable. Chaque appel obtient un `Arc` du moteur : une
 //! destruction concurrente d'un appel en cours ne libère rien sous ses pieds.
+//!
+//! La table est une [`vq_abi::HandleTable`] (étape MIG-10a), commune aux deux liaisons : même
+//! numérotation qu'avant (1, 2, 3… dans `libvq_ffi_tx.so`, seule table de la bibliothèque),
+//! verrou empoisonné repris.
 
 #![forbid(unsafe_code)]
 
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::Arc;
+
+use vq_abi::HandleTable;
 
 use crate::engine::TxEngine;
 use crate::error::TxCoreError;
 
-struct Registry {
-    next: u64,
-    entries: Vec<(u64, Arc<TxEngine>)>,
-}
-
-static REGISTRY: Mutex<Registry> = Mutex::new(Registry {
-    next: 1,
-    entries: Vec::new(),
-});
-
-fn lock() -> MutexGuard<'static, Registry> {
-    REGISTRY.lock().unwrap_or_else(|e| e.into_inner())
-}
+static REGISTRY: HandleTable<Arc<TxEngine>> = HandleTable::new();
 
 /// Enregistre un moteur et rend sa poignée (> 0).
 pub fn insert(engine: TxEngine) -> i64 {
-    let mut r = lock();
-    let id = r.next;
-    r.next = if r.next >= i64::MAX as u64 {
-        1
-    } else {
-        r.next + 1
-    };
-    r.entries.push((id, Arc::new(engine)));
-    id as i64
+    // De 1 à i64::MAX (repli à 1 au-delà) : toujours un i64 positif.
+    REGISTRY.insert(Arc::new(engine)) as i64
 }
 
 /// Moteur d'une poignée.
 pub fn get(handle: i64) -> Result<Arc<TxEngine>, TxCoreError> {
     let id = u64::try_from(handle).map_err(|_| TxCoreError::InvalidHandle)?;
-    lock()
-        .entries
-        .iter()
-        .find(|(h, _)| *h == id)
-        .map(|(_, e)| Arc::clone(e))
+    REGISTRY
+        .find_map(id, |e| Some(Arc::clone(e)))
         .ok_or(TxCoreError::InvalidHandle)
 }
 
@@ -55,14 +39,7 @@ pub fn destroy(handle: i64) -> bool {
     let Ok(id) = u64::try_from(handle) else {
         return false;
     };
-    let removed = {
-        let mut r = lock();
-        r.entries
-            .iter()
-            .position(|(h, _)| *h == id)
-            .map(|i| r.entries.swap_remove(i).1)
-    };
-    match removed {
+    match REGISTRY.remove_if(id, |_| true) {
         Some(e) => {
             e.close();
             true
@@ -73,7 +50,7 @@ pub fn destroy(handle: i64) -> bool {
 
 /// Nombre de poignées vivantes (diagnostic, tests).
 pub fn live_handles() -> usize {
-    lock().entries.len()
+    REGISTRY.len()
 }
 
 #[cfg(test)]

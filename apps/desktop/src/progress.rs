@@ -11,8 +11,10 @@
 //! Recevoir : les octets vérifiés ne montent qu'au moment où un chunk a tous ses symboles ;
 //! l'émission répartissant les symboles sur tous les chunks de sa fenêtre, une barre fondée sur
 //! eux reste à 0 % puis saute à 100 %. La barre suit donc aussi les symboles collectés :
-//! fraction = max(octets vérifiés / S, min(0,99, symboles nouveaux / (C·K))), jamais en recul,
-//! jamais 100 % avant « Fichier reçu ».
+//! fraction = max(octets vérifiés / S, min(0,99, symboles utiles / symboles nécessaires)), jamais
+//! en recul, jamais 100 % avant « Fichier reçu ». Symboles EXACTS quand le cœur les publie (ABI
+//! 2.5 : `progress.symbols_useful` et `progress.symbols_needed`, reprise comprise) ; sinon
+//! ESTIMATION d'avant : symboles nouveaux du handle (`symbols_unique`) sur C·K calculé ici.
 
 use vq_webcam_rx::rx::ProgressSample;
 
@@ -52,11 +54,26 @@ pub fn symbols_needed(file_size: u64) -> u64 {
     c * symbols_per_chunk(c)
 }
 
+/// Symboles exacts du cœur (utiles, nécessaires), s'il les publie (ABI 2.5).
+fn exact(s: &ProgressSample) -> Option<(u64, u64)> {
+    match (s.symbols_useful, s.symbols_needed) {
+        (Some(u), Some(n)) if n > 0 => Some((u, n)),
+        _ => None,
+    }
+}
+
+/// Symboles collectés et nécessaires d'un relevé pour un fichier de `size` octets : exacts si
+/// le cœur les publie, sinon estimés (symboles nouveaux du handle, C·K d'après le format).
+fn collected(s: &ProgressSample, size: u64) -> (u64, u64) {
+    exact(s).unwrap_or((s.symbols_unique, symbols_needed(size)))
+}
+
 /// Fraction brute (non plafonnée par l'historique) d'un relevé, si un fichier est annoncé.
 pub fn raw_fraction(s: &ProgressSample) -> Option<f64> {
     let size = s.file_size?;
     let verified = s.verified_bytes.unwrap_or(0) as f64 / size.max(1) as f64;
-    let collected = s.symbols_unique as f64 / symbols_needed(size) as f64;
+    let (got, needed) = collected(s, size);
+    let collected = got as f64 / needed as f64;
     Some(verified.max(collected.min(CEILING)).clamp(0.0, 1.0))
 }
 
@@ -96,12 +113,20 @@ pub fn read(history: &[ProgressSample], shown: f64) -> Option<Reading> {
     let last = history.last()?;
     let size = last.file_size?;
     let fraction = raw_fraction(last).unwrap_or(0.0).max(shown).min(CEILING);
-    // Rythme récent des symboles nouveaux.
+    // Rythme récent des symboles : utiles exacts si les deux relevés les portent (reste exact :
+    // nécessaires − utiles), sinon symboles nouveaux du handle (reste estimé d'après la fraction).
     let remaining_s = window_start(history, RATE_WINDOW_S).and_then(|first| {
         let dt = last.t_s - first.t_s;
-        let ds = last.symbols_unique.saturating_sub(first.symbols_unique) as f64;
-        (dt >= MIN_RATE_SPAN_S && ds > 0.0)
-            .then(|| (1.0 - fraction).max(0.0) * symbols_needed(size) as f64 / (ds / dt))
+        let (ds, rest) = match (exact(first), exact(last)) {
+            (Some((u0, _)), Some((u1, n))) => {
+                (u1.saturating_sub(u0) as f64, n.saturating_sub(u1) as f64)
+            }
+            _ => (
+                last.symbols_unique.saturating_sub(first.symbols_unique) as f64,
+                (1.0 - fraction).max(0.0) * symbols_needed(size) as f64,
+            ),
+        };
+        (dt >= MIN_RATE_SPAN_S && ds > 0.0).then(|| rest / (ds / dt))
     });
     // Signal : dernier relevé où des symboles sont arrivés.
     let mut since = history.first().map_or(last.t_s, |s| s.t_s);
@@ -194,6 +219,8 @@ mod tests {
             file_name: Some("f".into()),
             symbols_unique: unique,
             symbols_received: received,
+            symbols_needed: None,
+            symbols_useful: None,
             fraction: Some(verified as f64 / size as f64),
             rate_bytes_per_s: None,
             y_mean: 120.0,
@@ -263,6 +290,62 @@ mod tests {
             .map(|i| sample(f64::from(i), size, 0, 3_000, 5_000 + i as u64))
             .collect();
         assert!(read(&flat, 0.0).unwrap().remaining_s.is_none());
+    }
+
+    /// ABI 2.5 : les symboles exacts du cœur priment sur l'estimation (reprise comprise) ; sans
+    /// eux, ou avec un seul des deux champs, l'estimation d'avant.
+    #[test]
+    fn exact_symbols_take_precedence_over_the_estimate() {
+        let size = 1_933_548; // 8 chunks, 8 200 symboles.
+        let estimate = 100.0 / 8_200.0;
+        let mut s = sample(10.0, size, 0, 100, 200);
+        // Session reprise : 100 symboles nouveaux pour ce handle, 4 100 utiles pour le cœur.
+        s.symbols_needed = Some(8_200);
+        s.symbols_useful = Some(4_100);
+        assert!((raw_fraction(&s).unwrap() - 0.5).abs() < 1e-12);
+        assert!((raw_fraction(&sample(10.0, size, 0, 100, 200)).unwrap() - estimate).abs() < 1e-12);
+        // Tout réuni mais fichier pas encore reçu : 99 %.
+        s.symbols_useful = Some(8_200);
+        assert_eq!(raw_fraction(&s), Some(CEILING));
+        // Octets vérifiés devant les symboles : ils l'emportent.
+        let mut v = sample(10.0, size, 1_000_000, 0, 10);
+        v.symbols_needed = Some(8_200);
+        v.symbols_useful = Some(100);
+        assert!((raw_fraction(&v).unwrap() - 1_000_000.0 / 1_933_548.0).abs() < 1e-12);
+        // Un seul champ, ou zéro symbole nécessaire : estimation.
+        s.symbols_needed = None;
+        assert!((raw_fraction(&s).unwrap() - estimate).abs() < 1e-12);
+        s.symbols_needed = Some(0);
+        assert!((raw_fraction(&s).unwrap() - estimate).abs() < 1e-12);
+    }
+
+    /// Temps restant exact : (nécessaires − utiles) au rythme récent des symboles utiles ; la
+    /// barre ne recule pas si la valeur exacte baisse (chunk mis en quarantaine).
+    #[test]
+    fn remaining_time_and_monotony_from_exact_symbols() {
+        let size = 1_933_548;
+        let exact = |t: u32, useful: u64| {
+            let mut s = sample(
+                f64::from(t),
+                size,
+                0,
+                10 * u64::from(t),
+                5_000 + 200 * u64::from(t),
+            );
+            s.symbols_needed = Some(8_200);
+            s.symbols_useful = Some(useful);
+            s
+        };
+        let mut h: Vec<_> = (0..=10u32)
+            .map(|i| exact(i, 3_100 + 100 * u64::from(i)))
+            .collect();
+        let r = read(&h, 0.0).unwrap();
+        assert!((r.fraction - 0.5).abs() < 1e-12);
+        // 4 100 symboles restants à 100 par seconde.
+        let t = r.remaining_s.unwrap();
+        assert!((t - 41.0).abs() < 1e-9, "{t}");
+        h.push(exact(11, 2_000));
+        assert_eq!(read(&h, r.fraction).unwrap().fraction, r.fraction);
     }
 
     /// Signal perdu après plus de 3 s sans symbole reçu ; trop loin si moins de la moitié des

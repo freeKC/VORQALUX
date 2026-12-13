@@ -1697,6 +1697,8 @@ mod tests {
             // 1 900 000 octets : 8 chunks de 1 025 symboles ; 3 444 symboles = 42 %.
             symbols_unique: if manifest { 3_444 } else { 0 },
             symbols_received: 5_000,
+            symbols_needed: None,
+            symbols_useful: None,
             fraction: manifest.then_some(0.42),
             rate_bytes_per_s: manifest.then_some(90_000.0),
             y_mean: 120.0,

@@ -18,7 +18,8 @@
 #      MIG-9c).
 #   6. WebAssembly (MIG-9a), BLOQUANT : cargo build --target wasm32-unknown-unknown
 #      --no-default-features de vq-wire, vq-content, vq-fountain, vq-frame, vq-softfec, vq-p0,
-#      vq-ff1, vq-sched (depuis MIG-9b), vq-phy et vq-fast (depuis MIG-9d), vq-rx (depuis MIG-9c) ;
+#      vq-ff1, vq-sched (depuis MIG-9b), vq-phy et vq-fast (depuis MIG-9d), vq-rx (depuis MIG-9c),
+#      vq-abi (depuis MIG-10a) ;
 #      démonstration crates/wasm-smoke (hors workspace) : fmt, clippy et test natif, module
 #      .wasm, puis node tools/wasm_smoke.mjs (Node requis : son absence est un échec).
 #
@@ -96,7 +97,7 @@ smoke_node() {
 }
 etapes_wasm() {
   local c
-  for c in vq-wire vq-content vq-fountain vq-frame vq-softfec vq-p0 vq-ff1 vq-sched vq-phy vq-fast vq-rx; do
+  for c in vq-wire vq-content vq-fountain vq-frame vq-softfec vq-p0 vq-ff1 vq-sched vq-phy vq-fast vq-rx vq-abi; do
     etape "wasm_$c" oui cargo build -p "$c" --target wasm32-unknown-unknown --no-default-features \
       --locked --offline -j "$j"
   done

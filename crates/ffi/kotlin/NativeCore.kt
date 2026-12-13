@@ -19,6 +19,9 @@ import java.nio.ByteBuffer
  * champ `ruler_purity` de la configuration de [nativeFastCreate] (RECHERCHE) ; aucune fonction
  * nouvelle, [ABI_MINOR] reste 2 (l'application n'envoie pas ce champ). ABI 2.4 : défaut de
  * `ruler_purity` passé de 0.95 à 0.70 (décision du 2026-12-12) ; aucune fonction nouvelle.
+ * ABI 2.5 : champs `symbols_needed` et `symbols_useful` dans l'objet `progress` des
+ * instantanés ([nativeSnapshotJson], [nativeFastSnapshotJson]) ; aucune fonction nouvelle,
+ * [ABI_MINOR] reste 2 (champs lus s'ils sont présents, estimation sinon).
  *
  * ## Règles générales
  *
@@ -93,7 +96,7 @@ object NativeCore {
 
     /**
      * Version de la bibliothèque, en JSON :
-     * `{"abi":2,"abi_minor":4,"crate_name":"vq-ffi","version":"0.2.1","git_commit":null,
+     * `{"abi":2,"abi_minor":5,"crate_name":"vq-ffi","version":"0.2.1","git_commit":null,
      *   "target_arch":"aarch64","target_os":"android","build_profile":"release",
      *   "profile":"P0","packet_format":"V1","profiles":["P0","FF1"]}`.
      * Vérifier `abi == ABI_VERSION` au démarrage, et `abi_minor >= ABI_MINOR` avant d'employer
@@ -205,8 +208,10 @@ object NativeCore {
      *   file_size, chunk_count, file_sha256, resumable, required_disk_bytes, rejected}` ;
      *   afficher `safe_name` (assaini, jamais un chemin) et `file_size`, puis demander l'accord
      *   ([nativeConfirm] / [nativeReject]) ;
-     * - `progress` : `{verified_bytes, file_size, fraction, chunk_count}` ou null sans
-     *   session ; la progression ne compte QUE des octets prouvés (Merkle) ;
+     * - `progress` : `{verified_bytes, file_size, fraction, chunk_count, symbols_needed,
+     *   symbols_useful}` ou null sans session ; `verified_bytes` et `fraction` ne comptent QUE
+     *   des octets prouvés (Merkle) ; `symbols_needed` = C·K et `symbols_useful` = Σ min(symboles
+     *   complets du chunk, K), K par chunk vérifié, reprise comprise (ABI 2.5, absents avant) ;
      * - `chunks` : `{missing, partial, decoding, verified, quarantined}` ;
      * - `chunk_map` : `{chunks_per_cell, cells (≤ 512), worst, verified}` où `worst` est une
      *   chaîne d'un caractère par cellule : `M` manquant (gris), `P` partiel (ambre),
@@ -558,7 +563,9 @@ object NativeCore {
      *   file_sha256, resumable}` (afficher `safe_name`, confirmer par [nativeFastConfirm] en mode
      *   `manual`) ; `foreign_manifests` : `[{manifest_id, tag, file_sha256, file_size, reason}]` ;
      * - `progress` : `{verified_bytes, file_size, fraction, chunk_count, missing, partial,
-     *   decoding, verified, quarantined}` (octets PROUVÉS par Merkle) ou null ;
+     *   decoding, verified, quarantined, symbols_needed, symbols_useful}` (octets PROUVÉS par
+     *   Merkle ; symboles : C·K et Σ min(symboles complets du chunk, K), K par chunk vérifié,
+     *   reprise comprise, ABI 2.5, absents avant) ou null ;
      * - `throughput` : `{window_ms (5000), window:{span_ms, fps_submitted, fps_processed,
      *   fps_sensor, states_per_s, blocks_per_s, verified_bytes_per_s, new_symbols_per_s},
      *   optical_verified_bytes, resumed_verified_bytes, verified_bytes_per_s_avg,

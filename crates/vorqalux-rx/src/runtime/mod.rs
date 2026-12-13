@@ -593,8 +593,11 @@ pub const ABI_VERSION: u32 = 2;
 /// (pureté minimale des règles latérales, REC-H-01 ; défaut 0.95, décodage inchangé), tracé dans
 /// `config` ; une bibliothèque plus ancienne refuse ce champ (champ inconnu), l'appelant vérifie
 /// `abi_minor ≥ 3` avant de l'envoyer. 4 : défaut de `ruler_purity` passé à 0.70 (décision du
-/// 2026-12-12, REC-H-01) ; un appelant qui veut l'ancien comportement envoie 0.95.
-pub const ABI_MINOR: u32 = 4;
+/// 2026-12-12, REC-H-01) ; un appelant qui veut l'ancien comportement envoie 0.95. 5 : champs
+/// `symbols_needed` (C·K) et `symbols_useful` (Σ min(symboles complets du chunk, K), K par chunk
+/// vérifié, reprise comprise) dans l'objet `progress` des instantanés P0 et FF1 (progression
+/// exacte de la collecte) ; absents avant 2.5, l'appelant garde alors son estimation.
+pub const ABI_MINOR: u32 = 5;
 
 /// Version et ABI (contrat de `nativeVersion`).
 #[derive(Debug, Clone, Serialize)]

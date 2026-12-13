@@ -267,6 +267,15 @@ pub struct Progress {
     pub file_size: u64,
     /// Somme exacte des longueurs réelles des chunks VERIFIED.
     pub verified_bytes: u64,
+    /// Symboles à réunir pour tout le fichier : C·K, K symboles par chunk (identique pour tous
+    /// les chunks, le dernier compris) ; 0 sans session active.
+    pub symbols_needed: u64,
+    /// Symboles utiles détenus : Σ sur les chunks de min(symboles complets enregistrés pour ce
+    /// chunk, K), un chunk VERIFIED comptant K ; symboles repris du magasin compris, fragments
+    /// non comptés, une seconde version d'un symbole en conflit comptée comme un symbole. Tenu par transitions (O(1) par instantané) ; `symbols_useful ==
+    /// symbols_needed` quand tous les chunks sont vérifiés. Ce n'est pas une promesse de
+    /// décodage : un chunk peut demander un peu plus de K symboles.
+    pub symbols_useful: u64,
     pub chunk_count: u32,
     pub chunks: ChunkCounts,
     /// Carte agrégée : au plus 512 cellules, chacune avec son pire état.

@@ -10,8 +10,9 @@ description = "Liaison JNI d'émission EXPÉRIMENTALE pour Android (libvq_ffi_tx
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-# Règle DEP-1 (docs/product/SDK_ARCHITECTURE.md § 5) : la seule crate interne des dépendances
-# normales est la façade d'émission ; ni vq-rx, ni vq-fast, ni vq-phy, ni vq-ffi, ni vorqalux-rx.
+# Règle DEP-1 (docs/product/SDK_ARCHITECTURE.md § 5) : les seules crates internes des dépendances
+# normales sont la façade d'émission et la couche commune des liaisons vq-abi (MIG-10a, sans
+# dépendance) ; ni vq-rx, ni vq-fast, ni vq-phy, ni vq-ffi, ni vorqalux-rx.
 # Versions externes épinglées à l'identique du reste du workspace (aucune version nouvelle dans
 # Cargo.lock) : jni 0.22.4 (MIT OR Apache-2.0, comme pour vq-ffi), serde 1.0.229 et serde_json
 # 1.0.154 (MIT OR Apache-2.0, déjà tirées par la façade).
@@ -20,6 +21,7 @@ vorqalux-tx = { path = "../vorqalux-tx" }
 jni = { version = "=0.22.4", default-features = false }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
+vq-abi = { path = "../vq-abi" }
 
 # Règle DEP-5 : les tests d'aller-retour relisent les images émises par la réception (façade
 # vorqalux-rx : récepteur FF1 hors ligne, ingestion, récepteur persistant).

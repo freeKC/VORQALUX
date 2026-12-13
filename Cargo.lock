@@ -2285,6 +2285,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "vq-abi"
+version = "0.1.0"
+
+[[package]]
 name = "vq-content"
 version = "0.1.0"
 dependencies = [
@@ -2326,6 +2330,7 @@ dependencies = [
  "tempfile",
  "vorqalux",
  "vorqalux-rx",
+ "vq-abi",
  "vq-fast",
  "vq-phy",
  "vq-rx",
@@ -2346,6 +2351,7 @@ dependencies = [
  "tempfile",
  "vorqalux-rx",
  "vorqalux-tx",
+ "vq-abi",
 ]
 
 [[package]]

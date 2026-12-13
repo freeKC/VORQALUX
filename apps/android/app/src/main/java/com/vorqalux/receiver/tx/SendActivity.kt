@@ -900,7 +900,11 @@ class SendActivity : ComponentActivity() {
 
     private val presenterListener = object : TxPresenter.Listener {
         override fun onCalibrated(frameTimesNs: LongArray) {
-            main.post { onCalibrated(frameTimesNs) }
+            // La suite porte un nom DISTINCT de ce rappel (handleCalibrated, méthode de l'activité) :
+            // avec le même nom et la même signature, l'appel désignait ce rappel lui-même et se
+            // repostait sans fin sur le fil principal (défaut vu sur l'appareil le 2026-12-13 :
+            // écran figé sur la mesure). Ne pas redonner le même nom aux deux.
+            main.post { handleCalibrated(frameTimesNs) }
         }
 
         override fun onEmitStarted() {
@@ -922,7 +926,8 @@ class SendActivity : ComponentActivity() {
         }
     }
 
-    private fun onCalibrated(times: LongArray) {
+    /** Suite de la mesure de cadence, sur le fil principal (nom distinct du rappel du présentateur). */
+    private fun handleCalibrated(times: LongArray) {
         if (vm.phase != SendPhase.CALIBRATING) return
         val m = TxCadence.measure(times.toList())
             ?: return stopNow(StopCause.ERROR, "cadence non mesurable (${times.size} instants de synchronisation verticale)")

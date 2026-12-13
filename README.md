@@ -128,13 +128,15 @@ automatic settings and no technical vocabulary (expert tools sit behind an About
 been used on real hardware: the Windows full-screen sender and the Android receiver in the filmed
 sessions, and, on 2026-12-13, the Send screen of the Windows application received by the Receive
 screen of the Android application in three sessions out of three (files of about 1.9 MB, SHA-256
-identical, 10 to 21 s; one phone, one screen, hand-held, distance not recorded). **Not yet run on
-real hardware**: the simplified screens added the same day (progress from collected symbols,
-estimated duration, start without a tap after a one-time flicker notice, Android share target),
-reception by webcam on a real camera (checked by replaying a recorded capture only), and emission
-by the phone screen (checked on a PC only, where the emitted images are decoded back to the source
-file). A windowed emission was read by the phone in one informal trial whose outcome was not
-recorded. The emitted frame is fitted to the available surface by one shared rule, without any new
+identical, 10 to 21 s; one phone, one screen, hand-held, distance not recorded). The same day the
+phone emitted for the first time (a defect that froze the Send screen on real devices was found and
+fixed): 19.96 states per second over 371 s at a measured 119.88 Hz, 0.61 % of states held too long,
+exact pixels, frame of 2528 x 1344 inside the application layout; start from the Android share
+sheet and the immediate stops were observed by the owner. **Not yet working or not yet run**:
+reception of the phone emission by a PC webcam (one attempt, unsuccessful, not yet analysed; the
+webcam path is otherwise checked by replaying a recorded capture only), and the progress display
+from collected symbols. A windowed emission was read by the phone in one informal trial that was
+stopped at 80 % of a 25.5 MB file. The emitted frame is fitted to the available surface by one shared rule, without any new
 optical format; no C ABI, no other
 binding and no Web SDK. The format and rendering crates of the sending side, the
 reception front and decoder and the persistent receiver compile to WebAssembly; a small check

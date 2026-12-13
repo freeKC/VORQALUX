@@ -133,13 +133,16 @@ sont derrière un écran À propos). Ce qui a servi sur du matériel réel : l'�
 écran et le récepteur Android dans les séances filmées, et, le 2026-12-13, l'écran Envoyer de
 l'application Windows reçu par l'écran Recevoir de l'application Android dans trois sessions sur
 trois (fichiers d'environ 1,9 Mo, SHA-256 identique, 10 à 21 s ; un téléphone, un écran, tenu à la
-main, distance non relevée). **Pas encore exécutés sur du matériel réel** : les écrans simplifiés
-ajoutés le même jour (progression d'après les symboles collectés, durée estimée, démarrage sans
-appui après un avertissement de scintillement validé une fois, cible de partage Android), la
-réception par webcam sur une caméra réelle (vérifiée seulement par le rejeu d'une capture
-enregistrée) et l'émission par l'écran du téléphone (vérifiée sur PC seulement, où les images
-émises sont redécodées jusqu'au fichier source). Une émission fenêtrée a été lue par le téléphone
-dans un essai informel dont l'issue n'a pas été relevée. La trame émise est ajustée à la surface
+main, distance non relevée). Le même jour, le téléphone a émis
+pour la première fois (un défaut qui figeait l'écran Envoyer sur un appareil réel a été trouvé et
+corrigé) : 19,96 états par seconde pendant 371 s à 119,88 Hz mesurés, 0,61 % d'états tenus trop
+longtemps, pixels exacts, trame de 2528 x 1344 dans la mise en page de l'application ; le démarrage
+depuis le menu de partage d'Android et les arrêts immédiats ont été constatés par le propriétaire.
+**Pas encore fonctionnel ou pas encore exécuté** : la réception de l'émission du téléphone par la
+webcam d'un PC (un essai, sans succès, pas encore analysé ; le chemin webcam n'est sinon vérifié
+que par le rejeu d'une capture enregistrée), et l'affichage de la progression d'après les symboles
+collectés. Une émission fenêtrée a été lue par le téléphone dans un essai informel arrêté à 80 %
+d'un fichier de 25,5 Mo. La trame émise est ajustée à la surface
 disponible par une règle unique, sans aucun format optique nouveau ; ni ABI C, ni autre liaison,
 ni SDK Web. Les crates de format et de rendu
 côté émission, le front et le décodeur de réception et le récepteur persistant se compilent en

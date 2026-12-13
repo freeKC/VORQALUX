@@ -952,6 +952,14 @@ impl Receiver {
         let error = active
             .and_then(|s| s.error().map(str::to_owned))
             .or_else(|| self.last_error.clone());
+        if let Some(s) = active {
+            // Somme tenue par transitions : comparée au parcours complet en débogage seulement.
+            debug_assert_eq!(
+                s.symbols_useful(),
+                s.symbols_useful_rescan(),
+                "symboles utiles différents du parcours complet"
+            );
+        }
         Progress {
             state: self.state(),
             error,
@@ -960,6 +968,8 @@ impl Receiver {
             pending_manifest: self.pending_manifest(),
             file_size,
             verified_bytes: active.map(|s| s.verified_bytes()).unwrap_or(0),
+            symbols_needed: active.map(|s| s.symbols_needed()).unwrap_or(0),
+            symbols_useful: active.map(|s| s.symbols_useful()).unwrap_or(0),
             chunk_count,
             chunks: ChunkCounts::from_array(&counts),
             chunk_map,

@@ -15,6 +15,11 @@ import kotlin.math.ceil
  * min(0,99, symboles utiles collectés ÷ symboles nécessaires)), plafonnée à 99 % (100 % seulement
  * à « Fichier reçu ») et jamais en recul.
  *
+ * Cœur 2.5 et suivants : `progress.symbols_useful` ÷ `progress.symbols_needed` de l'instantané,
+ * EXACTS (Σ min(symboles complets du chunk, K), K par chunk vérifié, reprise comprise ; C·K) :
+ * fraction = max(vérifié ÷ taille, min(0,99, utiles ÷ nécessaires)). Cœur plus ancien (champs
+ * absents) : ESTIMATION ci-dessous.
+ *
  * Symboles utiles collectés : `ingest.symbols_stored + ingest.symbols_buffered` de l'instantané
  * (symboles NOUVEAUX, rangés dans la session ou gardés avant le manifeste ; ni doublons, ni
  * symboles de chunks déjà vérifiés). Symboles nécessaires : C·K exactement d'après le format
@@ -41,7 +46,15 @@ data class MeterSample(
     val allSymbols: Long = newSymbols,
     /** Octets déjà vérifiés au rattachement d'une session reprise (0 sinon). */
     val resumedBytes: Long = 0,
+    /** `progress.symbols_needed` du cœur (ABI 2.5), null s'il manque. */
+    val exactNeeded: Long? = null,
+    /** `progress.symbols_useful` du cœur (ABI 2.5), null s'il manque. */
+    val exactUseful: Long? = null,
 ) {
+    /** Symboles exacts (utiles, nécessaires) si le cœur les publie, sinon null. */
+    val exact: Pair<Long, Long>?
+        get() = if (exactNeeded != null && exactNeeded > 0 && exactUseful != null) exactUseful to exactNeeded else null
+
     companion object {
         fun of(s: FastSnapshot): MeterSample {
             val m = s.manifest ?: s.pendingManifest
@@ -55,6 +68,8 @@ data class MeterSample(
                 blocksDecoded = s.blocks.decoded,
                 allSymbols = s.ingest.symbols,
                 resumedBytes = s.throughput.resumedVerifiedBytes ?: 0,
+                exactNeeded = s.progress?.symbolsNeeded,
+                exactUseful = s.progress?.symbolsUseful,
             )
         }
     }
@@ -156,24 +171,31 @@ class ReceiveMeter {
             lastAll = s.allSymbols
             lastAllAtMs = nowMs
         }
-        val needed = ReceiveProgress.remainingNeeded(s.chunkCount, s.fileSize, s.resumedBytes)
-        val f = ReceiveProgress.fraction(s.verifiedBytes, s.fileSize, s.newSymbols, needed, s.resumedBytes)
+        // Symboles exacts du cœur (reprise comprise) s'il les publie, sinon estimation.
+        val exact = s.exact
+        val needed = exact?.second ?: ReceiveProgress.remainingNeeded(s.chunkCount, s.fileSize, s.resumedBytes)
+        val collected = exact?.first ?: s.newSymbols
+        val f = if (exact != null) {
+            ReceiveProgress.fraction(s.verifiedBytes, s.fileSize, collected, needed)
+        } else {
+            ReceiveProgress.fraction(s.verifiedBytes, s.fileSize, collected, needed, s.resumedBytes)
+        }
         if (s.manifestId != null && f > best) best = f
 
-        symbolSamples.addLast(nowMs to s.newSymbols)
+        symbolSamples.addLast(nowMs to collected)
         while (symbolSamples.size > 2 && nowMs - symbolSamples.first().first > RATE_WINDOW_MS) symbolSamples.removeFirst()
         blockSamples.addLast(Triple(nowMs, s.blocksShown, s.blocksDecoded))
         while (blockSamples.size > 2 && nowMs - blockSamples.first().first > BLOCK_WINDOW_MS) blockSamples.removeFirst()
 
-        val complete = needed != null && s.newSymbols >= needed
-        val remaining = if (s.manifestId == null || needed == null || complete) null else remainingSeconds(needed - s.newSymbols)
+        val complete = needed != null && collected >= needed
+        val remaining = if (s.manifestId == null || needed == null || complete) null else remainingSeconds(needed - collected)
         val signal = when {
             s.manifestId == null || complete -> RxSignal.OK
             nowMs - lastAllAtMs > LOST_MS -> RxSignal.LOST
             far() -> RxSignal.FAR
             else -> RxSignal.OK
         }
-        return MeterView(best, ReceiveProgress.percent(best), remaining, signal, s.newSymbols, needed)
+        return MeterView(best, ReceiveProgress.percent(best), remaining, signal, collected, needed)
     }
 
     /** Secondes restantes au rythme récent, si ce rythme est stable ; sinon null. */

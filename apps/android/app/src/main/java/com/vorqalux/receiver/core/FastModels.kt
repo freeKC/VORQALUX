@@ -164,6 +164,13 @@ data class FastProgress(
     val decoding: Long = 0,
     val verified: Long = 0,
     val quarantined: Long = 0,
+    /** Symboles à réunir, C·K (ABI 2.5 ; null avec un cœur plus ancien). */
+    @SerialName("symbols_needed") val symbolsNeeded: Long? = null,
+    /**
+     * Symboles utiles détenus : Σ min(symboles complets du chunk, K), K par chunk vérifié,
+     * reprise comprise (ABI 2.5 ; null avec un cœur plus ancien).
+     */
+    @SerialName("symbols_useful") val symbolsUseful: Long? = null,
 )
 
 @Serializable

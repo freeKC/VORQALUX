@@ -1,0 +1,16 @@
+[package]
+name = "vq-abi"
+license = "Apache-2.0"
+description = "Couche commune des liaisons de VORQALUX, sans JNI ni code non sûr : table des poignées opaques (compteur unique par bibliothèque), texte d'une panique, garde anti-panique, copie de sortie en deux temps (nom provisoire, étape MIG-10a)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Étape MIG-10a de docs/product/SDK_ARCHITECTURE.md § 17 : couche 4 « exposition sans JNI »,
+# employée par les liaisons JNI (vq-ffi, vq-ffi-tx) puis par l'ABI C et une liaison WebAssembly.
+# Aucune dépendance : bibliothèque standard seule (compile pour wasm32-unknown-unknown).
+[dependencies]
+
+[lints]
+workspace = true

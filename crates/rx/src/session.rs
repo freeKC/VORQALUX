@@ -80,6 +80,16 @@ impl Slot {
     fn records(&self) -> u64 {
         u64::from(self.stored) + u64::from(self.frags)
     }
+
+    /// Part du bloc dans `symbols_useful` : K s'il est vérifié, sinon min(symboles complets
+    /// détenus, K).
+    fn useful(&self, k: u32) -> u64 {
+        if self.state == ChunkState::Verified {
+            u64::from(k)
+        } else {
+            u64::from(self.stored.min(k))
+        }
+    }
 }
 
 /// Ensemble des (ESI, empreinte) persistés d'un bloc, pour la déduplication exacte.
@@ -239,6 +249,9 @@ pub(crate) struct Session {
     /// Mêmes compteurs par cellule de la carte : instantané en O(cellules).
     map: MapCounts,
     verified_bytes: u64,
+    /// Somme de [`Slot::useful`] sur tous les blocs, tenue à chaque transition (état ou nombre
+    /// de symboles d'un bloc) : l'instantané la lit en O(1).
+    useful: u64,
     /// Enregistrements encore sur disque de blocs déjà vérifiés (récupérables).
     dead_records: u64,
     /// Enregistrements de fragments sur disque (tous blocs).
@@ -367,6 +380,7 @@ impl Session {
             slots,
             counts: [0; 5],
             verified_bytes: 0,
+            useful: 0,
             dead_records: 0,
             frag_records: 0,
             store,
@@ -712,6 +726,7 @@ impl Session {
         self.counts = [0; 5];
         self.map.clear();
         self.verified_bytes = 0;
+        self.useful = 0;
         for i in 0..self.slots.len() {
             let mut st = self.slots[i].state;
             if st != ChunkState::Verified {
@@ -724,10 +739,20 @@ impl Session {
             }
             self.counts[st.index()] += 1;
             self.map.add(i as u32, st);
+            self.useful += self.slots[i].useful(self.k);
             if st == ChunkState::Verified {
                 self.verified_bytes += u64::from(self.manifest.chunk_len(i as u32).unwrap_or(0));
             }
         }
+    }
+
+    /// Remplace la part `before` d'un bloc dans `useful` par sa part actuelle.
+    fn retally(&mut self, block: u32, before: u64) {
+        let after = self
+            .slots
+            .get(block as usize)
+            .map_or(0, |s| s.useful(self.k));
+        self.useful = self.useful.saturating_sub(before) + after;
     }
 
     fn chunk_len(&self, block: u32) -> u32 {
@@ -743,7 +768,9 @@ impl Session {
         if old == new {
             return;
         }
+        let before = slot.useful(self.k);
         slot.state = new;
+        self.retally(block, before);
         self.counts[old.index()] = self.counts[old.index()].saturating_sub(1);
         self.counts[new.index()] += 1;
         self.map.transition(block, old, new);
@@ -784,6 +811,23 @@ impl Session {
 
     pub(crate) fn verified_bytes(&self) -> u64 {
         self.verified_bytes
+    }
+
+    /// Symboles à réunir pour tout le fichier : C·K (K identique pour tous les chunks).
+    pub(crate) fn symbols_needed(&self) -> u64 {
+        u64::from(self.manifest.chunk_count) * u64::from(self.k)
+    }
+
+    /// Σ min(symboles complets détenus, K) sur les chunks non vérifiés, plus K par chunk
+    /// vérifié, en O(1).
+    pub(crate) fn symbols_useful(&self) -> u64 {
+        self.useful
+    }
+
+    /// Même somme par un parcours complet, O(chunks) : référence des assertions de débogage
+    /// et des tests, pas le chemin de l'instantané.
+    pub(crate) fn symbols_useful_rescan(&self) -> u64 {
+        self.slots.iter().map(|s| s.useful(self.k)).sum()
     }
 
     pub(crate) fn temp_bytes(&self) -> u64 {
@@ -1004,7 +1048,9 @@ impl Session {
             t.insert(esi, fp, lead);
         }
         let slot = &mut self.slots[block as usize];
+        let before = slot.useful(self.k);
         slot.stored += 1;
+        self.useful = self.useful.saturating_sub(before) + slot.useful(self.k);
         let first_record = slot.stored == 1;
         if slot.state == ChunkState::Missing {
             self.set_state(block, ChunkState::Partial);
@@ -1271,8 +1317,10 @@ impl Session {
             let s = &mut self.slots[b as usize];
             if s.state == ChunkState::Verified || Some(b as u32) == purge {
                 self.frag_records = self.frag_records.saturating_sub(u64::from(s.frags));
+                let before = s.useful(self.k);
                 s.stored = 0;
                 s.frags = 0;
+                self.useful = self.useful.saturating_sub(before) + s.useful(self.k);
             }
         }
         self.dead_records = self.dead_records.saturating_sub(dead);
@@ -1703,10 +1751,12 @@ impl Session {
         self.frag_index.remove(&block);
         self.ready.remove(&block);
         let slot = &mut self.slots[block as usize];
+        let before = slot.useful(self.k);
         slot.stored = 0;
         slot.frags = 0;
         slot.q_rounds = 0;
         slot.retry_at = 0;
+        self.retally(block, before);
         self.set_state(block, ChunkState::Missing);
         Ok(())
     }
