@@ -11,6 +11,12 @@
 //! - la seule structure proportionnelle au fichier est l'arbre Merkle (≈ 64 octets par chunk) ;
 //! - toute longueur ou tout offset venant du disque ou du fil passe par de l'arithmétique vérifiée ;
 //! - les parseurs renvoient une erreur typée et ne paniquent jamais.
+//!
+//! Le contenu émis est une [`Source`] (taille connue, lecture positionnelle, identité
+//! observable) : fichier ou [`MemorySource`], ou source fournie par l'hôte. Features, actives par
+//! défaut : `fs` (préparation d'un chemin, [`Source`] pour `std::fs::File`, catalogue D1 d'un
+//! fichier) et `threads` (SHA-256 du contenu sur un second fil pendant la préparation ; sans
+//! elle, passe mono-fil aux résultats identiques).
 
 #![forbid(unsafe_code)]
 
@@ -20,6 +26,7 @@ mod error;
 mod merkle;
 mod name;
 mod prepare;
+mod source;
 
 use sha2::{Digest, Sha256};
 
@@ -29,7 +36,10 @@ pub use merkle::{
     verify_proof, verify_record, MAX_DEPTH,
 };
 pub use name::{sanitize_name, DEFAULT_NAME, MAX_NAME_BYTES};
-pub use prepare::{chunk_count_for_size, prepare, Prepared, MAX_CHUNK_COUNT};
+#[cfg(feature = "fs")]
+pub use prepare::prepare;
+pub use prepare::{chunk_count_for_size, prepare_source, Prepared, MAX_CHUNK_COUNT};
+pub use source::{MemorySource, Source, SourceStamp};
 
 /// Empreinte SHA-256 brute (32 octets).
 pub type Hash = [u8; 32];

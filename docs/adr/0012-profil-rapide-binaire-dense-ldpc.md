@@ -205,7 +205,8 @@ DÉCIDÉ :
   c'est la base de tous les CALCULS ci-dessous. Règle du labo conservée : jamais plus d'états/s
   que d'images/s.
 - Aucune synchronisation. Chaque rangée reçoit son état (gray(compteur mod 64)) et sa pureté par
-  les deux règles ; rangée propre si les deux concordent avec une pureté ≥ 0,95 (`FORMAT.md` §4.2) ;
+  les deux règles ; rangée propre si les deux concordent avec une pureté ≥ 0,95 (`FORMAT.md` §4.2 ;
+  au récepteur FF1, seuil réglable, défaut 0,70 depuis le 2026-12-12, REC-H-01) ;
   compteur absolu tiré du bandeau de la même moitié, sinon prédit par la pente
   compteur / horodatage capteur (images sans bandeau lisible rattachées ainsi).
 - Le récepteur garde **toutes** les rangées propres de toutes les images d'un état (le labo ne

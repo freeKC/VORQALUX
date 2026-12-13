@@ -12,7 +12,8 @@ description = "Ordonnancement VORQALUX : carrousel P0 exact, politiques R1 expé
 # « MIT OR Apache-2.0 ».
 [dependencies]
 vq-wire = { path = "../wire" }
-vq-content = { path = "../content" }
+# Features de vq-content transmises par celles de vq-sched (MIG-9b) : défaut désactivé ici.
+vq-content = { path = "../content", default-features = false }
 vq-fountain = { path = "../fountain" }
 # Voies et état optique P0 (format P0, crate interne) : vq-p0 au lieu de vq-phy (réception P0)
 # depuis MIG-5, règle DEP-1.
@@ -24,6 +25,15 @@ vq-ff1 = { path = "../vq-ff1" }
 # SHA-256 : dérivation des permissions affines R1-S (RECHERCHE_V2 §3.2).
 sha2 = "=0.11.0"
 thiserror = "=2.0.21"
+
+# Étape MIG-9b (SDK_ARCHITECTURE.md § 17, règle DEP-3), actives par défaut (constructions natives
+# inchangées) : `fs` (TxSession::open sur un chemin ; préparation d'un fichier par vq-content) et
+# `threads` (FramePipeline, pré-calcul P0 sur un fil ; préparation à deux fils de vq-content).
+# Sans elles : TxSession::from_source et préparation mono-fil.
+[features]
+default = ["fs", "threads"]
+fs = ["vq-content/fs"]
+threads = ["vq-content/threads"]
 
 [lints]
 workspace = true

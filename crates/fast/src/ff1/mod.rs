@@ -58,7 +58,7 @@ pub use program::{Ff1Program, Ff1Type, ProgramError, MAX_TYPES};
 pub use realtime::{Ff1Realtime, FramePlane, RealtimeConfig, RealtimeEvent, RealtimeStats, Submit};
 pub use receiver::{
     AssemblyStep, DecodeJob, Ff1Assembly, Ff1DecodeStage, Ff1Receiver, Ff1ReceiverConfig, Ff1Step,
-    FrameReport,
+    FrameReport, FF1_RULER_PURITY,
 };
 pub use render::{render_state, Ff1Renderer, RenderError};
 pub use track::{LocateMode, MarkerTracker, TrackingOptions, TrackingStats};

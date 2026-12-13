@@ -188,7 +188,8 @@ pub struct FastDecodeOptions {
     /// Ligne de progression toutes les N images (0 : aucune).
     pub progress_every: u64,
     /// Pureté minimale des règles latérales d'une rangée propre (`--ruler-purity`, REC-H-01),
-    /// hors ligne et avec `--realtime` ; `None` : seuil du front inchangé (0.95).
+    /// hors ligne et avec `--realtime` ; `None` : défaut du récepteur FF1 (0.70,
+    /// `FF1_RULER_PURITY`).
     pub ruler_purity: Option<f32>,
 }
 
@@ -568,8 +569,8 @@ pub struct FastDecodeReport {
     pub type_filter: String,
     /// `--skip-policy on`.
     pub skip_policy: bool,
-    /// `--ruler-purity`, seulement si la valeur diffère du défaut du front (0.95) : absent du
-    /// JSON sinon (rapport d'un décodage par défaut inchangé).
+    /// `--ruler-purity`, seulement si la valeur diffère du défaut du récepteur FF1 (0.70 ; 0.95
+    /// donné est donc écrit) : absent du JSON sinon.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ruler_purity: Option<f32>,
     /// `--blocks-csv` : relevé par bloc écrit ; absent du JSON sinon.
@@ -2225,8 +2226,8 @@ pub struct FastDecodeArgs {
     #[arg(long, conflicts_with = "force")]
     pub resume: bool,
     /// RECHERCHE (REC-H-01) : pureté minimale des règles latérales d'une rangée propre (0.50 à
-    /// 1.00 ; défaut du front 0.95) ; hors ligne et avec --realtime. Une rangée moins pure n'est
-    /// pas démodulée.
+    /// 1.00 ; défaut du récepteur 0.70, 0.95 avant le 2026-12-12) ; hors ligne et avec
+    /// --realtime. Une rangée moins pure n'est pas démodulée.
     #[arg(long, value_parser = parse_ruler_purity)]
     pub ruler_purity: Option<f32>,
     /// Outil de mesure (ACC-03), hors ligne seulement : écrit blocs.csv dans le dossier du

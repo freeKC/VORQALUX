@@ -1,10 +1,13 @@
-//! Session d'émission logique : fichier ouvert, préparation, manifeste, politique et encodeurs.
+//! Session d'émission logique : source ouverte (fichier, mémoire ou source de l'hôte),
+//! préparation, manifeste, politique et encodeurs.
 
+#[cfg(feature = "fs")]
 use std::fs::File;
+#[cfg(feature = "fs")]
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
-use vq_content::Prepared;
+use vq_content::{Prepared, Source};
 use vq_fountain::{BlockEncoder, EncodingPlan, SYMBOL_SIZE};
 use vq_p0::Lane;
 use vq_wire::{ManifestV1, PacketV1};
@@ -138,7 +141,7 @@ pub struct TxConfig {
     pub encoder_cache: usize,
     /// Politique d'ordonnancement.
     pub policy: PolicyChoice,
-    /// Contrôle taille/date du fichier source tous les N paquets, en plus du contrôle
+    /// Contrôle taille/date de la source tous les N paquets, en plus du contrôle
     /// systématique (taille, date et feuille Merkle) à chaque lecture de record.
     pub source_check_interval: u32,
 }
@@ -286,9 +289,10 @@ fn build_policy(
     Ok((policy, capacity))
 }
 
-/// Session d'émission d'un fichier.
+/// Session d'émission d'un fichier ou d'une source ([`TxSession::from_source`]).
 pub struct TxSession {
-    file: File,
+    // Source gardée ouverte pour les relectures de records (fichier pour TxSession::open).
+    source: Box<dyn Source + Send>,
     prepared: Prepared,
     manifest: ManifestV1,
     manifest_bytes: [u8; 256],
@@ -319,11 +323,18 @@ impl std::fmt::Debug for TxSession {
 /// Nom du manifeste : nom de fichier seul, NFC. Si le nom brut ne convient pas (plus de
 /// 128 octets après NFC, caractère NUL), on retombe sur la forme assainie de vq-content,
 /// tronquée si besoin, pour que deux émetteurs du même fichier produisent le même manifeste.
+#[cfg(feature = "fs")]
 fn manifest_name(path: &Path) -> String {
     let raw = path
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
+    manifest_name_from(raw)
+}
+
+/// Nom du manifeste à partir du nom brut : gardé s'il convient, sinon forme assainie tronquée
+/// (voir `manifest_name`).
+fn manifest_name_from(raw: String) -> String {
     if ManifestV1::new(0, [0; 32], [0; 32], &raw).is_ok() {
         return raw;
     }
@@ -335,25 +346,31 @@ fn manifest_name(path: &Path) -> String {
     name
 }
 
+/// Contrôles de configuration faits avant toute préparation (lecture intégrale de la source).
+fn check_config(config: &TxConfig) -> Result<(), TxError> {
+    if config.encoder_cache == 0 {
+        return Err(TxError::Config("cache d'encodeurs de capacité nulle"));
+    }
+    if config.encoder_cache > MAX_ENCODER_CACHE {
+        return Err(TxError::Config(
+            "cache d'encodeurs trop grand (au plus MAX_ENCODER_CACHE = 128)",
+        ));
+    }
+    // Refusé avant la préparation (lecture intégrale du fichier) : inutile de la payer.
+    check_choice(config.policy)
+}
+
 impl TxSession {
     /// Ouvre `path`, garde le descripteur en lecture, prépare (SHA-256 + Merkle, progression
     /// et annulation), construit le manifeste et la politique, et précalcule le plan RaptorQ.
+    #[cfg(feature = "fs")]
     pub fn open(
         path: &Path,
         config: &TxConfig,
         progress: &mut dyn FnMut(u64, u64),
         cancel: &AtomicBool,
     ) -> Result<TxSession, TxError> {
-        if config.encoder_cache == 0 {
-            return Err(TxError::Config("cache d'encodeurs de capacité nulle"));
-        }
-        if config.encoder_cache > MAX_ENCODER_CACHE {
-            return Err(TxError::Config(
-                "cache d'encodeurs trop grand (au plus MAX_ENCODER_CACHE = 128)",
-            ));
-        }
-        // Refusé avant la préparation (lecture intégrale du fichier) : inutile de la payer.
-        check_choice(config.policy)?;
+        check_config(config)?;
         let file = File::open(path)?;
         if !file.metadata()?.is_file() {
             return Err(TxError::NotAFile);
@@ -361,12 +378,46 @@ impl TxSession {
         let prepared = vq_content::prepare(path, progress, cancel)?;
         // Notre descripteur doit voir le même fichier que celui préparé (taille et date).
         prepared.check_source(&file)?;
+        Self::with_prepared(Box::new(file), prepared, manifest_name(path), config)
+    }
 
+    /// Émet la source `source` (contenu en mémoire, descripteur fourni par l'hôte…) sous le nom
+    /// `name` : même préparation (SHA-256 + Merkle, progression et annulation), même manifeste,
+    /// même politique et mêmes paquets qu'une session ouverte par [`TxSession::open`] sur un
+    /// fichier de même contenu nommé `name`. La source est gardée pour les relectures de
+    /// records ; son identité ([`vq_content::Source::stamp`]) et chaque feuille relue sont
+    /// contrôlées comme pour un fichier. `name` suit la règle du nom de fichier de
+    /// [`TxSession::open`] (gardé s'il convient au manifeste, sinon forme assainie tronquée) ;
+    /// il n'est pas réduit à son dernier composant de chemin.
+    pub fn from_source(
+        name: &str,
+        mut source: Box<dyn Source + Send>,
+        config: &TxConfig,
+        progress: &mut dyn FnMut(u64, u64),
+        cancel: &AtomicBool,
+    ) -> Result<TxSession, TxError> {
+        check_config(config)?;
+        let prepared = vq_content::prepare_source(&mut *source, progress, cancel)?;
+        Self::with_prepared(
+            source,
+            prepared,
+            manifest_name_from(name.to_owned()),
+            config,
+        )
+    }
+
+    /// Suite commune de l'ouverture, une fois la source préparée : manifeste, politique, plan.
+    fn with_prepared(
+        source: Box<dyn Source + Send>,
+        prepared: Prepared,
+        name: String,
+        config: &TxConfig,
+    ) -> Result<TxSession, TxError> {
         let manifest = ManifestV1::new(
             prepared.file_size,
             prepared.file_sha256,
             prepared.merkle_root,
-            &manifest_name(path),
+            &name,
         )?;
         if manifest.chunk_count != prepared.chunk_count
             || manifest.record_len() != prepared.record_len() as u64
@@ -384,7 +435,7 @@ impl TxSession {
         let (policy, capacity) =
             build_policy(config.policy, geom, manifest_id, config.encoder_cache)?;
         Ok(TxSession {
-            file,
+            source,
             prepared,
             manifest,
             manifest_bytes,
@@ -406,6 +457,7 @@ impl TxSession {
     /// défaut). Les outils de laboratoire et les tests qui supposent l'ordre exact du
     /// DOSSIER §7.1 s'en servent ; l'émetteur, lui, part de [`TxConfig::default()`] (fenêtre
     /// conjointe, ADR 0010).
+    #[cfg(feature = "fs")]
     pub fn open_default(path: &Path) -> Result<TxSession, TxError> {
         Self::open(
             path,
@@ -513,7 +565,7 @@ impl TxSession {
         if self.since_check >= self.source_check_interval {
             self.since_check = 0;
             self.stats.source_checks += 1;
-            self.prepared.check_source(&self.file)?;
+            self.prepared.check_source_from(&*self.source)?;
         }
         let spec = self.policy.next(lane);
         self.stats.packets[lane.index()] += 1;
@@ -544,7 +596,7 @@ impl TxSession {
         }
         if self.encoders.get(block).is_none() {
             // read_record revérifie taille, date et feuille Merkle du chunk relu.
-            let record = self.prepared.read_record(&mut self.file, block)?;
+            let record = self.prepared.read_record_from(&mut *self.source, block)?;
             let encoder = BlockEncoder::new(&record)?;
             self.stats.records_read += 1;
             if self.encoders.insert(block, encoder) {
@@ -605,10 +657,10 @@ impl TxSession {
         if self.since_check >= self.source_check_interval {
             self.since_check = 0;
             self.stats.source_checks += 1;
-            self.prepared.check_source(&self.file)?;
+            self.prepared.check_source_from(&*self.source)?;
         }
         if self.encoders.get(chunk).is_none() {
-            let record = self.prepared.read_record(&mut self.file, chunk)?;
+            let record = self.prepared.read_record_from(&mut *self.source, chunk)?;
             let encoder = BlockEncoder::new(&record)?;
             self.stats.records_read += 1;
             if self.encoders.insert(chunk, encoder) {

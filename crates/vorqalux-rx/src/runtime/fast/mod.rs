@@ -1825,7 +1825,8 @@ mod tests {
 
     /// REC-H-01 (TEST) : le seuil de pureté des règles latérales effectif paraît dans les trois
     /// sorties de la vue de configuration : instantané complet, ligne `start` de la trace JSONL
-    /// et rapport final ; 0.95 sans le champ, la valeur donnée sinon.
+    /// et rapport final ; 0.70 sans le champ (défaut depuis la décision du 2026-12-12), la valeur
+    /// donnée sinon.
     #[test]
     fn ruler_purity_is_traced_in_snapshot_trace_and_final_report() {
         let dir = tempfile::Builder::new()
@@ -1833,8 +1834,8 @@ mod tests {
             .tempdir()
             .unwrap();
         for (k, (json, v, text)) in [
-            ("", 0.95f32, "0.95"),
-            (r#"{"ruler_purity": 0.7}"#, 0.7f32, "0.7"),
+            ("", 0.70f32, "0.7"),
+            (r#"{"ruler_purity": 0.95}"#, 0.95f32, "0.95"),
         ]
         .into_iter()
         .enumerate()

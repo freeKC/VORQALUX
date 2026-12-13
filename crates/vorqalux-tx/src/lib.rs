@@ -37,7 +37,7 @@
 //! | Chemin | Contenu | Origine |
 //! |---|---|---|
 //! | racine | session d'émission persistante : [`TxSession`], [`TxConfig`], [`PolicyChoice`], géométrie d'ordonnancement ([`Geometry`]), compteurs, erreurs | `vq-sched` |
-//! | [`content`] | fichier préparé et erreurs de contenu remontées par la session (fichier modifié pendant l'émission) | `vq-content` |
+//! | [`content`] | source d'émission (trait `Source`, identité `SourceStamp`, contenu en mémoire `MemorySource`, depuis MIG-9b), fichier préparé et erreurs de contenu remontées par la session (fichier modifié pendant l'émission) | `vq-content` |
 //! | [`wire`] | paquets V1 et manifeste V1 produits par la session | `vq-wire` |
 //! | [`p0`] | P0 (EXPÉRIMENTAL) : voies, diffuseur et horloge de présentation, pré-calcul borné à fil, modulateur, disposition à l'écran, constantes du canvas | `vq-sched`, `vq-p0` |
 //! | [`ff1`] | FF1 et FF1-H (EXPÉRIMENTAUX) : carrousel et producteur d'états, format, géométrie, programme de types, bandeau, rendu des états, jeu de codes LDPC admis (`Ff1CodeSet`) | `vq-sched`, `vq-ff1` (`Ff1CodeSet` : `vq-softfec`, réexporté par `vq-ff1`) |
@@ -68,17 +68,20 @@
 //! ## Ce que la façade ne fait pas encore
 //!
 //! - Aucune des API proposées par `docs/product/PUBLIC_API_DESIGN.md` (`TxConfig` public unifié,
-//!   événements, `Source`, recommandations d'affichage, codes d'erreur numériques stables)
-//!   n'existe : seule l'API interne actuelle est réexportée.
+//!   événements, recommandations d'affichage, codes d'erreur numériques stables) n'existe : seule
+//!   l'API interne actuelle est réexportée. La source d'émission est le trait interne
+//!   [`content::Source`] de MIG-9b (fichier, [`content::MemorySource`] ou source de l'hôte,
+//!   émise par [`TxSession::from_source`]), pas encore le type `Source` proposé.
 //! - Runtime d'émission : descendu ici à MIG-8c ([`runtime`]) tel qu'il était dans l'application
 //!   de bureau, sans API stable ; horloge, crochet de démarrage des fils et identité du logiciel
 //!   sont fournis par l'hôte ([`runtime::TxPlatform`]) ; la fenêtre, le GPU et la présentation
 //!   restent dans l'application, et la façade ne dépend pas d'elle.
 //! - Pas de features Cargo (`experimental`, `fs`, `threads`, `rayon`…) : P0 et FF1 sont toujours
 //!   compilés, les codes expérimentaux se refusent à l'exécution ([`ff1::Ff1CodeSet`]).
-//! - Système de fichiers obligatoire ([`TxSession::open`] prend un chemin et garde le fichier
-//!   ouvert), fil de travail dans [`p0::FramePipeline`], rayon et horloge système dans le rendu
-//!   FF1 : rien n'est portable vers `wasm32` (MIG-9).
+//! - Système de fichiers évitable depuis MIG-9b ([`TxSession::from_source`] émet une source sans
+//!   chemin), mais la façade active toujours les features par défaut de `vq-sched` (`fs`,
+//!   `threads`) : fil de travail dans [`p0::FramePipeline`], rayon et horloge système dans le
+//!   rendu FF1 ; la façade n'est pas portée vers `wasm32` (MIG-9).
 //! - Engagements envers des bibliothèques tierces : [`ff1::Ff1Renderer::set_thread_pool`] prend
 //!   un `rayon::ThreadPool` (feature `rayon` envisagée, dérogation DEP-3 du rendu jusqu'à
 //!   MIG-9) ; les états sérialisés de reprise (`save_state`, `restore_state`) sont des octets
@@ -149,12 +152,16 @@ pub use vq_sched::{
     Geometry, PolicyChoice, SchedError, TxConfig, TxError, TxSession, TxStats, MAX_ENCODER_CACHE,
 };
 
-/// Fichier préparé (SHA-256, racine Merkle, nombre de chunks) et erreurs de contenu.
+/// Source d'émission, fichier préparé (SHA-256, racine Merkle, nombre de chunks) et erreurs de
+/// contenu.
 ///
-/// La préparation est faite par [`TxSession::open`](crate::TxSession::open) ; `SourceChange`
-/// décrit la modification du fichier source qui arrête une émission.
+/// La préparation est faite par [`TxSession::open`](crate::TxSession::open) (chemin) ou
+/// [`TxSession::from_source`](crate::TxSession::from_source) ([`Source`](content::Source) :
+/// [`MemorySource`](content::MemorySource), fichier ouvert ou source de l'hôte, dont l'identité
+/// est un [`SourceStamp`](content::SourceStamp)) ;
+/// `SourceChange` décrit la modification de la source qui arrête une émission.
 pub mod content {
-    pub use vq_content::{ContentError, Prepared, SourceChange};
+    pub use vq_content::{ContentError, MemorySource, Prepared, Source, SourceChange, SourceStamp};
 }
 
 /// Paquets et manifeste du transport commun, tels que la session les produit.

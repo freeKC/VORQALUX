@@ -1653,18 +1653,19 @@ mod tests {
         assert_eq!(j["neighbor_eq"], serde_json::Value::Bool(true));
     }
 
-    /// REC-H-01 : le seuil de pureté effectif paraît dans la vue de configuration (défaut 0.95,
-    /// sinon la valeur donnée), écrit en JSON sous sa forme décimale courte.
+    /// REC-H-01 : le seuil de pureté effectif paraît dans la vue de configuration (défaut 0.70
+    /// depuis la décision du 2026-12-12, sinon la valeur donnée), écrit en JSON sous sa forme
+    /// décimale courte.
     #[test]
     fn config_view_reports_the_ruler_purity() {
         let d = config_view(&FastConfig::parse("").unwrap());
-        assert_eq!(d.ruler_purity.to_bits(), 0.95f32.to_bits());
+        assert_eq!(d.ruler_purity.to_bits(), 0.70f32.to_bits());
         let j = serde_json::to_string(&d).unwrap();
-        assert!(j.ends_with(r#","ruler_purity":0.95}"#), "{j}");
-        let v = config_view(&FastConfig::parse(r#"{"ruler_purity": 0.7}"#).unwrap());
-        assert_eq!(v.ruler_purity.to_bits(), 0.7f32.to_bits());
-        let j = serde_json::to_string(&v).unwrap();
         assert!(j.ends_with(r#","ruler_purity":0.7}"#), "{j}");
+        let v = config_view(&FastConfig::parse(r#"{"ruler_purity": 0.95}"#).unwrap());
+        assert_eq!(v.ruler_purity.to_bits(), 0.95f32.to_bits());
+        let j = serde_json::to_string(&v).unwrap();
+        assert!(j.ends_with(r#","ruler_purity":0.95}"#), "{j}");
     }
 
     fn published(sha: &str, manifest: &str, reread: Option<&str>) -> FinalFileInfo {

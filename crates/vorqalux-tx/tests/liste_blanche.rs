@@ -29,6 +29,9 @@ meme_type! {
     vorqalux_tx::content::Prepared => vq_content::Prepared,
     vorqalux_tx::content::ContentError => vq_content::ContentError,
     vorqalux_tx::content::SourceChange => vq_content::SourceChange,
+    vorqalux_tx::content::SourceStamp => vq_content::SourceStamp,
+    vorqalux_tx::content::MemorySource => vq_content::MemorySource,
+    Box<dyn vorqalux_tx::content::Source + Send> => Box<dyn vq_content::Source + Send>,
     // wire
     vorqalux_tx::wire::PacketV1 => vq_wire::PacketV1,
     vorqalux_tx::wire::PacketType => vq_wire::PacketType,
@@ -129,4 +132,13 @@ fn fonctions_de_signature_identique() {
         vq_sched::joint_slice(&g, vq_p0::Lane::B)
     );
     let _ = rendu;
+    // Constructeur depuis une source (MIG-9b) : signature d'origine.
+    let depuis_source: fn(
+        &str,
+        Box<dyn vq_content::Source + Send>,
+        &vq_sched::TxConfig,
+        &mut dyn FnMut(u64, u64),
+        &std::sync::atomic::AtomicBool,
+    ) -> Result<vq_sched::TxSession, vq_sched::TxError> = vorqalux_tx::TxSession::from_source;
+    let _ = depuis_source;
 }

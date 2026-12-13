@@ -51,7 +51,6 @@ fn lab_receiver_config() -> Ff1ReceiverConfig {
         ..Ff1ReceiverConfig::default()
     }
 }
-use vq_fast::front::FrontOptions;
 
 struct Args {
     cmd: String,
@@ -587,7 +586,7 @@ fn cmd_bootstrap(a: &Args) {
                 smin = smin.min(sc);
                 smax = smax.max(sc);
                 let shot = capture(&cam, &geo.layout, &img, None);
-                let mut fe = Ff1Front::new(FrontOptions::default());
+                let mut fe = Ff1Front::new(Ff1ReceiverConfig::default().front);
                 let t0 = Instant::now();
                 let out = fe.process(&input(&shot, cam.sw, cam.sh, 0, Some(0)));
                 first.push(t0.elapsed().as_secs_f64() * 1e3);
@@ -753,7 +752,7 @@ fn cmd_probe(a: &Args) {
         }
     }
     for r in 0..a.states.unwrap_or(3) {
-        let mut fe = Ff1Front::new(FrontOptions::default());
+        let mut fe = Ff1Front::new(Ff1ReceiverConfig::default().front);
         let out = fe.process(&input(&img, 3200, 2000, 0, Some(0)));
         println!(
             "essai {r} : marqueurs {:#b}, rms {:.4}, amorçage {:?}, session {:?}, erreurs {:?}, vus {:x?}",

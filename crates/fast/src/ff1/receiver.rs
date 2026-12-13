@@ -40,10 +40,17 @@ use crate::assemble::{combine, Combine, StateAssembler};
 use crate::calib::pilots::PilotConfig;
 use crate::front::{FrameInput, FrontOptions, StateObservation};
 
+/// Pureté minimale par défaut des règles latérales d'une rangée propre dans le front du
+/// récepteur FF1 ([`Ff1ReceiverConfig::default`], donc aussi le temps réel et la session native).
+/// Décision du 2026-12-12 (REC-H-01, `docs/reports/REC_H_01_reglage_purete.md`) : 0.70 au lieu de
+/// 0.95 ; 0.95 reste réglable (`FrontOptions::purity`). Le front du labo ([`crate::FrontEnd`])
+/// garde `FrontOptions::default()` (0.95).
+pub const FF1_RULER_PURITY: f32 = 0.70;
+
 /// Réglages du récepteur.
 #[derive(Clone, Copy, Debug)]
 pub struct Ff1ReceiverConfig {
-    /// Front (pureté, recalage…).
+    /// Front (pureté [`FF1_RULER_PURITY`] par défaut, recalage…).
     pub front: FrontOptions,
     /// Étalonnage (a-hist64x2-w8 par défaut, lot L1).
     pub pilot: PilotConfig,
@@ -88,7 +95,10 @@ impl Ff1ReceiverConfig {
 impl Default for Ff1ReceiverConfig {
     fn default() -> Self {
         Ff1ReceiverConfig {
-            front: FrontOptions::default(),
+            front: FrontOptions {
+                purity: FF1_RULER_PURITY,
+                ..FrontOptions::default()
+            },
             pilot: l1_pilot_config(),
             combine: Combine::Mean,
             max_open_states: 4,
@@ -655,5 +665,32 @@ impl Ff1Receiver {
     pub fn flush(&mut self) -> Vec<StateDecoded> {
         let jobs = self.assembly.flush();
         self.run_jobs(jobs)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// REC-H-01, décision du 2026-12-12 : le récepteur FF1 (hors ligne et temps réel) prend la
+    /// constante [`FF1_RULER_PURITY`] ; seule la pureté diffère de `FrontOptions::default()`, qui
+    /// garde 0.95 (front du labo).
+    #[test]
+    fn ff1_default_purity_is_the_constant_and_front_options_keep_0_95() {
+        assert_eq!(FF1_RULER_PURITY.to_bits(), 0.70f32.to_bits());
+        let rx = Ff1ReceiverConfig::default();
+        assert_eq!(rx.front.purity.to_bits(), FF1_RULER_PURITY.to_bits());
+        let rt = super::super::RealtimeConfig::default();
+        assert_eq!(
+            rt.receiver.front.purity.to_bits(),
+            FF1_RULER_PURITY.to_bits()
+        );
+        assert_eq!(FrontOptions::default().purity.to_bits(), 0.95f32.to_bits());
+        let mut front = rx.front;
+        front.purity = FrontOptions::default().purity;
+        assert_eq!(
+            format!("{front:?}"),
+            format!("{:?}", FrontOptions::default())
+        );
     }
 }

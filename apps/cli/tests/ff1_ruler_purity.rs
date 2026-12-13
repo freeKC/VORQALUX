@@ -3,10 +3,11 @@
 //! SYNTHÉTIQUE `fast-synth` en petit format, flouté (SIMULATION : ces tests valident la chaîne
 //! logicielle, pas le canal).
 //!
-//! - `--ruler-purity 0.95` (valeur du défaut) : décodage, résumé et rapport JSON identiques au
-//!   décodage sans l'option ;
-//! - `--ruler-purity 0.70` : la valeur atteint le front (plus de rangées propres qu'au défaut sur
-//!   ce jeu flouté), hors ligne comme dans le rejeu cadencé (mêmes états), et elle est rapportée ;
+//! - `--ruler-purity 0.70` (valeur du défaut du récepteur FF1 depuis la décision du 2026-12-12) :
+//!   décodage, résumé et rapport JSON identiques au décodage sans l'option ;
+//! - `--ruler-purity 0.95` (ancien défaut) : la valeur atteint le front (moins de rangées propres
+//!   qu'au défaut sur ce jeu flouté), hors ligne comme dans le rejeu cadencé (mêmes états), et
+//!   elle est rapportée ;
 //! - `--blocks-csv` : sans effet sur le décodage ; une ligne par bloc affiché, cohérente avec
 //!   `etats.csv`.
 
@@ -118,36 +119,37 @@ fn ruler_purity_reaches_the_front_and_blocks_csv_matches_the_states() {
     let sha = syn.source_sha256.clone().unwrap();
     let out = |n: &str| dir.join(n);
     let def = run_typed(&decode(&cap, &out("defaut"), None), false);
-    let same = run_typed(&decode(&cap, &out("095"), Some(0.95)), false);
-    let low = run_typed(&decode(&cap, &out("070"), Some(0.70)), false);
-    let (c_def, c_low) = (clean_rows(&out("defaut")), clean_rows(&out("070")));
+    let same = run_typed(&decode(&cap, &out("070"), Some(0.70)), false);
+    let high = run_typed(&decode(&cap, &out("095"), Some(0.95)), false);
+    let (c_def, c_high) = (clean_rows(&out("defaut")), clean_rows(&out("095")));
     eprintln!(
-        "rangées propres : défaut {c_def}, 0.70 {c_low} ; blocs décodés {} / {}",
-        def.blocks_decoded, low.blocks_decoded
+        "rangées propres : défaut {c_def}, 0.95 {c_high} ; blocs décodés {} / {}",
+        def.blocks_decoded, high.blocks_decoded
     );
-    for r in [&def, &same, &low] {
+    for r in [&def, &same, &high] {
         assert_eq!(r.sha256_out.as_deref(), Some(sha.as_str()), "{}", r.reason);
     }
-    // 0.95 donné = défaut : mêmes états, mêmes rangées, ni ligne de résumé ni champ JSON.
-    assert_eq!(states(&out("095")), states(&out("defaut")));
-    assert_eq!(clean_rows(&out("095")), c_def);
+    // 0.70 donné = défaut : mêmes états, mêmes rangées, ni ligne de résumé ni champ JSON.
+    assert_eq!(states(&out("070")), states(&out("defaut")));
+    assert_eq!(clean_rows(&out("070")), c_def);
     assert!(def.ruler_purity.is_none() && same.ruler_purity.is_none());
-    for n in ["defaut", "095"] {
+    for n in ["defaut", "070"] {
         assert!(!read(&out(n).join("rapport/summary.txt")).contains("pureté des règles"));
         assert!(!read(&out(n).join("rapport/summary.json")).contains("ruler_purity"));
         assert!(!read(&out(n).join("rapport/summary.json")).contains("blocks_csv"));
         assert!(!out(n).join("rapport").join(BLOCKS_CSV).exists());
     }
-    // 0.70 : la valeur atteint le front (plus de rangées propres), elle est rapportée.
-    assert!(c_low > c_def, "rangées propres : {c_low} ≤ {c_def}");
-    assert_eq!(low.ruler_purity.map(f32::to_bits), Some(0.70f32.to_bits()));
-    assert!(read(&out("070").join("rapport/summary.txt"))
-        .contains("pureté des règles latérales : 0.7 (--ruler-purity"));
-    assert!(read(&out("070").join("rapport/summary.json")).contains("\"ruler_purity\": 0.7"));
+    // 0.95 (ancien défaut) : la valeur atteint le front (moins de rangées propres), elle est
+    // rapportée.
+    assert!(c_high < c_def, "rangées propres : {c_high} ≥ {c_def}");
+    assert_eq!(high.ruler_purity.map(f32::to_bits), Some(0.95f32.to_bits()));
+    assert!(read(&out("095").join("rapport/summary.txt"))
+        .contains("pureté des règles latérales : 0.95 (--ruler-purity"));
+    assert!(read(&out("095").join("rapport/summary.json")).contains("\"ruler_purity\": 0.95"));
     // Rejeu cadencé strict (réglages du hors ligne, aucune perte) : mêmes états qu'hors ligne à
-    // 0.70, valeur rapportée.
+    // 0.95, valeur rapportée.
     let rt = fastrealtime::run(
-        &decode(&cap, &out("rt070"), Some(0.70)),
+        &decode(&cap, &out("rt095"), Some(0.95)),
         &RealtimeOptions {
             speed: 2.0,
             tracking: false,
@@ -159,18 +161,18 @@ fn ruler_purity_reaches_the_front_and_blocks_csv_matches_the_states() {
         &mut std::io::sink(),
     )
     .unwrap();
-    assert_eq!(rt.ruler_purity.map(f32::to_bits), Some(0.70f32.to_bits()));
+    assert_eq!(rt.ruler_purity.map(f32::to_bits), Some(0.95f32.to_bits()));
     assert_eq!(
         rt.sha256_out.as_deref(),
         Some(sha.as_str()),
         "{}",
         rt.reason
     );
-    let mut a = states(&out("rt070"));
-    let mut b = states(&out("070"));
+    let mut a = states(&out("rt095"));
+    let mut b = states(&out("095"));
     a.sort();
     b.sort();
-    assert_eq!(a, b, "rejeu cadencé et hors ligne à 0.70");
+    assert_eq!(a, b, "rejeu cadencé et hors ligne à 0.95");
     // --blocks-csv : décodage inchangé, une ligne par bloc affiché.
     let with = run_typed(&decode(&cap, &out("blocs"), None), true);
     assert_eq!(states(&out("blocs")), states(&out("defaut")));

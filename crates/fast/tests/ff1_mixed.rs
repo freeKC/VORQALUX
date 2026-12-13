@@ -202,8 +202,9 @@ impl Fnv {
 
 /// Enchaînement de deux sessions à un type (code 0, étiquette A, puis code 3, étiquette B),
 /// caméra dégradée, obturateur déroulant (chaque état vu par deux images), image à cheval sur
-/// le changement de session. Rend (empreinte, images verrouillées, échantillons de règle propres).
-fn chain_run() -> (u64, usize, u64) {
+/// le changement de session, récepteur réglé par `cfg`. Rend (empreinte, images verrouillées,
+/// échantillons de règle propres).
+fn chain_run(cfg: Ff1ReceiverConfig) -> (u64, usize, u64) {
     let f0 = Ff1Format {
         width: 1280,
         height: 800,
@@ -239,7 +240,7 @@ fn chain_run() -> (u64, usize, u64) {
             Some((&imgs[i + 1], (mid - 20.0, mid + 20.0))),
         ));
     }
-    let mut rx = Ff1Receiver::new(Ff1ReceiverConfig::default());
+    let mut rx = Ff1Receiver::new(cfg);
     let mut h = Fnv(0xcbf2_9ce4_8422_2325);
     let (mut locked, mut clean) = (0usize, 0u64);
     let eat = |h: &mut Fnv, states: &[vq_fast::ff1::StateDecoded]| {
@@ -297,12 +298,19 @@ fn chain_run() -> (u64, usize, u64) {
 /// images verrouillées, rangées propres, états vus, observations et états décodés identiques à
 /// avant le lot A5. Empreinte relevée sur le code d'avant A5 (commit 78fce4a, crates `fast`,
 /// `phy`, `wire`, `softfec`, `sim` exportés hors dépôt, même corps de test) : `c9d8ffad87694682`,
-/// 46 images verrouillées, 27 745 échantillons de règle propres.
+/// 46 images verrouillées, 27 745 échantillons de règle propres. Relevée au seuil de pureté du
+/// front d'alors (0.95, défaut du récepteur FF1 jusqu'au 2026-12-12), rejouée ici à ce seuil,
+/// explicitement. Au défaut actuel (`FF1_RULER_PURITY`, 0.70, REC-H-01) : mêmes images
+/// verrouillées, davantage d'échantillons de règle propres (effet attendu d'un seuil plus bas).
 #[test]
 fn two_single_type_sessions_lock_and_rows_as_before_a5() {
-    let (h, locked, clean) = chain_run();
+    let mut at_095 = Ff1ReceiverConfig::default();
+    at_095.front.purity = 0.95;
+    let (h, locked, clean) = chain_run(at_095);
     assert_eq!((locked, clean), (46, 27_745));
     assert_eq!(format!("{h:016x}"), "c9d8ffad87694682");
+    let (_, locked, clean) = chain_run(Ff1ReceiverConfig::default());
+    assert_eq!((locked, clean), (46, 28_196));
 }
 
 /// Brouille la zone de données (pilotes et bourrage compris) : l'état ne décode plus aucun bloc,

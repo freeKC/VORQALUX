@@ -14,6 +14,15 @@ sha2 = "=0.11.0"
 thiserror = "=2.0.21"
 fastcdc = "=5.0.0"
 
+# Étape MIG-9b (SDK_ARCHITECTURE.md § 17, règle DEP-3) : `fs` (préparation d'un chemin, Source
+# pour std::fs::File, catalogue D1 d'un fichier) et `threads` (SHA-256 du contenu sur un second
+# fil pendant la préparation ; sans elle, passe mono-fil aux résultats identiques), actives par
+# défaut : constructions natives inchangées ; `default-features = false` pour wasm32.
+[features]
+default = ["fs", "threads"]
+fs = []
+threads = []
+
 [dev-dependencies]
 serde_json = "=1.0.154"
 

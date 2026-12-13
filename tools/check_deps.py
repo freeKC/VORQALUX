@@ -211,10 +211,8 @@ CLASSES_MODULES = {
 # DEP-3 : dérogations datées (SDK_ARCHITECTURE.md § 5). Celles du rendu FF1 de vq-ff1
 # (render.rs : horloge, rayon ; Cargo.toml : dépendance rayon) sont levées depuis MIG-9a par les
 # features `timing` et `rayon` (zones exclues ci-dessous, dépendance rayon facultative).
-DEROGATIONS_DEP3 = (
-    {"fichier": "crates/content/src/prepare.rs", "categories": ("fils",), "jusqua": "MIG-9",
-     "motif": "vq-content::prepare (thread::scope), dérogation datée jusqu'à MIG-9"},
-)
+# Celle de vq-content::prepare (thread::scope) est levée depuis MIG-9b par la feature `threads`.
+DEROGATIONS_DEP3 = ()
 # Features qui admettent fil, horloge, fichiers ou rayon (A10, SDK_ARCHITECTURE.md § 20) ; `png`
 # (MIG-9a, vq-frame) lit des fichiers PNG (ReplaySource) : admise au même titre que `fs`.
 FEATURES_DEP3 = ("fs", "threads", "timing", "rayon", "png")

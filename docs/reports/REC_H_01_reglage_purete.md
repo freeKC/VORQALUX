@@ -94,3 +94,15 @@ Faits depuis : charges fausses à 0,70 (§ 5) ; temps réel sur le téléphone (
 local) ; vidage par rangée des observations « identité douteuse » ; un essai où `c2:2` et `c2:3`
 décodent en temps réel, pour l'interaction avec le saut. Le changement du défaut est une décision
 du propriétaire.
+
+## 7. Décision du 2026-12-12
+
+Le propriétaire a délégué l'arbitrage du seuil. Décision prise par délégation, révisable par lui :
+**le défaut du récepteur FF1 passe de 0,95 à 0,70 ; 0,95 reste réglable** (champ JSON
+`ruler_purity` de la session native, options `--ruler-purity` de `fast-decode` et de `ff1-run`).
+Motifs : aucune prise ni aucun type où 0,70 fait moins bien (§ 2), 0 charge fausse sur 115 043
+blocs (§ 5), temps réel favorable sur le téléphone (séance I). Mise en œuvre : constante
+`FF1_RULER_PURITY` de `vq-fast`, défaut de `Ff1ReceiverConfig` (hors ligne, temps réel, session
+native, outils), ABI 2.4. Réserves gardées : temps réel mesuré sur un seul téléphone et un seul
+écran ; prises F-r1, F-r2, F-r4 non rejouées ; observations `c8:0` d'identité douteuse à suivre
+(§ 5) ; front du labo (`FrontEnd`) inchangé à 0,95, non évalué.

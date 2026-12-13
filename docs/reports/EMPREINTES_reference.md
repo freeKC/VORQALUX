@@ -457,3 +457,36 @@ compris) sont identiques : le réglage est sans effet à sa valeur par défaut.
 **Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `3fb6051`** :
 empreinte invariante `b6005f747b24990c3807be1704ddef19a174408a86f1920880e4f190b996ef58`, empreinte
 globale `8515fbdbb83961be2e38c81eff15bc0ee1ce909a5e2c596154bbe3a7b5486056`.
+
+## Relevé après le défaut de pureté 0,70 et MIG-9b, nouvelle référence archivée (2026-12-13)
+
+Relevé sur arbre propre de la révision `70a7f8e` (après REC-H-01 décidé, défaut du seuil de pureté
+du récepteur FF1 passé de 0,95 à 0,70, et après MIG-9a et MIG-9b) : 1 593 s, 76 entrées, 75 OK et
+1 NOT RUN (`formats/oracle/p0_reference`, faute de cv2 et de numpy). Sa comparaison complète à la
+référence précédente (`comparaison_purete_070.txt`) liste 97 écarts dans 12 entrées :
+
+- 3 entrées évolutives `outils/check_deps/*` : attendues (arêtes de MIG-8d, features de MIG-9a et
+  de MIG-9b, plus aucune dérogation DEP-3 dans l'outil) ;
+- 9 entrées de réception FF1 (`reception/fr3/*` : `fast-decode` et `ff1-run`, sans et avec
+  égaliseur ; `reception/ff1/*` : `croise-synthetique`, `croise-un-fil`, `croise-reprise`,
+  `magasin-avant-reprise`, `ffi-fast-replay-croise`) : c'est l'effet voulu du nouveau défaut. Dans
+  chacune, le fichier reconstruit, les blocs, les états, les verdicts et les octets du magasin sont
+  identiques ; changent les rangées admises propres (F-r3 sans égaliseur : somme des fractions de
+  rangées propres 759,4 vers 931,5), les observations par état, les itérations LDPC (F-r3 : moins
+  1,2 à 1,5 % ; caméra synthétique de l'essai croisé : plus 5 à 7 %) et la configuration tracée
+  (`ruler_purity` 0.95 vers 0.7). Aucune charge fausse, aucun bloc perdu (CALCUL sur les deux
+  relevés, lot du 2026-12-12).
+
+Aucune entrée d'émission ni de formats ne change (22 et 35 entrées identiques). Preuve que seul le
+défaut a changé (TEST, lot du 2026-12-12, mêmes binaires que son relevé) : rejouées avec 0,95 donné
+(`--ruler-purity 0.95`, `{"ruler_purity":0.95}`), huit de ces neuf entrées redonnent les empreintes
+de la référence précédente, exactement pour la session native, et pour les sept autres après
+retrait, au hachage seulement, de la ligne et du champ qui tracent un seuil donné hors défaut ;
+`croise-synthetique` n'est pas rejouable à 0,95 (son script n'a pas d'option de seuil : NOT RUN),
+ses fichiers de décodage sont ceux de `croise-un-fil`. Le relevé du lot du seuil seul (arbre
+modifié, avant MIG-9b, gardé hors dépôt) a la même empreinte invariante que celui-ci : MIG-9b ne
+change aucune entrée invariante.
+
+**Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `70a7f8e`** :
+empreinte invariante `ad994ed9771b82b2567f6e99e59457a8b0043458e54863e7cbbfe71297bead33`, empreinte
+globale `1b380d80f79a26c5b9c0979b1302358ae94b24c5c38347ee9b59ffe8b4cab687`.

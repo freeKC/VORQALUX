@@ -13,6 +13,7 @@
 //! courant, et calcule `catalog_id` au fil de la lecture.
 
 use std::io::{self, Read, Write};
+#[cfg(feature = "fs")]
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -284,6 +285,7 @@ pub fn build_fixed<R: Read>(
 }
 
 /// [`build_fixed`] sur un fichier, avec la taille de chunk V1 (256 Kio).
+#[cfg(feature = "fs")]
 pub fn build_fixed_file(path: &Path, cancel: Option<&AtomicBool>) -> Result<Catalog, ContentError> {
     let file = std::fs::File::open(path)?;
     build_fixed(file, FIXED_CHUNK_SIZE, cancel)

@@ -163,9 +163,10 @@
 //! `check_ruler_purity` du runtime de réception). Le seuil n'agit que sur ce front : il change
 //! donc les rangées admises, les observations remises aux décodeurs et tout ce qui en dérive
 //! (états, rejeu, GMI, comparaison au produit) ; l'outil n'a pas d'autre front dans `ff1-run`.
-//! Sans l'option, ou avec la valeur par défaut du front (0.95), toutes les sorties sont celles
-//! d'avant l'option, octet pour octet ; une autre valeur est écrite dans `summary.txt` et dans
-//! `verdict.json` (`ruler_purity`). Avec `--fast-decode`, le seuil du rapport comparé
+//! Sans l'option, ou avec la valeur par défaut du récepteur FF1 (`FF1_RULER_PURITY`, 0.70 depuis
+//! la décision du 2026-12-12 ; 0.95 avant), le seuil n'est écrit nulle part ; une autre valeur
+//! (0.95 compris) est écrite dans `summary.txt` et dans `verdict.json` (`ruler_purity`). Avec
+//! `--fast-decode`, le seuil du rapport comparé
 //! (`summary.json` → `ruler_purity`, absent au défaut) doit être le même : sinon le verdict le
 //! dit, et la chaîne n'est pas attestée (codes 7 et 8 interdits, comme pour `--neighbor-eq`).
 //!
@@ -217,9 +218,9 @@ use vq_fast::calib::pilots::{KnownCell, PilotCalibrator};
 use vq_fast::ff1::decode::{decode_blocks, MIN_REFERENCE_AGREEMENT};
 use vq_fast::ff1::{
     scramble_seed, BannerError, Ff1CodeSet, Ff1Receiver, Ff1ReceiverConfig, NeighborEqConfig,
-    NeighborEqualizer, StateDecoded,
+    NeighborEqualizer, StateDecoded, FF1_RULER_PURITY,
 };
-use vq_fast::front::{FrameInput, FrontOptions, StateObservation};
+use vq_fast::front::{FrameInput, StateObservation};
 use vq_fast::{combine, AssembledState, Combine};
 use vq_lab_core::metrics::MiHistogram;
 use vq_softfec::prng::SplitMix;
@@ -261,8 +262,8 @@ struct Opts {
     /// Égaliseur à voisinage du produit (`--neighbor-eq`, réglages de `fast-decode
     /// --neighbor-eq`) dans le récepteur ET dans le rejeu ; `None` : chaîne d'avant l'option.
     neighbor_eq: Option<NeighborEqConfig>,
-    /// `--ruler-purity` (REC-H-01), seulement si la valeur diffère du défaut du front (0.95) :
-    /// `None` sinon (sorties d'avant l'option).
+    /// `--ruler-purity` (REC-H-01), seulement si la valeur diffère du défaut du récepteur FF1
+    /// (`FF1_RULER_PURITY`, 0.70) : `None` sinon (seuil écrit nulle part).
     ruler_purity: Option<f32>,
 }
 
@@ -272,7 +273,7 @@ const MIN_RULER_PURITY: f32 = 0.50;
 const MAX_RULER_PURITY: f32 = 1.00;
 
 /// Analyse `--ruler-purity` : nombre décimal lu directement en `f32`, fini, de 0.50 à 1.00 ;
-/// `None` pour la valeur par défaut du front (même représentation binaire).
+/// `None` pour la valeur par défaut du récepteur FF1 (même représentation binaire).
 fn parse_ruler_purity(s: &str) -> Res<Option<f32>> {
     let v: f32 = s
         .trim()
@@ -283,7 +284,7 @@ fn parse_ruler_purity(s: &str) -> Res<Option<f32>> {
             "--ruler-purity {v} : valeur finie de {MIN_RULER_PURITY:.2} à {MAX_RULER_PURITY:.2} attendue"
         ));
     }
-    Ok((v.to_bits() != FrontOptions::default().purity.to_bits()).then_some(v))
+    Ok((v.to_bits() != FF1_RULER_PURITY.to_bits()).then_some(v))
 }
 
 /// Valeur JSON d'un `f32` par son écriture décimale la plus courte.
@@ -2158,13 +2159,13 @@ pub fn run(args: &[String]) -> Res<i32> {
             summary,
             "pureté des règles latérales : {p} (--ruler-purity, RECHERCHE ; défaut {}) ; front du \
              récepteur du produit, donc observations, états, rejeu et comparaison",
-            FrontOptions::default().purity
+            FF1_RULER_PURITY
         )
         .ok();
     }
 
     // Récepteur du produit.
-    let mut front = FrontOptions::default();
+    let mut front = Ff1ReceiverConfig::default().front;
     if let Some(p) = o.ruler_purity {
         front.purity = p;
     }
@@ -3151,11 +3152,16 @@ mod ruler_purity_tests {
     #[test]
     fn default_and_bounds() {
         assert!(parse(&args(&[])).unwrap().ruler_purity.is_none());
-        for d in ["0.95", " 0.95", "0.950"] {
+        for d in ["0.70", " 0.70", "0.700", "0.7"] {
             let o = parse(&args(&["--ruler-purity", d])).unwrap();
             assert!(o.ruler_purity.is_none(), "{d}");
         }
-        for (arg, v) in [("0.70", 0.70f32), ("0.5", 0.50), ("1", 1.00), ("0.7", 0.7)] {
+        for (arg, v) in [
+            ("0.95", 0.95f32),
+            ("0.5", 0.50),
+            ("1", 1.00),
+            ("0.950", 0.95),
+        ] {
             let o = parse(&args(&["--ruler-purity", arg])).unwrap();
             assert_eq!(o.ruler_purity.map(f32::to_bits), Some(v.to_bits()), "{arg}");
         }
@@ -3164,7 +3170,12 @@ mod ruler_purity_tests {
         }
         assert!(parse(&args(&["--ruler-purity"])).is_err());
         assert_eq!(json_f32(0.70).to_string(), "0.7");
-        assert_eq!(FrontOptions::default().purity.to_bits(), 0.95f32.to_bits());
+        assert_eq!(json_f32(0.95).to_string(), "0.95");
+        assert_eq!(FF1_RULER_PURITY.to_bits(), 0.70f32.to_bits());
+        assert_eq!(
+            vq_fast::front::FrontOptions::default().purity.to_bits(),
+            0.95f32.to_bits()
+        );
     }
 }
 

@@ -78,9 +78,9 @@ Codes de sortie : 0 fichier reconstruit (et conforme à `--expect-sha256`), 1 er
 | `--test-abort-at F` | essai : arrêt brutal du processus quand la fraction F est prouvée |
 
 Réglages par défaut de la session : ceux du produit (`FastConfig` par défaut, donc
-`ruler_purity` 0,95), plus `accept: "first"` (premier manifeste valide, aucune information de
-l'émission donnée au récepteur) et `fingerprint: true` (empreintes de décodage, sans effet sur
-le décodage).
+`ruler_purity` 0,70 depuis le 2026-12-12), plus `accept: "first"` (premier manifeste valide,
+aucune information de l'émission donnée au récepteur) et `fingerprint: true` (empreintes de
+décodage, sans effet sur le décodage).
 
 ## Capture (Media Foundation)
 

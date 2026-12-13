@@ -293,8 +293,8 @@ pub struct RealtimeReport {
     pub read_ahead: usize,
     /// Égaliseur à voisinage (option EXPÉRIMENTALE `--neighbor-eq`, lot L8c) activé.
     pub neighbor_eq: bool,
-    /// `--ruler-purity` (REC-H-01), seulement si la valeur diffère du défaut du front (0.95) :
-    /// absent du JSON sinon (rapport d'un rejeu par défaut inchangé).
+    /// `--ruler-purity` (REC-H-01), seulement si la valeur diffère du défaut du récepteur FF1
+    /// (0.70 ; 0.95 donné est donc écrit) : absent du JSON sinon.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ruler_purity: Option<f32>,
     /// Images lues dans le jeu.

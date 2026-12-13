@@ -9,18 +9,23 @@
 //!   sérialisables pour reprise du TX ;
 //! - [`packet_sim`] : banc de simulation logique au niveau paquet (temps de fin, ressources
 //!   du récepteur) servant à comparer les ordonnancements ;
-//! - [`session`] : [`TxSession`] ; fichier gardé ouvert, préparation SHA-256/Merkle, manifeste,
-//!   cache LRU borné d'encodeurs RaptorQ, `next_packet(lane)` ;
+//! - [`session`] : [`TxSession`] ; fichier (ou source de `vq-content`) gardé ouvert,
+//!   préparation SHA-256/Merkle, manifeste, cache LRU borné d'encodeurs RaptorQ,
+//!   `next_packet(lane)` ;
 //! - [`broadcast`] : [`Broadcaster`] ; horloge de présentation (tenues B / détails), 18 paquets
 //!   par mise à jour de voie affectés aux tuiles en ordre ligne-major ;
-//! - [`pipeline`] : [`FramePipeline`] ; pré-calcul borné sur un thread de travail pour ne
-//!   jamais bloquer une présentation ;
+//! - `pipeline` (feature `threads`) : `FramePipeline` ; pré-calcul borné sur un thread de
+//!   travail pour ne jamais bloquer une présentation ;
 //! - [`fast`] : profil rapide FF1 (ADR 0012 D5, lot L4) ; [`FastCarousel`] (une voie, fenêtre de
 //!   W chunks, quota D5 par passage, réparations neuves à chaque tour, rattrapage ρ, état
 //!   sérialisable) et [`Ff1StateProducer`] (charges des blocs de chaque état, prêtes pour le
 //!   rendu `vq_ff1::Ff1Renderer`), servi par [`TxSession::symbols_into`].
 //!
 //! L'émetteur est aveugle : rien ici ne dépend d'un récepteur ni n'en reflète la progression.
+//!
+//! Features, actives par défaut (étape MIG-9b) : `fs` (`TxSession::open` sur un chemin) et
+//! `threads` (`FramePipeline`, préparation à deux fils) ; sans elles, [`TxSession::from_source`]
+//! et la préparation mono-fil de `vq-content` restent disponibles.
 
 #![forbid(unsafe_code)]
 
@@ -28,6 +33,7 @@ pub mod broadcast;
 mod error;
 pub mod fast;
 pub mod packet_sim;
+#[cfg(feature = "threads")]
 pub mod pipeline;
 pub mod policy;
 pub mod session;
@@ -44,6 +50,7 @@ pub use fast::{
     CRITERION_E_ARRIVALS, CRITERION_E_LIMIT, DEFAULT_EPSILON_PPM, DEFAULT_FAST_WINDOW,
     MAX_CATCHUP_PERMILLE, MAX_FAST_TYPES, MAX_FAST_WINDOW, MAX_FAST_WINDOW_MULTI,
 };
+#[cfg(feature = "threads")]
 pub use pipeline::{FramePipeline, PipelineEvent};
 pub use policy::{
     joint_slice, r1s_affine_params, Geometry, InterleavedPolicy, JointPolicy, LaneState,
