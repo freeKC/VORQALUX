@@ -1,4 +1,4 @@
-//! Test natif de la démonstration WebAssembly (MIG-9a) : la liste calculée par les exports C
+//! Test natif de la démonstration WebAssembly (MIG-9a, MIG-9d) : la liste calculée par les exports C
 //! (même chemin que le module `.wasm` sous Node, `tools/wasm_smoke.mjs`) est exactement celle
 //! d'`attendu.txt` ; chaque valeur d'`attendu.txt` qui vient d'un vecteur figé est relue dans sa
 //! source (`fixtures/v1.json`, `crates/fast/tests/vectors/ff1_golden_vectors.txt`). Aucun fichier
@@ -89,7 +89,17 @@ fn attendus_derives_des_vecteurs_figes() {
     assert_eq!((reglage, vus), (5, 15), "cinq réglages figés relus");
     let image1 = valeur(&a, "ff1-1-image");
     assert_eq!(valeur(&a, "vq-frame-copie-luma8"), image1);
+    // Première réception (MIG-9d) : charges décodées = charges émises du réglage 1 figé.
+    assert_eq!(
+        valeur(&a, "reception-ff1-1-charges"),
+        valeur(&a, "ff1-1-charges")
+    );
+    let blocs = valeur(&a, "ff1-1-charges").split(' ').count();
+    assert_eq!(
+        valeur(&a, "reception-ff1-1-etats"),
+        format!("1 état(s), {blocs} bloc(s) décodé(s), 0 perdu(s)")
+    );
     assert_eq!(valeur(&a, "raptorq-k40-aller-retour"), "ok");
-    // Toutes les lignes d'attendu.txt ont été contrôlées (3 + 15 + 1 + 2).
-    assert_eq!(a.len(), 21);
+    // Toutes les lignes d'attendu.txt ont été contrôlées (3 + 15 + 2 + 1 + 2).
+    assert_eq!(a.len(), 23);
 }

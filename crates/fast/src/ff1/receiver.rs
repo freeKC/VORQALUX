@@ -680,11 +680,15 @@ mod tests {
         assert_eq!(FF1_RULER_PURITY.to_bits(), 0.70f32.to_bits());
         let rx = Ff1ReceiverConfig::default();
         assert_eq!(rx.front.purity.to_bits(), FF1_RULER_PURITY.to_bits());
-        let rt = super::super::RealtimeConfig::default();
-        assert_eq!(
-            rt.receiver.front.purity.to_bits(),
-            FF1_RULER_PURITY.to_bits()
-        );
+        // Pipeline temps réel : feature `threads` (MIG-9d).
+        #[cfg(feature = "threads")]
+        {
+            let rt = super::super::RealtimeConfig::default();
+            assert_eq!(
+                rt.receiver.front.purity.to_bits(),
+                FF1_RULER_PURITY.to_bits()
+            );
+        }
         assert_eq!(FrontOptions::default().purity.to_bits(), 0.95f32.to_bits());
         let mut front = rx.front;
         front.purity = FrontOptions::default().purity;
@@ -693,4 +697,181 @@ mod tests {
             format!("{:?}", FrontOptions::default())
         );
     }
+
+    /// Empreinte FNV-1a 64 bits (contrôle d'égalité, sans dépendance).
+    fn fnv(h: &mut u64, bytes: &[u8]) {
+        for &b in bytes {
+            *h ^= u64::from(b);
+            *h = h.wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+
+    type Sent = std::collections::BTreeMap<(u32, usize), Vec<u8>>;
+
+    /// Ajoute à `h` un état décodé hors champs de durée ; contrôle que chaque bloc est la charge
+    /// émise (et, sans la feature `timing`, que les durées sont nulles).
+    fn digest_state(h: &mut u64, s: &StateDecoded, sent: &Sent) {
+        #[cfg(not(feature = "timing"))]
+        assert_eq!(
+            [
+                s.report.calib_ms,
+                s.report.neighbor_ms,
+                s.report.deinterleave_ms,
+                s.report.decode_ms
+            ],
+            [0.0; 4]
+        );
+        let mut r = s.report;
+        (r.calib_ms, r.neighbor_ms, r.deinterleave_ms, r.decode_ms) = (0.0, 0.0, 0.0, 0.0);
+        fnv(h, format!("{:?}|{r:?}|{:?}", s.session, s.calib).as_bytes());
+        for b in &s.blocks {
+            assert_eq!(&b.payload, &sent[&(r.counter, b.index)], "bloc {}", b.index);
+            fnv(
+                h,
+                format!("{}|{:?}|{}", b.index, b.header, b.iterations).as_bytes(),
+            );
+            fnv(h, &b.payload);
+        }
+    }
+
+    /// Boucle sans canal (rendu → [`Ff1Receiver`], caméra identité) de quelques états ; rend
+    /// l'empreinte de tout ce que le récepteur rend, HORS champs de durée (`*_ms`, durée de
+    /// l'amorçage), et contrôle que chaque bloc décodé est la charge émise.
+    fn identity_loop_digest() -> u64 {
+        use super::super::packet::{build_payload, BlockHeader, BlockKind, SYMBOL_LEN};
+        use super::super::Ff1Renderer;
+        use crate::ff1::Ff1Format;
+        use vq_softfec::prng::SplitMix;
+
+        let format = Ff1Format {
+            width: 1280,
+            height: 800,
+            module: 8,
+            cell_px: 3,
+            code: 0,
+        };
+        let geo = Arc::new(Ff1Geometry::new(format).expect("format valide"));
+        let tag = *b"MIG-9d!!";
+        let mut tx = Ff1Renderer::new(Arc::clone(&geo), 0, tag).expect("rendu");
+        let mut rx = Ff1Receiver::new(Ff1ReceiverConfig::default());
+        let cap = geo.capacity;
+        let m = cap.symbols_per_block;
+        let mut rng = SplitMix::new(0x9D);
+        let mut sent = Sent::new();
+        let mut h = 0xcbf2_9ce4_8422_2325u64;
+        let mut decoded = 0usize;
+        for i in 0..4u32 {
+            let counter = 1000 + i;
+            let payloads: Vec<Vec<u8>> = (0..cap.blocks)
+                .map(|j| {
+                    let hd = BlockHeader {
+                        kind: if j == 0 {
+                            BlockKind::ManifestAndData
+                        } else {
+                            BlockKind::Data
+                        },
+                        first_esi: (counter * cap.blocks as u32 + j as u32) * m as u32,
+                        chunk: j as u32,
+                    };
+                    let mut sym = || {
+                        let mut x = [0u8; SYMBOL_LEN];
+                        for c in x.chunks_mut(8) {
+                            c.copy_from_slice(&rng.next_u64().to_le_bytes());
+                        }
+                        x
+                    };
+                    let manifest = (j == 0).then(&mut sym);
+                    let syms: Vec<[u8; SYMBOL_LEN]> =
+                        (0..hd.data_symbols(m)).map(|_| sym()).collect();
+                    let mut out = vec![0u8; geo.payload_len()];
+                    build_payload(&hd, manifest.as_ref(), &syms, m, &mut out).expect("charge");
+                    out
+                })
+                .collect();
+            let refs: Vec<&[u8]> = payloads.iter().map(Vec::as_slice).collect();
+            let img = tx.render_state(counter, &refs).expect("rendu").to_vec();
+            for (j, p) in payloads.into_iter().enumerate() {
+                sent.insert((counter, j), p);
+            }
+            let step = rx.push_frame(&FrameInput {
+                index: u64::from(i),
+                ts: Some(i64::from(i) * 66_666_667),
+                dropped_before: 0,
+                luma: &img,
+                width: usize::from(format.width),
+                height: usize::from(format.height),
+            });
+            let f = &step.frame;
+            assert!(f.locked, "image {i} non verrouillée");
+            #[cfg(not(feature = "timing"))]
+            {
+                let t = f.times;
+                assert_eq!(
+                    [
+                        t.locate_ms,
+                        t.header_ms,
+                        t.ruler_ms,
+                        t.register_ms,
+                        t.sample_ms,
+                        t.equalize_ms
+                    ],
+                    [0.0; 6]
+                );
+                assert!(f.bootstrap.is_none_or(|b| b.ms == 0.0));
+            }
+            let boot = f.bootstrap.map(|b| (b.method, b.ratio_estimate));
+            fnv(
+                &mut h,
+                format!(
+                    "{}|{}|{}|{}|{:?}|{:?}|{:?}|{:?}|{boot:?}|{}|{}|{}|{:?}|{:?}|{:?}|{:?}|{:?}|{:?}|{:?}",
+                    f.index,
+                    f.markers,
+                    f.rms_px,
+                    f.scale,
+                    f.headers,
+                    f.banner_errors,
+                    f.session_change,
+                    f.seen,
+                    f.foreign_rows,
+                    f.ruler_rows,
+                    f.clean_row_fraction,
+                    f.locate_mode,
+                    f.offsets_from,
+                    f.session,
+                    f.type_drops,
+                    step.report,
+                    step.observed,
+                    step.session,
+                )
+                .as_bytes(),
+            );
+            for st in &step.states {
+                digest_state(&mut h, st, &sent);
+                decoded += st.blocks.len();
+            }
+        }
+        for st in rx.flush() {
+            digest_state(&mut h, &st, &sent);
+            decoded += st.blocks.len();
+        }
+        assert_eq!(decoded, 4 * cap.blocks, "tous les blocs décodés");
+        h
+    }
+
+    /// MIG-9d : les features `rayon` et `timing` ne changent aucun résultat du récepteur hors
+    /// ligne (mêmes états décodés, mêmes blocs, mêmes comptes rendus hors champs de durée).
+    /// L'empreinte est comparée à une valeur fixe : le même test lancé avec et sans chaque
+    /// feature (`cargo test -p vq-fast --lib`, `--no-default-features`, `--features …`) démontre
+    /// l'égalité entre constructions ; avec `rayon`, le mode séquentiel (`par::serial_scope`)
+    /// rend aussi la même empreinte.
+    #[test]
+    fn features_do_not_change_offline_reception() {
+        let d = identity_loop_digest();
+        #[cfg(feature = "rayon")]
+        assert_eq!(crate::par::serial_scope(identity_loop_digest), d);
+        assert_eq!(d, IDENTITY_LOOP_DIGEST, "empreinte {d:#018x}");
+    }
+
+    /// Empreinte de [`identity_loop_digest`] (relevée avec les features par défaut).
+    const IDENTITY_LOOP_DIGEST: u64 = 0xa829_dcba_fb62_4b04;
 }

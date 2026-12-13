@@ -130,8 +130,10 @@ d'émission expérimental de l'émetteur Windows), et une crate interne
 récepteur Android existent comme applications (versions de développement), plus un outil en ligne de
 commande et un premier récepteur expérimental par webcam pour Windows (vérifié par le rejeu d'une
 capture enregistrée, jamais encore sur une émission réelle) ; ni ABI C, ni autre liaison, ni SDK Web. Les crates de format et de rendu
-côté émission se compilent en WebAssembly et un petit module de contrôle exécuté sous Node reproduit
-les vecteurs de test figés ; rien de plus pour l'instant.
+côté émission, ainsi que le front et le décodeur de réception, se compilent en WebAssembly ; un
+petit module de contrôle exécuté sous Node reproduit les vecteurs de test figés et redécode un état
+FF1 rendu jusqu'à ses charges émises (ni caméra, ni stockage de fichier, ni pipeline temps réel en
+WebAssembly pour l'instant) ; rien de plus pour l'instant.
 
 ## Ce qui est démontré aujourd'hui
 
@@ -229,7 +231,7 @@ plan de qualification (résultats attendus, non acquis) est dans [BENCHMARK.md](
 | 01 Preuve optique | Démontrée, exécutions uniques | Transferts physiques au SHA-256 identique, reprise persistante (P0) ; fichiers FF1 de 24 à 30 Mio décodés hors ligne |
 | 02 Récepteur optique adaptatif | En développement | Fichier de 12 Mio reconstruit sur le téléphone pendant la capture dans 8 essais sur 8 d'une séance préenregistrée (des états sont encore perdus et compensés par le code fontaine) ; aucune différence établie entre une caméra et deux ; la double distance échoue encore avec le décodeur du produit, deux variantes de diagnostic la reconstruisent |
 | 03 Profil optique universel | Objectif, non atteint | Un téléphone dans six modes successifs, critère de plage large non atteint ; récepteurs hétérogènes simultanés jamais essayés ; 1 Mio/s soutenu en temps réel non atteint ; confort visuel non qualifié |
-| 04 SDK multiplateforme | Migration engagée | Premières étapes faites : empreintes de référence, façades d'émission et de réception, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, runtime de réception descendu du pont JNI dans la façade de réception, runtime d'émission descendu de l'émetteur Windows dans la façade d'émission ; la façade d'émission ne lie plus aucun code de réception (contrôlé par `tools/ci.sh`) ; première compilation WebAssembly des crates de format et de rendu côté émission, contrôlée sous Node contre des vecteurs figés ; source d'émission abstraite (un fichier ou un tampon en mémoire donnent les mêmes paquets et les mêmes états), avec une préparation mono-fil pour les hôtes sans fils ; ni API stable, ni ABI C, ni liaisons natives, ni SDK Web |
+| 04 SDK multiplateforme | Migration engagée | Premières étapes faites : empreintes de référence, façades d'émission et de réception, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, runtime de réception descendu du pont JNI dans la façade de réception, runtime d'émission descendu de l'émetteur Windows dans la façade d'émission ; la façade d'émission ne lie plus aucun code de réception (contrôlé par `tools/ci.sh`) ; première compilation WebAssembly des crates de format et de rendu côté émission, contrôlée sous Node contre des vecteurs figés ; front et décodeur de réception compilables sans horloge, sans fils ni pool de fils, avec un premier état FF1 décodé sous Node (une image de synthèse, sans caméra) ; source d'émission abstraite (un fichier ou un tampon en mémoire donnent les mêmes paquets et les mêmes états), avec une préparation mono-fil pour les hôtes sans fils ; ni API stable, ni ABI C, ni liaisons natives, ni SDK Web |
 | 05 Applications grand public | Planifiées | Seulement des versions de développement de l'émetteur Windows et du récepteur Android ; rien de publié |
 | 06 Lunettes et optique avancée | Recherche | Aucun appareil portable essayé |
 | 07 Standard optique ouvert | Vision long terme | Profils expérimentaux, non normatifs ; ni spécification, ni implémentation indépendante |

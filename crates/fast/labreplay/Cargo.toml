@@ -14,7 +14,8 @@ edition = "2021"
 publish = false
 
 [dependencies]
-vq-fast = { path = ".." }
+# Features explicites (MIG-9d) : front et LDPC en parallèle, durées des comptes rendus.
+vq-fast = { path = "..", features = ["rayon", "timing"] }
 vq-softfec = { path = "../../softfec" }
 vq-wire = { path = "../../wire" }
 # Homographie et motifs ArUco de la caméra synthétique partagée avec les tests

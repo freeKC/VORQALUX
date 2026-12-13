@@ -51,11 +51,27 @@
 //!
 //! Le rejeu de la rafale réelle A-d1 (`labreplay run`) est décrit dans
 //! `docs/reports/FF1_L1_rejeu.md`.
+//!
+//! # Features
+//!
+//! Étape MIG-9d (`docs/product/SDK_ARCHITECTURE.md` § 17), toutes actives par défaut :
+//!
+//! - `rayon` : lecture des règles, recalage, échantillonnage et LDPC hors ligne en parallèle
+//!   ([`par`]) ; sans elle, tout est calculé sur le fil appelant, mêmes résultats ;
+//! - `timing` : durées de diagnostic des comptes rendus (champs `*_ms`) ; sans elle, aucune
+//!   lecture d'horloge et durées nulles (aucune décision n'en dépend) ;
+//! - `threads` : pipeline temps réel à fils `ff1::realtime` (implique `timing` : ses files, son
+//!   chien de garde et ses compteurs se mesurent à l'horloge) ; sans elle, le module n'est pas
+//!   compilé et le récepteur hors ligne [`ff1::Ff1Receiver`] reste entier.
+//!
+//! `rayon` et `timing` sont transmises à `vq-phy` et `vq-ff1`. Sans aucune feature, la crate ne
+//! lance aucun fil et ne lit pas l'horloge (WebAssembly mono-fil).
 
 #![forbid(unsafe_code)]
 
 pub mod assemble;
 pub mod calib;
+mod chrono;
 pub mod equalize;
 pub mod ff1;
 pub mod front;

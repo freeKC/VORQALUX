@@ -16,9 +16,9 @@
 #      vorqalux-rx ni l'ordonnancement ni les runtimes d'émission (DEP-2).
 #   6. WebAssembly (MIG-9a), BLOQUANT : cargo build --target wasm32-unknown-unknown
 #      --no-default-features de vq-wire, vq-content, vq-fountain, vq-frame, vq-softfec, vq-p0,
-#      vq-ff1, vq-sched (depuis MIG-9b) ; démonstration crates/wasm-smoke (hors workspace) : fmt, clippy et test natif,
-#      module .wasm, puis node tools/wasm_smoke.mjs (Node requis : son absence est un échec).
-#      Pour information seulement : vq-phy et vq-fast (features par défaut).
+#      vq-ff1, vq-sched (depuis MIG-9b), vq-phy et vq-fast (depuis MIG-9d) ; démonstration
+#      crates/wasm-smoke (hors workspace) : fmt, clippy et test natif, module .wasm, puis
+#      node tools/wasm_smoke.mjs (Node requis : son absence est un échec).
 #
 # --wasm-seul : étape 6 seule (démonstration WebAssembly en une commande). -j N : parallélisme de
 # cargo et des tests (défaut 4). --sortie : dossier des journaux (défaut : un
@@ -94,12 +94,9 @@ smoke_node() {
 }
 etapes_wasm() {
   local c
-  for c in vq-wire vq-content vq-fountain vq-frame vq-softfec vq-p0 vq-ff1 vq-sched; do
+  for c in vq-wire vq-content vq-fountain vq-frame vq-softfec vq-p0 vq-ff1 vq-sched vq-phy vq-fast; do
     etape "wasm_$c" oui cargo build -p "$c" --target wasm32-unknown-unknown --no-default-features \
       --locked --offline -j "$j"
-  done
-  for c in vq-phy vq-fast; do
-    etape "wasm_$c" non cargo build -p "$c" --target wasm32-unknown-unknown --locked --offline -j "$j"
   done
   etape wasm_smoke_natif oui smoke_natif
   etape wasm_smoke_module oui smoke_module

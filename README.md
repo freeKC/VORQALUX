@@ -126,8 +126,10 @@ emission runtime of the Windows sender), and an internal crate
 receiver exist as applications (development builds), plus a command-line tool and a first
 experimental webcam receiver for Windows (checked by replaying a recorded capture, never yet on a
 real emission); no C ABI, no other
-binding and no Web SDK. The format and rendering crates of the sending side compile to WebAssembly,
-and a small check module run under Node reproduces the frozen test vectors; nothing more yet.
+binding and no Web SDK. The format and rendering crates of the sending side and the
+reception front and decoder compile to WebAssembly; a small check module run under Node reproduces
+the frozen test vectors and decodes one rendered FF1 state back to its emitted payloads (no
+camera, no file storage, no real-time pipeline in WebAssembly yet); nothing more yet.
 
 ## What is demonstrated today
 
@@ -224,7 +226,7 @@ and [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
 | 01 Optical proof of concept | Demonstrated, single runs | Physical transfers with identical SHA-256, persistent resume (P0); FF1 files of 24 to 30 MiB decoded offline |
 | 02 Adaptive optical receiver | In development | A 12 MiB file rebuilt on the phone during capture in 8 trials of 8 of a pre-registered session (states are still lost and made up for by the fountain code); no difference established between one camera and two; double distance still fails with the product decoder, two diagnostic variants rebuild it |
 | 03 Universal optical profile | Objective, not achieved | One phone in six modes in sequence, wide-range criterion not met; simultaneous heterogeneous receivers not tried; 1 MiB/s sustained in real time not reached; visual comfort not qualified |
-| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, reception runtime moved from the JNI bridge into the reception facade, emission runtime moved from the Windows sender into the emission facade; the sending facade no longer links any reception code (checked by `tools/ci.sh`); first WebAssembly build of the sending-side format and rendering crates, checked under Node against frozen vectors; emission source abstracted (a file or a memory buffer give the same packets and states), with a single-threaded preparation for hosts without threads; no stable API, no C ABI, no native bindings, no Web SDK |
+| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, reception runtime moved from the JNI bridge into the reception facade, emission runtime moved from the Windows sender into the emission facade; the sending facade no longer links any reception code (checked by `tools/ci.sh`); first WebAssembly build of the sending-side format and rendering crates, checked under Node against frozen vectors; reception front and decoder buildable without clock, threads or thread pool, with a first FF1 state decoded under Node (one synthetic image, no camera); emission source abstracted (a file or a memory buffer give the same packets and states), with a single-threaded preparation for hosts without threads; no stable API, no C ABI, no native bindings, no Web SDK |
 | 05 Consumer applications | Planned | Development builds of the Windows sender and Android receiver only; nothing published |
 | 06 Wearables and advanced optics | Research | No wearable device tested |
 | 07 Open optical standard | Long-term vision | Profiles are experimental and not normative; no specification, no independent implementation |

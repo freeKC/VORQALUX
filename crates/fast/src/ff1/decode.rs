@@ -12,8 +12,8 @@
 //! Chaque état décodé porte la session de son décodeur ([`StateDecoded::session`]).
 
 use std::sync::Arc;
-use std::time::Instant;
 
+#[cfg(feature = "rayon")]
 use rayon::prelude::*;
 use vq_softfec::{BlockBatchScratch, BlockCodec, DecodeError, DecodeReport, IntMinSum, BATCH};
 
@@ -25,6 +25,7 @@ use super::program::MAX_TYPES;
 use super::scramble_seed;
 use crate::assemble::AssembledState;
 use crate::calib::pilots::{PilotCalibrator, PilotConfig, PilotModel, PilotReport};
+use crate::chrono::Chrono;
 
 /// Réglages de l'étalonnage gelés par le lot L1 : a-hist64x2-w8.
 pub fn l1_pilot_config() -> PilotConfig {
@@ -150,19 +151,31 @@ pub fn deinterleave(llr_cells: &[i8], perm: &[u32], used: usize, out: &mut Vec<i
 }
 
 /// Décode les `seeds.len()` blocs consécutifs de `stream` (`n` LLR chacun) par lots de
-/// [`BATCH`], en parallèle (séquentiel sur un fil en mode [`crate::par::serial_scope`]) ; rend
-/// (charges, issues). Les charges des blocs en échec sont à 0.
+/// [`BATCH`], en parallèle (séquentiel sur un fil en mode [`crate::par::serial_scope`], ou sans
+/// la feature `rayon`) ; rend (charges, issues). Les charges des blocs en échec sont à 0.
 pub fn decode_blocks(
     codec: &BlockCodec,
     stream: &[i8],
     seeds: &[u64],
 ) -> (Vec<u8>, Vec<Result<DecodeReport, DecodeError>>) {
-    if crate::par::is_serial() {
-        let (mut out, mut res) = (Vec::new(), Vec::new());
-        let mut scratch = BlockBatchScratch::for_codec(codec);
-        decode_blocks_serial(codec, stream, seeds, &mut scratch, &mut out, &mut res);
-        return (out, res);
+    #[cfg(feature = "rayon")]
+    if !crate::par::is_serial() {
+        return decode_blocks_parallel(codec, stream, seeds);
     }
+    let (mut out, mut res) = (Vec::new(), Vec::new());
+    let mut scratch = BlockBatchScratch::for_codec(codec);
+    decode_blocks_serial(codec, stream, seeds, &mut scratch, &mut out, &mut res);
+    (out, res)
+}
+
+/// [`decode_blocks`] en parallèle sur le pool `rayon` courant : mêmes lots de [`BATCH`] blocs,
+/// donc mêmes issues que [`decode_blocks_serial`].
+#[cfg(feature = "rayon")]
+fn decode_blocks_parallel(
+    codec: &BlockCodec,
+    stream: &[i8],
+    seeds: &[u64],
+) -> (Vec<u8>, Vec<Result<DecodeReport, DecodeError>>) {
     let (n, p) = (codec.coded_bits(), codec.payload_len());
     let count = seeds.len().min(stream.len() / n);
     let mut out = vec![0u8; count * p];
@@ -300,15 +313,15 @@ impl PreparedState {
         &self.report
     }
 
-    /// Termine avec le décodage LDPC parallèle de [`decode_blocks`] (pool `rayon` courant) :
-    /// chemin hors ligne de [`Ff1StateDecoder::decode`].
+    /// Termine avec le décodage LDPC parallèle de [`decode_blocks`] (pool `rayon` courant ; fil
+    /// appelant sans la feature `rayon`) : chemin hors ligne de [`Ff1StateDecoder::decode`].
     pub fn finish(self) -> StateDecoded {
         if self.erased {
             return self.erased_state();
         }
-        let t2 = Instant::now();
+        let t2 = Chrono::start();
         let (out, res) = decode_blocks(&self.geo.codec, &self.stream, &self.seeds);
-        let decode_ms = t2.elapsed().as_secs_f64() * 1e3;
+        let decode_ms = t2.elapsed_ms();
         self.assemble(&out, &res, decode_ms)
     }
 
@@ -319,7 +332,7 @@ impl PreparedState {
         if self.erased {
             return self.erased_state();
         }
-        let t2 = Instant::now();
+        let t2 = Chrono::start();
         let mut out = std::mem::take(&mut worker.out);
         let mut res = std::mem::take(&mut worker.res);
         let mut scratch = std::mem::take(&mut worker.scratch);
@@ -338,7 +351,7 @@ impl PreparedState {
             &mut res,
         );
         worker.scratch = scratch;
-        let decode_ms = t2.elapsed().as_secs_f64() * 1e3;
+        let decode_ms = t2.elapsed_ms();
         let d = self.assemble(&out, &res, decode_ms);
         worker.out = out;
         worker.res = res;
@@ -540,15 +553,15 @@ impl Ff1StateDecoder {
             };
         }
         report.observed_cells = st.observed();
-        let t0 = Instant::now();
+        let t0 = Chrono::start();
         let known = geo.known_cells(&self.tag, counter);
         // Égaliseur à voisinage (option) : valeurs souples corrigées avant l'étalonnage, qui
         // reste celui du produit.
         let (llr, calib) = match self.neighbor.as_mut() {
             Some(eq) => {
-                let tn = Instant::now();
+                let tn = Chrono::start();
                 let (eqst, nrep) = eq.equalize(st, &known, &self.positions);
-                report.neighbor_ms = tn.elapsed().as_secs_f64() * 1e3;
+                report.neighbor_ms = tn.elapsed_ms();
                 report.neighbor_identity_zones = nrep.identity_zones;
                 self.calibrator
                     .calibrate_with_known_at(eqst, &known, &self.positions)
@@ -567,15 +580,15 @@ impl Ff1StateDecoder {
                 eq.discard_last();
             }
         }
-        let t1 = Instant::now();
+        let t1 = Chrono::start();
         let mut stream = Vec::with_capacity(geo.coded_bits());
         deinterleave(&llr, geo.perm(), geo.coded_bits(), &mut stream);
         let seeds: Vec<u64> = (0..cap.blocks)
             .map(|j| scramble_seed(&self.tag, counter, j as u16))
             .collect();
-        let t2 = Instant::now();
-        report.calib_ms = (t1 - t0).as_secs_f64() * 1e3;
-        report.deinterleave_ms = (t2 - t1).as_secs_f64() * 1e3;
+        let t2 = Chrono::start();
+        report.calib_ms = t1.ms_since(&t0);
+        report.deinterleave_ms = t2.ms_since(&t1);
         PreparedState {
             geo: Arc::clone(geo),
             session,

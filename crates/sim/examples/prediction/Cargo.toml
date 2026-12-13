@@ -21,7 +21,8 @@ description = "Campagne de prédiction (SIMULATION) du premier transfert physiqu
 
 [dependencies]
 vq-sim = { path = "../.." }
-vq-phy = { path = "../../../phy" }
+# Features explicites (MIG-9d) : tuiles du démodulateur en parallèle, durée du démodulateur.
+vq-phy = { path = "../../../phy", features = ["rayon", "timing"] }
 vq-sched = { path = "../../../sched" }
 vq-rx = { path = "../../../rx" }
 vq-wire = { path = "../../../wire" }

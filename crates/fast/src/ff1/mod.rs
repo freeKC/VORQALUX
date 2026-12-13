@@ -18,7 +18,7 @@
 //! | [`receiver`] | enchaînement complet, époques, compte rendu par état |
 //! | [`track`] | suivi des marqueurs par région (lot L8a) |
 //! | [`types`] | session mêlée côté récepteur (révision FF1-H) : table `T` apprise des bandeaux, filtre `--types`, politique de saut |
-//! | [`realtime`] | pipeline temps réel : fils à grain grossier, files bornées, dégradation graduée (lot L8a) |
+//! | `realtime` | pipeline temps réel : fils à grain grossier, files bornées, dégradation graduée (lot L8a) ; feature `threads` |
 //!
 //! Générateur (`FORMAT.md` §2) : les niveaux des pilotes, les bits de bourrage et la charge de
 //! la mire sont tirés de `stream_key(étiquette_u64, GEN_COND, compteur, flux)` (flux 3, 4, 5) ;
@@ -27,6 +27,9 @@
 pub mod decode;
 pub mod front;
 pub mod neighbor;
+// Pipeline temps réel à fils (MIG-9d) : feature `threads`, active par défaut. Sans elle, le
+// récepteur hors ligne (`Ff1Receiver`) reste entier, sur le fil appelant.
+#[cfg(feature = "threads")]
 pub mod realtime;
 pub mod receiver;
 pub mod track;
@@ -55,6 +58,7 @@ pub use geometry::{
 pub use neighbor::{NeighborEqConfig, NeighborEqualizer, NeighborReport};
 pub use packet::{BlockHeader, BlockKind, BlockView, PacketError};
 pub use program::{Ff1Program, Ff1Type, ProgramError, MAX_TYPES};
+#[cfg(feature = "threads")]
 pub use realtime::{Ff1Realtime, FramePlane, RealtimeConfig, RealtimeEvent, RealtimeStats, Submit};
 pub use receiver::{
     AssemblyStep, DecodeJob, Ff1Assembly, Ff1DecodeStage, Ff1Receiver, Ff1ReceiverConfig, Ff1Step,

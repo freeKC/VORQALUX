@@ -38,7 +38,8 @@ jni = { version = "=0.22.4", default-features = false }
 # vivait ici) : mêmes chemins, mêmes versions.
 vq-wire = { path = "../wire" }
 vq-phy = { path = "../phy" }
-vq-fast = { path = "../fast" }
+# Features explicites (MIG-9d) : tests du pipeline temps réel et de ses durées.
+vq-fast = { path = "../fast", features = ["rayon", "timing", "threads"] }
 serde_json = "=1.0.154"
 sha2 = "=0.11.0"
 vq-sched = { path = "../sched" }

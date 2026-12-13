@@ -1,5 +1,5 @@
 //! Démonstration WebAssembly des couches 0 et 1 côté émission (MIG-9a,
-//! `docs/product/SDK_ARCHITECTURE.md` § 17).
+//! `docs/product/SDK_ARCHITECTURE.md` § 17) et première réception FF1 (MIG-9d).
 //!
 //! [`empreintes`] est une fonction pure : sans fichier, sans fil, sans horloge, elle recalcule une
 //! liste d'empreintes à partir de vecteurs figés du dépôt et la rend en texte (une ligne
@@ -12,6 +12,10 @@
 //!   `crates/fast/tests/vectors/ff1_golden_vectors.txt` (lignes `banner`, `image`, `payloads`),
 //!   rendus par `vq-ff1` sans les features `rayon` ni `timing` (fil appelant) ;
 //! * `vq-frame-copie-luma8` : l'image du réglage 1 relue par un bail `vq-frame` (sans PNG) ;
+//! * `reception-ff1-1-charges`, `reception-ff1-1-etats` : l'image du réglage 1 (caméra identité)
+//!   relue par le récepteur hors ligne de `vq-fast` (`Ff1Receiver`) sans les features `rayon`,
+//!   `timing` ni `threads` : CRC32C des charges décodées, par rang de bloc (égales aux charges
+//!   émises, ligne `ff1-1-charges`), et nombre d'états et de blocs décodés ;
 //! * `raptorq-k40-*` : aller-retour RaptorQ de `vq-fountain` (aucun vecteur figé RaptorQ dans le
 //!   dépôt, voir `crates/fountain/tests/conformance.rs` : empreinte relevée par le calcul natif).
 //!
@@ -24,6 +28,8 @@
 use std::fmt::Write as _;
 use std::sync::{Arc, Mutex};
 
+use vq_fast::ff1::{Ff1Receiver, Ff1ReceiverConfig};
+use vq_fast::front::FrameInput;
 use vq_ff1::packet::{build_payload, BlockHeader, BlockKind, SYMBOL_LEN};
 use vq_ff1::{mire_payload, Ff1CodeSet, Ff1Format, Ff1Geometry, Ff1Header, Ff1Renderer, FLAG_MIRE};
 use vq_fountain::{BlockDecoder, BlockEncoder};
@@ -155,6 +161,40 @@ fn frame_copy(img: Vec<u8>) -> String {
     format!("{:08x}", vq_wire::crc32c(&out))
 }
 
+/// Première réception (MIG-9d) : l'image `img` du réglage 1 (1280 × 800), vue telle quelle par
+/// une caméra identité, passe par le récepteur hors ligne complet (front, amorçage sans
+/// connaître l'écran, assemblage, étalonnage aveugle, π⁻¹, LDPC), sur le fil appelant et sans
+/// horloge ; rend les lignes des charges décodées (CRC32C par rang de bloc) et du bilan.
+fn reception(s: &mut String, img: &[u8]) {
+    let mut rx = Ff1Receiver::new(Ff1ReceiverConfig::default());
+    let step = rx.push_frame(&FrameInput {
+        index: 0,
+        ts: None,
+        dropped_before: 0,
+        luma: img,
+        width: 1280,
+        height: 800,
+    });
+    let mut states = step.states;
+    states.extend(rx.flush());
+    let mut blocks: Vec<(usize, u32)> = states
+        .iter()
+        .flat_map(|st| st.blocks.iter())
+        .map(|b| (b.index, vq_wire::crc32c(&b.payload)))
+        .collect();
+    blocks.sort_unstable();
+    let crcs: Vec<String> = blocks.iter().map(|(_, c)| format!("{c:08x}")).collect();
+    let _ = writeln!(s, "reception-ff1-1-charges {}", crcs.join(" "));
+    let lost: usize = states.iter().map(|st| st.report.lost()).sum();
+    let _ = writeln!(
+        s,
+        "reception-ff1-1-etats {} état(s), {} bloc(s) décodé(s), {} perdu(s)",
+        states.len(),
+        blocks.len(),
+        lost
+    );
+}
+
 /// Manifeste V1 du petit fichier de `fixtures/v1.json` (« VORQALUX fixture\n », un chunk : la
 /// racine est la feuille 0).
 fn manifest_id() -> String {
@@ -224,6 +264,7 @@ pub fn empreintes() -> String {
     let _ = writeln!(s, "manifeste-v1-id {}", manifest_id());
     let _ = writeln!(s, "merkle-trois-chunks-racine {}", merkle_root());
     let first = ff1(&mut s);
+    reception(&mut s, &first);
     let _ = writeln!(s, "vq-frame-copie-luma8 {}", frame_copy(first));
     raptorq(&mut s);
     s

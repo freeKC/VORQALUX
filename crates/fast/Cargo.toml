@@ -11,17 +11,34 @@ description = "Profil rapide FF1 (ADR 0012) : front de réception porté du labo
 # workspace (Cargo.lock). rayon 1.12.0 = MIT OR Apache-2.0 (licence vérifiée par vq-phy).
 [dependencies]
 # Format FF1 et rendu, trame lab-frame (crate interne, MIG-4) : réexportés sous leurs anciens chemins.
-# Features explicites (MIG-9a) : pool de rendu et durées lus par examples/ff1_bench.rs.
-vq-ff1 = { path = "../vq-ff1", features = ["rayon", "timing"] }
-# Détecteur ArUco (IDs 0..3), homographie et vue luma (crate interne).
-vq-phy = { path = "../phy" }
+# Features rayon et timing transmises par celles de vq-fast (MIG-9d ; MIG-9a les déclarait ici) :
+# pool de rendu et durées lus par examples/ff1_bench.rs.
+vq-ff1 = { path = "../vq-ff1", default-features = false }
+# Détecteur ArUco (IDs 0..3), homographie et vue luma (crate interne). Features rayon et timing
+# transmises par celles de vq-fast (MIG-9d).
+vq-phy = { path = "../phy", default-features = false }
 # CRC32C et Reed-Solomon RS(32,24) des bandeaux (crate interne).
 vq-wire = { path = "../wire" }
 # SplitMix64 (permutation π), échelle des LLR, décodeurs LDPC (crate interne).
 vq-softfec = { path = "../softfec" }
 # Lecture des règles et recalage par tuiles en parallèle, comme le labo (résultats identiques
 # en séquentiel : chaque élément est calculé indépendamment, ordre de collecte conservé).
-rayon = "=1.12.0"
+# Facultatif depuis MIG-9d (feature rayon).
+rayon = { version = "=1.12.0", optional = true }
+
+# Features (MIG-9d, SDK_ARCHITECTURE.md § 17 et § 20, A7 et A10), actives par défaut : constructions
+# natives inchangées ; WebAssembly mono-fil par `default-features = false`.
+#   rayon   : front et LDPC hors ligne en parallèle (module par) ; sans elle, sur le fil appelant,
+#             mêmes résultats ; transmise à vq-phy et vq-ff1 ;
+#   timing  : durées de diagnostic (champs *_ms des comptes rendus) ; sans elle, aucune lecture
+#             d'horloge et durées nulles (aucune décision n'en dépend) ; transmise à vq-phy et vq-ff1 ;
+#   threads : pipeline temps réel à fils (ff1::realtime) ; implique timing (files, chien de garde
+#             et compteurs mesurés à l'horloge) ; sans elle, récepteur hors ligne seul.
+[features]
+default = ["rayon", "timing", "threads"]
+rayon = ["dep:rayon", "vq-phy/rayon", "vq-ff1/rayon"]
+timing = ["vq-phy/timing", "vq-ff1/timing"]
+threads = ["timing"]
 
 [lints]
 workspace = true

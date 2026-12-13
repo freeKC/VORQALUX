@@ -22,12 +22,15 @@ description = "Façade de réception VORQALUX (MIG-1a) : réexporte par liste bl
 [dependencies]
 # Récepteur logique persistant (couche 2) et ingestion FF1.
 vq-rx = { path = "../rx" }
-# Réception P0 : démodulateur, voies.
-vq-phy = { path = "../phy" }
+# Réception P0 : démodulateur, voies. Features explicites (MIG-9d) : tuiles en parallèle et
+# durées des étapes du démodulateur.
+vq-phy = { path = "../phy", features = ["rayon", "timing"] }
 # Contrats d'image (couche 0, MIG-2), déjà tirés par vq-phy.
 vq-frame = { path = "../vq-frame" }
-# Réception FF1 : récepteur hors ligne, pipeline temps réel, bandeau et format.
-vq-fast = { path = "../fast" }
+# Réception FF1 : récepteur hors ligne, pipeline temps réel, bandeau et format. Features
+# explicites (MIG-9d) : pipeline temps réel et chien de garde (threads), durées (timing), front
+# et LDPC hors ligne en parallèle (rayon).
+vq-fast = { path = "../fast", features = ["rayon", "timing", "threads"] }
 # Paquets V1 et manifeste V1 lus par le récepteur.
 vq-wire = { path = "../wire" }
 # Assainissement du nom reçu (sanitize_name).

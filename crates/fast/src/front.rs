@@ -10,12 +10,12 @@
 //! la trame et les niveaux des pilotes (connus par le format, [`crate::labgen`]).
 
 use std::collections::BTreeMap;
-use std::time::Instant;
 
 use vq_phy::detect::{Detector, MarkerDetection};
 use vq_phy::homography::Homography;
 use vq_phy::sample::LumaView;
 
+use crate::chrono::Chrono;
 use crate::equalize::{Equalizer, PilotObs};
 pub use crate::ff1::track::TrackingOptions;
 use crate::header::{decode_bits, LabHeader, HEADER_BITS, LAB_FRAME_VERSION};
@@ -1155,8 +1155,8 @@ pub struct FrontEnd {
     dropped_since_prev: u64,
 }
 
-fn ms(t: Instant) -> f64 {
-    t.elapsed().as_secs_f64() * 1e3
+fn ms(t: Chrono) -> f64 {
+    t.elapsed_ms()
 }
 
 impl FrontEnd {
@@ -1188,7 +1188,7 @@ impl FrontEnd {
             return out;
         };
         let layout = self.format.layout.clone();
-        let t = Instant::now();
+        let t = Chrono::start();
         let geo = self.locator.locate(&sensor, &layout);
         out.times.locate_ms = ms(t);
         let Some(geo) = geo else {
@@ -1199,7 +1199,7 @@ impl FrontEnd {
         out.rms_px = geo.rms_px;
         out.scale = geo.scale;
         out.geometry = Some(geo);
-        let t = Instant::now();
+        let t = Chrono::start();
         let mut hpos: [Option<u64>; 2] = [None, None];
         for band in 0..2 {
             if let Some(h) = read_header(&sensor, &geo, &layout, band) {
@@ -1212,7 +1212,7 @@ impl FrontEnd {
             }
         }
         out.times.header_ms = ms(t);
-        let t = Instant::now();
+        let t = Chrono::start();
         let sched = &self.format.schedule;
         let mid_y = f64::from(layout.height) / 2.0;
         let prev_ref = self.prev.and_then(|(i, p, ts)| {
@@ -1481,13 +1481,13 @@ pub fn demodulate_binary_with(
             }
         }
     }
-    let t = Instant::now();
+    let t = Chrono::start();
     let offsets = match preset {
         Some(f) => f.clone(),
         None => observation_offsets(sensor, geo, cf, opts, &grid, &pilot_level, &row_clean),
     };
     times.register_ms += ms(t);
-    let t = Instant::now();
+    let t = Chrono::start();
     let cols = grid.cols as usize;
     let c = f64::from(grid.cell_px);
     let pts: Vec<(f64, f64)> = if c * geo.scale >= 3.0 && opts.window > 0.0 {
@@ -1571,7 +1571,7 @@ pub fn demodulate_binary_with(
         }
     });
     times.sample_ms += ms(t);
-    let t = Instant::now();
+    let t = Chrono::start();
     let mut pilots = Vec::with_capacity(grid.pilot_count());
     for idx in 0..grid.pilot_count() as u32 {
         let (px, py) = grid.pilot_cell(idx);

@@ -31,7 +31,8 @@ path = "src/main.rs"
 [dependencies]
 # Récepteur FF1 (front, assemblage, étalonnage, π⁻¹, LDPC, pipeline temps réel) : API publique
 # telle quelle.
-vq-fast = { path = ".." }
+# Features explicites (MIG-9d) : pool rayon des étapes, durées, pipeline temps réel.
+vq-fast = { path = "..", features = ["rayon", "timing", "threads"] }
 # Décodeur LDPC entier par lots de 16, bruit portable, codes FF1.
 vq-softfec = { path = "../../softfec" }
 # Ingestion FF1 (`Ff1Ingest`) et récepteur de fichiers.

@@ -34,9 +34,17 @@
 //!
 //! [`modulator::read_ideal`] reste la référence sans canal du démodulateur.
 
+//!
+//! Features (MIG-9d, `docs/product/SDK_ARCHITECTURE.md` § 17), actives par défaut : `rayon`
+//! (tuiles du démodulateur en parallèle si [`demod::DemodConfig::parallel`] ; sans elle, sur le
+//! fil appelant, mêmes résultats) et `timing` (durées [`demod::CaptureReport::timings`] ; sans
+//! elle, aucune lecture d'horloge et durées nulles). Sans elles, la crate ne lance aucun fil et
+//! ne lit pas l'horloge (WebAssembly mono-fil).
+
 #![forbid(unsafe_code)]
 
 pub mod calib;
+mod chrono;
 pub mod demod;
 pub mod detect;
 pub use vq_frame as frame;

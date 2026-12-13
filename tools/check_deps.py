@@ -212,6 +212,9 @@ CLASSES_MODULES = {
 # (render.rs : horloge, rayon ; Cargo.toml : dépendance rayon) sont levées depuis MIG-9a par les
 # features `timing` et `rayon` (zones exclues ci-dessous, dépendance rayon facultative).
 # Celle de vq-content::prepare (thread::scope) est levée depuis MIG-9b par la feature `threads`.
+# Les violations de vq-phy et vq-fast (horloge, rayon, fils du pipeline temps réel) sont levées
+# depuis MIG-9d par les features `timing`, `rayon` et `threads` (chronomètre privé par crate,
+# module `ff1::realtime` sous `threads`) ; restent celles de vq-rx (fils, fs : MIG-9c).
 DEROGATIONS_DEP3 = ()
 # Features qui admettent fil, horloge, fichiers ou rayon (A10, SDK_ARCHITECTURE.md § 20) ; `png`
 # (MIG-9a, vq-frame) lit des fichiers PNG (ReplaySource) : admise au même titre que `fs`.

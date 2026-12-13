@@ -5,9 +5,13 @@
 //! démodulation parallèle fine est 2 à 4 fois plus lente). Les deux modes rendent exactement
 //! les mêmes valeurs : chaque élément est calculé indépendamment et l'ordre de collecte est
 //! conservé.
+//!
+//! Sans la feature `rayon` (MIG-9d, active par défaut), tout est calculé sur le fil appelant,
+//! comme en mode séquentiel ; [`serial_scope`] et [`is_serial`] restent disponibles.
 
 use std::cell::Cell;
 
+#[cfg(feature = "rayon")]
 use rayon::prelude::*;
 
 thread_local! {
@@ -39,11 +43,11 @@ where
     R: Send,
     F: Fn(&T) -> R + Sync + Send,
 {
-    if is_serial() {
-        v.iter().map(f).collect()
-    } else {
-        v.par_iter().map(f).collect()
+    #[cfg(feature = "rayon")]
+    if !is_serial() {
+        return v.par_iter().map(f).collect();
     }
+    v.iter().map(f).collect()
 }
 
 /// `f(rang, morceau)` sur chaque morceau de `size` éléments de `v`.
@@ -52,13 +56,14 @@ where
     T: Send,
     F: Fn(usize, &mut [T]) + Sync + Send,
 {
-    if is_serial() {
-        v.chunks_mut(size).enumerate().for_each(|(i, c)| f(i, c));
-    } else {
+    #[cfg(feature = "rayon")]
+    if !is_serial() {
         v.par_chunks_mut(size)
             .enumerate()
             .for_each(|(i, c)| f(i, c));
+        return;
     }
+    v.chunks_mut(size).enumerate().for_each(|(i, c)| f(i, c));
 }
 
 /// `f(rang, tranche)` sur chaque tranche.
@@ -67,14 +72,15 @@ where
     T: Send,
     F: Fn(usize, &mut [T]) + Sync + Send,
 {
-    if is_serial() {
-        slices.into_iter().enumerate().for_each(|(i, s)| f(i, s));
-    } else {
+    #[cfg(feature = "rayon")]
+    if !is_serial() {
         slices
             .into_par_iter()
             .enumerate()
             .for_each(|(i, s)| f(i, s));
+        return;
     }
+    slices.into_iter().enumerate().for_each(|(i, s)| f(i, s));
 }
 
 #[cfg(test)]

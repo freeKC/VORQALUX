@@ -16,8 +16,20 @@ vq-frame = { path = "../vq-frame", features = ["png"] }
 # Format et émission P0 (crate interne, MIG-5) : profile, aruco, haar, modulator, srgb, p1,
 # réexportés sous leurs anciens chemins vq_phy::….
 vq-p0 = { path = "../vq-p0" }
-# Parallélisme optionnel par tuile du démodulateur (MIT OR Apache-2.0, même version que vq-sim).
-rayon = "=1.12.0"
+# Parallélisme optionnel par tuile du démodulateur (MIT OR Apache-2.0, même version que vq-sim),
+# facultatif depuis MIG-9d (feature rayon).
+rayon = { version = "=1.12.0", optional = true }
+
+# Features (MIG-9d, SDK_ARCHITECTURE.md § 17 et § 20, A7 et A10), actives par défaut : constructions
+# natives inchangées ; WebAssembly mono-fil par `default-features = false`.
+#   rayon  : tuiles du démodulateur en parallèle (`DemodConfig::parallel`) ; sans elle, tuiles sur
+#            le fil appelant, mêmes résultats ;
+#   timing : durées des étapes (`CaptureReport::timings`) ; sans elle, aucune lecture d'horloge et
+#            durées nulles (aucune décision n'en dépend).
+[features]
+default = ["rayon", "timing"]
+rayon = ["dep:rayon"]
+timing = []
 
 [dev-dependencies]
 # Lecture des fixtures JSON de l'oracle Python (MIT OR Apache-2.0).

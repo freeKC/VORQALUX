@@ -1,4 +1,4 @@
-# Empreintes attendues de la démonstration WebAssembly (MIG-9a), une ligne `nom valeur` chacune,
+# Empreintes attendues de la démonstration WebAssembly (MIG-9a, MIG-9d), une ligne `nom valeur` chacune,
 # dans l'ordre de vq_wasm_smoke::empreintes. Fichier UNIQUE, lu tel quel par le test natif
 # (tests/natif.rs) et par tools/wasm_smoke.mjs ; aucun des deux ne le réécrit. Les lignes `#`
 # et vides sont ignorées.
@@ -8,6 +8,9 @@
 #     (crc32c_123456789, manifest_id_hex, merkle_three_chunks.root_hex) ;
 #   ff1-N-bandeau, ff1-N-image, ff1-N-charges : crates/fast/tests/vectors/ff1_golden_vectors.txt,
 #     réglage N (lignes banner, image, payloads) ;
+#   reception-ff1-1-charges : ligne payloads du réglage 1 (charges décodées par Ff1Receiver, sans
+#     rayon, horloge ni fil, dans l'image rendue : égales aux charges émises, MIG-9d) ;
+#   reception-ff1-1-etats : bilan de cette réception (un état, tous ses blocs, aucun perdu) ;
 #   vq-frame-copie-luma8 : ligne image du réglage 1 (même image relue par un bail vq-frame) ;
 #   raptorq-k40-* : AUCUN vecteur figé RaptorQ dans le dépôt (crates/fountain/tests/conformance.rs) ;
 #     empreinte des dix symboles de réparation relevée par le calcul natif le 2026-12-12 sur
@@ -30,6 +33,8 @@ ff1-4-charges fe955a0d 3866c271 21403c1a 898d8c85 209eab21 7242afe5 70a284da 61d
 ff1-5-bandeau f100050003200c367fffffff48522d352f362d33
 ff1-5-image 7230f042
 ff1-5-charges 4bc6331d 0b3f1031 7c565376
+reception-ff1-1-charges dbee8108 61ff59af e04bf724 2cc0d6d9 3a2ed3c1 689d2616 c53987b5 5f6ca349 513ba5f7
+reception-ff1-1-etats 1 état(s), 9 bloc(s) décodé(s), 0 perdu(s)
 vq-frame-copie-luma8 5ee78e2f
 raptorq-k40-reparation-sha256 d2739cc21b23e245a266b4d0ef299e8a1d8bf3c77a7621ad3b9c3ff7a1a4236e
 raptorq-k40-aller-retour ok

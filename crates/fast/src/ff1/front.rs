@@ -87,6 +87,7 @@ use super::receiver::{counter_epoch, Ff1ReceiverConfig};
 use super::track::{LocateMode, MarkerTracker, TrackingStats};
 use super::types::{SkipPolicy, TypeEntry, TypeFilter, TypeReading, TypeTable};
 use super::{pilot_levels, COUNTER_CYCLE, NOMINAL_STATES_PER_S};
+use crate::chrono::Chrono;
 use crate::front::{
     demodulate_binary_with, observation_offsets, read_band_bits, read_header_bits, read_rulers,
     resolve_row, FrameGeometry, FrameInput, FrontOptions, Locator, ObsMeta, OffsetField,
@@ -494,9 +495,9 @@ impl Ff1FramePlan {
         let layout = &d.geo.layout;
         let shared: Option<CellField> = match d.register {
             RegisterPlan::Reuse(a) => {
-                let t = Instant::now();
+                let t = Chrono::start();
                 let f = d.registry.wait(a);
-                out.times.register_ms += t.elapsed().as_secs_f64() * 1e3;
+                out.times.register_ms += t.elapsed_ms();
                 if f.is_some() {
                     out.offsets_from = Some(a);
                 }
@@ -524,7 +525,7 @@ impl Ff1FramePlan {
             if let Some(k) = publish_k {
                 let o = &d.obs[k];
                 let grid = o.geo.grid;
-                let t = Instant::now();
+                let t = Chrono::start();
                 let f = observation_offsets(
                     &sensor,
                     &d.fg,
@@ -534,7 +535,7 @@ impl Ff1FramePlan {
                     &pilot_levels(&d.tag, o.pos as u32, grid.pilot_count()),
                     &o.row_clean,
                 );
-                out.times.register_ms += t.elapsed().as_secs_f64() * 1e3;
+                out.times.register_ms += t.elapsed_ms();
                 let f = Arc::new(f);
                 publish(Some((o.geo.format.cell_px, Arc::clone(&f))));
                 early = Some(f);
@@ -881,21 +882,33 @@ pub fn bootstrap(
     best: &[Option<MarkerDetection>; 4],
     codes: Ff1CodeSet,
 ) -> Result<(Ff1Header, BootstrapInfo), u32> {
-    let t0 = Instant::now();
+    let t0 = Chrono::start();
     let Some(est) = estimate_ratios(best) else {
         return Err(0);
     };
-    bootstrap_from(sensor, best, est, t0, codes)
+    bootstrap_at(sensor, best, est, t0, codes)
 }
 
 /// Amorçage à partir d'une estimation `(A, B)` donnée (celle de [`estimate_ratios`] en
 /// fonctionnement normal ; une estimation biaisée exerce le balayage de secours, voir
-/// `tests/ff1_bootstrap.rs`). La durée rapportée part de `t0`.
+/// `tests/ff1_bootstrap.rs`). La durée rapportée part de `t0` (nulle sans la feature `timing` ;
+/// la fonction ne lit jamais l'horloge elle-même hors de cette feature).
 pub fn bootstrap_from(
     sensor: &Sensor<'_>,
     best: &[Option<MarkerDetection>; 4],
-    (a, b): (f64, f64),
+    est: (f64, f64),
     t0: Instant,
+    codes: Ff1CodeSet,
+) -> Result<(Ff1Header, BootstrapInfo), u32> {
+    bootstrap_at(sensor, best, est, Chrono::at(t0), codes)
+}
+
+/// Corps de [`bootstrap`] et de [`bootstrap_from`] ; la durée rapportée part de `t0`.
+fn bootstrap_at(
+    sensor: &Sensor<'_>,
+    best: &[Option<MarkerDetection>; 4],
+    (a, b): (f64, f64),
+    t0: Chrono,
     codes: Ff1CodeSet,
 ) -> Result<(Ff1Header, BootstrapInfo), u32> {
     if present(best) < 3 || !(a.is_finite() && b.is_finite() && a > 0.0 && b > 0.0) {
@@ -918,7 +931,7 @@ pub fn bootstrap_from(
             BootstrapInfo {
                 method,
                 ratio_estimate: (a, b),
-                ms: t0.elapsed().as_secs_f64() * 1e3,
+                ms: t0.elapsed_ms(),
             },
         ))
     };
@@ -1287,7 +1300,7 @@ impl Ff1Front {
             out.invalid_image = true;
             return self.analysis(out, None);
         };
-        let t = Instant::now();
+        let t = Chrono::start();
         let (best, mode) = self.tracker.locate(&mut self.locator, &sensor);
         out.locate_mode = mode;
         out.markers = best
@@ -1296,7 +1309,7 @@ impl Ff1Front {
             .filter(|(_, m)| m.is_some())
             .fold(0u8, |a, (i, _)| a | (1 << i));
         if present(&best) < 3 {
-            out.times.locate_ms = t.elapsed().as_secs_f64() * 1e3;
+            out.times.locate_ms = t.elapsed_ms();
             return self.analysis(out, None);
         }
         let prior = self.session;
@@ -1320,7 +1333,7 @@ impl Ff1Front {
                 Err(rej) => out.rejected_geometry += rej,
             }
         }
-        out.times.locate_ms = t.elapsed().as_secs_f64() * 1e3;
+        out.times.locate_ms = t.elapsed_ms();
         // Deux lectures au plus : une nouvelle session vue dans cette image est adoptée, puis
         // l'image est relue avec sa géométrie (sans nouveau changement : au plus un par image,
         // l'autre moitié d'une image à cheval sur un redémarrage montre l'ancienne session).
@@ -1378,7 +1391,7 @@ impl Ff1Front {
         out.scale = fg.scale;
         out.headers = [None, None];
         out.banner_errors = [None, None];
-        let t = Instant::now();
+        let t = Chrono::start();
         let mut hdr: [Option<Ff1Header>; 2] = [None, None];
         for (band, h) in hdr.iter_mut().enumerate() {
             match read_header_bits(sensor, &fg, layout, band)
@@ -1401,7 +1414,7 @@ impl Ff1Front {
             let ok = estimate_ratios(best).is_some_and(|r| ratios_agree(&h.format, r));
             if ok && self.adopt(*h) {
                 out.session_change = Some(*h);
-                out.times.header_ms += t.elapsed().as_secs_f64() * 1e3;
+                out.times.header_ms += t.elapsed_ms();
                 return Banners::Switched;
             }
             out.rejected_geometry += 1;
@@ -1414,7 +1427,7 @@ impl Ff1Front {
                 self.rate.observe(input.ts, h.counter);
             }
         }
-        out.times.header_ms += t.elapsed().as_secs_f64() * 1e3;
+        out.times.header_ms += t.elapsed_ms();
         Banners::Locked(Box::new(Locked {
             geo,
             session,
@@ -1438,7 +1451,7 @@ impl Ff1Front {
         let session = l.session;
         let hdr = l.hdr;
         let hpos = l.hpos;
-        let t = Instant::now();
+        let t = Chrono::start();
         let total = COUNTER_CYCLE;
         let mid_y = f64::from(layout.height) / 2.0;
         let sps = self.rate.states_per_s();
@@ -1522,7 +1535,7 @@ impl Ff1Front {
                 *counts.entry(*p).or_insert(0) += 1;
             }
         }
-        out.times.ruler_ms += t.elapsed().as_secs_f64() * 1e3;
+        out.times.ruler_ms += t.elapsed_ms();
         let y0 = ys.first().copied().unwrap_or(0.0);
         let lookup = |y: f64| -> Option<(u64, bool, f32)> {
             if row_state.is_empty() {

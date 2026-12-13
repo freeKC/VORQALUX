@@ -32,8 +32,9 @@
 // et plus sûr à relire que des chaînes d'itérateurs zippés.
 #![allow(clippy::needless_range_loop)]
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+#[cfg(feature = "rayon")]
 use rayon::prelude::*;
 use vq_wire::PacketV1;
 
@@ -41,6 +42,7 @@ use crate::calib::{
     fit_pilots, read_etalons, LaneModel, LutSource, NormalAccumulator, ResponseModel, NEIGHBORS,
     REGRESSORS,
 };
+use crate::chrono::Chrono;
 use crate::detect::{Detector, DetectorConfig, MarkerDetection, Region};
 use crate::frame::FrameMeta;
 use crate::homography::{Homography, HomographyFit, RingCorrection, TileWarp};
@@ -91,7 +93,8 @@ pub struct DemodConfig {
     /// Pas de sous-échantillonnage des positions dans la régression complète (1 = toutes) :
     /// 25 paramètres par sortie restent bien déterminés avec une position sur deux.
     pub regression_stride: usize,
-    /// Traitement des tuiles en parallèle (rayon).
+    /// Traitement des tuiles en parallèle (rayon). Sans la feature `rayon` : sans effet, tuiles
+    /// traitées sur le fil appelant (mêmes résultats).
     pub parallel: bool,
     /// Repli de la voie B quand son décodage échoue : seuil et gain locaux par bandes de
     /// lignes du capteur, ancrés sur l'anneau en damier et les pilotes (gradation PWM ou
@@ -482,7 +485,7 @@ impl Demodulator {
         meta: &FrameMeta,
         report: &mut CaptureReport,
     ) {
-        let t_start = Instant::now();
+        let t_start = Chrono::start();
         report.reset(meta.seq);
         if let Some(e) = &self.profile_error {
             report.status = CaptureStatus::InvalidInput(format!("configuration : {e}"));
@@ -520,13 +523,13 @@ impl Demodulator {
         origin: (u32, u32),
         report: &mut CaptureReport,
     ) {
-        let t0 = Instant::now();
+        let t0 = Chrono::start();
         // --- Marqueurs ---
         let found = self.find_markers(view, meta.mirror);
         report.markers.extend(found.iter().flatten().copied());
         let n_found = found.iter().flatten().count();
         report.timings.detect = t0.elapsed();
-        let t1 = Instant::now();
+        let t1 = Chrono::start();
         // --- Géométrie ---
         let tracked = self.track.h.is_some();
         let Some((mut fit, mask)) = self.fit_markers(&found, meta.mirror) else {
@@ -576,7 +579,7 @@ impl Demodulator {
         report.timings.geometry = t1.elapsed();
 
         // --- Tuiles, phase 1 : anneau, échantillonnage, pilotes ---
-        let t2 = Instant::now();
+        let t2 = Chrono::start();
         let reuse =
             tracked && !self.track.force_full && self.track.corrections.len() == self.tiles.len();
         let prev_corr = std::mem::take(&mut self.track.corrections);
@@ -592,43 +595,24 @@ impl Demodulator {
             },
             pilot_x: &self.pilot_x,
         };
-        if self.cfg.parallel {
-            self.tiles
-                .par_iter_mut()
-                .enumerate()
-                .for_each(|(i, t)| tile_phase1(t, i, &shared));
-        } else {
-            for (i, t) in self.tiles.iter_mut().enumerate() {
-                tile_phase1(t, i, &shared);
-            }
-        }
+        for_each_tile(&mut self.tiles, self.cfg.parallel, |i, t| {
+            tile_phase1(t, i, &shared)
+        });
         let pooled = pool_pilots(&self.tiles);
         report.timings.tiles_sample = t2.elapsed();
 
         // --- Tuiles, phase 2 : modèle, décisions, RS + CRC ---
-        let t3 = Instant::now();
+        let t3 = Chrono::start();
         let cfg = &self.cfg;
         let pilot_x = &self.pilot_x;
-        if cfg.parallel {
-            self.tiles
-                .par_iter_mut()
-                .for_each(|t| tile_phase2(t, cfg, pilot_x, &pooled));
-        } else {
-            for t in self.tiles.iter_mut() {
-                tile_phase2(t, cfg, pilot_x, &pooled);
-            }
-        }
+        for_each_tile(&mut self.tiles, cfg.parallel, |_, t| {
+            tile_phase2(t, cfg, pilot_x, &pooled)
+        });
         // --- Tuiles, phase 3 : repli de la voie B par bandes de lignes (tuiles en échec) ---
         if cfg.b_row_adaptive {
-            if cfg.parallel {
-                self.tiles
-                    .par_iter_mut()
-                    .for_each(|t| tile_phase3_b(t, &shared));
-            } else {
-                for t in self.tiles.iter_mut() {
-                    tile_phase3_b(t, &shared);
-                }
-            }
+            for_each_tile(&mut self.tiles, cfg.parallel, |_, t| {
+                tile_phase3_b(t, &shared)
+            });
         }
         report.timings.tiles_decode = t3.elapsed();
 
@@ -1002,6 +986,25 @@ fn to_display(p: (f64, f64), w: f64, h: f64, rotation_deg: u16, mirror: bool) ->
         (dw - r.0, r.1)
     } else {
         r
+    }
+}
+
+/// `f(rang, tuile)` sur chaque tuile : en parallèle (`rayon`) si `parallel`, sinon dans l'ordre
+/// sur le fil appelant. Chaque tuile est traitée indépendamment : mêmes résultats dans les deux
+/// modes. Sans la feature `rayon` (MIG-9d), toujours sur le fil appelant.
+fn for_each_tile<F>(tiles: &mut [TileWork], parallel: bool, f: F)
+where
+    F: Fn(usize, &mut TileWork) + Sync + Send,
+{
+    #[cfg(feature = "rayon")]
+    if parallel {
+        tiles.par_iter_mut().enumerate().for_each(|(i, t)| f(i, t));
+        return;
+    }
+    #[cfg(not(feature = "rayon"))]
+    let _ = parallel;
+    for (i, t) in tiles.iter_mut().enumerate() {
+        f(i, t);
     }
 }
 
@@ -1689,4 +1692,93 @@ mod tests {
         let r = d.decode_capture(&noise, &meta);
         assert!(r.lock.is_none() && r.observations.is_empty());
     }
+
+    /// Empreinte FNV-1a 64 bits (contrôle d'égalité, sans dépendance).
+    fn fnv(h: &mut u64, bytes: &[u8]) {
+        for &b in bytes {
+            *h ^= u64::from(b);
+            *h = h.wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+
+    /// Trois captures d'un état P0 porteur de vrais paquets V1 (graines fixes) par le canal
+    /// « téléphone typique » de `vq-sim` ; rend l'empreinte des rapports hors durées.
+    fn channel_reports_digest(parallel: bool) -> u64 {
+        use crate::modulator::{FrameState, Modulator};
+        use crate::profile::{Lane, TILE_COUNT};
+        use vq_sim::{Channel, ChannelParams, LinearImage, StaticScreen};
+        use vq_wire::PacketV1;
+
+        let mut s = 0x9D9D_0001u64;
+        let mut next = || {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            s
+        };
+        let mut state = FrameState::default();
+        let tag = next().to_le_bytes();
+        for tile in 0..TILE_COUNT {
+            for lane in Lane::ALL {
+                let mut payload = [0u8; 32];
+                for b in payload.iter_mut() {
+                    *b = next() as u8;
+                }
+                let (block, esi) = ((next() % 1000) as u32, (next() % 0xff_ffff) as u32);
+                let p = PacketV1::data(tag, block, esi, (next() % 8) as u8, payload)
+                    .expect("paquet valide");
+                state.set(tile, lane, Some(p.to_wire()));
+            }
+        }
+        let (w, h) = (1280u32, 720u32);
+        let canvas = Modulator::new().render(&state).clone();
+        let layout = Modulator::layout(w, h).expect("écran assez grand");
+        let (sc, ox, oy) = (layout.scale, layout.offset_x, layout.offset_y);
+        let screen = LinearImage::from_fn(w, h, |x, y| {
+            if x < ox || y < oy {
+                return 0.5;
+            }
+            canvas.get((x - ox) / sc, (y - oy) / sc).unwrap_or(0.5)
+        })
+        .expect("dimensions valides");
+        let mut d = Demodulator::new(DemodConfig {
+            parallel,
+            ..DemodConfig::default()
+        });
+        let mut digest = 0xcbf2_9ce4_8422_2325u64;
+        let mut packets = 0usize;
+        for i in 0..3u64 {
+            let mut params = ChannelParams::typical_phone();
+            params.seed = 90 + i;
+            let ch = Channel::new(params, w, h).expect("canal valide");
+            let f = ch
+                .capture_once(&StaticScreen(screen.clone()), 0.25, i)
+                .expect("capture");
+            let mut meta = FrameMeta::packed8(f.seq, f.width, f.height, SourceKind::Synthetic);
+            meta.row_stride = f.stride;
+            let mut r = d.decode_capture(&f.data, &meta);
+            #[cfg(not(feature = "timing"))]
+            assert_eq!(r.timings, StageTimings::default());
+            r.timings = StageTimings::default();
+            packets += r.observations.len();
+            fnv(&mut digest, format!("{r:?}").as_bytes());
+        }
+        assert!(packets >= 3 * 60, "{packets} paquets");
+        digest
+    }
+
+    /// MIG-9d : les features `rayon` et `timing` ne changent aucun rapport du démodulateur
+    /// (paquets, métriques, marqueurs, suivi), hors durées. L'empreinte est comparée à une valeur
+    /// fixe : le même test lancé avec et sans chaque feature (`cargo test -p vq-phy --lib`,
+    /// `--no-default-features`, `--features …`) démontre l'égalité entre constructions ; le mode
+    /// parallèle (`DemodConfig::parallel`) rend la même empreinte que le mode séquentiel.
+    #[test]
+    fn features_do_not_change_reports() {
+        let d = channel_reports_digest(false);
+        assert_eq!(channel_reports_digest(true), d);
+        assert_eq!(d, CHANNEL_REPORTS_DIGEST, "empreinte {d:#018x}");
+    }
+
+    /// Empreinte de [`channel_reports_digest`] (relevée avec les features par défaut).
+    const CHANNEL_REPORTS_DIGEST: u64 = 0x0628_e755_1309_5998;
 }
