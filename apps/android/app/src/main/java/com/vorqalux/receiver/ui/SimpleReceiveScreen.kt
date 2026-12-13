@@ -1,0 +1,516 @@
+package com.vorqalux.receiver.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vorqalux.receiver.camera.FastCameraPhase
+import com.vorqalux.receiver.core.FastDisplay
+import com.vorqalux.receiver.core.FastManifest
+import com.vorqalux.receiver.core.FastSnapshot
+import com.vorqalux.receiver.core.Format
+import com.vorqalux.receiver.start.PlainText
+import com.vorqalux.receiver.start.VqBrand
+import kotlinx.coroutines.delay
+
+/**
+ * Parcours simple « Recevoir » : la caméra s'ouvre tout de suite (permission demandée la première
+ * fois), aucun réglage visible (réglages par défaut de la réception rapide), fichier annoncé
+ * accepté sans question sauf fichier de plus de 100 Mio ou place insuffisante ([AutoAccept]),
+ * état en trois temps (recherche, réception avec pourcentage des octets vérifiés, fichier reçu),
+ * puis « Enregistrer » et « Terminer ». Le détail technique reste derrière « Détails ».
+ *
+ * [onExit] : quitter l'écran (appelé une fois la session fermée, tout étant durable).
+ */
+@Composable
+fun SimpleReceiveScreen(
+    fvm: FastViewModel,
+    cameraId: String?,
+    camerasKnown: Boolean,
+    requestCameraPermission: () -> Unit,
+    openAppSettings: () -> Unit,
+    onExit: () -> Unit,
+) {
+    val ui by fvm.ui.collectAsStateWithLifecycle()
+    val snap by fvm.snapshot.collectAsStateWithLifecycle()
+    val cam by fvm.cameraStatus.collectAsStateWithLifecycle()
+    // Sortie demandée : gardée à travers une recréation (sinon la session se rouvrirait).
+    var exiting by rememberSaveable { mutableStateOf(false) }
+    // Ouverture voulue : PAS gardée à travers une recréation ; après la mort du processus, le
+    // modèle est neuf (aucune session) et l'écran doit rouvrir de lui-même.
+    var wantStart by remember { mutableStateOf(true) }
+    var askedOnce by remember { mutableStateOf(false) }
+
+    // Ouverture automatique : permission demandée une fois, puis session et caméra ; sortie une
+    // fois la session fermée.
+    LaunchedEffect(ui.phase, ui.busy, ui.permissionGranted, ui.permissionDenied, cameraId, exiting, wantStart) {
+        if (ui.phase != FastPhase.SETUP || ui.busy != null) return@LaunchedEffect
+        if (exiting) {
+            onExit()
+            return@LaunchedEffect
+        }
+        if (!wantStart) return@LaunchedEffect
+        if (!ui.permissionGranted) {
+            if (!askedOnce && !ui.permissionDenied) {
+                askedOnce = true
+                requestCameraPermission()
+            }
+            return@LaunchedEffect
+        }
+        if (cameraId == null) return@LaunchedEffect
+        wantStart = false
+        fvm.start(cameraId, simple = true)
+    }
+    DisposableEffect(Unit) { onDispose { fvm.setPreviewTexture(null) } }
+
+    val leave = {
+        exiting = true
+        if (ui.phase != FastPhase.SETUP) fvm.leave()
+    }
+    BackHandler(enabled = true) { leave() }
+
+    val s = snap
+    val announcedManifest = s?.manifest ?: s?.pendingManifest
+    val manualQuestion = !ui.simple && ui.phase == FastPhase.CAPTURE && s?.state == "AWAIT_CONFIRMATION" &&
+        s.pendingManifest != null && s.finalFile == null
+    val stage = SimpleReceive.stage(
+        phase = ui.phase,
+        permissionGranted = ui.permissionGranted,
+        permissionDenied = ui.permissionDenied,
+        hasCamera = cameraId != null,
+        camerasKnown = camerasKnown,
+        busy = ui.busy != null,
+        startError = ui.error != null && !wantStart,
+        nativeState = s?.state,
+        announced = announcedManifest != null,
+        question = ui.question != null || manualQuestion,
+        cameraError = cam.phase == FastCameraPhase.ERROR,
+        passed = ui.final?.passed,
+        acceptFailed = ui.acceptError != null,
+    )
+    val retry = {
+        fvm.clearMessages()
+        if (ui.phase == FastPhase.SETUP) {
+            wantStart = true
+        } else if (stage == SimpleRxStage.CAMERA_ERROR) {
+            fvm.restartCamera()
+        } else {
+            // Session à refaire : fermeture (tout est durable), puis nouvelle ouverture ; le même
+            // fichier revu reprend où il en était.
+            wantStart = true
+            fvm.leave()
+        }
+    }
+
+    when (stage) {
+        SimpleRxStage.CAMERA_NEEDED, SimpleRxStage.CAMERA_REFUSED, SimpleRxStage.NO_CAMERA ->
+            MessagePage {
+                Text(
+                    when (stage) {
+                        SimpleRxStage.CAMERA_NEEDED -> PlainText.RX_CAMERA_NEEDED
+                        SimpleRxStage.CAMERA_REFUSED -> PlainText.RX_CAMERA_REFUSED
+                        else -> PlainText.RX_NO_CAMERA
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+                if (stage != SimpleRxStage.NO_CAMERA) {
+                    Button(onClick = { requestCameraPermission() }, modifier = WideButton) { Text(PlainText.RX_ALLOW_CAMERA) }
+                }
+                if (stage == SimpleRxStage.CAMERA_REFUSED) {
+                    OutlinedButton(onClick = openAppSettings, modifier = WideButton) { Text(PlainText.RX_OPEN_SETTINGS) }
+                }
+                OutlinedButton(onClick = { leave() }, modifier = WideButton) { Text(PlainText.CANCEL) }
+            }
+        SimpleRxStage.RECEIVED, SimpleRxStage.NOT_VERIFIED -> DonePage(fvm, ui, s, stage, retry, leave)
+        SimpleRxStage.FAILED -> if (ui.phase == FastPhase.SETUP) {
+            MessagePage {
+                Text(PlainText.RX_FAILED, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                Button(onClick = { retry() }, modifier = WideButton) { Text(PlainText.RETRY) }
+                OutlinedButton(onClick = { leave() }, modifier = WideButton) { Text(PlainText.CANCEL) }
+                DetailsBlock(fvm, ui, s)
+            }
+        } else {
+            CameraLayout(fvm, ui, s, stage, exiting, retry, leave)
+        }
+        else -> CameraLayout(fvm, ui, s, stage, exiting, retry, leave)
+    }
+
+    // Question en langage courant (fichier volumineux, place insuffisante ; session de l'écran
+    // technique ouverte avant d'arriver ici : accord manuel).
+    val q = ui.question
+    if (q != null && ui.phase == FastPhase.CAPTURE) {
+        if (q.decision == AutoAccept.Decision.ASK_SPACE) {
+            // Place insuffisante : « Réessayer » rouvre la session (nouveau budget disque) une fois
+            // la place libérée ; le même fichier revu reprend la question si la place manque encore.
+            QuestionDialog(q.manifest, q.decision, q.freeBytes, {
+                wantStart = true
+                fvm.answerQuestion(false)
+            }, {
+                exiting = true
+                fvm.answerQuestion(false)
+            })
+        } else {
+            QuestionDialog(q.manifest, q.decision, q.freeBytes, { fvm.answerQuestion(true) }, {
+                exiting = true
+                fvm.answerQuestion(false)
+            })
+        }
+    } else if (manualQuestion) {
+        val m = s.pendingManifest
+        QuestionDialog(m, null, -1, { fvm.confirm(m.manifestId) }, { leave() })
+    }
+}
+
+private val WideButton = Modifier.widthIn(max = 420.dp).fillMaxWidth()
+
+@Composable
+private fun MessagePage(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    ) {
+        Spacer(Modifier.height(24.dp))
+        Text(PlainText.RECEIVE, style = MaterialTheme.typography.headlineSmall, color = VqBrand.PhotonBlue)
+        content()
+    }
+}
+
+/** Aperçu de la caméra avec cadre de visée, et panneau d'état. */
+@Composable
+private fun CameraLayout(
+    fvm: FastViewModel,
+    ui: FastUiState,
+    snap: FastSnapshot?,
+    stage: SimpleRxStage,
+    exiting: Boolean,
+    retry: () -> Unit,
+    leave: () -> Unit,
+) {
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        if (maxWidth > maxHeight) {
+            Row(Modifier.fillMaxSize()) {
+                Viewfinder(fvm, ui, stage, Modifier.weight(1f).fillMaxHeight())
+                StatusPanel(fvm, ui, snap, stage, exiting, retry, leave, Modifier.width(340.dp).fillMaxHeight())
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                Viewfinder(fvm, ui, stage, Modifier.fillMaxWidth().weight(0.55f))
+                StatusPanel(fvm, ui, snap, stage, exiting, retry, leave, Modifier.fillMaxWidth().weight(0.45f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Viewfinder(fvm: FastViewModel, ui: FastUiState, stage: SimpleRxStage, modifier: Modifier) {
+    Box(modifier.clipToBounds().background(Color.Black)) {
+        if (ui.phase == FastPhase.CAPTURE && !ui.userPaused) {
+            FastCameraView(fvm, Modifier.fillMaxSize())
+            // Cadre de visée : simple repère, l'écran émetteur n'a pas à le remplir exactement.
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(28.dp)
+                    .border(2.dp, VqBrand.PhotonBlue.copy(alpha = 0.8f), RoundedCornerShape(12.dp)),
+            )
+        } else {
+            CircularProgressIndicator(Modifier.align(Alignment.Center), color = VqBrand.PhotonBlue)
+        }
+        if (stage == SimpleRxStage.SEARCHING || stage == SimpleRxStage.RECEIVING || stage == SimpleRxStage.OPENING) {
+            Text(
+                PlainText.AIM,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(12.dp)
+                    .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatusPanel(
+    fvm: FastViewModel,
+    ui: FastUiState,
+    snap: FastSnapshot?,
+    stage: SimpleRxStage,
+    exiting: Boolean,
+    retry: () -> Unit,
+    leave: () -> Unit,
+    modifier: Modifier,
+) {
+    // Horloge à 1 Hz pour les conseils (aucune mesure : seulement des délais d'affichage).
+    val now by produceState(System.currentTimeMillis()) {
+        while (true) {
+            delay(1_000)
+            value = System.currentTimeMillis()
+        }
+    }
+    var stageSince by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(stage) { stageSince = System.currentTimeMillis() }
+    // Progression en temps réel (symboles collectés), rythme et signal : ReceiveMeter.
+    val meter by fvm.meterView.collectAsStateWithLifecycle()
+
+    Column(
+        modifier
+            .background(VqBrand.DeepSpace)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        val title = when {
+            exiting || ui.busy?.startsWith("Fermeture") == true -> PlainText.RX_CLOSING
+            else -> when (stage) {
+                SimpleRxStage.OPENING -> PlainText.RX_OPENING
+                SimpleRxStage.SEARCHING -> PlainText.SEARCHING
+                SimpleRxStage.RECEIVING, SimpleRxStage.QUESTION -> PlainText.RECEIVING
+                SimpleRxStage.VERIFYING -> PlainText.RX_VERIFYING
+                else -> PlainText.RECEIVING
+            }
+        }
+        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = VqBrand.LightSurface)
+        val m = snap?.manifest ?: snap?.pendingManifest
+        if (snap != null && m != null && (stage == SimpleRxStage.RECEIVING || stage == SimpleRxStage.VERIFYING || stage == SimpleRxStage.QUESTION ||
+                stage == SimpleRxStage.CAMERA_ERROR || stage == SimpleRxStage.STORAGE_LOW)
+        ) {
+            Text(
+                PlainText.rxFile(m.safeName, Format.bytes(m.fileSize)),
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            // Jamais 100 % avant « Fichier reçu » ; jamais de recul (ReceiveMeter).
+            val pct = if (stage == SimpleRxStage.VERIFYING) 99 else meter?.percent ?: 0
+            LinearProgressIndicator(
+                progress = { pct / 100f },
+                modifier = Modifier.fillMaxWidth().height(10.dp),
+                color = VqBrand.Verified,
+            )
+            Text(PlainText.percent(pct), style = MaterialTheme.typography.titleLarge, color = VqBrand.VerifiedText)
+            if (stage == SimpleRxStage.RECEIVING) {
+                meter?.remainingS?.let { Text(PlainText.remaining(it), style = MaterialTheme.typography.bodyLarge, color = VqBrand.MutedDark) }
+            }
+            val resumed = (snap.throughput.resumedVerifiedBytes ?: 0L) > 0L || snap.manifest?.resumable == true
+            if (resumed) Text(PlainText.RX_RESUMED, style = MaterialTheme.typography.bodyMedium, color = VqBrand.VerifiedText)
+        }
+        when (stage) {
+            SimpleRxStage.SEARCHING -> if (now - stageSince > SimpleReceive.SEARCH_HINT_MS) {
+                Text(PlainText.RX_SEARCH_HINT, style = MaterialTheme.typography.bodyMedium, color = VqBrand.Warning)
+            }
+            SimpleRxStage.RECEIVING -> when (meter?.signal) {
+                RxSignal.LOST -> Text(PlainText.RX_SIGNAL_LOST, style = MaterialTheme.typography.titleMedium, color = VqBrand.Warning)
+                RxSignal.FAR -> Text(PlainText.RX_GET_CLOSER, style = MaterialTheme.typography.titleMedium, color = VqBrand.Warning)
+                else -> Unit
+            }
+            SimpleRxStage.CAMERA_ERROR -> {
+                Text(PlainText.RX_CAMERA_BUSY, style = MaterialTheme.typography.bodyMedium, color = VqBrand.Error)
+                Button(onClick = { retry() }, modifier = Modifier.fillMaxWidth()) { Text(PlainText.RETRY) }
+            }
+            SimpleRxStage.STORAGE_LOW -> {
+                Text(PlainText.RX_STORAGE_LOW, style = MaterialTheme.typography.bodyMedium, color = VqBrand.Error)
+                Button(onClick = { retry() }, modifier = Modifier.fillMaxWidth()) { Text(PlainText.RETRY) }
+            }
+            SimpleRxStage.FAILED -> {
+                Text(PlainText.RX_FAILED, style = MaterialTheme.typography.bodyMedium, color = VqBrand.Error)
+                Button(onClick = { retry() }, modifier = Modifier.fillMaxWidth()) { Text(PlainText.RETRY) }
+            }
+            else -> Unit
+        }
+        // « Annuler » toujours visible (la partie déjà reçue est gardée pour une reprise).
+        OutlinedButton(
+            onClick = { leave() },
+            enabled = !exiting,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(PlainText.CANCEL) }
+        DetailsBlock(fvm, ui, snap)
+    }
+}
+
+@Composable
+private fun DonePage(
+    fvm: FastViewModel,
+    ui: FastUiState,
+    snap: FastSnapshot?,
+    stage: SimpleRxStage,
+    retry: () -> Unit,
+    leave: () -> Unit,
+) {
+    val ff = ui.final?.finalFile ?: snap?.finalFile
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        if (uri != null) fvm.exportTo(uri)
+    }
+    MessagePage {
+        if (stage == SimpleRxStage.RECEIVED && ff != null) {
+            Text(PlainText.RECEIVED, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = VqBrand.VerifiedText)
+            Text(PlainText.rxFile(ff.safeName, Format.bytes(ff.size)), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Text(PlainText.RX_RECEIVED_LINE, style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark, textAlign = TextAlign.Center)
+            Button(
+                onClick = { launcher.launch(ff.safeName) },
+                enabled = ui.export !is ExportState.Running,
+                modifier = WideButton.height(56.dp),
+            ) { Text(PlainText.SAVE, style = MaterialTheme.typography.titleMedium) }
+            when (val e = ui.export) {
+                is ExportState.Idle -> Unit
+                is ExportState.Running -> {
+                    val pct = SimpleReceive.percent(e.done, e.total) ?: 0
+                    Text("${PlainText.RX_SAVING} ${PlainText.percent(pct)}", color = VqBrand.MutedDark)
+                }
+                is ExportState.Failed -> Text(PlainText.RX_SAVE_FAILED, color = VqBrand.Error, textAlign = TextAlign.Center)
+                is ExportState.Finished -> Text(
+                    if (e.result.verified) PlainText.RX_SAVED else PlainText.RX_SAVED_BAD,
+                    color = if (e.result.verified) VqBrand.VerifiedText else VqBrand.Error,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            OutlinedButton(onClick = { leave() }, modifier = WideButton) { Text(PlainText.FINISH) }
+        } else {
+            Text(PlainText.RX_NOT_VERIFIED, style = MaterialTheme.typography.titleMedium, color = VqBrand.Error, textAlign = TextAlign.Center)
+            Button(onClick = { retry() }, modifier = WideButton) { Text(PlainText.RETRY) }
+            OutlinedButton(onClick = { leave() }, modifier = WideButton) { Text(PlainText.FINISH) }
+        }
+        DetailsBlock(fvm, ui, snap)
+    }
+}
+
+@Composable
+private fun QuestionDialog(m: FastManifest, decision: AutoAccept.Decision?, freeBytes: Long, accept: () -> Unit, refuse: () -> Unit) {
+    val size = Format.bytes(m.fileSize)
+    AlertDialog(
+        onDismissRequest = {},
+        title = {
+            Text(
+                when (decision) {
+                    AutoAccept.Decision.ASK_SPACE -> PlainText.RX_ASK_SPACE_TITLE
+                    AutoAccept.Decision.ASK_LARGE -> PlainText.RX_ASK_LARGE_TITLE
+                    else -> PlainText.RX_ASK_OTHER_TITLE
+                },
+            )
+        },
+        text = {
+            Text(
+                when (decision) {
+                    AutoAccept.Decision.ASK_SPACE ->
+                        PlainText.rxAskSpace(m.safeName, size, Format.bytes(AutoAccept.neededBytes(m.fileSize)), Format.bytes(freeBytes))
+                    AutoAccept.Decision.ASK_LARGE -> PlainText.rxAskLarge(m.safeName, size)
+                    else -> PlainText.rxAskOther(m.safeName, size)
+                },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = accept) {
+                Text(if (decision == AutoAccept.Decision.ASK_SPACE) PlainText.RETRY else PlainText.RECEIVE)
+            }
+        },
+        dismissButton = { TextButton(onClick = refuse) { Text(PlainText.CANCEL) } },
+    )
+}
+
+/** « Détails » : le détail technique (non traduit en langage courant), replié par défaut. */
+@Composable
+private fun DetailsBlock(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot?) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val cam by fvm.cameraStatus.collectAsStateWithLifecycle()
+    TextButton(onClick = { open = !open }) { Text(PlainText.DETAILS, color = VqBrand.MutedDark) }
+    if (!open) return
+    val lines = buildList {
+        ui.active?.let { add("Réglages de la session : pose ${Format.exposure(it.exposureNs)}, ISO ${it.iso}, fils ${it.frontThreads}, trace native ${if (it.nativeTrace) "oui" else "non"}") }
+        add("Parcours simple : ${if (ui.simple) "oui (acceptation automatique jusqu'à ${Format.bytes(AutoAccept.LARGE_BYTES)})" else "non"}")
+        add("Phase : ${ui.phase}")
+        ui.busy?.let { add("En cours : $it") }
+        ui.error?.let { add("Erreur : $it") }
+        ui.acceptError?.let { add("Acceptation automatique refusée : $it") }
+        add("Caméra : ${cam.phase.label}${cam.error?.let { e -> " ($e)" } ?: ""}")
+        cam.lockNote?.let { add("Caméra : $it") }
+        snap?.let { s ->
+            add("État natif : ${s.state}")
+            s.error?.let { add("Erreur native : $it") }
+            s.backgroundError?.let { add("Échec en arrière-plan : $it") }
+            s.lastRejection?.let { add("Manifeste refusé : $it") }
+            s.refusal?.let { add("Refus : $it") }
+            (s.manifest ?: s.pendingManifest)?.let { m ->
+                add("Manifeste : ${m.safeName}, ${Format.exactBytes(m.fileSize)}, ${m.chunkCount} chunks")
+                add("SHA-256 annoncé : ${Format.groupedHex(m.fileSha256)}")
+            }
+            s.progress?.let { p -> add("Vérifié (Merkle) : ${Format.exactBytes(p.verifiedBytes)} ; chunks ${p.verified} / ${p.chunkCount}") }
+            add("Débit utile moyen : ${Format.rate(s.throughput.verifiedBytesPerSAvg)} ; temps actif ${Format.duration(s.time.activeMs)}")
+            add("États perdus : ${FastDisplay.lostStates(s.pipeline.counters)}")
+        }
+        ui.final?.let { f ->
+            add("Bilan : ${f.status} (${f.reason})")
+            f.finalFile?.sha256Reread?.let { add("SHA-256 relu sur disque : ${Format.groupedHex(it)}") }
+        }
+        (ui.export as? ExportState.Finished)?.let { e ->
+            add("Copie : ${Format.exactBytes(e.result.bytesWritten)}, relue ${e.result.readBackSha256 ?: "-"}${e.result.readBackError?.let { r -> " ($r)" } ?: ""}")
+        }
+        (ui.export as? ExportState.Failed)?.let { add("Échec de la copie : ${it.message}") }
+        ui.traceName?.let { add("Trace native : $it") }
+        ui.appTraceName?.let { add("Trace de mesure : $it") }
+    }
+    SelectionContainer {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            lines.forEach { Text(it, style = MaterialTheme.typography.labelSmall, fontFamily = VqBrand.Mono, color = VqBrand.MutedDark) }
+        }
+    }
+}

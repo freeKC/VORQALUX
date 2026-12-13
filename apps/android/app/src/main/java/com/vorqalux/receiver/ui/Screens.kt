@@ -53,6 +53,9 @@ fun AppRoot(
     requestCameraPermission: () -> Unit,
     requestCameraPermissionFast: () -> Unit,
     openAppSettings: () -> Unit,
+    // Entrée directe par l'écran rapide (« Recevoir » de l'accueil) : quitter cet écran hors session
+    // ferme le récepteur au lieu de montrer son accueil d'origine (Mode avancé).
+    leaveFastSetup: (() -> Unit)? = null,
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     // Surface : fixe la couleur de contenu (texte clair sur fond sombre) pour tous les écrans.
@@ -65,7 +68,7 @@ fun AppRoot(
             Screen.SETTINGS -> SettingsScreen(vm, ui)
             Screen.DIAGNOSTICS -> DiagnosticsScreen(vm, ui)
             Screen.FAST -> FastScreen(fvm, CameraInfo.defaultCamera(ui.cameras)?.takeIf { it.isBack }?.id, requestCameraPermissionFast, openAppSettings) {
-                vm.navigate(Screen.HOME)
+                leaveFastSetup?.invoke() ?: vm.navigate(Screen.HOME)
             }
         }
     }
@@ -74,7 +77,7 @@ fun AppRoot(
             Screen.CAPTURE, Screen.DONE -> vm.leaveCapture()
             Screen.FAST -> {
                 // Session rapide ouverte : on la ferme (tout est durable) avant de revenir.
-                if (fvm.ui.value.phase != FastPhase.SETUP) fvm.leave() else vm.navigate(Screen.HOME)
+                if (fvm.ui.value.phase != FastPhase.SETUP) fvm.leave() else (leaveFastSetup?.invoke() ?: vm.navigate(Screen.HOME))
             }
             else -> vm.navigate(Screen.HOME)
         }

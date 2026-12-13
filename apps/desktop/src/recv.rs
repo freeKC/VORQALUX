@@ -14,6 +14,12 @@
 //!   vérifiés, pour la reprise) et le bilan JSON sont dans un dossier de données local.
 //! * Aucun réseau. La réception n'influence jamais une émission : l'application n'en lance
 //!   aucune pendant une réception, et l'écran Envoyer n'affiche rien de la réception.
+//! * Parcours simple ([`RecvState::ui_simple`]) : c'est le clic sur « Recevoir » qui ouvre la
+//!   caméra ([`RecvState::arm_auto_start`]) ; la réception démarre dès que la première caméra
+//!   annoncée par le système est connue, au format et aux réglages par défaut, vers le dossier
+//!   par défaut, sans rien demander (une liste « Caméra » n'apparaît que s'il y en a plusieurs).
+//!   L'écran « Recevoir » des outils experts ([`RecvState::ui`]) garde le bouton « Démarrer la
+//!   réception » et tous les réglages.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -29,6 +35,8 @@ use vq_webcam_rx::source::SourceDesc;
 
 use crate::brand;
 use crate::cadence::{fr, human_duration, human_size};
+use crate::plain::{self, big_button, details};
+use crate::progress::{self, Reading, Signal};
 
 /// Réveil de la boucle d'événements (nouvelle image de l'interface).
 pub type Wake = Arc<dyn Fn() + Send + Sync>;
@@ -274,9 +282,29 @@ pub struct Live {
     pub desc: Option<SourceDesc>,
     pub config: String,
     pub sample: Option<ProgressSample>,
+    /// Derniers relevés (au plus [`HISTORY`]), du plus ancien au plus récent.
+    pub history: std::collections::VecDeque<ProgressSample>,
+    /// Progression du parcours simple (symboles collectés, temps restant, signal).
+    pub reading: Option<Reading>,
     /// Dernières lignes d'information de la réception (au plus 40).
     pub notes: Vec<String>,
     pub outcome: Option<Result<RunOutcome, String>>,
+}
+
+/// Relevés gardés pour la progression (un par seconde).
+pub const HISTORY: usize = 30;
+
+impl Live {
+    /// Nouveau relevé : historique borné et progression recalculée (la barre ne recule pas).
+    fn push_sample(&mut self, sample: &ProgressSample) {
+        if self.history.len() >= HISTORY {
+            self.history.pop_front();
+        }
+        self.history.push_back(sample.clone());
+        let shown = self.reading.as_ref().map_or(0.0, |r| r.fraction);
+        self.reading = progress::read(self.history.make_contiguous(), shown);
+        self.sample = Some(sample.clone());
+    }
 }
 
 impl Live {
@@ -286,6 +314,8 @@ impl Live {
             desc: None,
             config: String::new(),
             sample: None,
+            history: std::collections::VecDeque::new(),
+            reading: None,
             notes: Vec::new(),
             outcome: None,
         }
@@ -330,7 +360,7 @@ impl Report for ScreenReport {
         (self.wake)();
     }
     fn progress(&self, sample: &ProgressSample) {
-        lock(&self.live).sample = Some(sample.clone());
+        lock(&self.live).push_sample(sample);
         (self.wake)();
     }
 }
@@ -463,6 +493,12 @@ pub struct RecvState {
     /// Dernières lignes de la dernière réception (mode avancé).
     last_notes: Vec<String>,
     pub message: Option<String>,
+    /// Parcours simple : démarrer la réception dès qu'une caméra est connue (armé par le clic
+    /// sur « Recevoir »).
+    pub auto_start: bool,
+    /// Parcours simple : caméra changée pendant une réception ; elle reprend sur la nouvelle à
+    /// la fin de l'arrêt.
+    restart_pending: bool,
     wake: Wake,
 }
 
@@ -482,8 +518,35 @@ impl RecvState {
             last: None,
             last_notes: Vec::new(),
             message: None,
+            auto_start: false,
+            restart_pending: false,
             wake,
         }
+    }
+
+    /// Au moins une caméra est connue.
+    fn has_camera(&self) -> bool {
+        matches!(&self.cameras, Some(Ok(n)) if !n.is_empty())
+    }
+
+    /// Parcours simple : le clic sur « Recevoir » arme le démarrage automatique (la liste des
+    /// caméras est relue si aucune n'était connue, sans en activer aucune).
+    pub fn arm_auto_start(&mut self) {
+        if self.running() {
+            return;
+        }
+        self.auto_start = true;
+        self.last = None;
+        self.message = None;
+        if !self.has_camera() {
+            self.list_cameras();
+        }
+    }
+
+    /// Le démarrage automatique peut avoir lieu maintenant : armé, aucune réception ni émission
+    /// en cours, liste des caméras lue et non vide.
+    pub fn auto_start_ready(&self, sending: bool) -> bool {
+        self.auto_start && !self.running() && !sending && !self.listing && self.has_camera()
     }
 
     /// Réception en cours.
@@ -617,8 +680,278 @@ impl RecvState {
                 self.last_notes = std::mem::take(&mut lock(&j.live).notes);
                 self.last = Some(r);
                 self.job = None;
+                if std::mem::take(&mut self.restart_pending) {
+                    // Parcours simple : caméra changée en cours de réception.
+                    self.last = None;
+                    self.last_notes.clear();
+                    self.start(false);
+                }
             }
         }
+    }
+
+    /// Parcours simple : « Réessayer » (nouvelle réception, liste des caméras relue si besoin).
+    fn retry(&mut self) {
+        self.last = None;
+        self.message = None;
+        self.arm_auto_start();
+    }
+
+    /// Écran Recevoir du parcours simple : aucun réglage ni terme technique. La réception
+    /// démarre seule quand le clic sur « Recevoir » l'a armée ([`RecvState::arm_auto_start`]) et
+    /// qu'une caméra est connue : la première annoncée par le système, format et réglages par
+    /// défaut (`RecvForm::args(false)`), dossier par défaut. Le détail technique reste derrière
+    /// « Détails ». Rend vrai quand l'utilisateur clique « Terminer ».
+    pub fn ui_simple(&mut self, ui: &mut egui::Ui, sending: bool) -> bool {
+        self.poll();
+        if self.cameras.is_none() && !self.listing {
+            self.list_cameras();
+        }
+        if self.auto_start_ready(sending) {
+            self.auto_start = false;
+            self.start(false);
+        } else if self.auto_start && !self.listing && (sending || !self.has_camera()) {
+            // Démarrage impossible : le message et « Réessayer » le disent ci-dessous.
+            self.auto_start = false;
+        }
+        self.simple_camera_choice(ui);
+        ui.add_space(8.0);
+        if self.job.is_some() {
+            self.simple_live(ui);
+            return false;
+        }
+        if self.auto_start || (self.listing && self.cameras.is_none()) {
+            ui.label(RichText::new(plain::OPENING_CAMERA).size(18.0));
+            return false;
+        }
+        if self.last.is_some() {
+            return self.simple_result(ui);
+        }
+        if sending {
+            ui.colored_label(brand::WARNING, plain::SENDING_ELSEWHERE);
+            if ui.button(plain::RETRY).clicked() {
+                self.retry();
+            }
+            return false;
+        }
+        if !self.has_camera() {
+            ui.colored_label(brand::ERROR, plain::NO_CAMERA);
+            if ui
+                .add_enabled(!self.listing, egui::Button::new(plain::RETRY))
+                .clicked()
+            {
+                self.cameras = None;
+                self.retry();
+            }
+            if let Some(Err(e)) = &self.cameras {
+                details(ui, "simple_no_camera", |ui| {
+                    ui.small(e);
+                });
+            }
+            return false;
+        }
+        if let Some(m) = &self.message {
+            ui.colored_label(brand::ERROR, plain::CAMERA_FAILED);
+            let m = m.clone();
+            details(ui, "simple_message", |ui| {
+                ui.small(m);
+            });
+            if ui.button(plain::RETRY).clicked() {
+                self.retry();
+            }
+            return false;
+        }
+        // Écran ouvert sans le clic « Recevoir » (par exemple au retour des outils experts).
+        ui.label(plain::RECEIVE_IDLE);
+        if ui.add(big_button(plain::START)).clicked() {
+            self.start(false);
+        }
+        ui.small(format!(
+            "{} : {}",
+            plain::RECEIVED_FOLDER,
+            self.form.out_dir.display()
+        ));
+        false
+    }
+
+    /// Liste « Caméra », seulement s'il y en a plusieurs (seul choix du parcours simple). Un
+    /// changement pendant la réception la reprend sur la caméra choisie.
+    fn simple_camera_choice(&mut self, ui: &mut egui::Ui) {
+        let Some(Ok(names)) = &self.cameras else {
+            return;
+        };
+        if names.len() < 2 {
+            return;
+        }
+        let before = self.form.camera;
+        ui.horizontal(|ui| {
+            ui.label(format!("{} :", plain::CAMERA));
+            egui::ComboBox::from_id_salt("simple_camera")
+                .selected_text(names.get(self.form.camera).cloned().unwrap_or_default())
+                .width(360.0)
+                .show_ui(ui, |ui| {
+                    for (i, n) in names.iter().enumerate() {
+                        ui.selectable_value(&mut self.form.camera, i, n);
+                    }
+                });
+        });
+        if before != self.form.camera {
+            self.modes = None;
+            if matches!(self.form.format, FormatChoice::Native(_)) {
+                self.form.format = FormatChoice::Recommended;
+            }
+            if let Some(j) = &self.job {
+                j.request_stop();
+                self.restart_pending = true;
+            }
+        }
+    }
+
+    /// Réception en cours : consigne, état en trois temps, progression, « Arrêter ».
+    fn simple_live(&self, ui: &mut egui::Ui) {
+        let Some(job) = &self.job else {
+            return;
+        };
+        // Valeurs lues puis verrou rendu (l'arrêt reprend le même verrou).
+        let (phase, receiving) = {
+            let l = lock(&job.live);
+            let receiving = l.sample.as_ref().and_then(|s| {
+                s.file_size.map(|n| {
+                    (
+                        l.reading.clone(),
+                        s.file_name.clone().unwrap_or_default(),
+                        n,
+                    )
+                })
+            });
+            (l.phase, receiving)
+        };
+        ui.label(
+            RichText::new(plain::AIM)
+                .strong()
+                .size(22.0)
+                .color(egui::Color32::WHITE),
+        );
+        ui.add_space(6.0);
+        match (phase, &receiving) {
+            (Phase::Opening, _) => {
+                ui.label(RichText::new(plain::OPENING_CAMERA).size(18.0));
+            }
+            (Phase::Stopping, _) => {
+                ui.label(RichText::new(plain::STOPPING).size(18.0));
+            }
+            (_, None) => {
+                ui.label(RichText::new(plain::SEARCHING).size(18.0));
+            }
+            (_, Some((reading, name, size))) => {
+                ui.label(RichText::new(plain::RECEIVING).size(18.0));
+                // Symboles collectés (pas seulement les octets vérifiés, qui ne montent qu'à la
+                // fin de chaque chunk) ; jamais en recul, 100 % seulement à « Fichier reçu ».
+                let f = reading.as_ref().map_or(0.0, |r| r.fraction);
+                ui.add(
+                    egui::ProgressBar::new(f as f32)
+                        .fill(brand::VERIFIED)
+                        .show_percentage(),
+                );
+                ui.label(format!("{name} ({})", plain::file_size(*size)));
+                if let Some(r) = reading {
+                    match r.signal {
+                        Signal::Lost => {
+                            ui.colored_label(brand::WARNING, plain::SIGNAL_LOST);
+                        }
+                        Signal::TooFar => {
+                            ui.colored_label(brand::WARNING, plain::MOVE_CLOSER);
+                        }
+                        Signal::Good => {
+                            if let Some(t) = r.remaining_s {
+                                ui.label(plain::remaining(t));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ui.add_space(6.0);
+        if ui
+            .add_enabled(phase != Phase::Stopping, big_button(plain::STOP))
+            .clicked()
+        {
+            job.request_stop();
+        }
+        let live = job.live.clone();
+        details(ui, "simple_recv_live", |ui| {
+            let l = lock(&live);
+            if let Some(d) = &l.desc {
+                ui.small(source_line(d));
+            }
+            if let Some(s) = &l.sample {
+                indicators(ui, s);
+            }
+            notes(ui, &l.notes, &l.config);
+        });
+    }
+
+    /// Fin de la réception : « Fichier reçu » ou l'issue en langage courant, avec une action.
+    fn simple_result(&mut self, ui: &mut egui::Ui) -> bool {
+        let Some(r) = self.last.clone() else {
+            return false;
+        };
+        let mut retry = false;
+        let mut finish = false;
+        match &r {
+            Ok(o) => match &o.file {
+                Some(f) if f.manifest_ok && f.expected_ok != Some(false) => {
+                    ui.label(
+                        RichText::new(plain::RECEIVED)
+                            .strong()
+                            .size(24.0)
+                            .color(brand::VERIFIED_TEXT),
+                    );
+                    ui.label(format!(
+                        "{} ({})",
+                        plain::file_name(&f.path),
+                        plain::file_size(f.size)
+                    ));
+                    let dir = f.path.parent().map(Path::to_path_buf).unwrap_or_default();
+                    ui.small(format!("{} : {}", plain::SAVED_IN, dir.display()));
+                    ui.horizontal(|ui| {
+                        if ui.add(big_button(plain::OPEN_FOLDER)).clicked() {
+                            open_folder(&dir);
+                        }
+                        finish = ui.add(big_button(plain::FINISH)).clicked();
+                    });
+                }
+                Some(_) => {
+                    ui.colored_label(brand::ERROR, plain::BAD_FILE);
+                    (retry, finish) = retry_or_finish(ui);
+                }
+                None => {
+                    if o.capture_error.is_some() {
+                        ui.colored_label(brand::ERROR, plain::CAMERA_LOST);
+                    } else {
+                        ui.label(RichText::new(plain::RECEIVE_STOPPED).strong().size(20.0));
+                    }
+                    (retry, finish) = retry_or_finish(ui);
+                }
+            },
+            Err(_) => {
+                ui.colored_label(brand::ERROR, plain::CAMERA_FAILED);
+                (retry, finish) = retry_or_finish(ui);
+            }
+        }
+        let notes_last = self.last_notes.clone();
+        details(ui, "simple_recv_end", |ui| {
+            outcome(ui, &r);
+            notes(ui, &notes_last, "");
+        });
+        if retry {
+            self.retry();
+        }
+        if finish {
+            self.last = None;
+            self.message = None;
+        }
+        finish
     }
 
     /// Écran Recevoir. `sending` : une émission est en cours (réception refusée).
@@ -962,6 +1295,29 @@ impl RecvState {
     }
 }
 
+/// « Réessayer » et « Terminer » côte à côte : (réessayer, terminer).
+fn retry_or_finish(ui: &mut egui::Ui) -> (bool, bool) {
+    ui.horizontal(|ui| {
+        let retry = ui.add(big_button(plain::RETRY)).clicked();
+        let finish = ui.add(big_button(plain::FINISH)).clicked();
+        (retry, finish)
+    })
+    .inner
+}
+
+/// Ouvre un dossier dans l'Explorateur de fichiers (bouton « Ouvrir le dossier ») ; le
+/// processus de l'Explorateur est attendu par un fil à part.
+fn open_folder(dir: &Path) {
+    #[cfg(windows)]
+    if let Ok(mut child) = std::process::Command::new("explorer").arg(dir).spawn() {
+        std::thread::spawn(move || {
+            let _ = child.wait();
+        });
+    }
+    #[cfg(not(windows))]
+    let _ = dir;
+}
+
 fn ctl_ui(ui: &mut egui::Ui, id: &str, c: &mut Ctl, initial: i32, unit: &str) {
     ui.horizontal(|ui| {
         egui::ComboBox::from_id_salt(("recv_ctl", id))
@@ -1272,6 +1628,266 @@ mod tests {
             out.drop_without_applying_deltas();
         }
         assert!(st.job.is_none());
+    }
+
+    /// Démarrage automatique du parcours simple : armé par le clic « Recevoir », il attend
+    /// qu'une caméra soit connue et n'a jamais lieu pendant une émission ni pendant une autre
+    /// réception (décision seule : aucune caméra ouverte ici).
+    #[test]
+    fn auto_start_waits_for_a_camera_and_never_during_an_emission() {
+        let mut st = RecvState::new(wake());
+        st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+        assert!(!st.auto_start_ready(false), "non armé");
+        st.arm_auto_start();
+        assert!(st.auto_start && !st.listing);
+        assert!(st.auto_start_ready(false));
+        assert!(!st.auto_start_ready(true), "émission en cours");
+        st.listing = true;
+        assert!(!st.auto_start_ready(false), "liste des caméras en cours");
+        st.listing = false;
+        st.cameras = Some(Ok(vec![]));
+        assert!(!st.auto_start_ready(false), "aucune caméra");
+        st.cameras = Some(Err("refus".into()));
+        assert!(!st.auto_start_ready(false), "énumération refusée");
+        st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+        st.job = Some(fake_job(Phase::Receiving, vec![]));
+        assert!(!st.auto_start_ready(false), "réception déjà en cours");
+        st.auto_start = false;
+        st.arm_auto_start();
+        assert!(!st.auto_start, "pas d'armement pendant une réception");
+    }
+
+    /// Réception fictive (aucun fil, aucune caméra) dans l'étape `phase`.
+    fn fake_job(phase: Phase, samples: Vec<ProgressSample>) -> RecvJob {
+        let mut live = Live::new();
+        live.phase = phase;
+        for s in &samples {
+            live.push_sample(s);
+        }
+        RecvJob {
+            stop: Arc::new(AtomicBool::new(false)),
+            live: Arc::new(Mutex::new(live)),
+            handle: None,
+            started: Instant::now(),
+        }
+    }
+
+    fn sample(manifest: bool) -> ProgressSample {
+        ProgressSample {
+            t_s: 9.0,
+            images: 270,
+            images_last_s: 30,
+            lost: 0,
+            refused: 0,
+            processed_last_s: 30,
+            locked_last_s: 30,
+            banner_last_s: 29,
+            states: 120,
+            states_last_s: 20,
+            types: vec![rx::TypeBlocks {
+                kind: "c8:0".into(),
+                decoded: 10,
+                shown: 12,
+            }],
+            blocks_decoded: 10,
+            blocks_shown: 12,
+            verified_bytes: manifest.then_some(798_000),
+            file_size: manifest.then_some(1_900_000),
+            file_name: manifest.then(|| "photo-vacances.jpg".into()),
+            // 1 900 000 octets : 8 chunks de 1 025 symboles ; 3 444 symboles = 42 %.
+            symbols_unique: if manifest { 3_444 } else { 0 },
+            symbols_received: 5_000,
+            fraction: manifest.then_some(0.42),
+            rate_bytes_per_s: manifest.then_some(90_000.0),
+            y_mean: 120.0,
+            complete: false,
+        }
+    }
+
+    fn outcome_with(file: Option<(bool, &str)>, capture_error: Option<&str>) -> RunOutcome {
+        RunOutcome {
+            code: 0,
+            verdict: "FICHIER RECONSTRUIT".into(),
+            stop_reason: "fichier reconstruit".into(),
+            file: file.map(|(ok, dir)| rx::Delivered {
+                path: PathBuf::from(dir).join("photo-vacances.jpg"),
+                size: 1_900_000,
+                sha256: "ab".repeat(32),
+                manifest_sha256: "ab".repeat(32),
+                manifest_ok: ok,
+                expected_ok: None,
+            }),
+            bilan: PathBuf::from("bilan.json"),
+            capture_error: capture_error.map(String::from),
+            time_to_file_s: Some(12.0),
+            ruler_purity: 0.70,
+            images: 360,
+            lost: 0,
+            fps_measured: Some(30.0),
+            status: "PASS".into(),
+        }
+    }
+
+    /// Parcours simple : chaque état de l'écran Recevoir, dessiné hors écran, est en langage
+    /// courant (hors « Détails », replié) et dit quoi faire ; aucune caméra n'est ouverte (les
+    /// réceptions sont fictives). Les textes sont imprimés (liste du rendu).
+    #[test]
+    fn simple_screen_states_use_plain_words() {
+        let mut st = RecvState::new(wake());
+        let ctx = egui::Context::default();
+        ctx.set_visuals(crate::brand::visuals());
+        let draw = |st: &mut RecvState, sending: bool, name: &str| -> (String, bool) {
+            let mut finish = false;
+            let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                finish = st.ui_simple(ui, sending);
+            });
+            let texts = plain::shapes_text(&out);
+            out.drop_without_applying_deltas();
+            println!("== {name}");
+            for t in &texts {
+                println!("   {t}");
+            }
+            plain::assert_plain(&texts, name);
+            (texts.join("\n"), finish)
+        };
+        st.listing = true;
+        st.auto_start = true;
+        let (t, _) = draw(&mut st, false, "Recevoir : recherche des caméras");
+        assert!(t.contains(plain::OPENING_CAMERA), "{t}");
+        st.listing = false;
+        st.cameras = Some(Ok(vec![]));
+        let (t, _) = draw(&mut st, false, "Recevoir : aucune caméra");
+        assert!(
+            t.contains(plain::NO_CAMERA) && t.contains(plain::RETRY),
+            "{t}"
+        );
+        assert!(
+            !st.auto_start,
+            "démarrage abandonné, « Réessayer » le relance"
+        );
+        st.cameras = Some(Err("MFEnumDeviceSources : 0x80070005".into()));
+        let (t, _) = draw(&mut st, false, "Recevoir : caméras refusées");
+        assert!(
+            t.contains(plain::NO_CAMERA) && t.contains(plain::DETAILS),
+            "{t}"
+        );
+        assert!(!t.contains("0x8007"), "{t}");
+        st.cameras = Some(Ok(vec!["Caméra avant".into(), "Caméra arrière".into()]));
+        let (t, _) = draw(&mut st, false, "Recevoir : au repos, deux caméras");
+        assert!(
+            t.contains(plain::CAMERA) && t.contains("Caméra avant"),
+            "{t}"
+        );
+        assert!(t.contains(plain::RECEIVE_IDLE), "{t}");
+        st.auto_start = true;
+        let (t, _) = draw(&mut st, true, "Recevoir : émission en cours");
+        assert!(
+            t.contains(plain::SENDING_ELSEWHERE) && t.contains(plain::RETRY),
+            "{t}"
+        );
+        assert!(!st.auto_start && st.job.is_none());
+        st.job = Some(fake_job(Phase::Opening, vec![]));
+        let (t, _) = draw(&mut st, false, "Recevoir : ouverture de la caméra");
+        assert!(
+            t.contains(plain::AIM) && t.contains(plain::OPENING_CAMERA),
+            "{t}"
+        );
+        assert!(t.contains(plain::STOP), "{t}");
+        st.job = Some(fake_job(Phase::Receiving, vec![sample(false)]));
+        let (t, _) = draw(&mut st, false, "Recevoir : recherche de l'écran");
+        assert!(
+            t.contains(plain::AIM) && t.contains(plain::SEARCHING),
+            "{t}"
+        );
+        st.job = Some(fake_job(Phase::Receiving, vec![sample(true)]));
+        let (t, _) = draw(&mut st, false, "Recevoir : réception");
+        assert!(t.contains(plain::RECEIVING) && t.contains("42"), "{t}");
+        assert!(t.contains("photo-vacances.jpg (1,9 Mo)"), "{t}");
+        assert!(t.contains(plain::STOP) && t.contains(plain::DETAILS), "{t}");
+        // Aucun octet vérifié mais la moitié des symboles : la barre avance quand même ; temps
+        // restant au rythme récent ; puis signal perdu, puis trop loin.
+        let at = |t: f64, unique: u64, received: u64, shown: u64, decoded: u64| ProgressSample {
+            t_s: t,
+            verified_bytes: Some(0),
+            fraction: Some(0.0),
+            symbols_unique: unique,
+            symbols_received: received,
+            blocks_shown: shown,
+            blocks_decoded: decoded,
+            ..sample(true)
+        };
+        let steady: Vec<_> = (0..=10u32)
+            .map(|i| {
+                let i = u64::from(i);
+                at(i as f64, 3_100 + 100 * i, 5_000 + 120 * i, 10 * i, 9 * i)
+            })
+            .collect();
+        st.job = Some(fake_job(Phase::Receiving, steady.clone()));
+        let (t, _) = draw(&mut st, false, "Recevoir : réception, temps restant");
+        assert!(t.contains("50%"), "{t}");
+        assert!(t.contains("Environ 40 s restantes"), "{t}");
+        let mut lost = steady.clone();
+        for i in 11..=14u32 {
+            lost.push(at(f64::from(i), 4_100, 6_200, 100, 90));
+        }
+        st.job = Some(fake_job(Phase::Receiving, lost));
+        let (t, _) = draw(&mut st, false, "Recevoir : signal perdu");
+        assert!(t.contains(plain::SIGNAL_LOST) && t.contains("50%"), "{t}");
+        let far: Vec<_> = (0..=10u32)
+            .map(|i| {
+                let i = u64::from(i);
+                at(i as f64, 3_100 + 100 * i, 5_000 + 120 * i, 30 * i, 10 * i)
+            })
+            .collect();
+        st.job = Some(fake_job(Phase::Receiving, far));
+        let (t, _) = draw(&mut st, false, "Recevoir : trop loin");
+        assert!(t.contains(plain::MOVE_CLOSER), "{t}");
+        st.job = Some(fake_job(Phase::Stopping, vec![sample(true)]));
+        let (t, _) = draw(&mut st, false, "Recevoir : arrêt");
+        assert!(t.contains(plain::STOPPING), "{t}");
+        st.job = None;
+        st.last = Some(Ok(outcome_with(Some((true, "Recus")), None)));
+        let (t, _) = draw(&mut st, false, "Recevoir : fichier reçu");
+        for w in [
+            plain::RECEIVED,
+            plain::OPEN_FOLDER,
+            plain::FINISH,
+            plain::SAVED_IN,
+        ] {
+            assert!(t.contains(w), "{w} absent : {t}");
+        }
+        assert!(t.contains("photo-vacances.jpg (1,9 Mo)"), "{t}");
+        st.last = Some(Ok(outcome_with(Some((false, "Recus")), None)));
+        let (t, _) = draw(&mut st, false, "Recevoir : fichier non conforme");
+        assert!(
+            t.contains(plain::BAD_FILE) && t.contains(plain::RETRY),
+            "{t}"
+        );
+        assert!(!t.contains(plain::RECEIVED), "{t}");
+        st.last = Some(Ok(outcome_with(None, None)));
+        let (t, _) = draw(&mut st, false, "Recevoir : réception arrêtée");
+        assert!(
+            t.contains(plain::RECEIVE_STOPPED) && t.contains(plain::RETRY),
+            "{t}"
+        );
+        st.last = Some(Ok(outcome_with(
+            None,
+            Some("MF_E_HW_MFT_FAILED_START_STREAMING"),
+        )));
+        let (t, _) = draw(&mut st, false, "Recevoir : caméra perdue");
+        assert!(t.contains(plain::CAMERA_LOST), "{t}");
+        st.last = Some(Err("caméra 0 : accès refusé (0x80070005)".into()));
+        let (t, _) = draw(&mut st, false, "Recevoir : caméra indisponible");
+        assert!(
+            t.contains(plain::CAMERA_FAILED) && t.contains(plain::FINISH),
+            "{t}"
+        );
+        assert!(!t.contains("0x8007"), "{t}");
+        st.last = None;
+        st.message = Some("dossier de sortie absent".into());
+        let (t, _) = draw(&mut st, false, "Recevoir : démarrage impossible");
+        assert!(t.contains(plain::CAMERA_FAILED), "{t}");
+        assert!(st.job.is_none(), "aucune réception réelle démarrée");
     }
 
     /// Répertoire de travail sous le répertoire cible (jamais dans le dépôt), supprimé à la fin.

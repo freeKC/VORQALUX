@@ -39,6 +39,36 @@ pub const WINDOW_PRESETS: [(u32, u32); 3] = [(1280, 720), (960, 540), (640, 360)
 pub const FREE_MIN: (u32, u32) = (320, 180);
 pub const FREE_MAX: (u32, u32) = (7680, 4320);
 
+/// Politique de surface du parcours simple (aucun choix n'est demandé à l'utilisateur), en un
+/// seul endroit : PLEIN ÉCRAN, seul mode validé par des réceptions réelles (séances G à I ; essais
+/// du propriétaire du 2026-12-13 : trois fichiers reçus sur le téléphone). Pour passer à la
+/// fenêtre redimensionnable quand elle aura été mesurée (états prolongés au plus 2 % et réception
+/// physique, procédure B du retour WINSURFACE), changer cette seule constante : la fenêtre
+/// s'ouvrira alors à [`AUTO_WINDOW_SIZE`], bornée à l'écran ([`surface_for`]).
+pub const AUTO_SURFACE: SurfaceMode = SurfaceMode::FullScreen;
+
+/// Taille initiale (zone cliente, pixels physiques) de la fenêtre si [`AUTO_SURFACE`] devient
+/// [`SurfaceMode::Window`].
+pub const AUTO_WINDOW_SIZE: (u32, u32) = WINDOW_PRESETS[0];
+
+/// Surface et taille (pixels physiques) de l'émission du parcours simple sur l'écran `d`.
+pub fn auto_surface(d: &DisplayInfo) -> (SurfaceMode, (u32, u32)) {
+    surface_for(AUTO_SURFACE, d)
+}
+
+/// Taille de la surface `mode` sur l'écran `d` : l'écran entier en plein écran ; en fenêtre,
+/// [`AUTO_WINDOW_SIZE`] bornée à l'écran et au minimum [`FREE_MIN`].
+pub fn surface_for(mode: SurfaceMode, d: &DisplayInfo) -> (SurfaceMode, (u32, u32)) {
+    let size = match mode {
+        SurfaceMode::FullScreen => (d.width, d.height),
+        SurfaceMode::Window => (
+            AUTO_WINDOW_SIZE.0.min(d.width).max(FREE_MIN.0),
+            AUTO_WINDOW_SIZE.1.min(d.height).max(FREE_MIN.1),
+        ),
+    };
+    (mode, size)
+}
+
 /// Délai sans changement de taille avant de reprendre l'émission : un glissement à la souris
 /// produit un événement par pixel ; on ne recalcule qu'une fois la taille stable.
 pub const DEBOUNCE: Duration = Duration::from_millis(400);
@@ -305,6 +335,28 @@ mod tests {
 
     fn session() -> FastSettings {
         crate::fast_form::FastForm::default().resolve().unwrap()
+    }
+
+    /// Parcours simple : plein écran, l'écran entier ; la fenêtre (si la politique change) est
+    /// bornée à l'écran.
+    #[test]
+    fn auto_surface_is_full_screen_on_the_whole_display() {
+        let d = display(0, 120.0, 2.0);
+        assert_eq!(AUTO_SURFACE, SurfaceMode::FullScreen);
+        assert_eq!(auto_surface(&d), (SurfaceMode::FullScreen, (3200, 2000)));
+        assert_eq!(
+            surface_for(SurfaceMode::Window, &d),
+            (SurfaceMode::Window, AUTO_WINDOW_SIZE)
+        );
+        let small = DisplayInfo {
+            width: 1024,
+            height: 600,
+            ..d
+        };
+        assert_eq!(
+            surface_for(SurfaceMode::Window, &small),
+            (SurfaceMode::Window, (1024, 600))
+        );
     }
 
     /// Taille de zone cliente vers trame : la plus grande trame de la règle, centrée.

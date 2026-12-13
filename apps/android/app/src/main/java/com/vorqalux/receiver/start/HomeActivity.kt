@@ -7,7 +7,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,9 +20,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -39,20 +44,27 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.vorqalux.receiver.BuildConfig
 import com.vorqalux.receiver.MainActivity
+import com.vorqalux.receiver.R
 import com.vorqalux.receiver.tx.SendActivity
+import com.vorqalux.receiver.tx.TxConsentStore
 import com.vorqalux.receiver.tx.TxCadence
 import com.vorqalux.receiver.tx.TxSettings
 import com.vorqalux.receiver.tx.TxSettingsStore
 
 /**
- * Accueil de l'application : deux actions, « Envoyer » (émission par l'écran, nouvelle) et
- * « Recevoir » (le récepteur existant, [MainActivity], inchangé), et l'entrée « Mode avancé »
- * (réglages scientifiques de l'émission ; ceux de la réception restent dans le récepteur).
+ * Accueil de l'application, parcours grand public : deux actions, « Envoyer » (émission par
+ * l'écran, réglages automatiques) et « Recevoir » (réception par la caméra, réglages automatiques,
+ * acceptation automatique), sans terme technique ni choix à faire. Les outils scientifiques
+ * (réglages de l'émission, écrans techniques, récepteur d'origine P0, diagnostics, traces) sont
+ * derrière une entrée discrète : « À propos » en bas de l'accueil, puis « Outils experts ».
  */
 class HomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,18 +77,47 @@ class HomeActivity : ComponentActivity() {
         setContent {
             VqBrandTheme {
                 Surface(Modifier.fillMaxSize(), color = VqBrand.DeepSpace) {
-                    var advanced by rememberSaveable { mutableStateOf(startAdvanced) }
-                    BackHandler(enabled = advanced && !startAdvanced) { advanced = false }
-                    if (advanced) {
-                        AdvancedScreen(
-                            onBack = { if (startAdvanced) finish() else advanced = false },
-                            openReceiver = { startActivity(Intent(this, MainActivity::class.java)) },
+                    var page by rememberSaveable { mutableStateOf(if (startAdvanced) PAGE_ADVANCED else PAGE_HOME) }
+                    // Retour : réglages, puis outils experts, puis À propos, puis accueil (ouverture
+                    // directe des réglages depuis l'écran technique d'envoi : retour à cet écran).
+                    BackHandler(enabled = page != PAGE_HOME && !(startAdvanced && page == PAGE_ADVANCED)) {
+                        page = when (page) {
+                            PAGE_ADVANCED -> PAGE_EXPERTS
+                            PAGE_EXPERTS -> PAGE_ABOUT
+                            else -> PAGE_HOME
+                        }
+                    }
+                    when (page) {
+                        PAGE_ADVANCED -> AdvancedScreen(onBack = { if (startAdvanced) finish() else page = PAGE_EXPERTS })
+                        PAGE_EXPERTS -> ExpertsScreen(
+                            onBack = { page = PAGE_ABOUT },
+                            openSendTechnical = {
+                                startActivity(Intent(this, SendActivity::class.java).putExtra(SendActivity.EXTRA_EXPERT, true))
+                            },
+                            openSendSettings = { page = PAGE_ADVANCED },
+                            openFastTechnical = {
+                                startActivity(
+                                    Intent(this, MainActivity::class.java)
+                                        .putExtra(MainActivity.EXTRA_SCREEN, MainActivity.SCREEN_FAST),
+                                )
+                            },
+                            openReceiver = {
+                                startActivity(
+                                    Intent(this, MainActivity::class.java)
+                                        .putExtra(MainActivity.EXTRA_SCREEN, MainActivity.SCREEN_HOME),
+                                )
+                            },
                         )
-                    } else {
-                        HomeScreen(
+                        PAGE_ABOUT -> AboutScreen(onBack = { page = PAGE_HOME }, openExperts = { page = PAGE_EXPERTS })
+                        else -> HomeScreen(
                             send = { startActivity(Intent(this, SendActivity::class.java)) },
-                            receive = { startActivity(Intent(this, MainActivity::class.java)) },
-                            advanced = { advanced = true },
+                            receive = {
+                                startActivity(
+                                    Intent(this, MainActivity::class.java)
+                                        .putExtra(MainActivity.EXTRA_SCREEN, MainActivity.SCREEN_RECEIVE),
+                                )
+                            },
+                            about = { page = PAGE_ABOUT },
                         )
                     }
                 }
@@ -85,13 +126,19 @@ class HomeActivity : ComponentActivity() {
     }
 
     companion object {
-        /** Ouvre directement le mode avancé (depuis l'écran d'envoi). */
+        /** Ouvre directement les réglages de l'émission (depuis l'écran technique d'envoi). */
         const val EXTRA_ADVANCED = "vq_mode_avance"
+
+        private const val PAGE_HOME = "accueil"
+        private const val PAGE_ABOUT = "a_propos"
+        private const val PAGE_EXPERTS = "outils_experts"
+        private const val PAGE_ADVANCED = "reglages_emission"
     }
 }
 
+/** Accueil : logo, nom, une phrase, « Envoyer » et « Recevoir » ; « À propos » discret en bas. */
 @Composable
-private fun HomeScreen(send: () -> Unit, receive: () -> Unit, advanced: () -> Unit) {
+private fun HomeScreen(send: () -> Unit, receive: () -> Unit, about: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -101,49 +148,152 @@ private fun HomeScreen(send: () -> Unit, receive: () -> Unit, advanced: () -> Un
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Spacer(Modifier.height(32.dp))
-        Text("VORQALUX", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = VqBrand.LightSurface)
-        Text("Data travels as light.", style = MaterialTheme.typography.titleMedium, color = VqBrand.PhotonBlue)
         Spacer(Modifier.height(24.dp))
-        val col = Modifier.widthIn(max = 420.dp).fillMaxWidth()
-        Button(onClick = send, modifier = col.height(72.dp)) {
-            Text("Envoyer", style = MaterialTheme.typography.titleLarge)
+        Box(
+            Modifier
+                .size(96.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(VqBrand.Card),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(96.dp))
         }
+        Text("VORQALUX", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = VqBrand.LightSurface)
         Text(
-            "Montrer un fichier à une caméra par l'écran de ce téléphone.",
-            style = MaterialTheme.typography.bodySmall,
-            color = VqBrand.MutedDark,
+            PlainText.HOME_SENTENCE,
+            style = MaterialTheme.typography.titleMedium,
+            color = VqBrand.PhotonBlue,
             textAlign = TextAlign.Center,
         )
+        Spacer(Modifier.height(16.dp))
+        val col = Modifier.widthIn(max = 420.dp).fillMaxWidth()
+        Button(onClick = send, modifier = col.height(72.dp)) {
+            Text(PlainText.SEND, style = MaterialTheme.typography.titleLarge)
+        }
+        Text(PlainText.HOME_SEND_LINE, style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
         Button(
             onClick = receive,
             modifier = col.height(72.dp),
             colors = ButtonDefaults.buttonColors(containerColor = VqBrand.Spectrum, contentColor = VqBrand.DeepSpace),
         ) {
-            Text("Recevoir", style = MaterialTheme.typography.titleLarge)
+            Text(PlainText.RECEIVE, style = MaterialTheme.typography.titleLarge)
         }
-        Text(
-            "Lire avec la caméra un fichier montré par un autre écran.",
-            style = MaterialTheme.typography.bodySmall,
-            color = VqBrand.MutedDark,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(8.dp))
-        TextButton(onClick = advanced) { Text("Mode avancé", color = VqBrand.MutedDark) }
-        Spacer(Modifier.height(16.dp))
-        Text(
-            "Hors ligne : aucune permission réseau, aucun canal retour. L'émetteur ne sait jamais ce " +
-                "qu'un récepteur a reçu.",
-            style = MaterialTheme.typography.bodySmall,
-            color = VqBrand.MutedDark,
-            textAlign = TextAlign.Center,
-        )
+        Text(PlainText.HOME_RECEIVE_LINE, style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(24.dp))
+        TextButton(onClick = about) { Text(PlainText.ABOUT, style = MaterialTheme.typography.bodySmall, color = VqBrand.MutedDark) }
     }
 }
 
-/** Mode avancé : réglages scientifiques de l'émission (gardés dans les préférences privées). */
+/** À propos : version, « prototype de recherche », lien « Outils experts ». */
 @Composable
-private fun AdvancedScreen(onBack: () -> Unit, openReceiver: () -> Unit) {
+private fun AboutScreen(onBack: () -> Unit, openExperts: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("‹ ${PlainText.BACK}") }
+            Text(PlainText.ABOUT, style = MaterialTheme.typography.titleLarge)
+        }
+        BrandCard("VORQALUX") {
+            Text(PlainText.aboutVersion(BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium)
+            Text(PlainText.ABOUT_PROTOTYPE, style = MaterialTheme.typography.bodyMedium)
+            Text(PlainText.ABOUT_OFFLINE, style = MaterialTheme.typography.bodySmall, color = VqBrand.MutedDark)
+        }
+        // Avertissement de scintillement : validé une fois par appareil (décision du propriétaire du
+        // 2026-12-13), revu et retiré ici.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val consentStore = remember { TxConsentStore(context) }
+        var consent by remember { mutableStateOf(consentStore.given()) }
+        BrandCard(PlainText.ABOUT_FLICKER_TITLE) {
+            Text(PlainText.TX_SAFETY_TEXT, style = MaterialTheme.typography.bodySmall)
+            Text(
+                if (consent) PlainText.ABOUT_CONSENT_GIVEN else PlainText.ABOUT_CONSENT_NONE,
+                style = MaterialTheme.typography.bodySmall,
+                color = VqBrand.MutedDark,
+            )
+            if (consent) {
+                OutlinedButton(onClick = {
+                    consentStore.withdraw()
+                    consent = false
+                }) { Text(PlainText.ABOUT_WITHDRAW) }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = openExperts) { Text(PlainText.EXPERT_TOOLS, color = VqBrand.MutedDark) }
+    }
+}
+
+/**
+ * Outils experts : tout ce qui existait avant le parcours simple, inchangé. Les réglages faits
+ * ici ne s'appliquent qu'aux écrans techniques : « Envoyer » et « Recevoir » de l'accueil gardent
+ * toujours les réglages par défaut.
+ */
+@Composable
+private fun ExpertsScreen(
+    onBack: () -> Unit,
+    openSendTechnical: () -> Unit,
+    openSendSettings: () -> Unit,
+    openFastTechnical: () -> Unit,
+    openReceiver: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("‹ ${PlainText.BACK}") }
+            Text(PlainText.EXPERT_TOOLS, style = MaterialTheme.typography.titleLarge)
+        }
+        Text(
+            "Outils du prototype de recherche (mesures, essais). « Envoyer » et « Recevoir » de l'accueil " +
+                "emploient toujours les réglages par défaut (émission FF1 de référence sous l'habillage ; " +
+                "réception rapide FF1 pose 8 ms, ISO 110, 4 fils, trace native) et acceptent le fichier " +
+                "annoncé sans confirmation jusqu'à 100 Mio ; « Envoyer » et le partage démarrent seuls après un " +
+                "compte à rebours de 2 s une fois l'avertissement validé (décision du propriétaire du " +
+                "2026-12-13) ; les réglages enregistrés ici ne valent que " +
+                "pour les écrans techniques ci-dessous.",
+            style = MaterialTheme.typography.bodySmall,
+            color = VqBrand.MutedDark,
+        )
+        BrandCard("Émission (profil rapide FF1 / FF1-H, EXPÉRIMENTAL)") {
+            Text(
+                "Écran technique : trame prévue, réglages de l'émission, bilan, journaux.",
+                style = MaterialTheme.typography.bodySmall,
+                color = VqBrand.MutedDark,
+            )
+            OutlinedButton(onClick = openSendTechnical) { Text("Écran technique d'émission") }
+            OutlinedButton(onClick = openSendSettings) { Text("Réglages de l'émission (mode avancé)") }
+        }
+        BrandCard("Réception") {
+            Text(
+                "Réception rapide FF1 : écran technique (pose, ISO, fils, trace, débits, files, chauffe), " +
+                    "confirmation manuelle du manifeste. Récepteur complet : profil universel P0 (« Scanner »), " +
+                    "reprises, réglages de la caméra, diagnostics, traces.",
+                style = MaterialTheme.typography.bodySmall,
+                color = VqBrand.MutedDark,
+            )
+            OutlinedButton(onClick = openFastTechnical) { Text("Réception rapide (écran technique)") }
+            OutlinedButton(onClick = openReceiver) { Text("Ouvrir le récepteur complet") }
+        }
+    }
+}
+
+/**
+ * Mode avancé : réglages scientifiques de l'émission (gardés dans les préférences privées), pour
+ * l'écran technique d'émission seulement ; le parcours simple « Envoyer » emploie les défauts.
+ */
+@Composable
+private fun AdvancedScreen(onBack: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val store = remember { TxSettingsStore(context) }
     var s by remember { mutableStateOf(store.load()) }
@@ -194,7 +344,8 @@ private fun AdvancedScreen(onBack: () -> Unit, openReceiver: () -> Unit) {
         }
         BrandCard("Émission (profil rapide FF1 / FF1-H, EXPÉRIMENTAL)") {
             Text(
-                "Défauts : émission de référence pour une webcam (programme ${TxSettings.REFERENCE_PROGRAM}, " +
+                "Réglages de l'écran technique d'émission (Outils experts) ; « Envoyer » de l'accueil emploie " +
+                    "toujours les défauts. Défauts : émission de référence pour une webcam (programme ${TxSettings.REFERENCE_PROGRAM}, " +
                     "50 ms par état, module 20 demandé, en boucle, sous l'habillage, en paysage). Ce sont des " +
                     "valeurs de départ, non mesurées sur ce téléphone. Le module et au besoin le programme sont " +
                     "ajustés à la zone d'émission par la règle partagée ; l'écran Envoyer montre la trame prévue.",
@@ -263,15 +414,6 @@ private fun AdvancedScreen(onBack: () -> Unit, openReceiver: () -> Unit) {
                     message = "Enregistré : défauts rétablis"
                 }) { Text("Défauts") }
             }
-        }
-        BrandCard("Réception") {
-            Text(
-                "Les réglages scientifiques de la réception (modes, caméra, diagnostics, mode rapide FF1) " +
-                    "sont dans le récepteur existant, inchangé.",
-                style = MaterialTheme.typography.bodySmall,
-                color = VqBrand.MutedDark,
-            )
-            OutlinedButton(onClick = openReceiver) { Text("Ouvrir le récepteur") }
         }
     }
 }

@@ -123,14 +123,19 @@ existing engine (unstable 0.x API, not published as packages; the reception faca
 experimental reception runtime of the Android receiver, and the emission facade the experimental
 emission runtime of the Windows sender), and an internal crate
 [`vq-frame`](crates/vq-frame) for camera frame contracts. Two applications exist as
-development builds, plus a command-line tool. What has been used on real hardware is the Windows
-full-screen sender and the Android receiver. Both applications now also have experimental
-**Send / Receive** screens that have **not yet been run on real hardware**: on Windows, a home
-screen, emission in a resizable window and reception by webcam (the webcam path is checked by
-replaying a recorded capture only); on Android, emission by the phone screen inside the
-application layout, with a stop button always visible (checked on a PC only, where the emitted
-images are decoded back to the source file). The emitted frame is fitted to the available surface
-by one shared rule, without any new optical format; no C ABI, no other
+development builds, plus a command-line tool. Both have a simple **Send / Receive** home screen with
+automatic settings and no technical vocabulary (expert tools sit behind an About screen). What has
+been used on real hardware: the Windows full-screen sender and the Android receiver in the filmed
+sessions, and, on 2026-12-13, the Send screen of the Windows application received by the Receive
+screen of the Android application in three sessions out of three (files of about 1.9 MB, SHA-256
+identical, 10 to 21 s; one phone, one screen, hand-held, distance not recorded). **Not yet run on
+real hardware**: the simplified screens added the same day (progress from collected symbols,
+estimated duration, start without a tap after a one-time flicker notice, Android share target),
+reception by webcam on a real camera (checked by replaying a recorded capture only), and emission
+by the phone screen (checked on a PC only, where the emitted images are decoded back to the source
+file). A windowed emission was read by the phone in one informal trial whose outcome was not
+recorded. The emitted frame is fitted to the available surface by one shared rule, without any new
+optical format; no C ABI, no other
 binding and no Web SDK. The format and rendering crates of the sending side, the
 reception front and decoder and the persistent receiver compile to WebAssembly; a small check
 module run under Node reproduces the frozen test vectors and rebuilds a 30 000-byte file end to

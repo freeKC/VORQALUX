@@ -44,6 +44,14 @@ class SendActions(
     val reset: () -> Unit,
     val openAdvanced: () -> Unit,
     val back: () -> Unit,
+    /** Parcours simple : quitter l'écran Envoyer. */
+    val finish: () -> Unit = back,
+    /** Parcours simple : refaire le contrôle avant démarrage (message effacé, trame prévue recalculée). */
+    val recheck: () -> Unit = {},
+    /** Parcours simple : « J'ai compris » (accord mémorisé, puis démarrage). */
+    val acceptConsent: () -> Unit = accept,
+    /** Parcours simple : réponse à « Une émission est en cours. Arrêter et envoyer ce fichier ? ». */
+    val answerShare: (Boolean) -> Unit = {},
 )
 
 @Composable
@@ -80,7 +88,7 @@ fun SendScreen(vm: SendViewModel, actions: SendActions) {
                     actions.cancel,
                 )
                 SendPhase.READY, SendPhase.WARNING -> Ready(ui, actions)
-                SendPhase.DONE, SendPhase.FAILED -> Done(ui, actions)
+                SendPhase.DONE, SendPhase.FAILED -> SendTechnicalReport(ui, actions)
                 // Écran d'émission : rien ici (la surface, la vue sombre et la barre sont au-dessus).
                 SendPhase.CALIBRATING, SendPhase.STARTING, SendPhase.EMITTING, SendPhase.STOPPING -> Unit
             }
@@ -213,8 +221,9 @@ private fun Ready(ui: SendUi, actions: SendActions) {
     OutlinedButton(onClick = actions.reset, modifier = Modifier.fillMaxWidth()) { Text("Choisir un autre fichier") }
 }
 
+/** Bilan technique de l'émission (écran technique ; « Détails » du parcours simple). */
 @Composable
-private fun Done(ui: SendUi, actions: SendActions) {
+internal fun SendTechnicalReport(ui: SendUi, actions: SendActions, withButtons: Boolean = true) {
     ui.message?.let {
         BrandCard(if (ui.phase == SendPhase.FAILED) "Échec" else "Remarque") { Text(it, color = VqBrand.Warning) }
     }
@@ -249,6 +258,7 @@ private fun Done(ui: SendUi, actions: SendActions) {
         OutlinedButton(onClick = actions.exportJournal, enabled = ui.journal != null) { Text("Exporter le journal") }
         OutlinedButton(onClick = actions.exportBilan, enabled = ui.bilan != null) { Text("Exporter le bilan") }
     }
+    if (!withButtons) return
     Button(onClick = actions.sendAgain, enabled = ui.fileName != null, modifier = Modifier.fillMaxWidth()) { Text("Envoyer à nouveau") }
     OutlinedButton(onClick = actions.reset, modifier = Modifier.fillMaxWidth()) { Text("Choisir un autre fichier") }
 }

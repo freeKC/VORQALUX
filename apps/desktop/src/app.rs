@@ -191,6 +191,17 @@ impl App {
             .unwrap_or(0)
     }
 
+    /// Écran sur lequel se trouve la fenêtre de l'application (parcours simple : l'émission y
+    /// est faite) ; repli : l'écran principal.
+    fn control_display(&self) -> usize {
+        let gdi = self
+            .control
+            .as_ref()
+            .and_then(|c| c.window.current_monitor())
+            .map(|m| displays::native_id(&m));
+        displays::auto_display(&self.display_infos(), gdi.as_deref())
+    }
+
     /// Crée la fenêtre plein écran et lance le thread de rendu.
     fn start_broadcast(
         &mut self,
@@ -777,6 +788,7 @@ impl App {
     /// fast` ([`App::start_fast`]) ; la session préparée repart de l'état initial du carrousel
     /// (`PolicyChoice::P0Carousel`, comme la préparation de la ligne de commande).
     fn start_gui_fast(&mut self, event_loop: &ActiveEventLoop) {
+        let (infos, app_display) = (self.display_infos(), self.control_display());
         let Some(gui) = self.gui.as_mut() else { return };
         if gui.recv.running() || self.active.is_some() {
             gui.message = Some((true, "Une réception ou une émission est en cours.".into()));
@@ -794,8 +806,12 @@ impl App {
             .then(|| gui.fast_form.txlog.clone())
             .flatten()
             .map(|p| TxLogTarget::new(p, DEFAULT_MAX_MB));
-        let display = gui.display_idx;
-        let mode = gui.surface_mode;
+        // Outils experts : écran et surface choisis ; parcours simple : écran de la fenêtre de
+        // l'application et politique `auto_surface` (plein écran).
+        let Some((display, mode, size)) = gui.send_target(&infos, app_display) else {
+            gui.message = Some((true, "aucun écran énuméré".into()));
+            return;
+        };
         if mode == SurfaceMode::Window {
             if txlog.is_some() || !settings.looped {
                 gui.message = Some((
@@ -806,7 +822,7 @@ impl App {
                 ));
                 return;
             }
-            self.start_gui_fast_window(event_loop, settings, display);
+            self.start_gui_fast_window(event_loop, settings, display, size);
             return;
         }
         // Plein écran : trame de la règle sur l'écran entier (réglages demandés s'ils
@@ -872,7 +888,16 @@ impl App {
         let r = self.start_fast(event_loop, &mut job);
         let Some(gui) = self.gui.as_mut() else { return };
         match r {
-            Ok(()) => gui.fast_result = Some(result),
+            Ok(()) => {
+                gui.fast_result = Some(result);
+                if !gui.advanced {
+                    // Titre vu dans Alt+Tab et la barre des tâches : sans terme technique (le
+                    // titre de la ligne de commande, partagé par `start_fast`, ne change pas).
+                    if let Some(a) = &self.active {
+                        a.window.set_title("VORQALUX - émission (Échap : arrêt)");
+                    }
+                }
+            }
             Err(e) => {
                 match (job.session.take(), gui.ready.as_mut()) {
                     (Some(s), Some(ready)) => ready.session = Some(s),
@@ -895,9 +920,9 @@ impl App {
         event_loop: &ActiveEventLoop,
         settings: FastSettings,
         display: usize,
+        size: (u32, u32),
     ) {
         let Some(gui) = self.gui.as_mut() else { return };
-        let size = gui.window_size();
         let Some(ready) = gui.ready.as_mut() else {
             return;
         };
@@ -929,6 +954,11 @@ impl App {
             Ok(()) => {
                 gui.fast_result = Some(result);
                 gui.fast_live = Some(live);
+                if !gui.advanced {
+                    if let Some(a) = &self.active {
+                        a.window.set_title("VORQALUX - émission (Échap : arrêt)");
+                    }
+                }
             }
             Err(err) => {
                 let (e, session) = *err;
@@ -947,6 +977,8 @@ impl App {
 
     fn paint_control(&mut self, event_loop: &ActiveEventLoop) {
         let displays = self.display_infos();
+        let app_display = self.control_display();
+        let focused = self.control.as_ref().is_some_and(|c| c.window.has_focus());
         let live = self.active.as_ref().map(|a| a.shared.snapshot());
         let broadcasting = self.active.is_some();
         let (Some(control), Some(gui)) = (self.control.as_mut(), self.gui.as_mut()) else {
@@ -957,6 +989,8 @@ impl App {
             displays: &displays,
             live,
             broadcasting,
+            app_display,
+            focused,
         };
         let delay = control.frame(|ui| gui.ui(ui, &env));
         let busy = broadcasting || gui.prep.is_some() || gui.picking || gui.recv.busy();
@@ -1129,7 +1163,34 @@ impl ApplicationHandler<UserEvent> for App {
                     g.hovered = false;
                     if self.active.is_none() {
                         g.open_file(path.clone());
+                        if !g.advanced && g.screen == Screen::Home {
+                            g.screen = Screen::Send;
+                        }
                     }
+                }
+            }
+            // Échap arrête aussi l'émission depuis la fenêtre de l'application.
+            WindowEvent::KeyboardInput { event: k, .. }
+                if self.active.is_some()
+                    && k.state == ElementState::Pressed
+                    && !k.repeat
+                    && k.logical_key == Key::Named(NamedKey::Escape) =>
+            {
+                self.request_stop();
+            }
+            // Parcours simple : l'émission ira sur l'écran de cette fenêtre ; un écran branché
+            // depuis le démarrage est inventorié dès que la fenêtre y arrive.
+            WindowEvent::Moved(_) | WindowEvent::ScaleFactorChanged { .. } => {
+                let gdi = self
+                    .control
+                    .as_ref()
+                    .and_then(|c| c.window.current_monitor())
+                    .map(|m| displays::native_id(&m));
+                if gdi.is_some_and(|g| !self.monitors.iter().any(|(d, _)| d.gdi_name == g)) {
+                    self.monitors = displays::enumerate(event_loop);
+                }
+                if let Some(c) = &self.control {
+                    c.window.request_redraw();
                 }
             }
             _ => {}

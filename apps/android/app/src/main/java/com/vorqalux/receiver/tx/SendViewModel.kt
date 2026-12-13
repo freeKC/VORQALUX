@@ -63,6 +63,21 @@ data class SendUi(
     val message: String? = null,
     val journal: File? = null,
     val bilan: File? = null,
+    /** Cause du dernier arrêt de l'émission (null : aucune émission arrêtée). */
+    val stopCause: StopCause? = null,
+    /**
+     * Résolution d'écran réduite (un mode plus grand existe) et surface mise à l'échelle refusée :
+     * le démarrage serait refusé ; le parcours simple le dit avant l'avertissement.
+     */
+    val reducedResolution: Boolean = false,
+    /** Avertissement de scintillement déjà validé sur cet appareil (parcours simple, zéro appui). */
+    val consent: Boolean = false,
+    /** Compte à rebours avant le démarrage seul (secondes restantes) ; null s'il ne tourne pas. */
+    val countdownS: Int? = null,
+    /** Compte à rebours interrompu (arrière-plan, focus, écran) : démarrage à la main. */
+    val autoInterrupted: Boolean = false,
+    /** Un nouveau partage attend une réponse (« Arrêter et envoyer ce fichier ? »). */
+    val shareQuestion: Boolean = false,
 )
 
 /**
@@ -81,25 +96,110 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
 
     private var job: Job? = null
     private val store = TxSettingsStore(app)
+    private val consentStore = TxConsentStore(app)
     private val txDir = File(app.filesDir, "tx")
-    private val sourceDir = File(txDir, "source")
+    /**
+     * Copie privée du fichier à émettre, propre à CET écran Envoyer : chaque partage reçu ouvre un
+     * nouvel écran (dans la tâche de l'application qui partage), qui ne doit pas effacer la copie
+     * d'un autre. Les dossiers laissés par un écran disparu sont nettoyés à l'ouverture (plus de
+     * 6 h sans modification).
+     */
+    private val sourceRoot = File(txDir, "source")
+    private val sourceDir = File(sourceRoot, java.util.UUID.randomUUID().toString())
     private val journalDir = File(txDir, "journaux")
 
     init {
+        viewModelScope.launch(Dispatchers.IO) {
+            val now = System.currentTimeMillis()
+            // Ancienne disposition (un seul dossier, fichiers à la racine) et dossiers abandonnés.
+            sourceRoot.listFiles()?.forEach { f ->
+                if (f.isFile || now - f.lastModified() > STALE_SOURCE_MS) f.deleteRecursively()
+            }
+        }
         val lib = TxNativeLoader.load()
         _ui.update {
             it.copy(
                 libVersion = lib.getOrNull(),
                 libError = lib.exceptionOrNull()?.let { e -> "bibliothèque d'émission indisponible : ${e.message ?: e.javaClass.simpleName}" },
                 settings = store.load(),
+                consent = consentStore.given(),
             )
+        }
+    }
+
+    /** Avertissement validé (« J'ai compris ») : mémorisé pour cet appareil. */
+    fun giveConsent() {
+        consentStore.give()
+        _ui.update { it.copy(consent = true) }
+    }
+
+    /** Relit l'accord (il peut avoir été retiré dans « À propos »). */
+    fun refreshConsent() = _ui.update { it.copy(consent = consentStore.given()) }
+
+    /** Compte à rebours (secondes restantes, null : arrêté). */
+    fun setCountdown(seconds: Int?) = _ui.update { it.copy(countdownS = seconds) }
+
+    /** Compte à rebours interrompu : plus de démarrage seul pour ce fichier. */
+    fun interruptAuto() = _ui.update { it.copy(countdownS = null, autoInterrupted = true) }
+
+    fun setShareQuestion(ask: Boolean) = _ui.update { it.copy(shareQuestion = ask) }
+
+    /** Partage refusé ou vide : message en langage courant à l'écran de fin. */
+    fun failShare(reason: String) {
+        if (phase != SendPhase.IDLE) return
+        fail("$SHARE_PREFIX$reason")
+    }
+
+    /** Texte partagé seul : écrit en UTF-8 dans le stockage privé sous [name], puis préparé. */
+    fun chooseText(name: String, text: String) {
+        if (_ui.value.libError != null || phase != SendPhase.IDLE) return
+        val safe = TxFlow.safeName(name)
+        job = viewModelScope.launch {
+            try {
+                val bytes = text.toByteArray(Charsets.UTF_8)
+                _ui.update { it.copy(phase = SendPhase.COPYING, fileName = safe, fileSize = bytes.size.toLong(), copyDone = 0, message = null) }
+                val dst = withContext(Dispatchers.IO) {
+                    sourceDir.deleteRecursively()
+                    sourceDir.mkdirs()
+                    val free = StatFs(sourceDir.path).availableBytes
+                    require(bytes.size + RESERVE_BYTES <= free) { "espace insuffisant : ${bytes.size} octets à copier, $free libres" }
+                    File(sourceDir, safe).also { it.writeBytes(bytes) }
+                }
+                _ui.update { it.copy(copyDone = dst.length(), fileSize = dst.length()) }
+                prepare(dst)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { sourceDir.deleteRecursively() }
+                _ui.update { SendUi(libVersion = it.libVersion, libError = it.libError, settings = it.settings, consent = it.consent) }
+                throw e
+            } catch (e: Exception) {
+                fail("copie du fichier : ${e.message ?: e.javaClass.simpleName}")
+            }
         }
     }
 
     val phase: SendPhase get() = _ui.value.phase
 
+    /**
+     * Parcours simple (« Envoyer » de l'accueil) : réglages PAR DÉFAUT ([TxSettings]) quels que
+     * soient ceux enregistrés par le mode avancé, qui ne valent que pour l'écran technique.
+     */
+    var simple: Boolean = false
+        private set
+
+    /** Choisit le parcours (avant tout autre appel) ; les réglages sont relus en conséquence. */
+    fun configure(simple: Boolean) {
+        this.simple = simple
+        // Activité recréée en cours de route : les réglages de la préparation en cours sont gardés.
+        if (phase == SendPhase.IDLE) reloadSettings()
+    }
+
+    /** Efface le message (nouveau contrôle avant démarrage du parcours simple). */
+    fun clearMessage() = _ui.update { it.copy(message = null) }
+
+    private fun currentSettings(): TxSettings = if (simple) TxSettings() else store.load()
+
     /** Relit les réglages (retour du mode avancé). */
-    fun reloadSettings() = _ui.update { it.copy(settings = store.load()) }
+    fun reloadSettings() = _ui.update { it.copy(settings = currentSettings()) }
 
     private var previewJob: Job? = null
 
@@ -108,8 +208,14 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
      * calcul natif court (`nativePreview`, règle partagée), hors du fil principal ; [notes] :
      * remarques de l'activité affichées avec.
      */
-    fun updatePreview(zone: JsonObject?, notes: List<String>, emptyReason: String = "zone d'émission vide") {
+    fun updatePreview(
+        zone: JsonObject?,
+        notes: List<String>,
+        emptyReason: String = "zone d'émission vide",
+        reducedResolution: Boolean = false,
+    ) {
         if (_ui.value.libError != null) return
+        _ui.update { it.copy(reducedResolution = reducedResolution) }
         if (zone == null) {
             // Rien ne reste après l'habillage et les marges : refus sans appel natif.
             previewJob?.cancel()
@@ -170,6 +276,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
                         out.outputStream().use { o ->
                             val buf = ByteArray(1 shl 20)
                             var done = 0L
+                            var chunks = 0
                             while (true) {
                                 ensureActive()
                                 val n = input.read(buf)
@@ -177,6 +284,12 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
                                 o.write(buf, 0, n)
                                 done += n
                                 _ui.update { it.copy(copyDone = done) }
+                                // Taille annoncée absente ou fausse (partage reçu) : la place est
+                                // contrôlée pendant la copie, jamais jusqu'au disque plein.
+                                if (++chunks % 16 == 0) {
+                                    val free = StatFs(sourceDir.path).availableBytes
+                                    if (free < RESERVE_BYTES) throw java.io.IOException("espace insuffisant : $done octets copiés, $free libres")
+                                }
                             }
                         }
                     }
@@ -186,9 +299,10 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
                 prepare(dst)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { sourceDir.deleteRecursively() }
-                _ui.update { SendUi(libVersion = it.libVersion, libError = it.libError, settings = it.settings) }
+                _ui.update { SendUi(libVersion = it.libVersion, libError = it.libError, settings = it.settings, consent = it.consent) }
                 throw e
             } catch (e: Exception) {
+                withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { sourceDir.deleteRecursively() }
                 fail("copie du fichier : ${e.message ?: e.javaClass.simpleName}")
             }
         }
@@ -196,7 +310,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Préparation native du fichier copié (nouvelle poignée). */
     private suspend fun prepare(file: File) {
-        _ui.update { it.copy(phase = SendPhase.PREPARING, prepDone = 0, prepTotal = file.length()) }
+        _ui.update { it.copy(phase = SendPhase.PREPARING, prepDone = 0, prepTotal = file.length(), countdownS = null, autoInterrupted = false) }
         val h = withContext(Dispatchers.IO) { TxNative.nativeCreate() }
         handle = h
         val poll = viewModelScope.launch {
@@ -213,7 +327,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
         } catch (e: Exception) {
             destroyHandle()
             if (e.message?.startsWith("[CANCELLED]") == true) {
-                _ui.update { SendUi(libVersion = it.libVersion, libError = it.libError, settings = it.settings) }
+                _ui.update { SendUi(libVersion = it.libVersion, libError = it.libError, settings = it.settings, consent = it.consent) }
             } else {
                 fail("préparation : ${e.message}")
             }
@@ -241,7 +355,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Avertissement validé : plein écran et mesure de la cadence (conduits par l'activité). */
     fun acceptWarning() {
-        if (phase == SendPhase.WARNING) _ui.update { it.copy(phase = SendPhase.CALIBRATING, message = null) }
+        if (phase == SendPhase.WARNING) _ui.update { it.copy(phase = SendPhase.CALIBRATING, message = null, countdownS = null) }
     }
 
     /**
@@ -350,6 +464,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
             _ui.update {
                 it.copy(
                     phase = if (cause == StopCause.ERROR && report == null) SendPhase.FAILED else SendPhase.DONE,
+                    stopCause = cause,
                     report = report,
                     androidStats = stats,
                     bilan = bilan,
@@ -362,7 +477,9 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
     /** Nouvelle émission du même fichier (nouvelle préparation). */
     fun sendAgain() {
         val f = _ui.value.fileName?.let { File(sourceDir, it) }?.takeIf { it.isFile } ?: return reset()
-        _ui.update { it.copy(report = null, started = null, androidStats = null, message = null, journal = null, bilan = null, layout = null) }
+        _ui.update {
+            it.copy(report = null, started = null, androidStats = null, message = null, journal = null, bilan = null, layout = null, stopCause = null)
+        }
         job = viewModelScope.launch { prepare(f) }
     }
 
@@ -370,7 +487,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
     fun reset() {
         destroyHandle()
         viewModelScope.launch(Dispatchers.IO) { sourceDir.deleteRecursively() }
-        _ui.update { SendUi(libVersion = it.libVersion, libError = it.libError, settings = store.load()) }
+        _ui.update { SendUi(libVersion = it.libVersion, libError = it.libError, settings = currentSettings(), consent = consentStore.given()) }
     }
 
     /** Copie un fichier du stockage privé vers un document choisi par l'utilisateur. */
@@ -404,6 +521,12 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        /** Âge au-delà duquel un dossier de copie abandonné est effacé (ms). */
+        const val STALE_SOURCE_MS = 6L * 3600 * 1000
+
+        /** Préfixe des messages d'un partage refusé (reconnu par [SendTroubles]). */
+        const val SHARE_PREFIX = "partage : "
+
         /** Marge d'espace laissée libre après la copie (octets). */
         const val RESERVE_BYTES = 64L shl 20
     }

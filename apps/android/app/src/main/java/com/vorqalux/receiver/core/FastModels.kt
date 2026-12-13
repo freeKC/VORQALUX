@@ -32,6 +32,8 @@ data class FastSnapshot(
     val frames: FastFrames = FastFrames(),
     val states: FastStates = FastStates(),
     val blocks: FastBlocks = FastBlocks(),
+    /** Ingestion FF1 vers vq-rx (symboles collectés ; progression en temps réel). */
+    val ingest: FastIngest = FastIngest(),
     val manifest: FastManifest? = null,
     @SerialName("pending_manifest") val pendingManifest: FastManifest? = null,
     @SerialName("foreign_manifests") val foreignManifests: List<FastForeignManifest> = emptyList(),
@@ -113,6 +115,24 @@ data class FastBlocks(
     @SerialName("per_state") val perState: Long = 0,
     @SerialName("loss_decoded_states") val lossDecodedStates: Double? = null,
     @SerialName("loss_with_lost_states") val lossWithLostStates: Double? = null,
+)
+
+/**
+ * Compteurs d'ingestion FF1 vers vq-rx (`ingest` de l'instantané, crates/rx `Ff1IngestStats`),
+ * cumulés depuis l'ouverture du handle. Seuls les compteurs de symboles sont décrits.
+ */
+@Serializable
+data class FastIngest(
+    /** Symboles remis à vq-rx. */
+    val symbols: Long = 0,
+    /** Rangés dans la session (nouveaux). */
+    @SerialName("symbols_stored") val symbolsStored: Long = 0,
+    /** Gardés dans le tampon avant le manifeste (nouveaux). */
+    @SerialName("symbols_buffered") val symbolsBuffered: Long = 0,
+    /** Doublons. */
+    @SerialName("symbols_duplicate") val symbolsDuplicate: Long = 0,
+    /** Pour un chunk déjà vérifié. */
+    @SerialName("symbols_for_verified") val symbolsForVerified: Long = 0,
 )
 
 @Serializable

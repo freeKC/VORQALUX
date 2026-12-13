@@ -41,6 +41,7 @@
 mod app;
 mod brand;
 mod broadcast;
+mod consent;
 mod control;
 mod displays;
 mod fast_args;
@@ -52,6 +53,8 @@ mod gpu;
 mod gui;
 mod layout;
 mod overlay;
+mod plain;
+mod progress;
 mod recv;
 mod selftest;
 mod win32;

@@ -79,6 +79,16 @@ import kotlin.math.roundToInt
  * la surface (image fixe), arrêt de la présentation, `nativeStop` (sans verrou), puis, hors du fil
  * principal, fin des fils natifs, bilan et libération de la poignée.
  *
+ * PARCOURS SIMPLE (défaut, « Envoyer » de l'accueil, ou partage reçu par [ShareActivity]) :
+ * réglages par défaut, choix du fichier ouvert tout de suite (ou fichier du partage),
+ * préparation, puis « zéro appui » (DÉCISION DU PROPRIÉTAIRE du 2026-12-13, [ZeroTap]) :
+ * avertissement de scintillement validé une seule fois par appareil, ensuite compte à rebours de
+ * 2 s (« L'écran va scintiller », « Annuler ») qui ne tourne qu'au premier plan, avec le focus,
+ * écran allumé et déverrouillé, puis émission ; aucune carte technique (barre : « Envoi », nom
+ * du fichier, temps écoulé, durée estimée, « Arrêter »), le détail derrière « Détails »
+ * ([SimpleSendScreen]). L'écran technique (trame prévue, mode avancé, bilan) s'ouvre avec
+ * [EXTRA_EXPERT] depuis les Outils experts. Les règles d'arrêt sont les mêmes dans les deux cas.
+ *
  * NOT RUN sur appareil : écran compilé, jamais exécuté dans le lot.
  */
 class SendActivity : ComponentActivity() {
@@ -104,6 +114,54 @@ class SendActivity : ComponentActivity() {
     private var calibrationRequested = false
     private var requestedMode: TxCadence.ModeInfo? = null
     private var screenOffReceiver: BroadcastReceiver? = null
+
+    /** Parcours simple (pas d'[EXTRA_EXPERT]). */
+    private var simple = true
+
+    /** Écran ouvert par un partage reçu ([ShareActivity]) : « Terminer » ramène à l'application d'origine. */
+    private var fromShare = false
+
+    /** Partage reçu pendant une préparation ou un compte à rebours, en attente de réponse. */
+    private var pendingShare: Intent? = null
+
+    /** Réponse « Envoyer ce fichier » donnée : le partage en attente part dès le retour au choix du fichier. */
+    private var pendingShareAccepted = false
+
+    /** Compte à rebours du démarrage seul (parcours simple, accord déjà donné). */
+    private val countdown = Countdown()
+
+    private val countdownTick = object : Runnable {
+        override fun run() {
+            when (val st = countdown.tick(android.os.SystemClock.elapsedRealtime(), autoStartGateOpen())) {
+                is Countdown.State.Running -> {
+                    vm.setCountdown(st.secondsLeft)
+                    main.postDelayed(this, COUNTDOWN_TICK_MS)
+                }
+                Countdown.State.Done -> {
+                    countdown.reset()
+                    vm.acceptWarning()
+                }
+                Countdown.State.Cancelled -> {
+                    countdown.reset()
+                    vm.interruptAuto()
+                }
+                Countdown.State.Idle -> Unit
+            }
+        }
+    }
+
+    /** Début de l'émission visible (horloge monotone, ms) pour le temps écoulé du parcours simple. */
+    private var emitStartMs = 0L
+
+    /** Temps écoulé dans la barre du parcours simple, une fois par seconde pendant l'émission. */
+    private val elapsedTick = object : Runnable {
+        override fun run() {
+            if (vm.phase != SendPhase.EMITTING) return
+            val s = (android.os.SystemClock.elapsedRealtime() - emitStartMs) / 1000
+            setBarText(SimpleSendBar.lines(vm.ui.value.fileName, s, SimpleSendBar.estimateSeconds(vm.ui.value)))
+            main.postDelayed(this, 1_000)
+        }
+    }
 
     /** Taille de la surface quand la zone a été figée (null : pas encore). */
     private var frozenSize: Pair<Int, Int>? = null
@@ -136,6 +194,11 @@ class SendActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        simple = intent?.getBooleanExtra(EXTRA_EXPERT, false) != true
+        fromShare = intent?.getBooleanExtra(EXTRA_SHARE, false) == true
+        // Un partage ouvre toujours le parcours simple.
+        if (fromShare) simple = true
+        vm.configure(simple)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -181,27 +244,50 @@ class SendActivity : ComponentActivity() {
             addView(stopButton)
             addView(barText)
         }
+        val actions = SendActions(
+            pickFile = { pickFile.launch(arrayOf("*/*")) },
+            cancel = { vm.cancelPreparation() },
+            requestStart = { vm.requestStart() },
+            accept = { vm.acceptWarning() },
+            // Parcours simple : « Annuler » de l'écran de sécurité revient au choix du fichier (sinon
+            // le fichier prêt relancerait aussitôt l'écran de sécurité).
+            // Parcours simple : « Annuler » de l'écran de sécurité ou du compte à rebours revient au
+            // choix du fichier (ou à l'application qui partageait), sans émettre.
+            decline = {
+                if (simple) {
+                    cancelCountdown(interrupt = false)
+                    vm.reset()
+                    if (fromShare) finish()
+                } else {
+                    vm.declineWarning()
+                }
+            },
+            exportJournal = { vm.ui.value.journal?.let { exportJournal.launch(it.name) } },
+            exportBilan = { vm.ui.value.bilan?.let { exportBilan.launch(it.name) } },
+            sendAgain = { vm.sendAgain() },
+            reset = { vm.reset() },
+            openAdvanced = {
+                startActivity(Intent(this@SendActivity, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_ADVANCED, true))
+            },
+            back = { onBack() },
+            finish = {
+                vm.reset()
+                finish()
+            },
+            recheck = {
+                vm.clearMessage()
+                refreshPreview()
+            },
+            acceptConsent = {
+                vm.giveConsent()
+                vm.acceptWarning()
+            },
+            answerShare = { yes -> answerShare(yes) },
+        )
         compose = ComposeView(this).apply {
             setContent {
                 VqBrandTheme {
-                    SendScreen(
-                        vm = vm,
-                        actions = SendActions(
-                            pickFile = { pickFile.launch(arrayOf("*/*")) },
-                            cancel = { vm.cancelPreparation() },
-                            requestStart = { vm.requestStart() },
-                            accept = { vm.acceptWarning() },
-                            decline = { vm.declineWarning() },
-                            exportJournal = { vm.ui.value.journal?.let { exportJournal.launch(it.name) } },
-                            exportBilan = { vm.ui.value.bilan?.let { exportBilan.launch(it.name) } },
-                            sendAgain = { vm.sendAgain() },
-                            reset = { vm.reset() },
-                            openAdvanced = {
-                                startActivity(Intent(this@SendActivity, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_ADVANCED, true))
-                            },
-                            back = { onBack() },
-                        ),
-                    )
+                    if (simple) SimpleSendScreen(vm = vm, actions = actions) else SendScreen(vm = vm, actions = actions)
                 }
             }
         }
@@ -231,15 +317,141 @@ class SendActivity : ComponentActivity() {
         lifecycleScope.launch {
             vm.ui.map { it.settings }.distinctUntilChanged().collect { refreshPreview() }
         }
+        // Parcours simple : le fichier du partage, sinon le sélecteur du système tout de suite (une fois).
+        if (savedInstanceState == null && vm.phase == SendPhase.IDLE && vm.ui.value.libError == null) {
+            if (fromShare) takeShare(intent) else if (simple) pickFile.launch(arrayOf("*/*"))
+        }
+        // Partage accepté pendant une préparation : il part au retour au choix du fichier.
+        lifecycleScope.launch {
+            vm.ui.map { it.phase }.distinctUntilChanged().collect { p ->
+                if (!pendingShareAccepted) return@collect
+                when (p) {
+                    SendPhase.IDLE -> {
+                        val i = pendingShare
+                        pendingShare = null
+                        pendingShareAccepted = false
+                        if (i != null) takeShare(i)
+                    }
+                    SendPhase.READY, SendPhase.WARNING, SendPhase.DONE, SendPhase.FAILED -> vm.reset()
+                    else -> Unit
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // Avec le mode de lancement standard, chaque partage ouvre un NOUVEL écran Envoyer (dans la
+        // tâche de l'application qui partage) : cette branche ne sert que si le système remet
+        // l'intention à un écran existant. Un écran technique n'accepte pas de partage (il ne
+        // bascule jamais en parcours simple, dont le compte à rebours n'y serait pas visible).
+        if (intent.getBooleanExtra(EXTRA_SHARE, false) && simple) {
+            setIntent(intent)
+            fromShare = true
+            when (ShareFlow.whileBusy(vm.phase)) {
+                ShareFlow.WhileBusy.START -> {
+                    vm.reset()
+                    takeShare(intent)
+                }
+                // Rien n'est interrompu sans réponse : « Une émission est en cours. Arrêter et
+                // envoyer ce fichier ? » (une émission en cours, elle, s'est déjà arrêtée au
+                // passage en arrière-plan qui précède la remise de l'intention).
+                ShareFlow.WhileBusy.ASK -> {
+                    cancelCountdown(interrupt = true)
+                    pendingShare = intent
+                    vm.setShareQuestion(true)
+                }
+            }
+        }
+    }
+
+    /** Partage reçu : fichier (URI avec permission de lecture), texte, ou refus en langage courant. */
+    private fun takeShare(i: Intent) {
+        val refusal = i.getStringExtra(EXTRA_SHARE_REFUSAL)
+        val text = i.getStringExtra(EXTRA_SHARE_TEXT)
+        val uri = if (Build.VERSION.SDK_INT >= 33) {
+            i.getParcelableExtra(EXTRA_SHARE_URI, android.net.Uri::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            i.getParcelableExtra(EXTRA_SHARE_URI) as? android.net.Uri
+        }
+        when {
+            refusal != null -> vm.failShare(refusal)
+            uri != null -> vm.chooseFile(uri)
+            text != null -> vm.chooseText(i.getStringExtra(EXTRA_SHARE_NAME) ?: ShareFlow.DEFAULT_TEXT_NAME, text)
+            else -> vm.failShare(ShareFlow.REFUSED_EMPTY)
+        }
+    }
+
+    private fun answerShare(yes: Boolean) {
+        vm.setShareQuestion(false)
+        if (!yes) {
+            pendingShare = null
+            return
+        }
+        pendingShareAccepted = true
+        val p = vm.phase
+        when {
+            TxFlow.emissionScreen(p) -> stopNow(StopCause.STOP_BUTTON)
+            p == SendPhase.COPYING || p == SendPhase.PREPARING -> vm.cancelPreparation()
+            p == SendPhase.IDLE -> {
+                val i = pendingShare
+                pendingShare = null
+                pendingShareAccepted = false
+                if (i != null) takeShare(i)
+            }
+            else -> vm.reset()
+        }
+    }
+
+    // --------------------------------------------------------------------- démarrage seul
+
+    /** Premier plan, focus de la fenêtre, écran allumé et déverrouillé. */
+    private fun autoStartGateOpen(): Boolean {
+        val pm = getSystemService(android.os.PowerManager::class.java)
+        val km = getSystemService(android.app.KeyguardManager::class.java)
+        return ZeroTap.gateOpen(
+            resumed = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED),
+            hasFocus = hasWindowFocus(),
+            interactive = pm?.isInteractive == true,
+            keyguardLocked = km?.isKeyguardLocked != false,
+        )
+    }
+
+    /** Lance le compte à rebours si tout est réuni (sinon il attend le focus ou la reprise). */
+    private fun maybeStartCountdown() {
+        val u = vm.ui.value
+        if (!simple || u.phase != SendPhase.WARNING || u.shareQuestion) return
+        if (ZeroTap.step(u.consent, u.autoInterrupted) != ZeroTap.Step.COUNTDOWN) return
+        if (countdown.running || !autoStartGateOpen()) return
+        countdown.reset()
+        val st = countdown.start(android.os.SystemClock.elapsedRealtime())
+        if (st is Countdown.State.Running) vm.setCountdown(st.secondsLeft)
+        main.removeCallbacks(countdownTick)
+        main.postDelayed(countdownTick, COUNTDOWN_TICK_MS)
+    }
+
+    /** Arrête le compte à rebours ; [interrupt] : plus de démarrage seul pour ce fichier. */
+    private fun cancelCountdown(interrupt: Boolean) {
+        main.removeCallbacks(countdownTick)
+        if (countdown.running) {
+            countdown.cancel()
+            countdown.reset()
+            if (interrupt) vm.interruptAuto() else vm.setCountdown(null)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         if (vm.phase == SendPhase.IDLE || vm.phase == SendPhase.READY) vm.reloadSettings()
+        vm.refreshConsent()
         refreshPreview()
+        maybeStartCountdown()
     }
 
     override fun onPause() {
+        // Compte à rebours : jamais en arrière-plan ; au retour, démarrage à la main.
+        cancelCountdown(interrupt = true)
         // Mise en arrière-plan (ou écran éteint, ou multi-fenêtre) : arrêt immédiat.
         stopNow(if (isChangingConfigurations) StopCause.CONFIG_CHANGED else StopCause.BACKGROUND)
         super.onPause()
@@ -247,6 +459,7 @@ class SendActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) maybeStartCountdown() else cancelCountdown(interrupt = true)
         if (!hasFocus) stopNow(StopCause.FOCUS_LOST)
     }
 
@@ -292,7 +505,13 @@ class SendActivity : ComponentActivity() {
         when {
             TxFlow.emissionScreen(p) -> stopNow(StopCause.BACK)
             p == SendPhase.COPYING || p == SendPhase.PREPARING -> vm.cancelPreparation()
-            p == SendPhase.WARNING -> vm.declineWarning()
+            p == SendPhase.WARNING -> if (simple) {
+                cancelCountdown(interrupt = false)
+                vm.reset()
+                if (fromShare) finish()
+            } else {
+                vm.declineWarning()
+            }
             else -> finish()
         }
     }
@@ -350,7 +569,8 @@ class SendActivity : ComponentActivity() {
         when (TxFlow.stopAction(vm.phase, cause)) {
             StopAction.STOP_EMISSION -> {
                 cover.visibility = View.VISIBLE
-                setCover("Émission arrêtée (${cause.label}).\nFin en cours…")
+                main.removeCallbacks(elapsedTick)
+                setCover(if (simple) SimpleSendCover.stopping() else "Émission arrêtée (${cause.label}).\nFin en cours…")
                 presenter?.stop()
                 vm.beginStop(cause)
                 restoreBrightness()
@@ -398,23 +618,38 @@ class SendActivity : ComponentActivity() {
                 frozenInputs = null
                 // Barre placée d'abord : son orientation décide de la forme du texte.
                 placeBar()
-                setBarText(listOf("Émission", "en préparation"))
+                setBarText(if (simple) SimpleSendBar.lines(vm.ui.value.fileName, 0) else listOf("Émission", "en préparation"))
                 orientationDeadline()
-                setCover("Mesure de la cadence de l'écran…\n" + if (w.appBar) "« Arrêter » ou un appui arrête." else "Un appui arrête.")
+                setCover(
+                    if (simple) {
+                        SimpleSendCover.preparing()
+                    } else {
+                        "Mesure de la cadence de l'écran…\n" + if (w.appBar) "« Arrêter » ou un appui arrête." else "Un appui arrête."
+                    },
+                )
                 registerScreenOff()
                 requestMode()
                 maybeCalibrate()
             }
             SendPhase.STARTING -> {
                 cover.visibility = View.VISIBLE
-                setCover("Préparation de la trame…\n" + if (w.appBar) "« Arrêter » ou un appui arrête." else "Un appui arrête.")
+                setCover(
+                    if (simple) {
+                        SimpleSendCover.preparing()
+                    } else {
+                        "Préparation de la trame…\n" + if (w.appBar) "« Arrêter » ou un appui arrête." else "Un appui arrête."
+                    },
+                )
             }
             // La vue sombre reste jusqu'au premier état prêt (TxPresenter.Listener.onEmitStarted).
             // L'émission ne commence que si la fenêtre a le focus (rien par-dessus).
             SendPhase.EMITTING -> if (!hasWindowFocus()) stopNow(StopCause.FOCUS_LOST)
             SendPhase.STOPPING -> Unit
             else -> {
+                // Parcours simple : compte à rebours (accord déjà donné) en WARNING seulement.
+                if (p != SendPhase.WARNING) cancelCountdown(interrupt = false)
                 cover.visibility = View.GONE
+                main.removeCallbacks(elapsedTick)
                 unregisterScreenOff()
                 frozenSize = null
                 frozenInputs = null
@@ -435,6 +670,7 @@ class SendActivity : ComponentActivity() {
                     window.attributes = window.attributes.apply { preferredDisplayModeId = 0 }
                 }
                 refreshPreview()
+                if (p == SendPhase.WARNING) maybeStartCountdown()
             }
         }
     }
@@ -537,7 +773,8 @@ class SendActivity : ComponentActivity() {
             barText.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = dp(8)
             }
-            barText.maxLines = 6
+            // Parcours simple : Envoi, nom, temps écoulé, durée estimée (jusqu'à 10 lignes étroites).
+            barText.maxLines = if (simple) 10 else 6
         } else {
             stopButton.layoutParams = LinearLayout.LayoutParams(dp(112), LinearLayout.LayoutParams.MATCH_PARENT)
             barText.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
@@ -588,10 +825,13 @@ class SendActivity : ComponentActivity() {
             "Zone mesurée dans l'orientation actuelle ; refaite au démarrage."
         }
         notes += "États par seconde à la fréquence du mode (${TxCadence.formatHz(hz)}) ; au démarrage, la cadence est mesurée."
+        var reduced = false
         if (d != null) {
             val m = d.mode
             val larger = TxFrame.largerMode(m.physicalWidth, m.physicalHeight, d.supportedModes.map { it.physicalWidth to it.physicalHeight })
             if (larger != null) {
+                // Même règle que le refus du démarrage (onCalibrated) : connue dès maintenant.
+                reduced = !s.allowScaled
                 notes += "Résolution d'écran réduite (${m.physicalWidth}×${m.physicalHeight}, écran ${larger.first}×${larger.second}) : " +
                     "pixels physiques exacts IMPOSSIBLES ; l'émission sera refusée sauf « surface mise à l'échelle » du mode avancé."
             } else if (!TxFrame.pixelsExact(w, h, m.physicalWidth, m.physicalHeight)) {
@@ -603,6 +843,7 @@ class SendActivity : ComponentActivity() {
             layout?.let { TxZone.zoneJson(it.zone, hz, hz, "prévisualisation") },
             notes,
             "zone d'émission vide après l'habillage et les marges (fenêtre ${est.width}×${est.height})",
+            reducedResolution = reduced,
         )
     }
 
@@ -664,7 +905,16 @@ class SendActivity : ComponentActivity() {
 
         override fun onEmitStarted() {
             // La surface est noire jusqu'au premier état (rafraîchissement suivant).
-            main.post { if (vm.phase == SendPhase.EMITTING) cover.visibility = View.GONE }
+            main.post {
+                if (vm.phase == SendPhase.EMITTING) {
+                    cover.visibility = View.GONE
+                    if (simple) {
+                        emitStartMs = android.os.SystemClock.elapsedRealtime()
+                        main.removeCallbacks(elapsedTick)
+                        elapsedTick.run()
+                    }
+                }
+            }
         }
 
         override fun onEnded(cause: StopCause, detail: String?) {
@@ -727,7 +977,8 @@ class SendActivity : ComponentActivity() {
             ScreenInfo(z, m.hz, modeHz, label, layoutJson),
             m,
             onStarted = { frame, hz, started ->
-                TxReport.fit(started)?.let { setBarText(listOf("Émission") + TxReport.fitShort(it).split('\n')) }
+                // Parcours simple : aucune grandeur technique dans la barre (temps écoulé dès le premier état).
+                if (!simple) TxReport.fit(started)?.let { setBarText(listOf("Émission") + TxReport.fitShort(it).split('\n')) }
                 presenter?.emit(vm.handle, frame, hz)
             },
             onFailed = { msg -> stopNow(StopCause.ERROR, msg) },
@@ -764,6 +1015,19 @@ class SendActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Ouvre l'écran technique (trame prévue, réglages du mode avancé, bilan) au lieu du parcours simple. */
+        const val EXTRA_EXPERT = "vq_envoi_expert"
+
+        /** Ouvert par un partage reçu ([ShareActivity]), avec l'un des extras ci-dessous. */
+        const val EXTRA_SHARE = "vq_partage"
+        const val EXTRA_SHARE_URI = "vq_partage_uri"
+        const val EXTRA_SHARE_TEXT = "vq_partage_texte"
+        const val EXTRA_SHARE_NAME = "vq_partage_nom"
+        const val EXTRA_SHARE_REFUSAL = "vq_partage_refus"
+
+        /** Pas du compte à rebours (ms). */
+        const val COUNTDOWN_TICK_MS = 100L
+
         /** Rafraîchissements mesurés avant l'émission (~1 s à 120 Hz, 2 s à 60 Hz). */
         const val CALIBRATION_FRAMES = 121
 

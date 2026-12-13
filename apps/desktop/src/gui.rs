@@ -1,5 +1,16 @@
 //! Interface graphique : accueil Envoyer / Recevoir (kit graphique de la charte, `brand`), écran
-//! Envoyer, écran Recevoir (`recv`), et « Mode avancé » pour les paramètres scientifiques.
+//! Envoyer, écran Recevoir (`recv`), écran « À propos » et, derrière lui, les « Outils experts »
+//! (l'ancien « Mode avancé » : paramètres scientifiques, inchangés).
+//!
+//! Parcours simple (défaut, textes de [`crate::plain`]) : deux actions, aucun terme technique,
+//! aucun choix. Envoyer : un fichier, puis « zéro appui » (décision du propriétaire du
+//! 2026-12-13) : l'avertissement de scintillement n'est validé qu'une fois par poste
+//! ([`crate::consent`]), ensuite un compte à rebours de 3 s (« L'écran va scintiller »,
+//! « Annuler ») lance l'émission seul, si la fenêtre de l'application est au premier plan ;
+//! la durée estimée est un minimum ([`crate::progress::min_duration_s`]). L'écran est celui où se trouve la fenêtre de l'application (repli :
+//! l'écran principal, [`crate::displays::auto_display`]), la surface celle de la politique
+//! [`auto_surface`] (plein écran), les réglages ceux du profil des séances passés par la règle
+//! `fit_surface` ([`simple_check`]). Recevoir : voir [`RecvState::ui_simple`].
 //!
 //! Écran Envoyer, trois zones (DOSSIER §9) : (a) fichier : zone de dépôt + « Choisir un
 //! fichier » ; (b) préparation en thread de fond (progression réelle, annulation, empreintes,
@@ -22,14 +33,18 @@ use vorqalux_tx::{PolicyChoice, TxSession};
 use crate::brand;
 use crate::broadcast::{LiveStats, Phase};
 use crate::cadence::{fr, human_duration, human_size, Cadence, CadenceMode};
+use crate::consent::Consent;
 use crate::displays::DisplayInfo;
 use crate::fast_form::{FastForm, DEFAULT_PROFILE_TEXT};
 use crate::fast_settings::FastSettings;
 use crate::fast_window::FastWindowOutcome;
+use crate::plain::{self, big_button, details};
 use crate::prepare::{FileInfo, PrepJob};
+use crate::progress;
 use crate::recv::RecvState;
 use crate::window_surface::{
-    plan, type_lines, SurfaceLive, SurfaceMode, Target, FREE_MAX, FREE_MIN, WINDOW_PRESETS,
+    auto_surface, plan, type_lines, SurfaceLive, SurfaceMode, Target, FREE_MAX, FREE_MIN,
+    WINDOW_PRESETS,
 };
 use vorqalux_tx::runtime::surface::SurfaceFit;
 
@@ -79,12 +94,30 @@ fn kos(v: Option<f64>) -> String {
     v.map_or("-".into(), |r| fr(r / 1000.0, 1))
 }
 
+/// Durée du compte à rebours avant l'émission du parcours simple.
+pub const COUNTDOWN: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// Compte à rebours du parcours simple avant l'émission.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Countdown {
+    /// Rien d'armé.
+    Off,
+    /// Fichier choisi : démarre dès que tout est prêt et que la fenêtre est au premier plan.
+    Armed,
+    /// En cours depuis cet instant.
+    Running(std::time::Instant),
+    /// Interrompu (la fenêtre a perdu le premier plan) : « Démarrer » le relance.
+    Interrupted,
+}
+
 /// Écran affiché.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
     Home,
     Send,
     Receive,
+    /// Version, nature du prototype et accès aux « Outils experts ».
+    About,
 }
 
 /// Profil d'émission de l'écran Envoyer.
@@ -167,8 +200,15 @@ pub struct GuiState {
     pub vrr: Option<bool>,
     /// Écran affiché.
     pub screen: Screen,
-    /// Mode avancé (paramètres scientifiques).
+    /// Outils experts (l'ancien « Mode avancé » : paramètres scientifiques), activés pour la
+    /// session depuis l'écran « À propos ».
     pub advanced: bool,
+    /// Parcours simple : accord donné une fois par poste à l'avertissement de scintillement.
+    pub consent: Consent,
+    /// Parcours simple : compte à rebours avant l'émission.
+    pub countdown: Countdown,
+    /// Parcours simple : une émission vient de s'arrêter (« Émission arrêtée »).
+    pub simple_after: bool,
     /// Profil choisi en mode avancé (le parcours simple émet toujours le profil rapide).
     pub profile: SendProfile,
     /// Réglages du profil rapide en mode avancé.
@@ -195,6 +235,68 @@ pub struct Env<'a> {
     pub displays: &'a [DisplayInfo],
     pub live: Option<LiveStats>,
     pub broadcasting: bool,
+    /// Écran où se trouve la fenêtre de l'application (choix automatique du parcours simple ;
+    /// repli : l'écran principal).
+    pub app_display: usize,
+    /// La fenêtre de l'application est au premier plan (compte à rebours permis).
+    pub focused: bool,
+}
+
+/// Difficulté du parcours simple : phrase en langage courant qui dit quoi faire, et détail
+/// technique (derrière « Détails »).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Problem {
+    pub text: &'static str,
+    pub detail: String,
+}
+
+/// Choix automatique du parcours simple : l'écran `app_display` (sinon le premier énuméré), la
+/// surface et la taille de la politique [`auto_surface`].
+pub fn auto_target(
+    displays: &[DisplayInfo],
+    app_display: usize,
+) -> Option<(&DisplayInfo, SurfaceMode, (u32, u32))> {
+    let d = displays
+        .iter()
+        .find(|d| d.index == app_display)
+        .or_else(|| displays.first())?;
+    let (mode, size) = auto_surface(d);
+    Some((d, mode, size))
+}
+
+/// Contrôle du parcours simple avant toute fenêtre : écran et surface automatiques, réglages
+/// passés par la règle de la façade ([`fast_plan`] : HDR coupé, fréquence connue, trame qui
+/// tient, replis sans rien demander). Rend l'écran, la surface et le plan, ou la difficulté en
+/// langage courant.
+pub fn simple_check(
+    displays: &[DisplayInfo],
+    app_display: usize,
+    settings: Result<FastSettings, String>,
+) -> Result<(usize, SurfaceMode, FastPlan), Problem> {
+    let (d, mode, size) = auto_target(displays, app_display).ok_or_else(|| Problem {
+        text: plain::NO_SCREEN,
+        detail: "aucun écran énuméré".into(),
+    })?;
+    let text = if d.hdr_enabled == Some(true) {
+        plain::SCREEN_HDR
+    } else if d.refresh_hz().is_none() {
+        plain::SCREEN_UNKNOWN
+    } else {
+        plain::SCREEN_TOO_SMALL
+    };
+    fast_plan(d, settings, size)
+        .map(|p| (d.index, mode, p))
+        .map_err(|detail| Problem { text, detail })
+}
+
+/// Difficulté en langage courant, détail technique derrière « Détails ».
+fn problem(ui: &mut egui::Ui, text: &str, detail: &str, salt: &str) {
+    ui.colored_label(brand::ERROR, text);
+    if !detail.is_empty() {
+        details(ui, salt, |ui| {
+            ui.small(detail);
+        });
+    }
 }
 
 impl GuiState {
@@ -219,6 +321,9 @@ impl GuiState {
             vrr: crate::win32::vrr_user_setting(),
             screen: Screen::Home,
             advanced: false,
+            consent: Consent::load(Consent::default_path()),
+            countdown: Countdown::Off,
+            simple_after: false,
             profile: SendProfile::Fast,
             fast_form: FastForm::default(),
             recv: RecvState::new(wake.clone()),
@@ -278,6 +383,7 @@ impl GuiState {
             .and_then(|o| o.error.clone())
             .or_else(|| stats.as_ref().and_then(|s| s.error.clone()));
         self.last_fast = out;
+        self.simple_after = true;
         self.message = Some(match error {
             Some(e) => (true, format!("Émission arrêtée : {e}")),
             None => (
@@ -306,6 +412,92 @@ impl GuiState {
         self.ready = None;
         self.message = None;
         self.last_end = None;
+        self.simple_after = false;
+    }
+
+    /// Écran, surface et taille de l'émission FF1 : ceux choisis dans les outils experts ;
+    /// sinon décidés par l'application ([`auto_target`]).
+    pub fn send_target(
+        &self,
+        displays: &[DisplayInfo],
+        app_display: usize,
+    ) -> Option<(usize, SurfaceMode, (u32, u32))> {
+        if self.advanced {
+            let full = displays
+                .iter()
+                .find(|d| d.index == self.display_idx)
+                .map_or((0, 0), |d| (d.width, d.height));
+            let size = match self.surface_mode {
+                SurfaceMode::Window => self.window_size(),
+                SurfaceMode::FullScreen => full,
+            };
+            return Some((self.display_idx, self.surface_mode, size));
+        }
+        auto_target(displays, app_display).map(|(d, mode, size)| (d.index, mode, size))
+    }
+
+    /// Ouvre l'écran Recevoir ; dans le parcours simple, c'est ce clic qui ouvre la caméra (la
+    /// réception démarre dès qu'une caméra est connue).
+    pub fn go_receive(&mut self) {
+        self.screen = Screen::Receive;
+        if !self.advanced {
+            self.recv.arm_auto_start();
+        }
+    }
+
+    /// Parcours simple, « Terminer » après une émission : le fichier est oublié, retour à
+    /// l'accueil.
+    pub fn finish_send(&mut self) {
+        self.prep = None; // l'abandon annule une préparation en cours (PrepJob::drop)
+        self.ready = None;
+        self.message = None;
+        self.simple_after = false;
+        self.countdown = Countdown::Off;
+        self.screen = Screen::Home;
+    }
+
+    /// Parcours simple, « Annuler » (avertissement ou compte à rebours) : rien n'est émis, le
+    /// fichier est oublié, retour au choix du fichier.
+    pub fn cancel_send(&mut self) {
+        self.finish_send();
+        self.screen = Screen::Send;
+    }
+
+    /// Avance le compte à rebours à l'instant `now`. `focused` : fenêtre de l'application au
+    /// premier plan ; `ready` : fichier préparé, contrôle de l'écran réussi, aucune réception
+    /// ni message d'échec. Rend les secondes restantes pendant le compte à rebours ; à zéro,
+    /// l'émission est demandée (`Action::StartFast`).
+    pub fn tick_countdown(
+        &mut self,
+        now: std::time::Instant,
+        focused: bool,
+        ready: bool,
+    ) -> Option<u64> {
+        match self.countdown {
+            Countdown::Armed if ready && focused && self.consent.accepted() => {
+                self.countdown = Countdown::Running(now);
+                Some(COUNTDOWN.as_secs())
+            }
+            Countdown::Running(_) if !focused => {
+                self.countdown = Countdown::Interrupted;
+                None
+            }
+            Countdown::Running(_) if !ready || !self.consent.accepted() => {
+                self.countdown = Countdown::Armed;
+                None
+            }
+            Countdown::Running(t0) => {
+                let elapsed = now.saturating_duration_since(t0);
+                if elapsed >= COUNTDOWN {
+                    self.countdown = Countdown::Off;
+                    self.actions.push(Action::StartFast);
+                    None
+                } else {
+                    Some((COUNTDOWN - elapsed).as_secs_f64().ceil() as u64)
+                }
+            }
+            _ => None,
+        }
     }
 
     /// Avance les travaux de fond (préparation, dialogue de fichier).
@@ -328,7 +520,12 @@ impl GuiState {
                             session: Some(session),
                             info,
                             resume_state: None,
-                        })
+                        });
+                        // Parcours simple : un fichier choisi s'émet sans autre appui (la
+                        // nouvelle préparation qui suit une émission n'arme rien).
+                        if !self.advanced && !self.simple_after {
+                            self.countdown = Countdown::Armed;
+                        }
                     }
                     Err(e) => self.message = Some((true, e)),
                 }
@@ -353,22 +550,34 @@ impl GuiState {
     }
 
     pub fn ui(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
+        // Un compte à rebours ne continue pas hors de l'écran Envoyer du parcours simple.
+        if matches!(self.countdown, Countdown::Running(_))
+            && (self.screen != Screen::Send || self.advanced)
+        {
+            self.countdown = Countdown::Interrupted;
+        }
         ui.painter()
             .rect_filled(ui.max_rect(), 0.0, brand::DEEP_SPACE);
         egui::Frame::new().inner_margin(16).show(ui, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| {
-                self.header(ui, env);
+                self.header(ui);
                 ui.add_space(8.0);
                 match self.screen {
                     Screen::Home => self.home(ui, env),
-                    Screen::Send => self.send_screen(ui, env),
+                    Screen::Send if self.advanced => self.send_screen(ui, env),
+                    Screen::Send => self.send_simple(ui, env),
                     Screen::Receive => {
-                        let advanced = self.advanced;
-                        ui.heading(RichText::new("Recevoir").strong().color(Color32::WHITE));
-                        self.recv.ui(ui, advanced, env.broadcasting);
+                        ui.heading(RichText::new(plain::RECEIVE).strong().color(Color32::WHITE));
+                        if self.advanced {
+                            self.recv.ui(ui, true, env.broadcasting);
+                        } else if self.recv.ui_simple(ui, env.broadcasting) {
+                            self.screen = Screen::Home;
+                        }
                     }
+                    Screen::About => self.about(ui, env),
                 }
-                if self.screen != Screen::Receive {
+                // Messages bruts : outils experts seulement (le parcours simple les traduit).
+                if self.advanced && self.screen != Screen::Receive {
                     if let Some((err, msg)) = &self.message {
                         ui.add_space(8.0);
                         let c = if *err {
@@ -383,9 +592,9 @@ impl GuiState {
         });
     }
 
-    /// Bandeau : symbole, nom, navigation, mode avancé (figé pendant une émission ou une
-    /// réception).
-    fn header(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
+    /// Bandeau : symbole, nom, navigation (accueil, Envoyer, Recevoir) ; un lien discret quand
+    /// les outils experts sont actifs.
+    fn header(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             brand::symbol(ui, 42.0);
             ui.label(
@@ -396,20 +605,28 @@ impl GuiState {
             );
             ui.add_space(16.0);
             ui.selectable_value(&mut self.screen, Screen::Home, "Accueil");
-            ui.selectable_value(&mut self.screen, Screen::Send, "Envoyer");
-            ui.selectable_value(&mut self.screen, Screen::Receive, "Recevoir");
-            ui.separator();
-            let busy = env.broadcasting || self.recv.running();
-            ui.add_enabled(
-                !busy,
-                egui::Checkbox::new(&mut self.advanced, "Mode avancé"),
-            )
-            .on_hover_text("Paramètres scientifiques : profils, trame, capture.");
+            ui.selectable_value(&mut self.screen, Screen::Send, plain::SEND);
+            if ui
+                .selectable_label(self.screen == Screen::Receive, plain::RECEIVE)
+                .clicked()
+                && self.screen != Screen::Receive
+            {
+                self.go_receive();
+            }
+            if self.advanced {
+                ui.separator();
+                if ui
+                    .link(RichText::new(plain::EXPERT_ACTIVE).color(brand::SPECTRUM))
+                    .clicked()
+                {
+                    self.screen = Screen::About;
+                }
+            }
         });
         ui.separator();
     }
 
-    /// Accueil : deux actions, Envoyer et Recevoir.
+    /// Accueil : deux actions, Envoyer et Recevoir ; « À propos » en bas, discret.
     fn home(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
         ui.vertical_centered(|ui| {
             ui.add_space(16.0);
@@ -421,7 +638,7 @@ impl GuiState {
                     .color(Color32::WHITE),
             );
             ui.label(
-                RichText::new("Les données voyagent par la lumière.")
+                RichText::new(plain::TAGLINE)
                     .size(16.0)
                     .color(brand::PHOTON_BLUE),
             );
@@ -430,44 +647,338 @@ impl GuiState {
                 egui::Button::new(RichText::new(t).size(22.0).strong())
                     .min_size(egui::Vec2::new(240.0, 60.0))
             };
-            if ui.add(big("Envoyer")).clicked() {
+            if ui.add(big(plain::SEND)).clicked() {
                 self.screen = Screen::Send;
             }
-            ui.label(
-                RichText::new("Un fichier, affiché sur cet écran pour une caméra.")
-                    .color(brand::MUTED_DARK),
-            );
+            ui.label(RichText::new(plain::SEND_HINT).color(brand::MUTED_DARK));
             ui.add_space(12.0);
-            if ui.add(big("Recevoir")).clicked() {
-                self.screen = Screen::Receive;
+            if ui.add(big(plain::RECEIVE)).clicked() {
+                self.go_receive();
             }
-            ui.label(
-                RichText::new("Un fichier, filmé par une webcam de cet ordinateur.")
-                    .color(brand::MUTED_DARK),
-            );
-            ui.add_space(20.0);
-            let busy = env.broadcasting || self.recv.running();
-            ui.add_enabled(
-                !busy,
-                egui::Checkbox::new(
-                    &mut self.advanced,
-                    "Mode avancé : paramètres scientifiques (profils, trame, capture)",
-                ),
-            );
-            ui.add_space(8.0);
-            ui.small(
-                RichText::new(
-                    "Aucun réseau, aucun retour : l'émetteur ne sait jamais ce qui a été reçu.",
-                )
-                .color(brand::MUTED_DARK),
-            );
+            ui.label(RichText::new(plain::RECEIVE_HINT).color(brand::MUTED_DARK));
             if env.broadcasting {
-                ui.colored_label(
-                    brand::WARNING,
-                    "Émission en cours : Échap l'arrête immédiatement.",
-                );
+                ui.add_space(8.0);
+                ui.colored_label(brand::WARNING, plain::HOME_SENDING);
+            }
+            ui.add_space(28.0);
+            if ui
+                .link(RichText::new(plain::ABOUT).small().color(brand::MUTED_DARK))
+                .clicked()
+            {
+                self.screen = Screen::About;
             }
         });
+    }
+
+    /// « À propos » : version, prototype de recherche, et l'entrée des « Outils experts »
+    /// (l'ancien mode avancé, pour la session en cours ; figée pendant une émission ou une
+    /// réception).
+    fn about(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
+        ui.vertical_centered(|ui| {
+            ui.add_space(12.0);
+            brand::symbol(ui, 90.0);
+            ui.label(
+                RichText::new("VORQALUX")
+                    .size(28.0)
+                    .strong()
+                    .color(Color32::WHITE),
+            );
+            ui.label(plain::version_line());
+            ui.label(RichText::new(plain::RESEARCH_PROTOTYPE).color(brand::WARNING));
+        });
+        ui.add_space(12.0);
+        ui.label(plain::ABOUT_TEXT);
+        ui.add_space(20.0);
+        ui.label(
+            RichText::new(plain::EXPERT_TOOLS)
+                .strong()
+                .color(brand::SPECTRUM),
+        );
+        ui.label(RichText::new(plain::EXPERT_TEXT).color(brand::MUTED_DARK));
+        let busy = env.broadcasting || self.recv.running();
+        let before = self.advanced;
+        ui.add_enabled(
+            !busy,
+            egui::Checkbox::new(&mut self.advanced, plain::EXPERT_TOGGLE),
+        );
+        if self.advanced && !before {
+            // Les outils experts gardent le bouton « Démarrer la réception » et leur case.
+            self.recv.auto_start = false;
+            self.countdown = Countdown::Off;
+        }
+        ui.add_space(16.0);
+        if self.consent.accepted() {
+            ui.label(plain::CONSENT_GIVEN);
+            if ui.button(plain::CONSENT_REVOKE).clicked() {
+                let _ = self.consent.revoke();
+            }
+        } else {
+            ui.label(plain::CONSENT_MISSING);
+        }
+    }
+
+    /// Écran Envoyer du parcours simple : un fichier, l'avertissement, « Démarrer ». L'écran, la
+    /// surface et les réglages sont décidés par l'application ([`simple_check`]) ; aucune
+    /// information de réception (l'émetteur est aveugle).
+    fn send_simple(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
+        ui.heading(RichText::new(plain::SEND).strong().color(Color32::WHITE));
+        ui.add_space(8.0);
+        if env.broadcasting {
+            self.simple_running(ui, env);
+            return;
+        }
+        if self.simple_after {
+            self.simple_stopped(ui);
+            return;
+        }
+        if let Some(job) = &self.prep {
+            ui.label(RichText::new(plain::PREPARING).strong().size(20.0));
+            ui.label(plain::file_name(&job.path));
+            ui.add(egui::ProgressBar::new(job.fraction().unwrap_or(0.0)).show_percentage());
+            if ui.button(plain::CANCEL).clicked() {
+                self.prep = None; // l'abandon annule la préparation (PrepJob::drop)
+                self.message = None;
+            }
+            return;
+        }
+        let Some(ready) = &self.ready else {
+            self.simple_choose(ui);
+            if let Some((true, raw)) = &self.message {
+                ui.add_space(8.0);
+                problem(ui, plain::PREP_FAILED, raw, "simple_prep");
+            }
+            return;
+        };
+        let name = format!(
+            "{} ({})",
+            plain::file_name(&ready.info.path),
+            plain::file_size(ready.info.size)
+        );
+        let prepared = ready.session.is_some();
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(name).strong().size(18.0));
+            if ui
+                .add_enabled(!self.picking, egui::Button::new(plain::CHOOSE_FILE))
+                .clicked()
+            {
+                self.actions.push(Action::PickFile);
+            }
+        });
+        ui.add_space(8.0);
+        let size = self.ready.as_ref().map_or(0, |r| r.info.size);
+        let check = simple_check(env.displays, env.app_display, self.fast_settings());
+        match &check {
+            Ok((index, mode, p)) => {
+                if let Some(t) = progress::min_duration_s(size, p.fit.net_kio_s) {
+                    ui.label(RichText::new(plain::estimate(t)).size(16.0));
+                }
+                ui.label(match mode {
+                    SurfaceMode::FullScreen => plain::WHERE_FULL_SCREEN,
+                    SurfaceMode::Window => plain::WHERE_WINDOW,
+                });
+                let d = env.displays.iter().find(|d| d.index == *index);
+                details(ui, "simple_plan", |ui| {
+                    if let Some(d) = d {
+                        ui.small(d.label());
+                        for w in d.warnings(self.vrr) {
+                            ui.small(w);
+                        }
+                    }
+                    for l in &p.lines {
+                        ui.small(l);
+                    }
+                    for w in &p.fit.warnings {
+                        ui.small(format!("Repli : {w}"));
+                    }
+                    for w in p.fit.settings.warnings() {
+                        ui.small(w);
+                    }
+                });
+            }
+            Err(pb) => {
+                problem(ui, pb.text, &pb.detail, "simple_check");
+                if ui.button(plain::RETRY).clicked() {
+                    self.actions.push(Action::RefreshDisplays);
+                }
+            }
+        }
+        ui.add_space(8.0);
+        let receiving = self.recv.running();
+        if receiving {
+            ui.colored_label(brand::WARNING, plain::RECEIVING_ELSEWHERE);
+        }
+        let failed = matches!(self.message, Some((true, _)));
+        let ready = check.is_ok() && prepared && !receiving && !failed;
+        let left = self.tick_countdown(std::time::Instant::now(), env.focused, ready);
+        let mut cancel = false;
+        if !self.consent.accepted() {
+            // Première émission sur ce poste : l'avertissement, validé une seule fois.
+            ui.colored_label(brand::WARNING, plain::FLICKER_WARNING);
+            ui.small(RichText::new(plain::FLICKER_ONCE).color(brand::MUTED_DARK));
+            ui.horizontal(|ui| {
+                if ui.add(big_button(plain::UNDERSTOOD)).clicked() {
+                    let _ = self.consent.accept(); // en échec : accord pour la session
+                    if self.countdown != Countdown::Armed {
+                        self.countdown = Countdown::Armed;
+                    }
+                }
+                cancel = ui.add(big_button(plain::CANCEL)).clicked();
+            });
+        } else if let Some(n) = left {
+            ui.label(
+                RichText::new(plain::FLICKER_SOON)
+                    .strong()
+                    .size(24.0)
+                    .color(brand::WARNING),
+            );
+            ui.label(RichText::new(plain::countdown(n)).size(18.0));
+            cancel = ui.add(big_button(plain::CANCEL)).clicked()
+                || ui.input(|i| i.key_pressed(egui::Key::Escape));
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_millis(100));
+        } else {
+            match self.countdown {
+                Countdown::Armed if ready && !env.focused => {
+                    ui.label(plain::CLICK_TO_START);
+                }
+                Countdown::Interrupted => {
+                    ui.label(plain::COUNTDOWN_INTERRUPTED);
+                }
+                _ => {}
+            }
+            ui.horizontal(|ui| {
+                if (self.countdown != Countdown::Armed || !ready)
+                    && ui.add_enabled(ready, big_button(plain::START)).clicked()
+                {
+                    self.countdown = Countdown::Armed;
+                }
+                cancel = ui.add(big_button(plain::CANCEL)).clicked();
+            });
+        }
+        if let Some((true, raw)) = &self.message {
+            ui.add_space(8.0);
+            problem(ui, plain::START_FAILED, raw, "simple_start");
+            if ui.button(plain::RETRY).clicked() {
+                self.message = None;
+                self.countdown = Countdown::Armed;
+                self.actions.push(Action::RefreshDisplays);
+            }
+        }
+        if cancel {
+            self.cancel_send();
+        }
+    }
+
+    /// Choix du fichier : bouton et dépôt.
+    fn simple_choose(&mut self, ui: &mut egui::Ui) {
+        let stroke = if self.hovered {
+            egui::Stroke::new(2.0, brand::PHOTON_BLUE)
+        } else {
+            egui::Stroke::new(1.0, Color32::from_gray(90))
+        };
+        egui::Frame::group(ui.style())
+            .stroke(stroke)
+            .inner_margin(24)
+            .show(ui, |ui| {
+                ui.set_min_height(90.0);
+                ui.vertical_centered(|ui| {
+                    if ui
+                        .add_enabled(!self.picking, big_button(plain::CHOOSE_FILE))
+                        .clicked()
+                    {
+                        self.actions.push(Action::PickFile);
+                    }
+                    ui.label(RichText::new(plain::DROP_HINT).color(brand::MUTED_DARK));
+                });
+            });
+    }
+
+    /// Émission en cours : nom du fichier, consigne, temps écoulé, « Arrêter » ; jamais
+    /// d'information de réception.
+    fn simple_running(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
+        ui.label(
+            RichText::new(plain::SENDING)
+                .strong()
+                .size(22.0)
+                .color(Color32::WHITE),
+        );
+        if let Some(r) = &self.ready {
+            ui.label(RichText::new(plain::file_name(&r.info.path)).size(18.0));
+        }
+        ui.add_space(6.0);
+        ui.label(RichText::new(plain::INSTRUCTION).size(16.0));
+        if let (Some(r), Ok((_, _, p))) = (
+            &self.ready,
+            simple_check(env.displays, env.app_display, self.fast_settings()),
+        ) {
+            if let Some(t) = progress::min_duration_s(r.info.size, p.fit.net_kio_s) {
+                ui.label(plain::estimate(t));
+            }
+        }
+        if let Some(s) = &env.live {
+            ui.label(format!("Temps écoulé : {}", human_duration(s.elapsed_s)));
+        }
+        ui.add_space(6.0);
+        if ui.add(big_button(plain::STOP)).clicked() {
+            self.actions.push(Action::Stop);
+        }
+        ui.label(plain::ESC_HINT);
+        if let Some(s) = &env.live {
+            details(ui, "simple_live", |ui| self.fast_live_details(ui, s));
+        }
+    }
+
+    /// Après une émission : « Émission arrêtée », « Envoyer à nouveau », « Terminer » ; le bilan
+    /// côté émetteur derrière « Détails ».
+    fn simple_stopped(&mut self, ui: &mut egui::Ui) {
+        ui.label(
+            RichText::new(plain::SEND_STOPPED)
+                .strong()
+                .size(22.0)
+                .color(Color32::WHITE),
+        );
+        let failed = self.last_fast.as_ref().is_some_and(|o| o.error.is_some())
+            || matches!(self.message, Some((true, _)));
+        if failed {
+            ui.colored_label(brand::ERROR, plain::SEND_PROBLEM);
+        }
+        let path = self
+            .ready
+            .as_ref()
+            .map(|r| r.info.path.clone())
+            .or_else(|| self.prep.as_ref().map(|j| j.path.clone()));
+        if let Some(p) = path {
+            ui.label(RichText::new(plain::file_name(&p)).size(18.0));
+        }
+        ui.label(plain::NO_RECEIPT);
+        ui.add_space(6.0);
+        let (again, finish) = ui
+            .horizontal(|ui| {
+                (
+                    ui.add(big_button(plain::SEND_AGAIN)).clicked(),
+                    ui.add(big_button(plain::FINISH)).clicked(),
+                )
+            })
+            .inner;
+        details(ui, "simple_end", |ui| {
+            if let Some(o) = &self.last_fast {
+                Self::fast_outcome_grid(ui, o);
+            }
+            if let Some(l) = &self.last_surface {
+                Self::surface_grid(ui, l);
+            }
+            if let Some((_, m)) = &self.message {
+                ui.small(m);
+            }
+        });
+        if again {
+            self.simple_after = false;
+            self.message = None;
+            self.countdown = Countdown::Armed;
+        }
+        if finish {
+            self.finish_send();
+        }
     }
 
     /// Écran Envoyer.
@@ -619,6 +1130,22 @@ impl GuiState {
                         fr(p.states_per_s, 2)
                     ));
                     ui.label(format!("Trame émise : {}.", p.fit.summary()));
+                    if let Some(r) = &self.ready {
+                        let est = |net: f64| {
+                            progress::min_duration_s(r.info.size, net).map(plain::estimate)
+                        };
+                        if window {
+                            let full = fast_plan(d, self.fast_settings(), (d.width, d.height));
+                            if let Some(t) = est(p.fit.net_kio_s) {
+                                ui.label(format!("{t} en fenêtre {} × {}", size.0, size.1));
+                            }
+                            if let Some(t) = full.ok().and_then(|f| est(f.fit.net_kio_s)) {
+                                ui.label(format!("{t} en plein écran sur cet écran"));
+                            }
+                        } else if let Some(t) = est(p.fit.net_kio_s) {
+                            ui.label(t);
+                        }
+                    }
                     for w in &p.fit.warnings {
                         ui.colored_label(brand::WARNING, format!("Repli : {w}"));
                     }
@@ -727,6 +1254,11 @@ impl GuiState {
                 Phase::Ended => "Terminée",
             });
         });
+        self.fast_live_details(ui, s);
+    }
+
+    /// Temps écoulé, cadence, présentations et fenêtre d'émission (côté émetteur).
+    fn fast_live_details(&self, ui: &mut egui::Ui, s: &LiveStats) {
         egui::Grid::new("fast_live")
             .num_columns(2)
             .striped(true)
@@ -1301,22 +1833,13 @@ mod tests {
 
     /// Texte affiché par une image de l'interface (formes de texte).
     fn screen_text(out: &egui::FullOutput) -> String {
-        out.shapes
-            .iter()
-            .filter_map(|c| match &c.shape {
-                egui::Shape::Text(t) => Some(t.galley.text().to_string()),
-                _ => None,
-            })
-            .collect::<Vec<_>>()
-            .join(
-                "
-",
-            )
+        plain::shapes_text(out).join("\n")
     }
 
     /// Chaque écran se dessine sans fenêtre ni GPU (contexte egui hors écran), sans action
-    /// déclenchée, sans réception démarrée ; le parcours simple d'Envoyer est le profil rapide et
-    /// n'affiche aucune information de réception.
+    /// déclenchée, sans réception démarrée ; l'accueil n'a plus de « Mode avancé » ; les outils
+    /// experts (l'ancien mode avancé) gardent tous leurs réglages et n'affichent aucune
+    /// information de réception sur l'écran Envoyer.
     #[test]
     fn screens_draw_headless_and_send_shows_no_reception_data() {
         let mut g = GuiState::new(Arc::new(|| {}), 0);
@@ -1326,6 +1849,8 @@ mod tests {
             displays: &displays,
             live: None,
             broadcasting: false,
+            app_display: 0,
+            focused: false,
         };
         let ctx = egui::Context::default();
         ctx.set_visuals(crate::brand::visuals());
@@ -1340,14 +1865,22 @@ mod tests {
             home.contains("Envoyer") && home.contains("Recevoir"),
             "{home}"
         );
-        assert!(home.contains("Mode avancé"), "{home}");
+        assert!(!home.contains("Mode avancé"), "{home}");
+        assert!(home.contains("À propos"), "{home}");
+        // Outils experts (activés depuis « À propos ») : l'écran Envoyer d'avant.
+        g.screen = Screen::About;
+        let about = frame(&mut g);
+        assert!(about.contains("Outils experts"), "{about}");
+        assert!(about.contains("Prototype de recherche"), "{about}");
+        g.advanced = true;
         g.screen = Screen::Send;
         let send = frame(&mut g);
         assert_eq!(g.effective_profile(), SendProfile::Fast);
-        assert!(send.contains("Profil rapide FF1-H"), "{send}");
+        assert!(send.contains("Profil rapide FF1"), "{send}");
         assert!(send.contains("Démarrer l'émission plein écran"), "{send}");
         assert!(send.contains("Trame émise"), "{send}");
         assert!(send.contains("Fenêtre redimensionnable"), "{send}");
+        assert!(send.contains("Programme de types"), "{send}");
         // Surface « Fenêtre » : préréglage 1280 × 720, trame et replis affichés avant
         // l'émission, aucune action déclenchée.
         g.surface_mode = SurfaceMode::Window;
@@ -1369,21 +1902,412 @@ mod tests {
         for word in ["prouvés", "Trame vue", "Fichier reçu", "Images"] {
             assert!(!send.contains(word), "{word} dans l'écran Envoyer");
         }
-        g.advanced = true;
-        let adv = frame(&mut g);
-        assert!(adv.contains("Programme de types"), "{adv}");
         g.profile = SendProfile::P0;
         let p0 = frame(&mut g);
         assert!(p0.contains("Démarrer la diffusion plein écran"), "{p0}");
-        // Hors mode avancé, le profil P0 choisi n'est plus émis : le parcours simple reste FF1.
-        g.advanced = false;
-        assert_eq!(g.effective_profile(), SendProfile::Fast);
-        assert_eq!(g.fast_settings(), FastForm::default().resolve());
         g.screen = Screen::Receive;
         let recv = frame(&mut g);
         assert!(recv.contains("Démarrer la réception"), "{recv}");
+        assert!(recv.contains("Seuil de pureté"), "{recv}");
+        // Outils experts désactivés : le profil P0 choisi n'est plus émis, le parcours simple
+        // émet le profil des séances.
+        g.advanced = false;
+        assert_eq!(g.effective_profile(), SendProfile::Fast);
+        assert_eq!(g.fast_settings(), FastForm::default().resolve());
         assert!(g.actions.is_empty());
         assert!(!g.recv.running());
+    }
+
+    /// Refus attendu du contrôle du parcours simple.
+    fn refused(r: Result<(usize, SurfaceMode, FastPlan), Problem>) -> Problem {
+        match r {
+            Err(e) => e,
+            Ok(_) => panic!("refus attendu"),
+        }
+    }
+
+    /// Choix automatiques du parcours simple : l'écran de la fenêtre de l'application (repli :
+    /// principal, puis premier), plein écran sur l'écran entier, réglages des séances passés par
+    /// la règle ; outils experts : les choix de l'utilisateur.
+    #[test]
+    fn simple_path_decides_screen_surface_and_settings() {
+        let mut a = display(1280, 720, 60.0, Some(false));
+        a.gdi_name = "A".into();
+        a.primary = false;
+        let mut b = display(3200, 2000, 120.0, Some(false));
+        b.index = 1;
+        b.gdi_name = "B".into();
+        let both = [a.clone(), b.clone()];
+        assert_eq!(crate::displays::auto_display(&both, Some("A")), 0);
+        assert_eq!(crate::displays::auto_display(&both, Some("B")), 1);
+        assert_eq!(crate::displays::auto_display(&both, Some("C")), 1);
+        assert_eq!(crate::displays::auto_display(&both, None), 1);
+        assert_eq!(crate::displays::auto_display(&[], None), 0);
+        let s = || FastForm::default().resolve();
+        let (i, mode, p) = simple_check(&both, 1, s()).unwrap();
+        assert_eq!((i, mode), (1, SurfaceMode::FullScreen));
+        assert!(p.fit.as_requested());
+        // Écran 1280 × 720 : la trame qui tient, sans rien demander.
+        let (i, _, p) = simple_check(&both, 0, s()).unwrap();
+        assert_eq!((i, p.fit.frame), (0, (1280, 720)));
+        assert!(!p.fit.warnings.is_empty());
+        // Refus en langage courant.
+        let mut hdr = b.clone();
+        hdr.hdr_enabled = Some(true);
+        let e = refused(simple_check(&[hdr], 1, s()));
+        assert_eq!(e.text, plain::SCREEN_HDR);
+        assert!(e.detail.contains("HDR"));
+        let mut unknown = b.clone();
+        unknown.refresh_hz_exact = None;
+        unknown.refresh_hz_winit = None;
+        let e = refused(simple_check(&[unknown], 1, s()));
+        assert_eq!(e.text, plain::SCREEN_UNKNOWN);
+        let tiny = display(400, 220, 60.0, Some(false));
+        let e = refused(simple_check(&[tiny], 0, s()));
+        assert_eq!(e.text, plain::SCREEN_TOO_SMALL);
+        assert_eq!(refused(simple_check(&[], 0, s())).text, plain::NO_SCREEN);
+        // Cible de l'émission : automatique hors outils experts, choisie sinon.
+        let mut g = GuiState::new(Arc::new(|| {}), 0);
+        g.display_idx = 0;
+        g.surface_mode = SurfaceMode::Window;
+        assert_eq!(
+            g.send_target(&both, 1),
+            Some((1, SurfaceMode::FullScreen, (3200, 2000)))
+        );
+        g.advanced = true;
+        assert_eq!(
+            g.send_target(&both, 1),
+            Some((0, SurfaceMode::Window, WINDOW_PRESETS[0]))
+        );
+        // Le clic « Recevoir » arme la réception dans le parcours simple seulement.
+        g.recv.cameras = Some(Ok(vec!["Caméra de test".into()]));
+        g.go_receive();
+        assert!(!g.recv.auto_start);
+        g.advanced = false;
+        g.go_receive();
+        assert!(g.recv.auto_start && g.screen == Screen::Receive);
+        g.recv.auto_start = false;
+        assert!(!g.recv.running());
+    }
+
+    /// Fichier temporaire sous le répertoire cible (jamais dans le dépôt), supprimé à la fin.
+    struct Tmp(PathBuf);
+
+    impl Drop for Tmp {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    /// Parcours simple : chaque écran et chaque état, dessinés hors écran, n'emploient aucun
+    /// mot interdit (hors « Détails », replié) ; les textes sont imprimés (liste du rendu).
+    #[test]
+    fn simple_path_screens_use_plain_words() {
+        let dir = std::env::current_exe()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join(format!("vq-winsimple-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let tmp = Tmp(dir);
+        let file = tmp.0.join("photo-vacances.jpg");
+        std::fs::write(&file, vec![7u8; 1_900_000]).unwrap();
+
+        let mut g = GuiState::new(Arc::new(|| {}), 0);
+        // Accord lu et écrit dans le répertoire de test, jamais dans le dossier de données réel.
+        g.consent = Consent::load(Some(tmp.0.join("accord.txt")));
+        g.recv.cameras = Some(Ok(vec!["Caméra de test".into()]));
+        let good = [display(3200, 2000, 120.0, Some(false))];
+        let ctx = egui::Context::default();
+        ctx.set_visuals(crate::brand::visuals());
+        let focus = std::cell::Cell::new(true);
+        let draw =
+            |g: &mut GuiState, displays: &[DisplayInfo], live: Option<LiveStats>, name: &str| {
+                let env = Env {
+                    displays,
+                    broadcasting: live.is_some(),
+                    live,
+                    app_display: 0,
+                    focused: focus.get(),
+                };
+                let out = ctx.run_ui(egui::RawInput::default(), |ui| g.ui(ui, &env));
+                let texts = plain::shapes_text(&out);
+                out.drop_without_applying_deltas();
+                println!("== {name}");
+                for t in &texts {
+                    println!("   {t}");
+                }
+                plain::assert_plain(&texts, name);
+                texts.join("\n")
+            };
+        let t = draw(&mut g, &good, None, "Accueil");
+        assert!(
+            t.contains(plain::SEND) && t.contains(plain::RECEIVE_HINT),
+            "{t}"
+        );
+        assert!(t.contains(plain::ABOUT), "{t}");
+        g.screen = Screen::About;
+        let t = draw(&mut g, &good, None, "À propos (accord pas encore donné)");
+        assert!(t.contains(plain::EXPERT_TOOLS) && t.contains(plain::RESEARCH_PROTOTYPE));
+        assert!(t.contains(plain::CONSENT_MISSING), "{t}");
+        g.screen = Screen::Send;
+        let t = draw(&mut g, &good, None, "Envoyer : choisir un fichier");
+        assert!(
+            t.contains(plain::CHOOSE_FILE) && t.contains(plain::DROP_HINT),
+            "{t}"
+        );
+        g.message = Some((true, "lecture : accès refusé (os error 5)".into()));
+        let t = draw(&mut g, &good, None, "Envoyer : fichier illisible");
+        assert!(
+            t.contains(plain::PREP_FAILED) && t.contains(plain::DETAILS),
+            "{t}"
+        );
+        assert!(!t.contains("os error"), "{t}");
+        g.open_file(file.clone());
+        let t = draw(&mut g, &good, None, "Envoyer : préparation");
+        assert!(
+            t.contains(plain::PREPARING) && t.contains(plain::CANCEL),
+            "{t}"
+        );
+        assert!(t.contains("photo-vacances.jpg"), "{t}");
+        let t0 = std::time::Instant::now();
+        while g.ready.is_none() {
+            assert!(t0.elapsed().as_secs() < 120, "préparation trop longue");
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            g.poll();
+        }
+        assert_eq!(
+            g.countdown,
+            Countdown::Armed,
+            "fichier choisi : rien d'autre à faire"
+        );
+        // Première émission sur ce poste : l'avertissement, validé une fois.
+        let t = draw(&mut g, &good, None, "Envoyer : première émission");
+        for w in [
+            plain::FLICKER_WARNING,
+            plain::FLICKER_ONCE,
+            plain::UNDERSTOOD,
+            plain::CANCEL,
+            plain::WHERE_FULL_SCREEN,
+            plain::DETAILS,
+            "Durée estimée : au moins 5 s",
+            "photo-vacances.jpg (1,9 Mo)",
+        ] {
+            assert!(t.contains(w), "{w} absent : {t}");
+        }
+        assert!(!t.contains("Mode avancé") && !t.contains("Surface"), "{t}");
+        assert_eq!(g.countdown, Countdown::Armed);
+        g.consent.accept().unwrap();
+        // Fenêtre au second plan : le compte à rebours attend.
+        focus.set(false);
+        let t = draw(&mut g, &good, None, "Envoyer : fenêtre au second plan");
+        assert!(t.contains(plain::CLICK_TO_START), "{t}");
+        assert_eq!(g.countdown, Countdown::Armed);
+        focus.set(true);
+        let t = draw(&mut g, &good, None, "Envoyer : compte à rebours");
+        for w in [plain::FLICKER_SOON, "Démarrage dans 3 s", plain::CANCEL] {
+            assert!(t.contains(w), "{w} absent : {t}");
+        }
+        assert!(matches!(g.countdown, Countdown::Running(_)));
+        assert!(
+            !t.contains(plain::FLICKER_WARNING),
+            "avertissement déjà validé : {t}"
+        );
+        focus.set(false);
+        let t = draw(&mut g, &good, None, "Envoyer : compte à rebours interrompu");
+        assert!(
+            t.contains(plain::COUNTDOWN_INTERRUPTED) && t.contains(plain::START),
+            "{t}"
+        );
+        assert_eq!(g.countdown, Countdown::Interrupted);
+        focus.set(true);
+        let mut hdr = good[0].clone();
+        hdr.hdr_enabled = Some(true);
+        let t = draw(&mut g, &[hdr], None, "Envoyer : écran HDR");
+        assert!(
+            t.contains(plain::SCREEN_HDR) && t.contains(plain::RETRY),
+            "{t}"
+        );
+        let mut unknown = good[0].clone();
+        unknown.refresh_hz_exact = None;
+        unknown.refresh_hz_winit = None;
+        let t = draw(&mut g, &[unknown], None, "Envoyer : écran illisible");
+        assert!(t.contains(plain::SCREEN_UNKNOWN), "{t}");
+        let tiny = [display(400, 220, 60.0, Some(false))];
+        let t = draw(&mut g, &tiny, None, "Envoyer : écran trop petit");
+        assert!(t.contains(plain::SCREEN_TOO_SMALL), "{t}");
+        let t = draw(&mut g, &[], None, "Envoyer : aucun écran");
+        assert!(t.contains(plain::NO_SCREEN), "{t}");
+        let small = [display(1280, 720, 60.0, Some(false))];
+        let t = draw(
+            &mut g,
+            &small,
+            None,
+            "Envoyer : petit écran (trame qui tient)",
+        );
+        assert!(
+            t.contains(plain::WHERE_FULL_SCREEN) && !t.contains("Repli"),
+            "{t}"
+        );
+        g.message = Some((true, "fenêtre plein écran : échec de création".into()));
+        let t = draw(&mut g, &good, None, "Envoyer : démarrage impossible");
+        assert!(t.contains(plain::START_FAILED), "{t}");
+        g.message = None;
+        g.screen = Screen::About;
+        let t = draw(&mut g, &good, None, "À propos (accord donné)");
+        assert!(
+            t.contains(plain::CONSENT_GIVEN) && t.contains(plain::CONSENT_REVOKE),
+            "{t}"
+        );
+        g.screen = Screen::Send;
+        // Émission en cours (sans fenêtre : état publié simulé).
+        g.fast_result = Some(Arc::new(Mutex::new(None)));
+        let live = LiveStats {
+            elapsed_s: 12.4,
+            ..LiveStats::default()
+        };
+        let t = draw(
+            &mut g,
+            &good,
+            Some(live.clone()),
+            "Envoyer : émission en cours",
+        );
+        for w in [
+            plain::SENDING,
+            plain::INSTRUCTION,
+            plain::STOP,
+            plain::ESC_HINT,
+            "Durée estimée : au moins",
+        ] {
+            assert!(t.contains(w), "{w} absent : {t}");
+        }
+        for w in ["prouvés", "Images", "Réception", "Visez"] {
+            assert!(!t.contains(w), "{w} : l'émetteur est aveugle : {t}");
+        }
+        g.screen = Screen::Home;
+        let t = draw(&mut g, &good, Some(live), "Accueil : émission en cours");
+        assert!(t.contains(plain::HOME_SENDING), "{t}");
+        g.screen = Screen::Send;
+        // Fin d'émission (bilan absent ici : NOT RUN sans fenêtre).
+        g.fast_result = None;
+        g.on_fast_end(None, None);
+        let t = draw(&mut g, &good, None, "Envoyer : émission arrêtée");
+        for w in [
+            plain::SEND_STOPPED,
+            plain::SEND_AGAIN,
+            plain::FINISH,
+            plain::NO_RECEIPT,
+        ] {
+            assert!(t.contains(w), "{w} absent : {t}");
+        }
+        assert!(!t.contains(plain::SEND_PROBLEM), "{t}");
+        g.message = Some((
+            true,
+            "Émission arrêtée : périphérique graphique perdu".into(),
+        ));
+        let t = draw(&mut g, &good, None, "Envoyer : émission interrompue");
+        assert!(t.contains(plain::SEND_PROBLEM), "{t}");
+        g.finish_send();
+        assert!(g.ready.is_none() && g.prep.is_none() && g.screen == Screen::Home);
+        // Recevoir ouvert sans le clic « Recevoir » : rien ne démarre.
+        g.screen = Screen::Receive;
+        let t = draw(&mut g, &good, None, "Recevoir : au repos");
+        assert!(
+            t.contains(plain::RECEIVE_IDLE) && t.contains(plain::START),
+            "{t}"
+        );
+        assert!(g.actions.is_empty(), "{:?}", g.actions);
+        assert!(!g.recv.running());
+    }
+
+    /// « Zéro appui » (décision du propriétaire du 2026-12-13) : première fois (accord exigé),
+    /// fois suivantes (compte à rebours de 3 s puis émission demandée), annulation, perte du
+    /// premier plan, accord retiré.
+    #[test]
+    fn countdown_starts_the_emission_without_any_press() {
+        use std::time::{Duration, Instant};
+        let d = crate::consent::tests::tmp("rebours");
+        let mut g = GuiState::new(Arc::new(|| {}), 0);
+        g.consent = Consent::load(Some(d.0.join("accord.txt")));
+        let t0 = Instant::now();
+        // Première fois : rien ne démarre sans « J'ai compris ».
+        g.countdown = Countdown::Armed;
+        assert_eq!(g.tick_countdown(t0, true, true), None);
+        assert_eq!(g.countdown, Countdown::Armed);
+        g.consent.accept().unwrap();
+        // Fois suivantes : 3, 2, 1, puis l'émission est demandée, une seule fois.
+        assert_eq!(g.tick_countdown(t0, true, true), Some(3));
+        assert_eq!(
+            g.tick_countdown(t0 + Duration::from_millis(900), true, true),
+            Some(3)
+        );
+        assert_eq!(
+            g.tick_countdown(t0 + Duration::from_millis(1500), true, true),
+            Some(2)
+        );
+        assert_eq!(
+            g.tick_countdown(t0 + Duration::from_millis(2999), true, true),
+            Some(1)
+        );
+        assert!(g.actions.is_empty());
+        assert_eq!(g.tick_countdown(t0 + COUNTDOWN, true, true), None);
+        assert_eq!(g.actions, vec![Action::StartFast]);
+        assert_eq!(g.countdown, Countdown::Off);
+        assert_eq!(g.tick_countdown(t0 + COUNTDOWN * 2, true, true), None);
+        assert_eq!(g.actions.len(), 1, "une seule demande");
+        g.actions.clear();
+        // Fenêtre au second plan : rien ne démarre ; perdu en cours : interrompu.
+        g.countdown = Countdown::Armed;
+        assert_eq!(g.tick_countdown(t0, false, true), None);
+        assert_eq!(g.countdown, Countdown::Armed);
+        assert_eq!(g.tick_countdown(t0, true, true), Some(3));
+        assert_eq!(
+            g.tick_countdown(t0 + Duration::from_secs(1), false, true),
+            None
+        );
+        assert_eq!(g.countdown, Countdown::Interrupted);
+        assert_eq!(
+            g.tick_countdown(t0 + Duration::from_secs(9), true, true),
+            None
+        );
+        assert!(g.actions.is_empty(), "interrompu : jamais relancé seul");
+        // Rien de prêt (écran refusé, réception en cours) : attend.
+        g.countdown = Countdown::Armed;
+        assert_eq!(g.tick_countdown(t0, true, false), None);
+        assert_eq!(g.countdown, Countdown::Armed);
+        // Annuler : rien n'est émis, retour au choix du fichier.
+        assert_eq!(g.tick_countdown(t0, true, true), Some(3));
+        g.screen = Screen::Send;
+        g.cancel_send();
+        assert_eq!(g.countdown, Countdown::Off);
+        assert!(g.ready.is_none() && g.screen == Screen::Send);
+        assert_eq!(g.tick_countdown(t0 + COUNTDOWN, true, true), None);
+        assert!(g.actions.is_empty());
+        // Accord retiré pendant le compte à rebours : il revient à l'attente de l'accord.
+        g.countdown = Countdown::Armed;
+        assert_eq!(g.tick_countdown(t0, true, true), Some(3));
+        g.consent.revoke().unwrap();
+        assert_eq!(g.tick_countdown(t0 + COUNTDOWN, true, true), None);
+        assert_eq!(g.countdown, Countdown::Armed);
+        assert!(g.actions.is_empty());
+        // Quitter l'écran Envoyer interrompt un compte à rebours.
+        g.consent.accept().unwrap();
+        assert_eq!(g.tick_countdown(Instant::now(), true, true), Some(3));
+        g.screen = Screen::Home;
+        let displays = [display(3200, 2000, 120.0, Some(false))];
+        let env = Env {
+            displays: &displays,
+            live: None,
+            broadcasting: false,
+            app_display: 0,
+            focused: true,
+        };
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(egui::RawInput::default(), |ui| g.ui(ui, &env));
+        out.drop_without_applying_deltas();
+        assert_eq!(g.countdown, Countdown::Interrupted);
+        assert!(g.actions.is_empty());
     }
 
     /// L'infobulle ne promet plus la suppression de l'attente finale.

@@ -177,6 +177,14 @@ pub struct ProgressSample {
     pub verified_bytes: Option<u64>,
     /// Taille du fichier, si un manifeste est accepté.
     pub file_size: Option<u64>,
+    /// Nom (assaini) du fichier de la session active, si un manifeste est accepté : affiché
+    /// par l'écran Recevoir de l'application de bureau ; absent de la ligne de la console.
+    pub file_name: Option<String>,
+    /// Symboles (chunk, ESI) nouveaux écrits dans le magasin (cumul, compteur `symbols_unique`
+    /// du récepteur) : progression de la collecte avant toute vérification de chunk.
+    pub symbols_unique: u64,
+    /// Symboles remis au récepteur (cumul, doublons compris) : présence du signal.
+    pub symbols_received: u64,
     /// Fraction prouvée.
     pub fraction: Option<f64>,
     /// Débit utile moyen (octets prouvés par seconde), s'il est positif.
@@ -293,6 +301,13 @@ fn sample(
         blocks_shown: s.blocks.shown,
         verified_bytes: s.progress.as_ref().map(|p| p.verified_bytes),
         file_size: s.progress.as_ref().map(|p| p.file_size),
+        file_name: s
+            .progress
+            .as_ref()
+            .and(s.manifest.as_ref())
+            .map(|m| m.safe_name.clone()),
+        symbols_unique: s.rx_counters.symbols_unique,
+        symbols_received: s.ingest.symbols,
         fraction: s.progress.as_ref().map(|p| p.fraction),
         rate_bytes_per_s: s.throughput.verified_bytes_per_s_avg.filter(|r| *r > 0.0),
         y_mean: live.mean_x100.load(Ordering::Relaxed) as f64 / 100.0,

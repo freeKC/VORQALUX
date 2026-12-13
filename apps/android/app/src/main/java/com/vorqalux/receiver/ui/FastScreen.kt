@@ -234,39 +234,50 @@ private fun fitMatrix(bufW: Double, bufH: Double, sensorOrientation: Int, displa
     return m
 }
 
+/**
+ * Aperçu de la caméra rapide (TextureView, image entière visible) : sa texture est donnée au
+ * modèle, qui ne démarre la caméra qu'une fois l'aperçu disponible. Partagé par l'écran technique
+ * et l'écran simple « Recevoir ».
+ */
+@Composable
+internal fun FastCameraView(fvm: FastViewModel, modifier: Modifier) {
+    val cam by fvm.cameraStatus.collectAsStateWithLifecycle()
+    AndroidView(
+        modifier = modifier,
+        factory = { ctx ->
+            TextureView(ctx).apply {
+                surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                    override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) = fvm.setPreviewTexture(st)
+                    override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) = Unit
+                    override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
+                        fvm.setPreviewTexture(null)
+                        return true
+                    }
+                    override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
+                }
+            }
+        },
+        update = { tv ->
+            val ps = cam.plan?.previewSize
+            if (ps != null && tv.width > 0 && tv.height > 0) {
+                tv.setTransform(
+                    fitMatrix(
+                        ps.width.toDouble(), ps.height.toDouble(), cam.sensorOrientation, fvm.displayRotation,
+                        tv.width.toDouble(), tv.height.toDouble(),
+                    ),
+                )
+            }
+        },
+    )
+}
+
 @Composable
 private fun FastPreview(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot?, modifier: Modifier) {
     val cam by fvm.cameraStatus.collectAsStateWithLifecycle()
     DisposableEffect(Unit) { onDispose { fvm.setPreviewTexture(null) } }
     Box(modifier.clipToBounds().background(Color.Black)) {
         if (!ui.userPaused && ui.phase == FastPhase.CAPTURE) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = { ctx ->
-                    TextureView(ctx).apply {
-                        surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-                            override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) = fvm.setPreviewTexture(st)
-                            override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) = Unit
-                            override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
-                                fvm.setPreviewTexture(null)
-                                return true
-                            }
-                            override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
-                        }
-                    }
-                },
-                update = { tv ->
-                    val ps = cam.plan?.previewSize
-                    if (ps != null && tv.width > 0 && tv.height > 0) {
-                        tv.setTransform(
-                            fitMatrix(
-                                ps.width.toDouble(), ps.height.toDouble(), cam.sensorOrientation, fvm.displayRotation,
-                                tv.width.toDouble(), tv.height.toDouble(),
-                            ),
-                        )
-                    }
-                },
-            )
+            FastCameraView(fvm, Modifier.fillMaxSize())
         }
         Row(
             Modifier
@@ -309,6 +320,7 @@ private fun FastPreview(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot?
 @Composable
 private fun FastPanel(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot?, modifier: Modifier) {
     val cam by fvm.cameraStatus.collectAsStateWithLifecycle()
+    val meter by fvm.meterView.collectAsStateWithLifecycle()
     Column(
         modifier
             .background(MaterialTheme.colorScheme.background)
@@ -358,6 +370,12 @@ private fun FastPanel(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot?, 
                     )
                     KeyValue("Vérifié (Merkle)", "${Format.bytes(p.verifiedBytes)} / ${Format.bytes(p.fileSize)} (${Format.percent(p.fraction)})")
                     KeyValue("Chunks", "${p.verified} vérifiés / ${p.chunkCount}, ${p.partial} partiels, ${p.decoding} en décodage")
+                }
+                // Progression en temps réel (ESTIMATION : symboles utiles collectés ÷ C·K, plafond 99 %).
+                meter?.let { mv ->
+                    KeyValue("Progression (symboles)", "${mv.percent} % : ${Format.count(mv.collected)} / ${Format.count(mv.needed)}")
+                    KeyValue("Temps restant (symboles)", mv.remainingS?.let { Format.duration(it * 1000) } ?: "-")
+                    KeyValue("Signal", mv.signal.name)
                 }
             }
         }

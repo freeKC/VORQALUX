@@ -127,15 +127,21 @@ le moteur existant (API 0.x instable, non publiées comme paquets ; la façade d
 le runtime de réception expérimental du récepteur Android, et la façade d'émission le runtime
 d'émission expérimental de l'émetteur Windows), et une crate interne
 [`vq-frame`](crates/vq-frame) pour les contrats d'image de caméra. Deux applications existent en
-versions de développement, plus un outil en ligne de commande. Ce qui a servi sur du matériel réel :
-l'émetteur Windows en plein écran et le récepteur Android. Les deux applications ont désormais aussi
-des écrans **Envoyer / Recevoir** expérimentaux, **pas encore exécutés sur du matériel réel** : sous
-Windows, un accueil, l'émission dans une fenêtre redimensionnable et la réception par webcam (le
-chemin webcam n'est vérifié que par le rejeu d'une capture enregistrée) ; sous Android, l'émission
-par l'écran du téléphone dans la mise en page de l'application, avec un bouton d'arrêt toujours
-visible (vérifiée sur PC seulement, où les images émises sont redécodées jusqu'au fichier source).
-La trame émise est ajustée à la surface disponible par une règle unique, sans aucun format optique
-nouveau ; ni ABI C, ni autre liaison, ni SDK Web. Les crates de format et de rendu
+versions de développement, plus un outil en ligne de commande. Toutes deux ont un accueil simple
+**Envoyer / Recevoir**, aux réglages automatiques et sans vocabulaire technique (les outils experts
+sont derrière un écran À propos). Ce qui a servi sur du matériel réel : l'émetteur Windows en plein
+écran et le récepteur Android dans les séances filmées, et, le 2026-12-13, l'écran Envoyer de
+l'application Windows reçu par l'écran Recevoir de l'application Android dans trois sessions sur
+trois (fichiers d'environ 1,9 Mo, SHA-256 identique, 10 à 21 s ; un téléphone, un écran, tenu à la
+main, distance non relevée). **Pas encore exécutés sur du matériel réel** : les écrans simplifiés
+ajoutés le même jour (progression d'après les symboles collectés, durée estimée, démarrage sans
+appui après un avertissement de scintillement validé une fois, cible de partage Android), la
+réception par webcam sur une caméra réelle (vérifiée seulement par le rejeu d'une capture
+enregistrée) et l'émission par l'écran du téléphone (vérifiée sur PC seulement, où les images
+émises sont redécodées jusqu'au fichier source). Une émission fenêtrée a été lue par le téléphone
+dans un essai informel dont l'issue n'a pas été relevée. La trame émise est ajustée à la surface
+disponible par une règle unique, sans aucun format optique nouveau ; ni ABI C, ni autre liaison,
+ni SDK Web. Les crates de format et de rendu
 côté émission, le front et le décodeur de réception et le récepteur persistant se compilent en
 WebAssembly ; un petit module de contrôle exécuté sous Node reproduit les vecteurs de test figés et
 reconstruit de bout en bout en mémoire un fichier de 30 000 octets, des états FF1 rendus jusqu'au

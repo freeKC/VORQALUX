@@ -157,6 +157,16 @@ pub fn enumerate(event_loop: &ActiveEventLoop) -> Vec<(DisplayInfo, MonitorHandl
         .collect()
 }
 
+/// Écran d'émission du parcours simple : celui dont le nom GDI est `current` (l'écran où se
+/// trouve la fenêtre de l'application), sinon l'écran principal, sinon le premier énuméré.
+pub fn auto_display(displays: &[DisplayInfo], current: Option<&str>) -> usize {
+    current
+        .and_then(|g| displays.iter().find(|d| d.gdi_name == g))
+        .or_else(|| displays.iter().find(|d| d.primary))
+        .or_else(|| displays.first())
+        .map_or(0, |d| d.index)
+}
+
 /// Identifiant natif d'un écran (nom GDI sous Windows), celui de [`DisplayInfo::gdi_name`].
 #[cfg(windows)]
 pub fn native_id(m: &MonitorHandle) -> String {

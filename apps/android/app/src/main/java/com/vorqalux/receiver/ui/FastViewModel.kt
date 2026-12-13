@@ -14,6 +14,7 @@ import com.vorqalux.receiver.camera.FastCameraStatus
 import com.vorqalux.receiver.camera.FastCaptureSettings
 import com.vorqalux.receiver.core.FastConfig
 import com.vorqalux.receiver.core.FastFinal
+import com.vorqalux.receiver.core.FastManifest
 import com.vorqalux.receiver.core.FastSnapshot
 import com.vorqalux.receiver.core.NativeError
 import com.vorqalux.receiver.core.StoredSession
@@ -104,7 +105,21 @@ data class FastUiState(
     val permissionGranted: Boolean = false,
     /** La dernière demande de permission caméra a été refusée (réglages de l'application proposés). */
     val permissionDenied: Boolean = false,
+    /**
+     * Session du parcours simple (« Recevoir » de l'accueil) : réglages par défaut, fichier
+     * annoncé accepté sans confirmation sauf question ([question]).
+     */
+    val simple: Boolean = false,
+    /** Réglages de la session ouverte (null hors session). */
+    val active: FastSettings? = null,
+    /** Question du parcours simple en attente (fichier volumineux, place insuffisante). */
+    val question: AcceptQuestion? = null,
+    /** Parcours simple : l'acceptation du fichier annoncé a échoué (détail technique). */
+    val acceptError: String? = null,
 )
+
+/** Question posée avant d'accepter un fichier annoncé, dans le parcours simple. */
+data class AcceptQuestion(val manifest: FastManifest, val decision: AutoAccept.Decision, val freeBytes: Long)
 
 /**
  * Coordination du mode rapide FF1 : session native ([FastEngine]), caméra 4K ([FastCamera]),
@@ -124,6 +139,11 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
     val snapshot: StateFlow<FastSnapshot?> = _snapshot
 
     val cameraStatus: StateFlow<FastCameraStatus> = camera.status
+
+    /** Progression en temps réel (symboles collectés), rythme et signal ; null hors session. */
+    private val meter = ReceiveMeter()
+    private val _meter = MutableStateFlow<MeterView?>(null)
+    val meterView: StateFlow<MeterView?> = _meter
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val ctl = Dispatchers.IO.limitedParallelism(1)
@@ -174,7 +194,8 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
         if (foreground == fg) return
         foreground = fg
         viewModelScope.launch(ctl) {
-            if (!engine.isOpen) return@launch
+            // Session finalisée (fin ou écran de fin) : pipeline arrêté, ni pause ni reprise.
+            if (!FastLifecycle.pauseResumeAllowed(engine.isOpen, _ui.value.phase)) return@launch
             try {
                 // Arrière-plan : caméra relâchée, données rendues durables, temps actif arrêté.
                 if (!fg) engine.pause() else if (!_ui.value.userPaused) engine.resume()
@@ -219,18 +240,27 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Ouvre la session native rapide et la caméra 4K (dès que l'aperçu existe). */
-    fun start(cameraId: String?) {
+    /**
+     * Ouvre la session native rapide et la caméra 4K (dès que l'aperçu existe). [simple] : parcours
+     * grand public : réglages PAR DÉFAUT ([FastSettings]) quels que soient ceux enregistrés par
+     * l'écran technique, et fichier annoncé accepté sans confirmation sauf question
+     * ([AutoAccept]) ; la configuration native est la même (acceptation `manual`, confirmée ici).
+     */
+    fun start(cameraId: String?, simple: Boolean = false) {
         if (engine.isOpen || _ui.value.phase == FastPhase.OPENING) return
         if (cameraId == null) {
             _ui.update { it.copy(error = "Aucune caméra arrière exploitable.") }
             return
         }
-        val s = _ui.value.settings
+        val s = if (simple) FastSettings() else _ui.value.settings
+        decidedManifest = null
+        meter.reset()
+        _meter.value = null
         _ui.update {
             it.copy(
                 phase = FastPhase.OPENING, cameraId = cameraId, userPaused = false, error = null, info = null,
                 busy = "Ouverture de la session rapide…", final = null, export = ExportState.Idle,
+                simple = simple, active = s, question = null, acceptError = null,
             )
         }
         viewModelScope.launch(ctl) {
@@ -267,7 +297,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Throwable) {
                 Log.e(TAG, "ouverture de la session rapide", e)
                 runCatching { engine.close() }
-                _ui.update { it.copy(phase = FastPhase.SETUP, busy = null, error = NativeError.from(e).userText()) }
+                _ui.update { it.copy(phase = FastPhase.SETUP, busy = null, active = null, error = NativeError.from(e).userText()) }
             }
         }
     }
@@ -276,6 +306,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
         val paused = !_ui.value.userPaused
         _ui.update { it.copy(userPaused = paused) }
         viewModelScope.launch(ctl) {
+            if (!FastLifecycle.pauseResumeAllowed(engine.isOpen, _ui.value.phase)) return@launch
             try {
                 if (paused) engine.pause() else engine.resume()
             } catch (e: Throwable) {
@@ -292,7 +323,48 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                 _ui.update { it.copy(error = null) }
             } catch (e: Throwable) {
                 setError(e)
+                // Parcours simple : l'échec doit se voir (étape « problème », « Réessayer »).
+                if (_ui.value.simple) _ui.update { it.copy(acceptError = NativeError.from(e).userText()) }
             }
+        }
+    }
+
+    /** Dernier fichier annoncé déjà traité par l'acceptation automatique (un seul passage par fichier). */
+    @Volatile private var decidedManifest: String? = null
+
+    /**
+     * Parcours simple : fichier annoncé ([FastSnapshot.pendingManifest]) accepté tout de suite, ou
+     * question si [AutoAccept] l'exige. Rien après la publication d'un fichier (l'émetteur peut
+     * passer au suivant) ni hors capture.
+     */
+    private fun autoAccept(snap: FastSnapshot) {
+        val u = _ui.value
+        if (!u.simple || u.phase != FastPhase.CAPTURE || snap.finalFile != null) return
+        val m = snap.pendingManifest?.takeIf { snap.state == "AWAIT_CONFIRMATION" }
+        // Question devenue sans objet (l'émetteur est passé à un autre fichier, ou plus rien
+        // n'attend) : elle est retirée, pour ne pas confirmer ni fermer à tort.
+        u.question?.let { q -> if (q.manifest.manifestId != m?.manifestId) _ui.update { it.copy(question = null) } }
+        if (m == null || m.manifestId == decidedManifest) return
+        decidedManifest = m.manifestId
+        val free = storage.freeBytes()
+        when (val d = AutoAccept.decide(m.fileSize, free)) {
+            AutoAccept.Decision.ACCEPT -> {
+                Log.i(TAG, "parcours simple : fichier annoncé accepté sans question (${m.fileSize} octets, $free libres)")
+                confirm(m.manifestId)
+            }
+            else -> _ui.update { it.copy(question = AcceptQuestion(m, d, free)) }
+        }
+    }
+
+    /** Réponse à la question du parcours simple : accepter, ou quitter la session. */
+    fun answerQuestion(accept: Boolean) {
+        val q = _ui.value.question ?: return
+        _ui.update { it.copy(question = null) }
+        if (!accept) {
+            leave()
+        } else if (_snapshot.value?.pendingManifest?.manifestId == q.manifest.manifestId) {
+            // Seulement si ce fichier est encore celui qui attend.
+            confirm(q.manifest.manifestId)
         }
     }
 
@@ -304,9 +376,13 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
         pollJob = null
         _ui.update { it.copy(busy = "Fermeture de la session rapide…") }
         viewModelScope.launch(ctl) {
+            // Un sondage lancé par une ouverture encore en cours au moment de l'appel est arrêté aussi.
+            pollJob?.cancel()
+            pollJob = null
             closeAll()
             _snapshot.value = null
-            _ui.update { it.copy(phase = FastPhase.SETUP, busy = null, userPaused = false) }
+            _meter.value = null
+            _ui.update { it.copy(phase = FastPhase.SETUP, busy = null, userPaused = false, active = null, question = null, acceptError = null) }
             refreshSessions()
         }
     }
@@ -333,9 +409,11 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                     Log.w(TAG, "instantané illisible", e)
                     null
                 }
-                if (snap != null) {
+                // Sondage arrêté pendant la lecture (« Annuler ») : instantané ignoré.
+                if (snap != null && isActive) {
                     _snapshot.value = snap
-                    if (snap.isVerifiedComplete && _ui.value.phase == FastPhase.CAPTURE) onComplete()
+                    _meter.value = meter.update(System.nanoTime() / 1_000_000L, MeterSample.of(snap))
+                    if (snap.isVerifiedComplete && _ui.value.phase == FastPhase.CAPTURE) onComplete() else autoAccept(snap)
                 }
                 delay(POLL_MS)
             }
@@ -344,9 +422,15 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Fichier publié : caméra arrêtée, finalisation (SHA-256 relu sur disque), écran de fin. */
     private fun onComplete() {
-        _ui.update { it.copy(phase = FastPhase.FINALIZING, busy = "Vérification SHA-256 du fichier complet…") }
+        _ui.update { it.copy(phase = FastPhase.FINALIZING, busy = "Vérification SHA-256 du fichier complet…", question = null) }
         reconcileCamera()
         viewModelScope.launch(ctl) {
+            // Session déjà fermée (« Annuler » au même moment) : pas de finalisation, et la phase
+            // de fin posée ci-dessus ne doit pas rester.
+            if (!engine.isOpen) {
+                _ui.update { if (it.phase == FastPhase.FINALIZING) it.copy(phase = FastPhase.SETUP, busy = null) else it }
+                return@launch
+            }
             camera.stop()
             val fin = try {
                 engine.finalizeFile()
@@ -390,7 +474,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
             if (run && !camera.isRunning) {
                 val id = _ui.value.cameraId ?: return@launch
                 Log.i(TAG, "démarrage de la caméra rapide $id")
-                camera.start(id, _ui.value.settings.capture(), preview)
+                camera.start(id, (_ui.value.active ?: _ui.value.settings).capture(), preview)
             } else if (!run && camera.isRunning) {
                 camera.stop()
                 Log.i(TAG, "caméra rapide relâchée")

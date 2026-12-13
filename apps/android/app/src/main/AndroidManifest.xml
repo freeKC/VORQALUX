@@ -27,7 +27,7 @@
         android:usesCleartextTraffic="false"
         tools:targetApi="36">
 
-        <!-- Accueil (lanceur) : Envoyer, Recevoir, Mode avancé. -->
+        <!-- Accueil (lanceur) : Envoyer, Recevoir ; À propos, puis Outils experts. -->
         <activity
             android:name=".start.HomeActivity"
             android:exported="true"
@@ -38,7 +38,8 @@
             </intent-filter>
         </activity>
 
-        <!-- Récepteur existant (« Recevoir »), inchangé ; il n'est plus le lanceur. -->
+        <!-- Récepteur : parcours simple « Recevoir » (extra SCREEN = receive) et écrans techniques
+             (réception rapide, accueil d'origine P0) ; lancé sans extra (bancs) : accueil d'origine. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
@@ -46,12 +47,31 @@
             android:launchMode="singleTask"
             android:theme="@style/Theme.Vorqalux" />
 
-        <!-- Émission par l'écran (« Envoyer ») : orientation verrouillée en paysage pendant l'émission
+        <!-- Émission par l'écran (« Envoyer », parcours simple ; écran technique avec l'extra
+             vq_envoi_expert depuis les Outils experts) : orientation verrouillée en paysage pendant l'émission
              par le code, sans recréation de l'activité (configChanges). -->
         <activity
             android:name=".tx.SendActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
             android:exported="false"
             android:theme="@style/Theme.Vorqalux" />
+        <!-- Cible de partage du système (« Partager », VORQALUX) : relais EXPORTÉ et sans
+             interface, qui ne fait que lire l'intention (fichier par URI content, texte seul) et
+             ouvrir l'écran Envoyer, non exporté, en parcours simple. Un seul élément à la fois
+             (ACTION_SEND_MULTIPLE non déclaré). Aucune permission de stockage : la lecture passe
+             par la permission accordée par l'intention. -->
+        <activity
+            android:name=".tx.ShareActivity"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/share_label"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter android:label="@string/share_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
