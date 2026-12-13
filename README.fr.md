@@ -138,22 +138,17 @@ la trame VORQALUX est vue. Les deux applications ont pour icône le « V » de l
 (icône adaptative sous Android). Ce qui a servi sur du matériel réel : l'émetteur Windows en plein
 écran et le récepteur Android dans les séances filmées, et, le 2026-12-13, l'écran Envoyer de
 l'application Windows reçu par l'écran Recevoir de l'application Android dans trois sessions sur
-trois (fichiers d'environ 1,9 Mo, SHA-256 identique, 10 à 21 s ; un téléphone, un écran, tenu à la
-main, distance non relevée). Le même jour, le téléphone a émis
+trois (fichiers d'environ 1,9 Mo, SHA-256 identique, 10 à 21 s ; jusqu'à 245 Kio/s utiles, un
+fichier de 1,92 Mo étant complet 10,4 s après l'ouverture de l'écran Recevoir, dont 7,6 s de temps
+utile ; un téléphone, un écran, tenu à la main, distance non relevée ; mesure informelle, non
+préenregistrée). Le même jour, le téléphone a émis
 pour la première fois (un défaut qui figeait l'écran Envoyer sur un appareil réel a été trouvé et
 corrigé) : 19,96 états par seconde pendant 371 s à 119,88 Hz mesurés, 0,61 % d'états tenus trop
 longtemps, pixels exacts, trame de 2528 x 1344 dans la mise en page de l'application ; le démarrage
 depuis le menu de partage d'Android et les arrêts immédiats ont été constatés par le propriétaire.
-Toujours le 2026-12-13, l'émission du téléphone (dans la mise en page de l'application) a été filmée
-par la webcam 720p intégrée d'un portable (1280 × 720, 29 images/s) et décodée par l'écran Recevoir
-de l'application Windows, en deux essais (étiquette MESURE). Sans l'aperçu de la caméra : trame
-verrouillée sur 13 % des images, 121 blocs décodés (242 symboles) en 550 s, pour un fichier de
-76,7 Mo hors de portée. Avec l'aperçu : trame verrouillée sur 88 % des images, bandeau lu sur 72 %,
-526 blocs décodés, 1 052 symboles utiles sur les 8 200 nécessaires en 148 s pour un fichier de
-1,93 Mo, arrêté avant la fin : environ 7 symboles par seconde (environ 1,8 Kio/s). Dans les deux
-essais, la webcam n'a lu que le type le plus robuste du programme émis (`c8:0`). La chaîne du
-téléphone vers la webcam fonctionne au niveau de ce type robuste, mais **aucun fichier n'a encore
-été reconstruit dans ce sens** ; le débit accessible à une webcam 720p est une question ouverte.
+Le sens du téléphone vers la webcam d'un PC en est à un stade précoce : la webcam se verrouille déjà
+sur la trame et décode le type le plus robuste du signal, et le travail en cours porte sur le débit (voir
+[les essais du 2026-12-13](docs/reports/ESSAIS_telephone_webcam_2026-12-13.md)).
 **Pas encore exécuté** : l'affichage de la progression d'après les symboles collectés. Une émission fenêtrée a été lue par le téléphone dans un essai informel arrêté à 80 %
 d'un fichier de 25,5 Mo. La trame émise est ajustée à la surface
 disponible par une règle unique, sans aucun format optique nouveau ; ni ABI C, ni autre liaison,
@@ -361,7 +356,7 @@ passent aussi.
 | `apps/cli` | outil de recherche en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) ; il emploie directement des crates internes et n'est pas un exemple des SDK |
 | `apps/desktop` | application Windows, paquet `vorqalux-desktop`, binaire `vorqalux-tx` (wgpu, egui) : émetteur plein écran et ligne de commande au-dessus du runtime d'émission de `crates/vorqalux-tx` ; accueil expérimental Envoyer / Recevoir / Mode avancé, émission dans une fenêtre redimensionnable (la trame est réajustée à la fenêtre, le même fichier se poursuit) et réception par webcam par la bibliothèque de `apps/webcam-rx`, avec un aperçu de la caméra en miroir gardé en mémoire et une question d'accord pour chaque fichier annoncé ; les deux écrans ont servi sur du matériel réel le 2026-12-13 (voir plus haut) |
 | `apps/android` | application Android (Kotlin, Compose, Camera2) : récepteur, avec un mode multicapteur expérimental de débogage, et premier écran Envoyer expérimental (accueil Envoyer / Recevoir / Mode avancé ; première émission sur un appareil le 2026-12-13) ; accord demandé pour chaque fichier annoncé |
-| `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; sur une émission réelle du téléphone, n'a lu que le type robuste et n'a encore reconstruit aucun fichier (voir plus haut) ; aussi une bibliothèque employée par l'écran Recevoir de l'application Windows |
+| `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; premières réceptions d'une émission réelle du téléphone le 2026-12-13, à un stade précoce (voir [le rapport](docs/reports/ESSAIS_telephone_webcam_2026-12-13.md)) ; aussi une bibliothèque employée par l'écran Recevoir de l'application Windows |
 | `lab/` | Optical Lab : workspace séparé de caractérisation du canal écran → caméra |
 | `tools/` | scripts et oracle Python indépendant (`tools/sim`) |
 | `docs/` | architecture, décisions (`docs/adr`), rapports et leurs pièces (`docs/reports`), SBOM |

@@ -134,20 +134,15 @@ applications use the "V" of the visual identity as their icon (an adaptive icon 
 been used on real hardware: the Windows full-screen sender and the Android receiver in the filmed
 sessions, and, on 2026-12-13, the Send screen of the Windows application received by the Receive
 screen of the Android application in three sessions out of three (files of about 1.9 MB, SHA-256
-identical, 10 to 21 s; one phone, one screen, hand-held, distance not recorded). The same day the
+identical, 10 to 21 s; up to 245 KiB/s useful, a 1.92 MB file being complete 10.4 s after the
+Receive screen opened, 7.6 s of which useful time; one phone, one screen, hand-held, distance not
+recorded; informal measurement, not pre-registered). The same day the
 phone emitted for the first time (a defect that froze the Send screen on real devices was found and
 fixed): 19.96 states per second over 371 s at a measured 119.88 Hz, 0.61 % of states held too long,
 exact pixels, frame of 2528 x 1344 inside the application layout; start from the Android share
-sheet and the immediate stops were observed by the owner. Still on 2026-12-13, the phone emission
-(inside the application layout) was filmed by the built-in 720p webcam of a laptop (1280 × 720,
-29 frames/s) and decoded by the Receive screen of the Windows application, in two attempts (label
-MESURE). Without the camera preview: frame locked on 13 % of images, 121 blocks decoded
-(242 symbols) in 550 s, for a 76.7 MB file out of reach. With the preview: frame locked on 88 % of
-images, header band read on 72 %, 526 blocks decoded, 1,052 useful symbols of the 8,200 needed in
-148 s for a 1.93 MB file, stopped before the end: about 7 symbols per second (about 1.8 KiB/s). In
-both attempts the webcam read only the most robust type of the emitted program (`c8:0`). The
-phone-to-webcam chain works at the level of that robust type, but **no file has yet been rebuilt
-in that direction**; the rate a 720p webcam can reach is an open question. **Not yet run**: the
+sheet and the immediate stops were observed by the owner. The direction from the phone to the webcam
+of a PC is at an early stage: the webcam already locks onto the frame and decodes the most robust
+type of the signal, and current work is on the rate (see [the 2026-12-13 trials](docs/reports/ESSAIS_telephone_webcam_2026-12-13.md)). **Not yet run**: the
 progress display from collected symbols. A windowed emission was read by the phone in one informal trial that was
 stopped at 80 % of a 25.5 MB file. The emitted frame is fitted to the available surface by one shared rule, without any new
 optical format; no C ABI, no other
@@ -346,7 +341,7 @@ machine passed on the code of this snapshot (private revision `76618be`): 1,065 
 | `apps/cli` | command-line research tool `vorqalux` (inspection, simulation, offline decoding, benches); it uses internal crates directly and is not an SDK example |
 | `apps/desktop` | Windows application, package `vorqalux-desktop`, binary `vorqalux-tx` (wgpu, egui): full-screen sender and command line on top of the emission runtime of `crates/vorqalux-tx`; experimental home screen Send / Receive / Advanced mode, emission in a resizable window (the frame is refitted to the window, same file continued) and reception by webcam through the `apps/webcam-rx` library, with a mirrored camera preview kept in memory and a consent question for each announced file; both screens were used on real hardware on 2026-12-13 (see above) |
 | `apps/android` | Android application (Kotlin, Compose, Camera2): receiver, with an experimental multi-sensor debug mode, and a first experimental Send screen (home screen Send / Receive / Advanced mode; first emission on a device on 2026-12-13); consent asked for each announced file |
-| `apps/webcam-rx` | experimental webcam receiver for Windows, binary `vq-webcam-rx` (Media Foundation capture into the same native reception session as the phone, persistent resume); depends only on the reception facade; rebuilt the session G file by replaying a recorded capture; on a real phone emission, read the robust type only and rebuilt no file yet (see above); also a library used by the Receive screen of the Windows application |
+| `apps/webcam-rx` | experimental webcam receiver for Windows, binary `vq-webcam-rx` (Media Foundation capture into the same native reception session as the phone, persistent resume); depends only on the reception facade; rebuilt the session G file by replaying a recorded capture; first receptions of a real phone emission on 2026-12-13, at an early stage (see [the report](docs/reports/ESSAIS_telephone_webcam_2026-12-13.md)); also a library used by the Receive screen of the Windows application |
 | `lab/` | Optical Lab: separate workspace to characterise the screen-to-camera channel |
 | `tools/` | scripts and an independent Python oracle (`tools/sim`) |
 | `docs/` | architecture, decision records (`docs/adr`), reports and their data (`docs/reports`), SBOM |
