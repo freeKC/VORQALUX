@@ -1,5 +1,8 @@
 //! Haar discret à moyenne préservée (DOSSIER §4.2) et deuxième étage P1 (§4.5).
 //!
+//! Le deuxième étage P1 ([`A2_MILLI`], [`P1_RANGE_MILLI`], [`p1_children`]) n'est compilé
+//! qu'avec la feature `experimental` (active par défaut ; règle DEP-6, étape MIG-9e).
+//!
 //! Tous les calculs normatifs se font en **millièmes entiers** de luminance linéaire : les
 //! niveaux (300, 700, ±55, ±25) y sont exactement représentables, ce qui rend la synthèse,
 //! l'analyse et la conservation de la moyenne exactes, sans arrondi flottant. Le canvas `f32`
@@ -17,10 +20,12 @@ pub const B_NEUTRAL_MILLI: i32 = 500;
 /// Amplitude des détails du premier étage (a = 0,055).
 pub const A1_MILLI: i32 = 55;
 /// Amplitude des détails du deuxième étage P1 (a2 = 0,025).
+#[cfg(feature = "experimental")]
 pub const A2_MILLI: i32 = 25;
 /// Bornes P0 garanties sous toute combinaison du premier étage.
 pub const P0_RANGE_MILLI: (i32, i32) = (135, 865);
 /// Bornes P1 garanties sous toute combinaison des deux étages.
+#[cfg(feature = "experimental")]
 pub const P1_RANGE_MILLI: (i32, i32) = (60, 940);
 
 /// Coefficients d'un groupe 2 × 2, en millièmes : moyenne `b` et détails `h`, `v`, `d`.
@@ -113,6 +118,7 @@ pub const fn p0_cell(bits: [Option<bool>; 4]) -> [i32; 4] {
 /// Deuxième étage P1 : quatre enfants d'une sous-cellule P0 de valeur `parent`, avec les bits
 /// `[H2, V2, D2]` (`None` = voie fine inactive → coefficient nul). La moyenne des enfants est
 /// exactement `parent`.
+#[cfg(feature = "experimental")]
 pub const fn p1_children(parent: i32, bits: [Option<bool>; 3]) -> [i32; 4] {
     synth(Coeffs {
         b: parent,
@@ -179,6 +185,7 @@ mod tests {
 
     /// 2^16 combinaisons de signes (B, 3 détails du 1er étage, 4 × 3 détails du 2e étage) :
     /// moyenne des parents exacte, bornes 60..940, aucun écrêtage (research_vectors.py).
+    #[cfg(feature = "experimental")]
     #[test]
     fn recursive_65536_states() {
         let (mut lo, mut hi) = (i32::MAX, i32::MIN);
@@ -229,6 +236,7 @@ mod tests {
                 d: 0
             })
         );
+        #[cfg(feature = "experimental")]
         assert_eq!(p1_children(613, [None; 3]), [613; 4]);
         // Bornes avec B neutre et détails actifs.
         for s in 0..8u8 {

@@ -20,7 +20,8 @@ vq-fountain = { path = "../fountain" }
 # Profil rapide FF1 (ADR 0012, lot L4, module `ff1`) : en-tête, lecture des charges de blocs et
 # vue d'un état décodé (trait `DecodedStateView`, MIG-7b) ; crate de format sans E/S, elle ne
 # dépend pas de vq-rx. Depuis MIG-7b, vq-rx ne dépend plus du décodeur (vq-fast). Sans features
-# (MIG-9c) : vq-rx n'emploie ni le rendu ni ses durées, donc ni `rayon` ni `timing`.
+# (MIG-9c) : vq-rx n'emploie ni le rendu ni ses durées, donc ni `rayon` ni `timing` ;
+# `experimental` transmise par celle de vq-rx (MIG-9e).
 vq-ff1 = { path = "../vq-ff1", default-features = false }
 sha2 = "=0.11.0"
 thiserror = "=2.0.21"
@@ -39,11 +40,61 @@ vq-fast = { path = "../fast" }
 # `fs` = stockage sur le système de fichiers (FsStorage, Receiver::open, Receiver::session_dir,
 # FinalFile::path) ; `threads` = fils de décodage (Limits::worker_threads ; sans elle, décodage
 # sur le fil appelant). Sans features : récepteur sur un stockage fourni (MemoryStorage ou
-# celui de l'hôte), sans fichier ni fil (WebAssembly).
+# celui de l'hôte), sans fichier ni fil (WebAssembly). `experimental` (MIG-9e, règle DEP-6,
+# active par défaut aussi) : jeu de codes FF1 expérimental 4 à 6 (Ff1CodeSet::WithExperimental)
+# admissible par Ff1Ingest ; sans elle, codes décidés 0 à 3 seuls.
 [features]
-default = ["fs", "threads"]
+default = ["fs", "threads", "experimental"]
 fs = ["vq-content/fs"]
 threads = ["vq-content/threads"]
+experimental = ["vq-ff1/experimental"]
+
+# Tests d'intégration : récepteur ouvert sur un répertoire (Receiver::open, FsStorage,
+# FinalFile::path), donc feature `fs` (MIG-9e ; `cargo test -p vq-rx --no-default-features`
+# compile et passe les tests internes, qui couvrent aussi MemoryStorage).
+[[test]]
+name = "adversarial"
+required-features = ["fs"]
+
+[[test]]
+name = "bounds"
+required-features = ["fs"]
+
+[[test]]
+name = "ff1_transport"
+required-features = ["fs"]
+
+[[test]]
+name = "fragments"
+required-features = ["fs"]
+
+[[test]]
+name = "funnel"
+required-features = ["fs"]
+
+[[test]]
+name = "multi_sources"
+required-features = ["fs"]
+
+[[test]]
+name = "resume"
+required-features = ["fs"]
+
+[[test]]
+name = "robustness"
+required-features = ["fs"]
+
+[[test]]
+name = "storage"
+required-features = ["fs"]
+
+[[test]]
+name = "transfer"
+required-features = ["fs"]
+
+[[test]]
+name = "volume"
+required-features = ["fs"]
 
 [lints]
 workspace = true

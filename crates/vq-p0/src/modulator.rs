@@ -84,7 +84,9 @@ impl Canvas {
         self.data.get(y as usize * w..(y as usize + 1) * w)
     }
 
-    /// Construction interne à partir de dimensions constantes déjà cohérentes avec `data`.
+    /// Construction interne à partir de dimensions constantes déjà cohérentes avec `data`
+    /// (employée par le seul profil P1, feature `experimental`).
+    #[cfg(feature = "experimental")]
     pub(crate) fn from_parts(width: u32, height: u32, data: Vec<f32>) -> Canvas {
         debug_assert_eq!(data.len(), width as usize * height as usize);
         Canvas {
@@ -94,6 +96,8 @@ impl Canvas {
         }
     }
 
+    /// Pixels modifiables (employés par le seul profil P1, feature `experimental`).
+    #[cfg(feature = "experimental")]
     pub(crate) fn data_mut(&mut self) -> &mut [f32] {
         &mut self.data
     }

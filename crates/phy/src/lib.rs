@@ -39,7 +39,11 @@
 //! (tuiles du démodulateur en parallèle si [`demod::DemodConfig::parallel`] ; sans elle, sur le
 //! fil appelant, mêmes résultats) et `timing` (durées [`demod::CaptureReport::timings`] ; sans
 //! elle, aucune lecture d'horloge et durées nulles). Sans elles, la crate ne lance aucun fil et
-//! ne lit pas l'horloge (WebAssembly mono-fil).
+//! ne lit pas l'horloge (WebAssembly mono-fil). Étape MIG-9e, actives par défaut aussi : `png`
+//! (active la feature `png` de `vq-frame` : lecture de captures PNG par
+//! `frame::ReplaySource` ; sans elle, `vq-phy` ne lit aucun PNG) et `experimental` (règle DEP-6 :
+//! profil expérimental P1 de `vq-p0`, réexporté sous [`p1`], et deuxième étage P1 de
+//! [`haar`] ; sans elle, P0 seul).
 
 #![forbid(unsafe_code)]
 
@@ -53,7 +57,10 @@ mod linalg;
 pub mod rxprofile;
 pub mod sample;
 // Format et émission P0 (MIG-5) : modules de vq-p0 réexportés entiers sous leurs anciens chemins.
-pub use vq_p0::{aruco, haar, modulator, p1, profile, srgb};
+pub use vq_p0::{aruco, haar, modulator, profile, srgb};
+// Profil expérimental P1 : feature `experimental` (DEP-6, MIG-9e).
+#[cfg(feature = "experimental")]
+pub use vq_p0::p1;
 
 pub use demod::{CaptureReport, DemodConfig, Demodulator, PacketObservation};
 pub use modulator::{Canvas, FrameState, LaneReading, LaneWord, Modulator, TileLanes};

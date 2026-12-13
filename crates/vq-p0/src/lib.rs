@@ -10,7 +10,10 @@
 //! * [`haar`] : synthèse/analyse exactes (premier étage P0, deuxième étage P1) ;
 //! * [`modulator`] : `FrameState` → canvas linéaire 416 × 224, rendu incrémental ;
 //! * [`srgb`] : conversion sRGB 8 bits unique et placement entier au plus proche voisin ;
-//! * [`p1`] : profil expérimental P1-Turbo (canvas 832 × 448, voies H2/V2/D2).
+//! * [`p1`] : profil expérimental P1-Turbo (canvas 832 × 448, voies H2/V2/D2), compilé
+//!   seulement avec la feature `experimental` (active par défaut ; règle DEP-6 de
+//!   `docs/product/SDK_ARCHITECTURE.md` § 5, étape MIG-9e), comme le deuxième étage P1 de
+//!   [`haar`].
 //!
 //! [`modulator::read_ideal`] reste la référence sans canal du démodulateur de `vq-phy`.
 
@@ -19,6 +22,7 @@
 pub mod aruco;
 pub mod haar;
 pub mod modulator;
+#[cfg(feature = "experimental")]
 pub mod p1;
 pub mod profile;
 pub mod srgb;

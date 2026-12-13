@@ -32,6 +32,9 @@
 //! [`Receiver::session_dir`], [`FinalFile::path`]) et `threads` (fils de décodage de
 //! [`Limits::worker_threads`] ; sans elle, décodage sur le fil appelant, mêmes résultats). Sans
 //! features, la crate ne touche ni au système de fichiers ni aux fils (WebAssembly).
+//! `experimental` (MIG-9e, règle DEP-6, active par défaut) : transmise à `vq-ff1`, elle rend
+//! admissible le jeu de codes FF1 expérimental (`Ff1CodeSet::WithExperimental`) par
+//! [`ff1::Ff1Ingest`] ; sans elle, codes décidés 0 à 3 seuls.
 //!
 //! Usage :
 //!

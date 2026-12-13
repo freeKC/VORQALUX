@@ -14,9 +14,10 @@ edition = "2021"
 publish = false
 
 [dependencies]
-# Features explicites (MIG-9d) : front et LDPC en parallèle, durées des comptes rendus.
-vq-fast = { path = "..", features = ["rayon", "timing"] }
-vq-softfec = { path = "../../softfec" }
+# Features explicites (MIG-9d) : front et LDPC en parallèle, durées des comptes rendus ; MIG-9e :
+# codes FF1 expérimentaux 4 à 6 (règle DEP-6), aussi employés directement par vq-softfec.
+vq-fast = { path = "..", features = ["rayon", "timing", "experimental"] }
+vq-softfec = { path = "../../softfec", features = ["experimental"] }
 vq-wire = { path = "../../wire" }
 # Homographie et motifs ArUco de la caméra synthétique partagée avec les tests
 # (tests/common/synth.rs, inclus par #[path]).

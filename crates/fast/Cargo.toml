@@ -19,8 +19,9 @@ vq-ff1 = { path = "../vq-ff1", default-features = false }
 vq-phy = { path = "../phy", default-features = false }
 # CRC32C et Reed-Solomon RS(32,24) des bandeaux (crate interne).
 vq-wire = { path = "../wire" }
-# SplitMix64 (permutation π), échelle des LLR, décodeurs LDPC (crate interne).
-vq-softfec = { path = "../softfec" }
+# SplitMix64 (permutation π), échelle des LLR, décodeurs LDPC (crate interne). Feature
+# experimental transmise par celle de vq-fast (MIG-9e) : défaut désactivé ici.
+vq-softfec = { path = "../softfec", default-features = false }
 # Lecture des règles et recalage par tuiles en parallèle, comme le labo (résultats identiques
 # en séquentiel : chaque élément est calculé indépendamment, ordre de collecte conservé).
 # Facultatif depuis MIG-9d (feature rayon).
@@ -34,11 +35,57 @@ rayon = { version = "=1.12.0", optional = true }
 #             d'horloge et durées nulles (aucune décision n'en dépend) ; transmise à vq-phy et vq-ff1 ;
 #   threads : pipeline temps réel à fils (ff1::realtime) ; implique timing (files, chien de garde
 #             et compteurs mesurés à l'horloge) ; sans elle, récepteur hors ligne seul.
+#   experimental (MIG-9e, règle DEP-6) : codes FF1 expérimentaux 4 à 6 (Ff1CodeSet::
+#             WithExperimental, admis par le récepteur sur demande explicite) ; transmise à
+#             vq-softfec, vq-ff1 et vq-phy (profil P1) ; sans elle, codes décidés 0 à 3 seuls.
 [features]
-default = ["rayon", "timing", "threads"]
+default = ["rayon", "timing", "threads", "experimental"]
 rayon = ["dep:rayon", "vq-phy/rayon", "vq-ff1/rayon"]
 timing = ["vq-phy/timing", "vq-ff1/timing"]
 threads = ["timing"]
+experimental = ["vq-softfec/experimental", "vq-ff1/experimental", "vq-phy/experimental"]
+
+# Cibles qui exigent des features (MIG-9e) : `cargo test -p vq-fast --no-default-features`
+# compile et passe le reste (bibliothèque, tests hors ligne, documentation).
+#   threads      : pipeline temps réel (ff1::realtime) ;
+#   rayon        : pool rayon explicite ;
+#   timing       : durées mesurées (bancs) ;
+#   experimental : codes FF1 expérimentaux 4 à 6 (Ff1CodeSet::WithExperimental).
+[[test]]
+name = "ff1_degraded"
+required-features = ["experimental"]
+
+[[test]]
+name = "ff1_golden"
+required-features = ["experimental"]
+
+[[test]]
+name = "ff1_hostile"
+required-features = ["experimental"]
+
+[[test]]
+name = "ff1_loop"
+required-features = ["experimental"]
+
+[[test]]
+name = "ff1_mixed"
+required-features = ["threads"]
+
+[[test]]
+name = "ff1_neighbor"
+required-features = ["threads", "rayon"]
+
+[[test]]
+name = "ff1_realtime"
+required-features = ["threads"]
+
+[[example]]
+name = "ff1_bench"
+required-features = ["rayon", "timing", "experimental"]
+
+[[example]]
+name = "ff1_rt"
+required-features = ["experimental"]
 
 [lints]
 workspace = true

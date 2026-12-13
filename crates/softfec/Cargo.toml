@@ -15,12 +15,39 @@ description = "Blocs LDPC à décision souple (codes IRA du labo, décodeur enti
 vq-wire = { path = "../wire" }
 thiserror = "=2.0.21"
 
+# Feature (MIG-9e, règle DEP-6 de SDK_ARCHITECTURE.md § 5, décision A10 du § 20), active par
+# défaut : constructions natives inchangées.
+#   experimental : codes FF1 EXPÉRIMENTAUX 4 à 6 (FF1_EXPERIMENTAL_CODES,
+#                  Ff1CodeSet::WithExperimental) et module selftest (ses vecteurs figés couvrent
+#                  ces codes) ; sans elle, seuls les codes décidés 0 à 3 existent.
+[features]
+default = ["experimental"]
+experimental = []
+
 [dev-dependencies]
 # Empreintes SHA-256 des vecteurs de conformité au labo.
 sha2 = "=0.11.0"
 # Banc et tests de seuil : blocs décodés en parallèle (les taux d'erreur ne dépendent pas de
 # l'ordre ; les débits, eux, sont mesurés sur un seul fil).
 rayon = "=1.12.0"
+
+# Cibles qui emploient les codes expérimentaux 4 à 6 ou le module selftest (MIG-9e) : compilées
+# seulement avec la feature `experimental` (`cargo test --no-default-features` les saute).
+[[test]]
+name = "block"
+required-features = ["experimental"]
+
+[[test]]
+name = "int_vectors"
+required-features = ["experimental"]
+
+[[test]]
+name = "lab_conformance"
+required-features = ["experimental"]
+
+[[example]]
+name = "softfec_bench"
+required-features = ["experimental"]
 
 [lints]
 workspace = true

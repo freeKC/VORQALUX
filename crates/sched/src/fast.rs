@@ -1743,7 +1743,10 @@ mod tests {
             .collect::<String>()
     }
 
-    /// Fichier d'essai déterministe de `len` octets (dossier temporaire propre au test).
+    /// Fichier d'essai déterministe de `len` octets (dossier temporaire propre au test). Les
+    /// essais du producteur qui ouvrent un fichier exigent la feature `fs` (MIG-9e : tests
+    /// internes compilables sans features).
+    #[cfg(feature = "fs")]
     fn test_file(name: &str, len: usize) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("vq-sched-fast-{}-{name}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -1762,6 +1765,7 @@ mod tests {
     }
 
     /// Empreinte des charges produites par [`Ff1StateProducer`] (session à un type).
+    #[cfg(feature = "fs")]
     fn producer_digest(format: Ff1Format, config: FastConfig, c0: u32, states: usize) -> String {
         use sha2::{Digest, Sha256};
         let path = test_file(&format!("prod{}{}", format.code, config.window), 700_000);
@@ -1831,6 +1835,8 @@ mod tests {
         for (i, (p, n, wrap, want)) in cases.into_iter().enumerate() {
             assert_eq!(carousel_digest(p, n, wrap), want, "cas {}", i + 1);
         }
+        // Producteur sur un fichier : feature `fs`.
+        #[cfg(feature = "fs")]
         let f = Ff1Format {
             width: 1280,
             height: 800,
@@ -1838,16 +1844,20 @@ mod tests {
             cell_px: 2,
             code: 1,
         };
+        #[cfg(feature = "fs")]
         assert_eq!(
             producer_digest(f, FastConfig::default(), u32::MAX - 3, 60),
             "72e4aa4edbfb3bdde20d9ff5fc6b94c8f03801d68a5717bee4c877e36e963e6c"
         );
+        #[cfg(feature = "fs")]
         let f3 = Ff1Format { code: 3, ..f };
+        #[cfg(feature = "fs")]
         let cfg = FastConfig {
             window: 1,
             catchup_permille: 100,
             ..FastConfig::default()
         };
+        #[cfg(feature = "fs")]
         assert_eq!(
             producer_digest(f3, cfg, 77, 60),
             "ee67b44cdf9e3d1c75e245e04b3d12c1c8d817ec7eb83d65d584abeac6269ec1"
@@ -2424,6 +2434,7 @@ mod tests {
     /// Producteur d'une session mêlée (G-A et G-C sur 3200 × 2000, M = 20) : type de chaque état
     /// `T[compteur mod p]`, `B_t` charges de `8 + 256·m_t` octets, drapeaux de session mêlée,
     /// reprise ; un programme à un type produit exactement les états de [`Ff1StateProducer::new`].
+    #[cfg(feature = "fs")]
     #[test]
     fn producer_follows_the_program_table() {
         let path = test_file("prog", 700_000);

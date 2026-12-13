@@ -88,6 +88,10 @@ pub const FF1_CODES: [(u8, usize, u32, u32); 4] = [
 /// `num` ET `n` multiple de `den` existent : 3/4 n'existe qu'à `m` ∈ {3, 6, 9, 12} et 5/6 qu'à
 /// `m` ∈ {3, 8} (`m ≤ 12`) ; 7/8 (`m` ∈ {4, 11} : 9 472 ou 25 856 bits) n'est pas retenu. 4/5
 /// (`m` = 7) s'intercale entre 3/4 et 5/6.
+///
+/// Présente seulement avec la feature `experimental` (active par défaut ; règle DEP-6 de
+/// `docs/product/SDK_ARCHITECTURE.md` § 5, étape MIG-9e).
+#[cfg(feature = "experimental")]
 pub const FF1_EXPERIMENTAL_CODES: [(u8, usize, u32, u32); 3] =
     [(4, 16512, 3, 4), (5, 18040, 4, 5), (6, 19776, 5, 6)];
 
@@ -99,6 +103,8 @@ pub enum Ff1CodeSet {
     Decided,
     /// Identifiants décidés plus les codes EXPÉRIMENTAUX 4 à 6 ([`FF1_EXPERIMENTAL_CODES`]) :
     /// outils de labo, bancs, tests et option explicite `--experimental-codes` seulement.
+    /// Variante présente seulement avec la feature `experimental` (active par défaut, DEP-6).
+    #[cfg(feature = "experimental")]
     WithExperimental,
 }
 
@@ -107,6 +113,7 @@ impl Ff1CodeSet {
     pub fn entries(self) -> impl Iterator<Item = (u8, usize, u32, u32)> {
         let extra: &'static [(u8, usize, u32, u32)] = match self {
             Ff1CodeSet::Decided => &[],
+            #[cfg(feature = "experimental")]
             Ff1CodeSet::WithExperimental => &FF1_EXPERIMENTAL_CODES,
         };
         FF1_CODES.iter().chain(extra).copied()
@@ -566,6 +573,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "experimental")]
     #[test]
     fn ff1_aligned_codes_have_aligned_payloads() {
         for (id, n, num, den) in Ff1CodeSet::WithExperimental.entries() {
@@ -614,6 +622,7 @@ mod tests {
     /// Codes de rendement élevé (lot « hauts rendements ») : rendements et `m` attendus, et
     /// aucun autre `m ≤ 12` ne donnerait un code aligné de rendement 3/4 ou 5/6 (contraintes de
     /// `LdpcCode::standard` : `n % den = 0`, `k % 8 = 0`).
+    #[cfg(feature = "experimental")]
     #[test]
     fn ff1_high_rate_codes_and_their_alignment_constraints() {
         let want = [

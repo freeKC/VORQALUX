@@ -16,12 +16,15 @@ vq-wire = { path = "../wire" }
 vq-content = { path = "../content", default-features = false }
 vq-fountain = { path = "../fountain" }
 # Voies et état optique P0 (format P0, crate interne) : vq-p0 au lieu de vq-phy (réception P0)
-# depuis MIG-5, règle DEP-1.
-vq-p0 = { path = "../vq-p0" }
+# depuis MIG-5, règle DEP-1. Feature experimental (P1) transmise par celle de vq-sched (MIG-9e) :
+# défaut désactivé ici.
+vq-p0 = { path = "../vq-p0", default-features = false }
 # Profil rapide FF1 (ADR 0012, lot L4) : format, capacité d'un état, charges de blocs (crate
 # interne, sans E/S ; aucune dépendance circulaire : vq-ff1 ne dépend pas de vq-sched). Format
-# seul depuis MIG-4 : vq-ff1 au lieu de vq-fast (réception FF1), règle DEP-1.
-vq-ff1 = { path = "../vq-ff1" }
+# seul depuis MIG-4 : vq-ff1 au lieu de vq-fast (réception FF1), règle DEP-1. Features rayon,
+# timing et experimental transmises par celles de vq-sched (MIG-9e) : défaut désactivé ici, de
+# sorte qu'un module WebAssembly emploie le producteur d'états FF1 sans horloge ni rayon.
+vq-ff1 = { path = "../vq-ff1", default-features = false }
 # SHA-256 : dérivation des permissions affines R1-S (RECHERCHE_V2 §3.2).
 sha2 = "=0.11.0"
 thiserror = "=2.0.21"
@@ -30,10 +33,53 @@ thiserror = "=2.0.21"
 # inchangées) : `fs` (TxSession::open sur un chemin ; préparation d'un fichier par vq-content) et
 # `threads` (FramePipeline, pré-calcul P0 sur un fil ; préparation à deux fils de vq-content).
 # Sans elles : TxSession::from_source et préparation mono-fil.
+# Étape MIG-9e, actives par défaut aussi, simples relais (vq-sched ne rend aucune image et ne lit
+# aucune durée) : `rayon` et `timing` (rendu parallèle et durées de rendu de vq-ff1, pour les
+# dépendants qui rendent les états produits) et `experimental` (règle DEP-6 : codes FF1
+# expérimentaux 4 à 6 de vq-ff1, profil P1 de vq-p0). Sans elles : producteur d'états FF1 et
+# carrousels inchangés, sans horloge ni fil.
 [features]
-default = ["fs", "threads"]
+default = ["fs", "threads", "rayon", "timing", "experimental"]
 fs = ["vq-content/fs"]
 threads = ["vq-content/threads"]
+rayon = ["vq-ff1/rayon"]
+timing = ["vq-ff1/timing"]
+experimental = ["vq-ff1/experimental", "vq-p0/experimental"]
+
+# Cibles qui ouvrent un fichier (`fs`) ou lancent le pré-calcul à fils (`threads`) : compilées
+# seulement avec ces features (MIG-9e ; `cargo test -p vq-sched --no-default-features` compile et
+# passe le reste).
+[[test]]
+name = "end_to_end"
+required-features = ["fs"]
+
+[[test]]
+name = "joint"
+required-features = ["fs"]
+
+[[test]]
+name = "session"
+required-features = ["fs"]
+
+[[test]]
+name = "emission_distinct"
+required-features = ["fs"]
+
+[[test]]
+name = "source"
+required-features = ["fs"]
+
+[[test]]
+name = "broadcast"
+required-features = ["fs", "threads"]
+
+[[test]]
+name = "emission_counters"
+required-features = ["fs", "threads"]
+
+[[example]]
+name = "tx_bench"
+required-features = ["fs", "threads"]
 
 [lints]
 workspace = true

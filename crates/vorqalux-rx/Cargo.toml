@@ -31,8 +31,9 @@ vq-phy = { path = "../phy", features = ["rayon", "timing"] }
 vq-frame = { path = "../vq-frame" }
 # Réception FF1 : récepteur hors ligne, pipeline temps réel, bandeau et format. Features
 # explicites (MIG-9d) : pipeline temps réel et chien de garde (threads), durées (timing), front
-# et LDPC hors ligne en parallèle (rayon).
-vq-fast = { path = "../fast", features = ["rayon", "timing", "threads"] }
+# et LDPC hors ligne en parallèle (rayon) ; MIG-9e : codes FF1 expérimentaux 4 à 6 sur demande
+# explicite de la configuration du runtime (experimental, règle DEP-6).
+vq-fast = { path = "../fast", features = ["rayon", "timing", "threads", "experimental"] }
 # Paquets V1 et manifeste V1 lus par le récepteur.
 vq-wire = { path = "../wire" }
 # Assainissement du nom reçu (sanitize_name).

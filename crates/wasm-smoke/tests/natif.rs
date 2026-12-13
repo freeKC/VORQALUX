@@ -100,9 +100,10 @@ fn attendus_derives_des_vecteurs_figes() {
         format!("1 état(s), {blocs} bloc(s) décodé(s), 0 perdu(s)")
     );
     assert_eq!(valeur(&a, "raptorq-k40-aller-retour"), "ok");
-    // Reconstruction en mémoire (MIG-9c) : fichier relu depuis le stockage de SHA-256 égal à
-    // celui de la source, identique octet pour octet ; le stockage ne garde que le manifeste, le
-    // journal et le fichier publié (magasin de symboles supprimé à la finalisation).
+    // Reconstruction en mémoire (MIG-9c ; états produits par vq-sched depuis MIG-9e) : fichier
+    // relu depuis le stockage de SHA-256 égal à celui de la source, identique octet pour octet ;
+    // le stockage ne garde que le manifeste, le journal et le fichier publié (magasin de symboles
+    // supprimé à la finalisation).
     assert_eq!(
         valeur(&a, "reconstruction-memoire-sha256"),
         valeur(&a, "reconstruction-memoire-source-sha256")

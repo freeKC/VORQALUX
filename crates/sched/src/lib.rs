@@ -25,7 +25,10 @@
 //!
 //! Features, actives par défaut (étape MIG-9b) : `fs` (`TxSession::open` sur un chemin) et
 //! `threads` (`FramePipeline`, préparation à deux fils) ; sans elles, [`TxSession::from_source`]
-//! et la préparation mono-fil de `vq-content` restent disponibles.
+//! et la préparation mono-fil de `vq-content` restent disponibles. Étape MIG-9e, actives par
+//! défaut aussi, simples relais vers `vq-ff1` (et `vq-p0`) : `rayon`, `timing` et `experimental`
+//! (règle DEP-6 : codes FF1 expérimentaux 4 à 6, profil P1) ; sans elles, [`Ff1StateProducer`]
+//! produit les mêmes états sans tirer ni rayon ni lecture d'horloge (WebAssembly).
 
 #![forbid(unsafe_code)]
 

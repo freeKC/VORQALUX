@@ -291,6 +291,7 @@ mod tests {
             Ff1Header::from_message(&m),
             Err(BannerError::Format(FormatError::Code(4)))
         );
+        #[cfg(feature = "experimental")]
         assert_eq!(
             Ff1Header::from_message_in(&m, Ff1CodeSet::WithExperimental).map(|x| x.format.code),
             Ok(4)

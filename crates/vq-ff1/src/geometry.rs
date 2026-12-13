@@ -606,7 +606,8 @@ mod tests {
 
     /// Table D4 de l'ADR 0012 (CALCUL sur 1 102 500 et 1 282 050 cellules de données), plus le
     /// code 3 (décidé le 2026-12-03) et les codes expérimentaux 4 à 6 (jeu `WithExperimental` ;
-    /// refusés par le jeu du produit).
+    /// refusés par le jeu du produit). Feature `experimental` : la table mêle les deux jeux.
+    #[cfg(feature = "experimental")]
     #[test]
     fn adr_table_d4_blocks_and_padding() {
         let f = |module, code| Ff1Format {
@@ -701,14 +702,18 @@ mod tests {
             assert_eq!(f.validate(), Err(e), "{f:?}");
             assert_eq!(Ff1Geometry::new(f).err(), Some(e));
         }
-        // Codes expérimentaux : admis seulement sur demande explicite ; 7 à 15 jamais.
+        // Codes expérimentaux : admis seulement sur demande explicite ; 7 à 15 jamais (feature
+        // `experimental`).
+        #[cfg(feature = "experimental")]
         let x = Ff1CodeSet::WithExperimental;
+        #[cfg(feature = "experimental")]
         for code in 0u8..=6 {
             assert!(
                 Ff1Format { code, ..ok }.validate_in(x).is_ok(),
                 "code {code}"
             );
         }
+        #[cfg(feature = "experimental")]
         for code in 7u8..=15 {
             let f = Ff1Format { code, ..ok };
             assert_eq!(f.validate_in(x), Err(FormatError::Code(code)));

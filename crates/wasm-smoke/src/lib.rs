@@ -19,10 +19,12 @@
 //!   émises, ligne `ff1-1-charges`), et nombre d'états et de blocs décodés ;
 //! * `raptorq-k40-*` : aller-retour RaptorQ de `vq-fountain` (aucun vecteur figé RaptorQ dans le
 //!   dépôt, voir `crates/fountain/tests/conformance.rs` : empreinte relevée par le calcul natif) ;
-//! * `reconstruction-memoire-*` : un fichier de 30 000 octets préparé depuis la mémoire, émis en
-//!   états FF1 (1920 × 1080, M = 8, code 3), rendu, relu par `Ff1Receiver`, puis reçu par le
-//!   récepteur persistant de `vq-rx` sur `MemoryStorage` (sans fichier ni fil) jusqu'au fichier
-//!   publié, relu depuis le stockage : SHA-256 de la source et du fichier relu (égaux), bilan et
+//! * `reconstruction-memoire-*` : un fichier de 30 000 octets émis depuis la mémoire par la
+//!   session d'émission et le producteur d'états FF1 de `vq-sched` (`TxSession::from_source`,
+//!   `Ff1StateProducer`, sans features : ni fichier, ni fil, ni horloge ; MIG-9e), en états FF1
+//!   (1920 × 1080, M = 8, code 3), rendu, relu par `Ff1Receiver`, puis reçu par le récepteur
+//!   persistant de `vq-rx` sur `MemoryStorage` (sans fichier ni fil) jusqu'au fichier publié,
+//!   relu depuis le stockage : SHA-256 de la source et du fichier relu (égaux), bilan et
 //!   fichiers du stockage avec leur taille.
 //!
 //! Exports C (module `.wasm`) : [`vq_smoke_calculer`] calcule la liste et rend sa longueur en
@@ -36,7 +38,7 @@ use std::io::Read as _;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
-use vq_content::{prepare_source, MemorySource};
+use vq_content::MemorySource;
 use vq_fast::ff1::{Ff1Receiver, Ff1ReceiverConfig};
 use vq_fast::front::FrameInput;
 use vq_ff1::packet::{build_payload, BlockHeader, BlockKind, SYMBOL_LEN};
@@ -45,6 +47,7 @@ use vq_fountain::{BlockDecoder, BlockEncoder};
 use vq_frame::{FrameMeta, OwnedFrame, SourceKind};
 use vq_rx::ff1::{ff1_limits, Ff1Ingest};
 use vq_rx::{MemoryStorage, Receiver};
+use vq_sched::{FastConfig, Ff1StateProducer, TxConfig, TxSession};
 use vq_softfec::prng::SplitMix;
 
 fn hex(b: &[u8]) -> String {
@@ -268,35 +271,35 @@ fn raptorq(s: &mut String) {
     );
 }
 
-/// Reconstruction d'un fichier en mémoire (MIG-9c) : 30 000 octets pseudo-aléatoires préparés
-/// depuis la mémoire (`MemorySource`, préparation mono-fil de `vq-content`), émis en états FF1
-/// (1920 × 1080, M = 8, code 3 : 21 blocs de 6 symboles par état ; symboles RaptorQ du chunk,
-/// sources puis réparations, manifeste dans le premier bloc de chaque état ; un chunk exige
-/// K = 1024 symboles, soit 9 états), rendus par `vq-ff1`, relus par
-/// `Ff1Receiver` (caméra identité), remis au récepteur persistant de `vq-rx` sur
-/// `MemoryStorage` (sans les features `fs` ni `threads`) jusqu'au fichier publié, relu depuis le
-/// stockage. Rend les lignes du SHA-256 relu, du bilan et du contenu du stockage.
+/// Reconstruction d'un fichier en mémoire (MIG-9c ; émission par `vq-sched` depuis MIG-9e) :
+/// 30 000 octets pseudo-aléatoires émis depuis la mémoire (`MemorySource`) par une session
+/// d'émission (`TxSession::from_source` : préparation mono-fil de `vq-content`, manifeste V1) et
+/// le producteur d'états FF1 de `vq-sched` (`Ff1StateProducer`, carrousel FF1 aux réglages par
+/// défaut, compteur initial fixe), sans aucune feature de `vq-sched` (ni fichier, ni fil, ni
+/// horloge, ni rayon) ; états FF1 1920 × 1080, M = 8, code 3 (21 blocs de 6 symboles par état ;
+/// un chunk exige K = 1024 symboles), rendus par `vq-ff1`, relus par `Ff1Receiver` (caméra
+/// identité), remis au récepteur persistant de `vq-rx` sur `MemoryStorage` (sans les features
+/// `fs` ni `threads`) jusqu'au fichier publié, relu depuis le stockage. Rend les lignes du
+/// SHA-256 relu, du bilan et du contenu du stockage.
 fn reconstruction(s: &mut String) {
     const TAILLE: usize = 30_000;
-    const MAX_ETATS: u32 = 16;
+    const MAX_ETATS: u32 = 32;
     let mut rng = SplitMix::new(0x9C_F11E);
     let data: Vec<u8> = (0..TAILLE.div_ceil(8))
         .flat_map(|_| rng.next_u64().to_le_bytes())
         .take(TAILLE)
         .collect();
-    let mut src = MemorySource::new(data.clone());
-    let prepared =
-        prepare_source(&mut src, &mut |_, _| {}, &AtomicBool::new(false)).expect("préparation");
-    let manifest = vq_wire::ManifestV1::new(
-        prepared.file_size,
-        prepared.file_sha256,
-        prepared.merkle_root,
-        "demo-memoire.bin",
-    )
-    .expect("manifeste");
-    let manifest_bytes = manifest.to_bytes();
 
-    // Émission : symboles du chunk 0, sources puis réparations, dans l'ordre des blocs.
+    // Émission : session depuis la mémoire, producteur d'états FF1 de vq-sched.
+    let session = TxSession::from_source(
+        "demo-memoire.bin",
+        Box::new(MemorySource::new(data.clone())),
+        &TxConfig::default(),
+        &mut |_, _| {},
+        &AtomicBool::new(false),
+    )
+    .expect("session d'émission");
+    let chunks = session.manifest().chunk_count;
     let format = Ff1Format {
         width: 1920,
         height: 1080,
@@ -305,36 +308,11 @@ fn reconstruction(s: &mut String) {
         code: 3,
     };
     let codes = Ff1CodeSet::Decided;
+    let mut producteur =
+        Ff1StateProducer::new(session, format, codes, FastConfig::default(), 0x0C00_0000)
+            .expect("producteur");
     let geo = Arc::new(Ff1Geometry::new_in(format, codes).expect("géométrie"));
-    let mut renderer = Ff1Renderer::new(Arc::clone(&geo), 0, manifest.tag()).expect("rendu");
-    let m = geo.capacity.symbols_per_block;
-    let record = prepared.read_record_from(&mut src, 0).expect("record");
-    let encoder = BlockEncoder::new(&record).expect("encodeur");
-    let mut esi = 0u32;
-    let mut charges = || -> Vec<Vec<u8>> {
-        (0..geo.capacity.blocks)
-            .map(|j| {
-                let kind = if j == 0 {
-                    BlockKind::ManifestAndData
-                } else {
-                    BlockKind::Data
-                };
-                let h = BlockHeader {
-                    kind,
-                    first_esi: esi,
-                    chunk: 0,
-                };
-                let syms: Vec<[u8; SYMBOL_LEN]> = (0..h.data_symbols(m) as u32)
-                    .map(|i| encoder.symbol(esi + i))
-                    .collect();
-                esi += syms.len() as u32;
-                let mut out = vec![0u8; geo.payload_len()];
-                build_payload(&h, (j == 0).then_some(&manifest_bytes), &syms, m, &mut out)
-                    .expect("charge valide");
-                out
-            })
-            .collect()
-    };
+    let mut renderer = Ff1Renderer::new(Arc::clone(&geo), 0, producteur.tag()).expect("rendu");
 
     // Réception : récepteur hors ligne, puis récepteur persistant sur un stockage en mémoire.
     let storage = MemoryStorage::new();
@@ -352,15 +330,14 @@ fn reconstruction(s: &mut String) {
             r.confirm(pm.manifest_id).expect("accord");
         }
         r.run_until_idle().expect("décodage");
-        r.chunk_counts().verified == prepared.chunk_count
+        r.chunk_counts().verified == chunks
     };
     let mut complet = false;
     for n in 0..MAX_ETATS {
-        let counter = 0x0C00_0000 + n;
-        let pl = charges();
-        let refs: Vec<&[u8]> = pl.iter().map(Vec::as_slice).collect();
+        let etat = producteur.next_state().expect("état produit");
+        let refs = etat.payload_refs();
         let img = renderer
-            .render_state(counter, &refs)
+            .render_state(etat.counter, &refs)
             .expect("rendu")
             .to_vec();
         let step = front.push_frame(&FrameInput {

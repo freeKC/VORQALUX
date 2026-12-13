@@ -27,15 +27,17 @@ vq-content = { path = "../../crates/content" }
 vq-fountain = { path = "../../crates/fountain" }
 vq-sched = { path = "../../crates/sched" }
 # Features explicites (MIG-9d) : tuiles du démodulateur en parallèle et durées des étapes
-# (analyze, optical, sim).
-vq-phy = { path = "../../crates/phy", features = ["rayon", "timing"] }
+# (analyze, optical, sim) ; MIG-9e : lecture des images exportées en PNG (framedir.rs,
+# ReplaySource).
+vq-phy = { path = "../../crates/phy", features = ["rayon", "timing", "png"] }
 vq-sim = { path = "../../crates/sim" }
 # Features explicites (MIG-9c) : magasins dans des dossiers (`--store`) et fils de décodage
 # (`--workers`).
 vq-rx = { path = "../../crates/rx", features = ["fs", "threads"] }
 # Profil rapide FF1 (ADR 0012, lot L4 : `fast-logical`) : format et charges de blocs. Features
-# explicites (MIG-9d) : `fast-decode` (pool rayon, durées) et `--realtime` (pipeline à fils).
-vq-fast = { path = "../../crates/fast", features = ["rayon", "timing", "threads"] }
+# explicites (MIG-9d) : `fast-decode` (pool rayon, durées) et `--realtime` (pipeline à fils) ;
+# MIG-9e : option `--experimental-codes` (codes FF1 4 à 6, règle DEP-6).
+vq-fast = { path = "../../crates/fast", features = ["rayon", "timing", "threads", "experimental"] }
 # Runtime de réception (MIG-7c, première partie) : fenêtre de la ligne de trace `packets` de `sim`
 # (`vorqalux_rx::runtime::funnel::PacketWindow`), la même que celle du récepteur Android, au lieu
 # de la copie qu'en gardait la CLI (`src/packets.rs`, supprimé). vorqalux-rx dépend de la CLI en

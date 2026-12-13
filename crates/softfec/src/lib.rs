@@ -39,7 +39,11 @@
 //! identifiants 3 à 6). Ils ne sont décidés par aucun ADR : [`LdpcCode::ff1`] et
 //! [`ff1_codes`] les refusent ; seuls les outils de labo, les bancs, les tests et l'option
 //! explicite `--experimental-codes` les demandent ([`Ff1CodeSet::WithExperimental`],
-//! [`LdpcCode::ff1_in`], [`ff1_codes_in`]).
+//! [`LdpcCode::ff1_in`], [`ff1_codes_in`]). Ils ne sont compilés qu'avec la feature
+//! `experimental`, active par défaut (règle DEP-6 de `docs/product/SDK_ARCHITECTURE.md` § 5,
+//! étape MIG-9e) : sans elle, ni [`FF1_EXPERIMENTAL_CODES`], ni la variante
+//! [`Ff1CodeSet::WithExperimental`], ni le module [`selftest`] (dont les vecteurs figés couvrent
+//! ces codes) n'existent ; les codes décidés et leur comportement sont inchangés.
 //!
 //! # Échelle des LLR
 //!
@@ -86,14 +90,18 @@ pub mod code;
 pub mod float;
 pub mod int;
 pub mod prng;
+// Vecteurs figés du décodeur entier : le fichier figé couvre aussi les codes expérimentaux 4 à 6
+// (lignes ajoutées à la fin), d'où la feature `experimental` (DEP-6, MIG-9e).
+#[cfg(feature = "experimental")]
 pub mod selftest;
 
 pub use block::{
     BlockBatchScratch, BlockCodec, BlockScratch, DecodeError, DecodeReport, EncodeError,
 };
+#[cfg(feature = "experimental")]
+pub use code::FF1_EXPERIMENTAL_CODES;
 pub use code::{
-    ff1_symbols_per_block, BuildError, Ff1CodeSet, LdpcCode, FF1_CODES, FF1_EXPERIMENTAL_CODES,
-    STANDARD_CODES,
+    ff1_symbols_per_block, BuildError, Ff1CodeSet, LdpcCode, FF1_CODES, STANDARD_CODES,
 };
 pub use float::{FloatMinSum, FloatScratch, Outcome};
 pub use int::{BatchScratch, IntMinSum, IntScratch, BATCH};

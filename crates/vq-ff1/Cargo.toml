@@ -12,11 +12,13 @@ publish = false
 # externe nouvelle (versions déjà épinglées dans le workspace).
 [dependencies]
 # SplitMix64 et générateur (permutation π, pilotes, bourrage), codes LDPC des blocs (crate interne).
-vq-softfec = { path = "../softfec" }
+# Feature experimental transmise par celle de vq-ff1 (MIG-9e) : défaut désactivé ici.
+vq-softfec = { path = "../softfec", default-features = false }
 # CRC32C et Reed-Solomon RS(32,24) des bandeaux (crate interne).
 vq-wire = { path = "../wire" }
 # Motifs des marqueurs ArUco 0..3 du rendu (crate interne) : vq-p0 depuis MIG-5 (plus vq-phy).
-vq-p0 = { path = "../vq-p0" }
+# Feature experimental (P1) transmise par celle de vq-ff1 (MIG-9e) : défaut désactivé ici.
+vq-p0 = { path = "../vq-p0", default-features = false }
 # Rendu FF1 en parallèle (MIT OR Apache-2.0, même version que vq-fast), facultatif depuis MIG-9a
 # (feature rayon).
 rayon = { version = "=1.12.0", optional = true }
@@ -27,10 +29,14 @@ rayon = { version = "=1.12.0", optional = true }
 #            appelant par le chemin séquentiel, images identiques ;
 #   timing : durées du dernier rendu (`Ff1Renderer::last`, `Instant::now`) ; sans elle, aucune
 #            lecture d'horloge et durées à zéro.
+#   experimental (MIG-9e, règle DEP-6) : codes FF1 expérimentaux 4 à 6 (`Ff1CodeSet::
+#            WithExperimental`, réexporté) de vq-softfec et profil P1 de vq-p0 ; sans elle,
+#            seuls les codes décidés 0 à 3 existent, format et rendu inchangés.
 [features]
-default = ["rayon", "timing"]
+default = ["rayon", "timing", "experimental"]
 rayon = ["dep:rayon"]
 timing = []
+experimental = ["vq-softfec/experimental", "vq-p0/experimental"]
 
 [lints]
 workspace = true

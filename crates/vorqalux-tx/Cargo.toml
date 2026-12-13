@@ -26,8 +26,10 @@ vq-sched = { path = "../sched" }
 # Modulateur P0, disposition à l'écran, constantes du profil (MIG-5).
 vq-p0 = { path = "../vq-p0" }
 # Format FF1 (bandeau, géométrie, programme de types) et rendu des états (MIG-4). Feature rayon
-# explicite (MIG-9a) : pool de rendu du runtime (runtime/fast_prod.rs, set_thread_pool).
-vq-ff1 = { path = "../vq-ff1", features = ["rayon"] }
+# explicite (MIG-9a) : pool de rendu du runtime (runtime/fast_prod.rs, set_thread_pool) ;
+# experimental (MIG-9e, règle DEP-6) : jeu de codes FF1 expérimental réexporté par le module ff1
+# de la façade (Ff1CodeSet::WithExperimental, option --experimental-codes de l'émetteur).
+vq-ff1 = { path = "../vq-ff1", features = ["rayon", "experimental"] }
 # Paquets V1 et manifeste V1 produits par la session.
 vq-wire = { path = "../wire" }
 # Préparation du fichier (empreintes, Merkle) et erreurs de contenu remontées par la session.

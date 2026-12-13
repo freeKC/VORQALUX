@@ -26,22 +26,27 @@ publish = false
 # cdylib : module .wasm chargé par Node ; rlib : test natif.
 crate-type = ["cdylib", "rlib"]
 
-# Couches 0 et 1 seulement, sans features par défaut (ni rayon, ni horloge, ni fil) ; aucune
-# dépendance externe directe. vq-p0 (motifs ArUco du rendu) vient par vq-ff1. vq-phy (détecteur et
-# homographie, tiré par vq-fast) impose encore la feature png de vq-frame : le lecteur PNG est
-# compilé mais jamais appelé (le module n'importe toujours rien de l'hôte).
+# Couches 0 à 2, sans features par défaut (ni rayon, ni horloge, ni fil, ni lecteur PNG) ; aucune
+# dépendance externe directe. vq-p0 (motifs ArUco du rendu) vient par vq-ff1. Depuis MIG-9e,
+# vq-phy (détecteur et homographie, tiré par vq-fast) n'impose plus la feature png de vq-frame :
+# le lecteur PNG n'est plus compilé. Seule feature demandée : `experimental` de vq-ff1 (règle
+# DEP-6), parce que deux des cinq réglages FF1 figés emploient les codes expérimentaux 4 et 6.
 [dependencies]
 vq-wire = { path = "../wire", default-features = false }
 vq-content = { path = "../content", default-features = false }
 vq-fountain = { path = "../fountain", default-features = false }
 vq-frame = { path = "../vq-frame", default-features = false }
 vq-softfec = { path = "../softfec", default-features = false }
-vq-ff1 = { path = "../vq-ff1", default-features = false }
+vq-ff1 = { path = "../vq-ff1", default-features = false, features = ["experimental"] }
 # Réception FF1 (MIG-9d) : récepteur hors ligne sans rayon, sans horloge, sans pipeline à fils.
 vq-fast = { path = "../fast", default-features = false }
 # Récepteur persistant (MIG-9c) : ingestion FF1 et reconstruction du fichier sur un stockage en
 # mémoire (MemoryStorage), sans les features `fs` ni `threads`.
 vq-rx = { path = "../rx", default-features = false }
+# Émission (MIG-9e) : session depuis la mémoire et producteur d'états FF1 de vq-sched, sans les
+# features `fs`, `threads`, `rayon` ni `timing` (vq-sched ne transmet plus les features par
+# défaut de vq-ff1).
+vq-sched = { path = "../sched", default-features = false }
 
 [workspace]
 

@@ -148,6 +148,10 @@ INTERDITS_DOSSIERS = {"DEP-1": set(), "DEP-2": {"apps/desktop"}}
 # Depuis MIG-7b, vq-rx (racine crates/rx) n'atteint plus ni vq-fast ni vq-phy par ses dépendances
 # normales : il lit les états décodés par le trait DecodedStateView de vq-ff1 (crate de format),
 # que vq-fast implémente ; vq-fast n'est plus qu'une dépendance de développement de vq-rx (DEP-5).
+# La façade vorqalux-rx (racine crates/vorqalux-rx, MIG-1a) a ses propres motifs depuis MIG-9e
+# (IND-I1-21) : réexports de réception et runtime descendu à MIG-7a ; étapes qui ont changé ces
+# liens : MIG-2 (contrats d'image dans vq-frame, dépendance directe de la façade), MIG-4 (format
+# FF1 dans vq-ff1), MIG-5 (format P0 dans vq-p0), MIG-7 (runtime de réception dans la façade).
 FORMAT_ADMIS = ("vq-fast réexporte le format et le rendu FF1 de vq-ff1 (crate de format admise, "
                 "sortie à MIG-4) ; vq-phy réexporte le format et le modulateur P0 de vq-p0 (crate "
                 "de format admise, sortie à MIG-5)")
@@ -157,6 +161,15 @@ ADMIS_DEP2 = {
         "StateDecoded par crates/vorqalux-rx/src/runtime/fast/ingest.rs l. 30",
     ("crates/ffi", "vq-phy"): "admis par DEP-2 : réception P0 du runtime (dans vorqalux-rx depuis "
         "MIG-7a), Demodulator importé par crates/vorqalux-rx/src/runtime/mod.rs l. 47",
+    ("crates/vorqalux-rx", "vq-fast"): "admis par DEP-2 : réception FF1 de la façade, module ff1 "
+        "(récepteur hors ligne, bandeau, états décodés : crates/vorqalux-rx/src/lib.rs l. 181 ; "
+        "pipeline temps réel : l. 194) et runtime descendu à MIG-7a (Ff1Realtime importé par "
+        "crates/vorqalux-rx/src/runtime/fast/mod.rs l. 75, StateDecoded par "
+        "crates/vorqalux-rx/src/runtime/fast/ingest.rs l. 30)",
+    ("crates/vorqalux-rx", "vq-phy"): "admis par DEP-2 : réception P0 de la façade, module p0 "
+        "(démodulateur : crates/vorqalux-rx/src/lib.rs l. 150) et runtime descendu à MIG-7a "
+        "(Demodulator importé par crates/vorqalux-rx/src/runtime/mod.rs l. 47) ; contrats d'image "
+        "dans vq-frame depuis MIG-2, dépendance directe de la façade",
     "vq-fast": "admis par DEP-2 : réception FF1",
     "vq-phy": "admis par DEP-2 : réception P0",
 }
@@ -188,7 +201,7 @@ REMARQUES_DEP4 = {
     # l'auto-test, selftest.rs) a disparu à MIG-8d : la démodulation passe par vorqalux-rx (A15,
     # voie 1) ; l'arête vers vq-wire (couche 0, remarque) aussi : PacketType vient de la façade.
 }
-# Classes des modules de apps/desktop (SDK_ARCHITECTURE.md § 4, l. 171-173 ; audit
+# Classes des modules de apps/desktop (SDK_ARCHITECTURE.md § 4, l. 193-195 au 2026-12-13 ; audit
 # d'architecture § 4) : ce que devient chaque fichier dans le plan.
 CLASSES_MODULES = {
     "apps/desktop": {

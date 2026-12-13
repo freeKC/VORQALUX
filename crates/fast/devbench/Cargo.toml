@@ -31,8 +31,9 @@ path = "src/main.rs"
 [dependencies]
 # Récepteur FF1 (front, assemblage, étalonnage, π⁻¹, LDPC, pipeline temps réel) : API publique
 # telle quelle.
-# Features explicites (MIG-9d) : pool rayon des étapes, durées, pipeline temps réel.
-vq-fast = { path = "..", features = ["rayon", "timing", "threads"] }
+# Features explicites (MIG-9d) : pool rayon des étapes, durées, pipeline temps réel ; MIG-9e :
+# codes FF1 expérimentaux 4 à 6 (`--experimental-codes`, règle DEP-6).
+vq-fast = { path = "..", features = ["rayon", "timing", "threads", "experimental"] }
 # Décodeur LDPC entier par lots de 16, bruit portable, codes FF1.
 vq-softfec = { path = "../../softfec" }
 # Ingestion FF1 (`Ff1Ingest`) et récepteur de fichiers. Feature explicite (MIG-9c) : magasin dans

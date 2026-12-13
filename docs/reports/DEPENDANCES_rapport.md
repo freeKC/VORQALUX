@@ -39,6 +39,25 @@ identiques hors des deux numéros de ligne, `cargo_tree_normal.txt` identique oc
 `Cargo.lock` inchangé (`30e722ae…7e865e8`), outil inchangé. Deux exécutions JSON successives
 donnent le même fichier (SHA-256 `7477bf7f…2a95081b` ; voir le § 4 pour l'ancienne valeur).
 
+Note du 2026-12-13 (étape MIG-9e, ligne `IND-I1-21`) : le corps de ce rapport reste la ligne de
+base de MIG-0 (révision `79df6c4`) ; seuls ses renvois de ligne vers `SDK_ARCHITECTURE.md` sont
+mis à jour : la table de classement des modules de `apps/desktop` (§ 4) est aux l. 193-195 (au
+lieu de l. 171-173) et le chiffre de 63 accès `std::fs` de `vq-rx` (§ 10.1) à la l. 556 (au lieu
+de l. 414). Dans l'outil, depuis cette étape, la façade `vorqalux-rx` (racine de DEP-2 depuis
+MIG-1a) a ses propres motifs pour ses liens admis vers `vq-fast` et `vq-phy` (table `ADMIS_DEP2` :
+réexports de réception de la façade, `crates/vorqalux-rx/src/lib.rs` l. 150, 181 et 194, et runtime
+descendu à MIG-7a, avec les étapes qui ont changé ces liens : MIG-2, MIG-4, MIG-5, MIG-7) et le
+renvoi de `CLASSES_MODULES` est corrigé ; les tables `LEVEES_DEP4` et `CLASSES_MODULES` étaient à
+jour depuis MIG-8d (2026-12-11). État de l'outil au 2026-12-13 (CALCUL) : DEP-1 à DEP-4
+conformes, aucune violation ni dérogation ; DEP-3 contrôlée en mode strict par `tools/ci.sh`
+depuis MIG-9c ; DEP-6 et DEP-7 toujours hors de l'outil (DEP-6 est vérifiée par la compilation
+`wasm32-unknown-unknown` sans features des étapes de `tools/ci.sh`, `SDK_ARCHITECTURE.md` § 5).
+Les sorties archivées de `docs/reports/data/dependances/` ne sont **pas** régénérées par cette
+étape (pièces de ce dossier hors de son périmètre) : elles restent celles du 2026-12-07 et ne
+décrivent plus le dépôt ; l'essai A6 de `essais_check_deps.py` échoue depuis MIG-7b (il attend le
+motif de la clé `crates/rx` → `vq-fast` de `ADMIS_DEP2`, retirée quand `vq-rx` a cessé de
+dépendre de `vq-fast`) : à corriger avec la régénération (`IND-I1-21`).
+
 ---
 
 ## 1. En bref
@@ -99,7 +118,8 @@ substitution (champ `sortie_du_perimetre`) et l'échéance de **réexamen** d'un
 `reexamen`). Pour DEP-4, l'outil liste aussi les **imports directs** de la crate visée dans les
 sources de l'application (hors code de test : fichier, première ligne, nombre de lignes) et, pour
 `apps/desktop`, la classe de chaque module dans le plan (runtime descendu à MIG-8c, mixte,
-interface qui reste ; d'après `SDK_ARCHITECTURE.md` § 4 l. 171-173).
+interface qui reste ; d'après `SDK_ARCHITECTURE.md` § 4 l. 193-195, l. 171-173 à la révision
+de ce rapport).
 
 ### 2.2 Racines de substitution
 
@@ -251,7 +271,8 @@ plan (tous levés à MIG-9) :
    § 16 ;
 2. le rendu FF1 utilise rayon sur 7 lignes (l. 360 et 464 en plus des lignes citées au § 4) ;
 3. rayon sert aussi hors du rendu dans `vq-fast` (`ff1/decode.rs`, `par.rs`) ;
-4. **`std::fs` de `vq-rx`** : `SDK_ARCHITECTURE.md` l. 414 et l'audit d'architecture (§ 8.1)
+4. **`std::fs` de `vq-rx`** : `SDK_ARCHITECTURE.md` l. 556 (§ 10.1 ; l. 414 à la révision de ce
+   rapport) et l'audit d'architecture (§ 8.1)
    donnent 63 occurrences (`store.rs` 33, `session.rs` 19, `commits.rs` 11), sans dire la
    méthode de comptage. L'outil compte, commentaires et chaînes retirés, 41 lignes et
    42 correspondances hors test, plus 13 lignes et 14 correspondances de test, soit 54 lignes et
@@ -272,7 +293,8 @@ plan (tous levés à MIG-9) :
 | `vorqalux` → `vq-wire`, `vq-content`, `vq-fountain` (0), `vq-sim` (outil) ; `vorqalux-tx` → `vq-wire` (0) | remarque | hors de la liste blanche du critère de vérification, non interdites par l'énoncé |
 
 Imports directs de `apps/desktop` relevés par l'outil (hors code de test ; fichier : première
-ligne ; classe du module d'après `SDK_ARCHITECTURE.md` § 4 l. 171-173 et l'audit d'architecture
+ligne ; classe du module d'après `SDK_ARCHITECTURE.md` § 4 l. 193-195 (l. 171-173 à la révision
+de ce rapport) et l'audit d'architecture
 § 4.1). Les lignes citées ont été relues dans le code.
 
 | Classe | `vq_sched` | `vq_phy` | `vq_fast` |

@@ -25,6 +25,11 @@
 //! feature `timing` et rayon que sous la feature `rayon` (toutes deux actives par défaut ; sans
 //! elles, mêmes images, sur le fil appelant) ; il lit les motifs ArUco de `vq_p0::aruco` (crate
 //! de format P0, depuis MIG-5 ; `vq-phy` avant).
+//!
+//! Règle DEP-6 : depuis MIG-9e, la feature `experimental` (active par défaut) porte les codes FF1
+//! expérimentaux 4 à 6 (variante [`Ff1CodeSet::WithExperimental`] réexportée de `vq-softfec`) et
+//! le profil P1 de `vq-p0` ; sans elle, seuls les codes décidés 0 à 3 existent, format et rendu
+//! inchangés.
 
 #![forbid(unsafe_code)]
 

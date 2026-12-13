@@ -607,7 +607,9 @@ mod tests {
         assert_eq!(flags_period(p64.flags()), Some(64));
     }
 
-    /// Grammaire et refus (révision FF1-H § 3).
+    /// Grammaire et refus (révision FF1-H § 3). Feature `experimental` : les refus de codes
+    /// emploient les deux jeux.
+    #[cfg(feature = "experimental")]
     #[test]
     fn grammar_and_refusals() {
         let x = Ff1CodeSet::WithExperimental;

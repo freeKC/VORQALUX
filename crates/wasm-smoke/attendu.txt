@@ -18,7 +18,9 @@
 #   reconstruction-memoire-* (MIG-9c) : AUCUN vecteur figé ; SHA-256 de la source (30 000 octets
 #     pseudo-aléatoires) et du fichier publié relu depuis MemoryStorage (égaux, contrôlé), bilan
 #     (« identique à la source : oui », contrôlé) et fichiers du stockage relevés par le calcul
-#     natif le 2026-12-13.
+#     natif le 2026-12-13 ; depuis MIG-9e (2026-12-13), le flux d'états est produit par la session
+#     d'émission et le producteur d'états FF1 de vq-sched (sans features) au lieu d'être construit
+#     par la démonstration : mêmes valeurs (calcul natif, test natif inchangé et vert).
 crc32c-123456789 e3069283
 manifeste-v1-id 3cae81ac4aa005396ab48a50b2d184a8e259e112f043cf42209842071190e238
 merkle-trois-chunks-racine e31de760e24057a88e0aa4638818092eba13a5d6416c79479c79e363cc4bece3
