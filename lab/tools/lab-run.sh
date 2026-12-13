@@ -46,14 +46,14 @@
 # Rafales FF1 de la séance B (transfert de FICHIER par l'émetteur du PRODUIT ; étapes F-r1 à F-r4
 # du plan, sans campagne lab-frame) :
 #   lab-run.sh --step F-r2 --ff1 FICHIER [--ff1-code N] [--ff1-hold 8|6] [--ff1-experimental] --defer-pull
-#                        lance `vorqalux-tx send FICHIER --profile fast --code N --hold H [--experimental-codes]
+#                        lance `vorqalux send FICHIER --profile fast --code N --hold H [--experimental-codes]
 #                        --loop --duration S --display N --txlog <étape>/tx_log.jsonl --report
 #                        <étape>/tx_bilan.json` (VQ_TX, défaut D:/dev/VORQALUX/.target/main/release/
-#                        vorqalux-tx.exe) à la place de lab-tx, PLEIN ÉCRAN sur l'écran de l'étape ; code,
+#                        vorqalux.exe, application nommée vorqalux-tx.exe avant IND-I2-13) à la place de lab-tx, PLEIN ÉCRAN sur l'écran de l'étape ; code,
 #                        tenue et codes expérimentaux : ceux de la variante du plan (colonne campaign
 #                        « ff1:code=…,hold=… ») sauf --ff1-* (écart signalé et consigné) ; fichier absent,
 #                        code ≥ 4 sans --ff1-experimental, écran HDR actif : refus AVANT toute capture.
-#                        Même déroulé que --play : place et garde-fous du téléphone, HDR (`vorqalux-tx
+#                        Même déroulé que --play : place et garde-fous du téléphone, HDR (`vorqalux
 #                        displays`), durée d'émission S (délai + chauffe + verrouillage + rafale + marge),
 #                        signe d'affichage EXIGÉ (ligne first_present du journal, attendue jusqu'à
 #                        --tx-max, défaut 60 s pour une rafale FF1 : préparation du fichier), capture,
@@ -65,10 +65,10 @@
 #   lab-run.sh --finish <étape|séance> [--ff1-decode [--ff1-decode-arg A]…] [--offload]
 #                        rafale FF1 : rapatriement vérifié, suppression contrôlée, check_run.py (sans
 #                        analyse : images, pertes, horodatages, pose, SHA-256 du rapatriement, couverture
-#                        de l'émetteur, états prolongés) ; --ff1-decode : PUIS `vorqalux fast-decode
+#                        de l'émetteur, états prolongés) ; --ff1-decode : PUIS `vorqalux-lab fast-decode
 #                        --capture <jeu> --out <étape>/decode --expect-sha256 <SHA-256 consigné>
 #                        [--experimental-codes]` (VQ_RX, défaut D:/dev/VORQALUX/.target/main/release/
-#                        vorqalux.exe ; ≈ 10 min par rafale : HORS présence de l'utilisateur), code de
+#                        vorqalux-lab.exe, outil nommé vorqalux.exe avant IND-I2-13 ; ≈ 10 min par rafale : HORS présence de l'utilisateur), code de
 #                        retour et résumé consignés dans <étape>/decode.json (0 PASS, 2 INCOMPLETE,
 #                        3 FAIL, 4 REFUSED, 5 NOTHING_RECEIVED), jamais refait s'il existe ; --offload :
 #                        déchargement SANS analyse lab-frame (brut local supprimé seulement après
@@ -93,7 +93,7 @@
 #   lab-run.sh --cadrage --step GC-E4 [--distance-cm 32] [--fenetre 0.93:0.97]
 #                        CADRAGE SUR LE SIGNAL FF1-H, dans le mode de la prise : 0,4 à 2 s filmées
 #                        (12 images en 4K, 30 en 1440p, 46 en 1080p, 62 en 720p et 640×360), rapatriées
-#                        et supprimées du téléphone aussitôt, échelle lue par `vorqalux fast-decode
+#                        et supprimées du téléphone aussitôt, échelle lue par `vorqalux-lab fast-decode
 #                        --types robust --threads 2` (images.csv), puis seanceG/cadrage_g.py : échelle
 #                        en éq. 4K, images verrouillées et à 4 marqueurs, UNE consigne (« bon »,
 #                        « rapprochez-vous … », « reculez … », « un coin de l'écran sort … ») en dernière
@@ -231,9 +231,10 @@
 # Le pilotage par adb et le journal de l'émetteur forment un BANC DE MESURE : rien n'est renvoyé à
 # l'émetteur, le protocole reste strictement unidirectionnel. Le script n'exécute lab-tx qu'avec
 # --play (plein écran sur l'écran choisi : prévenir l'utilisateur avant) et `lab-tx displays`
-# (inventaire des écrans, sans fenêtre) en capture ; vorqalux-tx qu'avec --ff1 (plein écran, même
-# règle) et `vorqalux-tx displays` / `--version` (sans fenêtre) ; vorqalux (fast-decode, hors
-# ligne) qu'avec --ff1-decode.
+# (inventaire des écrans, sans fenêtre) en capture ; l'application vorqalux (VQ_TX, nommée
+# vorqalux-tx avant IND-I2-13 ; libellé « vorqalux-tx » gardé dans les messages et run.json) qu'avec
+# --ff1 (plein écran, même règle) et `displays` / `--version` (sans fenêtre) ; l'outil de
+# recherche vorqalux-lab (VQ_RX ; fast-decode, hors ligne) qu'avec --ff1-decode.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -246,8 +247,9 @@ CAMPDIR=$LAB/campaigns
 VQLAB=${VQLAB:-D:/dev/VORQALUX/.target/lab/release/vqlab.exe}
 LABTX=${LABTX:-D:/dev/VORQALUX/.target/lab/release/lab-tx.exe}
 # Rafales FF1 (--ff1) : émetteur et récepteur hors ligne du PRODUIT (workspace principal).
-VQ_TX=${VQ_TX:-D:/dev/VORQALUX/.target/main/release/vorqalux-tx.exe}
-VQ_RX=${VQ_RX:-D:/dev/VORQALUX/.target/main/release/vorqalux.exe}
+# Binaires renommés à IND-I2-13 : vorqalux-tx.exe -> vorqalux.exe, vorqalux.exe -> vorqalux-lab.exe.
+VQ_TX=${VQ_TX:-D:/dev/VORQALUX/.target/main/release/vorqalux.exe}
+VQ_RX=${VQ_RX:-D:/dev/VORQALUX/.target/main/release/vorqalux-lab.exe}
 PY=${PYTHON:-python}
 PKG=com.vorqalux.lab
 export MSYS_NO_PATHCONV=1
@@ -600,7 +602,7 @@ post_capture() {
   return 0
 }
 
-# Rafale FF1 : `vorqalux fast-decode` sur le jeu rapatrié (≈ 10 min par rafale de 932 images sur ce
+# Rafale FF1 : `vorqalux-lab fast-decode` sur le jeu rapatrié (≈ 10 min par rafale de 932 images sur ce
 # PC : jamais pendant la présence de l'utilisateur), SHA-256 attendu = celui consigné à l'émission
 # (run.json → ff1.sha256). Code de retour, statut et résumé consignés dans <étape>/decode.json ;
 # jamais refait si decode.json existe. Le décodage est un RÉSULTAT : il ne change pas le code de
@@ -619,7 +621,7 @@ ff1_decode() {
   fi
   if [ ! -f "$cap/luma.raw" ]; then
     echo "   --ff1-decode : brut absent en local (déchargé ?) : décodage NON lancé ; le faire sur la machine qui garde" \
-         "le brut : vorqalux fast-decode --capture <jeu> --out <dossier> --expect-sha256 $RUN_FF1_SHA" >&2
+         "le brut : vorqalux-lab fast-decode --capture <jeu> --out <dossier> --expect-sha256 $RUN_FF1_SHA" >&2
     return 0
   fi
   if ! [[ "$RUN_FF1_SHA" =~ ^[0-9a-f]{64}$ ]]; then
@@ -627,7 +629,7 @@ ff1_decode() {
     return 0
   fi
   if ! [ -x "$VQ_RX" ] && ! command -v "$VQ_RX" > /dev/null 2>&1; then
-    echo "   --ff1-decode : vorqalux introuvable ($VQ_RX ; construire : cargo build --release --offline -p vorqalux," \
+    echo "   --ff1-decode : vorqalux-lab introuvable ($VQ_RX ; construire : cargo build --release --offline -p vorqalux-lab," \
          "ou VQ_RX=…) : décodage NON lancé" >&2
     return 0
   fi
@@ -642,7 +644,7 @@ ff1_decode() {
   if [ -e "$RUN/decode" ]; then   # décodage interrompu (decode.json absent) : gardé à côté, jamais réutilisé
     mv "$RUN/decode" "$RUN/decode.interrompu-$(date +%Y%m%d-%H%M%S)"
   fi
-  echo "   décodage FF1 : vorqalux fast-decode (≈ 10 min par rafale de 932 images sur ce PC, MESURE du lot L6 ;" \
+  echo "   décodage FF1 : vorqalux-lab fast-decode (≈ 10 min par rafale de 932 images sur ce PC, MESURE du lot L6 ;" \
        "hors présence de l'utilisateur)…"
   t0=$(date +%s)
   run "$VQ_RX" "${args[@]}" > "$RUN/decode.log" 2>&1 || rc=$?
@@ -653,7 +655,7 @@ import json, os, sys, time
 out, rc, secs, binary, ver, ddir = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5], sys.argv[6]
 argv = sys.argv[7:]
 names = {0: "PASS", 2: "INCOMPLETE", 3: "FAIL", 4: "REFUSED", 5: "NOTHING_RECEIVED"}
-d = {"format": "vqlab-ff1-decode-1", "nature": "décodage hors ligne de la capture (vorqalux fast-decode)",
+d = {"format": "vqlab-ff1-decode-1", "nature": "décodage hors ligne de la capture (vorqalux-lab fast-decode)",
      "date": time.strftime("%Y-%m-%dT%H:%M:%S"), "rc": rc, "status": names.get(rc, "ERREUR"), "reason": None,
      "seconds": secs, "binary": binary, "version": ver or None, "command": argv,
      "summary_txt": None, "summary_json": None}
@@ -1261,7 +1263,7 @@ else
   FF1_SHA=$(sha256sum "$FF1_FILE" | cut -d' ' -f1)
   [[ "$FF1_SHA" =~ ^[0-9a-f]{64}$ ]] || die "--ff1 : SHA-256 de $FF1_FILE incalculable"
   if [ "$DRY" = 0 ] && ! [ -x "$VQ_TX" ] && ! command -v "$VQ_TX" > /dev/null 2>&1; then
-    die "vorqalux-tx introuvable : $VQ_TX (cargo build --release --offline -p vorqalux-desktop, ou VQ_TX=…) ; rien n'a été lancé"
+    die "vorqalux-tx introuvable : $VQ_TX (application vorqalux.exe : cargo build --release --offline -p vorqalux-desktop, ou VQ_TX=…) ; rien n'a été lancé"
   fi
   TX_VERSION=$("$VQ_TX" --version 2> /dev/null | tr -d '\r' | head -1 || true)
   TX_BIN_SHA=$(sha256sum "$(command -v "$VQ_TX" 2> /dev/null || echo "$VQ_TX")" 2> /dev/null | cut -d' ' -f1 || true)
@@ -1582,7 +1584,7 @@ cadrage_g_end() {
   elif [ ! -f "$cap/luma.raw" ]; then
     echo "   capture de cadrage absente en local : échelle non lue"
   else
-    echo "   vorqalux introuvable ($VQ_RX ; VQ_RX=…) : échelle non lue"
+    echo "   vorqalux-lab introuvable ($VQ_RX ; VQ_RX=…) : échelle non lue"
   fi
   [ "${VQ_G_KEEP_CADRAGE_RAW:-0}" = 1 ] || rm -f "$cap/luma.raw" "$cap/chroma.raw"
   py "$HERE/seanceG/cadrage_g.py" "$RUN" --fenetre "$FENETRE" --distance-cm "$DIST_CM" || rc=$?

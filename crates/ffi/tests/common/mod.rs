@@ -66,7 +66,7 @@ pub fn hex(b: &[u8]) -> String {
 
 /// Émetteur P0 réel + canal : une capture par état distinct présenté à l'écran. Avec
 /// `channel = None`, la « capture » est l'image sRGB 8 bits que l'émetteur affiche
-/// (`Modulator::write_gray`, comme `vorqalux export-frames`) ; sinon le canal vq-sim.
+/// (`Modulator::write_gray`, comme `vorqalux-lab export-frames`) ; sinon le canal vq-sim.
 pub struct TxFrames {
     bc: Broadcaster,
     modulator: Modulator,

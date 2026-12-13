@@ -1,12 +1,13 @@
 //! Tests de `ff1-labreplay ff1-run` (diagnostic référencé d'une rafale FF1), SIMULATION en petit
 //! format (écran 1280 × 800, M = 8) : les rafales sont fabriquées par le VRAI émetteur hors
-//! écran (`vorqalux-tx send --profile fast --offscreen … --store raw`, aucune fenêtre) puis
+//! écran (`vorqalux send --profile fast --offscreen … --store raw`, aucune fenêtre) puis
 //! filmées soit par une caméra IDENTITÉ (les images de l'émetteur elles-mêmes, deux images par
-//! état à 30 i/s), soit par la caméra synthétique du produit (`vorqalux fast-synth --emitted`).
+//! état à 30 i/s), soit par la caméra synthétique du produit (`vorqalux-lab fast-synth --emitted`).
 //! Aucune trame n'est filmée par un téléphone.
 //!
-//! Binaires du produit exigés (`cargo build --release --offline -p vorqalux-desktop -p vorqalux`
-//! dans le workspace principal ; binaire `vorqalux-tx`) : dossier `VQ_MAIN_BIN`, sinon
+//! Binaires du produit exigés (`cargo build --release --offline -p vorqalux-desktop -p
+//! vorqalux-lab` dans le workspace principal ; binaires `vorqalux` et `vorqalux-lab`) : dossier
+//! `VQ_MAIN_BIN`, sinon
 //! `<répertoire cible voisin>/main/release` (convention du dépôt : `.target/main` à côté de
 //! `.target/ff1-labreplay`). Absents : le test ÉCHOUE avec un message (il ne passe jamais
 //! sans avoir tourné). Les jeux sont écrits sous `CARGO_TARGET_TMPDIR` et supprimés à la fin
@@ -36,7 +37,7 @@ fn main_bin(name: &str) -> PathBuf {
     let p = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     assert!(
         p.exists(),
-        "binaire du produit absent : {} (construire vorqalux-tx et vorqalux en release, ou VQ_MAIN_BIN)",
+        "binaire du produit absent : {} (construire vorqalux et vorqalux-lab en release, ou VQ_MAIN_BIN)",
         p.display()
     );
     p
@@ -84,7 +85,7 @@ fn emit(dir: &Path, file: &Path, code: u8, states: u32) {
 /// Comme [`emit`], compteur initial `counter`.
 fn emit_at(dir: &Path, file: &Path, code: u8, states: u32, counter: u32) {
     let raw_mb = (states as usize * 1280 * 800) / 1_000_000 + 2;
-    let mut cmd = Command::new(main_bin("vorqalux-tx"));
+    let mut cmd = Command::new(main_bin("vorqalux"));
     cmd.current_dir(dir).args([
         "send",
         file.to_str().unwrap(),
@@ -178,7 +179,7 @@ fn capture_of(cap: &Path, images: &[&[u8]], mask: impl Fn(u64) -> bool) -> PathB
 
 /// Caméra synthétique du produit sur les images de l'émetteur.
 fn synth_capture(dir: &Path, seed: u64, extra: &[&str]) -> PathBuf {
-    let out = Command::new(main_bin("vorqalux"))
+    let out = Command::new(main_bin("vorqalux-lab"))
         .current_dir(dir)
         .args([
             "fast-synth",
@@ -210,7 +211,7 @@ fn synth_capture(dir: &Path, seed: u64, extra: &[&str]) -> PathBuf {
 }
 
 fn fast_decode(dir: &Path, cap: &Path, exp: bool) -> PathBuf {
-    let mut cmd = Command::new(main_bin("vorqalux"));
+    let mut cmd = Command::new(main_bin("vorqalux-lab"));
     cmd.current_dir(dir).args([
         "fast-decode",
         "--capture",
@@ -384,7 +385,7 @@ fn identity_camera_then_wrong_references() {
 
 /// (ii) caméra synthétique dégradée (flou 1,3 px : ≈ 14 % d'erreur dure, quelques blocs perdus
 /// au code 1) : le rejeu du code affiché concorde bloc à bloc avec le décodage du produit (dans
-/// l'outil) et avec `vorqalux fast-decode` (etats.csv), pertes comprises.
+/// l'outil) et avec `vorqalux-lab fast-decode` (etats.csv), pertes comprises.
 #[test]
 fn degraded_camera_matches_the_product_block_by_block() {
     let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -664,7 +665,7 @@ fn masked_banners_go_through_the_front_prediction() {
 /// Émetteur réel hors écran d'une session à types mêlés (`--program`, révision FF1-H).
 fn emit_program(dir: &Path, file: &Path, program: &str, states: u32) {
     let raw_mb = (states as usize * 1280 * 800) / 1_000_000 + 2;
-    let out = Command::new(main_bin("vorqalux-tx"))
+    let out = Command::new(main_bin("vorqalux"))
         .current_dir(dir)
         .args([
             "send",
@@ -817,7 +818,7 @@ fn mixed_session_is_replayed_type_by_type() {
 
 /// `fast-decode` avec l'égaliseur à voisinage du produit (`--neighbor-eq`).
 fn fast_decode_eq(dir: &Path, cap: &Path, out: &str) -> PathBuf {
-    let o = Command::new(main_bin("vorqalux"))
+    let o = Command::new(main_bin("vorqalux-lab"))
         .current_dir(dir)
         .args([
             "fast-decode",
@@ -960,7 +961,7 @@ fn neighbor_eq_replays_the_equalized_chain_of_a_mixed_session() {
     );
 }
 
-/// Dossier hors écran `to` (format de `vorqalux-tx --offscreen`, relu par `fast-synth
+/// Dossier hors écran `to` (format de `vorqalux --offscreen`, relu par `fast-synth
 /// --emitted`) qui MONTRE les images de `from` dans l'ordre `order` : `(rang source, masqué)` ;
 /// masqué : les deux bandeaux de l'image recouverts d'un gris uniforme (bandeau illisible).
 /// Index réécrit (rang, décalage, SHA-256 de l'image montrée) ; compteur, type et composition
@@ -1064,7 +1065,7 @@ fn neighbor_eq_window_discard_and_epoch_reset_match_the_product() {
         .collect();
     order.extend((0..24).map(|s| (s, false)));
     reorder_offscreen(&w.0.join("tx"), &w.0.join("tx2"), &order);
-    let o = Command::new(main_bin("vorqalux"))
+    let o = Command::new(main_bin("vorqalux-lab"))
         .current_dir(&w.0)
         .args([
             "fast-synth",

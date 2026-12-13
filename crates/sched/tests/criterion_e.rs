@@ -10,7 +10,7 @@
 //!   modèle est donc le carrousel du produit, et les variantes n'en changent que la règle de fin
 //!   de passage.
 //! - `prediction_follows_the_model` : la prédiction [`FastCarousel::criterion_e_prediction`]
-//!   (avertissement de `vorqalux-tx send --program`) suit le modèle sur G-A, G-C, P-C et un
+//!   (avertissement de `vorqalux send --program`) suit le modèle sur G-A, G-C, P-C et un
 //!   tirage de programmes.
 //! - `criterion_e_variants_table` (ignoré : plusieurs minutes en `--release`) : le tableau
 //!   variante × programme × fenêtres × récepteur publié dans le rapport du lot A5 (§ 5 point 5).
@@ -601,7 +601,7 @@ fn model_matches_the_carousel() {
     }
 }
 
-/// Cas de fenêtres : (étiquette, C, W). Fenêtre du produit (`vorqalux-tx`) : 128 jusqu'à 128
+/// Cas de fenêtres : (étiquette, C, W). Fenêtre du produit (`vorqalux`) : 128 jusqu'à 128
 /// chunks, 64 au-delà ; deux fenêtres seulement avec `--window` explicite.
 const WINDOW_CASES: [(&str, u32, u32); 7] = [
     (
@@ -706,7 +706,7 @@ fn worst_by_receiver(
 }
 
 /// La prédiction de l'émetteur ([`FastCarousel::criterion_e_prediction`], avertissement de
-/// `vorqalux-tx send --program`) est le modèle : mêmes rapports, au milliardième, sur G-A,
+/// `vorqalux send --program`) est le modèle : mêmes rapports, au milliardième, sur G-A,
 /// G-C, P-C (1 à 13 fenêtres) et 16 programmes tirés (1 à 5 fenêtres), W = 1 compris, aux
 /// arrivées du produit ;
 /// budget d'états atteint : arrêt, rapports minorants marqués incomplets ; session à un type.

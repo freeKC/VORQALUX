@@ -1683,7 +1683,7 @@ checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
 
 [[package]]
 name = "vq-frame"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "png",
  "thiserror 2.0.21",
@@ -1705,14 +1705,14 @@ dependencies = [
 
 [[package]]
 name = "vq-p0"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "vq-phy"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "rayon",
  "vq-frame",
@@ -1722,7 +1722,7 @@ dependencies = [
 
 [[package]]
 name = "vq-sim"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "png",
  "rand_chacha",
@@ -1735,7 +1735,7 @@ dependencies = [
 
 [[package]]
 name = "vq-wire"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "sha2",
  "thiserror 2.0.21",

@@ -68,7 +68,7 @@ fn t06_dependency_tree_has_no_network_crate() {
         pkgs.len()
     );
     assert!(
-        pkgs.iter().any(|p| p == "vorqalux"),
+        pkgs.iter().any(|p| p == "vorqalux-lab"),
         "la CLI doit figurer dans le verrou"
     );
     let found: Vec<&String> = pkgs

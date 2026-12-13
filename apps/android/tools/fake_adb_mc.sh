@@ -20,7 +20,7 @@ set -uo pipefail
 unset MSYS_NO_PATHCONV
 : "${FAKE_ROOT:?FAKE_ROOT exigé}"
 SERIAL=FAKE0SERIAL0123
-PKG=com.vorqalux.receiver
+PKG="${VORQALUX_ANDROID_PKG:-com.vorqalux.app}"
 devices="${FAKE_DEVICES:-1}"
 EXT="$FAKE_ROOT/sdcard/Android/data/$PKG/files/vq-multicam"
 mkdir -p "$FAKE_ROOT/data/local/tmp" "$FAKE_ROOT/sdcard"
@@ -36,7 +36,7 @@ extra() { # valeur d'un extra d'am start : extra NOM « ligne »
 
 essai() {
   local line="$1"
-  echo "Starting: Intent { cmp=$PKG/.multicam.MultiCamActivity } on $SERIAL"
+  echo "Starting: Intent { cmp=$PKG/com.vorqalux.receiver.multicam.MultiCamActivity } on $SERIAL"
   local id caps secs uc panne tailles formats dec
   id=$(extra vq_id "$line"); caps=$(extra vq_capteurs "$line"); secs=$(extra vq_secondes "$line")
   uc=$(extra vq_uc "$line"); panne=$(extra vq_panne "$line"); tailles=$(extra vq_tailles "$line")
@@ -156,7 +156,7 @@ case "${1:-}" in
       top*)
         # Deux itérations, colonnes PID %CPU ARGS, PAS triées (le résumé retrie la dernière).
         for it in 1 2; do
-          printf '  PID %%CPU ARGS\n 101 3.0 system_server\n 812 %s.0 vendor.hardware.camera.provider-service_64\n 4321 %s.0 com.vorqalux.receiver\n' "$((100 + it * 20))" "$((300 + it))"
+          printf '  PID %%CPU ARGS\n 101 3.0 system_server\n 812 %s.0 vendor.hardware.camera.provider-service_64\n 4321 %s.0 com.vorqalux.app\n' "$((100 + it * 20))" "$((300 + it))"
         done
         exit 0 ;;
       date*) echo "12-09 11:00:00.000"; exit 0 ;;

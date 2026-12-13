@@ -225,8 +225,8 @@ pub fn qpc_ns() -> u64 {
 /// valeur passée à ses points d'entrée par l'application : horloge [`qpc_ns`] (celle que lisent
 /// aussi les boucles de présentation, d'où une base commune pour `lead_ms`), fréquence
 /// [`qpc_frequency`] et libellé des journaux, priorité « au-dessus de la normale » des fils de
-/// pré-calcul et de rendu, identité du binaire (nom `vorqalux-tx`, pas celui du paquet
-/// `vorqalux-desktop` depuis MIG-1b ; version du paquet).
+/// pré-calcul et de rendu, identité du binaire (nom `vorqalux` depuis IND-I2-13, `vorqalux-tx`
+/// avant ; pas celui du paquet `vorqalux-desktop` ; version du paquet).
 pub const TX_PLATFORM: TxPlatform = TxPlatform {
     now_ns: qpc_ns,
     frequency_hz: qpc_frequency,
@@ -594,7 +594,7 @@ mod tests {
         assert_eq!((TX_PLATFORM.frequency_hz)(), qpc_frequency());
         // Libellé et identité écrits dans les journaux avant l'injection, inchangés.
         assert_eq!(TX_PLATFORM.clock_label, "QueryPerformanceCounter (ns)");
-        assert_eq!(TX_PLATFORM.software.name, "vorqalux-tx");
+        assert_eq!(TX_PLATFORM.software.name, "vorqalux");
         assert_eq!(TX_PLATFORM.software.version, env!("CARGO_PKG_VERSION"));
         // Sur un fil à part, pour ne pas changer la priorité du fil du test.
         let raised = std::thread::spawn(|| (TX_PLATFORM.on_thread_start)(TxThread::Render))

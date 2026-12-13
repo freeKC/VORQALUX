@@ -9,16 +9,17 @@ relevé JSON stable : pour chaque entrée, son nom, les commandes exactes, les f
 SHA-256 et la liste des champs retirés avant hachage avec leur justification.
 
 Parties (option --parties) :
-* emission : états FF1 et FF1-H rendus hors écran par `vorqalux-tx send --profile fast
-  --offscreen` (empreinte SHA-256 de chaque image d'état, journal d'émission dont les instants
-  simulés sont ramenés à leur ancre, bilan) ; profil P0 : `vorqalux inspect`, trames de `vorqalux
-  export-frames` (octets PNG et pixels décodés), journal par présentation de `vorqalux-tx
-  simulate` (paquets, chronologie simulée) ;
-* reception : rejeu de la capture réelle F-r3 par `vorqalux fast-decode`, sans et avec
+* emission : états FF1 et FF1-H rendus hors écran par `vorqalux send --profile fast
+  --offscreen` (application, binaire nommé vorqalux-tx avant IND-I2-13 ; empreinte SHA-256 de
+  chaque image d'état, journal d'émission dont les instants simulés sont ramenés à leur ancre,
+  bilan) ; profil P0 : `vorqalux-lab inspect` (outil de recherche, binaire nommé vorqalux avant
+  IND-I2-13), trames de `vorqalux-lab export-frames` (octets PNG et pixels décodés), journal par
+  présentation de `vorqalux simulate` (paquets, chronologie simulée) ;
+* reception : rejeu de la capture réelle F-r3 par `vorqalux-lab fast-decode`, sans et avec
   `--neighbor-eq` (dossier donné par la variable VORQALUX_FR3, sinon NOT RUN) ; avec --labreplay,
-  `ff1-labreplay ff1-run` sur F-r3 (sinon NOT RUN) ; transport logique P0 (`vorqalux logical`)
-  et FF1 (`vorqalux fast-logical`) ; boucle optique P0 synthétique (`vorqalux sim`, démodulation
-  parallèle et séquentielle) ; réception P0 sur images (`vorqalux decode-frames`) ; essai croisé
+  `ff1-labreplay ff1-run` sur F-r3 (sinon NOT RUN) ; transport logique P0 (`vorqalux-lab logical`)
+  et FF1 (`vorqalux-lab fast-logical`) ; boucle optique P0 synthétique (`vorqalux-lab sim`, démodulation
+  parallèle et séquentielle) ; réception P0 sur images (`vorqalux-lab decode-frames`) ; essai croisé
   synthétique `tools/ff1_croise.sh --keep` (émetteur hors écran, caméra synthétique, récepteur
   hors ligne), puis, sur sa capture : décodage à un fil, reprise persistante en deux passes,
   réouverture du magasin archivé avant migration (`magasin_avant/`), rejeu dans la session
@@ -702,7 +703,7 @@ def entree_ff1(rel, nom, reglages, taille, graine, etats):
         src = d / "source.bin"
         sha = fichier_source(src, taille, graine)
         e["valeurs"]["source"] = {"octets": taille, "graine": graine, "sha256": sha}
-        cmd = [rel.bin("vorqalux-tx"), "send", "source.bin", "--profile", "fast"] + reglages + [
+        cmd = [rel.bin("vorqalux"), "send", "source.bin", "--profile", "fast"] + reglages + [
             "--offscreen", "tx", "--store", "hashes", "--states", str(etats), "--render-threads", "4",
             "--initial-counter", COMPTEUR, "--txlog", "txlog.jsonl", "--report", "bilan.json"]
         rel.lancer(cmd, d, sortie=d / "console.txt", erreurs=d / "console_erreurs.txt")
@@ -729,7 +730,7 @@ def entree_p0_inspect(rel):
     def faire(e, d):
         sha = fichier_source(d / "source.bin", 300000, 20)
         e["valeurs"]["source"] = {"octets": 300000, "graine": 20, "sha256": sha}
-        rel.lancer([rel.bin("vorqalux"), "inspect", "source.bin", "--json"], d, sortie=d / "inspect.json")
+        rel.lancer([rel.bin("vorqalux-lab"), "inspect", "source.bin", "--json"], d, sortie=d / "inspect.json")
         rel.fichier(e, d / "inspect.json", "inspect.json", "json")
         e["valeurs"].update(prendre(lire_json(d / "inspect.json"), "manifest_id", "merkle_root", "tag"))
     rel.executer(rel.nouvelle("emission/p0/inspect", "emission", "CALCUL",
@@ -740,7 +741,7 @@ def entree_p0_trames(rel, ordo):
     def faire(e, d):
         sha = fichier_source(d / "source.bin", 300000, 20)
         e["valeurs"]["source"] = {"octets": 300000, "graine": 20, "sha256": sha}
-        rel.lancer([rel.bin("vorqalux"), "export-frames", "source.bin", "--out", "trames", "--count", "36",
+        rel.lancer([rel.bin("vorqalux-lab"), "export-frames", "source.bin", "--out", "trames", "--count", "36",
                     "--scale", "1", "--schedule", ordo, "--json"], d, sortie=d / "export.json")
         rel.fichier(e, d / "export.json", "export.json", "json")
         rel.fichier(e, d / "trames" / "frames.json", "trames/frames.json", "json")
@@ -765,13 +766,13 @@ def entree_p0_simulation(rel, ordo):
     def faire(e, d):
         sha = fichier_source(d / "source.bin", 300000, 20)
         e["valeurs"]["source"] = {"octets": 300000, "graine": 20, "sha256": sha}
-        rel.lancer([rel.bin("vorqalux-tx"), "simulate", "source.bin", "--schedule", ordo, "--seconds", "2",
+        rel.lancer([rel.bin("vorqalux"), "simulate", "source.bin", "--schedule", ordo, "--seconds", "2",
                     "--report", "bilan.json", "--txlog", "journal.jsonl"], d,
                    sortie=d / "console.txt", erreurs=d / "console_erreurs.txt")
         rel.fichier(e, d / "journal.jsonl", "journal.jsonl", "jsonl", ancre=ANCRE_P0_JOURNAL)
         rel.fichier(e, d / "bilan.json", "bilan.json", "json", supp=SUPP_JOURNAL, ancre=ANCRE_P0_BILAN)
     rel.executer(rel.nouvelle(f"emission/p0/simulation-{ordo.replace(':', '')}", "emission", "SIMULATION",
-                              f"diffuseur P0 sans écran (vorqalux-tx simulate, {ordo}, 2 s simulées) : "
+                              f"diffuseur P0 sans écran (vorqalux simulate, {ordo}, 2 s simulées) : "
                               "composition en paquets de chaque présentation (journal), bilan"), faire)
 
 
@@ -834,7 +835,7 @@ def entree_fr3(rel, egaliseur):
         for nom in ("meta.json", "frames.jsonl", "luma.raw"):
             rel.fichier(e, cap / nom, f"capture/{nom}", "brut", role="entrée")
         attendu = os.environ.get("VORQALUX_FR3_SHA256", FR3_SHA256)
-        cmd = [rel.bin("vorqalux"), "fast-decode", "--capture", str(cap), "--out", "dec",
+        cmd = [rel.bin("vorqalux-lab"), "fast-decode", "--capture", str(cap), "--out", "dec",
                "--expect-sha256", attendu, "--threads", "4", "--progress-every", "0"]
         if egaliseur:
             cmd.append("--neighbor-eq")
@@ -847,7 +848,7 @@ def entree_fr3(rel, egaliseur):
     nom = "egaliseur" if egaliseur else "sans-egaliseur"
     rel.executer(rel.nouvelle(f"reception/fr3/fast-decode-{nom}", "reception", "REJEU",
                               "rejeu hors ligne de la capture réelle F-r3 (séance B, 932 images 4K) par "
-                              f"vorqalux fast-decode {'avec' if egaliseur else 'sans'} --neighbor-eq"), faire)
+                              f"vorqalux-lab fast-decode {'avec' if egaliseur else 'sans'} --neighbor-eq"), faire)
 
 
 def entree_fr3_labreplay(rel, egaliseur):
@@ -897,7 +898,7 @@ def entree_logique_p0(rel):
     def faire(e, d):
         sha = fichier_source(d / "source.bin", 300000, 20)
         e["valeurs"]["source"] = {"octets": 300000, "graine": 20, "sha256": sha}
-        rel.lancer([rel.bin("vorqalux"), "logical", "source.bin", "--store", "magasin", "--loss", "0.1",
+        rel.lancer([rel.bin("vorqalux-lab"), "logical", "source.bin", "--store", "magasin", "--loss", "0.1",
                     "--seed", "1", "--lanes", "bhvd", "--trace", "trace.jsonl", "--progress", "0", "--json"], d,
                    sortie=d / "logical.json", erreurs=d / "console_erreurs.txt")
         rel.fichier(e, d / "logical.json", "logical.json", "json")
@@ -913,7 +914,7 @@ def entree_optique_p0(rel, serie=False):
     def faire(e, d):
         sha = fichier_source(d / "source.bin", 20000, 21)
         e["valeurs"]["source"] = {"octets": 20000, "graine": 21, "sha256": sha}
-        rel.lancer([rel.bin("vorqalux"), "sim", "source.bin", "--store", "magasin", "--preset", "typical",
+        rel.lancer([rel.bin("vorqalux-lab"), "sim", "source.bin", "--store", "magasin", "--preset", "typical",
                     "--seed", "1", "--max-seconds", "60", "--progress", "0", "--tx-report", "bilan_tx.json",
                     "--json"] + (["--serial-demod"] if serie else []), d,
                    sortie=d / "sim.json", erreurs=d / "console_erreurs.txt")
@@ -922,7 +923,7 @@ def entree_optique_p0(rel, serie=False):
         e["valeurs"].update(prendre(lire_json(d / "sim.json"), "status", "manifest_id"))
     rel.executer(rel.nouvelle(f"reception/p0/optique-synthetique{'-serie' if serie else ''}", "reception",
                               "SIMULATION",
-                              "boucle optique P0 synthétique complète (vorqalux sim, canal typical de vq-sim, "
+                              "boucle optique P0 synthétique complète (vorqalux-lab sim, canal typical de vq-sim, "
                               "graine 1) : modulation, caméra simulée, démodulation vq-phy "
                               + ("SÉQUENTIELLE (--serial-demod, indépendante du nombre de fils)" if serie
                                  else "(tuiles en parallèle, réglage par défaut)") + ", récepteur vq-rx"), faire)
@@ -932,11 +933,11 @@ def entree_decode_frames(rel):
     def faire(e, d):
         sha = fichier_source(d / "source.bin", 20000, 22)
         e["valeurs"]["source"] = {"octets": 20000, "graine": 22, "sha256": sha}
-        rel.lancer([rel.bin("vorqalux"), "export-frames", "source.bin", "--out", "trames", "--count", "200",
+        rel.lancer([rel.bin("vorqalux-lab"), "export-frames", "source.bin", "--out", "trames", "--count", "200",
                     "--scale", "1", "--refresh", "20", "--schedule", "joint:64", "--json"], d,
                    sortie=d / "export.json")
         rel.fichier(e, d / "export.json", "export.json", "json")
-        rel.lancer([rel.bin("vorqalux"), "decode-frames", "trames", "--store", "magasin", "--trace", "trace.jsonl",
+        rel.lancer([rel.bin("vorqalux-lab"), "decode-frames", "trames", "--store", "magasin", "--trace", "trace.jsonl",
                     "--progress-every", "0", "--json"], d, sortie=d / "decode_frames.json",
                    erreurs=d / "console_erreurs.txt")
         rel.fichier(e, d / "decode_frames.json", "decode_frames.json", "json")
@@ -945,12 +946,12 @@ def entree_decode_frames(rel):
                                     "verified_chunks", "final_file.sha256"))
     rel.executer(rel.nouvelle("reception/p0/decode-frames", "reception", "SIMULATION",
                               "réception P0 sur images : 200 présentations exportées en PNG (joint:64, 20 Hz "
-                              "déclarés) rejouées par vorqalux decode-frames (Demodulator puis Receiver)"), faire)
+                              "déclarés) rejouées par vorqalux-lab decode-frames (Demodulator puis Receiver)"), faire)
 
 
 def entree_logique_ff1(rel):
     def faire(e, d):
-        rel.lancer([rel.bin("vorqalux"), "fast-logical", "--work", "w", "--size", "1Mio", "--gen-seed", "1",
+        rel.lancer([rel.bin("vorqalux-lab"), "fast-logical", "--work", "w", "--size", "1Mio", "--gen-seed", "1",
                     "--code", "1", "--width", "1280", "--height", "800", "--module", "8",
                     "--block-loss", "0.05", "--state-loss", "0.02", "--seed", "1", "--csv", "etats.csv",
                     "--json"], d, sortie=d / "fast_logical.json", erreurs=d / "console_erreurs.txt")
@@ -1026,7 +1027,7 @@ def fichiers_magasin(rel, e, magasin, prefixe, role="sortie"):
 def entree_croise_un_fil(rel, statut):
     def faire(e, d):
         w, sha = capture_croise(rel, statut)
-        rel.lancer([rel.bin("vorqalux"), "fast-decode", "--capture", "cap", "--out", str(d / "dec"),
+        rel.lancer([rel.bin("vorqalux-lab"), "fast-decode", "--capture", "cap", "--out", str(d / "dec"),
                     "--expect-sha256", sha, "--threads", "1", "--progress-every", "0", "--json"], w,
                    sortie=d / "decode.json", erreurs=d / "console_erreurs.txt")
         fichiers_fast_decode(rel, e, d, d / "dec", "dec/")
@@ -1042,7 +1043,7 @@ def entree_croise_reprise(rel, statut):
     def faire(e, d):
         w, sha = capture_croise(rel, statut)
         out = d / "rep"
-        base = [rel.bin("vorqalux"), "fast-decode", "--capture", "cap", "--out", str(out), "--expect-sha256", sha,
+        base = [rel.bin("vorqalux-lab"), "fast-decode", "--capture", "cap", "--out", str(out), "--expect-sha256", sha,
                 "--progress-every", "0", "--json"]
         code, _, _ = rel.lancer(base + ["--frames", f"..{COUPURE}"], w, sortie=d / "passe1.json",
                                 erreurs=d / "passe1_erreurs.txt", codes_admis=(0, 2))
@@ -1075,7 +1076,7 @@ def entree_magasin_avant(rel, statut):
         fichiers_magasin(rel, e, archive, "magasin_avant/", role="entrée")
         out = d / "mag"
         shutil.copytree(archive, out)
-        rel.lancer([rel.bin("vorqalux"), "fast-decode", "--capture", "cap", "--out", str(out), "--expect-sha256", sha,
+        rel.lancer([rel.bin("vorqalux-lab"), "fast-decode", "--capture", "cap", "--out", str(out), "--expect-sha256", sha,
                     "--frames", f"{COUPURE}..", "--resume", "--progress-every", "0", "--json"], w,
                    sortie=d / "decode.json", erreurs=d / "console_erreurs.txt")
         fichiers_fast_decode(rel, e, d, out, "mag/")
@@ -1167,8 +1168,8 @@ TESTS_RUST = [
     ("vq-ffi", "funnel_e2e", {"VQ_WRITE_FUNNEL_FIXTURE": "snapshot_funnel.json",
                               "VQ_WRITE_FUNNEL_TRACE": "funnel_trace.jsonl",
                               "VQ_WRITE_FUNNEL_RESUMED_FIXTURE": "snapshot_funnel_resumed.json"}),
-    ("vorqalux", "txlog_fixture", {}),
-    ("vorqalux", "ff1h_e2e", {}),
+    ("vorqalux-lab", "txlog_fixture", {}),
+    ("vorqalux-lab", "ff1h_e2e", {}),
     ("vorqalux-desktop", "ff1_croise", {}),
     # Contrôles nommés par le plan de migration (MIG-2 bis, MIG-4, MIG-5, MIG-6 bis, MIG-7,
     # MIG-8a, MIG-9) et reprise persistante.
@@ -1178,8 +1179,8 @@ TESTS_RUST = [
     ("vq-ffi", "fast_refusals", {}),
     ("vq-rx", "ff1_transport", {}),
     ("vq-rx", "resume", {}),
-    ("vorqalux", "ff1_decode", {}),
-    ("vorqalux", "t07_resume", {}),
+    ("vorqalux-lab", "ff1_decode", {}),
+    ("vorqalux-lab", "t07_resume", {}),
     ("vq-phy", "demod_t04", {}),
     ("vq-phy", "demod_channel", {}),
     ("vq-fountain", "conformance", {}),
@@ -1192,10 +1193,11 @@ TESTS_RUST = [
     ("vorqalux-desktop", "cli", {}),
 ]
 # Nom de paquet employé dans le NOM des entrées `formats/test/…`, quand il diffère du paquet
-# construit : le paquet de l'application de bureau s'appelait vorqalux-tx avant l'étape MIG-1b
-# (binaire vorqalux-tx inchangé) ; garder le nom d'entrée permet de comparer ses résultats au
-# relevé de référence (seules les commandes diffèrent).
-NOM_ENTREE_PAQUET = {"vorqalux-desktop": "vorqalux-tx"}
+# construit : le paquet de l'application de bureau s'appelait vorqalux-tx avant l'étape MIG-1b,
+# celui de l'outil de recherche vorqalux avant IND-I2-13 (paquet vorqalux-lab depuis) ; garder le
+# nom d'entrée permet de comparer ses résultats au relevé de référence (seules les commandes
+# diffèrent).
+NOM_ENTREE_PAQUET = {"vorqalux-desktop": "vorqalux-tx", "vorqalux-lab": "vorqalux"}
 
 # ABI JNI : fonctions exportées par vq-ffi et déclarations `external fun` de l'application.
 ABI_RUST = "crates/ffi/src"
@@ -1369,14 +1371,15 @@ def version(cmd):
 
 
 def construire(rel, contexte):
-    binaires = [Path(rel.bin("vorqalux")), Path(rel.bin("vorqalux-tx")), Path(rel.exemple("vq_ffi_fast_replay"))]
+    binaires = [Path(rel.bin("vorqalux-lab")), Path(rel.bin("vorqalux")), Path(rel.exemple("vq_ffi_fast_replay"))]
     avant = {b.name: sha256_fichier(b) if b.exists() else None for b in binaires}
     commandes = [
         # Binaires du produit, puis, dans une commande à part (l'unification des features de
         # cargo dépend des paquets demandés ensemble : les binaires restent ceux d'un `cargo
-        # build -p vorqalux -p vorqalux-desktop`, paquet nommé vorqalux-tx avant MIG-1b, binaire
-        # vorqalux-tx), l'exemple de rejeu natif de vq-ffi.
-        ["cargo", "build", "--release", "--locked", "--offline", "-j", "4", "-p", "vorqalux", "-p",
+        # build -p vorqalux-lab -p vorqalux-desktop` ; avant IND-I2-13, paquet et binaire vorqalux
+        # pour l'outil de recherche, binaire vorqalux-tx pour l'application, paquet nommé
+        # vorqalux-tx avant MIG-1b), l'exemple de rejeu natif de vq-ffi.
+        ["cargo", "build", "--release", "--locked", "--offline", "-j", "4", "-p", "vorqalux-lab", "-p",
          "vorqalux-desktop"],
         ["cargo", "build", "--release", "--locked", "--offline", "-j", "4", "-p", "vq-ffi", "--example",
          "vq_ffi_fast_replay"],

@@ -25,7 +25,7 @@ use vq_sched::PolicyChoice;
 /// Ligne de commande VORQALUX.
 #[derive(Debug, Parser)]
 #[command(
-    name = "vorqalux",
+    name = "vorqalux-lab",
     version,
     about = "VORQALUX : transmission optique unidirectionnelle écran -> caméra (outils P0)",
     long_about = "VORQALUX : transmission optique unidirectionnelle écran -> caméra.\n\
@@ -72,7 +72,7 @@ pub enum Command {
         #[arg(long)]
         force: bool,
         /// Ordonnancement : p0 (défaut des commandes de laboratoire), r1s, interleaved:W,
-        /// staggered:W, joint[:W] (défaut de l'émetteur vorqalux-tx, ADR 0010).
+        /// staggered:W, joint[:W] (défaut de l'application vorqalux, ADR 0010).
         #[arg(long, default_value = "p0", value_parser = parse_schedule)]
         schedule: PolicyChoice,
         #[arg(long)]

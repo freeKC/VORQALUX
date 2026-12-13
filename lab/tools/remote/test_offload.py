@@ -712,7 +712,7 @@ class FF1Tests(Base):
             self.assertIn("FF1", str(cm.exception))
 
     def test_emitter_guard_names_both_emitters(self):
-        self.assertEqual(VR.TX_IMAGES, ("lab-tx", "vorqalux-tx"))
+        self.assertEqual(VR.TX_IMAGES, ("lab-tx", "vorqalux-tx", "vorqalux"))
         run, luma = self.ff1_step()
         VR.tx_running = lambda: True
         rc, out = vr("offload", run)

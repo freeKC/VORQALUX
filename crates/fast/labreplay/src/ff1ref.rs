@@ -1,6 +1,6 @@
 //! Référence d'une émission FF1 du produit (diagnostic référencé, `ff1-run`) : réglages de
 //! l'émetteur lus dans son journal `vorqalux-ff1-txlog-1` (ligne `start`) ou donnés en options,
-//! puis RÉGÉNÉRATION des états affichés par les mêmes fonctions que `vorqalux-tx send --profile
+//! puis RÉGÉNÉRATION des états affichés par les mêmes fonctions que `vorqalux send --profile
 //! fast` (`apps/desktop/src/fast_offscreen.rs` et `fast_prod.rs`) : session `TxSession::open`
 //! (politique P0, réglages par défaut), `vq_sched::Ff1StateProducer` (format, jeu de codes,
 //! `FastConfig`, compteur initial), `vq_fast::ff1::Ff1Renderer` (drapeaux 0, étiquette du
@@ -241,7 +241,7 @@ pub struct TxOverrides {
     pub single_pass: bool,
     pub experimental_codes: bool,
     pub refresh_hz: Option<f64>,
-    /// Programme d'une session mêlée (`--program`, grammaire de `vorqalux-tx send`).
+    /// Programme d'une session mêlée (`--program`, grammaire de `vorqalux send`).
     pub program: Option<String>,
 }
 

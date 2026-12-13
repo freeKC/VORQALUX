@@ -44,6 +44,10 @@ class TxSettingsStore(context: Context) {
         }
     }
 
-    /** Retour aux défauts (émission de référence). */
+    /**
+     * Retour aux défauts ([TxSettings], programme [TxSettings.DEFAULT_PROGRAM]). Les réglages
+     * enregistrés ne sont jamais migrés : un programme enregistré reste émis par l'écran technique
+     * jusqu'à ce retour aux défauts.
+     */
     fun reset() = prefs.edit { clear() }
 }

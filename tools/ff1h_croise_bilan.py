@@ -3,7 +3,7 @@
 
 SIMULATION : caméras synthétiques non calibrées ; chaîne logicielle seulement, jamais une marge
 physique ni un débit du téléphone. Lit `recepteurs.json`, le journal de l'émetteur
-(`tx_txlog.jsonl`) et, pour chaque récepteur, les rapports de `vorqalux fast-decode`
+(`tx_txlog.jsonl`) et, pour chaque récepteur, les rapports de `vorqalux-lab fast-decode`
 (`dec_eq/rapport` : verdict, `--neighbor-eq` ; `dec/rapport` : sans égaliseur ; `dec_xd/rapport` :
 `--types exclude-densest`, prise E3) et, s'ils existent, `ff1run_eq/types_rejeu.csv` (GMI par type
 AVEC égaliseur, cellules codées, `ff1-labreplay ff1-run --neighbor-eq --fast-decode dec_eq/rapport` :

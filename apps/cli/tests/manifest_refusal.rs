@@ -1,4 +1,4 @@
-//! Manifeste refusé par le récepteur (taille au-delà de la limite) : `vorqalux logical` doit
+//! Manifeste refusé par le récepteur (taille au-delà de la limite) : `vorqalux-lab logical` doit
 //! s'arrêter avec un statut et un code explicites au lieu de faire tourner le carrousel sans
 //! fin. Chaque lancement est surveillé par un délai de garde : un dépassement est un échec.
 //!
@@ -11,14 +11,14 @@ use std::time::{Duration, Instant};
 
 use common::{bin, random_file, s, temp_dir};
 
-/// Lance `vorqalux args…` ; tue le processus et échoue s'il dépasse `limit`.
+/// Lance `vorqalux-lab args…` ; tue le processus et échoue s'il dépasse `limit`.
 fn run_with_watchdog(args: &[&str], limit: Duration) -> Output {
     let mut child = Command::new(bin())
         .args(args)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("lancement du binaire vorqalux");
+        .expect("lancement du binaire vorqalux-lab");
     let t = Instant::now();
     loop {
         if child.try_wait().expect("attente").is_some() {
@@ -28,7 +28,7 @@ fn run_with_watchdog(args: &[&str], limit: Duration) -> Output {
             let _ = child.kill();
             let out = child.wait_with_output().expect("sortie");
             panic!(
-                "vorqalux {args:?} toujours en cours après {limit:?} : le run ne s'arrête pas\n\
+                "vorqalux-lab {args:?} toujours en cours après {limit:?} : le run ne s'arrête pas\n\
                  --- stderr ---\n{}",
                 String::from_utf8_lossy(&out.stderr)
             );
@@ -105,9 +105,9 @@ fn logical_stops_when_manifest_is_too_large() {
 /// Cas réel signalé : fichier creux de 100 Gio + 1 octet (C = 409 601), limite par défaut.
 /// La préparation lit 100 Gio de zéros (environ 1 min en release) ; aucun bloc n'est alloué
 /// sur le disque grâce à l'attribut « creux » de NTFS.
-/// `cargo test -p vorqalux --release --test manifest_refusal -- --ignored --nocapture`
+/// `cargo test -p vorqalux-lab --release --test manifest_refusal -- --ignored --nocapture`
 #[test]
-#[ignore = "lit 100 Gio : cargo test -p vorqalux --release --test manifest_refusal -- --ignored --nocapture"]
+#[ignore = "lit 100 Gio : cargo test -p vorqalux-lab --release --test manifest_refusal -- --ignored --nocapture"]
 fn logical_stops_on_sparse_100_gib_plus_one() {
     let dir = temp_dir("refus-100g");
     let file = dir.join("big.bin");

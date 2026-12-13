@@ -561,7 +561,7 @@ fn present_thread(
                     true,
                 );
             }
-            eprintln!("vorqalux-tx : première image FF1 présentée (unix_ms {unix_ms})");
+            eprintln!("vorqalux : première image FF1 présentée (unix_ms {unix_ms})");
         }
         // 4. Emplacement libre : écrire l'état suivant dès qu'il est prêt.
         if back.is_none() && ended.is_none() {

@@ -26,7 +26,7 @@ def main(out):
         print("Après la campagne :\n\n```\n" + after.read_text(encoding="utf-8", errors="replace").strip() + "\n```\n")
     print("## Artefacts\n\n```\n" + (out / "artifacts.txt").read_text(encoding="utf-8").strip() + "\n```\n")
 
-    print("## vorqalux bench\n")
+    print("## vorqalux-lab bench\n")
     print("| Mesure | run | itérations | médiane (µs) | min (µs) | max (µs) | débit | note |")
     print("|---|---|---:|---:|---:|---:|---|---|")
     for k in (1, 2):
@@ -42,7 +42,7 @@ def main(out):
             )
     print()
 
-    print("## vorqalux decode-frames\n")
+    print("## vorqalux-lab decode-frames\n")
     print("| Images | Captures | Verrouillées | Démodulation totale (s) | ms/image | CRC B/H/V/D | Statut | SHA-256 relu sur l'appareil |")
     print("|---|---:|---:|---:|---:|---|---|---|")
     for r in ("f1080", "f4k"):

@@ -31,8 +31,8 @@ Banc JNI sur la JVM du PC (DLL Windows) :
 
 ```bash
 export CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/ffi
-cargo build --release -p vq-ffi -p vorqalux
-"$CARGO_TARGET_DIR/release/vorqalux" export-frames FICHIER --out D:/dev/VORQALUX/work/f --count 2000 --scale 4
+cargo build --release -p vq-ffi -p vorqalux-lab
+"$CARGO_TARGET_DIR/release/vorqalux-lab" export-frames FICHIER --out D:/dev/VORQALUX/work/f --count 2000 --scale 4
 javac --release 11 -encoding UTF-8 -d D:/dev/VORQALUX/work/classes crates/ffi/jvm/com/vorqalux/receiver/core/*.java
 java -Djava.library.path="$CARGO_TARGET_DIR/release" -cp D:/dev/VORQALUX/work/classes \
      com.vorqalux.receiver.core.JniHarness D:/dev/VORQALUX/work/f D:/dev/VORQALUX/work/store 0 64

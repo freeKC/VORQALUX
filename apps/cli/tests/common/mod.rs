@@ -1,5 +1,5 @@
 //! Outils partagés des tests de bout en bout : répertoires temporaires, fichiers
-//! pseudo-aléatoires déterministes, lancement du binaire `vorqalux` en sous-processus.
+//! pseudo-aléatoires déterministes, lancement du binaire `vorqalux-lab` en sous-processus.
 
 #![allow(dead_code)]
 
@@ -46,15 +46,15 @@ pub fn random_file(path: &Path, len: u64, seed: u64) -> String {
 
 /// Chemin du binaire compilé avec les tests (même profil que les tests).
 pub fn bin() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_vorqalux"))
+    PathBuf::from(env!("CARGO_BIN_EXE_vorqalux-lab"))
 }
 
-/// Lance `vorqalux args…` et attend la fin.
+/// Lance `vorqalux-lab args…` et attend la fin.
 pub fn run(args: &[&str]) -> Output {
     Command::new(bin())
         .args(args)
         .output()
-        .expect("lancement du binaire vorqalux")
+        .expect("lancement du binaire vorqalux-lab")
 }
 
 /// Lance la commande, exige le code `code`, rend le JSON de la sortie standard.
@@ -65,7 +65,7 @@ pub fn run_json(args: &[&str], code: i32) -> serde_json::Value {
     assert_eq!(
         out.status.code(),
         Some(code),
-        "vorqalux {args:?}\n--- stdout ---\n{stdout}\n--- stderr ---\n{stderr}"
+        "vorqalux-lab {args:?}\n--- stdout ---\n{stdout}\n--- stderr ---\n{stderr}"
     );
     serde_json::from_str(&stdout).unwrap_or_else(|e| panic!("JSON invalide ({e}) : {stdout}"))
 }

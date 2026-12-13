@@ -21,7 +21,9 @@ import kotlin.math.roundToInt
 /**
  * Émission sous l'habillage, sans appareil : zone disponible vers demande à la règle, états de
  * l'écran avec habillage, arrêt par le bouton de la barre, arrêt sur changement de configuration,
- * lecture des réponses natives réelles (pièces écrites par `crates/ffi-tx/tests/zone_habillage.rs`).
+ * lecture des réponses natives réelles (pièces écrites par `crates/ffi-tx/tests/zone_habillage.rs`,
+ * avec le programme de référence G-C, qui provoque des replis dans la zone 2340 × 900 ; le
+ * programme par défaut de l'application n'en demande aucun dans cette zone).
  *
  * Valeurs du S24+ : HYPOTHÈSES de marges (densité 3,75 en WQHD+ et 2,8125 en FHD+, poinçon de
  * 110 px en WQHD+, coins de 100 px, navigation par gestes 24 dp ou à trois boutons 48 dp), non

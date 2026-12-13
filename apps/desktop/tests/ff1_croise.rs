@@ -1,5 +1,5 @@
 //! Essai CROISÉ des deux produits du profil rapide FF1 dans la suite de non-régression (relecture
-//! adverse des lots L5 et L6) : fichier → VRAI émetteur `vorqalux-tx send --profile fast
+//! adverse des lots L5 et L6) : fichier → VRAI émetteur `vorqalux send --profile fast
 //! --offscreen --store raw --txlog` (binaire de ce paquet, carrousel continu par défaut, compteur
 //! initial proche du rebouclage sur 32 bits) → caméra SYNTHÉTIQUE `fast-synth --emitted` (lot L6,
 //! canal `vq-sim` non calibré) arrivée en cours d'émission → jeu `vqlab-capture-1` → récepteur
@@ -86,7 +86,7 @@ fn real_emitter_offscreen_synthetic_camera_late_arrival_fast_decode_pass() {
     // 1. Vrai émetteur, chemin hors écran, carrousel continu (défaut, sans --loop).
     let tx = w.0.join("tx");
     let txlog = w.0.join("tx.jsonl");
-    let out = Command::new(env!("CARGO_BIN_EXE_vorqalux-tx"))
+    let out = Command::new(env!("CARGO_BIN_EXE_vorqalux"))
         .args([
             "send",
             src.to_str().unwrap(),

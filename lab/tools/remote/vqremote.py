@@ -57,7 +57,7 @@ Configuration (variable d'environnement, sinon ligne CLÉ=valeur de <séance>/se
   OFFLOAD_TOOLCHAIN  dossier distant contenant rustup/ et cargo/bin (sinon cargo du PATH distant)
   OFFLOAD_THREADS    fils de vqlab / cargo distants (défaut : tous) ; si un travail prioritaire
                      (OFFLOAD_BUSY) tourne : 2 fils et `nice -n 19`, heures notées
-  OFFLOAD_BUSY       motifs `pgrep -f` séparés par « | » (défaut « vorqalux logical|t09_volume »)
+  OFFLOAD_BUSY       motifs `pgrep -f` séparés par « | » (défaut « vorqalux-lab logical|vorqalux logical|t09_volume »)
   OFFLOAD_MARGIN_GIB espace libre exigé en plus des fichiers sur la destination (défaut 2)
   OFFLOAD_ALLOW_TX=1 autorise un transfert pendant que lab-tx tourne (jamais en séance)
 
@@ -112,7 +112,7 @@ RAW_NAMES = ("luma.raw", "chroma.raw")
 BUILD_PATHS = ["Cargo.toml", "crates/phy", "crates/wire", "crates/sim", "lab/Cargo.toml",
                "lab/Cargo.lock", "lab/crates", "lab/apps"]
 DEFAULT_CODES_ARGS = ["--interleave", "aucun,etat", "--batch", "3"]
-DEFAULT_BUSY = "vorqalux logical|t09_volume"
+DEFAULT_BUSY = "vorqalux-lab logical|vorqalux logical|t09_volume"  # outil renommé vorqalux-lab à IND-I2-13
 LOCAL_CARGO_HOME = "D:/dev/VORQALUX/.toolchain/cargo"
 
 E_OK, E_USAGE, E_UNREACHABLE, E_SPACE, E_VERIFY, E_TRANSFER = 0, 2, 3, 4, 5, 6
@@ -619,11 +619,13 @@ def need_ssh(t, what):
 
 # --------------------------------------------------------------------------- émetteur
 
-TX_IMAGES = ("lab-tx", "vorqalux-tx")  # émetteurs plein écran : lab-tx, et celui du produit (rafales FF1)
+# Émetteurs plein écran : lab-tx, et l'application du produit (rafales FF1) : vorqalux depuis
+# IND-I2-13, vorqalux-tx avant (binaires de séance antérieurs).
+TX_IMAGES = ("lab-tx", "vorqalux-tx", "vorqalux")
 
 
 def tx_running():
-    """Vrai si un émetteur plein écran (lab-tx, ou vorqalux-tx des rafales FF1) tourne sur ce PC
+    """Vrai si un émetteur plein écran (lab-tx, ou vorqalux, ex-vorqalux-tx, des rafales FF1) tourne sur ce PC
     (aucun transfert pendant l'affichage)."""
     try:
         if os.name == "nt":
@@ -646,7 +648,7 @@ def is_ff1(rj):
 
 def tx_guard(cfg):
     if not cfg.allow_tx and tx_running():
-        raise Fail(E_TX, "un émetteur plein écran (lab-tx ou vorqalux-tx) tourne : aucun transfert pendant "
+        raise Fail(E_TX, "un émetteur plein écran (lab-tx, vorqalux-tx ou vorqalux) tourne : aucun transfert pendant "
                          "l'affichage (décharger après la capture : vqremote.sh offload <étape | séance>)")
 
 
@@ -1379,7 +1381,7 @@ def codes_step(cfg, t, run, force=False, threads=None):
     rj = load_json(os.path.join(run, "run.json"))
     if is_ff1(rj):
         raise Fail(E_INELIGIBLE, f"{name} : rafale FF1 : `vqlab codes` ne lit pas la trame du produit "
-                                 "(décodage : vorqalux fast-decode sur la machine qui garde le brut)")
+                                 "(décodage : vorqalux-lab fast-decode sur la machine qui garde le brut)")
     oj = load_offload(run)
     if not oj or not oj.get("verified"):
         raise Fail(E_INELIGIBLE, f"{name} : brut non déchargé (vqremote.sh offload {run} d'abord)")

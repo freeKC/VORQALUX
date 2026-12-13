@@ -1,6 +1,6 @@
 //! T07 (DOSSIER §12) : reprise après arrêt brutal du PROCESSUS récepteur à ~15/60/95 %.
 //!
-//! Le binaire `vorqalux logical` est lancé en sous-processus avec `--kill-at P` : il appelle
+//! Le binaire `vorqalux-lab logical` est lancé en sous-processus avec `--kill-at P` : il appelle
 //! `std::process::abort()` dès que P % des chunks sont vérifiés (aucun destructeur, aucune
 //! fermeture propre du magasin). Un second cas tue le processus de l'extérieur
 //! (`Child::kill`, TerminateProcess sous Windows) au milieu du transfert. La relance, avec un
@@ -204,9 +204,9 @@ fn t07_external_kill_mid_transfer() {
 
 /// Même scénario avec 10 % de pertes de paquets (décodage RaptorQ réel à chaque bloc) ; lent en
 /// profil de test à cause des assertions de débogage de la crate raptorq :
-/// `cargo test -p vorqalux --release --test t07_resume -- --ignored --nocapture`
+/// `cargo test -p vorqalux-lab --release --test t07_resume -- --ignored --nocapture`
 #[test]
-#[ignore = "lent hors release : cargo test -p vorqalux --release --test t07_resume -- --ignored --nocapture"]
+#[ignore = "lent hors release : cargo test -p vorqalux-lab --release --test t07_resume -- --ignored --nocapture"]
 fn t07_with_10_percent_loss() {
     for pct in [15, 60, 95] {
         case(pct, "0.1");

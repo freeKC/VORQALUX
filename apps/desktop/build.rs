@@ -1,4 +1,4 @@
-//! Icône du fichier `vorqalux-tx.exe` dans l'Explorateur (Windows, outillage MSVC) : le « V » du
+//! Icône du fichier `vorqalux.exe` dans l'Explorateur (Windows, outillage MSVC) : le « V » du
 //! kit graphique (`assets/brand/app-icon-dark.png`) réduit en 16, 24, 32, 48 et 64 pixels
 //! (images 32 bits) et en 256 pixels (PNG), écrit en `.ico`, compilé en ressource par le
 //! compilateur de ressources `rc.exe` du Windows SDK et lié au seul binaire.

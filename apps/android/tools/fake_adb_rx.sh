@@ -17,7 +17,7 @@ set -uo pipefail
 unset MSYS_NO_PATHCONV
 : "${FAKE_ROOT:?FAKE_ROOT exigé}"
 SERIAL=FAKE0SERIAL0123
-PKG=com.vorqalux.receiver
+PKG="${VORQALUX_ANDROID_PKG:-com.vorqalux.app}"
 devices="${FAKE_DEVICES:-1}"
 EXT="$FAKE_ROOT/sdcard/Android/data/$PKG/files/vq-bench"
 INTERNAL="$FAKE_ROOT/data/data/$PKG"
@@ -35,7 +35,7 @@ extra() { # valeur d'un extra d'am start : extra NOM « ligne »
 # Simule l'activité du banc : préparation, ou rejeu terminé (rapport et traces).
 bench() {
   local line="$1"
-  echo "Starting: Intent { cmp=$PKG/.bench.BenchActivity } on $SERIAL"
+  echo "Starting: Intent { cmp=$PKG/com.vorqalux.receiver.bench.BenchActivity } on $SERIAL"
   if [[ "$line" == *vq_preparer* ]]; then
     mkdir -p "$EXT/jeux" "$EXT/sorties"
     printf '{"pret":true}\n' > "$EXT/pret.json"

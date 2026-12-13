@@ -9,6 +9,8 @@
 # ou avec deux appareils (code 3) ; usage (code 64) ; numéro de série de test absent de toutes les
 # sorties.
 set -uo pipefail
+# Identifiant d'application par défaut des scripts (com.vorqalux.app), quel que soit l'environnement.
+unset VORQALUX_ANDROID_PKG
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 depot="$(cd "$ici/../../.." && pwd)"
 root="${1:-D:/dev/VORQALUX/work/ff1/L8/android/test-script}"
@@ -47,7 +49,7 @@ check "dry-run install" 0 bash "$S" install --dry-run --adb "$FAKE" --apk "$apk"
 check "dry-run push" 0 bash "$S" push "$jeu" --dry-run --adb "$FAKE" --out "$O/dry"
 check "dry-run bench" 0 bash "$S" bench 300 1 oui --dry-run --adb "$FAKE" --out "$O/dry" --config '{"pin_front":[7,8,9]}'
 check "dry-run clean" 0 bash "$S" clean --sorties --dry-run --adb "$FAKE" --out "$O/dry"
-has "dry-run : am start du banc imprimé" 'am start -S -W -n com.vorqalux.receiver/.bench.BenchActivity --es vq_rejeu extrait --ei vq_secondes 300 --ef vq_vitesse 1 --ez vq_camera true' "$O/dry-dry-run/journal.txt"
+has "dry-run : am start du banc imprimé" 'am start -S -W -n com.vorqalux.app/com.vorqalux.receiver.bench.BenchActivity --es vq_rejeu extrait --ei vq_secondes 300 --ef vq_vitesse 1 --ez vq_camera true' "$O/dry-dry-run/journal.txt"
 has "dry-run : rien d'exécuté" "dry-run : rien n'a été exécuté" "$O/dry-dry-run/journal.txt"
 [ -d "$FAKE_ROOT/sdcard/Android" ] && { fail=$((fail + 1)); echo "ÉCHEC dry-run : le faux téléphone a été modifié"; } || { pass=$((pass + 1)); echo "OK    dry-run : faux téléphone intact"; }
 
@@ -59,9 +61,9 @@ check "APK absent" 3 bash "$S" install --adb "$FAKE" --apk "$root/absent.apk" --
 
 check "install" 0 bash "$S" install --adb "$FAKE" --apk "$apk" --out "$O/i"
 check "push (stockage externe)" 0 bash "$S" push "$jeu" --adb "$FAKE" --out "$O/p"
-[ -f "$FAKE_ROOT/sdcard/Android/data/com.vorqalux.receiver/files/vq-bench/jeux/extrait/luma.raw" ] && { pass=$((pass + 1)); echo "OK    jeu présent sur le faux téléphone"; } || { fail=$((fail + 1)); echo "ÉCHEC jeu absent"; }
+[ -f "$FAKE_ROOT/sdcard/Android/data/com.vorqalux.app/files/vq-bench/jeux/extrait/luma.raw" ] && { pass=$((pass + 1)); echo "OK    jeu présent sur le faux téléphone"; } || { fail=$((fail + 1)); echo "ÉCHEC jeu absent"; }
 check "push refusé en externe : repli run-as" 0 env FAKE_REFUSE_EXT=1 bash "$S" push "$jeu" --nom interne --adb "$FAKE" --out "$O/p2"
-[ -f "$FAKE_ROOT/data/data/com.vorqalux.receiver/files/vq-bench/jeux/interne/luma.raw" ] && { pass=$((pass + 1)); echo "OK    jeu copié en interne"; } || { fail=$((fail + 1)); echo "ÉCHEC jeu interne absent"; }
+[ -f "$FAKE_ROOT/data/data/com.vorqalux.app/files/vq-bench/jeux/interne/luma.raw" ] && { pass=$((pass + 1)); echo "OK    jeu copié en interne"; } || { fail=$((fail + 1)); echo "ÉCHEC jeu interne absent"; }
 
 check "bench strict, empreinte identique" 0 bash "$S" bench 0 0 non --strict --id t-strict --expect-decode "$DEC" --adb "$FAKE" --out "$O/b"
 has "bench : rapport rapatrié" '"run_id": ?"t-strict"' "$O/b/t-strict/rapport.json"
@@ -84,11 +86,11 @@ check "bench sans attente (mesure câble débranché)" 0 bash "$S" bench 60 1 no
 has "sans attente : consigne de rapatriement" 'tools/ff1_rx_phone.sh pull t-nowait' "$O/b/journal.txt"
 [ -f "$O/pull/t-cam/rapport.json" ] && { pass=$((pass + 1)); echo "OK    pull de toutes les sorties"; } || { fail=$((fail + 1)); echo "ÉCHEC pull"; }
 check "clean --sorties" 0 bash "$S" clean --sorties --adb "$FAKE" --out "$O/c"
-[ -e "$FAKE_ROOT/sdcard/Android/data/com.vorqalux.receiver/files/vq-bench" ] && { fail=$((fail + 1)); echo "ÉCHEC vq-bench subsiste"; } || { pass=$((pass + 1)); echo "OK    faux téléphone nettoyé"; }
+[ -e "$FAKE_ROOT/sdcard/Android/data/com.vorqalux.app/files/vq-bench" ] && { fail=$((fail + 1)); echo "ÉCHEC vq-bench subsiste"; } || { pass=$((pass + 1)); echo "OK    faux téléphone nettoyé"; }
 check "campagne complète" 0 bash "$S" campagne "$jeu" --adb "$FAKE" --apk "$apk" --out "$O/camp" --id k
 check "campagne : envoi du jeu en échec" 1 env FAKE_FAIL_PUSH=1 bash "$S" campagne "$jeu" --adb "$FAKE" --apk "$apk" --out "$O/camp2" --id k2
 has "campagne en échec : nettoyage journalisé" 'téléphone nettoyé après l.échec' "$O/camp2/journal.txt"
-[ -e "$FAKE_ROOT/sdcard/Android/data/com.vorqalux.receiver/files/vq-bench" ] && { fail=$((fail + 1)); echo "ÉCHEC jeu partiel ou pret.json laissé sur le téléphone"; } || { pass=$((pass + 1)); echo "OK    rien ne reste sur le téléphone après l'échec"; }
+[ -e "$FAKE_ROOT/sdcard/Android/data/com.vorqalux.app/files/vq-bench" ] && { fail=$((fail + 1)); echo "ÉCHEC jeu partiel ou pret.json laissé sur le téléphone"; } || { pass=$((pass + 1)); echo "OK    rien ne reste sur le téléphone après l'échec"; }
 
 if grep -rqF FAKE0SERIAL0123 "$O"; then fail=$((fail + 1)); echo "ÉCHEC numéro de série retrouvé :"; grep -rlF FAKE0SERIAL0123 "$O" | head
 else pass=$((pass + 1)); echo "OK    numéro de série absent de toutes les sorties"; fi

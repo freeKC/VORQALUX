@@ -7,11 +7,12 @@ import kotlinx.serialization.json.put
 
 /**
  * Réglages de l'émission (mode avancé), envoyés en JSON à `TxNative.nativeStart` (champs de
- * `crates/ffi-tx/src/settings.rs`, `EmitSettings`). Les défauts reproduisent l'émission de
+ * `crates/ffi-tx/src/settings.rs`, `EmitSettings`). Les défauts partent de l'émission de
  * référence de l'émetteur Windows pour une webcam :
  * `send FICHIER --profile fast --program "c2:3x4,c2:2x3,c4:3x4,c8:0x5" --hold 6 --module 20 --loop`,
- * la tenue étant exprimée en TEMPS (50 ms = 6 rafraîchissements à 120 Hz, 3 à 60 Hz). Le cœur
- * natif a les mêmes défauts ; l'application envoie toujours tous les champs.
+ * avec un seul changement : le type robuste c8:0 y est remplacé par c6:0, à parts égales
+ * ([DEFAULT_PROGRAM]) ; la tenue est exprimée en TEMPS (50 ms = 6 rafraîchissements à 120 Hz, 3
+ * à 60 Hz). Le cœur natif a les mêmes défauts ; l'application envoie toujours tous les champs.
  *
  * @param program programme de types (vide : session à un type, [code] et [cell]).
  * @param module module DEMANDÉ en pixels physiques ; null : 20. La règle partagée de la façade le
@@ -28,7 +29,7 @@ import kotlinx.serialization.json.put
  * @param portrait émission en portrait (trame plus haute que large) ; défaut : paysage.
  */
 data class TxSettings(
-    val program: String = REFERENCE_PROGRAM,
+    val program: String = DEFAULT_PROGRAM,
     val code: Int = 1,
     val cell: Int = 2,
     val module: Int? = null,
@@ -86,8 +87,22 @@ data class TxSettings(
     }
 
     companion object {
-        /** Programme de types de l'émission de référence (séance G-C). */
+        /**
+         * Programme de types de l'émission de référence (séance G-C). N'est plus le défaut de
+         * l'application ([DEFAULT_PROGRAM]) ; gardé pour les essais qui rejouent la référence.
+         */
         const val REFERENCE_PROGRAM = "c2:3x4,c2:2x3,c4:3x4,c8:0x5"
+
+        /**
+         * Programme émis par défaut (parcours simple, partage, défauts des outils experts) : celui
+         * de la référence où le type robuste c8:0 est remplacé par c6:0, à parts égales ; types
+         * rapides inchangés. Décision du propriétaire du 2026-12-13 au soir, d'après la séance du
+         * même jour (`docs/reports/SEANCE_webcam_2026-12-13.md`) : une webcam de portable ne lit,
+         * dans la référence, que c8:0 (2 symboles par état), alors qu'elle lit c6:0 (8 symboles
+         * par état en plein écran, 96 % des blocs décodés). Même valeur que `DEFAULT_PROGRAM` de
+         * `crates/ffi-tx/src/settings.rs`.
+         */
+        const val DEFAULT_PROGRAM = "c2:3x4,c2:2x3,c4:3x4,c6:0x5"
 
         /** Tenue 6 à 120 Hz. */
         const val REFERENCE_STATE_MS = 50.0

@@ -2,14 +2,14 @@
 # Essai CROISÉ des deux binaires du profil rapide FF1 (ADR 0012, intégration des lots L5 et L6) :
 #
 #   fichier pseudo-aléatoire
-#     → `vorqalux-tx send --profile fast --offscreen` (VRAI émetteur, chemin hors écran : même
+#     → `vorqalux send --profile fast --offscreen` (VRAI émetteur, chemin hors écran : même
 #       producteur d'états, même rendu, même journal --txlog qu'à l'écran ; images brutes
 #       enregistrées)
-#     → `vorqalux fast-synth --emitted` (caméra SYNTHÉTIQUE vq-sim du lot L6 : 30 i/s, obturateur
+#     → `vorqalux-lab fast-synth --emitted` (caméra SYNTHÉTIQUE vq-sim du lot L6 : 30 i/s, obturateur
 #       déroulant, perspective, flou, bruit, vignetage, dérive ; elle filme les images exactes de
 #       l'émetteur, présentation par présentation selon son journal)
 #     → jeu `vqlab-capture-1`
-#     → `vorqalux fast-decode --expect-sha256` (VRAI récepteur hors ligne) → fichier
+#     → `vorqalux-lab fast-decode --expect-sha256` (VRAI récepteur hors ligne) → fichier
 #     → SHA-256 identique exigé, puis recoupement journal de l'émetteur / rapport du récepteur
 #       (`tools/ff1_croise_txlog.py` : cadence, état affiché de chaque état décodé).
 #
@@ -74,7 +74,7 @@ esac
 source "$depot/tools/env.sh"
 bin="$CARGO_TARGET_DIR/release"
 if [ "$build" = 1 ]; then
-  (cd "$depot" && cargo build --release --offline -p vorqalux-desktop -p vorqalux)
+  (cd "$depot" && cargo build --release --offline -p vorqalux-desktop -p vorqalux-lab)
 fi
 
 mkdir -p "$work"
@@ -117,25 +117,25 @@ tx_opts=(--profile fast --code "$code" --hold "$hold" --module "$module"
   --max-raw-mb "$(( raw_mb + 1 ))" --loop --txlog tx_txlog.jsonl --report tx_report.json)
 [ -n "$counter" ] && tx_opts+=(--initial-counter "$counter")
 [ "$exp" = 1 ] && tx_opts+=(--experimental-codes)
-echo "émetteur : vorqalux-tx send source.bin ${tx_opts[*]}"
-"$bin/vorqalux-tx.exe" send source.bin "${tx_opts[@]}" > tx_sortie.txt 2>&1 \
+echo "émetteur : vorqalux send source.bin ${tx_opts[*]}"
+"$bin/vorqalux.exe" send source.bin "${tx_opts[@]}" > tx_sortie.txt 2>&1 \
   || { cat tx_sortie.txt; echo "ÉCHEC de l'émetteur" >&2; exit 1; }
 grep -E "fichier|carrousel|états :" tx_sortie.txt || true
 
 # 3. Caméra synthétique sur les images de l'émetteur.
 synth_opts=(--capture cap --emitted tx --emitted-txlog tx_txlog.jsonl --sensor "$sensor"
   --seed "$seed" --drop "$drop" --start-s "$start_s" --phase-ms "$phase_ms" "${geo[@]}" --json)
-echo "caméra : vorqalux fast-synth ${synth_opts[*]}"
-"$bin/vorqalux.exe" fast-synth "${synth_opts[@]}" > synth.json 2> synth_progression.txt \
+echo "caméra : vorqalux-lab fast-synth ${synth_opts[*]}"
+"$bin/vorqalux-lab.exe" fast-synth "${synth_opts[@]}" > synth.json 2> synth_progression.txt \
   || { tail -5 synth_progression.txt; echo "ÉCHEC de la caméra synthétique" >&2; exit 1; }
 [ "$keep" = 1 ] || rm -f tx/states.raw
 
 # 4. Récepteur hors ligne réel.
 dec_opts=(--capture cap --out dec --expect-sha256 "$sha" --progress-every 0 --json)
 [ "$exp" = 1 ] && dec_opts+=(--experimental-codes)
-echo "récepteur : vorqalux fast-decode ${dec_opts[*]}"
+echo "récepteur : vorqalux-lab fast-decode ${dec_opts[*]}"
 set +e
-"$bin/vorqalux.exe" fast-decode "${dec_opts[@]}" > decode.json 2> decode_erreurs.txt
+"$bin/vorqalux-lab.exe" fast-decode "${dec_opts[@]}" > decode.json 2> decode_erreurs.txt
 rc_dec=$?
 set -e
 echo "fast-decode : code de retour $rc_dec"

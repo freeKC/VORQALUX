@@ -12,8 +12,8 @@
 //!   rendu, pré-calcul à fils, comptes de présentation, journal), écriture de l'état suivant dans
 //!   un tampon fourni par l'hôte, décision d'affichage à chaque synchronisation verticale, arrêt
 //!   immédiat, bilan ;
-//! * [`settings`] : réglages de l'émission Android (défauts : émission de référence pour une
-//!   webcam, durée d'état en TEMPS) et leur résolution en réglages du runtime ; la trame émise
+//! * [`settings`] : réglages de l'émission Android (défauts : émission pour une webcam, type
+//!   robuste c6:0, durée d'état en TEMPS) et leur résolution en réglages du runtime ; la trame émise
 //!   dans la zone donnée par l'hôte vient de la règle partagée de la façade
 //!   (`vorqalux_tx::runtime::surface::fit_surface`, [`engine::fit_zone`], [`engine::preview`]) ;
 //! * [`registry`] : poignées opaques remises à Kotlin ;

@@ -1,4 +1,4 @@
-# `vorqalux` : CLI VORQALUX
+# `vorqalux-lab` : outil de recherche en ligne de commande VORQALUX
 
 Outils en ligne de commande du profil P0 (DOSSIER §9, RECHERCHE_V2 §7). Aucune sous-commande
 n'ouvre de socket ni n'accède au réseau. `sim` et `logical` produisent des résultats de
@@ -8,7 +8,7 @@ Compilation (Git Bash, depuis la racine du dépôt) :
 
 ```
 source tools/env.sh
-cargo build --release -p vorqalux      # binaire : <target>/release/vorqalux.exe
+cargo build --release -p vorqalux-lab      # binaire : <target>/release/vorqalux-lab.exe
 ```
 
 ## Sous-commandes
@@ -46,17 +46,17 @@ manifeste de leur propre émetteur, `decode-frames` le premier manifeste valide 
 ## Exemples
 
 ```
-vorqalux inspect photo.jpg
-vorqalux export-frames photo.jpg --out frames --count 600 --scale 2
-vorqalux decode-frames frames --store rx
-vorqalux analyze-frames D:/dev/VORQALUX/work/frames/20261202-180235   # images rapatriées par tools/pull-frames.sh
-vorqalux sim photo.jpg --store rx-sim --preset typical --lanes b --trace sim.jsonl
-vorqalux logical gros.bin --store rx-log --loss 0.1 --kill-at 60   # arrêt brutal à 60 %
-vorqalux logical gros.bin --store rx-log --loss 0.1                # reprise
-vorqalux bench --out bench.json
-vorqalux sim photo.jpg --store rx-sim --trace rx.jsonl --tx-report tx.json --tx-log tx.jsonl
-vorqalux analyze-trace rx.jsonl --tx tx.json --txlog tx.jsonl --csv debits.csv
-vorqalux analyze-trace avant.jsonl apres.jsonl --tx essai_tx.json --rx-offset-s 0 --rx-offset-s 101.4
+vorqalux-lab inspect photo.jpg
+vorqalux-lab export-frames photo.jpg --out frames --count 600 --scale 2
+vorqalux-lab decode-frames frames --store rx
+vorqalux-lab analyze-frames D:/dev/VORQALUX/work/frames/20261202-180235   # images rapatriées par tools/pull-frames.sh
+vorqalux-lab sim photo.jpg --store rx-sim --preset typical --lanes b --trace sim.jsonl
+vorqalux-lab logical gros.bin --store rx-log --loss 0.1 --kill-at 60   # arrêt brutal à 60 %
+vorqalux-lab logical gros.bin --store rx-log --loss 0.1                # reprise
+vorqalux-lab bench --out bench.json
+vorqalux-lab sim photo.jpg --store rx-sim --trace rx.jsonl --tx-report tx.json --tx-log tx.jsonl
+vorqalux-lab analyze-trace rx.jsonl --tx tx.json --txlog tx.jsonl --csv debits.csv
+vorqalux-lab analyze-trace avant.jsonl apres.jsonl --tx essai_tx.json --rx-offset-s 0 --rx-offset-s 101.4
 ```
 
 ## `analyze-trace` : entonnoir de débits
@@ -128,8 +128,8 @@ Rapport détaillé et limites : `docs/reports/M4_instrumentation_analyse.md`.
   ou une option hors domaine.
 - **Bilan émetteur.** Objet `emission` du contrat (§6.2), ou bilan historique de
   `vorqalux-tx` 0.1.0 (`stats.lanes[].packets`, `elapsed_s` ; géométrie P0 supposée).
-- **Journal émetteur** (`--txlog`). Lu tel que `vorqalux-tx` l'écrit (`interval_ns` absent de
-  la première ligne `present`, `logical`, `underflow`, `state_index`, champs par état
+- **Journal émetteur** (`--txlog`). Lu tel que l'application `vorqalux` (binaire `vorqalux-tx`
+  avant IND-I2-13) l'écrit (`interval_ns` absent de la première ligne `present`, `logical`, `underflow`, `state_index`, champs par état
   `manifest`, `data`, `idle`, `source`, `repair`, `symbols_*`, `first_data`, `last_data`,
   `work_ns`) ; fixture réelle `tests/fixtures/txlog_simulate/`. Un journal sans `data` par
   état (format antérieur) reste lisible, sans perte par paquet émis.
@@ -171,4 +171,4 @@ Rapport détaillé et limites : `docs/reports/M4_instrumentation_analyse.md`.
   `packets` (même forme que la trace Android, docs/TRACE_FUNNEL.md §6.1.2) après chaque ligne
   `tiles` et une dernière pour la fenêtre entamée : bornes en ns de temps simulé, Σ `data` =
   `packets_data` de l'entonnoir. Le journal `--tx-log` de `sim` a la forme de celui de
-  `vorqalux-tx` (lignes `present` aux mêmes clés).
+  `vorqalux` (lignes `present` aux mêmes clés).

@@ -12,8 +12,12 @@
 //!    persistant ; le fichier reconstruit a le SHA-256 de la source (paysage ET portrait) ;
 //! 3. les états écrits pour une zone où la règle réduit le module (2340 × 900), puis le module ET
 //!    le programme (1280 × 720), ont les mêmes empreintes, dans le même ordre, que ceux du chemin
-//!    HORS ÉCRAN de l'émetteur de bureau pour la même trame et les mêmes réglages ;
-//! 4. l'arrêt reste immédiat dans une trame ajustée.
+//!    HORS ÉCRAN de l'émetteur de bureau pour la même trame et les mêmes réglages (programme de
+//!    référence G-C, qui provoque ces replis : son type c8:0 n'a aucun bloc à M = 20 dans ces
+//!    zones) ;
+//! 4. l'arrêt reste immédiat dans une trame ajustée ;
+//! 5. le programme émis par défaut par le téléphone garde tous ses types, au module 20, dans la
+//!    zone sous l'habillage de l'appareil d'essai (blocs et symboles par état figés).
 //!
 //! SIMULATION : valide la chaîne logicielle, pas le canal optique ni l'écran d'un téléphone.
 
@@ -29,7 +33,7 @@ use vorqalux_tx::runtime::fast_offscreen;
 use vorqalux_tx::runtime::fast_settings::{OffscreenSettings, Store};
 use vorqalux_tx::runtime::surface::fit_surface;
 use vorqalux_tx::runtime::TxPlatform;
-use vq_ffi_tx::settings::{resolve, EmitSettings};
+use vq_ffi_tx::settings::{resolve, EmitSettings, DEFAULT_PROGRAM, REFERENCE_PROGRAM};
 use vq_ffi_tx::{fit_zone, preview, PixelFormat, ScreenSpec, Stage, TxEngine, Vsync};
 
 const HZ: f64 = 120.0;
@@ -74,13 +78,30 @@ fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+/// Réglages JSON de l'application avec le programme de référence G-C (le reste aux défauts) :
+/// pour les essais qui ont besoin des replis qu'il provoque dans une zone étroite.
+fn reference_json(rest: &str) -> String {
+    let sep = if rest.is_empty() { "" } else { "," };
+    format!(r#"{{"program":"{REFERENCE_PROGRAM}"{sep}{rest}}}"#)
+}
+
 /// Zones de téléphone : (largeur, hauteur, description). Les trois premières sont celles du
 /// lot ; les suivantes sont les zones CALCULÉES pour l'écran du S24+ (3120 × 1440 en WQHD+,
 /// 2340 × 1080 en FHD+) par `TxZone.layout` de l'application sous des HYPOTHÈSES de marges
 /// (densité 3,75 en WQHD+ et 2,8125 en FHD+, poinçon de 110 px, coins de 100 px, barre de
 /// navigation par gestes de 24 dp ou à trois boutons de 48 dp, rail de 72 dp, barre du haut de
 /// 56 dp en portrait, marge de 8 px ; test JVM `TxZoneTest`), données pour la table de CALCUL.
-const ZONES: [(u32, u32, &str); 10] = [
+const ZONES: [(u32, u32, &str); 12] = [
+    (
+        2528,
+        1344,
+        "S24+ paysage sous l'habillage, zone de l'appareil d'essai",
+    ),
+    (
+        2938,
+        1344,
+        "S24+ plein écran sans habillage, trame de la séance du 2026-12-13",
+    ),
     (2800, 1200, "zone typique paysage"),
     (2340, 900, "zone typique paysage étroite"),
     (1440, 2400, "zone typique PORTRAIT"),
@@ -121,9 +142,6 @@ fn phone_zones_get_the_shared_rule_frame() {
         // Prévisualisation (chemin JNI, sans poignée).
         let p = preview("", &zone(w, h));
         assert!(p.ok, "{what} : {:?}", p.error);
-        if (w, h) == (2340, 900) {
-            fixture("apercu_2340x900.json", &p);
-        }
         let f = p.fit.unwrap();
         assert_eq!((f.frame_width, f.frame_height), direct.frame, "{what}");
         assert_eq!((f.origin_x, f.origin_y), direct.origin, "{what}");
@@ -154,6 +172,14 @@ fn phone_zones_get_the_shared_rule_frame() {
             }
         );
     }
+    // Pièce des tests JVM : prévisualisation AVEC replis (programme de référence dans une zone
+    // étroite : module réduit de 20 à 9 pour que c8:0 y ait un bloc).
+    let p = preview(&reference_json(""), &zone(2340, 900));
+    assert!(p.ok, "{:?}", p.error);
+    fixture("apercu_2340x900.json", &p);
+    let f = p.fit.unwrap();
+    assert_eq!((f.module, f.level, f.fallbacks.len()), (9, "requested", 1));
+    assert_eq!(f.program, REFERENCE_PROGRAM);
     // Zone trop petite : refus motivé, ni exception ni trame.
     let p = preview("", &zone(500, 280));
     fixture("apercu_refus.json", &p);
@@ -171,18 +197,18 @@ fn phone_zones_get_the_shared_rule_frame() {
 }
 
 /// Démarrage : la réponse et le bilan portent la trame de la règle, son origine dans la zone et
-/// les replis ; une zone trop petite est refusée SANS consommer la préparation (nouvel essai
-/// possible avec une zone plus grande).
+/// les replis (programme de référence, qui en provoque dans 2340 × 900) ; une zone trop petite
+/// est refusée SANS consommer la préparation (nouvel essai possible avec une zone plus grande).
 #[test]
 fn start_reports_the_fitted_frame_and_a_too_small_zone_keeps_the_session() {
     let e = TxEngine::new(TxPlatform::PORTABLE);
     e.prepare_bytes("s.bin", data(7, 100_000)).unwrap();
     let err = e.start("", &zone(400, 200), None).unwrap_err();
     assert!(err.to_string().contains("trop petite"), "{err}");
-    let settings = r#"{"render_threads":1,"max_states":2}"#;
-    let s = e.start(settings, &zone(2340, 900), None).unwrap();
+    let settings = reference_json(r#""render_threads":1,"max_states":2"#);
+    let s = e.start(&settings, &zone(2340, 900), None).unwrap();
     fixture("demarrage_2340x900.json", &s);
-    let z = fit_zone(&serde_json::from_str(settings).unwrap(), &spec(2340, 900)).unwrap();
+    let z = fit_zone(&serde_json::from_str(&settings).unwrap(), &spec(2340, 900)).unwrap();
     assert_eq!((s.zone_width, s.zone_height), (2340, 900));
     assert_eq!(
         (s.frame_width, s.frame_height),
@@ -206,8 +232,8 @@ fn start_reports_the_fitted_frame_and_a_too_small_zone_keeps_the_session() {
     assert_eq!(r.fit, s.fit);
 }
 
-/// Émet un fichier de synthèse dans la zone `w × h` (réglages par défaut : programme de
-/// référence, module demandé 20, ajustés par la règle) et relit chaque état montré ; rend le
+/// Émet un fichier de synthèse dans la zone `w × h` (réglages par défaut : programme du
+/// téléphone, module demandé 20, ajustés par la règle) et relit chaque état montré ; rend le
 /// nombre d'états montrés jusqu'au fichier complet.
 fn round_trip(dir: &Path, w: u32, h: u32, seed: u64) -> u64 {
     const SIZE: usize = 300_000;
@@ -314,7 +340,8 @@ fn round_trip_in_a_2800_by_1200_zone() {
     assert!(round_trip(dir.path(), 2800, 1200, 0x5EED_0011) > 0);
 }
 
-/// Point 2 : aller-retour en paysage étroit (module réduit de 20 à 9 par la règle) : 2340 × 900.
+/// Point 2 : aller-retour en paysage étroit : 2340 × 900 (programme par défaut : M = 20 gardé, un
+/// seul bloc c6:0 par état ; le module réduit est couvert par le portrait, M = 14).
 #[test]
 fn round_trip_in_a_2340_by_900_zone() {
     let dir = tempdir();
@@ -332,7 +359,7 @@ fn round_trip_in_a_portrait_1440_by_2400_zone() {
 }
 
 /// Point 3 : mêmes états que le chemin hors écran de l'émetteur de bureau pour la même trame, dans une
-/// zone où la règle réduit le module (2340 × 900, M = 9, programme gardé).
+/// zone où la règle réduit le module (2340 × 900, M = 9, programme de référence gardé).
 #[test]
 fn reduced_module_states_equal_the_desktop_offscreen_path() {
     let z = same_states_as_the_desktop(2340, 900);
@@ -350,14 +377,16 @@ fn reduced_program_states_equal_the_desktop_offscreen_path() {
     assert_eq!(z.program, "c2:3x4,c2:2x3,c4:3x9");
 }
 
-/// Compare les empreintes des 12 premiers états du cœur Android (zone `w × h`) à celles du
-/// chemin hors écran du bureau (trame et réglages de la règle) ; rend la trame de la règle.
+/// Compare les empreintes des 12 premiers états du cœur Android (zone `w × h`, programme de
+/// référence) à celles du chemin hors écran du bureau (trame et réglages de la règle) ; rend la
+/// trame de la règle.
 fn same_states_as_the_desktop(w: u32, h: u32) -> vq_ffi_tx::FitInfo {
     const STATES: u64 = 12;
     let dir = tempdir();
     let src = dir.path().join("source.bin");
     std::fs::write(&src, data(0x5EED_0014, 400_000)).unwrap();
     let emit = EmitSettings {
+        program: Some(REFERENCE_PROGRAM.into()),
         initial_counter: Some(0x00C0_FFEE),
         render_threads: 2,
         max_states: Some(STATES),
@@ -440,14 +469,20 @@ fn same_states_as_the_desktop(w: u32, h: u32) -> vq_ffi_tx::FitInfo {
     z.info
 }
 
-/// Point 4 : arrêt immédiat dans une trame ajustée : après `stop`, plus rien n'est écrit ni montré.
+/// Point 4 : arrêt immédiat dans une trame ajustée (programme de référence, module réduit à 9) :
+/// après `stop`, plus rien n'est écrit ni montré.
 #[test]
 fn stop_stays_immediate_in_a_fitted_frame() {
     let e = TxEngine::new(TxPlatform::PORTABLE);
     e.prepare_bytes("s.bin", data(9, 200_000)).unwrap();
     let s = e
-        .start(r#"{"render_threads":2}"#, &zone(2340, 900), None)
+        .start(
+            &reference_json(r#""render_threads":2"#),
+            &zone(2340, 900),
+            None,
+        )
         .unwrap();
+    assert_eq!(s.module, 9);
     let mut buf = vec![0u8; (s.frame_width * s.frame_height) as usize];
     let wait = Some(Duration::from_secs(60));
     assert!(matches!(
@@ -475,4 +510,87 @@ fn stop_stays_immediate_in_a_fitted_frame() {
     let r = e.finish("bouton Arrêter de la barre").unwrap();
     assert_eq!(r.states_shown, 1);
     assert_eq!(r.stopped_by, "bouton Arrêter de la barre");
+}
+
+/// Blocs et symboles de données par état de chaque type, dans l'ordre du programme émis.
+fn blocks_and_symbols(f: &vq_ffi_tx::FitInfo) -> Vec<(String, usize, usize)> {
+    f.types
+        .iter()
+        .map(|t| (t.kind.clone(), t.blocks, t.data_symbols))
+        .collect()
+}
+
+/// Point 5 : programme émis par défaut par le téléphone (c6:0 à la place de c8:0, décision du
+/// 2026-12-13) dans les zones de l'appareil d'essai à 120 Hz, module demandé 20 : la règle garde
+/// les réglages demandés et le type robuste c6:0 a au moins un bloc. Valeurs CALCULÉES, figées
+/// pour la zone sous l'habillage (2528 × 1344) ; en plein écran (2938 × 1344), c6:0 a les 3 blocs
+/// et 8 symboles par état relevés par l'émetteur pendant la séance du 2026-12-13. Table avec le
+/// programme de référence pour comparaison (`-- --nocapture`).
+#[test]
+fn default_program_keeps_its_robust_type_in_the_test_phone_zones() {
+    let ours = EmitSettings::default();
+    assert_eq!(ours.program.as_deref(), Some(DEFAULT_PROGRAM));
+    let reference = EmitSettings {
+        program: Some(REFERENCE_PROGRAM.into()),
+        ..EmitSettings::default()
+    };
+    for (w, h) in [(2528u32, 1344u32), (2938, 1344)] {
+        for (name, s) in [("défaut", &ours), ("référence", &reference)] {
+            let f = fit_zone(s, &spec(w, h)).unwrap().info;
+            let types: Vec<String> = f
+                .types
+                .iter()
+                .map(|t| {
+                    format!(
+                        "{} x{} : B = {}, S = {}, {:.2} états/s, brut {:.1} Kio/s, net {:.1} Kio/s",
+                        t.kind,
+                        t.count,
+                        t.blocks,
+                        t.data_symbols,
+                        t.states_per_s,
+                        t.raw_kio_s,
+                        t.net_kio_s
+                    )
+                })
+                .collect();
+            eprintln!(
+                "CALCUL {w} × {h}, {name} : {} ; palier {} ; [{}]",
+                f.summary,
+                f.level,
+                types.join(" ; ")
+            );
+        }
+    }
+    // Sous l'habillage : réglages demandés gardés, quatre types, c6:0 à 2 blocs (5 symboles).
+    let dressed = fit_zone(&ours, &spec(2528, 1344)).unwrap();
+    assert!(dressed.fit.as_requested(), "{:?}", dressed.fit.warnings);
+    let f = &dressed.info;
+    assert_eq!((f.frame_width, f.frame_height, f.module), (2528, 1344, 20));
+    assert_eq!((f.origin_x, f.origin_y), (0, 0));
+    assert_eq!(f.program, DEFAULT_PROGRAM);
+    assert!(f.fallbacks.is_empty());
+    assert_eq!(
+        blocks_and_symbols(f),
+        [
+            ("c2:3".to_string(), 26, 155),
+            ("c2:2".to_string(), 27, 134),
+            ("c4:3".to_string(), 6, 35),
+            ("c6:0".to_string(), 2, 5),
+        ]
+    );
+    // Plein écran : la trame de la séance, c6:0 à 3 blocs (8 symboles).
+    let full = fit_zone(&ours, &spec(2938, 1344)).unwrap();
+    assert!(full.fit.as_requested(), "{:?}", full.fit.warnings);
+    assert_eq!(
+        blocks_and_symbols(&full.info),
+        [
+            ("c2:3".to_string(), 31, 185),
+            ("c2:2".to_string(), 32, 159),
+            ("c4:3".to_string(), 7, 41),
+            ("c6:0".to_string(), 3, 8),
+        ]
+    );
+    // Référence dans la même trame : c8:0 à 1 bloc (2 symboles), comme relevé pendant la séance.
+    let r = fit_zone(&reference, &spec(2938, 1344)).unwrap().info;
+    assert_eq!(blocks_and_symbols(&r)[3], ("c8:0".to_string(), 1, 2));
 }

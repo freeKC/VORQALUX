@@ -247,7 +247,7 @@ class RawRecorder(
             put("premiere_image_soumissions_natif", firstNativeMark.get())
             put("derniere_image_ts_ns", lastImageTs.get())
             put("derniere_image_soumissions_natif", lastNativeMark.get())
-            put("note", "plan Y complet d'une source, rangées sans pas de ligne ; rejeu : vorqalux fast-decode sur ce dossier ; " +
+            put("note", "plan Y complet d'une source, rangées sans pas de ligne ; rejeu : vorqalux-lab fast-decode sur ce dossier ; " +
                 "*_soumissions_natif : appels de soumission de la source au natif au moment de l'image (repère exact pour aligner le rejeu)")
         }
     }

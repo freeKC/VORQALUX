@@ -1,21 +1,21 @@
 [package]
 # Paquet renommé à l'étape MIG-1b (SDK_ARCHITECTURE.md § 15 et § 17) : le nom vorqalux-tx
-# désigne désormais la façade d'émission (crates/vorqalux-tx). Le binaire garde son nom
-# vorqalux-tx ([[bin]] ci-dessous) jusqu'au jalon I2.
+# désigne désormais la façade d'émission (crates/vorqalux-tx). Le binaire, nommé vorqalux-tx
+# jusqu'au 2026-12-13, s'appelle vorqalux (vorqalux.exe) depuis IND-I2-13 ([[bin]] ci-dessous).
 name = "vorqalux-desktop"
 license = "Apache-2.0"
 description = "Application Windows VORQALUX Envoyer / Recevoir : préparation, diffusion plein écran P0 et FF1 (wgpu), CLI et auto-test de rendu, au-dessus du runtime d'émission de la façade vorqalux-tx ; réception par webcam par la bibliothèque vq-webcam-rx"
-version = "0.2.1"
+version.workspace = true
 edition.workspace = true
 # egui 0.38 exige Rust 1.95 (le reste du workspace vise 1.85).
 rust-version = "1.95"
 publish = false
 
 [[bin]]
-name = "vorqalux-tx"
+name = "vorqalux"
 path = "src/main.rs"
-# La documentation du binaire irait dans target/doc/vorqalux_tx/, comme celle de la façade
-# vorqalux-tx : `cargo doc --workspace` signalait une collision de noms de sortie (MIG-1b).
+# Documentation du binaire écartée depuis MIG-1b (elle allait dans target/doc/vorqalux_tx/, comme
+# celle de la façade vorqalux-tx) ; gardée hors de `cargo doc --workspace` sous son nouveau nom.
 doc = false
 
 # Versions externes épinglées exactement. Licences vérifiées dans les sources téléchargées du
@@ -63,7 +63,7 @@ clap = { version = "=4.5.42", default-features = false, features = ["std", "help
 # Tests seulement : essai croisé émetteur hors écran → caméra synthétique → récepteur hors ligne
 # (tests/ff1_croise.rs) par la bibliothèque de la CLI du workspace ; aucune nouvelle crate externe.
 [dev-dependencies]
-vorqalux = { path = "../cli" }
+vorqalux-lab = { path = "../cli" }
 # Tests seulement (DEP-5) : en-tête FF1 relu dans les images hors écran (tests/cli.rs :
 # `vq_fast::layout::HEADER_COLS`, hors façade), drapeau `FLAG_MIXED` (fast_args.rs, tests) et
 # réglages FF1 de l'essai croisé (tests/ff1_croise.rs). Dépendances normales jusqu'à MIG-8d.

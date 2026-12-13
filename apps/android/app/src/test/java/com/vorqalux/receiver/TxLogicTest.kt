@@ -170,11 +170,15 @@ class TxLogicTest {
     // ------------------------------------------------------------------ réglages et JSON
 
     @Test
-    fun defaultSettingsAreTheReferenceEmission() {
+    fun defaultSettingsAreThePhoneWebcamEmission() {
         val s = TxSettings()
         assertNull(s.problem())
         val j = s.toNativeJson()
-        assertEquals("c2:3x4,c2:2x3,c4:3x4,c8:0x5", j["program"]!!.jsonPrimitive.content)
+        // Décision du 2026-12-13 : type robuste c6:0 à la place du c8:0 de la référence, à parts égales.
+        assertEquals("c2:3x4,c2:2x3,c4:3x4,c6:0x5", j["program"]!!.jsonPrimitive.content)
+        assertEquals(TxSettings.DEFAULT_PROGRAM, s.program)
+        assertEquals("c2:3x4,c2:2x3,c4:3x4,c8:0x5", TxSettings.REFERENCE_PROGRAM)
+        assertNull(TxSettings(program = TxSettings.REFERENCE_PROGRAM).problem())
         assertEquals(50.0, j["state_ms"]!!.jsonPrimitive.content.toDouble(), 0.0)
         assertEquals(JsonNull, j["module"])
         assertEquals("true", j["looped"]!!.jsonPrimitive.content)

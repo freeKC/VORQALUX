@@ -110,7 +110,7 @@ impl FastForm {
     /// Ligne de commande équivalente (affichée en mode avancé, pour rejouer hors interface).
     pub fn command_line(&self, display: usize) -> String {
         let mut v = vec![
-            "vorqalux-tx send FICHIER --profile fast".to_string(),
+            "vorqalux send FICHIER --profile fast".to_string(),
             format!("--display {display}"),
         ];
         if self.use_program {
@@ -323,7 +323,7 @@ mod tests {
         assert!(gui.program.as_ref().is_some_and(|p| p.is_mixed()));
         assert_eq!(
             FastForm::default().command_line(0),
-            "vorqalux-tx send FICHIER --profile fast --display 0 --program \
+            "vorqalux send FICHIER --profile fast --display 0 --program \
              \"c2:3x4,c2:2x3,c4:3x4,c8:0x5\" --hold 6 --module 20"
         );
     }

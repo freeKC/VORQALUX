@@ -58,7 +58,7 @@ import java.io.File
  *
  * ```
  * adb install -r -g app-debug.apk        # -g accorde CAMERA (sinon : refus immédiat et motivé)
- * adb shell am start -S -W -n com.vorqalux.receiver/.multicam.MultiCamActivity \
+ * adb shell am start -S -W -n com.vorqalux.app/com.vorqalux.receiver.multicam.MultiCamActivity \
  *     --es vq_capteurs 0,1,2 --es vq_tailles 960x720 --es vq_uc distincts --ei vq_secondes 60 --es vq_id trio-uc
  * ```
  *
@@ -94,7 +94,7 @@ class MultiCamActivity : ComponentActivity() {
             refuse(
                 args.runId,
                 "permission CAMERA absente : installer avec adb install -r -g, ou adb shell pm grant " +
-                    "com.vorqalux.receiver android.permission.CAMERA",
+                    "$packageName android.permission.CAMERA",
             )
             return
         }

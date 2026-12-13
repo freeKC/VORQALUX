@@ -122,19 +122,40 @@ pub fn choose<'a>(modes: &'a [NativeMode], req: &ModeRequest) -> Result<&'a Nati
     Ok(best)
 }
 
-/// Mode retenu pour `req`, ou à défaut pour `fallback` (écran Recevoir de l'application de
-/// bureau : 1280 × 720 à 30 i/s s'il est annoncé, sinon le choix par défaut) ; sans repli
-/// (ligne de commande), exactement [`choose`].
-pub fn choose_with_fallback<'a>(
+impl ModeRequest {
+    /// Libellé publié (`1920x1080 à 30 i/s, format libre`, `automatique`).
+    pub fn label(&self) -> String {
+        if self.size.is_none() && self.fps.is_none() && self.format.is_none() {
+            return "automatique".into();
+        }
+        format!(
+            "{} à {} i/s, format {}",
+            self.size
+                .map_or("taille libre".into(), |(w, h)| format!("{w}x{h}")),
+            self.fps.map_or("libre".into(), |f| format!("{f}")),
+            self.format.as_deref().unwrap_or("libre")
+        )
+    }
+}
+
+/// Mode retenu pour `req`, ou à défaut pour le premier des `fallbacks` qui en trouve un, dans
+/// l'ordre (écran Recevoir de l'application de bureau, par exemple 1920 × 1080 à 30 i/s, sinon
+/// 1280 × 720 à 30 i/s, sinon le choix par défaut) ; rend aussi le rang de la demande servie
+/// (0 : `req`, 1 : premier repli…). Si aucune ne trouve de mode, le refus motivé de la dernière
+/// demande essayée ; sans repli (ligne de commande), exactement [`choose`].
+pub fn choose_with_fallbacks<'a>(
     modes: &'a [NativeMode],
     req: &ModeRequest,
-    fallback: Option<&ModeRequest>,
-) -> Result<&'a NativeMode, String> {
-    match (choose(modes, req), fallback) {
-        (Ok(m), _) => Ok(m),
-        (Err(_), Some(f)) => choose(modes, f),
-        (Err(e), None) => Err(e),
+    fallbacks: &[ModeRequest],
+) -> Result<(&'a NativeMode, usize), String> {
+    let mut last = Err(String::new());
+    for (rank, r) in std::iter::once(req).chain(fallbacks).enumerate() {
+        match choose(modes, r) {
+            Ok(m) => return Ok((m, rank)),
+            Err(e) => last = Err(e),
+        }
     }
+    last
 }
 
 /// Analyse `LxH`.
@@ -212,8 +233,8 @@ mod tests {
         assert_eq!(choose(&v, &req).unwrap().index, 0);
     }
 
-    /// Repli de l'écran Recevoir : 1280 × 720 à 30 i/s s'il est annoncé, sinon le choix par
-    /// défaut ; sans repli, le refus de la ligne de commande.
+    /// Repli à un niveau (outils experts, format par défaut) : 1280 × 720 à 30 i/s s'il est
+    /// annoncé, sinon le choix par défaut ; sans repli, le refus de la ligne de commande.
     #[test]
     fn the_fallback_is_taken_only_when_the_request_is_not_announced() {
         let v = modes();
@@ -222,22 +243,52 @@ mod tests {
             fps: Some(30.0),
             ..ModeRequest::default()
         };
-        let auto = ModeRequest::default();
-        assert_eq!(
-            choose_with_fallback(&v, &req, Some(&auto)).unwrap().index,
-            0
-        );
+        let auto = [ModeRequest::default()];
+        let pick = |v: &[NativeMode], fb: &[ModeRequest]| {
+            choose_with_fallbacks(v, &req, fb).map(|(m, r)| (m.index, r))
+        };
+        assert_eq!(pick(&v, &auto).unwrap(), (0, 0));
         let without_720p: Vec<NativeMode> = v.iter().filter(|m| m.height != 720).cloned().collect();
+        assert_eq!(pick(&without_720p, &auto).unwrap(), (3, 1));
         assert_eq!(
-            choose_with_fallback(&without_720p, &req, Some(&auto))
-                .unwrap()
-                .index,
-            3
-        );
-        assert_eq!(
-            choose_with_fallback(&without_720p, &req, None).unwrap_err(),
+            pick(&without_720p, &[]).unwrap_err(),
             choose(&without_720p, &req).unwrap_err()
         );
+    }
+
+    /// Suite de replis du parcours simple : 1920 × 1080 à 30 i/s, sinon 1280 × 720 à 30 i/s,
+    /// sinon le choix automatique ; chaque niveau n'est pris que si les précédents ne sont pas
+    /// annoncés, et le rang de la demande servie est rendu.
+    #[test]
+    fn a_chain_of_fallbacks_is_tried_in_order() {
+        let at = |w, h| ModeRequest {
+            size: Some((w, h)),
+            fps: Some(30.0),
+            format: None,
+        };
+        let (req, fb) = (at(1920, 1080), [at(1280, 720), ModeRequest::default()]);
+        let pick =
+            |v: &[NativeMode]| choose_with_fallbacks(v, &req, &fb).map(|(m, r)| (m.index, r));
+        let v = modes();
+        assert_eq!(pick(&v).unwrap(), (3, 0), "1080p à 30 i/s annoncé");
+        // 1080p seulement à 15 i/s : pas à 30 i/s, donc 720p.
+        let no_1080p30: Vec<NativeMode> = v.iter().filter(|m| m.index != 3).cloned().collect();
+        assert_eq!(pick(&no_1080p30).unwrap(), (0, 1));
+        // Ni 1080p ni 720p à 30 i/s : choix automatique (plus grand mode d'au moins 24,5 i/s).
+        let neither: Vec<NativeMode> = no_1080p30
+            .iter()
+            .filter(|m| m.index != 0)
+            .cloned()
+            .collect();
+        assert_eq!(pick(&neither).unwrap(), (5, 2), "NV12 640x480 à 30 i/s");
+        // Rien d'admis : refus motivé de la dernière demande (automatique).
+        let h264 = [m(0, "H264", 1920, 1080, 30)];
+        assert_eq!(
+            pick(&h264).unwrap_err(),
+            choose(&h264, &ModeRequest::default()).unwrap_err()
+        );
+        assert_eq!(req.label(), "1920x1080 à 30 i/s, format libre");
+        assert_eq!(ModeRequest::default().label(), "automatique");
     }
 
     #[test]

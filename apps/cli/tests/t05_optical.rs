@@ -6,7 +6,7 @@
 //! utilisent un écran et un capteur réduits (960 × 540 : macro-cellule ≈ 3,4 pixels capteur ;
 //! 1280 × 720 : ≈ 5 pixels, détails lisibles) avec le préréglage « typical ». La variante
 //! 1920 × 1080 avec un fichier de 4 chunks est ignorée par défaut (plusieurs minutes) :
-//! `cargo test -p vorqalux --release --test t05_optical -- --ignored --nocapture`
+//! `cargo test -p vorqalux-lab --release --test t05_optical -- --ignored --nocapture`
 
 mod common;
 
@@ -142,7 +142,7 @@ fn t05_unreadable_details_b_still_finishes() {
 /// préréglage « typical » complet ; référence B seule mesurée dans les mêmes conditions ; flou
 /// σ = 2,5 px pour le cas « détails très dégradés », avec contrôle de non-régression de B.
 #[test]
-#[ignore = "lourd : cargo test -p vorqalux --release --test t05_optical -- --ignored --nocapture"]
+#[ignore = "lourd : cargo test -p vorqalux-lab --release --test t05_optical -- --ignored --nocapture"]
 fn t05_full_hd_four_chunks() {
     let len = 3 * 262_144 + 40_000;
     let hd = (1920, 1080);

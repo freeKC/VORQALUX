@@ -1,7 +1,7 @@
 //! Rejeu des jeux de capture `vqlab-capture-1` (format de l'application de labo,
 //! `lab/docs/FORMAT.md` § 7 et `lab/docs/CAPTURE_ANDROID.md`) : crate d'OUTIL (étape MIG-9f de
 //! `docs/product/SDK_ARCHITECTURE.md` § 17, duplication n° 4), employée par la CLI
-//! (`vorqalux fast-decode`, `fast-synth`), le banc `crates/fast/devbench` et l'outil de recherche
+//! (`vorqalux-lab fast-decode`, `fast-synth`), le banc `crates/fast/devbench` et l'outil de recherche
 //! `crates/fast/labreplay`. Elle n'entre dans aucune façade (`vorqalux-tx`, `vorqalux-rx`).
 //!
 //! Un seul lecteur du format, en briques partagées, et des POLITIQUES explicites, choisies par

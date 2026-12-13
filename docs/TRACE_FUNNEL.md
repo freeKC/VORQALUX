@@ -11,8 +11,8 @@ Version du contrat : `funnel_version = 1`. Code de référence : `crates/rx/src/
 Ce document définit, une fois pour toutes, comment le pipeline produit est mesuré de
 l'affichage jusqu'aux octets uniques reconstruits et prouvés par Merkle : les champs, leurs
 sources, les invariants, les formules des débits, ce que chaque débit ne dit pas, et les
-conventions que suivent le récepteur (trace JSONL), l'émetteur (bilan `vorqalux-tx`) et
-l'analyse (`vorqalux analyze-trace`). Il est écrit au niveau transport/trace : P0 n'en est que
+conventions que suivent le récepteur (trace JSONL), l'émetteur (bilan de l'application `vorqalux`, ex-`vorqalux-tx`) et
+l'analyse (`vorqalux-lab analyze-trace`). Il est écrit au niveau transport/trace : P0 n'en est que
 le premier utilisateur, les tailles propres à un profil passent par `FunnelGeometry`.
 
 Rappels : transmission **unidirectionnelle** écran → caméra ; aucun canal de retour, aucun
@@ -281,14 +281,14 @@ Récepteur Android (`crates/vorqalux-rx/src/runtime/funnel.rs` depuis MIG-7a, au
 `crates/ffi/src/session/funnel.rs`, `PacketWindow`, configuration
 `trace_packets`, active par défaut pendant une trace) : une ligne par seconde, écrite juste
 après la ligne `tiles` de la même seconde, plus une à l'arrêt de la trace pour la fenêtre
-entamée. `vorqalux sim --trace … --progress N` écrit la même ligne à chaque relevé et à la fin
+entamée. `vorqalux-lab sim --trace … --progress N` écrit la même ligne à chaque relevé et à la fin
 (même `PacketWindow` depuis MIG-7c ; auparavant une copie, `apps/cli/src/packets.rs`, même
 sémantique). Identification et instant repris de la ligne
 `progress` ; compteurs de progression et `funnel` à `null`. Champ `packets` :
 
 | Champ | Définition |
 |---|---|
-| `window_start_ns`, `window_end_ns` | fenêtre `[début, fin)` des instants **d'ingestion**, sur l'horloge de la trace : `monotonic_ns` (Android), `sim_time_ns` (`vorqalux sim`, dont la ligne porte aussi `sim_time_ns`) ; la fin d'une fenêtre est le début de la suivante |
+| `window_start_ns`, `window_end_ns` | fenêtre `[début, fin)` des instants **d'ingestion**, sur l'horloge de la trace : `monotonic_ns` (Android), `sim_time_ns` (`vorqalux-lab sim`, dont la ligne porte aussi `sim_time_ns`) ; la fin d'une fenêtre est le début de la suivante |
 | `ids_per_lane` | plafond d'identités suivies par voie et par fenêtre (4 096) |
 | `lanes[]` | voies B, H, V, D, champs ci-dessous |
 
@@ -312,7 +312,7 @@ Invariants : `data = data_distinct + data_recaptures + data_untracked`,
 (`CallerCounters`, §2.2) compte tout paquet ingéré depuis le démarrage du récepteur, alors que la
 fenêtre `packets` naît à `start_trace`, est remise à zéro à `stop_trace` et n'existe que si
 `trace_packets` est actif (`crates/ffi/src/session/rxcore.rs`). L'égalité `Σ data = packets_data`
-ne vaut que pour une trace démarrée avant toute ingestion (cas de `vorqalux sim`, seul vérifié par
+ne vaut que pour une trace démarrée avant toute ingestion (cas de `vorqalux-lab sim`, seul vérifié par
 test).
 
 #### 6.1.3 Instantané JSON du récepteur Android (`funnel`, `funnel_rates`)
@@ -337,7 +337,7 @@ ancien de moins de 5 s, `null` avant 0,5 s d'historique), `average`, `average_ba
 - Comme `average` ne traverse jamais un rattachement, la règle 1 de `utile_final_octet_s` (§4)
   n'y rend pas `null` après une reprise automatique.
 
-### 6.2 Émetteur (`vorqalux-tx`)
+### 6.2 Émetteur (`vorqalux`, binaire nommé `vorqalux-tx` avant IND-I2-13)
 
 Code de référence : `apps/desktop/src/emission.rs` (objet `emission`) et
 `apps/desktop/src/txlog.rs` (journal). Le bilan JSON (`send --report`, `selftest --report`,
@@ -350,7 +350,7 @@ de rendu. Taille bornée par `--txlog-max-mb N` (Mo = 10⁶ octets, défaut 1 02
 au-delà, les lignes `present` ne sont plus écrites mais comptées dans `journal_truncated` ; les
 lignes `start` et `end` sont toujours écrites.
 
-Simulation sans écran (`vorqalux-tx simulate`) : horloge de présentation simulée, **aucune heure
+Simulation sans écran (`vorqalux simulate`) : horloge de présentation simulée, **aucune heure
 UTC** (`utc_start`, `utc_end` et `utc_ref` valent `null`), `source = "simulation"`.
 
 Objet `emission` (compteurs cumulés depuis la première présentation de la diffusion) :
@@ -374,7 +374,7 @@ Objet `emission` (compteurs cumulés depuis la première présentation de la dif
 | `lanes[]` | une entrée par voie B, H, V, D (tableau ci-dessous) |
 | `totals` | sommes des champs numériques de `lanes[]` |
 
-Ajouts de `vorqalux-tx` (débits côté émetteur uniquement, calculés sur `active_s`) :
+Ajouts de `vorqalux` (débits côté émetteur uniquement, calculés sur `active_s`) :
 
 | Champ | Définition |
 |---|---|
@@ -455,28 +455,28 @@ Débit `brut_affiche_octet_s` (octet/s) :
 - global : `totals.codeword_bytes / (duration_s − paused_s)`.
 Il compte la parité RS, le manifeste et le bourrage ; ce n'est pas un débit utile.
 
-Émetteur simulé de `vorqalux sim` (`--tx-report`, `--tx-log`, `apps/cli/src/emission.rs`) :
+Émetteur simulé de `vorqalux-lab sim` (`--tx-report`, `--tx-log`, `apps/cli/src/emission.rs`) :
 lignes `present` de la même forme (mêmes clés, `interval_ns` absent de la première ligne,
 `work_ns` à `null`) ; ligne `start` réduite (`event`, `run_id`, `emission_version`, `nature`,
 `source`, `profile`, `schedule`, `manifest_id`, `utc_ref` à `null`, `t_ns_ref` à 0, `clock`,
 `nominal_hz`, `period_ns`, `tiles_per_state`, `geometry`, `k`) ; objet `emission` du tableau
 principal, plus `journal_truncated` (0) et l'extension `rx_clock_offset_s` (instant de la
 présentation 0 sur l'horloge `sim_time_ns` du récepteur du même processus), **sans** les autres
-ajouts de `vorqalux-tx` (`active_s`, débits, `symbols_source_distinct`,
+ajouts de `vorqalux` (`active_s`, débits, `symbols_source_distinct`,
 `states_prolonged_underflow`…).
 
-### 6.3 Analyse (`vorqalux analyze-trace`)
+### 6.3 Analyse (`vorqalux-lab analyze-trace`)
 
 Code de référence : `apps/cli/src/trace_analysis.rs` (et `trace_analysis/packet_loss.rs`) ;
 usage et sortie détaillés : `apps/cli/README.md`, `docs/reports/M4_instrumentation_analyse.md`.
 
 Entrées : une ou plusieurs traces JSONL du récepteur ; facultatif, bilan JSON de l'émetteur
 (objet `emission`, ou bilan historique 0.1.0) et journal par présentation `--txlog`. Le
-journal est lu tel que `vorqalux-tx` l'écrit (§6.2 : `interval_ns` absent de la première
+journal est lu tel que `vorqalux` l'écrit (§6.2 : `interval_ns` absent de la première
 ligne, champs par état) ; un journal sans champ `data` par état (format antérieur) reste lisible
 mais ne permet pas la perte par paquet émis.
 
-Horloge d'une trace : `sim_time_ns` si tous ses relevés le portent (`vorqalux sim`, horodatage
+Horloge d'une trace : `sim_time_ns` si tous ses relevés le portent (`vorqalux-lab sim`, horodatage
 des images de `decode-frames`), sinon `monotonic_ns`. Sorties (JSON, `analysis_version = 1`,
 champs ajoutés seulement) :
 - `series[]` : pour chaque couple de relevés consécutifs (lignes `progress` sans voie,
@@ -493,9 +493,9 @@ champs ajoutés seulement) :
   `utile_sur_affiche`) calculés **sur le recouvrement** des deux fenêtres. Il n'y a pas
   d'horloge commune. `method` : `declare` (`--offset-s`, instant de la présentation 0 de
   l'émetteur sur l'axe du récepteur, incertitude `--offset-uncertainty-s`), `simulation`
-  (`rx_clock_offset_s` de `vorqalux sim`, recalage exact ; incertitude 0 sauf
+  (`rx_clock_offset_s` de `vorqalux-lab sim`, recalage exact ; incertitude 0 sauf
   `--offset-uncertainty-s`), `utc` (UTC des deux côtés ; incertitude déclarée, 1 s par défaut)
-  ou `aucun` (`utc_start` à `null`, ce qui est le cas de toute simulation de `vorqalux-tx`) ;
+  ou `aucun` (`utc_start` à `null`, ce qui est le cas de toute simulation de `vorqalux`) ;
   `method`, `offset_s` et `uncertainty_s` sont toujours écrits. Sans bilan ni journal,
   `emission` et `rapprochement` valent `null` ;
 - `perte_par_paquet_emis` : §6.4 ; `null` si aucune trace ne porte de ligne `packets` ;
@@ -785,9 +785,9 @@ H, V, D abrégés à H sur la première ligne) :
 La première ligne n'a pas `interval_ns` ; après une prolongation (`underflow`), `logical` prend
 du retard sur `presentation`.
 
-### 7.6 Sortie de `vorqalux analyze-trace` (extrait)
+### 7.6 Sortie de `vorqalux-lab analyze-trace` (extrait)
 
-Valeurs réelles **[SIMULATION]** : `vorqalux sim` (canal `ideal`, 30 % d'images caméra perdues,
+Valeurs réelles **[SIMULATION]** : `vorqalux-lab sim` (canal `ideal`, 30 % d'images caméra perdues,
 `--loss 0.3`, 270 000 octets), analysé avec son bilan et son journal ; commandes exactes dans
 `docs/reports/M4_instrumentation_analyse.md` §8 (corrélation régénérée au §9 après la relecture
 adverse). `series[]` et `global` (des `FunnelRates`, §7.2), une partie des champs et des voies
@@ -820,10 +820,10 @@ sont abrégés par la clé `"…"`.
   recaptures, reprise, éviction d'assemblage, débits chiffrés à la main, durée nulle ou non finie,
   JSON aller-retour et lecture tolérante) : simulation logique ;
 - `cargo fmt -p vq-rx -- --check`, `cargo clippy -p vq-rx --all-targets -- -D warnings`.
-- `cargo test -p vorqalux` : `tests/analyze_trace.rs` (traces de `sim` et `logical`, essai 2
+- `cargo test -p vorqalux-lab` : `tests/analyze_trace.rs` (traces de `sim` et `logical`, essai 2
   matériel, entrées corrompues), `tests/txlog_fixture.rs` (journal réel de
-  `vorqalux-tx simulate` lu et restitué à l'identique ligne à ligne ; même forme pour
-  `vorqalux sim`), `tests/packet_loss.rs` (chaîne entièrement simulée à perte injectée connue :
+  `vorqalux simulate` lu et restitué à l'identique ligne à ligne ; même forme pour
+  `vorqalux-lab sim`), `tests/packet_loss.rs` (chaîne entièrement simulée à perte injectée connue :
   encadrement de la perte vraie par voie, pertes indépendantes et groupées, caméra à 29,97 i/s
   avec latence variable et fenêtres irrégulières sans faux « groupées », perte périodique
   signalée en sous-dispersion, lignes `present` perdues, repli stationnaire avec pause, entrées

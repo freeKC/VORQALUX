@@ -45,7 +45,7 @@ SORTIES :
   --journal FICHIER       journal par image (JSONL)
   --trace FICHIER         trace JSONL de la session (états, débits)
   --record DOSSIER        enregistre aussi un jeu vqlab-capture-1 (relisible par
-                          vorqalux fast-decode --capture)
+                          vorqalux-lab fast-decode --capture)
   --quiet                 pas de ligne de progression
 
 ESSAI :
@@ -63,6 +63,19 @@ pub enum Ctl {
     Auto,
     /// Valeur manuelle (unités du pilote).
     Manual(i32),
+    /// Valeur manuelle `target` si la plage du pilote l'admet, sinon la valeur admise la plus
+    /// proche de `target` parmi celles qui ne dépassent pas `at_most` ; laissée telle quelle si
+    /// le pilote n'expose pas de réglage manuel ou si aucune valeur admise ne convient
+    /// (résolution : [`crate::controls::resolve`]).
+    ManualNear {
+        /// Valeur visée.
+        target: i32,
+        /// Plus grande valeur acceptable.
+        at_most: i32,
+    },
+    /// Valeur manuelle au maximum de la plage annoncée par le pilote ; laissée telle quelle si
+    /// le pilote n'expose pas de réglage manuel.
+    ManualMax,
 }
 
 impl Ctl {
@@ -81,6 +94,12 @@ impl Ctl {
             Ctl::Unchanged => "inchangée".into(),
             Ctl::Auto => "auto".into(),
             Ctl::Manual(v) => format!("manuelle {v}"),
+            Ctl::ManualNear { target, at_most } => {
+                format!(
+                    "manuelle {target} (sinon la valeur admise la plus proche, au plus {at_most})"
+                )
+            }
+            Ctl::ManualMax => "manuelle au maximum de la plage".into(),
         }
     }
 }
@@ -146,10 +165,10 @@ pub struct CaptureRequest {
     pub camera: CameraSel,
     /// Mode.
     pub mode: ModeRequest,
-    /// Mode de repli si `mode` n'est pas annoncé (`None` : refus motivé, comme la ligne de
-    /// commande ; l'écran Recevoir demande 1280 × 720 à 30 i/s avec repli sur le choix par
-    /// défaut).
-    pub mode_fallback: Option<ModeRequest>,
+    /// Modes de repli, essayés dans l'ordre si `mode` n'est pas annoncé (vide : refus motivé,
+    /// comme la ligne de commande ; l'écran Recevoir en donne, voir
+    /// [`crate::recommended`] et [`crate::mode::choose_with_fallbacks`]).
+    pub mode_fallbacks: Vec<ModeRequest>,
     /// Pose.
     pub exposure: Ctl,
     /// Gain.

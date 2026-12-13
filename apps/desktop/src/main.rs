@@ -1,16 +1,17 @@
-//! vorqalux-tx : émetteur Windows VORQALUX.
+//! vorqalux : application Windows VORQALUX (Envoyer / Recevoir ; binaire nommé vorqalux-tx
+//! jusqu'au renommage IND-I2-13 du 2026-12-13).
 //!
 //! Sans argument : interface graphique. Sous-commandes :
 //!
 //! ```text
-//! vorqalux-tx [gui [FICHIER]]
-//! vorqalux-tx displays [--json]
-//! vorqalux-tx send FICHIER [--display N] [--lanes b|bhvd] [--scale S] [--slow] [--seconds T]
-//!                          [--schedule joint[:W]|p0] [--no-overlay] [--report FICHIER.json]
-//!                          [--txlog FICHIER.jsonl] [--txlog-max-mb N]
-//! vorqalux-tx selftest FICHIER [--display N] [--lanes b|bhvd] [--scale S] [--slow]
-//!                          [--schedule …] [--warmup T] [--captures N] [--save DIR]
-//!                          [--report FICHIER.json] [--txlog FICHIER.jsonl] [--txlog-max-mb N]
+//! vorqalux [gui [FICHIER]]
+//! vorqalux displays [--json]
+//! vorqalux send FICHIER [--display N] [--lanes b|bhvd] [--scale S] [--slow] [--seconds T]
+//!                       [--schedule joint[:W]|p0] [--no-overlay] [--report FICHIER.json]
+//!                       [--txlog FICHIER.jsonl] [--txlog-max-mb N]
+//! vorqalux selftest FICHIER [--display N] [--lanes b|bhvd] [--scale S] [--slow]
+//!                       [--schedule …] [--warmup T] [--captures N] [--save DIR]
+//!                       [--report FICHIER.json] [--txlog FICHIER.jsonl] [--txlog-max-mb N]
 //! ```
 //!
 //! `--report` écrit le bilan JSON, dont l'objet `emission` (ce qui a été réellement présenté,
@@ -90,7 +91,7 @@ use crate::txlog::{TxLogSummary, TxLogTarget, DEFAULT_MAX_MB};
 
 #[derive(Parser, Debug)]
 #[command(
-    name = "vorqalux-tx",
+    name = "vorqalux",
     version,
     about = "Émetteur VORQALUX : diffusion optique plein écran P0 (aucun réseau, aucun retour)"
 )]
@@ -1161,8 +1162,9 @@ fn print_fast_window(
 }
 
 /// Provenance du binaire, écrite dans les bilans `--report` de `send` et `selftest` : nom du
-/// binaire (`vorqalux-tx`, gardé au renommage du paquet en `vorqalux-desktop`, MIG-1b), version
-/// du paquet et commit du dépôt (`VORQALUX_GIT_COMMIT` à la compilation, `null` sinon).
+/// binaire (`vorqalux` depuis IND-I2-13, `vorqalux-tx` avant ; pas celui du paquet
+/// `vorqalux-desktop`), version du paquet et commit du dépôt (`VORQALUX_GIT_COMMIT` à la
+/// compilation, `null` sinon).
 fn software_info() -> serde_json::Value {
     serde_json::json!({
         "name": env!("CARGO_BIN_NAME"),
@@ -1385,7 +1387,7 @@ mod tests {
     #[test]
     fn report_provenance_names_the_package_version() {
         let v = software_info();
-        assert_eq!(v["name"], "vorqalux-tx");
+        assert_eq!(v["name"], "vorqalux");
         assert_eq!(v["version"], env!("CARGO_PKG_VERSION"));
         match option_env!("VORQALUX_GIT_COMMIT") {
             Some(c) => assert_eq!(v["git_commit"], c),
@@ -1398,13 +1400,7 @@ mod tests {
     #[test]
     fn txlog_arguments_are_parsed() {
         let c = Cli::try_parse_from([
-            "vorqalux-tx",
-            "send",
-            "f.bin",
-            "--txlog",
-            "j.jsonl",
-            "--report",
-            "r.json",
+            "vorqalux", "send", "f.bin", "--txlog", "j.jsonl", "--report", "r.json",
         ])
         .unwrap();
         match c.command {
@@ -1414,16 +1410,16 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
-        let c = Cli::try_parse_from(["vorqalux-tx", "selftest", "f.bin", "--txlog", "j.jsonl"])
-            .unwrap();
+        let c =
+            Cli::try_parse_from(["vorqalux", "selftest", "f.bin", "--txlog", "j.jsonl"]).unwrap();
         assert!(matches!(
             c.command,
             Some(Cmd::Selftest { txlog: Some(_), .. })
         ));
-        let c = Cli::try_parse_from(["vorqalux-tx", "send", "f.bin"]).unwrap();
+        let c = Cli::try_parse_from(["vorqalux", "send", "f.bin"]).unwrap();
         assert!(matches!(c.command, Some(Cmd::Send { txlog: None, .. })));
-        assert!(Cli::try_parse_from(["vorqalux-tx", "send", "f.bin", "--txlog"]).is_err());
-        let c = Cli::try_parse_from(["vorqalux-tx", "simulate", "f.bin"]).unwrap();
+        assert!(Cli::try_parse_from(["vorqalux", "send", "f.bin", "--txlog"]).is_err());
+        let c = Cli::try_parse_from(["vorqalux", "simulate", "f.bin"]).unwrap();
         match c.command {
             Some(Cmd::Simulate {
                 hz,
@@ -1439,8 +1435,7 @@ mod tests {
         }
         // `--txlog-max-mb` : entier ≥ 1, sur les trois commandes.
         for cmd in ["send", "selftest", "simulate"] {
-            let c =
-                Cli::try_parse_from(["vorqalux-tx", cmd, "f.bin", "--txlog-max-mb", "5"]).unwrap();
+            let c = Cli::try_parse_from(["vorqalux", cmd, "f.bin", "--txlog-max-mb", "5"]).unwrap();
             let got = match c.command {
                 Some(Cmd::Send { txlog_max_mb, .. })
                 | Some(Cmd::Selftest { txlog_max_mb, .. })
@@ -1450,8 +1445,7 @@ mod tests {
             assert_eq!(got, 5, "{cmd}");
             for bad in ["0", "-1", "x"] {
                 assert!(
-                    Cli::try_parse_from(["vorqalux-tx", cmd, "f.bin", "--txlog-max-mb", bad])
-                        .is_err(),
+                    Cli::try_parse_from(["vorqalux", cmd, "f.bin", "--txlog-max-mb", bad]).is_err(),
                     "{cmd} {bad}"
                 );
             }
@@ -1467,7 +1461,7 @@ mod tests {
     /// l'analyseur (profil inconnu, tenue ou code non numériques).
     #[test]
     fn profile_and_fast_options_are_parsed() {
-        let c = Cli::try_parse_from(["vorqalux-tx", "send", "f.bin"]).unwrap();
+        let c = Cli::try_parse_from(["vorqalux", "send", "f.bin"]).unwrap();
         match c.command {
             Some(Cmd::Send {
                 profile,
@@ -1483,7 +1477,7 @@ mod tests {
             other => panic!("{other:?}"),
         }
         let c = Cli::try_parse_from([
-            "vorqalux-tx",
+            "vorqalux",
             "send",
             "f.bin",
             "--profile",
@@ -1535,13 +1529,13 @@ mod tests {
             vec!["send", "f.bin", "--profile", "fast", "--code", "-1"],
             vec!["send", "f.bin", "--profile", "fast", "--store", "png"],
         ] {
-            let mut args = vec!["vorqalux-tx"];
+            let mut args = vec!["vorqalux"];
             args.extend(bad.iter().copied());
             assert!(Cli::try_parse_from(&args).is_err(), "{bad:?}");
         }
         // Valeur par défaut de --schedule = ordonnancement par défaut (aucun refus à tort en
         // profil rapide).
-        let c = Cli::try_parse_from(["vorqalux-tx", "send", "f.bin", "--profile", "fast"]).unwrap();
+        let c = Cli::try_parse_from(["vorqalux", "send", "f.bin", "--profile", "fast"]).unwrap();
         match c.command {
             Some(Cmd::Send { b, .. }) => {
                 assert_eq!(b.schedule, PolicyChoice::default());

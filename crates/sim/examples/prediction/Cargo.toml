@@ -26,7 +26,7 @@ vq-phy = { path = "../../../phy", features = ["rayon", "timing"] }
 vq-sched = { path = "../../../sched" }
 vq-rx = { path = "../../../rx" }
 vq-wire = { path = "../../../wire" }
-vorqalux = { path = "../../../../apps/cli" }
+vorqalux-lab = { path = "../../../../apps/cli" }
 serde_json = "=1.0.154"
 
 # Mêmes profils que le workspace principal (le décodage RaptorQ est inutilisable sans optimisation).

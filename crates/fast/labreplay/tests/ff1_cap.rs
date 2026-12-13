@@ -1,5 +1,5 @@
 //! Test de `ff1-labreplay ff1-cap` (modèle de canal mesuré), SIMULATION en petit format (écran
-//! 1280 × 800, M = 8) : rafale fabriquée par le VRAI émetteur hors écran (`vorqalux-tx send
+//! 1280 × 800, M = 8) : rafale fabriquée par le VRAI émetteur hors écran (`vorqalux send
 //! --profile fast --offscreen … --store raw`, aucune fenêtre), filmée par une caméra IDENTITÉ dont
 //! la zone de données est dégradée de façon connue : niveau noir 40, gain 0,75, flou horizontal
 //! [1 2 1]/4 sur les pixels, bruit indépendant d'une image à l'autre dont l'écart-type croît avec
@@ -8,7 +8,7 @@
 //! le bruit temporel par niveau (paires d'images d'un même état), et, dans la mesure temporelle,
 //! le seul état affiché dans chaque image (poids des états voisins nuls).
 //!
-//! Binaire du produit exigé : `vorqalux-tx` (dossier `VQ_MAIN_BIN`, sinon
+//! Binaire du produit exigé : `vorqalux` (dossier `VQ_MAIN_BIN`, sinon
 //! `<répertoire cible voisin>/main/release`) ; absent, le test ÉCHOUE avec un message.
 
 use std::collections::BTreeMap;
@@ -30,7 +30,7 @@ fn main_bin(name: &str) -> PathBuf {
     let p = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     assert!(
         p.exists(),
-        "binaire du produit absent : {} (construire vorqalux-tx en release, ou VQ_MAIN_BIN)",
+        "binaire du produit absent : {} (construire l'application vorqalux en release, ou VQ_MAIN_BIN)",
         p.display()
     );
     p
@@ -102,7 +102,7 @@ fn known_channel_is_measured() {
         .collect();
     let file = dir.join("source.bin");
     std::fs::write(&file, data).unwrap();
-    let out = Command::new(main_bin("vorqalux-tx"))
+    let out = Command::new(main_bin("vorqalux"))
         .current_dir(dir)
         .args([
             "send",

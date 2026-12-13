@@ -10,7 +10,7 @@
 //! blocs retenus N'EST PAS contraint comme dans une vraie émission de la piste (3) : il reste
 //! binaire i.i.d. (une variante restreint les quatre blocs voisins à W).
 //!
-//! Chaîne : récepteur du PRODUIT (`Ff1Receiver`, réglages de `vorqalux fast-decode`,
+//! Chaîne : récepteur du PRODUIT (`Ff1Receiver`, réglages de `vorqalux-lab fast-decode`,
 //! observations gardées), état assemblé par moyenne des observations (`combine`, comme
 //! `ff1-edge`), bits affichés régénérés par [`crate::ff1ref`]. Observations d'un bloc :
 //! - la MOYENNE m des valeurs souples du produit sur ses n² cellules (ce que lirait un récepteur

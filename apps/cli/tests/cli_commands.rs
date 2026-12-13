@@ -1,4 +1,4 @@
-//! Tests des commandes du binaire `vorqalux` (usage réel, DOSSIER §9) : inspect,
+//! Tests des commandes du binaire `vorqalux-lab` (usage réel, DOSSIER §9) : inspect,
 //! export-frames → decode-frames (aller-retour optique par fichiers PNG), sim avec trace JSONL
 //! conforme à BENCHMARK.md, logical, bench, erreurs d'arguments.
 

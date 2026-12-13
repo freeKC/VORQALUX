@@ -49,9 +49,10 @@ Dossier : <séance>/emissions/<id>/ (emission.json, txlog.jsonl, report.json, tx
 <séance>/emission_courante : identifiant de l'émission en cours. Banc de mesure seulement : rien
 n'est jamais renvoyé à l'émetteur (protocole unidirectionnel ; l'arrêt est une commande locale).
 
-Environnement : VQ_TX (défaut D:/dev/VORQALUX/.target/main/release/vorqalux-tx.exe) ; VQ_BASH (Git
-Bash, pour un émetteur qui n'est pas un .exe : doublures des tests) ; VQ_G_CLOSE_FILE (tests
-seulement : fichier créé au lieu de taskkill pour demander l'arrêt propre au FAUX émetteur).
+Environnement : VQ_TX (défaut D:/dev/VORQALUX/.target/main/release/vorqalux.exe, application
+nommée vorqalux-tx.exe avant IND-I2-13) ; VQ_BASH (Git Bash, pour un émetteur qui n'est pas un
+.exe : doublures des tests) ; VQ_G_CLOSE_FILE (tests seulement : fichier créé au lieu de taskkill
+pour demander l'arrêt propre au FAUX émetteur).
 """
 import ctypes
 import hashlib
@@ -69,7 +70,7 @@ import sessiontool as st  # noqa: E402  (ancres d'horloge, contrôle de couvertu
 
 FORMAT = "vqlab-g-emission-1"
 PRISE_FORMAT = "vqlab-g-prise-1"
-TX_DEFAULT = "D:/dev/VORQALUX/.target/main/release/vorqalux-tx.exe"
+TX_DEFAULT = "D:/dev/VORQALUX/.target/main/release/vorqalux.exe"
 CELLS = ("2", "3", "4", "6", "8", "12")
 PROGRAM_RE = re.compile(r"^c(2|3|4|6|8|12):[0-9]x[0-9]{1,9}([,+]c(2|3|4|6|8|12):[0-9]x[0-9]{1,9}){0,5}$")
 FILE_RE = re.compile(r"^[A-Za-z0-9._-]{1,128}$")

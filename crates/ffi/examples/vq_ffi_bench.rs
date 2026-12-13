@@ -1,5 +1,5 @@
 //! Banc du cœur natif `vq_ffi::session` sur un dossier de PNG exporté par
-//! `vorqalux export-frames` (rejeu de fichiers : cadence déclarée, pas une capture caméra).
+//! `vorqalux-lab export-frames` (rejeu de fichiers : cadence déclarée, pas une capture caméra).
 //!
 //! Mesure, sur la machine qui l'exécute (PC ou téléphone via adb), le temps d'appel de
 //! `NativeSession::process_frame` (validation + démodulation + dépôt des paquets ; le décodage

@@ -1,5 +1,8 @@
 [package]
-name = "vorqalux"
+# Outil de recherche en ligne de commande : paquet et binaire nommés vorqalux jusqu'au 2026-12-13,
+# vorqalux-lab depuis IND-I2-13 (le nom vorqalux désigne l'application Windows, apps/desktop) ;
+# bibliothèque vorqalux_cli inchangée.
+name = "vorqalux-lab"
 license = "Apache-2.0"
 version.workspace = true
 edition.workspace = true
@@ -8,7 +11,7 @@ publish = false
 description = "CLI VORQALUX : inspect, export-frames, decode-frames, analyze-frames, sim (boucle optique synthétique), logical (transport logique), bench"
 
 [[bin]]
-name = "vorqalux"
+name = "vorqalux-lab"
 path = "src/main.rs"
 
 [lib]

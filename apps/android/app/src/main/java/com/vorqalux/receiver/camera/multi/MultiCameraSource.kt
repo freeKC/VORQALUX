@@ -155,7 +155,7 @@ class MultiCameraSource(
         }
         sync.resetAll()
         if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            return fail(st, FaultKind.PERMISSION_DENIED, "permission CAMERA non accordée (adb install -g, ou adb shell pm grant com.vorqalux.receiver android.permission.CAMERA)")
+            return fail(st, FaultKind.PERMISSION_DENIED, "permission CAMERA non accordée (adb install -g, ou adb shell pm grant ${appContext.packageName} android.permission.CAMERA)")
         }
         val mgr = manager ?: return fail(st, FaultKind.OPEN_FAILED, "CameraManager indisponible")
         try {

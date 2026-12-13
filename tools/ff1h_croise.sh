@@ -3,14 +3,14 @@
 # pleine résolution :
 #
 #   fichier pseudo-aléatoire
-#     → `vorqalux-tx send --profile fast --program … --offscreen` (VRAI émetteur, chemin hors
+#     → `vorqalux send --profile fast --program … --offscreen` (VRAI émetteur, chemin hors
 #       écran : même producteur d'états, même rendu, même journal --txlog qu'à l'écran ; images
 #       brutes enregistrées ; aucune fenêtre)
-#     → le MÊME signal filmé par plusieurs caméras SYNTHÉTIQUES `vorqalux fast-synth --emitted`
+#     → le MÊME signal filmé par plusieurs caméras SYNTHÉTIQUES `vorqalux-lab fast-synth --emitted`
 #       (échelle de récepteurs du registre de G : E1 4K de près 0,95, E2 1440p 0,633, E3 1080p
 #       0,475, E4 720p 0,317, E5' 640 × 360 0,158 ; flou 0,4 px par défaut), l'une après l'autre,
 #       toutes depuis le début de l'émission
-#     → `vorqalux fast-decode --neighbor-eq` (VRAI récepteur hors ligne, configuration du verdict
+#     → `vorqalux-lab fast-decode --neighbor-eq` (VRAI récepteur hors ligne, configuration du verdict
 #       au registre) sur chaque jeu, plus le décodage SANS égaliseur (publié), et pour E3 la
 #       condition 5 du critère de G (`--types exclude-densest`) ; `ff1-labreplay ff1-run` sur la
 #       prise E1 (option --ff1-run : GMI par type, rejeu en coset)
@@ -99,7 +99,7 @@ states=$(( (max_s + 2) * states_per_s ))
 source "$depot/tools/env.sh"
 bin="$CARGO_TARGET_DIR/release"
 if [ "$build" = 1 ]; then
-  (cd "$depot" && cargo build --release --offline -j 8 -p vorqalux-desktop -p vorqalux)
+  (cd "$depot" && cargo build --release --offline -j 8 -p vorqalux-desktop -p vorqalux-lab)
 fi
 labbin="${CARGO_TARGET_DIR%/*}/ff1-labreplay/release/ff1-labreplay.exe"
 if [ "$ff1run" = 1 ] && [ ! -x "$labbin" ]; then
@@ -143,8 +143,8 @@ tx_opts=(--profile fast --program "$text" --hold "$hold" --module "$module"
   --offscreen tx --screen "$screen" --store raw --states "$states"
   --max-raw-mb "$(( raw_mb + 1 ))" --loop --txlog tx_txlog.jsonl --report tx_report.json)
 [ -n "$counter" ] && tx_opts+=(--initial-counter "$counter")
-echo "émetteur : vorqalux-tx send source.bin ${tx_opts[*]}"
-"$bin/vorqalux-tx.exe" send source.bin "${tx_opts[@]}" > tx_sortie.txt 2>&1 \
+echo "émetteur : vorqalux send source.bin ${tx_opts[*]}"
+"$bin/vorqalux.exe" send source.bin "${tx_opts[@]}" > tx_sortie.txt 2>&1 \
   || { cat tx_sortie.txt; echo "ÉCHEC de l'émetteur" >&2; exit 1; }
 grep -E "programme|type [0-9]|table T|états :" tx_sortie.txt | head -12 || true
 
@@ -161,13 +161,13 @@ for r in $rx; do
     frames_mb=$(( (rsec + 1) * 30 * ${rs%x*} * ${rs#*x} / 1000000 + 64 ))
     synth_opts=(--capture "$d/cap" --emitted tx --emitted-txlog tx_txlog.jsonl --sensor "$rs"
       --scale "$rsc" --blur "$b" --seconds "$rsec" --seed "$seed" --max-bytes "${frames_mb}000000" --json)
-    echo "caméra $rn (flou $b) : vorqalux fast-synth ${synth_opts[*]}"
-    "$bin/vorqalux.exe" fast-synth "${synth_opts[@]}" > "$d/synth.json" 2> "$d/synth_progression.txt" \
+    echo "caméra $rn (flou $b) : vorqalux-lab fast-synth ${synth_opts[*]}"
+    "$bin/vorqalux-lab.exe" fast-synth "${synth_opts[@]}" > "$d/synth.json" 2> "$d/synth_progression.txt" \
       || { tail -5 "$d/synth_progression.txt"; echo "ÉCHEC de la caméra $rn" >&2; exit 1; }
     dec() { # dossier, options supplémentaires
       local out="$1"; shift
       set +e
-      "$bin/vorqalux.exe" fast-decode --capture "$d/cap" --out "$d/$out" --expect-sha256 "$sha" \
+      "$bin/vorqalux-lab.exe" fast-decode --capture "$d/cap" --out "$d/$out" --expect-sha256 "$sha" \
         --progress-every 0 --json "$@" > "$d/$out.json" 2> "$d/$out.err"
       local rc=$?
       set -e

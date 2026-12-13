@@ -8,12 +8,16 @@ réel, ingestion, magasin persistant, reprise, SHA-256 relu). Étapes W-1 (rédu
 `docs/reports/RX_DESKTOP_webcam_etude.md`.
 
 Le paquet est une bibliothèque (`vq_webcam_rx`, `src/lib.rs`) et ce binaire. L'écran Recevoir de
-l'application de bureau (`apps/desktop`, binaire `vorqalux-tx`) emploie la même bibliothèque :
+l'application de bureau (`apps/desktop`, binaire `vorqalux`) emploie la même bibliothèque :
 même ouverture de la source (`open_source`), même réception (`rx::run_with`, dont `rx::run` est la
-version console), mêmes réglages par défaut ; seul le destinataire des messages change. Pour cet
-écran seulement, le format demandé est 1280x720 à 30 i/s avec repli sur le choix par défaut si
-la caméra ne l'annonce pas (`CaptureRequest::mode_fallback`, sans effet sur la ligne de
-commande).
+version console) ; seul le destinataire des messages change. Pour cet écran seulement, des
+replis de format sont donnés (`CaptureRequest::mode_fallbacks`, essayés dans l'ordre si la
+caméra n'annonce pas la demande ; sans effet sur la ligne de commande). Son parcours simple
+applique les réglages recommandés pour webcam (`src/recommended.rs`, issus de la séance du
+2026-12-13) : 1920x1080 à 30 i/s, sinon 1280x720 à 30 i/s, sinon le choix par défaut ; pose
+manuelle -7 si le pilote l'admet (sinon la valeur admise la plus proche au plus égale à -6) ;
+gain au maximum de la plage. Ses outils experts gardent 1280x720 à 30 i/s (repli sur le choix
+par défaut) et les commandes inchangées, sauf choix « Réglages recommandés pour webcam ».
 
 ## Construire
 
@@ -81,7 +85,7 @@ Codes de sortie : 0 fichier reconstruit (et conforme à `--expect-sha256`), 1 er
 | `--bilan FICHIER` | bilan JSON (défaut `<out>/bilan-vq-webcam-rx.json`) |
 | `--journal FICHIER` | journal par image (JSONL) |
 | `--trace FICHIER` | trace JSONL de la session |
-| `--record DOSSIER` | enregistre aussi un jeu `vqlab-capture-1` relisible par `vorqalux fast-decode --capture` |
+| `--record DOSSIER` | enregistre aussi un jeu `vqlab-capture-1` relisible par `vorqalux-lab fast-decode --capture` |
 | `--probe` | capture sans session ni écriture d'image : mode, cadence, horodatages, trous, luminance |
 | `--test-abort-at F` | essai : arrêt brutal du processus quand la fraction F est prouvée |
 
@@ -107,7 +111,13 @@ décodage, sans effet sur le décodage).
   de 31 écarts, rien avant 5 écarts : la cadence réelle d'une webcam en pose automatique peut
   être bien sous celle du mode) ; passées à la session comme `dropped_before`.
 * Commandes : pose, mise au point (`IAMCameraControl`) et gain (`IAMVideoProcAmp`), quand la
-  source les expose ; plages, valeurs avant, demandées et relues (au réglage et à la fin).
+  source les expose ; plages, valeurs avant, demandées et relues (au réglage et à la fin). Un
+  refus du pilote est publié et n'arrête pas la réception. Chaque commande modifiée par la
+  réception est remise dans son état d'avant (mode automatique ou manuel, et valeur) à la fin
+  de la réception, ou à la destruction de la source (erreur, panique) ; les autres ne sont pas
+  touchées. Le bilan dit ce qui a été rétabli (`commandes_retablies`) ou l'échec du
+  rétablissement. Un second Ctrl+C (sortie immédiate) ou un arrêt brutal du processus ne
+  rétablit rien.
 * Le fil de capture ne fait ni E/S disque ni attente : enregistrement et journal passent par un
   fil d'écriture et une file bornée (image non enregistrée comptée si la file est pleine).
 * Code non sûr confiné au module `src/mf.rs`, chaque bloc justifié ; le reste du paquet est sous

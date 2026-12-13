@@ -1,4 +1,4 @@
-//! `vorqalux fast-decode` (ADR 0012, lot L6) : récepteur HORS LIGNE du profil rapide FF1 sur un
+//! `vorqalux-lab fast-decode` (ADR 0012, lot L6) : récepteur HORS LIGNE du profil rapide FF1 sur un
 //! jeu `vqlab-capture-1` (application de labo, ou caméra synthétique `fast-synth`).
 //!
 //! Chaîne : lecture en flux du jeu ([`crate::capture`], une image à la fois, mémoire bornée) →
@@ -2095,7 +2095,7 @@ fn write_summary(dir: &Path, r: &FastDecodeReport) -> Result<(), CliError> {
     Ok(())
 }
 
-/// Arguments de `vorqalux fast-decode`.
+/// Arguments de `vorqalux-lab fast-decode`.
 #[derive(Debug, Clone, clap::Args)]
 pub struct FastDecodeArgs {
     /// Jeu de capture vqlab-capture-1 (meta.json, frames.jsonl, luma.raw).

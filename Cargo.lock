@@ -2198,8 +2198,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
-name = "vorqalux"
-version = "0.1.0"
+name = "vorqalux-desktop"
+version = "0.3.0"
+dependencies = [
+ "clap",
+ "egui",
+ "egui-wgpu",
+ "egui-winit",
+ "log",
+ "png",
+ "pollster",
+ "rfd",
+ "serde",
+ "serde_json",
+ "sha2",
+ "vorqalux-lab",
+ "vorqalux-rx",
+ "vorqalux-tx",
+ "vq-fast",
+ "vq-sched",
+ "vq-webcam-rx",
+ "wgpu",
+ "windows-sys 0.61.2",
+ "winit",
+]
+
+[[package]]
+name = "vorqalux-lab"
+version = "0.3.0"
 dependencies = [
  "clap",
  "png",
@@ -2221,34 +2247,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "vorqalux-desktop"
-version = "0.2.1"
-dependencies = [
- "clap",
- "egui",
- "egui-wgpu",
- "egui-winit",
- "log",
- "png",
- "pollster",
- "rfd",
- "serde",
- "serde_json",
- "sha2",
- "vorqalux",
- "vorqalux-rx",
- "vorqalux-tx",
- "vq-fast",
- "vq-sched",
- "vq-webcam-rx",
- "wgpu",
- "windows-sys 0.61.2",
- "winit",
-]
-
-[[package]]
 name = "vorqalux-rx"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "rayon",
  "serde",
@@ -2256,7 +2256,7 @@ dependencies = [
  "sha2",
  "tempfile",
  "thiserror 2.0.21",
- "vorqalux",
+ "vorqalux-lab",
  "vq-content",
  "vq-fast",
  "vq-frame",
@@ -2269,7 +2269,7 @@ dependencies = [
 
 [[package]]
 name = "vorqalux-tx"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "rayon",
  "serde",
@@ -2286,11 +2286,11 @@ dependencies = [
 
 [[package]]
 name = "vq-abi"
-version = "0.1.0"
+version = "0.3.0"
 
 [[package]]
 name = "vq-content"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "fastcdc",
  "serde_json",
@@ -2300,7 +2300,7 @@ dependencies = [
 
 [[package]]
 name = "vq-fast"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "rayon",
  "vq-ff1",
@@ -2311,7 +2311,7 @@ dependencies = [
 
 [[package]]
 name = "vq-ff1"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "rayon",
  "vq-p0",
@@ -2321,14 +2321,14 @@ dependencies = [
 
 [[package]]
 name = "vq-ffi"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "jni",
  "png",
  "serde_json",
  "sha2",
  "tempfile",
- "vorqalux",
+ "vorqalux-lab",
  "vorqalux-rx",
  "vq-abi",
  "vq-fast",
@@ -2342,7 +2342,7 @@ dependencies = [
 
 [[package]]
 name = "vq-ffi-tx"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "jni",
  "serde",
@@ -2356,7 +2356,7 @@ dependencies = [
 
 [[package]]
 name = "vq-fountain"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "raptorq",
  "thiserror 2.0.21",
@@ -2364,7 +2364,7 @@ dependencies = [
 
 [[package]]
 name = "vq-frame"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "png",
  "thiserror 2.0.21",
@@ -2372,7 +2372,7 @@ dependencies = [
 
 [[package]]
 name = "vq-p0"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "serde_json",
  "thiserror 2.0.21",
@@ -2380,7 +2380,7 @@ dependencies = [
 
 [[package]]
 name = "vq-phy"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "rayon",
  "serde_json",
@@ -2393,7 +2393,7 @@ dependencies = [
 
 [[package]]
 name = "vq-replay"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "serde_json",
  "vq-frame",
@@ -2401,7 +2401,7 @@ dependencies = [
 
 [[package]]
 name = "vq-rx"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2418,7 +2418,7 @@ dependencies = [
 
 [[package]]
 name = "vq-sched"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "sha2",
  "thiserror 2.0.21",
@@ -2431,7 +2431,7 @@ dependencies = [
 
 [[package]]
 name = "vq-sim"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "png",
  "rand_chacha",
@@ -2444,7 +2444,7 @@ dependencies = [
 
 [[package]]
 name = "vq-softfec"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "rayon",
  "sha2",
@@ -2454,14 +2454,14 @@ dependencies = [
 
 [[package]]
 name = "vq-sys"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "vq-webcam-rx"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "serde_json",
  "vorqalux-rx",
@@ -2470,7 +2470,7 @@ dependencies = [
 
 [[package]]
 name = "vq-wire"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "reed-solomon",
  "serde_json",

@@ -287,8 +287,8 @@ d'émission est FIXÉE par le plan (colonne `campaign` : `ff1:code=…,hold=…`
 `$R --step F-rN --ff1 <fichier> --defer-pull`. Elle fait, dans l'ordre : refus immédiats (fichier
 absent ou vide, code ≥ 4 sans `--ff1-experimental`, `--codes`, `--simulate`, `--hdr on`… : rien
 n'est lancé), SHA-256 et taille du fichier, téléphone prêt, place et **garde-fou des rafales non
-rapatriées** (code 27), écran et HDR lus dans `vorqalux-tx displays` (HDR actif : code 25),
-`vorqalux-tx send <fichier> --profile fast --code N --hold H [--experimental-codes] --loop
+rapatriées** (code 27), écran et HDR lus dans `vorqalux displays` (HDR actif : code 25),
+`vorqalux send <fichier> --profile fast --code N --hold H [--experimental-codes] --loop
 --duration S --display N --txlog <étape>/tx_log.jsonl --report <étape>/tx_bilan.json` en plein
 écran (S = 6 + 1,5 + 3 + 31,07 + 4 = 45,6 → **46 s**, CALCUL, comptées depuis la première image),
 attente de la ligne `first_present` du journal (EXIGÉE, jusqu'à 60 s : préparation du fichier)
@@ -300,8 +300,9 @@ prolongés et la cadence d'états mesurée pendant la rafale). `run.json` consig
 SHA-256, `--version`, ligne de commande exacte) et `tx_rc` ; jamais de campagne. Un refus de
 l'émetteur avant sa première image (HDR, options) met le dossier d'étape de côté
 (`<étape>-avant-capture-HHMMSS`, rien n'a été filmé) : relancer la MÊME commande. `VQ_TX` et
-`VQ_RX` désignent les binaires (défauts : `D:/dev/VORQALUX/.target/main/release/vorqalux-tx.exe`
-et `vorqalux.exe`). `--ff1-code`, `--ff1-hold`, `--ff1-experimental` : écart DÉLIBÉRÉ au plan
+`VQ_RX` désignent les binaires (défauts : `D:/dev/VORQALUX/.target/main/release/vorqalux.exe`,
+l'application, et `vorqalux-lab.exe`, l'outil de recherche ; noms antérieurs à IND-I2-13 :
+`vorqalux-tx.exe` et `vorqalux.exe` ; les messages et `run.json` gardent le libellé « vorqalux-tx »). `--ff1-code`, `--ff1-hold`, `--ff1-experimental` : écart DÉLIBÉRÉ au plan
 (signalé, consigné dans `run.json` → `ff1.override`), par exemple pour refaire une rafale au
 rendement inférieur ; jamais en improvisation.
 
@@ -333,7 +334,7 @@ $LR ff1-run --capture $VQLAB_SESSION/F-r2/capture/<jeu de run.json → set> --fi
 le téléphone, `check_run.py` SANS analyse lab-frame (nombre d'images, images perdues à
 l'écriture, cadence et horodatages capteur strictement croissants, pose, rapatriement, HDR,
 couverture de l'émetteur, fichier émis consigné, états prolongés du bilan de l'émetteur ≤ 2 %,
-code de sortie de `vorqalux-tx`). `--ff1-decode` lance ensuite `vorqalux fast-decode --capture
+code de sortie de l'émetteur). `--ff1-decode` lance ensuite `vorqalux-lab fast-decode --capture
 <jeu> --out <étape>/decode --expect-sha256 <SHA-256 consigné> [--experimental-codes]`
 (`--ff1-decode-arg A` ajoute une option) et consigne code de retour, statut et résumé dans
 `<étape>/decode.json` (0 PASS, 2 INCOMPLETE, 3 FAIL, 4 REFUSED, 5 NOTHING_RECEIVED ; résumé
@@ -632,7 +633,7 @@ dessous d'un lien USB 3.
    `build` enregistre dans `$OFFLOAD_LAB/build.json` le commit, l'empreinte des sources et celle
    du binaire ; `codes` et `equiv` refusent un binaire construit sur d'autres sources (code 7 :
    relancer `build`). Si un travail prioritaire tourne sur la machine de calcul (`OFFLOAD_BUSY`,
-   défaut « vorqalux logical|t09_volume »), cargo et vqlab y tournent en `nice -n 19` sur 2 fils
+   défaut « vorqalux-lab logical|vorqalux logical|t09_volume »), cargo et vqlab y tournent en `nice -n 19` sur 2 fils
    et les heures sont notées. Contrôle d'équivalence (fait le 2026-12-03, §8.3) : sur une étape
    simulée gardée en local, `$Q equiv <étape>` rejoue `analyze` et `codes` sur la machine de
    calcul et compare champ par champ (`compare_runs.py`).
@@ -661,7 +662,7 @@ Demander : « Branchez le Galaxy S24+ en USB et déverrouillez-le. »
 
 ```bash
 adb devices                                              # $S doit être « device » (la liaison décroche : lab-run.sh tente « adb reconnect offline » avant chaque étape)
-adb -s $S shell dumpsys activity activities | grep -m1 topResumedActivity   # pas com.vorqalux.receiver
+adb -s $S shell dumpsys activity activities | grep -m1 topResumedActivity   # pas com.vorqalux.app (com.vorqalux.receiver avant IND-I2-13)
 adb -s $S install -r -g lab/android/app/build/outputs/apk/debug/app-debug.apk
 adb -s $S $A -a com.vorqalux.lab.PROBE
 adb -s $S exec-out run-as com.vorqalux.lab cat files/probe.json > $VQLAB_SESSION/probe.json
@@ -671,7 +672,7 @@ adb -s $S exec-out run-as com.vorqalux.lab cat files/diskbench.json > $VQLAB_SES
 $R --set SERIAL=$S
 ```
 
-Si le récepteur `com.vorqalux.receiver` est au premier plan, il tient la caméra : demander à
+Si l'application `com.vorqalux.app` (`com.vorqalux.receiver` avant IND-I2-13) est au premier plan, il tient la caméra : demander à
 l'utilisateur de le quitter (ou `adb -s $S shell input keyevent KEYCODE_HOME`). Séance 1 : le
 téléphone se verrouille si l'application est tuée (réinstallation) et la caméra est coupée écran
 verrouillé : **ne pas réinstaller en séance** ; `lab-run.sh` vérifie avant chaque étape

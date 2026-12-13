@@ -1,12 +1,13 @@
 //! Réglages d'une émission Android du profil rapide FF1 (EXPÉRIMENTAL) et leur résolution en
 //! réglages du runtime de la façade (`vorqalux_tx::runtime::fast_settings::FastSettings`).
 //!
-//! L'émission par défaut est l'équivalent de l'émission de référence de l'émetteur Windows prévue
-//! pour une webcam (`vorqalux-tx send FICHIER --profile fast --program "c2:3x4,c2:2x3,c4:3x4,c8:0x5"
-//! --hold 6 --module 20 --loop`) : même programme de types, même carrousel continu, même code et
-//! mêmes ε et ρ par défaut ; la tenue y est exprimée en TEMPS (50 ms, soit 6 rafraîchissements à
-//! 120 Hz) et convertie en rafraîchissements d'après la cadence MESURÉE de l'écran du téléphone
-//! ([`hold_for`]). Le module demandé ([`DEFAULT_PHONE_MODULE`] par défaut) n'est PAS ajusté ici :
+//! L'émission par défaut part de l'émission de référence de l'émetteur Windows prévue pour une
+//! webcam (`vorqalux send FICHIER --profile fast --program "c2:3x4,c2:2x3,c4:3x4,c8:0x5"
+//! --hold 6 --module 20 --loop`) : même carrousel continu, même code et mêmes ε et ρ par défaut,
+//! mêmes types rapides ; seul le type robuste du programme diffère : c6:0 au lieu de c8:0, à parts
+//! égales ([`DEFAULT_PROGRAM`], décision du 2026-12-13). La tenue y est exprimée en TEMPS (50 ms,
+//! soit 6 rafraîchissements à 120 Hz) et convertie en rafraîchissements d'après la cadence
+//! MESURÉE de l'écran du téléphone ([`hold_for`]). Le module demandé ([`DEFAULT_PHONE_MODULE`] par défaut) n'est PAS ajusté ici :
 //! la trame, le module et au besoin le programme émis sont décidés pour la zone d'émission par la
 //! règle partagée de la façade (`vorqalux_tx::runtime::surface::fit_surface`, appelée par
 //! [`crate::engine::fit_zone`]), la même que celle de l'application Windows.
@@ -25,8 +26,17 @@ use vorqalux_tx::runtime::fast_settings::{
 
 use crate::error::TxCoreError;
 
-/// Programme de types de l'émission de référence (séance G-C, retour du lot webcam § 9).
+/// Programme de types de l'émission de référence (séance G-C, retour du lot webcam § 9) ; il
+/// reste celui des tests et outils qui rejouent la référence, mais n'est plus le défaut du
+/// téléphone ([`DEFAULT_PROGRAM`]).
 pub const REFERENCE_PROGRAM: &str = "c2:3x4,c2:2x3,c4:3x4,c8:0x5";
+/// Programme de types émis PAR DÉFAUT par le téléphone : celui de la référence où le type robuste
+/// c8:0 est remplacé par c6:0, à parts égales (5 états sur 16) ; types rapides inchangés.
+/// Décision du propriétaire du 2026-12-13 au soir (option A), d'après la séance du même jour
+/// (`docs/reports/SEANCE_webcam_2026-12-13.md`) : une webcam de portable ne lit, dans le
+/// programme de référence, que c8:0 (2 symboles par état, environ 3 Kio/s), alors qu'elle lit
+/// c6:0 (8 symboles par état en plein écran, 96 % des blocs décodés). Aucun format ne change.
+pub const DEFAULT_PROGRAM: &str = "c2:3x4,c2:2x3,c4:3x4,c6:0x5";
 /// Durée d'état de l'émission de référence : tenue 6 à 120 Hz, soit 50 ms (20 états/s).
 pub const REFERENCE_STATE_MS: f64 = 50.0;
 /// Module demandé par défaut (pixels physiques) : celui de la référence (M = 20, ADR 0012 D1, le
@@ -38,9 +48,12 @@ pub const REFERENCE_STATE_MS: f64 = 50.0;
 /// séance G, 640 × 360 sur l'écran 3200 × 2000 à M = 20 : au plus 4 px par module, type c8:0
 /// décodé au rejeu). Un module plus grand grossirait marqueurs et bandeau, mais la limite de la
 /// webcam est la cellule de données (c8 : 0,40 mm, ≈ 1,3 px à 30 cm, indépendante de M) et le
-/// type robuste c8:0 perd un bloc sur deux dès M = 23 sur cette trame (test
-/// `robust_type_blocks_on_the_phone_frame`). Valeur de DÉPART, non mesurée : téléphone à 30 cm
-/// au plus de la webcam.
+/// type robuste c8:0 du programme de référence perd un bloc sur deux dès M = 23 sur cette trame
+/// (test `robust_type_blocks_on_the_phone_frame`). Avec le programme par défaut
+/// ([`DEFAULT_PROGRAM`]), c6:0 a 2 blocs par état à M = 20 dans la zone sous l'habillage de
+/// l'appareil d'essai (2528 × 1344) et 3 en plein écran (2938 × 1344) (test
+/// `default_program_keeps_its_robust_type_in_the_test_phone_zones`). Valeur de DÉPART : seul
+/// M = 20 a été filmé (téléphone à 30 cm au plus de la webcam).
 pub const DEFAULT_PHONE_MODULE: u8 = 20;
 /// Fils de rendu par défaut sur un téléphone (HYPOTHÈSE, à mesurer : le défaut de bureau est 8).
 pub const PHONE_RENDER_THREADS: usize = 4;
@@ -50,7 +63,7 @@ pub const MAX_HOLD: u32 = 240;
 /// Taille maximale du journal par défaut (Mo = 10⁶ octets).
 pub const DEFAULT_TXLOG_MAX_MB: u64 = 256;
 
-/// Réglages demandés par l'application (JSON, champs facultatifs : défauts de la référence).
+/// Réglages demandés par l'application (JSON, champs facultatifs : défauts du téléphone).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct EmitSettings {
@@ -88,7 +101,7 @@ pub struct EmitSettings {
 impl Default for EmitSettings {
     fn default() -> EmitSettings {
         EmitSettings {
-            program: Some(REFERENCE_PROGRAM.into()),
+            program: Some(DEFAULT_PROGRAM.into()),
             code: None,
             cell: None,
             module: None,
@@ -263,7 +276,8 @@ mod tests {
 
     /// CALCUL du choix du module (voir [`DEFAULT_PHONE_MODULE`]) : blocs par état de chaque type
     /// du programme de référence sur la trame du S24+ en paysage (3072 × 1392 après marges) ; le
-    /// type robuste c8:0 garde deux blocs jusqu'à M = 22 et n'en a plus qu'un au-delà.
+    /// type robuste c8:0 garde deux blocs jusqu'à M = 22 et n'en a plus qu'un au-delà. Le
+    /// programme par défaut a lui aussi un bloc au moins par type à M = 20 sur cette trame.
     #[test]
     fn robust_type_blocks_on_the_phone_frame() {
         let p = Ff1Program::parse(REFERENCE_PROGRAM, Ff1CodeSet::Decided).unwrap();
@@ -282,25 +296,45 @@ mod tests {
         for m in [23u8, 30, 36] {
             assert_eq!(blocks(m)[robust], 1, "M = {m} : {:?}", blocks(m));
         }
-        // Chaque type a au moins un bloc au module par défaut.
+        // Chaque type a au moins un bloc au module par défaut, avec la référence et le défaut.
         assert!(blocks(DEFAULT_PHONE_MODULE).iter().all(|&b| b >= 1));
+        let d = Ff1Program::parse(DEFAULT_PROGRAM, Ff1CodeSet::Decided).unwrap();
+        assert!(d
+            .capacities(3072, 1392, DEFAULT_PHONE_MODULE)
+            .unwrap()
+            .iter()
+            .all(|c| c.blocks >= 1));
     }
 
-    /// Défauts : programme de référence mêlé, carrousel continu, code des types, tenue 6 à
-    /// 120 Hz ; JSON partiel complété par les défauts ; champ inconnu refusé.
+    /// Défauts : programme mêlé du téléphone (celui de la référence, c6:0 à la place de c8:0 à
+    /// parts égales), carrousel continu, code des types, tenue 6 à 120 Hz ; JSON partiel complété
+    /// par les défauts ; champ inconnu refusé.
     #[test]
-    fn defaults_are_the_reference_emission() {
+    fn defaults_are_the_phone_emission() {
         let s = EmitSettings::default();
         let f = resolve(&s, 120.0).unwrap();
         assert_eq!(f.hold, 6);
         assert_eq!(f.module, 20);
         assert!(f.looped);
-        assert_eq!(f.program.as_ref().unwrap().to_string(), REFERENCE_PROGRAM);
+        let p = f.program.as_ref().unwrap();
+        assert_eq!(p.to_string(), DEFAULT_PROGRAM);
         assert_eq!((f.code, f.cell), (3, 2));
         assert_eq!(f.epsilon, DEFAULT_EPSILON);
         assert_eq!(f.render_threads, PHONE_RENDER_THREADS);
+        // Même période et mêmes parts que la référence ; seul le type robuste change.
+        let r = Ff1Program::parse(REFERENCE_PROGRAM, Ff1CodeSet::Decided).unwrap();
+        let counts = |p: &Ff1Program| p.entries().iter().map(|e| e.count).collect::<Vec<_>>();
+        assert_eq!(counts(p), counts(&r));
+        let kinds = |p: &Ff1Program| {
+            p.entries()
+                .iter()
+                .map(|e| e.kind.to_string())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(kinds(p), ["c2:3", "c2:2", "c4:3", "c6:0"]);
+        assert_eq!(kinds(&r), ["c2:3", "c2:2", "c4:3", "c8:0"]);
         let partial: EmitSettings = serde_json::from_str(r#"{"state_ms": 66.7}"#).unwrap();
-        assert_eq!(partial.program.as_deref(), Some(REFERENCE_PROGRAM));
+        assert_eq!(partial.program.as_deref(), Some(DEFAULT_PROGRAM));
         assert_eq!(resolve(&partial, 120.0).unwrap().hold, 8);
         assert!(serde_json::from_str::<EmitSettings>(r#"{"holdd": 6}"#).is_err());
         let at60 = resolve(&s, 60.0).unwrap();

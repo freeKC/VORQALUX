@@ -625,7 +625,7 @@ pub fn version() -> VersionInfo {
         // (égalité avec le Cargo.toml de vq-ffi vérifiée par crates/ffi/tests/runtime_reexport.rs) ;
         // à régler avec l'ABI 3 (MIG-10).
         crate_name: "vq-ffi",
-        version: "0.2.1",
+        version: "0.3.0",
         git_commit: trace::GIT_COMMIT,
         target_arch: std::env::consts::ARCH,
         target_os: std::env::consts::OS,

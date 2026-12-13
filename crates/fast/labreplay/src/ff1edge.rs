@@ -2,7 +2,7 @@
 //! pas un transfert) : cause de l'excès d'erreurs du bord gauche de l'écran (séance B).
 //!
 //! Même chaîne que `ff1-run` ([`crate::ff1run`]) : récepteur du PRODUIT (`Ff1Receiver`, réglages
-//! de `vorqalux fast-decode`, observations gardées) sur la capture, bits affichés régénérés par
+//! de `vorqalux-lab fast-decode`, observations gardées) sur la capture, bits affichés régénérés par
 //! [`crate::ff1ref`] à partir du fichier émis et du journal de l'émetteur. En plus, chaque image
 //! est gardée (anneau de [`RING`] images) avec son homographie, recalculée comme le front du
 //! produit (`Locator::detect`, `select_markers`, `Locator::fit` : identité contrôlée par le résidu

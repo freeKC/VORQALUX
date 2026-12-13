@@ -13,7 +13,7 @@ Correction du 2026-12-07, datée sur place (§ 2 et annexe B) : champ `license` 
 | Inventaire Rust complet | `cargo metadata --format-version 1 --locked` | 284 paquets externes dans `Cargo.lock` (toutes plateformes confondues) + 10 crates du workspace. La première tentative en `--offline` a échoué (sources `js-sys` 0.3.105 et des crates `wasm-bindgen` 0.2.128 absentes du cache) ; la commande en ligne a téléchargé ces sources depuis crates.io (outil de développement, pas un produit). `--locked` : `Cargo.lock` inchangé. |
 | Arbre de l'émetteur Windows | `cargo tree --locked -p vorqalux-desktop --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 157 paquets externes, dont 139 liés au binaire et 18 utilisés à la compilation seulement (précision du 2026-12-06 : `docs/reports/NOTICES_TIERCES_rapport.md` § 7, point 1 ; commande corrigée le 2026-12-09 (MIG-1b) : le paquet de l'émetteur s'appelle `vorqalux-desktop`, `-p vorqalux-tx` désigne désormais la façade d'émission) |
 | Arbre de la bibliothèque Android | `cargo tree --locked -p vq-ffi --target aarch64-linux-android -e normal --prefix none --no-dedupe` | 52 paquets externes, dont 43 liés et 9 utilisés à la compilation seulement (précision du 2026-12-06 : même rapport, § 7, point 1) |
-| Arbre de la CLI | `cargo tree --locked -p vorqalux --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 52 paquets externes, dont 43 liés et 9 utilisés à la compilation seulement (précision du 2026-12-06 : même rapport, § 7, point 1) |
+| Arbre de la CLI | `cargo tree --locked -p vorqalux-lab --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 52 paquets externes, dont 43 liés et 9 utilisés à la compilation seulement (précision du 2026-12-06 : même rapport, § 7, point 1 ; commande corrigée le 2026-12-13, IND-I2-13 : le paquet de la CLI, relevé sous le nom `vorqalux`, s'appelle `vorqalux-lab`) |
 | Paquets hors arbre normal | `cargo tree --locked --workspace --target all -e normal,build` comparé à l'inventaire | 16 paquets absents de tout arbre normal ou de build (dépendances de développement et dépendances qu'elles seules activent) |
 | Fonctionnalités `windows` / `windows-sys` | `cargo tree --locked -p vorqalux-desktop --target x86_64-pc-windows-msvc -e features` | aucune fonctionnalité `Win32_Networking*` activée (commande corrigée le 2026-12-09, MIG-1b : avec `-p vorqalux-tx`, elle viserait la façade et serait vraie par vacuité) |
 | Recherche d'API réseau dans les sources des dépendances | `grep -rlE "std::net::\|TcpStream\|TcpListener\|UdpSocket\|tokio::net\|mio::net\|WSAStartup\|\bsocket\(\|getaddrinfo\|reqwest\|hyper::\|ureq"` sur les sources du registre de chaque paquet des trois arbres produits | voir §4 |
@@ -267,7 +267,9 @@ Version 2.0 »).
 
 ## Annexe A : Dépendances Rust (284 paquets externes de `Cargo.lock`)
 
-Colonne « Présence » : `TX` = arbre normal de `vorqalux-tx` pour `x86_64-pc-windows-msvc` ;
+Colonne « Présence » (noms à la date du relevé ; depuis IND-I2-13, binaire `vorqalux` de
+l'application et paquet `vorqalux-lab` de la CLI) : `TX` = arbre normal de `vorqalux-tx` pour
+`x86_64-pc-windows-msvc` ;
 `FFI` = arbre normal de `vq-ffi` pour `aarch64-linux-android` (bibliothèque de l'APK) ; `CLI` =
 arbre normal de `vorqalux` pour `x86_64-pc-windows-msvc` ; `build (script)` = dépendance d'un
 script de build, exécutée à la compilation seulement ; `autre cible` = présent dans `Cargo.lock`

@@ -1,7 +1,7 @@
 //! Campagne de PRÉDICTION du premier transfert physique : tout résultat de ce programme est une
 //! SIMULATION (canal optique synthétique `vq-sim`), jamais une mesure physique.
 //!
-//! Chaîne exécutée, identique à `vorqalux sim` mais paramétrée pour les écrans et la caméra
+//! Chaîne exécutée, identique à `vorqalux-lab sim` mais paramétrée pour les écrans et la caméra
 //! réellement disponibles : `TxSession` (fichier réel) → `Broadcaster` (tenues calculées comme
 //! l'émetteur Windows : `round(fréquence / cible)`) → `Modulator` placé à l'échelle entière sur
 //! l'écran (3200×2000 ou 1920×1080, fréquence non entière acceptée) → `vq-sim` (réponse des

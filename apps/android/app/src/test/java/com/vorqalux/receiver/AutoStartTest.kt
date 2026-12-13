@@ -123,9 +123,9 @@ class AutoStartTest {
         assertTrue(ShareFlow.fileAllowed("/storage/emulated/0/Download/a.pdf", shared, canRead = true))
         assertFalse(ShareFlow.fileAllowed("/storage/emulated/0/Download/a.pdf", shared, canRead = false))
         // Fichiers privés de l'application, /proc, descripteurs : refusés.
-        assertFalse(ShareFlow.fileAllowed("/data/user/0/com.vorqalux.receiver/files/receiver-ff1/x", shared, canRead = true))
+        assertFalse(ShareFlow.fileAllowed("/data/user/0/com.vorqalux.app/files/receiver-ff1/x", shared, canRead = true))
         assertFalse(ShareFlow.fileAllowed("/proc/self/maps", shared, canRead = true))
-        assertFalse(ShareFlow.fileAllowed("/storage/emulated/0/Android/data/com.vorqalux.receiver/files/x", shared, canRead = true))
+        assertFalse(ShareFlow.fileAllowed("/storage/emulated/0/Android/data/com.vorqalux.app/files/x", shared, canRead = true))
         assertFalse(ShareFlow.fileAllowed("/storage/emulated/0/Android/obb/x", shared, canRead = true))
         assertFalse(ShareFlow.fileAllowed("/storage/emulated/0", shared, canRead = true))
         // Préfixe de nom sans être dessous : refusé.

@@ -3,8 +3,8 @@
 //! 1. Arrêt : après `stop`, plus aucun état n'est écrit dans un tampon de l'hôte ni montré, y
 //!    compris pendant une attente d'amorçage ; `finish` attend la fin du pré-calcul et rend un
 //!    bilan qui le dit ; la poignée JNI détruite libère le moteur.
-//! 2. Équivalence : pour les mêmes réglages (programme de référence, écran 1920 × 1080, M = 8,
-//!    120 Hz, tenue 6, compteur initial fixé), les états écrits par le cœur Android ont les
+//! 2. Équivalence : pour les mêmes réglages (programme par défaut du téléphone, écran
+//!    1920 × 1080, M = 8, 120 Hz, tenue 6, compteur initial fixé), les états écrits par le cœur Android ont les
 //!    mêmes empreintes SHA-256, dans le même ordre, que ceux du chemin HORS ÉCRAN de l'émetteur
 //!    de bureau (`vorqalux_tx::runtime::fast_offscreen::run`, `states.jsonl`) ; les lignes
 //!    `state` des deux journaux ont la même identité et les mêmes comptes de présentation, et

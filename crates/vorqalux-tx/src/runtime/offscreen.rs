@@ -270,7 +270,7 @@ mod tests {
         crate::runtime::emission::tests::cleanup(&path);
     }
 
-    /// Ligne `present` telle que la lit `vorqalux analyze-trace` (copie conforme de
+    /// Ligne `present` telle que la lit `vorqalux-lab analyze-trace` (copie conforme de
     /// `apps/cli/src/emission.rs::PresentLine` : lecture tolérante aux champs absents, mais
     /// `interval_ns` est un `u64` et refuse `null`).
     #[derive(serde::Deserialize, Default)]

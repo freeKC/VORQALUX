@@ -23,7 +23,7 @@
 //!   époque (sinon les états du tour suivant seraient jetés comme observations en retard) ; les
 //!   états ouverts à la jointure sont abandonnés par changement d'époque (`abandoned_epoch`,
 //!   compté à part, hors « états perdus ») et l'étalonnage aveugle repart à chaque tour.
-//! - Compteurs : ceux de `vorqalux fast-decode --realtime` (mêmes noms de champs) : images
+//! - Compteurs : ceux de `vorqalux-lab fast-decode --realtime` (mêmes noms de champs) : images
 //!   soumises, acceptées, retirées (prédites couvertes), refusées, pertes consécutives ; états
 //!   clos, décodés, abandonnés par cause, jamais vus, perdus ; temps réel tenu ; blocs ; retards
 //!   par étage (copie, attente d'entrée, front, étalonnage, LDPC, total par état) ; files ; fils.

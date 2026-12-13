@@ -130,7 +130,7 @@ pub fn parse_resolution(s: &str) -> Result<(u32, u32), String> {
 
 /// Ordonnancement d'émission : `p0`, `r1s`, `interleaved:W`, `staggered:W`, `joint[:W]`
 /// (ADR 0010). Les commandes de laboratoire gardent `p0` par défaut pour que les commandes
-/// exactes des rapports antérieurs restent reproductibles ; l'émetteur `vorqalux-tx` utilise
+/// exactes des rapports antérieurs restent reproductibles ; l'application `vorqalux` utilise
 /// `joint:64` par défaut.
 pub fn parse_schedule(s: &str) -> Result<PolicyChoice, String> {
     PolicyChoice::parse(s)

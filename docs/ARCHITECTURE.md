@@ -19,11 +19,11 @@ crates/rx        vq-rx        assemblage, journal durable, décodage, preuves, f
 crates/ffi       vq-ffi       JNI Android (cdylib)                         [étape applications]
 crates/softfec   vq-softfec   blocs LDPC à décision souple (codes du labo, décodeur entier, CRC32C), non branchée (ADR 0011)
 crates/fast      vq-fast      profil rapide FF1 : front porté du labo (L1), format FF1 hors E/S (L3 : bandeau, géométrie, blocs, rendu, récepteur aveugle) ; codes 0 à 3 décidés, 4 à 6 expérimentaux ; branchée sur vq-sched et vq-rx par le lot L4 (ADR 0012)
-apps/cli         vorqalux     CLI : inspect, export-frames, decode-frames (PNG ou PGM + frames.jsonl), analyze-frames, sim, bench, fast-logical (FF1, simulation logique), fast-decode (FF1, récepteur hors ligne sur un jeu vqlab-capture-1, L6), fast-synth (cachée, caméra synthétique de test, L6 ; --emitted filme l'émission enregistrée par vorqalux-tx)
-apps/desktop     vorqalux-tx  émetteur Windows (eframe/wgpu) ; P0 par défaut ; send --profile fast : émetteur FF1 (ADR 0012, L5 ; dépend de vq-fast), chemin hors écran --offscreen
+apps/cli         vorqalux-lab CLI de recherche : inspect, export-frames, decode-frames (PNG ou PGM + frames.jsonl), analyze-frames, sim, bench, fast-logical (FF1, simulation logique), fast-decode (FF1, récepteur hors ligne sur un jeu vqlab-capture-1, L6), fast-synth (cachée, caméra synthétique de test, L6 ; --emitted filme l'émission enregistrée par vorqalux-tx)
+apps/desktop     vorqalux     application Windows (binaire ; paquet vorqalux-desktop ; eframe/wgpu) ; P0 par défaut ; send --profile fast : émetteur FF1 (ADR 0012, L5 ; dépend de vq-fast), chemin hors écran --offscreen
 apps/android                  récepteur Android (Kotlin/Compose/Camera2)   [étape applications]
 tools/sim                     oracle Python indépendant (NumPy/OpenCV)
-tools/ff1_croise.sh           essai croisé FF1 : vorqalux-tx (hors écran) → fast-synth --emitted → fast-decode, SHA-256 et recoupement du journal (ff1_croise_txlog.py)
+tools/ff1_croise.sh           essai croisé FF1 : vorqalux (hors écran) → fast-synth --emitted → fast-decode, SHA-256 et recoupement du journal (ff1_croise_txlog.py)
 docs/adr                      décisions d'architecture
 releases/                     binaires versionnés compilés et testés
 ```
@@ -146,8 +146,8 @@ pub struct P0Carousel { /* ordre exact DOSSIER §7.1 : offset floor(lane*C/4), K
 pub struct JointPolicy { /* HORS P0, ADR 0010 : fenêtre conjointe de W ≤ 64 blocs entrelacés, les quatre voies
                             se partagent les K+R rangs de chaque bloc (B 1 unité, H/V/D 2 unités sur 7) */ }
 pub enum PolicyChoice { P0Carousel, R1sAffine, Interleaved { window }, Staggered { window }, Joint { window } }
-                        // Default = Joint { window: 64 } : défaut de l'ÉMETTEUR (vorqalux-tx).
-                        // TxSession::open_default et les commandes `vorqalux logical|sim|export-frames`
+                        // Default = Joint { window: 64 } : défaut de l'ÉMETTEUR (application vorqalux).
+                        // TxSession::open_default et les commandes `vorqalux-lab logical|sim|export-frames`
                         // restent en P0 (référence normative, rapports antérieurs reproductibles).
 pub struct TxSession { /* fichier ouvert + Prepared + ManifestV1 + cache LRU d'encodeurs */ }
 impl TxSession {

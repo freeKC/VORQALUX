@@ -18,7 +18,7 @@
 //! répété cycliquement). Les durées murales viennent d'une machine partagée.
 //!
 //! Sessions à types mêlés (ADR 0012, révision FF1-H § 5, lot A5) : `--program` (même grammaire
-//! que `vorqalux-tx send --program`, validé sur l'écran simulé) ; `--rx-types` émule un
+//! que `vorqalux send --program`, validé sur l'écran simulé) ; `--rx-types` émule un
 //! récepteur qui ne décode que ces types (`robust`, `exclude-densest` ou une liste : les blocs
 //! des autres types ne lui parviennent pas) ; `--type-block-loss` ajoute des pertes de blocs
 //! propres à un type ; `--rx-gap-states` interrompt le récepteur à chaque redémarrage
@@ -1513,7 +1513,7 @@ pub fn parse_size(s: &str) -> Result<u64, String> {
         .ok_or_else(|| format!("taille « {s} » trop grande"))
 }
 
-/// Arguments de `vorqalux fast-logical`.
+/// Arguments de `vorqalux-lab fast-logical`.
 #[derive(Debug, Clone, clap::Args)]
 pub struct FastLogicalArgs {
     /// Fichier d'entrée (sinon --size : fichier pseudo-aléatoire généré dans --work).

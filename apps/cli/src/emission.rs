@@ -1,11 +1,11 @@
 //! Bilan d'émission au format `emission` du contrat (docs/TRACE_FUNNEL.md §6.2) et journal
-//! par présentation (lignes `present`), écrits par `vorqalux sim --tx-report / --tx-log` pour
-//! l'émetteur SIMULÉ du même processus, et relus par `vorqalux analyze-trace`.
+//! par présentation (lignes `present`), écrits par `vorqalux-lab sim --tx-report / --tx-log` pour
+//! l'émetteur SIMULÉ du même processus, et relus par `vorqalux-lab analyze-trace`.
 //!
-//! Le format est celui que l'émetteur réel `vorqalux-tx` écrit (`send --report`, `--txlog`) ;
+//! Le format est celui que l'émetteur réel `vorqalux` écrit (`send --report`, `--txlog`) ;
 //! ce module n'en dépend pas : il suit le document. Lecture tolérante (`#[serde(default)]`) :
 //! un champ absent prend sa valeur par défaut, un champ inconnu est ignoré. Les lignes
-//! `present` écrites ici ont la forme de celles de `vorqalux-tx` (`interval_ns` absent de la
+//! `present` écrites ici ont la forme de celles de `vorqalux` (`interval_ns` absent de la
 //! première, `logical`, `underflow`, `state_index`, champs par type de chaque état, `work_ns`
 //! à `null`) ; la ligne `start` n'en porte qu'un sous-ensemble.
 //!
@@ -120,11 +120,11 @@ pub struct Emission {
     pub journal_dropped: u64,
     pub lanes: Vec<EmissionLane>,
     pub totals: EmissionTotals,
-    /// Ajout de vorqalux-tx (`--txlog-max-mb`) : lignes `present` non écrites, taille maximale
-    /// du journal atteinte (0 pour `vorqalux sim`, dont le journal n'est pas borné).
+    /// Ajout de vorqalux (`--txlog-max-mb`) : lignes `present` non écrites, taille maximale
+    /// du journal atteinte (0 pour `vorqalux-lab sim`, dont le journal n'est pas borné).
     pub journal_truncated: u64,
     // --- Extensions hors contrat v1 (simulation) ---
-    /// Nature des compteurs (`simulation` pour `vorqalux sim`) ; absent chez l'émetteur réel.
+    /// Nature des compteurs (`simulation` pour `vorqalux-lab sim`) ; absent chez l'émetteur réel.
     pub source: Option<String>,
     /// Simulation seulement : instant de la présentation 0 sur l'horloge `sim_time_ns` du
     /// récepteur du même processus (s). Recalage exact, sans incertitude d'horloge.
@@ -140,8 +140,8 @@ pub struct EmissionReport {
 }
 
 /// Une entrée de `states[]` d'une ligne `present` : un état neuf d'une voie, tel que
-/// `vorqalux-tx` l'écrit (`apps/desktop/src/txlog.rs`, `StateOut`). Les champs par type sont
-/// facultatifs à la lecture (journaux antérieurs) ; `vorqalux sim` les écrit tous.
+/// `vorqalux` l'écrit (`apps/desktop/src/txlog.rs`, `StateOut`). Les champs par type sont
+/// facultatifs à la lecture (journaux antérieurs) ; `vorqalux-lab sim` les écrit tous.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PresentState {
@@ -202,8 +202,8 @@ mod lane_letter {
     }
 }
 
-/// Ligne `present` du journal par présentation, telle que `vorqalux-tx` l'écrit
-/// (`apps/desktop/src/txlog.rs`, `PresentOut`) et que `vorqalux sim` la reproduit. Lecture
+/// Ligne `present` du journal par présentation, telle que `vorqalux` l'écrit
+/// (`apps/desktop/src/txlog.rs`, `PresentOut`) et que `vorqalux-lab sim` la reproduit. Lecture
 /// tolérante : champ absent = valeur par défaut, champ inconnu ignoré ; un type faux rend la
 /// ligne invalide (comptée, ignorée).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -304,13 +304,13 @@ impl EmissionTracker {
             journal,
         };
         if t.journal.is_some() {
-            // Sous-ensemble des champs de la ligne `start` de vorqalux-tx ; pas d'heure UTC en
-            // simulation (`utc_ref` à null, comme `vorqalux-tx simulate`).
+            // Sous-ensemble des champs de la ligne `start` de vorqalux ; pas d'heure UTC en
+            // simulation (`utc_ref` à null, comme `vorqalux simulate`).
             let start = serde_json::json!({
                 "event": "start",
                 "run_id": t.run_id,
                 "emission_version": EMISSION_VERSION,
-                "nature": "simulation (émetteur simulé de vorqalux sim)",
+                "nature": "simulation (émetteur simulé de vorqalux-lab sim)",
                 "source": "simulation",
                 "profile": t.profile,
                 "schedule": t.schedule,
@@ -344,7 +344,7 @@ impl EmissionTracker {
     /// Comptabilise la présentation `tick` (appelée une fois par présentation, dans l'ordre).
     pub fn on_present(&mut self, tick: &TickFrame) -> Result<(), CliError> {
         let n = tick.presentation;
-        // Absent de la première présentation (aucune précédente), comme chez `vorqalux-tx`.
+        // Absent de la première présentation (aucune précédente), comme chez `vorqalux`.
         let interval_ns = self.last.map(|l| self.t_ns(n) - self.t_ns(l));
         self.first.get_or_insert(n);
         self.last = Some(n);
@@ -362,7 +362,7 @@ impl EmissionTracker {
             let st = &mut self.lanes[i];
             st.states_displayed = tick.counters.lane_updates[i];
             st.states_prolonged = tick.counters.prolonged[i];
-            // Résumé de l'état (mêmes champs que `StateOut` de vorqalux-tx).
+            // Résumé de l'état (mêmes champs que `StateOut` de vorqalux).
             let mut s = PresentState {
                 lane: i as u8,
                 slot_first: tick.counters.slots[i].saturating_sub(TILE_COUNT as u64),
@@ -513,7 +513,7 @@ impl EmissionTracker {
 /// Écrit le bilan `--tx-report`.
 pub fn write_report(path: &Path, emission: &Emission) -> Result<(), CliError> {
     let r = EmissionReport {
-        source: "simulation (émetteur simulé de vorqalux sim, aucune mesure matérielle)".into(),
+        source: "simulation (émetteur simulé de vorqalux-lab sim, aucune mesure matérielle)".into(),
         emission: emission.clone(),
     };
     let s = serde_json::to_string_pretty(&r)?;

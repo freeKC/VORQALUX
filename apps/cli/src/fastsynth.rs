@@ -1,6 +1,6 @@
-//! `vorqalux fast-synth` (sous-commande CACHÉE, outil de TEST du lot L6 de l'ADR 0012) : caméra
+//! `vorqalux-lab fast-synth` (sous-commande CACHÉE, outil de TEST du lot L6 de l'ADR 0012) : caméra
 //! SYNTHÉTIQUE qui filme l'émission FF1 d'un fichier et écrit un jeu `vqlab-capture-1` sur
-//! disque, que `vorqalux fast-decode` relit comme un jeu réel. **Ce n'est pas une mesure** : le
+//! disque, que `vorqalux-lab fast-decode` relit comme un jeu réel. **Ce n'est pas une mesure** : le
 //! canal `vq-sim` n'est calibré ni sur le Galaxy S24+ ni sur l'écran ; un jeu ainsi produit
 //! valide la CHAÎNE LOGICIELLE (bandeau, bourrage, brouillage, π, LDPC, ingestion, fontaine,
 //! SHA-256), pas le canal optique.
@@ -24,13 +24,13 @@
 //!
 //! Essai CROISÉ des deux binaires (intégration des lots L5 et L6) : `--emitted DOSSIER
 //! [--emitted-txlog JOURNAL]` filme les images exactes enregistrées par l'émetteur produit
-//! (`vorqalux-tx send --profile fast --offscreen DOSSIER --store raw --states N --txlog
+//! (`vorqalux send --profile fast --offscreen DOSSIER --store raw --states N --txlog
 //! JOURNAL`) au lieu de produire les états ici ; le journal de l'émetteur dit quel état chaque
 //! présentation a montré, chaque image relue est contrôlée par son SHA-256 (`states.jsonl`).
 //! Script : `tools/ff1_croise.sh`.
 //!
 //! Sessions à types mêlés (ADR 0012, révision FF1-H § 5, lot A5) : `--program` émet un
-//! programme de types (même grammaire que `vorqalux-tx send --program`, validé sur l'écran) ;
+//! programme de types (même grammaire que `vorqalux send --program`, validé sur l'écran) ;
 //! le type de chaque état est `T[compteur mod p]`, rendu sous SA géométrie (π partagée par
 //! cellule). Une émission enregistrée mêlée (`--emitted`) est filmée telle quelle (le programme
 //! vient de son bilan). Le MÊME signal se filme par plusieurs caméras synthétiques (`--sensor`,
@@ -165,7 +165,7 @@ pub struct FastSynthOptions {
     pub max_bytes: u64,
     /// Paramètres complets du canal (JSON `vq-sim`), à la place du préréglage.
     pub channel_json: Option<PathBuf>,
-    /// Émission RÉELLE à filmer : dossier `--offscreen` de `vorqalux-tx send --profile fast
+    /// Émission RÉELLE à filmer : dossier `--offscreen` de `vorqalux send --profile fast
     /// --store raw` (essai croisé des deux binaires) ; format, tenue et rafraîchissement en
     /// viennent, aucun état n'est produit ici.
     pub emitted: Option<PathBuf>,
@@ -350,7 +350,7 @@ pub struct EmittedState {
     pub kind: Option<Ff1Type>,
 }
 
-/// Émission RÉELLE enregistrée hors écran par l'émetteur produit (`vorqalux-tx send --profile
+/// Émission RÉELLE enregistrée hors écran par l'émetteur produit (`vorqalux send --profile
 /// fast --offscreen DOSSIER --store raw --states N`, lot L5) : images luma exactes de chaque
 /// état (`states.raw`, `L × H` octets par état), index (`states.jsonl`), bilan (`summary.json`)
 /// et, si donné, journal `--txlog` (`vorqalux-ff1-txlog-1`) dont les lignes `state` disent quelles
@@ -424,7 +424,7 @@ impl EmittedDump {
         let what = "summary.json de l'émetteur";
         let summary: serde_json::Value =
             serde_json::from_slice(&fs::read(dir.join("summary.json")).ctx(format!(
-                "lecture de {} (dossier --offscreen de vorqalux-tx)",
+                "lecture de {} (dossier --offscreen de vorqalux)",
                 dir.join("summary.json").display()
             ))?)?;
         let screen = summary
@@ -1313,7 +1313,7 @@ pub fn run(o: &FastSynthOptions, progress: &mut dyn Write) -> Result<FastSynthRe
         SynthContent::File if emitted.is_some() => {
             let d = emitted.take().expect("vérifié");
             emitted_end_s = Some(d.presents() as f64 / d.hz);
-            rep.source = Some(format!("{} (émetteur vorqalux-tx)", d.file_name));
+            rep.source = Some(format!("{} (émetteur vorqalux)", d.file_name));
             rep.source_sha256 = Some(d.file_sha256.clone());
             rep.file_size = Some(d.file_size);
             rep.chunk_count = Some(d.chunk_count);
@@ -1649,7 +1649,7 @@ pub fn print(out: &mut dyn Write, r: &FastSynthReport) -> std::io::Result<()> {
     if let Some(dir) = &r.emitted {
         writeln!(
             out,
-            "émission RÉELLE de vorqalux-tx (hors écran) filmée : {dir}, {} états enregistrés, {} présentations du journal, {} images d'états relues (SHA-256 contrôlé)",
+            "émission RÉELLE de vorqalux (hors écran) filmée : {dir}, {} états enregistrés, {} présentations du journal, {} images d'états relues (SHA-256 contrôlé)",
             r.emitted_states.unwrap_or(0),
             r.emitted_presents
                 .map_or("- (tenue nominale)".into(), |v| v.to_string()),
@@ -1667,7 +1667,7 @@ pub fn print(out: &mut dyn Write, r: &FastSynthReport) -> std::io::Result<()> {
     )
 }
 
-/// Arguments de `vorqalux fast-synth`.
+/// Arguments de `vorqalux-lab fast-synth`.
 #[derive(Debug, Clone, clap::Args)]
 pub struct FastSynthArgs {
     /// Fichier émis (sinon --size).
@@ -1774,7 +1774,7 @@ pub struct FastSynthArgs {
     /// Paramètres complets du canal vq-sim (JSON), à la place du préréglage.
     #[arg(long)]
     pub channel_json: Option<PathBuf>,
-    /// Filme une émission RÉELLE enregistrée : dossier --offscreen de « vorqalux-tx send
+    /// Filme une émission RÉELLE enregistrée : dossier --offscreen de « vorqalux send
     /// --profile fast --store raw --states N » (format, tenue et rafraîchissement en viennent).
     #[arg(long)]
     pub emitted: Option<PathBuf>,
@@ -1855,7 +1855,7 @@ mod tests {
         assert_eq!(states_needed(p, 0, 1000), Some(3));
     }
 
-    /// Dossier hors écran factice de l'émetteur (format de `vorqalux-tx`, lot L5) : 3 états de
+    /// Dossier hors écran factice de l'émetteur (format de `vorqalux`, lot L5) : 3 états de
     /// 64 × 32 octets, l'état 1 prolongé (12 présentations au lieu de 8) dans le journal.
     fn fake_dump(dir: &Path, bad_counter: bool, with_offset: bool) {
         use sha2::{Digest, Sha256};

@@ -14,6 +14,10 @@
 //! de l'utilisateur au fichier annoncé ([`rx::Report::take_confirm`]).
 
 pub mod args;
+// Commandes de la caméra (réglage et remise en état) : employées par la capture (Windows),
+// éprouvées par les tests sur toute plateforme.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub mod controls;
 // Conversion de luminance et choix du mode : employés par la capture (Windows), éprouvés par
 // les tests sur toute plateforme.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -23,6 +27,7 @@ pub mod mf;
 #[cfg_attr(not(windows), allow(dead_code))]
 pub mod mode;
 pub mod preview;
+pub mod recommended;
 pub mod record;
 pub mod rx;
 pub mod sim;

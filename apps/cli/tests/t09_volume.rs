@@ -1,14 +1,14 @@
 //! T09 (DOSSIER §12) : gros fichier LOGIQUE de bout en bout, sans lecture intégrale en RAM.
 //!
 //! Source pseudo-aléatoire (SplitMix64 seedé) générée en flux dans `D:/dev/VORQALUX/work/`
-//! (ou `VQ_WORK_DIR`), transmise par `vorqalux logical` (binaire en sous-processus) avec 10 %
+//! (ou `VQ_WORK_DIR`), transmise par `vorqalux-lab logical` (binaire en sous-processus) avec 10 %
 //! de pertes de paquets indépendantes, puis supprimée. Le test vérifie le SHA-256 final (relu
 //! par la CLI) contre celui calculé pendant la génération, relève le pic de RSS mesuré par le
 //! binaire et le débit, et écrit `docs/reports/T09_logical_<N>GiB.md`.
 //!
 //! Commande exacte (1 Gio) :
-//! `cargo test -p vorqalux --release --test t09_volume -- --ignored --nocapture`
-//! 10 Gio : `VQ_T09_GIB=10 cargo test -p vorqalux --release --test t09_volume -- --ignored --nocapture`
+//! `cargo test -p vorqalux-lab --release --test t09_volume -- --ignored --nocapture`
+//! 10 Gio : `VQ_T09_GIB=10 cargo test -p vorqalux-lab --release --test t09_volume -- --ignored --nocapture`
 
 mod common;
 
@@ -26,7 +26,7 @@ fn work_dir() -> PathBuf {
 }
 
 #[test]
-#[ignore = "volume (≥ 1 Gio sur disque, plusieurs minutes) : cargo test -p vorqalux --release --test t09_volume -- --ignored --nocapture"]
+#[ignore = "volume (≥ 1 Gio sur disque, plusieurs minutes) : cargo test -p vorqalux-lab --release --test t09_volume -- --ignored --nocapture"]
 fn t09_logical_volume_with_10_percent_loss() {
     let gib: u64 = std::env::var("VQ_T09_GIB")
         .ok()
@@ -91,14 +91,14 @@ fn t09_logical_volume_with_10_percent_loss() {
     let _ = writeln!(md, "# T09 - {gib} Gio logique de bout en bout\n");
     let _ = writeln!(
         md,
-        "**Résultat de SIMULATION LOGIQUE** (`vorqalux logical`, aucun canal optique, aucun matériel). \
+        "**Résultat de SIMULATION LOGIQUE** (`vorqalux-lab logical`, aucun canal optique, aucun matériel). \
          La source est un flux pseudo-aléatoire seedé, généré sur disque puis supprimé.\n"
     );
-    let _ = writeln!(md, "Commande exacte :\n\n```\n{}cargo test -p vorqalux --release --test t09_volume -- --ignored --nocapture\n```\n",
+    let _ = writeln!(md, "Commande exacte :\n\n```\n{}cargo test -p vorqalux-lab --release --test t09_volume -- --ignored --nocapture\n```\n",
         if gib == 1 { String::new() } else { format!("VQ_T09_GIB={gib} ") });
     let _ = writeln!(
         md,
-        "Commande CLI lancée par le test : `vorqalux logical source_{gib}GiB.bin --store store --loss 0.1 \
+        "Commande CLI lancée par le test : `vorqalux-lab logical source_{gib}GiB.bin --store store --loss 0.1 \
          --lanes b --seed 9 --workers 0 --measure-rss --trace trace.jsonl --progress 30 --json`\n"
     );
     let _ = writeln!(md, "| Mesure | Valeur |\n|---|---|");

@@ -244,9 +244,9 @@ fn t14_corrupted_block_with_valid_crc_is_caught_by_merkle() {
 /// Attaque lourde : TOUS les symboles sources du bloc 0 altérés, en trois exemplaires, avant
 /// la vraie diffusion (30 cycles au plus). Le récepteur ne doit jamais publier un fichier
 /// incorrect ; le test consigne aussi si et quand le transfert se termine (vivacité).
-/// Nombreux décodages RaptorQ : `cargo test -p vorqalux --release --test t14_adversarial -- --ignored --nocapture`
+/// Nombreux décodages RaptorQ : `cargo test -p vorqalux-lab --release --test t14_adversarial -- --ignored --nocapture`
 #[test]
-#[ignore = "lent hors release : cargo test -p vorqalux --release --test t14_adversarial -- --ignored --nocapture"]
+#[ignore = "lent hors release : cargo test -p vorqalux-lab --release --test t14_adversarial -- --ignored --nocapture"]
 fn t14_corrupted_block_heavy_attack() {
     let (dir, store, sha, mut tx, mut d) = corrupted_attack("t14-heavy", 0..1025, 3);
     let cycle = vorqalux_cli::inspect::cycle_slots(3, 1025, 257);

@@ -18,7 +18,7 @@ import java.util.zip.Inflater;
 /**
  * Banc JNI réel : charge libvq_ffi (DLL Windows sur PC, .so arm64 sous ART sur le téléphone)
  * et pilote TOUTES les méthodes natives à travers JNI avec des images PNG exportées par
- * {@code vorqalux export-frames} (rejeu de fichiers : cadence déclarée, pas une capture).
+ * {@code vorqalux-lab export-frames} (rejeu de fichiers : cadence déclarée, pas une capture).
  *
  * Usage : {@code JniHarness <dossier_png> <magasin> [demod_threads] [pad_octets] [max_images]}.
  * Sortie : lignes {@code CHECK ok|FAIL …}, mesures {@code MEASURE …}, puis

@@ -1,9 +1,12 @@
 # VORQALUX Receiver (Android)
 
-Récepteur optique unidirectionnel : la caméra lit l'écran de l'émetteur `vorqalux-tx`. Aucune
+Récepteur optique unidirectionnel : la caméra lit l'écran de l'émetteur (application Windows
+`vorqalux`, binaire nommé `vorqalux-tx` avant IND-I2-13). Aucune
 permission réseau, aucun canal retour : l'émetteur ne sait jamais ce que ce téléphone a reçu.
 
-- `applicationId` `com.vorqalux.receiver`, minSdk 26, compileSdk/targetSdk 36, ABI `arm64-v8a`
+- `applicationId` `com.vorqalux.app` (`com.vorqalux.receiver` jusqu'au renommage IND-I2-13 du
+  2026-12-13 ; le `namespace` et les paquets Kotlin restent `com.vorqalux.receiver`, dont dépendent
+  les symboles JNI), minSdk 26, compileSdk/targetSdk 36, ABI `arm64-v8a`
   (téléphones) et `x86_64` (émulateur).
 - Kotlin (Kotlin intégré à AGP 9), Jetpack Compose Material 3 (thème sombre), Camera2 réel
   (`camera/Camera2Source.kt`), cœur natif Rust `libvq_ffi.so` (crate `crates/ffi`) via JNI ;
@@ -60,7 +63,8 @@ permission hors liste blanche apparaît (INTERNET, ACCESS_NETWORK_STATE, Wi-Fi, 
 RECORD_AUDIO… : y compris si une dépendance l'ajoute par fusion), si `allowBackup` n'est pas
 `false`, si `libvq_ffi.so` ou `libvq_ffi_tx.so` manque ou est compressée, ou si l'APK n'est pas aligné 16 Kio.
 Rapport : `app/build/reports/vq/apk-policy-<variante>.txt`. Liste blanche : `CAMERA` et
-`com.vorqalux.receiver.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (niveau signature, ajoutée par
+`com.vorqalux.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (identifiant de l'application suivi du
+suffixe, niveau signature, ajoutée par
 androidx.core).
 
 ## Organisation du code
@@ -110,8 +114,9 @@ Luminosité de la fenêtre au maximum, écran allumé, mode d'affichage de même
 fréquence la plus haute demandé puis relu, cadence MESURÉE sur ~1 s de synchronisations
 verticales, durée d'état en TEMPS (50 ms par défaut), trame en pixels physiques exacts (refus si
 la surface n'a pas la taille du mode ou si la résolution d'écran est réduite, sauf option d'essai
-du mode avancé). Défauts : émission de référence pour une webcam (programme
-`c2:3x4,c2:2x3,c4:3x4,c8:0x5`, module 20 demandé, en boucle). Le bouton « Arrêter », tout appui,
+du mode avancé). Défauts : émission pour une webcam (programme `c2:3x4,c2:2x3,c4:3x4,c6:0x5`,
+celui de la référence `c2:3x4,c2:2x3,c4:3x4,c8:0x5` avec c6:0 à la place de c8:0 depuis la
+séance du 2026-12-13, module 20 demandé, en boucle). Le bouton « Arrêter », tout appui,
 la touche retour, la mise en arrière-plan, la perte du focus, l'extinction ou un changement de
 taille ou d'orientation de la fenêtre (écran partagé, pliage) arrêtent l'émission immédiatement
 (image fixe sombre). Journal `vorqalux-ff1-txlog-1` et bilan dans `files/tx/journaux/`,
@@ -151,8 +156,8 @@ trace.jsonl à 1 Hz, rapport.json) dans le stockage propre de l'application.
 
 ```bash
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk   # -g : CAMERA accordée (sinon refus immédiat)
-adb shell am start -S -W -n com.vorqalux.receiver/.multicam.MultiCamActivity --ez vq_decouverte true --es vq_id d1
-adb shell am start -S -W -n com.vorqalux.receiver/.multicam.MultiCamActivity \
+adb shell am start -S -W -n com.vorqalux.app/com.vorqalux.receiver.multicam.MultiCamActivity --ez vq_decouverte true --es vq_id d1
+adb shell am start -S -W -n com.vorqalux.app/com.vorqalux.receiver.multicam.MultiCamActivity \
     --es vq_capteurs 0,1,2 --es vq_tailles 960x720 --es vq_uc distincts --ei vq_secondes 60 --es vq_id trio-uc
 adb logcat -s VQ-MC          # une ligne par seconde : i/s, abandons, état, décalages entre capteurs
 ```
@@ -205,7 +210,7 @@ format `vqlab-capture-1` (`vq-multicam/<id>/brut/` : `luma.raw`, `frames.jsonl`,
 en dernier) ; file bornée, images abandonnées par l'enregistreur comptées, jamais d'attente sur le
 fil des images ; refusé avant la caméra si l'espace libre ne garde pas 2 Gio de réserve.
 `tools/mc_rx_phone.sh brut ID` rapatrie, vérifie la taille, puis efface du téléphone ; rejeu :
-`vorqalux fast-decode` sur le dossier.
+`vorqalux-lab fast-decode` sur le dossier.
 Campagne pilotée :
 `tools/mc_rx_phone.sh campagne [--secondes N] [--avec-pannes]` (numéro de série remplacé par
 S24PLUS-A ; essai du script contre un faux adb : `bash apps/android/tools/test_mc_rx_phone.sh`).

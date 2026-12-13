@@ -55,7 +55,15 @@ pub const TOO_BRIGHT_CLIPPED: f64 = 0.20;
 /// … ou une luminance moyenne d'au moins cette valeur.
 pub const TOO_BRIGHT_MEAN: f64 = 210.0;
 /// Trop sombre : luminance moyenne sous cette valeur…
-pub const TOO_DARK_MEAN: f64 = 30.0;
+///
+/// 15 (30 auparavant, seuil non réglé). Mesure de la séance du 2026-12-13
+/// (`docs/reports/SEANCE_webcam_2026-12-13.md`) : avec la pose courte des réglages recommandés
+/// (-7, soit 7,8 ms), la luminance moyenne de l'image entière était de 25 (gain par défaut,
+/// étape 4) à 53,5 (gain au maximum, étape 5), et le fichier a été reconstruit dans les deux
+/// cas. Le seuil reste nettement sous 25 pour que le parcours simple ne dise pas « image trop
+/// sombre » à tort dans ce cas, même quand l'écran émetteur, peu lumineux en pose courte, ne
+/// relève pas le centile 99 au-dessus de [`TOO_DARK_P99`].
+pub const TOO_DARK_MEAN: f64 = 15.0;
 /// … et rien de lumineux dans l'image (centile 99 sous cette valeur : l'écran émetteur, s'il est
 /// visible, est la partie la plus claire de l'image).
 pub const TOO_DARK_P99: u8 = 90;
@@ -258,9 +266,25 @@ mod tests {
         let c = |v: Vec<u8>| classify(&luma_stats(&v).unwrap());
         assert_eq!(c(img(40, 300, 255)), Exposure::TooBright);
         assert_eq!(c(img(220, 0, 0)), Exposure::TooBright);
-        assert_eq!(c(img(15, 5, 60)), Exposure::TooDark);
+        assert_eq!(c(img(8, 5, 60)), Exposure::TooDark);
         assert_eq!(c(img(10, 50, 180)), Exposure::Fine);
         assert_eq!(c(img(110, 100, 252)), Exposure::Fine);
+    }
+
+    /// Pose courte de la séance du 2026-12-13 : luminance moyenne de 25 à 54 et réception
+    /// réussie ; jamais « trop sombre », même sans partie claire au centile 99 (écran émetteur
+    /// peu lumineux en pose de 7,8 ms). Sous le seuil, une image presque noire l'est toujours.
+    #[test]
+    fn short_exposure_of_the_session_is_not_too_dark() {
+        let c = |v: Vec<u8>| classify(&luma_stats(&v).unwrap());
+        for mean in [25u8, 40, 54] {
+            assert_eq!(c(img(mean, 0, 0)), Exposure::Fine, "moyenne {mean}");
+        }
+        // Moyenne 23,2 et centile 99 à 80 : « trop sombre » avec l'ancien seuil (30).
+        let s = luma_stats(&img(22, 20, 80)).unwrap();
+        assert!(s.mean < 30.0 && s.p99 < TOO_DARK_P99, "{s:?}");
+        assert_eq!(classify(&s), Exposure::Fine);
+        assert_eq!(c(img(14, 0, 0)), Exposure::TooDark);
     }
 
     /// Le message ne change qu'après HOLD_FRAMES images d'aperçu concordantes, et se tait quand

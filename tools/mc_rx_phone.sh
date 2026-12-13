@@ -2,7 +2,7 @@
 # Essais d'ACQUISITION MULTICAPTEUR de l'application réceptrice sur le téléphone (directive du
 # 2026-12-09, étape MS2). RÉSERVÉ À L'ORCHESTRATEUR (téléphone branché par adb).
 #
-# L'APK de DÉBOGAGE de com.vorqalux.receiver contient l'activité .multicam.MultiCamActivity
+# L'APK de DÉBOGAGE de com.vorqalux.app contient l'activité .multicam.MultiCamActivity
 # (absente de l'APK de publication) : découverte des caméras, capture Camera2 multicapteur
 # supervisée (chien de garde, redémarrages, replis), puits de STATISTIQUES seules (aucun
 # décodage), une ligne de statistiques par seconde, puis rapport et fermeture. Aucune action sur
@@ -67,7 +67,7 @@
 #       du départ réel, en plus du décodage ; refusé si la place manque (réserve 2 Gio).
 #   tools/mc_rx_phone.sh brut ID : rapatrie <ID>/brut (luma.raw, frames.jsonl, meta.json), vérifie la
 #       taille de luma.raw, puis l'EFFACE du téléphone et vérifie l'effacement. Rejeu hors ligne :
-#       vorqalux fast-decode sur le dossier rapatrié.
+#       vorqalux-lab fast-decode sur le dossier rapatrié.
 #   --risque-redemarrage : seule façon de lancer --formats prive ou --uc imposés (le 2026-12-09,
 #       « mixte » a fait redémarrer le téléphone et « trio-uc » a rendu un capteur muet).
 #   `top` à mi-parcours : processus triés par CPU, liste entière (le HAL caméra y figure).
@@ -90,8 +90,11 @@ set -uo pipefail
 
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 depot="$(cd "$ici/.." && pwd)"
-PKG=com.vorqalux.receiver
-ACT="$PKG/.multicam.MultiCamActivity"
+# Identifiant de l'application Android (com.vorqalux.app depuis IND-I2-13 ; les classes gardent
+# le paquet Kotlin com.vorqalux.receiver) ; VORQALUX_ANDROID_PKG=com.vorqalux.receiver pour un APK
+# antérieur.
+PKG="${VORQALUX_ANDROID_PKG:-com.vorqalux.app}"
+ACT="$PKG/com.vorqalux.receiver.multicam.MultiCamActivity"
 EXT="/sdcard/Android/data/$PKG/files/vq-multicam"
 LABEL=S24PLUS-A
 apk="$depot/apps/android/app/build/outputs/apk/debug/app-debug.apk"
@@ -793,7 +796,7 @@ do_brut() {
     log "brut : vérification en échec (luma.raw $lsize octets rapatriés pour ${rsize:-?} sur le téléphone) : rien n'est effacé"; return 1
   fi
   if [ -n "$SERIAL" ] && grep -qF -- "$SERIAL" "$dir/meta.json"; then masque < "$dir/meta.json" > "$dir/meta.json.tmp" && mv "$dir/meta.json.tmp" "$dir/meta.json"; fi
-  log "brut : $id rapatrié dans $dir ($lsize octets de luma.raw, $(wc -l < "$dir/frames.jsonl") images) ; rejeu : vorqalux fast-decode"
+  log "brut : $id rapatrié dans $dir ($lsize octets de luma.raw, $(wc -l < "$dir/frames.jsonl") images) ; rejeu : vorqalux-lab fast-decode"
   A shell rm -rf "$rem" || true
   if [ "$(Q shell "test -e $rem && echo oui")" = oui ]; then log "ATTENTION : $rem subsiste sur le téléphone"; return 5; fi
   log "brut : effacé du téléphone"

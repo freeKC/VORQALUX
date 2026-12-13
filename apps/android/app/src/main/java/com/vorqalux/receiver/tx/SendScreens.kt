@@ -159,7 +159,7 @@ private fun Settings(ui: SendUi, actions: SendActions) {
     BrandCard("Réglages de l'émission") {
         Text(ui.settings.summary(), style = MaterialTheme.typography.bodySmall, fontFamily = VqBrand.Mono)
         Text(
-            "Profil rapide FF1 / FF1-H, EXPÉRIMENTAL. Défauts : émission de référence pour une webcam.",
+            "Profil rapide FF1 / FF1-H, EXPÉRIMENTAL. Défauts : émission pour une webcam, type robuste c6:0.",
             style = MaterialTheme.typography.bodySmall,
             color = VqBrand.MutedDark,
         )

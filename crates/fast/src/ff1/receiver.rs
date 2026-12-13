@@ -441,7 +441,7 @@ impl Ff1DecodeStage {
     /// ([`NeighborEqConfig::is_valid`] faux) COUPENT l'égaliseur sans toucher au décodeur (le
     /// décodage est alors celui de l'option coupée) ; ils déclenchent une assertion dans les
     /// compilations de mise au point. Les points d'entrée les refusent avant d'arriver ici
-    /// ([`Ff1ReceiverConfig::validate`], `RealtimeConfig`, `vorqalux fast-decode`) ; l'égaliseur
+    /// ([`Ff1ReceiverConfig::validate`], `RealtimeConfig`, `vorqalux-lab fast-decode`) ; l'égaliseur
     /// effectif se lit par [`Self::neighbor_eq`].
     pub fn with_neighbor_eq(mut self, neighbor_eq: Option<NeighborEqConfig>) -> Ff1DecodeStage {
         debug_assert!(

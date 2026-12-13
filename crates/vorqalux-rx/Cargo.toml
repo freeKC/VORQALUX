@@ -1,10 +1,10 @@
 [package]
 name = "vorqalux-rx"
 license = "Apache-2.0"
-# Version propre à la façade (SemVer 0.x jusqu'au jalon I8, PUBLIC_API_DESIGN.md § 16) : elle
-# ne suit pas la version du workspace. API instable : tout peut changer d'une version mineure à
-# l'autre.
-version = "0.1.0"
+# Version propre à la façade (SemVer 0.x jusqu'au jalon I8, PUBLIC_API_DESIGN.md § 16) : alignée
+# sur la version du dépôt (0.3.0) le 2026-12-13 (IND-I5-31), elle peut ensuite évoluer selon son
+# API. API instable : tout peut changer d'une version mineure à l'autre.
+version = "0.3.0"
 edition.workspace = true
 rust-version.workspace = true
 # Noms publics non décidés (SDK_ARCHITECTURE.md § 20, A1 ; DEC-26) et dépendances internes non
@@ -61,7 +61,7 @@ tempfile = "=3.27.0"
 # runtime) : ce cycle ne passe que par cette dépendance de développement, ce que cargo admet ; le
 # test se lie alors à une seconde copie de la bibliothèque, sans échanger avec la CLI aucun type
 # de vorqalux-rx (seulement des types de vq-fast).
-vorqalux = { path = "../../apps/cli" }
+vorqalux-lab = { path = "../../apps/cli" }
 
 [lints]
 workspace = true

@@ -1,4 +1,5 @@
-//! Binaire `vorqalux` : voir la bibliothèque `vorqalux_cli` pour la logique.
+//! Binaire `vorqalux-lab` (nommé `vorqalux` avant IND-I2-13) : voir la bibliothèque
+//! `vorqalux_cli` pour la logique.
 
 #![forbid(unsafe_code)]
 

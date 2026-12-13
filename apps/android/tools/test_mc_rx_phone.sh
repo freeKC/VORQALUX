@@ -13,6 +13,8 @@
 # enregistrement brut rapatrié puis effacé ; pull ; clean ; numéro de série absent de TOUTES les
 # sorties et remplacé par le libellé S24PLUS-A.
 set -uo pipefail
+# Identifiant d'application par défaut des scripts (com.vorqalux.app), quel que soit l'environnement.
+unset VORQALUX_ANDROID_PKG
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 depot="$(cd "$ici/../../.." && pwd)"
 root="${1:-$(cd "$depot/.." && pwd)/work/wf/test-mc}"
@@ -21,7 +23,7 @@ mkdir -p "$root"
 export FAKE_ROOT="$root/telephone"
 S="$depot/tools/mc_rx_phone.sh"
 FAKE="$ici/fake_adb_mc.sh"
-EXTF="$FAKE_ROOT/sdcard/Android/data/com.vorqalux.receiver/files/vq-multicam"
+EXTF="$FAKE_ROOT/sdcard/Android/data/com.vorqalux.app/files/vq-multicam"
 pass=0
 fail=0
 check() { # check NOM CODE_ATTENDU commande…
@@ -42,7 +44,7 @@ printf 'faux apk\n' > "$apk"
 O="$root/sorties"
 
 check "dry-run essai" 0 bash "$S" essai 0,1,2 --uc distincts --risque-redemarrage --secondes 30 --panne 'toutes@20;puits@25+5' --id d1 --dry-run --adb "$FAKE" --out "$O/dry"
-has "dry-run : intention imprimée" "am start -S -W -n com.vorqalux.receiver/.multicam.MultiCamActivity --es vq_capteurs 0,1,2 --ei vq_secondes 30 --es vq_uc distincts --es vq_panne 'toutes@20;puits@25\+5' --ez vq_risque_redemarrage true --es vq_id d1" "$O/dry-dry-run/journal.txt"
+has "dry-run : intention imprimée" "am start -S -W -n com.vorqalux.app/com.vorqalux.receiver.multicam.MultiCamActivity --es vq_capteurs 0,1,2 --ei vq_secondes 30 --es vq_uc distincts --es vq_panne 'toutes@20;puits@25\+5' --ez vq_risque_redemarrage true --es vq_id d1" "$O/dry-dry-run/journal.txt"
 has "dry-run : rien d'exécuté" "dry-run : rien n'a été exécuté" "$O/dry-dry-run/journal.txt"
 yes_ "dry-run : faux téléphone intact" "[ ! -d '$FAKE_ROOT/sdcard/Android' ]"
 
@@ -129,7 +131,7 @@ has "campagne de décodage : tableau comparatif" "kd-dec-s1s2 \\| 1920x1080 \\| 
 check "visée : options passées" 0 env FAKE_DELAI_RAPPORT=6 bash "$S" essai 1 --decodage --visee-s 3 --visee-max 5 --visee-source 1 --sans-bip --horodatage image --libelle s1-r1 --apercu-visee --secondes 2 --id v-1 --adb "$FAKE" --out "$O/v"
 has "visée : intention" "--es vq_apercu visee --es vq_libelle s1-r1 --ez vq_decodage true --ei vq_visee_s 3 --ei vq_visee_max_s 5 --ei vq_visee_source 1 --ez vq_bip false --es vq_horodatage image --es vq_id v-1" "$O/v/journal.txt"
 has "visée : bilan au temps visé, attente et pertes à part" "VISÉE : visee sur s1 \\(2.0 s de bandeau exigées, au plus 60 s\\) ; attente de visée 4.5 s ; temps visé 21.0 s ; pertes de visée 0.0 s" "$O/v/v-1/resume.txt"
-has "top : dernière itération retriée par CPU" "top \\(dernière itération, par %CPU\\) : 4321 302.0 com.vorqalux.receiver \\| 812 140.0 vendor" "$O/v/v-1/resume.txt"
+has "top : dernière itération retriée par CPU" "top \\(dernière itération, par %CPU\\) : 4321 302.0 com.vorqalux.app \\| 812 140.0 vendor" "$O/v/v-1/resume.txt"
 has "top : HAL caméra présent" "top \\(HAL caméra\\) : 812 140.0 vendor.hardware.camera.provider-service_64" "$O/v/v-1/resume.txt"
 yes_ "top : commande triée par CPU, liste entière" "grep -q 'PID' '$O/v/v-1/top_mi_parcours.txt' && grep -q -- '-s 2 -o PID' '$S' && ! grep -q -- '-m 20' '$S'"
 check "visée : jamais visé = échec motivé (code 4)" 4 env FAKE_VISEE=jamais bash "$S" essai 0,1,2 --decodage --secondes 5 --id v-jamais --adb "$FAKE" --out "$O/v"

@@ -1,6 +1,6 @@
 //! Épinglage et priorité des fils du pipeline temps réel FF1 (lot L8b), pour
 //! `fast-decode --realtime` : appels système DÉCLARÉS À LA MAIN (aucune dépendance), seul
-//! module de la bibliothèque `vorqalux` où `unsafe` est permis (comme `apps/desktop/src/win32.rs`
+//! module de la bibliothèque `vorqalux_cli` où `unsafe` est permis (comme `apps/desktop/src/win32.rs`
 //! pour l'émetteur).
 //!
 //! Chaque fonction exposée est **sûre** : elle encapsule un appel documenté, vérifie son résultat

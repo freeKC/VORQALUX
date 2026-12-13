@@ -1,4 +1,4 @@
-//! `vorqalux fast-decode --realtime` (lot L8a, ADR 0012 D6) : REJEU CADENCÉ d'un jeu
+//! `vorqalux-lab fast-decode --realtime` (lot L8a, ADR 0012 D6) : REJEU CADENCÉ d'un jeu
 //! `vqlab-capture-1` dans le pipeline temps réel de `vq-fast` ([`Ff1Realtime`]).
 //!
 //! Les images sont soumises au rythme de leurs horodatages capteur, accéléré d'un facteur X

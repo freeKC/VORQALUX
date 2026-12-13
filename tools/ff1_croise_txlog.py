@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Recoupe le journal de l'émetteur FF1 et la sortie du récepteur hors ligne (ADR 0012).
 
-Lit le journal `--txlog` de `vorqalux-tx send --profile fast` (format `vorqalux-ff1-txlog-1`)
-et le dossier de rapport de `vorqalux fast-decode` (`etats.csv`, `summary.json`), puis :
+Lit le journal `--txlog` de `vorqalux send --profile fast` (format `vorqalux-ff1-txlog-1`)
+et le dossier de rapport de `vorqalux-lab fast-decode` (`etats.csv`, `summary.json`), puis :
 
 * calcule la cadence d'états de l'émetteur à partir du journal (instants `t_first_ns` des états
   complets, horloge QueryPerformanceCounter, ou horloge simulée hors écran) et la compare à la

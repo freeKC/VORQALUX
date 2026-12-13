@@ -27,7 +27,7 @@ vq-lab-core = { path = "../../../lab/crates/vq-lab-core" }
 # vq-lab-core, aucune version nouvelle.
 vq-sim = { path = "../../sim" }
 # Diagnostic référencé `ff1-run` : régénération des états d'une émission du produit (session,
-# producteur d'états, comme `vorqalux-tx send --profile fast`) et SHA-256 des images ; crates
+# producteur d'états, comme `vorqalux send --profile fast`) et SHA-256 des images ; crates
 # internes du workspace, aucune dépendance externe nouvelle.
 vq-sched = { path = "../../sched" }
 vq-content = { path = "../../content" }

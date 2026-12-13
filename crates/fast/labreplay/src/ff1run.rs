@@ -8,7 +8,7 @@
 //! de chaque cellule de données. Avec ces bits connus, la rafale devient une mesure de labo :
 //!
 //! 1. front et récepteur du PRODUIT sur la capture (`vq_fast::ff1::Ff1Receiver`, réglages de
-//!    `vorqalux fast-decode` : front par défaut, assemblage par moyenne, a-hist64x2-w8, lots de
+//!    `vorqalux-lab fast-decode` : front par défaut, assemblage par moyenne, a-hist64x2-w8, lots de
 //!    16) ; chaque état décodé rend aussi le groupe d'observations remis à son décodeur
 //!    (`Ff1Receiver::keep_observations`) : l'association image → état est CELLE DU PRODUIT
 //!    (compteur lu dans le bandeau, ou identité prédite par le front quand le bandeau n'est pas
@@ -97,7 +97,7 @@
 //! dans les deux cas.
 //!
 //! Option `--neighbor-eq` (décision D1 du registre de la séance G, 2026-12-06 : la clause (a) de
-//! D-k2 se juge avec la GMI de la chaîne qui rend le verdict, `vorqalux fast-decode
+//! D-k2 se juge avec la GMI de la chaîne qui rend le verdict, `vorqalux-lab fast-decode
 //! --neighbor-eq`). SANS l'option, la GMI de l'outil est calculée EN AMONT de l'égaliseur : les
 //! observations gardées par le récepteur sont celles du front, l'état est leur moyenne, et les
 //! LLR viennent des étalonnages de l'outil ; changer seulement la configuration du récepteur ne
@@ -173,7 +173,7 @@
 //! ```text
 //! ff1-labreplay ff1-run --capture <jeu vqlab-capture-1> --file <fichier émis>
 //!     --txlog <journal de l'émetteur> --out <dossier>
-//!     [--tx-states <states.jsonl de vorqalux-tx --offscreen>] [--fast-decode <rapport/>]
+//!     [--tx-states <states.jsonl de vorqalux --offscreen>] [--fast-decode <rapport/>]
 //!     [--code N] [--hold 8|6] [--epsilon E] [--rho R] [--window W] [--module M] [--cell C]
 //!     [--screen LxH] [--hz F] [--initial-counter N] [--single-pass] [--experimental-codes]
 //!     [--frames a..b] [--codes tous|ff1|affiche|0,3,16128:2/3,…] [--calibs a-hist64x2-w8,…]
@@ -392,7 +392,7 @@ fn parse(a: &[String]) -> Res<Opts> {
                 step = 1;
             }
             "--neighbor-eq" => {
-                // Réglages de `vorqalux fast-decode --neighbor-eq` (`neighbor_eq_config`).
+                // Réglages de `vorqalux-lab fast-decode --neighbor-eq` (`neighbor_eq_config`).
                 o.neighbor_eq = Some(NeighborEqConfig::default());
                 step = 1;
             }
@@ -2143,7 +2143,7 @@ pub fn run(args: &[String]) -> Res<i32> {
         writeln!(
             summary,
             "égaliseur à voisinage : ACTIVÉ (--neighbor-eq ; récepteur du produit configuré comme \
-             par vorqalux fast-decode --neighbor-eq, zones {} × {}, fenêtre {} ; le même égaliseur, \
+             par vorqalux-lab fast-decode --neighbor-eq, zones {} × {}, fenêtre {} ; le même égaliseur, \
              un par cellule, précède tous les étalonnages du rejeu : GMI, rejeu en coset, chaîne \
              BlockCodec et mesures de l'état portent sur les valeurs égalisées, celles que voit le \
              décodeur LDPC ; observations et cohérence de la référence sur les valeurs brutes ; \
@@ -2806,7 +2806,7 @@ pub fn run(args: &[String]) -> Res<i32> {
     if let Some(n) = o.neighbor_eq {
         extra["egaliseur"] = serde_json::json!("oui");
         extra["neighbor_eq"] = serde_json::json!({
-            "config": "vorqalux fast-decode --neighbor-eq (NeighborEqConfig::default)",
+            "config": "vorqalux-lab fast-decode --neighbor-eq (NeighborEqConfig::default)",
             "zones": format!("{}x{}", n.rx, n.ry),
             "window": n.window,
             "learn_every": n.learn_every,

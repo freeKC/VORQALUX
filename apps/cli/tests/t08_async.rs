@@ -3,7 +3,7 @@
 //!
 //! La campagne complète (rapport `docs/reports/T08_logical.md`) est lourde ; elle est ignorée
 //! par défaut et se lance par :
-//! `cargo test -p vorqalux --release --test t08_async -- --ignored --nocapture`
+//! `cargo test -p vorqalux-lab --release --test t08_async -- --ignored --nocapture`
 //!
 //! Le test non ignoré est une version réduite (3 offsets, 10 %) qui vérifie la mécanique.
 //! Tous les nombres sont des résultats de simulation logique.
@@ -138,7 +138,7 @@ fn t08_reduced_three_offsets_10_percent() {
 }
 
 #[test]
-#[ignore = "campagne complète : cargo test -p vorqalux --release --test t08_async -- --ignored --nocapture"]
+#[ignore = "campagne complète : cargo test -p vorqalux-lab --release --test t08_async -- --ignored --nocapture"]
 fn t08_full_campaign_writes_report() {
     let t = Instant::now();
     let dir = temp_dir("t08-full");
@@ -154,14 +154,14 @@ fn t08_full_campaign_writes_report() {
     let _ = writeln!(md, "# T08 - réception asynchrone, transport logique\n");
     let _ = writeln!(
         md,
-        "**Résultats de SIMULATION LOGIQUE** (`vorqalux logical`) : paquets V1 du carrousel P0 → \
+        "**Résultats de SIMULATION LOGIQUE** (`vorqalux-lab logical`) : paquets V1 du carrousel P0 → \
          modèle de pertes de paquets → récepteur persistant `vq-rx` complet (assemblage, magasin \
          sur disque, RaptorQ, Merkle, SHA-256 final). Aucun canal optique, aucun matériel.\n"
     );
-    let _ = writeln!(md, "Commande exacte :\n\n```\ncargo test -p vorqalux --release --test t08_async -- --ignored --nocapture\n```\n");
+    let _ = writeln!(md, "Commande exacte :\n\n```\ncargo test -p vorqalux-lab --release --test t08_async -- --ignored --nocapture\n```\n");
     let _ = writeln!(
         md,
-        "Équivalent CLI d'un run : `vorqalux logical t08.bin --store DIR --loss 0.3 --lanes b \
+        "Équivalent CLI d'un run : `vorqalux-lab logical t08.bin --store DIR --loss 0.3 --lanes b \
          --start-offset N --seed S --max-slots {budget} --workers 0 --json` \
          (rafales : `--loss 0.2 --burst 160` ; B+H+V+D : `--lanes bhvd --p0-rates`).\n"
     );

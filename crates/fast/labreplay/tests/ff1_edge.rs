@@ -1,5 +1,5 @@
 //! Test de `ff1-labreplay ff1-edge` (analyse spatiale référencée), SIMULATION en petit format
-//! (écran 1280 × 800, M = 8) : rafale fabriquée par le VRAI émetteur hors écran (`vorqalux-tx send
+//! (écran 1280 × 800, M = 8) : rafale fabriquée par le VRAI émetteur hors écran (`vorqalux send
 //! --profile fast --offscreen … --store raw`, aucune fenêtre), filmée par une caméra IDENTITÉ
 //! dont le huitième gauche de la zone de données est dégradé de façon connue (niveau noir relevé
 //! à 40, gain 0,75, flou horizontal [1 2 1]/4 sur les pixels). L'outil doit reproduire exactement
@@ -7,7 +7,7 @@
 //! de zones de gauche (niveau noir, diaphonie horizontale), un décalage optimal nul au centre, et
 //! décoder tous les blocs du code affiché sous chaque étalonnage.
 //!
-//! Binaire du produit exigé : `vorqalux-tx` (dossier `VQ_MAIN_BIN`, sinon
+//! Binaire du produit exigé : `vorqalux` (dossier `VQ_MAIN_BIN`, sinon
 //! `<répertoire cible voisin>/main/release`) ; absent, le test ÉCHOUE avec un message.
 
 use std::collections::BTreeMap;
@@ -29,7 +29,7 @@ fn main_bin(name: &str) -> PathBuf {
     let p = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     assert!(
         p.exists(),
-        "binaire du produit absent : {} (construire vorqalux-tx en release, ou VQ_MAIN_BIN)",
+        "binaire du produit absent : {} (construire l'application vorqalux en release, ou VQ_MAIN_BIN)",
         p.display()
     );
     p
@@ -87,7 +87,7 @@ fn degraded_left_edge_is_found_where_it_was_put() {
         .collect();
     let file = dir.join("source.bin");
     std::fs::write(&file, data).unwrap();
-    let out = Command::new(main_bin("vorqalux-tx"))
+    let out = Command::new(main_bin("vorqalux"))
         .current_dir(dir)
         .args([
             "send",

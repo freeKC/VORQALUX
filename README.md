@@ -145,8 +145,10 @@ sheet and the immediate stops were observed by the owner. On 2026-12-13, a 1 MiB
 the phone screen was rebuilt in real time by the built-in webcam of a laptop (1920 × 1080,
 30 frames/s), SHA-256 identical, at 36.7 KiB/s useful, with an emission program suited to webcams
 (type `c6:0` only) and a short exposure. Informal measurement: one webcam, one phone, hand-held;
-these are expert settings, not yet the defaults of the applications (see [the 2026-12-13 webcam
-session](docs/reports/SEANCE_webcam_2026-12-13.md)). **Not yet run**: the
+see [the 2026-12-13 webcam session](docs/reports/SEANCE_webcam_2026-12-13.md). Since then,
+the capture settings of that session (1920 × 1080, short exposure, maximum gain) are the defaults
+of the simple Receive screen of the Windows application, and the default emission program of the
+phone gives a share to type `c6:0`; neither default has been tried on hardware yet. **Not yet run**: the
 progress display from collected symbols. A windowed emission was read by the phone in one informal trial that was
 stopped at 80 % of a 25.5 MB file. The emitted frame is fitted to the available surface by one shared rule, without any new
 optical format; no C ABI, no other
@@ -230,8 +232,9 @@ and [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
   real-time figures above are single takes).
 - A simultaneous transfer to several physical receivers.
 - An SDK or a stable library API.
-- Consumer applications, signed release builds, app store packages.
-- A Web receiver or sender, an iOS application, other desktop platforms for the sender.
+- A published release of the applications (version 0.3.0 is in preparation), signed binaries,
+  app store packages.
+- A Web receiver or sender, an iOS application, desktop applications for Linux or macOS.
 - Third-party notices for binary distribution.
 - An English translation of the detailed documentation.
 
@@ -244,15 +247,15 @@ and [QUALIFICATION_V3.md](QUALIFICATION_V3.md).
 </picture>
 
 *Milestones by maturity, not delivery dates; they overlap. Status reconciled with the reports on
-2026-12-10.*
+2026-12-13.*
 
 | Milestone | Status | Where it stands |
 |---|---|---|
-| 01 Optical proof of concept | Demonstrated, single runs | Physical transfers with identical SHA-256, persistent resume (P0); FF1 files of 24 to 30 MiB decoded offline |
-| 02 Adaptive optical receiver | In development | A 12 MiB file rebuilt on the phone during capture in 8 trials of 8 of a pre-registered session (states are still lost and made up for by the fountain code); no difference established between one camera and two; double distance still fails with the product decoder, two diagnostic variants rebuild it |
-| 03 Universal optical profile | Objective, not achieved | One phone in six modes in sequence, wide-range criterion not met; simultaneous heterogeneous receivers not tried; 1 MiB/s sustained in real time not reached; visual comfort not qualified |
-| 04 Cross-platform SDK | Migration started | First steps done: reference fingerprints, TX and RX facades, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, reception runtime moved from the JNI bridge into the reception facade, emission runtime moved from the Windows sender into the emission facade; the sending facade no longer links any reception code (checked by `tools/ci.sh`); first WebAssembly build of the sending-side format and rendering crates, checked under Node against frozen vectors; reception front and decoder buildable without clock, threads or thread pool, with a first FF1 state decoded under Node (one synthetic image, no camera); receiver storage behind a synchronous trait (file system by default with the same operations in the same order as before, or memory), with a first file rebuilt in memory under Node (synthetic images, no browser storage yet); experimental codes and the experimental P1 profile behind a Cargo feature enabled by default; emission source abstracted (a file or a memory buffer give the same packets and states), with a single-threaded preparation for hosts without threads; no stable API, no C ABI, no native bindings, no Web SDK |
-| 05 Consumer applications | Planned | Development builds of the Windows sender and Android receiver only; nothing published |
+| 01 Optical proof of concept | Demonstrated, single runs | Physical transfers with identical SHA-256, persistent resume (P0); FF1 files of 24 to 30 MiB decoded offline, 1,303.5 KiB/s useful at the chosen setting |
+| 02 Adaptive optical receiver | In development | Real time on the phone: a 12 MiB file rebuilt during capture in 8 trials of 8 of a pre-registered session, 534 to 797 KiB/s (states are still lost and made up for by the fountain code); no difference established between one camera and two. Ruler purity threshold 0.70, default of the receiver since 2026-12-12 (0.95 remains a setting): the three double-distance takes that 0.95 could not rebuild are rebuilt offline, and in real time at about 64 cm in 1280 × 720 (pre-registered session I, favourable verdict) the file came 4 times of 4 in 41.3 to 41.5 s, against a median of 65.8 s at 0.95. Webcam receiver under Windows: on 2026-12-13, a 1 MiB file emitted by the phone screen was rebuilt in real time by the built-in webcam of a laptop at 36.7 KiB/s useful (informal, one webcam, expert settings); the capture settings found then (1920 × 1080, short exposure, maximum gain) are now the defaults of the simple Receive screen, not yet tried on hardware as defaults |
+| 03 Universal optical profile | Objective, not achieved | One phone in six modes in sequence, wide-range criterion not met. First step: the default emission program of the phone now gives a share to type `c6:0`, which a laptop webcam read on 2026-12-13, alongside the fast types (decision of 2026-12-13, not yet measured on hardware). Simultaneous heterogeneous receivers not tried; 1 MiB/s sustained in real time not reached; visual comfort not qualified |
+| 04 Cross-platform SDK | Migration in progress | Migration steps MIG-0 to MIG-9 done (one code duplication remains): reference fingerprints; facades `vorqalux-tx` and `vorqalux-rx`, which hold the emission and reception runtimes; internal crates `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, `vq-replay`; no reception code in the emission graph and no emission code in the reception graph (blocking check in `tools/ci.sh`); emission source, receiver storage, clock and threads made optional, experimental codes behind a Cargo feature; WebAssembly builds checked under Node, up to a file rebuilt in memory from synthetic images. MIG-10 started (shared handle layer of the bindings); the C interface, a neutral JNI interface and a Web SDK are still to come. Public names fixed; one version, 0.3.0, for the crates and applications of the workspace. No stable API |
+| 05 Consumer applications | In development | Windows application (`vorqalux.exe`) and Android application (`com.vorqalux.app`), version 0.3.0: a simple Send / Receive path with automatic settings, Android share target, consent before each file, camera preview for aiming on Windows. Used on real hardware on 2026-12-13 as development builds: PC to phone in three sessions of three (up to 245 KiB/s useful), phone to laptop webcam (1 MiB at 36.7 KiB/s, expert settings). First release with binaries in preparation; nothing published yet. Targeted, not started: Windows installer and "Send to" entry of the right-click menu, Linux, macOS, iOS, a Web kit to share from a site, Meta Quest 3 |
 | 06 Wearables and advanced optics | Research | No wearable device tested |
 | 07 Open optical standard | Long-term vision | Profiles are experimental and not normative; no specification, no independent implementation |
 
@@ -273,6 +276,9 @@ negative result, which will be published as such.
   ([REC_H_01_reglage_purete.md](docs/reports/REC_H_01_reglage_purete.md)).
 - **Two different physical receivers on the same emission**: protocol written, never run
   ([DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md)).
+- **The new defaults on hardware**: webcam capture settings of the Windows Receive screen and the
+  `c6:0` share of the default emission program of the phone, with a non-regression check from the
+  PC to the phone.
 - **Sustained real-time throughput on the phone**, over repeated runs rather than single takes.
 
 ## Method
@@ -308,11 +314,11 @@ machine passed on the code of this snapshot (private revision `76618be`): 1,065 
   declares `rust-version = "1.85"`), JDK 17, Android SDK and NDK instead. Some scripts, tests and
   reports also contain absolute paths from that machine.
 - Rust workspace (repository root): `cargo test --locked --workspace --exclude vorqalux-desktop`.
-  The excluded package is the Windows sender (`apps/desktop`), which targets Windows;
+  The excluded package is the Windows application (`apps/desktop`);
   [docs/MATRIX.md](docs/MATRIX.md) records the same command with the former name of that package
-  (`vorqalux-tx`, now the name of the emission facade crate and of the sender binary).
+  (`vorqalux-tx`, now the name of the emission facade crate).
 - Optical Lab: a separate workspace, see [lab/README.md](lab/README.md).
-- Android receiver: see [apps/android/README.md](apps/android/README.md) (`./gradlew assembleDebug`,
+- Android application: see [apps/android/README.md](apps/android/README.md) (`./gradlew assembleDebug`,
   `./gradlew testDebugUnitTest`; native libraries built by `tools/build-android-libs.sh`).
 - Kit oracles (Python standard library): `python reference_vectors.py --check`,
   `python research_vectors.py --check`, `python v3_vectors.py --check`.
@@ -342,9 +348,9 @@ machine passed on the code of this snapshot (private revision `76618be`): 1,065 
 | `crates/ffi-tx` | experimental JNI bridge for emission on Android (separate native library), on top of the emission facade `crates/vorqalux-tx` only: a core without JNI, tested on a PC, and thin JNI bindings; used by the Send screen of the Android application, first run on a device on 2026-12-13 |
 | `crates/vq-replay` | tool crate: single reader of recorded capture sets, shared by the command-line tool and the research benches |
 | `crates/vorqalux-tx`, `crates/vorqalux-rx` | emission and reception facades: re-exports of the existing engine; `vorqalux-rx` also holds the reception runtime (sessions, threads, consent, JSON snapshots and traces, persistent store), moved unchanged out of `crates/ffi`; `vorqalux-tx` also holds the emission runtime (pacing, FF1 state producer, logs, off-screen paths), moved unchanged out of `apps/desktop`; experimental, unstable 0.x API, not published as packages |
-| `apps/cli` | command-line research tool `vorqalux` (inspection, simulation, offline decoding, benches); it uses internal crates directly and is not an SDK example |
-| `apps/desktop` | Windows application, package `vorqalux-desktop`, binary `vorqalux-tx` (wgpu, egui): full-screen sender and command line on top of the emission runtime of `crates/vorqalux-tx`; experimental home screen Send / Receive / Advanced mode, emission in a resizable window (the frame is refitted to the window, same file continued) and reception by webcam through the `apps/webcam-rx` library, with a mirrored camera preview kept in memory and a consent question for each announced file; both screens were used on real hardware on 2026-12-13 (see above) |
-| `apps/android` | Android application (Kotlin, Compose, Camera2): receiver, with an experimental multi-sensor debug mode, and a first experimental Send screen (home screen Send / Receive / Advanced mode; first emission on a device on 2026-12-13); consent asked for each announced file |
+| `apps/cli` | command-line research tool `vorqalux-lab` (`vorqalux-lab.exe`; inspection, simulation, offline decoding, benches); it uses internal crates directly and is not an SDK example |
+| `apps/desktop` | Windows application, package `vorqalux-desktop`, binary `vorqalux` (`vorqalux.exe`; wgpu, egui): full-screen sender and command line on top of the emission runtime of `crates/vorqalux-tx`; experimental home screen Send / Receive / Advanced mode, emission in a resizable window (the frame is refitted to the window, same file continued) and reception by webcam through the `apps/webcam-rx` library, with a mirrored camera preview kept in memory and a consent question for each announced file; both screens were used on real hardware on 2026-12-13 (see above) |
+| `apps/android` | Android application `com.vorqalux.app` (Kotlin packages `com.vorqalux.receiver`; Kotlin, Compose, Camera2): receiver, with an experimental multi-sensor debug mode, and a first experimental Send screen (home screen Send / Receive / Advanced mode; first emission on a device on 2026-12-13); consent asked for each announced file |
 | `apps/webcam-rx` | experimental webcam receiver for Windows, binary `vq-webcam-rx` (Media Foundation capture into the same native reception session as the phone, persistent resume); depends only on the reception facade; rebuilt the session G file by replaying a recorded capture; rebuilt a 1 MiB file from a real phone emission on 2026-12-13 (see [the report](docs/reports/SEANCE_webcam_2026-12-13.md)); also a library used by the Receive screen of the Windows application |
 | `lab/` | Optical Lab: separate workspace to characterise the screen-to-camera channel |
 | `tools/` | scripts and an independent Python oracle (`tools/sim`) |

@@ -1,6 +1,6 @@
 //! Test de `ff1-labreplay ff1-blocs` (blocs conditionnés sur le motif émis), SIMULATION en
 //! petit format (écran 1280 × 800, M = 8) : rafale fabriquée par le VRAI émetteur hors écran
-//! (`vorqalux-tx send --profile fast --offscreen … --store raw`, aucune fenêtre), filmée par une
+//! (`vorqalux send --profile fast --offscreen … --store raw`, aucune fenêtre), filmée par une
 //! caméra IDENTITÉ peu dégradée (niveau noir 40, gain 0,75, flou horizontal [1 2 1]/4 sur les
 //! pixels, bruit de 1 à 4 codes), deux images par état. Sur un canal presque parfait, l'outil
 //! doit retrouver les valeurs théoriques : 2 bits d'arrangement et 1 bit de classe par bloc
@@ -8,7 +8,7 @@
 //! super-bloc, et l'identité exacte « information du mot, alphabet libre = somme des GMI par
 //! cellule » (contrôle du polynôme des poids).
 //!
-//! Binaire du produit exigé : `vorqalux-tx` (dossier `VQ_MAIN_BIN`, sinon
+//! Binaire du produit exigé : `vorqalux` (dossier `VQ_MAIN_BIN`, sinon
 //! `<répertoire cible voisin>/main/release`) ; absent, le test ÉCHOUE avec un message.
 
 use std::collections::BTreeMap;
@@ -30,7 +30,7 @@ fn main_bin(name: &str) -> PathBuf {
     let p = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     assert!(
         p.exists(),
-        "binaire du produit absent : {} (construire vorqalux-tx en release, ou VQ_MAIN_BIN)",
+        "binaire du produit absent : {} (construire l'application vorqalux en release, ou VQ_MAIN_BIN)",
         p.display()
     );
     p
@@ -102,7 +102,7 @@ fn clean_channel_gives_theoretical_block_information() {
         .collect();
     let file = dir.join("source.bin");
     std::fs::write(&file, data).unwrap();
-    let out = Command::new(main_bin("vorqalux-tx"))
+    let out = Command::new(main_bin("vorqalux"))
         .current_dir(dir)
         .args([
             "send",

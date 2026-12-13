@@ -26,7 +26,10 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+# Numérotation unique du dépôt (IND-I5-31) : crates et applications en 0.3.0 depuis le 2026-12-13
+# (0.1.0 et 0.2.1 coexistaient avant) ; les façades vorqalux-tx et vorqalux-rx gardent un champ
+# propre (SemVer de leur API), aligné sur cette valeur.
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.85"
 

@@ -862,7 +862,7 @@ fn finalize_segment(seg: &mut Segment, stats: &mut InputStats) {
     seg.dropped_non_monotonic = dropped;
     stats.releves_ignores_horodatage += dropped;
     // Fenêtres `packets` : bornes sur l'horloge du segment (`sim_time_ns` pour une trace de
-    // `vorqalux sim`, dont les lignes portent `sim_time_ns` ; `monotonic_ns` sinon), triées par
+    // `vorqalux-lab sim`, dont les lignes portent `sim_time_ns` ; `monotonic_ns` sinon), triées par
     // début ; une fenêtre d'une autre horloge, qui recule ou recouvre la précédente est écartée
     // (tri O(n log n), aucune comparaison deux à deux).
     let sim = clock == Clock::Sim;
@@ -1411,7 +1411,7 @@ pub struct TxLogStats {
     pub lignes_hors_bornes: u64,
     pub rafraichissements_manques: u64,
     pub presentations_avec_manque: u64,
-    /// Lignes `present` sans `interval_ns` (la première ligne d'un journal de vorqalux-tx).
+    /// Lignes `present` sans `interval_ns` (la première ligne d'un journal de vorqalux).
     pub presentations_sans_intervalle: u64,
     /// Présentations en pause (`paused = true`).
     pub presentations_en_pause: u64,
@@ -3007,7 +3007,7 @@ fn lane_losses(segments: &[Segment], threshold: f64, total_chunks: Option<u64>) 
         let mut par_segment = Vec::new();
         for (si, seg) in segments.iter().enumerate() {
             let pts = &seg.lanes[li];
-            // `vorqalux sim` : `packets_valid` par voie est un incrément depuis la ligne
+            // `vorqalux-lab sim` : `packets_valid` par voie est un incrément depuis la ligne
             // précédente (cumul dans la trace Android), `rs_failures` un cumul.
             let delta_valid = seg.mode.as_deref() == Some("optical-sim");
             let Some(&p0) = pts.first() else {

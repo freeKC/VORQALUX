@@ -345,7 +345,7 @@ private fun AdvancedScreen(onBack: () -> Unit) {
         BrandCard("Émission (profil rapide FF1 / FF1-H, EXPÉRIMENTAL)") {
             Text(
                 "Réglages de l'écran technique d'émission (Outils experts) ; « Envoyer » de l'accueil emploie " +
-                    "toujours les défauts. Défauts : émission de référence pour une webcam (programme ${TxSettings.REFERENCE_PROGRAM}, " +
+                    "toujours les défauts. Défauts : émission pour une webcam, type robuste c6:0 (programme ${TxSettings.DEFAULT_PROGRAM}, " +
                     "50 ms par état, module 20 demandé, en boucle, sous l'habillage, en paysage). Ce sont des " +
                     "valeurs de départ, non mesurées sur ce téléphone. Le module et au besoin le programme sont " +
                     "ajustés à la zone d'émission par la règle partagée ; l'écran Envoyer montre la trame prévue.",

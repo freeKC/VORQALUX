@@ -175,7 +175,7 @@ pub fn start_line(
     serde_json::json!({
         "type": "start",
         "format": FF1_TXLOG_FORMAT,
-        // Identité donnée par l'hôte (émetteur de bureau : nom du binaire `vorqalux-tx`, pas
+        // Identité donnée par l'hôte (émetteur de bureau : nom du binaire `vorqalux`, pas
         // celui du paquet `vorqalux-desktop` depuis MIG-1b).
         "software": {"name": platform.software.name, "version": platform.software.version},
         "nature": nature,

@@ -3,12 +3,12 @@
 //! un ou deux RÉGLAGES DU FRONT mesurés côte à côte, en alternance à chaque répétition :
 //!
 //! - `complet` : détection complète des marqueurs à chaque image, recalage à chaque image
-//!   (réglage par défaut du récepteur, celui de `vorqalux fast-decode` hors ligne) ;
+//!   (réglage par défaut du récepteur, celui de `vorqalux-lab fast-decode` hors ligne) ;
 //! - `suivi_nN` : suivi des marqueurs par région et recalage amorti une image démodulée sur N
 //!   (`FrontOptions { tracking: TrackingOptions::enabled(), register_every: N }`, lot L8a, réglage
 //!   du pipeline temps réel ; N = `DEFAULT_REGISTER_EVERY` = 2 par défaut, `--register-every`).
 //!
-//! La chaîne mesurée est celle de `vorqalux fast-decode` : `Ff1Receiver::push_frame` sur chaque
+//! La chaîne mesurée est celle de `vorqalux-lab fast-decode` : `Ff1Receiver::push_frame` sur chaque
 //! image (mêmes champs `index`, horodatage, images perdues), puis `flush` en fin de jeu. Tout le
 //! parallélisme interne de `vq-fast` (règles, recalage, lots LDPC par `rayon`) est confiné dans
 //! un pool `rayon` d'UN fil, lui-même épinglé : les temps sont ceux d'un cœur. Le chemin à

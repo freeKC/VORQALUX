@@ -306,7 +306,7 @@ fn rarest_type_receiver_meets_criterion_e() {
 /// le fichier mais dépasse 1,15 × sa durée idéale (le type porte 77 % des symboles : 0,85 de son
 /// besoin par visite d'une fenêtre, donc deux visites) ; le modèle de comptage le confirme, et la
 /// prédiction de l'émetteur (`FastCarousel::criterion_e_prediction`, pire de trois arrivées,
-/// avertissement de `vorqalux-tx send --program`) le couvre : elle ne descend sous aucun des
+/// avertissement de `vorqalux send --program`) le couvre : elle ne descend sous aucun des
 /// rapports de `fast-logical` (arrivée au premier état) et dépasse 1,15 pour c2:3. En une
 /// fenêtre (même fichier, W = 6), tous les récepteurs restent sous 1,15.
 #[test]
@@ -862,7 +862,14 @@ fn command_lines_of_the_typed_options() {
     let cap = cap.to_string_lossy();
     let out = dir.join("out");
     let out = out.to_string_lossy();
-    let base = ["vorqalux", "fast-decode", "--capture", &cap, "--out", &out];
+    let base = [
+        "vorqalux-lab",
+        "fast-decode",
+        "--capture",
+        &cap,
+        "--out",
+        &out,
+    ];
     for bad in [
         &["--types", "c5:3"][..],
         &["--types", "c2:3,c2:3"],
@@ -876,7 +883,7 @@ fn command_lines_of_the_typed_options() {
         assert_eq!(code, 64, "{bad:?} : {err}");
     }
     let (code, err) = run(&[
-        "vorqalux",
+        "vorqalux-lab",
         "fast-logical",
         "--size",
         "1Kio",
@@ -889,7 +896,7 @@ fn command_lines_of_the_typed_options() {
     ]);
     assert_eq!(code, 64, "{err}");
     let (code, err) = run(&[
-        "vorqalux",
+        "vorqalux-lab",
         "fast-logical",
         "--size",
         "1Kio",

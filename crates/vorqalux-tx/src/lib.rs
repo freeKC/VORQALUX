@@ -15,8 +15,8 @@
 //! GPU, cadence de l'écran) reste à l'application.
 //!
 //! Le paquet de l'application de bureau, qui portait ce nom jusqu'à MIG-1b, s'appelle désormais
-//! `vorqalux-desktop` ; son binaire garde le nom `vorqalux-tx` (renommage prévu au jalon I2,
-//! `SDK_ARCHITECTURE.md` § 15).
+//! `vorqalux-desktop` ; son binaire, qui gardait le nom `vorqalux-tx`, s'appelle `vorqalux`
+//! depuis le renommage IND-I2-13 (`SDK_ARCHITECTURE.md` § 15).
 //!
 //! ## Profils expérimentaux
 //!

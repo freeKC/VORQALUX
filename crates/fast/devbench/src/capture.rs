@@ -2,7 +2,7 @@
 //! des images d'une plage et écriture d'un EXTRAIT valide (commande `excerpt`).
 //!
 //! Lecture par les briques de la crate d'outil `vq-replay` (MIG-9f), les mêmes que celles de
-//! `vorqalux fast-decode`, pour que l'ENTRÉE du récepteur soit la même : rang = numéro de ligne
+//! `vorqalux-lab fast-decode`, pour que l'ENTRÉE du récepteur soit la même : rang = numéro de ligne
 //! non vide de `frames.jsonl` ; `index`, `sensor_timestamp_ns` et `dropped_before` passés tels
 //! quels à `FrameInput` ; plan Y lu à `luma_offset`, ou à `index × plan` si absent. Politique
 //! STRICTE du banc, gardée ici avec ses messages : `meta.json` lu en entier, lignes lues comme

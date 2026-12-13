@@ -1,6 +1,6 @@
 //! Perte par paquet émis (`analyze-trace`, sortie `perte_par_paquet_emis`) sur une chaîne
 //! ENTIÈREMENT SIMULÉE dont la vérité est connue : journal de l'émetteur (lignes `present` de la
-//! forme de `vorqalux-tx`) et trace du récepteur (lignes `progress` à entonnoir PHY, `packets`,
+//! forme de `vorqalux`) et trace du récepteur (lignes `progress` à entonnoir PHY, `packets`,
 //! `pause`, `resume`) écrits par ce test, avec une perte injectée par paquet émis.
 //!
 //! Modèle : écran à 120 Hz, voie B tenue 12 présentations (100 ms), H, V, D tenues 6 (50 ms),

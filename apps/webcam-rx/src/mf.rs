@@ -22,7 +22,9 @@
 //!   l'échantillon, comptés séparément.
 //! * Commandes : `IAMCameraControl` (pose en log2 secondes, mise au point) et `IAMVideoProcAmp`
 //!   (gain) obtenues de la source ; chaque commande est demandée puis relue ; la valeur relue est
-//!   publiée, jamais la valeur demandée à sa place.
+//!   publiée, jamais la valeur demandée à sa place. Chaque commande modifiée est remise dans son
+//!   état d'avant (mode et valeur) à la fin de la réception, ou à la destruction de la source
+//!   (module `controls`).
 //! * Confidentialité : seul le nom convivial est publié, jamais le lien symbolique de l'appareil.
 
 #![allow(unsafe_code)]
@@ -54,9 +56,10 @@ use windows::Win32::System::Com::{
 use windows::Win32::System::Console::SetConsoleCtrlHandler;
 use windows::Win32::System::Performance::{QueryPerformanceCounter, QueryPerformanceFrequency};
 
-use crate::args::{CameraSel, CaptureRequest, Ctl, TsChoice};
+use crate::args::{CameraSel, CaptureRequest, TsChoice};
+use crate::controls::{read_all, CameraControls, ControlGuard, CtlRange, CtlState, CtlValue, Prop};
 use crate::luma::{extract_plane, extract_rows, PixelFormat};
-use crate::mode::{choose_with_fallback, NativeMode};
+use crate::mode::{choose_with_fallbacks, NativeMode};
 use crate::source::{FrameMeta, FrameSource, SourceDesc};
 
 const VIDEO: u32 = MF_SOURCE_READER_FIRST_VIDEO_STREAM.0 as u32;
@@ -275,73 +278,8 @@ fn current_native(src: &IMFMediaSource) -> Option<NativeMode> {
     }
 }
 
-/// Plage et valeur d'une propriété (`None` : non exposée par le pilote).
-#[derive(Debug, Clone, Copy)]
-struct CtlState {
-    min: i32,
-    max: i32,
-    step: i32,
-    default: i32,
-    caps: i32,
-    value: Option<i32>,
-    flags: Option<i32>,
-}
-
-impl CtlState {
-    fn json(s: Option<CtlState>, auto_flag: i32) -> serde_json::Value {
-        match s {
-            None => serde_json::json!("non exposée par le pilote"),
-            Some(s) => serde_json::json!({
-                "min": s.min, "max": s.max, "pas": s.step, "defaut": s.default,
-                "auto_possible": s.caps & auto_flag != 0,
-                "valeur": s.value,
-                "mode": s.flags.map(|f| if f & auto_flag != 0 { "auto" } else { "manuel" }),
-            }),
-        }
-    }
-}
-
-fn cam_state(cc: &IAMCameraControl, prop: i32) -> Option<CtlState> {
-    let (mut min, mut max, mut step, mut def, mut caps) = (0, 0, 0, 0, 0);
-    // SÛRETÉ : méthodes COM qui écrivent des entiers dans des variables locales.
-    unsafe {
-        cc.GetRange(prop, &mut min, &mut max, &mut step, &mut def, &mut caps)
-            .ok()?;
-        let (mut v, mut f) = (0, 0);
-        let ok = cc.Get(prop, &mut v, &mut f).is_ok();
-        Some(CtlState {
-            min,
-            max,
-            step,
-            default: def,
-            caps,
-            value: ok.then_some(v),
-            flags: ok.then_some(f),
-        })
-    }
-}
-
-fn amp_state(a: &IAMVideoProcAmp, prop: i32) -> Option<CtlState> {
-    let (mut min, mut max, mut step, mut def, mut caps) = (0, 0, 0, 0, 0);
-    // SÛRETÉ : comme `cam_state`.
-    unsafe {
-        a.GetRange(prop, &mut min, &mut max, &mut step, &mut def, &mut caps)
-            .ok()?;
-        let (mut v, mut f) = (0, 0);
-        let ok = a.Get(prop, &mut v, &mut f).is_ok();
-        Some(CtlState {
-            min,
-            max,
-            step,
-            default: def,
-            caps,
-            value: ok.then_some(v),
-            flags: ok.then_some(f),
-        })
-    }
-}
-
-/// Commandes de la caméra (interfaces exposées par la source, si elle les expose).
+/// Commandes de la caméra (interfaces exposées par la source, si elle les expose) ; résolution,
+/// réglage et remise en état dans le module portable `controls`.
 struct Controls {
     cam: Option<IAMCameraControl>,
     amp: Option<IAMVideoProcAmp>,
@@ -354,74 +292,111 @@ impl Controls {
             amp: src.cast::<IAMVideoProcAmp>().ok(),
         }
     }
+}
 
-    fn read(&self) -> serde_json::Value {
-        let ca = CameraControl_Flags_Auto.0;
-        serde_json::json!({
-            "pose_log2_s": CtlState::json(
-                self.cam.as_ref().and_then(|c| cam_state(c, CameraControl_Exposure.0)), ca),
-            "mise_au_point": CtlState::json(
-                self.cam.as_ref().and_then(|c| cam_state(c, CameraControl_Focus.0)), ca),
-            "gain": CtlState::json(
-                self.amp.as_ref().and_then(|a| amp_state(a, VideoProcAmp_Gain.0)),
-                VideoProcAmp_Flags_Auto.0),
+// Les drapeaux « auto » et « manuel » ont les mêmes valeurs dans les deux interfaces (1 et 2) ;
+// chacune garde néanmoins les siens ci-dessous.
+impl CameraControls for Controls {
+    fn state(&self, p: Prop) -> Result<CtlState, String> {
+        let (mut min, mut max, mut step, mut def, mut caps) = (0, 0, 0, 0, 0);
+        let (mut v, mut f) = (0, 0);
+        let (read, auto, manual) = match p {
+            Prop::Exposure | Prop::Focus => {
+                let c = self
+                    .cam
+                    .as_ref()
+                    .ok_or("interface IAMCameraControl absente")?;
+                let id = if p == Prop::Exposure {
+                    CameraControl_Exposure.0
+                } else {
+                    CameraControl_Focus.0
+                };
+                // SÛRETÉ : méthodes COM qui écrivent des entiers dans des variables locales.
+                unsafe {
+                    c.GetRange(id, &mut min, &mut max, &mut step, &mut def, &mut caps)
+                        .map_err(|e| err("propriété non exposée par le pilote", e))?;
+                    (
+                        c.Get(id, &mut v, &mut f).is_ok(),
+                        CameraControl_Flags_Auto.0,
+                        CameraControl_Flags_Manual.0,
+                    )
+                }
+            }
+            Prop::Gain => {
+                let a = self
+                    .amp
+                    .as_ref()
+                    .ok_or("interface IAMVideoProcAmp absente")?;
+                // SÛRETÉ : comme ci-dessus.
+                unsafe {
+                    a.GetRange(
+                        VideoProcAmp_Gain.0,
+                        &mut min,
+                        &mut max,
+                        &mut step,
+                        &mut def,
+                        &mut caps,
+                    )
+                    .map_err(|e| err("propriété non exposée par le pilote", e))?;
+                    (
+                        a.Get(VideoProcAmp_Gain.0, &mut v, &mut f).is_ok(),
+                        VideoProcAmp_Flags_Auto.0,
+                        VideoProcAmp_Flags_Manual.0,
+                    )
+                }
+            }
+        };
+        Ok(CtlState {
+            range: CtlRange {
+                min,
+                max,
+                step,
+                default: def,
+                auto_possible: caps & auto != 0,
+                manual_possible: caps & manual != 0,
+            },
+            current: read.then_some(CtlValue {
+                value: v,
+                auto: f & auto != 0,
+            }),
         })
     }
 
-    /// Applique les demandes ; rend le compte rendu (demandé, résultat de l'appel).
-    fn apply(&self, req: &CaptureRequest) -> serde_json::Value {
-        let mut out = serde_json::Map::new();
-        let cam = |prop: i32, ctl: Ctl| -> String {
-            let Some(c) = &self.cam else {
-                return "interface IAMCameraControl absente".into();
-            };
-            let Some(s) = cam_state(c, prop) else {
-                return "propriété non exposée".into();
-            };
-            let (v, f) = match ctl {
-                Ctl::Unchanged => return "non demandée".into(),
-                Ctl::Auto => (s.value.unwrap_or(s.default), CameraControl_Flags_Auto.0),
-                Ctl::Manual(v) => (v, CameraControl_Flags_Manual.0),
-            };
-            // SÛRETÉ : méthode COM à arguments entiers.
-            match unsafe { c.Set(prop, v, f) } {
-                Ok(()) => "acceptée".into(),
-                Err(e) => err("refusée", e),
+    fn set(&self, p: Prop, v: CtlValue) -> Result<(), String> {
+        match p {
+            Prop::Exposure | Prop::Focus => {
+                let c = self
+                    .cam
+                    .as_ref()
+                    .ok_or("interface IAMCameraControl absente")?;
+                let id = if p == Prop::Exposure {
+                    CameraControl_Exposure.0
+                } else {
+                    CameraControl_Focus.0
+                };
+                let flags = if v.auto {
+                    CameraControl_Flags_Auto.0
+                } else {
+                    CameraControl_Flags_Manual.0
+                };
+                // SÛRETÉ : méthode COM à arguments entiers.
+                unsafe { c.Set(id, v.value, flags) }.map_err(|e| err("IAMCameraControl::Set", e))
             }
-        };
-        out.insert(
-            "pose_log2_s".into(),
-            serde_json::json!({"demandee": req.exposure.label(),
-                               "appel": cam(CameraControl_Exposure.0, req.exposure)}),
-        );
-        out.insert(
-            "mise_au_point".into(),
-            serde_json::json!({"demandee": req.focus.label(),
-                               "appel": cam(CameraControl_Focus.0, req.focus)}),
-        );
-        let gain = match (&self.amp, req.gain) {
-            (_, Ctl::Unchanged) => "non demandée".to_string(),
-            (None, _) => "interface IAMVideoProcAmp absente".into(),
-            (Some(a), ctl) => match amp_state(a, VideoProcAmp_Gain.0) {
-                None => "propriété non exposée".into(),
-                Some(s) => {
-                    let (v, f) = match ctl {
-                        Ctl::Manual(v) => (v, VideoProcAmp_Flags_Manual.0),
-                        _ => (s.value.unwrap_or(s.default), VideoProcAmp_Flags_Auto.0),
-                    };
-                    // SÛRETÉ : méthode COM à arguments entiers.
-                    match unsafe { a.Set(VideoProcAmp_Gain.0, v, f) } {
-                        Ok(()) => "acceptée".into(),
-                        Err(e) => err("refusée", e),
-                    }
-                }
-            },
-        };
-        out.insert(
-            "gain".into(),
-            serde_json::json!({"demandee": req.gain.label(), "appel": gain}),
-        );
-        serde_json::Value::Object(out)
+            Prop::Gain => {
+                let a = self
+                    .amp
+                    .as_ref()
+                    .ok_or("interface IAMVideoProcAmp absente")?;
+                let flags = if v.auto {
+                    VideoProcAmp_Flags_Auto.0
+                } else {
+                    VideoProcAmp_Flags_Manual.0
+                };
+                // SÛRETÉ : méthode COM à arguments entiers.
+                unsafe { a.Set(VideoProcAmp_Gain.0, v.value, flags) }
+                    .map_err(|e| err("IAMVideoProcAmp::Set", e))
+            }
+        }
     }
 }
 
@@ -505,7 +480,7 @@ pub fn list(only: Option<&CameraSel>) -> Result<serde_json::Value, String> {
                             j["erreur"] = e.into();
                         }
                     }
-                    let c = Controls::of(&src).read();
+                    let c = read_all(&Controls::of(&src));
                     println!("    commandes : {c}");
                     j["commandes"] = c;
                     release(d, &src);
@@ -561,7 +536,9 @@ pub struct WebcamSource {
     reader: IMFSourceReader,
     source: IMFMediaSource,
     device: Device,
-    controls: Controls,
+    /// Commandes de la caméra, remises dans leur état d'avant à la fin de la réception
+    /// ([`FrameSource::finish`]), sinon à la destruction de la source (garde).
+    controls: ControlGuard<Controls>,
     fmt: PixelFormat,
     stride: i32,
     origin: Option<TsOrigin>,
@@ -600,8 +577,8 @@ impl WebcamSource {
         let source = activate(&device, req.max_buffers)?;
         let setup = (|| {
             let (modes, types) = source_types(&source)?;
-            let chosen =
-                choose_with_fallback(&modes, &req.mode, req.mode_fallback.as_ref())?.clone();
+            let (chosen, served) = choose_with_fallbacks(&modes, &req.mode, &req.mode_fallbacks)?;
+            let chosen = chosen.clone();
             let native = types
                 .get(modes.iter().position(|m| *m == chosen).unwrap_or(0))
                 .ok_or("type natif introuvable")?
@@ -724,18 +701,26 @@ impl WebcamSource {
                     out_mode.label()
                 ));
             }
-            Ok::<_, String>((modes, chosen, reader, fmt, conversion, out_mode, stride))
+            Ok::<_, String>((
+                modes, chosen, served, reader, fmt, conversion, out_mode, stride,
+            ))
         })();
-        let (modes, chosen, reader, fmt, conversion, out_mode, stride) = match setup {
+        let (modes, chosen, served, reader, fmt, conversion, out_mode, stride) = match setup {
             Ok(v) => v,
             Err(e) => {
                 release(&device, &source);
                 return Err(e);
             }
         };
-        let controls = Controls::of(&source);
+        // Commandes : relevé, réglage (jamais bloquant : un refus est publié), relevé. Le garde
+        // remet chaque commande modifiée dans son état d'avant à la fin.
+        let mut controls = ControlGuard::new(Controls::of(&source));
         let before = controls.read();
-        let applied = controls.apply(req);
+        let applied = controls.apply(&[
+            (Prop::Exposure, req.exposure),
+            (Prop::Focus, req.focus),
+            (Prop::Gain, req.gain),
+        ]);
         let after = controls.read();
         let native_now = current_native(&source);
         // Le Source Reader peut retenir un autre type natif que celui posé (par exemple le NV12
@@ -767,6 +752,11 @@ impl WebcamSource {
             extra: serde_json::json!({
                 "api": "Media Foundation, Source Reader synchrone (MFSTARTUP_NOSOCKET)",
                 "types_natifs": modes.iter().map(NativeMode::label).collect::<Vec<_>>(),
+                "demandes_de_type": std::iter::once(&req.mode)
+                    .chain(&req.mode_fallbacks)
+                    .map(|r| r.label())
+                    .collect::<Vec<_>>(),
+                "demande_servie": served,
                 "type_natif_choisi": chosen.label(),
                 "type_natif_relu_sur_la_source": native_now.as_ref().map(NativeMode::label),
                 "type_de_sortie": out_mode.label(),
@@ -1006,6 +996,10 @@ impl FrameSource for WebcamSource {
     }
 
     fn finish(&mut self) -> serde_json::Value {
+        // Commandes relues pendant la réception, puis remises dans leur état d'avant.
+        let at_end = self.controls.read();
+        let restored = self.controls.restore();
+        let after_restore = self.controls.read();
         let origin = match self.origin {
             Some(TsOrigin::Device) => "MFSampleExtension_DeviceTimestamp (pilote, QPC)",
             Some(TsOrigin::Sample) => "temps d'échantillon du Source Reader (repli)",
@@ -1022,13 +1016,18 @@ impl FrameSource for WebcamSource {
             "changements_de_type": self.type_changes,
             "images_illisibles": self.bad_frames,
             "derniere_erreur_image": self.last_error,
-            "commandes_relues_a_la_fin": self.controls.read(),
+            "commandes_relues_a_la_fin": at_end,
+            "commandes_retablies": restored,
+            "commandes_relues_apres_retablissement": after_restore,
         })
     }
 }
 
 impl Drop for WebcamSource {
     fn drop(&mut self) {
+        // Remise en état AVANT l'arrêt de la source (sans effet si `finish` l'a déjà faite) :
+        // erreur avant le bilan, panique, abandon de la source.
+        let _ = self.controls.restore();
         release(&self.device, &self.source);
     }
 }

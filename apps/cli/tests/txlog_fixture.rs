@@ -1,7 +1,7 @@
-//! Journal `--txlog` RÉELLEMENT écrit par `vorqalux-tx simulate` (fixture
+//! Journal `--txlog` RÉELLEMENT écrit par `vorqalux simulate` (fixture
 //! `tests/fixtures/txlog_simulate/`, commande exacte dans son README) : le schéma de lecture de
 //! la CLI l'accepte ligne à ligne et le restitue à l'identique, `analyze-trace` le lit sans ligne
-//! invalide, et le journal de l'émetteur simulé de `vorqalux sim` a la même forme.
+//! invalide, et le journal de l'émetteur simulé de `vorqalux-lab sim` a la même forme.
 
 mod common;
 
@@ -122,7 +122,7 @@ fn real_vorqalux_tx_journal_is_read_exactly() {
     // Trace logique sans ligne `packets` : perte par paquet émis absente (null).
     assert!(a["perte_par_paquet_emis"].is_null());
 
-    // Même forme pour l'émetteur simulé de `vorqalux sim` : mêmes clés par ligne `present` et
+    // Même forme pour l'émetteur simulé de `vorqalux-lab sim` : mêmes clés par ligne `present` et
     // par état, `interval_ns` absent de la première ligne.
     let small = dir.join("small.bin");
     random_file(&small, 20_000, 9);
@@ -156,7 +156,7 @@ fn real_vorqalux_tx_journal_is_read_exactly() {
         if i == 0 {
             k.insert("interval_ns".into());
         }
-        assert_eq!(k, tx_keys, "ligne present {i} de vorqalux sim");
+        assert_eq!(k, tx_keys, "ligne present {i} de vorqalux-lab sim");
         for st in p["states"].as_array().unwrap() {
             assert_eq!(keys(st), tx_state_keys);
         }

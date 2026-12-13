@@ -24,11 +24,14 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.vorqalux.receiver"
+        // Identifiant public de l'application (IND-I2-13, 2026-12-13 ; com.vorqalux.receiver avant).
+        // Le namespace et les paquets Kotlin restent com.vorqalux.receiver : les symboles JNI
+        // Java_com_vorqalux_receiver_* des bibliothèques natives en dépendent.
+        applicationId = "com.vorqalux.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 4
+        versionName = "0.3.0"
         ndk {
             abiFilters += vqAbis
         }

@@ -1,4 +1,4 @@
-//! Tests de commande du binaire `vorqalux-tx` (sous-système Windows : la sortie doit rester
+//! Tests de commande du binaire `vorqalux` (sous-système Windows : la sortie doit rester
 //! lisible par un processus parent via les tubes hérités).
 //!
 //! Les tests qui ouvrent une diffusion plein écran réelle sont marqués `#[ignore]` (ils
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_vorqalux-tx"))
+    Command::new(env!("CARGO_BIN_EXE_vorqalux"))
 }
 
 fn work_dir(name: &str) -> PathBuf {

@@ -2,7 +2,7 @@
 //! l'option T = 32 (un symbole par paquet V1, aucun fragment) face au profil actuel T = 256.
 //!
 //! Modes (premier argument) :
-//! - `cli` : reproduit exactement la mesure `raptorq_decode_10pct_repair` de `vorqalux bench`
+//! - `cli` : reproduit exactement la mesure `raptorq_decode_10pct_repair` de `vorqalux-lab bench`
 //!   (vq-fountain, F = 262144 + 32·12, K = 1026, une source sur dix remplacée par une
 //!   réparation, +2) pour étalonner le rapport PC / ARM de docs/reports/M3_ffi_arm.md ;
 //! - `decode` : temps de décodage d'un bloc (crate raptorq directe, SBN 0, Z = N = 1, Al = 4)
@@ -145,7 +145,7 @@ fn record_len(c: u64) -> u64 {
 fn mode_cli() {
     use vq_fountain::{BlockDecoder, BlockEncoder, EncodingPlan};
     println!(
-        "== cli : réplique de `vorqalux bench` raptorq_decode_10pct_repair (vq-fountain, T=256) =="
+        "== cli : réplique de `vorqalux-lab bench` raptorq_decode_10pct_repair (vq-fountain, T=256) =="
     );
     let record_len: usize = 262_144 + 32 * 12;
     let mut rng = Rng(0x5eed);

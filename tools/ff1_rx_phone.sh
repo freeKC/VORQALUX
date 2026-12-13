@@ -2,7 +2,7 @@
 # Banc de l'APPLICATION réceptrice FF1 sur le téléphone (lot L8, étape 2 : application Android).
 # RÉSERVÉ À L'ORCHESTRATEUR (téléphone branché par adb). Rapport : docs/reports/FF1_L8_android.md.
 #
-# L'APK de DÉBOGAGE de com.vorqalux.receiver contient un banc de rejeu (activité
+# L'APK de DÉBOGAGE de com.vorqalux.app contient un banc de rejeu (activité
 # .bench.BenchActivity, absente de l'APK de publication) : il rejoue un jeu `vqlab-capture-1`
 # (meta.json, frames.jsonl, luma.raw) à cadence fixée à travers la MÊME session native rapide que
 # l'application (nativeFastSubmitFrame), avec ou sans la caméra 4K en marche (images jetées), écrit
@@ -12,7 +12,7 @@
 #   tools/ff1_rx_phone.sh install [--apk APK]
 #       installe l'APK de débogage (adb install -r -g : accorde CAMERA, seule permission de
 #       l'application), puis lance l'activité du banc en mode préparation (création de ses dossiers
-#       dans son stockage externe propre, /sdcard/Android/data/com.vorqalux.receiver/files/vq-bench).
+#       dans son stockage externe propre, /sdcard/Android/data/com.vorqalux.app/files/vq-bench).
 #   tools/ff1_rx_phone.sh push [JEU_LOCAL] [--nom NOM]
 #       pousse le jeu (défaut : D:/dev/VORQALUX/work/ff1/L8b/banc/prep/extrait, nom « extrait »)
 #       dans vq-bench/jeux/NOM/ ; contrôle tailles et place ; repli automatique par run-as vers le
@@ -52,8 +52,11 @@ set -uo pipefail
 
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 depot="$(cd "$ici/.." && pwd)"
-PKG=com.vorqalux.receiver
-ACT="$PKG/.bench.BenchActivity"
+# Identifiant de l'application Android (com.vorqalux.app depuis IND-I2-13 ; les classes gardent
+# le paquet Kotlin com.vorqalux.receiver) ; VORQALUX_ANDROID_PKG=com.vorqalux.receiver pour un APK
+# antérieur.
+PKG="${VORQALUX_ANDROID_PKG:-com.vorqalux.app}"
+ACT="$PKG/com.vorqalux.receiver.bench.BenchActivity"
 EXT="/sdcard/Android/data/$PKG/files/vq-bench"
 TMP=/data/local/tmp/vqff1rx
 apk="$depot/apps/android/app/build/outputs/apk/debug/app-debug.apk"

@@ -13,7 +13,7 @@
 //! Taille bornée (`--txlog-max-mb`, défaut 1 024 Mo) : au-delà, les lignes `present` ne sont plus
 //! écrites mais comptées (`journal_truncated`) ; les lignes `start` et `end` sont toujours
 //! écrites. `interval_ns` est absent de la première ligne `present` (aucune présentation
-//! précédente) : ni `null`, que la lecture de `vorqalux analyze-trace` refuse, ni un 0 fabriqué.
+//! précédente) : ni `null`, que la lecture de `vorqalux-lab analyze-trace` refuse, ni un 0 fabriqué.
 //!
 //! Instrument local : aucun réseau, rapprochement avec la trace du récepteur après coup.
 

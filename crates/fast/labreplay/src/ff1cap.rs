@@ -2,7 +2,7 @@
 //! (REJEU hors ligne, pas un transfert) : budget de capacité (`docs/reports/CAPACITE_budget.md`).
 //!
 //! Même chaîne que `ff1-edge` ([`crate::ff1edge`]) : récepteur du PRODUIT (`Ff1Receiver`, réglages
-//! de `vorqalux fast-decode`, observations gardées), homographie recalculée comme le front du
+//! de `vorqalux-lab fast-decode`, observations gardées), homographie recalculée comme le front du
 //! produit (identité contrôlée), bits affichés régénérés par [`crate::ff1ref`]. Chaque observation
 //! est rééchantillonnée comme le produit (centre de cellule + champ de décalages de l'observation,
 //! homographie, interpolation bilinéaire), mais sur TOUTES les rangées de cellules (les rangées

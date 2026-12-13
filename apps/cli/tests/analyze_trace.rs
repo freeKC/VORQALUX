@@ -1,6 +1,6 @@
 //! `analyze-trace` : entonnoir de débits des traces du récepteur (docs/TRACE_FUNNEL.md §6.3).
 //!
-//! (a) `vorqalux sim` (SIMULATION optique vq-sim) avec `--trace`, `--tx-report`, `--tx-log`,
+//! (a) `vorqalux-lab sim` (SIMULATION optique vq-sim) avec `--trace`, `--tx-report`, `--tx-log`,
 //!     puis analyse : objet `funnel` aux bonnes lignes, invariants du contrat sur la trace,
 //!     bilan `emission` cohérent, `utile_final × durée = taille du fichier`, ordre des débits ;
 //! (b) traces matérielles réelles de l'essai 2 (format 0.1.0, sans `funnel`) : faits établis
@@ -1030,7 +1030,7 @@ fn stall_interpretation_depends_on_rs_failure_rate() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// Défaut 4 : lignes par voie de `vorqalux sim` (incréments, `mode = optical-sim`) : le premier
+/// Défaut 4 : lignes par voie de `vorqalux-lab sim` (incréments, `mode = optical-sim`) : le premier
 /// point porte les captures depuis l'origine du segment et doit être compté.
 #[test]
 fn optical_sim_first_lane_point_is_counted() {

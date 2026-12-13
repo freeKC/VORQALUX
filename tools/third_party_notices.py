@@ -72,20 +72,23 @@ GLOBAL = "THIRD_PARTY_NOTICES_global.txt"
 # `construction` : commande de construction supposée, le paquet construit SEUL (une construction
 # groupée de plusieurs paquets unifie les fonctionnalités et peut changer l'arbre).
 PRODUITS = (
-    {"id": "vorqalux", "paquet": "vorqalux", "dossier": "apps/cli",
+    # Outil de recherche : paquet et binaire nommés vorqalux jusqu'à IND-I2-13 (vorqalux-lab
+    # depuis) ; le produit garde son identifiant et ses fichiers de notices.
+    {"id": "vorqalux", "paquet": "vorqalux-lab", "dossier": "apps/cli",
      "cibles": ("x86_64-pc-windows-msvc",),
-     "construction": "cargo build --release --offline -p vorqalux (paquet seul, cible "
+     "construction": "cargo build --release --offline -p vorqalux-lab (paquet seul, cible "
                      "x86_64-pc-windows-msvc)",
      "fichier": "THIRD_PARTY_NOTICES_vorqalux.txt",
-     "titre": "outil en ligne de commande vorqalux (apps/cli), binaire vorqalux.exe"},
-    # Paquet renommé vorqalux-desktop à l'étape MIG-1b ; le produit (binaire vorqalux-tx.exe)
-    # garde son identifiant et ses fichiers de notices.
+     "titre": "outil de recherche en ligne de commande vorqalux-lab (apps/cli), binaire "
+              "vorqalux-lab.exe"},
+    # Paquet renommé vorqalux-desktop à l'étape MIG-1b, binaire vorqalux-tx.exe renommé
+    # vorqalux.exe à IND-I2-13 ; le produit garde son identifiant et ses fichiers de notices.
     {"id": "vorqalux-tx", "paquet": "vorqalux-desktop", "dossier": "apps/desktop",
      "cibles": ("x86_64-pc-windows-msvc",),
      "construction": "cargo build --release --offline -p vorqalux-desktop (paquet seul, cible "
                      "x86_64-pc-windows-msvc)",
      "fichier": "THIRD_PARTY_NOTICES_vorqalux-tx.txt",
-     "titre": "émetteur Windows vorqalux-tx (apps/desktop), binaire vorqalux-tx.exe"},
+     "titre": "application Windows vorqalux (apps/desktop), binaire vorqalux.exe"},
     {"id": "libvq_ffi-android", "paquet": "vq-ffi", "dossier": "crates/ffi",
      "cibles": ("aarch64-linux-android", "x86_64-linux-android"),
      "construction": "cargo ndk -t arm64-v8a -t x86_64 --platform <API> -o <sortie> build "

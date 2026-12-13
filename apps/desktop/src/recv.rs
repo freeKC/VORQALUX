@@ -31,6 +31,12 @@
 //!   par défaut, sans rien demander (une liste « Caméra » n'apparaît que s'il y en a plusieurs).
 //!   L'écran « Recevoir » des outils experts ([`RecvState::ui`]) garde le bouton « Démarrer la
 //!   réception » et tous les réglages.
+//! * Réglages de capture : le parcours simple applique toujours les réglages recommandés pour
+//!   webcam ([`vq_webcam_rx::recommended`], séance du 2026-12-13 : 1920 × 1080 à 30 i/s avec
+//!   replis, pose manuelle courte, gain au maximum) ; les outils experts gardent leurs défauts
+//!   (1280 × 720 à 30 i/s, commandes inchangées) et les appliquent d'un clic (« Réglages
+//!   recommandés pour webcam »). Dans tous les cas, chaque commande de la caméra changée par la
+//!   réception est remise dans son état d'avant à la fin (bibliothèque, module `controls`).
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -42,6 +48,7 @@ use egui::RichText;
 use vq_webcam_rx::args::{Args, CameraSel, Ctl};
 use vq_webcam_rx::mode::{ModeRequest, NativeMode};
 use vq_webcam_rx::preview::PreviewTap;
+use vq_webcam_rx::recommended;
 use vq_webcam_rx::rx::{self, PendingFile, ProgressSample, Report, RunOutcome};
 use vq_webcam_rx::source::SourceDesc;
 
@@ -68,8 +75,12 @@ const PREVIEW_MAX_W: f32 = 480.0;
 /// Format de capture demandé.
 #[derive(Debug, Clone, PartialEq)]
 pub enum FormatChoice {
-    /// 1280 × 720 à 30 i/s si la caméra l'annonce, sinon le choix automatique.
+    /// Défaut des outils experts : 1280 × 720 à 30 i/s si la caméra l'annonce, sinon le choix
+    /// automatique.
     Recommended,
+    /// Réglages recommandés pour webcam ([`recommended::mode_requests`]) : 1920 × 1080 à
+    /// 30 i/s, sinon 1280 × 720 à 30 i/s, sinon le choix automatique (parcours simple).
+    Webcam,
     /// Plus grand mode d'au moins 24,5 i/s (NV12, puis YUY2, puis MJPG à taille égale).
     Auto,
     /// Taille et cadence exigées (refus motivé si la caméra ne les annonce pas).
@@ -85,9 +96,15 @@ impl FormatChoice {
     /// Libellé.
     pub fn label(&self) -> String {
         match self {
-            FormatChoice::Recommended => {
-                "1280 × 720 à 30 i/s (recommandé ; sinon automatique)".into()
-            }
+            FormatChoice::Recommended => "1280 × 720 à 30 i/s (sinon automatique)".into(),
+            FormatChoice::Webcam => format!(
+                "{} × {} à {} i/s (recommandé pour webcam ; sinon {} × {}, sinon automatique)",
+                recommended::SIZE.0,
+                recommended::SIZE.1,
+                fr(recommended::FPS, 0),
+                recommended::FALLBACK_SIZE.0,
+                recommended::FALLBACK_SIZE.1
+            ),
             FormatChoice::Auto => "Automatique (plus grand mode d'au moins 24,5 i/s)".into(),
             FormatChoice::Size { width, height, fps } => {
                 format!("{width} × {height} à {} i/s exactement", fr(*fps, 0))
@@ -96,8 +113,8 @@ impl FormatChoice {
         }
     }
 
-    /// Demande faite à la capture et repli.
-    pub fn request(&self) -> (ModeRequest, Option<ModeRequest>) {
+    /// Demande faite à la capture et replis, dans l'ordre.
+    pub fn request(&self) -> (ModeRequest, Vec<ModeRequest>) {
         match self {
             FormatChoice::Recommended => (
                 ModeRequest {
@@ -105,16 +122,17 @@ impl FormatChoice {
                     fps: Some(30.0),
                     format: None,
                 },
-                Some(ModeRequest::default()),
+                vec![ModeRequest::default()],
             ),
-            FormatChoice::Auto => (ModeRequest::default(), None),
+            FormatChoice::Webcam => recommended::mode_requests(),
+            FormatChoice::Auto => (ModeRequest::default(), Vec::new()),
             FormatChoice::Size { width, height, fps } => (
                 ModeRequest {
                     size: Some((*width, *height)),
                     fps: Some(*fps),
                     format: None,
                 },
-                None,
+                Vec::new(),
             ),
             FormatChoice::Native(m) => (
                 ModeRequest {
@@ -122,7 +140,7 @@ impl FormatChoice {
                     fps: Some(m.fps()),
                     format: Some(m.subtype.to_ascii_lowercase()),
                 },
-                None,
+                Vec::new(),
             ),
         }
     }
@@ -241,16 +259,33 @@ impl RecvForm {
         self.data_dir.join("magasin")
     }
 
-    /// Arguments de la bibliothèque du récepteur. Hors mode avancé, seuls la caméra, le format
-    /// et le dossier de sortie comptent : les réglages avancés gardent leurs défauts, et la
+    /// Réglages recommandés pour webcam d'un coup (outils experts) : format, pose et gain de
+    /// [`recommended`].
+    pub fn apply_webcam_recommended(&mut self) {
+        self.format = FormatChoice::Webcam;
+        self.exposure = recommended::EXPOSURE;
+        self.gain = recommended::GAIN;
+    }
+
+    /// Les réglages recommandés pour webcam sont en place (outils experts).
+    pub fn webcam_recommended(&self) -> bool {
+        self.format == FormatChoice::Webcam
+            && self.exposure == recommended::EXPOSURE
+            && self.gain == recommended::GAIN
+    }
+
+    /// Arguments de la bibliothèque du récepteur. Hors mode avancé (parcours simple), seuls la
+    /// caméra et le dossier de sortie comptent : la capture prend les réglages recommandés pour
+    /// webcam ([`recommended::apply`] : format avec replis, pose, gain, quel que soit le format
+    /// choisi dans les outils experts), les autres réglages avancés gardent leurs défauts, et la
     /// session demande l'accord de l'utilisateur ([`ASK_CONFIG`]).
     pub fn args(&self, advanced: bool) -> Result<Args, String> {
         let mut a = Args::default();
         a.capture.camera = CameraSel::Index(self.camera);
         a.camera_given = true;
-        let (mode, fallback) = self.format.request();
+        let (mode, fallbacks) = self.format.request();
         a.capture.mode = mode;
-        a.capture.mode_fallback = fallback;
+        a.capture.mode_fallbacks = fallbacks;
         if self.out_dir.as_os_str().is_empty() {
             return Err("choisissez le dossier où écrire le fichier reçu".into());
         }
@@ -259,6 +294,7 @@ impl RecvForm {
         a.bilan = Some(self.data_dir.join(BILAN_NAME));
         a.quiet = true;
         if !advanced {
+            recommended::apply(&mut a.capture);
             a.config = Some(ASK_CONFIG.into());
             return Ok(a);
         }
@@ -481,7 +517,7 @@ impl RecvJob {
                             src.as_mut(),
                             &stop2,
                             &report,
-                            vec!["application vorqalux-tx : écran Recevoir".into()],
+                            vec!["application vorqalux : écran Recevoir".into()],
                         );
                         drop(src); // caméra fermée
                         r
@@ -1388,7 +1424,11 @@ impl RecvState {
         });
         ui.horizontal(|ui| {
             ui.label("Format :");
-            let mut choices = vec![FormatChoice::Recommended, FormatChoice::Auto];
+            let mut choices = vec![
+                FormatChoice::Recommended,
+                FormatChoice::Webcam,
+                FormatChoice::Auto,
+            ];
             choices.extend(PRESETS.iter().map(|&(width, height)| FormatChoice::Size {
                 width,
                 height,
@@ -1450,6 +1490,25 @@ impl RecvState {
     }
 
     fn zone_advanced(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            if ui
+                .button("Réglages recommandés pour webcam")
+                .on_hover_text(format!(
+                    "Format {} ; pose {} ; gain {}. Valeurs de la séance du 2026-12-13 (webcam \
+                     intégrée d'un portable). Les commandes changées sont remises dans leur état \
+                     d'avant à la fin de la réception.",
+                    FormatChoice::Webcam.label(),
+                    recommended::EXPOSURE.label(),
+                    recommended::GAIN.label()
+                ))
+                .clicked()
+            {
+                self.form.apply_webcam_recommended();
+            }
+            if self.form.webcam_recommended() {
+                ui.label("appliqués (format, pose, gain)");
+            }
+        });
         egui::Grid::new("recv_advanced")
             .num_columns(2)
             .striped(true)
@@ -1474,10 +1533,18 @@ impl RecvState {
                     &mut self.form.exposure,
                     -7,
                     "log2 s (-7 = 7,8 ms)",
+                    recommended::EXPOSURE,
                 );
                 ui.end_row();
                 ui.label("Gain");
-                ctl_ui(ui, "gain", &mut self.form.gain, 0, "unités du pilote");
+                ctl_ui(
+                    ui,
+                    "gain",
+                    &mut self.form.gain,
+                    0,
+                    "unités du pilote",
+                    recommended::GAIN,
+                );
                 ui.end_row();
                 ui.label("Source des images");
                 ui.horizontal(|ui| {
@@ -1685,13 +1752,16 @@ fn open_folder(dir: &Path) {
     let _ = dir;
 }
 
-fn ctl_ui(ui: &mut egui::Ui, id: &str, c: &mut Ctl, initial: i32, unit: &str) {
+/// Commande de la caméra : inchangée, automatique, manuelle (valeur), ou recommandée
+/// (`recommended`, résolue d'après la plage du pilote à l'ouverture de la caméra).
+fn ctl_ui(ui: &mut egui::Ui, id: &str, c: &mut Ctl, initial: i32, unit: &str, recommended: Ctl) {
     ui.horizontal(|ui| {
         egui::ComboBox::from_id_salt(("recv_ctl", id))
             .selected_text(match c {
                 Ctl::Unchanged => "inchangée",
                 Ctl::Auto => "automatique",
                 Ctl::Manual(_) => "manuelle",
+                Ctl::ManualNear { .. } | Ctl::ManualMax => "recommandée",
             })
             .show_ui(ui, |ui| {
                 ui.selectable_value(c, Ctl::Unchanged, "inchangée");
@@ -1703,10 +1773,17 @@ fn ctl_ui(ui: &mut egui::Ui, id: &str, c: &mut Ctl, initial: i32, unit: &str) {
                 {
                     *c = Ctl::Manual(initial);
                 }
+                ui.selectable_value(c, recommended, "recommandée");
             });
-        if let Ctl::Manual(v) = c {
-            ui.add(egui::DragValue::new(v));
-            ui.label(unit);
+        match c {
+            Ctl::Manual(v) => {
+                ui.add(egui::DragValue::new(v));
+                ui.label(unit);
+            }
+            Ctl::ManualNear { .. } | Ctl::ManualMax => {
+                ui.small(c.label());
+            }
+            Ctl::Unchanged | Ctl::Auto => {}
         }
     });
 }
@@ -1899,9 +1976,10 @@ mod tests {
         Arc::new(|| {})
     }
 
-    /// Parcours simple : caméra, format recommandé avec repli, dossier de sortie ; un seul
-    /// réglage de session, l'accord de l'utilisateur (`accept` `manual`) ; pour le reste les
-    /// défauts du produit (pureté 0,70), aucune image écrite, pas de rejeu.
+    /// Parcours simple : caméra, réglages recommandés pour webcam (1920 × 1080 à 30 i/s, puis
+    /// 1280 × 720 à 30 i/s, puis automatique ; pose courte ; gain au maximum), dossier de
+    /// sortie ; un seul réglage de session, l'accord de l'utilisateur (`accept` `manual`) ; pour
+    /// le reste les défauts du produit (pureté 0,70), aucune image écrite, pas de rejeu.
     #[test]
     fn simple_mode_keeps_the_product_defaults() {
         let mut f = RecvForm::new();
@@ -1909,11 +1987,21 @@ mod tests {
         f.purity = Purity::Strict;
         f.record = Some(PathBuf::from("jeu"));
         f.source = SourceChoice::Replay(PathBuf::from("x"));
+        f.exposure = Ctl::Manual(-3);
+        f.gain = Ctl::Auto;
         let a = f.args(false).unwrap();
         assert_eq!(a.capture.camera, CameraSel::Index(1));
-        assert_eq!(a.capture.mode.size, Some((1280, 720)));
+        assert_eq!(a.capture.mode.size, Some((1920, 1080)));
         assert_eq!(a.capture.mode.fps, Some(30.0));
-        assert!(a.capture.mode_fallback.is_some());
+        let fb: Vec<_> = a.capture.mode_fallbacks.iter().map(|m| m.label()).collect();
+        assert_eq!(fb, ["1280x720 à 30 i/s, format libre", "automatique"]);
+        // Le format choisi dans les outils experts n'y change rien.
+        for format in [FormatChoice::Auto, FormatChoice::Recommended] {
+            f.format = format;
+            let b = f.args(false).unwrap();
+            assert_eq!(b.capture.mode.size, Some((1920, 1080)));
+            assert_eq!(b.capture.mode_fallbacks.len(), 2);
+        }
         assert_eq!(a.config.as_deref(), Some(ASK_CONFIG));
         let c: serde_json::Value =
             serde_json::from_str(&rx::merged_config(a.config.as_deref()).unwrap()).unwrap();
@@ -1927,8 +2015,15 @@ mod tests {
         assert!(a.record.is_none() && a.sim.is_none());
         assert!(a.journal.is_none() && a.trace.is_none() && a.expect_sha256.is_none());
         assert_eq!(
-            (a.capture.exposure, a.capture.gain),
-            (Ctl::Unchanged, Ctl::Unchanged)
+            (a.capture.exposure, a.capture.gain, a.capture.focus),
+            (
+                Ctl::ManualNear {
+                    target: -7,
+                    at_most: -6
+                },
+                Ctl::ManualMax,
+                Ctl::Unchanged
+            )
         );
         assert!(a.quiet && !a.keep_running && a.seconds.is_none());
         assert_eq!(a.store, f.data_dir.join("magasin"));
@@ -1956,7 +2051,7 @@ mod tests {
         assert_eq!(a.sim, Some(PathBuf::from("prise")));
         assert_eq!(a.sim_speed, None);
         assert_eq!(a.capture.exposure, Ctl::Manual(-7));
-        assert!(a.capture.mode.size.is_none() && a.capture.mode_fallback.is_none());
+        assert!(a.capture.mode.size.is_none() && a.capture.mode_fallbacks.is_empty());
         f.extra_config = "[1]".into();
         assert!(f.args(true).is_err());
         f.extra_config.clear();
@@ -1991,9 +2086,14 @@ mod tests {
         }
         .request();
         assert_eq!(
-            (m.size, m.fps, fb.is_none()),
+            (m.size, m.fps, fb.is_empty()),
             (Some((1920, 1080)), Some(30.0), true)
         );
+        let (m, fb) = FormatChoice::Recommended.request();
+        assert_eq!((m.size, fb.len()), (Some((1280, 720)), 1));
+        let (m, fb) = FormatChoice::Webcam.request();
+        assert_eq!((m.size, fb.len()), (Some((1920, 1080)), 2));
+        assert_eq!(fb[0].size, Some((1280, 720)));
         let n = NativeMode {
             index: 3,
             subtype: "MJPG".into(),
@@ -2004,6 +2104,178 @@ mod tests {
         };
         let (m, _) = FormatChoice::Native(n).request();
         assert_eq!(m.format.as_deref(), Some("mjpg"));
+    }
+
+    /// Outils experts : rien ne change par défaut (1280 × 720 à 30 i/s avec repli automatique,
+    /// commandes inchangées) ; « Réglages recommandés pour webcam » applique d'un coup les
+    /// valeurs du parcours simple, que l'opérateur peut encore modifier une à une.
+    #[test]
+    fn expert_defaults_are_unchanged_and_the_webcam_choice_applies_the_simple_settings() {
+        let mut f = RecvForm::new();
+        let a = f.args(true).unwrap();
+        assert_eq!(a.capture.mode.size, Some((1280, 720)));
+        assert_eq!(a.capture.mode.fps, Some(30.0));
+        let fb: Vec<_> = a.capture.mode_fallbacks.iter().map(|m| m.label()).collect();
+        assert_eq!(fb, ["automatique"]);
+        assert_eq!(
+            (a.capture.exposure, a.capture.gain),
+            (Ctl::Unchanged, Ctl::Unchanged)
+        );
+        assert!(!f.webcam_recommended());
+        f.apply_webcam_recommended();
+        assert!(f.webcam_recommended());
+        let (e, s) = (f.args(true).unwrap(), f.args(false).unwrap());
+        assert_eq!(e.capture.mode.size, s.capture.mode.size);
+        assert_eq!(e.capture.mode.fps, s.capture.mode.fps);
+        let labels = |a: &Args| -> Vec<String> {
+            a.capture.mode_fallbacks.iter().map(|m| m.label()).collect()
+        };
+        assert_eq!(labels(&e), labels(&s));
+        assert_eq!(
+            (e.capture.exposure, e.capture.gain),
+            (s.capture.exposure, s.capture.gain)
+        );
+        f.gain = Ctl::Manual(90);
+        assert!(!f.webcam_recommended());
+        assert_eq!(f.args(true).unwrap().capture.gain, Ctl::Manual(90));
+        // Préréglage de séance (sous-commande `receive`) : inchangé.
+        let mut st = RecvState::new(wake());
+        st.apply_preset(&RecvPreset {
+            size: Some((1920, 1080)),
+            exposure: Some(-7),
+            gain: Some(128),
+            ask: true,
+        });
+        let a = st.form.args(true).unwrap();
+        assert_eq!(a.capture.mode.size, Some((1920, 1080)));
+        assert!(a.capture.mode_fallbacks.is_empty());
+        assert_eq!(
+            (a.capture.exposure, a.capture.gain),
+            (Ctl::Manual(-7), Ctl::Manual(128))
+        );
+        assert!(st.preset_start && st.form.ask_consent);
+    }
+
+    /// Parcours simple : aperçu à la luminance moyenne de la pose courte de la séance du
+    /// 2026-12-13 (25, sans partie claire) ; le message « image trop sombre » n'apparaît pas.
+    #[test]
+    fn simple_screen_does_not_call_the_short_exposure_too_dark() {
+        // Écran du parcours simple après assez d'images d'aperçu uniformes de niveau `level`
+        // pour que le message d'exposition puisse changer ; rend les textes de la dernière image.
+        let shown_with = |level: u8| -> (String, RecvState) {
+            let mut st = RecvState::new(wake());
+            st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+            let unseen = ProgressSample {
+                locked_last_s: 0,
+                banner_last_s: 0,
+                ..sample(false)
+            };
+            st.job = Some(fake_job(Phase::Receiving, vec![unseen]));
+            let ctx = egui::Context::default();
+            let frame = vec![level; 1280 * 720];
+            let mut texts = Vec::new();
+            for _ in 0..80 {
+                if st.preview_shown > u64::from(aim::HOLD_FRAMES) {
+                    break;
+                }
+                st.job.as_ref().unwrap().preview.offer(&frame, 1280, 720);
+                let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                    st.ui_simple(ui, false);
+                });
+                texts = plain::shapes_text(&out);
+                out.drop_without_applying_deltas();
+                std::thread::sleep(Duration::from_millis(85));
+            }
+            assert!(
+                st.preview_shown > u64::from(aim::HOLD_FRAMES),
+                "aperçu affiché"
+            );
+            (texts.join("\n"), st)
+        };
+        let (t, st) = shown_with(25);
+        assert!(!t.contains(plain::TOO_DARK), "{t}");
+        assert!(st
+            .exposure
+            .last
+            .is_some_and(|l| (l.mean - 25.0).abs() < 1.0));
+        // Témoin : une image presque noire donne bien le message.
+        let (t, _) = shown_with(8);
+        assert!(t.contains(plain::TOO_DARK), "{t}");
+    }
+
+    /// Centre de la forme de texte `label` dans une image dessinée hors écran.
+    fn text_center(out: &egui::FullOutput, label: &str) -> Option<egui::Pos2> {
+        out.shapes.iter().find_map(|c| match &c.shape {
+            egui::Shape::Text(t) if t.galley.text() == label => {
+                Some(c.shape.visual_bounding_rect().center())
+            }
+            _ => None,
+        })
+    }
+
+    /// Non-régression (défaut corrigé par le commit 6c6af60) : dans l'écran Recevoir des outils
+    /// experts, le clic sur « Arrêter la réception » reprenait le verrou de l'état de réception
+    /// déjà tenu par le dessin de l'écran, et l'application se figeait. L'écran est dessiné
+    /// (caméra de test, réception fictive en cours), puis le clic est simulé (pointeur sur le
+    /// bouton, appui, relâchement) dans un fil à part : un retour du défaut bloque ce fil, et le
+    /// test échoue au bout du délai au lieu de bloquer le banc.
+    #[test]
+    fn expert_stop_click_does_not_freeze_the_screen() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let handle = std::thread::Builder::new()
+            .name("vq-test-arret".into())
+            .spawn(move || {
+                let mut st = RecvState::new(wake());
+                st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+                st.job = Some(fake_job(Phase::Receiving, vec![sample(true)]));
+                let ctx = egui::Context::default();
+                let mut frame = |events: Vec<egui::Event>| {
+                    let input = egui::RawInput {
+                        events,
+                        ..Default::default()
+                    };
+                    let out = ctx.run_ui(input, |ui| st.ui(ui, true, false));
+                    let at = text_center(&out, "Arrêter la réception");
+                    out.drop_without_applying_deltas();
+                    at
+                };
+                let at = frame(Vec::new()).expect("bouton « Arrêter la réception » dessiné");
+                frame(vec![egui::Event::PointerMoved(at)]);
+                let press = |pressed| egui::Event::PointerButton {
+                    pos: at,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                };
+                frame(vec![press(true)]);
+                frame(vec![press(false)]);
+                // Image suivante : l'écran se redessine après l'arrêt demandé.
+                frame(Vec::new());
+                let job = st.job.as_ref().expect("réception toujours suivie");
+                let stop = job.stop.load(Ordering::Acquire);
+                let phase = lock(&job.live).phase;
+                let _ = tx.send((stop, phase));
+            })
+            .unwrap();
+        match rx.recv_timeout(Duration::from_secs(60)) {
+            Ok((stop, phase)) => {
+                assert!(stop, "le clic doit demander l'arrêt");
+                assert_eq!(phase, Phase::Stopping);
+                handle.join().unwrap();
+            }
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => panic!(
+                "l'écran Recevoir ne rend pas la main après le clic sur « Arrêter la réception » \
+                 (verrou de l'état de réception repris pendant le dessin : défaut du commit \
+                 6c6af60 revenu)"
+            ),
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
+                // Échec dans le fil (bouton introuvable…) : sa panique est relancée ici.
+                if let Err(p) = handle.join() {
+                    std::panic::resume_unwind(p);
+                }
+                panic!("le fil de test s'est terminé sans réponse");
+            }
+        }
     }
 
     /// L'écran Recevoir se dessine sans fenêtre ni GPU, dans les deux modes, et n'ouvre pas de

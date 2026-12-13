@@ -151,9 +151,11 @@ depuis le menu de partage d'Android et les arrêts immédiats ont été constat�
 Le 2026-12-13, un fichier de 1 Mio émis par l'écran du téléphone a été reconstruit en temps réel par
 la webcam intégrée d'un portable (1920 × 1080, 30 images/s), SHA-256 identique, à 36,7 Kio/s
 utiles, avec un programme d'émission adapté aux webcams (type `c6:0` seul) et une pose courte.
-Mesure informelle : une webcam, un téléphone, à main levée ; ce sont des réglages experts, pas
-encore les réglages par défaut des applications (voir [la séance webcam du
-2026-12-13](docs/reports/SEANCE_webcam_2026-12-13.md)).
+Mesure informelle : une webcam, un téléphone, à main levée ; voir [la séance webcam du
+2026-12-13](docs/reports/SEANCE_webcam_2026-12-13.md). Depuis, les réglages de capture de cette
+séance (1920 × 1080, pose courte, gain au maximum) sont les défauts de l'écran Recevoir simple de
+l'application Windows, et le programme émis par défaut par le téléphone donne une part au type
+`c6:0` ; aucun de ces deux défauts n'a encore été essayé sur du matériel.
 **Pas encore exécuté** : l'affichage de la progression d'après les symboles collectés. Une émission fenêtrée a été lue par le téléphone dans un essai informel arrêté à 80 %
 d'un fichier de 25,5 Mo. La trame émise est ajustée à la surface
 disponible par une règle unique, sans aucun format optique nouveau ; ni ABI C, ni autre liaison,
@@ -237,10 +239,10 @@ plan de qualification (résultats attendus, non acquis) est dans [BENCHMARK.md](
   (les chiffres de temps réel ci-dessus sont des prises uniques).
 - Un transfert simultané vers plusieurs récepteurs physiques.
 - Un SDK ou une API de bibliothèque stable.
-- Des applications grand public, des versions signées pour la diffusion, des paquets de magasin
-  d'applications.
-- Un récepteur ou un émetteur Web, une application iOS, d'autres plateformes de bureau pour
-  l'émetteur.
+- Une version publiée des applications (la version 0.3.0 est en préparation), des binaires signés,
+  des paquets de magasin d'applications.
+- Un récepteur ou un émetteur Web, une application iOS, des applications de bureau pour Linux ou
+  macOS.
 - Les notices tierces nécessaires à la diffusion de binaires.
 - Une traduction anglaise de la documentation détaillée.
 
@@ -253,15 +255,15 @@ plan de qualification (résultats attendus, non acquis) est dans [BENCHMARK.md](
 </picture>
 
 *Jalons par maturité, sans dates de livraison ; ils se chevauchent. État rapproché des rapports le
-2026-12-10.*
+2026-12-13.*
 
 | Jalon | État | Où en est-on |
 |---|---|---|
-| 01 Preuve optique | Démontrée, exécutions uniques | Transferts physiques au SHA-256 identique, reprise persistante (P0) ; fichiers FF1 de 24 à 30 Mio décodés hors ligne |
-| 02 Récepteur optique adaptatif | En développement | Fichier de 12 Mio reconstruit sur le téléphone pendant la capture dans 8 essais sur 8 d'une séance préenregistrée (des états sont encore perdus et compensés par le code fontaine) ; aucune différence établie entre une caméra et deux ; la double distance échoue encore avec le décodeur du produit, deux variantes de diagnostic la reconstruisent |
-| 03 Profil optique universel | Objectif, non atteint | Un téléphone dans six modes successifs, critère de plage large non atteint ; récepteurs hétérogènes simultanés jamais essayés ; 1 Mio/s soutenu en temps réel non atteint ; confort visuel non qualifié |
-| 04 SDK multiplateforme | Migration engagée | Premières étapes faites : empreintes de référence, façades d'émission et de réception, `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, runtime de réception descendu du pont JNI dans la façade de réception, runtime d'émission descendu de l'émetteur Windows dans la façade d'émission ; la façade d'émission ne lie plus aucun code de réception (contrôlé par `tools/ci.sh`) ; première compilation WebAssembly des crates de format et de rendu côté émission, contrôlée sous Node contre des vecteurs figés ; front et décodeur de réception compilables sans horloge, sans fils ni pool de fils, avec un premier état FF1 décodé sous Node (une image de synthèse, sans caméra) ; stockage du récepteur derrière un trait synchrone (système de fichiers par défaut avec les mêmes opérations dans le même ordre qu'avant, ou mémoire), avec un premier fichier reconstruit en mémoire sous Node (images de synthèse, pas encore de stockage du navigateur) ; codes expérimentaux et profil expérimental P1 derrière une feature Cargo active par défaut ; source d'émission abstraite (un fichier ou un tampon en mémoire donnent les mêmes paquets et les mêmes états), avec une préparation mono-fil pour les hôtes sans fils ; ni API stable, ni ABI C, ni liaisons natives, ni SDK Web |
-| 05 Applications grand public | Planifiées | Seulement des versions de développement de l'émetteur Windows et du récepteur Android ; rien de publié |
+| 01 Preuve optique | Démontrée, exécutions uniques | Transferts physiques au SHA-256 identique, reprise persistante (P0) ; fichiers FF1 de 24 à 30 Mio décodés hors ligne, 1 303,5 Kio/s utiles au réglage retenu |
+| 02 Récepteur optique adaptatif | En développement | Temps réel sur le téléphone : fichier de 12 Mio reconstruit pendant la capture dans 8 essais sur 8 d'une séance préenregistrée, 534 à 797 Kio/s (des états sont encore perdus et compensés par le code fontaine) ; aucune différence établie entre une caméra et deux. Seuil de pureté des règles 0,70, défaut du récepteur depuis le 2026-12-12 (0,95 reste un réglage) : les trois prises à double distance que 0,95 ne reconstruisait pas sont reconstruites hors ligne, et en temps réel à environ 64 cm en 1280 × 720 (séance I préenregistrée, verdict favorable) le fichier est arrivé 4 fois sur 4 en 41,3 à 41,5 s, contre une médiane de 65,8 s à 0,95. Récepteur par webcam sous Windows : le 2026-12-13, un fichier de 1 Mio émis par l'écran du téléphone a été reconstruit en temps réel par la webcam intégrée d'un portable à 36,7 Kio/s utiles (mesure informelle, une webcam, réglages experts) ; les réglages de capture trouvés alors (1920 × 1080, pose courte, gain au maximum) sont désormais les défauts de l'écran Recevoir simple, pas encore essayés sur du matériel en tant que défauts |
+| 03 Profil optique universel | Objectif, non atteint | Un téléphone dans six modes successifs, critère de plage large non atteint. Premier pas : le programme émis par défaut par le téléphone donne désormais une part au type `c6:0`, que la webcam d'un portable a lu le 2026-12-13, à côté des types rapides (décision du 2026-12-13, pas encore mesurée sur du matériel). Récepteurs hétérogènes simultanés jamais essayés ; 1 Mio/s soutenu en temps réel non atteint ; confort visuel non qualifié |
+| 04 SDK multiplateforme | Migration en cours | Étapes MIG-0 à MIG-9 de la migration faites (il reste une duplication de code) : empreintes de référence ; façades `vorqalux-tx` et `vorqalux-rx`, qui portent les runtimes d'émission et de réception ; crates internes `vq-frame`, `vq-ff1`, `vq-p0`, `vq-sys`, `vq-replay` ; aucun code de réception dans le graphe d'émission ni aucun code d'émission dans le graphe de réception (contrôle bloquant de `tools/ci.sh`) ; source d'émission, stockage du récepteur, horloge et fils rendus facultatifs, codes expérimentaux derrière une feature Cargo ; compilations WebAssembly contrôlées sous Node, jusqu'à un fichier reconstruit en mémoire à partir d'images de synthèse. MIG-10 commencée (couche commune des poignées des liaisons) ; l'interface C, une interface JNI neutre et un SDK Web restent à faire. Noms publics fixés ; une seule version, 0.3.0, pour les crates et les applications du workspace. Pas d'API stable |
+| 05 Applications grand public | En développement | Application Windows (`vorqalux.exe`) et application Android (`com.vorqalux.app`), version 0.3.0 : parcours simple Envoyer / Recevoir aux réglages automatiques, partage depuis Android, accord demandé pour chaque fichier, aperçu de la caméra pour viser sous Windows. Employées sur du matériel réel le 2026-12-13, en versions de développement : du PC vers le téléphone dans trois sessions sur trois (jusqu'à 245 Kio/s utiles), du téléphone vers la webcam d'un portable (1 Mio à 36,7 Kio/s, réglages experts). Première version avec binaires en préparation ; rien de publié pour l'instant. Visés, non commencés : installateur Windows et entrée « Envoyer vers » du clic droit, Linux, macOS, iOS, kit Web pour partager depuis un site, Meta Quest 3 |
 | 06 Lunettes et optique avancée | Recherche | Aucun appareil portable essayé |
 | 07 Standard optique ouvert | Vision long terme | Profils expérimentaux, non normatifs ; ni spécification, ni implémentation indépendante |
 
@@ -282,6 +284,9 @@ mesure. Chacune peut donner un résultat négatif, qui sera publié comme tel.
   non rejouées ([REC_H_01_reglage_purete.md](docs/reports/REC_H_01_reglage_purete.md)).
 - **Deux récepteurs physiques différents sur la même émission** : protocole écrit, jamais exécuté
   ([DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md)).
+- **Les nouveaux réglages par défaut sur du matériel** : réglages de capture de la webcam de l'écran
+  Recevoir sous Windows et part de `c6:0` dans le programme émis par défaut par le téléphone, avec
+  un contrôle de non-régression du PC vers le téléphone.
 - **Débit soutenu en temps réel sur le téléphone**, sur des essais répétés plutôt que des prises
   uniques.
 
@@ -322,11 +327,11 @@ passent aussi.
   Android. Certains scripts, tests et rapports contiennent aussi des chemins absolus de cette
   machine.
 - Workspace Rust (racine du dépôt) : `cargo test --locked --workspace --exclude vorqalux-desktop`.
-  Le paquet exclu est l'émetteur (`apps/desktop`), qui vise Windows ;
+  Le paquet exclu est l'application Windows (`apps/desktop`) ;
   [docs/MATRIX.md](docs/MATRIX.md) consigne la même commande avec l'ancien nom de ce paquet
-  (`vorqalux-tx`, désormais le nom de la crate façade d'émission et du binaire de l'émetteur).
+  (`vorqalux-tx`, désormais le nom de la crate façade d'émission).
 - Optical Lab : workspace séparé, voir [lab/README.md](lab/README.md).
-- Récepteur Android : voir [apps/android/README.md](apps/android/README.md)
+- Application Android : voir [apps/android/README.md](apps/android/README.md)
   (`./gradlew assembleDebug`, `./gradlew testDebugUnitTest` ; bibliothèques natives construites
   par `tools/build-android-libs.sh`).
 - Oracles du kit (bibliothèque standard Python) : `python reference_vectors.py --check`,
@@ -358,9 +363,9 @@ passent aussi.
 | `crates/ffi-tx` | pont JNI expérimental de l'émission sur Android (bibliothèque native distincte), au-dessus de la seule façade d'émission `crates/vorqalux-tx` : cœur sans JNI, testé sur PC, et liaison JNI mince ; employé par l'écran Envoyer de l'application Android, exécuté pour la première fois sur un appareil le 2026-12-13 |
 | `crates/vq-replay` | crate d'outil : lecteur unique des jeux de capture enregistrés, partagé par l'outil en ligne de commande et les bancs de recherche |
 | `crates/vorqalux-tx`, `crates/vorqalux-rx` | façades d'émission et de réception : réexports du moteur existant ; `vorqalux-rx` porte aussi le runtime de réception (sessions, fils, consentement, instantanés et traces JSON, magasin persistant), déplacé à l'identique hors de `crates/ffi` ; `vorqalux-tx` porte aussi le runtime d'émission (cadence, producteur d'états FF1, journaux, chemins hors écran), déplacé à l'identique hors de `apps/desktop` ; expérimentales, API 0.x instable, non publiées comme paquets |
-| `apps/cli` | outil de recherche en ligne de commande `vorqalux` (inspection, simulation, décodage hors ligne, bancs) ; il emploie directement des crates internes et n'est pas un exemple des SDK |
-| `apps/desktop` | application Windows, paquet `vorqalux-desktop`, binaire `vorqalux-tx` (wgpu, egui) : émetteur plein écran et ligne de commande au-dessus du runtime d'émission de `crates/vorqalux-tx` ; accueil expérimental Envoyer / Recevoir / Mode avancé, émission dans une fenêtre redimensionnable (la trame est réajustée à la fenêtre, le même fichier se poursuit) et réception par webcam par la bibliothèque de `apps/webcam-rx`, avec un aperçu de la caméra en miroir gardé en mémoire et une question d'accord pour chaque fichier annoncé ; les deux écrans ont servi sur du matériel réel le 2026-12-13 (voir plus haut) |
-| `apps/android` | application Android (Kotlin, Compose, Camera2) : récepteur, avec un mode multicapteur expérimental de débogage, et premier écran Envoyer expérimental (accueil Envoyer / Recevoir / Mode avancé ; première émission sur un appareil le 2026-12-13) ; accord demandé pour chaque fichier annoncé |
+| `apps/cli` | outil de recherche en ligne de commande `vorqalux-lab` (`vorqalux-lab.exe` ; inspection, simulation, décodage hors ligne, bancs) ; il emploie directement des crates internes et n'est pas un exemple des SDK |
+| `apps/desktop` | application Windows, paquet `vorqalux-desktop`, binaire `vorqalux` (`vorqalux.exe` ; wgpu, egui) : émetteur plein écran et ligne de commande au-dessus du runtime d'émission de `crates/vorqalux-tx` ; accueil expérimental Envoyer / Recevoir / Mode avancé, émission dans une fenêtre redimensionnable (la trame est réajustée à la fenêtre, le même fichier se poursuit) et réception par webcam par la bibliothèque de `apps/webcam-rx`, avec un aperçu de la caméra en miroir gardé en mémoire et une question d'accord pour chaque fichier annoncé ; les deux écrans ont servi sur du matériel réel le 2026-12-13 (voir plus haut) |
+| `apps/android` | application Android `com.vorqalux.app` (paquets Kotlin `com.vorqalux.receiver` ; Kotlin, Compose, Camera2) : récepteur, avec un mode multicapteur expérimental de débogage, et premier écran Envoyer expérimental (accueil Envoyer / Recevoir / Mode avancé ; première émission sur un appareil le 2026-12-13) ; accord demandé pour chaque fichier annoncé |
 | `apps/webcam-rx` | récepteur expérimental par webcam pour Windows, binaire `vq-webcam-rx` (capture Media Foundation vers la même session native de réception que le téléphone, reprise persistante) ; ne dépend que de la façade de réception ; a reconstruit le fichier de la séance G par le rejeu d'une capture enregistrée ; a reconstruit le 2026-12-13 un fichier de 1 Mio depuis une émission réelle du téléphone (voir [le rapport](docs/reports/SEANCE_webcam_2026-12-13.md)) ; aussi une bibliothèque employée par l'écran Recevoir de l'application Windows |
 | `lab/` | Optical Lab : workspace séparé de caractérisation du canal écran → caméra |
 | `tools/` | scripts et oracle Python indépendant (`tools/sim`) |
