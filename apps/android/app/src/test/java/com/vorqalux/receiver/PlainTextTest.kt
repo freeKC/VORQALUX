@@ -144,8 +144,10 @@ class PlainTextTest {
         assertEquals("0:00", PlainText.elapsed(-5))
         assertEquals("court.pdf", PlainText.shortName("court.pdf"))
         val s = PlainText.shortName("un très long nom de fichier.pdf")
-        assertEquals(18, s.length)
-        assertTrue(s.endsWith("…"))
+        assertEquals(13, s.length)
+        assertEquals("un très ….pdf", s)
+        assertEquals("presenta….pdf", PlainText.shortName("presentation.pdf"))
+        assertEquals("un_nom_sans_…", PlainText.shortName("un_nom_sans_extension"))
         assertEquals(listOf("Envoi", "photo.jpg", "2:05"), SimpleSendBar.lines("photo.jpg", 125))
     }
 

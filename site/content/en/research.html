@@ -1,0 +1,122 @@
+title: Measured results and research protocol
+description: Optical file transfer measured on real devices: 1,303.5 KiB/s decoded offline on a PC, 534 to 797 KiB/s in real time on a phone, failures published.
+keywords: optical transfer benchmark, screen to camera throughput, research protocol, pre-registered
+---
+<section class="page-head head-spectrum">
+  {{head-art:spectrum}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Research</p>
+    <h1>What we measured, and what failed</h1>
+    <p class="lead">VORQALUX is a research prototype. Each figure says how it was obtained, and a result that does not meet its criterion is published as such.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="method-title">
+  <div class="wrap">
+    <h2 id="method-title">The method</h2>
+    <ol class="method">
+      <li><h3>Every figure carries a label</h3><p>Offline decoding, replay of recorded captures and real time on the phone are never mixed.</p></li>
+      <li><h3>Criteria frozen before the session</h3><p>Since session G, the criteria and predictions of each measurement session are frozen in a registry and published before the first counted trial; earlier sessions followed a written procedure. Later analyses are labelled as diagnostics and never change the verdict.</p></li>
+      <li><h3>Negative results are kept</h3><p>Criteria that are not met, failed takes and unexplained losses stay in the reports.</p></li>
+      <li><h3>Reports reviewed before they are committed</h3><p>Reports are read by a reviewer looking for errors before they are committed, and they keep the corrections: the <a href="{{report:MULTIRECEPTEURS_preuves}}" rel="noopener">multi-receiver evidence report</a>, for example, is the version corrected after two such reviews.</p></li>
+    </ol>
+    <dl class="labels">
+      <div><dt><span class="tag tag-measured">Measured</span></dt><dd>A real screen filmed by a real phone.</dd></div>
+      <div><dt><span class="tag tag-dev">Test</span></dt><dd>Software run, for instance on the phone itself, camera off.</dd></div>
+      <div><dt><span class="tag tag-research">Diagnostic</span></dt><dd>Analysis of real captures after the measurement, without changing any verdict.</dd></div>
+      <div><dt><span class="tag tag-target">Simulation</span></dt><dd>Synthetic camera or logical transport, no optical channel.</dd></div>
+      <div><dt><span class="tag tag-plain">Not run</span></dt><dd>Not done yet, and said so.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="results-title">
+  <div class="wrap">
+    <h2 id="results-title">Main results</h2>
+    <p class="section-lead">Hardware: one Windows laptop screen (3200 × 2000, 120 Hz) and one Samsung Galaxy S24+. Most results are single runs or short series on this pair of devices. The full list, with every figure and its limits, is in the repository reports (in French).</p>
+    <div class="results">
+      <article class="result">
+        <header><span class="tag tag-measured">Measured</span><time datetime="2026-12-04">4 Dec 2026</time></header>
+        <h3>Fast profile, decoded offline on a PC</h3>
+        <p>Four filmed bursts of 24 to 30 MiB files: 4 of 4 files rebuilt with an identical SHA-256. <strong>1,303.5 KiB/s useful</strong> at the chosen setting, 1,745.4 KiB/s at an experimental setting. One run per setting.</p>
+        <p class="result-link"><a href="{{report:FF1_seanceB}}">FF1, session B</a></p>
+      </article>
+      <article class="result">
+        <header><span class="tag tag-measured">Measured</span><time datetime="2026-12-10">10 Dec 2026</time></header>
+        <h3>Real time on the phone, criteria published in advance</h3>
+        <p>A 12 MiB file rebuilt on the phone during capture in <strong>all 8 counted trials</strong>, in 15.41 to 23.02 s from the start of the measurement (<strong>534 to 797 KiB/s</strong>; camera opening and aiming excluded). Real time is not fully held yet: some images are lost and the fountain code makes up for them. One camera against two: no difference established.</p>
+        <p class="result-link"><a href="{{report:H_seance}}">Session H</a></p>
+      </article>
+      <article class="result">
+        <header><span class="tag tag-measured">Measured</span><time datetime="2026-12-11">11 Dec 2026</time></header>
+        <h3>A more tolerant receiver, at double distance</h3>
+        <p>At about 64 cm and in 1280 × 720, the new default setting of the receiver rebuilt the file <strong>4 times of 4 in 41.3 to 41.5 s</strong>, against a median of 65.8 s with the former setting. Checked offline first on recorded takes of sessions B, G and H: no false payload over 115,043 blocks.</p>
+        <p class="result-link"><a href="{{report:I_seance}}">Session I</a> · <a href="{{report:REC_H_01_reglage_purete}}">Offline study</a></p>
+      </article>
+      <article class="result">
+        <header><span class="tag tag-measured">Measured</span><time datetime="2026-12-06">6 Dec 2026</time></header>
+        <h3>One emission, six capture modes</h3>
+        <p>One continuous emission filmed in six capture modes, one after the other: the file is rebuilt in five, from 3840 × 2160 down to 640 × 360, decoded offline. The pre-registered wide-range criterion is <strong>not met</strong>, and the report says why.</p>
+        <p class="result-link"><a href="{{report:G_seance}}">Session G</a></p>
+      </article>
+      <article class="result">
+        <header><span class="tag tag-target">Simulation</span><time datetime="2026-12-03">3 Dec 2026</time></header>
+        <h3>Logical transport at scale</h3>
+        <p>100 GiB carried with 10 % independent packet loss, rebuilt with an identical SHA-256. No optical channel: this checks the transport layer only.</p>
+        <p class="result-link"><a href="{{report:T09_logical_100GiB}}">Logical transport, 100 GiB</a></p>
+      </article>
+      <article class="result">
+        <header><span class="tag tag-plain">Not run</span></header>
+        <h3>Two physical receivers on the same emission</h3>
+        <p>The heart of the vision has never been tried with real devices. The protocol is written in advance.</p>
+        <p class="result-link"><a href="{{report:DEUX_RECEPTEURS_protocole}}">Protocol</a></p>
+      </article>
+    </div>
+    <div class="charts">
+      {{chart:h}}
+      {{chart:i}}
+    </div>
+    <p><a class="more" href="{{repo:docs/reports}}">All the reports in the repository</a></p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="objectives-title">
+  <div class="wrap">
+    <h2 id="objectives-title">Objectives, not results</h2>
+    <ul class="objectives">
+      <li><strong>1 MiB/s sustained in real time</strong>, over repeated runs rather than single takes.</li>
+      <li><strong>Different receivers decoding the same emission at the same time.</strong></li>
+      <li><strong>Qualified visual comfort</strong> of the emitted signal.</li>
+    </ul>
+    <p>None of them is achieved. The next experiments, each with its criteria written before the measurement, may give negative results; they will be published as such.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="roadmap-title">
+  <div class="wrap split-grid">
+    <div>
+      <h2 id="roadmap-title">Roadmap by maturity</h2>
+      <p>Milestones by maturity, not delivery dates. They overlap.</p>
+      <table class="roadmap">
+        <caption class="visually-hidden">Milestones and their status</caption>
+        <thead><tr><th scope="col">Milestone</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">01 Optical proof of concept</th><td><span class="tag tag-measured">Demonstrated</span></td></tr>
+          <tr><th scope="row">02 Adaptive optical receiver</th><td><span class="tag tag-dev">In development</span></td></tr>
+          <tr><th scope="row">03 Universal optical profile</th><td><span class="tag tag-target">Objective</span></td></tr>
+          <tr><th scope="row">04 Cross-platform SDK</th><td><span class="tag tag-dev">Migration in progress</span></td></tr>
+          <tr><th scope="row">05 Consumer applications</th><td><span class="tag tag-dev">In development</span></td></tr>
+          <tr><th scope="row">06 Wearables and advanced optics</th><td><span class="tag tag-research">Research</span></td></tr>
+          <tr><th scope="row">07 Open optical standard</th><td><span class="tag tag-target">Long-term vision</span></td></tr>
+          <tr><th scope="row">Specification 1.0</th><td><span class="tag tag-plain">Planned</span></td></tr>
+          <tr><th scope="row">Optional file encryption with a code to receive</th><td><span class="tag tag-target">Objective</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure class="diagram">
+      {{diagram:06-roadmap|Seven milestones from optical proof of concept to an open optical standard, each with its maturity}}
+      <figcaption>Editorial roadmap, kept in line with the reports. Status of each milestone in the table.</figcaption>
+    </figure>
+  </div>
+</section>

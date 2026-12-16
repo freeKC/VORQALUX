@@ -1,0 +1,87 @@
+title: For organisations: moving files without a network
+description: Move a file where the network is forbidden or absent: one way by design, no server in between, SHA-256 integrity, open licence. What exists, how to evaluate.
+keywords: air-gapped file transfer, offline workstation, data transfer without network, one-way transfer, no USB, file transfer policy
+---
+<section class="page-head head-grid">
+  {{head-art:grid}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Organisations</p>
+    <h1>A file still has to cross, and the network is not allowed</h1>
+    <p class="lead">Workstations kept offline, USB ports closed, rooms without Wi-Fi, sites that ban radios. Yet a report has to come out, a configuration has to go in. Every one of those places already has screens and cameras.</p>
+  </div>
+</section>
+
+<section class="section night" aria-labelledby="gives-title">
+  <div class="wrap split-grid">
+    <div>
+      <p class="plate-label">What it changes</p>
+      <h2 id="gives-title">A channel with nothing to open</h2>
+      <p>VORQALUX moves a file as light, from a screen to a camera. Nothing on the network has to be authorised and nothing gets plugged in; there is no account to manage either. The file is checked by SHA-256 on arrival and kept only if it matches.</p>
+      <p>One way by design: the protocol has no acknowledgement and the sending software reads nothing back. On the Android application, the internet permission is not even requested.</p>
+    </div>
+    <dl class="spec-sheet compact">
+      <div class="spec"><dt>Infrastructure</dt><dd>None. A screen and a camera. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec"><dt>Direction</dt><dd>One way, from the screen to the camera. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec"><dt>Integrity</dt><dd>SHA-256 of the whole file, Merkle tree per chunk. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec"><dt>Consent</dt><dd>The receiver asks before each file. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec"><dt>Radio</dt><dd>None, by nature. <span class="tag tag-rule">Fact</span></dd></div>
+      <div class="spec"><dt>Encryption with a code</dt><dd>Optional, on the roadmap. <span class="tag tag-target">Objective</span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section dawn" aria-labelledby="cases-title">
+  <div class="wrap">
+    <p class="plate-label">Where it fits</p>
+    <h2 id="cases-title">Three cases cut out for organisations</h2>
+    <div class="scenes">
+      <article class="scene scene-lead">{{vignette:config}}<div><h3>Configuring devices without opening the network</h3><p>A profile, a certificate, a public key, a list of parameters: small files that take seconds to send, presented to each device in turn.</p></div></article>
+      <article class="scene scene-lead">{{vignette:room-closed}}<div><h3>A hand-over with no server in between</h3><p>The document never crosses a network: no mail server, no online folder, no copy on anyone else's machine.</p></div></article>
+      <article class="scene">{{vignette:airgap}}<div><h3>Getting a report out of an offline workstation</h3><p>The workstation shows the file, a phone films it. Nothing is plugged in, and the sending software reads nothing back.</p></div></article>
+    </div>
+    <p><a class="more" href="{{url:use-cases}}">All the use cases</a></p>
+  </div>
+</section>
+
+<section class="section night" aria-labelledby="today-title">
+  <div class="wrap cols-2">
+    <div>
+      <p class="plate-label">State of the project</p>
+      <h2 id="today-title">What exists today</h2>
+      <ul class="checks">
+        <li>An Android application that sends and receives, version 0.3.1, in closed testing on Google Play.</li>
+        <li>A Windows application that sends full screen and receives through a webcam, built from the source code.</li>
+        <li>A sender that runs in a web page, measured once at 8 MiB in 34.5 to 38.3 seconds.</li>
+        <li>Two Rust libraries, one per direction, under the Apache License 2.0.</li>
+      </ul>
+      <p>Best measured rate from a laptop screen to a phone: 1,303.5 KiB/s for a 30 MiB file, decoded offline on the PC (<a href="{{report:FF1_seanceB}}" rel="noopener">report</a>).</p>
+    </div>
+    <div>
+      <p class="plate-label">Independence</p>
+      <h2>No vendor between you and your files</h2>
+      <p>The code is open under the Apache License 2.0, with no account and no service to depend on. The protocol is designed as an open standard: its P0/V1 format is written down in the public repository, with test vectors, so your own teams can write a second implementation; the fast profile is described by the reference code until the 1.0 specification.</p>
+      <p><a class="more" href="{{url:developers}}#implement">Implementing the protocol</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section dawn" aria-labelledby="eval-title">
+  <div class="wrap">
+    <p class="plate-label">Evaluation</p>
+    <h2 id="eval-title">Evaluating it in four steps</h2>
+    <ol class="method">
+      <li><h3>Watch a transfer</h3><p>Open the demo page on a laptop, receive the file with the Android app.</p></li>
+      <li><h3>Build the applications</h3><p>The Windows and Android applications build from the public repository; the README gives the commands.</p></li>
+      <li><h3>Try your own case</h3><p>Run it on the screens and phones you actually use, with files of the size you need. The reports describe how each figure on this site was measured, so you can compare.</p></li>
+      <li><h3>Tell us what you need</h3><p>Open an issue on GitHub describing the case: platform, file size, constraints. It shapes the roadmap.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section night closing" aria-labelledby="act-title">
+  <div class="wrap closing-row">
+    <h2 id="act-title">Start with the demo, then bring us your case</h2>
+    <p class="cta"><a class="button primary" href="{{url:try}}">Open the demo page</a> <a class="button ghost" href="{{repo:issues}}" rel="noopener">Describe your case on GitHub</a> <a class="more" href="{{url:compare}}">Comparison with the usual ways</a></p>
+  </div>
+</section>

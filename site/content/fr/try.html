@@ -1,0 +1,104 @@
+title: Envoyer un fichier depuis le navigateur, par la lumière
+description: Faites de votre écran un émetteur optique : choisissez un fichier dans le navigateur, recevez-le avec l'application Android VORQALUX, sans envoi au serveur.
+keywords: envoyer un fichier par la lumière, navigateur, démonstration WebAssembly, écran vers téléphone, sans clé USB, sans envoi
+head: demo
+---
+<section class="page-head head-projector">
+  {{head-art:projector}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Démonstration</p>
+    <h1>Pas de clé USB, pas de câble, aucun moyen de vous l'envoyer : passez par l'écran</h1>
+    <p class="lead">Cette page fait de votre navigateur un émetteur. Le fichier est lu par le navigateur et n'est jamais envoyé au serveur : le site n'en voit ni le nom ni le contenu, et une fois la page chargée tout fonctionne hors connexion. La lumière le porte jusqu'au téléphone. Un second mode, en développement, permettra aussi à la page de recevoir.</p>
+  </div>
+</section>
+
+<section class="section night demo-steps" aria-labelledby="steps-title">
+  <div class="wrap">
+    <h2 id="steps-title">Envoyer en trois temps</h2>
+    <ol class="steps steps-row">
+      <li>
+        <h3>Ouvrir « Recevoir » sur le téléphone</h3>
+        <p>Installez VORQALUX sur un téléphone Android, puis touchez <strong>Recevoir</strong>.</p>
+        {{demo-install}}
+      </li>
+      <li>
+        <h3>Choisir quoi envoyer</h3>
+        <p>{{demo-choice}}</p>
+      </li>
+      <li>
+        <h3>Viser la zone qui scintille</h3>
+        <p>Gardez toute la zone dans le cadre affiché par l'application, aussi grande que possible, téléphone immobile. Acceptez le fichier quand le téléphone le demande.</p>
+      </li>
+    </ol>
+    <aside class="first-time" aria-labelledby="first-title">
+      <h3 id="first-title">Pour que ça marche du premier coup</h3>
+      <ul>
+        <li>Montez la luminosité de l'écran.</li>
+        <li>Gardez toute la zone qui scintille dans le cadre affiché par le téléphone.</li>
+        <li>Tenez le téléphone à 40 à 60 cm de l'écran, sans bouger.</li>
+        <li>Commencez par le fichier de démonstration : il arrive en quelques secondes.</li>
+      </ul>
+    </aside>
+    <p class="measure-note"><span class="tag tag-measured">Mesure</span> Le 16 décembre 2026, une page dans Chrome sur l'écran d'un ordinateur portable a envoyé 8 Mio à un Galaxy S24+ tenu à la main en 34,5 à 38,3 secondes, reconstruits avec le même SHA-256. À ce débit, un fichier de 32 Mio prendrait environ deux minutes et demie (calcul). Le même jour, en plein écran, 1 Mio est arrivé en moins de 5 secondes, l'arrêt a été immédiat, et des appuis répétés juste après l'arrêt n'ont rien relancé. Le fichier de démonstration de 0,7 Mio demande donc moins de 4 secondes une fois la zone entière dans le champ du téléphone (calcul). <a href="{{report:WEB_premiers_essais}}" rel="noopener">Rapport</a></p>
+  </div>
+</section>
+
+<section class="section dawn" aria-labelledby="warn-title">
+  <div class="wrap">
+    <aside class="warning warning-strong" aria-labelledby="warn-title">
+      <h2 id="warn-title">Avertissement de photosensibilité</h2>
+      <p><strong>Pendant l'envoi, cet écran scintille : il change d'image de nombreuses fois par seconde.</strong> Cela peut provoquer des crises chez les personnes atteintes d'épilepsie photosensible. Si vous-même ou quelqu'un près de vous êtes sensible aux lumières clignotantes, ne lancez pas l'émission. Tournez l'écran vers le téléphone, pas vers des personnes, et arrêtez immédiatement en cas de gêne.</p>
+    </aside>
+  </div>
+</section>
+
+{{video}}
+
+<section class="section night demo-section" aria-labelledby="demo-title">
+  <div class="wrap">
+    <h2 id="demo-title">Envoyer depuis ce navigateur</h2>
+    {{demo-file}}
+    <p class="demo-state" id="demo-state" aria-live="polite" hidden></p>
+    <div class="demo-stage">
+    <div class="demo-frame" data-component="vorqalux-sender">
+      <vorqalux-sender lang="fr"></vorqalux-sender>
+      <div class="demo-fallback" id="demo-fallback" role="status">
+        <p class="demo-fallback-title">L'émetteur web n'est pas encore installé sur ce site.</p>
+        <p>Une fois installé, il apparaîtra dans ce cadre ; l'émission ne démarrera qu'à votre demande, après son propre avertissement de photosensibilité.</p>
+        <noscript><p>L'émetteur a besoin de JavaScript et de WebAssembly.</p></noscript>
+      </div>
+    </div>
+    </div>
+    <p class="fine">L'émetteur ne reçoit rien du téléphone : regardez le téléphone pour savoir quand le fichier est arrivé.</p>
+  </div>
+</section>
+
+<section class="section dawn receiver-section" id="recevoir" aria-labelledby="recv-title">
+  <div class="wrap split-grid">
+    <div>
+      <p class="plate-label">Second mode</p>
+      <h2 id="recv-title">Recevoir avec ce navigateur</h2>
+      <p>Dans l'autre sens : cette page filmera un écran qui émet, avec la caméra de l'appareil sur lequel elle est ouverte, et y reconstituera le fichier. Le décodage tournera en WebAssembly dans votre navigateur, les images de la caméra y seront traitées sans être envoyées nulle part, et le fichier ne sera gardé que si son SHA-256 correspond.</p>
+      <p>L'émetteur pourra être cette même page ouverte sur un autre ordinateur, ou l'application Android.</p>
+      <p class="scene-tag"><span class="tag tag-dev">En développement</span> Le composant de réception est en cours d'écriture ; ce cadre le proposera dès qu'il fonctionnera.</p>
+    </div>
+    <div class="demo-stage">
+    <div class="demo-frame demo-frame-receiver" data-component="vorqalux-receiver">
+      <vorqalux-receiver lang="fr"></vorqalux-receiver>
+      <div class="demo-fallback" role="status">
+        <p class="demo-fallback-title">La réception dans le navigateur n'est pas encore disponible sur ce site.</p>
+        <p>Une fois installée, elle n'emploiera la caméra que sur cette page et seulement après votre clic ; votre navigateur demandera d'abord l'autorisation.</p>
+        <noscript><p>Le récepteur a besoin de JavaScript et de WebAssembly.</p></noscript>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="section night closing" aria-labelledby="after-title">
+  <div class="wrap closing-row">
+    <h2 id="after-title">Et après : mettez cet émetteur sur votre propre site</h2>
+    <p class="cta"><a class="button primary" href="{{url:developers}}">Deux lignes de HTML</a> <a class="button ghost" href="{{url:download}}">Obtenir l'application</a> <a class="more" href="{{url:sdk}}">Le composant sur la page SDK</a></p>
+  </div>
+</section>

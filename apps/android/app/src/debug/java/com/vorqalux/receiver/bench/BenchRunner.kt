@@ -490,9 +490,12 @@ class BenchRunner(
             put("plan", if (p == null) JsonNull else buildJsonObject {
                 put("taille", p.size.toString())
                 put("fps", p.fps)
-                put("pose_ns", p.exposureNs)
-                put("iso", p.iso)
-                put("duree_image_ns", p.frameDurationNs)
+                put("pose_manuelle", p.manualExposure)
+                // Pose, ISO et durée d'image imposés en manuel seulement (secours : choisis par l'AE).
+                put("pose_ns", if (p.manualExposure) p.exposureNs else null)
+                put("iso", if (p.manualExposure) p.iso else null)
+                put("compensation_ae", p.aeCompensation)
+                put("duree_image_ns", if (p.manualExposure) p.frameDurationNs else null)
                 put("apercu", p.previewSize?.toString())
                 put("nr_off", p.noiseReductionMode == 0)
                 put("accentuation_off", p.edgeMode == 0)

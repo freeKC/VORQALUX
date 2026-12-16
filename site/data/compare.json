@@ -1,0 +1,74 @@
+{
+  "_doc": "Tableau comparatif (page Comparatif, version courte sur l'accueil). Valeurs : y (oui), n (non), v (variable), ou un texte. Ne rien affirmer d'un produit tiers qui ne soit sûr ; en cas de doute, mettre v. « good » dit, pour chaque critère, si la bonne réponse est oui (y) ou non (n) : sert à la mise en valeur.",
+  "methods": [
+    {"id": "vq", "name": {"en": "VORQALUX", "fr": "VORQALUX"}},
+    {"id": "wifi", "name": {"en": "Wi-Fi, local network", "fr": "Wi-Fi, réseau local"}},
+    {"id": "bt", "name": {"en": "Bluetooth", "fr": "Bluetooth"}},
+    {"id": "near", "name": {"en": "AirDrop, Quick Share", "fr": "AirDrop, Quick Share"}},
+    {"id": "usb", "name": {"en": "USB key, cable", "fr": "Clé USB, câble"}},
+    {"id": "net", "name": {"en": "E-mail, messaging, cloud", "fr": "E-mail, messagerie, nuage"}},
+    {"id": "qr", "name": {"en": "QR code", "fr": "QR code"}},
+    {"id": "aqr", "name": {"en": "Animated QR codes", "fr": "QR codes animés"}}
+  ],
+  "rows": [
+    {
+      "id": "network", "short": true, "good": "n",
+      "label": {"en": "Needs a network or internet access", "fr": "Demande un réseau ou internet"},
+      "values": {"vq": "n", "wifi": "y", "bt": "n", "near": "n", "usb": "n", "net": "y", "qr": "n", "aqr": "n"}
+    },
+    {
+      "id": "pairing", "short": true, "good": "n",
+      "label": {"en": "Pairing, shared network or contact exchange first", "fr": "Appairage, réseau commun ou échange de coordonnées d'abord"},
+      "values": {"vq": "n", "wifi": "y", "bt": "v", "near": "v", "usb": "n", "net": "y", "qr": "n", "aqr": "n"}
+    },
+    {
+      "id": "account", "short": false, "good": "n",
+      "label": {"en": "Needs an account", "fr": "Demande un compte"},
+      "values": {"vq": "n", "wifi": "n", "bt": "n", "near": "v", "usb": "n", "net": "y", "qr": "n", "aqr": "n"}
+    },
+    {
+      "id": "vendor", "short": false, "good": "n",
+      "label": {"en": "Tied to one ecosystem", "fr": "Lié à un écosystème"},
+      "values": {"vq": "n", "wifi": "n", "bt": "n", "near": {"en": "Mostly", "fr": "En grande partie"}, "usb": "n", "net": "n", "qr": "n", "aqr": "v"}
+    },
+    {
+      "id": "plug", "short": false, "good": "n",
+      "label": {"en": "Something to plug in", "fr": "Quelque chose à brancher"},
+      "values": {"vq": "n", "wifi": "n", "bt": "n", "near": "n", "usb": "y", "net": "n", "qr": "n", "aqr": "n"}
+    },
+    {
+      "id": "oneway", "short": true, "good": "y",
+      "label": {"en": "One way only, by design", "fr": "Un seul sens, par conception"},
+      "values": {"vq": "y", "wifi": "n", "bt": "n", "near": "n", "usb": "n", "net": "n", "qr": "y", "aqr": "y"}
+    },
+    {
+      "id": "radio", "short": true, "good": "n",
+      "label": {"en": "Emits radio waves", "fr": "Émet des ondes radio"},
+      "values": {"vq": "n", "wifi": "y", "bt": "y", "near": "y", "usb": "n", "net": "v", "qr": "n", "aqr": "n"}
+    },
+    {
+      "id": "many", "short": false, "good": "y",
+      "label": {"en": "One sender, many receivers at once", "fr": "Un émetteur, plusieurs récepteurs à la fois"},
+      "values": {"vq": {"en": "Yes, by construction (not yet measured)", "fr": "Oui, par construction (pas encore mesuré)"}, "wifi": "y", "bt": "v", "near": "v", "usb": "n", "net": "y", "qr": "y", "aqr": "y"}
+    },
+    {
+      "id": "size", "short": false, "good": null,
+      "label": {"en": "Realistic file size", "fr": "Taille de fichier réaliste"},
+      "values": {
+        "vq": {"en": "Tens of MiB (30 MiB measured)", "fr": "Dizaines de Mio (30 Mio mesurés)"},
+        "wifi": {"en": "Large", "fr": "Grande"},
+        "bt": {"en": "Small to medium", "fr": "Petite à moyenne"},
+        "near": {"en": "Large", "fr": "Grande"},
+        "usb": {"en": "Large", "fr": "Grande"},
+        "net": {"en": "Depends on the service", "fr": "Selon le service"},
+        "qr": {"en": "2,953 bytes at most", "fr": "2 953 octets au plus"},
+        "aqr": {"en": "Depends on the tool", "fr": "Selon l'outil"}
+      }
+    }
+  ],
+  "labels": {
+    "y": {"en": "Yes", "fr": "Oui"},
+    "n": {"en": "No", "fr": "Non"},
+    "v": {"en": "Varies", "fr": "Variable"}
+  }
+}

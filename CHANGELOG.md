@@ -4,6 +4,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stability promise yet).
 
+## [Unreleased]
+
+### Added
+
+- Web sender: the `<vorqalux-sender>` custom element and its WebAssembly engine (`web/sender`,
+  `crates/web-tx`), built by `tools/build-web.sh` into a self-contained package of four files.
+  The page reads the chosen file in the browser and never uploads it. Files up to 32 MiB. Tried
+  in Chrome on a laptop screen towards the Android application (see
+  `docs/reports/WEB_premiers_essais.md`); other browsers have not been tried.
+- Source of the website vorqalux.com (`site/`): a static, bilingual site generated with the
+  Python standard library, with its own checks (`site/check.py`).
+- Reference fingerprints recorded for version 0.3.0.
+
+### Android application
+
+- 0.3.2 (versionCode 6, not published yet): larger camera preview on the Receive screen in
+  portrait, aiming hint placed inside the frame, and a frame drawn on the camera image itself, so
+  that what is inside the frame is what the receiver reads.
+- 0.3.1 (versionCode 5, internal testing on Google Play since 2026-12-14): Receive now works on
+  cameras that do not offer manual exposure. The application falls back to automatic exposure
+  with a negative compensation, locks it once the scene is metered, and meters again while
+  nothing is decoded. Tried on a Galaxy S24+ with the fallback forced; not yet tried on a phone
+  that needs it.
+
+### Changed
+
+- The published WebAssembly module no longer contains paths of the build machine.
+
 ## [0.3.0] - Unreleased
 
 First version number shared by all crates and applications of the workspace.

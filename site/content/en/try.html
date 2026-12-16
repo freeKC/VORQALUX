@@ -1,0 +1,104 @@
+title: Send a file from your browser, by light
+description: Turn your screen into an optical sender: pick a file in the browser and receive it with the VORQALUX Android app. The file is never uploaded.
+keywords: send file by light, browser, WebAssembly demo, screen to phone, no upload, without USB key
+head: demo
+---
+<section class="page-head head-projector">
+  {{head-art:projector}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Demonstration</p>
+    <h1>No USB key, no cable, no way to mail it to yourself: use the screen</h1>
+    <p class="lead">This page turns your browser into a sender. The file is read by the browser and never uploaded: the site never sees its name or content, and once the page is loaded it works offline. The light carries it to the phone. A second mode, in development, will let the page receive as well.</p>
+  </div>
+</section>
+
+<section class="section night demo-steps" aria-labelledby="steps-title">
+  <div class="wrap">
+    <h2 id="steps-title">Sending in three steps</h2>
+    <ol class="steps steps-row">
+      <li>
+        <h3>Open Receive on the phone</h3>
+        <p>Install VORQALUX on an Android phone, then tap <strong lang="fr">Recevoir</strong> (Receive).</p>
+        {{demo-install}}
+      </li>
+      <li>
+        <h3>Choose what to send</h3>
+        <p>{{demo-choice}}</p>
+      </li>
+      <li>
+        <h3>Aim at the flickering area</h3>
+        <p>Keep the whole area inside the frame shown by the app, as large as possible, phone steady. Accept the file when the phone asks.</p>
+      </li>
+    </ol>
+    <aside class="first-time" aria-labelledby="first-title">
+      <h3 id="first-title">For it to work the first time</h3>
+      <ul>
+        <li>Turn the screen brightness up.</li>
+        <li>Keep the whole flickering area inside the frame shown by the phone.</li>
+        <li>Hold the phone 40 to 60 cm from the screen, and keep it steady.</li>
+        <li>Start with the demo file: it arrives in a few seconds.</li>
+      </ul>
+    </aside>
+    <p class="measure-note"><span class="tag tag-measured">Measured</span> On 16 December 2026, a page in Chrome on a laptop screen sent 8 MiB to a Galaxy S24+ held by hand in 34.5 to 38.3 seconds, rebuilt with the same SHA-256. At that rate a 32 MiB file would take about two and a half minutes (calculation). The same day, in full screen, 1 MiB arrived in under 5 seconds, the stop was immediate, and taps repeated right after the stop restarted nothing. The 0.7 MiB demo file therefore needs under 4 seconds once the phone sees the whole area (calculation). <a href="{{report:WEB_premiers_essais}}" rel="noopener">Report</a></p>
+  </div>
+</section>
+
+<section class="section dawn" aria-labelledby="warn-title">
+  <div class="wrap">
+    <aside class="warning warning-strong" aria-labelledby="warn-title">
+      <h2 id="warn-title">Photosensitivity warning</h2>
+      <p><strong>While sending, this screen flickers: it changes image many times per second.</strong> This may trigger seizures in people with photosensitive epilepsy. If you or anyone nearby is sensitive to flashing light, do not start the emission. Turn the screen towards the phone, not towards people, and stop at once if you feel any discomfort.</p>
+    </aside>
+  </div>
+</section>
+
+{{video}}
+
+<section class="section night demo-section" aria-labelledby="demo-title">
+  <div class="wrap">
+    <h2 id="demo-title">Send from this browser</h2>
+    {{demo-file}}
+    <p class="demo-state" id="demo-state" aria-live="polite" hidden></p>
+    <div class="demo-stage">
+    <div class="demo-frame" data-component="vorqalux-sender">
+      <vorqalux-sender lang="en"></vorqalux-sender>
+      <div class="demo-fallback" id="demo-fallback" role="status">
+        <p class="demo-fallback-title">The web sender is not installed on this site yet.</p>
+        <p>Once it is, it will appear in this frame; the emission starts only when you ask for it, after its own photosensitivity warning.</p>
+        <noscript><p>The sender needs JavaScript and WebAssembly.</p></noscript>
+      </div>
+    </div>
+    </div>
+    <p class="fine">The sender receives nothing back from the phone: look at the phone to know when the file has arrived.</p>
+  </div>
+</section>
+
+<section class="section dawn receiver-section" id="receive" aria-labelledby="recv-title">
+  <div class="wrap split-grid">
+    <div>
+      <p class="plate-label">Second mode</p>
+      <h2 id="recv-title">Receive with this browser</h2>
+      <p>The other direction: this page will film a screen that is sending, with the camera of the device it is open on, and rebuild the file there. The decoding will run in WebAssembly inside your browser, the camera images will be processed there and sent nowhere, and the file will be kept only if its SHA-256 matches.</p>
+      <p>The sender will be able to be this same page open on another computer, or the Android application.</p>
+      <p class="scene-tag"><span class="tag tag-dev">In development</span> The receiving component is being written; this frame will offer it once it works.</p>
+    </div>
+    <div class="demo-stage">
+    <div class="demo-frame demo-frame-receiver" data-component="vorqalux-receiver">
+      <vorqalux-receiver lang="en"></vorqalux-receiver>
+      <div class="demo-fallback" role="status">
+        <p class="demo-fallback-title">Receiving in the browser is not available on this site yet.</p>
+        <p>When it is, the camera will be used only on this page and only after you click; your browser will ask for permission first.</p>
+        <noscript><p>The receiver needs JavaScript and WebAssembly.</p></noscript>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="section night closing" aria-labelledby="after-title">
+  <div class="wrap closing-row">
+    <h2 id="after-title">And after: put this sender on your own site</h2>
+    <p class="cta"><a class="button primary" href="{{url:developers}}">Two lines of HTML</a> <a class="button ghost" href="{{url:download}}">Get the app</a> <a class="more" href="{{url:sdk}}">The component on the SDK page</a></p>
+  </div>
+</section>

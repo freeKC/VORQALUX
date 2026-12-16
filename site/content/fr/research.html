@@ -1,0 +1,122 @@
+title: Résultats mesurés et protocole de recherche
+description: Transfert optique mesuré sur des appareils réels : 1 303,5 Kio/s décodés hors ligne sur PC, 534 à 797 Kio/s en temps réel sur téléphone, échecs publiés.
+keywords: débit transfert optique, écran vers caméra, protocole de recherche, mesures, résultats négatifs
+---
+<section class="page-head head-spectrum">
+  {{head-art:spectrum}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Recherche</p>
+    <h1>Ce que nous avons mesuré, et ce qui a échoué</h1>
+    <p class="lead">VORQALUX est un prototype de recherche. Chaque chiffre dit comment il a été obtenu, et un résultat qui n'atteint pas son critère est publié comme tel.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="method-title">
+  <div class="wrap">
+    <h2 id="method-title">La méthode</h2>
+    <ol class="method">
+      <li><h3>Chaque chiffre porte une étiquette</h3><p>Décodage hors ligne, rejeu de captures enregistrées et temps réel sur le téléphone ne sont jamais confondus.</p></li>
+      <li><h3>Critères gelés avant la séance</h3><p>Depuis la séance G, les critères et les prédictions de chaque séance de mesure sont gelés dans un registre et publiés avant le premier essai compté ; les séances antérieures suivaient une procédure écrite. Les analyses ultérieures sont étiquetées comme diagnostics et ne changent jamais le verdict.</p></li>
+      <li><h3>Les résultats négatifs sont gardés</h3><p>Critères non atteints, prises ratées et pertes inexpliquées restent dans les rapports.</p></li>
+      <li><h3>Rapports relus avant d'être versés</h3><p>Les rapports sont relus par quelqu'un qui y cherche des erreurs avant d'être versés, et ils gardent les corrections : le <a href="{{report:MULTIRECEPTEURS_preuves}}" rel="noopener">rapport sur les récepteurs multiples</a>, par exemple, est la version corrigée après deux relectures de ce type.</p></li>
+    </ol>
+    <dl class="labels">
+      <div><dt><span class="tag tag-measured">Mesure</span></dt><dd>Un vrai écran filmé par un vrai téléphone.</dd></div>
+      <div><dt><span class="tag tag-dev">Test</span></dt><dd>Exécution logicielle, par exemple sur le téléphone lui-même, caméra éteinte.</dd></div>
+      <div><dt><span class="tag tag-research">Diagnostic</span></dt><dd>Analyse de captures réelles après la mesure, sans changer aucun verdict.</dd></div>
+      <div><dt><span class="tag tag-target">Simulation</span></dt><dd>Caméra synthétique ou transport logique, sans canal optique.</dd></div>
+      <div><dt><span class="tag tag-plain">Non lancé</span></dt><dd>Pas encore fait, et dit comme tel.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="results-title">
+  <div class="wrap">
+    <h2 id="results-title">Principaux résultats</h2>
+    <p class="section-lead">Matériel : l'écran d'un ordinateur portable Windows (3200 × 2000, 120 Hz) et un Samsung Galaxy S24+. La plupart des résultats sont des exécutions uniques ou de courtes séries sur ce couple d'appareils. La liste complète, avec chaque chiffre et ses limites, est dans les rapports du dépôt.</p>
+    <div class="results">
+      <article class="result">
+        <header><span class="tag tag-measured">Mesure</span><time datetime="2026-12-04">4 déc. 2026</time></header>
+        <h3>Profil rapide, décodé hors ligne sur un PC</h3>
+        <p>Quatre rafales filmées de fichiers de 24 à 30 Mio : 4 fichiers sur 4 reconstruits avec un SHA-256 identique. <strong>1 303,5 Kio/s utiles</strong> au réglage retenu, 1 745,4 Kio/s à un réglage expérimental. Une exécution par réglage.</p>
+        <p class="result-link"><a href="{{report:FF1_seanceB}}">FF1, séance B</a></p>
+      </article>
+      <article class="result">
+        <header><span class="tag tag-measured">Mesure</span><time datetime="2026-12-10">10 déc. 2026</time></header>
+        <h3>Temps réel sur le téléphone, critères publiés d'avance</h3>
+        <p>Un fichier de 12 Mio reconstruit sur le téléphone pendant la capture dans <strong>les 8 essais comptés</strong>, en 15,41 à 23,02 s depuis le début de la mesure (<strong>534 à 797 Kio/s</strong> ; ouverture de la caméra et visée exclues). Le temps réel n'est pas encore tenu de bout en bout : des images sont perdues et le code fontaine les compense. Une caméra contre deux : aucune différence établie.</p>
+        <p class="result-link"><a href="{{report:H_seance}}">Séance H</a></p>
+      </article>
+      <article class="result">
+        <header><span class="tag tag-measured">Mesure</span><time datetime="2026-12-11">11 déc. 2026</time></header>
+        <h3>Un récepteur plus tolérant, à double distance</h3>
+        <p>À environ 64 cm et en 1280 × 720, le nouveau réglage par défaut du récepteur a reconstruit le fichier <strong>4 fois sur 4 en 41,3 à 41,5 s</strong>, contre une médiane de 65,8 s avec l'ancien réglage. Vérifié d'abord hors ligne sur des prises enregistrées des séances B, G et H : aucune charge fausse sur 115 043 blocs.</p>
+        <p class="result-link"><a href="{{report:I_seance}}">Séance I</a> · <a href="{{report:REC_H_01_reglage_purete}}">Étude hors ligne</a></p>
+      </article>
+      <article class="result">
+        <header><span class="tag tag-measured">Mesure</span><time datetime="2026-12-06">6 déc. 2026</time></header>
+        <h3>Une émission, six modes de capture</h3>
+        <p>Une émission continue filmée dans six modes de capture, l'un après l'autre : le fichier est reconstruit dans cinq, de 3840 × 2160 à 640 × 360, décodé hors ligne. Le critère de large plage enregistré d'avance n'est <strong>pas atteint</strong>, et le rapport dit pourquoi.</p>
+        <p class="result-link"><a href="{{report:G_seance}}">Séance G</a></p>
+      </article>
+      <article class="result">
+        <header><span class="tag tag-target">Simulation</span><time datetime="2026-12-03">3 déc. 2026</time></header>
+        <h3>Transport logique à grande échelle</h3>
+        <p>100 Gio transportés avec 10 % de pertes de paquets indépendantes, reconstruits avec un SHA-256 identique. Sans canal optique : cela vérifie seulement la couche de transport.</p>
+        <p class="result-link"><a href="{{report:T09_logical_100GiB}}">Transport logique, 100 Gio</a></p>
+      </article>
+      <article class="result">
+        <header><span class="tag tag-plain">Non lancé</span></header>
+        <h3>Deux récepteurs physiques sur la même émission</h3>
+        <p>Le cœur de la vision n'a jamais été essayé avec de vrais appareils. Le protocole est écrit d'avance.</p>
+        <p class="result-link"><a href="{{report:DEUX_RECEPTEURS_protocole}}">Protocole</a></p>
+      </article>
+    </div>
+    <div class="charts">
+      {{chart:h}}
+      {{chart:i}}
+    </div>
+    <p><a class="more" href="{{repo:docs/reports}}">Tous les rapports dans le dépôt</a></p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="objectives-title">
+  <div class="wrap">
+    <h2 id="objectives-title">Des objectifs, pas des résultats</h2>
+    <ul class="objectives">
+      <li><strong>1 Mio/s soutenu en temps réel</strong>, sur des essais répétés plutôt que des prises uniques.</li>
+      <li><strong>Des récepteurs différents décodant la même émission en même temps.</strong></li>
+      <li><strong>Un confort visuel qualifié</strong> du signal émis.</li>
+    </ul>
+    <p>Aucun n'est atteint. Les prochaines expériences, chacune avec ses critères écrits avant la mesure, peuvent donner des résultats négatifs ; ils seront publiés comme tels.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="roadmap-title">
+  <div class="wrap split-grid">
+    <div>
+      <h2 id="roadmap-title">Feuille de route par maturité</h2>
+      <p>Des jalons par maturité, pas des dates de livraison. Ils se chevauchent.</p>
+      <table class="roadmap">
+        <caption class="visually-hidden">Jalons et leur statut</caption>
+        <thead><tr><th scope="col">Jalon</th><th scope="col">Statut</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">01 Preuve de concept optique</th><td><span class="tag tag-measured">Démontré</span></td></tr>
+          <tr><th scope="row">02 Récepteur optique adaptatif</th><td><span class="tag tag-dev">En développement</span></td></tr>
+          <tr><th scope="row">03 Profil optique universel</th><td><span class="tag tag-target">Objectif</span></td></tr>
+          <tr><th scope="row">04 SDK multiplateforme</th><td><span class="tag tag-dev">Migration en cours</span></td></tr>
+          <tr><th scope="row">05 Applications grand public</th><td><span class="tag tag-dev">En développement</span></td></tr>
+          <tr><th scope="row">06 Objets portés et optique avancée</th><td><span class="tag tag-research">Recherche</span></td></tr>
+          <tr><th scope="row">07 Standard optique ouvert</th><td><span class="tag tag-target">Vision à long terme</span></td></tr>
+          <tr><th scope="row">Spécification 1.0</th><td><span class="tag tag-plain">Visée</span></td></tr>
+          <tr><th scope="row">Chiffrement optionnel du fichier, avec code pour le recevoir</th><td><span class="tag tag-target">Objectif</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure class="diagram">
+      {{diagram:06-roadmap|Sept jalons, de la preuve de concept optique à un standard optique ouvert, chacun avec sa maturité}}
+      <figcaption>Feuille de route éditoriale, tenue en accord avec les rapports. Statut de chaque jalon dans le tableau.</figcaption>
+    </figure>
+  </div>
+</section>

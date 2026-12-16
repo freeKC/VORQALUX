@@ -76,12 +76,18 @@
 //!   de bureau, sans API stable ; horloge, crochet de démarrage des fils et identité du logiciel
 //!   sont fournis par l'hôte ([`runtime::TxPlatform`]) ; la fenêtre, le GPU et la présentation
 //!   restent dans l'application, et la façade ne dépend pas d'elle.
-//! - Pas de features Cargo (`experimental`, `fs`, `threads`, `rayon`…) : P0 et FF1 sont toujours
-//!   compilés, les codes expérimentaux se refusent à l'exécution ([`ff1::Ff1CodeSet`]).
+//! - Deux features Cargo seulement, actives par défaut : `threads` (hachage de la préparation sur
+//!   un second fil, pré-calcul P0 à fil `p0::FramePipeline` et `runtime::offscreen`) et `timing`
+//!   (durées du rendu FF1). Sans elles (émetteur WebAssembly `crates/web-tx`, IND-I3-02), la
+//!   façade compile pour `wasm32-unknown-unknown` : préparation mono-fil aux empreintes
+//!   identiques, rendu FF1 sans lecture d'horloge ; le runtime à fils y compile encore mais n'y
+//!   sert pas (seules ses parties pures : `runtime::surface`, `runtime::fast_settings`,
+//!   `runtime::fast_prod::producer_and_renderer`). `fs`, `rayon` et `experimental` restent
+//!   toujours actives (rayon se replie sur le fil appelant en wasm, mesuré à MIG-9a) ; P0 et FF1
+//!   sont toujours compilés, les codes expérimentaux se refusent à l'exécution
+//!   ([`ff1::Ff1CodeSet`]).
 //! - Système de fichiers évitable depuis MIG-9b ([`TxSession::from_source`] émet une source sans
-//!   chemin), mais la façade active toujours les features par défaut de `vq-sched` (`fs`,
-//!   `threads`) : fil de travail dans [`p0::FramePipeline`], rayon et horloge système dans le
-//!   rendu FF1 ; la façade n'est pas portée vers `wasm32` (MIG-9).
+//!   chemin) ; rayon et, par défaut, horloge système dans le rendu FF1.
 //! - Engagements envers des bibliothèques tierces : [`ff1::Ff1Renderer::set_thread_pool`] prend
 //!   un `rayon::ThreadPool` (feature `rayon` envisagée, dérogation DEP-3 du rendu jusqu'à
 //!   MIG-9) ; les états sérialisés de reprise (`save_state`, `restore_state`) sont des octets
@@ -179,10 +185,13 @@ pub mod p0 {
     pub use vq_p0::srgb::NEUTRAL_FILL_SRGB8;
     pub use vq_p0::{Canvas, FrameState, LaneWord, LayoutError, Modulator, ScreenLayout};
     pub use vq_sched::{
-        BroadcastConfig, BroadcastCounters, Broadcaster, DataId, FramePipeline, Lane, LaneSet,
-        PipelineEvent, StateSummary, ThroughputEstimate, TickFrame, CODEWORD_BYTES,
-        FRAGMENTS_PER_SYMBOL, FRAGMENT_PAYLOAD_BYTES, PACKET_BYTES, SYMBOL_BYTES, TILES_PER_STATE,
+        BroadcastConfig, BroadcastCounters, Broadcaster, DataId, Lane, LaneSet, StateSummary,
+        ThroughputEstimate, TickFrame, CODEWORD_BYTES, FRAGMENTS_PER_SYMBOL,
+        FRAGMENT_PAYLOAD_BYTES, PACKET_BYTES, SYMBOL_BYTES, TILES_PER_STATE,
     };
+    /// Pré-calcul P0 à fil (feature `threads`, active par défaut).
+    #[cfg(feature = "threads")]
+    pub use vq_sched::{FramePipeline, PipelineEvent};
 }
 
 pub mod ff1 {

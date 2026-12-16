@@ -106,6 +106,25 @@ object OverlayGeometry {
     }
 
     /**
+     * Taille occupée dans une vue par l'image d'aperçu montrée ENTIÈRE (rien de rogné, bandes
+     * noires possibles), centrée : mêmes entrées que [textureTransform]. Sert à dessiner le cadre
+     * de visée sur l'image elle-même et non sur la zone d'aperçu.
+     */
+    fun fittedSize(
+        bufferW: Double,
+        bufferH: Double,
+        sensorOrientationDeg: Int,
+        displayRotationDeg: Int,
+        viewW: Double,
+        viewH: Double,
+    ): Pair<Double, Double> {
+        val (nw, nh) = displayDims(bufferW, bufferH, ((sensorOrientationDeg % 360) + 360) % 360)
+        val (rw, rh) = displayDims(nw, nh, ((-displayRotationDeg % 360) + 360) % 360)
+        val fit = minOf(viewW / rw, viewH / rh)
+        return rw * fit to rh * fit
+    }
+
+    /**
      * Transformation à appliquer à une TextureView (en plus de celle de la SurfaceTexture, qui
      * redresse déjà le flux pour l'orientation NATURELLE de l'appareil et l'étire à la vue).
      * Rend (sx, sy, angle, s) : 1) mise à l'échelle (sx, sy) autour du centre pour retrouver le

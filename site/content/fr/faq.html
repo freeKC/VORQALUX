@@ -1,0 +1,133 @@
+title: Questions sur le transfert de fichiers par la lumière
+description: Est-ce sûr, quel débit, quels appareils, pourquoi pas un QR code animé, faut-il internet, photosensibilité : réponses tirées des rapports du projet.
+keywords: FAQ transfert optique, écran vers caméra, comparaison QR code animé, transfert hors ligne, sans internet, photosensibilité
+---
+<section class="page-head head-constellation">
+  {{head-art:constellation}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">FAQ</p>
+    <h1>Les questions qu'on pose</h1>
+    <p class="lead">Des réponses courtes, avec la source à chaque fois. Quand quelque chose n'a pas été mesuré, la réponse le dit.</p>
+  </div>
+</section>
+
+<section class="section" aria-label="Questions et réponses">
+  <div class="wrap faq-layout">
+    <nav class="faq-index" aria-label="Questions">
+      <ol>
+        <li class="faq-index-group">À l'usage</li>
+        <li><a href="#surete"><span>Q01</span> Est-ce sûr ?</a></li>
+        <li><a href="#chiffre"><span>Q02</span> Le fichier est-il chiffré ?</a></li>
+        <li><a href="#appareils"><span>Q03</span> Avec quels appareils ?</a></li>
+        <li><a href="#internet"><span>Q04</span> Faut-il internet ?</a></li>
+        <li><a href="#scintillement"><span>Q05</span> Le scintillement est-il dangereux ?</a></li>
+        <li class="faq-index-group">Débit et taille</li>
+        <li><a href="#debit"><span>Q06</span> Quel débit ?</a></li>
+        <li><a href="#taille"><span>Q07</span> Quelle taille de fichier ?</a></li>
+        <li><a href="#interruption"><span>Q08</span> Et si le transfert est interrompu ?</a></li>
+        <li><a href="#qr"><span>Q09</span> Pourquoi pas un QR code animé ?</a></li>
+        <li class="faq-index-group">Le protocole</li>
+        <li><a href="#emetteur"><span>Q10</span> Que sait l'émetteur du transfert ?</a></li>
+        <li><a href="#standard"><span>Q11</span> VORQALUX est-il un standard ouvert ?</a></li>
+        <li><a href="#produit"><span>Q12</span> Puis-je bâtir un produit dessus ?</a></li>
+      </ol>
+    </nav>
+    <div class="faq">
+      <div class="faq-group">
+        <p class="plate-label">À l'usage</p>
+      <details class="qa" id="surete">
+        <summary><span class="qa-n">Q01</span><h2>Est-ce sûr ?</h2></summary>
+        <div class="answer">
+          <p>Le récepteur affiche le nom et la taille de chaque fichier annoncé et demande votre accord avant de le recevoir. Un fichier n'est remis qu'une fois son SHA-256 complet conforme à celui annoncé par l'émetteur : un fichier abîmé ou incomplet n'est jamais enregistré. L'application Android ne demande qu'une autorisation, la caméra, et n'a aucun accès à internet ; elle ne collecte rien (voir la <a href="{{url:privacy}}">politique de confidentialité</a>).</p>
+          <p>Le transfert ne passe par aucun réseau, aucun serveur, aucun intermédiaire, et l'émetteur ne reçoit rien en retour.</p>
+        </div>
+      </details>
+      <details class="qa" id="chiffre">
+        <summary><span class="qa-n">Q02</span><h2>Le fichier est-il chiffré ?</h2></summary>
+        <div class="answer">
+          <p>Aujourd'hui, le fichier est émis tel quel, et son intégrité est vérifiée à l'arrivée par SHA-256. Une option pour chiffrer le fichier, avec un code à saisir pour le recevoir et le décoder, est inscrite à la feuille de route.</p>
+        </div>
+      </details>
+      <details class="qa" id="appareils">
+        <summary><span class="qa-n">Q03</span><h2>Avec quels appareils ?</h2></summary>
+        <div class="answer">
+          <p>Aujourd'hui, l'application Windows et l'application Android, toutes deux construites depuis le code source ; l'application Android est en test fermé sur Google Play. Le couple le plus mesuré est un ordinateur portable Windows qui envoie vers un téléphone Android. Le téléphone peut aussi envoyer, et l'application Windows peut recevoir avec une webcam, plus lentement.</p>
+          <p>Android demande la version 8.0 ou plus récente et une caméra. Linux, macOS, iOS et Meta Quest 3 sont visés ; rien n'y tourne encore. La <a href="{{url:download}}">page Télécharger</a> donne le statut de chaque plateforme.</p>
+        </div>
+      </details>
+      <details class="qa" id="internet">
+        <summary><span class="qa-n">Q04</span><h2>Faut-il internet ?</h2></summary>
+        <div class="answer">
+          <p>Non. Le transfert n'emploie que la lumière de l'écran. Les deux applications fonctionnent hors ligne, et le récepteur Android ne demande aucun accès au réseau. La page de démonstration de ce site doit seulement se charger une fois ; le fichier choisi est ensuite traité dans votre navigateur et n'est envoyé nulle part.</p>
+        </div>
+      </details>
+      <details class="qa" id="scintillement">
+        <summary><span class="qa-n">Q05</span><h2>Le scintillement est-il dangereux ?</h2></summary>
+        <div class="answer">
+          <p>Il peut l'être pour certaines personnes. Pendant l'envoi, l'écran change d'image environ vingt fois par seconde, à luminosité maximale sur le téléphone. Cela peut provoquer des crises chez les personnes atteintes d'épilepsie photosensible. Ne regardez pas un écran qui émet : tournez-le vers la caméra. L'application Android affiche un avertissement avant le premier envoi, et la page de démonstration en affiche un avant l'émetteur. Les animations de ce site sont lentes et ne clignotent jamais.</p>
+        </div>
+      </details>
+      </div>
+      <div class="faq-group">
+        <p class="plate-label">Débit et taille</p>
+      <details class="qa" id="debit">
+        <summary><span class="qa-n">Q06</span><h2>Quel débit ?</h2></summary>
+        <div class="answer">
+          <p>De l'écran d'un ordinateur portable vers un Samsung Galaxy S24+ : 1 303,5 Kio/s utiles pour un fichier de 30 Mio décodé hors ligne sur le PC (<a href="{{report:FF1_seanceB}}" rel="noopener">séance B</a>), et 534 à 797 Kio/s quand le téléphone décode en temps réel en filmant un fichier de 12 Mio (<a href="{{report:H_seance}}" rel="noopener">séance H</a>). Ce sont des mesures sur un écran et un téléphone, le plus souvent des exécutions uniques.</p>
+          <p>Le débit dépend de la caméra, de l'écran, de la distance et de la lumière. Une webcam ou un téléphone ancien va beaucoup moins vite. 1 Mio/s soutenu en temps réel est un objectif, pas un résultat. Le détail est sur la <a href="{{url:research}}">page Recherche</a>.</p>
+        </div>
+      </details>
+      <details class="qa" id="taille">
+        <summary><span class="qa-n">Q07</span><h2>Quelle taille de fichier ?</h2></summary>
+        <div class="answer">
+          <p>Des fichiers de 24 à 30 Mio ont été filmés et reconstruits sur des appareils réels. La couche de transport seule a porté 100 Gio en simulation, avec 10 % de pertes de paquets, SHA-256 identique, mais sans canal optique (<a href="{{report:T09_logical_100GiB}}" rel="noopener">rapport</a>). Aux débits mesurés, un très gros fichier demande longtemps devant l'écran.</p>
+        </div>
+      </details>
+      <details class="qa" id="interruption">
+        <summary><span class="qa-n">Q08</span><h2>Et si le transfert est interrompu ?</h2></summary>
+        <div class="answer">
+          <p>La partie déjà reçue et vérifiée est gardée sur le récepteur. Pointez de nouveau la caméra vers l'écran : la réception reprend où elle s'était arrêtée. Mesuré une fois avec un fichier de 4 Mio arrêté de force puis repris (<a href="{{report:M3_physique_essai2}}" rel="noopener">rapport</a>).</p>
+        </div>
+      </details>
+      <details class="qa" id="qr">
+        <summary><span class="qa-n">Q09</span><h2>Pourquoi pas un QR code animé ?</h2></summary>
+        <div class="answer">
+          <p>Envoyer un fichier d'un écran à une caméra avec des codes animés n'est pas nouveau, et VORQALUX n'en revendique pas l'idée : des QR codes animés et des outils comme libcimbar le font déjà, certains avec des codes fontaine eux aussi. Un QR code statique contient au plus 2 953 octets.</p>
+          <p>VORQALUX vise les gros fichiers, une reprise qui survit à une interruption (les morceaux vérifiés restent sur le disque) et un même flux lisible par des caméras de qualités différentes. Aucune comparaison de débit côte à côte avec un QR code animé ou libcimbar n'a encore été mesurée : ce site ne prétend donc pas aller plus vite.</p>
+        </div>
+      </details>
+      </div>
+      <div class="faq-group">
+        <p class="plate-label">Le protocole</p>
+      <details class="qa" id="emetteur">
+        <summary><span class="qa-n">Q10</span><h2>Que sait l'émetteur du transfert ?</h2></summary>
+        <div class="answer">
+          <p>Rien. Aucun accusé de réception ne revient, par principe : l'émetteur ne peut pas savoir si le fichier est arrivé, il invite donc à regarder l'appareil qui reçoit. Il garde un bouton Arrêter qui coupe l'émission sur-le-champ.</p>
+        </div>
+      </details>
+      <details class="qa" id="standard">
+        <summary><span class="qa-n">Q11</span><h2>VORQALUX est-il un standard ouvert ?</h2></summary>
+        <div class="answer">
+          <p>Il est conçu comme tel. Le format de transport et le premier profil optique sont décrits dans le dépôt public, avec des vecteurs de test issus d'un générateur indépendant ; le code est sous licence Apache 2.0, sans compte ni service obligatoire. Un émetteur ou un récepteur écrit d'après ces documents est compatible avec le format P0/V1 ; le profil rapide, FF1, est décrit pour l'instant par le code de référence. Voir <a href="{{url:developers}}#implement">implémenter le protocole</a>.</p>
+          <p>Le format est expérimental, en version 0.x, et peut encore changer. Une spécification 1.0 est la prochaine étape ; aucun organisme de normalisation ne l'a adoptée, et le code de référence est pour l'instant la seule implémentation.</p>
+        </div>
+      </details>
+      <details class="qa" id="produit">
+        <summary><span class="qa-n">Q12</span><h2>Puis-je bâtir un produit dessus ?</h2></summary>
+        <div class="answer">
+          <p>La licence le permet. Deux bibliothèques Rust existent avec une API 0.x, et un composant Web envoie depuis n'importe quelle page ; voir la <a href="{{url:sdk}}">page SDK</a> et le <a href="{{url:developers}}">guide du développeur</a>.</p>
+        </div>
+      </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section dawn closing" aria-labelledby="faq-next">
+  <div class="wrap closing-row">
+    <h2 id="faq-next">Une autre question</h2>
+    <p>Posez-la dans les « issues » du dépôt ; la réponse citera sa source, comme celles-ci.</p>
+    <p class="cta"><a class="button primary" href="{{repo:issues}}" rel="noopener">Poser la question sur GitHub</a> <a class="button ghost" href="{{url:research}}">Lire les rapports</a> <a class="more" href="{{url:about}}">À propos du projet</a></p>
+  </div>
+</section>

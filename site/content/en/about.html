@@ -1,0 +1,55 @@
+title: About VORQALUX and FreeKC
+description: VORQALUX is an open source research project by FreeKC, built in the open on GitHub: where the figures come from, how to report a mistake, how to take part.
+keywords: VORQALUX, FreeKC, open source, optical file transfer research
+---
+<section class="page-head head-rays">
+  {{head-art:rays}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">About</p>
+    <h1>A research project, built in the open</h1>
+    <p class="lead">VORQALUX is an open source research project by FreeKC. The code, the decision records and every measurement report live in one public GitHub repository.</p>
+  </div>
+</section>
+
+<section class="section night about-band" aria-labelledby="tl-title">
+  <div class="wrap split-grid">
+    <div>
+      <p class="plate-label">Milestones</p>
+      <h2 id="tl-title">Measured, step by step</h2>
+      {{about-facts}}
+    </div>
+    <ol class="timeline">
+      <li class="reveal"><time>2 Dec 2026</time><p>A 4 MiB transfer stopped by force, then resumed and rebuilt with an identical SHA-256. <a href="{{report:M3_physique_essai2}}" rel="noopener">Report</a></p></li>
+      <li class="reveal"><time>3 Dec 2026</time><p>100 GiB through the transport layer in simulation, with 10 % packet loss. <a href="{{report:T09_logical_100GiB}}" rel="noopener">Report</a></p></li>
+      <li class="reveal"><time>4 Dec 2026</time><p>30 MiB filmed in 23.6 s by a phone; 1,303.5 KiB/s useful, decoded offline on a PC. <a href="{{report:FF1_seanceB}}" rel="noopener">Report</a></p></li>
+      <li class="reveal"><time>10 Dec 2026</time><p>12 MiB rebuilt in real time on the phone, in all 8 counted trials. <a href="{{report:H_seance}}" rel="noopener">Report</a></p></li>
+      <li class="reveal"><time>16 Dec 2026</time><p>8 MiB sent from a web page in Chrome to a phone, in 34.5 to 38.3 s. <a href="{{report:WEB_premiers_essais}}" rel="noopener">Report</a></p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section prose" aria-labelledby="who-title">
+  <div class="wrap narrow">
+    <h2 id="who-title">Who makes it, and why</h2>
+    <p>VORQALUX asks a narrow question: how far can a file travel from a screen to a camera when nothing else connects the two devices? No network, no cable, no pairing, not even an acknowledgement. The first goal is plain: move files between your own devices with a Send button and a Receive button. Machines kept off any network are an obvious use, but nothing in VORQALUX has been qualified for security-sensitive work yet.</p>
+    <p>The work is published on GitHub under the <a href="https://github.com/freeKC" rel="noopener">freeKC</a> account. There is no company behind it and no commercial offer.</p>
+
+    <h2>Where the figures come from</h2>
+    <p>Every measurement on this site comes from a report of the repository, and the page links to it; durations marked as calculations are derived from those measurements. Reports say how a figure was obtained: a real screen filmed by a real phone, a software test, a diagnostic run afterwards, a simulation, or nothing yet. Since session G, criteria of measurement sessions are frozen before the counted trials, and results that miss their criterion stay published. The <a href="{{url:research}}">research page</a> lists the main ones; the <a href="{{repo:docs/reports}}" rel="noopener">reports themselves</a> are in French.</p>
+
+    <h2>Reporting a mistake</h2>
+    <p>Open an <a href="{{repo:issues}}" rel="noopener">issue on GitHub</a> with the address of the page and the sentence in question. A figure that does not match its report is a bug, and is fixed like one. Security problems go through the private channel described in the <a href="{{repo:SECURITY.md}}" rel="noopener">security policy</a>, never in a public issue.</p>
+
+    <h2>Taking part</h2>
+    <ul>
+      <li>Questions, ideas and test reports: the <a href="{{repo:issues}}" rel="noopener">issues</a> of the repository.</li>
+      <li>Code: the libraries, the Windows and Android applications and the research tools are all in the <a href="{{repo}}" rel="noopener">repository</a>, under the Apache License 2.0. The <a href="{{url:sdk}}">SDK page</a> says what is stable enough to build on (not much yet).</li>
+      <li>Trying it on other hardware is the most useful help today: most results come from one laptop screen and one phone.</li>
+    </ul>
+
+    <h2>Names and trademarks</h2>
+    <p>VORQALUX is not affiliated with, endorsed by or sponsored by Google, Microsoft, Apple, Meta, Samsung or any other company whose products are named on this site. Android and Google Play are trademarks of Google LLC; Windows and Microsoft Store of Microsoft Corporation; macOS, iOS and App Store of Apple Inc.; Meta Quest of Meta Platforms, Inc.; Galaxy of Samsung Electronics. They are named only to say where VORQALUX runs or was measured.</p>
+    <p>Publisher details and hosting are on the <a href="{{url:legal}}">legal page</a>. The identity kit is on the <a href="{{url:brand}}">brand page</a>.</p>
+  </div>
+</section>

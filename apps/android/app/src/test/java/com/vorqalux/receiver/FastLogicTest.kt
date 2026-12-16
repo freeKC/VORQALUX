@@ -1,5 +1,7 @@
 package com.vorqalux.receiver
 
+import com.vorqalux.receiver.camera.AeRemeter
+import com.vorqalux.receiver.camera.AeRequest
 import com.vorqalux.receiver.camera.FastCameraPlanner
 import com.vorqalux.receiver.camera.FastCaps
 import com.vorqalux.receiver.camera.FastCaptureSettings
@@ -155,7 +157,7 @@ class FastLogicTest {
     }
 
     @Test
-    fun planRefusesWithoutAnnounced4k30OrManualSensor() {
+    fun planRefusesWithoutAnnounced4k30OrAnyExposureControl() {
         assertTrue(FastCameraPlanner.plan(caps(yuv = listOf(YuvSize(Size2(1920, 1080), 16_666_666))), FastCaptureSettings()) is FastPlanResult.Refused)
         assertTrue(FastCameraPlanner.plan(caps(yuv = listOf(YuvSize(Size2(3840, 2160), 50_000_000))), FastCaptureSettings()) is FastPlanResult.Refused)
         assertTrue(FastCameraPlanner.plan(caps(ae = listOf(FpsRange(15, 24))), FastCaptureSettings()) is FastPlanResult.Refused)
@@ -182,6 +184,149 @@ class FastLogicTest {
         assertEquals(1, LockCheck.pending(8_000_000, 120, LockCheck.AF_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p).size)
         assertEquals(2, LockCheck.pending(8_000_000, 110, 1, 2, p).size)
         assertEquals(4, LockCheck.pending(null, null, null, null, p).size)
+    }
+
+    /**
+     * Caméra arrière du Huawei PCT-L29 (relevé `dumpsys media.camera` du 2026-12-14) : LIMITED,
+     * sans MANUAL_SENSOR ; YUV 3840 × 2160 et 1920 × 1080 à 33 331 760 ns ; plages AE réelles.
+     */
+    private fun huaweiCaps() = caps(
+        yuv = listOf(YuvSize(Size2(3840, 2160), 33_331_760), YuvSize(Size2(1920, 1080), 33_331_760)),
+        ae = listOf(
+            FpsRange(12, 15), FpsRange(15, 15), FpsRange(14, 20), FpsRange(20, 20), FpsRange(24, 24),
+            FpsRange(14, 25), FpsRange(25, 25), FpsRange(14, 30), FpsRange(30, 30),
+        ),
+        manual = false,
+        iso = 50 to 3500,
+    ).copy(
+        aeLockAvailable = true,
+        aeCompensationRange = -4 to 4,
+        aeCompensationStepEv = 0.5,
+    )
+
+    @Test
+    fun planFallsBackToLockedAutoExposureWithoutManualSensor() {
+        val p = (FastCameraPlanner.plan(huaweiCaps(), FastCaptureSettings()) as FastPlanResult.Ok).plan
+        assertFalse(p.manualExposure)
+        assertEquals(-4, p.aeCompensation) // −2 IL au pas de 1/2 IL
+        assertEquals(Size2(3840, 2160), p.size)
+        assertEquals(FpsRange(30, 30), p.aeRange)
+        assertTrue(p.awbLock)
+        assertEquals(1, p.notes.size)
+        assertTrue(p.notes[0].contains("AE_LOCK"))
+        assertTrue(p.notes[0].contains("-2 IL"))
+        // Sans plage fixe à 30 i/s, le plan le signale (la cadence n'est plus imposée).
+        val variable = huaweiCaps().copy(aeFpsRanges = listOf(FpsRange(14, 30)))
+        val v = (FastCameraPlanner.plan(variable, FastCaptureSettings()) as FastPlanResult.Ok).plan
+        assertEquals(FpsRange(14, 30), v.aeRange)
+        assertTrue(v.notes.any { it.contains("cadence peut baisser") })
+        // Le plan manuel n'est pas touché quand MANUAL_SENSOR est annoncé.
+        val m = (FastCameraPlanner.plan(huaweiCaps().copy(manualSensor = true), FastCaptureSettings()) as FastPlanResult.Ok).plan
+        assertTrue(m.manualExposure)
+        assertNull(m.aeCompensation)
+        assertTrue(m.notes.isEmpty())
+    }
+
+    @Test
+    fun planRefusesWhenNeitherManualNorLockableAutoExposure() {
+        val noLock = huaweiCaps().copy(aeLockAvailable = false)
+        assertTrue(FastCameraPlanner.plan(noLock, FastCaptureSettings()) is FastPlanResult.Refused)
+        val noAeOn = huaweiCaps().copy(aeModes = listOf(0))
+        assertTrue(FastCameraPlanner.plan(noAeOn, FastCaptureSettings()) is FastPlanResult.Refused)
+        // MANUAL_SENSOR sans AE_MODE_OFF : secours si le verrou AE existe.
+        val noOff = huaweiCaps().copy(manualSensor = true, aeModes = listOf(1, 2))
+        assertFalse((FastCameraPlanner.plan(noOff, FastCaptureSettings()) as FastPlanResult.Ok).plan.manualExposure)
+    }
+
+    @Test
+    fun aeCompensationIsRoundedToTheStepAndClampedToTheRange() {
+        assertEquals(-4, FastCameraPlanner.aeCompensationFor(-2.0, -4 to 4, 0.5))
+        assertEquals(-6, FastCameraPlanner.aeCompensationFor(-2.0, -12 to 12, 1.0 / 3))
+        assertEquals(-2, FastCameraPlanner.aeCompensationFor(-2.0, -2 to 2, 1.0 / 3))
+        assertEquals(-2, FastCameraPlanner.aeCompensationFor(-2.0, -8 to 8, 1.0))
+        assertNull(FastCameraPlanner.aeCompensationFor(-2.0, 0 to 0, 0.5))
+        assertNull(FastCameraPlanner.aeCompensationFor(-2.0, null, 0.5))
+        assertNull(FastCameraPlanner.aeCompensationFor(-2.0, -4 to 4, null))
+        assertNull(FastCameraPlanner.aeCompensationFor(-2.0, -4 to 4, 0.0))
+    }
+
+    @Test
+    fun lockCheckInFallbackWaitsForTheAeLockInsteadOfExposureAndIso() {
+        val p = (FastCameraPlanner.plan(huaweiCaps(), FastCaptureSettings()) as FastPlanResult.Ok).plan
+        // Pose et ISO libres (choisis par l'AE) : seul l'état AE compte.
+        assertTrue(LockCheck.pending(21_000_000, 640, LockCheck.AF_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p, LockCheck.AE_LOCKED).isEmpty())
+        assertEquals(listOf("AE 2"), LockCheck.pending(8_000_000, 110, LockCheck.AF_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p, 2))
+        assertEquals(3, LockCheck.pending(null, null, null, null, p, null).size)
+        // En mode manuel, l'état AE n'est pas consulté.
+        val m = (FastCameraPlanner.plan(caps(), FastCaptureSettings()) as FastPlanResult.Ok).plan
+        assertTrue(LockCheck.pending(8_000_000, 110, LockCheck.AF_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, m, null).isEmpty())
+    }
+
+    @Test
+    fun aeRequestKeepsTheManualPathAndLocksOnlyInFallback() {
+        val m = (FastCameraPlanner.plan(caps(), FastCaptureSettings()) as FastPlanResult.Ok).plan
+        // Manuel : chauffe AE_MODE_ON + plage ; verrou AE_MODE_OFF + pose, ISO, durée ; ni compensation ni AE_LOCK.
+        assertEquals(AeRequest(aeOff = false, targetFps = FpsRange(30, 30)), FastCameraPlanner.aeRequest(m, lock = false))
+        assertEquals(
+            AeRequest(aeOff = true, exposureNs = 8_000_000L, iso = 110, frameDurationNs = 33_333_333L),
+            FastCameraPlanner.aeRequest(m, lock = true),
+        )
+        val f = (FastCameraPlanner.plan(huaweiCaps(), FastCaptureSettings()) as FastPlanResult.Ok).plan
+        assertEquals(
+            AeRequest(aeOff = false, targetFps = FpsRange(30, 30), compensation = -4, aeLock = false),
+            FastCameraPlanner.aeRequest(f, lock = false),
+        )
+        assertEquals(
+            AeRequest(aeOff = false, targetFps = FpsRange(30, 30), compensation = -4, aeLock = true),
+            FastCameraPlanner.aeRequest(f, lock = true),
+        )
+    }
+
+    @Test
+    fun aeIsReadyToLockOnlyOnceConverged() {
+        assertTrue(LockCheck.aeReadyToLock(LockCheck.AE_CONVERGED))
+        assertTrue(LockCheck.aeReadyToLock(LockCheck.AE_FLASH_REQUIRED))
+        assertFalse(LockCheck.aeReadyToLock(1)) // SEARCHING
+        assertFalse(LockCheck.aeReadyToLock(0)) // INACTIVE
+        assertFalse(LockCheck.aeReadyToLock(null))
+    }
+
+    @Test
+    fun remeterAfterQuietLockedCaptureWithAGrowingDelay() {
+        val r = AeRemeter(afterMs = 5_000, maxMs = 20_000)
+        assertFalse(r.update(0, running = false, allSymbols = 0))
+        assertFalse(r.update(1_000, running = true, allSymbols = 0)) // verrou : départ du délai
+        assertFalse(r.update(5_999, running = true, allSymbols = 0))
+        assertTrue(r.update(6_000, running = true, allSymbols = 0))
+        // Pendant la nouvelle mesure (pas en capture), le délai repart au verrou suivant ; il a doublé.
+        assertFalse(r.update(6_250, running = false, allSymbols = 0))
+        assertFalse(r.update(8_000, running = true, allSymbols = 0))
+        assertFalse(r.update(17_999, running = true, allSymbols = 0))
+        // Des symboles arrivent : pas de nouvelle mesure tant qu'ils arrivent, délai ramené à 5 s.
+        assertFalse(r.update(18_000, running = true, allSymbols = 40))
+        assertFalse(r.update(20_000, running = true, allSymbols = 90))
+        assertFalse(r.update(24_999, running = true, allSymbols = 90))
+        // Signal perdu 5 s : nouvelle mesure (l'utilisateur a pu changer de cible).
+        assertTrue(r.update(25_000, running = true, allSymbols = 90))
+        assertFalse(r.update(25_250, running = true, allSymbols = 90))
+        // Toujours rien : 10 s, puis 20 s, puis 20 s (plafond).
+        assertFalse(r.update(34_999, running = true, allSymbols = 90))
+        assertTrue(r.update(35_000, running = true, allSymbols = 90))
+        assertFalse(r.update(54_999, running = true, allSymbols = 90))
+        assertTrue(r.update(55_000, running = true, allSymbols = 90))
+        assertFalse(r.update(74_999, running = true, allSymbols = 90))
+        assertTrue(r.update(75_000, running = true, allSymbols = 90))
+        r.reset()
+        assertFalse(r.update(80_000, running = true, allSymbols = 90))
+        assertFalse(r.update(84_999, running = true, allSymbols = 90))
+        assertTrue(r.update(85_000, running = true, allSymbols = 90))
+    }
+
+    @Test
+    fun evIsShownWithAtMostOneFrenchDecimal() {
+        assertEquals("-2", FastCameraPlanner.formatEv(-2.0))
+        assertEquals("-1,7", FastCameraPlanner.formatEv(-5 * (1.0 / 3)))
+        assertEquals("-2", FastCameraPlanner.formatEv(-6 * (1.0 / 3)))
     }
 
     @Test

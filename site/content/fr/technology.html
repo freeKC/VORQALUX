@@ -1,0 +1,123 @@
+title: Comment marche le transfert écran vers caméra
+description: Comment VORQALUX change un fichier en lumière, puis en fichier : arbre de Merkle, code fontaine RaptorQ (RFC 6330), trames protégées par LDPC, contrôle SHA-256.
+keywords: transfert écran vers caméra, transfert optique, RaptorQ, code fontaine, sens unique, air gap
+---
+<section class="page-head head-rays">
+  {{head-art:rays}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Technologie</p>
+    <h1>Du fichier à la lumière, de la lumière au même fichier</h1>
+    <p class="lead">Un ordinateur ou un téléphone affiche une suite d'images. Un autre appareil les filme, reconstruit le fichier et vérifie son SHA-256. La lumière de l'écran vers la caméra est le seul canal : toute la conception en découle.</p>
+  </div>
+</section>
+
+<section class="section principle-band" aria-label="Principe">
+  <div class="wrap">
+    {{shot:principle|<span class="tag tag-measured">Démontré</span> Le principe : un écran affiche le fichier sous forme d'images qui changent très vite, la lumière porte les données, une caméra les lit, puis le fichier est reconstruit et vérifié. Illustration : le motif dessiné à l'écran n'est pas une trame VORQALUX réelle.}}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="rules-title">
+  <div class="wrap">
+    <h2 id="rules-title">Cinq règles valables partout</h2>
+    <ul class="rules">
+      <li><h3>De l'écran vers la caméra seulement</h3><p>Le seul canal est la lumière émise par l'écran et captée par la caméra.</p></li>
+      <li><h3>Aucun canal de retour</h3><p>Ni Bluetooth, ni Wi-Fi, ni son, ni liaison de données USB, ni QR code dans l'autre sens.</p></li>
+      <li><h3>Aucun appairage</h3><p>L'émetteur et le récepteur ne se présentent jamais l'un à l'autre.</p></li>
+      <li><h3>Aucun acquittement</h3><p>Ni ACK ni NACK : l'émetteur ne sait jamais ce qui a été reçu.</p></li>
+      <li><h3>Aucun serveur</h3><p>Les deux programmes fonctionnent hors ligne. Le récepteur Android ne demande pas l'accès au réseau.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="chain-title">
+  <div class="wrap">
+    <h2 id="chain-title">La chaîne, étape par étape</h2>
+    <p class="section-lead">Chaque étage est une bibliothèque du dépôt (noms en chasse fixe). L'émission et la réception forment deux bibliothèques séparées.</p>
+    <ol class="pipeline">
+      <li><span class="stage">Fichier source</span></li>
+      <li><span class="stage">Morceaux, manifeste et arbre de Merkle</span><code>vq-content</code></li>
+      <li><span class="stage">Code fontaine RaptorQ (RFC 6330)</span><code>vq-fountain</code></li>
+      <li><span class="stage">Paquets et blocs FF1 avec correction d'erreurs</span><code>vq-wire · vq-softfec</code></li>
+      <li><span class="stage">Ordonnancement de ce que porte chaque image</span><code>vq-sched</code></li>
+      <li><span class="stage">Modulation et rendu plein écran</span><code>vorqalux-tx</code></li>
+      <li class="is-light"><span class="stage">Lumière seulement</span></li>
+      <li><span class="stage">Capture par la caméra</span><code>Android · webcam</code></li>
+      <li><span class="stage">Détection et démodulation</span><code>vq-phy · vq-fast</code></li>
+      <li><span class="stage">Récepteur persistant et décodage</span><code>vq-rx · vorqalux-rx</code></li>
+      <li><span class="stage">Fichier, SHA-256 vérifié</span></li>
+    </ol>
+    <div class="cols-2">
+      <div>
+        <h3>Pourquoi un code fontaine</h3>
+        <p>Sans canal de retour, le récepteur ne peut pas redemander ce qu'il a manqué. L'émetteur émet donc en continu des symboles codés avec RaptorQ, le code fontaine de la <a href="https://www.rfc-editor.org/rfc/rfc6330" rel="noopener">RFC 6330</a>, et n'importe quel ensemble suffisant d'entre eux reconstruit le fichier, quels qu'ils soient : un récepteur qui arrive en retard, perd des images ou ne lit qu'une partie du signal recueille quand même des symboles utiles, et reconstruit le fichier dès qu'il en a assez.</p>
+      </div>
+      <div>
+        <h3>Pourquoi un SHA-256 à la fin</h3>
+        <p>L'émetteur annonce le fichier dans un manifeste : nom, taille et empreinte. Les morceaux sont vérifiés par un arbre de Merkle à leur arrivée, et le fichier n'est publié que si son SHA-256 complet correspond au manifeste. Un fichier qui n'est pas identique n'est jamais remis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section split" aria-labelledby="resume-title">
+  <div class="wrap split-grid">
+    <div>
+      <h2 id="resume-title">Arrêté en route, terminé plus tard</h2>
+      <p>Le récepteur garde sur le disque les morceaux vérifiés. Si le transfert s'arrête, parce que le téléphone a bougé ou que l'application a été fermée, la partie déjà reçue est conservée et la réception reprend où elle en était.</p>
+      <p>Mesuré une fois, le 2 décembre 2026 : un transfert de 4 Mio arrêté de force en pleine réception, puis repris, reconstruit avec un SHA-256 identique. <a href="{{report:M3_physique_essai2}}">Rapport</a></p>
+    </div>
+    <figure class="diagram">
+      {{diagram:03-resume|Quatre étapes d'un transfert : départ, interruption avec progression conservée, reprise, puis vérification par SHA-256}}
+      <figcaption><span class="tag tag-measured">Démontré</span> Reprise persistante mesurée une fois. Les pourcentages sont illustratifs, ce n'est pas un banc de mesure.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="profiles-title">
+  <div class="wrap">
+    <h2 id="profiles-title">Profils optiques : des expériences, pas un standard</h2>
+    <p class="section-lead">Un profil décrit comment les données sont dessinées à l'écran. Tous sont expérimentaux : formats, paramètres et codes peuvent changer sans préavis.</p>
+    <dl class="profiles">
+      <div><dt>P0, P1</dt><dd>Les premiers profils, repérés à l'écran par des marqueurs. P0 a porté les premiers transferts physiques et le premier transfert interrompu puis repris.</dd></div>
+      <div><dt>FF1</dt><dd>Le profil rapide : des cellules de luminance regroupées en blocs protégés par des codes LDPC à décision souple. C'est lui qui porte les débits mesurés cités sur ce site.</dd></div>
+      <div><dt>FF1-H</dt><dd>Une révision de FF1 qui mêle plusieurs types de blocs dans une même émission, pour que des récepteurs de qualités différentes y trouvent chacun de quoi lire. Un premier pas vers le profil universel à l'étude.</dd></div>
+    </dl>
+    {{shot:app-send|<span class="tag tag-measured">Trame réelle</span> Une image FF1 telle que l'affiche l'application Android pendant l'envoi (capture d'écran). Contrairement aux illustrations, c'est une vraie trame VORQALUX : marqueurs aux coins, règles sur les côtés, données au centre.}}
+  </div>
+</section>
+
+<section class="section split" aria-labelledby="multi-title">
+  <div class="wrap split-grid reverse">
+    <figure class="diagram">
+      {{diagram:04-multisensor|Trois chaînes de caméra d'un même téléphone, ultra grand-angle, principale et téléobjectif, alimentent un collecteur de fragments commun qui produit un seul fichier vérifié}}
+      <figcaption><span class="tag tag-dev">En développement</span> Architecture prototype. Aucun gain de performance établi.</figcaption>
+    </figure>
+    <div>
+      <h2 id="multi-title">Plusieurs capteurs, un seul fichier</h2>
+      <p>Un mode Android expérimental ouvre jusqu'à trois caméras du même téléphone et alimente un récepteur commun, qui écarte les doublons et garde chaque fragment nouveau.</p>
+      <p>La comparaison d'une caméra avec deux, dans une séance aux critères publiés d'avance, est sur la <a href="{{url:research}}">page Recherche</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="safety-title">
+  <div class="wrap">
+    <h2 id="safety-title">Précautions et consentement</h2>
+    <div class="cols-3">
+      <div class="card">
+        <h3>Avertissement de scintillement</h3>
+        <p>Le signal scintille, en plein écran. L'application Android affiche un avertissement de photosensibilité avant le premier envoi. Les personnes atteintes d'épilepsie photosensible ou sensibles aux lumières clignotantes ne doivent pas le regarder.</p>
+      </div>
+      <div class="card">
+        <h3>Arrêt immédiat</h3>
+        <p>Une émission peut toujours être arrêtée sur-le-champ. Comme l'émetteur ne reçoit rien, l'arrêter est la seule commande dont il a besoin.</p>
+      </div>
+      <div class="card">
+        <h3>Votre accord d'abord</h3>
+        <p>Avant chaque fichier, le récepteur affiche son nom et sa taille et demande s'il faut le recevoir. Rien n'est accepté automatiquement.</p>
+      </div>
+    </div>
+  </div>
+</section>

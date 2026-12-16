@@ -24,6 +24,24 @@ class OverlayGeometryTest {
         assertEquals(0, OverlayGeometry.imageRotation(270, 90, true))
     }
 
+    /** Cadre de visée : taille de l'image entière dans la zone d'aperçu, bandes noires déduites. */
+    @Test
+    fun fittedSizeIsTheWholeImageInsideTheView() {
+        // Portrait, capteur à 90° : l'aperçu 1920 × 1080 s'affiche en 9:16 ; zone plus large que
+        // l'image : bandes à gauche et à droite.
+        val (w1, h1) = OverlayGeometry.fittedSize(1920.0, 1080.0, 90, 0, 400.0, 500.0)
+        assertEquals(281.25, w1, 1e-9)
+        assertEquals(500.0, h1, 1e-9)
+        // Paysage (ROTATION_90) : image 16:9 ; zone plus haute que l'image : bandes en haut et en bas.
+        val (w2, h2) = OverlayGeometry.fittedSize(1920.0, 1080.0, 90, 90, 800.0, 600.0)
+        assertEquals(800.0, w2, 1e-9)
+        assertEquals(450.0, h2, 1e-9)
+        // Paysage inversé : même taille.
+        assertEquals(w2 to h2, OverlayGeometry.fittedSize(1920.0, 1080.0, 90, 270, 800.0, 600.0))
+        // Zone exactement au rapport de l'image : elle est remplie.
+        assertEquals(360.0 to 640.0, OverlayGeometry.fittedSize(1920.0, 1080.0, 90, 0, 360.0, 640.0))
+    }
+
     /** Même formule que `to_display` de crates/phy/src/demod.rs. */
     @Test
     fun toDisplayMatchesVqPhy() {

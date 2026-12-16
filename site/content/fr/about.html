@@ -1,0 +1,55 @@
+title: À propos de VORQALUX et de FreeKC
+description: VORQALUX est un projet de recherche à code ouvert de FreeKC, mené en public sur GitHub : d'où viennent les chiffres, signaler une erreur, participer.
+keywords: VORQALUX, FreeKC, code ouvert, recherche transfert optique
+---
+<section class="page-head head-rays">
+  {{head-art:rays}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">À propos</p>
+    <h1>Un projet de recherche mené en public</h1>
+    <p class="lead">VORQALUX est un projet de recherche à code ouvert de FreeKC. Le code, les décisions d'architecture et chaque rapport de mesure sont dans un seul dépôt GitHub public.</p>
+  </div>
+</section>
+
+<section class="section night about-band" aria-labelledby="tl-title">
+  <div class="wrap split-grid">
+    <div>
+      <p class="plate-label">Jalons</p>
+      <h2 id="tl-title">Mesuré, étape par étape</h2>
+      {{about-facts}}
+    </div>
+    <ol class="timeline">
+      <li class="reveal"><time>2 déc. 2026</time><p>Un transfert de 4 Mio arrêté de force, puis repris et reconstruit avec un SHA-256 identique. <a href="{{report:M3_physique_essai2}}" rel="noopener">Rapport</a></p></li>
+      <li class="reveal"><time>3 déc. 2026</time><p>100 Gio par la couche de transport en simulation, avec 10 % de pertes de paquets. <a href="{{report:T09_logical_100GiB}}" rel="noopener">Rapport</a></p></li>
+      <li class="reveal"><time>4 déc. 2026</time><p>30 Mio filmés en 23,6 s par un téléphone ; 1 303,5 Kio/s utiles, décodés hors ligne sur PC. <a href="{{report:FF1_seanceB}}" rel="noopener">Rapport</a></p></li>
+      <li class="reveal"><time>10 déc. 2026</time><p>12 Mio reconstruits en temps réel sur le téléphone, dans les 8 essais comptés. <a href="{{report:H_seance}}" rel="noopener">Rapport</a></p></li>
+      <li class="reveal"><time>16 déc. 2026</time><p>8 Mio envoyés depuis une page web dans Chrome vers un téléphone, en 34,5 à 38,3 s. <a href="{{report:WEB_premiers_essais}}" rel="noopener">Rapport</a></p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section prose" aria-labelledby="who-title">
+  <div class="wrap narrow">
+    <h2 id="who-title">Qui le fait, et pourquoi</h2>
+    <p>VORQALUX pose une question précise : jusqu'où un fichier peut-il aller d'un écran à une caméra quand rien d'autre ne relie les deux appareils ? Ni réseau, ni câble, ni appairage, pas même un accusé de réception. Le premier but est simple : passer des fichiers d'un de ses appareils à un autre avec un bouton Envoyer et un bouton Recevoir. Les machines tenues hors de tout réseau en sont un usage évident, mais rien dans VORQALUX n'a encore été qualifié pour un usage sensible en sécurité.</p>
+    <p>Le travail est publié sur GitHub, sous le compte <a href="https://github.com/freeKC" rel="noopener">freeKC</a>. Il n'y a ni société derrière, ni offre commerciale.</p>
+
+    <h2>D'où viennent les chiffres</h2>
+    <p>Chaque mesure de ce site vient d'un rapport du dépôt, et la page y renvoie ; les durées marquées comme calculs en sont dérivées. Les rapports disent comment le chiffre a été obtenu : un vrai écran filmé par un vrai téléphone, un test logiciel, un diagnostic fait après coup, une simulation, ou rien encore. Depuis la séance G, les critères des séances de mesure sont gelés avant les essais comptés, et les résultats qui manquent leur critère restent publiés. La <a href="{{url:research}}">page Recherche</a> reprend les principaux ; les <a href="{{repo:docs/reports}}" rel="noopener">rapports eux-mêmes</a> sont en français.</p>
+
+    <h2>Signaler une erreur</h2>
+    <p>Ouvrez une <a href="{{repo:issues}}" rel="noopener">« issue » sur GitHub</a> avec l'adresse de la page et la phrase en cause. Un chiffre qui ne correspond pas à son rapport est un défaut, corrigé comme tel. Les problèmes de sécurité passent par le canal privé décrit dans la <a href="{{repo:SECURITY.md}}" rel="noopener">politique de sécurité</a>, jamais par une « issue » publique.</p>
+
+    <h2>Participer</h2>
+    <ul>
+      <li>Questions, idées et comptes rendus d'essais : les <a href="{{repo:issues}}" rel="noopener">« issues »</a> du dépôt.</li>
+      <li>Code : les bibliothèques, les applications Windows et Android et les outils de recherche sont tous dans le <a href="{{repo}}" rel="noopener">dépôt</a>, sous licence Apache 2.0. La <a href="{{url:sdk}}">page SDK</a> dit ce qui est assez stable pour bâtir dessus (peu de chose pour l'instant).</li>
+      <li>Essayer sur d'autres appareils est l'aide la plus utile aujourd'hui : la plupart des résultats viennent d'un seul écran d'ordinateur portable et d'un seul téléphone.</li>
+    </ul>
+
+    <h2>Noms et marques</h2>
+    <p>VORQALUX n'est affilié à aucune des sociétés dont les produits sont cités sur ce site, ni soutenu ou parrainé par elles : Google, Microsoft, Apple, Meta, Samsung ou d'autres. Android et Google Play sont des marques de Google LLC ; Windows et Microsoft Store, de Microsoft Corporation ; macOS, iOS et App Store, d'Apple Inc. ; Meta Quest, de Meta Platforms, Inc. ; Galaxy, de Samsung Electronics. Elles ne sont citées que pour dire où VORQALUX tourne ou a été mesuré.</p>
+    <p>L'éditeur et l'hébergeur figurent dans les <a href="{{url:legal}}">mentions légales</a>. Le kit d'identité est sur la page <a href="{{url:brand}}">Identité visuelle</a>.</p>
+  </div>
+</section>

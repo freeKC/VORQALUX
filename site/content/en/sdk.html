@@ -1,0 +1,54 @@
+title: Rust SDK and libraries for optical transfer
+description: Integrate screen-to-camera file transfer: Rust crates vorqalux-tx and vorqalux-rx (0.x API), a C interface and a Kotlin SDK on the way, a web component.
+keywords: Rust SDK, optical transfer library, WebAssembly, Kotlin, C ABI, screen to camera
+---
+<section class="page-head head-code">
+  {{head-art:code}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Libraries and SDK</p>
+    <h1>Two libraries: one to emit, one to receive</h1>
+    <p class="lead">Emission and reception are separate libraries, so that an application that only sends carries no reception code, and the other way round. Today they exist as Rust crates with an unstable API; the bindings for other languages are being prepared.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="arch-title">
+  <div class="wrap split-grid">
+    <div>
+      <h2 id="arch-title">The target architecture</h2>
+      <p>One portable core in Rust, exposed through a C interface, native bindings and WebAssembly, so that each platform integrates the same engine rather than a rewrite.</p>
+      <ul class="checks">
+        <li>Blind sender: nothing in the emission library depends on a receiver or reflects its progress.</li>
+        <li>No network access in either library.</li>
+        <li>Consent stays with the application: the library never accepts a file on its own.</li>
+        <li>The received file is published only after its complete SHA-256 is verified.</li>
+      </ul>
+    </div>
+    <figure class="diagram diagram-wide">
+      {{diagram:05-sdk|Two portable Rust libraries, vorqalux-tx for optical transmission and vorqalux-rx for optical reception, meant to reach Windows, Android, iOS, macOS, Linux, the Web and XR}}
+      <figcaption><span class="tag tag-target">Target</span> Target ecosystem, not a list of supported platforms.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="components-title">
+  <div class="wrap">
+    <h2 id="components-title">Components and their status</h2>
+    <p class="section-lead">Code examples are shown only when they exist in the repository. The API is not stable: anything here may change before a 1.0 version.</p>
+    {{sdk}}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="open-title">
+  <div class="wrap">
+    <h2 id="open-title">An open protocol under the libraries</h2>
+    <p>The libraries are the reference implementation of a protocol designed as an open standard: transport format and first optical profile written down in the repository, independent test vectors, Apache License 2.0. You can use these crates, or write your own sender or receiver for the documented P0/V1 format (FF1 is described by the reference code for now). <a href="{{url:developers}}#implement">Implementing the protocol</a>.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="help-title">
+  <div class="wrap">
+    <h2 id="help-title">Questions and contributions</h2>
+    <p>The source code is public under the Apache License 2.0. Questions, integration needs and bug reports go through the <a href="{{repo:issues}}">issues of the repository</a>. Security problems must be reported privately: see the <a href="{{repo:SECURITY.md}}">security policy</a>.</p>
+  </div>
+</section>

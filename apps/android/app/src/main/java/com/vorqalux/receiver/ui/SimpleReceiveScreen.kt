@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -255,8 +256,10 @@ private fun CameraLayout(
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                Viewfinder(fvm, ui, stage, Modifier.fillMaxWidth().weight(0.55f))
-                StatusPanel(fvm, ui, snap, stage, exiting, retry, leave, Modifier.fillMaxWidth().weight(0.45f))
+                // Portrait : l'image de la caméra (9:16) est bornée par la hauteur de la zone ;
+                // près des deux tiers de l'écran lui vont, le panneau d'état défile s'il le faut.
+                Viewfinder(fvm, ui, stage, Modifier.fillMaxWidth().weight(0.64f))
+                StatusPanel(fvm, ui, snap, stage, exiting, retry, leave, Modifier.fillMaxWidth().weight(0.36f))
             }
         }
     }
@@ -264,25 +267,43 @@ private fun CameraLayout(
 
 @Composable
 private fun Viewfinder(fvm: FastViewModel, ui: FastUiState, stage: SimpleRxStage, modifier: Modifier) {
-    Box(modifier.clipToBounds().background(Color.Black)) {
-        if (ui.phase == FastPhase.CAPTURE && !ui.userPaused) {
-            FastCameraView(fvm, Modifier.fillMaxSize())
-            // Cadre de visée : simple repère, l'écran émetteur n'a pas à le remplir exactement.
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .padding(28.dp)
-                    .border(2.dp, VqBrand.PhotonBlue.copy(alpha = 0.8f), RoundedCornerShape(12.dp)),
+    BoxWithConstraints(modifier.clipToBounds().background(Color.Black)) {
+        // Cadre de visée posé sur l'image de la caméra elle-même (l'aperçu montre l'image
+        // entière, avec des bandes noires), en retrait de 5 % : tout ce qui est dans le cadre
+        // est vu par le récepteur, l'écran émetteur doit y tenir en entier, le plus grand
+        // possible. Aucun cadre tant que la taille de l'aperçu n'est pas connue.
+        val cam by fvm.cameraStatus.collectAsStateWithLifecycle()
+        val capturing = ui.phase == FastPhase.CAPTURE && !ui.userPaused
+        val frame = cam.plan?.previewSize?.takeIf { capturing }?.let { ps ->
+            val (fw, fh) = OverlayGeometry.fittedSize(
+                ps.width.toDouble(), ps.height.toDouble(), cam.sensorOrientation, fvm.displayRotation,
+                maxWidth.value.toDouble(), maxHeight.value.toDouble(),
             )
+            val inset = minOf(fw, fh) * 0.05
+            Triple(fw - 2 * inset, fh - 2 * inset, inset)
+        }
+        if (capturing) {
+            FastCameraView(fvm, Modifier.fillMaxSize())
+            if (frame != null) {
+                Box(
+                    Modifier
+                        .align(Alignment.Center)
+                        .size(frame.first.dp, frame.second.dp)
+                        .border(2.dp, VqBrand.PhotonBlue.copy(alpha = 0.8f), RoundedCornerShape(12.dp)),
+                )
+            }
         } else {
             CircularProgressIndicator(Modifier.align(Alignment.Center), color = VqBrand.PhotonBlue)
         }
         if (stage == SimpleRxStage.SEARCHING || stage == SimpleRxStage.RECEIVING || stage == SimpleRxStage.OPENING) {
+            // La consigne se pose À L'INTÉRIEUR du cadre, au-dessus de son bord bas (elle le
+            // chevauchait quand le cadre descendait jusqu'en bas de la zone).
+            val aimBottom = frame?.let { (maxHeight.value - it.second) / 2 + 12.0 } ?: 12.0
             Text(
                 PlainText.AIM,
                 Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(12.dp)
+                    .padding(start = 12.dp, end = 12.dp, bottom = aimBottom.dp)
                     .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 color = Color.White,
@@ -504,7 +525,14 @@ private fun DetailsBlock(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot
     TextButton(onClick = { open = !open }) { Text(PlainText.DETAILS, color = VqBrand.MutedDark) }
     if (!open) return
     val lines = buildList {
-        ui.active?.let { add("Réglages de la session : pose ${Format.exposure(it.exposureNs)}, ISO ${it.iso}, fils ${it.frontThreads}, trace native ${if (it.nativeTrace) "oui" else "non"}") }
+        ui.active?.let {
+            val exposure = if (cam.plan?.manualExposure == false) {
+                "exposition automatique verrouillée (pose et ISO manuels indisponibles sur cette caméra)"
+            } else {
+                "pose ${Format.exposure(it.exposureNs)}, ISO ${it.iso}"
+            }
+            add("Réglages de la session : $exposure, fils ${it.frontThreads}, trace native ${if (it.nativeTrace) "oui" else "non"}")
+        }
         add("Parcours simple : ${if (ui.simple) "oui (accord demandé pour chaque manifeste ; refusés pendant cette ouverture : ${ui.refused.size})" else "non"}")
         ui.question?.let { add("Question : ${it.decision} pour ${it.manifest.manifestId}") }
         add("Phase : ${ui.phase}")

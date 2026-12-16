@@ -19,9 +19,14 @@
 #   6. WebAssembly (MIG-9a), BLOQUANT : cargo build --target wasm32-unknown-unknown
 #      --no-default-features de vq-wire, vq-content, vq-fountain, vq-frame, vq-softfec, vq-p0,
 #      vq-ff1, vq-sched (depuis MIG-9b), vq-phy et vq-fast (depuis MIG-9d), vq-rx (depuis MIG-9c),
-#      vq-abi (depuis MIG-10a) ;
+#      vq-abi (depuis MIG-10a), vorqalux-tx (émetteur Web, IND-I3-02) ;
 #      démonstration crates/wasm-smoke (hors workspace) : fmt, clippy et test natif, module
-#      .wasm, puis node tools/wasm_smoke.mjs (Node requis : son absence est un échec).
+#      .wasm, puis node tools/wasm_smoke.mjs (Node requis : son absence est un échec) ;
+#      émetteur Web crates/web-tx (hors workspace, IND-I3-02) : fmt, clippy (natif et wasm32) et
+#      tests natifs (trames de l'émission native du téléphone, attendu.txt), module .wasm, puis
+#      node tools/web_tx.mjs controle (trames du module identiques à l'émission native) et
+#      aller-retour (trames du module relues par `vorqalux-lab fast-decode`, construit ici :
+#      fichier reconstruit, changement de taille poursuivi).
 #
 # --wasm-seul : étape 6 seule (démonstration WebAssembly en une commande). -j N : parallélisme de
 # cargo et des tests (défaut 4). --sortie : dossier des journaux (défaut : un
@@ -95,9 +100,47 @@ smoke_node() {
   fi
   node tools/wasm_smoke.mjs "$module_smoke" "$smoke/attendu.txt"
 }
+# Émetteur Web (IND-I3-02) : même schéma que la démonstration (crate hors workspace, Cargo.lock
+# copié puis supprimé, répertoire de construction à part).
+web=crates/web-tx
+cible_web="${CARGO_TARGET_DIR:-$depot/target}"
+cible_web="${cible_web%/}-web-tx"
+module_web="$cible_web/wasm32-unknown-unknown/release/vq_web_tx.wasm"
+web_natif() {
+  cp Cargo.lock "$web/Cargo.lock" || return 1
+  local rc=0
+  (cd "$web" && export CARGO_TARGET_DIR="$cible_web" \
+    && cargo fmt -- --check \
+    && cargo clippy --all-targets --offline -j "$j" -- -D warnings \
+    && cargo clippy --target wasm32-unknown-unknown --offline -j "$j" -- -D warnings \
+    && cargo test --offline -j "$j" -- --test-threads="$j") || rc=$?
+  rm -f "$web/Cargo.lock"
+  return "$rc"
+}
+web_module() {
+  cp Cargo.lock "$web/Cargo.lock" || return 1
+  local rc=0
+  (cd "$web" && CARGO_TARGET_DIR="$cible_web" \
+    cargo build --release --target wasm32-unknown-unknown --offline -j "$j") || rc=$?
+  rm -f "$web/Cargo.lock"
+  [ "$rc" -eq 0 ] && ls -l "$module_web"
+  return "$rc"
+}
+web_node() {
+  command -v node > /dev/null 2>&1 || { echo "Node absent : émetteur Web NON EXÉCUTÉ"; return 1; }
+  node tools/web_tx.mjs controle "$module_web" "$web/attendu.txt"
+}
+web_aller_retour() {
+  command -v node > /dev/null 2>&1 || { echo "Node absent : aller-retour Web NON EXÉCUTÉ"; return 1; }
+  cargo build -p vorqalux-lab --locked --offline -j "$j" || return 1
+  local cli="${CARGO_TARGET_DIR:-$depot/target}"
+  cli="${cli%/}/debug/vorqalux-lab"
+  [ -x "$cli" ] || cli="$cli.exe"
+  node tools/web_tx.mjs aller-retour "$module_web" "$cli" "$sortie/web_aller_retour"
+}
 etapes_wasm() {
   local c
-  for c in vq-wire vq-content vq-fountain vq-frame vq-softfec vq-p0 vq-ff1 vq-sched vq-phy vq-fast vq-rx vq-abi; do
+  for c in vq-wire vq-content vq-fountain vq-frame vq-softfec vq-p0 vq-ff1 vq-sched vq-phy vq-fast vq-rx vq-abi vorqalux-tx; do
     etape "wasm_$c" oui cargo build -p "$c" --target wasm32-unknown-unknown --no-default-features \
       --locked --offline -j "$j"
   done
@@ -105,6 +148,12 @@ etapes_wasm() {
   etape wasm_smoke_module oui smoke_module
   etape wasm_smoke_node oui smoke_node
   tail -1 "$sortie/wasm_smoke_node.txt" | sed 's/^/      /'
+  etape web_natif oui web_natif
+  etape web_module oui web_module
+  etape web_node oui web_node
+  tail -1 "$sortie/web_node.txt" | sed 's/^/      /'
+  etape web_aller_retour oui web_aller_retour
+  tail -1 "$sortie/web_aller_retour.txt" | sed 's/^/      /'
 }
 
 echo "== tools/ci.sh : journaux dans $sortie"

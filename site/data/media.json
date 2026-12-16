@@ -1,0 +1,83 @@
+{
+  "_doc": "Images dérivées (site/static/img/, faites par site/tools/derive_images.py) employées par la macro {{shot:ID|légende}}. « {lang} » dans le nom de fichier est remplacé par la langue de la page. frame : phone (cadre de téléphone portrait), phone-landscape (cadre paysage) ou none.",
+  "app-home": {
+    "file": "app-home",
+    "width": 420,
+    "height": 840,
+    "frame": "phone",
+    "alt": {
+      "en": "Home screen of the Android application: the VORQALUX logo, the line \"Vos fichiers voyagent par la lumière\", and two large buttons, Envoyer (Send) and Recevoir (Receive)",
+      "fr": "Écran d'accueil de l'application Android : le logo VORQALUX, la phrase « Vos fichiers voyagent par la lumière », et deux grands boutons, Envoyer et Recevoir"
+    }
+  },
+  "app-send": {
+    "file": "app-send",
+    "width": 960,
+    "height": 480,
+    "frame": "phone-landscape",
+    "alt": {
+      "en": "The phone sending a file: a real FF1 frame of black and white cells with square markers in the corners and striped rulers on the sides, and a red Arrêter (Stop) button beside it",
+      "fr": "Le téléphone en train d'envoyer un fichier : une vraie trame FF1 de cellules noires et blanches, avec des marqueurs carrés aux coins et des règles rayées sur les côtés, et un bouton rouge Arrêter à côté"
+    }
+  },
+  "app-sent": {
+    "file": "app-sent",
+    "width": 960,
+    "height": 480,
+    "frame": "phone-landscape",
+    "alt": {
+      "en": "Send screen after the emission is stopped: the file name, the sentence \"this phone cannot know whether the file arrived: look at the other device\", and the buttons Envoyer à nouveau (Send again) and Terminer (Done)",
+      "fr": "Écran Envoyer après l'arrêt de l'émission : le nom du fichier, la phrase « Ce téléphone ne peut pas savoir si le fichier est arrivé : regardez l'autre appareil », et les boutons Envoyer à nouveau et Terminer"
+    }
+  },
+  "app-about": {
+    "file": "app-about",
+    "width": 420,
+    "height": 840,
+    "frame": "phone",
+    "alt": {
+      "en": "About screen: version, research prototype, works offline, and the flashing screen warning with a button to withdraw consent",
+      "fr": "Écran À propos : version, prototype de recherche, fonctionnement hors ligne, et l'avertissement d'écran clignotant avec un bouton pour retirer son accord"
+    }
+  },
+  "app-principle": {
+    "file": "app-principle-{lang}",
+    "width": 420,
+    "height": 747,
+    "frame": "phone",
+    "alt": {
+      "en": "Illustration: a screen shows the file, light carries the data, a camera reads and verifies it. No network, no cable, no account.",
+      "fr": "Illustration : un écran affiche le fichier, la lumière porte les données, une caméra le lit et le vérifie. Sans réseau, sans câble, sans compte."
+    }
+  },
+  "app-devices": {
+    "file": "app-devices-{lang}",
+    "width": 420,
+    "height": 747,
+    "frame": "phone",
+    "alt": {
+      "en": "Illustration of three combinations: from phone to phone, from phone to computer, from computer to phone",
+      "fr": "Illustration de trois combinaisons : de téléphone à téléphone, de téléphone à ordinateur, d'ordinateur à téléphone"
+    }
+  },
+  "principle": {
+    "file": "principle-{lang}",
+    "width": 1280,
+    "height": 720,
+    "frame": "none",
+    "alt": {
+      "en": "Your files travel as light: (1) a screen shows the file as images that change very fast, (2) light carries the data, with no radio waves and no cable, (3) a camera reads it, and the file is rebuilt, then verified",
+      "fr": "Vos fichiers voyagent par la lumière : (1) un écran affiche le fichier sous forme d'images qui changent très vite, (2) la lumière porte les données, sans ondes radio ni câble, (3) une caméra le lit, puis le fichier est reconstruit et vérifié"
+    }
+  },
+  "frame-ff1": {
+    "file": "frame-ff1",
+    "width": 1200,
+    "height": 638,
+    "frame": "none",
+    "alt": {
+      "en": "A real FF1 frame as sent by the Android application: black and white cells in the middle, square markers in the four corners, a header band at the top and bottom, striped rulers on the left and right",
+      "fr": "Une vraie trame FF1 telle qu'émise par l'application Android : des cellules noires et blanches au centre, des marqueurs carrés aux quatre coins, un bandeau en haut et en bas, des règles rayées à gauche et à droite"
+    }
+  }
+}

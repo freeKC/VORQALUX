@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">VORQALUX Receiver</string>
+    <string name="app_name">VORQALUX</string>
     <!-- Libellé de la feuille de partage du système. -->
     <string name="share_label">VORQALUX : envoyer par l\'écran</string>
 </resources>

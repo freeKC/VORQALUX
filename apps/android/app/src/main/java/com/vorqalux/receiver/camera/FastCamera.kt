@@ -56,7 +56,7 @@ enum class FastCameraPhase(val label: String) {
     OPENING("ouverture"),
     CONFIGURING("configuration"),
     WARMUP("chauffe AE/AF/AWB"),
-    LOCKING("verrouillage pose, ISO, AF, AWB"),
+    LOCKING("verrouillage exposition, AF, AWB"),
     RUNNING("capture"),
     ERROR("erreur"),
 }
@@ -79,6 +79,7 @@ data class FastResultMeta(
     val rollingShutterSkewNs: Long?,
     val focusDistance: Float?,
     val aeMode: Int?,
+    val aeState: Int?,
     val afState: Int?,
     val awbState: Int?,
     val noiseReductionMode: Int?,
@@ -92,6 +93,13 @@ data class FastResultMeta(
  * stabilisations, réduction de bruit, accentuation et correction de distorsion coupées quand la
  * caméra l'annonce, flash éteint, zoom 1,0 : la séquence de l'application du labo qui a servi
  * aux séances réussies (`lab/android/.../CaptureEngine.kt`, non modifiée).
+ *
+ * Mode de secours (caméra sans MANUAL_SENSOR, fréquent en milieu de gamme : Huawei PCT-L29 par
+ * exemple) : l'exposition reste automatique, compensée vers le sombre ([FastPlan.aeCompensation]),
+ * puis figée par `CONTROL_AE_LOCK` au lieu de `CONTROL_AE_MODE_OFF`, une fois l'AE convergée
+ * (au plus [CONVERGE_MAX_MS] après la chauffe) ; [remeter] relâche le verrou et refait la mesure
+ * (appelé tant qu'aucun signal n'arrive, voir [AeRemeter], et par [refocus]). Le reste est
+ * identique.
  *
  * Fils :
  * - `vq-ff1-camera` : rappels Camera2, requêtes, contrôle des verrous ;
@@ -127,6 +135,8 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
     private val settle = LockSettle(SETTLE_RESULTS)
     private var lockRequestedAtMs = 0L
     private var generation = 0
+    /** Numéro de la chauffe en cours (ouverture ou nouvelle mesure) : périme les délais d'avant. */
+    private var meterSeq = 0
     /** Plus grand numéro d'image des résultats reçus (fil caméra). */
     private var lastFrameNumber = -1L
     /** Horodatage capteur du dernier résultat reçu (fil caméra). */
@@ -179,6 +189,8 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
             put("fps_64", fps()?.let { JsonPrimitive(it) } ?: JsonNull)
             put("exposure_ns", m?.exposureNs?.let { JsonPrimitive(it) } ?: JsonNull)
             put("iso", m?.iso?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("manual_exposure", st.plan?.manualExposure?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("ae_state", m?.aeState?.let { JsonPrimitive(it) } ?: JsonNull)
             put("frame_duration_ns", m?.frameDurationNs?.let { JsonPrimitive(it) } ?: JsonNull)
             put("af_state", m?.afState?.let { JsonPrimitive(it) } ?: JsonNull)
             put("awb_state", m?.awbState?.let { JsonPrimitive(it) } ?: JsonNull)
@@ -265,14 +277,59 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         _status.value = _status.value.copy(phase = FastCameraPhase.IDLE)
     }
 
-    /** Refait la mise au point puis la reverrouille (AF CANCEL puis START). */
+    /**
+     * Refait la mise au point puis la reverrouille (AF CANCEL puis START). En mode de secours,
+     * refait aussi la mesure d'exposition ([remeter]).
+     */
     fun refocus() {
         val h = cam ?: return
         h.post {
             val p = plan ?: return@post
-            if (p.afMode == null || session == null) return@post
+            if (session == null) return@post
+            if (!p.manualExposure) return@post remeterNow()
+            if (p.afMode == null) return@post
             trigger(CameraMetadata.CONTROL_AF_TRIGGER_CANCEL)
             trigger(CameraMetadata.CONTROL_AF_TRIGGER_START)
+        }
+    }
+
+    /**
+     * Mode de secours seulement : relâche les verrous (AE, AWB, AF), suspend la remise des images,
+     * refait la chauffe puis le verrouillage. Sans effet en mode manuel ou hors capture.
+     */
+    fun remeter() {
+        cam?.post { remeterNow() }
+    }
+
+    private fun remeterNow() {
+        val p = plan ?: return
+        if (p.manualExposure || session == null || _status.value.phase != FastCameraPhase.RUNNING) return
+        deliver = false
+        locked = false
+        val seq = ++meterSeq
+        if (!repeat(lock = false)) return
+        if (p.afMode != null) trigger(CameraMetadata.CONTROL_AF_TRIGGER_CANCEL)
+        _status.value = _status.value.copy(phase = FastCameraPhase.WARMUP, settingsConfirmed = null, lockNote = null)
+        Log.i(TAG, "nouvelle mesure de l'exposition")
+        val gen = generation
+        cam?.postDelayed({ lockWhenReady(gen, seq, SystemClock.elapsedRealtime()) }, REMETER_WARMUP_MS)
+    }
+
+    /**
+     * Après la chauffe : verrouille aussitôt en manuel ; en mode de secours, attend que l'AE
+     * ait convergé, au plus [CONVERGE_MAX_MS].
+     */
+    private fun lockWhenReady(gen: Int, seq: Int, sinceMs: Long) {
+        if (gen != generation || seq != meterSeq) return
+        val p = plan ?: return
+        val waited = SystemClock.elapsedRealtime() - sinceMs
+        if (p.manualExposure || LockCheck.aeReadyToLock(lastMeta?.aeState) || waited >= CONVERGE_MAX_MS) {
+            if (!p.manualExposure && waited >= CONVERGE_MAX_MS) {
+                Log.w(TAG, "AE non convergée après $waited ms (état ${lastMeta?.aeState}) : verrouillage quand même")
+            }
+            lockStep()
+        } else {
+            cam?.postDelayed({ lockWhenReady(gen, seq, sinceMs) }, CONVERGE_POLL_MS)
         }
     }
 
@@ -288,7 +345,9 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         } catch (e: Exception) {
             return fail("caractéristiques de la caméra $id illisibles : ${e.message}")
         }
-        val p = when (val r = FastCameraPlanner.plan(caps, settings.copy(preview = settings.preview && preview != null))) {
+        val planCaps = if (forceAeFallbackForTests) caps.copy(manualSensor = false) else caps
+        if (forceAeFallbackForTests) Log.w(TAG, "essai : mode de secours forcé (MANUAL_SENSOR ignoré)")
+        val p = when (val r = FastCameraPlanner.plan(planCaps, settings.copy(preview = settings.preview && preview != null))) {
             is FastPlanResult.Refused -> return fail(r.reason)
             is FastPlanResult.Ok -> r.plan
         }
@@ -353,7 +412,8 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
                 // Chauffe : AE, AF continu et AWB automatiques, traitements coupés.
                 if (!repeat(lock = false)) return
                 _status.value = _status.value.copy(phase = FastCameraPhase.WARMUP)
-                cam?.postDelayed({ if (gen == generation) lockStep() }, settings.warmupMs)
+                val seq = ++meterSeq
+                cam?.postDelayed({ lockWhenReady(gen, seq, SystemClock.elapsedRealtime()) }, settings.warmupMs)
             }
 
             override fun onConfigureFailed(s: CameraCaptureSession) {
@@ -385,11 +445,12 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         if (plan?.afMode != null) trigger(CameraMetadata.CONTROL_AF_TRIGGER_START)
         _status.value = _status.value.copy(phase = FastCameraPhase.LOCKING)
         val gen = generation
+        val seq = meterSeq
         cam?.postDelayed({
-            if (gen == generation && _status.value.phase == FastCameraPhase.LOCKING) {
+            if (gen == generation && seq == meterSeq && _status.value.phase == FastCameraPhase.LOCKING) {
                 val m = lastMeta
                 val p = plan ?: return@postDelayed
-                val pending = LockCheck.pending(m?.exposureNs, m?.iso, m?.afState, m?.awbState, p)
+                val pending = LockCheck.pending(m?.exposureNs, m?.iso, m?.afState, m?.awbState, p, m?.aeState)
                 val note = "verrouillage incomplet après $LOCK_TIMEOUT_MS ms : " +
                     (pending + listOfNotNull(settle.pendingNote())).joinToString(", ")
                 Log.w(TAG, note)
@@ -414,15 +475,18 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         previewSurface?.let { b.addTarget(it) }
         b.addTarget(r.surface)
         b.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO)
-        if (lock) {
-            b.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_OFF)
-            b.set(CaptureRequest.SENSOR_EXPOSURE_TIME, p.exposureNs)
-            b.set(CaptureRequest.SENSOR_SENSITIVITY, p.iso)
-            b.set(CaptureRequest.SENSOR_FRAME_DURATION, p.frameDurationNs)
-        } else {
-            b.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_ON)
-            b.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, Range(p.aeRange.lower, p.aeRange.upper))
-        }
+        val ae = FastCameraPlanner.aeRequest(p, lock)
+        b.set(
+            CaptureRequest.CONTROL_AE_MODE,
+            if (ae.aeOff) CameraMetadata.CONTROL_AE_MODE_OFF else CameraMetadata.CONTROL_AE_MODE_ON,
+        )
+        ae.exposureNs?.let { b.set(CaptureRequest.SENSOR_EXPOSURE_TIME, it) }
+        ae.iso?.let { b.set(CaptureRequest.SENSOR_SENSITIVITY, it) }
+        ae.frameDurationNs?.let { b.set(CaptureRequest.SENSOR_FRAME_DURATION, it) }
+        ae.targetFps?.let { b.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, Range(it.lower, it.upper)) }
+        // Mode de secours : même compensation pendant la chauffe et après ; le verrou fige la pose convergée.
+        ae.compensation?.let { b.set(CaptureRequest.CONTROL_AE_EXPOSURE_COMPENSATION, it) }
+        ae.aeLock?.let { b.set(CaptureRequest.CONTROL_AE_LOCK, it) }
         p.afMode?.let { b.set(CaptureRequest.CONTROL_AF_MODE, it) }
         b.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_AUTO)
         if (p.awbLock) b.set(CaptureRequest.CONTROL_AWB_LOCK, lock)
@@ -485,6 +549,7 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
                 rollingShutterSkewNs = result.get(CaptureResult.SENSOR_ROLLING_SHUTTER_SKEW),
                 focusDistance = result.get(CaptureResult.LENS_FOCUS_DISTANCE),
                 aeMode = result.get(CaptureResult.CONTROL_AE_MODE),
+                aeState = result.get(CaptureResult.CONTROL_AE_STATE),
                 afState = result.get(CaptureResult.CONTROL_AF_STATE),
                 awbState = result.get(CaptureResult.CONTROL_AWB_STATE),
                 noiseReductionMode = result.get(CaptureResult.NOISE_REDUCTION_MODE),
@@ -495,7 +560,7 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
                 val p = plan ?: return
                 // Résultat d'une requête antérieure au verrouillage : ignoré (labo : checkLock).
                 if (!settle.accept(fn)) return
-                val pending = LockCheck.pending(m.exposureNs, m.iso, m.afState, m.awbState, p)
+                val pending = LockCheck.pending(m.exposureNs, m.iso, m.afState, m.awbState, p, m.aeState)
                 if (pending.isEmpty() && settle.settled) running(confirmed = true, note = null, minTs = ts)
             }
         }
@@ -548,6 +613,9 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
             distortionModes = distortion,
             awbLockAvailable = c.get(CameraCharacteristics.CONTROL_AWB_LOCK_AVAILABLE) == true,
             zoomSupported = zoomSupported,
+            aeLockAvailable = c.get(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE) == true,
+            aeCompensationRange = c.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_RANGE)?.let { it.lower to it.upper },
+            aeCompensationStepEv = c.get(CameraCharacteristics.CONTROL_AE_COMPENSATION_STEP)?.toDouble(),
         )
     }
 
@@ -596,11 +664,24 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
 
     companion object {
         private const val TAG = "VQ-FastCamera"
+
+        /**
+         * Essais seulement (posé par MainActivity en build de débogage) : la caméra est traitée
+         * comme sans MANUAL_SENSOR, pour éprouver le mode de secours sur un appareil qui a la pose
+         * manuelle. Lu à l'ouverture de la caméra.
+         */
+        @Volatile
+        var forceAeFallbackForTests = false
         /** Images en vol dans l'ImageReader (comme le labo : 6). */
         const val MAX_IMAGES = 6
         /** Résultats conformes requis avant de déclarer les verrous confirmés (labo : 4). */
         const val SETTLE_RESULTS = 4
         /** Délai de confirmation des verrous (labo : 3 s) ; au-delà, capture avec avertissement. */
         const val LOCK_TIMEOUT_MS = 3_000L
+        /** Mode de secours : attente maximale de la convergence AE après la chauffe. */
+        const val CONVERGE_MAX_MS = 2_500L
+        const val CONVERGE_POLL_MS = 100L
+        /** Mode de secours : chauffe d'une nouvelle mesure (l'AE part d'une valeur proche). */
+        const val REMETER_WARMUP_MS = 700L
     }
 }

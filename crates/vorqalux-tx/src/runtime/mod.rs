@@ -10,6 +10,8 @@ pub mod fast_offscreen;
 pub mod fast_present;
 pub mod fast_prod;
 pub mod fast_settings;
+// Pré-calcul P0 à fil (`FramePipeline` de vq-sched) : feature `threads`.
+#[cfg(feature = "threads")]
 pub mod offscreen;
 pub mod prepare;
 pub mod surface;

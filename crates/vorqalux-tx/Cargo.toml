@@ -21,19 +21,24 @@ description = "Façade d'émission VORQALUX (MIG-1b) : réexporte par liste blan
 # tire déjà ces crates. Ni clap ni code propre à Windows (DEP-7).
 [dependencies]
 # Session d'émission, ordonnancement P0 (carrousel, diffuseur, pré-calcul) et FF1 (carrousel,
-# producteur d'états) : couche 2.
-vq-sched = { path = "../sched" }
+# producteur d'états) : couche 2. Features de vq-sched déclarées une à une depuis l'émetteur
+# WebAssembly (IND-I3-02) : `fs`, `rayon` et `experimental` toujours ; `threads` et `timing`
+# par les features de même nom de la façade, actives par défaut (graphe natif inchangé).
+vq-sched = { path = "../sched", default-features = false, features = ["fs", "rayon", "experimental"] }
 # Modulateur P0, disposition à l'écran, constantes du profil (MIG-5).
 vq-p0 = { path = "../vq-p0" }
 # Format FF1 (bandeau, géométrie, programme de types) et rendu des états (MIG-4). Feature rayon
 # explicite (MIG-9a) : pool de rendu du runtime (runtime/fast_prod.rs, set_thread_pool) ;
 # experimental (MIG-9e, règle DEP-6) : jeu de codes FF1 expérimental réexporté par le module ff1
 # de la façade (Ff1CodeSet::WithExperimental, option --experimental-codes de l'émetteur).
-vq-ff1 = { path = "../vq-ff1", features = ["rayon", "experimental"] }
+# Sans ses features par défaut depuis l'émetteur WebAssembly : `timing` vient de la feature de
+# même nom de la façade (par vq-sched).
+vq-ff1 = { path = "../vq-ff1", default-features = false, features = ["rayon", "experimental"] }
 # Paquets V1 et manifeste V1 produits par la session.
 vq-wire = { path = "../wire" }
-# Préparation du fichier (empreintes, Merkle) et erreurs de contenu remontées par la session.
-vq-content = { path = "../content" }
+# Préparation du fichier (empreintes, Merkle) et erreurs de contenu remontées par la session ;
+# `threads` (hachage sur un second fil) par la feature `threads` de la façade.
+vq-content = { path = "../content", default-features = false, features = ["fs"] }
 # Runtime (MIG-8c) : journaux et bilans JSON (serde, serde_json, seuls paquets nouveaux dans le
 # graphe de la façade, avec leurs dépendances), pool de rendu et fil de pré-calcul FF1 (rayon,
 # déjà tiré par vq-ff1), empreintes SHA-256 des états hors écran (sha2) et erreur de cadence
@@ -46,8 +51,27 @@ rayon = "=1.12.0"
 sha2 = "=0.11.0"
 thiserror = "=2.0.21"
 
+# Features (émetteur WebAssembly, IND-I3-02), actives par défaut : avec elles, graphe et code
+# compilé identiques à ceux d'avant leur création. Sans elles (`default-features = false`), la
+# façade compile pour `wasm32-unknown-unknown` sans fil imposé ni lecture d'horloge dans le rendu
+# FF1 : préparation mono-fil (empreintes identiques), pas de `p0::FramePipeline` ni de
+# `runtime::offscreen` (fil de pré-calcul P0) ; le reste du runtime compile, et seules ses parties
+# pures (`surface`, `fast_settings`, `fast_prod::producer_and_renderer`) servent hors fil.
+[features]
+default = ["threads", "timing"]
+# Fils : hachage de la préparation sur un second fil (vq-content), pré-calcul P0 à fil
+# (`p0::FramePipeline`, `runtime::offscreen`).
+threads = ["vq-sched/threads", "vq-content/threads"]
+# Durées du rendu FF1 (`RenderTimes`, lecture d'horloge, vq-ff1).
+timing = ["vq-sched/timing"]
+
 [dev-dependencies]
 tempfile = "=3.27.0"
+
+# Le contrôle de la liste blanche nomme `p0::FramePipeline` (feature `threads`).
+[[test]]
+name = "liste_blanche"
+required-features = ["threads"]
 
 [lints]
 workspace = true

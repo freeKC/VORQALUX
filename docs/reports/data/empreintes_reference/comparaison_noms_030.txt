@@ -1,0 +1,91 @@
+comparaison : référence releve.json ; relevé releve.json
+  (information, hors comparaison) contexte binaires : {"ff1-labreplay.exe": "857b54abfc08c1a00518c982460e473526b8a7a5da57ea166ca1f27b3c914b61", "vorqalux-tx.exe": "107e4bde95a03087b200459cec3205600bb12970b6320632bb6a854e73ed89aa", "vorqalux.exe": "0df7a7e123353d725ecc5dd30685458012587b53e9844d189845dc4d4fd93dda", "vq_ffi_fast_replay.exe": "1313808210e60af2405bd9b229a7632c43d277adfc391013352098480f831bc4"} -> {"ff1-labreplay.exe": "63d268667f98edd4636a99c1c50fff67bd1ed0fc7776f4b59e69e299f598d08f", "vorqalux-lab.exe": "45b4a10123169ac3d1401fb49eb5b3375f4a5fc4f3ba927973de88a3aafc8b54", "vorqalux.exe": "2a64ca669c7e43323d4af1661cb212e32f1f07c4daefed032c80d87b6630d75a", "vq_ffi_fast_replay.exe": "19f5092d2f732d9eb9fe4c28d925826af73d8f48edf7a9cfd72fbd85a0ce15ab"}
+  (information, hors comparaison) contexte construction : "cargo build --release --locked --offline -j 4 -p vorqalux -p vorqalux-desktop ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay" -> "cargo build --release --locked --offline -j 4 -p vorqalux-lab -p vorqalux-desktop ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay"
+  (information, hors comparaison) contexte revision : "e91272bf16a1b4cefeaf5a172c14934c11c6b8e1" -> "5f3393c09e5c048c2e2da8e1b04555b30a68bbde"
+  (information, hors comparaison) contexte script_sha256 : "80f6bab2a8bbb5e9777cb6d73c298bf0d9969f822d480a40eb57cefaa60581bc" -> "91568e8233a21f8eb99a4df9ac76ca052795d4ceb4a91ba6887bcdc6593bb678"
+ÉCARTS : 85
+  emission/ff1/G-A-t6 : commandes différentes
+  emission/ff1/G-A-t6 : bilan.json 7b9a117be21c014557ad6b8771ed406604589caf978a3b19f272a48d967ba51c -> ae2117dc608f41cf97bec1fd53fd955e24d112aca2d1089a459e7702525cf46c
+  emission/ff1/G-A-t6 : txlog.jsonl 1716abd41206f0c9f6af63a657d27c58ee061606ba5b282d9151c001cdfac9ef -> 484863ff83380bc3e7080c3346710cab59516b99040ef100001099343641ac9f
+  emission/ff1/G-A-t8 : commandes différentes
+  emission/ff1/G-A-t8 : bilan.json aecace3cf78f046ee7e173424bcd6bd4a5347474759b859c4d16068753f719af -> 6412503482ee9336429258a4c3a765494d2ef2eac9460c8945505c14fbfd56b7
+  emission/ff1/G-A-t8 : txlog.jsonl 6d482673871006e25c9e63e993c21cbe0ca4cc45aa516bcdc1ce24804b7068d0 -> 86487d5908238104e2d818d6ed4314f8ee6392380c212f7b666d7b52f22fc271
+  emission/ff1/G-C-t6 : commandes différentes
+  emission/ff1/G-C-t6 : bilan.json 5269ee75bf37a0780f0205f5836babbdbc7ace25007a5bed5bce6ac7c403eaa6 -> 08edb65beb537142c8f2b89de06922f4522a8bd520494b0a64832342c8e028ef
+  emission/ff1/G-C-t6 : txlog.jsonl a4cb710f1c5192ee3b80885d050ac31d4ecaa63a668b6582d5f4fa3315456496 -> e8a6dfb536dd5c786a65250a1828163d3d3843dd3cbf235fd326e2229039dffa
+  emission/ff1/G-C-t8 : commandes différentes
+  emission/ff1/G-C-t8 : bilan.json d1242a2285d98d540a27d8765190a36a3e55c9bbc36196f347a33e72be26e81c -> 9faadac85434179ba70d9afb1c46534dc0ec9030f637fb2f1459245f7c31952c
+  emission/ff1/G-C-t8 : txlog.jsonl 84b8e2ddc5f4e2090f002928884516417e8e5b25487569d281c37168f4de84c8 -> f50b70d904f6290f7f84ff2dd4ea9e9751e2729b1d50d2149f6df06f37fcbd57
+  emission/ff1/petit-c0-t8 : commandes différentes
+  emission/ff1/petit-c0-t8 : bilan.json 8da20ff0f18b458f1032376a9e4fba2fcb29f9aa55085bc184499a3e81c82965 -> 942cf8ff2bba059a826bfb3232ab4e80aa2bce60c2bbc239077279d6c7883120
+  emission/ff1/petit-c0-t8 : txlog.jsonl 9626ddf40c266e9230c80cd250d13cf63fc42567b1fe4b085e4626feadbafcd5 -> 38ddbe0f313985bb58497c350f703f03055b3abde507387c546d97ab9ad23a77
+  emission/ff1/petit-c1-t8-verify : commandes différentes
+  emission/ff1/petit-c1-t8-verify : bilan.json 24734ef0daa07d38f02650ca5ba74463828013cacf2a714afd83de4692162b32 -> 4ddf9ee12a1c2acab291d1fdd15cc9bd4c929cc7cd8a47e70702393942cc962c
+  emission/ff1/petit-c1-t8-verify : txlog.jsonl 68b3a244191da7bed2eb1882c75fc1feee84f7a9bd659d1c759cb6c724dc0b3a -> f26b568ba4e9d4d0cc083a0620fb03ce2784890a44011f9dd61cbc7c1fd01cce
+  emission/ff1/petit-c2-t6 : commandes différentes
+  emission/ff1/petit-c2-t6 : bilan.json 0eb99d6322c302732ae020ff3bfe47a903b3b806e62becd43289144e38e08261 -> c5d3af7f879fc09dfcc169bcdb22ff9d243654779b2b433ae6b06e2477986135
+  emission/ff1/petit-c2-t6 : txlog.jsonl dbd7a882e764cdb2f7480c28a6bfeeb447d9986af0be14212d192f928ee752c9 -> 99a3f825f7c0f15130191ed754d3957d69890a5b1a210044fe65708cca569afa
+  emission/ff1/petit-c3-t6 : commandes différentes
+  emission/ff1/petit-c3-t6 : bilan.json ab040d32a9201c6214be60830093714e6a0c8b84b7d7c3d0c2fdfd86e135ccf4 -> 90a43efb30e8b791d03c3cb507f24728c129ffdf8d74d63b3f7d99d6e981cc40
+  emission/ff1/petit-c3-t6 : txlog.jsonl 4b883d986e0b150f7115a3a5988679da7d1986f548840c0f907df90158df1562 -> 7124e5cd9d9634a1e7bdf3b5fa0e6a78392064c069895b05c73ef44059995cf3
+  emission/ff1/petit-c3-t8-passe-unique : commandes différentes
+  emission/ff1/petit-c3-t8-passe-unique : bilan.json da63e742a41f01422a6f60a53262015fc115ad1fae67d0d6a3d45c517a9b3569 -> f55b68bc0e34f23f5a116357ab35beeaef1fb58a8b30f5b0195bcbfdfc229112
+  emission/ff1/petit-c3-t8-passe-unique : txlog.jsonl 769725f270a0c06fa2cd20eb6753e18b62a7de36d71d2b2a22c3db9841ed6617 -> 40b5996eadeb992e2864de0bcafa23d697e2c7ebffb2d62814f956c6d4c95aae
+  emission/ff1/petit-c4-t6-experimental : commandes différentes
+  emission/ff1/petit-c4-t6-experimental : bilan.json 17645db4baf87658bf1aba16bab8a53ecd2ae8a8c19dd25a963dc40a4b13df5e -> e0c44018a272b485bba3ad3de83c85c3f2864cca8d7bad8c8f5cb135017bd420
+  emission/ff1/petit-c4-t6-experimental : txlog.jsonl f29bc8e3eeb5ee92bc58e2bce53776ece694d287ce7200a0f397f8b52e38d406 -> 846bdb1ccf6c25426009756a0cfe4d22e833d597eeebc16b6ae36298e6dbc27b
+  emission/ff1/petit-c5-t8-experimental : commandes différentes
+  emission/ff1/petit-c5-t8-experimental : bilan.json 354bc00f48e69d279d3f105a4547bbfe11fdc0cab99f6c66f09e399aa36aee87 -> 97a214952e68d7a880638ebc1a83e96352d17210af884b4ea9dfed01619f7f8c
+  emission/ff1/petit-c5-t8-experimental : txlog.jsonl a6a22972596d3635636a11a241733a6ba72766e70ab96475462f8887b966ecb0 -> 3331bd42f0fb2027f78a543da540719cf9242a657e4169907c182c74973d4761
+  emission/ff1/petit-c6-t6-experimental : commandes différentes
+  emission/ff1/petit-c6-t6-experimental : bilan.json cff94374fc810705798227bc1ec17f205edf4cd3dc55be109e5fa1a78af167dc -> da5147dd9f86d82adceb29216a716447d1428089f06c18c7fd1729fde6fbd946
+  emission/ff1/petit-c6-t6-experimental : txlog.jsonl 237b8f0bee67721ddf73801d2025de9deeb701567584a7e48c1f2bc5a867685d -> 2b35de7f79f2ad5aaabd08c2c452561fe11a41329eea4f83f129fdda8003979a
+  emission/ff1/petit-cell3 : commandes différentes
+  emission/ff1/petit-cell3 : bilan.json 9d7ed37962ff3d109ef04dffd7b433cf8f42ca4ee037a28a2f43b4b44a538f77 -> 1cbc97a6ec5e0cc0f92b4e7e7cf01196f9840e9d7b74ae9d5f3fc3bb0ab68959
+  emission/ff1/petit-cell3 : txlog.jsonl 0af64a30c087331762b86e698773f92347b8743e990e6545c2b7ff2f60ca139c -> 1b35916f846d5fd60e15df1cd456a6a6b4e50eddb6468c4fb9d0a5431e41875a
+  emission/ff1/petit-rho-fenetres : commandes différentes
+  emission/ff1/petit-rho-fenetres : bilan.json 35b10bba866a70533eb83a56d08eb492edce47a8511f43e6bbc4f46fec0d0601 -> 1d242b72ed90e9907be3bbc0a73b9f34df4145c651908513d36ebce1d2de903b
+  emission/ff1/petit-rho-fenetres : txlog.jsonl e2c077bf7fee16ccad4a46b02c9f6ab22fa4940154c54042d240b16c83030f93 -> 94d6676c42bd6aecdb7ae803b13449bf68ba4d0c1269d4e64570221c7ac3b31a
+  emission/ff1/pleine-c3-t6 : commandes différentes
+  emission/ff1/pleine-c3-t6 : bilan.json 67d9c71caf38f10534a2f04487022bedc2c4693b53a927ace3bdf067eb1ca1fb -> 5132349590b2d1ad53aa387c1134c859057685d8f7c9c932f0351ad2446b26fb
+  emission/ff1/pleine-c3-t6 : txlog.jsonl 8836639e2bc5c3cca18340e0990c8ead7a58f1bdc18db6a5bc2879d88c125c4f -> d8276bc42e165b6e61c05c41f6ca7ce2e789ddb44c5c677bf86c03a24bcd3dce
+  emission/ff1/pleine-cell12 : commandes différentes
+  emission/ff1/pleine-cell12 : bilan.json ce37f464db8878a6da7bbbb0473bd83c638e56f11aa4b06999b1cfc74b118b69 -> 72aa2dc619d93ef149a5b5a99d436fe4e5cae5cbc90251aa0af67690619d668e
+  emission/ff1/pleine-cell12 : txlog.jsonl e2c61666ea94e76e3c71cca17c947cd58fb170af362a9538fe957e6a690f4901 -> 94bdc043dafca90c9651735c8fd31342043eb75e15c6f9317c03589add415ae0
+  emission/ff1/pleine-prog-c3-c6-c12 : commandes différentes
+  emission/ff1/pleine-prog-c3-c6-c12 : bilan.json 68f97e685a925107dbffe299a157e3404ae161bef7ada00aa4ebc43b095f90e3 -> c05cf9998414d3ca2bda3e29e0051176904e49b42338d56537fe93534acc7cc8
+  emission/ff1/pleine-prog-c3-c6-c12 : txlog.jsonl 808167a00e3561653a9ba3b29e5540203a97633f46c67b772f968ef48ebd6026 -> deb1015a505a4ed67ae24916a833dd81bb4b1dff9c58f5c764e2b3ed3952fb18
+  emission/p0/inspect : commandes différentes
+  emission/p0/simulation-joint64 : commandes différentes
+  emission/p0/simulation-p0 : commandes différentes
+  emission/p0/trames-joint64 : commandes différentes
+  emission/p0/trames-p0 : commandes différentes
+  formats/test/vorqalux/ff1_decode : commandes différentes
+  formats/test/vorqalux/ff1h_e2e : commandes différentes
+  formats/test/vorqalux/t07_resume : commandes différentes
+  formats/test/vorqalux/t07_resume : resultats.txt (lignes « test » triées, durée retirée) 64fc2bc9979a19e6c2afa8cc8b4e6db03b1b02f0dc38a8cfaafadd15f53797d4 -> 2f3019e443b0a02873693e52431b3982f74d4ee21d5ee4968f18fdf892b819e1
+  formats/test/vorqalux/txlog_fixture : commandes différentes
+  outils/check_deps/cargo-tree : cargo_tree_normal.txt b38220ced7401a77640ee440d2551bb4bcdc548264a49ea538ef8729520e0a23 -> e11fdf938e6ec59ae323d6863b232b9e463b45294f5add877de8480d3be209e1
+  outils/check_deps/cargo-tree : check_deps_cargo_tree.json 079a5a037e65a1feb285829d4ae8d785b88c62ca5ccc90618dc78d485d5cc334 -> 22b478506a4923ca24e1585deb76974a9ec2f2507d6f54cf182eb29ee36393c7
+  outils/check_deps/cargo-tree : check_deps_cargo_tree.txt e121868c6ca7955447a132462753cf8689a9af2860cd66018c2437b51143182a -> ba403cc585d4913987d996f45f04bbe3c4cda1cc33077dd8cbd8c7c9d7d46574
+  outils/check_deps/json : check_deps.json 4ed48f9875cd450e18e5afb65fbd6d3c948698718868fa2241c665a08b27d4ab -> 34636c76a59d0cde85339e4958f7e10dac92a3e8089f500b1c5f1a66422a1ab8
+  outils/check_deps/texte : check_deps.txt 9c22a727c2ad3785d81fe44ed47bf71f3c6b70984761a674dca1938eb4280299 -> 42bff90802b06c09f12b1373a9f8c8b34c5f36d2fe2c76b647ff7974386a36b1
+  reception/ff1/croise-reprise : commandes différentes
+  reception/ff1/croise-synthetique : cap/meta.json d349bde097bdb5b6eddef001c47d34e8fd7475f142ae0ac7ca6d30b0c810b9bb -> 405a73f1ad6a3f60ba0b5ca82c11924170e72485e418af802777dff2ec2b32ef
+  reception/ff1/croise-synthetique : cap/synth.json 1ac36ef07831d18a846a6bd03d7e54322b980e6c372be7f86f4db8ec605bf19e -> 693362251bb7188fcf9d9395c08621a3554ef848c60308543e59636e23fc3d6d
+  reception/ff1/croise-synthetique : synth.json 925c6f6fd47e8ee15848432ea81c1002278c48b93c9193fcb72f4f13c9fd2c9a -> f1f54e47211f4a9aec778e04c5a9c492527239270c5f00aaf6d6848f7a2e89f0
+  reception/ff1/croise-synthetique : tx_report.json 3dac11e354becad9115806625b03a3e1f5dc22e57fd271c05f524d4bd0b7891c -> a2548198f4ce937795b44ac9d30bb54e44a51ea02dfec075cff0dd4641724d4e
+  reception/ff1/croise-synthetique : tx_txlog.jsonl 4c360a9208b8fde492784249018f64e5ca3c8fe1e2a85c8dff3f1b1c3f30bafd -> 3bff1cd941886a1f9331100b39eb04d4a0a3f37c64499f956a9880570e795ba4
+  reception/ff1/croise-un-fil : commandes différentes
+  reception/ff1/logique : commandes différentes
+  reception/ff1/magasin-avant-reprise : commandes différentes
+  reception/fr3/fast-decode-egaliseur : commandes différentes
+  reception/fr3/fast-decode-sans-egaliseur : commandes différentes
+  reception/fr3/ff1-run-egaliseur : run/summary.txt 62064a7da4bf7263ef7bf9c059b2f89be14a5a3eceb3a6610ef1f784a01107f9 -> 05e88e10b29851ac6d5db2cda90e98fac60707442ef9e4ea7fc8ee0e70688dc9
+  reception/fr3/ff1-run-egaliseur : run/verdict.json 8d3f666116fb5bb5e68e9d8fa741baa7d3188d02cfe9e6d250d17a236f229f00 -> d9d5a46d50fce8d5a58a8670a419a810b625fc0ee50e88709924cbef7dc4e7b9
+  reception/p0/decode-frames : commandes différentes
+  reception/p0/logique : commandes différentes
+  reception/p0/optique-synthetique : commandes différentes
+  reception/p0/optique-synthetique : bilan_tx.json 8c429a9742b53fe86c21b1f2a612957dcbf7dd977f5b351171c58c2f8e08bee7 -> 1264788946a50526066353482cbe75981f9645679dd70570a7df2df4f789c7a5
+  reception/p0/optique-synthetique-serie : commandes différentes
+  reception/p0/optique-synthetique-serie : bilan_tx.json 8c429a9742b53fe86c21b1f2a612957dcbf7dd977f5b351171c58c2f8e08bee7 -> 1264788946a50526066353482cbe75981f9645679dd70570a7df2df4f789c7a5

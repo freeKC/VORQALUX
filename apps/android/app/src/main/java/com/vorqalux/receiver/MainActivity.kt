@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.vorqalux.receiver.camera.CameraInfo
 import com.vorqalux.receiver.camera.CameraPhase
+import com.vorqalux.receiver.camera.FastCamera
 import com.vorqalux.receiver.start.VqBrand
 import com.vorqalux.receiver.start.VqBrandTheme
 import com.vorqalux.receiver.ui.AppRoot
@@ -102,6 +103,10 @@ class MainActivity : ComponentActivity() {
 
     /** Écran d'entrée demandé par l'accueil ([EXTRA_SCREEN]) ; n'interrompt jamais une session. */
     private fun applyStartScreen(intent: Intent?) {
+        // Essais (build de débogage seulement) : mode de secours de la caméra forcé ou relâché.
+        if (BuildConfig.DEBUG && intent?.hasExtra(EXTRA_FORCE_AE_FALLBACK) == true) {
+            FastCamera.forceAeFallbackForTests = intent.getBooleanExtra(EXTRA_FORCE_AE_FALLBACK, false)
+        }
         when (intent?.getStringExtra(EXTRA_SCREEN)) {
             SCREEN_RECEIVE -> {
                 simpleEntry = true
@@ -239,6 +244,9 @@ class MainActivity : ComponentActivity() {
          * d'origine du récepteur) ; sans extra, l'accueil d'origine (bancs, inchangé).
          */
         const val EXTRA_SCREEN = "com.vorqalux.receiver.extra.SCREEN"
+
+        /** Booléen, build de débogage seulement : force (vrai) ou relâche (faux) le mode de secours caméra. */
+        const val EXTRA_FORCE_AE_FALLBACK = "vq_force_ae_fallback"
         const val SCREEN_RECEIVE = "receive"
         const val SCREEN_FAST = "fast"
         const val SCREEN_HOME = "home"

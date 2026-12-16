@@ -541,3 +541,47 @@ mêmes empreintes globale et invariante (TEST, deux relevés).
 **Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `e91272b`** :
 empreinte invariante `a22c872b605f29a5d8c95167d673357235c0ba485f68e2fc21e96e9e783ac154`, empreinte
 globale `bac8402a3adaef80bf99f38fd582e106f48a8fd9f6fc5031a7d31a2a176f4fc6`.
+
+## Relevé après les noms publics et la version 0.3.0 (IND-I2-13, IND-I5-31), nouvelle référence archivée (2026-12-16)
+
+Relevé sur arbre propre de la révision `5f3393c` : 965 s, 76 entrées, 75 OK et 1 NOT RUN
+(`formats/oracle/p0_reference`, faute de cv2 et de numpy). Son code Rust et ses outils sont ceux de
+`d592588` (depuis, seuls l'application Android et des documents changent) : noms publics des
+binaires (application `vorqalux`, ex-`vorqalux-tx` ; outil de recherche `vorqalux-lab`, paquet et
+binaire, ex-`vorqalux`), version 0.3.0, et, sans effet attendu sur le relevé, écran Recevoir et
+réception par webcam de l'application de bureau et programme d'émission par défaut d'Android. Les
+binaires étaient à jour (non reconstruits par le relevé) et ont le même SHA-256 au début et à la fin.
+Un premier relevé de `d592588`, le 2026-12-13, avait été interrompu par l'arrêt du poste (échecs de
+lancement `STATUS_DLL_INIT_FAILED` en série jusqu'à la fin, aucun relevé écrit).
+
+Sa comparaison complète à la référence précédente (`comparaison_noms_030.txt`) liste 85 écarts dans
+41 entrées (80 écarts dans 38 entrées invariantes), tous dus au renommage et à la version :
+
+- commandes de 36 entrées : `<cible>/release/vorqalux-tx` devient `<cible>/release/vorqalux`
+  (19 commandes), `<cible>/release/vorqalux` devient `<cible>/release/vorqalux-lab` (15), et
+  `cargo test -p vorqalux` devient `-p vorqalux-lab` (4) ; les noms d'entrées
+  `formats/test/vorqalux/…` et `formats/test/vorqalux-tx/…` sont gardés (`NOM_ENTREE_PAQUET`) ;
+- objet `software` du journal d'émission et du bilan (`txlog.jsonl` et `bilan.json` des 17 entrées
+  `emission/ff1/*`, `tx_txlog.jsonl` et `tx_report.json` de l'essai croisé) : `name` `vorqalux-tx`
+  vers `vorqalux`, `version` `0.2.1` vers `0.3.0` ;
+- textes de provenance : `synth.json` et `cap/synth.json` de l'essai croisé (« émetteur vorqalux »),
+  `cap/meta.json` (« vorqalux-lab fast-synth »), `bilan_tx.json` des deux entrées
+  `reception/p0/optique-synthetique*` (« émetteur simulé de vorqalux-lab sim ») ;
+- deux textes qui nomment l'outil de recherche, non annoncés par le lot des noms mais issus du même
+  commit : raison d'ignorer le test `t07_with_10_percent_loss` (`formats/test/vorqalux/t07_resume`)
+  et configuration de l'égaliseur citée par `ff1-labreplay` (`run/summary.txt` et
+  `run/verdict.json` de `reception/fr3/ff1-run-egaliseur`) ;
+- 3 entrées évolutives `outils/check_deps/*` (5 écarts) : nom de paquet `vorqalux-lab`, versions
+  0.3.0 des crates du dépôt, empreintes du verrou, des manifestes et des sources lues ; mêmes 704
+  arêtes et mêmes 256 crates tierces (CALCUL, arbre de `cargo tree` comparé après neutralisation du
+  renommage et des versions des crates du dépôt).
+
+Hors de ces valeurs, aucune clé ni ligne ne change (CALCUL : comparaison aplatie de toutes les
+copies normalisées des deux relevés) : états rendus, images, fichiers reconstruits, blocs, états,
+verdicts, octets des magasins, vecteurs figés, ABI JNI, tests lancés et leur issue (mêmes lignes
+`test result`), instantanés de `vq-ffi` et session native sont identiques. Les § 1 et § 2 nomment les binaires d'avant IND-I2-13 :
+`vorqalux-tx` y désigne l'application `vorqalux`, et `vorqalux` l'outil `vorqalux-lab`.
+
+**Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `5f3393c`** :
+empreinte invariante `1fe75797653842afb2fcaeb2f77f86017d62e9343396d1b5d8ecb074ca65ea36`, empreinte
+globale `e952158cec17f985f7f81157c395ce8cc7ecf8b3467dc2d23dcc54baad8b5261`.

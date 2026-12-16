@@ -1,0 +1,54 @@
+title: SDK Rust et bibliothèques de transfert optique
+description: Intégrer le transfert écran vers caméra : crates Rust vorqalux-tx et vorqalux-rx (API 0.x), interface C et SDK Kotlin en chantier, composant Web.
+keywords: SDK Rust, bibliothèque transfert optique, WebAssembly, Kotlin, interface C, écran vers caméra
+---
+<section class="page-head head-code">
+  {{head-art:code}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Bibliothèques et SDK</p>
+    <h1>Deux bibliothèques : une pour émettre, une pour recevoir</h1>
+    <p class="lead">L'émission et la réception sont des bibliothèques séparées : une application qui ne fait qu'envoyer n'embarque aucun code de réception, et inversement. Elles existent aujourd'hui sous forme de crates Rust à l'API instable ; les liaisons pour d'autres langages se préparent.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="arch-title">
+  <div class="wrap split-grid">
+    <div>
+      <h2 id="arch-title">L'architecture visée</h2>
+      <p>Un cœur portable en Rust, exposé par une interface C, des liaisons natives et WebAssembly, pour que chaque plateforme intègre le même moteur plutôt qu'une réécriture.</p>
+      <ul class="checks">
+        <li>Émetteur aveugle : rien dans la bibliothèque d'émission ne dépend d'un récepteur ni ne reflète sa progression.</li>
+        <li>Aucun accès réseau dans l'une ou l'autre bibliothèque.</li>
+        <li>Le consentement reste à l'application : la bibliothèque n'accepte jamais un fichier d'elle-même.</li>
+        <li>Le fichier reçu n'est publié qu'après vérification de son SHA-256 complet.</li>
+      </ul>
+    </div>
+    <figure class="diagram diagram-wide">
+      {{diagram:05-sdk|Deux bibliothèques Rust portables, vorqalux-tx pour l'émission optique et vorqalux-rx pour la réception optique, destinées à Windows, Android, iOS, macOS, Linux, au Web et à la réalité étendue}}
+      <figcaption><span class="tag tag-target">Objectif</span> Écosystème cible, pas une liste de plateformes prises en charge.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="components-title">
+  <div class="wrap">
+    <h2 id="components-title">Composants et statut</h2>
+    <p class="section-lead">Les exemples de code ne sont montrés que s'ils existent dans le dépôt. L'API n'est pas stable : tout ce qui suit peut changer avant une version 1.0.</p>
+    {{sdk}}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="open-title">
+  <div class="wrap">
+    <h2 id="open-title">Un protocole ouvert sous les bibliothèques</h2>
+    <p>Les bibliothèques sont l'implémentation de référence d'un protocole conçu comme un standard ouvert : format de transport et premier profil optique décrits dans le dépôt, vecteurs de test indépendants, licence Apache 2.0. Vous pouvez employer ces crates, ou écrire votre propre émetteur ou récepteur pour le format P0/V1 documenté (FF1 est décrit pour l'instant par le code de référence). <a href="{{url:developers}}#implement">Implémenter le protocole</a>.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="help-title">
+  <div class="wrap">
+    <h2 id="help-title">Questions et contributions</h2>
+    <p>Le code source est public sous licence Apache 2.0. Questions, besoins d'intégration et signalements de défauts passent par les <a href="{{repo:issues}}">« issues » du dépôt</a>. Les problèmes de sécurité se signalent en privé : voir la <a href="{{repo:SECURITY.md}}">politique de sécurité</a>.</p>
+  </div>
+</section>

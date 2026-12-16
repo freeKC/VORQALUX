@@ -1,0 +1,123 @@
+title: How screen-to-camera file transfer works
+description: How VORQALUX turns a file into light and back: Merkle tree, RaptorQ fountain code, LDPC-protected optical frames, camera capture, SHA-256 check.
+keywords: screen to camera, optical file transfer, RaptorQ, fountain code, one-way transfer, air gap
+---
+<section class="page-head head-rays">
+  {{head-art:rays}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Technology</p>
+    <h1>From a file to light, and back to the same file</h1>
+    <p class="lead">A computer or a phone displays a sequence of images. Another device films them, rebuilds the file and checks its SHA-256. Light from the screen to the camera is the only channel: the whole design follows from that.</p>
+  </div>
+</section>
+
+<section class="section principle-band" aria-label="Principle">
+  <div class="wrap">
+    {{shot:principle|<span class="tag tag-measured">Demonstrated</span> The principle: a screen shows the file as images that change very fast, light carries the data, a camera reads it, and the file is rebuilt, then verified. Illustration: the pattern drawn on the screen is not a real VORQALUX frame.}}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="rules-title">
+  <div class="wrap">
+    <h2 id="rules-title">Five rules that hold everywhere</h2>
+    <ul class="rules">
+      <li><h3>Screen to camera only</h3><p>The only channel is the light emitted by the screen and captured by the camera.</p></li>
+      <li><h3>No return channel</h3><p>No Bluetooth, Wi-Fi, audio, USB data link or QR code in the other direction.</p></li>
+      <li><h3>No pairing</h3><p>Sender and receiver never introduce themselves to each other.</p></li>
+      <li><h3>No acknowledgement</h3><p>No ACK, no NACK: the sender never learns what was received.</p></li>
+      <li><h3>No server</h3><p>Both programs work offline. The Android receiver does not request network access.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="chain-title">
+  <div class="wrap">
+    <h2 id="chain-title">The chain, step by step</h2>
+    <p class="section-lead">Each stage is a library of the repository (names in monospace). Sending and receiving are built as two separate libraries.</p>
+    <ol class="pipeline">
+      <li><span class="stage">Source file</span></li>
+      <li><span class="stage">Chunks, manifest and Merkle tree</span><code>vq-content</code></li>
+      <li><span class="stage">Fountain code RaptorQ (RFC 6330)</span><code>vq-fountain</code></li>
+      <li><span class="stage">Packets and FF1 blocks with error correction</span><code>vq-wire · vq-softfec</code></li>
+      <li><span class="stage">Scheduling of what each image carries</span><code>vq-sched</code></li>
+      <li><span class="stage">Modulation and full-screen rendering</span><code>vorqalux-tx</code></li>
+      <li class="is-light"><span class="stage">Light only</span></li>
+      <li><span class="stage">Camera capture</span><code>Android · webcam</code></li>
+      <li><span class="stage">Detection and demodulation</span><code>vq-phy · vq-fast</code></li>
+      <li><span class="stage">Persistent receiver and decoding</span><code>vq-rx · vorqalux-rx</code></li>
+      <li><span class="stage">File, SHA-256 checked</span></li>
+    </ol>
+    <div class="cols-2">
+      <div>
+        <h3>Why a fountain code</h3>
+        <p>With no return channel, the receiver cannot ask for what it missed. So the sender emits encoded symbols continuously with RaptorQ, the fountain code of <a href="https://www.rfc-editor.org/rfc/rfc6330" rel="noopener">RFC 6330</a>, and any sufficient set of them rebuilds the file, whichever they are: a receiver that joins late, drops images or reads only part of the signal still collects useful symbols, and rebuilds the file once it has enough of them.</p>
+      </div>
+      <div>
+        <h3>Why a SHA-256 at the end</h3>
+        <p>The sender announces the file in a manifest: name, size and fingerprint. Chunks are checked against a Merkle tree as they arrive, and the file is published only when its complete SHA-256 matches the manifest. A file that is not identical is never handed over.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section split" aria-labelledby="resume-title">
+  <div class="wrap split-grid">
+    <div>
+      <h2 id="resume-title">Stopped halfway, finished later</h2>
+      <p>The receiver keeps verified chunks on disk. If the transfer stops, because the phone moved or the application was closed, the part already received is kept, and reception resumes where it was.</p>
+      <p>Measured once, on 2 December 2026: a 4 MiB transfer stopped by force in the middle of reception, then resumed, rebuilt with an identical SHA-256. <a href="{{report:M3_physique_essai2}}">Report</a></p>
+    </div>
+    <figure class="diagram">
+      {{diagram:03-resume|Four stages of a transfer: start, interrupted with progress kept, resumed, then verified by SHA-256}}
+      <figcaption><span class="tag tag-measured">Demonstrated</span> Persistent resume measured once. The percentages are illustrative, not a benchmark.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="profiles-title">
+  <div class="wrap">
+    <h2 id="profiles-title">Optical profiles: experiments, not a standard</h2>
+    <p class="section-lead">A profile describes how data is drawn on screen. All of them are experimental: formats, parameters and codes may change without notice.</p>
+    <dl class="profiles">
+      <div><dt>P0, P1</dt><dd>The first profiles, located on screen by markers. P0 carried the first physical transfers and the first interrupted and resumed transfer.</dd></div>
+      <div><dt>FF1</dt><dd>The fast profile: luminance cells grouped into blocks protected by soft-decision LDPC codes. It carries the measured rates shown on this site.</dd></div>
+      <div><dt>FF1-H</dt><dd>A revision of FF1 that mixes several block types in one emission, so that receivers of different quality each find something they can read. A first step towards the universal profile under study.</dd></div>
+    </dl>
+    {{shot:app-send|<span class="tag tag-measured">Real frame</span> An FF1 image as shown by the Android application while sending (screenshot, interface in French). Unlike the illustrations, this is a real VORQALUX frame: markers in the corners, rulers on the sides, data in the middle.}}
+  </div>
+</section>
+
+<section class="section split" aria-labelledby="multi-title">
+  <div class="wrap split-grid reverse">
+    <figure class="diagram">
+      {{diagram:04-multisensor|Three camera pipelines of one phone, ultra-wide, main and telephoto, feed a shared fragment collector that produces one verified file}}
+      <figcaption><span class="tag tag-dev">In development</span> Prototype architecture. No performance advantage established.</figcaption>
+    </figure>
+    <div>
+      <h2 id="multi-title">Several sensors, one file</h2>
+      <p>An experimental Android mode opens up to three cameras of the same phone and feeds one shared receiver, which removes duplicates and keeps every new fragment.</p>
+      <p>The comparison of one camera with two, in a session with criteria published in advance, is on the <a href="{{url:research}}">research page</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="safety-title">
+  <div class="wrap">
+    <h2 id="safety-title">Precautions and consent</h2>
+    <div class="cols-3">
+      <div class="card">
+        <h3>Flicker warning</h3>
+        <p>The signal flickers, full screen. The Android application shows a photosensitivity warning before the first send. People with photosensitive epilepsy or sensitivity to flashing light should not look at it.</p>
+      </div>
+      <div class="card">
+        <h3>Immediate stop</h3>
+        <p>An emission can always be stopped at once. Since the sender receives nothing, stopping it is the only control it needs.</p>
+      </div>
+      <div class="card">
+        <h3>Your consent first</h3>
+        <p>Before each file, the receiver shows its name and size and asks whether to receive it. Nothing is accepted automatically.</p>
+      </div>
+    </div>
+  </div>
+</section>

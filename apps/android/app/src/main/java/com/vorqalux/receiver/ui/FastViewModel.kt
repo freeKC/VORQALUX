@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.vorqalux.receiver.camera.AeRemeter
 import com.vorqalux.receiver.camera.FastCamera
 import com.vorqalux.receiver.camera.FastCameraPhase
 import com.vorqalux.receiver.camera.FastCameraStatus
@@ -141,6 +142,8 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Progression en temps réel (symboles collectés), rythme et signal ; null hors session. */
     private val meter = ReceiveMeter()
+    /** Nouvelle mesure de l'exposition du mode de secours (fil du sondage seulement). */
+    private val remeter = AeRemeter()
     private val _meter = MutableStateFlow<MeterView?>(null)
     val meterView: StateFlow<MeterView?> = _meter
 
@@ -255,6 +258,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
         // Nouvelle session : la question est reposée ; les refus de cette ouverture de l'écran restent.
         consent.newSession()
         meter.reset()
+        remeter.reset()
         _meter.value = null
         _ui.update {
             it.copy(
@@ -460,7 +464,17 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                 // Sondage arrêté pendant la lecture (« Annuler ») : instantané ignoré.
                 if (snap != null && isActive) {
                     _snapshot.value = snap
-                    _meter.value = meter.update(System.nanoTime() / 1_000_000L, MeterSample.of(snap))
+                    val nowMs = System.nanoTime() / 1_000_000L
+                    _meter.value = meter.update(nowMs, MeterSample.of(snap))
+                    // Mode de secours (exposition automatique verrouillée) : aucune remise de
+                    // symbole depuis 5 s (puis 10, 20), la mesure est refaite (l'écran n'était
+                    // peut-être pas visé) ; jamais pendant une question à l'utilisateur.
+                    val cs = camera.status.value
+                    val u = _ui.value
+                    val capturing = cs.phase == FastCameraPhase.RUNNING && u.phase == FastPhase.CAPTURE && u.question == null
+                    if (cs.plan?.manualExposure == false && remeter.update(nowMs, capturing, snap.ingest.symbols)) {
+                        camera.remeter()
+                    }
                     if (snap.isVerifiedComplete && _ui.value.phase == FastPhase.CAPTURE) onComplete() else askConsent(snap)
                 }
                 delay(POLL_MS)

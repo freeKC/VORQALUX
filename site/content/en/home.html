@@ -1,0 +1,270 @@
+title: VORQALUX: file transfer by light, from a screen to a camera
+description: Send a file from a screen to a phone camera with no network. Open protocol; 1,303.5 KiB/s useful rate measured, decoded offline on a PC; SHA-256 checked.
+keywords: optical file transfer, screen to camera, file transfer without internet, air-gapped transfer, offline file transfer, open standard, animated QR alternative
+hero: on
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-stage" aria-hidden="true">
+    <canvas class="hero-canvas" data-scene="transfer"></canvas>
+    <div class="hero-static">{{hero-art}}</div>
+    <div class="hero-scrim"></div>
+  </div>
+  <div class="wrap hero-inner">
+    <p class="eyebrow reveal">The open optical file transfer protocol</p>
+    <h1 id="hero-title" class="display reveal"><span class="line">Data travels</span> <span class="line grad">as light.</span></h1>
+    <p class="lead reveal">A screen shows the file, a camera films it, and the file arrives identical, checked by SHA-256. No network to join, nobody to pair with, no account. The protocol sends nothing back to the sender.</p>
+    <p class="cta reveal">
+      <a class="button primary" href="{{url:try}}">Send a file from this page</a>
+      <a class="button ghost" href="{{url:use-cases}}">What it is for</a>
+    </p>
+    <p class="hero-note reveal"><span class="tag tag-research">Technical preview 0.3</span> <span class="motto">Look. Capture. Receive.</span></p>
+  </div>
+  <p class="hero-caption">Animated illustration: the particles stand for light carrying data. A real frame is shown further down.</p>
+  <a class="scroll-cue" href="#who-title" aria-label="Who it is for"><span aria-hidden="true"></span></a>
+</section>
+
+{{marquee}}
+
+<section class="section night audiences-section" aria-labelledby="who-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="plate-label">Fig. 1 · Who it is for</p>
+      <h2 id="who-title" class="reveal">A screen and a camera are already everywhere. What that opens for you:</h2>
+    </div>
+    <ol class="audiences">
+      <li class="aud reveal">
+        <span class="aud-n">01</span>
+        <div class="aud-body">
+          <h3>Developers</h3>
+          <p class="aud-problem">Two devices that will not see each other on any network, and a deadline.</p>
+          <p>Two Rust libraries, one to emit and one to receive, under the Apache License 2.0. A web component sends from any page with two lines of HTML. A C interface is being integrated, and a first Kotlin SDK is drafted.</p>
+          <p class="aud-cta"><a class="button small primary" href="{{url:developers}}">Read the developer guide</a> <a class="more" href="{{repo}}" rel="noopener">See the code</a></p>
+        </div>
+        {{vignette:web-phone}}
+      </li>
+      <li class="aud reveal">
+        <span class="aud-n">02</span>
+        <div class="aud-body">
+          <h3>Companies and public bodies</h3>
+          <p class="aud-problem">The network is forbidden on that workstation, USB keys are banned, and the file still has to get out.</p>
+          <p>Light from a screen to a camera opens nothing on the network and needs nothing plugged in. The sending software reads nothing back. The receiver keeps the file only if its SHA-256 matches.</p>
+          <p class="aud-cta"><a class="button small primary" href="{{url:business}}">Evaluate it</a> <a class="more" href="{{repo:issues}}" rel="noopener">Write to us on GitHub</a></p>
+        </div>
+        {{vignette:usb-off}}
+      </li>
+      <li class="aud reveal">
+        <span class="aud-n">03</span>
+        <div class="aud-body">
+          <h3>Integrators and device makers</h3>
+          <p class="aud-problem">A kiosk, a display, a measuring instrument: it has a screen or a camera, and no reason to join anyone's Wi-Fi.</p>
+          <p>Add an optical channel on the screen side, the camera side, or both. The protocol is open and the licence permissive, so the integration stays yours.</p>
+          <p class="aud-cta"><a class="button small primary" href="{{url:sdk}}">See the SDK</a> <a class="more" href="{{repo:issues}}" rel="noopener">Discuss an integration</a></p>
+        </div>
+        {{vignette:device-screen}}
+      </li>
+      <li class="aud reveal">
+        <span class="aud-n">04</span>
+        <div class="aud-body">
+          <h3>Researchers and teachers</h3>
+          <p class="aud-problem">A throughput figure is worth only the protocol behind it.</p>
+          <p>Since session G, each measurement session freezes its criteria in a registry before the counted trials. Failures stay in the reports, and the replay tools are in the repository.</p>
+          <p class="aud-cta"><a class="button small primary" href="{{url:research}}">Read the reports</a> <a class="more" href="{{repo:docs/reports}}" rel="noopener">Reproduce a measurement</a></p>
+        </div>
+        {{vignette:room}}
+      </li>
+      <li class="aud reveal">
+        <span class="aud-n">05</span>
+        <div class="aud-body">
+          <h3>Anyone with a phone</h3>
+          <p class="aud-problem">You want to hand over a file without giving out your number or joining a stranger's network.</p>
+          <p>Open the demo page, point the Android app at the screen, accept the file. The web sender of this site moved 8 MiB that way in 34.5 to 38.3 seconds.</p>
+          <p class="aud-cta"><a class="button small primary" href="{{url:try}}">Try the demo</a></p>
+        </div>
+        {{vignette:phone-phone}}
+      </li>
+      <li class="aud reveal">
+        <span class="aud-n">06</span>
+        <div class="aud-body">
+          <h3>Contributors</h3>
+          <p class="aud-problem">Most results come from one laptop and one Galaxy S24+. That is where help counts most.</p>
+          <p>Run a transfer on other phones and screens, port a receiver to Linux, macOS or iOS, translate the applications, or write a second implementation of the protocol.</p>
+          <p class="aud-cta"><a class="button small primary" href="{{url:about}}">Contribute</a></p>
+        </div>
+        {{vignette:headset}}
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section dawn figures" aria-labelledby="figures-title">
+  <div class="wrap">
+    <p class="plate-label reveal">Fig. 2 · Measured on real hardware</p>
+    <h2 id="figures-title" class="reveal">30 MiB filmed in 23.6 seconds, with no network</h2>
+    <div class="figure-grid">
+      <article class="figure-card is-lead reveal">
+        <p class="figure-value"><span class="num" data-count="1303.5" data-decimals="1">1,303.5</span><span class="unit">KiB/s</span></p>
+        <h3 class="figure-label">Useful rate measured, decoded offline on a PC</h3>
+        <p class="figure-detail">From a laptop screen to the camera of a Samsung Galaxy S24+: a 30 MiB file filmed in 23.6 s, then decoded on the PC with an identical SHA-256, at the setting chosen for the fast profile. 1,745.4 KiB/s at an experimental setting. One run per setting, 4 December 2026.</p>
+        <p class="figure-source"><span class="tag tag-measured">Measured</span> <a href="{{report:FF1_seanceB}}" rel="noopener">Report: FF1, session B</a></p>
+      </article>
+      <article class="figure-card reveal">
+        <p class="figure-value"><span class="unit unit-pre">up to</span><span class="num" data-count="797" data-decimals="0">797</span><span class="unit">KiB/s</span></p>
+        <h3 class="figure-label">Decoded in real time on the phone</h3>
+        <p class="figure-detail">A 12 MiB file rebuilt on the phone while it films, in all 8 counted trials, with a laboratory setting: 534 to 797 KiB/s from the start of the measurement, camera opening and aiming excluded. 10 December 2026.</p>
+        <p class="figure-source"><span class="tag tag-measured">Measured</span> <a href="{{report:H_seance}}" rel="noopener">Report: session H</a></p>
+      </article>
+      <article class="figure-card reveal">
+        <p class="figure-value"><span class="num" data-count="8" data-decimals="0">8</span><span class="unit">MiB in 34.5 to 38.3 s</span></p>
+        <h3 class="figure-label">From a web page, in Chrome</h3>
+        <p class="figure-detail">The browser sender of this site, on a laptop screen, received by the Android app with its default settings, phone held by hand. 214 to 237 KiB/s, bounded estimate, single run. 16 December 2026.</p>
+        <p class="figure-source"><span class="tag tag-measured">Measured</span> <a href="{{report:WEB_premiers_essais}}" rel="noopener">Report: first web trials</a></p>
+      </article>
+    </div>
+    <h3 class="sub-title reveal">What that means in seconds</h3>
+    {{conversions}}
+    <p class="fine reveal">Hardware: one Windows laptop screen (3200 × 2000, 120 Hz) and one Samsung Galaxy S24+. KiB = 1,024 bytes. Every figure carries the label of its report; the <a href="{{url:research}}">research page</a> explains the method.</p>
+  </div>
+</section>
+
+<section class="section night plate-section" aria-labelledby="plate-title">
+  <div class="wrap split-grid">
+    <div>
+      <p class="plate-label reveal">Fig. 3 · A real frame</p>
+      <h2 id="plate-title" class="reveal">This is what the camera reads</h2>
+      <p class="reveal">One image of the fast profile, FF1, as the Android application displays it while sending (scaled down here). The phone shows about twenty of these per second. Each one carries blocks of the file, protected by LDPC codes, and a fountain code on top lets the receiver use any images it catches, in any order.</p>
+      <p class="reveal"><a class="more" href="{{url:technology}}">How the chain works, step by step</a></p>
+    </div>
+    <div class="reveal">{{plate}}</div>
+  </div>
+</section>
+
+<section class="section dawn advantages" aria-labelledby="adv-title">
+  <div class="wrap">
+    <p class="plate-label reveal">Fig. 4 · What light gives you</p>
+    <h2 id="adv-title" class="reveal">A file crosses with a screen, a camera and nothing else</h2>
+    <dl class="spec-sheet">
+      <div class="spec reveal"><dt>No server in between</dt><dd>A screen and a camera are enough. The file never crosses a network and nothing transits through a third party: no copy ends up on anyone else's machine. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec reveal"><dt>One way by design</dt><dd>The protocol has no acknowledgement and the sending software reads nothing back. The Android application does not even hold the internet permission. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec reveal"><dt>Join late, finish anyway</dt><dd>A fountain code makes every image useful. The receiver keeps verified pieces on disk and continues where it stopped; a forced interruption followed by a resume was measured on 2 December 2026. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec reveal"><dt>The file, or nothing</dt><dd>The receiver keeps a file only if its SHA-256 matches the one announced by the sender, and asks for your consent before each file. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec reveal"><dt>One screen, a whole room</dt><dd>Since nothing goes back, any number of cameras can film the same emission, and the sender never knows how many. <span class="tag tag-rule">By construction</span></dd></div>
+      <div class="spec reveal"><dt>Each camera at its own pace</dt><dd>One signal that a modest webcam and a recent phone would both decode, each at its own speed. That is the research goal; one phone in six capture modes in a row already rebuilt the file in five of them. <span class="tag tag-target">Objective</span></dd></div>
+      <div class="spec reveal"><dt>No radio at all</dt><dd>Nothing is emitted but visible light, which helps where radios are banned or watched. <span class="tag tag-rule">By nature</span></dd></div>
+      <div class="spec reveal"><dt>Open, with no service to depend on</dt><dd>Apache License 2.0, works offline, no account, no cloud. The protocol is documented in the public repository. <span class="tag tag-rule">Fact</span></dd></div>
+    </dl>
+    <p class="cta reveal"><a class="button primary" href="{{url:use-cases}}">See the use cases</a> <a class="button ghost" href="{{url:compare}}">Compare with Wi-Fi, Bluetooth, USB and QR codes</a></p>
+  </div>
+</section>
+
+<section class="section night compare-section" aria-labelledby="cmp-title">
+  <div class="wrap">
+    <p class="plate-label reveal">Fig. 5 · Against the usual ways</p>
+    <h2 id="cmp-title" class="reveal">Where the usual ways stop, light still works</h2>
+    <p class="section-lead reveal">Wi-Fi, cables and the cloud move big files faster and further. When none of them is allowed or available, a screen and a camera remain.</p>
+    {{compare:short}}
+    <p class="cta reveal"><a class="more" href="{{url:compare}}">The full comparison, nine criteria and eight methods</a></p>
+  </div>
+</section>
+
+<section class="section dawn how" aria-labelledby="how-title">
+  <div class="wrap">
+    <p class="plate-label reveal">Fig. 6 · Principle</p>
+    <h2 id="how-title" class="reveal">Look. Capture. Receive.</h2>
+    <div class="thread-steps">
+      <svg class="thread" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="thread-g" x1="0" x2="1"><stop class="s-a" offset="0"/><stop class="s-b" offset="1"/></linearGradient></defs><path class="thread-base" d="M0 20 C 200 0, 400 40, 600 20 S 1000 0, 1200 20"/><path class="thread-run" d="M0 20 C 200 0, 400 40, 600 20 S 1000 0, 1200 20"/></svg>
+      <ol class="steps">
+        <li class="step reveal">
+          {{icon:screen}}
+          <h3>Look</h3>
+          <p>The sender cuts the file into pieces, adds a fountain code and shows the result full screen, image after image.</p>
+        </li>
+        <li class="step reveal">
+          {{icon:beam}}
+          <h3>Capture</h3>
+          <p>The receiver films the screen. Each image it manages to read brings pieces it did not have yet.</p>
+        </li>
+        <li class="step reveal">
+          {{icon:verified}}
+          <h3>Receive</h3>
+          <p>You accept the file. It is saved once its SHA-256 matches the one the sender announced.</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="section night app-section" aria-labelledby="app-title">
+  <div class="wrap split-grid">
+    <div class="app-copy">
+      <p class="plate-label reveal">Fig. 7 · The application</p>
+      <h2 id="app-title" class="reveal">Two buttons: Send, Receive</h2>
+      <p class="reveal">The Android application keeps to two actions with automatic settings, and the phone can send too. From any other app, Android's Share menu hands a file straight to VORQALUX.</p>
+      <p class="fine reveal">Screenshots of version 0.3.0, interface in French for now.</p>
+      <p class="reveal"><a class="button ghost" href="{{url:download}}#android">Android status and screenshots</a></p>
+    </div>
+    <div>
+      <div class="phone-fan reveal" role="group" aria-label="Screenshots of the Android application">
+        {{shot:app-about|About}}
+        {{shot:app-home|Home: <span lang="fr">Envoyer</span> (Send), <span lang="fr">Recevoir</span> (Receive)}}
+        {{shot:app-principle|Illustration from the store listing}}
+      </div>
+      <p class="fan-caption">From left: the About screen, the home screen, and an illustration from the store listing.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section dawn open-standard" aria-labelledby="open-title">
+  <div class="wrap split-grid reverse">
+    <div class="open-mark reveal" aria-hidden="true">{{vignette:config}}<span class="open-badge">Apache-2.0</span></div>
+    <div>
+      <p class="plate-label reveal">Fig. 8 · Open standard</p>
+      <h2 id="open-title" class="reveal">Designed as an open standard, so nobody owns your channel</h2>
+      <p class="reveal">The transport format, the manifest and the first optical profile are written down in the public repository, with test vectors produced by independent Python scripts and the architecture decisions on record. No account, no required service. A sender or receiver written from these documents is compatible with the P0/V1 format today; the fast profile, FF1, is described by the reference code until the 1.0 specification.</p>
+      <p class="reveal">The format is still experimental, version 0.x. A 1.0 specification is the next step, and it is planned to cover the fast profile.</p>
+      <p class="cta reveal"><a class="button primary" href="{{url:developers}}#implement">Implement the protocol</a> <a class="more" href="{{url:research}}#roadmap-title">Roadmap</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section night vision" aria-labelledby="vision-title">
+  <div class="wrap">
+    <div>
+      <p class="plate-label reveal">Fig. 9 · Vision</p>
+      <h2 id="vision-title" class="vision-quote reveal"><span class="grad">Any screen. Any camera. Any file. One optical signal.</span></h2>
+      <p class="reveal">One emission that a basic webcam and a recent phone would both decode, each at its own pace, with the same file at the end. The project is working towards it, and the <a href="{{url:research}}">research page</a> shows how far it has come.</p>
+    </div>
+    <figure class="stage-figure vision-figure reveal">
+      <div class="glass-frame">{{diagram:02-one-signal|One optical emission received by a basic, a standard and an advanced camera, each rebuilding the same complete file at its own pace}}</div>
+      <figcaption><span class="tag tag-target">Objective</span> Target architecture: one emission, receivers of different quality.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section dawn" aria-labelledby="where-title">
+  <div class="wrap">
+    <p class="plate-label reveal">Fig. 10 · Platforms</p>
+    <h2 id="where-title" class="reveal">Status, platform by platform</h2>
+    {{status-grid}}
+    <p class="cta reveal">
+      <a class="button primary" href="{{url:download}}">Downloads and installation</a>
+      <a class="button ghost" href="{{url:sdk}}">Libraries and SDK</a>
+    </p>
+  </div>
+</section>
+
+{{video}}
+
+<section class="section projector-band" aria-labelledby="try-title">
+  <div class="projector" aria-hidden="true"></div>
+  <div class="wrap try-grid">
+    <div>
+      <p class="plate-label reveal">Now</p>
+      <h2 id="try-title" class="reveal">Try it with your own screen</h2>
+      <p class="reveal">The demo page turns this browser into a sender. Your file is never uploaded: the light carries it to the phone. The project moves fast: what you notice now can still change the next version.</p>
+      <p class="reveal"><a class="button primary" href="{{url:try}}">Open the demo page</a></p>
+    </div>
+    <aside class="warning reveal" aria-label="Photosensitivity warning">
+      <p><strong>The signal flickers.</strong> While sending, the screen changes image many times per second. People with photosensitive epilepsy or sensitivity to flashing light should not look at it.</p>
+    </aside>
+  </div>
+</section>

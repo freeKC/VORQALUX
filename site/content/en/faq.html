@@ -1,0 +1,133 @@
+title: Questions about file transfer by light
+description: Is screen-to-camera transfer safe, how fast is it, which devices, why not an animated QR code, does it need internet: answers taken from the project reports.
+keywords: optical file transfer FAQ, screen to camera, animated QR code comparison, offline transfer, air-gapped, photosensitivity
+---
+<section class="page-head head-constellation">
+  {{head-art:constellation}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">FAQ</p>
+    <h1>Questions people ask</h1>
+    <p class="lead">Short answers, with a link to the source each time. When something has not been measured, the answer says so.</p>
+  </div>
+</section>
+
+<section class="section" aria-label="Questions and answers">
+  <div class="wrap faq-layout">
+    <nav class="faq-index" aria-label="Questions">
+      <ol>
+        <li class="faq-index-group">Using it</li>
+        <li><a href="#safe"><span>Q01</span> Is it safe to use?</a></li>
+        <li><a href="#encrypted"><span>Q02</span> Is the file encrypted?</a></li>
+        <li><a href="#devices"><span>Q03</span> Which devices can I use?</a></li>
+        <li><a href="#internet"><span>Q04</span> Does it need internet?</a></li>
+        <li><a href="#flicker"><span>Q05</span> Is the flickering dangerous?</a></li>
+        <li class="faq-index-group">Speed and size</li>
+        <li><a href="#speed"><span>Q06</span> How fast is it?</a></li>
+        <li><a href="#size"><span>Q07</span> How large can a file be?</a></li>
+        <li><a href="#interrupt"><span>Q08</span> What if the transfer is interrupted?</a></li>
+        <li><a href="#qr"><span>Q09</span> Why not an animated QR code?</a></li>
+        <li class="faq-index-group">The protocol</li>
+        <li><a href="#sender"><span>Q10</span> What does the sender know about the transfer?</a></li>
+        <li><a href="#standard"><span>Q11</span> Is VORQALUX an open standard?</a></li>
+        <li><a href="#build-on"><span>Q12</span> Can I build a product on it?</a></li>
+      </ol>
+    </nav>
+    <div class="faq">
+      <div class="faq-group">
+        <p class="plate-label">Using it</p>
+      <details class="qa" id="safe">
+        <summary><span class="qa-n">Q01</span><h2>Is it safe to use?</h2></summary>
+        <div class="answer">
+          <p>The receiver shows the name and size of each announced file and asks for your consent before receiving it. A file is handed over only once its complete SHA-256 matches the one announced by the sender, so a damaged or incomplete file is never saved. The Android application asks for one permission, the camera, and has no internet access; it collects nothing (see the <a href="{{url:privacy}}">privacy policy</a>).</p>
+          <p>The transfer goes through no network, no server and no intermediary, and the sender receives nothing back.</p>
+        </div>
+      </details>
+      <details class="qa" id="encrypted">
+        <summary><span class="qa-n">Q02</span><h2>Is the file encrypted?</h2></summary>
+        <div class="answer">
+          <p>Today the file is sent as it is, and its integrity is checked on arrival by SHA-256. An option to encrypt the file, with a code to type in to receive and decode it, is on the roadmap.</p>
+        </div>
+      </details>
+      <details class="qa" id="devices">
+        <summary><span class="qa-n">Q03</span><h2>Which devices can I use?</h2></summary>
+        <div class="answer">
+          <p>Today, the Windows application and the Android application, both built from the source code; the Android app is in closed testing on Google Play. The pair measured most is a Windows laptop sending to an Android phone. The phone can also send, and the Windows application can receive with a webcam, more slowly.</p>
+          <p>Android needs version 8.0 or later and a camera. Linux, macOS, iOS and Meta Quest 3 are planned; nothing runs there yet. The <a href="{{url:download}}">download page</a> gives the status of each platform.</p>
+        </div>
+      </details>
+      <details class="qa" id="internet">
+        <summary><span class="qa-n">Q04</span><h2>Does it need internet?</h2></summary>
+        <div class="answer">
+          <p>No. The transfer uses only the light of the screen. Both applications work offline, and the Android receiver does not request network access at all. The demo page of this site needs the page itself to load once; the file you choose is then processed in your browser and is not uploaded.</p>
+        </div>
+      </details>
+      <details class="qa" id="flicker">
+        <summary><span class="qa-n">Q05</span><h2>Is the flickering dangerous?</h2></summary>
+        <div class="answer">
+          <p>It can be for some people. While sending, the screen changes image about twenty times per second, at full brightness on the phone. This may trigger seizures in people with photosensitive epilepsy. Do not look at a sending screen: turn it towards the camera. The Android application shows a warning before the first send, and the demo page shows one before the sender. The animations of this website itself are slow and never flash.</p>
+        </div>
+      </details>
+      </div>
+      <div class="faq-group">
+        <p class="plate-label">Speed and size</p>
+      <details class="qa" id="speed">
+        <summary><span class="qa-n">Q06</span><h2>How fast is it?</h2></summary>
+        <div class="answer">
+          <p>From a laptop screen to a Samsung Galaxy S24+: 1,303.5 KiB/s useful for a 30 MiB file decoded offline on the PC (<a href="{{report:FF1_seanceB}}" rel="noopener">session B</a>), and 534 to 797 KiB/s when the phone decodes in real time while it films a 12 MiB file (<a href="{{report:H_seance}}" rel="noopener">session H</a>). These are measurements on one screen and one phone, mostly single runs.</p>
+          <p>Speed depends on the camera, the screen, the distance and the light. A webcam or an older phone is much slower. A sustained 1 MiB/s in real time is an objective, not a result. Details on the <a href="{{url:research}}">research page</a>.</p>
+        </div>
+      </details>
+      <details class="qa" id="size">
+        <summary><span class="qa-n">Q07</span><h2>How large can a file be?</h2></summary>
+        <div class="answer">
+          <p>Files of 24 to 30 MiB have been filmed and rebuilt on real hardware. The transport layer alone carried 100 GiB in a simulation with 10 % packet loss, SHA-256 identical, but that run had no optical channel (<a href="{{report:T09_logical_100GiB}}" rel="noopener">report</a>). At the measured rates, a very large file takes a long time in front of the screen.</p>
+        </div>
+      </details>
+      <details class="qa" id="interrupt">
+        <summary><span class="qa-n">Q08</span><h2>What if the transfer is interrupted?</h2></summary>
+        <div class="answer">
+          <p>The part already received and verified is kept on the receiver. Point the camera at the screen again and reception continues where it stopped. Measured once with a 4 MiB file stopped by force and resumed (<a href="{{report:M3_physique_essai2}}" rel="noopener">report</a>).</p>
+        </div>
+      </details>
+      <details class="qa" id="qr">
+        <summary><span class="qa-n">Q09</span><h2>Why not an animated QR code?</h2></summary>
+        <div class="answer">
+          <p>Sending a file from a screen to a camera with animated codes is not new, and VORQALUX does not claim the idea: animated QR codes and tools such as libcimbar already do it, some with fountain codes too. A single static QR code holds at most 2,953 bytes.</p>
+          <p>VORQALUX aims at large files, at a resume that survives an interruption (verified pieces stay on disk), and at one stream that cameras of different quality can all read. No side-by-side speed comparison with an animated QR code or libcimbar has been measured yet, so this site makes no claim of being faster.</p>
+        </div>
+      </details>
+      </div>
+      <div class="faq-group">
+        <p class="plate-label">The protocol</p>
+      <details class="qa" id="sender">
+        <summary><span class="qa-n">Q10</span><h2>What does the sender know about the transfer?</h2></summary>
+        <div class="answer">
+          <p>Nothing. No acknowledgement comes back, by design: the sender cannot know whether the file arrived, so it says to look at the receiving device. It keeps a Stop button that ends the emission at once.</p>
+        </div>
+      </details>
+      <details class="qa" id="standard">
+        <summary><span class="qa-n">Q11</span><h2>Is VORQALUX an open standard?</h2></summary>
+        <div class="answer">
+          <p>It is designed as one. The transport format and the first optical profile are written down in the public repository, with test vectors from an independent generator; the code is under the Apache License 2.0, with no account and no required service. A sender or receiver written from these documents is compatible with the P0/V1 format; the fast profile, FF1, is described by the reference code for now. See <a href="{{url:developers}}#implement">implementing the protocol</a>.</p>
+          <p>The format is experimental, version 0.x, and may still change. A 1.0 specification is the next step; no standards body has adopted it, and the reference code is the only implementation so far.</p>
+        </div>
+      </details>
+      <details class="qa" id="build-on">
+        <summary><span class="qa-n">Q12</span><h2>Can I build a product on it?</h2></summary>
+        <div class="answer">
+          <p>The licence allows it. Two Rust libraries exist with a 0.x API, and a web component sends from any page; see the <a href="{{url:sdk}}">SDK page</a> and the <a href="{{url:developers}}">developer guide</a>.</p>
+        </div>
+      </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section dawn closing" aria-labelledby="faq-next">
+  <div class="wrap closing-row">
+    <h2 id="faq-next">Another question</h2>
+    <p>Ask it in the issues of the repository; the answer will cite its source, like the ones above.</p>
+    <p class="cta"><a class="button primary" href="{{repo:issues}}" rel="noopener">Ask on GitHub</a> <a class="button ghost" href="{{url:research}}">Read the reports</a> <a class="more" href="{{url:about}}">About the project</a></p>
+  </div>
+</section>

@@ -1,0 +1,192 @@
+title: Use cases: file transfer with no network, by light
+description: Hand a file to a phone without a network, get a report out of an offline workstation, pass a configuration, serve a room from one screen.
+keywords: file transfer without network, air-gapped file transfer, offline file sharing, send file without Wi-Fi, configuration transfer, screen to camera use cases
+---
+<section class="page-head head-rays">
+  {{head-art:rays}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Use cases</p>
+    <h1>When the network is missing, forbidden or unwanted</h1>
+    <p class="lead">Each scene below starts from a situation where the usual ways fail. A screen and a camera, which are already there, then take over. Each scene says where it stands: possible today, in development, or imagined.</p>
+    <p class="jump"><a href="#personal">Personal</a> <a href="#work">At work</a> <a href="#product">Inside a product</a> <a href="#research">Research and teaching</a></p>
+  </div>
+</section>
+
+<section class="section night scenes-section" id="personal" aria-labelledby="personal-title">
+  <div class="wrap">
+    <p class="plate-label">Route A · Personal</p>
+    <h2 id="personal-title">Between people and their own devices</h2>
+    <div class="scenes">
+      <article class="scene">
+        {{vignette:phone-phone}}
+        <div>
+          <h3>A file for someone you have just met</h3>
+          <p class="scene-problem">At a conference stand, someone asks for your slides. Bluetooth will not find the other phone, and you would rather not swap numbers or join the hall's Wi-Fi.</p>
+          <p>You open Send, they open Receive and point their camera at your screen. They see the file name and size, accept, and the file arrives checked. Nothing about you or them went through a third party.</p>
+          <p class="scene-tag"><span class="tag tag-dev">In development</span> Phone sending and phone receiving both work; the phone-to-phone pair has yet to be measured.</p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:pc-phone}}
+        <div>
+          <h3>From your computer to your phone, no cable</h3>
+          <p class="scene-problem">The cable is in another bag, the phone is on another network, and the file is a 3 MiB photo.</p>
+          <p>The computer shows the file, from the Windows application or from a web page, and the phone films it. At the rate measured from a web page in Chrome, 214 to 237 KiB/s, a 3 MiB photo takes 13 to 15 seconds (calculation).</p>
+          <p class="scene-tag"><span class="tag tag-dev">In development</span> Development builds for Windows and Android; <a href="{{url:download}}">status</a>.</p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:phone-offline}}
+        <div>
+          <h3>Two phones, no network</h3>
+          <p class="scene-problem">On a plane, in a basement, abroad without a data plan: the two phones have no network in common.</p>
+          <p>Light does not need one. The applications work offline, and the receiver keeps the pieces it already has if the screen leaves its view for a moment.</p>
+          <p class="scene-tag"><span class="tag tag-dev">In development</span></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section dawn scenes-section" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <p class="plate-label">Route B · At work</p>
+    <h2 id="work-title">Where the network is not an option</h2>
+    <div class="scenes">
+      <article class="scene scene-lead">
+        {{vignette:config}}
+        <div>
+          <h3>Passing a configuration</h3>
+          <p class="scene-problem">Ten devices to set up, each one needing the same profile, a certificate or a public key, and none of them on the network yet.</p>
+          <p>The settings file is small, a few hundred KiB at most, so the transfer takes a few seconds, most of them spent aiming and accepting the file. No network to open, no port to expose. The technician shows each device the same screen, one after the other.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imagined</span> The transfer itself works today; a receiver built into the devices to configure is the part to integrate. <a href="{{url:developers}}">Developer guide</a></p>
+        </div>
+      </article>
+      <article class="scene scene-lead">
+        {{vignette:room-closed}}
+        <div>
+          <h3>A hand-over with no server in between</h3>
+          <p class="scene-problem">A document has to go from one hand to another without passing through a mail server, a messaging service or a cloud folder.</p>
+          <p>Here it travels a few tens of centimetres of air. The file never crosses a network and nothing transits through a third party, so no copy ends up on anyone else's machine; the sending software reads nothing back. An option to encrypt the file and ask for a code at reception is on the roadmap.</p>
+          <p class="scene-tag"><span class="tag tag-dev">In development</span> Optional encryption with a code: <span class="tag tag-target">Objective</span></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:airgap}}
+        <div>
+          <h3>Out of a workstation that stays offline</h3>
+          <p class="scene-problem">A machine kept off any network, USB ports closed, and a report or a log file that has to come out of it.</p>
+          <p>The workstation shows the file on its own screen, a phone films it. Nothing is plugged in, and the workstation has no way to receive anything in return. The other way works too: the Windows application can receive through a webcam.</p>
+          <p class="scene-tag"><span class="tag tag-dev">In development</span> <a href="{{url:business}}">For organisations</a></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:room}}
+        <div>
+          <h3>One screen, a whole room</h3>
+          <p class="scene-problem">A teacher wants thirty students to get the same handout; a speaker wants the audience to leave with the slides.</p>
+          <p>The screen sends once. Every phone pointed at it collects the file on its own, and the sender neither knows nor needs to know how many are listening.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imagined</span> Possible by construction; a session with several phones at once is planned.</p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:no-signal}}
+        <div>
+          <h3>Field work and emergencies</h3>
+          <p class="scene-problem">No coverage on site, a saturated network after an incident, a power cut on the router.</p>
+          <p>A laptop and a phone are enough to hand over a map, a form or a set of instructions, with an integrity check at the end.</p>
+          <p class="scene-tag"><span class="tag tag-dev">In development</span></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:radio-off}}
+        <div>
+          <h3>Where radios are banned</h3>
+          <p class="scene-problem">Some sites forbid Wi-Fi and Bluetooth, or watch every emission.</p>
+          <p>VORQALUX emits nothing but visible light from a screen that is already there.</p>
+          <p class="scene-tag"><span class="tag tag-dev">In development</span></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section night scenes-section" id="product" aria-labelledby="product-title">
+  <div class="wrap">
+    <p class="plate-label">Route C · Inside a product</p>
+    <h2 id="product-title">An optical channel in something you already make</h2>
+    <div class="scenes">
+      <article class="scene scene-lead">
+        {{vignette:web-phone}}
+        <div>
+          <h3>A web page that hands a file to the phone looking at it</h3>
+          <p class="scene-problem">A ticket, a manual, an offline map: the visitor has the page open on a computer and wants the file on the phone.</p>
+          <p>Two lines of HTML put a sender in the page. The visitor clicks, points the phone, and the file arrives. On 16 December 2026, a page in Chrome sent 8 MiB to a Galaxy S24+ in 34.5 to 38.3 seconds.</p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible today</span> Measured once, on one pair of devices. <a href="{{url:try}}">Demo page</a></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:kiosk}}
+        <div>
+          <h3>Kiosks, public displays, shop windows</h3>
+          <p class="scene-problem">A museum, a station or a shop wants to give out a document without running a public Wi-Fi.</p>
+          <p>The display would send the file in a loop; any visitor with the app would point a phone and leave with it.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imagined</span></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:device-screen}}
+        <div>
+          <h3>An instrument that only has a screen</h3>
+          <p class="scene-problem">A measuring device with a display and no network port holds a week of readings.</p>
+          <p>It would show them as light, and a phone would carry them off, checked by SHA-256.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imagined</span> <a href="{{url:sdk}}">Emission library</a></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:glasses}}
+        <div>
+          <h3>Connected glasses</h3>
+          <p class="scene-problem">A technician with both hands busy needs the manual that is on the workshop screen.</p>
+          <p>Looking at the screen would be enough for the glasses to receive the document, hands free.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imagined</span></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:headset}}
+        <div>
+          <h3>Into a virtual reality headset</h3>
+          <p class="scene-problem">A file sits on the computer, the headset is on your head, and there is no cable or shared account between them.</p>
+          <p>The headset cameras would read the computer screen and import the file. Meta Quest 3 is a planned target.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imagined</span></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section dawn scenes-section" id="research" aria-labelledby="research-title">
+  <div class="wrap">
+    <p class="plate-label">Route D · Research and teaching</p>
+    <h2 id="research-title">A channel you can measure yourself</h2>
+    <div class="scenes">
+      <article class="scene">
+        {{vignette:lab}}
+        <div>
+          <h3>A lab session on optical communication</h3>
+          <p class="scene-problem">Students read about channels, codes and erasures, and rarely get to film one.</p>
+          <p>The code, the reports and the registries of each session are public. A class can replay a recorded capture, change one parameter and compare its result with the published one.</p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible today</span> <a href="{{url:research}}">Research page</a></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section night closing" aria-labelledby="next-title">
+  <div class="wrap closing-row">
+    <h2 id="next-title">Pick the route that matches your case</h2>
+    <p class="cta"><a class="button primary" href="{{url:try}}">Try it from this website</a> <a class="button ghost" href="{{url:business}}">For organisations</a> <a class="button ghost" href="{{url:developers}}">For developers</a> <a class="more" href="{{repo:issues}}" rel="noopener">Describe your case on GitHub</a></p>
+  </div>
+</section>

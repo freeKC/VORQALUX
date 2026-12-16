@@ -1,0 +1,92 @@
+title: For developers: optical file transfer in Rust and the web
+description: Add screen-to-camera file transfer to your code: a web component in two lines of HTML, Rust crates for both directions, an open protocol with test vectors.
+keywords: Rust SDK, WebAssembly component, screen to camera library, optical transfer protocol, open standard, test vectors, implement protocol
+---
+<section class="page-head head-code">
+  {{head-art:code}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Developers</p>
+    <h1>Two devices that share no network, and a file to move between them</h1>
+    <p class="lead">One library emits, the other receives, and nothing connects them except light. Open source under the Apache License 2.0, written in Rust, compiled to WebAssembly for the browser.</p>
+  </div>
+</section>
+
+<section class="section night" aria-labelledby="quick-title">
+  <div class="wrap split-grid">
+    <div>
+      <p class="plate-label">Quickest start</p>
+      <h2 id="quick-title">A sender in a web page, in two lines</h2>
+      <p>The <code>&lt;vorqalux-sender&gt;</code> element reads a file chosen by the visitor, prepares it in a WebAssembly module and shows it as light. It needs a height in CSS and nothing else from the page; the start is always a click from the visitor, below the component's own photosensitivity warning. Files up to 32 MiB.</p>
+      <p>The page of this site that does exactly this: <a href="{{url:try}}">try it</a>. The code is in <a href="{{repo:web/sender}}" rel="noopener"><code>web/sender</code></a> and <a href="{{repo:crates/web-tx}}" rel="noopener"><code>crates/web-tx</code></a> of the repository; you serve the built package from your own site.</p>
+      <dl class="spec-sheet compact">
+        <div class="spec"><dt>Package</dt><dd>Four files: the module (51 KiB), the WebAssembly engine (870 KiB), a demo page and the licence notice of its dependencies.</dd></div>
+        <div class="spec"><dt>Browsers</dt><dd>Tried on real hardware in Chrome on a 120 Hz laptop screen.</dd></div>
+        <div class="spec"><dt>Page policy</dt><dd>Works under a strict content security policy that allows <code>'wasm-unsafe-eval'</code>; no inline script or style.</dd></div>
+      </dl>
+    </div>
+    <figure class="code">
+      <div class="code-bar" aria-hidden="true"><span></span><span></span><span></span><em>index.html</em></div>
+      <pre tabindex="0"><code class="language-html"><span class="tk-punct">&lt;</span><span class="tk-kw">script</span> <span class="tk-fn">type</span><span class="tk-punct">=</span><span class="tk-string">"module"</span> <span class="tk-fn">src</span><span class="tk-punct">=</span><span class="tk-string">"/demo/vorqalux-sender.js"</span><span class="tk-punct">&gt;&lt;/</span><span class="tk-kw">script</span><span class="tk-punct">&gt;</span>
+<span class="tk-punct">&lt;</span><span class="tk-kw">vorqalux-sender</span> <span class="tk-fn">lang</span><span class="tk-punct">=</span><span class="tk-string">"en"</span><span class="tk-punct">&gt;&lt;/</span><span class="tk-kw">vorqalux-sender</span><span class="tk-punct">&gt;</span></code></pre>
+      <figcaption><strong>The contract used by this site's demo page.</strong><span>Events report progress, readiness, start, stop and errors; a <code>prepare(blob, name)</code> method takes a file from the page.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section dawn" aria-labelledby="build-title">
+  <div class="wrap split-grid">
+    <div>
+      <p class="plate-label">From source</p>
+      <h2 id="build-title">Build and test the whole workspace</h2>
+      <p>The repository holds the libraries, the Windows and Android applications and the research tools. With a Rust toolchain, one command builds and tests everything except the Windows application, which needs Rust 1.95. On 13 December 2026, a fresh clone built this way on Linux passed 904 tests.</p>
+      <p>The Android application builds with Gradle once the native libraries are compiled; see <a href="{{repo:apps/android/README.md}}" rel="noopener"><code>apps/android/README.md</code></a>.</p>
+    </div>
+    <figure class="code">
+      <div class="code-bar" aria-hidden="true"><span></span><span></span><span></span><em>terminal</em></div>
+      <pre tabindex="0"><code class="language-shell"><span class="tk-comment"># Rust 1.85 or later for the libraries</span>
+<span class="tk-kw">git</span> clone https://github.com/freeKC/VORQALUX
+<span class="tk-kw">cd</span> VORQALUX
+<span class="tk-kw">cargo</span> test --locked --workspace --exclude vorqalux-desktop</code></pre>
+      <figcaption><strong>The command recorded in the repository README.</strong><span>The Windows application is the excluded package.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section night" aria-labelledby="arch-title">
+  <div class="wrap">
+    <p class="plate-label">Architecture</p>
+    <h2 id="arch-title">What sits where</h2>
+    <dl class="spec-sheet">
+      <div class="spec"><dt><code>vorqalux-tx</code></dt><dd>Emission: session, scheduling, frame rendering into CPU buffers. Holds no reception code; a blocking check in the project script enforces it.</dd></div>
+      <div class="spec"><dt><code>vorqalux-rx</code></dt><dd>Reception: detection, demodulation, persistent receiver that keeps verified chunks on disk, final SHA-256 check. Consent stays with the application.</dd></div>
+      <div class="spec"><dt>WebAssembly</dt><dd>The emission engine compiled for the browser, behind the <code>&lt;vorqalux-sender&gt;</code> element.</dd></div>
+      <div class="spec"><dt>Bindings</dt><dd>C interface (<code>vorqalux.h</code>): being integrated. Kotlin SDK (<code>com.vorqalux.sdk</code>): first draft, not yet used by the application.</dd></div>
+    </dl>
+    <p class="cta"><a class="button primary" href="{{url:sdk}}">Libraries, status and code examples</a> <a class="more" href="{{repo:docs/ARCHITECTURE.md}}" rel="noopener">Architecture document</a></p>
+  </div>
+</section>
+
+<section class="section dawn" id="implement" aria-labelledby="impl-title">
+  <div class="wrap split-grid">
+    <div>
+      <p class="plate-label">Open standard</p>
+      <h2 id="impl-title">Implement the protocol yourself</h2>
+      <p>VORQALUX is designed as an open standard: the reference code is one implementation, and nothing stops you from writing another. The code is under the Apache License 2.0.</p>
+      <p>Today the transport format (V1 packets, manifest, Merkle tree, RaptorQ fountain code) and the first optical profile, P0, are written down, and the V1 format has test vectors from an independent generator. A sender written from these documents is compatible with the P0/V1 format; the fast profile, FF1, is described by the reference code until a 1.0 specification, which is the next step. The format is version 0.x and may still change.</p>
+    </div>
+    <ol class="method">
+      <li><h3>Read the format</h3><p>The page <a href="{{repo:docs/sdk/en/protocol.md}}" rel="noopener">Implementing the protocol</a> of the SDK documentation says where each layer is described and which code implements it; <a href="{{repo:docs/ARCHITECTURE.md}}" rel="noopener"><code>docs/ARCHITECTURE.md</code></a> gives the whole picture.</p></li>
+      <li><h3>Take the vectors</h3><p><a href="{{repo:fixtures}}" rel="noopener"><code>fixtures/</code></a> holds the V1 test vectors: packets, manifest and Merkle proofs, with the expected bytes.</p></li>
+      <li><h3>Check your output</h3><p><code class="cmd">python reference_vectors.py --check</code> An independent generator of V1 fixtures, standard library only, against <a href="{{repo:fixtures}}" rel="noopener"><code>fixtures/</code></a>.</p></li>
+      <li><h3>Tell us</h3><p>A second implementation would test the format in ways the reference code cannot. Open an issue and we will point you to the right vectors.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section night closing" aria-labelledby="dev-next">
+  <div class="wrap closing-row">
+    <h2 id="dev-next">Start from the repository</h2>
+    <p class="cta"><a class="button primary" href="{{repo}}" rel="noopener">See the code</a> <a class="button ghost" href="{{url:sdk}}">Read the SDK page</a> <a class="more" href="{{repo:issues}}" rel="noopener">Ask a question</a></p>
+  </div>
+</section>

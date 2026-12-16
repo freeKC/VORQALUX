@@ -1,0 +1,87 @@
+title: Entreprises : faire passer un fichier sans réseau
+description: Faire passer un fichier là où le réseau est interdit ou absent : un seul sens par conception, aucun serveur entre les deux, SHA-256, licence ouverte.
+keywords: poste isolé, air gap, transfert de fichier sans réseau, transfert à sens unique, sans clé USB, politique de sécurité des postes
+---
+<section class="page-head head-grid">
+  {{head-art:grid}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Entreprises et administrations</p>
+    <h1>Le fichier doit passer, et le réseau n'est pas permis</h1>
+    <p class="lead">Postes tenus hors ligne, ports USB fermés, salles sans Wi-Fi, sites qui interdisent les radios. Il faut pourtant sortir un rapport, faire entrer une configuration. Chacun de ces lieux a déjà des écrans et des caméras.</p>
+  </div>
+</section>
+
+<section class="section night" aria-labelledby="gives-title">
+  <div class="wrap split-grid">
+    <div>
+      <p class="plate-label">Ce que ça change</p>
+      <h2 id="gives-title">Un canal sans rien à ouvrir</h2>
+      <p>VORQALUX fait passer un fichier sous forme de lumière, d'un écran à une caméra. Rien à autoriser sur le réseau, rien à brancher, et pas davantage de compte à gérer. Le fichier est vérifié par SHA-256 à l'arrivée et n'est gardé que s'il correspond.</p>
+      <p>Un seul sens, par conception : le protocole n'a aucun accusé de réception et le logiciel d'émission ne lit rien en retour. L'application Android ne demande même pas l'autorisation d'accéder à internet.</p>
+    </div>
+    <dl class="spec-sheet compact">
+      <div class="spec"><dt>Infrastructure</dt><dd>Aucune. Un écran et une caméra. <span class="tag tag-measured">Démontré</span></dd></div>
+      <div class="spec"><dt>Sens</dt><dd>Un seul, de l'écran vers la caméra. <span class="tag tag-measured">Démontré</span></dd></div>
+      <div class="spec"><dt>Intégrité</dt><dd>SHA-256 du fichier entier, arbre de Merkle par morceau. <span class="tag tag-measured">Démontré</span></dd></div>
+      <div class="spec"><dt>Consentement</dt><dd>Le récepteur demande avant chaque fichier. <span class="tag tag-measured">Démontré</span></dd></div>
+      <div class="spec"><dt>Radio</dt><dd>Aucune, par nature. <span class="tag tag-rule">Fait</span></dd></div>
+      <div class="spec"><dt>Chiffrement avec code</dt><dd>En option, à la feuille de route. <span class="tag tag-target">Objectif</span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section dawn" aria-labelledby="cases-title">
+  <div class="wrap">
+    <p class="plate-label">Où ça s'applique</p>
+    <h2 id="cases-title">Trois cas taillés pour les organisations</h2>
+    <div class="scenes">
+      <article class="scene scene-lead">{{vignette:config}}<div><h3>Configurer des appareils sans ouvrir le réseau</h3><p>Un profil, un certificat, une clé publique, une liste de paramètres : de petits fichiers qui passent en quelques secondes, présentés à chaque appareil tour à tour.</p></div></article>
+      <article class="scene scene-lead">{{vignette:room-closed}}<div><h3>Une remise de main à main, sans serveur</h3><p>Le document ne traverse aucun réseau : ni messagerie, ni dossier en ligne, aucune copie chez un tiers.</p></div></article>
+      <article class="scene">{{vignette:airgap}}<div><h3>Sortir un rapport d'un poste hors ligne</h3><p>Le poste affiche le fichier, un téléphone le filme. Rien n'est branché, et le logiciel d'émission ne lit rien en retour.</p></div></article>
+    </div>
+    <p><a class="more" href="{{url:use-cases}}">Tous les cas d'usage</a></p>
+  </div>
+</section>
+
+<section class="section night" aria-labelledby="today-title">
+  <div class="wrap cols-2">
+    <div>
+      <p class="plate-label">État du projet</p>
+      <h2 id="today-title">Ce qui existe aujourd'hui</h2>
+      <ul class="checks">
+        <li>Une application Android qui envoie et reçoit, version 0.3.1, en test fermé sur Google Play.</li>
+        <li>Une application Windows qui émet en plein écran et reçoit par une webcam, construite depuis le code source.</li>
+        <li>Un émetteur qui tourne dans une page web, mesuré une fois à 8 Mio en 34,5 à 38,3 secondes.</li>
+        <li>Deux bibliothèques Rust, une par sens, sous licence Apache 2.0.</li>
+      </ul>
+      <p>Meilleur débit mesuré de l'écran d'un ordinateur portable vers un téléphone : 1 303,5 Kio/s pour un fichier de 30 Mio, décodé hors ligne sur le PC (<a href="{{report:FF1_seanceB}}" rel="noopener">rapport</a>).</p>
+    </div>
+    <div>
+      <p class="plate-label">Indépendance</p>
+      <h2>Aucun fournisseur entre vous et vos fichiers</h2>
+      <p>Le code est ouvert sous licence Apache 2.0, sans compte et sans service dont dépendre. Le protocole est conçu comme un standard ouvert : son format P0/V1 est décrit dans le dépôt public, avec des vecteurs de test, et vos équipes peuvent en écrire une seconde implémentation ; le profil rapide est décrit par le code de référence jusqu'à la spécification 1.0.</p>
+      <p><a class="more" href="{{url:developers}}#implement">Implémenter le protocole</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section dawn" aria-labelledby="eval-title">
+  <div class="wrap">
+    <p class="plate-label">Évaluation</p>
+    <h2 id="eval-title">L'évaluer en quatre étapes</h2>
+    <ol class="method">
+      <li><h3>Voir un transfert</h3><p>Ouvrez la page de démonstration sur un ordinateur portable, recevez le fichier avec l'application Android.</p></li>
+      <li><h3>Construire les applications</h3><p>Les applications Windows et Android se construisent depuis le dépôt public ; le README donne les commandes.</p></li>
+      <li><h3>Essayer votre propre cas</h3><p>Faites-le sur les écrans et les téléphones que vous utilisez, avec des fichiers de la taille qui vous concerne. Les rapports décrivent comment chaque chiffre de ce site a été mesuré : vous pouvez comparer.</p></li>
+      <li><h3>Dites-nous ce qu'il vous faut</h3><p>Ouvrez une « issue » sur GitHub qui décrit le cas : plateforme, taille de fichier, contraintes. Elle oriente la feuille de route.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section night closing" aria-labelledby="act-title">
+  <div class="wrap closing-row">
+    <h2 id="act-title">Commencez par la démonstration, puis apportez votre cas</h2>
+    <p class="cta"><a class="button primary" href="{{url:try}}">Ouvrir la page de démonstration</a> <a class="button ghost" href="{{repo:issues}}" rel="noopener">Décrire votre cas sur GitHub</a> <a class="more" href="{{url:compare}}">Comparaison avec les moyens habituels</a></p>
+  </div>
+</section>

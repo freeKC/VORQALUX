@@ -1,0 +1,58 @@
+# Émetteur WebAssembly EXPÉRIMENTAL (IND-I3-02, IND-I3-04, part WebAssembly de IND-I2-11) : le
+# module `vorqalux-sender.wasm` que charge le composant `<vorqalux-sender>` (web/sender/), sans
+# wasm-bindgen ni dépendance externe nouvelle. Il émet EXACTEMENT le format optique de l'émetteur
+# Android (FF1 à types mêlés, mêmes défauts que le parcours simple « Envoyer » : programme
+# c2:3x4,c2:2x3,c4:3x4,c6:0x5, module demandé 20, 50 ms par état, ε = 0,10, carrousel continu),
+# trame décidée par la règle partagée `vorqalux_tx::runtime::surface::fit_surface`.
+#
+# HORS du workspace (la table [workspace] ci-dessous en fait son propre workspace), comme
+# crates/wasm-smoke : le Cargo.lock est copié du workspace avant la construction (mêmes versions,
+# hors ligne), puis supprimé (non suivi). Construction : `bash tools/build-web.sh` ; contrôles :
+# `bash tools/ci.sh --wasm-seul` (étapes web_*).
+[package]
+name = "vq-web-tx"
+license = "Apache-2.0"
+version = "0.3.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+# cdylib : module .wasm chargé par le navigateur et par Node ; rlib : tests natifs.
+crate-type = ["cdylib", "rlib"]
+
+# Façade d'émission sans ses features par défaut (`threads`, `timing`) : préparation mono-fil,
+# rendu FF1 sans lecture d'horloge ; aucune crate de réception (règle DEP-1). serde_json est déjà
+# dans le graphe de la façade (même version épinglée) : réponses JSON des exports.
+[dependencies]
+vorqalux-tx = { path = "../vorqalux-tx", default-features = false }
+serde_json = "=1.0.154"
+
+# Tests natifs seulement (jamais dans le module) : l'émission native de référence, celle de
+# l'application Android (vq-ffi-tx, moteur sans JNI), et SHA-256 des trames.
+[dev-dependencies]
+vq-ffi-tx = { path = "../ffi-tx" }
+sha2 = "=0.11.0"
+
+[workspace]
+
+# Mêmes réglages que le workspace : le solveur de raptorq et le rendu sont inutilisables sans
+# optimisation.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.raptorq]
+debug-assertions = false
+overflow-checks = false
+
+# Module publié : optimisé, sans informations de débogage (taille).
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = false
+strip = "debuginfo"
+panic = "abort"

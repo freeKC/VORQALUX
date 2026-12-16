@@ -16,3 +16,5 @@ local.properties
 /crates/ffi-tx/jniLibs/
 # Verrou copié du workspace par tools/ci.sh pour la démonstration WebAssembly, supprimé après
 /crates/wasm-smoke/Cargo.lock
+# Verrou copié du workspace par tools/ci.sh et tools/build-web.sh pour l'émetteur Web, supprimé après
+/crates/web-tx/Cargo.lock

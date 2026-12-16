@@ -2,13 +2,13 @@
  "contexte": {
   "arbre": [],
   "binaires": {
-   "ff1-labreplay.exe": "857b54abfc08c1a00518c982460e473526b8a7a5da57ea166ca1f27b3c914b61",
-   "vorqalux-tx.exe": "107e4bde95a03087b200459cec3205600bb12970b6320632bb6a854e73ed89aa",
-   "vorqalux.exe": "0df7a7e123353d725ecc5dd30685458012587b53e9844d189845dc4d4fd93dda",
-   "vq_ffi_fast_replay.exe": "1313808210e60af2405bd9b229a7632c43d277adfc391013352098480f831bc4"
+   "ff1-labreplay.exe": "63d268667f98edd4636a99c1c50fff67bd1ed0fc7776f4b59e69e299f598d08f",
+   "vorqalux-lab.exe": "45b4a10123169ac3d1401fb49eb5b3375f4a5fc4f3ba927973de88a3aafc8b54",
+   "vorqalux.exe": "2a64ca669c7e43323d4af1661cb212e32f1f07c4daefed032c80d87b6630d75a",
+   "vq_ffi_fast_replay.exe": "19f5092d2f732d9eb9fe4c28d925826af73d8f48edf7a9cfd72fbd85a0ce15ab"
   },
   "binaires_reconstruits": false,
-  "construction": "cargo build --release --locked --offline -j 4 -p vorqalux -p vorqalux-desktop ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay",
+  "construction": "cargo build --release --locked --offline -j 4 -p vorqalux-lab -p vorqalux-desktop ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay",
   "options": {
    "filtre": null,
    "labreplay": true,
@@ -20,8 +20,8 @@
    "formats",
    "outils"
   ],
-  "revision": "e91272bf16a1b4cefeaf5a172c14934c11c6b8e1",
-  "script_sha256": "80f6bab2a8bbb5e9777cb6d73c298bf0d9969f822d480a40eb57cefaa60581bc",
+  "revision": "5f3393c09e5c048c2e2da8e1b04555b30a68bbde",
+  "script_sha256": "91568e8233a21f8eb99a4df9ac76ca052795d4ceb4a91ba6887bcdc6593bb678",
   "variables": {
    "VORQALUX_BASH": false,
    "VORQALUX_FR3": true,
@@ -34,8 +34,8 @@
    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
   }
  },
- "empreinte_globale": "bac8402a3adaef80bf99f38fd582e106f48a8fd9f6fc5031a7d31a2a176f4fc6",
- "empreinte_invariante": "a22c872b605f29a5d8c95167d673357235c0ba485f68e2fc21e96e9e783ac154",
+ "empreinte_globale": "e952158cec17f985f7f81157c395ce8cc7ecf8b3467dc2d23dcc54baad8b5261",
+ "empreinte_invariante": "1fe75797653842afb2fcaeb2f77f86017d62e9343396d1b5d8ecb074ca65ea36",
  "entrees": [
   {
    "champs_retires": [
@@ -85,7 +85,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -106,16 +106,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 3154,
+     "octets": 3151,
      "role": "sortie",
-     "sha256": "7b9a117be21c014557ad6b8771ed406604589caf978a3b19f272a48d967ba51c"
+     "sha256": "ae2117dc608f41cf97bec1fd53fd955e24d112aca2d1089a459e7702525cf46c"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 29791,
+     "octets": 29788,
      "role": "sortie",
-     "sha256": "1716abd41206f0c9f6af63a657d27c58ee061606ba5b282d9151c001cdfac9ef"
+     "sha256": "484863ff83380bc3e7080c3346710cab59516b99040ef100001099343641ac9f"
     },
     {
      "nom": "console.txt",
@@ -129,7 +129,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-A-t6",
    "partie": "emission",
-   "sha256": "cd3ffc608cbc3f66d3a00168928584b1701052ab10f5ae0a146f25d1183ba7b5",
+   "sha256": "c376cd28fa46ca62bc7a8a431bf0e21795650df89c38206c0bc0062a54d67759",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "7e01298aa98cd4518523f3cadd9d0f586e76e3e8337cdd9fa6dfc49782f54aa0",
@@ -194,7 +194,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 8 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 8 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -215,16 +215,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 3019,
+     "octets": 3016,
      "role": "sortie",
-     "sha256": "aecace3cf78f046ee7e173424bcd6bd4a5347474759b859c4d16068753f719af"
+     "sha256": "6412503482ee9336429258a4c3a765494d2ef2eac9460c8945505c14fbfd56b7"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 29682,
+     "octets": 29679,
      "role": "sortie",
-     "sha256": "6d482673871006e25c9e63e993c21cbe0ca4cc45aa516bcdc1ce24804b7068d0"
+     "sha256": "86487d5908238104e2d818d6ed4314f8ee6392380c212f7b666d7b52f22fc271"
     },
     {
      "nom": "console.txt",
@@ -238,7 +238,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-A-t8",
    "partie": "emission",
-   "sha256": "9cfc43274381ff12a6f1e80085b40ec91fc8228e6eeea1e4993c4cfd8ad1446d",
+   "sha256": "e85859e17af19b20b503cf2e005c10c6bb786144a5efbc4c8c88973746d1e972",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "7e01298aa98cd4518523f3cadd9d0f586e76e3e8337cdd9fa6dfc49782f54aa0",
@@ -303,7 +303,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -324,16 +324,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 3605,
+     "octets": 3602,
      "role": "sortie",
-     "sha256": "5269ee75bf37a0780f0205f5836babbdbc7ace25007a5bed5bce6ac7c403eaa6"
+     "sha256": "08edb65beb537142c8f2b89de06922f4522a8bd520494b0a64832342c8e028ef"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 30029,
+     "octets": 30026,
      "role": "sortie",
-     "sha256": "a4cb710f1c5192ee3b80885d050ac31d4ecaa63a668b6582d5f4fa3315456496"
+     "sha256": "e8a6dfb536dd5c786a65250a1828163d3d3843dd3cbf235fd326e2229039dffa"
     },
     {
      "nom": "console.txt",
@@ -347,7 +347,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-C-t6",
    "partie": "emission",
-   "sha256": "07c23992f3f796055c710d4306da537a5c1779683e274eb308bc508d8ec02309",
+   "sha256": "cf48f70370483601e9b402119937b20a950dca29d99846f14cf6248ca6e80e68",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "8694b9fa420299cdde0e9fc8010b1b65328b6f70e8465abdb3e0490cde98431f",
@@ -412,7 +412,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 8 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 8 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -433,16 +433,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 3470,
+     "octets": 3467,
      "role": "sortie",
-     "sha256": "d1242a2285d98d540a27d8765190a36a3e55c9bbc36196f347a33e72be26e81c"
+     "sha256": "9faadac85434179ba70d9afb1c46534dc0ec9030f637fb2f1459245f7c31952c"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 29920,
+     "octets": 29917,
      "role": "sortie",
-     "sha256": "84b8e2ddc5f4e2090f002928884516417e8e5b25487569d281c37168f4de84c8"
+     "sha256": "f50b70d904f6290f7f84ff2dd4ea9e9751e2729b1d50d2149f6df06f37fcbd57"
     },
     {
      "nom": "console.txt",
@@ -456,7 +456,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-C-t8",
    "partie": "emission",
-   "sha256": "e903ce5c0052ca1e3f915bbcc65366145390e22bf686611c9da73f84ae348cf8",
+   "sha256": "71ba89208419724a69446476a99022bde503e10cafdfd2cbba0e1dcf698d1615",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "8694b9fa420299cdde0e9fc8010b1b65328b6f70e8465abdb3e0490cde98431f",
@@ -521,7 +521,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 0 --hold 8 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 0 --hold 8 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -542,16 +542,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 1924,
+     "octets": 1921,
      "role": "sortie",
-     "sha256": "8da20ff0f18b458f1032376a9e4fba2fcb29f9aa55085bc184499a3e81c82965"
+     "sha256": "942cf8ff2bba059a826bfb3232ab4e80aa2bce60c2bbc239077279d6c7883120"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 22792,
+     "octets": 22789,
      "role": "sortie",
-     "sha256": "9626ddf40c266e9230c80cd250d13cf63fc42567b1fe4b085e4626feadbafcd5"
+     "sha256": "38ddbe0f313985bb58497c350f703f03055b3abde507387c546d97ab9ad23a77"
     },
     {
      "nom": "console.txt",
@@ -565,7 +565,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c0-t8",
    "partie": "emission",
-   "sha256": "7f935ed2d5e3c5335ad72c87260bfc5caa0e82ac22b758020856948de37764f8",
+   "sha256": "a72c96600a6734cd8442bc3f01a1ba566b78b3ef3b9b29799636b141c474ab4c",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "43d5f9339ff6204da76b0ecf20687ee7438e010cf25491bbc63e4375361d0c1e",
@@ -630,7 +630,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --hold 8 --verify --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 1 --hold 8 --verify --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -651,16 +651,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 2273,
+     "octets": 2270,
      "role": "sortie",
-     "sha256": "24734ef0daa07d38f02650ca5ba74463828013cacf2a714afd83de4692162b32"
+     "sha256": "4ddf9ee12a1c2acab291d1fdd15cc9bd4c929cc7cd8a47e70702393942cc962c"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 22794,
+     "octets": 22791,
      "role": "sortie",
-     "sha256": "68b3a244191da7bed2eb1882c75fc1feee84f7a9bd659d1c759cb6c724dc0b3a"
+     "sha256": "f26b568ba4e9d4d0cc083a0620fb03ce2784890a44011f9dd61cbc7c1fd01cce"
     },
     {
      "nom": "console.txt",
@@ -674,7 +674,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c1-t8-verify",
    "partie": "emission",
-   "sha256": "ce0bf702cd46348400fe50d3542c03374e882361e82d298260a9f1673e5663bb",
+   "sha256": "4b96442f28459c4ba7381f89f6b09f373b1b9b4fb40629169d71cf25dbe3d1aa",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "c2fc7ce1d06322ce92cfe350e10e4fc7ada5d1794eb09940337be9c44f88092b",
@@ -739,7 +739,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 2 --hold 6 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 2 --hold 6 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -760,16 +760,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 2059,
+     "octets": 2056,
      "role": "sortie",
-     "sha256": "0eb99d6322c302732ae020ff3bfe47a903b3b806e62becd43289144e38e08261"
+     "sha256": "c5d3af7f879fc09dfcc169bcdb22ff9d243654779b2b433ae6b06e2477986135"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 22901,
+     "octets": 22898,
      "role": "sortie",
-     "sha256": "dbd7a882e764cdb2f7480c28a6bfeeb447d9986af0be14212d192f928ee752c9"
+     "sha256": "99a3f825f7c0f15130191ed754d3957d69890a5b1a210044fe65708cca569afa"
     },
     {
      "nom": "console.txt",
@@ -783,7 +783,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c2-t6",
    "partie": "emission",
-   "sha256": "7326ee75a479ce98b72f64943b0eae63bb474f434045717da657f5d3c7b71165",
+   "sha256": "8ed74b80cfa7938b67e7072c60731fbb1f10f64c7fb574319d7c404e651998fd",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "b97bec3167344a5d53db8032702d3bdbee16baa11a9da4299f899493cfd96284",
@@ -848,7 +848,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 3 --hold 6 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 3 --hold 6 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -869,16 +869,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 2058,
+     "octets": 2055,
      "role": "sortie",
-     "sha256": "ab040d32a9201c6214be60830093714e6a0c8b84b7d7c3d0c2fdfd86e135ccf4"
+     "sha256": "90a43efb30e8b791d03c3cb507f24728c129ffdf8d74d63b3f7d99d6e981cc40"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 22900,
+     "octets": 22897,
      "role": "sortie",
-     "sha256": "4b883d986e0b150f7115a3a5988679da7d1986f548840c0f907df90158df1562"
+     "sha256": "7124e5cd9d9634a1e7bdf3b5fa0e6a78392064c069895b05c73ef44059995cf3"
     },
     {
      "nom": "console.txt",
@@ -892,7 +892,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c3-t6",
    "partie": "emission",
-   "sha256": "4e8603319802855576f97da7f7c83f7c30808f07cc558553294c12f1a412b3f5",
+   "sha256": "95e6ad4379fb05cfcda8c5f3f563a478d0d8b7b58f6d4525800cdc7d42bcbead",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "de602ab76f8bde249fe89fd180f59e5b3d52a4a2262a3874391c128b40169102",
@@ -957,7 +957,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 3 --hold 8 --single-pass --screen 1280x800 --module 8 --offscreen tx --store hashes --states 400 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 3 --hold 8 --single-pass --screen 1280x800 --module 8 --offscreen tx --store hashes --states 400 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -978,16 +978,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 2095,
+     "octets": 2092,
      "role": "sortie",
-     "sha256": "da63e742a41f01422a6f60a53262015fc115ad1fae67d0d6a3d45c517a9b3569"
+     "sha256": "f55b68bc0e34f23f5a116357ab35beeaef1fb58a8b30f5b0195bcbfdfc229112"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 13484,
+     "octets": 13481,
      "role": "sortie",
-     "sha256": "769725f270a0c06fa2cd20eb6753e18b62a7de36d71d2b2a22c3db9841ed6617"
+     "sha256": "40b5996eadeb992e2864de0bcafa23d697e2c7ebffb2d62814f956c6d4c95aae"
     },
     {
      "nom": "console.txt",
@@ -1001,7 +1001,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c3-t8-passe-unique",
    "partie": "emission",
-   "sha256": "2d8985e5f20f58476714a9bed5834cdae273e14dd775ef2932097c1854857f78",
+   "sha256": "69b07226c895f3f0dae03cfb01941b9bd60b08014e175ae885e7cd06338ecf68",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "76ec04cf72f698b48e6ec7c08647c2d5a6d2399a65fc990b78ceaaa23edd6588",
@@ -1066,7 +1066,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 4 --hold 6 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 4 --hold 6 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -1087,16 +1087,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 2207,
+     "octets": 2204,
      "role": "sortie",
-     "sha256": "17645db4baf87658bf1aba16bab8a53ecd2ae8a8c19dd25a963dc40a4b13df5e"
+     "sha256": "e0c44018a272b485bba3ad3de83c85c3f2864cca8d7bad8c8f5cb135017bd420"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 23046,
+     "octets": 23043,
      "role": "sortie",
-     "sha256": "f29bc8e3eeb5ee92bc58e2bce53776ece694d287ce7200a0f397f8b52e38d406"
+     "sha256": "846bdb1ccf6c25426009756a0cfe4d22e833d597eeebc16b6ae36298e6dbc27b"
     },
     {
      "nom": "console.txt",
@@ -1110,7 +1110,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c4-t6-experimental",
    "partie": "emission",
-   "sha256": "3c9a60b57087043884fd2c387ef6542504d037dd729bfe04130014254fa235d0",
+   "sha256": "95944e4bd6c7035f870992b0679d02572ec932b2546116c2e4d88b3c9cbdaa02",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "3ad544d3177f812eb2c0b503813c8b4ca25bf16299a2ad50badf7faad6a44c21",
@@ -1175,7 +1175,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 5 --hold 8 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 5 --hold 8 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -1196,16 +1196,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 2075,
+     "octets": 2072,
      "role": "sortie",
-     "sha256": "354bc00f48e69d279d3f105a4547bbfe11fdc0cab99f6c66f09e399aa36aee87"
+     "sha256": "97a214952e68d7a880638ebc1a83e96352d17210af884b4ea9dfed01619f7f8c"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 22936,
+     "octets": 22933,
      "role": "sortie",
-     "sha256": "a6a22972596d3635636a11a241733a6ba72766e70ab96475462f8887b966ecb0"
+     "sha256": "3331bd42f0fb2027f78a543da540719cf9242a657e4169907c182c74973d4761"
     },
     {
      "nom": "console.txt",
@@ -1219,7 +1219,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c5-t8-experimental",
    "partie": "emission",
-   "sha256": "d5824fa8be4a10e9bac0602fa95501a7c2d1f1c95461b3c9721c52fca0a440ff",
+   "sha256": "051f901728ec3b8629e93cfddb29fe86626f3369f614ca29f449544bf03932fc",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "cc1b3c74dda05e4dc11ad46c47fe41667c198b7ca9ac9e7af158ec1dd8dab9fa",
@@ -1284,7 +1284,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 6 --hold 6 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 6 --hold 6 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -1305,16 +1305,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 2206,
+     "octets": 2203,
      "role": "sortie",
-     "sha256": "cff94374fc810705798227bc1ec17f205edf4cd3dc55be109e5fa1a78af167dc"
+     "sha256": "da5147dd9f86d82adceb29216a716447d1428089f06c18c7fd1729fde6fbd946"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 23045,
+     "octets": 23042,
      "role": "sortie",
-     "sha256": "237b8f0bee67721ddf73801d2025de9deeb701567584a7e48c1f2bc5a867685d"
+     "sha256": "2b35de7f79f2ad5aaabd08c2c452561fe11a41329eea4f83f129fdda8003979a"
     },
     {
      "nom": "console.txt",
@@ -1328,7 +1328,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c6-t6-experimental",
    "partie": "emission",
-   "sha256": "86757d7a7726d447519d4548070cbb714524ce7445adb2d40a0aea987c5da42e",
+   "sha256": "daf64fca7566dc11c0c972b567a4942942bc8fe6838e8fb7b3f214c52d1fa3ba",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "919a32bcd56e9eda5ffc0096badfd147efb5f84f49f31fb73a3b71907fefcf8c",
@@ -1393,7 +1393,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --cell 3 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 1 --cell 3 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -1414,16 +1414,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 1924,
+     "octets": 1921,
      "role": "sortie",
-     "sha256": "9d7ed37962ff3d109ef04dffd7b433cf8f42ca4ee037a28a2f43b4b44a538f77"
+     "sha256": "1cbc97a6ec5e0cc0f92b4e7e7cf01196f9840e9d7b74ae9d5f3fc3bb0ab68959"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 22792,
+     "octets": 22789,
      "role": "sortie",
-     "sha256": "0af64a30c087331762b86e698773f92347b8743e990e6545c2b7ff2f60ca139c"
+     "sha256": "1b35916f846d5fd60e15df1cd456a6a6b4e50eddb6468c4fb9d0a5431e41875a"
     },
     {
      "nom": "console.txt",
@@ -1437,7 +1437,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-cell3",
    "partie": "emission",
-   "sha256": "a528324c3ed24350be6b461f3280f52fb440a1531bbaa0567b8b482dd4ca9ebd",
+   "sha256": "70ba1bdb4508453c420ca4a9fe7e95d0e44e917ac8617a859afd483294753d6c",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "9f44891c6d461030f0f77ccab10d51f62d5e8a7f6fde45b2b4193fbc951b85e2",
@@ -1502,7 +1502,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --rho 0.25 --window 1 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 1 --rho 0.25 --window 1 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -1523,16 +1523,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 1925,
+     "octets": 1922,
      "role": "sortie",
-     "sha256": "35b10bba866a70533eb83a56d08eb492edce47a8511f43e6bbc4f46fec0d0601"
+     "sha256": "1d242b72ed90e9907be3bbc0a73b9f34df4145c651908513d36ebce1d2de903b"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 22793,
+     "octets": 22790,
      "role": "sortie",
-     "sha256": "e2c077bf7fee16ccad4a46b02c9f6ab22fa4940154c54042d240b16c83030f93"
+     "sha256": "94d6676c42bd6aecdb7ae803b13449bf68ba4d0c1269d4e64570221c7ac3b31a"
     },
     {
      "nom": "console.txt",
@@ -1546,7 +1546,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-rho-fenetres",
    "partie": "emission",
-   "sha256": "d1e1b59101b84a2bcf577a9102399ea838554c2ff0bd7f88f3fb4e98ef7dc595",
+   "sha256": "8fb85368ed3610231bd8bf53905046ea576eb125ffcd0d4829ddab82d1cb483f",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "6a388229c53f3be2c94a0a70df660493c7d47cf77d804a401dca99994cba3abb",
@@ -1611,7 +1611,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 3 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 24 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 3 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 24 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -1632,16 +1632,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 2065,
+     "octets": 2062,
      "role": "sortie",
-     "sha256": "67d9c71caf38f10534a2f04487022bedc2c4693b53a927ace3bdf067eb1ca1fb"
+     "sha256": "5132349590b2d1ad53aa387c1134c859057685d8f7c9c932f0351ad2446b26fb"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 14549,
+     "octets": 14546,
      "role": "sortie",
-     "sha256": "8836639e2bc5c3cca18340e0990c8ead7a58f1bdc18db6a5bc2879d88c125c4f"
+     "sha256": "d8276bc42e165b6e61c05c41f6ca7ce2e789ddb44c5c677bf86c03a24bcd3dce"
     },
     {
      "nom": "console.txt",
@@ -1655,7 +1655,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/pleine-c3-t6",
    "partie": "emission",
-   "sha256": "ab9750d56dac1cbbfa330fb88e3784209b613e38ac129371f9b5e7a372260d49",
+   "sha256": "aadbc52b929ae98215480c607ce2337b28e9648461993c1210a7a93c3e738083",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "64705fd15477e22f8b9d6b0dbff5be41e95e8b919c895166d513a56cf32c78be",
@@ -1720,7 +1720,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --cell 12 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 24 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --code 1 --cell 12 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 24 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -1741,16 +1741,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 1928,
+     "octets": 1925,
      "role": "sortie",
-     "sha256": "ce37f464db8878a6da7bbbb0473bd83c638e56f11aa4b06999b1cfc74b118b69"
+     "sha256": "72aa2dc619d93ef149a5b5a99d436fe4e5cae5cbc90251aa0af67690619d668e"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 14366,
+     "octets": 14363,
      "role": "sortie",
-     "sha256": "e2c61666ea94e76e3c71cca17c947cd58fb170af362a9538fe957e6a690f4901"
+     "sha256": "94bdc043dafca90c9651735c8fd31342043eb75e15c6f9317c03589add415ae0"
     },
     {
      "nom": "console.txt",
@@ -1764,7 +1764,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/pleine-cell12",
    "partie": "emission",
-   "sha256": "1b560e7f98ce212b3e73fac4340b2e111c8a2ce53eafa020212b5f33e8bb02f7",
+   "sha256": "42af2f8eb5242ec49890c30dd9d4b7fc85dbcaeb32283e299d51e9b731260a6f",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "de0a3f5000e8329cfae1fb355a4c54c65a2fb2b7c2c0be589c6be290555e7750",
@@ -1829,7 +1829,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx send source.bin --profile fast --program c3:1x8,c6:3x8,c12:3x16 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 64 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
+    "<cible>/release/vorqalux send source.bin --profile fast --program c3:1x8,c6:3x8,c12:3x16 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 64 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json"
    ],
    "description": "émetteur réel, chemin hors écran (horloge simulée, non cadencé) : SHA-256 de l'image luma de chaque état rendu (states.jsonl), bilan, journal d'émission",
    "fichiers": [
@@ -1850,16 +1850,16 @@
     {
      "nom": "bilan.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 3373,
+     "octets": 3370,
      "role": "sortie",
-     "sha256": "68f97e685a925107dbffe299a157e3404ae161bef7ada00aa4ebc43b095f90e3"
+     "sha256": "c05cf9998414d3ca2bda3e29e0051176904e49b42338d56537fe93534acc7cc8"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 38838,
+     "octets": 38835,
      "role": "sortie",
-     "sha256": "808167a00e3561653a9ba3b29e5540203a97633f46c67b772f968ef48ebd6026"
+     "sha256": "deb1015a505a4ed67ae24916a833dd81bb4b1dff9c58f5c764e2b3ed3952fb18"
     },
     {
      "nom": "console.txt",
@@ -1873,7 +1873,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/pleine-prog-c3-c6-c12",
    "partie": "emission",
-   "sha256": "061b282fb7648e2a06252a7f608ea05a33bbebc5b6871edbd6d048318d000793",
+   "sha256": "e418fcde4fae2b7f05f0aea506ffeb9c4d2ba2b49817a42ae876fac40a460646",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "f0b2bf6541f7df9772ee4eef4de3488385e8196185c95fda338dc26c124d2766",
@@ -1898,7 +1898,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux inspect source.bin --json"
+    "<cible>/release/vorqalux-lab inspect source.bin --json"
    ],
    "description": "manifeste P0 d'un fichier : manifest_id, racine de Merkle, étiquette",
    "fichiers": [
@@ -1914,7 +1914,7 @@
    "nature": "CALCUL",
    "nom": "emission/p0/inspect",
    "partie": "emission",
-   "sha256": "e4af5a9808916cbf88eb7558f7e2b52142f8974ffe93c9389c352c43149d79d8",
+   "sha256": "361ea596c4f6b2aaafa5141d0f8f07f147539f30645d91a73c98e32ddf6055a2",
    "statut": "OK",
    "valeurs": {
     "manifest_id": "80ee50336895b4fcf17e63c2f4468e6748ef1342fb7bcc48d15c6fce7cd91d54",
@@ -1959,9 +1959,9 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx simulate source.bin --schedule joint:64 --seconds 2 --report bilan.json --txlog journal.jsonl"
+    "<cible>/release/vorqalux simulate source.bin --schedule joint:64 --seconds 2 --report bilan.json --txlog journal.jsonl"
    ],
-   "description": "diffuseur P0 sans écran (vorqalux-tx simulate, joint:64, 2 s simulées) : composition en paquets de chaque présentation (journal), bilan",
+   "description": "diffuseur P0 sans écran (vorqalux simulate, joint:64, 2 s simulées) : composition en paquets de chaque présentation (journal), bilan",
    "fichiers": [
     {
      "nom": "journal.jsonl",
@@ -1982,7 +1982,7 @@
    "nature": "SIMULATION",
    "nom": "emission/p0/simulation-joint64",
    "partie": "emission",
-   "sha256": "665d337995b06d4a08b95594a414af1bad5cd7f57ebd6a5652d15118ed70bc9e",
+   "sha256": "97dd50bcc04d7f44a46b4b39a42e6e25ecfcfc44b7da6eaacf69e513bbf87511",
    "statut": "OK",
    "valeurs": {
     "source": {
@@ -2024,9 +2024,9 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux-tx simulate source.bin --schedule p0 --seconds 2 --report bilan.json --txlog journal.jsonl"
+    "<cible>/release/vorqalux simulate source.bin --schedule p0 --seconds 2 --report bilan.json --txlog journal.jsonl"
    ],
-   "description": "diffuseur P0 sans écran (vorqalux-tx simulate, p0, 2 s simulées) : composition en paquets de chaque présentation (journal), bilan",
+   "description": "diffuseur P0 sans écran (vorqalux simulate, p0, 2 s simulées) : composition en paquets de chaque présentation (journal), bilan",
    "fichiers": [
     {
      "nom": "journal.jsonl",
@@ -2047,7 +2047,7 @@
    "nature": "SIMULATION",
    "nom": "emission/p0/simulation-p0",
    "partie": "emission",
-   "sha256": "4eb524d6f08c365d9e27bbde2c1132cf7b57ff90add41f15fddfb938982bbfc1",
+   "sha256": "ddf0a21881edb92c67ebe6de23f21e539900f81036d0d6912f1b7b4b4c333b96",
    "statut": "OK",
    "valeurs": {
     "source": {
@@ -2069,7 +2069,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux export-frames source.bin --out trames --count 36 --scale 1 --schedule joint:64 --json"
+    "<cible>/release/vorqalux-lab export-frames source.bin --out trames --count 36 --scale 1 --schedule joint:64 --json"
    ],
    "description": "36 présentations P0 exportées en PNG (ordonnancement joint:64, échelle 1) : octets PNG et pixels décodés",
    "fichiers": [
@@ -2099,7 +2099,7 @@
    "nature": "CALCUL",
    "nom": "emission/p0/trames-joint64",
    "partie": "emission",
-   "sha256": "86acede31195325133e61b2e1405a954c041d444debb91d474ed139c23985f64",
+   "sha256": "0ac24c0b7174c05402f5a2c5ffac1a7a7da072472ef73a69399833f328284575",
    "statut": "OK",
    "valeurs": {
     "sha256_pixels": "92d088eec6e4815b3993d0ccf5cc99b10c47bae1bdc521f300697e684f6f87ba",
@@ -2123,7 +2123,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux export-frames source.bin --out trames --count 36 --scale 1 --schedule p0 --json"
+    "<cible>/release/vorqalux-lab export-frames source.bin --out trames --count 36 --scale 1 --schedule p0 --json"
    ],
    "description": "36 présentations P0 exportées en PNG (ordonnancement p0, échelle 1) : octets PNG et pixels décodés",
    "fichiers": [
@@ -2153,7 +2153,7 @@
    "nature": "CALCUL",
    "nom": "emission/p0/trames-p0",
    "partie": "emission",
-   "sha256": "6d45495d1dbbd4b42bd625bb5d1007c8bd461471b0c65fe43bbe0e1131cca890",
+   "sha256": "c120a77b8ecd77aed3f4209f3b0efdee6cde12a53859537f85b7583ef279343f",
    "statut": "OK",
    "valeurs": {
     "sha256_pixels": "0c83a7f413c9c0211ea0dd42969cf2275a0783f067fa7a89b4692305c7c5f6ed",
@@ -2356,9 +2356,9 @@
   {
    "champs_retires": [],
    "commandes": [
-    "cargo test --locked --offline -j 4 -p vorqalux --test ff1_decode -- --test-threads=4"
+    "cargo test --locked --offline -j 4 -p vorqalux-lab --test ff1_decode -- --test-threads=4"
    ],
-   "description": "cargo test -p vorqalux --test ff1_decode (profil de test) : liste des tests et résultat",
+   "description": "cargo test -p vorqalux-lab --test ff1_decode (profil de test) : liste des tests et résultat",
    "fichiers": [
     {
      "nom": "resultats.txt (lignes « test » triées, durée retirée)",
@@ -2372,7 +2372,7 @@
    "nature": "TEST",
    "nom": "formats/test/vorqalux/ff1_decode",
    "partie": "formats",
-   "sha256": "3b5c0324a6cf107d1c65673ddb3ab76b4d2151c5e9198a4b8c648cd8c961d0f6",
+   "sha256": "9ff9db587e71e3ea65ad7d3e2a553fdbc1ff07d8317b91f2aa5268b080f68cf1",
    "statut": "OK",
    "valeurs": {
     "resultat": [
@@ -2383,9 +2383,9 @@
   {
    "champs_retires": [],
    "commandes": [
-    "cargo test --locked --offline -j 4 -p vorqalux --test ff1h_e2e -- --test-threads=4"
+    "cargo test --locked --offline -j 4 -p vorqalux-lab --test ff1h_e2e -- --test-threads=4"
    ],
-   "description": "cargo test -p vorqalux --test ff1h_e2e (profil de test) : liste des tests et résultat",
+   "description": "cargo test -p vorqalux-lab --test ff1h_e2e (profil de test) : liste des tests et résultat",
    "fichiers": [
     {
      "nom": "resultats.txt (lignes « test » triées, durée retirée)",
@@ -2399,7 +2399,7 @@
    "nature": "TEST",
    "nom": "formats/test/vorqalux/ff1h_e2e",
    "partie": "formats",
-   "sha256": "bf243436c1d326044fd6e3b5afeef352200b74de5b0a96ae39e5687d19d3ad00",
+   "sha256": "b77a41bea3a044cc83da67783e519fb1649b1d1d1426380f62f2580c7683b2a8",
    "statut": "OK",
    "valeurs": {
     "resultat": [
@@ -2410,23 +2410,23 @@
   {
    "champs_retires": [],
    "commandes": [
-    "cargo test --locked --offline -j 4 -p vorqalux --test t07_resume -- --test-threads=4"
+    "cargo test --locked --offline -j 4 -p vorqalux-lab --test t07_resume -- --test-threads=4"
    ],
-   "description": "cargo test -p vorqalux --test t07_resume (profil de test) : liste des tests et résultat",
+   "description": "cargo test -p vorqalux-lab --test t07_resume (profil de test) : liste des tests et résultat",
    "fichiers": [
     {
      "nom": "resultats.txt (lignes « test » triées, durée retirée)",
      "normalisation": "texte, fins de ligne LF",
-     "octets": 365,
+     "octets": 369,
      "role": "sortie",
-     "sha256": "64fc2bc9979a19e6c2afa8cc8b4e6db03b1b02f0dc38a8cfaafadd15f53797d4"
+     "sha256": "2f3019e443b0a02873693e52431b3982f74d4ee21d5ee4968f18fdf892b819e1"
     }
    ],
    "invariant": true,
    "nature": "TEST",
    "nom": "formats/test/vorqalux/t07_resume",
    "partie": "formats",
-   "sha256": "46667a0531e106f5bd1f3ece21755777ae5dc2684ba95b890c0706a45ad8d388",
+   "sha256": "fd464ae3824adb85d988a7cb842fbee06bcd308971e82225e53c6afc5ea67809",
    "statut": "OK",
    "valeurs": {
     "resultat": [
@@ -2437,9 +2437,9 @@
   {
    "champs_retires": [],
    "commandes": [
-    "cargo test --locked --offline -j 4 -p vorqalux --test txlog_fixture -- --test-threads=4"
+    "cargo test --locked --offline -j 4 -p vorqalux-lab --test txlog_fixture -- --test-threads=4"
    ],
-   "description": "cargo test -p vorqalux --test txlog_fixture (profil de test) : liste des tests et résultat",
+   "description": "cargo test -p vorqalux-lab --test txlog_fixture (profil de test) : liste des tests et résultat",
    "fichiers": [
     {
      "nom": "resultats.txt (lignes « test » triées, durée retirée)",
@@ -2453,7 +2453,7 @@
    "nature": "TEST",
    "nom": "formats/test/vorqalux/txlog_fixture",
    "partie": "formats",
-   "sha256": "dc103a4bc063488f952e774f111bd9f7fa97171b2f9e425f86fe04b040a07e56",
+   "sha256": "78e7175ffa42044cb3fea1a8ca4b58f2d47030ff298bfe3abb5217768fd608f4",
    "statut": "OK",
    "valeurs": {
     "resultat": [
@@ -3442,30 +3442,30 @@
     {
      "nom": "cargo_tree_normal.txt",
      "normalisation": "aucune",
-     "octets": 17362,
+     "octets": 17366,
      "role": "sortie",
-     "sha256": "b38220ced7401a77640ee440d2551bb4bcdc548264a49ea538ef8729520e0a23"
+     "sha256": "e11fdf938e6ec59ae323d6863b232b9e463b45294f5add877de8480d3be209e1"
     },
     {
      "nom": "check_deps_cargo_tree.txt",
      "normalisation": "aucune",
-     "octets": 12478,
+     "octets": 12506,
      "role": "sortie",
-     "sha256": "e121868c6ca7955447a132462753cf8689a9af2860cd66018c2437b51143182a"
+     "sha256": "ba403cc585d4913987d996f45f04bbe3c4cda1cc33077dd8cbd8c7c9d7d46574"
     },
     {
      "nom": "check_deps_cargo_tree.json",
      "normalisation": "aucune",
-     "octets": 52141,
+     "octets": 52181,
      "role": "sortie",
-     "sha256": "079a5a037e65a1feb285829d4ae8d785b88c62ca5ccc90618dc78d485d5cc334"
+     "sha256": "22b478506a4923ca24e1585deb76974a9ec2f2507d6f54cf182eb29ee36393c7"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/cargo-tree",
    "partie": "outils",
-   "sha256": "08f108ac23ea2d99ad94e14cc171e7553195930e940756091e827acdcfd5119b",
+   "sha256": "f7162774b694e779728376459ce3a419418b1fed36eb74da11b8d4a2a38bfb78",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3479,16 +3479,16 @@
     {
      "nom": "check_deps.json",
      "normalisation": "aucune",
-     "octets": 51741,
+     "octets": 51781,
      "role": "sortie",
-     "sha256": "4ed48f9875cd450e18e5afb65fbd6d3c948698718868fa2241c665a08b27d4ab"
+     "sha256": "34636c76a59d0cde85339e4958f7e10dac92a3e8089f500b1c5f1a66422a1ab8"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/json",
    "partie": "outils",
-   "sha256": "4d939a49f80cdcfc06da567bd37294144488fb9932bc7d7c235c80b19548ad6f",
+   "sha256": "771f732532a957a6b575ac17a76420b8d9420222890bdd6fbd8dfecf6b1ff220",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3502,16 +3502,16 @@
     {
      "nom": "check_deps.txt",
      "normalisation": "aucune",
-     "octets": 12297,
+     "octets": 12325,
      "role": "sortie",
-     "sha256": "9c22a727c2ad3785d81fe44ed47bf71f3c6b70984761a674dca1938eb4280299"
+     "sha256": "42bff90802b06c09f12b1373a9f8c8b34c5f36d2fe2c76b647ff7974386a36b1"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/texte",
    "partie": "outils",
-   "sha256": "5b89ca87a60d4bf58f987fbe8ac863316a78d8868d6fe4edf2e9e54796175a79",
+   "sha256": "225a0c7e6814be5050e71adc9ee1ef9b73757391c63a874614393d52da670c47",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3579,8 +3579,8 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames ..60",
-    "<cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames 60.. --resume"
+    "<cible>/release/vorqalux-lab fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames ..60",
+    "<cible>/release/vorqalux-lab fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames 60.. --resume"
    ],
    "description": "reprise persistante : fast-decode --frames ..60 puis --frames 60.. --resume sur le même magasin (capture de l'essai croisé) ; magasin après la première passe haché octet pour octet",
    "fichiers": [
@@ -3729,7 +3729,7 @@
    "nature": "SIMULATION",
    "nom": "reception/ff1/croise-reprise",
    "partie": "reception",
-   "sha256": "a929a157d1512f37ce3b35db54f062f67f7852957cc09b58104d524f5bffaee9",
+   "sha256": "59b1f693163b1af4d27e7705e3a8acf891076dc1879dc6e38691dba0d6fc30f5",
    "statut": "OK",
    "valeurs": {
     "passe1": {
@@ -3910,30 +3910,30 @@
     {
      "nom": "tx_txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
-     "octets": 38523,
+     "octets": 38520,
      "role": "sortie",
-     "sha256": "4c360a9208b8fde492784249018f64e5ca3c8fe1e2a85c8dff3f1b1c3f30bafd"
+     "sha256": "3bff1cd941886a1f9331100b39eb04d4a0a3f37c64499f956a9880570e795ba4"
     },
     {
      "nom": "tx_report.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 1909,
+     "octets": 1906,
      "role": "sortie",
-     "sha256": "3dac11e354becad9115806625b03a3e1f5dc22e57fd271c05f524d4bd0b7891c"
+     "sha256": "a2548198f4ce937795b44ac9d30bb54e44a51ea02dfec075cff0dd4641724d4e"
     },
     {
      "nom": "synth.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 1165,
+     "octets": 1162,
      "role": "sortie",
-     "sha256": "925c6f6fd47e8ee15848432ea81c1002278c48b93c9193fcb72f4f13c9fd2c9a"
+     "sha256": "f1f54e47211f4a9aec778e04c5a9c492527239270c5f00aaf6d6848f7a2e89f0"
     },
     {
      "nom": "cap/meta.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 377,
+     "octets": 381,
      "role": "sortie",
-     "sha256": "d349bde097bdb5b6eddef001c47d34e8fd7475f142ae0ac7ca6d30b0c810b9bb"
+     "sha256": "405a73f1ad6a3f60ba0b5ca82c11924170e72485e418af802777dff2ec2b32ef"
     },
     {
      "nom": "cap/frames.jsonl",
@@ -3966,9 +3966,9 @@
     {
      "nom": "cap/synth.json",
      "normalisation": "JSON relu et réécrit trié",
-     "octets": 2587,
+     "octets": 2584,
      "role": "sortie",
-     "sha256": "1ac36ef07831d18a846a6bd03d7e54322b980e6c372be7f86f4db8ec605bf19e"
+     "sha256": "693362251bb7188fcf9d9395c08621a3554ef848c60308543e59636e23fc3d6d"
     },
     {
      "nom": "cap/txlog.csv",
@@ -4059,7 +4059,7 @@
    "nature": "SIMULATION",
    "nom": "reception/ff1/croise-synthetique",
    "partie": "reception",
-   "sha256": "be78d7f6e289e20d8bdd424f839f45c88c4caa95246b47a99122a12c263c95dd",
+   "sha256": "58ede93f99660b779a1452c230f94cd11d7038115ef6977835f4c919ad556d50",
    "statut": "OK",
    "valeurs": {
     "blocks_decoded": 700,
@@ -4136,7 +4136,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-un-fil/dec --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --threads 1 --progress-every 0 --json"
+    "<cible>/release/vorqalux-lab fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-un-fil/dec --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --threads 1 --progress-every 0 --json"
    ],
    "description": "capture de l'essai croisé redécodée par fast-decode --threads 1 (indépendance du nombre de fils)",
    "fichiers": [
@@ -4201,7 +4201,7 @@
    "nature": "SIMULATION",
    "nom": "reception/ff1/croise-un-fil",
    "partie": "reception",
-   "sha256": "e632ab08c061057ebb3868d5ec034f83e290c75ff236c619e57e568d5237df50",
+   "sha256": "4af655f415d999169f1e9dbfa3211f472930f3c03621e319413e85e5b443b62f",
    "statut": "OK",
    "valeurs": {
     "blocks_decoded": 700,
@@ -4286,7 +4286,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux fast-logical --work w --size 1Mio --gen-seed 1 --code 1 --width 1280 --height 800 --module 8 --block-loss 0.05 --state-loss 0.02 --seed 1 --csv etats.csv --json"
+    "<cible>/release/vorqalux-lab fast-logical --work w --size 1Mio --gen-seed 1 --code 1 --width 1280 --height 800 --module 8 --block-loss 0.05 --state-loss 0.02 --seed 1 --csv etats.csv --json"
    ],
    "description": "transport logique FF1 sans rendu (FastCarousel, 5 % de blocs et 2 % d'états perdus, graine 1, récepteur vq-rx)",
    "fichiers": [
@@ -4309,7 +4309,7 @@
    "nature": "SIMULATION",
    "nom": "reception/ff1/logique",
    "partie": "reception",
-   "sha256": "1974e31034eaa5539bd927f079c4a743ee1e8640d94e752bca44640d49576e72",
+   "sha256": "442c2c6f322f8ecb6f67a309557bc3ce3ae96bfc51d09832b8abdeb6b6d3c674",
    "statut": "OK",
    "valeurs": {}
   },
@@ -4377,7 +4377,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_magasin-avant-reprise/mag --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --frames 60.. --resume --progress-every 0 --json"
+    "<cible>/release/vorqalux-lab fast-decode --capture cap --out <travail>/runs/reception_ff1_magasin-avant-reprise/mag --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --frames 60.. --resume --progress-every 0 --json"
    ],
    "description": "magasin d'une première passe (--frames ..60) créé AVANT la migration et archivé (docs/reports/data/empreintes_reference/magasin_avant), rouvert par fast-decode --frames 60.. --resume : format sur disque relu, fichier vérifié",
    "fichiers": [
@@ -4477,7 +4477,7 @@
    "nature": "SIMULATION",
    "nom": "reception/ff1/magasin-avant-reprise",
    "partie": "reception",
-   "sha256": "2d0b375481395bf1820b1a1394decc7ef5c7f49a6988ad14ff8f0d6447131e57",
+   "sha256": "f145bcb16b72eb6d1f2f919d60bb05a94a59dfd74b12cf50db0eb6c5401a9816",
    "statut": "OK",
    "valeurs": {
     "blocks_decoded": 400,
@@ -4565,9 +4565,9 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux fast-decode --capture <capture> --out dec --expect-sha256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a --threads 4 --progress-every 0 --neighbor-eq"
+    "<cible>/release/vorqalux-lab fast-decode --capture <capture> --out dec --expect-sha256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a --threads 4 --progress-every 0 --neighbor-eq"
    ],
-   "description": "rejeu hors ligne de la capture réelle F-r3 (séance B, 932 images 4K) par vorqalux fast-decode avec --neighbor-eq",
+   "description": "rejeu hors ligne de la capture réelle F-r3 (séance B, 932 images 4K) par vorqalux-lab fast-decode avec --neighbor-eq",
    "fichiers": [
     {
      "nom": "capture/meta.json",
@@ -4651,7 +4651,7 @@
    "nature": "REJEU",
    "nom": "reception/fr3/fast-decode-egaliseur",
    "partie": "reception",
-   "sha256": "b5c17dd43b8695a1d57b61273fa417e477dee56ea6c318b05952d8e321025970",
+   "sha256": "68c6e66bdb0fb7499f8e0b2c38c0eaa83a18aa2884d12c95d9feb12c2053d993",
    "statut": "OK",
    "valeurs": {
     "blocks_decoded": 36639,
@@ -4728,9 +4728,9 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux fast-decode --capture <capture> --out dec --expect-sha256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a --threads 4 --progress-every 0"
+    "<cible>/release/vorqalux-lab fast-decode --capture <capture> --out dec --expect-sha256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a --threads 4 --progress-every 0"
    ],
-   "description": "rejeu hors ligne de la capture réelle F-r3 (séance B, 932 images 4K) par vorqalux fast-decode sans --neighbor-eq",
+   "description": "rejeu hors ligne de la capture réelle F-r3 (séance B, 932 images 4K) par vorqalux-lab fast-decode sans --neighbor-eq",
    "fichiers": [
     {
      "nom": "capture/meta.json",
@@ -4814,7 +4814,7 @@
    "nature": "REJEU",
    "nom": "reception/fr3/fast-decode-sans-egaliseur",
    "partie": "reception",
-   "sha256": "77bdfe8841e2ea2e65bbd1b35265dc1ee1b5804ce1f0642bde6b55ae5393c571",
+   "sha256": "1132e978f56afcbc0b777d243b22618181eef5e7f91085a5394a2c0225f74818",
    "statut": "OK",
    "valeurs": {
     "blocks_decoded": 36639,
@@ -4948,9 +4948,9 @@
     {
      "nom": "run/summary.txt",
      "normalisation": "texte, fins de ligne LF ; lignes retirées : ^coûts : ; ^durée totale ; substitutions : régénérés en [0-9]+[.,][0-9]+ s -> régénérés en <durée> ; chemins de la machine remplacés par des marqueurs",
-     "octets": 4606,
+     "octets": 4610,
      "role": "sortie",
-     "sha256": "62064a7da4bf7263ef7bf9c059b2f89be14a5a3eceb3a6610ef1f784a01107f9"
+     "sha256": "05e88e10b29851ac6d5db2cda90e98fac60707442ef9e4ea7fc8ee0e70688dc9"
     },
     {
      "nom": "run/types_rejeu.csv",
@@ -4962,9 +4962,9 @@
     {
      "nom": "run/verdict.json",
      "normalisation": "JSON relu et réécrit trié ; chemins de la machine remplacés par des marqueurs",
-     "octets": 2239,
+     "octets": 2243,
      "role": "sortie",
-     "sha256": "8d3f666116fb5bb5e68e9d8fa741baa7d3188d02cfe9e6d250d17a236f229f00"
+     "sha256": "d9d5a46d50fce8d5a58a8670a419a810b625fc0ee50e88709924cbef7dc4e7b9"
     },
     {
      "nom": "run/zones.csv",
@@ -4985,7 +4985,7 @@
    "nature": "REJEU",
    "nom": "reception/fr3/ff1-run-egaliseur",
    "partie": "reception",
-   "sha256": "b7206913c4d8db2d19a4494b180fce88cf962c0f827ebed1d5343f1b0838cdb8",
+   "sha256": "c319692696a07bd1716fa4d5061cc083b39f8de09446c919b619ce7b35fe9966",
    "statut": "OK",
    "valeurs": {
     "agreement": {
@@ -5213,10 +5213,10 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux export-frames source.bin --out trames --count 200 --scale 1 --refresh 20 --schedule joint:64 --json",
-    "<cible>/release/vorqalux decode-frames trames --store magasin --trace trace.jsonl --progress-every 0 --json"
+    "<cible>/release/vorqalux-lab export-frames source.bin --out trames --count 200 --scale 1 --refresh 20 --schedule joint:64 --json",
+    "<cible>/release/vorqalux-lab decode-frames trames --store magasin --trace trace.jsonl --progress-every 0 --json"
    ],
-   "description": "réception P0 sur images : 200 présentations exportées en PNG (joint:64, 20 Hz déclarés) rejouées par vorqalux decode-frames (Demodulator puis Receiver)",
+   "description": "réception P0 sur images : 200 présentations exportées en PNG (joint:64, 20 Hz déclarés) rejouées par vorqalux-lab decode-frames (Demodulator puis Receiver)",
    "fichiers": [
     {
      "nom": "export.json",
@@ -5244,7 +5244,7 @@
    "nature": "SIMULATION",
    "nom": "reception/p0/decode-frames",
    "partie": "reception",
-   "sha256": "c656ab8237243d32572472fa0b2a6840b71f98f8100003bd9505c233a5f97aad",
+   "sha256": "105b0251b6d07c8e36cb0f7968f4e6b127ba75c800fda926ea8955d32ae79fea",
    "statut": "OK",
    "valeurs": {
     "final_file.sha256": "15d5c40d744f6cef16b44103bd6f01ade606fa54160e0ff3d456b2350e32e5b4",
@@ -5298,7 +5298,7 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux logical source.bin --store magasin --loss 0.1 --seed 1 --lanes bhvd --trace trace.jsonl --progress 0 --json"
+    "<cible>/release/vorqalux-lab logical source.bin --store magasin --loss 0.1 --seed 1 --lanes bhvd --trace trace.jsonl --progress 0 --json"
    ],
    "description": "transport logique P0 sans optique (paquets émis, 10 % de pertes, graine 1, récepteur vq-rx)",
    "fichiers": [
@@ -5321,7 +5321,7 @@
    "nature": "SIMULATION",
    "nom": "reception/p0/logique",
    "partie": "reception",
-   "sha256": "3fc87bcced79f2a6dbb830aab7a5bc4514a61a6e49f9a4b263bea996f1229903",
+   "sha256": "2b59f15383168a859ad438029296693d835d1673f3fb2475349b884be9c3fd6a",
    "statut": "OK",
    "valeurs": {
     "packets_lost": 3833,
@@ -5360,9 +5360,9 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux sim source.bin --store magasin --preset typical --seed 1 --max-seconds 60 --progress 0 --tx-report bilan_tx.json --json"
+    "<cible>/release/vorqalux-lab sim source.bin --store magasin --preset typical --seed 1 --max-seconds 60 --progress 0 --tx-report bilan_tx.json --json"
    ],
-   "description": "boucle optique P0 synthétique complète (vorqalux sim, canal typical de vq-sim, graine 1) : modulation, caméra simulée, démodulation vq-phy (tuiles en parallèle, réglage par défaut), récepteur vq-rx",
+   "description": "boucle optique P0 synthétique complète (vorqalux-lab sim, canal typical de vq-sim, graine 1) : modulation, caméra simulée, démodulation vq-phy (tuiles en parallèle, réglage par défaut), récepteur vq-rx",
    "fichiers": [
     {
      "nom": "sim.json",
@@ -5374,16 +5374,16 @@
     {
      "nom": "bilan_tx.json",
      "normalisation": "JSON relu et réécrit trié ; instants simulés ramenés à l'ancre (first_present_ns) : first_present_ns, last_present_ns",
-     "octets": 2820,
+     "octets": 2824,
      "role": "sortie",
-     "sha256": "8c429a9742b53fe86c21b1f2a612957dcbf7dd977f5b351171c58c2f8e08bee7"
+     "sha256": "1264788946a50526066353482cbe75981f9645679dd70570a7df2df4f789c7a5"
     }
    ],
    "invariant": true,
    "nature": "SIMULATION",
    "nom": "reception/p0/optique-synthetique",
    "partie": "reception",
-   "sha256": "12ddc914909f18a687fc44c3a30e00554f50c3df3a2436f47bc0ec4131a6350c",
+   "sha256": "fb8b896d4abd11731aaccef6de54155b892d89a2adbbf5e866a489340b4393ce",
    "statut": "OK",
    "valeurs": {
     "manifest_id": "88d60e48c81c3289c550043b695a0c2e03fb1bd96e375910ad2a20aa456f1347",
@@ -5419,9 +5419,9 @@
     }
    ],
    "commandes": [
-    "<cible>/release/vorqalux sim source.bin --store magasin --preset typical --seed 1 --max-seconds 60 --progress 0 --tx-report bilan_tx.json --json --serial-demod"
+    "<cible>/release/vorqalux-lab sim source.bin --store magasin --preset typical --seed 1 --max-seconds 60 --progress 0 --tx-report bilan_tx.json --json --serial-demod"
    ],
-   "description": "boucle optique P0 synthétique complète (vorqalux sim, canal typical de vq-sim, graine 1) : modulation, caméra simulée, démodulation vq-phy SÉQUENTIELLE (--serial-demod, indépendante du nombre de fils), récepteur vq-rx",
+   "description": "boucle optique P0 synthétique complète (vorqalux-lab sim, canal typical de vq-sim, graine 1) : modulation, caméra simulée, démodulation vq-phy SÉQUENTIELLE (--serial-demod, indépendante du nombre de fils), récepteur vq-rx",
    "fichiers": [
     {
      "nom": "sim.json",
@@ -5433,16 +5433,16 @@
     {
      "nom": "bilan_tx.json",
      "normalisation": "JSON relu et réécrit trié ; instants simulés ramenés à l'ancre (first_present_ns) : first_present_ns, last_present_ns",
-     "octets": 2820,
+     "octets": 2824,
      "role": "sortie",
-     "sha256": "8c429a9742b53fe86c21b1f2a612957dcbf7dd977f5b351171c58c2f8e08bee7"
+     "sha256": "1264788946a50526066353482cbe75981f9645679dd70570a7df2df4f789c7a5"
     }
    ],
    "invariant": true,
    "nature": "SIMULATION",
    "nom": "reception/p0/optique-synthetique-serie",
    "partie": "reception",
-   "sha256": "d44c7990cdc828d26dfca9637d5edba2fa4c172e820d9b9fb0aae8628306148c",
+   "sha256": "d07771e8418eaeb93ad57e77e8a334551594f33c650aa2d5192f7321bc60a778",
    "statut": "OK",
    "valeurs": {
     "manifest_id": "88d60e48c81c3289c550043b695a0c2e03fb1bd96e375910ad2a20aa456f1347",

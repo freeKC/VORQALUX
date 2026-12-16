@@ -1,0 +1,192 @@
+title: Cas d'usage : transférer un fichier sans réseau, par la lumière
+description: Remettre un fichier sans réseau, sortir un rapport d'un poste isolé, passer une configuration, servir toute une salle depuis un seul écran.
+keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors ligne, envoyer un fichier sans Wi-Fi, passage de configuration, écran vers caméra
+---
+<section class="page-head head-rays">
+  {{head-art:rays}}
+  <div class="wrap">
+    {{breadcrumb}}
+    <p class="eyebrow">Cas d'usage</p>
+    <h1>Quand le réseau manque, est interdit ou n'est pas souhaité</h1>
+    <p class="lead">Chaque scène part d'une situation où les moyens habituels échouent. Un écran et une caméra, qui sont déjà là, prennent alors le relais. Chaque scène dit où elle en est : possible aujourd'hui, en développement, ou imaginé.</p>
+    <p class="jump"><a href="#personal">Personnel</a> <a href="#work">Au travail</a> <a href="#product">Dans un produit</a> <a href="#research">Recherche et enseignement</a></p>
+  </div>
+</section>
+
+<section class="section night scenes-section" id="personal" aria-labelledby="personal-title">
+  <div class="wrap">
+    <p class="plate-label">Parcours A · Personnel</p>
+    <h2 id="personal-title">Entre personnes, et entre ses propres appareils</h2>
+    <div class="scenes">
+      <article class="scene">
+        {{vignette:phone-phone}}
+        <div>
+          <h3>Un fichier pour quelqu'un qu'on vient de rencontrer</h3>
+          <p class="scene-problem">Sur un salon, quelqu'un vous demande vos diapositives. Le Bluetooth ne trouve pas l'autre téléphone, et vous préférez ne pas échanger vos numéros ni rejoindre le Wi-Fi du hall.</p>
+          <p>Vous ouvrez Envoyer, l'autre ouvre Recevoir et pointe sa caméra vers votre écran. Il voit le nom et la taille du fichier, accepte, et le fichier arrive vérifié. Rien de vous ni de lui n'est passé par un tiers.</p>
+          <p class="scene-tag"><span class="tag tag-dev">En développement</span> L'envoi et la réception sur téléphone fonctionnent ; le couple téléphone vers téléphone reste à mesurer.</p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:pc-phone}}
+        <div>
+          <h3>De l'ordinateur au téléphone, sans câble</h3>
+          <p class="scene-problem">Le câble est dans un autre sac, le téléphone sur un autre réseau, et le fichier est une photo de 3 Mio.</p>
+          <p>L'ordinateur affiche le fichier, depuis l'application Windows ou une page web, et le téléphone le filme. Au débit mesuré depuis une page web dans Chrome, 214 à 237 Kio/s, une photo de 3 Mio passe en 13 à 15 secondes (calcul).</p>
+          <p class="scene-tag"><span class="tag tag-dev">En développement</span> Versions de développement pour Windows et Android ; <a href="{{url:download}}">statut</a>.</p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:phone-offline}}
+        <div>
+          <h3>Deux téléphones, aucun réseau</h3>
+          <p class="scene-problem">En avion, en sous-sol, à l'étranger sans forfait : les deux téléphones n'ont aucun réseau en commun.</p>
+          <p>La lumière n'en a pas besoin. Les applications fonctionnent hors ligne, et le récepteur garde les morceaux déjà reçus si l'écran sort un instant de son champ.</p>
+          <p class="scene-tag"><span class="tag tag-dev">En développement</span></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section dawn scenes-section" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <p class="plate-label">Parcours B · Au travail</p>
+    <h2 id="work-title">Là où le réseau n'est pas une option</h2>
+    <div class="scenes">
+      <article class="scene scene-lead">
+        {{vignette:config}}
+        <div>
+          <h3>Passer une configuration</h3>
+          <p class="scene-problem">Dix appareils à préparer, chacun avec le même profil, un certificat ou une clé publique, et aucun n'est encore sur le réseau.</p>
+          <p>Un fichier de réglages est petit, quelques centaines de Kio au plus : le transfert prend quelques secondes, surtout pour viser et accepter le fichier. Aucun réseau à ouvrir, aucun port à exposer. Le technicien présente chaque appareil au même écran, l'un après l'autre.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imaginé</span> Le transfert fonctionne aujourd'hui ; c'est le récepteur intégré aux appareils à configurer qui reste à faire. <a href="{{url:developers}}">Guide du développeur</a></p>
+        </div>
+      </article>
+      <article class="scene scene-lead">
+        {{vignette:room-closed}}
+        <div>
+          <h3>Une remise de main à main, sans serveur</h3>
+          <p class="scene-problem">Un document doit passer d'une main à l'autre sans transiter par un serveur de messagerie, une application de discussion ou un dossier dans le nuage.</p>
+          <p>Ici, il parcourt quelques dizaines de centimètres d'air. Le fichier ne traverse aucun réseau et ne transite par aucun tiers : aucune copie ne reste chez quelqu'un d'autre, et le logiciel d'émission ne lit rien en retour. Une option pour chiffrer le fichier et demander un code à la réception est inscrite à la feuille de route.</p>
+          <p class="scene-tag"><span class="tag tag-dev">En développement</span> Chiffrement optionnel avec code : <span class="tag tag-target">Objectif</span></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:airgap}}
+        <div>
+          <h3>Sortir d'un poste qui reste hors ligne</h3>
+          <p class="scene-problem">Une machine tenue hors de tout réseau, ports USB fermés, et un rapport ou un journal qui doit en sortir.</p>
+          <p>Le poste affiche le fichier sur son propre écran, un téléphone le filme. Rien n'est branché, et le poste n'a aucun moyen de recevoir quoi que ce soit en retour. L'autre sens fonctionne aussi : l'application Windows sait recevoir par une webcam.</p>
+          <p class="scene-tag"><span class="tag tag-dev">En développement</span> <a href="{{url:business}}">Pour les entreprises</a></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:room}}
+        <div>
+          <h3>Un écran, toute une salle</h3>
+          <p class="scene-problem">Une enseignante veut remettre le même document à trente élèves ; un conférencier veut que la salle reparte avec ses diapositives.</p>
+          <p>L'écran émet une fois. Chaque téléphone pointé vers lui recueille le fichier de son côté, et l'émetteur n'a ni besoin ni moyen de savoir combien écoutent.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imaginé</span> Possible par construction ; une séance avec plusieurs téléphones à la fois est prévue.</p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:no-signal}}
+        <div>
+          <h3>Terrain et situations d'urgence</h3>
+          <p class="scene-problem">Pas de couverture sur place, un réseau saturé après un incident, un routeur sans courant.</p>
+          <p>Un ordinateur portable et un téléphone suffisent pour remettre une carte, un formulaire ou une consigne, avec un contrôle d'intégrité à l'arrivée.</p>
+          <p class="scene-tag"><span class="tag tag-dev">En développement</span></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:radio-off}}
+        <div>
+          <h3>Là où les radios sont interdites</h3>
+          <p class="scene-problem">Certains sites interdisent le Wi-Fi et le Bluetooth, ou surveillent chaque émission.</p>
+          <p>VORQALUX n'émet que de la lumière visible, depuis un écran qui est déjà là.</p>
+          <p class="scene-tag"><span class="tag tag-dev">En développement</span></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section night scenes-section" id="product" aria-labelledby="product-title">
+  <div class="wrap">
+    <p class="plate-label">Parcours C · Dans un produit</p>
+    <h2 id="product-title">Un canal optique dans ce que vous fabriquez déjà</h2>
+    <div class="scenes">
+      <article class="scene scene-lead">
+        {{vignette:web-phone}}
+        <div>
+          <h3>Une page web qui remet un fichier au téléphone qui la regarde</h3>
+          <p class="scene-problem">Un billet, un mode d'emploi, une carte hors ligne : le visiteur a la page ouverte sur un ordinateur et veut le fichier sur son téléphone.</p>
+          <p>Deux lignes de HTML mettent un émetteur dans la page. Le visiteur clique, pointe son téléphone, et le fichier arrive. Le 16 décembre 2026, une page dans Chrome a envoyé 8 Mio à un Galaxy S24+ en 34,5 à 38,3 secondes.</p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible aujourd'hui</span> Mesuré une fois, sur un couple d'appareils. <a href="{{url:try}}">Page de démonstration</a></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:kiosk}}
+        <div>
+          <h3>Bornes, affichages publics, vitrines</h3>
+          <p class="scene-problem">Un musée, une gare ou un magasin veut distribuer un document sans ouvrir de Wi-Fi public.</p>
+          <p>L'affichage émettrait le fichier en boucle ; chaque visiteur muni de l'application pointerait son téléphone et repartirait avec.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imaginé</span></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:device-screen}}
+        <div>
+          <h3>Un instrument qui n'a qu'un écran</h3>
+          <p class="scene-problem">Un appareil de mesure avec un afficheur et sans port réseau garde une semaine de relevés.</p>
+          <p>Il les montrerait sous forme de lumière, et un téléphone les emporterait, vérifiés par SHA-256.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imaginé</span> <a href="{{url:sdk}}">Bibliothèque d'émission</a></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:glasses}}
+        <div>
+          <h3>Lunettes connectées</h3>
+          <p class="scene-problem">Un technicien, les deux mains prises, a besoin de la notice affichée sur l'écran de l'atelier.</p>
+          <p>Il suffirait de regarder l'écran pour que les lunettes reçoivent le document, mains libres.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imaginé</span></p>
+        </div>
+      </article>
+      <article class="scene">
+        {{vignette:headset}}
+        <div>
+          <h3>Dans un casque de réalité virtuelle</h3>
+          <p class="scene-problem">Le fichier est sur l'ordinateur, le casque sur la tête, et il n'y a ni câble ni compte commun entre les deux.</p>
+          <p>Les caméras du casque liraient l'écran de l'ordinateur et importeraient le fichier. Le Meta Quest 3 est une cible visée.</p>
+          <p class="scene-tag"><span class="tag tag-target">Imaginé</span></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section dawn scenes-section" id="research" aria-labelledby="research-title">
+  <div class="wrap">
+    <p class="plate-label">Parcours D · Recherche et enseignement</p>
+    <h2 id="research-title">Un canal qu'on peut mesurer soi-même</h2>
+    <div class="scenes">
+      <article class="scene">
+        {{vignette:lab}}
+        <div>
+          <h3>Une séance de travaux pratiques sur la communication optique</h3>
+          <p class="scene-problem">Les étudiants lisent sur les canaux, les codes et les effacements, et en filment rarement un.</p>
+          <p>Le code, les rapports et les registres de chaque séance sont publics. Une classe peut rejouer une capture enregistrée, changer un paramètre et comparer son résultat au résultat publié.</p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible aujourd'hui</span> <a href="{{url:research}}">Page Recherche</a></p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section night closing" aria-labelledby="next-title">
+  <div class="wrap closing-row">
+    <h2 id="next-title">Prenez le parcours qui ressemble à votre cas</h2>
+    <p class="cta"><a class="button primary" href="{{url:try}}">Essayer depuis ce site</a> <a class="button ghost" href="{{url:business}}">Pour les entreprises</a> <a class="button ghost" href="{{url:developers}}">Pour les développeurs</a> <a class="more" href="{{repo:issues}}" rel="noopener">Décrire votre cas sur GitHub</a></p>
+  </div>
+</section>

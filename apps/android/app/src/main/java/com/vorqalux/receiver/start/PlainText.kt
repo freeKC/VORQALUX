@@ -168,8 +168,18 @@ object PlainText {
 
     fun elapsedLine(seconds: Long): String = "Temps écoulé : ${elapsed(seconds)}"
 
-    /** Nom de fichier raccourci pour la barre latérale (au plus [max] caractères). */
-    fun shortName(name: String, max: Int = 18): String = if (name.length <= max) name else name.take(max - 1) + "…"
+    /**
+     * Nom de fichier raccourci pour la barre latérale (au plus [max] caractères : la barre en
+     * montre environ 13 par ligne, un nom plus long se coupait au milieu de l'extension). Le
+     * milieu est remplacé par « … » et l'extension est gardée quand elle est courte.
+     */
+    fun shortName(name: String, max: Int = 13): String {
+        if (name.length <= max) return name
+        val dot = name.lastIndexOf('.')
+        val ext = if (dot > 0 && name.length - dot <= 5) name.substring(dot) else ""
+        val head = (max - 1 - ext.length).coerceAtLeast(1)
+        return name.take(head) + "…" + ext
+    }
 
     /**
      * Tous les textes du parcours simple, y compris ceux des fonctions (avec des valeurs

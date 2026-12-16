@@ -1,171 +1,171 @@
 Relevé des empreintes de référence (vorqalux-empreintes-1)
-révision e91272bf16a1b4cefeaf5a172c14934c11c6b8e1 ; arbre modifié : non
-empreinte globale (noms et SHA-256 de toutes les entrées, évolutives comprises) : bac8402a3adaef80bf99f38fd582e106f48a8fd9f6fc5031a7d31a2a176f4fc6
-empreinte invariante (entrées invariantes seulement : témoin d'identité) : a22c872b605f29a5d8c95167d673357235c0ba485f68e2fc21e96e9e783ac154
+révision 5f3393c09e5c048c2e2da8e1b04555b30a68bbde ; arbre modifié : non
+empreinte globale (noms et SHA-256 de toutes les entrées, évolutives comprises) : e952158cec17f985f7f81157c395ce8cc7ecf8b3467dc2d23dcc54baad8b5261
+empreinte invariante (entrées invariantes seulement : témoin d'identité) : 1fe75797653842afb2fcaeb2f77f86017d62e9343396d1b5d8ecb074ca65ea36
 
-binaire ff1-labreplay.exe : 857b54abfc08c1a00518c982460e473526b8a7a5da57ea166ca1f27b3c914b61
-binaire vorqalux-tx.exe : 107e4bde95a03087b200459cec3205600bb12970b6320632bb6a854e73ed89aa
-binaire vorqalux.exe : 0df7a7e123353d725ecc5dd30685458012587b53e9844d189845dc4d4fd93dda
-binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc391013352098480f831bc4
+binaire ff1-labreplay.exe : 63d268667f98edd4636a99c1c50fff67bd1ed0fc7776f4b59e69e299f598d08f
+binaire vorqalux-lab.exe : 45b4a10123169ac3d1401fb49eb5b3375f4a5fc4f3ba927973de88a3aafc8b54
+binaire vorqalux.exe : 2a64ca669c7e43323d4af1661cb212e32f1f07c4daefed032c80d87b6630d75a
+binaire vq_ffi_fast_replay.exe : 19f5092d2f732d9eb9fe4c28d925826af73d8f48edf7a9cfd72fbd85a0ce15ab
 
-[SIMULATION] emission/ff1/G-A-t6 : cd3ffc608cbc3f66d3a00168928584b1701052ab10f5ae0a146f25d1183ba7b5
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/G-A-t6 : c376cd28fa46ca62bc7a8a431bf0e21795650df89c38206c0bc0062a54d67759
+    $ <cible>/release/vorqalux send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     354d8f19b320749164a99df166db6d2ca22ae7a5c1de26fdec15826af71d7c9f  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     76dd205f31aacb734ee6a36d71dc6f21d209cd531bd9d6be202ea69c13a4a519  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    7b9a117be21c014557ad6b8771ed406604589caf978a3b19f272a48d967ba51c  bilan.json (sortie ; JSON relu et réécrit trié)
-    1716abd41206f0c9f6af63a657d27c58ee061606ba5b282d9151c001cdfac9ef  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    ae2117dc608f41cf97bec1fd53fd955e24d112aca2d1089a459e7702525cf46c  bilan.json (sortie ; JSON relu et réécrit trié)
+    484863ff83380bc3e7080c3346710cab59516b99040ef100001099343641ac9f  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     f14f87616dd8d3792dea0ed6b28897d7fda37bfb1a719408dfcc19c21a53a746  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/G-A-t8 : 9cfc43274381ff12a6f1e80085b40ec91fc8228e6eeea1e4993c4cfd8ad1446d
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 8 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/G-A-t8 : e85859e17af19b20b503cf2e005c10c6bb786144a5efbc4c8c88973746d1e972
+    $ <cible>/release/vorqalux send source.bin --profile fast --program c2:3x10,c2:0x6 --hold 8 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     354d8f19b320749164a99df166db6d2ca22ae7a5c1de26fdec15826af71d7c9f  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     62da2e2e40097c46089848150c85fbc1237f0806bea0017ab97da6aeb267fb89  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    aecace3cf78f046ee7e173424bcd6bd4a5347474759b859c4d16068753f719af  bilan.json (sortie ; JSON relu et réécrit trié)
-    6d482673871006e25c9e63e993c21cbe0ca4cc45aa516bcdc1ce24804b7068d0  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    6412503482ee9336429258a4c3a765494d2ef2eac9460c8945505c14fbfd56b7  bilan.json (sortie ; JSON relu et réécrit trié)
+    86487d5908238104e2d818d6ed4314f8ee6392380c212f7b666d7b52f22fc271  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     b54e0a85a36ffe04cff1eea27fde31bed3fcc792aa2ff88999cc269fd698fbde  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/G-C-t6 : 07c23992f3f796055c710d4306da537a5c1779683e274eb308bc508d8ec02309
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/G-C-t6 : cf48f70370483601e9b402119937b20a950dca29d99846f14cf6248ca6e80e68
+    $ <cible>/release/vorqalux send source.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     9ed219a8b6679acdf80cadd7a010a4b5dc6cc36da9a7f630fe380e6aacc1047d  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     c855985e09f394f497369913a02c6d8f0e0c077dc4a77e71904979ca97538821  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    5269ee75bf37a0780f0205f5836babbdbc7ace25007a5bed5bce6ac7c403eaa6  bilan.json (sortie ; JSON relu et réécrit trié)
-    a4cb710f1c5192ee3b80885d050ac31d4ecaa63a668b6582d5f4fa3315456496  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    08edb65beb537142c8f2b89de06922f4522a8bd520494b0a64832342c8e028ef  bilan.json (sortie ; JSON relu et réécrit trié)
+    e8a6dfb536dd5c786a65250a1828163d3d3843dd3cbf235fd326e2229039dffa  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     e3cf700b3cb3c0083d680d7555e516fb9bd03a733adba7a36a9e6caafad88b1f  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/G-C-t8 : e903ce5c0052ca1e3f915bbcc65366145390e22bf686611c9da73f84ae348cf8
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 8 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/G-C-t8 : 71ba89208419724a69446476a99022bde503e10cafdfd2cbba0e1dcf698d1615
+    $ <cible>/release/vorqalux send source.bin --profile fast --program c2:3x4,c2:2x3,c4:3x4,c8:0x5 --hold 8 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 48 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     9ed219a8b6679acdf80cadd7a010a4b5dc6cc36da9a7f630fe380e6aacc1047d  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     6c1679fa30620548e59c90072f1339e7815452d2ae1b8c6d6d3829b3cac52c45  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    d1242a2285d98d540a27d8765190a36a3e55c9bbc36196f347a33e72be26e81c  bilan.json (sortie ; JSON relu et réécrit trié)
-    84b8e2ddc5f4e2090f002928884516417e8e5b25487569d281c37168f4de84c8  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    9faadac85434179ba70d9afb1c46534dc0ec9030f637fb2f1459245f7c31952c  bilan.json (sortie ; JSON relu et réécrit trié)
+    f50b70d904f6290f7f84ff2dd4ea9e9751e2729b1d50d2149f6df06f37fcbd57  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     60fc0f9b81d25a66051f2f15a3445ced067341858ec5e8662763f7d0ffa52a68  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/petit-c0-t8 : 7f935ed2d5e3c5335ad72c87260bfc5caa0e82ac22b758020856948de37764f8
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 0 --hold 8 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/petit-c0-t8 : a72c96600a6734cd8442bc3f01a1ba566b78b3ef3b9b29799636b141c474ab4c
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 0 --hold 8 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     919f1f181c831ca9915202291ea146f8430a7a870fca351d88e96bdbe165d13d  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     6dbdc1025c163d6778f0c8c3ce531f7b89b4aec01e714fb9d49c125db9b1cef1  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    8da20ff0f18b458f1032376a9e4fba2fcb29f9aa55085bc184499a3e81c82965  bilan.json (sortie ; JSON relu et réécrit trié)
-    9626ddf40c266e9230c80cd250d13cf63fc42567b1fe4b085e4626feadbafcd5  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    942cf8ff2bba059a826bfb3232ab4e80aa2bce60c2bbc239077279d6c7883120  bilan.json (sortie ; JSON relu et réécrit trié)
+    38ddbe0f313985bb58497c350f703f03055b3abde507387c546d97ab9ad23a77  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     3f6f8e903e7adbb44db178a9455ef7c8f8bfe95e1c21fabdb358d1287814bcf6  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/petit-c1-t8-verify : ce0bf702cd46348400fe50d3542c03374e882361e82d298260a9f1673e5663bb
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --hold 8 --verify --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/petit-c1-t8-verify : 4b96442f28459c4ba7381f89f6b09f373b1b9b4fb40629169d71cf25dbe3d1aa
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 1 --hold 8 --verify --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     1ea1e54b155a87e2df24aad1a70ccc9d0c3bde0c39edbd73bb9ae4e42d505365  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     d13a63bc8ee8cd3cb964d84a33ba3ef7603eb476e1a22622a81b34ed75d41dcd  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    24734ef0daa07d38f02650ca5ba74463828013cacf2a714afd83de4692162b32  bilan.json (sortie ; JSON relu et réécrit trié)
-    68b3a244191da7bed2eb1882c75fc1feee84f7a9bd659d1c759cb6c724dc0b3a  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    4ddf9ee12a1c2acab291d1fdd15cc9bd4c929cc7cd8a47e70702393942cc962c  bilan.json (sortie ; JSON relu et réécrit trié)
+    f26b568ba4e9d4d0cc083a0620fb03ce2784890a44011f9dd61cbc7c1fd01cce  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     829b423c2341384ead69c9896119d6b1d753286fa83f7f3b7995c3a55f6efd22  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/petit-c2-t6 : 7326ee75a479ce98b72f64943b0eae63bb474f434045717da657f5d3c7b71165
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 2 --hold 6 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/petit-c2-t6 : 8ed74b80cfa7938b67e7072c60731fbb1f10f64c7fb574319d7c404e651998fd
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 2 --hold 6 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     03af30e4e4c864fb3164083cf15a5441fa561c6c205310fd8542e42518e86d9b  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     94f500e618b7deea35914fcd3397995aff52e4451becc6462efa1de21358563c  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    0eb99d6322c302732ae020ff3bfe47a903b3b806e62becd43289144e38e08261  bilan.json (sortie ; JSON relu et réécrit trié)
-    dbd7a882e764cdb2f7480c28a6bfeeb447d9986af0be14212d192f928ee752c9  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    c5d3af7f879fc09dfcc169bcdb22ff9d243654779b2b433ae6b06e2477986135  bilan.json (sortie ; JSON relu et réécrit trié)
+    99a3f825f7c0f15130191ed754d3957d69890a5b1a210044fe65708cca569afa  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     00429c43c0ed22b35f89f01d1f121a74c62e32bda519e5b28863f7901cad12ed  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/petit-c3-t6 : 4e8603319802855576f97da7f7c83f7c30808f07cc558553294c12f1a412b3f5
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 3 --hold 6 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/petit-c3-t6 : 95e6ad4379fb05cfcda8c5f3f563a478d0d8b7b58f6d4525800cdc7d42bcbead
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 3 --hold 6 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     9cbb34d5710624e7c2e83a77202a6a877e33f044b891e89b751103043db04998  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     184356a7835eda4b7b17556eab7f4473ac8eebda83ebdc1f339eadd3697432c4  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    ab040d32a9201c6214be60830093714e6a0c8b84b7d7c3d0c2fdfd86e135ccf4  bilan.json (sortie ; JSON relu et réécrit trié)
-    4b883d986e0b150f7115a3a5988679da7d1986f548840c0f907df90158df1562  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    90a43efb30e8b791d03c3cb507f24728c129ffdf8d74d63b3f7d99d6e981cc40  bilan.json (sortie ; JSON relu et réécrit trié)
+    7124e5cd9d9634a1e7bdf3b5fa0e6a78392064c069895b05c73ef44059995cf3  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     2aad3ab716b18e6bde657d19773ee7dbc2dbad5e4c68dee979330c4aa9d32811  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/petit-c3-t8-passe-unique : 2d8985e5f20f58476714a9bed5834cdae273e14dd775ef2932097c1854857f78
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 3 --hold 8 --single-pass --screen 1280x800 --module 8 --offscreen tx --store hashes --states 400 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/petit-c3-t8-passe-unique : 69b07226c895f3f0dae03cfb01941b9bd60b08014e175ae885e7cd06338ecf68
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 3 --hold 8 --single-pass --screen 1280x800 --module 8 --offscreen tx --store hashes --states 400 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     5cff66e2f71629e1bb2aeb38b429f7e01de6443e44ef4fe5d10b94d8a4ac369b  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     7a1a10c2b671a105a12fb06689784dbb08190ce7d29f5094c089cf556c9fd4ff  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    da63e742a41f01422a6f60a53262015fc115ad1fae67d0d6a3d45c517a9b3569  bilan.json (sortie ; JSON relu et réécrit trié)
-    769725f270a0c06fa2cd20eb6753e18b62a7de36d71d2b2a22c3db9841ed6617  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    f55b68bc0e34f23f5a116357ab35beeaef1fb58a8b30f5b0195bcbfdfc229112  bilan.json (sortie ; JSON relu et réécrit trié)
+    40b5996eadeb992e2864de0bcafa23d697e2c7ebffb2d62814f956c6d4c95aae  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     a2e4ac12b82cea0b3a128ec7e7a9deacca34371f4d2e1885d544736961d47559  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/petit-c4-t6-experimental : 3c9a60b57087043884fd2c387ef6542504d037dd729bfe04130014254fa235d0
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 4 --hold 6 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/petit-c4-t6-experimental : 95944e4bd6c7035f870992b0679d02572ec932b2546116c2e4d88b3c9cbdaa02
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 4 --hold 6 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     71d3dd1325b9b384522dfd2e5861e127116e9a6fc905a107c95c660493537f61  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     16861e5e6e41907f0457382f6a4e4d47edbe153d9ff1321a30ef8c12e83d76c6  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    17645db4baf87658bf1aba16bab8a53ecd2ae8a8c19dd25a963dc40a4b13df5e  bilan.json (sortie ; JSON relu et réécrit trié)
-    f29bc8e3eeb5ee92bc58e2bce53776ece694d287ce7200a0f397f8b52e38d406  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    e0c44018a272b485bba3ad3de83c85c3f2864cca8d7bad8c8f5cb135017bd420  bilan.json (sortie ; JSON relu et réécrit trié)
+    846bdb1ccf6c25426009756a0cfe4d22e833d597eeebc16b6ae36298e6dbc27b  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     556bd1f2ed10e066c06e166cca82b2179828bab9f898992e95ea8460793ef132  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/petit-c5-t8-experimental : d5824fa8be4a10e9bac0602fa95501a7c2d1f1c95461b3c9721c52fca0a440ff
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 5 --hold 8 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/petit-c5-t8-experimental : 051f901728ec3b8629e93cfddb29fe86626f3369f614ca29f449544bf03932fc
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 5 --hold 8 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     2077b25e482143e8f2c78fe68ae7c5f7f6b899ae736b13dd0dffd4251dd58d91  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     78069f1cb8f733f0fc035a655625bb14f327c234e106435e2393ab25d638f42d  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    354bc00f48e69d279d3f105a4547bbfe11fdc0cab99f6c66f09e399aa36aee87  bilan.json (sortie ; JSON relu et réécrit trié)
-    a6a22972596d3635636a11a241733a6ba72766e70ab96475462f8887b966ecb0  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    97a214952e68d7a880638ebc1a83e96352d17210af884b4ea9dfed01619f7f8c  bilan.json (sortie ; JSON relu et réécrit trié)
+    3331bd42f0fb2027f78a543da540719cf9242a657e4169907c182c74973d4761  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     169436cbe4c4619076202666918850c0b4611a42cf56457e9c011c273658304e  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/petit-c6-t6-experimental : 86757d7a7726d447519d4548070cbb714524ce7445adb2d40a0aea987c5da42e
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 6 --hold 6 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/petit-c6-t6-experimental : daf64fca7566dc11c0c972b567a4942942bc8fe6838e8fb7b3f214c52d1fa3ba
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 6 --hold 6 --experimental-codes --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     9db42e142419e8c5a94d10ec488669fc57a9d77116bf768b667648247cfbd734  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     d3abb9a114b7a2f42878787c3b8cf7dbd4c74aeb02924424693b9e1779dbc479  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    cff94374fc810705798227bc1ec17f205edf4cd3dc55be109e5fa1a78af167dc  bilan.json (sortie ; JSON relu et réécrit trié)
-    237b8f0bee67721ddf73801d2025de9deeb701567584a7e48c1f2bc5a867685d  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    da5147dd9f86d82adceb29216a716447d1428089f06c18c7fd1729fde6fbd946  bilan.json (sortie ; JSON relu et réécrit trié)
+    2b35de7f79f2ad5aaabd08c2c452561fe11a41329eea4f83f129fdda8003979a  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     5be6c2bc0d6fcfbd0f015a8bd3c18982189baaf89df9056b5384a70ea1e5b5c5  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/petit-cell3 : a528324c3ed24350be6b461f3280f52fb440a1531bbaa0567b8b482dd4ca9ebd
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --cell 3 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/petit-cell3 : 70ba1bdb4508453c420ca4a9fe7e95d0e44e917ac8617a859afd483294753d6c
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 1 --cell 3 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     6698a1286a3bfdfe3d22f99dca257ae2bd304bc946313cfde73afe0795c066b5  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     85ac18c9ae6dd1bc472ef2e16b48e04dc597b75fb5e611a4f0c3010cd4b90909  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    9d7ed37962ff3d109ef04dffd7b433cf8f42ca4ee037a28a2f43b4b44a538f77  bilan.json (sortie ; JSON relu et réécrit trié)
-    0af64a30c087331762b86e698773f92347b8743e990e6545c2b7ff2f60ca139c  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    1cbc97a6ec5e0cc0f92b4e7e7cf01196f9840e9d7b74ae9d5f3fc3bb0ab68959  bilan.json (sortie ; JSON relu et réécrit trié)
+    1b35916f846d5fd60e15df1cd456a6a6b4e50eddb6468c4fb9d0a5431e41875a  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     9a1aefd4832dbb2436e7298df9f726cbeed2860269d81ec800174f20fd5e8856  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/petit-rho-fenetres : d1e1b59101b84a2bcf577a9102399ea838554c2ff0bd7f88f3fb4e98ef7dc595
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --rho 0.25 --window 1 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/petit-rho-fenetres : 8fb85368ed3610231bd8bf53905046ea576eb125ffcd0d4829ddab82d1cb483f
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 1 --rho 0.25 --window 1 --screen 1280x800 --module 8 --offscreen tx --store hashes --states 40 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     28b8c941f221f55225a2a7a08ba0d0f88e39ad8b32f36a56426a53549e7be7d8  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     72e09374bfdd391754999819887425132a1e13fc1265739a28edb66f726f0c8a  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    35b10bba866a70533eb83a56d08eb492edce47a8511f43e6bbc4f46fec0d0601  bilan.json (sortie ; JSON relu et réécrit trié)
-    e2c077bf7fee16ccad4a46b02c9f6ab22fa4940154c54042d240b16c83030f93  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    1d242b72ed90e9907be3bbc0a73b9f34df4145c651908513d36ebce1d2de903b  bilan.json (sortie ; JSON relu et réécrit trié)
+    94d6676c42bd6aecdb7ae803b13449bf68ba4d0c1269d4e64570221c7ac3b31a  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     2f580a849a690c732561cdd50a0dea0d266676f6c23a2b53923e5ac04d09db85  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/pleine-c3-t6 : ab9750d56dac1cbbfa330fb88e3784209b613e38ac129371f9b5e7a372260d49
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 3 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 24 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/pleine-c3-t6 : aadbc52b929ae98215480c607ce2337b28e9648461993c1210a7a93c3e738083
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 3 --hold 6 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 24 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     a3ff9b81bc0ea824f9a989776f4c9f09daed710323f141d1538a2085bf341121  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     438d23cc936ce4273ca876dbdb7fdc5ea7f26ae4e8a4ed4da950f20eebbf83c0  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    67d9c71caf38f10534a2f04487022bedc2c4693b53a927ace3bdf067eb1ca1fb  bilan.json (sortie ; JSON relu et réécrit trié)
-    8836639e2bc5c3cca18340e0990c8ead7a58f1bdc18db6a5bc2879d88c125c4f  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    5132349590b2d1ad53aa387c1134c859057685d8f7c9c932f0351ad2446b26fb  bilan.json (sortie ; JSON relu et réécrit trié)
+    d8276bc42e165b6e61c05c41f6ca7ce2e789ddb44c5c677bf86c03a24bcd3dce  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     0891fb8b02bd9fe9b39d37c59c1c0843a144fe5c3bbf6221b47d62ad73bfaae2  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/pleine-cell12 : 1b560e7f98ce212b3e73fac4340b2e111c8a2ce53eafa020212b5f33e8bb02f7
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --code 1 --cell 12 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 24 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/pleine-cell12 : 42af2f8eb5242ec49890c30dd9d4b7fc85dbcaeb32283e299d51e9b731260a6f
+    $ <cible>/release/vorqalux send source.bin --profile fast --code 1 --cell 12 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 24 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     4938b4982b703a6c6403f966a8fd2f54aac9c5357e2f6b7571e8049fb0631c70  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     14a0e45c3ead6ee768493a9d355c9ef7f59aa8cd0d856aaa8e22a8cf94e81bf4  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    ce37f464db8878a6da7bbbb0473bd83c638e56f11aa4b06999b1cfc74b118b69  bilan.json (sortie ; JSON relu et réécrit trié)
-    e2c61666ea94e76e3c71cca17c947cd58fb170af362a9538fe957e6a690f4901  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    72aa2dc619d93ef149a5b5a99d436fe4e5cae5cbc90251aa0af67690619d668e  bilan.json (sortie ; JSON relu et réécrit trié)
+    94bdc043dafca90c9651735c8fd31342043eb75e15c6f9317c03589add415ae0  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     62281ff3547a0054ea1b722c7c5ffc66ee31eedfaf60c6651904c64ba4b7d16a  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[SIMULATION] emission/ff1/pleine-prog-c3-c6-c12 : 061b282fb7648e2a06252a7f608ea05a33bbebc5b6871edbd6d048318d000793
-    $ <cible>/release/vorqalux-tx send source.bin --profile fast --program c3:1x8,c6:3x8,c12:3x16 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 64 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
+[SIMULATION] emission/ff1/pleine-prog-c3-c6-c12 : e418fcde4fae2b7f05f0aea506ffeb9c4d2ba2b49817a42ae876fac40a460646
+    $ <cible>/release/vorqalux send source.bin --profile fast --program c3:1x8,c6:3x8,c12:3x16 --screen 3200x2000 --module 20 --offscreen tx --store hashes --states 64 --render-threads 4 --initial-counter 4294967270 --txlog txlog.jsonl --report bilan.json
     118cf8ab0d6a5d782f47a87d37ad1c6fac6af5f27937d99719f4d390dc63960f  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     a3f642d7b5cbcb10187d37e010073c99b88625db171a6bfd036e9625d20a27c2  tx/summary.json (sortie ; JSON relu et réécrit trié)
-    68f97e685a925107dbffe299a157e3404ae161bef7ada00aa4ebc43b095f90e3  bilan.json (sortie ; JSON relu et réécrit trié)
-    808167a00e3561653a9ba3b29e5540203a97633f46c67b772f968ef48ebd6026  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    c05cf9998414d3ca2bda3e29e0051176904e49b42338d56537fe93534acc7cc8  bilan.json (sortie ; JSON relu et réécrit trié)
+    deb1015a505a4ed67ae24916a833dd81bb4b1dff9c58f5c764e2b3ed3952fb18  txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
     3b969b40dd57363161e60cf7d6defe80e58082ab9c5c3b06c28114ef91dc4554  console.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ms \(machine chargée\) ; ^\s*préparation d'un état ; vérification .* en [0-9] ; substitutions : calcul [0-9]+[,.][0-9]+ s -> calcul <durée> ; (états différents du rendu unique) ; [0-9]+[,.][0-9]+ s -> \1 ; <durée> ; ([0-9]+ lignes), [0-9]+ o, -> \1, <octets> o,)
     champs retirés : bytes_written, files, path, precalc_priority_raised, prep_ms, render_ms, symbols_ms, t_ns_ref, t_ready_ns, upload_ms, wall_s
-[CALCUL] emission/p0/inspect : e4af5a9808916cbf88eb7558f7e2b52142f8974ffe93c9389c352c43149d79d8
-    $ <cible>/release/vorqalux inspect source.bin --json
+[CALCUL] emission/p0/inspect : 361ea596c4f6b2aaafa5141d0f8f07f147539f30645d91a73c98e32ddf6055a2
+    $ <cible>/release/vorqalux-lab inspect source.bin --json
     b3778f2af1686e737d179f7c718ff5867b8bf181d04c8fcece1a4717e689d4b0  inspect.json (sortie ; JSON relu et réécrit trié)
     champs retirés : prepare_seconds
-[SIMULATION] emission/p0/simulation-joint64 : 665d337995b06d4a08b95594a414af1bad5cd7f57ebd6a5652d15118ed70bc9e
-    $ <cible>/release/vorqalux-tx simulate source.bin --schedule joint:64 --seconds 2 --report bilan.json --txlog journal.jsonl
+[SIMULATION] emission/p0/simulation-joint64 : 97dd50bcc04d7f44a46b4b39a42e6e25ecfcfc44b7da6eaacf69e513bbf87511
+    $ <cible>/release/vorqalux simulate source.bin --schedule joint:64 --seconds 2 --report bilan.json --txlog journal.jsonl
     49b5a825f1e2b79eea51af116954028cf152d0e47adf8a5f168ba5b36eb934fc  journal.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_ns_ref de l'objet {"event": "start"}) : t_ns, first_present_ns, last_present_ns)
     ea9fe48167b9fe497d2f11262538e00e47e757e83d79951bc932b078b491cb66  bilan.json (sortie ; JSON relu et réécrit trié ; instants simulés ramenés à l'ancre (first_present_ns) : first_present_ns, last_present_ns)
     champs retirés : bytes_written, instrumentation_cost, path, run_id, t_ns_ref, wall_s, work_ns
-[SIMULATION] emission/p0/simulation-p0 : 4eb524d6f08c365d9e27bbde2c1132cf7b57ff90add41f15fddfb938982bbfc1
-    $ <cible>/release/vorqalux-tx simulate source.bin --schedule p0 --seconds 2 --report bilan.json --txlog journal.jsonl
+[SIMULATION] emission/p0/simulation-p0 : ddf0a21881edb92c67ebe6de23f21e539900f81036d0d6912f1b7b4b4c333b96
+    $ <cible>/release/vorqalux simulate source.bin --schedule p0 --seconds 2 --report bilan.json --txlog journal.jsonl
     3d2f529afd68d9e92dbfa19e682b34470a1d6d062bf1c41280c270aa732bf94e  journal.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_ns_ref de l'objet {"event": "start"}) : t_ns, first_present_ns, last_present_ns)
     489a59875c99205079afd4e39dcc97818159358945737f5f01b482a6fc9f2a2e  bilan.json (sortie ; JSON relu et réécrit trié ; instants simulés ramenés à l'ancre (first_present_ns) : first_present_ns, last_present_ns)
     champs retirés : bytes_written, instrumentation_cost, path, run_id, t_ns_ref, wall_s, work_ns
-[CALCUL] emission/p0/trames-joint64 : 86acede31195325133e61b2e1405a954c041d444debb91d474ed139c23985f64
-    $ <cible>/release/vorqalux export-frames source.bin --out trames --count 36 --scale 1 --schedule joint:64 --json
+[CALCUL] emission/p0/trames-joint64 : 0ac24c0b7174c05402f5a2c5ffac1a7a7da072472ef73a69399833f328284575
+    $ <cible>/release/vorqalux-lab export-frames source.bin --out trames --count 36 --scale 1 --schedule joint:64 --json
     a139e9986b01125ed571ec8c346018143ce8afbf8f387fc94f9f9b4fabb3f4c0  export.json (sortie ; JSON relu et réécrit trié)
     b076360e066dd0f69fe1bc6690e95afbc20a7533b1a717d50e9516fd9b8d9bcd  trames/frames.json (sortie ; JSON relu et réécrit trié)
     c80e4c83a87098f2a0f031fbfb6c033a8380fc6e99bcbb758a36705211597a83  trames.txt (empreintes des PNG et de leurs pixels décodés) (sortie ; texte, fins de ligne LF)
     champs retirés : out, wall_seconds
-[CALCUL] emission/p0/trames-p0 : 6d45495d1dbbd4b42bd625bb5d1007c8bd461471b0c65fe43bbe0e1131cca890
-    $ <cible>/release/vorqalux export-frames source.bin --out trames --count 36 --scale 1 --schedule p0 --json
+[CALCUL] emission/p0/trames-p0 : c120a77b8ecd77aed3f4209f3b0efdee6cde12a53859537f85b7583ef279343f
+    $ <cible>/release/vorqalux-lab export-frames source.bin --out trames --count 36 --scale 1 --schedule p0 --json
     7caf8cdc86b8f4385f9ba18803ae6e4f317f885baf30bca3b0c9a824ed1e6e4a  export.json (sortie ; JSON relu et réécrit trié)
     b076360e066dd0f69fe1bc6690e95afbc20a7533b1a717d50e9516fd9b8d9bcd  trames/frames.json (sortie ; JSON relu et réécrit trié)
     748f56795012b19d3a078f0ade8bbe21ee74cf095d9cddf57990c4138dfbb8d8  trames.txt (empreintes des PNG et de leurs pixels décodés) (sortie ; texte, fins de ligne LF)
@@ -193,17 +193,17 @@ binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc39101
 [TEST] formats/test/vorqalux-tx/ff1_croise : eb7f977e4d2029cebf5940b36bf90f586fd1bb449efea375d31daf6bb92437aa
     $ cargo test --locked --offline -j 4 -p vorqalux-desktop --test ff1_croise -- --test-threads=4
     85852501d20e1e6e6b73ff763eef8ff2a6ec642dd5ca76b067101bed950cf847  resultats.txt (lignes « test » triées, durée retirée) (sortie ; texte, fins de ligne LF)
-[TEST] formats/test/vorqalux/ff1_decode : 3b5c0324a6cf107d1c65673ddb3ab76b4d2151c5e9198a4b8c648cd8c961d0f6
-    $ cargo test --locked --offline -j 4 -p vorqalux --test ff1_decode -- --test-threads=4
+[TEST] formats/test/vorqalux/ff1_decode : 9ff9db587e71e3ea65ad7d3e2a553fdbc1ff07d8317b91f2aa5268b080f68cf1
+    $ cargo test --locked --offline -j 4 -p vorqalux-lab --test ff1_decode -- --test-threads=4
     f9b48c64c5a4a37e151e14bf3ebfedb21c0ad2544cb75d68371c5ceacb207575  resultats.txt (lignes « test » triées, durée retirée) (sortie ; texte, fins de ligne LF)
-[TEST] formats/test/vorqalux/ff1h_e2e : bf243436c1d326044fd6e3b5afeef352200b74de5b0a96ae39e5687d19d3ad00
-    $ cargo test --locked --offline -j 4 -p vorqalux --test ff1h_e2e -- --test-threads=4
+[TEST] formats/test/vorqalux/ff1h_e2e : b77a41bea3a044cc83da67783e519fb1649b1d1d1426380f62f2580c7683b2a8
+    $ cargo test --locked --offline -j 4 -p vorqalux-lab --test ff1h_e2e -- --test-threads=4
     a8d0deaa994409f4d79d801aafc13c23ee9b2673d671f4bb16cee66169660e19  resultats.txt (lignes « test » triées, durée retirée) (sortie ; texte, fins de ligne LF)
-[TEST] formats/test/vorqalux/t07_resume : 46667a0531e106f5bd1f3ece21755777ae5dc2684ba95b890c0706a45ad8d388
-    $ cargo test --locked --offline -j 4 -p vorqalux --test t07_resume -- --test-threads=4
-    64fc2bc9979a19e6c2afa8cc8b4e6db03b1b02f0dc38a8cfaafadd15f53797d4  resultats.txt (lignes « test » triées, durée retirée) (sortie ; texte, fins de ligne LF)
-[TEST] formats/test/vorqalux/txlog_fixture : dc103a4bc063488f952e774f111bd9f7fa97171b2f9e425f86fe04b040a07e56
-    $ cargo test --locked --offline -j 4 -p vorqalux --test txlog_fixture -- --test-threads=4
+[TEST] formats/test/vorqalux/t07_resume : fd464ae3824adb85d988a7cb842fbee06bcd308971e82225e53c6afc5ea67809
+    $ cargo test --locked --offline -j 4 -p vorqalux-lab --test t07_resume -- --test-threads=4
+    2f3019e443b0a02873693e52431b3982f74d4ee21d5ee4968f18fdf892b819e1  resultats.txt (lignes « test » triées, durée retirée) (sortie ; texte, fins de ligne LF)
+[TEST] formats/test/vorqalux/txlog_fixture : 78e7175ffa42044cb3fea1a8ca4b58f2d47030ff298bfe3abb5217768fd608f4
+    $ cargo test --locked --offline -j 4 -p vorqalux-lab --test txlog_fixture -- --test-threads=4
     2a9774e040c8fcb943492e7410d572b685dc86033cac594a1224c158eaa54df4  resultats.txt (lignes « test » triées, durée retirée) (sortie ; texte, fins de ligne LF)
 [TEST] formats/test/vq-content/fixtures : fff04ef2f1cf8b088af992deb367dfbc9e8555454c37adad3425775bb2c90f00
     $ cargo test --locked --offline -j 4 -p vq-content --test fixtures -- --test-threads=4
@@ -323,21 +323,21 @@ binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc39101
     aeca5f2ad6261d4547b765b0b8291b778c34561313dd32a4d5953d295652b0c6  tools/sim/fixtures/aruco_4x4_50.json (vecteur figé ; aucune)
     f45f870ce0a80da0d062d1f60f9e3c2373959e9318e247f5163a178811c806bf  tools/sim/fixtures/p0_canvas.json (vecteur figé ; aucune)
     ce7ce8b84fe40e6da591ac6f21f630a02b59ea2d12f672c38496f95bf501806f  v3_vectors.py (vecteur figé ; aucune)
-[CALCUL] outils/check_deps/cargo-tree (évolutive) : 08f108ac23ea2d99ad94e14cc171e7553195930e940756091e827acdcfd5119b
+[CALCUL] outils/check_deps/cargo-tree (évolutive) : f7162774b694e779728376459ce3a419418b1fed36eb74da11b8d4a2a38bfb78
     $ python -I -B -X utf8 tools/check_deps.py --cargo-tree --cargo-tree-brut <travail>/runs/outils_check_deps_cargo-tree/cargo_tree_normal.txt --format texte --sortie <travail>/runs/outils_check_deps_cargo-tree/check_deps_cargo_tree.txt
     $ python -I -B -X utf8 tools/check_deps.py --cargo-tree-depuis <travail>/runs/outils_check_deps_cargo-tree/cargo_tree_normal.txt --format json --sortie <travail>/runs/outils_check_deps_cargo-tree/check_deps_cargo_tree.json
-    b38220ced7401a77640ee440d2551bb4bcdc548264a49ea538ef8729520e0a23  cargo_tree_normal.txt (sortie ; aucune)
-    e121868c6ca7955447a132462753cf8689a9af2860cd66018c2437b51143182a  check_deps_cargo_tree.txt (sortie ; aucune)
-    079a5a037e65a1feb285829d4ae8d785b88c62ca5ccc90618dc78d485d5cc334  check_deps_cargo_tree.json (sortie ; aucune)
-[CALCUL] outils/check_deps/json (évolutive) : 4d939a49f80cdcfc06da567bd37294144488fb9932bc7d7c235c80b19548ad6f
+    e11fdf938e6ec59ae323d6863b232b9e463b45294f5add877de8480d3be209e1  cargo_tree_normal.txt (sortie ; aucune)
+    ba403cc585d4913987d996f45f04bbe3c4cda1cc33077dd8cbd8c7c9d7d46574  check_deps_cargo_tree.txt (sortie ; aucune)
+    22b478506a4923ca24e1585deb76974a9ec2f2507d6f54cf182eb29ee36393c7  check_deps_cargo_tree.json (sortie ; aucune)
+[CALCUL] outils/check_deps/json (évolutive) : 771f732532a957a6b575ac17a76420b8d9420222890bdd6fbd8dfecf6b1ff220
     $ python -I -B -X utf8 tools/check_deps.py --format json --sortie <travail>/runs/outils_check_deps_json/check_deps.json
-    4ed48f9875cd450e18e5afb65fbd6d3c948698718868fa2241c665a08b27d4ab  check_deps.json (sortie ; aucune)
-[CALCUL] outils/check_deps/texte (évolutive) : 5b89ca87a60d4bf58f987fbe8ac863316a78d8868d6fe4edf2e9e54796175a79
+    34636c76a59d0cde85339e4958f7e10dac92a3e8089f500b1c5f1a66422a1ab8  check_deps.json (sortie ; aucune)
+[CALCUL] outils/check_deps/texte (évolutive) : 225a0c7e6814be5050e71adc9ee1ef9b73757391c63a874614393d52da670c47
     $ python -I -B -X utf8 tools/check_deps.py --format texte --sortie <travail>/runs/outils_check_deps_texte/check_deps.txt
-    9c22a727c2ad3785d81fe44ed47bf71f3c6b70984761a674dca1938eb4280299  check_deps.txt (sortie ; aucune)
-[SIMULATION] reception/ff1/croise-reprise : a929a157d1512f37ce3b35db54f062f67f7852957cc09b58104d524f5bffaee9
-    $ <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames ..60
-    $ <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames 60.. --resume
+    42bff90802b06c09f12b1373a9f8c8b34c5f36d2fe2c76b647ff7974386a36b1  check_deps.txt (sortie ; aucune)
+[SIMULATION] reception/ff1/croise-reprise : 59b1f693163b1af4d27e7705e3a8acf891076dc1879dc6e38691dba0d6fc30f5
+    $ <cible>/release/vorqalux-lab fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames ..60
+    $ <cible>/release/vorqalux-lab fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-reprise/rep --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --progress-every 0 --json --frames 60.. --resume
     68406e97b9bf1328af129909000c4f2dd7815e18a0ae33cc1f4a6ddf64efe061  passe1/rapport/codes.csv (sortie ; aucune)
     beecb978e6776c947908ee9eea520da2c23ef9498dc457b26a6874ce73a622b8  passe1/rapport/etats.csv (sortie ; CSV relu, colonnes instables retirées)
     1cf425ccf80e8aff2470b1af43fccf407a62ec4845ea7a350ad5b5a9d4db64f9  passe1/rapport/images.csv (sortie ; CSV relu, colonnes instables retirées)
@@ -359,20 +359,20 @@ binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc39101
     56f1968673de57c5d772ed0d8e1bf83fbabd25964ae1c2b8f9166c0dfc4f25d1  passe2/reprise.json (sortie ; JSON relu et réécrit trié)
     03f536ffedb159913117cd9818d3e8d00d31d4982df177a4fe805edeb75a5181  passe2.json (sortie ; JSON relu et réécrit trié ; chemins de la machine remplacés par des marqueurs)
     champs retirés : bandeaux_ms, desentrelacement_ms, echantillonnage_ms, egalisation_ms, etalonnage_ms, front_ms, ingestion_ms, ldpc_ms, lecture_ms, marqueurs_ms, peak_rss_bytes, push_ms, recalage_ms, regles_ms, timing
-[SIMULATION] reception/ff1/croise-synthetique : be78d7f6e289e20d8bdd424f839f45c88c4caa95246b47a99122a12c263c95dd
+[SIMULATION] reception/ff1/croise-synthetique : 58ede93f99660b779a1452c230f94cd11d7038115ef6977835f4c919ad556d50
     $ bash <racine>/tools/ff1_croise.sh --work <travail>/runs/reception_ff1_croise-synthetique/croise --no-build --keep
     896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62  source.bin (sortie ; aucune)
     d27b485051a450f47f530780a4d2d6f3a3f699c719d4ecc9852c1386c8ce2914  tx/states.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     0789b20db83dcfa20804cf77cacbf4f8e130c95fd3964d552082085b643648f4  tx/states.raw (sortie ; aucune)
-    4c360a9208b8fde492784249018f64e5ca3c8fe1e2a85c8dff3f1b1c3f30bafd  tx_txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
-    3dac11e354becad9115806625b03a3e1f5dc22e57fd271c05f524d4bd0b7891c  tx_report.json (sortie ; JSON relu et réécrit trié)
-    925c6f6fd47e8ee15848432ea81c1002278c48b93c9193fcb72f4f13c9fd2c9a  synth.json (sortie ; JSON relu et réécrit trié)
-    d349bde097bdb5b6eddef001c47d34e8fd7475f142ae0ac7ca6d30b0c810b9bb  cap/meta.json (sortie ; JSON relu et réécrit trié)
+    3bff1cd941886a1f9331100b39eb04d4a0a3f37c64499f956a9880570e795ba4  tx_txlog.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {"type": "first_present"}) : t_acquired_ns, t_first_ns, t_last_ns)
+    a2548198f4ce937795b44ac9d30bb54e44a51ea02dfec075cff0dd4641724d4e  tx_report.json (sortie ; JSON relu et réécrit trié)
+    f1f54e47211f4a9aec778e04c5a9c492527239270c5f00aaf6d6848f7a2e89f0  synth.json (sortie ; JSON relu et réécrit trié)
+    405a73f1ad6a3f60ba0b5ca82c11924170e72485e418af802777dff2ec2b32ef  cap/meta.json (sortie ; JSON relu et réécrit trié)
     adf7e13acb8a562d35f811aa9013ae61a20b90a8aa40bac117251ef7c6218b73  cap/frames.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     3e153694d810456b8cd75dccda712db5f4fd4dd1380c14e9bb63558fc27798ec  cap/luma.raw (sortie ; aucune)
     6bb7afe592bbc57d77e9e1de2e3765f669f09a706ba0974b3db2a42a8e0673c4  cap/truth_sim.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     bbe266583eb3b210c55f0a43a72b1795680c3982ffd17caf9e8204e9cd63362d  cap/synth_channel.json (sortie ; JSON relu et réécrit trié)
-    1ac36ef07831d18a846a6bd03d7e54322b980e6c372be7f86f4db8ec605bf19e  cap/synth.json (sortie ; JSON relu et réécrit trié)
+    693362251bb7188fcf9d9395c08621a3554ef848c60308543e59636e23fc3d6d  cap/synth.json (sortie ; JSON relu et réécrit trié)
     ead4e196eca5ddeeaa781d46bfc682c8ff31200bf5bdb309331f40228adddb58  cap/txlog.csv (sortie ; CSV relu, colonnes instables retirées)
     6d773a6995e4c287af169ec6375a6a70d8cbe25d9b5992375ad3702f9cedddbd  dec/rapport/codes.csv (sortie ; aucune)
     4f2d54abadda5d65f6513b11a5bc93bb4470fa5d0ac5c070cdd4bbcb8037cf12  dec/rapport/etats.csv (sortie ; CSV relu, colonnes instables retirées)
@@ -386,8 +386,8 @@ binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc39101
     46b35d9e3f4caecad057bb3b1bcf042799a5e10933030c71eb1a0baec65af27b  recoupement.csv (sortie ; CSV relu, colonnes instables retirées)
     4ff07b98b9a7fd002bed8bc9b39503e2662a0279dfbc9c13632fd225cf3f8933  recoupement.json (sortie ; JSON relu et réécrit trié)
     champs retirés : bandeaux_ms, bytes_written, desentrelacement_ms, echantillonnage_ms, egalisation_ms, etalonnage_ms, files, front_ms, ingestion_ms, ldpc_ms, lecture_ms, marqueurs_ms, ms_per_frame, path, peak_rss_bytes, precalc_priority_raised, prep_ms, push_ms, recalage_ms, regles_ms, render_ms, render_threads, symbols_ms, t_ns_ref, t_ready_ns, timing, upload_ms, wall_s
-[SIMULATION] reception/ff1/croise-un-fil : e632ab08c061057ebb3868d5ec034f83e290c75ff236c619e57e568d5237df50
-    $ <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-un-fil/dec --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --threads 1 --progress-every 0 --json
+[SIMULATION] reception/ff1/croise-un-fil : 4af655f415d999169f1e9dbfa3211f472930f3c03621e319413e85e5b443b62f
+    $ <cible>/release/vorqalux-lab fast-decode --capture cap --out <travail>/runs/reception_ff1_croise-un-fil/dec --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --threads 1 --progress-every 0 --json
     6d773a6995e4c287af169ec6375a6a70d8cbe25d9b5992375ad3702f9cedddbd  dec/rapport/codes.csv (sortie ; aucune)
     4f2d54abadda5d65f6513b11a5bc93bb4470fa5d0ac5c070cdd4bbcb8037cf12  dec/rapport/etats.csv (sortie ; CSV relu, colonnes instables retirées)
     e8fa20a684a8c9dc2705afa844f8df7e0aec11a59357d62933fe805f0b876fc2  dec/rapport/images.csv (sortie ; CSV relu, colonnes instables retirées)
@@ -402,13 +402,13 @@ binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc39101
     11f2746a694dc852379bb70ad7cec485cd826a44aa320dcf09ac13dcf816fd3d  bilan_stable.json (chemins FFI_STABLES de bilan.json) (sortie ; JSON relu et réécrit trié)
     809440a2766b1bc826d7c6266e06eb2297a30b1a0b8cc6fa47f3998e24eb6b65  bilan.json (sortie ; structure seule : chemins des clés triés, valeurs retirées)
     champs retirés : (valeurs), wall_s
-[SIMULATION] reception/ff1/logique : 1974e31034eaa5539bd927f079c4a743ee1e8640d94e752bca44640d49576e72
-    $ <cible>/release/vorqalux fast-logical --work w --size 1Mio --gen-seed 1 --code 1 --width 1280 --height 800 --module 8 --block-loss 0.05 --state-loss 0.02 --seed 1 --csv etats.csv --json
+[SIMULATION] reception/ff1/logique : 442c2c6f322f8ecb6f67a309557bc3ce3ae96bfc51d09832b8abdeb6b6d3c674
+    $ <cible>/release/vorqalux-lab fast-logical --work w --size 1Mio --gen-seed 1 --code 1 --width 1280 --height 800 --module 8 --block-loss 0.05 --state-loss 0.02 --seed 1 --csv etats.csv --json
     d80be98d9f3c17c56a2d67bfe08c20a775f9221cfe216a15b14163677e1caf09  fast_logical.json (sortie ; JSON relu et réécrit trié)
     ada14c15812fecf07997705a06052f739b6573c4545edcfae205239e787829dc  etats.csv (sortie ; CSV relu, colonnes instables retirées)
     champs retirés : peak_rss_bytes, rx_symbols_per_s, rx_wall_s, tx_symbols_per_s, tx_wall_s
-[SIMULATION] reception/ff1/magasin-avant-reprise : 2d0b375481395bf1820b1a1394decc7ef5c7f49a6988ad14ff8f0d6447131e57
-    $ <cible>/release/vorqalux fast-decode --capture cap --out <travail>/runs/reception_ff1_magasin-avant-reprise/mag --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --frames 60.. --resume --progress-every 0 --json
+[SIMULATION] reception/ff1/magasin-avant-reprise : f145bcb16b72eb6d1f2f919d60bb05a94a59dfd74b12cf50db0eb6c5401a9816
+    $ <cible>/release/vorqalux-lab fast-decode --capture cap --out <travail>/runs/reception_ff1_magasin-avant-reprise/mag --expect-sha256 896fac3658e74504ba146ad8c33a9466f2a94d2283327c748ce09acecb355a62 --frames 60.. --resume --progress-every 0 --json
     5beb19ee61c508ba0b1b0d9a818ac60ec68362a9b7f3d3ef47c59c250c3a0a4f  magasin_avant/reprise.json (entrée ; aucune)
     83ea1066c8e180b167351abc25c14503da401f2114e20616be5a04929bea5c88  magasin_avant/store/sessions/cb4a5c8e91219698d7083146aa6576acf4090871c4f0a355d86cd346c6963080/commits.log (entrée ; aucune)
     7818f5542a0404157573be6cffc0e0c8e68ce3c0f5d17d07ccdd9313fb700baf  magasin_avant/store/sessions/cb4a5c8e91219698d7083146aa6576acf4090871c4f0a355d86cd346c6963080/file.part (entrée ; aucune)
@@ -423,8 +423,8 @@ binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc39101
     56f1968673de57c5d772ed0d8e1bf83fbabd25964ae1c2b8f9166c0dfc4f25d1  mag/reprise.json (sortie ; JSON relu et réécrit trié)
     62692e68e9e1405f1a43470933459c17a29cb6f74338c4cb2b52d5c3422db750  decode.json (sortie ; JSON relu et réécrit trié ; chemins de la machine remplacés par des marqueurs)
     champs retirés : bandeaux_ms, desentrelacement_ms, echantillonnage_ms, egalisation_ms, etalonnage_ms, front_ms, ingestion_ms, ldpc_ms, lecture_ms, marqueurs_ms, peak_rss_bytes, push_ms, recalage_ms, regles_ms, timing
-[REJEU] reception/fr3/fast-decode-egaliseur : b5c17dd43b8695a1d57b61273fa417e477dee56ea6c318b05952d8e321025970
-    $ <cible>/release/vorqalux fast-decode --capture <capture> --out dec --expect-sha256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a --threads 4 --progress-every 0 --neighbor-eq
+[REJEU] reception/fr3/fast-decode-egaliseur : 68c6e66bdb0fb7499f8e0b2c38c0eaa83a18aa2884d12c95d9feb12c2053d993
+    $ <cible>/release/vorqalux-lab fast-decode --capture <capture> --out dec --expect-sha256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a --threads 4 --progress-every 0 --neighbor-eq
     f98c243bb735b8441f9d860be38cd1bda5b05d6c7ce75e19eadd57be93955ea2  capture/meta.json (entrée ; aucune)
     a4a1c7635a397472fd5da73a584dafc1aa72b9ede074c61b100bfe0bf0dbd649  capture/frames.jsonl (entrée ; aucune)
     b919b8d991aa7f8659fe018e925cb6a83da9faad67ac6367b2c7c36b49c568e9  capture/luma.raw (entrée ; aucune)
@@ -437,8 +437,8 @@ binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc39101
     574645c984f65bc5781f1b0029d7e8f51dd57b316f1d91ad5d2f6645ae95db20  dec/reprise.json (sortie ; JSON relu et réécrit trié)
     94a5c00ea83d88a0a6edfcb471523ab1ee8388dac422787b4e3cf75480aa7daf  dec/rapport/summary.txt (sortie ; texte, fins de ligne LF ; lignes retirées : front par étape \(moyennes, ms\) ; ^mémoire : pic résident du processus ; ^calcul \(ce PC)
     champs retirés : bandeaux_ms, desentrelacement_ms, echantillonnage_ms, egalisation_ms, etalonnage_ms, front_ms, ingestion_ms, ldpc_ms, lecture_ms, marqueurs_ms, peak_rss_bytes, push_ms, recalage_ms, regles_ms, timing
-[REJEU] reception/fr3/fast-decode-sans-egaliseur : 77bdfe8841e2ea2e65bbd1b35265dc1ee1b5804ce1f0642bde6b55ae5393c571
-    $ <cible>/release/vorqalux fast-decode --capture <capture> --out dec --expect-sha256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a --threads 4 --progress-every 0
+[REJEU] reception/fr3/fast-decode-sans-egaliseur : 1132e978f56afcbc0b777d243b22618181eef5e7f91085a5394a2c0225f74818
+    $ <cible>/release/vorqalux-lab fast-decode --capture <capture> --out dec --expect-sha256 8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a --threads 4 --progress-every 0
     f98c243bb735b8441f9d860be38cd1bda5b05d6c7ce75e19eadd57be93955ea2  capture/meta.json (entrée ; aucune)
     a4a1c7635a397472fd5da73a584dafc1aa72b9ede074c61b100bfe0bf0dbd649  capture/frames.jsonl (entrée ; aucune)
     b919b8d991aa7f8659fe018e925cb6a83da9faad67ac6367b2c7c36b49c568e9  capture/luma.raw (entrée ; aucune)
@@ -451,7 +451,7 @@ binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc39101
     574645c984f65bc5781f1b0029d7e8f51dd57b316f1d91ad5d2f6645ae95db20  dec/reprise.json (sortie ; JSON relu et réécrit trié)
     68609b21d6b3582f217870e4153d857a5632116ad8588bad028b894944e3ae10  dec/rapport/summary.txt (sortie ; texte, fins de ligne LF ; lignes retirées : front par étape \(moyennes, ms\) ; ^mémoire : pic résident du processus ; ^calcul \(ce PC)
     champs retirés : bandeaux_ms, desentrelacement_ms, echantillonnage_ms, egalisation_ms, etalonnage_ms, front_ms, ingestion_ms, ldpc_ms, lecture_ms, marqueurs_ms, peak_rss_bytes, push_ms, recalage_ms, regles_ms, timing
-[REJEU] reception/fr3/ff1-run-egaliseur : b7206913c4d8db2d19a4494b180fce88cf962c0f827ebed1d5343f1b0838cdb8
+[REJEU] reception/fr3/ff1-run-egaliseur : c319692696a07bd1716fa4d5061cc083b39f8de09446c919b619ce7b35fe9966
     $ <cible_labreplay>/release/ff1-labreplay ff1-run --capture <capture> --file <fichier_fr3> --txlog <fr3>/tx_log.jsonl --out run --codes affiche --fast-decode <travail>/runs/reception_fr3_fast-decode-egaliseur/dec/rapport --neighbor-eq
     8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a  fichier émis (entrée ; aucune)
     01433b9b62136d86fd80336753864769bf85a836bbe167e78001294e613f2c74  tx_log.jsonl (entrée ; aucune)
@@ -467,9 +467,9 @@ binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc39101
     82864577f324e3ddc6663b40d4f7124c1a825f1b50570aea566a040b9fc961b8  run/state_obs.csv (sortie ; CSV relu, colonnes instables retirées)
     ad8e784b9c80cce5694ce38545540370b2ffd934952b09a2af38aa103f18f7df  run/states.csv (sortie ; CSV relu, colonnes instables retirées)
     8f44865f455af9ab4142a050208db4bf52efd0c777e1a599ff18ba865be7978d  run/suite_blocs.csv (sortie ; CSV relu, colonnes instables retirées)
-    62064a7da4bf7263ef7bf9c059b2f89be14a5a3eceb3a6610ef1f784a01107f9  run/summary.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ^coûts : ; ^durée totale ; substitutions : régénérés en [0-9]+[.,][0-9]+ s -> régénérés en <durée> ; chemins de la machine remplacés par des marqueurs)
+    05e88e10b29851ac6d5db2cda90e98fac60707442ef9e4ea7fc8ee0e70688dc9  run/summary.txt (sortie ; texte, fins de ligne LF ; lignes retirées : ^coûts : ; ^durée totale ; substitutions : régénérés en [0-9]+[.,][0-9]+ s -> régénérés en <durée> ; chemins de la machine remplacés par des marqueurs)
     0e03c042c108d5d55323cecbca3b7ed3d855ae98875861fc2778ae66db88989c  run/types_rejeu.csv (sortie ; CSV relu, colonnes instables retirées)
-    8d3f666116fb5bb5e68e9d8fa741baa7d3188d02cfe9e6d250d17a236f229f00  run/verdict.json (sortie ; JSON relu et réécrit trié ; chemins de la machine remplacés par des marqueurs)
+    d9d5a46d50fce8d5a58a8670a419a810b625fc0ee50e88709924cbef7dc4e7b9  run/verdict.json (sortie ; JSON relu et réécrit trié ; chemins de la machine remplacés par des marqueurs)
     0faf01e182af2eb088c76c03682b448745846b823c9276771f667357609daf99  run/zones.csv (sortie ; CSV relu, colonnes instables retirées)
     66346ddae5449d0ead4f2c9251b5b6c96e6d383d4fa6b695dbc36f1907aa91bc  run/zones_etats.csv (sortie ; CSV relu, colonnes instables retirées)
     champs retirés : decode_ms, front_ms, total_ms
@@ -495,25 +495,25 @@ binaire vq_ffi_fast_replay.exe : 1313808210e60af2405bd9b229a7632c43d277adfc39101
     37652d189824dd668992cb1f254f327db5e78073770bd7d04b54f3f71b978722  run/zones.csv (sortie ; CSV relu, colonnes instables retirées)
     7de20629e1d299f18a1a4e3235aa36fe18fae458fad9bfff41b5824224848a26  run/zones_etats.csv (sortie ; CSV relu, colonnes instables retirées)
     champs retirés : decode_ms, front_ms, total_ms
-[SIMULATION] reception/p0/decode-frames : c656ab8237243d32572472fa0b2a6840b71f98f8100003bd9505c233a5f97aad
-    $ <cible>/release/vorqalux export-frames source.bin --out trames --count 200 --scale 1 --refresh 20 --schedule joint:64 --json
-    $ <cible>/release/vorqalux decode-frames trames --store magasin --trace trace.jsonl --progress-every 0 --json
+[SIMULATION] reception/p0/decode-frames : 105b0251b6d07c8e36cb0f7968f4e6b127ba75c800fda926ea8955d32ae79fea
+    $ <cible>/release/vorqalux-lab export-frames source.bin --out trames --count 200 --scale 1 --refresh 20 --schedule joint:64 --json
+    $ <cible>/release/vorqalux-lab decode-frames trames --store magasin --trace trace.jsonl --progress-every 0 --json
     00d720af7f3838548e066d970c44d555cf925d8ec0ac2d53a033825d4f99fb6e  export.json (sortie ; JSON relu et réécrit trié)
     166d909158768db9ca64676046882dfc8a0ddb611b9ed12231b6e37aaa61568e  decode_frames.json (sortie ; JSON relu et réécrit trié)
     bbd72c697dc72bb64bff1c526f46d37463a2c25dc6943740853725c76058c738  trace.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     champs retirés : cpu_time_ns, demod_seconds, monotonic_ns, out, path, rss_bytes, run_id, wall_seconds
-[SIMULATION] reception/p0/logique : 3fc87bcced79f2a6dbb830aab7a5bc4514a61a6e49f9a4b263bea996f1229903
-    $ <cible>/release/vorqalux logical source.bin --store magasin --loss 0.1 --seed 1 --lanes bhvd --trace trace.jsonl --progress 0 --json
+[SIMULATION] reception/p0/logique : 2b59f15383168a859ad438029296693d835d1673f3fb2475349b884be9c3fd6a
+    $ <cible>/release/vorqalux-lab logical source.bin --store magasin --loss 0.1 --seed 1 --lanes bhvd --trace trace.jsonl --progress 0 --json
     5e92ebebedf4729f0784fb20aeb59ef92938021d4bc16600a00dcbee52bb7c61  logical.json (sortie ; JSON relu et réécrit trié)
     c9bac9bc2ed01deca369b907e5813a4cd1dfda83cb7806b2910a01fdff0d48ef  trace.jsonl (sortie ; JSONL relu ligne à ligne et réécrit trié)
     champs retirés : cpu_time_ns, logical_bytes_per_s, monotonic_ns, path, peak_rss_bytes, prepare_seconds, rss_bytes, run_id, transfer_seconds
-[SIMULATION] reception/p0/optique-synthetique : 12ddc914909f18a687fc44c3a30e00554f50c3df3a2436f47bc0ec4131a6350c
-    $ <cible>/release/vorqalux sim source.bin --store magasin --preset typical --seed 1 --max-seconds 60 --progress 0 --tx-report bilan_tx.json --json
+[SIMULATION] reception/p0/optique-synthetique : fb8b896d4abd11731aaccef6de54155b892d89a2adbbf5e866a489340b4393ce
+    $ <cible>/release/vorqalux-lab sim source.bin --store magasin --preset typical --seed 1 --max-seconds 60 --progress 0 --tx-report bilan_tx.json --json
     758480b5efd586b98d2e7f59848a1ed7f8813eef8d8883f4dfd185b2d0bcfd72  sim.json (sortie ; JSON relu et réécrit trié ; instants simulés ramenés à l'ancre (first_present_ns) : first_present_ns, last_present_ns)
-    8c429a9742b53fe86c21b1f2a612957dcbf7dd977f5b351171c58c2f8e08bee7  bilan_tx.json (sortie ; JSON relu et réécrit trié ; instants simulés ramenés à l'ancre (first_present_ns) : first_present_ns, last_present_ns)
+    1264788946a50526066353482cbe75981f9645679dd70570a7df2df4f789c7a5  bilan_tx.json (sortie ; JSON relu et réécrit trié ; instants simulés ramenés à l'ancre (first_present_ns) : first_present_ns, last_present_ns)
     champs retirés : demod_seconds, path, prepare_seconds, run_id, wall_seconds
-[SIMULATION] reception/p0/optique-synthetique-serie : d44c7990cdc828d26dfca9637d5edba2fa4c172e820d9b9fb0aae8628306148c
-    $ <cible>/release/vorqalux sim source.bin --store magasin --preset typical --seed 1 --max-seconds 60 --progress 0 --tx-report bilan_tx.json --json --serial-demod
+[SIMULATION] reception/p0/optique-synthetique-serie : d07771e8418eaeb93ad57e77e8a334551594f33c650aa2d5192f7321bc60a778
+    $ <cible>/release/vorqalux-lab sim source.bin --store magasin --preset typical --seed 1 --max-seconds 60 --progress 0 --tx-report bilan_tx.json --json --serial-demod
     758480b5efd586b98d2e7f59848a1ed7f8813eef8d8883f4dfd185b2d0bcfd72  sim.json (sortie ; JSON relu et réécrit trié ; instants simulés ramenés à l'ancre (first_present_ns) : first_present_ns, last_present_ns)
-    8c429a9742b53fe86c21b1f2a612957dcbf7dd977f5b351171c58c2f8e08bee7  bilan_tx.json (sortie ; JSON relu et réécrit trié ; instants simulés ramenés à l'ancre (first_present_ns) : first_present_ns, last_present_ns)
+    1264788946a50526066353482cbe75981f9645679dd70570a7df2df4f789c7a5  bilan_tx.json (sortie ; JSON relu et réécrit trié ; instants simulés ramenés à l'ancre (first_present_ns) : first_present_ns, last_present_ns)
     champs retirés : demod_seconds, path, prepare_seconds, run_id, wall_seconds

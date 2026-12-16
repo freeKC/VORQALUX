@@ -257,8 +257,8 @@ private fun ExpertsScreen(
         Text(
             "Outils du prototype de recherche (mesures, essais). « Envoyer » et « Recevoir » de l'accueil " +
                 "emploient toujours les réglages par défaut (émission FF1 de référence sous l'habillage ; " +
-                "réception rapide FF1 pose 8 ms, ISO 110, 4 fils, trace native) et acceptent le fichier " +
-                "annoncé sans confirmation jusqu'à 100 Mio ; « Envoyer » et le partage démarrent seuls après un " +
+                "réception rapide FF1 pose 8 ms, ISO 110, 4 fils, trace native) ; « Recevoir » demande " +
+                "l'accord avant chaque fichier annoncé ; « Envoyer » et le partage démarrent seuls après un " +
                 "compte à rebours de 2 s une fois l'avertissement validé (décision du propriétaire du " +
                 "2026-12-13) ; les réglages enregistrés ici ne valent que " +
                 "pour les écrans techniques ci-dessous.",

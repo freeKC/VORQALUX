@@ -1,0 +1,153 @@
+{
+  "_doc": "Réglages du site (domaine, dépôt, pages, libellés communs, éditeur, vidéo, vérification Search Console). Les statuts des cibles et des SDK sont dans targets.json, pas ici.",
+  "domain": "https://vorqalux.com",
+  "repo": "https://github.com/freeKC/VORQALUX",
+  "repo_branch": "main",
+  "languages": ["en", "fr"],
+  "default_language": "en",
+  "pages": {
+    "home": {"en": "/", "fr": "/fr/"},
+    "technology": {"en": "/technology/", "fr": "/fr/technologie/"},
+    "research": {"en": "/research/", "fr": "/fr/recherche/"},
+    "sdk": {"en": "/sdk/", "fr": "/fr/sdk/"},
+    "download": {"en": "/download/", "fr": "/fr/telecharger/"},
+    "try": {"en": "/try/", "fr": "/fr/essayer/"},
+    "use-cases": {"en": "/use-cases/", "fr": "/fr/cas-usage/"},
+    "business": {"en": "/business/", "fr": "/fr/entreprises/"},
+    "developers": {"en": "/developers/", "fr": "/fr/developpeurs/"},
+    "compare": {"en": "/compare/", "fr": "/fr/comparatif/"},
+    "faq": {"en": "/faq/", "fr": "/fr/faq/"},
+    "about": {"en": "/about/", "fr": "/fr/a-propos/"},
+    "brand": {"en": "/brand/", "fr": "/fr/marque/"},
+    "legal": {"en": "/legal/", "fr": "/fr/mentions-legales/"},
+    "privacy": {"en": "/privacy/", "fr": "/fr/confidentialite/"}
+  },
+  "nav": ["use-cases", "technology", "developers", "business", "download", "try"],
+  "footer_columns": {
+    "product": ["technology", "use-cases", "compare", "download", "try"],
+    "audiences": ["developers", "business", "sdk", "research"],
+    "project": ["about", "faq", "brand", "legal", "privacy"]
+  },
+  "owner": {
+    "_doc": "Éditeur du site et hébergeur, pour les mentions légales et les données structurées. Choix du propriétaire du 2026-12-16 : identité publique FreeKC, contact par les issues GitHub, pas de société, pas d'adresse postale, pas d'e-mail.",
+    "publisher": "FreeKC",
+    "publisher_url": "https://github.com/freeKC",
+    "host": {
+      "name": "OVH SAS",
+      "address": "2 rue Kellermann, 59100 Roubaix, France",
+      "url": "https://www.ovhcloud.com/"
+    },
+    "copyright_year": 2026
+  },
+  "video": {
+    "_doc": "Courte vidéo de démonstration HÉBERGÉE SUR LE SITE (8 Mo au plus). Déposer les fichiers dans site/static/video/ puis renseigner les noms ci-dessous. Tant que file vaut null ou que le fichier n'existe pas, l'emplacement n'apparaît nulle part.",
+    "file": null,
+    "type": "video/mp4",
+    "poster": null,
+    "width": 1280,
+    "height": 720,
+    "captions": {"en": null, "fr": null},
+    "duration_seconds": null
+  },
+  "demo_media": {
+    "_doc": "Fichier de démonstration proposé par la page Essayer (1 Mio au plus), à déposer dans site/static/demo-media/ ; servi sous /demo-media/. Tant qu'il manque, le bouton n'apparaît pas.",
+    "file": "vorqalux-demo.mp4",
+    "name": "vorqalux-demo.mp4",
+    "max_bytes": 1048576,
+    "duration_s": 9,
+    "made_by": "site/tools/fabriquer_demo.py",
+    "description": {
+      "en": "a 9-second video with music, 0.7 MiB",
+      "fr": "une vidéo de 9 secondes avec musique, 0,7 Mio"
+    }
+  },
+  "search_console": {
+    "_doc": "Vérification Google Search Console, à remplir après la mise en ligne : soit le contenu de la balise meta (meta_content), soit le nom du fichier HTML fourni par Google (file_name, par exemple google0123abcd.html), écrit à la racine du site.",
+    "meta_content": null,
+    "file_name": null
+  },
+  "i18n": {
+    "en": {
+      "locale": "en_US",
+      "skip": "Skip to content",
+      "nav_label": "Main",
+      "nav": {
+        "home": "Home",
+        "technology": "Technology",
+        "research": "Research",
+        "sdk": "SDK",
+        "download": "Download",
+        "try": "Try it",
+        "use-cases": "Use cases",
+        "business": "Organisations",
+        "developers": "Developers",
+        "compare": "Comparison",
+        "faq": "FAQ",
+        "about": "About",
+        "legal": "Legal",
+        "privacy": "App privacy",
+        "brand": "Brand assets"
+      },
+      "footer_nav_label": "Site map",
+      "footer_heads": {"product": "Product", "audiences": "For", "project": "Project"},
+      "stay_title": "Follow the project",
+      "stay_text": "No newsletter, no form: releases and changes are announced on GitHub. Star the repository, or watch its releases.",
+      "stay_star": "Star on GitHub",
+      "stay_watch": "Watch releases",
+      "lang_switch": "FR",
+      "lang_switch_label": "Lire cette page en français",
+      "theme_label": "Light theme",
+      "motion_label": "Pause animations",
+      "breadcrumb_label": "Breadcrumb",
+      "source": "Source code on GitHub",
+      "releases": "Releases",
+      "tagline": "Data travels as light.",
+      "footer_line": "Open optical file transfer, from a screen to a camera, in one direction only. An open project by FreeKC.",
+      "footer_license": "Apache License 2.0. The licence does not grant rights to the VORQALUX name.",
+      "footer_site": "No cookie, no audience measurement, nothing loaded from another server.",
+      "updated": "Status updated on",
+      "home_label": "VORQALUX home page"
+    },
+    "fr": {
+      "locale": "fr_FR",
+      "skip": "Aller au contenu",
+      "nav_label": "Principale",
+      "nav": {
+        "home": "Accueil",
+        "technology": "Technologie",
+        "research": "Recherche",
+        "sdk": "SDK",
+        "download": "Télécharger",
+        "try": "Essayer",
+        "use-cases": "Cas d'usage",
+        "business": "Entreprises",
+        "developers": "Développeurs",
+        "compare": "Comparatif",
+        "faq": "FAQ",
+        "about": "À propos",
+        "legal": "Mentions légales",
+        "privacy": "Confidentialité de l'application",
+        "brand": "Identité visuelle"
+      },
+      "footer_nav_label": "Plan du site",
+      "footer_heads": {"product": "Produit", "audiences": "Pour", "project": "Projet"},
+      "stay_title": "Suivre le projet",
+      "stay_text": "Ni lettre d'information, ni formulaire : les versions et les changements sont annoncés sur GitHub. Ajoutez une étoile au dépôt, ou suivez ses versions.",
+      "stay_star": "Étoile sur GitHub",
+      "stay_watch": "Suivre les versions",
+      "lang_switch": "EN",
+      "lang_switch_label": "Read this page in English",
+      "theme_label": "Thème clair",
+      "motion_label": "Mettre les animations en pause",
+      "breadcrumb_label": "Fil d'Ariane",
+      "source": "Code source sur GitHub",
+      "releases": "Versions publiées",
+      "tagline": "Les données voyagent par la lumière.",
+      "footer_line": "Transfert optique ouvert de fichiers, d'un écran vers une caméra, dans un seul sens. Un projet ouvert de FreeKC.",
+      "footer_license": "Licence Apache 2.0. La licence ne donne aucun droit sur le nom VORQALUX.",
+      "footer_site": "Aucun cookie, aucune mesure d'audience, rien de chargé depuis un autre serveur.",
+      "updated": "État mis à jour le",
+      "home_label": "Accueil de VORQALUX"
+    }
+  }
+}
