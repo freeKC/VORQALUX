@@ -1,0 +1,284 @@
+{
+  "_doc": "Statut des SDK VORQALUX par pile et par sens (émission, réception). SEUL fichier de statut des SDK : les tableaux des pages docs/sdk/en/index.md et docs/sdk/fr/index.md en sont engendrés (python tools/check_sdk_docs.py --update), et le site peut le lire. Vocabulaire des statuts : celui de site/data/targets.json (available, beta, experimental, in_progress, planned). Le statut d'ensemble d'une pile (le plus avancé des deux sens) doit égaler celui de l'entrée sdk du site qui porte l'identifiant site_sdk_id (contrôle de tools/check_sdk_docs.py). Rien n'y est marqué disponible sans essai : chaque note dit ce qui a été lancé et où. Les chemins du dépôt d'une pile sont dans son champ paths, sous forme de clés de docs/sdk/paths.json (table unique) ; les résumés n'en écrivent aucun.",
+  "schema": "vorqalux.sdk.status/1",
+  "updated": "2026-12-16",
+  "status_order": [
+    "available",
+    "beta",
+    "experimental",
+    "in_progress",
+    "planned"
+  ],
+  "stacks": [
+    {
+      "id": "rust",
+      "site_sdk_id": "rust",
+      "name": {
+        "en": "Rust: vorqalux-tx, vorqalux-rx",
+        "fr": "Rust : vorqalux-tx, vorqalux-rx"
+      },
+      "doc": "rust.md",
+      "version": "0.3.0",
+      "emission": {
+        "status": "experimental",
+        "summary": {
+          "en": "Crate vorqalux-tx, in the repository only (not on crates.io), unstable 0.x API. Prepares a file and produces the images to show, as CPU buffers. The examples run in the project tests.",
+          "fr": "Crate vorqalux-tx, dans le dépôt seulement (pas sur crates.io), API 0.x instable. Prépare un fichier et produit les images à afficher, en tampons mémoire. Les exemples tournent dans les tests du projet."
+        }
+      },
+      "reception": {
+        "status": "experimental",
+        "summary": {
+          "en": "Crate vorqalux-rx, in the repository only (not on crates.io), unstable 0.x API. Decodes 8-bit luma camera images, rebuilds the file and checks its SHA-256. The examples run in the project tests.",
+          "fr": "Crate vorqalux-rx, dans le dépôt seulement (pas sur crates.io), API 0.x instable. Décode des images de caméra en luminance 8 bits, reconstruit le fichier et vérifie son SHA-256. Les exemples tournent dans les tests du projet."
+        }
+      },
+      "platforms": [
+        {
+          "id": "windows",
+          "emission": "experimental",
+          "reception": "experimental",
+          "note": {
+            "en": "Windows 11 x64: the examples and the workspace tests pass (TEST, 2026-12-16). The Windows application uses both crates.",
+            "fr": "Windows 11 x64 : les exemples et les tests du workspace passent (TEST, 2026-12-16). L'application Windows emploie les deux crates."
+          }
+        },
+        {
+          "id": "linux",
+          "emission": "experimental",
+          "reception": "experimental",
+          "note": {
+            "en": "The workspace tests passed once on a fresh clone under Linux (TEST, 2026-12-13, public commit 799d42a). The examples of this page were not run under Linux (NOT RUN).",
+            "fr": "Les tests du workspace ont passé une fois sur un clone neuf sous Linux (TEST, 2026-12-13, commit public 799d42a). Les exemples de cette page n'y ont pas été lancés (NOT RUN)."
+          }
+        },
+        {
+          "id": "macos",
+          "emission": "planned",
+          "reception": "planned",
+          "note": {
+            "en": "Never built nor tested on a Mac.",
+            "fr": "Jamais compilé ni essayé sur un Mac."
+          }
+        },
+        {
+          "id": "android",
+          "emission": "experimental",
+          "reception": "experimental",
+          "note": {
+            "en": "Compiled for arm64 and x86_64 Android inside the internal JNI libraries of the Android application. No public binding: see the Android page.",
+            "fr": "Compilées pour Android arm64 et x86_64 dans les bibliothèques JNI internes de l'application Android. Aucune liaison publique : voir la page Android."
+          }
+        }
+      ],
+      "paths": [
+        "facade_tx",
+        "facade_rx",
+        "examples_rust"
+      ]
+    },
+    {
+      "id": "kotlin",
+      "site_sdk_id": "kotlin",
+      "name": {
+        "en": "Android: Kotlin SDK com.vorqalux.sdk",
+        "fr": "Android : SDK Kotlin com.vorqalux.sdk"
+      },
+      "doc": "android.md",
+      "version": null,
+      "emission": {
+        "status": "in_progress",
+        "summary": {
+          "en": "First draft, not yet used by the Android app: the package com.vorqalux.sdk calls the C libraries through JNI and is tested on a PC's JVM, not on a device. The app still sends through its internal bridge (libvq_ffi_tx.so).",
+          "fr": "Premier jet, non encore employé par l'application Android : le paquet com.vorqalux.sdk appelle les bibliothèques C par JNI et n'est essayé que sur la JVM d'un PC, pas sur un appareil. L'application émet encore par son pont interne (libvq_ffi_tx.so)."
+        }
+      },
+      "reception": {
+        "status": "in_progress",
+        "summary": {
+          "en": "First draft, not yet used by the Android app, tested on a PC's JVM only. The app receives through its internal bridge (libvq_ffi.so).",
+          "fr": "Premier jet, non encore employé par l'application Android, essayé sur la JVM d'un PC seulement. L'application reçoit par son pont interne (libvq_ffi.so)."
+        }
+      },
+      "paths": [
+        "kotlin_sdk",
+        "android_bridge_rx",
+        "android_bridge_tx"
+      ]
+    },
+    {
+      "id": "web",
+      "site_sdk_id": "web",
+      "name": {
+        "en": "Web: element <vorqalux-sender> (WebAssembly)",
+        "fr": "Web : élément <vorqalux-sender> (WebAssembly)"
+      },
+      "doc": "web.md",
+      "version": null,
+      "emission": {
+        "status": "experimental",
+        "summary": {
+          "en": "An HTML element and a WebAssembly module that send a file of up to 32 MiB from a web page. Three files sent from Chrome on a laptop reached an Android phone intact (MEASUREMENT, one set of devices).",
+          "fr": "Un élément HTML et un module WebAssembly qui émettent un fichier de 32 Mio au plus depuis une page web. Trois fichiers envoyés par Chrome sur un portable sont arrivés intacts sur un téléphone Android (MESURE, un seul jeu d'appareils)."
+        }
+      },
+      "reception": {
+        "status": "planned",
+        "summary": {
+          "en": "No receiver in the browser. The decoding layers compile to WebAssembly and a test decodes images under Node, without a camera.",
+          "fr": "Aucun récepteur dans le navigateur. Les couches de décodage compilent en WebAssembly et un test décode des images sous Node, sans caméra."
+        }
+      },
+      "paths": [
+        "web_sender",
+        "web_sender_module",
+        "wasm_smoke"
+      ]
+    },
+    {
+      "id": "c",
+      "site_sdk_id": "c",
+      "name": {
+        "en": "C: vorqalux.h (vorqalux_tx, vorqalux_rx)",
+        "fr": "C : vorqalux.h (vorqalux_tx, vorqalux_rx)"
+      },
+      "doc": "c-cpp.md",
+      "version": null,
+      "emission": {
+        "status": "experimental",
+        "summary": {
+          "en": "Experimental ABI 3.0: library vorqalux_tx, 19 functions vqtx_. Its C example sends states that the Rust and C receivers read back (TEST, Windows, MSVC).",
+          "fr": "ABI 3.0 expérimentale : bibliothèque vorqalux_tx, 19 fonctions vqtx_. Son exemple C émet des états que relisent les récepteurs Rust et C (TEST, Windows, MSVC)."
+        }
+      },
+      "reception": {
+        "status": "experimental",
+        "summary": {
+          "en": "Library vorqalux_rx, 18 functions vqrx_. Its C example rebuilds the same file as the Rust receiver (TEST, Windows, MSVC). Not built for Linux, Android or macOS yet.",
+          "fr": "Bibliothèque vorqalux_rx, 18 fonctions vqrx_. Son exemple C reconstruit le même fichier que le récepteur Rust (TEST, Windows, MSVC). Pas encore compilée pour Linux, Android ni macOS."
+        }
+      },
+      "paths": [
+        "c_header",
+        "c_examples",
+        "c_library_rx",
+        "c_library_tx"
+      ]
+    },
+    {
+      "id": "cpp",
+      "name": {
+        "en": "C++",
+        "fr": "C++"
+      },
+      "doc": "c-cpp.md",
+      "version": null,
+      "emission": {
+        "status": "planned",
+        "summary": {
+          "en": "A small header-only C++ wrapper over the C interface. Nothing written.",
+          "fr": "Une petite surcouche C++ en en-têtes seuls au-dessus de l'interface C. Rien d'écrit."
+        }
+      },
+      "reception": {
+        "status": "planned",
+        "summary": {
+          "en": "Same as emission.",
+          "fr": "Comme l'émission."
+        }
+      }
+    },
+    {
+      "id": "swift",
+      "name": {
+        "en": "Apple: Swift (iOS, iPadOS, macOS)",
+        "fr": "Apple : Swift (iOS, iPadOS, macOS)"
+      },
+      "doc": "other-platforms.md",
+      "version": null,
+      "emission": {
+        "status": "planned",
+        "summary": {
+          "en": "Over the C interface. Nothing built, no Apple device tested.",
+          "fr": "Au-dessus de l'interface C. Rien de construit, aucun appareil Apple essayé."
+        }
+      },
+      "reception": {
+        "status": "planned",
+        "summary": {
+          "en": "Same as emission.",
+          "fr": "Comme l'émission."
+        }
+      }
+    },
+    {
+      "id": "quest3",
+      "name": {
+        "en": "Meta Quest 3",
+        "fr": "Meta Quest 3"
+      },
+      "doc": "other-platforms.md",
+      "version": null,
+      "emission": {
+        "status": "planned",
+        "summary": {
+          "en": "Long term, through the Android SDK. No headset tested.",
+          "fr": "À long terme, par le SDK Android. Aucun casque essayé."
+        }
+      },
+      "reception": {
+        "status": "planned",
+        "summary": {
+          "en": "Same as emission. Access to the headset cameras is not verified.",
+          "fr": "Comme l'émission. L'accès aux caméras du casque n'est pas vérifié."
+        }
+      }
+    },
+    {
+      "id": "dotnet",
+      "name": {
+        "en": ".NET (C#)",
+        "fr": ".NET (C#)"
+      },
+      "doc": "other-platforms.md",
+      "version": null,
+      "emission": {
+        "status": "planned",
+        "summary": {
+          "en": "Through P/Invoke over the C interface. Nothing written.",
+          "fr": "Par P/Invoke au-dessus de l'interface C. Rien d'écrit."
+        }
+      },
+      "reception": {
+        "status": "planned",
+        "summary": {
+          "en": "Same as emission.",
+          "fr": "Comme l'émission."
+        }
+      }
+    },
+    {
+      "id": "python",
+      "name": {
+        "en": "Python",
+        "fr": "Python"
+      },
+      "doc": "other-platforms.md",
+      "version": null,
+      "emission": {
+        "status": "planned",
+        "summary": {
+          "en": "Over the C interface or the Rust API. Nothing written.",
+          "fr": "Au-dessus de l'interface C ou de l'API Rust. Rien d'écrit."
+        }
+      },
+      "reception": {
+        "status": "planned",
+        "summary": {
+          "en": "Same as emission.",
+          "fr": "Comme l'émission."
+        }
+      }
+    }
+  ]
+}

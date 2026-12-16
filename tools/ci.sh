@@ -11,11 +11,18 @@
 #   2. cargo clippy --workspace --all-targets -- -D warnings
 #   3. cargo test --workspace --no-fail-fast            (sauté avec --rapide)
 #   4. python tools/check_deps.py                        (rapport complet, pour information)
-#   5. python tools/check_deps.py --strict --regles DEP-1,DEP-2,DEP-3      BLOQUANT :
+#   5. python tools/check_deps.py --strict --regles DEP-1,DEP-2,DEP-3,DEP-4   BLOQUANT :
 #      le graphe normal de vorqalux-tx ne contient aucune crate de réception (DEP-1), celui de
-#      vorqalux-rx ni l'ordonnancement ni les runtimes d'émission (DEP-2), et les couches 0 à 2
+#      vorqalux-rx ni l'ordonnancement ni les runtimes d'émission (DEP-2), les couches 0 à 2
 #      n'emploient ni fil, ni horloge, ni fichier, ni rayon hors de leurs features (DEP-3, depuis
-#      MIG-9c).
+#      MIG-9c), et les applications et les exemples des SDK ne dépendent que des façades (DEP-4,
+#      bloquante depuis le 2026-12-16).
+#   5 bis. python tools/check_sdk_docs.py --strict     BLOQUANT (depuis le 2026-12-16) : chaque
+#      extrait de code de docs/sdk/ est identique à sa source (exemples exécutés à l'étape 3),
+#      pages en/ et fr/ appariées, tableaux de statut issus de docs/sdk/status.json, cohérents
+#      avec site/data/targets.json ; aucun extrait NOT RUN admis.
+#   5 ter. python tools/test_controles_sdk.py          BLOQUANT : essais négatifs du contrôle de
+#      la documentation et de DEP-4 (faux dépôt et copie des manifestes, dossiers temporaires).
 #   6. WebAssembly (MIG-9a), BLOQUANT : cargo build --target wasm32-unknown-unknown
 #      --no-default-features de vq-wire, vq-content, vq-fountain, vq-frame, vq-softfec, vq-p0,
 #      vq-ff1, vq-sched (depuis MIG-9b), vq-phy et vq-fast (depuis MIG-9d), vq-rx (depuis MIG-9c),
@@ -27,13 +34,19 @@
 #      node tools/web_tx.mjs controle (trames du module identiques à l'émission native) et
 #      aller-retour (trames du module relues par `vorqalux-lab fast-decode`, construit ici :
 #      fichier reconstruit, changement de taille poursuivi).
+#   7. SDK Kotlin (relecture MIG-10, C2) : bibliothèques hôtes vorqalux_rx et vorqalux_tx
+#      construites, puis essai JVM du SDK (gradle :sdk:testDebugUnitTest, hors ligne) sur elles ;
+#      BLOQUANT quand Java et apps/android/gradlew sont là (au moins un essai, aucun ignoré,
+#      aucun échec), NOT RUN écrit au bilan sinon (sauté aussi avec --rapide).
+#   Contrôles C de vorqalux.h (essais entete et exemples C de l'étape 3) : sans compilateur C,
+#   échec ; VQ_CAPI_SANS_COMPILATEUR posé autorise leur saut, et le bilan le dit (NOT RUN possible).
 #
 # --wasm-seul : étape 6 seule (démonstration WebAssembly en une commande). -j N : parallélisme de
 # cargo et des tests (défaut 4). --sortie : dossier des journaux (défaut : un
 # dossier temporaire, affiché). Le répertoire de construction est celui de l'environnement
 # (CARGO_TARGET_DIR, sinon celui de tools/env.sh). Code de retour : 0 si tout passe, 1 sinon ; le
 # bilan liste chaque étape avec son code. Hors de ce script : bancs et labo (hors workspace),
-# application Android (gradle), relevé des empreintes (tools/empreintes_reference.py).
+# application Android (gradle ; seul l'essai JVM du SDK est ici), relevé des empreintes (tools/empreintes_reference.py).
 set -uo pipefail
 
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -45,7 +58,7 @@ while [ $# -gt 0 ]; do
     --wasm-seul) wasm_seul=1; shift ;;
     -j) j="${2:?-j : nombre attendu}"; shift 2 ;;
     --sortie) sortie="${2:?--sortie : dossier attendu}"; shift 2 ;;
-    -h|--help) sed -n '2,30p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,/^set -uo/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "option inconnue : $1" >&2; exit 64 ;;
   esac
 done
@@ -100,6 +113,28 @@ smoke_node() {
   fi
   node tools/wasm_smoke.mjs "$module_smoke" "$smoke/attendu.txt"
 }
+# SDK Kotlin (relecture MIG-10, C2) : vraies bibliothèques de la machine hôte, résultats JUnit
+# relus (un essai ignoré, faute de bibliothèque, est un échec ici).
+sdk_jvm() {
+  cargo build -p vorqalux-capi-rx -p vorqalux-capi-tx --locked --offline -j "$j" || return 1
+  local natif="${CARGO_TARGET_DIR:-$depot/target}"
+  natif="${natif%/}/debug"
+  local res=apps/android/sdk/build/test-results/testDebugUnitTest
+  rm -rf "$res"
+  (cd apps/android && VQ_SDK_NATIVE_DIR="$natif" ./gradlew --offline --no-daemon -q :sdk:testDebugUnitTest) \
+    || return 1
+  cat "$res"/*.xml 2> /dev/null | grep -o '<testsuite [^>]*>' | awk '
+    { for (i = 1; i <= NF; i++) { split($i, kv, "=\""); v = kv[2] + 0
+        if (kv[1] == "tests") t += v; else if (kv[1] == "skipped") s += v
+        else if (kv[1] == "failures" || kv[1] == "errors") f += v } }
+    END { printf "essais JVM du SDK : %d, ignorés %d, échecs %d\n", t, s, f; exit !(t > 0 && s == 0 && f == 0) }'
+}
+sdk_prerequis() {  # vide si l'étape peut tourner, sinon la raison du NOT RUN
+  [ -x apps/android/gradlew ] || { echo "apps/android/gradlew absent"; return; }
+  if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" -o -x "$JAVA_HOME/bin/java.exe" ]; then return; fi
+  command -v java > /dev/null 2>&1 || echo "Java absent (ni JAVA_HOME ni java)"
+}
+
 # Émetteur Web (IND-I3-02) : même schéma que la démonstration (crate hors workspace, Cargo.lock
 # copié puis supprimé, répertoire de construction à part).
 web=crates/web-tx
@@ -169,7 +204,22 @@ if [ "$wasm_seul" = 0 ]; then
   fi
   etape check_deps non py tools/check_deps.py
   tail -1 "$sortie/check_deps.txt" | sed 's/^/      /'
-  etape check_deps_strict oui py tools/check_deps.py --strict --regles DEP-1,DEP-2,DEP-3
+  etape check_deps_strict oui py tools/check_deps.py --strict --regles DEP-1,DEP-2,DEP-3,DEP-4
+  raison="$(sdk_prerequis)"
+  [ "$rapide" = 1 ] && raison="--rapide"
+  if [ -n "$raison" ]; then
+    bilan+=("sdk_jvm : NOT RUN ($raison)"); echo "   sdk_jvm : NOT RUN ($raison)"
+  else
+    etape sdk_jvm oui sdk_jvm
+    tail -1 "$sortie/sdk_jvm.txt" | sed 's/^/      /'
+  fi
+  if [ -n "${VQ_CAPI_SANS_COMPILATEUR:-}" ]; then
+    bilan+=("contrôles C de vorqalux.h : NOT RUN possible (VQ_CAPI_SANS_COMPILATEUR posé, voir tests.txt)")
+  fi
+  etape check_sdk_docs oui py tools/check_sdk_docs.py --strict
+  tail -1 "$sortie/check_sdk_docs.txt" | sed 's/^/      /'
+  etape test_controles_sdk oui py tools/test_controles_sdk.py
+  tail -1 "$sortie/test_controles_sdk.txt" | sed 's/^/      /'
 fi
 etapes_wasm
 

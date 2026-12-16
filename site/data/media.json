@@ -66,8 +66,8 @@
     "height": 720,
     "frame": "none",
     "alt": {
-      "en": "Your files travel as light: (1) a screen shows the file as images that change very fast, (2) light carries the data, with no radio waves and no cable, (3) a camera reads it, and the file is rebuilt, then verified",
-      "fr": "Vos fichiers voyagent par la lumière : (1) un écran affiche le fichier sous forme d'images qui changent très vite, (2) la lumière porte les données, sans ondes radio ni câble, (3) une caméra le lit, puis le fichier est reconstruit et vérifié"
+      "en": "Your files travel as light: (1) a screen shows the file as images that change very fast, (2) light carries the data, with no radio link and no cable, (3) a camera reads it, and the file is rebuilt, then verified",
+      "fr": "Vos fichiers voyagent par la lumière : (1) un écran affiche le fichier sous forme d'images qui changent très vite, (2) la lumière porte les données, sans liaison radio ni câble, (3) une caméra le lit, puis le fichier est reconstruit et vérifié"
     }
   },
   "frame-ff1": {

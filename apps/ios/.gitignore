@@ -1,0 +1,7 @@
+# Produits de construction (refaits par xcodegen et tools/build-ios-libs.sh)
+VORQALUX.xcodeproj/
+RustLibs/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/

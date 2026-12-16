@@ -1,0 +1,151 @@
+# SDK VORQALUX
+
+Lisez cette page avant d'écrire la moindre ligne. Elle dit laquelle des deux bibliothèques il
+vous faut, à quoi ressemble un transfert vu de chaque côté, et ce que votre application doit faire
+elle-même parce que les bibliothèques ne le feront pas. Le code est dans les pages suivantes. Les
+exemples Rust et C, et le test Kotlin, y sont compilés et exécutés par les tests du projet ; les
+extraits Web sont recopiés de la documentation de l'élément et contrôlés à l'identique.
+
+| Page | Ce qu'elle vous permet de faire |
+|---|---|
+| [rust.md](rust.md) | Envoyer et recevoir un fichier avec les crates Rust `vorqalux-tx` et `vorqalux-rx` |
+| [c-cpp.md](c-cpp.md) | Envoyer et recevoir depuis C avec l'interface expérimentale `vorqalux.h` |
+| [android.md](android.md) | Essayer le premier jet du SDK Kotlin `com.vorqalux.sdk` |
+| [web.md](web.md) | Mettre l'élément `<vorqalux-sender>` dans une page |
+| [other-platforms.md](other-platforms.md) | Savoir où en sont iOS, macOS, Meta Quest 3, .NET et Python |
+| [protocol.md](protocol.md) | Écrire votre propre implémentation et la confronter aux vecteurs publiés |
+| [reference.md](reference.md) | Retrouver une erreur, un état ou un événement |
+
+Tout ici est expérimental. Les crates en sont à la 0.3.0, elles ne vivent que dans le dépôt (pas
+sur crates.io), et chaque version 0.x peut casser leur API.
+
+VORQALUX est développé par APROGSYS (https://www.aprogsys.com, helpdesk@aprogsys.com). Le dépôt
+est github.com/freeKC/VORQALUX.
+
+## Un protocole ouvert
+
+VORQALUX est conçu pour devenir un standard ouvert. Le code est sous licence Apache-2.0. Le format
+est décrit dans le dépôt, en français, dans ses documents de conception. Le dépôt contient un code
+de référence pour les deux sens et des vecteurs d'essai produits par des oracles écrits à part de
+ce code. Chacun peut écrire une implémentation à partir de ces documents. Un transfert ne passe
+par aucun serveur ni aucun compte, et aucune liaison réseau ou radio n'y est nécessaire.
+
+Où l'on en est le 2026-12-16 : la spécification 1.0 est en préparation, les formats optiques
+employés sont expérimentaux, aucun organisme de normalisation n'a rien adopté, et il n'existe
+encore aucune implémentation indépendante du protocole complet. [protocol.md](protocol.md) montre
+ce que l'on peut déjà vérifier.
+
+## Deux bibliothèques, un sens chacune
+
+`vorqalux-tx` envoie. Elle lit un fichier, calcule ses empreintes et vous rend les images à
+montrer sur un écran, un tampon de luminance 8 bits par image. Elle ne dessine jamais : c'est
+votre fenêtre, votre canvas ou votre code GPU qui affiche.
+
+`vorqalux-rx` reçoit. Vous lui donnez des images de caméra ; elle y trouve le signal, le décode,
+garde les morceaux qui passent leurs contrôles et reconstruit le fichier. Elle n'ouvre jamais de
+caméra.
+
+Une application qui ne fait qu'envoyer ne lie que `vorqalux-tx`. À chaque passage du script
+d'intégration, le projet vérifie que la crate d'émission ne contient aucun code de réception, et
+l'inverse.
+
+## Comment se passe un transfert
+
+L'émetteur affiche une suite d'images sur un écran ; chacune est un état. Les récepteurs filment
+l'écran. Rien ne revient : l'émetteur ne sait ni qui regarde, ni si quelqu'un regarde. Il envoie le
+même flux à tous et reboucle sur le fichier jusqu'à ce que l'utilisateur l'arrête.
+
+Les données voyagent dans un code fontaine. N'importe quel ensemble de morceaux assez grand
+reconstruit le fichier : un récepteur peut arriver en retard, détourner la caméra ou perdre des
+images, il mettra seulement plus longtemps.
+
+Côté émission, la boucle est courte. On prépare le fichier une fois (la bibliothèque le lit pour
+calculer son SHA-256, un arbre de Merkle sur ses chunks de 256 Kio et un manifeste de 256 octets).
+On choisit la taille de la trame en pixels physiques, pour qu'elle tienne dans la zone d'écran
+disponible. Puis on demande l'état suivant, on le montre pendant sa durée de tenue, et on
+recommence. Les applications Windows et Android tiennent chaque état 50 ms, soit 6
+rafraîchissements d'un écran à 120 Hz.
+
+Côté réception, on ouvre un stockage, dossier ou mémoire. On passe au décodeur chaque image de la
+caméra, son plan Y, puis au récepteur les états décodés. Une fois un manifeste lu, le récepteur
+attend le consentement : vous montrez le nom et la taille annoncés, l'utilisateur répond, vous
+appelez `confirm`. Les chunks sont alors reconstruits et chacun est vérifié contre la racine de
+Merkle. Quand tous le sont, `finalize` calcule l'empreinte du fichier entier, la compare au
+manifeste, et ce n'est qu'alors que le fichier est publié.
+
+## Vocabulaire
+
+| Mot | Sens |
+|---|---|
+| Chunk | 256 Kio (262 144 octets) du fichier, reconstruits et vérifiés isolément |
+| Manifeste | 256 octets répétés dans le flux : taille, SHA-256, racine de Merkle, nom. Son empreinte, `manifest_id`, identifie le transfert |
+| État | Une image du flux : des blocs de données codées, un compteur, une étiquette de session |
+| Profil | Le format optique des états. Les applications emploient FF1 (et sa révision à types mêlés FF1-H) ; P0 est plus ancien. Les codes LDPC 0 à 3 sont acceptés par défaut, 4 à 6 seulement sur demande |
+| Durée de tenue | Temps pendant lequel un état reste affiché ; la caméra doit le saisir au moins une fois |
+| Consentement | Le récepteur ne prend jamais seul un nouveau fichier ; l'application demande, puis appelle `confirm`. Un `confirm` pour un autre fichier ferme le transfert en cours : finissez l'un avant d'accepter le suivant |
+| Reprise | Avec un stockage en dossier, les chunks vérifiés restent sur le disque. Revoir le même manifeste, même après un redémarrage, poursuit le transfert. Le récepteur Rust le fait sans redemander (`ManifestOutcome::Resumed`), sauf si vous appelez `set_resume_needs_confirmation(true)` ; les récepteurs C et Kotlin proposent toujours le fichier de nouveau et attendent votre réponse |
+| Nom reçu | Il vient de l'émetteur ; il ne sert donc jamais de chemin. Le fichier est publié sous un nom assaini (`safe_name`) |
+
+## Ce que votre application doit faire
+
+Prévenir du scintillement. Le signal fait passer de petites zones de l'écran du sombre au clair
+plusieurs fois par seconde, ce qui peut déclencher une crise chez une personne atteinte
+d'épilepsie photosensible. Aucun profil VORQALUX n'a été caractérisé comme sûr, et la conformité au
+critère WCAG 2.3.1 (trois flashs ou sous le seuil) n'a pas été vérifiée. Un émetteur doit
+afficher un avertissement avant le premier état, ne démarrer que sur une action volontaire de
+l'utilisateur, garder une commande d'arrêt active pendant toute l'émission, et ne jamais lancer le
+signal tout seul, ni dans un aperçu ni dans une vidéo.
+
+S'arrêter aussitôt qu'on le demande. Arrêter, c'est cesser de demander des états et afficher une
+image neutre au rafraîchissement suivant. L'application Windows s'arrête sur Échap ; l'application
+Android sur un appui sur le signal, sur son bouton d'arrêt, sur Retour ou au passage en
+arrière-plan.
+
+Sortir vous-même le fichier reçu. Le récepteur n'écrit que dans son stockage (dans un dossier :
+`sessions/<id du manifeste>/final/<nom assaini>`). Le ranger dans les fichiers de l'utilisateur,
+sans rien écraser, vous revient.
+
+Le présenter pour ce qu'il est. Le contrôle SHA-256 prouve que le fichier est arrivé intact ; il ne
+dit rien de qui l'a envoyé, et toute caméra qui voit l'écran peut lire le flux. Le chiffrement
+avec un code partagé par l'émetteur et le récepteur est à la feuille de route, pas dans les
+bibliothèques. En entreprise, VORQALUX est un canal optique autorisé, maîtrisé et auditable comme
+un autre, jamais un moyen de passer outre les règles d'un système d'information.
+
+## Ce qui est garanti aujourd'hui
+
+Le code actuel s'y tient, et les tests du projet l'exercent. Un fichier n'est publié que si le
+SHA-256 du fichier reconstruit égale celui du manifeste, et un chunk n'est gardé que si sa preuve
+de Merkle passe. Le nom reçu ne devient jamais un chemin. Les bibliothèques n'ouvrent aucune
+connexion réseau, et l'émetteur ne reçoit rien d'aucun récepteur. Images et octets sont lus par des
+analyseurs bornés ; le plus gros fichier accepté par défaut fait 100 Gio.
+
+Ce qui ne l'est pas : aucun débit ni taux de réussite en conditions réelles ; les exemples de ces
+pages tournent sans écran ni caméra. Une version future peut changer les profils ou cesser de les
+lire. Le flux n'est pas chiffré. Les erreurs Rust n'ont pas de code numérique stable (celles de C
+et de Kotlin en ont). L'organisation du stockage sur disque n'est pas spécifiée ; ne la lisez pas
+directement.
+
+Les modules `runtime` et `interne` de chaque crate sont hors de la liste relue des réexports. Ils
+portent le moteur interne des applications et des aides des outils de recherche, et peuvent changer
+sans préavis. Les exemples n'y touchent pas.
+
+## Statut par pile et par sens
+
+Engendré depuis `docs/sdk/status.json`, le seul fichier de statut des SDK, que le site lit aussi.
+Dans
+les cases : Disponible veut dire publié et pris en charge ; Expérimental, fonctionne dans le dépôt
+mais instable ; En cours, premier jet en écriture ; Visé, rien d'écrit.
+
+<!-- status-table:begin -->
+| Pile | Émission (envoyer) | Réception (recevoir) | Page |
+|---|---|---|---|
+| Rust : vorqalux-tx, vorqalux-rx | Expérimental. Crate vorqalux-tx, dans le dépôt seulement (pas sur crates.io), API 0.x instable. Prépare un fichier et produit les images à afficher, en tampons mémoire. Les exemples tournent dans les tests du projet. | Expérimental. Crate vorqalux-rx, dans le dépôt seulement (pas sur crates.io), API 0.x instable. Décode des images de caméra en luminance 8 bits, reconstruit le fichier et vérifie son SHA-256. Les exemples tournent dans les tests du projet. | [rust.md](rust.md) |
+| Android : SDK Kotlin com.vorqalux.sdk | En cours. Premier jet, non encore employé par l'application Android : le paquet com.vorqalux.sdk appelle les bibliothèques C par JNI et n'est essayé que sur la JVM d'un PC, pas sur un appareil. L'application émet encore par son pont interne (libvq_ffi_tx.so). | En cours. Premier jet, non encore employé par l'application Android, essayé sur la JVM d'un PC seulement. L'application reçoit par son pont interne (libvq_ffi.so). | [android.md](android.md) |
+| Web : élément &lt;vorqalux-sender&gt; (WebAssembly) | Expérimental. Un élément HTML et un module WebAssembly qui émettent un fichier de 32 Mio au plus depuis une page web. Trois fichiers envoyés par Chrome sur un portable sont arrivés intacts sur un téléphone Android (MESURE, un seul jeu d'appareils). | Visé. Aucun récepteur dans le navigateur. Les couches de décodage compilent en WebAssembly et un test décode des images sous Node, sans caméra. | [web.md](web.md) |
+| C : vorqalux.h (vorqalux_tx, vorqalux_rx) | Expérimental. ABI 3.0 expérimentale : bibliothèque vorqalux_tx, 19 fonctions vqtx_. Son exemple C émet des états que relisent les récepteurs Rust et C (TEST, Windows, MSVC). | Expérimental. Bibliothèque vorqalux_rx, 18 fonctions vqrx_. Son exemple C reconstruit le même fichier que le récepteur Rust (TEST, Windows, MSVC). Pas encore compilée pour Linux, Android ni macOS. | [c-cpp.md](c-cpp.md) |
+| C++ | Visé. Une petite surcouche C++ en en-têtes seuls au-dessus de l'interface C. Rien d'écrit. | Visé. Comme l'émission. | [c-cpp.md](c-cpp.md) |
+| Apple : Swift (iOS, iPadOS, macOS) | Visé. Au-dessus de l'interface C. Rien de construit, aucun appareil Apple essayé. | Visé. Comme l'émission. | [other-platforms.md](other-platforms.md) |
+| Meta Quest 3 | Visé. À long terme, par le SDK Android. Aucun casque essayé. | Visé. Comme l'émission. L'accès aux caméras du casque n'est pas vérifié. | [other-platforms.md](other-platforms.md) |
+| .NET (C#) | Visé. Par P/Invoke au-dessus de l'interface C. Rien d'écrit. | Visé. Comme l'émission. | [other-platforms.md](other-platforms.md) |
+| Python | Visé. Au-dessus de l'interface C ou de l'API Rust. Rien d'écrit. | Visé. Comme l'émission. | [other-platforms.md](other-platforms.md) |
+<!-- status-table:end -->

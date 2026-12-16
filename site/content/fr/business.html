@@ -1,14 +1,14 @@
-title: Entreprises : faire passer un fichier sans réseau
-description: Faire passer un fichier là où le réseau est interdit ou absent : un seul sens par conception, aucun serveur entre les deux, SHA-256, licence ouverte.
-keywords: poste isolé, air gap, transfert de fichier sans réseau, transfert à sens unique, sans clé USB, politique de sécurité des postes
+title: Entreprises : un canal optique maîtrisé et auditable
+description: Un canal optique que l'organisation autorise et encadre : un seul sens par conception, accord avant chaque fichier, code ouvert, empreinte SHA-256 vérifiée.
+keywords: poste isolé, air gap, transfert de fichier sans réseau, transfert à sens unique, canal de transfert maîtrisé, politique de sécurité des postes
 ---
 <section class="page-head head-grid">
   {{head-art:grid}}
   <div class="wrap">
     {{breadcrumb}}
     <p class="eyebrow">Entreprises et administrations</p>
-    <h1>Le fichier doit passer, et le réseau n'est pas permis</h1>
-    <p class="lead">Postes tenus hors ligne, ports USB fermés, salles sans Wi-Fi, sites qui interdisent les radios. Il faut pourtant sortir un rapport, faire entrer une configuration. Chacun de ces lieux a déjà des écrans et des caméras.</p>
+    <h1>Un canal optique que votre organisation choisit et encadre</h1>
+    <p class="lead">Postes tenus hors ligne, salles sans Wi-Fi, sites qui encadrent les émissions radio : il faut pourtant sortir un rapport ou faire entrer une configuration. VORQALUX y ajoute un canal que l'organisation décide d'ouvrir, règle et peut vérifier, avec les écrans et les caméras déjà en place.</p>
   </div>
 </section>
 
@@ -16,17 +16,20 @@ keywords: poste isolé, air gap, transfert de fichier sans réseau, transfert à
   <div class="wrap split-grid">
     <div>
       <p class="plate-label">Ce que ça change</p>
-      <h2 id="gives-title">Un canal sans rien à ouvrir</h2>
-      <p>VORQALUX fait passer un fichier sous forme de lumière, d'un écran à une caméra. Rien à autoriser sur le réseau, rien à brancher, et pas davantage de compte à gérer. Le fichier est vérifié par SHA-256 à l'arrivée et n'est gardé que s'il correspond.</p>
-      <p>Un seul sens, par conception : le protocole n'a aucun accusé de réception et le logiciel d'émission ne lit rien en retour. L'application Android ne demande même pas l'autorisation d'accéder à internet.</p>
+      <h2 id="gives-title">Un canal autorisé, maîtrisé, auditable</h2>
+      <p>VORQALUX fait passer un fichier sous forme de lumière, d'un écran à une caméra. L'organisation décide où ce canal s'ouvre : sur quels postes l'émetteur est installé, quels appareils reçoivent, pour quels fichiers. Rien ne s'installe sur le réseau, aucun pilote n'est ajouté, aucun port n'est ouvert.</p>
+      <p>Un seul sens, par conception : le protocole n'a aucun accusé de réception et le logiciel d'émission ne lit rien en retour. Un fichier à la fois, et le récepteur demande l'accord avant chacun. L'application Android ne demande même pas l'autorisation d'accéder à internet.</p>
+      <p>Tout se vérifie. Le code est ouvert, le format P0/V1 est décrit dans le dépôt public, et un écran qui émet se voit à l'œil nu. Le récepteur contrôle l'empreinte SHA-256 du fichier entier : il ne garde que le fichier identique, bit pour bit, à celui annoncé. La bibliothèque de réception rend le nom, la taille et l'empreinte de chaque fichier reçu, que l'intégrateur peut journaliser.</p>
     </div>
     <dl class="spec-sheet compact">
-      <div class="spec"><dt>Infrastructure</dt><dd>Aucune. Un écran et une caméra. <span class="tag tag-measured">Démontré</span></dd></div>
+      <div class="spec"><dt>Ouverture</dt><dd>Décidée par l'organisation, poste par poste. Rien sur le réseau, aucun pilote, aucun port. <span class="tag tag-rule">Fait</span></dd></div>
       <div class="spec"><dt>Sens</dt><dd>Un seul, de l'écran vers la caméra. <span class="tag tag-measured">Démontré</span></dd></div>
-      <div class="spec"><dt>Intégrité</dt><dd>SHA-256 du fichier entier, arbre de Merkle par morceau. <span class="tag tag-measured">Démontré</span></dd></div>
-      <div class="spec"><dt>Consentement</dt><dd>Le récepteur demande avant chaque fichier. <span class="tag tag-measured">Démontré</span></dd></div>
-      <div class="spec"><dt>Radio</dt><dd>Aucune, par nature. <span class="tag tag-rule">Fait</span></dd></div>
-      <div class="spec"><dt>Chiffrement avec code</dt><dd>En option, à la feuille de route. <span class="tag tag-target">Objectif</span></dd></div>
+      <div class="spec"><dt>Accord</dt><dd>Un fichier à la fois ; le récepteur demande avant chacun. <span class="tag tag-measured">Démontré</span></dd></div>
+      <div class="spec"><dt>Intégrité</dt><dd>SHA-256 du fichier entier, arbre de Merkle par morceau : le fichier reçu est identique, bit pour bit, à celui annoncé. <span class="tag tag-measured">Démontré</span></dd></div>
+      <div class="spec"><dt>Visibilité</dt><dd>Un écran qui émet se voit à l'œil nu. <span class="tag tag-rule">Par nature</span></dd></div>
+      <div class="spec"><dt>Journal</dt><dd>Nom, taille et empreinte de chaque fichier, rendus par la bibliothèque à l'intégrateur. <span class="tag tag-rule">Fait</span></dd></div>
+      <div class="spec"><dt>Liaison radio</dt><dd>Aucune liaison radio nécessaire au transfert. <span class="tag tag-rule">Fait</span></dd></div>
+      <div class="spec"><dt>Confidentialité</dt><dd>Aujourd'hui, elle tient à la portée du signal : il faut voir l'écran, et rien ne passe par un serveur. Pour les contenus sensibles, le chiffrement avec un code arrive. <span class="tag tag-target">Objectif</span></dd></div>
     </dl>
   </div>
 </section>
@@ -36,9 +39,9 @@ keywords: poste isolé, air gap, transfert de fichier sans réseau, transfert à
     <p class="plate-label">Où ça s'applique</p>
     <h2 id="cases-title">Trois cas taillés pour les organisations</h2>
     <div class="scenes">
-      <article class="scene scene-lead">{{vignette:config}}<div><h3>Configurer des appareils sans ouvrir le réseau</h3><p>Un profil, un certificat, une clé publique, une liste de paramètres : de petits fichiers qui passent en quelques secondes, présentés à chaque appareil tour à tour.</p></div></article>
-      <article class="scene scene-lead">{{vignette:room-closed}}<div><h3>Une remise de main à main, sans serveur</h3><p>Le document ne traverse aucun réseau : ni messagerie, ni dossier en ligne, aucune copie chez un tiers.</p></div></article>
-      <article class="scene">{{vignette:airgap}}<div><h3>Sortir un rapport d'un poste hors ligne</h3><p>Le poste affiche le fichier, un téléphone le filme. Rien n'est branché, et le logiciel d'émission ne lit rien en retour.</p></div></article>
+      <article class="scene scene-lead">{{vignette:config}}<div><h3>Configurer des appareils sans ouvrir le réseau</h3><p>Un profil, un certificat, une clé publique, une liste de paramètres : de petits fichiers qui passent en quelques secondes, présentés à chaque appareil tour à tour, sous les yeux du technicien.</p></div></article>
+      <article class="scene scene-lead">{{scene:pc-phone}}<div><h3>Une remise de main à main, sans serveur</h3><p>Le document ne traverse aucun réseau : ni messagerie, ni dossier en ligne, aucune copie chez un tiers.</p></div></article>
+      <article class="scene">{{scene:airgap-phone}}<div><h3>Sortir un rapport d'un poste hors ligne</h3><p>Sur un poste où l'organisation a installé l'émetteur, le rapport s'affiche et un téléphone désigné le filme. Rien n'est branché, et le logiciel d'émission ne lit rien en retour.</p></div></article>
     </div>
     <p><a class="more" href="{{url:use-cases}}">Tous les cas d'usage</a></p>
   </div>

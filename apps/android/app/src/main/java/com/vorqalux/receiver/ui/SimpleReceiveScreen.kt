@@ -1,5 +1,8 @@
 package com.vorqalux.receiver.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,8 +75,10 @@ import kotlinx.coroutines.delay
  * recherche et ce fichier n'est plus proposé tant que l'écran reste ouvert ; un fichier déjà
  * accepté dont la session est conservée reprend sans question ; si la place manque, le message
  * de place remplace la question ([ConsentGate]). Puis état en trois temps (recherche, réception
- * avec pourcentage, fichier reçu), « Enregistrer » et « Terminer ». Le détail technique reste
- * derrière « Détails ».
+ * avec pourcentage, fichier reçu), puis « Terminer ». Fichier reçu : sur Android 10 et plus, il
+ * est enregistré de lui-même dans Téléchargements et « Ouvrir avec » est l'action principale
+ * (« Enregistrer » en repli si la copie échoue) ; sur Android 8 et 9, « Enregistrer »
+ * ([ReceivedSave]). Le détail technique reste derrière « Détails ».
  *
  * [onExit] : quitter l'écran (appelé une fois la session fermée, tout étant durable).
  */
@@ -456,11 +462,55 @@ private fun DonePage(
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) fvm.exportTo(uri)
     }
+    val context = LocalContext.current
+    var openFailed by rememberSaveable { mutableStateOf(false) }
+    // Android 10 et plus : copie automatique dans Téléchargements (lancée par le modèle à la fin).
+    // Session ouverte par l'écran technique (accord manuel) : pas de copie automatique, « Enregistrer ».
+    val downloads = ui.simple && ui.final?.passed == true && ReceivedSave.route(Build.VERSION.SDK_INT) == ReceivedSave.Route.DOWNLOADS
+    val dl = ui.download
     MessagePage {
-        if (stage == SimpleRxStage.RECEIVED && ff != null) {
+        if (stage == SimpleRxStage.RECEIVED && ff != null && downloads && dl !is DownloadState.Failed) {
+            Text(PlainText.RECEIVED, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = VqBrand.VerifiedText)
+            if (dl is DownloadState.Saved) {
+                Text(PlainText.RX_SAVED_DOWNLOADS, style = MaterialTheme.typography.titleMedium, color = VqBrand.VerifiedText, textAlign = TextAlign.Center)
+                Text(PlainText.rxFile(dl.name, Format.bytes(ff.size)), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                if (ReceivedSave.renamed(dl.wanted, dl.name)) {
+                    Text(PlainText.rxRenamed(dl.name), style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark, textAlign = TextAlign.Center)
+                }
+                Button(
+                    onClick = {
+                        // Sélecteur d'applications du système, lecture accordée à l'application choisie.
+                        val view = Intent(Intent.ACTION_VIEW)
+                            .setDataAndType(dl.uri, dl.mimeType)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        openFailed = try {
+                            context.startActivity(Intent.createChooser(view, PlainText.OPEN_WITH))
+                            false
+                        } catch (e: ActivityNotFoundException) {
+                            true
+                        } catch (e: SecurityException) {
+                            true
+                        }
+                    },
+                    modifier = WideButton.height(56.dp),
+                ) { Text(PlainText.OPEN_WITH, style = MaterialTheme.typography.titleMedium) }
+                if (openFailed) Text(PlainText.RX_OPEN_NONE, color = VqBrand.Error, textAlign = TextAlign.Center)
+            } else {
+                Text(PlainText.rxFile(ff.safeName, Format.bytes(ff.size)), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                Text(PlainText.RX_RECEIVED_OK, style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark, textAlign = TextAlign.Center)
+                val pct = (dl as? DownloadState.Running)?.let { ReceivedSave.percent(it.phase, it.done, it.total) } ?: 0
+                Text("${PlainText.RX_SAVING_DOWNLOADS} ${PlainText.percent(pct)}", color = VqBrand.MutedDark, textAlign = TextAlign.Center)
+            }
+            OutlinedButton(onClick = { leave() }, modifier = WideButton) { Text(PlainText.FINISH) }
+        } else if (stage == SimpleRxStage.RECEIVED && ff != null) {
+            // Android 8 et 9, ou repli après un échec de la copie dans Téléchargements : « Enregistrer ».
             Text(PlainText.RECEIVED, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = VqBrand.VerifiedText)
             Text(PlainText.rxFile(ff.safeName, Format.bytes(ff.size)), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-            Text(PlainText.RX_RECEIVED_LINE, style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark, textAlign = TextAlign.Center)
+            if (dl is DownloadState.Failed) {
+                Text(ReceivedSave.failureText(dl.failure), style = MaterialTheme.typography.bodyMedium, color = VqBrand.Error, textAlign = TextAlign.Center)
+            } else {
+                Text(PlainText.RX_RECEIVED_LINE, style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark, textAlign = TextAlign.Center)
+            }
             Button(
                 onClick = { launcher.launch(ff.safeName) },
                 enabled = ui.export !is ExportState.Running,
@@ -563,6 +613,13 @@ private fun DetailsBlock(fvm: FastViewModel, ui: FastUiState, snap: FastSnapshot
             add("Copie : ${Format.exactBytes(e.result.bytesWritten)}, relue ${e.result.readBackSha256 ?: "-"}${e.result.readBackError?.let { r -> " ($r)" } ?: ""}")
         }
         (ui.export as? ExportState.Failed)?.let { add("Échec de la copie : ${it.message}") }
+        when (val d = ui.download) {
+            is DownloadState.Saved -> add(
+                "Téléchargements : « ${d.name} », ${d.mimeType}, ${Format.exactBytes(d.result.bytesWritten)}, relue ${d.result.readBackSha256 ?: "-"}",
+            )
+            is DownloadState.Failed -> add("Téléchargements : échec ${d.failure} (${d.message})")
+            else -> Unit
+        }
         ui.traceName?.let { add("Trace native : $it") }
         ui.appTraceName?.let { add("Trace de mesure : $it") }
     }

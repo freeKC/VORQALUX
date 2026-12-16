@@ -1,0 +1,7 @@
+// Carte de module : importe l'en-tête C de VORQALUX en Swift (`import VorqaluxC`). L'en-tête
+// reste celui du dépôt (crates/capi/include/vorqalux.h), sans copie ; la bibliothèque statique
+// libvorqalux.a (réception et émission réunies) est produite par tools/build-ios-libs.sh.
+module VorqaluxC [system] {
+  header "../../../crates/capi/include/vorqalux.h"
+  export *
+}

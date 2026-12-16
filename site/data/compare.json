@@ -43,7 +43,7 @@
     },
     {
       "id": "radio", "short": true, "good": "n",
-      "label": {"en": "Emits radio waves", "fr": "Émet des ondes radio"},
+      "label": {"en": "Needs a radio link for the transfer", "fr": "Demande une liaison radio pour le transfert"},
       "values": {"vq": "n", "wifi": "y", "bt": "y", "near": "y", "usb": "n", "net": "v", "qr": "n", "aqr": "n"}
     },
     {

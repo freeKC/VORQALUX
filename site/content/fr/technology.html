@@ -1,5 +1,5 @@
 title: Comment marche le transfert écran vers caméra
-description: Comment VORQALUX change un fichier en lumière, puis en fichier : arbre de Merkle, code fontaine RaptorQ (RFC 6330), trames protégées par LDPC, contrôle SHA-256.
+description: Comment VORQALUX change un fichier en lumière, puis en fichier : arbre de Merkle, code fontaine RaptorQ (RFC 6330), trames corrigées par LDPC, contrôle SHA-256.
 keywords: transfert écran vers caméra, transfert optique, RaptorQ, code fontaine, sens unique, air gap
 ---
 <section class="page-head head-rays">
@@ -14,7 +14,7 @@ keywords: transfert écran vers caméra, transfert optique, RaptorQ, code fontai
 
 <section class="section principle-band" aria-label="Principe">
   <div class="wrap">
-    {{shot:principle|<span class="tag tag-measured">Démontré</span> Le principe : un écran affiche le fichier sous forme d'images qui changent très vite, la lumière porte les données, une caméra les lit, puis le fichier est reconstruit et vérifié. Illustration : le motif dessiné à l'écran n'est pas une trame VORQALUX réelle.}}
+    {{shot:principle|<span class="tag tag-measured">Démontré</span> Le principe : un écran affiche le fichier sous forme d'images qui changent très vite, la lumière porte les données, une caméra les lit, puis le fichier est reconstruit et vérifié.}}
   </div>
 </section>
 
@@ -55,9 +55,20 @@ keywords: transfert écran vers caméra, transfert optique, RaptorQ, code fontai
       </div>
       <div>
         <h3>Pourquoi un SHA-256 à la fin</h3>
-        <p>L'émetteur annonce le fichier dans un manifeste : nom, taille et empreinte. Les morceaux sont vérifiés par un arbre de Merkle à leur arrivée, et le fichier n'est publié que si son SHA-256 complet correspond au manifeste. Un fichier qui n'est pas identique n'est jamais remis.</p>
+        <p>L'émetteur annonce le fichier dans un manifeste : nom, taille et empreinte. Les morceaux sont vérifiés par un arbre de Merkle à leur arrivée, et le fichier n'est publié que si son SHA-256 complet correspond au manifeste. Un fichier qui n'est pas identique n'est jamais remis. C'est une garantie d'intégrité : le fichier reçu est identique, bit pour bit, à celui annoncé. Le chiffrement du contenu est une autre affaire ; pour les contenus sensibles, le chiffrement avec un code arrive.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="section split" aria-labelledby="many-title">
+  <div class="wrap split-grid">
+    <div>
+      <h2 id="many-title">Un seul signal, autant de récepteurs qu'on veut</h2>
+      <p>L'émetteur n'attend personne : chaque caméra qui voit l'écran recueille les mêmes images et reconstruit le fichier de son côté, à son rythme. C'est vrai par construction ; deux récepteurs physiques à la fois n'ont pas encore été mesurés.</p>
+      <p class="scene-tag"><span class="tag tag-rule">Par construction</span></p>
+    </div>
+    {{scene:one-to-many}}
   </div>
 </section>
 
@@ -70,7 +81,7 @@ keywords: transfert écran vers caméra, transfert optique, RaptorQ, code fontai
     </div>
     <figure class="diagram">
       {{diagram:03-resume|Quatre étapes d'un transfert : départ, interruption avec progression conservée, reprise, puis vérification par SHA-256}}
-      <figcaption><span class="tag tag-measured">Démontré</span> Reprise persistante mesurée une fois. Les pourcentages sont illustratifs, ce n'est pas un banc de mesure.</figcaption>
+      <figcaption><span class="tag tag-measured">Démontré</span> Reprise persistante mesurée une fois.</figcaption>
     </figure>
   </div>
 </section>
@@ -84,7 +95,7 @@ keywords: transfert écran vers caméra, transfert optique, RaptorQ, code fontai
       <div><dt>FF1</dt><dd>Le profil rapide : des cellules de luminance regroupées en blocs protégés par des codes LDPC à décision souple. C'est lui qui porte les débits mesurés cités sur ce site.</dd></div>
       <div><dt>FF1-H</dt><dd>Une révision de FF1 qui mêle plusieurs types de blocs dans une même émission, pour que des récepteurs de qualités différentes y trouvent chacun de quoi lire. Un premier pas vers le profil universel à l'étude.</dd></div>
     </dl>
-    {{shot:app-send|<span class="tag tag-measured">Trame réelle</span> Une image FF1 telle que l'affiche l'application Android pendant l'envoi (capture d'écran). Contrairement aux illustrations, c'est une vraie trame VORQALUX : marqueurs aux coins, règles sur les côtés, données au centre.}}
+    {{shot:app-send|<span class="tag tag-measured">Trame réelle</span> Une image FF1 telle que l'affiche l'application Android pendant l'envoi (capture d'écran) : marqueurs aux coins, règles sur les côtés, données au centre.}}
   </div>
 </section>
 
@@ -105,11 +116,7 @@ keywords: transfert écran vers caméra, transfert optique, RaptorQ, code fontai
 <section class="section" aria-labelledby="safety-title">
   <div class="wrap">
     <h2 id="safety-title">Précautions et consentement</h2>
-    <div class="cols-3">
-      <div class="card">
-        <h3>Avertissement de scintillement</h3>
-        <p>Le signal scintille, en plein écran. L'application Android affiche un avertissement de photosensibilité avant le premier envoi. Les personnes atteintes d'épilepsie photosensible ou sensibles aux lumières clignotantes ne doivent pas le regarder.</p>
-      </div>
+    <div class="cols-2">
       <div class="card">
         <h3>Arrêt immédiat</h3>
         <p>Une émission peut toujours être arrêtée sur-le-champ. Comme l'émetteur ne reçoit rien, l'arrêter est la seule commande dont il a besoin.</p>

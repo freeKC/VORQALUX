@@ -11,6 +11,10 @@
 //!   devient une erreur, jamais un déroulement qui traverse la frontière).
 //! - [`copy_out`] : sortie en deux temps sur une tranche de l'appelant (taille nécessaire rendue,
 //!   rien d'écrit si la tranche est trop petite).
+//! - [`status`] : table numérique UNIQUE des codes de retour de l'ABI C 3.0 et de la future liaison
+//!   JNI 3 (étape MIG-10c, ADR 0018), et correspondance des codes textuels des runtimes.
+//! - [`set_last_error`], [`last_error`], [`set_last_status`], [`last_status`] : message et code de
+//!   la dernière erreur, par fil (et par bibliothèque qui lie cette crate).
 //!
 //! Couche 4 (« exposition ») : aucune dépendance, ni d'émission ni de réception (règles DEP-1 et
 //! DEP-2) ; bibliothèque standard seule.
@@ -19,8 +23,11 @@
 
 mod guard;
 mod handles;
+mod last_error;
 mod output;
+pub mod status;
 
 pub use guard::{guard, panic_text, NON_TEXT_PANIC};
 pub use handles::HandleTable;
+pub use last_error::{last_error, last_status, set_last_error, set_last_status};
 pub use output::copy_out;

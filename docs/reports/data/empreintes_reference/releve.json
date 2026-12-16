@@ -3,11 +3,11 @@
   "arbre": [],
   "binaires": {
    "ff1-labreplay.exe": "63d268667f98edd4636a99c1c50fff67bd1ed0fc7776f4b59e69e299f598d08f",
-   "vorqalux-lab.exe": "45b4a10123169ac3d1401fb49eb5b3375f4a5fc4f3ba927973de88a3aafc8b54",
-   "vorqalux.exe": "2a64ca669c7e43323d4af1661cb212e32f1f07c4daefed032c80d87b6630d75a",
-   "vq_ffi_fast_replay.exe": "19f5092d2f732d9eb9fe4c28d925826af73d8f48edf7a9cfd72fbd85a0ce15ab"
+   "vorqalux-lab.exe": "21931424d033de6e34fa34517d940201d33d7e6135114b0da960ff80a1cce349",
+   "vorqalux.exe": "f8a5d3265cd9fbb7be518fecd9265f69657613578e18b04b659db4b18f751d20",
+   "vq_ffi_fast_replay.exe": "14c8558acf4c7dbc9e58ffc3cd8fda3ba8c47124c5c942c2adfe9d7354219b8f"
   },
-  "binaires_reconstruits": false,
+  "binaires_reconstruits": true,
   "construction": "cargo build --release --locked --offline -j 4 -p vorqalux-lab -p vorqalux-desktop ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay",
   "options": {
    "filtre": null,
@@ -20,7 +20,7 @@
    "formats",
    "outils"
   ],
-  "revision": "5f3393c09e5c048c2e2da8e1b04555b30a68bbde",
+  "revision": "06ca413bb610a34204983fbf7478d722433ed47a",
   "script_sha256": "91568e8233a21f8eb99a4df9ac76ca052795d4ceb4a91ba6887bcdc6593bb678",
   "variables": {
    "VORQALUX_BASH": false,
@@ -34,8 +34,8 @@
    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
   }
  },
- "empreinte_globale": "e952158cec17f985f7f81157c395ce8cc7ecf8b3467dc2d23dcc54baad8b5261",
- "empreinte_invariante": "1fe75797653842afb2fcaeb2f77f86017d62e9343396d1b5d8ecb074ca65ea36",
+ "empreinte_globale": "f662b085c92bb921dec16f772110f07d0b14ca6e886c909c9ad26c8ac563eed7",
+ "empreinte_invariante": "dacc9c7340da42487ad508391abdf12495b1be5d9ca1a57e6aeaaee2f125caa2",
  "entrees": [
   {
    "champs_retires": [
@@ -2948,20 +2948,20 @@
     {
      "nom": "resultats.txt (lignes « test » triées, durée retirée)",
      "normalisation": "texte, fins de ligne LF",
-     "octets": 482,
+     "octets": 546,
      "role": "sortie",
-     "sha256": "efa70cc3a7bc4089879ccb3177be0006c4c87ae9f0ae8ace9e5fb3f00e7d75e2"
+     "sha256": "2abc8749aa6504b3fff05bf438364420dd3938bfd7ca485f88ac11232cf4449f"
     }
    ],
    "invariant": true,
    "nature": "TEST",
    "nom": "formats/test/vq-rx/resume",
    "partie": "formats",
-   "sha256": "9fbf0cd05211f2941d538f01463d57acbfa88626e6c997a436ff3e7a632c3bda",
+   "sha256": "17053ec958b4d445ace620e910630bfc64c4325fe7245455bf8f6dc6a3386f7b",
    "statut": "OK",
    "valeurs": {
     "resultat": [
-     "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out"
+     "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out"
     ]
    }
   },
@@ -3442,30 +3442,30 @@
     {
      "nom": "cargo_tree_normal.txt",
      "normalisation": "aucune",
-     "octets": 17366,
+     "octets": 17929,
      "role": "sortie",
-     "sha256": "e11fdf938e6ec59ae323d6863b232b9e463b45294f5add877de8480d3be209e1"
+     "sha256": "de819be0e7aaafec56dccedf1e6ebc6f5ecd03b8135ce11e3244e64ffdbebb27"
     },
     {
      "nom": "check_deps_cargo_tree.txt",
      "normalisation": "aucune",
-     "octets": 12506,
+     "octets": 15383,
      "role": "sortie",
-     "sha256": "ba403cc585d4913987d996f45f04bbe3c4cda1cc33077dd8cbd8c7c9d7d46574"
+     "sha256": "a3693bbd483a7e171ba5629a8f62cc029be8ea018fbf71798f2e8c9d7c633167"
     },
     {
      "nom": "check_deps_cargo_tree.json",
      "normalisation": "aucune",
-     "octets": 52181,
+     "octets": 61687,
      "role": "sortie",
-     "sha256": "22b478506a4923ca24e1585deb76974a9ec2f2507d6f54cf182eb29ee36393c7"
+     "sha256": "9c1b18fa4f2424ae4366a33703bc233d71e5add8b3986138cf05f113f520b775"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/cargo-tree",
    "partie": "outils",
-   "sha256": "f7162774b694e779728376459ce3a419418b1fed36eb74da11b8d4a2a38bfb78",
+   "sha256": "500928c7464c6478c47f096f8b969469505f9e5d8ae7b9fc69b9a6c75d547388",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3479,16 +3479,16 @@
     {
      "nom": "check_deps.json",
      "normalisation": "aucune",
-     "octets": 51781,
+     "octets": 61287,
      "role": "sortie",
-     "sha256": "34636c76a59d0cde85339e4958f7e10dac92a3e8089f500b1c5f1a66422a1ab8"
+     "sha256": "3161db33db33961289223b06d5fe0ff4c5782c4f2a002c9744171373c84cc730"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/json",
    "partie": "outils",
-   "sha256": "771f732532a957a6b575ac17a76420b8d9420222890bdd6fbd8dfecf6b1ff220",
+   "sha256": "3d3045048a35e90204f47a753025a1a2d42d08640a260e04a76e167760288298",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3502,16 +3502,16 @@
     {
      "nom": "check_deps.txt",
      "normalisation": "aucune",
-     "octets": 12325,
+     "octets": 15202,
      "role": "sortie",
-     "sha256": "42bff90802b06c09f12b1373a9f8c8b34c5f36d2fe2c76b647ff7974386a36b1"
+     "sha256": "73638bd6d43043565fde592523eb7f3920d18b02b92079aa57b073b66c564867"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/texte",
    "partie": "outils",
-   "sha256": "225a0c7e6814be5050e71adc9ee1ef9b73757391c63a874614393d52da670c47",
+   "sha256": "6565e5df2dd2022701b7f59b315ff5d29983900aea127ac90feb3e7683726646",
    "statut": "OK",
    "valeurs": {}
   },

@@ -2198,6 +2198,36 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
+name = "vorqalux-capi-rx"
+version = "0.3.0"
+dependencies = [
+ "cc",
+ "jni",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "vorqalux-rx",
+ "vorqalux-tx",
+ "vq-abi",
+ "vq-capi",
+]
+
+[[package]]
+name = "vorqalux-capi-tx"
+version = "0.3.0"
+dependencies = [
+ "cc",
+ "jni",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "vorqalux-rx",
+ "vorqalux-tx",
+ "vq-abi",
+ "vq-capi",
+]
+
+[[package]]
 name = "vorqalux-desktop"
 version = "0.3.0"
 dependencies = [
@@ -2221,6 +2251,15 @@ dependencies = [
  "wgpu",
  "windows-sys 0.61.2",
  "winit",
+]
+
+[[package]]
+name = "vorqalux-examples"
+version = "0.3.0"
+dependencies = [
+ "tempfile",
+ "vorqalux-rx",
+ "vorqalux-tx",
 ]
 
 [[package]]
@@ -2287,6 +2326,13 @@ dependencies = [
 [[package]]
 name = "vq-abi"
 version = "0.3.0"
+
+[[package]]
+name = "vq-capi"
+version = "0.3.0"
+dependencies = [
+ "vq-abi",
+]
 
 [[package]]
 name = "vq-content"

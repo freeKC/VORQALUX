@@ -7,7 +7,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
   <div class="wrap">
     {{breadcrumb}}
     <p class="eyebrow">Use cases</p>
-    <h1>When the network is missing, forbidden or unwanted</h1>
+    <h1>When the network is missing, or better left out</h1>
     <p class="lead">Each scene below starts from a situation where the usual ways fail. A screen and a camera, which are already there, then take over. Each scene says where it stands: possible today, in development, or imagined.</p>
     <p class="jump"><a href="#personal">Personal</a> <a href="#work">At work</a> <a href="#product">Inside a product</a> <a href="#research">Research and teaching</a></p>
   </div>
@@ -19,7 +19,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
     <h2 id="personal-title">Between people and their own devices</h2>
     <div class="scenes">
       <article class="scene">
-        {{vignette:phone-phone}}
+        {{scene:phone-phone}}
         <div>
           <h3>A file for someone you have just met</h3>
           <p class="scene-problem">At a conference stand, someone asks for your slides. Bluetooth will not find the other phone, and you would rather not swap numbers or join the hall's Wi-Fi.</p>
@@ -28,7 +28,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
         </div>
       </article>
       <article class="scene">
-        {{vignette:pc-phone}}
+        {{scene:pc-phone}}
         <div>
           <h3>From your computer to your phone, no cable</h3>
           <p class="scene-problem">The cable is in another bag, the phone is on another network, and the file is a 3 MiB photo.</p>
@@ -37,7 +37,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
         </div>
       </article>
       <article class="scene">
-        {{vignette:phone-offline}}
+        {{scene:phone-phone}}
         <div>
           <h3>Two phones, no network</h3>
           <p class="scene-problem">On a plane, in a basement, abroad without a data plan: the two phones have no network in common.</p>
@@ -59,30 +59,30 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
         <div>
           <h3>Passing a configuration</h3>
           <p class="scene-problem">Ten devices to set up, each one needing the same profile, a certificate or a public key, and none of them on the network yet.</p>
-          <p>The settings file is small, a few hundred KiB at most, so the transfer takes a few seconds, most of them spent aiming and accepting the file. No network to open, no port to expose. The technician shows each device the same screen, one after the other.</p>
+          <p>The settings file is small, a few hundred KiB at most, so the transfer takes a few seconds, most of them spent aiming and accepting the file. No network to open, no port to expose. The technician shows each device the same screen, one after the other, and each one checks that the file received is identical to the one announced.</p>
           <p class="scene-tag"><span class="tag tag-target">Imagined</span> The transfer itself works today; a receiver built into the devices to configure is the part to integrate. <a href="{{url:developers}}">Developer guide</a></p>
         </div>
       </article>
       <article class="scene scene-lead">
-        {{vignette:room-closed}}
+        {{scene:pc-phone}}
         <div>
           <h3>A hand-over with no server in between</h3>
           <p class="scene-problem">A document has to go from one hand to another without passing through a mail server, a messaging service or a cloud folder.</p>
-          <p>Here it travels a few tens of centimetres of air. The file never crosses a network and nothing transits through a third party, so no copy ends up on anyone else's machine; the sending software reads nothing back. An option to encrypt the file and ask for a code at reception is on the roadmap.</p>
+          <p>Here it travels a few tens of centimetres of air. The file never crosses a network and nothing transits through a third party, so no copy ends up on anyone else's machine; the sending software reads nothing back. Confidentiality today rests on the reach of the signal, since you have to see the screen; for sensitive content, encryption with a code to enter at reception is coming.</p>
           <p class="scene-tag"><span class="tag tag-dev">In development</span> Optional encryption with a code: <span class="tag tag-target">Objective</span></p>
         </div>
       </article>
       <article class="scene">
-        {{vignette:airgap}}
+        {{scene:airgap-phone}}
         <div>
           <h3>Out of a workstation that stays offline</h3>
-          <p class="scene-problem">A machine kept off any network, USB ports closed, and a report or a log file that has to come out of it.</p>
-          <p>The workstation shows the file on its own screen, a phone films it. Nothing is plugged in, and the workstation has no way to receive anything in return. The other way works too: the Windows application can receive through a webcam.</p>
+          <p class="scene-problem">A machine kept off any network, and a report or a log file that the organisation wants out of it through a channel it has chosen.</p>
+          <p>The workstation shows the file on its own screen, a designated phone films it. Nothing is plugged in, the sending can be seen with the naked eye, and the workstation has no way to receive anything in return. The other way works too: the Windows application can receive through a webcam.</p>
           <p class="scene-tag"><span class="tag tag-dev">In development</span> <a href="{{url:business}}">For organisations</a></p>
         </div>
       </article>
       <article class="scene">
-        {{vignette:room}}
+        {{scene:one-to-many}}
         <div>
           <h3>One screen, a whole room</h3>
           <p class="scene-problem">A teacher wants thirty students to get the same handout; a speaker wants the audience to leave with the slides.</p>
@@ -91,7 +91,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
         </div>
       </article>
       <article class="scene">
-        {{vignette:no-signal}}
+        {{scene:pc-phone}}
         <div>
           <h3>Field work and emergencies</h3>
           <p class="scene-problem">No coverage on site, a saturated network after an incident, a power cut on the router.</p>
@@ -102,9 +102,9 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
       <article class="scene">
         {{vignette:radio-off}}
         <div>
-          <h3>Where radios are banned</h3>
-          <p class="scene-problem">Some sites forbid Wi-Fi and Bluetooth, or watch every emission.</p>
-          <p>VORQALUX emits nothing but visible light from a screen that is already there.</p>
+          <h3>Where radio emissions are restricted</h3>
+          <p class="scene-problem">Some sites restrict Wi-Fi and Bluetooth, or track every emission.</p>
+          <p>The transfer needs no radio link: it travels as visible light from a screen that is already there.</p>
           <p class="scene-tag"><span class="tag tag-dev">In development</span></p>
         </div>
       </article>
@@ -118,7 +118,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
     <h2 id="product-title">An optical channel in something you already make</h2>
     <div class="scenes">
       <article class="scene scene-lead">
-        {{vignette:web-phone}}
+        {{scene:web-phone}}
         <div>
           <h3>A web page that hands a file to the phone looking at it</h3>
           <p class="scene-problem">A ticket, a manual, an offline map: the visitor has the page open on a computer and wants the file on the phone.</p>
@@ -127,7 +127,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
         </div>
       </article>
       <article class="scene">
-        {{vignette:kiosk}}
+        {{scene:kiosk-phone}}
         <div>
           <h3>Kiosks, public displays, shop windows</h3>
           <p class="scene-problem">A museum, a station or a shop wants to give out a document without running a public Wi-Fi.</p>
@@ -145,7 +145,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
         </div>
       </article>
       <article class="scene">
-        {{vignette:glasses}}
+        {{scene:glasses}}
         <div>
           <h3>Connected glasses</h3>
           <p class="scene-problem">A technician with both hands busy needs the manual that is on the workshop screen.</p>
@@ -154,12 +154,12 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
         </div>
       </article>
       <article class="scene">
-        {{vignette:headset}}
+        {{scene:headset}}
         <div>
           <h3>Into a virtual reality headset</h3>
           <p class="scene-problem">A file sits on the computer, the headset is on your head, and there is no cable or shared account between them.</p>
           <p>The headset cameras would read the computer screen and import the file. Meta Quest 3 is a planned target.</p>
-          <p class="scene-tag"><span class="tag tag-target">Imagined</span></p>
+          <p class="scene-tag"><span class="tag tag-target">Planned</span></p>
         </div>
       </article>
     </div>

@@ -163,6 +163,10 @@ pub struct Receiver {
     /// Bits du tag comparés au SHA-256 du manifeste (64 ; réduit seulement par les tests
     /// internes pour simuler une collision de tag).
     tag_check_bits: u32,
+    /// Vrai : une session persistée dont le manifeste est revu n'est PAS reprise d'elle-même ;
+    /// elle est proposée comme manifeste en attente (reprise possible) jusqu'à `confirm`.
+    /// Faux par défaut : reprise automatique (comportement historique).
+    resume_needs_confirmation: bool,
     #[cfg(feature = "threads")]
     workers: Option<WorkerPool>,
 }
@@ -249,6 +253,7 @@ impl Receiver {
             last_error: None,
             last_rejection: None,
             tag_check_bits: 64,
+            resume_needs_confirmation: false,
             #[cfg(feature = "threads")]
             workers,
         })
@@ -531,7 +536,7 @@ impl Receiver {
             .active
             .as_ref()
             .is_none_or(|s| s.is_complete() || s.is_suspended());
-        if self.persisted.contains_key(&id) && can_switch {
+        if self.persisted.contains_key(&id) && can_switch && !self.resume_needs_confirmation {
             return match self.activate_persisted(&id) {
                 Ok(()) => ManifestOutcome::Resumed,
                 Err(e) => {
@@ -583,6 +588,15 @@ impl Receiver {
     }
 
     // ------------------------------------------------------------------ sessions
+
+    /// Reprise des sessions persistées : `false` (défaut) les reprend d'elles-mêmes dès que leur
+    /// manifeste est revu ; `true` les propose comme manifeste en attente
+    /// ([`Receiver::pending_manifest`], reprise possible) et ne les reprend qu'à
+    /// [`Receiver::confirm`] (ou [`Receiver::resume_session`]). Réglage employé par l'ABI C 3.0
+    /// (consentement explicite, ADR 0018) ; les autres usagers gardent la reprise automatique.
+    pub fn set_resume_needs_confirmation(&mut self, on: bool) {
+        self.resume_needs_confirmation = on;
+    }
 
     /// Manifeste validé en attente de confirmation (état AWAIT_CONFIRMATION).
     pub fn pending_manifest(&self) -> Option<ManifestInfo> {

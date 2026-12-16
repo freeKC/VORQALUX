@@ -1,0 +1,85 @@
+# Projet Xcode de l'application iOS VORQALUX, ENGENDRÉ par XcodeGen (https://github.com/yonaskolb/XcodeGen) :
+#   cd apps/ios && xcodegen generate
+# Le fichier VORQALUX.xcodeproj n'est pas suivi par git : il se refait à partir de ce fichier.
+# Bibliothèque Rust (réception et émission réunies, libvorqalux.a) : tools/build-ios-libs.sh,
+# sortie dans apps/ios/RustLibs/{ios,ios-sim}. Aucun identifiant d'équipe ni profil ici : la
+# signature de l'archive est posée par la chaîne Codemagic (codemagic.yaml à la racine du dépôt).
+name: VORQALUX
+options:
+  bundleIdPrefix: com.vorqalux
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: fr
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    MARKETING_VERSION: "0.3.2"
+    CURRENT_PROJECT_VERSION: "1"
+    VERSIONING_SYSTEM: apple-generic
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_BITCODE: NO
+    CODE_SIGN_STYLE: Automatic
+    # Bibliothèque Rust construite pour arm64 seulement (appareil et simulateur Apple Silicon).
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+targets:
+  VORQALUX:
+    type: application
+    platform: iOS
+    sources:
+      - path: VORQALUX
+        excludes:
+          - "Resources/PrivacyInfo.xcprivacy"
+      - path: VORQALUX/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vorqalux.app
+        PRODUCT_NAME: VORQALUX
+        INFOPLIST_FILE: VORQALUX/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_INCLUDE_PATHS: $(SRCROOT)/VorqaluxC
+        HEADER_SEARCH_PATHS: $(SRCROOT)/../../crates/capi/include
+        "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": $(SRCROOT)/RustLibs/ios
+        "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]": $(SRCROOT)/RustLibs/ios-sim
+        # libvorqalux.a : objets Rust pré-liés (seuls les symboles vqrx_ et vqtx_ restent globaux).
+        # Security : par prudence, au cas où la bibliothèque standard de Rust y puise son aléa.
+        OTHER_LDFLAGS: "-lvorqalux -framework Security"
+        DEAD_CODE_STRIPPING: YES
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+  VORQALUXTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: VORQALUXTests
+    dependencies:
+      - target: VORQALUX
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vorqalux.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/VORQALUX.app/VORQALUX
+        BUNDLE_LOADER: $(TEST_HOST)
+        SWIFT_INCLUDE_PATHS: $(SRCROOT)/VorqaluxC
+        HEADER_SEARCH_PATHS: $(SRCROOT)/../../crates/capi/include
+schemes:
+  VORQALUX:
+    build:
+      targets:
+        VORQALUX: all
+        VORQALUXTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - VORQALUXTests
+    archive:
+      config: Release

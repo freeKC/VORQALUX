@@ -96,7 +96,7 @@
         "en": "Developers can build it from the source code, as described in",
         "fr": "Les développeurs peuvent la construire depuis le code source, comme le décrit"
       },
-      "source_path": "apps/android/README.md"
+      "source_path": "@android-readme"
     },
     {
       "id": "windows",
@@ -118,25 +118,11 @@
       },
       "channels": [
         {
-          "kind": "store",
-          "name": "Microsoft Store",
-          "url": null,
-          "state": {
-            "en": "Nothing published.",
-            "fr": "Rien de publié."
-          },
-          "install": {
-            "en": [
-              "Open the Microsoft Store listing and select Install."
-            ],
-            "fr": [
-              "Ouvrez la fiche du Microsoft Store et choisissez Installer."
-            ]
-          }
-        },
-        {
           "kind": "direct",
-          "name": "GitHub Releases (installer)",
+          "name": {
+            "en": "Installer (setup .exe) on GitHub Releases",
+            "fr": "Installateur (setup .exe) sur GitHub Releases"
+          },
           "url": null,
           "sha256": null,
           "state": {
@@ -147,12 +133,12 @@
             "en": [
               "Download the installer from the release page.",
               "Optional: compare its SHA-256 with the one published with the release.",
-              "Run the installer, then start VORQALUX from the Start menu."
+              "Run the installer, then start VORQALUX from the Start menu. Windows may ask for a confirmation the first time."
             ],
             "fr": [
               "Téléchargez l'installateur depuis la page de la version.",
               "Facultatif : comparez son SHA-256 avec celui publié avec la version.",
-              "Lancez l'installateur, puis démarrez VORQALUX depuis le menu Démarrer."
+              "Lancez l'installateur, puis démarrez VORQALUX depuis le menu Démarrer. Windows peut demander une confirmation la première fois."
             ]
           }
         }
@@ -161,7 +147,8 @@
         "en": "Developers can build it from the source code (package vorqalux-desktop, program vorqalux.exe, Rust 1.95 or later), as described in",
         "fr": "Les développeurs peuvent la construire depuis le code source (paquet vorqalux-desktop, programme vorqalux.exe, Rust 1.95 ou plus récent), comme le décrit"
       },
-      "source_path": "README.md"
+      "source_path": "README.md",
+      "scene": "phone-webcam"
     },
     {
       "id": "web",
@@ -195,7 +182,8 @@
             "fr": "Expérimental, sur la page de démonstration dès que l'émetteur y est installé."
           }
         }
-      ]
+      ],
+      "scene": "web-phone"
     },
     {
       "id": "linux",
@@ -230,7 +218,8 @@
             "fr": "Rien de publié."
           }
         }
-      ]
+      ],
+      "scene": "pc-phone"
     },
     {
       "id": "macos",
@@ -265,7 +254,8 @@
             "fr": "Rien de publié."
           }
         }
-      ]
+      ],
+      "scene": "pc-phone"
     },
     {
       "id": "ios",
@@ -291,7 +281,8 @@
             "fr": "Rien de publié."
           }
         }
-      ]
+      ],
+      "scene": "phone-phone"
     },
     {
       "id": "quest3",
@@ -326,7 +317,8 @@
             "fr": "Rien de publié."
           }
         }
-      ]
+      ],
+      "scene": "headset"
     }
   ],
   "sdk": [
@@ -344,8 +336,8 @@
         "fr": "Bibliothèques d'émission et de réception, dans le dépôt. API 0.x instable, non publiées sur crates.io. Elles réexportent le moteur actuel ; le côté émission ne contient aucun code de réception et le côté réception aucun code d'émission, règle imposée par les contrôles du projet."
       },
       "paths": [
-        "crates/vorqalux-tx",
-        "crates/vorqalux-rx"
+        "@tx",
+        "@rx"
       ],
       "examples": [
         {
@@ -353,8 +345,7 @@
             "en": "Emission: one carousel tour of a file, written as images",
             "fr": "Émission : un tour du carrousel d'un fichier, écrit en images"
           },
-          "source": "crates/vorqalux-tx/examples/send_states.rs",
-          "pending_ref": "e61a60c",
+          "source": "@tx/examples/send_states.rs",
           "lang": "rust",
           "code": "use std::error::Error;\nuse std::path::Path;\nuse std::sync::atomic::AtomicBool;\nuse std::sync::Arc;\n\nuse vorqalux_tx::ff1::{\n    FastConfig, Ff1CodeSet, Ff1Format, Ff1Geometry, Ff1Renderer, Ff1StateProducer,\n};\nuse vorqalux_tx::{TxConfig, TxSession};\n\n/// Writes one carousel tour of `file` as PGM images in `out_dir`. Returns the number of states.\npub fn send(file: &Path, out_dir: &Path) -> Result<u64, Box<dyn Error>> {\n    let stop = AtomicBool::new(false); // set it to true to cancel the preparation\n    let session = TxSession::open(file, &TxConfig::default(), &mut |_, _| {}, &stop)?;\n    let mut format = Ff1Format::default_for(1280, 720); // frame size in physical pixels\n    format.code = 1; // LDPC code 1 (rate 1/2), the default FF1 code\n    let tours = FastConfig {\n        max_tours: Some(1), // one pass over the file; a real sender loops until stopped\n        ..FastConfig::default()\n    };\n    let counter = 0x5EED; // a real sender draws the first counter at random\n    let mut producer = Ff1StateProducer::new(session, format, Ff1CodeSet::Decided, tours, counter)?;\n    let geometry = Arc::new(Ff1Geometry::new_in(format, Ff1CodeSet::Decided)?);\n    let mut renderer = Ff1Renderer::new(geometry, producer.flags(), producer.tag())?;\n    std::fs::create_dir_all(out_dir)?;\n    let mut count = 0;\n    while !producer.carousel().finished() {\n        let state = producer.next_state()?;\n        let luma = renderer.render_state(state.counter, &state.payload_refs())?;\n        let mut image = format!(\"P5\\n{} {}\\n255\\n\", format.width, format.height).into_bytes();\n        image.extend_from_slice(luma); // one byte per pixel, row after row\n        std::fs::write(out_dir.join(format!(\"state_{count:06}.pgm\")), image)?;\n        count += 1;\n    }\n    Ok(count)\n}"
         },
@@ -363,10 +354,9 @@
             "en": "Reception: camera images in, verified file out",
             "fr": "Réception : des images de caméra en entrée, le fichier vérifié en sortie"
           },
-          "source": "crates/vorqalux-rx/examples/receive_states.rs",
-          "pending_ref": "e61a60c",
+          "source": "@rx/examples/receive_states.rs",
           "lang": "rust",
-          "code": "use std::error::Error;\nuse std::path::{Path, PathBuf};\n\nuse vorqalux_rx::ff1::{\n    ff1_limits, Ff1CodeSet, Ff1Ingest, Ff1Receiver, Ff1ReceiverConfig, FrameInput, MAX_RX_WINDOW,\n};\nuse vorqalux_rx::{FinalFile, Receiver};\n\n/// Decodes the camera images `images` (PGM files, in capture order) and publishes the file\n/// under the reception folder `store`.\npub fn receive(images: &[PathBuf], store: &Path) -> Result<FinalFile, Box<dyn Error>> {\n    let mut decoder = Ff1Receiver::new(Ff1ReceiverConfig::default());\n    let receiver = Receiver::open(store, ff1_limits(MAX_RX_WINDOW))?;\n    let mut ingest = Ff1Ingest::new(receiver, Ff1CodeSet::Decided);\n    for (i, path) in images.iter().enumerate() {\n        let (width, height, luma) = read_pgm(&std::fs::read(path)?)?;\n        let frame = FrameInput {\n            index: i as u64,\n            ts: Some(i as i64 * 33_333_333), // capture time (ns) given by the camera\n            dropped_before: 0,\n            luma: &luma,\n            width,\n            height,\n        };\n        let mut states = decoder.push_frame(&frame).states;\n        if i + 1 == images.len() {\n            states.extend(decoder.flush()); // last image: no more frames will come\n        }\n        for state in &states {\n            ingest.ingest_state(state);\n        }\n        let rx = ingest.receiver_mut();\n        if let Some(m) = rx.pending_manifest() {\n            rx.confirm(m.manifest_id)?; // an app shows m.name and m.file_size, then asks\n        }\n        rx.run_until_idle()?;\n    }\n    Ok(ingest.receiver_mut().finalize()?) // checks the SHA-256 of the whole file, publishes it\n}"
+          "code": "use std::error::Error;\nuse std::path::{Path, PathBuf};\n\nuse vorqalux_rx::ff1::{\n    ff1_limits, Ff1CodeSet, Ff1Ingest, Ff1Receiver, Ff1ReceiverConfig, FrameInput, MAX_RX_WINDOW,\n};\nuse vorqalux_rx::{FinalFile, Receiver};\n\n/// Decodes the camera images `images` (PGM files, in capture order) and publishes the file\n/// under the reception folder `store`.\npub fn receive(images: &[PathBuf], store: &Path) -> Result<FinalFile, Box<dyn Error>> {\n    let mut decoder = Ff1Receiver::new(Ff1ReceiverConfig::default());\n    let receiver = Receiver::open(store, ff1_limits(MAX_RX_WINDOW))?;\n    let mut ingest = Ff1Ingest::new(receiver, Ff1CodeSet::Decided);\n    for (i, path) in images.iter().enumerate() {\n        let (width, height, luma) = read_pgm(path)?;\n        let ts_ns = i as i64 * 33_333_333; // capture time given by the camera, here 30 images/s\n        let frame = FrameInput {\n            index: i as u64,\n            ts: Some(ts_ns),\n            dropped_before: 0,\n            luma: &luma,\n            width,\n            height,\n        };\n        let mut states = decoder.push_frame(&frame).states;\n        if i + 1 == images.len() {\n            states.extend(decoder.flush()); // last image: no more frames will come\n        }\n        for state in &states {\n            ingest.ingest_state(state);\n        }\n        let rx = ingest.receiver_mut();\n        rx.set_time(ts_ns as u64 / 1_000_000); // the receiver's only clock, in milliseconds\n        if let Some(m) = rx.pending_manifest() {\n            rx.confirm(m.manifest_id)?; // an app shows m.name and m.file_size, then asks\n        }\n        rx.run_until_idle()?;\n    }\n    Ok(ingest.receiver_mut().finalize()?) // checks the SHA-256 of the whole file, publishes it\n}"
         }
       ]
     },
@@ -377,11 +367,11 @@
         "en": "C interface",
         "fr": "Interface C"
       },
-      "status": "in_progress",
+      "status": "experimental",
       "version": null,
       "summary": {
-        "en": "Being integrated: the header vorqalux.h, with 18 reception functions and 19 emission functions, and two example C programs, are written and tested on a development branch, not yet merged. The names are fixed: functions prefixed vqtx_ and vqrx_, libraries libvorqalux_tx and libvorqalux_rx.",
-        "fr": "En cours d'intégration : l'en-tête vorqalux.h, avec 18 fonctions de réception et 19 d'émission, et deux programmes C d'exemple sont écrits et testés sur une branche de développement, pas encore fusionnée. Les noms sont fixés : fonctions préfixées vqtx_ et vqrx_, bibliothèques libvorqalux_tx et libvorqalux_rx."
+        "en": "Experimental, ABI 3.0: the header vorqalux.h, with 18 reception functions (vqrx_) and 19 emission functions (vqtx_), and two example C programs, built and tested with the rest of the project. Libraries libvorqalux_rx and libvorqalux_tx. Not yet used by the applications.",
+        "fr": "Expérimentale, ABI 3.0 : l'en-tête vorqalux.h, avec 18 fonctions de réception (vqrx_) et 19 d'émission (vqtx_), et deux programmes C d'exemple, construits et testés avec le reste du projet. Bibliothèques libvorqalux_rx et libvorqalux_tx. Pas encore employée par les applications."
       },
       "names": [
         "vorqalux.h",
@@ -402,8 +392,8 @@
       "status": "in_progress",
       "version": null,
       "summary": {
-        "en": "First draft, not yet used by the application: a first com.vorqalux.sdk package is written and tested on the JVM, on a development branch not yet merged. Today the Android application uses an internal native bridge, which is not a public interface.",
-        "fr": "Premier jet, non encore employé par l'application : un premier paquet com.vorqalux.sdk est écrit et testé sur la JVM, sur une branche de développement pas encore fusionnée. L'application Android emploie aujourd'hui un pont natif interne, qui n'est pas une interface publique."
+        "en": "First draft, not yet used by the application: a first com.vorqalux.sdk package is written and tested on the JVM. Today the Android application uses an internal native bridge, which is not a public interface.",
+        "fr": "Premier jet, non encore employé par l'application : un premier paquet com.vorqalux.sdk est écrit et testé sur la JVM. L'application Android emploie aujourd'hui un pont natif interne, qui n'est pas une interface publique."
       },
       "names": [
         "com.vorqalux.sdk"
@@ -426,8 +416,13 @@
       "names": [
         "<vorqalux-sender>"
       ],
-      "examples": []
+      "examples": [],
+      "package": {
+        "_doc": "Archive des quatre fichiers du paquet de l'émetteur Web, publiée dans les Releases GitHub. Renseigner url (https) et sha256 : le bouton de téléchargement et l'empreinte apparaissent sur la page Développeurs ; vide, la page renvoie à la construction depuis le dépôt.",
+        "url": null,
+        "sha256": null
+      }
     }
   ],
-  "_doc_release": "Pour publier l'APK Android : dans le canal « direct » d'android, renseigner url (page ou fichier de la release GitHub, https) et sha256 (64 chiffres hexadécimaux) ; le bouton de téléchargement, les instructions d'installation, l'empreinte et les liens de la page Essayer apparaissent alors seuls."
+  "_doc_release": "Pour publier l'APK Android : dans le canal « direct » d'android, renseigner url (page ou fichier de la release GitHub, https) et sha256 (64 chiffres hexadécimaux) ; le bouton de téléchargement, les instructions d'installation, l'empreinte et les liens de la page Essayer apparaissent alors seuls. Même chose pour l'installateur Windows : canal « direct » de windows."
 }

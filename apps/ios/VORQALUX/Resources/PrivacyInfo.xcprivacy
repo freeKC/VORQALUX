@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Manifeste de confidentialité de VORQALUX. Aucun suivi, aucune donnée collectée, aucun domaine
+  contacté (l'application n'ouvre aucune connexion réseau).
+  API à motif requis réellement employées :
+  - FileTimestamp : la bibliothèque Rust lit les métadonnées (stat, fstat) des fichiers de son
+    magasin, dans le conteneur de l'application (C617.1), et du fichier que la personne choisit
+    pour l'envoyer par le sélecteur de documents (3B52.1) ;
+  - SystemBootTime : CACurrentMediaTime et mach_absolute_time (horloge monotone) pour cadencer
+    l'émission sur les rafraîchissements de l'écran et mesurer des délais dans l'application (35F9.1) ;
+  - DiskSpace : place libre lue avant d'accepter un fichier, pour refuser poliment s'il ne tient
+    pas (E174.1) ;
+  - UserDefaults : seul réglage gardé, l'accord donné à l'avertissement d'écran clignotant (CA92.1).
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+				<string>3B52.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>35F9.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>E174.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

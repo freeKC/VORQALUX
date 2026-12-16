@@ -41,7 +41,7 @@
 //! | [`wire`] | paquets V1 et manifeste V1 produits par la session | `vq-wire` |
 //! | [`p0`] | P0 (EXPÉRIMENTAL) : voies, diffuseur et horloge de présentation, pré-calcul borné à fil, modulateur, disposition à l'écran, constantes du canvas | `vq-sched`, `vq-p0` |
 //! | [`ff1`] | FF1 et FF1-H (EXPÉRIMENTAUX) : carrousel et producteur d'états, format, géométrie, programme de types, bandeau, rendu des états, jeu de codes LDPC admis (`Ff1CodeSet`) | `vq-sched`, `vq-ff1` (`Ff1CodeSet` : `vq-softfec`, réexporté par `vq-ff1`) |
-//! | [`runtime`] (hors liste blanche) | runtime d'émission EXPÉRIMENTAL et INSTABLE : cadence, pré-calcul et rendu FF1 à fils, comptes de présentation, journaux d'émission JSON, chemins hors écran (`--offscreen`, `simulate`) ; interface interne de l'émetteur de bureau | code propre depuis MIG-8c (ancien moteur de `apps/desktop`) |
+//! | [`runtime`] (hors liste blanche) | runtime d'émission EXPÉRIMENTAL et INSTABLE : cadence, pré-calcul et rendu FF1 à fils, comptes de présentation, journaux d'émission JSON, chemins hors écran (`--offscreen`, `simulate`), moteur de l'émission tirée par l'hôte (`runtime::host`) ; interface interne de l'émetteur de bureau, des liaisons JNI et C | code propre depuis MIG-8c (ancien moteur de `apps/desktop`) ; `runtime::host` depuis MIG-10b (ancien cœur de `vq-ffi-tx`) |
 //!
 //! Critère de la liste : ce qu'un intégrateur d'émission emploie aujourd'hui dans le dépôt
 //! (émetteur de bureau `apps/desktop` : session, diffusion P0, producteur et rendu FF1, chemin
@@ -226,7 +226,10 @@ pub mod ff1 {
 /// (`txlog`, `fast_log`), chemins hors écran FF1 ([`runtime::fast_offscreen`]) et P0
 /// ([`runtime::offscreen`]), préparation du fichier, réglages FF1 sans clap, et règle PURE
 /// d'ajustement de la trame FF1 à une surface de taille quelconque ([`runtime::surface`] :
-/// fenêtre redimensionnable, zone d'une application, élément HTML ; formats inchangés). Ce sont les modules
+/// fenêtre redimensionnable, zone d'une application, élément HTML ; formats inchangés), et moteur
+/// de l'émission tirée par l'hôte ([`runtime::host`], descendu de la liaison JNI d'émission à
+/// l'étape MIG-10b : préparation, tampons d'états fournis par l'hôte, synchronisation verticale,
+/// arrêt immédiat, bilan). Ce sont les modules
 /// du moteur de `apps/desktop`, descendus ici à l'étape MIG-8c
 /// (`docs/product/SDK_ARCHITECTURE.md` § 17) par simple déplacement, sans changement de
 /// comportement. L'hôte passe à chaque point d'entrée sa [`runtime::TxPlatform`] (horloge,

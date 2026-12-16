@@ -1,0 +1,47 @@
+[package]
+name = "vorqalux-capi-rx"
+license = "Apache-2.0"
+description = "Bibliothèque C de RÉCEPTION de VORQALUX (vorqalux_rx : libvorqalux_rx.so, vorqalux_rx.dll), fonctions vqrx_ de vorqalux.h, au-dessus de la session rapide FF1 du runtime de la façade vorqalux-rx ; ABI 3.0 EXPÉRIMENTALE (étape MIG-10c)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Nom de fichier validé par le propriétaire le 2026-12-13 (SDK_ARCHITECTURE.md § 15.1) :
+# libvorqalux_rx.so. Même nom de crate que la façade vorqalux-rx (lib vorqalux_rx), d'où le
+# renommage de la dépendance (`facade`) et `doc = false` (la documentation de la façade garde
+# target/doc/vorqalux_rx). Bibliothèque dynamique seule : aucune rlib de ce nom ne s'ajoute à
+# côté de celle de la façade.
+[lib]
+name = "vorqalux_rx"
+crate-type = ["cdylib"]
+doc = false
+
+# Règle DEP-2 (docs/product/SDK_ARCHITECTURE.md § 5) : ni ordonnancement, ni émission, ni
+# liaison d'émission dans les dépendances normales. Versions externes épinglées à l'identique du
+# workspace (aucune version nouvelle dans Cargo.lock) : serde_json 1.0.154 (MIT OR Apache-2.0).
+[dependencies]
+facade = { package = "vorqalux-rx", path = "../../vorqalux-rx" }
+vq-abi = { path = "../../vq-abi" }
+vq-capi = { path = "../common" }
+serde_json = "=1.0.154"
+# Liaison JNI à paquet neutre du SDK Kotlin (MIG-10e, module jni_sdk) : jni 0.22.4, MIT OR
+# Apache-2.0, déjà employé par les liaisons JNI 2 (aucune version nouvelle dans Cargo.lock) ; ne
+# lie aucune bibliothèque de la JVM (fonctions résolues par la JVM au chargement).
+jni = { version = "=0.22.4", default-features = false }
+
+# Règle DEP-5 : les essais produisent leurs images par l'émetteur (façade vorqalux-tx), relisent
+# l'en-tête, compilent le programme C d'exemple (cc 1.12.0, MIT OR Apache-2.0, déjà dans
+# Cargo.lock : compilateur MSVC trouvé par find-msvc-tools sous Windows) et comparent à la session
+# rapide appelée en Rust.
+[dev-dependencies]
+facade = { package = "vorqalux-rx", path = "../../vorqalux-rx" }
+vorqalux-tx = { path = "../../vorqalux-tx" }
+vq-abi = { path = "../../vq-abi" }
+serde_json = "=1.0.154"
+sha2 = "=0.11.0"
+tempfile = "=3.27.0"
+cc = "=1.12.0"
+
+[lints]
+workspace = true

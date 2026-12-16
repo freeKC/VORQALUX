@@ -96,7 +96,10 @@ UI = {
         "brand_social": "Social preview image",
         "theme_light": "light background",
         "theme_dark": "dark background",
-        "publisher_note": "Contact: through the issues of the GitHub repository; no postal address or e-mail is published.",
+        "publisher_note": "The code is published on GitHub",
+        "website": "Website",
+        "owner_fields": {"legal_form": "Legal form", "head_office": "Registered office",
+                         "registration": "Registration", "publication_director": "Publication director"},
         "captions": "English",
         "video_title": "See a transfer",
         "video_warning": "The video shows a flickering screen. People with photosensitive epilepsy should not watch it.",
@@ -136,7 +139,10 @@ UI = {
         "brand_social": "Image de partage social",
         "theme_light": "fond clair",
         "theme_dark": "fond sombre",
-        "publisher_note": "Contact : par les « issues » du dépôt GitHub ; aucune adresse postale ni électronique n'est publiée.",
+        "publisher_note": "Le code est publié sur GitHub",
+        "website": "Site",
+        "owner_fields": {"legal_form": "Forme juridique", "head_office": "Siège",
+                         "registration": "Immatriculation", "publication_director": "Directeur de la publication"},
         "captions": "Français",
         "video_title": "Voir un transfert",
         "video_warning": "La vidéo montre un écran qui scintille. Les personnes atteintes d'épilepsie photosensible ne doivent pas la regarder.",
@@ -181,7 +187,23 @@ def format_date(iso: str, lang: str) -> str:
 # --- Validation des données --------------------------------------------------------------------
 
 
+REPO_PATHS: dict[str, str] = {}
+
+
+def repo_path(path: str) -> str:
+    """Chemin réel dans le dépôt : « @clé » ou « @clé/suite » passe par la table repo_paths de
+    site.json, seul endroit à changer si le dépôt est rangé autrement."""
+    path = path.strip("/")
+    if path.startswith("@"):
+        key, _, rest = path[1:].partition("/")
+        if key not in REPO_PATHS:
+            raise SystemExit(f"chemin du dépôt inconnu : @{key} (table repo_paths de site.json)")
+        path = REPO_PATHS[key] + ("/" + rest if rest else "")
+    return path
+
+
 def validate(site: dict, targets: dict) -> None:
+    REPO_PATHS.update(site.get("repo_paths") or {})
     errors = []
     langs = site["languages"]
     for key in STATUSES:
@@ -219,11 +241,11 @@ def validate(site: dict, targets: dict) -> None:
         if s["status"] not in STATUSES:
             errors.append(f"SDK {s['id']} : statut inconnu {s['status']!r}")
         for ex in s.get("examples", []):
-            src = REPO / ex["source"]
+            src = REPO / repo_path(ex["source"])
             text = src.read_text(encoding="utf-8") if src.exists() else None
             if text is None and ex.get("pending_ref"):
                 # Exemple d'une branche pas encore fusionnée : lu dans git, en avertissement.
-                got = subprocess.run(["git", "-C", str(REPO), "show", f"{ex['pending_ref']}:{ex['source']}"],
+                got = subprocess.run(["git", "-C", str(REPO), "show", f"{ex['pending_ref']}:{repo_path(ex['source'])}"],
                                      capture_output=True, text=True, encoding="utf-8")
                 if got.returncode == 0:
                     text = got.stdout
@@ -273,7 +295,7 @@ class Builder:
     def repo_url(self, path: str | None) -> str:
         if not path:
             return self.repo
-        path = path.strip("/")
+        path = repo_path(path)
         if path in ("issues", "releases", "security") or path.startswith(("issues/", "releases/")):
             return f"{self.repo}/{path}"
         local = REPO / path
@@ -290,9 +312,9 @@ class Builder:
         return f"{self.repo}/{kind}/{self.branch}/{path}"
 
     def report_url(self, name: str) -> str:
-        if not (REPO / "docs" / "reports" / f"{name}.md").exists():
+        if not (REPO / repo_path(f"@reports/{name}.md")).exists():
             raise SystemExit(f"rapport inconnu : {name}")
-        return self.repo_url(f"docs/reports/{name}.md")
+        return self.repo_url(f"@reports/{name}.md")
 
     # Images
 
@@ -412,6 +434,8 @@ class Builder:
             parts.append("</div></header>")
             if t.get("shot"):
                 parts.append(f'<div class="target-shot">{self.shot(t["shot"], tr(t.get("shot_caption"), lang), lang)}</div>')
+            elif t.get("scene"):
+                parts.append(f'<div class="target-scene">{self.scene(t["scene"], lang, small=True)}</div>')
             parts.append(f'<p class="target-summary">{esc(tr(t["summary"], lang))}</p>')
             if t.get("requirements"):
                 parts.append(f'<p class="target-req"><span class="k">{ui["requirements"]}</span> '
@@ -443,7 +467,7 @@ class Builder:
                 link = self.repo_url(t.get("source_path")) if t.get("source_path") else self.repo
                 parts.append(f'<p class="target-source"><span class="k">{ui["source"]}</span> '
                              f'{esc(tr(t["source"], lang))} <a href="{esc(link)}" rel="noopener">'
-                             f'<code>{esc(t.get("source_path") or "GitHub")}</code></a>.</p>')
+                             f'<code>{esc(repo_path(t["source_path"]) if t.get("source_path") else "GitHub")}</code></a>.</p>')
             parts.append("</article>")
             out.append("".join(parts))
         out.append("</div>")
@@ -464,7 +488,7 @@ class Builder:
             parts.append("</div></header>")
             parts.append(f'<p class="target-summary">{esc(tr(s["summary"], lang))}</p>')
             if s.get("paths"):
-                links = " · ".join(f'<a href="{esc(self.repo_url(p))}" rel="noopener"><code>{esc(p)}</code></a>'
+                links = " · ".join(f'<a href="{esc(self.repo_url(p))}" rel="noopener"><code>{esc(repo_path(p))}</code></a>'
                                    for p in s["paths"])
                 parts.append(f'<p class="target-source"><span class="k">{ui["where"]}</span> {links}</p>')
             if s.get("names"):
@@ -473,12 +497,12 @@ class Builder:
             examples = s.get("examples", [])
             for ex in examples:
                 src_link = (f'<a href="{esc(self.repo_url(ex["source"]))}" rel="noopener">'
-                            f'<code>{esc(ex["source"])}</code></a>')
+                            f'<code>{esc(repo_path(ex["source"]))}</code></a>')
                 code = highlight_rust(ex["code"]) if ex.get("lang") == "rust" else esc(ex["code"])
                 parts.append(
                     '<figure class="code">'
                     f'<div class="code-bar" aria-hidden="true"><span></span><span></span><span></span>'
-                    f'<em>{esc(ex["source"].rsplit("/", 1)[-1])}</em></div>'
+                    f'<em>{esc(repo_path(ex["source"]).rsplit("/", 1)[-1])}</em></div>'
                     f'<pre tabindex="0"><code class="language-{esc(ex.get("lang", "text"))}">{code}</code></pre>'
                     f'<figcaption><strong>{esc(tr(ex["title"], lang))}</strong>'
                     f'<span>{ui["example_note"].format(src=src_link)}</span></figcaption>'
@@ -507,10 +531,27 @@ class Builder:
         owner = self.site.get("owner", {})
         rows = []
         if owner.get("publisher"):
-            name = esc(owner["publisher"])
+            # Champs facultatifs (forme, siège, immatriculation, directeur de la publication) : affichés
+            # seulement s'ils sont remplis dans site.json ; rien n'est supposé à leur place.
+            lines = [f"<strong>{esc(owner['publisher'])}</strong>"]
+            for key in ("legal_form", "head_office", "registration"):
+                if owner.get(key):
+                    lines.append(f"{ui['owner_fields'][key]} : {esc(owner[key])}" if lang == "fr"
+                                 else f"{ui['owner_fields'][key]}: {esc(owner[key])}")
+            sep = " : " if lang == "fr" else ": "
             if owner.get("publisher_url"):
-                name = f'<a href="{esc(owner["publisher_url"])}" rel="noopener">{name}</a>'
-            rows.append(f"<h2>{ui['publisher']}</h2><p>{name}. {ui['publisher_note']}</p>")
+                shown = re.sub(r"^https?://", "", owner["publisher_url"]).rstrip("/")
+                lines.append(f'{ui["website"]}{sep}<a href="{esc(owner["publisher_url"])}" rel="noopener">{esc(shown)}</a>')
+            if owner.get("contact_email"):
+                mail = esc(owner["contact_email"])
+                lines.append(f'{ui["contact"]}{sep}<a href="mailto:{mail}">{mail}</a>')
+            if owner.get("publication_director"):
+                lines.append(f"{ui['owner_fields']['publication_director']}{sep}{esc(owner['publication_director'])}")
+            rows.append(f"<h2>{ui['publisher']}</h2><p>{'<br>'.join(lines)}</p>"
+                        f'<p>{ui["publisher_note"]} : <a href="{esc(self.repo)}" rel="noopener">{esc(self.repo)}</a>.</p>'
+                        if lang == "fr" else
+                        f"<h2>{ui['publisher']}</h2><p>{'<br>'.join(lines)}</p>"
+                        f'<p>{ui["publisher_note"]}: <a href="{esc(self.repo)}" rel="noopener">{esc(self.repo)}</a>.</p>')
         host = owner.get("host")
         if host:
             text = esc(host["name"]) + "<br>" + esc(host["address"])
@@ -690,10 +731,7 @@ class Builder:
             body.append(f'<tr><th scope="row">{esc(name)}</th>{"".join(cells)}</tr>')
         notes = []
         for (n, _, _), rep in rates:
-            if rep == "WEB_premiers_essais" and not (REPO / "docs" / "reports" / f"{rep}.md").exists():
-                url = f"{self.repo}/blob/{self.branch}/docs/reports/{rep}.md"
-            else:
-                url = self.report_url(rep)
+            url = self.report_url(rep)
             notes.append(f'<a href="{url}" rel="noopener">{esc(n)}</a>')
         cap = (("Durées CALCULÉES à partir des débits mesurés (taille divisée par le débit), sans compter la mise en place, "
                 "la visée ni l'accord. Débits : ") if fr else
@@ -735,6 +773,44 @@ class Builder:
                 f'<p class="stay-links"><a class="pill" href="{self.repo}" rel="noopener">{esc(t["stay_star"])}</a>'
                 f'<a class="pill" href="{self.repo}/releases" rel="noopener">{esc(t["stay_watch"])}</a></p></div></aside>')
 
+    def sender_zone(self, lang: str, lazy: bool) -> str:
+        """Zone d'émission commune à l'accueil et à la page Essayer : avertissement court, fichier de
+        démonstration, composant <vorqalux-sender> (dépôt et « Parcourir » sont dans le composant),
+        repli, et où obtenir l'application qui reçoit. Sur l'accueil (lazy), le script du composant
+        n'est chargé par site.js qu'à l'approche de la zone ou à la première interaction."""
+        fr = lang == "fr"
+        zid = ("envoyer" if fr else "send")
+        attrs = ""
+        if self.sender and lazy:
+            attrs = ' data-src="/demo/vorqalux-sender.js"'
+        if self.sender:
+            fb_title = "Chargement de l'émetteur…" if fr else "Loading the sender…"
+            fb_text = ("L'émetteur s'affiche ici dans un instant. Il a besoin de JavaScript et de WebAssembly."
+                       if fr else "The sender appears here in a moment. It needs JavaScript and WebAssembly.")
+        else:
+            fb_title = ("L'émetteur web n'est pas encore installé sur ce site." if fr
+                        else "The web sender is not installed on this site yet.")
+            fb_text = ("Une fois installé, il apparaîtra dans ce cadre ; l'émission ne démarrera qu'à votre demande."
+                       if fr else "Once it is, it will appear in this frame; the emission starts only when you ask for it.")
+        get_app = (f'Pour recevoir : l\'application Android VORQALUX, <a href="{self.url("download", lang)}#android">où l\'obtenir</a>. '
+                   "L'émetteur ne reçoit rien du téléphone : regardez le téléphone pour savoir quand le fichier est arrivé."
+                   if fr else
+                   f'To receive: the VORQALUX Android application, <a href="{self.url("download", lang)}#android">where to get it</a>. '
+                   "The sender receives nothing back from the phone: look at the phone to know when the file has arrived.")
+        return (f'<div class="sender-zone" id="{zid}">'
+                f'<div class="sender-actions">{self.demo_file(lang)}'
+                f'<label class="button ghost pick-file" hidden>{"Choisir un fichier" if fr else "Choose a file"}'
+                f'<input type="file" class="pick-input"></label>'
+                f'<span class="muted pick-hint" hidden>{"ou déposez-le sur l’écran" if fr else "or drop it on the screen"}</span></div>'
+                f'<p class="demo-state" id="demo-state" aria-live="polite" hidden></p>'
+                f'<div class="demo-stage"><div class="demo-frame" data-component="vorqalux-sender"{attrs}>'
+                f'<vorqalux-sender lang="{lang}"></vorqalux-sender>'
+                f'<div class="demo-fallback" id="demo-fallback" role="status">'
+                f'<p class="demo-fallback-title">{esc(fb_title)}</p><p>{esc(fb_text)}</p>'
+                f'<noscript><p>{"L’émetteur a besoin de JavaScript et de WebAssembly." if fr else "The sender needs JavaScript and WebAssembly."}</p></noscript>'
+                f'</div></div><span class="tv-stand" aria-hidden="true"></span></div>'
+                f'<p class="fine sender-get">{get_app}</p></div>')
+
     def demo_file(self, lang: str) -> str:
         dm = self.site.get("demo_media") or {}
         f = STATIC / "demo-media" / (dm.get("file") or "")
@@ -752,21 +828,161 @@ class Builder:
                 f'data-src="/demo-media/{esc(f.name)}" data-name="{esc(dm.get("name", f.name))}" hidden>{label}</button> '
                 f'<span class="muted">{note}</span></p>')
 
+    # Scènes animées (static/js/scenes.js) : nom de scène, dessin fixe de repli, texte pour lecteurs d'écran.
+    SCENES = {
+        "pc-phone": ("pc-phone", "Un écran d'ordinateur envoie un fichier par la lumière à un téléphone",
+                     "A computer screen sends a file by light to a phone"),
+        "phone-phone": ("phone-phone", "Un téléphone envoie un fichier par la lumière à un autre téléphone",
+                        "A phone sends a file by light to another phone"),
+        "phone-webcam": ("phone-phone", "Un téléphone envoie un fichier à la webcam d'un ordinateur portable",
+                         "A phone sends a file to the webcam of a laptop"),
+        "web-phone": ("web-phone", "Une page web envoie un fichier par la lumière à un téléphone",
+                      "A web page sends a file by light to a phone"),
+        "kiosk-phone": ("kiosk", "Une borne envoie un fichier aux téléphones des passants",
+                        "A kiosk sends a file to the phones of passers-by"),
+        "airgap-phone": ("airgap", "Un poste tenu hors réseau envoie un fichier à un téléphone",
+                         "A workstation kept off the network sends a file to a phone"),
+        "one-to-many": ("room", "Un écran envoie le même fichier à plusieurs récepteurs à la fois",
+                        "One screen sends the same file to several receivers at once"),
+        "glasses": ("glasses", "Un écran envoie un fichier à des lunettes connectées",
+                    "A screen sends a file to connected glasses"),
+        "headset": ("headset", "Un écran envoie un fichier à un casque de réalité virtuelle",
+                    "A screen sends a file to a virtual reality headset"),
+    }
+
+    def scene(self, name: str, lang: str, small: bool = False) -> str:
+        if name not in self.SCENES:
+            raise SystemExit(f"scène inconnue : {name}")
+        fallback, fr_txt, en_txt = self.SCENES[name]
+        cls = "anim-scene small" if small else "anim-scene"
+        return (f'<figure class="{cls}" data-scene="{name}" role="img" aria-label="{esc(fr_txt if lang == "fr" else en_txt)}">'
+                f'<canvas aria-hidden="true"></canvas><div class="scene-static" aria-hidden="true">{vignette(fallback)}</div></figure>')
+
+    def libraries(self, lang: str) -> str:
+        """Bloc « Deux bibliothèques » : vorqalux-tx et vorqalux-rx, statut lu dans targets.json."""
+        fr = lang == "fr"
+        rust = next(s for s in self.targets["sdk"] if s["id"] == "rust")
+        badge = self.badge(rust["status"], lang)
+        ver = f'{"Version" if not fr else "Version"} {esc(rust.get("version") or "")}' if rust.get("version") else ""
+        libs = [
+            ("@tx", "vorqalux-tx", "émettre" if fr else "emit",
+             ("Transforme un fichier en images d'émission : lecture, empreintes, manifeste, code fontaine, trames. "
+              "Ne contient aucun code de réception." if fr else
+              "Turns a file into the images of an emission: reading, fingerprints, manifest, fountain code, frames. "
+              "Holds no reception code."),
+             ("L'application Windows émet par elle." if fr else "The Windows application sends through it.")),
+            ("@rx", "vorqalux-rx", "recevoir" if fr else "receive",
+             ("Retransforme des images de caméra en fichier : détection, décodage, stockage persistant, vérification du "
+              "SHA-256 avant publication. Ne contient aucun code d'émission." if fr else
+              "Turns camera images back into the file: detection, decoding, persistent store, SHA-256 check before "
+              "publication. Holds no emission code."),
+             ("L'application Android et le récepteur par webcam reçoivent par elle." if fr
+              else "The Android application and the webcam receiver receive through it.")),
+        ]
+        cards = []
+        for key, name, verb, what, used in libs:
+            cards.append(
+                f'<article class="lib-card reveal"><p class="lib-verb">{"Pour" if fr else "To"} {verb}</p>'
+                f'<h3><code>{name}</code></h3><p>{esc(what)}</p><p class="lib-used">{esc(used)}</p>'
+                f'<p class="lib-links"><a href="{esc(self.repo_url(key))}" rel="noopener">{"Le code" if fr else "The code"}</a>'
+                f' · <code>{esc(repo_path(key))}</code></p></article>')
+        runs = ("Rust 1.85 ou plus récent ; l'espace de travail se construit et passe ses tests sous Windows et Linux. "
+                "Dans le dépôt seulement, pas sur crates.io ; l'API 0.x peut changer à chaque version." if fr else
+                "Rust 1.85 or later; the workspace builds and passes its tests under Windows and Linux. "
+                "In the repository only, not on crates.io; the 0.x API may change with any version.")
+        return (f'<div class="libs"><div class="lib-grid">{"".join(cards)}</div>'
+                f'<p class="lib-runs">{badge} {ver}. {esc(runs)} '
+                f'<a class="more" href="{self.url("sdk", lang)}">{"La page SDK" if fr else "The SDK page"}</a></p></div>')
+
+    def web_embed(self, lang: str, short: bool) -> str:
+        """Parcours en trois étapes pour mettre l'émetteur Web sur son propre site. Les extraits sont
+        contrôlés par check.py contre le README du composant (data-check="web-sender")."""
+        fr = lang == "fr"
+        web = next(s for s in self.targets["sdk"] if s["id"] == "web")
+        pkg = web.get("package") or {}
+        folder = "/vorqalux/"
+        if short:
+            txt = ("Trois étapes : télécharger le paquet (quatre fichiers), le copier dans un dossier de votre site, "
+                   "coller deux lignes de HTML. Le fichier du visiteur n'est jamais envoyé à votre serveur." if fr else
+                   "Three steps: download the package (four files), copy it into a folder of your site, paste two "
+                   "lines of HTML. The visitor's file is never sent to your server.")
+            return (f'<p class="embed-short">{esc(txt)} <a class="more" href="{self.url("developers", lang)}#embed">'
+                    f'{"Le pas-à-pas" if fr else "Step by step"}</a></p>')
+        if pkg.get("url"):
+            step1 = (f'<p><a class="button small primary" href="{esc(pkg["url"])}" rel="noopener">'
+                     f'{"Télécharger le paquet" if fr else "Download the package"}</a></p>'
+                     f'<p class="fine">SHA-256 <code class="hash">{esc(pkg.get("sha256") or "")}</code></p>')
+        else:
+            step1 = ((f'<p>Le paquet se construit depuis le dépôt : <code>bash {esc(repo_path("@build-web"))}</code>, '
+                      f'voir <a href="{esc(self.repo_url("@web-sender"))}" rel="noopener"><code>{esc(repo_path("@web-sender"))}</code></a>. '
+                      "Il sera aussi téléchargeable depuis les versions GitHub.</p>") if fr else
+                     (f'<p>Build the package from the repository: <code>bash {esc(repo_path("@build-web"))}</code>, '
+                      f'see <a href="{esc(self.repo_url("@web-sender"))}" rel="noopener"><code>{esc(repo_path("@web-sender"))}</code></a>. '
+                      "It will also be downloadable from the GitHub releases.</p>"))
+        files = "vorqalux-sender.js, vorqalux-sender.wasm, vorqalux-sender.html, vorqalux-sender-notice.txt"
+
+        def code(lab: str, lang_cls: str, body: str) -> str:
+            return (f'<figure class="code embed-code"><div class="code-bar"><span></span><span></span><span></span>'
+                    f'<em>{esc(lab)}</em></div><pre tabindex="0" data-copy data-check="web-sender"><code class="language-{lang_cls}">'
+                    f'{esc(body)}</code></pre></figure>')
+        a = (f'<script type="module" src="{folder}vorqalux-sender.js"></script>\n'
+             f'<vorqalux-sender lang="{lang}"></vorqalux-sender>')
+        brochure = "/fichiers/brochure.pdf" if fr else "/files/brochure.pdf"
+        b_ = (f'<script type="module" src="{folder}vorqalux-sender.js"></script>\n'
+              f'<vorqalux-sender lang="{lang}" src="{brochure}" name="brochure.pdf"></vorqalux-sender>')
+        css = "vorqalux-sender { height: 70vh; }"
+        server = ("AddType application/wasm .wasm\n"
+                  "# " + ("si votre site envoie une politique de sécurité du contenu, elle doit permettre :" if fr else
+                          "if your site sends a Content-Security-Policy, it must allow:") + "\n"
+                  "# script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'")
+        t = {
+            "s1": "Télécharger le paquet" if fr else "Download the package",
+            "s1b": (f"Quatre fichiers : {files}." if fr else f"Four files: {files}."),
+            "s2": "Le copier sur votre site" if fr else "Copy it to your site",
+            "s2b": (f"Mettez les quatre fichiers ensemble dans un dossier de votre site, par exemple {folder}, sur le même "
+                    "domaine que vos pages." if fr else
+                    f"Put the four files together in one folder of your site, for example {folder}, on the same domain "
+                    "as your pages."),
+            "s3": "Coller le code" if fr else "Paste the code",
+            "a": "Laisser le visiteur choisir son fichier" if fr else "Let the visitor choose a file",
+            "b": "Proposer un fichier de votre site" if fr else "Offer one file of your site",
+            "css": "Dans votre feuille de style : la hauteur de la zone" if fr else "In your stylesheet: the height of the area",
+            "srv": "Côté serveur (Apache)" if fr else "On the server (Apache)",
+            "note": ("Le fichier ne quitte jamais le navigateur du visiteur : rien n'est envoyé à votre serveur. "
+                     "L'émission ne démarre qu'après un clic du visiteur, sous l'avertissement de photosensibilité du composant." if fr else
+                     "The file never leaves the visitor's browser: nothing is sent to your server. Sending starts only "
+                     "after a click from the visitor, below the component's photosensitivity warning."),
+        }
+        return (f'<ol class="embed-steps">'
+                f'<li><h3>{t["s1"]}</h3><p>{esc(t["s1b"])}</p>{step1}</li>'
+                f'<li><h3>{t["s2"]}</h3><p>{esc(t["s2b"])}</p></li>'
+                f'<li><h3>{t["s3"]}</h3>'
+                f'<p class="embed-lab">{t["a"]}</p>{code("index.html", "html", a)}'
+                f'<p class="embed-lab">{t["b"]}</p>{code("index.html", "html", b_)}'
+                f'<p class="embed-lab">{t["css"]}</p>{code("site.css", "css", css)}'
+                f'<p class="embed-lab">{t["srv"]}</p>{code(".htaccess", "apache", server)}'
+                f'<p class="fine">{esc(t["note"])}</p></li></ol>')
+
     def about_facts(self, lang: str) -> str:
         """Fiche du projet : nombres comptés dans le dépôt à la construction."""
         fr = lang == "fr"
-        reports = len(list((REPO / "docs" / "reports").glob("*.md")))
-        adrs = len(list((REPO / "docs" / "adr").glob("[0-9]*.md")))
+        reports = len(list((REPO / repo_path("@reports")).glob("*.md")))
+        adrs = len(list((REPO / repo_path("@adr")).glob("[0-9]*.md")))
+        owner = self.site["owner"]
+        owner_link = f'<a href="{esc(owner["publisher_url"])}" rel="noopener">{esc(owner["publisher"])}</a>'
+        mail = esc(owner["contact_email"])
+        mail_link = f'<a href="mailto:{mail}">{mail}</a>'
+        raw = {"Éditeur", "Publisher", "Contact"}
         rows = [
-            ("Éditeur" if fr else "Publisher", "FreeKC"),
+            ("Éditeur" if fr else "Publisher", owner_link),
             ("Licence" if fr else "Licence", "Apache 2.0"),
             ("Rapports" if fr else "Reports", (f"{reports} rapports de mesure et d'étude, en français" if fr
                                                else f"{reports} measurement and study reports, in French")),
             ("Décisions" if fr else "Decisions", (f"{adrs} décisions d'architecture consignées" if fr
                                                   else f"{adrs} architecture decision records")),
-            ("Contact" if fr else "Contact", ("les « issues » du dépôt GitHub" if fr else "the issues of the GitHub repository")),
+            ("Contact" if fr else "Contact", mail_link),
         ]
-        items = "".join(f'<div class="spec"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in rows)
+        items = "".join(f'<div class="spec"><dt>{esc(k)}</dt><dd>{v if k in raw else esc(v)}</dd></div>' for k, v in rows)
         return f'<dl class="spec-sheet compact about-facts">{items}</dl>'
 
     def demo_choice(self, lang: str) -> str:
@@ -798,6 +1014,22 @@ class Builder:
             }
             if name in simple:
                 return simple[name](lang)
+            if name == "publisher":
+                o = self.site["owner"]
+                return f'<a href="{esc(o["publisher_url"])}" rel="noopener">{esc(o["publisher"])}</a>'
+            if name == "contact":
+                mail = esc(self.site["owner"]["contact_email"])
+                return f'<a href="mailto:{mail}">{mail}</a>'
+            if name == "scene":
+                return self.scene(arg, lang, small=(extra == "small"))
+            if name == "libraries":
+                return self.libraries(lang)
+            if name == "web-embed":
+                return self.web_embed(lang, arg == "short")
+            if name == "repo-path":
+                return esc(repo_path(arg))
+            if name == "sender-zone":
+                return self.sender_zone(lang, arg == "lazy")
             if name == "url":
                 return self.url(arg, lang)
             if name == "report":
@@ -828,10 +1060,13 @@ class Builder:
 
     # Données structurées (JSON-LD)
 
-    def person(self) -> dict:
+    def organization(self) -> dict:
         owner = self.site["owner"]
-        return {"@type": "Person", "@id": f"{self.domain}/#freekc", "name": owner["publisher"],
-                "url": owner["publisher_url"], "sameAs": [owner["publisher_url"]]}
+        org = {"@type": "Organization", "@id": f"{self.domain}/#aprogsys", "name": owner["publisher"],
+               "url": owner["publisher_url"]}
+        if owner.get("contact_email"):
+            org["email"] = owner["contact_email"]
+        return org
 
     def software_apps(self, lang: str) -> list[dict]:
         apps = []
@@ -846,7 +1081,7 @@ class Builder:
                    "softwareVersion": t.get("version"),
                    "description": tr(t["summary"], lang),
                    "url": f"{self.domain}{self.url('download', lang)}#{t['id']}",
-                   "author": {"@id": f"{self.domain}/#freekc"},
+                   "author": {"@id": f"{self.domain}/#aprogsys"},
                    "license": "https://www.apache.org/licenses/LICENSE-2.0",
                    "isAccessibleForFree": True}
             urls = [c["url"] for c in self.public_channels(t)]
@@ -864,11 +1099,11 @@ class Builder:
         if self.page_id == "home":
             graph.append({"@type": "WebSite", "@id": f"{self.domain}/#website", "url": page_url,
                           "name": "VORQALUX", "description": meta["description"], "inLanguage": lang,
-                          "publisher": {"@id": f"{self.domain}/#freekc"}})
-            graph.append(self.person())
+                          "publisher": {"@id": f"{self.domain}/#aprogsys"}})
+            graph.append(self.organization())
             graph.append({"@type": "SoftwareSourceCode", "name": "VORQALUX", "codeRepository": self.repo,
                           "license": "https://www.apache.org/licenses/LICENSE-2.0",
-                          "programmingLanguage": ["Rust", "Kotlin"], "author": {"@id": f"{self.domain}/#freekc"},
+                          "programmingLanguage": ["Rust", "Kotlin"], "author": {"@id": f"{self.domain}/#aprogsys"},
                           "description": t["footer_line"]})
             graph.extend(self.software_apps(lang))
         else:
@@ -931,6 +1166,8 @@ class Builder:
         scripts = [f'<script src="{self.assets["site"]}" defer></script>']
         if hero:
             scripts.append(f'<script src="{self.assets["hero"]}" defer></script>')
+        if 'class="anim-scene' in body:
+            scripts.append(f'<script src="{self.assets["scenes"]}" defer></script>')
         if demo:
             # Contrat avec le composant d'émission Web (web/sender) : le composant est servi sous /demo/.
             # Le script n'est écrit que si le paquet est copié (--demo) ; sinon le repli reste.
@@ -981,6 +1218,7 @@ class Builder:
             "stay": self.stay(lang),
             "copyright_year": str(owner.get("copyright_year", "")),
             "publisher_url": esc(owner.get("publisher_url", self.repo)),
+            "publisher": esc(owner.get("publisher", "")),
         }
         for key, value in t.items():
             if isinstance(value, str):
@@ -1055,6 +1293,8 @@ def inline_md(text: str) -> str:
     text = re.sub(r"`([^`]+)`", lambda m: keep(f"<code>{esc(m.group(1))}</code>"), text)
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
                   lambda m: keep(f'<a href="{esc(m.group(2))}" rel="noopener">{esc(m.group(1))}</a>'), text)
+    text = re.sub(r"\b([a-z0-9.-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)\b",
+                  lambda m: keep(f'<a href="mailto:{m.group(1)}">{m.group(1)}</a>'), text)
     text = re.sub(r"(https?://[^\s<]+?)([.,;:]?)(?=\s|$)",
                   lambda m: keep(f'<a href="{esc(m.group(1))}" rel="noopener">{esc(m.group(1))}</a>') + m.group(2), text)
     text = esc(text)
@@ -1318,7 +1558,7 @@ def build(dist: Path, demo: list[Path] | None) -> None:
     # Fichiers statiques du site ; feuille de style et script sous un nom à empreinte.
     builder = Builder(site, targets, dist)
     builder.assets["css"] = "/assets/css/" + fingerprint(STATIC / "css" / "site.css", dist / "assets" / "css")
-    for name in ("theme", "site", "hero"):
+    for name in ("theme", "site", "hero", "scenes"):
         builder.assets[name] = "/assets/js/" + fingerprint(STATIC / "js" / f"{name}.js", dist / "assets" / "js")
     # icon-32.png ne sert qu'aux icônes de la racine.
     shutil.copytree(STATIC / "img", dist / "assets" / "img", ignore=shutil.ignore_patterns("icon-32.png"))

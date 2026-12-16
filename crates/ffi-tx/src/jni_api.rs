@@ -83,10 +83,29 @@ pub mod codes {
     pub const E_INTERNAL: i32 = -9;
 }
 
-/// Erreur `jni` vue comme une erreur du cœur.
-impl From<jni::errors::Error> for TxCoreError {
-    fn from(e: jni::errors::Error) -> TxCoreError {
-        TxCoreError::InvalidArgument(format!("JNI : {e}"))
+/// Erreur des fermetures JNI (étape MIG-10b) : une [`TxCoreError`] du cœur, ou une erreur de
+/// `jni` convertie en `TxCoreError::InvalidArgument` (même texte qu'avant). `EnvUnowned::with_env`
+/// exige `From<jni::errors::Error>` du type d'erreur de la fermeture ; depuis que `TxCoreError`
+/// vit dans la façade `vorqalux-tx` (qui ne dépend pas de `jni`), la règle des implémentations
+/// orphelines interdit de l'écrire pour `TxCoreError` ici : cette enveloppe locale la porte, comme
+/// `JniError` de la liaison de réception. Mêmes exceptions, mêmes messages et mêmes codes que
+/// lorsque les fermetures rendaient `TxCoreError`.
+pub struct JniError(TxCoreError);
+
+/// Erreur `jni` vue comme une erreur du cœur (conversion d'avant MIG-10b, inchangée).
+fn jni_error(e: jni::errors::Error) -> TxCoreError {
+    TxCoreError::InvalidArgument(format!("JNI : {e}"))
+}
+
+impl From<jni::errors::Error> for JniError {
+    fn from(e: jni::errors::Error) -> JniError {
+        JniError(jni_error(e))
+    }
+}
+
+impl From<TxCoreError> for JniError {
+    fn from(e: TxCoreError) -> JniError {
+        JniError(e)
     }
 }
 
@@ -105,14 +124,15 @@ fn throw(env: &mut Env<'_>, kind: JavaException, msg: &str) {
     let _ = env.throw_new(class, JNIString::new(msg));
 }
 
-impl<T: Default> ErrorPolicy<T, TxCoreError> for ThrowJava {
+impl<T: Default> ErrorPolicy<T, JniError> for ThrowJava {
     type Captures<'unowned_env_local: 'native_method, 'native_method> = ();
 
     fn on_error<'unowned_env_local: 'native_method, 'native_method>(
         env: &mut Env<'unowned_env_local>,
         _cap: &mut (),
-        err: TxCoreError,
+        err: JniError,
     ) -> jni::errors::Result<T> {
+        let err = err.0;
         if !env.exception_check() {
             throw(env, err.java_exception(), &err.to_string());
         }
@@ -152,18 +172,18 @@ pub fn error_code(err: &TxCoreError) -> i32 {
     }
 }
 
-impl ErrorPolicy<jint, TxCoreError> for ReturnCode {
+impl ErrorPolicy<jint, JniError> for ReturnCode {
     type Captures<'unowned_env_local: 'native_method, 'native_method> = ();
 
     fn on_error<'unowned_env_local: 'native_method, 'native_method>(
         env: &mut Env<'unowned_env_local>,
         _cap: &mut (),
-        err: TxCoreError,
+        err: JniError,
     ) -> jni::errors::Result<jint> {
         if env.exception_check() {
             env.exception_clear();
         }
-        Ok(error_code(&err))
+        Ok(error_code(&err.0))
     }
 
     fn on_panic<'unowned_env_local: 'native_method, 'native_method>(
@@ -180,15 +200,15 @@ impl ErrorPolicy<jint, TxCoreError> for ReturnCode {
 }
 
 /// Chaîne Java non nulle.
-fn arg_string(env: &Env<'_>, s: &JString<'_>, name: &str) -> Result<String, TxCoreError> {
+fn arg_string(env: &Env<'_>, s: &JString<'_>, name: &str) -> Result<String, JniError> {
     if s.is_null() {
-        return Err(TxCoreError::InvalidArgument(format!("{name} est null")));
+        return Err(TxCoreError::InvalidArgument(format!("{name} est null")).into());
     }
     Ok(s.try_to_string(env)?)
 }
 
 /// Chaîne Java facultative (`null` : absente).
-fn opt_string(env: &Env<'_>, s: &JString<'_>) -> Result<Option<String>, TxCoreError> {
+fn opt_string(env: &Env<'_>, s: &JString<'_>) -> Result<Option<String>, JniError> {
     if s.is_null() {
         return Ok(None);
     }
@@ -206,7 +226,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeVersion<'l>(
     mut env: EnvUnowned<'l>,
     _class: JClass<'l>,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, TxCoreError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         Ok(JString::from_str(env, crate::version_json())?)
     })
     .resolve::<ThrowJava>()
@@ -218,7 +238,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeSetClockAnch
     _class: JClass<'l>,
     host_nano_time: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), TxCoreError> {
+    env.with_env(|_env| -> Result<(), JniError> {
         let ns = u64::try_from(host_nano_time).map_err(|_| {
             TxCoreError::InvalidArgument(format!("instant négatif : {host_nano_time}"))
         })?;
@@ -236,7 +256,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeCreate<'l>(
     mut env: EnvUnowned<'l>,
     _class: JClass<'l>,
 ) -> jlong {
-    env.with_env(|_env| -> Result<jlong, TxCoreError> {
+    env.with_env(|_env| -> Result<jlong, JniError> {
         Ok(registry::insert(TxEngine::new(ANDROID_PLATFORM)))
     })
     .resolve::<ThrowJava>()
@@ -248,7 +268,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeDestroy<'l>(
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), TxCoreError> {
+    env.with_env(|_env| -> Result<(), JniError> {
         registry::destroy(handle);
         Ok(())
     })
@@ -264,7 +284,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativePrepareFile<
     handle: jlong,
     path: JString<'l>,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, TxCoreError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         let p = PathBuf::from(arg_string(env, &path, "path")?);
         let info = registry::get(handle)?.prepare_file(&p)?;
         Ok(JString::from_str(env, to_json(&info)?)?)
@@ -278,7 +298,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeProgressJson
     _class: JClass<'l>,
     handle: jlong,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, TxCoreError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         let (done, total) = registry::get(handle)?.progress();
         let json = serde_json::json!({"done": done, "total": total}).to_string();
         Ok(JString::from_str(env, json)?)
@@ -292,7 +312,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeCancel<'l>(
     _class: JClass<'l>,
     handle: jlong,
 ) {
-    env.with_env(|_env| -> Result<(), TxCoreError> {
+    env.with_env(|_env| -> Result<(), JniError> {
         registry::get(handle)?.cancel();
         Ok(())
     })
@@ -312,7 +332,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativePreview<'l>(
     settings_json: JString<'l>,
     screen_json: JString<'l>,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, TxCoreError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         let settings = opt_string(env, &settings_json)?.unwrap_or_default();
         let screen = arg_string(env, &screen_json, "screenJson")?;
         let info = crate::engine::preview(&settings, &screen);
@@ -332,7 +352,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeStart<'l>(
     screen_json: JString<'l>,
     txlog_path: JString<'l>,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, TxCoreError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         let settings = opt_string(env, &settings_json)?.unwrap_or_default();
         let screen = arg_string(env, &screen_json, "screenJson")?;
         let txlog = opt_string(env, &txlog_path)?.map(PathBuf::from);
@@ -357,7 +377,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeStage<'l>(
     pixel_format: jint,
     timeout_ms: jlong,
 ) -> jint {
-    env.with_env(|env| -> Result<jint, TxCoreError> {
+    env.with_env(|env| -> Result<jint, JniError> {
         let engine = registry::get(handle)?;
         let fmt = PixelFormat::from_code(pixel_format).ok_or_else(|| {
             TxCoreError::InvalidArgument(format!("format de pixel inconnu : {pixel_format}"))
@@ -371,7 +391,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeStage<'l>(
             return Ok(stage::STOPPED);
         }
         if dst.is_null() {
-            return Err(TxCoreError::InvalidArgument("dst est null".into()));
+            return Err(TxCoreError::InvalidArgument("dst est null".into()).into());
         }
         // Tampon non direct : GetDirectBufferAddress rend NULL, converti en erreur par jni.
         let addr = env.get_direct_buffer_address(&dst).map_err(|_| {
@@ -379,14 +399,10 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeStage<'l>(
         })?;
         let capacity = env.get_direct_buffer_capacity(&dst)?;
         if addr.is_null() {
-            return Err(TxCoreError::InvalidArgument(
-                "adresse du tampon nulle".into(),
-            ));
+            return Err(TxCoreError::InvalidArgument("adresse du tampon nulle".into()).into());
         }
         if capacity > isize::MAX as usize {
-            return Err(TxCoreError::InvalidArgument(
-                "capacité du tampon aberrante".into(),
-            ));
+            return Err(TxCoreError::InvalidArgument("capacité du tampon aberrante".into()).into());
         }
         // SAFETY : `addr` est l'adresse de base d'un ByteBuffer direct vivant de `capacity`
         // octets (GetDirectBufferAddress/GetDirectBufferCapacity). La référence locale `dst`
@@ -415,7 +431,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeCommit<'l>(
     _class: JClass<'l>,
     handle: jlong,
 ) -> jint {
-    env.with_env(|_env| -> Result<jint, TxCoreError> {
+    env.with_env(|_env| -> Result<jint, JniError> {
         Ok(jint::from(registry::get(handle)?.commit()?))
     })
     .resolve::<ReturnCode>()
@@ -430,7 +446,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeOnVsync<'l>(
     handle: jlong,
     frame_time_nanos: jlong,
 ) -> jint {
-    env.with_env(|_env| -> Result<jint, TxCoreError> {
+    env.with_env(|_env| -> Result<jint, JniError> {
         let ns = u64::try_from(frame_time_nanos).map_err(|_| {
             TxCoreError::InvalidArgument(format!("instant négatif : {frame_time_nanos}"))
         })?;
@@ -454,7 +470,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeStop<'l>(
     _class: JClass<'l>,
     handle: jlong,
 ) -> jint {
-    env.with_env(|_env| -> Result<jint, TxCoreError> {
+    env.with_env(|_env| -> Result<jint, JniError> {
         registry::get(handle)?.stop();
         Ok(0)
     })
@@ -470,7 +486,7 @@ pub extern "system" fn Java_com_vorqalux_receiver_tx_TxNative_nativeFinish<'l>(
     handle: jlong,
     stopped_by: JString<'l>,
 ) -> JString<'l> {
-    env.with_env(|env| -> Result<JString<'l>, TxCoreError> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
         let by = opt_string(env, &stopped_by)?.unwrap_or_default();
         let report = registry::get(handle)?.finish(&by)?;
         Ok(JString::from_str(env, to_json(&report)?)?)

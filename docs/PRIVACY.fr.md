@@ -1,10 +1,11 @@
 # Politique de confidentialité de VORQALUX
 
-Application Android VORQALUX (paquet `com.vorqalux.app`). Dernière mise à jour : 2026-12-13.
+Application Android VORQALUX (paquet `com.vorqalux.app`), version 0.3.2. Éditeur : APROGSYS,
+https://www.aprogsys.com. Dernière mise à jour : 2026-12-16.
 Version anglaise : [PRIVACY.md](PRIVACY.md).
 
-VORQALUX est un prototype de recherche à code ouvert (licence Apache 2.0) qui transmet un fichier
-d'un écran vers une caméra, par la lumière. Cette politique décrit ce que l'application Android
+VORQALUX est une application à code ouvert (licence Apache 2.0) qui transmet un fichier d'un écran
+vers une caméra, par la lumière. Cette politique décrit ce que l'application Android
 fait de vos données. En bref : elle ne collecte rien, n'envoie rien par un réseau et ne partage
 rien.
 
@@ -40,9 +41,21 @@ vous pouvez les supprimer depuis le même écran.
   partagés depuis une autre application. Une copie de travail est gardée dans l'espace privé de
   l'application pour l'envoi ; elle est remplacée à l'envoi suivant, et les copies laissées sont
   supprimées à une ouverture ultérieure d'Envoyer, au bout de six heures.
-- **Les fichiers que vous recevez** sont d'abord gardés dans l'espace privé de l'application (pour
-  qu'une réception interrompue puisse reprendre), puis copiés avec « Enregistrer » à l'emplacement
-  que vous choisissez dans la fenêtre du système, où vous les retrouvez avec vos autres fichiers.
+- **Les fichiers que vous recevez**, sur Android 10 et plus : un fichier reçu et vérifié (son
+  SHA-256 correspond à celui annoncé) est enregistré de lui-même dans le dossier Téléchargements
+  du téléphone, sans aucune autorisation de stockage : l'application n'y ajoute que sa propre
+  entrée. Cette copie est relue et vérifiée, puis la copie gardée dans l'espace privé de
+  l'application est supprimée. Comme tout fichier de Téléchargements, il est visible des autres
+  applications du téléphone. L'écran de fin propose « Ouvrir avec » : le fichier est ouvert avec
+  l'application de votre choix, à votre demande seulement.
+- Sur Android 8 et 9, vous choisissez l'emplacement avec « Enregistrer », dans la fenêtre du
+  système ; une fois la copie vérifiée, la copie privée est supprimée.
+- Si l'enregistrement dans Téléchargements échoue (par exemple faute de place), le fichier reste
+  dans l'espace privé de l'application, et « Enregistrer » permet de le mettre à l'emplacement de
+  votre choix.
+- Une réception interrompue reste dans l'espace privé de l'application, pour pouvoir reprendre.
+- Dans les outils experts, un fichier reçu reste dans l'espace privé de l'application ;
+  « Enregistrer » le copie à l'emplacement de votre choix.
 
 ## Réglages et journaux techniques
 
@@ -53,12 +66,14 @@ mémoire). Elle écrit aussi des messages techniques dans le journal système d'
 ne quitte le téléphone par l'application. Depuis les outils experts, vous pouvez exporter
 vous-même certains de ces journaux, vers l'emplacement de votre choix.
 
-Tout ce que l'application conserve est supprimé quand vous effacez ses données ou la désinstallez.
+Tout ce que l'application conserve dans son espace privé est supprimé quand vous effacez ses
+données ou la désinstallez. Les fichiers enregistrés dans Téléchargements ou à l'emplacement que
+vous avez choisi restent à vous : ils ne sont pas supprimés avec l'application.
 
 ## Contact
 
-Questions et signalements : par les « issues » du dépôt public,
-https://github.com/freeKC/VORQALUX/issues.
+Questions et signalements : APROGSYS, helpdesk@aprogsys.com, ou par les « issues » du dépôt
+public du code, https://github.com/freeKC/VORQALUX/issues.
 
 ## Modifications
 

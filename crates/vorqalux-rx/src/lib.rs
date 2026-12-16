@@ -29,7 +29,7 @@
 //!
 //! | Chemin | Contenu | Origine |
 //! |---|---|---|
-//! | racine | récepteur logique persistant : [`Receiver`], [`Limits`], états, résultats d'ingestion, progression, erreurs ; [`sanitize_name`] | `vq-rx`, `vq-content` |
+//! | racine | récepteur logique persistant : [`Receiver`], [`Limits`], états, résultats d'ingestion, progression, erreurs ; stockage en mémoire [`MemoryStorage`] (depuis le 2026-12-16) ; [`sanitize_name`] | `vq-rx`, `vq-content` |
 //! | [`wire`] | paquets V1 lus par le récepteur | `vq-wire` |
 //! | [`frame`] | métadonnées d'une image de caméra | `vq-frame` (depuis MIG-2) |
 //! | [`p0`] | démodulateur P0 (EXPÉRIMENTAL) et voies | `vq-phy` |
@@ -73,7 +73,9 @@
 //!   l'ingestion FF1 (`Ff1Ingest`) vit dans `vq-rx`, qui ne dépend plus du décodeur (MIG-7b).
 //! - Pas de features Cargo (`experimental`, `fs`, `threads`…) : P0 et FF1 sont toujours
 //!   compilés, les codes expérimentaux se refusent à l'exécution (`Ff1CodeSet`).
-//! - Système de fichiers obligatoire ([`Receiver::open`] prend un dossier), fils dans
+//! - Système de fichiers évitable par [`Receiver::with_storage`] sur un [`MemoryStorage`]
+//!   (le trait `Storage` d'un stockage fourni par l'hôte n'est pas nommable par la façade) ;
+//!   la façade active toutefois toujours les features `fs` et `threads` de `vq-rx`. Fils dans
 //!   [`ff1::realtime::Ff1Realtime`], horloge système dans les récepteurs optiques : rien n'est
 //!   portable vers `wasm32` (MIG-9).
 //! - Le consentement reste à l'appelant : rien ici ne confirme une session à sa place.
@@ -124,6 +126,14 @@ pub use vq_rx::{
     Limits, ManifestInfo, ManifestOutcome, ManifestReject, MemoryReport, Progress, Receiver,
     RxError, RxState, SymbolOutcome, GIB, MAX_MAP_CELLS, MIB,
 };
+
+/// Stockage en mémoire du récepteur (MIG-9c), à passer à
+/// [`Receiver::with_storage`](crate::Receiver::with_storage) : réception sans système de
+/// fichiers (tests, exemples, hôte sans disque) ; le fichier publié se relit par
+/// [`Receiver::open_final_file`](crate::Receiver::open_final_file). Réexporté le 2026-12-16 pour
+/// les exemples des SDK (`examples/rust`) ; le trait `Storage` et ses types restent hors de la
+/// façade.
+pub use vq_rx::MemoryStorage;
 
 /// Assainissement du nom de fichier reçu (le nom reçu n'est jamais un chemin).
 pub use vq_content::sanitize_name;

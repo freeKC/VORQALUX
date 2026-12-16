@@ -1,0 +1,344 @@
+//! Points d'entrée `vqrx_*` de `vorqalux.h` (avec `jni_sdk`, seuls modules de la crate où
+//! `unsafe` est permis) :
+//! chacun lit ses arguments bruts par `vq_capi` (contrôles de nullité, de longueur, de
+//! `struct_size` et d'UTF-8 avant toute vue), appelle une seule fonction du cœur
+//! ([`crate::receiver`]) sous la garde anti-panique (`vq_capi::call`) et écrit ses sorties.
+//! Les fonctions sont `unsafe extern "C"` : leur contrat (pointeurs valides pendant l'appel) est
+//! celui de l'en-tête.
+
+#![allow(unsafe_code)]
+#![deny(unsafe_op_in_unsafe_fn)]
+
+use std::ffi::c_char;
+
+use facade::runtime::fast::FastFrame;
+use vq_abi::status::*;
+use vq_capi::{
+    call, check_out, in_bytes, in_id, in_str, read_in, write_out, write_str, write_value, Fail,
+};
+
+use crate::receiver::{self as core, ABI, ABI_MAJOR, ABI_MINOR};
+use crate::types::*;
+
+// Règle `struct_size` (relecture MIG-10, C6) : taille minimale = taille de la version 3.0, qui est
+// aujourd'hui celle des types ; le jour où un type grandit, sa constante doit rester la taille 3.0
+// (valeur figée, ou taille d'un type `…V30` gardé à côté).
+// SAFETY : `VqrxConfig` est `repr(C)`, `struct_size: u32` en tête, champs entiers, flottants,
+// tableaux et pointeurs bruts (types.rs) : toute suite d'octets en est une valeur valide.
+unsafe impl vq_capi::CStruct for VqrxConfig {
+    const MIN_SIZE: usize = std::mem::size_of::<VqrxConfig>();
+}
+// SAFETY : `VqrxFrame` est `repr(C)`, `struct_size: u32` en tête, champs entiers, flottants,
+// tableaux et pointeurs bruts (types.rs) : toute suite d'octets en est une valeur valide.
+unsafe impl vq_capi::CStruct for VqrxFrame {
+    const MIN_SIZE: usize = std::mem::size_of::<VqrxFrame>();
+}
+// SAFETY : `VqrxOffer` est `repr(C)`, `struct_size: u32` en tête, champs entiers, flottants,
+// tableaux et pointeurs bruts (types.rs) : toute suite d'octets en est une valeur valide.
+unsafe impl vq_capi::CStruct for VqrxOffer {
+    const MIN_SIZE: usize = std::mem::size_of::<VqrxOffer>();
+}
+// SAFETY : `VqrxProgressInfo` est `repr(C)`, `struct_size: u32` en tête, champs entiers, flottants,
+// tableaux et pointeurs bruts (types.rs) : toute suite d'octets en est une valeur valide.
+unsafe impl vq_capi::CStruct for VqrxProgressInfo {
+    const MIN_SIZE: usize = std::mem::size_of::<VqrxProgressInfo>();
+}
+// SAFETY : `VqrxResult` est `repr(C)`, `struct_size: u32` en tête, champs entiers, flottants,
+// tableaux et pointeurs bruts (types.rs) : toute suite d'octets en est une valeur valide.
+unsafe impl vq_capi::CStruct for VqrxResult {
+    const MIN_SIZE: usize = std::mem::size_of::<VqrxResult>();
+}
+
+/// Une erreur interne ou une panique ferme la poignée (`core::with`).
+pub(crate) fn on_handle(h: u64, f: impl FnOnce(&core::Rx) -> vq_capi::Res<i32>) -> i32 {
+    call(|| core::with(h, f), || core::poison(h))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn vqrx_abi_version() -> u32 {
+    ABI
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn vqrx_check_abi(major: u32, min_minor: u32) -> i32 {
+    call(
+        || {
+            if vq_capi::abi_accepts(major, min_minor, ABI_MAJOR, ABI_MINOR) {
+                Ok(VQ_OK)
+            } else {
+                Err(Fail::new(
+                    VQ_E_ABI_MISMATCH,
+                    format!(
+                        "[ABI_MISMATCH] bibliothèque {ABI_MAJOR}.{ABI_MINOR}, demandé \
+                         {major}.{min_minor} au moins"
+                    ),
+                ))
+            }
+        },
+        || (),
+    )
+}
+
+/// # Safety
+/// `buf` : `cap` octets inscriptibles ou nul avec `cap == 0` ; `needed` : nul ou inscriptible.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_last_error_message(
+    buf: *mut c_char,
+    cap: usize,
+    needed: *mut usize,
+) -> i32 {
+    // Hors de `call` : un tampon trop petit ne doit pas remplacer le message qu'on lit (appel en
+    // deux temps). `write_str` ne panique pas.
+    let text = vq_abi::last_error();
+    // SAFETY : contrat de la fonction (tampon et `needed`), transmis à `write_str`.
+    match unsafe { write_str(&text, buf, cap, needed) } {
+        Ok(code) => code,
+        Err(e) => e.status,
+    }
+}
+
+/// # Safety
+/// Comme [`vqrx_last_error_message`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_engine_info_json(
+    buf: *mut c_char,
+    cap: usize,
+    needed: *mut usize,
+) -> i32 {
+    // SAFETY : contrat de la fonction, transmis à `write_str`.
+    call(
+        || unsafe { write_str(&core::engine_info_json(), buf, cap, needed) },
+        || (),
+    )
+}
+
+/// # Safety
+/// `cfg` : nul ou `vqrx_config` lisible de `struct_size` octets, dont les chaînes désignent leurs
+/// longueurs d'octets lisibles pendant l'appel ; `out` : nul ou inscriptible.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_open(cfg: *const VqrxConfig, out: *mut u64) -> i32 {
+    call(
+        || {
+            if out.is_null() {
+                return Err(Fail::arg("out : pointeur nul"));
+            }
+            // SAFETY : contrat de la fonction pour `cfg` et ses chaînes.
+            let c = unsafe { read_in(cfg, "vqrx_config") }?;
+            let root = unsafe { in_str(c.storage_root, c.storage_root_len, "storage_root") }?;
+            let adv = unsafe { in_str(c.advanced_json, c.advanced_json_len, "advanced_json") }?;
+            let json = core::session_config(
+                c.consent,
+                c.disk_budget,
+                c.max_file_size,
+                c.expected_sha256,
+                adv,
+            )?;
+            let h = core::open(root, &json)?;
+            // SAFETY : `out` non nul, inscriptible (contrat).
+            unsafe { write_value(out, h, "out") }?;
+            Ok(VQ_OK)
+        },
+        || (),
+    )
+}
+
+/// # Safety
+/// `frame` : nul ou `vqrx_frame` lisible de `struct_size` octets, dont `data` désigne `len`
+/// octets lisibles et non modifiés pendant l'appel.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_submit_frame(h: u64, frame: *const VqrxFrame) -> i32 {
+    on_handle(h, |rx| {
+        // SAFETY : contrat de la fonction pour `frame` et son plan.
+        let f = unsafe { read_in(frame, "vqrx_frame") }?;
+        if f.pixel_format != VQ_PIXEL_Y8 {
+            return Err(Fail::arg(format!(
+                "pixel_format {} : seul VQ_PIXEL_Y8 est admis en 3.0",
+                f.pixel_format
+            )));
+        }
+        let luma = unsafe { in_bytes(f.data, f.len, "data") }?;
+        let has = |bit: u32| f.present & bit != 0;
+        rx.submit(&FastFrame {
+            luma,
+            width: f.width,
+            height: f.height,
+            row_stride: f.row_stride,
+            pixel_stride: 1,
+            timestamp_ns: has(VQRX_FRAME_HAS_TIMESTAMP).then_some(f.timestamp_ns),
+            frame_number: has(VQRX_FRAME_HAS_FRAME_NUMBER).then_some(f.frame_number),
+            dropped_before: has(VQRX_FRAME_HAS_DROPPED_BEFORE).then_some(f.dropped_before),
+        })
+    })
+}
+
+/// # Safety
+/// `out` : nul ou `vqrx_offer` inscriptible de `struct_size` octets.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_pending_offer(h: u64, out: *mut VqrxOffer) -> i32 {
+    on_handle(h, |rx| {
+        if out.is_null() {
+            return Err(Fail::arg("out : pointeur nul"));
+        }
+        match rx.pending_offer()? {
+            Some((o, _)) => {
+                // SAFETY : contrat de la fonction pour `out`.
+                unsafe { write_out(out, o, "vqrx_offer") }?;
+                Ok(VQ_OK)
+            }
+            None => Ok(VQ_NO_EVENT),
+        }
+    })
+}
+
+/// # Safety
+/// `session_id` : nul ou 32 octets lisibles.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_confirm(h: u64, session_id: *const u8) -> i32 {
+    on_handle(h, |rx| {
+        // SAFETY : contrat de la fonction pour `session_id`.
+        let id = unsafe { in_id(session_id, "session_id") }?;
+        rx.confirm(&id)?;
+        Ok(VQ_OK)
+    })
+}
+
+/// # Safety
+/// `out` : nul ou `vqrx_progress` inscriptible de `struct_size` octets.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_progress(h: u64, out: *mut VqrxProgressInfo) -> i32 {
+    on_handle(h, |rx| {
+        if out.is_null() {
+            return Err(Fail::arg("out : pointeur nul"));
+        }
+        let p = rx.progress()?;
+        // SAFETY : contrat de la fonction pour `out`.
+        unsafe { write_out(out, p, "vqrx_progress") }?;
+        Ok(VQ_OK)
+    })
+}
+
+/// # Safety
+/// Comme [`vqrx_last_error_message`] pour `buf`, `cap`, `needed`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_snapshot_json(
+    h: u64,
+    buf: *mut c_char,
+    cap: usize,
+    needed: *mut usize,
+) -> i32 {
+    on_handle(h, |rx| {
+        let text = rx.snapshot_json()?;
+        // SAFETY : contrat de la fonction, transmis à `write_str`.
+        unsafe { write_str(&text, buf, cap, needed) }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn vqrx_pause(h: u64) -> i32 {
+    on_handle(h, |rx| rx.pause().map(|()| VQ_OK))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn vqrx_resume(h: u64) -> i32 {
+    on_handle(h, |rx| rx.resume().map(|()| VQ_OK))
+}
+
+/// # Safety
+/// `out` : nul ou `vqrx_result` inscriptible de `struct_size` octets.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_finalize(h: u64, out: *mut VqrxResult) -> i32 {
+    on_handle(h, |rx| {
+        // SAFETY : contrat de la fonction (sortie contrôlée avant la finalisation).
+        unsafe { check_out(out, "vqrx_result") }?;
+        let r = rx.finalize()?;
+        // SAFETY : contrat de la fonction pour `out`.
+        unsafe { write_out(out, r, "vqrx_result") }?;
+        Ok(VQ_OK)
+    })
+}
+
+/// # Safety
+/// Comme [`vqrx_last_error_message`] pour `buf`, `cap`, `needed`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_result_json(
+    h: u64,
+    buf: *mut c_char,
+    cap: usize,
+    needed: *mut usize,
+) -> i32 {
+    on_handle(h, |rx| {
+        let text = rx.result_json()?;
+        // SAFETY : contrat de la fonction, transmis à `write_str`.
+        unsafe { write_str(&text, buf, cap, needed) }
+    })
+}
+
+/// # Safety
+/// Comme [`vqrx_last_error_message`] pour `buf`, `cap`, `needed`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_final_path(
+    h: u64,
+    buf: *mut c_char,
+    cap: usize,
+    needed: *mut usize,
+) -> i32 {
+    on_handle(h, |rx| {
+        let text = rx.final_path()?;
+        // SAFETY : contrat de la fonction, transmis à `write_str`.
+        unsafe { write_str(&text, buf, cap, needed) }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn vqrx_destroy(h: u64) -> i32 {
+    call(|| core::destroy(h).map(|()| VQ_OK), || ())
+}
+
+/// # Safety
+/// `storage_root` : `storage_root_len` octets lisibles (nul si 0) ; `buf`, `cap`, `needed` comme
+/// [`vqrx_last_error_message`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_sessions_json(
+    storage_root: *const c_char,
+    storage_root_len: usize,
+    buf: *mut c_char,
+    cap: usize,
+    needed: *mut usize,
+) -> i32 {
+    call(
+        || {
+            // SAFETY : contrat de la fonction.
+            let root = unsafe { in_str(storage_root, storage_root_len, "storage_root") }?;
+            if root.is_empty() {
+                return Err(Fail::arg("storage_root vide"));
+            }
+            let text = core::sessions_json(root)?;
+            unsafe { write_str(&text, buf, cap, needed) }
+        },
+        || (),
+    )
+}
+
+/// # Safety
+/// `storage_root` : `storage_root_len` octets lisibles (nul si 0) ; `session_id` : 32 octets
+/// lisibles.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_delete_session(
+    storage_root: *const c_char,
+    storage_root_len: usize,
+    session_id: *const u8,
+) -> i32 {
+    call(
+        || {
+            // SAFETY : contrat de la fonction.
+            let root = unsafe { in_str(storage_root, storage_root_len, "storage_root") }?;
+            if root.is_empty() {
+                return Err(Fail::arg("storage_root vide"));
+            }
+            let id = unsafe { in_id(session_id, "session_id") }?;
+            core::delete_session(root, &id)?;
+            Ok(VQ_OK)
+        },
+        || (),
+    )
+}

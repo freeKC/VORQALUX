@@ -1,10 +1,11 @@
 # VORQALUX privacy policy
 
-Android application VORQALUX (package `com.vorqalux.app`). Last updated: 2026-12-13.
+Android application VORQALUX (package `com.vorqalux.app`), version 0.3.2. Publisher: APROGSYS,
+https://www.aprogsys.com. Last updated: 2026-12-16.
 French version: [PRIVACY.fr.md](PRIVACY.fr.md).
 
-VORQALUX is an open source research prototype (Apache 2.0 license) that transfers a file from a
-screen to a camera, by light. This policy describes what the Android application does with your
+VORQALUX is an open source application (Apache 2.0 license) that transfers a file from a screen
+to a camera, by light. This policy describes what the Android application does with your
 data. In short: it collects nothing, sends nothing over a network and shares nothing.
 
 ## No data collected, transmitted or shared
@@ -35,9 +36,20 @@ storage. The application never transmits them; you can delete them from the same
 - **Files you send** are picked with the system file picker or shared from another application.
   A working copy is kept in the application's private storage for the transfer; it is replaced at
   the next transfer, and copies left behind are removed when Send is opened again after six hours.
-- **Files you receive** are first kept in the application's private storage (so an interrupted
-  reception can resume), then copied with "Enregistrer" to the location you choose in the system
-  dialog, where you find them with your other files.
+- **Files you receive**, on Android 10 and later: a file that is received and verified (its
+  SHA-256 matches the one announced) is saved automatically to the phone's Downloads folder,
+  without any storage permission: the application only adds its own entry there. This copy is
+  read back and checked, then the copy kept in the application's private storage is deleted. Like
+  any file in Downloads, it is visible to the other applications on the phone. The end screen
+  offers "Ouvrir avec" (Open with): the file is opened with the application you choose, only when
+  you ask for it.
+- On Android 8 and 9, you choose the location with "Enregistrer" (Save), in the system dialog;
+  once the copy is checked, the private copy is deleted.
+- If saving to Downloads fails (for example, not enough space), the file stays in the
+  application's private storage, and "Enregistrer" lets you save it to the location you choose.
+- An interrupted reception stays in the application's private storage, so that it can resume.
+- In the expert tools, a received file stays in the application's private storage; "Enregistrer"
+  copies it to the location you choose.
 
 ## Settings and technical logs
 
@@ -48,12 +60,14 @@ writes technical messages to the Android system log. None of this leaves the pho
 application. From the expert tools you may export some of these logs yourself, to a location you
 choose.
 
-Everything stored by the application is removed when you clear its data or uninstall it.
+Everything the application stores in its private storage is removed when you clear its data or
+uninstall it. Files saved to Downloads or to the location you chose remain yours: they are not
+removed with the application.
 
 ## Contact
 
-Questions and reports: through the issues of the public repository,
-https://github.com/freeKC/VORQALUX/issues.
+Questions and reports: APROGSYS, helpdesk@aprogsys.com, or through the issues of the public
+code repository, https://github.com/freeKC/VORQALUX/issues.
 
 ## Changes
 

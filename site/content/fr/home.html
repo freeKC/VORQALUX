@@ -11,21 +11,31 @@ hero: on
   </div>
   <div class="wrap hero-inner">
     <p class="eyebrow reveal">Le protocole ouvert de transfert optique de fichiers</p>
-    <h1 id="hero-title" class="display reveal"><span class="line">Les données voyagent</span> <span class="line grad">par la lumière.</span></h1>
+    <h1 id="hero-title" class="display reveal"><span class="line">Les données voyagent</span> <span class="line grad">par la lumière</span></h1>
     <p class="lead reveal">Un écran affiche le fichier, une caméra le filme, et le fichier arrive identique, vérifié par SHA-256. Pas de réseau à rejoindre, personne avec qui s'appairer, aucun compte. Le protocole ne renvoie rien à l'émetteur.</p>
     <p class="cta reveal">
-      <a class="button primary" href="{{url:try}}">Envoyer un fichier depuis cette page</a>
+      <a class="button primary" href="#envoyer">Envoyer un fichier depuis cette page</a>
       <a class="button ghost" href="{{url:use-cases}}">À quoi ça sert</a>
     </p>
-    <p class="hero-note reveal"><span class="tag tag-research">Aperçu technique 0.3</span> <span class="motto">Regarder. Capturer. Recevoir.</span></p>
+    <p class="hero-note reveal"><span class="motto">Regarder. Capturer. Recevoir.</span></p>
   </div>
-  <p class="hero-caption">Illustration animée : les particules figurent la lumière qui porte les données. Une vraie trame est montrée plus bas.</p>
   <a class="scroll-cue" href="#who-title" aria-label="À qui ça sert"><span aria-hidden="true"></span></a>
+</section>
+
+<section class="section night send-section" aria-labelledby="send-title">
+  <div class="wrap">
+    <div class="send-head">
+      <h2 id="send-title">Envoyer un fichier depuis cette page</h2>
+      <p class="section-lead">Déposez un fichier sur l'émetteur ou choisissez-le, ou commencez par le fichier de démonstration. Le fichier n'est jamais envoyé au serveur : la lumière le porte jusqu'au téléphone.</p>
+    </div>
+    {{sender-zone:lazy}}
+    {{web-embed:short}}
+  </div>
 </section>
 
 {{marquee}}
 
-<section class="section night audiences-section" aria-labelledby="who-title">
+<section class="section dawn audiences-section" aria-labelledby="who-title">
   <div class="wrap">
     <div class="section-head">
       <p class="plate-label">Fig. 1 · Pour qui</p>
@@ -37,7 +47,7 @@ hero: on
         <div class="aud-body">
           <h3>Développeurs</h3>
           <p class="aud-problem">Deux appareils qui ne se voient sur aucun réseau, et une échéance.</p>
-          <p>Deux bibliothèques Rust, l'une pour émettre, l'autre pour recevoir, sous licence Apache 2.0. Un composant Web envoie depuis n'importe quelle page avec deux lignes de HTML. Une interface C est en cours d'intégration, et un premier SDK Kotlin est en chantier.</p>
+          <p>Deux bibliothèques Rust, l'une pour émettre, l'autre pour recevoir, sous licence Apache 2.0. Un composant Web envoie depuis n'importe quelle page avec deux lignes de HTML. Une interface C expérimentale est dans le dépôt, et un premier SDK Kotlin est en chantier.</p>
           <p class="aud-cta"><a class="button small primary" href="{{url:developers}}">Lire le guide</a> <a class="more" href="{{repo}}" rel="noopener">Voir le code</a></p>
         </div>
         {{vignette:web-phone}}
@@ -46,11 +56,11 @@ hero: on
         <span class="aud-n">02</span>
         <div class="aud-body">
           <h3>Entreprises et administrations</h3>
-          <p class="aud-problem">Le réseau est interdit sur ce poste, les clés USB aussi, et le fichier doit quand même sortir.</p>
-          <p>La lumière d'un écran vers une caméra n'ouvre rien sur le réseau et ne demande rien à brancher. Le logiciel d'émission ne lit rien en retour. Le récepteur ne garde le fichier que si son SHA-256 correspond.</p>
+          <p class="aud-problem">Un poste tenu hors ligne doit pouvoir remettre un rapport, par un canal que l'organisation choisit et contrôle.</p>
+          <p>La lumière d'un écran vers une caméra : un seul sens, un fichier à la fois, l'accord demandé avant chacun. Rien ne s'ouvre sur le réseau, rien ne se branche, le code est ouvert, et le récepteur ne garde que le fichier identique à celui annoncé.</p>
           <p class="aud-cta"><a class="button small primary" href="{{url:business}}">Évaluer</a> <a class="more" href="{{repo:issues}}" rel="noopener">Nous écrire sur GitHub</a></p>
         </div>
-        {{vignette:usb-off}}
+        {{vignette:airgap}}
       </li>
       <li class="aud reveal">
         <span class="aud-n">03</span>
@@ -68,7 +78,7 @@ hero: on
           <h3>Chercheurs et enseignants</h3>
           <p class="aud-problem">Un chiffre de débit ne vaut que par le protocole qui l'a produit.</p>
           <p>Depuis la séance G, chaque séance de mesure gèle ses critères dans un registre avant les essais comptés. Les échecs restent dans les rapports, et les outils de rejeu sont dans le dépôt.</p>
-          <p class="aud-cta"><a class="button small primary" href="{{url:research}}">Lire les rapports</a> <a class="more" href="{{repo:docs/reports}}" rel="noopener">Reproduire une mesure</a></p>
+          <p class="aud-cta"><a class="button small primary" href="{{url:research}}">Lire les rapports</a> <a class="more" href="{{repo:@reports}}" rel="noopener">Reproduire une mesure</a></p>
         </div>
         {{vignette:room}}
       </li>
@@ -96,7 +106,7 @@ hero: on
   </div>
 </section>
 
-<section class="section dawn figures" aria-labelledby="figures-title">
+<section class="section night figures" aria-labelledby="figures-title">
   <div class="wrap">
     <p class="plate-label reveal">Fig. 2 · Mesuré sur des appareils réels</p>
     <h2 id="figures-title" class="reveal">30 Mio filmés en 23,6 secondes, sans réseau</h2>
@@ -126,7 +136,7 @@ hero: on
   </div>
 </section>
 
-<section class="section night plate-section" aria-labelledby="plate-title">
+<section class="section dawn plate-section" aria-labelledby="plate-title">
   <div class="wrap split-grid">
     <div>
       <p class="plate-label reveal">Fig. 3 · Une vraie trame</p>
@@ -138,7 +148,7 @@ hero: on
   </div>
 </section>
 
-<section class="section dawn advantages" aria-labelledby="adv-title">
+<section class="section night advantages" aria-labelledby="adv-title">
   <div class="wrap">
     <p class="plate-label reveal">Fig. 4 · Ce que la lumière apporte</p>
     <h2 id="adv-title" class="reveal">Un fichier passe avec un écran, une caméra, et rien d'autre</h2>
@@ -149,14 +159,14 @@ hero: on
       <div class="spec reveal"><dt>Le fichier, ou rien</dt><dd>Le récepteur ne garde un fichier que si son SHA-256 correspond à celui annoncé par l'émetteur, et demande votre accord avant chaque fichier. <span class="tag tag-measured">Démontré</span></dd></div>
       <div class="spec reveal"><dt>Un écran, toute une salle</dt><dd>Puisque rien ne revient, autant de caméras qu'on veut peuvent filmer la même émission, sans que l'émetteur sache combien. <span class="tag tag-rule">Par construction</span></dd></div>
       <div class="spec reveal"><dt>Chaque caméra à son rythme</dt><dd>Un seul signal que décoderaient une webcam modeste comme un téléphone récent, chacun à sa vitesse. C'est le but de la recherche ; un téléphone filmant en six modes de capture successifs a déjà reconstruit le fichier dans cinq d'entre eux. <span class="tag tag-target">Objectif</span></dd></div>
-      <div class="spec reveal"><dt>Aucune onde radio</dt><dd>Rien n'est émis que de la lumière visible, ce qui sert là où les radios sont interdites ou surveillées. <span class="tag tag-rule">Par nature</span></dd></div>
+      <div class="spec reveal"><dt>Aucune liaison radio nécessaire au transfert</dt><dd>Le fichier passe par la lumière visible. Les appareils peuvent garder leurs radios allumées : c'est le transfert qui n'en a pas besoin, ce qui sert là où les émissions radio sont encadrées. <span class="tag tag-rule">Par nature</span></dd></div>
       <div class="spec reveal"><dt>Ouvert, sans service dont dépendre</dt><dd>Licence Apache 2.0, fonctionnement hors ligne, aucun compte, aucun nuage. Le protocole est décrit dans le dépôt public. <span class="tag tag-rule">Fait</span></dd></div>
     </dl>
     <p class="cta reveal"><a class="button primary" href="{{url:use-cases}}">Voir les cas d'usage</a> <a class="button ghost" href="{{url:compare}}">Comparer au Wi-Fi, au Bluetooth, à l'USB et aux QR codes</a></p>
   </div>
 </section>
 
-<section class="section night compare-section" aria-labelledby="cmp-title">
+<section class="section dawn compare-section" aria-labelledby="cmp-title">
   <div class="wrap">
     <p class="plate-label reveal">Fig. 5 · Face aux moyens habituels</p>
     <h2 id="cmp-title" class="reveal">Là où les moyens habituels s'arrêtent, la lumière passe encore</h2>
@@ -166,7 +176,7 @@ hero: on
   </div>
 </section>
 
-<section class="section dawn how" aria-labelledby="how-title">
+<section class="section night how" aria-labelledby="how-title">
   <div class="wrap">
     <p class="plate-label reveal">Fig. 6 · Principe</p>
     <h2 id="how-title" class="reveal">Regarder. Capturer. Recevoir.</h2>
@@ -193,7 +203,7 @@ hero: on
   </div>
 </section>
 
-<section class="section night app-section" aria-labelledby="app-title">
+<section class="section dawn app-section" aria-labelledby="app-title">
   <div class="wrap split-grid">
     <div class="app-copy">
       <p class="plate-label reveal">Fig. 7 · L'application</p>
@@ -213,11 +223,20 @@ hero: on
   </div>
 </section>
 
+<section class="section night libs-section" aria-labelledby="libs-title">
+  <div class="wrap">
+    <p class="plate-label reveal">Fig. 8 · Bibliothèques</p>
+    <h2 id="libs-title" class="reveal">Deux bibliothèques : l'une pour émettre, l'autre pour recevoir</h2>
+    <p class="section-lead reveal">Les applications sont bâties dessus, et les vôtres peuvent l'être aussi.</p>
+    {{libraries}}
+  </div>
+</section>
+
 <section class="section dawn open-standard" aria-labelledby="open-title">
   <div class="wrap split-grid reverse">
     <div class="open-mark reveal" aria-hidden="true">{{vignette:config}}<span class="open-badge">Apache-2.0</span></div>
     <div>
-      <p class="plate-label reveal">Fig. 8 · Standard ouvert</p>
+      <p class="plate-label reveal">Fig. 9 · Standard ouvert</p>
       <h2 id="open-title" class="reveal">Conçu comme un standard ouvert : personne ne possède votre canal</h2>
       <p class="reveal">Le format de transport, le manifeste et le premier profil optique sont décrits dans le dépôt public, avec des vecteurs de test produits par des scripts Python indépendants, et les décisions d'architecture y sont consignées. Aucun compte, aucun service obligatoire. Un émetteur ou un récepteur écrit d'après ces documents est compatible avec le format P0/V1 dès aujourd'hui ; le profil rapide, FF1, est décrit par le code de référence jusqu'à la spécification 1.0.</p>
       <p class="reveal">Le format reste expérimental, en version 0.x. Une spécification 1.0 est la prochaine étape ; elle est prévue pour couvrir le profil rapide.</p>
@@ -229,7 +248,7 @@ hero: on
 <section class="section night vision" aria-labelledby="vision-title">
   <div class="wrap">
     <div>
-      <p class="plate-label reveal">Fig. 9 · Vision</p>
+      <p class="plate-label reveal">Fig. 10 · Vision</p>
       <h2 id="vision-title" class="vision-quote reveal"><span class="grad">N'importe quel écran. N'importe quelle caméra. N'importe quel fichier. Un seul signal optique.</span></h2>
       <p class="reveal">Une émission que décoderaient une webcam modeste comme un téléphone récent, chacun à son rythme, avec le même fichier à l'arrivée. Le projet y travaille, et la <a href="{{url:research}}">page Recherche</a> montre le chemin parcouru.</p>
     </div>
@@ -242,7 +261,7 @@ hero: on
 
 <section class="section dawn" aria-labelledby="where-title">
   <div class="wrap">
-    <p class="plate-label reveal">Fig. 10 · Plateformes</p>
+    <p class="plate-label reveal">Fig. 11 · Plateformes</p>
     <h2 id="where-title" class="reveal">Le statut, plateforme par plateforme</h2>
     {{status-grid}}
     <p class="cta reveal">
@@ -263,8 +282,5 @@ hero: on
       <p class="reveal">La page de démonstration fait de ce navigateur un émetteur. Votre fichier n'est jamais envoyé au serveur : la lumière le porte jusqu'au téléphone. Le projet avance vite : ce que vous remarquez aujourd'hui peut encore changer la prochaine version.</p>
       <p class="reveal"><a class="button primary" href="{{url:try}}">Ouvrir la page de démonstration</a></p>
     </div>
-    <aside class="warning reveal" aria-label="Avertissement de photosensibilité">
-      <p><strong>Le signal scintille.</strong> Pendant l'envoi, l'écran change d'image de nombreuses fois par seconde. Les personnes atteintes d'épilepsie photosensible ou sensibles aux lumières clignotantes ne doivent pas le regarder.</p>
-    </aside>
   </div>
 </section>

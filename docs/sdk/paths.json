@@ -1,0 +1,43 @@
+{
+  "_doc": "Table unique des chemins du dépôt employés par la documentation des SDK : par tools/check_sdk_docs.py (sources admises, fichiers exclus de l'export public, données du site, exemples minimaux) et par docs/sdk/status.json (champ paths de chaque pile, qui nomme des clés de la table « repo »). Après un déplacement de dossiers, c'est ici qu'on corrige ; le contrôle vérifie que chaque chemin de « repo » existe dans git et que chaque chemin cité en code dans les pages existe aussi.",
+  "repo": {
+    "facade_tx": "crates/vorqalux-tx",
+    "facade_rx": "crates/vorqalux-rx",
+    "examples_rust": "examples/rust",
+    "c_header": "crates/capi/include/vorqalux.h",
+    "c_examples": "crates/capi/examples",
+    "c_library_rx": "crates/capi/rx",
+    "c_library_tx": "crates/capi/tx",
+    "kotlin_sdk": "apps/android/sdk",
+    "android_bridge_rx": "crates/ffi",
+    "android_bridge_tx": "crates/ffi-tx",
+    "web_sender": "web/sender",
+    "web_sender_module": "crates/web-tx",
+    "wasm_smoke": "crates/wasm-smoke"
+  },
+  "compiled_sources": [
+    "crates/*/examples/*",
+    "examples/*",
+    "crates/capi/examples/*",
+    "crates/capi/include/*",
+    "apps/android/sdk/src/test/*"
+  ],
+  "reference_texts": [
+    "web/sender/README.md"
+  ],
+  "excluded_from_public_export": [
+    "STATUS.md",
+    "README_AGENT*",
+    "docs/DIRECTIVE_*",
+    "docs/product/*",
+    "docs/backlog.csv",
+    "releases/*",
+    "docs/reports/PI_*",
+    "docs/reports/ANTERIORITE_*"
+  ],
+  "site_data": "site/data/targets.json",
+  "minimal_examples": {
+    "send": "crates/vorqalux-tx/examples/send_states.rs",
+    "receive": "crates/vorqalux-rx/examples/receive_states.rs"
+  }
+}

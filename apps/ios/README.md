@@ -1,0 +1,108 @@
+# VORQALUX pour iPhone (première version, 0.3.2)
+
+Application iOS de VORQALUX : recevoir un fichier affiché par un autre écran avec la caméra
+arrière, ou envoyer un fichier en l'affichant sur l'écran du téléphone. Même parcours et mêmes
+mots que l'application Android, en français et en anglais. iOS 16 au minimum, iPhone seulement.
+Aucun réseau, aucun SDK tiers, aucune mesure d'audience.
+
+État : écrite sur un poste Windows, **jamais compilée ni lancée** à ce jour. La première
+construction se fera sur Codemagic (voir plus bas).
+
+## Architecture
+
+```
+apps/ios/
+  project.yml              projet Xcode ENGENDRÉ par XcodeGen (le .xcodeproj n'est pas suivi)
+  VorqaluxC/module.modulemap   importe crates/capi/include/vorqalux.h en Swift (import VorqaluxC)
+  VORQALUX/
+    Core/      couche Swift sûre au-dessus de l'interface C (RxSession, TxSession, erreurs, chaînes)
+    Logic/     logique pure, testée en XCTest : plan de caméra, verrouillage, consentement,
+               étapes de l'écran, progression, zone d'émission, textes et formats
+    Receive/   caméra (AVCaptureSession), aperçu et cadre de visée, modèle et écran « Recevoir »
+    Send/      sélecteur de documents, modèle et écran « Envoyer », émission Metal (EmitterViewController)
+    UI/, App/  accueil, À propos, couleurs du kit, orientation
+    Resources/ chaînes fr et en, icône, PrivacyInfo.xcprivacy
+  VORQALUXTests/           XCTest (logique pure, textes, et boucle complète émission vers réception
+                           sur la vraie bibliothèque, sans caméra ni écran)
+tools/build-ios-libs.sh    bibliothèque Rust pour iOS (macOS)
+codemagic.yaml             (racine du dépôt) flux ios-test et ios-testflight
+```
+
+Bibliothèque Rust : les crates `vorqalux-capi-rx` et `vorqalux-capi-tx` sont compilées en
+bibliothèques statiques (`cargo rustc --crate-type staticlib`, les Cargo.toml ne déclarent que
+`cdylib`), pré-liées chacune en un objet où seuls les symboles `vqrx_` et `vqtx_` restent globaux
+(deux bibliothèques standard Rust dans une même application risqueraient des symboles en double),
+puis réunies dans `apps/ios/RustLibs/{ios,ios-sim}/libvorqalux.a`. Le script vérifie que les 37
+fonctions de l'en-tête, et elles seules parmi les `vq*_`, sont exportées. Aucune dépendance ne
+demande de compilateur C (pas de `cc` dans les dépendances normales ni de construction).
+
+Recevoir : caméra arrière grand-angle, 3840 × 2160 à 30 i/s (repli 1920 × 1080), sortie
+bi-planaire 420 pleine dynamique de préférence ; seul le plan Y passe à `vqrx_submit_frame`, avec
+l'horodatage de capture. Pose 8 ms et ISO 110 imposés quand la caméra le permet (sinon exposition
+automatique biaisée de −2 IL) ; mise au point et balance des blancs continues jusqu'à ce que l'écran
+émetteur soit vu, puis verrouillées ; nouvelle mesure après 5 s sans rien (10 s, puis 20 s). Accord
+avant chaque fichier (« Recevoir ce fichier ? »), reprise sans question d'un fichier déjà accepté.
+Fichier vérifié copié dans Documents (app Fichiers : Sur mon iPhone, VORQALUX), SHA-256 relu sur
+la copie, puis « Ouvrir avec » (feuille de partage).
+
+Envoyer : fichier copié par le sélecteur de documents, préparé (`vqtx_prepare_file`), avertissement
+de scintillement la première fois, compte à rebours de 2 s ensuite. Émission en paysage plein écran :
+cadence mesurée, zone sûre moins 8 pixels, format de l'émetteur Android (programme
+c2:3x4,c2:2x3,c4:3x4,c6:0x5, module 20, 50 ms par état, règle `fit_surface` de la bibliothèque).
+`vqtx_stage` remplit sur un fil de travail trois tampons Metal (RGBA) ; à chaque rafraîchissement
+(CADisplayLink, jusqu'à 120 Hz), `vqtx_on_vsync` décide, et l'état est copié tel quel dans l'image
+affichée. Luminosité au maximum puis rétablie, écran allumé, arrêt immédiat par un toucher, le
+passage en arrière-plan ou la mise en veille.
+
+## Construire sur un Mac
+
+Xcode récent, Homebrew, rustup.
+
+```
+brew install xcodegen
+tools/build-ios-libs.sh                 # RustLibs/ios et RustLibs/ios-sim
+cd apps/ios && xcodegen generate
+open VORQALUX.xcodeproj                 # choisir son équipe dans Signing pour un iPhone
+xcodebuild -project VORQALUX.xcodeproj -scheme VORQALUX \
+  -destination 'platform=iOS Simulator,name=iPhone 16' test
+```
+
+Les essais XCTest ne tournent que sur macOS (simulateur) : ils n'ont jamais tourné sur ce poste.
+
+## Construire sur Codemagic
+
+`codemagic.yaml` est à la racine du dépôt (Codemagic ne le cherche que là, et la construction a
+besoin des crates Rust). Flux `ios-test` : XcodeGen, bibliothèque Rust, construction et essais sur
+simulateur, sans secret. Flux `ios-testflight` : bibliothèque pour l'appareil, signature par
+l'API App Store Connect, archive, envoi à TestFlight. Variables attendues (groupe `vorqalux_asc`) :
+`APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_IDENTIFIER`, `APP_STORE_CONNECT_PRIVATE_KEY`,
+`CERTIFICATE_PRIVATE_KEY`, `VQ_APP_STORE_APPLE_ID` ; aucune valeur dans le dépôt.
+
+Côté App Store Connect : identifiant de paquet `com.vorqalux.app` à enregistrer (Identifiers), fiche
+d'application « VORQALUX » (iOS, langue principale français), clé API de rôle App Manager. La build
+arrive aux testeurs internes de l'équipe ; pour un groupe externe, décommenter `beta_groups`.
+
+## Fait, pas fait
+
+Fait : accueil, À propos, Recevoir (caméra, consentement, progression, fin, enregistrement dans
+Fichiers, Ouvrir avec), Envoyer (choix, préparation, avertissement, émission Metal, arrêt), textes
+fr et en, icône tirée du kit (`AppIcon/app-icon-ios.svg`, rendue en 1024 px opaque), manifeste de
+confidentialité, chaîne Codemagic, essais XCTest.
+
+Pas fait : extension de partage (« Envoyer avec VORQALUX » depuis une autre application), iPad,
+choix d'une autre caméra, mise au point par un toucher, réglages experts, journal d'émission,
+estimation de durée mesurée sur l'écran réel (elle part d'une zone probable), reprise d'un envoi.
+Rien n'a été compilé, lancé ni mesuré.
+
+## Protocole d'essai sur l'iPhone du propriétaire
+
+1. Installer la build depuis TestFlight ; ouvrir VORQALUX, accepter la caméra.
+2. Sur un ordinateur, ouvrir https://vorqalux.com/fr/essayer/, choisir une photo de 1 à 3 Mio, lancer l'envoi.
+3. iPhone : « Recevoir », viser la zone qui scintille à 30 à 50 cm, tout dans le cadre bleu.
+4. Répondre « Recevoir » à « Recevoir ce fichier ? » ; noter le temps jusqu'à « Fichier reçu ».
+5. « Ouvrir avec », vérifier la photo ; la retrouver dans Fichiers, Sur mon iPhone, VORQALUX.
+6. Refaire avec « Refuser » : le fichier ne doit plus être proposé tant que l'écran reste ouvert.
+7. iPhone : « Envoyer », choisir un fichier de 100 Kio à 1 Mio, lire l'avertissement, « J'ai compris ».
+8. Téléphone Android avec VORQALUX : « Recevoir », viser l'iPhone posé à plat, attendre « Fichier reçu ».
+9. Toucher l'écran de l'iPhone : l'envoi doit s'arrêter aussitôt et la luminosité revenir.
+10. Noter modèle d'iPhone, version d'iOS, durées et échecs, et joindre « Détails » de l'écran Recevoir.

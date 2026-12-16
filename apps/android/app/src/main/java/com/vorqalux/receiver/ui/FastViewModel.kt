@@ -4,7 +4,9 @@ import android.app.Application
 import android.content.Context
 import android.graphics.SurfaceTexture
 import android.net.Uri
+import android.os.Build
 import android.util.Log
+import android.webkit.MimeTypeMap
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,7 +21,9 @@ import com.vorqalux.receiver.core.FastSnapshot
 import com.vorqalux.receiver.core.NativeError
 import com.vorqalux.receiver.core.StoredSession
 import com.vorqalux.receiver.engine.AppStorage
+import com.vorqalux.receiver.engine.CopyMismatchException
 import com.vorqalux.receiver.engine.DeviceReading
+import com.vorqalux.receiver.engine.DownloadsSave
 import com.vorqalux.receiver.engine.ExportResult
 import com.vorqalux.receiver.engine.FastEngine
 import com.vorqalux.receiver.engine.MetricsSampler
@@ -28,6 +32,7 @@ import com.vorqalux.receiver.engine.SafExport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -85,6 +90,45 @@ class FastSettingsStore(context: Context) {
     }
 }
 
+/**
+ * Sessions FF1 à supprimer du stockage privé (identifiants de manifeste), parce que leur fichier
+ * a été copié et vérifié ailleurs ([ReceivedSave.dropPrivateCopy]). La suppression exige la
+ * session native fermée : elle est faite à la fermeture, ou à l'ouverture suivante si le
+ * processus a été arrêté entre-temps (liste gardée dans des préférences privées).
+ */
+class SavedCleanup(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences("vq_fast_saved", Context.MODE_PRIVATE)
+
+    @Synchronized
+    fun add(manifestId: String) {
+        prefs.edit { putStringSet(KEY, pending() + manifestId) }
+    }
+
+    @Synchronized
+    fun pending(): Set<String> = prefs.getStringSet(KEY, emptySet()).orEmpty().toSet()
+
+    @Synchronized
+    fun done(manifestId: String) {
+        prefs.edit { putStringSet(KEY, pending() - manifestId) }
+    }
+
+    private companion object {
+        const val KEY = "to_delete"
+    }
+}
+
+/** Copie automatique du fichier reçu dans Téléchargements (parcours simple, Android 10 et plus). */
+sealed interface DownloadState {
+    data object Idle : DownloadState
+    data class Running(val phase: String, val done: Long, val total: Long) : DownloadState
+
+    /** Copie vérifiée et publiée ; [name] : nom final donné par le système. */
+    data class Saved(val uri: Uri, val name: String, val mimeType: String, val wanted: String, val result: ExportResult) : DownloadState
+
+    /** Échec : le fichier reçu reste dans le stockage privé ; « Enregistrer » sert de repli. */
+    data class Failed(val failure: ReceivedSave.Failure, val message: String) : DownloadState
+}
+
 /** Phase de l'écran rapide. */
 enum class FastPhase { SETUP, OPENING, CAPTURE, FINALIZING, DONE }
 
@@ -100,6 +144,8 @@ data class FastUiState(
     val userPaused: Boolean = false,
     val final: FastFinal? = null,
     val export: ExportState = ExportState.Idle,
+    /** Parcours simple, Android 10 et plus : copie automatique dans Téléchargements. */
+    val download: DownloadState = DownloadState.Idle,
     val traceName: String? = null,
     val appTraceName: String? = null,
     val device: DeviceReading? = null,
@@ -129,6 +175,7 @@ data class FastUiState(
 class FastViewModel(app: Application) : AndroidViewModel(app) {
     private val store = FastSettingsStore(app)
     private val storage = AppStorage(app)
+    private val cleanup = SavedCleanup(app)
     val engine = FastEngine(File(app.filesDir, STORE_DIR))
     val camera = FastCamera(app) { y, w, h, rs, ps, ts, dropped -> engine.submit(y, w, h, rs, ps, ts, -1L, dropped) }
 
@@ -151,6 +198,8 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
     private val ctl = Dispatchers.IO.limitedParallelism(1)
 
     private var pollJob: Job? = null
+    /** Copie dans Téléchargements en cours (la fermeture attend sa fin). */
+    @Volatile private var downloadJob: Job? = null
     private var sampler: MetricsSampler? = null
     private var preview: SurfaceTexture? = null
     private var foreground = false
@@ -263,7 +312,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
         _ui.update {
             it.copy(
                 phase = FastPhase.OPENING, cameraId = cameraId, userPaused = false, error = null, info = null,
-                busy = "Ouverture de la session rapide…", final = null, export = ExportState.Idle,
+                busy = "Ouverture de la session rapide…", final = null, export = ExportState.Idle, download = DownloadState.Idle,
                 simple = simple, active = s, question = null, acceptError = null,
             )
         }
@@ -271,6 +320,8 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 // Fermeture précédente encore en cours (fil de fond) : le magasin serait pris.
                 if (!NativeCloser.awaitIdle(CLOSE_WAIT_MS)) error("[STORE_IN_USE] fermeture de la session précédente encore en cours")
+                // Copies vérifiées dont la session n'a pas pu être supprimée (processus arrêté).
+                purgeSaved()
                 val free = storage.freeBytes()
                 sessionBudget = free
                 val cfg = FastConfig(
@@ -431,7 +482,11 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
             // Un sondage lancé par une ouverture encore en cours au moment de l'appel est arrêté aussi.
             pollJob?.cancel()
             pollJob = null
+            // Copie dans Téléchargements en cours : menée à son terme avant de fermer (« Terminer »
+            // pendant la copie ne doit pas la perdre).
+            downloadJob?.join()
             closeAll()
+            purgeSaved()
             _snapshot.value = null
             _meter.value = null
             _ui.update { it.copy(phase = FastPhase.SETUP, busy = null, userPaused = false, active = null, question = null, acceptError = null) }
@@ -503,6 +558,83 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
             if (fin != null) _snapshot.value = fin.snapshot
             Log.i(TAG, "fin : ${fin?.status} ${fin?.reason} sha256_relu=${fin?.finalFile?.sha256Reread}")
             _ui.update { it.copy(phase = FastPhase.DONE, final = fin, busy = null) }
+            val u = _ui.value
+            if (ReceivedSave.autoSave(Build.VERSION.SDK_INT, u.simple, fin?.passed == true, u.download != DownloadState.Idle)) {
+                saveToDownloads()
+            }
+        }
+    }
+
+    /**
+     * Copie automatique du fichier reçu et vérifié dans Téléchargements (Android 10 et plus), hors
+     * du fil principal. Copie vérifiée : la session privée sera supprimée à la fermeture ([cleanup]).
+     * Échec : message simple et repli « Enregistrer » ; le fichier reçu reste dans le stockage privé.
+     */
+    private fun saveToDownloads() {
+        if (Build.VERSION.SDK_INT < ReceivedSave.DOWNLOADS_MIN_SDK) return
+        val ff = _ui.value.final?.finalFile ?: return
+        val expected = ff.manifestSha256 ?: ff.sha256
+        val name = ReceivedSave.displayName(ff.safeName)
+        val mime = ReceivedSave.mimeType(name) { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
+        _ui.update { it.copy(download = DownloadState.Running("copie", 0, ff.size)) }
+        downloadJob = viewModelScope.launch(Dispatchers.IO) {
+            val job = currentCoroutineContext()[Job]
+            try {
+                val copy = DownloadsSave.save(
+                    getApplication<Application>().contentResolver, File(ff.path), name, mime, expected,
+                    { phase, done, total -> _ui.update { it.copy(download = DownloadState.Running(phase, done, total)) } },
+                    { job?.isActive == false },
+                )
+                markSaved(ff.manifestId ?: _ui.value.final?.snapshot?.manifest?.manifestId, copy.result.verified)
+                Log.i(TAG, "copie dans Téléchargements vérifiée (${copy.result.bytesWritten} octets, type $mime, renommée : ${ReceivedSave.renamed(name, copy.displayName)})")
+                _ui.update { it.copy(download = DownloadState.Saved(copy.uri, copy.displayName, copy.mimeType, name, copy.result)) }
+            } catch (e: Throwable) {
+                Log.w(TAG, "copie dans Téléchargements", e)
+                val f = if (e is CopyMismatchException) ReceivedSave.Failure.MISMATCH else ReceivedSave.failureOf(e.message)
+                _ui.update { it.copy(download = DownloadState.Failed(f, e.message ?: e.javaClass.simpleName)) }
+            }
+        }
+    }
+
+    /** Copie vérifiée dans le parcours simple : session privée à supprimer dès qu'elle sera fermée. */
+    private fun markSaved(manifestId: String?, verified: Boolean) {
+        if (manifestId == null || !ReceivedSave.dropPrivateCopy(_ui.value.simple, verified)) return
+        cleanup.add(manifestId)
+        // Session déjà fermée (« Terminer » pendant la copie) : suppression tout de suite.
+        viewModelScope.launch(ctl) { purgeSaved() }
+    }
+
+    /**
+     * Supprime du stockage privé les sessions dont le fichier a été copié et vérifié ailleurs.
+     * Sans effet tant que la session native est ouverte (le cœur refuserait). Seule une session
+     * FINALISÉE est supprimée : une session du même fichier reprise entre-temps et encore
+     * incomplète est gardée (la reprise d'un transfert interrompu ne doit rien perdre). Fil : ctl
+     * ou fermeture en arrière-plan, jamais le fil principal.
+     */
+    private fun purgeSaved() {
+        if (engine.isOpen) return
+        val pending = cleanup.pending()
+        if (pending.isEmpty()) return
+        val stored = try {
+            engine.listSessions().sessions.associateBy { it.manifestId }
+        } catch (e: Throwable) {
+            Log.w(TAG, "liste des sessions avant suppression", e)
+            return
+        }
+        for (id in pending) {
+            val s = stored[id]
+            if (!ReceivedSave.purgeAllowed(exists = s != null, finalized = s?.finalized == true)) {
+                cleanup.done(id)
+                Log.i(TAG, "session gardée : fichier de nouveau en cours de réception")
+                continue
+            }
+            try {
+                val existed = s != null && engine.deleteSession(id)
+                cleanup.done(id)
+                Log.i(TAG, "copie vérifiée : session supprimée du stockage privé (existait : $existed)")
+            } catch (e: Throwable) {
+                Log.w(TAG, "suppression de la session après copie", e)
+            }
         }
     }
 
@@ -515,6 +647,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                 val res: ExportResult = SafExport.export(getApplication<Application>().contentResolver, File(ff.path), uri, expected) { phase, done, total ->
                     _ui.update { it.copy(export = ExportState.Running(phase, done, total)) }
                 }
+                markSaved(ff.manifestId ?: _ui.value.final?.snapshot?.manifest?.manifestId, res.verified)
                 _ui.update { it.copy(export = ExportState.Finished(res, uri)) }
             } catch (e: Throwable) {
                 _ui.update { it.copy(export = ExportState.Failed(e.message ?: e.javaClass.simpleName)) }
@@ -584,7 +717,10 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
         pollJob?.cancel()
         // Fermeture BLOQUANTE (caméra, mesures, vidage du pipeline natif) : jamais sur le fil
         // principal ; une ouverture suivante attend sa fin (NativeCloser.awaitIdle).
-        NativeCloser.submit { closeAll() }
+        NativeCloser.submit {
+            closeAll()
+            purgeSaved()
+        }
         super.onCleared()
     }
 

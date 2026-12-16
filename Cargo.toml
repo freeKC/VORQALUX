@@ -20,9 +20,13 @@ members = [
     "crates/vq-sys",
     "crates/vq-replay",
     "crates/vq-abi",
+    "crates/capi/common",
+    "crates/capi/rx",
+    "crates/capi/tx",
     "apps/cli",
     "apps/desktop",
     "apps/webcam-rx",
+    "examples/rust",
 ]
 
 [workspace.package]

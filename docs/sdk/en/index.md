@@ -1,0 +1,144 @@
+# VORQALUX SDKs
+
+Read this page before writing a line of code. It tells you which of the two libraries you need,
+what a transfer looks like from each side, and what your application has to do that the
+libraries cannot do for it. The code is on the next pages. The Rust and C examples, and the
+Kotlin test, are compiled and run by the project tests; the web extracts are copied from the
+element's own documentation and checked word for word.
+
+| Page | What you can do with it |
+|---|---|
+| [rust.md](rust.md) | Send and receive a file with the Rust crates `vorqalux-tx` and `vorqalux-rx` |
+| [c-cpp.md](c-cpp.md) | Send and receive from C with the experimental interface `vorqalux.h` |
+| [android.md](android.md) | Try the first draft of the Kotlin SDK `com.vorqalux.sdk` |
+| [web.md](web.md) | Put the `<vorqalux-sender>` element on a page |
+| [other-platforms.md](other-platforms.md) | Know where iOS, macOS, Meta Quest 3, .NET and Python stand |
+| [protocol.md](protocol.md) | Write your own implementation and check it against the published vectors |
+| [reference.md](reference.md) | Look up an error, a state or an event |
+
+Everything here is experimental. The crates are at 0.3.0, they live in the repository only (not
+on crates.io), and any 0.x release may break their API.
+
+VORQALUX is developed by APROGSYS (https://www.aprogsys.com, helpdesk@aprogsys.com). The
+repository is github.com/freeKC/VORQALUX.
+
+## An open protocol
+
+VORQALUX is designed to become an open standard. The code is under the Apache-2.0 licence. The
+format is described in the repository, in French, in its design documents. The repository holds
+reference code for both directions and test vectors produced by oracles written apart from that
+code. Anyone can write an implementation from these documents. A transfer involves no server,
+no account, and no network or radio link.
+
+Where it stands on 2026-12-16: the specification 1.0 is still being prepared, the optical
+formats in use are experimental, no standards body has adopted anything, and no independent
+implementation of the whole protocol exists yet. [protocol.md](protocol.md) shows what you can
+already check.
+
+## Two libraries, one direction each
+
+`vorqalux-tx` sends. It reads a file, computes its fingerprints, and hands you the images to put
+on a screen, one buffer of 8-bit luminance per image. It never draws anything. Your window, canvas
+or GPU code shows the image.
+
+`vorqalux-rx` receives. You give it camera images; it finds the signal, decodes it, keeps the
+parts that pass their checks and rebuilds the file. It never opens a camera.
+
+An app that only sends links `vorqalux-tx` alone. The project checks, on every run of its CI
+script, that the emission crate holds no reception code and the reverse.
+
+## How a transfer works
+
+The sender shows a sequence of images on a screen. We call each image a state. Receivers film
+the screen. Nothing goes back: the sender does not know who is watching, or whether anyone is.
+It sends the same stream to everybody and loops over the file until the user stops it.
+
+The data travels in a fountain code. Any large enough set of pieces rebuilds the file, so a
+receiver can start late, look away, or miss images; it only takes longer.
+
+On the sending side, your loop is short. Prepare the file once (the library reads it to compute
+its SHA-256, a Merkle tree over its 256 KiB chunks, and a 256-byte manifest). Choose the size of
+the frame in physical pixels, so that it fits the area of screen you have. Then ask for the next
+state, show it for its hold time, and ask again. The Windows and Android apps hold each state
+50 ms, which is 6 refreshes of a 120 Hz screen.
+
+On the receiving side, you open a store, a folder or memory. You pass every camera image, as its
+Y plane, to the decoder, and the decoded states to the receiver. When a manifest has been read,
+the receiver waits for consent: you show the announced name and size, the user answers, you call
+`confirm`. Chunks are then rebuilt and each one is checked against the Merkle root. When all are
+verified, `finalize` hashes the whole file, compares the SHA-256 with the manifest, and only then
+publishes it.
+
+## Words used on these pages
+
+| Word | Meaning |
+|---|---|
+| Chunk | 256 KiB (262 144 bytes) of the file, rebuilt and verified on its own |
+| Manifest | 256 bytes repeated in the stream: size, SHA-256, Merkle root, name. Its hash, `manifest_id`, identifies the transfer |
+| State | One image of the stream: blocks of coded data, a counter, a session tag |
+| Profile | The optical format of the states. FF1 (and its mixed-type revision FF1-H) is used by the apps; P0 is older. LDPC codes 0 to 3 are accepted by default, 4 to 6 only on request |
+| Hold time | How long a state stays on screen; the camera must catch it at least once |
+| Consent | The receiver never takes a new file on its own; the app asks the user and calls `confirm`. Calling `confirm` for another file closes the transfer in progress, so finish one before accepting the next |
+| Resume | With a folder store, verified chunks stay on disk. Seeing the same manifest again, even after a restart, continues the transfer. The Rust receiver does so without asking again (`ManifestOutcome::Resumed`) unless you call `set_resume_needs_confirmation(true)`; the C and Kotlin receivers always offer the file again and wait for your answer |
+| Received name | Comes from the sender, so it is never used as a path. The file is published under a sanitized name (`safe_name`) |
+
+## What your application must do
+
+Warn about flicker. The signal switches small areas of the screen between dark and light many
+times per second, which can trigger seizures in people with photosensitive epilepsy. No
+VORQALUX profile has been characterized as safe, and conformity with WCAG 2.3.1 (three flashes or
+below threshold) has not been checked. A sender must show a warning before the first state,
+start only on a deliberate action of the user, keep a stop control working for the whole
+emission, and never start the signal by itself in a preview or a video.
+
+Stop at once when asked. Stopping means you stop asking for states and draw a neutral image at
+the next refresh. The Windows app stops on Escape; the Android app on a tap on the signal, its
+stop button, Back, or going to the background.
+
+Copy the received file out yourself. The receiver writes only inside its store (with a folder
+store: `sessions/<manifest id>/final/<safe name>`). Moving it to the user's files, without
+overwriting anything, is up to you.
+
+Present it for what it is. The SHA-256 check proves that the file arrived intact; it says nothing
+about who sent it, and the stream is readable by any camera that sees the screen. Encryption with
+a code shared by sender and receiver is on the roadmap, not in the libraries. In a company,
+VORQALUX is an optical channel that is authorized, controlled and auditable like any other, never
+a way around the rules of an information system.
+
+## What is guaranteed today
+
+These hold in the current code and are exercised by the project tests. A file is published only
+when the SHA-256 of the rebuilt file equals the manifest's, and a chunk is kept only when its
+Merkle proof passes. The received name never becomes a path. The libraries open no network
+connection, and the sender takes no input from any receiver. Images and bytes are parsed with
+bounds; the largest file accepted by default is 100 GiB.
+
+What is not: no speed and no success rate in real conditions; the examples on these pages run
+without screen or camera. The profiles may change or stop being read by a future version. The
+stream is not encrypted. The Rust errors have no stable numeric codes (the C and Kotlin ones
+have). The layout of the store on disk is not specified; do not read it directly.
+
+The `runtime` and `interne` modules of each crate sit outside the reviewed list of exports. They
+hold the internal engine of the apps and helpers of the research tools, and can change without
+notice. The examples touch neither.
+
+## Status by stack and direction
+
+Generated from `docs/sdk/status.json`, the one status file of the SDKs, which the website reads
+too. In
+the cells: Available means published and supported; Experimental, working in the repository and
+unstable; In progress, first draft being written; Planned, nothing written yet.
+
+<!-- status-table:begin -->
+| Stack | Emission (send) | Reception (receive) | Page |
+|---|---|---|---|
+| Rust: vorqalux-tx, vorqalux-rx | Experimental. Crate vorqalux-tx, in the repository only (not on crates.io), unstable 0.x API. Prepares a file and produces the images to show, as CPU buffers. The examples run in the project tests. | Experimental. Crate vorqalux-rx, in the repository only (not on crates.io), unstable 0.x API. Decodes 8-bit luma camera images, rebuilds the file and checks its SHA-256. The examples run in the project tests. | [rust.md](rust.md) |
+| Android: Kotlin SDK com.vorqalux.sdk | In progress. First draft, not yet used by the Android app: the package com.vorqalux.sdk calls the C libraries through JNI and is tested on a PC's JVM, not on a device. The app still sends through its internal bridge (libvq_ffi_tx.so). | In progress. First draft, not yet used by the Android app, tested on a PC's JVM only. The app receives through its internal bridge (libvq_ffi.so). | [android.md](android.md) |
+| Web: element &lt;vorqalux-sender&gt; (WebAssembly) | Experimental. An HTML element and a WebAssembly module that send a file of up to 32 MiB from a web page. Three files sent from Chrome on a laptop reached an Android phone intact (MEASUREMENT, one set of devices). | Planned. No receiver in the browser. The decoding layers compile to WebAssembly and a test decodes images under Node, without a camera. | [web.md](web.md) |
+| C: vorqalux.h (vorqalux_tx, vorqalux_rx) | Experimental. Experimental ABI 3.0: library vorqalux_tx, 19 functions vqtx_. Its C example sends states that the Rust and C receivers read back (TEST, Windows, MSVC). | Experimental. Library vorqalux_rx, 18 functions vqrx_. Its C example rebuilds the same file as the Rust receiver (TEST, Windows, MSVC). Not built for Linux, Android or macOS yet. | [c-cpp.md](c-cpp.md) |
+| C++ | Planned. A small header-only C++ wrapper over the C interface. Nothing written. | Planned. Same as emission. | [c-cpp.md](c-cpp.md) |
+| Apple: Swift (iOS, iPadOS, macOS) | Planned. Over the C interface. Nothing built, no Apple device tested. | Planned. Same as emission. | [other-platforms.md](other-platforms.md) |
+| Meta Quest 3 | Planned. Long term, through the Android SDK. No headset tested. | Planned. Same as emission. Access to the headset cameras is not verified. | [other-platforms.md](other-platforms.md) |
+| .NET (C#) | Planned. Through P/Invoke over the C interface. Nothing written. | Planned. Same as emission. | [other-platforms.md](other-platforms.md) |
+| Python | Planned. Over the C interface or the Rust API. Nothing written. | Planned. Same as emission. | [other-platforms.md](other-platforms.md) |
+<!-- status-table:end -->

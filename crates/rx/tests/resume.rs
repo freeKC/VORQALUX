@@ -364,3 +364,41 @@ fn final_sha_mismatch_reverifies_and_revokes_bad_chunk() {
     assert_ne!(rx.chunk_state(victim), Some(ChunkState::Verified));
     finish(&mut rx, &mut tx, &data, 401);
 }
+
+/// Reprise soumise à l'accord (`set_resume_needs_confirmation`, ABI C 3.0, ADR 0018) : la session
+/// persistée revue n'est PAS reprise d'elle-même ; elle est proposée en attente, marquée
+/// reprenable, et ne reprend qu'à la confirmation. Sans le réglage : reprise automatique.
+#[test]
+fn persisted_session_waits_for_confirmation_when_asked() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let data = random_bytes(300_000, 11);
+    let tx = Tx::from_bytes(dir.path(), "accord.bin", &data);
+    let root = dir.path().join("rx");
+    let mut rx = Receiver::open(&root, Limits::default()).expect("open");
+    common::announce(&mut rx, &tx);
+    drop(rx);
+
+    let mut rx = Receiver::open(&root, Limits::default()).expect("réouverture");
+    rx.set_resume_needs_confirmation(true);
+    assert_eq!(
+        rx.ingest_manifest(tx.tag, &tx.bytes),
+        IngestOutcome::Manifest(ManifestOutcome::AwaitingConfirmation)
+    );
+    assert_eq!(rx.state(), RxState::AwaitConfirmation);
+    assert!(
+        rx.session_dir().is_none(),
+        "aucune session active avant l'accord"
+    );
+    let pending = rx.pending_manifest().expect("offre en attente");
+    assert!(pending.resumable, "offre marquée reprenable");
+    rx.confirm(pending.manifest_id).expect("accord");
+    assert!(rx.session_dir().is_some(), "session reprise après l'accord");
+    drop(rx);
+
+    let mut rx = Receiver::open(&root, Limits::default()).expect("réouverture 2");
+    assert_eq!(
+        rx.ingest_manifest(tx.tag, &tx.bytes),
+        IngestOutcome::Manifest(ManifestOutcome::Resumed),
+        "réglage par défaut : reprise automatique inchangée"
+    );
+}

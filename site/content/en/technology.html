@@ -1,5 +1,5 @@
 title: How screen-to-camera file transfer works
-description: How VORQALUX turns a file into light and back: Merkle tree, RaptorQ fountain code, LDPC-protected optical frames, camera capture, SHA-256 check.
+description: How VORQALUX turns a file into light and back: Merkle tree, RaptorQ fountain code, LDPC-corrected optical frames, camera capture, SHA-256 check.
 keywords: screen to camera, optical file transfer, RaptorQ, fountain code, one-way transfer, air gap
 ---
 <section class="page-head head-rays">
@@ -14,7 +14,7 @@ keywords: screen to camera, optical file transfer, RaptorQ, fountain code, one-w
 
 <section class="section principle-band" aria-label="Principle">
   <div class="wrap">
-    {{shot:principle|<span class="tag tag-measured">Demonstrated</span> The principle: a screen shows the file as images that change very fast, light carries the data, a camera reads it, and the file is rebuilt, then verified. Illustration: the pattern drawn on the screen is not a real VORQALUX frame.}}
+    {{shot:principle|<span class="tag tag-measured">Demonstrated</span> The principle: a screen shows the file as images that change very fast, light carries the data, a camera reads it, and the file is rebuilt, then verified.}}
   </div>
 </section>
 
@@ -55,9 +55,20 @@ keywords: screen to camera, optical file transfer, RaptorQ, fountain code, one-w
       </div>
       <div>
         <h3>Why a SHA-256 at the end</h3>
-        <p>The sender announces the file in a manifest: name, size and fingerprint. Chunks are checked against a Merkle tree as they arrive, and the file is published only when its complete SHA-256 matches the manifest. A file that is not identical is never handed over.</p>
+        <p>The sender announces the file in a manifest: name, size and fingerprint. Chunks are checked against a Merkle tree as they arrive, and the file is published only when its complete SHA-256 matches the manifest. A file that is not identical is never handed over. This is a guarantee of integrity: the file received is identical, bit for bit, to the one announced. Encrypting the content is another matter; for sensitive content, encryption with a code is coming.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="section split" aria-labelledby="many-title">
+  <div class="wrap split-grid">
+    <div>
+      <h2 id="many-title">One signal, as many receivers as you like</h2>
+      <p>The sender never waits for anyone: every camera that sees the screen collects the same images and rebuilds the file on its own, at its own pace. That holds by construction; two physical receivers at once have not been measured yet.</p>
+      <p class="scene-tag"><span class="tag tag-rule">By construction</span></p>
+    </div>
+    {{scene:one-to-many}}
   </div>
 </section>
 
@@ -70,7 +81,7 @@ keywords: screen to camera, optical file transfer, RaptorQ, fountain code, one-w
     </div>
     <figure class="diagram">
       {{diagram:03-resume|Four stages of a transfer: start, interrupted with progress kept, resumed, then verified by SHA-256}}
-      <figcaption><span class="tag tag-measured">Demonstrated</span> Persistent resume measured once. The percentages are illustrative, not a benchmark.</figcaption>
+      <figcaption><span class="tag tag-measured">Demonstrated</span> Persistent resume measured once.</figcaption>
     </figure>
   </div>
 </section>
@@ -84,7 +95,7 @@ keywords: screen to camera, optical file transfer, RaptorQ, fountain code, one-w
       <div><dt>FF1</dt><dd>The fast profile: luminance cells grouped into blocks protected by soft-decision LDPC codes. It carries the measured rates shown on this site.</dd></div>
       <div><dt>FF1-H</dt><dd>A revision of FF1 that mixes several block types in one emission, so that receivers of different quality each find something they can read. A first step towards the universal profile under study.</dd></div>
     </dl>
-    {{shot:app-send|<span class="tag tag-measured">Real frame</span> An FF1 image as shown by the Android application while sending (screenshot, interface in French). Unlike the illustrations, this is a real VORQALUX frame: markers in the corners, rulers on the sides, data in the middle.}}
+    {{shot:app-send|<span class="tag tag-measured">Real frame</span> An FF1 image as shown by the Android application while sending (screenshot, interface in French): markers in the corners, rulers on the sides, data in the middle.}}
   </div>
 </section>
 
@@ -105,11 +116,7 @@ keywords: screen to camera, optical file transfer, RaptorQ, fountain code, one-w
 <section class="section" aria-labelledby="safety-title">
   <div class="wrap">
     <h2 id="safety-title">Precautions and consent</h2>
-    <div class="cols-3">
-      <div class="card">
-        <h3>Flicker warning</h3>
-        <p>The signal flickers, full screen. The Android application shows a photosensitivity warning before the first send. People with photosensitive epilepsy or sensitivity to flashing light should not look at it.</p>
-      </div>
+    <div class="cols-2">
       <div class="card">
         <h3>Immediate stop</h3>
         <p>An emission can always be stopped at once. Since the sender receives nothing, stopping it is the only control it needs.</p>

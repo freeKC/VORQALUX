@@ -315,7 +315,7 @@ button.button { font: inherit; font-weight: 700; cursor: pointer; }
 }
 .warning p:last-child { margin-bottom: 0; }
 .warning h2 { font-size: 1.25rem; letter-spacing: -0.01em; }
-.warning h2::before, .warning > p:first-child strong:first-child::before {
+.warning h2::before, .warning > p:first-child strong:first-child::before, .warning-compact > strong:first-child::before {
   content: "\26A0\FE0E"; color: var(--warning); margin-right: .45em; font-weight: 700;
 }
 
@@ -369,7 +369,10 @@ button.button { font: inherit; font-weight: 700; cursor: pointer; }
 }
 .hero-inner { position: relative; }
 .display { font-size: clamp(3rem, 6.6vw, 6.6rem); line-height: 1; letter-spacing: -0.05em; font-weight: 850; max-width: 11ch; margin-bottom: .3em; }
-.display .line { display: block; padding-bottom: .06em; }
+/* Lignes du titre : assez de marge pour les jambages (g, p, y, ç) et les accents, que le texte en
+   dégradé (background-clip: text) ne peint que dans la boîte de la ligne ; marges négatives pour garder
+   l'interligne serré. */
+.display .line { display: block; padding: .08em 0 .22em; margin: -.08em 0 -.16em; }
 .hero .lead { max-width: 34rem; }
 .hero-note { margin-top: 2.2rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
 .motto { font-size: .8rem; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; color: var(--ink); }
@@ -591,7 +594,9 @@ button.button { font: inherit; font-weight: 700; cursor: pointer; }
   background: linear-gradient(var(--bg-deep), var(--bg-deep)) padding-box, var(--grad-soft) border-box; border: 1px solid transparent;
   box-shadow: var(--shadow), 0 0 120px -40px rgba(67, 221, 255, .7);
 }
-vorqalux-sender { display: block; width: 100%; height: clamp(30rem, 72vh, 48rem); }
+/* Hauteur de la zone dans la page : l'émission passe en plein écran au départ ; dans la page, le
+   panneau du composant reste visible sans défiler sur un écran de portable. */
+vorqalux-sender { display: block; width: 100%; height: clamp(22rem, 52vh, 44rem); }
 vorqalux-sender:not(:defined) { display: none; }
 vorqalux-receiver { display: block; width: 100%; }
 vorqalux-receiver:not(:defined) { display: none; }
@@ -998,9 +1003,9 @@ vorqalux-receiver:not(:defined) { display: none; }
 .scenes { display: grid; gap: 0; margin-top: 2.2rem; border-top: 1px solid var(--line-strong); }
 .scene { display: grid; gap: 1rem 2.4rem; padding: 2rem 0; border-bottom: 1px solid var(--line); align-items: start; }
 @media (min-width: 52rem) {
-  .scene { grid-template-columns: 13rem 1fr; }
-  .scene:nth-child(even) { grid-template-columns: 1fr 13rem; }
-  .scene:nth-child(even) .vignette { order: 2; }
+  .scene { grid-template-columns: 18rem 1fr; }
+  .scene:nth-child(even) { grid-template-columns: 1fr 18rem; }
+  .scene:nth-child(even) .vignette, .scene:nth-child(even) .anim-scene { order: 2; }
 }
 .scene .vignette { width: 13rem; height: auto; }
 .scene h3 { font-size: clamp(1.3rem, 2.2vw, 1.7rem); }
@@ -1100,3 +1105,65 @@ vorqalux-receiver:not(:defined) { display: none; }
 .about-facts { margin-top: 1.6rem; }
 .swipe-hint { display: none; font-size: .82rem; color: var(--muted); margin-top: .6rem; }
 @media (max-width: 47.99rem) { .swipe-hint { display: block; } }
+/* Zone d'émission (accueil et page Essayer). */
+.send-section { padding-block: clamp(2.5rem, 5vw, 4rem); }
+.send-head { max-width: 46rem; margin-bottom: 1.2rem; }
+.send-head h2 { margin-bottom: .4rem; }
+.sender-zone .demo-stage { padding-top: .6rem; }
+.sender-zone .demo-stage::before { display: none; }
+.sender-zone .demo-file { margin: .6rem 0 0; }
+.sender-get { margin-top: 1rem; }
+.warning-compact { margin: 0; padding: .55rem .9rem; font-size: .88rem; line-height: 1.45; border-radius: 12px; max-width: 60rem; }
+.page-head-compact { padding: clamp(5.6rem, 8vw, 6.6rem) 0 clamp(.8rem, 1.6vw, 1.2rem); }
+.page-head-compact h1 { font-size: clamp(2rem, 4vw, 3.1rem); max-width: 34ch; margin-bottom: .5rem; }
+.page-head-compact .lead { font-size: 1.02rem; max-width: 46rem; }
+.demo-top { padding-top: clamp(.6rem, 1.4vw, 1rem); }
+/* L'écran du site (le « téléviseur ») : le flux s'affiche dedans comme une vidéo dans un lecteur.
+   Aussi large que possible, au format 16:9, sans marge intérieure ; rien ne passe par-dessus la
+   trame (pas de reflet, de dégradé ni d'animation) : bordure et halo restent à l'extérieur. */
+.sender-zone .demo-stage { width: min(calc(100vw - 2rem), 92rem); margin-left: calc(50% - min(calc(100vw - 2rem), 92rem) / 2); }
+.sender-zone .demo-frame {
+  padding: 0; min-height: 0; display: block; border-radius: 18px; background: #000;
+  border: clamp(6px, .9vw, 12px) solid #0B1622; box-shadow: 0 0 0 1px rgba(67, 221, 255, .35), 0 30px 80px -40px rgba(67, 221, 255, .55);
+}
+.sender-zone vorqalux-sender { height: auto; aspect-ratio: 16 / 9; min-height: 18rem; }
+.sender-zone .demo-frame .demo-fallback { padding: 3rem 1.5rem; }
+.tv-stand { display: block; margin: 0 auto; width: 22%; height: 14px; border-radius: 0 0 10px 10px; background: #0B1622; box-shadow: 0 1px 0 rgba(67, 221, 255, .25); }
+.tv-stand::after { content: ""; display: block; margin: 14px auto 0; width: 160%; transform: translateX(-18.75%); height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, rgba(67, 221, 255, .55), transparent); }
+.sender-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin: .7rem 0 0; }
+.sender-actions .demo-file { margin: 0; }
+.pick-file { position: relative; }
+.pick-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.sender-zone.is-dragging .demo-frame { box-shadow: 0 0 0 2px var(--accent-fill), 0 30px 80px -30px rgba(67, 221, 255, .8); }
+/* Bibliothèques vorqalux-tx et vorqalux-rx. */
+.libs { margin-top: 1.6rem; }
+.lib-grid { display: grid; gap: 1.2rem; }
+@media (min-width: 48rem) { .lib-grid { grid-template-columns: 1fr 1fr; } }
+.lib-card { padding: 1.4rem 1.5rem; border: 1px solid var(--line-strong); border-radius: 18px; background: color-mix(in srgb, var(--bg-deep) 70%, transparent); }
+.lib-card h3 { margin: .2rem 0 .6rem; font-size: 1.5rem; }
+.lib-card h3 code { font: 750 1.35rem/1.2 var(--mono); color: var(--accent); }
+.lib-verb { margin: 0; font: 700 .72rem/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.lib-used { color: var(--ink-soft); font-size: .95rem; }
+.lib-links { margin: .8rem 0 0; font-size: .9rem; }
+.lib-runs { margin-top: 1.2rem; color: var(--ink-soft); font-size: .95rem; max-width: 62rem; }
+/* Pas-à-pas pour intégrer l'émetteur Web. */
+.embed-steps { list-style: none; counter-reset: embed; margin: 1.8rem 0 0; padding: 0; display: grid; gap: 1.6rem; max-width: 62rem; }
+.embed-steps > li { counter-increment: embed; position: relative; padding-left: 3.2rem; }
+.embed-steps > li::before { content: counter(embed); position: absolute; left: 0; top: .1rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; font: 700 .95rem/1 var(--mono); color: var(--accent); border: 1px solid var(--line-strong); }
+.embed-steps h3 { margin: .25rem 0 .4rem; }
+.embed-lab { margin: 1rem 0 .4rem; font-weight: 700; }
+.embed-code { margin: 0; }
+.embed-short { margin-top: 1.2rem; color: var(--ink-soft); max-width: 62rem; }
+.copy-btn { margin-left: .7rem; font: 650 .75rem/1 var(--font); color: #A6BBD0; background: transparent; border: 1px solid rgba(166, 187, 208, .35); border-radius: 999px; padding: .3rem .7rem; cursor: pointer; }
+.copy-btn:hover { color: #E3ECF4; }
+/* Scènes animées des pages intérieures (static/js/scenes.js) ; dessin fixe sans JavaScript. */
+.anim-scene { position: relative; margin: 0; width: 100%; max-width: 30rem; aspect-ratio: 16 / 8; }
+.anim-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.anim-scene .scene-static { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity .6s var(--ease); }
+.anim-scene .scene-static .vignette { width: 78%; height: auto; }
+.anim-scene.is-live .scene-static { opacity: 0; }
+.anim-scene.small { max-width: 15rem; aspect-ratio: 16 / 7; }
+.scene .anim-scene { max-width: 18rem; }
+.scene-aside { margin: 1.4rem 0 0; max-width: 34rem; }
+.target-scene { margin: .6rem 0 .2rem; }
+.split-grid > .anim-scene { justify-self: center; max-width: 34rem; }

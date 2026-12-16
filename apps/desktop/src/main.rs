@@ -5,6 +5,7 @@
 //!
 //! ```text
 //! vorqalux [gui [FICHIER]]
+//! vorqalux FICHIER          (forme courte de `gui FICHIER` : Explorateur, « Envoyer vers »)
 //! vorqalux displays [--json]
 //! vorqalux send FICHIER [--display N] [--lanes b|bhvd] [--scale S] [--slow] [--seconds T]
 //!                       [--schedule joint[:W]|p0] [--no-overlay] [--report FICHIER.json]
@@ -64,13 +65,14 @@ mod selftest;
 mod win32;
 mod window_surface;
 
+use std::ffi::OsString;
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 use std::time::Instant;
 
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
 // Runtime d'émission, descendu dans la façade vorqalux-tx à MIG-8c : les modules gardent leurs
 // noms courts (`crate::cadence`, `crate::txlog`…) dans toute l'application.
 use vorqalux_tx::p0::LaneSet;
@@ -307,15 +309,38 @@ fn init_log() {
     }
 }
 
+/// Forme courte `vorqalux FICHIER [AUTRES…]`, celle de l'Explorateur (« Envoyer vers », fichier
+/// glissé sur l'exécutable, « Ouvrir avec ») : réécrite en `vorqalux gui FICHIER`, c'est-à-dire
+/// l'écran Envoyer ouvert sur ce fichier. Rien n'est émis sans le parcours habituel :
+/// avertissement de scintillement (validé une fois par poste) puis compte à rebours de 3 s,
+/// annulable, fenêtre au premier plan (gui.rs). Quand l'Explorateur passe plusieurs fichiers,
+/// seul le premier est pris. Ne s'applique que si le premier argument n'est ni une option ni le
+/// nom d'une sous-commande et désigne un fichier existant (`is_file`) : toute autre ligne de
+/// commande est rendue telle quelle à clap.
+fn implicit_gui_args(
+    args: Vec<OsString>,
+    is_file: impl Fn(&std::path::Path) -> bool,
+) -> Vec<OsString> {
+    let Some(first) = args.get(1) else {
+        return args;
+    };
+    let option = first.as_encoded_bytes().starts_with(b"-");
+    let named = first == "help" || Cli::command().find_subcommand(first).is_some();
+    if option || named || !is_file(std::path::Path::new(first)) {
+        return args;
+    }
+    vec![args[0].clone(), OsString::from("gui"), first.clone()]
+}
+
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().collect();
+    let args = implicit_gui_args(std::env::args_os().collect(), std::path::Path::is_file);
     // Console : uniquement si une sous-commande est donnée (le mode graphique n'en a pas).
     let gui_only = args.len() == 1 || args.get(1).is_some_and(|a| a == "gui");
     if !gui_only {
         win32::attach_parent_console();
     }
     init_log();
-    let cli = match Cli::try_parse() {
+    let cli = match Cli::try_parse_from(&args) {
         Ok(c) => c,
         Err(e) => {
             let _ = e.print();
@@ -1393,6 +1418,47 @@ mod tests {
             Some(c) => assert_eq!(v["git_commit"], c),
             None => assert!(v["git_commit"].is_null()),
         }
+    }
+
+    fn os(v: &[&str]) -> Vec<OsString> {
+        v.iter().map(OsString::from).collect()
+    }
+
+    /// Forme courte de l'Explorateur (« Envoyer vers ») : `vorqalux FICHIER` ouvre l'écran
+    /// Envoyer sur ce fichier (`gui FICHIER`, donc avertissement et compte à rebours avant toute
+    /// émission) ; le premier fichier seulement ; options, sous-commandes et chemins qui ne
+    /// désignent pas un fichier sont rendus intacts à clap.
+    #[test]
+    fn explorer_file_argument_opens_the_send_screen() {
+        let yes = |_: &std::path::Path| true;
+        let no = |_: &std::path::Path| false;
+        let doc = r"C:\Users\x\Documents\rapport final.pdf";
+        let a = implicit_gui_args(os(&["vorqalux", doc]), yes);
+        assert_eq!(a, os(&["vorqalux", "gui", doc]));
+        match Cli::try_parse_from(&a).unwrap().command {
+            Some(Cmd::Gui { file }) => assert_eq!(file, Some(PathBuf::from(doc))),
+            other => panic!("{other:?}"),
+        }
+        // Plusieurs fichiers choisis : le premier seulement.
+        let a = implicit_gui_args(os(&["vorqalux", doc, r"C:\b.bin", r"C:\c.bin"]), yes);
+        assert_eq!(a, os(&["vorqalux", "gui", doc]));
+        // Inchangés : rien, options, sous-commandes (même si un fichier porte ce nom), « help »,
+        // chemin qui n'est pas un fichier (clap le refuse ensuite).
+        for v in [
+            &["vorqalux"][..],
+            &["vorqalux", "--version"],
+            &["vorqalux", "-h"],
+            &["vorqalux", "send", "f.bin", "--slow"],
+            &["vorqalux", "gui", doc],
+            &["vorqalux", "displays"],
+            &["vorqalux", "simulate", "f.bin"],
+            &["vorqalux", "help"],
+        ] {
+            assert_eq!(implicit_gui_args(os(v), yes), os(v), "{v:?}");
+        }
+        let absent = os(&["vorqalux", r"C:\absent.bin"]);
+        assert_eq!(implicit_gui_args(absent.clone(), no), absent);
+        assert!(Cli::try_parse_from(&absent).is_err());
     }
 
     /// `--txlog` et `--report` sont analysés pour `send` et `selftest` ; `simulate` prend ses

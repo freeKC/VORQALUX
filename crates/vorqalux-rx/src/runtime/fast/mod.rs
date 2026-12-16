@@ -776,7 +776,8 @@ impl FastSession {
     pub fn create(store: &Path, config_json: &str) -> Result<FastSession, FfiError> {
         let cfg = FastConfig::parse(config_json)?;
         let lease = StoreLease::acquire(store)?;
-        let rx = Receiver::open(lease.path(), cfg.limits())?;
+        let mut rx = Receiver::open(lease.path(), cfg.limits())?;
+        rx.set_resume_needs_confirmation(cfg.resume == config::Resume::Manual);
         let fusion = MultiCollector::new(Ff1Ingest::new(rx, cfg.codes()), cfg.collector_limits());
         let core = IngestCore::new(fusion, &cfg)?;
         let shared = Arc::new(Shared {

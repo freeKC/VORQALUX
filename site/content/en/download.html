@@ -8,16 +8,13 @@ keywords: download, Android app, Windows app, offline file transfer app, APK, Gi
     {{breadcrumb}}
     <p class="eyebrow">Download</p>
     <h1>Downloads and installation</h1>
-    <p class="lead">One status line per platform. A download link appears here only once a build is actually published; until then, the page says what exists and what does not.</p>
+    <p class="lead">One status line per platform, and a download link for each published build.</p>
   </div>
 </section>
 
 <section class="section" aria-labelledby="targets-title">
   <div class="wrap">
     <h2 id="targets-title" class="visually-hidden">Platforms</h2>
-    <aside class="warning" aria-label="Photosensitivity warning">
-      <p><strong>The signal flickers, full screen.</strong> People with photosensitive epilepsy or sensitivity to flashing light should not look at a screen that is sending.</p>
-    </aside>
     {{targets}}
   </div>
 </section>
@@ -28,7 +25,7 @@ keywords: download, Android app, Windows app, offline file transfer app, APK, Gi
     <h2 id="gallery-title">The application in pictures</h2>
     <p class="section-lead">The images prepared for the store listing: two illustrations, then four screenshots of the application, whose interface is in French for now.</p>
     <div class="gallery gallery-wide">
-      {{shot:app-principle|<span class="tag tag-plain">Illustration</span> The principle in three steps. The pattern on the screen is not a real frame.}}
+      {{shot:app-principle|The principle in three steps.}}
       {{shot:app-devices|<span class="tag tag-dev">In development</span> The combinations the applications are built for. Computer to phone: measured. Phone to computer webcam: informal trials. Phone to phone: not tried yet.}}
       {{shot:app-home|Home screen: <span lang="fr">Envoyer</span> (Send) and <span lang="fr">Recevoir</span> (Receive).}}
       {{shot:app-about|About: version, offline operation, flashing screen warning and consent.}}
@@ -42,8 +39,8 @@ keywords: download, Android app, Windows app, offline file transfer app, APK, Gi
   <div class="wrap cols-2">
     <div>
       <h2 id="channels-title">Two ways to install</h2>
-      <p><strong>Store:</strong> Google Play, Microsoft Store and the other stores handle installation and updates for you.</p>
-      <p><strong>Outside the store:</strong> each published version is meant to be attached to a <a href="{{repo:releases}}">GitHub release</a> as well, with its SHA-256 fingerprint, for people who prefer not to use a store.</p>
+      <p><strong>Store:</strong> Google Play and the other stores handle installation and updates for you.</p>
+      <p><strong>Outside the store:</strong> each published version is attached to a <a href="{{repo:releases}}">GitHub release</a> with its SHA-256 fingerprint: the APK for Android, the installer (setup .exe) for Windows.</p>
     </div>
     <div>
       <h2>Build from source</h2>

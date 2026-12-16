@@ -1,0 +1,91 @@
+/* VORQALUX iOS app, English texts. Same keys as fr.lproj/Localizable.strings. */
+
+/* Common labels */
+"common.send" = "Send";
+"common.receive" = "Receive";
+"common.choose_file" = "Choose a file";
+"common.preparing" = "Preparing…";
+"common.start" = "Start";
+"common.finish" = "Done";
+"common.cancel" = "Cancel";
+"common.details" = "Details";
+"common.retry" = "Try again";
+"common.about" = "About";
+"common.back" = "Back";
+"common.i_understand" = "I understand";
+
+/* Home, About */
+"home.sentence" = "Your files travel as light, from a screen to a camera, with no network and no cable.";
+"home.send_line" = "Show a file on this phone's screen so that another device can capture it.";
+"home.receive_line" = "Use the camera to capture a file shown on another screen.";
+"about.version" = "Version %@";
+"about.prototype" = "Research prototype.";
+"about.offline" = "Works offline: no internet connection, and nothing is sent back to the sending device.";
+"about.credit" = "A project by APROGSYS (aprogsys.com). Website: vorqalux.com.";
+"about.flicker_title" = "Flashing screen";
+"about.consent_given" = "You accepted the flashing screen warning: sending starts on its own after a 2-second countdown, which “Cancel” interrupts.";
+"about.consent_none" = "The flashing screen warning will be shown before the next sending.";
+"about.withdraw" = "Withdraw my consent";
+
+/* Receive */
+"receive.aim" = "Aim at the sending screen";
+"receive.searching" = "Looking for the screen…";
+"receive.receiving" = "Receiving…";
+"receive.received" = "File received";
+"receive.ask_title" = "Receive this file?";
+"receive.refuse" = "Decline";
+"receive.camera_needed" = "To receive, the app needs the camera.";
+"receive.allow_camera" = "Allow the camera";
+"receive.camera_refused" = "Without camera access, nothing can be received. Allow the camera in the phone's Settings.";
+"receive.open_settings" = "Open Settings";
+"receive.no_camera" = "No usable camera was found on this phone.";
+"receive.opening" = "Opening the camera…";
+"receive.search_hint" = "Still nothing? Move closer to the sending screen, hold the phone still and clean the lens.";
+"receive.signal_lost" = "Signal lost: aim at the sending screen";
+"receive.get_closer" = "Move closer to the screen";
+"receive.resumed" = "Resumed: the part already received is kept.";
+"receive.verifying" = "Checking the file…";
+"receive.received_ok" = "The file is complete and verified.";
+"receive.saving" = "Saving to Files…";
+"receive.saved" = "Saved in the Files app: On My iPhone, VORQALUX";
+"receive.open_with" = "Open with";
+"receive.renamed" = "A file with the same name was already there: this one is called “%@”.";
+"receive.save_failed" = "Saving failed. Free up some space on the phone, then try again.";
+"receive.saved_bad" = "The saved copy does not match the received file: do not use it, and save it again.";
+"receive.not_verified" = "The received file is incomplete or damaged. Try again, and let the other device send until the end.";
+"receive.camera_busy" = "The camera is busy or has stopped. Close the other apps using it, then try again.";
+"receive.storage_low" = "The phone is running out of space. Free up some space, then try again.";
+"receive.failed" = "Receiving stopped because of a problem. Try again; if it happens again, restart the app.";
+"receive.closing" = "Closing…";
+"receive.ask_large" = "This is a large file: receiving it may take a long time.";
+"receive.refused_line" = "File declined: it will not be offered again while this screen stays open.";
+"receive.ask_space_title" = "Not enough space";
+"receive.ask_space" = "“%1$@” is %2$@. Receiving it needs about %3$@ free on this phone, and %4$@ is left. Free up some space, then try again.";
+"receive.file" = "%1$@, %2$@";
+"remaining.less_than_minute" = "Less than a minute left";
+"remaining.one_minute" = "About 1 min left";
+"remaining.minutes" = "About %d min left";
+"remaining.hours" = "About %1$d h %2$@ min left";
+
+/* Send */
+"send.intro" = "Choose the file to send. It stays on this phone: nothing goes through the internet.";
+"send.safety_title" = "Warning: flashing screen";
+"send.safety_text" = "During sending, this phone's screen changes image about 20 times per second, at full brightness. This flicker may trigger seizures in people with photosensitive epilepsy and is unpleasant for anyone. Do not look at the screen: turn it towards the other device's camera.";
+"send.safety_how" = "The phone switches to landscape. A tap anywhere on the screen, going back to the Home Screen or locking the phone stops sending at once.";
+"send.instruction" = "Hold this screen in front of the other device's camera. Keep it going until the other device shows File received.";
+"send.touch_to_stop" = "Touch the screen to stop.";
+"send.flicker_soon" = "The screen is about to flicker";
+"send.countdown" = "Starting in %d s";
+"send.auto_stopped" = "The automatic start was interrupted.";
+"send.estimated" = "Estimated time: at least %@";
+"send.stopped" = "Sending stopped";
+"send.stopped_line" = "This phone cannot know whether the file arrived: look at the other device.";
+"send.again" = "Send again";
+"send.unavailable" = "Sending is not available on this phone.";
+"send.advice.too_small" = "Sending is not possible with this phone's display.";
+"send.advice.changed" = "Sending stopped because the display changed. Send again without turning the phone.";
+"send.advice.orientation" = "The screen could not switch to landscape. Try again.";
+"send.advice.interrupted" = "Sending stopped because the phone was used during sending (notification, call, lock). Send again: the other device keeps what it has already received.";
+"send.advice.space" = "The phone is running out of space to prepare the file. Free up some space, then try again.";
+"send.advice.file" = "The file could not be read. Choose another one.";
+"send.advice.other" = "Sending stopped because of a problem. Try again.";

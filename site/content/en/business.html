@@ -1,14 +1,14 @@
-title: For organisations: moving files without a network
-description: Move a file where the network is forbidden or absent: one way by design, no server in between, SHA-256 integrity, open licence. What exists, how to evaluate.
-keywords: air-gapped file transfer, offline workstation, data transfer without network, one-way transfer, no USB, file transfer policy
+title: For organisations: a controlled, auditable optical channel
+description: An optical channel that the organisation authorises and governs: one way by design, consent before each file, open code, SHA-256 fingerprint checked.
+keywords: air-gapped file transfer, offline workstation, data transfer without network, one-way transfer, controlled transfer channel, file transfer policy
 ---
 <section class="page-head head-grid">
   {{head-art:grid}}
   <div class="wrap">
     {{breadcrumb}}
     <p class="eyebrow">Organisations</p>
-    <h1>A file still has to cross, and the network is not allowed</h1>
-    <p class="lead">Workstations kept offline, USB ports closed, rooms without Wi-Fi, sites that ban radios. Yet a report has to come out, a configuration has to go in. Every one of those places already has screens and cameras.</p>
+    <h1>An optical channel your organisation chooses and governs</h1>
+    <p class="lead">Workstations kept offline, rooms without Wi-Fi, sites that restrict radio emissions: yet a report has to come out, a configuration has to go in. VORQALUX adds a channel that the organisation decides to open, sets up and can check, with the screens and cameras already in place.</p>
   </div>
 </section>
 
@@ -16,17 +16,20 @@ keywords: air-gapped file transfer, offline workstation, data transfer without n
   <div class="wrap split-grid">
     <div>
       <p class="plate-label">What it changes</p>
-      <h2 id="gives-title">A channel with nothing to open</h2>
-      <p>VORQALUX moves a file as light, from a screen to a camera. Nothing on the network has to be authorised and nothing gets plugged in; there is no account to manage either. The file is checked by SHA-256 on arrival and kept only if it matches.</p>
-      <p>One way by design: the protocol has no acknowledgement and the sending software reads nothing back. On the Android application, the internet permission is not even requested.</p>
+      <h2 id="gives-title">Authorised, controlled, auditable</h2>
+      <p>VORQALUX moves a file as light, from a screen to a camera. The organisation decides where this channel opens: which workstations run the sender, which devices receive, for which files. Nothing is installed on the network, no driver is added, no port is opened.</p>
+      <p>One way by design: the protocol has no acknowledgement and the sending software reads nothing back. One file at a time, and the receiver asks for consent before each one. On the Android application, the internet permission is not even requested.</p>
+      <p>Everything can be checked. The code is open, the P0/V1 format is described in the public repository, and a screen that is sending can be seen with the naked eye. The receiver checks the SHA-256 fingerprint of the whole file: it keeps only a file identical, bit for bit, to the one announced. The receiving library returns the name, size and fingerprint of each file received, which the integrator can log.</p>
     </div>
     <dl class="spec-sheet compact">
-      <div class="spec"><dt>Infrastructure</dt><dd>None. A screen and a camera. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec"><dt>Opening</dt><dd>Decided by the organisation, workstation by workstation. Nothing on the network, no driver, no port. <span class="tag tag-rule">Fact</span></dd></div>
       <div class="spec"><dt>Direction</dt><dd>One way, from the screen to the camera. <span class="tag tag-measured">Demonstrated</span></dd></div>
-      <div class="spec"><dt>Integrity</dt><dd>SHA-256 of the whole file, Merkle tree per chunk. <span class="tag tag-measured">Demonstrated</span></dd></div>
-      <div class="spec"><dt>Consent</dt><dd>The receiver asks before each file. <span class="tag tag-measured">Demonstrated</span></dd></div>
-      <div class="spec"><dt>Radio</dt><dd>None, by nature. <span class="tag tag-rule">Fact</span></dd></div>
-      <div class="spec"><dt>Encryption with a code</dt><dd>Optional, on the roadmap. <span class="tag tag-target">Objective</span></dd></div>
+      <div class="spec"><dt>Consent</dt><dd>One file at a time; the receiver asks before each one. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec"><dt>Integrity</dt><dd>SHA-256 of the whole file, Merkle tree per chunk: the file received is identical, bit for bit, to the one announced. <span class="tag tag-measured">Demonstrated</span></dd></div>
+      <div class="spec"><dt>Visibility</dt><dd>A screen that is sending can be seen with the naked eye. <span class="tag tag-rule">By nature</span></dd></div>
+      <div class="spec"><dt>Log</dt><dd>Name, size and fingerprint of each file, returned by the library to the integrator. <span class="tag tag-rule">Fact</span></dd></div>
+      <div class="spec"><dt>Radio link</dt><dd>No radio link needed for the transfer. <span class="tag tag-rule">Fact</span></dd></div>
+      <div class="spec"><dt>Confidentiality</dt><dd>Today it rests on the reach of the signal: you have to see the screen, and nothing goes through a server. For sensitive content, encryption with a code is coming. <span class="tag tag-target">Objective</span></dd></div>
     </dl>
   </div>
 </section>
@@ -36,9 +39,9 @@ keywords: air-gapped file transfer, offline workstation, data transfer without n
     <p class="plate-label">Where it fits</p>
     <h2 id="cases-title">Three cases cut out for organisations</h2>
     <div class="scenes">
-      <article class="scene scene-lead">{{vignette:config}}<div><h3>Configuring devices without opening the network</h3><p>A profile, a certificate, a public key, a list of parameters: small files that take seconds to send, presented to each device in turn.</p></div></article>
-      <article class="scene scene-lead">{{vignette:room-closed}}<div><h3>A hand-over with no server in between</h3><p>The document never crosses a network: no mail server, no online folder, no copy on anyone else's machine.</p></div></article>
-      <article class="scene">{{vignette:airgap}}<div><h3>Getting a report out of an offline workstation</h3><p>The workstation shows the file, a phone films it. Nothing is plugged in, and the sending software reads nothing back.</p></div></article>
+      <article class="scene scene-lead">{{vignette:config}}<div><h3>Configuring devices without opening the network</h3><p>A profile, a certificate, a public key, a list of parameters: small files that take seconds to send, presented to each device in turn, in front of the technician.</p></div></article>
+      <article class="scene scene-lead">{{scene:pc-phone}}<div><h3>A hand-over with no server in between</h3><p>The document never crosses a network: no mail server, no online folder, no copy on anyone else's machine.</p></div></article>
+      <article class="scene">{{scene:airgap-phone}}<div><h3>Getting a report out of an offline workstation</h3><p>On a workstation where the organisation has installed the sender, the report is shown and a designated phone films it. Nothing is plugged in, and the sending software reads nothing back.</p></div></article>
     </div>
     <p><a class="more" href="{{url:use-cases}}">All the use cases</a></p>
   </div>

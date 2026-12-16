@@ -37,6 +37,7 @@ est copié ; la caméra n'est alors permise, par le .htaccess, que sur la page E
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import hashlib
 import re
@@ -440,10 +441,98 @@ def main() -> int:
     if own > 5 * 1048576:
         warns.append(f"poids du site {own / 1048576:.2f} Mio, au-delà du budget visé de 5 Mio")
 
+    # 8 bis. Chemins du dépôt : tout passe par la table repo_paths de site.json (« @clé »), pour que
+    # le rangement du dépôt ne demande de changer qu'une table.
+    root_ok = {"issues", "releases", "security", "LICENSE", "NOTICE", "SECURITY.md", "README.md", "README.fr.md"}
+    for src in sorted((SITE / "content").rglob("*.html")):
+        for m in re.finditer(r"\{\{repo(?:-path)?:([^}|]+)", src.read_text(encoding="utf-8")):
+            arg = m.group(1).strip("/")
+            if not arg.startswith("@") and arg not in root_ok and not arg.startswith(("issues/", "releases/")):
+                err(f"{src.relative_to(SITE).as_posix()} : chemin du dépôt en dur ({arg}), passer par @clé de repo_paths")
+    tdata = json.loads((SITE / "data" / "targets.json").read_text(encoding="utf-8"))
+    for t in tdata["targets"]:
+        sp = t.get("source_path")
+        if sp and not sp.startswith("@") and sp not in root_ok:
+            err(f"targets.json : source_path en dur ({sp})")
+    for sdk in tdata["sdk"]:
+        for pth in sdk.get("paths", []) + [ex["source"] for ex in sdk.get("examples", [])]:
+            if not pth.startswith("@"):
+                err(f"targets.json : chemin du dépôt en dur ({pth})")
+
+    # 8 ter. Extraits d'intégration de l'émetteur Web (data-check="web-sender") : contrôlés contre le
+    # README du composant (attributs réels, fichiers du paquet, ligne de style, besoins du serveur).
+    site_cfg = json.loads((SITE / "data" / "site.json").read_text(encoding="utf-8"))
+    wpath = (site_cfg.get("repo_paths") or {}).get("web-sender", "web/sender")
+    wreadme = SITE.parent / wpath / "README.md"
+    if not wreadme.exists():
+        err(f"README du composant introuvable : {wpath}/README.md")
+    else:
+        wtext = wreadme.read_text(encoding="utf-8")
+        attr_section = wtext.split("### Attributs", 1)[-1].split("###", 1)[0]
+        real_attrs = set(re.findall(r"^\| `([a-z-]+)` \|", attr_section, re.M))
+        for url, pg in pages.items():
+            raw = pg.raw if hasattr(pg, "raw") else (dist / url.lstrip("/") / "index.html").read_text(encoding="utf-8") \
+                if (dist / url.lstrip("/") / "index.html").exists() else ""
+            for block in re.findall(r'<pre[^>]*data-check="web-sender"[^>]*><code[^>]*>(.*?)</code></pre>', raw, re.S):
+                code = html.unescape(re.sub(r"<[^>]+>", "", block))
+                for tag in re.findall(r"<vorqalux-sender([^>]*)>", code):
+                    for name in re.findall(r"([a-z-]+)(?:=\"[^\"]*\")?", tag):
+                        if name not in real_attrs:
+                            err(f"{url} : attribut {name} absent du README du composant")
+                    for val in re.findall(r'lang="([^"]+)"', tag):
+                        if val not in ("fr", "en", "auto"):
+                            err(f"{url} : valeur lang={val} inconnue du composant")
+                for fname in re.findall(r"/(vorqalux-sender\.[a-z]+)\b", code):
+                    if f"`{fname}`" not in wtext:
+                        err(f"{url} : fichier {fname} absent du paquet décrit par le README")
+                for line in code.splitlines():
+                    line = line.strip()
+                    if line.startswith("vorqalux-sender {") and line not in wtext:
+                        err(f"{url} : style « {line} » absent du README du composant")
+                for token in re.findall(r"application/wasm|'wasm-unsafe-eval'|worker-src|connect-src|script-src", code):
+                    if token not in wtext:
+                        err(f"{url} : « {token} » absent du README du composant")
+
+    # 8 quater. Avertissement de photosensibilité : celui du composant, juste avant le départ, suffit
+    # sur le parcours d'envoi ; le site le garde à un seul endroit de référence, la FAQ, et jamais
+    # plus d'une fois par page.
+    epi = re.compile(r"photosensitive epilepsy|épilepsie photosensible", re.I)
+    for url, p in pages.items():
+        n = len(epi.findall(" ".join(p.text_parts).replace("\u00a0", " ")))
+        if n > 1:
+            err(f"{url} : avertissement de photosensibilité répété ({n} fois)")
+    for ref in (site_cfg["pages"]["faq"][lang] for lang in site_cfg["languages"]):
+        pg = pages.get(ref)
+        if pg is None or not epi.search(" ".join(pg.text_parts).replace("\u00a0", " ")):
+            err(f"{ref} : l'avertissement de photosensibilité de référence manque")
+
     # 9. Éditeur et hébergeur (mentions légales).
     owner = site.get("owner", {})
     if not owner.get("publisher") or not (owner.get("host") or {}).get("name"):
         err("site.json : éditeur ou hébergeur manquant (bloc owner)")
+
+    # 9 bis. Identité (décision du propriétaire du 2026-12-16) : le site crédite l'éditeur de
+    # site.json ; l'ancien nom du compte ne reste que dans l'adresse du dépôt GitHub. Une seule adresse
+    # électronique publiée, celle du contact de site.json ; toute autre est refusée. La notice du
+    # composant de démonstration (/demo/) vient du lot de l'émetteur : signalée, pas refusée.
+    allowed_mail = (owner.get("contact_email") or "").lower()
+    repo_rx = re.compile(re.escape(urlsplit(site["repo"]).netloc + urlsplit(site["repo"]).path), re.I)
+    mail_rx = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+    old_owner = re.compile("free" + "kc", re.I)
+    for f in dist.rglob("*"):
+        if not f.is_file() or (f.suffix not in TEXT_EXT and f.name != ".htaccess"):
+            continue
+        text = f.read_text(encoding="utf-8", errors="replace")
+        rel = f.relative_to(dist).as_posix()
+        in_demo = demo_dir in f.parents
+        m = old_owner.search(repo_rx.sub("", text))
+        if m:
+            msg = f"{rel} : ancien nom d'éditeur hors de l'adresse du dépôt"
+            (warns.append(msg + " (paquet du composant, à voir avec son lot)") if in_demo else err(msg))
+        if not in_demo:
+            for addr in set(mail_rx.findall(text)):
+                if addr.lower() != allowed_mail:
+                    err(f"{rel} : adresse électronique non admise « {addr} »")
 
     # 10. Référencement.
     domain = site["domain"].rstrip("/")
@@ -525,6 +614,14 @@ def main() -> int:
         r"(never |nothing )?leaves? the room|no trace|stops there|by physics|matter of physics|"
         r"(ne )?quitte(r)? (pas )?la pièce|aucune trace|garde(nt)? la trace|s'y arrête|par la physique|"
         r"affaire de physique|honest status|statut honnête|"
+        # Discours entreprises (relecture du 16 décembre 2026) : un canal autorisé, jamais un contournement ;
+        # le transfert n'a pas besoin de liaison radio, les appareils gardent les leurs.
+        r"interdite?s?\b[^.!]{0,80}?\bpassez|bypass(es|ed|ing)?|get(s|ting)? around|contourn\w*|"
+        r"(forbidden|banned|prohibited)\b[^.!]{0,80}?\b(go through|use the screen)|"
+        r"aucune onde radio|sans onde radio|no radio waves?|radio-free|sans radio|no radio(?! link)|"
+        # SHA-256 dit l'intégrité, pas la confidentialité :
+        r"SHA-256[^.!?;]{0,80}?\b(confidenti\w*|secrets?|secrète?s?|protégée?s?|protected)|"
+        r"(confidenti\w*|secrets?|secrète?s?|protégée?s?|protected)\b[^.!?;]{0,80}?SHA-256|"
         # Promesses sur les brevets et les redevances, que personne n'a vérifiées :
         r"redevances?|royalt(y|ies)|royalty-free|no (licen[cs]e )?fees?|permission to ask|"
         r"autorisation à demander|libre de droits|patent-free|sans brevet)\b", re.I)

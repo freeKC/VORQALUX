@@ -166,6 +166,24 @@
     }, { passive: true });
   });
 
+  // --- Bouton « Copier » sur les blocs de code marqués data-copy -----------------------------
+  document.querySelectorAll("pre[data-copy]").forEach(function (pre) {
+    var bar = pre.parentElement && pre.parentElement.querySelector(".code-bar");
+    if (!bar || !navigator.clipboard) { return; }
+    var fr = lang.indexOf("fr") === 0;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = fr ? "Copier" : "Copy";
+    btn.addEventListener("click", function () {
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = fr ? "Copié" : "Copied";
+        window.setTimeout(function () { btn.textContent = fr ? "Copier" : "Copy"; }, 1600);
+      });
+    });
+    bar.appendChild(btn);
+  });
+
   // --- FAQ : une ancre vers une question l'ouvre ------------------------------------------
   var openFromHash = function () {
     var id = decodeURIComponent((window.location.hash || "").slice(1));
@@ -187,6 +205,38 @@
       });
     });
   }
+  // Chargement différé (accueil) : le module du composant, et donc son .wasm, ne sont demandés qu'à
+  // l'approche de la zone ou à la première interaction avec elle (ou avec un lien vers elle).
+  document.querySelectorAll(".demo-frame[data-src]").forEach(function (fr) {
+    var loaded = false;
+    var zone = fr.closest(".sender-zone") || fr;
+    function load() {
+      if (loaded) { return; }
+      loaded = true;
+      var sc = document.createElement("script");
+      sc.type = "module";
+      sc.src = fr.getAttribute("data-src");
+      document.head.appendChild(sc);
+    }
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); }
+      }, { rootMargin: "0px 0px -80px 0px" });
+      io.observe(zone);
+    } else {
+      load();
+    }
+    ["pointerdown", "focusin", "dragenter"].forEach(function (ev) { zone.addEventListener(ev, load, { once: true }); });
+    if (zone.id) {
+      document.querySelectorAll('a[href="#' + zone.id + '"]').forEach(function (a) {
+        a.addEventListener("pointerenter", load, { once: true });
+        a.addEventListener("focus", load, { once: true });
+        a.addEventListener("click", load, { once: true });
+      });
+      if (window.location.hash === "#" + zone.id) { load(); }
+    }
+  });
+
   var frame = document.querySelector('.demo-frame[data-component="vorqalux-sender"]');
   if (frame && "customElements" in window) {
     var sender = frame.querySelector("vorqalux-sender");
@@ -228,6 +278,57 @@
           }).catch(function () {
             say(labels.error);
           }).then(function () { btn.disabled = false; });
+        });
+      }
+      // Choisir un fichier ou le déposer sur la zone, autour de l'écran : même méthode publique.
+      var zone = frame.closest(".sender-zone");
+      var pick = zone && zone.querySelector(".pick-file");
+      var hint = zone && zone.querySelector(".pick-hint");
+      var give = function (f) {
+        if (!f || !sender || typeof sender.prepare !== "function") { return; }
+        if (busy()) { say(labels.busy); return; }
+        sender.prepare(f, f.name).catch(function () { say(labels.error); });
+      };
+      if (pick && sender && typeof sender.prepare === "function") {
+        pick.hidden = false;
+        if (hint) { hint.hidden = false; }
+        var input = pick.querySelector("input");
+        input.addEventListener("change", function () {
+          var f = input.files && input.files[0];
+          input.value = "";
+          give(f);
+        });
+      }
+      if (zone) {
+        zone.addEventListener("dragover", function (e) {
+          if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0 && !busy()) {
+            e.preventDefault();
+            zone.classList.add("is-dragging");
+          }
+        });
+        zone.addEventListener("dragleave", function (e) {
+          if (!zone.contains(e.relatedTarget)) { zone.classList.remove("is-dragging"); }
+        });
+        zone.addEventListener("drop", function (e) {
+          zone.classList.remove("is-dragging");
+          if (e.defaultPrevented) { return; } // déjà pris par le composant lui-même
+          var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) { e.preventDefault(); give(f); }
+        });
+      }
+      // Pendant l'émission, les animations de la page s'arrêtent pour ne pas voler d'images au flux.
+      var motionBefore = null;
+      if (sender) {
+        sender.addEventListener("vorqalux-state", function (e) {
+          var st = e.detail && e.detail.state;
+          var live = st === "arming" || st === "sending" || st === "suspended";
+          if (live && motionBefore === null) {
+            motionBefore = d.getAttribute("data-motion");
+            d.setAttribute("data-motion", "off");
+          } else if (!live && motionBefore !== null) {
+            d.setAttribute("data-motion", motionBefore);
+            motionBefore = null;
+          }
         });
       }
       if (sender) {

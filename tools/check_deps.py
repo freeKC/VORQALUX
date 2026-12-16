@@ -10,8 +10,9 @@ cohérence) sans rien compiler, puis évalue :
 * DEP-3 : couches 0 à 2 sans fil, sans horloge système, sans système de fichiers, sans rayon
   (hors features `fs`, `threads`, `timing`, `rayon`) ; contrôle textuel des sources `src/`
   (commentaires et littéraux retirés, éléments `#[cfg(test)]` exclus) et des dépendances rayon ;
-* DEP-4 : aucune dépendance directe d'une application (`apps/*`) aux crates de couche 1 ou 2,
-  hors outils de recherche (table OUTILS_RECHERCHE : `apps/cli`, décision du 2026-12-11) ; les
+* DEP-4 : aucune dépendance directe d'une application (`apps/*`, et depuis le 2026-12-16 les
+  paquets d'exemples des SDK, `examples/*`, rangés avec elles en couche 5) aux crates de couche 1
+  ou 2, hors outils de recherche (table OUTILS_RECHERCHE : `apps/cli`, décision du 2026-12-11) ; les
   applications sans aucun constat (dépendances internes limitées aux façades, par exemple
   `apps/webcam-rx`, récepteur webcam sur vorqalux-rx) sont listées comme conformes ;
 * DEP-5 : seules les dépendances normales comptent ; les dépendances de développement sont
@@ -88,6 +89,14 @@ COUCHES = {
     # Couche commune des liaisons (MIG-10a, nom provisoire) : poignées, garde anti-panique,
     # sortie en deux temps ; exposition sans JNI ni code non sûr, aucune dépendance.
     "vq-abi": "4",
+    # Interface C 3.0 EXPÉRIMENTALE (MIG-10c, ADR 0018) : aides communes sans symbole exporté
+    # (vq-capi) et bibliothèque de réception vorqalux_rx (libvorqalux_rx.so) au-dessus de la
+    # façade vorqalux-rx.
+    "vq-capi": "4",
+    "vorqalux-capi-rx": "4",
+    # Bibliothèque C d'émission vorqalux_tx (libvorqalux_tx.so, MIG-10d) au-dessus de la façade
+    # vorqalux-tx.
+    "vorqalux-capi-tx": "4",
     "vq-sim": "outil",
     # Lecteur des jeux vqlab-capture-1 (MIG-9f, duplication n° 4) : crate d'outil employée par la
     # CLI, devbench et labreplay, hors des façades vorqalux-tx et vorqalux-rx.
@@ -110,6 +119,16 @@ OUTILS_RECHERCHE = {
                 "SDK_ARCHITECTURE.md § 20)",
 }
 
+# Dossiers des paquets de couche 5 : applications et, depuis le 2026-12-16, exemples des SDK
+# (`examples/rust`, IND-I1-13 et IND-I1-32), soumis à DEP-4 comme une application : un exemple
+# n'emploie que les façades vorqalux-tx et vorqalux-rx.
+DOSSIERS_COUCHE5 = ("apps/", "examples/")
+
+
+def est_couche5(dossier):
+    return dossier.startswith(DOSSIERS_COUCHE5)
+
+
 # Racines de substitution : tant que les bibliothèques publiques n'existent pas, la règle est
 # évaluée sur les paquets qui en jouent aujourd'hui le rôle (SDK_ARCHITECTURE.md § 2 à § 4).
 # `si_nom` : la racine n'est gardée que si le paquet du dossier porte encore ce nom et qu'aucune
@@ -129,6 +148,10 @@ RACINES = (
      "sortie": None,
      "motif": "liaison JNI d'émission expérimentale au-dessus de la façade vorqalux-tx (lot "
               "émission Android) : ni réception ni liaison de réception dans son graphe"},
+    {"regle": "DEP-1", "role": "émission", "dossier": "crates/capi/tx", "si_nom": None,
+     "sortie": None,
+     "motif": "bibliothèque C d'émission libvorqalux_tx.so (MIG-10d, ADR 0018) au-dessus de la "
+              "façade vorqalux-tx : ni réception ni liaison de réception dans son graphe"},
     {"regle": "DEP-2", "role": "réception", "dossier": "crates/rx", "si_nom": None,
      "sortie": None,
      "motif": "moteur logique de réception (couche 2), futur cœur de vorqalux-rx (§ 3)"},
@@ -136,6 +159,10 @@ RACINES = (
      "sortie": None,
      "motif": "liaison JNI au-dessus du runtime de réception, descendu dans vorqalux-rx à "
               "MIG-7a (crates/vorqalux-rx/src/runtime/**, § 4)"},
+    {"regle": "DEP-2", "role": "réception", "dossier": "crates/capi/rx", "si_nom": None,
+     "sortie": None,
+     "motif": "bibliothèque C de réception libvorqalux_rx.so (MIG-10c, ADR 0018) au-dessus de "
+              "la façade vorqalux-rx : ni ordonnancement ni émission dans son graphe"},
 )
 NOTE_SORTIE = {
     "apps/desktop": "sortie du périmètre de DEP-1, pas une levée : après le renommage du paquet "
@@ -151,8 +178,8 @@ NOTE_SORTIE = {
 # `apps/desktop` jusqu'à MIG-8c, façade vorqalux-tx ensuite), et la liaison JNI d'émission
 # vq-ffi-tx (lot émission Android).
 INTERDITS_NOMS = {
-    "DEP-1": {"vq-rx", "vq-fast", "vq-phy", "vq-ffi", "vorqalux-rx"},
-    "DEP-2": {"vq-sched", "vorqalux-tx", "vq-ffi-tx"},
+    "DEP-1": {"vq-rx", "vq-fast", "vq-phy", "vq-ffi", "vorqalux-rx", "vorqalux-capi-rx"},
+    "DEP-2": {"vq-sched", "vorqalux-tx", "vq-ffi-tx", "vorqalux-capi-tx"},
 }
 INTERDITS_DOSSIERS = {"DEP-1": set(), "DEP-2": {"apps/desktop"}}
 
@@ -399,7 +426,7 @@ def lire_workspace(racine):
 def couche(paquet):
     if paquet["dossier"] in OUTILS_RECHERCHE:
         return "outil"
-    if paquet["dossier"].startswith("apps/"):
+    if est_couche5(paquet["dossier"]):
         return "5"
     return COUCHES.get(paquet["nom"], "inconnue")
 
@@ -443,8 +470,8 @@ def fermeture(g, depart):
 
 def est_facade(regle, dossier, nom):
     if regle == "DEP-1":
-        return nom == "vorqalux-tx" and not dossier.startswith("apps/")
-    return nom == "vorqalux-rx" and not dossier.startswith("apps/")
+        return nom == "vorqalux-tx" and not est_couche5(dossier)
+    return nom == "vorqalux-rx" and not est_couche5(dossier)
 
 
 def racines_effectives(ws, regle):
@@ -572,7 +599,7 @@ def evaluer_dep12(ws, regle):
 def evaluer_dep4(ws):
     paquets, constats = ws["paquets"], []
     g = graphe(ws)
-    apps = sorted(d for d in paquets if d.startswith("apps/") and d not in OUTILS_RECHERCHE)
+    apps = sorted(d for d in paquets if est_couche5(d) and d not in OUTILS_RECHERCHE)
     # Outils de recherche : hors du champ de la règle, listés pour mémoire (aucun constat).
     outils = [{"dossier": d, "nom": paquets[d]["nom"], "statut": "outil de recherche",
                "motif": OUTILS_RECHERCHE[d]} for d in sorted(OUTILS_RECHERCHE) if d in paquets]
@@ -584,7 +611,7 @@ def evaluer_dep4(ws):
                     "cible": p["nom"], "cible_dossier": cible, "couche_cible": c,
                     "chemins": [{"chemin": [paquets[app]["nom"], p["nom"]],
                                  "dossiers": [app, cible], "leve_par": []}]}
-            if p["nom"] in ("vorqalux-tx", "vorqalux-rx") and not cible.startswith("apps/") \
+            if p["nom"] in ("vorqalux-tx", "vorqalux-rx") and not est_couche5(cible) \
                     or p["nom"].startswith("vorqalux-tx-"):
                 continue
             if c in ("1", "2"):
@@ -609,9 +636,9 @@ def evaluer_dep4(ws):
                                      "non interdite par l'énoncé (couches 1 et 2)"})
             constats.append(base)
     racine = ws["racine"]
-    non_cargo = sorted(relatif(racine, d) for d in (racine / "apps").iterdir()
-                       if d.is_dir() and relatif(racine, d) not in paquets) \
-        if (racine / "apps").is_dir() else []
+    non_cargo = sorted(relatif(racine, d) for base in ("apps", "examples")
+                       if (racine / base).is_dir() for d in (racine / base).iterdir()
+                       if d.is_dir() and relatif(racine, d) not in paquets)
     constats.sort(key=lambda c: (c["racine_dossier"], c["statut"], c["cible_dossier"]))
     # Applications sans aucun constat : leurs dépendances internes normales ne vont qu'aux
     # façades vorqalux-tx et vorqalux-rx (ou à aucune crate interne).

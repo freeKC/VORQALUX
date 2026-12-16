@@ -60,6 +60,17 @@ object PlainText {
     const val RX_SAVED = "Fichier enregistré."
     const val RX_SAVED_BAD = "La copie enregistrée ne correspond pas au fichier reçu : ne l'utilisez pas et enregistrez-le à nouveau."
     const val RX_SAVE_FAILED = "L'enregistrement a échoué. Choisissez un autre emplacement, puis réessayez."
+    // Android 10 et plus : enregistrement automatique dans Téléchargements, puis « Ouvrir avec ».
+    const val OPEN_WITH = "Ouvrir avec"
+    const val RX_RECEIVED_OK = "Le fichier est complet et vérifié."
+    const val RX_SAVING_DOWNLOADS = "Enregistrement dans Téléchargements…"
+    const val RX_SAVED_DOWNLOADS = "Enregistré dans Téléchargements"
+    fun rxRenamed(name: String): String = "Un fichier du même nom s'y trouvait déjà : celui-ci s'appelle « $name »."
+    const val RX_DOWNLOADS_NO_SPACE = "Le téléphone manque de place : le fichier n'a pas pu être mis dans Téléchargements. " +
+        "Il reste gardé dans l'application. Libérez de la place, puis choisissez où l'enregistrer."
+    const val RX_DOWNLOADS_FAILED = "Le fichier n'a pas pu être mis dans Téléchargements. Il reste gardé dans " +
+        "l'application : choisissez où l'enregistrer."
+    const val RX_OPEN_NONE = "Aucune application de ce téléphone ne sait ouvrir ce fichier. Il reste dans Téléchargements."
     const val RX_NOT_VERIFIED = "Le fichier reçu est incomplet ou abîmé. Réessayez en laissant l'autre appareil envoyer jusqu'au bout."
     const val RX_CAMERA_BUSY = "La caméra est occupée ou s'est arrêtée. Fermez les autres applications qui l'utilisent, puis réessayez."
     const val RX_STORAGE_LOW = "Le téléphone manque de place. Libérez de l'espace, puis réessayez."
@@ -193,6 +204,8 @@ object PlainText {
         RX_SIGNAL_LOST, RX_GET_CLOSER, RX_RESUMED, RX_VERIFYING, RX_RECEIVED_LINE, RX_SAVING, RX_SAVED, RX_SAVED_BAD, RX_SAVE_FAILED,
         RX_NOT_VERIFIED, RX_CAMERA_BUSY, RX_STORAGE_LOW, RX_FAILED, RX_CLOSING, RX_ASK_SPACE_TITLE,
         RX_ASK_TITLE, REFUSE, RX_ASK_LARGE_LINE, RX_REFUSED_LINE,
+        OPEN_WITH, RX_RECEIVED_OK, RX_SAVING_DOWNLOADS, RX_SAVED_DOWNLOADS, rxRenamed("photo (1).jpg"),
+        RX_DOWNLOADS_NO_SPACE, RX_DOWNLOADS_FAILED, RX_OPEN_NONE,
         rxAskSpace("photo.jpg", "120 Mio", "364 Mio", "80 Mio"), rxAskOther("photo.jpg", "1,90 Mio"),
         rxFile("photo.jpg", "1,90 Mio"), percent(42),
         TX_INTRO, TX_SAFETY_TITLE, TX_SAFETY_TEXT, TX_SAFETY_HOW, TX_INSTRUCTION, TX_TOUCH_TO_STOP, TX_SENDING, TX_STOPPED,

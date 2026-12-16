@@ -585,3 +585,30 @@ verdicts, octets des magasins, vecteurs figés, ABI JNI, tests lancés et leur i
 **Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `5f3393c`** :
 empreinte invariante `1fe75797653842afb2fcaeb2f77f86017d62e9343396d1b5d8ecb074ca65ea36`, empreinte
 globale `e952158cec17f985f7f81157c395ce8cc7ecf8b3467dc2d23dcc54baad8b5261`.
+
+## Relevé après MIG-10 (interface C 3.0, SDK Kotlin), nouvelle référence archivée (2026-12-16)
+
+Relevé sur arbre propre de la révision `06ca413` (branche `lot/mig10` recalée sur `main`
+`93d2f52`) : 2 108 s, 76 entrées, 75 OK et 1 NOT RUN (`formats/oracle/p0_reference`, faute de cv2
+et de numpy). Les binaires ont été reconstruits par le relevé et ont le même SHA-256 au début et à
+la fin. Sa comparaison complète à la référence précédente (`comparaison_mig10.txt`) liste 7 écarts
+dans 4 entrées :
+
+- `formats/test/vq-rx/resume` (2 écarts, entrée invariante) : le test
+  `persisted_session_waits_for_confirmation_when_asked`, ajouté par la correction C5 de MIG-10
+  (une session persistée ne reprend qu'avec l'accord quand l'hôte le demande, réglage désactivé
+  par défaut), fait passer l'essai de 8 à 9 tests ; les 8 tests d'avant sont les mêmes, avec la
+  même issue (lignes `test` comparées) ;
+- 3 entrées évolutives `outils/check_deps/*` (5 écarts) : crates nouvelles de MIG-10
+  (`vq-capi`, `vorqalux-capi-rx`, `vorqalux-capi-tx`), leurs arêtes et la racine d'émission
+  `vorqalux-capi-tx` (dépendances `jni` et `cc` déjà présentes dans le verrou).
+
+Aucune entrée d'émission, de réception ni de formats autre que cet essai ne change : fichiers
+reconstruits, blocs, états, verdicts, octets des magasins, vecteurs figés et ABI JNI 2 sont
+identiques. Le même code relevé avant le recalage (révision `51f427a`) avait rendu les mêmes
+empreintes globale et invariante (TEST, deux relevés).
+
+**Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `06ca413`** :
+empreinte invariante `dacc9c7340da42487ad508391abdf12495b1be5d9ca1a57e6aeaaee2f125caa2` (avant :
+`1fe75797653842afb2fcaeb2f77f86017d62e9343396d1b5d8ecb074ca65ea36`), empreinte globale
+`f662b085c92bb921dec16f772110f07d0b14ca6e886c909c9ad26c8ac563eed7`.

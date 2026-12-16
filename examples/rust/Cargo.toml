@@ -1,0 +1,28 @@
+[package]
+name = "vorqalux-examples"
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Exemples des SDK Rust VORQALUX : ligne de commande d'envoi et de réception par images, boucle émission vers réception en mémoire ; n'emploient que les façades vorqalux-tx et vorqalux-rx"
+
+# Paquet d'exemples (couche 5, comme une application) : ses dépendances normales sont les deux
+# façades publiques et rien d'autre (règle DEP-4, étape bloquante de tools/ci.sh, qui range les
+# paquets de examples/ avec les applications). Les exemples minimaux d'émission et de réception
+# vivent dans les façades (crates/vorqalux-tx/examples, crates/vorqalux-rx/examples) pour montrer
+# qu'une seule bibliothèque suffit à chaque sens ; les tests de ce paquet les exécutent.
+[dependencies]
+vorqalux-tx = { path = "../../crates/vorqalux-tx" }
+vorqalux-rx = { path = "../../crates/vorqalux-rx" }
+
+# Dossiers temporaires des tests (version déjà épinglée dans le workspace, aucun paquet nouveau).
+[dev-dependencies]
+tempfile = "=3.27.0"
+
+[[bin]]
+name = "vorqalux-sdk-example"
+path = "src/main.rs"
+
+[lints]
+workspace = true

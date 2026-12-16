@@ -107,8 +107,9 @@ listeners.push((msg) => {
 // --widths 1024x768,1280x800,1920x1080 remplace les deux tailles par défaut (largeur x hauteur).
 const sizes = args.widths
   ? args.widths.split(",").map((t) => {
-      const [w, h] = t.split("x").map(Number);
-      return { name: `l${w}`, width: w, height: h || 900, mobile: w < 700, scale: 1 };
+      const [dims, sc] = t.split("@");
+      const [w, h] = dims.split("x").map(Number);
+      return { name: `l${w}${sc ? "x" + sc : ""}`, width: w, height: h || 900, mobile: w < 700, scale: Number(sc) || 1 };
     })
   : [
       { name: "telephone", width: 390, height: 844, mobile: true, scale: 2 },
@@ -192,6 +193,20 @@ for (const path of pages) {
       // Premier écran, tel que le visiteur le voit (animation en cours).
       const first = await s("Page.captureScreenshot", { format: "png" });
       writeFileSync(join(out, `${tag}_ecran.png`), Buffer.from(first.data, "base64"));
+      if (args.at) {
+        // --at <sélecteur> : capture de la fenêtre une fois l'élément amené en haut de l'écran
+        // (zone d'envoi de l'accueil, par exemple) ; le chargement différé a le temps de se faire.
+        const found = await s("Runtime.evaluate", { returnByValue: true, expression:
+          `(() => { const e = document.querySelector(${JSON.stringify(args.at)}); if (!e) return false; ` +
+          `document.documentElement.style.scrollBehavior = 'auto'; e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); return true; })()` });
+        if (found.result.value) {
+          await sleep(2500);
+          const z = await s("Page.captureScreenshot", { format: "png" });
+          writeFileSync(join(out, `${tag}_zone.png`), Buffer.from(z.data, "base64"));
+          await s("Runtime.evaluate", { expression: "window.scrollTo(0, 0)" });
+          await sleep(300);
+        }
+      }
       if (args.mid) {
         await s("Runtime.evaluate", { expression: "window.scrollTo(0, document.documentElement.scrollHeight * 0.3)" });
         await sleep(1800);

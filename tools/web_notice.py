@@ -80,7 +80,7 @@ def main() -> int:
     p = []
     w = p.append
     w("VORQALUX : vorqalux-sender (émetteur Web, EXPÉRIMENTAL / Web sender, EXPERIMENTAL)")
-    w("Copyright 2026 FreeKC")
+    w("Copyright 2026 APROGSYS")
     w("")
     w("Licence du projet / Project license : Apache-2.0 (texte en section 3 / text in section 3).")
     w("Fichiers / Files : vorqalux-sender.js, vorqalux-sender.wasm, vorqalux-sender.html.")

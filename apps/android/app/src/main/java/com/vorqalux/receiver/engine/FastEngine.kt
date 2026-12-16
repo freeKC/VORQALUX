@@ -183,6 +183,15 @@ class FastEngine(val storeDir: File) {
     /** Sessions persistées du magasin FF1 (le magasin doit être fermé ou ouvert par ce handle). */
     fun listSessions(): SessionList = SessionList.parse(NativeCore.nativeListSessionsJson(storeDir.absolutePath))
 
+    /**
+     * Supprime la session [manifestId] du magasin FF1 (fichier final compris). Handle fermé
+     * exigé (le cœur refuse sinon, `[STORE_IN_USE]`). @return vrai si la session existait.
+     */
+    fun deleteSession(manifestId: String): Boolean {
+        check(handle == 0L) { "[STORE_IN_USE] fermer la session rapide avant suppression" }
+        return NativeCore.nativeDeleteSession(storeDir.absolutePath, manifestId)
+    }
+
     private fun requireHandle(): Long {
         val h = handle
         check(h != 0L) { "[NO_ACTIVE_SESSION] aucune session rapide ouverte" }

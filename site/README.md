@@ -10,11 +10,24 @@ cookie, aucune mesure d'audience. Il se dépose tel quel sur un hébergement mut
 verre dépoli à liseré lumineux, très grande typographie d'affichage (pile système de la charte).
 Le bandeau d'accueil est une scène dessinée sur `<canvas>` (`static/js/hero.js`) : un écran émet,
 des particules suivent des faisceaux jusqu'à l'objectif d'un téléphone, un fichier s'y recompose.
-La page 404 reprend la scène en « signal perdu ». C'est une illustration, légendée comme telle.
+La page 404 reprend la scène en « signal perdu ». Pas de légende visible : le texte destiné aux
+lecteurs d'écran (`aria-label`) dit ce que montre le dessin.
 Deux compositions seulement, jamais de recouvrement : `hero.js` mesure le bord droit réel du texte
 (lignes composées, boutons, étiquettes) et place l'écran et le téléphone à sa droite quand il reste
 au moins 440 px ; sinon la scène passe sous le texte (classe `is-stacked`, comme sur téléphone).
 Contrôle : `captures.mjs --overlap 1` (voir plus bas).
+
+Les autres pages reprennent ce langage en petites scènes (`static/js/scenes.js`, un seul moteur
+piloté par un catalogue) : un appareil émet, des particules suivent les faisceaux, chaque récepteur
+recompose le fichier. Catalogue : `pc-phone`, `phone-phone`, `phone-webcam`, `web-phone`,
+`kiosk-phone`, `airgap-phone`, `one-to-many`, `glasses`, `headset`. Macro `{{scene:NOM}}` (ou
+`{{scene:NOM|small}}`) ; une cible de `targets.json` sans capture prend sa scène par le champ
+`scene`. Chaque figure porte un `<canvas>` et, dessous, la vignette SVG de `art.py` la plus
+proche : c'est elle qui s'affiche sans JavaScript. Ajouter une scène : une entrée dans `SCENES`
+de `scenes.js`, son texte et sa vignette dans `SCENES` de `build.py`. Le script n'est chargé que
+sur les pages qui en contiennent. Au plus deux scènes tournent à la fois (les plus visibles), à
+30 images par seconde au plus, avec moins de particules si les images tardent ; mouvement réduit,
+pause de l'en-tête et émission en cours les figent sur une image fixe.
 
 Sécurité photosensible : aucune animation ne clignote. Cellules qui « respirent » en 3 à 7 s, à
 faible amplitude ; apparitions en 0,7 s au moins ; jamais plus de trois variations par seconde sur
@@ -72,7 +85,8 @@ et en sombre, en largeur téléphone (390 px) et bureau (1440 px), une capture d
 émule « réduire les animations », `--fps 1` mesure la fluidité du bandeau (téléphone 390 px,
 processeur normal puis ralenti 4 fois). `--widths 1024x768,1280x800,1920x1080` remplace les deux
 tailles par défaut, `--schemes dark` limite les thèmes, `--first 1` ne garde que le premier écran,
-et `--overlap 1` écrit pour chaque taille si le texte du bandeau recouvre la scène (« aucun
+et `--at <sélecteur>` ajoute une capture `_zone` une fois l'élément en haut de l'écran, une taille
+`1440x900@2` capture en double densité, et `--overlap 1` écrit pour chaque taille si le texte du bandeau recouvre la scène (« aucun
 recouvrement » attendu). Il signale les erreurs de la console (dont les refus de la politique de
 sécurité) et échoue s'il voit une requête vers un autre hôte.
 
@@ -81,7 +95,7 @@ sécurité) et échoue s'il voit une requête vers un autre hôte.
 | Chemin | Rôle |
 |---|---|
 | `data/targets.json` | **statut des cibles et des SDK** : le seul fichier à modifier à chaque release |
-| `data/site.json` | domaine, dépôt, pages et leurs adresses par langue, navigation et colonnes du pied de page, libellés communs, éditeur (FreeKC) et hébergeur (OVH) des mentions légales, vidéo, vérification Search Console |
+| `data/site.json` | domaine, dépôt, pages et leurs adresses par langue, navigation et colonnes du pied de page, libellés communs, éditeur (APROGSYS) et hébergeur (OVH) des mentions légales, vidéo, vérification Search Console |
 | `data/compare.json` | tableau comparatif (méthodes, critères, valeurs `y`, `n`, `v` ou texte, colonne courte de l'accueil par `short`) employé par `{{compare:short}}` et `{{compare:full}}` ; n'y mettre que des faits vérifiables sur les autres méthodes |
 | `data/media.json` | captures et schémas dérivés (nom, taille, cadre de téléphone, textes alternatifs EN et FR) employés par `{{shot:ID|légende}}` |
 | `content/en/*.html`, `content/fr/*.html` | corps de chaque page ; en-tête `title:`, `description:`, `keywords:` (facultatif), `hero: on` (scène du bandeau), `head: demo` (page de démonstration), puis une ligne `---` |
@@ -92,6 +106,7 @@ sécurité) et échoue s'il voit une requête vers un autre hôte.
 | `static/js/theme.js` | chargé dans `<head>` : applique avant le rendu le thème et l'état des animations choisis |
 | `static/js/site.js` | différé : boutons thème et pause, menu mobile, apparitions au défilement, compteurs, parallaxe, reflets, repli de la démonstration |
 | `static/js/hero.js` | différé, accueil et 404 : scène du bandeau sur `<canvas>` |
+| `static/js/scenes.js` | différé, pages qui ont des `{{scene:…}}` : petites scènes animées |
 | `art.py` | icônes, en-têtes illustrés et vignettes de scènes en SVG, graphiques de mesures en points, coloration du code Rust à la construction |
 | `static/img/` | images dérivées en WebP et PNG de repli (captures de l'application, schémas de la fiche Play, schéma de principe, icônes), refaites par `tools/derive_images.py` (Pillow, facultatif) |
 | `build.py`, `check.py` | construction et contrôle |
@@ -122,7 +137,7 @@ Macros des pages : `{{url:page}}` (adresse d'une page dans la langue courante), 
 blocs engendrés depuis les données : `{{status-grid}}`, `{{targets}}`, `{{sdk}}`,
 `{{demo-install}}`, `{{owner}}`, `{{privacy-policy}}`, `{{brand-assets}}`, `{{palette}}`,
 `{{marquee}}` (bandeau défilant des cibles), `{{breadcrumb}}`, `{{video}}`, `{{hero-art}}`,
-`{{icon:NOM}}`, `{{head-art:NOM}}` et `{{vignette:NOM}}` (dessins de `art.py`), `{{plate}}` (vraie
+`{{icon:NOM}}`, `{{head-art:NOM}}` et `{{vignette:NOM}}` (dessins de `art.py`), `{{scene:NOM}}`, `{{plate}}` (vraie
 trame FF1 annotée), `{{chart:h}}` et `{{chart:i}}` (mesures des séances H et I redessinées en
 points), `{{conversions}}` (durées calculées à partir des débits mesurés, libellées comme calcul),
 `{{compare:short}}` et `{{compare:full}}`, `{{stay}}` (bloc « Rester informé » : étoile et
@@ -139,7 +154,7 @@ GitHub.
 Référencement, sans tiers ni traceur : titre et description propres à chaque page et à chaque
 langue, `keywords` courts, `canonical`, `hreflang` en, fr et `x-default`, Open Graph et carte
 Twitter avec l'image de partage de la langue, données structurées JSON-LD engendrées par
-`build.py` (`WebSite`, `Person` FreeKC avec `sameAs` GitHub, `SoftwareSourceCode`,
+`build.py` (`WebSite`, `Organization` APROGSYS (`#aprogsys`, auteur et éditeur), `SoftwareSourceCode`,
 `SoftwareApplication` Android et Windows avec leur statut réel, `BreadcrumbList`, `FAQPage` tirée
 des questions de la page FAQ), fil d'Ariane, `sitemap.xml` avec `lastmod` et alternates, référencé
 par `robots.txt`. Les liens sortants reçoivent `rel="noopener"` à la construction.
@@ -215,6 +230,30 @@ page suit aussi l'événement `vorqalux-state` pour afficher l'état de l'émett
 `vorqalux-error`. Elle n'appelle pas `prepare()` pendant une émission (`state` vaut `arming`,
 `sending` ou `suspended`) : le composant l'arrêterait ; elle demande d'abord de l'arrêter.
 
+Zone d'envoi : la macro `{{sender-zone}}` (page Essayer, en haut) et `{{sender-zone:lazy}}`
+(accueil, juste sous le bandeau, ancre `#send` ou `#envoyer` du bouton principal) écrivent la même
+zone : avertissement court, fichier de démonstration, composant, repli, lien vers l'application qui
+reçoit. Sur l'accueil, `site.js` ne charge `/demo/vorqalux-sender.js` (et donc le `.wasm`) qu'au
+premier défilement vers la zone ou à la première interaction avec elle ; sans paquet, la page ne lie
+aucun script de `/demo/` et garde le repli. Le site n'emploie que les attributs, méthodes et
+événements publics du composant.
+
+La zone est présentée comme l'écran du site (format 16:9, toute la largeur utile, sans marge
+intérieure ni rien par-dessus la trame) ; « Choisir un fichier » et le dépôt sur la zone passent par
+`prepare()`. Pendant l'émission (états `arming`, `sending`, `suspended` de `vorqalux-state`), la
+page coupe ses animations et les rétablit ensuite.
+
+Mettre l'émetteur sur un autre site : `{{web-embed}}` (page Développeurs, ancre `#embed`) écrit le
+pas-à-pas en trois étapes ; `{{web-embed:short}}` en donne le rappel. Le lien de téléchargement du
+paquet vient de `sdk` › `web` › `package` (`url` et `sha256`) de `data/targets.json` ; vide, la page
+renvoie à la construction depuis le dépôt. Les extraits portent `data-check="web-sender"` :
+`check.py` vérifie leurs attributs, fichiers, ligne de style et besoins du serveur contre le README
+du composant. Un bouton « Copier » est ajouté par `site.js` aux blocs `data-copy`.
+
+Chemins du dépôt : toujours `{{repo:@clé}}` (lien) et `{{repo-path:@clé}}` (texte), clés de la table
+`repo_paths` de `data/site.json` ; `check.py` refuse un chemin écrit en dur dans les pages ou dans
+`targets.json`. Bloc des bibliothèques : `{{libraries}}`.
+
 Réception dans le navigateur (composant à venir) : la page porte un second volet « Recevoir avec ce
 navigateur » avec `<vorqalux-receiver lang>`, servi lui aussi sous `/demo/`. Le script
 `/demo/vorqalux-receiver.js` n'est écrit dans la page que si le fichier a été copié ; sinon le
@@ -263,7 +302,18 @@ du `.wasm` manquerait (le composant a un repli quand le type MIME manque).
 
 ## Éditeur et hébergeur
 
-Décision du propriétaire du 2026-12-16 : le site est édité par FreeKC (https://github.com/freeKC),
-sans société, sans adresse postale ni électronique ; contact par les « issues » du dépôt. Hébergeur :
-OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. Ces données sont dans `data/site.json` (bloc
-`owner`) ; `check.py` échoue si l'éditeur ou l'hébergeur manque.
+Décision du propriétaire du 2026-12-16 : le site et le projet sont crédités à APROGSYS
+(https://www.aprogsys.com), contact helpdesk@aprogsys.com. Le dépôt GitHub reste
+https://github.com/freeKC/VORQALUX et ses liens ne changent pas. Hébergeur : OVH SAS, 2 rue
+Kellermann, 59100 Roubaix, France. Ces données sont dans `data/site.json` (bloc `owner`), reprises
+par le pied de page, la balise `author`, les données structurées, les mentions légales et les
+macros `{{publisher}}` (lien vers le site de l'éditeur) et `{{contact}}` (lien `mailto:`). Les
+champs `legal_form`, `head_office`, `registration` et `publication_director` restent à `null` tant
+que le propriétaire ne les a pas donnés ; chacun ne s'affiche que s'il est rempli.
+
+`check.py` échoue si l'éditeur ou l'hébergeur manque, si l'ancien nom du compte apparaît ailleurs
+que dans l'adresse du dépôt, ou si une adresse électronique autre que `contact_email` est publiée.
+Il refuse aussi les formules de contournement (« interdit … passez », « contourner », « bypass »),
+« aucune onde radio » et ses variantes (on écrit « aucune liaison radio nécessaire au transfert »),
+et toute phrase qui accole SHA-256 à « confidentiel », « secret » ou « protégé » : SHA-256 dit
+l'intégrité, pas la confidentialité.

@@ -1,0 +1,16 @@
+[package]
+name = "vq-capi"
+license = "Apache-2.0"
+description = "Aides communes des deux bibliothèques C de VORQALUX (vorqalux_rx, vorqalux_tx) : lecture des arguments bruts (pointeurs, longueurs, structures à struct_size), écriture des sorties en deux temps, garde anti-panique et dernière erreur ; seul lieu du code non sûr de l'ABI C hors des points d'entrée (étape MIG-10c, nom provisoire)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Couche 4 (exposition), sous les bibliothèques C : ni émission ni réception (règles DEP-1 et
+# DEP-2), seule dépendance la couche commune des liaisons vq-abi (codes, dernière erreur, garde).
+[dependencies]
+vq-abi = { path = "../../vq-abi" }
+
+[lints]
+workspace = true

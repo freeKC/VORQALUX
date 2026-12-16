@@ -1,7 +1,7 @@
 [package]
 name = "vq-abi"
 license = "Apache-2.0"
-description = "Couche commune des liaisons de VORQALUX, sans JNI ni code non sûr : table des poignées opaques (compteur unique par bibliothèque), texte d'une panique, garde anti-panique, copie de sortie en deux temps (nom provisoire, étape MIG-10a)"
+description = "Couche commune des liaisons de VORQALUX, sans JNI ni code non sûr : table des poignées opaques (compteur unique par bibliothèque), texte d'une panique, garde anti-panique, copie de sortie en deux temps (nom provisoire, étape MIG-10a) ; table unique des codes de retour et dernière erreur par fil (MIG-10c)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

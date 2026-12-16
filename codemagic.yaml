@@ -1,0 +1,134 @@
+# Chaîne Codemagic de l'application iOS VORQALUX (apps/ios).
+#
+# Placé à la RACINE du dépôt : Codemagic ne lit codemagic.yaml qu'à la racine, et la
+# construction a besoin de tout le dépôt (crates Rust et en-tête C), pas seulement de apps/ios.
+#
+# Deux flux, lancés à la main par le pilote (aucun déclencheur automatique) :
+#   ios-test        : XcodeGen, bibliothèque Rust (appareil et simulateur), xcodebuild build et
+#                     test sur un simulateur iPhone. Aucun secret.
+#   ios-testflight  : archive signée (distribution App Store) et envoi à TestFlight.
+#
+# Variables attendues, À CRÉER PAR LE PILOTE dans Codemagic (Team settings, groupe de variables
+# « vorqalux_asc », toutes marquées Secret sauf mention) ; aucune valeur ici :
+#   APP_STORE_CONNECT_ISSUER_ID       identifiant d'émetteur de la clé API App Store Connect
+#   APP_STORE_CONNECT_KEY_IDENTIFIER  identifiant de la clé API (Users and Access > Integrations)
+#   APP_STORE_CONNECT_PRIVATE_KEY     contenu du fichier .p8 de la clé API (rôle App Manager)
+#   CERTIFICATE_PRIVATE_KEY           clé privée RSA 2048 du certificat de distribution
+#                                     (créé au besoin par fetch-signing-files --create)
+#   VQ_APP_STORE_APPLE_ID             identifiant numérique de l'application dans App Store Connect
+#                                     (App Information > Apple ID) ; non secret, sert au numéro de build
+# Facultatives (variables simples du flux) :
+#   RUST_TOOLCHAIN                    version de Rust (défaut du script : 1.100.1)
+#
+# Groupes de testeurs : l'envoi rend la build disponible aux testeurs INTERNES de l'équipe
+# App Store Connect (le propriétaire en fait partie). Pour des groupes externes, décommenter
+# beta_groups avec les noms exacts créés dans App Store Connect (relecture bêta d'Apple requise).
+workflows:
+  ios-test:
+    name: iOS, construction et essais sur simulateur
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      xcode: latest
+      vars:
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    cache:
+      cache_paths:
+        - $HOME/.cargo/registry
+        - $HOME/.rustup
+    scripts:
+      - name: Outils (Rust, XcodeGen)
+        script: |
+          set -e
+          if ! command -v rustup >/dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          fi
+          echo "PATH=$HOME/.cargo/bin:$PATH" >> $CM_ENV
+          command -v xcodegen >/dev/null || brew install xcodegen
+      - name: Bibliothèque Rust (appareil et simulateur)
+        script: |
+          set -e
+          tools/build-ios-libs.sh
+      - name: Projet Xcode (XcodeGen)
+        script: |
+          set -e
+          cd apps/ios && xcodegen generate
+      - name: Construction et essais (simulateur)
+        script: |
+          set -e
+          cd apps/ios
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          ids = [x["udid"] for k, v in sorted(d.items(), reverse=True) if "iOS" in k for x in v if x["name"].startswith("iPhone")]
+          print(ids[0] if ids else "")')
+          test -n "$SIM_ID" || { echo "aucun simulateur iPhone"; exit 1; }
+          xcodebuild -project VORQALUX.xcodeproj -scheme VORQALUX -configuration Debug \
+            -destination "id=$SIM_ID" -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO build test > /tmp/xcodebuild_test.log 2>&1 || \
+            { tail -200 /tmp/xcodebuild_test.log; exit 1; }
+          grep -E "Executed|TEST SUCCEEDED|TEST FAILED" /tmp/xcodebuild_test.log | tail -20
+    artifacts:
+      - /tmp/xcodebuild_test.log
+      - apps/ios/build/DerivedData/Logs/Test/*.xcresult
+
+  ios-testflight:
+    name: iOS, archive signée et TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      xcode: latest
+      groups:
+        - vorqalux_asc
+      vars:
+        BUNDLE_ID: com.vorqalux.app
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    scripts:
+      - name: Outils (Rust, XcodeGen)
+        script: |
+          set -e
+          if ! command -v rustup >/dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          fi
+          echo "PATH=$HOME/.cargo/bin:$PATH" >> $CM_ENV
+          command -v xcodegen >/dev/null || brew install xcodegen
+      - name: Bibliothèque Rust (appareil)
+        script: |
+          set -e
+          VQ_IOS_TARGETS=device tools/build-ios-libs.sh
+      - name: Projet Xcode (XcodeGen)
+        script: |
+          set -e
+          cd apps/ios && xcodegen generate
+      - name: Signature (profil App Store, certificat de distribution)
+        script: |
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create --strict-match-identifier
+          keychain add-certificates
+          xcode-project use-profiles --project apps/ios/VORQALUX.xcodeproj
+      - name: Archive et IPA
+        script: |
+          set -e
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$VQ_APP_STORE_APPLE_ID" || echo 0)
+          BUILD_NUMBER=$((LATEST + 1))
+          echo "numéro de build : $BUILD_NUMBER (version 0.3.2)"
+          xcode-project build-ipa \
+            --project apps/ios/VORQALUX.xcodeproj \
+            --scheme VORQALUX \
+            --config Release \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER COMPILER_INDEX_STORE_ENABLE=NO"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: false
+        # Groupes externes (noms exacts dans App Store Connect, relecture bêta d'Apple) :
+        # submit_to_testflight: true
+        # beta_groups:
+        #   - Essais VORQALUX

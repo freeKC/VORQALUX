@@ -85,6 +85,7 @@ object SafExport {
         source: File,
         destination: Uri,
         expectedSha256: String,
+        cancelled: () -> Boolean = { false },
         progress: (phase: String, done: Long, total: Long) -> Unit,
     ): ExportResult {
         val total = source.length()
@@ -92,7 +93,7 @@ object SafExport {
             val out = resolver.openOutputStream(destination, "wt")
                 ?: resolver.openOutputStream(destination)
                 ?: throw IOException("destination inaccessible en écriture")
-            out.use { o -> StreamCopy.copyWithSha(input, o, { progress("copie", it, total) }) }
+            out.use { o -> StreamCopy.copyWithSha(input, o, { progress("copie", it, total) }, cancelled) }
         }
         var rbSha: String? = null
         var rbBytes: Long? = null

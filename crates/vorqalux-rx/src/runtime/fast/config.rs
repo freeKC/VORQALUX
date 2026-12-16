@@ -22,6 +22,7 @@
 //! | `pin_mode` | `"per_thread"` ou `"set"` | `"per_thread"` | `per_thread` : le fil K de l'étage prend le cœur `liste[K mod n]` ; `set` : chaque fil de l'étage sur toute la liste |
 //! | `cpu_probe` | booléen | true | relève le cœur de chaque image (`sched_getcpu`, début et fin de la démodulation) |
 //! | `accept` | `"manual"` ou `"first"` | `"manual"` | consentement : `manual` attend `nativeFastConfirm` ; `first` confirme le premier manifeste valide qui passe les filtres |
+//! | `resume` | `"auto"` ou `"manual"` | `"auto"` | reprise d'une session persistée revue : `auto` la reprend sans accord ; `manual` la propose comme manifeste en attente (`resumable`) jusqu'à la confirmation, ou en mode `first` si elle passe les filtres (ABI C 3.0) |
 //! | `expect_sha256` | 64 hex ou null | null | filtre : seul le manifeste de ce SHA-256 est confirmé (mode `first`) |
 //! | `tag` | 16 hex ou null | null | filtre : seul le manifeste de cette étiquette est confirmé (mode `first`) |
 //! | `max_file_size_bytes` | entier | 100 Gio | comme `nativeCreate` |
@@ -114,6 +115,18 @@ pub enum Accept {
     First,
 }
 
+/// Reprise d'une session persistée du magasin dont le manifeste est revu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Resume {
+    /// Reprise automatique, sans accord (comportement historique, défaut).
+    Auto,
+    /// La session est proposée comme manifeste en attente, marquée reprenable, et ne reprend
+    /// qu'à la confirmation (ou, en mode `first`, si elle passe les filtres) : ABI C 3.0,
+    /// ADR 0018.
+    Manual,
+}
+
 /// Épinglage d'un étage.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -147,6 +160,7 @@ pub struct FastConfig {
     pub pin_mode: PinMode,
     pub cpu_probe: bool,
     pub accept: Accept,
+    pub resume: Resume,
     pub expect_sha256: Option<String>,
     pub tag: Option<String>,
     pub max_file_size_bytes: u64,
@@ -194,6 +208,7 @@ impl Default for FastConfig {
             pin_mode: PinMode::PerThread,
             cpu_probe: true,
             accept: Accept::Manual,
+            resume: Resume::Auto,
             expect_sha256: None,
             tag: None,
             max_file_size_bytes: Limits::default().max_file_size,

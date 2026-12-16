@@ -1,0 +1,3 @@
+/* System texts (Info.plist), in English. */
+"CFBundleDisplayName" = "VORQALUX";
+"NSCameraUsageDescription" = "The camera captures the file shown on another device's screen. Images stay in the phone's memory: nothing is recorded or sent.";

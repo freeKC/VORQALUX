@@ -16,12 +16,27 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
 - Source of the website vorqalux.com (`site/`): a static, bilingual site generated with the
   Python standard library, with its own checks (`site/check.py`).
 - Reference fingerprints recorded for version 0.3.0.
+- Experimental C interface, ABI 3.0 (`crates/capi/include/vorqalux.h`): two libraries,
+  `vorqalux_rx` (receive, `vqrx_` functions) and `vorqalux_tx` (send, `vqtx_` functions), with
+  two example C programs (`crates/capi/examples`). Tested on Windows with MSVC only.
+- First draft of the Kotlin SDK `com.vorqalux.sdk` (`apps/android/sdk`), on top of the same
+  libraries. The Android application does not use it yet, and its native libraries are not
+  packaged in the SDK yet.
+- Windows installer for the desktop application (`apps/desktop/installer`, built by
+  `tools/build-windows-setup.sh`): per-user setup without administrator rights, Start menu
+  shortcut, and an optional Explorer "Send to > VORQALUX" entry that opens the Send screen on the
+  chosen file (`vorqalux.exe FILE` now does the same as `vorqalux gui FILE`).
+- First iOS application (`apps/ios`, iPhone, iOS 16+), Receive and Send over the C interface,
+  built with XcodeGen, `tools/build-ios-libs.sh` and `codemagic.yaml`; not built or run yet.
 
 ### Android application
 
 - 0.3.2 (versionCode 6, not published yet): larger camera preview on the Receive screen in
   portrait, aiming hint placed inside the frame, and a frame drawn on the camera image itself, so
-  that what is inside the frame is what the receiver reads.
+  that what is inside the frame is what the receiver reads. On Android 10 and later, a received
+  file now goes straight to Downloads once verified, and the end screen offers "Open with"
+  instead of "Save"; the private copy is deleted once the copy in Downloads has been read back.
+  Android 8 and 9 keep "Save". Not yet tried on a phone.
 - 0.3.1 (versionCode 5, internal testing on Google Play since 2026-12-14): Receive now works on
   cameras that do not offer manual exposure. The application falls back to automatic exposure
   with a negative compensation, locks it once the scene is metered, and meters again while

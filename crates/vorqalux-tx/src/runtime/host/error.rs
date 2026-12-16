@@ -1,6 +1,8 @@
 //! Erreurs du cœur d'émission. Chaque erreur porte un code stable, écrit entre crochets en tête
 //! du message (`[INVALID_ARGUMENT] …`), comme les erreurs du pont de réception (`crates/ffi`) ;
-//! la liaison JNI les convertit en exceptions Java ([`JavaException`]).
+//! la liaison JNI les convertit en exceptions Java ([`JavaException`]), l'ABI C en codes
+//! numériques. Descendu de `vq-ffi-tx` à l'étape MIG-10b (comme `JavaException` de la réception,
+//! `vorqalux_rx::runtime::error`, à MIG-7a) ; le texte d'une panique reste dans chaque liaison.
 
 use std::fmt;
 
@@ -92,12 +94,6 @@ impl fmt::Display for TxCoreError {
 
 impl std::error::Error for TxCoreError {}
 
-/// Texte d'une charge de panique (`String` ou `&str`, [`vq_abi::panic_text`]) ; repli propre à
-/// la liaison d'émission : « cause inconnue ».
-pub fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
-    vq_abi::panic_text(payload).unwrap_or_else(|| "cause inconnue".into())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -124,11 +120,5 @@ mod tests {
             TxCoreError::Emission("x".into()).java_exception(),
             JavaException::Runtime
         );
-        let p: Box<dyn std::any::Any + Send> = Box::new("boum");
-        assert_eq!(panic_message(p.as_ref()), "boum");
-        let p: Box<dyn std::any::Any + Send> = Box::new(String::from("boum 2"));
-        assert_eq!(panic_message(p.as_ref()), "boum 2");
-        let p: Box<dyn std::any::Any + Send> = Box::new(3u8);
-        assert_eq!(panic_message(p.as_ref()), "cause inconnue");
     }
 }

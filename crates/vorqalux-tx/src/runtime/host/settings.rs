@@ -10,21 +10,21 @@
 //! MESURÉE de l'écran du téléphone ([`hold_for`]). Le module demandé ([`DEFAULT_PHONE_MODULE`] par défaut) n'est PAS ajusté ici :
 //! la trame, le module et au besoin le programme émis sont décidés pour la zone d'émission par la
 //! règle partagée de la façade (`vorqalux_tx::runtime::surface::fit_surface`, appelée par
-//! [`crate::engine::fit_zone`]), la même que celle de l'application Windows.
+//! [`super::engine::fit_zone`]), la même que celle de l'application Windows.
 //!
 //! Les contrôles reprennent ceux de l'analyse de la ligne de commande de l'émetteur de bureau
 //! (`apps/desktop/src/fast_args.rs`, fonction `resolve`), qui vit dans l'application et n'est donc
 //! pas atteignable depuis cette crate ; aucun format, aucun identifiant ni aucun défaut de l'ADR
 //! 0012 n'est changé : les valeurs viennent des constantes de la façade.
 
-use serde::{Deserialize, Serialize};
-use vorqalux_tx::ff1::{Ff1CodeSet, Ff1Program, ProgramError, MAX_FAST_WINDOW};
-use vorqalux_tx::runtime::fast_settings::{
+use crate::ff1::{Ff1CodeSet, Ff1Program, ProgramError, MAX_FAST_WINDOW};
+use crate::runtime::fast_settings::{
     FastSettings, DECIDED_CODES, DEFAULT_CODE, DEFAULT_EPSILON, EXPERIMENTAL_CODES,
     MAX_RENDER_THREADS,
 };
+use serde::{Deserialize, Serialize};
 
-use crate::error::TxCoreError;
+use super::error::TxCoreError;
 
 /// Programme de types de l'émission de référence (séance G-C, retour du lot webcam § 9) ; il
 /// reste celui des tests et outils qui rejouent la référence, mais n'est plus le défaut du
@@ -147,7 +147,7 @@ pub fn hold_for(state_ms: f64, hz: f64) -> Result<u32, TxCoreError> {
 /// Résout les réglages DEMANDÉS à `hz` (cadence mesurée, ou fréquence du mode pour une
 /// prévisualisation) : réglages du runtime de la façade, tenue en rafraîchissements comprise,
 /// module demandé tel quel. Aucune E/S. La trame et le module émis viennent ensuite de la règle
-/// partagée ([`crate::engine::fit_zone`]).
+/// partagée ([`super::engine::fit_zone`]).
 pub fn resolve(s: &EmitSettings, hz: f64) -> Result<FastSettings, TxCoreError> {
     let bad = |m: String| Err(TxCoreError::InvalidArgument(m));
     let codes = if s.experimental_codes {
@@ -158,7 +158,7 @@ pub fn resolve(s: &EmitSettings, hz: f64) -> Result<FastSettings, TxCoreError> {
     let (code, cell, program, single_type_program) = match &s.program {
         None => (
             s.code.unwrap_or(DEFAULT_CODE),
-            s.cell.unwrap_or(vorqalux_tx::ff1::DEFAULT_CELL_PX),
+            s.cell.unwrap_or(crate::ff1::DEFAULT_CELL_PX),
             None,
             None,
         ),

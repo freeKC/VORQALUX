@@ -1,0 +1,12 @@
+comparaison : référence releve.json ; relevé releve.json
+  (information, hors comparaison) contexte binaires : {"ff1-labreplay.exe": "63d268667f98edd4636a99c1c50fff67bd1ed0fc7776f4b59e69e299f598d08f", "vorqalux-lab.exe": "45b4a10123169ac3d1401fb49eb5b3375f4a5fc4f3ba927973de88a3aafc8b54", "vorqalux.exe": "2a64ca669c7e43323d4af1661cb212e32f1f07c4daefed032c80d87b6630d75a", "vq_ffi_fast_replay.exe": "19f5092d2f732d9eb9fe4c28d925826af73d8f48edf7a9cfd72fbd85a0ce15ab"} -> {"ff1-labreplay.exe": "63d268667f98edd4636a99c1c50fff67bd1ed0fc7776f4b59e69e299f598d08f", "vorqalux-lab.exe": "21931424d033de6e34fa34517d940201d33d7e6135114b0da960ff80a1cce349", "vorqalux.exe": "f8a5d3265cd9fbb7be518fecd9265f69657613578e18b04b659db4b18f751d20", "vq_ffi_fast_replay.exe": "14c8558acf4c7dbc9e58ffc3cd8fda3ba8c47124c5c942c2adfe9d7354219b8f"}
+  (information, hors comparaison) contexte binaires_reconstruits : false -> true
+  (information, hors comparaison) contexte revision : "5f3393c09e5c048c2e2da8e1b04555b30a68bbde" -> "06ca413bb610a34204983fbf7478d722433ed47a"
+ÉCARTS : 7
+  formats/test/vq-rx/resume : resultats.txt (lignes « test » triées, durée retirée) efa70cc3a7bc4089879ccb3177be0006c4c87ae9f0ae8ace9e5fb3f00e7d75e2 -> 2abc8749aa6504b3fff05bf438364420dd3938bfd7ca485f88ac11232cf4449f
+  formats/test/vq-rx/resume : valeur resultat : ['test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out'] -> ['test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out']
+  outils/check_deps/cargo-tree : cargo_tree_normal.txt e11fdf938e6ec59ae323d6863b232b9e463b45294f5add877de8480d3be209e1 -> de819be0e7aaafec56dccedf1e6ebc6f5ecd03b8135ce11e3244e64ffdbebb27
+  outils/check_deps/cargo-tree : check_deps_cargo_tree.json 22b478506a4923ca24e1585deb76974a9ec2f2507d6f54cf182eb29ee36393c7 -> 9c1b18fa4f2424ae4366a33703bc233d71e5add8b3986138cf05f113f520b775
+  outils/check_deps/cargo-tree : check_deps_cargo_tree.txt ba403cc585d4913987d996f45f04bbe3c4cda1cc33077dd8cbd8c7c9d7d46574 -> a3693bbd483a7e171ba5629a8f62cc029be8ea018fbf71798f2e8c9d7c633167
+  outils/check_deps/json : check_deps.json 34636c76a59d0cde85339e4958f7e10dac92a3e8089f500b1c5f1a66422a1ab8 -> 3161db33db33961289223b06d5fe0ff4c5782c4f2a002c9744171373c84cc730
+  outils/check_deps/texte : check_deps.txt 42bff90802b06c09f12b1373a9f8c8b34c5f36d2fe2c76b647ff7974386a36b1 -> 73638bd6d43043565fde592523eb7f3920d18b02b92079aa57b073b66c564867

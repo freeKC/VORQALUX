@@ -7,7 +7,7 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
   <div class="wrap">
     {{breadcrumb}}
     <p class="eyebrow">Cas d'usage</p>
-    <h1>Quand le réseau manque, est interdit ou n'est pas souhaité</h1>
+    <h1>Quand le réseau manque, ou qu'on préfère s'en passer</h1>
     <p class="lead">Chaque scène part d'une situation où les moyens habituels échouent. Un écran et une caméra, qui sont déjà là, prennent alors le relais. Chaque scène dit où elle en est : possible aujourd'hui, en développement, ou imaginé.</p>
     <p class="jump"><a href="#personal">Personnel</a> <a href="#work">Au travail</a> <a href="#product">Dans un produit</a> <a href="#research">Recherche et enseignement</a></p>
   </div>
@@ -19,7 +19,7 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
     <h2 id="personal-title">Entre personnes, et entre ses propres appareils</h2>
     <div class="scenes">
       <article class="scene">
-        {{vignette:phone-phone}}
+        {{scene:phone-phone}}
         <div>
           <h3>Un fichier pour quelqu'un qu'on vient de rencontrer</h3>
           <p class="scene-problem">Sur un salon, quelqu'un vous demande vos diapositives. Le Bluetooth ne trouve pas l'autre téléphone, et vous préférez ne pas échanger vos numéros ni rejoindre le Wi-Fi du hall.</p>
@@ -28,7 +28,7 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
         </div>
       </article>
       <article class="scene">
-        {{vignette:pc-phone}}
+        {{scene:pc-phone}}
         <div>
           <h3>De l'ordinateur au téléphone, sans câble</h3>
           <p class="scene-problem">Le câble est dans un autre sac, le téléphone sur un autre réseau, et le fichier est une photo de 3 Mio.</p>
@@ -37,7 +37,7 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
         </div>
       </article>
       <article class="scene">
-        {{vignette:phone-offline}}
+        {{scene:phone-phone}}
         <div>
           <h3>Deux téléphones, aucun réseau</h3>
           <p class="scene-problem">En avion, en sous-sol, à l'étranger sans forfait : les deux téléphones n'ont aucun réseau en commun.</p>
@@ -59,30 +59,30 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
         <div>
           <h3>Passer une configuration</h3>
           <p class="scene-problem">Dix appareils à préparer, chacun avec le même profil, un certificat ou une clé publique, et aucun n'est encore sur le réseau.</p>
-          <p>Un fichier de réglages est petit, quelques centaines de Kio au plus : le transfert prend quelques secondes, surtout pour viser et accepter le fichier. Aucun réseau à ouvrir, aucun port à exposer. Le technicien présente chaque appareil au même écran, l'un après l'autre.</p>
+          <p>Un fichier de réglages est petit, quelques centaines de Kio au plus : le transfert prend quelques secondes, surtout pour viser et accepter le fichier. Aucun réseau à ouvrir, aucun port à exposer. Le technicien présente chaque appareil au même écran, l'un après l'autre, et chacun vérifie que le fichier reçu est identique à celui annoncé.</p>
           <p class="scene-tag"><span class="tag tag-target">Imaginé</span> Le transfert fonctionne aujourd'hui ; c'est le récepteur intégré aux appareils à configurer qui reste à faire. <a href="{{url:developers}}">Guide du développeur</a></p>
         </div>
       </article>
       <article class="scene scene-lead">
-        {{vignette:room-closed}}
+        {{scene:pc-phone}}
         <div>
           <h3>Une remise de main à main, sans serveur</h3>
           <p class="scene-problem">Un document doit passer d'une main à l'autre sans transiter par un serveur de messagerie, une application de discussion ou un dossier dans le nuage.</p>
-          <p>Ici, il parcourt quelques dizaines de centimètres d'air. Le fichier ne traverse aucun réseau et ne transite par aucun tiers : aucune copie ne reste chez quelqu'un d'autre, et le logiciel d'émission ne lit rien en retour. Une option pour chiffrer le fichier et demander un code à la réception est inscrite à la feuille de route.</p>
+          <p>Ici, il parcourt quelques dizaines de centimètres d'air. Le fichier ne traverse aucun réseau et ne transite par aucun tiers : aucune copie ne reste chez quelqu'un d'autre, et le logiciel d'émission ne lit rien en retour. La confidentialité tient aujourd'hui à la portée du signal, puisqu'il faut voir l'écran ; pour les contenus sensibles, le chiffrement avec un code à saisir à la réception arrive.</p>
           <p class="scene-tag"><span class="tag tag-dev">En développement</span> Chiffrement optionnel avec code : <span class="tag tag-target">Objectif</span></p>
         </div>
       </article>
       <article class="scene">
-        {{vignette:airgap}}
+        {{scene:airgap-phone}}
         <div>
           <h3>Sortir d'un poste qui reste hors ligne</h3>
-          <p class="scene-problem">Une machine tenue hors de tout réseau, ports USB fermés, et un rapport ou un journal qui doit en sortir.</p>
-          <p>Le poste affiche le fichier sur son propre écran, un téléphone le filme. Rien n'est branché, et le poste n'a aucun moyen de recevoir quoi que ce soit en retour. L'autre sens fonctionne aussi : l'application Windows sait recevoir par une webcam.</p>
+          <p class="scene-problem">Une machine tenue hors de tout réseau, et un rapport ou un journal que l'organisation veut en sortir par un canal qu'elle a choisi.</p>
+          <p>Le poste affiche le fichier sur son propre écran, un téléphone désigné le filme. Rien n'est branché, l'émission se voit à l'œil nu, et le poste n'a aucun moyen de recevoir quoi que ce soit en retour. L'autre sens fonctionne aussi : l'application Windows sait recevoir par une webcam.</p>
           <p class="scene-tag"><span class="tag tag-dev">En développement</span> <a href="{{url:business}}">Pour les entreprises</a></p>
         </div>
       </article>
       <article class="scene">
-        {{vignette:room}}
+        {{scene:one-to-many}}
         <div>
           <h3>Un écran, toute une salle</h3>
           <p class="scene-problem">Une enseignante veut remettre le même document à trente élèves ; un conférencier veut que la salle reparte avec ses diapositives.</p>
@@ -91,7 +91,7 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
         </div>
       </article>
       <article class="scene">
-        {{vignette:no-signal}}
+        {{scene:pc-phone}}
         <div>
           <h3>Terrain et situations d'urgence</h3>
           <p class="scene-problem">Pas de couverture sur place, un réseau saturé après un incident, un routeur sans courant.</p>
@@ -102,9 +102,9 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
       <article class="scene">
         {{vignette:radio-off}}
         <div>
-          <h3>Là où les radios sont interdites</h3>
-          <p class="scene-problem">Certains sites interdisent le Wi-Fi et le Bluetooth, ou surveillent chaque émission.</p>
-          <p>VORQALUX n'émet que de la lumière visible, depuis un écran qui est déjà là.</p>
+          <h3>Là où les émissions radio sont encadrées</h3>
+          <p class="scene-problem">Certains sites limitent le Wi-Fi et le Bluetooth, ou suivent chaque émission.</p>
+          <p>Le transfert n'a besoin d'aucune liaison radio : il passe par la lumière visible d'un écran qui est déjà là.</p>
           <p class="scene-tag"><span class="tag tag-dev">En développement</span></p>
         </div>
       </article>
@@ -118,7 +118,7 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
     <h2 id="product-title">Un canal optique dans ce que vous fabriquez déjà</h2>
     <div class="scenes">
       <article class="scene scene-lead">
-        {{vignette:web-phone}}
+        {{scene:web-phone}}
         <div>
           <h3>Une page web qui remet un fichier au téléphone qui la regarde</h3>
           <p class="scene-problem">Un billet, un mode d'emploi, une carte hors ligne : le visiteur a la page ouverte sur un ordinateur et veut le fichier sur son téléphone.</p>
@@ -127,7 +127,7 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
         </div>
       </article>
       <article class="scene">
-        {{vignette:kiosk}}
+        {{scene:kiosk-phone}}
         <div>
           <h3>Bornes, affichages publics, vitrines</h3>
           <p class="scene-problem">Un musée, une gare ou un magasin veut distribuer un document sans ouvrir de Wi-Fi public.</p>
@@ -145,7 +145,7 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
         </div>
       </article>
       <article class="scene">
-        {{vignette:glasses}}
+        {{scene:glasses}}
         <div>
           <h3>Lunettes connectées</h3>
           <p class="scene-problem">Un technicien, les deux mains prises, a besoin de la notice affichée sur l'écran de l'atelier.</p>
@@ -154,12 +154,12 @@ keywords: transfert de fichier sans réseau, poste isolé, air gap, partage hors
         </div>
       </article>
       <article class="scene">
-        {{vignette:headset}}
+        {{scene:headset}}
         <div>
           <h3>Dans un casque de réalité virtuelle</h3>
           <p class="scene-problem">Le fichier est sur l'ordinateur, le casque sur la tête, et il n'y a ni câble ni compte commun entre les deux.</p>
           <p>Les caméras du casque liraient l'écran de l'ordinateur et importeraient le fichier. Le Meta Quest 3 est une cible visée.</p>
-          <p class="scene-tag"><span class="tag tag-target">Imaginé</span></p>
+          <p class="scene-tag"><span class="tag tag-target">Visé</span></p>
         </div>
       </article>
     </div>

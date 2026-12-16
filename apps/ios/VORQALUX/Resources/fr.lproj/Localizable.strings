@@ -1,0 +1,92 @@
+/* Textes de l'application iOS VORQALUX, en français. Mêmes libellés que l'application Android
+   (apps/android/app/src/main/java/com/vorqalux/receiver/start/PlainText.kt). */
+
+/* Libellés communs */
+"common.send" = "Envoyer";
+"common.receive" = "Recevoir";
+"common.choose_file" = "Choisir un fichier";
+"common.preparing" = "Préparation…";
+"common.start" = "Démarrer";
+"common.finish" = "Terminer";
+"common.cancel" = "Annuler";
+"common.details" = "Détails";
+"common.retry" = "Réessayer";
+"common.about" = "À propos";
+"common.back" = "Retour";
+"common.i_understand" = "J'ai compris";
+
+/* Accueil, À propos */
+"home.sentence" = "Vos fichiers voyagent par la lumière, d'un écran à une caméra, sans réseau ni câble.";
+"home.send_line" = "Affichez un fichier sur l'écran de ce téléphone pour qu'un autre appareil le capte.";
+"home.receive_line" = "Captez avec la caméra un fichier affiché par un autre écran.";
+"about.version" = "Version %@";
+"about.prototype" = "Prototype de recherche.";
+"about.offline" = "Fonctionne hors ligne : aucune connexion à internet, et rien n'est renvoyé à l'appareil qui envoie.";
+"about.credit" = "Un projet APROGSYS (aprogsys.com). Site : vorqalux.com.";
+"about.flicker_title" = "Écran clignotant";
+"about.consent_given" = "Vous avez accepté l'avertissement d'écran clignotant : l'envoi démarre seul après un compte à rebours de 2 secondes, que « Annuler » interrompt.";
+"about.consent_none" = "L'avertissement d'écran clignotant sera montré au prochain envoi.";
+"about.withdraw" = "Retirer mon accord";
+
+/* Recevoir */
+"receive.aim" = "Visez l'écran qui émet";
+"receive.searching" = "Recherche de l'écran…";
+"receive.receiving" = "Réception…";
+"receive.received" = "Fichier reçu";
+"receive.ask_title" = "Recevoir ce fichier ?";
+"receive.refuse" = "Refuser";
+"receive.camera_needed" = "Pour recevoir, l'application a besoin de la caméra.";
+"receive.allow_camera" = "Autoriser la caméra";
+"receive.camera_refused" = "Sans accès à la caméra, impossible de recevoir. Autorisez la caméra dans les réglages du téléphone.";
+"receive.open_settings" = "Ouvrir les réglages";
+"receive.no_camera" = "Aucune caméra utilisable n'a été trouvée sur ce téléphone.";
+"receive.opening" = "Ouverture de la caméra…";
+"receive.search_hint" = "Toujours rien ? Rapprochez-vous de l'écran qui émet, tenez le téléphone immobile et nettoyez l'objectif.";
+"receive.signal_lost" = "Signal perdu : visez l'écran qui émet";
+"receive.get_closer" = "Rapprochez-vous de l'écran";
+"receive.resumed" = "Reprise : la partie déjà reçue est conservée.";
+"receive.verifying" = "Vérification du fichier…";
+"receive.received_ok" = "Le fichier est complet et vérifié.";
+"receive.saving" = "Enregistrement dans Fichiers…";
+"receive.saved" = "Enregistré dans l'app Fichiers : Sur mon iPhone, VORQALUX";
+"receive.open_with" = "Ouvrir avec";
+"receive.renamed" = "Un fichier du même nom s'y trouvait déjà : celui-ci s'appelle « %@ ».";
+"receive.save_failed" = "L'enregistrement a échoué. Libérez de la place sur le téléphone, puis réessayez.";
+"receive.saved_bad" = "La copie enregistrée ne correspond pas au fichier reçu : ne l'utilisez pas et enregistrez-le à nouveau.";
+"receive.not_verified" = "Le fichier reçu est incomplet ou abîmé. Réessayez en laissant l'autre appareil envoyer jusqu'au bout.";
+"receive.camera_busy" = "La caméra est occupée ou s'est arrêtée. Fermez les autres applications qui l'utilisent, puis réessayez.";
+"receive.storage_low" = "Le téléphone manque de place. Libérez de l'espace, puis réessayez.";
+"receive.failed" = "La réception s'est arrêtée à cause d'un problème. Réessayez ; si cela se reproduit, redémarrez l'application.";
+"receive.closing" = "Fermeture…";
+"receive.ask_large" = "C'est un gros fichier : la réception peut prendre longtemps.";
+"receive.refused_line" = "Fichier refusé : il ne vous sera plus proposé tant que cet écran reste ouvert.";
+"receive.ask_space_title" = "Place insuffisante";
+"receive.ask_space" = "« %1$@ » pèse %2$@. Pour le recevoir, il faut environ %3$@ de libre sur ce téléphone ; il en reste %4$@. Libérez de la place, puis réessayez.";
+"receive.file" = "%1$@, %2$@";
+"remaining.less_than_minute" = "Moins d'une minute restante";
+"remaining.one_minute" = "Environ 1 min restante";
+"remaining.minutes" = "Environ %d min restantes";
+"remaining.hours" = "Environ %1$d h %2$@ min restantes";
+
+/* Envoyer */
+"send.intro" = "Choisissez le fichier à envoyer. Il reste sur ce téléphone : rien ne passe par internet.";
+"send.safety_title" = "Attention : écran clignotant";
+"send.safety_text" = "Pendant l'envoi, l'écran de ce téléphone change d'image environ 20 fois par seconde, à luminosité maximale. Ce clignotement peut provoquer des crises chez les personnes atteintes d'épilepsie photosensible et gêner tout le monde. Ne regardez pas l'écran : tournez-le vers la caméra de l'autre appareil.";
+"send.safety_how" = "Le téléphone passe à l'horizontale. Un appui n'importe où sur l'écran, le retour à l'écran d'accueil ou la mise en veille arrêtent l'envoi immédiatement.";
+"send.instruction" = "Présentez cet écran à la caméra de l'autre appareil. Laissez tourner jusqu'à ce que l'autre appareil affiche Fichier reçu.";
+"send.touch_to_stop" = "Touchez l'écran pour arrêter.";
+"send.flicker_soon" = "L'écran va scintiller";
+"send.countdown" = "Démarrage dans %d s";
+"send.auto_stopped" = "Le démarrage automatique a été interrompu.";
+"send.estimated" = "Durée estimée : au moins %@";
+"send.stopped" = "Émission arrêtée";
+"send.stopped_line" = "Ce téléphone ne peut pas savoir si le fichier est arrivé : regardez l'autre appareil.";
+"send.again" = "Envoyer à nouveau";
+"send.unavailable" = "L'envoi n'est pas disponible sur ce téléphone.";
+"send.advice.too_small" = "Impossible d'envoyer avec l'affichage de ce téléphone.";
+"send.advice.changed" = "L'envoi s'est arrêté car l'affichage a changé. Envoyez à nouveau sans tourner le téléphone.";
+"send.advice.orientation" = "L'écran n'a pas pu passer à l'horizontale. Réessayez.";
+"send.advice.interrupted" = "L'envoi s'est arrêté car le téléphone a été utilisé pendant l'envoi (notification, appel, mise en veille). Envoyez à nouveau : l'autre appareil garde ce qu'il a déjà reçu.";
+"send.advice.space" = "Le téléphone manque de place pour préparer le fichier. Libérez de l'espace, puis réessayez.";
+"send.advice.file" = "Le fichier n'a pas pu être lu. Choisissez-en un autre.";
+"send.advice.other" = "L'envoi s'est arrêté à cause d'un problème. Réessayez.";

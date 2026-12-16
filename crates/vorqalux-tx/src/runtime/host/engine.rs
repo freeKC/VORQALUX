@@ -33,34 +33,41 @@
 //! plus aucun état n'est écrit dans un tampon de l'hôte ni montré ([`Stage::Stopped`],
 //! [`Vsync::Stopped`]) ; [`Emission::finish`] arrête le fil de pré-calcul (attente de sa fin) et
 //! rend le bilan. L'émetteur reste aveugle : aucune information de réception, aucun réseau.
+//!
+//! Origine : module `engine` de la liaison JNI d'émission `vq-ffi-tx`, descendu ici tel quel à
+//! l'étape MIG-10b (`docs/product/SDK_ARCHITECTURE.md` § 17) pour servir aussi l'ABI C ; seules
+//! l'horloge ancrée sur celle d'Android et la plateforme `ANDROID_PLATFORM` sont restées dans la
+//! liaison, qui réexporte ce module sous ses anciens chemins. Chaque hôte passe sa
+//! [`TxPlatform`] à [`TxEngine::new`].
 
 #![forbid(unsafe_code)]
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime};
 
 use serde::{Deserialize, Serialize};
-use vorqalux_tx::content::{ContentError, MemorySource};
-use vorqalux_tx::ff1::Ff1Type;
-use vorqalux_tx::runtime::emission::utc_rfc3339;
-use vorqalux_tx::runtime::fast_log::{Ff1TxLog, Ff1TxLogSummary, FF1_TXLOG_FORMAT};
-use vorqalux_tx::runtime::fast_offscreen::{source_for, start_line};
-use vorqalux_tx::runtime::fast_present::{PresentSummary, Presenter, StateMeta};
-use vorqalux_tx::runtime::fast_prod::{
+
+use super::error::TxCoreError;
+use super::settings::{resolve, EmitSettings};
+use crate::content::{ContentError, MemorySource};
+use crate::ff1::Ff1Type;
+use crate::runtime::emission::utc_rfc3339;
+use crate::runtime::fast_log::{Ff1TxLog, Ff1TxLogSummary, FF1_TXLOG_FORMAT};
+use crate::runtime::fast_offscreen::{source_for, start_line};
+use crate::runtime::fast_present::{PresentSummary, Presenter, StateMeta};
+use crate::runtime::fast_prod::{
     EmissionInfo, EndReason, Event, FastPipeline, Next, PreparedState,
 };
-use vorqalux_tx::runtime::fast_settings::{program_lines, FastSettings, Framing};
-use vorqalux_tx::runtime::prepare::hex;
-use vorqalux_tx::runtime::surface::{fit_surface, FitLevel, SurfaceFit};
-use vorqalux_tx::runtime::{TxPlatform, TxSoftware, TxThread};
-use vorqalux_tx::{PolicyChoice, TxConfig, TxError, TxSession};
+use crate::runtime::fast_settings::{program_lines, FastSettings, Framing};
+use crate::runtime::prepare::hex;
+use crate::runtime::surface::{fit_surface, FitLevel, SurfaceFit};
+use crate::runtime::TxPlatform;
+use crate::{PolicyChoice, TxConfig, TxError, TxSession};
 
-use crate::error::TxCoreError;
-use crate::settings::{resolve, EmitSettings};
-
-/// Nature recopiée dans le journal et le bilan.
+/// Nature recopiée dans le journal et le bilan, par défaut ([`TxEngine::new`]) : celle de
+/// l'application Android ; un autre hôte donne la sienne ([`TxEngine::with_nature`]).
 pub const NATURE: &str = "écran Android (synchronisation verticale de l'hôte)";
 
 /// Tranche d'attente d'un état (amorçage) : l'arrêt est relu entre deux tranches.
@@ -68,46 +75,6 @@ const WAIT_SLICE: Duration = Duration::from_millis(20);
 
 /// Pas de sondage du pré-calcul par [`TxEngine::stage`], hors verrou.
 const POLL: Duration = Duration::from_millis(2);
-
-// ------------------------------------------------------------------------- horloge de l'hôte
-
-/// Ancre de l'horloge : instant Rust et valeur de l'horloge de l'hôte au même moment.
-static CLOCK_ANCHOR: OnceLock<(Instant, u64)> = OnceLock::new();
-
-/// Ancre l'horloge du runtime sur celle de l'hôte (`System.nanoTime()` sous Android, base
-/// `CLOCK_MONOTONIC`, celle des instants de `Choreographer`) : rend faux si elle l'était déjà.
-/// Sans ancre, l'horloge part de 0 à la première lecture (tests).
-pub fn set_clock_anchor(host_ns: u64) -> bool {
-    CLOCK_ANCHOR.set((Instant::now(), host_ns)).is_ok()
-}
-
-/// Horloge de l'hôte (ns) : ancre + temps monotone écoulé depuis l'ancre.
-pub fn host_now_ns() -> u64 {
-    let (at, base) = *CLOCK_ANCHOR.get_or_init(|| (Instant::now(), 0));
-    base.saturating_add(at.elapsed().as_nanos() as u64)
-}
-
-fn no_frequency() -> Option<u64> {
-    None
-}
-
-fn no_thread_hook(_: TxThread) -> bool {
-    false
-}
-
-/// Plateforme de l'émission Android : horloge ancrée sur celle de l'hôte, aucun relèvement de
-/// priorité des fils de calcul (l'appel système serait du code non sûr hors de `vq-sys` ; le
-/// bilan le dit par `precalc_priority_raised` faux), identité de cette bibliothèque.
-pub const ANDROID_PLATFORM: TxPlatform = TxPlatform {
-    now_ns: host_now_ns,
-    frequency_hz: no_frequency,
-    clock_label: "horloge monotone de l'hôte (ns ; Android : System.nanoTime, CLOCK_MONOTONIC)",
-    on_thread_start: no_thread_hook,
-    software: TxSoftware {
-        name: "vorqalux-android-tx",
-        version: env!("CARGO_PKG_VERSION"),
-    },
-};
 
 // ------------------------------------------------------------------------- pixels
 
@@ -323,6 +290,19 @@ impl Prepared {
         control: Arc<Control>,
         platform: TxPlatform,
     ) -> Result<Emission, TxCoreError> {
+        self.start_as(settings, screen, txlog, control, platform, NATURE)
+    }
+
+    /// Comme [`Self::start`], avec la nature de l'écran recopiée dans le journal et le bilan.
+    pub fn start_as(
+        self,
+        settings: &EmitSettings,
+        screen: ScreenSpec,
+        txlog: Option<(PathBuf, u64)>,
+        control: Arc<Control>,
+        platform: TxPlatform,
+        nature: &'static str,
+    ) -> Result<Emission, TxCoreError> {
         screen.check()?;
         if control.stopped() {
             return Err(TxCoreError::Cancelled);
@@ -389,7 +369,7 @@ impl Prepared {
                     path,
                     *max_bytes,
                     &start_line(
-                        NATURE,
+                        nature,
                         &info,
                         hold,
                         hz,
@@ -428,6 +408,7 @@ impl Prepared {
             fit: fit_info,
         };
         Ok(Emission {
+            nature,
             control,
             pipeline: Some(pipeline),
             presenter: Presenter::new(hold, hz, true),
@@ -820,6 +801,7 @@ pub struct EmissionReport {
 
 /// Émission en cours.
 pub struct Emission {
+    nature: &'static str,
     control: Arc<Control>,
     pipeline: Option<FastPipeline>,
     presenter: Presenter,
@@ -1055,7 +1037,7 @@ impl Emission {
         let presents = self.presenter.summary();
         let s = &self.start;
         let mut report = EmissionReport {
-            nature: NATURE,
+            nature: self.nature,
             txlog_format: FF1_TXLOG_FORMAT,
             display: s.display.clone(),
             zone: (s.zone_width, s.zone_height),
@@ -1083,7 +1065,7 @@ impl Emission {
         if let Some(l) = self.log.take() {
             report.txlog = Some(l.finish(&serde_json::json!({
                 "type": "end",
-                "nature": NATURE,
+                "nature": self.nature,
                 "end_reason": report.end_reason,
                 "stopped_by": report.stopped_by,
                 "presents": report.presents,
@@ -1123,15 +1105,24 @@ pub struct TxEngine {
     control: Arc<Control>,
     phase: Mutex<Phase>,
     platform: TxPlatform,
+    nature: &'static str,
 }
 
 impl TxEngine {
     /// Moteur vide sur la plateforme `platform`.
     pub fn new(platform: TxPlatform) -> TxEngine {
+        TxEngine::with_nature(platform, NATURE)
+    }
+
+    /// Moteur vide sur la plateforme `platform`, la nature de l'écran `nature` étant recopiée dans
+    /// le journal et le bilan (ajout de l'étape MIG-10d pour l'ABI C ; [`Self::new`] garde celle
+    /// de l'application Android).
+    pub fn with_nature(platform: TxPlatform, nature: &'static str) -> TxEngine {
         TxEngine {
             control: Control::new(),
             phase: Mutex::new(Phase::Idle),
             platform,
+            nature,
         }
     }
 
@@ -1210,7 +1201,14 @@ impl TxEngine {
             unreachable!("phase relue sous le même verrou");
         };
         let log = txlog.map(|path| (path, settings.txlog_max_mb.saturating_mul(1_000_000)));
-        let e = p.start(&settings, screen, log, self.control.clone(), self.platform)?;
+        let e = p.start_as(
+            &settings,
+            screen,
+            log,
+            self.control.clone(),
+            self.platform,
+            self.nature,
+        )?;
         let info = e.start_info().clone();
         *phase = Phase::Running(Box::new(e));
         Ok(info)
@@ -1343,13 +1341,6 @@ mod tests {
         assert_eq!(PixelFormat::from_code(1), Some(PixelFormat::Luma8));
         assert_eq!(PixelFormat::from_code(4), Some(PixelFormat::Rgba8888));
         assert_eq!(PixelFormat::from_code(3), None);
-    }
-
-    #[test]
-    fn host_clock_is_monotonic() {
-        let a = host_now_ns();
-        let b = host_now_ns();
-        assert!(b >= a);
     }
 
     #[test]
