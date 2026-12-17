@@ -55,9 +55,10 @@ overflow-checks = false
 | | Emission | Reception |
 |---|---|---|
 | Windows 11 x64 | Examples and workspace tests pass (TEST, 2026-12-16) | Same |
-| Linux | Workspace tests passed once on a fresh clone (TEST, 2026-12-13); these examples were not run there | Same |
-| macOS | Never built | Never built |
+| Linux | Full check suite passed on an Ubuntu machine, workspace tests and the test of these examples included (TEST, 2026-12-17) | Same |
+| macOS | Never built for macOS | Same |
 | Android | Built inside the app's internal JNI libraries; no public binding | Same |
+| iOS | Built for arm64 inside the static library of the C interface, linked by the iPhone application (tried through TestFlight); no public Swift binding | Same |
 | WebAssembly | With `default-features = false` (no threads, no clock reads), as the web sender does; built for `wasm32-unknown-unknown` by the CI | No: `vorqalux-rx` turns on threads and files |
 
 ## Send

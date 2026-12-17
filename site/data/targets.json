@@ -1,6 +1,6 @@
 {
   "_doc": "SEUL fichier à modifier à chaque release. Statuts admis : available, beta, experimental, in_progress, planned. Un canal (channels) dont l'url n'est pas null est un lien de téléchargement public : ses instructions d'installation (install) s'affichent alors. Ne jamais mettre ici le lien réservé aux testeurs de Google Play. Voir site/README.md.",
-  "updated": "2026-12-16",
+  "updated": "2026-12-18",
   "status_labels": {
     "available": {
       "en": "Available",
@@ -267,15 +267,19 @@
       "id": "ios",
       "icon": "phone",
       "name": "iOS",
-      "status": "planned",
-      "version": null,
+      "status": "in_progress",
+      "version": "0.3.2",
       "role": {
-        "en": "Phone application",
-        "fr": "Application pour téléphone"
+        "en": "Send and receive, on iPhone",
+        "fr": "Envoyer et recevoir, sur iPhone"
       },
       "summary": {
-        "en": "Planned. No iPhone application exists yet.",
-        "fr": "Visé. Aucune application pour iPhone n'existe encore."
+        "en": "The iPhone application exists: it sends a file with the phone screen and receives with the camera. Version 0.3.2 was tried on an iPhone through TestFlight, Apple's testing channel, then submitted to App Store review on 17 December 2026. It cannot be downloaded yet.",
+        "fr": "L'application pour iPhone existe : elle envoie un fichier par l'écran du téléphone et reçoit par la caméra. La version 0.3.2 a été essayée sur un iPhone par TestFlight, le canal d'essai d'Apple, puis soumise à l'examen de l'App Store le 17 décembre 2026. Elle n'est pas encore téléchargeable."
+      },
+      "requirements": {
+        "en": "An iPhone with iOS 16 or later. Interface in French and English.",
+        "fr": "Un iPhone sous iOS 16 ou plus récent. Interface en français et en anglais."
       },
       "channels": [
         {
@@ -283,8 +287,8 @@
           "name": "App Store",
           "url": null,
           "state": {
-            "en": "Nothing published.",
-            "fr": "Rien de publié."
+            "en": "Submitted to Apple's review on 17 December 2026. Not available yet.",
+            "fr": "Soumise à l'examen d'Apple le 17 décembre 2026. Pas encore disponible."
           }
         }
       ],
@@ -376,8 +380,8 @@
       "status": "experimental",
       "version": null,
       "summary": {
-        "en": "Experimental, ABI 3.0: the header vorqalux.h, with 18 reception functions (vqrx_) and 19 emission functions (vqtx_), and two example C programs, built and tested with the rest of the project. Libraries libvorqalux_rx and libvorqalux_tx. Not yet used by the applications.",
-        "fr": "Expérimentale, ABI 3.0 : l'en-tête vorqalux.h, avec 18 fonctions de réception (vqrx_) et 19 d'émission (vqtx_), et deux programmes C d'exemple, construits et testés avec le reste du projet. Bibliothèques libvorqalux_rx et libvorqalux_tx. Pas encore employée par les applications."
+        "en": "Experimental, ABI 3.0: the header vorqalux.h, with 18 reception functions (vqrx_) and 19 emission functions (vqtx_), and two example C programs, built and tested with the rest of the project on Windows and Linux. Libraries libvorqalux_rx and libvorqalux_tx. Used by the iPhone application; the Android and Windows applications do not use it.",
+        "fr": "Expérimentale, ABI 3.0 : l'en-tête vorqalux.h, avec 18 fonctions de réception (vqrx_) et 19 d'émission (vqtx_), et deux programmes C d'exemple, construits et testés avec le reste du projet sous Windows et Linux. Bibliothèques libvorqalux_rx et libvorqalux_tx. Employée par l'application iPhone ; les applications Android et Windows ne l'emploient pas."
       },
       "names": [
         "vorqalux.h",

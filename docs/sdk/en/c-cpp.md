@@ -13,8 +13,11 @@ The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx
 functions prefixed `vqrx_`, `vorqalux_tx` exports 19 prefixed `vqtx_`; no symbol is exported by
 both, so an app can ship one direction only. The ABI is 3.0 and the header says
 `VQ_ABI_EXPERIMENTAL 1`: until that becomes 0, a minor version may still change a signature.
-Only the FF1 profile is exposed. Only Windows with MSVC has been tried; the libraries have not been
-built for Linux, Android or macOS yet.
+Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
+with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
+2026-12-17). The libraries are also built for iOS (arm64), as a static library, by the pipeline
+that builds the iPhone application, and that application uses them. They have not been built for
+Android or macOS yet.
 
 C++ has nothing of its own yet. The header has `extern "C"` guards and can be included from C++
 as is.
@@ -30,7 +33,7 @@ cargo test -p vorqalux-capi-rx --test exemple_c -p vorqalux-capi-tx --test aller
 
 The first command leaves `vorqalux_rx.dll` and `vorqalux_tx.dll`, with their import libraries
 `vorqalux_rx.dll.lib` and `vorqalux_tx.dll.lib`, in the release folder of your Cargo target
-directory. The second compiles `crates/capi/examples/vqtx_emettre.c` and `vqrx_recevoir.c` and runs
+directory; on Linux they are `libvorqalux_rx.so` and `libvorqalux_tx.so`. The second compiles `crates/capi/examples/vqtx_emettre.c` and `vqrx_recevoir.c` and runs
 them. On 2026-12-16 it gave 4 tests passed: the C sender's states are read back by the Rust and C
 receivers, the C receiver rebuilds the same file as the Rust one, accepts in advance only the file
 whose SHA-256 it was given, and resumes an interrupted session only after a new consent.
@@ -300,5 +303,6 @@ memory to free. The library draws nothing, so the flicker warning and the stop c
 
 ## Still to come
 
-Builds for Linux, Android and macOS, a static library for Apple, and a thin C++ layer (RAII
-owners for the handles).
+Builds for Android and macOS, a static library for Apple shipped apart from the iPhone
+application (today it is produced by the build script of that application only), and a thin C++
+layer (RAII owners for the handles).

@@ -41,8 +41,9 @@ keywords: SDK Rust, composant WebAssembly, bibliothèque écran vers caméra, pr
     <div>
       <p class="plate-label">Depuis les sources</p>
       <h2 id="build-title">Construire et tester tout l'espace de travail</h2>
-      <p>Le dépôt réunit les bibliothèques, les applications Windows et Android et les outils de recherche. Avec une chaîne Rust, une commande construit et teste tout, sauf l'application Windows, qui demande Rust 1.95. Le 13 décembre 2026, un clone neuf construit ainsi sous Linux a passé 904 tests.</p>
+      <p>Le dépôt réunit les bibliothèques, les applications Windows, Android et iPhone et les outils de recherche. Avec une chaîne Rust, une commande construit et teste tout, sauf l'application Windows, qui demande Rust 1.95. Le 13 décembre 2026, un clone neuf construit ainsi sous Linux a passé 904 tests. Le 17 décembre 2026, la suite de contrôle complète du dépôt est passée sur une machine Ubuntu : 1 053 tests réussis, aucun échec ; les étapes qui demandent un navigateur sans tête, l'application de bureau ou la JVM du SDK Kotlin n'y ont pas été jouées.</p>
       <p>L'application Android se construit avec Gradle une fois les bibliothèques natives compilées ; voir <a href="{{repo:@android-readme}}" rel="noopener"><code>{{repo-path:@android-readme}}</code></a>.</p>
+      <p>L'application iPhone se construit sur un Mac, avec Xcode et XcodeGen ; voir <a href="{{repo:@ios-readme}}" rel="noopener"><code>{{repo-path:@ios-readme}}</code></a>.</p>
     </div>
     <figure class="code">
       <div class="code-bar" aria-hidden="true"><span></span><span></span><span></span><em>terminal</em></div>

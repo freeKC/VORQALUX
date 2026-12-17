@@ -6,6 +6,26 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
 
 ## [Unreleased]
 
+### Status on 2026-12-18
+
+- Android application 0.3.2 published on Google Play (production) on 2026-12-16.
+- Windows application 0.3.0: signed installer published as the GitHub release `windows-v0.3.0`.
+- Web sender online on vorqalux.com; its archive is the GitHub release `web-v0.3.0`.
+- iPhone application 0.3.2 (`apps/ios`): built, signed and archived by the Codemagic workflow
+  `ios-testflight` (Xcode 27.2); builds 2 and 3 distributed through TestFlight. Receiving and
+  sending a file were tried by the project owner on an iPhone with build 2 on 2026-12-17.
+  Build 3 (same code, iPhone only) was submitted to App Store review on 2026-12-17; it is not
+  approved yet and not available on the App Store. The XCTest suite is not run by
+  `ios-testflight`; no run of the `ios-test` workflow, which runs it, is recorded.
+- C interface: tests pass on Linux with gcc and g++ 15 under `-Wall -Wextra -Werror` (53 tests
+  of `crates/capi` on an Ubuntu machine, 2026-12-17); built for iOS (arm64) and used by the
+  iPhone application. Not built for Android or macOS.
+- Full check suite `tools/ci.sh`: passes on Linux (1,053 tests passed, 0 failed, 2026-12-17;
+  the steps that need a headless browser, the desktop application and the JVM test of the
+  Kotlin SDK are not run there) and on Windows.
+- Web receiver (`web/receiver`): prototype, not published. Saving the received file was fixed
+  on 2026-12-18 and has not been tried again on a real phone.
+
 ### Added
 
 - Web sender: the `<vorqalux-sender>` custom element and its WebAssembly engine (`web/sender`,
@@ -18,7 +38,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
 - Reference fingerprints recorded for version 0.3.0.
 - Experimental C interface, ABI 3.0 (`crates/capi/include/vorqalux.h`): two libraries,
   `vorqalux_rx` (receive, `vqrx_` functions) and `vorqalux_tx` (send, `vqtx_` functions), with
-  two example C programs (`crates/capi/examples`). Tested on Windows with MSVC only.
+  two example C programs (`crates/capi/examples`). Tested on Windows with MSVC and, since
+  2026-12-17, on Linux with gcc and g++ 15.
 - First draft of the Kotlin SDK `com.vorqalux.sdk` (`apps/android/sdk`), on top of the same
   libraries. The Android application does not use it yet, and its native libraries are not
   packaged in the SDK yet.
@@ -26,17 +47,23 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
   `tools/build-windows-setup.sh`): per-user setup without administrator rights, Start menu
   shortcut, and an optional Explorer "Send to > VORQALUX" entry that opens the Send screen on the
   chosen file (`vorqalux.exe FILE` now does the same as `vorqalux gui FILE`).
-- First iOS application (`apps/ios`, iPhone, iOS 16+), Receive and Send over the C interface,
-  built with XcodeGen, `tools/build-ios-libs.sh` and `codemagic.yaml`; not built or run yet.
+- First iOS application (`apps/ios`, iPhone only, iOS 16+, French and English), Receive and Send
+  over the C interface, built with XcodeGen, `tools/build-ios-libs.sh` and `codemagic.yaml`.
+  Version 0.3.2 tried on an iPhone through TestFlight and submitted to App Store review on
+  2026-12-17 (see the status above).
+- Films on the website: a 72-second film on the home page and a 30-second one on the download
+  page, in French and English, with captions and a transcript; a developer tutorial on the
+  developers page. The video files are kept outside the repository.
 
 ### Android application
 
-- 0.3.2 (versionCode 6, not published yet): larger camera preview on the Receive screen in
-  portrait, aiming hint placed inside the frame, and a frame drawn on the camera image itself, so
-  that what is inside the frame is what the receiver reads. On Android 10 and later, a received
+- 0.3.2 (versionCode 6, published on Google Play, production, on 2026-12-16): larger camera
+  preview on the Receive screen in portrait, aiming hint placed inside the frame, and a frame
+  drawn on the camera image itself, so that what is inside the frame is what the receiver reads. On Android 10 and later, a received
   file now goes straight to Downloads once verified, and the end screen offers "Open with"
   instead of "Save"; the private copy is deleted once the copy in Downloads has been read back.
-  Android 8 and 9 keep "Save". Not yet tried on a phone.
+  Android 8 and 9 keep "Save". On 2026-12-17, on a Galaxy S24+ with the version from Google
+  Play, files sent by the web sender were saved to Downloads with the expected SHA-256.
 - 0.3.1 (versionCode 5, internal testing on Google Play since 2026-12-14): Receive now works on
   cameras that do not offer manual exposure. The application falls back to automatic exposure
   with a negative compensation, locks it once the scene is metered, and meters again while

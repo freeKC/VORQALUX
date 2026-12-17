@@ -3,7 +3,7 @@
 With the `<vorqalux-sender>` element, a web page sends a file chosen by the visitor to a phone
 running VORQALUX: four static files to serve, two tags in the page, nothing on the server side.
 The element is in the main line of the repository since 2026-12-16 (`web/sender/`, module built
-from `crates/web-tx`). A browser cannot receive yet.
+from `crates/web-tx`). Reception in a browser is only a prototype, not published.
 
 [Overview](index.md) · [Rust](rust.md) · [C and C++](c-cpp.md) · [Android](android.md) · Web ·
 [Other platforms](other-platforms.md) · [Protocol](protocol.md) · [Reference](reference.md)
@@ -17,8 +17,8 @@ window; after the review fixes, a 1 MiB file came through in full screen in unde
 taps right after a stop did not restart the signal. One set of devices, single runs. The report is
 `research/reports/WEB_premiers_essais.md`; `web/sender/README.md` is the reference for the element.
 
-Reception in a browser does not exist. Package names `@vorqalux/tx` and `@vorqalux/rx` are planned
-and not published.
+Reception in a browser is not published: a prototype is in the repository (see below). Package
+names `@vorqalux/tx` and `@vorqalux/rx` are planned and not published.
 
 ## Build it
 
@@ -114,9 +114,14 @@ Wide-gamut screens, HDR or night modes may change the grey levels; nobody has ch
 
 ## Receiving in a browser
 
-Not written. What exists is a Node test, `crates/wasm-smoke`, in which the decoding layers compiled
-to WebAssembly rebuild a 30 000-byte file from FF1 images, in memory and without a camera. The
-crate `vorqalux-rx` itself does not build for WebAssembly as it is. The planned design puts a
-receiver in one Worker, reads the camera through `getUserMedia`, stores in OPFS and asks for
-consent. Its speed on a single thread has not
-been measured.
+A prototype is in the repository, not published: the `<vorqalux-receiver>` element
+(`web/receiver/`) and its WebAssembly module (`crates/web-rx`). It reads the camera through
+`getUserMedia`, decodes in a Worker and asks for consent before writing the file. It receives end
+to end in a headless Chrome with a fake camera (TEST). Under Node, on the development machine, a
+3840 × 2160 image costs 60 to 93 ms of computation; nothing is measured on a phone. Saving the
+received file was fixed on 2026-12-18 and has not been tried again on a real phone.
+`web/receiver/README.md` is the reference for the prototype.
+
+The reception module uses the decoding layers, not the crate `vorqalux-rx`, which does not build
+for WebAssembly as it is. The Node test `crates/wasm-smoke` still rebuilds a 30 000-byte file from
+FF1 images, in memory and without a camera.

@@ -13,6 +13,8 @@
     "android_bridge_tx": "crates/ffi-tx",
     "web_sender": "web/sender",
     "web_sender_module": "crates/web-tx",
+    "web_receiver": "web/receiver",
+    "web_receiver_module": "crates/web-rx",
     "wasm_smoke": "crates/wasm-smoke"
   },
   "compiled_sources": [

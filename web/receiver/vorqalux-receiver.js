@@ -20,9 +20,9 @@
 //
 // Contrat (README.md du paquet) : attributs `lang` (fr, en), `max-size`, `resolution` (max, 2160,
 // 1080, 720), `frame-path` (auto, processor, callback, canvas, animation), `save` (auto,
-// download), `fill` ; méthodes `stop()`, `reset()` ; propriétés `state`, `file`, `diagnostics` ;
-// événements `vorqalux-state`, `vorqalux-camera`, `vorqalux-question`, `vorqalux-progress`,
-// `vorqalux-file`, `vorqalux-error` (bubbles, composed).
+// download, picker), `fill` ; méthodes `stop()`, `reset()` ; propriétés `state`, `file`,
+// `diagnostics` ; événements `vorqalux-state`, `vorqalux-camera`, `vorqalux-question`,
+// `vorqalux-progress`, `vorqalux-file`, `vorqalux-error` (bubbles, composed).
 
 const ABI = 1;
 const IS_WORKER = typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope;
@@ -267,11 +267,17 @@ const TEXTS = {
     save: "Save",
     saved: "File saved and read back: identical.",
     savedBad: "The saved copy differs from the received file: do not use it, save again.",
-    saveRequested: "Saving requested from the browser: check its downloads.",
-    saveFailed: "Saving failed. Try again.",
+    saveRequested: "Saving requested from the browser, which downloads the file. This page cannot tell whether the download succeeded: check the file in your downloads.",
+    saveFailed: "Saving did not complete. The received file is still here: try again.",
+    saveInterrupted: "Saving was interrupted when you left the page. The received file is still here: try again.",
+    emptyLeft: "An empty file with this name may remain: delete or replace it.",
+    savingTitle: "Saving…",
+    saving: "Keep this page open until saving is finished.",
+    saveBusy: "Saving…",
     another: "Receive another file",
     discardAsk: "This file has not been saved: it will be lost.",
     discardConfirm: "Lose it and receive another",
+    discardAskDownload: "The download was requested, but this page cannot tell whether it succeeded. Check that the file is in your downloads before receiving another.",
     stop: "Stop",
     stopped: "Camera stopped. What was already received is kept.",
     resume: "Resume",
@@ -317,11 +323,17 @@ const TEXTS = {
     save: "Enregistrer",
     saved: "Fichier enregistré et relu : identique.",
     savedBad: "La copie enregistrée ne correspond pas au fichier reçu : ne l'utilisez pas et enregistrez-le à nouveau.",
-    saveRequested: "Enregistrement demandé au navigateur : voyez ses téléchargements.",
-    saveFailed: "L'enregistrement a échoué. Réessayez.",
+    saveRequested: "Enregistrement demandé au navigateur, qui télécharge le fichier. Cette page ne peut pas savoir si le téléchargement a abouti : vérifiez le fichier dans vos téléchargements.",
+    saveFailed: "L'enregistrement n'a pas abouti. Le fichier reçu est toujours là : réessayez.",
+    saveInterrupted: "L'enregistrement a été interrompu quand vous avez quitté la page. Le fichier reçu est toujours là : réessayez.",
+    emptyLeft: "Un fichier vide portant ce nom a pu rester : supprimez-le ou remplacez-le.",
+    savingTitle: "Enregistrement en cours…",
+    saving: "Gardez cette page ouverte jusqu'à la fin de l'enregistrement.",
+    saveBusy: "Enregistrement…",
     another: "Recevoir un autre fichier",
     discardAsk: "Ce fichier n'est pas enregistré : il sera perdu.",
     discardConfirm: "Le perdre et recevoir un autre fichier",
+    discardAskDownload: "Le téléchargement a été demandé, mais cette page ne peut pas savoir s'il a abouti. Vérifiez que le fichier est dans vos téléchargements avant d'en recevoir un autre.",
     stop: "Arrêter",
     stopped: "Caméra arrêtée. Ce qui a déjà été reçu est gardé.",
     resume: "Reprendre",
@@ -371,6 +383,20 @@ const WATCHDOG_MS = 5000;
 /** Fichiers refusés par le visiteur, gardés tant que la page reste ouverte (identifiants). */
 const pageRefused = new Set();
 const MAX_PAGE_REFUSED = 64;
+/**
+ * Enregistrement par le sélecteur interrompu (page masquée, quittée ou gelée) et toujours en
+ * cours au retour : échec déclaré après ce délai (ms).
+ */
+const SAVE_GRACE_MS = 10000;
+/**
+ * Enregistrement par le sélecteur toujours en cours après ce délai, page restée visible : échec
+ * déclaré (ms). Un enregistrement qui aboutit plus tard est relu et, s'il est égal, annoncé.
+ */
+const SAVE_STALL_MS = 60000;
+/** Après un téléchargement demandé, « Enregistrer » ignoré pendant ce délai (double clic, ms). */
+const SAVE_REPEAT_MS = 1000;
+/** Adresse `blob:` d'un téléchargement gardée ce délai après l'oubli du fichier (ms). */
+const BLOB_KEEP_MS = 60000;
 
 /**
  * Politique de verrouillage des réglages de la caméra, celle de l'application Android
@@ -536,6 +562,62 @@ function publicSettings(s) {
   return out;
 }
 
+/**
+ * Capacités qui décident de la voie d'enregistrement : sélecteur de fichier présent ; appareil
+ * mobile selon les indications client (`navigator.userAgentData.mobile`, structurée, pas la
+ * chaîne de l'agent utilisateur) ; aucun pointeur fin ni survol (écran tactile seul).
+ */
+function saveCapabilities() {
+  const mm = (q) => typeof matchMedia === "function" && matchMedia(q).matches;
+  return {
+    picker: typeof window.showSaveFilePicker === "function",
+    mobile: navigator.userAgentData && typeof navigator.userAgentData.mobile === "boolean" ? navigator.userAgentData.mobile : null,
+    android: !!(navigator.userAgentData && navigator.userAgentData.platform === "Android"),
+    touchOnly: !mm("(any-pointer: fine)") && !mm("(any-hover: hover)"),
+  };
+}
+
+/**
+ * Voie d'enregistrement : "picker" (sélecteur, copie relue et comparée) ou "download"
+ * (téléchargement mené par le navigateur). Attribut `save` : "picker" ou "download" forcent la
+ * voie (le sélecteur absent, téléchargement) ; sinon, téléchargement sur un appareil mobile ou
+ * tactile seul, où la page peut être gelée dès qu'elle passe en arrière-plan alors que le
+ * sélecteur exige qu'elle vive jusqu'à la fin de `close()` ; sélecteur ailleurs. Pure.
+ */
+function saveWay(attr, caps) {
+  if (attr === "download" || !caps.picker) return "download";
+  if (attr === "picker") return "picker";
+  return caps.mobile === true || caps.android === true || caps.touchOnly ? "download" : "picker";
+}
+
+/**
+ * Retire un fichier laissé vide par un enregistrement manqué. Rend "removed" (retiré),
+ * "not-empty" (non vide : jamais retiré), "kept-empty" (vide, retrait impossible : `remove()`
+ * absent, ou verrou d'une écriture encore ouverte), "absent" (`NotFoundError` : déjà absent) ou
+ * "unknown" (illisible pour une autre raison, permission retirée par exemple : un fichier vide a pu
+ * rester). La lecture et le retrait ne sont pas atomiques : un `close()` qui aboutit entre les deux
+ * peut faire retirer un fichier complet (la page annonce alors un échec et garde le fichier reçu).
+ */
+async function removeIfEmpty(handle) {
+  let f;
+  try { f = await handle.getFile(); } catch (e) { return e && e.name === "NotFoundError" ? "absent" : "unknown"; }
+  if (f.size !== 0) return "not-empty";
+  if (typeof handle.remove !== "function") return "kept-empty";
+  try { await handle.remove(); return "removed"; } catch { return "kept-empty"; }
+}
+
+/** Promesse bornée : `fallback` si `p` n'a pas abouti après `ms`. */
+function within(p, ms, fallback) {
+  let t = 0;
+  return Promise.race([p, new Promise((r) => { t = setTimeout(() => r(fallback), ms); })]).finally(() => clearTimeout(t));
+}
+
+/** SHA-256 (hexadécimal) d'un Blob. */
+async function sha256Hex(blob) {
+  const h = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 const LIVE_STATES = new Set(["opening", "searching", "question", "too_big", "receiving", "verifying"]);
 
 const BaseElement = IS_WORKER || typeof HTMLElement === "undefined" ? class {} : HTMLElement;
@@ -573,6 +655,14 @@ class VorqaluxReceiver extends BaseElement {
     this._shownSeq = null;
     this._armTimer = 0;
     this._confirmDiscard = false;
+    this._saving = null;
+    this._saveGen = 0;
+    this._picking = false;
+    this._downloadAt = -Infinity;
+    this._pendingRemoval = null;
+    // Délais de l'enregistrement par le sélecteur (propriété d'instance : les contrôles les
+    // raccourcissent).
+    this._saveLimits = { graceMs: SAVE_GRACE_MS, stallMs: SAVE_STALL_MS };
     this._renderKey = null;
     this._liveText = null;
     this._lowRes = null;
@@ -647,7 +737,7 @@ class VorqaluxReceiver extends BaseElement {
     window.removeEventListener("pagehide", this._onPageHide);
     this._closeSession();
     this._parkEngine();
-    this._file = null;
+    this.#dropFile();
     this._status = null;
     this._message = null;
     this._diag = null;
@@ -738,7 +828,7 @@ class VorqaluxReceiver extends BaseElement {
     this._closeSession();
     this._sid += 1;
     this._status = null;
-    this._file = null;
+    this.#dropFile();
     this._exportAsked = false;
     this._answeredSeq = null; // numéros de question propres à chaque session
     this._shownSeq = null;
@@ -770,6 +860,7 @@ class VorqaluxReceiver extends BaseElement {
           } else {
             this._refusals = 0;
             d.processed += 1;
+            this.#mark("firstDecoded");
             d.path = m.path;
             d.size = [m.w, m.h];
             d.memory = m.memory;
@@ -786,9 +877,11 @@ class VorqaluxReceiver extends BaseElement {
         if (m.status) this.#onStatus(m.status);
         break;
       case "file": {
-        this._file = { blob: m.blob, info: m.info, check: m.check, saved: false };
         if (this._diag) this._diag.check = { verified: m.check.verified, bytes: m.check.bytes };
-        if (!m.check.verified) { this.#fail("export", "SHA-256 du fichier remis différent du manifeste"); break; }
+        // Fichier remis différent du manifeste : jamais exposé (propriété `file` comprise).
+        if (!m.check.verified) { this.#dropFile(); this.#fail("export", "SHA-256 du fichier remis différent du manifeste"); break; }
+        this._file = { blob: m.blob, info: m.info, check: m.check, saved: false };
+        this.#mark("fileReady");
         this._emit("vorqalux-file", { name: m.info.name, safeName: m.info.safe_name, size: m.info.size,
           sha256: m.check.sha256, blob: m.blob });
         this._setState("received");
@@ -815,6 +908,7 @@ class VorqaluxReceiver extends BaseElement {
       if (!this._exportAsked) {
         this._exportAsked = true;
         if (this._diag) this._diag.completeMs = performance.now() - this._diag.t0;
+        this.#mark("complete");
         this._setState("verifying");
         this._engine.post({ t: "export", sid: this._sid });
       }
@@ -823,6 +917,9 @@ class VorqaluxReceiver extends BaseElement {
     }
     if (!this._running) return;
     // Réglages de la caméra : figés quand l'écran est accroché, relâchés quand il est perdu.
+    if (st.locked_recently) this.#mark("firstLock");
+    if (st.phase === "question") this.#mark("question");
+    if (st.phase === "receiving") this.#mark("receiving");
     const action = this._lock.update(performance.now(), !!st.locked_recently);
     if (action) this.#applyLocks(action);
     const phase = st.phase;
@@ -1163,7 +1260,12 @@ class VorqaluxReceiver extends BaseElement {
     this._video.srcObject = null;
     this._stage.hidden = true;
     this._busy = false;
-    if (this._diag) { this._diag.stopReason = reason; this._diag.stoppedMs = performance.now() - this._diag.t0; }
+    if (this._diag) {
+      const d = this._diag;
+      d.stopReason = reason;
+      d.stoppedMs = performance.now() - d.t0;
+      if (d.runSince != null) { d.runMs += performance.now() - d.runSince; d.runSince = null; }
+    }
     if (!wasRunning || silent || reason === "complete") return;
     if (this._state !== "error") {
       this._message = reason === "hidden" || reason === "pagehide" ? { text: this._t.hiddenStopped } : { text: this._t.stopped };
@@ -1187,7 +1289,7 @@ class VorqaluxReceiver extends BaseElement {
     this._closeSession();
     this._sid += 1;
     this._status = null;
-    this._file = null;
+    this.#dropFile();
     this._message = null;
     this._confirmDiscard = false;
     this._setState("idle");
@@ -1203,6 +1305,7 @@ class VorqaluxReceiver extends BaseElement {
     // La réponse ne vaut que pour la question affichée par ce bouton.
     if (this._state !== "question" || !q || q.seq !== seq || this._shownSeq !== seq) return;
     this._answeredSeq = seq;
+    if (accept) this.#mark("accept");
     this._engine.post({ t: "answer", sid: this._sid, seq, accept });
     if (!accept) {
       if (pageRefused.size >= MAX_PAGE_REFUSED) pageRefused.delete(pageRefused.values().next().value);
@@ -1214,57 +1317,199 @@ class VorqaluxReceiver extends BaseElement {
     this._render();
   }
 
+  /**
+   * « Enregistrer ». Voie (`saveWay`) : sélecteur ou téléchargement.
+   *
+   * Sélecteur : état « enregistrement en cours » du retour du sélecteur à la fin de la relecture ;
+   * réussite annoncée seulement après `close()` ET la copie relue égale (SHA-256). Tout échec
+   * (exception, copie différente, page masquée, quittée ou gelée et enregistrement non abouti
+   * SAVE_GRACE_MS après le retour, enregistrement non abouti après SAVE_STALL_MS) garde le
+   * fichier reçu, rend « Enregistrer » et tente de retirer le fichier laissé vide. Un
+   * enregistrement qui aboutit après l'échec déclaré est relu, et annoncé s'il est égal.
+   *
+   * Téléchargement : confié au navigateur, qui le mène même si la page passe en arrière-plan ;
+   * la page ne sait pas s'il aboutit et le dit.
+   *
+   * Un geste pendant le sélecteur ou l'enregistrement, ou dans la seconde qui suit un
+   * téléchargement demandé (double clic), est ignoré.
+   */
   async #save(ev, btn) {
-    if (!this.#trusted(ev, btn) || !this._file) return;
+    if (!this.#trusted(ev, btn) || !this._file || this._saving || this._picking) return;
+    if (performance.now() - this._downloadAt < SAVE_REPEAT_MS) return;
     const T = this._t;
     const f = this._file;
-    const name = f.info.safe_name || f.info.name || "vorqalux.bin";
+    const name = f.info.safe_name || "vorqalux.bin";
+    const caps = saveCapabilities();
+    const rec = { way: saveWay(this.getAttribute("save"), caps), caps, result: null, interrupted: false, ms: null };
     let handle = null;
-    if (window.showSaveFilePicker && this.getAttribute("save") !== "download") {
+    if (rec.way === "picker") {
+      const tp = performance.now();
+      this._picking = true; // posé avant toute attente : un second clic est ignoré
       try {
         handle = await window.showSaveFilePicker({ suggestedName: name });
       } catch (e) {
-        if (e && e.name === "AbortError") return;
-        handle = null; // sélecteur refusé (iframe, réglage) : téléchargement à la place
+        rec.pickerError = e && e.name ? e.name : "Error";
+        if (rec.pickerError !== "AbortError") rec.way = "download"; // sélecteur refusé (cadre, réglage) : téléchargement
+      } finally {
+        this._picking = false;
+      }
+      rec.pickerMs = Math.round(performance.now() - tp);
+      if (this._file !== f) { // fichier oublié pendant le sélecteur
+        if (handle) this.#trackRemoval(removeIfEmpty(handle));
+        return;
+      }
+      if (!handle && rec.way === "picker") { // sélecteur fermé par le visiteur
+        rec.result = "cancelled";
+        this.#noteSave(rec);
+        return;
       }
     }
-    try {
-      if (handle) {
-        const w = await handle.createWritable();
-        await w.write(f.blob);
-        await w.close();
-        // Copie relue et comparée (SHA-256), comme l'application.
-        const copy = await handle.getFile();
-        const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", await copy.arrayBuffer()))]
-          .map((b) => b.toString(16).padStart(2, "0")).join("");
-        const same = copy.size === f.blob.size && sha === f.check.sha256;
-        f.saved = same ? "picker" : false;
-        this._message = same ? { text: T.saved, ok: true } : { text: T.savedBad, err: true };
-      } else {
-        const a = document.createElement("a");
-        const url = URL.createObjectURL(f.blob);
-        a.href = url;
-        a.download = name;
-        a.rel = "noopener";
-        a.hidden = true;
-        this.shadowRoot.append(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-        f.saved = "download";
-        this._message = { text: T.saveRequested };
-      }
-    } catch (e) {
-      this._message = { text: T.saveFailed, err: true, detail: String(e && e.message ? e.message : e) };
+    if (!handle) {
+      if (!f.url) f.url = URL.createObjectURL(f.blob); // rendue quand le fichier est oublié
+      const a = document.createElement("a");
+      a.href = f.url;
+      a.download = name;
+      a.rel = "noopener";
+      a.hidden = true;
+      this.shadowRoot.append(a);
+      a.click();
+      a.remove();
+      this._downloadAt = performance.now();
+      f.saved = "download";
+      rec.result = "requested";
+      this.#noteSave(rec);
+      this._message = { text: T.saveRequested };
+      this._confirmDiscard = false;
+      this._render();
+      return;
     }
+
+    const gen = ++this._saveGen;
+    const t0 = performance.now();
+    const saving = { interrupted: false, writer: null, timer: 0, graceArmed: false, done: false, ending: null, off: null };
+    const arm = (ms) => {
+      clearTimeout(saving.timer);
+      saving.timer = setTimeout(() => { saving.ending = finish(false, "délai dépassé", false); }, ms);
+    };
+    // Page masquée, quittée ou gelée avant la fin : l'enregistrement peut ne pas aboutir (page
+    // gelée). Au retour, encore en cours après graceMs : échec déclaré.
+    const onHide = () => { saving.interrupted = true; };
+    const onVis = () => {
+      if (document.visibilityState !== "visible") { onHide(); return; }
+      if (saving.interrupted && !saving.graceArmed) { saving.graceArmed = true; arm(this._saveLimits.graceMs); }
+    };
+    saving.off = () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", onHide);
+      document.removeEventListener("freeze", onHide);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", onHide);
+    document.addEventListener("freeze", onHide);
+    arm(this._saveLimits.stallMs);
+    this._saving = saving;
+    this._message = null;
     this._confirmDiscard = false;
     this._render();
+
+    /** Relit la copie : [égale, taille]. */
+    const readBack = async () => {
+      const copy = await handle.getFile();
+      return [copy.size === f.blob.size && (await sha256Hex(copy)) === f.check.sha256, copy.size];
+    };
+    const finish = async (ok, err, mismatch) => {
+      if (saving.done) return;
+      saving.done = true;
+      clearTimeout(saving.timer);
+      saving.off();
+      // Abandon demandé sans l'attendre : derrière un close() en cours, abort() attend sa fin.
+      if (!ok && saving.writer) saving.writer.abort().catch(() => {});
+      const empty = ok ? null : await within(this.#trackRemoval(removeIfEmpty(handle)), 3000, "unknown");
+      if (gen !== this._saveGen || this._file !== f) return; // fichier oublié entre-temps
+      this._saving = null;
+      rec.interrupted = saving.interrupted;
+      rec.ms = Math.round(performance.now() - t0);
+      rec.result = ok ? "saved" : mismatch ? "mismatch" : err === "délai dépassé" ? "timeout" : "failed";
+      if (empty) rec.emptyFile = empty;
+      if (err) rec.error = String(err && err.name ? err.name : err);
+      this.#noteSave(rec);
+      if (ok) {
+        f.saved = "picker";
+        this._message = { text: T.saved, ok: true };
+      } else {
+        f.saved = f.saved === "download" ? "download" : false; // un téléchargement demandé reste demandé
+        // Copie différente et non vide (donc gardée) : ne pas l'employer.
+        let text = mismatch && empty === "not-empty" ? T.savedBad : saving.interrupted ? T.saveInterrupted : T.saveFailed;
+        if (empty === "kept-empty" || empty === "unknown") text += ` ${T.emptyLeft}`;
+        this._message = { text, err: true };
+      }
+      this._render();
+    };
+    /** Enregistrement abouti après l'échec déclaré : relu, annoncé s'il est égal. */
+    const late = (same) => {
+      if (gen !== this._saveGen || this._file !== f || this._saving || f.saved === "picker") return;
+      this.#noteSave({ way: "picker", result: same ? "saved-late" : "mismatch-late", ms: Math.round(performance.now() - t0) });
+      this._message = same ? { text: T.saved, ok: true } : { text: T.savedBad, err: true };
+      if (same) f.saved = "picker";
+      this._render();
+    };
+    try {
+      // Retrait d'un fichier vide encore pendant (essai précédent, peut-être le même fichier) :
+      // attendu avant d'écrire, sinon il pourrait effacer la copie de cet essai après sa relecture.
+      while (this._pendingRemoval) await this._pendingRemoval;
+      saving.writer = await handle.createWritable();
+      await saving.writer.write(f.blob);
+      await saving.writer.close();
+      saving.writer = null;
+      const [same, size] = await readBack();
+      if (saving.done) { // échec déjà déclaré (délai) : annonce de l'échec achevée d'abord
+        await saving.ending;
+        if (same || size > 0) late(same);
+        return;
+      }
+      await finish(same, null, !same);
+    } catch (e) {
+      await finish(false, e, false);
+    }
+  }
+
+  /**
+   * Retrait d'un fichier vide en cours : gardé jusqu'à sa fin (au-delà de l'attente bornée de
+   * l'annonce), pour qu'un nouvel essai l'attende avant d'écrire. Rend la promesse.
+   */
+  #trackRemoval(p) {
+    const t = p.finally(() => { if (this._pendingRemoval === t) this._pendingRemoval = null; });
+    this._pendingRemoval = t;
+    return t;
+  }
+
+  /** Enregistrement noté au diagnostic (voie, résultat, durées ; ni nom ni contenu). */
+  #noteSave(rec) {
+    if (!this._diag) return;
+    this._diag.saves = (this._diag.saves || []).concat([{ ...rec }]).slice(-8);
+  }
+
+  /** Oublie le fichier reçu : enregistrement en cours abandonné, adresse du téléchargement rendue. */
+  #dropFile() {
+    // Adresse du téléchargement rendue 60 s après l'oubli : un navigateur peut lire le fichier
+    // après le clic (Firefox, Safari).
+    if (this._file && this._file.url) { const url = this._file.url; setTimeout(() => URL.revokeObjectURL(url), BLOB_KEEP_MS); }
+    this._file = null;
+    this._saveGen += 1;
+    if (this._saving) {
+      clearTimeout(this._saving.timer);
+      this._saving.off();
+    }
+    this._saving = null;
+    this._picking = false;
+    this._downloadAt = -Infinity;
   }
 
   #another(ev, btn, confirmed) {
     if (!this.#trusted(ev, btn)) return;
-    if (this._state === "received" && this._file && !this._file.saved && !confirmed) {
-      // Fichier reçu jamais enregistré : demander avant de le perdre.
+    if (this._state === "received" && this._file && this._file.saved !== "picker" && !confirmed) {
+      // Fichier reçu sans copie relue : demander avant de le perdre (doucement si un téléchargement
+      // a été demandé : la page ne sait pas s'il a abouti).
       this._confirmDiscard = true;
       this._render();
       return;
@@ -1273,7 +1518,7 @@ class VorqaluxReceiver extends BaseElement {
     this._closeSession();
     this._sid += 1;
     this._status = null;
-    this._file = null;
+    this.#dropFile();
     this._message = null;
     this.#openCamera(ev, btn);
   }
@@ -1325,6 +1570,7 @@ class VorqaluxReceiver extends BaseElement {
   #startDiag(constraints, resuming) {
     if (resuming && this._diag) {
       this._diag.resumes += 1;
+      this._diag.runSince = performance.now();
       return;
     }
     this._diag = {
@@ -1333,7 +1579,14 @@ class VorqaluxReceiver extends BaseElement {
       totals: [], copies: [], stages: STAGES.map(() => []), locks: {}, capabilities: null,
       path: null, size: null, memory: null, completeMs: null, stoppedMs: null,
       stopReason: null, check: null, error: null, resumes: 0, lastRefusal: null, settings: null, label: null,
+      marks: {}, runMs: 0, runSince: performance.now(), saves: [],
     };
+  }
+
+  /** Premier passage d'une étape (ms depuis l'ouverture de la caméra), pour le diagnostic. */
+  #mark(name) {
+    const d = this._diag;
+    if (d && d.marks[name] == null) d.marks[name] = Math.round(performance.now() - d.t0);
   }
 
   #diagObject() {
@@ -1341,6 +1594,7 @@ class VorqaluxReceiver extends BaseElement {
     const tr = this._track;
     const st = this._status;
     const q = (v) => ({ median: r1(quantile(v, 0.5)), p95: r1(quantile(v, 0.95)), max: r1(v.length ? Math.max(...v) : null) });
+    const runS = (d.runMs + (d.runSince != null ? performance.now() - d.runSince : 0)) / 1000;
     const file = st && st.file ? { size: st.file.size, chunks: st.file.chunks, verifiedBytes: st.file.verified_bytes,
       symbolsUseful: st.file.symbols_useful, symbolsNeeded: st.file.symbols_needed } : null;
     return {
@@ -1358,6 +1612,11 @@ class VorqaluxReceiver extends BaseElement {
       },
       decodeMs: { total: q(d.totals), copy: q(d.copies), stages: Object.fromEntries(STAGES.map((n, i) => [n, q(d.stages[i])])) },
       durationS: r1((performance.now() - d.t0) / 1000), completeS: d.completeMs == null ? null : r1(d.completeMs / 1000),
+      // Étapes (ms depuis l'ouverture de la caméra) et cadences sur le temps caméra allumée.
+      timelineMs: { ...d.marks },
+      rates: { cameraOnS: r1(runS), receivedPerS: runS > 0 ? r1(d.received / runS) : null,
+        decodedPerS: runS > 0 ? r1(d.processed / runS) : null },
+      saves: d.saves,
       stopReason: d.stopReason, resumes: d.resumes, moduleMemoryMiB: d.memory == null ? null : r1(d.memory / 1048576),
       receiver: st ? { phase: st.phase, frames: st.frames, states: st.states, transport: st.transport, file,
         complete: !!st.final, storageBytes: st.storage_bytes, maxFile: st.max_file, error: st.error } : null,
@@ -1417,7 +1676,7 @@ class VorqaluxReceiver extends BaseElement {
     const q = s === "question" && st ? st.question : null;
     const tb = s === "too_big" && st ? st.too_big : null;
     const key = [s, lang, q ? q.seq : "", tb ? tb.manifest_id : "", this._message ? this._message.text : "",
-      this._file ? String(this._file.saved) : "", this._confirmDiscard, this._lowRes ? this._lowRes.join("x") : "",
+      this._file ? String(this._file.saved) : "", !!this._saving, this._confirmDiscard, this._lowRes ? this._lowRes.join("x") : "",
       s === "receiving" && st && st.file ? st.file.manifest_id : ""].join("|");
     if (key !== this._renderKey) {
       this._renderKey = key;
@@ -1437,7 +1696,8 @@ class VorqaluxReceiver extends BaseElement {
     if (this._barText.textContent !== bar) this._barText.textContent = bar;
     // Région vivante : une annonce par changement (état, « Écran trouvé », message).
     const m = this._message ? this._message.text : "";
-    const announce = { received: T.received, stopped: m, denied: m, error: T.failed }[s] || bar;
+    const received = this._saving ? T.savingTitle : m || T.received;
+    const announce = { received, stopped: m, denied: m, error: T.failed }[s] || bar;
     if (announce && announce !== this._liveText) {
       this._liveText = announce;
       this._live.textContent = announce;
@@ -1492,12 +1752,19 @@ class VorqaluxReceiver extends BaseElement {
       }
       case "received": {
         const f = this._file;
+        if (f && this._saving) {
+          // Enregistrement en cours : rien qui fasse croire que c'est fini, aucun autre geste.
+          h = `<h2>${esc(T.savingTitle)}</h2><p><bdi>${esc(f.info.name)}</bdi>, ${esc(size(f.info.size))}</p>`
+            + `<p>${esc(T.saving)}</p><div class="actions"><button type="button" data-act="save" disabled>${esc(T.saveBusy)}</button></div>`;
+          break;
+        }
         h = `<h2>${esc(T.received)}</h2>`;
         if (f) {
           h += `<p><bdi>${esc(f.info.name)}</bdi>, ${esc(size(f.info.size))}</p><p>${esc(T.receivedLine)}</p>${msg}`;
           if (this._confirmDiscard) {
-            h += `<p class="err">${esc(T.discardAsk)}</p><div class="actions"><button type="button" data-act="save">${esc(T.save)}</button>`
-              + `<button type="button" class="secondary" data-act="discard">${esc(T.discardConfirm)}</button></div>`;
+            const dl = f.saved === "download";
+            h += `<p class="${dl ? "" : "err"}">${esc(dl ? T.discardAskDownload : T.discardAsk)}</p><div class="actions"><button type="button" data-act="save">${esc(T.save)}</button>`
+              + `<button type="button" class="secondary" data-act="discard">${esc(dl ? T.another : T.discardConfirm)}</button></div>`;
           } else {
             h += `<div class="actions"><button type="button" data-act="save">${esc(T.save)}</button>`
               + `<button type="button" class="secondary" data-act="another">${esc(T.another)}</button></div>`;
@@ -1548,4 +1815,4 @@ if (!IS_WORKER && typeof customElements !== "undefined" && !customElements.get("
 }
 
 // Pour les contrôles sous Node (tools/web_rx.mjs) : moteur du Worker et règles pures.
-export { createEngine, containRect, percentOf, LockPolicy, publicSettings };
+export { createEngine, containRect, percentOf, LockPolicy, publicSettings, saveWay };

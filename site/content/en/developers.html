@@ -41,8 +41,9 @@ keywords: Rust SDK, WebAssembly component, screen to camera library, optical tra
     <div>
       <p class="plate-label">From source</p>
       <h2 id="build-title">Build and test the whole workspace</h2>
-      <p>The repository holds the libraries, the Windows and Android applications and the research tools. With a Rust toolchain, one command builds and tests everything except the Windows application, which needs Rust 1.95. On 13 December 2026, a fresh clone built this way on Linux passed 904 tests.</p>
+      <p>The repository holds the libraries, the Windows, Android and iPhone applications and the research tools. With a Rust toolchain, one command builds and tests everything except the Windows application, which needs Rust 1.95. On 13 December 2026, a fresh clone built this way on Linux passed 904 tests. On 17 December 2026, the full check suite of the repository passed on an Ubuntu machine: 1,053 tests passed, none failed; the steps that need a headless browser, the desktop application or the JVM of the Kotlin SDK were not run there.</p>
       <p>The Android application builds with Gradle once the native libraries are compiled; see <a href="{{repo:@android-readme}}" rel="noopener"><code>{{repo-path:@android-readme}}</code></a>.</p>
+      <p>The iPhone application builds on a Mac, with Xcode and XcodeGen; see <a href="{{repo:@ios-readme}}" rel="noopener"><code>{{repo-path:@ios-readme}}</code></a>.</p>
     </div>
     <figure class="code">
       <div class="code-bar" aria-hidden="true"><span></span><span></span><span></span><em>terminal</em></div>

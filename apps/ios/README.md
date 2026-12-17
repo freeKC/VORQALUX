@@ -5,8 +5,16 @@ arrière, ou envoyer un fichier en l'affichant sur l'écran du téléphone. Mêm
 mots que l'application Android, en français et en anglais. iOS 16 au minimum, iPhone seulement.
 Aucun réseau, aucun SDK tiers, aucune mesure d'audience.
 
-État : écrite sur un poste Windows, **jamais compilée ni lancée** à ce jour. La première
-construction se fera sur Codemagic (voir plus bas).
+État au 2026-12-18 : écrite sur un poste Windows, compilée, signée et archivée par la chaîne
+Codemagic (flux `ios-testflight`, Xcode 27.2). Version 0.3.2 : les builds 2 puis 3 ont été
+distribués par TestFlight. Le 2026-12-17, le propriétaire a essayé sur son iPhone, avec le
+build 2, la réception et l'envoi d'un fichier. Le build 3 porte le même code, la cible étant
+restreinte à l'iPhone ; il a été soumis à l'examen de l'App Store le 2026-12-17. Il n'est pas
+encore approuvé : l'application n'est pas disponible sur l'App Store.
+
+Essais XCTest (`VORQALUXTests`) : le flux `ios-testflight` ne les joue pas (bibliothèque Rust,
+XcodeGen, signature, archive). Le flux `ios-test` les joue sur un simulateur iPhone, mais
+aucune exécution de ce flux n'est consignée : leur résultat est inconnu (NOT RUN).
 
 ## Architecture
 
@@ -71,7 +79,8 @@ xcodebuild -project VORQALUX.xcodeproj -scheme VORQALUX \
   -destination 'platform=iOS Simulator,name=iPhone 16' test
 ```
 
-Les essais XCTest ne tournent que sur macOS (simulateur) : ils n'ont jamais tourné sur ce poste.
+Les essais XCTest ne tournent que sur macOS (simulateur) : ils n'ont jamais tourné sur le poste
+Windows de développement.
 
 ## Construire sur Codemagic
 
@@ -110,7 +119,8 @@ Pas fait : suivi de la chauffe (`ProcessInfo.thermalState`, pression du système
 mesure du coût des écritures durables (`F_FULLFSYNC` sur Apple), extension de partage (« Envoyer avec VORQALUX » depuis une autre application), iPad,
 choix d'une autre caméra, mise au point par un toucher, réglages experts, journal d'émission,
 estimation de durée mesurée sur l'écran réel (elle part d'une zone probable), reprise d'un envoi.
-Rien n'a été compilé, lancé ni mesuré.
+Compilée par Codemagic et lancée sur un iPhone par TestFlight (voir l'état en tête de page) ;
+aucune mesure de durée ni de débit n'est consignée dans le dépôt.
 
 ## Protocole d'essai sur l'iPhone du propriétaire
 

@@ -104,7 +104,7 @@ alors au téléchargement (§ 3), et `save="download"` l'impose d'emblée.
 | `max-size` | octets | taille maximale de fichier acceptée, ramenée à celle du module (32 Mio) ; un fichier plus gros est annoncé (nom, taille) sans être proposé |
 | `resolution` | `max` (défaut), `2160`, `1080`, `720` | résolution IDÉALE demandée à la caméra (3840 × 2160 pour `max`) ; le navigateur rend ce qu'il peut |
 | `frame-path` | `auto` (défaut), `processor`, `callback`, `canvas`, `animation` | chemin de lecture des images (§ 4), forcé pour les essais ; un chemin absent du navigateur retombe sur le suivant |
-| `save` | `auto` (défaut), `download` | `download` : toujours un téléchargement, même si `showSaveFilePicker` existe |
+| `save` | `auto` (défaut), `download`, `picker` | `auto` : téléchargement sur un appareil mobile (`navigator.userAgentData.mobile`), sous Android (`navigator.userAgentData.platform`, tablette avec stylet ou clavier, DeX) ou à écran tactile seul (ni `(any-pointer: fine)` ni `(any-hover: hover)`), sélecteur ailleurs ; `download` : toujours un téléchargement ; `picker` : toujours le sélecteur quand il existe (téléchargement sinon) |
 | `fill` | présent ou absent | l'élément couvre toute la fenêtre (`position: fixed`) |
 
 L'élément pose `data-state` (aussi propriété `state`) : `idle`, `opening`, `searching`,
@@ -184,13 +184,46 @@ Firefox, Safari, Chrome Android, Edge, caméra réelle : NOT RUN.
 4. « Réception… », barre et pourcentage (symboles réunis sur symboles nécessaires, jamais 100 %
    avant la fin).
 5. « Fichier reçu » : la caméra est libérée ; le SHA-256 est recalculé sur les octets remis et
-   comparé à celui du manifeste (il n'est pas affiché ; l'événement `vorqalux-file` le porte) ;
-   « Enregistrer », « Recevoir un autre fichier » (qui demande
-   confirmation si le fichier n'a pas été enregistré). Enregistrement par `showSaveFilePicker`
-   quand il existe : la copie est relue et comparée (SHA-256), « Fichier enregistré et relu :
-   identique. » seulement si elle l'est ; si le sélecteur est refusé (cadre, réglage), ou sans
-   lui, téléchargement : « Enregistrement demandé au navigateur », car la page ne sait pas ce
-   que le navigateur en fait.
+   comparé à celui du manifeste (il n'est pas affiché ; l'événement `vorqalux-file` le porte ;
+   un fichier dont l'empreinte diffère n'est jamais exposé, propriété `file` comprise) ;
+   « Enregistrer », « Recevoir un autre fichier ». Celui-ci demande confirmation tant qu'aucune
+   copie n'a été relue égale : « Ce fichier n'est pas enregistré : il sera perdu. » s'il n'a pas
+   été enregistré, et une confirmation douce si seul un téléchargement a été demandé (« Le
+   téléchargement a été demandé, mais cette page ne peut pas savoir s'il a abouti. Vérifiez que le
+   fichier est dans vos téléchargements avant d'en recevoir un autre. »). Deux voies (attribut
+   `save`, § 4) :
+   - téléchargement (`a[download]`), voie par défaut sur un appareil mobile, sous Android ou à
+     écran tactile seul : le gestionnaire de téléchargements du navigateur écrit le fichier, même si la page
+     passe en arrière-plan ; message « Enregistrement demandé au navigateur, qui télécharge le
+     fichier. Cette page ne peut pas savoir si le téléchargement a abouti : vérifiez le fichier
+     dans vos téléchargements. » : la page ne voit pas le téléchargement et ne prétend rien de
+     plus ; l'adresse `blob:` est gardée tant que le fichier reçu l'est, et rendue 60 s
+     après son oubli (un navigateur peut lire le fichier après le clic) ; un second clic dans la seconde qui suit est ignoré (double clic) ;
+   - sélecteur (`showSaveFilePicker`), voie par défaut ailleurs quand il existe. Dès le retour
+     du sélecteur et jusqu'à la fin de la relecture : « Enregistrement en cours… », « Gardez
+     cette page ouverte jusqu'à la fin de l'enregistrement. », bouton inactif, aucun autre
+     bouton. Chromium crée ou vide le fichier choisi dès le retour du sélecteur et n'y pose le
+     contenu qu'à la fin de `close()` : « Fichier enregistré et relu : identique. » ne paraît
+     qu'après `close()` ET la copie relue égale (SHA-256). Échec de `createWritable`, `write` ou
+     `close()`, copie différente, page masquée, quittée ou gelée (`visibilitychange`,
+     `pagehide`, `freeze`) sans que l'enregistrement aboutisse (encore en cours 10 s après le
+     retour : échec déclaré), ou enregistrement encore en cours après 60 s page visible : message
+     d'échec, abandon de l'écriture demandé SANS l'attendre (derrière un `close()` pendant,
+     `abort()` attend sa fin), retrait du fichier laissé VIDE tenté (`remove()` ; un fichier
+     lu non vide n'est pas retiré, mais la lecture et le retrait ne sont pas atomiques : si
+     `close()` aboutit entre les deux, le fichier complet peut être retiré, et la page annonce
+     alors un échec et garde le fichier reçu ; un retrait encore en cours est attendu avant
+     l'écriture suivante, qui peut viser le même fichier ; s'il ne peut être fait, verrou d'une
+     écriture encore ouverte, `remove()` absent, fichier illisible pour une autre raison que
+     son absence, ou retrait plus long que 3 s, le message ajoute « Un fichier vide portant ce nom a pu rester :
+     supprimez-le ou remplacez-le. »), fichier reçu gardé tant que la page vit, « Enregistrer »
+     de nouveau possible. Copie relue différente et non vide : « La copie enregistrée ne
+     correspond pas au fichier reçu : ne l'utilisez pas et enregistrez-le à nouveau. ». Un
+     enregistrement qui aboutit et se relit égal malgré une page masquée est annoncé réussi (la
+     relecture fait foi) ; s'il aboutit APRÈS l'échec déclaré, il est relu et, égal, annoncé
+     réussi à ce moment (jamais avant). Un second clic pendant le sélecteur ou l'enregistrement
+     est ignoré. Si le sélecteur est refusé (cadre, réglage) : téléchargement ; fermé par le
+     visiteur : rien ne change (noté au diagnostic).
 
 « Arrêter » est dans la barre du haut, à la même place pendant l'ouverture de la caméra, la
 recherche, la question et la réception. La caméra est libérée par « Arrêter », à la fin de la
@@ -286,8 +319,41 @@ Commande unique : `bash tools/build-web-rx.sh --controles --tx MODULE_DE_L_EMETT
   focus clavier gardé pendant 3 s de question ; clic tenu 150 ms sur « Recevoir » pris ; fichier
   reçu, SHA-256 calculé dans la page égal ; c2, c4 et c6 décodés ; caméra libérée ; diagnostic
   sans identifiant de caméra, ni nom ni empreinte du fichier ; téléchargement sous le nom assaini,
-  même fichier, message « Enregistrement demandé au navigateur » ; deux sessions de suite ;
+  même fichier, message « Enregistrement demandé au navigateur » ; confirmation douce avant
+  de recevoir un autre fichier qui n'a été que téléchargé, puis deux sessions de suite ;
   confirmation avant de perdre un fichier non enregistré ; « Arrêter » puis « Reprendre » ;
+  enregistrement par un sélecteur SIMULÉ (faux `showSaveFilePicker` qui exige une activation de
+  l'utilisateur, `SecurityError` sinon, crée le fichier vide et
+  n'y pose le contenu qu'à la fin de `close()`, refuse un second sélecteur ouvert, fait attendre
+  `abort()` derrière un `close()` pendant et refuse `remove()` tant qu'une écriture est
+  ouverte) : [a] « Enregistrement en cours… » (bouton inactif, aucun autre bouton, aucun message
+  de réussite) puis réussite relue égale ; [b] double clic pendant le sélecteur : un seul
+  sélecteur, aucun téléchargement ; [c] `close()` qui lève : échec, fichier reçu gardé, fichier
+  vide retiré ; [d] copie relue différente et non vide : « ne l'utilisez pas », copie gardée ;
+  [e] page masquée puis gelée pendant `close()`, fichier resté vide : échec « interrompu »,
+  fichier vide retiré ; [f] `close()` qui n'aboutit jamais, page masquée puis revenue : échec
+  déclaré après le délai réel de 10 s, fichier vide signalé, puis nouvelle tentative réussie ;
+  [g] aboutissement après l'échec déclaré : relu, annoncé réussi alors ; [h] `close()` bloqué
+  page visible : échec après le délai de blocage (raccourci pour l'essai) ; [i] double clic en
+  téléchargement : un seul téléchargement ; [j] appareil mobile simulé (`userAgentData.mobile` seul,
+  plateforme non Android, DevTools), [m] tablette Android simulée (`platform` Android, `mobile` faux, pointeur fin) et
+  [k] écran tactile seul simulé (émulation du toucher), attribut `save` absent :
+  téléchargement écrit sous le nom assaini, SHA-256 égal, sélecteur jamais ouvert, message
+  « ne peut pas savoir si le téléchargement a abouti » ; diagnostic des enregistrements sans nom
+  ni empreinte ; [l] clic sur « Enregistrer » puis 6 s sans aucun geste : copie relue
+  égale, aucun appel refusé faute d'activation, aucun téléchargement (une attente de plus de 5 s
+  glissée avant le sélecteur le ferait échouer), puis faux sélecteur appelé sans geste :
+  `SecurityError` ; cas de la relecture
+  adverse : [R1] sélecteur fermé (rien ne change, aucun téléchargement), [R2] `createWritable()`
+  qui lève, [R3] `createWritable()` et `getFile()` qui lèvent `NotAllowedError` (fichier vide
+  signalé), [R4] `getFile()` qui lève à la relecture, [R5] `reset()` pendant l'enregistrement
+  (aucun écouteur gardé), [R6] élément retiré pendant le sélecteur, [R7] aboutissement tardif
+  d'une copie différente (« ne l'utilisez pas »), [R8] fichier de 0 octet, [R9] page masquée trois
+  fois, [R10] `pagehide` persistant puis `pageshow`, [R11] téléchargement puis « Recevoir un
+  autre fichier » (confirmation douce, adresse `blob:` gardée), [R12] retrait lent (plus de 3 s)
+  puis nouvelle tentative sur le même fichier (jamais de réussite annoncée pour une copie
+  retirée ensuite) ; [o] fichier remis non vérifié : état d'erreur, propriété `file` nulle. `--seul-enregistrement` limite l'essai au chargement, à la réception, à ces
+  enregistrements et aux contrôles de politique, de console et de réseau ;
   **« Arrêter » tenu 100 ms, 20 clics pris sur 20** ; `stop()` puis onglet masqué pendant
   l'ouverture de la caméra (`getUserMedia` retardé de 1,5 s) : piste éteinte aussitôt ; onglet
   masqué ; élément retiré puis réinséré ; trop gros (`max-size`) ; les trois chemins de repli
@@ -306,7 +372,8 @@ développement seulement (`research/reports/WEB_reception_cout_wasm.md`) ; ce n'
 physique.
 
 **NOT RUN** : toute caméra réelle ; tout téléphone ; Firefox, Safari, Chrome Android ;
-`showSaveFilePicker` (le contrôle force le téléchargement) ; réglages figés de la caméra ;
+`showSaveFilePicker` réel (le contrôle le simule) ; téléchargement et voie choisie sur un vrai
+téléphone ; page réellement gelée ou fermée pendant un enregistrement ; réglages figés de la caméra ;
 avertissement de faible résolution (la fausse caméra donne 1080 lignes) ; fichier de plus de
 1 Mio dans un navigateur ; clavier réel et lecteur d'écran.
 
@@ -331,7 +398,13 @@ Matériel : le portable (émetteur Web dans Chrome, ou application Windows), un 
    (`camera.capabilities`, `camera.locks`), chemin des images, conversion et horodatages, images
    reçues, traitées, sautées et perdues avant réception (estimation), durées de décodage
    (médiane, 95e centile, maximum, par étage), durée jusqu'au fichier (`completeS`), mémoire du
-   module.
+   module ; étapes en ms depuis l'ouverture de la caméra (`timelineMs` : `firstDecoded`,
+   `firstLock`, `question`, `accept`, `receiving`, `complete`, `fileReady`) ; cadences sur le
+   temps caméra allumée (`rates` : images reçues et décodées par seconde) ; enregistrements
+   (`saves`, huit derniers : voie, capacités qui l'ont décidée `caps`, résultat `saved`,
+   `mismatch`, `failed`, `timeout`, `cancelled`, `requested` pour un téléchargement,
+   `saved-late` ; durées `pickerMs` et `ms`, interruption, sort du fichier vide `emptyFile`).
+   Copier le diagnostic APRÈS l'enregistrement pour avoir `saves`.
 6. Réglages figés : caméra ouverte tournée vers la table 3 s, PUIS viser l'écran ; comparer avec
    une ouverture faite en visant déjà l'écran (même fichier, même distance).
 7. Recommencer avec `resolution` 1080 et 720 (attribut, page de démonstration modifiée à la main
@@ -339,6 +412,25 @@ Matériel : le portable (émetteur Web dans Chrome, ou application Windows), un 
 8. Arrêts : « Arrêter », bouton Accueil juste après « Ouvrir la caméra », changement
    d'application pendant la question, verrouillage de l'écran : le voyant de la caméra doit
    s'éteindre ; « Reprendre » doit poursuivre le même fichier.
+9. Enregistrement (à refaire après l'essai du 2026-12-17 : fichier enregistré de 0 octet).
+   Téléphone, attribut `save` absent : « Enregistrer » n'ouvre AUCUN sélecteur ; Chrome annonce
+   le téléchargement ; la page dit « Enregistrement demandé au navigateur, qui télécharge le
+   fichier. Cette page ne peut pas savoir si le téléchargement a abouti : vérifiez le fichier
+   dans vos téléchargements. » ; quitter Chrome aussitôt 30 s, revenir : le fichier est dans
+   Téléchargements à la bonne taille, `adb shell sha256sum /sdcard/Download/NOM` égal à celui
+   noté ; deux touchers rapides ne donnent qu'un téléchargement ; « Recevoir un autre fichier »
+   demande alors « Le téléchargement a été demandé, mais cette page ne peut pas savoir s'il a
+   abouti… » avec les boutons « Enregistrer » et « Recevoir un autre fichier ». Sélecteur sur le
+   téléphone (`save="picker"` posé par `chrome://inspect`) : après le choix du dossier, « Enregistrement
+   en cours… » et « Gardez cette page ouverte… », bouton grisé, puis « Fichier enregistré et
+   relu : identique. » ; recommencer en quittant Chrome dès le retour du sélecteur : au retour,
+   réussite relue, ou au plus 10 s après « L'enregistrement a été interrompu… réessayez »
+   (avec, si un fichier vide n'a pu être retiré, « Un fichier vide portant ce nom a pu
+   rester… ») et « Enregistrer » de nouveau actif ; jamais de réussite annoncée pour un fichier
+   de 0 octet. Ordinateur (Chrome ou Edge) : la fenêtre « Enregistrer sous » de Windows avec le
+   nom assaini ; Annuler ne change rien ; après le choix, « Fichier enregistré et relu :
+   identique. », `certutil -hashfile NOM SHA256` égal. Copier le diagnostic après chaque
+   enregistrement : `saves` (voie, `caps`, résultat).
 
 ## 8. Extraits d'intégration (page « SDK » du site)
 

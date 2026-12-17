@@ -189,6 +189,12 @@ async function controleExemples(s) {
     return r.result.value;
   };
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Journal des départs (window.__departs) : l'émetteur passe à « sending » à la réponse du Worker,
+  // mais n'émet vorqalux-start qu'au premier état AFFICHÉ, une image d'animation plus tard. On
+  // attend donc le journal lui-même (au plus `ms`), jamais l'état seul. Rend le nombre de départs.
+  const attendreDeparts = (n, ms = 3000) => ev(`(async () => { const fin = performance.now() + ${ms};
+    while (performance.now() < fin && window.__departs.length < ${n}) await new Promise(r => setTimeout(r, 25));
+    return window.__departs.length; })()`);
   const tap = async (p) => {
     await s("Input.dispatchMouseEvent", { type: "mousePressed", x: p.x, y: p.y, button: "left", clickCount: 1 });
     await s("Input.dispatchMouseEvent", { type: "mouseReleased", x: p.x, y: p.y, button: "left", clickCount: 1 });
@@ -278,6 +284,7 @@ async function controleExemples(s) {
       if (b) await tap(b);
       let etat = "";
       for (let i = 0; i < 60 && etat !== "sending"; i += 1) { await pause(100); etat = await ev(`document.querySelector("vorqalux-sender").state`); }
+      await attendreDeparts(1);
       const vu = await ev(`(() => { const q = document.querySelector("vorqalux-sender").shadowRoot.querySelector("canvas").getBoundingClientRect();
         return { top: q.top, bottom: q.bottom, vh: innerHeight, departs: window.__departs.length }; })()`);
       controle(avant < -100 && etat === "sending" && vu.top >= 0 && vu.bottom <= vu.vh && vu.departs === 1,
@@ -290,11 +297,12 @@ async function controleExemples(s) {
       controle(hors.state === "suspended" && /off the screen/.test(hors.msg) && hors.montres === 0,
         `zone en partie hors de la fenêtre pendant l'émission : état ${hors.state}, « ${hors.msg} », ${hors.montres} état montré en 0,5 s`);
       // C4 : la page change l'attribut speed pendant la suspension : sans effet sur cette émission.
+      const departsSuspendu = await ev(`window.__departs.length`);
       await ev(`(() => { const el = document.querySelector("vorqalux-sender"); el.setAttribute("speed", "fast");
         el.scrollIntoView({ block: "center" }); })()`);
       etat = "";
       for (let i = 0; i < 60 && etat !== "sending"; i += 1) { await pause(100); etat = await ev(`document.querySelector("vorqalux-sender").state`); }
-      await pause(300);
+      await attendreDeparts(departsSuspendu + 1); // la reprise : un départ de plus, au premier état affiché
       const rep = await ev(`window.__departs.map(d => ({ speed: d.speed, program: d.program, restart: d.restart }))`);
       controle(etat === "sending" && rep.length >= 2 && rep.every((d) => d.speed === "standard") && rep.at(-1).restart,
         `zone de nouveau entière : reprise (état ${etat}) ; attribut speed="fast" posé par la page pendant l'émission : vitesse gardée ${JSON.stringify(rep.map((d) => d.speed))}`);

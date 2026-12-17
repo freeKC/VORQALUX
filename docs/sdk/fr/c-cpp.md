@@ -13,8 +13,11 @@ L'en-tête `crates/capi/include/vorqalux.h` déclare deux bibliothèques. `vorqa
 fonctions préfixées `vqrx_`, `vorqalux_tx` en exporte 19 préfixées `vqtx_` ; aucun symbole n'est
 exporté par les deux, si bien qu'une application peut n'embarquer qu'un sens. L'ABI est la 3.0 et
 l'en-tête porte `VQ_ABI_EXPERIMENTAL 1` : tant que cette valeur n'est pas passée à 0, une version
-mineure peut encore changer une signature. Seul le profil FF1 est exposé. Seul Windows avec MSVC a
-été essayé ; les bibliothèques n'ont pas encore été construites pour Linux, Android ni macOS.
+mineure peut encore changer une signature. Seul le profil FF1 est exposé. Les essais de l'interface
+passent sous Windows avec MSVC et sous Linux avec gcc et g++ 15, en `-Wall -Wextra -Werror` (53
+essais réussis sur une machine Ubuntu le 2026-12-17). Les bibliothèques sont aussi compilées pour
+iOS (arm64), en bibliothèque statique, par la chaîne qui construit l'application iPhone, et cette
+application les emploie. Elles n'ont pas encore été construites pour Android ni pour macOS.
 
 Le C++ n'a rien en propre pour l'instant. L'en-tête porte les gardes `extern "C"` et s'inclut tel
 quel depuis du C++.
@@ -30,7 +33,8 @@ cargo test -p vorqalux-capi-rx --test exemple_c -p vorqalux-capi-tx --test aller
 
 La première commande laisse `vorqalux_rx.dll` et `vorqalux_tx.dll`, avec leurs bibliothèques
 d'importation `vorqalux_rx.dll.lib` et `vorqalux_tx.dll.lib`, dans le dossier release de votre
-répertoire de construction Cargo. La seconde compile `crates/capi/examples/vqtx_emettre.c` et
+répertoire de construction Cargo ; sous Linux, ce sont `libvorqalux_rx.so` et
+`libvorqalux_tx.so`. La seconde compile `crates/capi/examples/vqtx_emettre.c` et
 `vqrx_recevoir.c` et les exécute. Le 2026-12-16 elle a donné 4 tests réussis : les états de
 l'émetteur C sont relus par les récepteurs Rust et C, le récepteur C reconstruit le même fichier
 que celui en Rust, n'accepte d'avance que le fichier dont on lui a donné le SHA-256, et ne reprend
@@ -307,5 +311,6 @@ scintillement et la commande d'arrêt sont à votre charge ([index.md](index.md)
 
 ## Restent à venir
 
-Les constructions Linux, Android et macOS, une bibliothèque statique pour Apple, et une fine
-couche C++ (propriétaires RAII des poignées).
+Les constructions Android et macOS, une bibliothèque statique pour Apple livrée hors de
+l'application iPhone (aujourd'hui produite par le script de construction de cette seule
+application), et une fine couche C++ (propriétaires RAII des poignées).

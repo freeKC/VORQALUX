@@ -22,6 +22,7 @@ crates/fast      vq-fast      profil rapide FF1 : front porté du labo (L1), for
 apps/cli         vorqalux-lab CLI de recherche : inspect, export-frames, decode-frames (PNG ou PGM + frames.jsonl), analyze-frames, sim, bench, fast-logical (FF1, simulation logique), fast-decode (FF1, récepteur hors ligne sur un jeu vqlab-capture-1, L6), fast-synth (cachée, caméra synthétique de test, L6 ; --emitted filme l'émission enregistrée par vorqalux-tx)
 apps/desktop     vorqalux     application Windows (binaire ; paquet vorqalux-desktop ; eframe/wgpu) ; P0 par défaut ; send --profile fast : émetteur FF1 (ADR 0012, L5 ; dépend de vq-fast), chemin hors écran --offscreen
 apps/android                  récepteur Android (Kotlin/Compose/Camera2)   [étape applications]
+apps/ios                      application iPhone (SwiftUI, XcodeGen ; bibliothèque Rust statique par l'interface C de crates/capi)
 tools/sim                     oracle Python indépendant (NumPy/OpenCV)
 research/reports              rapports de recherche et de mesure, pièces versées (data/) ; matrice : research/MATRIX.md
 research/lab                  Optical Lab (workspace Cargo séparé)

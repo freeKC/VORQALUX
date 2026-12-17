@@ -22,7 +22,8 @@
 //         U+202E + `gpj.exe`) assaini partout ;
 //     règles pures du composant : cadre de visée sur l'image (containRect), pourcentage jamais à
 //         100 avant la fin (percentOf), politique de verrouillage des réglages de la caméra
-//         (LockPolicy), diagnostic sans identifiant de caméra (publicSettings).
+//         (LockPolicy), diagnostic sans identifiant de caméra (publicSettings), voie
+//         d'enregistrement (saveWay).
 //
 //   node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile]
 //     Vidéo Y4M (I420, 30 i/s ; défaut 1920 × 1080, trame 1904 × 1064 au programme complet, c6
@@ -487,6 +488,19 @@ async function aller(nom, taille, cam, plan, opts = {}) {
   const p = (useful, needed, phase = "receiving") => composant.percentOf({ phase, file: { symbols_useful: useful, symbols_needed: needed } });
   controle(p(0, 100) === 0 && p(50, 100) === 50 && p(100, 100) === 99 && p(100, 100, "complete") === 100 && p(1, 0) === 0,
     "pourcentage : symboles réunis sur nécessaires, jamais 100 avant « Fichier reçu »");
+  // Voie d'enregistrement : [attribut save, capacités] -> voie attendue.
+  const bureau = { picker: true, mobile: false, touchOnly: false };
+  const voies = [
+    [null, bureau, "picker"], ["auto", bureau, "picker"], [null, { ...bureau, mobile: null }, "picker"],
+    [null, { ...bureau, mobile: true }, "download"], [null, { picker: true, mobile: null, touchOnly: true }, "download"],
+    [null, { ...bureau, android: true }, "download"], ["picker", { ...bureau, android: true }, "picker"],
+    [null, { picker: false, mobile: false, touchOnly: false }, "download"],
+    ["picker", { picker: true, mobile: true, touchOnly: true }, "picker"], ["picker", { picker: false, mobile: false, touchOnly: false }, "download"],
+    ["download", bureau, "download"],
+  ];
+  const ecarts = voies.filter(([a, c, v]) => composant.saveWay(a, c) !== v);
+  controle(ecarts.length === 0,
+    `voie d'enregistrement : sélecteur au bureau, téléchargement sur mobile, sous Android (tablette) ou sur écran tactile seul et sans sélecteur, attribut save qui force l'une ou l'autre (${voies.length - ecarts.length}/${voies.length})`);
 }
 
 console.log(echecs === 0 ? "web_rx controle : tout concorde ; code 0" : `web_rx controle : ${echecs} écart(s) ; code 1`);

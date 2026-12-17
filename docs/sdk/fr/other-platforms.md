@@ -14,21 +14,29 @@ interroge, sur quoi elle reposera et ce qui reste inconnu, pour que vous puissie
 | Python | Visé | Visé | l'interface C (ctypes ou cffi), ou l'API Rust |
 | Dart / Flutter | Pas visé | Pas visé | `dart:ffi` sur l'interface C, seulement si quelqu'un en a besoin |
 
-Tout le tableau repose sur l'interface C ([c-cpp.md](c-cpp.md)), expérimentale et construite sous
-Windows seulement pour l'instant, ou sur le SDK Android, encore un premier jet.
+Tout le tableau repose sur l'interface C ([c-cpp.md](c-cpp.md)), expérimentale, essayée sous
+Windows et sous Linux et compilée pour l'iPhone, ou sur le SDK Android, encore un premier jet.
 
 ## Apple
 
-Une liaison Swift envelopperait l'interface C. Deux bibliothèques statiques Rust ne peuvent pas être
-liées dans un même binaire, car chacune emporte sa copie de la bibliothèque standard de Rust ;
-c'est une contrainte de Rust, valable sur tout système, et iOS accepte aussi des frameworks
-dynamiques. Une application liée statiquement qui envoie et reçoit a donc besoin d'une seule
-bibliothèque combinée, que l'interface C ne produit pas encore. Sous iOS, une image de caméra viendrait de `AVCaptureVideoDataOutput` et la liaison en
-passerait le plan Y ; les formats de pixels livrés par chaque appareil n'ont pas été vérifiés.
-L'émission dessinerait depuis une boucle `CADisplayLink` avec Metal. Une extension de partage ne
-peut ni employer la caméra ni durer longtemps : les deux sens vivraient dans l'application.
+Une liaison Swift publique envelopperait l'interface C. Elle n'existe pas encore : l'application
+iPhone du dépôt (`apps/ios`) appelle l'interface C par une couche Swift qui lui est propre. Elle a
+été essayée sur un iPhone par TestFlight, le canal d'essai d'Apple, et soumise à l'examen de
+l'App Store le 2026-12-17 ; elle n'y est pas encore disponible.
 
-Les crates Rust n'ont jamais été compilées sur un Mac.
+Deux bibliothèques statiques Rust ne peuvent pas être liées telles quelles dans un même binaire,
+car chacune emporte sa copie de la bibliothèque standard de Rust ; c'est une contrainte de Rust,
+valable sur tout système, et iOS accepte aussi des frameworks dynamiques. Pour l'application
+iPhone, `tools/build-ios-libs.sh` pré-lie chaque bibliothèque en un seul objet où seuls les
+symboles `vqrx_` ou `vqtx_` restent visibles, puis réunit les deux en une bibliothèque statique.
+L'interface C ne livre pas encore cette bibliothèque combinée hors de l'application. L'application
+lit la caméra par AVFoundation et ne passe que le plan Y à la réception ; les formats de pixels
+livrés par chaque modèle d'iPhone n'ont pas été relevés. L'émission dessine depuis une boucle
+`CADisplayLink` avec Metal. Une extension de partage ne peut ni employer la caméra ni durer
+longtemps : les deux sens vivent dans l'application.
+
+Les crates Rust ont été compilées pour l'iPhone (arm64) sur un Mac de la chaîne Codemagic, jamais
+pour macOS.
 
 ## Meta Quest 3
 

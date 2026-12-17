@@ -14,22 +14,28 @@ be built on and what is still unknown, so that you can plan.
 | Python | Planned | Planned | the C interface (ctypes or cffi), or the Rust API |
 | Dart / Flutter | Not planned | Not planned | `dart:ffi` on the C interface, only if someone needs it |
 
-Everything in the table builds on the C interface ([c-cpp.md](c-cpp.md)), experimental and built
-on Windows only so far, or on the Android SDK, still a first draft.
+Everything in the table builds on the C interface ([c-cpp.md](c-cpp.md)), experimental, tested on
+Windows and on Linux and built for the iPhone, or on the Android SDK, still a first draft.
 
 ## Apple
 
-A Swift binding would wrap the C interface. Two Rust static libraries cannot be linked into one
-binary, because each carries its own copy of the Rust standard library. That is a Rust
-constraint and holds on every system; iOS also accepts dynamic frameworks. An app that links statically
-and both sends and receives therefore needs one combined library, which the C interface does not
-produce yet. On iOS, a camera frame would come
-from `AVCaptureVideoDataOutput` and the binding would pass its Y plane; which pixel formats each
-device delivers has not been checked. Sending would draw from a `CADisplayLink` loop with Metal.
-A share extension cannot use the camera or run long, so both directions would live in the app
-itself.
+A public Swift binding would wrap the C interface. It does not exist yet: the iPhone application
+in the repository (`apps/ios`) calls the C interface through a Swift layer of its own. It was
+tried on an iPhone through TestFlight, Apple's testing channel, and submitted to App Store review
+on 2026-12-17; it is not available there yet.
 
-The Rust crates have never been built on a Mac.
+Two Rust static libraries cannot be linked as they are into one binary, because each carries its
+own copy of the Rust standard library. That is a Rust constraint and holds on every system; iOS
+also accepts dynamic frameworks. For the iPhone application, `tools/build-ios-libs.sh` prelinks
+each library into a single object in which only the `vqrx_` or `vqtx_` symbols stay visible, then
+joins the two into one static library. The C interface does not ship that combined library apart
+from the application yet. The application reads the camera through AVFoundation and passes only
+the Y plane to reception; which pixel formats each iPhone model delivers has not been recorded.
+Sending draws from a `CADisplayLink` loop with Metal. A share extension cannot use the camera or
+run long, so both directions live in the app itself.
+
+The Rust crates were built for the iPhone (arm64) on a Mac of the Codemagic pipeline, never for
+macOS.
 
 ## Meta Quest 3
 

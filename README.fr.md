@@ -163,7 +163,7 @@ visiteur, après l'avertissement de photosensibilité du composant) :
 | Web | Envoyer depuis une page web | Expérimental : émission mesurée sur un couple d'appareils ; réception dans le navigateur en développement |
 | Linux | Application de bureau | Visé : les bibliothèques se construisent et passent leurs tests, aucune application |
 | macOS | Application de bureau | Visé |
-| iOS | Application pour téléphone | Visé |
+| iOS | Envoyer et recevoir, sur iPhone | En cours : version 0.3.2 essayée sur un iPhone par TestFlight, soumise à l'examen de l'App Store le 17 décembre 2026, pas encore téléchargeable ; sources dans [apps/ios](apps/ios) |
 | Meta Quest 3 | Application pour casque | Visé, à long terme |
 
 Le site tient le statut de chaque plateforme à jour sur sa

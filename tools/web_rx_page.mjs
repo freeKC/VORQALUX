@@ -2,7 +2,7 @@
 // de l'ouverture de la caméra jusqu'au fichier reconstruit, sans aucune image affichée à l'écran
 // du poste.
 //
-//   node tools/web_rx_page.mjs DOSSIER_DIST VIDEO.y4m INFO.json [NAVIGATEUR]
+//   node tools/web_rx_page.mjs DOSSIER_DIST VIDEO.y4m INFO.json [NAVIGATEUR] [--seul-enregistrement]
 //
 // VIDEO.y4m et INFO.json : produits par `node tools/web_rx.mjs y4m` (trames de l'émetteur Web
 // placées dans une image caméra, SIMULATION « image directe »). Le navigateur est lancé avec
@@ -23,7 +23,13 @@
 // question, panneau non reconstruit et focus gardé, clic tenu pris, rien d'écrit avant
 // « Recevoir », c2, c4 et c6 décodés, SHA-256 égal, caméra libérée, diagnostic sans identifiant
 // ni donnée du fichier, téléchargement sous le nom assaini) ; deux sessions de suite ;
-// confirmation avant de perdre un fichier non enregistré ; arrêt puis « Reprendre » ; « Arrêter »
+// confirmation avant de perdre un fichier non enregistré ; arrêt puis « Reprendre » ;
+// enregistrement par un sélecteur SIMULÉ (état « en cours » puis réussite relue, double clic
+// pendant le sélecteur, close() qui lève, copie relue différente, fichier vide retiré après une
+// page masquée et gelée, close() qui n'aboutit jamais puis page masquée et revenue : échec après
+// 10 s et nouvelle tentative, aboutissement tardif relu, blocage page visible), double clic en
+// téléchargement, voie téléchargement sur un appareil mobile et sur un écran tactile seul
+// simulés ; « Arrêter »
 // tenu 100 ms, 20 fois ; arrêt et onglet masqué pendant l'ouverture de la caméra ; onglet
 // masqué ; élément retiré puis réinséré ; fichier trop gros ; trois chemins de repli forcés ;
 // « Refuser » gardé d'une session à l'autre ; caméra refusée ; Worker tué (surveillance) ;
@@ -37,7 +43,11 @@ import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 
-const [dist, video, cheminInfo, navArg] = process.argv.slice(2);
+const args = process.argv.slice(2);
+// --seul-enregistrement : chargement, réception, enregistrement (§ 6 bis) et contrôles de la
+// politique, de la console et du réseau (§ 15) seulement ; pour les essais du code cassé exprès.
+const seul = args.includes("--seul-enregistrement");
+const [dist, video, cheminInfo, navArg] = args.filter((a) => !a.startsWith("--"));
 const candidats = [navArg,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
@@ -211,6 +221,13 @@ try {
     if (tenir) await new Promise((res) => setTimeout(res, tenir));
     await s("Input.dispatchMouseEvent", { type: "mouseReleased", x: r[0], y: r[1], button: "left", clickCount: 1 });
   };
+  /** Téléchargements : débuts comptés ; `attendre` rend l'état du prochain téléchargement fini. */
+  const telecharges = { debuts: 0, attentes: [],
+    attendre(ms) { return new Promise((res) => { this.attentes.push(res); setTimeout(() => res("délai"), ms); }); } };
+  ecouteurs.push((m) => {
+    if (m.method === "Browser.downloadWillBegin") telecharges.debuts += 1;
+    if (m.method === "Browser.downloadProgress" && m.params.state !== "inProgress") for (const f of telecharges.attentes.splice(0)) f(m.params.state);
+  });
   const pistes = () => ev(`window.__streams.map(st => st.getVideoTracks().map(t => t.readyState).join()).join(" ")`);
 
   // 1. Chargement : page sans langue imposée, navigateur en français.
@@ -313,157 +330,692 @@ try {
   controle(etatDl === "completed" && shaEcrit === info.sha256 && fichiers[0] === nomAssaini && /Enregistrement demandé au navigateur/.test(r3s),
     `« Enregistrer » : téléchargement ${etatDl}, fichier « ${fichiers[0]} » (nom assaini) écrit, SHA-256 égal : ${shaEcrit === info.sha256} ; message « Enregistrement demandé au navigateur »`);
 
-  // 4. Deuxième session de suite (fichier déjà enregistré : aucune confirmation).
-  const t4 = Date.now();
+  if (!seul) { // sections 4 à 6 : sautées avec --seul-enregistrement
+    // 4. Deuxième session de suite. Le fichier n'a été que téléchargé (la page ne sait pas si le
+    // téléchargement a abouti) : confirmation douce, puis nouvelle réception.
+    const t4 = Date.now();
+    await cliquer("another");
+    const r4c = await ev(`(async () => { await new Promise(r => setTimeout(r, 200)); const sr = ${EL}.shadowRoot;
+      return { state: ${EL}.state, text: sr.querySelector(".panel").textContent, discard: sr.querySelector('[data-act="discard"]')?.textContent,
+        err: !!sr.querySelector(".panel p.err") }; })()`);
+    controle(r4c.state === "received" && r4c.discard === "Recevoir un autre fichier" && /ne peut pas savoir s'il a abouti/.test(r4c.text) && !/il sera perdu/.test(r4c.text) && !r4c.err,
+      `« Recevoir un autre fichier » après un téléchargement seulement demandé : confirmation douce (« ${r4c.text.match(/Le téléchargement a été demandé[^.]*\./)?.[0]} »), bouton « ${r4c.discard} »`);
+    await cliquer("discard");
+    const e4 = await attendreEtat(["question", "error"], 60000);
+    if (e4 === "question") await cliquer("accept", 0, 900);
+    const e4b = await attendreEtat(["received", "error"], 120000);
+    const sha4 = await ev(`(async () => { const f = ${EL}.file; return f ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer()))].map(b => b.toString(16).padStart(2, "0")).join("") : null; })()`);
+    controle(e4 === "question" && e4b === "received" && sha4 === info.sha256, `deuxième session de suite : question, fichier reçu, SHA-256 égal (${((Date.now() - t4) / 1000).toFixed(1)} s)`);
+
+    // 5. Fichier reçu non enregistré : confirmation avant de le perdre.
+    await cliquer("another");
+    const r5 = await ev(`(async () => { await new Promise(r => setTimeout(r, 200)); const sr = ${EL}.shadowRoot;
+      return { state: ${EL}.state, text: sr.querySelector(".panel").textContent, discard: !!sr.querySelector('[data-act="discard"]') }; })()`);
+    controle(r5.state === "received" && r5.discard && /pas enregistré/.test(r5.text), `« Recevoir un autre fichier » sans avoir enregistré : confirmation demandée (« ${r5.text.match(/Ce fichier[^.]*\./)?.[0]} »)`);
+    await cliquer("discard");
+    const e5 = await attendreEtat(["question", "error"], 60000);
+    controle(e5 === "question", `confirmation donnée : nouvelle réception jusqu'à la question (${e5})`);
+
+    // 6. Arrêt en cours de réception, puis « Reprendre » : même fichier poursuivi.
+    await cliquer("accept", 0, 900);
+    const avant = await ev(`(async () => { const el = ${EL}; const fin = performance.now() + 20000;
+      while (performance.now() < fin && !(el._status && el._status.file && el._status.file.symbols_useful > 0 && el.state === "receiving")) await new Promise(r => setTimeout(r, 20));
+      return { state: el.state, useful: el._status.file && el._status.file.symbols_useful }; })()`);
+    await cliquer("stop");
+    const r6 = await ev(`(async () => { const el = ${EL}; await new Promise(r => setTimeout(r, 300));
+      return { state: el.state, stream: !!el._stream, text: el.shadowRoot.querySelector(".panel").textContent }; })()`);
+    const tr6 = await pistes();
+    controle(avant.state === "receiving" && r6.state === "stopped" && !r6.stream && !/live/.test(tr6),
+      `arrêt pendant la réception (${avant.useful} symboles réunis) : état ${r6.state}, caméra libérée ; « ${r6.text.slice(0, 60)}… »`);
+    await cliquer("open");
+    const e6 = await attendreEtat(["received", "error"], 120000);
+    const r6b = await ev(`(() => { const el = ${EL}; return { resumes: el.diagnostics.resumes, final: el._status.final }; })()`);
+    controle(e6 === "received" && r6b.resumes === 1 && r6b.final && r6b.final.sha256 === info.sha256,
+      `« Reprendre » : même session poursuivie (reprises ${r6b.resumes}), fichier reçu, SHA-256 égal`);
+  }
+
+  // 6 bis. Enregistrement par le sélecteur, SIMULÉ : un faux showSaveFilePicker qui imite
+  // Chromium (activation de l'utilisateur exigée, SecurityError sinon ; fichier créé vide au retour du sélecteur, contenu posé seulement quand close()
+  // aboutit ; un seul sélecteur à la fois, sinon NotAllowedError ; abort() pendant close()
+  // attend la fin de close(), comme le veut la norme des flux ; remove() refusé tant qu'une
+  // écriture est ouverte, NoModificationAllowedError). close() retenu (jamais relâché, ou relâché
+  // tard), en échec, sans contenu, ou avec une copie altérée.
+  await ev(`(() => {
+    const P = window.__sel = { mode: "ok", gate: null, files: [], removed: 0, aborted: 0, appels: 0, actifs: 0, refusActif: 0, delai: 0, sansGeste: 0 };
+    P.retenir = () => { let r; const g = new Promise((x) => { r = x; }); P.gate = g; return () => { if (P.gate === g) P.gate = null; r(); }; };
+    window.showSaveFilePicker = async (o) => {
+      P.appels += 1;
+      // Comme Chromium : sans activation transitoire de l'utilisateur, SecurityError.
+      if (!(navigator.userActivation && navigator.userActivation.isActive)) { P.sansGeste += 1; throw new DOMException("Must be handling a user gesture to show a file picker.", "SecurityError"); }
+      if (P.actifs > 0) { P.refusActif += 1; throw new DOMException("File picker already active.", "NotAllowedError"); }
+      P.actifs += 1;
+      try { if (P.delai) await new Promise((r) => setTimeout(r, P.delai)); } finally { P.actifs -= 1; }
+      const h = { name: o && o.suggestedName, data: new Uint8Array(0), removed: false, ouverts: 0 };
+      P.files.push(h);
+      return {
+        kind: "file", name: h.name,
+        async createWritable() {
+          if (h.removed) throw new DOMException("absent", "NotFoundError");
+          const parts = []; let fermeture = null; let fini = false;
+          h.ouverts += 1;
+          const lacher = () => { if (!fini) { fini = true; h.ouverts -= 1; } };
+          return {
+            async write(b) { parts.push(new Uint8Array(await new Blob([b]).arrayBuffer())); },
+            close() {
+              const g = P.gate;
+              fermeture = (async () => {
+                try {
+                  if (g) await g;
+                  const mode = P.mode;
+                  if (mode === "echec") throw new DOMException("échec simulé de close()", "AbortError");
+                  if (mode === "vide") return;
+                  const all = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
+                  let k = 0; for (const p of parts) { all.set(p, k); k += p.length; }
+                  if (mode === "corrompu" && all.length) all[0] ^= 0xff;
+                  h.removed = false; h.data = all;
+                } finally { lacher(); }
+              })();
+              return fermeture;
+            },
+            abort() { P.aborted += 1; if (fermeture) return fermeture.then(() => {}, () => {}); lacher(); return Promise.resolve(); },
+          };
+        },
+        async getFile() { if (h.removed) throw new DOMException("absent", "NotFoundError"); return new File([h.data], h.name || "f"); },
+        async remove() {
+          if (h.removed) throw new DOMException("absent", "NotFoundError");
+          if (h.ouverts > 0) throw new DOMException("écriture ouverte", "NoModificationAllowedError");
+          h.removed = true; P.removed += 1;
+        },
+      };
+    };
+    ${EL}.setAttribute("save", "picker");
+  })()`);
+  /** État du panneau pendant ou après un enregistrement. */
+  const etatSauvegarde = (attente = 0) => ev(`(async () => {
+    await new Promise(r => setTimeout(r, ${attente})); const el = ${EL}; const sr = el.shadowRoot; const b = sr.querySelector('[data-act="save"]');
+    const P = window.__sel; const h = P.files[P.files.length - 1];
+    const sha = h ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", h.data))].map(b => b.toString(16).padStart(2, "0")).join("") : null;
+    const d = el.diagnostics; const last = d && d.saves.length ? d.saves[d.saves.length - 1] : null;
+    return { state: el.state, saving: !!el._saving, h2: sr.querySelector(".panel h2")?.textContent, text: sr.querySelector(".panel").textContent,
+      msg: sr.querySelector(".panel p.err, .panel p.ok")?.textContent || "", live: sr.querySelector(".sr").textContent,
+      saveDisabled: b ? b.disabled : null, another: !!sr.querySelector('[data-act="another"]'),
+      file: el.file ? el.file.size : null, removed: P.removed, aborted: P.aborted, appels: P.appels, refusActif: P.refusActif,
+      fichiers: P.files.length, h: h ? { name: h.name, size: h.data.length, removed: h.removed, ouverts: h.ouverts, sha } : null,
+      last, saves: d ? d.saves.map(x => x.result + (x.interrupted ? "+interrompu" : "")) : [] }; })()`);
+  /** Attend la fin de l'enregistrement (ms au plus) ; vrai s'il est fini. */
+  const finSauvegarde = (ms) => ev(`(async () => { const el = ${EL}; const fin = performance.now() + ${ms};
+    while (performance.now() < fin && el._saving) await new Promise(r => setTimeout(r, 50)); return !el._saving; })()`, ms + 5000);
+  /** Page masquée (événements simulés : l'onglet sans tête reste visible), puis revenue. */
+  const masquerPuisRevenir = (gel) => ev(`(async () => { await new Promise(r => setTimeout(r, 200));
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange"));
+    ${gel ? 'document.dispatchEvent(new Event("freeze"));' : ""} await new Promise(r => setTimeout(r, 200));
+    delete document.visibilityState; document.dispatchEvent(new Event("visibilitychange")); })()`);
+  const relache = new Map(); // close() retenus : fonction qui les relâche
+  const retenir = async (nom) => { await ev(`window.__relache_${nom} = window.__sel.retenir()`); relache.set(nom, () => ev(`window.__relache_${nom}()`)); };
+  const DEFAUT_SAUVE = "« Enregistrer » de nouveau actif";
+
+  // a. Réussite : « Enregistrement en cours… » visible pendant close(), puis réussite après la relecture.
+  await new Promise((r) => setTimeout(r, 1100)); // au-delà de l'anti-double-clic d'un téléchargement précédent
+  await ev(`window.__sel.mode = "ok"`);
+  await retenir("a");
+  await cliquer("save");
+  const sa = await etatSauvegarde(400);
+  controle(sa.saving && sa.h2 === "Enregistrement en cours…" && /Gardez cette page ouverte/.test(sa.text) && sa.saveDisabled === true && !sa.another
+    && !/enregistré et relu/.test(sa.text) && sa.live === "Enregistrement en cours…",
+    `[a] enregistrement en cours (close() retenu) : « ${sa.h2} », « Gardez cette page ouverte… », bouton inactif, aucun autre bouton, aucun message de réussite ; annoncé à la région vivante`);
+  await relache.get("a")();
+  await finSauvegarde(10000);
+  const sa2 = await etatSauvegarde(100);
+  controle(!sa2.saving && /Fichier enregistré et relu : identique/.test(sa2.msg) && sa2.h.sha === info.sha256 && sa2.h.name === nomAssaini && sa2.last?.result === "saved",
+    `[a] réussite : « ${sa2.msg} » seulement après close() et la relecture ; copie égale (SHA-256), nom assaini, diagnostic « ${sa2.last?.result} » (voie ${sa2.last?.way})`);
+
+  // b. Double clic sur « Enregistrer » pendant le sélecteur (sélecteur lent, 400 ms).
+  const debutsB = telecharges.debuts;
+  await ev(`window.__sel.delai = 400`);
+  await cliquer("save");
+  await cliquer("save");
+  await new Promise((r) => setTimeout(r, 700));
+  await finSauvegarde(10000);
+  const sb = await etatSauvegarde(300);
+  await ev(`window.__sel.delai = 0`);
+  controle(sb.appels - sa2.appels === 1 && sb.refusActif === 0 && telecharges.debuts === debutsB && sb.fichiers - sa2.fichiers === 1 && /enregistré et relu/.test(sb.msg),
+    `[b] double clic pendant le sélecteur : sélecteur ouvert ${sb.appels - sa2.appels} fois (refus « déjà ouvert » : ${sb.refusActif}), téléchargements ${telecharges.debuts - debutsB}, un seul fichier, « ${sb.msg} »`);
+
+  // c. close() qui lève : échec net, fichier reçu gardé, fichier vide retiré, nouvelle tentative possible.
+  await ev(`window.__sel.mode = "echec"`);
+  await cliquer("save");
+  await finSauvegarde(5000);
+  const sc = await etatSauvegarde(100);
+  controle(sc.state === "received" && !sc.saving && /n'a pas abouti/.test(sc.msg) && !/vide/.test(sc.msg) && sc.file === info.size
+    && sc.removed - sb.removed === 1 && sc.saveDisabled === false && sc.last?.result === "failed" && sc.last?.emptyFile === "removed",
+    `[c] close() qui lève (AbortError) : « ${sc.msg} », fichier reçu gardé (${sc.file} octets), fichier vide retiré (${sc.removed - sb.removed}), ${DEFAUT_SAUVE} ; diagnostic ${sc.last?.result}, ${sc.last?.error}`);
+
+  // d. Copie relue différente et non vide : « ne l'utilisez pas », copie gardée (jamais retirée).
+  await ev(`window.__sel.mode = "corrompu"`);
+  await cliquer("save");
+  await finSauvegarde(5000);
+  const sd = await etatSauvegarde(100);
+  controle(!sd.saving && /ne correspond pas/.test(sd.msg) && sd.h.size === info.size && !sd.h.removed && sd.removed === sc.removed && sd.file === info.size
+    && sd.saveDisabled === false && sd.last?.result === "mismatch" && sd.last?.emptyFile === "not-empty",
+    `[d] copie relue différente (un octet altéré) : « ${sd.msg} », copie non vide gardée, fichier reçu gardé, ${DEFAUT_SAUVE}`);
+
+  // e. Page masquée puis gelée pendant close(), qui aboutit sans contenu : échec « interrompu », fichier vide retiré.
+  await ev(`window.__sel.mode = "vide"`);
+  await retenir("e");
+  await cliquer("save");
+  await masquerPuisRevenir(true);
+  await relache.get("e")();
+  await finSauvegarde(5000);
+  const se = await etatSauvegarde(100);
+  controle(!se.saving && /interrompu/.test(se.msg) && !/vide/.test(se.msg) && se.file === info.size && se.removed - sd.removed === 1 && se.h.removed && se.saveDisabled === false,
+    `[e] page masquée puis gelée (événements simulés) pendant close(), fichier resté vide : « ${se.msg} », fichier vide retiré (${se.removed - sd.removed}), ${DEFAUT_SAUVE}`);
+
+  // f. close() qui n'aboutit JAMAIS, page masquée puis revenue : échec déclaré après le délai
+  // réel (10 s), sans attendre close() ; fichier vide resté (écriture ouverte) signalé ;
+  // nouvelle tentative réussie alors que l'ancienne écriture est toujours pendante.
+  await ev(`window.__sel.mode = "ok"`);
+  await retenir("f");
+  await cliquer("save");
+  const tf = Date.now();
+  await masquerPuisRevenir(false);
+  const finiF = await finSauvegarde(25000);
+  const dureeF = (Date.now() - tf) / 1000;
+  const sf = await etatSauvegarde(0);
+  controle(finiF && dureeF >= 9.5 && dureeF < 20 && /interrompu/.test(sf.msg) && /fichier vide/.test(sf.msg) && sf.file === info.size && !sf.h.removed
+    && sf.h.ouverts === 1 && sf.aborted > se.aborted && sf.saveDisabled === false && sf.last?.result === "timeout" && sf.last?.interrupted === true,
+    `[f] close() jamais abouti, page masquée puis revenue : échec déclaré après ${dureeF.toFixed(1)} s (abandon demandé sans l'attendre), « ${sf.msg} », fichier reçu gardé, ${DEFAUT_SAUVE}`);
+  await ev(`window.__sel.gate = null`); // nouvelle tentative non retenue ; l'ancienne reste pendante
+  await cliquer("save");
+  await finSauvegarde(10000);
+  const sf2 = await etatSauvegarde(100);
+  await relache.get("f")(); // l'ancienne écriture aboutit enfin : sans effet sur la réussite annoncée
+  const sf3 = await etatSauvegarde(300);
+  controle(/enregistré et relu/.test(sf2.msg) && sf2.h.sha === info.sha256 && /enregistré et relu/.test(sf3.msg) && !sf3.saves.includes("saved-late"),
+    `[f] nouvelle tentative : « ${sf2.msg} », copie égale ; aboutissement tardif de l'ancienne écriture sans effet (${JSON.stringify(sf3.saves.slice(-3))})`);
+
+  // g. Aboutissement tardif : échec déclaré (délai raccourci à 1 s), puis close() aboutit et la
+  // copie relue est égale : réussite annoncée alors, jamais avant.
+  await ev(`${EL}._saveLimits.graceMs = 1000`);
+  await retenir("g");
+  await cliquer("save");
+  await masquerPuisRevenir(false);
+  await finSauvegarde(10000);
+  const sg = await etatSauvegarde(100);
+  await relache.get("g")();
+  const sg2 = await etatSauvegarde(400);
+  await ev(`${EL}._saveLimits.graceMs = 10000`);
+  controle(/interrompu/.test(sg.msg) && !/enregistré et relu/.test(sg.msg) && /Fichier enregistré et relu : identique/.test(sg2.msg) && sg2.h.sha === info.sha256 && sg2.last?.result === "saved-late",
+    `[g] échec déclaré (« ${sg.msg.slice(0, 50)}… »), puis close() abouti et copie relue égale : « ${sg2.msg} », diagnostic ${sg2.last?.result}`);
+
+  // h. Enregistrement bloqué sans que la page soit masquée : échec déclaré après le délai de
+  // blocage (raccourci à 1,5 s ; 60 s réels), jamais d'état « en cours » sans fin.
+  await ev(`${EL}._saveLimits.stallMs = 1500`);
+  await retenir("h");
+  await cliquer("save");
+  const th = Date.now();
+  const finiH = await finSauvegarde(8000);
+  const dureeH = (Date.now() - th) / 1000;
+  const sh = await etatSauvegarde(0);
+  await ev(`${EL}._saveLimits.stallMs = 60000`);
+  await relache.get("h")();
+  await etatSauvegarde(300);
+  controle(finiH && /n'a pas abouti/.test(sh.msg) && !/interrompu/.test(sh.msg) && sh.saveDisabled === false && sh.last?.result === "timeout",
+    `[h] close() bloqué, page restée visible : échec déclaré après ${dureeH.toFixed(1)} s, « ${sh.msg.slice(0, 60)}… », ${DEFAUT_SAUVE}`);
+
+  // i. Double clic sur « Enregistrer » par téléchargement : un seul téléchargement.
+  await ev(`${EL}.setAttribute("save", "download")`);
+  const debutsI = telecharges.debuts;
+  await cliquer("save");
+  await cliquer("save");
+  await new Promise((r) => setTimeout(r, 1500));
+  controle(telecharges.debuts - debutsI === 1, `[i] double clic, voie téléchargement : ${telecharges.debuts - debutsI} téléchargement demandé`);
+
+  // j, k. Voie automatique sur un appareil mobile simulé (indications client mobile), puis sur un
+  // écran tactile seul (aucun pointeur fin ni survol) : téléchargement, sélecteur jamais ouvert,
+  // message qui dit que la page ne sait pas si le téléchargement a abouti.
+  for (const [cas, avant, apres] of [
+    ["j", () => s("Emulation.setUserAgentOverride", { userAgent: "Mozilla/5.0 (Linux; Android 14; SM-S926B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+      userAgentMetadata: { platform: "Linux", platformVersion: "6.1.0", architecture: "", model: "SM-S926B", mobile: true, brands: [{ brand: "Chromium", version: "131" }] } }),
+    () => s("Emulation.setUserAgentOverride", { userAgent: "" })],
+    ["m", () => s("Emulation.setUserAgentOverride", { userAgent: "Mozilla/5.0 (Linux; Android 14; SM-X916B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      userAgentMetadata: { platform: "Android", platformVersion: "14.0.0", architecture: "", model: "SM-X916B", mobile: false, brands: [{ brand: "Chromium", version: "131" }] } }),
+    () => s("Emulation.setUserAgentOverride", { userAgent: "" })],
+    ["k", () => s("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 }),
+      () => s("Emulation.setTouchEmulationEnabled", { enabled: false })],
+  ]) {
+    await ev(`${EL}.removeAttribute("save")`);
+    for (const f of readdirSync(telechargements)) rmSync(join(telechargements, f), { force: true });
+    await avant();
+    const caps = await ev(`({ mobile: navigator.userAgentData && navigator.userAgentData.mobile, platform: navigator.userAgentData && navigator.userAgentData.platform, fine: matchMedia("(any-pointer: fine)").matches, hover: matchMedia("(any-hover: hover)").matches })`);
+    const appels = (await etatSauvegarde(0)).appels;
+    const fin = telecharges.attendre(15000);
+    await new Promise((r) => setTimeout(r, 1100)); // au-delà de l'anti-double-clic du cas précédent
+    await cliquer("save");
+    const etat = await fin;
+    const sj = await etatSauvegarde(200);
+    await apres();
+    const noms = readdirSync(telechargements);
+    const ecritJ = noms.length === 1 ? readFileSync(join(telechargements, noms[0])) : null;
+    const shaJ = ecritJ ? createHash("sha256").update(ecritJ).digest("hex") : null;
+    controle(etat === "completed" && shaJ === info.sha256 && noms[0] === nomAssaini && sj.appels === appels && sj.last?.way === "download"
+      && /ne peut pas savoir si le téléchargement a abouti/.test(sj.text),
+      `[${cas}] ${{ j: "appareil mobile simulé (userAgentData.mobile seul, plateforme non Android)", m: "tablette Android simulée (platform Android, mobile faux, pointeur fin)", k: "écran tactile seul simulé" }[cas]} ${JSON.stringify(caps)}, attribut save absent : téléchargement ${etat}, « ${noms[0]} », SHA-256 égal : ${shaJ === info.sha256}, sélecteur ouvert ${sj.appels - appels} fois ; « ${sj.msg || sj.text.match(/Enregistrement demandé[^.]*\.[^.]*\./)?.[0]} »`);
+  }
+  const fuitesS = await ev(`JSON.stringify(${EL}.diagnostics.saves)`);
+  controle(![nomAssaini, info.sha256, "rapport"].some((m) => fuitesS.includes(m)),
+    `diagnostic des enregistrements sans nom ni empreinte : ${fuitesS.slice(0, 400)}…`);
+  // l. Le faux sélecteur exige une activation de l'utilisateur, comme Chromium (activation
+  // transitoire de 5 s, renouvelée par chaque geste). Un clic sur « Enregistrer » suivi de 6 s sans
+  // aucun geste : le composant appelle le sélecteur pendant l'activation (aucun refus, aucun
+  // téléchargement, copie relue égale) ; une attente glissée avant le sélecteur le ferait refuser.
+  // Puis le faux appelé sans geste : SecurityError ; avec un geste (DevTools userGesture) : accepté.
+  await ev(`window.__sel.mode = "ok"; window.__sel.gate = null; window.__sel.delai = 0; ${EL}.setAttribute("save", "picker")`);
+  const debutsL = telecharges.debuts;
+  await new Promise((r) => setTimeout(r, 1100));
+  await cliquer("save");
+  await new Promise((r) => setTimeout(r, 6000)); // aucun geste pendant ce temps
+  const sl = await etatSauvegarde(0);
+  const sansGesteComposant = await ev(`window.__sel.sansGeste`);
+  const l1 = await ev(`navigator.userActivation.isActive ? "activation encore active" : window.showSaveFilePicker({ suggestedName: "x" }).then(() => "accepté", (e) => e.name)`);
+  const l2 = (await s("Runtime.evaluate", { expression: `window.showSaveFilePicker({ suggestedName: "x" }).then(() => "accepté", (e) => e.name)`,
+    awaitPromise: true, returnByValue: true, userGesture: true })).result.value;
+  controle(sansGesteComposant === 0 && telecharges.debuts === debutsL && /enregistré et relu/.test(sl.msg) && sl.last?.result === "saved" && l1 === "SecurityError" && l2 === "accepté",
+    `[l] clic puis 6 s sans geste : « ${sl.msg} », téléchargements ${telecharges.debuts - debutsL}, appels du composant refusés faute d'activation ${sansGesteComposant} ; faux sélecteur sans geste « ${l1} », avec geste « ${l2} »`);
+  // R1 à R12 : cas de la relecture adverse du 2026-12-17, repris tels quels sauf R11 (rendu
+  // assertif) et l'activation exigée. Faux sélecteur étendu (même structure que window.__sel) :
+  // annulation, createWritable qui lève, getFile qui lève, remove() lent, même fichier rendu deux fois.
+  const installerFauxEtendu = () => ev(`(() => {
+    const P = window.__sel = { mode: "ok", gate: null, files: [], removed: 0, aborted: 0, appels: 0, actifs: 0, refusActif: 0, delai: 0,
+      annule: false, cwErreur: null, gfErreur: null, gfEchecs: 0, rmErreur: null, removeDelai: 0, memeFichier: false, sansGeste: 0 };
+    P.retenir = () => { let r; const g = new Promise((x) => { r = x; }); P.gate = g; return () => { if (P.gate === g) P.gate = null; r(); }; };
+    window.showSaveFilePicker = async (o) => {
+      P.appels += 1;
+      if (!(navigator.userActivation && navigator.userActivation.isActive)) { P.sansGeste += 1; throw new DOMException("Must be handling a user gesture to show a file picker.", "SecurityError"); }
+      if (P.actifs > 0) { P.refusActif += 1; throw new DOMException("File picker already active.", "NotAllowedError"); }
+      P.actifs += 1;
+      try { if (P.delai) await new Promise((r) => setTimeout(r, P.delai)); } finally { P.actifs -= 1; }
+      if (P.annule) throw new DOMException("The user aborted a request.", "AbortError");
+      let h = P.memeFichier && P.files.length ? P.files[P.files.length - 1] : null;
+      if (h) { h.removed = false; h.data = new Uint8Array(0); } // Chromium : fichier choisi vidé au retour du sélecteur
+      else { h = { name: o && o.suggestedName, data: new Uint8Array(0), removed: false, ouverts: 0 }; P.files.push(h); }
+      return {
+        kind: "file", name: h.name,
+        async createWritable() {
+          if (P.cwErreur) throw new DOMException("échec simulé de createWritable", P.cwErreur);
+          if (h.removed) throw new DOMException("absent", "NotFoundError");
+          const parts = []; let fermeture = null; let fini = false;
+          h.ouverts += 1;
+          const lacher = () => { if (!fini) { fini = true; h.ouverts -= 1; } };
+          return {
+            async write(b) { parts.push(new Uint8Array(await new Blob([b]).arrayBuffer())); },
+            close() {
+              const g = P.gate;
+              fermeture = (async () => {
+                try {
+                  if (g) await g;
+                  const mode = P.mode;
+                  if (mode === "echec") throw new DOMException("échec simulé de close()", "AbortError");
+                  if (mode === "vide") return;
+                  const all = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
+                  let k = 0; for (const p of parts) { all.set(p, k); k += p.length; }
+                  if (mode === "corrompu" && all.length) all[0] ^= 0xff;
+                  h.removed = false; h.data = all;
+                } finally { lacher(); }
+              })();
+              return fermeture;
+            },
+            abort() { P.aborted += 1; if (fermeture) return fermeture.then(() => {}, () => {}); lacher(); return Promise.resolve(); },
+          };
+        },
+        async getFile() {
+          if (P.gfErreur) throw new DOMException("échec simulé de getFile", P.gfErreur);
+          if (P.gfEchecs > 0) { P.gfEchecs -= 1; throw new DOMException("échec simulé de getFile", "NotReadableError"); }
+          if (h.removed) throw new DOMException("absent", "NotFoundError");
+          return new File([h.data], h.name || "f");
+        },
+        async remove() {
+          if (P.rmErreur) throw new DOMException("échec simulé de remove", P.rmErreur);
+          const d = P.removeDelai;
+          if (d) await new Promise((r) => setTimeout(r, d)); // remove() lent (support lent, verrou attendu)
+          if (h.removed) throw new DOMException("absent", "NotFoundError");
+          if (h.ouverts > 0) throw new DOMException("écriture ouverte", "NoModificationAllowedError");
+          h.removed = true; P.removed += 1;
+        },
+      };
+    };
+    ${EL}.setAttribute("save", "picker");
+  })()`);
+  /** Écouteurs posés sur document et window (DOMDebugger), pour voir s'il en reste. */
+  const ecouteursPage = async () => {
+    const out = {};
+    for (const cible of ["document", "window"]) {
+      const { result } = await s("Runtime.evaluate", { expression: cible });
+      const { listeners } = await s("DOMDebugger.getEventListeners", { objectId: result.objectId });
+      for (const l of listeners) if (["visibilitychange", "pagehide", "freeze"].includes(l.type)) out[`${cible}.${l.type}`] = (out[`${cible}.${l.type}`] || 0) + 1;
+    }
+    return JSON.stringify(out);
+  };
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  const recevoirDeNouveau = async () => {
+    const st = await ev(`${EL}.state`);
+    if (st === "idle" || st === "stopped") await cliquer("open");
+    const e = await attendreEtat(["question", "error", "received"], 60000);
+    if (e === "question") await cliquer("accept", 0, 900);
+    return attendreEtat(["received", "error"], 120000);
+  };
+  const R = (nom, ok, msg) => controle(ok, `[R${nom}] ${msg}`);
+
+  await installerFauxEtendu();
+  await ev(`${EL}._saveLimits.graceMs = 10000; ${EL}._saveLimits.stallMs = 60000`);
+  await dormir(1100);
+  const base = await ecouteursPage();
+  const debuts0 = telecharges.debuts;
+
+  // R1. Sélecteur fermé par le visiteur (AbortError) : rien ne change, aucun téléchargement.
+  await ev(`window.__sel.annule = true; window.__sel.delai = 200`);
+  const avantR1 = await etatSauvegarde(0);
+  await cliquer("save");
+  const z1s = await etatSauvegarde(800);
+  await ev(`window.__sel.annule = false; window.__sel.delai = 0`);
+  R(1, z1s.state === "received" && !z1s.saving && telecharges.debuts === debuts0 && z1s.msg === avantR1.msg && z1s.last?.result === "cancelled" && z1s.saveDisabled === false,
+    `sélecteur fermé : état ${z1s.state}, téléchargements ${telecharges.debuts - debuts0}, message « ${z1s.msg} » (avant « ${avantR1.msg} »), diagnostic ${z1s.last?.result}/${z1s.last?.pickerError}`);
+
+  // R2. createWritable qui lève (quota) : échec, fichier vide retiré, nouvelle tentative possible.
+  await ev(`window.__sel.cwErreur = "QuotaExceededError"`);
+  await cliquer("save");
+  await finSauvegarde(6000);
+  const z2s = await etatSauvegarde(100);
+  await ev(`window.__sel.cwErreur = null`);
+  R(2, /n'a pas abouti/.test(z2s.msg) && z2s.h?.removed && z2s.last?.emptyFile === "removed" && z2s.saveDisabled === false && z2s.file === info.size,
+    `createWritable QuotaExceededError : « ${z2s.msg} », fichier vide retiré ${z2s.h?.removed} (${z2s.last?.emptyFile}), erreur ${z2s.last?.error}`);
+
+  // R3. Permission retirée : createWritable ET getFile lèvent NotAllowedError. Le fichier vide
+  // créé par le sélecteur reste sur le disque : le visiteur doit en être averti.
+  await ev(`window.__sel.cwErreur = "NotAllowedError"; window.__sel.gfErreur = "NotAllowedError"`);
+  await cliquer("save");
+  await finSauvegarde(6000);
+  const z3s = await etatSauvegarde(100).catch((e) => ({ msg: String(e) }));
+  const z3h = await ev(`(() => { const h = window.__sel.files[window.__sel.files.length - 1]; return { removed: h.removed, size: h.data.length }; })()`);
+  await ev(`window.__sel.cwErreur = null; window.__sel.gfErreur = null`);
+  R(3, /fichier vide/.test(z3s.msg) || z3h.removed,
+    `permission retirée (createWritable et getFile NotAllowedError) : fichier vide resté sur le disque (retiré ${z3h.removed}, ${z3h.size} octet), message « ${z3s.msg} », diagnostic emptyFile ${z3s.last?.emptyFile}`);
+
+  // R4. getFile qui lève à la relecture (une fois) : jamais de réussite annoncée.
+  await ev(`window.__sel.gfEchecs = 1`);
+  await cliquer("save");
+  await finSauvegarde(6000);
+  const z4s = await etatSauvegarde(100);
+  R(4, !/enregistré et relu/.test(z4s.msg) && /n'a pas abouti/.test(z4s.msg) && !z4s.h?.removed && z4s.h?.size === info.size && z4s.saveDisabled === false,
+    `getFile NotReadableError à la relecture : « ${z4s.msg} », copie complète gardée (${z4s.h?.size} octets, retirée ${z4s.h?.removed}), diagnostic ${z4s.last?.result}/${z4s.last?.emptyFile}`);
+
+  // R7. Aboutissement tardif avec une copie DIFFÉRENTE : jamais annoncé réussi.
+  await ev(`${EL}._saveLimits.graceMs = 1000; window.__sel.mode = "ok"`);
+  await retenir("z7");
+  await cliquer("save");
+  await masquerPuisRevenir(false);
+  await finSauvegarde(8000);
+  const z7a = await etatSauvegarde(100);
+  await ev(`window.__sel.mode = "corrompu"`);
+  await relache.get("z7")();
+  const z7b = await etatSauvegarde(500);
+  await ev(`window.__sel.mode = "ok"; ${EL}._saveLimits.graceMs = 10000`);
+  R(7, /interrompu/.test(z7a.msg) && !/enregistré et relu/.test(z7b.msg) && /ne correspond pas/.test(z7b.msg) && z7b.last?.result === "mismatch-late",
+    `tardif mais copie altérée : avant « ${z7a.msg.slice(0, 40)}… », après « ${z7b.msg} », diagnostic ${z7b.last?.result}`);
+
+  // R9. Page masquée puis revenue trois fois : délai compté depuis le PREMIER retour (non réarmé).
+  await ev(`${EL}._saveLimits.graceMs = 1500`);
+  await retenir("z9");
+  await cliquer("save");
+  const t9 = Date.now();
+  await masquerPuisRevenir(false);
+  const t9retour = Date.now();
+  await dormir(600); await masquerPuisRevenir(false);
+  await dormir(200); const pendant9 = await etatSauvegarde(0); await masquerPuisRevenir(true);
+  await finSauvegarde(8000);
+  const d9 = (Date.now() - t9retour) / 1000;
+  const z9a = await etatSauvegarde(0);
+  const ec9 = await ecouteursPage();
+  await relache.get("z9")();
+  const z9b = await etatSauvegarde(500);
+  await ev(`${EL}._saveLimits.graceMs = 10000`);
+  R(9, pendant9.saving && /interrompu/.test(z9a.msg) && /enregistré et relu/.test(z9b.msg) && z9b.last?.result === "saved-late" && ec9 === base,
+    `trois retours : échec ${d9.toFixed(1)} s après le premier retour (${((Date.now() - t9) / 1000).toFixed(1)} s en tout), puis tardif relu égal « ${z9b.msg} » ; écouteurs après l'échec ${ec9} (base ${base})`);
+
+  // R10. pagehide (persisted) puis pageshow et retour visible (cache avant/arrière simulé).
+  await ev(`${EL}._saveLimits.graceMs = 1000`);
+  await retenir("z10");
+  await cliquer("save");
+  await ev(`(async () => { await new Promise(r => setTimeout(r, 200));
+    window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+    document.dispatchEvent(new Event("freeze"));
+    await new Promise(r => setTimeout(r, 200));
+    document.dispatchEvent(new Event("resume"));
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    document.dispatchEvent(new Event("visibilitychange")); })()`);
+  await finSauvegarde(8000);
+  const z10a = await etatSauvegarde(0);
+  await relache.get("z10")();
+  const z10b = await etatSauvegarde(500);
+  await ev(`${EL}._saveLimits.graceMs = 10000`);
+  R(10, /interrompu/.test(z10a.msg) && /enregistré et relu/.test(z10b.msg) && z10b.state === "received",
+    `pagehide persisted puis pageshow : « ${z10a.msg.slice(0, 50)}… » puis « ${z10b.msg} », état ${z10b.state}`);
+
+  // R12. remove() lent (> 3 s) puis nouvelle tentative sur LE MÊME fichier : la suppression
+  // tardive de l'ancien essai ne doit pas effacer la copie annoncée « enregistrée et relue ».
+  await ev(`window.__sel.memeFichier = true; window.__sel.mode = "echec"; window.__sel.removeDelai = 4500`);
+  await cliquer("save");
+  await finSauvegarde(8000);
+  const z12a = await etatSauvegarde(0);
+  await ev(`window.__sel.mode = "ok"; window.__sel.removeDelai = 0`);
+  await cliquer("save");
+  await finSauvegarde(6000);
+  const z12b = await etatSauvegarde(0);
+  const z12c = await etatSauvegarde(2500);
+  await ev(`window.__sel.memeFichier = false`);
+  R(12, !(/enregistré et relu/.test(z12c.msg) && z12c.h?.removed),
+    `remove() lent : premier essai « ${z12a.msg.slice(0, 60)}… » (${z12a.last?.emptyFile}) ; second « ${z12b.msg} » (copie ${z12b.h?.size} octets) ; 2,5 s plus tard copie retirée ${z12c.h?.removed}, message toujours « ${z12c.msg} »`);
+
+  // R8. Fichier reçu de 0 octet (légitime) : réussite relue, jamais retiré ; échec : retiré ;
+  // tardif avec retrait refusé (écriture ouverte) : réussite annoncée.
+  await ev(`(async () => { const el = ${EL}; const f = el._file;
+    const vide = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+    el._file = { blob: new Blob([]), info: { ...f.info, size: 0 }, check: { ...f.check, sha256: vide }, saved: false };
+    el._renderKey = null; el._render(); })()`);
+  await cliquer("save");
+  await finSauvegarde(6000);
+  const z8a = await etatSauvegarde(100);
+  await ev(`${EL}._saveLimits.stallMs = 1000`);
+  await retenir("z8");
+  await cliquer("save");
+  await finSauvegarde(8000);
+  const z8b = await etatSauvegarde(0);
+  await relache.get("z8")();
+  const z8c = await etatSauvegarde(500);
+  await ev(`${EL}._saveLimits.stallMs = 60000`);
+  R(8, /enregistré et relu/.test(z8a.msg) && z8a.h?.size === 0 && !z8a.h?.removed && z8a.last?.result === "saved"
+    && /n'a pas abouti/.test(z8b.msg) && /enregistré et relu/.test(z8c.msg) && !z8c.h?.removed,
+    `fichier de 0 octet : « ${z8a.msg} » (retiré ${z8a.h?.removed}) ; bloqué : « ${z8b.msg} » (${z8b.last?.emptyFile}) ; tardif : « ${z8c.msg} » (retiré ${z8c.h?.removed})`);
+
+  // R5. reset() pendant l'enregistrement : rien d'annoncé ensuite, aucun écouteur ni minuteur gardé.
+  await retenir("z5");
+  await cliquer("save");
+  const z5a = await etatSauvegarde(300);
+  await ev(`${EL}.reset()`);
+  const ec5 = await ecouteursPage();
+  await relache.get("z5")();
+  const z5b = await ev(`(async () => { await new Promise(r => setTimeout(r, 600)); const el = ${EL};
+    return { state: el.state, saving: !!el._saving, text: el.shadowRoot.querySelector(".panel").textContent }; })()`);
+  R(5, z5a.saving && z5b.state === "idle" && !z5b.saving && !/enregistr/i.test(z5b.text) && ec5 === base,
+    `reset() pendant l'enregistrement : état ${z5b.state}, panneau « ${z5b.text.slice(0, 60)} », écouteurs ${ec5} (base ${base})`);
+
+  // R11. Téléchargement puis « Recevoir un autre fichier » aussitôt : confirmation douce (la page ne
+  // sait pas si le téléchargement a abouti) ; après confirmation, adresse blob: PAS rendue tout de
+  // suite (Firefox et Safari peuvent lire le fichier après le clic).
+  await ev(`(() => { if (!window.__revokes) { window.__revokes = []; const r = URL.revokeObjectURL.bind(URL);
+    URL.revokeObjectURL = (u) => { window.__revokes.push(u); r(u); }; } })()`);
+  const e11r = await recevoirDeNouveau();
+  await ev(`${EL}.setAttribute("save", "download")`);
+  await dormir(1100);
+  const fin11 = telecharges.attendre(15000);
+  await cliquer("save");
+  const url11 = await ev(`${EL}._file && ${EL}._file.url`);
   await cliquer("another");
-  const e4 = await attendreEtat(["question", "error"], 60000);
-  if (e4 === "question") await cliquer("accept", 0, 900);
-  const e4b = await attendreEtat(["received", "error"], 120000);
-  const sha4 = await ev(`(async () => { const f = ${EL}.file; return f ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer()))].map(b => b.toString(16).padStart(2, "0")).join("") : null; })()`);
-  controle(e4 === "question" && e4b === "received" && sha4 === info.sha256, `deuxième session de suite : question, fichier reçu, SHA-256 égal (${((Date.now() - t4) / 1000).toFixed(1)} s)`);
+  const z11 = await ev(`(async () => { await new Promise(r => setTimeout(r, 100)); const el = ${EL};
+    return { state: el.state, confirm: !!el.shadowRoot.querySelector('[data-act="discard"]'), file: !!el._file, text: el.shadowRoot.querySelector(".panel").textContent }; })()`);
+  const etat11 = await fin11;
+  if (z11.confirm) await cliquer("discard");
+  const z11b = await ev(`(async () => { await new Promise(r => setTimeout(r, 1000)); const el = ${EL};
+    return { state: el.state, file: !!el._file, revoked: window.__revokes.includes(${JSON.stringify(url11)}) }; })()`);
+  R(11, e11r === "received" && etat11 === "completed" && z11.confirm && z11.file && z11.state === "received" && /ne peut pas savoir s'il a abouti/.test(z11.text)
+    && !z11b.file && z11b.state !== "received" && !!url11 && !z11b.revoked,
+    `téléchargement puis « Recevoir un autre fichier » : confirmation douce ${z11.confirm}, fichier gardé ${z11.file} ; confirmé : fichier oublié, état ${z11b.state}, adresse blob: rendue 1 s après : ${z11b.revoked} ; téléchargement Chrome ${etat11}`);
 
-  // 5. Fichier reçu non enregistré : confirmation avant de le perdre.
-  await cliquer("another");
-  const r5 = await ev(`(async () => { await new Promise(r => setTimeout(r, 200)); const sr = ${EL}.shadowRoot;
-    return { state: ${EL}.state, text: sr.querySelector(".panel").textContent, discard: !!sr.querySelector('[data-act="discard"]') }; })()`);
-  controle(r5.state === "received" && r5.discard && /pas enregistré/.test(r5.text), `« Recevoir un autre fichier » sans avoir enregistré : confirmation demandée (« ${r5.text.match(/Ce fichier[^.]*\./)?.[0]} »)`);
-  await cliquer("discard");
-  const e5 = await attendreEtat(["question", "error"], 60000);
-  controle(e5 === "question", `confirmation donnée : nouvelle réception jusqu'à la question (${e5})`);
+  // R6. Élément retiré pendant le sélecteur : fichier vide créé par le sélecteur retiré, rien d'annoncé.
+  const e6r = await recevoirDeNouveau();
+  await installerFauxEtendu();
+  await ev(`window.__sel.delai = 800`);
+  await dormir(1100);
+  await cliquer("save");
+  const z6 = await ev(`(async () => { const el = ${EL}; const parent = el.parentNode;
+    await new Promise(r => setTimeout(r, 200)); el.remove();
+    await new Promise(r => setTimeout(r, 1500));
+    const P = window.__sel; const h = P.files[P.files.length - 1];
+    const out = { appels: P.appels, fichiers: P.files.length, removed: h ? h.removed : null, saving: !!el._saving, picking: el._picking };
+    parent.append(el); await el._ensureEngine(); out.reinsere = el.state; return out; })()`);
+  const ec6 = await ecouteursPage();
+  R(6, z6.appels === 1 && z6.removed === true && !z6.saving && !z6.picking && z6.reinsere === "idle",
+    `après réception ${e6r} : élément retiré pendant le sélecteur : fichier vide retiré ${z6.removed}, enregistrement ${z6.saving}, réinséré ${z6.reinsere} ; écouteurs ${ec6}`);
+  await ev(`window.__sel.delai = 0`);
 
-  // 6. Arrêt en cours de réception, puis « Reprendre » : même fichier poursuivi.
-  await cliquer("accept", 0, 900);
-  const avant = await ev(`(async () => { const el = ${EL}; const fin = performance.now() + 20000;
-    while (performance.now() < fin && !(el._status && el._status.file && el._status.file.symbols_useful > 0 && el.state === "receiving")) await new Promise(r => setTimeout(r, 20));
-    return { state: el.state, useful: el._status.file && el._status.file.symbols_useful }; })()`);
-  await cliquer("stop");
-  const r6 = await ev(`(async () => { const el = ${EL}; await new Promise(r => setTimeout(r, 300));
-    return { state: el.state, stream: !!el._stream, text: el.shadowRoot.querySelector(".panel").textContent }; })()`);
-  const tr6 = await pistes();
-  controle(avant.state === "receiving" && r6.state === "stopped" && !r6.stream && !/live/.test(tr6),
-    `arrêt pendant la réception (${avant.useful} symboles réunis) : état ${r6.state}, caméra libérée ; « ${r6.text.slice(0, 60)}… »`);
-  await cliquer("open");
-  const e6 = await attendreEtat(["received", "error"], 120000);
-  const r6b = await ev(`(() => { const el = ${EL}; return { resumes: el.diagnostics.resumes, final: el._status.final }; })()`);
-  controle(e6 === "received" && r6b.resumes === 1 && r6b.final && r6b.final.sha256 === info.sha256,
-    `« Reprendre » : même session poursuivie (reprises ${r6b.resumes}), fichier reçu, SHA-256 égal`);
+  // o. Fichier remis par le moteur avec une empreinte différente du manifeste (message simulé) :
+  // état d'erreur, et la propriété `file` ne rend jamais ce Blob.
+  const ro = await ev(`(async () => { const el = ${EL}; await el._ensureEngine();
+    el._worker.onmessage({ data: { t: "file", sid: el._sid, info: { name: "x", safe_name: "x", size: 1 },
+      check: { verified: false, bytes: 1, sha256: "00" }, blob: new Blob(["x"]) } });
+    await new Promise(r => setTimeout(r, 200));
+    return { state: el.state, file: el.file }; })()`);
+  controle(ro.state === "error" && ro.file === null, `[o] fichier remis non vérifié : état ${ro.state}, propriété file ${ro.file === null ? "nulle" : "NON NULLE"}`);
+  await ev(`${EL}.reset()`);
+  await ev(`${EL}.setAttribute("save", "download")`);
 
-  // 7. « Arrêter » à la souris, clic tenu 100 ms, 20 fois (états recherche, question ou réception).
-  let pris = 0;
-  const vus = new Set();
-  for (let i = 0; i < 20; i += 1) {
+  if (!seul) { // sections 7 à 14 : sautées avec --seul-enregistrement
+    // 7. « Arrêter » à la souris, clic tenu 100 ms, 20 fois (états recherche, question ou réception).
+    let pris = 0;
+    const vus = new Set();
+    for (let i = 0; i < 20; i += 1) {
+      await ev(`${EL}.reset()`);
+      await cliquer("open");
+      const e = await attendreEtat(["searching", "question", "receiving", "too_big", "error"], 30000);
+      vus.add(e);
+      await new Promise((r) => setTimeout(r, 150 + 60 * i));
+      await cliquer("stop", 100);
+      const apres = await ev(`(async () => { await new Promise(r => setTimeout(r, 250)); return { s: ${EL}.state, live: window.__streams.some(st => st.getVideoTracks().some(t => t.readyState === "live")) }; })()`);
+      if (apres.s === "stopped" && !apres.live) pris += 1;
+    }
+    controle(pris === 20, `« Arrêter » tenu 100 ms : ${pris} clics pris sur 20 (états au clic : ${[...vus].join(", ")})`);
+
+    // 8. Course de l'ouverture : stop() puis onglet masqué pendant getUserMedia (retardé de 1,5 s).
+    for (const cas of ["stop", "masque"]) {
+      await ev(`${EL}.reset(); window.__gumDelay = 1500;`);
+      await cliquer("open");
+      const r8 = await ev(`(async () => { const el = ${EL};
+        await new Promise(r => setTimeout(r, 300));
+        const pendant = el.state;
+        ${cas === "stop" ? "el.stop();" : 'Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange"));'}
+        await new Promise(r => setTimeout(r, 2500));
+        const out = { pendant, state: el.state, live: window.__streams.some(st => st.getVideoTracks().some(t => t.readyState === "live")), gum: window.__gum };
+        delete document.visibilityState; window.__gumDelay = 0; return out; })()`);
+      controle(r8.pendant === "opening" && r8.state === "stopped" && !r8.live,
+        `${cas === "stop" ? "stop()" : "onglet masqué (événement simulé)"} pendant l'ouverture de la caméra : piste obtenue ensuite éteinte aussitôt (aucune piste vivante), état ${r8.state}`);
+    }
+
+    // 9. Onglet masqué pendant la recherche : caméra libérée.
     await ev(`${EL}.reset()`);
     await cliquer("open");
-    const e = await attendreEtat(["searching", "question", "receiving", "too_big", "error"], 30000);
-    vus.add(e);
-    await new Promise((r) => setTimeout(r, 150 + 60 * i));
-    await cliquer("stop", 100);
-    const apres = await ev(`(async () => { await new Promise(r => setTimeout(r, 250)); return { s: ${EL}.state, live: window.__streams.some(st => st.getVideoTracks().some(t => t.readyState === "live")) }; })()`);
-    if (apres.s === "stopped" && !apres.live) pris += 1;
-  }
-  controle(pris === 20, `« Arrêter » tenu 100 ms : ${pris} clics pris sur 20 (états au clic : ${[...vus].join(", ")})`);
+    await attendreEtat(["searching", "question"], 30000);
+    const autre = await cdp("Target.createTarget", { url: "about:blank" });
+    await cdp("Target.activateTarget", { targetId: autre.targetId });
+    let r9 = await ev(`(async () => { const fin = performance.now() + 3000;
+      while (performance.now() < fin && document.visibilityState === "visible") await new Promise(r => setTimeout(r, 50));
+      await new Promise(r => setTimeout(r, 200));
+      return { vis: document.visibilityState, state: ${EL}.state, stream: !!${EL}._stream }; })()`);
+    let simule = false;
+    if (r9.vis === "visible") {
+      simule = true;
+      r9 = await ev(`(async () => { Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+        document.dispatchEvent(new Event("visibilitychange")); await new Promise(r => setTimeout(r, 200));
+        const out = { vis: document.visibilityState, state: ${EL}.state, stream: !!${EL}._stream };
+        delete document.visibilityState; return out; })()`);
+    }
+    await cdp("Target.closeTarget", { targetId: autre.targetId });
+    await s("Page.bringToFront");
+    const tr9 = await pistes();
+    controle(r9.state === "stopped" && !r9.stream && !/live/.test(tr9),
+      `onglet masqué${simule ? " (événement simulé : l'onglet sans tête restait visible)" : " (autre onglet activé)"} : état ${r9.state}, caméra libérée`);
 
-  // 8. Course de l'ouverture : stop() puis onglet masqué pendant getUserMedia (retardé de 1,5 s).
-  for (const cas of ["stop", "masque"]) {
-    await ev(`${EL}.reset(); window.__gumDelay = 1500;`);
+    // 10. Élément retiré puis réinséré.
     await cliquer("open");
-    const r8 = await ev(`(async () => { const el = ${EL};
+    await attendreEtat(["searching", "question"], 30000);
+    const r10 = await ev(`(async () => { const el = ${EL}; const parent = el.parentNode; el.remove();
       await new Promise(r => setTimeout(r, 300));
-      const pendant = el.state;
-      ${cas === "stop" ? "el.stop();" : 'Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange"));'}
-      await new Promise(r => setTimeout(r, 2500));
-      const out = { pendant, state: el.state, live: window.__streams.some(st => st.getVideoTracks().some(t => t.readyState === "live")), gum: window.__gum };
-      delete document.visibilityState; window.__gumDelay = 0; return out; })()`);
-    controle(r8.pendant === "opening" && r8.state === "stopped" && !r8.live,
-      `${cas === "stop" ? "stop()" : "onglet masqué (événement simulé)"} pendant l'ouverture de la caméra : piste obtenue ensuite éteinte aussitôt (aucune piste vivante), état ${r8.state}`);
-  }
-
-  // 9. Onglet masqué pendant la recherche : caméra libérée.
-  await ev(`${EL}.reset()`);
-  await cliquer("open");
-  await attendreEtat(["searching", "question"], 30000);
-  const autre = await cdp("Target.createTarget", { url: "about:blank" });
-  await cdp("Target.activateTarget", { targetId: autre.targetId });
-  let r9 = await ev(`(async () => { const fin = performance.now() + 3000;
-    while (performance.now() < fin && document.visibilityState === "visible") await new Promise(r => setTimeout(r, 50));
-    await new Promise(r => setTimeout(r, 200));
-    return { vis: document.visibilityState, state: ${EL}.state, stream: !!${EL}._stream }; })()`);
-  let simule = false;
-  if (r9.vis === "visible") {
-    simule = true;
-    r9 = await ev(`(async () => { Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
-      document.dispatchEvent(new Event("visibilitychange")); await new Promise(r => setTimeout(r, 200));
-      const out = { vis: document.visibilityState, state: ${EL}.state, stream: !!${EL}._stream };
-      delete document.visibilityState; return out; })()`);
-  }
-  await cdp("Target.closeTarget", { targetId: autre.targetId });
-  await s("Page.bringToFront");
-  const tr9 = await pistes();
-  controle(r9.state === "stopped" && !r9.stream && !/live/.test(tr9),
-    `onglet masqué${simule ? " (événement simulé : l'onglet sans tête restait visible)" : " (autre onglet activé)"} : état ${r9.state}, caméra libérée`);
-
-  // 10. Élément retiré puis réinséré.
-  await cliquer("open");
-  await attendreEtat(["searching", "question"], 30000);
-  const r10 = await ev(`(async () => { const el = ${EL}; const parent = el.parentNode; el.remove();
-    await new Promise(r => setTimeout(r, 300));
-    const apres = { state: el.state, stream: !!el._stream, worker: !!el._worker,
-      live: window.__streams.some(st => st.getVideoTracks().some(t => t.readyState === "live")) };
-    parent.append(el); await el._ensureEngine();
-    return { apres, reinsere: el.state, worker: el._engine.inWorker,
-      button: el.shadowRoot.querySelector('[data-act="open"]')?.textContent }; })()`);
-  controle(!r10.apres.stream && !r10.apres.worker && !r10.apres.live && r10.reinsere === "idle" && r10.worker && r10.button,
-    `élément retiré : caméra libérée, Worker rendu sans instance ; réinséré : état ${r10.reinsere}, moteur prêt, bouton « ${r10.button} »`);
-  await cliquer("open");
-  const e10 = await attendreEtat(["question", "error"], 60000);
-  controle(e10 === "question", `après réinsertion : réception relancée jusqu'à la question (${e10})`);
-
-  // 11. Fichier trop gros (max-size plus petit que le fichier émis).
-  await ev(`${EL}.reset(); ${EL}.setAttribute("max-size", "1000")`);
-  await cliquer("open");
-  const e11 = await attendreEtat(["too_big", "question", "error"], 60000);
-  const r11 = await ev(`(() => { const el = ${EL}; return { tb: el._status.too_big, storage: el._status.storage_bytes, text: el.shadowRoot.querySelector(".panel").textContent }; })()`);
-  controle(e11 === "too_big" && r11.tb && r11.tb.name === nomAssaini && r11.tb.max === 1000 && r11.storage === 0 && /Cette page reçoit/.test(r11.text) && !r11.text.includes("‮"),
-    `fichier trop gros (max-size 1000) : état ${e11}, nom assaini, aucune question, stockage ${r11.storage} ; « ${r11.text.slice(0, 110)}… »`);
-  await cliquer("stop");
-  await ev(`${EL}.removeAttribute("max-size"); ${EL}.reset()`);
-
-  // 12. Chemins de repli forcés : chacun jusqu'au fichier reçu.
-  for (const chemin of ["callback", "canvas", "animation"]) {
-    await ev(`${EL}.reset(); ${EL}.setAttribute("frame-path", "${chemin}")`);
+      const apres = { state: el.state, stream: !!el._stream, worker: !!el._worker,
+        live: window.__streams.some(st => st.getVideoTracks().some(t => t.readyState === "live")) };
+      parent.append(el); await el._ensureEngine();
+      return { apres, reinsere: el.state, worker: el._engine.inWorker,
+        button: el.shadowRoot.querySelector('[data-act="open"]')?.textContent }; })()`);
+    controle(!r10.apres.stream && !r10.apres.worker && !r10.apres.live && r10.reinsere === "idle" && r10.worker && r10.button,
+      `élément retiré : caméra libérée, Worker rendu sans instance ; réinséré : état ${r10.reinsere}, moteur prêt, bouton « ${r10.button} »`);
     await cliquer("open");
-    const e = await attendreEtat(["question", "error"], 60000);
-    if (e === "question") await cliquer("accept", 0, 900);
-    const e2 = await attendreEtat(["received", "error"], 120000);
-    const r = await ev(`(() => { const d = ${EL}.diagnostics; return { path: d.frames.path, conv: d.frames.conversion, ts: d.frames.timestamps, p: d.frames.processed, s: d.frames.skipped, sha: ${EL}._status.final && ${EL}._status.final.sha256 }; })()`);
-    controle(e2 === "received" && r.sha === info.sha256,
-      `chemin ${r.path} (${r.conv}, horodatages ${r.ts}) : fichier reçu, SHA-256 égal ; ${r.p} images traitées, ${r.s} sautées`);
+    const e10 = await attendreEtat(["question", "error"], 60000);
+    controle(e10 === "question", `après réinsertion : réception relancée jusqu'à la question (${e10})`);
+
+    // 11. Fichier trop gros (max-size plus petit que le fichier émis).
+    await ev(`${EL}.reset(); ${EL}.setAttribute("max-size", "1000")`);
+    await cliquer("open");
+    const e11 = await attendreEtat(["too_big", "question", "error"], 60000);
+    const r11 = await ev(`(() => { const el = ${EL}; return { tb: el._status.too_big, storage: el._status.storage_bytes, text: el.shadowRoot.querySelector(".panel").textContent }; })()`);
+    controle(e11 === "too_big" && r11.tb && r11.tb.name === nomAssaini && r11.tb.max === 1000 && r11.storage === 0 && /Cette page reçoit/.test(r11.text) && !r11.text.includes("‮"),
+      `fichier trop gros (max-size 1000) : état ${e11}, nom assaini, aucune question, stockage ${r11.storage} ; « ${r11.text.slice(0, 110)}… »`);
+    await cliquer("stop");
+    await ev(`${EL}.removeAttribute("max-size"); ${EL}.reset()`);
+
+    // 12. Chemins de repli forcés : chacun jusqu'au fichier reçu.
+    for (const chemin of ["callback", "canvas", "animation"]) {
+      await ev(`${EL}.reset(); ${EL}.setAttribute("frame-path", "${chemin}")`);
+      await cliquer("open");
+      const e = await attendreEtat(["question", "error"], 60000);
+      if (e === "question") await cliquer("accept", 0, 900);
+      const e2 = await attendreEtat(["received", "error"], 120000);
+      const r = await ev(`(() => { const d = ${EL}.diagnostics; return { path: d.frames.path, conv: d.frames.conversion, ts: d.frames.timestamps, p: d.frames.processed, s: d.frames.skipped, sha: ${EL}._status.final && ${EL}._status.final.sha256 }; })()`);
+      controle(e2 === "received" && r.sha === info.sha256,
+        `chemin ${r.path} (${r.conv}, horodatages ${r.ts}) : fichier reçu, SHA-256 égal ; ${r.p} images traitées, ${r.s} sautées`);
+    }
+    await ev(`${EL}.removeAttribute("frame-path"); ${EL}.reset()`);
+
+    // 13. « Refuser » : plus proposé tant que la page reste ouverte, même dans une nouvelle session.
+    await cliquer("open");
+    await attendreEtat(["question"], 60000);
+    await cliquer("refuse", 0, 900);
+    await new Promise((r) => setTimeout(r, 4000));
+    const r13 = await ev(`(() => { const el = ${EL}; return { state: el.state, storage: el._status && el._status.storage_bytes,
+      text: el.shadowRoot.querySelector(".panel").textContent }; })()`);
+    await ev(`${EL}.reset()`);
+    await cliquer("open");
+    await new Promise((r) => setTimeout(r, 5000));
+    const r13b = await ev(`(() => { const el = ${EL}; return { state: el.state, storage: el._status && el._status.storage_bytes, refused: el._status && el._status.refused }; })()`);
+    controle(r13.state === "searching" && r13.storage === 0 && /plus propos/.test(r13.text) && r13b.state === "searching" && r13b.storage === 0 && r13b.refused === 1,
+      `« Refuser » : aucune nouvelle question en 4 s, ni dans une nouvelle session (5 s, refus rejoué : ${r13b.refused}), stockage ${r13b.storage}`);
+    await cliquer("stop");
+
+    // 14. Caméra refusée par le visiteur.
+    await cdp("Browser.setPermission", { origin: origine, permission: { name: "camera" }, setting: "denied" });
+    await ev(`${EL}.reset()`);
+    await cliquer("open");
+    const e14 = await attendreEtat(["denied", "searching", "error"], 15000);
+    const t14 = await ev(`(() => ${EL}.shadowRoot.querySelector(".panel").textContent)()`);
+    controle(e14 === "denied" && /Autorisez la caméra/.test(t14), `caméra refusée : état ${e14}, « ${t14.slice(0, 100)}… »`);
+    await cdp("Browser.setPermission", { origin: origine, permission: { name: "camera" }, setting: "granted" });
   }
-  await ev(`${EL}.removeAttribute("frame-path"); ${EL}.reset()`);
-
-  // 13. « Refuser » : plus proposé tant que la page reste ouverte, même dans une nouvelle session.
-  await cliquer("open");
-  await attendreEtat(["question"], 60000);
-  await cliquer("refuse", 0, 900);
-  await new Promise((r) => setTimeout(r, 4000));
-  const r13 = await ev(`(() => { const el = ${EL}; return { state: el.state, storage: el._status && el._status.storage_bytes,
-    text: el.shadowRoot.querySelector(".panel").textContent }; })()`);
-  await ev(`${EL}.reset()`);
-  await cliquer("open");
-  await new Promise((r) => setTimeout(r, 5000));
-  const r13b = await ev(`(() => { const el = ${EL}; return { state: el.state, storage: el._status && el._status.storage_bytes, refused: el._status && el._status.refused }; })()`);
-  controle(r13.state === "searching" && r13.storage === 0 && /plus propos/.test(r13.text) && r13b.state === "searching" && r13b.storage === 0 && r13b.refused === 1,
-    `« Refuser » : aucune nouvelle question en 4 s, ni dans une nouvelle session (5 s, refus rejoué : ${r13b.refused}), stockage ${r13b.storage}`);
-  await cliquer("stop");
-
-  // 14. Caméra refusée par le visiteur.
-  await cdp("Browser.setPermission", { origin: origine, permission: { name: "camera" }, setting: "denied" });
-  await ev(`${EL}.reset()`);
-  await cliquer("open");
-  const e14 = await attendreEtat(["denied", "searching", "error"], 15000);
-  const t14 = await ev(`(() => ${EL}.shadowRoot.querySelector(".panel").textContent)()`);
-  controle(e14 === "denied" && /Autorisez la caméra/.test(t14), `caméra refusée : état ${e14}, « ${t14.slice(0, 100)}… »`);
-  await cdp("Browser.setPermission", { origin: origine, permission: { name: "camera" }, setting: "granted" });
 
   // 15. Politique de sécurité, console, réseau.
   const csp = await ev("window.__csp");
@@ -478,65 +1030,67 @@ try {
     const refuse = getComputedStyle(d).color !== "rgb(1, 2, 3)"; d.remove(); st.remove(); return { refuse, n: window.__csp.length }; })()`);
   controle(temoin.refuse && temoin.n > 0, `témoin : un <style> en ligne est refusé par la politique servie`);
 
-  // 16. Worker tué pendant la recherche : surveillance, caméra éteinte, état d'erreur.
-  reseauActif = false;
-  await s("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-  await ev(`${EL}.reset()`);
-  await cliquer("open");
-  await attendreEtat(["searching", "question"], 30000);
-  const r16 = await ev(`(async () => { const el = ${EL}; el._worker.terminate();
-    const fin = performance.now() + 9000;
-    while (performance.now() < fin && el.state !== "error") await new Promise(r => setTimeout(r, 100));
-    return { state: el.state, live: window.__streams.some(st => st.getVideoTracks().some(t => t.readyState === "live")),
-      text: el.shadowRoot.querySelector(".panel").textContent }; })()`);
-  controle(r16.state === "error" && !r16.live, `Worker tué : surveillance déclenchée, état ${r16.state}, caméra éteinte ; « ${r16.text.slice(0, 90)}… »`);
+  if (!seul) { // sections 16 à 19 : sautées avec --seul-enregistrement
+    // 16. Worker tué pendant la recherche : surveillance, caméra éteinte, état d'erreur.
+    reseauActif = false;
+    await s("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await ev(`${EL}.reset()`);
+    await cliquer("open");
+    await attendreEtat(["searching", "question"], 30000);
+    const r16 = await ev(`(async () => { const el = ${EL}; el._worker.terminate();
+      const fin = performance.now() + 9000;
+      while (performance.now() < fin && el.state !== "error") await new Promise(r => setTimeout(r, 100));
+      return { state: el.state, live: window.__streams.some(st => st.getVideoTracks().some(t => t.readyState === "live")),
+        text: el.shadowRoot.querySelector(".panel").textContent }; })()`);
+    controle(r16.state === "error" && !r16.live, `Worker tué : surveillance déclenchée, état ${r16.state}, caméra éteinte ; « ${r16.text.slice(0, 90)}… »`);
 
-  // 17. Caméra interdite par le site (Permissions-Policy: camera=()).
-  await s("Page.navigate", { url: `${origine}/bloque/vorqalux-receiver.html` });
-  await ev(`(async () => { for (let i = 0; i < 200 && document.readyState !== "complete"; i++) await new Promise(r => setTimeout(r, 25));
-    await customElements.whenDefined("vorqalux-receiver"); await ${EL}._ensureEngine(); })()`);
-  await cliquer("open");
-  const e17 = await attendreEtat(["denied", "searching", "error"], 15000);
-  const r17 = await ev(`(() => ({ text: ${EL}.shadowRoot.querySelector(".panel").textContent, gum: window.__gum }))()`);
-  controle(e17 === "denied" && /réglage du site/.test(r17.text) && !/Permissions-Policy/.test(r17.text) && r17.gum === 0,
-    `caméra interdite par le site (camera=()) : état ${e17}, caméra demandée ${r17.gum} fois, « ${r17.text.slice(0, 90)}… »`);
+    // 17. Caméra interdite par le site (Permissions-Policy: camera=()).
+    await s("Page.navigate", { url: `${origine}/bloque/vorqalux-receiver.html` });
+    await ev(`(async () => { for (let i = 0; i < 200 && document.readyState !== "complete"; i++) await new Promise(r => setTimeout(r, 25));
+      await customElements.whenDefined("vorqalux-receiver"); await ${EL}._ensureEngine(); })()`);
+    await cliquer("open");
+    const e17 = await attendreEtat(["denied", "searching", "error"], 15000);
+    const r17 = await ev(`(() => ({ text: ${EL}.shadowRoot.querySelector(".panel").textContent, gum: window.__gum }))()`);
+    controle(e17 === "denied" && /réglage du site/.test(r17.text) && !/Permissions-Policy/.test(r17.text) && r17.gum === 0,
+      `caméra interdite par le site (camera=()) : état ${e17}, caméra demandée ${r17.gum} fois, « ${r17.text.slice(0, 90)}… »`);
 
-  // 18. Politique longue du site : jusqu'au fichier reçu, aucune violation.
-  await s("Page.navigate", { url: `${origine}/longue/vorqalux-receiver.html` });
-  await ev(`(async () => { for (let i = 0; i < 200 && document.readyState !== "complete"; i++) await new Promise(r => setTimeout(r, 25));
-    await customElements.whenDefined("vorqalux-receiver"); await ${EL}._ensureEngine(); })()`);
-  await cliquer("open");
-  const eL = await attendreEtat(["question", "error", "denied"], 60000);
-  if (eL === "question") await cliquer("accept", 0, 900);
-  const eL2 = await attendreEtat(["received", "error"], 120000);
-  const rL = await ev(`(() => ({ csp: window.__csp.length, sha: ${EL}._status && ${EL}._status.final && ${EL}._status.final.sha256 }))()`);
-  controle(eL2 === "received" && rL.sha === info.sha256 && rL.csp === 0,
-    `politique longue du site (${CSP_LONGUE.split(";").length} directives) : fichier reçu, SHA-256 égal, ${rL.csp} violation`);
+    // 18. Politique longue du site : jusqu'au fichier reçu, aucune violation.
+    await s("Page.navigate", { url: `${origine}/longue/vorqalux-receiver.html` });
+    await ev(`(async () => { for (let i = 0; i < 200 && document.readyState !== "complete"; i++) await new Promise(r => setTimeout(r, 25));
+      await customElements.whenDefined("vorqalux-receiver"); await ${EL}._ensureEngine(); })()`);
+    await cliquer("open");
+    const eL = await attendreEtat(["question", "error", "denied"], 60000);
+    if (eL === "question") await cliquer("accept", 0, 900);
+    const eL2 = await attendreEtat(["received", "error"], 120000);
+    const rL = await ev(`(() => ({ csp: window.__csp.length, sha: ${EL}._status && ${EL}._status.final && ${EL}._status.final.sha256 }))()`);
+    controle(eL2 === "received" && rL.sha === info.sha256 && rL.csp === 0,
+      `politique longue du site (${CSP_LONGUE.split(";").length} directives) : fichier reçu, SHA-256 égal, ${rL.csp} violation`);
 
-  // 19. Page comme celle du site : script sous /demo/, élément dans le flux, largeur 390 px.
-  await s("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
-  await s("Page.navigate", { url: `${origine}/site/recevoir.html` });
-  const r19 = await ev(`(async () => { for (let i = 0; i < 200 && document.readyState !== "complete"; i++) await new Promise(r => setTimeout(r, 25));
-    await customElements.whenDefined("vorqalux-receiver"); const el = ${EL}; await el._ensureEngine();
-    const b = el.getBoundingClientRect();
-    return { inWorker: el._engine.inWorker, title: el.shadowRoot.querySelector("h2")?.textContent, h: Math.round(b.height), csp: window.__csp.length }; })()`);
-  await cliquer("open");
-  const e19 = await attendreEtat(["question", "error", "denied"], 60000);
-  // Boutons visibles pendant la question : aucun recouvrement (« Arrêter » est dans la barre).
-  const r19b = await ev(`(() => { const sr = ${EL}.shadowRoot;
-    const r = (b) => { if (!b || b.hidden) return null; const q = b.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; };
-    const bs = [...sr.querySelectorAll("button")].filter(b => !b.hidden && b.offsetParent !== null).map(b => [b.dataset.act, r(b)]);
-    let over = 0;
-    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
-      const a = bs[i][1], c = bs[j][1];
-      const w = Math.min(a[2], c[2]) - Math.max(a[0], c[0]), h = Math.min(a[3], c[3]) - Math.max(a[1], c[1]);
-      if (w > 0 && h > 0) over += w * h;
-    }
-    return { acts: bs.map(b => b[0]), over }; })()`);
-  controle(r19.inWorker && r19.title === "Recevoir un fichier" && r19.h >= 300 && e19 === "question" && r19.csp === 0,
-    `page comme celle du site (/demo/vorqalux-receiver.js, élément dans le flux, ${r19.h} px de haut, 390 px de large) : moteur dans un Worker, « ${r19.title} », question atteinte (${e19}), aucune violation`);
-  controle(r19b.acts.includes("stop") && r19b.acts.includes("accept") && r19b.over === 0,
-    `à 390 px pendant la question : boutons ${JSON.stringify(r19b.acts)}, « Arrêter » présent, recouvrement ${r19b.over} px²`);
+    // 19. Page comme celle du site : script sous /demo/, élément dans le flux, largeur 390 px.
+    await s("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
+    await s("Page.navigate", { url: `${origine}/site/recevoir.html` });
+    const r19 = await ev(`(async () => { for (let i = 0; i < 200 && document.readyState !== "complete"; i++) await new Promise(r => setTimeout(r, 25));
+      await customElements.whenDefined("vorqalux-receiver"); const el = ${EL}; await el._ensureEngine();
+      const b = el.getBoundingClientRect();
+      return { inWorker: el._engine.inWorker, title: el.shadowRoot.querySelector("h2")?.textContent, h: Math.round(b.height), csp: window.__csp.length }; })()`);
+    await cliquer("open");
+    const e19 = await attendreEtat(["question", "error", "denied"], 60000);
+    // Boutons visibles pendant la question : aucun recouvrement (« Arrêter » est dans la barre).
+    const r19b = await ev(`(() => { const sr = ${EL}.shadowRoot;
+      const r = (b) => { if (!b || b.hidden) return null; const q = b.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; };
+      const bs = [...sr.querySelectorAll("button")].filter(b => !b.hidden && b.offsetParent !== null).map(b => [b.dataset.act, r(b)]);
+      let over = 0;
+      for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+        const a = bs[i][1], c = bs[j][1];
+        const w = Math.min(a[2], c[2]) - Math.max(a[0], c[0]), h = Math.min(a[3], c[3]) - Math.max(a[1], c[1]);
+        if (w > 0 && h > 0) over += w * h;
+      }
+      return { acts: bs.map(b => b[0]), over }; })()`);
+    controle(r19.inWorker && r19.title === "Recevoir un fichier" && r19.h >= 300 && e19 === "question" && r19.csp === 0,
+      `page comme celle du site (/demo/vorqalux-receiver.js, élément dans le flux, ${r19.h} px de haut, 390 px de large) : moteur dans un Worker, « ${r19.title} », question atteinte (${e19}), aucune violation`);
+    controle(r19b.acts.includes("stop") && r19b.acts.includes("accept") && r19b.over === 0,
+      `à 390 px pendant la question : boutons ${JSON.stringify(r19b.acts)}, « Arrêter » présent, recouvrement ${r19b.over} px²`);
+  }
   console.log(`navigateur ${nav} ; vidéo ${video} (${info.camera.join("x")}, trame ${info.frame.join("x")}, M ${info.module}, ${info.program})`);
 } catch (e) {
   console.log(`ÉCHEC  ${e.stack || e.message}`);

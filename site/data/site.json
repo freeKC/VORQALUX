@@ -21,7 +21,8 @@
     "sdk-docs": "docs/sdk",
     "fixtures": "docs/spec/fixtures",
     "vectors": "docs/spec/reference_vectors.py",
-    "android-readme": "apps/android/README.md"
+    "android-readme": "apps/android/README.md",
+    "ios-readme": "apps/ios/README.md"
   },
   "repo_branch": "main",
   "languages": ["en", "fr"],

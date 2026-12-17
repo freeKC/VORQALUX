@@ -3,7 +3,8 @@
 Avec l'élément `<vorqalux-sender>`, une page web envoie un fichier choisi par le visiteur vers un
 téléphone équipé de VORQALUX : quatre fichiers statiques à servir, deux balises dans la page, rien
 côté serveur. L'élément est dans la ligne principale du dépôt depuis le 2026-12-16 (`web/sender/`,
-module construit depuis `crates/web-tx`). Un navigateur ne sait pas encore recevoir.
+module construit depuis `crates/web-tx`). La réception dans un navigateur n'est qu'un prototype,
+non publié.
 
 [Vue d'ensemble](index.md) · [Rust](rust.md) · [C et C++](c-cpp.md) · [Android](android.md) · Web ·
 [Autres plateformes](other-platforms.md) · [Protocole](protocol.md) · [Référence](reference.md)
@@ -18,8 +19,8 @@ fichier de 1 Mio est passé en plein écran en moins de 5 secondes, et des appui
 arrêt n'ont pas relancé le signal. Un seul jeu d'appareils, une exécution chacun. Le compte rendu
 est `research/reports/WEB_premiers_essais.md` ; `web/sender/README.md` fait foi pour l'élément.
 
-La réception dans un navigateur n'existe pas. Les noms de paquets `@vorqalux/tx` et
-`@vorqalux/rx` sont prévus et non publiés.
+La réception dans un navigateur n'est pas publiée : un prototype est dans le dépôt (voir plus bas).
+Les noms de paquets `@vorqalux/tx` et `@vorqalux/rx` sont prévus et non publiés.
 
 ## Le construire
 
@@ -117,9 +118,14 @@ nuit peuvent changer les niveaux de gris ; personne ne l'a vérifié.
 
 ## Recevoir dans un navigateur
 
-Pas écrit. Ce qui existe est un essai sous Node, `crates/wasm-smoke`, où les couches de décodage
-compilées en WebAssembly reconstruisent un fichier de 30 000 octets à partir d'images FF1, en
-mémoire et sans caméra. La crate `vorqalux-rx` elle-même ne compile pas en WebAssembly telle
-quelle. La conception prévue met un récepteur dans un
-Worker, lit la caméra par `getUserMedia`, range dans l'OPFS et demande le consentement. Sa vitesse
-sur un seul fil n'a pas été mesurée.
+Un prototype est dans le dépôt, non publié : l'élément `<vorqalux-receiver>` (`web/receiver/`)
+et son module WebAssembly (`crates/web-rx`). Il lit la caméra par `getUserMedia`, décode dans un
+Worker et demande l'accord avant d'écrire le fichier. Il reçoit de bout en bout dans un Chrome
+sans tête avec une fausse caméra (TEST). Sous Node, sur le poste de développement, une image
+3840 × 2160 coûte de 60 à 93 ms de calcul ; sur un téléphone, rien n'est mesuré. L'enregistrement
+du fichier reçu a été corrigé le 2026-12-18 et n'a pas été réessayé sur un vrai téléphone.
+`web/receiver/README.md` fait foi pour le prototype.
+
+Le module de réception emploie les couches de décodage, pas la crate `vorqalux-rx`, qui ne compile
+pas en WebAssembly telle quelle. L'essai sous Node `crates/wasm-smoke` reconstruit toujours un
+fichier de 30 000 octets à partir d'images FF1, en mémoire et sans caméra.
