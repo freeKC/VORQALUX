@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Campagne de mesures sur un téléphone Android arm64 relié par adb (rapport
-# docs/reports/M3_ffi_arm.md). Reproductible : mêmes commandes, résultats bruts dans $WORK/out.
+# research/reports/M3_ffi_arm.md). Reproductible : mêmes commandes, résultats bruts dans $WORK/out.
 #
 #   crates/ffi/tools/arm-measure.sh            # tout : build, export, push, mesures, nettoyage
 #   KEEP=1 crates/ffi/tools/arm-measure.sh     # garde les fichiers poussés sur l'appareil

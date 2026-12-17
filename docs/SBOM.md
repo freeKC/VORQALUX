@@ -3,7 +3,7 @@
 Date : 2026-12-02. Dépôt au commit `830d937`. Ce document est un inventaire, pas un avis
 juridique (DOSSIER §13 : « aucun avis juridique dans ce dossier »).
 Corrections ponctuelles du 2026-12-06, datées sur place (§ 1, § 3, annexes A et B), d'après
-`docs/reports/NOTICES_TIERCES_rapport.md` § 6 et § 7 ; le reste de l'inventaire n'a pas été refait.
+`research/reports/NOTICES_TIERCES_rapport.md` § 6 et § 7 ; le reste de l'inventaire n'a pas été refait.
 Correction du 2026-12-07, datée sur place (§ 2 et annexe B) : champ `license` des crates du projet.
 
 ## 1. Méthode (commandes exécutées)
@@ -11,7 +11,7 @@ Correction du 2026-12-07, datée sur place (§ 2 et annexe B) : champ `license` 
 | Étape | Commande (Git Bash, racine du dépôt, après `source tools/env.sh`) | Résultat |
 |---|---|---|
 | Inventaire Rust complet | `cargo metadata --format-version 1 --locked` | 284 paquets externes dans `Cargo.lock` (toutes plateformes confondues) + 10 crates du workspace. La première tentative en `--offline` a échoué (sources `js-sys` 0.3.105 et des crates `wasm-bindgen` 0.2.128 absentes du cache) ; la commande en ligne a téléchargé ces sources depuis crates.io (outil de développement, pas un produit). `--locked` : `Cargo.lock` inchangé. |
-| Arbre de l'émetteur Windows | `cargo tree --locked -p vorqalux-desktop --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 157 paquets externes, dont 139 liés au binaire et 18 utilisés à la compilation seulement (précision du 2026-12-06 : `docs/reports/NOTICES_TIERCES_rapport.md` § 7, point 1 ; commande corrigée le 2026-12-09 (MIG-1b) : le paquet de l'émetteur s'appelle `vorqalux-desktop`, `-p vorqalux-tx` désigne désormais la façade d'émission) |
+| Arbre de l'émetteur Windows | `cargo tree --locked -p vorqalux-desktop --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 157 paquets externes, dont 139 liés au binaire et 18 utilisés à la compilation seulement (précision du 2026-12-06 : `research/reports/NOTICES_TIERCES_rapport.md` § 7, point 1 ; commande corrigée le 2026-12-09 (MIG-1b) : le paquet de l'émetteur s'appelle `vorqalux-desktop`, `-p vorqalux-tx` désigne désormais la façade d'émission) |
 | Arbre de la bibliothèque Android | `cargo tree --locked -p vq-ffi --target aarch64-linux-android -e normal --prefix none --no-dedupe` | 52 paquets externes, dont 43 liés et 9 utilisés à la compilation seulement (précision du 2026-12-06 : même rapport, § 7, point 1) |
 | Arbre de la CLI | `cargo tree --locked -p vorqalux-lab --target x86_64-pc-windows-msvc -e normal --prefix none --no-dedupe` | 52 paquets externes, dont 43 liés et 9 utilisés à la compilation seulement (précision du 2026-12-06 : même rapport, § 7, point 1 ; commande corrigée le 2026-12-13, IND-I2-13 : le paquet de la CLI, relevé sous le nom `vorqalux`, s'appelle `vorqalux-lab`) |
 | Paquets hors arbre normal | `cargo tree --locked --workspace --target all -e normal,build` comparé à l'inventaire | 16 paquets absents de tout arbre normal ou de build (dépendances de développement et dépendances qu'elles seules activent) |
@@ -46,7 +46,7 @@ de l'outillage ; à décider par le porteur avant toute distribution.
 **Corrigé le 2026-12-07** : la licence du projet est Apache-2.0 (DEC-06, décision du 2026-12-06,
 `docs/product/OPEN_SOURCE_STRATEGY.md`). Le champ `license = "Apache-2.0"` est déclaré dans les
 `Cargo.toml` des 12 paquets du workspace racine (les 10 crates du tableau ci-dessus, plus `vq-softfec`
-et `vq-fast`, absentes de ce tableau), des 3 paquets du laboratoire (`lab/`) et des 5 paquets hors
+et `vq-fast`, absentes de ce tableau), des 3 paquets du laboratoire (`research/lab/`) et des 5 paquets hors
 workspace (`crates/fast/devbench`, `crates/fast/labreplay`, `crates/softfec/labref`,
 `crates/sim/examples/fragments_study`, `crates/sim/examples/prediction`), soit 20 `Cargo.toml`,
 à l'identique de l'arbre public. La colonne « Licence déclarée » du tableau garde l'état du
@@ -89,7 +89,7 @@ Aucune dépendance Rust sans licence déclarée ; aucune licence inconnue.
 | Paquet | Version | Licence | Présence | Commentaire |
 |---|---|---|---|---|
 | self_cell | 1.3.0 | Apache-2.0 **OR GPL-2.0-only** | émetteur Windows (via `epaint` ← egui) | Double licence au choix : la branche Apache-2.0 permet d'éviter GPL-2.0. Le choix doit être consigné dans les notices de distribution. |
-| epaint_default_fonts | 0.38.0 | (MIT OR Apache-2.0) AND **OFL-1.1** AND **Ubuntu-font-1.0** | émetteur Windows (fonctionnalité `default_fonts` d'egui demandée explicitement par `apps/desktop/Cargo.toml`) | **Corrigé le 2026-12-06** (`docs/reports/NOTICES_TIERCES_rapport.md` § 6.2 et § 7, point 6) : la fonctionnalité `monochrome_emoji_fonts` n'est pas activée, donc seules trois polices sont compilées dans l'EXE : Hack-Regular (MIT et **Bitstream Vera License**, `fonts/Hack-Regular.txt`), Ubuntu-Light (Ubuntu Font Licence 1.0, `fonts/UFL.txt`) et egui-icons (sous-ensemble de cinq glyphes d'emoji-icon-font, MIT, `fonts/egui-icons.txt` et `fonts/emoji-icon-font-mit-license.txt`). Noto Emoji (seule police sous OFL-1.1) et emoji-icon-font complète ne sont **pas** compilées ; `fonts/OFL.txt` reste joint par prudence, OFL-1.1 figurant dans la licence déclarée. La version du 2026-12-02 rangeait à tort les cinq polices parmi les « polices embarquées dans l'EXE » et omettait la Bitstream Vera License de Hack. Licences de polices non purement « logiciel permissif » : obligation de joindre les textes de licence ; la Bitstream Vera License impose de renommer une version modifiée sans « Bitstream » ni « Vera » et interdit la vente de la police seule ; la licence Ubuntu Font restreint la redistribution de versions modifiées sous le même nom. Notices engendrées par `tools/third_party_notices.py` (`docs/reports/data/notices_tierces/`). |
+| epaint_default_fonts | 0.38.0 | (MIT OR Apache-2.0) AND **OFL-1.1** AND **Ubuntu-font-1.0** | émetteur Windows (fonctionnalité `default_fonts` d'egui demandée explicitement par `apps/desktop/Cargo.toml`) | **Corrigé le 2026-12-06** (`research/reports/NOTICES_TIERCES_rapport.md` § 6.2 et § 7, point 6) : la fonctionnalité `monochrome_emoji_fonts` n'est pas activée, donc seules trois polices sont compilées dans l'EXE : Hack-Regular (MIT et **Bitstream Vera License**, `fonts/Hack-Regular.txt`), Ubuntu-Light (Ubuntu Font Licence 1.0, `fonts/UFL.txt`) et egui-icons (sous-ensemble de cinq glyphes d'emoji-icon-font, MIT, `fonts/egui-icons.txt` et `fonts/emoji-icon-font-mit-license.txt`). Noto Emoji (seule police sous OFL-1.1) et emoji-icon-font complète ne sont **pas** compilées ; `fonts/OFL.txt` reste joint par prudence, OFL-1.1 figurant dans la licence déclarée. La version du 2026-12-02 rangeait à tort les cinq polices parmi les « polices embarquées dans l'EXE » et omettait la Bitstream Vera License de Hack. Licences de polices non purement « logiciel permissif » : obligation de joindre les textes de licence ; la Bitstream Vera License impose de renommer une version modifiée sans « Bitstream » ni « Vera » et interdit la vente de la police seule ; la licence Ubuntu Font restreint la redistribution de versions modifiées sous le même nom. Notices engendrées par `tools/third_party_notices.py` (`research/reports/data/notices_tierces/`). |
 | r-efi | 6.0.0 | MIT OR Apache-2.0 OR **LGPL-2.1-or-later** | aucune (cible UEFI seulement, hors des trois arbres produits) | Choix permissif disponible ; non compilé pour Windows x86_64 ni Android. |
 | yoke, yoke-derive, zerofrom, zerofrom-derive | 0.8.4 / 0.1.8 | Unicode-3.0 | émetteur Windows | Licence permissive avec obligation de notice. |
 | unicode-ident, unicode-normalization, unicode-properties | 1.0.27 / 0.1.26 / 0.1.5 | (MIT OR Apache-2.0) AND Unicode-3.0 | unicode-normalization : les trois produits (via `vq-wire`) ; unicode-properties : émetteur seul ; unicode-ident : lié à l'émetteur seul (via `naga`, fonctionnalité `wgsl-in`, lexer WGSL), utilisé seulement à la compilation (`proc-macro2`/`syn`) pour la bibliothèque Android et la CLI (`cargo tree --locked -p <produit> -e normal -i unicode-ident --depth 1`) | Notice Unicode requise pour les paquets liés : unicode-normalization (trois produits), unicode-properties et unicode-ident (émetteur). |
@@ -110,16 +110,16 @@ Règle produit : aucun socket, aucun client HTTP, aucune télémétrie (DOSSIER 
 | Bibliothèque standard Rust (`std::net`) | Tout programme Rust *peut* ouvrir un socket via `std::net`. Le code du dépôt ne l'utilise pas. | `apps/cli/tests/t06_no_network.rs::t06_sources_never_use_std_net` (exécuté le 2026-12-02 dans `cargo test --locked --workspace --exclude vorqalux-tx --no-fail-fast`, PASS) |
 | Dépendances Rust des trois arbres produits | Aucune ne contient d'appel réseau dans ses sources de bibliothèque. Correspondances de la recherche uniquement hors code compilé ou sans ouverture de socket : `arrayvec` (tests), `clap` (exemple `typed-derive.rs`, type `IpAddr`), `serde_json` (documentation et tests), `syn` 2 et 3 (tests, `reqwest` dans `tests/repo`), `tracing` (documentation), `log` (types `IpAddr`/`SocketAddr` comme valeurs de journal, aucun socket), `wgpu`/`wgpu-types` (URL dans un commentaire), `foldhash` 0.2.0 (`README.md`, `std::net::Ipv4Addr` dans un exemple), `quote` 1.0.47 (`tests/ui/not-quotable.rs`, `std::net::Ipv4Addr`), `windows_x86_64_msvc` 0.52.6 (bibliothèque d'importation `lib/windows.0.52.0.lib` contenant des stubs WinSock de `ws2_32.dll`, dont `getaddrinfo` ; liée à l'émetteur via `windows-targets` ← `windows-sys` 0.52.0 ← `winit`, mais aucun de ces stubs n'est importé par `vorqalux-tx.exe` : voir la ligne de l'EXE ci-dessous, `llvm-objdump -p`). | recherche `grep` du §1 |
 | `windows-sys` 0.52.0 / 0.61.2, `windows` 0.62.2 | Contiennent des liaisons WinSock (`socket`, `WSAStartup`, `getaddrinfo`) derrière la fonctionnalité `Win32_Networking_WinSock`, **non activée** dans l'arbre de l'émetteur. | `cargo tree … -e features` (§1) |
-| `libc` 0.2.191 (vq-ffi, Android) | Déclare les fonctions POSIX `socket`, `connect`… (liaisons). Aucune n'est importée par `libvq_ffi.so` arm64 après édition de liens. | `llvm-objdump -T` (§1) sur `libvq_ffi.so` arm64 de SHA-256 `1e408a0f3bfcf50989da50214b4fa936ea9d8b376fdbf1a90e702779a5bd2452` (identique à `lib/arm64-v8a/libvq_ffi.so` de l'APK 0.1.0 : `sha256sum` et `unzip -p … \| sha256sum`) ; `docs/reports/M3_ffi_arm.md` §4 a fait le même constat sur arm64 et x86_64, mais sur une construction antérieure (arm64 `c5c2efeb…f256`) |
+| `libc` 0.2.191 (vq-ffi, Android) | Déclare les fonctions POSIX `socket`, `connect`… (liaisons). Aucune n'est importée par `libvq_ffi.so` arm64 après édition de liens. | `llvm-objdump -T` (§1) sur `libvq_ffi.so` arm64 de SHA-256 `1e408a0f3bfcf50989da50214b4fa936ea9d8b376fdbf1a90e702779a5bd2452` (identique à `lib/arm64-v8a/libvq_ffi.so` de l'APK 0.1.0 : `sha256sum` et `unzip -p … \| sha256sum`) ; `research/reports/M3_ffi_arm.md` §4 a fait le même constat sur arm64 et x86_64, mais sur une construction antérieure (arm64 `c5c2efeb…f256`) |
 | `vorqalux-tx.exe` livré (SHA-256 `15c93805cdb52acfcbc35249d066ffdb361464c8b281b27ffe8380ea33fd8f26`) | DLL importées : VCRUNTIME140, advapi32, api-ms-win-core-synch-l1-2-0, api-ms-win-crt-{heap,locale,math,runtime,stdio,string}, bcryptprimitives, combase, dwmapi, dxgi, gdi32, imm32, kernel32, ntdll, ole32, oleaut32, setupapi, shell32, user32, uxtheme. **Aucune** de ws2_32, wsock32, winhttp, wininet, iphlpapi, dnsapi. | `llvm-objdump -p` (§1) |
 | `rfd` 0.18.0 (boîte « Ouvrir » de Windows) | La boîte de dialogue système (shell32/COM) permet à l'utilisateur de parcourir des emplacements réseau du système ; c'est une fonction du système d'exploitation, déclenchée par l'utilisateur pour choisir le fichier source, pas un canal de l'application. | `apps/desktop/Cargo.toml` (portails XDG désactivés) |
 | Dépendances Android (109 artefacts) | Références de bytecode à des classes réseau dans 3 artefacts : `androidx.core:core` 1.18.0 (préfixe `java/net/Socket…` ×13 : `Socket` 3, `SocketAddress` 2, `SocketException` 4, `SocketImpl` 4 ; `java/net/DatagramSocket` ×11, `android/net/ConnectivityManager` ×8, `java/net/InetAddress` ×2, `java/net/URLEncoder` ×1, aucune référence à la classe `java/net/URL` ; décompte `unzip -p classes.jar \| grep -ao 'java/net/Socket[A-Za-z]*'` : enveloppes de compatibilité du type `TrafficStatsCompat` / `ConnectivityManagerCompat`, qui ne créent pas de socket elles-mêmes) ; `kotlin-stdlib` 2.4.21 (`java/net/URL` ×5, classe exacte) ; `kotlinx-coroutines-core-jvm` 1.11.0 (`java/net/URL` ×4, classe exacte). Ce sont des capacités **non appelées** par l'application : aucune occurrence de `java.net`, `Socket`, `URL(`, `HttpURLConnection`, `ConnectivityManager` ou `TrafficStats` dans `apps/android/app/src/main` (seul `android.net.Uri`, pour SAF et le lien vers les paramètres). | balayage `unzip -p` (§1) ; recherche dans les sources |
-| APK livrée | Permissions : `android.permission.CAMERA` et la permission interne `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` d'androidx.core ; pas d'`INTERNET`. Sans `INTERNET`, la plateforme Android refuse l'ouverture de sockets réseau à l'application (comportement documenté d'Android, non testé ici). | `docs/reports/M3_android.md` §5 et addendum ; `apps/android/app/src/main/AndroidManifest.xml` |
+| APK livrée | Permissions : `android.permission.CAMERA` et la permission interne `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` d'androidx.core ; pas d'`INTERNET`. Sans `INTERNET`, la plateforme Android refuse l'ouverture de sockets réseau à l'application (comportement documenté d'Android, non testé ici). | `research/reports/M3_android.md` §5 et addendum ; `apps/android/app/src/main/AndroidManifest.xml` |
 
 Conclusion : aucune dépendance des produits n'ouvre de socket par elle-même ; les capacités
 réseau présentes sont des API de la bibliothèque standard, des liaisons système non activées ou
 non importées, et des enveloppes Android non appelées. Essai dynamique (radios coupées, capture
-réseau pendant un transfert) : NOT RUN (voir `docs/MATRIX.md`, Q20, Q33, T06).
+réseau pendant un transfert) : NOT RUN (voir `research/MATRIX.md`, Q20, Q33, T06).
 
 ## 5. Dépendances Android
 
@@ -280,7 +280,7 @@ binaire.
 
 | Paquet | Version | Licence (cargo metadata) | Présence | Note |
 |---|---|---|---|---|
-| accesskit | 0.25.2 | MIT OR Apache-2.0 | TX | ajout du 2026-12-06 (`docs/reports/NOTICES_TIERCES_rapport.md` § 6.4) : `src/lib.rs` l. 6 à 9 annonce un code dérivé de l'abstraction d'accessibilité de Chromium (« The Chromium Authors »), sous une licence « BSD-style » renvoyant à un fichier `LICENSE.chromium` absent de l'archive ; `src/geometry.rs` l. 6 à 10, un code dérivé de kurbo (Apache-2.0 ou MIT) ; l'archive ne contient aucun fichier de licence |
+| accesskit | 0.25.2 | MIT OR Apache-2.0 | TX | ajout du 2026-12-06 (`research/reports/NOTICES_TIERCES_rapport.md` § 6.4) : `src/lib.rs` l. 6 à 9 annonce un code dérivé de l'abstraction d'accessibilité de Chromium (« The Chromium Authors »), sous une licence « BSD-style » renvoyant à un fichier `LICENSE.chromium` absent de l'archive ; `src/geometry.rs` l. 6 à 10, un code dérivé de kurbo (Apache-2.0 ou MIT) ; l'archive ne contient aucun fichier de licence |
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | TX, FFI, CLI |  |
 | ahash | 0.8.15 | MIT OR Apache-2.0 | TX |  |
 | allocator-api2 | 0.2.22 | MIT OR Apache-2.0 | TX |  |
@@ -576,11 +576,11 @@ binaire.
   Apache-2.0 de `self_cell`, notices Unicode-3.0 et Apache-2.0) et pour l'APK (AndroidX, Kotlin,
   kotlinx : Apache-2.0) : absentes des paquets `releases/` à cette date (non vérifié au-delà des
   fichiers `README.md` et `SHA256SUMS.txt` présents).
-  **Corrigé le 2026-12-06** (`docs/reports/NOTICES_TIERCES_rapport.md` § 6.2 et § 7, point 6) :
+  **Corrigé le 2026-12-06** (`research/reports/NOTICES_TIERCES_rapport.md` § 6.2 et § 7, point 6) :
   aucune police sous OFL-1.1 n'est compilée dans l'EXE ; les polices compilées relèvent du MIT et
   de la Bitstream Vera License (Hack), de l'Ubuntu Font Licence 1.0 (Ubuntu-Light) et du MIT
   (egui-icons). Notices des trois produits engendrées le 2026-12-06 par
-  `tools/third_party_notices.py` (`docs/reports/data/notices_tierces/`) ; ce qui reste avant un
+  `tools/third_party_notices.py` (`research/reports/data/notices_tierces/`) ; ce qui reste avant un
   binaire publié : rapport cité, § 11.
 - `fastcdc` est compilé dans les trois produits sans être appelé (ADR 0004).
 - `vq-fountain` déclare `thiserror = "2.0.12"` (contrainte semver, non exacte ;
@@ -588,5 +588,5 @@ binaire.
   contrairement aux autres crates du workspace, qui déclarent `"=2.0.21"` (DOSSIER §2 :
   « épingler versions »).
 - Le blocage de `wasm-bindgen-futures` à 0.4.78 (sinon dépendance déclarée à `tokio`) repose sur
-  `Cargo.lock` ; un `cargo update` non ciblé le réintroduirait (`docs/reports/M3_desktop.md` §7,
+  `Cargo.lock` ; un `cargo update` non ciblé le réintroduirait (`research/reports/M3_desktop.md` §7,
   test `t06_dependency_tree_has_no_network_crate`).

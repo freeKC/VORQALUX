@@ -20,7 +20,7 @@ caméra (TEST, § 6). Aucune réception avec une vraie caméra : l'essai physiqu
 | `tools/web_rx_notice.mjs` | fichier de licence et d'avis du dossier de distribution |
 | `tools/web_rx.mjs` | contrôles sous Node ; fabrication de la vidéo de fausse caméra (`y4m`) |
 | `tools/web_rx_page.mjs` | réception de bout en bout dans un navigateur sans tête, fausse caméra |
-| `tools/web_rx_mesure.mjs` | mesure du coût du décodage (rapport `docs/reports/WEB_reception_cout_wasm.md`) |
+| `research/tools/web_rx_mesure.mjs` | mesure du coût du décodage (rapport `research/reports/WEB_reception_cout_wasm.md`) |
 
 Construction : `bash tools/build-web-rx.sh [--sortie DOSSIER]` (Git Bash, racine du dépôt ;
 répertoire de construction `$WEB_RX_TARGET`, sinon `${CARGO_TARGET_DIR}-web-rx` ; dossier par
@@ -302,7 +302,7 @@ est un événement `visibilitychange` simulé. Les jeux `fast-synth` du rapport 
 canal optique synthétique non calibré.
 
 **MESURE (calcul, poste, Node)** : durées et mémoire du module sous Node sur le poste de
-développement seulement (`docs/reports/WEB_reception_cout_wasm.md`) ; ce n'est pas une mesure
+développement seulement (`research/reports/WEB_reception_cout_wasm.md`) ; ce n'est pas une mesure
 physique.
 
 **NOT RUN** : toute caméra réelle ; tout téléphone ; Firefox, Safari, Chrome Android ;

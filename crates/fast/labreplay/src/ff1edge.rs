@@ -11,7 +11,7 @@
 //! bilinéaire, égaliseur local) : la reproduction est contrôlée cellule par cellule contre les
 //! valeurs souples remises par le produit.
 //!
-//! Mesures (une par hypothèse du rapport `docs/reports/FF1_bord_gauche.md`) :
+//! Mesures (une par hypothèse du rapport `research/reports/FF1_bord_gauche.md`) :
 //! - H1 optique : régression, par zone fine, de la valeur BRUTE (capteur) d'une cellule de
 //!   données sur son bit et ceux de ses voisines (horizontales, verticales, diagonales) :
 //!   gain, diaphonie horizontale et verticale (flou à l'échelle de la cellule), diaphonies

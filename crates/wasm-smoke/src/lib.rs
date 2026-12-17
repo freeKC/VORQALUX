@@ -6,7 +6,7 @@
 //! liste d'empreintes à partir de vecteurs figés du dépôt et la rend en texte (une ligne
 //! `nom valeur` par empreinte) :
 //!
-//! * `crc32c-123456789`, `manifeste-v1-id`, `merkle-trois-chunks-racine` : `fixtures/v1.json`
+//! * `crc32c-123456789`, `manifeste-v1-id`, `merkle-trois-chunks-racine` : `docs/spec/fixtures/v1.json`
 //!   (CRC32C de `vq-wire`, manifeste V1 de `vq-wire` sur les empreintes de `vq-content`, arbre
 //!   Merkle de `vq-content`) ;
 //! * `ff1-N-bandeau`, `ff1-N-image`, `ff1-N-charges` : les cinq réglages de
@@ -209,7 +209,7 @@ fn reception(s: &mut String, img: &[u8]) {
     );
 }
 
-/// Manifeste V1 du petit fichier de `fixtures/v1.json` (« VORQALUX fixture\n », un chunk : la
+/// Manifeste V1 du petit fichier de `docs/spec/fixtures/v1.json` (« VORQALUX fixture\n », un chunk : la
 /// racine est la feuille 0).
 fn manifest_id() -> String {
     let data = b"VORQALUX fixture\n";
@@ -224,7 +224,7 @@ fn manifest_id() -> String {
     hex(&m.id())
 }
 
-/// Racine Merkle de `merkle_three_chunks` (`fixtures/v1.json`) : octets 0..=255 répétés 2048
+/// Racine Merkle de `merkle_three_chunks` (`docs/spec/fixtures/v1.json`) : octets 0..=255 répétés 2048
 /// fois puis « end », trois chunks, profondeur 2, une feuille de bourrage.
 fn merkle_root() -> String {
     let mut data: Vec<u8> = (0..=255u8).cycle().take(256 * 2048).collect();

@@ -4,7 +4,7 @@
 //! charge fausse : seule une charge dont le syndrome est nul ET le CRC juste ET l'en-tête de bloc
 //! bien formé est rendue.
 //!
-//! Étalonnage retenu par le lot L1 (`docs/reports/FF1_L1_rejeu.md` §10) : histogramme de 64 cases,
+//! Étalonnage retenu par le lot L1 (`research/reports/FF1_L1_rejeu.md` §10) : histogramme de 64 cases,
 //! zones 2 × 2, fenêtre causale de 8 états, tables par nombre d'observations, sur la MOYENNE des
 //! observations ([`crate::assemble::Combine::Mean`]) : [`l1_pilot_config`]. Un état dont les
 //! cellules de référence s'accordent mal avec les niveaux émis (moins de

@@ -25,31 +25,31 @@ parties.
 
 | Couche | À lire | Code qui l'implémente |
 |---|---|---|
-| Paquets V1, CRC32C, Reed-Solomon | `DOSSIER.md` § 5 | `crates/wire` |
-| Manifeste V1 (256 octets), `manifest_id`, étiquette, preuves de Merkle des chunks | `DOSSIER.md` § 6 | `crates/wire/src/manifest.rs`, `crates/content` |
-| Code fontaine (RaptorQ, RFC 6330) et carrousel | `DOSSIER.md` § 7, `docs/adr/0010-ordonnancement-fenetre-conjointe.md` | `crates/fountain`, `crates/sched` |
-| Profil optique FF1 : trame, bandeau, cellules, blocs LDPC | `docs/adr/0012-profil-rapide-binaire-dense-ldpc.md`, `docs/reports/FF1_L3_format.md` | `crates/vq-ff1` (émission), `crates/fast` (réception) |
+| Paquets V1, CRC32C, Reed-Solomon | `docs/spec/DOSSIER.md` § 5 | `crates/wire` |
+| Manifeste V1 (256 octets), `manifest_id`, étiquette, preuves de Merkle des chunks | `docs/spec/DOSSIER.md` § 6 | `crates/wire/src/manifest.rs`, `crates/content` |
+| Code fontaine (RaptorQ, RFC 6330) et carrousel | `docs/spec/DOSSIER.md` § 7, `docs/adr/0010-ordonnancement-fenetre-conjointe.md` | `crates/fountain`, `crates/sched` |
+| Profil optique FF1 : trame, bandeau, cellules, blocs LDPC | `docs/adr/0012-profil-rapide-binaire-dense-ldpc.md`, `research/reports/FF1_L3_format.md` | `crates/vq-ff1` (émission), `crates/fast` (réception) |
 | Codes LDPC | `docs/adr/0011-fec-souple-par-blocs-ldpc.md` | `crates/softfec` |
-| Profil optique P0 (plus ancien) | `DOSSIER.md` § 4 | `crates/vq-p0`, `crates/phy` |
+| Profil optique P0 (plus ancien) | `docs/spec/DOSSIER.md` § 4 | `crates/vq-p0`, `crates/phy` |
 | Ce qui est gelé, ce qui est expérimental | `docs/adr/0014-statut-experimental-identifiants-normatif.md` | |
 | Vers où va la spécification | `docs/adr/0016-esquisse-du-manifeste-v2.md`, `docs/adr/0017-principe-general-de-normalisation.md` | |
 
 ## Vérifier votre implémentation
 
-Commencez par le transport. `fixtures/v1.json` contient des valeurs de CRC32C, la parité et les
+Commencez par le transport. `docs/spec/fixtures/v1.json` contient des valeurs de CRC32C, la parité et les
 syndromes Reed-Solomon, un manifeste avec son `manifest_id` et son étiquette, le fichier vide, des
 paquets V1, des preuves de Merkle sur trois chunks et des états de Haar P0. Votre code doit
 produire les mêmes octets. Le programme qui a écrit le fichier le revérifie :
 
 ```sh
-python reference_vectors.py --check
-python research_vectors.py --check
-python v3_vectors.py --check
+python docs/spec/reference_vectors.py --check
+python docs/spec/research_vectors.py --check
+python docs/spec/v3_vectors.py --check
 python tools/sim/p0_reference.py --check
 ```
 
-Le 2026-12-16, les quatre ont affiché `PASS`. `research_vectors.py` importe
-`reference_vectors.py` : lancez-le depuis la racine du dépôt. `v3_vectors.py` et le fichier de
+Le 2026-12-16, les quatre ont affiché `PASS`. `docs/spec/research_vectors.py` importe
+`docs/spec/reference_vectors.py`, rangé dans le même dossier : ne le lancez pas avec `python -I`. `docs/spec/v3_vectors.py` et le fichier de
 recherche couvrent des formats de laboratoire qui ne circulent pas sur le fil.
 `p0_reference.py` rend le canvas P0 d'après la spécification et vérifie qu'OpenCV y trouve ses
 quatre marqueurs.

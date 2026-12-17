@@ -327,8 +327,8 @@ RUN.
 
   | Vitesse | Programme | D'où il vient | Ce qui est établi |
   |---|---|---|---|
-  | « Standard » (`standard`) | `c2:3x4,c2:2x3,c4:3x4,c6:0x5` | défaut du téléphone émetteur (décision du 2026-12-13) ; G-C des séances avec c6:0 à la place de c8:0 | G-C reçu EN TEMPS RÉEL sur le S24+ à 534 à 797 Kio/s (MESURE, séance H, plein écran 3200 × 2000, débit sur Q, `docs/reports/H_seance.md` § 5.1) ; ce programme depuis un navigateur : 214 à 237 Kio/s de bout en bout, dans une fenêtre (MESURE, `docs/reports/WEB_premiers_essais.md`) ; c6:0 lu par une webcam de portable de près (séance du 2026-12-13) |
-  | « Rapide » (`fast`) | `c2:3x10,c2:0x6` | G-A « prudent » des séances (ADR 0012, ADR 0013 § 4) : cellules de 2 px seulement | fichier de 12 Mio reconstruit HORS LIGNE à 1 401,7 Kio/s, prise en 3840 × 2160 de près (MESURE, séance G, `docs/reports/G_seance.md` § 3.2) ; en 1920 × 1080, c2:3 perdu à 87 % ; JAMAIS décodé en temps réel sur le téléphone ni émis par un navigateur : NOT RUN |
+  | « Standard » (`standard`) | `c2:3x4,c2:2x3,c4:3x4,c6:0x5` | défaut du téléphone émetteur (décision du 2026-12-13) ; G-C des séances avec c6:0 à la place de c8:0 | G-C reçu EN TEMPS RÉEL sur le S24+ à 534 à 797 Kio/s (MESURE, séance H, plein écran 3200 × 2000, débit sur Q, `research/reports/H_seance.md` § 5.1) ; ce programme depuis un navigateur : 214 à 237 Kio/s de bout en bout, dans une fenêtre (MESURE, `research/reports/WEB_premiers_essais.md`) ; c6:0 lu par une webcam de portable de près (séance du 2026-12-13) |
+  | « Rapide » (`fast`) | `c2:3x10,c2:0x6` | G-A « prudent » des séances (ADR 0012, ADR 0013 § 4) : cellules de 2 px seulement | fichier de 12 Mio reconstruit HORS LIGNE à 1 401,7 Kio/s, prise en 3840 × 2160 de près (MESURE, séance G, `research/reports/G_seance.md` § 3.2) ; en 1920 × 1080, c2:3 perdu à 87 % ; JAMAIS décodé en temps réel sur le téléphone ni émis par un navigateur : NOT RUN |
 
   Plans CALCULÉS par la règle du module (`vq_web_fit`, cadence 60 Hz, 20 états par seconde ;
   zone = surface du canvas sous la barre de 32 px CSS, moins 8 pixels physiques de chaque côté ;
@@ -502,7 +502,7 @@ SIMULATION : (b), (c) et (d) copient les pixels de la trame tels quels dans l'im
 1, sans flou, sans bruit, sans perspective) ; aucun canal optique n'est validé.
 
 MESURE physique (essais du pilote, 2026-12-16 vers 11 h 10, paquet construit à `ae936f5` ;
-rapport `docs/reports/WEB_premiers_essais.md` sur `main`, commit `fc069a9`) : Chrome 159, page
+rapport `research/reports/WEB_premiers_essais.md`) : Chrome 159, page
 `index.html#fenetre` (nom de la page à ce commit ; `vorqalux-sender.html` depuis ; dans la fenêtre, environ 3174 × 1606 pixels physiques, pas en plein
 écran), dalle d'un portable 3200 × 2000 à 120 Hz, échelle Windows 200 %, HDR inactif ; récepteur
 Galaxy S24+, application 0.3.1, « Recevoir » aux réglages par défaut, téléphone tenu à la main

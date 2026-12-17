@@ -54,7 +54,7 @@ data class FastSettings(
      * Fils de front du pipeline natif. 4 par défaut : sur le Galaxy S24+ bridé par la chauffe
      * (plafond de fréquence divisé par deux en 2 à 3 minutes), 2 fils perdent 1 à 21 états par
      * minute, 3 fils tiennent 4 passes de 60 s sur 5, 4 fils 4 sur 4
-     * (docs/reports/FF1_L8_banc_S24.md, banc sans caméra ; à remesurer dans l'application).
+     * (research/reports/FF1_L8_banc_S24.md, banc sans caméra ; à remesurer dans l'application).
      */
     val frontThreads: Int = 4,
     /** Trace native JSONL (≈ 36 Mio/h) en plus de la trace de mesure de l'application. */

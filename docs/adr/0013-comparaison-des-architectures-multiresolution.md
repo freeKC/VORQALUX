@@ -6,7 +6,7 @@ simplifié par la décision D-j, prise par délégation du propriétaire (accumu
 des critères), et clos au tour 6 (quatre derniers constats ; section « Corrections après relecture » à la
 fin). **À committer avant l'analyse de toute donnée de
 la séance C0** : c'est l'enregistrement préalable des critères, des règles d'équité et des
-prédictions. Rien n'est implémenté. Plan opérationnel : `docs/reports/ARCHITECTURES_plan.md`.
+prédictions. Rien n'est implémenté. Plan opérationnel : `research/reports/ARCHITECTURES_plan.md`.
 
 **Lecture rapide.** Huit architectures sont construites et comparées dans les mêmes conditions :
 (1) FF1 binaire dense, référence ; (2) Haar optimisé ; (3) densité contrôlée (bloc 2 × 2 {1,3} et
@@ -28,13 +28,13 @@ critères (annexe A) ; une révision nommée de cet ADR (lot A16, après C0 et S
 nombre renvoie à sa source ou à son calcul. Aucune durée de calcul n'est donnée comme performance ;
 les durées de développement et de séance sont des estimations de conduite (HYPOTHÈSE).
 
-Sources : `docs/DIRECTIVE_2026-12-05.md` (DIR) ; `STATUS.md` ; `docs/reports/ANTERIORITE_multipriorite.md`
-(ANT) ; `docs/reports/CAPACITE_budget.md` (CAP) ; `docs/reports/MULTIRECEPTEURS_preuves.md` (MR) et
-`docs/reports/data/multirecepteurs/falaise_ff1_codes.csv` ; `docs/reports/FF1_L8_banc_S24.md` (BANC) ;
-`docs/reports/FF1_bord_gauche.md` § 10 (EG) ; `docs/reports/FF1_seanceB.md` (SB) ;
-`docs/reports/ARCHITECTURES_mesures_preliminaires.md` (PRE) ; ADR 0012 ; `lab/docs/MODULATIONS.md`
+Sources : `docs/DIRECTIVE_2026-12-05.md` (DIR) ; `STATUS.md` ; `research/reports/ANTERIORITE_multipriorite.md`
+(ANT) ; `research/reports/CAPACITE_budget.md` (CAP) ; `research/reports/MULTIRECEPTEURS_preuves.md` (MR) et
+`research/reports/data/multirecepteurs/falaise_ff1_codes.csv` ; `research/reports/FF1_L8_banc_S24.md` (BANC) ;
+`research/reports/FF1_bord_gauche.md` § 10 (EG) ; `research/reports/FF1_seanceB.md` (SB) ;
+`research/reports/ARCHITECTURES_mesures_preliminaires.md` (PRE) ; ADR 0012 ; `research/lab/docs/MODULATIONS.md`
 (MOD), `CODES.md`, `FORMAT.md` ; calculs refaits à la relecture (CALC,
-`docs/reports/data/architectures_plan/`) : `famille_d1`, `volumes`, `tour2` à `tour5` (`.py` et
+`research/reports/data/architectures_plan/`) : `famille_d1`, `volumes`, `tour2` à `tour5` (`.py` et
 `.out`), régénérés par `commandes.txt` et la ligne d'usage de l'en-tête de chaque `tourN.py`
 (`tour5` : seuils de GMI du menu élargi, P20, captures R2, mémoire à P = 2). Hors dépôt : les trois propositions
 `D:/dev/VORQALUX/work/q123/conception/proposition_{information,modulation,reel}.md`, la note de
@@ -107,7 +107,7 @@ Base : la proposition « contraintes du réel d'abord », classée première par
 | FF1-H : « quelques jours » | Lot de la taille de L4 (≈ 20 fichiers, 1 500 à 2 500 lignes) avec révision de l'ADR 0012 | MRD § 0 |
 | Programmes FF1-H chiffrés à tenue 8 (F-r2) contre une référence à tenue 6 | Cadence commune tenue 6 (D4, E2) ; le sacrifice se mesure contre FF1 à tenue 6 | SB |
 | G-0 réaliste en 1920 × 1080 | À ÷2 flou 0, le code 0 passe à 100 % et le code 1 à 3,1 % : aucune zone partielle 20 à 80 % ; G-0 n'est qu'un essai de protocole | MR § 4.2 |
-| Capture 1080p60 de 90 s pour G | 10,4 Gio : au-delà des ≈ 10 Go écrits d'affilée par le téléphone ; règles : ≤ 7,2 Gio par capture, ≤ 8 Gio de rafales non rapatriées avant toute rafale (garde-fou `--max-unpulled-gib` de `lab/tools/lab-run.sh`, refus en code 27) | MR § 7, `lab-run.sh` l. 78-84 et 908-923, CALCUL |
+| Capture 1080p60 de 90 s pour G | 10,4 Gio : au-delà des ≈ 10 Go écrits d'affilée par le téléphone ; règles : ≤ 7,2 Gio par capture, ≤ 8 Gio de rafales non rapatriées avant toute rafale (garde-fou `--max-unpulled-gib` de `research/lab/tools/lab-run.sh`, refus en code 27) | MR § 7, `lab-run.sh` l. 78-84 et 908-923, CALCUL |
 | Fichier de G de 4 Mio | Le fort finirait en ≈ 2 à 3 s, débit dominé par l'acquisition ; règle de taille en D10 | CALCUL |
 | Oignon à débit plein (ON-D9, O9) sans mention de Δw = 1 | Écart déclaré à ANT § 8 point 7 ; propagation mesurée (D3, (5)) | ANT § 8 |
 | Chase « sans changement » du transport | Réémet les mêmes symboles, contre DIR C et ADR 0012 D5 : 8-CH n'est jamais le signal de G (D3, (8)) | DIR C, ADR 0012 D5 |
@@ -192,7 +192,7 @@ au-dessus de l'enveloppe (D10) ; chacune publie son surcoût avant sa séance.
    `noiseless_roundtrip_every_depth`).
 3. **Décision par le succès du décodage** (CRC32C), jamais par la géométrie de l'image (ANT § 8
    point 3) : le récepteur tente toutes les couches et garde ce qui passe.
-4. **Implémentation au labo** : une `DataModulation` de `lab/crates/vq-lab-core` (même front : marqueurs,
+4. **Implémentation au labo** : une `DataModulation` de `research/lab/crates/vq-lab-core` (même front : marqueurs,
    bandeaux, règles, recalage, échantillonnage, égalisation), `symbol_classes` = une classe par couche,
    `coding_segments` = une plage codée par classe ; aucun bloc LDPC ne mélange deux couches.
 5. **Codes : la même famille de rendements est ouverte aux deux côtés de toute comparaison**
@@ -212,7 +212,7 @@ au-dessus de l'enveloppe (D10) ; chacune publie son surcoût avant sa séance.
    ≤ 1 % sur l'ensemble des données de sélection ET ≤ 5 % dans chaque pose de sélection (rejeu en
    coset). Modes cibles : couche fine → R1 ; couche robuste → R3 ; troisième couche éventuelle → R5 ;
    FF1* → R1. Ce code est celui d'une émission en un passage (régime M0). Le registre
-   (`docs/reports/data/architectures/rendements_S2.json`, avec son SHA-256 et le menu déclaré) est
+   (`research/reports/data/architectures/rendements_S2.json`, avec son SHA-256 et le menu déclaré) est
    committé avant la séance de validation S2 ; les points de S2 (candidats, enveloppe, FF1*) sont
    tous calculés à ces codes. En S1, candidats et ancres sont pris aux codes que la même règle
    choisit sur S1. Les campagnes du labo émettent des données non codées (PRBS) : tous les codes
@@ -226,11 +226,11 @@ au-dessus de l'enveloppe (D10) ; chacune publie son surcoût avant sa séance.
    ≤ 0,80 (marge supplémentaire, faute de plusieurs poses : 0,80 contre 0,863 ; seuils de GMI :
    1/6 ≥ 0,2083, 1/4 ≥ 0,3125, code 0 ≥ 0,4167, code 3 ≥ 0,8333, code 4 ≥ 0,9375, code 5 ≥ 1, donc
    jamais les codes 5 et 6 ; CALC `tour2.out` § 1, `tour5.out` § 1). Registre
-   `docs/reports/data/architectures/registre_G.json` (menu, codes et programme de 8-MR, FF1*,
+   `research/reports/data/architectures/registre_G.json` (menu, codes et programme de 8-MR, FF1*,
    ancres, mode faible retenu, taille de fichier par la règle de D10, SHA-256 du fichier), produit
    à partir de C0 par le lot A4, committé **avant tout code du lot produit A5**. Le signal de G-bis
    prend les codes de `rendements_S2.json` (règle 7), repris avec la taille et le SHA-256 de son
-   fichier dans `docs/reports/data/architectures/registre_Gbis.json`, committé après A10 et **avant
+   fichier dans `research/reports/data/architectures/registre_Gbis.json`, committé après A10 et **avant
    tout code du lot A5b**. **Aucun registre ne contient de programme d'accumulation** (annexe A). La
    session 1 de G (ou de G-bis) sert de pose de confirmation (K4, D10).
 
@@ -270,7 +270,7 @@ par la règle D2.7 ; seuls les modes cibles sont fixés ici. Tous les points jug
 
 #### (3) Modulation hiérarchique binaire à densité contrôlée : construite et filmée, non prioritaire pour G
 
-Nouvelle modulation `weight_class` (fichier `lab/crates/vq-lab-core/src/weight.rs`), qui sert aussi
+Nouvelle modulation `weight_class` (fichier `research/lab/crates/vq-lab-core/src/weight.rs`), qui sert aussi
 le témoin de fuite et (7a).
 
 ```json
@@ -870,7 +870,7 @@ L8 et le portage du signal retenu), même critère KG ; **seule G-2 peut être p
   HYPOTHÈSE) ; **protection inégale dans la fontaine, région de Cover comme étalon, Δw = 1** (ANT
   § 8) ; **rendement adaptatif** (exige un retour).
 
-## Lots de réalisation (dans l'ordre ; détail dans `docs/reports/ARCHITECTURES_plan.md`)
+## Lots de réalisation (dans l'ordre ; détail dans `research/reports/ARCHITECTURES_plan.md`)
 
 Les efforts sont des HYPOTHÈSES de conduite. Chemin critique de G : A0 → A1 → A2 → A3 → A4 → A5 → A13.
 Chemin de G-bis : A6 → A7 → A8 → A9 → A10 → A5b → A13b. Hors chemin critique : A16 (accumulation).
@@ -890,7 +890,7 @@ séance ; ÉCHEC et reprises publiés (K14).
 **A2 : Analyse de C0 (REJEU).** K1, K2, GMI par mode et par zone (avec et sans égaliseur),
 synchronisation en R5, champ de vue, effet de la tenue (F-t3 contre F-z3, F-r6 contre F-r1-c0), carte
 du flou 8 × 5 et choix anneau / carte pour (4), plans U, V de A-a2, repère R*. Critère : rapport
-`docs/reports/C0_calage.md` régénéré par script ; P1 à P4 et P18 confrontées.
+`research/reports/C0_calage.md` régénéré par script ; P1 à P4 et P18 confrontées.
 
 **A3 : Outils de l'axe codage (`crates/fast/labreplay`, REJEU).** `ff1-multirate` (8-MR, NET D5),
 `ff1-complete` (t95, seul outil pour G et G-bis, format commun, rééchantillonnage par blocs de 20
@@ -1102,7 +1102,7 @@ remplace, où, et pourquoi. Faits établis (ils priment) : téléphone tenu à l
 séances, sans support (`STATUS.md`, 19 h 40 et 19 h 45) ; un appareil, modes filmés en séquence ;
 l'utilisateur passe rarement (30 à 60 min) ; orientation du 2026-12-05 au soir : « La véritable
 rupture de VORQALUX serait de fournir une plage dynamique de débits extrêmement large à partir d'un
-signal optique unique. » Sources : `docs/reports/C0_calage.md` (C0), `docs/reports/data/c0_calage/` ;
+signal optique unique. » Sources : `research/reports/C0_calage.md` (C0), `research/reports/data/c0_calage/` ;
 calculs `apres_c0_regle`, `apres_c0_registre`, `apres_c0_seance` (`.py`, `.out`, CALC).
 **Corrigée après relecture**, le même jour, avant toute donnée nouvelle (table finale, Rév. i) :
 registre, échelle et règle de prédiction uniques, communs avec l'ADR 0012 ; planchers de la plage
@@ -1141,7 +1141,7 @@ Les 4,9 % d'écart-type relatif de la GMI entre rafales de la séance B (D7) ét
 entre prises à la main : le tableau de puissance de D7 reste valable. Deux prises directes d'un même
 mode diffèrent de 3,2 % (1080p) et 7,4 % (720p) d'échelle (C0 § 4.2). K13 (7) : (i) se lit sur des
 prises à la main ; (ii) est sans objet. *Retrait.* Support accepté par l'utilisateur. *Note.* Le rapport de la séance B écrit « Téléphone posé
-sur son support » (`docs/reports/FF1_seanceB.md` l. 80) ; `STATUS.md` (réponses de 19 h 45, point 1)
+sur son support » (`research/reports/FF1_seanceB.md` l. 80) ; `STATUS.md` (réponses de 19 h 45, point 1)
 établit que toutes les séances antérieures étaient à la main. D-k1 et `STATUS.md` priment ; le
 rapport n'est pas réécrit.
 

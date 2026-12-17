@@ -52,20 +52,20 @@ Crate `crates/ffi` (cdylib + rlib), deux couches :
 | Pointeur brut (`jlong` = adresse de `Box<NativeSession>`) | Un handle périmé ou corrompu provoque un accès mémoire invalide ; une destruction concurrente libère sous un appel en cours. |
 | Démodulation sur le thread de réception (thread caméra = simple copie) | Copie de chaque plan Y et file d'images ; contraire à « ne pas garder Image après close » et coûteux. Non mesuré. |
 | File bloquante (`send`) vers le récepteur | Un fsync ou un décodage lent bloquerait le rappel Camera2 et accumulerait des images. |
-| Démodulation parallèle par défaut | Mesurée **2 à 4 fois plus lente** que la démodulation séquentielle sur l'Exynos 2400 du Galaxy S24+ (`docs/reports/M3_ffi_arm.md` §5.3, rejeu de PNG, pas de caméra) ; d'où `demod_threads = 0`. |
+| Démodulation parallèle par défaut | Mesurée **2 à 4 fois plus lente** que la démodulation séquentielle sur l'Exynos 2400 du Galaxy S24+ (`research/reports/M3_ffi_arm.md` §5.3, rejeu de PNG, pas de caméra) ; d'où `demod_threads = 0`. |
 | UniFFI / génération automatique de liaisons | NON ÉVALUÉ dans le dépôt. |
 
 ## Écarts au DOSSIER
 
 - « Aucune allocation sur le chemin nominal » (en-tête de `session/mod.rs`) n'est vrai que pour
   `vq-ffi` : le démodulateur `vq-phy` alloue environ 73 fois (~100 Kio) par image 1280×720
-  (`crates/ffi/tests/alloc_per_frame.rs`, `docs/reports/M3_ffi_arm.md` §3). L'objectif DOSSIER
+  (`crates/ffi/tests/alloc_per_frame.rs`, `research/reports/M3_ffi_arm.md` §3). L'objectif DOSSIER
   §14 « éviter copies et allocations par cellule » est tenu (pas par cellule), pas « zéro
   allocation par image ».
 - Les limites (`disk_budget_bytes`, etc.) sont figées à la création du handle (`vq-rx` n'expose
   pas de mutateur).
 - La compilation du fichier de référence `crates/ffi/kotlin/NativeCore.kt` hors Gradle : NOT RUN
-  (`docs/reports/M3_ffi_arm.md` §7) ; l'application Android compile sa propre copie.
+  (`research/reports/M3_ffi_arm.md` §7) ; l'application Android compile sa propre copie.
 - File entre thread caméra et `vq-rx-ingest` : `backlog_frames` = 8 lots par défaut (1..64,
   `crates/ffi/src/session/config.rs` l. 13 et 50 ; 8 aussi côté Kotlin,
   `apps/android/app/src/main/java/com/vorqalux/receiver/core/NativeSupport.kt` l. 61), contre
@@ -80,14 +80,14 @@ Crate `crates/ffi` (cdylib + rlib), deux couches :
   simulé, rotation 90°, tampons et géométries invalides, pause, refus, reprise après destruction,
   liste et suppression, trace JSONL, trames concurrentes abandonnées sans blocage, état LOST) ;
   `crates/ffi/tests/alloc_per_frame.rs`.
-- Banc JNI réel sur JVM PC et sous ART sur le Galaxy S24+ (`docs/reports/M3_ffi_arm.md` §3 et
+- Banc JNI réel sur JVM PC et sous ART sur le Galaxy S24+ (`research/reports/M3_ffi_arm.md` §3 et
   §5.4 : 29/29 contrôles, SHA-256 recalculé en Java) ; non réexécuté pour cet ADR. Ces
   résultats portent sur `libvq_ffi.so` arm64 `c5c2efeb…f256` ; la bibliothèque livrée
   (`crates/ffi/jniLibs/arm64-v8a/` et APK 0.1.0, SHA-256
   `1e408a0f3bfcf50989da50214b4fa936ea9d8b376fdbf1a90e702779a5bd2452`, recalculé par
   `sha256sum` et `unzip -p … | sha256sum`) a été reconstruite depuis et n'a pas été repassée au
   banc JNI/ART : NOT RUN pour ce binaire. Elle a en revanche servi en usage réel pendant les deux
-  transferts physiques (`docs/reports/M3_physique_essai1.md`, `M3_physique_essai2.md`).
+  transferts physiques (`research/reports/M3_physique_essai1.md`, `M3_physique_essai2.md`).
 - Absence d'importations réseau dans `libvq_ffi.so` : voir `docs/SBOM.md`.
 
 ## Conséquences

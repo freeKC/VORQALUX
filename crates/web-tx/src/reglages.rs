@@ -18,7 +18,7 @@ pub const DEFAULT_PROGRAM: &str = "c2:3x4,c2:2x3,c4:3x4,c6:0x5";
 
 /// Programme du mode « Rapide » : G-A « prudent » des séances (`c2:3x10,c2:0x6`, ADR 0012
 /// § 3 et ADR 0013 § 4 ; cellules de 2 px seulement, codes DÉCIDÉS 3 et 0), même module et même
-/// durée d'état. MESURE hors ligne de la séance G (`docs/reports/G_seance.md` § 3.2, prise GA-E1,
+/// durée d'état. MESURE hors ligne de la séance G (`research/reports/G_seance.md` § 3.2, prise GA-E1,
 /// caméra 3840 × 2160 de près) : fichier de 12 Mio reconstruit, c2:3 et c2:0 sans perte. Jamais
 /// décodé EN TEMPS RÉEL sur le téléphone (la séance H l'a fait avec G-C) ; une webcam ou une
 /// caméra 1080p ne lit pas c2:3 (séance G, E3 ; séance I, bloc 2). Aucun format nouveau : un

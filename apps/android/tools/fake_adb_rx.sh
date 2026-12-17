@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# FAUX adb pour éprouver tools/ff1_rx_phone.sh SANS téléphone (aucun appareil, aucun réseau).
+# FAUX adb pour éprouver research/tools/ff1_rx_phone.sh SANS téléphone (aucun appareil, aucun réseau).
 # Le faux adb de crates/fast/devbench/tests/fake_adb.sh ne simule ni `install`, ni `am start`, ni
 # le stockage externe de l'application (/sdcard/Android/data) : celui-ci les simule, sur le même
 # principe (un « téléphone » = le dossier FAKE_ROOT ; les commandes `shell` s'exécutent LOCALEMENT
 # après réécriture des chemins).
 #
 # Variables : FAKE_ROOT (obligatoire) ; FAKE_FINAL (JSON `nativeFastFinalize` à recopier dans le
-# rapport simulé, par exemple docs/reports/data/ff1_L8/natif_extrait_strict.json) ; FAKE_DEVICES
+# rapport simulé, par exemple research/reports/data/ff1_L8/natif_extrait_strict.json) ; FAKE_DEVICES
 # (1 par défaut ; 0 ou 2 pour éprouver les refus) ; FAKE_REFUSE_EXT=1 (écriture refusée dans
 # /sdcard/Android/data : éprouve le repli par run-as) ; FAKE_FAIL_PUSH=1 (tout envoi échoue
 # après avoir laissé un fichier partiel : éprouve le nettoyage de la campagne).

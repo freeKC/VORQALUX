@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests de tools/ff1_bench_phone.sh contre le FAUX adb (fake_adb.sh) : aucun téléphone, aucun
+# Tests de research/tools/ff1_bench_phone.sh contre le FAUX adb (fake_adb.sh) : aucun téléphone, aucun
 # réseau, rien hors du dossier de travail.
 #
 #   crates/fast/devbench/tests/bench_phone_test.sh [PREP_SOURCE] [DOSSIER_DE_TRAVAIL]
@@ -20,7 +20,7 @@ set -uo pipefail
 depot="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 src="${1:-D:/dev/VORQALUX/work/ff1/banc_v2/prep}"
 w="${2:-/d/dev/VORQALUX/work/ff1/banc_v2/tests}"
-S="$depot/tools/ff1_bench_phone.sh"
+S="$depot/research/tools/ff1_bench_phone.sh"
 FAKE="$depot/crates/fast/devbench/tests/fake_adb.sh"
 SERIAL=FAKE0SERIAL0123
 export RT_SECONDS=2 VQB_POLL_S=1
@@ -137,7 +137,7 @@ check "soutenu : tableau final (passes et relevés)" 'grep -q "Égaliseur" "$w/o
 echo "== 6b. colonne « Hors rejeu » : veille simulée (durée murale allongée de 60 s) =="
 mkdir -p "$w/veille"; cp "$w"/o_s/json/realtime_*.json "$w"/o_s/json/avancement.txt "$w/veille/"
 python -I -c "import sys,re;p=sys.argv[1];s=open(p,encoding='utf-8',newline='').read();s=re.sub(r'(fin s01_f2 \d+ rc=0 mur_s=)(\d+)',lambda m:m.group(1)+str(int(m.group(2))+60),s);open(p,'w',encoding='utf-8',newline='').write(s)" "$(cygpath -m "$w/veille/avancement.txt")"
-python -I -X utf8 "$depot/docs/reports/data/ff1_L8_banc_S24/tableau.py" "$(cygpath -m "$w/veille")" > "$w/logs/tableau_veille.txt" 2>&1
+python -I -X utf8 "$depot/research/reports/data/ff1_L8_banc_S24/tableau.py" "$(cygpath -m "$w/veille")" > "$w/logs/tableau_veille.txt" 2>&1
 check "tableau : passe s01 marquée « VEILLE ? », les autres non"   'grep "/s01_f2 " "$w/logs/tableau_veille.txt" | grep -q "VEILLE ?" && [ "$(grep -c "VEILLE ?" "$w/logs/tableau_veille.txt")" = 1 ] && grep -q "Hors rejeu" "$w/o_s/tableau.md" && ! grep -q "VEILLE ?" "$w/o_s/tableau.md"'
 
 echo "== 7. soutenu interrompu par DEUX signaux TERM (le second pendant un rapatriement lent) =="

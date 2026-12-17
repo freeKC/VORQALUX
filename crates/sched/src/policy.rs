@@ -921,7 +921,7 @@ impl SchedulePolicy for InterleavedPolicy {
 // --- Fenêtres entrelacées décalées (expérimental, ablation de l'ADR 0010) ------------------
 
 /// Fenêtre par défaut de [`StaggeredPolicy`] : 32 blocs par voie (choix chiffré dans
-/// `docs/reports/M4_ordonnancement.md`). Elle borne à 4 × 32 = 128 les encodeurs de
+/// `research/reports/M4_ordonnancement.md`). Elle borne à 4 × 32 = 128 les encodeurs de
 /// l'émetteur et, côté récepteur, les blocs ouverts simultanément par une voie.
 pub const DEFAULT_STAGGERED_WINDOW: u32 = 32;
 
@@ -1082,7 +1082,7 @@ pub fn joint_slice(geom: &Geometry, lane: Lane) -> u32 {
 /// par tour), les blocs incomplets restent ouverts jusqu'au tour suivant : O(C) blocs
 /// ouverts et un disque temporaire de l'ordre de la taille du fichier, PLUS qu'avec P0 en
 /// voie B seule (1 bloc ouvert) ou avec des absences (simulation, C = 4096, aveugle 30 s
-/// toutes les 3 min : 4096 blocs contre 1103 ; `docs/reports/M4_ordonnancement.md`).
+/// toutes les 3 min : 4096 blocs contre 1103 ; `research/reports/M4_ordonnancement.md`).
 #[derive(Debug, Clone)]
 pub struct JointPolicy {
     core: Core,

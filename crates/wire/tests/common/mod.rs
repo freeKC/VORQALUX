@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-/// Racine du dépôt (le kit et ses fixtures y sont, immuables).
+/// Racine du dépôt (le kit et ses fixtures sont sous `docs/spec/`, immuables).
 pub fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
@@ -11,7 +11,7 @@ pub fn repo_root() -> PathBuf {
 }
 
 pub fn fixture(name: &str) -> serde_json::Value {
-    let path = repo_root().join("fixtures").join(name);
+    let path = repo_root().join("docs/spec/fixtures").join(name);
     let text = std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("lecture de {}: {e}", path.display()));
     serde_json::from_str(&text).unwrap_or_else(|e| panic!("JSON {}: {e}", path.display()))

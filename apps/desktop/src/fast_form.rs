@@ -1,7 +1,7 @@
 //! Réglages du profil rapide FF1 dans l'interface graphique (écran Envoyer).
 //!
 //! Parcours simple : TOUJOURS le profil par défaut [`FastForm::default`], celui que les séances
-//! physiques ont reçu sur le téléphone (séance I du 2026-12-11, `docs/reports/I_seance.md` § 1 :
+//! physiques ont reçu sur le téléphone (séance I du 2026-12-11, `research/reports/I_seance.md` § 1 :
 //! programme FF1-H `c2:3x4,c2:2x3,c4:3x4,c8:0x5` dit G-C, tenue 6, module 20 px, carrousel
 //! continu, codes décidés ; 20 033 états émis en 1 002 s, 0,21 % d'états prolongés, fichier
 //! reconstruit en temps réel sur le téléphone à 64 cm et à 32 cm). Aucun réglage nouveau : c'est
@@ -369,7 +369,7 @@ mod tests {
     }
 
     /// Le programme des séances tient sur la dalle du portable (3200 × 2000) et non en
-    /// 1280 × 720 (type c8:0 sans bloc à M = 20, docs/reports/CONFORT_VISUEL_analyse.md).
+    /// 1280 × 720 (type c8:0 sans bloc à M = 20, research/reports/CONFORT_VISUEL_analyse.md).
     #[test]
     fn default_profile_framing_depends_on_the_screen() {
         let s = FastForm::default().resolve().unwrap();

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Essai de tools/ff1_rx_phone.sh contre le faux adb apps/android/tools/fake_adb_rx.sh (aucun
+# Essai de research/tools/ff1_rx_phone.sh contre le faux adb apps/android/tools/fake_adb_rx.sh (aucun
 # téléphone, aucun réseau). Tout est écrit sous TEST_ROOT (hors dépôt par défaut).
 #
 #   bash apps/android/tools/test_ff1_rx_phone.sh [TEST_ROOT]
@@ -17,8 +17,8 @@ root="${1:-D:/dev/VORQALUX/work/ff1/L8/android/test-script}"
 rm -rf "$root"
 mkdir -p "$root"
 export FAKE_ROOT="$root/telephone"
-export FAKE_FINAL="$depot/docs/reports/data/ff1_L8/natif_extrait_strict.json"
-S="$depot/tools/ff1_rx_phone.sh"
+export FAKE_FINAL="$ici/fixtures/natif_extrait_strict.json"
+S="$depot/research/tools/ff1_rx_phone.sh"
 FAKE="$ici/fake_adb_rx.sh"
 DEC=5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752
 pass=0
@@ -83,7 +83,7 @@ check "essai réel : durée nulle refusée" 64 bash "$S" reel 0 --adb "$FAKE" --
 check "pull d'une sortie" 0 bash "$S" pull t-cam --adb "$FAKE" --out "$O/pull1"
 check "pull de tout (dont t-absent, rapport en échec)" 4 bash "$S" pull --adb "$FAKE" --out "$O/pull"
 check "bench sans attente (mesure câble débranché)" 0 bash "$S" bench 60 1 non --id t-nowait --sans-attente --adb "$FAKE" --out "$O/b"
-has "sans attente : consigne de rapatriement" 'tools/ff1_rx_phone.sh pull t-nowait' "$O/b/journal.txt"
+has "sans attente : consigne de rapatriement" 'research/tools/ff1_rx_phone.sh pull t-nowait' "$O/b/journal.txt"
 [ -f "$O/pull/t-cam/rapport.json" ] && { pass=$((pass + 1)); echo "OK    pull de toutes les sorties"; } || { fail=$((fail + 1)); echo "ÉCHEC pull"; }
 check "clean --sorties" 0 bash "$S" clean --sorties --adb "$FAKE" --out "$O/c"
 [ -e "$FAKE_ROOT/sdcard/Android/data/com.vorqalux.app/files/vq-bench" ] && { fail=$((fail + 1)); echo "ÉCHEC vq-bench subsiste"; } || { pass=$((pass + 1)); echo "OK    faux téléphone nettoyé"; }

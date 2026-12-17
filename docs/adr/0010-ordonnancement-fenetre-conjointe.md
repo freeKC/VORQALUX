@@ -6,11 +6,11 @@ implémenté, sélectionnable et testé.
 
 ## Contexte
 
-Essai physique 2 (`docs/reports/M3_physique_essai2.md`, 4 Mio, C = 16) : le dernier chunk a
+Essai physique 2 (`research/reports/M3_physique_essai2.md`, 4 Mio, C = 16) : le dernier chunk a
 attendu de 15/16 (93,75 %) à la fin pendant 100 s, dont 70 s sans un seul symbole nouveau. Avec
 le carrousel P0 (DOSSIER §7.1), chaque voie visite les blocs l'un après l'autre (K sources puis
 R réparations) et un bloc manqué ne repasse qu'à la visite suivante d'une voie. Deux causes,
-mesurées en simulation logique (rapport `docs/reports/M4_ordonnancement.md`) :
+mesurées en simulation logique (rapport `research/reports/M4_ordonnancement.md`) :
 
 1. **Doublons entre voies.** Les sources (ESI < K) sont communes aux voies. Les quatre voies
    partent à floor(lane·C/4) mais H, V, D vont deux fois plus vite que B : elles rattrapent les

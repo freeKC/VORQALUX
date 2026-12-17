@@ -4,8 +4,8 @@
 # - `run` : rejeu de la rafale réelle A-d1 par le front produit (vq-fast), comparaison au labo,
 #   étalonnages oracle et aveugles, décodage LDPC (vq-softfec) en coset, CSV.
 # vq-lab-core n'y sert QUE de vérité terrain (bits affichés) et de comparaison (front du labo,
-# rendu des vecteurs) ; rien n'est modifié dans lab/. Mode d'emploi : src/main.rs et
-# docs/reports/FF1_L1_rejeu.md.
+# rendu des vecteurs) ; rien n'est modifié dans research/lab/. Mode d'emploi : src/main.rs et
+# research/reports/FF1_L1_rejeu.md.
 [package]
 name = "ff1-labreplay"
 license = "Apache-2.0"
@@ -22,7 +22,7 @@ vq-wire = { path = "../../wire" }
 # Homographie et motifs ArUco de la caméra synthétique partagée avec les tests
 # (tests/common/synth.rs, inclus par #[path]).
 vq-phy = { path = "../../phy" }
-vq-lab-core = { path = "../../../lab/crates/vq-lab-core" }
+vq-lab-core = { path = "../../../research/lab/crates/vq-lab-core" }
 # Lot L3 : canal optique synthétique (commande `sim`, SIMULATION) ; déjà dépendance de
 # vq-lab-core, aucune version nouvelle.
 vq-sim = { path = "../../sim" }

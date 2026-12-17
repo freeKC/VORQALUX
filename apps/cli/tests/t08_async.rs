@@ -1,7 +1,7 @@
 //! T08 (DOSSIER §12) : réception asynchrone ; 20 offsets de départ × pertes de paquets
 //! indépendantes 10 % et 30 % et pertes en rafales, transport LOGIQUE (`logical`).
 //!
-//! La campagne complète (rapport `docs/reports/T08_logical.md`) est lourde ; elle est ignorée
+//! La campagne complète (rapport `research/reports/T08_logical.md`) est lourde ; elle est ignorée
 //! par défaut et se lance par :
 //! `cargo test -p vorqalux-lab --release --test t08_async -- --ignored --nocapture`
 //!
@@ -283,7 +283,7 @@ fn t08_full_campaign_writes_report() {
         t.elapsed().as_secs_f64()
     );
     let path = repo_root()
-        .join("docs")
+        .join("research")
         .join("reports")
         .join("T08_logical.md");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();

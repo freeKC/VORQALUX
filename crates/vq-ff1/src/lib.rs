@@ -2,7 +2,7 @@
 //! `docs/product/SDK_ARCHITECTURE.md` § 17 : modules de format sortis de `vq-fast`, déplacés à
 //! l'identique ; `vq-fast` (réception FF1) les réexporte sous leurs anciens chemins
 //! (`vq_fast::ff1::…`, `vq_fast::layout`, `vq_fast::header`, `vq_fast::interleave`,
-//! `vq_fast::labgen`). La spécification normative est `docs/reports/FF1_L3_format.md` (§2).
+//! `vq_fast::labgen`). La spécification normative est `research/reports/FF1_L3_format.md` (§2).
 //!
 //! | Module | Contenu |
 //! |---|---|

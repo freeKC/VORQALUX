@@ -1,5 +1,5 @@
 //! `ff1-labreplay ff1-cap` : MODÈLE DE CANAL MESURÉ d'une rafale FF1 à l'échelle de la cellule
-//! (REJEU hors ligne, pas un transfert) : budget de capacité (`docs/reports/CAPACITE_budget.md`).
+//! (REJEU hors ligne, pas un transfert) : budget de capacité (`research/reports/CAPACITE_budget.md`).
 //!
 //! Même chaîne que `ff1-edge` ([`crate::ff1edge`]) : récepteur du PRODUIT (`Ff1Receiver`, réglages
 //! de `vorqalux-lab fast-decode`, observations gardées), homographie recalculée comme le front du

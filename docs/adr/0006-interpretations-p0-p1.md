@@ -84,7 +84,7 @@ normative »).
 - **P0-S** (3 × 2 tuiles, DOSSIER §4.1) : non implémenté ; `RxProfile` (`crates/phy/src/rxprofile.rs`)
   prépare l'ajout d'autres profils.
 - Les seuils de décision et la LUT n'ont été validés que sur canal **simulé** (`vq-sim`, préréglages
-  non calibrés sur un matériel) et sur captures d'écran GDI (`docs/reports/M3_desktop.md` §4) ;
+  non calibrés sur un matériel) et sur captures d'écran GDI (`research/reports/M3_desktop.md` §4) ;
   aucun corpus de captures caméra réelles.
 
 ## Preuves
@@ -103,6 +103,6 @@ normative »).
 
 - Un second implémenteur (oracle indépendant, autre plateforme) doit reprendre ces choix pour
   produire des pixels identiques ; ils ne figurent pas dans les fixtures du kit, sauf ce que
-  `fixtures/v1.json` contraint déjà.
+  `docs/spec/fixtures/v1.json` contraint déjà.
 - Les seuils `erasure_threshold`/`max_erasures` et ceux des conseils Android (3 et 5 px par
-  macro-cellule, CRC B < 30 %, `docs/reports/M3_android.md` §7) restent à calibrer sur matériel.
+  macro-cellule, CRC B < 30 %, `research/reports/M3_android.md` §7) restent à calibrer sur matériel.

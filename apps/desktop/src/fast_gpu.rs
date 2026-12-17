@@ -4,7 +4,7 @@
 //! modifié.
 //!
 //! Conversion luma → valeur affichée : IDENTIQUE à celle de `lab-tx` pour ses conditions
-//! binaires (`lab/apps/lab-tx/src/gpu.rs`, `lab/docs/EMETTEUR.md` §3) : l'octet de la texture
+//! binaires (`research/lab/apps/lab-tx/src/gpu.rs`, `research/lab/docs/EMETTEUR.md` §3) : l'octet de la texture
 //! `R8Uint` est lu par `textureLoad` à la coordonnée entière du pixel, et le shader écrit
 //! `(v, v, v) / 255` dans une cible **non sRGB** (`Bgra8Unorm`, sinon `Rgba8Unorm`) : la
 //! conversion flottant → UNORM restitue exactement l'octet `v` (code sRGB, aucun second gamma).

@@ -1,11 +1,11 @@
 //! Comparaison des ordonnancements par SIMULATION LOGIQUE au niveau paquet (ADR 0010,
-//! `docs/reports/M4_ordonnancement.md`). Aucun résultat de ce programme n'est une mesure
+//! `research/reports/M4_ordonnancement.md`). Aucun résultat de ce programme n'est une mesure
 //! optique ni matérielle.
 //!
 //! ```text
 //! cargo run --release -p vq-sched --example sched_compare -- \
 //!     --chunks 16,128,400,4096 --seeds 40,20,10,4 \
-//!     --trace docs/reports/data/m3_essai2_trace_apres_reprise.jsonl --out m4.jsonl
+//!     --trace research/reports/data/m3_essai2_trace_apres_reprise.jsonl --out m4.jsonl
 //! ```
 //!
 //! Politiques : `p0` carrousel P0 ; `r1s` permutation affine R1-S ; `winW` entrelacement par

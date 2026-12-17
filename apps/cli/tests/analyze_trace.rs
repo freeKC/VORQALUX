@@ -4,7 +4,7 @@
 //!     puis analyse : objet `funnel` aux bonnes lignes, invariants du contrat sur la trace,
 //!     bilan `emission` cohérent, `utile_final × durée = taille du fichier`, ordre des débits ;
 //! (b) traces matérielles réelles de l'essai 2 (format 0.1.0, sans `funnel`) : faits établis
-//!     par `docs/reports/M3_physique_essai2.md` (addendum) et `M4_etude_fragments.md` ;
+//!     par `research/reports/M3_physique_essai2.md` (addendum) et `M4_etude_fragments.md` ;
 //! (c) entrées corrompues ou hostiles : lignes invalides comptées, aucune panique.
 
 mod common;
@@ -310,7 +310,7 @@ fn sim_trace_and_tx_report_satisfy_funnel_invariants() {
 /// champs historiques, faits établis par les rapports d'essai.
 #[test]
 fn real_trial2_traces_reproduce_established_facts() {
-    let data = repo_root().join("docs/reports/data");
+    let data = repo_root().join("apps/cli/tests/fixtures/m3_essai2");
     let t1 = data.join("m3_essai2_trace_avant_arret.jsonl");
     let t2 = data.join("m3_essai2_trace_apres_reprise.jsonl");
     let tx = data.join("m3_essai2_tx.json");
@@ -788,7 +788,7 @@ fn logical_and_decode_frames_traces_carry_the_funnel() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Corrections après relecture (docs/reports/M4_instrumentation_analyse.md §7)
+// Corrections après relecture (research/reports/M4_instrumentation_analyse.md §7)
 // ---------------------------------------------------------------------------------------------
 
 const CHUNK: u64 = 262_144;

@@ -1,13 +1,13 @@
 //! `vq-fast`, profil rapide FF1 (ADR 0012) : front de réception porté du labo (lot L1) et format
 //! FF1 complet hors E/S (lot L3, module [`ff1`] : bandeau, géométrie, blocs, rendu, récepteur
-//! aveugle ; spécification dans `docs/reports/FF1_L3_format.md`).
+//! aveugle ; spécification dans `research/reports/FF1_L3_format.md`).
 //!
 //! Depuis MIG-4, le format (lab-frame et FF1), la permutation des cellules et le rendu sont
 //! définis dans la crate `vq-ff1` ; ils restent accessibles ici sous leurs anciens chemins
 //! ([`header`], [`interleave`], [`labgen`], [`layout`], modules de format de [`ff1`]).
 //!
 //! Cette crate n'est branchée nulle part et ne fait aucune E/S. Elle porte PAR COPIE ADAPTÉE le
-//! front du labo (`lab/crates/vq-lab-core`, qui reste intact et dont la crate ne dépend pas)
+//! front du labo (`research/lab/crates/vq-lab-core`, qui reste intact et dont la crate ne dépend pas)
 //! pour le seul binaire dense, et y ajoute ce que le produit fera en plus du labo :
 //!
 //! - [`front`] : marqueurs ArUco 0..3 et homographie, bandeaux d'en-tête (RS(32,24) + CRC32C),
@@ -37,12 +37,12 @@
 //! `lab_frame_vectors.txt` (empreintes du rendu d'une trame réduite, niveaux des pilotes,
 //! permutation « etat ») et `lab_front_vectors.txt` (sorties du front du labo sur les captures
 //! synthétiques dégradées de `tests/common/synth.rs`, fichier que l'outil inclut aussi). Si
-//! `synth.rs` change, les régénérer. Régénération (aucune modification de `lab/`) :
+//! `synth.rs` change, les régénérer. Régénération (aucune modification de `research/lab/`) :
 //!
 //! ```text
 //! source tools/env.sh
 //! cd crates/fast/labreplay
-//! cp ../../../lab/Cargo.lock .        # mêmes versions que le labo, résolution hors ligne
+//! cp ../../../research/lab/Cargo.lock .        # mêmes versions que le labo, résolution hors ligne
 //! CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/ff1-labreplay \
 //!     cargo run --release --offline -- vectors ../tests/vectors
 //! rm Cargo.lock                       # non versionné
@@ -50,7 +50,7 @@
 //! ```
 //!
 //! Le rejeu de la rafale réelle A-d1 (`labreplay run`) est décrit dans
-//! `docs/reports/FF1_L1_rejeu.md`.
+//! `research/reports/FF1_L1_rejeu.md`.
 //!
 //! # Features
 //!

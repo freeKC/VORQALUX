@@ -47,7 +47,7 @@ pub const DEFAULT_MAX_RAW_MB: u64 = 1024;
 pub const MAX_RENDER_THREADS: usize = 32;
 /// Fils de rendu par défaut : pool borné de 8 fils. Choisi sur la campagne hors écran du lot L5
 /// (3200 × 2000, PC partagé chargé à 57-73 %) : fil unique p50 133 à 145 ms, pool de 4 fils
-/// p99 ≈ 75 ms, pool de 8 fils p99 ≈ 52 à 60 ms (docs/reports/FF1_L5_emetteur.md §4). Le
+/// p99 ≈ 75 ms, pool de 8 fils p99 ≈ 52 à 60 ms (research/reports/FF1_L5_emetteur.md §4). Le
 /// lot L3 avait trouvé l'inverse sous une autre charge (fil unique le plus régulier) : à
 /// remesurer sur le PC émetteur au repos.
 pub const DEFAULT_RENDER_THREADS: usize = 8;

@@ -29,7 +29,7 @@
 //! récepteur limité `C · (K + 2) / (symboles de données par état reçus en moyenne)`.
 //!
 //! Format d'un motif de pertes (`--loss-pattern`, produit par
-//! `docs/reports/data/ff1_L4/motifs.py`) : CSV à en-tête `rang,blocs,perdus,liste`, une ligne par
+//! `research/reports/data/ff1_L4/motifs.py`) : CSV à en-tête `rang,blocs,perdus,liste`, une ligne par
 //! état AFFICHÉ dans l'ordre d'affichage ; `blocs` = blocs de l'état (doit égaler celui du
 //! format simulé), `perdus` = nombre de blocs perdus, `liste` = rangs des blocs perdus séparés
 //! par `;` (vide si aucun, `*` si tous : état jamais vu). L'état `s` de la simulation subit les

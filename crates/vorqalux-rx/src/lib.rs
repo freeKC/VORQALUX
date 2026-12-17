@@ -69,7 +69,7 @@
 //!   (API interne de la FFI, noms et codes compris), sans les API du § 6 ci-dessus ; `vq-ffi`
 //!   dépend de la façade, jamais l'inverse. La CLI de recherche en emploie la fenêtre de
 //!   paquets, l'analyse d'étiquette et le verdict de repli, et garde sa propre politique
-//!   d'ingestion FF1, voulue (MIG-7c, `docs/reports/MIG7C_duplication_ingestion.md`) ;
+//!   d'ingestion FF1, voulue (MIG-7c, `research/reports/MIG7C_duplication_ingestion.md`) ;
 //!   l'ingestion FF1 (`Ff1Ingest`) vit dans `vq-rx`, qui ne dépend plus du décodeur (MIG-7b).
 //! - Pas de features Cargo (`experimental`, `fs`, `threads`…) : P0 et FF1 sont toujours
 //!   compilés, les codes expérimentaux se refusent à l'exécution (`Ff1CodeSet`).

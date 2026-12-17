@@ -1,6 +1,6 @@
 //! `ff1-labreplay ff1-blocs` : MESURES PRÉLIMINAIRES PAR REJEU pour la piste (3) (densité +
-//! arrangement) et les super-blocs, SANS RIEN FILMER (`docs/reports/ARCHITECTURES_mesures_preliminaires.md`,
-//! section 7.3 de `docs/reports/ANTERIORITE_multipriorite.md`). REJEU hors ligne, pas un transfert.
+//! arrangement) et les super-blocs, SANS RIEN FILMER (`research/reports/ARCHITECTURES_mesures_preliminaires.md`,
+//! section 7.3 de `research/reports/ANTERIORITE_multipriorite.md`). REJEU hors ligne, pas un transfert.
 //!
 //! Principe : une rafale FF1 affiche des cellules binaires indépendantes et équiprobables. On
 //! CONDITIONNE après coup sur le motif émis : parmi les blocs alignés n × n de la grille de

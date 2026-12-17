@@ -6,7 +6,7 @@
 //! n'accepte E3 et inversement. Aucun mapping PHY n'est défini ici : E3 n'est pas émis.
 //!
 //! Le module fournit aussi la dérivation déterministe de l'équation (fenêtre, stripe, blocs),
-//! validée contre `fixtures/research_v2.json`.
+//! validée contre `docs/spec/fixtures/research_v2.json`.
 
 use sha2::{Digest, Sha256};
 

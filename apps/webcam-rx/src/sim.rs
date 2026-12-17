@@ -1,5 +1,5 @@
 //! Source simulée : rejoue un jeu `vqlab-capture-1` (`meta.json`, `frames.jsonl`, `luma.raw` ;
-//! `lab/docs/FORMAT.md` § 7) par la même interface que la webcam, à la cadence de ses
+//! `research/lab/docs/FORMAT.md` § 7) par la même interface que la webcam, à la cadence de ses
 //! horodatages (accélérée ou ralentie par un facteur) ou au plus vite. Lecture en flux : une ligne
 //! et un plan à la fois, le jeu n'est jamais chargé en mémoire. Le jeu n'est jamais modifié.
 //!

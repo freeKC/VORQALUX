@@ -48,6 +48,7 @@ python site/build.py                 # construit site/dist/
 python site/check.py                 # contrôle site/dist/ et les sources (code 1 si erreur)
 python site/build.py --serve         # construit puis sert sur http://127.0.0.1:8000/
 python site/build.py --serve --port 8765
+python site/build.py --media <dossier des films>   # avec les films (voir Films)
 ```
 
 Le contenu de `site/dist/` est tout le site : c'est ce dossier, avec son `.htaccess`, qui part sur
@@ -62,7 +63,7 @@ contient pas les mots qu'il refuse) ni lien réservé aux testeurs de Google Pla
 par les règles d'écriture, en anglais et en français (expression `banned` de `check.py`, dont les
 qualificatifs de sécurité qui ne sont pas acquis : « sécurisé », « certifié », « inviolable », « diode de données »…, et les
 promesses de confidentialité ou de sens unique « physique » retirées après relecture) ;
-aucun titre en question rhétorique hors de la FAQ ; poids total sous 20 Mio (avertissement si le site seul, hors vidéo et hors démonstration, dépasse 5 Mio), CSS sous
+aucun titre en question rhétorique hors de la FAQ ; poids hors films sous 20 Mio (avertissement si le site seul, hors vidéo, films et démonstration, dépasse 5 Mio), poids total de `dist/` sous la limite de l'hébergement (100 Mo : erreur au-delà de 95 Mo, avertissement au-delà de 80 Mo, 1 Mo = 10^6 octets) ; films (voir Films) ; CSS sous
 120 Ko et scripts sous 150 Ko ; chaque page dans les deux langues avec `lang`, titre et
 description uniques (titre de 15 à 75 caractères, description de 70 à 160), un seul `h1`, `canonical`, `hreflang`
 réciproques, JSON-LD valide et textes alternatifs ; `sitemap.xml` cohérent avec les pages ;
@@ -97,6 +98,8 @@ sécurité) et échoue s'il voit une requête vers un autre hôte.
 | `data/targets.json` | **statut des cibles et des SDK** : le seul fichier à modifier à chaque release |
 | `data/site.json` | domaine, dépôt, pages et leurs adresses par langue, navigation et colonnes du pied de page, libellés communs, éditeur (APROGSYS) et hébergeur (OVH) des mentions légales, vidéo, vérification Search Console |
 | `data/compare.json` | tableau comparatif (méthodes, critères, valeurs `y`, `n`, `v` ou texte, colonne courte de l'accueil par `short`) employé par `{{compare:short}}` et `{{compare:full}}` ; n'y mettre que des faits vérifiables sur les autres méthodes |
+| `data/films.json` | films du projet (fichiers par langue, taille, durée, date de publication, titre et description EN et FR), placés par `{{film:ID}}` ; voir Films |
+| `static/film/` | sous-titres `.vtt` des films (les `.mp4` et les affiches `.jpg` restent hors dépôt) |
 | `data/media.json` | captures et schémas dérivés (nom, taille, cadre de téléphone, textes alternatifs EN et FR) employés par `{{shot:ID|légende}}` |
 | `content/en/*.html`, `content/fr/*.html` | corps de chaque page ; en-tête `title:`, `description:`, `keywords:` (facultatif), `hero: on` (scène du bandeau), `head: demo` (page de démonstration), puis une ligne `---` |
 | `content/404.html` | page d'erreur bilingue |
@@ -131,12 +134,12 @@ est en français), le schéma `assets/diagrams/07-principe-<langue>.png`, et les
 192 et 512 px tirées de `assets/brand/app-icon-dark.png` (favicon PNG, icône Apple, manifeste Web).
 
 Macros des pages : `{{url:page}}` (adresse d'une page dans la langue courante), `{{report:NOM}}`
-(rapport `docs/reports/NOM.md` sur GitHub ; la construction échoue si le rapport n'existe pas),
+(rapport `research/reports/NOM.md` sur GitHub ; la construction échoue si le rapport n'existe pas),
 `{{repo}}` et `{{repo:chemin}}`, `{{diagram:ID|texte alternatif}}`, `{{shot:ID|légende}}`
 (image de `media.json`, dans un cadre de téléphone dessiné en CSS si demandé), `{{banner}}`, et les
 blocs engendrés depuis les données : `{{status-grid}}`, `{{targets}}`, `{{sdk}}`,
 `{{demo-install}}`, `{{owner}}`, `{{privacy-policy}}`, `{{brand-assets}}`, `{{palette}}`,
-`{{marquee}}` (bandeau défilant des cibles), `{{breadcrumb}}`, `{{video}}`, `{{hero-art}}`,
+`{{marquee}}` (bandeau défilant des cibles), `{{breadcrumb}}`, `{{video}}`, `{{film:ID}}` (section d'un film de `films.json`), `{{hero-art}}`,
 `{{icon:NOM}}`, `{{head-art:NOM}}` et `{{vignette:NOM}}` (dessins de `art.py`), `{{scene:NOM}}`, `{{plate}}` (vraie
 trame FF1 annotée), `{{chart:h}}` et `{{chart:i}}` (mesures des séances H et I redessinées en
 points), `{{conversions}}` (durées calculées à partir des débits mesurés, libellées comme calcul),
@@ -164,6 +167,60 @@ puis renseigner `video.file`, `video.poster` (et les sous-titres `.vtt` facultat
 `data/site.json`. L'emplacement apparaît alors sur l'accueil et la page de démonstration, derrière
 un avertissement de photosensibilité, sans lecture automatique (`preload="none"`). Tant que le
 fichier n'existe pas, rien n'apparaît.
+
+## Films
+
+Deux films d'animation avec voix off, en anglais et en français : le film de 72 s (1920 × 1080) sur
+l'accueil, sous le bandeau défilant, et sa version courte de 30 s, verticale (720 × 1280), sur la
+page Télécharger, après les images de l'application Android (le visiteur y arrive souvent depuis
+un téléphone). Une seule occurrence de chaque film par langue.
+
+- Les `.mp4` (de 4 à 15 Mo chacun) et les affiches `.jpg` ne sont pas dans le dépôt : ils restent dans le
+  dossier des films du propriétaire (fichiers `.mp4`, affiches et sous-titres de même nom), et
+  `python site/build.py --media <dossier>` copie ceux que déclare `data/films.json` vers
+  `dist/media/` (films) et `dist/assets/film/` (affiches). Un fichier déclaré mais absent, ou dont la durée (à
+  une seconde près) ou la taille diffère des données, arrête la construction avant qu'elle
+  n'efface la précédente ; un index MP4 placé
+  après les données donne un avertissement (réencoder avec `-movflags +faststart`).
+- Sans `--media`, le site se construit sans aucune section film, et la construction comme
+  `check.py` le signalent par un avertissement.
+- Les sous-titres `.vtt` (texte fourni par le propriétaire, à ne pas réécrire) sont dans
+  `static/film/`, copiés vers `dist/assets/film/` avec les films.
+- Chaque section : lecteur natif (`controls`, `preload="none"`, `playsinline`, affiche, largeur et
+  hauteur), sous-titres de la langue (`<track kind="captions" default>`), jamais de lecture
+  automatique, aucun script ni service tiers ; la politique de sécurité (`media-src 'self' blob:`)
+  suffit. Dessous, la transcription dans un `<details>`, tirée du `.vtt` à la construction, sans
+  horodatages : un nouveau paragraphe après un silence d'au moins 0,5 s entre deux répliques. Les
+  répliques des films s'enchaînent souvent à 0,1 ou 0,2 s : le film de 72 s donne 7 (EN) et
+  8 (FR) paragraphes, le film de 30 s un seul. Pas d'avertissement de photosensibilité.
+- Référencement : `VideoObject` dans le JSON-LD de la page (nom, description, affiche, date et
+  heure de publication avec fuseau, durée ISO 8601, adresse du fichier, langue, transcription), balises `og:video` (l'`og:image`
+  reste), extension vidéo de Google dans `sitemap.xml` (`video:video`) ; `.htaccess` avec
+  `AddType video/mp4` et `text/vtt`, et un cache d'un an (`immutable`) pour les films copiés,
+  nommés un par un.
+- YouTube : champ facultatif `youtube` par film et par langue (`null` tant que la version n'y est
+  pas). Renseigné, il ajoute un lien discret « Voir sur YouTube » sous le lecteur (lien simple, ni
+  lecteur intégré ni script de YouTube, la politique de sécurité ne change pas) et un `sameAs` au
+  `VideoObject` ; `contentUrl` reste le fichier du site, sans `embedUrl`. La chaîne du projet
+  (`youtube` de `site.json`) donne une pastille « YouTube » dans le pied de page, à côté des liens
+  GitHub, et le `sameAs` du bloc `WebSite` (la chaîne est celle de VORQALUX, pas de l'éditeur).
+  `check.py` n'exige aucune de ces adresses.
+- `check.py` vérifie les sous-titres de chaque film déclaré ; si `dist/media/` existe :
+  que l'affiche de chaque film est dans `dist/assets/film/`,
+  qu'il ne contient que des films déclarés, que chaque film déclaré y est, dans chaque langue, avec
+  un lecteur sur une page et un `VideoObject` dont `contentUrl` vise son `.mp4` ; sur chaque page,
+  un `VideoObject` par lecteur de film (source sous `/media/` ; un `<video>` de la macro `{{video}}`
+  ne compte pas) et `og:video` ; que les adresses du JSON-LD, d'`og:video` et du plan du site
+  mènent à des fichiers de `dist/` ; le cache long et les types du `.htaccess`. Les films sont lus
+  dans les sources (`data/films.json`) : contrôler un `dist/` construit depuis une autre révision
+  le compare aux données courantes.
+- Poids : environ 62 Mo de films ; `dist/` complet (démonstration comprise) pèse environ 69 Mo.
+
+Remplacer un film : encoder le nouveau fichier (H.264 et AAC, `-movflags +faststart`) sous un
+**nouveau nom** (le cache des `.mp4` dure un an), le déposer dans le dossier des films avec son
+affiche (même nom, `.jpg`) ; copier les sous-titres dans `static/film/` ; mettre à
+jour `files`, `width`, `height`, `duration_seconds` et `published` dans `data/films.json`, puis
+reconstruire avec `--media` et contrôler. Retirer les anciens sous-titres de `static/film/`.
 
 Google Search Console : après la mise en ligne, renseigner `search_console.meta_content` (balise
 meta) ou `search_console.file_name` (fichier `google….html` écrit à la racine).
@@ -305,8 +362,9 @@ lien symbolique ; noms de fichiers en ASCII minuscule sans espace, contrôlés p
   `Referrer-Policy: no-referrer`, `Permissions-Policy` sans caméra, micro ni géolocalisation
   (caméra permise au site lui-même sur la page Essayer, dans un bloc `<If>`, si le récepteur est
   installé) ; `Strict-Transport-Security` (un an), envoyé sans condition parce que le TLS se termine chez l'hébergeur en amont d'Apache (un navigateur l'ignore en http, RFC 6797 § 8.1) ;
-- cache : un an (`immutable`) pour `site.<empreinte>.css` et `demo.<empreinte>.js`, un jour pour
-  les autres fichiers, `no-cache` pour le HTML ;
+- cache : un an (`immutable`) pour `site.<empreinte>.css`, `demo.<empreinte>.js` et les films de
+  `/media/`, un jour pour les autres fichiers, `no-cache` pour le HTML ; types `video/mp4` et
+  `text/vtt` déclarés ;
 - compression `mod_deflate` sous `<IfModule>`.
 
 Prudence au premier dépôt : si l'hébergeur refuse une directive (`Options -MultiViews`, bloc `<If>`

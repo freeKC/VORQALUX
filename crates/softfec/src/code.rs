@@ -1,5 +1,5 @@
 //! Codes LDPC « répétition-accumulation irréguliers » (IRA) systématiques, construits EXACTEMENT
-//! comme ceux du labo (`lab/crates/vq-lab-core/src/ldpc.rs`, `LdpcCode::ira` et
+//! comme ceux du labo (`research/lab/crates/vq-lab-core/src/ldpc.rs`, `LdpcCode::ira` et
 //! `LdpcCode::standard`) : même tirage SplitMix64, même ordre des opérations, même graine
 //! canonique, mêmes profils et facteurs de normalisation par défaut. La matrice de parité d'un
 //! code standard est donc bit à bit celle que le labo a évaluée (CODES.md §2.5, §4) ; les
@@ -69,7 +69,7 @@ pub const FF1_CODES: [(u8, usize, u32, u32); 4] = [
 ];
 
 /// Codes FF1 alignés EXPÉRIMENTAUX de rendement élevé (lot « hauts rendements »,
-/// `docs/reports/FF1_hauts_rendements.md`) : `(identifiant, n, num, den)`, même construction et
+/// `research/reports/FF1_hauts_rendements.md`) : `(identifiant, n, num, den)`, même construction et
 /// même alignement `k = 96 + 2 048·m` que [`FF1_CODES`] :
 ///
 /// | Id | Code | Rendement | m | Charge utile |

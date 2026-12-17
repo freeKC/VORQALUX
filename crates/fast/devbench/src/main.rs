@@ -76,7 +76,7 @@ use vq_fast::ff1::Ff1ReceiverConfig;
 
 use util::{sha256_hex, Args, Range};
 
-/// Empreinte des sources compilées (posée par tools/ff1_bench_phone.sh au moment du build).
+/// Empreinte des sources compilées (posée par research/tools/ff1_bench_phone.sh au moment du build).
 const SOURCES: Option<&str> = option_env!("VQ_BENCH_SOURCES");
 
 /// Empreinte de la configuration du récepteur et des décodeurs (identique sur PC et téléphone
@@ -99,7 +99,7 @@ fn header(cmd: &str) -> Value {
         "outil": "vq_fast_bench",
         "commande": cmd,
         "version": env!("CARGO_PKG_VERSION"),
-        "sources": SOURCES.unwrap_or("non renseignée (construit hors de tools/ff1_bench_phone.sh)"),
+        "sources": SOURCES.unwrap_or("non renseignée (construit hors de research/tools/ff1_bench_phone.sh)"),
         "cible": format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS),
         "profil": if cfg!(debug_assertions) { "debug" } else { "release" },
         "empreinte_configuration": fp,
@@ -111,7 +111,7 @@ fn header(cmd: &str) -> Value {
 fn usage() -> ExitCode {
     eprintln!(
         "usage : vq_fast_bench info|stages|realtime|ldpc|ingest|thermal|excerpt|compare [--out DOSSIER] [--label NOM] [options]\n\
-         (aide détaillée : en-tête de crates/fast/devbench/src/main.rs, docs/reports/FF1_L8a_banc_appareil.md)"
+         (aide détaillée : en-tête de crates/fast/devbench/src/main.rs, research/reports/FF1_L8a_banc_appareil.md)"
     );
     ExitCode::from(2)
 }

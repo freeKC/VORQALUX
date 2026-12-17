@@ -20,7 +20,7 @@
 //! `unsafe`, interdit dans le dépôt). Restent celles que `rayon` peut faire en interne en mode
 //! parallèle.
 //!
-//! Coût (TEST, `ff1_bench render`, `docs/reports/FF1_L3_format.md` §5.7) : le mode parallèle
+//! Coût (TEST, `ff1_bench render`, `research/reports/FF1_L3_format.md` §5.7) : le mode parallèle
 //! sur le pool global de `rayon` (un fil par cœur) est le plus rapide au repos mais le plus
 //! exposé à la charge de la machine (un fil retardé retarde l'état : p99 jusqu'à 282 ms sous
 //! charge) ; un seul fil ([`Ff1Renderer::set_parallel`]) est le plus lent en médiane mais le

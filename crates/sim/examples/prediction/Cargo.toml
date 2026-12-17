@@ -1,5 +1,5 @@
 # Campagne de PRÉDICTION par simulation du premier transfert physique (rapport
-# docs/reports/M3_prediction_physique.md).
+# research/reports/M3_prediction_physique.md).
 #
 # Paquet autonome (sa propre racine de workspace) : il dépend de vq-sim, vq-phy, vq-sched, vq-rx et
 # de la bibliothèque de la CLI sans modifier aucun manifeste du dépôt. Cargo ne le découvre pas

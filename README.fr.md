@@ -7,7 +7,7 @@
 <p align="center"><b>Les données voyagent par la lumière.</b><br>
 Le protocole ouvert de transfert optique de fichiers : d'un écran à une caméra, dans un seul sens, sans réseau.</p>
 
-<p align="center"><a href="https://vorqalux.com/fr/">vorqalux.com</a> · <a href="https://vorqalux.com/fr/essayer/">Essayer dans le navigateur</a> · <a href="README.md">English version</a> · <a href="#résultats-mesurés">Résultats</a> · <a href="#pour-les-développeurs">SDK</a> · <a href="#construire-depuis-les-sources">Construire</a></p>
+<p align="center"><a href="https://vorqalux.com/fr/">vorqalux.com</a> · <a href="https://vorqalux.com/fr/essayer/">Essayer dans le navigateur</a> · <a href="https://youtu.be/YA-8S9y9eqA">Le film (72 s)</a> · <a href="https://youtu.be/T2KA5khqAA0">Tutoriel développeurs</a> · <a href="README.md">English version</a> · <a href="#résultats-mesurés">Résultats</a> · <a href="#pour-les-développeurs">SDK</a> · <a href="#construire-depuis-les-sources">Construire</a></p>
 
 > [!WARNING]
 > **Le signal scintille.** Pendant l'envoi, l'écran change d'image une vingtaine de fois par
@@ -57,20 +57,20 @@ Kio = 1 024 octets.
 
 | Quoi | Résultat | Étiquette | Rapport |
 |---|---|---|---|
-| Meilleur débit utile, décodé hors ligne sur PC | Un fichier de 30 Mio filmé en 23,6 s, reconstruit avec un SHA-256 identique : 1 303,5 Kio/s au réglage retenu pour le profil rapide FF1 (1 745,4 Kio/s à un réglage expérimental) ; une exécution par réglage, 4 décembre 2026 | MESURE | [FF1_seanceB.md](docs/reports/FF1_seanceB.md) |
-| Temps réel sur le téléphone, critères publiés d'avance | Un fichier de 12 Mio reconstruit sur le téléphone pendant la capture dans les 8 essais comptés, en 15,41 à 23,02 s, soit 534 à 797 Kio/s (réglage de laboratoire, ouverture de la caméra et visée exclues) ; 10 décembre 2026 | MESURE | [H_seance.md](docs/reports/H_seance.md) |
-| Depuis une page web dans Chrome | 8 Mio envoyés par l'émetteur du navigateur vers l'application Android, téléphone tenu à la main, en 34,5 à 38,3 s (214 à 237 Kio/s, estimation bornée, exécution unique) ; puis 1 Mio en plein écran en moins de 5 s, arrêt immédiat ; 16 décembre 2026 | MESURE | [WEB_premiers_essais.md](docs/reports/WEB_premiers_essais.md) |
-| À 64 cm environ, capture en 1280 × 720 | Fichier reconstruit en temps réel 4 fois sur 4, en 41,3 à 41,5 s, avec le réglage du récepteur adopté depuis par défaut ; 11 décembre 2026 | MESURE | [I_seance.md](docs/reports/I_seance.md) |
-| Interrompu, puis repris | Un transfert de 4 Mio arrêté de force, repris, reconstruit avec un SHA-256 identique ; 2 décembre 2026 | MESURE | [M3_physique_essai2.md](docs/reports/M3_physique_essai2.md) |
-| Une émission, six modes de capture à la suite | Fichier reconstruit dans cinq modes, de 3840 × 2160 à 640 × 360, décodé hors ligne ; le critère de large plage, enregistré d'avance, n'est pas atteint | MESURE | [G_seance.md](docs/reports/G_seance.md) |
-| De l'écran d'un téléphone à la webcam d'un ordinateur portable | Un fichier de 1 Mio reconstruit en temps réel à 36,7 Kio/s, réglages experts, une seule webcam ; 13 décembre 2026 | MESURE | [SEANCE_webcam_2026-12-13.md](docs/reports/SEANCE_webcam_2026-12-13.md) |
-| Couche de transport seule | 100 Gio avec 10 % de pertes de paquets indépendantes, SHA-256 identique, sans canal optique | SIMULATION | [T09_logical_100GiB.md](docs/reports/T09_logical_100GiB.md) |
+| Meilleur débit utile, décodé hors ligne sur PC | Un fichier de 30 Mio filmé en 23,6 s, reconstruit avec un SHA-256 identique : 1 303,5 Kio/s au réglage retenu pour le profil rapide FF1 (1 745,4 Kio/s à un réglage expérimental) ; une exécution par réglage, 4 décembre 2026 | MESURE | [FF1_seanceB.md](research/reports/FF1_seanceB.md) |
+| Temps réel sur le téléphone, critères publiés d'avance | Un fichier de 12 Mio reconstruit sur le téléphone pendant la capture dans les 8 essais comptés, en 15,41 à 23,02 s, soit 534 à 797 Kio/s (réglage de laboratoire, ouverture de la caméra et visée exclues) ; 10 décembre 2026 | MESURE | [H_seance.md](research/reports/H_seance.md) |
+| Depuis une page web dans Chrome | 8 Mio envoyés par l'émetteur du navigateur vers l'application Android, téléphone tenu à la main, en 34,5 à 38,3 s (214 à 237 Kio/s, estimation bornée, exécution unique) ; puis 1 Mio en plein écran en moins de 5 s, arrêt immédiat ; 16 décembre 2026 | MESURE | [WEB_premiers_essais.md](research/reports/WEB_premiers_essais.md) |
+| À 64 cm environ, capture en 1280 × 720 | Fichier reconstruit en temps réel 4 fois sur 4, en 41,3 à 41,5 s, avec le réglage du récepteur adopté depuis par défaut ; 11 décembre 2026 | MESURE | [I_seance.md](research/reports/I_seance.md) |
+| Interrompu, puis repris | Un transfert de 4 Mio arrêté de force, repris, reconstruit avec un SHA-256 identique ; 2 décembre 2026 | MESURE | [M3_physique_essai2.md](research/reports/M3_physique_essai2.md) |
+| Une émission, six modes de capture à la suite | Fichier reconstruit dans cinq modes, de 3840 × 2160 à 640 × 360, décodé hors ligne ; le critère de large plage, enregistré d'avance, n'est pas atteint | MESURE | [G_seance.md](research/reports/G_seance.md) |
+| De l'écran d'un téléphone à la webcam d'un ordinateur portable | Un fichier de 1 Mio reconstruit en temps réel à 36,7 Kio/s, réglages experts, une seule webcam ; 13 décembre 2026 | MESURE | [SEANCE_webcam_2026-12-13.md](research/reports/SEANCE_webcam_2026-12-13.md) |
+| Couche de transport seule | 100 Gio avec 10 % de pertes de paquets indépendantes, SHA-256 identique, sans canal optique | SIMULATION | [T09_logical_100GiB.md](research/reports/T09_logical_100GiB.md) |
 
 Depuis la séance G, chaque séance de mesure gèle ses critères et ses prédictions dans un registre
 publié avant les essais comptés ; les analyses ultérieures sont étiquetées DIAGNOSTIC et ne changent
 jamais le verdict. Les résultats qui manquent leur critère restent publiés. Deux récepteurs physiques
 filmant la même émission n'ont pas encore été essayés : le protocole de cette séance est écrit
-([DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md)).
+([DEUX_RECEPTEURS_protocole.md](research/reports/DEUX_RECEPTEURS_protocole.md)).
 
 ## Pour qui
 
@@ -104,7 +104,7 @@ Pour implémenter le protocole, partez de [docs/sdk/fr/protocol.md](docs/sdk/fr/
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), et vérifiez votre sortie :
 
 ```sh
-python reference_vectors.py --check
+python docs/spec/reference_vectors.py --check
 ```
 
 Une seconde implémentation éprouverait le format là où le code de référence ne le peut pas :
@@ -187,9 +187,10 @@ Les commandes ci-dessous sont celles consignées dans le dépôt.
 - Application Android : voir [apps/android/README.md](apps/android/README.md) (`./gradlew assembleDebug`,
   `./gradlew testDebugUnitTest` ; bibliothèques natives construites par `tools/build-android-libs.sh`).
 - Paquet de l'émetteur Web : `bash tools/build-web.sh`, voir [web/sender/README.md](web/sender/README.md).
-- Vecteurs de référence (bibliothèque standard de Python) : `python reference_vectors.py --check`,
-  `python research_vectors.py --check`, `python v3_vectors.py --check`.
-- Laboratoire optique : un espace de travail séparé, voir [lab/README.md](lab/README.md).
+- Vecteurs de référence (bibliothèque standard de Python) :
+  `python docs/spec/reference_vectors.py --check`, `python docs/spec/research_vectors.py --check`,
+  `python docs/spec/v3_vectors.py --check`.
+- Laboratoire optique : un espace de travail séparé, voir [research/lab/README.md](research/lab/README.md).
 
 À savoir : `tools/env.sh` prépare la chaîne d'outils de la machine de développement d'origine
 (chemins Windows) et ne fonctionnera pas tel quel ailleurs ; installez votre propre chaîne Rust, le
@@ -211,11 +212,10 @@ normalisez pas, certains fichiers sont comparés octet par octet.
 | `apps/android` | application Android `com.vorqalux.app` (Kotlin, Compose, Camera2) |
 | `apps/desktop` | application Windows `vorqalux.exe` (wgpu, egui) |
 | `apps/webcam-rx`, `apps/cli` | récepteur par webcam pour Windows ; outil de recherche en ligne de commande `vorqalux-lab` |
-| `lab/` | laboratoire optique, espace de travail séparé pour caractériser le canal écran vers caméra |
-| `docs/` | architecture, décisions d'architecture (`docs/adr`), rapports et leurs données (`docs/reports`), documentation des SDK (`docs/sdk`) |
+| `research/` | recherche, à part du produit : laboratoire optique (`research/lab`, espace de travail séparé pour caractériser le canal écran vers caméra), rapports de mesure et leurs données (`research/reports`), outils de banc (`research/tools`) |
+| `docs/` | architecture, décisions d'architecture (`docs/adr`), documentation des SDK (`docs/sdk`), documents de conception d'origine et vecteurs de référence (`docs/spec`) |
 | `site/` | source de [vorqalux.com](https://vorqalux.com/fr/) : générateur statique et contrôles |
 | `assets/` | identité visuelle : logos, bannières, schémas, palette |
-| racine | vecteurs de référence (`*_vectors.py`, `fixtures/`) et documents de conception d'origine |
 
 ## Feuille de route
 

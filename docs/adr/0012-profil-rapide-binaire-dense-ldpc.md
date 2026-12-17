@@ -14,8 +14,8 @@ référence fonctionnelle.
 
 ### Ce que la première mesure physique établit (préliminaire)
 
-Source : `docs/reports/LAB_seance1_premier_contact.md` (§1, §2, §4, §4 bis) et ses pièces
-`docs/reports/data/lab_seance1_20261203/`. Une rafale (A-d1), une visite de 6 états (≈ 0,4 s) par
+Source : `research/reports/LAB_seance1_premier_contact.md` (§1, §2, §4, §4 bis) et ses pièces
+`research/reports/data/lab_seance1_20261203/`. Une rafale (A-d1), une visite de 6 états (≈ 0,4 s) par
 condition, écran interne 3200 × 2000 (115,8 Hz mesurés), Galaxy S24+ posé à 32 cm, capture YUV
 3840 × 2160 à 30 i/s, pose 8 ms, ISO 77.
 
@@ -57,7 +57,7 @@ condition, écran interne 3200 × 2000 (115,8 Hz mesurés), Galaxy S24+ posé à
 ### Réserves qui pèsent sur toute la suite
 
 - **Étalonnage à bits connus** : l'écart avec un étalonnage aveugle n'a jamais été mesuré
-  (`lab/docs/CODES.md` §9.5). Le succès d'un bloc est jugé par oracle.
+  (`research/lab/docs/CODES.md` §9.5). Le succès d'un bloc est jugé par oracle.
 - **Le palier 500 n'est pas établi, même en rejeu** : au rendement 1/3, la borne basse
   conservatrice par états vaut 395,7 et 395,1 Kio/s (6 états). Il faut au moins 13 états sans
   échec pour que m/(m + 1,96²) × 649,1 ≥ 500 (CALCUL).
@@ -70,10 +70,10 @@ condition, écran interne 3200 × 2000 (115,8 Hz mesurés), Galaxy S24+ posé à
 
 ### Briques disponibles
 
-- Labo : format lab-frame v2 (`lab/docs/FORMAT.md` §3 à §5, `lab/crates/vq-lab-core/src/layout.rs`),
+- Labo : format lab-frame v2 (`research/lab/docs/FORMAT.md` §3 à §5, `research/lab/crates/vq-lab-core/src/layout.rs`),
   verrouillage, règles, recalage, égalisation (`frontend.rs`, `equalize.rs`), LLR (`llr.rs`,
   `softcode.rs`), évaluation hors ligne `vqlab codes` (longueurs et rendements libres tant que
-  n est divisible par le dénominateur), exigences pour le transport (`lab/docs/CODES.md` §9).
+  n est divisible par le dénominateur), exigences pour le transport (`research/lab/docs/CODES.md` §9).
 - Produit : `vq-softfec` (ADR 0011, branchée nulle part) ; `vq-rx` sait déjà ingérer des symboles
   entiers : `Receiver::ingest_symbol(tag, block, esi, &[u8; 256])` et `ingest_manifest`
   (`crates/rx/src/receiver.rs` l. 330 et 350) ; `vq-fountain` (T = 256) ; `vq-content` ; `vq-sched`
@@ -127,7 +127,7 @@ RÉCEPTEUR (vq-ffi FastSession, Camera2 YUV 3840×2160, plan Y seul)
 Deux jurés sur trois (temps réel, validation) placent la proposition « VQF-1 » (risque minimal)
 en tête ; le troisième (unidirectionnel) préfère « FF1 » (réutilisation). La décision prend le
 **cadre de VQF-1** : codes, trame et entrelacement mesurés comme référence de comparaison,
-premier lot de rejeu sans toucher `lab/`, transfert enregistré puis décodé hors ligne avant le
+premier lot de rejeu sans toucher `research/lab/`, transfert enregistré puis décodé hors ligne avant le
 temps réel, ε à 3 σ, amorçage de la géométrie. Elle y greffe le **format de FF1** : codes à charge
 alignée, bandeau, moyenne des observations avec tables par nombre d'observations, bits de
 bourrage connus, fenêtre de 64 chunks, manifeste à chaque état. De « F1 » (débit maximal) elle
@@ -139,7 +139,7 @@ Désaccords tranchés :
 | Point | Propositions | Tranché | Pourquoi |
 |---|---|---|---|
 | Correspondance bloc LDPC ↔ symboles | FF1 : n ajusté, m symboles entiers ; VQF-1 : LDPC(16128) + entrées de 263 o à cheval ; F1 : k fixe 8 304 | **n ajusté** (k = 96 + 2 048·m), validé en rejeu avant d'être figé | Ni gaspillage (3,6 %) ni amplification des pertes (≈ 1,39) ; longueurs 18 720 et 16 576 proches des 16 128 mesurés (k fixe 8 304 donne n = 24 912 à 1/3, plus éloigné) |
-| Organisation du code | FF1 : déplacer le labo dans une crate produit ; VQF-1 : copier ; F1 : nouvelle crate | **Porter (copier et adapter) dans `crates/fast`**, `lab/` intact ; équivalence prouvée par un outil de rejeu hors workspace | Le labo est en cours de modification (phase 3d) ; précédent `crates/softfec/labref` ; la déduplication est reportée |
+| Organisation du code | FF1 : déplacer le labo dans une crate produit ; VQF-1 : copier ; F1 : nouvelle crate | **Porter (copier et adapter) dans `crates/fast`**, `research/lab/` intact ; équivalence prouvée par un outil de rejeu hors workspace | Le labo est en cours de modification (phase 3d) ; précédent `crates/softfec/labref` ; la déduplication est reportée |
 | Marqueurs | 0..3 (FF1, VQF-1) ; 8..11 (F1) | **0..3** | Seul détecteur éprouvé (386 / 386) ; 8..11 exige de modifier `vq_phy` |
 | Module M | 20 (FF1, VQF-1) ; 12 (F1) | **20 en v1**, M annoncé dans le bandeau, 12 = paramètre | M = 12 n'a jamais été filmé |
 | Bandeau | 20 o RS(32,24) centré ; 32 o RS(48,36) | **20 o RS(32,24), ancré à x = 10M** ; amorçage par énumération en secours | Codage éprouvé ; centré, il dépend de L inconnu (`layout.rs` l. 112) |
@@ -170,7 +170,7 @@ DÉCIDÉ :
 - On n'étend pas la trame P0 : 208 × 112 macro-cellules fixes et voies Haar
   (`crates/phy/src/profile.rs`) ne portent pas le million de cellules mesuré.
 - Bandeau : message de 20 octets gros-boutistes, puis CRC32C, puis RS(32, 24) (codage de
-  `lab/crates/vq-lab-core/src/header.rs`), répété en haut et en bas :
+  `research/lab/crates/vq-lab-core/src/header.rs`), répété en haut et en bas :
 
   | Octets | Contenu |
   |---|---|
@@ -335,8 +335,8 @@ DÉCIDÉ :
   | 15 % | 25,7 % | 27,1 % | 28,2 % | 29,8 % |
 
   Colonne m = 6 ajoutée après la relecture adverse des lots L4 à L6 (même CALCUL que les autres
-  colonnes, `docs/reports/data/ff1_L4/d5_regle.csv`) : à 3 σ, ε = 10 % couvre 4,1 % au réglage T ; seuil couvert en UN passage pour le fichier entier (SIMULATION, 30 Mio, W = 128, 30
-  graines, `docs/reports/data/ff1_L4/seuils_m6.csv`) : au réglage T, ε = 10 % couvre ≈ 4 % de
+  colonnes, `research/reports/data/ff1_L4/d5_regle.csv`) : à 3 σ, ε = 10 % couvre 4,1 % au réglage T ; seuil couvert en UN passage pour le fichier entier (SIMULATION, 30 Mio, W = 128, 30
+  graines, `research/reports/data/ff1_L4/seuils_m6.csv`) : au réglage T, ε = 10 % couvre ≈ 4 % de
   blocs perdus indépendants (30 / 30 à 4 %, 19 / 30 à 5 %) et ε = 6 % ≈ 2 % (30 / 30 à 2 %,
   7 / 30 à 3 %) ; aux réglages S et R, ε = 10 % donne 28 / 30 et 29 / 30 à 5 %.
 
@@ -481,7 +481,7 @@ couleur, PAM4 à 3 px.
 
 ## Lots de réalisation (dans l'ordre)
 
-**L1 : Rejeu de réception sur A-d1 (commence aujourd'hui, ne touche pas `lab/`).**
+**L1 : Rejeu de réception sur A-d1 (commence aujourd'hui, ne touche pas `research/lab/`).**
 - L1a, sans code nouveau : `vqlab codes` existant sur A-d1, `--conds bin-c2,bin-c2-rs,bin-c3-rs`,
   `--interleave etat`, `--llr gauss` puis `hist`, une passe par longueur (`--lengths 18720 --rates
   1/3`, `--lengths 16576 --rates 1/2`, `--lengths 18088 --rates 4/7`, `--lengths 16128 --rates
@@ -501,7 +501,7 @@ couleur, PAM4 à 3 px.
   alignés à ±1 bloc des LDPC(16128) au rendement 1/3 et à ±3 % au rendement 1/2, en oracle, avec
   le modèle de LLR retenu (amendé le 2026-12-03 : la première rédaction disait « ±1 bloc » à tout
   rendement et contredisait la section PARAMÈTRES de D4 ; résultat dans
-  `docs/reports/FF1_L1_rejeu.md` §13) ; (d) entier et flottant à ±1 bloc ;
+  `research/reports/FF1_L1_rejeu.md` §13) ; (d) entier et flottant à ±1 bloc ;
   (e) gain de l'union et de la moyenne publié en blocs à 1/2 ; dérive du recalage publiée ;
   ms par étape sur PC publiées. **Si (b) ou (c) échoue, le palier 500 est réexaminé avant tout
   autre lot.** Sortie : méthode d'étalonnage et réglages gelés, consignés avant la séance A.
@@ -578,7 +578,7 @@ sont uniformes (PRBS non codé, pilotes au pas 8) : tous les codes s'évaluent e
 | R2 | 4080 × 3060, téléphone rapproché, écran à 92-95 % de la largeur | `aplats-9` 1 s ; `bin-c2` tenue 8 18 s (≈ 261 états) ; rafale de 20 s | 600 images, 6,98 Gio | Levier « px capteur par cellule » du palier 1 Mio/s |
 
 Chaque rafale reste sous le plafond de 8 Gio de l'application
-(`lab/android/app/src/main/java/com/vorqalux/lab/CaptureFormat.kt`, `DEFAULT_CAP_MIB`). Les deux
+(`research/lab/android/app/src/main/java/com/vorqalux/lab/CaptureFormat.kt`, `DEFAULT_CAP_MIB`). Les deux
 rafales (≈ 15 Go) tiennent dans les 35 Go libres de D:, mais leur rapatriement à 4,5 Mio/s dure
 ≈ 2 × 26 min (CALCUL) : déchargement vers ai1 de préférence (phase 3d). Hors champ de la séance A :
 trame FF1, M = 12, transfert de fichier (séance B).
@@ -588,7 +588,7 @@ trame FF1, M = 12, transfert de fichier (séance B).
 - Nouvelle crate `crates/fast` (`vq-fast`, sans E/S) ; table de codes FF1 dans `vq-softfec` ;
   `FastCarousel` dans `vq-sched` ; `FastSession` dans `vq-ffi` ; mode `--profile fast` de
   l'émetteur ; mode « Rapide » de l'application. `vq-rx`, `vq-fountain`, `vq-content`, `vq-wire` et
-  P0 sont inchangés ; aucune dépendance du workspace racine vers `lab/`.
+  P0 sont inchangés ; aucune dépendance du workspace racine vers `research/lab/`.
 - Le front du labo existe en deux copies (labo et produit) : l'équivalence est garantie par
   `labreplay` ; la déduplication (le labo réexportant le produit) est reportée à la fin de la
   phase 3d.
@@ -626,8 +626,8 @@ trame FF1, M = 12, transfert de fichier (séance B).
 ## Précisions du lot L3 (2026-12-03)
 
 Ajout du lot L3 (format FF1 et `vq-fast` hors E/S) ; les décisions ci-dessus ne sont pas
-réécrites. Preuves : `docs/reports/FF1_L3_format.md` (spécification §2, résultats §5) et ses
-pièces `docs/reports/data/ff1_L3/`. Aucun point n'est une mesure physique. Section révisée le
+réécrites. Preuves : `research/reports/FF1_L3_format.md` (spécification §2, résultats §5) et ses
+pièces `research/reports/data/ff1_L3/`. Aucun point n'est une mesure physique. Section révisée le
 même jour après deux relectures adverses (rapport §10) : les lignes marquées « après
 relecture » corrigent ou complètent la première version.
 
@@ -653,10 +653,10 @@ relecture » corrigent ou complètent la première version.
 
 Décisions du 2026-12-03 au soir, prises par délégation du propriétaire, inscrites par le lot L4. **Statut : décidé
 sur REJEU coset, à confirmer sur trame FF1 réelle en séance B.** Preuves :
-`docs/reports/FF1_hauts_rendements.md` (§1, §4, §5, §7, §9, §10) et ses pièces
-`docs/reports/data/ff1_hauts_rendements/` (REJEU coset + CALCUL : les codes n'ont jamais été
+`research/reports/FF1_hauts_rendements.md` (§1, §4, §5, §7, §9, §10) et ses pièces
+`research/reports/data/ff1_hauts_rendements/` (REJEU coset + CALCUL : les codes n'ont jamais été
 affichés, le succès d'un bloc est jugé contre les bits affichés), puis
-`docs/reports/FF1_L4_transport.md` pour le transport (SIMULATION). Réserves communes : une seule
+`research/reports/FF1_L4_transport.md` pour le transport (SIMULATION). Réserves communes : une seule
 rafale au cadrage serré (A-r1 du soir : 31 s, 285 états de tenue 8 et 160 de tenue 6, un
 téléphone sur support, une heure) ; mode coset ; aucune trame FF1 filmée (bandeau, bourrage,
 brouillage réels NOT RUN) ; transport (fontaine, `FastCarousel`, `vq-rx`) jamais exécuté avant le
@@ -706,7 +706,7 @@ lot L4 ; aucun récepteur en temps réel.
 ## Précisions du lot L4 (2026-12-03)
 
 Ajout du lot L4 (transport FF1 en simulation logique) ; les décisions ci-dessus ne sont pas
-réécrites. Preuves : `docs/reports/FF1_L4_transport.md` et ses pièces `docs/reports/data/ff1_L4/`.
+réécrites. Preuves : `research/reports/FF1_L4_transport.md` et ses pièces `research/reports/data/ff1_L4/`.
 Aucun point n'est une mesure physique : aucune trame FF1 n'a encore été filmée par un téléphone ;
 les pertes sont tirées (SIMULATION) ou rejouées depuis les motifs réels du rejeu coset (REJEU +
 SIMULATION). D5 est implémentable ; trois ambiguïtés et deux défauts trouvés par simulation sont
@@ -731,7 +731,7 @@ tranchés ainsi, au plus simple :
 ## Précisions du lot L5 (2026-12-03)
 
 Ajout du lot L5 (émetteur `vorqalux-tx send --profile fast`) ; les décisions ci-dessus ne sont
-pas réécrites. Preuves : `docs/reports/FF1_L5_emetteur.md` et `docs/reports/data/ff1_L5/`.
+pas réécrites. Preuves : `research/reports/FF1_L5_emetteur.md` et `research/reports/data/ff1_L5/`.
 Aucune trame FF1 n'a été affichée à l'écran ni filmée : l'affichage réel, la cadence réelle et
 le taux d'états prolongés sont NOT RUN. Texte proposé par l'auteur du lot (rapport §9), relu à
 l'intégration (deux lignes ajoutées en fin de table, marquées « intégration »).
@@ -748,14 +748,14 @@ l'intégration (deux lignes ajoutées en fin de table, marquées « intégration
 | D1 : compteur initial tiré au hasard à chaque démarrage | Fait (graine aléatoire du processus) ; `--initial-counter` le fixe (émission reproductible : mêmes empreintes d'états) | test `fast_offscreen_is_deterministic_and_matches_the_reference_render` |
 | L5 : « journal `--txlog` par état » | Format `vorqalux-ff1-txlog-1` : `start`, `first_present` vidée aussitôt, une ligne `state` par état réellement présenté (champs de `vqlab-txlog-1`, `counter` au lieu de `state`, instants en ns), `end` ; `vqlab txlog` et le contrôle `txcheck` du labo ne le lisent pas tel quel | rapport §2.4 |
 | Émission bornée (précision L4) | **Corrigé après relecture adverse** : le carrousel CONTINU est le défaut (arrêt par Échap, `--states`, `--duration`) ; l'émission en UN tour n'existe que sur demande explicite (`--single-pass`, avertissement affiché), car dans un protocole unidirectionnel l'émetteur ne sait pas quand la caméra démarre : en un tour, un récepteur arrivé ≈ 3 s en retard (35 à 48 états, réserve ε) ne finit jamais, même sans perte (SIMULATION : code 3, 30 Mio, arrivée à l'état 40 → INCOMPLETE). `--loop` reste accepté (défaut) ; hors écran, le carrousel continu exige une borne | `apps/desktop/src/fast_args.rs`, tests de commande |
-| Séance B (intégration) | Carrousel continu (défaut ; `--loop` explicite dans la procédure) : les états manqués avant la rafale sont remplacés par les réparations neuves du tour suivant ; `--duration` couvre la rafale avec marge | `docs/reports/FF1_seanceB_procedure.md` |
+| Séance B (intégration) | Carrousel continu (défaut ; `--loop` explicite dans la procédure) : les états manqués avant la rafale sont remplacés par les réparations neuves du tour suivant ; `--duration` couvre la rafale avec marge | `research/reports/FF1_seanceB_procedure.md` |
 | Reprise de l'émetteur (critère L4, ajout après relecture) | L'émetteur produit **ne sauvegarde ni ne restaure** l'état de son carrousel (`save_state` / `restore_state` ne sont exercés qu'en simulation) : relancé, il repart du tour 0 avec les symboles sources ; un récepteur déjà avancé (95 % d'une fenêtre unique de 30 Mio) ne reçoit alors presque que des doublons pendant l'essentiel d'un tour (≈ 22 s au réglage T). Une option `--resume-state` est NON RÉALISÉE ; si elle l'est, l'étiquette du manifeste doit entrer dans l'empreinte de `FastCarousel` (aujourd'hui des tailles seulement) | lecture du code (`apps/desktop/src/fast_*.rs`) |
 | Fenêtre automatique (intégration) | `--window` par défaut = une fenêtre si `C ≤ 128` chunks, sinon 64 : conforme à la précision « passage unique » du lot L4 ; le fichier de 30 Mio de la séance B (120 chunks) est émis en une seule fenêtre | `apps/desktop/src/fast_args.rs` (`window_for`) |
 
 ## Précisions du lot L6 (2026-12-04)
 
 Ajout du lot L6 (récepteur hors ligne sur PC) ; les décisions ci-dessus ne sont pas réécrites.
-Preuves : `docs/reports/FF1_L6_recepteur.md` et ses pièces `docs/reports/data/ff1_L6/`. Aucun
+Preuves : `research/reports/FF1_L6_recepteur.md` et ses pièces `research/reports/data/ff1_L6/`. Aucun
 point n'est une mesure physique : aucune trame FF1 n'a encore été filmée ; les jeux décodés
 viennent d'une caméra SYNTHÉTIQUE (`vq-sim`, non calibrée) et valident la chaîne logicielle, pas
 le canal. Banc sur le téléphone : NOT RUN. Texte proposé par l'auteur du lot (rapport §10), relu
@@ -763,7 +763,7 @@ le canal. Banc sur le téléphone : NOT RUN. Texte proposé par l'auteur du lot 
 
 | Point de l'ADR | Précision ou contradiction | Preuve |
 |---|---|---|
-| L6 : `vorqalux fast-decode` sur un jeu `vqlab-capture-1` | Réalisé dans `apps/cli` : lecture en flux (lecteur porté, sans dépendance à `lab/`), `Ff1Receiver` → `Ff1Ingest` → `vq-rx`, SHA-256 relu contre le manifeste et `--expect-sha256` ; options `--experimental-codes`, `--frames`, `--threads`, `--stop-when-complete`, `--tag` (ajout après relecture) ; codes de retour 0 / 2 / 3 / 4 / 5 ; CSV par image, par état, par code, progression. **Accord (corrigé après relecture adverse)** : avec `--expect-sha256` (ou `--tag`), seul le manifeste qui porte cette empreinte (cette étiquette) est confirmé, une autre émission en tête de capture est ignorée et listée (`foreign_manifest_list` : étiquette, SHA-256, chunks) ; sans critère, premier manifeste valide (limite écrite). Horodatages hostiles et `luma_offset` aberrant au milieu du jeu : traités sans panique ni arrêt de la lecture. Un jeu réel de 7,2 Go est lu en entier avec 31 Mio de mémoire résidente (REJEU, trame du labo, « rien reçu » attendu) | rapport §2, §5 (TEST, REJEU) |
+| L6 : `vorqalux fast-decode` sur un jeu `vqlab-capture-1` | Réalisé dans `apps/cli` : lecture en flux (lecteur porté, sans dépendance à `research/lab/`), `Ff1Receiver` → `Ff1Ingest` → `vq-rx`, SHA-256 relu contre le manifeste et `--expect-sha256` ; options `--experimental-codes`, `--frames`, `--threads`, `--stop-when-complete`, `--tag` (ajout après relecture) ; codes de retour 0 / 2 / 3 / 4 / 5 ; CSV par image, par état, par code, progression. **Accord (corrigé après relecture adverse)** : avec `--expect-sha256` (ou `--tag`), seul le manifeste qui porte cette empreinte (cette étiquette) est confirmé, une autre émission en tête de capture est ignorée et listée (`foreign_manifest_list` : étiquette, SHA-256, chunks) ; sans critère, premier manifeste valide (limite écrite). Horodatages hostiles et `luma_offset` aberrant au milieu du jeu : traités sans panique ni arrêt de la lecture. Un jeu réel de 7,2 Go est lu en entier avec 31 Mio de mémoire résidente (REJEU, trame du labo, « rien reçu » attendu) | rapport §2, §5 (TEST, REJEU) |
 | Métrique (décision 5) et L7 : « débit = taille ÷ (horodatage capteur de l'image qui complète le dernier chunk − première image) » | Précisé : « première image » = première image UTILE (un bandeau porte l'étiquette du fichier) ; le débit depuis la première image du jeu est aussi publié ; l'instant de fin inclut la clôture du dernier état (D2) | rapport §2.1 |
 | L6 : « transfert de 8 Mio au réglage S par `vq-sim`, SHA-256 identique et débit à ± 5 % du CALCUL » | **Non atteint tel qu'écrit** (corrigé après relecture adverse) : SHA-256 identique, 639,9 Kio/s utiles, soit **+ 8,7 % du CALCUL de « Débits visés »** (NET 588,6, ε déduit) ; atteint (− 1,2 %) contre le CALCUL « débit brut × 0,998 » (647,4), référence REDÉFINIE APRÈS COUP parce que la réserve ε n'est pas émise dans une fenêtre unique ; l'accord à − 0,5 % avec `fast-logical` (643,4) n'est pas un CALCUL indépendant (même producteur d'états, même `vq-rx` : il ne teste que la caméra, le front et le LDPC, qui n'ont perdu aucun bloc). R 976,6 (− 0,6 % de `fast-logical`), T 1 301,7 (− 0,6 %), R tenue 6 1 301,6 (− 0,4 %). Modifier le texte du critère (CALCUL brut × 0,998 pour un passage en une fenêtre) est une **décision distincte, proposée, non prise** | rapport §4 (SIMULATION) |
 | D2 et décision 3 : la tenue n'a pas à être connue du récepteur ; « aucun test FF1 à 20 états/s » (L4) | Vérifié par exécution : tenue 6 décodée sans réglage (test cargo au code 0, campagne au code 1 : 19,975 états/s mesurés, 0 bloc perdu) | rapport §3, §4 (TEST, SIMULATION) |
@@ -787,19 +787,19 @@ Essai CROISÉ des deux binaires, que ni L5 ni L6 n'avaient fait : le VRAI émett
 les états d'un fichier ; la caméra synthétique du lot L6 les filme (`vorqalux fast-synth
 --emitted`, 30 i/s, échelle 1,047, obturateur déroulant, perspective, flou, bruit, dérive) ; le
 VRAI récepteur (`vorqalux fast-decode --expect-sha256`) reconstruit le fichier. **SIMULATION** :
-aucune trame FF1 n'a été filmée par un téléphone. Preuves : `tools/ff1_croise.sh`,
-`tools/ff1_croise_txlog.py`, `docs/reports/data/ff1_integ/` ; procédure de la séance physique :
-`docs/reports/FF1_seanceB_procedure.md`.
+aucune trame FF1 n'a été filmée par un téléphone. Preuves : `research/tools/ff1_croise.sh`,
+`research/tools/ff1_croise_txlog.py`, `research/reports/data/ff1_integ/` ; procédure de la séance physique :
+`research/reports/FF1_seanceB_procedure.md`.
 
 | Point | Constat | Preuve |
 |---|---|---|
 | Emboîtement émetteur → récepteur | Aucun écart de format entre les deux lots (bandeau, compteur, étiquette, brouillage, blocs, codes, `vqlab-capture-1`) ; il manquait seulement un moyen de filmer l'émission du binaire émetteur : `fast-synth --emitted DOSSIER [--emitted-txlog JOURNAL]` relit `states.raw`, `states.jsonl` et `summary.json` de l'émetteur (SHA-256 de chaque image contrôlé) et suit son journal présentation par présentation (prolongations comprises) | `apps/cli/src/fastsynth.rs`, test `emitted_dump_follows_the_emitter_journal_and_checks_images` |
 | SHA-256 identique, pleine résolution (3200 × 2000 → 3840 × 2160, M = 20, ≈ 10 s) | R tenue 8 (9 Mio) **973,5 Kio/s** utiles, T tenue 8 (12 Mio) **1 298,0**, R tenue 6 (11 Mio) **1 299,7** ; − 0,71 à − 0,77 % de la prévision du transport sans perte (`fast-logical`) ; 0 bloc perdu, 0 état jamais décodé | `essai_croise.csv` (SIMULATION) |
-| Petit format (1280 × 800, M = 8) | Codes 1 (tenue 8), 3 (tenue 6, 10 % d'images perdues : 4 états jamais vus, fichier complet quand même) et 4 (expérimental, `--experimental-codes` des deux côtés) : SHA-256 identique ; compteur initial 4 294 967 270 rebouclé en cours d'émission sans changement d'époque | `essai_croise.csv`, `tools/ff1_croise.sh` (≈ 1 min) |
-| Journal `--txlog` de l'émetteur | Suffit à calculer la cadence d'états (instants `t_first_ns` des lignes `state` : horloge simulée hors écran, QPC à l'écran) et à retrouver, pour 100 % des états décodés, l'état affiché (compteur du bandeau = `counter`), son rang et sa tenue réelle ; cadence estimée par le récepteur 0,3 à 0,4 % sous celle du journal (cause non analysée) | `tools/ff1_croise_txlog.py`, `recoupement.json` |
+| Petit format (1280 × 800, M = 8) | Codes 1 (tenue 8), 3 (tenue 6, 10 % d'images perdues : 4 états jamais vus, fichier complet quand même) et 4 (expérimental, `--experimental-codes` des deux côtés) : SHA-256 identique ; compteur initial 4 294 967 270 rebouclé en cours d'émission sans changement d'époque | `essai_croise.csv`, `research/tools/ff1_croise.sh` (≈ 1 min) |
+| Journal `--txlog` de l'émetteur | Suffit à calculer la cadence d'états (instants `t_first_ns` des lignes `state` : horloge simulée hors écran, QPC à l'écran) et à retrouver, pour 100 % des états décodés, l'état affiché (compteur du bandeau = `counter`), son rang et sa tenue réelle ; cadence estimée par le récepteur 0,3 à 0,4 % sous celle du journal (cause non analysée) | `research/tools/ff1_croise_txlog.py`, `recoupement.json` |
 | Journal sous `--offscreen` | Le dossier parent du journal doit exister (même règle que P0) : un journal placé DANS le dossier hors écran pas encore créé est refusé | essai d'intégration |
 | Séance B, réglage R en tenue 8 | 30 Mio demandent ≈ 469 états (31,4 s) : la rafale R utilise un fichier de 24 Mio (≈ 375 états, 25,1 s) ; T, T tenue 6 et code 4 gardent 30 Mio | procédure §0, §2 |
-| Séance B et outillage du labo | `lab-run.sh --play` ne lance que `lab-tx` : émetteur lancé séparément ; le signe d'affichage (`"type":"first_present"`) est déjà compatible ; le contrôle `txcheck`, l'analyse et le déchargement du labo ne connaissent pas FF1 (adaptations listées, `lab/` non modifié) | procédure §5 |
+| Séance B et outillage du labo | `lab-run.sh --play` ne lance que `lab-tx` : émetteur lancé séparément ; le signe d'affichage (`"type":"first_present"`) est déjà compatible ; le contrôle `txcheck`, l'analyse et le déchargement du labo ne connaissent pas FF1 (adaptations listées, `research/lab/` non modifié) | procédure §5 |
 
 ## Relecture adverse des lots L4 à L6 (2026-12-04)
 
@@ -823,7 +823,7 @@ les changements de COMPORTEMENT et les décisions qui restent à prendre. Détai
 | Couverture de non-régression | `vq-rx` avec un fichier à 3 fenêtres (ρ = 0 et 5 %), la configuration exacte de la séance B (120 chunks, W = 128, arrivée tardive, motif A-r2 rejoué), deux sessions entrelacées (la mutation « étiquette de la première session » est désormais détectée) ; tests de `fast-logical` (motifs, comptage, concordance avec `vq-rx`) ; statut final de `fast-decode` (fonction pure) ; essai croisé émetteur → caméra synthétique → récepteur en test cargo | `crates/rx/tests/ff1_transport.rs`, `apps/cli/src/fastlogical.rs`, `apps/desktop/tests/ff1_croise.rs` (TEST) |
 | Critères déclarés atteints à tort | L4 « SHA-256 identique dans tous les cas » : partiellement atteint (1 Gio : 1 cas sur ≈ 9 ; 1 Mio : 28 cas effectifs sur 36) ; L4 « ε à ± 1 point » : 20 cas sur 36, non atteint ; L5 « 0 octet » : contrôle de plomberie ; L6 « ± 5 % du CALCUL » : non atteint tel qu'écrit (+ 8,7 %) | sections ci-dessus |
 | Lenteur du PC | rendu ≈ 10 fois plus lent qu'au lot L3 à 13–27 % de charge, code inchangé : **pas la charge** ; cause non établie ; contrôle bloquant ajouté à la procédure de la séance B (voir « Précisions de la séance B (2026-12-04) ») | `data/ff1_L5/ff1_bench_render_relecture.csv` (TEST, machine chargée) |
-| Procédure de la séance B | deux rafales principales (≈ 15 min d'immobilité), rafales 3 et 4 facultatives (≈ 60 min, après déchargement), variantes fixées d'avance ; réussite = rafale 2 seule ; toutes les rafales publiées ; décodage 9 à 12 min (voir « Précisions de la séance B (2026-12-04) ») | `docs/reports/FF1_seanceB_procedure.md` |
+| Procédure de la séance B | deux rafales principales (≈ 15 min d'immobilité), rafales 3 et 4 facultatives (≈ 60 min, après déchargement), variantes fixées d'avance ; réussite = rafale 2 seule ; toutes les rafales publiées ; décodage 9 à 12 min (voir « Précisions de la séance B (2026-12-04) ») | `research/reports/FF1_seanceB_procedure.md` |
 
 **Décisions laissées ouvertes** (proposées, non prises) : (1) redéfinir le critère L6
 « ± 5 % du CALCUL » comme « ± 5 % du débit brut × 0,998 » pour un passage en une fenêtre ;
@@ -842,7 +842,7 @@ PASS, SHA-256 identique (SIMULATION). Aucune trame FF1 n'a encore été filmée 
 ## Précisions de la séance B (2026-12-04)
 
 Ajout après la première séance physique FF1 ; les décisions ci-dessus ne sont pas réécrites.
-Preuves : `docs/reports/FF1_seanceB.md` et ses pièces `docs/reports/data/ff1_seanceB/`. Écran du
+Preuves : `research/reports/FF1_seanceB.md` et ses pièces `research/reports/data/ff1_seanceB/`. Écran du
 PC (3200 × 2000, 120 Hz) filmé par le Galaxy S24+ (3840 × 2160, 30 i/s, pose 8 ms, ISO 110),
 canal unidirectionnel, brut rapatrié puis décodé HORS LIGNE sur le PC par `vorqalux fast-decode`.
 
@@ -868,7 +868,7 @@ canal unidirectionnel, brut rapatrié puis décodé HORS LIGNE sur le PC par `vo
   établie » (détection des marqueurs ≈ 290 ms par image contre 22,9 ms au lot L1) s'explique pour
   l'essentiel par la **session Windows verrouillée**, vraisemblablement en place pendant le lot L6
   (`LogonUI` relevé à 7 h ; état non relevé pendant le lot). Deux mesures du 2026-12-04 (TEST,
-  pièces `docs/reports/data/ff1_seanceB/session_verrouillee/` ; état de la session relevé dans
+  pièces `research/reports/data/ff1_seanceB/session_verrouillee/` ; état de la session relevé dans
   `STATUS.md`) : rendu d'un état, préparation p50 du pool de 8 fils, 29,5 ms session verrouillée
   (`controle_T8.json`) contre 5,0 ms session ouverte (`controle_T8_deverr.json`), même binaire et
   même commande, soit ≈ 5,9 fois (CALCUL : 29,5 ÷ 5,0) ; front de `fast-decode` 388 ms par image
@@ -881,15 +881,15 @@ canal unidirectionnel, brut rapatrié puis décodé HORS LIGNE sur le PC par `vo
   1,67 image/s au lot L6 contre 19,66 sur F-r2, ≈ 12 fois) ; le reste (charge de la machine,
   images réelles contre synthétiques) n'est pas mesuré. Sur les vraies rafales, session ouverte :
   front 31,7 à 54,6 ms par image, dont marqueurs 18,3 à 39,0 ms, décodage complet de 932 images
-  en 44,5 à 92,1 s (TEST, `docs/reports/data/ff1_seanceB/F-rN/decode.out`) ; le temps réel n'est
+  en 44,5 à 92,1 s (TEST, `research/reports/data/ff1_seanceB/F-rN/decode.out`) ; le temps réel n'est
   pas atteint pour autant (10 à 21 images/s pour 30 requises, sur 32 fils).
 
 ## Précisions du lot L8a (2026-12-04)
 
 Ajout du lot L8a (cœur temps réel du récepteur, mesuré sur PC) ; les décisions ci-dessus ne sont
-pas réécrites. Preuves : `docs/reports/FF1_L8a_temps_reel.md` (son §12, écrit après relecture
-adverse, prime sur ses §0 à §11), `docs/reports/FF1_L8a_banc_appareil.md`, pièces
-`docs/reports/data/ff1_L8a/` et `docs/reports/data/ff1_L8a_banc/`. **Rien n'a tourné sur le
+pas réécrites. Preuves : `research/reports/FF1_L8a_temps_reel.md` (son §12, écrit après relecture
+adverse, prime sur ses §0 à §11), `research/reports/FF1_L8a_banc_appareil.md`, pièces
+`research/reports/data/ff1_L8a/` et `research/reports/data/ff1_L8a_banc/`. **Rien n'a tourné sur le
 téléphone : tout coût sur l'appareil reste NOT RUN.** Mesures sur PC, session déverrouillée,
 machine chargée par d'autres lots.
 
@@ -901,7 +901,7 @@ machine chargée par d'autres lots.
 | D6 : dégradation (1) à (4) | Réalisée et comptée par cause. Règle (1) : file pleine → retirer d'abord l'image en file dont les deux voisines sont gardées (rangées prédites couvertes en tenue 8), jamais deux images consécutives tant qu'un autre choix existe ; en tenue 6 aucune image n'est redondante. Les états jamais vus (toutes leurs images perdues) sont comptés comme perdus | rapport §4, §12.2 (TEST) |
 | L6 : coût de l'étalonnage + π⁻¹ et des lots LDPC | Corrigés sans changer un bit décodé : égalisation ÷ 4,8, échantillonnage ÷ 1,9, étage d'étalonnage 29,6–35,0 → 18,7–19,8 ms par état, LDPC à mémoire gardée − 5 %. Sur un fil, images réelles (extrait F-r3) : front 105,6 → 66,6 ms par image (hors ligne) → 34,7 ms (suivi + N = 2) | rapport §5, §12.5 (TEST) |
 | Temps réel, PC, 2 + 1 + 2 fils (`vorqalux fast-decode --realtime`, rejeu cadencé) | Rafales réelles de la séance B (REJEU) : ×1 tenu (F-r3, code 3, tenue 6 : 0 état et 0 bloc perdus, SHA-256 identique, 3 essais sur 3 ; F-r1, code 1, tenue 8 : 0 état perdu, 2 essais sur 2, avec un binaire intermédiaire) ; **marge 1,0 au mieux** (×1,25 non tenu) ; au contrôle d'intégration, machine sans autre lot, ×1 n'est tenu que **2 fois sur 5** sur F-r3 (0 à 78 états perdus sur 621, front 44 à 54 ms médian par image ; fichier reconstruit dans tous les cas grâce au carrousel) et 3 fils de front perdent 1 état : le pipeline est au bord de la cadence sur ce PC ; **la marge ≥ 3 visée n'est pas atteinte** ; étage limitant : le front. La marge 1,5 mesurée d'abord sur images synthétiques ne se transpose pas | rapport §12.3 et §13 (REJEU + TEST) |
-| PARAMÈTRES de D6 | Valeurs PC : N = 2, 2 + 1 + 2 fils, files 3 / 4 / 4 ; affinités, classes de cœur et nombre de fils de front à fixer par le banc sur l'appareil (`tools/ff1_bench_phone.sh run`, binaire `vq_fast_bench` aarch64, NOT RUN) | rapport §9, banc §2 à §4 |
+| PARAMÈTRES de D6 | Valeurs PC : N = 2, 2 + 1 + 2 fils, files 3 / 4 / 4 ; affinités, classes de cœur et nombre de fils de front à fixer par le banc sur l'appareil (`research/tools/ff1_bench_phone.sh run`, binaire `vq_fast_bench` aarch64, NOT RUN) | rapport §9, banc §2 à §4 |
 
 Conséquence pour L8 : le temps réel sur le téléphone n'est pas acquis. Sur ce PC, deux fils de
 front ne suffisent pas de façon répétable à 30 i/s ; le S24+ a des cœurs plus lents. Avant d'intégrer
@@ -912,9 +912,9 @@ postes restants) ou lui donner plus de fils.
 ## Précisions du lot L8b (2026-12-04 et 2026-12-05)
 
 Ajout du lot L8b (front temps réel du récepteur mesuré sur PC ; analyse du bord gauche) ; les
-décisions ci-dessus ne sont pas réécrites. Preuves : `docs/reports/FF1_L8b_front.md` (ses § 6 bis,
-12 et 13 priment sur le reste), `docs/reports/FF1_bord_gauche.md`, pièces
-`docs/reports/data/ff1_L8b/` et `docs/reports/data/ff1_bord_gauche/`. **Rien n'a tourné sur le
+décisions ci-dessus ne sont pas réécrites. Preuves : `research/reports/FF1_L8b_front.md` (ses § 6 bis,
+12 et 13 priment sur le reste), `research/reports/FF1_bord_gauche.md`, pièces
+`research/reports/data/ff1_L8b/` et `research/reports/data/ff1_bord_gauche/`. **Rien n'a tourné sur le
 téléphone.**
 
 | Point de l'ADR | Précision ou contradiction | Preuve |
@@ -929,10 +929,10 @@ téléphone.**
 
 Ajout du lot L8 : récepteur FF1 temps réel dans la bibliothèque native Android et dans
 l'application. Les décisions ci-dessus ne sont pas réécrites. Preuves :
-`docs/reports/FF1_L8_android.md` (ses § 13 et 15 priment sur le reste), pièces
-`docs/reports/data/ff1_L8/`. **Toute la partie native et applicative a été validée sur PC
+`research/reports/FF1_L8_android.md` (ses § 13 et 15 priment sur le reste), pièces
+`research/reports/data/ff1_L8/`. **Toute la partie native et applicative a été validée sur PC
 (TEST, REJEU, SIMULATION). Sur le téléphone, rien n'a tourné par l'application : NOT RUN.**
-Seule mesure sur l'appareil : le banc en ligne de commande du 2026-12-05 (`docs/reports/FF1_L8_banc_S24.md`).
+Seule mesure sur l'appareil : le banc en ligne de commande du 2026-12-05 (`research/reports/FF1_L8_banc_S24.md`).
 
 | Point de l'ADR | Précision ou contradiction | Preuve |
 |---|---|---|
@@ -943,13 +943,13 @@ Seule mesure sur l'appareil : le banc en ligne de commande du 2026-12-05 (`docs/
 | Règle de code natif | Aucun `unsafe` hors de `jni_api.rs`. L'épinglage par étage et la sonde du cœur appellent les deux appels système qui y sont placés | rapport § 4, § 13 N3 |
 | Capture | Séquence du labo des séances réussies : 3840 × 2160 à 30 i/s, pose 8 ms, ISO 110, AWB et AF verrouillés, traitements coupés. Verrous confirmés comme `checkLock` : résultats postérieurs au verrouillage seulement, admission à partir du résultat qui confirme | rapport § 12.2, § 13 A2 (TEST de la logique ; caméra NOT RUN) |
 | Directive du 2026-12-05, point F (budget réel sur Android) | Mesures prêtes, une fois par seconde : débit soutenu, files, chauffe, mémoire, CPU par fil, cœur par image, fréquences, durée du relevé. L'énergie est un CALCUL sur les seuls intervalles débranchés (`EXTRA_PLUGGED` = 0), unité du courant vérifiée par le compteur de charge, sinon `null` motivé. GPU non sollicité. **Aucune de ces grandeurs n'est encore mesurée dans l'application** : commandes au § 12.8 (identité, sans et avec caméra, 5 min, 1 h, énergie débranchée, essai réel) | rapport § 12.4, § 12.8, § 13 A1 |
-| PARAMÈTRES de D6 | Bibliothèque native : 2 fils de front par défaut, 1 étalonnage, 2 LDPC, files 3 / 4 / 4. **Application : 4 fils de front par défaut** (choix fait par délégation du propriétaire après le banc sur l'appareil : le S24+ se bride en 2 à 3 minutes, plafond de fréquence divisé par deux ; bridé, 2 fils perdent 1 à 21 états par minute, 3 fils tiennent 4 passes de 60 s sur 5, 4 fils 4 sur 4 ; marge entre ×1,25 et ×1,5 : `docs/reports/FF1_L8_banc_S24.md`, banc en ligne de commande, caméra arrêtée). Épinglage à fixer d'après `cpu.frames_by_core` mesuré dans l'application (plan d'exemple seulement) | rapport § 2, § 12.8 |
+| PARAMÈTRES de D6 | Bibliothèque native : 2 fils de front par défaut, 1 étalonnage, 2 LDPC, files 3 / 4 / 4. **Application : 4 fils de front par défaut** (choix fait par délégation du propriétaire après le banc sur l'appareil : le S24+ se bride en 2 à 3 minutes, plafond de fréquence divisé par deux ; bridé, 2 fils perdent 1 à 21 états par minute, 3 fils tiennent 4 passes de 60 s sur 5, 4 fils 4 sur 4 ; marge entre ×1,25 et ×1,5 : `research/reports/FF1_L8_banc_S24.md`, banc en ligne de commande, caméra arrêtée). Épinglage à fixer d'après `cpu.frames_by_core` mesuré dans l'application (plan d'exemple seulement) | rapport § 2, § 12.8 |
 
 ## Précisions du lot L8c (2026-12-05)
 
 Ajout du lot L8c (égaliseur à voisinage dans le récepteur) ; les décisions ci-dessus ne sont
-pas réécrites. Preuves : `docs/reports/FF1_L8c_egaliseur.md`, pièces
-`docs/reports/data/ff1_L8c/`. **Rien n'a tourné sur le téléphone.**
+pas réécrites. Preuves : `research/reports/FF1_L8c_egaliseur.md`, pièces
+`research/reports/data/ff1_L8c/`. **Rien n'a tourné sur le téléphone.**
 
 | Point de l'ADR | Précision ou contradiction | Preuve |
 |---|---|---|
@@ -969,10 +969,10 @@ Conception du lot produit A5 (signal 8-MR, « FF1-H » de l'ADR 0013 D3 (8)), é
 Elle amende cet ADR sans réécrire les sections précédentes. Sources : directive du 2026-12-05
 (point G), orientation de l'utilisateur du 2026-12-05 au soir (« plage dynamique de débits
 extrêmement large à partir d'un signal optique unique »), décisions D-k1 à D-k7, prises par délégation du propriétaire
-(révision de l'ADR 0013 après C0), `docs/reports/C0_calage.md`, note de faisabilité du multi-rendement
+(révision de l'ADR 0013 après C0), `research/reports/C0_calage.md`, note de faisabilité du multi-rendement
 (MRD, hors dépôt), lecture du code cité fichier et ligne (état du dépôt au commit `579fd34`).
 **Rien ici n'est une mesure nouvelle.** Les nombres viennent des pièces de C0 (MESURE à la main,
-REJEU) ou d'un CALCUL versé : `docs/reports/data/architectures_plan/apres_c0_ff1h_programmes.py` et
+REJEU) ou d'un CALCUL versé : `research/reports/data/architectures_plan/apres_c0_ff1h_programmes.py` et
 sa sortie `apres_c0_ff1h_programmes.out` (§ 1 à § 8 ci-dessous : « CALC § n »). Le téléphone est
 tenu à la main dans toutes les séances (D-k1) ; « récepteurs » = modes de capture et distances du
 même appareil, filmés en séquence. **Corrigée après relecture** le même jour (table finale) : le
@@ -1173,7 +1173,7 @@ distinct dans une session est refusé (`TypesEnTrop`). `T` est remise à zéro �
 et la même étiquette n'hérite pas d'entrées « contestées » (sinon jusqu'à deux périodes écartées,
 6,4 s à p = 64 ; CALC § 12). Sur C0, chaque état évalué a au moins un
 bandeau lu portant son compteur : 614 / 614 (F-r6, 4K), 621 / 621 (F-t3, 1080p) (REJEU,
-`docs/reports/data/c0_calage/ff1/captures.csv`) ; la table est donc remplie en une période (0,8 s à
+`research/reports/data/c0_calage/ff1/captures.csv`) ; la table est donc remplie en une période (0,8 s à
 20 états/s, p = 16) ; à 720p et au-delà : NOT RUN (porte d'interprétation : prise GC-E4 en tête de la
 séance G ; taux de bandeaux lus et d'états typés par T publiés).
 
@@ -1219,12 +1219,12 @@ si la chaîne logicielle échoue à 0,158 en SIMULATION (§ 5) à M = 20 et réu
 et E5' restent dans l'échelle, déclarés HYPOTHÈSE. La simulation ne vaut jamais capture (D-k5).
 
 Modes faibles disponibles (lu dans le code, sans adb) : l'application de capture du labo accepte toute
-taille YUV annoncée (`lab/android/.../CaptureFormat.kt` l. 212-218) ; le relevé `probe.json` de la
-séance 1 (`docs/reports/data/lab_seance1_20261203/`) annonce 1280 × 720, 960 × 720, 720 × 480,
+taille YUV annoncée (`research/lab/android/.../CaptureFormat.kt` l. 212-218) ; le relevé `probe.json` de la
+séance 1 (`research/reports/data/lab_seance1_20261203/`) annonce 1280 × 720, 960 × 720, 720 × 480,
 640 × 480, 640 × 360, 352 × 288, 320 × 240, 256 × 144, 176 × 144 à 60 i/s au plus ; capture à ces
 tailles : NOT RUN ; champ de vue des tailles 4:3 : inconnu. L'outil de séance n'admet en
 `--target-size` que 3840x2160, 2560x1440, 1920x1080, 1280x720, 4080x3060 et 4000x3000
-(`lab/tools/lab-run.sh` l. 318-319) : 640x360 est ajouté par le lot outil (plan, R-1 (e)). L'application produit ne propose que
+(`research/lab/tools/lab-run.sh` l. 318-319) : 640x360 est ajouté par le lot outil (plan, R-1 (e)). L'application produit ne propose que
 1280 × 720, 1920 × 1080, 3840 × 2160 (`CaptureModes.kt` l. 35) et `FastCameraPlan.kt` fixe
 3840 × 2160 (l. 83) : G passe par l'application du labo, décodage hors ligne.
 
@@ -1288,7 +1288,7 @@ l'appareil : **reportés** au lot de G-2. Téléphone : NOT RUN.
   plusieurs caméras synthétiques : émission hors écran (`vorqalux-tx send --offscreen … --store raw
   --txlog`), puis `fast-synth --emitted` avec `--sensor 3840x2160 --scale 0.95`, `--sensor 1280x720
   --scale 0.3167` et `--scale 0.1583` (l. 1463-1466), flou `--blur` 0 et 0,4 px ; puis
-  `fast-decode` sur chaque jeu. Script `tools/ff1h_croise.sh` (modèle : `tools/ff1_croise.sh`).
+  `fast-decode` sur chaque jeu. Script `research/tools/ff1h_croise.sh` (modèle : `research/tools/ff1_croise.sh`).
 - `ff1-labreplay ff1-run` (`crates/fast/labreplay/src/ff1run.rs`, hors workspace) : le code affiché
   n'est plus unique (`displayed_track`, l. 578, 896-897, 1243-1247) ; type affiché de chaque état lu
   dans le bandeau ou dans le journal (`--txlog`) ; coset aux seuls codes de la cellule affichée ;
@@ -1393,7 +1393,7 @@ séance G à plage large, G-C, cellule de 8 px). Estimations en lignes, tests co
 | 12 | `apps/cli/src/fastlogical.rs`, `fastsynth.rs` | 300 | 40 |
 | 13 | `crates/fast/tests/ff1_mixed.rs` (nouveau), `ff1_hostile.rs`, tests de `vq-sched` | 600 | 200 |
 | 14 | `crates/fast/labreplay/src/ff1run.rs` (hors workspace) | 200 | - |
-| 15 | `tools/ff1h_croise.sh` (essai croisé émetteur → caméras synthétiques → récepteur) | 120 | 30 |
+| 15 | `research/tools/ff1h_croise.sh` (essai croisé émetteur → caméras synthétiques → récepteur) | 120 | 30 |
 | 16 | Documentation : `FF1_L3_format.md` § 2-3, `ARCHITECTURE.md` § 3.4 et 3.7, précisions de cet ADR | 150 | 50 |
 | 17 | Lot outil (hors produit, pour mémoire) : `lab-run.sh --target-size 640x360`, étape `ff1h:program=…`, plage AE (30, 30) | - | - |
 | | **Total** | **≈ 4 450** (± 50 %) | **≈ 460** |
@@ -1436,10 +1436,10 @@ séance G à plage large, G-C, cellule de 8 px). Estimations en lignes, tests co
 --check` et `cargo clippy --workspace --all-targets -- -D warnings` propres ; tests de
 `crates/fast/labreplay` verts ; vecteurs figés FF1 inchangés ; **identité hors ligne sur F-r3** :
 `codes.csv`, `etats.csv`, `images.csv` identiques (hors durées) au binaire d'avant A5, méthode du lot
-L8c (`docs/reports/FF1_L8c_egaliseur.md` l. 578), et empreintes du rejeu `FastSession` de l'extrait
-F-r3 inchangées (`docs/reports/FF1_L8_android.md` l. 836) ; tests P0 et `joint` inchangés ;
+L8c (`research/reports/FF1_L8c_egaliseur.md` l. 578), et empreintes du rejeu `FastSession` de l'extrait
+F-r3 inchangées (`research/reports/FF1_L8_android.md` l. 836) ; tests P0 et `joint` inchangés ;
 essai croisé G-A (A5-1) et G-C (A5-2) PASS en SIMULATION ; confidentialité du dépôt contrôlée. Le
-lot ne touche ni `tools/ff1_bench_phone.sh` ni `crates/fast/devbench/tests/` (autre lot).
+lot ne touche ni `research/tools/ff1_bench_phone.sh` ni `crates/fast/devbench/tests/` (autre lot).
 
 ### 8. Hors du lot
 
@@ -1492,8 +1492,8 @@ cellule) ; colonnes de `types.csv` du § 4.6.
 ## Précisions du lot A5 (2026-12-05)
 
 Réalisation de la révision FF1-H (lots A5-1 et A5-2, tableau du § 7, lignes 1 à 16) ; la
-révision n'est pas réécrite. Preuves : `docs/reports/FF1_A5_types_meles.md`, pièces
-`docs/reports/data/ff1_A5/`. **Rien n'est une mesure** ; rien n'a tourné sur le téléphone.
+révision n'est pas réécrite. Preuves : `research/reports/FF1_A5_types_meles.md`, pièces
+`research/reports/data/ff1_A5/`. **Rien n'est une mesure** ; rien n'a tourné sur le téléphone.
 
 **Livré.** Programme (`ff1/program.rs`, disposition du § 1.2 contrôlée contre la fonction
 Python versée sur 20 000 programmes), bandeau (`FLAG_MIXED`, période, `session_key`), cellules
@@ -1502,7 +1502,7 @@ rendu par type, front (clé de session aux six appels, table `T`, géométrie pa
 registre par cellule, filtre de types), décodeurs par cellule et cache LDPC par type, politique
 de saut, temps réel, `vorqalux-tx send --program`, `fast-decode --types --skip-policy --resume`
 et `types.csv`, `fast-logical` et `fast-synth --program`, `ff1-labreplay ff1-run` sur une capture
-mêlée, essai croisé `tools/ff1h_croise.sh`, documentation (`FF1_L3_format.md` § 2.9 et § 3,
+mêlée, essai croisé `research/tools/ff1h_croise.sh`, documentation (`FF1_L3_format.md` § 2.9 et § 3,
 `ARCHITECTURE.md` § 3.4 et 3.7). Une session à un type est identique au binaire d'avant A5
 (vecteurs figés, empreintes du carrousel sur 464 cas, flux de l'application, CSV de
 `fast-decode` et de `fast-logical` hors durées, images verrouillées et rangées propres d'un
@@ -1558,7 +1558,7 @@ sous 1,15 (pire 1,045) ; en 2, 3, 5 et 13 fenêtres, 55, 38, 28 et 26 / 200 seul
 `ff1h_e2e.rs`).
 
 Variantes mesurées AVANT de choisir (modèle de comptage identique au carrousel état par état, test
-`model_matches_the_carousel` ; tableau complet : `docs/reports/data/ff1_A5/critere_e_variantes.md`,
+`model_matches_the_carousel` ; tableau complet : `research/reports/data/ff1_A5/critere_e_variantes.md`,
 produit par `crates/sched/tests/criterion_e.rs`, `criterion_e_variants_table` ; extrait : rapport du
 lot A5, § 5 point 5) :
 - *PassageRobuste* (visite allongée de 2 % au plus pour que le type le plus robuste finisse en un
@@ -1619,7 +1619,7 @@ carrousel, prédiction = modèle au milliardième ; `fast.rs` ;
 **Essai croisé republié : chiffres qui remplacent ceux des lignes « § 6 bis (a) à (d) » et « § 6 bis :
 plage » ci-dessus (lot G0, 2026-12-06 ; note ajoutée par le lot G0-bis).** Les lignes du tableau citent
 le binaire d'AVANT la correction des colonnes « 4 marqueurs » ; les pièces versées
-(`docs/reports/data/ff1_A5/`, `LISEZMOI.md` ; rapport A5 § 4) sont celles du binaire final. SIMULATION,
+(`research/reports/data/ff1_A5/`, `LISEZMOI.md` ; rapport A5 § 4) sont celles du binaire final. SIMULATION,
 caméra synthétique trop clémente avec l'égaliseur ; aucune mesure. G-C : E5' (0,158, c8:0 seul) finit
 le fichier en 41,2 s (flou 0, 12,4 Kio/s) et 44,1 s (flou 0,4, 11,6 Kio/s), et non 41,0 et 44,2 s ; E1
 en 0,7 s (731,6 Kio/s) ; E4 en 4,7 s (109,7 Kio/s) ; `exclude-densest` sur E3 en 2,1 s (et non 2,2) ;

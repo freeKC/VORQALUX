@@ -20,7 +20,7 @@ Parties (option --parties) :
   `ff1-labreplay ff1-run` sur F-r3 (sinon NOT RUN) ; transport logique P0 (`vorqalux-lab logical`)
   et FF1 (`vorqalux-lab fast-logical`) ; boucle optique P0 synthétique (`vorqalux-lab sim`, démodulation
   parallèle et séquentielle) ; réception P0 sur images (`vorqalux-lab decode-frames`) ; essai croisé
-  synthétique `tools/ff1_croise.sh --keep` (émetteur hors écran, caméra synthétique, récepteur
+  synthétique `research/tools/ff1_croise.sh --keep` (émetteur hors écran, caméra synthétique, récepteur
   hors ligne), puis, sur sa capture : décodage à un fil, reprise persistante en deux passes,
   réouverture du magasin archivé avant migration (`magasin_avant/`), rejeu dans la session
   rapide native de vq-ffi (`vq_ffi_fast_replay`) ;
@@ -42,7 +42,7 @@ Variables d'environnement : CARGO_TARGET_DIR (défaut <racine>/target) ; VORQALU
 l'étape F-r3 d'une séance : sous-dossier `capture/<prise>` au format vqlab-capture-1 et
 `tx_log.jsonl` ; donnée mais illisible : ÉCHEC) ; VORQALUX_FR3_SHA256 (SHA-256 attendu du fichier
 reconstruit, défaut : celui du fichier de la séance B) ; VORQALUX_FR3_FICHIER (fichier émis, exigé
-par --labreplay) ; VORQALUX_BASH (bash de Git, pour tools/ff1_croise.sh ; défaut : premier `bash`
+par --labreplay) ; VORQALUX_BASH (bash de Git, pour research/tools/ff1_croise.sh ; défaut : premier `bash`
 du PATH).
 
 Codes de retour : 0 relevé complet sans échec (des parties NOT RUN sont admises et dites) ;
@@ -72,8 +72,8 @@ from pathlib import Path
 
 FORMAT = "vorqalux-empreintes-1"
 
-# SHA-256 du fichier de 30 Mio émis à l'étape F-r3 de la séance B (docs/reports/FF1_seanceB.md,
-# docs/reports/data/ff1_L8b/identite_hors_ligne.txt).
+# SHA-256 du fichier de 30 Mio émis à l'étape F-r3 de la séance B (research/reports/FF1_seanceB.md,
+# research/reports/data/ff1_L8b/identite_hors_ligne.txt).
 FR3_SHA256 = "8c12a893f4cfda02486054eefee8f19242f56b150e11f8ffdb4c19bf0fc1955a"
 
 # Codes de retour Windows d'un processus qui n'a pas pu démarrer (manque de mémoire au chargement
@@ -661,7 +661,7 @@ def prendre(obj, *chemins):
 
 PETIT = ["--screen", "1280x800", "--module", "8"]
 PLEINE = ["--screen", "3200x2000", "--module", "20"]
-COMPTEUR = "4294967270"  # proche du rebouclage sur 32 bits, comme tools/ff1_croise.sh
+COMPTEUR = "4294967270"  # proche du rebouclage sur 32 bits, comme research/tools/ff1_croise.sh
 
 # (nom, réglages de l'émetteur, taille du fichier, graine, nombre d'états)
 CONFIGS_FF1 = [
@@ -672,7 +672,7 @@ CONFIGS_FF1 = [
     ("petit-c3-t8-passe-unique", ["--code", "3", "--hold", "8", "--single-pass"] + PETIT, 65536, 5, 400),
     ("petit-c4-t6-experimental", ["--code", "4", "--hold", "6", "--experimental-codes"] + PETIT, 307200, 6, 40),
     ("pleine-c3-t6", ["--code", "3", "--hold", "6"] + PLEINE, 1048576, 7, 24),
-    # Programmes du registre de la séance G (tools/ff1h_croise.sh, ADR 0013 révision après C0).
+    # Programmes du registre de la séance G (research/tools/ff1h_croise.sh, ADR 0013 révision après C0).
     ("G-A-t6", ["--program", "c2:3x10,c2:0x6", "--hold", "6"] + PLEINE, 12582912, 8, 48),
     ("G-A-t8", ["--program", "c2:3x10,c2:0x6", "--hold", "8"] + PLEINE, 12582912, 8, 48),
     ("G-C-t6", ["--program", "c2:3x4,c2:2x3,c4:3x4,c8:0x5", "--hold", "6"] + PLEINE, 524288, 9, 48),
@@ -966,7 +966,7 @@ def entree_logique_ff1(rel):
 CROISE = "reception/ff1/croise-synthetique"
 # Magasin d'une première passe partielle de l'essai croisé, archivé AVANT la migration (MIG-9 :
 # « rouvrir un magasin créé avant »).
-MAGASIN_AVANT = Path("docs") / "reports" / "data" / "empreintes_reference" / "magasin_avant"
+MAGASIN_AVANT = Path("research") / "reports" / "data" / "empreintes_reference" / "magasin_avant"
 # Coupure des deux passes partielles (images de l'essai croisé : 140).
 COUPURE = "60"
 
@@ -977,7 +977,8 @@ def entree_croise(rel):
         if not bash:
             raise NonExecute("bash introuvable (VORQALUX_BASH)")
         w = d / "croise"
-        rel.lancer([bash, str(rel.racine / "tools" / "ff1_croise.sh"), "--work", str(w), "--no-build", "--keep"], d,
+        croise = rel.racine / "research" / "tools" / "ff1_croise.sh"
+        rel.lancer([bash, str(croise), "--work", str(w), "--no-build", "--keep"], d,
                    sortie=d / "console.txt", erreurs=d / "console_erreurs.txt",
                    env={"CARGO_TARGET_DIR": str(rel.cible)})
         supp = {"render_threads": "nombre de fils de rendu choisi par défaut selon la machine (sans effet "
@@ -1003,7 +1004,7 @@ def entree_croise(rel):
         rel.fichier(e, w / "recoupement.json", "recoupement.json", "json")
     # Purge différée : la capture synthétique (cap/luma.raw) sert aux entrées qui suivent.
     return rel.executer(rel.nouvelle(CROISE, "reception", "SIMULATION",
-                                     "tools/ff1_croise.sh --keep (réglages par défaut, mode petit) : émetteur réel "
+                                     "research/tools/ff1_croise.sh --keep (réglages par défaut, mode petit) : émetteur réel "
                                      "hors écran, caméra synthétique vq-sim, récepteur hors ligne fast-decode "
                                      "(tous les cœurs), recoupement"), faire, purger=False)
 
@@ -1147,10 +1148,10 @@ def partie_reception(rel):
 # ---------------------------------------------------------------------------------------------
 # Partie FORMATS.
 
-MOTIFS_VECTEURS = ["fixtures/*", "crates/*/tests/vectors/*", "crates/*/tests/oracle/*", "tools/sim/fixtures/*",
+MOTIFS_VECTEURS = ["docs/spec/fixtures/*", "crates/*/tests/vectors/*", "crates/*/tests/oracle/*", "tools/sim/fixtures/*",
                    "apps/cli/tests/fixtures/**", "apps/android/app/src/test/resources/native-fixtures/*",
-                   "apps/android/app/src/testDebug/resources/bench-fixtures/**", "reference_vectors.py",
-                   "research_vectors.py", "v3_vectors.py"]
+                   "apps/android/app/src/testDebug/resources/bench-fixtures/**", "docs/spec/reference_vectors.py",
+                   "docs/spec/research_vectors.py", "docs/spec/v3_vectors.py"]
 
 # (paquet, cible de test, variables d'environnement : fichier écrit par le test)
 TESTS_RUST = [
@@ -1310,9 +1311,9 @@ def entree_abi_jni(rel):
 def partie_formats(rel):
     entree_vecteurs(rel)
     entree_abi_jni(rel)
-    entree_oracle(rel, "reference_vectors", "reference_vectors.py", ["--check"])
-    entree_oracle(rel, "research_vectors", "research_vectors.py", ["--check"], isole=False)
-    entree_oracle(rel, "v3_vectors", "v3_vectors.py", ["--check"])
+    entree_oracle(rel, "reference_vectors", "docs/spec/reference_vectors.py", ["--check"])
+    entree_oracle(rel, "research_vectors", "docs/spec/research_vectors.py", ["--check"], isole=False)
+    entree_oracle(rel, "v3_vectors", "docs/spec/v3_vectors.py", ["--check"])
     entree_oracle(rel, "r1s_vectors", "crates/sched/tests/oracle/r1s_vectors.py", [])
     entree_oracle_p0(rel)
     for paquet, test, ecrits in TESTS_RUST:

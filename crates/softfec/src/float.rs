@@ -1,5 +1,5 @@
 //! Décodeur de RÉFÉRENCE en flottant : min-somme normalisé par couches, recopie du `MinSum` du
-//! labo (`lab/crates/vq-lab-core/src/ldpc.rs`) avec le même ordre des opérations `f32`. Sur les
+//! labo (`research/lab/crates/vq-lab-core/src/ldpc.rs`) avec le même ordre des opérations `f32`. Sur les
 //! mêmes LLR il prend les mêmes décisions, au même nombre d'itérations (vecteurs produits par le
 //! labo, test `tests/lab_conformance.rs`).
 //!

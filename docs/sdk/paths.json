@@ -32,8 +32,8 @@
     "docs/product/*",
     "docs/backlog.csv",
     "releases/*",
-    "docs/reports/PI_*",
-    "docs/reports/ANTERIORITE_*"
+    "research/reports/PI_*",
+    "research/reports/ANTERIORITE_*"
   ],
   "site_data": "site/data/targets.json",
   "minimal_examples": {

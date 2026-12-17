@@ -7,7 +7,7 @@
 #     image, files, retards), trace JSONL d'une ligne par seconde (tenue dans la durée) ;
 #   - `FastJniHarness` sous ART (`app_process`) : les 11 fonctions `nativeFast…` à travers le vrai
 #     JNI, plans Y dans des ByteBuffer directs, identité du décodage.
-# Rapport : docs/reports/FF1_L8_android.md.
+# Rapport : research/reports/FF1_L8_android.md.
 #
 #   crates/ffi/tools/fast-phone.sh prepare [--prep DOSSIER] [--extrait JEU]
 #       SANS téléphone : compile pour aarch64-linux-android (cargo ndk, API 26, pages de 16 Kio,
@@ -47,7 +47,7 @@ dry=0
 seconds=300
 pin_config=""
 # Référence PC de l'extrait (vq_fast_bench stages, réglage suivi_n2 ; refait par
-# vq_ffi_fast_replay et FastJniHarness sur PC, docs/reports/FF1_L8_android.md).
+# vq_ffi_fast_replay et FastJniHarness sur PC, research/reports/FF1_L8_android.md).
 DECODE=5062269c0c5cacafef24e221531013f615e5da0b25f237fbdd87ea180ab5d752
 STRICT='{"accept":"first","fingerprint":true,"input_queue":64,"degrade":false}'
 

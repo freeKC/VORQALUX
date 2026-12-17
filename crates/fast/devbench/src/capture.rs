@@ -1,4 +1,4 @@
-//! Jeu `vqlab-capture-1` (format de l'application de labo, `lab/docs/FORMAT.md` §7) : lecture
+//! Jeu `vqlab-capture-1` (format de l'application de labo, `research/lab/docs/FORMAT.md` §7) : lecture
 //! des images d'une plage et écriture d'un EXTRAIT valide (commande `excerpt`).
 //!
 //! Lecture par les briques de la crate d'outil `vq-replay` (MIG-9f), les mêmes que celles de

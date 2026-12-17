@@ -33,7 +33,7 @@ pub const REFERENCE_PROGRAM: &str = "c2:3x4,c2:2x3,c4:3x4,c8:0x5";
 /// Programme de types émis PAR DÉFAUT par le téléphone : celui de la référence où le type robuste
 /// c8:0 est remplacé par c6:0, à parts égales (5 états sur 16) ; types rapides inchangés.
 /// Décision du propriétaire du 2026-12-13 au soir (option A), d'après la séance du même jour
-/// (`docs/reports/SEANCE_webcam_2026-12-13.md`) : une webcam de portable ne lit, dans le
+/// (`research/reports/SEANCE_webcam_2026-12-13.md`) : une webcam de portable ne lit, dans le
 /// programme de référence, que c8:0 (2 symboles par état, environ 3 Kio/s), alors qu'elle lit
 /// c6:0 (8 symboles par état en plein écran, 96 % des blocs décodés). Aucun format ne change.
 pub const DEFAULT_PROGRAM: &str = "c2:3x4,c2:2x3,c4:3x4,c6:0x5";

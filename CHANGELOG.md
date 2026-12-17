@@ -12,7 +12,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
   `crates/web-tx`), built by `tools/build-web.sh` into a self-contained package of four files.
   The page reads the chosen file in the browser and never uploads it. Files up to 32 MiB. Tried
   in Chrome on a laptop screen towards the Android application (see
-  `docs/reports/WEB_premiers_essais.md`); other browsers have not been tried.
+  `research/reports/WEB_premiers_essais.md`); other browsers have not been tried.
 - Source of the website vorqalux.com (`site/`): a static, bilingual site generated with the
   Python standard library, with its own checks (`site/check.py`).
 - Reference fingerprints recorded for version 0.3.0.
@@ -45,6 +45,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
 
 ### Changed
 
+- Repository layout: the original kit (specification, reference vectors, Python checkers,
+  `SHA256SUMS.txt`) moved unchanged to `docs/spec/`; research reports, the qualification matrix,
+  the Optical Lab and the bench scripts moved under `research/` (`research/reports`,
+  `research/MATRIX.md`, `research/lab`, `research/tools`). Short guides in `crates/`,
+  `research/`, `docs/spec/` and `tools/`. New blocking check `tools/check_links.py` (relative
+  links, GitHub links, path tables, old paths).
 - The published WebAssembly module no longer contains paths of the build machine.
 
 ## [0.3.0] - Unreleased

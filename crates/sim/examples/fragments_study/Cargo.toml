@@ -1,4 +1,4 @@
-# Lot « étude fragments » (docs/reports/M4_etude_fragments.md) : coût RaptorQ RÉEL de l'option
+# Lot « étude fragments » (research/reports/M4_etude_fragments.md) : coût RaptorQ RÉEL de l'option
 # « symboles de la taille d'une charge de paquet » (T = 32, K ≈ 8196 par bloc) comparé au profil
 # actuel (T = 256, K = 1025), avec la crate `raptorq` épinglée par crates/fountain.
 #

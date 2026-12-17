@@ -12,7 +12,7 @@
 //! Adaptation LOCALE de la chaîne de transport de `apps/cli/src/fastrealtime.rs` (consommateur
 //! `consume`/`handle`) et de `apps/cli/src/fastdecode.rs` (`RxSide`, `note_tag`,
 //! `sha_verdict`) : ces fonctions sont privées à la CLI (`pub(crate)`), qu'on ne modifie pas
-//! dans ce lot (dette consignée au rapport `docs/reports/FF1_L8_android.md`). Écarts voulus :
+//! dans ce lot (dette consignée au rapport `research/reports/FF1_L8_android.md`). Écarts voulus :
 //! horloge du récepteur = horloge monotone de la session (comme le profil P0 natif) au lieu de
 //! l'horloge capteur ; décodages RaptorQ par `poll` non bloquant (fils de `vq-rx`) au lieu de
 //! `run_until_idle` après chaque état ; reprise automatique d'une session persistée reconnue

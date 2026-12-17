@@ -131,7 +131,7 @@ const LONG: [Cfg; 2] = [
 /// Codes FF1 à charge alignée (ADR 0012 D4, lot L3). Point de référence : seuil du labo du
 /// LDPC(16128) de même rendement (1/3 : 1,1099 ; 1/2 : 0,8841) ; pour 4/7, que le labo n'a pas
 /// publié, seuil à BLER 1 % du flottant mesuré par `softfec_bench ff1` (0,7979 ; SYNTHÉTIQUE,
-/// 2 000 blocs ; `docs/reports/FF1_L3_format.md`). Mêmes marges que les codes de 16 128 bits.
+/// 2 000 blocs ; `research/reports/FF1_L3_format.md`). Mêmes marges que les codes de 16 128 bits.
 const FF1: [Cfg; 3] = [
     Cfg {
         n: 18720,
@@ -280,7 +280,7 @@ fn ff1_high_rate_codes_hold_the_threshold_of_their_rate() {
 /// évalué aucun code 4/5 (16 128 n'est pas divisible par 5) : le point de référence est le
 /// seuil à BLER 1 % du décodeur FLOTTANT DU PRODUIT lui-même, mesuré par
 /// `softfec_bench ff1 --ids 3,4,5,6` (0,5851 ; SYNTHÉTIQUE, 2 000 blocs ;
-/// `docs/reports/FF1_hauts_rendements.md`). Ce test contrôle donc l'entier contre le flottant
+/// `research/reports/FF1_hauts_rendements.md`). Ce test contrôle donc l'entier contre le flottant
 /// et la non-régression du code, PAS que ce code atteint un seuil attendu du labo : un code 4/5
 /// plus faible que prévu ne le ferait pas échouer. Sa construction est, elle, celle du labo
 /// (vecteurs `lab_ldpc_ff1_hr_vectors.txt`).

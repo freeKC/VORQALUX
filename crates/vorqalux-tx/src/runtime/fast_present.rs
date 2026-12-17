@@ -2,7 +2,7 @@
 //! et au chemin hors écran : tenue de `hold` rafraîchissements par état, détection des états
 //! prolongés, une ligne `state` de journal par état réellement présenté.
 //!
-//! Règles (reprises de `lab-tx`, `lab/docs/EMETTEUR.md` §4 et §7) :
+//! Règles (reprises de `lab-tx`, `research/lab/docs/EMETTEUR.md` §4 et §7) :
 //! - une présentation par rafraîchissement ; un état reçoit au moins sa tenue, jamais moins
 //!   (sauf arrêt : `truncated`) ; aucun état n'est sauté ;
 //! - état suivant non prêt quand la tenue est atteinte : l'état courant est re-présenté

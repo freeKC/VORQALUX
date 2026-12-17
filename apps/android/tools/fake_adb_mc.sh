@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# FAUX adb pour éprouver tools/mc_rx_phone.sh SANS téléphone (aucun appareil, aucun réseau).
+# FAUX adb pour éprouver research/tools/mc_rx_phone.sh SANS téléphone (aucun appareil, aucun réseau).
 # Un « téléphone » = le dossier FAKE_ROOT ; les commandes `shell` s'exécutent LOCALEMENT après
 # réécriture des chemins. L'activité .multicam.MultiCamActivity est simulée : elle écrit tout de
 # suite decouverte.json, trace.jsonl, rapport.json et etat.json (format de l'application, valeurs

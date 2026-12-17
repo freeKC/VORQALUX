@@ -6,7 +6,7 @@
 //! bornée, sans bloquer ; file pleine, l'image n'est pas enregistrée, elle est comptée, et ses
 //! pertes s'ajoutent au `dropped_before` de la prochaine image enregistrée (cause « outil »).
 //!
-//! Jeu écrit (`lab/docs/FORMAT.md` § 7, relisible par `vorqalux-lab fast-decode --capture`) :
+//! Jeu écrit (`research/lab/docs/FORMAT.md` § 7, relisible par `vorqalux-lab fast-decode --capture`) :
 //! `frames.jsonl` (les dix champs du contrat, `sensor_timestamp_ns` = horodatage RETENU ou
 //! `null`, jamais l'arrivée), `luma.raw` (plans Y compacts), `frames_webcam.jsonl` (hors contrat :
 //! horodatage brut de la source, temps d'échantillon, arrivée, trous signalés, pertes par cause)

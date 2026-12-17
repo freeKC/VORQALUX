@@ -1,5 +1,5 @@
-//! Bandeau d'en-tête lab-frame v2 (`lab/docs/FORMAT.md` §4.1), porté de
-//! `lab/crates/vq-lab-core/src/header.rs` (décodage seulement).
+//! Bandeau d'en-tête lab-frame v2 (`research/lab/docs/FORMAT.md` §4.1), porté de
+//! `research/lab/crates/vq-lab-core/src/header.rs` (décodage seulement).
 //!
 //! Message de 20 octets gros-boutistes, CRC32C, RS(32, 24) systématique ; 256 bits MSB d'abord
 //! dans 64 × 4 cellules, bit 1 = blanc. Le bandeau FF1 (ADR 0012 D1) garde ce codage

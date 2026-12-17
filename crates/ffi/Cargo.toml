@@ -19,7 +19,7 @@ crate-type = ["cdylib", "rlib"]
 #   employés par le runtime, viennent par vorqalux-rx depuis MIG-7a.
 # Dépendances transitives de jni (cargo tree) : cfg-if, combine, log, simd_cesu8,
 # windows-link (Windows seulement), walkdir (build) : MIT et/ou Apache-2.0 (voir le rapport
-# docs/reports/M3_ffi_arm.md). Aucune ne fait d'accès réseau.
+# research/reports/M3_ffi_arm.md). Aucune ne fait d'accès réseau.
 [dependencies]
 # Runtime de réception (MIG-7a : ancien module `session`, désormais `vorqalux_rx::runtime`,
 # réexporté sous `vq_ffi::session` ; constantes ABI_VERSION et ABI_MINOR réexportées à la racine).

@@ -131,9 +131,9 @@ qui ajoute cet ADR**, et non dans une version postérieure (§ U9, point 1).
 
 | Candidat | Meilleure preuve disponible | Étiquette | Source | Ce qui manque |
 |---|---|---|---|---|
-| **P0** (trame propre, 18 tuiles, Haar 4 voies, RS(96, 60)), expérimental historique | Fichier de 1 Mio reconstruit en temps réel sur le téléphone (PASS, débit compris entre 11,6 et 15,1 Kio/s, durée non mesurée) ; 4 Mio avec arrêt forcé et reprise : 4 096 Kio en 363 s, **11,3 Kio/s** ; un Galaxy S24+ tenu à la main, HDR actif, écran 3200 × 2000 | MESURE (une exécution chacun) | `docs/reports/M3_physique_essai1.md` l. 1-40 ; `docs/reports/M3_physique_essai2.md` l. 35 et l. 91-92 | Tout autre récepteur ; **cohabitation avec les types rapides impossible en l'état** : trame différente de FF1, mêmes marqueurs 0 à 3, aucun en-tête commun (audit du protocole § 3 et § 6.3) |
-| P0, plafond | B seul : ≤ 5,23 Kio/s pour 4 Mio sans perte | CALCUL | `docs/reports/MULTIRECEPTEURS_preuves.md` l. 439 | sans objet |
-| **Type binaire à cellule de 8 px, code 0** (`c8:0`, type robuste du programme G-C de FF1-H) | (1) Trame du LABORATOIRE, même géométrie que FF1, M = 20, 1280 × 720 : 198 / 198 blocs RS dur vérifiés, 90,4 Kio/s utiles (A-d6) ; 589 / 627 (A-m6, états captés proprement 0,632). (2) Essai croisé FF1-H, caméra synthétique à 0,158 (E5'), `c8:0` seul : fichier de G-C en 41,2 s au flou 0 (12,4 Kio/s) et 44,1 s au flou 0,4 (11,6 Kio/s), mais **refusé par D-k2 au flou 0,4** (60 / 1 089 blocs perdus sur 4 marqueurs, borne de Clopper-Pearson 0,0679 > 2 %) | (1) MESURE du labo, prise à la main, décodage hors ligne, front du labo et non FF1. (2) SIMULATION, caméra « trop clémente » | (1) `docs/reports/data/c0_calage/labo/information_directe.csv` l. 109 et 236. (2) ADR 0012, précisions du lot A5, « Essai croisé republié » (l. 1618-1636) | Toute capture FF1-H (séance G NOT RUN) ; temps réel FF1-H sur l'appareil NOT RUN ; **aucun bloc sur un écran de 1920 × 1080 à M = 20** (CALCUL, ADR 0012 § 6 bis, l. 1350-1352), donc aucun non plus sur l'émetteur minimal de 1280 × 720 (§ U7, point 6) |
+| **P0** (trame propre, 18 tuiles, Haar 4 voies, RS(96, 60)), expérimental historique | Fichier de 1 Mio reconstruit en temps réel sur le téléphone (PASS, débit compris entre 11,6 et 15,1 Kio/s, durée non mesurée) ; 4 Mio avec arrêt forcé et reprise : 4 096 Kio en 363 s, **11,3 Kio/s** ; un Galaxy S24+ tenu à la main, HDR actif, écran 3200 × 2000 | MESURE (une exécution chacun) | `research/reports/M3_physique_essai1.md` l. 1-40 ; `research/reports/M3_physique_essai2.md` l. 35 et l. 91-92 | Tout autre récepteur ; **cohabitation avec les types rapides impossible en l'état** : trame différente de FF1, mêmes marqueurs 0 à 3, aucun en-tête commun (audit du protocole § 3 et § 6.3) |
+| P0, plafond | B seul : ≤ 5,23 Kio/s pour 4 Mio sans perte | CALCUL | `research/reports/MULTIRECEPTEURS_preuves.md` l. 439 | sans objet |
+| **Type binaire à cellule de 8 px, code 0** (`c8:0`, type robuste du programme G-C de FF1-H) | (1) Trame du LABORATOIRE, même géométrie que FF1, M = 20, 1280 × 720 : 198 / 198 blocs RS dur vérifiés, 90,4 Kio/s utiles (A-d6) ; 589 / 627 (A-m6, états captés proprement 0,632). (2) Essai croisé FF1-H, caméra synthétique à 0,158 (E5'), `c8:0` seul : fichier de G-C en 41,2 s au flou 0 (12,4 Kio/s) et 44,1 s au flou 0,4 (11,6 Kio/s), mais **refusé par D-k2 au flou 0,4** (60 / 1 089 blocs perdus sur 4 marqueurs, borne de Clopper-Pearson 0,0679 > 2 %) | (1) MESURE du labo, prise à la main, décodage hors ligne, front du labo et non FF1. (2) SIMULATION, caméra « trop clémente » | (1) `research/reports/data/c0_calage/labo/information_directe.csv` l. 109 et 236. (2) ADR 0012, précisions du lot A5, « Essai croisé republié » (l. 1618-1636) | Toute capture FF1-H (séance G NOT RUN) ; temps réel FF1-H sur l'appareil NOT RUN ; **aucun bloc sur un écran de 1920 × 1080 à M = 20** (CALCUL, ADR 0012 § 6 bis, l. 1350-1352), donc aucun non plus sur l'émetteur minimal de 1280 × 720 (§ U7, point 6) |
 | Types à cellule de 4 px (`c4:0` à `c4:3`) | Cellules de 4 px lues jusqu'en 1920 × 1080 au labo ; en 1280 × 720 : information 0,888 bit par symbole, **0 bloc RS dur** sur 810 (A-d6), 12 / 2 565 (A-m6) | MESURE du labo | ADR 0013 Rév. a ; `information_directe.csv` l. 108 et 235 | Toute capture FF1-H ; prédictions en E4 et au-delà « HYPOTHÈSE croisée » (ADR 0013 Rév. d) |
 | Types à cellule de 6 ou 12 px | Aucun point mesuré propre ; prédictions par interpolation entre points du labo | HYPOTHÈSE croisée | ADR 0013 Rév. d (« 6 et 12 px, sans point propre ») ; Rév. j D5 (`c6:0` NOT RUN) | Tout |
 | Type robuste à code simple, sans matrice à construire | Aucune construction | NOT RUN | DEC-29 (b) ; audit du protocole § 6.3, remarque finale | Tout |
@@ -264,7 +264,7 @@ minimal (écran natif ou fenêtre), s = 0,5 (CALCUL :
 640 / 1280 = 360 / 720 = 0,5), juste au-dessus de E3 (0,475) ; avec EU-REF (3200 × 2000),
 s = 0,18 (CALCUL : min(640 / 3200 ; 360 / 2000) = min(0,20 ; 0,18)), entre E5 et E4. La séance G
 prévoit des prises en 640 × 360 à 30 i/s (E5' et E6, ADR 0013 Rév. d ; lignes GC-E5p et GC-E6 du
-registre de `docs/reports/ARCHITECTURES_plan.md` ; NOT RUN), aucune à 15 i/s : aucune MESURE
+registre de `research/reports/ARCHITECTURES_plan.md` ; NOT RUN), aucune à 15 i/s : aucune MESURE
 n'existe au bas d'échelle visé. À la cible indicative de ce mode (10 Kio/s, § U3 bis), un fichier
 de 1 Gio demanderait environ 29,1 h (CALCUL : 1 048 576 / 10 / 3 600).
 
@@ -481,7 +481,7 @@ Règles communes, décidées :
   réception de 10 min signale un récepteur qui ne tient pas dans la durée. La dispersion naturelle
   de ce rapport n'est pas connue (NOT RUN) : si elle dépasse 10 %, le seuil se révise selon le § U9.
 - Méthode : horodatages capteur ; état thermique au début et à la fin ; charge éventuelle déclarée
-  (elle chauffe : `docs/reports/FF1_L8_banc_S24.md` § 0).
+  (elle chauffe : `research/reports/FF1_L8_banc_S24.md` § 0).
 - Nombre : une réception par classe obligatoire, en plus de la série de CU-1.
 - Borne : aucune ; mesure ponctuelle, déclarée comme telle.
 - Catégorie : débit utile temps réel. Le débit soutenu (au moins 30 min, `INTEROPERABILITY_PLAN.md` § 7.2)
@@ -731,7 +731,7 @@ Règles communes, décidées :
   open source n'implique pas à elle seule la liberté d'exploitation des brevets correspondants ; le
   choix normatif d'un code obligatoire tiendra compte des performances, de l'interopérabilité et de
   la situation juridique (DÉCISION APRÈS MESURES). Les déclarations RFC 6330, IPR n° 2554 et IPR
-  n° 1958 seront étudiées dans un rapport distinct, `docs/reports/PI_codes_de_reconstruction.md`
+  n° 1958 seront étudiées dans un rapport distinct, `research/reports/PI_codes_de_reconstruction.md`
   (même lot ; présence à vérifier au commit), dont les conclusions seront documentaires et jamais
   une expertise juridique. La comparaison des familles (RaptorQ, codes LT, Sparse RLNC, codes à
   réparation locale, codes produits, réparation inter-chunks, autres alternatives documentées) en
@@ -819,7 +819,7 @@ L'expérience simultanée demandée (un seul écran émetteur, une seule séquen
 changement de profil en cours de réception, aucun canal de retour, deux récepteurs physiques
 distincts, des débits potentiellement très différents, SHA-256 final identique, durée complète de
 reconstruction mesurée, interruption et reprise sur au moins un récepteur : les neuf conditions de
-l'arbitrage § 7) est décrite dans `docs/reports/DEUX_RECEPTEURS_protocole.md` (même lot), qui fait
+l'arbitrage § 7) est décrite dans `research/reports/DEUX_RECEPTEURS_protocole.md` (même lot), qui fait
 foi pour elle ; NOT RUN. Elle ne vaut qualification que si elle est conduite
 sous un registre de campagne gelé (§ U9, point 5) avec un candidat et une émission de CU-5 ;
 sinon ses résultats sont publiés en information (précisé par délégation, révisable par le
@@ -1041,7 +1041,7 @@ CU-13).
 - EXIGENCE FERME de travail : étudier les déclarations officielles (RFC 6330, IPR n° 2554,
   IPR n° 1958) et vérifier les familles de brevets, leur statut, leur portée et les conditions de
   licence applicables, notamment sur smartphone, dans un rapport de propriété intellectuelle
-  distinct (`docs/reports/PI_codes_de_reconstruction.md`, même lot, présence à vérifier au commit),
+  distinct (`research/reports/PI_codes_de_reconstruction.md`, même lot, présence à vérifier au commit),
   dont les conclusions documentaires ne sont pas une expertise juridique ; créer l'abstraction du
   moteur dans le code (à venir, NOT RUN) ; étudier et comparer les familles de codes (CU-13), à
   venir, NOT RUN.
@@ -1057,9 +1057,9 @@ CU-13).
   exige un écart de performances significatif, indépendamment de l'identité du récepteur le plus
   rapide (complément du 2026-12-06, § U6). Grandeur et seuil de cet écart : précisés par
   délégation, révisables par le propriétaire, fixés avant la mesure dans
-  `docs/reports/DEUX_RECEPTEURS_protocole.md` (condition C-8).
+  `research/reports/DEUX_RECEPTEURS_protocole.md` (condition C-8).
 - EXIGENCE FERME de travail : préparer l'expérience simultanée, décrite dans
-  `docs/reports/DEUX_RECEPTEURS_protocole.md` ; préparer la réception sur ordinateur par webcam
+  `research/reports/DEUX_RECEPTEURS_protocole.md` ; préparer la réception sur ordinateur par webcam
   (« RX Desktop pour webcam », arbitrage § 7), à venir, NOT RUN ; si le matériel manque, préparer
   les outils et protocoles sans inventer de résultats.
 - Préférence du propriétaire, qui oriente le choix sans être une exigence : webcam USB 720p
@@ -1185,10 +1185,10 @@ Toute mesure de qualification du profil universel ; séance G ; réception FF1 o
 sur l'appareil ; webcam, navigateur, téléphone d'entrée de gamme, lunettes ; émetteur Web et émetteur
 Android ; second récepteur physique ; réception simultanée par deux appareils ; corpus de conformité
 d'un candidat ; récepteur de référence indépendant d'un candidat ; caractérisation de confort
-visuel ; examen juridique de RaptorQ (le rapport `docs/reports/PI_codes_de_reconstruction.md`,
+visuel ; examen juridique de RaptorQ (le rapport `research/reports/PI_codes_de_reconstruction.md`,
 même lot, présence à vérifier au commit, en donnera des conclusions documentaires, pas une
 expertise juridique) ; iPhone et réception sur
-ordinateur par webcam ; expérience à deux récepteurs de `docs/reports/DEUX_RECEPTEURS_protocole.md` ;
+ordinateur par webcam ; expérience à deux récepteurs de `research/reports/DEUX_RECEPTEURS_protocole.md` ;
 toute mesure au bas d'échelle de 640 × 360 à 15 i/s et toute émission sur l'émetteur minimal de
 1280 × 720 à 60 Hz au sens de CU-6 ; comparaison des familles de codes ; abstraction du moteur de
 reconstruction ; évaluation du partage sur la grille de 5 à 30 % ; essais du débit de produit.

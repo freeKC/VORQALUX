@@ -1,0 +1,61 @@
+WEBVTT
+
+00:01.600 --> 00:04.574
+Intégrer VORQALUX, c'est choisir un sens :
+
+00:04.574 --> 00:08.620
+une bibliothèque pour émettre, une autre pour recevoir.
+
+00:09.370 --> 00:13.326
+L'émetteur transforme un fichier en images, que votre code affiche.
+
+00:13.326 --> 00:17.566
+Le récepteur lit les images d'une caméra et reconstruit le fichier.
+
+00:17.566 --> 00:20.626
+Aucune des deux n'ouvre le réseau.
+
+00:21.730 --> 00:25.506
+Sur le web : deux fichiers à copier, deux lignes à coller.
+
+00:25.506 --> 00:31.366
+Le fichier reste dans le navigateur, et rien ne démarre sans un clic du visiteur.
+
+00:34.140 --> 00:37.021
+En Rust, l'émission tient en une boucle.
+
+00:37.021 --> 00:40.221
+Préparez le fichier, choisissez la taille de la trame,
+
+00:40.221 --> 00:45.521
+puis demandez l'image suivante et affichez-la, pixel pour pixel.
+
+00:48.580 --> 00:53.877
+En réception, passez chaque image de la caméra au décodeur. Un fichier s'annonce ?
+
+00:53.877 --> 00:57.517
+Demandez l'accord de l'utilisateur. Chaque morceau est vérifié,
+
+00:57.517 --> 01:01.377
+puis le fichier entier, avant d'être publié.
+
+01:04.350 --> 01:10.391
+Le même moteur sert partout : interface C, SDK Kotlin en chantier pour Android,
+
+01:10.391 --> 01:16.971
+Swift et d'autres à venir. Un téléviseur, lui, reste un écran : il émet.
+
+01:19.740 --> 01:21.850
+Quatre règles pour votre application :
+
+01:21.850 --> 01:24.610
+prévenir du scintillement, s'arrêter à la demande,
+
+01:24.610 --> 01:30.070
+obtenir l'accord avant de recevoir, et ranger vous-même le fichier vérifié.
+
+01:32.360 --> 01:34.863
+Tout est dans le dépôt, sous licence Apache.
+
+01:34.863 --> 01:37.363
+Dites-nous ce que vous construisez.

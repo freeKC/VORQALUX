@@ -11,7 +11,7 @@ un état sans sauter de paquet ; désactiver l'économie d'écran pendant la dif
 aucune superposition sur les motifs. Le premier essai sur la machine de développement a montré que
 la fenêtre plein écran pouvait s'ouvrir **derrière** la fenêtre active d'une autre application
 (verrou de premier plan de Windows), et qu'une panique du thread de rendu laissait une fenêtre
-plein écran impossible à fermer (`docs/reports/M3_desktop.md` §8).
+plein écran impossible à fermer (`research/reports/M3_desktop.md` §8).
 
 ## Décision
 
@@ -41,7 +41,7 @@ Binaire `vorqalux-tx` (`apps/desktop`), sous-système Windows.
    `window.set_window_level(WindowLevel::AlwaysOnTop)` puis `window.focus_window()`. Désactivable
    par la variable d'environnement `VQ_NO_TOPMOST`. Demandé dès la création de la fenêtre, ce
    niveau faisait échouer `CreateSwapChainForHwnd` (`DXGI_ERROR_INVALID_CALL`) sur les deux GPU de
-   la machine de test (`docs/reports/M3_desktop.md` §8).
+   la machine de test (`research/reports/M3_desktop.md` §8).
 6. **Fermeture garantie en cas d'erreur graphique** : le thread `vq-tx-render` s'exécute sous
    `catch_unwind` ; une panique devient un bilan d'erreur et `on_end` (réveil de la boucle
    d'événements, destruction de la fenêtre sur le thread principal) est **toujours** appelé. Les
@@ -76,7 +76,7 @@ Binaire `vorqalux-tx` (`apps/desktop`), sous-système Windows.
 ## Preuves
 
 - `apps/desktop/src/gpu.rs` : `offscreen_matches_cpu_blit_exactly` (hors écran).
-- `docs/reports/M3_desktop.md` §4 (auto-test réel, 0 écart, 72/72 paquets) et §8 (revalidation
+- `research/reports/M3_desktop.md` §4 (auto-test réel, 0 écart, 72/72 paquets) et §8 (revalidation
   après ajout du premier plan) : exécutions antérieures, **non rejouées** pour cet ADR
   (`vorqalux-tx` n'est pas exécuté par cet agent).
 - Le chemin « panique → fermeture » a été observé sur matériel (deux essais refusés par DXGI

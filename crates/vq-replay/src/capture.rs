@@ -1,7 +1,7 @@
 //! Jeu de captures `vqlab-capture-1` : briques de lecture, lecteur tolérant en flux
 //! ([`CaptureReader`], déplacé de `apps/cli/src/capture.rs` à MIG-9f, lui-même PORTÉ de
 //! `crates/fast/labreplay`) et écrivain ([`CaptureWriter`], caméra synthétique de
-//! `vorqalux-lab fast-synth`), sans aucune dépendance vers `lab/`.
+//! `vorqalux-lab fast-synth`), sans aucune dépendance vers `research/lab/`.
 //!
 //! Contenu d'un jeu :
 //! - `meta.json` : `width`, `height`, `frame_count`… (écrit en DERNIER par l'application : un jeu

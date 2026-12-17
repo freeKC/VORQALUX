@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# FAUX adb pour éprouver tools/ff1_bench_phone.sh SANS téléphone (aucun appareil, aucun réseau).
+# FAUX adb pour éprouver research/tools/ff1_bench_phone.sh SANS téléphone (aucun appareil, aucun réseau).
 #
 #   FAKE_ROOT=/d/dev/VORQALUX/work/ff1/banc_v2/fakephone FAKE_BIN=<prep>/bin/vq_fast_bench.exe \
-#     tools/ff1_bench_phone.sh run --adb crates/fast/devbench/tests/fake_adb.sh
+#     research/tools/ff1_bench_phone.sh run --adb crates/fast/devbench/tests/fake_adb.sh
 #   (scénarios complets : crates/fast/devbench/tests/bench_phone_test.sh)
 #
 # Un « téléphone » est simulé par le dossier FAKE_ROOT : /data/local/tmp y est réécrit en

@@ -19,7 +19,7 @@
 //! cases déjà prises (égalité : plus petit `o` ; premier type : `o = 0`) ; si aucun décalage
 //! n'est entièrement libre, chaque position avance jusqu'à la première case libre et le décalage
 //! de déplacement total minimal est retenu (égalité : plus petit `o`). Implémentation de
-//! référence : `disposition` de `docs/reports/data/architectures_plan/apres_c0_ff1h_programmes.py`.
+//! référence : `disposition` de `research/reports/data/architectures_plan/apres_c0_ff1h_programmes.py`.
 //!
 //! Un programme à un seul type est une session FF1 à un type (drapeaux nuls, bandeaux
 //! identiques octet pour octet à FF1 d'avant A5) : [`Ff1Program::is_mixed`] est faux.

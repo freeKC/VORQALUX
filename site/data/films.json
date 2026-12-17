@@ -1,0 +1,61 @@
+{
+  "_doc": "Films du projet, placés dans les pages par la macro {{film:ID}}. Les .mp4 ne sont pas dans le dépôt : build.py --media DOSSIER les copie vers dist/media/ (erreur si un fichier déclaré manque). Affiches .jpg hors dépôt elles aussi, dans le même dossier (copiées vers dist/assets/film/) ; sous-titres .vtt dans site/static/film/, copiés vers dist/assets/film/. Sans --media, aucune section film n'est écrite. Remplacer un film : nouveau nom de fichier (le cache des .mp4 dure un an), puis files, width, height, duration_seconds et published (date et heure avec fuseau) ici. youtube (facultatif, par langue) : adresse du même film sur YouTube, lien « Voir sur YouTube » sous le lecteur et sameAs du VideoObject ; null tant qu'il n'y est pas. Le texte des sous-titres vient du propriétaire : ne pas le réécrire ; la transcription des pages en est tirée à la construction.",
+  "labels": {
+    "transcript": {"en": "Transcript", "fr": "Transcription"},
+    "youtube": {"en": "Watch on YouTube", "fr": "Voir sur YouTube"},
+    "fallback": {"en": "Your browser does not play this video. Download the film (MP4):", "fr": "Votre navigateur ne lit pas cette vidéo. Télécharger le film (MP4) :"}
+  },
+  "films": [
+    {
+      "id": "film",
+      "published": "2026-12-17T00:00:00+01:00",
+      "width": 1920,
+      "height": 1080,
+      "duration_seconds": 72,
+      "files": {
+        "en": {"video": "vorqalux-film-en.mp4", "poster": "vorqalux-film-en.jpg", "captions": "vorqalux-film-en.vtt", "youtube": "https://www.youtube.com/watch?v=LBwQS1587tA"},
+        "fr": {"video": "vorqalux-film-fr.mp4", "poster": "vorqalux-film-fr.jpg", "captions": "vorqalux-film-fr.vtt", "youtube": "https://www.youtube.com/watch?v=YA-8S9y9eqA"}
+      },
+      "title": {"en": "VORQALUX in 72 seconds", "fr": "VORQALUX en 72 secondes"},
+      "description": {
+        "en": "A screen shows the file, a camera receives it: from a computer to a phone, from one screen to a whole room, from Windows or a web page, with no network.",
+        "fr": "Un écran montre le fichier, une caméra le reçoit : d'un ordinateur à un téléphone, d'un écran à toute une salle, depuis Windows ou une page web, sans réseau."
+      },
+      "more": {"page": "use-cases", "text": {"en": "Where each use stands today", "fr": "Où en est chaque usage aujourd'hui"}}
+    },
+    {
+      "id": "film-court",
+      "published": "2026-12-17T00:00:00+01:00",
+      "width": 720,
+      "height": 1280,
+      "duration_seconds": 30,
+      "files": {
+        "en": {"video": "vorqalux-film-court-en.mp4", "poster": "vorqalux-film-court-en.jpg", "captions": "vorqalux-film-court-en.vtt", "youtube": "https://www.youtube.com/watch?v=SJWa1k_nbLY"},
+        "fr": {"video": "vorqalux-film-court-fr.mp4", "poster": "vorqalux-film-court-fr.jpg", "captions": "vorqalux-film-court-fr.vtt", "youtube": "https://www.youtube.com/watch?v=hBnbK1Kt5r8"}
+      },
+      "title": {"en": "VORQALUX in 30 seconds", "fr": "VORQALUX en 30 secondes"},
+      "description": {
+        "en": "The short version, made for a phone screen: aim at the screen and the file is received, from a computer, another phone or a web page.",
+        "fr": "La version courte, faite pour l'écran d'un téléphone : on vise l'écran et le fichier est reçu, depuis un ordinateur, un autre téléphone ou une page web."
+      },
+      "more": {"page": "use-cases", "text": {"en": "Where each use stands today", "fr": "Où en est chaque usage aujourd'hui"}}
+    },
+    {
+      "id": "tutoriel",
+      "published": "2026-12-17T00:00:00+01:00",
+      "width": 1920,
+      "height": 1080,
+      "duration_seconds": 101,
+      "files": {
+        "en": {"video": "vorqalux-tutoriel-en.mp4", "poster": "vorqalux-tutoriel-en.jpg", "captions": "vorqalux-tutoriel-en.vtt", "youtube": "https://www.youtube.com/watch?v=Hj10lWeiZ94"},
+        "fr": {"video": "vorqalux-tutoriel-fr.mp4", "poster": "vorqalux-tutoriel-fr.jpg", "captions": "vorqalux-tutoriel-fr.vtt", "youtube": "https://www.youtube.com/watch?v=T2KA5khqAA0"}
+      },
+      "title": {"en": "The integration in 100 seconds", "fr": "L'intégration en 100 secondes"},
+      "description": {
+        "en": "The web sender in two lines of HTML, the sending loop and reception in Rust, where each stack stands, and the four rules your application has to keep.",
+        "fr": "L'émetteur web en deux lignes de HTML, la boucle d'émission et la réception en Rust, l'état de chaque pile, et les quatre règles que votre application doit tenir."
+      },
+      "more": {"page": "sdk", "text": {"en": "The SDK page", "fr": "La page SDK"}}
+    }
+  ]
+}

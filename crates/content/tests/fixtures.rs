@@ -1,4 +1,4 @@
-//! Concordance avec les fixtures du kit (`fixtures/v1.json`, `fixtures/research_v3.json`).
+//! Concordance avec les fixtures du kit (`docs/spec/fixtures/v1.json`, `docs/spec/fixtures/research_v3.json`).
 
 mod common;
 

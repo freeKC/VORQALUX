@@ -1,4 +1,4 @@
-//! Générateur SplitMix64, recopié du labo (`lab/crates/vq-lab-core/src/prng.rs` pour [`mix64`]
+//! Générateur SplitMix64, recopié du labo (`research/lab/crates/vq-lab-core/src/prng.rs` pour [`mix64`]
 //! et [`GAMMA`], `ldpc.rs` pour [`SplitMix`]) : la construction des codes en dépend bit à bit.
 //! Toute modification change les matrices de parité (test `tests/lab_conformance.rs`).
 

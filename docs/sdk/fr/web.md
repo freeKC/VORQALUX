@@ -16,7 +16,7 @@ Galaxy S24+ avec l'application VORQALUX 0.3.1, tenu à la main. Des fichiers de 
 sont arrivés avec le bon SHA-256 depuis une fenêtre ; après les corrections de la relecture, un
 fichier de 1 Mio est passé en plein écran en moins de 5 secondes, et des appuis juste après un
 arrêt n'ont pas relancé le signal. Un seul jeu d'appareils, une exécution chacun. Le compte rendu
-est `docs/reports/WEB_premiers_essais.md` ; `web/sender/README.md` fait foi pour l'élément.
+est `research/reports/WEB_premiers_essais.md` ; `web/sender/README.md` fait foi pour l'élément.
 
 La réception dans un navigateur n'existe pas. Les noms de paquets `@vorqalux/tx` et
 `@vorqalux/rx` sont prévus et non publiés.

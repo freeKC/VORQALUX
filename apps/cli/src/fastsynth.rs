@@ -27,7 +27,7 @@
 //! (`vorqalux send --profile fast --offscreen DOSSIER --store raw --states N --txlog
 //! JOURNAL`) au lieu de produire les états ici ; le journal de l'émetteur dit quel état chaque
 //! présentation a montré, chaque image relue est contrôlée par son SHA-256 (`states.jsonl`).
-//! Script : `tools/ff1_croise.sh`.
+//! Script : `research/tools/ff1_croise.sh`.
 //!
 //! Sessions à types mêlés (ADR 0012, révision FF1-H § 5, lot A5) : `--program` émet un
 //! programme de types (même grammaire que `vorqalux send --program`, validé sur l'écran) ;

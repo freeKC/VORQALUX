@@ -101,7 +101,7 @@ use crate::par::serial_scope;
 pub const MAX_THREADS: usize = 8;
 
 /// N du recalage amorti proposé pour le temps réel (champ recalculé une image démodulée sur
-/// N) : voir `docs/reports/FF1_L8a_temps_reel.md` §3 et §12. Ramené de 4 à 2 après le REJEU de
+/// N) : voir `research/reports/FF1_L8a_temps_reel.md` §3 et §12. Ramené de 4 à 2 après le REJEU de
 /// la rafale réelle F-r3 (code 3, tenue 6) : N = 4 y perd 0,805 % des blocs (36 344 / 36 639)
 /// quand N = 1 et N = 2 n'en perdent aucun. N = 1 reste possible.
 pub const DEFAULT_REGISTER_EVERY: u32 = 2;

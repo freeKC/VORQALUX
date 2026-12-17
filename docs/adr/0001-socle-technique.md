@@ -14,6 +14,8 @@ tout choix (voir `STATUS.md`).
   (`docs/ARCHITECTURE.md`). `unsafe` interdit hors de la crate FFI.
 - **Le kit reste à la racine, inchangé.** Ses empreintes (`SHA256SUMS.txt`) sont revérifiables à tout
   moment ; `.gitattributes` désactive toute conversion de fins de ligne pour ne pas les altérer.
+  Mise à jour du 2026-12-17 : le kit a été déplacé d'un bloc, sans retouche, sous `docs/spec/`
+  (`docs/spec/SHA256SUMS.txt`, chemins relatifs inchangés).
 - **Chaîne d'outils installée hors du PATH système**, dans `D:\dev\VORQALUX\.toolchain` (rustup, cargo,
   cache Gradle), car le volume `C:` est presque plein. `tools/env.sh` reconstitue l'environnement.
 - **Oracles Python conservés comme référence indépendante** ; toute fixture du kit est rejouée par les

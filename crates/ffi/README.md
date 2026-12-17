@@ -16,7 +16,7 @@ Bibliothèque `libvq_ffi.so` (cdylib) chargée par l'application Android
 | Épinglage des fils et cœur courant (`sched_setaffinity`, `sched_getcpu`), mesures du processus (`clock_gettime`, `/proc/self/status`) | crate système `crates/vq-sys` (MIG-6 bis : `src/affinity.rs` en code sûr, les deux appels de l'épinglage dans `src/raw.rs`, `src/sysprobe.rs`), réexportée sous `vq_ffi::affinity` et `vq_ffi::sysprobe` (épinglage : Android et Linux 64 bits) |
 | Rejeu d'un jeu `vqlab-capture-1` dans la session rapide | `examples/vq_ffi_fast_replay.rs` |
 | Banc JNI réel de la session rapide (JVM du PC ou ART) | `jvm/com/vorqalux/receiver/core/FastJniHarness.java` |
-| Mesures ARM reproductibles | `tools/arm-measure.sh`, `tools/summarize-arm.py` ; rapport `docs/reports/M3_ffi_arm.md` |
+| Mesures ARM reproductibles | `tools/arm-measure.sh`, `tools/summarize-arm.py` ; rapport `research/reports/M3_ffi_arm.md` |
 
 ## Construire
 
@@ -40,7 +40,7 @@ java -Djava.library.path="$CARGO_TARGET_DIR/release" -cp D:/dev/VORQALUX/work/cl
 
 ## Session rapide FF1 (lot L8)
 
-Rapport : `docs/reports/FF1_L8_android.md` (interface JNI, schéma de l'instantané, modèle de
+Rapport : `research/reports/FF1_L8_android.md` (interface JNI, schéma de l'instantané, modèle de
 fils, tests, dettes). Rejeu sur PC d'un jeu enregistré (REJEU, pas une mesure du téléphone) :
 
 ```bash
@@ -89,13 +89,13 @@ complet ; à faire hors du fil principal.
   valent `null` (pas de double compte), mais une agrégation doit filtrer sur `event` ;
 * chaque ligne de trace porte `exposure_ns`, `iso` et `frame_duration_ns` de la dernière image ;
 * enregistreur d'images (`crates/vorqalux-rx/src/runtime/framedump.rs`), rapatriement par
-  `tools/pull-frames.sh <serie-adb> <dossier>`. Rapport : `docs/reports/M4_recepteur_exposition.md`.
+  `tools/pull-frames.sh <serie-adb> <dossier>`. Rapport : `research/reports/M4_recepteur_exposition.md`.
 * entonnoir de débits (`crates/vorqalux-rx/src/runtime/funnel.rs`, contrat `docs/TRACE_FUNNEL.md`) : champ `funnel`
   des lignes `progress` sans voie, `complete` et `fail`, champs `funnel` et `funnel_rates`
   (débits instantanés 5 s et moyens de la session active, du rattachement à la complétion) de
   l'instantané ; une ligne `complete` par session ; ligne de
   trace `packets` par seconde (paquets de données distincts et recaptures par voie, au plus
   4 096 identités par voie ; configuration `trace_packets`). Tests :
-  `tests/funnel_e2e.rs` ; rapport : `docs/reports/M4_instrumentation_recepteur.md`.
+  `tests/funnel_e2e.rs` ; rapport : `research/reports/M4_instrumentation_recepteur.md`.
 
 Aucun socket, aucune dépendance réseau, aucune télémétrie.

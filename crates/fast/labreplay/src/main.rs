@@ -27,7 +27,7 @@
 //! `BlockCodec` par lots de 16, CRC32C, brouillage) sur les états réels assemblés par moyenne,
 //! en coset (module [`ff1`]).
 //!
-//! Lot « hauts rendements » (`docs/reports/FF1_hauts_rendements.md`) :
+//! Lot « hauts rendements » (`research/reports/FF1_hauts_rendements.md`) :
 //! - codes évalués en plus : codes FF1 alignés 3 à 6 (2/3, 3/4, 4/5, 5/6) et LDPC(16128, ·) aux
 //!   rendements 3/4 et 5/6 (lignes ajoutées à `blocks.csv`, `block_pattern.csv` et
 //!   `ff1_blocks.csv` ; les lignes des codes déjà évalués ne changent pas) ;

@@ -7,8 +7,8 @@ import kotlin.math.roundToLong
  * Réglages de capture du mode rapide FF1. Défauts = réglages des séances physiques réussies
  * (séance B, application du labo `com.vorqalux.lab` : 3840 × 2160 à 30 i/s, luminance seule,
  * pose 8 ms, ISO 110, balance des blancs verrouillée, mise au point automatique puis verrouillée,
- * stabilisations, réduction de bruit et accentuation coupées ; `docs/reports/FF1_seanceB.md` et
- * `lab/docs/CAPTURE_ANDROID.md` § 3).
+ * stabilisations, réduction de bruit et accentuation coupées ; `research/reports/FF1_seanceB.md` et
+ * `research/lab/docs/CAPTURE_ANDROID.md` § 3).
  */
 data class FastCaptureSettings(
     val exposureNs: Long = DEFAULT_EXPOSURE_NS,

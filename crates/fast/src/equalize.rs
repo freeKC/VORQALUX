@@ -1,5 +1,5 @@
-//! Égalisation locale par pilotes (`lab/docs/FORMAT.md` §5.3), portée de
-//! `lab/crates/vq-lab-core/src/equalize.rs` (mode `local`, luma seule).
+//! Égalisation locale par pilotes (`research/lab/docs/FORMAT.md` §5.3), portée de
+//! `research/lab/crates/vq-lab-core/src/equalize.rs` (mode `local`, luma seule).
 //!
 //! Valeur observée d'une cellule émise au niveau `l` : `a(x, y) + b(x, y) · μ_l`, `μ_l` =
 //! moyenne des pilotes de niveau `l` dans l'observation, `(a, b)` ajustés par moindres carrés

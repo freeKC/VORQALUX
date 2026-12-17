@@ -1,9 +1,9 @@
 # VORQALUX : Architecture du monorepo
 
 Ce document fixe les décisions d'implémentation et les **contrats d'interface entre crates**.
-Les spécifications normatives restent dans le kit à la racine (`DOSSIER.md`, `RECHERCHE_V2.md`,
-`RECHERCHE_V3.md`, `BENCHMARK.md`, `QUALIFICATION_V3.md`) ; en cas de conflit sur un format
-filaire, le kit et ses fixtures (`fixtures/*.json`) priment sur ce document.
+Les spécifications normatives restent dans le kit d'origine, sous `docs/spec/` (`docs/spec/DOSSIER.md`, `docs/spec/RECHERCHE_V2.md`,
+`docs/spec/RECHERCHE_V3.md`, `docs/spec/BENCHMARK.md`, `docs/spec/QUALIFICATION_V3.md`) ; en cas de conflit sur un format
+filaire, le kit et ses fixtures (`docs/spec/fixtures/*.json`) priment sur ce document.
 
 ## 1. Arborescence
 
@@ -23,12 +23,16 @@ apps/cli         vorqalux-lab CLI de recherche : inspect, export-frames, decode-
 apps/desktop     vorqalux     application Windows (binaire ; paquet vorqalux-desktop ; eframe/wgpu) ; P0 par défaut ; send --profile fast : émetteur FF1 (ADR 0012, L5 ; dépend de vq-fast), chemin hors écran --offscreen
 apps/android                  récepteur Android (Kotlin/Compose/Camera2)   [étape applications]
 tools/sim                     oracle Python indépendant (NumPy/OpenCV)
-tools/ff1_croise.sh           essai croisé FF1 : vorqalux (hors écran) → fast-synth --emitted → fast-decode, SHA-256 et recoupement du journal (ff1_croise_txlog.py)
+research/reports              rapports de recherche et de mesure, pièces versées (data/) ; matrice : research/MATRIX.md
+research/lab                  Optical Lab (workspace Cargo séparé)
+research/tools/ff1_croise.sh  essai croisé FF1 : vorqalux (hors écran) → fast-synth --emitted → fast-decode, SHA-256 et recoupement du journal (ff1_croise_txlog.py)
 docs/adr                      décisions d'architecture
+docs/spec                     kit d'origine figé : spécification, fixtures, oracles Python, SHA256SUMS.txt
 releases/                     binaires versionnés compilés et testés
 ```
 
-Les fichiers du kit restent à la racine, **immuables** (leurs empreintes sont dans `SHA256SUMS.txt`).
+Les fichiers du kit, rangés sous `docs/spec/`, restent **immuables** (leurs empreintes sont dans
+`docs/spec/SHA256SUMS.txt`).
 
 ## 2. Règles communes
 

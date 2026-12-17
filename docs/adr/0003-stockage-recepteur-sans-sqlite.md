@@ -61,7 +61,7 @@ Le récepteur `vq-rx` (`crates/rx`) n'utilise **aucune base de données**. Répe
   séquentiel du segment du groupe. Coût : relecture d'un segment à chaque défaut de cache de
   déduplication (`Limits::tracked_blocks` doit couvrir la fenêtre d'entrelacement de l'émetteur).
 - Le format est **versionné** (version 1) et lu aussi par `vq-ffi`
-  (`nativeListSessionsJson` relit `commits.log`, voir `docs/reports/M3_ffi_arm.md` §7) : tout
+  (`nativeListSessionsJson` relit `commits.log`, voir `research/reports/M3_ffi_arm.md` §7) : tout
   changement de format doit être répercuté et détecté par
   `resume_after_destroy_and_recreate_keeps_verified_chunks` (`crates/ffi/tests/session_e2e.rs`).
 
@@ -71,13 +71,13 @@ Le récepteur `vq-rx` (`crates/rx`) n'utilise **aucune base de données**. Répe
   `t07_drop_at_95_percent`, `t07_crash_truncation_at_15_60_95_percent`,
   `reverify_on_open_detects_altered_part_file`, `final_sha_mismatch_reverifies_and_revokes_bad_chunk`) ;
   `apps/cli/tests/t07_resume.rs` (arrêt brutal du processus par `std::process::abort` et
-  `Child::kill`, voir `docs/reports/M2_synthetic.md` §T07).
+  `Child::kill`, voir `research/reports/M2_synthetic.md` §T07).
 - Bornes : `crates/rx/tests/bounds.rs` (`ram_stays_bounded_with_many_partial_blocks`,
   `interleaved_128_blocks_does_not_reload_segments_per_symbol`,
   `disk_cap_reclaims_dead_records_then_reports_low_storage`…).
 - Robustesse des fichiers persistés : `crates/rx/tests/robustness.rs`
   (`garbage_in_persisted_files_never_panics`).
-- Volume : `docs/reports/T09_logical_1GiB.md` et `docs/reports/T09_logical_10GiB.md` (simulation
+- Volume : `research/reports/T09_logical_1GiB.md` et `research/reports/T09_logical_10GiB.md` (simulation
   logique ; non réexécutés pour cet ADR).
 
 ## Conséquences

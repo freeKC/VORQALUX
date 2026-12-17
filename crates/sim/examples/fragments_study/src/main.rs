@@ -4,7 +4,7 @@
 //! Modes (premier argument) :
 //! - `cli` : reproduit exactement la mesure `raptorq_decode_10pct_repair` de `vorqalux-lab bench`
 //!   (vq-fountain, F = 262144 + 32·12, K = 1026, une source sur dix remplacée par une
-//!   réparation, +2) pour étalonner le rapport PC / ARM de docs/reports/M3_ffi_arm.md ;
+//!   réparation, +2) pour étalonner le rapport PC / ARM de research/reports/M3_ffi_arm.md ;
 //! - `decode` : temps de décodage d'un bloc (crate raptorq directe, SBN 0, Z = N = 1, Al = 4)
 //!   pour T ∈ {256, 32}, C = 16 (d = 4) et C = 409600 (100 Gio, d = 19), avec 10, 25 et 40 %
 //!   de sources perdues remplacées par des réparations aléatoires ;

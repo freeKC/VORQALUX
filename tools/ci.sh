@@ -23,6 +23,15 @@
 #      avec site/data/targets.json ; aucun extrait NOT RUN admis.
 #   5 ter. python tools/test_controles_sdk.py          BLOQUANT : essais négatifs du contrôle de
 #      la documentation et de DEP-4 (faux dépôt et copie des manifestes, dossiers temporaires).
+#   5 quater. python tools/check_links.py             BLOQUANT : liens relatifs des .md (cible
+#      suivie par git, ancre des .md à la manière de GitHub), liens GitHub vers main dans tous
+#      les fichiers texte suivis, tables de chemins (repo_paths de site/data/site.json,
+#      docs/sdk/paths.json, paths de site/data/targets.json), références du site au dépôt,
+#      anciens chemins du rangement sous toutes leurs formes, sections figées par un registre
+#      (SHA-256 recalculé) ; exemptions explicites et commentées dans le script, comptées au
+#      bilan ; un contrôle à vide (aucun fichier, exemption ou section sans effet) échoue.
+#   5 quinquies. python tools/test_check_links.py     BLOQUANT : essais négatifs du contrôle des
+#      liens (lien, ancre, chemin GitHub, table de chemins cassés ; faux dépôt git temporaire).
 #   6. WebAssembly (MIG-9a), BLOQUANT : cargo build --target wasm32-unknown-unknown
 #      --no-default-features de vq-wire, vq-content, vq-fountain, vq-frame, vq-softfec, vq-p0,
 #      vq-ff1, vq-sched (depuis MIG-9b), vq-phy et vq-fast (depuis MIG-9d), vq-rx (depuis MIG-9c),
@@ -275,6 +284,10 @@ if [ "$wasm_seul" = 0 ]; then
   tail -1 "$sortie/check_sdk_docs.txt" | sed 's/^/      /'
   etape test_controles_sdk oui py tools/test_controles_sdk.py
   tail -1 "$sortie/test_controles_sdk.txt" | sed 's/^/      /'
+  etape check_links oui py tools/check_links.py
+  grep -E '^(exemptés|check_links)' "$sortie/check_links.txt" | sed 's/^/      /'
+  etape test_check_links oui py tools/test_check_links.py
+  tail -1 "$sortie/test_check_links.txt" | sed 's/^/      /'
 fi
 etapes_wasm
 

@@ -1,6 +1,6 @@
 //! Positions d'état et résolution des règles temporelles, sans aucune synchronisation avec
-//! l'émetteur (`lab/docs/FORMAT.md` §1, §4.2 ; ADR 0012 D2). Porté de
-//! `lab/crates/vq-lab-core/src/campaign.rs` (`Schedule`) et `analyze.rs` (`resolve_code`,
+//! l'émetteur (`research/lab/docs/FORMAT.md` §1, §4.2 ; ADR 0012 D2). Porté de
+//! `research/lab/crates/vq-lab-core/src/campaign.rs` (`Schedule`) et `analyze.rs` (`resolve_code`,
 //! `previous_reference`, `temporal_order`).
 //!
 //! Une « position » est le rang d'un état sur le cycle d'émission ; la règle porte

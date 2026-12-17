@@ -1,5 +1,5 @@
 //! `vq-webcam-rx` : récepteur VORQALUX EXPÉRIMENTAL par webcam sous Windows (étape O-5, voie B
-//! de `docs/reports/RX_DESKTOP_webcam_etude.md` § 5, réduite au chemin le plus court).
+//! de `research/reports/RX_DESKTOP_webcam_etude.md` § 5, réduite au chemin le plus court).
 //!
 //! Capture Media Foundation (module `mf`, seul module à code non sûr, Windows seulement), ou
 //! source simulée qui rejoue un jeu `vqlab-capture-1` par la même interface (module `sim`) ;

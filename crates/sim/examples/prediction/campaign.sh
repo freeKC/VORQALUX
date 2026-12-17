@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Campagne de PRÉDICTION (SIMULATION vq-sim) du premier transfert physique.
-# Rapport : docs/reports/M3_prediction_physique.md.
+# Rapport : research/reports/M3_prediction_physique.md.
 #
 # Usage : campaign.sh <binaire vq-prediction> <répertoire de travail> [jobs]
 #   - jobs : nombre de processus simultanés (défaut 4), chacun mono-thread (RAYON_NUM_THREADS=1).

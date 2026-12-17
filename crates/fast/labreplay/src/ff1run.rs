@@ -129,7 +129,7 @@
 //!   l'option, `gmi_cellules_codees_bits` (et son nombre de cellules, `cellules_codees_gmi`)
 //!   porte sur les seules cellules CODÉES du code affiché (`perm[..blocs·n]`), celles que lit le
 //!   décodeur LDPC : c'est la colonne qui juge la clause (a) de D-k2 (registre de la séance G,
-//!   `admission_D_k2.a` ; `tools/ff1h_croise_bilan.py`) ;
+//!   `admission_D_k2.a` ; `research/tools/ff1h_croise_bilan.py`) ;
 //! - les colonnes `blocs_affiches` et `produit_pertes_pct` de `types_rejeu.csv` ne portent que
 //!   sur les états ÉVALUÉS (un état affiché jamais observé, ou écarté par la référence, n'y est
 //!   pas) : elles diffèrent de `types.csv` de `fast-decode` et ne servent JAMAIS aux clauses (b)

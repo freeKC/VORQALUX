@@ -88,9 +88,9 @@ androidx.core).
 | `camera/FastCameraPlan.kt`, `camera/FastCamera.kt` | caméra FF1 : 3840 × 2160 à 30 i/s, pose et ISO fixés, verrous AF/AWB (réglages du labo), fil des images sans attente |
 | `engine/FastEngine.kt`, `engine/DeviceMetrics.kt` | session native rapide, fermeture sur un fil de fond (`NativeCloser`) ; relevé à 1 Hz (chauffe, batterie et branchement `EXTRA_PLUGGED`, énergie CALCUL sur les seuls intervalles débranchés, mémoire, CPU par fil) et trace JSONL de mesure |
 | `ui/FastViewModel.kt`, `ui/FastScreen.kt` | écran « Rapide (FF1) » : réglages, capture, fin (SHA-256 relu), magasin `files/receiver-ff1` |
-| `src/debug/…/bench/*` | banc de rejeu FF1 piloté par adb (DÉBOGAGE seulement, absent de l'APK de publication) : `tools/ff1_rx_phone.sh` |
+| `src/debug/…/bench/*` | banc de rejeu FF1 piloté par adb (DÉBOGAGE seulement, absent de l'APK de publication) : `research/tools/ff1_rx_phone.sh` |
 
-Mode rapide FF1 et banc de rejeu : `docs/reports/FF1_L8_android.md` (essai du script contre un
+Mode rapide FF1 et banc de rejeu : `research/reports/FF1_L8_android.md` (essai du script contre un
 faux adb : `bash apps/android/tools/test_ff1_rx_phone.sh`).
 
 ## Émission par l'écran (« Envoyer », EXPÉRIMENTALE)
@@ -177,7 +177,7 @@ automatique « first » (filtre `vq_empreinte_attendue`), défauts de caméra du
 8 ms, ISO 110, gabarit vidéo) et 1920 × 1080 ; extras `vq_fils` (FRONT,LDPC par source),
 `vq_budget_fils`, `vq_egaliseur`, `vq_config`, `vq_arret_fichier`, `vq_trace_native`. Statistiques
 à 1 Hz et bilan recopiés des sections `sources` et `fusion` de l'instantané natif. Comparaison :
-`tools/mc_rx_phone.sh campagne-decodage --empreinte SHA256 [--secondes 120] [--tailles 1920x1080]`
+`research/tools/mc_rx_phone.sh campagne-decodage --empreinte SHA256 [--secondes 120] [--tailles 1920x1080]`
 (natif au début et à la fin, natif à fils élargis et en 3840 × 2160, attente thermique avant
 chaque essai, `--ordre-inverse`).
 
@@ -197,7 +197,7 @@ nom affiché en grand ; `vq_apercu visee` : vignette de la seule source de visé
 vignette d'une source mise en veille par le natif. `vq_horodatage` : `image` (défaut) ou `physique`
 (option : SENSOR_TIMESTAMP du capteur, exact ou estimé par l'écart du résultat précédent du même
 capteur) ; l'écart physique − image est toujours tracé ; numérotation des captures sur
-l'horodatage de l'image. Comparaison préparée : `tools/mc_rx_phone.sh comparaison --empreinte
+l'horodatage de l'image. Comparaison préparée : `research/tools/mc_rx_phone.sh comparaison --empreinte
 SHA256 [--configs s1,s0s1,trio] [--repetitions 2] [--pause-entre 20] [--secondes 40] [--octets-a
 20]` (`vq_comparaison` : répétitions en nombre PAIR, ordre A B C C B A, source de visée exemptée de
 veille ou essai refusé, enregistrement brut refusé ; annonce et pause avant chaque essai, attente
@@ -209,11 +209,11 @@ Enregistrement brut pour rejeu hors ligne : `vq_brut true` (`--brut`), `vq_brut_
 format `vqlab-capture-1` (`vq-multicam/<id>/brut/` : `luma.raw`, `frames.jsonl`, `meta.json` écrit
 en dernier) ; file bornée, images abandonnées par l'enregistreur comptées, jamais d'attente sur le
 fil des images ; refusé avant la caméra si l'espace libre ne garde pas 2 Gio de réserve.
-`tools/mc_rx_phone.sh brut ID` rapatrie, vérifie la taille, puis efface du téléphone ; rejeu :
+`research/tools/mc_rx_phone.sh brut ID` rapatrie, vérifie la taille, puis efface du téléphone ; rejeu :
 `vorqalux-lab fast-decode` sur le dossier.
 Campagne pilotée :
-`tools/mc_rx_phone.sh campagne [--secondes N] [--avec-pannes]` (numéro de série remplacé par
+`research/tools/mc_rx_phone.sh campagne [--secondes N] [--avec-pannes]` (numéro de série remplacé par
 S24PLUS-A ; essai du script contre un faux adb : `bash apps/android/tools/test_mc_rx_phone.sh`).
 
-Rapports : `docs/reports/M3_android.md`, `docs/reports/M4_recepteur_exposition.md` (pose plafonnée,
+Rapports : `research/reports/M3_android.md`, `research/reports/M4_recepteur_exposition.md` (pose plafonnée,
 compteurs par tuile, images de diagnostic ; rapatriement : `tools/pull-frames.sh`). Paquet livré : `releases/rx-android/0.1.0/`.

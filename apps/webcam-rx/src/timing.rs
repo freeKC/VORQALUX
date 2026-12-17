@@ -1,4 +1,4 @@
-//! Horodatages et pertes d'images (étude `docs/reports/RX_DESKTOP_webcam_etude.md` § 3.5, § 3.6
+//! Horodatages et pertes d'images (étude `research/reports/RX_DESKTOP_webcam_etude.md` § 3.5, § 3.6
 //! et § 5.2).
 //!
 //! * [`TsPolicy`] : la session ne reçoit que l'horodatage de la source (pilote, ou repli déclaré)

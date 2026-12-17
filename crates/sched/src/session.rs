@@ -36,7 +36,7 @@ pub const MAX_ENCODER_CACHE: usize = LANES * MAX_INTERLEAVE_WINDOW as usize;
 /// La borne vient du RÉCEPTEUR : l'index des fragments persistés de vq-rx 0.1.0 garde
 /// `tracked_blocks / 4` = 256 / 4 = 64 blocs en RAM. Au-delà, chaque passage entrelacé sur la
 /// fenêtre relit l'index sur disque à presque chaque fragment (simulation, C = 400, 1 % :
-/// 139 300 relectures pour W = 128 contre 400 pour W = 64 ; `docs/reports/M4_ordonnancement.md`).
+/// 139 300 relectures pour W = 128 contre 400 pour W = 64 ; `research/reports/M4_ordonnancement.md`).
 /// L'émetteur, lui, supporterait W + 4 ≤ [`MAX_ENCODER_CACHE`] encodeurs. Le banc de simulation
 /// construit directement [`JointPolicy`] et peut donc étudier des fenêtres plus larges.
 pub const MAX_JOINT_WINDOW: u32 = 64;

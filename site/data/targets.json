@@ -386,6 +386,10 @@
         "libvorqalux_tx",
         "libvorqalux_rx"
       ],
+      "paths": [
+        "@c-header",
+        "@capi"
+      ],
       "examples": []
     },
     {
@@ -404,6 +408,9 @@
       "names": [
         "com.vorqalux.sdk"
       ],
+      "paths": [
+        "@kotlin-sdk"
+      ],
       "examples": []
     },
     {
@@ -421,6 +428,22 @@
       },
       "names": [
         "<vorqalux-sender>"
+      ],
+      "paths": [
+        "@web-sender",
+        "@web-tx"
+      ],
+      "prototypes": [
+        {
+          "label": {
+            "en": "Reception in the browser (planned): an experimental prototype, not published",
+            "fr": "Réception dans le navigateur (visée) : un prototype expérimental, non publié"
+          },
+          "paths": [
+            "@web-receiver",
+            "@web-rx"
+          ]
+        }
       ],
       "examples": [],
       "package": {

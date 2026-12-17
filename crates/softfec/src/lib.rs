@@ -4,7 +4,7 @@
 //! fournit, prêts à être placés entre la couche physique (qui fournira un LLR par bit) et la
 //! couche paquets :
 //!
-//! - [`LdpcCode`] : les codes IRA évalués par le labo (`lab/docs/CODES.md` §2.5, §4), même
+//! - [`LdpcCode`] : les codes IRA évalués par le labo (`research/lab/docs/CODES.md` §2.5, §4), même
 //!   construction BIT À BIT (`LdpcCode::standard(n, num, den)`, n = 2 016 ou 16 128,
 //!   rendements 1/4, 1/3, 1/2, 2/3, 3/4, 5/6, liste [`STANDARD_CODES`]) ;
 //! - [`FloatMinSum`] : décodeur de référence en `f32`, mêmes décisions que le labo ;
@@ -57,12 +57,12 @@
 //! `tests/vectors/lab_ldpc_vectors.txt` est PRODUIT PAR LE CODE DU LABO (`vq-lab-core`), au
 //! moyen de la crate d'essai `crates/softfec/labref/` : un workspace à elle seule (ni membre du
 //! workspace principal ni du labo), qui dépend par chemin de `vq-lab-core` et de cette crate.
-//! Pour régénérer les vecteurs (aucune modification de `lab/` n'est nécessaire) :
+//! Pour régénérer les vecteurs (aucune modification de `research/lab/` n'est nécessaire) :
 //!
 //! ```text
 //! source tools/env.sh
 //! cd crates/softfec/labref
-//! cp ../../../lab/Cargo.lock .        # mêmes versions que le labo, résolution hors ligne
+//! cp ../../../research/lab/Cargo.lock .        # mêmes versions que le labo, résolution hors ligne
 //! CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/softfec-scratch \
 //!     cargo run --release --offline -- vectors ../tests/vectors/lab_ldpc_vectors.txt
 //! rm Cargo.lock                       # non versionné

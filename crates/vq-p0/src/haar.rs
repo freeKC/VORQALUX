@@ -136,11 +136,14 @@ mod tests {
         c == b'1'
     }
 
-    /// Les 16 états de `fixtures/v1.json` (oracle `reference_vectors.py`).
+    /// Les 16 états de `docs/spec/fixtures/v1.json` (oracle `reference_vectors.py`).
     #[test]
     fn sixteen_states_match_v1_fixture() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/v1.json");
-        let text = std::fs::read_to_string(path).expect("fixtures/v1.json");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/spec/fixtures/v1.json"
+        );
+        let text = std::fs::read_to_string(path).expect("docs/spec/fixtures/v1.json");
         let json: serde_json::Value = serde_json::from_str(&text).expect("JSON");
         let states = json["haar"].as_array().expect("haar");
         assert_eq!(states.len(), 16);

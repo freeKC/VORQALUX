@@ -5,7 +5,7 @@ intégrée) filme l'écran de l'émetteur et reconstruit le fichier, sans canal 
 de l'émission. Réception par la **session rapide native** de la façade `vorqalux-rx`
 (`vorqalux_rx::runtime::fast::FastSession`) : la même chaîne que le téléphone (pipeline FF1 temps
 réel, ingestion, magasin persistant, reprise, SHA-256 relu). Étapes W-1 (réduite) et W-3b de
-`docs/reports/RX_DESKTOP_webcam_etude.md`.
+`research/reports/RX_DESKTOP_webcam_etude.md`.
 
 Le paquet est une bibliothèque (`vq_webcam_rx`, `src/lib.rs`) et ce binaire. L'écran Recevoir de
 l'application de bureau (`apps/desktop`, binaire `vorqalux`) emploie la même bibliothèque :

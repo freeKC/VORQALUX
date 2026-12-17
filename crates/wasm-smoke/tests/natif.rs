@@ -1,14 +1,14 @@
 //! Test natif de la démonstration WebAssembly (MIG-9a, MIG-9d, MIG-9c) : la liste calculée par les exports C
 //! (même chemin que le module `.wasm` sous Node, `tools/wasm_smoke.mjs`) est exactement celle
 //! d'`attendu.txt` ; chaque valeur d'`attendu.txt` qui vient d'un vecteur figé est relue dans sa
-//! source (`fixtures/v1.json`, `crates/fast/tests/vectors/ff1_golden_vectors.txt`). Aucun fichier
+//! source (`docs/spec/fixtures/v1.json`, `crates/fast/tests/vectors/ff1_golden_vectors.txt`). Aucun fichier
 //! n'est écrit.
 
 use vq_wasm_smoke::{empreintes, vq_smoke_calculer, vq_smoke_octet};
 
 const ATTENDU: &str = include_str!("../attendu.txt");
 const FF1_FIGES: &str = include_str!("../../fast/tests/vectors/ff1_golden_vectors.txt");
-const V1: &str = include_str!("../../../fixtures/v1.json");
+const V1: &str = include_str!("../../../docs/spec/fixtures/v1.json");
 
 /// Lignes utiles (ni commentaire ni ligne vide), fins de ligne `\r` retirées.
 fn lignes(texte: &str) -> Vec<String> {
@@ -28,7 +28,7 @@ fn valeur<'a>(attendu: &'a [String], nom: &str) -> &'a str {
     &l[nom.len() + 1..]
 }
 
-/// Valeur chaîne de la première clé `cle` de `fixtures/v1.json` à partir de `apres` (lecture
+/// Valeur chaîne de la première clé `cle` de `docs/spec/fixtures/v1.json` à partir de `apres` (lecture
 /// textuelle : le fichier est figé et ses clés sont uniques dans la portée lue).
 fn json(cle: &str, apres: &str) -> String {
     let debut = V1.find(apres).expect("portée");

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Essai de tools/mc_rx_phone.sh contre le faux adb apps/android/tools/fake_adb_mc.sh (aucun
+# Essai de research/tools/mc_rx_phone.sh contre le faux adb apps/android/tools/fake_adb_mc.sh (aucun
 # téléphone, aucun réseau). Tout est écrit sous TEST_ROOT (défaut : ../work/wf/test-mc à côté du
 # dépôt).
 #
@@ -21,7 +21,7 @@ root="${1:-$(cd "$depot/.." && pwd)/work/wf/test-mc}"
 rm -rf "$root"
 mkdir -p "$root"
 export FAKE_ROOT="$root/telephone"
-S="$depot/tools/mc_rx_phone.sh"
+S="$depot/research/tools/mc_rx_phone.sh"
 FAKE="$ici/fake_adb_mc.sh"
 EXTF="$FAKE_ROOT/sdcard/Android/data/com.vorqalux.app/files/vq-multicam"
 pass=0

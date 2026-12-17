@@ -1,0 +1,35 @@
+comparaison : référence releve.json ; relevé releve.json
+  (information, hors comparaison) contexte binaires : {"ff1-labreplay.exe": "63d268667f98edd4636a99c1c50fff67bd1ed0fc7776f4b59e69e299f598d08f", "vorqalux-lab.exe": "21931424d033de6e34fa34517d940201d33d7e6135114b0da960ff80a1cce349", "vorqalux.exe": "f8a5d3265cd9fbb7be518fecd9265f69657613578e18b04b659db4b18f751d20", "vq_ffi_fast_replay.exe": "14c8558acf4c7dbc9e58ffc3cd8fda3ba8c47124c5c942c2adfe9d7354219b8f"} -> {"ff1-labreplay.exe": "e0147c28afb89422c52a747c7e6a538a97c51fbad64c839eb9d1d729a84056c1", "vorqalux-lab.exe": "5353a1d4d6ee4a279e57ce7188ad2f56ca9a315cee08d91ed98e02a8034fcc8f", "vorqalux.exe": "ae80a57ffc17ddcdabf6258fa3f3545444ac53e65120ae9eb8a5d1790ea0ccdb", "vq_ffi_fast_replay.exe": "f55578bb671cd1ee531510dfdfe1c69b0485c64588e4e96ca3425a7d5dcd9140"}
+  (information, hors comparaison) contexte binaires_reconstruits : true -> false
+  (information, hors comparaison) contexte revision : "06ca413bb610a34204983fbf7478d722433ed47a" -> "ad5be56f64fc94c9d44e361f6d376f61381d67c4"
+  (information, hors comparaison) contexte script_sha256 : "91568e8233a21f8eb99a4df9ac76ca052795d4ceb4a91ba6887bcdc6593bb678" -> "26333b3288c15c5d8f5528602d950e8eeafd562203279e2c0fbfd0d7fcf01dcb"
+ÉCARTS : 29
+  formats/oracle/reference_vectors : commandes différentes
+  formats/oracle/research_vectors : commandes différentes
+  formats/oracle/v3_vectors : commandes différentes
+  formats/vecteurs-figes : commandes différentes
+  formats/vecteurs-figes : fichier apps/cli/tests/fixtures/m3_essai2/README.md absent de la référence
+  formats/vecteurs-figes : fichier apps/cli/tests/fixtures/m3_essai2/m3_essai2_trace_apres_reprise.jsonl absent de la référence
+  formats/vecteurs-figes : fichier apps/cli/tests/fixtures/m3_essai2/m3_essai2_trace_avant_arret.jsonl absent de la référence
+  formats/vecteurs-figes : fichier apps/cli/tests/fixtures/m3_essai2/m3_essai2_tx.json absent de la référence
+  formats/vecteurs-figes : fichier crates/rx/tests/vectors/README.md absent de la référence
+  formats/vecteurs-figes : fichier crates/rx/tests/vectors/r2_t8_c3.csv absent de la référence
+  formats/vecteurs-figes : fichier docs/spec/fixtures/research_v2.json absent de la référence
+  formats/vecteurs-figes : fichier docs/spec/fixtures/research_v3.json absent de la référence
+  formats/vecteurs-figes : fichier docs/spec/fixtures/v1.json absent de la référence
+  formats/vecteurs-figes : fichier docs/spec/reference_vectors.py absent de la référence
+  formats/vecteurs-figes : fichier docs/spec/research_vectors.py absent de la référence
+  formats/vecteurs-figes : fichier docs/spec/v3_vectors.py absent de la référence
+  formats/vecteurs-figes : fichier fixtures/research_v2.json absent
+  formats/vecteurs-figes : fichier fixtures/research_v3.json absent
+  formats/vecteurs-figes : fichier fixtures/v1.json absent
+  formats/vecteurs-figes : fichier reference_vectors.py absent
+  formats/vecteurs-figes : fichier research_vectors.py absent
+  formats/vecteurs-figes : fichier v3_vectors.py absent
+  formats/vecteurs-figes : valeur fichiers : 37 -> 43
+  outils/check_deps/cargo-tree : cargo_tree_normal.txt de819be0e7aaafec56dccedf1e6ebc6f5ecd03b8135ce11e3244e64ffdbebb27 -> 1c07f8fcf2be515918354d0892fbdbad6a4a59a447cfc173f553efa7cce01a1e
+  outils/check_deps/cargo-tree : check_deps_cargo_tree.json 9c1b18fa4f2424ae4366a33703bc233d71e5add8b3986138cf05f113f520b775 -> 4b177755a361d4bbf0d86943bcdf3c6bff26134b28855a6e8659387797002396
+  outils/check_deps/cargo-tree : check_deps_cargo_tree.txt a3693bbd483a7e171ba5629a8f62cc029be8ea018fbf71798f2e8c9d7c633167 -> 35234df74e8b35e57e571db233ac8b35ad0299a9e11ed0b21e401de983db21c5
+  outils/check_deps/json : check_deps.json 3161db33db33961289223b06d5fe0ff4c5782c4f2a002c9744171373c84cc730 -> 4c7917f07f06a575073e0661fb145debfc2515e28ae622ff89d053af36bc04b8
+  outils/check_deps/texte : check_deps.txt 73638bd6d43043565fde592523eb7f3920d18b02b92079aa57b073b66c564867 -> 9b225c5ad5fec99d34cc78df24897610c27a47bc6942aa13f175b2a9857f561c
+  reception/ff1/croise-synthetique : commandes différentes

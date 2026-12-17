@@ -67,7 +67,7 @@ docs/TRACE_FUNNEL.md §4 : `brut_affiche` (émetteur), `brut_recu_correct`, `cor
 `nouveaux`, `doublons`, `inutiles`, symboles nouveaux / doublons / inutiles par seconde,
 `utile_final`, en octet/s et en Kio/s, avec le rendement de chaque étage, au global, par
 fenêtre (`--window`, 10 s par défaut) et par intervalle entre relevés (`series`, en JSON).
-Rapport détaillé et limites : `docs/reports/M4_instrumentation_analyse.md`.
+Rapport détaillé et limites : `research/reports/M4_instrumentation_analyse.md`.
 
 - **Bases de calcul.** Lignes à objet `funnel` : formules du contrat (mêmes valeurs que
   `Funnel::rates_since`). Traces 0.1.0 sans `funnel` : repli sur `packets_valid`,

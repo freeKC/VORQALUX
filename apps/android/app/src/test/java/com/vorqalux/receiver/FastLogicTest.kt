@@ -45,7 +45,7 @@ import org.junit.Test
 /**
  * Logique du mode rapide FF1 sans appareil : configuration native, état de l'appareil, plan de
  * capture 4K, contrôle des verrous, écarts d'horodatage, relevés CPU et énergie, analyse de VRAIS
- * JSON de la session native (pièces docs/reports/data/ff1_L8/natif_*.json, REJEU sur PC de
+ * JSON de la session native (pièces research/reports/data/ff1_L8/natif_*.json, REJEU sur PC de
  * l'extrait réel F-r3).
  */
 class FastLogicTest {

@@ -68,7 +68,7 @@ fn write_source(dir: &Path, size: usize, seed: u64) -> (PathBuf, Vec<u8>) {
     (p, data)
 }
 
-/// Motif de pertes rejoué (format de `docs/reports/data/ff1_L4/motifs/`, lu à la compilation) :
+/// Motif de pertes rejoué (format de `research/reports/data/ff1_L4/motifs/`, lu à la compilation) :
 /// une ligne par état affiché, `true` = bloc perdu.
 fn pattern(csv: &str) -> Vec<Vec<bool>> {
     let mut rows = Vec::new();
@@ -94,8 +94,9 @@ fn pattern(csv: &str) -> Vec<Vec<bool>> {
     rows
 }
 
-/// Rafale A-r2 (cadrage 0,843), code 3 : 164 blocs perdus sur 8 791 (1,87 %), en grappes.
-const R2_C3: &str = include_str!("../../../docs/reports/data/ff1_L4/motifs/r2_t8_c3.csv");
+/// Rafale A-r2 (cadrage 0,843), code 3 : 164 blocs perdus sur 8 791 (1,87 %), en grappes. Copie à
+/// l'octet de research/reports/data/ff1_L4/motifs/r2_t8_c3.csv.
+const R2_C3: &str = include_str!("vectors/r2_t8_c3.csv");
 
 #[derive(Clone)]
 struct Opts {

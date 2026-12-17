@@ -29,7 +29,7 @@ aucun des fichiers de code cités n'y est modifié) et dans l'audit de protocole
    `crates/fast/src/ff1/render.rs` l. 11 et l. 181).
 2. **La révision FF1-H a changé le format sans changer `0xF1`** : drapeaux des bits 1 à 3 de
    l'octet [1] (`mod.rs` l. 71-95) et cellules étendues à {2, 3, 4, 6, 8, 12}
-   (`crates/fast/src/ff1/geometry.rs` l. 49), alors que `docs/reports/FF1_L3_format.md` § 2 (l. 49)
+   (`crates/fast/src/ff1/geometry.rs` l. 49), alors que `research/reports/FF1_L3_format.md` § 2 (l. 49)
    écrit « Changer un élément de cette section change l'octet de version ». Le choix était défendable
    (une session à un type reste identique octet pour octet, § 2.9 du même rapport), mais il n'est
    écrit nulle part comme règle.
@@ -39,7 +39,7 @@ aucun des fichiers de code cités n'y est modifié) et dans l'audit de protocole
    Le commentaire des l. 83-87 dit qu'« un ADR futur reste libre de leur attribuer d'autres
    paramètres ». Le lot A3 (`REC-A3-01`) doit ajouter des codes de rendement 1/4 et 1/6.
 4. **Le registre de la séance G fixe des identifiants de recherche** :
-   `docs/reports/data/g_seance/registre_G.json` (fichier du lot G0, en cours de gel, modifié et non
+   `research/reports/data/g_seance/registre_G.json` (fichier du lot G0, en cours de gel, modifié et non
    committé à la rédaction) écrit, sous la clé `"program"` des entrées `"G-A"` et `"G-C"` de l'objet
    `"programmes"`, les programmes
    `c2:3x10,c2:0x6` et `c2:3x4,c2:2x3,c4:3x4,c8:0x5` (version committée au commit `79df6c4` :
@@ -48,7 +48,7 @@ aucun des fichiers de code cités n'y est modifié) et dans l'audit de protocole
 5. **Le texte qui fait foi est dispersé** (audit § 2) ; P0 est réimplémentable par un tiers à partir
    du kit, de l'ADR 0006 et des vecteurs (preuve : l'oracle `tools/sim/p0_reference.py`) ; **FF1 ne
    l'est pas** : les matrices LDPC ne se déduisent que du code, la construction décrite
-   (`lab/docs/CODES.md` § 2.5) ne fixe pas l'ordre exact des tirages, et seule une empreinte de `H`
+   (`research/lab/docs/CODES.md` § 2.5) ne fixe pas l'ordre exact des tirages, et seule une empreinte de `H`
    est figée (`crates/softfec/tests/vectors/lab_ldpc_ff1_vectors.txt`).
 6. Le dépôt source est **public depuis le 2026-12-06** : ces identifiants sont lisibles par des tiers,
    qui pourraient les prendre pour une norme de fait.
@@ -132,13 +132,13 @@ actuel d'une valeur non listée.
 | Espace | Valeurs consommées | Où | Inconnu |
 |---|---|---|---|
 | Marqueurs | ArUco `DICT_4X4_50`, identifiants 0 à 3 (P0, P1 et FF1) | `aruco.rs` l. 1, l. 33-34 ; `render.rs` l. 181 | sans objet |
-| Octet [0] du bandeau (codage RS(32, 24) + CRC32C) | `0x01` = lab-frame v1, retiré (captures v1 « étrangères », `lab/docs/FORMAT.md` l. 15-17) ; `0x02` = lab-frame v2 ; `0xF1` = FF1 et FF1-H | `crates/fast/src/header.rs` l. 21 ; `lab/crates/vq-lab-core/src/layout.rs` l. 23 ; `ff1/mod.rs` l. 65 | bandeau « étranger », ignoré (`banner.rs` l. 141-142) |
+| Octet [0] du bandeau (codage RS(32, 24) + CRC32C) | `0x01` = lab-frame v1, retiré (captures v1 « étrangères », `research/lab/docs/FORMAT.md` l. 15-17) ; `0x02` = lab-frame v2 ; `0xF1` = FF1 et FF1-H | `crates/fast/src/header.rs` l. 21 ; `research/lab/crates/vq-lab-core/src/layout.rs` l. 23 ; `ff1/mod.rs` l. 65 | bandeau « étranger », ignoré (`banner.rs` l. 141-142) |
 | Octet [1], drapeaux FF1 | bit 0 = mire (`0x01`) ; bit 1 = types mêlés (`0x02`) ; bits 2-3 = `v`, `p = 16 · 2^v`, `v` ∈ {0, 1, 2}, `v = 3` refusé | `ff1/mod.rs` l. 67, 71, 74, 83-95 | bits 4 à 7 : refus `ReservedFlags` (`mod.rs` l. 79 ; `banner.rs` l. 144-145) |
 | Octet [7], quartet fort : cellule | valeur = pixels : 2, 3, 4, 6, 8, 12 | `geometry.rs` l. 49 ; `ff1/program.rs` l. 40 ; lecture `banner.rs` l. 151 | refus `CellPx` (`geometry.rs` l. 154-155) |
 | Octet [7], quartet faible : code | 0 à 3 (jeu par défaut) ; 4 à 6 (expérimentaux) | `softfec/src/code.rs` l. 64-69 et l. 91-92 | 7 à 15, et 4 à 6 hors `WithExperimental` : refus `FormatError::Code` (`geometry.rs` l. 150) |
 | Programme FF1-H | au plus 6 types ; `p` ∈ {16, 32, 64} | `program.rs` l. 32-34 | refus |
-| Générateur : condition (champ `u16` de la clé, avec la graine, l'état et le flux) | FF1 : `0xF1` ; labo : indices de condition 0 à (nombre de conditions de la campagne − 1) | `ff1/mod.rs` l. 122 et l. 151 ; labo : `lab/crates/vq-lab-core/src/prng.rs` l. 53-57, `lab/docs/FORMAT.md` l. 76 et l. 157 | sans objet (la graine sépare aussi : étiquette de session pour FF1, graine de campagne pour le labo) |
-| Générateur : flux | 1 = données (labo) ; 2 = charge codée (labo) ; 3 = pilotes ; 4 = bourrage ; 5 = mire ; ≥ 16 = greffons du labo | flux 1 : `crates/fast/src/labgen.rs` l. 6 ; flux 2 : `lab/docs/FORMAT.md` l. 81-82 ; flux 3 : `labgen.rs` l. 13 ; flux 4 et 5 : `ff1/mod.rs` l. 126-128 ; ≥ 16 : `FORMAT.md` l. 81-82 | sans objet |
+| Générateur : condition (champ `u16` de la clé, avec la graine, l'état et le flux) | FF1 : `0xF1` ; labo : indices de condition 0 à (nombre de conditions de la campagne − 1) | `ff1/mod.rs` l. 122 et l. 151 ; labo : `research/lab/crates/vq-lab-core/src/prng.rs` l. 53-57, `research/lab/docs/FORMAT.md` l. 76 et l. 157 | sans objet (la graine sépare aussi : étiquette de session pour FF1, graine de campagne pour le labo) |
+| Générateur : flux | 1 = données (labo) ; 2 = charge codée (labo) ; 3 = pilotes ; 4 = bourrage ; 5 = mire ; ≥ 16 = greffons du labo | flux 1 : `crates/fast/src/labgen.rs` l. 6 ; flux 2 : `research/lab/docs/FORMAT.md` l. 81-82 ; flux 3 : `labgen.rs` l. 13 ; flux 4 et 5 : `ff1/mod.rs` l. 126-128 ; ≥ 16 : `FORMAT.md` l. 81-82 | sans objet |
 | Type de bloc FF1 (octet [0] de l'en-tête de 8 octets) | 0 données ; 1 manifeste et données ; 2 bourrage | `crates/fast/src/ff1/packet.rs` l. 44-59 | `PacketError::Kind` (l. 142) : bloc refusé et compté (`refused_kind`), les autres blocs sont traités (`crates/rx/src/ff1.rs` l. 228-240 et l. 275) |
 | Champ chunk d'un bloc FF1 de type 2 en mode mire | compteur d'état, pas un numéro de chunk | `ff1/packet.rs` l. 12-14 ; `ff1/mod.rs` l. 174-176 | sans objet (le transport ignore le type 2) |
 | Étiquette de session FF1 (octets [12..20] du bandeau) | étiquette nulle réservée à la mire | `ff1/mod.rs` l. 66 ; `banner.rs` l. 14 | session de fichier à étiquette nulle : blocs refusés `NoTag` (`rx/src/ff1.rs` l. 266-267) ; mire à étiquette non nulle : bandeau refusé `MireWithTag` (`banner.rs` l. 164) |
@@ -153,7 +153,7 @@ d'émission `"vorqalux-ff1-txlog-1"` (`apps/desktop/src/fast_log.rs` l. 39) ; `A
 `c<cellule>:<code>x<nombre>` (`program.rs` l. 113 et l. 215-216) ; base des ESI de rattrapage
 `2²³` (`crates/sched/src/fast.rs` l. 101), qui est une politique d'émetteur (§ 3.2).
 
-Limites du relevé : les identifiants propres au labo (`lab/`, conditions de campagne, drapeaux de
+Limites du relevé : les identifiants propres au labo (`research/lab/`, conditions de campagne, drapeaux de
 lab-frame) ne sont relevés que là où ils partagent un espace avec FF1 (octet [0] du bandeau,
 condition et flux du générateur) ; le code Kotlin de `apps/android` n'est pas
 relevé ; rien n'a été compilé ni exécuté pour ce relevé.
@@ -263,12 +263,12 @@ récepteur, synchronisation sur disque) sont au plus DEVRAIT. Un récepteur est 
 
 | Format | Fait foi aujourd'hui | Tiers |
 |---|---|---|
-| Paquet V1, manifeste V1, record, Merkle, paramètres RaptorQ | `DOSSIER.md` § 5 à § 7 et `fixtures/v1.json` (le kit prime : `docs/ARCHITECTURE.md` l. 6 ; `RECHERCHE_V3.md` § 1) | oui (RaptorQ : aucune interopérabilité vérifiée avec une seconde implémentation, `IND-I5-05`) |
+| Paquet V1, manifeste V1, record, Merkle, paramètres RaptorQ | `DOSSIER.md` § 5 à § 7 et `docs/spec/fixtures/v1.json` (le kit prime : `docs/ARCHITECTURE.md` l. 6 ; `RECHERCHE_V3.md` § 1) | oui (RaptorQ : aucune interopérabilité vérifiée avec une seconde implémentation, `IND-I5-05`) |
 | Trame P0 | `DOSSIER.md` § 4.1 à § 4.3, complété par l'ADR 0006 ; vecteur `tools/sim/fixtures/p0_canvas.json` | oui |
 | BulkV2, trame P1 | `DOSSIER.md` § 4.5 (« proposition normative P1 à tester avant gel », l. 92) ; ADR 0006 | partiel |
-| E3 | `RECHERCHE_V2.md` § 4.3 et `fixtures/research_v2.json` | oui (labo) |
-| `blob_id`, catalogue D1 (pas sur le fil) | `RECHERCHE_V3.md` § 3 et `fixtures/research_v3.json` | oui |
-| FF1, FF1-H, codes 0 à 6 | **le code au commit cité par le registre ou la capture** (`crates/fast/src/ff1/`, `crates/softfec/`, implémentation de référence désignée par `FF1_L3_format.md` § 2, l. 47) ; puis, comme descriptions, `FF1_L3_format.md` § 2, l'ADR 0012 (D1 à D5, révision FF1-H), `lab/docs/FORMAT.md`, `crates/softfec/src/block.rs` l. 3-24 ; vecteurs `crates/fast/tests/vectors/ff1_golden_vectors.txt` et `crates/softfec/tests/vectors/` (empreintes seulement) | **non** : matrices dans le code seulement |
+| E3 | `RECHERCHE_V2.md` § 4.3 et `docs/spec/fixtures/research_v2.json` | oui (labo) |
+| `blob_id`, catalogue D1 (pas sur le fil) | `RECHERCHE_V3.md` § 3 et `docs/spec/fixtures/research_v3.json` | oui |
+| FF1, FF1-H, codes 0 à 6 | **le code au commit cité par le registre ou la capture** (`crates/fast/src/ff1/`, `crates/softfec/`, implémentation de référence désignée par `FF1_L3_format.md` § 2, l. 47) ; puis, comme descriptions, `FF1_L3_format.md` § 2, l'ADR 0012 (D1 à D5, révision FF1-H), `research/lab/docs/FORMAT.md`, `crates/softfec/src/block.rs` l. 3-24 ; vecteurs `crates/fast/tests/vectors/ff1_golden_vectors.txt` et `crates/softfec/tests/vectors/` (empreintes seulement) | **non** : matrices dans le code seulement |
 
 Pour un profil expérimental historique, c'est donc le comportement du code qui fait foi, pas un
 texte : c'est ce qui rend les captures rejouables. Le statut de texte normatif ne s'acquiert que par

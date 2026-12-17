@@ -11,7 +11,7 @@
 //!   acceptées avant la fenêtre de mesure : l'égalité EXACTE des deux comptes montre que
 //!   `vq-ffi` n'ajoute aucune allocation. Celles de `vq-fast` (croissance par doublement du
 //!   vecteur d'échantillons `RealtimeStats::copy_ms`, ≈ log₂ n réallocations sur n images) sont
-//!   une dette consignée au rapport `docs/reports/FF1_L8_android.md`.
+//!   une dette consignée au rapport `research/reports/FF1_L8_android.md`.
 //! - File pleine (soumission sans cadence) : le choix de la règle (1) de `vq-fast`
 //!   (`choose_victim`) construit un petit vecteur par image refusée ; mesuré et publié, non
 //!   exigé nul (même dette).

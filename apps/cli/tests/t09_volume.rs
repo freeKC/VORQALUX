@@ -4,7 +4,7 @@
 //! (ou `VQ_WORK_DIR`), transmise par `vorqalux-lab logical` (binaire en sous-processus) avec 10 %
 //! de pertes de paquets indépendantes, puis supprimée. Le test vérifie le SHA-256 final (relu
 //! par la CLI) contre celui calculé pendant la génération, relève le pic de RSS mesuré par le
-//! binaire et le débit, et écrit `docs/reports/T09_logical_<N>GiB.md`.
+//! binaire et le débit, et écrit `research/reports/T09_logical_<N>GiB.md`.
 //!
 //! Commande exacte (1 Gio) :
 //! `cargo test -p vorqalux-lab --release --test t09_volume -- --ignored --nocapture`
@@ -172,7 +172,7 @@ fn t09_logical_volume_with_10_percent_loss() {
          structures LRU bornées ; aucun des deux ne charge le fichier en RAM.\n"
     );
     let path = repo_root()
-        .join("docs")
+        .join("research")
         .join("reports")
         .join(format!("T09_logical_{gib}GiB.md"));
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();

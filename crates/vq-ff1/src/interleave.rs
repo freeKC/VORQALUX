@@ -58,7 +58,7 @@ mod tests {
         }
     }
 
-    /// Vecteur de la spécification (`docs/reports/FF1_L3_format.md` §2.4), recalculé par un
+    /// Vecteur de la spécification (`research/reports/FF1_L3_format.md` §2.4), recalculé par un
     /// script Python indépendant : graine `0x4646_3150_4552_4D31 ⊕ D`, état SplitMix64 = graine,
     /// pour `i = D − 1 … 1` : `j = (next_u64 · (i + 1)) >> 64` (produit 128 bits), échange
     /// `p[i]`, `p[j]`.

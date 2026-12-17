@@ -60,12 +60,12 @@ reprise de l'émetteur ; `vq-sched` n'a aucune entrée venant d'un récepteur (�
   n'exposent aucune option de politique (aucune occurrence de `PolicyChoice` sous `apps/`) et
   émettent donc toujours P0. Les variantes ne sont exercées que par les tests de `vq-sched`.
 - Les critères R1 de RECHERCHE_V2 §3.3 (gain en uniques/s, doublons, couverture, coût CPU/IO
-  comparés à P0 à budget égal) n'ont **pas** été mesurés : Q14 PARTIEL (voir `docs/MATRIX.md`).
+  comparés à P0 à budget égal) n'ont **pas** été mesurés : Q14 PARTIEL (voir `research/MATRIX.md`).
 - Pour C très petit (C = 1), les quatre voies démarrent au même bloc : H, V, D émettent les mêmes
   symboles sources dans le même ordre et à la même cadence (seules leurs réparations, d'ESI
   K + (4e + lane)·R + j, diffèrent : `crates/sched/src/policy.rs`, en-tête l. 10-11) ;
   comportement normatif P0 (DOSSIER §7.1 « pour C très petit, les voies peuvent se
-  chevaucher »), constaté en simulation (`docs/reports/M2_synthetic.md` §T05, qui emploie la
+  chevaucher »), constaté en simulation (`research/reports/M2_synthetic.md` §T05, qui emploie la
   formulation approchée « même flux »).
 
 ## Preuves

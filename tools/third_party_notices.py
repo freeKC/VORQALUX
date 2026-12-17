@@ -28,7 +28,7 @@ docs/product/OPEN_SOURCE_STRATEGY.md. Pour chaque produit livré (table PRODUITS
   Gradle, wrapper) sans lancer Gradle : la résolution des artefacts est NOT RUN ;
 * confronte le résultat à l'annexe A de docs/SBOM.md et liste les écarts.
 
-Sorties, toutes dans le dossier `--sortie` (par défaut docs/reports/data/notices_tierces) :
+Sorties, toutes dans le dossier `--sortie` (par défaut research/reports/data/notices_tierces) :
 un fichier THIRD_PARTY_NOTICES_<produit>.txt par produit, THIRD_PARTY_NOTICES_global.txt et
 inventaire.json. Textes UTF-8, fins de ligne LF, ni date, ni chemin absolu, ni révision git :
 deux exécutions sur les mêmes entrées (Cargo.lock, registre, chaîne Rust, fichiers Gradle,
@@ -64,7 +64,7 @@ import tomllib
 from pathlib import Path, PurePosixPath
 
 FORMAT = "vorqalux-third-party-notices-1"
-SORTIE_DEFAUT = "docs/reports/data/notices_tierces"
+SORTIE_DEFAUT = "research/reports/data/notices_tierces"
 INVENTAIRE = "inventaire.json"
 GLOBAL = "THIRD_PARTY_NOTICES_global.txt"
 

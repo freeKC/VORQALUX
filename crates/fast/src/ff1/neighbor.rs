@@ -1,6 +1,6 @@
 //! Égaliseur à voisinage AVEUGLE (lot L8c, EXPÉRIMENTAL, désactivé par défaut) : corrige
 //! l'interférence entre cellules voisines (flou anisotrope variable dans le champ, mesuré sur la
-//! séance B : `docs/reports/FF1_bord_gauche.md` § 0 à § 4 et § 10) AVANT l'étalonnage du produit
+//! séance B : `research/reports/FF1_bord_gauche.md` § 0 à § 4 et § 10) AVANT l'étalonnage du produit
 //! (a-hist64x2-w8, inchangé).
 //!
 //! Portage dans le produit de la variante `isi-aveugle+` de l'outil de labo
@@ -22,7 +22,7 @@
 //! (`b̂ = s`). `b̂` remplace la valeur souple de TOUTES les cellules observées (données, pilotes,
 //! bourrage) ; une cellule jamais observée le reste (NaN, `nobs = 0`).
 //!
-//! Écarts au prototype (justifiés dans `docs/reports/FF1_L8c_egaliseur.md`) :
+//! Écarts au prototype (justifiés dans `research/reports/FF1_L8c_egaliseur.md`) :
 //! - fenêtre remise à zéro avec l'étalonnage : décodeur neuf à chaque époque (comme le
 //!   prototype) ET changement de condition (`cond`, comme [`crate::calib::pilots::PilotCalibrator`]) ;
 //! - un état écarté de la fenêtre d'étalonnage (accord des références sous

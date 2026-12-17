@@ -56,7 +56,7 @@ par ADR. Le présent ADR est cette consignation.
   T02 : l'oracle Python du kit (`reference_vectors.py`) ne contient pas de décodeur RS, alors que
   le DOSSIER §12 prévoit que « l'agent complète encodeur/décodeur RS de référence ». RS n'est pas une
   primitive cryptographique.
-- Aucun écart de format : les octets émis sont ceux des fixtures `fixtures/v1.json`.
+- Aucun écart de format : les octets émis sont ceux des fixtures `docs/spec/fixtures/v1.json`.
 
 ## Preuves
 
@@ -85,6 +85,6 @@ par ADR. Le présent ADR est cette consignation.
   `crc32fast` 1.5.6 (CRC-32 IEEE de PNG/zlib, via `flate2` ← `png`) y figure
   (`cargo tree --locked -p <produit> -e normal -i crc32fast` ; `docs/SBOM.md`, Annexe A).
   `reed-solomon` n'apparaît que dans les tests.
-- Les débits RS cités dans `docs/reports/M2_synthetic.md` (« Micro-mesures ») et
-  `docs/reports/M3_ffi_arm.md` §5.1 sont ceux de ces rapports ; ils n'ont pas été remesurés pour
+- Les débits RS cités dans `research/reports/M2_synthetic.md` (« Micro-mesures ») et
+  `research/reports/M3_ffi_arm.md` §5.1 sont ceux de ces rapports ; ils n'ont pas été remesurés pour
   cet ADR.

@@ -46,7 +46,7 @@ use vq_wire::ManifestV1;
 /// Taille maximale d'un fichier reçu (octets) : 32 Mio, la même borne que l'émetteur Web. Au-delà,
 /// le fichier annoncé n'est pas proposé (refus avant toute écriture). Raison
 /// (`web/receiver/README.md` § 4) : tout le stockage vit dans la mémoire du module ; mémoire
-/// MESURÉE sous Node à cette taille dans `docs/reports/WEB_reception_cout_wasm.md`.
+/// MESURÉE sous Node à cette taille dans `research/reports/WEB_reception_cout_wasm.md`.
 pub const MAX_FILE_BYTES: u64 = 32 * MIB;
 
 /// Fenêtre de l'émetteur couverte par les limites du récepteur logique : celle de l'application
@@ -237,7 +237,7 @@ impl Timings {
 
 /// Dégradation propre au fil unique : le module, seul sur son fil, est presque toujours en
 /// retard sur la caméra (il saute des images) ; un état dont le LDPC n'aboutit pas lui coûte
-/// jusqu'à une seconde (MESURE sous Node, `docs/reports/WEB_reception_cout_wasm.md`), pendant
+/// jusqu'à une seconde (MESURE sous Node, `research/reports/WEB_reception_cout_wasm.md`), pendant
 /// laquelle toutes les images sont sautées. Aucune donnée fausse n'en résulte (blocs contrôlés
 /// par CRC, symboles par Merkle et SHA-256) : seulement moins d'états décodés.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

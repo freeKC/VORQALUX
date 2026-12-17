@@ -1,0 +1,55 @@
+WEBVTT
+
+00:01.600 --> 00:04.743
+Integrating VORQALUX starts with a direction:
+
+00:04.743 --> 00:08.520
+one library to send, another to receive.
+
+00:09.270 --> 00:13.138
+The sender turns a file into images that your code displays.
+
+00:13.138 --> 00:16.898
+The receiver reads camera images and rebuilds the file.
+
+00:16.898 --> 00:19.958
+Neither one opens the network.
+
+00:21.140 --> 00:27.166
+On the web: two files to copy, two lines to paste. The file stays in the browser,
+
+00:27.166 --> 00:30.906
+and nothing starts without a click from the visitor.
+
+00:33.700 --> 00:39.134
+In Rust, sending is one loop. Prepare the file, choose the frame size,
+
+00:39.134 --> 00:44.194
+then ask for the next image and draw it, pixel for pixel.
+
+00:47.110 --> 00:52.169
+To receive, pass every camera image to the decoder. A file is announced?
+
+00:52.169 --> 00:55.809
+Ask the user for consent. Each chunk is verified,
+
+00:55.809 --> 00:59.549
+then the whole file, before it is published.
+
+01:02.560 --> 01:06.281
+The same engine runs everywhere: a C interface,
+
+01:06.281 --> 01:09.121
+a Kotlin SDK in progress for Android,
+
+01:09.121 --> 01:15.461
+Swift and others to come. A TV, though, is just a screen: it sends.
+
+01:18.450 --> 01:23.120
+Four rules for your app: warn about flicker, stop when asked,
+
+01:23.120 --> 01:28.820
+get consent before receiving, and copy the verified file out yourself.
+
+01:31.450 --> 01:37.395
+It is all in the repository, under the Apache licence. Tell us what you build.

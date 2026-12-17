@@ -3,7 +3,7 @@
 //! Tout ce qu'il faut pour (1) fabriquer l'image d'un état FF1 à partir de charges utiles de
 //! blocs ([`render`]) et (2) retrouver ces charges utiles à partir d'images de caméra, en
 //! aveugle ([`receiver`]), sans fenêtre, sans caméra, sans fichier. La spécification normative
-//! est `docs/reports/FF1_L3_format.md` (§2) ; ce module en est l'implémentation de référence.
+//! est `research/reports/FF1_L3_format.md` (§2) ; ce module en est l'implémentation de référence.
 //!
 //! | Module | Contenu |
 //! |---|---|

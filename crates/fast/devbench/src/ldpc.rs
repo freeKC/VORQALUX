@@ -10,8 +10,8 @@
 //! BLER relevé ici n'est PAS une mesure de seuil, seulement le contexte du débit.
 //!
 //! σ des points (SIMULATION publiée, seuil flottant à 1 % de BLER, `softfec_bench ff1`) :
-//! `docs/reports/data/ff1_L3/softfec_ff1_thresholds.csv` (codes 0 à 2) et
-//! `docs/reports/data/ff1_hauts_rendements/softfec_hr_thresholds.csv` (code 3).
+//! `research/reports/data/ff1_L3/softfec_ff1_thresholds.csv` (codes 0 à 2) et
+//! `research/reports/data/ff1_hauts_rendements/softfec_hr_thresholds.csv` (code 3).
 
 use std::sync::Barrier;
 use std::time::Instant;

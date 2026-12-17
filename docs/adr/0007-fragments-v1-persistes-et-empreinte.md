@@ -13,7 +13,7 @@ conflit, quarantaine et attente de répétition, jamais « premier arrivé gagne
 
 Deux constats ont guidé la décision :
 - sans persistance, le LRU d'assemblage borné évince les symboles incomplets entre deux visites
-  d'un bloc ; la campagne T08 (`docs/reports/M2_synthetic.md` §T08, `docs/reports/T08_logical.md`)
+  d'un bloc ; la campagne T08 (`research/reports/M2_synthetic.md` §T08, `research/reports/T08_logical.md`)
   attribue le coût dominant à la fragmentation combinée à cette éviction (compteur
   `fragments_evicted`) ;
 - CRC32C est affine : un faux de même CRC se construit sans calcul coûteux
@@ -59,7 +59,7 @@ Deux constats ont guidé la décision :
 
 | Option | Raison du choix ou du rejet |
 |---|---|
-| Ne rien persister (comportement initial) | Conservé derrière `persist_fragments = false` ; reproduit l'éviction observée dans la simulation logique T08 (`docs/reports/T08_logical.md`). |
+| Ne rien persister (comportement initial) | Conservé derrière `persist_fragments = false` ; reproduit l'éviction observée dans la simulation logique T08 (`research/reports/T08_logical.md`). |
 | Persister aussi les fragments de réparation | Rejeté : ils ne peuvent pas être complétés (ESI non répété avant le retour à e = 0). |
 | Identité de version par CRC32C | Rejeté : CRC affine, collision constructible (`crc_kernel_delta_collides`). |
 | SHA-256 complet (32 octets) | Non retenu : 8 octets suffisent pour départager les versions d'une même adresse (au plus 4) ; la sécurité repose sur Merkle, pas sur l'empreinte. Coût mémoire de la déduplication : 12 octets par symbole suivi (ESI + empreinte). |
@@ -90,7 +90,7 @@ Deux constats ont guidé la décision :
 ## Conséquences
 
 - L'usage disque sous fortes pertes augmente (fragments persistés), dans les bornes ci-dessus.
-- La campagne T08 (`docs/reports/T08_logical.md`, l. 48 : fragments incomplets gardés seulement
+- La campagne T08 (`research/reports/T08_logical.md`, l. 48 : fragments incomplets gardés seulement
   dans le LRU d'assemblage) décrit le comportement **antérieur** à cette persistance ; elle n'a
   pas été rejouée pour cet ADR ; ses chiffres ne doivent pas être attribués à la configuration
   actuelle sans nouvelle exécution.

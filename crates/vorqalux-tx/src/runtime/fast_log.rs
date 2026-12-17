@@ -11,7 +11,7 @@
 //!   présentations et rafraîchissements tenus, prolongé ou non, durée de préparation) ;
 //! * `{"type":"end", …}` : bilan final.
 //!
-//! Compatibilité avec `vqlab-txlog-1` (journal de `lab-tx`, `lab/docs/EMETTEUR.md` §7) : la
+//! Compatibilité avec `vqlab-txlog-1` (journal de `lab-tx`, `research/lab/docs/EMETTEUR.md` §7) : la
 //! ligne `state` reprend les champs `seq`, `tour`, `hold`, `presents`, `underflow_presents`,
 //! `missed_est`, `missed_at_boundary`, `refreshes_est`, `prolonged`, `prolonged_uncertain`,
 //! `truncated`, `first_present`, `last_present`, `render_ms` et `upload_ms`, de même sens.

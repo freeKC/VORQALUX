@@ -92,7 +92,7 @@ data class FastResultMeta(
  * balance des blancs verrouillée, mise au point automatique puis verrouillée (AF_TRIGGER_START),
  * stabilisations, réduction de bruit, accentuation et correction de distorsion coupées quand la
  * caméra l'annonce, flash éteint, zoom 1,0 : la séquence de l'application du labo qui a servi
- * aux séances réussies (`lab/android/.../CaptureEngine.kt`, non modifiée).
+ * aux séances réussies (`research/lab/android/.../CaptureEngine.kt`, non modifiée).
  *
  * Mode de secours (caméra sans MANUAL_SENSOR, fréquent en milieu de gamme : Huawei PCT-L29 par
  * exemple) : l'exposition reste automatique, compensée vers le sombre ([FastPlan.aeCompensation]),

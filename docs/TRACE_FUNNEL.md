@@ -5,7 +5,7 @@ Version du contrat : `funnel_version = 1`. Code de référence : `crates/rx/src/
 `crates/rx/tests/funnel.rs`. Objet `emission` : `emission_version = 1`
 (`apps/desktop/src/emission.rs`) ; sortie de l'analyse : `analysis_version = 1`
 (`apps/cli/src/trace_analysis.rs`). Mis en accord le 2026-12-02 avec le code de ces lots
-(commit `235c5ff` et raccords de `docs/reports/M4_instrumentation_analyse.md` §8) : les §5,
+(commit `235c5ff` et raccords de `research/reports/M4_instrumentation_analyse.md` §8) : les §5,
 §6 et §7.4 à §7.6 décrivent ce que les programmes écrivent réellement.
 
 Ce document définit, une fois pour toutes, comment le pipeline produit est mesuré de
@@ -214,7 +214,7 @@ Rendements (sortie / entrée de chaque étage) :
 | `rendement_utile` | `octets optiques de l'intervalle / (Δfragments_new × fragment_payload_bytes)` |
 | `rendement_global` | `octets optiques de l'intervalle / (Δphy_packets_valid × codeword_bytes)` |
 
-Correspondance avec le labo (`lab/docs/METRIQUES.md`, mêmes noms quand le sens coïncide) :
+Correspondance avec le labo (`research/lab/docs/METRIQUES.md`, mêmes noms quand le sens coïncide) :
 `brut_affiche` et `brut_recu_correct` sont exprimés ici en octet/s (labo : bit/s, × 8) ;
 `brut_recu_correct_octet_s` compte les mots de code **entiers** des paquets que RS + CRC a
 acceptés (le récepteur produit ne connaît pas la vérité terrain, il ne peut pas compter les bits
@@ -468,7 +468,7 @@ ajouts de `vorqalux` (`active_s`, débits, `symbols_source_distinct`,
 ### 6.3 Analyse (`vorqalux-lab analyze-trace`)
 
 Code de référence : `apps/cli/src/trace_analysis.rs` (et `trace_analysis/packet_loss.rs`) ;
-usage et sortie détaillés : `apps/cli/README.md`, `docs/reports/M4_instrumentation_analyse.md`.
+usage et sortie détaillés : `apps/cli/README.md`, `research/reports/M4_instrumentation_analyse.md`.
 
 Entrées : une ou plusieurs traces JSONL du récepteur ; facultatif, bilan JSON de l'émetteur
 (objet `emission`, ou bilan historique 0.1.0) et journal par présentation `--txlog`. Le
@@ -789,7 +789,7 @@ du retard sur `presentation`.
 
 Valeurs réelles **[SIMULATION]** : `vorqalux-lab sim` (canal `ideal`, 30 % d'images caméra perdues,
 `--loss 0.3`, 270 000 octets), analysé avec son bilan et son journal ; commandes exactes dans
-`docs/reports/M4_instrumentation_analyse.md` §8 (corrélation régénérée au §9 après la relecture
+`research/reports/M4_instrumentation_analyse.md` §8 (corrélation régénérée au §9 après la relecture
 adverse). `series[]` et `global` (des `FunnelRates`, §7.2), une partie des champs et des voies
 sont abrégés par la clé `"…"`.
 

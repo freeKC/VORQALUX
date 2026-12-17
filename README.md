@@ -7,7 +7,7 @@
 <p align="center"><b>Data travels as light.</b><br>
 The open optical file transfer protocol: from a screen to a camera, in one direction, with no network.</p>
 
-<p align="center"><a href="https://vorqalux.com/">vorqalux.com</a> · <a href="https://vorqalux.com/try/">Try it in your browser</a> · <a href="README.fr.md">Version française</a> · <a href="#measured-results">Results</a> · <a href="#for-developers">SDK</a> · <a href="#build-from-source">Build</a></p>
+<p align="center"><a href="https://vorqalux.com/">vorqalux.com</a> · <a href="https://vorqalux.com/try/">Try it in your browser</a> · <a href="https://youtu.be/LBwQS1587tA">The film (72 s)</a> · <a href="https://youtu.be/Hj10lWeiZ94">Developer tutorial</a> · <a href="README.fr.md">Version française</a> · <a href="#measured-results">Results</a> · <a href="#for-developers">SDK</a> · <a href="#build-from-source">Build</a></p>
 
 > [!WARNING]
 > **The signal flickers.** While sending, the screen changes image about twenty times per
@@ -54,20 +54,20 @@ reports are in French.
 
 | What | Result | Label | Report |
 |---|---|---|---|
-| Best useful rate, decoded offline on a PC | A 30 MiB file filmed in 23.6 s, rebuilt with an identical SHA-256: 1,303.5 KiB/s at the setting chosen for the fast profile FF1 (1,745.4 KiB/s at an experimental setting); one run per setting, 4 December 2026 | MESURE | [FF1_seanceB.md](docs/reports/FF1_seanceB.md) |
-| Real time on the phone, criteria published in advance | A 12 MiB file rebuilt on the phone during capture in all 8 counted trials, 15.41 to 23.02 s, that is 534 to 797 KiB/s (laboratory setting, camera opening and aiming excluded); 10 December 2026 | MESURE | [H_seance.md](docs/reports/H_seance.md) |
-| From a web page in Chrome | 8 MiB sent from the browser sender to the Android app, phone held by hand, in 34.5 to 38.3 s (214 to 237 KiB/s, bounded estimate, single run); then 1 MiB in full screen in under 5 s, immediate stop; 16 December 2026 | MESURE | [WEB_premiers_essais.md](docs/reports/WEB_premiers_essais.md) |
-| At about 64 cm, 1280 × 720 capture | File rebuilt in real time 4 times out of 4, in 41.3 to 41.5 s, with the receiver default adopted since; 11 December 2026 | MESURE | [I_seance.md](docs/reports/I_seance.md) |
-| Interrupted, then resumed | A 4 MiB transfer stopped by force, resumed, rebuilt with an identical SHA-256; 2 December 2026 | MESURE | [M3_physique_essai2.md](docs/reports/M3_physique_essai2.md) |
-| One emission, six capture modes in a row | File rebuilt in five modes, from 3840 × 2160 down to 640 × 360, decoded offline; the pre-registered wide-range criterion is not met | MESURE | [G_seance.md](docs/reports/G_seance.md) |
-| Phone screen to a laptop webcam | A 1 MiB file rebuilt in real time at 36.7 KiB/s, expert settings, one webcam; 13 December 2026 | MESURE | [SEANCE_webcam_2026-12-13.md](docs/reports/SEANCE_webcam_2026-12-13.md) |
-| Transport layer alone | 100 GiB with 10 % independent packet loss, identical SHA-256, no optical channel | SIMULATION | [T09_logical_100GiB.md](docs/reports/T09_logical_100GiB.md) |
+| Best useful rate, decoded offline on a PC | A 30 MiB file filmed in 23.6 s, rebuilt with an identical SHA-256: 1,303.5 KiB/s at the setting chosen for the fast profile FF1 (1,745.4 KiB/s at an experimental setting); one run per setting, 4 December 2026 | MESURE | [FF1_seanceB.md](research/reports/FF1_seanceB.md) |
+| Real time on the phone, criteria published in advance | A 12 MiB file rebuilt on the phone during capture in all 8 counted trials, 15.41 to 23.02 s, that is 534 to 797 KiB/s (laboratory setting, camera opening and aiming excluded); 10 December 2026 | MESURE | [H_seance.md](research/reports/H_seance.md) |
+| From a web page in Chrome | 8 MiB sent from the browser sender to the Android app, phone held by hand, in 34.5 to 38.3 s (214 to 237 KiB/s, bounded estimate, single run); then 1 MiB in full screen in under 5 s, immediate stop; 16 December 2026 | MESURE | [WEB_premiers_essais.md](research/reports/WEB_premiers_essais.md) |
+| At about 64 cm, 1280 × 720 capture | File rebuilt in real time 4 times out of 4, in 41.3 to 41.5 s, with the receiver default adopted since; 11 December 2026 | MESURE | [I_seance.md](research/reports/I_seance.md) |
+| Interrupted, then resumed | A 4 MiB transfer stopped by force, resumed, rebuilt with an identical SHA-256; 2 December 2026 | MESURE | [M3_physique_essai2.md](research/reports/M3_physique_essai2.md) |
+| One emission, six capture modes in a row | File rebuilt in five modes, from 3840 × 2160 down to 640 × 360, decoded offline; the pre-registered wide-range criterion is not met | MESURE | [G_seance.md](research/reports/G_seance.md) |
+| Phone screen to a laptop webcam | A 1 MiB file rebuilt in real time at 36.7 KiB/s, expert settings, one webcam; 13 December 2026 | MESURE | [SEANCE_webcam_2026-12-13.md](research/reports/SEANCE_webcam_2026-12-13.md) |
+| Transport layer alone | 100 GiB with 10 % independent packet loss, identical SHA-256, no optical channel | SIMULATION | [T09_logical_100GiB.md](research/reports/T09_logical_100GiB.md) |
 
 Since session G, each measurement session freezes its criteria and predictions in a registry
 published before the counted trials; later analyses are labelled DIAGNOSTIC and never change the
 verdict. Results that miss their criterion stay published. Two physical receivers filming the same
 emission have not been tried yet: the protocol for that session is written
-([DEUX_RECEPTEURS_protocole.md](docs/reports/DEUX_RECEPTEURS_protocole.md)).
+([DEUX_RECEPTEURS_protocole.md](research/reports/DEUX_RECEPTEURS_protocole.md)).
 
 ## Who it is for
 
@@ -98,7 +98,7 @@ To implement the protocol, start with [docs/sdk/en/protocol.md](docs/sdk/en/prot
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and check your output:
 
 ```sh
-python reference_vectors.py --check
+python docs/spec/reference_vectors.py --check
 ```
 
 A second implementation would test the format where the reference code cannot: open an issue and
@@ -182,9 +182,10 @@ The commands below are the ones recorded in the repository.
 - Android application: see [apps/android/README.md](apps/android/README.md) (`./gradlew assembleDebug`,
   `./gradlew testDebugUnitTest`; native libraries built by `tools/build-android-libs.sh`).
 - Web sender package: `bash tools/build-web.sh`, see [web/sender/README.md](web/sender/README.md).
-- Reference vectors (Python standard library): `python reference_vectors.py --check`,
-  `python research_vectors.py --check`, `python v3_vectors.py --check`.
-- Optical Lab: a separate workspace, see [lab/README.md](lab/README.md).
+- Reference vectors (Python standard library):
+  `python docs/spec/reference_vectors.py --check`, `python docs/spec/research_vectors.py --check`,
+  `python docs/spec/v3_vectors.py --check`.
+- Optical Lab: a separate workspace, see [research/lab/README.md](research/lab/README.md).
 
 Notes: `tools/env.sh` sets up the toolchain of the original development machine (Windows paths) and
 will not work as is elsewhere; set up your own Rust toolchain, JDK 17, Android SDK and NDK. Shell
@@ -206,11 +207,10 @@ byte.
 | `apps/android` | Android application `com.vorqalux.app` (Kotlin, Compose, Camera2) |
 | `apps/desktop` | Windows application `vorqalux.exe` (wgpu, egui) |
 | `apps/webcam-rx`, `apps/cli` | webcam receiver for Windows; research command-line tool `vorqalux-lab` |
-| `lab/` | Optical Lab, a separate workspace to characterise the screen-to-camera channel |
-| `docs/` | architecture, decision records (`docs/adr`), reports and their data (`docs/reports`), SDK documentation (`docs/sdk`) |
+| `research/` | research, kept apart from the product: Optical Lab (`research/lab`, a separate workspace to characterise the screen-to-camera channel), measurement reports and their data (`research/reports`), bench tools (`research/tools`) |
+| `docs/` | architecture, decision records (`docs/adr`), SDK documentation (`docs/sdk`), original design documents and reference vectors (`docs/spec`) |
 | `site/` | source of [vorqalux.com](https://vorqalux.com/): static generator and checks |
 | `assets/` | visual identity: logos, banners, diagrams, palette |
-| root | reference vectors (`*_vectors.py`, `fixtures/`) and the original design documents |
 
 ## Roadmap
 

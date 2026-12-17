@@ -1,5 +1,5 @@
-//! Générateur public de la trame lab-frame v2 (`lab/docs/FORMAT.md` §2), recopié du labo
-//! (`lab/crates/vq-lab-core/src/prng.rs`).
+//! Générateur public de la trame lab-frame v2 (`research/lab/docs/FORMAT.md` §2), recopié du labo
+//! (`research/lab/crates/vq-lab-core/src/prng.rs`).
 //!
 //! Il fait partie du FORMAT : un récepteur réel le connaît, comme il connaît la géométrie. Il
 //! donne les niveaux des PILOTES (flux 3), que le front utilise pour l'égalisation et le

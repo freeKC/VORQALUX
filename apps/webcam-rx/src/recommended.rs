@@ -5,7 +5,7 @@
 //! ligne de commande `vq-webcam-rx` garde ses défauts (aucune commande de la caméra changée).
 //!
 //! Origine : séance physique du 2026-12-13, téléphone vers la webcam intégrée d'un portable
-//! (`docs/reports/SEANCE_webcam_2026-12-13.md`). Avec ces trois réglages côté récepteur, le débit
+//! (`research/reports/SEANCE_webcam_2026-12-13.md`). Avec ces trois réglages côté récepteur, le débit
 //! est passé d'environ 1 Kio/s (étape 1 : 1280 × 720, pose automatique) à 36,7 Kio/s utiles
 //! (étape 5 : 1920 × 1080, pose -7, gain 128), sans aucun changement du format optique. Une
 //! seule webcam, une seule séance : valeurs de départ, à revoir avec d'autres caméras.

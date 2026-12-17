@@ -24,7 +24,7 @@
 //!   et `--types robust` reconstruisent seuls ; `fast-decode --realtime` sur la capture mêlée ;
 //! - programme à 4 types (4 cellules) : chaque type décodé ;
 //! - lot A5-2 : cellules de 4, 8 et 12 px dans un même programme (écran 2400 × 1500, M = 8),
-//!   caméra forte et caméra faible (0,4) ; G-C et P-C en pleine résolution : `tools/ff1h_croise.sh` ;
+//!   caméra forte et caméra faible (0,4) ; G-C et P-C en pleine résolution : `research/tools/ff1h_croise.sh` ;
 //! - interruption puis reprise sur deux captures (`--resume`), arrivée en cours d'émission ;
 //! - battement caméra / états (test (5)) : P-A à 20 états/s filmé à 15, 30 et 60 i/s.
 //!
@@ -657,7 +657,7 @@ fn four_type_program_is_decoded_type_by_type() {
 ///   compris ; à pleine observation, un état c12:3 se décode en 0 à 4 itérations). La
 ///   reconstruction par les seules grandes cellules (5
 ///   symboles par état de 12 px, K + 2 = 1 026 : plus de 400 états) est laissée à l'essai
-///   croisé en pleine résolution (`tools/ff1h_croise.sh`, G-C et P-C).
+///   croisé en pleine résolution (`research/tools/ff1h_croise.sh`, G-C et P-C).
 #[test]
 fn large_cells_8_and_12_px_in_camera() {
     let _g = lock();

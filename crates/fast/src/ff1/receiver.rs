@@ -42,7 +42,7 @@ use crate::front::{FrameInput, FrontOptions, StateObservation};
 
 /// Pureté minimale par défaut des règles latérales d'une rangée propre dans le front du
 /// récepteur FF1 ([`Ff1ReceiverConfig::default`], donc aussi le temps réel et la session native).
-/// Décision du 2026-12-12 (REC-H-01, `docs/reports/REC_H_01_reglage_purete.md`) : 0.70 au lieu de
+/// Décision du 2026-12-12 (REC-H-01, `research/reports/REC_H_01_reglage_purete.md`) : 0.70 au lieu de
 /// 0.95 ; 0.95 reste réglable (`FrontOptions::purity`). Le front du labo ([`crate::FrontEnd`])
 /// garde `FrontOptions::default()` (0.95).
 pub const FF1_RULER_PURITY: f32 = 0.70;

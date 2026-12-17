@@ -1,5 +1,5 @@
-//! Front géométrique de réception (`lab/docs/FORMAT.md` §8), porté par copie adaptée de
-//! `lab/crates/vq-lab-core/src/frontend.rs` (marqueurs, homographie, bandeaux, règles, recalage,
+//! Front géométrique de réception (`research/lab/docs/FORMAT.md` §8), porté par copie adaptée de
+//! `research/lab/crates/vq-lab-core/src/frontend.rs` (marqueurs, homographie, bandeaux, règles, recalage,
 //! échantillonnage) et du traitement par image de `analyze.rs` (`Analyzer::process`,
 //! `process_group`), réduit au binaire dense en luma.
 //!

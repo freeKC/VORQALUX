@@ -15,7 +15,7 @@ real phone: Chrome 159 on a laptop (3200 × 2000 panel at 120 Hz), Galaxy S24+ w
 app 0.3.1, held by hand. Files of 600 KiB and 8 MiB came through with the right SHA-256 from a
 window; after the review fixes, a 1 MiB file came through in full screen in under 5 seconds, and
 taps right after a stop did not restart the signal. One set of devices, single runs. The report is
-`docs/reports/WEB_premiers_essais.md`; `web/sender/README.md` is the reference for the element.
+`research/reports/WEB_premiers_essais.md`; `web/sender/README.md` is the reference for the element.
 
 Reception in a browser does not exist. Package names `@vorqalux/tx` and `@vorqalux/rx` are planned
 and not published.

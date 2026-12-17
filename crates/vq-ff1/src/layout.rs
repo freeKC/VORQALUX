@@ -1,5 +1,5 @@
-//! Géométrie de la trame lab-frame v2 (`lab/docs/FORMAT.md` §3, §5.1), portée de
-//! `lab/crates/vq-lab-core/src/layout.rs` pour le seul binaire dense (granule d'une cellule).
+//! Géométrie de la trame lab-frame v2 (`research/lab/docs/FORMAT.md` §3, §5.1), portée de
+//! `research/lab/crates/vq-lab-core/src/layout.rs` pour le seul binaire dense (granule d'une cellule).
 //!
 //! Pixels écran entiers, origine en haut à gauche, rectangles semi-ouverts. Module
 //! `M = max(6, ⌊min(L, H) / 100⌋)`. Seul ajout par rapport au labo : la position des bandeaux

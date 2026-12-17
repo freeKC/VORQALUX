@@ -5,7 +5,7 @@
 # Un seul exécutable en ligne de commande, sans interface, compilé pour Windows (essais sur PC)
 # ET pour aarch64-linux-android (lancé par `adb shell` depuis /data/local/tmp). Il ne fait AUCUN
 # accès réseau et ne lit que les fichiers qu'on lui désigne. Mode d'emploi : src/main.rs et
-# docs/reports/FF1_L8a_banc_appareil.md ; enchaînement sur le téléphone : tools/ff1_bench_phone.sh.
+# research/reports/FF1_L8a_banc_appareil.md ; enchaînement sur le téléphone : research/tools/ff1_bench_phone.sh.
 #
 # Compilation (Git Bash ; répertoire cible imposé) :
 #   source tools/env.sh
@@ -13,7 +13,7 @@
 #   cp ../../../Cargo.lock .      # mêmes versions que le workspace, résolution hors ligne
 #   CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/ff1-devbench cargo build --release --offline
 #   rm Cargo.lock                 # non versionné
-# Android : tools/ff1_bench_phone.sh prepare (cargo ndk, API 26, pages de 16 Kio).
+# Android : research/tools/ff1_bench_phone.sh prepare (cargo ndk, API 26, pages de 16 Kio).
 [package]
 name = "vq-fast-devbench"
 license = "Apache-2.0"

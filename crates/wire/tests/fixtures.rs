@@ -1,5 +1,5 @@
-//! T01 : concordance octet pour octet avec les fixtures du kit (`fixtures/v1.json`,
-//! `fixtures/research_v2.json`), produites par les oracles Python indépendants.
+//! T01 : concordance octet pour octet avec les fixtures du kit (`docs/spec/fixtures/v1.json`,
+//! `docs/spec/fixtures/research_v2.json`), produites par les oracles Python indépendants.
 
 mod common;
 

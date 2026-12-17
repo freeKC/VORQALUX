@@ -10,7 +10,7 @@ import kotlin.math.roundToLong
 /**
  * Plafonnement de la durée de pose en réception (modes automatiques Auto, Stable, Turbo).
  *
- * Constat mesuré (docs/reports/M3_physique_essai2.md) : l'auto-exposition du Galaxy S24+ reste à
+ * Constat mesuré (research/reports/M3_physique_essai2.md) : l'auto-exposition du Galaxy S24+ reste à
  * 20,0 ms alors que les états des voies de détail durent 50 ms et que la caméra prend une image
  * toutes les 33,3 ms ; une pose aussi longue mélange deux états et ajoute du flou de bougé.
  *

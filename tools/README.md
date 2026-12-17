@@ -1,0 +1,23 @@
+# `tools/` : construction, intégration continue et contrôles
+
+Les scripts de recherche (bancs, essais croisés, études) sont dans
+[`research/tools/`](../research/tools). Tous les scripts se lancent depuis la racine du dépôt,
+après `source tools/env.sh`.
+
+| Fichier | Rôle |
+|---|---|
+| `env.sh` | environnement de construction (Rust, Android) ; à sourcer |
+| `ci.sh` | contrôles d'intégration en une commande ; son en-tête liste les étapes |
+| `build-android-libs.sh`, `build-android-tx-libs.sh` | bibliothèques JNI Android de réception et d'émission |
+| `build-ios-libs.sh` | bibliothèque de l'application iOS (macOS et Xcode requis) |
+| `build-windows-setup.sh` | installateur Windows de l'application |
+| `build-web.sh`, `build-web-rx.sh` | paquets Web de l'émetteur et du récepteur |
+| `check_deps.py` | règles de dépendance DEP-1 à DEP-5 entre crates |
+| `check_sdk_docs.py`, `test_controles_sdk.py` | documentation des SDK (`docs/sdk/`) et ses essais négatifs |
+| `check_links.py`, `test_check_links.py` | liens, chemins et anciens chemins du dépôt, et leurs essais négatifs |
+| `empreintes_reference.py` | relevé des empreintes de référence (sorties figées comparées d'une version à l'autre) |
+| `third_party_notices.py` | notices tierces de chaque produit livré |
+| `wasm_smoke.mjs`, `web_tx.mjs`, `web_rx.mjs`, `web_page.mjs`, `web_rx_page.mjs` | contrôles WebAssembly sous Node et dans un navigateur sans tête, appelés par `ci.sh` |
+| `web_archive.py`, `web_notice.py`, `web_rx_notice.mjs` | archive et avis de licence des paquets Web |
+| `pull-frames.sh` | rapatrie les images caméra de diagnostic enregistrées par l'application Android |
+| `sim/` | programme indépendant du canevas P0 (Python et OpenCV) et ses vecteurs, lus par les tests |

@@ -97,7 +97,7 @@ data class TxSettings(
          * Programme émis par défaut (parcours simple, partage, défauts des outils experts) : celui
          * de la référence où le type robuste c8:0 est remplacé par c6:0, à parts égales ; types
          * rapides inchangés. Décision du propriétaire du 2026-12-13 au soir, d'après la séance du
-         * même jour (`docs/reports/SEANCE_webcam_2026-12-13.md`) : une webcam de portable ne lit,
+         * même jour (`research/reports/SEANCE_webcam_2026-12-13.md`) : une webcam de portable ne lit,
          * dans la référence, que c8:0 (2 symboles par état), alors qu'elle lit c6:0 (8 symboles
          * par état en plein écran, 96 % des blocs décodés). Même valeur que `DEFAULT_PROGRAM` de
          * `crates/ffi-tx/src/settings.rs`.

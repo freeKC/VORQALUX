@@ -4,7 +4,7 @@
 # et vides sont ignorées.
 #
 # Provenance (contrôlée par tests/natif.rs, qui relit les sources figées) :
-#   crc32c-123456789, manifeste-v1-id, merkle-trois-chunks-racine : fixtures/v1.json
+#   crc32c-123456789, manifeste-v1-id, merkle-trois-chunks-racine : docs/spec/fixtures/v1.json
 #     (crc32c_123456789, manifest_id_hex, merkle_three_chunks.root_hex) ;
 #   ff1-N-bandeau, ff1-N-image, ff1-N-charges : crates/fast/tests/vectors/ff1_golden_vectors.txt,
 #     réglage N (lignes banner, image, payloads) ;

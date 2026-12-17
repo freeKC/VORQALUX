@@ -88,7 +88,7 @@ data class NativeConfig(
 
 /**
  * Conseils de cadrage dérivés de l'instantané natif (seuils indicatifs, à calibrer sur
- * matériel : cf. docs/reports/M3_android.md). Aucune valeur n'est inventée : sans mesure, pas
+ * matériel : cf. research/reports/M3_android.md). Aucune valeur n'est inventée : sans mesure, pas
  * de conseil.
  */
 object Advice {

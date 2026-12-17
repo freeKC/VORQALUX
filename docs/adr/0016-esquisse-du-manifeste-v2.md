@@ -389,7 +389,7 @@ Un récepteur DOIT, dans cet ordre :
 
 Exemple **illustratif** : la version `0xF0`, le numéro `n = 1` de l'extension « nom » et la chaîne
 de domaine ne sont pas attribués par cet ADR. Fichier : celui du vecteur V1 du kit
-(`fixtures/v1.json`, `small_file_hex`), 17 octets `"VORQALUX fixture\n"`, nom `fixture.bin`.
+(`docs/spec/fixtures/v1.json`, `small_file_hex`), 17 octets `"VORQALUX fixture\n"`, nom `fixture.bin`.
 
 | Octets | Hexadécimal | Champ |
 |---|---|---|
@@ -424,14 +424,14 @@ Résultats (CALCUL du 2026-12-06) :
 | `manifest_tag` | `ec9c7f1899cba45c` |
 | SHA-256(M) sans domaine (pour montrer l'effet de D) | `84cb1b8bd3b71fd98ac209add1afcc2b0e3b8d2bcd1a9362c26a9efff9a140f2` |
 | SHA-256 du segment 0 (256 octets), ce que calcule un récepteur V1 | `402d473d0e67304e40505b2f6aa57b75031e59ff32cd4799d214443801ad2d3e` : préfixe différent de l'étiquette, refus `TagMismatch` au diagnostic trompeur (§ 4) |
-| `manifest_id` V1 du même fichier sous le même nom (`fixtures/v1.json`, `manifest_id_hex`) | `3cae81ac4aa005396ab48a50b2d184a8e259e112f043cf42209842071190e238` |
+| `manifest_id` V1 du même fichier sous le même nom (`docs/spec/fixtures/v1.json`, `manifest_id_hex`) | `3cae81ac4aa005396ab48a50b2d184a8e259e112f043cf42209842071190e238` |
 
 Calcul, à lancer depuis la racine du dépôt (Python 3, bibliothèque standard) ; il vérifie aussi
 que SHA-256 et racine Merkle recalculés égalent ceux du manifeste V1 du vecteur :
 
 ```python
 import hashlib, json, struct
-fx = json.load(open("fixtures/v1.json"))
+fx = json.load(open("docs/spec/fixtures/v1.json"))
 data = bytes.fromhex(fx["small_file_hex"]); v1 = bytes.fromhex(fx["manifest_hex"])
 H = lambda b: hashlib.sha256(b).digest()
 root = H(b"\x00" + struct.pack(">II", 0, len(data)) + data)  # C = 1 : racine = feuille 0
@@ -545,7 +545,7 @@ juridique » (arbitrage § 6 ; étude des familles à venir, NOT RUN).
 ## Conséquences
 
 **Ne change pas** : aucun code, aucun format en service, aucun identifiant ; le manifeste V1, ses
-vecteurs (`fixtures/v1.json`) et le kit ; l'ADR 0014, dont les plages ne sont ni modifiées ni
+vecteurs (`docs/spec/fixtures/v1.json`) et le kit ; l'ADR 0014, dont les plages ne sont ni modifiées ni
 complétées par cet ADR (l'espace des numéros `n` n'existera qu'avec un prototype ou la
 spécification).
 

@@ -7,7 +7,7 @@
 //! COM et Win32 du paquet `windows`, tous `unsafe` par construction, et lecture du tampon d'image
 //! verrouillé. Chaque bloc porte sa justification (« SÛRETÉ »).
 //!
-//! Choix (étude `docs/reports/RX_DESKTOP_webcam_etude.md` § 3) :
+//! Choix (étude `research/reports/RX_DESKTOP_webcam_etude.md` § 3) :
 //! * Media Foundation démarré avec `MFSTARTUP_NOSOCKET` (aucune initialisation réseau).
 //! * Le type natif choisi (module `mode`) est d'abord posé tel quel sur le Source Reader, ce qui
 //!   le sélectionne sur la caméra. NV12 et YUY2 sont lus sans aucune conversion. Pour MJPG, la

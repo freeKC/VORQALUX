@@ -20,7 +20,7 @@
 //! du lot L5 : 0 octet sur 100 états). C'est un contrôle de PLOMBERIE (fil de pré-calcul,
 //! recyclage des tampons, pool de rendu) : la référence vient du même producteur et du même rendu,
 //! elle ne peut détecter aucune erreur de ceux-ci. La preuve indépendante est la relecture des
-//! images par le récepteur (`tests/ff1_croise.rs`, `tools/ff1_croise.sh`).
+//! images par le récepteur (`tests/ff1_croise.rs`, `research/tools/ff1_croise.sh`).
 //!
 //! Session à types mêlés (`--program`, révision FF1-H § 3) : chaque état est rendu avec la
 //! géométrie de son type ; `states.jsonl` et les lignes `state` du journal portent en plus

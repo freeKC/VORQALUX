@@ -15,9 +15,16 @@ Contrôles (une erreur fait sortir avec le code 1) :
   en-têtes de sécurité, cache, compression ;
 - noms de fichiers en ASCII minuscule sans espace, aucun lien symbolique ;
 - aucun tiret cadratin (U+2014), aucune mention interdite, aucun lien réservé aux testeurs ;
-- poids total sous le plafond (20 Mio par défaut ; budget visé : moins de 5 Mio hors vidéo et
-  hors démonstration),
+- poids hors films (/media/) sous le plafond (20 Mio par défaut ; budget visé : moins de 5 Mio hors
+  vidéo et hors démonstration), poids total de dist/ films compris sous la limite de l'hébergement
+  (100 Mo : erreur au-delà de 95 Mo, avertissement au-delà de 80 Mo, 1 Mo = 10^6 octets),
   feuilles de style sous 120 Ko et scripts du site sous 150 Ko (non compressés) ;
+- films (data/films.json) : sous-titres de chaque film déclaré présents dans
+  site/static/film/ (affiches et .mp4 hors dépôt) ; si dist/ a ses films (build.py --media), dist/media/ ne contient que des
+  films déclarés, chaque .mp4 déclaré y est avec un lecteur sur une page et un VideoObject qui le
+  vise, un VideoObject par lecteur de film (source sous /media/), et les adresses des données structurées VideoObject, des balises og:video et de l'extension vidéo du
+  plan du site mènent à des fichiers de dist/ ; .htaccess avec les types video/mp4 et text/vtt et
+  un cache d'un an pour chaque film ; sans films, un avertissement ;
 - référencement : titre et description uniques et de longueur raisonnable par page, un seul h1,
   canonical vers la page elle-même, hreflang réciproques, données structurées JSON-LD valides
   (blocs application/ld+json, seuls scripts en ligne admis : ce sont des données, pas du code),
@@ -77,7 +84,11 @@ def forbidden_mentions(text: str):
             return prev[0], text[prev[0]:m.end()]
         prev = (m.start(), low)
     return None
-TEXT_EXT = {".html", ".css", ".js", ".mjs", ".svg", ".xml", ".txt", ".json", ".md", ".py", ".htaccess"}
+TEXT_EXT = {".html", ".css", ".js", ".mjs", ".svg", ".xml", ".txt", ".json", ".md", ".py", ".htaccess", ".vtt"}
+# Hébergement mutualisé limité à 100 Mo (1 Mo = 10^6 octets, lecture la plus stricte).
+HOSTING_ERROR = 95_000_000
+HOSTING_WARN = 80_000_000
+VIDEO_FIELDS = ("name", "description", "thumbnailUrl", "uploadDate", "duration", "contentUrl", "inLanguage", "transcript")
 LOADING_ATTRS = {"src", "srcset", "poster", "data", "background"}
 
 
@@ -110,11 +121,21 @@ class Page(HTMLParser):
         self.inline_handlers = 0
         self._in_script = False
         self._script_has_src = False
+        # Lecteurs des films (source sous /media/) ; les autres <video> (macro {{video}}) n'en sont pas.
+        self.film_sources: list[str] = []
+        self._video_src = None
+        self.og_video = None
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "html":
             self.lang = a.get("lang")
+        if tag == "video":
+            self._video_src = [a.get("src")] if a.get("src") else []
+        if tag == "source" and self._video_src is not None and a.get("src"):
+            self._video_src.append(a["src"])
+        if tag == "meta" and a.get("property") == "og:video":
+            self.og_video = a.get("content")
         if "id" in a:
             (self.dup_ids if a["id"] in self.ids else self.ids).add(a["id"])
         if tag == "h1":
@@ -162,6 +183,11 @@ class Page(HTMLParser):
                 self.refs.append((tag, "refresh", value.split("url=", 1)[-1]))
 
     def handle_endtag(self, tag):
+        if tag == "video" and self._video_src is not None:
+            film = [s for s in self._video_src if s.startswith("/media/")]
+            if film:
+                self.film_sources.append(film[0])
+            self._video_src = None
         if tag in ("h1", "h2", "h3"):
             self._in_heading = False
         if tag == "title":
@@ -421,10 +447,22 @@ def main() -> int:
                 err(f"nom de fichier hors ASCII minuscule sans espace : {rel}")
                 break
 
-    # 8. Poids total.
+    # 8. Poids total : le plafond du site porte sur tout sauf les films déclarés (/media/), que la
+    # limite de l'hébergement encadre avec le reste. Films lus dans les sources (data/films.json) :
+    # contrôler un dist/ construit depuis une autre révision le compare aux données courantes.
+    films_cfg = json.loads((SITE / "data" / "films.json").read_text(encoding="utf-8"))
+    films = films_cfg.get("films") or []
+    declared_mp4 = {files.get("video"): (film.get("id"), lang)
+                    for film in films for lang, files in (film.get("files") or {}).items()}
+    media_dir = dist / "media"
     total = sum(f.stat().st_size for f in dist.rglob("*") if f.is_file())
-    if total > args.max_mib * 1048576:
-        err(f"poids total {total / 1048576:.2f} Mio au-delà de {args.max_mib} Mio")
+    media_size = sum(f.stat().st_size for f in media_dir.glob("*.mp4") if f.name in declared_mp4)
+    if total - media_size > args.max_mib * 1048576:
+        err(f"poids hors films {(total - media_size) / 1048576:.2f} Mio au-delà de {args.max_mib} Mio")
+    if total > HOSTING_ERROR:
+        err(f"poids total {total / 1e6:.1f} Mo au-delà de {HOSTING_ERROR / 1e6:.0f} Mo (hébergement limité à 100 Mo)")
+    elif total > HOSTING_WARN:
+        warns.append(f"poids total {total / 1e6:.1f} Mo au-delà de {HOSTING_WARN / 1e6:.0f} Mo (hébergement limité à 100 Mo)")
 
     css_size = sum(f.stat().st_size for f in dist.rglob("*.css") if demo_dir not in f.parents)
     js_size = sum(f.stat().st_size for f in dist.rglob("*.js") if demo_dir not in f.parents)
@@ -433,12 +471,13 @@ def main() -> int:
     if js_size > 150 * 1024:
         err(f"scripts du site : {js_size} octets, au-delà de 150 Ko")
     # Le budget visé de 5 Mio porte sur le site lui-même : composants de démonstration (/demo/),
-    # fichier de démonstration (/demo-media/) et vidéo comptent seulement dans le plafond.
-    extra_dirs = [demo_dir, dist / "demo-media", dist / "assets" / "video"]
+    # fichier de démonstration (/demo-media/), vidéo et films (/media/, affiches et sous-titres de
+    # /assets/film/) comptent seulement dans le plafond.
+    extra_dirs = [demo_dir, dist / "demo-media", dist / "assets" / "video", dist / "media", dist / "assets" / "film"]
     extra = sum(f.stat().st_size for d in extra_dirs if d.exists() for f in d.rglob("*") if f.is_file())
     own = total - extra
-    print(f"poids : site {own / 1048576:.2f} Mio, démonstration et vidéo {extra / 1048576:.2f} Mio, "
-          f"total {total / 1048576:.2f} Mio")
+    print(f"poids : site {own / 1048576:.2f} Mio, démonstration et vidéo {extra / 1048576:.2f} Mio "
+          f"(dont films {media_size / 1048576:.2f} Mio), total {total / 1048576:.2f} Mio ({total / 1e6:.1f} Mo)")
     if own > 5 * 1048576:
         warns.append(f"poids du site {own / 1048576:.2f} Mio, au-delà du budget visé de 5 Mio")
 
@@ -600,6 +639,114 @@ def main() -> int:
     robots = (dist / "robots.txt").read_text(encoding="utf-8") if (dist / "robots.txt").exists() else ""
     if f"Sitemap: {domain}/sitemap.xml" not in robots:
         err("robots.txt : référence au sitemap absente")
+
+    # 10 bis. Films (data/films.json, build.py --media).
+    def on_site(u: str, what: str) -> None:
+        """Une adresse absolue des métadonnées doit viser le domaine et un fichier de dist/."""
+        if not isinstance(u, str) or not u.startswith(domain + "/"):
+            err(f"{what} : adresse hors du domaine {u!r}")
+        elif resolve(dist, urlsplit(u).path) is None:
+            err(f"{what} : {u} ne mène à aucun fichier de dist/")
+
+    for film in films:
+        for lang, files in (film.get("files") or {}).items():
+            if not files.get("poster"):
+                err(f"films.json : film {film.get('id')} ({lang}) sans affiche déclarée")
+            for key in ("captions",):
+                name = files.get(key)
+                src = SITE / "static" / "film" / (name or "")
+                if not name or not src.is_file():
+                    err(f"films.json : film {film.get('id')} ({lang}) sans {key} dans site/static/film/ ({name})")
+                elif key == "captions":
+                    vtt = src.read_text(encoding="utf-8-sig")
+                    if not re.match(r"WEBVTT(?:[ \t]|$)", vtt.split("\n", 1)[0].rstrip("\r")) or "-->" not in vtt:
+                        err(f"site/static/film/{name} : fichier WebVTT sans en-tête ou sans réplique")
+    # Données structurées et Open Graph, page par page : un VideoObject par lecteur de film (source
+    # sous /media/), qui vise ce même fichier ; les autres <video> (macro {{video}}) ne comptent pas.
+    ld_videos: dict[str, int] = {}
+    ld_content: set[str] = set()
+    players: set[str] = set()
+    for url, p in pages.items():
+        page_content = []
+        for block in p.jsonld:
+            try:
+                graph = json.loads(block).get("@graph") or []
+            except ValueError:
+                continue
+            for node in graph:
+                if node.get("@type") != "VideoObject":
+                    continue
+                page_content.append(node.get("contentUrl"))
+                missing = [k for k in VIDEO_FIELDS if not node.get(k)]
+                if missing:
+                    err(f"{url} : VideoObject sans {', '.join(missing)}")
+                if not re.fullmatch(r"PT(\d+M)?\d+S", str(node.get("duration", ""))):
+                    err(f"{url} : VideoObject, durée ISO 8601 attendue ({node.get('duration')!r})")
+                if node.get("inLanguage") != p.lang:
+                    err(f"{url} : VideoObject en {node.get('inLanguage')!r} sur une page {p.lang!r}")
+                for k in ("thumbnailUrl", "contentUrl"):
+                    on_site(node.get(k), f"{url} : VideoObject {k}")
+        ld_videos[url] = len(page_content)
+        ld_content.update(c for c in page_content if isinstance(c, str))
+        players.update(p.film_sources)
+        if sorted(page_content) != sorted(domain + src for src in p.film_sources):
+            err(f"{url} : lecteurs de films {p.film_sources} et VideoObject {page_content} ne se répondent pas")
+        if p.film_sources and not p.og_video:
+            err(f"{url} : film sans balise og:video")
+        if p.og_video:
+            on_site(p.og_video, f"{url} : og:video")
+    # Fichiers des films : dist/media/ ne contient que des films déclarés, et chaque film déclaré y
+    # est, avec son affiche, ses sous-titres, un lecteur sur une page et un VideoObject.
+    if films and not media_dir.is_dir():
+        warns.append("films de data/films.json absents de dist/ (construction sans --media) : aucune section film")
+    if media_dir.is_dir():
+        for f in sorted(media_dir.rglob("*")):
+            if f.is_file() and (f.parent != media_dir or f.name not in declared_mp4):
+                err(f"dist/media/{f.relative_to(media_dir).as_posix()} : fichier qui n'est pas un film de data/films.json")
+        ht_text = ht.read_text(encoding="utf-8") if ht.exists() else ""
+        for label, rx in (("type video/mp4", r"^AddType video/mp4 \.mp4$"), ("type text/vtt", r"^AddType text/vtt \.vtt$")):
+            if not re.search(rx, ht_text, re.M):
+                err(f".htaccess : directive manquante ({label})")
+        long_cache = [re.compile(p) for p in re.findall(
+            r'<FilesMatch "([^"]+)">\s*Header set Cache-Control "public, max-age=31536000, immutable"', ht_text)]
+        for f in media_dir.glob("*.mp4"):
+            if not any(rx.search(f.name) for rx in long_cache):
+                err(f".htaccess : pas de cache long pour /media/{f.name}")
+        for film in films:
+            for lang, files in film["files"].items():
+                where = f"film {film['id']} ({lang})"
+                if not (media_dir / files["video"]).is_file():
+                    err(f"dist/media/{files['video']} absent ({where})")
+                for key in ("poster", "captions"):
+                    if not (dist / "assets" / "film" / files[key]).is_file():
+                        err(f"dist/assets/film/{files[key]} absent ({where})")
+                src = f"/media/{files['video']}"
+                if src not in players:
+                    err(f"{where} : aucun lecteur de {src} dans les pages")
+                if domain + src not in ld_content:
+                    err(f"{where} : aucun VideoObject dont contentUrl vise {src}")
+    try:
+        import xml.etree.ElementTree as ET
+        root = ET.fromstring(sm_text)
+    except Exception as e:  # noqa: BLE001 : toute erreur d'analyse est un plan du site mal formé
+        err(f"sitemap.xml : XML mal formé ({e})")
+        root = None
+    if root is not None:
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "v": "http://www.google.com/schemas/sitemap-video/1.1"}
+        for node in root.findall("s:url", ns):
+            loc = node.findtext("s:loc", "", ns)
+            vids = node.findall("v:video", ns)
+            if len(vids) != ld_videos.get(loc[len(domain):], 0):
+                err(f"sitemap.xml : {len(vids)} vidéo(s) pour {loc}, {ld_videos.get(loc[len(domain):], 0)} dans la page")
+            for v in vids:
+                for tag in ("thumbnail_loc", "title", "description", "content_loc", "duration"):
+                    if not (v.findtext(f"v:{tag}", "", ns) or "").strip():
+                        err(f"sitemap.xml : {loc}, video:{tag} manquant")
+                for tag in ("thumbnail_loc", "content_loc"):
+                    on_site(v.findtext(f"v:{tag}", "", ns), f"sitemap.xml : {loc}, video:{tag}")
+                d = (v.findtext("v:duration", "", ns) or "").strip()
+                if not (d.isdigit() and 1 <= int(d) <= 28800):
+                    err(f"sitemap.xml : {loc}, video:duration hors de 1 à 28 800 s")
 
     # Maillage : chaque page liée depuis au moins deux autres pages.
     inbound: dict[str, set[str]] = {u: set() for u in pages}

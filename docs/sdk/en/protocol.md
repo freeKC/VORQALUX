@@ -26,31 +26,31 @@ All of these are in French.
 
 | Layer | Read | Code that implements it |
 |---|---|---|
-| Packets V1, CRC32C, Reed-Solomon | `DOSSIER.md` § 5 | `crates/wire` |
-| Manifest V1 (256 bytes), `manifest_id`, tag, Merkle proofs of chunks | `DOSSIER.md` § 6 | `crates/wire/src/manifest.rs`, `crates/content` |
-| Fountain code (RaptorQ, RFC 6330) and the carousel | `DOSSIER.md` § 7, `docs/adr/0010-ordonnancement-fenetre-conjointe.md` | `crates/fountain`, `crates/sched` |
-| FF1 optical profile: frame, banner, cells, LDPC blocks | `docs/adr/0012-profil-rapide-binaire-dense-ldpc.md`, `docs/reports/FF1_L3_format.md` | `crates/vq-ff1` (emission), `crates/fast` (reception) |
+| Packets V1, CRC32C, Reed-Solomon | `docs/spec/DOSSIER.md` § 5 | `crates/wire` |
+| Manifest V1 (256 bytes), `manifest_id`, tag, Merkle proofs of chunks | `docs/spec/DOSSIER.md` § 6 | `crates/wire/src/manifest.rs`, `crates/content` |
+| Fountain code (RaptorQ, RFC 6330) and the carousel | `docs/spec/DOSSIER.md` § 7, `docs/adr/0010-ordonnancement-fenetre-conjointe.md` | `crates/fountain`, `crates/sched` |
+| FF1 optical profile: frame, banner, cells, LDPC blocks | `docs/adr/0012-profil-rapide-binaire-dense-ldpc.md`, `research/reports/FF1_L3_format.md` | `crates/vq-ff1` (emission), `crates/fast` (reception) |
 | LDPC codes | `docs/adr/0011-fec-souple-par-blocs-ldpc.md` | `crates/softfec` |
-| P0 optical profile (older) | `DOSSIER.md` § 4 | `crates/vq-p0`, `crates/phy` |
+| P0 optical profile (older) | `docs/spec/DOSSIER.md` § 4 | `crates/vq-p0`, `crates/phy` |
 | What is frozen and what is experimental | `docs/adr/0014-statut-experimental-identifiants-normatif.md` | |
 | Where the specification is going | `docs/adr/0016-esquisse-du-manifeste-v2.md`, `docs/adr/0017-principe-general-de-normalisation.md` | |
 
 ## Check your implementation
 
-Start with the transport. `fixtures/v1.json` holds CRC32C values, Reed-Solomon parity and
+Start with the transport. `docs/spec/fixtures/v1.json` holds CRC32C values, Reed-Solomon parity and
 syndromes, a manifest with its `manifest_id` and tag, the empty file, V1 packets, Merkle proofs
 over three chunks and P0 Haar states. Your code should produce the same bytes. The program that
 wrote the file checks it again:
 
 ```sh
-python reference_vectors.py --check
-python research_vectors.py --check
-python v3_vectors.py --check
+python docs/spec/reference_vectors.py --check
+python docs/spec/research_vectors.py --check
+python docs/spec/v3_vectors.py --check
 python tools/sim/p0_reference.py --check
 ```
 
-On 2026-12-16 the four printed `PASS`. `research_vectors.py` imports `reference_vectors.py`, so run
-it from the root of the repository. `v3_vectors.py` and the research file cover laboratory formats
+On 2026-12-16 the four printed `PASS`. `docs/spec/research_vectors.py` imports `docs/spec/reference_vectors.py` from
+its own folder, so do not run it with `python -I`. `docs/spec/v3_vectors.py` and the research file cover laboratory formats
 that are not on the wire. `p0_reference.py` renders the P0 canvas from the specification and checks
 that OpenCV finds its four markers.
 

@@ -6,12 +6,17 @@ Bibliothèque standard de Python seulement (3.9 ou plus récent). Usage :
     python site/build.py                      construit site/dist/
     python site/build.py --demo CHEMIN        copie en plus le dossier de la démonstration
                                               (vorqalux-sender.js et son .wasm) vers dist/demo/
+    python site/build.py --media DOSSIER      copie en plus les films (.mp4 de data/films.json,
+                                              gardés hors dépôt) vers dist/media/ ; sans cette
+                                              option, aucune section film n'est écrite
     python site/build.py --serve [--port N]   construit puis sert dist/ sur http://127.0.0.1:N/
 
 Sources :
 - site/data/site.json      réglages, pages, libellés communs ;
 - site/data/targets.json   statut des cibles et des SDK (seul fichier à toucher à chaque release) ;
 - site/data/media.json     captures et schémas dérivés (site/static/img/) employés par {{shot:…}} ;
+- site/data/films.json     films employés par {{film:…}} (sous-titres dans site/static/film/ ; films et
+                            affiches hors dépôt, dans le dossier --media) ;
 - site/content/<langue>/<page>.html  corps des pages (en-tête « clé: valeur », puis « --- ») ;
 - site/templates/          gabarit commun et dessins SVG en ligne ;
 - site/static/             feuille de style, script, images dérivées ;
@@ -37,6 +42,7 @@ import subprocess
 import struct
 import sys
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
 
 from art import dot_plot, head_art, highlight_rust, icon, vignette
 
@@ -76,6 +82,7 @@ UI = {
         "details": "Details",
         "names": "Fixed names",
         "where": "In the repository",
+        "guide": "Guide",
         "example_note": "Excerpt from {src}, shown as in the repository. The example is compiled and run by the tests of the repository.",
         "no_example": "No integration example yet: one will be shown here once it exists in the repository.",
         "demo_not_public": "Not publicly available yet: the Android app (version {v}) is in closed testing on Google Play. This page will link to it as soon as it is published.",
@@ -119,6 +126,7 @@ UI = {
         "details": "Détails",
         "names": "Noms fixés",
         "where": "Dans le dépôt",
+        "guide": "Guide",
         "example_note": "Extrait de {src}, tel qu'il figure dans le dépôt. L'exemple est compilé et exécuté par les tests du dépôt.",
         "no_example": "Pas encore d'exemple d'intégration : il paraîtra ici dès qu'il existera dans le dépôt.",
         "demo_not_public": "Pas encore disponible au public : l'application Android (version {v}) est en test fermé sur Google Play. Cette page y renverra dès sa publication.",
@@ -184,6 +192,119 @@ def format_date(iso: str, lang: str) -> str:
     return f"{d} {month} {y}"
 
 
+# --- Films (data/films.json) -------------------------------------------------------------------
+
+
+def vtt_time(text: str) -> float:
+    seconds = 0.0
+    for part in text.split(":"):
+        seconds = seconds * 60 + float(part)
+    return seconds
+
+
+def read_vtt(path: Path) -> list[tuple[float, float, str]]:
+    """Répliques d'un fichier WebVTT : (début, fin, texte sans balises)."""
+    text = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    if not re.match(r"WEBVTT(?:[ \t]|$)", text.split("\n", 1)[0]):
+        raise SystemExit(f"{path} : en-tête WEBVTT absent")
+    cues = []
+    # Une ligne vide, ou faite seulement d'espaces, sépare deux blocs (comme dans les navigateurs).
+    for block in re.split(r"\n(?:[ \t]*\n)+", text.strip())[1:]:
+        lines = block.split("\n")
+        if lines[0].startswith(("NOTE", "STYLE", "REGION")):
+            continue
+        idx = next((i for i, line in enumerate(lines) if "-->" in line), None)
+        if idx is None:
+            continue
+        m = re.match(r"\s*([\d:.]+)\s+-->\s+([\d:.]+)", lines[idx])
+        if not m:
+            raise SystemExit(f"{path} : horodatage illisible : {lines[idx]}")
+        body = " ".join(strip_tags(line) for line in lines[idx + 1:] if line.strip())
+        if body:
+            cues.append((vtt_time(m.group(1)), vtt_time(m.group(2)), body))
+    if not cues:
+        raise SystemExit(f"{path} : aucune réplique")
+    return cues
+
+
+def transcript_paragraphs(cues: list[tuple[float, float, str]], gap: float = 0.5) -> list[str]:
+    """Transcription sans horodatages : nouveau paragraphe après un silence d'au moins `gap` s."""
+    paras: list[str] = []
+    cur: list[str] = []
+    last_end = 0.0
+    for start, end, text in cues:
+        if cur and start - last_end >= gap:
+            paras.append(" ".join(cur))
+            cur = []
+        cur.append(text)
+        last_end = end
+    if cur:
+        paras.append(" ".join(cur))
+    return paras
+
+
+def meta_text(text: str, lang: str) -> str:
+    """Texte des métadonnées (JSON-LD, plan du site) avec l'apostrophe que la page affiche : la
+    typographie française de la page la rend typographique, elle doit l'être ici aussi."""
+    return re.sub(r"(?<=\w)'(?=\w)", "’", text) if lang == "fr" else text
+
+
+def iso_duration(seconds: int) -> str:
+    minutes, secs = divmod(int(seconds), 60)
+    return "PT" + (f"{minutes}M" if minutes else "") + f"{secs}S"
+
+
+def mp4_info(path: Path) -> dict:
+    """Durée (s), largeur et hauteur de la piste vidéo, et place de l'index (boîte moov avant les
+    données : lecture possible sans tout télécharger), lues dans les boîtes du fichier MP4."""
+    total = path.stat().st_size
+    moov = None
+    moov_first = None
+    with path.open("rb") as f:
+        pos = 0
+        while pos + 8 <= total:
+            f.seek(pos)
+            size, kind = struct.unpack(">I4s", f.read(8))
+            head = 8
+            if size == 1:
+                size, head = struct.unpack(">Q", f.read(8))[0], 16
+            elif size == 0:
+                size = total - pos
+            if size < head:
+                break
+            if kind == b"moov":
+                moov = f.read(size - head)
+                moov_first = True if moov_first is None else moov_first
+            elif kind == b"mdat" and moov_first is None:
+                moov_first = False
+            pos += size
+    if moov is None:
+        raise SystemExit(f"{path} : boîte moov absente, fichier MP4 illisible")
+
+    def boxes(buf: bytes):
+        i = 0
+        while i + 8 <= len(buf):
+            size, kind = struct.unpack(">I4s", buf[i:i + 8])
+            if size < 8:
+                break
+            yield kind, buf[i + 8:i + size]
+            i += size
+
+    info = {"duration": None, "width": None, "height": None, "faststart": bool(moov_first)}
+    for kind, body in boxes(moov):
+        if kind == b"mvhd":
+            timescale, dur = struct.unpack(">IQ", body[20:32]) if body[0] == 1 else struct.unpack(">II", body[12:20])
+            info["duration"] = dur / timescale
+        elif kind == b"trak":
+            for sub, b2 in boxes(body):
+                if sub == b"tkhd":
+                    off = 4 + (32 if b2[0] == 1 else 20) + 16 + 36
+                    w, h = struct.unpack(">II", b2[off:off + 8])
+                    if w and info["width"] is None:
+                        info["width"], info["height"] = w >> 16, h >> 16
+    return info
+
+
 # --- Validation des données --------------------------------------------------------------------
 
 
@@ -218,6 +339,7 @@ def validate(site: dict, targets: dict) -> None:
         elif any(part in url for part in FORBIDDEN_URL_PARTS):
             errors.append(f"{where} : lien réservé aux testeurs interdit sur le site ({url})")
 
+    check_url(site.get("youtube"), "site.json, chaîne YouTube")
     for t in targets["targets"]:
         where = f"cible {t['id']}"
         if t["status"] not in STATUSES:
@@ -285,6 +407,13 @@ class Builder:
         self.base = (TEMPLATES / "base.html").read_text(encoding="utf-8")
         self.page_id = ""
         self.faq_items: list[tuple[str, str]] = []
+        # Films : déclarés (films.json), installés (--media), et placés page par page (macro {{film:…}}),
+        # ce qui donne leurs données structurées, leurs balises Open Graph et le plan du site.
+        self.film_specs: dict[str, dict] = {}
+        self.films: dict[str, dict] = {}
+        self.film_labels: dict = {}
+        self.film_cues: dict[tuple[str, str], list[tuple[float, float, str]]] = {}
+        self.films_on_page: dict[tuple[str, str], list[dict]] = {}
 
     # URL
 
@@ -483,6 +612,15 @@ class Builder:
         out.append("</div>")
         return "\n".join(out)
 
+    def sdk_guides(self) -> dict[str, str]:
+        """Page du guide de chaque entrée sdk, lue dans docs/sdk/status.json (champ doc de la pile
+        dont site_sdk_id est l'identifiant de l'entrée) : une seule source pour les deux tables."""
+        if not hasattr(self, "_sdk_guides"):
+            status = load_json(REPO / repo_path("@sdk-docs/status.json"))
+            self._sdk_guides = {st["site_sdk_id"]: st["doc"] for st in status.get("stacks", [])
+                                if st.get("site_sdk_id") and st.get("doc")}
+        return self._sdk_guides
+
     def sdk_block(self, lang: str) -> str:
         ui = UI[lang]
         out = ['<div class="sdk-list">']
@@ -501,6 +639,17 @@ class Builder:
                 links = " · ".join(f'<a href="{esc(self.repo_url(p))}" rel="noopener"><code>{esc(repo_path(p))}</code></a>'
                                    for p in s["paths"])
                 parts.append(f'<p class="target-source"><span class="k">{ui["where"]}</span> {links}</p>')
+            for proto in s.get("prototypes", []):
+                # Code présent dans le dépôt mais non publié (prototype) : dit comme tel, jamais
+                # comme un composant disponible.
+                links = " · ".join(f'<a href="{esc(self.repo_url(p))}" rel="noopener"><code>{esc(repo_path(p))}</code></a>'
+                                   for p in proto["paths"])
+                parts.append(f'<p class="target-source"><span class="k">{esc(tr(proto["label"], lang))}</span> {links}</p>')
+            guide = self.sdk_guides().get(sid)
+            if guide:
+                path = f"@sdk-docs/{lang}/{guide}"
+                parts.append(f'<p class="target-source"><span class="k">{ui["guide"]}</span> '
+                             f'<a href="{esc(self.repo_url(path))}" rel="noopener"><code>{esc(repo_path(path))}</code></a></p>')
             if s.get("names"):
                 names = " ".join(f'<code class="chip-code">{esc(n)}</code>' for n in s["names"])
                 parts.append(f'<p class="target-source"><span class="k">{ui["names"]}</span> {names}</p>')
@@ -657,6 +806,76 @@ class Builder:
                 f'height="{int(v.get("height", 720))}"{poster}>'
                 f'<source src="/assets/video/{esc(name)}" type="{esc(v.get("type", "video/mp4"))}">{track}'
                 f'</video></details></div></section>')
+
+    def film(self, ident: str, lang: str) -> str:
+        """Section d'un film de films.json : lecteur natif sans lecture automatique ni script,
+        sous-titres de la langue, transcription tirée du .vtt. Rien si le site est construit sans
+        --media."""
+        if ident not in self.film_specs:
+            raise SystemExit(f"film inconnu dans films.json : {ident}")
+        film = self.films.get(ident)
+        if film is None:
+            return ""
+        placed = self.films_on_page.setdefault((self.page_id, lang), [])
+        if any(f["id"] == ident for f in placed):
+            raise SystemExit(f"film {ident} placé deux fois sur la page {self.page_id} ({lang})")
+        placed.append(film)
+        files = film["files"][lang]
+        w, h = int(film["width"]), int(film["height"])
+        src = f"/media/{esc(files['video'])}"
+        video = (f'<video controls preload="none" playsinline poster="/assets/film/{esc(files["poster"])}" '
+                 f'width="{w}" height="{h}" aria-labelledby="{ident}-title">'
+                 f'<source src="{src}" type="video/mp4">'
+                 f'<track kind="captions" src="/assets/film/{esc(files["captions"])}" srclang="{lang}" '
+                 f'label="{esc(UI[lang]["captions"])}" default>'
+                 f'<p>{esc(tr(self.film_labels["fallback"], lang))} <a href="{src}" download>{esc(files["video"])}</a></p>'
+                 f'</video>')
+        paras = "".join(f"<p>{esc(p)}</p>" for p in transcript_paragraphs(self.film_cues[(ident, lang)]))
+        transcript = (f'<details class="film-transcript"><summary>{esc(tr(self.film_labels["transcript"], lang))}</summary>'
+                      f'<div class="film-transcript-text">{paras}</div></details>')
+        more = film.get("more")
+        more_link = (f' <a class="more" href="{self.url(more["page"], lang)}">{esc(tr(more["text"], lang))}</a>'
+                     if more else "")
+        head = (f'<h2 id="{ident}-title" class="reveal">{esc(tr(film["title"], lang))}</h2>'
+                f'<p class="section-lead reveal">{esc(tr(film["description"], lang))}{more_link}</p>')
+        frame = f'<div class="film-frame">{video}</div>'
+        if files.get("youtube"):
+            # Le même film sur YouTube : un lien simple, sans lecteur intégré ni script de YouTube.
+            frame += (f'<p class="film-elsewhere"><a href="{esc(files["youtube"])}" rel="noopener">'
+                      f'{esc(tr(self.film_labels["youtube"], lang))}</a></p>')
+        if h > w:
+            # Film vertical : le texte et la transcription à côté du lecteur, à sa taille de téléphone.
+            return (f'<section class="section film-section film-portrait" id="{ident}" aria-labelledby="{ident}-title">'
+                    f'<div class="wrap film-grid"><div class="film-text">{head}{transcript}</div>'
+                    f'<div class="film-side">{frame}</div></div></section>')
+        return (f'<section class="section film-section" id="{ident}" aria-labelledby="{ident}-title"><div class="wrap">'
+                f'<div class="film-head">{head}</div><div class="film">{frame}{transcript}</div></div></section>')
+
+    def film_ld(self, film: dict, lang: str) -> dict:
+        files = film["files"][lang]
+        same = {"sameAs": [files["youtube"]]} if files.get("youtube") else {}
+        return {"@type": "VideoObject", "@id": f"{self.domain}{self.url(self.page_id, lang)}#{film['id']}",
+                "name": meta_text(tr(film["title"], lang), lang),
+                "description": meta_text(tr(film["description"], lang), lang),
+                "thumbnailUrl": f"{self.domain}/assets/film/{files['poster']}",
+                "uploadDate": film["published"], "duration": iso_duration(film["duration_seconds"]),
+                "contentUrl": f"{self.domain}/media/{files['video']}", "encodingFormat": "video/mp4",
+                "inLanguage": lang,
+                "transcript": meta_text(" ".join(text for _, _, text in self.film_cues[(film["id"], lang)]), lang),
+                "publisher": {"@id": f"{self.domain}/#aprogsys"}, **same}
+
+    def og_video(self, page_id: str, lang: str) -> str:
+        """Balises Open Graph du premier film de la page (l'image de partage reste og:image)."""
+        placed = self.films_on_page.get((page_id, lang))
+        if not placed:
+            return ""
+        film = placed[0]
+        url = f"{self.domain}/media/{film['files'][lang]['video']}"
+        return "\n".join([f'<meta property="og:video" content="{esc(url)}">',
+                          f'<meta property="og:video:secure_url" content="{esc(url)}">',
+                          '<meta property="og:video:type" content="video/mp4">',
+                          f'<meta property="og:video:width" content="{int(film["width"])}">',
+                          f'<meta property="og:video:height" content="{int(film["height"])}">'])
 
     # Planches, graphiques, tableaux
 
@@ -1051,6 +1270,8 @@ class Builder:
                 return self.scene(arg, lang, small=(extra == "small"))
             if name == "libraries":
                 return self.libraries(lang)
+            if name == "film":
+                return self.film(arg, lang)
             if name == "web-embed":
                 return self.web_embed(lang, arg == "short")
             if name == "repo-path":
@@ -1127,6 +1348,9 @@ class Builder:
             graph.append({"@type": "WebSite", "@id": f"{self.domain}/#website", "url": page_url,
                           "name": "VORQALUX", "description": meta["description"], "inLanguage": lang,
                           "publisher": {"@id": f"{self.domain}/#aprogsys"}})
+            if self.site.get("youtube"):
+                # La chaîne est celle du projet VORQALUX (ce site), pas de l'éditeur APROGSYS.
+                graph[-1]["sameAs"] = [self.site["youtube"]]
             graph.append(self.organization())
             graph.append({"@type": "SoftwareSourceCode", "name": "VORQALUX", "codeRepository": self.repo,
                           "license": "https://www.apache.org/licenses/LICENSE-2.0",
@@ -1149,6 +1373,7 @@ class Builder:
                 graph.append({"@type": "FAQPage", "mainEntity": [
                     {"@type": "Question", "name": strip_tags(q),
                      "acceptedAnswer": {"@type": "Answer", "text": strip_tags(a)}} for q, a in qas]})
+        graph.extend(self.film_ld(f, lang) for f in self.films_on_page.get((self.page_id, lang), []))
         data = {"@context": "https://schema.org", "@graph": graph}
         text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         return f'<script type="application/ld+json">{text}</script>'
@@ -1221,6 +1446,10 @@ class Builder:
             "og_title": esc(title),
             "og_image": f"{self.domain}/assets/brand/social-preview-{lang}.png",
             "og_image_alt": esc(t["tagline"]),
+            "og_video": "" if standalone else self.og_video(page_id, lang),
+            # Chaîne YouTube du projet : un simple lien sortant dans le pied de page, rien de chargé.
+            "youtube_pill": (f' <a class="pill" href="{esc(self.site["youtube"])}" rel="noopener">YouTube</a>'
+                             if self.site.get("youtube") else ""),
             "locale": t["locale"],
             "locale_alt": self.site["i18n"][other]["locale"],
             "css_href": self.assets["css"],
@@ -1412,8 +1641,10 @@ def sitemap(builder: Builder) -> str:
     site = builder.site
     domain = site["domain"].rstrip("/")
     lastmod = builder.targets["updated"]
+    # Extension vidéo de Google, seulement si des films sont placés dans les pages.
+    video_ns = ' xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"' if any(builder.films_on_page.values()) else ""
     rows = ['<?xml version="1.0" encoding="UTF-8"?>',
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"{video_ns}>']
     for page in site["pages"]:
         for lang in site["languages"]:
             rows.append("  <url>")
@@ -1422,16 +1653,35 @@ def sitemap(builder: Builder) -> str:
             for alt in site["languages"]:
                 rows.append(f'    <xhtml:link rel="alternate" hreflang="{alt}" href="{domain}{builder.url(page, alt)}"/>')
             rows.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{domain}{builder.url(page, site["default_language"])}"/>')
+            for film in builder.films_on_page.get((page, lang), []):
+                files = film["files"][lang]
+                rows += ["    <video:video>",
+                         f"      <video:thumbnail_loc>{domain}/assets/film/{xml_escape(files['poster'])}</video:thumbnail_loc>",
+                         f"      <video:title>{xml_escape(meta_text(tr(film['title'], lang), lang))}</video:title>",
+                         f"      <video:description>{xml_escape(meta_text(tr(film['description'], lang), lang))}</video:description>",
+                         f"      <video:content_loc>{domain}/media/{xml_escape(files['video'])}</video:content_loc>",
+                         f"      <video:duration>{int(film['duration_seconds'])}</video:duration>",
+                         f"      <video:publication_date>{xml_escape(film['published'])}</video:publication_date>",
+                         "    </video:video>"]
             rows.append("  </url>")
     rows.append("</urlset>")
     return "\n".join(rows) + "\n"
 
 
-def htaccess(domain: str, camera_paths: list[str] | None = None) -> str:
+def htaccess(domain: str, camera_paths: list[str] | None = None, film_files: list[str] | None = None) -> str:
     """Réglages Apache (mutualisé OVH). Le site reste correct si Apache ignore ce fichier : les pages
     portent leur politique de sécurité en balise meta et n'emploient que des liens absolus."""
     host = re.sub(r"^https?://", "", domain).strip("/")
     host_rx = re.escape(host)
+    film_block = ""
+    if film_files:
+        # Films de /media/ : un film remplacé prend un autre nom (films.json), d'où un cache d'un an.
+        # Liste exacte des fichiers copiés : le .mp4 de /demo-media/, au nom fixe, n'en profite pas.
+        names = "|".join(sorted({Path(n).stem.replace(".", "\\.") for n in film_files}))
+        film_block = ('\n  # Films (/media/) : le nom change avec le film, cache d\'un an.\n'
+                      f'  <FilesMatch "^({names})\\.mp4$">\n'
+                      '    Header set Cache-Control "public, max-age=31536000, immutable"\n'
+                      '  </FilesMatch>')
     camera_block = ""
     if camera_paths:
         # Récepteur dans le navigateur : la page Essayer, et elle seule, peut demander la caméra
@@ -1452,6 +1702,8 @@ AddType image/svg+xml .svg
 AddType image/webp .webp
 AddType text/javascript .js .mjs
 AddType application/manifest+json .webmanifest
+AddType video/mp4 .mp4
+AddType text/vtt .vtt
 
 # Redirections permanentes : http vers https, www.{host} vers {host}. La première ne joue que si
 # les trois indices disent http (variable HTTPS, port 80, en-tête d'un mandataire), pour éviter une
@@ -1478,7 +1730,7 @@ AddType application/manifest+json .webmanifest
   Header always set Strict-Transport-Security "max-age=31536000"{camera_block}
   # Cache : court pour le HTML, un jour pour les ressources au nom fixe, un an pour les fichiers
   # dont le nom porte une empreinte (site.<empreinte>.css, demo.<empreinte>.js).
-  <FilesMatch "\\.(svg|png|webp|ico|wasm|js|mjs|css|webmanifest|txt|xml)$">
+  <FilesMatch "\\.(svg|png|webp|jpg|vtt|ico|wasm|js|mjs|css|webmanifest|txt|xml)$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
   <FilesMatch "\\.[0-9a-f]{{10}}\\.(css|js)$">
@@ -1492,11 +1744,11 @@ AddType application/manifest+json .webmanifest
   # dans la journée garderait l'ancien script dans la nouvelle page.
   <FilesMatch "^vorqalux-(sender|receiver)[^/]*\\.(js|wasm|txt)$">
     Header set Cache-Control "no-cache"
-  </FilesMatch>
+  </FilesMatch>{film_block}
 </IfModule>
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript text/plain
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript text/plain text/vtt
   AddOutputFilterByType DEFLATE image/svg+xml application/xml text/xml application/json
   AddOutputFilterByType DEFLATE application/manifest+json application/wasm
 </IfModule>
@@ -1572,6 +1824,88 @@ def copy_demo(sources: list[Path], dist: Path) -> None:
         raise SystemExit("--demo : aucun des dossiers ne contient vorqalux-sender.js (contrat de la démonstration)")
 
 
+def load_films(langs: list[str]) -> tuple[dict, list[dict], dict]:
+    """Lit data/films.json et vérifie chaque film déclaré : champs, noms de fichiers, sous-titres
+    présents dans static/film/ (les affiches, images binaires, vivent hors dépôt avec les films).
+    Rend (libellés, films, répliques par (film, langue))."""
+    data = load_json(DATA / "films.json")
+    films = data.get("films") or []
+    errors = []
+    cues = {}
+    seen = set()
+    for film in films:
+        ident = film.get("id", "?")
+        where = f"films.json, film {ident}"
+        if not re.fullmatch(r"[a-z0-9-]+", ident) or ident in seen:
+            errors.append(f"{where} : identifiant absent, invalide ou en double")
+        seen.add(ident)
+        for key in ("published", "width", "height", "duration_seconds", "files", "title", "description"):
+            if key not in film:
+                errors.append(f"{where} : champ {key} manquant")
+        if errors:
+            continue
+        # Date et heure avec fuseau (ISO 8601), comme le recommande Google pour uploadDate.
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}", film["published"]):
+            errors.append(f"{where} : published attendu sous la forme AAAA-MM-JJThh:mm:ss+hh:mm")
+        for lang in langs:
+            files = film["files"].get(lang)
+            if not files or lang not in film["title"] or lang not in film["description"]:
+                errors.append(f"{where} : fichiers, titre ou description {lang} manquant")
+                continue
+            for key, ext in (("video", ".mp4"), ("poster", ".jpg"), ("captions", ".vtt")):
+                name = files.get(key) or ""
+                if not re.fullmatch(r"[a-z0-9._-]+" + re.escape(ext), name):
+                    errors.append(f"{where} : {key} {lang} « {name} » (nom en ASCII minuscule, {ext} attendu)")
+                elif key == "captions" and not (STATIC / "film" / name).is_file():
+                    errors.append(f"{where} : {name} absent de site/static/film/")
+            yt = files.get("youtube")
+            if yt is not None and not re.fullmatch(r"https://(www\.youtube\.com/watch\?v=|youtu\.be/)[A-Za-z0-9_-]{11}", yt):
+                errors.append(f"{where} : youtube {lang} attendu sous la forme https://www.youtube.com/watch?v=… ({yt!r})")
+            if not errors:
+                cues[(ident, lang)] = read_vtt(STATIC / "film" / files["captions"])
+    if errors:
+        raise SystemExit("Films invalides :\n- " + "\n- ".join(errors))
+    return data.get("labels") or {}, films, cues
+
+
+def check_media(src: Path, films: list[dict]) -> list[Path]:
+    """Vérifie les films déclarés (.mp4 et affiches .jpg, hors dépôt) dans le dossier --media,
+    AVANT que dist/ soit effacé : un dossier ou un fichier absent, ou une durée ou une taille qui
+    diffère de films.json, arrête la construction sans toucher à la précédente. Rend les .mp4 à
+    copier."""
+    if not src.is_dir():
+        raise SystemExit(f"--media : dossier introuvable : {src}")
+    found = []
+    for film in films:
+        for lang, files in film["files"].items():
+            f = src / files["video"]
+            if not f.is_file():
+                raise SystemExit(f"--media : {files['video']} (film {film['id']}, {lang}) absent de {src}")
+            if not (src / files["poster"]).is_file():
+                raise SystemExit(f"--media : affiche {files['poster']} (film {film['id']}, {lang}) absente de {src}")
+            info = mp4_info(f)
+            if info["duration"] is None or abs(info["duration"] - film["duration_seconds"]) >= 1:
+                raise SystemExit(f"--media : {f.name} dure {info['duration']} s, films.json dit {film['duration_seconds']} s")
+            if (info["width"], info["height"]) != (film["width"], film["height"]):
+                raise SystemExit(f"--media : {f.name} mesure {info['width']} × {info['height']}, "
+                                 f"films.json dit {film['width']} × {film['height']}")
+            if not info["faststart"]:
+                warn(f"--media : {f.name} a son index (moov) après les données : la lecture attendra "
+                     "plus longtemps (réencoder avec -movflags +faststart)")
+            found.append(f)
+    return found
+
+
+def copy_media(files: list[Path], dist: Path) -> list[str]:
+    """Copie vers dist/media/ les films vérifiés par check_media()."""
+    dest = dist / "media"
+    dest.mkdir(parents=True, exist_ok=True)
+    for f in files:
+        shutil.copy2(f, dest / f.name)
+    print(f"films copiés : {len(files)} fichiers, {dir_size(dest)} octets -> {dest}")
+    return [f.name for f in files]
+
+
 def dir_size(path: Path) -> int:
     return sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
 
@@ -1579,10 +1913,12 @@ def dir_size(path: Path) -> int:
 # --- Construction ---------------------------------------------------------------------------------
 
 
-def build(dist: Path, demo: list[Path] | None) -> None:
+def build(dist: Path, demo: list[Path] | None, media: Path | None = None) -> None:
     site = load_json(DATA / "site.json")
     targets = load_json(DATA / "targets.json")
     validate(site, targets)
+    film_labels, films, film_cues = load_films(site["languages"])
+    media_files = check_media(media, films) if media else []
 
     if dist.exists():
         # Garde-fou : on n'efface qu'un dossier vide ou une construction précédente du site.
@@ -1614,6 +1950,24 @@ def build(dist: Path, demo: list[Path] | None) -> None:
         copy_demo(demo, dist)
     builder.receiver = (dist / "demo" / "vorqalux-receiver.js").is_file()
     builder.sender = (dist / "demo" / "vorqalux-sender.js").is_file()
+
+    # Films : .mp4 hors dépôt (--media) vers dist/media/ ; affiches (hors dépôt aussi, même dossier)
+    # et sous-titres du dépôt vers dist/assets/film/. Sans --media, les pages n'ont aucune section film.
+    builder.film_specs = {f["id"]: f for f in films}
+    builder.film_labels = film_labels
+    builder.film_cues = film_cues
+    film_files: list[str] = []
+    if media:
+        film_files = copy_media(media_files, dist)
+        builder.films = dict(builder.film_specs)
+        (dist / "assets" / "film").mkdir(parents=True, exist_ok=True)
+        for film in films:
+            for files in film["files"].values():
+                shutil.copy2(media / files["poster"], dist / "assets" / "film" / files["poster"])
+                shutil.copy2(STATIC / "film" / files["captions"], dist / "assets" / "film" / files["captions"])
+    elif films:
+        warn(f"films : construction sans --media, aucune section film dans les pages "
+             f"({len(films)} film(s) déclaré(s) dans data/films.json)")
 
     pages = []
     for page_id in site["pages"]:
@@ -1651,7 +2005,7 @@ def build(dist: Path, demo: list[Path] | None) -> None:
     write(dist / "robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {domain}/sitemap.xml\n")
     write(dist / "sitemap.xml", sitemap(builder))
     camera = ([builder.url("try", lang) for lang in site["languages"]] if builder.receiver else None)
-    write(dist / ".htaccess", htaccess(domain, camera))
+    write(dist / ".htaccess", htaccess(domain, camera, film_files))
     write(dist / "site.webmanifest", webmanifest(site))
 
     # Fichier de démonstration de la page Essayer (facultatif).
@@ -1674,6 +2028,11 @@ def build(dist: Path, demo: list[Path] | None) -> None:
     total = dir_size(dist)
     print(f"{len(pages)} pages écrites dans {dist}")
     print(f"poids total : {total} octets ({total / 1048576:.2f} Mio)")
+    if film_files:
+        unused = sorted(f["id"] for f in films if not any(f in v for v in builder.films_on_page.values()))
+        if unused:
+            warn(f"films copiés mais placés dans aucune page : {', '.join(unused)}")
+        print(f"dont films (/media/) : {dir_size(dist / 'media')} octets")
     if warnings:
         print(f"{len(warnings)} avertissement(s), voir ci-dessus.")
 
@@ -1696,7 +2055,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 Handler.extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
                           ".wasm": "application/wasm", ".js": "text/javascript", ".mjs": "text/javascript",
                           ".svg": "image/svg+xml", ".webp": "image/webp",
-                          ".webmanifest": "application/manifest+json"}
+                          ".webmanifest": "application/manifest+json", ".mp4": "video/mp4", ".vtt": "text/vtt"}
 
 
 def serve(dist: Path, port: int) -> None:
@@ -1718,10 +2077,13 @@ def main() -> None:
     parser.add_argument("--demo", type=Path, action="append",
                         help="dossier de distribution de la démonstration (émetteur, récepteur), copié vers "
                              "dist/demo/ ; peut être donné deux fois")
+    parser.add_argument("--media", type=Path,
+                        help="dossier des films (.mp4 déclarés dans data/films.json, hors dépôt), copiés "
+                             "vers dist/media/ ; sans cette option, aucune section film")
     parser.add_argument("--serve", action="store_true", help="sert le site construit en local")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    build(args.dist, args.demo)
+    build(args.dist, args.demo, args.media)
     if args.serve:
         serve(args.dist, args.port)
 

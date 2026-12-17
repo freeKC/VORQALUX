@@ -15,11 +15,11 @@ charge. Les affirmations corrigées sont signalées dans le texte.
 
 P0 (cellules binaires, RS(96,60) en décision dure) est la référence fonctionnelle, validée sur
 matériel à ≈ 12–15 Kio/s utiles ; les objectifs sont 100, puis 500, puis 1 024 Kio/s utiles.
-Le labo (`lab/`) a évalué des codes à décision souple. Tous ses chiffres sont SYNTHÉTIQUES
+Le labo (`research/lab/`) a évalué des codes à décision souple. Tous ses chiffres sont SYNTHÉTIQUES
 (canal BI-AWGN ou BSC tiré par le programme) ou de SIMULATION (canal `vq-sim`) ; **aucun n'est
 une mesure physique** :
 
-- SYNTHÉTIQUE (`lab/docs/CODES.md` §4.1, seuils revalidés à BLER 1 %) : RS(255,k) en décision
+- SYNTHÉTIQUE (`research/lab/docs/CODES.md` §4.1, seuils revalidés à BLER 1 %) : RS(255,k) en décision
   dure est à 3,3–8,4 dB de la limite de Shannon à entrée binaire ; les LDPC IRA du labo à
   0,60–1,72 dB en 16 128 bits et 1,05–2,16 dB en 2 016 bits. Sur le même canal binaire
   symétrique, RS(255,191) supporte p = 1,09 %, LDPC(16128,12096) p = 2,54 %.
@@ -49,7 +49,7 @@ d'un code à décision souple dans le PRODUIT, testé et reproductible : c'est l
    n ∈ {2 016, 16 128} et les rendements 1/4, 1/3, 1/2, 2/3, 3/4, 5/6. Preuve :
    `tests/vectors/lab_ldpc_vectors.txt`, PRODUIT PAR LE CODE DU LABO (crate d'essai
    `crates/softfec/labref/`, qui dépend de `vq-lab-core` par chemin sans rien modifier dans
-   `lab/`) : empreinte SHA-256 de la liste d'arêtes de H des 12 codes, 24 mots de code, 36
+   `research/lab/`) : empreinte SHA-256 de la liste d'arêtes de H des 12 codes, 24 mots de code, 36
    décodages du `MinSum` du labo sur le mot nul et 36 sur des mots de code NON nuls dont les LLR
    portent des valeurs injectées (NaN, ± inf, ± 0, ± 1e30, 1e-30) : convergence, itérations,
    empreinte des décisions ; vérifiés par `tests/lab_conformance.rs`. Seul ajout : `ira` refuse un degré de colonne > 200 (borne du

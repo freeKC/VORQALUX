@@ -57,7 +57,7 @@ pub const TOO_BRIGHT_MEAN: f64 = 210.0;
 /// Trop sombre : luminance moyenne sous cette valeur…
 ///
 /// 15 (30 auparavant, seuil non réglé). Mesure de la séance du 2026-12-13
-/// (`docs/reports/SEANCE_webcam_2026-12-13.md`) : avec la pose courte des réglages recommandés
+/// (`research/reports/SEANCE_webcam_2026-12-13.md`) : avec la pose courte des réglages recommandés
 /// (-7, soit 7,8 ms), la luminance moyenne de l'image entière était de 25 (gain par défaut,
 /// étape 4) à 53,5 (gain au maximum, étape 5), et le fichier a été reconstruit dans les deux
 /// cas. Le seuil reste nettement sous 25 pour que le parcours simple ne dise pas « image trop

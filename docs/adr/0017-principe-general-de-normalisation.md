@@ -139,7 +139,7 @@ le contenu de chaque ligne est précisé par délégation, révisable par le pro
   de placer une unité dans une image (DN-4), l'ordonnancement et l'allocation des identifiants de
   symbole (DN-7 : politique d'émetteur, ADR 0014 § 3.2).
 - Normatif : format des unités, bornes des champs, refus obligatoires.
-- Fait foi aujourd'hui : paquet V1 (`DOSSIER.md` § 5, `fixtures/v1.json`), BulkV2 (`DOSSIER.md`
+- Fait foi aujourd'hui : paquet V1 (`DOSSIER.md` § 5, `docs/spec/fixtures/v1.json`), BulkV2 (`DOSSIER.md`
   § 4.5), en-tête de bloc FF1 (`crates/fast/src/ff1/packet.rs` l. 1-15 ; `FF1_L3_format.md`
   § 2.6) ; trois cadrages, aucun texte commun (ADR 0014 § 3.3).
 - Version : version des paquets « VQ » (ADR 0014 § 2.2, plages) ; l'unité de transport unique
@@ -153,7 +153,7 @@ le contenu de chaque ligne est précisé par délégation, révisable par le pro
   interne d'une famille de reconstruction (DN-3).
 - Normatif : disposition des octets, encodage canonique, identité, extensions critiques ou
   ignorables, refus obligatoires.
-- Fait foi aujourd'hui : `DOSSIER.md` § 6, `fixtures/v1.json`, `crates/wire/src/manifest.rs`
+- Fait foi aujourd'hui : `DOSSIER.md` § 6, `docs/spec/fixtures/v1.json`, `crates/wire/src/manifest.rs`
   (disposition l. 3-17), `crates/content/src/merkle.rs` (domaines l. 16-18), `RECHERCHE_V3.md`
   § 3 ; pour la suite, ADR 0016 (esquisse).
 - Version : octet 8 du manifeste (ADR 0014 § 2.2) ; évolutions ordinaires par extensions
@@ -295,7 +295,7 @@ par l'arbitrage § 6 (`SDK_ARCHITECTURE.md` § 6.4, étape MIG-2 bis proposée).
 | Registre de ce champ | 1 gelé ; `0xF0` à `0xFE` expérimentaux, dans l'ordre ; 2 à `0xEF` réservés à la voie normative (fontaine de remplacement, DEC-28) ; `0x00` et `0xFF` interdits | ADR 0014 § 2.2, ligne « Algorithme FEC du manifeste » |
 | Crate `vq-fountain` | adaptateur de la crate `raptorq` épinglée à 2.0.2 ; paramètres fixés et non négociés : T = 256, Z = 1, N = 1, Al = 4, SBN = 0, ESI sur 24 bits ; un décodage réussi n'est « jamais vérifié ici », seule la preuve Merkle authentifie | `crates/fountain/Cargo.toml` ; `crates/fountain/src/lib.rs` l. 3-5 et l. 17-18 ; `DOSSIER.md` § 7 |
 | Usage | `vq-rx` et `vq-sched` appellent directement `BlockDecoder` et `BlockEncoder` ; aucune interface de famille, aucun aiguillage sur l'octet 9 hors du refus du parseur | `crates/rx/src/decode.rs` l. 22 ; `crates/sched/src/session.rs` l. 8 |
-| Réparation entre chunks | proposition R2-Stripe (XOR de symboles systématiques de même position dans plusieurs chunks) ; format de laboratoire E3 et tirage déterministe des équations dans `vq-wire`, avec vecteurs ; « E3 n'est pas émis » ; aucun solveur dans `crates/rx`, aucune émission dans `crates/sched` (recherche dans les sources des crates et de `apps/`) ; marquée « REPORTÉ » par l'ADR 0012, D5 ; identifiée par la version 3 des paquets « VQ », pas par l'octet FEC | `RECHERCHE_V2.md` § 4.2 et § 4.3 ; `crates/wire/src/e3.rs` l. 1-9, l. 87-90, l. 150-184 ; `fixtures/research_v2.json` |
+| Réparation entre chunks | proposition R2-Stripe (XOR de symboles systématiques de même position dans plusieurs chunks) ; format de laboratoire E3 et tirage déterministe des équations dans `vq-wire`, avec vecteurs ; « E3 n'est pas émis » ; aucun solveur dans `crates/rx`, aucune émission dans `crates/sched` (recherche dans les sources des crates et de `apps/`) ; marquée « REPORTÉ » par l'ADR 0012, D5 ; identifiée par la version 3 des paquets « VQ », pas par l'octet FEC | `RECHERCHE_V2.md` § 4.2 et § 4.3 ; `crates/wire/src/e3.rs` l. 1-9, l. 87-90, l. 150-184 ; `docs/spec/fixtures/research_v2.json` |
 | Codes par blocs | RS(96, 60) des paquets V1 ; RS(192, 144) de BulkV2 ; RS(32, 24) du bandeau FF1 ; LDPC de FF1, codes 0 à 3 et 4 à 6, identifiés par le quartet faible de l'octet [7] du bandeau | `crates/wire/src/rs.rs` l. 381-384 ; `DOSSIER.md` § 4.5 ; `crates/fast/src/ff1/banner.rs` l. 1 ; `crates/softfec/src/code.rs` l. 64-69 et l. 91-92 |
 
 Classement (précisé par délégation, révisable par le propriétaire) : les codes par blocs
@@ -381,7 +381,7 @@ fait pour la famille 1 et se relit pour toute autre famille.
 - **Choix du code obligatoire du profil public** : DÉCISION APRÈS MESURES, qui « devra tenir
   compte des performances, de l'interopérabilité et de la situation juridique » (arbitrage § 6) ;
   condition préalable CU-13 de l'ADR 0015 ; conclusions documentaires (jamais une expertise
-  juridique) dans `docs/reports/PI_codes_de_reconstruction.md`.
+  juridique) dans `research/reports/PI_codes_de_reconstruction.md`.
 
 ### 4. DN-5 et DN-6 : classes de capacités
 
@@ -486,8 +486,8 @@ Règles communes :
 - tous les profils sont expérimentaux historiques (ADR 0014 § 1) ; aucun candidat au profil
   universel n'est démontré (ADR 0015, « Candidats connus ») ;
 - les seules réceptions temps réel sur un appareil sont deux transferts P0 sur un Galaxy S24+
-  tenu à la main, une exécution chacun (MESURE) : 1 Mio (`docs/reports/M3_physique_essai1.md`)
-  et 4 Mio avec arrêt forcé et reprise, 11,3 Kio/s (`docs/reports/M3_physique_essai2.md`) ; les
+  tenu à la main, une exécution chacun (MESURE) : 1 Mio (`research/reports/M3_physique_essai1.md`)
+  et 4 Mio avec arrêt forcé et reprise, 11,3 Kio/s (`research/reports/M3_physique_essai2.md`) ; les
   transferts FF1 de la séance B sont des MESURES physiques décodées hors ligne sur PC, et leur
   temps réel sur le téléphone est NOT RUN (`INTEROPERABILITY_PLAN.md`, Q-N7-01 et Q-N7-02) ;
 - second récepteur physique, réception simultanée, évaluation du confort visuel, examen juridique
@@ -588,7 +588,7 @@ descripteurs du § 4.
 |---|---|---|
 | Comparaison des familles de codes (arbitrage § 6 ; `REC-CODES-01`) | liste et grandeurs de comparaison du § 3.4 ; aucun résultat attendu d'avance | à venir, NOT RUN |
 | Abstraction du moteur de reconstruction dans le code (arbitrage § 6 ; `IND-I1-26`) | frontière du § 3.3 ; couplages du § 2.3 | à venir, NOT RUN |
-| Rapport de propriété intellectuelle | `docs/reports/PI_codes_de_reconstruction.md` (même lot) ; conclusions documentaires seulement | condition CU-13 de l'ADR 0015 |
+| Rapport de propriété intellectuelle | `research/reports/PI_codes_de_reconstruction.md` (même lot) ; conclusions documentaires seulement | condition CU-13 de l'ADR 0015 |
 | `IND-I5-05` | interopérabilité RaptorQ avec une seconde implémentation ; l'octet 9 devient l'identifiant de famille | TODO |
 | Prototype du manifeste V2 (`IND-I1-23`) et identifiant explicite de famille (`IND-I1-27`) | contrôle de la famille avant toute allocation, diagnostic qui nomme l'identifiant, vecteur « famille inconnue » | TODO |
 | `IND-I3-00` | identifiant de profil de DN-4, distinct de sa révision | TODO |
@@ -596,6 +596,6 @@ descripteurs du § 4.
 | Outils de caractérisation du confort visuel (arbitrage § 5) | condition des paliers QP-3 à QP-5 pour le grand public | à venir, NOT RUN |
 | Plan d'évaluation du partage robuste et rapide, frontière de Pareto (arbitrage § 4) | mécanismes de partage rangés dans DN-4 | à venir, NOT RUN |
 | Réception sur ordinateur par webcam (arbitrage § 7) | descripteurs du § 4.2 à renseigner pour la classe RU-W | à venir, NOT RUN |
-| Expérience à deux récepteurs | `docs/reports/DEUX_RECEPTEURS_protocole.md` (même lot) ; descripteurs du § 4.2 pour chaque récepteur | NOT RUN |
+| Expérience à deux récepteurs | `research/reports/DEUX_RECEPTEURS_protocole.md` (même lot) ; descripteurs du § 4.2 pour chaque récepteur | NOT RUN |
 | Méthodes de mesure des descripteurs (`QUAL-I2-05`) | § 4 | à écrire |
 | Critères du palier QP-5 | § 5 ; à écrire avant toute mesure | à écrire |
