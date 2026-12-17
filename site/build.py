@@ -1487,6 +1487,12 @@ AddType application/manifest+json .webmanifest
   <FilesMatch "\\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  # Composant d'émission (et de réception) servi sous /demo/ : noms fixes et fichiers liés entre
+  # eux (le script charge son module .wasm). Revalidés à chaque visite, sinon un visiteur revenu
+  # dans la journée garderait l'ancien script dans la nouvelle page.
+  <FilesMatch "^vorqalux-(sender|receiver)[^/]*\\.(js|wasm|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
 </IfModule>
 
 <IfModule mod_deflate.c>
