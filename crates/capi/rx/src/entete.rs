@@ -61,6 +61,16 @@ fn header_struct_fields_match_the_code() {
 }
 
 #[test]
+fn init_macros_initialize_every_field() {
+    check::init_macros(&lib());
+}
+
+#[test]
+fn the_init_macro_check_catches_a_missing_field() {
+    check::init_macro_check_catches_errors();
+}
+
+#[test]
 fn the_c_and_cpp_compilers_see_the_same_values_offsets_and_sizes() {
     check::c_compiler_view(&lib());
 }
@@ -73,6 +83,16 @@ fn a_c_and_cpp_program_calls_every_function() {
 #[test]
 fn the_library_exports_exactly_the_header_and_jni_functions() {
     check::exported_symbols(&lib());
+}
+
+#[test]
+fn the_nm_reader_keeps_only_code_exports() {
+    check::nm_reader_keeps_only_code_exports();
+}
+
+#[test]
+fn a_missing_cpp_compiler_is_named() {
+    check::missing_cpp_compiler_is_named();
 }
 
 #[test]

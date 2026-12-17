@@ -19,6 +19,11 @@
  * Code de retour : 0 si le fichier est reçu et vérifié (VQRX_RESULT_PASS), 1 sinon, 2 sur erreur
  * d'usage ou d'entrée, 3 après --interrompre.
  */
+/* nanosleep est une fonction POSIX : en C11 strict (-std=c11), elle n'est déclarée que si la
+   macro de fonctionnalité est posée avant le premier #include. */
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

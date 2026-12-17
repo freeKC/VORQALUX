@@ -196,6 +196,14 @@ pub fn header_macros(header: &str) -> BTreeMap<String, i64> {
 
 /// Champs des structures `typedef struct NOM { … } NOM;` de l'en-tête, dans l'ordre.
 pub fn header_structs(header: &str) -> BTreeMap<String, Vec<String>> {
+    header_struct_decls(header)
+        .into_iter()
+        .map(|(n, f)| (n, f.into_iter().map(|(f, _)| f).collect()))
+        .collect()
+}
+
+/// Champs des structures de l'en-tête, dans l'ordre : (nom, vrai si c'est un tableau).
+pub fn header_struct_decls(header: &str) -> BTreeMap<String, Vec<(String, bool)>> {
     let text = strip_comments(header);
     let mut out = BTreeMap::new();
     let mut rest = text.as_str();
@@ -204,17 +212,63 @@ pub fn header_structs(header: &str) -> BTreeMap<String, Vec<String>> {
         let open = rest.find('{').expect("{");
         let name = rest[..open].trim().to_string();
         let close = rest.find('}').expect("}");
-        let fields: Vec<String> = rest[open + 1..close]
+        let fields: Vec<(String, bool)> = rest[open + 1..close]
             .split(';')
             .map(squash)
             .filter(|d| !d.is_empty())
             .map(|d| {
+                let array = d.contains('[');
                 let d = d.split('[').next().unwrap();
-                d.rsplit([' ', '*']).next().unwrap().to_string()
+                (d.rsplit([' ', '*']).next().unwrap().to_string(), array)
             })
             .collect();
         out.insert(name, fields);
         rest = &rest[close + 1..];
+    }
+    out
+}
+
+/// Macros `#define NOM_INIT { a, b, … }` de l'en-tête : nom → éléments de premier niveau de
+/// l'initialiseur, dans l'ordre (`{0}` d'un tableau compte pour un élément). Une macro sur une
+/// seule ligne, sans `\` de continuation : forme employée par l'en-tête du dépôt.
+pub fn header_init_macros(header: &str) -> BTreeMap<String, Vec<String>> {
+    let mut out = BTreeMap::new();
+    for line in strip_comments(header).lines() {
+        let l = squash(line);
+        let Some(rest) = l.strip_prefix("#define ") else {
+            continue;
+        };
+        let Some((name, value)) = rest.split_once(' ') else {
+            continue;
+        };
+        if !name.ends_with("_INIT") {
+            continue;
+        }
+        let v = value.trim();
+        assert!(
+            v.starts_with('{') && v.ends_with('}') && !v.ends_with('\\'),
+            "{name} : initialiseur entre accolades sur une ligne attendu ({v})"
+        );
+        let inner = &v[1..v.len() - 1];
+        let mut items = Vec::new();
+        let (mut depth, mut start) = (0i32, 0usize);
+        for (k, ch) in inner.char_indices() {
+            match ch {
+                '{' | '(' => depth += 1,
+                '}' | ')' => depth -= 1,
+                ',' if depth == 0 => {
+                    items.push(inner[start..k].trim().to_string());
+                    start = k + 1;
+                }
+                _ => {}
+            }
+        }
+        assert_eq!(depth, 0, "{name} : accolades ou parenthèses déséquilibrées");
+        let last = inner[start..].trim();
+        if !last.is_empty() {
+            items.push(last.to_string());
+        }
+        out.insert(name.to_string(), items);
     }
     out
 }

@@ -41,6 +41,8 @@ done
 cd "$depot" || exit 1
 # shellcheck disable=SC1091
 source tools/env.sh > /dev/null 2>&1 || true
+# SHA-256 d'un fichier : sha256sum (Git Bash, Linux), sinon shasum -a 256 (macOS).
+somme() { if command -v sha256sum > /dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi; }
 cible="${WEB_RX_TARGET:-}"
 if [ -z "$cible" ]; then
   cible="${CARGO_TARGET_DIR:-$depot/target}"
@@ -104,7 +106,7 @@ fi
 n=$(find "$sortie" -type f | wc -l)
 echo "build-web-rx : $sortie ($n fichiers)"
 (cd "$sortie" && for f in vorqalux-receiver.html vorqalux-receiver-notice.txt vorqalux-receiver.js vorqalux-receiver.wasm; do
-  printf '  %-30s %9s octets  sha256 %s\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(sha256sum "$f" | cut -c1-16)…"
+  printf '  %-30s %9s octets  sha256 %s\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(somme "$f" | cut -c1-16)…"
 done)
 [ "$n" -eq 4 ] || { echo "build-web-rx : 4 fichiers attendus" >&2; exit 1; }
 echo "Servir en local (exemple) : python -m http.server 8080 --bind 127.0.0.1 --directory \"$sortie\" (page : /vorqalux-receiver.html)"

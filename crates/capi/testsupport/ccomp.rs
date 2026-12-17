@@ -3,8 +3,9 @@
 //! construites par cargo, lecture et écriture du format d'images « vqframes ».
 //!
 //! Compilateur : celui que la crate `cc` trouve pour la cible (MSVC sous Windows, par
-//! `find-msvc-tools` ; `cc` ailleurs). Seul MSVC est essayé dans ce dépôt (poste Windows) :
-//! l'appel GCC ou Clang est écrit mais NOT RUN.
+//! `find-msvc-tools` ; `cc` ailleurs). Le poste de développement est sous Windows (MSVC) ; l'appel
+//! GCC ou Clang (`-std=c11` ou `-std=c++11`, `-Wall -Wextra -Werror`) et la lecture des symboles
+//! par `nm` ne passent que sur un poste Linux ou macOS.
 
 #![allow(dead_code)]
 
@@ -167,13 +168,19 @@ pub fn skip_without_compiler(what: &str) -> bool {
     }
 }
 
-/// Symboles exportés d'une bibliothèque dynamique (`dumpbin /exports` sous MSVC) ; `Err` ailleurs
-/// (NOT RUN : `nm -D` non branché).
+/// Symboles exportés d'une bibliothèque dynamique : `dumpbin /exports` sous MSVC,
+/// `nm -D --defined-only` ailleurs (`.so`), `nm -gU` sous macOS (`.dylib`, souligné initial
+/// retiré). `Err` si l'outil manque ou échoue (l'appelant dit NOT RUN ou échoue).
 pub fn exported_symbols(lib: &Path) -> Result<Vec<String>, String> {
     let t = tool()?;
-    if !t.is_like_msvc() {
-        return Err("liste des symboles exportés : seul dumpbin (MSVC) est branché".into());
+    if t.is_like_msvc() {
+        dumpbin_exports(&t, lib)
+    } else {
+        nm_exports(lib)
     }
+}
+
+fn dumpbin_exports(t: &cc::Tool, lib: &Path) -> Result<Vec<String>, String> {
     let dumpbin = t.path().with_file_name("dumpbin.exe");
     let mut cmd = Command::new(&dumpbin);
     for (k, v) in t.get_envs() {
@@ -205,6 +212,87 @@ pub fn exported_symbols(lib: &Path) -> Result<Vec<String>, String> {
         .collect();
     names.sort();
     Ok(names)
+}
+
+/// Symboles que l'éditeur de liens (GNU ld, gold, lld, ld64) peut ajouter à la table dynamique
+/// d'une bibliothèque partagée, hors de toute déclaration du code : jamais comparés (`dumpbin` ne
+/// les montre pas sous Windows).
+const LINKER_SYMBOLS: &[&str] = &[
+    "_init",
+    "_fini",
+    "__bss_start",
+    "_edata",
+    "_end",
+    "__end__",
+    "_DYNAMIC",
+    "_GLOBAL_OFFSET_TABLE_",
+    "__data_start",
+    "data_start",
+    "__dso_handle",
+    "_IO_stdin_used",
+    "__TMC_END__",
+    "_mh_dylib_header",
+];
+
+/// Lit la sortie de `nm` (`ADRESSE TYPE NOM`, version éventuelle après `@`) : symboles définis
+/// et globaux, sans ceux de l'éditeur de liens ; `macos` retire le souligné initial des noms.
+pub fn parse_nm(text: &str, macos: bool) -> Vec<String> {
+    let mut names: Vec<String> = text
+        .lines()
+        .filter_map(|l| {
+            let w: Vec<&str> = l.split_whitespace().collect();
+            let (kind, name) = match w.as_slice() {
+                [_, k, n, ..] if k.len() == 1 => (*k, *n),
+                _ => return None,
+            };
+            // U : non défini ; minuscules : local ou faible non défini ; A : absolu (éditeur
+            // de liens) ; N, I, - : débogage, indirection, entrées stab.
+            let c = kind.chars().next()?;
+            if !c.is_ascii_uppercase() || matches!(c, 'U' | 'A' | 'N' | 'I') {
+                return None;
+            }
+            let name = name.split('@').next().unwrap_or(name);
+            let name = if macos {
+                name.strip_prefix('_').unwrap_or(name)
+            } else {
+                name
+            };
+            (!name.is_empty() && !LINKER_SYMBOLS.contains(&name)).then(|| name.to_string())
+        })
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
+fn nm_exports(lib: &Path) -> Result<Vec<String>, String> {
+    let macos = cfg!(target_os = "macos");
+    // NM : outil choisi par l'environnement (binutils d'une chaîne croisée, llvm-nm).
+    let nm = std::env::var_os("NM").unwrap_or_else(|| "nm".into());
+    let mut cmd = Command::new(&nm);
+    if macos {
+        cmd.arg("-gU");
+    } else {
+        cmd.arg("-D").arg("--defined-only");
+    }
+    let out = cmd.arg(lib).output().map_err(|e| {
+        let nm = nm.to_string_lossy();
+        if e.kind() == std::io::ErrorKind::NotFound {
+            format!("{nm} introuvable (binutils ou outils de développement), symboles non lus")
+        } else {
+            format!("{nm} : {e}")
+        }
+    })?;
+    if !out.status.success() {
+        return Err(format!(
+            "{} {} : {}\n{}",
+            nm.to_string_lossy(),
+            lib.display(),
+            out.status,
+            String::from_utf8_lossy(&out.stderr)
+        ));
+    }
+    Ok(parse_nm(&String::from_utf8_lossy(&out.stdout), macos))
 }
 
 /// Compile `sources` en C (voir [`compile_as`]).
@@ -265,8 +353,13 @@ pub fn compile_as(
             .arg(include_dir())
             .arg("-o")
             .arg(&exe)
-            .args(sources)
-            .args(libs);
+            .args(sources);
+        if cpp {
+            // `-x c++` vaut pour tous les fichiers qui suivent : la bibliothèque (`.so`) serait
+            // lue comme un source C++.
+            cmd.arg("-x").arg("none");
+        }
+        cmd.args(libs);
         for l in libs {
             if let Some(d) = l.parent() {
                 cmd.arg(format!("-Wl,-rpath,{}", d.display()));
@@ -277,14 +370,26 @@ pub fn compile_as(
         .output()
         .map_err(|e| format!("lancement du compilateur : {e}"))?;
     if !out.status.success() {
+        let stderr = String::from_utf8_lossy(&out.stderr);
         return Err(format!(
-            "compilation de {name} : {}\n{}\n{}",
+            "{}compilation de {name} : {}\n{}\n{stderr}",
+            cpp_missing_hint(cpp, &stderr),
             out.status,
-            String::from_utf8_lossy(&out.stdout),
-            String::from_utf8_lossy(&out.stderr)
+            String::from_utf8_lossy(&out.stdout)
         ));
     }
     Ok(exe)
+}
+
+/// Préfixe du message d'échec quand le pilote C est là mais pas le compilateur C++ (GCC sans
+/// g++ : `cc1plus` introuvable) ; vide sinon. L'essai échoue quand même : aucun saut.
+pub fn cpp_missing_hint(cpp: bool, stderr: &str) -> &'static str {
+    if cpp && stderr.contains("cc1plus") {
+        "compilateur C++ absent : installer g++ (cc1plus introuvable ; les essais compilent \
+         l'en-tête aussi en C++11)\n"
+    } else {
+        ""
+    }
 }
 
 /// Copie la bibliothèque dynamique à côté de l'exécutable (chargement sous Windows).

@@ -25,7 +25,8 @@
  *     récente doivent être nuls, sinon VQ_E_INVALID_ARGUMENT (un champ qu'elle ignore n'est jamais
  *     ignoré en silence) ; en SORTIE, l'appelant renseigne struct_size (au moins la taille 3.0),
  *     la bibliothèque écrit min(struct_size, sa taille) octets et met ce nombre dans struct_size ;
- *     un champ reserved doit valoir 0 en entrée ;
+ *     un champ reserved doit valoir 0 en entrée ; chaque macro *_INIT donne une valeur à TOUS les
+ *     champs, dans l'ordre (aucun avertissement de champ manquant en C11 ni en C++11) ;
  *   - chaînes d'entrée : UTF-8, pointeur + longueur, sans zéro terminal exigé ; une chaîne non
  *     UTF-8 donne VQ_E_INVALID_ARGUMENT ;
  *   - chaînes de sortie (JSON, chemins) : tampon de l'appelant buf de cap octets ; *needed reçoit
@@ -188,7 +189,7 @@ typedef struct vqrx_offer {
                                       caractère si name_len > 255, toujours terminé par un zéro */
 } vqrx_offer;
 
-#define VQRX_OFFER_INIT { sizeof(vqrx_offer) }
+#define VQRX_OFFER_INIT { sizeof(vqrx_offer), 0, {0}, {0}, 0, 0, 0, {0} }
 
 /* État affiché (énumération ouverte). */
 #define VQRX_STATE_UNKNOWN            0
@@ -223,7 +224,7 @@ typedef struct vqrx_progress_info {
   uint64_t frames_processed;
 } vqrx_progress_info;
 
-#define VQRX_PROGRESS_INFO_INIT { sizeof(vqrx_progress_info) }
+#define VQRX_PROGRESS_INFO_INIT { sizeof(vqrx_progress_info), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
 #define VQRX_RESULT_UNKNOWN          0
 #define VQRX_RESULT_PASS             1  /* fichier publié, SHA-256 relu égal au manifeste */
@@ -241,7 +242,7 @@ typedef struct vqrx_result {
   uint8_t session_id[32];          /* session du fichier publié, sinon zéros */
 } vqrx_result;
 
-#define VQRX_RESULT_INIT { sizeof(vqrx_result) }
+#define VQRX_RESULT_INIT { sizeof(vqrx_result), 0, 0, {0}, {0} }
 
 /* Ouvre le magasin et démarre la réception FF1 (fils internes). */
 vq_status vqrx_open(const vqrx_config *cfg, vqrx_receiver *out);
@@ -313,7 +314,7 @@ typedef struct vqtx_prepared {
   uint8_t session_id[32];          /* identifiant du manifeste, celui que le récepteur verra */
 } vqtx_prepared;
 
-#define VQTX_PREPARED_INIT { sizeof(vqtx_prepared) }
+#define VQTX_PREPARED_INIT { sizeof(vqtx_prepared), 0, 0, 0, {0}, {0} }
 
 /* Zone d'émission dont dispose l'hôte (pixels PHYSIQUES, habillage et marges déjà déduits). */
 typedef struct vqtx_surface {
@@ -344,7 +345,7 @@ typedef struct vqtx_start_info {
   double state_ms_effective;
 } vqtx_start_info;
 
-#define VQTX_START_INFO_INIT { sizeof(vqtx_start_info) }
+#define VQTX_START_INFO_INIT { sizeof(vqtx_start_info), 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0 }
 
 /* Issues de vqtx_stage. */
 #define VQTX_STAGE_NOT_READY 0   /* aucun état prêt (rien n'est écrit) ; seul STAGED écrit le tampon */

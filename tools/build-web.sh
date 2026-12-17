@@ -40,6 +40,11 @@ done
 cd "$depot" || exit 1
 # shellcheck disable=SC1091
 source tools/env.sh > /dev/null 2>&1 || true
+# python, sinon python3 (Linux et macOS récents n'ont souvent que python3).
+py=python
+command -v python > /dev/null 2>&1 || ! command -v python3 > /dev/null 2>&1 || py=python3
+# SHA-256 d'un fichier : sha256sum (Git Bash, Linux), sinon shasum -a 256 (macOS).
+somme() { if command -v sha256sum > /dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi; }
 cible="${CARGO_TARGET_DIR:-$depot/target}"
 cible="${cible%/}-web-tx"
 [ -n "$sortie" ] || sortie="$cible/demo"
@@ -58,7 +63,7 @@ rc=0
 (cd crates/web-tx && CARGO_TARGET_DIR="$cible" CARGO_ENCODED_RUSTFLAGS="$drapeaux" \
   cargo build --release --target wasm32-unknown-unknown --offline -j "$j") || rc=$?
 if [ "$rc" -eq 0 ]; then
-  python -I -B -c 'import re,sys
+  "$py" -I -B -c 'import re,sys
 d=open(sys.argv[1],"rb").read()
 m=sorted(set(re.findall(rb"(?:(?<![A-Za-z])[A-Za-z]:(?:\\\\|/(?!/))|/Users/|/home/)[ -~]{0,80}",d)))
 for x in m[:10]: print("build-web : chemin du poste dans le module :",x.decode("ascii","replace"),file=sys.stderr)
@@ -70,7 +75,7 @@ fi
 if [ "$rc" -eq 0 ]; then
   cp web/sender/vorqalux-sender.js web/sender/vorqalux-sender.html "$sortie/" \
     && cp "$module" "$sortie/vorqalux-sender.wasm" \
-    && PYTHONIOENCODING=utf-8 python -I -B -X utf8 tools/web_notice.py "$depot" > "$sortie/vorqalux-sender-notice.txt" \
+    && PYTHONIOENCODING=utf-8 "$py" -I -B -X utf8 tools/web_notice.py "$depot" > "$sortie/vorqalux-sender-notice.txt" \
     || rc=1
 fi
 rm -f crates/web-tx/Cargo.lock
@@ -81,7 +86,7 @@ fi
 n=$(find "$sortie" -type f | wc -l)
 echo "build-web : $sortie ($n fichiers)"
 (cd "$sortie" && for f in vorqalux-sender.html vorqalux-sender-notice.txt vorqalux-sender.js vorqalux-sender.wasm; do
-  printf '  %-28s %9s octets  sha256 %s\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(sha256sum "$f" | cut -c1-16)…"
+  printf '  %-28s %9s octets  sha256 %s\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(somme "$f" | cut -c1-16)…"
 done)
 [ "$n" -eq 4 ] || { echo "build-web : 4 fichiers attendus" >&2; exit 1; }
 if [ "$archive" -eq 1 ]; then
@@ -93,7 +98,7 @@ if [ "$archive" -eq 1 ]; then
   rm -rf "$scene" && mkdir -p "$scene" \
     && cp "$sortie"/* web/sender/readme.txt web/sender/examples/choose-a-file.html \
       web/sender/examples/send-this-file.html web/sender/examples/sample.txt "$scene/" \
-    && python -I -B -X utf8 tools/web_archive.py "$scene" "$parent/$nom.zip" \
+    && "$py" -I -B -X utf8 tools/web_archive.py "$scene" "$parent/$nom.zip" \
     || { echo "build-web : archive en échec" >&2; exit 1; }
   echo "build-web : archive $parent/$nom.zip (dossier $scene)"
 fi

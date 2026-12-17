@@ -47,6 +47,8 @@
 #      aucun échec), NOT RUN écrit au bilan sinon (sauté aussi avec --rapide).
 #   Contrôles C de vorqalux.h (essais entete et exemples C de l'étape 3) : sans compilateur C,
 #   échec ; VQ_CAPI_SANS_COMPILATEUR posé autorise leur saut, et le bilan le dit (NOT RUN possible).
+#   Hors Windows : vorqalux-desktop écarté des étapes 2 et 3 (NOT RUN écrit au bilan), python3 à
+#   défaut de python ; une étape sans navigateur sans tête reste en échec, marquée NOT RUN.
 #
 # --wasm-seul : étape 6 seule (démonstration WebAssembly en une commande). -j N : parallélisme de
 # cargo et des tests (défaut 4). --sortie : dossier des journaux (défaut : un
@@ -76,16 +78,36 @@ cd "$depot" || exit 1
 source tools/env.sh > /dev/null 2>&1 || true
 [ -n "$sortie" ] || sortie="$(mktemp -d)"
 mkdir -p "$sortie" || exit 1
+# Hors Windows : python, sinon python3 (Linux et macOS récents n'ont souvent que python3) ; une
+# commande python qui le relaie est mise en tête du PATH pour les scripts appelés (build-web.sh).
+# vorqalux-desktop (rfd, qui exige GTK hors Windows) est écarté de clippy et des tests.
+windows=0
+case "$(uname -s 2> /dev/null)" in MINGW*|MSYS*|CYGWIN*) windows=1 ;; esac
+hors_windows=()
+if [ "$windows" = 0 ] && ! command -v python > /dev/null 2>&1 && command -v python3 > /dev/null 2>&1; then
+  mkdir -p "$sortie/.python" || exit 1
+  printf '#!/bin/sh\nexec python3 "$@"\n' > "$sortie/.python/python" && chmod +x "$sortie/.python/python" || exit 1
+  export PATH="$sortie/.python:$PATH"
+  echo "   python absent : python3 employé à sa place"
+fi
+[ "$windows" = 1 ] || hors_windows=(--exclude vorqalux-desktop)
 py() { PYTHONIOENCODING=utf-8 python -I -B -X utf8 "$@"; }
 
 echecs=0
 bilan=()
+non_executees=0
 etape() {  # etape <nom> <bloquant oui|non> <commande…>
-  local nom=$1 bloquant=$2 rc=0; shift 2
+  local nom=$1 bloquant=$2 rc=0 note=""; shift 2
   "$@" > "$sortie/$nom.txt" 2>&1 || rc=$?
   if [ "$rc" -ne 0 ] && [ "$bloquant" = oui ]; then echecs=$((echecs + 1)); fi
-  bilan+=("$nom : code $rc$([ "$bloquant" = oui ] || echo ' (information)')")
-  echo "   $nom : code $rc"
+  # Navigateur sans tête absent (tools/web_page.mjs, tools/web_rx_page.mjs : code 2 « NOT RUN ») :
+  # l'étape reste comptée en échec, jamais en succès, et le bilan dit qu'elle n'a pas tourné.
+  if [ "$rc" -ne 0 ] && grep -q 'aucun navigateur sans tête trouvé.*NOT RUN' "$sortie/$nom.txt" 2> /dev/null; then
+    note=" ; NOT RUN déclaré (aucun navigateur sans tête), compté en échec"
+    non_executees=$((non_executees + 1))
+  fi
+  bilan+=("$nom : code $rc$([ "$bloquant" = oui ] || echo ' (information)')$note")
+  echo "   $nom : code $rc$note"
 }
 
 # Démonstration WebAssembly (MIG-9a) : crate hors workspace, Cargo.lock copié du workspace (mêmes
@@ -223,11 +245,15 @@ etapes_wasm() {
 echo "== tools/ci.sh : journaux dans $sortie"
 if [ "$wasm_seul" = 0 ]; then
   etape fmt oui cargo fmt --all -- --check
-  etape clippy oui cargo clippy --workspace --all-targets --locked --offline -j "$j" -- -D warnings
+  if [ "$windows" = 0 ]; then
+    bilan+=("vorqalux-desktop : NOT RUN hors Windows (clippy et tests ; rfd exige GTK)")
+    echo "   vorqalux-desktop : NOT RUN hors Windows (clippy et tests ; rfd exige GTK)"
+  fi
+  etape clippy oui cargo clippy --workspace ${hors_windows[@]+"${hors_windows[@]}"} --all-targets --locked --offline -j "$j" -- -D warnings
   if [ "$rapide" = 1 ]; then
     bilan+=("tests : NOT RUN (--rapide)"); echo "   tests : NOT RUN (--rapide)"
   else
-    etape tests oui cargo test --workspace --locked --offline --no-fail-fast -j "$j" -- --test-threads="$j"
+    etape tests oui cargo test --workspace ${hors_windows[@]+"${hors_windows[@]}"} --locked --offline --no-fail-fast -j "$j" -- --test-threads="$j"
     grep "^test result" "$sortie/tests.txt" \
       | awk '{ok += $4; ko += $6; ig += $8} END {printf "      tests : %d réussis, %d en échec, %d ignorés\n", ok, ko, ig}'
   fi
@@ -255,5 +281,6 @@ etapes_wasm
 echo "== bilan"
 printf '   %s\n' "${bilan[@]}"
 if [ "$echecs" -eq 0 ]; then echo "tools/ci.sh : tout passe ; code 0"; exit 0; fi
+[ "$non_executees" -eq 0 ] || echo "   dont $non_executees NOT RUN déclarée(s) (navigateur sans tête absent)"
 echo "tools/ci.sh : $echecs étape(s) bloquante(s) en échec ; code 1"
 exit 1

@@ -38,6 +38,10 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vorqalux.app
         PRODUCT_NAME: VORQALUX
+        # iPhone seulement. À poser ICI, sur la cible : le préréglage de XcodeGen pour une cible iOS
+        # vaut « 1,2 » et l'emporte sur le réglage du projet (la version 0.3.2 build 2 est partie
+        # universelle, et l'App Store exigeait alors des captures d'iPad).
+        TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_FILE: VORQALUX/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

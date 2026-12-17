@@ -41,7 +41,8 @@ const [dist, video, cheminInfo, navArg] = process.argv.slice(2);
 const candidats = [navArg,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "/usr/bin/google-chrome", "/usr/bin/chromium"].filter(Boolean);
+  "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+  "/snap/bin/chromium"].filter(Boolean);
 const nav = candidats.find((c) => existsSync(c));
 if (!dist || !existsSync(join(dist, "vorqalux-receiver.html")) || !video || !existsSync(video) || !cheminInfo || !existsSync(cheminInfo)) {
   console.error("usage : node tools/web_rx_page.mjs DOSSIER_DIST VIDEO.y4m INFO.json [NAVIGATEUR]");
