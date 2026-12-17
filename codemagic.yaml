@@ -4,19 +4,22 @@
 # construction a besoin de tout le dépôt (crates Rust et en-tête C), pas seulement de apps/ios.
 #
 # Deux flux, lancés à la main par le pilote (aucun déclencheur automatique) :
-#   ios-test        : XcodeGen, bibliothèque Rust (appareil et simulateur), xcodebuild build et
-#                     test sur un simulateur iPhone. Aucun secret.
+#   ios-test        : XcodeGen, bibliothèque Rust (appareil et simulateur, même script et même
+#                     mode de liaison que ios-testflight), xcodebuild build et test sur un
+#                     simulateur iPhone, puis liaison Release pour l'appareil sans signature.
+#                     Aucun secret. À lancer EN PREMIER.
 #   ios-testflight  : archive signée (distribution App Store) et envoi à TestFlight.
 #
-# Variables attendues, À CRÉER PAR LE PILOTE dans Codemagic (Team settings, groupe de variables
-# « vorqalux_asc », toutes marquées Secret sauf mention) ; aucune valeur ici :
+# Variables attendues, À CRÉER PAR LE PILOTE dans Codemagic (variables de l'application, groupe
+# « apple_signing », toutes marquées Secret) ; aucune valeur ici :
 #   APP_STORE_CONNECT_ISSUER_ID       identifiant d'émetteur de la clé API App Store Connect
 #   APP_STORE_CONNECT_KEY_IDENTIFIER  identifiant de la clé API (Users and Access > Integrations)
-#   APP_STORE_CONNECT_PRIVATE_KEY     contenu du fichier .p8 de la clé API (rôle App Manager)
-#   CERTIFICATE_PRIVATE_KEY           clé privée RSA 2048 du certificat de distribution
-#                                     (créé au besoin par fetch-signing-files --create)
-#   VQ_APP_STORE_APPLE_ID             identifiant numérique de l'application dans App Store Connect
-#                                     (App Information > Apple ID) ; non secret, sert au numéro de build
+#   APP_STORE_CONNECT_PRIVATE_KEY     contenu du fichier .p8 de la clé API (rôle Admin, ou App
+#                                     Manager avec l'accès Certificates, Identifiers & Profiles)
+#   CERTIFICATE_PRIVATE_KEY           clé privée RSA 2048 du certificat de distribution, la même
+#                                     d'un build à l'autre (le certificat du compte est réutilisé ;
+#                                     fetch-signing-files --create ne crée que ce qui manque)
+# Numéro de build : le compteur de Codemagic (PROJECT_BUILD_NUMBER), croissant d'un build à l'autre.
 # Facultatives (variables simples du flux) :
 #   RUST_TOOLCHAIN                    version de Rust (défaut du script : 1.100.1)
 #
@@ -29,7 +32,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 90
     environment:
-      xcode: latest
+      xcode: 27.2
       vars:
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
     cache:
@@ -45,10 +48,11 @@ workflows:
           fi
           echo "PATH=$HOME/.cargo/bin:$PATH" >> $CM_ENV
           command -v xcodegen >/dev/null || brew install xcodegen
-      - name: Bibliothèque Rust (appareil et simulateur)
+      - name: Bibliothèque Rust (appareil puis simulateur, même chemin que ios-testflight)
         script: |
           set -e
           tools/build-ios-libs.sh
+          cat apps/ios/RustLibs/ios/LIAISON.txt apps/ios/RustLibs/ios-sim/LIAISON.txt
       - name: Projet Xcode (XcodeGen)
         script: |
           set -e
@@ -67,9 +71,20 @@ workflows:
             -destination "id=$SIM_ID" -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO build test > /tmp/xcodebuild_test.log 2>&1 || \
             { tail -200 /tmp/xcodebuild_test.log; exit 1; }
-          grep -E "Executed|TEST SUCCEEDED|TEST FAILED" /tmp/xcodebuild_test.log | tail -20
+          grep -E "Executed|TEST SUCCEEDED|TEST FAILED" /tmp/xcodebuild_test.log | tail -20 || true
+      - name: Liaison pour l'appareil en Release (bibliothèque de l'archive TestFlight, sans signature)
+        script: |
+          set -e
+          cd apps/ios
+          xcodebuild -project VORQALUX.xcodeproj -scheme VORQALUX -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build/DerivedDataDevice \
+            CODE_SIGNING_ALLOWED=NO build > /tmp/xcodebuild_device.log 2>&1 || \
+            { tail -200 /tmp/xcodebuild_device.log; exit 1; }
+          tail -3 /tmp/xcodebuild_device.log
     artifacts:
       - /tmp/xcodebuild_test.log
+      - /tmp/xcodebuild_device.log
+      - apps/ios/RustLibs/*/LIAISON.txt
       - apps/ios/build/DerivedData/Logs/Test/*.xcresult
 
   ios-testflight:
@@ -77,9 +92,9 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 90
     environment:
-      xcode: latest
+      xcode: 27.2
       groups:
-        - vorqalux_asc
+        - apple_signing
       vars:
         BUNDLE_ID: com.vorqalux.app
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
@@ -96,6 +111,7 @@ workflows:
         script: |
           set -e
           VQ_IOS_TARGETS=device tools/build-ios-libs.sh
+          cat apps/ios/RustLibs/ios/LIAISON.txt
       - name: Projet Xcode (XcodeGen)
         script: |
           set -e
@@ -104,14 +120,14 @@ workflows:
         script: |
           set -e
           keychain initialize
-          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create --strict-match-identifier
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE \
+            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY --create --strict-match-identifier
           keychain add-certificates
           xcode-project use-profiles --project apps/ios/VORQALUX.xcodeproj
       - name: Archive et IPA
         script: |
           set -e
-          LATEST=$(app-store-connect get-latest-testflight-build-number "$VQ_APP_STORE_APPLE_ID" || echo 0)
-          BUILD_NUMBER=$((LATEST + 1))
+          BUILD_NUMBER="$PROJECT_BUILD_NUMBER"
           echo "numéro de build : $BUILD_NUMBER (version 0.3.2)"
           xcode-project build-ipa \
             --project apps/ios/VORQALUX.xcodeproj \

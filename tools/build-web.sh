@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Construction du paquet Web `vorqalux-sender` (IND-I3-02, IND-I3-04), en une commande :
 #
-#   bash tools/build-web.sh [--sortie DOSSIER] [-j N]
+#   bash tools/build-web.sh [--sortie DOSSIER] [-j N] [--archive]
 #
 # Produit un dossier de distribution AUTONOME contenant exactement quatre fichiers :
 #   vorqalux-sender.js    composant <vorqalux-sender> (module ES, sert aussi de Worker)
@@ -15,17 +15,24 @@
 # Dossier par défaut : "${CARGO_TARGET_DIR}-web-tx/demo" (hors du dépôt) ; il est vidé puis
 # rempli. Construction hors ligne : le Cargo.lock du workspace est copié dans crates/web-tx (mêmes
 # versions), puis supprimé (non suivi). Aucune dépendance npm, aucun outil JavaScript.
-# Code de retour : 0 si le dossier est complet, 1 sinon.
+# --archive : construit EN PLUS, à côté du dossier, l'archive à télécharger
+# `vorqalux-sender-<version>.zip` (version de crates/web-tx/Cargo.toml) : les quatre fichiers, le
+# court readme.txt (anglais et français, web/sender/readme.txt), les deux pages d'exemple et le
+# petit fichier qu'envoie la seconde (web/sender/examples/), sous un dossier `vorqalux-sender-<version>/` gardé à côté (servi tel
+# quel par le contrôle des exemples, tools/web_page.mjs --exemples). Archive déterministe
+# (tools/web_archive.py : ordre des noms, date et droits fixes) ; son SHA-256 est affiché.
+# Code de retour : 0 si le dossier (et l'archive demandée) sont complets, 1 sinon.
 set -uo pipefail
 
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 depot="$(cd "$ici/.." && pwd)"
-sortie="" j=4
+sortie="" j=4 archive=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --sortie) sortie="${2:?--sortie : dossier attendu}"; shift 2 ;;
     -j) j="${2:?-j : nombre attendu}"; shift 2 ;;
-    -h|--help) sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --archive) archive=1; shift ;;
+    -h|--help) sed -n '2,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "option inconnue : $1" >&2; exit 64 ;;
   esac
 done
@@ -77,5 +84,18 @@ echo "build-web : $sortie ($n fichiers)"
   printf '  %-28s %9s octets  sha256 %s\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(sha256sum "$f" | cut -c1-16)…"
 done)
 [ "$n" -eq 4 ] || { echo "build-web : 4 fichiers attendus" >&2; exit 1; }
+if [ "$archive" -eq 1 ]; then
+  version="$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/web-tx/Cargo.toml | head -n 1)"
+  [ -n "$version" ] || { echo "build-web : version introuvable (crates/web-tx/Cargo.toml)" >&2; exit 1; }
+  nom="vorqalux-sender-$version"
+  parent="$(dirname "$sortie")"
+  scene="$parent/$nom"
+  rm -rf "$scene" && mkdir -p "$scene" \
+    && cp "$sortie"/* web/sender/readme.txt web/sender/examples/choose-a-file.html \
+      web/sender/examples/send-this-file.html web/sender/examples/sample.txt "$scene/" \
+    && python -I -B -X utf8 tools/web_archive.py "$scene" "$parent/$nom.zip" \
+    || { echo "build-web : archive en échec" >&2; exit 1; }
+  echo "build-web : archive $parent/$nom.zip (dossier $scene)"
+fi
 echo "Servir en local (exemple) : python -m http.server 8080 --bind 127.0.0.1 --directory \"$sortie\" (page : /vorqalux-sender.html)"
 exit 0

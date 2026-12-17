@@ -9,7 +9,7 @@ import Metal
 /// libre pour le suivant. L'ordre « commit puis pending » est fait sous le verrou : quand
 /// vqtx_on_vsync rend SHOW sur le fil principal, `takePending` attend la fin de ce bloc et trouve
 /// toujours l'état montrable.
-final class StageLoop {
+final class StageLoop: @unchecked Sendable {
     private let cond = NSCondition()
     private var free: [Int]
     private var pending: Int?
@@ -17,6 +17,14 @@ final class StageLoop {
     /// Issue de la fin de production (lue après la fin du fil).
     private(set) var ended: TxStage?
     private(set) var error: VQError?
+
+    /// Erreur de vqtx_stage rangée par le fil de travail (lue par le fil principal à chaque
+    /// rafraîchissement : l'émission s'arrête au lieu de figer le dernier état).
+    var failure: VQError? {
+        cond.lock()
+        defer { cond.unlock() }
+        return error
+    }
 
     init(count: Int) {
         free = Array(0..<count)

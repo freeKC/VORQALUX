@@ -71,7 +71,7 @@ enum TxVsync: Equatable {
 /// vqtx_on_vsync dit à chaque rafraîchissement s'il faut l'afficher ; vqtx_halt arrête TOUT DE
 /// SUITE depuis n'importe quel fil. `prepareFile`, `start`, `finishJSON` et `destroy` sont
 /// BLOQUANTES.
-final class TxSession {
+final class TxSession: @unchecked Sendable {
     private let lock = NSLock()
     private var handle: vqtx_sender
 
@@ -128,7 +128,7 @@ final class TxSession {
     /// pendant l'émission.
     func prepareFile(path: String) throws -> TxPrepared {
         var out = vqtx_prepared()
-        out.struct_size = UInt32(MemoryLayout<vqtx_prepared>.size)
+        out.struct_size = UInt32(MemoryLayout<vqtx_prepared>.stride)
         let h = current()
         let s: Int32 = path.withCString { p in vqtx_prepare_file(h, p, path.utf8.count, &out) }
         guard s == VQ.ok else { throw TxSession.fail("vqtx_prepare_file", s) }
@@ -155,7 +155,7 @@ final class TxSession {
     /// Appelle `body` avec une vqtx_surface valide pendant l'appel (libellé emprunté).
     private static func withSurface<T>(_ surface: TxSurface, _ body: (UnsafePointer<vqtx_surface>) -> T) -> T {
         var s = vqtx_surface()
-        s.struct_size = UInt32(MemoryLayout<vqtx_surface>.size)
+        s.struct_size = UInt32(MemoryLayout<vqtx_surface>.stride)
         s.width = surface.width
         s.height = surface.height
         s.reserved = 0
@@ -182,7 +182,7 @@ final class TxSession {
     /// Démarre l'émission dans `surface` (BLOQUANTE). Aucun journal d'émission n'est écrit.
     func start(settings: String, surface: TxSurface) throws -> TxStartInfo {
         var out = vqtx_start_info()
-        out.struct_size = UInt32(MemoryLayout<vqtx_start_info>.size)
+        out.struct_size = UInt32(MemoryLayout<vqtx_start_info>.stride)
         let h = current()
         let s: Int32 = settings.withCString { sp in
             TxSession.withSurface(surface) { sf in

@@ -14,7 +14,8 @@ import UIKit
 /// encore), vqtx_start sur un fil de travail, puis émission.
 final class EmitterViewController: UIViewController {
     var tx: TxSession?
-    var onEnd: ((SendStop) -> Void)?
+    /// Fin de l'émission : cause et relevé pour « Détails » (zone, cadence, trame, erreur).
+    var onEnd: ((SendStop, String) -> Void)?
 
     private enum Mode {
         case orienting, measuring, starting, emitting, ended
@@ -35,7 +36,8 @@ final class EmitterViewController: UIViewController {
     private var savedBrightness: CGFloat?
     private let cover = UILabel()
     private var orientTimer: Timer?
-    private var resignObserver: NSObjectProtocol?
+    private var observing = false
+    private var report: [String] = []
     private let work = DispatchQueue(label: "com.vorqalux.tx.emit")
 
     override var prefersStatusBarHidden: Bool { true }
@@ -73,11 +75,23 @@ final class EmitterViewController: UIViewController {
 
         let tap = UITapGestureRecognizer(target: self, action: #selector(touched))
         view.addGestureRecognizer(tap)
-        resignObserver = NotificationCenter.default.addObserver(
-            forName: UIApplication.willResignActiveNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            self?.stop(.interrupted)
-        }
+        NotificationCenter.default.addObserver(self, selector: #selector(willResignActive),
+                                               name: UIApplication.willResignActiveNotification, object: nil)
+        observing = true
+    }
+
+    @objc private func willResignActive() {
+        stop(.interrupted)
+    }
+
+    @objc private func orientationTimeout() {
+        if mode == .orienting { stop(.orientation) }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        // Arrêt de secours si l'écran disparaît sans être passé par stop (sans effet sinon).
+        stop(.interrupted)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -87,11 +101,11 @@ final class EmitterViewController: UIViewController {
             stop(.failed)
             return
         }
-        Orientation.request(.landscape) { [weak self] in self?.stop(.orientation) }
-        orientTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: false) { [weak self] _ in
-            guard let self, self.mode == .orienting else { return }
-            self.stop(.orientation)
+        Orientation.request(.landscape) { [weak self] in
+            Task { @MainActor in self?.orientationTimeout() }
         }
+        orientTimer = Timer.scheduledTimer(timeInterval: 3, target: self, selector: #selector(orientationTimeout),
+                                           userInfo: nil, repeats: false)
         checkOrientation()
     }
 
@@ -102,13 +116,27 @@ final class EmitterViewController: UIViewController {
         CATransaction.setDisableActions(true)
         metalLayer.frame = view.bounds
         metalLayer.contentsScale = scale
-        metalLayer.drawableSize = CGSize(width: (view.bounds.width * scale).rounded(), height: (view.bounds.height * scale).rounded())
+        metalLayer.drawableSize = drawablePixels(scale: scale)
         CATransaction.commit()
         if mode == .emitting || mode == .starting, view.bounds.size != startedBounds {
             stop(.changed)
             return
         }
         checkOrientation()
+    }
+
+    /// Pixels de l'image affichée : limites × échelle native, ramenées aux pixels natifs de
+    /// l'écran (nativeBounds, toujours en portrait) quand l'arrondi s'en écarte de deux au plus
+    /// (iPhone mini, affichage zoomé) : 1 pixel de trame = 1 pixel de l'écran.
+    private func drawablePixels(scale: CGFloat) -> CGSize {
+        var px = CGSize(width: (view.bounds.width * scale).rounded(), height: (view.bounds.height * scale).rounded())
+        if let n = view.window?.windowScene?.screen.nativeBounds.size {
+            let wide = view.bounds.width > view.bounds.height
+            let nw = wide ? max(n.width, n.height) : min(n.width, n.height)
+            let nh = wide ? min(n.width, n.height) : max(n.width, n.height)
+            if abs(px.width - nw) <= 2, abs(px.height - nh) <= 2 { px = CGSize(width: nw, height: nh) }
+        }
+        return px
     }
 
     private var screenScale: CGFloat {
@@ -161,7 +189,12 @@ final class EmitterViewController: UIViewController {
         }
         let scale = Double(screenScale)
         let insets = view.safeAreaInsets
-        guard let z = EmitGeometry.zone(boundsWidth: Double(view.bounds.width), boundsHeight: Double(view.bounds.height),
+        let drawW = Int(metalLayer.drawableSize.width)
+        let drawH = Int(metalLayer.drawableSize.height)
+        report.append("Écran : \(Int(view.bounds.width)) × \(Int(view.bounds.height)) points, échelle native \(scale), image \(drawW) × \(drawH) pixels")
+        report.append("Zone sûre (points) : haut \(insets.top), gauche \(insets.left), bas \(insets.bottom), droite \(insets.right)")
+        report.append(String(format: "Cadence mesurée : %.2f Hz", refreshHz))
+        guard let z = EmitGeometry.zone(boundsWidth: Double(drawW) / scale, boundsHeight: Double(drawH) / scale,
                                         safeTop: Double(insets.top), safeLeft: Double(insets.left),
                                         safeBottom: Double(insets.bottom), safeRight: Double(insets.right),
                                         scale: scale) else {
@@ -169,20 +202,27 @@ final class EmitterViewController: UIViewController {
             return
         }
         zone = z
+        report.append("Zone d'émission : \(z.width) × \(z.height) pixels en (\(z.x), \(z.y))")
         let modeHz = Double(view.window?.windowScene?.screen.maximumFramesPerSecond ?? 0)
         let surface = TxSurface(width: UInt32(z.width), height: UInt32(z.height), refreshHz: refreshHz, modeHz: modeHz,
                                 label: "\(UIDevice.current.model) \(z.width) x \(z.height)")
-        let drawW = Int(metalLayer.drawableSize.width)
-        let drawH = Int(metalLayer.drawableSize.height)
         work.async {
             do {
                 let info = try tx.start(settings: TxDefaults.settingsJSON, surface: surface)
-                DispatchQueue.main.async { self.started(info, drawW: drawW, drawH: drawH) }
+                Task { @MainActor in self.started(info, drawW: drawW, drawH: drawH) }
             } catch let e as VQError {
                 let refused = e.code == VQ.eInvalidArgument || e.code == VQ.eInvalidConfig
-                DispatchQueue.main.async { self.stop(refused ? .tooSmall : .failed) }
+                let text = "\(e)"
+                Task { @MainActor in
+                    self.report.append(text)
+                    self.stop(refused ? .tooSmall : .failed)
+                }
             } catch {
-                DispatchQueue.main.async { self.stop(.failed) }
+                let text = "\(error)"
+                Task { @MainActor in
+                    self.report.append(text)
+                    self.stop(.failed)
+                }
             }
         }
     }
@@ -204,11 +244,13 @@ final class EmitterViewController: UIViewController {
             }
             made.append(b)
         }
-        buffers = made
+        let bufs = made
+        buffers = bufs
         self.info = info
-        let l = StageLoop(count: made.count)
+        report.append("Trame : \(info.frameWidth) × \(info.frameHeight) en (\(info.originX), \(info.originY)), module \(info.module), tenue \(info.hold)")
+        let l = StageLoop(count: bufs.count)
         loop = l
-        let thread = Thread { l.run(tx: tx, buffers: made, length: length) }
+        let thread = Thread { l.run(tx: tx, buffers: bufs, length: length) }
         thread.name = "com.vorqalux.tx.stage"
         thread.qualityOfService = .userInteractive
         thread.start()
@@ -219,12 +261,20 @@ final class EmitterViewController: UIViewController {
         }
         UIApplication.shared.isIdleTimerDisabled = true
         cover.isHidden = true
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
         metalLayer.isHidden = false
+        CATransaction.commit()
         mode = .emitting
     }
 
     private func vsync(_ l: CADisplayLink) {
         guard let tx, let loop else { return }
+        if let e = loop.failure {
+            report.append("vqtx_stage : \(e)")
+            stop(.failed)
+            return
+        }
         do {
             switch try tx.onVsync(tNs: HostClock.ns(fromSeconds: l.timestamp)) {
             case .show:
@@ -237,6 +287,7 @@ final class EmitterViewController: UIViewController {
                 break
             }
         } catch {
+            report.append("\(error)")
             stop(.failed)
         }
     }
@@ -279,7 +330,10 @@ final class EmitterViewController: UIViewController {
         guard mode != .ended else { return }
         mode = .ended
         tx?.halt()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
         metalLayer.isHidden = true
+        CATransaction.commit()
         cover.isHidden = true
         link?.invalidate()
         link = nil
@@ -291,16 +345,17 @@ final class EmitterViewController: UIViewController {
         }
         savedBrightness = nil
         UIApplication.shared.isIdleTimerDisabled = false
-        if let o = resignObserver {
-            NotificationCenter.default.removeObserver(o)
-            resignObserver = nil
+        if observing {
+            NotificationCenter.default.removeObserver(self, name: UIApplication.willResignActiveNotification, object: nil)
+            observing = false
         }
         Orientation.request(.portrait)
         let tx = self.tx
         let end = onEnd
+        let lines = report.joined(separator: "\n")
         work.async {
             _ = tx?.finishJSON(stoppedBy: cause.label)
-            DispatchQueue.main.async { end?(cause) }
+            Task { @MainActor in end?(cause, lines) }
         }
     }
 }
@@ -326,7 +381,7 @@ private final class LinkTarget: NSObject {
 /// Écran d'émission dans SwiftUI.
 struct EmitterScreen: UIViewControllerRepresentable {
     let tx: TxSession
-    let onEnd: (SendStop) -> Void
+    let onEnd: (SendStop, String) -> Void
 
     func makeUIViewController(context: Context) -> EmitterViewController {
         let vc = EmitterViewController()

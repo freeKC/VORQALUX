@@ -53,6 +53,15 @@ targets:
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+      configs:
+        # Configuration des essais (schéma : test en Debug) : @testable import VORQALUX, et
+        # symboles de l'application visibles du lot d'essais (BUNDLE_LOADER). Posé ici pour ne
+        # pas dépendre du préréglage implicite de XcodeGen. Le lot d'essais ne lie JAMAIS
+        # libvorqalux.a lui-même (deux copies = deux tables de poignées).
+        Debug:
+          ENABLE_TESTABILITY: YES
+        Release:
+          ENABLE_TESTABILITY: NO
   VORQALUXTests:
     type: bundle.unit-test
     platform: iOS

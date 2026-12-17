@@ -244,13 +244,13 @@
     var fr = lang.indexOf("fr") === 0;
     var labels = fr ? {
       idle: "En attente d'un fichier.", reading: "Lecture du fichier…", preparing: "Préparation du fichier…",
-      ready: "Prêt : lisez l'avertissement de l'émetteur, puis lancez l'émission.", arming: "Départ imminent…",
+      ready: "Prêt : lancez l'émission.", arming: "Départ imminent…",
       sending: "Émission en cours.", suspended: "En pause ; l'émission reprendra d'elle-même.",
       stopped: "Émission arrêtée.", error: "Erreur de l'émetteur.",
       busy: "Une émission est en cours : arrêtez-la avant de choisir un autre fichier."
     } : {
       idle: "Waiting for a file.", reading: "Reading the file…", preparing: "Preparing the file…",
-      ready: "Ready: read the sender's warning, then start the emission.", arming: "About to start…",
+      ready: "Ready: start the emission.", arming: "About to start…",
       sending: "Sending.", suspended: "Paused; the emission will resume on its own.",
       stopped: "Emission stopped.", error: "Sender error.",
       busy: "An emission is running: stop it before choosing another file."
@@ -280,25 +280,14 @@
           }).then(function () { btn.disabled = false; });
         });
       }
-      // Choisir un fichier ou le déposer sur la zone, autour de l'écran : même méthode publique.
+      // « Choisir un fichier » est dans le composant ; le site prend seulement un fichier déposé
+      // autour de l'écran (sur l'écran, c'est le composant qui le prend).
       var zone = frame.closest(".sender-zone");
-      var pick = zone && zone.querySelector(".pick-file");
-      var hint = zone && zone.querySelector(".pick-hint");
       var give = function (f) {
         if (!f || !sender || typeof sender.prepare !== "function") { return; }
         if (busy()) { say(labels.busy); return; }
         sender.prepare(f, f.name).catch(function () { say(labels.error); });
       };
-      if (pick && sender && typeof sender.prepare === "function") {
-        pick.hidden = false;
-        if (hint) { hint.hidden = false; }
-        var input = pick.querySelector("input");
-        input.addEventListener("change", function () {
-          var f = input.files && input.files[0];
-          input.value = "";
-          give(f);
-        });
-      }
       if (zone) {
         zone.addEventListener("dragover", function (e) {
           if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0 && !busy()) {
@@ -315,6 +304,40 @@
           var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
           if (f) { e.preventDefault(); give(f); }
         });
+      }
+      // L'écran entier dans la fenêtre, sous l'en-tête collant. Le composant borne sa hauteur à la
+      // hauteur visible moins --vorqalux-reserved-height et se centre au départ (scrollIntoView) :
+      // la page réserve la marge de défilement du haut (en-tête), la rangée du fichier de
+      // démonstration, la bordure et le pied de l'écran, et les donne aussi comme marges de
+      // défilement de l'élément pour que le recentrage les garde visibles.
+      var fit = function () {
+        if (!sender || !zone) { return; }
+        var root = window.getComputedStyle(d);
+        var head = document.querySelector(".site-header");
+        var top = Math.max(parseFloat(root.scrollPaddingTop) || 0, head ? head.getBoundingClientRect().height : 0);
+        // Distances réelles autour de l'élément : du haut de la rangée du fichier de démonstration
+        // au haut de l'élément (rangée, ligne d'état, bordure), et du bas de l'élément au bas du
+        // pied de l'écran (bordure, écart, pied et son trait lumineux).
+        var el = sender.getBoundingClientRect();
+        var actions = zone.querySelector(".sender-actions");
+        var mt = actions ? Math.max(0, el.top - actions.getBoundingClientRect().top) : 0;
+        var stand = zone.querySelector(".tv-stand");
+        var mb = Math.max(0, frame.getBoundingClientRect().bottom - el.bottom);
+        if (stand) {
+          var after = window.getComputedStyle(stand, "::after");
+          mb = Math.max(mb, stand.getBoundingClientRect().bottom + (parseFloat(after.marginTop) || 0) + (parseFloat(after.height) || 0) - el.bottom);
+        }
+        mt = Math.ceil(mt);
+        mb = Math.ceil(mb);
+        sender.style.setProperty("--vorqalux-reserved-height", Math.ceil(top + mt + mb + 8) + "px");
+        sender.style.scrollMarginTop = mt + "px";
+        sender.style.scrollMarginBottom = mb + "px";
+      };
+      fit();
+      window.addEventListener("resize", fit);
+      if ("ResizeObserver" in window && zone) {
+        var watch = new window.ResizeObserver(fit);
+        [zone.querySelector(".sender-actions"), stateLine, document.querySelector(".site-header")].forEach(function (n) { if (n) { watch.observe(n); } });
       }
       // Pendant l'émission, les animations de la page s'arrêtent pour ne pas voler d'images au flux.
       var motionBefore = null;

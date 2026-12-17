@@ -30,16 +30,6 @@
       "fr": "Écran Envoyer après l'arrêt de l'émission : le nom du fichier, la phrase « Ce téléphone ne peut pas savoir si le fichier est arrivé : regardez l'autre appareil », et les boutons Envoyer à nouveau et Terminer"
     }
   },
-  "app-about": {
-    "file": "app-about",
-    "width": 420,
-    "height": 840,
-    "frame": "phone",
-    "alt": {
-      "en": "About screen: version, research prototype, works offline, and the flashing screen warning with a button to withdraw consent",
-      "fr": "Écran À propos : version, prototype de recherche, fonctionnement hors ligne, et l'avertissement d'écran clignotant avec un bouton pour retirer son accord"
-    }
-  },
   "app-principle": {
     "file": "app-principle-{lang}",
     "width": 420,
@@ -66,8 +56,8 @@
     "height": 720,
     "frame": "none",
     "alt": {
-      "en": "Your files travel as light: (1) a screen shows the file as images that change very fast, (2) light carries the data, with no radio link and no cable, (3) a camera reads it, and the file is rebuilt, then verified",
-      "fr": "Vos fichiers voyagent par la lumière : (1) un écran affiche le fichier sous forme d'images qui changent très vite, (2) la lumière porte les données, sans liaison radio ni câble, (3) une caméra le lit, puis le fichier est reconstruit et vérifié"
+      "en": "Your files travel as light: (1) a screen shows the file as images that change very fast, (2) light carries the data, no radio link needed for the transfer and no cable, (3) a camera reads it, and the file is rebuilt, then verified",
+      "fr": "Vos fichiers voyagent par la lumière : (1) un écran affiche le fichier sous forme d'images qui changent très vite, (2) la lumière porte les données, aucune liaison radio nécessaire au transfert ni câble, (3) une caméra le lit, puis le fichier est reconstruit et vérifié"
     }
   },
   "frame-ff1": {

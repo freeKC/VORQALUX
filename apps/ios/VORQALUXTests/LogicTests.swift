@@ -236,7 +236,13 @@ final class ReceiveFlowTests: XCTestCase {
         XCTAssertEqual(FileNames.candidate("photo.jpg", index: 1), "photo (1).jpg")
         XCTAssertEqual(FileNames.candidate("archive", index: 2), "archive (2)")
         XCTAssertEqual(FileNames.unique("a.txt") { ["a.txt", "a (1).txt"].contains($0) }, "a (2).txt")
-        XCTAssertEqual(FileNames.safe("../x/y"), ".._x_y")
+        XCTAssertEqual(FileNames.safe("../x/y"), "_x_y")
+        XCTAssertEqual(FileNames.safe(".cache.txt"), "cache.txt")
+        let long = String(repeating: "é", count: 200) + ".jpeg"
+        let cut = FileNames.safe(long)
+        XCTAssertLessThanOrEqual(cut.utf8.count, FileNames.maxBytes)
+        XCTAssertTrue(cut.hasSuffix(".jpeg"))
+        XCTAssertLessThanOrEqual(FileNames.candidate(cut, index: 99).utf8.count, 255)
         XCTAssertEqual(FileNames.safe(".."), "fichier")
         XCTAssertEqual(FileNames.safe("  "), "fichier")
     }

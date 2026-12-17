@@ -25,9 +25,12 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::moteur::{fit_json, fit_zone, Engine, PixelFormat, StateMeta, MAX_FILE_BYTES};
+use crate::reglages::Speed;
 
 /// Version de cette interface (exports et JSON).
-pub const WEB_ABI: u32 = 1;
+/// Version 2 : vitesse (`speed`, 0 = standard, 1 = rapide) en dernier argument de `vq_web_fit` et
+/// `vq_web_start`.
+pub const WEB_ABI: u32 = 2;
 
 #[derive(Default)]
 struct State {
@@ -177,34 +180,47 @@ pub extern "C" fn vq_web_prepare() -> i32 {
 }
 
 /// Trame que la règle partagée décide pour la zone `width × height` (pixels physiques, marge
-/// retirée) à `hz`, sans émission (texte : JSON de la trame, ou refus motivé).
+/// retirée) à `hz` pour la vitesse `speed` (0 standard, 1 rapide), sans émission (texte : JSON de la trame, ou refus motivé).
 #[allow(unsafe_code)]
 #[no_mangle]
-pub extern "C" fn vq_web_fit(width: u32, height: u32, hz: f64) -> i32 {
+pub extern "C" fn vq_web_fit(width: u32, height: u32, hz: f64, speed: u32) -> i32 {
     with(|st| {
-        let r = fit_zone(width, height, hz)
-            .map(|f| fit_json(&f))
-            .map_err(|e| (-2, e));
+        let r = match Speed::from_code(speed) {
+            None => Err((
+                -2,
+                format!("vitesse {speed} inconnue (0 standard, 1 rapide)"),
+            )),
+            Some(sp) => fit_zone(width, height, hz, sp)
+                .map(|f| fit_json(&f, sp))
+                .map_err(|e| (-2, e)),
+        };
         reply(st, r)
     })
 }
 
 /// Démarre l'émission du fichier préparé dans la zone donnée, cadence mesurée `hz`, premier
-/// compteur `counter` (texte : JSON de la trame et du fichier). Code −2 : zone refusée par la
+/// compteur `counter`, vitesse `speed` (0 standard, 1 rapide ; texte : JSON de la trame et du fichier). Code −2 : zone refusée par la
 /// règle (trop petite, fréquence invalide), à distinguer des autres erreurs (−1, −4).
 #[allow(unsafe_code)]
 #[no_mangle]
-pub extern "C" fn vq_web_start(width: u32, height: u32, hz: f64, counter: u32) -> i32 {
+pub extern "C" fn vq_web_start(width: u32, height: u32, hz: f64, counter: u32, speed: u32) -> i32 {
     with(|st| {
         st.last = None;
+        let Some(sp) = Speed::from_code(speed) else {
+            st.text = format!("vitesse {speed} inconnue (0 standard, 1 rapide)").into_bytes();
+            return -2;
+        };
         let r = match st.engine.as_mut() {
             None => Err((-1, "aucun fichier préparé".to_string())),
-            Some(e) => match fit_zone(width, height, hz) {
+            Some(e) => match fit_zone(width, height, hz, sp) {
                 Err(m) => {
                     e.halt();
                     Err((-2, m))
                 }
-                Ok(_) => e.start(width, height, hz, counter).map_err(|m| (-4, m)),
+                Ok(_) => {
+                    e.set_speed(sp);
+                    e.start(width, height, hz, counter).map_err(|m| (-4, m))
+                }
             },
         };
         reply(st, r)

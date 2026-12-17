@@ -24,7 +24,7 @@ TEXTS = {
         "title": "Vos fichiers voyagent par la lumière",
         "steps": [
             ("1", "Un écran affiche le fichier", "sous forme d'images qui changent très vite"),
-            ("2", "La lumière porte les données", "aucune onde radio, aucun câble"),
+            ("2", "La lumière porte les données", "aucune liaison radio nécessaire\nau transfert, aucun câble"),
             ("3", "Une caméra les lit", "le fichier est reconstruit puis vérifié"),
         ],
         "foot": "Sans réseau. Sans câble. Sans compte.",
@@ -33,7 +33,7 @@ TEXTS = {
         "title": "Your files travel as light",
         "steps": [
             ("1", "A screen shows the file", "as images that change very fast"),
-            ("2", "Light carries the data", "no radio waves, no cable"),
+            ("2", "Light carries the data", "no radio link needed\nfor the transfer, no cable"),
             ("3", "A camera reads it", "the file is rebuilt, then verified"),
         ],
         "foot": "No network. No cable. No account.",
@@ -65,7 +65,9 @@ def build(lang):
         d.ellipse((cx - r, y0 - r, cx + r, y0 + r), outline=BLUE, width=5)
         centered(d, cx, y0 - 38, num, font(BOLD, 56), BLUE)
         centered(d, cx, y0 + 70, head, font(BOLD, 54), WHITE)
-        centered(d, cx, y0 + 146, sub, font(REG, 40), MUTED)
+        # Sous-titre sur une ou deux lignes (« \n ») : une ligne trop longue toucherait la colonne voisine.
+        for i, line in enumerate(sub.split("\n")):
+            centered(d, cx, y0 + 146 + i * 52, line, font(REG, 40), MUTED)
     centered(d, W / 2, 1330, t["foot"], font(BOLD, 52), BLUE)
     assert img.size == (W, H) and img.mode == "RGB"
     img.save(f"{OUT}/schema-{lang}.png", optimize=True)

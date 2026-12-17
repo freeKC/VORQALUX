@@ -24,6 +24,19 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(MemoryLayout<vqrx_result>.size, 80)
         XCTAssertEqual(MemoryLayout<vqtx_prepared>.size, 88)
         XCTAssertEqual(MemoryLayout<vqtx_start_info>.size, 48)
+        // Structures dont Swift écrit struct_size en ENTRÉE (valeur = stride, le sizeof du C).
+        XCTAssertEqual(MemoryLayout<vqrx_config>.stride, 88)
+        XCTAssertEqual(MemoryLayout<vqrx_frame>.stride, 64)
+        XCTAssertEqual(MemoryLayout<vqrx_progress_info>.stride, 80)
+        XCTAssertEqual(MemoryLayout<vqtx_surface>.stride, 48)
+        XCTAssertEqual(MemoryLayout<vqrx_offer>.stride, MemoryLayout<vqrx_offer>.size)
+        XCTAssertEqual(MemoryLayout<vqrx_result>.stride, MemoryLayout<vqrx_result>.size)
+    }
+
+    func testLinkedLibraryIdentity() {
+        let lines = EngineInfo.lines()
+        XCTAssertEqual(lines.first, "ABI : réception 3.0, émission 3.0")
+        XCTAssertEqual(lines.count, 3)
     }
 
     func testInvalidHandlesAreRefused() {
@@ -58,6 +71,10 @@ final class LibraryTests: XCTestCase {
         defer { rx.destroy() }
 
         let size = info.frameWidth * info.frameHeight
+        // Pas de ligne plus grand que la largeur, comme une vraie caméra (bytesPerRowOfPlane).
+        let stride = info.frameWidth + 64
+        let paddedLength = (info.frameHeight - 1) * stride + info.frameWidth
+        var padded = [UInt8](repeating: 0, count: paddedLength)
         var staged = [UInt8](repeating: 0, count: size)
         var shown = [UInt8](repeating: 0, count: size)
         var reserved = false
@@ -75,9 +92,14 @@ final class LibraryTests: XCTestCase {
             if try tx.onVsync(tNs: t) == .show {
                 swap(&staged, &shown)
                 reserved = false
-                let s = shown.withUnsafeBufferPointer { b in
-                    rx.submit(y: b.baseAddress!, length: size, width: info.frameWidth, height: info.frameHeight,
-                              rowStride: info.frameWidth, timestampNs: Int64(number * 8_333_333), frameNumber: number, droppedBefore: 0)
+                for row in 0..<info.frameHeight {
+                    let from = row * info.frameWidth
+                    padded.replaceSubrange(row * stride..<(row * stride + info.frameWidth),
+                                           with: shown[from..<(from + info.frameWidth)])
+                }
+                let s = padded.withUnsafeBufferPointer { b in
+                    rx.submit(y: b.baseAddress!, length: paddedLength, width: info.frameWidth, height: info.frameHeight,
+                              rowStride: stride, timestampNs: Int64(number * 8_333_333), frameNumber: number, droppedBefore: 0)
                 }
                 XCTAssertTrue(s >= 0 || s == VQ.eQueueFull, "vqrx_submit_frame : \(s)")
                 number += 1

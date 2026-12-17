@@ -19,7 +19,6 @@
 "home.send_line" = "Show a file on this phone's screen so that another device can capture it.";
 "home.receive_line" = "Use the camera to capture a file shown on another screen.";
 "about.version" = "Version %@";
-"about.prototype" = "Research prototype.";
 "about.offline" = "Works offline: no internet connection, and nothing is sent back to the sending device.";
 "about.credit" = "A project by APROGSYS (aprogsys.com). Website: vorqalux.com.";
 "about.flicker_title" = "Flashing screen";
@@ -70,11 +69,9 @@
 /* Send */
 "send.intro" = "Choose the file to send. It stays on this phone: nothing goes through the internet.";
 "send.safety_title" = "Warning: flashing screen";
-"send.safety_text" = "During sending, this phone's screen changes image about 20 times per second, at full brightness. This flicker may trigger seizures in people with photosensitive epilepsy and is unpleasant for anyone. Do not look at the screen: turn it towards the other device's camera.";
-"send.safety_how" = "The phone switches to landscape. A tap anywhere on the screen, going back to the Home Screen or locking the phone stops sending at once.";
+"send.safety_text" = "During sending, the screen flashes quickly at full brightness. This may trigger seizures in people with photosensitive epilepsy. Do not look at it: turn it towards the other device's camera. A tap on the screen stops sending.";
 "send.instruction" = "Hold this screen in front of the other device's camera. Keep it going until the other device shows File received.";
 "send.touch_to_stop" = "Touch the screen to stop.";
-"send.flicker_soon" = "The screen is about to flicker";
 "send.countdown" = "Starting in %d s";
 "send.auto_stopped" = "The automatic start was interrupted.";
 "send.estimated" = "Estimated time: at least %@";

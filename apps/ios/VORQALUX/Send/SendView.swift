@@ -38,13 +38,13 @@ struct SendView: View {
         }
         .fullScreenCover(isPresented: emitting) {
             if let tx = model.tx {
-                EmitterScreen(tx: tx) { cause in model.emissionEnded(cause) }
+                EmitterScreen(tx: tx) { cause, report in model.emissionEnded(cause, report: report) }
                     .ignoresSafeArea()
                     .statusBarHidden(true)
                     .persistentSystemOverlays(.hidden)
             } else {
+                // Pendant la fermeture (tx déjà rendu) : rien d'autre qu'un fond noir.
                 Color.black.ignoresSafeArea()
-                    .onAppear { model.emissionEnded(.failed) }
             }
         }
         .onChange(of: scenePhase) { phase in
@@ -89,21 +89,18 @@ struct SendView: View {
     private var warning: some View {
         switch model.step {
         case .safetyScreen:
+            // Le seul avertissement, court, avant le premier envoi (accord gardé ensuite).
             Text(L10n.tr("send.safety_title")).font(.title3.bold()).foregroundColor(Brand.warning)
             para(L10n.tr("send.safety_text"))
-            para(L10n.tr("send.safety_how"))
             fileAndEstimate
-            para(L10n.tr("send.instruction"))
             PrimaryButton(title: L10n.tr("common.i_understand")) { model.acceptWarning() }
             SecondaryButton(title: L10n.tr("common.cancel")) { model.decline() }
         case .countdown:
-            Text(L10n.tr("send.flicker_soon")).font(.title3.bold()).foregroundColor(Brand.warning)
-            if let c = model.countdown { Text(L10n.tr("send.countdown", c)).font(.title2) }
+            if let c = model.countdown { Text(L10n.tr("send.countdown", c)).font(.title2.bold()) }
             fileAndEstimate
             para(L10n.tr("send.instruction"))
             SecondaryButton(title: L10n.tr("common.cancel")) { model.decline() }
         case .manual:
-            Text(L10n.tr("send.flicker_soon")).font(.title3.bold()).foregroundColor(Brand.warning)
             para(L10n.tr("send.auto_stopped"))
             fileAndEstimate
             para(L10n.tr("send.instruction"))

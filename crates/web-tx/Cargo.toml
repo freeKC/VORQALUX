@@ -32,6 +32,9 @@ serde_json = "=1.0.154"
 # l'application Android (vq-ffi-tx, moteur sans JNI), et SHA-256 des trames.
 [dev-dependencies]
 vq-ffi-tx = { path = "../ffi-tx" }
+# Session de réception temps réel de l'application Android (FastSession), aux réglages par défaut,
+# pour prouver que les trames de chaque vitesse se lisent sans réglage (tests/reception.rs).
+vorqalux-rx = { path = "../vorqalux-rx" }
 sha2 = "=0.11.0"
 
 [workspace]

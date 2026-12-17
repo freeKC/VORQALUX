@@ -139,14 +139,15 @@ final class SendModel: ObservableObject {
                 refused = SendEstimate.refusal(fromJSON: json) != nil
                 seconds = SendEstimate.seconds(fileSize: size, netKioS: SendEstimate.netKioS(fromJSON: json))
             }
+            let (isRefused, estimate) = (refused, seconds)
             DispatchQueue.main.async {
                 guard self.phase == .preparing, self.tx === t else { return }
-                if refused {
+                if isRefused {
                     self.phase = .failed
                     self.adviceKey = SendStop.tooSmall.adviceKey
                     return
                 }
-                self.estimateSeconds = seconds
+                self.estimateSeconds = estimate
                 self.phase = .warning
                 if self.consent { self.startCountdown() }
             }
@@ -239,8 +240,12 @@ final class SendModel: ObservableObject {
     }
 
     /// Fin de l'émission (bilan déjà fait par l'écran d'émission).
-    func emissionEnded(_ cause: SendStop) {
+    func emissionEnded(_ cause: SendStop, report: String = "") {
+        // Une seule fin par émission : SwiftUI peut réévaluer l'écran d'émission pendant sa
+        // fermeture, un second appel ne doit pas fausser le bilan.
+        guard phase == .emitting else { return }
         stopCause = cause
+        if !report.isEmpty { detail = report }
         adviceKey = cause.adviceKey
         phase = cause == .tooSmall || cause == .orientation ? .failed : .done
         let old = tx

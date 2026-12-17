@@ -377,13 +377,14 @@ def main() -> int:
             "no-referrer": r'Referrer-Policy "no-referrer"',
             "Permissions-Policy": r'Permissions-Policy "camera=\(\), microphone=\(\), geolocation=\(\)"',
             "cache long à empreinte": r"max-age=31536000, immutable",
-            "HSTS": r'Strict-Transport-Security "max-age=\d+"',
+            # Sans condition : %{HTTPS} ne vaut pas « on » derrière le mandataire TLS de l'hébergeur.
+            "HSTS": r'Strict-Transport-Security "max-age=\d+"[ \t]*$',
             "HTML no-cache": r'FilesMatch "\\\.html\$"[\s\S]*?no-cache',
             "compression": r"<IfModule mod_deflate\.c>",
             "en-têtes sous IfModule": r"<IfModule mod_headers\.c>",
         }
         for label, rx in needed.items():
-            if not re.search(rx, text):
+            if not re.search(rx, text, re.M):
                 err(f".htaccess : directive manquante ({label})")
         # Caméra : refusée partout ; permise au site lui-même sur la page Essayer, et seulement si le
         # récepteur dans le navigateur est installé sous /demo/.
@@ -506,6 +507,19 @@ def main() -> int:
         if pg is None or not epi.search(" ".join(pg.text_parts).replace("\u00a0", " ")):
             err(f"{ref} : l'avertissement de photosensibilité de référence manque")
 
+    # 8 quinquies. Aucun calque décoratif fixe au-dessus de la trame : une page qui porte l'émetteur
+    # porte la classe has-sender, et la feuille de style y supprime le grain (body::before, fixe,
+    # z-index 100). L'essai sans tête compare en plus les pixels de la trame à l'écran.
+    css_all = "".join(f.read_text(encoding="utf-8") for f in dist.rglob("*.css") if demo_dir not in f.parents)
+    if "body.has-sender::before { content: none; display: none; }" not in css_all:
+        err("feuille de style : le grain n'est pas supprimé sur les pages de l'émetteur (body.has-sender::before)")
+    for f in sorted(dist.rglob("*.html")):
+        if demo_dir in f.parents:
+            continue
+        raw = f.read_text(encoding="utf-8")
+        if 'class="sender-zone"' in raw and not re.search(r'<body class="[^"]*\bhas-sender\b', raw):
+            err(f"{f.relative_to(dist).as_posix()} : zone d'émission sans la classe has-sender sur <body>")
+
     # 9. Éditeur et hébergeur (mentions légales).
     owner = site.get("owner", {})
     if not owner.get("publisher") or not (owner.get("host") or {}).get("name"):
@@ -519,6 +533,8 @@ def main() -> int:
     repo_rx = re.compile(re.escape(urlsplit(site["repo"]).netloc + urlsplit(site["repo"]).path), re.I)
     mail_rx = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
     old_owner = re.compile("free" + "kc", re.I)
+    svg_rx = re.compile(r"onde radio|radio waves?|sans radio|no radio(?! link)|radio-free|"
+                        r"prototype de recherche|research prototype", re.I)
     for f in dist.rglob("*"):
         if not f.is_file() or (f.suffix not in TEXT_EXT and f.name != ".htaccess"):
             continue
@@ -529,6 +545,11 @@ def main() -> int:
         if m:
             msg = f"{rel} : ancien nom d'éditeur hors de l'adresse du dépôt"
             (warns.append(msg + " (paquet du composant, à voir avec son lot)") if in_demo else err(msg))
+        if f.suffix == ".svg":
+            # Texte dessiné dans les SVG : mêmes formules refusées que dans les pages.
+            m = svg_rx.search(text)
+            if m:
+                err(f"{rel} : formule refusée dans le dessin « {m.group(0)} »")
         if not in_demo:
             for addr in set(mail_rx.findall(text)):
                 if addr.lower() != allowed_mail:

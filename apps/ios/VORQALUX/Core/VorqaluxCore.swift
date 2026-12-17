@@ -114,3 +114,16 @@ enum HostClock {
         s <= 0 ? 0 : UInt64((s * 1_000_000_000).rounded())
     }
 }
+
+/// Identité de la bibliothèque liée (« Détails » de l'écran À propos). Appelle aussi les
+/// fonctions que seuls les essais emploieraient sinon (versions d'ABI, identité JSON) : elles
+/// restent ainsi liées dans l'application quelle que soit la configuration.
+enum EngineInfo {
+    static func lines() -> [String] {
+        func abi(_ v: UInt32) -> String { "\(v >> 16).\(v & 0xFFFF)" }
+        var out = ["ABI : réception \(abi(vqrx_abi_version())), émission \(abi(vqtx_abi_version()))"]
+        if let rx = CText.read({ vqrx_engine_info_json($0, $1, $2) }).text { out.append(rx) }
+        if let tx = CText.read({ vqtx_engine_info_json($0, $1, $2) }).text { out.append(tx) }
+        return out
+    }
+}

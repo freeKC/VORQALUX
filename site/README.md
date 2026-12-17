@@ -179,7 +179,11 @@ meta) ou `search_console.file_name` (fichier `google….html` écrit à la racin
    `state_published`) ; le bouton de téléchargement, l'empreinte, les instructions `install` de la
    page Télécharger et le lien de la page Essayer apparaissent seuls. Exemple, APK Android sur
    GitHub Releases : canal `direct` d'`android`, `url` de la release et `sha256` de l'APK, rien
-   d'autre à toucher.
+   d'autre à toucher. Si le résumé d'avant publication dit « rien n'est encore
+   publié », écrire à l'avance `summary_published` (anglais et français) : il remplace `summary`
+   sur la page Télécharger et dans les données structurées dès qu'un canal de la cible a une `url`
+   (cas de Windows : installateur signé, installation sans droits d'administrateur, « Envoyer
+   vers »).
 4. `python site/build.py && python site/check.py`, puis déposer `site/dist/`.
 
 Règles : ne jamais mettre d'URL pour un canal non publié ; ne jamais mettre le lien réservé aux
@@ -232,23 +236,40 @@ page suit aussi l'événement `vorqalux-state` pour afficher l'état de l'émett
 
 Zone d'envoi : la macro `{{sender-zone}}` (page Essayer, en haut) et `{{sender-zone:lazy}}`
 (accueil, juste sous le bandeau, ancre `#send` ou `#envoyer` du bouton principal) écrivent la même
-zone : avertissement court, fichier de démonstration, composant, repli, lien vers l'application qui
-reçoit. Sur l'accueil, `site.js` ne charge `/demo/vorqalux-sender.js` (et donc le `.wasm`) qu'au
+zone : fichier de démonstration, composant, repli, lien vers l'application qui reçoit. Sur l'accueil, `site.js` ne charge `/demo/vorqalux-sender.js` (et donc le `.wasm`) qu'au
 premier défilement vers la zone ou à la première interaction avec elle ; sans paquet, la page ne lie
 aucun script de `/demo/` et garde le repli. Le site n'emploie que les attributs, méthodes et
 événements publics du composant.
 
-La zone est présentée comme l'écran du site (format 16:9, toute la largeur utile, sans marge
-intérieure ni rien par-dessus la trame) ; « Choisir un fichier » et le dépôt sur la zone passent par
-`prepare()`. Pendant l'émission (états `arming`, `sending`, `suspended` de `vorqalux-state`), la
+La zone est présentée comme l'écran du site (toute la largeur utile, sans marge intérieure ni rien
+par-dessus la trame). Le composant tient lui-même son cadre en 16:9 (`aspect-ratio` de l'élément,
+hauteur minimale 240 px), borné à la hauteur visible moins `--vorqalux-reserved-height`, et se
+recentre au départ (`scrollIntoView`). `site.js` mesure ce que la page réserve (marge de défilement
+du haut, au moins la hauteur de l'en-tête collant ; rangée du fichier de démonstration et ligne
+d'état ; bordure, écart et pied de l'écran) et le donne au composant, ainsi que comme marges de
+défilement de l'élément : l'écran entier, son pied et le bouton du fichier de démonstration restent
+dans la fenêtre avant et après « Démarrer » (contrôlé à 1366 × 657, 1440 × 900, 1600 × 870,
+1920 × 1080 et 360 × 640). Sous 24 rem, l'en-tête reste sur une ligne. « Choisir un fichier », les commandes (Démarrer, Démarrer en plein écran, Plein écran,
+Arrêter) et l'avertissement unique sont dans le composant ; le site garde le bouton du fichier de
+démonstration et le dépôt d'un fichier autour de l'écran, qui passent par `prepare()`. Pendant l'émission (états `arming`, `sending`, `suspended` de `vorqalux-state`), la
 page coupe ses animations et les rétablit ensuite.
+
+Trame exacte au pixel : aucun calque décoratif ne recouvre l'écran d'émission, à aucun moment. Le
+grain du site (`body::before`, fixe, `z-index` 100) n'existe pas sur les pages qui portent la zone :
+`build.py` leur donne la classe `has-sender` et la feuille de style y supprime le grain ;
+`check.py` vérifie les deux. Preuve : `tools/trame_pixels.mjs` (émission réelle dans la page,
+boucle d'affichage figée, capture d'écran de la zone du canvas) et `tools/trame_pixels.py`
+(comparaison au contenu du canvas) ; attendu : 0 pixel différent, aux échelles 1, 1,25 et 1,5, en
+clair et en sombre.
 
 Mettre l'émetteur sur un autre site : `{{web-embed}}` (page Développeurs, ancre `#embed`) écrit le
 pas-à-pas en trois étapes ; `{{web-embed:short}}` en donne le rappel. Le lien de téléchargement du
 paquet vient de `sdk` › `web` › `package` (`url` et `sha256`) de `data/targets.json` ; vide, la page
 renvoie à la construction depuis le dépôt. Les extraits portent `data-check="web-sender"` :
-`check.py` vérifie leurs attributs, fichiers, ligne de style et besoins du serveur contre le README
-du composant. Un bouton « Copier » est ajouté par `site.js` aux blocs `data-copy`.
+`check.py` vérifie leurs attributs (dont `speed`), fichiers, ligne de style et besoins du serveur
+contre le README du composant. Le pas-à-pas suit l'archive du composant : deux fichiers à copier
+(`vorqalux-sender.js`, `vorqalux-sender.wasm`), et les deux pages d'exemple `choose-a-file.html` et
+`send-this-file.html`. Un bouton « Copier » est ajouté par `site.js` aux blocs `data-copy`.
 
 Chemins du dépôt : toujours `{{repo:@clé}}` (lien) et `{{repo-path:@clé}}` (texte), clés de la table
 `repo_paths` de `data/site.json` ; `check.py` refuse un chemin écrit en dur dans les pages ou dans
@@ -283,7 +304,7 @@ lien symbolique ; noms de fichiers en ASCII minuscule sans espace, contrôlés p
   `frame-ancestors 'none'`, aucun tiers), `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: no-referrer`, `Permissions-Policy` sans caméra, micro ni géolocalisation
   (caméra permise au site lui-même sur la page Essayer, dans un bloc `<If>`, si le récepteur est
-  installé) ; `Strict-Transport-Security` (un an) seulement quand la requête arrive en HTTPS ;
+  installé) ; `Strict-Transport-Security` (un an), envoyé sans condition parce que le TLS se termine chez l'hébergeur en amont d'Apache (un navigateur l'ignore en http, RFC 6797 § 8.1) ;
 - cache : un an (`immutable`) pour `site.<empreinte>.css` et `demo.<empreinte>.js`, un jour pour
   les autres fichiers, `no-cache` pour le HTML ;
 - compression `mod_deflate` sous `<IfModule>`.
@@ -316,4 +337,9 @@ que dans l'adresse du dépôt, ou si une adresse électronique autre que `contac
 Il refuse aussi les formules de contournement (« interdit … passez », « contourner », « bypass »),
 « aucune onde radio » et ses variantes (on écrit « aucune liaison radio nécessaire au transfert »),
 et toute phrase qui accole SHA-256 à « confidentiel », « secret » ou « protégé » : SHA-256 dit
-l'intégrité, pas la confidentialité.
+l'intégrité, pas la confidentialité. Dans le texte des SVG servis, il refuse « onde radio », « no radio », « prototype de
+recherche » et leurs variantes ; les images matricielles (PNG, WebP) se vérifient à l'œil, et
+l'écran « À propos » de l'application n'est plus repris parce qu'il affiche « Prototype de
+recherche ». Le schéma de principe `assets/diagrams/07-principe-{fr,en}.png` est produit par
+`apps/android/store/sources/legender.py` à partir de `schema-illustration.png` (illustration sans
+texte), puis réduit par `tools/derive_images.py`.

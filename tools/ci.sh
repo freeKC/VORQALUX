@@ -33,7 +33,14 @@
 #      tests natifs (trames de l'émission native du téléphone, attendu.txt), module .wasm, puis
 #      node tools/web_tx.mjs controle (trames du module identiques à l'émission native) et
 #      aller-retour (trames du module relues par `vorqalux-lab fast-decode`, construit ici :
-#      fichier reconstruit, changement de taille poursuivi).
+#      fichier reconstruit, changement de taille poursuivi, passage de la page au plein écran) ;
+#      paquet Web : tools/build-web.sh --archive (quatre fichiers et archive à télécharger),
+#      puis node tools/web_page.mjs dans un navigateur SANS TÊTE (Chrome ou Edge ; son absence
+#      est un échec) sur la page de démonstration et sur les deux pages d'exemple de l'archive ;
+#      récepteur Web crates/web-rx (hors workspace, IND-I3-03) : bash tools/build-web-rx.sh
+#      --controles (fmt, clippy, tests natifs, paquet, node tools/web_rx.mjs controle avec le
+#      module de l'émetteur, puis Chrome ou Edge sans tête avec une fausse caméra :
+#      tools/web_rx_page.mjs ; sans navigateur, l'étape échoue).
 #   7. SDK Kotlin (relecture MIG-10, C2) : bibliothèques hôtes vorqalux_rx et vorqalux_tx
 #      construites, puis essai JVM du SDK (gradle :sdk:testDebugUnitTest, hors ligne) sur elles ;
 #      BLOQUANT quand Java et apps/android/gradlew sont là (au moins un essai, aucun ignoré,
@@ -173,6 +180,20 @@ web_aller_retour() {
   [ -x "$cli" ] || cli="$cli.exe"
   node tools/web_tx.mjs aller-retour "$module_web" "$cli" "$sortie/web_aller_retour"
 }
+web_paquet() {
+  bash tools/build-web.sh --archive --sortie "$sortie/web_paquet/demo" -j "$j"
+}
+web_page() {
+  command -v node > /dev/null 2>&1 || { echo "Node absent : page Web NON EXÉCUTÉE"; return 1; }
+  node tools/web_page.mjs "$sortie/web_paquet/demo"
+}
+web_exemples() {
+  command -v node > /dev/null 2>&1 || { echo "Node absent : exemples Web NON EXÉCUTÉS"; return 1; }
+  local d
+  d="$(find "$sortie/web_paquet" -maxdepth 1 -type d -name 'vorqalux-sender-*' | head -n 1)"
+  [ -n "$d" ] || { echo "dossier de l'archive absent"; return 1; }
+  node tools/web_page.mjs "$d" --exemples
+}
 etapes_wasm() {
   local c
   for c in vq-wire vq-content vq-fountain vq-frame vq-softfec vq-p0 vq-ff1 vq-sched vq-phy vq-fast vq-rx vq-abi vorqalux-tx; do
@@ -189,6 +210,14 @@ etapes_wasm() {
   tail -1 "$sortie/web_node.txt" | sed 's/^/      /'
   etape web_aller_retour oui web_aller_retour
   tail -1 "$sortie/web_aller_retour.txt" | sed 's/^/      /'
+  etape web_paquet oui web_paquet
+  grep -E '^vorqalux-sender-.*\.zip' "$sortie/web_paquet.txt" | sed 's/^/      /'
+  etape web_page oui web_page
+  tail -1 "$sortie/web_page.txt" | sed 's/^/      /'
+  etape web_exemples oui web_exemples
+  tail -1 "$sortie/web_exemples.txt" | sed 's/^/      /'
+  etape web_rx oui bash tools/build-web-rx.sh --controles --tx "$module_web" -j "$j"
+  tail -1 "$sortie/web_rx.txt" | sed 's/^/      /'
 }
 
 echo "== tools/ci.sh : journaux dans $sortie"

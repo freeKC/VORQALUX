@@ -1,0 +1,493 @@
+// Contrôles du récepteur WebAssembly (crates/web-rx, IND-I3-01, IND-I3-03) sous Node, sans
+// dépendance npm.
+//
+//   node tools/web_rx.mjs controle RX.wasm TX.wasm
+//     (a) le module de réception reconstruit un fichier émis par le module de l'émetteur Web
+//         (crates/web-tx, branche de l'émetteur Web) : SHA-256 du fichier remis égal à celui de
+//         la source, aussi après un changement de taille de trame en cours d'émission
+//         (`vq_web_restart`) ; SIMULATION « image directe » : caméra fixe, une image caméra
+//         toutes les 33,3 ms, un état toutes les 50 ms, pixels de la trame copiés tels quels ;
+//     interface : seule importation `vorqalux.now_ms` ; question avant toute écriture (stockage
+//         vide), réponse à une question remplacée refusée, refus (« Refuser ») sans nouvelle
+//         question ni écriture, fichier trop gros (session bornée) annoncé par son nom sans
+//         question ni écriture, images RGBA et BGRA (pas de rangée élargi) et plan Y décalé
+//         (disposition d'une VideoFrame I420) décodés comme la luminance, refus propres sans
+//         piège (tampon nul ou trop grand, dimensions, bornes, format, remise avant la fin) ;
+//     protocole du Worker : le moteur de web/receiver/vorqalux-receiver.js (createEngine, le
+//         code exécuté dans le Worker du composant) ouvre une session, décode, transmet la
+//         question, l'accord, remet le fichier en Blob (SHA-256 égal) ; une image d'une session
+//         close est ignorée ; après un piège du module (simulé), l'erreur est fatale et la
+//         session suivante repart sur une instance neuve ;
+//     refus gardé par la page et rejoué à l'ouverture d'une session ; nom hostile (`rapport` +
+//         U+202E + `gpj.exe`) assaini partout ;
+//     règles pures du composant : cadre de visée sur l'image (containRect), pourcentage jamais à
+//         100 avant la fin (percentOf), politique de verrouillage des réglages de la caméra
+//         (LockPolicy), diagnostic sans identifiant de caméra (publicSettings).
+//
+//   node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile]
+//     Vidéo Y4M (I420, 30 i/s ; défaut 1920 × 1080, trame 1904 × 1064 au programme complet, c6
+//     compris) pour la fausse caméra de Chrome (--use-file-for-fake-video-capture) : 1 s noire
+//     (recherche), puis la trame de l'émetteur Web (zone = image moins 8 pixels de chaque côté),
+//     un état toutes les 50 ms. --nom-hostile : fichier nommé `rapport` + U+202E + `gpj.exe`. Rend
+//     sur la sortie standard le JSON du fichier émis (nom, taille, SHA-256). Aucune image n'est
+//     affichée.
+//
+// Code de retour : 0 si tout concorde, 1 sinon, 2 si les arguments ou fichiers sont illisibles.
+import { readFileSync, openSync, writeSync, closeSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const [mode, ...reste] = process.argv.slice(2);
+const opt = (nom, defaut) => {
+  const i = reste.indexOf(nom);
+  if (i < 0) return defaut;
+  const v = reste[i + 1];
+  reste.splice(i, 2);
+  return v;
+};
+if (!["controle", "y4m"].includes(mode)) {
+  console.error("usage : node tools/web_rx.mjs controle RX.wasm TX.wasm\n"
+    + "        node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile]");
+  process.exit(2);
+}
+
+let echecs = 0;
+const controle = (ok, message) => {
+  console.log(`${ok ? "OK    " : "ÉCHEC "} ${message}`);
+  if (!ok) echecs += 1;
+};
+const sha256 = (b) => createHash("sha256").update(b).digest("hex");
+const lire = (chemin) => {
+  try {
+    return readFileSync(chemin);
+  } catch (e) {
+    console.error(`lecture impossible : ${e.message}`);
+    process.exit(2);
+  }
+};
+
+/** Fichier d'essai : xorshift32, octet de poids faible (même générateur que tools/web_tx.mjs). */
+function fichier(taille, graine = 0x5eb0c0de) {
+  const d = new Uint8Array(taille);
+  let x = graine >>> 0;
+  for (let i = 0; i < taille; i += 1) {
+    x ^= x << 13; x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5; x >>>= 0;
+    d[i] = x & 0xff;
+  }
+  return d;
+}
+
+/** Émetteur Web (module crates/web-tx) : une émission par instance. */
+async function emetteur(moduleTx, nom, data) {
+  const inst = await WebAssembly.instantiate(moduleTx, { vorqalux: { progress() {} } });
+  const x = inst.exports;
+  const texte = () => new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.vq_web_text_ptr(), x.vq_web_text_len()));
+  const p = x.vq_web_input(data.length);
+  if (p === 0) throw new Error(texte());
+  new Uint8Array(x.memory.buffer, p, data.length).set(data);
+  const n = new TextEncoder().encode(nom);
+  new Uint8Array(x.memory.buffer, x.vq_web_name(n.length), n.length).set(n);
+  if (x.vq_web_prepare() !== 1) throw new Error(texte());
+  const info = JSON.parse(texte());
+  let v = null;
+  return {
+    info,
+    demarrer(w, h, compteur) {
+      if (x.vq_web_start(w, h, 60, compteur >>> 0) !== 1) throw new Error(texte());
+      v = JSON.parse(texte());
+      return v;
+    },
+    reprendre(w, h) {
+      if (x.vq_web_restart(w, h, 60) !== 1) throw new Error(texte());
+      v = JSON.parse(texte());
+      return v;
+    },
+    /** État suivant (luminance) et sa trame. */
+    suivant() {
+      if (x.vq_web_next(1) !== 1) throw new Error(texte());
+      return { img: new Uint8Array(x.memory.buffer, x.vq_web_frame_ptr(), x.vq_web_frame_len()).slice(), v };
+    },
+  };
+}
+
+/** Image caméra `cam` : zone centrée (zone = `zone`), trame à son origine, fond noir. */
+function camera(cam, zone, etat, image = new Uint8Array(cam[0] * cam[1])) {
+  image.fill(0);
+  const { img, v } = etat;
+  const ox = Math.floor((cam[0] - zone[0]) / 2) + v.origin_x;
+  const oy = Math.floor((cam[1] - zone[1]) / 2) + v.origin_y;
+  for (let r = 0; r < v.frame_height; r += 1) image.set(img.subarray(r * v.frame_width, (r + 1) * v.frame_width), (oy + r) * cam[0] + ox);
+  return image;
+}
+
+if (mode === "y4m") {
+  const [cheminTx, sortie] = reste;
+  const taille = Number(opt("--taille", "65536"));
+  const cam = (opt("--cam", "1920x1080")).split("x").map(Number);
+  const iH = reste.indexOf("--nom-hostile");
+  const nom = iH >= 0 ? "rapport\u202Egpj.exe" : "camera-web.bin";
+  if (iH >= 0) reste.splice(iH, 1);
+  const secondes = Number(opt("--secondes", "6"));
+  if (!cheminTx || !sortie || !(taille > 0) || cam.length !== 2) {
+    console.error("usage : node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile]");
+    process.exit(2);
+  }
+  const moduleTx = await WebAssembly.compile(lire(cheminTx));
+  const data = fichier(taille, 0x0f4ce);
+  const tx = await emetteur(moduleTx, nom, data);
+  const zone = [cam[0] - 16, cam[1] - 16];
+  const v = tx.demarrer(zone[0], zone[1], 0x2a2a2a2a);
+  const fd = openSync(sortie, "w");
+  writeSync(fd, Buffer.from(`YUV4MPEG2 W${cam[0]} H${cam[1]} F30:1 Ip A1:1 C420jpeg\n`, "latin1"));
+  const chroma = Buffer.alloc((cam[0] / 2) * (cam[1] / 2) * 2, 128);
+  const noir = new Uint8Array(cam[0] * cam[1]);
+  const image = new Uint8Array(cam[0] * cam[1]);
+  const entete = Buffer.from("FRAME\n", "latin1");
+  let rang = -1;
+  let etat = null;
+  let n = 0;
+  for (let k = 0; k < 30; k += 1, n += 1) writeSync(fd, entete), writeSync(fd, noir), writeSync(fd, chroma);
+  for (let k = 0; k * 1000 / 30 < secondes * 1000; k += 1, n += 1) {
+    const voulu = Math.floor((k * 1000 / 30) / 50);
+    while (rang < voulu) { etat = tx.suivant(); rang += 1; }
+    writeSync(fd, entete);
+    writeSync(fd, camera(cam, zone, etat, image));
+    writeSync(fd, chroma);
+  }
+  closeSync(fd);
+  console.log(JSON.stringify({ name: nom, size: taille, sha256: sha256(data), frames: n,
+    camera: cam, frame: [v.frame_width, v.frame_height], module: v.module, program: v.program, states: rang + 1 }));
+  process.exit(0);
+}
+
+// ------------------------------------------------------------------------------- controle
+const [cheminRx, cheminTx] = reste;
+if (!cheminRx || !cheminTx) {
+  console.error("usage : node tools/web_rx.mjs controle RX.wasm TX.wasm");
+  process.exit(2);
+}
+const octetsRx = lire(cheminRx);
+const moduleRx = await WebAssembly.compile(octetsRx);
+const moduleTx = await WebAssembly.compile(lire(cheminTx));
+console.log(`node ${process.version} ; récepteur ${cheminRx} : ${octetsRx.length} octets ; émetteur ${cheminTx}`);
+const imports = WebAssembly.Module.imports(moduleRx);
+controle(imports.length === 1 && imports[0].module === "vorqalux" && imports[0].name === "now_ms" && imports[0].kind === "function",
+  `importations du récepteur : ${JSON.stringify(imports)}`);
+
+/** Instance du récepteur et fonctions d'appel. */
+async function recepteur(maxFichier = 0) {
+  const inst = await WebAssembly.instantiate(moduleRx, { vorqalux: { now_ms: () => performance.now() } });
+  const x = inst.exports;
+  const texte = () => new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.vq_rx_text_ptr(), x.vq_rx_text_len()));
+  if (x.vq_rx_open(maxFichier) !== 1) throw new Error(texte());
+  const etat = () => { if (x.vq_rx_status() !== 1) throw new Error(texte()); return JSON.parse(texte()); };
+  return {
+    x, texte, etat,
+    /** Écrit `octets` dans le tampon d'image et soumet ; rend le code. */
+    soumettre(octets, fmt, w, h, decalage, pas, ts, perdues = 0) {
+      const p = x.vq_rx_frame_buffer(octets.length);
+      if (p === 0) return -100;
+      new Uint8Array(x.memory.buffer, p, octets.length).set(octets);
+      return x.vq_rx_submit(fmt, w, h, decalage, pas, ts, perdues);
+    },
+    exporter() {
+      if (x.vq_rx_export_open() !== 1) throw new Error(texte());
+      const info = JSON.parse(texte());
+      const parts = [];
+      for (;;) {
+        const n = x.vq_rx_export_read(100_000);
+        if (n < 0) throw new Error(texte());
+        if (n === 0) break;
+        parts.push(new Uint8Array(x.memory.buffer, x.vq_rx_out_ptr(), n).slice());
+      }
+      if (x.vq_rx_export_finish() !== 1) throw new Error(texte());
+      return { info, data: Buffer.concat(parts), bilan: JSON.parse(texte()) };
+    },
+  };
+}
+
+/**
+ * Réception d'une émission : images caméra toutes les 33,3 ms (état toutes les 50 ms), accord à
+ * la question ; `plan` : liste de [zone, nombre d'états] (le second segment et les suivants
+ * reprennent l'émission, `vq_web_restart`). Rend le bilan.
+ */
+async function aller(nom, taille, cam, plan, opts = {}) {
+  const data = fichier(taille);
+  const tx = await emetteur(moduleTx, nom, data);
+  const rx = await recepteur(opts.max || 0);
+  const image = new Uint8Array(cam[0] * cam[1]);
+  let t = 0, question = null, stockageAvant = null, complet = null, images = 0, etats = 0;
+  const trames = [];
+  for (let s = 0; s < plan.length && complet === null; s += 1) {
+    const [zone, nEtats] = plan[s];
+    const v = s === 0 ? tx.demarrer(zone[0], zone[1], 0x7777aaaa) : tx.reprendre(zone[0], zone[1]);
+    trames.push(`${zone.join("x")} → ${v.frame_width}x${v.frame_height} M ${v.module} ${v.program}`);
+    let fin = t + nEtats * 50;
+    let rang = -1, etat = null;
+    const debut = t;
+    for (; t < fin && complet === null; t += 1000 / 30) {
+      const voulu = Math.floor((t - debut) / 50);
+      while (rang < voulu) { etat = tx.suivant(); rang += 1; etats += 1; }
+      const r = rx.soumettre(camera(cam, zone, etat, image), 1, cam[0], cam[1], 0, cam[0], t + 1, 0);
+      if (r !== 1) throw new Error(`image : ${r} ${rx.texte()}`);
+      images += 1;
+      const e = rx.etat();
+      if (e.phase === "question" && question === null) {
+        question = e.question;
+        stockageAvant = e.storage_bytes;
+        if (!opts.refuser) rx.x.vq_rx_answer(e.question.seq, 1);
+      }
+      if (e.phase === "complete") complet = { images, s };
+      if (opts.surImage) opts.surImage(rx, e);
+    }
+  }
+  const e = rx.etat();
+  let remise = null;
+  if (e.phase === "complete") remise = rx.exporter();
+  return { data, tx, rx, e, question, stockageAvant, complet, images, etats, trames, remise };
+}
+
+// (a) Aller-retour : une taille.
+{
+  const r = await aller("essai-web.bin", 300_000, [1280, 720], [[[1264, 704], 400]]);
+  const ok = r.complet && r.remise && r.remise.bilan.verified && sha256(r.remise.data) === sha256(r.data)
+    && r.remise.info.name === "essai-web.bin" && r.remise.info.size === 300_000;
+  controle(ok, `(a) 300 000 octets, trame ${r.trames[0]} dans une image 1280x720 : question « ${r.question?.name} » (${r.question?.size} octets) avec un stockage de ${r.stockageAvant} octet(s), fichier reconstruit à l'image ${r.complet?.images} (${r.etats} états émis), SHA-256 remis ${r.remise ? sha256(r.remise.data).slice(0, 16) : "-"}… = source : ${!!ok}`);
+  controle(r.stockageAvant === 0, `(a) rien n'est écrit avant l'accord (stockage ${r.stockageAvant} octet(s) à la question)`);
+}
+// (a) Changement de taille en cours d'émission : la réception poursuit le même fichier.
+{
+  const cam = [2000, 1160];
+  const N1 = 36;
+  const r = await aller("essai-web.bin", 300_000, cam, [[[1904, 1064], N1], [[1264, 704], 600]]);
+  const seule = await aller("essai-web.bin", 300_000, cam, [[[1264, 704], 600]]);
+  const ok = r.complet && r.remise && r.remise.bilan.verified && sha256(r.remise.data) === sha256(r.data);
+  const apres = r.complet ? r.complet.images - Math.ceil(N1 * 50 / (1000 / 30)) : null;
+  controle(ok && r.complet.s === 1, `(a) changement de taille (${r.trames.join(" puis ")}) : fichier reconstruit, SHA-256 égal : ${!!ok}, complet ${apres} images après le changement`);
+  controle(ok && seule.complet && apres < seule.complet.images,
+    `(a) symboles d'avant le changement employés : ${apres} images après le changement contre ${seule.complet?.images} pour la seconde taille seule`);
+}
+// Refus : plus de question pour ce fichier, rien n'est écrit.
+{
+  let questions = 0;
+  const r = await aller("refus.bin", 100_000, [1280, 720], [[[1264, 704], 200]], { refuser: true, surImage(rx, e) {
+    if (e.phase === "question") { questions += 1; rx.x.vq_rx_answer(e.question.seq, 0); }
+  } });
+  controle(questions === 1 && r.e.phase === "searching" && r.e.storage_bytes === 0 && r.e.refused === 1 && !r.complet,
+    `« Refuser » : ${questions} question, phase ${r.e.phase}, stockage ${r.e.storage_bytes} octet(s), ${r.images} images`);
+}
+// Fichier trop gros pour la session (taille maximale 65 536 octets).
+{
+  const r = await aller("gros.bin", 100_000, [1280, 720], [[[1264, 704], 60]], { max: 65536 });
+  const tb = r.e.too_big;
+  controle(r.question === null && r.e.phase === "too_big" && tb && tb.name === "gros.bin" && tb.size === 100_000 && tb.max === 65536 && r.e.storage_bytes === 0,
+    `fichier trop gros : phase ${r.e.phase}, « ${tb?.name} » ${tb?.size} octets pour ${tb?.max} au plus, aucune question, stockage ${r.e.storage_bytes} octet(s)`);
+}
+// Formats de pixels : RGBA, BGRA à pas élargi, plan Y décalé (I420) : mêmes états que la luminance.
+{
+  const cam = [1280, 720], zone = [1264, 704];
+  const data = fichier(50_000, 3);
+  const empreinte = async (fmt) => {
+    const tx = await emetteur(moduleTx, "rgba.bin", data);
+    tx.demarrer(zone[0], zone[1], 5);
+    const rx = await recepteur();
+    for (let i = 0; i < 16; i += 1) {
+      const l = camera(cam, zone, tx.suivant());
+      let buf, code, dec = 0, pas;
+      if (fmt === "luma") { buf = l; code = 1; pas = cam[0]; }
+      else if (fmt === "i420") {
+        pas = cam[0] + 64; dec = 0; code = 1;
+        buf = new Uint8Array(pas * cam[1] + (cam[0] / 2) * (cam[1] / 2) * 2).fill(128);
+        for (let r = 0; r < cam[1]; r += 1) buf.set(l.subarray(r * cam[0], (r + 1) * cam[0]), r * pas);
+      } else {
+        const bpp = 4;
+        pas = cam[0] * bpp + (fmt === "bgra" ? 32 : 0);
+        dec = 12; code = fmt === "rgba" ? 4 : 5;
+        buf = new Uint8Array(dec + pas * cam[1]);
+        for (let r = 0; r < cam[1]; r += 1) for (let c = 0; c < cam[0]; c += 1) {
+          const v = l[r * cam[0] + c], o = dec + r * pas + c * bpp;
+          buf[o] = v; buf[o + 1] = v; buf[o + 2] = v; buf[o + 3] = 255;
+        }
+      }
+      if (rx.soumettre(buf, code, cam[0], cam[1], dec, pas, 50 * i + 1) !== 1) throw new Error(rx.texte());
+    }
+    const e = rx.etat();
+    return `${e.states.decoded}/${e.states.blocks_decoded}/${e.transport.symbols}`;
+  };
+  const v = {};
+  for (const f of ["luma", "rgba", "bgra", "i420"]) v[f] = await empreinte(f);
+  controle(new Set(Object.values(v)).size === 1 && v.luma !== "0/0/0",
+    `formats de pixels (états/blocs/symboles) : ${JSON.stringify(v)}`);
+}
+// Refus propres, sans piège.
+{
+  const rx = await recepteur();
+  const x = rx.x;
+  const r = [];
+  r.push(["tampon nul", x.vq_rx_frame_buffer(0) === 0]);
+  r.push(["tampon trop grand", x.vq_rx_frame_buffer(64 * 1024 * 1024) === 0]);
+  const p = x.vq_rx_frame_buffer(1280 * 720);
+  r.push(["image 5000 de large", x.vq_rx_submit(1, 5000, 720, 0, 5000, 1, 0) < 0]);
+  r.push(["image hors du tampon", x.vq_rx_submit(1, 1280, 720, 1, 1280, 1, 0) < 0]);
+  r.push(["pas trop court", x.vq_rx_submit(1, 1280, 720, 0, 100, 1, 0) < 0]);
+  r.push(["format inconnu", x.vq_rx_submit(3, 1280, 720, 0, 1280, 1, 0) < 0]);
+  r.push(["RGBA plus grand que le tampon", x.vq_rx_submit(4, 1280, 720, 0, 5120, 1, 0) < 0]);
+  r.push(["réponse sans question", x.vq_rx_answer(7, 1) < 0]);
+  r.push(["remise avant la fin", x.vq_rx_export_open() < 0]);
+  r.push(["lecture sans remise", x.vq_rx_export_read(10) < 0]);
+  r.push(["image noire acceptée", p !== 0 && x.vq_rx_submit(1, 1280, 720, 0, 1280, 1, 0) === 1]);
+  r.push(["horodatage NaN", x.vq_rx_submit(1, 1280, 720, 0, 1280, NaN, 0) === 1]);
+  const e = rx.etat();
+  const ko = r.filter(([, ok]) => !ok).map(([n]) => n);
+  controle(ko.length === 0 && e.phase === "searching" && e.frames.submitted === 2,
+    `refus propres sans piège (${r.length} cas${ko.length ? ` ; en défaut : ${ko.join(", ")}` : ""}), état ${e.phase}`);
+}
+
+// Protocole du Worker : moteur du composant (createEngine) sur les mêmes modules.
+{
+  const composant = await import(pathToFileURL(fileURLToPath(new URL("../web/receiver/vorqalux-receiver.js", import.meta.url))).href);
+  const recus = [];
+  let reveil = null;
+  const handle = composant.createEngine((m) => { recus.push(m); if (reveil) reveil(); });
+  const attendre = async (pred, ms = 30000) => {
+    const fin = Date.now() + ms;
+    for (;;) {
+      const i = recus.findIndex(pred);
+      if (i >= 0) return recus.splice(i, 1)[0];
+      if (Date.now() > fin) throw new Error(`moteur du Worker : délai dépassé (${JSON.stringify(recus.map((m) => m.t))})`);
+      await new Promise((r) => { reveil = r; setTimeout(r, 50); });
+    }
+  };
+  handle({ t: "init", module: moduleRx });
+  const pret = await attendre((m) => m.t === "ready" || m.t === "error");
+  const data = fichier(120_000, 11);
+  const tx = await emetteur(moduleTx, "worker.bin", data);
+  const cam = [1280, 720], zone = [1264, 704];
+  tx.demarrer(zone[0], zone[1], 99);
+  handle({ t: "open", sid: 3, maxBytes: 0 });
+  const ouvert = await attendre((m) => m.t === "opened" || m.t === "error");
+  // Une image d'une autre session : ignorée.
+  handle({ t: "frame", sid: 2, seq: 1, kind: "luma", buffer: new Uint8Array(cam[0] * cam[1]).buffer, w: cam[0], h: cam[1], ts: 1 });
+  const ignoree = await attendre((m) => m.t === "done" && m.seq === 1);
+  let question = null, fichierRecu = null, n = 0, etat = null;
+  for (let i = 0; i < 600 && !fichierRecu; i += 1) {
+    if (i % 3 !== 2 || etat === null) etat = tx.suivant(); // 1,5 image par état
+    const img = camera(cam, zone, etat).slice();
+    handle({ t: "frame", sid: 3, seq: 10 + i, kind: "luma", buffer: img.buffer, w: cam[0], h: cam[1], ts: 33.3 * i + 1 });
+    const d = await attendre((m) => (m.t === "done" && m.seq === 10 + i) || m.t === "error");
+    if (d.t === "error") throw new Error(d.message);
+    n += 1;
+    if (d.status && d.status.phase === "question" && !question) {
+      question = d.status.question;
+      handle({ t: "answer", sid: 3, seq: question.seq, accept: true });
+      await attendre((m) => m.t === "status");
+    }
+    if (d.status && d.status.phase === "complete") {
+      handle({ t: "export", sid: 3 });
+      fichierRecu = await attendre((m) => m.t === "file" || m.t === "error");
+    }
+  }
+  const octets = fichierRecu && fichierRecu.blob ? new Uint8Array(await fichierRecu.blob.arrayBuffer()) : null;
+  controle(pret.t === "ready" && ouvert.t === "opened" && ignoree.skipped === true && question && question.name === "worker.bin"
+    && octets && sha256(octets) === sha256(data) && fichierRecu.check.verified,
+    `protocole du Worker : prêt (taille maximale ${pret.maxBytes} octets), session ouverte, image d'une autre session ignorée, question « ${question?.name} », fichier remis en Blob après ${n} images, SHA-256 égal : ${!!octets && sha256(octets) === sha256(data)}`);
+
+  // Piège simulé du module : erreur fatale, puis session neuve sur une instance neuve.
+  const vraie = WebAssembly.instantiate;
+  WebAssembly.instantiate = async (mod, imp) => {
+    const inst = await vraie(mod, imp);
+    const ex = { ...inst.exports, vq_rx_submit() { throw new WebAssembly.RuntimeError("unreachable (simulé)"); } };
+    return { exports: ex };
+  };
+  handle({ t: "open", sid: 4, maxBytes: 0 });
+  await attendre((m) => m.t === "opened" && m.sid === 4);
+  handle({ t: "frame", sid: 4, seq: 1000, kind: "luma", buffer: new Uint8Array(cam[0] * cam[1]).buffer, w: cam[0], h: cam[1], ts: 1 });
+  const piege = await attendre((m) => m.t === "error" || (m.t === "done" && m.seq === 1000));
+  WebAssembly.instantiate = vraie;
+  handle({ t: "frame", sid: 4, seq: 1001, kind: "luma", buffer: new Uint8Array(cam[0] * cam[1]).buffer, w: cam[0], h: cam[1], ts: 2 });
+  const apres = await attendre((m) => m.t === "done" && m.seq === 1001);
+  handle({ t: "open", sid: 5, maxBytes: 65536 });
+  const neuf = await attendre((m) => (m.t === "opened" && m.sid === 5) || m.t === "error");
+  handle({ t: "frame", sid: 5, seq: 1002, kind: "luma", buffer: camera(cam, zone, tx.suivant()).slice().buffer, w: cam[0], h: cam[1], ts: 3 });
+  const marche = await attendre((m) => m.t === "done" && m.seq === 1002);
+  controle(piege.t === "error" && piege.fatal === true && apres.skipped === true && neuf.t === "opened"
+    && neuf.status.max_file === 65536 && marche.status && marche.status.frames.submitted === 1,
+    `piège du module : erreur fatale (« ${piege.message} »), image suivante ignorée, session suivante sur une instance neuve (taille maximale ${neuf.status?.max_file}, image décodée)`);
+
+  // Aucun canal de sortie dans le composant : une seule requête (le module .wasm, au chargement).
+  const source = readFileSync(new URL("../web/receiver/vorqalux-receiver.js", import.meta.url), "utf8")
+    .replace(/\/\/.*$/gm, "");
+  const interdits = ["XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "RTCPeerConnection",
+    "importScripts", "navigator.share", "window.open", "location.href", "<form", "<img", "<iframe", "eval(", "new Function"];
+  const trouves = interdits.filter((m) => source.includes(m));
+  const fetchs = source.match(/\bfetch\(/g) || [];
+  controle(trouves.length === 0 && fetchs.length === 1 && source.includes('fetch(url)') && source.includes('new URL("vorqalux-receiver.wasm", import.meta.url)'),
+    `composant sans canal de sortie : ${fetchs.length} appel à fetch (le module .wasm, à côté du script), aucun de ${interdits.length} motifs (${trouves.join(", ") || "aucun trouvé"})`);
+
+  // Refus rejoués à l'ouverture d'une session (refus gardés par la page) : aucune question.
+  {
+    const data2 = fichier(60_000, 21);
+    const tx2 = await emetteur(moduleTx, "refus-page.bin", data2);
+    tx2.demarrer(zone[0], zone[1], 4242);
+    const id = (async () => {
+      const rx = await recepteur();
+      for (let i = 0; i < 80; i += 1) {
+        rx.soumettre(camera(cam, zone, tx2.suivant()), 1, cam[0], cam[1], 0, cam[0], 50 * i + 1);
+        const e = rx.etat();
+        if (e.phase === "question") return e.question.manifest_id;
+      }
+      return null;
+    })();
+    const mid = await id;
+    handle({ t: "open", sid: 9, maxBytes: 0, refused: [mid, "pas-un-identifiant"] });
+    await attendre((m) => m.t === "opened" && m.sid === 9);
+    let questions = 0, n = 0;
+    for (let i = 0; i < 120; i += 1) {
+      handle({ t: "frame", sid: 9, seq: 2000 + i, kind: "luma", buffer: camera(cam, zone, tx2.suivant()).slice().buffer, w: cam[0], h: cam[1], ts: 50 * i + 1 });
+      const d = await attendre((m) => m.t === "done" && m.seq === 2000 + i);
+      n += 1;
+      if (d.status && d.status.phase === "question") questions += 1;
+    }
+    const fin = await (async () => { handle({ t: "frame", sid: 9, seq: 2999, kind: "luma", buffer: new Uint8Array(cam[0] * cam[1]).buffer, w: cam[0], h: cam[1], ts: 9000 }); return attendre((m) => m.t === "done" && m.seq === 2999); })();
+    controle(mid && questions === 0 && fin.status.refused === 1 && fin.status.storage_bytes === 0,
+      `refus gardé par la page, rejoué à l'ouverture d'une session (identifiant illisible ignoré) : ${n} images, ${questions} question, stockage ${fin.status.storage_bytes}`);
+  }
+
+  // Nom hostile : `rapport` + U+202E + `gpj.exe`, assaini partout où il est montré.
+  {
+    const hostile = "rapport\u202Egpj.exe";
+    const r = await aller(hostile, 40_000, [1280, 720], [[[1264, 704], 300]]);
+    const ok = r.question && r.question.name === "rapportgpj.exe" && r.question.raw_name === hostile
+      && r.remise && r.remise.info.name === "rapportgpj.exe" && r.e.final.name === "rapportgpj.exe";
+    controle(ok, `nom hostile ${JSON.stringify(hostile)} : question, fichier reçu et remise sous le nom assaini « ${r.question?.name} », nom brut seulement dans raw_name`);
+    const tb = await aller(hostile, 40_000, [1280, 720], [[[1264, 704], 40]], { max: 1000 });
+    controle(tb.e.too_big && tb.e.too_big.name === "rapportgpj.exe", `nom hostile d'un fichier trop gros : assaini aussi (« ${tb.e.too_big?.name} »)`);
+  }
+
+  // Politique de verrouillage des réglages de la caméra (celle de l'application Android).
+  {
+    const lp = new composant.LockPolicy(1000, 3000);
+    const suite = [[0, false], [500, true], [1400, true], [1600, true], [3000, true], [3100, false], [5000, false], [6200, false], [6300, false], [7000, true], [8100, true]]
+      .map(([t, v]) => lp.update(t, v));
+    const attendu = [null, null, null, "lock", null, null, null, "release", null, null, "lock"];
+    controle(JSON.stringify(suite) === JSON.stringify(attendu),
+      `réglages figés après 1 s d'écran accroché, relâchés après 3 s d'écran perdu, jamais avant l'accroche : ${JSON.stringify(suite)}`);
+    const ps = composant.publicSettings({ width: 1920, height: 1080, deviceId: "abc", groupId: "def", frameRate: 30 });
+    controle(!("deviceId" in ps) && !("groupId" in ps) && ps.width === 1920, `diagnostic sans deviceId ni groupId : ${JSON.stringify(ps)}`);
+  }
+
+  // Règles pures.
+  const r = composant.containRect(1920, 1080, 400, 800);
+  const r2 = composant.containRect(1280, 720, 1280, 720);
+  controle(r[0] === 0 && Math.abs(r[2] - 400) < 1e-9 && Math.abs(r[3] - 225) < 1e-9 && Math.abs(r[1] - 287.5) < 1e-9
+    && r2.join() === "0,0,1280,720" && composant.containRect(0, 0, 1, 1) === null,
+    `cadre de visée posé sur l'image (object-fit: contain) : ${JSON.stringify(r)}`);
+  const p = (useful, needed, phase = "receiving") => composant.percentOf({ phase, file: { symbols_useful: useful, symbols_needed: needed } });
+  controle(p(0, 100) === 0 && p(50, 100) === 50 && p(100, 100) === 99 && p(100, 100, "complete") === 100 && p(1, 0) === 0,
+    "pourcentage : symboles réunis sur nécessaires, jamais 100 avant « Fichier reçu »");
+}
+
+console.log(echecs === 0 ? "web_rx controle : tout concorde ; code 0" : `web_rx controle : ${echecs} écart(s) ; code 1`);
+process.exit(echecs === 0 ? 0 : 1);

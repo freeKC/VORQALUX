@@ -159,6 +159,10 @@ final class ReceiveModel: ObservableObject {
             guard let self, self.phase == .capture else { return }
             self.cameraError = message
         }
+        camera.onRecovered = { [weak self] in
+            guard let self, self.phase == .capture else { return }
+            self.cameraError = nil
+        }
     }
 
     private static func nowMs() -> Int64 { Int64(HostClock.nowNs() / 1_000_000) }
@@ -301,13 +305,28 @@ final class ReceiveModel: ObservableObject {
         guard phase == .capture, let rx, !pollInFlight else { return }
         pollInFlight = true
         pollQueue.async {
-            let progress = try? rx.progress()
-            var offer: RxOffer?
-            if progress?.rxState == .awaitConfirmation { offer = try? rx.pendingOffer() }
+            let progress: RxProgress
+            do {
+                progress = try rx.progress()
+            } catch {
+                // Poignée fermée par la bibliothèque (erreur interne) ou autre refus : l'écran
+                // passe à « problème », « Réessayer » referme et rouvre la réception.
+                let message = "\(error)"
+                DispatchQueue.main.async {
+                    self.pollInFlight = false
+                    guard self.phase == .capture, !self.exiting else { return }
+                    self.lastError = message
+                    self.state = .error
+                    self.question = nil
+                    self.stopPolling()
+                }
+                return
+            }
+            let offer: RxOffer? = progress.rxState == .awaitConfirmation ? (try? rx.pendingOffer()) : nil
             let signals = (try? rx.snapshotJSON()).map(SnapshotSignals.parse) ?? SnapshotSignals()
             DispatchQueue.main.async {
                 self.pollInFlight = false
-                if let progress { self.handle(progress, offer: offer, signals: signals) }
+                self.handle(progress, offer: offer, signals: signals)
             }
         }
     }
@@ -434,14 +453,15 @@ final class ReceiveModel: ObservableObject {
             } catch {
                 err = "\(error)"
             }
+            let (doneRes, donePath, doneErr) = (res, path, err)
             DispatchQueue.main.async {
-                self.result = res
-                self.finalPath = path
-                if let err { self.lastError = err }
-                self.passed = res?.passed == true && path != nil
+                self.result = doneRes
+                self.finalPath = donePath
+                if let doneErr { self.lastError = doneErr }
+                self.passed = doneRes?.passed == true && donePath != nil
                 self.phase = .done
-                if self.passed == true, let path, let res {
-                    self.saveToFiles(path: path, result: res, offer: fallbackName)
+                if self.passed == true, let p = donePath, let r = doneRes {
+                    self.saveToFiles(path: p, result: r, offer: fallbackName)
                 }
             }
         }
@@ -476,7 +496,8 @@ final class ReceiveModel: ObservableObject {
                 try? fm.removeItem(at: dest)
                 outcome = .failed
             }
-            DispatchQueue.main.async { self.save = outcome }
+            let final = outcome
+            DispatchQueue.main.async { self.save = final }
         }
     }
 
@@ -491,6 +512,12 @@ final class ReceiveModel: ObservableObject {
     /// Quitte : caméra relâchée, réception fermée (tout est durable), sessions copiées supprimées.
     func leave(onExit: @escaping () -> Void) {
         exiting = true
+        // Fichier publié : la copie du magasin est supprimée à la fermeture, que l'enregistrement
+        // dans Fichiers ait réussi (la copie vérifiée suffit) ou échoué (sinon elle resterait
+        // invisible et jamais effacée ; la personne a vu le message d'échec avant « Terminer »).
+        if passed == true, let r = result {
+            SavedCleanup.add(Hex.string(r.sessionID))
+        }
         stopPolling()
         lockPolicy.stop()
         camera.setSink(nil)
@@ -576,6 +603,7 @@ final class ReceiveModel: ObservableObject {
         lines.append("État : \(p.state) ; morceaux \(p.chunksVerified) / \(p.chunkCount) ; symboles \(p.symbolsUseful) / \(p.symbolsNeeded)")
         let c = camera.counters()
         lines.append("Images : soumises \(c.submitted), file pleine \(c.queueFull), perdues par la caméra \(c.dropped), traitées \(p.framesProcessed)")
+        lines.append(contentsOf: camera.actualFacts())
         if let e = lastError { lines.append("Dernière erreur : \(e)") }
         if let e = cameraError { lines.append("Caméra : \(e)") }
         return lines

@@ -39,8 +39,8 @@ the format, the reference code and independent test vectors are all in this repo
 
 Open [vorqalux.com/try](https://vorqalux.com/try/) on a computer. The page turns the browser into
 a sender: the file you pick is read by the browser and never uploaded. A 0.7 MiB demo file is
-offered for a first try. On the phone, the VORQALUX Android application receives; its status and
-where to get it are on the [download page](https://vorqalux.com/download/).
+offered for a first try. On the phone, the VORQALUX Android application receives: it is on
+[Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app).
 
 For it to work the first time: screen brightness up, the whole flickering area inside the frame
 shown by the phone, phone held 40 to 60 cm away and steady.
@@ -152,8 +152,8 @@ after the component's own photosensitivity warning):
 
 | Platform | Role | Status |
 |---|---|---|
-| Android | Send and receive | Version 0.3.2 under review by Google Play for its first publication |
-| Windows | Send, and receive with a webcam | Version 0.3.0: signed installer on the Releases page |
+| Android | Send and receive | Version 0.3.2 on [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
+| Windows | Send, and receive with a webcam | Version 0.3.0: [signed installer](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.0) |
 | Web | Send from a web page | Experimental: emission measured on one pair of devices; reception in the browser in development |
 | Linux | Desktop application | Planned: the libraries build and pass their tests, no application |
 | macOS | Desktop application | Planned |

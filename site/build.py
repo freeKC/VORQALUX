@@ -225,6 +225,8 @@ def validate(site: dict, targets: dict) -> None:
         for lang in langs:
             if isinstance(t.get("summary"), dict) and lang not in t["summary"]:
                 errors.append(f"{where} : résumé {lang} manquant")
+            if isinstance(t.get("summary_published"), dict) and lang not in t["summary_published"]:
+                errors.append(f"{where} : résumé publié {lang} manquant")
         public = False
         for ch in t.get("channels", []):
             check_url(ch.get("url"), f"{where}, canal {tr(ch['name'], 'en')}")
@@ -376,6 +378,12 @@ class Builder:
     def public_channels(self, target: dict) -> list[dict]:
         return [c for c in target.get("channels", []) if c.get("url")]
 
+    def summary_of(self, target: dict) -> dict:
+        """Résumé d'une cible : summary_published dès qu'un canal est publié, summary sinon."""
+        if self.public_channels(target) and target.get("summary_published"):
+            return target["summary_published"]
+        return target["summary"]
+
     def status_grid(self, lang: str) -> str:
         items = []
         for t in self.targets["targets"]:
@@ -436,7 +444,9 @@ class Builder:
                 parts.append(f'<div class="target-shot">{self.shot(t["shot"], tr(t.get("shot_caption"), lang), lang)}</div>')
             elif t.get("scene"):
                 parts.append(f'<div class="target-scene">{self.scene(t["scene"], lang, small=True)}</div>')
-            parts.append(f'<p class="target-summary">{esc(tr(t["summary"], lang))}</p>')
+            # Dès qu'un canal est publié (url renseignée), summary_published remplace le résumé
+            # d'avant publication (qui dit souvent « rien n'est encore publié »).
+            parts.append(f'<p class="target-summary">{esc(tr(self.summary_of(t), lang))}</p>')
             if t.get("requirements"):
                 parts.append(f'<p class="target-req"><span class="k">{ui["requirements"]}</span> '
                              f'{esc(tr(t["requirements"], lang))}</p>')
@@ -775,7 +785,8 @@ class Builder:
 
     def sender_zone(self, lang: str, lazy: bool) -> str:
         """Zone d'émission commune à l'accueil et à la page Essayer : avertissement court, fichier de
-        démonstration, composant <vorqalux-sender> (dépôt et « Parcourir » sont dans le composant),
+        démonstration, composant <vorqalux-sender> (dépôt, « Choisir un fichier » et commandes du
+        lecteur sont dans le composant),
         repli, et où obtenir l'application qui reçoit. Sur l'accueil (lazy), le script du composant
         n'est chargé par site.js qu'à l'approche de la zone ou à la première interaction."""
         fr = lang == "fr"
@@ -797,11 +808,10 @@ class Builder:
                    if fr else
                    f'To receive: the VORQALUX Android application, <a href="{self.url("download", lang)}#android">where to get it</a>. '
                    "The sender receives nothing back from the phone: look at the phone to know when the file has arrived.")
+        # « Choisir un fichier » est dans le composant lui-même : le site ne garde que le fichier de
+        # démonstration, au-dessus de l'écran, et le dépôt d'un fichier autour de l'écran.
         return (f'<div class="sender-zone" id="{zid}">'
-                f'<div class="sender-actions">{self.demo_file(lang)}'
-                f'<label class="button ghost pick-file" hidden>{"Choisir un fichier" if fr else "Choose a file"}'
-                f'<input type="file" class="pick-input"></label>'
-                f'<span class="muted pick-hint" hidden>{"ou déposez-le sur l’écran" if fr else "or drop it on the screen"}</span></div>'
+                f'<div class="sender-actions">{self.demo_file(lang)}</div>'
                 f'<p class="demo-state" id="demo-state" aria-live="polite" hidden></p>'
                 f'<div class="demo-stage"><div class="demo-frame" data-component="vorqalux-sender"{attrs}>'
                 f'<vorqalux-sender lang="{lang}"></vorqalux-sender>'
@@ -902,24 +912,23 @@ class Builder:
         pkg = web.get("package") or {}
         folder = "/vorqalux/"
         if short:
-            txt = ("Trois étapes : télécharger le paquet (quatre fichiers), le copier dans un dossier de votre site, "
+            txt = ("Trois étapes : télécharger l'archive, copier deux fichiers dans un dossier de votre site, "
                    "coller deux lignes de HTML. Le fichier du visiteur n'est jamais envoyé à votre serveur." if fr else
-                   "Three steps: download the package (four files), copy it into a folder of your site, paste two "
+                   "Three steps: download the archive, copy two files into a folder of your site, paste two "
                    "lines of HTML. The visitor's file is never sent to your server.")
             return (f'<p class="embed-short">{esc(txt)} <a class="more" href="{self.url("developers", lang)}#embed">'
                     f'{"Le pas-à-pas" if fr else "Step by step"}</a></p>')
         if pkg.get("url"):
             step1 = (f'<p><a class="button small primary" href="{esc(pkg["url"])}" rel="noopener">'
-                     f'{"Télécharger le paquet" if fr else "Download the package"}</a></p>'
+                     f'{"Télécharger l’archive" if fr else "Download the archive"}</a></p>'
                      f'<p class="fine">SHA-256 <code class="hash">{esc(pkg.get("sha256") or "")}</code></p>')
         else:
-            step1 = ((f'<p>Le paquet se construit depuis le dépôt : <code>bash {esc(repo_path("@build-web"))}</code>, '
+            step1 = ((f'<p>L\'archive se construit depuis le dépôt : <code>bash {esc(repo_path("@build-web"))}</code>, '
                       f'voir <a href="{esc(self.repo_url("@web-sender"))}" rel="noopener"><code>{esc(repo_path("@web-sender"))}</code></a>. '
-                      "Il sera aussi téléchargeable depuis les versions GitHub.</p>") if fr else
-                     (f'<p>Build the package from the repository: <code>bash {esc(repo_path("@build-web"))}</code>, '
+                      "Elle sera aussi téléchargeable depuis les versions GitHub.</p>") if fr else
+                     (f'<p>Build the archive from the repository: <code>bash {esc(repo_path("@build-web"))}</code>, '
                       f'see <a href="{esc(self.repo_url("@web-sender"))}" rel="noopener"><code>{esc(repo_path("@web-sender"))}</code></a>. '
                       "It will also be downloadable from the GitHub releases.</p>"))
-        files = "vorqalux-sender.js, vorqalux-sender.wasm, vorqalux-sender.html, vorqalux-sender-notice.txt"
 
         def code(lab: str, lang_cls: str, body: str) -> str:
             return (f'<figure class="code embed-code"><div class="code-bar"><span></span><span></span><span></span>'
@@ -930,36 +939,54 @@ class Builder:
         brochure = "/fichiers/brochure.pdf" if fr else "/files/brochure.pdf"
         b_ = (f'<script type="module" src="{folder}vorqalux-sender.js"></script>\n'
               f'<vorqalux-sender lang="{lang}" src="{brochure}" name="brochure.pdf"></vorqalux-sender>')
+        fast = f'<vorqalux-sender lang="{lang}" speed="fast"></vorqalux-sender>'
         css = "vorqalux-sender { height: 70vh; }"
         server = ("AddType application/wasm .wasm\n"
                   "# " + ("si votre site envoie une politique de sécurité du contenu, elle doit permettre :" if fr else
                           "if your site sends a Content-Security-Policy, it must allow:") + "\n"
                   "# script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'")
         t = {
-            "s1": "Télécharger le paquet" if fr else "Download the package",
-            "s1b": (f"Quatre fichiers : {files}." if fr else f"Four files: {files}."),
-            "s2": "Le copier sur votre site" if fr else "Copy it to your site",
-            "s2b": (f"Mettez les quatre fichiers ensemble dans un dossier de votre site, par exemple {folder}, sur le même "
-                    "domaine que vos pages." if fr else
-                    f"Put the four files together in one folder of your site, for example {folder}, on the same domain "
-                    "as your pages."),
+            "s1": "Télécharger l’archive" if fr else "Download the archive",
+            "s1b": ("Elle contient le composant (vorqalux-sender.js), son moteur (vorqalux-sender.wasm), une page de "
+                    "démonstration, deux pages d'exemple complètes (choose-a-file.html, send-this-file.html), un court "
+                    "readme.txt et les licences." if fr else
+                    "It holds the component (vorqalux-sender.js), its engine (vorqalux-sender.wasm), a demonstration "
+                    "page, two complete example pages (choose-a-file.html, send-this-file.html), a short readme.txt "
+                    "and the licences."),
+            "s2": "Copier deux fichiers sur votre site" if fr else "Copy two files to your site",
+            "s2b": (f"Mettez vorqalux-sender.js et vorqalux-sender.wasm dans un même dossier de votre site, par exemple "
+                    f"{folder}, sur le même domaine que vos pages." if fr else
+                    f"Put vorqalux-sender.js and vorqalux-sender.wasm in the same folder of your site, for example "
+                    f"{folder}, on the same domain as your pages."),
             "s3": "Coller le code" if fr else "Paste the code",
-            "a": "Laisser le visiteur choisir son fichier" if fr else "Let the visitor choose a file",
-            "b": "Proposer un fichier de votre site" if fr else "Offer one file of your site",
-            "css": "Dans votre feuille de style : la hauteur de la zone" if fr else "In your stylesheet: the height of the area",
+            "s3b": ("Les deux pages d'exemple de l'archive font exactement cela : servez-les depuis votre site pour "
+                    "les essayer." if fr else
+                    "The two example pages of the archive do exactly this: serve them from your site to try them."),
+            "a": "Laisser le visiteur choisir son fichier (choose-a-file.html)" if fr else "Let the visitor choose a file (choose-a-file.html)",
+            "b": "Proposer un fichier de votre site (send-this-file.html)" if fr else "Offer one file of your site (send-this-file.html)",
+            "fast": ("Facultatif : cocher d'avance la vitesse « Rapide » (« Standard » par défaut ; le visiteur peut la "
+                     "changer avant de démarrer)" if fr else
+                     "Optional: tick the « Fast » speed in advance (« Standard » by default; the visitor can change it "
+                     "before starting)"),
+            "css": ("Facultatif, dans votre feuille de style : une hauteur pour le cadre (sans elle : 16:9 sur toute la "
+                    "largeur, borné à la fenêtre)" if fr else
+                    "Optional, in your stylesheet: a height for the frame (without it: 16:9 over the full width, bounded "
+                    "by the window)"),
             "srv": "Côté serveur (Apache)" if fr else "On the server (Apache)",
             "note": ("Le fichier ne quitte jamais le navigateur du visiteur : rien n'est envoyé à votre serveur. "
-                     "L'émission ne démarre qu'après un clic du visiteur, sous l'avertissement de photosensibilité du composant." if fr else
+                     "L'émission ne démarre qu'après un clic du visiteur ; une ligne d'avertissement d'écran clignotant "
+                     "accompagne chaque bouton de départ." if fr else
                      "The file never leaves the visitor's browser: nothing is sent to your server. Sending starts only "
-                     "after a click from the visitor, below the component's photosensitivity warning."),
+                     "after a click from the visitor; a one-line flashing-screen warning stands next to every start button."),
         }
         return (f'<ol class="embed-steps">'
                 f'<li><h3>{t["s1"]}</h3><p>{esc(t["s1b"])}</p>{step1}</li>'
                 f'<li><h3>{t["s2"]}</h3><p>{esc(t["s2b"])}</p></li>'
-                f'<li><h3>{t["s3"]}</h3>'
+                f'<li><h3>{t["s3"]}</h3><p>{esc(t["s3b"])}</p>'
                 f'<p class="embed-lab">{t["a"]}</p>{code("index.html", "html", a)}'
                 f'<p class="embed-lab">{t["b"]}</p>{code("index.html", "html", b_)}'
-                f'<p class="embed-lab">{t["css"]}</p>{code("site.css", "css", css)}'
+                f'<p class="embed-lab">{esc(t["fast"])}</p>{code("index.html", "html", fast)}'
+                f'<p class="embed-lab">{esc(t["css"])}</p>{code("site.css", "css", css)}'
                 f'<p class="embed-lab">{t["srv"]}</p>{code(".htaccess", "apache", server)}'
                 f'<p class="fine">{esc(t["note"])}</p></li></ol>')
 
@@ -1079,7 +1106,7 @@ class Builder:
             app = {"@type": "SoftwareApplication", "name": f"VORQALUX ({t['name']})",
                    "operatingSystem": os_name, "applicationCategory": cat,
                    "softwareVersion": t.get("version"),
-                   "description": tr(t["summary"], lang),
+                   "description": tr(self.summary_of(t), lang),
                    "url": f"{self.domain}{self.url('download', lang)}#{t['id']}",
                    "author": {"@id": f"{self.domain}/#aprogsys"},
                    "license": "https://www.apache.org/licenses/LICENSE-2.0",
@@ -1200,6 +1227,8 @@ class Builder:
             "theme_js": self.assets["theme"],
             "jsonld": self.jsonld(lang, meta, body, standalone),
             "page_id": page_id,
+            # Page qui porte l'émetteur : aucun calque décoratif fixe (grain) au-dessus de la trame.
+            "body_extra": " has-sender" if 'class="sender-zone"' in body else "",
             "home_url": self.url("home", lang),
             "logo_symbol": self.themed("/assets/brand/logo-symbol-light.svg", "/assets/brand/logo-symbol-dark.svg",
                                        "", 150, 100, "brand-symbol"),
@@ -1443,8 +1472,10 @@ AddType application/manifest+json .webmanifest
   Header always set Referrer-Policy "no-referrer"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   Header always set X-Frame-Options "DENY"
-  # HTTPS imposé au navigateur pour un an, une fois le site servi en HTTPS (sans effet en http).
-  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{{HTTPS}} == 'on'"{camera_block}
+  # HTTPS imposé au navigateur pour un an. Envoyé sans condition : chez l'hébergeur, le TLS se
+  # termine en amont et %{{HTTPS}} ne vaut jamais « on » ici ; un navigateur ignore cet en-tête
+  # reçu en http (RFC 6797, § 8.1), et la réponse http est de toute façon la redirection ci-dessus.
+  Header always set Strict-Transport-Security "max-age=31536000"{camera_block}
   # Cache : court pour le HTML, un jour pour les ressources au nom fixe, un an pour les fichiers
   # dont le nom porte une empreinte (site.<empreinte>.css, demo.<empreinte>.js).
   <FilesMatch "\\.(svg|png|webp|ico|wasm|js|mjs|css|webmanifest|txt|xml)$">

@@ -422,12 +422,26 @@ enum FileNames {
         return candidate(name, index: Int(Date().timeIntervalSince1970))
     }
 
-    /// Nom sûr pour un dossier : le nom assaini de la bibliothèque, ou « fichier » s'il est vide
-    /// ou réduit à un point (défense en profondeur : la bibliothèque ne rend jamais de chemin).
+    /// Longueur maximale du nom enregistré (octets UTF-8) : APFS admet 255, la marge laisse
+    /// place à « (n) ».
+    static let maxBytes = 240
+
+    /// Nom sûr pour un dossier : le nom assaini de la bibliothèque, sans « / », sans points de
+    /// tête (un nom caché serait invisible dans l'app Fichiers), au plus `maxBytes` octets
+    /// (extension courte gardée) ; « fichier » s'il ne reste rien.
     static func safe(_ name: String) -> String {
         let cleaned = name.replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "\0", with: "")
-        let trimmed = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty || trimmed == "." || trimmed == ".." { return "fichier" }
-        return trimmed
+        var trimmed = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+        while trimmed.hasPrefix(".") { trimmed.removeFirst() }
+        trimmed = trimmed.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return "fichier" }
+        if trimmed.utf8.count <= maxBytes { return trimmed }
+        let ns = trimmed as NSString
+        let ext = ns.pathExtension
+        let keepExt = !ext.isEmpty && ext.utf8.count <= 16
+        var base = keepExt ? ns.deletingPathExtension : trimmed
+        let budget = maxBytes - (keepExt ? ext.utf8.count + 1 : 0)
+        while base.utf8.count > budget { base.removeLast() }
+        return keepExt ? "\(base).\(ext)" : base
     }
 }

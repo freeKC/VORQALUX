@@ -10,7 +10,7 @@ import Foundation
 ///
 /// Fils : configuration et réglages sur `sessionQueue`, images sur `frameQueue`, rappels vers
 /// l'interface sur le fil principal.
-final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     enum Failure: Error, CustomStringConvertible {
         case noCamera
         case noFormat
@@ -45,9 +45,12 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
     private var submitted: UInt64 = 0
     private var refusedQueueFull: UInt64 = 0
     private var droppedTotal: UInt64 = 0
+    private var lastPlaneSize = (width: 0, height: 0)
 
     /// Erreur ou interruption de la caméra (fil principal).
     var onTrouble: ((String) -> Void)?
+    /// Fin d'une interruption (appel, Siri, autre application) : la capture reprend seule (fil principal).
+    var onRecovered: (() -> Void)?
 
     private var observers: [NSObjectProtocol] = []
 
@@ -64,6 +67,9 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         })
         observers.append(center.addObserver(forName: .AVCaptureSessionWasInterrupted, object: session, queue: .main) { [weak self] _ in
             self?.onTrouble?("caméra interrompue par le système")
+        })
+        observers.append(center.addObserver(forName: .AVCaptureSessionInterruptionEnded, object: session, queue: .main) { [weak self] _ in
+            self?.onRecovered?()
         })
     }
 
@@ -82,6 +88,24 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         countLock.lock()
         defer { countLock.unlock() }
         return (submitted, refusedQueueFull, droppedTotal)
+    }
+
+    /// Ce que la caméra fait VRAIMENT (« Détails ») : taille des images reçues, format actif,
+    /// cadence, mode d'exposition, distance minimale de mise au point.
+    func actualFacts() -> [String] {
+        countLock.lock()
+        let plane = lastPlaneSize
+        countLock.unlock()
+        var lines = ["Images reçues : \(plane.width) × \(plane.height)"]
+        guard let dev = device else { return lines }
+        let dims = CMVideoFormatDescriptionGetDimensions(dev.activeFormat.formatDescription)
+        let d = dev.activeVideoMinFrameDuration
+        let fps = d.isValid && d.value > 0 ? Double(d.timescale) / Double(d.value) : 0
+        lines.append("Format actif : \(dims.width) × \(dims.height), \(String(format: "%.1f", fps)) i/s, exposition \(dev.exposureMode.rawValue), mise au point \(dev.focusMode.rawValue)")
+        if #available(iOS 15.0, *) {
+            lines.append("Mise au point minimale : \(dev.minimumFocusDistance) mm")
+        }
+        return lines
     }
 
     /// Configure (la première fois) puis démarre la capture ; `completion` sur le fil principal.
@@ -255,6 +279,11 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         let stride = CVPixelBufferGetBytesPerRowOfPlane(pixels, 0)
         guard width >= 2, height >= 2, stride >= width else { return }
         let length = (height - 1) * stride + width
+        if width != lastPlaneSize.width || height != lastPlaneSize.height {
+            countLock.lock()
+            lastPlaneSize = (width, height)
+            countLock.unlock()
+        }
         let dropped = droppedSinceLast
         droppedSinceLast = 0
         let y = UnsafePointer(base.bindMemory(to: UInt8.self, capacity: length))

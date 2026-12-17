@@ -33,7 +33,10 @@ bibliothèques statiques (`cargo rustc --crate-type staticlib`, les Cargo.toml n
 `cdylib`), pré-liées chacune en un objet où seuls les symboles `vqrx_` et `vqtx_` restent globaux
 (deux bibliothèques standard Rust dans une même application risqueraient des symboles en double),
 puis réunies dans `apps/ios/RustLibs/{ios,ios-sim}/libvorqalux.a`. Le script vérifie que les 37
-fonctions de l'en-tête, et elles seules parmi les `vq*_`, sont exportées. Aucune dépendance ne
+fonctions de l'en-tête, et elles seules parmi les `vq*_`, sont exportées, et écrit le mode retenu
+dans `RustLibs/*/LIAISON.txt`. Si `ld -r` échoue, il le dit et réunit les deux bibliothèques sans
+pré-liage (`VQ_IOS_PRELINK=off` force ce mode) ; une erreur « duplicate symbol » à l'édition de
+liens de l'application signale alors qu'il faut réparer le pré-liage. Aucune dépendance ne
 demande de compilateur C (pas de `cc` dans les dépendances normales ni de construction).
 
 Recevoir : caméra arrière grand-angle, 3840 × 2160 à 30 i/s (repli 1920 × 1080), sortie
@@ -43,10 +46,11 @@ automatique biaisée de −2 IL) ; mise au point et balance des blancs continues
 émetteur soit vu, puis verrouillées ; nouvelle mesure après 5 s sans rien (10 s, puis 20 s). Accord
 avant chaque fichier (« Recevoir ce fichier ? »), reprise sans question d'un fichier déjà accepté.
 Fichier vérifié copié dans Documents (app Fichiers : Sur mon iPhone, VORQALUX), SHA-256 relu sur
-la copie, puis « Ouvrir avec » (feuille de partage).
+la copie, puis « Ouvrir avec » (feuille de partage, sans « Enregistrer l'image », qui exigerait
+l'accès à Photos). À la sortie de l'écran, la copie du magasin est effacée.
 
-Envoyer : fichier copié par le sélecteur de documents, préparé (`vqtx_prepare_file`), avertissement
-de scintillement la première fois, compte à rebours de 2 s ensuite. Émission en paysage plein écran :
+Envoyer : fichier copié par le sélecteur de documents, préparé (`vqtx_prepare_file`), un seul
+avertissement de scintillement, court, avant le premier envoi, compte à rebours de 2 s ensuite. Émission en paysage plein écran :
 cadence mesurée, zone sûre moins 8 pixels, format de l'émetteur Android (programme
 c2:3x4,c2:2x3,c4:3x4,c6:0x5, module 20, 50 ms par état, règle `fit_surface` de la bibliothèque).
 `vqtx_stage` remplit sur un fil de travail trois tampons Metal (RGBA) ; à chaque rafraîchissement
@@ -72,15 +76,28 @@ Les essais XCTest ne tournent que sur macOS (simulateur) : ils n'ont jamais tour
 ## Construire sur Codemagic
 
 `codemagic.yaml` est à la racine du dépôt (Codemagic ne le cherche que là, et la construction a
-besoin des crates Rust). Flux `ios-test` : XcodeGen, bibliothèque Rust, construction et essais sur
-simulateur, sans secret. Flux `ios-testflight` : bibliothèque pour l'appareil, signature par
-l'API App Store Connect, archive, envoi à TestFlight. Variables attendues (groupe `vorqalux_asc`) :
-`APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_IDENTIFIER`, `APP_STORE_CONNECT_PRIVATE_KEY`,
-`CERTIFICATE_PRIVATE_KEY`, `VQ_APP_STORE_APPLE_ID` ; aucune valeur dans le dépôt.
+besoin des crates Rust). Flux `ios-test`, sans secret, à lancer EN PREMIER : bibliothèque Rust
+(appareil puis simulateur, même script et même mode de liaison que TestFlight), XcodeGen,
+construction et essais sur simulateur, puis liaison Release pour l'appareil sans signature. Flux
+`ios-testflight` : bibliothèque pour l'appareil, signature par l'API App Store Connect, archive,
+envoi à TestFlight.
 
-Côté App Store Connect : identifiant de paquet `com.vorqalux.app` à enregistrer (Identifiers), fiche
-d'application « VORQALUX » (iOS, langue principale français), clé API de rôle App Manager. La build
-arrive aux testeurs internes de l'équipe ; pour un groupe externe, décommenter `beta_groups`.
+Prérequis du pilote avant `ios-testflight` :
+
+1. App Store Connect, Certificates, Identifiers & Profiles : identifiant de paquet
+   `com.vorqalux.app` enregistré (aucune capacité particulière).
+2. App Store Connect, Apps : fiche « VORQALUX » créée avec cet identifiant (iOS, langue principale
+   français).
+3. Users and Access, Integrations : clé API d'équipe de rôle Admin, ou App Manager avec l'accès
+   « Certificates, Identifiers & Profiles » (nécessaire à `fetch-signing-files --create`).
+4. Codemagic, variables de l'application, groupe `apple_signing` (secrets) :
+   `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_IDENTIFIER`,
+   `APP_STORE_CONNECT_PRIVATE_KEY` (contenu du .p8), `CERTIFICATE_PRIVATE_KEY` (clé RSA 2048 du
+   certificat de distribution, la même d'un build à l'autre : le certificat du compte est
+   réutilisé). Aucune valeur dans le dépôt.
+5. La build arrive aux testeurs internes de l'équipe (le propriétaire en fait partie) ; pour un
+   groupe externe, décommenter `beta_groups` dans `codemagic.yaml` (relecture bêta d'Apple).
+6. Numéro de build : le compteur de Codemagic (`PROJECT_BUILD_NUMBER`).
 
 ## Fait, pas fait
 
@@ -89,7 +106,8 @@ Fichiers, Ouvrir avec), Envoyer (choix, préparation, avertissement, émission M
 fr et en, icône tirée du kit (`AppIcon/app-icon-ios.svg`, rendue en 1024 px opaque), manifeste de
 confidentialité, chaîne Codemagic, essais XCTest.
 
-Pas fait : extension de partage (« Envoyer avec VORQALUX » depuis une autre application), iPad,
+Pas fait : suivi de la chauffe (`ProcessInfo.thermalState`, pression du système sur la caméra),
+mesure du coût des écritures durables (`F_FULLFSYNC` sur Apple), extension de partage (« Envoyer avec VORQALUX » depuis une autre application), iPad,
 choix d'une autre caméra, mise au point par un toucher, réglages experts, journal d'émission,
 estimation de durée mesurée sur l'écran réel (elle part d'une zone probable), reprise d'un envoi.
 Rien n'a été compilé, lancé ni mesuré.
@@ -97,12 +115,12 @@ Rien n'a été compilé, lancé ni mesuré.
 ## Protocole d'essai sur l'iPhone du propriétaire
 
 1. Installer la build depuis TestFlight ; ouvrir VORQALUX, accepter la caméra.
-2. Sur un ordinateur, ouvrir https://vorqalux.com/fr/essayer/, choisir une photo de 1 à 3 Mio, lancer l'envoi.
-3. iPhone : « Recevoir », viser la zone qui scintille à 30 à 50 cm, tout dans le cadre bleu.
-4. Répondre « Recevoir » à « Recevoir ce fichier ? » ; noter le temps jusqu'à « Fichier reçu ».
-5. « Ouvrir avec », vérifier la photo ; la retrouver dans Fichiers, Sur mon iPhone, VORQALUX.
-6. Refaire avec « Refuser » : le fichier ne doit plus être proposé tant que l'écran reste ouvert.
-7. iPhone : « Envoyer », choisir un fichier de 100 Kio à 1 Mio, lire l'avertissement, « J'ai compris ».
-8. Téléphone Android avec VORQALUX : « Recevoir », viser l'iPhone posé à plat, attendre « Fichier reçu ».
-9. Toucher l'écran de l'iPhone : l'envoi doit s'arrêter aussitôt et la luminosité revenir.
-10. Noter modèle d'iPhone, version d'iOS, durées et échecs, et joindre « Détails » de l'écran Recevoir.
+2. Ordinateur : https://vorqalux.com/fr/essayer/, une photo de 1 à 3 Mio, lancer l'envoi. iPhone : « Recevoir », viser à 30 à 50 cm, zone entière dans le cadre bleu.
+3. « Détails » : « Format actif » et « Images reçues » doivent dire 3840 × 2160 et 30,0 i/s ; noter « Mise au point minimale » (sur un modèle Pro, rester au-delà de cette distance).
+4. « Recevoir » à la question ; noter le temps jusqu'à « Fichier reçu », puis « Ouvrir avec » et retrouver la photo dans Fichiers, Sur mon iPhone, VORQALUX.
+5. Refaire avec « Refuser » : le fichier ne doit plus être proposé tant que l'écran reste ouvert.
+6. iPhone : « Envoyer », un fichier de 100 Kio à 1 Mio, « J'ai compris » ; aucun fondu au départ.
+7. Téléphone Android avec VORQALUX : « Recevoir », viser l'iPhone, attendre « Fichier reçu ».
+8. Toucher l'iPhone : arrêt immédiat, sans fondu, luminosité rétablie ; « Détails » : la zone sûre doit valoir de 47 à 62 points à gauche et à droite et environ 21 en bas (0 partout serait une erreur), l'image doit égaler les pixels de l'écran.
+9. Si possible, refaire 6 à 8 sur un iPhone mini ou avec l'affichage zoomé (Réglages, Luminosité et affichage) : l'image doit rester aux pixels natifs, sans ligne doublée.
+10. Noter modèle, version d'iOS, durées, échecs, et joindre les « Détails » des deux écrans.

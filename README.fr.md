@@ -42,8 +42,8 @@ le format, le code de référence et des vecteurs de test indépendants sont tou
 Ouvrez [vorqalux.com/fr/essayer](https://vorqalux.com/fr/essayer/) sur un ordinateur. La page fait
 du navigateur un émetteur : le fichier choisi est lu par le navigateur et n'est jamais envoyé au
 serveur. Un fichier de démonstration de 0,7 Mio est proposé pour un premier essai. Côté téléphone,
-c'est l'application Android VORQALUX qui reçoit ; son statut et où l'obtenir sont sur la
-[page Télécharger](https://vorqalux.com/fr/telecharger/).
+c'est l'application Android VORQALUX qui reçoit : elle est sur
+[Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app).
 
 Pour que ça marche du premier coup : luminosité de l'écran au maximum, toute la zone qui scintille
 dans le cadre affiché par le téléphone, téléphone tenu à 40 à 60 cm, sans bouger.
@@ -158,8 +158,8 @@ visiteur, après l'avertissement de photosensibilité du composant) :
 
 | Plateforme | Rôle | Statut |
 |---|---|---|
-| Android | Envoyer et recevoir | Version 0.3.2 en cours d'examen par Google Play pour sa première publication |
-| Windows | Envoyer, et recevoir avec une webcam | Version 0.3.0 : installateur signé sur la page Releases |
+| Android | Envoyer et recevoir | Version 0.3.2 sur [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
+| Windows | Envoyer, et recevoir avec une webcam | Version 0.3.0 : [installateur signé](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.0) |
 | Web | Envoyer depuis une page web | Expérimental : émission mesurée sur un couple d'appareils ; réception dans le navigateur en développement |
 | Linux | Application de bureau | Visé : les bibliothèques se construisent et passent leurs tests, aucune application |
 | macOS | Application de bureau | Visé |

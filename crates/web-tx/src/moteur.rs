@@ -27,7 +27,7 @@ use vorqalux_tx::runtime::fast_settings::{fast_config, framing_for};
 use vorqalux_tx::runtime::surface::{fit_surface, FitLevel, SurfaceFit};
 use vorqalux_tx::{PolicyChoice, TxConfig, TxSession};
 
-use crate::reglages::{requested, STATE_MS};
+use crate::reglages::{requested_for, Speed, STATE_MS};
 
 /// Taille maximale d'un fichier émis (octets) : 32 Mio. Au-delà, refus avant toute lecture. Raison
 /// (`web/sender/README.md` § 2) : la mémoire du module (fichier entier en mémoire, plus les
@@ -110,14 +110,14 @@ fn check_surface(width: u32, height: u32, hz: f64) -> Result<(), String> {
 
 /// Trame que la règle partagée décide pour la zone `width × height` (pixels physiques) à `hz`,
 /// réglages par défaut ; refus motivé (zone trop petite) en erreur. Pure.
-pub fn fit_zone(width: u32, height: u32, hz: f64) -> Result<SurfaceFit, String> {
+pub fn fit_zone(width: u32, height: u32, hz: f64, speed: Speed) -> Result<SurfaceFit, String> {
     check_surface(width, height, hz)?;
-    fit_surface(width, height, hz, &requested(hz, None)?)
+    fit_surface(width, height, hz, &requested_for(speed, hz, None)?)
 }
 
 /// Forme JSON d'une trame décidée (valeurs CALCULÉES : états par seconde d'après `hz` et la
 /// tenue, débits d'après les capacités du format).
-pub fn fit_json(fit: &SurfaceFit) -> Value {
+pub fn fit_json(fit: &SurfaceFit, speed: Speed) -> Value {
     let s = &fit.settings;
     json!({
         "zone_width": fit.surface.0,
@@ -135,7 +135,8 @@ pub fn fit_json(fit: &SurfaceFit) -> Value {
         },
         "as_requested": fit.as_requested(),
         "program": fit.program_text(),
-        "requested_program": crate::reglages::DEFAULT_PROGRAM,
+        "requested_program": speed.program(),
+        "speed": speed.name(),
         "single_type": s.program.is_none(),
         "period": fit.period,
         "types": fit.types.iter().map(|t| json!({
@@ -228,6 +229,8 @@ pub struct Engine {
     emit: Option<Emit>,
     /// Compteur qui suit le dernier état produit.
     next_counter: Option<u32>,
+    /// Vitesse des prochains démarrages ([`Engine::set_speed`]).
+    speed: Speed,
 }
 
 impl Engine {
@@ -256,6 +259,7 @@ impl Engine {
             spare: Some(session),
             emit: None,
             next_counter: None,
+            speed: Speed::Standard,
         })
     }
 
@@ -272,6 +276,11 @@ impl Engine {
             &AtomicBool::new(false),
         )
         .map_err(|e| format!("préparation de « {name} » : {e}"))
+    }
+
+    /// Vitesse des prochains démarrages (sans effet sur une émission en cours).
+    pub fn set_speed(&mut self, speed: Speed) {
+        self.speed = speed;
     }
 
     /// Bilan de la préparation.
@@ -292,7 +301,12 @@ impl Engine {
         check_surface(width, height, hz)?;
         // Ancienne émission abandonnée avant tout : plus aucun état de l'ancienne trame.
         self.emit = None;
-        let fit = fit_surface(width, height, hz, &requested(hz, Some(counter))?)?;
+        let fit = fit_surface(
+            width,
+            height,
+            hz,
+            &requested_for(self.speed, hz, Some(counter))?,
+        )?;
         let session = match self.spare.take() {
             Some(s) => s,
             None => Self::open(&self.name, &self.data, &mut |_, _| {})?,
@@ -310,7 +324,7 @@ impl Engine {
             seq: 0,
         });
         self.next_counter = Some(counter);
-        let mut v = fit_json(&fit);
+        let mut v = fit_json(&fit, self.speed);
         v["file"] = self.info.json();
         v["initial_counter"] = json!(counter);
         v["window"] = json!(config.window);

@@ -267,12 +267,16 @@ struct MessagePage<Content: View>: View {
     }
 }
 
-/// Feuille de partage du système (« Ouvrir avec »).
+/// Feuille de partage du système (« Ouvrir avec »). « Enregistrer l'image » est retiré : il
+/// demanderait l'accès à Photos (NSPhotoLibraryAddUsageDescription) ; le fichier est déjà dans
+/// l'app Fichiers, d'où la personne peut l'ajouter à Photos si elle le veut.
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
+        let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        vc.excludedActivityTypes = [.saveToCameraRoll]
+        return vc
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}

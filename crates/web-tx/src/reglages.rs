@@ -16,6 +16,51 @@ use vorqalux_tx::runtime::fast_settings::{FastSettings, DEFAULT_EPSILON};
 /// `crates/ffi-tx/src/settings.rs`) : FF1 à types mêlés, codes décidés 0 à 3 seulement.
 pub const DEFAULT_PROGRAM: &str = "c2:3x4,c2:2x3,c4:3x4,c6:0x5";
 
+/// Programme du mode « Rapide » : G-A « prudent » des séances (`c2:3x10,c2:0x6`, ADR 0012
+/// § 3 et ADR 0013 § 4 ; cellules de 2 px seulement, codes DÉCIDÉS 3 et 0), même module et même
+/// durée d'état. MESURE hors ligne de la séance G (`docs/reports/G_seance.md` § 3.2, prise GA-E1,
+/// caméra 3840 × 2160 de près) : fichier de 12 Mio reconstruit, c2:3 et c2:0 sans perte. Jamais
+/// décodé EN TEMPS RÉEL sur le téléphone (la séance H l'a fait avec G-C) ; une webcam ou une
+/// caméra 1080p ne lit pas c2:3 (séance G, E3 ; séance I, bloc 2). Aucun format nouveau : un
+/// programme de types FF1-H que le récepteur lit dans le bandeau de chaque état.
+pub const FAST_PROGRAM: &str = "c2:3x10,c2:0x6";
+
+/// Vitesse d'émission choisie par le visiteur (ou la page).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Speed {
+    /// Réglages du parcours simple « Envoyer » d'Android ([`DEFAULT_PROGRAM`]).
+    Standard,
+    /// Programme G-A des séances ([`FAST_PROGRAM`]).
+    Fast,
+}
+
+impl Speed {
+    /// Code de l'interface : 0 = standard, 1 = rapide.
+    pub fn from_code(code: u32) -> Option<Speed> {
+        match code {
+            0 => Some(Speed::Standard),
+            1 => Some(Speed::Fast),
+            _ => None,
+        }
+    }
+
+    /// Programme de types demandé.
+    pub fn program(self) -> &'static str {
+        match self {
+            Speed::Standard => DEFAULT_PROGRAM,
+            Speed::Fast => FAST_PROGRAM,
+        }
+    }
+
+    /// Nom dans les réponses JSON.
+    pub fn name(self) -> &'static str {
+        match self {
+            Speed::Standard => "standard",
+            Speed::Fast => "fast",
+        }
+    }
+}
+
 /// Durée d'un état (ms), en TEMPS quelle que soit la fréquence de l'écran (`REFERENCE_STATE_MS`).
 pub const STATE_MS: f64 = 50.0;
 
@@ -56,8 +101,20 @@ pub fn hold_for(state_ms: f64, hz: f64) -> Result<u32, String> {
 /// D1) et un seul fil de rendu (le module WebAssembly n'en a pas d'autre ; le nombre de fils ne
 /// change pas les images, il ne sert qu'au pool de rendu natif).
 pub fn requested(hz: f64, initial_counter: Option<u32>) -> Result<FastSettings, String> {
-    let program = Ff1Program::parse(DEFAULT_PROGRAM, Ff1CodeSet::Decided)
-        .map_err(|e| format!("programme « {DEFAULT_PROGRAM} » refusé : {e}"))?;
+    requested_for(Speed::Standard, hz, initial_counter)
+}
+
+/// Réglages DEMANDÉS de la vitesse `speed` : ceux de [`requested`], programme de la vitesse
+/// (identiques à `resolve(&EmitSettings { program: Some(programme), .. }, hz)` d'Android, test
+/// natif).
+pub fn requested_for(
+    speed: Speed,
+    hz: f64,
+    initial_counter: Option<u32>,
+) -> Result<FastSettings, String> {
+    let text = speed.program();
+    let program = Ff1Program::parse(text, Ff1CodeSet::Decided)
+        .map_err(|e| format!("programme « {text} » refusé : {e}"))?;
     let first = program.entries()[0].kind;
     Ok(FastSettings {
         code: first.code,
@@ -100,5 +157,8 @@ mod tests {
         assert!(s.program.as_ref().unwrap().is_mixed());
         assert_eq!((s.code, s.cell, s.module, s.hold), (3, 2, 20, 3));
         assert!(s.looped);
+        let f = requested_for(Speed::Fast, 60.0, Some(7)).unwrap();
+        assert_eq!(f.program.as_ref().unwrap().to_string(), FAST_PROGRAM);
+        assert_eq!((f.code, f.cell, f.module, f.hold), (3, 2, 20, 3));
     }
 }

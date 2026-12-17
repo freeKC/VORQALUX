@@ -105,7 +105,15 @@ COUCHES = {
     # workspace (table [workspace] propre, comme crates/fast/devbench) ; l'outil ne lit que les
     # membres du workspace, l'entrée fixe son statut si elle y entrait un jour.
     "vq-wasm-smoke": "outil",
+    # Récepteur WebAssembly (crates/web-rx, IND-I3-03) : liaison d'un module (exports C) au-dessus
+    # des couches 1 et 2 de la réception, HORS du workspace ; lu tout de même (HORS_WORKSPACE).
+    "vq-web-rx": "3-4",
 }
+
+# Crates hors du workspace lues quand même (leurs dépendances normales par chemin vers des
+# membres), pour être soumises à DEP-1 et DEP-2 comme racines ; absentes du Cargo.lock et de
+# `cargo tree --workspace`, donc écartées de ces deux confrontations.
+HORS_WORKSPACE = ("crates/web-rx",)
 
 # Outils de recherche : applications hors du champ de DEP-4, au même titre que la crate vq-sim
 # (couche « outil »). Elles peuvent dépendre directement des crates de couches 1 et 2 : ce n'est
@@ -155,6 +163,10 @@ RACINES = (
     {"regle": "DEP-2", "role": "réception", "dossier": "crates/rx", "si_nom": None,
      "sortie": None,
      "motif": "moteur logique de réception (couche 2), futur cœur de vorqalux-rx (§ 3)"},
+    {"regle": "DEP-2", "role": "réception", "dossier": "crates/web-rx", "si_nom": None,
+     "sortie": None,
+     "motif": "récepteur WebAssembly (module du composant <vorqalux-receiver>), hors workspace : "
+              "aucune crate d'émission dans son graphe"},
     {"regle": "DEP-2", "role": "réception", "dossier": "crates/ffi", "si_nom": None,
      "sortie": None,
      "motif": "liaison JNI au-dessus du runtime de réception, descendu dans vorqalux-rx à "
@@ -381,6 +393,7 @@ def lire_workspace(racine):
         raise ErreurEntree("Cargo.toml racine sans section [workspace]")
     ws_deps = ws.get("dependencies", {})
     dossiers = membres_workspace(racine, ws)
+    dossiers += [d for d in HORS_WORKSPACE if (racine / d / "Cargo.toml").is_file() and d not in dossiers]
     paquets, manifestes = {}, {"Cargo.toml": sha256_fichier(racine / "Cargo.toml")}
     for d in dossiers:
         chemin = racine / d / "Cargo.toml"
@@ -982,7 +995,7 @@ def controle_lock(racine, ws):
     if not chemin.is_file():
         return {"present": False}
     lock = lire_toml(chemin)
-    internes = {p["nom"] for p in ws["paquets"].values()}
+    internes = {p["nom"] for d, p in ws["paquets"].items() if d not in HORS_WORKSPACE}
     dans_lock = {}
     for pk in lock.get("package", []):
         if "source" not in pk and pk["name"] in internes:
@@ -990,6 +1003,8 @@ def controle_lock(racine, ws):
                                             if x.split()[0] in internes})
     attendu = {}
     for a in ws["aretes"]:
+        if a["de"] in HORS_WORKSPACE:
+            continue
         attendu.setdefault(ws["paquets"][a["de"]]["nom"], set()).add(
             ws["paquets"][a["vers"]]["nom"])
     ecarts = []
@@ -1106,7 +1121,7 @@ def confronter_cargo_tree(args, racine, ws):
             with open(args.cargo_tree_brut, "w", encoding="utf-8", newline="\n") as f:
                 f.write(entete + brut)
     tree = analyser_cargo_tree(texte, racine, ws)
-    statique = {(d, v) for d, vs in graphe(ws).items() for v in vs}
+    statique = {(d, v) for d, vs in graphe(ws).items() for v in vs if d not in HORS_WORKSPACE}
     p = ws["paquets"]
 
     def nommer(ens):

@@ -49,7 +49,7 @@ struct RxResult: Equatable {
 /// Une réception (poignée vqrx_receiver). Toutes les fonctions sont sûres entre fils ;
 /// `open`, `pause`, `finalize` et `destroy` sont BLOQUANTES (jamais sur le fil principal).
 /// La poignée est détruite une seule fois, par `destroy` (ou à la libération de l'objet).
-final class RxSession {
+final class RxSession: @unchecked Sendable {
     private let lock = NSLock()
     private var handle: vqrx_receiver
 
@@ -93,7 +93,7 @@ final class RxSession {
     /// `advancedJSON` : réglages avancés de la session (essais seulement ; nil dans l'application).
     static func open(storageRoot: String, diskBudget: UInt64, advancedJSON: String? = nil) throws -> RxSession {
         var cfg = vqrx_config()
-        cfg.struct_size = UInt32(MemoryLayout<vqrx_config>.size)
+        cfg.struct_size = UInt32(MemoryLayout<vqrx_config>.stride)
         cfg.consent = VQ.consentManual
         cfg.disk_budget = max(diskBudget, 1)
         cfg.max_file_size = 0
@@ -122,7 +122,7 @@ final class RxSession {
         let h = current()
         if h == 0 { return VQ.eInvalidHandle }
         var f = vqrx_frame()
-        f.struct_size = UInt32(MemoryLayout<vqrx_frame>.size)
+        f.struct_size = UInt32(MemoryLayout<vqrx_frame>.stride)
         f.present = VQ.frameHasTimestamp | VQ.frameHasFrameNumber | VQ.frameHasDroppedBefore
         f.width = UInt32(width)
         f.height = UInt32(height)
@@ -138,7 +138,7 @@ final class RxSession {
 
     func pendingOffer() throws -> RxOffer? {
         var o = vqrx_offer()
-        o.struct_size = UInt32(MemoryLayout<vqrx_offer>.size)
+        o.struct_size = UInt32(MemoryLayout<vqrx_offer>.stride)
         let s = vqrx_pending_offer(current(), &o)
         if s == VQ.noEvent { return nil }
         guard s == VQ.ok else { throw RxSession.fail("vqrx_pending_offer", s) }
@@ -170,7 +170,7 @@ final class RxSession {
 
     func progress() throws -> RxProgress {
         var p = vqrx_progress_info()
-        p.struct_size = UInt32(MemoryLayout<vqrx_progress_info>.size)
+        p.struct_size = UInt32(MemoryLayout<vqrx_progress_info>.stride)
         let s = vqrx_progress(current(), &p)
         guard s == VQ.ok else { throw RxSession.fail("vqrx_progress", s) }
         return RxProgress(
@@ -204,7 +204,7 @@ final class RxSession {
     /// complet, SHA-256 relu. Une seule finalisation (les appels suivants rendent la même issue).
     func finalize() throws -> RxResult {
         var r = vqrx_result()
-        r.struct_size = UInt32(MemoryLayout<vqrx_result>.size)
+        r.struct_size = UInt32(MemoryLayout<vqrx_result>.stride)
         let s = vqrx_finalize(current(), &r)
         guard s == VQ.ok else { throw RxSession.fail("vqrx_finalize", s) }
         return RxResult(

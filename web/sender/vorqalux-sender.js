@@ -15,12 +15,21 @@
 // Sécurité du visiteur : rien ne s'affiche avant un geste volontaire (bouton « Démarrer », après
 // l'avertissement de scintillement, actif seulement après un délai) ; arrêt immédiat par le
 // bouton, un appui sur la zone, la touche Échap, la sortie du plein écran, le masquage de
-// l'onglet, le retrait de l'élément ; après un arrêt, reprendre exige deux gestes distincts et
-// espacés, l'avertissement étant de nouveau présenté.
+// l'onglet, le retrait de l'élément ; après un arrêt, reprendre exige un bouton qui ne devient
+// actif qu'après un délai (pas de reprise par un appui réflexe). Une ligne d'avertissement est
+// affichée dans le panneau de chaque bouton de départ. Jamais d'émission à moitié visible : le
+// cadre est amené dans la fenêtre au départ, et l'envoi se suspend tant qu'une partie de la zone
+// en sort (IntersectionObserver).
+//
+// Comme un lecteur vidéo : l'émission démarre dans le cadre de l'élément ; le bouton « Plein
+// écran » bascule de la page au plein écran et retour SANS arrêter le transfert (nouvelle trame
+// pour la nouvelle zone, compteur continué, vitesse figée au départ). Cadre : toute la largeur
+// du conteneur, proportions 16:9 (`aspect-ratio`, variable --vorqalux-aspect-ratio), hauteur
+// bornée à la fenêtre moins --vorqalux-reserved-height.
 //
 // Contrat : web/sender/README.md § 2.
 
-const ABI = 1;
+const ABI = 2;
 const IS_WORKER = typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope;
 
 /** Nom de fichier gardé (octets UTF-8) : la limite du manifeste V1. */
@@ -135,7 +144,7 @@ function createEngine(post) {
       }
       case "fit": {
         try {
-          const r = x.vq_web_fit(m.w, m.h, m.hz);
+          const r = x.vq_web_fit(m.w, m.h, m.hz, m.speed | 0);
           post({ t: "fitted", req: m.req, ok: r === 1, info: r === 1 ? JSON.parse(text()) : null, message: r === 1 ? null : text() });
         } catch (e) {
           fatal("fit", e, { req: m.req });
@@ -148,7 +157,7 @@ function createEngine(post) {
         running = false;
         pool.length = 0;
         try {
-          const r = x.vq_web_start(m.w, m.h, m.hz, m.counter >>> 0);
+          const r = x.vq_web_start(m.w, m.h, m.hz, m.counter >>> 0, m.speed | 0);
           if (r !== 1) {
             // −2 : zone refusée par la règle (trop petite) ; le reste est une erreur.
             post({ t: "error", where: "start", gen: m.gen, zone: r === -2, message: text() });
@@ -203,84 +212,80 @@ if (IS_WORKER) {
 const TEXTS = {
   en: {
     sep: ": ",
-    title: "VORQALUX sender (experimental)",
-    intro: "Choose a file. It stays in this browser: nothing is uploaded. The screen then sends it as light to the VORQALUX app (“Receive”).",
+    title: "VORQALUX",
+    intro: "Choose or drop a file. It stays in this browser.",
     choose: "Choose a file",
     useSrc: (n) => `Send “${n}”`,
-    drop: "or drop it here",
-    reading: "Reading the file…",
-    preparing: "Preparing…",
+    reading: "Reading",
+    preparing: "Preparing",
     cancel: "Cancel",
     tooBig: (max) => `File too large: ${max} at most.`,
     empty: "Empty file: nothing to send.",
-    warnTitle: "Warning: flashing screen",
-    warnText: "During sending, this area changes image about 20 times per second. This flicker may trigger seizures in people with photosensitive epilepsy and is unpleasant for anyone. Do not look at it: aim the other device’s camera at it.",
-    warnStop: "The “Stop” button, a click or tap on the area, the Escape key or leaving the tab stop the sending immediately. If the size of the area changes, sending pauses, then resumes by itself in the new area.",
-    reducedMotion: "Your system asks for reduced motion: this sending is a fast flicker by nature.",
-    start: "I understand, start sending",
-    again: "Send again…",
+    phone: "On the phone: open VORQALUX, tap “Recevoir” (Receive) and aim at this screen.",
+    warn: "Warning: this area flashes quickly and may trigger seizures in people with photosensitive epilepsy.",
+    start: "Start",
+    startFs: "Start in full screen",
+    resume: "Start again",
     another: "Choose another file",
+    speedLegend: "Speed",
+    speedStandard: "Standard",
+    speedStandardHint: "larger patterns, from farther away",
+    speedFast: "Fast",
+    speedFastHint: "recent phone held close to the screen",
+    fasterFs: "Faster in full screen.",
     measuring: "Measuring the screen…",
-    sending: "Sending",
     stop: "Stop",
-    stopped: "Sending stopped",
-    reasons: { button: "by the Stop button", pointer: "by a click or tap on the area", escape: "by the Escape key",
-      hidden: "because the tab was hidden", pagehide: "because the page was left", "fullscreen-exit": "by leaving full screen",
-      removed: "because the element was removed", "new-file": "for a new file", api: "by the page", error: "by an error" },
-    resized: "Size changed: sending resumes in the new area…",
+    fullscreen: "Full screen",
+    exitFullscreen: "Exit full screen",
+    lap: (n, pct) => `pass ${n}: ${pct}%`,
+    stopped: "Sending stopped.",
+    resized: "Size changed: sending resumes…",
     cadence: "Screen rate changed: measuring again…",
-    tooSmall: "Area too small for sending: enlarge the window.",
-    inexact: "Sending paused: the browser scales this area (pinch zoom or page transform), so pixels would not be exact. Undo the pinch zoom to resume.",
-    ready: (n, s) => `Ready: ${n} (${s}).`,
-    plan: (w, h, m, p, reduced) => `Frame in this area: ${w} × ${h} pixels, module ${m}, ${reduced ? "reduced program" : "program"} ${p}.`,
-    hint: "On the phone: open VORQALUX, tap “Receive” and aim at this area.",
-    stats: (shown, prolonged, hz) => `${shown} states shown, ${prolonged} held longer, screen ${hz} Hz`,
-    minTime: (s) => `at least ${s} per pass`,
+    tooSmall: "Area too small: enlarge the window.",
+    inexact: "Paused: the browser scales this area (pinch zoom or page transform). Undo it to resume.",
+    offscreen: "Paused: part of the area is off the screen. Scroll or switch to full screen.",
     error: "Error",
-    noWorker: "This page cannot start the sender’s Worker (script from another site, or blocked).",
-    unsupported: "This browser cannot run the sender (WebAssembly, Worker or canvas missing).",
-    experimental: "Experimental format (same as the VORQALUX Android app). Nothing confirms reception: the sender cannot know whether the file arrived.",
+    noWorker: "This page cannot start the sender (Worker blocked or script from another site).",
+    unsupported: "This browser cannot run the sender.",
     sizeUnit: ["B", "KiB", "MiB"],
   },
   fr: {
     sep: " : ",
-    title: "Émetteur VORQALUX (expérimental)",
-    intro: "Choisissez un fichier. Il reste dans ce navigateur : rien n’est envoyé sur internet. L’écran le transmet ensuite en lumière à l’application VORQALUX (« Recevoir »).",
+    title: "VORQALUX",
+    intro: "Choisissez ou déposez un fichier. Il reste dans ce navigateur.",
     choose: "Choisir un fichier",
     useSrc: (n) => `Envoyer « ${n} »`,
-    drop: "ou déposez-le ici",
-    reading: "Lecture du fichier…",
-    preparing: "Préparation…",
+    reading: "Lecture",
+    preparing: "Préparation",
     cancel: "Annuler",
     tooBig: (max) => `Fichier trop gros : ${max} au plus.`,
     empty: "Fichier vide : rien à envoyer.",
-    warnTitle: "Attention : écran clignotant",
-    warnText: "Pendant l’envoi, cette zone change d’image environ 20 fois par seconde. Ce scintillement peut provoquer des crises chez les personnes atteintes d’épilepsie photosensible et gêner tout le monde. Ne la regardez pas : visez-la avec la caméra de l’autre appareil.",
-    warnStop: "Le bouton « Arrêter », un clic ou un appui sur la zone, la touche Échap ou le changement d’onglet arrêtent l’envoi immédiatement. Si la taille de la zone change, l’envoi s’interrompt puis reprend de lui-même dans la nouvelle zone.",
-    reducedMotion: "Votre système demande de réduire les animations : cet envoi est par nature un scintillement rapide.",
-    start: "J’ai compris, démarrer l’envoi",
-    again: "Envoyer de nouveau…",
+    phone: "Sur le téléphone : ouvrez VORQALUX, touchez « Recevoir » et visez cet écran.",
+    warn: "Attention : cette zone clignote vite et peut provoquer des crises chez les personnes épileptiques photosensibles.",
+    start: "Démarrer",
+    startFs: "Démarrer en plein écran",
+    resume: "Recommencer l’envoi",
     another: "Choisir un autre fichier",
+    speedLegend: "Vitesse",
+    speedStandard: "Standard",
+    speedStandardHint: "motifs plus gros, de plus loin",
+    speedFast: "Rapide",
+    speedFastHint: "téléphone récent tenu près de l’écran",
+    fasterFs: "Plus rapide en plein écran.",
     measuring: "Mesure de l’écran…",
-    sending: "Envoi en cours",
     stop: "Arrêter",
-    stopped: "Envoi arrêté",
-    reasons: { button: "par le bouton « Arrêter »", pointer: "par un clic ou un appui sur la zone", escape: "par la touche Échap",
-      hidden: "parce que l’onglet a été masqué", pagehide: "parce que la page a été quittée", "fullscreen-exit": "par la sortie du plein écran",
-      removed: "parce que l’élément a été retiré", "new-file": "pour un nouveau fichier", api: "par la page", error: "par une erreur" },
-    resized: "Taille changée : l’envoi reprend dans la nouvelle zone…",
+    fullscreen: "Plein écran",
+    exitFullscreen: "Quitter le plein écran",
+    lap: (n, pct) => `tour ${n} : ${pct} %`,
+    stopped: "Envoi arrêté.",
+    resized: "Taille changée : l’envoi reprend…",
     cadence: "Cadence de l’écran changée : nouvelle mesure…",
-    tooSmall: "Zone trop petite pour l’envoi : agrandissez la fenêtre.",
-    inexact: "Envoi interrompu : le navigateur met cette zone à l’échelle (zoom à deux doigts ou transformation de la page), les pixels ne seraient pas exacts. Annulez le zoom à deux doigts pour reprendre.",
-    ready: (n, s) => `Prêt : ${n} (${s}).`,
-    plan: (w, h, m, p, reduced) => `Trame dans cette zone : ${w} × ${h} pixels, module ${m}, ${reduced ? "programme réduit" : "programme"} ${p}.`,
-    hint: "Sur le téléphone : ouvrez VORQALUX, touchez « Recevoir » et visez cette zone.",
-    stats: (shown, prolonged, hz) => `${shown} états montrés, ${prolonged} prolongés, écran ${hz} Hz`,
-    minTime: (s) => `au moins ${s} par tour`,
+    tooSmall: "Zone trop petite : agrandissez la fenêtre.",
+    inexact: "En pause : le navigateur met cette zone à l’échelle (zoom à deux doigts ou transformation). Annulez-le pour reprendre.",
+    offscreen: "En pause : une partie de la zone est hors de l’écran. Faites défiler ou passez en plein écran.",
     error: "Erreur",
-    noWorker: "Cette page ne peut pas lancer le Worker de l’émetteur (script d’un autre site, ou bloqué).",
-    unsupported: "Ce navigateur ne peut pas faire tourner l’émetteur (WebAssembly, Worker ou canvas absent).",
-    experimental: "Format expérimental (celui de l’application Android VORQALUX). Rien ne confirme la réception : l’émetteur ne peut pas savoir si le fichier est arrivé.",
+    noWorker: "Cette page ne peut pas lancer l’émetteur (Worker bloqué ou script d’un autre site).",
+    unsupported: "Ce navigateur ne peut pas faire tourner l’émetteur.",
     sizeUnit: ["o", "Kio", "Mio"],
   },
 };
@@ -305,6 +310,8 @@ const CADENCE_TOLERANCE = 0.05;
 const START_ARM_MS = 1000;
 /** Bouton « Envoyer de nouveau » inactif après un arrêt (ms). */
 const AGAIN_ARM_MS = 1500;
+/** Hauteur de la barre de commandes (pixels CSS), seule surface prise à la trame. */
+const BAR_PX = 32;
 
 let moduleCache = null;
 function loadModule() {
@@ -356,35 +363,48 @@ function measureHz(times) {
 }
 
 const STYLE = `
-:host { display: block; position: relative; min-height: 320px; background: #000; color: #e8e8e8;
+:host { display: block; position: relative; box-sizing: border-box; width: 100%; max-width: 100%;
+  aspect-ratio: var(--vorqalux-aspect-ratio, 16 / 9);
+  max-height: calc(100vh - var(--vorqalux-reserved-height, 0px));
+  max-height: calc(100dvh - var(--vorqalux-reserved-height, 0px));
+  min-height: min(var(--vorqalux-min-height, 240px), calc(100vh - var(--vorqalux-reserved-height, 0px)));
+  min-height: min(var(--vorqalux-min-height, 240px), calc(100dvh - var(--vorqalux-reserved-height, 0px)));
+  background: #000; color: #e8e8e8;
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; contain: content; }
 :host([hidden]), [hidden] { display: none !important; }
-:host([fill]) { position: fixed; inset: 0; min-height: 0; z-index: 1; }
+:host([fill]) { position: fixed; inset: 0; width: auto; min-height: 0; max-height: none; aspect-ratio: auto; z-index: 1; }
+:host(:fullscreen) { width: 100%; height: 100%; min-height: 0; max-height: none; aspect-ratio: auto; }
 .root { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.bar { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 0 10px;
-  background: #15171c; border-bottom: 1px solid #2a2d35; height: 44px; box-sizing: border-box; overflow: hidden; }
-.bar .status { flex: 1 1 auto; font-size: 13px; color: #b8bcc6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 0 6px;
+  background: #15171c; height: ${BAR_PX}px; box-sizing: border-box; overflow: hidden; }
+.bar .status { flex: 1 1 auto; font-size: 12px; color: #b8bcc6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar button { font-size: 13px; padding: 2px 12px; margin: 0; border-radius: 4px; height: 24px; line-height: 18px; }
 .stage { position: relative; flex: 1 1 auto; min-height: 0; background: #000; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
   image-rendering: pixelated; image-rendering: crisp-edges; background: #000; }
-.panel { position: absolute; inset: 0; overflow: auto; display: flex; align-items: center; justify-content: center;
-  padding: 16px; box-sizing: border-box; background: #0b0c10; }
-.panel.top { align-items: flex-start; justify-content: flex-start; }
-.card { max-width: 560px; width: 100%; }
-h2 { font-size: 18px; margin: 0 0 8px; color: #fff; }
-p { margin: 0 0 10px; }
-.warn { border: 1px solid #c9a227; background: #2a2410; padding: 10px 12px; border-radius: 6px; margin: 10px 0; }
-.warn strong { color: #ffd34d; display: block; margin-bottom: 4px; }
+.panel { position: absolute; inset: 0; overflow: auto; display: flex;
+  padding: 12px; box-sizing: border-box; background: #0b0c10; }
+.card { max-width: 560px; width: 100%; margin: auto; }
+.panel.top .card { margin: 0; }
+h2 { font-size: 17px; margin: 0 0 6px; color: #fff; }
+p { margin: 0 0 8px; }
+.warn { color: #ffd34d; margin: 6px 0; font-size: 13px; }
 .small { font-size: 13px; color: #9aa0ab; }
+.details { font-size: 12px; color: #9aa0ab; word-break: break-all; }
 .err { color: #ff8a80; }
-button { font: inherit; padding: 9px 16px; border-radius: 6px; border: 1px solid #4a6ee0; background: #2f55d4;
+button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid #4a6ee0; background: #2f55d4;
   color: #fff; cursor: pointer; margin: 4px 8px 4px 0; }
 button:disabled { opacity: 0.45; cursor: default; }
 button.secondary { background: transparent; color: #cfd6ff; border-color: #4a4f5c; }
-button.stop { background: #c62828; border-color: #e57373; font-weight: 600; min-width: 96px; padding: 5px 14px; margin: 0; }
+button.stop { background: #c62828; border-color: #e57373; font-weight: 600; }
+button.fs { background: transparent; color: #e8e8e8; border-color: #4a4f5c; }
 button:focus-visible { outline: 3px solid #ffd34d; outline-offset: 2px; }
 progress { width: 100%; height: 10px; }
 .drop { outline: 2px dashed #4a6ee0; outline-offset: -8px; }
+fieldset.speed { border: 0; margin: 4px 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+fieldset.speed legend { float: left; color: #cfd6ff; font-size: 13px; padding: 0; margin-right: 8px; }
+fieldset.speed label { font-size: 14px; cursor: pointer; }
+fieldset.speed .hint { color: #9aa0ab; font-size: 12px; }
 `;
 
 // Feuille de style du composant : feuille construite (adoptedStyleSheets), admise par une politique
@@ -413,11 +433,14 @@ function fmtSize(n, units) {
   if (n < 1024 * 1024) return `${d(n / 1024)} ${units[1]}`;
   return `${d(n / 1048576)} ${units[2]}`;
 }
-function fmtSeconds(s) {
-  const m = Math.floor(s / 60);
-  const r = Math.round(s - 60 * m);
-  return m > 0 ? `${m} min ${String(r).padStart(2, "0")} s` : `${Math.max(1, r)} s`;
+/** Nom annoncé pour `src` : dernier segment du chemin, décodé, sans requête ni fragment (R6). */
+function nameFromUrl(src) {
+  if (!src) return "";
+  const last = String(src).split(/[?#]/)[0].split("/").pop();
+  try { return decodeURIComponent(last); } catch { return last; }
 }
+/** Nom affiché : sans caractères de contrôle ni de sens d'écriture, qui pourraient tromper (R7). */
+const shownName = (n) => String(n).replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
 const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 
 // Dans le Worker, HTMLElement n'existe pas : la classe y est déclarée sur une base vide, jamais
@@ -425,7 +448,7 @@ const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const BaseElement = IS_WORKER || typeof HTMLElement === "undefined" ? class {} : HTMLElement;
 
 class VorqaluxSender extends BaseElement {
-  static get observedAttributes() { return ["lang", "src", "name"]; }
+  static get observedAttributes() { return ["lang", "src", "name", "speed", "details", "no-fullscreen", "no-picker"]; }
 
   constructor() {
     super();
@@ -463,14 +486,19 @@ class VorqaluxSender extends BaseElement {
     this._plan = null;
     this._exactBox = false;
     this._armTimers = [];
+    this._speedChosen = null; // choix du visiteur ; à défaut, attribut `speed`
+    this._runSpeed = 0; // vitesse figée au départ par le visiteur (relecture C4)
+    this._visible = true; // zone du canvas entière dans la fenêtre (IntersectionObserver)
+    this._fsByButton = false; // sortie du plein écran demandée par le bouton (sans arrêt)
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = `<div class="root" part="root">
-  <div class="bar" part="bar"><button class="stop" type="button" hidden></button><span class="status" role="status" aria-live="polite"></span></div>
+  <div class="bar" part="bar"><button class="stop" type="button" hidden></button><button class="fs" type="button" hidden></button><span class="status" role="status" aria-live="polite"></span></div>
   <div class="stage" part="stage"><canvas aria-hidden="true"></canvas><div class="panel"><div class="card"></div></div></div>
 </div><input type="file" hidden>`;
     applyStyle(root);
     this._root = root.querySelector(".root");
     this._stopBtn = root.querySelector("button.stop");
+    this._fsBtn = root.querySelector("button.fs");
     this._status = root.querySelector(".status");
     this._canvas = root.querySelector("canvas");
     this._panel = root.querySelector(".panel");
@@ -485,13 +513,17 @@ class VorqaluxSender extends BaseElement {
     this._onVisibility = () => { if (document.visibilityState !== "visible" && this._active()) this._stop("hidden"); };
     this._onPageHide = () => { if (this._active()) this._stop("pagehide"); };
     this._onFullscreen = () => {
-      if (this._fullscreenByUs && document.fullscreenElement !== this && this._active()) {
+      if (document.fullscreenElement === this) { this._showBar(); return; }
+      if (this._fullscreenByUs && this._active()) {
         this._fullscreenByUs = false;
-        this._stop("fullscreen-exit");
+        // Sortie par le bouton « Quitter le plein écran » : l'envoi continue dans la page (la
+        // trame se recale). Toute autre sortie (Échap, touche du système) arrête l'envoi.
+        if (this._fsByButton) { this._fsByButton = false; this._showBar(); } else this._stop("fullscreen-exit");
       }
     };
     this._onViewport = () => this._checkExact();
     this._stopBtn.addEventListener("click", () => this._stop("button"));
+    this._fsBtn.addEventListener("click", () => this._toggleFullscreen());
     this._canvas.addEventListener("pointerdown", () => { if (this._active()) this._stop("pointer"); });
     this._input.addEventListener("change", () => {
       const f = this._input.files && this._input.files[0];
@@ -508,10 +540,54 @@ class VorqaluxSender extends BaseElement {
       if (f && this._accepts()) { e.preventDefault(); this.prepare(f, f.name); }
     });
     this._ro = new ResizeObserver((entries) => this._onResize(entries));
+    // Zone entière dans la fenêtre (marge noire de 8 px tolérée par rootMargin) : jamais
+    // d'émission à moitié visible (relecture C2). Sans IntersectionObserver : réputée visible.
+    this._io = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => {
+      const e = entries[entries.length - 1];
+      this._visible = e.isIntersecting && e.intersectionRatio >= 0.999;
+      this._checkExact();
+    }, { threshold: [0, 0.5, 0.999, 1], rootMargin: `${MARGIN_PX}px` }) : null;
   }
 
   /** État courant (idle, reading, preparing, ready, arming, sending, suspended, stopped, error). */
   get state() { return this._state; }
+
+  /** Vitesse retenue pour le prochain démarrage : `standard` (défaut) ou `fast`. Celle d'une
+   * émission en cours est figée à son départ (un changement n'a d'effet qu'au départ suivant). */
+  get speed() {
+    if (this._speedChosen) return this._speedChosen;
+    return (this.getAttribute("speed") || "").toLowerCase() === "fast" ? "fast" : "standard";
+  }
+
+  get _speedCode() { return this.speed === "fast" ? 1 : 0; }
+
+  /** Détails techniques à l'écran (SHA-256, trame, compteurs) : attribut `details`, ou adresse
+   * de la page finissant par `#essai` (essais physiques). */
+  get _details() { return this.hasAttribute("details") || /^#essai$/.test(location.hash); }
+
+  get _fsAllowed() {
+    return !this.hasAttribute("no-fullscreen") && !!this.requestFullscreen && document.fullscreenEnabled !== false;
+  }
+
+  /** Plein écran demandé par un geste (bouton) ; l'envoi en cours continue, la trame se recale. */
+  _enterFullscreen() {
+    if (!this._fsAllowed || document.fullscreenElement) return;
+    this.requestFullscreen({ navigationUI: "hide" }).then(() => {
+      // Arrêt survenu pendant la demande : on rend le plein écran aussitôt (relecture R6).
+      if (this._active()) this._fullscreenByUs = true;
+      else if (document.fullscreenElement === this) document.exitFullscreen().catch(() => {});
+    }).catch(() => {});
+  }
+
+  _toggleFullscreen() {
+    if (!this._active()) return;
+    if (document.fullscreenElement === this) {
+      this._fsByButton = true;
+      document.exitFullscreen().catch(() => { this._fsByButton = false; });
+    } else {
+      this._enterFullscreen();
+    }
+  }
 
   get _lang() {
     let l = (this.getAttribute("lang") || "").toLowerCase();
@@ -530,6 +606,7 @@ class VorqaluxSender extends BaseElement {
       this._ro.observe(this._canvas);
       this._exactBox = false;
     }
+    if (this._io) this._io.observe(this._canvas);
     document.addEventListener("keydown", this._onKey, true);
     document.addEventListener("visibilitychange", this._onVisibility);
     document.addEventListener("fullscreenchange", this._onFullscreen);
@@ -549,6 +626,7 @@ class VorqaluxSender extends BaseElement {
     // une réinsertion repart de zéro, aucun démarrage vers un Worker sans fichier).
     if (this._active()) this._stop("removed");
     this._ro.disconnect();
+    if (this._io) this._io.disconnect();
     document.removeEventListener("keydown", this._onKey, true);
     document.removeEventListener("visibilitychange", this._onVisibility);
     document.removeEventListener("fullscreenchange", this._onFullscreen);
@@ -567,7 +645,11 @@ class VorqaluxSender extends BaseElement {
     this._setState("idle");
   }
 
-  attributeChangedCallback() { if (!this._active()) this._render(this._message, this._messageIsError); }
+  attributeChangedCallback(name) {
+    if (this._active()) return;
+    this._render(this._message, this._messageIsError);
+    if (name === "speed" && this._state === "ready") this._requestPlan();
+  }
 
   // ------------------------------------------------------------------- moteur
 
@@ -652,6 +734,7 @@ class VorqaluxSender extends BaseElement {
           this._plan = m.ok ? m.info : { error: m.message };
           const p = this._card.querySelector(".plan");
           if (p) p.textContent = this._planText();
+          this._publishPlan(this._plan);
         }
         break;
       case "started":
@@ -743,15 +826,18 @@ class VorqaluxSender extends BaseElement {
 
   _accepts() { return ["idle", "ready", "stopped", "error"].includes(this._state); }
 
-  _start(ev, btn) {
-    // Geste volontaire exigé : clic réel, sur le bouton actif sous l'avertissement affiché, dont
-    // l'appui a COMMENCÉ après l'activation du bouton (un double appui réflexe ne démarre rien).
-    if (!ev || !ev.isTrusted || this._state !== "ready" || !this._warningShown) return;
+  _start(ev, btn, fullscreen) {
+    // Geste volontaire exigé : clic réel sur un bouton actif dont l'appui a COMMENCÉ après son
+    // activation (un double appui réflexe ne démarre rien) ; la ligne d'avertissement de
+    // scintillement est affichée dans le panneau de ce bouton (à chaque départ).
+    if (!ev || !ev.isTrusted || (this._state !== "ready" && this._state !== "stopped")) return;
+    if (!this._warningShown) return;
     if (!btn || btn.disabled || !btn._armedAt) return;
     const keyboard = ev.detail === 0;
     if (!keyboard && !(btn._downAt && btn._downAt >= btn._armedAt)) return;
     if (!this._file || !this._file.info) return;
     if (!this._context()) { this._fail("canvas", this._t.unsupported); return; }
+    this._runSpeed = this._speedCode;
     this._disarm();
     this._queue = [];
     this._shown = 0;
@@ -759,14 +845,9 @@ class VorqaluxSender extends BaseElement {
     this._t0 = performance.now();
     this._stopReason = null;
     this._panel.hidden = true;
-    const inWindow = this.hasAttribute("no-fullscreen") || /^#(fenetre|window)$/.test(location.hash);
-    if (!inWindow && this.requestFullscreen && !document.fullscreenElement) {
-      this.requestFullscreen({ navigationUI: "hide" }).then(() => {
-        // Arrêt survenu pendant la demande : on rend le plein écran aussitôt (relecture R6).
-        if (this._active()) this._fullscreenByUs = true;
-        else if (document.fullscreenElement === this) document.exitFullscreen().catch(() => {});
-      }).catch(() => {});
-    }
+    if (fullscreen) this._enterFullscreen();
+    // Dans la page : cadre entier amené dans la fenêtre avant la première trame (relecture C2).
+    else this.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
     if (navigator.wakeLock && navigator.wakeLock.request) {
       navigator.wakeLock.request("screen").then((l) => {
         if (this._active()) this._wakeLock = l; else l.release().catch(() => {});
@@ -815,7 +896,8 @@ class VorqaluxSender extends BaseElement {
 
   /** Démarrage (premier de ce fichier : compteur au hasard) ou reprise (compteur continué). */
   _requestStart() {
-    if (!this._pixelsExact()) { this._suspend(this._t.inexact); return; }
+    const blocked = this._blocked();
+    if (blocked) { this._suspend(blocked); return; }
     const [zw, zh] = this._zone();
     this._gen += 1;
     this._queue = [];
@@ -828,7 +910,7 @@ class VorqaluxSender extends BaseElement {
     }
     // Reprise : compteur qui suit le dernier état MONTRÉ (les états préparés d'avance et jamais
     // montrés sont écartés sans trou de compteur), comme l'émetteur Windows redimensionnable.
-    this._post({ t: "start", gen: this._gen, credits: AHEAD, w: zw, h: zh, hz: this._hz, counter: this._nextCounter });
+    this._post({ t: "start", gen: this._gen, credits: AHEAD, w: zw, h: zh, hz: this._hz, counter: this._nextCounter, speed: this._runSpeed });
   }
 
   _suspend(message) {
@@ -846,15 +928,24 @@ class VorqaluxSender extends BaseElement {
     clearTimeout(this._resizeTimer);
     this._resizeTimer = setTimeout(() => {
       if (this._state !== "suspended" && this._state !== "arming") return;
-      if (!this._pixelsExact()) { this._suspend(this._t.inexact); return; }
+      const blocked = this._blocked();
+      if (blocked) { this._suspend(blocked); return; }
       this._arm(); // cadence remesurée à chaque reprise (relecture C6)
     }, DEBOUNCE_MS);
   }
 
+  /** Raison d'empêcher l'affichage (pixels inexacts, zone pas entière dans la fenêtre), ou null. */
+  _blocked() {
+    if (!this._pixelsExact()) return this._t.inexact;
+    if (!this._visible && document.fullscreenElement !== this) return this._t.offscreen;
+    return null;
+  }
+
   _checkExact() {
     if (!this._active()) return;
-    if (!this._pixelsExact()) {
-      if (this._state !== "suspended") this._suspend(this._t.inexact);
+    const blocked = this._blocked();
+    if (blocked) {
+      if (this._state !== "suspended" || this._status.textContent !== blocked) this._suspend(blocked);
       this._scheduleResume();
     } else if (this._state === "suspended") {
       this._scheduleResume();
@@ -916,7 +1007,9 @@ class VorqaluxSender extends BaseElement {
         restart: this._shown > 1, frameWidth: i.frame_width, frameHeight: i.frame_height,
         zoneWidth: i.zone_width, zoneHeight: i.zone_height, module: i.module, program: i.program,
         level: i.level, hz: this._hz, hold: i.hold, stateMs: i.state_ms_effective, netKiBs: i.net_kio_s,
-        minSeconds: i.min_seconds, initialCounter: i.initial_counter, exactPixels: true, experimental: true,
+        minSeconds: i.min_seconds, initialCounter: i.initial_counter, speed: i.speed, exactPixels: true, experimental: true,
+        moduleRequested: i.module_requested, requestedProgram: i.requested_program, reduced: VorqaluxSender._reduced(i),
+        fullscreen: document.fullscreenElement === this,
       });
     }
     if (this._shown % 20 === 1) this._showBar();
@@ -927,9 +1020,12 @@ class VorqaluxSender extends BaseElement {
     let w;
     let h;
     if (e.devicePixelContentBoxSize && e.devicePixelContentBoxSize[0]) {
+      this._exactBox = true;
       w = e.devicePixelContentBoxSize[0].inlineSize;
       h = e.devicePixelContentBoxSize[0].blockSize;
     } else {
+      // Option acceptée sans taille physique livrée (relecture R4) : tailles entières exigées.
+      this._exactBox = false;
       const dpr = window.devicePixelRatio || 1;
       const b = e.contentBoxSize && e.contentBoxSize[0];
       w = Math.round((b ? b.inlineSize : e.contentRect.width) * dpr);
@@ -1030,12 +1126,27 @@ class VorqaluxSender extends BaseElement {
     const sending = this._active();
     this._stopBtn.hidden = !sending;
     this._stopBtn.textContent = T.stop;
+    const fs = document.fullscreenElement === this;
+    this._fsBtn.hidden = !sending || !this._fsAllowed;
+    this._fsBtn.textContent = fs ? T.exitFullscreen : T.fullscreen;
     if (!sending) return;
     if (this._state === "sending" && this._info) {
       const i = this._info;
-      const hz = this._hz ? this._hz.toFixed(1) : "?";
-      const min = i.min_seconds ? ` · ${T.minTime(fmtSeconds(i.min_seconds))}` : "";
-      this._status.textContent = `${T.sending}${T.sep}${this._file ? this._file.name : ""} · ${i.frame_width} × ${i.frame_height}, M ${i.module}, ${i.program} · ${T.stats(this._shown, this._prolonged, hz)}${min}`;
+      // Avancement d'un tour du carrousel : états montrés depuis le départ de cette trame,
+      // rapportés aux états d'un tour au débit NET de la trame (CALCUL).
+      const perPass = i.min_seconds && i.states_per_s ? i.min_seconds * i.states_per_s : 0;
+      let lap = "";
+      if (perPass > 0) {
+        const done = this._shown / perPass;
+        lap = T.lap(Math.floor(done) + 1, Math.min(99, Math.floor((done % 1) * 100)));
+      }
+      let t = `${this._file ? shownName(this._file.name) : ""}${lap ? " · " + lap : ""}`;
+      if (!fs && this._fsAllowed && VorqaluxSender._reduced(i)) t += ` · ${T.fasterFs}`;
+      if (this._details) {
+        const hz = this._hz ? this._hz.toFixed(1) : "?";
+        t += ` · ${i.speed} · ${i.frame_width} × ${i.frame_height}, M ${i.module}, ${i.program} · ${this._shown} / ${this._prolonged} · ${hz} Hz`;
+      }
+      this._status.textContent = t;
     }
   }
 
@@ -1046,15 +1157,35 @@ class VorqaluxSender extends BaseElement {
     const [zw, zh] = this._zone();
     this._planReq = (this._planReq || 0) + 1;
     this._plan = null;
-    this._post({ t: "fit", req: this._planReq, w: Math.max(1, zw), h: Math.max(1, zh), hz: 60 });
+    this._post({ t: "fit", req: this._planReq, w: Math.max(1, zw), h: Math.max(1, zh), hz: 60, speed: this._speedCode });
   }
+
+  /** Zone réduite : la règle a réduit le module ou retiré des types (le plein écran irait plus vite). */
+  static _reduced(p) { return !!p && !p.error && (p.level !== "requested" || p.module < p.module_requested); }
 
   _planText() {
     const T = this._t;
     const p = this._plan;
     if (!p) return "";
     if (p.error) return T.tooSmall;
-    return T.plan(p.frame_width, p.frame_height, p.module, p.program, p.level !== "requested");
+    let t = VorqaluxSender._reduced(p) && this._fsAllowed && document.fullscreenElement !== this ? T.fasterFs : "";
+    if (this._details) t += ` ${p.frame_width} × ${p.frame_height}, M ${p.module} (${p.module_requested}), ${p.program}, ${p.level}.`;
+    return t.trim();
+  }
+
+  /** Plan de la trame pour la page hôte : événement `vorqalux-plan` et attribut `data-reduced`. */
+  _publishPlan(p) {
+    if (!p || p.error) {
+      this.removeAttribute("data-reduced");
+      this._emit("vorqalux-plan", { ok: false, message: p ? p.error : null });
+      return;
+    }
+    const reduced = VorqaluxSender._reduced(p);
+    this.setAttribute("data-reduced", reduced ? "true" : "false");
+    this._emit("vorqalux-plan", { ok: true, reduced, speed: p.speed, frameWidth: p.frame_width,
+      frameHeight: p.frame_height, zoneWidth: p.zone_width, zoneHeight: p.zone_height, module: p.module,
+      moduleRequested: p.module_requested, program: p.program, requestedProgram: p.requested_program,
+      level: p.level });
   }
 
   _disarm() {
@@ -1083,57 +1214,63 @@ class VorqaluxSender extends BaseElement {
     this._panel.classList.toggle("top", s === "stopped");
     this._status.textContent = T.title;
     const src = this.getAttribute("src");
-    const srcName = this.getAttribute("name") || (src ? src.split("/").pop().split("?")[0] : "");
-    let h = `<h2>${esc(T.title)}</h2>`;
+    const srcName = this.getAttribute("name") || nameFromUrl(src);
+    const fileLine = this._file ? `${esc(shownName(this._file.name))} (${esc(fmtSize(this._file.size, T.sizeUnit))})` : "";
+    const warnLine = `<p class="warn" role="note">${esc(T.warn)}</p>`;
+    const details = this._details && this._file && this._file.info ? `<p class="details">SHA-256 ${esc(this._file.info.file_sha256)}</p>` : "";
+    let h = "";
     if (message) h += `<p class="${isError ? "err" : ""}" role="${isError ? "alert" : "status"}">${esc(message)}</p>`;
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this._warningShown = false;
     if ((s === "reading" || s === "preparing") && this._file) {
-      h += `<p>${esc(s === "reading" ? T.reading : T.preparing)} ${esc(this._file.name)} (${esc(fmtSize(this._file.size, T.sizeUnit))})</p><progress max="1"></progress>
+      h += `<p>${esc(s === "reading" ? T.reading : T.preparing)}${esc(T.sep)}${fileLine}</p><progress max="1"></progress>
 <button type="button" class="secondary" data-act="cancel">${esc(T.cancel)}</button>`;
     } else if (s === "stopped" && this._file && this._file.info) {
-      // Après un arrêt : aucun bouton de démarrage. Deux gestes distincts et espacés pour
-      // reprendre : « Envoyer de nouveau » (inactif 1,5 s), puis l'avertissement et son bouton
-      // (inactif 1 s). Le panneau est en haut à gauche : rien sous le doigt qui vient d'arrêter.
-      const why = T.reasons[this._stopReason] ? ` ${T.reasons[this._stopReason]}` : "";
-      h += `<p role="status">${esc(T.stopped + why)}.</p>
-<button type="button" class="secondary" data-act="again">${esc(T.again)}</button><button type="button" class="secondary" data-act="choose">${esc(T.another)}</button>`;
+      // Après un arrêt : panneau en haut à gauche (rien sous le doigt qui vient d'arrêter),
+      // boutons inactifs 1,5 s, l'appui doit commencer après leur activation. La ligne
+      // d'avertissement accompagne tout bouton de départ (écran partagé : relecture du pilote).
+      h += `<p role="status">${esc(T.stopped)} ${fileLine}</p>${warnLine}
+<button type="button" data-act="resume">${esc(T.resume)}</button><button type="button" class="secondary" data-act="choose">${esc(T.another)}</button>${details}`;
+      this._warningShown = true;
     } else if (s === "ready" && this._file && this._file.info) {
-      h += `<p>${esc(T.ready(this._file.name, fmtSize(this._file.size, T.sizeUnit)))} ${esc(T.hint)}</p>
+      h += `<p><strong>${fileLine}</strong></p><p>${esc(T.phone)}</p>
+<fieldset class="speed"><legend>${esc(T.speedLegend)}</legend>
+<label><input type="radio" name="vq-speed" value="standard"${this.speed === "standard" ? " checked" : ""}> ${esc(T.speedStandard)} <span class="hint">(${esc(T.speedStandardHint)})</span></label>
+<label><input type="radio" name="vq-speed" value="fast"${this.speed === "fast" ? " checked" : ""}> ${esc(T.speedFast)} <span class="hint">(${esc(T.speedFastHint)})</span></label>
+</fieldset>
 <p class="small plan">${esc(this._planText())}</p>
-<div class="warn" role="note"><strong>${esc(T.warnTitle)}</strong>${esc(T.warnText)}<br>${esc(T.warnStop)}${reduced ? `<br>${esc(T.reducedMotion)}` : ""}</div>
-<button type="button" data-act="start">${esc(T.start)}</button><button type="button" class="secondary" data-act="choose">${esc(T.another)}</button>
-<p class="small">SHA-256 ${esc(this._file.info.file_sha256)}<br>${esc(T.experimental)}</p>`;
+${warnLine}
+<button type="button" data-act="start">${esc(T.start)}</button>${this._fsAllowed ? `<button type="button" class="secondary" data-act="start-fs">${esc(T.startFs)}</button>` : ""}<button type="button" class="secondary" data-act="choose">${esc(T.another)}</button>${details}`;
       this._warningShown = true;
     } else {
-      h += `<p>${esc(T.intro)}</p><button type="button" data-act="choose">${esc(T.choose)}</button>`;
+      h += `<p>${esc(T.intro)}</p>`;
+      if (!this.hasAttribute("no-picker")) h += `<button type="button" data-act="choose">${esc(T.choose)}</button>`;
       if (src) h += `<button type="button" class="secondary" data-act="src">${esc(T.useSrc(srcName))}</button>`;
-      h += `<p class="small">${esc(T.drop)} · ${esc(T.experimental)}</p>`;
     }
     this._card.innerHTML = h;
     const bar = this._card.querySelector("progress");
     if (bar && this._progress !== null) bar.value = this._progress;
     const btn = (act) => this._card.querySelector(`[data-act="${act}"]`);
-    const startBtn = btn("start");
-    if (startBtn) {
-      this._armButton(startBtn, START_ARM_MS);
-      startBtn.addEventListener("click", (e) => this._start(e, startBtn));
-    }
-    const againBtn = btn("again");
-    if (againBtn) {
-      this._armButton(againBtn, AGAIN_ARM_MS);
-      againBtn.addEventListener("click", (e) => {
-        if (!e.isTrusted || againBtn.disabled || !againBtn._armedAt) return;
-        if (e.detail !== 0 && !(againBtn._downAt >= againBtn._armedAt)) return;
-        this._setState("ready");
-        this._render();
+    for (const r of this._card.querySelectorAll('input[name="vq-speed"]')) {
+      r.addEventListener("change", () => {
+        if (!r.checked || this._state !== "ready") return;
+        this._speedChosen = r.value === "fast" ? "fast" : "standard";
         this._requestPlan();
       });
     }
+    for (const [act, fs] of [["start", false], ["start-fs", true]]) {
+      const b = btn(act);
+      if (!b) continue;
+      this._armButton(b, START_ARM_MS);
+      b.addEventListener("click", (e) => this._start(e, b, fs));
+    }
+    const resumeBtn = btn("resume");
+    if (resumeBtn) {
+      this._armButton(resumeBtn, AGAIN_ARM_MS);
+      resumeBtn.addEventListener("click", (e) => this._start(e, resumeBtn, false));
+    }
     const chooseBtn = btn("choose");
     if (chooseBtn) {
-      // Après un arrêt, ce bouton aussi attend avant d'accepter un appui (le doigt qui vient
-      // d'arrêter ne doit rien déclencher).
+      // Après un arrêt, ce bouton aussi attend avant d'accepter un appui.
       if (s === "stopped") this._armButton(chooseBtn, AGAIN_ARM_MS);
       chooseBtn.addEventListener("click", () => {
         if (s === "stopped" && (chooseBtn.disabled || !chooseBtn._armedAt)) return;

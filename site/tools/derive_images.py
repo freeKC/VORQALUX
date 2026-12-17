@@ -30,7 +30,7 @@ TRAVAUX = [
     ("app-home", "{d}/01-accueil.png", 420, False),
     ("app-send", "{d}/02-envoi.png", 960, False),
     ("app-sent", "{d}/03-envoi-termine.png", 960, False),
-    ("app-about", "{d}/04-a-propos.png", 420, False),
+    # « À propos » (04-a-propos.png) n'est plus repris : l'écran affiche « Prototype de recherche ».
     ("app-principle-{l}", "{d}/00a-principe.png", 420, True),
     ("app-devices-{l}", "{d}/00b-appareils.png", 420, True),
 ]

@@ -1,0 +1,1551 @@
+// <vorqalux-receiver> : récepteur VORQALUX dans le navigateur, EXPÉRIMENTAL (IND-I3-03).
+//
+// Module ES sans dépendance ni outil de construction. Le même fichier sert de Worker
+// (`new Worker(import.meta.url, { type: "module" })`) : le décodage (module WebAssembly
+// `vorqalux-receiver.wasm`, crates/web-rx, un seul fil) tourne hors du fil de l'affichage ; le
+// fil principal ouvre la caméra, montre l'aperçu et passe au Worker une image à la fois : tant que
+// la précédente n'est pas décodée, les nouvelles sont sautées (comptées), jamais mises en file.
+//
+// Vie privée : rien ne quitte l'appareil. Aucune requête réseau après le chargement du module ;
+// les images de la caméra et le fichier restent dans cet onglet ; le fichier n'est écrit qu'après
+// « Recevoir » (question posée avec le nom et la taille AVANT toute écriture) et n'est enregistré
+// que par « Enregistrer ».
+//
+// Caméra : demandée SEULEMENT sur un clic approuvé du visiteur sur le bouton du composant
+// (`click`, `isTrusted`, activation utilisateur en cours quand le navigateur l'expose) ; libérée
+// à l'arrêt, à la fin de la réception, quand l'onglet est masqué, quand l'élément est retiré ;
+// une piste obtenue après un tel arrêt est éteinte aussitôt. Un refus est un état normal, expliqué.
+// Réglages de la caméra figés seulement quand l'écran émetteur est accroché, relâchés quand il est
+// perdu (politique de l'application Android).
+//
+// Contrat (README.md du paquet) : attributs `lang` (fr, en), `max-size`, `resolution` (max, 2160,
+// 1080, 720), `frame-path` (auto, processor, callback, canvas, animation), `save` (auto,
+// download), `fill` ; méthodes `stop()`, `reset()` ; propriétés `state`, `file`, `diagnostics` ;
+// événements `vorqalux-state`, `vorqalux-camera`, `vorqalux-question`, `vorqalux-progress`,
+// `vorqalux-file`, `vorqalux-error` (bubbles, composed).
+
+const ABI = 1;
+const IS_WORKER = typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope;
+
+/** Formats de VideoFrame dont le premier plan est la luminance 8 bits. */
+const YUV_FORMATS = new Set(["I420", "I420A", "I422", "I422A", "I444", "I444A", "NV12", "NV12A", "NV21"]);
+const STAGES = ["front", "assemblage", "etalonnage", "ldpc", "transport", "total"];
+
+// ---------------------------------------------------------------------------------------------
+// Moteur, exécuté dans le Worker (jamais sur le fil principal). Messages reçus : init, open, frame, answer,
+// export, close ; envoyés : ready, opened, done, status, file, error. Chaque message de session
+// porte `sid` ; une réponse d'une session close est ignorée par l'élément.
+
+function createEngine(post) {
+  let module = null;
+  let x = null;
+  let sid = 0;
+  let canvas = null;
+  let ctx = null;
+  let chain = Promise.resolve();
+
+  const now = () => performance.now();
+  const text = () => new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.vq_rx_text_ptr(), x.vq_rx_text_len()));
+  const message = (e) => String(e && e.message ? e.message : e);
+
+  async function instantiate() {
+    x = null;
+    const inst = await WebAssembly.instantiate(module, { vorqalux: { now_ms: now } });
+    if (inst.exports.vq_rx_abi() !== ABI) throw new Error(`interface ${inst.exports.vq_rx_abi()}, ${ABI} attendue`);
+    x = inst.exports;
+  }
+
+  /** Erreur venue du module (piège) : instance perdue, à recréer à la session suivante. */
+  function lost(where, e, s) {
+    x = null;
+    post({ t: "error", where, message: `module : ${message(e)}`, fatal: true, sid: s });
+  }
+
+  function status() {
+    if (x.vq_rx_status() !== 1) throw new Error(text());
+    return JSON.parse(text());
+  }
+
+  /** Image écrite dans le tampon du module : rend [code, largeur, hauteur, décalage, pas]. */
+  async function writeFrame(m) {
+    if (m.kind === "videoframe") {
+      const vf = m.frame;
+      try {
+        const w = vf.visibleRect ? vf.visibleRect.width : vf.displayWidth;
+        const h = vf.visibleRect ? vf.visibleRect.height : vf.displayHeight;
+        const f = vf.format;
+        if (f && (YUV_FORMATS.has(f) || f === "RGBA" || f === "RGBX" || f === "BGRA" || f === "BGRX")) {
+          const size = vf.allocationSize();
+          const p = x.vq_rx_frame_buffer(size);
+          if (p === 0) throw new Error(text());
+          const layout = await vf.copyTo(new Uint8Array(x.memory.buffer, p, size));
+          const code = YUV_FORMATS.has(f) ? 1 : (f[0] === "R" ? 4 : 5);
+          return [code, w, h, layout[0].offset, layout[0].stride, `VideoFrame ${f}`];
+        }
+        // Format inconnu ou opaque : dessin sur un canvas hors écran.
+        return drawn(vf, w, h, `VideoFrame ${f || "opaque"} dessinée`);
+      } finally {
+        vf.close();
+      }
+    }
+    if (m.kind === "bitmap") {
+      try {
+        return drawn(m.frame, m.frame.width, m.frame.height, "ImageBitmap dessinée");
+      } finally {
+        m.frame.close();
+      }
+    }
+    // Pixels déjà lus (RGBA du fil principal, ou luminance des contrôles sous Node).
+    const data = new Uint8Array(m.buffer);
+    const p = x.vq_rx_frame_buffer(data.length);
+    if (p === 0) throw new Error(text());
+    new Uint8Array(x.memory.buffer, p, data.length).set(data);
+    return m.kind === "luma" ? [1, m.w, m.h, 0, m.w, "luminance"] : [4, m.w, m.h, 0, m.w * 4, "RGBA lue par le fil principal"];
+  }
+
+  function drawn(source, w, h, path) {
+    if (typeof OffscreenCanvas === "undefined") throw new Error("OffscreenCanvas absent");
+    if (!canvas || canvas.width !== w || canvas.height !== h) {
+      canvas = new OffscreenCanvas(w, h);
+      ctx = canvas.getContext("2d", { willReadFrequently: true, alpha: false });
+    }
+    ctx.drawImage(source, 0, 0, w, h);
+    const img = ctx.getImageData(0, 0, w, h);
+    const p = x.vq_rx_frame_buffer(img.data.length);
+    if (p === 0) throw new Error(text());
+    new Uint8Array(x.memory.buffer, p, img.data.length).set(img.data);
+    return [4, w, h, 0, w * 4, path];
+  }
+
+  async function handle(m) {
+    switch (m.t) {
+      case "init": {
+        try {
+          module = m.module;
+          await instantiate();
+          post({ t: "ready", maxBytes: x.vq_rx_max_file_bytes(), maxSide: x.vq_rx_max_side(),
+            offscreen: typeof OffscreenCanvas !== "undefined" });
+        } catch (e) {
+          post({ t: "error", where: "init", message: message(e), fatal: true, sid: 0 });
+        }
+        break;
+      }
+      case "open": {
+        // Instance neuve à chaque session : mémoire rendue d'une session à l'autre, et aucun
+        // état hérité d'une instance qui aurait piégé.
+        try {
+          await instantiate();
+          sid = m.sid;
+          if (x.vq_rx_open(m.maxBytes || 0) !== 1) throw new Error(text());
+          // Refus gardés par la page (sessions précédentes) : jamais proposés de nouveau.
+          for (const id of m.refused || []) {
+            const b = new TextEncoder().encode(String(id));
+            const p = x.vq_rx_arg(b.length);
+            if (p === 0) continue;
+            new Uint8Array(x.memory.buffer, p, b.length).set(b);
+            x.vq_rx_refuse_id();
+          }
+          if (x.vq_rx_status() !== 1) throw new Error(text());
+          post({ t: "opened", sid, status: JSON.parse(text()) });
+        } catch (e) {
+          lost("open", e, m.sid);
+        }
+        break;
+      }
+      case "frame": {
+        if (m.sid !== sid || !x) {
+          if (m.frame && m.frame.close) m.frame.close();
+          post({ t: "done", sid: m.sid, seq: m.seq, skipped: true });
+          break;
+        }
+        const t0 = now();
+        try {
+          const [code, w, h, off, stride, path] = await writeFrame(m);
+          const t1 = now();
+          const r = x.vq_rx_submit(code, w, h, off, stride, m.ts, m.dropped || 0);
+          if (r !== 1) {
+            post({ t: "done", sid, seq: m.seq, refused: text(), path, w, h });
+            break;
+          }
+          const timings = STAGES.map((_, i) => x.vq_rx_timing(i));
+          post({ t: "done", sid, seq: m.seq, status: status(), timings, copyMs: t1 - t0, ms: now() - t0,
+            path, w, h, memory: x.memory.buffer.byteLength });
+        } catch (e) {
+          if (e instanceof WebAssembly.RuntimeError) { lost("frame", e, sid); break; }
+          post({ t: "done", sid, seq: m.seq, refused: message(e) });
+        }
+        break;
+      }
+      case "answer": {
+        if (m.sid !== sid || !x) break;
+        try {
+          const r = x.vq_rx_answer(m.seq, m.accept ? 1 : 0);
+          post({ t: "status", sid, status: r === 1 ? JSON.parse(text()) : status(), refused: r === 1 ? null : text() });
+        } catch (e) {
+          lost("answer", e, sid);
+        }
+        break;
+      }
+      case "export": {
+        if (m.sid !== sid || !x) break;
+        try {
+          if (x.vq_rx_export_open() !== 1) throw new Error(text());
+          const info = JSON.parse(text());
+          const parts = [];
+          for (;;) {
+            const n = x.vq_rx_export_read(1 << 20);
+            if (n < 0) throw new Error(text());
+            if (n === 0) break;
+            parts.push(new Uint8Array(x.memory.buffer, x.vq_rx_out_ptr(), n).slice());
+          }
+          if (x.vq_rx_export_finish() !== 1) throw new Error(text());
+          const check = JSON.parse(text());
+          const blob = new Blob(parts, { type: "application/octet-stream" });
+          post({ t: "file", sid, info, check, blob });
+        } catch (e) {
+          if (e instanceof WebAssembly.RuntimeError) lost("export", e, sid);
+          else post({ t: "error", where: "export", message: message(e), sid });
+        }
+        break;
+      }
+      case "close": {
+        if (m.sid === sid) {
+          sid = 0;
+          try { if (x) x.vq_rx_close(); } catch { x = null; }
+        }
+        break;
+      }
+      case "release": {
+        // Élément retiré : l'instance (et sa mémoire) est abandonnée ; le Worker reste prêt.
+        sid = 0;
+        x = null;
+        canvas = null;
+        ctx = null;
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  // Messages traités un à un, dans l'ordre (la copie d'une VideoFrame est asynchrone).
+  return function onMessage(m) {
+    chain = chain.then(() => handle(m)).catch((e) => post({ t: "error", where: "worker", message: message(e), sid }));
+    return chain;
+  };
+}
+
+if (IS_WORKER) {
+  const handle = createEngine((m) => globalThis.postMessage(m));
+  globalThis.onmessage = (e) => { handle(e.data); };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Fil principal : élément personnalisé.
+
+
+const TEXTS = {
+  en: {
+    title: "Receive a file",
+    intro: "Point this device's camera at the screen that is sending. The file is decoded in this browser: no image and no byte of the file leaves the device.",
+    open: "Open the camera",
+    opening: "Opening the camera…",
+    aim: "Aim at the sending screen",
+    searching: "Looking for the screen…",
+    found: "Screen found",
+    hint: "Still nothing? Move closer to the sending screen, hold still and clean the lens.",
+    lowRes: (w, h) => `The camera only gives ${w} × ${h}: reception will be slow, or impossible. Move closer so that the screen fills the frame.`,
+    askTitle: "Receive this file?",
+    accept: "Receive",
+    refuse: "Refuse",
+    refused: "File refused: it will not be offered again while this page stays open.",
+    tooBig: (s, max) => `is ${s}. This page receives ${max} at most: use the VORQALUX app for this file.`,
+    receiving: "Receiving…",
+    verifying: "Checking the file…",
+    received: "File received",
+    receivedLine: "The file is complete and checked. Save it to keep it.",
+    save: "Save",
+    saved: "File saved and read back: identical.",
+    savedBad: "The saved copy differs from the received file: do not use it, save again.",
+    saveRequested: "Saving requested from the browser: check its downloads.",
+    saveFailed: "Saving failed. Try again.",
+    another: "Receive another file",
+    discardAsk: "This file has not been saved: it will be lost.",
+    discardConfirm: "Lose it and receive another",
+    stop: "Stop",
+    stopped: "Camera stopped. What was already received is kept.",
+    resume: "Resume",
+    hiddenStopped: "The camera was released when the tab was hidden. What was already received is kept.",
+    deniedTitle: "Camera not allowed",
+    denied: "Without the camera, this page cannot receive. Allow the camera for this site in the browser, then try again.",
+    blocked: "This page is not allowed to use the camera (site setting).",
+    insecure: "The camera needs a secure page (HTTPS or localhost).",
+    noCamera: "No usable camera was found on this device.",
+    busy: "The camera is busy or stopped. Close other apps or tabs that use it, then try again.",
+    retry: "Try again",
+    failed: "Reception stopped because of a problem. Try again; if it happens again, reload the page.",
+    unsupported: "This browser cannot run the receiver (WebAssembly or Worker missing).",
+    percent: (p) => `${p}%`,
+    videoLabel: "Camera preview",
+    progressLabel: "Reception progress",
+    diag: "Diagnostics",
+    diagNote: "No file name, file fingerprint or camera identifier in these diagnostics.",
+    copy: "Copy diagnostics",
+    copied: "Copied.",
+    selected: "Text selected: copy it (long press, then Copy; or Ctrl+C).",
+    sizeUnit: ["B", "KiB", "MiB"],
+  },
+  fr: {
+    title: "Recevoir un fichier",
+    intro: "Tournez la caméra de cet appareil vers l'écran qui émet. Le fichier est décodé dans ce navigateur : aucune image ni aucun octet du fichier ne quitte l'appareil.",
+    open: "Ouvrir la caméra",
+    opening: "Ouverture de la caméra…",
+    aim: "Visez l'écran qui émet",
+    searching: "Recherche de l'écran…",
+    found: "Écran trouvé",
+    hint: "Toujours rien ? Rapprochez-vous de l'écran qui émet, tenez l'appareil immobile et nettoyez l'objectif.",
+    lowRes: (w, h) => `La caméra ne donne que ${w} × ${h} : la réception sera lente, voire impossible. Rapprochez-vous pour que l'écran remplisse le cadre.`,
+    askTitle: "Recevoir ce fichier ?",
+    accept: "Recevoir",
+    refuse: "Refuser",
+    refused: "Fichier refusé : il ne vous sera plus proposé tant que cette page reste ouverte.",
+    tooBig: (s, max) => `fait ${s}. Cette page reçoit ${max} au plus : utilisez l'application VORQALUX pour ce fichier.`,
+    receiving: "Réception…",
+    verifying: "Vérification du fichier…",
+    received: "Fichier reçu",
+    receivedLine: "Le fichier est complet et vérifié. Enregistrez-le pour le garder.",
+    save: "Enregistrer",
+    saved: "Fichier enregistré et relu : identique.",
+    savedBad: "La copie enregistrée ne correspond pas au fichier reçu : ne l'utilisez pas et enregistrez-le à nouveau.",
+    saveRequested: "Enregistrement demandé au navigateur : voyez ses téléchargements.",
+    saveFailed: "L'enregistrement a échoué. Réessayez.",
+    another: "Recevoir un autre fichier",
+    discardAsk: "Ce fichier n'est pas enregistré : il sera perdu.",
+    discardConfirm: "Le perdre et recevoir un autre fichier",
+    stop: "Arrêter",
+    stopped: "Caméra arrêtée. Ce qui a déjà été reçu est gardé.",
+    resume: "Reprendre",
+    hiddenStopped: "La caméra a été libérée quand l'onglet a été masqué. Ce qui a déjà été reçu est gardé.",
+    deniedTitle: "Caméra non autorisée",
+    denied: "Sans la caméra, cette page ne peut pas recevoir. Autorisez la caméra pour ce site dans le navigateur, puis réessayez.",
+    blocked: "Cette page n'a pas le droit d'utiliser la caméra (réglage du site).",
+    insecure: "La caméra exige une page sûre (HTTPS ou localhost).",
+    noCamera: "Aucune caméra utilisable n'a été trouvée sur cet appareil.",
+    busy: "La caméra est occupée ou s'est arrêtée. Fermez les autres applications ou onglets qui l'utilisent, puis réessayez.",
+    retry: "Réessayer",
+    failed: "La réception s'est arrêtée à cause d'un problème. Réessayez ; si cela se reproduit, rechargez la page.",
+    unsupported: "Ce navigateur ne peut pas faire tourner le récepteur (WebAssembly ou Worker absent).",
+    percent: (p) => `${p} %`,
+    videoLabel: "Aperçu de la caméra",
+    progressLabel: "Progression de la réception",
+    diag: "Diagnostic",
+    diagNote: "Ni le nom ni l'empreinte du fichier, ni l'identifiant de la caméra dans ce diagnostic.",
+    copy: "Copier le diagnostic",
+    copied: "Copié.",
+    selected: "Texte sélectionné : copiez-le (appui long, puis Copier ; ou Ctrl+C).",
+    sizeUnit: ["o", "Kio", "Mio"],
+  },
+};
+
+/** Délai avant le conseil « Toujours rien ? » (ms), comme l'application. */
+const SEARCH_HINT_MS = 15000;
+/**
+ * Boutons d'une question nouvelle inactifs pendant ce délai (ms) : un toucher destiné au bouton
+ * qui occupait la place avant elle ne l'accepte pas. Propre au Web (l'application pose la
+ * question dans une fenêtre à part, sans délai).
+ */
+const ARM_MS = 800;
+/** Résolutions demandées (idéales) par valeur de l'attribut `resolution`. */
+const RESOLUTIONS = { max: [3840, 2160], 2160: [3840, 2160], 1080: [1920, 1080], 720: [1280, 720] };
+/** Durées de décodage gardées pour les quantiles du diagnostic. */
+const KEEP_TIMINGS = 600;
+/**
+ * Plus petit côté d'image en dessous duquel le visiteur est prévenu (rapport de coût : en
+ * dessous de 1080 lignes, seuls les états les plus robustes passent, en SIMULATION).
+ */
+const LOW_RES = 1080;
+/** Images refusées de suite par le module avant l'état d'erreur. */
+const MAX_REFUSALS = 15;
+/** Sans réponse du Worker pendant ce délai alors qu'une image est en décodage : échec (ms). */
+const WATCHDOG_MS = 5000;
+/** Fichiers refusés par le visiteur, gardés tant que la page reste ouverte (identifiants). */
+const pageRefused = new Set();
+const MAX_PAGE_REFUSED = 64;
+
+/**
+ * Politique de verrouillage des réglages de la caméra, celle de l'application Android
+ * (`LockPolicy` de `ControlPolicy.kt`) : réglages automatiques au départ ; figés quand l'écran
+ * émetteur est accroché depuis `lockAfterMs` ; relâchés quand il est perdu depuis
+ * `releaseAfterMs`. `update` rend "lock", "release" ou null. Pure (contrôlée sous Node).
+ */
+class LockPolicy {
+  constructor(lockAfterMs = 1000, releaseAfterMs = 3000) {
+    this.lockAfterMs = lockAfterMs;
+    this.releaseAfterMs = releaseAfterMs;
+    this.reset();
+  }
+
+  reset() {
+    this.lockedSince = null;
+    this.unlockedSince = null;
+    this.locked = false;
+  }
+
+  update(now, screenLocked) {
+    if (screenLocked) {
+      this.unlockedSince = null;
+      if (this.lockedSince === null) this.lockedSince = now;
+      if (!this.locked && now - this.lockedSince >= this.lockAfterMs) {
+        this.locked = true;
+        return "lock";
+      }
+      return null;
+    }
+    this.lockedSince = null;
+    if (this.unlockedSince === null) this.unlockedSince = now;
+    if (this.locked && now - this.unlockedSince >= this.releaseAfterMs) {
+      this.locked = false;
+      return "release";
+    }
+    return null;
+  }
+}
+
+/**
+ * Worker inoccupé gardé pour le prochain élément (un au plus) : un élément retiré rend le sien
+ * au lieu de l'arrêter, car en recréer un exige de recharger le script, impossible hors ligne
+ * (« rien ne quitte l'appareil » vaut aussi après une coupure du réseau).
+ */
+let idleWorker = null;
+
+let moduleCache = null;
+function loadModule() {
+  if (!moduleCache) {
+    const url = new URL("vorqalux-receiver.wasm", import.meta.url);
+    moduleCache = (async () => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url} : HTTP ${res.status}`);
+      if (WebAssembly.compileStreaming && (res.headers.get("content-type") || "").startsWith("application/wasm")) {
+        try {
+          return await WebAssembly.compileStreaming(res.clone());
+        } catch { /* repli ci-dessous */ }
+      }
+      return WebAssembly.compile(await res.arrayBuffer());
+    })();
+    moduleCache.catch(() => { moduleCache = null; });
+  }
+  return moduleCache;
+}
+
+const STYLE = `
+:host { display: block; position: relative; min-height: 360px; background: #0b0c10; color: #e8e8e8;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; contain: content; }
+:host([hidden]), [hidden] { display: none !important; }
+:host([fill]) { position: fixed; inset: 0; min-height: 0; z-index: 1; }
+.root { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.stage { position: relative; flex: 1 1 60%; min-height: 160px; background: #000; overflow: hidden; }
+video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.frame { position: absolute; border: 2px solid rgba(74, 110, 224, 0.85); border-radius: 12px; box-sizing: border-box; pointer-events: none; }
+.frame.locked { border-color: rgba(80, 200, 120, 0.95); }
+.aim { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: rgba(0, 0, 0, 0.65);
+  color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 16px; white-space: nowrap; }
+.bar { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 6px 12px; min-height: 56px;
+  box-sizing: border-box; background: #15171c; border-bottom: 1px solid #2a2d35; }
+.bar .status { flex: 1 1 auto; font-size: 15px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.panel { flex: 0 1 auto; overflow: auto; padding: 14px 16px; box-sizing: border-box; background: #15171c; border-top: 1px solid #2a2d35; }
+:host([data-state="idle"]) .panel, :host([data-state="denied"]) .panel, :host([data-state="received"]) .panel,
+:host([data-state="error"]) .panel, :host([data-state="unsupported"]) .panel, :host([data-state="stopped"]) .panel { flex: 1 1 auto; }
+h2 { font-size: 18px; margin: 0 0 8px; color: #fff; }
+p { margin: 0 0 10px; }
+bdi { font-weight: 600; }
+.small { font-size: 13px; color: #9aa0ab; word-break: break-all; }
+.err { color: #ff8a80; }
+.ok { color: #8be0a4; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
+button { font: inherit; padding: 9px 16px; border-radius: 6px; border: 1px solid #4a6ee0; background: #2f55d4;
+  color: #fff; cursor: pointer; margin: 0; min-height: 44px; }
+button.secondary { background: transparent; color: #cfd6ff; border-color: #4a4f5c; }
+button.stop { background: #3a1e22; border-color: #e57373; color: #fff; flex: 0 0 auto; }
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible { outline: 3px solid #ffd34d; outline-offset: 2px; }
+progress { width: 100%; height: 10px; }
+details { flex: 0 0 auto; background: #0f1014; border-top: 1px solid #2a2d35; font-size: 12px; }
+summary { cursor: pointer; padding: 6px 16px; color: #9aa0ab; }
+details p { margin: 4px 16px; }
+details pre { margin: 0; padding: 6px 16px; max-height: 40vh; overflow: auto; white-space: pre-wrap; color: #cfd2d8; }
+details button { margin: 4px 16px 8px; font-size: 13px; padding: 6px 12px; min-height: 0; }
+`;
+
+let sheetCache = null;
+function applyStyle(root) {
+  try {
+    if (!sheetCache) {
+      sheetCache = new CSSStyleSheet();
+      sheetCache.replaceSync(STYLE);
+    }
+    root.adoptedStyleSheets = [sheetCache];
+    return;
+  } catch { /* repli */ }
+  const st = document.createElement("style");
+  st.textContent = STYLE;
+  root.prepend(st);
+}
+
+function fmtSize(n, units) {
+  const d = (v) => (units[0] === "o" ? v.toFixed(1).replace(".", ",") : v.toFixed(1));
+  if (n < 1024) return `${n} ${units[0]}`;
+  if (n < 1024 * 1024) return `${d(n / 1024)} ${units[1]}`;
+  return `${d(n / 1048576)} ${units[2]}`;
+}
+
+const quantile = (v, p) => {
+  if (!v.length) return null;
+  const s = [...v].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.floor(s.length * p))];
+};
+const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+
+/**
+ * Rectangle de l'image dans un élément `ew × eh` qui la montre en entier (`object-fit:
+ * contain`) : [x, y, largeur, hauteur].
+ */
+function containRect(vw, vh, ew, eh) {
+  if (!vw || !vh || !ew || !eh) return null;
+  const s = Math.min(ew / vw, eh / vh);
+  const w = vw * s;
+  const h = vh * s;
+  return [(ew - w) / 2, (eh - h) / 2, w, h];
+}
+
+/** Pourcentage montré : symboles réunis sur symboles nécessaires, jamais 100 avant la fin. */
+function percentOf(st) {
+  if (st.phase === "complete") return 100;
+  const f = st.file;
+  if (!f || !f.symbols_needed) return 0;
+  return Math.min(99, Math.floor((100 * f.symbols_useful) / f.symbols_needed));
+}
+
+/** Réglages de la caméra recopiés dans le diagnostic, sans identifiant de l'appareil. */
+function publicSettings(s) {
+  if (!s) return null;
+  const out = { ...s };
+  delete out.deviceId;
+  delete out.groupId;
+  return out;
+}
+
+const LIVE_STATES = new Set(["opening", "searching", "question", "too_big", "receiving", "verifying"]);
+
+const BaseElement = IS_WORKER || typeof HTMLElement === "undefined" ? class {} : HTMLElement;
+
+class VorqaluxReceiver extends BaseElement {
+  static get observedAttributes() { return ["lang"]; }
+
+  constructor() {
+    super();
+    this._state = "idle";
+    this._worker = null;
+    this._engine = null;
+    this._engineReady = null;
+    this._caps = null;
+    this._sid = 0;
+    this._openGen = 0;
+    this._stream = null;
+    this._track = null;
+    this._reader = null;
+    this._vfcHandle = 0;
+    this._running = false;
+    this._busy = false;
+    this._sentAt = 0;
+    this._refusals = 0;
+    this._seq = 0;
+    this._dropSince = 0;
+    this._status = null;
+    this._file = null;
+    this._message = null;
+    this._diag = null;
+    this._searchSince = 0;
+    this._watchdog = 0;
+    this._exportAsked = false;
+    this._answeredSeq = null;
+    this._shownSeq = null;
+    this._armTimer = 0;
+    this._confirmDiscard = false;
+    this._renderKey = null;
+    this._liveText = null;
+    this._lowRes = null;
+    this._fixable = [];
+    this._lock = new LockPolicy();
+    const root = this.attachShadow({ mode: "open" });
+    // Barre en haut : « Arrêter » garde sa place quel que soit le contenu du panneau (une question
+    // qui paraît ne le déplace pas sous le doigt ni sous la souris).
+    root.innerHTML = `<div class="root" part="root">
+  <div class="bar" part="bar" hidden><span class="status"></span><button type="button" class="stop" data-act="stop"></button></div>
+  <div class="stage" part="stage" hidden><video playsinline muted></video><div class="frame"></div><div class="aim"></div></div>
+  <span class="sr" role="status" aria-live="polite"></span>
+  <div class="panel" part="panel"></div>
+  <details part="diagnostics"><summary></summary><p class="small note"></p><pre></pre><button type="button" class="secondary" data-act="copy"></button></details>
+</div>`;
+    applyStyle(root);
+    this._root = root.querySelector(".root");
+    this._stage = root.querySelector(".stage");
+    this._video = root.querySelector("video");
+    this._frame = root.querySelector(".frame");
+    this._aim = root.querySelector(".aim");
+    this._bar = root.querySelector(".bar");
+    this._barText = root.querySelector(".bar .status");
+    this._stopBtn = root.querySelector('[data-act="stop"]');
+    this._live = root.querySelector(".sr");
+    this._panel = root.querySelector(".panel");
+    this._details = root.querySelector("details");
+    this._pre = root.querySelector("pre");
+    this._copyBtn = root.querySelector('[data-act="copy"]');
+    // Boutons permanents : créés une fois, jamais reconstruits.
+    this._stopBtn.addEventListener("click", (e) => { if (this.#trusted(e, this._stopBtn)) this.#stopAll("button"); });
+    this._copyBtn.addEventListener("click", () => this.#copyDiagnostics());
+    this._details.addEventListener("toggle", () => this.#renderDiag());
+    this._onVisibility = () => { if (document.visibilityState !== "visible") this.#stopAll("hidden"); };
+    this._onPageHide = () => this.#stopAll("pagehide");
+    this._video.addEventListener("loadedmetadata", () => this.#placeFrame());
+    this._video.addEventListener("resize", () => this.#placeFrame());
+    this._ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => this.#placeFrame()) : null;
+  }
+
+  get state() { return this._state; }
+
+  /** Dernier fichier reçu et vérifié (`Blob`), ou null. */
+  get file() { return this._file ? this._file.blob : null; }
+
+  /** Relevés de la réception en cours ou de la dernière (copie, sans donnée du fichier). */
+  get diagnostics() { return this._diag ? JSON.parse(JSON.stringify(this.#diagObject())) : null; }
+
+  get _t() {
+    const l = (this.getAttribute("lang") || document.documentElement.lang || navigator.language || "en").toLowerCase();
+    return l.startsWith("fr") ? TEXTS.fr : TEXTS.en;
+  }
+
+  connectedCallback() {
+    if (this._ro) this._ro.observe(this._stage);
+    document.addEventListener("visibilitychange", this._onVisibility);
+    window.addEventListener("pagehide", this._onPageHide);
+    if (typeof WebAssembly !== "object" || typeof Worker === "undefined") {
+      this._setState("unsupported");
+    } else {
+      this._setState("idle");
+      this._ensureEngine().catch((e) => this.#fail("init", e));
+    }
+    this._render();
+  }
+
+  disconnectedCallback() {
+    // Retiré : ouverture annulée, caméra libérée, moteur rendu, tout revient à l'état initial.
+    this.#stopAll("removed", true);
+    if (this._ro) this._ro.disconnect();
+    document.removeEventListener("visibilitychange", this._onVisibility);
+    window.removeEventListener("pagehide", this._onPageHide);
+    this._closeSession();
+    this._parkEngine();
+    this._file = null;
+    this._status = null;
+    this._message = null;
+    this._diag = null;
+    this._confirmDiscard = false;
+    this._setState("idle");
+    this._render();
+  }
+
+  attributeChangedCallback() { this._render(); }
+
+  // ------------------------------------------------------------------- moteur
+
+  _ensureEngine() {
+    if (this._engineReady) return this._engineReady;
+    this._engineReady = (async () => {
+      const module = await loadModule();
+      let resolveReady;
+      let rejectReady;
+      let settled = false;
+      const ready = new Promise((res, rej) => { resolveReady = res; rejectReady = rej; });
+      const onMsg = (m) => {
+        if (m.t === "ready") { settled = true; this._caps = m; resolveReady(); return; }
+        if (m.t === "error" && m.where === "init") { settled = true; rejectReady(new Error(m.message)); return; }
+        this.#onEngine(m);
+      };
+      if (idleWorker) {
+        const { worker, caps } = idleWorker;
+        idleWorker = null;
+        worker.onmessage = (e) => onMsg(e.data);
+        worker.onmessageerror = () => this.#fail("worker", "message illisible");
+        worker.onerror = (e) => { e.preventDefault(); this.#fail("worker", `Worker : ${e.message || "erreur"}`); };
+        this._worker = worker;
+        this._engine = { post: (m, tr) => worker.postMessage(m, tr || []), inWorker: true };
+        this._caps = caps;
+        return;
+      }
+      try {
+        const worker = new Worker(import.meta.url, { type: "module", name: "vorqalux-receiver" });
+        worker.onmessage = (e) => onMsg(e.data);
+        worker.onmessageerror = () => this.#fail("worker", "message illisible");
+        worker.onerror = (e) => {
+          e.preventDefault();
+          const msg = `Worker : ${e.message || "erreur de chargement"}`;
+          if (!settled) { settled = true; rejectReady(new Error(msg)); } else this.#fail("worker", msg);
+        };
+        this._worker = worker;
+        this._engine = { post: (m, tr) => worker.postMessage(m, tr || []), inWorker: true };
+      } catch (e) {
+        // Aucun repli sur le fil principal (même règle que <vorqalux-sender>) : le décodage y
+        // figerait l'aperçu et les boutons. Script d'une autre origine ou Worker refusé : erreur.
+        throw new Error(`Worker de module refusé (script de même origine exigé) : ${e && e.message ? e.message : e}`);
+      }
+      this._engine.post({ t: "init", module });
+      await ready;
+    })();
+    this._engineReady.catch(() => { this._dropEngine(); });
+    return this._engineReady;
+  }
+
+  _dropEngine() {
+    if (this._worker) this._worker.terminate();
+    this._worker = null;
+    this._engine = null;
+    this._engineReady = null;
+  }
+
+  /** Rend le Worker au réservoir (instance abandonnée), sinon l'arrête. */
+  _parkEngine() {
+    const w = this._worker;
+    if (w && this._caps && !idleWorker && this._state !== "error") {
+      w.postMessage({ t: "release" });
+      w.onmessage = null;
+      w.onerror = null;
+      w.onmessageerror = null;
+      idleWorker = { worker: w, caps: this._caps };
+      this._worker = null;
+    }
+    this._dropEngine();
+  }
+
+  _maxBytes() {
+    const max = this._caps ? this._caps.maxBytes : 0;
+    const v = Number(this.getAttribute("max-size"));
+    return Number.isFinite(v) && v >= 1 ? Math.min(v, max || v) : max;
+  }
+
+  _openSession() {
+    this._closeSession();
+    this._sid += 1;
+    this._status = null;
+    this._file = null;
+    this._exportAsked = false;
+    this._answeredSeq = null; // numéros de question propres à chaque session
+    this._shownSeq = null;
+    this._engine.post({ t: "open", sid: this._sid, maxBytes: this._maxBytes(), refused: [...pageRefused] });
+  }
+
+  _closeSession() {
+    if (this._engine && this._sid) this._engine.post({ t: "close", sid: this._sid });
+  }
+
+  #onEngine(m) {
+    if (m.sid !== undefined && m.sid !== this._sid) return; // session close : ignoré
+    switch (m.t) {
+      case "opened":
+        this.#onStatus(m.status);
+        break;
+      case "done": {
+        this._busy = false;
+        const d = this._diag;
+        if (d && !m.skipped) {
+          if (m.refused) {
+            d.refused += 1;
+            d.lastRefusal = m.refused;
+            this._refusals += 1;
+            if (this._refusals >= MAX_REFUSALS && this._running) {
+              this.#fail("frame", `images refusées par le module : ${m.refused}`);
+              return;
+            }
+          } else {
+            this._refusals = 0;
+            d.processed += 1;
+            d.path = m.path;
+            d.size = [m.w, m.h];
+            d.memory = m.memory;
+            d.totals.push(m.ms);
+            d.copies.push(m.copyMs);
+            m.timings.forEach((v, i) => d.stages[i].push(v));
+            for (const a of [d.totals, d.copies, ...d.stages]) if (a.length > KEEP_TIMINGS) a.shift();
+          }
+        }
+        if (m.status) this.#onStatus(m.status);
+        break;
+      }
+      case "status":
+        if (m.status) this.#onStatus(m.status);
+        break;
+      case "file": {
+        this._file = { blob: m.blob, info: m.info, check: m.check, saved: false };
+        if (this._diag) this._diag.check = { verified: m.check.verified, bytes: m.check.bytes };
+        if (!m.check.verified) { this.#fail("export", "SHA-256 du fichier remis différent du manifeste"); break; }
+        this._emit("vorqalux-file", { name: m.info.name, safeName: m.info.safe_name, size: m.info.size,
+          sha256: m.check.sha256, blob: m.blob });
+        this._setState("received");
+        this._render();
+        break;
+      }
+      case "error":
+        this.#fail(m.where, m.message, m.fatal);
+        break;
+      default:
+        break;
+    }
+  }
+
+  #onStatus(st) {
+    // Image partie avant la réponse du visiteur : sa question est déjà réglée.
+    if (st.phase === "question" && st.question && st.question.seq === this._answeredSeq) return;
+    const prev = this._status;
+    this._status = st;
+    if (st.phase === "error") { this.#fail("receiver", st.error || "erreur du récepteur"); return; }
+    if (st.phase === "complete") {
+      // Fichier reçu : caméra libérée tout de suite, fichier demandé au Worker.
+      if (this._running) this.#release("complete");
+      if (!this._exportAsked) {
+        this._exportAsked = true;
+        if (this._diag) this._diag.completeMs = performance.now() - this._diag.t0;
+        this._setState("verifying");
+        this._engine.post({ t: "export", sid: this._sid });
+      }
+      this._render();
+      return;
+    }
+    if (!this._running) return;
+    // Réglages de la caméra : figés quand l'écran est accroché, relâchés quand il est perdu.
+    const action = this._lock.update(performance.now(), !!st.locked_recently);
+    if (action) this.#applyLocks(action);
+    const phase = st.phase;
+    if (phase !== this._state) {
+      if (phase === "searching") this._searchSince = performance.now();
+      this._setState(phase);
+    }
+    if (phase === "question" && st.question && st.question.seq !== this._shownSeq) {
+      this._emit("vorqalux-question", { name: st.question.name, size: st.question.size });
+    }
+    if (phase === "receiving" && st.file) {
+      const p = percentOf(st);
+      if (!prev || percentOf(prev) !== p) {
+        this._emit("vorqalux-progress", { percent: p, verifiedBytes: st.file.verified_bytes, size: st.file.size,
+          symbolsUseful: st.file.symbols_useful, symbolsNeeded: st.file.symbols_needed });
+      }
+    }
+    this._frame.classList.toggle("locked", !!st.locked_recently);
+    this._render();
+  }
+
+  // ------------------------------------------------------------------- gestes du visiteur
+
+  /**
+   * Geste réel du visiteur : événement `click` approuvé (souris, toucher, ou touche Entrée ou
+   * Espace sur le bouton), reçu par le bouton attendu, pendant une activation utilisateur quand
+   * le navigateur l'expose (`navigator.userActivation`).
+   */
+  #trusted(ev, btn) {
+    if (!ev || !ev.isTrusted || ev.type !== "click") return false;
+    if (btn && ev.currentTarget !== btn) return false;
+    const ua = typeof navigator !== "undefined" && navigator.userActivation;
+    return !(ua && ua.isActive === false);
+  }
+
+  async #openCamera(ev, btn) {
+    if (!this.#trusted(ev, btn)) return;
+    if (this._running || this._state === "opening") return;
+    const T = this._t;
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      this._message = { text: window.isSecureContext ? T.noCamera : T.insecure, err: true };
+      this._setState("denied");
+      this._render();
+      return;
+    }
+    const allowed = document.permissionsPolicy || document.featurePolicy;
+    if (allowed && allowed.allowsFeature && !allowed.allowsFeature("camera")) {
+      this._message = { text: T.blocked, err: true };
+      this._setState("denied");
+      this._render();
+      return;
+    }
+    const resuming = this._state === "stopped" && this._sid && this._status && this._status.phase !== "complete";
+    const gen = ++this._openGen;
+    this._message = null;
+    this._setState("opening");
+    this._render();
+    try {
+      await this._ensureEngine();
+    } catch (e) {
+      if (gen === this._openGen) this.#fail("init", e);
+      return;
+    }
+    if (gen !== this._openGen) return; // ouverture annulée pendant l'attente
+    const want = RESOLUTIONS[this.getAttribute("resolution") || "max"] || RESOLUTIONS.max;
+    const constraints = { audio: false, video: { facingMode: { ideal: "environment" },
+      width: { ideal: want[0] }, height: { ideal: want[1] }, frameRate: { ideal: 30 } } };
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(constraints);
+    } catch (e) {
+      if (gen !== this._openGen) return;
+      const n = e && e.name;
+      this._message = {
+        text: n === "NotAllowedError" || n === "SecurityError" ? T.denied
+          : n === "NotFoundError" || n === "OverconstrainedError" ? T.noCamera : T.busy,
+        err: true, detail: `${n || "Error"} : ${e && e.message ? e.message : e}`,
+      };
+      this._setState("denied");
+      this._emit("vorqalux-error", { where: "camera", message: this._message.detail });
+      this._render();
+      return;
+    }
+    // Piste obtenue après un arrêt, un retrait ou un onglet masqué : éteinte aussitôt.
+    if (gen !== this._openGen || !this.isConnected || this._state !== "opening" || document.visibilityState !== "visible") {
+      stream.getTracks().forEach((t) => t.stop());
+      if (gen === this._openGen && this._state === "opening") this.#cancelOpening("hidden");
+      return;
+    }
+    this._stream = stream;
+    this._track = stream.getVideoTracks()[0];
+    this._track.addEventListener("ended", () => { if (this._running) this.#release("ended"); });
+    if (!resuming) this._openSession();
+    this.#startDiag(constraints, resuming);
+    this._video.srcObject = stream;
+    this._video.play().catch(() => {});
+    this._stage.hidden = false;
+    this._running = true;
+    this._busy = false;
+    this._refusals = 0;
+    this._dropSince = 0;
+    this._lock.reset();
+    this._searchSince = performance.now();
+    this._setState(resuming && this._status ? (this._status.phase === "receiving" ? "receiving" : "searching") : "searching");
+    this.#startFrames();
+    this.#probeCamera();
+    clearInterval(this._watchdog);
+    this._watchdog = setInterval(() => {
+      if (this._running && this._busy && this._sentAt && performance.now() - this._sentAt > WATCHDOG_MS) {
+        this.#fail("worker", `aucune réponse du Worker depuis ${WATCHDOG_MS / 1000} s`, true);
+      }
+    }, 1000);
+    const s = publicSettings(this._track.getSettings ? this._track.getSettings() : {});
+    this._diag.settings = s;
+    this._diag.label = this._track.label;
+    const side = Math.min(s.width || 0, s.height || 0);
+    this._lowRes = side > 0 && side < LOW_RES ? [s.width, s.height] : null;
+    this._emit("vorqalux-camera", { width: s.width, height: s.height, frameRate: s.frameRate,
+      label: this._track.label, path: this._diag.pathWanted, lowResolution: !!this._lowRes });
+    this._render();
+    this.#placeFrame();
+  }
+
+  #cancelOpening(reason) {
+    this._openGen += 1;
+    this._message = reason === "hidden" || reason === "pagehide" ? { text: this._t.hiddenStopped } : { text: this._t.stopped };
+    this._setState(reason === "removed" || reason === "reset" ? "idle" : "stopped");
+    this._render();
+  }
+
+  /**
+   * Arrêt demandé (bouton, API, onglet masqué, page quittée, retrait) : ouverture annulée ou
+   * caméra libérée.
+   */
+  #stopAll(reason, silent) {
+    if (this._state === "opening") { this.#cancelOpening(reason); return; }
+    if (this._running) this.#release(reason, silent);
+  }
+
+  /** Capacités de la caméra relevées à l'ouverture ; rien n'est figé avant l'accroche. */
+  #probeCamera() {
+    const tr = this._track;
+    const d = this._diag;
+    let caps = {};
+    try { caps = (tr.getCapabilities && tr.getCapabilities()) || {}; } catch { /* absent */ }
+    d.capabilities = Object.fromEntries(Object.entries(caps).filter(([k]) => /mode|exposure|focus|white|colorTemp|iso|zoom|frameRate|width|height/i.test(k)));
+    const fixable = ["focusMode", "exposureMode", "whiteBalanceMode"]
+      .filter((m) => Array.isArray(caps[m]) && (caps[m].includes("manual") || caps[m].includes("single-shot")));
+    this._fixable = fixable;
+    d.locks = fixable.length
+      ? { policy: "figés à l'accroche de l'écran (1 s), relâchés à sa perte (3 s), comme l'application", modes: fixable, events: [] }
+      : { policy: "le navigateur ne propose aucun réglage à figer : rien n'est figé", modes: [], events: [] };
+  }
+
+  /** Fige (`lock`) ou relâche (`release`) les réglages que le navigateur sait régler. */
+  async #applyLocks(action) {
+    const tr = this._track;
+    const d = this._diag;
+    if (!tr || !tr.applyConstraints || !this._fixable.length) return;
+    let caps = {};
+    try { caps = tr.getCapabilities() || {}; } catch { /* absent */ }
+    const cur = tr.getSettings ? tr.getSettings() : {};
+    const value = { focusMode: "focusDistance", exposureMode: "exposureTime", whiteBalanceMode: "colorTemperature" };
+    for (const mode of this._fixable) {
+      const modes = caps[mode] || [];
+      let c = null;
+      if (action === "lock") {
+        if (modes.includes("manual") && cur[value[mode]] !== undefined) c = { [mode]: "manual", [value[mode]]: cur[value[mode]] };
+        else if (modes.includes("single-shot")) c = { [mode]: "single-shot" };
+      } else if (modes.includes("continuous")) {
+        c = { [mode]: "continuous" };
+      }
+      if (!c) continue;
+      try {
+        await tr.applyConstraints({ advanced: [c] });
+        d.locks.events.push(`${action} ${JSON.stringify(c)} accepté (lu : ${tr.getSettings()[mode]})`);
+      } catch (e) {
+        d.locks.events.push(`${action} ${JSON.stringify(c)} refusé : ${e && e.name}`);
+      }
+      if (d.locks.events.length > 40) d.locks.events.shift();
+    }
+  }
+
+  #startFrames() {
+    const want = this.getAttribute("frame-path") || "auto";
+    const proc = typeof MediaStreamTrackProcessor !== "undefined" && typeof VideoFrame !== "undefined";
+    const vfc = !!this._video.requestVideoFrameCallback;
+    const offscreen = !!(this._caps && this._caps.offscreen) && typeof createImageBitmap === "function";
+    let path = want;
+    if (!["processor", "callback", "canvas", "animation"].includes(path)) path = "auto";
+    if (path === "auto") path = proc ? "processor" : vfc ? (offscreen ? "callback" : "canvas") : "animation";
+    if (path === "processor" && !proc) path = vfc ? "callback" : "animation";
+    if ((path === "callback" || path === "canvas") && !vfc) path = "animation";
+    if (path === "callback" && !offscreen) path = "canvas";
+    this._path = path;
+    this._diag.pathWanted = {
+      processor: "MediaStreamTrackProcessor", callback: "requestVideoFrameCallback + ImageBitmap (Worker)",
+      canvas: "requestVideoFrameCallback + canvas (fil principal)", animation: "requestAnimationFrame + canvas (fil principal)",
+    }[path];
+    if (path === "processor") this.#readProcessor();
+    else if (path === "animation") this._vfcHandle = requestAnimationFrame(() => this.#onAnimationFrame());
+    else this._vfcHandle = this._video.requestVideoFrameCallback((n, meta) => this.#onVideoFrame(meta));
+  }
+
+  async #readProcessor() {
+    let reader;
+    try {
+      const p = new MediaStreamTrackProcessor({ track: this._track, maxBufferSize: 2 });
+      reader = p.readable.getReader();
+    } catch (e) {
+      this._path = "callback";
+      this._diag.pathWanted = `requestVideoFrameCallback (processeur refusé : ${e && e.name})`;
+      this._vfcHandle = this._video.requestVideoFrameCallback((n, meta) => this.#onVideoFrame(meta));
+      return;
+    }
+    this._reader = reader;
+    const d = this._diag;
+    d.timestamps = "capture (VideoFrame.timestamp)";
+    let lastTs = null;
+    let base = null;
+    for (;;) {
+      let r;
+      try { r = await reader.read(); } catch { break; }
+      if (r.done || !this._running || this._reader !== reader) { if (r.value) r.value.close(); break; }
+      const vf = r.value;
+      d.received += 1;
+      const cam = vf.timestamp / 1000; // µs → ms, horloge de capture de la caméra
+      if (base === null) base = performance.now() - cam; // continuité d'un flux à l'autre
+      const iv = this.#frameInterval();
+      if (lastTs !== null && iv) {
+        const lost = Math.max(0, Math.round((cam - lastTs) / iv) - 1);
+        d.lostEstimate += lost;
+        this._dropSince += lost; // pertes de la caméra transmises au module
+      }
+      lastTs = cam;
+      this.#offer({ kind: "videoframe", frame: vf, ts: cam + base }, [vf], () => vf.close());
+    }
+  }
+
+  #onVideoFrame(meta) {
+    if (!this._running) return;
+    this._vfcHandle = this._video.requestVideoFrameCallback((n, m) => this.#onVideoFrame(m));
+    const d = this._diag;
+    d.received += 1;
+    if (d.lastPresented !== null && meta.presentedFrames) {
+      const lost = Math.max(0, meta.presentedFrames - d.lastPresented - 1);
+      d.lostEstimate += lost;
+      this._dropSince += lost;
+    }
+    d.lastPresented = meta.presentedFrames || null;
+    let ts;
+    if (typeof meta.captureTime === "number") {
+      ts = meta.captureTime;
+      d.timestamps = "capture (captureTime)";
+    } else {
+      if (this._mediaBase == null) this._mediaBase = performance.now() - meta.mediaTime * 1000;
+      ts = meta.mediaTime * 1000 + this._mediaBase;
+      d.timestamps = "média (mediaTime ; pas d'heure de capture sur ce navigateur)";
+    }
+    this.#grab(ts);
+  }
+
+  #onAnimationFrame() {
+    if (!this._running) return;
+    this._vfcHandle = requestAnimationFrame(() => this.#onAnimationFrame());
+    const t = this._video.currentTime;
+    if (t === this._lastVideoTime) return;
+    this._lastVideoTime = t;
+    this._diag.received += 1;
+    this._diag.timestamps = "arrivée (aucun horodatage de capture sur ce chemin)";
+    this.#grab(performance.now());
+  }
+
+  /** Image de l'élément vidéo : ImageBitmap dessinée dans le Worker, ou RGBA lue ici. */
+  #grab(ts) {
+    if (this._busy) { this.#skip(); return; }
+    const v = this._video;
+    if (!v.videoWidth || !v.videoHeight) return;
+    if (this._path === "callback") {
+      this._busy = true;
+      this._sentAt = performance.now();
+      createImageBitmap(v).then((bmp) => {
+        this._busy = false;
+        if (!this._running) { bmp.close(); return; }
+        this.#offer({ kind: "bitmap", frame: bmp, ts }, [bmp], () => bmp.close());
+      }).catch(() => { this._busy = false; });
+      return;
+    }
+    if (!this._grabCanvas) this._grabCanvas = document.createElement("canvas");
+    const c = this._grabCanvas;
+    if (c.width !== v.videoWidth || c.height !== v.videoHeight) { c.width = v.videoWidth; c.height = v.videoHeight; this._grabCtx = null; }
+    if (!this._grabCtx) this._grabCtx = c.getContext("2d", { willReadFrequently: true, alpha: false });
+    this._grabCtx.drawImage(v, 0, 0);
+    const img = this._grabCtx.getImageData(0, 0, c.width, c.height);
+    this.#offer({ kind: "rgba", buffer: img.data.buffer, w: c.width, h: c.height, ts }, [img.data.buffer], () => {});
+  }
+
+  /** Passe l'image au moteur s'il est libre ; sinon la saute (jamais de file). */
+  #offer(m, transfer, discard) {
+    if (!this._running || this._busy || !this._engine) { discard(); this.#skip(); return; }
+    this._busy = true;
+    this._sentAt = performance.now();
+    this._seq += 1;
+    m.t = "frame";
+    m.sid = this._sid;
+    m.seq = this._seq;
+    m.dropped = this._dropSince;
+    this._dropSince = 0;
+    this._diag.sent += 1;
+    this._engine.post(m, transfer);
+  }
+
+  #skip() {
+    this._diag.skipped += 1;
+    this._dropSince += 1;
+  }
+
+  #frameInterval() {
+    const s = this._track && this._track.getSettings ? this._track.getSettings() : {};
+    return s.frameRate ? 1000 / s.frameRate : null;
+  }
+
+  /** Libère la caméra (la session de décodage est gardée, sauf retrait de l'élément). */
+  #release(reason, silent) {
+    const wasRunning = this._running;
+    this._running = false;
+    clearInterval(this._watchdog);
+    if (this._reader) { this._reader.cancel().catch(() => {}); this._reader = null; }
+    if (this._vfcHandle) {
+      if (this._video.cancelVideoFrameCallback) this._video.cancelVideoFrameCallback(this._vfcHandle);
+      cancelAnimationFrame(this._vfcHandle);
+      this._vfcHandle = 0;
+    }
+    if (this._stream) this._stream.getTracks().forEach((t) => t.stop());
+    this._stream = null;
+    this._track = null;
+    this._mediaBase = null;
+    this._video.srcObject = null;
+    this._stage.hidden = true;
+    this._busy = false;
+    if (this._diag) { this._diag.stopReason = reason; this._diag.stoppedMs = performance.now() - this._diag.t0; }
+    if (!wasRunning || silent || reason === "complete") return;
+    if (this._state !== "error") {
+      this._message = reason === "hidden" || reason === "pagehide" ? { text: this._t.hiddenStopped } : { text: this._t.stopped };
+      this._setState("stopped");
+      this._render();
+    }
+  }
+
+  // ------------------------------------------------------------------- API
+
+  /** Arrête la caméra, ou annule son ouverture (la partie déjà reçue est gardée). */
+  stop() { this.#stopAll("api"); }
+
+  /**
+   * Oublie la session et le fichier, revient à l'état initial (caméra libérée). Les refus du
+   * visiteur restent gardés tant que la page reste ouverte.
+   */
+  reset() {
+    this.#stopAll("reset", true);
+    this._openGen += 1;
+    this._closeSession();
+    this._sid += 1;
+    this._status = null;
+    this._file = null;
+    this._message = null;
+    this._confirmDiscard = false;
+    this._setState("idle");
+    this._render();
+  }
+
+  // ------------------------------------------------------------------- réponses du visiteur
+
+  #answer(ev, btn, accept) {
+    if (!this.#trusted(ev, btn) || btn.disabled) return;
+    const seq = Number(btn.dataset.seq);
+    const q = this._status && this._status.question;
+    // La réponse ne vaut que pour la question affichée par ce bouton.
+    if (this._state !== "question" || !q || q.seq !== seq || this._shownSeq !== seq) return;
+    this._answeredSeq = seq;
+    this._engine.post({ t: "answer", sid: this._sid, seq, accept });
+    if (!accept) {
+      if (pageRefused.size >= MAX_PAGE_REFUSED) pageRefused.delete(pageRefused.values().next().value);
+      pageRefused.add(q.manifest_id);
+      this._message = { text: this._t.refused };
+    }
+    this._status = { ...this._status, phase: accept ? "receiving" : "searching", question: null };
+    this._setState(accept ? "receiving" : "searching");
+    this._render();
+  }
+
+  async #save(ev, btn) {
+    if (!this.#trusted(ev, btn) || !this._file) return;
+    const T = this._t;
+    const f = this._file;
+    const name = f.info.safe_name || f.info.name || "vorqalux.bin";
+    let handle = null;
+    if (window.showSaveFilePicker && this.getAttribute("save") !== "download") {
+      try {
+        handle = await window.showSaveFilePicker({ suggestedName: name });
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        handle = null; // sélecteur refusé (iframe, réglage) : téléchargement à la place
+      }
+    }
+    try {
+      if (handle) {
+        const w = await handle.createWritable();
+        await w.write(f.blob);
+        await w.close();
+        // Copie relue et comparée (SHA-256), comme l'application.
+        const copy = await handle.getFile();
+        const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", await copy.arrayBuffer()))]
+          .map((b) => b.toString(16).padStart(2, "0")).join("");
+        const same = copy.size === f.blob.size && sha === f.check.sha256;
+        f.saved = same ? "picker" : false;
+        this._message = same ? { text: T.saved, ok: true } : { text: T.savedBad, err: true };
+      } else {
+        const a = document.createElement("a");
+        const url = URL.createObjectURL(f.blob);
+        a.href = url;
+        a.download = name;
+        a.rel = "noopener";
+        a.hidden = true;
+        this.shadowRoot.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        f.saved = "download";
+        this._message = { text: T.saveRequested };
+      }
+    } catch (e) {
+      this._message = { text: T.saveFailed, err: true, detail: String(e && e.message ? e.message : e) };
+    }
+    this._confirmDiscard = false;
+    this._render();
+  }
+
+  #another(ev, btn, confirmed) {
+    if (!this.#trusted(ev, btn)) return;
+    if (this._state === "received" && this._file && !this._file.saved && !confirmed) {
+      // Fichier reçu jamais enregistré : demander avant de le perdre.
+      this._confirmDiscard = true;
+      this._render();
+      return;
+    }
+    this._confirmDiscard = false;
+    this._closeSession();
+    this._sid += 1;
+    this._status = null;
+    this._file = null;
+    this._message = null;
+    this.#openCamera(ev, btn);
+  }
+
+  #retry(ev, btn) {
+    if (!this.#trusted(ev, btn)) return;
+    this.reset();
+    this.#openCamera(ev, btn);
+  }
+
+  // ------------------------------------------------------------------- états
+
+  #fail(where, err, fatal) {
+    const message = String(err && err.message ? err.message : err);
+    if (this._state === "opening") this._openGen += 1;
+    if (this._running) this.#release("error", true);
+    if (where === "init" || where === "worker" || fatal) this._dropEngine();
+    this._message = { text: this._t.failed, err: true, detail: `${where} : ${message}` };
+    if (this._diag) this._diag.error = `${where} : ${message}`;
+    this._setState("error");
+    this._emit("vorqalux-error", { where, message });
+    this._render();
+  }
+
+  _setState(s) {
+    if (s === this._state && this.getAttribute("data-state") === s) return;
+    this._state = s;
+    this.setAttribute("data-state", s);
+    this._emit("vorqalux-state", { state: s });
+  }
+
+  _emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true })); }
+
+  #placeFrame() {
+    const r = containRect(this._video.videoWidth, this._video.videoHeight, this._stage.clientWidth, this._stage.clientHeight);
+    if (!r) { this._frame.hidden = true; return; }
+    // Cadre posé sur l'image de la caméra elle-même, en retrait de 5 % (comme l'application) :
+    // tout ce qui est dans le cadre est vu par le récepteur.
+    const inset = Math.min(r[2], r[3]) * 0.05;
+    this._frame.hidden = false;
+    this._frame.style.left = `${r[0] + inset}px`;
+    this._frame.style.top = `${r[1] + inset}px`;
+    this._frame.style.width = `${r[2] - 2 * inset}px`;
+    this._frame.style.height = `${r[3] - 2 * inset}px`;
+  }
+
+  // ------------------------------------------------------------------- diagnostic
+
+  #startDiag(constraints, resuming) {
+    if (resuming && this._diag) {
+      this._diag.resumes += 1;
+      return;
+    }
+    this._diag = {
+      t0: performance.now(), startedAt: new Date().toISOString(), constraints, pathWanted: null, timestamps: null,
+      received: 0, sent: 0, processed: 0, skipped: 0, refused: 0, lostEstimate: 0, lastPresented: null,
+      totals: [], copies: [], stages: STAGES.map(() => []), locks: {}, capabilities: null,
+      path: null, size: null, memory: null, completeMs: null, stoppedMs: null,
+      stopReason: null, check: null, error: null, resumes: 0, lastRefusal: null, settings: null, label: null,
+    };
+  }
+
+  #diagObject() {
+    const d = this._diag;
+    const tr = this._track;
+    const st = this._status;
+    const q = (v) => ({ median: r1(quantile(v, 0.5)), p95: r1(quantile(v, 0.95)), max: r1(v.length ? Math.max(...v) : null) });
+    const file = st && st.file ? { size: st.file.size, chunks: st.file.chunks, verifiedBytes: st.file.verified_bytes,
+      symbolsUseful: st.file.symbols_useful, symbolsNeeded: st.file.symbols_needed } : null;
+    return {
+      component: "vorqalux-receiver", abi: ABI, userAgent: navigator.userAgent, secureContext: window.isSecureContext,
+      worker: this._engine ? this._engine.inWorker : null, startedAt: d.startedAt,
+      camera: {
+        label: tr ? tr.label : d.label, requested: d.constraints && d.constraints.video,
+        settings: publicSettings(tr && tr.getSettings ? tr.getSettings() : d.settings), capabilities: d.capabilities,
+        locks: d.locks, lowResolution: this._lowRes,
+      },
+      frames: {
+        path: d.pathWanted, conversion: d.path, timestamps: d.timestamps, size: d.size, received: d.received, sent: d.sent,
+        processed: d.processed, skipped: d.skipped, refused: d.refused, lostBeforeReceptionEstimate: d.lostEstimate,
+        lastRefusal: d.lastRefusal,
+      },
+      decodeMs: { total: q(d.totals), copy: q(d.copies), stages: Object.fromEntries(STAGES.map((n, i) => [n, q(d.stages[i])])) },
+      durationS: r1((performance.now() - d.t0) / 1000), completeS: d.completeMs == null ? null : r1(d.completeMs / 1000),
+      stopReason: d.stopReason, resumes: d.resumes, moduleMemoryMiB: d.memory == null ? null : r1(d.memory / 1048576),
+      receiver: st ? { phase: st.phase, frames: st.frames, states: st.states, transport: st.transport, file,
+        complete: !!st.final, storageBytes: st.storage_bytes, maxFile: st.max_file, error: st.error } : null,
+      check: d.check, error: d.error,
+    };
+  }
+
+  #renderDiag() {
+    const T = this._t;
+    this._details.querySelector("summary").textContent = T.diag;
+    this._details.querySelector(".note").textContent = T.diagNote;
+    this._copyBtn.textContent = T.copy;
+    if (!this._details.open) return;
+    this._pre.textContent = this._diag ? JSON.stringify(this.#diagObject(), null, 1) : "-";
+  }
+
+  async #copyDiagnostics() {
+    const text = this._diag ? JSON.stringify(this.#diagObject(), null, 1) : "";
+    this._pre.textContent = text || "-";
+    try {
+      await navigator.clipboard.writeText(text);
+      this._copyBtn.textContent = this._t.copied;
+    } catch {
+      // Sans presse-papiers (page non sûre, refus) : texte sélectionné pour une copie à la main.
+      const sel = window.getSelection && window.getSelection();
+      if (sel) {
+        const range = document.createRange();
+        range.selectNodeContents(this._pre);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      this._copyBtn.textContent = this._t.selected;
+    }
+  }
+
+  // ------------------------------------------------------------------- affichage
+
+  /**
+   * Affichage. Le panneau n'est reconstruit que si sa structure change (état, langue, question,
+   * message, fichier, avertissement) ; sinon seules les valeurs sont mises à jour en place
+   * (texte de la barre, pourcentage, conseil) : boutons et focus restent. La région vivante,
+   * séparée, n'annonce que les changements.
+   */
+  _render() {
+    const T = this._t;
+    const s = this._state;
+    const st = this._status;
+    const lang = T === TEXTS.fr ? "fr" : "en";
+    if (this._root.lang !== lang) this._root.lang = lang;
+    this._video.setAttribute("aria-label", T.videoLabel);
+    this._aim.textContent = T.aim;
+    this._aim.hidden = !(s === "searching" || s === "receiving" || s === "too_big");
+    const live = LIVE_STATES.has(s);
+    this._bar.hidden = !live;
+    this._stopBtn.textContent = T.stop;
+    this._stopBtn.hidden = !(live && s !== "verifying");
+    const q = s === "question" && st ? st.question : null;
+    const tb = s === "too_big" && st ? st.too_big : null;
+    const key = [s, lang, q ? q.seq : "", tb ? tb.manifest_id : "", this._message ? this._message.text : "",
+      this._file ? String(this._file.saved) : "", this._confirmDiscard, this._lowRes ? this._lowRes.join("x") : "",
+      s === "receiving" && st && st.file ? st.file.manifest_id : ""].join("|");
+    if (key !== this._renderKey) {
+      this._renderKey = key;
+      this.#build(T, s, st, q, tb);
+    }
+    this.#refresh(T, s, st);
+    this.#renderDiag();
+  }
+
+  /** Valeurs mises à jour en place. */
+  #refresh(T, s, st) {
+    const locked = !!(st && st.locked_recently);
+    const bar = {
+      opening: T.opening, searching: locked ? T.found : T.searching, question: T.askTitle,
+      too_big: T.searching, receiving: T.receiving, verifying: T.verifying,
+    }[s] || "";
+    if (this._barText.textContent !== bar) this._barText.textContent = bar;
+    // Région vivante : une annonce par changement (état, « Écran trouvé », message).
+    const m = this._message ? this._message.text : "";
+    const announce = { received: T.received, stopped: m, denied: m, error: T.failed }[s] || bar;
+    if (announce && announce !== this._liveText) {
+      this._liveText = announce;
+      this._live.textContent = announce;
+    }
+    const hint = this._panel.querySelector(".hint");
+    if (hint) {
+      const show = s === "searching" && !locked && performance.now() - this._searchSince > SEARCH_HINT_MS;
+      if (hint.hidden === show) hint.hidden = !show;
+    }
+    const progress = this._panel.querySelector("progress");
+    if (progress && st) {
+      const p = percentOf(st);
+      if (Number(progress.value) !== p) progress.value = p;
+      const pct = this._panel.querySelector(".pct");
+      const t = T.percent(p);
+      if (pct && pct.textContent !== t) pct.textContent = t;
+    }
+  }
+
+  /** Construction du panneau pour un état (boutons liés une fois). */
+  #build(T, s, st, q, tb) {
+    const size = (n) => fmtSize(n, T.sizeUnit);
+    const m = this._message;
+    const msg = m
+      ? `<p class="${m.err ? "err" : m.ok ? "ok" : ""}">${esc(m.text)}</p>${m.detail ? `<p class="small">${esc(m.detail)}</p>` : ""}`
+      : "";
+    const low = this._lowRes ? `<p class="err">${esc(T.lowRes(this._lowRes[0], this._lowRes[1]))}</p>` : "";
+    let h = "";
+    switch (s) {
+      case "idle":
+        h = `<h2>${esc(T.title)}</h2><p>${esc(T.intro)}</p><div class="actions"><button type="button" data-act="open">${esc(T.open)}</button></div>`;
+        break;
+      case "searching":
+        // Un seul avertissement : la faible résolution (qui dit déjà de se rapprocher) remplace
+        // le conseil « Toujours rien ? ».
+        h = `${msg}${low || `<p class="small hint" hidden>${esc(T.hint)}</p>`}`;
+        break;
+      case "question":
+        if (!q) break;
+        h = `<h2>${esc(T.askTitle)}</h2><p><bdi>${esc(q.name)}</bdi>, ${esc(size(q.size))}</p>`
+          + `<div class="actions"><button type="button" data-act="accept" data-seq="${q.seq}" disabled>${esc(T.accept)}</button>`
+          + `<button type="button" class="secondary" data-act="refuse" data-seq="${q.seq}" disabled>${esc(T.refuse)}</button></div>`;
+        break;
+      case "too_big":
+        h = tb ? `<p class="err"><bdi>${esc(tb.name)}</bdi> ${esc(T.tooBig(size(tb.size), size(tb.max)))}</p>` : "";
+        break;
+      case "receiving": {
+        const f = st && st.file;
+        h = `${f ? `<p><bdi>${esc(f.name)}</bdi>, ${esc(size(f.size))}</p>` : ""}`
+          + `<progress max="100" value="0" aria-label="${esc(T.progressLabel)}"></progress><p class="pct"></p>`;
+        break;
+      }
+      case "received": {
+        const f = this._file;
+        h = `<h2>${esc(T.received)}</h2>`;
+        if (f) {
+          h += `<p><bdi>${esc(f.info.name)}</bdi>, ${esc(size(f.info.size))}</p><p>${esc(T.receivedLine)}</p>${msg}`;
+          if (this._confirmDiscard) {
+            h += `<p class="err">${esc(T.discardAsk)}</p><div class="actions"><button type="button" data-act="save">${esc(T.save)}</button>`
+              + `<button type="button" class="secondary" data-act="discard">${esc(T.discardConfirm)}</button></div>`;
+          } else {
+            h += `<div class="actions"><button type="button" data-act="save">${esc(T.save)}</button>`
+              + `<button type="button" class="secondary" data-act="another">${esc(T.another)}</button></div>`;
+          }
+        }
+        break;
+      }
+      case "stopped":
+        h = `${msg}<div class="actions"><button type="button" data-act="open">${esc(T.resume)}</button><button type="button" class="secondary" data-act="another">${esc(T.another)}</button></div>`;
+        break;
+      case "denied":
+        h = `<h2>${esc(T.deniedTitle)}</h2>${msg}<div class="actions"><button type="button" data-act="open">${esc(T.retry)}</button></div>`;
+        break;
+      case "error":
+        h = `${msg}<div class="actions"><button type="button" data-act="retry">${esc(T.retry)}</button></div>`;
+        break;
+      case "unsupported":
+        h = `<p class="err">${esc(T.unsupported)}</p>`;
+        break;
+      default:
+        break;
+    }
+    this._panel.innerHTML = h;
+    const on = (act, fn) => {
+      const b = this._panel.querySelector(`[data-act="${act}"]`);
+      if (b) b.addEventListener("click", (e) => fn(e, b));
+    };
+    on("open", (e, b) => this.#openCamera(e, b));
+    on("accept", (e, b) => this.#answer(e, b, true));
+    on("refuse", (e, b) => this.#answer(e, b, false));
+    on("save", (e, b) => this.#save(e, b));
+    on("another", (e, b) => this.#another(e, b, false));
+    on("discard", (e, b) => this.#another(e, b, true));
+    on("retry", (e, b) => this.#retry(e, b));
+    clearTimeout(this._armTimer);
+    if (q) {
+      // Question nouvelle : boutons armés après ARM_MS.
+      this._shownSeq = q.seq;
+      this._armTimer = setTimeout(() => {
+        for (const b of this._panel.querySelectorAll("[data-seq]")) if (Number(b.dataset.seq) === q.seq) b.disabled = false;
+      }, ARM_MS);
+    }
+  }
+}
+
+if (!IS_WORKER && typeof customElements !== "undefined" && !customElements.get("vorqalux-receiver")) {
+  customElements.define("vorqalux-receiver", VorqaluxReceiver);
+}
+
+// Pour les contrôles sous Node (tools/web_rx.mjs) : moteur du Worker et règles pures.
+export { createEngine, containRect, percentOf, LockPolicy, publicSettings };

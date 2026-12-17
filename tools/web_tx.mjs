@@ -18,9 +18,11 @@
 //         `vorqalux-lab fast-decode`, hors ligne puis --realtime) : fichier reconstruit, SHA-256
 //         identique ; (c) changement de taille en cours d'émission : la réception poursuit le
 //         MÊME fichier et le finit plus tôt que la seule seconde taille (symboles acquis avant le
-//         changement employés). SIMULATION « image écran directe » : caméra fixe, une image par
-//         état, chaque pixel de la trame copié tel quel, rien d'optique. DOSSIER (hors dépôt)
-//         reçoit les jeux vqlab-capture-1 et les résumés.
+//         changement employés) ; (d) comme un lecteur vidéo, émission « Rapide » commencée
+//         dans le cadre de la page puis passée en plein écran : même preuve. SIMULATION « image
+//         écran directe » : caméra fixe, une image par état, chaque pixel de la trame copié tel
+//         quel, rien d'optique. DOSSIER (hors dépôt)
+//         reçoit les jeux vqlab-capture-1 (effacés après décodage, car volumineux) et les résumés.
 //
 // Code de retour : 0 si tout concorde, 1 sinon, 2 si les arguments ou fichiers sont illisibles.
 import { readFileSync, writeFileSync, mkdirSync, openSync, writeSync, closeSync, rmSync } from "node:fs";
@@ -97,8 +99,9 @@ async function instance() {
       if (r !== 1) throw new Error(`préparation : code ${r} : ${texte()}`);
       return json();
     },
-    demarrer(w, h, hz, compteur) {
-      const r = x.vq_web_start(w, h, hz, compteur >>> 0);
+    // vitesse : 0 standard (défaut), 1 rapide.
+    demarrer(w, h, hz, compteur, vitesse = 0) {
+      const r = x.vq_web_start(w, h, hz, compteur >>> 0, vitesse);
       if (r !== 1) throw new Error(`démarrage ${w}x${h} : code ${r} : ${texte()}`);
       return json();
     },
@@ -176,6 +179,23 @@ if (mode === "controle") {
     `changement de taille : même manifeste ${v2.file.manifest_id.slice(0, 16)}…, compteur continué ${v2.initial_counter}`);
   emettre(CHANGEMENT[1], v2, ETATS_CHANGEMENT);
 
+  // Mode « Rapide » (programme G-A), mêmes zones que tests/natif.rs (ZONES_RAPIDE).
+  calc.push("vitesse rapide");
+  for (const z of [[1264, 704], [1904, 1064], [3184, 1896], [518, 291]]) {
+    const t = performance.now();
+    const v = m.demarrer(z[0], z[1], HZ, COMPTEUR, 1);
+    const demMs = performance.now() - t;
+    const d = emettre(z, v, ETATS);
+    mesures.push(`rapide ${z[0]}x${z[1]} (trame ${v.frame_width}x${v.frame_height}, M ${v.module}, ${v.program}) : démarrage ${ms(demMs)} ms ; état RGBA médiane ${ms(mediane(d))} ms, 95e centile ${ms(centile(d, 0.95))} ms, max ${ms(Math.max(...d))} ms ; débit brut CALCULÉ ${ms(v.raw_kio_s)} Kio/s, NET ${ms(v.net_kio_s)} Kio/s à 20 états/s`);
+  }
+  // Débits CALCULÉS des deux vitesses sur la même zone (plein écran d'une dalle 3200 × 2000 sous
+  // la barre à 200 %), pour le compte rendu.
+  for (const vit of [0, 1]) {
+    m.x.vq_web_fit(3184, 1896, 120, vit);
+    const f = m.json();
+    mesures.push(`trame CALCULÉE ${vit ? "rapide" : "standard"} 3184x1896 à 120 Hz : ${f.program}, M ${f.module}, brut ${ms(f.raw_kio_s)} Kio/s, NET D5 ${ms(f.net_kio_s)} Kio/s`);
+  }
+
   const max = Math.max(calc.length, attendu.length);
   let ecarts = 0;
   for (let i = 0; i < max; i += 1) {
@@ -185,7 +205,7 @@ if (mode === "controle") {
     }
   }
   const etats = calc.filter((l) => l.startsWith("etat ")).length;
-  controle(ecarts === 0, `(a) ${attendu.length} lignes d'attendu.txt, ${etats} trames RGBA identiques octet pour octet à l'émission native (${ecarts} écart(s))`);
+  controle(ecarts === 0, `(a) ${attendu.length} lignes d'attendu.txt, ${etats} trames RGBA identiques octet pour octet à l'émission native, vitesses standard et rapide (${ecarts} écart(s))`);
   controle(m.prog.length > 0 && m.prog.at(-1)[0] === TAILLE && m.prog.at(-1)[1] === TAILLE,
     `progression de la préparation relayée par l'importation (${m.prog.length} appels)`);
 
@@ -308,7 +328,7 @@ if (mode === "controle") {
   const maxOctets = r.x.vq_web_max_file_bytes();
   controle(r.x.vq_web_input(maxOctets + 1) === 0 && r.texte().includes("refusé"),
     `refus au-delà de ${maxOctets} octets : « ${r.texte()} »`);
-  controle(r.x.vq_web_fit(300, 200, 60) < 0, `zone 300x200 refusée : « ${r.texte().slice(0, 120)} »`);
+  controle(r.x.vq_web_fit(300, 200, 60, 0) < 0, `zone 300x200 refusée : « ${r.texte().slice(0, 120)} »`);
 
   console.log("mesures (durées murales de ce poste, Node, mono-fil) :");
   console.log(`  module ${octets.length} octets ; compilation ${ms(compileMs)} ms`);
@@ -402,13 +422,14 @@ if (mode === "aller-retour") {
 
   // (b) une taille : canvas 1280 × 720 (zone 1264 × 704 après la marge de 8 px), caméra du
   // format du canvas.
-  {
+  for (const vitesse of [0, 1]) {
     const m = await instance();
     m.preparer(NOM, data);
     const cam = [1280, 720], zone = [1264, 704];
-    const v = m.demarrer(zone[0], zone[1], HZ, 0x0b0b0b0b);
-    const { dir, n } = capture("b-1264x704", cam, [etats(m, v, cam, zone, 160)]);
-    for (const [nom, extra] of [["b-hors-ligne", []], ["b-temps-reel", ["--realtime"]]]) {
+    const v = m.demarrer(zone[0], zone[1], HZ, 0x0b0b0b0b, vitesse);
+    const suffixe = vitesse ? "-rapide" : "";
+    const { dir, n } = capture(`b-1264x704${suffixe}`, cam, [etats(m, v, cam, zone, 160)]);
+    for (const [nom, extra] of [[`b-hors-ligne${suffixe}`, []], [`b-temps-reel${suffixe}`, ["--realtime"]]]) {
       const r = decoder(nom, dir, extra);
       const s = r.resume;
       const ok = r.code === 0 && s && s.sha_match === true && s.expected_match === true && s.sha256_out === attenduSha;
@@ -416,39 +437,45 @@ if (mode === "aller-retour") {
       controle(ok, `(b) ${nom} : ${n} images (${v.program}, M ${v.module}) ; code ${r.code} ; SHA-256 relu ${s?.sha256_out?.slice(0, 16)}… = source : ${ok} ; complet à l'image ${image} ; ${ms(r.duree)} ms`);
       if (!ok) console.log(r.stdout, r.stderr);
     }
+    rmSync(dir, { recursive: true, force: true }); // images brutes (des centaines de Mo) : résumés gardés
   }
 
-  // (c) changement de taille : caméra fixe 2000 × 1160 ; canvas 1920 × 1080 (zone 1904 × 1064)
-  // pendant N1 états, puis canvas 1280 × 720 (zone 1264 × 704) : même fichier, compteur continué.
-  {
-    const N1 = 24, N2 = 160;
+  // Changement de taille en cours d'émission : `N1` états dans la zone `za`, puis la zone `zb`
+  // jusqu'au bout (même fichier, compteur continué), caméra fixe `cam` ; preuve de poursuite :
+  // la seconde zone seule exige plus d'images après le changement.
+  async function changement(nom, cam, za, zb, N1, N2, vitesse, c0) {
     const m = await instance();
     m.preparer(NOM, data);
-    const cam = [2000, 1160], za = [1904, 1064], zb = [1264, 704];
-    const va = m.demarrer(za[0], za[1], HZ, 0xfffffff0);
+    const va = m.demarrer(za[0], za[1], HZ, c0, vitesse);
     const a = etats(m, va, cam, za, N1);
     const vb = m.reprendre(zb[0], zb[1], HZ);
     const b = etats(m, vb, cam, zb, N2);
-    controle(vb.file.manifest_id === va.file.manifest_id && vb.initial_counter === ((0xfffffff0 + N1) >>> 0),
-      `(c) changement ${za.join("x")} (M ${va.module}) vers ${zb.join("x")} (M ${vb.module}) : même manifeste, compteur continué (${vb.initial_counter})`);
-    const complet = capture("c-changement", cam, [a, b]);
-    const seule = capture("c-seconde-taille-seule", cam, [b]);
+    controle(vb.file.manifest_id === va.file.manifest_id && vb.initial_counter === ((c0 + N1) >>> 0),
+      `(${nom}) changement ${za.join("x")} (M ${va.module}, ${va.program}) vers ${zb.join("x")} (M ${vb.module}, ${vb.program}) : même manifeste, compteur continué (${vb.initial_counter})`);
+    const complet = capture(`${nom}-changement`, cam, [a, b]);
+    const seule = capture(`${nom}-seconde-taille-seule`, cam, [b]);
     for (const extra of [[], ["--realtime"]]) {
       const lib = extra.length ? "temps réel" : "hors ligne";
-      const r1 = decoder(`c-changement${extra.length ? "-tr" : ""}`, complet.dir, extra);
-      const r2 = decoder(`c-seule${extra.length ? "-tr" : ""}`, seule.dir, extra);
+      const r1 = decoder(`${nom}-changement${extra.length ? "-tr" : ""}`, complet.dir, extra);
+      const r2 = decoder(`${nom}-seule${extra.length ? "-tr" : ""}`, seule.dir, extra);
       const s1 = r1.resume, s2 = r2.resume;
       const ok1 = r1.code === 0 && s1 && s1.sha_match === true && s1.expected_match === true;
       const i1 = s1?.t_complete_ns != null ? s1.t_complete_ns / PERIODE_NS : null;
       const i2 = s2?.t_complete_ns != null ? s2.t_complete_ns / PERIODE_NS : null;
-      controle(ok1, `(c) ${lib} : ${complet.n} images (${N1} à la première taille) ; SHA-256 relu = source : ${ok1} ; complet à l'image ${i1} (soit ${i1 === null ? "?" : i1 - N1} images après le changement)`);
-      // Preuve de poursuite : la seconde taille seule exige plus d'images après le changement.
+      controle(ok1, `(${nom}) ${lib} : ${complet.n} images (${N1} à la première taille) ; SHA-256 relu = source : ${ok1} ; complet à l'image ${i1} (soit ${i1 === null ? "?" : i1 - N1} images après le changement)`);
       const apres1 = i1 === null ? null : i1 - N1;
       const preuve = apres1 !== null && (i2 === null || i2 > apres1);
-      controle(preuve, `(c) ${lib} : seconde taille seule complète à l'image ${i2} ; avec la première taille, ${apres1} images après le changement suffisent : symboles d'avant le changement employés : ${preuve}`);
+      controle(preuve, `(${nom}) ${lib} : seconde taille seule complète à l'image ${i2} ; avec la première taille, ${apres1} images après le changement suffisent : symboles d'avant le changement employés : ${preuve}`);
       if (!ok1) console.log(r1.stdout, r1.stderr);
     }
+    for (const d of [complet.dir, seule.dir]) rmSync(d, { recursive: true, force: true });
   }
+  // (c) canvas 1920 × 1080 (zone 1904 × 1064) puis 1280 × 720 (zone 1264 × 704), « Standard ».
+  await changement("c", [2000, 1160], [1904, 1064], [1264, 704], 24, 160, 0, 0xfffffff0);
+  // (d) comme un lecteur vidéo : émission commencée dans le cadre de la page (zone 1264 × 704),
+  // puis passage en plein écran d'un écran 1920 × 1080 (zone 1904 × 1032 sous la barre de 32 px),
+  // « Rapide » : le récepteur qui a commencé dans la page finit en plein écran.
+  await changement("d", [1920, 1080], [1264, 704], [1904, 1032], 30, 160, 1, 0x0d0d0d0d);
 }
 
 console.log(echecs === 0 ? `web_tx ${mode} : tout concorde ; code 0` : `web_tx ${mode} : ${echecs} écart(s) ; code 1`);

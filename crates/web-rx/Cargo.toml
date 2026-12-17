@@ -1,0 +1,72 @@
+# Récepteur WebAssembly EXPÉRIMENTAL (IND-I3-01, IND-I3-03, QUAL-WEB-01) : le module
+# `vorqalux-receiver.wasm` que charge le composant `<vorqalux-receiver>` (web/receiver/), sans
+# wasm-bindgen ni dépendance externe nouvelle. Il reçoit le format optique de l'émetteur Android
+# et de l'émetteur Web (FF1 à types mêlés, parcours simple : programme c2:3x4,c2:2x3,c4:3x4,c6:0x5,
+# 50 ms par état) avec la chaîne de réception de l'application Android (front, assemblage,
+# étalonnage, LDPC de vq-fast ; ingestion FF1 et récepteur persistant de vq-rx), sur un seul fil,
+# fichier reconstruit sur un stockage en mémoire borné.
+#
+# HORS du workspace (la table [workspace] ci-dessous en fait son propre workspace), comme
+# crates/wasm-smoke : le Cargo.lock est copié du workspace avant la construction (mêmes versions,
+# hors ligne), puis supprimé (non suivi). Construction : `bash tools/build-web-rx.sh` ; contrôles :
+# `bash tools/build-web-rx.sh --controles` (web/receiver/README.md § 6).
+[package]
+name = "vq-web-rx"
+license = "Apache-2.0"
+version = "0.3.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+# cdylib : module .wasm chargé par le navigateur et par Node ; rlib : tests natifs.
+crate-type = ["cdylib", "rlib"]
+
+# Couches 0 à 2 de la réception, sans features par défaut (ni rayon, ni horloge, ni fil, ni
+# fichier, ni codes expérimentaux) : celles que la démonstration crates/wasm-smoke exécute déjà
+# sous Node (MIG-9c, MIG-9d). Aucune crate d'émission (règle DEP-2). serde_json et sha2 sont déjà
+# dans le graphe de vq-rx (mêmes versions épinglées) : réponses JSON des exports et SHA-256 du
+# fichier remis au visiteur.
+[dependencies]
+vq-fast = { path = "../fast", default-features = false }
+vq-ff1 = { path = "../vq-ff1", default-features = false }
+vq-rx = { path = "../rx", default-features = false }
+# Manifeste V1 (lecture du nom et de la taille d'un fichier refusé pour sa taille).
+vq-wire = { path = "../wire" }
+# Nom assaini (`sanitize_name`, celui que montre l'application Android) pour un fichier refusé
+# pour sa taille ; déjà dans le graphe de vq-rx, sans features (ni fichier, ni fil).
+vq-content = { path = "../content", default-features = false }
+serde_json = "=1.0.154"
+sha2 = "=0.11.0"
+
+# Tests natifs seulement (jamais dans le module) : l'émission du parcours simple (façade
+# vorqalux-tx : règle de trame partagée, réglages, producteur et rendu, ceux de l'émetteur Android
+# et de l'émetteur Web), et la configuration de réception de l'application Android (runtime de
+# vorqalux-rx) pour vérifier que le module emploie la même. Règle DEP-5 : les dépendances de
+# développement peuvent croiser.
+[dev-dependencies]
+vorqalux-tx = { path = "../vorqalux-tx" }
+vorqalux-rx = { path = "../vorqalux-rx" }
+
+[workspace]
+
+# Mêmes réglages que le workspace : le solveur de raptorq et le LDPC sont inutilisables sans
+# optimisation.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.raptorq]
+debug-assertions = false
+overflow-checks = false
+
+# Module publié : optimisé, sans informations de débogage (taille).
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+debug = false
+strip = "debuginfo"
+panic = "abort"

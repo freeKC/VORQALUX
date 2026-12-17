@@ -66,6 +66,7 @@ enum FlickerConsent {
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var consent = FlickerConsent.given
+    @State private var showDetails = false
 
     private var version: String {
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "-"
@@ -82,14 +83,12 @@ struct AboutView: View {
                     }
                     Text(L10n.tr("common.about")).font(.title2.bold())
                     Text(L10n.tr("about.version", version))
-                    Text(L10n.tr("about.prototype"))
                     Text(L10n.tr("about.offline")).foregroundColor(Brand.mutedDark)
                     Text(L10n.tr("about.credit"))
                         .foregroundColor(Brand.mutedDark)
                         .textSelection(.enabled)
                     VStack(alignment: .leading, spacing: 10) {
                         Text(L10n.tr("about.flicker_title")).font(.headline).foregroundColor(Brand.photonBlue)
-                        Text(L10n.tr("send.safety_text")).font(.footnote)
                         Text(L10n.tr(consent ? "about.consent_given" : "about.consent_none"))
                             .font(.footnote)
                             .foregroundColor(Brand.mutedDark)
@@ -103,6 +102,15 @@ struct AboutView: View {
                     .padding(16)
                     .background(Brand.card)
                     .cornerRadius(12)
+                    Button(L10n.tr("common.details")) { showDetails.toggle() }
+                        .font(.footnote)
+                        .foregroundColor(Brand.mutedDark)
+                    if showDetails {
+                        ForEach(Array(EngineInfo.lines().enumerated()), id: \.offset) { _, line in
+                            Text(line).font(.system(.caption2, design: .monospaced)).foregroundColor(Brand.mutedDark)
+                        }
+                        .textSelection(.enabled)
+                    }
                 }
                 .padding(24)
             }

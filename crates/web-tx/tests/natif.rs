@@ -25,6 +25,7 @@ use vorqalux_tx::runtime::TxPlatform;
 use vq_ffi_tx::settings::{resolve, EmitSettings};
 use vq_ffi_tx::{PixelFormat as NativeFormat, Stage, TxEngine, Vsync};
 use vq_web_tx::moteur::{fit_zone, Engine, PixelFormat, MAX_FILE_BYTES};
+use vq_web_tx::reglages::Speed;
 use vq_web_tx::{exports, reglages};
 
 const ATTENDU: &str = include_str!("../attendu.txt");
@@ -41,6 +42,9 @@ const COMPTEUR: u32 = 0x2468_ACE0;
 const CHANGEMENT: [(u32, u32); 2] = [(1904, 1064), (1264, 704)];
 const ETATS_CHANGEMENT: usize = 10;
 const COMPTEUR_CHANGEMENT: u32 = 0xFFFF_FFF6;
+/// Zones du mode « Rapide » : canvas 1280 × 720, 1920 × 1080, plein écran d'une dalle 3200 × 2000
+/// sous la barre du composant à 200 % (3200 × (2000 − 88) moins la marge), plus petite surface.
+const ZONES_RAPIDE: [(u32, u32); 4] = [(1264, 704), (1904, 1064), (3184, 1896), (518, 291)];
 /// Fréquence de la présentation simulée (Hz).
 const HZ: f64 = 60.0;
 
@@ -88,11 +92,27 @@ fn lignes(texte: &str) -> Vec<String> {
 /// états dans la zone `zone`, compteur initial `compteur`, images RGBA ; rend la ligne de la trame
 /// et une ligne par état.
 fn emission_android(data: &[u8], zone: (u32, u32), compteur: u32, n: usize, out: &mut Vec<String>) {
+    emission_android_programme(data, zone, compteur, n, out, None);
+}
+
+/// Même émission native avec le programme `programme` à la place du défaut (mode « Rapide » :
+/// `{"program": "c2:3x10,c2:0x6"}`, le reste aux défauts du téléphone).
+fn emission_android_programme(
+    data: &[u8],
+    zone: (u32, u32),
+    compteur: u32,
+    n: usize,
+    out: &mut Vec<String>,
+    programme: Option<&str>,
+) {
     let e = TxEngine::new(TxPlatform::PORTABLE);
     e.prepare_bytes(NOM, data.to_vec())
         .expect("préparation native");
     // Réglages du parcours simple : défauts, compteur imposé pour la comparaison.
-    let reglages = format!(r#"{{"initial_counter":{compteur}}}"#);
+    let reglages = match programme {
+        None => format!(r#"{{"initial_counter":{compteur}}}"#),
+        Some(p) => format!(r#"{{"initial_counter":{compteur},"program":"{p}"}}"#),
+    };
     let ecran = format!(
         r#"{{"width":{},"height":{},"refresh_hz":{HZ}}}"#,
         zone.0, zone.1
@@ -212,6 +232,22 @@ fn reglages_egaux_a_ceux_d_android() {
             android,
             "{hz} Hz"
         );
+        // Mode « Rapide » : mêmes réglages qu'Android avec le programme G-A à la place du défaut.
+        let android_rapide = resolve(
+            &EmitSettings {
+                initial_counter: Some(42),
+                render_threads: 1,
+                program: Some(reglages::FAST_PROGRAM.into()),
+                ..EmitSettings::default()
+            },
+            hz,
+        )
+        .expect("réglages Android, programme G-A");
+        assert_eq!(
+            reglages::requested_for(Speed::Fast, hz, Some(42)).unwrap(),
+            android_rapide,
+            "rapide, {hz} Hz"
+        );
     }
     for ms in [1.0, 16.7, 33.3, 40.0, 50.0, 66.7, 100.0, 250.0] {
         for hz in [30.0, 59.94, 60.0, 75.0, 90.0, 119.88, 120.0, 144.0, 240.0] {
@@ -274,6 +310,26 @@ fn trames_identiques_a_l_emission_android() {
     assert_eq!(v["initial_counter"].as_u64(), Some(u64::from(suite)));
     emission_web(&mut engine, CHANGEMENT[1], ETATS_CHANGEMENT, &mut web, v);
 
+    // Mode « Rapide » (programme G-A) : mêmes comparaisons, référence native au même programme.
+    android.push("vitesse rapide".into());
+    web.push("vitesse rapide".into());
+    engine.set_speed(Speed::Fast);
+    for &zone in &ZONES_RAPIDE {
+        emission_android_programme(
+            &data,
+            zone,
+            COMPTEUR,
+            ETATS,
+            &mut android,
+            Some(reglages::FAST_PROGRAM),
+        );
+        let v = engine
+            .start(zone.0, zone.1, HZ, COMPTEUR)
+            .expect("démarrage web rapide");
+        assert_eq!(v["speed"], "fast");
+        emission_web(&mut engine, zone, ETATS, &mut web, v);
+    }
+
     let attendu = lignes(ATTENDU);
     if android != attendu {
         let p = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("attendu_calcule.txt");
@@ -284,8 +340,9 @@ fn trames_identiques_a_l_emission_android() {
         );
     }
     assert_eq!(web, android, "moteur web (natif) et émission Android");
-    // 2 lignes d'en-tête, 6 zones (1 + 16 lignes), changement (1 + 2 × (1 + 10)).
-    assert_eq!(attendu.len(), 2 + 6 * 17 + 1 + 22);
+    // 2 lignes d'en-tête, 6 zones (1 + 16 lignes), changement (1 + 2 × (1 + 10)), puis le mode
+    // rapide (1 + 4 zones de 1 + 16 lignes).
+    assert_eq!(attendu.len(), 2 + 6 * 17 + 1 + 22 + 1 + 4 * 17);
 }
 
 #[test]
@@ -308,7 +365,7 @@ fn refus_et_continuite() {
     let mut buf = Vec::new();
     assert!(e.next_into(&mut buf, PixelFormat::Luma8).is_err());
     assert!(
-        fit_zone(300, 200, HZ).is_err(),
+        fit_zone(300, 200, HZ, Speed::Standard).is_err(),
         "zone sous le minimum de la règle"
     );
     let a = e.start(1904, 1064, HZ, 7).unwrap();
@@ -336,16 +393,27 @@ fn refus_et_continuite() {
 
 #[test]
 fn exports_c() {
-    assert_eq!(exports::vq_web_abi(), 1);
+    assert_eq!(exports::vq_web_abi(), 2);
     assert_eq!(exports::vq_web_input(0), 0);
     assert!(exports::last_text().contains("refusé"));
     assert_eq!(exports::vq_web_prepare(), -1);
-    assert!(exports::vq_web_fit(1264, 704, 60.0) == 1);
+    assert!(exports::vq_web_fit(1264, 704, 60.0, 0) == 1);
     let v: serde_json::Value = serde_json::from_str(&exports::last_text()).unwrap();
     assert_eq!(v["frame_width"], 1264);
-    assert_eq!(exports::vq_web_fit(100, 100, 60.0), -2);
+    assert_eq!(exports::vq_web_fit(100, 100, 60.0, 0), -2);
+    assert_eq!(
+        exports::vq_web_fit(1264, 704, 60.0, 7),
+        -2,
+        "vitesse inconnue"
+    );
+    assert!(exports::vq_web_fit(1264, 704, 60.0, 1) == 1);
+    let r: serde_json::Value = serde_json::from_str(&exports::last_text()).unwrap();
+    assert_eq!(
+        (r["speed"].as_str(), r["program"].as_str()),
+        (Some("fast"), Some(reglages::FAST_PROGRAM))
+    );
     assert_eq!(exports::vq_web_next(3), -2);
-    assert_eq!(exports::vq_web_start(1264, 704, 60.0, 1), -1);
+    assert_eq!(exports::vq_web_start(1264, 704, 60.0, 1, 0), -1);
     // Nom : réservé à la longueur exacte demandée, refusé au-delà de la borne (aucun débordement
     // possible du tampon par l'hôte ; non-régression de la relecture C3).
     assert_eq!(exports::vq_web_name(exports::MAX_NAME_BYTES + 1), 0);
