@@ -2,10 +2,10 @@
  "contexte": {
   "arbre": [],
   "binaires": {
-   "ff1-labreplay.exe": "e0147c28afb89422c52a747c7e6a538a97c51fbad64c839eb9d1d729a84056c1",
-   "vorqalux-lab.exe": "5353a1d4d6ee4a279e57ce7188ad2f56ca9a315cee08d91ed98e02a8034fcc8f",
-   "vorqalux.exe": "ae80a57ffc17ddcdabf6258fa3f3545444ac53e65120ae9eb8a5d1790ea0ccdb",
-   "vq_ffi_fast_replay.exe": "f55578bb671cd1ee531510dfdfe1c69b0485c64588e4e96ca3425a7d5dcd9140"
+   "ff1-labreplay.exe": "f1642c4880088263f45e02e09af073ef4a8893e9661209433ae0d84a2dd8c7a9",
+   "vorqalux-lab.exe": "2c85584645f42d1ec63eb9b7515dff7f3c07a9c7ed5554c811768ce5e42e1d06",
+   "vorqalux.exe": "5d6685cd7e3d2ff89170bde590f932e9b84b7e40cb429572327f96b9858d4f96",
+   "vq_ffi_fast_replay.exe": "e0bb0f9d201bcda15081873251e609b40d8a4de00afc7e83025c9f46e9f22aa1"
   },
   "binaires_reconstruits": false,
   "construction": "cargo build --release --locked --offline -j 4 -p vorqalux-lab -p vorqalux-desktop ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay",
@@ -20,7 +20,7 @@
    "formats",
    "outils"
   ],
-  "revision": "ad5be56f64fc94c9d44e361f6d376f61381d67c4",
+  "revision": "b798a67ab1343b9a6840d0e56693152740eb839c",
   "script_sha256": "26333b3288c15c5d8f5528602d950e8eeafd562203279e2c0fbfd0d7fcf01dcb",
   "variables": {
    "VORQALUX_BASH": false,
@@ -34,8 +34,8 @@
    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
   }
  },
- "empreinte_globale": "56a2eca0c6c4dfc0c31229a8c05b0685d06f62c4ac8382efa991b76c19b06a54",
- "empreinte_invariante": "f4fe7445f5669806768d06700e3ab1711b0b512f9874d48aa9f91d3f78e63d7d",
+ "empreinte_globale": "b86f18234b54490d85d0c9351a37e8d56aca629272d250bd4a89be413d378100",
+ "empreinte_invariante": "9d678fc2df7224443dc80abd017884c3bd64e37a32968eef0b6083c9114e4647",
  "entrees": [
   {
    "champs_retires": [
@@ -108,14 +108,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 3151,
      "role": "sortie",
-     "sha256": "ae2117dc608f41cf97bec1fd53fd955e24d112aca2d1089a459e7702525cf46c"
+     "sha256": "c86abed5369d5b7bd1b4328f6cb7d4347965245f4946556c84b8f118757c0fc8"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 29788,
      "role": "sortie",
-     "sha256": "484863ff83380bc3e7080c3346710cab59516b99040ef100001099343641ac9f"
+     "sha256": "dbe055fe16116623fda0bc852a1a8bc3f65a449eb9a4990edab70e84f642f794"
     },
     {
      "nom": "console.txt",
@@ -129,7 +129,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-A-t6",
    "partie": "emission",
-   "sha256": "c376cd28fa46ca62bc7a8a431bf0e21795650df89c38206c0bc0062a54d67759",
+   "sha256": "83e293fd0b35f3405180256b45798d07929fc97285beff80af0e94b98cc862ab",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "7e01298aa98cd4518523f3cadd9d0f586e76e3e8337cdd9fa6dfc49782f54aa0",
@@ -217,14 +217,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 3016,
      "role": "sortie",
-     "sha256": "6412503482ee9336429258a4c3a765494d2ef2eac9460c8945505c14fbfd56b7"
+     "sha256": "82c833f220ccca84021b1ca40586e02039c01ca4d67e26e750d16e77bf417dc8"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 29679,
      "role": "sortie",
-     "sha256": "86487d5908238104e2d818d6ed4314f8ee6392380c212f7b666d7b52f22fc271"
+     "sha256": "314e112d78e162c1a25be4a5d1e2c9e2120bc243cb9381d157c95db317d63775"
     },
     {
      "nom": "console.txt",
@@ -238,7 +238,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-A-t8",
    "partie": "emission",
-   "sha256": "e85859e17af19b20b503cf2e005c10c6bb786144a5efbc4c8c88973746d1e972",
+   "sha256": "9fa5512789e549ce5b5d714967765a4f14494c98b3016c7a0b7022c95d27a1b4",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "7e01298aa98cd4518523f3cadd9d0f586e76e3e8337cdd9fa6dfc49782f54aa0",
@@ -326,14 +326,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 3602,
      "role": "sortie",
-     "sha256": "08edb65beb537142c8f2b89de06922f4522a8bd520494b0a64832342c8e028ef"
+     "sha256": "b9533e16b22e876d7d768858a066fb1be1dceac475aa8b39e55c542625e8bd70"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 30026,
      "role": "sortie",
-     "sha256": "e8a6dfb536dd5c786a65250a1828163d3d3843dd3cbf235fd326e2229039dffa"
+     "sha256": "7eab9e32b249f3aba17863ba651541089ffffef9ace3532432d2b9173d0c26c6"
     },
     {
      "nom": "console.txt",
@@ -347,7 +347,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-C-t6",
    "partie": "emission",
-   "sha256": "cf48f70370483601e9b402119937b20a950dca29d99846f14cf6248ca6e80e68",
+   "sha256": "f539f832edf4eb56e459f1f46bef84b84b3a84f84c147c001d8f17b67bd255f8",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "8694b9fa420299cdde0e9fc8010b1b65328b6f70e8465abdb3e0490cde98431f",
@@ -435,14 +435,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 3467,
      "role": "sortie",
-     "sha256": "9faadac85434179ba70d9afb1c46534dc0ec9030f637fb2f1459245f7c31952c"
+     "sha256": "ec8203212313353c318cd85d4e2b2d07cf12aa8bccf508613bb001693e01dc98"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 29917,
      "role": "sortie",
-     "sha256": "f50b70d904f6290f7f84ff2dd4ea9e9751e2729b1d50d2149f6df06f37fcbd57"
+     "sha256": "46a6f19df3968ce3acad9a8e7c0538f7c8c1a1bf9d9558746a30fb253cc29949"
     },
     {
      "nom": "console.txt",
@@ -456,7 +456,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/G-C-t8",
    "partie": "emission",
-   "sha256": "71ba89208419724a69446476a99022bde503e10cafdfd2cbba0e1dcf698d1615",
+   "sha256": "e721abfa485bd3781bdadbd0d53b1d78adb91347d464bb63cb4c5ae83a961fbc",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "8694b9fa420299cdde0e9fc8010b1b65328b6f70e8465abdb3e0490cde98431f",
@@ -544,14 +544,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 1921,
      "role": "sortie",
-     "sha256": "942cf8ff2bba059a826bfb3232ab4e80aa2bce60c2bbc239077279d6c7883120"
+     "sha256": "8472597fd6aa0b66e9c121f4d1634c8e7e83d76f3e913f4bf10b0885b8f6f45b"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 22789,
      "role": "sortie",
-     "sha256": "38ddbe0f313985bb58497c350f703f03055b3abde507387c546d97ab9ad23a77"
+     "sha256": "f33aaf1a1cb0582ff23d5d66651e3bb16eac0131b2b84c410dd0c61f021421a2"
     },
     {
      "nom": "console.txt",
@@ -565,7 +565,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c0-t8",
    "partie": "emission",
-   "sha256": "a72c96600a6734cd8442bc3f01a1ba566b78b3ef3b9b29799636b141c474ab4c",
+   "sha256": "111a26144a39db270c64dc192af2876bf08991152c7ca090bcec65bd99066f4b",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "43d5f9339ff6204da76b0ecf20687ee7438e010cf25491bbc63e4375361d0c1e",
@@ -653,14 +653,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 2270,
      "role": "sortie",
-     "sha256": "4ddf9ee12a1c2acab291d1fdd15cc9bd4c929cc7cd8a47e70702393942cc962c"
+     "sha256": "b10d1e6ed0bb4b88b5584554a10b604c8657ce11425dd22f81661139eb7f0448"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 22791,
      "role": "sortie",
-     "sha256": "f26b568ba4e9d4d0cc083a0620fb03ce2784890a44011f9dd61cbc7c1fd01cce"
+     "sha256": "d78dfdbf04cc1b3e6cc58a7fe425f27d7031e6692cc4017b28d5d335a1445171"
     },
     {
      "nom": "console.txt",
@@ -674,7 +674,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c1-t8-verify",
    "partie": "emission",
-   "sha256": "4b96442f28459c4ba7381f89f6b09f373b1b9b4fb40629169d71cf25dbe3d1aa",
+   "sha256": "aa3cee67d9ff3546a6ec4fea7df6caad2ae41f8ae0fe502bd5a23c7181774fc4",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "c2fc7ce1d06322ce92cfe350e10e4fc7ada5d1794eb09940337be9c44f88092b",
@@ -762,14 +762,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 2056,
      "role": "sortie",
-     "sha256": "c5d3af7f879fc09dfcc169bcdb22ff9d243654779b2b433ae6b06e2477986135"
+     "sha256": "1cf24f957b7886b36ee959a1335e7223f35bd3eb035ccb98d8ccf423d07feec7"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 22898,
      "role": "sortie",
-     "sha256": "99a3f825f7c0f15130191ed754d3957d69890a5b1a210044fe65708cca569afa"
+     "sha256": "2743bafea441794d6b619be805067f26b77ef987bf35c8e3bcc69705cd7b5f4c"
     },
     {
      "nom": "console.txt",
@@ -783,7 +783,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c2-t6",
    "partie": "emission",
-   "sha256": "8ed74b80cfa7938b67e7072c60731fbb1f10f64c7fb574319d7c404e651998fd",
+   "sha256": "25c116679a69ade1dbe122f95c7e589934779e4eb134556c3b9edeab00e26b55",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "b97bec3167344a5d53db8032702d3bdbee16baa11a9da4299f899493cfd96284",
@@ -871,14 +871,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 2055,
      "role": "sortie",
-     "sha256": "90a43efb30e8b791d03c3cb507f24728c129ffdf8d74d63b3f7d99d6e981cc40"
+     "sha256": "4e192832a60fa7ef7742dce028e5e653ffd180bd8ba8b37c69d30bce42fd637a"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 22897,
      "role": "sortie",
-     "sha256": "7124e5cd9d9634a1e7bdf3b5fa0e6a78392064c069895b05c73ef44059995cf3"
+     "sha256": "71a7ec454937a56236ed2b419a634fc325c2cfaf728b2d2b88dd89381ad00bfe"
     },
     {
      "nom": "console.txt",
@@ -892,7 +892,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c3-t6",
    "partie": "emission",
-   "sha256": "95e6ad4379fb05cfcda8c5f3f563a478d0d8b7b58f6d4525800cdc7d42bcbead",
+   "sha256": "6b05acab7ce858490dec1d219d9a0ec8abf297849a87af97c33525c8c8a3feda",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "de602ab76f8bde249fe89fd180f59e5b3d52a4a2262a3874391c128b40169102",
@@ -980,14 +980,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 2092,
      "role": "sortie",
-     "sha256": "f55b68bc0e34f23f5a116357ab35beeaef1fb58a8b30f5b0195bcbfdfc229112"
+     "sha256": "7ec334909e33efcb6e21f9eaeff17f8c4f01dd864a83352ae81d3bd130434f9c"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 13481,
      "role": "sortie",
-     "sha256": "40b5996eadeb992e2864de0bcafa23d697e2c7ebffb2d62814f956c6d4c95aae"
+     "sha256": "77483bdf4aeaebc8be61cbcbee2ba62cab5d0de11c5b66b4fcac9e54cbeaa2f5"
     },
     {
      "nom": "console.txt",
@@ -1001,7 +1001,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c3-t8-passe-unique",
    "partie": "emission",
-   "sha256": "69b07226c895f3f0dae03cfb01941b9bd60b08014e175ae885e7cd06338ecf68",
+   "sha256": "231fdd6b80e3420dae04727cd7d446ce5d6cf93ee3d6e34a3299a48cbcbeb793",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "76ec04cf72f698b48e6ec7c08647c2d5a6d2399a65fc990b78ceaaa23edd6588",
@@ -1089,14 +1089,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 2204,
      "role": "sortie",
-     "sha256": "e0c44018a272b485bba3ad3de83c85c3f2864cca8d7bad8c8f5cb135017bd420"
+     "sha256": "843c14dd95dee87f29ce253790577e6d1d517c8ec917e3c150f8e7a85af35529"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 23043,
      "role": "sortie",
-     "sha256": "846bdb1ccf6c25426009756a0cfe4d22e833d597eeebc16b6ae36298e6dbc27b"
+     "sha256": "42f3a7c804870778bb192f8a8c63304497e1b5605fe6b32c7ccd7122c2e10916"
     },
     {
      "nom": "console.txt",
@@ -1110,7 +1110,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c4-t6-experimental",
    "partie": "emission",
-   "sha256": "95944e4bd6c7035f870992b0679d02572ec932b2546116c2e4d88b3c9cbdaa02",
+   "sha256": "b9fb16dfc328cdcb87604116b7a793d9b25e63a5d63a8fb503f38f8b9318bad2",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "3ad544d3177f812eb2c0b503813c8b4ca25bf16299a2ad50badf7faad6a44c21",
@@ -1198,14 +1198,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 2072,
      "role": "sortie",
-     "sha256": "97a214952e68d7a880638ebc1a83e96352d17210af884b4ea9dfed01619f7f8c"
+     "sha256": "c32683511248ce461980a8ac63bd9cc001bf401632b92731a3dcdb8f31099059"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 22933,
      "role": "sortie",
-     "sha256": "3331bd42f0fb2027f78a543da540719cf9242a657e4169907c182c74973d4761"
+     "sha256": "43317c9bd27a75348cf851b050273a30854a709b3227187e82e36dbe949d1ffd"
     },
     {
      "nom": "console.txt",
@@ -1219,7 +1219,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c5-t8-experimental",
    "partie": "emission",
-   "sha256": "051f901728ec3b8629e93cfddb29fe86626f3369f614ca29f449544bf03932fc",
+   "sha256": "6691a3e1f191db11f6825b2615a509a1b9b75e179b8ecae2d77d11e8aad5ecd8",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "cc1b3c74dda05e4dc11ad46c47fe41667c198b7ca9ac9e7af158ec1dd8dab9fa",
@@ -1307,14 +1307,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 2203,
      "role": "sortie",
-     "sha256": "da5147dd9f86d82adceb29216a716447d1428089f06c18c7fd1729fde6fbd946"
+     "sha256": "ba7c9eefc23144671368623baade2338f5ed40a894d1c881ee3ea9feb559ab63"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 23042,
      "role": "sortie",
-     "sha256": "2b35de7f79f2ad5aaabd08c2c452561fe11a41329eea4f83f129fdda8003979a"
+     "sha256": "58edc342869cb59447215b39431b84997c3499f90f65763a9c9e4dd60a5e1da3"
     },
     {
      "nom": "console.txt",
@@ -1328,7 +1328,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-c6-t6-experimental",
    "partie": "emission",
-   "sha256": "daf64fca7566dc11c0c972b567a4942942bc8fe6838e8fb7b3f214c52d1fa3ba",
+   "sha256": "6a9bbcd29eadb0b441c5df6797691cd095dc65908db306cd997ce4007d889f65",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "919a32bcd56e9eda5ffc0096badfd147efb5f84f49f31fb73a3b71907fefcf8c",
@@ -1416,14 +1416,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 1921,
      "role": "sortie",
-     "sha256": "1cbc97a6ec5e0cc0f92b4e7e7cf01196f9840e9d7b74ae9d5f3fc3bb0ab68959"
+     "sha256": "b12e0f3e6d6c86df759b69f3853023874c32231e8ab1507d765e8d0914d0250f"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 22789,
      "role": "sortie",
-     "sha256": "1b35916f846d5fd60e15df1cd456a6a6b4e50eddb6468c4fb9d0a5431e41875a"
+     "sha256": "5d4d53da905bd652b65020a5abadb39ce73c9a119a31d6e50a10d246e5a898eb"
     },
     {
      "nom": "console.txt",
@@ -1437,7 +1437,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-cell3",
    "partie": "emission",
-   "sha256": "70ba1bdb4508453c420ca4a9fe7e95d0e44e917ac8617a859afd483294753d6c",
+   "sha256": "101be4a9069dc009406e174787f821bfaa2d50a0f478f9b9c40e499443b1a43b",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "9f44891c6d461030f0f77ccab10d51f62d5e8a7f6fde45b2b4193fbc951b85e2",
@@ -1525,14 +1525,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 1922,
      "role": "sortie",
-     "sha256": "1d242b72ed90e9907be3bbc0a73b9f34df4145c651908513d36ebce1d2de903b"
+     "sha256": "7c56e4c463125dfa61fcb9a3a89eff1a31fa35ed4655643fe268c72134e1f5d3"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 22790,
      "role": "sortie",
-     "sha256": "94d6676c42bd6aecdb7ae803b13449bf68ba4d0c1269d4e64570221c7ac3b31a"
+     "sha256": "265f27b8c963b954b6adc4adf1f1fd893b22ed8da8cce9ea48b1d75ebac777ac"
     },
     {
      "nom": "console.txt",
@@ -1546,7 +1546,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/petit-rho-fenetres",
    "partie": "emission",
-   "sha256": "8fb85368ed3610231bd8bf53905046ea576eb125ffcd0d4829ddab82d1cb483f",
+   "sha256": "aeaea99c07a37bc00e80cc8c293904e969c47a14e25a0ba3bb616311ea4a50a4",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "6a388229c53f3be2c94a0a70df660493c7d47cf77d804a401dca99994cba3abb",
@@ -1634,14 +1634,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 2062,
      "role": "sortie",
-     "sha256": "5132349590b2d1ad53aa387c1134c859057685d8f7c9c932f0351ad2446b26fb"
+     "sha256": "edb1ee0e2a4a63b6427c691504663aace4a066f90b1ec1910da56ef4d0d194fb"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 14546,
      "role": "sortie",
-     "sha256": "d8276bc42e165b6e61c05c41f6ca7ce2e789ddb44c5c677bf86c03a24bcd3dce"
+     "sha256": "77fe54febd84baa14e7f066ba1234125d1ee37432aa36bed51d39198896b9078"
     },
     {
      "nom": "console.txt",
@@ -1655,7 +1655,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/pleine-c3-t6",
    "partie": "emission",
-   "sha256": "aadbc52b929ae98215480c607ce2337b28e9648461993c1210a7a93c3e738083",
+   "sha256": "9f51d814eb7edf0f98d5706e79d514480315b4845bcb033d35fa3cb0c8e78e29",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "64705fd15477e22f8b9d6b0dbff5be41e95e8b919c895166d513a56cf32c78be",
@@ -1743,14 +1743,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 1925,
      "role": "sortie",
-     "sha256": "72aa2dc619d93ef149a5b5a99d436fe4e5cae5cbc90251aa0af67690619d668e"
+     "sha256": "582b939e9e3665413715b5670e0f860ecdeb6ce75bb21a42b851e5e27073a0c9"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 14363,
      "role": "sortie",
-     "sha256": "94bdc043dafca90c9651735c8fd31342043eb75e15c6f9317c03589add415ae0"
+     "sha256": "31b1d2baf176158fe89631ca91247c82cfb5c5327473631e0c0df5937b9ab6a4"
     },
     {
      "nom": "console.txt",
@@ -1764,7 +1764,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/pleine-cell12",
    "partie": "emission",
-   "sha256": "42af2f8eb5242ec49890c30dd9d4b7fc85dbcaeb32283e299d51e9b731260a6f",
+   "sha256": "197a9b820b02c1c5b0bfec6a37dfeba4c614f3dd7394527ba47faa73a36df252",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "de0a3f5000e8329cfae1fb355a4c54c65a2fb2b7c2c0be589c6be290555e7750",
@@ -1852,14 +1852,14 @@
      "normalisation": "JSON relu et réécrit trié",
      "octets": 3370,
      "role": "sortie",
-     "sha256": "c05cf9998414d3ca2bda3e29e0051176904e49b42338d56537fe93534acc7cc8"
+     "sha256": "c485c03adb0b93ee559c9fa39d9150f8aef9a439c0e60ace5151797713589856"
     },
     {
      "nom": "txlog.jsonl",
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 38835,
      "role": "sortie",
-     "sha256": "deb1015a505a4ed67ae24916a833dd81bb4b1dff9c58f5c764e2b3ed3952fb18"
+     "sha256": "5d1432cc1f6a0fb6cb8c2bb487f59e6809b244de1fd991916b77e704a6bcbb08"
     },
     {
      "nom": "console.txt",
@@ -1873,7 +1873,7 @@
    "nature": "SIMULATION",
    "nom": "emission/ff1/pleine-prog-c3-c6-c12",
    "partie": "emission",
-   "sha256": "e418fcde4fae2b7f05f0aea506ffeb9c4d2ba2b49817a42ae876fac40a460646",
+   "sha256": "f493022b5fbb7d0832af17f2f25284bf19b34a415a99ee82bba616008609965e",
    "statut": "OK",
    "valeurs": {
     "emission.manifest_id": "f0b2bf6541f7df9772ee4eef4de3488385e8196185c95fda338dc26c124d2766",
@@ -3486,7 +3486,7 @@
      "normalisation": "aucune",
      "octets": 18089,
      "role": "sortie",
-     "sha256": "1c07f8fcf2be515918354d0892fbdbad6a4a59a447cfc173f553efa7cce01a1e"
+     "sha256": "7cec0692e70154b75bd48d3f9c72b8a1d9dba7532adf24e53e291fae7da03636"
     },
     {
      "nom": "check_deps_cargo_tree.txt",
@@ -3500,14 +3500,14 @@
      "normalisation": "aucune",
      "octets": 66337,
      "role": "sortie",
-     "sha256": "4b177755a361d4bbf0d86943bcdf3c6bff26134b28855a6e8659387797002396"
+     "sha256": "874d1685cabbdf49f98f2492cf24175af5e8fb0702da898de1843152e01c4b78"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/cargo-tree",
    "partie": "outils",
-   "sha256": "eebb236f00df3985c06e3403d03a02a244b68558689d3d44cd5160c05a1c149a",
+   "sha256": "c32fcbc400f379eada23c298c8931a7dc2f707670d6f484f92c71570fe0bb989",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3523,14 +3523,14 @@
      "normalisation": "aucune",
      "octets": 65937,
      "role": "sortie",
-     "sha256": "4c7917f07f06a575073e0661fb145debfc2515e28ae622ff89d053af36bc04b8"
+     "sha256": "d6981665abd46c716350087c1a2e4d7cd32be9a47adec5a92946672928f46da1"
     }
    ],
    "invariant": false,
    "nature": "CALCUL",
    "nom": "outils/check_deps/json",
    "partie": "outils",
-   "sha256": "1e434586ea705de48aaa1c764e720463656275c6e8cb0c600f4eb3cd8b0e7140",
+   "sha256": "181e484841bb354e1bb5e30b385d9ec0661edeaec8cc463aaf8968a67980400a",
    "statut": "OK",
    "valeurs": {}
   },
@@ -3954,14 +3954,14 @@
      "normalisation": "JSONL relu ligne à ligne et réécrit trié ; instants simulés ramenés à l'ancre (t_acquired_ns de l'objet {\"type\": \"first_present\"}) : t_acquired_ns, t_first_ns, t_last_ns",
      "octets": 38520,
      "role": "sortie",
-     "sha256": "3bff1cd941886a1f9331100b39eb04d4a0a3f37c64499f956a9880570e795ba4"
+     "sha256": "0776af05411ef15d7f30ec0360edc37d9261d38ca8262dbf22cb422ae0c01eca"
     },
     {
      "nom": "tx_report.json",
      "normalisation": "JSON relu et réécrit trié",
      "octets": 1906,
      "role": "sortie",
-     "sha256": "a2548198f4ce937795b44ac9d30bb54e44a51ea02dfec075cff0dd4641724d4e"
+     "sha256": "e7dd717a12c65ad53f5da1338814e35d0cf45383fafc2667e82d8cc2685ba9f3"
     },
     {
      "nom": "synth.json",
@@ -4101,7 +4101,7 @@
    "nature": "SIMULATION",
    "nom": "reception/ff1/croise-synthetique",
    "partie": "reception",
-   "sha256": "dffa75bd1e0b17b23b95524f8b057a8a92b4e12fcbe39b53cb6580ec4efb8032",
+   "sha256": "1ff81e1e75d2ac469f11206bac0f38a37df09927ec758bd9906248184c172aef",
    "statut": "OK",
    "valeurs": {
     "blocks_decoded": 700,

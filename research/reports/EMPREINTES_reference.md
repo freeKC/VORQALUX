@@ -647,3 +647,34 @@ mêmes. L'entrée `reception/ff1/magasin-avant-reprise` est rejouée depuis son 
 empreinte invariante `f4fe7445f5669806768d06700e3ab1711b0b512f9874d48aa9f91d3f78e63d7d` (avant :
 `dacc9c7340da42487ad508391abdf12495b1be5d9ca1a57e6aeaaee2f125caa2`), empreinte globale
 `56a2eca0c6c4dfc0c31229a8c05b0685d06f62c4ac8382efa991b76c19b06a54`.
+
+## Relevé après la version 0.3.1 de l'application Windows (IND-I2-24), nouvelle référence archivée (2026-12-18)
+
+Relevé sur arbre propre de la révision `b798a67` (`main` : application Windows en 0.3.1, avec sa
+propre version dans `apps/desktop/Cargo.toml` ; application Android en 0.3.3 ; essai `vq-ffi`
+corrigé, IND-I2-22) : 870 s, 76 entrées, 75 OK et 1 NOT RUN (`formats/oracle/p0_reference`, faute
+de cv2 et de numpy, comme dans la référence). Les constructions avaient été faites à part, sur
+deux fils. Sa comparaison complète à la référence précédente (`comparaison_windows_031.txt`) liste
+39 écarts, dont 36 dans des entrées invariantes ; aucun ne porte sur un état émis ni sur un
+fichier reçu :
+
+- les 17 entrées `emission/ff1/*` et `reception/ff1/croise-synthetique` (36 écarts) : le bilan
+  (`bilan.json`, `tx_report.json`) et le journal d'émission (`txlog.jsonl`, `tx_txlog.jsonl`)
+  portent la version de l'application dans leur objet `software`, passée de 0.3.0 à 0.3.1.
+  Vérifié fichier par fichier (CALCUL) : en remplaçant `0.3.1` par `0.3.0` dans chacun des 36
+  fichiers normalisés du nouveau relevé, on retrouve l'empreinte de la référence précédente. Les
+  empreintes des états rendus (`states.jsonl`), des résumés (`summary.json`) et des consoles sont
+  identiques ;
+- 2 entrées évolutives `outils/check_deps/*` (3 écarts) : `Cargo.lock` porte la nouvelle version
+  du paquet `vorqalux-desktop`.
+
+Les statuts des 76 entrées sont les mêmes. Un premier relevé, sur la révision `f748b2c`, avait
+rendu l'entrée `formats/test/vorqalux-tx/cli` en échec (15 essais réussis sur 16) : l'exécutable
+d'essai, compilé dans un autre dossier de travail avec le même cache de compilation, lisait un
+chemin de sources qui n'existait plus. Après `cargo clean -p vorqalux-desktop`, l'essai passe
+(16 sur 16) et le relevé a été rejoué en entier ; c'est celui qui est archivé.
+
+**Le relevé archivé (`releve.json`, `releve.txt`) est désormais celui de la révision `b798a67`** :
+empreinte invariante `9d678fc2df7224443dc80abd017884c3bd64e37a32968eef0b6083c9114e4647` (avant :
+`f4fe7445f5669806768d06700e3ab1711b0b512f9874d48aa9f91d3f78e63d7d`), empreinte globale
+`b86f18234b54490d85d0c9351a37e8d56aca629272d250bd4a89be413d378100`.

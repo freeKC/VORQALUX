@@ -76,8 +76,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
 
 ### Windows application
 
-- 0.3.1 (prepared on 2026-12-18, not built as an installer and not released yet; the published
-  version is 0.3.0): the About screen no longer shows "Prototype de recherche." ("Research
+- 0.3.1 (signed installer released on GitHub on 2026-12-18, tag `windows-v0.3.1`; installation,
+  update over 0.3.0 and uninstallation tried on one PC): the About screen no longer shows "Prototype de recherche." ("Research
   prototype."); it keeps the version, the short description, the "Outils experts" part and the
   flashing screen consent line. The application now has its own version number in
   `apps/desktop/Cargo.toml`; the other crates of the workspace stay at 0.3.0. No other change.
