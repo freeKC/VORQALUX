@@ -54,7 +54,7 @@ source tools/env.sh > /dev/null 2>&1 || true
 command -v cargo > /dev/null 2>&1 || echec "cargo introuvable (source tools/env.sh)"
 command -v python > /dev/null 2>&1 || echec "python introuvable"
 
-# Version du paquet vorqalux-desktop, lue dans le manifeste (champ hérité du workspace).
+# Version du paquet vorqalux-desktop, lue dans le manifeste (champ propre au paquet depuis 0.3.1).
 version_paquet() {
   cargo metadata --no-deps --offline --format-version 1 2> /dev/null | python -I -c 'import json,sys
 p=[p for p in json.load(sys.stdin)["packages"] if p["name"]=="vorqalux-desktop"]

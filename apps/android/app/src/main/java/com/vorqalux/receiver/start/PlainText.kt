@@ -39,7 +39,6 @@ object PlainText {
     const val HOME_SENTENCE = "Vos fichiers voyagent par la lumière, d'un écran à une caméra, sans réseau ni câble."
     const val HOME_SEND_LINE = "Affichez un fichier sur l'écran de ce téléphone pour qu'un autre appareil le capte."
     const val HOME_RECEIVE_LINE = "Captez avec la caméra un fichier affiché par un autre écran."
-    const val ABOUT_PROTOTYPE = "Prototype de recherche."
     const val ABOUT_OFFLINE = "Fonctionne hors ligne : aucune connexion à internet, et rien n'est renvoyé à l'appareil qui envoie."
     fun aboutVersion(version: String): String = "Version $version"
 
@@ -199,7 +198,7 @@ object PlainText {
     fun all(): List<String> = listOf(
         SEND, RECEIVE, CHOOSE_FILE, PREPARING, START, STOP, AIM, SEARCHING, RECEIVING, RECEIVED, SAVE,
         FINISH, CANCEL, DETAILS, RETRY, ABOUT, EXPERT_TOOLS,
-        BACK, HOME_SENTENCE, HOME_SEND_LINE, HOME_RECEIVE_LINE, ABOUT_PROTOTYPE, ABOUT_OFFLINE, aboutVersion("0.3.0"),
+        BACK, HOME_SENTENCE, HOME_SEND_LINE, HOME_RECEIVE_LINE, ABOUT_OFFLINE, aboutVersion("0.3.3"),
         RX_CAMERA_NEEDED, RX_ALLOW_CAMERA, RX_CAMERA_REFUSED, RX_OPEN_SETTINGS, RX_NO_CAMERA, RX_OPENING, RX_SEARCH_HINT,
         RX_SIGNAL_LOST, RX_GET_CLOSER, RX_RESUMED, RX_VERIFYING, RX_RECEIVED_LINE, RX_SAVING, RX_SAVED, RX_SAVED_BAD, RX_SAVE_FAILED,
         RX_NOT_VERIFIED, RX_CAMERA_BUSY, RX_STORAGE_LOW, RX_FAILED, RX_CLOSING, RX_ASK_SPACE_TITLE,

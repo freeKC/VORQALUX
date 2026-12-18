@@ -5,7 +5,11 @@
 name = "vorqalux-desktop"
 license = "Apache-2.0"
 description = "Application Windows VORQALUX Envoyer / Recevoir : préparation, diffusion plein écran P0 et FF1 (wgpu), CLI et auto-test de rendu, au-dessus du runtime d'émission de la façade vorqalux-tx ; réception par webcam par la bibliothèque vq-webcam-rx"
-version.workspace = true
+# Version propre à l'application depuis la 0.3.1 du 2026-12-18 (IND-I2-24 : « Prototype de
+# recherche. » retiré de l'écran À propos) : elle seule change, le reste du workspace reste en
+# 0.3.0. Lue par l'écran À propos, les journaux et bilans d'émission (objet `software`) et
+# tools/build-windows-setup.sh (nom et version de l'installateur).
+version = "0.3.1"
 edition.workspace = true
 # egui 0.38 exige Rust 1.95 (le reste du workspace vise 1.85).
 rust-version = "1.95"

@@ -116,7 +116,7 @@ pub enum Screen {
     Home,
     Send,
     Receive,
-    /// Version, nature du prototype et accès aux « Outils experts ».
+    /// Version, présentation de VORQALUX et accès aux « Outils experts ».
     About,
 }
 
@@ -670,7 +670,7 @@ impl GuiState {
         });
     }
 
-    /// « À propos » : version, prototype de recherche, et l'entrée des « Outils experts »
+    /// « À propos » : version, présentation de VORQALUX et l'entrée des « Outils experts »
     /// (l'ancien mode avancé, pour la session en cours ; figée pendant une émission ou une
     /// réception).
     fn about(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
@@ -684,7 +684,6 @@ impl GuiState {
                     .color(Color32::WHITE),
             );
             ui.label(plain::version_line());
-            ui.label(RichText::new(plain::RESEARCH_PROTOTYPE).color(brand::WARNING));
         });
         ui.add_space(12.0);
         ui.label(plain::ABOUT_TEXT);
@@ -1871,7 +1870,7 @@ mod tests {
         g.screen = Screen::About;
         let about = frame(&mut g);
         assert!(about.contains("Outils experts"), "{about}");
-        assert!(about.contains("Prototype de recherche"), "{about}");
+        assert!(about.contains(&plain::version_line()), "{about}");
         g.advanced = true;
         g.screen = Screen::Send;
         let send = frame(&mut g);
@@ -2000,7 +1999,8 @@ mod tests {
     }
 
     /// Parcours simple : chaque écran et chaque état, dessinés hors écran, n'emploient aucun
-    /// mot interdit (hors « Détails », replié) ; les textes sont imprimés (liste du rendu).
+    /// mot interdit (hors « Détails », replié) ni le mot « prototype » ; les textes sont
+    /// imprimés (liste du rendu).
     #[test]
     fn simple_path_screens_use_plain_words() {
         let dir = std::env::current_exe()
@@ -2039,6 +2039,11 @@ mod tests {
                     println!("   {t}");
                 }
                 plain::assert_plain(&texts, name);
+                // Application publiée : aucun écran du parcours simple ne la présente comme un
+                // prototype (« Prototype de recherche. » retiré de l'écran À propos, IND-I2-24).
+                for t in &texts {
+                    assert!(!t.to_lowercase().contains("prototype"), "{name} : {t}");
+                }
                 texts.join("\n")
             };
         let t = draw(&mut g, &good, None, "Accueil");
@@ -2049,7 +2054,10 @@ mod tests {
         assert!(t.contains(plain::ABOUT), "{t}");
         g.screen = Screen::About;
         let t = draw(&mut g, &good, None, "À propos (accord pas encore donné)");
-        assert!(t.contains(plain::EXPERT_TOOLS) && t.contains(plain::RESEARCH_PROTOTYPE));
+        assert!(
+            t.contains(plain::EXPERT_TOOLS) && t.contains(&plain::version_line()),
+            "{t}"
+        );
         assert!(t.contains(plain::CONSENT_MISSING), "{t}");
         g.screen = Screen::Send;
         let t = draw(&mut g, &good, None, "Envoyer : choisir un fichier");

@@ -152,6 +152,19 @@ class PlainTextTest {
     }
 
     @Test
+    fun publishedApplicationIsNotPresentedAsAPrototype() {
+        // Application publiée sur Google Play (0.3.3, IND-I2-23) : plus de « Prototype de
+        // recherche. » à l'écran À propos, ni ailleurs dans le parcours simple.
+        assertTrue(simpleTexts().none { it.lowercase(Locale.ROOT).contains("prototype") })
+        val about = listOf(
+            PlainText.aboutVersion("0.3.3"), PlainText.ABOUT_OFFLINE, PlainText.ABOUT_FLICKER_TITLE,
+            PlainText.ABOUT_CONSENT_GIVEN, PlainText.ABOUT_CONSENT_NONE, PlainText.ABOUT_WITHDRAW,
+        )
+        assertTrue(about.none { it.lowercase(Locale.ROOT).contains("recherche") })
+        assertEquals("Version 0.3.3", PlainText.aboutVersion("0.3.3"))
+    }
+
+    @Test
     fun noEmDashInSimpleTexts() {
         assertTrue(simpleTexts().none { it.contains('\u2014') })
     }

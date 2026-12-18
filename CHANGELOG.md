@@ -57,6 +57,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
 
 ### Android application
 
+- 0.3.3 (versionCode 7, sent to Google Play review for production on 2026-12-18, not approved
+  at that date; same native libraries as 0.3.2): the About screen no longer shows "Prototype de recherche." ("Research prototype.");
+  it keeps the version, the offline line, the flashing screen warning and the "Outils experts"
+  link. No other change.
 - 0.3.2 (versionCode 6, published on Google Play, production, on 2026-12-16): larger camera
   preview on the Receive screen in portrait, aiming hint placed inside the frame, and a frame
   drawn on the camera image itself, so that what is inside the frame is what the receiver reads. On Android 10 and later, a received
@@ -69,6 +73,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
   with a negative compensation, locks it once the scene is metered, and meters again while
   nothing is decoded. Tried on a Galaxy S24+ with the fallback forced; not yet tried on a phone
   that needs it.
+
+### Windows application
+
+- 0.3.1 (prepared on 2026-12-18, not built as an installer and not released yet; the published
+  version is 0.3.0): the About screen no longer shows "Prototype de recherche." ("Research
+  prototype."); it keeps the version, the short description, the "Outils experts" part and the
+  flashing screen consent line. The application now has its own version number in
+  `apps/desktop/Cargo.toml`; the other crates of the workspace stay at 0.3.0. No other change.
 
 ### Changed
 

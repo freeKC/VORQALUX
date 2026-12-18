@@ -106,4 +106,8 @@ Crate `crates/ffi` (cdylib + rlib), deux couches :
   puis trois fois de suite isolément
   (`cargo test --locked -p vq-ffi --test session_e2e full_transfer_padded_stride`). Cause non
   établie (lot abandonné sous charge ou instantané pris avant l'ingestion du dernier lot) ; à
-  instruire.
+  instruire. **Cause établie le 2026-12-18** (IND-I2-22) : instantané pris à l'état COMPLETE
+  alors que le lot de la dernière image démodulée attendait encore dans la file d'ingestion
+  (`backlog_batches` = 1, aucune image abandonnée) ; ce lot est ingéré ensuite et l'égalité
+  revient au repos (I6 de `docs/TRACE_FUNNEL.md`). Défaut de l'essai, pas du produit : l'essai
+  attend désormais la file vidée.

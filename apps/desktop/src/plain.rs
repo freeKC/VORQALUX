@@ -106,7 +106,6 @@ pub const TOO_DARK: &str = "Image trop sombre : augmentez la luminosité de l'é
 pub const PREVIEW_PRIVATE: &str = "L'image de la caméra n'est ni enregistrée ni envoyée.";
 
 // À propos.
-pub const RESEARCH_PROTOTYPE: &str = "Prototype de recherche.";
 pub const ABOUT_TEXT: &str = "VORQALUX transmet un fichier par la lumière : un écran l'affiche, \
      une caméra le filme. Aucun réseau n'est utilisé, et l'appareil qui envoie ne reçoit jamais \
      de réponse.";
@@ -363,9 +362,9 @@ mod tests {
         }
     }
 
-    /// Tous les textes de ce module sont en langage courant.
-    #[test]
-    fn every_plain_text_is_plain() {
+    /// Textes constants de ce module (parcours simple et partie « Outils experts » de l'écran
+    /// À propos).
+    fn all_texts() -> Vec<String> {
         let all = [
             SEND,
             RECEIVE,
@@ -435,18 +434,35 @@ mod tests {
             BAD_FILE,
             SENDING_ELSEWHERE,
             RECEIVE_IDLE,
-            RESEARCH_PROTOTYPE,
             ABOUT_TEXT,
             EXPERT_TEXT,
             EXPERT_TOGGLE,
             EXPERT_ACTIVE,
         ];
-        let texts: Vec<String> = all.iter().map(|s| s.to_string()).collect();
+        all.iter().map(|s| s.to_string()).collect()
+    }
+
+    /// Tous les textes de ce module sont en langage courant.
+    #[test]
+    fn every_plain_text_is_plain() {
+        let texts = all_texts();
         assert_plain(&texts, "textes du module plain");
         for t in &texts {
             assert!(!t.contains("  "), "espaces doubles : {t}");
         }
         assert!(version_line().starts_with("Version "));
+    }
+
+    /// Application publiée (installateur 0.3.0) : plus de « Prototype de recherche. » à l'écran
+    /// À propos depuis la 0.3.1 (IND-I2-24), ni ailleurs dans les textes de ce module. Les
+    /// écrans dessinés sont contrôlés par `gui::tests::simple_path_screens_use_plain_words`.
+    #[test]
+    fn published_application_is_not_presented_as_a_prototype() {
+        let mut texts = all_texts();
+        texts.push(version_line());
+        for t in &texts {
+            assert!(!t.to_lowercase().contains("prototype"), "{t}");
+        }
     }
 
     #[test]

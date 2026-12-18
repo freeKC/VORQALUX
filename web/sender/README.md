@@ -70,7 +70,7 @@ et s'arrête si deux fichiers de même nom diffèrent) :
 | Fichier | Taille (2026-12-16) |
 |---|---|
 | `vorqalux-sender.js` | environ 55 Kio |
-| `vorqalux-sender.wasm` | 890 792 octets |
+| `vorqalux-sender.wasm` | 890 535 octets construit sous Windows, 890 459 sous Linux (voir plus bas) |
 | `vorqalux-sender.html` | 344 octets |
 | `vorqalux-sender-notice.txt` | licence du projet (Apache-2.0) et avis des 25 composants tiers liés au module |
 
@@ -80,6 +80,17 @@ exemples sous un dossier `vorqalux-sender-0.3.0/` (gardé aussi décompressé à
 contrôle des exemples) ; noms en ASCII minuscule ; date (1980-01-01), droits (0644) et ordre fixes
 : deux constructions donnent la même archive, octet pour octet (TEST : deux constructions dans
 deux dossiers, même SHA-256 ; même Python, même zlib). Le SHA-256 de l'archive est affiché.
+
+Cette égalité vaut **à système de construction égal**. Entre Linux et Windows, sept fichiers sur
+huit sont identiques et seul `vorqalux-sender.wasm` diffère (MESURE du 2026-12-18, même commit) :
+le module garde, pour ses messages de panique, 78 chemins de sources relatifs écrits à la façon du
+système qui l'a construit (`./crates/...` sous Linux, `.\crates\...` sous Windows). Les chemins
+absolus sont déjà retirés par `tools/build-web.sh` (`--remap-path-prefix`) : le module ne contient
+ni dossier local ni nom de compte. Aucun réglage connu du compilateur stable n'unifie ces
+séparateurs (`--remap-path-prefix` ne réécrit que le début d'un chemin). L'archive publiée
+(`web-v0.3.0`) et le module servi par le site sont construits sous Windows : pour retrouver leur
+empreinte, construire sous Windows ; une construction sous Linux part des mêmes sources et donne
+une autre empreinte (ligne `IND-I3-05` de `docs/backlog.csv`).
 
 ## 2. Contrat avec le site
 

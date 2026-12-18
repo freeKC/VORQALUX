@@ -74,7 +74,13 @@ fn full_transfer_padded_stride_typical_channel_exact_sha() {
         |f| padded(f, 64),
         |v| v["chunks"]["verified"] == 1,
     );
-    let v = wait_for(&s, 60, |v| state(v) == "COMPLETE");
+    // L'état COMPLETE peut être atteint alors que des lots déposés par les dernières images
+    // attendent encore dans la file d'ingestion : ils sont ingérés ensuite (sans effet, le
+    // fichier est complet). Les compteurs ne se comparent qu'au repos, file vidée (I6 de
+    // docs/TRACE_FUNNEL.md) ; plus aucune image n'est remise, la file ne se remplit plus.
+    let v = wait_for(&s, 60, |v| {
+        state(v) == "COMPLETE" && v["frames"]["backlog_batches"] == 0
+    });
     let fin = s.finalize().expect("finalisation");
     assert_eq!(fin.sha256, sha);
     assert_eq!(fin.size, SMALL);
@@ -100,9 +106,15 @@ fn full_transfer_padded_stride_typical_channel_exact_sha() {
         .iter()
         .map(|l| l["rx"]["packets"].as_u64().unwrap())
         .sum();
+    // Une image refusée file pleine (E_BACKLOG_FULL, remise à nouveau par `feed`) a déjà ses
+    // paquets comptés dans packets_valid ; ils le sont aussi dans packets_backlog_dropped et
+    // n'atteignent jamais le récepteur. Au repos : valides = ingérés + abandonnés (I6).
+    let dropped = v["frames"]["packets_backlog_dropped"].as_u64().unwrap();
     assert_eq!(
-        rx_packets, total_valid,
-        "tous les paquets valides ont été ingérés"
+        rx_packets + dropped,
+        total_valid,
+        "tous les paquets valides déposés ont été ingérés : {}",
+        v["frames"]
     );
     assert!(v["frames"]["processed"].as_u64().unwrap() >= frames as u64);
     assert!(v["frames"]["proc_ms_avg"].as_f64().unwrap() > 0.0);

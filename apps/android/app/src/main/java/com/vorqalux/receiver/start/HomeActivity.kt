@@ -185,7 +185,7 @@ private fun HomeScreen(send: () -> Unit, receive: () -> Unit, about: () -> Unit)
     }
 }
 
-/** À propos : version, « prototype de recherche », lien « Outils experts ». */
+/** À propos : version, fonctionnement hors ligne, avertissement d'écran clignotant, lien « Outils experts ». */
 @Composable
 private fun AboutScreen(onBack: () -> Unit, openExperts: () -> Unit) {
     Column(
@@ -202,7 +202,6 @@ private fun AboutScreen(onBack: () -> Unit, openExperts: () -> Unit) {
         }
         BrandCard("VORQALUX") {
             Text(PlainText.aboutVersion(BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium)
-            Text(PlainText.ABOUT_PROTOTYPE, style = MaterialTheme.typography.bodyMedium)
             Text(PlainText.ABOUT_OFFLINE, style = MaterialTheme.typography.bodySmall, color = VqBrand.MutedDark)
         }
         // Avertissement de scintillement : validé une fois par appareil (décision du propriétaire du
