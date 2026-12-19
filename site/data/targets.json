@@ -1,6 +1,6 @@
 {
   "_doc": "SEUL fichier à modifier à chaque release. Statuts admis : available, beta, experimental, in_progress, planned. Un canal (channels) dont l'url n'est pas null est un lien de téléchargement public : ses instructions d'installation (install) s'affichent alors. Ne jamais mettre ici le lien réservé aux testeurs de Google Play. Voir site/README.md.",
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "status_labels": {
     "available": {
       "en": "Available",
@@ -34,14 +34,14 @@
       },
       "name": "Android",
       "status": "available",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "role": {
         "en": "Send and receive",
         "fr": "Envoyer et recevoir"
       },
       "summary": {
-        "en": "Version 0.3.2 is on Google Play. It sends a file with the phone screen and receives with the camera; a received file is saved to Downloads and opens with the application of your choice.",
-        "fr": "La version 0.3.2 est sur Google Play. Elle envoie un fichier par l'écran du téléphone et reçoit par la caméra ; un fichier reçu est enregistré dans Téléchargements et s'ouvre avec l'application de votre choix."
+        "en": "Version 0.3.3 is on Google Play. It sends a file with the phone screen and receives with the camera; a received file is saved to Downloads and opens with the application of your choice.",
+        "fr": "La version 0.3.3 est sur Google Play. Elle envoie un fichier par l'écran du téléphone et reçoit par la caméra ; un fichier reçu est enregistré dans Téléchargements et s'ouvre avec l'application de votre choix."
       },
       "requirements": {
         "en": "Android 8.0 or later, with a camera. Only permission: camera. No internet access. Interface in French for now.",
@@ -53,8 +53,12 @@
           "name": "Google Play",
           "url": "https://play.google.com/store/apps/details?id=com.vorqalux.app",
           "state": {
-            "en": "Published on 16 December 2026.",
-            "fr": "Publiée le 16 décembre 2026."
+            "en": "Published on 16 December 2026; version 0.3.3 since 18 December 2026.",
+            "fr": "Publiée le 16 décembre 2026 ; version 0.3.3 depuis le 18 décembre 2026."
+          },
+          "state_published": {
+            "en": "Published on 16 December 2026; version 0.3.3 since 18 December 2026.",
+            "fr": "Publiée le 16 décembre 2026 ; version 0.3.3 depuis le 18 décembre 2026."
           },
           "install": {
             "en": [
@@ -267,31 +271,50 @@
       "id": "ios",
       "icon": "phone",
       "name": "iOS",
-      "status": "in_progress",
+      "status": "available",
       "version": "0.3.2",
       "role": {
         "en": "Send and receive, on iPhone",
         "fr": "Envoyer et recevoir, sur iPhone"
       },
       "summary": {
-        "en": "The iPhone application exists: it sends a file with the phone screen and receives with the camera. Version 0.3.2 was tried on an iPhone through TestFlight, Apple's testing channel, then submitted to App Store review on 17 December 2026. It cannot be downloaded yet.",
-        "fr": "L'application pour iPhone existe : elle envoie un fichier par l'écran du téléphone et reçoit par la caméra. La version 0.3.2 a été essayée sur un iPhone par TestFlight, le canal d'essai d'Apple, puis soumise à l'examen de l'App Store le 17 décembre 2026. Elle n'est pas encore téléchargeable."
+        "en": "Version 0.3.2 is on the App Store. It sends a file with the phone screen and receives with the camera; a received file is kept in the Files app (On My iPhone, VORQALUX) and opens with the application of your choice.",
+        "fr": "La version 0.3.2 est sur l'App Store. Elle envoie un fichier par l'écran du téléphone et reçoit par la caméra ; un fichier reçu est rangé dans l'app Fichiers (Sur mon iPhone, VORQALUX) et s'ouvre avec l'application de votre choix."
       },
       "requirements": {
-        "en": "An iPhone with iOS 16 or later. Interface in French and English.",
-        "fr": "Un iPhone sous iOS 16 ou plus récent. Interface en français et en anglais."
+        "en": "An iPhone with iOS 16 or later. Only permission: camera. Interface in French and English.",
+        "fr": "Un iPhone sous iOS 16 ou plus récent. Seule autorisation : la caméra. Interface en français et en anglais."
       },
       "channels": [
         {
           "kind": "store",
           "name": "App Store",
-          "url": null,
+          "url": "https://apps.apple.com/app/id6848548407",
           "state": {
-            "en": "Submitted to Apple's review on 17 December 2026. Not available yet.",
-            "fr": "Soumise à l'examen d'Apple le 17 décembre 2026. Pas encore disponible."
+            "en": "Published on 18 December 2026.",
+            "fr": "Publiée le 18 décembre 2026."
+          },
+          "state_published": {
+            "en": "Published on 18 December 2026.",
+            "fr": "Publiée le 18 décembre 2026."
+          },
+          "install": {
+            "en": [
+              "Open the App Store listing on the iPhone and tap Get.",
+              "Open VORQALUX. Allow the camera when iOS asks: it is needed to receive."
+            ],
+            "fr": [
+              "Ouvrez la fiche App Store sur l'iPhone et touchez Obtenir.",
+              "Ouvrez VORQALUX. Autorisez la caméra quand iOS le demande : elle sert à recevoir."
+            ]
           }
         }
       ],
+      "source": {
+        "en": "Developers can build it on a Mac from the source code, as described in",
+        "fr": "Les développeurs peuvent la construire sur un Mac depuis le code source, comme le décrit"
+      },
+      "source_path": "@ios-readme",
       "scene": "phone-phone"
     },
     {

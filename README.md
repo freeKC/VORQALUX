@@ -152,12 +152,12 @@ after the component's own photosensitivity warning):
 
 | Platform | Role | Status |
 |---|---|---|
-| Android | Send and receive | Version 0.3.2 on [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
+| Android | Send and receive | Version 0.3.3 on [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
 | Windows | Send, and receive with a webcam | Version 0.3.1: [signed installer](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.1) |
 | Web | Send from a web page | Experimental: emission measured on one pair of devices; reception in the browser in development |
 | Linux | Desktop application | Planned: the libraries build and pass their tests, no application |
 | macOS | Desktop application | Planned |
-| iOS | Send and receive, on iPhone | In progress: version 0.3.2 tried on an iPhone through TestFlight, submitted to App Store review on 17 December 2026, not downloadable yet; sources in [apps/ios](apps/ios) |
+| iOS | Send and receive, on iPhone | Version 0.3.2 on the [App Store](https://apps.apple.com/app/id6848548407) (iOS 16 or later); sources in [apps/ios](apps/ios) |
 | Meta Quest 3 | Headset application | Planned, long term |
 
 The site keeps the status of each platform up to date on its

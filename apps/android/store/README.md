@@ -1,8 +1,14 @@
 # Fiche Google Play de l'application Android
 
-Contenu préparé pour la fiche Google Play de VORQALUX (`com.vorqalux.app`, version 0.3.1).
-**Rien n'a été envoyé à Google** : aucune console, aucun compte, aucun identifiant n'a été
-utilisé. Tout se saisit ou se dépose à la main dans le Play Console.
+Contenu préparé pour la fiche Google Play de VORQALUX (`com.vorqalux.app`), écrit pour la
+version 0.3.1. Ce dossier n'envoie rien à Google : tout se saisit ou se dépose dans le Play
+Console.
+
+État au 2026-12-19 : l'application est publiée sur Google Play
+(https://play.google.com/store/apps/details?id=com.vorqalux.app). Version 0.3.2 (versionCode 6)
+publiée en production le 2026-12-16 ; version 0.3.3 (versionCode 7) en ligne depuis le
+2026-12-18, seul changement : l'écran À propos simplifié (mention de prototype retirée). Aucun
+essai de la version installée depuis Google Play n'est consigné pour la 0.3.3.
 
 | Élément | Contenu |
 |---|---|

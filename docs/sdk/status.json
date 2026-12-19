@@ -1,7 +1,7 @@
 {
   "_doc": "Statut des SDK VORQALUX par pile et par sens (émission, réception). SEUL fichier de statut des SDK : les tableaux des pages docs/sdk/en/index.md et docs/sdk/fr/index.md en sont engendrés (python tools/check_sdk_docs.py --update), et le site peut le lire. Vocabulaire des statuts : celui de site/data/targets.json (available, beta, experimental, in_progress, planned). Le statut d'ensemble d'une pile (le plus avancé des deux sens) doit égaler celui de l'entrée sdk du site qui porte l'identifiant site_sdk_id (contrôle de tools/check_sdk_docs.py). Rien n'y est marqué disponible sans essai : chaque note dit ce qui a été lancé et où. Les chemins du dépôt d'une pile sont dans son champ paths, sous forme de clés de docs/sdk/paths.json (table unique) ; les résumés n'en écrivent aucun.",
   "schema": "vorqalux.sdk.status/1",
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "status_order": [
     "available",
     "beta",
@@ -75,8 +75,8 @@
           "emission": "experimental",
           "reception": "experimental",
           "note": {
-            "en": "Compiled for iOS arm64 by the Codemagic pipeline, inside the static library of the C interface that the iPhone application links (2026-12-17). The application was tried on an iPhone through TestFlight. No public Swift binding.",
-            "fr": "Compilées pour iOS arm64 par la chaîne Codemagic, dans la bibliothèque statique de l'interface C que lie l'application iPhone (2026-12-17). L'application a été essayée sur un iPhone par TestFlight. Aucune liaison Swift publique."
+            "en": "Compiled for iOS arm64 by the Codemagic pipeline, inside the static library of the C interface that the iPhone application links (2026-12-17). The application was tried on an iPhone through TestFlight; version 0.3.2 has been on the App Store since 2026-12-18. No public Swift binding.",
+            "fr": "Compilées pour iOS arm64 par la chaîne Codemagic, dans la bibliothèque statique de l'interface C que lie l'application iPhone (2026-12-17). L'application a été essayée sur un iPhone par TestFlight ; la version 0.3.2 est sur l'App Store depuis le 2026-12-18. Aucune liaison Swift publique."
           }
         }
       ],

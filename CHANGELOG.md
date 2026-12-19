@@ -8,14 +8,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
 
 ### Status on 2026-12-18
 
-- Android application 0.3.2 published on Google Play (production) on 2026-12-16.
+- Android application published on Google Play (production) on 2026-12-16 with version 0.3.2;
+  version 0.3.3 online since 2026-12-18.
 - Windows application 0.3.0: signed installer published as the GitHub release `windows-v0.3.0`.
 - Web sender online on vorqalux.com; its archive is the GitHub release `web-v0.3.0`.
 - iPhone application 0.3.2 (`apps/ios`): built, signed and archived by the Codemagic workflow
   `ios-testflight` (Xcode 27.2); builds 2 and 3 distributed through TestFlight. Receiving and
   sending a file were tried by the project owner on an iPhone with build 2 on 2026-12-17.
-  Build 3 (same code, iPhone only) was submitted to App Store review on 2026-12-17; it is not
-  approved yet and not available on the App Store. The XCTest suite is not run by
+  Build 3 (same code, iPhone only) was submitted to App Store review on 2026-12-17 and has been
+  on the App Store since 2026-12-18 (https://apps.apple.com/app/id6848548407); no test of the
+  version installed from the App Store is recorded. The XCTest suite is not run by
   `ios-testflight`; no run of the `ios-test` workflow, which runs it, is recorded.
 - C interface: tests pass on Linux with gcc and g++ 15 under `-Wall -Wextra -Werror` (53 tests
   of `crates/capi` on an Ubuntu machine, 2026-12-17); built for iOS (arm64) and used by the
@@ -49,16 +51,16 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
   chosen file (`vorqalux.exe FILE` now does the same as `vorqalux gui FILE`).
 - First iOS application (`apps/ios`, iPhone only, iOS 16+, French and English), Receive and Send
   over the C interface, built with XcodeGen, `tools/build-ios-libs.sh` and `codemagic.yaml`.
-  Version 0.3.2 tried on an iPhone through TestFlight and submitted to App Store review on
-  2026-12-17 (see the status above).
+  Version 0.3.2 tried on an iPhone through TestFlight, submitted to App Store review on
+  2026-12-17 and published on the App Store on 2026-12-18 (see the status above).
 - Films on the website: a 72-second film on the home page and a 30-second one on the download
   page, in French and English, with captions and a transcript; a developer tutorial on the
   developers page. The video files are kept outside the repository.
 
 ### Android application
 
-- 0.3.3 (versionCode 7, sent to Google Play review for production on 2026-12-18, not approved
-  at that date; same native libraries as 0.3.2): the About screen no longer shows "Prototype de recherche." ("Research prototype.");
+- 0.3.3 (versionCode 7, sent to Google Play review for production on 2026-12-18 and published
+  on Google Play the same day; same native libraries as 0.3.2; not tried on a real phone): the About screen no longer shows "Prototype de recherche." ("Research prototype.");
   it keeps the version, the offline line, the flashing screen warning and the "Outils experts"
   link. No other change.
 - 0.3.2 (versionCode 6, published on Google Play, production, on 2026-12-16): larger camera

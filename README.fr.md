@@ -158,12 +158,12 @@ visiteur, après l'avertissement de photosensibilité du composant) :
 
 | Plateforme | Rôle | Statut |
 |---|---|---|
-| Android | Envoyer et recevoir | Version 0.3.2 sur [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
+| Android | Envoyer et recevoir | Version 0.3.3 sur [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
 | Windows | Envoyer, et recevoir avec une webcam | Version 0.3.1 : [installateur signé](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.1) |
 | Web | Envoyer depuis une page web | Expérimental : émission mesurée sur un couple d'appareils ; réception dans le navigateur en développement |
 | Linux | Application de bureau | Visé : les bibliothèques se construisent et passent leurs tests, aucune application |
 | macOS | Application de bureau | Visé |
-| iOS | Envoyer et recevoir, sur iPhone | En cours : version 0.3.2 essayée sur un iPhone par TestFlight, soumise à l'examen de l'App Store le 17 décembre 2026, pas encore téléchargeable ; sources dans [apps/ios](apps/ios) |
+| iOS | Envoyer et recevoir, sur iPhone | Version 0.3.2 sur l'[App Store](https://apps.apple.com/app/id6848548407) (iOS 16 ou plus récent) ; sources dans [apps/ios](apps/ios) |
 | Meta Quest 3 | Application pour casque | Visé, à long terme |
 
 Le site tient le statut de chaque plateforme à jour sur sa

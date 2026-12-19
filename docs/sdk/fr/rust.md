@@ -59,7 +59,7 @@ overflow-checks = false
 | Linux | Suite de contrôle complète passée sur une machine Ubuntu, tests de l'espace de travail et essai de ces exemples compris (TEST, 2026-12-17) | Idem |
 | macOS | Jamais compilé pour macOS | Idem |
 | Android | Compilé dans les bibliothèques JNI internes de l'application ; aucune liaison publique | Idem |
-| iOS | Compilé pour arm64 dans la bibliothèque statique de l'interface C, liée par l'application iPhone (essayée par TestFlight) ; aucune liaison Swift publique | Idem |
+| iOS | Compilé pour arm64 dans la bibliothèque statique de l'interface C, liée par l'application iPhone (version 0.3.2 sur l'App Store) ; aucune liaison Swift publique | Idem |
 | WebAssembly | Avec `default-features = false` (ni fils, ni lecture d'horloge), comme le fait l'émetteur Web ; compilée pour `wasm32-unknown-unknown` par l'intégration | Non : `vorqalux-rx` active fils et fichiers |
 
 ## Envoyer

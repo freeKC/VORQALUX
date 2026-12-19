@@ -13,7 +13,7 @@ itself uses in the meantime.
 | | Emission | Reception |
 |---|---|---|
 | Kotlin SDK `com.vorqalux.sdk` (`apps/android/sdk`) | In progress: `VorqaluxSender`, tested on a PC's JVM | In progress: `VorqaluxReceiver`, tested on a PC's JVM |
-| VORQALUX app (sources 0.3.2; 0.3.1 in internal testing on Google Play) | Internal JNI bridge `libvq_ffi_tx.so`, class `com.vorqalux.receiver.tx.TxNative` | Internal JNI bridge `libvq_ffi.so`, class `com.vorqalux.receiver.core.NativeCore` |
+| VORQALUX app (version 0.3.3, on Google Play since 2026-12-18) | Internal JNI bridge `libvq_ffi_tx.so`, class `com.vorqalux.receiver.tx.TxNative` | Internal JNI bridge `libvq_ffi.so`, class `com.vorqalux.receiver.core.NativeCore` |
 
 The SDK calls the same libraries as the C interface, `vorqalux_rx` and `vorqalux_tx`, through JNI,
 with the same experimental ABI 3.0 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
