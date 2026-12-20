@@ -84,6 +84,26 @@ object PlainText {
     fun rxAskOther(name: String, size: String): String = "« $name », $size."
     fun rxFile(name: String, size: String): String = "$name, $size"
 
+    // Texte ou lien reçu (ADR 0019) : montré comme tel, rien n'est ouvert ni copié sans geste ;
+    // aucun expéditeur n'est nommé (n'importe quel écran visé par la caméra peut en être la source).
+    const val RX_TEXT_TITLE = "Texte reçu"
+    const val RX_LINK_TITLE = "Lien reçu"
+    const val COPY = "Copier"
+    const val SHARE = "Partager"
+    const val OPEN_LINK = "Ouvrir le lien"
+    const val COPIED = "Copié"
+    const val COPY_ADDRESS = "Copier l'adresse"
+    const val RX_COPY_FAILED = "La copie n'a pas pu se faire."
+    const val RX_TEXT_LONG = "Le texte est long : seul le début est affiché. « Copier » et « Partager » prennent le texte entier."
+    const val RX_LINK_SITE = "Site"
+    const val RX_LINK_ADDRESS = "Adresse complète"
+    const val RX_LINK_CHECK = "Vérifiez l'adresse avant d'ouvrir le lien."
+    const val RX_LINK_OPEN_NONE = "Aucune application de ce téléphone ne sait ouvrir ce lien."
+    const val RX_LINK_REFUSED = "Ce lien ne peut pas être ouvert."
+    const val RX_SHARE_NONE = "Aucune application de ce téléphone ne peut recevoir ce texte."
+    const val RX_KEEP_FILE_LINE = "Pour garder aussi le fichier, touchez « Enregistrer »."
+    fun rxAlsoInDownloads(name: String): String = "Une copie est aussi enregistrée dans Téléchargements : « $name »."
+
     /**
      * Temps restant en langage courant : « Moins d'une minute restante », « Environ 1 min
      * restante », « Environ 3 min restantes », « Environ 1 h 05 min restantes ».
@@ -207,6 +227,9 @@ object PlainText {
         RX_DOWNLOADS_NO_SPACE, RX_DOWNLOADS_FAILED, RX_OPEN_NONE,
         rxAskSpace("photo.jpg", "120 Mio", "364 Mio", "80 Mio"), rxAskOther("photo.jpg", "1,90 Mio"),
         rxFile("photo.jpg", "1,90 Mio"), percent(42),
+        RX_TEXT_TITLE, RX_LINK_TITLE, COPY, SHARE, OPEN_LINK, COPIED, RX_LINK_SITE, RX_LINK_ADDRESS, RX_LINK_CHECK,
+        RX_LINK_OPEN_NONE, RX_LINK_REFUSED, RX_SHARE_NONE, RX_KEEP_FILE_LINE, rxAlsoInDownloads("partage.txt"),
+        COPY_ADDRESS, RX_COPY_FAILED, RX_TEXT_LONG,
         TX_INTRO, TX_SAFETY_TITLE, TX_SAFETY_TEXT, TX_SAFETY_HOW, TX_INSTRUCTION, TX_TOUCH_TO_STOP, TX_SENDING, TX_STOPPED,
         TX_STOPPED_LINE, TX_SEND_AGAIN, TX_UNAVAILABLE, TX_ADVICE_RESOLUTION, TX_ADVICE_WINDOW, TX_ADVICE_TOO_SMALL,
         TX_ADVICE_CHANGED, TX_ADVICE_ORIENTATION, TX_ADVICE_INTERRUPTED, TX_ADVICE_SPACE, TX_ADVICE_FILE, TX_ADVICE_OTHER,

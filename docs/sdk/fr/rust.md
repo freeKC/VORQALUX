@@ -192,6 +192,18 @@ Si votre caméra livre des lignes avec bourrage, recopiez d'abord le plan sans l
 `ff1::realtime::Ff1Realtime`, qui accepte un pas de ligne, travaille sur des fils à lui et ne
 bloque jamais l'appelant.
 
+### Après la réception : texte ou lien
+
+Une fois le fichier publié, `delivered::classify_delivered(nom, octets)` dit s'il s'agit d'un
+fichier ordinaire, d'un petit texte (fichier `.txt` en UTF-8 d'au plus 64 Kio) ou d'une seule
+adresse `http` ou `https`. La fonction ne lit pas le réseau et n'ouvre rien. Montrez un texte par
+`display_text`, qui rend visibles les caractères de contrôle et de format (invisibles, sens
+d'écriture ; `is_display_hidden` dit lesquels), et copiez le texte reçu tel quel. N'ouvrez un lien que sur un geste de
+l'utilisateur, après avoir repassé l'adresse par `parse_link`, et n'ouvrez que l'adresse qu'elle
+rend. Le fichier reste livré comme avant. L'application Android s'en sert, par son pont JNI, dans
+une version pas encore publiée ; la règle peut changer. Les cas d'essai, lisibles depuis tout langage, sont dans
+[`vecteurs.json`](../../../crates/rx/tests/contenu_livre/vecteurs.json).
+
 ## Exemple complet : les deux côtés en mémoire
 
 C'est aussi le test de bout en bout des deux crates. Un fichier en mémoire est envoyé ; chaque état

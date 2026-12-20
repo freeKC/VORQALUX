@@ -35,7 +35,7 @@ pub use merkle::{
     depth_for_chunk_count, leaf_hash, padding_leaf_hash, parent_hash, record_len_for_depth,
     verify_proof, verify_record, MAX_DEPTH,
 };
-pub use name::{sanitize_name, DEFAULT_NAME, MAX_NAME_BYTES};
+pub use name::{is_invisible_format, sanitize_name, DEFAULT_NAME, MAX_NAME_BYTES};
 #[cfg(feature = "fs")]
 pub use prepare::prepare;
 pub use prepare::{chunk_count_for_size, prepare_source, Prepared, MAX_CHUNK_COUNT};

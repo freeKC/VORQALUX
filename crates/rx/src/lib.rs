@@ -28,6 +28,10 @@
 //! trait synchrone [`Storage`] ; [`Receiver::open`] l'enracine dans un répertoire
 //! ([`FsStorage`]), [`Receiver::with_storage`] accepte tout stockage, dont [`MemoryStorage`].
 //!
+//! Contenu livré (ADR 0019) : [`delivered::classify_delivered`] reconnaît, après la
+//! vérification du SHA-256, un fichier livré comme fichier, texte ou lien ; fonction pure, sans
+//! entrée ni sortie, disponible avec ou sans features.
+//!
 //! Features (actives par défaut) : `fs` ([`FsStorage`], [`Receiver::open`],
 //! [`Receiver::session_dir`], [`FinalFile::path`]) et `threads` (fils de décodage de
 //! [`Limits::worker_threads`] ; sans elle, décodage sur le fil appelant, mêmes résultats). Sans
@@ -67,6 +71,7 @@
 mod assembly;
 mod commits;
 mod decode;
+pub mod delivered;
 mod error;
 pub mod ff1;
 #[cfg(feature = "fs")]

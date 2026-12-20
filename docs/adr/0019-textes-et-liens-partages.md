@@ -123,8 +123,11 @@ publiés ; le type déclaré viendra avec le manifeste V2 (option D).
   l'émetteur Android 0.3.2 produit déjà ces fichiers (Windows 0.3.0 et Web 0.3.0 n'émettent pas de
   texte).
 - Identité et reprise : inchangées (même objet, même manifeste).
-- Empreintes de référence (`tools/empreintes_reference.py`) : inchangées, aucune sortie
-  d'émission ne change ; la règle n'agit qu'après livraison.
+- Empreintes de référence (`tools/empreintes_reference.py`) : aucune sortie d'émission ni de
+  réception ne change ; la règle n'agit qu'après livraison. Seule change l'entrée
+  `formats/abi-jni`, qui relève les signatures JNI : la liaison Android ajoute une fonction
+  (réalisation Android, 2026-12-20 ; écart attendu, documenté dans
+  `research/reports/EMPREINTES_reference.md`).
 - Coût : une fonction du cœur et ses vecteurs ; un écran de résultat par plateforme.
 - Risques : faux positif (un vrai fichier `.txt` qui ne contient qu'une adresse) : sans gravité,
   puisque l'ouverture reste un choix ; texte d'accompagnement autour de l'adresse (S1) : le lien
@@ -179,7 +182,10 @@ révisables.
      hors ASCII (les adresses non ASCII restent des textes, S2) ;
    - commence par `http://` ou `https://` (casse indifférente du schéma), **liste fermée** ;
    - a un hôte non vide fait de lettres, chiffres, points et tirets (ou une adresse IPv6 entre
-     crochets), un port facultatif, et ne contient **pas** de partie utilisateur (`@` avant
+     crochets ; une adresse IPv6 qui cache une IPv4, plages `::ffff:0:0/96`, IPv4 projetée, et
+     `::/96`, IPv4 compatible, adresse non spécifiée `::` comprise, n'est pas un `Lien`, quelle
+     que soit son écriture, hexadécimale ou à quatre nombres pointés ; `::1` reste admise,
+     comme `127.0.0.1` en clair), un port facultatif, et ne contient **pas** de partie utilisateur (`@` avant
      l'hôte : refus, contre les adresses où un nom connu, par exemple `banque.example`, précède
      un `@` et le véritable hôte) ;
    - un hôte qui se termine par un point n'est pas un `Lien` (le standard d'adresses WHATWG
@@ -201,9 +207,10 @@ condition ASCII du point 2 les écarte déjà d'un `Lien`.
 
 - `Texte` : le texte s'affiche dans une zone en lecture seule, avec « Copier » et « Partager »
   (feuille de partage du système). Les caractères de contrôle autres que saut de ligne et
-  tabulation, et les caractères invisibles ou de sens d'écriture (liste de `name.rs` l. 25-38, dont
-  U+202E), sont rendus visibles à l'affichage par un signe de remplacement ; « Copier » copie le
-  texte reçu tel quel. Rien n'est copié dans le presse-papiers sans geste.
+  tabulation, et les caractères de format (catégorie Unicode Cf, dont les marques de sens
+  d'écriture comme U+202E et les caractères d'étiquette U+E0000 à U+E007F), sauf U+200C, U+200D
+  et U+00AD (Q3), sont rendus visibles à l'affichage par un signe de remplacement ; « Copier »
+  copie le texte reçu tel quel. Rien n'est copié dans le presse-papiers sans geste.
 - `Lien` : l'écran s'intitule « Lien reçu » ; il ne nomme ni ne suggère aucun expéditeur, car
   n'importe quel écran à portée de la caméra peut en être la source (`DOSSIER.md` l. 121). L'hôte
   s'affiche seul, en entier, sur sa propre ligne, puis l'adresse **complète** telle quelle, avec
@@ -232,10 +239,12 @@ facultatif et n'entre pas dans cet ADR.
 | Ouverture sans accord | aucune ouverture sans geste ; pas de réglage « toujours ouvrir » ; l'adresse complète est visible avant le bouton |
 | Schémas dangereux (`javascript:`, `data:`, `file:`, `intent:`, `content:`, schémas d'applications, chemins UNC sous Windows) | liste fermée `http`, `https` ; revalidation par le cœur juste avant l'appel au système, jamais sur une chaîne retouchée par l'interface |
 | Adresse trompeuse (partie utilisateur, caractères invisibles ou de sens d'écriture, homographes) | partie utilisateur refusée ; adresse ASCII seulement (un domaine international ne s'affiche qu'en forme `xn--`, ou reste un texte) ; hôte affiché seul sur sa ligne ; limite connue : `banque.example.autre.example` n'est pas signalé (pas de liste des suffixes en v1) |
-| Adresse IPv4 déguisée (`http://3232235777/`, `http://0x7f.1/`, `http://0177.0.0.1/`) vers le réseau local | seule la forme décimale pointée canonique est admise ; l'adresse s'affiche telle qu'elle sera ouverte |
+| Adresse IPv4 déguisée (`http://3232235777/`, `http://0x7f.1/`, `http://0177.0.0.1/`, ou cachée dans une IPv6 : `http://[::ffff:c000:201]/`, `http://[::c000:201]/`) vers le réseau local | seule la forme décimale pointée canonique est admise ; toute IPv6 des plages `::ffff:0:0/96` et `::/96` est refusée (sauf `::1`) ; l'adresse s'affiche telle qu'elle sera ouverte |
 | Écran voisin qui fait afficher une adresse de son choix (l'émetteur n'est pas identifié) | titre « Lien reçu », aucun nom d'expéditeur ni formule qui en suggère un ; ouverture sur un geste seulement |
 | Taille | texte affiché borné à 64 Kio ; lien borné à 2 048 octets ; au-delà, simple fichier |
 | Données hostiles dans le texte | lecture seule ; rien n'est interprété (ni HTML, ni Markdown, ni liens détectés au milieu du texte) |
+| IPv6 d'un préfixe de traduction (NAT64 `64:ff9b::/96`, 6to4 `2002::/16`, Teredo `2001::/32`) | limite admise : restent des liens ; ce sont de vraies adresses IPv6 routées, traduites par une infrastructure tierce, et l'hôte affiché est celui que le système contacte (précision 12) |
+| Caractère de format invisible récent | limite admise : la table de l'affichage est figée à Unicode 16.0 ; un caractère de format ajouté par une version plus récente n'est pas rendu visible (précision 13) |
 | Windows : `ShellExecuteW` sur une chaîne qui ressemble à un chemin | seule une chaîne qui commence par `http://` ou `https://` et passe la règle complète est transmise |
 
 ## Ordre de réalisation et mécanisme commun
@@ -265,8 +274,9 @@ unique du cœur** (`classify_delivered`), qui rend `Fichier`, `Texte`, `Lien` (c
    `http://192.0.2.1/` (admis). Le cœur Rust et un oracle Python indépendant donnent les mêmes
    résultats.
 2. Aucune sortie de `tools/empreintes_reference.py --comparer` ne change par rapport au relevé de
-   référence (parties émission et formats) ; le fichier `.txt` livré reste identique octet pour
-   octet.
+   référence (parties émission et formats), hors l'entrée `formats/abi-jni` qui change par la
+   fonction JNI ajoutée (écart attendu et documenté, réalisation Android) ; le fichier `.txt`
+   livré reste identique octet pour octet.
 3. Essais sur appareils réels, avec le propriétaire : lien partagé depuis Chrome sur le Galaxy
    S24+ vers Windows, puis ouvert dans le navigateur après le bouton ; texte partagé vers Android
    et iPhone, copié puis collé ailleurs ; même envoi vers un Android 0.3.2 et un Windows 0.3.0 non
@@ -282,6 +292,15 @@ unique du cœur** (`classify_delivered`), qui rend `Fichier`, `Texte`, `Lien` (c
 - **Q2.** Pour un texte ou un lien reçu, garder aussi le fichier `.txt` à l'endroit habituel
   (Téléchargements, documents, dossier) ? Recommandation : **oui** pour la v1 (aucune perte,
   comportement connu), à revoir après usage.
+- **Q3.** À l'affichage d'un texte, laisser tels quels U+200C (antiliant sans chasse), U+200D
+  (liant sans chasse) et U+00AD (trait d'union conditionnel), alors que tous les autres
+  caractères de format sont rendus visibles ? Sans cette exception, un émoji composé
+  (`U+1F468 U+200D U+1F4BB`), un mot persan ou un texte copié du Web avec césures s'affichent
+  avec des signes de remplacement au milieu. Coût : un U+200C ou un U+200D invisible reste dans
+  le texte montré et part avec « Copier » ; ils ne changent pas le sens d'écriture et ne cachent
+  pas de texte (ce que font les caractères d'étiquette, eux rendus visibles). Recommandation :
+  **oui**. Cette exception ne vaut que pour l'affichage : la liste de `name.rs`, qui sert aux
+  noms de fichiers, ne change pas.
 
 ## Alternatives écartées
 
@@ -295,8 +314,9 @@ unique du cœur** (`classify_delivered`), qui rend `Fichier`, `Texte`, `Lien` (c
 
 ## Conséquences
 
-**Ne change pas** : manifeste, transport, émission, identité, reprise, empreintes de référence,
-vecteurs existants ; aucun identifiant attribué.
+**Ne change pas** : manifeste, transport, émission, identité, reprise, vecteurs existants,
+empreintes de référence hors l'entrée `formats/abi-jni` (fonction JNI ajoutée par la réalisation
+Android, écart attendu) ; aucun identifiant attribué.
 
 **Points faibles connus** : la reconnaissance repose sur une heuristique de contenu (un `.txt` qui
 contient une adresse est proposé comme lien) ; un texte d'accompagnement autour de l'adresse fait
@@ -307,3 +327,147 @@ seule l'application Android émet aujourd'hui des textes.
 **Travaux ouverts** : `IND-I2-20` (réalisation après réponse aux questions) ; `IND-I5-01`
 (la règle de reconnaissance est informative, non normative : elle décrit un comportement de
 récepteur, pas un format) ; ADR 0016 § 7, extension `0x0002`, inchangée.
+
+## Réalisation du cœur commun (2026-12-18)
+
+Premier lot de code. En attendant la réponse du propriétaire à Q1 et Q2, la règle applique les
+réponses recommandées (`http` et `https` seuls ; le fichier `.txt` reste livré, rien n'est
+retiré). Aucune application ne s'en sert encore.
+
+- Règle : `classify_delivered` (`crates/rx/src/delivered.rs`, crate `vq-rx`, couche 2 de la
+  réception, sans entrée ni sortie, compilée aussi sans features pour WebAssembly), réexportée par
+  la façade sous `vorqalux_rx::delivered`. Elle rend `Delivered::File`, `Delivered::Text` (texte,
+  marque d'ordre des octets retirée) ou `Delivered::Link` (adresse et hôte). `parse_link` est le
+  point 2 seul, à rappeler avant toute ouverture ; `display_text` est le rendu d'affichage ;
+  `Delivered::to_json` donne une forme JSON courte commune aux futures liaisons.
+  `is_invisible_format` de `crates/content/src/name.rs` (noms de fichiers) est rendue publique et
+  inchangée ; l'affichage a sa propre table, plus large (catégorie Cf, Unicode 16.0), qui la
+  contient (essai `display_covers_name_list`).
+- Vecteurs : `crates/rx/tests/contenu_livre/vecteurs.json` (124 cas de classification, 19
+  d'affichage, écrits à la main) et `corpus.json` (400 cas engendrés par `genere_corpus.py`, dont
+  les attendus viennent de l'oracle, et les plages de caractères cachés à l'affichage tirées de
+  la table épinglée de l'oracle, version Unicode écrite dans le fichier), relus par l'essai
+  `crates/rx/tests/contenu_livre.rs` et par l'oracle Python indépendant
+  `crates/rx/tests/contenu_livre/oracle.py --check`, lancé par `tools/ci.sh`. L'oracle ne dépend
+  pas de la version du Python qui le lance : il ne confronte sa table à `unicodedata` que si les
+  versions d'Unicode sont égales, et sinon le dit sans échouer. Ils restent hors des vecteurs
+  figés recensés par `tools/empreintes_reference.py` (seuils révisables, précisions ci-dessous à
+  confirmer) : les y faire entrer changerait l'entrée `formats/vecteurs-figes` du relevé de
+  référence ; à faire avec l'archivage d'une nouvelle référence.
+- Liaisons : interface C, JNI et module WebAssembly non exposés dans ce lot (changement de version
+  d'ABI qui touche d'autres piles) ; l'application Windows peut appeler la fonction directement.
+- Consigne pour l'écran Windows : ouvrir un lien par `ShellExecuteW` (verbe `open`) sur la seule
+  chaîne rendue par `parse_link`, appelé dans le gestionnaire du bouton, jamais par un
+  interpréteur de commandes (`cmd /c start`, où `&` enchaîne une commande et `%VAR%` est
+  développé ; la règle admet ces caractères, conformes à la RFC 3986) ni avec
+  `SEE_MASK_DOENVSUBST`.
+
+Précisions apportées par la réalisation, à confirmer ou corriger à la relecture :
+
+1. le schéma de l'adresse rendue est ramené en minuscules (`HTTP://` devient `http://`) ; le reste
+   est inchangé ; c'est cette adresse qui est montrée et ouverte ;
+2. la borne de 64 Kio porte sur le fichier, marque d'ordre des octets comprise ;
+3. un fichier `.txt` vide, ou fait de blancs seuls, est un `Texte` (application littérale) ;
+4. à l'affichage, un retour chariot suivi d'un saut de ligne (fin de ligne CRLF) est gardé, un
+   retour chariot seul est remplacé ; le signe de remplacement est U+FFFD ;
+5. « blancs ASCII » : espace, tabulation, saut de ligne, saut de page, retour chariot (pas la
+   tabulation verticale) ;
+6. port : 1 à 5 chiffres, de 1 à 65 535 ; `:` sans chiffre et port 0 refusés ; zéros de tête
+   admis par choix (`:00080` vaut 80) ;
+7. le chemin, la requête et le fragment suivent la grammaire de la RFC 3986, pas seulement son
+   jeu de caractères : `%` suivi de deux chiffres hexadécimaux, un seul `#`, ni `[` ni `]` hors
+   de l'hôte ;
+8. IPv6 : formes de la RFC 4291, IPv4 finale canonique, sans identifiant de zone ; plages qui
+   cachent une IPv4 refusées (point 2 de la règle) ;
+9. les caractères rendus visibles sont les caractères de contrôle (Cc) et de format (Cf, table
+   Unicode 16.0 embarquée, plus toute la plage U+E0000 à U+E007F), sauf U+200C, U+200D et U+00AD
+   (Q3) ; U+2028, U+2029 et les sélecteurs de variante (ni Cc ni Cf) restent tels quels ;
+10. le nom est comparé tel qu'il est donné (le nom assaini du fichier livré), sans nouvel
+    assainissement ;
+11. hôte nommé (après relecture adverse) : refusés comme lien, libellé vide, point initial,
+    libellé qui commence ou finit par un tiret, libellé de plus de 63 octets, hôte de plus de
+    253 octets ; gardés par choix, libellés `xn--` non vérifiés (l'hôte est montré tel quel,
+    aucune conversion n'est faite ; un Punycode invalide mène à une page d'erreur du navigateur)
+    et `0.0.0.0` en forme canonique ;
+12. préfixes IPv6 de traduction (arbitrage du pilote du 2026-12-19) : NAT64 (`64:ff9b::/96`),
+    6to4 (`2002::/16`) et Teredo (`2001::/32`) restent des liens. Le refus de la règle vise les
+    formes où le système se connecte en réalité à une IPv4 que l'adresse affichée cache (IPv4
+    projetée et IPv4 compatible, traitées par la pile locale) ; ces trois préfixes sont de vraies
+    adresses IPv6 routées, traduites par une infrastructure tierce, l'hôte affiché est bien celui
+    que le système contacte, et la règle ne refuse de toute façon pas les adresses locales
+    écrites en clair ;
+13. limite connue : la table des caractères de format de l'affichage est figée à Unicode 16.0.0
+    (relevé de `unicodedata` sous Python 3.14 ; U+13439 à U+1343F, de format depuis Unicode 15,
+    y sont) ; un caractère de format ajouté par une version plus récente n'est pas rendu visible
+    tant que la table n'est pas mise à jour, ensemble dans le code Rust, l'oracle (`CF_PLAGES`,
+    `UNICODE_EPINGLE`) et le corpus (champ `unicode`).
+
+## Réalisation de l'écran Android (2026-12-20)
+
+Deuxième lot de code, branche `lot/0019-android` (au-dessus du cœur). L'émission ne change pas.
+
+- Pont : fonction JNI `nativeClassifyDelivered(name: String, bytes: ByteArray): String`
+  (`crates/ffi/src/jni_api.rs`, contrat en Rust pur `crates/ffi/src/delivered.rs`), sans poignée,
+  qui rend `Delivered::to_json` ; elle ne copie que les 65 537 premiers octets du tableau (borne du
+  cœur plus un : au-delà, le cœur répond lui-même « fichier »). Nom ou tableau nul :
+  `IllegalArgumentException [INVALID_ARGUMENT]`. Version mineure de l'interface JNI : 5 vers 6
+  (`ABI_MINOR` du runtime) ; `NativeCore.ABI_MINOR` de l'application reste 2, car elle se passe de
+  la fonction si elle manque (le fichier est alors montré comme un fichier).
+- Moment et source des octets : à la fin de la réception, juste après la vérification du SHA-256
+  relu (`FastViewModel.onComplete`), l'application lit le début du fichier final de la session
+  privée et le passe au cœur, avant toute copie dans Téléchargements et avant toute suppression de
+  la session. Choix : un seul chemin pour toutes les versions d'Android ; sous Android 8 et 9, le
+  texte ou le lien s'affiche donc depuis la session privée, avant « Enregistrer » (§ 2), sans
+  autorisation de stockage ; sous Android 10 et plus, la classification ne dépend pas de la réussite
+  de la copie. Lire les octets dans l'application plutôt que dans le runtime laisse le runtime et
+  ses sorties inchangés.
+- Écran de fin : « Texte reçu » (rendu `display` du cœur dans une zone défilante en lecture seule,
+  « Copier » et « Partager » qui portent le texte reçu tel quel) ; « Lien reçu » (« Site », puis
+  l'hôte seul sur sa ligne, « Adresse complète », puis l'adresse rendue par le cœur, « Vérifiez
+  l'adresse avant d'ouvrir le lien. », « Ouvrir le lien » et « Copier l'adresse »). « Ouvrir le
+  lien » rappelle le cœur dans le gestionnaire du bouton sur l'adresse montrée et n'ouvre, par
+  `ACTION_VIEW` catégorie `BROWSABLE` sans composant imposé, que l'`url` rendue, et seulement si
+  elle est identique à l'adresse montrée et si l'hôte rendu est identique à l'hôte montré ; sinon
+  « Ce lien ne peut pas être ouvert. ». « Partager » n'offre pas VORQALUX parmi les cibles
+  (`EXTRA_EXCLUDE_COMPONENTS`). « Copié » et les messages d'échec sont annoncés à la lecture
+  d'écran (région vivante polie). Le fichier reste enregistré comme d'habitude (Q2) : sous
+  Android 10 et plus, une ligne le dit (« Une copie est aussi enregistrée dans Téléchargements :
+  « nom ». ») ; sous Android 8 et 9 et en repli, « Enregistrer » reste proposé. Aucun expéditeur
+  nommé, aucune vue Web, aucun aperçu, aucune requête réseau ; l'application n'a toujours pas la
+  permission `INTERNET` (contrôle `checkDebugApkPolicy`).
+- Textes : en français seulement, comme tout le parcours de l'application Android aujourd'hui
+  (anglais non fait, `IND-I2-03`).
+- Règle d'écran, borne d'affichage d'un texte : au plus 8 192 caractères (unités UTF-16, sans
+  couper une paire de substitution) du rendu `display` sont MONTRÉS ; au-delà, l'écran montre ce
+  début et la phrase « Le texte est long : seul le début est affiché. « Copier » et « Partager »
+  prennent le texte entier. » ; « Copier » et « Partager » portent toujours le texte reçu entier.
+  Mesure du 2026-12-20 (émulateur Android 15 x86_64, 2 Gio, APK de débogage, aperçu de débogage,
+  maximum sur 8 s de `dumpsys meminfo` : tas natif / PSS total, en Kio) : 64 Kio de `a` sans
+  espace, sans borne 286 180 / 353 136, borne 16 384 : 29 620 / 96 413, borne 8 192 :
+  15 076 / 81 695, borne 4 096 : 11 528 / 78 079 ; 64 Kio d'émojis, sans borne 84 855 / 153 304,
+  borne 8 192 : 15 463 / 83 380 ; 64 Kio de japonais, sans borne 13 390 / 82 248, borne 8 192 :
+  11 014 / 79 976. Le pire cas mesuré avec la borne retenue tient en 16 Mio de tas natif (cible :
+  moins de 64 Mio) ; non mesuré sur téléphone ni sous Android 8 et 9.
+- Règle d'écran, pour tous les écrans : un texte vide, ou fait seulement de blancs (catégories
+  Unicode Zs, Zl et Zp, et U+0009 à U+000D, U+001C à U+001F) et des trois caractères de format
+  que le rendu garde (U+200C, U+200D, U+00AD), n'a rien à montrer : il est présenté comme un
+  fichier ordinaire (écran de fin habituel). La précision 3 (un tel fichier est un `Texte` pour
+  le cœur) ne change pas : la règle est d'affichage.
+- Garde « seulement après vérification » : en deux endroits, essayés tous deux en JVM. Le modèle
+  ne lit et ne classe le fichier que si le SHA-256 relu est égal au manifeste
+  (`DeliveredContent.forFinal`) ; l'écran ne montre texte ou lien que pour l'étape « reçu », un
+  fichier final connu et ce même verdict (`DoneContent.of`).
+- Critère 4 (« aucune intention à la livraison ») : les effets du système (presse-papiers,
+  partage, ouverture) sont injectés dans l'écran (`DeliveredGestures`) et appelés seulement par
+  `DeliveredTap.perform`, lui-même appelé seulement dans des `onClick` ; essais JVM des gestes
+  avec des effets espions (rien avant, exactement un appel après chaque geste) et garde lexicale
+  (aucun effet de composition dans le fichier de l'écran). Essai d'interface sur émulateur par
+  l'aperçu de débogage (`apps/android/tools/test_delivered_preview.py` : rien avant le toucher,
+  un seul geste après, `BROWSABLE` dans le journal du système). Il n'existe PAS d'essai
+  d'interface de l'écran de fin de la réception réelle (`DonePage`) : les bibliothèques d'essai
+  Compose (Robolectric, `androidx.test`) ne sont pas dans le cache hors ligne et n'ont pas été
+  téléchargées ; ce volet du critère 4 reste NOT RUN.
+- Sur émulateur, aucune réception optique n'est possible : l'aperçu de débogage
+  `DeliveredPreviewActivity` (construction de débogage seulement, absente de l'APK de publication)
+  fait passer un contenu donné par adb par la vraie bibliothèque native et montre le même haut
+  d'écran.

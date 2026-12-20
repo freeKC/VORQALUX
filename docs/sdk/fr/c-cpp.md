@@ -13,11 +13,22 @@ L'en-tête `crates/capi/include/vorqalux.h` déclare deux bibliothèques. `vorqa
 fonctions préfixées `vqrx_`, `vorqalux_tx` en exporte 19 préfixées `vqtx_` ; aucun symbole n'est
 exporté par les deux, si bien qu'une application peut n'embarquer qu'un sens. L'ABI est la 3.0 et
 l'en-tête porte `VQ_ABI_EXPERIMENTAL 1` : tant que cette valeur n'est pas passée à 0, une version
-mineure peut encore changer une signature. Seul le profil FF1 est exposé. Les essais de l'interface
+mineure peut encore changer une signature. Un tel changement est annoncé par le numéro
+d'ABI et dans le journal des versions. Les fonctions JNI que `vorqalux_rx` exporte pour la classe
+Kotlin `com.vorqalux.sdk.internal.RxNative`, qui travaillent sur les mêmes poignées que les
+fonctions `vqrx_`, font partie de la même ABI et suivent la même règle ([android.md](android.md)). Seul le profil FF1 est exposé. Les essais de l'interface
 passent sous Windows avec MSVC et sous Linux avec gcc et g++ 15, en `-Wall -Wextra -Werror` (53
 essais réussis sur une machine Ubuntu le 2026-12-17). Les bibliothèques sont aussi compilées pour
 iOS (arm64), en bibliothèque statique, par la chaîne qui construit l'application iPhone, et cette
 application les emploie. Elles n'ont pas encore été construites pour Android ni pour macOS.
+
+Chaque crate de bibliothèque ne déclare qu'une bibliothèque dynamique (`cdylib`, dans
+`crates/capi/rx/Cargo.toml` et `crates/capi/tx/Cargo.toml`), et c'est voulu : la bibliothèque
+porte le nom de la crate de façade Rust (`vorqalux_rx`, `vorqalux_tx`), et aucune bibliothèque
+Rust (`rlib`) de ce nom ne s'ajoute à celle de la façade. Sur les systèmes d'Apple, la seule forme
+essayée est la bibliothèque statique que `tools/build-ios-libs.sh` construit pour l'application
+iPhone, pré-liée par défaut. Un framework dynamique pour iOS ou macOS n'a jamais été construit ni
+essayé.
 
 Le C++ n'a rien en propre pour l'instant. L'en-tête porte les gardes `extern "C"` et s'inclut tel
 quel depuis du C++.
@@ -98,7 +109,13 @@ fichier de ce SHA-256.
 
 Puis soumettre les images. `vqrx_submit_frame` copie le plan Y et rend la main aussitôt, depuis
 n'importe quel fil ; `VQ_E_QUEUE_FULL` signifie que cette image a été perdue et comptée, rien de
-plus. Une image fait de 2 à 16384 pixels de côté. Rien d'un fichier offert n'est écrit avant
+plus. Une image fait de 2 à 16384 pixels de côté. En ABI 3.0, une image est un plan de luminance
+8 bits et rien d'autre (`VQ_PIXEL_Y8`) : un octet par pixel, `row_stride` octets d'une ligne à la
+suivante (au moins `width`), et aucun champ de pas de pixel. Tout autre `pixel_format` rend
+`VQ_E_INVALID_ARGUMENT`. Depuis une caméra NV12, passez le plan Y tel quel, avec son pas de ligne.
+Depuis du YUY2, où luminance et couleur sont entrelacées, extrayez la luminance en un plan Y8 avant
+l'appel ; l'application Windows de VORQALUX fait de même avant de confier les images de sa webcam
+à son récepteur. Rien d'un fichier offert n'est écrit avant
 `vqrx_confirm`. Une session acceptée puis interrompue revient comme offre marquée
 `VQRX_OFFER_RESUMABLE` et ne reprend qu'après un nouveau `vqrx_confirm` (ou si son SHA-256 est
 celui attendu). Avec `--interrompre N`, l'exemple s'arrête après N images sans finaliser : c'est

@@ -25,6 +25,17 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   `VQ_SDK_NATIVE_DIR=$CARGO_TARGET_DIR/debug ./gradlew --offline :sdk:testDebugUnitTest`
   (depuis `apps/android`, après `cargo build -p vorqalux-capi-rx -p vorqalux-capi-tx`) ; étape
   `sdk_jvm` de `tools/ci.sh`. Voir `apps/android/sdk/README.md`.
+  Contrat (précision du 2026-12-20 de l'ADR 0018) : le nom de la classe de réception
+  `com.vorqalux.sdk.internal.RxNative` (donc les symboles
+  `Java_com_vorqalux_sdk_internal_RxNative_*`), la signature JNI de chaque fonction et le fait que
+  ses poignées sont celles des fonctions `vqrx_` font partie de l'ABI de `vorqalux_rx`, versionnés
+  par la même paire majeure.mineure et soumis à la même règle que les fonctions `vqrx_` : tant que
+  `VQ_ABI_EXPERIMENTAL` vaut 1, une mineure peut encore changer une signature, annoncée par le
+  numéro d'ABI et le `CHANGELOG.md` ; marqueur levé, ajouts seulement en mineure. Un intégrateur
+  peut compiler `RxNative.kt` tel quel à une étiquette donnée et s'appuyer sur `vqrx_check_abi`.
+  L'essai `jni_functions_match_the_kotlin_declarations` garde l'ACCORD entre `RxNative.kt` et le
+  Rust, pas la STABILITÉ d'une version à l'autre ; une liste figée des signatures viendra avec
+  l'ABI 3.1.
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :
@@ -47,3 +58,10 @@ statique par `tools/build-ios-libs.sh` dans la chaîne Codemagic, et l'applicati
 (`apps/ios`) les emploie ; les essais de la crate n'y sont pas joués. Android : l'application
 passe par ses propres ponts JNI (`crates/ffi`, `crates/ffi-tx`) ; ces bibliothèques ne sont pas
 encore compilées pour Android, ni pour macOS (NOT RUN).
+
+Forme des bibliothèques : `crate-type = ["cdylib"]` seul, exprès (`rx/Cargo.toml`,
+`tx/Cargo.toml`) : le nom de bibliothèque est aussi celui de la façade Rust, et aucune rlib de ce
+nom ne s'ajoute à celle de la façade. Pour Apple, seule la bibliothèque statique de
+`tools/build-ios-libs.sh` (`cargo rustc --crate-type staticlib`, pré-liage `ld -r` par défaut) a
+été essayée, dans l'application iPhone. Un framework dynamique pour iOS ou macOS n'a jamais été
+construit ni essayé (NOT RUN).

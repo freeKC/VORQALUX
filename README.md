@@ -167,7 +167,10 @@ The site keeps the status of each platform up to date on its
 
 Published builds appear on the [Releases](https://github.com/freeKC/VORQALUX/releases) page of
 this repository, each with its SHA-256; the [download page](https://vorqalux.com/download/) of the
-site says what is available and how to install it.
+site says what is available and how to install it. Each release has a tag (`web-v…`, `windows-v…`,
+`ios-v…`) that points at a snapshot of this whole repository. A published tag is never moved or
+deleted, and the history of `main` is linear, pushed without rewriting
+([CHANGELOG.md](CHANGELOG.md#releases-and-tags)).
 
 ## Build from source
 

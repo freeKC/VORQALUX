@@ -21,6 +21,25 @@ Le SDK appelle, par JNI, les mêmes bibliothèques que l'interface C, `vorqalux_
 ([c-cpp.md](c-cpp.md)). Les ponts propres à l'application sont liés à ses noms de paquets et
 partiront quand elle passera au SDK.
 
+Depuis le 2026-12-20, une partie de cette liaison appartient à l'ABI de `vorqalux_rx` : le nom de
+la classe de réception `com.vorqalux.sdk.internal.RxNative` (donc les noms des symboles
+`Java_com_vorqalux_sdk_internal_RxNative_*` qu'exporte la bibliothèque), la signature JNI de
+chacune de ses fonctions, et le fait que ses poignées sont celles des fonctions `vqrx_` de la même
+bibliothèque, si bien qu'un récepteur ouvert par l'une s'emploie par l'autre. Ils portent le même
+numéro d'ABI majeur.mineur que les fonctions C et suivent la même règle. Aujourd'hui, tant que
+`VQ_ABI_EXPERIMENTAL` vaut 1, une version mineure peut encore changer une signature, de
+`RxNative` comme d'une fonction `vqrx_`, et tout changement est annoncé par le numéro d'ABI et
+dans le journal des versions ; une fois le marqueur expérimental levé, une version mineure ne fera
+qu'ajouter des fonctions, ici comme en C. Malgré le mot `internal` du paquet, une application peut
+compiler `apps/android/sdk/src/main/java/com/vorqalux/sdk/internal/RxNative.kt` tel quel, pris à
+une étiquette donnée, et s'appuyer sur `vqrx_check_abi` (ou `nativeCheckAbi`), qui refuse une
+bibliothèque d'une autre version majeure ou d'une mineure plus ancienne. Un essai vérifie que les
+déclarations Kotlin et les fonctions Rust ont les mêmes noms et les mêmes types JNI : il repère un
+désaccord entre les deux côtés, pas un changement fait des deux côtés à la fois. Une liste figée
+des signatures, comparée par cet essai, viendra avec l'ABI 3.1. Les poignées communes sont lues
+dans le code ; ce projet n'a pas construit `libvorqalux_rx.so` pour Android et ne les a donc pas
+essayées sur un appareil.
+
 ## Ce qui marche aujourd'hui
 
 Voici l'essai JVM du SDK : il envoie un fichier de 100 000 octets et le reçoit dans le même

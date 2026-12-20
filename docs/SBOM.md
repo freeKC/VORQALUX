@@ -5,6 +5,9 @@ juridique (DOSSIER §13 : « aucun avis juridique dans ce dossier »).
 Corrections ponctuelles du 2026-12-06, datées sur place (§ 1, § 3, annexes A et B), d'après
 `research/reports/NOTICES_TIERCES_rapport.md` § 6 et § 7 ; le reste de l'inventaire n'a pas été refait.
 Correction du 2026-12-07, datée sur place (§ 2 et annexe B) : champ `license` des crates du projet.
+Ajout du 2026-12-20, sur décision du propriétaire (§ 3, « RaptorQ : déclarations publiées à
+l'IETF ») : inventaire des déclarations de brevets publiées à l'IETF sur RaptorQ ; un inventaire,
+pas un avis.
 
 ## 1. Méthode (commandes exécutées)
 
@@ -94,11 +97,113 @@ Aucune dépendance Rust sans licence déclarée ; aucune licence inconnue.
 | yoke, yoke-derive, zerofrom, zerofrom-derive | 0.8.4 / 0.1.8 | Unicode-3.0 | émetteur Windows | Licence permissive avec obligation de notice. |
 | unicode-ident, unicode-normalization, unicode-properties | 1.0.27 / 0.1.26 / 0.1.5 | (MIT OR Apache-2.0) AND Unicode-3.0 | unicode-normalization : les trois produits (via `vq-wire`) ; unicode-properties : émetteur seul ; unicode-ident : lié à l'émetteur seul (via `naga`, fonctionnalité `wgsl-in`, lexer WGSL), utilisé seulement à la compilation (`proc-macro2`/`syn`) pour la bibliothèque Android et la CLI (`cargo tree --locked -p <produit> -e normal -i unicode-ident --depth 1`) | Notice Unicode requise pour les paquets liés : unicode-normalization (trois produits), unicode-properties et unicode-ident (émetteur). |
 | libloading | 0.8.9 | ISC | émetteur Windows (via `wgpu-hal`, chargement dynamique des DLL Direct3D) | Permissive. |
-| raptorq | 2.0.2 | Apache-2.0 | les trois produits | Permissive ; obligation de notice (fichier NOTICE éventuel à vérifier dans la crate). Brevets éventuels liés à RaptorQ (RFC 6330) : hors du périmètre de cet inventaire (DOSSIER §13). |
+| raptorq | 2.0.2 | Apache-2.0 | les trois produits | Permissive ; obligation de notice (fichier NOTICE éventuel à vérifier dans la crate). Déclarations de brevets publiées à l'IETF sur RaptorQ (RFC 6330) : inventaire factuel ci-dessous, « RaptorQ : déclarations publiées à l'IETF » (ajout du 2026-12-20 ; aucun avis, DOSSIER §13). |
 | reed-solomon | 0.2.1 | MIT | aucune (dépendance de développement, ADR 0002) | - |
 
 Aucune dépendance sous licence à copyleft fort **obligatoire** dans les binaires livrés : chaque
 expression contenant GPL ou LGPL offre une alternative permissive (opérateur `OR`).
+
+### RaptorQ : déclarations publiées à l'IETF (inventaire, pas un avis)
+
+Ajout du 2026-12-20, sur décision du propriétaire. **Cette section est un inventaire de ce que
+disent des pages publiques de l'IETF, pas un avis juridique.** Elle ne lit pas la portée des
+déclarations et n'en tire aucune conclusion, ni pour VORQALUX ni pour ceux qui l'embarquent. La
+question de fond relève du propriétaire et, s'il le décide, d'un conseil ; elle reste ouverte.
+
+Composant concerné : `raptorq` 2.0.2 (Apache-2.0), dépendance de `vq-fountain` (§ 2 ; paramètres
+d'emploi décrits dans `crates/fountain/Cargo.toml` : T=256, Z=1, N=1, Al=4, SBN=0), lui-même
+dépendance de `vq-sched` (émission) et de `vq-rx` (réception) : il est compilé dans l'émission et
+dans la réception. L'avis du module de l'émetteur Web (`vorqalux-sender-notice.txt`) le liste.
+
+Source : les pages `https://datatracker.ietf.org/ipr/<numéro>/`, lues le 2026-12-20 vers 09 h 33
+UTC, sans compte. Chaque page montre côte à côte la déclaration qu'elle met à jour (« Previous »)
+et elle-même (« This ») ; ce qui suit vient de la colonne « This ». Les noms et coordonnées des
+personnes qui figurent sur les pages ne sont pas repris. La page de recherche par RFC
+(`https://datatracker.ietf.org/ipr/search/?submit=rfc&rfc=6330`) a refusé la lecture ce jour-là
+(HTTP 403) : le nombre total de déclarations qu'elle donne n'est pas relevé ici. Les six
+déclarations ci-dessous forment une chaîne : chacune dit mettre à jour la précédente.
+
+| N° | Déposée le (« Submitted ») | Déposant (« Holder legal name ») | Document visé | Met à jour | Demande de brevet non publiée en instance (« Has patent pending ») | Option de licence choisie |
+|---|---|---|---|---|---|---|
+| 2554 | March 19, 2015 | QUALCOMM Incorporated | RFC 6330 (« RaptorQ Forward Error Correction Scheme for Object Delivery ») | n° 1958 | No | « See Text Below for Licensing Declaration » |
+| 1958 | February 6, 2013 | QUALCOMM Incorporated | RFC 6330 | n° 1553 | No | « See Text Below for Licensing Declaration » |
+| 1553 | May 11, 2011 | QUALCOMM Incorporated | `draft-ietf-rmt-bb-fec-raptorq`, révision 06 | n° 1511 | Yes | « See Text Below for Licensing Declaration » |
+| 1511 | March 8, 2011 | QUALCOMM Incorporated | `draft-ietf-rmt-bb-fec-raptorq`, révision 05 | n° 1292 | Yes | « See Text Below for Licensing Declaration » |
+| 1292 | March 18, 2010 | QUALCOMM Incorporated | `draft-ietf-rmt-bb-fec-raptorq`, révision 02 | n° 1188 | Yes | « See Text Below for Licensing Declaration » |
+| 1188 | September 8, 2009 | QUALCOMM Incorporated | `draft-luby-rmt-bb-fec-raptorg-object`, révision 00 (« RaptorG Forward Error Correction Scheme for Object Delivery ») | aucune | Yes | « Reasonable and Non-Discriminatory License to All Implementers with Possible Royalty/Fee » |
+
+Chaque page porte la même note (« Other Notes ») : « Qualcomm Incorporated has acquired Digital
+Fountain and all owned IPR. » Toutes disent avoir été déposées « under the rules in RFC 3979 as
+updated by RFC 4879 ».
+
+Brevets et demandes listés (section V des pages) : 2554 : « US20110299629 », « Date: 08/18/2010 » ;
+1958 : « US7,139,960; US7,451,377; US20090158114; EP1665539 », « Date: 11/21/06; 11/11/08; 6/18/09;
+6/7/06 » ; 1553 et 1511 : un renvoi au fichier
+`http://www.ietf.org/ietf-ftp/IPR/qualcom-ipr-draft-ietf-rmt-bb-fec-raptorq-05-section-va.txt`
+(non ouvert ici) et des notes qui énumèrent des brevets et demandes américains et leurs familles
+étrangères ; 1292 et 1188 : des listes de brevets et demandes américains, écrites sur la page, non
+reprises ici.
+
+Termes de licence de la plus récente (2554), cités tels quels :
+
+> If the technology in RFC6330 “RaptorQ Forward Error Correction Scheme for Object Delivery” is
+> included in a standards track or experimental document adopted by the IETF, and any claim of any
+> patent issued from the above mentioned patents, patent applications or corresponding patents and
+> patent applications is required for the implementation of any device that (a) fully implements
+> such adopted standards track or experimental document; and (b) implements a wireless wide-area
+> standard (for example, a UMTS-compatible handset or Infrastructure equipment), Qualcomm will
+> offer licenses to such claim as part of its established licensing terms and conditions for such
+> devices, without charging any additional incremental royalty rate above Qualcomm's standard
+> royalty rate for use of its patents in such devices implementing such wireless wide-area
+> standard.
+>
+> If the technology in RFC6330 “RaptorQ Forward Error Correction Scheme for Object Delivery” is
+> included in a standards track or experimental document adopted by the IETF, and any claim of any
+> patent issued from the above mentioned patents, patent applications or corresponding patents and
+> patent applications is required for the implementation of any device that (a) fully implements
+> such adopted standards track or experimental document; and (b) does not implement any wireless
+> wide-area standard, Qualcomm will not assert any such claim against any party for making, using,
+> selling, importing or offering for sale such device but solely with respect to the
+> implementation of such adopted standards track or experimental document, provided, however that
+> Qualcomm retains the right to assert its patent(s) issued on the above mentioned application or
+> corresponding patent applications (including the right to claim past royalties) against any
+> party that asserts a patent it owns or controls (either directly or indirectly) against any
+> products of Qualcomm or any products of any of Qualcomm's Affiliates either alone or in
+> combination with other products; and Qualcomm retains the right to assert its patents or
+> application(s) against any product or portion thereof that does not fully implement the IETF
+> standards track or experimental document.
+
+Les autres textes, comparés mot à mot à celui-ci :
+
+- 1958 : identique, mot pour mot.
+- 1553 : « RFC6330 “RaptorQ Forward Error Correction Scheme for Object Delivery” » y devient « the
+  draft "RaptorQ Forward Error Correction Scheme for Object Delivery"
+  draft-ietf-rmt-bb-fec-raptorq-06 », et la fin du second paragraphe dit « that is not required to
+  implement the IETF standards track or experimental document » au lieu de « that does not fully
+  implement ». Le reste est identique.
+- 1511 et 1292 (identiques entre elles) : mêmes changements que 1553, mais le brouillon nommé est
+  « draft-ietf-rmt-bb-fec-raptorq-02 » (dans les deux déclarations, y compris 1511, qui vise la
+  révision 05), et « any device » y est « any broadcast/multicast object delivery product »
+  (« such products » pour « such devices », « such product » pour « such device »).
+- 1188 : aucun texte ; à la place, « Licensing information, comments, notes, or URL for further
+  information » porte « (No information submitted) ».
+
+Ce que ces pages ne disent pas (liste, sans lecture) :
+
+- ce qu'est un « device » ou un « broadcast/multicast object delivery product », ni si un logiciel
+  ou une application en est un ;
+- ce qu'exige « fully implements » ;
+- comment se range, entre les deux paragraphes, un logiciel exécuté sur un appareil qui met en
+  œuvre une norme sans fil à grande distance ;
+- lesquels des brevets et demandes listés sont encore en vigueur aujourd'hui, ni quand ils
+  expirent ;
+- quels sont le « standard royalty rate » et les « established licensing terms and conditions »
+  mentionnés ;
+- si une mise à jour remplace la liste de brevets de la déclaration précédente ou s'y ajoute ;
+- quoi que ce soit des licences de logiciel libre ou de la distribution gratuite ;
+- pour 1188, rien au-delà de l'option cochée.
+
+Ce document n'en tire aucune conclusion.
 
 ## 4. Capacité réseau (sockets)
 

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Construction de DÉBOGAGE seulement (fusionné dans le manifeste de la variante debug) : banc de
-  rejeu FF1 piloté par adb (research/tools/ff1_rx_phone.sh). Absent de l'APK de publication. Aucune
+  rejeu FF1 piloté par adb (research/tools/ff1_rx_phone.sh), essai multicapteur, aperçu de l'écran
+  de fin d'un texte ou d'un lien reçu. Absent de l'APK de publication. Aucune
   permission demandée : android:permission="android.permission.DUMP" restreint le lancement aux
   appelants qui la détiennent (le shell adb, le système), jamais aux applications tierces.
 -->
@@ -26,6 +27,15 @@
             android:launchMode="singleTask"
             android:permission="android.permission.DUMP"
             android:taskAffinity="com.vorqalux.receiver.multicam"
+            android:theme="@style/Theme.Vorqalux" />
+        <!-- Aperçu de l'écran de fin d'un texte ou d'un lien reçu (ADR 0019) sur émulateur : contenu
+             donné par adb, reconnu par la vraie bibliothèque native ; mêmes protections. -->
+        <activity
+            android:name=".preview.DeliveredPreviewActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:taskAffinity="com.vorqalux.receiver.preview"
             android:theme="@style/Theme.Vorqalux" />
     </application>
 </manifest>

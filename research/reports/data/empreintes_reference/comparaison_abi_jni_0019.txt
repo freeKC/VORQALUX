@@ -1,0 +1,13 @@
+comparaison : référence releve.json ; relevé relevé de cette exécution
+  (information, hors comparaison) contexte binaires : {"ff1-labreplay.exe": "f1642c4880088263f45e02e09af073ef4a8893e9661209433ae0d84a2dd8c7a9", "vorqalux-lab.exe": "2c85584645f42d1ec63eb9b7515dff7f3c07a9c7ed5554c811768ce5e42e1d06", "vorqalux.exe": "5d6685cd7e3d2ff89170bde590f932e9b84b7e40cb429572327f96b9858d4f96", "vq_ffi_fast_replay.exe": "e0bb0f9d201bcda15081873251e609b40d8a4de00afc7e83025c9f46e9f22aa1"} -> {"vorqalux-lab.exe": "f5dc38f4bee4cb283f08488f126d980ea1e85559a24bb10d3ab360f7003e3e08", "vorqalux.exe": "690a457607f1597a5aeefb5f5dfbd444fb2b8805b4525058fa94d23dc2246001", "vq_ffi_fast_replay.exe": "cb664fefc60ad4ce8db14d97f8b21f706a4afba7cbdcdc77f8811deba6746d10"}
+  (information, hors comparaison) contexte construction : "cargo build --release --locked --offline -j 4 -p vorqalux-lab -p vorqalux-desktop ; cargo build --release --locked --offline -j 4 -p vq-ffi --example vq_ffi_fast_replay" -> "non demandée (--sans-construction)"
+  (information, hors comparaison) contexte options : {"filtre": null, "labreplay": true, "sans_construction": false} -> {"filtre": "abi-jni|vecteurs-figes", "labreplay": false, "sans_construction": true}
+  (information, hors comparaison) contexte parties : ["emission", "reception", "formats", "outils"] -> ["formats"]
+  (information, hors comparaison) contexte revision : "b798a67ab1343b9a6840d0e56693152740eb839c" -> "cf57b85f2c25af70bae11da3bae5a7add030bee7"
+  (information, hors comparaison) contexte variables : {"VORQALUX_BASH": false, "VORQALUX_FR3": true, "VORQALUX_FR3_FICHIER": true, "VORQALUX_FR3_SHA256": false} -> {"VORQALUX_FR3": false, "VORQALUX_FR3_SHA256": false, "VORQALUX_FR3_FICHIER": false, "VORQALUX_BASH": false}
+ÉCARTS : 78
+  formats/abi-jni : abi_jni.txt (signatures relevées, espaces normalisés) 157089d1b37d12a52215ce752a5a306682ef56db97df03f49aa2af0c6ddfe3e6 -> 6d86cb08e16699b2b5432089e332d4b4c1f136bd95c406a6d8fae0c064a63daa
+  formats/abi-jni : valeur declarations_kotlin : 33 -> 34
+  formats/abi-jni : valeur fonctions_rust : 33 -> 34
+  formats/abi-jni : valeur sha256_noms : '6d34db94e86568944da84eb04c26f32929892b3d3e72fd3aa5d3e1bd6c44b1a0' -> 'efacac4398a74794b05a2cfda32d3259e5dea04bd6c73f6b292e4cd5d1e63886'
+  (74 entrées de la référence absentes du relevé partiel, chacune comptée comme écart ; liste omise ici, relevé limité par --filtre 'abi-jni|vecteurs-figes')

@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stability promise yet).
 
+## Releases and tags
+
+The public repository is a series of snapshots of the whole public tree, pushed one after the
+other to `main`. Its tags and its history follow these rules (decided on 2026-12-20):
+
+- A published tag is never moved and never deleted. A corrected build gets a new tag.
+- Each tag (`web-vX.Y.Z`, `windows-vX.Y.Z`, `ios-vX.Y.Z-N`, N being the build number) points at
+  one snapshot and carries the whole public tree of that snapshot (Web sender, Rust crates with
+  the C header, Kotlin files of the JNI binding), not only the files of the target it names.
+- The public history of `main` is linear: snapshots are pushed without rewriting history.
+
+On 2026-12-20 the public history has 53 snapshots and no merge commit. Its tags are `web-v0.3.0`,
+`windows-v0.3.0`, `windows-v0.3.1`, `ios-v0.3.2-1`, `ios-v0.3.2-2` and `ios-v0.3.2-3`, all
+lightweight tags (no annotation, no signature).
+
 ## [Unreleased]
 
 ### Status on 2026-12-18
@@ -28,8 +43,41 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
 - Web receiver (`web/receiver`): prototype, not published. Saving the received file was fixed
   on 2026-12-18 and has not been tried again on a real phone.
 
+### Decisions on 2026-12-20
+
+- Commitment of the project owner: VORQALUX receivers (applications and receiving libraries) will
+  keep reading FF1-H for twelve months after the public profile is released. No release date is
+  set for the public profile; nothing is promised about emission. Reporting the profile and its
+  revision in `vqrx_engine_info_json` and `vqtx_engine_info_json` is planned with ABI 3.1, not
+  done (`docs/adr/0014-statut-experimental-identifiants-normatif.md`, note of 2026-12-20).
+- The name of the class `com.vorqalux.sdk.internal.RxNative`, its JNI signatures and the fact
+  that its handles are those of the `vqrx_` functions are part of the ABI of `vorqalux_rx`, with
+  the same version number and the same rule as the C functions: while `VQ_ABI_EXPERIMENTAL` is 1,
+  a minor version may still change a signature, and any change is announced by the ABI number
+  and in this file (`docs/adr/0018-abi-c-experimentale.md`, note of 2026-12-20).
+- `docs/SBOM.md` now lists, as an inventory and not an opinion, the six IPR disclosures published
+  at the IETF on RaptorQ (RFC 6330) and its drafts, with their licensing terms quoted as written;
+  the question stays open with counsel.
+- Tags and public history: rules in "Releases and tags" above.
+
 ### Added
 
+- Recognition of a delivered file as a file, a short text or a single link (not released; only
+  the Android application calls it, in a version not released yet):
+  `vorqalux_rx::delivered::classify_delivered`, a pure function of
+  the receive core (`crates/rx/src/delivered.rs`) applied after the SHA-256 check. A `.txt`
+  file of at most 64 KiB of valid UTF-8 is a text; a text that is one `http` or `https`
+  address, without user part, ASCII only and at most 2,048 bytes, with a canonical dotted IPv4
+  address if the host looks numeric and no IPv4 address hidden in an IPv6 one, is a link.
+  `display_text` makes control and format characters (Unicode category Cf, table pinned to
+  Unicode 16.0, tag characters included) visible for display, except U+200C, U+200D and U+00AD;
+  `is_display_hidden` tells which characters it replaces. Published test vectors
+  (`crates/rx/tests/contenu_livre/`: 124 classification and 19 display cases written by hand,
+  400 generated cases), read by the Rust tests and by an independent Python oracle, which
+  `tools/ci.sh` now runs and which does not depend on the Unicode version of the Python that
+  runs it. The received file is still written as before; nothing is opened. Exposed through the
+  JNI bridge of the Android application (`nativeClassifyDelivered`, JNI interface 2.6); not
+  through the C or WebAssembly interfaces yet.
 - Web sender: the `<vorqalux-sender>` custom element and its WebAssembly engine (`web/sender`,
   `crates/web-tx`), built by `tools/build-web.sh` into a self-contained package of four files.
   The page reads the chosen file in the browser and never uploads it. Files up to 32 MiB. Tried
@@ -59,6 +107,22 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (0.x: no stabili
 
 ### Android application
 
+- Not released yet (version number to be set at publication): when a received file is a short
+  text or a single web link (ADR 0019), the end of the Receive screen shows it as such (labels
+  in French, like the rest of the application). A text is shown read only, with invisible and
+  bidirectional characters made visible, and can be copied or shared on a tap; a link shows its
+  site on its own line and the full address, and is opened only by its "Open link" button,
+  after the core checks the address and its site again; the address can also be copied. Nothing
+  is opened, copied or shared without a tap, no sender is named, sharing does not offer
+  VORQALUX itself, and the application still has no network permission. Only the first 8,192
+  characters of a long text are shown (measured on the emulator: at most 16 MiB of native memory
+  for 64 KiB without spaces, instead of 286 MiB); copying and sharing keep the whole text. An
+  empty text, or one made only of blanks, is shown like an ordinary file. The
+  `.txt` file is still saved as before (Downloads on Android 10 and later; "Save" on Android 8
+  and 9, where the text or link is shown before saving). The recognition is the rule of the receive core, called through a new JNI function
+  (`nativeClassifyDelivered`, JNI interface 2.6, `libvq_ffi.so` rebuilt). Not tried on a phone;
+  on the emulator, only a debug preview of the end screen was shown (see
+  `docs/adr/0019-textes-et-liens-partages.md`).
 - 0.3.3 (versionCode 7, sent to Google Play review for production on 2026-12-18 and published
   on Google Play the same day; same native libraries as 0.3.2; not tried on a real phone): the About screen no longer shows "Prototype de recherche." ("Research prototype.");
   it keeps the version, the offline line, the flashing screen warning and the "Outils experts"

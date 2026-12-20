@@ -1,0 +1,65 @@
+{
+  "cases": [
+    {
+      "json": "{\"kind\":\"file\",\"schema\":\"vorqalux-delivered-1\"}",
+      "label": "fichier",
+      "name": "photo.jpg",
+      "size": 20
+    },
+    {
+      "json": "{\"display\":\"Bonjour,\\n\u00e0 demain.\\n\",\"kind\":\"text\",\"schema\":\"vorqalux-delivered-1\",\"text\":\"Bonjour,\\n\u00e0 demain.\\n\"}",
+      "label": "texte",
+      "name": "partage.txt",
+      "size": 20
+    },
+    {
+      "json": "{\"display\":\"a\ufffdb\\r\\nc\ufffdd\ud83d\udc68\u200d\ud83d\udcbb\\t\ufffd\",\"kind\":\"text\",\"schema\":\"vorqalux-delivered-1\",\"text\":\"a\u202eb\\r\\nc\\rd\ud83d\udc68\u200d\ud83d\udcbb\\t\udb40\udc41\"}",
+      "label": "texte_caracteres_caches",
+      "name": "note.txt",
+      "size": 26
+    },
+    {
+      "json": "{\"display\":\"\",\"kind\":\"text\",\"schema\":\"vorqalux-delivered-1\",\"text\":\"\"}",
+      "label": "texte_vide",
+      "name": "vide.txt",
+      "size": 0
+    },
+    {
+      "json": "{\"display\":\"Regarde : https://example.com/\",\"kind\":\"text\",\"schema\":\"vorqalux-delivered-1\",\"text\":\"Regarde : https://example.com/\"}",
+      "label": "texte_adresse_dans_une_phrase",
+      "name": "partage.txt",
+      "size": 30
+    },
+    {
+      "json": "{\"display\":\"javascript:alert(1)\",\"kind\":\"text\",\"schema\":\"vorqalux-delivered-1\",\"text\":\"javascript:alert(1)\"}",
+      "label": "texte_schema_refuse",
+      "name": "partage.txt",
+      "size": 19
+    },
+    {
+      "json": "{\"host\":\"example.com\",\"kind\":\"link\",\"schema\":\"vorqalux-delivered-1\",\"url\":\"https://example.com/page?q=1#haut\"}",
+      "label": "lien",
+      "name": "Titre de la page.txt",
+      "size": 39
+    },
+    {
+      "json": "{\"host\":\"[2001:db8::1]\",\"kind\":\"link\",\"schema\":\"vorqalux-delivered-1\",\"url\":\"http://[2001:db8::1]:8080/chemin\"}",
+      "label": "lien_ipv6_port",
+      "name": "lien.txt",
+      "size": 32
+    },
+    {
+      "json": "{\"kind\":\"file\",\"schema\":\"vorqalux-delivered-1\"}",
+      "label": "trop_long",
+      "name": "long.txt",
+      "size": 65537
+    },
+    {
+      "json": "{\"kind\":\"file\",\"schema\":\"vorqalux-delivered-1\"}",
+      "label": "octets_invalides",
+      "name": "note.txt",
+      "size": 3
+    }
+  ],
+  "note": "R\u00e9ponses de nativeClassifyDelivered (vq-ffi, ABI 2.6) \u00e9crites par crates/ffi/tests/delivered.rs ; ne pas modifier \u00e0 la main (VQ_WRITE_DELIVERED_FIXTURE=1 pour r\u00e9\u00e9crire)."
+}

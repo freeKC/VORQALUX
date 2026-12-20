@@ -30,9 +30,14 @@
 //! directement. Les constantes [`ABI_VERSION`] et [`ABI_MINOR`] sont définies avec le runtime et
 //! réexportées ici sous leurs anciens chemins.
 //!
+//! Reconnaissance du contenu livré (ADR 0019, ABI 2.6) : [`delivered`] porte en Rust pur le
+//! contrat de `nativeClassifyDelivered`, qui appelle la règle unique du cœur
+//! (`vorqalux_rx::delivered`) sans la recopier.
+//!
 //! Aucune dépendance réseau, aucun socket, aucune télémétrie : les traces JSONL sont écrites
 //! seulement dans le fichier local demandé par l'application.
 
+pub mod delivered;
 pub mod jni_api;
 pub mod registry;
 
@@ -42,7 +47,7 @@ pub use vorqalux_rx::runtime as session;
 
 /// Constantes de l'interface native, définies avec le runtime (MIG-7a), réexportées sous leurs
 /// anciens chemins : voir [`vorqalux_rx::runtime::ABI_VERSION`] et
-/// [`vorqalux_rx::runtime::ABI_MINOR`] (mêmes valeurs : 2 et 5).
+/// [`vorqalux_rx::runtime::ABI_MINOR`] (mêmes valeurs : 2 et 6).
 pub use vorqalux_rx::runtime::{ABI_MINOR, ABI_VERSION};
 
 /// Modules système déplacés dans `vq-sys` (MIG-6 bis), réexportés sous leurs anciens chemins.

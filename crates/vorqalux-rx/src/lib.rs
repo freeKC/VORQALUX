@@ -35,6 +35,7 @@
 //! | [`p0`] | démodulateur P0 (EXPÉRIMENTAL) et voies | `vq-phy` |
 //! | [`ff1`] | ingestion FF1 vers le récepteur, récepteur FF1 hors ligne, bandeau, format, filtre des types FF1-H (EXPÉRIMENTAL) | `vq-rx::ff1`, `vq-fast` |
 //! | [`ff1::realtime`] | pipeline FF1 temps réel à fils | `vq-fast::ff1::realtime` |
+//! | [`delivered`] | reconnaissance d'un fichier livré et vérifié : fichier, texte ou lien (règle de l'ADR 0019, fonction pure), rendu d'affichage d'un texte, revalidation d'une adresse (depuis le 2026-12-18 ; appelée par l'application Android, par `nativeClassifyDelivered`, dans une version pas encore publiée) | `vq-rx::delivered` |
 //! | [`multi`] | réception multi-sources EXPÉRIMENTALE et INSTABLE : contrat d'entrée générique (source, description, métadonnées d'observation), collecteur commun de fragments au-dessus de l'ingestion FF1, statistiques par source et croisées | `vq-rx::multi` |
 //! | [`runtime`] (hors liste blanche) | runtime de réception EXPÉRIMENTAL et INSTABLE : sessions P0 et FF1 à fils, consentement, instantanés et traces JSON, magasin persistant ; interface interne de l'application Android | code propre depuis MIG-7a (ancien `vq_ffi::session`) |
 //!
@@ -137,6 +138,35 @@ pub use vq_rx::MemoryStorage;
 
 /// Assainissement du nom de fichier reçu (le nom reçu n'est jamais un chemin).
 pub use vq_content::sanitize_name;
+
+pub mod delivered {
+    //! Reconnaissance du contenu livré (ADR 0019) : après la vérification du SHA-256,
+    //! [`classify_delivered`] dit si le fichier livré est un fichier ordinaire, un petit texte ou
+    //! une seule adresse `http` ou `https`. Fonction pure (ni réseau, ni résolution de nom, ni
+    //! fichier) ; le fichier livré reste écrit comme avant et rien n'est ouvert sans geste de
+    //! l'utilisateur. Montrer un texte par [`display_text`] ; avant d'ouvrir un lien, repasser
+    //! l'adresse par [`parse_link`] et n'ouvrir que l'adresse rendue.
+    //!
+    //! Exemple :
+    //!
+    //! ```
+    //! use vorqalux_rx::delivered::{classify_delivered, Delivered};
+    //!
+    //! match classify_delivered("partage.txt", b"https://example.com/page\n") {
+    //!     Delivered::Link(link) => {
+    //!         assert_eq!(link.host, "example.com");
+    //!         assert_eq!(link.url, "https://example.com/page");
+    //!     }
+    //!     autre => panic!("{autre:?}"),
+    //! }
+    //! assert_eq!(classify_delivered("photo.jpg", b"https://example.com/"), Delivered::File);
+    //! ```
+    pub use vq_rx::delivered::{
+        classify_delivered, display_text, is_display_hidden, parse_link, Delivered, Link,
+        DELIVERED_JSON_SCHEMA, DISPLAY_KEPT_FORMAT, DISPLAY_REPLACEMENT, MAX_HOST_BYTES,
+        MAX_LABEL_BYTES, MAX_LINK_BYTES, MAX_TEXT_BYTES,
+    };
+}
 
 /// Paquets du transport commun, tels que le récepteur les lit.
 pub mod wire {

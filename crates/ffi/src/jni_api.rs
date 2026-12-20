@@ -24,7 +24,7 @@
 use std::path::PathBuf;
 
 use jni::errors::ErrorPolicy;
-use jni::objects::{JByteBuffer, JClass, JString};
+use jni::objects::{JByteArray, JByteBuffer, JClass, JString};
 use jni::strings::JNIString;
 use jni::sys::{jboolean, jint, jlong};
 use jni::{jni_str, Env, EnvUnowned};
@@ -789,6 +789,36 @@ pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeFastStop
 ) {
     env.with_env(|_env| -> Result<(), JniError> { Ok(registry::get_fast(handle)?.stop_trace()?) })
         .resolve::<ThrowJava>()
+}
+
+// ---------------------------------------------------------------------- contenu livré (ABI 2.6)
+
+/// Reconnaissance du fichier livré et vérifié (ADR 0019) : nom assaini et début du fichier,
+/// JSON `vorqalux-delivered-1` de [`crate::delivered::classify_json`]. Sans poignée, sans
+/// fichier, sans réseau. `name` ou `bytes` nul : `IllegalArgumentException [INVALID_ARGUMENT]`.
+/// Au plus [`crate::delivered::BYTES_READ_MAX`] octets du tableau sont copiés.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_vorqalux_receiver_core_NativeCore_nativeClassifyDelivered<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    name: JString<'l>,
+    bytes: JByteArray<'l>,
+) -> JString<'l> {
+    env.with_env(|env| -> Result<JString<'l>, JniError> {
+        let name = arg_string(env, &name, "name")?;
+        if bytes.is_null() {
+            return Err(FfiError::InvalidArgument("bytes est null".into()).into());
+        }
+        let len = bytes.len(env)?;
+        let mut head = vec![0_i8; len.min(crate::delivered::BYTES_READ_MAX)];
+        bytes.get_region(env, 0, &mut head)?;
+        let head: Vec<u8> = head.into_iter().map(|b| b as u8).collect();
+        Ok(JString::from_str(
+            env,
+            crate::delivered::classify_json(&name, &head),
+        )?)
+    })
+    .resolve::<ThrowJava>()
 }
 
 #[cfg(test)]

@@ -19,6 +19,24 @@ The SDK calls the same libraries as the C interface, `vorqalux_rx` and `vorqalux
 with the same experimental ABI 3.0 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
 bridges are tied to its package names and will go once the app moves to the SDK.
 
+Since 2026-12-20, part of this binding belongs to the ABI of `vorqalux_rx`: the name of the
+reception class `com.vorqalux.sdk.internal.RxNative` (hence the names of the
+`Java_com_vorqalux_sdk_internal_RxNative_*` symbols the library exports), the JNI signature of
+each of its functions, and the fact that its handles are those of the `vqrx_` functions of the
+same library, so that a receiver opened through one can be used through the other. They carry
+the same major.minor ABI number as the C functions and follow the same rule. Today, while
+`VQ_ABI_EXPERIMENTAL` is 1, a minor version may still change a signature, of `RxNative` as of a
+`vqrx_` function, and any change is announced by the ABI number and in the changelog; once the
+experimental marker is lifted, a minor version will only add functions, here as in C. Despite the
+word `internal` in the package, an app can compile
+`apps/android/sdk/src/main/java/com/vorqalux/sdk/internal/RxNative.kt` as it is, taken at a given
+tag, and rely on `vqrx_check_abi` (or `nativeCheckAbi`), which refuses a library of another major
+version or of an older minor one. A test checks that the Kotlin declarations and the Rust
+functions have the same names and JNI types: it catches a disagreement between the two sides, not
+a change made on both. A frozen list of the signatures, compared by that test, will come with ABI
+3.1. The shared handles are read in the code; this project has not built `libvorqalux_rx.so` for
+Android, so it has not tried them on a device.
+
 ## What works today
 
 This is the SDK's JVM test: it sends a 100 000-byte file and receives it in the same process, state

@@ -21,7 +21,10 @@ import java.nio.ByteBuffer
  * `ruler_purity` passé de 0.95 à 0.70 (décision du 2026-12-12) ; aucune fonction nouvelle.
  * ABI 2.5 : champs `symbols_needed` et `symbols_useful` dans l'objet `progress` des
  * instantanés ([nativeSnapshotJson], [nativeFastSnapshotJson]) ; aucune fonction nouvelle,
- * [ABI_MINOR] reste 2 (champs lus s'ils sont présents, estimation sinon).
+ * [ABI_MINOR] reste 2 (champs lus s'ils sont présents, estimation sinon). ABI 2.6 :
+ * [nativeClassifyDelivered] (texte ou lien reçu, ADR 0019), sans poignée ; 34 symboles JNI au
+ * total ; [ABI_MINOR] reste 2 : l'application s'en passe si la fonction manque
+ * (`UnsatisfiedLinkError` rattrapée, le fichier reçu est montré comme un fichier).
  *
  * ## Règles générales
  *
@@ -96,7 +99,7 @@ object NativeCore {
 
     /**
      * Version de la bibliothèque, en JSON :
-     * `{"abi":2,"abi_minor":5,"crate_name":"vq-ffi","version":"0.3.0","git_commit":null,
+     * `{"abi":2,"abi_minor":6,"crate_name":"vq-ffi","version":"0.3.0","git_commit":null,
      *   "target_arch":"aarch64","target_os":"android","build_profile":"release",
      *   "profile":"P0","packet_format":"V1","profiles":["P0","FF1"]}`.
      * Vérifier `abi == ABI_VERSION` au démarrage, et `abi_minor >= ABI_MINOR` avant d'employer
@@ -406,6 +409,32 @@ object NativeCore {
      * d'abord. @return `true` si la session existait.
      */
     @JvmStatic external fun nativeDeleteSession(storeDir: String, manifestIdHex: String): Boolean
+
+    // ------------------------------------------------------------------ contenu livré (ABI 2.6)
+
+    /**
+     * Reconnaissance d'un fichier reçu, complet et vérifié (ADR 0019) : fichier ordinaire, petit
+     * texte ou lien. Règle unique du cœur (`vorqalux_rx::delivered::classify_delivered`), jamais
+     * recopiée en Kotlin. Sans poignée, sans fichier, sans réseau ; rapide (au plus 64 Kio
+     * examinés) : appelable depuis le fil principal pour une adresse, depuis `Dispatchers.IO`
+     * après la lecture d'un fichier.
+     *
+     * @param name nom assaini du fichier livré (`final_file.safe_name`).
+     * @param bytes début du fichier : au moins 65 537 octets, ou le fichier entier s'il est plus
+     *   court (seuls les 65 537 premiers octets sont lus ; au-delà de 64 Kio, la réponse est
+     *   `file`).
+     * @return JSON d'une ligne, schéma `vorqalux-delivered-1` :
+     *   `{"schema":"vorqalux-delivered-1","kind":"file"}`,
+     *   `{"schema":…,"kind":"text","text":…,"display":…}` (`text` : texte reçu, à copier ou
+     *   partager tel quel ; `display` : rendu à MONTRER, caractères de contrôle, invisibles et
+     *   de sens d'écriture remplacés par U+FFFD) ou `{"schema":…,"kind":"link","url":…,"host":…}`
+     *   (`url` : seule adresse à montrer puis à ouvrir, `host` : à montrer seul sur sa ligne).
+     *   Tolérer des champs en plus ; un `kind` inconnu vaut `file`. Avant d'ouvrir un lien,
+     *   rappeler la fonction sur l'adresse (nom `*.txt`, octets UTF-8 de l'adresse) dans le
+     *   gestionnaire du geste et n'ouvrir que l'`url` rendue.
+     * Erreurs : `IllegalArgumentException [INVALID_ARGUMENT]` si [name] ou [bytes] est nul.
+     */
+    @JvmStatic external fun nativeClassifyDelivered(name: String, bytes: ByteArray): String
 
     // ================================================================== profil rapide FF1 (ABI 2)
     //

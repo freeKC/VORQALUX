@@ -114,8 +114,13 @@ connection, and the sender takes no input from any receiver. Images and bytes ar
 bounds; the largest file accepted by default is 100 GiB.
 
 What is not: no speed and no success rate in real conditions; the examples on these pages run
-without screen or camera. The profiles may change or stop being read by a future version. The
-stream is not encrypted. The Rust errors have no stable numeric codes (the C and Kotlin ones
+without screen or camera. The profiles are experimental and may change. One commitment holds,
+made by the project owner on 2026-12-20: VORQALUX receivers, applications and receiving
+libraries, will keep reading FF1-H for twelve months after the public profile is released. No
+release date is set for the public profile, and nothing is promised about how long senders will
+emit FF1-H; the other experimental profiles may stop being read by a future version. Reporting
+the profile and its revision in the `*_engine_info_json` output of the C interface is planned
+with ABI 3.1, not done. The stream is not encrypted. The Rust errors have no stable numeric codes (the C and Kotlin ones
 have). The layout of the store on disk is not specified; do not read it directly.
 
 The `runtime` and `interne` modules of each crate sit outside the reviewed list of exports. They

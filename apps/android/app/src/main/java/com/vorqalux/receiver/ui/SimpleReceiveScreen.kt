@@ -63,6 +63,7 @@ import com.vorqalux.receiver.core.FastDisplay
 import com.vorqalux.receiver.core.FastManifest
 import com.vorqalux.receiver.core.FastSnapshot
 import com.vorqalux.receiver.core.Format
+import com.vorqalux.receiver.core.NativeCore
 import com.vorqalux.receiver.start.PlainText
 import com.vorqalux.receiver.start.VqBrand
 import kotlinx.coroutines.delay
@@ -78,7 +79,9 @@ import kotlinx.coroutines.delay
  * avec pourcentage, fichier reçu), puis « Terminer ». Fichier reçu : sur Android 10 et plus, il
  * est enregistré de lui-même dans Téléchargements et « Ouvrir avec » est l'action principale
  * (« Enregistrer » en repli si la copie échoue) ; sur Android 8 et 9, « Enregistrer »
- * ([ReceivedSave]). Le détail technique reste derrière « Détails ».
+ * ([ReceivedSave]). Texte ou lien reçu (ADR 0019, reconnu par le cœur à la fin) : montré comme tel
+ * ([DeliveredBody]), le fichier restant enregistré comme d'habitude. Le détail technique reste
+ * derrière « Détails ».
  *
  * [onExit] : quitter l'écran (appelé une fois la session fermée, tout étant durable).
  */
@@ -468,8 +471,37 @@ private fun DonePage(
     // Session ouverte par l'écran technique (accord manuel) : pas de copie automatique, « Enregistrer ».
     val downloads = ui.simple && ui.final?.passed == true && ReceivedSave.route(Build.VERSION.SDK_INT) == ReceivedSave.Route.DOWNLOADS
     val dl = ui.download
+    val content = DoneContent.of(stage, ff != null, ui.final?.passed == true, ui.delivered)
+    val gestures = remember(context) { SystemGestures(context) }
     MessagePage {
-        if (stage == SimpleRxStage.RECEIVED && ff != null && downloads && dl !is DownloadState.Failed) {
+        if ((content == DoneContent.TEXT || content == DoneContent.LINK) && ff != null) {
+            // Texte ou lien (ADR 0019) : montré d'abord ; le fichier reste enregistré comme
+            // d'habitude (Téléchargements, ou « Enregistrer » sous Android 8 et 9 et en repli).
+            DeliveredBody(ui.delivered, NativeCore::nativeClassifyDelivered, gestures)
+            if (downloads && dl !is DownloadState.Failed) {
+                val line = if (dl is DownloadState.Saved) {
+                    PlainText.rxAlsoInDownloads(dl.name)
+                } else {
+                    val pct = (dl as? DownloadState.Running)?.let { ReceivedSave.percent(it.phase, it.done, it.total) } ?: 0
+                    "${PlainText.RX_SAVING_DOWNLOADS} ${PlainText.percent(pct)}"
+                }
+                Text(line, style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark, textAlign = TextAlign.Center)
+            } else {
+                Text(
+                    if (dl is DownloadState.Failed) ReceivedSave.failureText(dl.failure) else PlainText.RX_KEEP_FILE_LINE,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (dl is DownloadState.Failed) VqBrand.Error else VqBrand.MutedDark,
+                    textAlign = TextAlign.Center,
+                )
+                OutlinedButton(
+                    onClick = { launcher.launch(ff.safeName) },
+                    enabled = ui.export !is ExportState.Running,
+                    modifier = WideButton,
+                ) { Text(PlainText.SAVE) }
+                ExportLine(ui.export)
+            }
+            OutlinedButton(onClick = { leave() }, modifier = WideButton) { Text(PlainText.FINISH) }
+        } else if (stage == SimpleRxStage.RECEIVED && ff != null && downloads && dl !is DownloadState.Failed) {
             Text(PlainText.RECEIVED, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = VqBrand.VerifiedText)
             if (dl is DownloadState.Saved) {
                 Text(PlainText.RX_SAVED_DOWNLOADS, style = MaterialTheme.typography.titleMedium, color = VqBrand.VerifiedText, textAlign = TextAlign.Center)
@@ -516,19 +548,7 @@ private fun DonePage(
                 enabled = ui.export !is ExportState.Running,
                 modifier = WideButton.height(56.dp),
             ) { Text(PlainText.SAVE, style = MaterialTheme.typography.titleMedium) }
-            when (val e = ui.export) {
-                is ExportState.Idle -> Unit
-                is ExportState.Running -> {
-                    val pct = SimpleReceive.percent(e.done, e.total) ?: 0
-                    Text("${PlainText.RX_SAVING} ${PlainText.percent(pct)}", color = VqBrand.MutedDark)
-                }
-                is ExportState.Failed -> Text(PlainText.RX_SAVE_FAILED, color = VqBrand.Error, textAlign = TextAlign.Center)
-                is ExportState.Finished -> Text(
-                    if (e.result.verified) PlainText.RX_SAVED else PlainText.RX_SAVED_BAD,
-                    color = if (e.result.verified) VqBrand.VerifiedText else VqBrand.Error,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            ExportLine(ui.export)
             OutlinedButton(onClick = { leave() }, modifier = WideButton) { Text(PlainText.FINISH) }
         } else {
             Text(PlainText.RX_NOT_VERIFIED, style = MaterialTheme.typography.titleMedium, color = VqBrand.Error, textAlign = TextAlign.Center)
@@ -536,6 +556,24 @@ private fun DonePage(
             OutlinedButton(onClick = { leave() }, modifier = WideButton) { Text(PlainText.FINISH) }
         }
         DetailsBlock(fvm, ui, snap)
+    }
+}
+
+/** État de « Enregistrer » (copie par le sélecteur de documents). */
+@Composable
+private fun ExportLine(export: ExportState) {
+    when (export) {
+        is ExportState.Idle -> Unit
+        is ExportState.Running -> {
+            val pct = SimpleReceive.percent(export.done, export.total) ?: 0
+            Text("${PlainText.RX_SAVING} ${PlainText.percent(pct)}", color = VqBrand.MutedDark)
+        }
+        is ExportState.Failed -> Text(PlainText.RX_SAVE_FAILED, color = VqBrand.Error, textAlign = TextAlign.Center)
+        is ExportState.Finished -> Text(
+            if (export.result.verified) PlainText.RX_SAVED else PlainText.RX_SAVED_BAD,
+            color = if (export.result.verified) VqBrand.VerifiedText else VqBrand.Error,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

@@ -57,6 +57,9 @@ public final class NativeCore {
     public static native String nativeListSessionsJson(String storeDir);
     public static native boolean nativeDeleteSession(String storeDir, String manifestIdHex);
 
+    // Contenu livré (ABI 2.6, ADR 0019) : JSON vorqalux-delivered-1, sans poignée.
+    public static native String nativeClassifyDelivered(String name, byte[] bytes);
+
     // Profil rapide FF1 (ABI 2, lot L8).
     public static native long nativeFastCreate(String storeDir, String configJson);
     public static native void nativeFastDestroy(long handle);

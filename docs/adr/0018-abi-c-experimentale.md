@@ -6,6 +6,9 @@ Date : 2026-12-16 ; Statut : accepté par délégation du propriétaire (pilotag
 Validation du 2026-12-16 : décisions VALIDÉES par le pilote (ABI 3.0 expérimentale, table unique
 des codes, consentement explicite, pas de mode « premier fichier venu »).
 
+Précision du 2026-12-20 (décision 10, liaison JNI de réception dans le contrat de l'ABI 3.x) :
+section « Précision du 2026-12-20 » en fin de document.
+
 ## Contexte
 
 L'étape MIG-10 du plan de migration (`docs/product/SDK_ARCHITECTURE.md` § 17) doit donner une
@@ -144,3 +147,35 @@ ou, à défaut, la plus prudente. Le présent ADR consigne ces choix.
 | Reprendre les codes de l'ABI JNI 2 | conflits C4 de l'analyse (-3, -4, -9, -10 n'ont pas le même sens entre réception et émission) |
 | `accept: first` permis en C | un fichier quelconque serait écrit sans accord, contraire à la consigne de prudence |
 | `cbindgen` pour l'en-tête | dépendance nouvelle ; l'en-tête est court et vérifié par tests |
+
+## Précision du 2026-12-20 : la liaison JNI de réception dans le contrat de l'ABI 3.x
+
+Décision du pilote, par délégation du propriétaire, à la demande d'une application qui embarque
+VORQALUX : elle compile `RxNative.kt` tel quel et appelle les fonctions `vqrx_` et celles de
+`RxNative` sur les mêmes poignées. Les décisions ci-dessus ne sont pas réécrites ; cette section
+complète la décision 10.
+
+- Le nom de la classe `com.vorqalux.sdk.internal.RxNative` (donc les noms des symboles
+  `Java_com_vorqalux_sdk_internal_RxNative_*` exportés par `vorqalux_rx`), la signature JNI de
+  chacune de ses fonctions et le fait que ses poignées sont celles des fonctions `vqrx_` de la même
+  bibliothèque (une seule table, `crates/capi/rx/src/receiver.rs`, appelée par `exports.rs` et par
+  `jni_sdk.rs`) font partie de l'ABI de `vorqalux_rx`. Ils sont versionnés par la même paire
+  majeure.mineure (`VQ_ABI_MAJOR`, `VQ_ABI_MINOR`) et soumis à la MÊME règle que les fonctions
+  `vqrx_`, ni plus stricte ni plus lâche.
+- Aujourd'hui, tant que `VQ_ABI_EXPERIMENTAL` vaut 1 (décision 1, inchangée), une version mineure
+  peut encore changer une signature, de `RxNative` comme des fonctions `vqrx_` ; tout changement
+  est annoncé par le numéro d'ABI et par le `CHANGELOG.md`. Quand le marqueur sera levé (décision
+  du propriétaire), une version mineure n'apportera plus que des ajouts, pour `RxNative` comme pour
+  les fonctions C.
+- Pour un intégrateur : malgré le mot `internal` du paquet, il peut compiler `RxNative.kt` tel
+  quel, pris à une étiquette donnée, et s'appuyer sur `vqrx_check_abi` (ou `nativeCheckAbi`), qui
+  refuse une bibliothèque d'une autre majeure ou d'une mineure plus ancienne que celle demandée.
+  `TxNative` n'est pas visée (non demandé).
+- Garde-fou existant : l'essai `jni_functions_match_the_kotlin_declarations`
+  (`crates/capi/rx/src/entete.rs`, contrôle `jni_signatures` de
+  `crates/capi/testsupport/entete_checks.rs`) vérifie que `RxNative.kt` et le code Rust ont les
+  mêmes noms et les mêmes types JNI. Il garde leur ACCORD, pas leur STABILITÉ : un changement fait
+  des deux côtés à la fois passe. Une liste figée des signatures, comparée par cet essai (un
+  changement y deviendrait visible), viendra avec l'ABI 3.1.
+- État : poignées communes LUES dans le code ; VORQALUX n'a pas construit `libvorqalux_rx.so` pour
+  Android et ne les a pas essayées dans un processus Android (NOT RUN de notre côté).

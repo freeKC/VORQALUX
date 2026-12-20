@@ -22,7 +22,10 @@ const RESERVED: &[&str] = &[
 
 /// Caractères invisibles de mise en forme (contrôle bidirectionnel, largeur nulle, BOM) :
 /// ils permettent de maquiller une extension (`exe.txt` affiché `txt.exe`).
-fn is_invisible_format(c: char) -> bool {
+///
+/// Liste unique du dépôt : [`sanitize_name`] les retire des noms, et le rendu d'affichage d'un
+/// texte livré (`vq_rx::delivered::display_text`, ADR 0019) les remplace par un signe visible.
+pub fn is_invisible_format(c: char) -> bool {
     matches!(
         c,
         '\u{00AD}'

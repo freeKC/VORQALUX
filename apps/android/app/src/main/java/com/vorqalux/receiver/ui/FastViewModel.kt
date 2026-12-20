@@ -18,6 +18,7 @@ import com.vorqalux.receiver.camera.FastCaptureSettings
 import com.vorqalux.receiver.core.FastConfig
 import com.vorqalux.receiver.core.FastFinal
 import com.vorqalux.receiver.core.FastSnapshot
+import com.vorqalux.receiver.core.NativeCore
 import com.vorqalux.receiver.core.NativeError
 import com.vorqalux.receiver.core.StoredSession
 import com.vorqalux.receiver.engine.AppStorage
@@ -165,6 +166,11 @@ data class FastUiState(
     val acceptError: String? = null,
     /** Parcours simple : fichiers refusés pendant cette ouverture de l'écran (identifiants). */
     val refused: Set<String> = emptySet(),
+    /**
+     * Sens du fichier reçu et vérifié, rendu par le cœur à la fin (ADR 0019) : texte ou lien
+     * montrés comme tels ; [Delivered.File] sinon (écran de fin habituel).
+     */
+    val delivered: Delivered = Delivered.File,
 )
 
 /**
@@ -313,7 +319,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
             it.copy(
                 phase = FastPhase.OPENING, cameraId = cameraId, userPaused = false, error = null, info = null,
                 busy = "Ouverture de la session rapide…", final = null, export = ExportState.Idle, download = DownloadState.Idle,
-                simple = simple, active = s, question = null, acceptError = null,
+                simple = simple, active = s, question = null, acceptError = null, delivered = Delivered.File,
             )
         }
         viewModelScope.launch(ctl) {
@@ -557,12 +563,27 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
             }
             if (fin != null) _snapshot.value = fin.snapshot
             Log.i(TAG, "fin : ${fin?.status} ${fin?.reason} sha256_relu=${fin?.finalFile?.sha256Reread}")
-            _ui.update { it.copy(phase = FastPhase.DONE, final = fin, busy = null) }
+            val delivered = classifyDelivered(fin)
+            _ui.update { it.copy(phase = FastPhase.DONE, final = fin, busy = null, delivered = delivered) }
             val u = _ui.value
             if (ReceivedSave.autoSave(Build.VERSION.SDK_INT, u.simple, fin?.passed == true, u.download != DownloadState.Idle)) {
                 saveToDownloads()
             }
         }
+    }
+
+    /**
+     * Sens du fichier reçu (ADR 0019), rendu par le cœur (`nativeClassifyDelivered`) sur le début
+     * du fichier final du stockage privé, lu ici avant toute copie et avant toute suppression de
+     * la session : même chemin sous Android 8 et 9 (le texte ou le lien s'affiche avant
+     * « Enregistrer ») que sous Android 10 et plus. Seulement pour un fichier vérifié (SHA-256
+     * relu égal au manifeste) ; rien n'est ouvert ni copié ici. Fil : ctl.
+     */
+    private fun classifyDelivered(fin: FastFinal?): Delivered {
+        val ff = fin?.finalFile
+        val d = DeliveredContent.forFinal(fin?.passed == true, ff?.safeName, ff?.path?.let(::File), NativeCore::nativeClassifyDelivered)
+        Log.i(TAG, "contenu livré : ${d.javaClass.simpleName}")
+        return d
     }
 
     /**

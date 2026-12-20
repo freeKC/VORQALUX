@@ -96,8 +96,21 @@ seconde après l'apparition de l'avertissement. `stop()`, le bouton d'arrêt, un
 Échap, la sortie du plein écran, le masquage de l'onglet, la fermeture de la page et le retrait de
 l'élément l'arrêtent ; le canvas devient noir dans le gestionnaire de l'événement même.
 
+Après un arrêt, « Recommencer l'envoi » émet le même fichier sous le même manifeste (même
+identifiant, même étiquette), avec le compteur qui suit le dernier état montré : le manifeste ne
+dépend que de la taille, du SHA-256, de la racine de Merkle et du nom du fichier. Un récepteur qui
+garde encore la session de ce fichier peut donc la poursuivre. C'est lu dans le code et couvert
+par les essais natifs du module (compteur continué après un arrêt, états d'une reprise identiques
+octet pour octet à une émission neuve de l'application Android) ; aucun essai n'a vu un vrai
+récepteur poursuivre après un arrêt à l'écran. Après une erreur, ou une fois l'élément retiré, le
+fichier est à choisir de nouveau.
+
 Attributs : `lang` (`fr`, `en`, `auto`), `src` (un fichier proposé par votre site, téléchargé
-seulement au clic), `name`, `no-fullscreen`, `fill`. La propriété `state` et l'attribut
+seulement au clic), `name`, `no-fullscreen`, `fill`. Une application qui montre déjà la page en
+plein écran, dans une vue web embarquée par exemple, peut écrire
+`<vorqalux-sender fill no-fullscreen>` : l'élément couvre la fenêtre et n'affiche aucun bouton de
+plein écran. Les deux attributs sont dans le code depuis la première version publiée de
+l'élément ; aucun n'a été essayé dans une vue web embarquée. La propriété `state` et l'attribut
 `data-state` prennent les valeurs `idle`, `reading`, `preparing`, `ready`, `arming`, `sending`,
 `suspended`, `stopped`, `error`. Les événements, des `CustomEvent` qui remontent :
 `vorqalux-progress`, `vorqalux-ready` (nom, taille, SHA-256, identifiant du manifeste),
@@ -106,7 +119,11 @@ seulement au clic), `name`, `no-fullscreen`, `fill`. La propriété `state` et l
 ## Navigateurs
 
 Chrome 159 et Edge 160 ont passé les contrôles automatiques sans fenêtre ; Chrome 159 a fait les
-essais physiques. Firefox, Safari et les navigateurs mobiles n'ont pas été essayés.
+essais physiques. Firefox, Safari et les navigateurs mobiles n'ont pas été essayés. Les fonctions
+de navigateur dont l'élément a besoin sont listées dans `web/sender/README.md` ; les versions
+minimales des navigateurs ne sont pas établies. L'élément exige un Worker de module, sans repli ;
+une construction pour moteurs anciens, comme le navigateur d'un téléviseur, est reportée, faute
+d'un tel appareil pour l'essayer.
 
 Certains navigateurs brident `requestAnimationFrame` ; une source tierce dit que Safari reste à
 60 Hz sur un écran à 120 Hz. L'élément mesure la cadence, ne saute jamais un état et compte ceux

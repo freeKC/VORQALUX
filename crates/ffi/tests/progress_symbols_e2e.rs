@@ -11,14 +11,14 @@ use std::time::Duration;
 use vq_ffi::session::fast::{FastSession, FastSnapshot, FastSubmit};
 use vq_ffi::session::NativeSession;
 
-/// Version annoncée : mineure 5.
+/// Version annoncée : mineure 5 au moins (6 depuis `nativeClassifyDelivered`, ADR 0019).
 #[test]
 fn version_announces_minor_5() {
-    assert_eq!(vq_ffi::ABI_MINOR, 5);
+    const { assert!(vq_ffi::ABI_MINOR >= 5) };
     let v: serde_json::Value =
         serde_json::from_str(&vq_ffi::session::version_json()).expect("JSON");
     assert_eq!(v["abi"], 2);
-    assert_eq!(v["abi_minor"], 5);
+    assert_eq!(v["abi_minor"], vq_ffi::ABI_MINOR);
 }
 
 /// P0, fichier d'un chunk (C = 1, K = 1024) : pendant la collecte, les octets vérifiés restent à

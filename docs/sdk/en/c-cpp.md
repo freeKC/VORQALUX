@@ -13,11 +13,22 @@ The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx
 functions prefixed `vqrx_`, `vorqalux_tx` exports 19 prefixed `vqtx_`; no symbol is exported by
 both, so an app can ship one direction only. The ABI is 3.0 and the header says
 `VQ_ABI_EXPERIMENTAL 1`: until that becomes 0, a minor version may still change a signature.
+Any such change is announced by the ABI number and in the changelog. The JNI functions that
+`vorqalux_rx` exports for the Kotlin class `com.vorqalux.sdk.internal.RxNative`, which work on
+the same handles as the `vqrx_` functions, are part of the same ABI and follow the same rule
+([android.md](android.md)).
 Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
 2026-12-17). The libraries are also built for iOS (arm64), as a static library, by the pipeline
 that builds the iPhone application, and that application uses them. They have not been built for
 Android or macOS yet.
+
+Each library crate declares a dynamic library only (`cdylib`, in `crates/capi/rx/Cargo.toml` and
+`crates/capi/tx/Cargo.toml`), on purpose: the library has the same name as the Rust facade crate
+(`vorqalux_rx`, `vorqalux_tx`), and no Rust library (`rlib`) of that name is added next to the
+facade's. On Apple systems, the only form tried is the static library that
+`tools/build-ios-libs.sh` builds for the iPhone application, prelinked by default. A dynamic
+framework for iOS or macOS has never been built or tried.
 
 C++ has nothing of its own yet. The header has `extern "C"` guards and can be included from C++
 as is.
@@ -92,7 +103,13 @@ default; `VQRX_CONSENT_EXPECTED_SHA256` accepts in advance the one file with tha
 
 Then submit images. `vqrx_submit_frame` copies the Y plane and returns at once, from any thread;
 `VQ_E_QUEUE_FULL` means that image was dropped and counted, nothing worse. Frames are 2 to 16384
-pixels on each side. Nothing of an offered file is written before `vqrx_confirm`. A session that
+pixels on each side. In ABI 3.0 a frame is an 8-bit luminance plane and nothing else
+(`VQ_PIXEL_Y8`): one byte per pixel, `row_stride` bytes from one row to the next (at least
+`width`), and no field for a pixel stride. Any other `pixel_format` returns
+`VQ_E_INVALID_ARGUMENT`. From an NV12 camera, pass the Y plane as it is, with its row stride. From
+YUY2, where luminance and colour are interleaved, extract the luminance into a Y8 plane before the
+call; the VORQALUX Windows application does the same before handing its webcam frames to its
+receiver. Nothing of an offered file is written before `vqrx_confirm`. A session that
 was accepted, then interrupted, comes back as an offer flagged `VQRX_OFFER_RESUMABLE` and resumes
 only after a new `vqrx_confirm` (or if its SHA-256 is the expected one). With `--interrompre N`
 the example stops after N images without finalizing, which is how the tests exercise that path.

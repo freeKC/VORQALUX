@@ -196,6 +196,13 @@ réservée par la page, 0 par défaut), `--vorqalux-min-height` (240 px par déf
 de plein écran n'apparaissent que si le navigateur le permet (`document.fullscreenEnabled` :
 pas dans une `iframe` sans `allow="fullscreen"`).
 
+**Hôte déjà en plein écran** (application qui montre la page dans une vue web embarquée, par
+exemple) : `<vorqalux-sender fill no-fullscreen>`. `fill` fait couvrir toute la fenêtre à
+l'élément, `no-fullscreen` retire tout bouton de plein écran et la phrase « Plus rapide en plein
+écran. » ; si la vue web n'autorise pas le plein écran, ces boutons se cachent d'eux-mêmes
+(ci-dessus). LU dans le code (`_fsAllowed` et la règle `:host([fill])` de `vorqalux-sender.js`),
+présents depuis `web-v0.3.0` ; jamais essayé dans une vue web embarquée (NOT RUN).
+
 **État** : attribut `data-state` posé par l'élément, propriété `state`, et événement
 `vorqalux-state` à chaque changement. Pour une page qui affiche « prêt », « en cours », « arrêté » :
 
@@ -293,7 +300,10 @@ la taille CSS × `devicePixelRatio`, et l'émission n'a lieu que si cette taille
 (aucun bouton de plein écran, émission dans la page). Essayé : Chrome 159 et Edge 160 sans tête
 (un seul moteur, Chromium, aucune fenêtre affichée) ; Chrome 159 en émission réelle, fenêtre sur
 la dalle d'un portable vers un téléphone (§ 6). Firefox, Safari et les navigateurs mobiles : NOT
-RUN.
+RUN. Versions minimales des navigateurs : non établies (aucun essai hors des deux versions
+ci-dessus). Une construction pour moteurs anciens (Worker classique au lieu d'un Worker de module,
+par exemple dans le navigateur d'un téléviseur) est reportée : aucun appareil de ce type ni aucun
+essai possible ici.
 
 ## 3. Utilisation (visiteur)
 
@@ -313,6 +323,21 @@ RUN.
    écran qui ne vient pas du bouton, le masquage de l'onglet, la fermeture de la page, le retrait
    de l'élément. L'écran redevient noir dans le gestionnaire de l'événement, avant toute autre
    action. Le panneau d'arrêt dit la cause ; « Recommencer l'envoi » est actif après 1,5 s.
+   Après un arrêt, « Recommencer l'envoi » émet le même fichier sous le même manifeste (même
+   identifiant, même étiquette), avec le compteur qui suit le dernier état montré : le manifeste ne
+   dépend que de la taille, du SHA-256, de la racine de Merkle et du nom, sans aléa ni date ; la
+   vitesse peut changer d'un départ à l'autre, pas le manifeste. Un récepteur qui garde encore la
+   session de ce fichier peut donc la poursuivre. LU dans le code (`_stop`, `_start` et
+   `_requestStart` de `vorqalux-sender.js` ; `Engine::start` de `crates/web-tx/src/moteur.rs`,
+   nouvelle session sur les mêmes octets et le même nom). TEST (`crates/web-tx/tests/natif.rs`) :
+   compteur continué après un arrêt, et états émis après une reprise identiques, octet pour octet,
+   à ceux d'une émission Android neuve du même fichier (reprise après un changement de taille) ;
+   page sans tête : reprise par le bouton (§ 6). NOT RUN : un vrai récepteur qui poursuit le
+   fichier après un arrêt et une reprise à l'écran ; la durée pendant laquelle un récepteur garde
+   une session sans signal n'est pas relevée ici. Après une erreur (état `error`) ou le retrait de
+   l'élément, « Recommencer l'envoi » n'est pas proposé et le fichier est à choisir de nouveau :
+   préparé de nouveau sous le même nom, il garde le même manifeste, mais le compteur est tiré de
+   nouveau.
 7. Interruptions sans arrêt (état `suspended`, écran noir, reprise automatique) : changement de
    taille de la zone, dont le passage au plein écran et retour (reprise 400 ms après la fin du
    geste, cadence remesurée), changement de cadence de l'écran de plus de 5 % (fenêtre passée sur

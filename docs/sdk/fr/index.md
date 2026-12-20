@@ -120,8 +120,14 @@ connexion réseau, et l'émetteur ne reçoit rien d'aucun récepteur. Images et 
 analyseurs bornés ; le plus gros fichier accepté par défaut fait 100 Gio.
 
 Ce qui ne l'est pas : aucun débit ni taux de réussite en conditions réelles ; les exemples de ces
-pages tournent sans écran ni caméra. Une version future peut changer les profils ou cesser de les
-lire. Le flux n'est pas chiffré. Les erreurs Rust n'ont pas de code numérique stable (celles de C
+pages tournent sans écran ni caméra. Les profils sont expérimentaux et peuvent changer. Un
+engagement tient, pris par le propriétaire du projet le 2026-12-20 : les récepteurs VORQALUX,
+applications et bibliothèques de réception, liront encore FF1-H pendant douze mois après la
+sortie du profil public. Aucune date n'est fixée pour cette sortie, et rien n'est promis sur la
+durée pendant laquelle les émetteurs produiront du FF1-H ; les autres profils expérimentaux
+peuvent cesser d'être lus par une version future. L'indication du profil et de sa révision dans
+la sortie `*_engine_info_json` de l'interface C est prévue avec l'ABI 3.1, pas faite. Le flux
+n'est pas chiffré. Les erreurs Rust n'ont pas de code numérique stable (celles de C
 et de Kotlin en ont). L'organisation du stockage sur disque n'est pas spécifiée ; ne la lisez pas
 directement.
 

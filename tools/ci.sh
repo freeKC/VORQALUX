@@ -32,6 +32,10 @@
 #      bilan ; un contrôle à vide (aucun fichier, exemption ou section sans effet) échoue.
 #   5 quinquies. python tools/test_check_links.py     BLOQUANT : essais négatifs du contrôle des
 #      liens (lien, ancre, chemin GitHub, table de chemins cassés ; faux dépôt git temporaire).
+#   5 sexies. python crates/rx/tests/contenu_livre/oracle.py --check   BLOQUANT (depuis le
+#      2026-12-18) : oracle Python indépendant de la règle du contenu livré (ADR 0019), relu sur
+#      les vecteurs écrits à la main et sur le corpus engendré ; sans python dans le PATH : NOT
+#      RUN au bilan (les autres contrôles Python échouent alors de toute façon).
 #   6. WebAssembly (MIG-9a), BLOQUANT : cargo build --target wasm32-unknown-unknown
 #      --no-default-features de vq-wire, vq-content, vq-fountain, vq-frame, vq-softfec, vq-p0,
 #      vq-ff1, vq-sched (depuis MIG-9b), vq-phy et vq-fast (depuis MIG-9d), vq-rx (depuis MIG-9c),
@@ -288,6 +292,13 @@ if [ "$wasm_seul" = 0 ]; then
   grep -E '^(exemptés|check_links)' "$sortie/check_links.txt" | sed 's/^/      /'
   etape test_check_links oui py tools/test_check_links.py
   tail -1 "$sortie/test_check_links.txt" | sed 's/^/      /'
+  if command -v python > /dev/null 2>&1; then
+    etape oracle_contenu_livre oui py crates/rx/tests/contenu_livre/oracle.py --check
+    tail -2 "$sortie/oracle_contenu_livre.txt" | sed 's/^/      /'
+  else
+    bilan+=("oracle_contenu_livre : NOT RUN (python absent du PATH)")
+    echo "   oracle_contenu_livre : NOT RUN (python absent du PATH)"
+  fi
 fi
 etapes_wasm
 

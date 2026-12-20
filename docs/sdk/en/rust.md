@@ -189,6 +189,19 @@ If your camera delivers padded rows, copy the plane without the padding first, o
 `ff1::realtime::Ff1Realtime`, which takes a row stride, runs on worker threads and never blocks
 the caller.
 
+### After receiving: text or link
+
+Once the file is published, `delivered::classify_delivered(name, bytes)` tells whether it is an
+ordinary file, a short text (a UTF-8 `.txt` file of at most 64 KiB) or a single `http` or `https`
+address. The function does not read the network and opens nothing. Show a text through
+`display_text`, which makes control and format characters (invisible, bidirectional) visible
+(`is_display_hidden` tells which), and copy the received text as it is. Open a link only on a user gesture, after passing the
+address through `parse_link` again, and open only the address it returns. The file is still
+delivered as before. The Android application uses it, through its JNI bridge, in a version not
+released yet; the rule may change. The test
+cases, readable from any language, are in
+[`vecteurs.json`](../../../crates/rx/tests/contenu_livre/vecteurs.json).
+
 ## Full example: both sides in memory
 
 This is also the end-to-end test of the two crates. A file in memory is sent; each state goes to

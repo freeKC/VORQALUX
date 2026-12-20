@@ -165,6 +165,27 @@ class PlainTextTest {
     }
 
     @Test
+    fun receivedTextOrLinkNamesNoSender() {
+        // ADR 0019 : n'importe quel écran visé par la caméra peut être la source d'un lien ;
+        // l'écran s'intitule « Lien reçu » et ne nomme ni ne suggère aucun expéditeur.
+        assertEquals("Lien reçu", PlainText.RX_LINK_TITLE)
+        assertEquals("Texte reçu", PlainText.RX_TEXT_TITLE)
+        val texts = listOf(
+            PlainText.RX_TEXT_TITLE, PlainText.RX_LINK_TITLE, PlainText.COPY, PlainText.SHARE, PlainText.OPEN_LINK,
+            PlainText.COPIED, PlainText.RX_LINK_SITE, PlainText.RX_LINK_ADDRESS, PlainText.RX_LINK_CHECK,
+            PlainText.RX_LINK_OPEN_NONE, PlainText.RX_LINK_REFUSED, PlainText.RX_SHARE_NONE, PlainText.RX_KEEP_FILE_LINE,
+            PlainText.rxAlsoInDownloads("partage.txt"),
+        )
+        for (t in texts) {
+            assertTrue("« $t » absent de PlainText.all()", t in PlainText.all())
+            val low = t.lowercase(Locale.ROOT)
+            for (w in listOf("expéditeur", "envoyé par", "de la part", "votre contact", "ami", "sûr", "fiable")) {
+                assertTrue("« $w » dans « $t »", tokens(low).windowed(w.split(' ').size).none { it.joinToString(" ") == w })
+            }
+        }
+    }
+
+    @Test
     fun noEmDashInSimpleTexts() {
         assertTrue(simpleTexts().none { it.contains('\u2014') })
     }

@@ -156,7 +156,11 @@ typedef struct vqrx_config {
 #define VQRX_FRAME_HAS_FRAME_NUMBER   (1u << 1)
 #define VQRX_FRAME_HAS_DROPPED_BEFORE (1u << 2)
 
-/* Image caméra : plan de luminance (Y8) seulement en 3.0. */
+/* Image caméra : plan de luminance (Y8) seulement en 3.0 : un octet par pixel, row_stride octets
+   d'une ligne à la suivante, aucun champ de pas de pixel (pas de 1). Tout autre pixel_format est
+   refusé (VQ_E_INVALID_ARGUMENT). NV12 : passer le plan Y tel quel, avec son pas de ligne.
+   YUY2 (luminance et couleur entrelacées) : l'hôte extrait la luminance en un plan Y8 avant
+   l'appel. */
 typedef struct vqrx_frame {
   uint32_t struct_size;            /* sizeof(vqrx_frame) */
   uint32_t present;                /* masque VQRX_FRAME_HAS_* */

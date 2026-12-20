@@ -89,6 +89,8 @@ androidx.core).
 | `engine/FastEngine.kt`, `engine/DeviceMetrics.kt` | session native rapide, fermeture sur un fil de fond (`NativeCloser`) ; relevé à 1 Hz (chauffe, batterie et branchement `EXTRA_PLUGGED`, énergie CALCUL sur les seuls intervalles débranchés, mémoire, CPU par fil) et trace JSONL de mesure |
 | `ui/FastViewModel.kt`, `ui/FastScreen.kt` | écran « Rapide (FF1) » : réglages, capture, fin (SHA-256 relu), magasin `files/receiver-ff1` |
 | `src/debug/…/bench/*` | banc de rejeu FF1 piloté par adb (DÉBOGAGE seulement, absent de l'APK de publication) : `research/tools/ff1_rx_phone.sh` |
+| `ui/DeliveredContent.kt`, `ui/DeliveredBody.kt`, `ui/DeliveredActions.kt` | texte ou lien reçu (ADR 0019) : réponse de `nativeClassifyDelivered` (règle du cœur), garde « seulement après le SHA-256 relu », contenu de l'écran de fin, gestes (« Copier », « Partager », « Ouvrir le lien » revalidé par le cœur, « Copier l'adresse ») appelés seulement dans des `onClick`, effets du système injectés |
+| `src/debug/…/preview/DeliveredPreviewActivity.kt`, `tools/test_delivered_preview.py` | aperçu de l'écran de fin d'un texte ou d'un lien sur émulateur, contenu donné par adb et reconnu par la vraie bibliothèque, gestes journalisés (DÉBOGAGE seulement) ; essai d'interface par adb : rien avant le toucher, un seul geste après |
 
 Mode rapide FF1 et banc de rejeu : `research/reports/FF1_L8_android.md` (essai du script contre un
 faux adb : `bash apps/android/tools/test_ff1_rx_phone.sh`).

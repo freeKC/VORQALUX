@@ -93,8 +93,19 @@ appears. `stop()`, the stop button, a tap on the signal, Escape, leaving full sc
 tab, closing the page and removing the element all stop it; the canvas goes black inside the
 event handler.
 
+After a stop, "Start again" sends the same file under the same manifest (same id, same tag), with
+the counter following the last state shown: the manifest depends only on the file's size,
+SHA-256, Merkle root and name. A receiver that still holds the session of that file can therefore
+carry on with it. This is read in the code and covered by native tests of the module (counter
+carried on after a stop, states after a restart identical byte for byte to a fresh emission by
+the Android app); no test has had a real receiver carry on after a stop on screen. After an error,
+or once the element is removed, the file has to be chosen again.
+
 Attributes: `lang` (`fr`, `en`, `auto`), `src` (a file your site offers, fetched only on click),
-`name`, `no-fullscreen`, `fill`. The property `state` and the attribute `data-state` take the
+`name`, `no-fullscreen`, `fill`. An app that already shows the page full screen, in an embedded
+web view for instance, can write `<vorqalux-sender fill no-fullscreen>`: the element covers the
+window and shows no full-screen button. Both attributes are in the code since the first release
+of the element; neither has been tried in an embedded web view. The property `state` and the attribute `data-state` take the
 values `idle`, `reading`, `preparing`, `ready`, `arming`, `sending`, `suspended`, `stopped`,
 `error`. Events, all bubbling `CustomEvent`s: `vorqalux-progress`, `vorqalux-ready` (name, size,
 SHA-256, manifest id), `vorqalux-state`, `vorqalux-start`, `vorqalux-stop` (with the reason) and
@@ -103,7 +114,10 @@ SHA-256, manifest id), `vorqalux-state`, `vorqalux-start`, `vorqalux-stop` (with
 ## Browsers
 
 Chrome 159 and Edge 160 ran the automatic checks headless; Chrome 159 did the physical tests.
-Firefox, Safari and mobile browsers have not been tried.
+Firefox, Safari and mobile browsers have not been tried. The browser features the element needs
+are listed in `web/sender/README.md`; minimum browser versions have not been established. The
+element needs a module Worker and has no fallback; a build for older engines, such as the browser
+of a television, is postponed, because there is no such device to try it on.
 
 Some browsers throttle `requestAnimationFrame`; a third-party source says Safari stays at 60 Hz on
 a 120 Hz screen. The element measures the rate, never skips a state and counts the ones it had to

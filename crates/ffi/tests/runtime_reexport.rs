@@ -46,8 +46,9 @@ fn constantes_abi_inchangees() {
     assert_eq!(ancien, nouveau);
     // 3 depuis REC-H-01 (champ `ruler_purity` de la configuration rapide) ; 4 depuis la
     // décision du 2026-12-12 (défaut de `ruler_purity` passé à 0.70) ; 5 depuis les champs
-    // `symbols_needed` et `symbols_useful` de l'objet `progress` des instantanés.
-    assert_eq!(nouveau, 5);
+    // `symbols_needed` et `symbols_useful` de l'objet `progress` des instantanés ; 6 depuis la
+    // fonction `nativeClassifyDelivered` (ADR 0019).
+    assert_eq!(nouveau, 6);
 }
 
 #[test]

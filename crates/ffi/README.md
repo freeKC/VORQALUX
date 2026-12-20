@@ -11,6 +11,7 @@ Bibliothèque `libvq_ffi.so` (cdylib) chargée par l'application Android
 | Couche JNI (seul `unsafe` de `vq-ffi`) | `src/jni_api.rs` |
 | Table des handles (identifiants opaques, jamais des pointeurs) | `src/registry.rs` |
 | Banc JNI réel (JVM du PC ou ART du téléphone) | `jvm/com/vorqalux/receiver/core/{NativeCore,JniHarness}.java` |
+| Reconnaissance du contenu livré (ADR 0019, ABI 2.6) : `nativeClassifyDelivered`, JSON de la règle du cœur | `src/delivered.rs` (Rust pur), `src/jni_api.rs` ; essais `tests/delivered.rs` ; banc JNI `jvm/…/DeliveredJniHarness.java` |
 | Banc du cœur sur dossier PNG | `examples/vq_ffi_bench.rs` |
 | Session rapide FF1 (lot L8, ABI 2) : pipeline temps réel + transport vq-rx | `crates/vorqalux-rx/src/runtime/fast/` ; JNI `nativeFast…` dans `src/jni_api.rs` |
 | Épinglage des fils et cœur courant (`sched_setaffinity`, `sched_getcpu`), mesures du processus (`clock_gettime`, `/proc/self/status`) | crate système `crates/vq-sys` (MIG-6 bis : `src/affinity.rs` en code sûr, les deux appels de l'épinglage dans `src/raw.rs`, `src/sysprobe.rs`), réexportée sous `vq_ffi::affinity` et `vq_ffi::sysprobe` (épinglage : Android et Linux 64 bits) |

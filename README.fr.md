@@ -173,7 +173,10 @@ Le site tient le statut de chaque plateforme à jour sur sa
 
 Les versions publiées apparaissent sur la page [Releases](https://github.com/freeKC/VORQALUX/releases)
 de ce dépôt, chacune avec son SHA-256 ; la [page Télécharger](https://vorqalux.com/fr/telecharger/)
-du site dit ce qui est disponible et comment l'installer.
+du site dit ce qui est disponible et comment l'installer. Chaque version publiée a son étiquette
+(`web-v…`, `windows-v…`, `ios-v…`), qui désigne un instantané de tout ce dépôt. Une étiquette
+publiée n'est jamais déplacée ni supprimée, et l'historique de `main` est linéaire, poussé sans
+réécriture ([CHANGELOG.md](CHANGELOG.md#releases-and-tags)).
 
 ## Construire depuis les sources
 

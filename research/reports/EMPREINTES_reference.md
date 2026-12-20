@@ -678,3 +678,35 @@ chemin de sources qui n'existait plus. Après `cargo clean -p vorqalux-desktop`,
 empreinte invariante `9d678fc2df7224443dc80abd017884c3bd64e37a32968eef0b6083c9114e4647` (avant :
 `f4fe7445f5669806768d06700e3ab1711b0b512f9874d48aa9f91d3f78e63d7d`), empreinte globale
 `b86f18234b54490d85d0c9351a37e8d56aca629272d250bd4a89be413d378100`.
+
+## Relevé partiel après la fonction JNI nativeClassifyDelivered (ADR 0019, interface JNI 2.6), 2026-12-20
+
+Relevé PARTIEL sur arbre propre de la révision `cf57b85` (branche `lot/0019-android`) : partie
+`formats`, entrées `formats/abi-jni` et `formats/vecteurs-figes` seulement (`--filtre
+'abi-jni|vecteurs-figes' --sans-construction`, binaires release construits à part sur deux fils
+pour satisfaire le contrôle de présence du script), 2 entrées, 2 OK. Le relevé complet n'a pas
+été rejoué (NOT RUN) : il recompile une trentaine de cibles d'essai sur quatre fils, ce que la
+mémoire du poste ne permettait pas en même temps que les autres lots.
+
+Comparaison à la référence (`comparaison_abi_jni_0019.txt`) : `formats/vecteurs-figes` est
+identique ; `formats/abi-jni` a 4 écarts, tous attendus : `abi_jni.txt` passe de
+`157089d1…` à `6d86cb08…`, `fonctions_rust` et `declarations_kotlin` de 33 à 34, `sha256_noms`
+change. Vérifié ligne à ligne (CALCUL, mêmes expressions régulières sur `b00b1bf` et sur la
+tête) : aucune ligne retirée, deux lignes ajoutées, la fonction Rust
+`Java_com_vorqalux_receiver_core_NativeCore_nativeClassifyDelivered(…, name: JString<'l>, bytes:
+JByteArray<'l>) -> JString<'l>` et sa déclaration Kotlin `nativeClassifyDelivered(name: String,
+bytes: ByteArray): String`. Les 74 autres entrées de la référence sont absentes du relevé partiel
+(comptées comme écarts par la comparaison, sans signification).
+
+Le fichier de réponses de la fonction relu par les essais JVM de l'application
+(`apps/android/app/src/test/resources/delivered-fixtures/classify.json`) est hors des motifs des
+vecteurs figés : il n'entre pas dans `formats/vecteurs-figes`. `abi_minor` passe de 5 à 6 dans
+la sortie de `nativeVersion` et dans l'objet `runtime` de `vqrx_engine_info_json` de l'interface
+C (dont la version 3.0 ne change pas) ; aucune entrée relevée ne hache ces sorties, d'après la
+lecture du script (non vérifié par un relevé complet).
+
+**La référence archivée (`releve.json`, `releve.txt`) n'est PAS remplacée** : elle reste celle de
+la révision `b798a67`. Le relevé partiel est archivé à côté (`releve_partiel_abi_jni_0019.json`
+et `.txt`, empreinte `d79f6b4797e663a681e9f79244b19eee126d68f6920f6054a4d5b41c9e0d254e` pour ces
+deux entrées). Le prochain relevé complet doit trouver, du fait de ce lot, exactement ces 4 écarts
+de `formats/abi-jni` ; il deviendra alors la nouvelle référence.

@@ -596,8 +596,12 @@ pub const ABI_VERSION: u32 = 2;
 /// 2026-12-12, REC-H-01) ; un appelant qui veut l'ancien comportement envoie 0.95. 5 : champs
 /// `symbols_needed` (C·K) et `symbols_useful` (Σ min(symboles complets du chunk, K), K par chunk
 /// vérifié, reprise comprise) dans l'objet `progress` des instantanés P0 et FF1 (progression
-/// exacte de la collecte) ; absents avant 2.5, l'appelant garde alors son estimation.
-pub const ABI_MINOR: u32 = 5;
+/// exacte de la collecte) ; absents avant 2.5, l'appelant garde alors son estimation. 6 :
+/// fonction `nativeClassifyDelivered` de la liaison JNI (ADR 0019, `IND-I2-20`), sans poignée :
+/// JSON `vorqalux-delivered-1` de la règle `crate::delivered::classify_delivered` ; aucun champ
+/// ni aucun comportement existant ne change ; une bibliothèque plus ancienne lève
+/// `UnsatisfiedLinkError` à son premier appel.
+pub const ABI_MINOR: u32 = 6;
 
 /// Version et ABI (contrat de `nativeVersion`).
 #[derive(Debug, Clone, Serialize)]

@@ -1,0 +1,383 @@
+{
+ "contexte": {
+  "arbre": [],
+  "binaires": {
+   "vorqalux-lab.exe": "f5dc38f4bee4cb283f08488f126d980ea1e85559a24bb10d3ab360f7003e3e08",
+   "vorqalux.exe": "690a457607f1597a5aeefb5f5dfbd444fb2b8805b4525058fa94d23dc2246001",
+   "vq_ffi_fast_replay.exe": "cb664fefc60ad4ce8db14d97f8b21f706a4afba7cbdcdc77f8811deba6746d10"
+  },
+  "binaires_reconstruits": false,
+  "construction": "non demandée (--sans-construction)",
+  "options": {
+   "filtre": "abi-jni|vecteurs-figes",
+   "labreplay": false,
+   "sans_construction": true
+  },
+  "parties": [
+   "formats"
+  ],
+  "revision": "cf57b85f2c25af70bae11da3bae5a7add030bee7",
+  "script_sha256": "26333b3288c15c5d8f5528602d950e8eeafd562203279e2c0fbfd0d7fcf01dcb",
+  "variables": {
+   "VORQALUX_BASH": false,
+   "VORQALUX_FR3": false,
+   "VORQALUX_FR3_FICHIER": false,
+   "VORQALUX_FR3_SHA256": false
+  },
+  "versions": {
+   "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+   "python": "3.11.9",
+   "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  }
+ },
+ "empreinte_globale": "d79f6b4797e663a681e9f79244b19eee126d68f6920f6054a4d5b41c9e0d254e",
+ "empreinte_invariante": "d79f6b4797e663a681e9f79244b19eee126d68f6920f6054a4d5b41c9e0d254e",
+ "entrees": [
+  {
+   "champs_retires": [],
+   "commandes": [],
+   "description": "ABI JNI : signatures `fn Java_*` de crates/ffi/src et `external fun` de NativeCore.kt (expressions régulières, triées)",
+   "fichiers": [
+    {
+     "nom": "abi_jni.txt (signatures relevées, espaces normalisés)",
+     "normalisation": "texte, fins de ligne LF",
+     "octets": 7853,
+     "role": "sortie",
+     "sha256": "6d86cb08e16699b2b5432089e332d4b4c1f136bd95c406a6d8fae0c064a63daa"
+    }
+   ],
+   "invariant": true,
+   "nature": "CALCUL",
+   "nom": "formats/abi-jni",
+   "partie": "formats",
+   "sha256": "55069ffbc7755777af63a69856b4c1ae98b9202cddbeb45cf3b7a6bf1123d6b8",
+   "statut": "OK",
+   "valeurs": {
+    "declarations_kotlin": 34,
+    "fonctions_rust": 34,
+    "memes_noms": true,
+    "sha256_noms": "efacac4398a74794b05a2cfda32d3259e5dea04bd6c73f6b292e4cd5d1e63886"
+   }
+  },
+  {
+   "champs_retires": [],
+   "commandes": [
+    "git ls-files -z -- 'docs/spec/fixtures/*' 'crates/*/tests/vectors/*' 'crates/*/tests/oracle/*' 'tools/sim/fixtures/*' 'apps/cli/tests/fixtures/**' 'apps/android/app/src/test/resources/native-fixtures/*' 'apps/android/app/src/testDebug/resources/bench-fixtures/**' docs/spec/reference_vectors.py docs/spec/research_vectors.py docs/spec/v3_vectors.py"
+   ],
+   "description": "SHA-256 des vecteurs figés suivis par git (octets tels quels)",
+   "fichiers": [
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/fast_final_multi_two_sources.json",
+     "normalisation": "aucune",
+     "octets": 20883,
+     "role": "vecteur figé",
+     "sha256": "4c37584a6901d202a94e66bb528189ff54882a2bcbab02748a75373ebeb3f4a4"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/fast_final_strict.json",
+     "normalisation": "aucune",
+     "octets": 14662,
+     "role": "vecteur figé",
+     "sha256": "4ab61364db9cfbf0f0d73a320230984b3135af9af10b9051c5f4ed435ca56356"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/fast_final_x1_12tours.json",
+     "normalisation": "aucune",
+     "octets": 14936,
+     "role": "vecteur figé",
+     "sha256": "fde60dd6946a530728d9c53412a5db772a079a312773c0ca13081165c4005093"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/fast_trace_progress_line.json",
+     "normalisation": "aucune",
+     "octets": 8962,
+     "role": "vecteur figé",
+     "sha256": "1998bb8673c7526bd1db90756971647ae768b3e9389e3b7d9c0ddf0f12b0dea7"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/finalize.json",
+     "normalisation": "aucune",
+     "octets": 367,
+     "role": "vecteur figé",
+     "sha256": "f14a137f4c19365292e2e5589c63e67dceaf739b9cbcd58d86578fb7612854ee"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/sessions.json",
+     "normalisation": "aucune",
+     "octets": 499,
+     "role": "vecteur figé",
+     "sha256": "fae63fa3e208e8b6461df4dd00e146324fbfb29bcfe4fc682c888b679b8940f4"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/snapshot_await_confirmation.json",
+     "normalisation": "aucune",
+     "octets": 6225,
+     "role": "vecteur figé",
+     "sha256": "3211138a1e279dd34787587dded05cbf3020d3a0838d8513a4c7782cdb2ab736"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/snapshot_complete.json",
+     "normalisation": "aucune",
+     "octets": 6781,
+     "role": "vecteur figé",
+     "sha256": "b7198a00ecd76ec5beb35e8f570b8f837c80fd8ce6f20a3bfad6cadb9cd5f703"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/snapshot_diagnostics_tiles.json",
+     "normalisation": "aucune",
+     "octets": 8264,
+     "role": "vecteur figé",
+     "sha256": "9b4426d5cd4c0022c66fec5176412d78e092cb7cf748fc3d13d7c33ae7a056d7"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/snapshot_frame_dump.json",
+     "normalisation": "aucune",
+     "octets": 8183,
+     "role": "vecteur figé",
+     "sha256": "2daaa29db36d73615f68e10c547000002d4059283640f1eb607583a1bef75a29"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/snapshot_funnel.json",
+     "normalisation": "aucune",
+     "octets": 11773,
+     "role": "vecteur figé",
+     "sha256": "80841a1b78c99a2e327553a27f891d0313863e85eafd94014b2fca9ce2830e32"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/snapshot_funnel_resumed.json",
+     "normalisation": "aucune",
+     "octets": 11718,
+     "role": "vecteur figé",
+     "sha256": "02e39656ed6d82cbd86c5f22380eebbeeb4313923cd2793389d7357969f2566c"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/snapshot_receiving.json",
+     "normalisation": "aucune",
+     "octets": 6276,
+     "role": "vecteur figé",
+     "sha256": "23cd64ee9da0666b1502a3910e3cbf5084a2e2d2efa603de3d04101abfbc412a"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/snapshot_searching.json",
+     "normalisation": "aucune",
+     "octets": 5474,
+     "role": "vecteur figé",
+     "sha256": "0fd74c122da5e277533c9398ba452d203b94c9a913d56340243cb04107365d8f"
+    },
+    {
+     "nom": "apps/android/app/src/test/resources/native-fixtures/version.json",
+     "normalisation": "aucune",
+     "octets": 174,
+     "role": "vecteur figé",
+     "sha256": "5a8814308bae979917c19bcb6cbe564e0d66c4c96ef8b20b43d6a70902920c2a"
+    },
+    {
+     "nom": "apps/android/app/src/testDebug/resources/bench-fixtures/extrait/frames.jsonl",
+     "normalisation": "aucune",
+     "octets": 6141,
+     "role": "vecteur figé",
+     "sha256": "238ed8c0d1673a0118a0e99054d4eb38f2d77c4c120a92a6a0d1ae62d3876411"
+    },
+    {
+     "nom": "apps/android/app/src/testDebug/resources/bench-fixtures/extrait/meta.json",
+     "normalisation": "aucune",
+     "octets": 669,
+     "role": "vecteur figé",
+     "sha256": "9d02481aac28060a4a8a482e0b179152f4bf80f3e3e39b5de0ceab8c320dfcd6"
+    },
+    {
+     "nom": "apps/cli/tests/fixtures/m3_essai2/README.md",
+     "normalisation": "aucune",
+     "octets": 738,
+     "role": "vecteur figé",
+     "sha256": "b2dda69f8df695cd5e752f847e0d5c52fd059dbfe5a2358e4bc3718cde68d992"
+    },
+    {
+     "nom": "apps/cli/tests/fixtures/m3_essai2/m3_essai2_trace_apres_reprise.jsonl",
+     "normalisation": "aucune",
+     "octets": 1926820,
+     "role": "vecteur figé",
+     "sha256": "864d2f0983085937554108740ee6c87516f45169c3dca6a3786f537bdcb0dc76"
+    },
+    {
+     "nom": "apps/cli/tests/fixtures/m3_essai2/m3_essai2_trace_avant_arret.jsonl",
+     "normalisation": "aucune",
+     "octets": 610367,
+     "role": "vecteur figé",
+     "sha256": "04976bf1e31ee4922e2400e6a181df45f63c585ed9cfd2b665b6451e8b9d3285"
+    },
+    {
+     "nom": "apps/cli/tests/fixtures/m3_essai2/m3_essai2_tx.json",
+     "normalisation": "aucune",
+     "octets": 3201,
+     "role": "vecteur figé",
+     "sha256": "c8a68722aff641367d6f3d8696bb9475628fd92d26e5cb8f8913739ebf0e8625"
+    },
+    {
+     "nom": "apps/cli/tests/fixtures/txlog_simulate/README.md",
+     "normalisation": "aucune",
+     "octets": 2269,
+     "role": "vecteur figé",
+     "sha256": "e85619a08d02e7b638df8bc976208f53d7de8d563fe6c08b1e19394c4fd5603c"
+    },
+    {
+     "nom": "apps/cli/tests/fixtures/txlog_simulate/bilan.json",
+     "normalisation": "aucune",
+     "octets": 4616,
+     "role": "vecteur figé",
+     "sha256": "2fc5204f9303ba1c3866956e203671110f770cb046cb56620548a8b6a702474d"
+    },
+    {
+     "nom": "apps/cli/tests/fixtures/txlog_simulate/journal.jsonl",
+     "normalisation": "aucune",
+     "octets": 175197,
+     "role": "vecteur figé",
+     "sha256": "59b2b22833014d93537064fe30e5d16702cabe7bcf27e15f10a7f05ca063e6dd"
+    },
+    {
+     "nom": "crates/fast/tests/vectors/ff1_golden_vectors.txt",
+     "normalisation": "aucune",
+     "octets": 1771,
+     "role": "vecteur figé",
+     "sha256": "76c288420907bd87bd23c02015ac058cb4342036c741db14e891bb5b5da9a3e5"
+    },
+    {
+     "nom": "crates/fast/tests/vectors/lab_frame_vectors.txt",
+     "normalisation": "aucune",
+     "octets": 1382,
+     "role": "vecteur figé",
+     "sha256": "1036c2fd0418a3291494b6e0672e3e664b33a16f78cc2c5544f84767eeb7b011"
+    },
+    {
+     "nom": "crates/fast/tests/vectors/lab_front_vectors.txt",
+     "normalisation": "aucune",
+     "octets": 37431,
+     "role": "vecteur figé",
+     "sha256": "3eb61e71ffde9cc443cda7c2227f6043b123deb5ac0e95ace00eae1c277c6c63"
+    },
+    {
+     "nom": "crates/rx/tests/vectors/README.md",
+     "normalisation": "aucune",
+     "octets": 479,
+     "role": "vecteur figé",
+     "sha256": "b9cc7d0dcbf976c36ac1c3c988dbb98825432625030c11c52e7ca2b2c51cdbf3"
+    },
+    {
+     "nom": "crates/rx/tests/vectors/r2_t8_c3.csv",
+     "normalisation": "aucune",
+     "octets": 1865,
+     "role": "vecteur figé",
+     "sha256": "4be043e4eed77dc7c504aef731ea2980e24f367bd1530843b2c8b5067d511521"
+    },
+    {
+     "nom": "crates/rx/tests/vectors/storage_ops.txt",
+     "normalisation": "aucune",
+     "octets": 7396,
+     "role": "vecteur figé",
+     "sha256": "8dcb0602e1e232a06a01a9ad242f799618ddd3f12fefff8861d3c50266cd6bcb"
+    },
+    {
+     "nom": "crates/sched/tests/oracle/r1s_vectors.py",
+     "normalisation": "aucune",
+     "octets": 1690,
+     "role": "vecteur figé",
+     "sha256": "65304f064ec529de82501f1d9d58aafab653a67d69f556eababf19d3dd201699"
+    },
+    {
+     "nom": "crates/softfec/tests/vectors/int_decoder_vectors.txt",
+     "normalisation": "aucune",
+     "octets": 11537,
+     "role": "vecteur figé",
+     "sha256": "6789e623989198ec899b7c24f2d9c6abba8fe7d4edafce75a5b3a7649e93f4da"
+    },
+    {
+     "nom": "crates/softfec/tests/vectors/lab_ldpc_ff1_hr_vectors.txt",
+     "normalisation": "aucune",
+     "octets": 47583,
+     "role": "vecteur figé",
+     "sha256": "818f7ccb4d9a18abeee2fe7c60e24c56e9dd689bd26d2b1443478746438b92ca"
+    },
+    {
+     "nom": "crates/softfec/tests/vectors/lab_ldpc_ff1_vectors.txt",
+     "normalisation": "aucune",
+     "octets": 35203,
+     "role": "vecteur figé",
+     "sha256": "dc4c53aa715388624bde10907273d4e30935c4dfd5f5aa2f9dee7334306238b0"
+    },
+    {
+     "nom": "crates/softfec/tests/vectors/lab_ldpc_vectors.txt",
+     "normalisation": "aucune",
+     "octets": 84397,
+     "role": "vecteur figé",
+     "sha256": "8befb65219596ebeee756163db5dfff797653b90e8388dcef379cb63aeecf3f3"
+    },
+    {
+     "nom": "docs/spec/fixtures/research_v2.json",
+     "normalisation": "aucune",
+     "octets": 13279,
+     "role": "vecteur figé",
+     "sha256": "2d6d7c4bd0ca304f921be304ebbc488a1ded6ef8f6eeccf3a16ce9f743bf3c37"
+    },
+    {
+     "nom": "docs/spec/fixtures/research_v3.json",
+     "normalisation": "aucune",
+     "octets": 4916,
+     "role": "vecteur figé",
+     "sha256": "ef24b26c3860e940c326dba3d75f740d8d5a927f9352b197c9555488204ae948"
+    },
+    {
+     "nom": "docs/spec/fixtures/v1.json",
+     "normalisation": "aucune",
+     "octets": 7032,
+     "role": "vecteur figé",
+     "sha256": "632f55b927ffb4cef9f3f5eda1d47058480ca636684bc05d9cc787578ba6355a"
+    },
+    {
+     "nom": "docs/spec/reference_vectors.py",
+     "normalisation": "aucune",
+     "octets": 5612,
+     "role": "vecteur figé",
+     "sha256": "6074f2010b79a683397fc3dcff0df904541b2c168235e34e529d8925d2ba5d56"
+    },
+    {
+     "nom": "docs/spec/research_vectors.py",
+     "normalisation": "aucune",
+     "octets": 4525,
+     "role": "vecteur figé",
+     "sha256": "05b9e49a29dfee58b19a031a716ec7b07af4947204ade8e65cdb1763160e3fa8"
+    },
+    {
+     "nom": "docs/spec/v3_vectors.py",
+     "normalisation": "aucune",
+     "octets": 4887,
+     "role": "vecteur figé",
+     "sha256": "ce7ce8b84fe40e6da591ac6f21f630a02b59ea2d12f672c38496f95bf501806f"
+    },
+    {
+     "nom": "tools/sim/fixtures/aruco_4x4_50.json",
+     "normalisation": "aucune",
+     "octets": 2013,
+     "role": "vecteur figé",
+     "sha256": "aeca5f2ad6261d4547b765b0b8291b778c34561313dd32a4d5953d295652b0c6"
+    },
+    {
+     "nom": "tools/sim/fixtures/p0_canvas.json",
+     "normalisation": "aucune",
+     "octets": 15936,
+     "role": "vecteur figé",
+     "sha256": "f45f870ce0a80da0d062d1f60f9e3c2373959e9318e247f5163a178811c806bf"
+    }
+   ],
+   "invariant": true,
+   "nature": "CALCUL",
+   "nom": "formats/vecteurs-figes",
+   "partie": "formats",
+   "sha256": "35e5a8787cf21a6ec2ee0a98178a9ecd4c7670dda4570155b4637e88e3562f29",
+   "statut": "OK",
+   "valeurs": {
+    "fichiers": 43
+   }
+  }
+ ],
+ "format": "vorqalux-empreintes-1"
+}

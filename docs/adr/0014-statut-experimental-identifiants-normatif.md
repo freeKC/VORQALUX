@@ -11,6 +11,9 @@ quelle la décision V1 de l'audit de protocole, déjà retenue le même jour (`S
 I0-bis) ; tranche V4, V6 et le principe de V3. Le format de V3, ainsi que V2 et V5, restent aux lots
 `IND-I3-00` et `IND-I1-14` (§ 5 ci-dessous).
 
+Précision du 2026-12-20 (décision du propriétaire, durée de lecture de FF1-H par les récepteurs) :
+section « Précision du 2026-12-20 » en fin de document.
+
 Portée : un texte. **Aucun code, aucun format, aucun registre, aucun identifiant n'est modifié.**
 Les binaires et le registre de la séance G ne changent pas.
 
@@ -356,3 +359,18 @@ inexact, reste en l'état jusqu'à un commit dédié d'un lot qui touche `crates
 ## Attributions postérieures
 
 Aucune au 2026-12-06. Format d'une ligne : date ; espace ; valeur ; sens ; ADR et commit ; lot.
+
+## Précision du 2026-12-20 : durée de lecture de FF1-H par les récepteurs
+
+Décision du propriétaire du 2026-12-20, à la demande d'une application qui embarque VORQALUX. Les
+décisions ci-dessus ne sont pas réécrites : FF1-H reste EXPÉRIMENTAL HISTORIQUE, gelé et rejouable
+(§ 1), et le futur profil public aura ses propres identifiants.
+
+- Engagement : les récepteurs VORQALUX (applications et bibliothèques de réception) liront encore
+  FF1-H pendant douze mois après la sortie du profil public.
+- Ce que l'engagement ne couvre pas : l'émission (rien n'est promis sur la durée pendant laquelle
+  les émetteurs produiront FF1-H) ; la date de sortie du profil public, qui n'est pas fixée ; les
+  autres profils du tableau du § 1, pour lesquels rien ne change.
+- Identifiant du profil et de sa révision dans la sortie de `vqrx_engine_info_json` et de
+  `vqtx_engine_info_json` (aujourd'hui `"profiles": ["FF1"]`, sans révision) : prévu avec l'ABI C
+  3.1, pas fait.
