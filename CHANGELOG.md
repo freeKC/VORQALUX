@@ -24,7 +24,7 @@ lightweight tags (no annotation, no signature).
 ### Status on 2026-12-18
 
 - Android application published on Google Play (production) on 2026-12-16 with version 0.3.2;
-  version 0.3.3 online since 2026-12-18.
+  version 0.3.3 online since 2026-12-18, version 0.3.4 since 2026-12-20.
 - Windows application 0.3.0: signed installer published as the GitHub release `windows-v0.3.0`.
 - Web sender online on vorqalux.com; its archive is the GitHub release `web-v0.3.0`.
 - iPhone application 0.3.2 (`apps/ios`): built, signed and archived by the Codemagic workflow
@@ -63,7 +63,7 @@ lightweight tags (no annotation, no signature).
 ### Added
 
 - Recognition of a delivered file as a file, a short text or a single link (not released; only
-  the Android application calls it, from version 0.3.4, not released yet):
+  the Android application calls it, from version 0.3.4):
   `vorqalux_rx::delivered::classify_delivered`, a pure function of
   the receive core (`crates/rx/src/delivered.rs`) applied after the SHA-256 check. A `.txt`
   file of at most 64 KiB of valid UTF-8 is a text; a text that is one `http` or `https`
@@ -107,8 +107,10 @@ lightweight tags (no annotation, no signature).
 
 ### Android application
 
-- 0.3.4 (versionCode 8, prepared on 2026-12-20: release bundle built, not signed and not sent
-  to Google Play yet; `libvq_ffi.so`, JNI interface 2.6, rebuilt from the code of this version;
+- 0.3.4 (versionCode 8; release build tried on a Galaxy S24+ on 2026-12-20; sent to Google Play
+  review for production on 2026-12-20 and published on Google Play the same day; the version
+  installed from Google Play has not been tried on a phone yet; `libvq_ffi.so`, JNI interface
+  2.6, rebuilt from the code of this version;
   `libvq_ffi_tx.so` is the build of 2026-12-13, the same file as in 0.3.3), two changes, the
   focus fix and the text and link screen. Focus: fix for receive sessions that stayed "blind"
   (no file offered while the screen was sending) until the phone was rotated or the application
@@ -142,8 +144,12 @@ lightweight tags (no annotation, no signature).
   vorqalux.com: 14 receptions out of 14, each with an identical SHA-256. Touching Receive with the
   phone about 10 cm from the screen, then stepping back without rotating it: received 3 times out
   of 3, while 0.3.3 from Google Play received nothing within 30 s, twice. The log shows continuous
-  focus working under manual exposure on that phone. The release build has not been tried on a
-  phone, and no other phone has been tried.
+  focus working under manual exposure on that phone. The release build of 0.3.4, installed
+  directly (not from Google Play), was then tried on the same phone: 3 receptions out of 3,
+  including twice the same close-then-step-back test, each with an identical SHA-256. The first
+  camera opening after installing it failed once ("Error configuring streams") and the
+  application restarted the camera by itself within 0.25 s; the cause is not known. No other
+  phone has been tried.
 - 0.3.4, text and link screen: when a received file is a short
   text or a single web link (ADR 0019), the end of the Receive screen shows it as such (labels
   in French, like the rest of the application). A text is shown read only, with invisible and

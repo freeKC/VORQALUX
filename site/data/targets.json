@@ -1,6 +1,6 @@
 {
   "_doc": "SEUL fichier à modifier à chaque release. Statuts admis : available, beta, experimental, in_progress, planned. Un canal (channels) dont l'url n'est pas null est un lien de téléchargement public : ses instructions d'installation (install) s'affichent alors. Ne jamais mettre ici le lien réservé aux testeurs de Google Play. Voir site/README.md.",
-  "updated": "2026-12-19",
+  "updated": "2026-12-21",
   "status_labels": {
     "available": {
       "en": "Available",
@@ -34,14 +34,14 @@
       },
       "name": "Android",
       "status": "available",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "role": {
         "en": "Send and receive",
         "fr": "Envoyer et recevoir"
       },
       "summary": {
-        "en": "Version 0.3.3 is on Google Play. It sends a file with the phone screen and receives with the camera; a received file is saved to Downloads and opens with the application of your choice.",
-        "fr": "La version 0.3.3 est sur Google Play. Elle envoie un fichier par l'écran du téléphone et reçoit par la caméra ; un fichier reçu est enregistré dans Téléchargements et s'ouvre avec l'application de votre choix."
+        "en": "Version 0.3.4 is on Google Play. It sends a file with the phone screen and receives with the camera; a received file is saved to Downloads and opens with the application of your choice.",
+        "fr": "La version 0.3.4 est sur Google Play. Elle envoie un fichier par l'écran du téléphone et reçoit par la caméra ; un fichier reçu est enregistré dans Téléchargements et s'ouvre avec l'application de votre choix."
       },
       "requirements": {
         "en": "Android 8.0 or later, with a camera. Only permission: camera. No internet access. Interface in French for now.",
@@ -53,12 +53,12 @@
           "name": "Google Play",
           "url": "https://play.google.com/store/apps/details?id=com.vorqalux.app",
           "state": {
-            "en": "Published on 16 December 2026; version 0.3.3 since 18 December 2026.",
-            "fr": "Publiée le 16 décembre 2026 ; version 0.3.3 depuis le 18 décembre 2026."
+            "en": "Published on 16 December 2026; version 0.3.4 since 20 December 2026.",
+            "fr": "Publiée le 16 décembre 2026 ; version 0.3.4 depuis le 20 décembre 2026."
           },
           "state_published": {
-            "en": "Published on 16 December 2026; version 0.3.3 since 18 December 2026.",
-            "fr": "Publiée le 16 décembre 2026 ; version 0.3.3 depuis le 18 décembre 2026."
+            "en": "Published on 16 December 2026; version 0.3.4 since 20 December 2026.",
+            "fr": "Publiée le 16 décembre 2026 ; version 0.3.4 depuis le 20 décembre 2026."
           },
           "install": {
             "en": [

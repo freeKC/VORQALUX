@@ -166,18 +166,65 @@ session sans signal, n'ont pas été essayés : NOT RUN.
 refusé avant toute émission (« Fichier trop gros : 32,0 Mio au plus. », événement `vorqalux-error`,
 `where: prepare`). C'est la limite écrite de l'émetteur Web (32 Mio, `web/sender/README.md`).
 
+## 8. Contrôle du paquet de publication 0.3.4 (exp9, 22 h 11 à 22 h 14)
+
+Ajouté après la séance du soir. Paquet essayé : `vorqalux-0.3.4-8-release-cle-envoi.apk`, build
+`release` de la 0.3.4 (versionCode 8) signé avec la clé d'envoi, 19 540 863 octets, SHA-256
+`319cbbf3f46a226203759f48cd751032dbdccb1a9fc458f44224a15c84731a90` (relu sur le fichier), même
+code et mêmes bibliothèques que le bundle envoyé à Google Play (`vorqalux-0.3.4-8.aab`, SHA-256
+`5e545046…1071` ; d'après la préparation du paquet, hors dépôt). Le Play Store du téléphone ne
+proposait pas la mise à jour du canal de test interne (DÉDUIT de l'absence du bouton : le compte du
+téléphone n'y est pas testeur). À la demande du propriétaire, « VORQALUX debug » a été désinstallée
+(ses traces gardées hors dépôt), puis la 0.3.3 du Play Store, dont la signature diffère de la clé
+d'envoi ; le paquet a été installé à la place (installation et permission de la caméra données par
+`adb`, rapporté par le pilote, hors journal). Cette copie ne recevra pas les mises à jour de la
+boutique.
+
+Émission : Rapide plein écran (trame 3184 × 1650, 1007,8 Kio/s annoncés), ininterrompue de
+22:11:51 à 22:13:29 (99,6 s) pour P1 et P2, puis la note de texte. MESURE :
+
+| Essai | Fichier | Consigne de recul (poste) | Signal vu (tél.) | Accepté (tél.) | Fin | Accepté → PASS | États perdus |
+|---|---|---|---|---|---|---|---|
+| P1, de près à environ 10 cm puis recul sans tourner | 4 Mio | 22:12:45 | 22:12:50.560 | 22:12:52.265 | PASS | 3,58 s | 9 (1 abandonné, 8 jamais vus) |
+| P2, idem | 4 Mio | 22:13:13 | 22:13:17.683 | 22:13:18.452 | PASS | 4,17 s | 2 (2, 0) |
+| Note de texte, visée directe | 76 octets | sans objet | 22:13:45.913 | 22:13:45.625 | PASS, « contenu livré : Text » | 0,57 s | aucune |
+
+Trois réceptions sur trois sessions ; SHA-256 relu identique à celui de la page (`4ada8e01…5c27` deux
+fois, `50e91dbd…0e1c`). Point de mise au point : 11,30 et 13,71 dioptries de près, 3,06 et 2,92
+dioptries au « signal vu » ; P1 au cas « AF en mouvement » puis « point net après 28 ms d'attente »,
+P2 au cas « point net » ; verrous confirmés en `af_state=4` les deux fois. « Signal vu » 5,6 et 4,7 s
+après le début de la consigne de recul (deux horloges).
+
+Erreur de la caméra à la première ouverture (MESURE, vue une fois) : dans P1, à 22:12:40.344, une
+seconde après le premier démarrage de la caméra depuis l'installation, « caméra : création de session
+impossible : CAMERA_ERROR (3) : … Error configuring streams: Broken pipe (-32) », puis 0,24 s plus
+tard « caméra rapide relâchée » et « démarrage de la caméra rapide », et une capture normale à
+22:12:43.126. L'application s'en est remise seule, avant la consigne de recul : ce n'est pas une
+rotation (le bilan automatique du script classe P1 « caméra relancée (rotation), essai nul » : erreur
+de classement du script, l'essai est valide). Cause non établie (première ouverture après
+l'installation et l'octroi de la permission par `adb` ?) ; à surveiller.
+
+Google Play (hors séance, journaux d'envoi hors dépôt) : le bundle signé `vorqalux-0.3.4-8.aab` a été
+posé sur le canal de test interne, puis promu en production sans nouvel envoi du bundle vers 22 h 15 ;
+la Vue d'ensemble de la publication a été lue avant chaque envoi (dernière publication le
+18 décembre, rien en examen) ; relecture après la promotion : la production porte le versionCode 8.
+État : EN EXAMEN chez Google, pas en ligne ; la 0.3.3 reste la version publique jusqu'à
+l'approbation.
+
 ## Ce que cette séance ne dit pas (NOT RUN)
 
 - R7 : aucun fichier de plus de 30 Mio (ni de 30 à 32 Mio depuis le navigateur, ni depuis
   l'application Windows en émetteur) ; pas d'écran à 60 Hz ; pas de téléphone vers téléphone ; pas de
   téléphone de milieu de gamme ; pas de webcam.
 - R18 : aucun iPhone.
-- Le build `release` de la correction n'a pas tourné sur téléphone : seul le build `debug` a été
-  essayé.
+- Build `release` de la correction sur téléphone : NOT RUN au soir, MESURÉ ensuite avec le paquet de
+  publication 0.3.4 (§ 8, trois réceptions sur trois).
+- Paquet 0.3.4 installé depuis Google Play : NOT RUN (pas encore en ligne).
+- Émission « Envoyer » avec le paquet 0.3.4 : NOT RUN.
 - Aucun autre téléphone que le S24+, aucune autre distance ni lumière que celles du bureau du
   propriétaire.
-- L'application du Play Store reste la 0.3.3, avec le défaut, tant qu'une nouvelle version n'est pas
-  publiée.
+- L'application du Play Store reste la 0.3.3, avec le défaut, tant que la 0.3.4 n'est pas approuvée
+  et en ligne.
 - Rotation volontaire en paysage puis en portrait pendant une recherche (étape 3 de la fiche) : vue
   seulement à travers les relances involontaires de A1 et A2.
 
@@ -192,6 +239,8 @@ navigateur sans tête sur la machine Linux, et `sdk_jvm` NOT RUN là-bas.
 Hors dépôt, sur le poste : `D:/dev/VORQALUX/work/seance_2026-12-20/journaux/` (`exp5.log` à
 `exp8.log` : voix du poste, événements de la page, lignes `TEL` du journal du téléphone ; scripts
 `exp5.py` à `exp8.py` ; `evenements_exp5.json` à `evenements_exp8.json`, événements cumulés de la page
-depuis l'après-midi). Fiche d'essai : `D:/dev/VORQALUX/work/lot_mise_au_point/COMPTE_RENDU.md`, § 6.
+depuis l'après-midi ; pour le § 8 : `exp9.log`, `exp9.py`, `evenements_exp9.json`). Paquet 0.3.4 et
+journaux d'envoi à Google Play : `D:/dev/VORQALUX/work/release_android_8/` (`PREPARATION.md`,
+`envoi_test_interne.txt`, `envoi_production.txt`). Fiche d'essai : `D:/dev/VORQALUX/work/lot_mise_au_point/COMPTE_RENDU.md`, § 6.
 Diagnostic du défaut : `D:/dev/VORQALUX/work/seance_2026-12-20/DIAGNOSTIC_non_detection.md`.
 Pièces de l'après-midi : `C:/vorqalux_tmp/seance20/`.

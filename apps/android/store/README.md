@@ -7,8 +7,21 @@ Console.
 État au 2026-12-19 : l'application est publiée sur Google Play
 (https://play.google.com/store/apps/details?id=com.vorqalux.app). Version 0.3.2 (versionCode 6)
 publiée en production le 2026-12-16 ; version 0.3.3 (versionCode 7) en ligne depuis le
-2026-12-18, seul changement : l'écran À propos simplifié (mention de prototype retirée). Aucun
-essai de la version installée depuis Google Play n'est consigné pour la 0.3.3.
+2026-12-18, seul changement : l'écran À propos simplifié (mention de prototype retirée).
+
+État au 2026-12-20 : la 0.3.3 installée depuis Google Play a été essayée sur un Galaxy S24+
+(fichiers reçus, mais des sessions de réception restées aveugles :
+`research/reports/SEANCE_android_2026-12-20.md`). La 0.3.4 (versionCode 8, mise au point
+corrigée et écran des textes et liens reçus), essayée sur le même téléphone en build `release`,
+a été envoyée à l'examen de Google Play pour la production le 2026-12-20 vers 22 h 15.
+
+État au 2026-12-21 : la 0.3.4 (versionCode 8) est en ligne sur Google Play depuis le
+2026-12-20. Constat du 2026-12-21 à 0 h 25 : la Vue d'ensemble de la publication du Play Console
+indique « Dernière publication le 20 décembre 2026 » et plus aucune modification en examen ; la
+fiche publique du Play Store, lue à la même heure, affiche la version 0.3.4. L'heure de
+l'approbation n'est pas connue (entre 22 h 15 et 0 h 25). NOT RUN : la 0.3.4 installée depuis
+Google Play n'a pas encore été essayée sur un téléphone ; les trois réceptions sur trois du
+2026-12-20 ont été faites avec le même code, signé avec la clé d'envoi et installé par câble.
 
 | Élément | Contenu |
 |---|---|
