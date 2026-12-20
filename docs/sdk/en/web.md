@@ -98,8 +98,11 @@ the counter following the last state shown: the manifest depends only on the fil
 SHA-256, Merkle root and name. A receiver that still holds the session of that file can therefore
 carry on with it. This is read in the code and covered by native tests of the module (counter
 carried on after a stop, states after a restart identical byte for byte to a fresh emission by
-the Android app); no test has had a real receiver carry on after a stop on screen. After an error,
-or once the element is removed, the file has to be chosen again.
+the Android app). A physical test saw it once, on 2026-12-20: the Android app (debug build,
+Galaxy S24+) carried on receiving a 16 MiB file after a 12.7 s stop and the restart, without any
+gesture, with an identical SHA-256. Stopping leaves full screen, so the restart runs inside the
+page. A longer stop has not been tried. After an error, or once the element is removed, the file
+has to be chosen again.
 
 Attributes: `lang` (`fr`, `en`, `auto`), `src` (a file your site offers, fetched only on click),
 `name`, `no-fullscreen`, `fill`. An app that already shows the page full screen, in an embedded

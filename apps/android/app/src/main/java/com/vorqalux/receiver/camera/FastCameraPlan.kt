@@ -144,6 +144,267 @@ class AeRemeter(private val afterMs: Long = AFTER_MS, private val maxMs: Long = 
     }
 }
 
+/** Étape de la mise au point pendant la capture (null hors capture : chauffe, arrêt). */
+enum class FocusStage {
+    /** AF continu, point non figé : les images vont au natif, on attend le signal. */
+    SEARCHING,
+
+    /**
+     * Verrou en cours ([FocusMachine]) : signal vu, AF_TRIGGER_START envoyé et balance des blancs
+     * verrouillée ; ou balayage conforme en cours. Aucune décision du gardien pendant cette étape.
+     */
+    LOCKING,
+
+    /** Point figé et balance des blancs verrouillée. */
+    LOCKED,
+}
+
+/**
+ * Mise au point pilotée par le signal (testé en JVM ; défaut de la séance du 2026-12-20 : point
+ * figé une fois pour toutes environ 2,5 s après l'ouverture, téléphone pas encore tourné vers
+ * l'écran, sans aucune reprise en pose manuelle).
+ *
+ * - Tant qu'aucun signal n'arrive, l'AF reste continu : rien n'est figé.
+ * - [Action.LOCK] : signal vu depuis moins de [freshMs] (états décodés ou symboles remis) et AF
+ *   continu depuis au moins [convergeMs] depuis le début du balayage courant, attente doublée à
+ *   chaque verrou manqué d'affilée, bornée à [maxMs]. L'état de l'AF n'est pas consulté : un état
+ *   décodé prouve que le point est assez net (quatrième relecture, U2).
+ * - [Action.RESCAN] : aucun signal pendant le délai courant, point figé ou en recherche.
+ *   [FocusMachine] en fait un vrai balayage sans CANCEL hors d'un point figé (relecture du
+ *   2026-12-20, I2) : depuis [FocusStage.LOCKED], CANCEL (« Restart AF scan ») ; en recherche
+ *   sous pose manuelle, balayage conforme, quel que soit l'état de l'AF (seconde relecture, R1),
+ *   sauté si l'AF a bougé seul. Délai (troisième relecture, T1) :
+ *   - RECHERCHE (aucun signal vu depuis le dernier point figé, ou jamais) : période constante
+ *     [afterMs], sans allongement : « on touche Recevoir, puis on vise » doit attendre au pire
+ *     de l'ordre de 5 à 7 s après la visée ;
+ *   - après un point figé suivi de signal (réception interrompue) : échelle d'[AeRemeter],
+ *     [afterMs], puis 2×, jusqu'à [maxMs], puis à [maxMs] tant que rien n'arrive.
+ *   Retour à [afterMs] au premier signal et à chaque sortie de capture.
+ * - Le délai ne court ni pendant [FocusStage.LOCKING] (verrou ou balayage conforme, remise des
+ *   images suspendue : il repart de zéro à la reprise ; R2) ni hors capture ; le premier relevé
+ *   d'une capture sert de base (un écart de compteur n'y est pas un signal).
+ *
+ * Nourri à chaque instantané du natif (fil du sondage seulement, par [CameraSupervisor]).
+ */
+class FocusKeeper(
+    private val afterMs: Long = AeRemeter.AFTER_MS,
+    private val maxMs: Long = AeRemeter.MAX_MS,
+    private val convergeMs: Long = CONVERGE_MS,
+    private val freshMs: Long = FRESH_MS,
+) {
+    enum class Action { NONE, LOCK, RESCAN }
+
+    private var signal = Long.MIN_VALUE
+    private var quietSinceMs = Long.MIN_VALUE
+    private var lastSignalMs = Long.MIN_VALUE
+    private var delayMs = afterMs
+    private var searchSeq = Int.MIN_VALUE
+    private var searchSinceMs = Long.MIN_VALUE
+    private var prevStage: FocusStage? = null
+    /** Signal vu depuis le dernier point figé (ou depuis le début) : échelle des délais. */
+    private var signalSinceLock = false
+
+    /**
+     * [running] : capture en cours (images remises au natif) ; [stage] : étape de la mise au point
+     * ([FastCameraStatus.focus]) ; [searchSeq] : numéro du balayage en cours, change à chaque
+     * nouveau balayage ; [misses] : verrous manqués d'affilée ; [signal] : cumul des états décodés
+     * et des symboles remis par le natif.
+     */
+    fun update(
+        nowMs: Long,
+        running: Boolean,
+        stage: FocusStage?,
+        searchSeq: Int,
+        misses: Int,
+        signal: Long,
+    ): Action {
+        if (stage == FocusStage.LOCKED && prevStage != FocusStage.LOCKED) signalSinceLock = false
+        prevStage = stage
+        if (!running || stage == null) {
+            quietSinceMs = Long.MIN_VALUE
+            lastSignalMs = Long.MIN_VALUE
+            this.searchSeq = Int.MIN_VALUE
+            // Caméra relancée (rotation, nouvel essai) : la première reprise revient à 5 s.
+            delayMs = afterMs
+            return Action.NONE
+        }
+        if (searchSeq != this.searchSeq) {
+            this.searchSeq = searchSeq
+            searchSinceMs = nowMs
+        }
+        if (quietSinceMs == Long.MIN_VALUE) {
+            this.signal = signal
+            quietSinceMs = nowMs
+        } else if (signal != this.signal) {
+            this.signal = signal
+            quietSinceMs = nowMs
+            lastSignalMs = nowMs
+            delayMs = afterMs
+            signalSinceLock = true
+        }
+        if (stage == FocusStage.SEARCHING && lastSignalMs != Long.MIN_VALUE &&
+            nowMs - lastSignalMs <= freshMs && nowMs - searchSinceMs >= convergeWaitMs(misses)
+        ) {
+            return Action.LOCK
+        }
+        if (stage == FocusStage.LOCKING) {
+            // Verrou ou balayage conforme en cours : le délai repart de zéro à la reprise.
+            quietSinceMs = nowMs
+            return Action.NONE
+        }
+        if (nowMs - quietSinceMs >= delayMs) {
+            quietSinceMs = nowMs
+            // Recherche : période constante ; réception interrompue : échelle.
+            delayMs = if (signalSinceLock) minOf(delayMs * 2, maxMs) else afterMs
+            return Action.RESCAN
+        }
+        return Action.NONE
+    }
+
+    private fun convergeWaitMs(misses: Int): Long = minOf(convergeMs shl misses.coerceIn(0, 4), maxMs)
+
+    fun reset() {
+        signal = Long.MIN_VALUE
+        quietSinceMs = Long.MIN_VALUE
+        lastSignalMs = Long.MIN_VALUE
+        delayMs = afterMs
+        searchSeq = Int.MIN_VALUE
+        searchSinceMs = Long.MIN_VALUE
+        prevStage = null
+        signalSinceLock = false
+    }
+
+    companion object {
+        /** AF continu minimal avant de figer le point (temps de converger, 1 à 1,5 s). */
+        const val CONVERGE_MS = 1_500L
+
+        /** Signal tenu pour actuel s'il a été vu depuis moins de ce délai (sondage à 4 Hz). */
+        const val FRESH_MS = 1_000L
+    }
+}
+
+/**
+ * Chien de garde de la caméra rapide (testé en JVM ; relecture du 2026-12-20, I4). Une
+ * « exécution » est un démarrage de la caméra ([startSeq], incrémenté à chaque `start`) : le
+ * compteur d'images ([images], remis à zéro à chaque démarrage) est recalé à chaque nouvelle
+ * exécution et à chaque changement, même vers le bas, sans dépendre d'un sondage qui aurait vu
+ * la caméra arrêtée entre deux démarrages.
+ *
+ * - En ouverture ou configuration ([opening]) : délai de grâce [openGraceMs] (un démarrage
+ *   légitime, même après un arrêt lent, tient dedans) ; au-delà, relance.
+ * - Requête répétée posée ([streaming]) : aucune image depuis [stallMs] : [Action.RESTART].
+ * - Après une action, la suivante n'est possible qu'après [openGraceMs] dans la même exécution
+ *   (arrêt lent : pas de seconde relance en file).
+ * - Après [maxRestarts] relances sans aucune image entre-temps : [Action.GIVE_UP], une fois par
+ *   exécution (la caméra passe en erreur : nouveaux essais bornés, puis message et bouton
+ *   existants). Une image reçue remet le compte à zéro.
+ */
+class FrameWatchdog(
+    private val stallMs: Long = STALL_MS,
+    private val maxRestarts: Int = MAX_RESTARTS,
+    private val openGraceMs: Long = OPEN_GRACE_MS,
+) {
+    enum class Action { NONE, RESTART, GIVE_UP }
+
+    private var startSeq = Int.MIN_VALUE
+    private var images = 0L
+    private var sinceMs = Long.MIN_VALUE
+    private var limitMs = stallMs
+    private var streamingSeen = false
+    private var restarts = 0
+    private var gaveUp = false
+
+    fun update(nowMs: Long, startSeq: Int, opening: Boolean, streaming: Boolean, images: Long): Action {
+        if (startSeq != this.startSeq) {
+            this.startSeq = startSeq
+            this.images = images
+            sinceMs = nowMs
+            limitMs = openGraceMs
+            streamingSeen = false
+            gaveUp = false
+        }
+        if (!opening && !streaming) {
+            // Arrêtée, en erreur : rien à surveiller ; la reprise repart de maintenant.
+            sinceMs = Long.MIN_VALUE
+            return Action.NONE
+        }
+        if (sinceMs == Long.MIN_VALUE) {
+            sinceMs = nowMs
+            this.images = images
+        }
+        if (streaming && !streamingSeen) {
+            // Requête répétée posée : les images doivent arriver dans [stallMs].
+            streamingSeen = true
+            sinceMs = nowMs
+            limitMs = stallMs
+            this.images = images
+        }
+        if (images != this.images) {
+            if (images > this.images) restarts = 0
+            this.images = images
+            sinceMs = nowMs
+            limitMs = if (streaming) stallMs else openGraceMs
+            return Action.NONE
+        }
+        if (nowMs - sinceMs < limitMs || gaveUp) return Action.NONE
+        sinceMs = nowMs
+        limitMs = openGraceMs
+        if (restarts >= maxRestarts) {
+            gaveUp = true
+            return Action.GIVE_UP
+        }
+        restarts++
+        return Action.RESTART
+    }
+
+    fun reset() {
+        startSeq = Int.MIN_VALUE
+        images = 0L
+        sinceMs = Long.MIN_VALUE
+        limitMs = stallMs
+        streamingSeen = false
+        restarts = 0
+        gaveUp = false
+    }
+
+    companion object {
+        /** Caméra en marche sans image depuis ce délai : relance. */
+        const val STALL_MS = 2_000L
+
+        /** Ouverture et configuration (et attente après une action) : délai de grâce. */
+        const val OPEN_GRACE_MS = 10_000L
+
+        /** Relances sans aucune image avant de passer la caméra en erreur. */
+        const val MAX_RESTARTS = 3
+    }
+}
+
+/**
+ * Échecs de capture inattendus (testé en JVM) : [threshold] échecs `REASON_ERROR` d'affilée,
+ * sans résultat complet entre eux, sont signalés une fois (la caméra passe en erreur, nouveaux
+ * essais existants). Les requêtes vidées (`REASON_FLUSHED`, fermeture de session) ne comptent pas.
+ * État du fil caméra.
+ */
+class CaptureFailures(private val threshold: Int = THRESHOLD) {
+    private var count = 0
+
+    fun onCompleted() {
+        count = 0
+    }
+
+    /** Rend vrai au [threshold]-ième échec inattendu d'affilée, et seulement à celui-là. */
+    fun onFailed(flushed: Boolean): Boolean {
+        if (flushed) return false
+        count++
+        return count == threshold
+    }
+
+    companion object {
+        /** Une demi-seconde d'échecs à 30 i/s. */
+        const val THRESHOLD = 15
+    }
+}
+
 sealed interface FastPlanResult {
     data class Ok(val plan: FastPlan) : FastPlanResult
     data class Refused(val reason: String) : FastPlanResult
@@ -284,10 +545,14 @@ object FastCameraPlanner {
 }
 
 /**
- * Contrôle des verrous sur les résultats de capture (mêmes tolérances que le labo : pose ±3 %,
- * ISO ±5 %, AF `FOCUSED_LOCKED` ou `NOT_FOCUSED_LOCKED`, AWB `LOCKED`). En mode de secours
- * (`manualExposure` faux), la pose et l'ISO ne sont pas imposés : c'est l'état AE `LOCKED` qui est
- * contrôlé à leur place. Rend la liste de ce qui n'est pas encore conforme (vide = conforme).
+ * Contrôle des verrous sur les résultats de capture (tolérances du labo : pose ±3 %, ISO ±5 %,
+ * AWB `LOCKED`). L'AF n'est conforme qu'en `FOCUSED_LOCKED` : `NOT_FOCUSED_LOCKED` (objectif
+ * figé hors netteté) n'est plus tenu pour conforme depuis la séance du 2026-12-20 et relance un
+ * balayage ([focusMissed]). En mode de secours (`manualExposure` faux), la pose et l'ISO ne sont
+ * pas imposés : c'est l'état AE `LOCKED` qui est contrôlé à leur place. Deux étapes : la pose
+ * ([exposurePending]) à la fin de la chauffe, le point et la balance des blancs
+ * ([focusPending]) une fois le signal vu. Rend la liste de ce qui n'est pas encore conforme
+ * (vide = conforme).
  */
 object LockCheck {
     const val AE_CONVERGED = 2
@@ -297,9 +562,35 @@ object LockCheck {
     /** Mode de secours : l'AE a convergé (FLASH_REQUIRED : convergé, scène sombre), on peut figer. */
     fun aeReadyToLock(aeState: Int?): Boolean = aeState == AE_CONVERGED || aeState == AE_FLASH_REQUIRED
 
+    const val AF_PASSIVE_SCAN = 1
+    const val AF_PASSIVE_FOCUSED = 2
     const val AF_FOCUSED_LOCKED = 4
     const val AF_NOT_FOCUSED_LOCKED = 5
+    const val AF_PASSIVE_UNFOCUSED = 6
     const val AWB_LOCKED = 3
+
+    /** Verrou du point manqué (objectif figé hors netteté) : il faut un nouveau balayage. */
+    fun focusMissed(plan: FastPlan, afState: Int?): Boolean = plan.afMode != null && afState == AF_NOT_FOCUSED_LOCKED
+
+    /** Étape « pose » : pose et ISO (manuel) ou verrou AE (secours) ; le point reste libre. */
+    fun exposurePending(exposureNs: Long?, iso: Int?, plan: FastPlan, aeState: Int? = null): List<String> {
+        val out = mutableListOf<String>()
+        if (plan.manualExposure) {
+            if (!exposureOk(exposureNs, plan.exposureNs)) out += "pose $exposureNs≠${plan.exposureNs}"
+            if (!isoOk(iso, plan.iso)) out += "ISO $iso≠${plan.iso}"
+        } else if (aeState != AE_LOCKED) {
+            out += "AE $aeState"
+        }
+        return out
+    }
+
+    /** Étape « point » : AF figé NET (FOCUSED_LOCKED seulement) et balance des blancs verrouillée. */
+    fun focusPending(afState: Int?, awbState: Int?, plan: FastPlan): List<String> {
+        val out = mutableListOf<String>()
+        if (plan.afMode != null && afState != AF_FOCUSED_LOCKED) out += "AF $afState"
+        if (plan.awbLock && awbState != AWB_LOCKED) out += "AWB $awbState"
+        return out
+    }
 
     fun exposureOk(actual: Long?, wanted: Long): Boolean =
         actual != null && abs(actual - wanted) <= (wanted * 0.03).roundToLong()
@@ -314,18 +605,7 @@ object LockCheck {
         awbState: Int?,
         plan: FastPlan,
         aeState: Int? = null,
-    ): List<String> {
-        val out = mutableListOf<String>()
-        if (plan.manualExposure) {
-            if (!exposureOk(exposureNs, plan.exposureNs)) out += "pose $exposureNs≠${plan.exposureNs}"
-            if (!isoOk(iso, plan.iso)) out += "ISO $iso≠${plan.iso}"
-        } else if (aeState != AE_LOCKED) {
-            out += "AE $aeState"
-        }
-        if (plan.afMode != null && afState != AF_FOCUSED_LOCKED && afState != AF_NOT_FOCUSED_LOCKED) out += "AF $afState"
-        if (plan.awbLock && awbState != AWB_LOCKED) out += "AWB $awbState"
-        return out
-    }
+    ): List<String> = exposurePending(exposureNs, iso, plan, aeState) + focusPending(afState, awbState, plan)
 }
 
 /**

@@ -259,8 +259,15 @@ construit depuis `web/sender` et `crates/web-tx` :
 - le site sert sous `/demo/` un dossier de distribution qui contient `vorqalux-sender.js` (module
   ES) et son `.wasm` ; `python site/build.py --demo <dossier>` le copie vers `dist/demo/` (il
   exige `vorqalux-sender.js` à la racine, avertit s'il n'y a pas de `.wasm`) ;
-- la page écrit `<vorqalux-sender lang="en">` (ou `lang="fr"`) puis, en fin de corps,
+- la page écrit `<vorqalux-sender lang="en" speed="fast">` (ou `lang="fr"`) puis, en fin de corps,
   `<script type="module" src="/demo/vorqalux-sender.js"></script>` ;
+- vitesse : le site coche d'avance « Rapide » (`speed="fast"`, décision du propriétaire du
+  2026-12-20 : le signal le plus rapide en avant par défaut) ; le visiteur peut toujours cocher
+  « Standard » avant de démarrer, et une ligne sous l'écran le lui dit. Le défaut du composant
+  sans attribut reste « Standard » pour les sites qui l'intègrent. Relevé du 2026-12-20, un seul
+  téléphone (Galaxy S24+, dalle 3200 × 2000 à 120 Hz) : « Rapide » en plein écran, 1 007,6 Kio/s
+  annoncés par la page, 4 Mio reçus environ 4 s après l'acceptation ; dans la page hors plein
+  écran, 482 Kio/s annoncés, 4 Mio reçus environ 7,5 s après l'acceptation ;
 - le composant affiche lui-même son avertissement de photosensibilité et ne démarre que sur un
   geste ; la page affiche avant lui les trois étapes, les conseils de visée et son propre
   avertissement ;
@@ -293,7 +300,8 @@ page suit aussi l'événement `vorqalux-state` pour afficher l'état de l'émett
 
 Zone d'envoi : la macro `{{sender-zone}}` (page Essayer, en haut) et `{{sender-zone:lazy}}`
 (accueil, juste sous le bandeau, ancre `#send` ou `#envoyer` du bouton principal) écrivent la même
-zone : fichier de démonstration, composant, repli, lien vers l'application qui reçoit. Sur l'accueil, `site.js` ne charge `/demo/vorqalux-sender.js` (et donc le `.wasm`) qu'au
+zone : fichier de démonstration, composant (« Rapide » coché d'avance), repli, ligne sur le repli
+vers « Standard », lien vers l'application qui reçoit. Sur l'accueil, `site.js` ne charge `/demo/vorqalux-sender.js` (et donc le `.wasm`) qu'au
 premier défilement vers la zone ou à la première interaction avec elle ; sans paquet, la page ne lie
 aucun script de `/demo/` et garde le repli. Le site n'emploie que les attributs, méthodes et
 événements publics du composant.

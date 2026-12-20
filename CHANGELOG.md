@@ -63,7 +63,7 @@ lightweight tags (no annotation, no signature).
 ### Added
 
 - Recognition of a delivered file as a file, a short text or a single link (not released; only
-  the Android application calls it, in a version not released yet):
+  the Android application calls it, from version 0.3.4, not released yet):
   `vorqalux_rx::delivered::classify_delivered`, a pure function of
   the receive core (`crates/rx/src/delivered.rs`) applied after the SHA-256 check. A `.txt`
   file of at most 64 KiB of valid UTF-8 is a text; a text that is one `http` or `https`
@@ -107,7 +107,44 @@ lightweight tags (no annotation, no signature).
 
 ### Android application
 
-- Not released yet (version number to be set at publication): when a received file is a short
+- 0.3.4 (versionCode 8, prepared on 2026-12-20: release bundle built, not signed and not sent
+  to Google Play yet; `libvq_ffi.so`, JNI interface 2.6, rebuilt from the code of this version;
+  `libvq_ffi_tx.so` is the build of 2026-12-13, the same file as in 0.3.3), two changes, the
+  focus fix and the text and link screen. Focus: fix for receive sessions that stayed "blind"
+  (no file offered while the screen was sending) until the phone was rotated or the application
+  restarted, seen on a Galaxy S24+ with 0.3.3 from Google Play during the test session of
+  2026-12-20. Cause found by reading the code, not measured: the focus was locked once (`AF_TRIGGER_START`) about 2.5 s after the camera
+  started, wherever the phone was pointing, and nothing unlocked it with manual exposure; a
+  missed lock (`NOT_FOCUSED_LOCKED`) counted as confirmed. Now only the exposure is fixed after
+  the warm-up (exposure time and ISO unchanged) and frames go to the receive core while the
+  focus stays continuous; focus and white balance are locked once the core has decoded states:
+  at once if the focus is sharp or inactive, otherwise at the first sharp passive focus or at
+  most 1 s later whatever its state (a decoded state proves the focus is sharp enough, so
+  `NOT_FOCUSED_LOCKED` is accepted for that lock). Camera2 documents
+  autofocus and white balance as device dependent with manual exposure (`CONTROL_AE_MODE_OFF`).
+  While no signal has been seen, every 5 s the search makes a "compliant sweep" whatever the
+  focus state (automatic exposure and continuous focus for at most 1.5 s, then manual exposure
+  again with the focus left continuous: a sweep without signal never locks the focus on the
+  wrong scene), skipped when the lens moved by itself by at least 0.05 diopter since the previous
+  check (proof that continuous focus works with manual exposure on that phone), at most twice in
+  a row. The preview gets brighter then darker during each sweep. After a reception stops, a locked
+  focus is released and swept again after 5 s, then 10 s, then every 20 s. There is never a
+  cancel outside a locked focus, and the waiting time does not run during a sweep. The log says
+  which path was taken. Cameras that only offer `AF_MODE_AUTO` keep a
+  trigger sweep at warm-up, on each rescan and on the technical "Refaire le point" button. The
+  camera is restarted when the preview texture is no longer the one it started with (rotation),
+  when the system closes its capture session, after 15 unexpected capture failures in a row, when
+  it delivers no frame for 2 s, or when opening takes more than 10 s (3 restarts, then the
+  existing error message); a slow stop can no longer clear the camera of a newer start. The debug
+  build is now `com.vorqalux.app.debug`, named "VORQALUX debug", and installs next to the Google
+  Play version. No new button or text on the Receive screen. JVM tests: 321 pass. Tried on
+  2026-12-20 with the debug build only, on a Galaxy S24+ held by hand, against the Web sender of
+  vorqalux.com: 14 receptions out of 14, each with an identical SHA-256. Touching Receive with the
+  phone about 10 cm from the screen, then stepping back without rotating it: received 3 times out
+  of 3, while 0.3.3 from Google Play received nothing within 30 s, twice. The log shows continuous
+  focus working under manual exposure on that phone. The release build has not been tried on a
+  phone, and no other phone has been tried.
+- 0.3.4, text and link screen: when a received file is a short
   text or a single web link (ADR 0019), the end of the Receive screen shows it as such (labels
   in French, like the rest of the application). A text is shown read only, with invisible and
   bidirectional characters made visible, and can be copied or shared on a tap; a link shows its
@@ -120,11 +157,14 @@ lightweight tags (no annotation, no signature).
   empty text, or one made only of blanks, is shown like an ordinary file. The
   `.txt` file is still saved as before (Downloads on Android 10 and later; "Save" on Android 8
   and 9, where the text or link is shown before saving). The recognition is the rule of the receive core, called through a new JNI function
-  (`nativeClassifyDelivered`, JNI interface 2.6, `libvq_ffi.so` rebuilt). Not tried on a phone;
-  on the emulator, only a debug preview of the end screen was shown (see
+  (`nativeClassifyDelivered`, JNI interface 2.6, `libvq_ffi.so` rebuilt). Tried once on a
+  Galaxy S24+ (debug build, 2026-12-20): a 76-byte note arrived as a text and a 37-byte link as a
+  link, both shown on the end screen; the copy, share and "Open link" buttons were not tried.
+  On the emulator, only a debug preview of the end screen was shown (see
   `docs/adr/0019-textes-et-liens-partages.md`).
 - 0.3.3 (versionCode 7, sent to Google Play review for production on 2026-12-18 and published
-  on Google Play the same day; same native libraries as 0.3.2; not tried on a real phone): the About screen no longer shows "Prototype de recherche." ("Research prototype.");
+  on Google Play the same day; same native libraries as 0.3.2; tried on a Galaxy S24+ on
+  2026-12-20: files received, but some receive sessions stayed blind, see the fix above): the About screen no longer shows "Prototype de recherche." ("Research prototype.");
   it keeps the version, the offline line, the flashing screen warning and the "Outils experts"
   link. No other change.
 - 0.3.2 (versionCode 6, published on Google Play, production, on 2026-12-16): larger camera

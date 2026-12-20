@@ -507,6 +507,21 @@ try {
     controle(!!dernier && dernier.ok && typeof dernier.reduced === "boolean" && dernier.moduleRequested === 20 && plans.attr === String(dernier.reduced)
       && plans.phrase === phraseAttendue,
       `plan publié pour la page hôte (vorqalux-plan) : réduit ${dernier && dernier.reduced}, module ${dernier && dernier.module} sur ${dernier && dernier.moduleRequested} demandé, programme ${dernier && dernier.program} ; data-reduced="${plans.attr}" ; phrase du panneau « ${plans.phrase} »`);
+    // Page qui coche « Rapide » d'avance (speed="fast", comme les pages du site depuis le
+    // 2026-12-20) : le visiteur repasse à « Standard » d'un clic approuvé, l'attribut toujours posé.
+    await ev(`document.querySelector("vorqalux-sender").setAttribute("speed", "fast")`);
+    await pause(300);
+    await tap(await rect('fieldset.speed label:nth-of-type(1)'));
+    await pause(300);
+    const repli = await ev(`(() => {
+      const el = document.querySelector("vorqalux-sender");
+      return { v: el.speed, attr: el.getAttribute("speed"),
+        coche: el.shadowRoot.querySelector('input[name="vq-speed"]:checked')?.value };
+    })()`);
+    controle(repli.v === "standard" && repli.attr === "fast" && repli.coche === "standard",
+      `attribut speed="${repli.attr}" posé par la page, « Standard » choisi par un clic approuvé : vitesse ${repli.v}, choix coché ${repli.coche}`);
+    await ev(`document.querySelector("vorqalux-sender").removeAttribute("speed")`);
+    await pause(300);
     // Le visiteur choisit « Rapide » d'un clic approuvé.
     await tap(await rect('fieldset.speed label:nth-of-type(2)'));
     const choisi = await ev(`document.querySelector("vorqalux-sender").speed`);

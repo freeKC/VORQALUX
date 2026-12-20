@@ -332,9 +332,12 @@ essai possible ici.
    nouvelle session sur les mêmes octets et le même nom). TEST (`crates/web-tx/tests/natif.rs`) :
    compteur continué après un arrêt, et états émis après une reprise identiques, octet pour octet,
    à ceux d'une émission Android neuve du même fichier (reprise après un changement de taille) ;
-   page sans tête : reprise par le bouton (§ 6). NOT RUN : un vrai récepteur qui poursuit le
-   fichier après un arrêt et une reprise à l'écran ; la durée pendant laquelle un récepteur garde
-   une session sans signal n'est pas relevée ici. Après une erreur (état `error`) ou le retrait de
+   page sans tête : reprise par le bouton (§ 6). MESURE du 2026-12-20, une fois : pendant la
+   réception d'un fichier de 16 Mio par l'application Android (build de débogage, Galaxy S24+),
+   arrêt de 12,7 s puis « Recommencer l'envoi » ; le téléphone a poursuivi la même session sans
+   aucun geste et reconstruit le fichier, SHA-256 identique. L'arrêt fait sortir du plein écran :
+   la reprise se fait dans la page. NOT RUN : un arrêt plus long ; la durée pendant laquelle un
+   récepteur garde une session sans signal n'est pas relevée ici. Après une erreur (état `error`) ou le retrait de
    l'élément, « Recommencer l'envoi » n'est pas proposé et le fichier est à choisir de nouveau :
    préparé de nouveau sous le même nom, il garde le même manifeste, mais le compteur est tiré de
    nouveau.

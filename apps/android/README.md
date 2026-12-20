@@ -6,7 +6,10 @@ permission réseau, aucun canal retour : l'émetteur ne sait jamais ce que ce t�
 
 - `applicationId` `com.vorqalux.app` (`com.vorqalux.receiver` jusqu'au renommage IND-I2-13 du
   2026-12-13 ; le `namespace` et les paquets Kotlin restent `com.vorqalux.receiver`, dont dépendent
-  les symboles JNI), minSdk 26, compileSdk/targetSdk 36, ABI `arm64-v8a`
+  les symboles JNI). Construction de débogage : `com.vorqalux.app.debug`, nommée « VORQALUX
+  debug », installée à côté de la version publiée sans la désinstaller (depuis le 2026-12-20 ;
+  scripts adb de `research/tools`, `tools/pull-frames.sh` et `apps/android/tools` alignés,
+  `VORQALUX_ANDROID_PKG` pour un autre identifiant). minSdk 26, compileSdk/targetSdk 36, ABI `arm64-v8a`
   (téléphones) et `x86_64` (émulateur).
 - Kotlin (Kotlin intégré à AGP 9), Jetpack Compose Material 3 (thème sombre), Camera2 réel
   (`camera/Camera2Source.kt`), cœur natif Rust `libvq_ffi.so` (crate `crates/ffi`) via JNI ;
@@ -157,9 +160,9 @@ et le mode monocaméra ne changent pas ; l'essai est une activité de DÉBOGAGE
 trace.jsonl à 1 Hz, rapport.json) dans le stockage propre de l'application.
 
 ```bash
-adb install -r -g app/build/outputs/apk/debug/app-debug.apk   # -g : CAMERA accordée (sinon refus immédiat)
-adb shell am start -S -W -n com.vorqalux.app/com.vorqalux.receiver.multicam.MultiCamActivity --ez vq_decouverte true --es vq_id d1
-adb shell am start -S -W -n com.vorqalux.app/com.vorqalux.receiver.multicam.MultiCamActivity \
+adb install -r -g app/build/outputs/apk/debug/app-debug.apk   # -g : CAMERA accordée (sinon refus immédiat) ; com.vorqalux.app.debug
+adb shell am start -S -W -n com.vorqalux.app.debug/com.vorqalux.receiver.multicam.MultiCamActivity --ez vq_decouverte true --es vq_id d1
+adb shell am start -S -W -n com.vorqalux.app.debug/com.vorqalux.receiver.multicam.MultiCamActivity \
     --es vq_capteurs 0,1,2 --es vq_tailles 960x720 --es vq_uc distincts --ei vq_secondes 60 --es vq_id trio-uc
 adb logcat -s VQ-MC          # une ligne par seconde : i/s, abandons, état, décalages entre capteurs
 ```

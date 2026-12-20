@@ -101,9 +101,12 @@ identifiant, même étiquette), avec le compteur qui suit le dernier état montr
 dépend que de la taille, du SHA-256, de la racine de Merkle et du nom du fichier. Un récepteur qui
 garde encore la session de ce fichier peut donc la poursuivre. C'est lu dans le code et couvert
 par les essais natifs du module (compteur continué après un arrêt, états d'une reprise identiques
-octet pour octet à une émission neuve de l'application Android) ; aucun essai n'a vu un vrai
-récepteur poursuivre après un arrêt à l'écran. Après une erreur, ou une fois l'élément retiré, le
-fichier est à choisir de nouveau.
+octet pour octet à une émission neuve de l'application Android). Un essai physique l'a vu une
+fois, le 2026-12-20 : l'application Android (build de débogage, Galaxy S24+) a poursuivi la
+réception d'un fichier de 16 Mio après un arrêt de 12,7 s et la reprise, sans aucun geste, avec
+un SHA-256 identique. L'arrêt fait sortir du plein écran : la reprise se fait dans la page. Un
+arrêt plus long n'a pas été essayé. Après une erreur, ou une fois l'élément retiré, le fichier
+est à choisir de nouveau.
 
 Attributs : `lang` (`fr`, `en`, `auto`), `src` (un fichier proposé par votre site, téléchargé
 seulement au clic), `name`, `no-fullscreen`, `fill`. Une application qui montre déjà la page en

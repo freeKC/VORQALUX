@@ -30,8 +30,8 @@ android {
         applicationId = "com.vorqalux.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.3.3"
+        versionCode = 8
+        versionName = "0.3.4"
         ndk {
             abiFilters += vqAbis
         }
@@ -42,6 +42,10 @@ android {
             // Signée avec la clé de débogage locale (~/.android/debug.keystore) : aucune signature
             // de production n'est inventée.
             isDebuggable = true
+            // Installée À CÔTÉ de la version publiée (com.vorqalux.app), sans la désinstaller ni
+            // toucher à ses données ; nom « VORQALUX debug » (src/debug/res/values/strings.xml).
+            // Le namespace et les paquets Kotlin (com.vorqalux.receiver, symboles JNI) ne changent pas.
+            applicationIdSuffix = ".debug"
         }
         getByName("release") {
             isMinifyEnabled = false

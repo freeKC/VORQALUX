@@ -234,6 +234,23 @@ object FastLifecycle {
      */
     fun pauseResumeAllowed(engineOpen: Boolean, phase: FastPhase): Boolean =
         engineOpen && (phase == FastPhase.OPENING || phase == FastPhase.CAPTURE)
+
+    enum class CameraAction { NONE, START, STOP, RESTART }
+
+    /**
+     * Décision de `FastViewModel.reconcileCamera`, prise sur le fil `ctl` au moment où elle
+     * s'exécute. [preview] : texture d'aperçu courante ; [startedWith] : celle avec laquelle la
+     * caméra a été démarrée (comparées par identité). Une rotation recrée la vue d'aperçu :
+     * `setPreviewTexture(null)` puis `setPreviewTexture(nouvelle)` peuvent arriver tous deux avant
+     * l'exécution ; la caméra garde alors une surface abandonnée et ne rend plus d'image (séance du
+     * 2026-12-20) : elle est relancée sur la nouvelle texture.
+     */
+    fun cameraAction(shouldRun: Boolean, running: Boolean, preview: Any?, startedWith: Any?): CameraAction = when {
+        shouldRun && !running -> CameraAction.START
+        !shouldRun && running -> CameraAction.STOP
+        shouldRun && preview !== startedWith -> CameraAction.RESTART
+        else -> CameraAction.NONE
+    }
 }
 
 /** Étape montrée par l'écran simple « Recevoir ». */

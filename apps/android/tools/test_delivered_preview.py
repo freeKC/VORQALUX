@@ -25,7 +25,7 @@ import sys
 import time
 from pathlib import Path
 
-COMP = "com.vorqalux.app/com.vorqalux.receiver.preview.DeliveredPreviewActivity"
+COMP = "com.vorqalux.app.debug/com.vorqalux.receiver.preview.DeliveredPreviewActivity"
 
 
 def adb_path():
@@ -98,7 +98,7 @@ def main():
             adb("shell", "input", "keyevent", "KEYCODE_BACK", check=False)
         print(("OK    " if ok else "ÉCHEC ") + f"{label} : {detail}", flush=True)
         failures += 0 if ok else 1
-    adb("shell", "am", "force-stop", "com.vorqalux.app", check=False)
+    adb("shell", "am", "force-stop", "com.vorqalux.app.debug", check=False)
     print("BILAN : tous les cas passent" if failures == 0 else f"BILAN : {failures} échec(s)")
     return 0 if failures == 0 else 1
 

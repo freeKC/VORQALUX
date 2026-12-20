@@ -41,7 +41,7 @@ import com.vorqalux.receiver.ui.VqTheme
  * fichier ordinaire, qui restent ceux de la réception réelle.
  *
  * ```
- * adb -e shell am start -S -W -n com.vorqalux.app/com.vorqalux.receiver.preview.DeliveredPreviewActivity \
+ * adb -e shell am start -S -W -n com.vorqalux.app.debug/com.vorqalux.receiver.preview.DeliveredPreviewActivity \
  *     --es vq_nom partage.txt --es vq_base64 aHR0cHM6Ly9leGFtcGxlLmNvbS8=
  * ```
  *

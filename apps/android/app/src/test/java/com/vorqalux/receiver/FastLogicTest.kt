@@ -179,7 +179,9 @@ class FastLogicTest {
     fun lockCheckUsesTheLabTolerances() {
         val p = (FastCameraPlanner.plan(caps(), FastCaptureSettings()) as FastPlanResult.Ok).plan
         assertTrue(LockCheck.pending(8_000_000, 110, LockCheck.AF_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p).isEmpty())
-        assertTrue(LockCheck.pending(8_200_000, 115, LockCheck.AF_NOT_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p).isEmpty())
+        assertTrue(LockCheck.pending(8_200_000, 115, LockCheck.AF_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p).isEmpty())
+        // Point figé hors netteté (séance du 2026-12-20) : plus jamais tenu pour conforme.
+        assertEquals(listOf("AF 5"), LockCheck.pending(8_200_000, 115, LockCheck.AF_NOT_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p))
         assertEquals(1, LockCheck.pending(8_300_000, 110, LockCheck.AF_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p).size)
         assertEquals(1, LockCheck.pending(8_000_000, 120, LockCheck.AF_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p).size)
         assertEquals(2, LockCheck.pending(8_000_000, 110, 1, 2, p).size)
@@ -280,6 +282,28 @@ class FastLogicTest {
             AeRequest(aeOff = false, targetFps = FpsRange(30, 30), compensation = -4, aeLock = true),
             FastCameraPlanner.aeRequest(f, lock = true),
         )
+    }
+
+    @Test
+    fun focusIsCheckedApartFromExposureAndAMissedFocusIsNeverConfirmed() {
+        val p = (FastCameraPlanner.plan(caps(), FastCaptureSettings()) as FastPlanResult.Ok).plan
+        // Étape « pose » : ni l'AF ni la balance des blancs ne sont attendus (point encore libre).
+        assertTrue(LockCheck.exposurePending(8_000_000, 110, p).isEmpty())
+        assertEquals(1, LockCheck.exposurePending(8_300_000, 110, p).size)
+        // Étape « point » : AF figé net et balance des blancs verrouillée.
+        assertTrue(LockCheck.focusPending(LockCheck.AF_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p).isEmpty())
+        assertEquals(listOf("AWB 2"), LockCheck.focusPending(LockCheck.AF_FOCUSED_LOCKED, 2, p))
+        assertEquals(listOf("AF 5"), LockCheck.focusPending(LockCheck.AF_NOT_FOCUSED_LOCKED, LockCheck.AWB_LOCKED, p))
+        assertEquals(listOf("AF 2"), LockCheck.focusPending(LockCheck.AF_PASSIVE_FOCUSED, LockCheck.AWB_LOCKED, p))
+        // NOT_FOCUSED_LOCKED relance un balayage ; FOCUSED_LOCKED et les états transitoires, non.
+        assertTrue(LockCheck.focusMissed(p, LockCheck.AF_NOT_FOCUSED_LOCKED))
+        assertFalse(LockCheck.focusMissed(p, LockCheck.AF_FOCUSED_LOCKED))
+        assertFalse(LockCheck.focusMissed(p, LockCheck.AF_PASSIVE_FOCUSED))
+        assertFalse(LockCheck.focusMissed(p, null))
+        // Focale fixe : rien à figer, jamais manqué.
+        val fixed = (FastCameraPlanner.plan(caps().copy(afModes = emptyList()), FastCaptureSettings()) as FastPlanResult.Ok).plan
+        assertFalse(LockCheck.focusMissed(fixed, LockCheck.AF_NOT_FOCUSED_LOCKED))
+        assertTrue(LockCheck.focusPending(null, LockCheck.AWB_LOCKED, fixed).isEmpty())
     }
 
     @Test

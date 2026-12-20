@@ -1007,7 +1007,10 @@ class Builder:
         démonstration, composant <vorqalux-sender> (dépôt, « Choisir un fichier » et commandes du
         lecteur sont dans le composant),
         repli, et où obtenir l'application qui reçoit. Sur l'accueil (lazy), le script du composant
-        n'est chargé par site.js qu'à l'approche de la zone ou à la première interaction."""
+        n'est chargé par site.js qu'à l'approche de la zone ou à la première interaction.
+        Vitesse : le site coche d'avance « Rapide » (attribut speed="fast", décision du propriétaire
+        du 2026-12-20 : le signal le plus rapide en avant par défaut) ; « Standard » reste au choix
+        du visiteur, et le défaut du composant lui-même (sans attribut) reste « Standard »."""
         fr = lang == "fr"
         zid = ("envoyer" if fr else "send")
         attrs = ""
@@ -1027,17 +1030,23 @@ class Builder:
                    if fr else
                    f'To receive: the VORQALUX Android application, <a href="{self.url("download", lang)}#android">where to get it</a>. '
                    "The sender receives nothing back from the phone: look at the phone to know when the file has arrived.")
+        speed_note = ("La vitesse « Rapide » est cochée d'avance : elle demande une caméra capable de la lire. "
+                      "Si la réception ne démarre pas, arrêtez l'envoi, choisissez de nouveau le fichier et cochez « Standard »."
+                      if fr else
+                      "The Fast speed is ticked in advance: it needs a camera able to read it. "
+                      "If receiving does not start, stop sending, choose the file again and tick Standard.")
         # « Choisir un fichier » est dans le composant lui-même : le site ne garde que le fichier de
         # démonstration, au-dessus de l'écran, et le dépôt d'un fichier autour de l'écran.
         return (f'<div class="sender-zone" id="{zid}">'
                 f'<div class="sender-actions">{self.demo_file(lang)}</div>'
                 f'<p class="demo-state" id="demo-state" aria-live="polite" hidden></p>'
                 f'<div class="demo-stage"><div class="demo-frame" data-component="vorqalux-sender"{attrs}>'
-                f'<vorqalux-sender lang="{lang}"></vorqalux-sender>'
+                f'<vorqalux-sender lang="{lang}" speed="fast"></vorqalux-sender>'
                 f'<div class="demo-fallback" id="demo-fallback" role="status">'
                 f'<p class="demo-fallback-title">{esc(fb_title)}</p><p>{esc(fb_text)}</p>'
                 f'<noscript><p>{"L’émetteur a besoin de JavaScript et de WebAssembly." if fr else "The sender needs JavaScript and WebAssembly."}</p></noscript>'
                 f'</div></div><span class="tv-stand" aria-hidden="true"></span></div>'
+                f'<p class="fine sender-get">{esc(speed_note)}</p>'
                 f'<p class="fine sender-get">{get_app}</p></div>')
 
     def demo_file(self, lang: str) -> str:

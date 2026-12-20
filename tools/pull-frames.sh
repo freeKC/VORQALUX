@@ -20,10 +20,10 @@
 # passées entre apostrophes dans un seul argument.
 set -euo pipefail
 
-# Identifiant de l'application Android (com.vorqalux.app depuis IND-I2-13 ; les classes gardent
-# le paquet Kotlin com.vorqalux.receiver) ; VORQALUX_ANDROID_PKG=com.vorqalux.receiver pour un APK
-# antérieur.
-PKG="${VORQALUX_ANDROID_PKG:-com.vorqalux.app}"
+# Identifiant de l'APK de DÉBOGAGE (com.vorqalux.app.debug depuis le 2026-12-20, installé à côté
+# de la version publiée com.vorqalux.app ; les classes gardent le paquet Kotlin
+# com.vorqalux.receiver) ; VORQALUX_ANDROID_PKG=com.vorqalux.app pour un APK de débogage antérieur.
+PKG="${VORQALUX_ANDROID_PKG:-com.vorqalux.app.debug}"
 REMOTE=files/diagnostics/frames
 
 usage() {

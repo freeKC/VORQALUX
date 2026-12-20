@@ -2,7 +2,7 @@
 # Essais d'ACQUISITION MULTICAPTEUR de l'application réceptrice sur le téléphone (directive du
 # 2026-12-09, étape MS2). RÉSERVÉ À L'ORCHESTRATEUR (téléphone branché par adb).
 #
-# L'APK de DÉBOGAGE de com.vorqalux.app contient l'activité .multicam.MultiCamActivity
+# L'APK de DÉBOGAGE de com.vorqalux.app.debug contient l'activité .multicam.MultiCamActivity
 # (absente de l'APK de publication) : découverte des caméras, capture Camera2 multicapteur
 # supervisée (chien de garde, redémarrages, replis), puits de STATISTIQUES seules (aucun
 # décodage), une ligne de statistiques par seconde, puis rapport et fermeture. Aucune action sur
@@ -90,10 +90,10 @@ set -uo pipefail
 
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 depot="$(cd "$ici/../.." && pwd)"
-# Identifiant de l'application Android (com.vorqalux.app depuis IND-I2-13 ; les classes gardent
-# le paquet Kotlin com.vorqalux.receiver) ; VORQALUX_ANDROID_PKG=com.vorqalux.receiver pour un APK
-# antérieur.
-PKG="${VORQALUX_ANDROID_PKG:-com.vorqalux.app}"
+# Identifiant de l'APK de DÉBOGAGE (com.vorqalux.app.debug depuis le 2026-12-20, installé à côté
+# de la version publiée com.vorqalux.app ; les classes gardent le paquet Kotlin
+# com.vorqalux.receiver) ; VORQALUX_ANDROID_PKG=com.vorqalux.app pour un APK de débogage antérieur.
+PKG="${VORQALUX_ANDROID_PKG:-com.vorqalux.app.debug}"
 ACT="$PKG/com.vorqalux.receiver.multicam.MultiCamActivity"
 EXT="/sdcard/Android/data/$PKG/files/vq-multicam"
 LABEL=S24PLUS-A

@@ -33,7 +33,7 @@ import java.io.File
  * src/debug/AndroidManifest.xml, absent de l'APK de publication). Lancé sans toucher l'écran :
  *
  * ```
- * adb shell am start -S -W -n com.vorqalux.app/com.vorqalux.receiver.bench.BenchActivity \
+ * adb shell am start -S -W -n com.vorqalux.app.debug/com.vorqalux.receiver.bench.BenchActivity \
  *     --es vq_rejeu extrait --ei vq_secondes 300 --ef vq_vitesse 1.0 --ez vq_camera true --es vq_id x1
  * ```
  *

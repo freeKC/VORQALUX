@@ -17,7 +17,7 @@ set -uo pipefail
 unset MSYS_NO_PATHCONV
 : "${FAKE_ROOT:?FAKE_ROOT exigé}"
 SERIAL=FAKE0SERIAL0123
-PKG="${VORQALUX_ANDROID_PKG:-com.vorqalux.app}"
+PKG="${VORQALUX_ANDROID_PKG:-com.vorqalux.app.debug}"
 devices="${FAKE_DEVICES:-1}"
 EXT="$FAKE_ROOT/sdcard/Android/data/$PKG/files/vq-bench"
 INTERNAL="$FAKE_ROOT/data/data/$PKG"

@@ -11,10 +11,13 @@ import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.vorqalux.receiver.camera.AeRemeter
+import com.vorqalux.receiver.camera.CameraSupervisor
 import com.vorqalux.receiver.camera.FastCamera
 import com.vorqalux.receiver.camera.FastCameraPhase
 import com.vorqalux.receiver.camera.FastCameraStatus
 import com.vorqalux.receiver.camera.FastCaptureSettings
+import com.vorqalux.receiver.camera.FocusKeeper
+import com.vorqalux.receiver.camera.FrameWatchdog
 import com.vorqalux.receiver.core.FastConfig
 import com.vorqalux.receiver.core.FastFinal
 import com.vorqalux.receiver.core.FastSnapshot
@@ -197,6 +200,11 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
     private val meter = ReceiveMeter()
     /** Nouvelle mesure de l'exposition du mode de secours (fil du sondage seulement). */
     private val remeter = AeRemeter()
+    /**
+     * Point figé au signal, nouveau balayage sans signal, caméra en marche sans image (fil du
+     * sondage seulement ; décisions pures, essayées en JVM).
+     */
+    private val supervisor = CameraSupervisor()
     private val _meter = MutableStateFlow<MeterView?>(null)
     val meterView: StateFlow<MeterView?> = _meter
 
@@ -207,7 +215,8 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
     /** Copie dans Téléchargements en cours (la fermeture attend sa fin). */
     @Volatile private var downloadJob: Job? = null
     private var sampler: MetricsSampler? = null
-    private var preview: SurfaceTexture? = null
+    /** Texture d'aperçu courante (posée par le fil principal, lue par le fil ctl). */
+    @Volatile private var preview: SurfaceTexture? = null
     private var foreground = false
     private var displayRotationDeg = 0
 
@@ -314,6 +323,7 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
         consent.newSession()
         meter.reset()
         remeter.reset()
+        supervisor.reset()
         _meter.value = null
         _ui.update {
             it.copy(
@@ -536,6 +546,23 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
                     if (cs.plan?.manualExposure == false && remeter.update(nowMs, capturing, snap.ingest.symbols)) {
                         camera.remeter()
                     }
+                    // Mise au point (séance du 2026-12-20) : figée seulement une fois le signal vu,
+                    // rebalayée sans signal depuis un point figé ; chien de garde des images
+                    // (CameraSupervisor). En secours, la nouvelle mesure ci-dessus relâche le point.
+                    val dec = supervisor.poll(
+                        nowMs, cs, camera.isRunning, u.phase == FastPhase.CAPTURE,
+                        camera.imagesReceived.get(), snap.states.decoded, snap.ingest.symbols,
+                    )
+                    when (dec.focus) {
+                        FocusKeeper.Action.LOCK -> camera.lockFocus()
+                        FocusKeeper.Action.RESCAN -> camera.rescanFocus()
+                        FocusKeeper.Action.NONE -> Unit
+                    }
+                    when (dec.watchdog) {
+                        FrameWatchdog.Action.RESTART -> restartStalledCamera(dec.startSeq)
+                        FrameWatchdog.Action.GIVE_UP -> camera.reportStall("aucune image de la caméra après ${FrameWatchdog.MAX_RESTARTS} relances")
+                        FrameWatchdog.Action.NONE -> Unit
+                    }
                     if (snap.isVerifiedComplete && _ui.value.phase == FastPhase.CAPTURE) onComplete() else askConsent(snap)
                 }
                 delay(POLL_MS)
@@ -685,16 +712,48 @@ class FastViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun reconcileCamera() {
-        viewModelScope.launch(ctl) {
-            val run = shouldRunCamera()
-            if (run && !camera.isRunning) {
-                val id = _ui.value.cameraId ?: return@launch
-                Log.i(TAG, "démarrage de la caméra rapide $id")
-                camera.start(id, (_ui.value.active ?: _ui.value.settings).capture(), preview)
-            } else if (!run && camera.isRunning) {
+        viewModelScope.launch(ctl) { reconcileNow() }
+    }
+
+    /**
+     * Démarre, arrête ou relance la caméra selon l'état AU MOMENT de l'exécution (fil ctl) : une
+     * texture d'aperçu remplacée entre-temps (rotation : null puis nouvelle avant l'exécution)
+     * relance la caméra sur la nouvelle ([FastLifecycle.cameraAction]).
+     */
+    private fun reconcileNow() {
+        val tex = preview
+        when (FastLifecycle.cameraAction(shouldRunCamera(), camera.isRunning, tex, camera.previewTexture)) {
+            FastLifecycle.CameraAction.START -> startCameraNow(tex)
+            FastLifecycle.CameraAction.STOP -> {
                 camera.stop()
                 Log.i(TAG, "caméra rapide relâchée")
             }
+            FastLifecycle.CameraAction.RESTART -> {
+                Log.i(TAG, "texture d'aperçu remplacée : caméra rapide relancée")
+                camera.stop()
+                startCameraNow(tex)
+            }
+            FastLifecycle.CameraAction.NONE -> Unit
+        }
+    }
+
+    private fun startCameraNow(tex: SurfaceTexture?) {
+        val id = _ui.value.cameraId ?: return
+        Log.i(TAG, "démarrage de la caméra rapide $id")
+        camera.start(id, (_ui.value.active ?: _ui.value.settings).capture(), tex)
+    }
+
+    /**
+     * Chien de garde : caméra sans image (ou ouverture trop longue), relancée (fil ctl) ;
+     * seulement si c'est encore le démarrage [startSeq] qui a été jugé (une relance mise en file
+     * pendant un arrêt lent ne tue pas le démarrage suivant).
+     */
+    private fun restartStalledCamera(startSeq: Int) {
+        viewModelScope.launch(ctl) {
+            if (!shouldRunCamera() || !camera.isRunning || camera.startSeq != startSeq) return@launch
+            Log.w(TAG, "caméra rapide sans image (démarrage $startSeq) : relance")
+            camera.stop()
+            reconcileNow()
         }
     }
 

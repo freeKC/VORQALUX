@@ -69,6 +69,16 @@ data class FastCameraStatus(
     val settingsConfirmed: Boolean? = null,
     val lockNote: String? = null,
     val error: String? = null,
+    /** Étape de la mise au point en capture ([FocusKeeper]) ; null hors capture. */
+    val focus: FocusStage? = null,
+    /** Numéro du balayage en cours (change à chaque nouveau balayage). */
+    val focusSeq: Int = 0,
+    /** Verrous du point manqués d'affilée (NOT_FOCUSED_LOCKED ou délai). */
+    val focusMisses: Int = 0,
+    /** AF reconnu inactif sous pose manuelle : reprises par balayage conforme ([FocusMachine]). */
+    val focusIdle: Boolean = false,
+    /** Numéro du démarrage de la caméra ([FastCamera.start]) auquel ce statut appartient. */
+    val startSeq: Int = 0,
 )
 
 /** Dernières valeurs rapportées par un TotalCaptureResult (pas les valeurs demandées). */
@@ -89,10 +99,20 @@ data class FastResultMeta(
 /**
  * Caméra du mode rapide FF1 : Camera2, 3840 × 2160 YUV_420_888 à 30 i/s, gabarit RECORD, chauffe
  * automatique puis pose et ISO fixés (`CONTROL_AE_MODE_OFF`, `SENSOR_FRAME_DURATION` = 1/30 s),
- * balance des blancs verrouillée, mise au point automatique puis verrouillée (AF_TRIGGER_START),
  * stabilisations, réduction de bruit, accentuation et correction de distorsion coupées quand la
- * caméra l'annonce, flash éteint, zoom 1,0 : la séquence de l'application du labo qui a servi
- * aux séances réussies (`research/lab/android/.../CaptureEngine.kt`, non modifiée).
+ * caméra l'annonce, flash éteint, zoom 1,0 : réglages de l'application du labo qui a servi aux
+ * séances réussies (`research/lab/android/.../CaptureEngine.kt`, non modifiée).
+ *
+ * Mise au point et balance des blancs (séance du 2026-12-20 : le labo partait d'un téléphone déjà
+ * visé ; figer le point à la fin de la chauffe le figeait sur ce que visait le téléphone, sans
+ * reprise en pose manuelle) : après la chauffe, la pose seule est fixée et les images vont au
+ * natif ; la suite est décidée par la machine pure [FocusMachine] (point continu jusqu'au signal,
+ * balayage conforme si l'AF est inactif sous pose manuelle, AF_MODE_AUTO par déclencheur), qui
+ * reçoit les événements et rend des [FocusCmd] exécutées ici ([exec]).
+ *
+ * Exécutions : chaque [start] prend un numéro ([runSeq]) ; les rappels Camera2 d'une exécution
+ * plus ancienne (fil d'arrêt bloqué dans `close()`, rappels en retard) n'écrasent jamais
+ * l'appareil ni la session d'une exécution plus récente, et un appareil orphelin est fermé.
  *
  * Mode de secours (caméra sans MANUAL_SENSOR, fréquent en milieu de gamme : Huawei PCT-L29 par
  * exemple) : l'exposition reste automatique, compensée vers le sombre ([FastPlan.aeCompensation]),
@@ -122,16 +142,28 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
     private val _status = MutableStateFlow(FastCameraStatus())
     val status: StateFlow<FastCameraStatus> = _status
 
-    private var camThread: HandlerThread? = null
+    @Volatile private var camThread: HandlerThread? = null
     private var cam: Handler? = null
     private var imgThread: HandlerThread? = null
     private var img: Handler? = null
-    private var device: CameraDevice? = null
-    private var session: CameraCaptureSession? = null
-    private var reader: ImageReader? = null
-    private var previewSurface: Surface? = null
+    /** Appareil et session avec le numéro d'exécution qui les a ouverts (écrits sous [handles]). */
+    private val handles = Any()
+    @Volatile private var device: CameraDevice? = null
+    private var deviceRun = 0
+    @Volatile private var session: CameraCaptureSession? = null
+    private var sessionRun = 0
+    @Volatile private var reader: ImageReader? = null
+    @Volatile private var previewSurface: Surface? = null
     private var plan: FastPlan? = null
-    private var locked = false
+    /** Exposition fixée (AE_MODE_OFF en manuel, AE_LOCK en secours) : fin de la chauffe. */
+    private var aeFixed = false
+    /** Mise au point et balance des blancs en capture (fil caméra) ; null avant l'ouverture. */
+    private var focus: FocusMachine? = null
+    private val failures = CaptureFailures()
+    /** Texture d'aperçu avec laquelle la caméra a été démarrée (comparée par le modèle). */
+    @Volatile private var startedPreview: SurfaceTexture? = null
+    /** Numéro de l'exécution en cours (incrémenté par [start]) : jeton des rappels. */
+    @Volatile private var runSeq = 0
     private val settle = LockSettle(SETTLE_RESULTS)
     private var lockRequestedAtMs = 0L
     private var generation = 0
@@ -166,6 +198,12 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
 
     val isRunning: Boolean get() = camThread != null
 
+    /** Texture d'aperçu donnée au démarrage ([start]) ; null à l'arrêt ou sans aperçu. */
+    val previewTexture: SurfaceTexture? get() = startedPreview
+
+    /** Numéro du démarrage en cours ou du dernier (chien de garde : relance de CE démarrage seulement). */
+    val startSeq: Int get() = runSeq
+
     /** Cadence mesurée sur les horodatages capteur des 64 dernières images (i/s). */
     fun fps(): Double? = fps.fps()
 
@@ -195,6 +233,9 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
             put("af_state", m?.afState?.let { JsonPrimitive(it) } ?: JsonNull)
             put("awb_state", m?.awbState?.let { JsonPrimitive(it) } ?: JsonNull)
             put("focus_distance", m?.focusDistance?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("focus", st.focus?.name?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("focus_misses", st.focusMisses)
+            put("focus_idle", st.focusIdle)
         }
     }
 
@@ -226,71 +267,136 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         lastFrameNumber = -1L
         lastResultTsNs = null
         fps.reset()
-        h.post { open(cameraId, settings, preview) }
+        startedPreview = preview
+        val run = ++runSeq
+        _status.value = _status.value.copy(startSeq = run)
+        h.post { open(cameraId, settings, preview, run) }
     }
 
-    /** Arrête la capture et libère la caméra (bloquant, au plus ≈ 3 s). */
+    /**
+     * Arrête la capture et libère la caméra (bloquant, au plus ≈ 3 s). Si l'ancien fil reste bloqué
+     * (HAL lent dans `close()`) au-delà de l'attente, il ne retire et ne ferme que l'appareil et la
+     * session de SON exécution : jamais ceux d'un démarrage plus récent.
+     */
     fun stop() {
         val ct = camThread ?: return
         val h = cam ?: return
+        val run = runSeq
         deliver = false
         val done = CountDownLatch(1)
         h.post {
-            generation++
+            // Un bloc d'arrêt en retard ne doit pas périmer les rappels d'une exécution plus récente.
+            if (run == runSeq) generation++
+            val s = releaseSession(run)
             try {
-                session?.close()
+                s?.close()
             } catch (e: Exception) {
                 Log.w(TAG, "fermeture de session", e)
             }
-            session = null
+            val d = releaseDevice(run)
             try {
-                device?.close()
+                d?.close()
             } catch (e: Exception) {
                 Log.w(TAG, "fermeture de caméra", e)
             }
-            device = null
             done.countDown()
         }
         done.await(2, TimeUnit.SECONDS)
         // Le lecteur est fermé sur le fil des images, après l'image éventuellement en cours.
+        val r = reader
+        val ps = previewSurface
         val closed = CountDownLatch(1)
         val ih = img
         if (ih != null) {
             ih.post {
-                reader?.setOnImageAvailableListener(null, null)
-                reader?.close()
-                reader = null
-                previewSurface?.release()
-                previewSurface = null
+                r?.setOnImageAvailableListener(null, null)
+                r?.close()
+                ps?.release()
                 closed.countDown()
             }
             closed.await(1, TimeUnit.SECONDS)
         }
+        if (reader === r) reader = null
+        if (previewSurface === ps) previewSurface = null
         ct.quitSafely()
         ct.join(1000)
         imgThread?.quitSafely()
         imgThread?.join(1000)
+        if (ct.isAlive) Log.w(TAG, "fil caméra encore bloqué après l'arrêt (exécution $run) : ses rappels sont périmés")
         camThread = null
         imgThread = null
         cam = null
         img = null
-        _status.value = _status.value.copy(phase = FastCameraPhase.IDLE)
+        startedPreview = null
+        _status.value = _status.value.copy(phase = FastCameraPhase.IDLE, focus = null)
+    }
+
+    /** Pose l'appareil de l'exécution [run] ; faux si elle est périmée (l'appelant ferme [d]). */
+    private fun adoptDevice(d: CameraDevice, run: Int): Boolean {
+        val orphan: CameraDevice?
+        synchronized(handles) {
+            if (run != runSeq) return false
+            // Appareil d'une exécution plus ancienne resté dans le champ (arrêt en retard) : fermé.
+            orphan = device.takeIf { it != null && deviceRun != run }
+            device = d
+            deviceRun = run
+        }
+        orphan?.let { runCatching { it.close() } }
+        return true
+    }
+
+    /** Retire l'appareil s'il appartient encore à l'exécution [run]. */
+    private fun releaseDevice(run: Int): CameraDevice? = synchronized(handles) {
+        if (deviceRun == run) device.also { device = null } else null
+    }
+
+    private fun adoptSession(s: CameraCaptureSession, run: Int): Boolean = synchronized(handles) {
+        if (run != runSeq) return false
+        session = s
+        sessionRun = run
+        true
+    }
+
+    private fun releaseSession(run: Int): CameraCaptureSession? = synchronized(handles) {
+        if (sessionRun == run) session.also { session = null } else null
     }
 
     /**
-     * Refait la mise au point puis la reverrouille (AF CANCEL puis START). En mode de secours,
-     * refait aussi la mesure d'exposition ([remeter]).
+     * Bouton « Refaire le point » de l'écran technique : vrai balayage ([FocusMachine.requestRescan] :
+     * CANCEL depuis un point figé, balayage conforme en recherche sous pose manuelle, CANCEL puis
+     * START en AF_MODE_AUTO), et non plus CANCEL puis START coup sur coup en AF continu (START
+     * depuis INACTIVE fige l'objectif sans balayer, table de `CONTROL_AF_STATE`). En mode de
+     * secours, refait toute la mesure ([remeter]).
      */
     fun refocus() {
         val h = cam ?: return
         h.post {
             val p = plan ?: return@post
-            if (session == null) return@post
+            if (session == null || _status.value.phase != FastCameraPhase.RUNNING) return@post
             if (!p.manualExposure) return@post remeterNow()
-            if (p.afMode == null) return@post
-            trigger(CameraMetadata.CONTROL_AF_TRIGGER_CANCEL)
-            trigger(CameraMetadata.CONTROL_AF_TRIGGER_START)
+            focus?.let { exec(it.requestRescan(SystemClock.elapsedRealtime(), "demandé", byUser = true)) }
         }
+    }
+
+    /** Signal vu ([FocusKeeper]) : fige le point et la balance des blancs sur l'écran émetteur. */
+    fun lockFocus() {
+        cam?.post {
+            if (session == null || _status.value.phase != FastCameraPhase.RUNNING) return@post
+            focus?.let { exec(it.requestLock(SystemClock.elapsedRealtime())) }
+        }
+    }
+
+    /** Aucun signal ([FocusKeeper]) : vrai balayage depuis un point figé, ou balayage conforme. */
+    fun rescanFocus() {
+        cam?.post {
+            if (session == null || _status.value.phase != FastCameraPhase.RUNNING) return@post
+            focus?.let { exec(it.requestRescan(SystemClock.elapsedRealtime(), "aucun signal", byUser = false)) }
+        }
+    }
+
+    /** Chien de garde ([FrameWatchdog]) : caméra en marche sans image ; passage en erreur. */
+    fun reportStall(why: String) {
+        cam?.post { if (_status.value.phase != FastCameraPhase.ERROR) fail(why) }
     }
 
     /**
@@ -305,11 +411,12 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         val p = plan ?: return
         if (p.manualExposure || session == null || _status.value.phase != FastCameraPhase.RUNNING) return
         deliver = false
-        locked = false
+        aeFixed = false
+        val release = focus?.suspend().orEmpty()
         val seq = ++meterSeq
-        if (!repeat(lock = false)) return
-        if (p.afMode != null) trigger(CameraMetadata.CONTROL_AF_TRIGGER_CANCEL)
-        _status.value = _status.value.copy(phase = FastCameraPhase.WARMUP, settingsConfirmed = null, lockNote = null)
+        if (!repeat()) return
+        exec(release)
+        _status.value = _status.value.copy(phase = FastCameraPhase.WARMUP, settingsConfirmed = null, lockNote = null, focus = null)
         Log.i(TAG, "nouvelle mesure de l'exposition")
         val gen = generation
         cam?.postDelayed({ lockWhenReady(gen, seq, SystemClock.elapsedRealtime()) }, REMETER_WARMUP_MS)
@@ -336,7 +443,8 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
     // ------------------------------------------------------------------------ fil caméra
 
     @SuppressLint("MissingPermission")
-    private fun open(id: String, settings: FastCaptureSettings, preview: SurfaceTexture?) {
+    private fun open(id: String, settings: FastCaptureSettings, preview: SurfaceTexture?, run: Int) {
+        if (run != runSeq) return
         if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             return fail("permission CAMERA non accordée")
         }
@@ -352,31 +460,33 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
             is FastPlanResult.Ok -> r.plan
         }
         plan = p
-        locked = false
-        _status.value = FastCameraStatus(FastCameraPhase.OPENING, id, p, caps.sensorOrientation)
+        aeFixed = false
+        focus = FocusMachine(p)
+        failures.onCompleted()
+        _status.value = FastCameraStatus(FastCameraPhase.OPENING, id, p, caps.sensorOrientation, startSeq = run)
         p.notes.forEach { Log.i(TAG, "plan : $it") }
         val gen = ++generation
         try {
             manager.openCamera(id, object : CameraDevice.StateCallback() {
                 override fun onOpened(d: CameraDevice) {
-                    if (gen != generation) {
+                    // Exécution périmée (arrêtée, ou plus récente démarrée) : appareil orphelin fermé.
+                    if (gen != generation || !adoptDevice(d, run)) {
                         d.close()
                         return
                     }
-                    device = d
-                    configure(p, preview, settings, gen)
+                    configure(p, preview, settings, gen, run)
                 }
 
                 override fun onDisconnected(d: CameraDevice) {
                     d.close()
-                    if (device === d) device = null
-                    if (gen == generation) fail("caméra déconnectée (utilisée par une autre application ?)")
+                    synchronized(handles) { if (device === d) device = null }
+                    if (gen == generation && run == runSeq) fail("caméra déconnectée (utilisée par une autre application ?)")
                 }
 
                 override fun onError(d: CameraDevice, error: Int) {
                     d.close()
-                    if (device === d) device = null
-                    if (gen == generation) fail("erreur caméra $error")
+                    synchronized(handles) { if (device === d) device = null }
+                    if (gen == generation && run == runSeq) fail("erreur caméra $error")
                 }
             }, cam)
         } catch (e: CameraAccessException) {
@@ -388,7 +498,7 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         }
     }
 
-    private fun configure(p: FastPlan, tex: SurfaceTexture?, settings: FastCaptureSettings, gen: Int) {
+    private fun configure(p: FastPlan, tex: SurfaceTexture?, settings: FastCaptureSettings, gen: Int, run: Int) {
         val d = device ?: return
         val r = ImageReader.newInstance(p.size.width, p.size.height, ImageFormat.YUV_420_888, MAX_IMAGES)
         r.setOnImageAvailableListener({ onImages(it) }, img)
@@ -404,20 +514,29 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         _status.value = _status.value.copy(phase = FastCameraPhase.CONFIGURING)
         val cb = object : CameraCaptureSession.StateCallback() {
             override fun onConfigured(s: CameraCaptureSession) {
-                if (gen != generation) {
+                if (gen != generation || !adoptSession(s, run)) {
                     s.close()
                     return
                 }
-                session = s
                 // Chauffe : AE, AF continu et AWB automatiques, traitements coupés.
-                if (!repeat(lock = false)) return
+                if (!repeat()) return
                 _status.value = _status.value.copy(phase = FastCameraPhase.WARMUP)
                 val seq = ++meterSeq
                 cam?.postDelayed({ lockWhenReady(gen, seq, SystemClock.elapsedRealtime()) }, settings.warmupMs)
             }
 
             override fun onConfigureFailed(s: CameraCaptureSession) {
-                if (gen == generation) fail("session ${p.size} refusée par la caméra (aperçu : ${previewSurface != null})")
+                if (gen == generation && run == runSeq) fail("session ${p.size} refusée par la caméra (aperçu : ${previewSurface != null})")
+            }
+
+            // Fermeture qui ne vient pas de stop() (qui change de génération avant de fermer) :
+            // surface abandonnée, caméra reprise par le système. Erreur : nouveaux essais.
+            override fun onClosed(s: CameraCaptureSession) {
+                val mine = synchronized(handles) { (session === s && sessionRun == run).also { if (it) session = null } }
+                if (gen == generation && run == runSeq && mine) {
+                    // Déjà en erreur (caméra déconnectée, erreur caméra) : un seul signalement.
+                    if (_status.value.phase != FastCameraPhase.ERROR) fail("session de capture fermée par le système")
+                }
             }
         }
         try {
@@ -435,14 +554,17 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         }
     }
 
+    /**
+     * Fin de la chauffe : seule l'exposition est fixée (pose et ISO, ou AE_LOCK en secours) ; le
+     * point reste continu et la balance des blancs automatique jusqu'au signal ([lockFocus]).
+     */
     private fun lockStep() {
         if (session == null) return
-        locked = true
+        aeFixed = true
         // Les résultats des requêtes de chauffe encore en vol (numéro ≤ celui-ci) ne comptent pas.
         settle.begin(lastFrameNumber)
         lockRequestedAtMs = SystemClock.elapsedRealtime()
-        if (!repeat(lock = true)) return
-        if (plan?.afMode != null) trigger(CameraMetadata.CONTROL_AF_TRIGGER_START)
+        if (!repeat()) return
         _status.value = _status.value.copy(phase = FastCameraPhase.LOCKING)
         val gen = generation
         val seq = meterSeq
@@ -450,7 +572,7 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
             if (gen == generation && seq == meterSeq && _status.value.phase == FastCameraPhase.LOCKING) {
                 val m = lastMeta
                 val p = plan ?: return@postDelayed
-                val pending = LockCheck.pending(m?.exposureNs, m?.iso, m?.afState, m?.awbState, p, m?.aeState)
+                val pending = LockCheck.exposurePending(m?.exposureNs, m?.iso, p, m?.aeState)
                 val note = "verrouillage incomplet après $LOCK_TIMEOUT_MS ms : " +
                     (pending + listOfNotNull(settle.pendingNote())).joinToString(", ")
                 Log.w(TAG, note)
@@ -464,10 +586,42 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         minTsNs = minTs ?: Long.MIN_VALUE
         deliver = true
         _status.value = _status.value.copy(phase = FastCameraPhase.RUNNING, settingsConfirmed = confirmed, lockNote = note)
-        Log.i(TAG, "capture : verrous ${if (confirmed) "confirmés" else "NON confirmés"} ${note ?: ""}")
+        Log.i(TAG, "capture : verrous ${if (confirmed) "confirmés" else "NON confirmés"} (exposition) ${focusNote(lastMeta)} ${note ?: ""}")
+        focus?.let { exec(it.start(SystemClock.elapsedRealtime())) }
     }
 
-    private fun build(lock: Boolean): CaptureRequest.Builder? {
+    /**
+     * Exécute les commandes de [FocusMachine], dans l'ordre, puis publie l'étape du point. Une
+     * requête répétée refusée (session fermée : erreur et nouveaux essais par ailleurs) annule les
+     * déclencheurs qui suivent, jamais la reprise de la remise des images ni le journal (T2).
+     */
+    private fun exec(cmds: List<FocusCmd>) {
+        var refused = false
+        for (c in cmds) {
+            when (c) {
+                FocusCmd.Repeat -> if (!refused && !repeat()) refused = true
+                FocusCmd.AfStart -> if (!refused) trigger(CameraMetadata.CONTROL_AF_TRIGGER_START)
+                FocusCmd.AfCancel -> if (!refused) trigger(CameraMetadata.CONTROL_AF_TRIGGER_CANCEL)
+                is FocusCmd.Deliver -> if (c.on) {
+                    minTsNs = c.minTsNs ?: Long.MIN_VALUE
+                    deliver = true
+                } else {
+                    deliver = false
+                }
+                is FocusCmd.Log -> if (c.warn) Log.w(TAG, c.text) else Log.i(TAG, c.text)
+            }
+        }
+        val f = focus ?: return
+        val st = _status.value
+        if (st.focus != f.stage || st.focusSeq != f.seq || st.focusMisses != f.misses || st.focusIdle != f.afIdle) {
+            _status.value = st.copy(focus = f.stage, focusSeq = f.seq, focusMisses = f.misses, focusIdle = f.afIdle)
+        }
+    }
+
+    private fun focusNote(m: FastResultMeta?): String =
+        "af_state=${m?.afState} focus_distance=${m?.focusDistance} awb_state=${m?.awbState}"
+
+    private fun build(): CaptureRequest.Builder? {
         val d = device ?: return null
         val r = reader ?: return null
         val p = plan ?: return null
@@ -475,7 +629,8 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         previewSurface?.let { b.addTarget(it) }
         b.addTarget(r.surface)
         b.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO)
-        val ae = FastCameraPlanner.aeRequest(p, lock)
+        // Balayage conforme : exposition automatique le temps de figer AF et AWB (Camera2).
+        val ae = FastCameraPlanner.aeRequest(p, aeFixed && focus?.aeAuto != true)
         b.set(
             CaptureRequest.CONTROL_AE_MODE,
             if (ae.aeOff) CameraMetadata.CONTROL_AE_MODE_OFF else CameraMetadata.CONTROL_AE_MODE_ON,
@@ -489,7 +644,7 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
         ae.aeLock?.let { b.set(CaptureRequest.CONTROL_AE_LOCK, it) }
         p.afMode?.let { b.set(CaptureRequest.CONTROL_AF_MODE, it) }
         b.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_AUTO)
-        if (p.awbLock) b.set(CaptureRequest.CONTROL_AWB_LOCK, lock)
+        if (p.awbLock) b.set(CaptureRequest.CONTROL_AWB_LOCK, focus?.awbLock == true)
         if (p.videoStabilizationOff) {
             b.set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_OFF)
         }
@@ -506,10 +661,11 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
 
     private var zoomSupported = false
 
-    private fun repeat(lock: Boolean): Boolean {
+    /** Requête répétée selon l'état courant ([aeFixed], [FocusMachine.aeAuto], [FocusMachine.awbLock]). */
+    private fun repeat(): Boolean {
         val s = session ?: return false
         return try {
-            val b = build(lock) ?: return false
+            val b = build() ?: return false
             s.setRepeatingRequest(b.build(), results, cam)
             true
         } catch (e: CameraAccessException) {
@@ -527,7 +683,7 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
     private fun trigger(t: Int) {
         val s = session ?: return
         try {
-            val b = build(locked) ?: return
+            val b = build() ?: return
             b.set(CaptureRequest.CONTROL_AF_TRIGGER, t)
             s.capture(b.build(), results, cam)
         } catch (e: Exception) {
@@ -537,7 +693,10 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
 
     private val results = object : CameraCaptureSession.CaptureCallback() {
         override fun onCaptureCompleted(s: CameraCaptureSession, request: CaptureRequest, result: TotalCaptureResult) {
+            // Résultat d'une session d'une exécution plus ancienne (fil en retard) : ignoré.
+            if (s !== session) return
             captureResults.incrementAndGet()
+            failures.onCompleted()
             val fn = result.frameNumber
             if (fn > lastFrameNumber) lastFrameNumber = fn
             val ts = result.get(CaptureResult.SENSOR_TIMESTAMP)
@@ -556,17 +715,28 @@ class FastCamera(context: Context, private val sink: FastFrameSink) {
                 edgeMode = result.get(CaptureResult.EDGE_MODE),
             )
             lastMeta = m
-            if (_status.value.phase == FastCameraPhase.LOCKING) {
-                val p = plan ?: return
+            val p = plan ?: return
+            val phase = _status.value.phase
+            if (phase == FastCameraPhase.LOCKING) {
                 // Résultat d'une requête antérieure au verrouillage : ignoré (labo : checkLock).
                 if (!settle.accept(fn)) return
-                val pending = LockCheck.pending(m.exposureNs, m.iso, m.afState, m.awbState, p, m.aeState)
+                val pending = LockCheck.exposurePending(m.exposureNs, m.iso, p, m.aeState)
                 if (pending.isEmpty() && settle.settled) running(confirmed = true, note = null, minTs = ts)
+            } else if (phase == FastCameraPhase.RUNNING) {
+                val f = focus ?: return
+                exec(f.onResult(SystemClock.elapsedRealtime(), fn, m.afState, m.focusDistance, m.awbState, m.exposureNs, m.iso, m.aeState, ts))
             }
         }
 
         override fun onCaptureFailed(s: CameraCaptureSession, request: CaptureRequest, failure: CaptureFailure) {
             captureFailures.incrementAndGet()
+            // Échecs inattendus répétés (pas des requêtes vidées par une fermeture) : erreur,
+            // nouveaux essais ; une capture qui échoue sans fin ne doit pas laisser l'écran aveugle.
+            if (failures.onFailed(flushed = failure.reason == CaptureFailure.REASON_FLUSHED) &&
+                session === s && _status.value.phase != FastCameraPhase.ERROR
+            ) {
+                fail("échecs de capture répétés (${CaptureFailures.THRESHOLD} d'affilée, raison ${failure.reason})")
+            }
         }
 
         override fun onCaptureBufferLost(s: CameraCaptureSession, request: CaptureRequest, target: Surface, frameNumber: Long) {
