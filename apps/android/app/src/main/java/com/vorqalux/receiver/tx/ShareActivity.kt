@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import androidx.core.content.IntentCompat
+import com.vorqalux.receiver.start.PlainText
 import java.io.File
 
 /**
@@ -23,6 +24,9 @@ import java.io.File
 class ShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Langue du système avant tout : les noms de secours en dépendent (TxFlow.safeName),
+        // et le processus peut démarrer ici.
+        PlainText.followSystem()
         val fwd = Intent(this, SendActivity::class.java).putExtra(SendActivity.EXTRA_SHARE, true)
         // Extras malformés (Parcelable inconnu, BadParcelableException) : refus, jamais d'arrêt brutal.
         val read = runCatching {

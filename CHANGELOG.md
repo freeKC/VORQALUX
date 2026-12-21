@@ -112,6 +112,25 @@ added on 2026-12-21.
 
 ### Android application
 
+- Not released, no version number yet (IND-I2-26): English interface. The texts of the everyday path
+  (home, About, Receive, Send, sharing from another app, the received text and link screen, every
+  error message and piece of advice) exist in French and in English, and so does the flashing screen
+  warning: as in French, it is shown in full before the first sending on the phone, then each
+  sending starts after a 2-second countdown that "Cancel" interrupts, and the warning stays readable
+  under About. The application uses French when the first of the phone's languages that is French or
+  English is French, and English otherwise, including for every other language. Each screen reads
+  the phone's languages again when it is created, and Android recreates the screens when the phone's
+  language changes. The label in the system share sheet follows the same rule (Android resources,
+  English by default); the name on the home screen stays VORQALUX. In English, sizes are written
+  "1.90 MiB"; a shared text without a subject is still sent as `partage.txt` in both languages (the
+  name travels to the other device). The "Details" panels and the expert tools stay in French, and
+  the expert tools now say so; their two flashing screen warnings (technical sending screen, full
+  receiver) are translated. The JVM tests check both languages: the same texts, the same
+  substitutions and numbers, every part of the warning, no technical word, no claim of encryption,
+  security, certification or confidentiality, and no French left in the English texts; the French
+  texts are pinned by a SHA-256 fingerprint. JVM tests of the application on 2026-12-21: 335 pass, 0
+  fail, 0 skipped (21 for the texts, 3 for the language choice); lint: 0 errors and the same 2
+  warnings as before. Not tried on a phone; not published.
 - 0.3.4 (versionCode 8; release build tried on a Galaxy S24+ on 2026-12-20; sent to Google Play
   review for production on 2026-12-20 and published on Google Play the same day; the version
   installed from Google Play has not been tried on a phone yet; `libvq_ffi.so`, JNI interface

@@ -1,5 +1,7 @@
 package com.vorqalux.receiver.tx
 
+import com.vorqalux.receiver.start.PlainText
+
 /**
  * Partage reçu d'une autre application (« Partager », VORQALUX) : règles pures, testées en JVM
  * (ShareFlowTest). L'activité relais [ShareActivity] (exportée) ne fait que lire l'intention avec
@@ -15,8 +17,11 @@ object ShareFlow {
      */
     const val MAX_TEXT_CHARS = 200_000
 
-    /** Nom du fichier texte par défaut. */
-    const val DEFAULT_TEXT_NAME = "partage.txt"
+    /** Sujet traité comme vide (nom de secours d'avant IND-I2-26, valeur fixe et non traduite). */
+    private const val LEGACY_EMPTY_NAME = "fichier"
+
+    /** Nom du fichier texte par défaut (« partage.txt », dans les deux langues : [PlainText.SHARED_TEXT_FILE_NAME]). */
+    val DEFAULT_TEXT_NAME: String get() = PlainText.SHARED_TEXT_FILE_NAME
 
     sealed interface Request {
         /** Fichier désigné par une URI `content` (permission de lecture donnée par l'intention). */
@@ -57,11 +62,15 @@ object ShareFlow {
         return Request.Text(textFileName(subject?.toString()), t)
     }
 
-    /** Nom du fichier texte : d'après le sujet (assaini, « .txt » ajouté), sinon « partage.txt ». */
+    /**
+     * Nom du fichier texte : d'après le sujet (assaini, « .txt » ajouté), sinon [DEFAULT_TEXT_NAME].
+     * Sujet vide après assainissement, ou égal à « fichier » (ancien nom de secours, gardé tel quel
+     * et non traduit pour que le français ne change pas) : [DEFAULT_TEXT_NAME], dans les deux langues.
+     */
     fun textFileName(subject: String?): String {
         if (subject.isNullOrBlank()) return DEFAULT_TEXT_NAME
-        val base = TxFlow.safeName(subject.replace('\n', ' ').replace('\r', ' ')).take(150)
-        if (base == "fichier") return DEFAULT_TEXT_NAME
+        val base = TxFlow.safeNameOrNull(subject.replace('\n', ' ').replace('\r', ' '))?.take(150) ?: return DEFAULT_TEXT_NAME
+        if (base == LEGACY_EMPTY_NAME) return DEFAULT_TEXT_NAME
         return if (base.lowercase().endsWith(".txt")) base else "$base.txt"
     }
 

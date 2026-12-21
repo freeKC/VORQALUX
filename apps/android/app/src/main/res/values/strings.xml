@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Textes du système, en anglais : langue de repli pour toute langue du système autre que le
+     français (IND-I2-26). Français : values-fr. Anglais explicite : values-en (même contenu), pour
+     qu'une liste de langues comme allemand, anglais, français donne l'anglais. Les textes de
+     l'application elle-même sont dans start/PlainText.kt. -->
 <resources>
-    <string name="app_name">VORQALUX</string>
+    <!-- Nom sur l'écran d'accueil du téléphone, le même dans toutes les langues. -->
+    <string name="app_name" translatable="false">VORQALUX</string>
     <!-- Libellé de la feuille de partage du système. -->
-    <string name="share_label">VORQALUX : envoyer par l\'écran</string>
+    <string name="share_label">VORQALUX: send through the screen</string>
 </resources>

@@ -43,6 +43,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.vorqalux.receiver.start.HomeActivity
+import com.vorqalux.receiver.start.PlainText
 import com.vorqalux.receiver.start.VqBrandTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -194,6 +195,8 @@ class SendActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Langue de l'interface : celle du système, relue à chaque création (changement de langue compris).
+        PlainText.followSystem()
         simple = intent?.getBooleanExtra(EXTRA_EXPERT, false) != true
         fromShare = intent?.getBooleanExtra(EXTRA_SHARE, false) == true
         // Un partage ouvre toujours le parcours simple.
@@ -526,10 +529,10 @@ class SendActivity : ComponentActivity() {
         return TxFrame.Rect(xy[0], xy[1], v.width, v.height)
     }
 
-    /** Bouton « Arrêter » de la barre d'application (texte français seulement, comme le reste de l'application). */
+    /** Bouton « Arrêter » de la barre d'application, dans la langue de l'interface ([PlainText]). */
     @SuppressLint("SetTextI18n")
     private fun newStopButton(): Button = Button(this).apply {
-        text = "Arrêter"
+        text = PlainText.STOP
         isAllCaps = false
         // Texte ajusté à la place disponible (rail étroit, grande police du système).
         setAutoSizeTextTypeUniformWithConfiguration(9, 15, 1, TypedValue.COMPLEX_UNIT_SP)
@@ -541,14 +544,15 @@ class SendActivity : ComponentActivity() {
         minimumWidth = 0
         minHeight = dp(48)
         minimumHeight = dp(48)
-        contentDescription = "Arrêter l'émission"
+        contentDescription = PlainText.TX_STOP_DESCRIPTION
         // Le toucher est déjà traité dès le contact (dispatchTouchEvent) ; ce rappel sert aux
         // services d'accessibilité (activation sans toucher).
         setOnClickListener { stopNow(StopCause.STOP_BUTTON) }
     }
 
     /**
-     * Texte de la barre d'application (français seulement) : une ligne par élément dans le rail,
+     * Texte de la barre d'application (parcours simple : [SimpleSendBar], dans la langue de
+     * l'interface ; écran technique : français) : une ligne par élément dans le rail,
      * une seule ligne dans la barre du haut.
      */
     @SuppressLint("SetTextI18n")
@@ -556,7 +560,7 @@ class SendActivity : ComponentActivity() {
         barText.text = if (appBar.orientation == LinearLayout.VERTICAL) lines.joinToString("\n") else lines.joinToString(" · ")
     }
 
-    /** Texte de la vue sombre (français seulement, comme le reste de l'application). */
+    /** Texte de la vue sombre (parcours simple : [SimpleSendCover], dans la langue de l'interface ; écran technique : français). */
     @SuppressLint("SetTextI18n")
     private fun setCover(text: String) {
         coverText.text = text

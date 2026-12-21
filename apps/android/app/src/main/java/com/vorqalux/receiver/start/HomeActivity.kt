@@ -69,6 +69,8 @@ import com.vorqalux.receiver.tx.TxSettingsStore
 class HomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Langue de l'interface : celle du système, relue à chaque création (changement de langue compris).
+        PlainText.followSystem()
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -253,6 +255,8 @@ private fun ExpertsScreen(
             TextButton(onClick = onBack) { Text("‹ ${PlainText.BACK}") }
             Text(PlainText.EXPERT_TOOLS, style = MaterialTheme.typography.titleLarge)
         }
+        // Écrans de recherche non traduits (IND-I2-26) : dit dans la langue de l'interface.
+        Text(PlainText.EXPERT_TOOLS_FRENCH_ONLY, style = MaterialTheme.typography.bodyMedium)
         Text(
             "Outils du prototype de recherche (mesures, essais). « Envoyer » et « Recevoir » de l'accueil " +
                 "emploient toujours les réglages par défaut (émission FF1 de référence sous l'habillage ; " +

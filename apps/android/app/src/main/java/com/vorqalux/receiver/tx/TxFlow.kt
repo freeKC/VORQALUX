@@ -1,5 +1,7 @@
 package com.vorqalux.receiver.tx
 
+import com.vorqalux.receiver.start.PlainText
+
 /**
  * États de l'écran « Envoyer » et règles d'arrêt (fonctions pures, testées en JVM).
  *
@@ -75,25 +77,23 @@ object TxFlow {
     /**
      * Nom de fichier sûr pour la copie privée : nom de base, caractères de contrôle et réservés
      * remplacés par `_`, points et espaces de bord retirés, 200 caractères au plus ; le manifeste
-     * annoncera ce nom au récepteur (qui l'assainit lui-même de son côté).
+     * annoncera ce nom au récepteur (qui l'assainit lui-même de son côté). Nom vide : [PlainText.FILE_NAME_FALLBACK].
      */
-    fun safeName(name: String?): String {
+    fun safeName(name: String?): String = safeNameOrNull(name) ?: PlainText.FILE_NAME_FALLBACK
+
+    /** Comme [safeName], mais null quand le nom assaini est vide (aucune comparaison à un nom traduit). */
+    fun safeNameOrNull(name: String?): String? {
         val base = name?.substringAfterLast('/')?.substringAfterLast('\\')?.trim().orEmpty()
         val cleaned = base.map { c -> if (c.code < 0x20 || c in "/\\:*?\"<>|") '_' else c }.joinToString("")
-        return cleaned.trim('.', ' ').take(200).ifEmpty { "fichier" }
+        return cleaned.trim('.', ' ').take(200).ifEmpty { null }
     }
 
     /**
      * Texte de l'avertissement de scintillement (photosensibilité), à valider avant chaque émission ;
-     * [fullScreen] : plein écran sans habillage (pas de bouton « Arrêter »).
+     * [fullScreen] : plein écran sans habillage (pas de bouton « Arrêter »). Dans la langue de
+     * l'interface ([PlainText.expertFlickerWarning]), même si l'écran technique reste en français.
      */
-    fun flickerWarning(fullScreen: Boolean): String =
-        (if (fullScreen) "Pendant l'émission, tout l'écran du téléphone" else "Pendant l'émission, la zone d'émission (presque tout l'écran du téléphone)") +
-            " change d'image environ 20 fois par seconde, à luminosité maximale. Ce scintillement peut provoquer des " +
-            "crises chez les personnes atteintes d'épilepsie photosensible et gêner tout le monde. Ne regardez pas " +
-            "l'écran pendant l'émission ; tournez-le vers la caméra. " +
-            (if (fullScreen) "Un appui" else "Le bouton « Arrêter » de la barre, un appui") +
-            " n'importe où sur l'écran, la touche retour ou la mise en veille arrêtent l'émission immédiatement."
+    fun flickerWarning(fullScreen: Boolean): String = PlainText.expertFlickerWarning(fullScreen)
 
     /** Phases de l'écran d'émission (émission ou sa préparation immédiate). */
     fun emissionScreen(p: SendPhase): Boolean =

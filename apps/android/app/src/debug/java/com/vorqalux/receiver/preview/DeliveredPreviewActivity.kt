@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vorqalux.receiver.core.NativeCore
+import com.vorqalux.receiver.start.PlainText
 import com.vorqalux.receiver.start.VqBrand
 import com.vorqalux.receiver.ui.DeliveredBody
 import com.vorqalux.receiver.ui.DeliveredContent
@@ -53,6 +54,8 @@ import com.vorqalux.receiver.ui.VqTheme
 class DeliveredPreviewActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Même langue que l'écran de fin réel (celle du système).
+        PlainText.followSystem()
         val name = intent.getStringExtra("vq_nom") ?: "partage.txt"
         val bytes = intent.getStringExtra("vq_base64")?.let { Base64.decode(it, Base64.DEFAULT) }
             ?: intent.getStringExtra("vq_texte")?.toByteArray(Charsets.UTF_8)

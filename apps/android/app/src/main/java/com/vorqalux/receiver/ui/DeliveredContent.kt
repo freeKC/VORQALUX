@@ -188,11 +188,21 @@ interface DeliveredGestures {
 }
 
 /** Bouton de l'écran de fin d'un texte ou d'un lien ; [primary] : bouton plein. */
-enum class DeliveredAction(val label: String, val primary: Boolean) {
-    COPY_TEXT(PlainText.COPY, true),
-    SHARE_TEXT(PlainText.SHARE, false),
-    OPEN_LINK(PlainText.OPEN_LINK, true),
-    COPY_LINK(PlainText.COPY_ADDRESS, false),
+enum class DeliveredAction(val primary: Boolean) {
+    COPY_TEXT(true),
+    SHARE_TEXT(false),
+    OPEN_LINK(true),
+    COPY_LINK(false),
+    ;
+
+    /** Libellé du bouton, lu à chaque affichage dans la langue de l'interface (jamais figé à l'initialisation). */
+    val label: String
+        get() = when (this) {
+            COPY_TEXT -> PlainText.COPY
+            SHARE_TEXT -> PlainText.SHARE
+            OPEN_LINK -> PlainText.OPEN_LINK
+            COPY_LINK -> PlainText.COPY_ADDRESS
+        }
 }
 
 /** Suite d'un geste : copie faite, ou message à montrer. */

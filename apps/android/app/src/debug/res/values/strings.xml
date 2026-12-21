@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Construction de DÉBOGAGE seulement (com.vorqalux.app.debug) : nom distinct de la version
-     publiée, installée à côté d'elle. -->
+     publiée, installée à côté d'elle. Mêmes langues que src/main/res (anglais en repli). -->
 <resources>
-    <string name="app_name">VORQALUX debug</string>
+    <string name="app_name" translatable="false">VORQALUX debug</string>
     <!-- Libellé de la feuille de partage du système. -->
-    <string name="share_label">VORQALUX debug : envoyer par l\'écran</string>
+    <string name="share_label">VORQALUX debug: send through the screen</string>
 </resources>

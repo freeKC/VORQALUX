@@ -31,6 +31,7 @@ import androidx.lifecycle.lifecycleScope
 import com.vorqalux.receiver.camera.CameraInfo
 import com.vorqalux.receiver.camera.CameraPhase
 import com.vorqalux.receiver.camera.FastCamera
+import com.vorqalux.receiver.start.PlainText
 import com.vorqalux.receiver.start.VqBrand
 import com.vorqalux.receiver.start.VqBrandTheme
 import com.vorqalux.receiver.ui.AppRoot
@@ -132,6 +133,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Langue de l'interface : celle du système, relue à chaque création (changement de langue compris).
+        PlainText.followSystem()
         fastEntry = savedInstanceState?.getBoolean(STATE_FAST_ENTRY) ?: false
         simpleEntry = savedInstanceState?.getBoolean(STATE_SIMPLE_ENTRY) ?: false
         if (savedInstanceState == null) {

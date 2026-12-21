@@ -28,8 +28,8 @@ object ReceivedSave {
     /** Type par défaut d'un fichier dont l'extension est absente ou inconnue. */
     const val DEFAULT_MIME = "application/octet-stream"
 
-    /** Nom donné quand le nom reçu est vide (ne devrait pas arriver : le cœur assainit le nom). */
-    const val FALLBACK_NAME = "fichier-recu"
+    /** Nom donné quand le nom reçu est vide (ne devrait pas arriver : le cœur assainit le nom), dans la langue de l'interface. */
+    val FALLBACK_NAME: String get() = PlainText.RX_FILE_NAME_FALLBACK
 
     /** Plus longue extension reconnue (au-delà, le point fait partie du nom). */
     private const val MAX_EXTENSION = 10

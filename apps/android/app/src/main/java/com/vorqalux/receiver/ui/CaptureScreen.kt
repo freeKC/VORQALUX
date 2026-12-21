@@ -63,6 +63,7 @@ import com.vorqalux.receiver.core.Advice
 import com.vorqalux.receiver.core.Format
 import com.vorqalux.receiver.core.ManifestView
 import com.vorqalux.receiver.core.Snapshot
+import com.vorqalux.receiver.start.PlainText
 import kotlinx.coroutines.delay
 
 @Composable
@@ -435,15 +436,9 @@ private fun ConfirmDialog(vm: AppViewModel, ui: UiState, m: ManifestView) {
 private fun FlickerDialog(onAck: () -> Unit) {
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("Avertissement de scintillement") },
-        text = {
-            Text(
-                "L'écran émetteur affiche des motifs gris qui changent jusqu'à 20 fois par seconde. Les personnes " +
-                    "sensibles aux lumières clignotantes (épilepsie photosensible) doivent éviter de le regarder. " +
-                    "Le téléphone n'a pas besoin que vous fixiez l'écran : posez-le, détournez le regard et faites des pauses. " +
-                    "La capture s'arrête dès que vous appuyez sur Pause ou Quitter.",
-            )
-        },
-        confirmButton = { TextButton(onClick = onAck) { Text("J'ai compris") } },
+        // Texte de sécurité : dans la langue de l'interface (IND-I2-26), le reste de l'écran en français.
+        title = { Text(PlainText.RX_EXPERT_FLICKER_TITLE) },
+        text = { Text(PlainText.RX_EXPERT_FLICKER_TEXT) },
+        confirmButton = { TextButton(onClick = onAck) { Text(PlainText.I_UNDERSTAND) } },
     )
 }

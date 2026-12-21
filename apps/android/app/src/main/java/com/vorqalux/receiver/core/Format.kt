@@ -16,11 +16,19 @@ object Format {
         String.format(Locale.ROOT, "%.${digits}f", value).replace('.', ',')
 
     /** Taille en octets : « 512 o », « 1,50 Kio », « 12,3 Mio », « 1,00 Gio ». */
-    fun bytes(n: Long?): String {
+    fun bytes(n: Long?): String = bytesIn(n, english = false)
+
+    /**
+     * Taille en anglais, pour le parcours simple en anglais : « 512 B », « 1.50 KiB », « 12.3 MiB »,
+     * « 1.00 GiB » (mêmes seuils et mêmes chiffres que [bytes], unités de l'émetteur Web anglais).
+     */
+    fun bytesEnglish(n: Long?): String = bytesIn(n, english = true)
+
+    private fun bytesIn(n: Long?, english: Boolean): String {
         if (n == null) return UNKNOWN
         val a = abs(n.toDouble())
-        val units = arrayOf("Kio", "Mio", "Gio", "Tio", "Pio")
-        if (a < 1024.0) return "$n o"
+        val units = if (english) arrayOf("KiB", "MiB", "GiB", "TiB", "PiB") else arrayOf("Kio", "Mio", "Gio", "Tio", "Pio")
+        if (a < 1024.0) return if (english) "$n B" else "$n o"
         var v = n.toDouble() / 1024.0
         var i = 0
         while (abs(v) >= 1024.0 && i < units.size - 1) {
@@ -32,7 +40,8 @@ object Format {
             abs(v) >= 10.0 -> 1
             else -> 2
         }
-        return "${decimal(v, digits)} ${units[i]}"
+        val number = if (english) String.format(Locale.ROOT, "%.${digits}f", v) else decimal(v, digits)
+        return "$number ${units[i]}"
     }
 
     /** Taille exacte avec séparateur de milliers : « 1 048 576 octets ». */

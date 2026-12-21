@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vorqalux.receiver.core.Format
 import com.vorqalux.receiver.start.BrandCard
 import com.vorqalux.receiver.start.BrandKeyValue
+import com.vorqalux.receiver.start.PlainText
 import com.vorqalux.receiver.start.VqBrand
 
 /** Actions de l'écran « Envoyer » (fournies par l'activité). */
@@ -96,10 +97,11 @@ fun SendScreen(vm: SendViewModel, actions: SendActions) {
         if (ui.phase == SendPhase.WARNING) {
             AlertDialog(
                 onDismissRequest = actions.decline,
-                title = { Text("Avertissement : scintillement") },
+                // Texte de sécurité : dans la langue de l'interface (IND-I2-26), le reste de l'écran en français.
+                title = { Text(PlainText.EXPERT_FLICKER_TITLE) },
                 text = { Text(TxFlow.flickerWarning(ui.settings.fullScreen)) },
-                confirmButton = { Button(onClick = actions.accept) { Text("J'ai compris, démarrer") } },
-                dismissButton = { TextButton(onClick = actions.decline) { Text("Annuler") } },
+                confirmButton = { Button(onClick = actions.accept) { Text(PlainText.EXPERT_FLICKER_ACCEPT) } },
+                dismissButton = { TextButton(onClick = actions.decline) { Text(PlainText.CANCEL) } },
             )
         }
     }

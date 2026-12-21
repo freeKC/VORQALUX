@@ -372,7 +372,7 @@ private fun StatusPanel(
             // Rien ne commence avant « Recevoir » ; « Refuser » revient à la recherche.
             val am = ask.manifest
             Text(
-                PlainText.rxFile(am.safeName, Format.bytes(am.fileSize)),
+                PlainText.rxFile(am.safeName, PlainText.size(am.fileSize)),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
@@ -390,7 +390,7 @@ private fun StatusPanel(
                 stage == SimpleRxStage.CAMERA_ERROR || stage == SimpleRxStage.STORAGE_LOW)
         ) {
             Text(
-                PlainText.rxFile(m.safeName, Format.bytes(m.fileSize)),
+                PlainText.rxFile(m.safeName, PlainText.size(m.fileSize)),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -505,7 +505,7 @@ private fun DonePage(
             Text(PlainText.RECEIVED, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = VqBrand.VerifiedText)
             if (dl is DownloadState.Saved) {
                 Text(PlainText.RX_SAVED_DOWNLOADS, style = MaterialTheme.typography.titleMedium, color = VqBrand.VerifiedText, textAlign = TextAlign.Center)
-                Text(PlainText.rxFile(dl.name, Format.bytes(ff.size)), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                Text(PlainText.rxFile(dl.name, PlainText.size(ff.size)), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 if (ReceivedSave.renamed(dl.wanted, dl.name)) {
                     Text(PlainText.rxRenamed(dl.name), style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark, textAlign = TextAlign.Center)
                 }
@@ -528,7 +528,7 @@ private fun DonePage(
                 ) { Text(PlainText.OPEN_WITH, style = MaterialTheme.typography.titleMedium) }
                 if (openFailed) Text(PlainText.RX_OPEN_NONE, color = VqBrand.Error, textAlign = TextAlign.Center)
             } else {
-                Text(PlainText.rxFile(ff.safeName, Format.bytes(ff.size)), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                Text(PlainText.rxFile(ff.safeName, PlainText.size(ff.size)), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 Text(PlainText.RX_RECEIVED_OK, style = MaterialTheme.typography.bodyMedium, color = VqBrand.MutedDark, textAlign = TextAlign.Center)
                 val pct = (dl as? DownloadState.Running)?.let { ReceivedSave.percent(it.phase, it.done, it.total) } ?: 0
                 Text("${PlainText.RX_SAVING_DOWNLOADS} ${PlainText.percent(pct)}", color = VqBrand.MutedDark, textAlign = TextAlign.Center)
@@ -537,7 +537,7 @@ private fun DonePage(
         } else if (stage == SimpleRxStage.RECEIVED && ff != null) {
             // Android 8 et 9, ou repli après un échec de la copie dans Téléchargements : « Enregistrer ».
             Text(PlainText.RECEIVED, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = VqBrand.VerifiedText)
-            Text(PlainText.rxFile(ff.safeName, Format.bytes(ff.size)), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Text(PlainText.rxFile(ff.safeName, PlainText.size(ff.size)), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             if (dl is DownloadState.Failed) {
                 Text(ReceivedSave.failureText(dl.failure), style = MaterialTheme.typography.bodyMedium, color = VqBrand.Error, textAlign = TextAlign.Center)
             } else {
@@ -579,7 +579,7 @@ private fun ExportLine(export: ExportState) {
 
 @Composable
 private fun QuestionDialog(m: FastManifest, decision: ReceiveConsent.Decision?, freeBytes: Long, accept: () -> Unit, refuse: () -> Unit) {
-    val size = Format.bytes(m.fileSize)
+    val size = PlainText.size(m.fileSize)
     AlertDialog(
         onDismissRequest = {},
         title = {
@@ -590,7 +590,7 @@ private fun QuestionDialog(m: FastManifest, decision: ReceiveConsent.Decision?, 
         text = {
             Text(
                 if (decision == ReceiveConsent.Decision.ASK_SPACE) {
-                    PlainText.rxAskSpace(m.safeName, size, Format.bytes(ReceiveConsent.neededBytes(m.fileSize)), Format.bytes(freeBytes))
+                    PlainText.rxAskSpace(m.safeName, size, PlainText.size(ReceiveConsent.neededBytes(m.fileSize)), PlainText.size(freeBytes))
                 } else {
                     PlainText.rxAskOther(m.safeName, size)
                 },
