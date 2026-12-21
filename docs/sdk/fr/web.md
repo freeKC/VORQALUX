@@ -19,6 +19,13 @@ fichier de 1 Mio est passé en plein écran en moins de 5 secondes, et des appui
 arrêt n'ont pas relancé le signal. Un seul jeu d'appareils, une exécution chacun. Le compte rendu
 est `research/reports/WEB_premiers_essais.md` ; `web/sender/README.md` fait foi pour l'élément.
 
+Version publiée : 0.4.0, depuis le 2026-12-21, toujours expérimentale. Le site vorqalux.com la sert
+sous `/demo/`, et son archive `vorqalux-sender-0.4.0.zip` est la release GitHub `web-v0.4.0` du
+dépôt public, avec un lien de téléchargement sur https://vorqalux.com/fr/developpeurs/#embed
+(447 370 octets, SHA-256 `5be6d20341d22ecd48a918badafb300da9e8900b46e53747806341512897c464`). Les
+essais sur téléphone ci-dessus ont été faits avec la version 0.3.0 ; aucune réception par un
+téléphone ou une webcam n'a encore été faite avec la 0.4.0.
+
 La réception dans un navigateur n'est pas publiée : un prototype est dans le dépôt (voir plus bas).
 Les noms de paquets `@vorqalux/tx` et `@vorqalux/rx` sont prévus et non publiés.
 
@@ -88,7 +95,9 @@ zone acceptée fait 518 × 291 pixels physiques.
 
 Le fichier vient du visiteur (choisi ou déposé) ou de votre script par `prepare(blob, name)`. Il
 est limité à 32 Mio, parce qu'il tient tout entier dans la mémoire du module, et il ne quitte
-jamais le navigateur.
+jamais le navigateur. Depuis la version 0.4.0, le bouton « Annuler » pendant la préparation garde
+le Worker de l'élément : le fichier suivant peut être préparé sans réseau (essayé hors ligne dans
+un navigateur sans tête).
 
 Il n'y a pas de méthode de démarrage, et c'est voulu. Seul un vrai clic du visiteur, sur le bouton
 placé sous l'avertissement de scintillement, lance le signal, et ce bouton reste inactif une
@@ -108,8 +117,42 @@ un SHA-256 identique. L'arrêt fait sortir du plein écran : la reprise se fait 
 arrêt plus long n'a pas été essayé. Après une erreur, ou une fois l'élément retiré, le fichier
 est à choisir de nouveau.
 
+Le champ `restart` de `vorqalux-start` ne couvre qu'une reprise automatique dans un même départ
+(changement de taille, plein écran et retour, cadence changée) ; il vaut `false` après
+« Recommencer l'envoi », comme relevé le 2026-12-20. Pour savoir si un récepteur peut poursuivre,
+lisez les champs ajoutés dans la version 0.4.0 : `counterContinued` (`true` dès qu'un état de ce
+fichier préparé a été montré, le compteur le suivant alors), `manifestId` (le même à chaque départ
+d'un fichier préparé) et `run` (1 au premier départ, 2 après le premier « Recommencer l'envoi »).
+En vitesse `webcam`, une reprise, un « Recommencer l'envoi » ou un passage au plein écran (le
+bouton « Plein écran » de la barre déclenche une reprise) repart des mêmes symboles que
+l'émission précédente (essai natif du module) : un récepteur qui poursuit n'y gagne de nouveaux
+symboles qu'au-delà de ce qu'il avait déjà reçu.
+
+Les fichiers `.js` et `.wasm` d'une version vont ensemble : l'élément vérifie la version de
+l'interface du module à son chargement (3 en version 0.4.0, 2 en 0.3.0). Avec une paire mélangée,
+par exemple un `.wasm` resté en cache, aucun fichier ne peut être préparé et la page reçoit
+`vorqalux-error` avec `where: "init"` et le message « module : interface 2, 3 attendue ».
+Remplacez les deux fichiers ensemble.
+
 Attributs : `lang` (`fr`, `en`, `auto`), `src` (un fichier proposé par votre site, téléchargé
-seulement au clic), `name`, `no-fullscreen`, `fill`. Une application qui montre déjà la page en
+seulement au clic), `name`, `speed`, `no-fullscreen`, `fill`. `speed` coche une vitesse d'avance :
+`standard` (le défaut), `fast` ou, depuis la version 0.4.0, `webcam`, qui ajoute un troisième
+choix pour une webcam d'ordinateur (programme `c6:0x16`, celui que l'application Android a émis
+vers la webcam d'un portable le 2026-12-13) ; le visiteur peut toujours en choisir une autre.
+Aucune webcam n'a reçu cette vitesse depuis un navigateur : elle n'est pas essayée, et aucun débit
+n'en est donné. Dans une petite zone, la règle d'ajustement commune remplacerait `c6:0` par des
+cellules de 2 pixels, que la webcam de cette séance ne lisait pas : l'élément refuse alors la
+vitesse `webcam`. Dans le panneau « prêt », il le dit et garde les boutons de départ inactifs tant
+que le plan du cadre (ou du plein écran, pour le bouton de plein écran) est refusé. Si la zone
+rétrécit entre l'affichage du panneau et le clic, le départ est refusé après le court écran noir
+de mesure de la cadence, avant tout état, avec `vorqalux-error` (`where: "webcam-zone"`) et sans
+`vorqalux-stop`, retour au panneau « prêt », fichier gardé ; une reprise automatique d'une
+émission en cours dans une telle zone l'arrête, avec les deux événements. Quand `c6:0` tient à
+un module réduit, le panneau dit « Pour une webcam, passez en plein écran. » au lieu de « Plus
+rapide en plein écran. ». En plein écran à 100 %,
+1280 × 720 est refusé, de 1280 × 800 à 1680 × 1050 la trame est `c6:0` à un module réduit (7 à
+10, jamais filmé par une webcam), et à partir de 1920 × 1080, `c6:0` au module 20 (tableau dans
+`web/sender/README.md`). Une application qui montre déjà la page en
 plein écran, dans une vue web embarquée par exemple, peut écrire
 `<vorqalux-sender fill no-fullscreen>` : l'élément couvre la fenêtre et n'affiche aucun bouton de
 plein écran. Les deux attributs sont dans le code depuis la première version publiée de
@@ -117,7 +160,42 @@ l'élément ; aucun n'a été essayé dans une vue web embarquée. La propriét�
 `data-state` prennent les valeurs `idle`, `reading`, `preparing`, `ready`, `arming`, `sending`,
 `suspended`, `stopped`, `error`. Les événements, des `CustomEvent` qui remontent :
 `vorqalux-progress`, `vorqalux-ready` (nom, taille, SHA-256, identifiant du manifeste),
-`vorqalux-state`, `vorqalux-start`, `vorqalux-stop` (avec la raison) et `vorqalux-error`.
+`vorqalux-state`, `vorqalux-start`, `vorqalux-lap`, `vorqalux-stop` (avec la raison) et
+`vorqalux-error`.
+
+Depuis la version 0.4.0, `vorqalux-lap` part à chaque tour achevé du carrousel, à l'affichage de
+l'état qui porte le dernier groupe de symboles du tour. Un tour donne à chaque chunk le quota d'un
+chunk entier de 256 Kio, (K + 2) × 1,1 symboles avec K = 1 024, même pour le dernier chunk, plus
+court, ou pour le chunk unique d'un petit fichier ; le récepteur attend lui aussi K + 2 symboles
+par chunk, si bien qu'un tour reçu sans perte suffit, avec 10 % de marge sur ce qu'attend le
+récepteur, pas sur la taille du fichier. Exemple tiré des essais : un fichier de 20 000 octets en
+vitesse `webcam`, dans une zone 1904 × 1064, a un tour de 565,5 états (28 s environ), et la
+session de réception de l'application Android le reconstruit, en simulation à image directe, à
+l'image 515. Son champ `laps`, comme la propriété `laps`, cumule les tours d'un fichier préparé à
+travers les arrêts, les reprises et les changements de taille ; un tour interrompu par un arrêt
+n'est pas compté. Pour arrêter après un nombre de tours réels plutôt qu'au bout d'un temps,
+appelez `stop()` quand `laps` l'atteint. En vitesse `webcam`, un tour qui suit une reprise
+n'apporte rien de neuf à un récepteur qui suivait déjà, tant qu'il n'a pas dépassé ce qui avait
+été émis avant : `laps` surestime alors le neuf. Aux autres vitesses, les symboles émis après une
+reprise sont neufs, jusqu'au rebouclage de la suite des tours au bout d'une longue émission
+(déduit du code, non essayé). Le compte vient du carrousel lui-même ; le pourcentage de la barre
+est une estimation.
+
+Depuis la version 0.4.0, une page hôte peut donner ses propres textes par `setTexts({ ... })` :
+tous les textes de l'élément sauf l'avertissement de scintillement, avec les gabarits `{name}`,
+`{max}`, `{n}` et `{pct}` ; `setTexts(null)` revient aux textes de l'élément. L'avertissement
+n'est pas remplaçable : il reste en français ou en anglais (en français quand `lang` commence par
+`fr`), n'est jamais vide et accompagne chaque bouton de départ, avant chaque départ ;
+l'avertissement et les boutons de départ forment un bloc tenu au bas de la partie visible du
+panneau ; ses boutons font au moins 44 pixels de haut, et ne deviennent compacts que si le bloc
+ne tiendrait pas autrement, si bien qu'il tient dans un élément de 240 pixels de haut dès 280
+pixels de large avec les libellés les plus longs acceptés ; un clic est refusé si l'avertissement n'est pas
+entièrement visible, avec un message dans le panneau et `vorqalux-error`
+(`where: "warning-hidden"`). `setTexts` lève
+une erreur, sans rien appliquer, pour la clé `warn`, une clé inconnue, un texte vide, un texte
+plus long que la borne de sa famille de clés (40 caractères pour les libellés de bouton, 200 pour
+les messages) ou un caractère de contrôle ou de sens d'écriture. La liste des clés et des bornes
+est dans `web/sender/README.md`.
 
 ## Navigateurs
 

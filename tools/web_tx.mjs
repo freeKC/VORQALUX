@@ -4,6 +4,9 @@
 //     (a) trames du module identiques octet pour octet à celles de l'émission native du
 //         téléphone : SHA-256 des images RGBA comparés à attendu.txt (relevé par le test natif
 //         crates/web-tx/tests/natif.rs sur vq_ffi_tx::TxEngine) ; changement de taille compris ;
+//         trois vitesses (standard, rapide, webcam : programme à un type c6:0x16) ; tours du
+//         carrousel rendus avec chaque état (vq_web_state_tours) ; textes de la page hôte
+//         (checkHostTexts : avertissement non remplaçable) ;
 //         seule importation admise : vorqalux.progress ; mesures de taille, de préparation et de
 //         rendu par état (durées murales de CE poste, Node, mono-fil) ;
 //     protocole du Worker : le moteur de web/sender/vorqalux-sender.js (createEngine, le code
@@ -99,7 +102,7 @@ async function instance() {
       if (r !== 1) throw new Error(`préparation : code ${r} : ${texte()}`);
       return json();
     },
-    // vitesse : 0 standard (défaut), 1 rapide.
+    // vitesse : 0 standard (défaut), 1 rapide, 2 webcam.
     demarrer(w, h, hz, compteur, vitesse = 0) {
       const r = x.vq_web_start(w, h, hz, compteur >>> 0, vitesse);
       if (r !== 1) throw new Error(`démarrage ${w}x${h} : code ${r} : ${texte()}`);
@@ -115,7 +118,7 @@ async function instance() {
       const r = x.vq_web_next(format);
       if (r !== 1) throw new Error(`état : code ${r} : ${texte()}`);
       const img = new Uint8Array(x.memory.buffer, x.vq_web_frame_ptr(), x.vq_web_frame_len()).slice();
-      return { img, compteur: x.vq_web_state_counter() >>> 0, type: x.vq_web_state_type() };
+      return { img, compteur: x.vq_web_state_counter() >>> 0, type: x.vq_web_state_type(), tours: x.vq_web_state_tours() };
     },
   };
 }
@@ -188,6 +191,42 @@ if (mode === "controle") {
     const d = emettre(z, v, ETATS);
     mesures.push(`rapide ${z[0]}x${z[1]} (trame ${v.frame_width}x${v.frame_height}, M ${v.module}, ${v.program}) : démarrage ${ms(demMs)} ms ; état RGBA médiane ${ms(mediane(d))} ms, 95e centile ${ms(centile(d, 0.95))} ms, max ${ms(Math.max(...d))} ms ; débit brut CALCULÉ ${ms(v.raw_kio_s)} Kio/s, NET ${ms(v.net_kio_s)} Kio/s à 20 états/s`);
   }
+  // Vitesse « webcam » (programme à un type c6:0x16), mêmes zones et même ordre que
+  // tests/natif.rs (ZONES_WEBCAM), puis un changement de taille.
+  calc.push("vitesse webcam");
+  for (const z of [[1904, 1064], [3184, 1896], [1704, 960], [1264, 752], [1064, 1904]]) {
+    const v = m.demarrer(z[0], z[1], HZ, COMPTEUR, 2);
+    controle(v.speed === "webcam" && v.single_type === true && v.requested_program === "c6:0x16",
+      `webcam ${z[0]}x${z[1]} : vitesse ${v.speed}, session à un type ${v.single_type}, programme ${v.program}, M ${v.module}`);
+    emettre(z, v, ETATS);
+  }
+  calc.push("changement de taille webcam");
+  const COMPTEUR_CHANGEMENT_WEBCAM = 0x0badcafe;
+  const CHANGEMENT_WEBCAM = [[3184, 1896], [1904, 1064]];
+  const w1 = m.demarrer(CHANGEMENT_WEBCAM[0][0], CHANGEMENT_WEBCAM[0][1], HZ, COMPTEUR_CHANGEMENT_WEBCAM, 2);
+  emettre(CHANGEMENT_WEBCAM[0], w1, ETATS_CHANGEMENT);
+  const w2 = m.reprendre(CHANGEMENT_WEBCAM[1][0], CHANGEMENT_WEBCAM[1][1], HZ);
+  controle(w2.speed === "webcam" && w2.initial_counter === ((COMPTEUR_CHANGEMENT_WEBCAM + ETATS_CHANGEMENT) >>> 0)
+    && w2.file.manifest_id === w1.file.manifest_id,
+    `changement de taille webcam : vitesse gardée ${w2.speed}, même manifeste, compteur continué ${w2.initial_counter}`);
+  emettre(CHANGEMENT_WEBCAM[1], w2, ETATS_CHANGEMENT);
+  // Refus de la vitesse webcam quand la règle remplacerait c6:0 (code −5), avant tout état :
+  // plan, démarrage et reprise ; « Standard » accepte la même zone.
+  {
+    const r = await instance();
+    r.preparer(NOM, data);
+    const plan = r.x.vq_web_fit(1264, 704, HZ, 2);
+    const planTexte = r.texte();
+    const dem = r.x.vq_web_start(1264, 704, HZ, 1, 2);
+    const apresDem = r.x.vq_web_next(4);
+    r.demarrer(1904, 1064, HZ, 1, 2);
+    const rep = r.x.vq_web_restart(1264, 704, HZ);
+    const apresRep = r.x.vq_web_next(4);
+    const std = r.x.vq_web_fit(1264, 704, HZ, 0);
+    controle(plan === -5 && /c6:0/.test(planTexte) && dem === -5 && apresDem < 0 && rep < 0 && apresRep < 0 && std === 1,
+      `webcam refusée en 1264x704 (c2:0) : plan ${plan}, démarrage ${dem}, état ensuite ${apresDem}, reprise ${rep}, état ensuite ${apresRep} ; Standard accepté (${std}) ; « ${planTexte.slice(0, 90)}… »`);
+  }
+
   // Débits CALCULÉS des deux vitesses sur la même zone (plein écran d'une dalle 3200 × 2000 sous
   // la barre à 200 %), pour le compte rendu.
   for (const vit of [0, 1]) {
@@ -205,7 +244,35 @@ if (mode === "controle") {
     }
   }
   const etats = calc.filter((l) => l.startsWith("etat ")).length;
-  controle(ecarts === 0, `(a) ${attendu.length} lignes d'attendu.txt, ${etats} trames RGBA identiques octet pour octet à l'émission native, vitesses standard et rapide (${ecarts} écart(s))`);
+  controle(ecarts === 0, `(a) ${attendu.length} lignes d'attendu.txt, ${etats} trames RGBA identiques octet pour octet à l'émission native, vitesses standard, rapide et webcam (${ecarts} écart(s))`);
+
+  // Tours du carrousel (vq_web_state_tours) : 0 au départ, jamais en recul, au plus un de plus
+  // par état, remis à 0 par une reprise ; longueur d'un tour comparée au CALCUL du composant.
+  for (const vit of [0, 1, 2]) {
+    const g = await instance();
+    g.preparer(NOM, data);
+    const v = g.demarrer(1904, 1064, HZ, 0x13579bdf, vit);
+    const calcule = v.lap_states;
+    let prec = 0, ok = true;
+    const fins = [];
+    for (let i = 0; i < 6000 && fins.length < 3; i += 1) {
+      const t = g.suivant(1).tours;
+      if (t < prec || t > prec + 1) ok = false;
+      if (t > prec) fins.push(i + 1);
+      prec = t;
+    }
+    g.x.vq_web_halt();
+    const avantEtat = g.x.vq_web_state_tours();
+    g.reprendre(1264, 752, HZ);
+    const apres = g.suivant(1).tours;
+    const longueurs = fins.map((f, k) => f - (k ? fins[k - 1] : 0));
+    // Fins de tour relevées le 2026-12-20 par tests/natif.rs (recalculées d'après les groupes de
+    // symboles émis) : le module .wasm doit donner les mêmes.
+    const attendues = [[61, 124, 188], [37, 73, 109], [1132, 2264, 3396]][vit];
+    ok = ok && JSON.stringify(fins) === JSON.stringify(attendues) && apres === 0 && avantEtat === -1
+      && longueurs.every((l) => l / calcule >= 0.9 && l / calcule <= 1.1);
+    controle(ok, `tours du carrousel, vitesse ${v.speed} 1904x1064 (${v.program}) : achevés aux états ${fins.join(", ")} (longueurs ${longueurs.join(", ")} ; CALCUL lap_states ${ms(calcule)}) ; sans état ${avantEtat} ; après une reprise ${apres}`);
+  }
   controle(m.prog.length > 0 && m.prog.at(-1)[0] === TAILLE && m.prog.at(-1)[1] === TAILLE,
     `progression de la préparation relayée par l'importation (${m.prog.length} appels)`);
 
@@ -235,9 +302,11 @@ if (mode === "controle") {
     const dem = await attendre((x) => x.t === "started" || x.t === "error");
     const lignesW = [];
     let enAvance = 0;
+    let toursLus = true;
     for (let i = 0; i < 16; i += 1) {
       const st = await attendre((x) => x.t === "state" || x.t === "error");
       if (st.t !== "state") throw new Error(st.message);
+      if (typeof st.tours !== "number" || st.tours < 0) toursLus = false;
       enAvance = Math.max(enAvance, recus.filter((x) => x.t === "state").length + 1);
       lignesW.push(`etat ${z[0]}x${z[1]} ${i} compteur ${st.counter.toString(16).padStart(8, "0")} type ${st.type < 0 ? "-" : st.type} sha256 ${sha256(new Uint8Array(st.buffer))}`);
       await handle({ t: "credit", gen: 7, buffer: st.buffer });
@@ -250,8 +319,55 @@ if (mode === "controle") {
     const apresHalt = recus.filter((x) => x.t === "state").length;
     const ref = attendu.filter((l) => l.startsWith(`etat ${z[0]}x${z[1]} `)).slice(0, 16);
     controle(pret.t === "ready" && prep.t === "prepared" && prep.req === 41 && dem.t === "started" && progres > 0
-      && JSON.stringify(lignesW) === JSON.stringify(ref) && enAvance <= 4 && apresHalt === 0,
-      `protocole du Worker (createEngine) : prêt, préparé (demande 41 rendue, ${progres} progressions), démarré, 16 états RGBA identiques à attendu.txt, au plus ${enAvance} d'avance pour 4 crédits, ${apresHalt} état après halt`);
+      && JSON.stringify(lignesW) === JSON.stringify(ref) && enAvance <= 4 && apresHalt === 0 && toursLus,
+      `protocole du Worker (createEngine) : prêt, préparé (demande 41 rendue, ${progres} progressions), démarré, 16 états RGBA identiques à attendu.txt (tours rendus avec chaque état : ${toursLus}), au plus ${enAvance} d'avance pour 4 crédits, ${apresHalt} état après halt`);
+
+    // Textes de la page hôte (checkHostTexts, appelé par setTexts) : clés acceptées, refus sans
+    // rien appliquer de la ligne d'avertissement, d'une clé inconnue, d'un texte vide ou d'un
+    // type faux ; gabarits.
+    const essai = (t) => { try { return { ok: true, v: composant.checkHostTexts(t) }; } catch (e) { return { ok: false, e: `${e.name}: ${e.message}` }; } };
+    const bon = essai({ intro: "Wählen Sie eine Datei.", start: "Starten", useSrc: "„{name}“ senden", sizeUnit: ["B", "KiB", "MiB"], decimal: ",", sep: ": " });
+    const refusWarn = essai({ start: "Starten", warn: "Achtung" });
+    const refusVide = essai({ start: "  " });
+    const refusInconnue = essai({ demarrer: "x" });
+    const refusType = essai({ lap: () => "x" });
+    const refusUnites = essai({ sizeUnit: ["B", "KiB"] });
+    const nul = essai(null);
+    const cles = composant.HOST_TEXT_KEYS;
+    controle(bon.ok && Object.isFrozen(bon.v) && bon.v.start === "Starten" && !refusWarn.ok && /warn/.test(refusWarn.e)
+      && !refusVide.ok && !refusInconnue.ok && !refusType.ok && !refusUnites.ok && nul.ok && nul.v === null
+      && !cles.includes("warn") && cles.includes("phone") && Object.isFrozen(cles)
+      && composant.tpl("„{name}“ senden", { name: "a.pdf" }) === "„a.pdf“ senden" && composant.tpl("tour {n} : {pct} %", { n: 2, pct: 40 }) === "tour 2 : 40 %",
+      `textes de l'hôte : ${cles.length} clés remplaçables (sans warn), objet gelé ; refus : warn (« ${refusWarn.e} »), vide, clé inconnue, fonction, deux unités ; null accepté ; gabarits`);
+    // Liste des clés du README (§ 2, « Textes fournis par la page hôte ») : la même que le code.
+    {
+      const readme = readFileSync(fileURLToPath(new URL("../web/sender/README.md", import.meta.url)), "utf8");
+      const debut = readme.indexOf("- Clés (toutes facultatives");
+      const fin = readme.indexOf("- Refus, levés par `setTexts`");
+      const docs = new Set([...readme.slice(debut, fin).matchAll(/`([a-z][A-Za-z]*)`/g)].map((m) => m[1]).filter((k) => k !== "lang"));
+      const code = new Set(cles);
+      const manquent = [...code].filter((k) => !docs.has(k)), enTrop = [...docs].filter((k) => !code.has(k));
+      controle(debut > 0 && fin > debut && manquent.length === 0 && enTrop.length === 0,
+        `clés des textes de l'hôte : ${code.size} dans le code, ${docs.size} dans la liste du README (manquent ${JSON.stringify(manquent)}, en trop ${JSON.stringify(enTrop)})`);
+    }
+    // Bornes par famille de clés : les textes du composant les respectent ; au-delà, refus ;
+    // caractères de contrôle et de sens d'écriture refusés ; séparateur décimal posé tel quel.
+    const T = composant.TEXTS_FOR_CHECKS;
+    const borne = (k) => composant.HOST_TEXT_LIMITS[k] || composant.HOST_TEXT_MESSAGE_MAX;
+    const horsBorne = [];
+    for (const lang of ["fr", "en"]) {
+      for (const k of cles) {
+        if (k === "sizeUnit") continue;
+        if (T[lang][k].length > borne(k)) horsBorne.push(`${lang}.${k}`);
+      }
+    }
+    const auBord = essai({ start: "x".repeat(borne("start")), phone: "y".repeat(borne("phone")) });
+    const audela = ["start", "startFs", "resume", "another", "choose", "phone", "intro", "speedFastHint"].map((k) => essai({ [k]: "z".repeat(borne(k) + 1) }));
+    const controles = ["\u202e", "\u2066", "\u200f", "\u0000", "\u001b", "\u0085", "\u061c", "\u2028"].map((c) => essai({ stopped: `Envoi ${c}arrêté` }));
+    const tailles = [composant.fmtSize(1572864, { ...T.en, decimal: "$'" }), composant.fmtSize(1572864, { ...T.fr, decimal: "$&" })];
+    controle(horsBorne.length === 0 && auBord.ok && audela.every((r) => !r.ok) && controles.every((r) => !r.ok)
+      && tailles[0] === "1$'5 MiB" && tailles[1] === "1$&5 Mio" && Object.isFrozen(T) && Object.isFrozen(T.fr),
+      `bornes des textes : textes du composant dans leurs bornes (${horsBorne.length ? horsBorne.join(", ") : "toutes"}), texte à la borne accepté, ${audela.filter((r) => !r.ok).length} sur ${audela.length} refusés au-delà (libellés de bouton ${borne("start")}, messages ${borne("phone")}) ; ${controles.filter((r) => !r.ok).length} sur ${controles.length} caractères de contrôle ou de sens d'écriture refusés ; séparateur décimal littéral : « ${tailles.join(" », « ")} »`);
 
     // Reprise (relecture C5) : 4 états produits d'avance, 2 « montrés » ; la reprise part du
     // compteur qui suit le dernier état MONTRÉ, sans trou.

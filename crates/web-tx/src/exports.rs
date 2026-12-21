@@ -9,7 +9,8 @@
 //! valent que jusqu'à l'appel suivant (la mémoire peut grandir).
 //!
 //! Codes de retour : 1 = fait, 0 = rien à faire (production finie), négatif = refus ou erreur,
-//! message dans le texte (−1 état, −2 argument, −3 préparation, −4 émission).
+//! message dans le texte (−1 état, −2 argument ou zone refusée par la règle, −3 préparation,
+//! −4 émission, −5 zone refusée pour la vitesse webcam : le type émis n'y serait pas c6:0).
 //!
 //! Seule fonction importée de l'hôte : `vorqalux.progress(lus, total)` (deux `f64`), appelée
 //! pendant la préparation pour la barre de progression (le Worker la relaie au fil principal).
@@ -24,13 +25,18 @@
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use crate::moteur::{fit_json, fit_zone, Engine, PixelFormat, StateMeta, MAX_FILE_BYTES};
+use crate::moteur::{
+    fit_json, plan_zone, Engine, PixelFormat, StateMeta, ZoneRefusal, MAX_FILE_BYTES,
+};
 use crate::reglages::Speed;
 
 /// Version de cette interface (exports et JSON).
 /// Version 2 : vitesse (`speed`, 0 = standard, 1 = rapide) en dernier argument de `vq_web_fit` et
 /// `vq_web_start`.
-pub const WEB_ABI: u32 = 2;
+/// Version 3 (émetteur Web 0.4) : vitesse 2 = webcam (programme à un type `c6:0x16`, refus −5
+/// quand la zone ferait émettre un autre type) ; export [`vq_web_state_tours`] (tours du
+/// carrousel achevés). Rien de retiré ni de changé de sens.
+pub const WEB_ABI: u32 = 3;
 
 #[derive(Default)]
 struct State {
@@ -61,6 +67,14 @@ fn reply(st: &mut State, r: Result<serde_json::Value, (i32, String)>) -> i32 {
             st.text = msg.into_bytes();
             code
         }
+    }
+}
+
+/// Code et message d'un refus de zone : −2 (règle), −5 (vitesse webcam).
+fn refusal(z: ZoneRefusal) -> (i32, String) {
+    match z {
+        ZoneRefusal::Rule(m) => (-2, m),
+        ZoneRefusal::Webcam(m) => (-5, m),
     }
 }
 
@@ -180,7 +194,8 @@ pub extern "C" fn vq_web_prepare() -> i32 {
 }
 
 /// Trame que la règle partagée décide pour la zone `width × height` (pixels physiques, marge
-/// retirée) à `hz` pour la vitesse `speed` (0 standard, 1 rapide), sans émission (texte : JSON de la trame, ou refus motivé).
+/// retirée) à `hz` pour la vitesse `speed` (0 standard, 1 rapide, 2 webcam), sans émission (texte :
+/// JSON de la trame, ou refus motivé).
 #[allow(unsafe_code)]
 #[no_mangle]
 pub extern "C" fn vq_web_fit(width: u32, height: u32, hz: f64, speed: u32) -> i32 {
@@ -188,34 +203,37 @@ pub extern "C" fn vq_web_fit(width: u32, height: u32, hz: f64, speed: u32) -> i3
         let r = match Speed::from_code(speed) {
             None => Err((
                 -2,
-                format!("vitesse {speed} inconnue (0 standard, 1 rapide)"),
+                format!("vitesse {speed} inconnue (0 standard, 1 rapide, 2 webcam)"),
             )),
-            Some(sp) => fit_zone(width, height, hz, sp)
+            Some(sp) => plan_zone(width, height, hz, sp)
                 .map(|f| fit_json(&f, sp))
-                .map_err(|e| (-2, e)),
+                .map_err(refusal),
         };
         reply(st, r)
     })
 }
 
 /// Démarre l'émission du fichier préparé dans la zone donnée, cadence mesurée `hz`, premier
-/// compteur `counter`, vitesse `speed` (0 standard, 1 rapide ; texte : JSON de la trame et du fichier). Code −2 : zone refusée par la
-/// règle (trop petite, fréquence invalide), à distinguer des autres erreurs (−1, −4).
+/// compteur `counter`, vitesse `speed` (0 standard, 1 rapide, 2 webcam ; texte : JSON de la trame
+/// et du fichier). Code −2 : zone refusée par la règle (trop petite, fréquence invalide) ; −5 :
+/// zone refusée pour la vitesse webcam (type émis autre que c6:0) ; à distinguer des autres
+/// erreurs (−1, −4). Aucun état n'est produit après un refus.
 #[allow(unsafe_code)]
 #[no_mangle]
 pub extern "C" fn vq_web_start(width: u32, height: u32, hz: f64, counter: u32, speed: u32) -> i32 {
     with(|st| {
         st.last = None;
         let Some(sp) = Speed::from_code(speed) else {
-            st.text = format!("vitesse {speed} inconnue (0 standard, 1 rapide)").into_bytes();
+            st.text =
+                format!("vitesse {speed} inconnue (0 standard, 1 rapide, 2 webcam)").into_bytes();
             return -2;
         };
         let r = match st.engine.as_mut() {
             None => Err((-1, "aucun fichier préparé".to_string())),
-            Some(e) => match fit_zone(width, height, hz, sp) {
-                Err(m) => {
+            Some(e) => match plan_zone(width, height, hz, sp) {
+                Err(z) => {
                     e.halt();
-                    Err((-2, m))
+                    Err(refusal(z))
                 }
                 Ok(_) => {
                     e.set_speed(sp);
@@ -303,6 +321,16 @@ pub extern "C" fn vq_web_state_type() -> i32 {
 #[no_mangle]
 pub extern "C" fn vq_web_state_seq() -> f64 {
     with(|st| st.last.map_or(-1.0, |m| m.seq as f64))
+}
+
+/// Tours du carrousel achevés dans l'émission courante, une fois le dernier état produit
+/// (`StateMeta::tours` ; −1 sans état). Remis à 0 par chaque démarrage et chaque reprise (le
+/// carrousel d'une nouvelle session repart de sa première fenêtre) : le compte cumulé à travers
+/// les reprises est tenu par le composant.
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn vq_web_state_tours() -> f64 {
+    with(|st| st.last.map_or(-1.0, |m| m.tours as f64))
 }
 
 /// Arrête l'émission (plus aucun état produit) ; le fichier reste préparé pour une reprise.

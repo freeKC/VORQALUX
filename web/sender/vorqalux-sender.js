@@ -29,7 +29,7 @@
 //
 // Contrat : web/sender/README.md § 2.
 
-const ABI = 2;
+const ABI = 3;
 const IS_WORKER = typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope;
 
 /** Nom de fichier gardé (octets UTF-8) : la limite du manifeste V1. */
@@ -89,7 +89,7 @@ function createEngine(post) {
       new Uint8Array(buf).set(new Uint8Array(x.memory.buffer, x.vq_web_frame_ptr(), len));
       credits -= 1;
       post({ t: "state", gen, w: frameW, h: frameH, counter: x.vq_web_state_counter() >>> 0,
-        type: x.vq_web_state_type(), buffer: buf }, [buf]);
+        type: x.vq_web_state_type(), tours: x.vq_web_state_tours(), buffer: buf }, [buf]);
     } catch (e) {
       fatal("render", e);
       return;
@@ -145,7 +145,7 @@ function createEngine(post) {
       case "fit": {
         try {
           const r = x.vq_web_fit(m.w, m.h, m.hz, m.speed | 0);
-          post({ t: "fitted", req: m.req, ok: r === 1, info: r === 1 ? JSON.parse(text()) : null, message: r === 1 ? null : text() });
+          post({ t: "fitted", req: m.req, ok: r === 1, webcam: r === -5, info: r === 1 ? JSON.parse(text()) : null, message: r === 1 ? null : text() });
         } catch (e) {
           fatal("fit", e, { req: m.req });
         }
@@ -159,8 +159,9 @@ function createEngine(post) {
         try {
           const r = x.vq_web_start(m.w, m.h, m.hz, m.counter >>> 0, m.speed | 0);
           if (r !== 1) {
-            // −2 : zone refusée par la règle (trop petite) ; le reste est une erreur.
-            post({ t: "error", where: "start", gen: m.gen, zone: r === -2, message: text() });
+            // −2 : zone refusée par la règle (trop petite) ; −5 : zone refusée pour la vitesse
+            // webcam (c6:0 n'y tiendrait pas) ; le reste est une erreur.
+            post({ t: "error", where: "start", gen: m.gen, zone: r === -2, webcam: r === -5, message: text() });
             break;
           }
           const info = JSON.parse(text());
@@ -215,11 +216,11 @@ const TEXTS = {
     title: "VORQALUX",
     intro: "Choose or drop a file. It stays in this browser.",
     choose: "Choose a file",
-    useSrc: (n) => `Send “${n}”`,
+    useSrc: "Send “{name}”",
     reading: "Reading",
     preparing: "Preparing",
     cancel: "Cancel",
-    tooBig: (max) => `File too large: ${max} at most.`,
+    tooBig: "File too large: {max} at most.",
     empty: "Empty file: nothing to send.",
     phone: "On the phone: open VORQALUX, tap “Recevoir” (Receive) and aim at this screen.",
     warn: "Warning: this area flashes quickly and may trigger seizures in people with photosensitive epilepsy.",
@@ -232,33 +233,39 @@ const TEXTS = {
     speedStandardHint: "larger patterns, from farther away",
     speedFast: "Fast",
     speedFastHint: "recent phone held close to the screen",
+    speedWebcam: "Webcam",
+    speedWebcamHint: "for a computer webcam",
     fasterFs: "Faster in full screen.",
     measuring: "Measuring the screen…",
     stop: "Stop",
     fullscreen: "Full screen",
     exitFullscreen: "Exit full screen",
-    lap: (n, pct) => `pass ${n}: ${pct}%`,
+    lap: "pass {n}: {pct}%",
     stopped: "Sending stopped.",
     resized: "Size changed: sending resumes…",
     cadence: "Screen rate changed: measuring again…",
     tooSmall: "Area too small: enlarge the window.",
+    webcamZone: "Area too small for the Webcam speed. Use full screen on a larger screen, or choose another speed.",
+    webcamFs: "For a webcam, use full screen.",
+    warningHidden: "Not started: the warning above the button must be fully visible. Enlarge the area, then try again.",
     inexact: "Paused: the browser scales this area (pinch zoom or page transform). Undo it to resume.",
     offscreen: "Paused: part of the area is off the screen. Scroll or switch to full screen.",
     error: "Error",
     noWorker: "This page cannot start the sender (Worker blocked or script from another site).",
     unsupported: "This browser cannot run the sender.",
     sizeUnit: ["B", "KiB", "MiB"],
+    decimal: ".",
   },
   fr: {
     sep: " : ",
     title: "VORQALUX",
     intro: "Choisissez ou déposez un fichier. Il reste dans ce navigateur.",
     choose: "Choisir un fichier",
-    useSrc: (n) => `Envoyer « ${n} »`,
+    useSrc: "Envoyer « {name} »",
     reading: "Lecture",
     preparing: "Préparation",
     cancel: "Annuler",
-    tooBig: (max) => `Fichier trop gros : ${max} au plus.`,
+    tooBig: "Fichier trop gros : {max} au plus.",
     empty: "Fichier vide : rien à envoyer.",
     phone: "Sur le téléphone : ouvrez VORQALUX, touchez « Recevoir » et visez cet écran.",
     warn: "Attention : cette zone clignote vite et peut provoquer des crises chez les personnes épileptiques photosensibles.",
@@ -271,24 +278,99 @@ const TEXTS = {
     speedStandardHint: "motifs plus gros, de plus loin",
     speedFast: "Rapide",
     speedFastHint: "téléphone récent tenu près de l’écran",
+    speedWebcam: "Webcam",
+    speedWebcamHint: "pour une webcam d’ordinateur",
     fasterFs: "Plus rapide en plein écran.",
     measuring: "Mesure de l’écran…",
     stop: "Arrêter",
     fullscreen: "Plein écran",
     exitFullscreen: "Quitter le plein écran",
-    lap: (n, pct) => `tour ${n} : ${pct} %`,
+    lap: "tour {n} : {pct} %",
     stopped: "Envoi arrêté.",
     resized: "Taille changée : l’envoi reprend…",
     cadence: "Cadence de l’écran changée : nouvelle mesure…",
     tooSmall: "Zone trop petite : agrandissez la fenêtre.",
+    webcamZone: "Zone trop petite pour la vitesse Webcam. Passez en plein écran sur un plus grand écran, ou choisissez une autre vitesse.",
+    webcamFs: "Pour une webcam, passez en plein écran.",
+    warningHidden: "Envoi non démarré : l’avertissement au-dessus du bouton doit être entièrement visible. Agrandissez la zone, puis recommencez.",
     inexact: "En pause : le navigateur met cette zone à l’échelle (zoom à deux doigts ou transformation). Annulez-le pour reprendre.",
     offscreen: "En pause : une partie de la zone est hors de l’écran. Faites défiler ou passez en plein écran.",
     error: "Erreur",
     noWorker: "Cette page ne peut pas lancer l’émetteur (Worker bloqué ou script d’un autre site).",
     unsupported: "Ce navigateur ne peut pas faire tourner l’émetteur.",
     sizeUnit: ["o", "Kio", "Mio"],
+    decimal: ",",
   },
 };
+
+/**
+ * Textes que la page hôte peut remplacer (`setTexts`) : tous, sauf la ligne d'avertissement de
+ * scintillement (`warn`), qui reste celle du composant, en français ou en anglais selon `lang`,
+ * jamais vide, affichée avant chaque départ (décision du propriétaire : pas de remplacement dans
+ * l'émetteur Web 0.4).
+ */
+const HOST_TEXT_KEYS = Object.freeze(Object.keys(TEXTS.en).filter((k) => k !== "warn"));
+// Textes du composant figés : aucun code de la page ne peut les modifier (dont `warn`).
+for (const t of Object.values(TEXTS)) { Object.freeze(t.sizeUnit); Object.freeze(t); }
+Object.freeze(TEXTS);
+/** Textes du composant, pour les contrôles sous Node (gelés). */
+const TEXTS_FOR_CHECKS = TEXTS;
+/**
+ * Longueur maximale (caractères) d'un texte fourni par l'hôte, par famille de clés : libellés de
+ * bouton et libellés courts (40), indications des vitesses (80), séparateurs et unités (4),
+ * messages (200). Des libellés courts gardent la ligne d'avertissement et le bouton de départ
+ * ensemble dans le panneau.
+ */
+const HOST_TEXT_LIMITS = {
+  title: 40, choose: 40, useSrc: 60, reading: 40, preparing: 40, cancel: 40, start: 40, startFs: 40,
+  resume: 40, another: 40, speedLegend: 40, speedStandard: 40, speedFast: 40, speedWebcam: 40,
+  stop: 40, fullscreen: 40, exitFullscreen: 40, lap: 40, error: 40,
+  speedStandardHint: 80, speedFastHint: 80, speedWebcamHint: 80,
+  sep: 4, decimal: 4,
+};
+const HOST_TEXT_MESSAGE_MAX = 200;
+const HOST_UNIT_MAX = 8;
+/** Caractères de contrôle et de sens d'écriture, refusés dans les textes de l'hôte et retirés des
+ * noms de fichier affichés : ils pourraient renverser ou masquer le texte qui les suit. */
+const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/;
+
+/** Gabarit `{nom}` remplacé par `vars.nom` (texte inconnu laissé tel quel). */
+function tpl(s, vars) {
+  return String(s).replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m));
+}
+
+/**
+ * Textes de l'hôte contrôlés : objet de chaînes (clés de HOST_TEXT_KEYS ; `sizeUnit` : trois
+ * chaînes), ou null pour revenir aux textes du composant. Rend une copie gelée ; lève une
+ * erreur (RangeError, TypeError) sans rien appliquer si une clé est inconnue, si `warn` est
+ * donnée, ou si une valeur est vide ou n'est pas une chaîne.
+ */
+function checkHostTexts(texts) {
+  if (texts === null || texts === undefined) return null;
+  if (typeof texts !== "object" || Array.isArray(texts)) throw new TypeError("setTexts : objet de textes ou null attendu");
+  const out = {};
+  for (const [k, v] of Object.entries(texts)) {
+    if (k === "warn") throw new RangeError("setTexts : la ligne d'avertissement (warn) n'est pas remplaçable");
+    if (!HOST_TEXT_KEYS.includes(k)) throw new RangeError(`setTexts : clé inconnue « ${k} »`);
+    if (k === "sizeUnit") {
+      if (!Array.isArray(v) || v.length !== 3
+        || !v.every((u) => typeof u === "string" && u.trim() && u.length <= HOST_UNIT_MAX && !CONTROL_CHARS.test(u))) {
+        throw new TypeError(`setTexts : sizeUnit attend trois unités non vides de ${HOST_UNIT_MAX} caractères au plus (octets, Kio, Mio)`);
+      }
+      out[k] = Object.freeze([...v]);
+      continue;
+    }
+    if (typeof v !== "string") throw new TypeError(`setTexts : « ${k} » doit être une chaîne`);
+    const max = HOST_TEXT_LIMITS[k] || HOST_TEXT_MESSAGE_MAX;
+    // Le séparateur peut n'être qu'une espace ; tout autre texte doit montrer quelque chose.
+    if ((k === "sep" ? v.length === 0 : !v.trim()) || v.length > max) {
+      throw new RangeError(`setTexts : « ${k} » vide ou de plus de ${max} caractères`);
+    }
+    if (CONTROL_CHARS.test(v)) throw new RangeError(`setTexts : « ${k} » contient un caractère de contrôle ou de sens d'écriture`);
+    out[k] = v;
+  }
+  return Object.freeze(out);
+}
 
 /** Marge noire autour de la zone de la trame (pixels physiques), comme l'application Android. */
 const MARGIN_PX = 8;
@@ -389,6 +471,16 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 h2 { font-size: 17px; margin: 0 0 6px; color: #fff; }
 p { margin: 0 0 8px; }
 .warn { color: #ffd34d; margin: 6px 0; font-size: 13px; }
+/* Ligne d'avertissement et boutons de départ ensemble, en DERNIER dans le panneau et collés au
+   bas de sa partie visible (sticky) : quand un bouton de départ est visible, la ligne l'est aussi. */
+.go { position: sticky; bottom: 0; background: #0b0c10; padding: 2px 0 0; }
+/* Boutons de départ : cible d'au moins 44 px pour le doigt. Forme COMPACTE (classe « compact »
+   de la racine) seulement quand le bloc ne tiendrait pas dans le panneau sous sa forme normale,
+   d'après la mesure du composant (_fitGo) : ainsi le bloc tient dans le plus petit panneau
+   (208 px de haut, cadre de 240 px) dès 280 px de large, avec des libellés de 40 caractères. */
+.go button { overflow-wrap: anywhere; min-height: 44px; }
+.compact .go .warn { margin: 2px 0 4px; line-height: 1.35; }
+.compact .go button { font-size: 14px; line-height: 1.25; padding: 5px 10px; margin: 2px 6px 2px 0; min-height: 0; }
 .small { font-size: 13px; color: #9aa0ab; }
 .details { font-size: 12px; color: #9aa0ab; word-break: break-all; }
 .err { color: #ff8a80; }
@@ -426,9 +518,11 @@ function applyStyle(root) {
   root.prepend(st);
 }
 
-function fmtSize(n, units) {
-  // Virgule décimale en français (unités « o, Kio, Mio »).
-  const d = (v) => (units[0] === "o" ? v.toFixed(1).replace(".", ",") : v.toFixed(1));
+function fmtSize(n, T) {
+  // Séparateur décimal du texte (virgule en français, point en anglais, au choix de l'hôte).
+  const units = T.sizeUnit;
+  // Séparateur posé tel quel (aucun motif de remplacement « $& », « $' » interprété).
+  const d = (v) => v.toFixed(1).split(".").join(T.decimal);
   if (n < 1024) return `${n} ${units[0]}`;
   if (n < 1024 * 1024) return `${d(n / 1024)} ${units[1]}`;
   return `${d(n / 1048576)} ${units[2]}`;
@@ -440,7 +534,7 @@ function nameFromUrl(src) {
   try { return decodeURIComponent(last); } catch { return last; }
 }
 /** Nom affiché : sans caractères de contrôle ni de sens d'écriture, qui pourraient tromper (R7). */
-const shownName = (n) => String(n).replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
+const shownName = (n) => String(n).replace(new RegExp(CONTROL_CHARS.source, "g"), "");
 const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 
 // Dans le Worker, HTMLElement n'existe pas : la classe y est déclarée sur une base vide, jamais
@@ -490,6 +584,13 @@ class VorqaluxSender extends BaseElement {
     this._runSpeed = 0; // vitesse figée au départ par le visiteur (relecture C4)
     this._visible = true; // zone du canvas entière dans la fenêtre (IntersectionObserver)
     this._fsByButton = false; // sortie du plein écran demandée par le bouton (sans arrêt)
+    this._hostTexts = null; // textes fournis par la page hôte (setTexts), contrôlés et gelés
+    this._laps = 0; // tours du carrousel achevés pour ce fichier, cumulés à travers les reprises
+    this._segTours = 0; // tours achevés dans l'émission courante (remis à 0 à chaque trame)
+    this._lapShown = 0; // états montrés depuis le début du tour en cours
+    this._run = 0; // départs voulus par le visiteur pour ce fichier (1 au premier)
+    this._continued = false; // compteur de l'émission courante continué (pas tiré de nouveau)
+    this._fileShown = 0; // états montrés pour le fichier préparé, tous départs confondus
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = `<div class="root" part="root">
   <div class="bar" part="bar"><button class="stop" type="button" hidden></button><button class="fs" type="button" hidden></button><span class="status" role="status" aria-live="polite"></span></div>
@@ -552,14 +653,43 @@ class VorqaluxSender extends BaseElement {
   /** État courant (idle, reading, preparing, ready, arming, sending, suspended, stopped, error). */
   get state() { return this._state; }
 
-  /** Vitesse retenue pour le prochain démarrage : `standard` (défaut) ou `fast`. Celle d'une
-   * émission en cours est figée à son départ (un changement n'a d'effet qu'au départ suivant). */
+  /** Vitesse retenue pour le prochain démarrage : `standard` (défaut), `fast` ou `webcam`. Celle
+   * d'une émission en cours est figée à son départ (un changement n'a d'effet qu'au départ
+   * suivant). */
   get speed() {
     if (this._speedChosen) return this._speedChosen;
-    return (this.getAttribute("speed") || "").toLowerCase() === "fast" ? "fast" : "standard";
+    const a = (this.getAttribute("speed") || "").toLowerCase();
+    return a === "fast" || a === "webcam" ? a : "standard";
   }
 
-  get _speedCode() { return this.speed === "fast" ? 1 : 0; }
+  get _speedCode() { return { standard: 0, fast: 1, webcam: 2 }[this.speed]; }
+
+  /** Choix « Webcam » proposé dans le panneau : seulement si la page l'a demandé par
+   * `speed="webcam"` (ou si le visiteur l'a déjà choisi), jamais d'office. */
+  get _webcamOffered() {
+    return (this.getAttribute("speed") || "").toLowerCase() === "webcam" || this._speedChosen === "webcam";
+  }
+
+  /** Tours du carrousel achevés pour le fichier préparé, cumulés à travers les arrêts, les
+   * reprises et les changements de taille (0 après une nouvelle préparation). */
+  get laps() { return this._laps; }
+
+  /**
+   * Remplace les textes du composant par ceux de la page hôte (sa langue, ses mots) : objet dont
+   * les clés sont celles de HOST_TEXT_KEYS (README § 2, « Textes fournis par la page hôte »),
+   * gabarits `{name}`, `{max}`, `{n}`, `{pct}` ; `null` revient aux textes du composant. Les clés
+   * absentes gardent le texte du composant dans la langue de `lang`. La ligne d'avertissement de
+   * scintillement n'est PAS remplaçable : `warn` est refusée, comme une clé inconnue ou un texte
+   * vide (erreur levée, rien appliqué). Effet immédiat hors émission, au prochain affichage sinon.
+   */
+  setTexts(texts) {
+    this._hostTexts = checkHostTexts(texts);
+    this._tCache = null;
+    if (this._active()) this._showBar(); else this._render(this._message, this._messageIsError);
+  }
+
+  /** Textes fournis par la page hôte en vigueur (copie gelée), ou null. */
+  get texts() { return this._hostTexts; }
 
   /** Détails techniques à l'écran (SHA-256, trame, compteurs) : attribut `details`, ou adresse
    * de la page finissant par `#essai` (essais physiques). */
@@ -595,7 +725,15 @@ class VorqaluxSender extends BaseElement {
     return l.toLowerCase().startsWith("fr") ? "fr" : "en";
   }
 
-  get _t() { return TEXTS[this._lang]; }
+  get _t() {
+    const base = TEXTS[this._lang];
+    if (!this._hostTexts) return base;
+    if (!this._tCache || this._tCache.lang !== this._lang || this._tCache.host !== this._hostTexts) {
+      // La ligne d'avertissement reste toujours celle du composant.
+      this._tCache = { lang: this._lang, host: this._hostTexts, t: { ...base, ...this._hostTexts, warn: base.warn } };
+    }
+    return this._tCache.t;
+  }
 
   connectedCallback() {
     clearTimeout(this._dropTimer);
@@ -640,6 +778,7 @@ class VorqaluxSender extends BaseElement {
     clearTimeout(this._dropTimer);
     this._dropTimer = setTimeout(() => this._dropEngine(), 10000);
     this._file = null;
+    this._resetFileCounts();
     this._message = null;
     this._stopReason = null;
     this._setState("idle");
@@ -648,7 +787,8 @@ class VorqaluxSender extends BaseElement {
   attributeChangedCallback(name) {
     if (this._active()) return;
     this._render(this._message, this._messageIsError);
-    if (name === "speed" && this._state === "ready") this._requestPlan();
+    // Vitesse ou plein écran permis changés : nouveaux plans (cadre et plein écran).
+    if ((name === "speed" || name === "no-fullscreen") && this._state === "ready") this._requestPlan();
   }
 
   // ------------------------------------------------------------------- moteur
@@ -720,6 +860,7 @@ class VorqaluxSender extends BaseElement {
         this._file.info = m.info;
         this._file.prepareMs = m.ms;
         this._nextCounter = null;
+        this._resetFileCounts();
         this._stopReason = null;
         this._message = null;
         this._setState("ready");
@@ -731,10 +872,14 @@ class VorqaluxSender extends BaseElement {
         break;
       case "fitted":
         if (m.req === this._planReq) {
-          this._plan = m.ok ? m.info : { error: m.message };
+          this._plan = m.ok ? m.info : { error: m.message, webcam: !!m.webcam };
           const p = this._card.querySelector(".plan");
           if (p) p.textContent = this._planText();
           this._publishPlan(this._plan);
+          this._gateStarts();
+        } else if (m.req === this._planReq + 1) {
+          this._fsPlan = !!m.ok;
+          this._gateStarts();
         }
         break;
       case "started":
@@ -742,6 +887,9 @@ class VorqaluxSender extends BaseElement {
         this._info = m.info;
         this._nextCounter = m.info.initial_counter;
         this._startPending = true;
+        // Nouvelle session côté module : son carrousel repart de sa première fenêtre.
+        this._segTours = 0;
+        this._lapShown = 0;
         this._setState("sending");
         this._showBar();
         break;
@@ -758,7 +906,9 @@ class VorqaluxSender extends BaseElement {
           break;
         }
         if (m.where === "start" && m.gen === this._gen && this._active()) {
-          if (m.zone) {
+          if (m.webcam) {
+            this._refuseWebcam(m.message);
+          } else if (m.zone) {
             // Zone refusée par la règle : écran sombre, reprise au prochain changement de taille.
             this._clear();
             this._setState("suspended");
@@ -787,6 +937,9 @@ class VorqaluxSender extends BaseElement {
     const T = this._t;
     if (this._active()) this._stop("new-file");
     this._disarm();
+    // Nouveau fichier : les tours et départs de l'ancien ne valent plus.
+    this._resetFileCounts();
+    this._nextCounter = null;
     const req = (this._req += 1);
     this._file = { name: String(name || (blob && blob.name) || "fichier.bin").split(/[\\/]/).pop(), size: blob ? blob.size : 0, info: null, req };
     try {
@@ -797,7 +950,7 @@ class VorqaluxSender extends BaseElement {
     }
     if (!this._file || this._file.req !== req) return;
     if (!blob || blob.size === 0) { this._fail("prepare", T.empty); return; }
-    if (blob.size > this._maxBytes) { this._fail("prepare", T.tooBig(fmtSize(this._maxBytes, T.sizeUnit))); return; }
+    if (blob.size > this._maxBytes) { this._fail("prepare", tpl(T.tooBig, { max: fmtSize(this._maxBytes, T) })); return; }
     this._progress = null;
     this._message = null;
     this._setState("reading");
@@ -815,6 +968,14 @@ class VorqaluxSender extends BaseElement {
     this._setState("preparing");
     this._render();
     this._post({ t: "prepare", req, name: this._file.name, buffer }, [buffer]);
+  }
+
+  /** Compteurs propres au fichier préparé (tours, départs, états montrés), remis à zéro quand le
+   * fichier change, est annulé ou perdu. */
+  _resetFileCounts() {
+    this._laps = 0;
+    this._run = 0;
+    this._fileShown = 0;
   }
 
   /** Arrêt immédiat (sans effet hors émission). */
@@ -836,8 +997,14 @@ class VorqaluxSender extends BaseElement {
     const keyboard = ev.detail === 0;
     if (!keyboard && !(btn._downAt && btn._downAt >= btn._armedAt)) return;
     if (!this._file || !this._file.info) return;
+    // La ligne d'avertissement doit être ENTIÈREMENT visible au moment du clic (dans la partie
+    // visible du panneau et de la fenêtre) : sinon, aucun départ ; elle est ramenée en vue et le
+    // bouton redevient inactif pendant son délai.
+    if (!this._startAllowed(btn.dataset.act)) return;
+    if (!this._warningVisible()) { this._refuseHidden(); return; }
     if (!this._context()) { this._fail("canvas", this._t.unsupported); return; }
     this._runSpeed = this._speedCode;
+    this._run += 1;
     this._disarm();
     this._queue = [];
     this._shown = 0;
@@ -856,6 +1023,43 @@ class VorqaluxSender extends BaseElement {
     this._arm();
     this._raf = requestAnimationFrame((t) => this._frame(t));
     this._stopBtn.focus({ preventScroll: true });
+  }
+
+  /** Départ refusé parce que la ligne d'avertissement n'est pas entière à l'écran : refus DIT
+   * (message `warningHidden` en tête du panneau, `vorqalux-error` `where: "warning-hidden"`, une
+   * fois par clic refusé), panneau redessiné (boutons de nouveau inactifs pendant leur délai) et
+   * ligne ramenée en vue. Aucun départ. */
+  _refuseHidden() {
+    const m = this._t.warningHidden;
+    this._emit("vorqalux-error", { where: "warning-hidden", message: m });
+    this._render(m, true);
+    const w = this._card.querySelector(".warn");
+    if (w) w.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  /** Forme des boutons de départ : normale (cible de 44 px) si le bloc avertissement et boutons
+   * tient dans la hauteur utile du panneau sous cette forme ; compacte sinon. Mesure synchrone,
+   * refaite à chaque rendu du panneau et à chaque changement de taille hors émission. */
+  _fitGo() {
+    this._root.classList.remove("compact");
+    const go = this._card.querySelector(".go");
+    if (!go || this._panel.hidden) return;
+    const cs = getComputedStyle(this._panel);
+    const utile = this._panel.clientHeight - parseFloat(cs.paddingTop || "0") - parseFloat(cs.paddingBottom || "0");
+    if (go.offsetHeight > utile) this._root.classList.add("compact");
+  }
+
+  /** Ligne d'avertissement non vide, entièrement dans la partie visible du panneau et de la
+   * fenêtre (à un pixel près). */
+  _warningVisible() {
+    const w = this._card.querySelector(".warn");
+    if (!w || !w.textContent.trim() || this._panel.hidden) return false;
+    const W = w.getBoundingClientRect();
+    const P = this._panel.getBoundingClientRect();
+    const t = 1;
+    return W.height > 0 && W.width > 0
+      && W.top >= Math.max(P.top, 0) - t && W.bottom <= Math.min(P.bottom, window.innerHeight) + t
+      && W.left >= Math.max(P.left, 0) - t && W.right <= Math.min(P.right, window.innerWidth) + t;
   }
 
   /** Mesure de la cadence (écran noir), puis démarrage ou reprise. */
@@ -903,6 +1107,9 @@ class VorqaluxSender extends BaseElement {
     this._queue = [];
     this._shownAt = null;
     this._clear();
+    // Compteur continué seulement si un état de ce fichier a déjà été montré (une émission a
+    // réellement précédé) ; sinon le compteur est celui tiré au premier départ.
+    this._continued = this._fileShown > 0;
     if (this._nextCounter === null) {
       const r = new Uint32Array(1);
       crypto.getRandomValues(r); // compteur initial au hasard (ADR 0012 D1)
@@ -997,10 +1204,15 @@ class VorqaluxSender extends BaseElement {
     this._ctx.putImageData(new ImageData(new Uint8ClampedArray(next.buffer), next.w, next.h), ox, oy);
     this._shownAt = ts;
     this._shown += 1;
+    this._fileShown += 1;
     this._nextCounter = (next.counter + 1) >>> 0;
     this._post({ t: "credit", gen: this._gen, buffer: next.buffer }, [next.buffer]);
+    this._lapShown += 1;
     if (this._startPending) {
-      // Premier état montré de cette trame.
+      // Premier état montré de cette trame. `restart` garde son sens de web-v0.3.0 : nouvelle
+      // trame dans le MÊME départ (reprise automatique après une suspension), faux au premier
+      // état d'un départ par bouton, « Recommencer l'envoi » compris ; `run`,
+      // `counterContinued` et `manifestId` disent si le récepteur peut poursuivre la session.
       this._startPending = false;
       const i = this._info;
       this._emit("vorqalux-start", {
@@ -1010,7 +1222,20 @@ class VorqaluxSender extends BaseElement {
         minSeconds: i.min_seconds, initialCounter: i.initial_counter, speed: i.speed, exactPixels: true, experimental: true,
         moduleRequested: i.module_requested, requestedProgram: i.requested_program, reduced: VorqaluxSender._reduced(i),
         fullscreen: document.fullscreenElement === this,
+        run: this._run, counterContinued: this._continued, manifestId: i.file.manifest_id, laps: this._laps,
+        lapStates: i.lap_states,
       });
+    }
+    // Tour du carrousel achevé : l'état qui vient d'être MONTRÉ porte les derniers symboles du
+    // tour (compte du module, remis à 0 à chaque trame ; cumulé ici à travers les reprises).
+    if (typeof next.tours === "number" && next.tours > this._segTours) {
+      const completed = next.tours - this._segTours;
+      this._segTours = next.tours;
+      this._laps += completed;
+      this._emit("vorqalux-lap", { laps: this._laps, completed, statesInLap: this._lapShown,
+        counter: next.counter, run: this._run, speed: this._info.speed, fullscreen: document.fullscreenElement === this });
+      this._lapShown = 0;
+      this._showBar();
     }
     if (this._shown % 20 === 1) this._showBar();
   }
@@ -1039,6 +1264,7 @@ class VorqaluxSender extends BaseElement {
     this._canvas.height = Math.max(1, h);
     if (this._ctx) this._ctx.imageSmoothingEnabled = false;
     this._clear();
+    if (!this._active()) this._fitGo();
     if (this._active()) {
       this._suspend(this._t.resized);
       this._scheduleResume();
@@ -1086,8 +1312,32 @@ class VorqaluxSender extends BaseElement {
     this._warningShown = false;
     this._setState("stopped");
     this._emit("vorqalux-stop", { reason, statesShown: this._shown, statesProlonged: this._prolonged,
-      seconds, hz: this._hz });
+      seconds, hz: this._hz, laps: this._laps });
     this._render();
+  }
+
+  /**
+   * Vitesse webcam refusée dans cette zone (la règle y remplacerait c6:0, que la vitesse promet) :
+   * aucun état n'a été produit pour cette trame. Signal retiré s'il y en avait un (reprise après un
+   * changement de taille ou une sortie du plein écran), retour au panneau « prêt » avec le message
+   * `webcamZone` (fichier gardé : autre vitesse, ou plein écran sur un plus grand écran), puis
+   * `vorqalux-stop` (raison `webcam-zone`, si une émission était en cours) et `vorqalux-error`
+   * (`where: "webcam-zone"`, message du module).
+   */
+  _refuseWebcam(message) {
+    if (this._active()) {
+      this._endSignal();
+      // `vorqalux-stop` seulement si ce départ a montré des états (reprise automatique d'une
+      // émission en cours) : un départ refusé avant tout état n'a pas eu lieu.
+      if (this._shown > 0) {
+        this._emit("vorqalux-stop", { reason: "webcam-zone", statesShown: this._shown, statesProlonged: this._prolonged,
+          seconds: (performance.now() - this._t0) / 1000, hz: this._hz, laps: this._laps });
+      }
+    }
+    this._setState("ready");
+    this._emit("vorqalux-error", { where: "webcam-zone", message });
+    this._render(this._t.webcamZone, true);
+    this._requestPlan();
   }
 
   /** Erreur non fatale (le Worker reste) : fichier à préparer de nouveau si besoin. */
@@ -1096,10 +1346,11 @@ class VorqaluxSender extends BaseElement {
     if (this._active()) {
       this._endSignal();
       this._emit("vorqalux-stop", { reason: "error", statesShown: this._shown, statesProlonged: this._prolonged,
-        seconds: (performance.now() - this._t0) / 1000, hz: this._hz });
+        seconds: (performance.now() - this._t0) / 1000, hz: this._hz, laps: this._laps });
     }
     // Le fichier est à choisir (ou préparer) de nouveau après toute erreur.
     this._file = null;
+    this._resetFileCounts();
     this._setState("error");
     this._emit("vorqalux-error", { where, message });
     this._render(`${this._t.error}${this._t.sep}${message}`, true);
@@ -1132,16 +1383,16 @@ class VorqaluxSender extends BaseElement {
     if (!sending) return;
     if (this._state === "sending" && this._info) {
       const i = this._info;
-      // Avancement d'un tour du carrousel : états montrés depuis le départ de cette trame,
-      // rapportés aux états d'un tour au débit NET de la trame (CALCUL).
-      const perPass = i.min_seconds && i.states_per_s ? i.min_seconds * i.states_per_s : 0;
+      // Tour : numéro RÉEL (tours achevés du carrousel, cumulés à travers les reprises, plus un) ;
+      // pourcentage ESTIMÉ : états montrés depuis le début de ce tour rapportés aux états d'un
+      // tour CALCULÉS par le module (`lap_states`), plafonné à 99 %.
+      const perPass = i.lap_states > 0 ? i.lap_states : 0;
       let lap = "";
       if (perPass > 0) {
-        const done = this._shown / perPass;
-        lap = T.lap(Math.floor(done) + 1, Math.min(99, Math.floor((done % 1) * 100)));
+        lap = tpl(T.lap, { n: this._laps + 1, pct: Math.min(99, Math.floor((this._lapShown / perPass) * 100)) });
       }
       let t = `${this._file ? shownName(this._file.name) : ""}${lap ? " · " + lap : ""}`;
-      if (!fs && this._fsAllowed && VorqaluxSender._reduced(i)) t += ` · ${T.fasterFs}`;
+      if (!fs && this._fsAllowed && VorqaluxSender._reduced(i)) t += ` · ${i.speed === "webcam" ? T.webcamFs : T.fasterFs}`;
       if (this._details) {
         const hz = this._hz ? this._hz.toFixed(1) : "?";
         t += ` · ${i.speed} · ${i.frame_width} × ${i.frame_height}, M ${i.module}, ${i.program} · ${this._shown} / ${this._prolonged} · ${hz} Hz`;
@@ -1155,9 +1406,19 @@ class VorqaluxSender extends BaseElement {
   _requestPlan() {
     if (!this._engine || this._state !== "ready") return;
     const [zw, zh] = this._zone();
-    this._planReq = (this._planReq || 0) + 1;
+    // Deux numéros par demande : le cadre (`_planReq`), le plein écran (`_planReq + 1`).
+    this._planReq = (this._planReq || 0) + 2;
     this._plan = null;
+    this._fsPlan = null;
     this._post({ t: "fit", req: this._planReq, w: Math.max(1, zw), h: Math.max(1, zh), hz: 60, speed: this._speedCode });
+    if (this.speed === "webcam" && this._fsAllowed) {
+      // Zone du plein écran : l'écran en pixels physiques, moins la barre et la marge.
+      const dpr = window.devicePixelRatio || 1;
+      const fw = Math.round(screen.width * dpr) - 2 * MARGIN_PX;
+      const fh = Math.round(screen.height * dpr) - Math.round(BAR_PX * dpr) - 2 * MARGIN_PX;
+      this._post({ t: "fit", req: this._planReq + 1, w: Math.max(1, fw), h: Math.max(1, fh), hz: 60, speed: this._speedCode });
+    }
+    this._gateStarts();
   }
 
   /** Zone réduite : la règle a réduit le module ou retiré des types (le plein écran irait plus vite). */
@@ -1167,8 +1428,9 @@ class VorqaluxSender extends BaseElement {
     const T = this._t;
     const p = this._plan;
     if (!p) return "";
-    if (p.error) return T.tooSmall;
-    let t = VorqaluxSender._reduced(p) && this._fsAllowed && document.fullscreenElement !== this ? T.fasterFs : "";
+    if (p.error) return p.webcam ? (this._message === T.webcamZone ? "" : T.webcamZone) : T.tooSmall;
+    let t = VorqaluxSender._reduced(p) && this._fsAllowed && document.fullscreenElement !== this
+      ? (p.speed === "webcam" ? T.webcamFs : T.fasterFs) : "";
     if (this._details) t += ` ${p.frame_width} × ${p.frame_height}, M ${p.module} (${p.module_requested}), ${p.program}, ${p.level}.`;
     return t.trim();
   }
@@ -1177,7 +1439,7 @@ class VorqaluxSender extends BaseElement {
   _publishPlan(p) {
     if (!p || p.error) {
       this.removeAttribute("data-reduced");
-      this._emit("vorqalux-plan", { ok: false, message: p ? p.error : null });
+      this._emit("vorqalux-plan", { ok: false, message: p ? p.error : null, webcam: !!(p && p.webcam) });
       return;
     }
     const reduced = VorqaluxSender._reduced(p);
@@ -1197,14 +1459,43 @@ class VorqaluxSender extends BaseElement {
   _armButton(btn, ms) {
     btn.disabled = true;
     btn._armedAt = 0;
+    btn._armDone = false;
     btn.addEventListener("pointerdown", () => { btn._downAt = performance.now(); });
-    this._armTimers.push(setTimeout(() => { btn.disabled = false; btn._armedAt = performance.now(); }, ms));
+    this._armTimers.push(setTimeout(() => { btn._armDone = true; this._gateStart(btn); }, ms));
+  }
+
+  /** Bouton actif seulement après son délai ET si le départ est possible (`_startAllowed`). */
+  _gateStart(btn) {
+    if (!btn._armDone) return;
+    const ok = this._startAllowed(btn.dataset.act);
+    if (ok && btn.disabled) { btn.disabled = false; btn._armedAt = performance.now(); }
+    else if (!ok) { btn.disabled = true; btn._armedAt = 0; }
+  }
+
+  _gateStarts() {
+    for (const b of this._card.querySelectorAll('[data-act="start"], [data-act="start-fs"]')) this._gateStart(b);
+  }
+
+  /**
+   * Départ possible par ce bouton. Vitesse « Webcam » dans le panneau « prêt » : « Démarrer »
+   * seulement si le plan de la zone du cadre est accepté (c6:0), « Démarrer en plein écran »
+   * seulement si le plan de la zone du plein écran (taille de l'écran) l'est ; plan pas encore
+   * connu : inactif. Les autres vitesses ne sont pas concernées.
+   */
+  _startAllowed(act) {
+    if (this._state !== "ready" || this.speed !== "webcam") return true;
+    if (act === "start") return !!this._plan && !this._plan.error;
+    if (act === "start-fs") return this._fsPlan === true;
+    return true;
   }
 
   _render(message, isError) {
     const T = this._t;
     const s = this._state;
-    this._root.lang = this._lang;
+    // Textes de l'hôte : langue de l'attribut `lang` (ou du document) ; la ligne
+    // d'avertissement porte la sienne (français ou anglais).
+    const rawLang = (this.getAttribute("lang") || "").toLowerCase() === "auto" ? navigator.language : (this.getAttribute("lang") || document.documentElement.lang);
+    this._root.lang = this._hostTexts && rawLang ? rawLang : this._lang;
     this._message = message || null;
     this._messageIsError = !!isError;
     this._showBar();
@@ -1215,8 +1506,8 @@ class VorqaluxSender extends BaseElement {
     this._status.textContent = T.title;
     const src = this.getAttribute("src");
     const srcName = this.getAttribute("name") || nameFromUrl(src);
-    const fileLine = this._file ? `${esc(shownName(this._file.name))} (${esc(fmtSize(this._file.size, T.sizeUnit))})` : "";
-    const warnLine = `<p class="warn" role="note">${esc(T.warn)}</p>`;
+    const fileLine = this._file ? `${esc(shownName(this._file.name))} (${esc(fmtSize(this._file.size, T))})` : "";
+    const warnLine = `<p class="warn" role="note" lang="${this._lang}">${esc(T.warn)}</p>`;
     const details = this._details && this._file && this._file.info ? `<p class="details">SHA-256 ${esc(this._file.info.file_sha256)}</p>` : "";
     let h = "";
     if (message) h += `<p class="${isError ? "err" : ""}" role="${isError ? "alert" : "status"}">${esc(message)}</p>`;
@@ -1228,32 +1519,33 @@ class VorqaluxSender extends BaseElement {
       // Après un arrêt : panneau en haut à gauche (rien sous le doigt qui vient d'arrêter),
       // boutons inactifs 1,5 s, l'appui doit commencer après leur activation. La ligne
       // d'avertissement accompagne tout bouton de départ (écran partagé : relecture du pilote).
-      h += `<p role="status">${esc(T.stopped)} ${fileLine}</p>${warnLine}
-<button type="button" data-act="resume">${esc(T.resume)}</button><button type="button" class="secondary" data-act="choose">${esc(T.another)}</button>${details}`;
+      h += `<p role="status">${esc(T.stopped)} ${fileLine}</p>${details}<button type="button" class="secondary" data-act="choose">${esc(T.another)}</button>
+<div class="go">${warnLine}<button type="button" data-act="resume">${esc(T.resume)}</button></div>`;
       this._warningShown = true;
     } else if (s === "ready" && this._file && this._file.info) {
       h += `<p><strong>${fileLine}</strong></p><p>${esc(T.phone)}</p>
 <fieldset class="speed"><legend>${esc(T.speedLegend)}</legend>
 <label><input type="radio" name="vq-speed" value="standard"${this.speed === "standard" ? " checked" : ""}> ${esc(T.speedStandard)} <span class="hint">(${esc(T.speedStandardHint)})</span></label>
 <label><input type="radio" name="vq-speed" value="fast"${this.speed === "fast" ? " checked" : ""}> ${esc(T.speedFast)} <span class="hint">(${esc(T.speedFastHint)})</span></label>
+${this._webcamOffered ? `<label><input type="radio" name="vq-speed" value="webcam"${this.speed === "webcam" ? " checked" : ""}> ${esc(T.speedWebcam)} <span class="hint">(${esc(T.speedWebcamHint)})</span></label>` : ""}
 </fieldset>
-<p class="small plan">${esc(this._planText())}</p>
-${warnLine}
-<button type="button" data-act="start">${esc(T.start)}</button>${this._fsAllowed ? `<button type="button" class="secondary" data-act="start-fs">${esc(T.startFs)}</button>` : ""}<button type="button" class="secondary" data-act="choose">${esc(T.another)}</button>${details}`;
+<p class="small plan">${esc(this._planText())}</p>${details}<button type="button" class="secondary" data-act="choose">${esc(T.another)}</button>
+<div class="go">${warnLine}<button type="button" data-act="start">${esc(T.start)}</button>${this._fsAllowed ? `<button type="button" class="secondary" data-act="start-fs">${esc(T.startFs)}</button>` : ""}</div>`;
       this._warningShown = true;
     } else {
       h += `<p>${esc(T.intro)}</p>`;
       if (!this.hasAttribute("no-picker")) h += `<button type="button" data-act="choose">${esc(T.choose)}</button>`;
-      if (src) h += `<button type="button" class="secondary" data-act="src">${esc(T.useSrc(srcName))}</button>`;
+      if (src) h += `<button type="button" class="secondary" data-act="src">${esc(tpl(T.useSrc, { name: srcName }))}</button>`;
     }
     this._card.innerHTML = h;
+    this._fitGo();
     const bar = this._card.querySelector("progress");
     if (bar && this._progress !== null) bar.value = this._progress;
     const btn = (act) => this._card.querySelector(`[data-act="${act}"]`);
     for (const r of this._card.querySelectorAll('input[name="vq-speed"]')) {
       r.addEventListener("change", () => {
         if (!r.checked || this._state !== "ready") return;
-        this._speedChosen = r.value === "fast" ? "fast" : "standard";
+        this._speedChosen = r.value === "fast" || r.value === "webcam" ? r.value : "standard";
         this._requestPlan();
       });
     }
@@ -1279,9 +1571,15 @@ ${warnLine}
     }
     if (btn("cancel")) {
       btn("cancel").addEventListener("click", () => {
-        // Annulation : le Worker est jeté (seul moyen d'interrompre un calcul en cours).
-        this._dropEngine();
+        // Annulation : le Worker est GARDÉ. Le recréer recharge le script du composant par le
+        // réseau (servi en « no-cache » par le site : revalidation obligatoire), ce qui échoue hors
+        // ligne. La préparation en cours finit dans le Worker (moins d'une seconde mesurée pour
+        // 32 Mio sous Node) ; sa réponse, d'une demande dépassée, est ignorée ; « reset » libère
+        // ensuite le fichier.
+        this._post({ t: "reset" });
         this._file = null;
+        this._resetFileCounts();
+        this._nextCounter = null;
         this._setState("idle");
         this._render();
       });
@@ -1305,4 +1603,4 @@ if (!IS_WORKER && typeof customElements !== "undefined" && !customElements.get("
 }
 
 // Pour les contrôles sous Node (tools/web_tx.mjs) : moteur du Worker et règles de présentation.
-export { createEngine, isDue, measureHz, truncUtf8 };
+export { createEngine, isDue, measureHz, truncUtf8, checkHostTexts, tpl, fmtSize, HOST_TEXT_KEYS, HOST_TEXT_LIMITS, HOST_TEXT_MESSAGE_MAX, TEXTS_FOR_CHECKS };

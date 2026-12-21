@@ -50,8 +50,9 @@ fn attendre(s: &FastSession, n: u64) -> FastSnapshot {
 }
 
 /// Émet `data` à la vitesse `speed` dans un canvas `canvas` (zone = canvas moins la marge) et le
-/// fait lire par FastSession ; rend (images soumises jusqu'au fichier, programme émis).
-fn emission_lue(speed: Speed, canvas: (usize, usize), data: &[u8], max: u64) -> (u64, String) {
+/// fait lire par FastSession ; rend (images soumises jusqu'au fichier, programme émis, états d'un
+/// tour CALCULÉS par le module).
+fn emission_lue(speed: Speed, canvas: (usize, usize), data: &[u8], max: u64) -> (u64, String, f64) {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!(
         "vq-web-reception-{}-{}x{}-{}",
         speed.name(),
@@ -77,6 +78,7 @@ fn emission_lue(speed: Speed, canvas: (usize, usize), data: &[u8], max: u64) -> 
         MARGE + v["origin_y"].as_u64().unwrap() as usize,
     );
     let programme = v["program"].as_str().unwrap().to_string();
+    let tour = v["lap_states"].as_f64().expect("lap_states");
     let s = FastSession::create(&dir, CONFIG).expect("session de réception");
     let mut image = vec![0u8; canvas.0 * canvas.1];
     let mut luma = Vec::new();
@@ -118,7 +120,11 @@ fn emission_lue(speed: Speed, canvas: (usize, usize), data: &[u8], max: u64) -> 
         "SHA-256"
     );
     let _ = std::fs::remove_dir_all(&dir);
-    (fin.expect("fichier complet avant la borne"), programme)
+    (
+        fin.expect("fichier complet avant la borne"),
+        programme,
+        tour,
+    )
 }
 
 #[test]
@@ -130,7 +136,7 @@ fn les_deux_vitesses_sont_lues_par_la_session_android_par_defaut() {
         (Speed::Standard, (1920, 1080), DEFAULT_PROGRAM),
         (Speed::Fast, (1920, 1080), FAST_PROGRAM),
     ] {
-        let (n, programme) = emission_lue(speed, canvas, &data, 400);
+        let (n, programme, _) = emission_lue(speed, canvas, &data, 400);
         println!(
             "{} {}x{} : programme {programme}, fichier de {} octets complet à l'image {n}",
             speed.name(),
@@ -140,4 +146,26 @@ fn les_deux_vitesses_sont_lues_par_la_session_android_par_defaut() {
         );
         assert_eq!(programme, attendu);
     }
+}
+
+/// Vitesse « webcam » (émetteur Web 0.4, programme à un type `c6:0x16`) : mêmes conditions, canvas
+/// 1920 × 1080 (zone 1904 × 1064, c6:0 au module 20), fichier de 20 000 octets. SIMULATION
+/// seulement : aucune webcam n'a filmé ce programme émis par un navigateur. Le récepteur attend
+/// lui aussi les symboles d'un chunk ENTIER (K du manifeste, 1 024 symboles de 256 octets) même
+/// pour ce petit fichier de 79 symboles : il finit dans le premier tour, à moins de 10 % de sa
+/// fin (le quota d'un tour est (K + 2) × 1,1), et non après une quarantaine d'états.
+#[test]
+fn la_vitesse_webcam_est_lue_par_la_session_android_par_defaut() {
+    let data = fichier(20_000);
+    let (n, programme, tour) = emission_lue(Speed::Webcam, (1920, 1080), &data, 3000);
+    println!(
+        "webcam 1920x1080 : programme {programme}, fichier de {} octets complet à l'image {n} ; tour CALCULÉ {tour:.1} états",
+        data.len()
+    );
+    assert_eq!(programme, "c6:0");
+    let r = n as f64 / tour;
+    assert!(
+        (0.85..=1.0).contains(&r),
+        "fichier complet à l'image {n} pour un tour de {tour:.1} états"
+    );
 }

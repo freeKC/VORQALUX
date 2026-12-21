@@ -448,7 +448,7 @@
         "fr": "Composant Web"
       },
       "status": "experimental",
-      "version": null,
+      "version": "0.4.0",
       "summary": {
         "en": "An HTML element that sends a file chosen by the visitor from any web page, engine compiled to WebAssembly, files up to 32 MiB. Two lines of HTML on the page; the start always needs a click from the visitor, after a photosensitivity warning. First physical transfer measured on 16 December 2026.",
         "fr": "Un élément HTML qui envoie depuis n'importe quelle page web un fichier choisi par le visiteur, moteur compilé en WebAssembly, fichiers de 32 Mio au plus. Deux lignes de HTML dans la page ; le départ demande toujours un clic du visiteur, après un avertissement de photosensibilité. Premier transfert physique mesuré le 16 décembre 2026."
@@ -475,8 +475,8 @@
       "examples": [],
       "package": {
         "_doc": "Archive des quatre fichiers du paquet de l'émetteur Web, publiée dans les Releases GitHub. Renseigner url (https) et sha256 : le bouton de téléchargement et l'empreinte apparaissent sur la page Développeurs ; vide, la page renvoie à la construction depuis le dépôt.",
-        "url": "https://github.com/freeKC/VORQALUX/releases/download/web-v0.3.0/vorqalux-sender-0.3.0.zip",
-        "sha256": "2d1361f8e8412560de2aa6bf378a9cb23716a50968f948a39cee0c644cc737e0"
+        "url": "https://github.com/freeKC/VORQALUX/releases/download/web-v0.4.0/vorqalux-sender-0.4.0.zip",
+        "sha256": "5be6d20341d22ecd48a918badafb300da9e8900b46e53747806341512897c464"
       }
     }
   ],

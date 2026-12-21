@@ -38,6 +38,21 @@
 //      l'envoi », encore inactif) : aucun redémarrage ; reprise après 1,5 s ; arrêt par Échap ;
 //      chaque départ précédé de la ligne d'avertissement à l'écran ; aucune requête réseau ;
 //   9. retrait puis réinsertion de l'élément : retour à l'état initial ;
+//  10. émetteur Web 0.4 : textes fournis par la page (setTexts, langue allemande d'essai) ; refus
+//      de remplacer la ligne d'avertissement, qui reste affichée (texte du composant) avant
+//      chaque départ, de textes trop longs et de caractères de contrôle ; HTML actif rendu
+//      littéral ; vitesse « webcam » proposée par speed="webcam" seulement, refusée avant tout
+//      état dans une zone où c6:0 ne tient pas (départ et reprise), départ au programme c6:0x16 ;
+//      événements vorqalux-lap (tour réel) cumulés à travers un arrêt et « Recommencer
+//      l'envoi », compte du tour repris à une reprise automatique ; champs run,
+//      counterContinued et manifestId de vorqalux-start ; laps remis à 0 par un nouveau fichier
+//      et par « Annuler » ;
+//  11. avertissement entièrement visible dès qu'un bouton de départ l'est, avec les textes de
+//      l'hôte les plus longs acceptés (360 × 300, 360 × 640, 1280 × 900, 280 × 240, 320 × 240) ;
+//      premier clic accepté en 280 × 240, panneau défilé en bas ; départ refusé, et refus DIT
+//      (message, vorqalux-error « warning-hidden »), quand la ligne ne peut pas être entière ;
+//      étape 10 : boutons de départ inactifs tant que la vitesse webcam est refusée, voie restante
+//      sans vorqalux-stop, texte webcamFs, préparation hors ligne après « Annuler » ;
 //   6. aucune violation de la politique de sécurité (témoin : un <style> en ligne est refusé),
 //      aucune erreur de console ni exception ; style du composant appliqué.
 // Code de retour : 0 si tout passe, 1 sinon, 2 si le navigateur ou le dossier manque.
@@ -417,11 +432,15 @@ try {
         start: sr.querySelector('[data-act="start"]')?.textContent || null,
         startFs: sr.querySelector('[data-act="start-fs"]')?.textContent || null,
         texte: sr.querySelector(".card").textContent,
+        hStart: [...sr.querySelectorAll('[data-act="start"], [data-act="start-fs"]')].map(b => Math.round(b.getBoundingClientRect().height)),
+        compact: sr.querySelector(".root").classList.contains("compact"),
         panelHidden: sr.querySelector(".panel").hidden };
     })()`);
     controle(r2.ok && r2.state === "ready" && r2.d.size === 300000 && /^[0-9a-f]{64}$/.test(r2.d.sha256),
       `hors ligne après chargement : préparation de 300 000 octets en ${Math.round(r2.ms)} ms (${r2.d.chunks} chunks, manifeste ${String(r2.d.manifestId).slice(0, 16)}…), progression ${JSON.stringify(r2.prog)}, état ${r2.state}`);
     controle(requetes.length === avant, `aucune requête réseau pendant la préparation (${requetes.length - avant})`);
+    controle(r2.hStart.length === 2 && r2.hStart.every((t) => t >= 44) && !r2.compact,
+      `boutons de départ, textes du composant, fenêtre ${pageSite ? "de la page du site" : "1280 × 900"} : forme normale, hauteurs ${r2.hStart.join(" et ")} px (44 au moins)`);
     controle(!!r2.warn && /flash/i.test(r2.warn) && r2.warn.length <= 200 && !!r2.start && !!r2.startFs && r2.panelHidden === false
       && !/experimental|confirm/i.test(r2.texte),
       `avertissement court (${r2.warn && r2.warn.length} caractères) dans le panneau des boutons « ${r2.start} » et « ${r2.startFs} » : « ${(r2.warn || "").slice(0, 70)}… » ; aucune mention technique`);
@@ -496,10 +515,12 @@ try {
       el.removeAttribute("details");
       el.removeAttribute("speed");
       await new Promise(r => setTimeout(r, 300));
-      return { a, b, coche, plan, c: el.speed, conseil: /full screen|plein écran/i.test(el.shadowRoot.querySelector(".card").textContent) };
+      const radios = [...el.shadowRoot.querySelectorAll('input[name="vq-speed"]')].map(r => r.value);
+      return { a, b, coche, plan, c: el.speed, radios, conseil: /full screen|plein écran/i.test(el.shadowRoot.querySelector(".card").textContent) };
     })()`);
-    controle(v7.a === "standard" && v7.b === "fast" && v7.coche === "fast" && /c2:3x10,c2:0x6/.test(v7.plan || "") && v7.c === "standard" && v7.conseil,
-      `vitesse : défaut ${v7.a} ; attribut speed="fast" : ${v7.b}, choix coché ${v7.coche}, trame prévue (attribut details) « ${(v7.plan || "").slice(0, 90)} » ; attribut retiré : ${v7.c} ; plein écran proposé ${v7.conseil}`);
+    controle(v7.a === "standard" && v7.b === "fast" && v7.coche === "fast" && /c2:3x10,c2:0x6/.test(v7.plan || "") && v7.c === "standard" && v7.conseil
+      && JSON.stringify(v7.radios) === JSON.stringify(["standard", "fast"]),
+      `vitesse : défaut ${v7.a} ; attribut speed="fast" : ${v7.b}, choix coché ${v7.coche}, trame prévue (attribut details) « ${(v7.plan || "").slice(0, 90)} » ; attribut retiré : ${v7.c}, choix proposés ${JSON.stringify(v7.radios)} (pas de « Webcam » sans speed="webcam") ; plein écran proposé ${v7.conseil}`);
     const plans = await ev(`({ plans: window.__plans.slice(-3), attr: document.querySelector("vorqalux-sender").getAttribute("data-reduced"),
       phrase: document.querySelector("vorqalux-sender").shadowRoot.querySelector(".plan")?.textContent })`);
     const dernier = plans.plans.at(-1);
@@ -658,6 +679,378 @@ try {
       return { title: sr.querySelector(".card").textContent, buttons: [...sr.querySelectorAll("button")].filter(b => !b.hidden).map(b => b.textContent) };
     })()`);
     controle(/Choisissez ou déposez un fichier/.test(r5.title) && r5.buttons.includes("Choisir un fichier"), `textes français par lang="fr" : « ${r5.title.slice(0, 80)} », boutons ${JSON.stringify(r5.buttons)}`);
+
+    // 10. Émetteur Web 0.4 : textes de la page hôte, vitesse webcam, tours réels, reprise.
+    // Module du composant (même instance que celui de la page) : clés et bornes des textes.
+    const lien = `(await import(document.querySelector('script[src*="vorqalux-sender.js"]').src))`;
+    const DE = { intro: "Wählen Sie eine Datei oder legen Sie sie hier ab.", choose: "Datei wählen",
+      phone: "Auf dem Telefon: Immuch360 oder VORQALUX öffnen und auf dieses Bild richten.",
+      start: "Starten", startFs: "Im Vollbild starten", resume: "Erneut senden", another: "Andere Datei",
+      speedLegend: "Tempo", speedWebcam: "Webkamera", speedWebcamHint: "für eine Computer-Webkamera",
+      stop: "Anhalten", fullscreen: "Vollbild", lap: "Runde {n}: {pct} %", stopped: "Senden angehalten.",
+      sizeUnit: ["B", "KiB", "MiB"], decimal: "," };
+    // Injection : chaque clé (sauf séparateurs et unités) reçoit du HTML actif, dans ses bornes.
+    const injection = `(async () => { const m = ${lien}; const o = {};
+      for (const k of m.HOST_TEXT_KEYS) if (!["sep", "decimal", "sizeUnit"].includes(k)) o[k] = "<img src=x onerror=document.title=1>";
+      return o; })()`;
+    const sansHtml = `(() => { const sr = document.querySelector("vorqalux-sender").shadowRoot;
+      return { elements: sr.querySelectorAll(".card img, .card b, .card script, .bar img").length, titre: document.title,
+        litteral: (sr.querySelector(".card").textContent.match(/<img src=x/g) || []).length }; })()`;
+    const titre0 = await ev("document.title");
+    const r10a = await ev(`(async () => {
+      const el = document.querySelector("vorqalux-sender");
+      el.setAttribute("lang", "de");
+      el.setTexts(${JSON.stringify(DE)});
+      await new Promise(r => setTimeout(r, 50));
+      const sr = el.shadowRoot;
+      const refus = [];
+      for (const t of [{ warn: "Achtung" }, { start: "" }, { inconnu: "x" }, { start: 3 }, { start: "x".repeat(41) },
+        { intro: "x".repeat(201) }, { stopped: "Senden \\u202E angehalten" }, { phone: "a\\u0000b" }, { sizeUnit: ["B", "KiB", "M\\u200Fi"] }]) {
+        try { el.setTexts(t); refus.push("accepté"); } catch (e) { refus.push(e.name); }
+      }
+      return { texte: sr.querySelector(".card").textContent, boutons: [...sr.querySelectorAll("button")].filter(b => !b.hidden).map(b => b.textContent),
+        refus, start: el.texts && el.texts.start, lang: sr.querySelector(".root").lang };
+    })()`);
+    controle(/Wählen Sie eine Datei/.test(r10a.texte) && r10a.boutons.includes("Datei wählen") && r10a.refus.length === 9 && r10a.refus.every((x) => x !== "accepté")
+      && r10a.start === "Starten" && r10a.lang === "de",
+      `textes de la page hôte (setTexts) : accueil « ${r10a.texte.slice(0, 50)} », boutons ${JSON.stringify(r10a.boutons)}, langue ${r10a.lang} ; refus sans effet : warn, vide, clé inconnue, nombre, libellé de bouton de 41 caractères, message de 201, U+202E, U+0000, U+200F dans une unité : ${JSON.stringify(r10a.refus)}`);
+    await ev(`(async () => { document.querySelector("vorqalux-sender").setTexts(await ${injection}); })()`);
+    await pause(100);
+    const inj1 = await ev(sansHtml);
+    const r10b = await ev(`(async () => {
+      const el = document.querySelector("vorqalux-sender");
+      window.__tours = []; window.__depart10 = []; window.__arret10 = []; window.__plan10 = []; window.__err10 = [];
+      el.addEventListener("vorqalux-lap", e => window.__tours.push(e.detail));
+      el.addEventListener("vorqalux-start", e => window.__depart10.push(e.detail));
+      el.addEventListener("vorqalux-stop", e => window.__arret10.push(e.detail));
+      el.addEventListener("vorqalux-plan", e => window.__plan10.push(e.detail));
+      el.addEventListener("vorqalux-error", e => window.__err10.push(e.detail));
+      el.setAttribute("speed", "webcam");
+      const d = new Uint8Array(20000);
+      crypto.getRandomValues(d);
+      const fin = new Promise(res => el.addEventListener("vorqalux-ready", e => res(e.detail), { once: true }));
+      el.prepare(new Blob([d]), "notiz.bin");
+      const pret = await fin;
+      await new Promise(r => setTimeout(r, 400));
+      return { manifestId: pret.manifestId };
+    })()`);
+    const inj2 = await ev(sansHtml);
+    controle(inj1.elements === 0 && inj2.elements === 0 && inj1.litteral >= 2 && inj2.litteral >= 5 && inj2.titre === titre0,
+      `HTML actif dans chaque texte de l'hôte : rendu littéral (accueil ${inj1.litteral} fois, panneau « prêt » ${inj2.litteral} fois), ${inj1.elements + inj2.elements} élément créé, titre de la page inchangé`);
+    const r10bb = await ev(`(async () => {
+      const el = document.querySelector("vorqalux-sender");
+      el.setTexts(${JSON.stringify(DE)});
+      await new Promise(r => setTimeout(r, 100));
+      const sr = el.shadowRoot;
+      const warn = sr.querySelector(".warn"), start = sr.querySelector('[data-act="start"]');
+      return { speed: el.speed,
+        radios: [...sr.querySelectorAll('input[name="vq-speed"]')].map(r => r.value + (r.checked ? "*" : "")),
+        labels: sr.querySelector("fieldset.speed").textContent.replace(/\\s+/g, " ").trim(),
+        warn: warn && warn.textContent, warnLang: warn && warn.lang, memeBloc: !!(warn && start && warn.parentElement === start.parentElement),
+        start: start && start.textContent };
+    })()`);
+    const avertAnglais = "Warning: this area flashes quickly and may trigger seizures in people with photosensitive epilepsy.";
+    controle(r10bb.warn === avertAnglais && r10bb.warnLang === "en" && r10bb.memeBloc && r10bb.start === "Starten",
+      `avertissement non remplaçable : texte du composant (« ${(r10bb.warn || "").slice(0, 40)}… », langue ${r10bb.warnLang}) dans le même bloc que le bouton « ${r10bb.start} »`);
+    // Fenêtre 1600 × 1000 pour la partie webcam : c6:0 y tient avec l'élément couvrant la fenêtre
+    // comme avec l'élément dans le flux d'une page du site (--page-site) ; 1280 × 720 ensuite pour
+    // les refus.
+    const grande = { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false, screenWidth: 1600, screenHeight: 1000 };
+    await s("Emulation.setDeviceMetricsOverride", grande);
+    await pause(900);
+    // Le visiteur a choisi « Rapide » plus haut (étape 7 bis) : son choix l'emporte sur l'attribut
+    // posé ensuite ; le troisième choix est proposé, il le prend d'un clic approuvé.
+    await tap(await rect('fieldset.speed label:nth-of-type(3)'));
+    await pause(400);
+    const r10w = await ev(`(() => { const el = document.querySelector("vorqalux-sender");
+      return { speed: el.speed, radios: [...el.shadowRoot.querySelectorAll('input[name="vq-speed"]')].map(r => r.value + (r.checked ? "*" : "")),
+        plan: window.__plan10.at(-1) }; })()`);
+    controle(r10bb.speed === "fast" && JSON.stringify(r10bb.radios) === JSON.stringify(["standard", "fast*", "webcam"]) && /Webkamera/.test(r10bb.labels)
+      && r10w.speed === "webcam" && JSON.stringify(r10w.radios) === JSON.stringify(["standard", "fast", "webcam*"])
+      && !!r10w.plan && r10w.plan.ok && r10w.plan.requestedProgram === "c6:0x16" && r10w.plan.speed === "webcam",
+      `speed="webcam" posé par la page : choix proposés ${JSON.stringify(r10bb.radios)} (choix antérieur du visiteur gardé ; « ${r10bb.labels.slice(0, 60)}… ») ; « Webkamera » par un clic approuvé : ${JSON.stringify(r10w.radios)} ; trame prévue ${r10w.plan && r10w.plan.program}, M ${r10w.plan && r10w.plan.module}, niveau ${r10w.plan && r10w.plan.level}`);
+
+    // Vitesse webcam dans une zone où c6:0 ne tient pas (fenêtre et écran 1280 × 720 : zone
+    // 1264 × 672 quand l'élément couvre la fenêtre) : plan refusé, message `webcamZone`, boutons de
+    // départ INACTIFS ; un clic approuvé ne lance rien (ni mesure de cadence, ni événement).
+    const petite = { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false, screenWidth: 1280, screenHeight: 720 };
+    await s("Emulation.setDeviceMetricsOverride", petite);
+    await pause(1500);
+    const r10r = await ev(`(() => { const el = document.querySelector("vorqalux-sender"), sr = el.shadowRoot;
+      return { plan: window.__plan10.at(-1), texte: sr.querySelector(".plan")?.textContent,
+        start: sr.querySelector('[data-act="start"]')?.disabled, startFs: sr.querySelector('[data-act="start-fs"]')?.disabled }; })()`);
+    const avantClic = await ev(`({ etats: window.__etats.length, err: window.__err10.length, arrets: window.__arret10.length, departs: window.__depart10.length })`);
+    await tap(await rect('[data-act="start"]'));
+    await pause(1500);
+    const r10s = await ev(`({ state: document.querySelector("vorqalux-sender").state, etats: window.__etats.length, err: window.__err10.length,
+      arrets: window.__arret10.length, departs: window.__depart10.length })`);
+    const msgWebcam = "Area too small for the Webcam speed. Use full screen on a larger screen, or choose another speed.";
+    controle(!!r10r.plan && r10r.plan.ok === false && r10r.plan.webcam === true && r10r.texte === msgWebcam
+      && r10r.start === true && r10r.startFs === true && r10s.state === "ready" && r10s.etats === avantClic.etats
+      && r10s.err === avantClic.err && r10s.arrets === avantClic.arrets && r10s.departs === avantClic.departs,
+      `webcam en fenêtre 1280x720 : plan refusé (webcam ${r10r.plan && r10r.plan.webcam}, « ${r10r.texte} ») ; « Démarrer » inactif ${r10r.start}, « Démarrer en plein écran » inactif ${r10r.startFs} ; clic approuvé : état ${r10s.state}, ${r10s.etats - avantClic.etats} changement d'état (aucune mesure de cadence), ${r10s.err - avantClic.err} vorqalux-error, ${r10s.arrets - avantClic.arrets} vorqalux-stop`);
+    // Voie restante : la fenêtre rétrécit entre l'affichage du panneau et le clic (avant le
+    // nouveau plan, 400 ms après) : écran noir de mesure puis refus, `vorqalux-error`
+    // `webcam-zone`, mais AUCUN `vorqalux-stop` (aucun état montré).
+    await s("Emulation.setDeviceMetricsOverride", grande);
+    await pause(2000);
+    const grandeOk = await ev(`document.querySelector("vorqalux-sender").shadowRoot.querySelector('[data-act="start"]')?.disabled === false`);
+    const avantVoie = await ev(`({ err: window.__err10.length, arrets: window.__arret10.length, departs: window.__depart10.length })`);
+    await s("Emulation.setDeviceMetricsOverride", petite);
+    await tap(await rect('[data-act="start"]'));
+    await pause(2500);
+    const r10v = await ev(`({ state: document.querySelector("vorqalux-sender").state, err: window.__err10.slice(${avantVoie.err}),
+      arrets: window.__arret10.length, departs: window.__depart10.length, etats: window.__etats.slice(-2) })`);
+    controle(grandeOk && r10v.state === "ready" && r10v.err.length === 1 && r10v.err[0].where === "webcam-zone"
+      && r10v.arrets === avantVoie.arrets && r10v.departs === avantVoie.departs && JSON.stringify(r10v.etats) === JSON.stringify(["arming", "ready"]),
+      `fenêtre rétrécie entre l'affichage et le clic : départ refusé après la mesure (états ${r10v.etats.join(" > ")}), ${r10v.err.length} vorqalux-error (${r10v.err.map((e) => e.where).join(", ")}), ${r10v.arrets - avantVoie.arrets} vorqalux-stop, ${r10v.departs - avantVoie.departs} vorqalux-start`);
+    // Sans plein écran (`no-fullscreen` : un seul plan, celui du cadre), la zone redevient assez
+    // grande sans nouveau rendu du panneau : « Démarrer » doit redevenir actif à l'arrivée du plan
+    // (aucun délai d'armement ne le rattrape ici).
+    await ev(`document.querySelector("vorqalux-sender").setAttribute("no-fullscreen", "")`);
+    await pause(1500);
+    const inactifPetite = await ev(`document.querySelector("vorqalux-sender").shadowRoot.querySelector('[data-act="start"]')?.disabled`);
+    await s("Emulation.setDeviceMetricsOverride", grande);
+    await pause(2000);
+    const r10p = await ev(`(() => { const el = document.querySelector("vorqalux-sender"), sr = el.shadowRoot;
+      return { start: sr.querySelector('[data-act="start"]')?.disabled, fs: !!sr.querySelector('[data-act="start-fs"]'), plan: window.__plan10.at(-1) }; })()`);
+    controle(inactifPetite === true && r10p.start === false && r10p.fs === false && r10p.plan && r10p.plan.ok === true,
+      `sans plein écran, zone redevenue assez grande sans nouveau rendu : « Démarrer » inactif ${inactifPetite} puis actif ${r10p.start === false} à l'arrivée du plan (${r10p.plan && r10p.plan.program})`);
+    await ev(`document.querySelector("vorqalux-sender").removeAttribute("no-fullscreen")`);
+    await pause(900);
+
+    await pause(1200);
+    await tap(await rect('[data-act="start"]'));
+    const attendreTours = async (n, ms) => {
+      for (let i = 0; i < ms / 100; i += 1) {
+        if ((await ev("window.__tours.length")) >= n) return true;
+        await pause(100);
+      }
+      return false;
+    };
+    const unTour = await attendreTours(1, 45000);
+    const barre10 = await ev(`document.querySelector("vorqalux-sender").shadowRoot.querySelector(".status").textContent`);
+    await tap(await rect("button.stop"));
+    await pause(200);
+    const avantReprise = await ev(`({ tours: window.__tours.slice(), arret: window.__arret10.at(-1), depart: window.__depart10.at(-1) || null,
+      state: document.querySelector("vorqalux-sender").state, laps: document.querySelector("vorqalux-sender").laps,
+      warn: document.querySelector("vorqalux-sender").shadowRoot.querySelector(".warn")?.textContent,
+      resume: document.querySelector("vorqalux-sender").shadowRoot.querySelector('[data-act="resume"]')?.textContent })`);
+    const t1 = avantReprise.tours;
+    const d1 = avantReprise.depart;
+    controle(unTour && t1.length >= 1 && t1.every((t, k) => t.laps === k + 1 && t.completed === 1 && t.statesInLap > 0 && t.speed === "webcam")
+      && !!d1 && d1.speed === "webcam" && d1.requestedProgram === "c6:0x16" && d1.program === "c6:0" && d1.lapStates > 0 && d1.counterContinued === false && d1.restart === false
+      && d1.manifestId === r10b.manifestId && /Runde \d+: \d+ %/.test(barre10)
+      && (!d1.reduced || (barre10.includes("For a webcam, use full screen.") && !/Faster/.test(barre10))),
+      `départ webcam (${d1 && d1.program}, trame ${d1 && d1.frameWidth}x${d1 && d1.frameHeight}, M ${d1 && d1.module}) : run ${d1 && d1.run}, counterContinued ${d1 && d1.counterContinued} (aucun état montré avant, malgré le départ refusé), même manifeste ; vorqalux-lap ${JSON.stringify(t1.map((t) => [t.laps, t.statesInLap]))} ; barre « ${barre10} »`);
+    controle(avantReprise.state === "stopped" && avantReprise.arret && avantReprise.arret.laps === t1.length && avantReprise.laps === t1.length
+      && avantReprise.warn === avertAnglais && avantReprise.resume === "Erneut senden",
+      `arrêt : vorqalux-stop laps ${avantReprise.arret && avantReprise.arret.laps}, propriété laps ${avantReprise.laps} ; panneau d'arrêt : avertissement du composant et « ${avantReprise.resume} »`);
+    // Panneau d'arrêt avec du HTML actif dans ses textes : rendu littéral.
+    await ev(`(async () => { document.querySelector("vorqalux-sender").setTexts(await ${injection}); })()`);
+    await pause(100);
+    const inj3 = await ev(sansHtml);
+    controle(inj3.elements === 0 && inj3.litteral >= 3 && inj3.titre === titre0,
+      `panneau d'arrêt avec HTML actif dans les textes : rendu littéral (${inj3.litteral} fois), ${inj3.elements} élément créé`);
+    await ev(`document.querySelector("vorqalux-sender").setTexts(${JSON.stringify(DE)})`);
+    await pause(1700);
+    await tap(await rect('[data-act="resume"]'));
+    const encore = await attendreTours(t1.length + 1, 45000);
+    // Reprise automatique refusée : la fenêtre passe à 1280 × 720 pendant l'émission webcam (dans
+    // une page du site, l'élément est ensuite ramené entier dans la fenêtre, sinon l'envoi reste
+    // suspendu « hors de l'écran » sans redemander de trame).
+    const nErr = await ev("window.__err10.length");
+    await s("Emulation.setDeviceMetricsOverride", petite);
+    await pause(600);
+    await ev(`document.querySelector("vorqalux-sender").scrollIntoView({ block: "center" })`);
+    await pause(2500);
+    const apresReprise = await ev(`({ tours: window.__tours.slice(), departs: window.__depart10.slice(), arret: window.__arret10.at(-1),
+      err: window.__err10.at(-1), nErr: window.__err10.length, state: document.querySelector("vorqalux-sender").state, laps: document.querySelector("vorqalux-sender").laps })`);
+    await s("Emulation.clearDeviceMetricsOverride");
+    await pause(900);
+    const t2 = apresReprise.tours.slice(t1.length);
+    const d2 = apresReprise.departs.at(-1);
+    controle(encore && t2.length >= 1 && t2[0].laps === t1.length + 1 && t2.every((t) => t.run === d2.run)
+      && !!d2 && d2.run === d1.run + 1 && d2.restart === false && d2.counterContinued === true && d2.manifestId === r10b.manifestId && d2.laps === t1.length
+      && d2.initialCounter !== d1.initialCounter,
+      `« Recommencer l'envoi » : vorqalux-start restart ${d2 && d2.restart}, run ${d2 && d2.run}, counterContinued ${d2 && d2.counterContinued}, même manifeste, laps au départ ${d2 && d2.laps} ; tours suivants ${JSON.stringify(t2.map((t) => t.laps))} (cumul continué)`);
+    controle(apresReprise.state === "ready" && apresReprise.arret && apresReprise.arret.reason === "webcam-zone" && apresReprise.arret.laps === apresReprise.tours.length
+      && apresReprise.err && apresReprise.err.where === "webcam-zone" && apresReprise.nErr === nErr + 1 && apresReprise.laps === apresReprise.tours.length,
+      `fenêtre réduite à 1280x720 pendant l'émission webcam : reprise refusée, vorqalux-stop ${apresReprise.arret && apresReprise.arret.reason} (laps ${apresReprise.arret && apresReprise.arret.laps}), vorqalux-error ${apresReprise.err && apresReprise.err.where}, état ${apresReprise.state}`);
+
+    // Nouveau fichier préparé sans erreur ni annulation entre les deux : laps remis à 0 ; puis
+    // « Rapide », reprise automatique (plein écran) au milieu d'un tour du PREMIER départ.
+    const r10n = await ev(`(async () => {
+      const el = document.querySelector("vorqalux-sender");
+      const avant = el.laps;
+      const d = new Uint8Array(20000); crypto.getRandomValues(d);
+      const fin = new Promise(res => el.addEventListener("vorqalux-ready", e => res(e.detail), { once: true }));
+      el.prepare(new Blob([d]), "zwei.bin");
+      await fin;
+      await new Promise(r => setTimeout(r, 400));
+      return { avant, apres: el.laps, state: el.state };
+    })()`);
+    controle(r10n.avant >= 2 && r10n.apres === 0 && r10n.state === "ready",
+      `nouveau fichier préparé (sans erreur entre les deux) : laps ${r10n.avant} puis ${r10n.apres}`);
+    await tap(await rect('fieldset.speed label:nth-of-type(2)'));
+    await pause(1300);
+    const nTours = await ev("window.__tours.length");
+    const nDeparts = await ev("window.__depart10.length");
+    await tap(await rect('[data-act="start"]'));
+    const unTourRapide = await attendreTours(nTours + 1, 20000);
+    // Milieu d'un tour : au moins 40 % des états du tour déjà montrés.
+    const milieu = await ev(`(async () => { const el = document.querySelector("vorqalux-sender");
+      for (let i = 0; i < 200; i++) { if (el._info && el._lapShown >= 0.4 * el._info.lap_states) return { avant: el._lapShown, lap: el._info.lap_states, laps: el.laps };
+        await new Promise(r => setTimeout(r, 20)); } return null; })()`);
+    await tap(await rect("button.fs"));
+    const apresFs = await attendreTours(nTours + 2, 20000);
+    const r10f = await ev(`({ departs: window.__depart10.slice(${nDeparts}), tours: window.__tours.slice(${nTours}),
+      fs: document.fullscreenElement === document.querySelector("vorqalux-sender") })`);
+    await tap(await rect("button.stop"));
+    await pause(300);
+    const [f1, f2] = r10f.departs;
+    const tourApres = r10f.tours.find((t) => t.laps === (milieu ? milieu.laps + 1 : -1));
+    controle(unTourRapide && apresFs && !!milieu && !!f1 && !!f2 && f1.run === 1 && f1.counterContinued === false && f1.speed === "fast"
+      && f2.restart === true && f2.counterContinued === true && f2.run === 1 && f2.laps === milieu.laps && f2.fullscreen === true
+      && !!tourApres && Math.abs(tourApres.statesInLap / f2.lapStates - 1) <= 0.1,
+      `reprise automatique au milieu d'un tour (plein écran, premier départ du fichier) : ${milieu && milieu.avant} états du tour montrés avant ; vorqalux-start restart ${f2 && f2.restart}, counterContinued ${f2 && f2.counterContinued}, run ${f2 && f2.run}, laps ${f2 && f2.laps} ; tour suivant : ${tourApres && tourApres.statesInLap} états pour lapStates ${f2 && f2.lapStates.toFixed(1)} (le compte du tour repart à la reprise)`);
+    // « Annuler » pendant la préparation d'un autre fichier : laps remis à 0.
+    const r10x = await ev(`(async () => {
+      const el = document.querySelector("vorqalux-sender");
+      const avant = el.laps;
+      el.prepare(new Blob([new Uint8Array(el._maxBytes)]), "gros.bin");
+      let ok = false;
+      for (let i = 0; i < 400 && !ok; i++) {
+        const b = el.shadowRoot.querySelector('[data-act="cancel"]');
+        if (b && (el.state === "reading" || el.state === "preparing")) { b.click(); ok = true; break; }
+        await new Promise(r => setTimeout(r, 5));
+      }
+      await new Promise(r => setTimeout(r, 300));
+      return { avant, ok, apres: el.laps, state: el.state };
+    })()`);
+    controle(r10x.avant >= 2 && r10x.ok && r10x.apres === 0 && r10x.state === "idle",
+      `« Annuler » pendant la préparation : laps ${r10x.avant} puis ${r10x.apres}, état ${r10x.state}`);
+    // Toujours HORS LIGNE (réseau coupé depuis l'étape 2) : la préparation suivante doit réussir
+    // (le Worker n'est pas jeté par « Annuler » ; le recréer demanderait le réseau).
+    const avantReq = requetes.length;
+    const r10y = await ev(`(async () => { const el = document.querySelector("vorqalux-sender");
+      const fin = new Promise(res => {
+        el.addEventListener("vorqalux-ready", () => res("ready"), { once: true });
+        el.addEventListener("vorqalux-error", (e) => res("erreur " + JSON.stringify(e.detail)), { once: true });
+        setTimeout(() => res("délai, état " + el.state), 20000);
+      });
+      el.prepare(new Blob([new Uint8Array(5000)]), "apres-annuler.bin"); return { r: await fin, state: el.state }; })()`);
+    controle(r10y.r === "ready" && r10y.state === "ready" && requetes.length === avantReq,
+      `hors ligne, préparation après « Annuler » : ${r10y.r}, état ${r10y.state}, ${requetes.length - avantReq} requête`);
+    const r10c = await ev(`(async () => {
+      const el = document.querySelector("vorqalux-sender");
+      el.setTexts(null);
+      el.removeAttribute("speed");
+      el.setAttribute("lang", "en");
+      await new Promise(r => setTimeout(r, 100));
+      return { texts: el.texts, texte: el.shadowRoot.querySelector(".card").textContent };
+    })()`);
+    controle(r10c.texts === null && /On the phone: open VORQALUX/.test(r10c.texte),
+      `setTexts(null) : textes du composant de retour (« ${r10c.texte.slice(0, 40)} »)`);
+
+    // 11. Avertissement entièrement visible dès qu'un bouton de départ l'est, avec les textes de
+    //     l'hôte les plus longs acceptés, dans un petit cadre ; refus du départ s'il ne l'est pas.
+    const longs = `(async () => { const m = ${lien}; const o = {};
+      for (const k of m.HOST_TEXT_KEYS) {
+        if (k === "sizeUnit") { o[k] = ["Octets", "Kibioct", "Mebioct"]; continue; }
+        if (k === "sep" || k === "decimal") continue;
+        const n = m.HOST_TEXT_LIMITS[k] || m.HOST_TEXT_MESSAGE_MAX;
+        o[k] = ("Wort " + k + " ").repeat(80).slice(0, n).trim().padEnd(n, "x");
+      }
+      return o; })()`;
+    const mesure = (sel) => ev(`(async () => {
+      const el = document.querySelector("vorqalux-sender"), sr = el.shadowRoot, panel = sr.querySelector(".panel");
+      const vis = (R, P) => Math.max(0, Math.min(R.bottom, P.bottom, innerHeight) - Math.max(R.top, P.top, 0));
+      let pires = null, vus = 0, positions = 0;
+      const max = panel.scrollHeight - panel.clientHeight;
+      for (let y = 0; y <= max + 10; y += 7) {
+        panel.scrollTop = Math.min(y, max); positions += 1;
+        await new Promise(r => { requestAnimationFrame(() => r()); setTimeout(r, 100); });
+        const P = panel.getBoundingClientRect(), W = sr.querySelector(".warn").getBoundingClientRect();
+        const boutons = [...sr.querySelectorAll(${JSON.stringify(sel)})].map(b => vis(b.getBoundingClientRect(), P));
+        if (boutons.some(v => v > 0)) {
+          vus += 1;
+          const entiere = W.top >= Math.max(P.top, 0) - 1 && W.bottom <= Math.min(P.bottom, innerHeight) + 1;
+          if (!entiere) pires = { y, warn: [W.top, W.bottom], panneau: [P.top, P.bottom] };
+        }
+      }
+      panel.scrollTop = 0;
+      const tailles = [...sr.querySelectorAll(${JSON.stringify(sel)})].map(b => Math.round(b.getBoundingClientRect().height));
+      return { positions, vus, pires, hauteur: panel.clientHeight, contenu: panel.scrollHeight, warnLen: sr.querySelector(".warn").textContent.length,
+        tailles, compact: sr.querySelector(".root").classList.contains("compact") };
+    })()`);
+    const p11 = await ev(`(async () => { const el = document.querySelector("vorqalux-sender"); el.setTexts(await ${longs});
+      const fin = new Promise(res => {
+        el.addEventListener("vorqalux-ready", () => res("ready"), { once: true });
+        el.addEventListener("vorqalux-error", (e) => res("erreur " + JSON.stringify(e.detail)), { once: true });
+        setTimeout(() => res("délai, état " + el.state), 20000);
+      });
+      el.prepare(new Blob([new Uint8Array(3000)]), "x.bin"); return await fin; })()`);
+    if (p11 !== "ready") console.log(`  étape 11 : préparation : ${p11}`);
+    const resultats = [];
+    for (const [w, h] of [[360, 300], [360, 640], [1280, 900], [280, 240], [320, 240]]) {
+      await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+      await pause(700);
+      resultats.push([w, h, await mesure('[data-act="start"], [data-act="start-fs"]')]);
+    }
+    // Le bloc (avertissement et boutons de départ) est collé au bas du panneau : visible à TOUTES
+    // les positions de défilement, avertissement entier à chacune.
+    // Cibles : boutons de départ d'au moins 44 px de haut quand la place le permet (1280 × 900,
+    // téléphone en portrait 360 × 640), forme compacte seulement dans le cadre bas (240 px).
+    const forme = Object.fromEntries(resultats.map(([w, h, r]) => [`${w}x${h}`, r]));
+    controle(!forme["1280x900"].compact && !forme["360x640"].compact && forme["1280x900"].tailles.every((t) => t >= 44)
+      && forme["360x640"].tailles.every((t) => t >= 44) && forme["280x240"].compact && forme["320x240"].compact,
+      `forme des boutons de départ (textes les plus longs) : ${resultats.map(([w, h, r]) => `${w}x${h} ${r.compact ? "compacte" : "normale"} (${r.tailles.join(", ")} px)`).join(" ; ")}`);
+    controle(resultats.every(([, , r]) => r.vus === r.positions && r.pires === null),
+      `textes de l'hôte les plus longs acceptés, panneau « prêt » : ${resultats.map(([w, h, r]) => `${w}x${h} (panneau ${r.hauteur} px pour ${r.contenu}) : bouton de départ visible à ${r.vus} positions de défilement sur ${r.positions}, avertissement entier à chacune : ${r.pires === null}`).join(" ; ")}`);
+    // Cadre de 280 × 240 (panneau de 208 px), panneau défilé TOUT EN BAS : le premier clic approuvé
+    // démarre (zone trop petite : envoi suspendu, aucun état), sans refus « warning-hidden » ;
+    // arrêt par Échap, puis même mesure pour « Recommencer l'envoi » en 280, 320 et 360 px.
+    await s("Emulation.setDeviceMetricsOverride", { width: 280, height: 240, deviceScaleFactor: 1, mobile: false });
+    await pause(1500);
+    const avant11 = await ev(`({ err: window.__err10.filter(e => e.where === "warning-hidden").length, arming: window.__etats.filter(x => x === "arming").length })`);
+    const bas = await ev(`(async () => { const sr = document.querySelector("vorqalux-sender").shadowRoot, p = sr.querySelector(".panel");
+      p.scrollTop = p.scrollHeight; await new Promise(r => setTimeout(r, 100));
+      const q = sr.querySelector('[data-act="start"]').getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, haut: q.height }; })()`);
+    await tap(bas);
+    await pause(1500);
+    const apres11 = await ev(`({ err: window.__err10.filter(e => e.where === "warning-hidden").length, arming: window.__etats.filter(x => x === "arming").length, state: document.querySelector("vorqalux-sender").state })`);
+    controle(apres11.arming === avant11.arming + 1 && apres11.err === avant11.err,
+      `280x240, libellés de 40 caractères, panneau défilé en bas : premier clic approuvé accepté (état ${apres11.state}, ${apres11.arming - avant11.arming} mesure de cadence), ${apres11.err - avant11.err} refus « warning-hidden »`);
+    await s("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await s("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await pause(300);
+    const etatArret = await etat();
+    const arrets11 = [];
+    for (const [w, h] of [[280, 240], [320, 240], [360, 300]]) {
+      await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+      await pause(700);
+      arrets11.push([w, h, await mesure('[data-act="resume"]')]);
+    }
+    controle(etatArret === "stopped" && arrets11.every(([, , r]) => r.vus === r.positions && r.pires === null),
+      `panneau d'arrêt avec les textes les plus longs : ${arrets11.map(([w, h, r]) => `${w}x${h} : « Recommencer » visible à ${r.vus} positions de défilement sur ${r.positions}, avertissement entier à chacune : ${r.pires === null}`).join(" ; ")}`);
+    // Cadre trop bas pour le bloc (360 × 110) : un clic approuvé sur « Recommencer » ne démarre
+    // rien, et le refus est DIT : message dans le panneau, un `vorqalux-error` `warning-hidden`.
+    await s("Emulation.setDeviceMetricsOverride", { width: 360, height: 110, deviceScaleFactor: 1, mobile: false });
+    await pause(1800);
+    const arm0 = await ev("window.__etats.filter(x => x === 'arming').length");
+    const err0 = await ev(`window.__err10.filter(e => e.where === "warning-hidden").length`);
+    await tap(await rect('[data-act="resume"]'));
+    await pause(600);
+    const r11g = await ev(`({ state: document.querySelector("vorqalux-sender").state, arming: window.__etats.filter(x => x === "arming").length,
+      err: window.__err10.filter(e => e.where === "warning-hidden"), alerte: document.querySelector("vorqalux-sender").shadowRoot.querySelector('.card [role="alert"]')?.textContent })`);
+    await s("Emulation.clearDeviceMetricsOverride");
+    await pause(500);
+    // Message `warningHidden` : ici celui des textes de l'hôte les plus longs (« Wort warningHidden … »).
+    controle(r11g.state === "stopped" && r11g.arming === arm0 && r11g.err.length === err0 + 1 && /^Wort warningHidden/.test(r11g.alerte || "")
+      && r11g.err.at(-1).message === r11g.alerte,
+      `cadre de 110 px de haut : clic approuvé sur « Recommencer » refusé (état ${r11g.state}, aucune mesure de cadence), ${r11g.err.length - err0} vorqalux-error « warning-hidden », message de l'hôte dans le panneau « ${(r11g.alerte || "").slice(0, 40)}… »`);
+    await ev(`document.querySelector("vorqalux-sender").setTexts(null)`);
 
     // Aucun départ sans la ligne d'avertissement à l'écran juste avant, à chaque départ.
     const da = await ev("window.__departsAvert");

@@ -27,7 +27,7 @@ use vorqalux_tx::runtime::fast_settings::{fast_config, framing_for};
 use vorqalux_tx::runtime::surface::{fit_surface, FitLevel, SurfaceFit};
 use vorqalux_tx::{PolicyChoice, TxConfig, TxSession};
 
-use crate::reglages::{requested_for, Speed, STATE_MS};
+use crate::reglages::{requested_for, Speed, STATE_MS, WEBCAM_TYPE};
 
 /// Taille maximale d'un fichier émis (octets) : 32 Mio. Au-delà, refus avant toute lecture. Raison
 /// (`web/sender/README.md` § 2) : la mémoire du module (fichier entier en mémoire, plus les
@@ -108,11 +108,65 @@ fn check_surface(width: u32, height: u32, hz: f64) -> Result<(), String> {
     Ok(())
 }
 
+/// Refus d'une zone par [`plan_zone`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ZoneRefusal {
+    /// La règle partagée refuse la zone (trop petite, fréquence invalide) : toutes vitesses.
+    Rule(String),
+    /// Vitesse « webcam » : la règle accepte la zone mais remplace c6:0 par un autre type
+    /// ([`WEBCAM_TYPE`]) ; l'émission est refusée plutôt que d'émettre ce que la vitesse ne promet
+    /// pas.
+    Webcam(String),
+}
+
+impl ZoneRefusal {
+    /// Message (français).
+    pub fn message(&self) -> &str {
+        match self {
+            ZoneRefusal::Rule(m) | ZoneRefusal::Webcam(m) => m,
+        }
+    }
+}
+
+impl std::fmt::Display for ZoneRefusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.message())
+    }
+}
+
+/// Refus de la vitesse « webcam » quand le type émis n'est pas [`WEBCAM_TYPE`].
+fn check_webcam(fit: &SurfaceFit, speed: Speed) -> Result<(), String> {
+    let program = fit.program_text();
+    if speed == Speed::Webcam && program != WEBCAM_TYPE {
+        return Err(format!(
+            "vitesse webcam : dans la zone {}×{}, la règle d'ajustement émettrait {program} au \
+             module {} au lieu de {WEBCAM_TYPE} ; émission refusée (zone trop petite pour cette \
+             vitesse)",
+            fit.surface.0, fit.surface.1, fit.module
+        ));
+    }
+    Ok(())
+}
+
 /// Trame que la règle partagée décide pour la zone `width × height` (pixels physiques) à `hz`,
-/// réglages par défaut ; refus motivé (zone trop petite) en erreur. Pure.
+/// réglages par défaut de la vitesse ; refus motivé en erreur : zone refusée par la règle, ou,
+/// en vitesse « webcam », type émis autre que [`WEBCAM_TYPE`]. Pure.
+pub fn plan_zone(
+    width: u32,
+    height: u32,
+    hz: f64,
+    speed: Speed,
+) -> Result<SurfaceFit, ZoneRefusal> {
+    check_surface(width, height, hz).map_err(ZoneRefusal::Rule)?;
+    let requested = requested_for(speed, hz, None).map_err(ZoneRefusal::Rule)?;
+    let fit = fit_surface(width, height, hz, &requested).map_err(ZoneRefusal::Rule)?;
+    check_webcam(&fit, speed).map_err(ZoneRefusal::Webcam)?;
+    Ok(fit)
+}
+
+/// [`plan_zone`], refus en texte.
 pub fn fit_zone(width: u32, height: u32, hz: f64, speed: Speed) -> Result<SurfaceFit, String> {
-    check_surface(width, height, hz)?;
-    fit_surface(width, height, hz, &requested_for(speed, hz, None)?)
+    plan_zone(width, height, hz, speed).map_err(|e| e.to_string())
 }
 
 /// Forme JSON d'une trame décidée (valeurs CALCULÉES : états par seconde d'après `hz` et la
@@ -209,6 +263,12 @@ pub struct StateMeta {
     pub counter: u32,
     /// Rang du type dans le programme (session mêlée seulement).
     pub type_index: Option<usize>,
+    /// Tours du carrousel ACHEVÉS dans l'émission courante une fois cet état produit
+    /// (`FastCarousel::tour`) : 0 au démarrage et à chaque reprise (nouvelle session, le
+    /// carrousel repart de sa première fenêtre). Un tour est achevé quand chaque chunk du fichier
+    /// a reçu son quota `⌈(K + 2)(1 + ε)⌉` de symboles (session mêlée ; à un type, arrondi au
+    /// multiple de `m`) ; l'état qui le fait passer à `n` porte les derniers symboles du tour `n`.
+    pub tours: u64,
 }
 
 /// Émission en cours dans une trame donnée.
@@ -307,6 +367,8 @@ impl Engine {
             hz,
             &requested_for(self.speed, hz, Some(counter))?,
         )?;
+        // Vitesse webcam : jamais d'autre type que c6:0 (même refus que `plan_zone`).
+        check_webcam(&fit, self.speed)?;
         let session = match self.spare.take() {
             Some(s) => s,
             None => Self::open(&self.name, &self.data, &mut |_, _| {})?,
@@ -318,6 +380,18 @@ impl Engine {
         let (producer, mut renderer) =
             producer_and_renderer(session, &framing, s.codes, config, counter)?;
         renderer.set_parallel(false);
+        // Longueur CALCULÉE d'un tour du carrousel, en états : chaque chunk reçoit son quota de
+        // symboles (le quota vaut pour le plus grand chunk, y compris le dernier, plus court),
+        // rapporté aux symboles de données d'un état en moyenne sur la période du programme.
+        let carousel = producer.carousel();
+        let lap_symbols =
+            f64::from(carousel.params().chunk_count) * f64::from(carousel.quota_symbols());
+        let per_state = fit
+            .types
+            .iter()
+            .map(|t| f64::from(t.count) * t.data_symbols as f64)
+            .sum::<f64>()
+            / f64::from(fit.period.max(1));
         self.emit = Some(Emit {
             producer,
             renderer,
@@ -334,6 +408,11 @@ impl Engine {
         // tourne jusqu'à l'arrêt ; un récepteur arrivé en cours de route a besoin de plus).
         if fit.net_kio_s > 0.0 {
             v["min_seconds"] = json!(self.info.file_size as f64 / (fit.net_kio_s * 1024.0));
+        }
+        // États d'un tour du carrousel (CALCUL, voir plus haut) : base de l'avancement « p % »
+        // du composant entre deux tours achevés.
+        if per_state > 0.0 {
+            v["lap_states"] = json!(lap_symbols / per_state);
         }
         Ok(v)
     }
@@ -380,12 +459,14 @@ impl Engine {
             .render_typed(index, counter, &refs)
             .map_err(|err| format!("rendu de l'état {seq} : {err}"))?;
         write_pixels(img, out, fmt);
+        let tours = e.producer.carousel().tour();
         e.seq += 1;
         self.next_counter = Some(counter.wrapping_add(1));
         Ok(Some(StateMeta {
             seq,
             counter,
             type_index: mixed.then_some(index),
+            tours,
         }))
     }
 

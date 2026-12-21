@@ -17,6 +17,13 @@ window; after the review fixes, a 1 MiB file came through in full screen in unde
 taps right after a stop did not restart the signal. One set of devices, single runs. The report is
 `research/reports/WEB_premiers_essais.md`; `web/sender/README.md` is the reference for the element.
 
+Published version: 0.4.0, since 2026-12-21, still experimental. The website vorqalux.com serves it
+under `/demo/`, and its archive `vorqalux-sender-0.4.0.zip` is the GitHub release `web-v0.4.0` of
+the public repository, with a download link on https://vorqalux.com/developers/#embed
+(447,370 bytes, SHA-256 `5be6d20341d22ecd48a918badafb300da9e8900b46e53747806341512897c464`). The
+phone tests above used version 0.3.0; no reception by a phone or a webcam has been made with 0.4.0
+yet.
+
 Reception in a browser is not published: a prototype is in the repository (see below). Package
 names `@vorqalux/tx` and `@vorqalux/rx` are planned and not published.
 
@@ -85,7 +92,9 @@ physical pixels.
 
 The file comes from the visitor (picked or dropped) or from your script through
 `prepare(blob, name)`. It is limited to 32 MiB because the whole file sits in the module's
-memory, and it never leaves the browser.
+memory, and it never leaves the browser. Since version 0.4.0, the Cancel button during
+preparation keeps the element's Worker, so the next file can be prepared without network (tested
+offline in a headless browser).
 
 There is no start method, on purpose. Only a real click from the visitor, on the button under the
 flicker warning, starts the signal, and the button stays inactive for a second after the warning
@@ -104,15 +113,75 @@ gesture, with an identical SHA-256. Stopping leaves full screen, so the restart 
 page. A longer stop has not been tried. After an error, or once the element is removed, the file
 has to be chosen again.
 
+The `restart` field of `vorqalux-start` only covers an automatic restart within the same start
+(size change, full screen and back, refresh rate change); it is `false` after "Start again", as
+seen on 2026-12-20. To know whether a receiver can carry on, read the fields added in version
+0.4.0: `counterContinued` (`true` once a state of this prepared file has been shown, so that the
+counter follows it), `manifestId` (the same for every start of a prepared file) and `run` (1 for
+the first start, 2 after the first "Start again"). At the `webcam` speed, a restart, a "Start
+again" or a switch to full screen (the bar's Full screen button triggers a restart) begins again
+with the same symbols as the previous emission (native test of the module): a receiver that
+carries on gains new symbols only past what it had already received.
+
+The `.js` and `.wasm` files of a version go together: the element checks the interface version of
+the module when it loads (3 in version 0.4.0, 2 in 0.3.0). With a mismatched pair, for example a
+`.wasm` file left in a cache, no file can be prepared and the page gets `vorqalux-error` with
+`where: "init"` and the message "module : interface 2, 3 attendue" (in French). Replace both files
+together.
+
 Attributes: `lang` (`fr`, `en`, `auto`), `src` (a file your site offers, fetched only on click),
-`name`, `no-fullscreen`, `fill`. An app that already shows the page full screen, in an embedded
+`name`, `speed`, `no-fullscreen`, `fill`. `speed` sets the speed ticked in advance: `standard`
+(the default), `fast`, or, since version 0.4.0, `webcam`, which adds a third choice for a computer
+webcam (program `c6:0x16`, the one the Android app sent to a laptop webcam on 2026-12-13); the
+visitor can still pick another one. No webcam has received this speed from a browser: it is not
+tested, and no rate is given for it. In a small area the shared fitting rule would replace
+`c6:0` with 2-pixel cells, which the webcam of that session did not read: the element then refuses
+the `webcam` speed. In the ready panel it says so and keeps the start buttons inactive while the
+plan of the frame (or of the full screen, for the full-screen button) is refused. If the area
+shrinks between the display of the panel and the click, the start is refused after the short
+black refresh-rate measurement, before any state, with `vorqalux-error` (`where: "webcam-zone"`)
+and no `vorqalux-stop`, back to the ready panel with the file kept; an automatic restart of a
+running emission in such an area stops it with both events. When `c6:0` fits at a reduced module,
+the panel says "For a webcam, use full screen." instead of "Faster in full screen." In full screen at 100 % scaling, 1280 × 720 is refused,
+1280 × 800 to 1680 × 1050 give `c6:0` at a reduced module (7 to 10, never filmed by a webcam), and
+1920 × 1080 and larger give `c6:0` at module 20 (table in `web/sender/README.md`). An app that already shows the page full screen, in an embedded
 web view for instance, can write `<vorqalux-sender fill no-fullscreen>`: the element covers the
 window and shows no full-screen button. Both attributes are in the code since the first release
 of the element; neither has been tried in an embedded web view. The property `state` and the attribute `data-state` take the
 values `idle`, `reading`, `preparing`, `ready`, `arming`, `sending`, `suspended`, `stopped`,
 `error`. Events, all bubbling `CustomEvent`s: `vorqalux-progress`, `vorqalux-ready` (name, size,
-SHA-256, manifest id), `vorqalux-state`, `vorqalux-start`, `vorqalux-stop` (with the reason) and
-`vorqalux-error`.
+SHA-256, manifest id), `vorqalux-state`, `vorqalux-start`, `vorqalux-lap`, `vorqalux-stop` (with
+the reason) and `vorqalux-error`.
+
+Since version 0.4.0, `vorqalux-lap` fires each time the carousel completes a lap, at the display
+of the state that carries the last group of symbols of the lap. A lap gives every chunk the
+quota of a whole 256 KiB chunk, (K + 2) × 1.1 symbols with K = 1,024, even for the last, shorter
+chunk or for the single chunk of a small file; the receiver also waits for K + 2 symbols per
+chunk, so one lap received without loss is enough, with a 10 % margin over what the receiver
+needs, not over the size of the file. Example from the tests: a 20,000-byte file at the `webcam`
+speed in a 1904 × 1064 area has a lap of 565.5 states (about 28 s), and the receiving session of
+the Android app rebuilds it, in a direct-image simulation, at image 515. Its `laps` field, also
+the `laps` property, adds up the laps of a prepared file across stops, restarts and size changes;
+a lap cut short by a stop is not counted. To stop after a number of real laps rather than after a
+time, call `stop()` when `laps` reaches it. At the `webcam` speed, a lap that follows a restart
+brings nothing new to a receiver that was already following until it goes past what had been sent
+before, so `laps` then overstates what is new. At the other speeds, the symbols sent after a
+restart are new, until the sequence of laps wraps around after a long emission (inferred from the
+code, not tested). The count comes from the carousel itself; the percentage in the bar is an
+estimate.
+
+Since version 0.4.0, a host page can give its own texts with `setTexts({ ... })`: every text of
+the element except the flashing-screen warning, with the placeholders `{name}`, `{max}`, `{n}`
+and `{pct}`; `setTexts(null)` goes back to the built-in texts. The warning cannot be replaced: it
+stays in French or English (French when `lang` starts with `fr`), is never empty and is shown next
+to every start button before every start; the warning and the start buttons form one block kept
+at the bottom of the visible panel; its buttons are at least 44 pixels high, and become compact
+only when the block would not fit otherwise, so that it fits a 240-pixel-high element from 280
+pixels wide with the longest accepted labels; a click is refused if the warning is not fully
+visible, with a message in the panel and `vorqalux-error` (`where: "warning-hidden"`).
+`setTexts` throws, and applies nothing, for the key `warn`, an unknown key, an empty text, a text
+longer than the limit of its kind of key (40 characters for button labels, 200 for messages) or a
+control or text-direction character. The list of keys and limits is in `web/sender/README.md`.
 
 ## Browsers
 

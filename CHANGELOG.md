@@ -17,7 +17,8 @@ other to `main`. Its tags and its history follow these rules (decided on 2026-12
 
 On 2026-12-20 the public history has 53 snapshots and no merge commit. Its tags are `web-v0.3.0`,
 `windows-v0.3.0`, `windows-v0.3.1`, `ios-v0.3.2-1`, `ios-v0.3.2-2` and `ios-v0.3.2-3`, all
-lightweight tags (no annotation, no signature).
+lightweight tags (no annotation, no signature). The tag `web-v0.4.0` and its GitHub release were
+added on 2026-12-21.
 
 ## [Unreleased]
 
@@ -26,7 +27,11 @@ lightweight tags (no annotation, no signature).
 - Android application published on Google Play (production) on 2026-12-16 with version 0.3.2;
   version 0.3.3 online since 2026-12-18, version 0.3.4 since 2026-12-20.
 - Windows application 0.3.0: signed installer published as the GitHub release `windows-v0.3.0`.
-- Web sender online on vorqalux.com; its archive is the GitHub release `web-v0.3.0`.
+- Web sender 0.4.0 online on vorqalux.com since 2026-12-21 (Try and home pages, French and
+  English); its archive is the GitHub release `web-v0.4.0`. The speed choices offered on the site
+  do not change ("Fast" preselected, "Standard" as fallback, no "Webcam" choice). No physical
+  reception of 0.4.0 yet (NOT RUN); the physical receptions recorded on 2026-12-16 and 2026-12-20
+  used 0.3.0.
 - iPhone application 0.3.2 (`apps/ios`): built, signed and archived by the Codemagic workflow
   `ios-testflight` (Xcode 27.2); builds 2 and 3 distributed through TestFlight. Receiving and
   sending a file were tried by the project owner on an iPhone with build 2 on 2026-12-17.
@@ -185,6 +190,71 @@ lightweight tags (no annotation, no signature).
   with a negative compensation, locks it once the scene is metered, and meters again while
   nothing is decoded. Tried on a Galaxy S24+ with the fallback forced; not yet tried on a phone
   that needs it.
+
+### Web sender
+
+- 0.4.0 (`crates/web-tx` and `web/sender`; published on 2026-12-21: GitHub release `web-v0.4.0`,
+  archive `vorqalux-sender-0.4.0.zip` built on Windows, 447,370 bytes, SHA-256
+  `5be6d20341d22ecd48a918badafb300da9e8900b46e53747806341512897c464`; served by vorqalux.com
+  under `/demo/`; no physical reception of 0.4.0 at publication, NOT RUN, neither at the
+  `standard` and `fast` speeds nor at the `webcam` speed), for applications that embed the
+  element:
+  - texts given by the host page: `setTexts(texts)` and the `texts` property; every text of the
+    element can be replaced, with the placeholders `{name}`, `{max}`, `{n}` and `{pct}`, except
+    the flashing-screen warning line, which stays the element's own (French or English, never
+    empty, shown next to every start button before every start). `setTexts` throws and applies
+    nothing for the key `warn`, an unknown key, an empty text, a text longer than the limit of
+    its kind of key (40 characters for button labels, 200 for messages) or a control or
+    text-direction character. The warning and the start buttons form one block kept at the bottom
+    of the visible panel, and a start is refused if the warning is not fully visible;
+  - `vorqalux-lap` event and `laps` property: laps of the carousel, counted by the carousel
+    itself and added up across stops, restarts and size changes; `laps` also in
+    `vorqalux-stop`; the lap number in the bar is now the real one. A lap gives every chunk the
+    quota of a whole 256 KiB chunk, (K + 2) × 1.1 symbols with K = 1,024, even for a small file;
+    the receiver also waits for K + 2 symbols per chunk, so the 10 % margin is over what the
+    receiver needs, not over the size of the file (a 20,000-byte file at the `webcam` speed: a lap
+    of 565.5 states, rebuilt at image 515 in a direct-image simulation);
+  - `vorqalux-start` gains `run`, `counterContinued` (true once a state of the prepared file has
+    been shown), `manifestId`, `laps` and `lapStates`; the meaning of `restart` does not change (an
+    automatic restart within the same start; `false` after "Start again", as seen on 2026-12-20)
+    and is now written down;
+  - `webcam` speed (`speed="webcam"`, program `c6:0x16`, a single-type FF1 session as in the
+    Android sender): it adds a third choice to the panel; frames identical to the Android
+    emission of the same program (109 new lines in `crates/web-tx/attendu.txt`, the earlier lines
+    unchanged). It is refused, before any state is shown, in an area where the shared fitting rule
+    would replace `c6:0` (for example full screen on a 1280 × 720 screen): message in the panel,
+    `vorqalux-error` with `where: "webcam-zone"`. No webcam has received it from a browser: not
+    tested, no rate given. After a restart at this speed, the new session starts again from the
+    same symbols (native test), so `laps` then overstates what a receiver gets that is new;
+  - WebAssembly interface version 3 (speed 2, refusal code −5, export `vq_web_state_tours`);
+    nothing removed. The `.js` and `.wasm` files of 0.4.0 go together: with a 0.3.0 file in the
+    pair, the page gets `vorqalux-error` with `where: "init"` ("module : interface 2, 3
+    attendue"). The emitted format and the frames of the `standard` and `fast` speeds do not
+    change;
+  - the archive is reproducible only from the same repository path on the same system (two
+    working copies of the same commit give two archives, each one reproducible from its own path);
+    the published SHA-256 is the one of the archive built for the release, which two builds from
+    the same path gave. Cause checked: Cargo gives
+    the repository crates an identity that includes their absolute path because they lie outside
+    the root of the `crates/web-tx` workspace; `--remap-path-prefix` cannot change it. With
+    `crates/web-tx` as a member of the root workspace (tried, not kept), two paths give the same
+    module; not done yet;
+  - after review: the start buttons stay inactive while the `webcam` speed is refused for the
+    frame (or for the full screen), with the message in the panel; a start refused before any state
+    sends `vorqalux-error` but no `vorqalux-stop`; at the `webcam` speed with a reduced module the
+    panel says "For a webcam, use full screen." (`webcamFs`) instead of "Faster in full screen.";
+    a start refused because the warning line is not fully visible is now said (`warningHidden`
+    message, `vorqalux-error` with `where: "warning-hidden"`); the start buttons keep a target of
+    at least 44 pixels, and switch to a compact form only when the element measures that the start
+    block would not fit otherwise (so that it fits a 240-pixel-high element from 280 pixels wide
+    with the longest accepted labels);
+  - fix, older than 0.4.0: after Cancel during preparation, preparing another file failed offline
+    ("Worker blocked"), because Cancel terminated the Worker and a new module Worker refetches the
+    component's script, which the site serves with `Cache-Control: no-cache` (revalidation needs
+    the network). Cancel now keeps the Worker; the cancelled preparation finishes there and its
+    answer is ignored. A fatal module error or an element removed for more than 10 s still need
+    the network to start a new Worker; The first line of
+    `vorqalux-sender-notice.txt` still says "EXPERIMENTAL" (no decision yet to change it).
 
 ### Windows application
 

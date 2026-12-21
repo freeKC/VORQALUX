@@ -1,7 +1,7 @@
 {
   "_doc": "Statut des SDK VORQALUX par pile et par sens (émission, réception). SEUL fichier de statut des SDK : les tableaux des pages docs/sdk/en/index.md et docs/sdk/fr/index.md en sont engendrés (python tools/check_sdk_docs.py --update), et le site peut le lire. Vocabulaire des statuts : celui de site/data/targets.json (available, beta, experimental, in_progress, planned). Le statut d'ensemble d'une pile (le plus avancé des deux sens) doit égaler celui de l'entrée sdk du site qui porte l'identifiant site_sdk_id (contrôle de tools/check_sdk_docs.py). Rien n'y est marqué disponible sans essai : chaque note dit ce qui a été lancé et où. Les chemins du dépôt d'une pile sont dans son champ paths, sous forme de clés de docs/sdk/paths.json (table unique) ; les résumés n'en écrivent aucun.",
   "schema": "vorqalux.sdk.status/1",
-  "updated": "2026-12-19",
+  "updated": "2026-12-21",
   "status_order": [
     "available",
     "beta",
@@ -123,12 +123,12 @@
         "fr": "Web : élément <vorqalux-sender> (WebAssembly)"
       },
       "doc": "web.md",
-      "version": null,
+      "version": "0.4.0",
       "emission": {
         "status": "experimental",
         "summary": {
-          "en": "An HTML element and a WebAssembly module that send a file of up to 32 MiB from a web page. Three files sent from Chrome on a laptop reached an Android phone intact (MEASUREMENT, one set of devices).",
-          "fr": "Un élément HTML et un module WebAssembly qui émettent un fichier de 32 Mio au plus depuis une page web. Trois fichiers envoyés par Chrome sur un portable sont arrivés intacts sur un téléphone Android (MESURE, un seul jeu d'appareils)."
+          "en": "An HTML element and a WebAssembly module that send a file of up to 32 MiB from a web page. Three files sent from Chrome on a laptop reached an Android phone intact (MEASUREMENT with version 0.3.0, one set of devices). Version 0.4.0 published on 2026-12-21 (GitHub release web-v0.4.0); no physical reception of it yet.",
+          "fr": "Un élément HTML et un module WebAssembly qui émettent un fichier de 32 Mio au plus depuis une page web. Trois fichiers envoyés par Chrome sur un portable sont arrivés intacts sur un téléphone Android (MESURE avec la version 0.3.0, un seul jeu d'appareils). Version 0.4.0 publiée le 2026-12-21 (release GitHub web-v0.4.0) ; aucune réception physique de celle-ci pour l'instant."
         }
       },
       "reception": {

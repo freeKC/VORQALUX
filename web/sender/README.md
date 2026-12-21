@@ -11,13 +11,32 @@ au visiteur (textes allégés à la demande du propriétaire, 2026-12-16) : ce f
 réceptions réussies sur un téléphone, dans une seule configuration (MESURE du 2026-12-16, § 6) ;
 tout le reste de l'essai physique est NOT RUN (§ 7).
 
+**Version 0.4.0** (2026-12-20, ligne `IND-I3-06` du backlog, demandes R4, R16 et R17 d'un
+intégrateur) : textes fournis par la page hôte (`setTexts`, § 2), la ligne d'avertissement
+restant celle du composant ; événement `vorqalux-lap` (tours réels du carrousel, cumulés à
+travers les arrêts et les reprises) ; champs `run`, `counterContinued`, `manifestId` et `laps`
+ajoutés à `vorqalux-start` (sens de `restart` inchangé, précisé au § 2) ; vitesse `webcam`
+(programme `c6:0x16`, § 4), refusée dans une zone où c6:0 ne tient pas, jamais essayée face à une
+webcam (NOT RUN). Interface du module : version 3 (vitesse 2, code −5, export
+`vq_web_state_tours`) : le `.js` et le `.wasm` de 0.4.0 vont ensemble (§ 1). Aucun changement du
+format émis ni des trames
+des vitesses `standard` et `fast` (§ 6). La première ligne de `vorqalux-sender-notice.txt` garde
+« EXPÉRIMENTAL / EXPERIMENTAL » : la décision qui permettrait de l'en retirer (ligne `IND-I5-43`)
+n'est pas prise.
+
+**Publiée le 2026-12-21** : le site vorqalux.com sert la 0.4.0 sous `/demo/` (pages Essayer et
+accueil, en français et en anglais, avec `speed="fast"` comme avant : pas de choix « Webcam »), et
+son archive est la release GitHub `web-v0.4.0` (§ 1). Aucune réception PHYSIQUE de la 0.4.0 au
+moment de la publication (NOT RUN, ni « Standard », ni « Rapide », ni « Webcam ») : les réceptions
+physiques consignées (2026-12-16 et 2026-12-20) ont été faites avec la 0.3.0.
+
 Projet VORQALUX d'APROGSYS (https://www.aprogsys.com) : site https://vorqalux.com, code source
 https://github.com/freeKC/VORQALUX, contact helpdesk@aprogsys.com. Licence Apache-2.0, mention
 « Copyright 2026 APROGSYS » dans `vorqalux-sender-notice.txt` (`tools/web_notice.py`).
 
 ## Démarrage en trois étapes
 
-1. Télécharger l'archive `vorqalux-sender-0.3.0.zip` et la décompresser.
+1. Télécharger l'archive `vorqalux-sender-0.4.0.zip` et la décompresser.
 2. Copier `vorqalux-sender.js` et `vorqalux-sender.wasm` dans un même dossier du site.
 3. Coller dans une page de ce dossier :
 
@@ -67,28 +86,53 @@ dépôt ; `CARGO_TARGET_DIR` de l'environnement, dossier par défaut
 préfixés `vorqalux-sender` (le site fusionne sous `/demo/` ce dossier et celui du récepteur Web,
 et s'arrête si deux fichiers de même nom diffèrent) :
 
-| Fichier | Taille (2026-12-16) |
+| Fichier | Taille |
 |---|---|
-| `vorqalux-sender.js` | environ 55 Kio |
-| `vorqalux-sender.wasm` | 890 535 octets construit sous Windows, 890 459 sous Linux (voir plus bas) |
+| `vorqalux-sender.js` | environ 70 Kio en 0.4.0 |
+| `vorqalux-sender.wasm` | environ 870 Kio ; en 0.3.0, 890 535 octets sous Windows et 890 459 sous Linux (voir plus bas ; la taille exacte dépend aussi du chemin du dépôt) |
 | `vorqalux-sender.html` | 344 octets |
 | `vorqalux-sender-notice.txt` | licence du projet (Apache-2.0) et avis des 25 composants tiers liés au module |
 
 `--archive` construit en plus, à côté de ce dossier, `vorqalux-sender-<version>.zip` (version de
-`crates/web-tx/Cargo.toml`, aujourd'hui 0.3.0) : les quatre fichiers, `readme.txt` et les deux
-exemples sous un dossier `vorqalux-sender-0.3.0/` (gardé aussi décompressé à côté, pour le
+`crates/web-tx/Cargo.toml`, aujourd'hui 0.4.0) : les quatre fichiers, `readme.txt` et les deux
+exemples sous un dossier `vorqalux-sender-0.4.0/` (gardé aussi décompressé à côté, pour le
 contrôle des exemples) ; noms en ASCII minuscule ; date (1980-01-01), droits (0644) et ordre fixes
 : deux constructions donnent la même archive, octet pour octet (TEST : deux constructions dans
 deux dossiers, même SHA-256 ; même Python, même zlib). Le SHA-256 de l'archive est affiché.
 
-Cette égalité vaut **à système de construction égal**. Entre Linux et Windows, sept fichiers sur
+**Le `.js` et le `.wasm` vont ensemble.** Le composant vérifie la version de l'interface du
+module à son chargement (3 en 0.4.0, 2 en 0.3.0) et refuse tout autre : un `vorqalux-sender.js`
+de 0.4.0 avec un `vorqalux-sender.wasm` de 0.3.0 (ou l'inverse, par exemple un `.wasm` resté en
+cache) ne prépare aucun fichier, et la page reçoit `vorqalux-error` avec `where: "init"` et le
+message « module : interface 2, 3 attendue » (en français, venu du composant). Changer les deux
+fichiers ensemble, et ne pas servir le `.wasm` avec un cache plus long que le `.js`.
+
+Cette égalité vaut **à système de construction égal et à chemin du dépôt égal**. Chemin : deux
+copies de travail du même commit, à deux chemins différents sur le même poste Windows, donnent
+deux archives différentes (seul `vorqalux-sender.wasm` diffère), et chacune est reproduite à
+l'identique par deux constructions depuis son propre chemin (MESURE du 2026-12-20). Cause
+VÉRIFIÉE le 2026-12-21 : dans le module, les empreintes des 8 crates du dépôt (dans les noms de
+symboles) changent avec le chemin, celles des 20 crates du registre non. Ce ne sont pas les
+drapeaux `--remap-path-prefix` : une construction depuis le second chemin avec EXACTEMENT les
+drapeaux du premier donne les mêmes empreintes que celle avec ses propres drapeaux (le remappage
+ne peut donc pas corriger). C'est l'identité que Cargo donne aux dépendances par chemin situées
+HORS de la racine du workspace de `crates/web-tx` (son propre workspace) : le chemin absolu y
+entre. Essai : `crates/web-tx` rendu membre du workspace racine (modification temporaire, non
+gardée), deux copies de travail à deux chemins donnent un `.wasm` identique octet pour octet,
+sans aucun chemin absolu dedans. Ce changement n'est pas fait (ligne `IND-I3-10` de
+`docs/backlog.csv`). D'ici là, pour retrouver l'empreinte d'une archive publiée, il faut la
+construire depuis le même chemin, sur le même système ; l'empreinte publiée est celle de
+l'archive construite pour la publication. Archive publiée de la 0.4.0 (release GitHub
+`web-v0.4.0`, 2026-12-21) : `vorqalux-sender-0.4.0.zip`, 447 370 octets, SHA-256
+`5be6d20341d22ecd48a918badafb300da9e8900b46e53747806341512897c464`, construite sous Windows ;
+deux constructions depuis le même chemin du dépôt ont donné cette empreinte. Système : entre Linux et Windows, sept fichiers sur
 huit sont identiques et seul `vorqalux-sender.wasm` diffère (MESURE du 2026-12-18, même commit) :
 le module garde, pour ses messages de panique, 78 chemins de sources relatifs écrits à la façon du
 système qui l'a construit (`./crates/...` sous Linux, `.\crates\...` sous Windows). Les chemins
 absolus sont déjà retirés par `tools/build-web.sh` (`--remap-path-prefix`) : le module ne contient
 ni dossier local ni nom de compte. Aucun réglage connu du compilateur stable n'unifie ces
-séparateurs (`--remap-path-prefix` ne réécrit que le début d'un chemin). L'archive publiée
-(`web-v0.3.0`) et le module servi par le site sont construits sous Windows : pour retrouver leur
+séparateurs (`--remap-path-prefix` ne réécrit que le début d'un chemin). Les archives publiées
+(`web-v0.3.0`, `web-v0.4.0`) et le module servi par le site sont construits sous Windows : pour retrouver leur
 empreinte, construire sous Windows ; une construction sous Linux part des mêmes sources et donne
 une autre empreinte (ligne `IND-I3-05` de `docs/backlog.csv`).
 
@@ -184,7 +228,7 @@ await document.querySelector("vorqalux-sender").prepare(await res.blob(), "exemp
 | `lang` | `fr`, `en`, `auto` | langue des textes ; absent : `lang` du document, puis langue du navigateur ; `auto` : langue du navigateur ; tout ce qui ne commence pas par `fr` donne l'anglais |
 | `src` | URL | fichier proposé par le site (bouton « Envoyer « nom » ») ; lu par `fetch` seulement au clic, soumis à CORS |
 | `name` | texte | nom annoncé pour `src` (défaut : dernier segment de l'URL) |
-| `speed` | `standard` (défaut), `fast` | vitesse cochée par défaut dans le panneau (§ 4, « Vitesses ») ; le visiteur peut la changer avant de démarrer, son choix l'emporte ensuite ; une autre valeur vaut `standard`. La vitesse d'une émission est FIGÉE à son départ : un changement de l'attribut pendant une émission ou une suspension n'a d'effet qu'au départ suivant, voulu par le visiteur |
+| `speed` | `standard` (défaut), `fast`, `webcam` | vitesse cochée par défaut dans le panneau (§ 4, « Vitesses ») ; le visiteur peut la changer avant de démarrer, son choix l'emporte ensuite ; une autre valeur vaut `standard`. `webcam` (depuis 0.4.0) ajoute un troisième choix, « Webcam », aux deux autres, qui restent proposés ; sans cet attribut, le panneau n'en montre que deux. La vitesse d'une émission est FIGÉE à son départ : un changement de l'attribut pendant une émission ou une suspension n'a d'effet qu'au départ suivant, voulu par le visiteur |
 | `no-picker` | présent ou absent | pas de bouton « Choisir un fichier » dans le panneau d'accueil (la page pose le sien et appelle `prepare`) ; le dépôt d'un fichier sur l'élément reste possible |
 | `no-fullscreen` | présent ou absent | aucun bouton de plein écran (ni « Démarrer en plein écran », ni « Plein écran » pendant l'émission), ni la phrase « Plus rapide en plein écran. » : émission dans la page seulement |
 | `details` | présent ou absent | détails techniques à l'écran (SHA-256 du fichier, trame, module, programme, états montrés et prolongés, cadence) ; même effet si l'adresse de la page finit par `#essai` (essais physiques, § 7) |
@@ -230,11 +274,94 @@ pendant une émission dans la page). La page hôte peut s'en servir pour agrandi
   n'affiche aucun signal. Deux appels rapprochés : seul le dernier compte (chaque préparation
   porte un numéro). Nom tronqué à 128 octets UTF-8 (limite du manifeste).
 - `stop()` : arrêt immédiat (sans effet hors émission).
-- propriété `speed` (lecture) : vitesse du prochain démarrage, `standard` ou `fast`.
+- propriété `speed` (lecture) : vitesse du prochain démarrage, `standard`, `fast` ou `webcam`.
+- `setTexts(texts)` (depuis 0.4.0) : textes de la page hôte (ci-dessous) ; `setTexts(null)`
+  revient aux textes du composant. Propriété `texts` (lecture) : copie gelée des textes de l'hôte
+  en vigueur, ou `null`.
+- propriété `laps` (lecture, depuis 0.4.0) : tours du carrousel achevés pour le fichier préparé,
+  cumulés à travers les arrêts, les reprises et les changements de taille (0 après chaque
+  nouvelle préparation).
 
 Il n'existe volontairement **aucune** méthode de démarrage. L'émission ne commence que par un clic
 réel (`isTrusted`) sur « Démarrer » ou « Démarrer en plein écran », boutons actifs une seconde
 après l'affichage du panneau, l'appui devant commencer après leur activation.
+
+### Textes fournis par la page hôte (depuis 0.4.0)
+
+Une application qui embarque l'élément peut lui donner ses propres textes, dans sa langue et avec
+ses mots (« ouvrez MonApplication ou VORQALUX », par exemple) :
+
+```js
+const emetteur = document.querySelector("vorqalux-sender");
+emetteur.setAttribute("lang", "de"); // langue de la page (la ligne d'avertissement reste en anglais)
+emetteur.setTexts({
+  intro: "Wählen Sie eine Datei oder legen Sie sie hier ab.",
+  choose: "Datei wählen",
+  phone: "Auf dem Telefon: die App öffnen und auf dieses Bild richten.",
+  start: "Starten",
+  resume: "Erneut senden",
+  lap: "Runde {n}: {pct} %",
+  sizeUnit: ["B", "KiB", "MiB"],
+  decimal: ",",
+});
+```
+
+- Clés (toutes facultatives ; une clé absente garde le texte du composant dans la langue de
+  `lang`) : `title`, `intro`, `choose`, `useSrc` (gabarit `{name}`), `reading`, `preparing`,
+  `cancel`, `tooBig` (gabarit `{max}`), `empty`, `phone`, `start`, `startFs`, `resume`,
+  `another`, `speedLegend`, `speedStandard`, `speedStandardHint`, `speedFast`,
+  `speedFastHint`, `speedWebcam`, `speedWebcamHint`, `fasterFs`, `measuring`, `stop`,
+  `fullscreen`, `exitFullscreen`, `lap` (gabarits `{n}`, `{pct}`), `stopped`, `resized`,
+  `cadence`, `tooSmall`, `inexact`, `offscreen`, `error`, `noWorker`, `unsupported`, `sep`
+  (séparateur avant un détail, « : » en anglais, « : » précédé d'une espace en français),
+  `sizeUnit` (trois unités : octets, Kio, Mio) et `decimal` (séparateur décimal des tailles).
+  Le texte de chaque clé est celui de `TEXTS` dans `vorqalux-sender.js`.
+- Clés `webcamZone` (vitesse « Webcam » refusée dans la zone, § 4), `webcamFs` (« Pour une
+  webcam, passez en plein écran. », à la place de `fasterFs` quand la vitesse « Webcam » tient à
+  un module réduit, § 4) et `warningHidden` (départ refusé parce que la ligne d'avertissement
+  n'est pas entière, ci-dessous) : messages (200 caractères au plus).
+- Refus, levés par `setTexts` sans rien appliquer : clé inconnue, la clé `warn`, valeur qui
+  n'est pas une chaîne (`sizeUnit` : tableau de trois chaînes de 8 caractères au plus), texte vide
+  ou fait d'espaces (sauf `sep`), texte qui contient un caractère de contrôle ou de sens
+  d'écriture (U+0000 à U+001F, U+007F à U+009F, U+061C, U+200E, U+200F, U+2028, U+2029, U+202A à
+  U+202E, U+2066 à U+2069), et texte trop long pour sa famille : 40 caractères pour les libellés
+  de bouton et les libellés courts (`title`, `choose`, `reading`, `preparing`, `cancel`, `start`,
+  `startFs`, `resume`, `another`, `speedLegend`, `speedStandard`, `speedFast`, `speedWebcam`,
+  `stop`, `fullscreen`, `exitFullscreen`, `lap`, `error`), 60 pour `useSrc` (avant le nom), 80
+  pour les indications des vitesses (`speedStandardHint`, `speedFastHint`, `speedWebcamHint`), 4
+  pour `sep` et `decimal`, 200 pour les messages (toutes les autres clés). `decimal` est posé tel
+  quel (aucun motif de remplacement interprété). Les textes du composant respectent ces bornes
+  (contrôlé, § 6).
+- **La ligne d'avertissement de scintillement n'est pas remplaçable** dans cette version : le
+  propriétaire n'a pas donné son accord. Elle reste celle du composant, en français si `lang`
+  commence par `fr`, en anglais sinon (avec son propre attribut `lang`), jamais vide, et elle est
+  affichée dans le panneau de chaque bouton de départ, avant chaque départ, quels que soient les
+  textes de l'hôte. Une page dans une autre langue montre donc cette ligne en anglais.
+- **Toujours visible avec le bouton de départ** : la ligne et les boutons de départ
+  (« Démarrer », « Démarrer en plein écran », « Recommencer l'envoi ») forment un bloc, la ligne
+  juste au-dessus des boutons, placé en dernier dans le panneau : aucun défilement ne peut montrer
+  un bouton de départ en ayant fait sortir la ligne par le haut. Le bloc est collé au bas de la
+  partie visible du panneau (`position: sticky`). Ses boutons ont une cible d'au moins 44 px de
+  haut pour le doigt ; le composant mesure le bloc à chaque rendu du panneau et à chaque
+  changement de taille, et ne passe à une forme COMPACTE (texte de 14 px, environ 30 px de haut,
+  marges réduites) que si le bloc ne tiendrait pas dans la hauteur utile du panneau. Avec des
+  libellés d'hôte de 40 caractères (le maximum), le bloc tient ainsi dans le plus petit panneau
+  (208 px de haut, cadre de 240 px) dès 280 px de large, et reste visible, ligne entière, à toute
+  position de défilement (contrôlé sans tête en 280 × 240, 320 × 240, 360 × 300, 360 × 640 et
+  1280 × 900, § 6 ; forme normale et boutons d'au moins 44 px en 1280 × 900 et en 360 × 640,
+  forme compacte en 280 × 240 et 320 × 240). Au clic, le composant vérifie
+  encore que la ligne est entièrement dans la partie visible du panneau et de la fenêtre ; sinon,
+  aucun départ, et le refus est DIT : message `warningHidden` en tête du panneau (« Envoi non
+  démarré : l'avertissement au-dessus du bouton doit être entièrement visible. Agrandissez la
+  zone, puis recommencez. »), un `vorqalux-error` `where: "warning-hidden"` par clic refusé,
+  boutons de nouveau inactifs pendant leur délai et ligne ramenée en vue. Cela n'arrive plus que
+  dans un cadre plus bas que le bloc (par exemple une page qui force 110 px de haut), où aucun
+  départ n'est possible.
+- Effet immédiat hors émission ; pendant une émission, la barre change tout de suite et le
+  panneau au prochain affichage. Les messages d'erreur venus du module (préparation, zone) restent
+  en français, après le texte `error`.
+- Langue : avec des textes de l'hôte, l'attribut `lang` de la racine du composant prend celui de
+  l'élément (ou du document) ; sans eux, `fr` ou `en`.
 
 **Avertissement de scintillement** (arbitrage du pilote après la relecture du 2026-12-16) : c'est
 le seul avertissement du composant, une ligne courte (« Attention : cette zone clignote vite et
@@ -257,11 +384,80 @@ au `document`.
 |---|---|---|
 | `vorqalux-progress` | lecture puis préparation du fichier | `phase` (`read`, `prepare`), `done`, `total` (octets) |
 | `vorqalux-ready` | fichier préparé | `name`, `size`, `sha256`, `manifestId`, `chunks`, `prepareMs` |
-| `vorqalux-plan` | trame prévue, avant le départ (§ 2, Plan de la trame) | `ok` ; si `ok` : `reduced`, `speed`, `frameWidth`, `frameHeight`, `zoneWidth`, `zoneHeight` (pixels physiques), `module`, `moduleRequested`, `program`, `requestedProgram`, `level` ; sinon `message` (zone trop petite) |
+| `vorqalux-plan` | trame prévue, avant le départ (§ 2, Plan de la trame) | `ok` ; si `ok` : `reduced`, `speed`, `frameWidth`, `frameHeight`, `zoneWidth`, `zoneHeight` (pixels physiques), `module`, `moduleRequested`, `program`, `requestedProgram`, `level` ; sinon `message` (zone trop petite) et, depuis 0.4.0, `webcam` (vrai : zone refusée pour la vitesse « Webcam ») |
 | `vorqalux-state` | à chaque changement d'état | `state`, `previous` |
-| `vorqalux-start` | premier état MONTRÉ, au démarrage et à chaque reprise (changement de taille, plein écran, cadence) | `restart`, `frameWidth`, `frameHeight`, `zoneWidth`, `zoneHeight` (pixels physiques), `module`, `moduleRequested`, `program`, `requestedProgram`, `level` (`requested`, `reduced`, `fallback`), `reduced`, `fullscreen`, `hz` (cadence mesurée), `hold`, `stateMs`, `netKiBs` et `minSeconds` (CALCULÉS, jamais affichés au visiteur), `initialCounter`, `speed` (`standard`, `fast` : celle figée au départ), `exactPixels`, `experimental` |
-| `vorqalux-stop` | arrêt | `reason` (`button`, `pointer`, `escape`, `hidden`, `pagehide`, `fullscreen-exit`, `removed`, `new-file`, `api`, `error`), `statesShown`, `statesProlonged`, `seconds`, `hz` |
-| `vorqalux-error` | erreur | `where` (`init`, `read`, `prepare`, `fit`, `start`, `render`, `worker`, `canvas`, `calibration`), `message` |
+| `vorqalux-start` | premier état MONTRÉ, au démarrage et à chaque reprise (changement de taille, plein écran, cadence) ; jamais pour une trame refusée | `restart`, `frameWidth`, `frameHeight`, `zoneWidth`, `zoneHeight` (pixels physiques), `module`, `moduleRequested`, `program`, `requestedProgram`, `level` (`requested`, `reduced`, `fallback`), `reduced`, `fullscreen`, `hz` (cadence mesurée), `hold`, `stateMs`, `netKiBs` et `minSeconds` (CALCULÉS, jamais affichés au visiteur), `initialCounter`, `speed` (`standard`, `fast`, `webcam` : celle figée au départ), `exactPixels`, `experimental` ; depuis 0.4.0 : `run`, `counterContinued`, `manifestId`, `laps`, `lapStates` (ci-dessous) |
+| `vorqalux-lap` (depuis 0.4.0) | un tour du carrousel achevé, à l'affichage de l'état qui porte le dernier groupe de symboles du tour (ci-dessous, « Tours du carrousel », et ses limites) | `laps` (tours achevés pour ce fichier, cumulés à travers les arrêts, les reprises et les changements de taille), `completed` (tours achevés par cet état, 1 en pratique), `statesInLap` (états montrés depuis le début de ce tour), `counter` (compteur de cet état), `run`, `speed`, `fullscreen` |
+| `vorqalux-stop` | arrêt | `reason` (`button`, `pointer`, `escape`, `hidden`, `pagehide`, `fullscreen-exit`, `removed`, `new-file`, `api`, `error` ; depuis 0.4.0 `webcam-zone` : reprise refusée en vitesse « Webcam » pendant une émission qui avait montré des états ; jamais pour un départ refusé avant tout état), `statesShown`, `statesProlonged`, `seconds`, `hz` ; depuis 0.4.0 : `laps` |
+| `vorqalux-error` | erreur | `where` (`init`, `read`, `prepare`, `fit`, `start`, `render`, `worker`, `canvas`, `calibration` ; depuis 0.4.0 `webcam-zone` : vitesse « Webcam » refusée dans la zone, fichier gardé, panneau « prêt » ; `warning-hidden` : départ refusé, ligne d'avertissement pas entièrement visible), `message` |
+
+Sens des champs de départ de `vorqalux-start` :
+
+- `restart` (inchangé depuis `web-v0.3.0`) : vrai quand cette trame suit une autre trame du MÊME
+  départ, après une suspension reprise toute seule (changement de taille, passage au plein écran
+  et retour, cadence changée, zone revenue dans la fenêtre) ; faux au premier état montré d'un
+  départ par un bouton, « Recommencer l'envoi » compris. C'est ce qu'a relevé la séance du
+  2026-12-20 (`restart: false` à la reprise après « Arrêter ») ; ce champ ne dit donc PAS si le
+  récepteur peut poursuivre la session.
+- `run` : rang du départ voulu par le visiteur pour ce fichier préparé (1 au premier
+  « Démarrer », 2 au premier « Recommencer l'envoi »…).
+- `counterContinued` : vrai quand au moins un état de ce fichier préparé a déjà été montré : le
+  compteur de cette trame suit alors le dernier état montré (reprise automatique, « Recommencer
+  l'envoi ») ; faux tant qu'aucun état n'a été montré pour ce fichier (premier départ, ou départ
+  refusé ou suspendu avant tout état), le compteur étant celui tiré au hasard.
+- `manifestId` : identifiant du manifeste (SHA-256 hexadécimal, comme `vorqalux-ready`) ; le
+  même à chaque départ d'un même fichier préparé.
+- `laps` : tours achevés jusque-là (comme la propriété `laps`).
+- `lapStates` : états d'un tour, CALCULÉS par le module pour cette trame (ci-dessous).
+
+Une page qui veut savoir si un récepteur peut poursuivre lit `counterContinued` et `manifestId`,
+pas `restart`.
+
+**Tours du carrousel** (depuis 0.4.0). Le module émet le fichier en carrousel. Le manifeste fixe
+le nombre de symboles d'un chunk, K = 1 024 symboles de 256 octets (256 Kio) ; tous les chunks
+comptent pour K, y compris le dernier, plus court, et le chunk unique d'un petit fichier. Un TOUR
+est achevé quand chaque chunk a reçu, depuis le tour précédent, son quota de symboles :
+`⌈(K + 2)(1 + ε)⌉`, soit 1 129 symboles par chunk en session mêlée (ε = 0,10), arrondi au
+multiple de la taille de bloc en session à un type. Le récepteur, lui aussi, attend K + 2
+symboles par chunk, même pour un petit fichier : un tour reçu sans perte suffit donc, avec 10 %
+de marge sur ce qu'attend le récepteur, mais PAS sur la taille du fichier. Exemple (TEST et
+SIMULATION, § 6) : fichier de 20 000 octets (79 symboles de données), vitesse « Webcam », zone
+1904 × 1064 : un tour vaut 565,5 états CALCULÉS (environ 28 s à 20 états par seconde), et la
+session de « Recevoir » d'Android, en image directe, reconstruit le fichier à l'image 515 ; un
+petit fichier coûte donc un tour de chunk entier. Le compte vient du carrousel lui-même
+(`FastCarousel::tour` de `crates/sched`, rendu avec chaque état par `vq_web_state_tours`) ; un
+essai le recalcule d'après les seuls groupes de symboles émis et trouve les mêmes frontières,
+état par état (§ 6). Chaque démarrage, « Recommencer l'envoi » et reprise après une suspension
+ouvre une nouvelle session dont le carrousel repart de sa première fenêtre : le tour en cours à
+ce moment n'est pas compté, et le composant cumule les tours achevés de chaque émission
+(`laps`). Un tour compté est un passage complet et sans interruption ; un récepteur arrivé en
+cours de route, ou qui perd des états, a besoin de plus d'un tour. Pour arrêter après N tours :
+écouter `vorqalux-lap` et appeler `stop()` quand `laps` atteint N.
+
+Limites de `laps` après une reprise :
+
+- vitesse « Webcam » (session à un type) : la nouvelle session repart des MÊMES symboles que la
+  précédente (aucun décalage de tour tiré du compteur à un type ; TEST
+  `reprise_a_un_type_reemet_le_debut_du_tour`, § 6). Après une reprise, un « Recommencer
+  l'envoi » ou un passage au plein écran (le bouton « Plein écran » de la barre déclenche une
+  reprise), un tour n'apporte rien de neuf à un récepteur qui suivait déjà, tant qu'il n'a pas
+  dépassé ce qui avait été émis avant ; `laps` compte pourtant ce tour : il SURESTIME alors ce
+  que le récepteur a reçu de neuf. Correction prévue dans le cœur, pas dans cette version (ligne
+  `IND-I3-08` de `docs/backlog.csv`) ;
+- « Standard » et « Rapide » (sessions mêlées) : le tour de départ suit le compteur, et les
+  symboles émis après une reprise sont neufs (TEST sur 40 états avant la reprise et 8 après). Au
+  bout d'une émission longue, la suite des tours reboucle (`⌊2²⁴/E⌋` tours, E le pas des tours,
+  environ 7 400 tours pour le fichier d'essai de 300 000 octets) : une reprise après un nombre
+  d'états de cet ordre (une centaine de tours en « Standard » pour ce fichier) peut retomber sur
+  des symboles déjà émis (DÉDUIT de `crates/sched/src/fast.rs`, non essayé).
+
+La barre montre « tour n : p % » : `n` est le numéro du tour en
+cours (tours achevés plus un), `p` une ESTIMATION (états montrés depuis le début du tour rapportés
+à `lapStates`, plafonnée à 99 %). `lapStates` (champ de `vorqalux-start`, CALCUL du module) :
+nombre de chunks × quota d'un chunk ÷ symboles de données d'un état. `minSeconds` (taille du
+fichier au débit NET) n'est donc pas la durée d'un tour : fichier de 300 000 octets en
+1904 × 1064, « Standard », tour de 61 à 64 états relevés pour 62,6 d'après `lapStates` et 35,8
+d'après `minSeconds` (TEST, § 6).
 
 ### Textes montrés au visiteur
 
@@ -272,7 +468,7 @@ n'existant qu'en français), le nom et la taille du fichier (sans caractères de
 d'écriture), la vitesse, la ligne d'avertissement, les boutons, l'avancement « tour n : p % » et les messages d'arrêt ou de pause. Ni
 « expérimental », ni format, ni réception non confirmée, ni précision technique : ces détails sont
 dans ce fichier (et à l'écran avec `details` ou `#essai`). Anglais et français, choisis par
-`lang`.
+`lang`, ou textes de la page hôte (`setTexts`, ci-dessus), sauf la ligne d'avertissement.
 
 ### Tailles
 
@@ -336,8 +532,18 @@ essai possible ici.
    réception d'un fichier de 16 Mio par l'application Android (build de débogage, Galaxy S24+),
    arrêt de 12,7 s puis « Recommencer l'envoi » ; le téléphone a poursuivi la même session sans
    aucun geste et reconstruit le fichier, SHA-256 identique. L'arrêt fait sortir du plein écran :
-   la reprise se fait dans la page. NOT RUN : un arrêt plus long ; la durée pendant laquelle un
-   récepteur garde une session sans signal n'est pas relevée ici. Après une erreur (état `error`) ou le retrait de
+   la reprise se fait dans la page (le bouton « Plein écran » de la barre y ramène ensuite sans
+   arrêt). L'événement `vorqalux-start` de cette reprise porte `restart: false` : ce champ ne vaut
+   que pour les reprises automatiques d'un même départ (§ 2, Événements) ; depuis 0.4.0,
+   `counterContinued: true`, `run` et `manifestId` disent qu'il s'agit du même fichier, compteur
+   continué (essai sans tête, § 6). NOT RUN : un arrêt plus long ; la durée pendant laquelle un
+   récepteur garde une session sans signal n'est pas relevée ici. Vitesse `webcam` (session à un
+   type) : la nouvelle session repart des MÊMES symboles que le départ précédent (TEST
+   `reprise_a_un_type_reemet_le_debut_du_tour` de `crates/web-tx/tests/natif.rs`) ; un récepteur
+   qui poursuit la session n'y gagne de nouveaux symboles qu'au-delà de ce qu'il avait déjà reçu,
+   et `laps` surestime alors le neuf. Même effet après un changement de taille ou un passage au
+   plein écran dans cette vitesse ; « Standard » et « Rapide » : symboles neufs après une reprise,
+   avec la limite du rebouclage (§ 2, « Tours du carrousel »). Après une erreur (état `error`) ou le retrait de
    l'élément, « Recommencer l'envoi » n'est pas proposé et le fichier est à choisir de nouveau :
    préparé de nouveau sous le même nom, il garde le même manifeste, mais le compteur est tiré de
    nouveau.
@@ -368,6 +574,7 @@ essai possible ici.
   |---|---|---|---|
   | « Standard » (`standard`) | `c2:3x4,c2:2x3,c4:3x4,c6:0x5` | défaut du téléphone émetteur (décision du 2026-12-13) ; G-C des séances avec c6:0 à la place de c8:0 | G-C reçu EN TEMPS RÉEL sur le S24+ à 534 à 797 Kio/s (MESURE, séance H, plein écran 3200 × 2000, débit sur Q, `research/reports/H_seance.md` § 5.1) ; ce programme depuis un navigateur : 214 à 237 Kio/s de bout en bout, dans une fenêtre (MESURE, `research/reports/WEB_premiers_essais.md`) ; c6:0 lu par une webcam de portable de près (séance du 2026-12-13) |
   | « Rapide » (`fast`) | `c2:3x10,c2:0x6` | G-A « prudent » des séances (ADR 0012, ADR 0013 § 4) : cellules de 2 px seulement | fichier de 12 Mio reconstruit HORS LIGNE à 1 401,7 Kio/s, prise en 3840 × 2160 de près (MESURE, séance G, `research/reports/G_seance.md` § 3.2) ; en 1920 × 1080, c2:3 perdu à 87 % ; JAMAIS décodé en temps réel sur le téléphone ni émis par un navigateur : NOT RUN |
+  | « Webcam » (`webcam`, depuis 0.4.0, seulement si la page pose `speed="webcam"`) | `c6:0x16` (un seul type : session FF1 à un type, comme l'émission Android de ce programme) | étape 5 de la séance du 2026-12-13 (`research/reports/SEANCE_webcam_2026-12-13.md`) : l'APPLICATION ANDROID émettait ce programme, la webcam intégrée d'un portable recevait (application Windows) | ce programme émis par un navigateur et reçu par une webcam : jamais essayé, NOT RUN ; aucun débit n'est annoncé pour cette vitesse. Ce qui est essayé : trames du module identiques à celles de l'émission Android du même programme (TEST, § 6) ; trames relues par la session de « Recevoir » d'Android (SIMULATION, § 6). Zone : voir ci-dessous. Reprise : voir § 3, point 6 |
 
   Plans CALCULÉS par la règle du module (`vq_web_fit`, cadence 60 Hz, 20 états par seconde ;
   zone = surface du canvas sous la barre de 32 px CSS, moins 8 pixels physiques de chaque côté ;
@@ -383,6 +590,53 @@ essai possible ici.
   | cadre 1280 × 720 physiques dans la page | 1264 × 704 | Rapide | 7 (réduit) | `c2:3x10,c2:0x6` | 760 | 172,4 |
   | écran 1920 × 1080 à 100 %, plein écran | 1904 × 1032 | Standard | 20 | `c2:3x4,c2:2x3,c4:3x4,c6:0x5` | 674 | 152,8 |
   | écran 1920 × 1080 à 100 %, plein écran | 1904 × 1032 | Rapide | 20 | `c2:3x10,c2:0x6` | 1 150 | 260,8 |
+
+  La vitesse « Webcam » n'a pas de ligne dans ce tableau : rien n'est mesuré pour elle, et aucun
+  débit n'en est annoncé.
+
+  **Vitesse « Webcam » et taille de la zone.** Dans une petite zone, la règle partagée
+  `fit_surface` remplacerait c6:0 par un type à cellules de 2 px (c2:0, c2:1), que la webcam de la
+  séance du 2026-12-13 ne lisait pas (elle ne lisait que c8:0 et c6:0). Le module REFUSE alors
+  la vitesse « Webcam » (code −5) : `vorqalux-plan` porte `ok: false` et `webcam: true` et le
+  panneau dit le message `webcamZone` (« Zone trop petite pour la vitesse Webcam. Passez en plein
+  écran sur un plus grand écran, ou choisissez une autre vitesse. »). Dans le panneau « prêt »,
+  « Démarrer » reste INACTIF tant que le plan de la zone du cadre est refusé (ou pas encore
+  connu), et « Démarrer en plein écran » tant que le plan de la zone du plein écran (taille de
+  l'écran, en pixels physiques, moins la barre et la marge) l'est : un clic ne lance alors ni
+  mesure de cadence ni événement. Voies qui mènent encore à un refus après l'écran noir de la
+  mesure de cadence (environ 0,5 s, aucun état) : la zone qui rétrécit entre l'affichage du
+  panneau et le clic, avant le nouveau plan (400 ms après la fin du changement de taille) ; un
+  plein écran plus petit que l'écran annoncé, dont une fenêtre passée sur un écran plus petit
+  sans changer de taille (plan du plein écran périmé, DÉDUIT : il n'est recalculé qu'au
+  changement de taille, de vitesse, de `no-fullscreen` ou de fichier ; vers un écran plus grand,
+  le bouton reste inactif jusque-là, ligne `IND-I3-09`) ; « Recommencer l'envoi » (panneau d'arrêt, où aucun
+  plan n'est calculé) dans une zone devenue trop petite. Le refus y donne `vorqalux-error`
+  (`where: "webcam-zone"`) et le retour au panneau « prêt », fichier gardé, SANS `vorqalux-stop`
+  (aucun état montré). Une reprise automatique (changement de taille, passage au plein écran et
+  retour) d'une émission en cours dans une telle zone l'arrête : `vorqalux-error` et
+  `vorqalux-stop` (raison `webcam-zone`). Quand c6:0 tient à un module réduit, l'émission démarre
+  et le dit (`reduced`, `module`) ; le panneau et la barre disent alors « Pour une webcam, passez
+  en plein écran. » (clé `webcamFs`, à la place de « Plus rapide en plein écran. ») : un module
+  sous 20 n'a jamais été filmé par une webcam, et seule une réception par webcam, jamais
+  essayée, dirait ce qui est lisible.
+  « Standard » et « Rapide » ne changent pas. Plans relevés par le module (TEST
+  `plans_webcam_par_zone`, valeurs figées), plein écran de l'élément (zone = écran moins 16 px de
+  large, moins la barre de 32 px CSS et 16 px de haut, pixels physiques) :
+
+  | Écran (échelle) | Zone | Vitesse « Webcam » |
+  |---|---|---|
+  | 1280 × 720 (100 %) | 1264 × 672 | refusée |
+  | 1280 × 800 (100 %) | 1264 × 752 | c6:0, module 7 |
+  | 1366 × 768 (100 %) | 1350 × 720 | c6:0, module 7 |
+  | 1440 × 900, 1536 × 864, 1600 × 900 (100 %) | 1424 × 852, 1520 × 816, 1584 × 852 | c6:0, module 8 |
+  | 1680 × 1050 (100 %) | 1664 × 1002 | c6:0, module 10 |
+  | 1920 × 1080 (100 %, 125 %, 150 %), 1920 × 1200, 2560 × 1440, 2560 × 1600, 3200 × 2000, 3840 × 2160 | de 1904 × 1016 à 3824 × 2096 | c6:0, module 20 |
+
+  Zones 16:9 (largeurs paires de 518 à 3 840, hauteur = largeur × 9 / 16) : la plus large zone
+  refusée est 1 270 × 714, toutes les zones plus larges sont acceptées ; la plus large sous le
+  module 20 est 1 678 × 943, toutes les zones plus larges ont c6:0 au module 20. En dessous, la
+  règle n'est pas monotone (1264 × 704 est refusée, 1264 × 752 donne c6:0 au module 7). Dans un cadre de page, la zone est le cadre
+  moins la barre et la marge : un cadre 1280 × 720 physiques (zone 1264 × 704) est refusé.
 
   Dans une petite zone, la règle `fit_surface` réduit le module et, en « Standard », retire c6:0 et
   donne 9 états sur 16 à c4:3 (cellules de 4 px, « gros motifs ») ; « Rapide » y garde ses deux
@@ -433,8 +687,17 @@ essai possible ici.
   remesure (jusqu'à 2 s à l'ancienne tenue, garde de 45 ms).
 - Couleurs : canvas sRGB, mais la gestion des couleurs du système (écran large gamme, HDR,
   filtre de lumière bleue, mode nuit) peut changer les niveaux de gris affichés : NON VÉRIFIÉ.
-- Préparation : le fichier est lu en entier en mémoire (32 Mio au plus) ; « Annuler » arrête le
-  Worker (seul moyen d'interrompre le calcul).
+- Préparation : le fichier est lu en entier en mémoire (32 Mio au plus). « Annuler » rend la main
+  tout de suite mais GARDE le Worker (depuis le troisième tour du lot 0.4.0) : la préparation en
+  cours y finit (moins d'une seconde mesurée pour 32 Mio sous Node sur le poste de développement),
+  sa réponse est ignorée, puis le fichier est libéré. Avant, « Annuler » jetait le Worker, et le
+  suivant rechargeait le script par le réseau : servi en `no-cache` (comme sur le site), il doit
+  être revalidé, ce qui échoue hors ligne (essai du 2026-12-21 sur un Worker de module : refait
+  hors ligne, il échoue sous `no-cache` ou sans en-tête de cache, réussit sous `max-age`), et la
+  page « hors ligne après chargement » ne pouvait plus rien préparer. Restent hors ligne : une
+  erreur fatale du module (Worker recréé) et un élément retiré puis réinséré plus de 10 s après
+  (Worker libéré) ; le message dit alors « Worker bloqué ou script d'un autre site », à tort
+  (ligne `IND-I3-09` de `docs/backlog.csv`).
 - Remarques de la relecture du 2026-12-16 laissées en l'état : R1 (preuve des trames : une
   cadence, un fichier de 2 chunks, 16 états par zone ; la façade sans features n'est éprouvée
   que par le `.wasm`) ; R2 (coût des grandes trames : pistes `OffscreenCanvas` ou texture de
@@ -447,7 +710,105 @@ essai possible ici.
   `runtime::offscreen` sans avertissement) ; R14 (`tools/ci.sh` et `tools/build-web.sh` copient
   le même `crates/web-tx/Cargo.lock` : ne pas les lancer en même temps).
 
-## 6. Vérifications (2026-12-16)
+## 6. Vérifications (2026-12-16 ; ajouts de la version 0.4.0 le 2026-12-20)
+
+**Version 0.4.0, 2026-12-20** (TEST logiciel, poste de développement Windows, Chrome 159 sans
+tête ; résultats relevés ce jour-là, après la relecture adverse du lot) :
+
+- trames : `crates/web-tx/attendu.txt` garde ses 196 lignes utiles d'avant sans retouche et en
+  reçoit 109 nouvelles pour la vitesse « webcam » (programme `c6:0x16`) : cinq zones où c6:0 tient
+  (1904 × 1064, 3184 × 1896 et 1704 × 960 au module 20, 1264 × 752 au module 7, portrait
+  1064 × 1904 au module 10) de 16 états et un changement de taille 3184 × 1896 vers 1904 × 1064 de
+  2 × 10 états, relevés sur l'émission NATIVE d'Android au même programme (`vq_ffi_tx::TxEngine`) ;
+  le moteur compilé en natif (`tests/natif.rs`) et le module `.wasm` (`node tools/web_tx.mjs
+  controle`) rendent les 280 trames, octet pour octet ; `reglages_egaux_a_ceux_d_android` couvre la
+  vitesse « webcam » (session à un type des deux côtés) ;
+- refus de la vitesse « webcam » (`plans_webcam_par_zone`, valeurs figées, tableau du § 4) :
+  plein écran de 17 écrans courants, zones 1264 × 704, 704 × 1264 et 518 × 291 refusées (code
+  −5), balayage des zones 16:9 ; le moteur refuse aussi une reprise dans une telle zone et ne
+  produit plus aucun état ; « Standard » et « Rapide » acceptent les mêmes zones ; dans le
+  `.wasm` : plan, démarrage et reprise refusés en 1264 × 704, aucun état ensuite ;
+- tours du carrousel, zone 1904 × 1064, fichier de 300 000 octets, en natif et dans le `.wasm` :
+  tours achevés aux états 61, 124 et 188 en « Standard » (`lap_states` CALCULÉ : 62,6), 37, 73
+  et 109 en « Rapide » (36,2), 1 132, 2 264 et 3 396 en « Webcam » (1 131,0) ; en natif, le
+  compte du moteur est égal, état par état, au compte recalculé d'après les seuls groupes de
+  symboles émis (chaque chunk à son quota) ; remis à 0 par une reprise ;
+- reprise d'une session à un type (`reprise_a_un_type_reemet_le_debut_du_tour`) : après une
+  reprise au compteur continué, 8 blocs sur 8 sont des blocs déjà émis en « Webcam », 0 sur 48 en
+  « Standard » et 0 sur 104 en « Rapide » (40 états avant la reprise) ;
+- lecture par la session de « Recevoir » (SIMULATION en image directe, `tests/reception.rs`) :
+  « Webcam », canvas 1920 × 1080 (c6:0, module 20), fichier de 20 000 octets reconstruit,
+  SHA-256 identique, à l'image 515 pour un tour CALCULÉ de 565,5 états ;
+- textes de l'hôte (`checkHostTexts`, sous Node) : 40 clés remplaçables au second tour (42 depuis
+  le troisième, avec `webcamFs` et `warningHidden` ; `web_tx.mjs` contrôle que la liste du § 2
+  est celle du code), `warn` refusée ; textes
+  du composant dans les bornes ; 8 textes au-delà de leur borne et 8 caractères de contrôle ou de
+  sens d'écriture refusés ; séparateur décimal `$'` posé tel quel ;
+- page sans tête (`node tools/web_page.mjs`, 48 contrôles), en plus des contrôles d'avant : textes
+  allemands d'essai donnés par `setTexts` et 9 refus sans effet ; HTML actif
+  (`<img src=x onerror=…>`) dans chaque texte de l'hôte, rendu littéral dans l'accueil, le panneau
+  « prêt » et le panneau d'arrêt, aucun élément créé ; sans `speed="webcam"`, deux choix
+  seulement ; `speed="webcam"` : troisième choix, « Webcam » choisi d'un clic approuvé ; fenêtre
+  1280 × 720 (zone 1264 × 672 quand l'élément couvre la fenêtre) : plan refusé, départ refusé
+  avant tout état (aucun `vorqalux-start`, `vorqalux-error` `webcam-zone`, retour au panneau
+  « prêt ») ; fenêtre 1600 × 1000 : départ en c6:0 (module 9, ou 8 avec l'élément dans le flux
+  d'une page du site), un `vorqalux-lap` (566 états) ; « Erneut senden » :
+  `restart: false`, `counterContinued: true`, même `manifestId`, tour suivant cumulé ; fenêtre
+  réduite à 1280 × 720 pendant l'émission : reprise refusée (`vorqalux-stop` `webcam-zone`) ;
+  nouveau fichier : `laps` remis à 0 ; « Rapide », passage au plein écran au milieu d'un tour du
+  premier départ : `restart: true`, `counterContinued: true`, `laps` gardé, tour suivant de 84
+  états pour `lapStates` 82,9 ; « Annuler » : `laps` remis à 0 ; textes de l'hôte les plus longs
+  acceptés dans des fenêtres 360 × 300, 360 × 640 et 1280 × 900 : à chaque position de défilement,
+  un bouton de départ est visible et la ligne d'avertissement l'est entièrement (panneau « prêt »
+  et panneau d'arrêt) ; fenêtre de 110 px de haut : clic approuvé sur « Recommencer » refusé ;
+  chaque départ précédé de la ligne d'avertissement à l'écran (8 sur 8) ; aucune violation de la
+  politique de sécurité, aucune erreur de console. Même page avec `--page-site`, et pages
+  d'exemple de l'archive (`--exemples`) : tout passe ;
+- mutations : chacune des mutations du composant et du moteur relevées par la relecture (tours lus
+  avant la production de l'état, choix « Webcam » toujours proposé, compte du tour non remis à 0
+  à une reprise, texte `phone` non échappé, `counterContinued` faux aux reprises du premier
+  départ, `laps` non remis à 0 par un nouveau fichier), et trois de plus (contrôle de visibilité
+  de l'avertissement retiré, bloc de départ non collé au bas, refus webcam traité comme une zone
+  trop petite), fait tomber au moins un de ces essais ;
+- archive `vorqalux-sender-0.4.0.zip` construite deux fois depuis le même chemin du dépôt : même
+  SHA-256 ; depuis un autre chemin, une autre empreinte (§ 1).
+
+**Troisième tour, 2026-12-21** (après la seconde passe de relecture ; mêmes conditions) : page
+sans tête, 51 contrôles, et 51 avec `--page-site`, dont :
+
+- fenêtre et écran 1280 × 720 en vitesse « Webcam » : « Démarrer » et « Démarrer en plein
+  écran » inactifs, message `webcamZone` ; un clic approuvé ne change pas d'état et n'émet aucun
+  événement ;
+- fenêtre rétrécie entre l'affichage et le clic : mesure de cadence puis refus, un
+  `vorqalux-error` `webcam-zone`, aucun `vorqalux-stop`, aucun `vorqalux-start` ;
+- barre en « Webcam » à module réduit : « For a webcam, use full screen. » ;
+- toujours hors ligne, préparation après « Annuler » : réussie, aucune requête ;
+- textes de l'hôte les plus longs acceptés en 280 × 240 et 320 × 240 (panneau de 208 px) : bloc
+  de départ visible et ligne entière à toutes les positions de défilement ; en 280 × 240, panneau
+  défilé tout en bas, le premier clic approuvé démarre (aucun refus) ;
+- cadre de 110 px : clic refusé, un `vorqalux-error` `warning-hidden` et le message dans le
+  panneau.
+
+Chacune de ces corrections retirée (copie mutée du composant) fait tomber au moins un de ces
+contrôles. Essais natifs, `web_tx.mjs controle` et pages d'exemple : inchangés et passants.
+
+**Quatrième retouche, 2026-12-21** (composant seulement, module `.wasm` inchangé) : page sans
+tête, 54 contrôles, et 54 avec `--page-site`, dont : boutons de départ en forme normale, 44 px de
+haut, en 1280 × 900 avec les textes du composant, et en 1280 × 900 et 360 × 640 avec les textes de
+l'hôte les plus longs ; forme compacte en 280 × 240 et 320 × 240 ; sans plein écran
+(`no-fullscreen`), zone redevenue assez grande sans nouveau rendu du panneau : « Démarrer » de
+nouveau actif à l'arrivée du plan. `web_tx.mjs controle` : la liste des clés du § 2 est celle du
+code (42). Bascule retirée dans un sens (toujours compacte) ou dans l'autre (jamais compacte), et
+réexamen des boutons à l'arrivée du plan retiré : un contrôle tombe dans chaque cas.
+
+`aller-retour` (b), (c) et (d) avec le récepteur `vorqalux-lab` : passé dans `tools/ci.sh
+--wasm-seul` sur le résultat de la fusion du lot dans `main` (relevé du pilote, 2026-12-21).
+
+NOT RUN pour la version 0.4.0 : Edge ; politique de sécurité courte (`--csp`) ; construction sous
+Linux ; tout essai physique, dont une webcam devant la vitesse « Webcam » et les
+textes de l'hôte dans une vue web embarquée.
+
+**Version 0.3.0, 2026-12-16** :
 
 TEST logiciel (commandes dans `tools/ci.sh --wasm-seul`, étapes `web_*`) :
 

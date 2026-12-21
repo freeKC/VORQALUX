@@ -25,6 +25,20 @@ pub const DEFAULT_PROGRAM: &str = "c2:3x4,c2:2x3,c4:3x4,c6:0x5";
 /// programme de types FF1-H que le récepteur lit dans le bandeau de chaque état.
 pub const FAST_PROGRAM: &str = "c2:3x10,c2:0x6";
 
+/// Programme de la vitesse « webcam » (IND-I3-06, demande R4 d'un intégrateur) : un seul type,
+/// c6:0 (cellules de 6 px, code DÉCIDÉ 0), donc une session FF1 À UN TYPE, comme l'émission
+/// Android du même programme (`resolve` la ramène à `single_type_program`). D'où il vient :
+/// étape 5 de la séance du 2026-12-13 (`research/reports/SEANCE_webcam_2026-12-13.md`), où
+/// l'APPLICATION ANDROID émettait ce programme vers la webcam intégrée d'un portable (récepteur :
+/// application Windows). Jamais émis par un navigateur vers une webcam : NOT RUN ; aucun débit
+/// n'est annoncé pour cette vitesse. Aucun format nouveau.
+pub const WEBCAM_PROGRAM: &str = "c6:0x16";
+
+/// Seul type que la vitesse « webcam » accepte d'émettre après ajustement à la zone : si la règle
+/// partagée `fit_surface` le remplace (zone réduite : c2:0, c2:1…), le démarrage est REFUSÉ
+/// (`moteur::plan_zone`), car la webcam de la séance du 2026-12-13 ne lisait que c8:0 et c6:0.
+pub const WEBCAM_TYPE: &str = "c6:0";
+
 /// Vitesse d'émission choisie par le visiteur (ou la page).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Speed {
@@ -32,14 +46,17 @@ pub enum Speed {
     Standard,
     /// Programme G-A des séances ([`FAST_PROGRAM`]).
     Fast,
+    /// Programme à un type pour un récepteur webcam ([`WEBCAM_PROGRAM`]).
+    Webcam,
 }
 
 impl Speed {
-    /// Code de l'interface : 0 = standard, 1 = rapide.
+    /// Code de l'interface : 0 = standard, 1 = rapide, 2 = webcam.
     pub fn from_code(code: u32) -> Option<Speed> {
         match code {
             0 => Some(Speed::Standard),
             1 => Some(Speed::Fast),
+            2 => Some(Speed::Webcam),
             _ => None,
         }
     }
@@ -49,6 +66,7 @@ impl Speed {
         match self {
             Speed::Standard => DEFAULT_PROGRAM,
             Speed::Fast => FAST_PROGRAM,
+            Speed::Webcam => WEBCAM_PROGRAM,
         }
     }
 
@@ -57,6 +75,7 @@ impl Speed {
         match self {
             Speed::Standard => "standard",
             Speed::Fast => "fast",
+            Speed::Webcam => "webcam",
         }
     }
 }
@@ -106,7 +125,9 @@ pub fn requested(hz: f64, initial_counter: Option<u32>) -> Result<FastSettings, 
 
 /// Réglages DEMANDÉS de la vitesse `speed` : ceux de [`requested`], programme de la vitesse
 /// (identiques à `resolve(&EmitSettings { program: Some(programme), .. }, hz)` d'Android, test
-/// natif).
+/// natif). Comme `resolve`, un programme à UN type ([`WEBCAM_PROGRAM`]) donne une session FF1 à
+/// un type : `program` vide, code et cellule du type, forme canonique dans
+/// `single_type_program`.
 pub fn requested_for(
     speed: Speed,
     hz: f64,
@@ -116,6 +137,11 @@ pub fn requested_for(
     let program = Ff1Program::parse(text, Ff1CodeSet::Decided)
         .map_err(|e| format!("programme « {text} » refusé : {e}"))?;
     let first = program.entries()[0].kind;
+    let (program, single_type_program) = if program.is_mixed() {
+        (Some(program), None)
+    } else {
+        (None, Some(program.to_string()))
+    };
     Ok(FastSettings {
         code: first.code,
         codes: Ff1CodeSet::Decided,
@@ -125,8 +151,8 @@ pub fn requested_for(
         window: None,
         module: REQUESTED_MODULE,
         cell: first.cell_px,
-        program: Some(program),
-        single_type_program: None,
+        program,
+        single_type_program,
         max_states: None,
         max_seconds: None,
         looped: true,
@@ -160,5 +186,13 @@ mod tests {
         let f = requested_for(Speed::Fast, 60.0, Some(7)).unwrap();
         assert_eq!(f.program.as_ref().unwrap().to_string(), FAST_PROGRAM);
         assert_eq!((f.code, f.cell, f.module, f.hold), (3, 2, 20, 3));
+        // Vitesse webcam : session à un type c6:0, comme `resolve` d'Android.
+        let w = requested_for(Speed::Webcam, 60.0, Some(7)).unwrap();
+        assert!(w.program.is_none());
+        assert_eq!(w.single_type_program.as_deref(), Some(WEBCAM_PROGRAM));
+        assert_eq!((w.code, w.cell, w.module, w.hold), (0, 6, 20, 3));
+        assert_eq!(Speed::from_code(2), Some(Speed::Webcam));
+        assert_eq!(Speed::Webcam.name(), "webcam");
+        assert_eq!(Speed::from_code(3), None);
     }
 }
