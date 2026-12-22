@@ -7,9 +7,10 @@ réglages par défaut) doit pouvoir le recevoir. Rien ne quitte le navigateur : 
 envoyé nulle part, aucun canal retour, aucune requête réseau après le chargement de la page.
 
 **Statut** : prototype de recherche ; format EXPÉRIMENTAL (§ 4), ce que l'interface ne dit plus
-au visiteur (textes allégés à la demande du propriétaire, 2026-12-16) : ce fichier le dit. Deux
-réceptions réussies sur un téléphone, dans une seule configuration (MESURE du 2026-12-16, § 6) ;
-tout le reste de l'essai physique est NOT RUN (§ 7).
+au visiteur (textes allégés à la demande du propriétaire, 2026-12-16) : ce fichier le dit. Des
+réceptions réussies sur un seul téléphone, un Galaxy S24+, dont le 2026-12-16 (MESURE, § 6) et le
+2026-12-20 avec la 0.3.0, le 2026-12-22 avec la 0.4.0 (ci-dessous). Le reste de l'essai physique
+est NOT RUN (§ 6 et § 7).
 
 **Version 0.4.0** (2026-12-20, ligne `IND-I3-06` du backlog, demandes R4 et R17 d'un
 intégrateur) : textes fournis par la page hôte (`setTexts`, § 2), la ligne d'avertissement
@@ -578,7 +579,7 @@ essai possible ici.
   | Vitesse | Programme | D'où il vient | Ce qui est établi |
   |---|---|---|---|
   | « Standard » (`standard`) | `c2:3x4,c2:2x3,c4:3x4,c6:0x5` | défaut du téléphone émetteur (décision du 2026-12-13) ; G-C des séances avec c6:0 à la place de c8:0 | G-C reçu EN TEMPS RÉEL sur le S24+ à 534 à 797 Kio/s (MESURE, séance H, plein écran 3200 × 2000, débit sur Q, `research/reports/H_seance.md` § 5.1) ; ce programme depuis un navigateur : 214 à 237 Kio/s de bout en bout, dans une fenêtre (MESURE, `research/reports/WEB_premiers_essais.md`) ; c6:0 lu par une webcam de portable de près (séance du 2026-12-13) |
-  | « Rapide » (`fast`) | `c2:3x10,c2:0x6` | G-A « prudent » des séances (ADR 0012, ADR 0013 § 4) : cellules de 2 px seulement | fichier de 12 Mio reconstruit HORS LIGNE à 1 401,7 Kio/s, prise en 3840 × 2160 de près (MESURE, séance G, `research/reports/G_seance.md` § 3.2) ; en 1920 × 1080, c2:3 perdu à 87 % ; JAMAIS décodé en temps réel sur le téléphone ni émis par un navigateur : NOT RUN |
+  | « Rapide » (`fast`) | `c2:3x10,c2:0x6` | G-A « prudent » des séances (ADR 0012, ADR 0013 § 4) : cellules de 2 px seulement | fichier de 12 Mio reconstruit HORS LIGNE à 1 401,7 Kio/s, prise en 3840 × 2160 de près (MESURE, séance G, `research/reports/G_seance.md` § 3.2) ; en 1920 × 1080, c2:3 perdu à 87 % ; émis par un navigateur et reçu en temps réel par le Galaxy S24+, 4 Mio en plein écran, SHA-256 identique : le 2026-12-20 avec la 0.3.0 (MESURE, `research/reports/SEANCE_android_2026-12-20.md`) et le 2026-12-22 avec la 0.4.0 (MESURE, une fois) |
   | « Webcam » (`webcam`, depuis 0.4.0, seulement si la page pose `speed="webcam"`) | `c6:0x16` (un seul type : session FF1 à un type, comme l'émission Android de ce programme) | étape 5 de la séance du 2026-12-13 (`research/reports/SEANCE_webcam_2026-12-13.md`) : l'APPLICATION ANDROID émettait ce programme, la webcam intégrée d'un portable recevait (application Windows) | ce programme émis par un navigateur et reçu par une webcam : jamais essayé, NOT RUN ; aucun débit n'est annoncé pour cette vitesse. Ce qui est essayé : trames du module identiques à celles de l'émission Android du même programme (TEST, § 6) ; trames relues par la session de « Recevoir » d'Android (SIMULATION, § 6). Zone : voir ci-dessous. Reprise : voir § 3, point 6 |
 
   Plans CALCULÉS par la règle du module (`vq_web_fit`, cadence 60 Hz, 20 états par seconde ;
@@ -923,9 +924,9 @@ fichier (ESTIMATION bornée par les horloges du poste et du téléphone, pas une
 le bouton « Arrêter » immédiat dans les deux essais. Aucune trame n'a été affichée par un
 navigateur pendant le développement de ce lot (contrôles sans tête sans émission).
 
-NOT RUN : plein écran ; passage de la page au plein écran et retour pendant une réception à
-l'écran ; redimensionnement à l'écran pendant une réception ; émission depuis l'interface
-allégée (départ dans la page, avertissement unique) ; écran à 60 Hz (ou
+NOT RUN à la date de ces essais (2026-12-16) : plein écran ; passage de la page au plein écran et
+retour pendant une réception à l'écran ; redimensionnement à l'écran pendant une réception ;
+émission depuis l'interface allégée (départ dans la page, avertissement unique) ; écran à 60 Hz (ou
 autre que 120 Hz) ; autre écran, autre téléphone, autre distance, téléphone sur support ;
 Firefox, Safari, navigateurs mobiles ; arrêts par Échap, clic sur la zone et changement
 d'onglet à l'écran ; essai physique du paquet à `6c263e9` (feuille de style construite, attribut
@@ -939,7 +940,8 @@ Fait le 2026-12-16 dans une configuration (§ 6 : dans la fenêtre, 120 Hz, Chro
 `ae936f5`, étapes 1 à 6 et arrêt par le bouton). Depuis, la relecture a changé le démarrage et
 l'arrêt (double appui, reprise, pixels inexacts, cadence), la vitesse « Rapide » est venue, et
 l'interface est celle d'un lecteur vidéo (départ dans la page, bouton « Plein écran »,
-avertissement unique) : tout est à refaire sur le paquet le plus récent. Page d'essai :
+avertissement unique) : tout est à refaire sur le paquet le plus récent. Les réceptions du
+2026-12-20 et du 2026-12-22 (en tête de ce fichier) ne remplacent pas cette procédure. Page d'essai :
 `vorqalux-sender.html#essai` (détails techniques à l'écran : SHA-256, trame, module, programme,
 états montrés et prolongés, cadence ; c'est la seule différence avec la page publique).
 

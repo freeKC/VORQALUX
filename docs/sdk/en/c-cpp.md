@@ -28,7 +28,10 @@ the same handles as the `vqrx_` functions, are part of the same ABI and follow t
 ([android.md](android.md)).
 Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
-2026-12-17, in 3.0). The 3.1 additions have been tried on Windows with MSVC; not yet on Linux. In
+2026-12-17, in 3.0). The 3.1 additions have been tried on Windows with MSVC and, on 2026-12-22,
+on Linux with gcc 15.2 (full test suite of the repository, C programs of 3.1 included: 1,094
+tests passed, 0 failed, 20 ignored at revision `a161265`). Not run for 3.1: Clang, macOS, the XCTest
+suite on iOS, a 32-bit target, a real YUY2 webcam. In
 3.0, the libraries were also built for iOS (arm64), as a static library, by the pipeline that
 builds the iPhone application, and that application uses them; 3.1 has not been built for iOS
 yet. They have not been built for Android or macOS yet.

@@ -80,8 +80,13 @@ added on 2026-12-21.
   says `abi_minor` 1; `vqrx_check_abi(3, 1)` and `vqtx_check_abi(3, 1)` return `VQ_OK` instead of
   `VQ_E_ABI_MISMATCH`; `pixel_format` 6 is accepted instead of refused; the (non-contractual)
   message of a refused pixel format changes, its code stays `VQ_E_INVALID_ARGUMENT`. Codes and
-  messages for Y8 frames are those of 3.0, byte for byte. Tried on Windows with MSVC; Linux with gcc not tried
-  yet.
+  messages for Y8 frames are those of 3.0, byte for byte. Tried on Windows with MSVC and,
+  on 2026-12-22, on Linux with gcc 15.2: the test suites run by `tools/ci.sh` pass at revision
+  `a161265`, C programs of 3.1 included (1,094 tests passed, 0 failed, 20 ignored), and at
+  `4dd187c` (1,104 passed, 0 failed, 20 ignored). That machine has no headless browser, so the
+  three steps that need one fail there; the desktop application and the JVM test of the Kotlin
+  SDK are not run there. Not run for 3.1: Clang, macOS, the XCTest suite on iOS, a 32-bit target,
+  a real YUY2 webcam.
   - `VQ_PIXEL_YUYV` (6): `vqrx_submit_frame` accepts YUY2 frames (`Y0 U Y1 V`, even width,
     `row_stride` at least `2 * width`); the library extracts the luminance during its copy. The
     same frames given as YUYV or as Y8 decode to the same states and the same file.
@@ -415,7 +420,10 @@ added on 2026-12-21.
   never the system temporary folder). Other tests write where they always did (build folder or
   system temporary folder). An empty value counts as unset; a relative value makes the test
   fail. New blocking check `tools/check_chemins_essais.py`: no drive letter in string literals
-  of the tracked Rust code under `crates/`, `apps/` and `examples/`. Tried on Windows only; Linux and macOS not tried.
+  of the tracked Rust code under `crates/`, `apps/` and `examples/`. Tried on Windows and,
+  on 2026-12-22, on Linux with gcc 15.2 without `VQ_TEST_TMP` (full suite at revision `a161265`,
+  source tree clean afterwards). Not run: macOS, Linux with Clang, the heavy volume tests at full
+  size.
 - C interface tests: an Apple silicon Mac is now recognized (`aarch64-apple-darwin`; any system
   other than Windows and Linux used to get `x86_64-apple-darwin`). Never run on macOS. Clang is
   chosen with `CC=clang` (C++ goes through the same driver, `CXX` is not read); Clang not tried.

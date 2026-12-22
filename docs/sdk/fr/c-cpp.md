@@ -29,7 +29,10 @@ Kotlin `com.vorqalux.sdk.internal.RxNative`, qui travaillent sur les mêmes poig
 fonctions `vqrx_`, font partie de la même ABI et suivent la même règle ([android.md](android.md)). Seul le profil FF1 est exposé. Les essais de l'interface
 passent sous Windows avec MSVC et sous Linux avec gcc et g++ 15, en `-Wall -Wextra -Werror` (53
 essais réussis sur une machine Ubuntu le 2026-12-17, en 3.0). Les ajouts de la 3.1 ont été
-essayés sous Windows avec MSVC ; pas encore sous Linux. En 3.0, les bibliothèques ont aussi été
+essayés sous Windows avec MSVC et, le 2026-12-22, sous Linux avec gcc 15.2 (suite d'essais
+complète du dépôt, programmes C de la 3.1 compris : 1094 essais réussis, 0 en échec, 20 ignorés à
+la révision `a161265`). Non essayés pour la 3.1 : Clang, macOS, la suite XCTest sous iOS, une
+cible 32 bits, une vraie webcam en YUY2. En 3.0, les bibliothèques ont aussi été
 compilées pour iOS (arm64), en bibliothèque statique, par la chaîne qui construit l'application
 iPhone, et cette application les emploie ; la 3.1 ne l'a pas encore été. Elles n'ont pas encore
 été construites pour Android ni pour macOS.

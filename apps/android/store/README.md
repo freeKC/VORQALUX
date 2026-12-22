@@ -19,15 +19,17 @@ a été envoyée à l'examen de Google Play pour la production le 2026-12-20 ver
 2026-12-20. Constat du 2026-12-21 à 0 h 25 : la Vue d'ensemble de la publication du Play Console
 indique « Dernière publication le 20 décembre 2026 » et plus aucune modification en examen ; la
 fiche publique du Play Store, lue à la même heure, affiche la version 0.3.4. L'heure de
-l'approbation n'est pas connue (entre 22 h 15 et 0 h 25). NOT RUN : la 0.3.4 installée depuis
-Google Play n'a pas encore été essayée sur un téléphone ; les trois réceptions sur trois du
-2026-12-20 ont été faites avec le même code, signé avec la clé d'envoi et installé par câble.
+l'approbation n'est pas connue (entre 22 h 15 et 0 h 25). NOT RUN à cette date : la 0.3.4
+installée depuis Google Play (essayée depuis, voir l'état au 2026-12-22) ; les trois réceptions
+sur trois du 2026-12-20 ont été faites avec le même code, signé avec la clé d'envoi et installé
+par câble.
 
 État au 2026-12-22 : la 0.3.5 (versionCode 9) est préparée et pas encore publiée ; Google Play sert
 toujours la 0.3.4. La fiche anglaise et les notes de ce dossier sont écrites pour la 0.3.5
 (interface en français et en anglais) : les saisir avec elle, pas avant, la 0.3.4 étant en
 français seulement. La 0.3.4 installée depuis Google Play a été essayée le 2026-12-22 sur un
-Galaxy S24+ (fichiers de 4 et 16 Mio reçus, SHA-256 identiques).
+Galaxy S24+ : trois fichiers reçus de l'émetteur Web 0.4.0 en ligne (deux de 4 Mio, un de 16 Mio),
+SHA-256 identique à chaque fois.
 
 | Élément | Contenu |
 |---|---|

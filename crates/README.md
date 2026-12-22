@@ -60,7 +60,7 @@ dépendre directement (règle DEP-4) ; les règles DEP-1 à DEP-4 sont contrôl�
 
 | Dossier | Contenu | État |
 |---|---|---|
-| [`capi`](capi) | interface C : `include/vorqalux.h`, bibliothèques `rx` et `tx`, `common`, exemples C, contrôles de l'en-tête | expérimentale, ABI 3.0 ([README](capi/README.md)) |
+| [`capi`](capi) | interface C : `include/vorqalux.h`, bibliothèques `rx` et `tx`, `common`, exemples C, contrôles de l'en-tête | expérimentale, ABI 3.1 dans les sources, aucune étiquette ni binaire ([README](capi/README.md)) |
 | [`ffi`](ffi) | `libvq_ffi.so`, pont JNI de réception de l'application Android | interne à l'application, pas une interface publique ([README](ffi/README.md)) |
 | [`ffi-tx`](ffi-tx) | `libvq_ffi_tx.so`, liaison JNI d'émission | expérimentale |
 | [`web-tx`](web-tx) | module WebAssembly de `<vorqalux-sender>` | expérimental ; hors du workspace, construit par `tools/build-web.sh` |

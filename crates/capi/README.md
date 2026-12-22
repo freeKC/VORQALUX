@@ -46,7 +46,11 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   JNI de `RxNative`. Essais : `rx/src/tests_abi31.rs` (même scène en YUYV et en Y8, cas de la
   règle par le point d'entrée C), `rx/tests/exemple_c.rs` (exemple C `--yuyv`),
   `rx/tests/contenu_livre_c.rs` (programme `testsupport/c/classer_rx.c`, en C et en C++).
-  Essayée sous Windows avec MSVC ; sous Linux avec gcc, NOT RUN.
+  Essayée sous Windows avec MSVC et, le 2026-12-22, sous Linux avec gcc 15.2 : suites d'essais de
+  `tools/ci.sh` à la révision `a161265`, programmes C de la 3.1 compris (1094 essais réussis, 0 en
+  échec, 20 ignorés), puis à `4dd187c` (1104 réussis, 0 en échec, 20 ignorés) ; faute de navigateur
+  sans tête sur cette machine, les trois étapes qui en demandent un y échouent. NOT RUN pour la
+  3.1 : Clang, macOS, suite XCTest sous iOS, cible 32 bits, vraie webcam en YUY2.
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :
@@ -62,7 +66,8 @@ et `libvorqalux_tx.so`. Seul le profil FF1 est exposé ;
 la réception n'écrit rien d'un fichier offert sans l'accord de l'hôte (`vqrx_confirm`, ou SHA-256
 attendu donné d'avance).
 
-Où elle a été essayée : sous Windows (MSVC) ; sous Linux, sur une machine Ubuntu le 2026-12-17,
+Où elle a été essayée en 3.0 (pour la 3.1, voir plus haut) : sous Windows (MSVC) ; sous Linux, sur
+une machine Ubuntu le 2026-12-17,
 avec gcc et g++ 15 en `-Wall -Wextra -Werror` : les 53 essais de `crates/capi` réussis, exemples
 C compris (TEST). Pour iOS (arm64), les deux bibliothèques sont compilées en bibliothèque
 statique par `tools/build-ios-libs.sh` dans la chaîne Codemagic, et l'application iPhone
