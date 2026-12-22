@@ -27,11 +27,15 @@ added on 2026-12-21.
 - Android application published on Google Play (production) on 2026-12-16 with version 0.3.2;
   version 0.3.3 online since 2026-12-18, version 0.3.4 since 2026-12-20.
 - Windows application 0.3.0: signed installer published as the GitHub release `windows-v0.3.0`.
+- Prepared on 2026-12-22, not published yet: Windows application 0.3.2 and Android application
+  0.3.5 (versionCode 9). The published versions stay Windows 0.3.1 and Android 0.3.4.
 - Web sender 0.4.0 online on vorqalux.com since 2026-12-21 (Try and home pages, French and
   English); its archive is the GitHub release `web-v0.4.0`. The speed choices offered on the site
-  do not change ("Fast" preselected, "Standard" as fallback, no "Webcam" choice). No physical
-  reception of 0.4.0 yet (NOT RUN); the physical receptions recorded on 2026-12-16 and 2026-12-20
-  used 0.3.0.
+  do not change ("Fast" preselected, "Standard" as fallback, no "Webcam" choice). Physical
+  receptions of 0.4.0 on 2026-12-22, one set of devices, once each, from the online page to the
+  Android application 0.3.4 on a Galaxy S24+ held by hand, with an identical SHA-256: 4 MiB in
+  "Fast", 16 MiB after a stop and "Start again", 4 MiB in "Standard". The `webcam` speed has still
+  not been received from a browser (NOT RUN). The receptions of 2026-12-16 and 2026-12-20 used 0.3.0.
 - iPhone application 0.3.2 (`apps/ios`): built, signed and archived by the Codemagic workflow
   `ios-testflight` (Xcode 27.2); builds 2 and 3 distributed through TestFlight. Receiving and
   sending a file were tried by the project owner on an iPhone with build 2 on 2026-12-17.
@@ -102,7 +106,7 @@ added on 2026-12-21.
     application) carry 3.0.
 - Recognition of a delivered file as a file, a short text or a single link (not in a released
   library package; in service in the Android application only, from version 0.3.4, on Google Play
-  since 2026-12-20):
+  since 2026-12-20; also in the Windows application 0.3.2, prepared and not published yet):
   `vorqalux_rx::delivered::classify_delivered`, a pure function of
   the receive core (`crates/rx/src/delivered.rs`) applied after the SHA-256 check. A `.txt`
   file of at most 64 KiB of valid UTF-8 is a text; a text that is one `http` or `https`
@@ -111,7 +115,8 @@ added on 2026-12-21.
   host given apart, to be shown alone, is in ASCII lower case since 2026-12-22 (`display_host`;
   `Link::host` in Rust, `host` in the JSON of the C interface and of the JNI bridge), because a
   capital I reads like an l; the address keeps the case received. Android 0.3.4 still shows the
-  host in the case received, until a version with rebuilt native libraries.
+  host in the case received; Android 0.3.5, prepared on 2026-12-22 and not published yet, carries
+  the rebuilt native library that shows it in lower case.
   `display_text` makes control and format characters (Unicode category Cf, table pinned to
   Unicode 16.0, tag characters included) visible for display, except U+200C, U+200D and U+00AD;
   `is_display_hidden` tells which characters it replaces. Published test vectors
@@ -150,7 +155,24 @@ added on 2026-12-21.
 
 ### Android application
 
-- Not released, no version number yet (IND-I2-26): English interface. The texts of the everyday path
+- 0.3.5 (versionCode 9; prepared on 2026-12-22, not published yet): English interface, site of a
+  received link in lower case, rebuilt native libraries. No new permission, no other change in the
+  application since 0.3.4. Details below.
+- 0.3.5, native libraries: both are rebuilt from the code of this version, for `arm64-v8a` and
+  `x86_64`. `libvq_ffi.so` (receive, JNI interface 2.6 unchanged) brings the site of a received
+  link in lower case on the "Link received" screen; the full address keeps the case received
+  (IND-I2-20). `libvq_ffi_tx.so` (send) replaces the build of 2026-12-13 carried by 0.3.3 and
+  0.3.4: the send engine had been moved to another crate since, with no change of behaviour
+  intended (IND-I2-29). The version number of the application is not in these libraries.
+- 0.3.5, tried on real hardware on 2026-12-22 (Galaxy S24+ held by hand), with a debug package
+  built from an earlier revision (`885416a`, still numbered 0.3.4) whose two `arm64-v8a` libraries
+  are byte for byte those of 0.3.5: English interface, set for this application only, up to the
+  "Link received" screen, with the site in lower case for an address received in mixed case; a
+  link of 36 bytes and a text of 55 bytes sent by the phone and received by the Windows
+  application through a laptop webcam, SHA-256 identical. Not tried: the packages of 0.3.5
+  themselves, any release build of this code, the French interface of that package, a change of
+  language while the application runs, the `x86_64` libraries, any other phone.
+- 0.3.5, English interface (IND-I2-26). The texts of the everyday path
   (home, About, Receive, Send, sharing from another app, the received text and link screen, every
   error message and piece of advice) exist in French and in English, and so does the flashing screen
   warning: as in French, it is shown in full before the first sending on the phone, then each
@@ -168,10 +190,11 @@ added on 2026-12-21.
   security, certification or confidentiality, and no French left in the English texts; the French
   texts are pinned by a SHA-256 fingerprint. JVM tests of the application on 2026-12-21: 335 pass, 0
   fail, 0 skipped (21 for the texts, 3 for the language choice); lint: 0 errors and the same 2
-  warnings as before. Not tried on a phone; not published.
+  warnings as before.
 - 0.3.4 (versionCode 8; release build tried on a Galaxy S24+ on 2026-12-20; sent to Google Play
   review for production on 2026-12-20 and published on Google Play the same day; the version
-  installed from Google Play has not been tried on a phone yet; `libvq_ffi.so`, JNI interface
+  installed from Google Play was tried on a Galaxy S24+ on 2026-12-22: three files received from
+  the Web sender 0.4.0, each with an identical SHA-256; `libvq_ffi.so`, JNI interface
   2.6, rebuilt from the code of this version;
   `libvq_ffi_tx.so` is the build of 2026-12-13, the same file as in 0.3.3), two changes, the
   focus fix and the text and link screen. Focus: fix for receive sessions that stayed "blind"
@@ -315,7 +338,15 @@ added on 2026-12-21.
 
 ### Windows application
 
-- Not released yet (version number unchanged, 0.3.1), text and link screen: when a received
+- 0.3.2 (prepared on 2026-12-22, not published yet): "Texte reçu" / "Lien reçu" screen, copy
+  button that says "Copié", copy of a name already taken numbered before the extension. The
+  interface stays in French. Tried on real hardware on 2026-12-22 with an executable of an earlier
+  revision (`885416a`, still numbered 0.3.1), once each: a link and a text received from a phone
+  through a laptop webcam, the address and the text copied to the real clipboard, the link opened
+  in the real browser, and a file of 35,651,584 bytes sent to the phone (SHA-256 identical). Not
+  tried: the executable and the installer of 0.3.2 themselves, the "Copié" button on a real
+  screen, a numbered copy at the end of a real reception, a real double click, a closed browser.
+- 0.3.2, text and link screen (IND-I2-20): when a received
   file is a short text or a single web link (ADR 0019), the end of the simple Receive screen
   shows it as such (labels in French, like the rest of the application). The rule is the one of
   the receive core, applied in the reception thread to the delivered copy, read again and checked
@@ -336,11 +367,11 @@ added on 2026-12-21.
   without a camera (simulated camera, off-screen pictures of the screen); on 2026-12-22, a link and a text were received from a real phone with the webcam of a laptop, the
   address was copied to the real clipboard and the link opened in the real browser, once each; a
   real double click and a closed browser were not tried.
-- Not released yet: after a copy, the button itself says "Copié" on a light green background for
+- 0.3.2: after a copy, the button itself says "Copié" on a light green background for
   two seconds, then takes its label back (the small line under the button had not been noticed in
   that session). Opening the link no longer removes this confirmation. A failure (copy or link) is
   shown in a filled band under the buttons until the next gesture. Not yet seen on a real screen.
-- Not released yet: a received file whose name is already taken in the reception folder keeps its
+- 0.3.2: a received file whose name is already taken in the reception folder keeps its
   extension (see "Changed" below).
 - 0.3.1 (signed installer released on GitHub on 2026-12-18, tag `windows-v0.3.1`; installation,
   update over 0.3.0 and uninstallation tried on one PC): the About screen no longer shows "Prototype de recherche." ("Research
@@ -351,9 +382,9 @@ added on 2026-12-21.
 ### Changed
 
 - Name of the copy when a received file has a name already taken in the output folder
-  (`vq-webcam-rx --out`, and the reception folder of the Windows application; 2026-12-22, not
-  released): `partage (1).txt`, then `partage (2).txt`, instead of `partage.txt.1`,
-  `partage.txt.2`, which no longer opened with a double click. The number goes before the last
+  (`vq-webcam-rx --out`, and the reception folder of the Windows application from 0.3.2; written on
+  2026-12-22, not published yet): `partage (1).txt`, then `partage (2).txt`, instead of
+  `partage.txt.1`, `partage.txt.2`, which no longer opened with a double click. The number goes before the last
   extension (`archive.tar.gz` gives `archive.tar (1).gz`) or at the end of a name without
   extension. What follows the last dot counts as the extension unless it contains a space, as
   Windows reads it: `rapport v1.2` gives `rapport v1 (1).2`, a valid name to be aware of.

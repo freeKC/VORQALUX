@@ -1,7 +1,9 @@
 # Déclarations du Play Console : réponses d'après le code
 
-Application `com.vorqalux.app`, version 0.3.1 (`versionCode` 5 ; réponses inchangées depuis la 0.3.0,
-`versionCode` 4, du 2026-12-13 : la 0.3.1 n'ajoute ni autorisation ni donnée). Chemins relatifs à la racine du dépôt ; `MAN` désigne
+Application `com.vorqalux.app`, réponses écrites pour la 0.3.0 (`versionCode` 4, du 2026-12-13) et la
+0.3.1 (`versionCode` 5). La 0.3.5 (`versionCode` 9, préparée le 2026-12-22, pas encore publiée) a les
+mêmes autorisations et les mêmes composants que la 0.3.4 publiée. Les numéros de ligne cités sont
+ceux de la rédaction : ils ont pu bouger. Chemins relatifs à la racine du dépôt ; `MAN` désigne
 `apps/android/app/src/main/AndroidManifest.xml`, `GRADLE` désigne `apps/android/app/build.gradle.kts`,
 `SRC` désigne `apps/android/app/src/main/java/com/vorqalux/receiver/`.
 
@@ -141,9 +143,11 @@ affichait à la date de rédaction, cités de mémoire : ils peuvent avoir chang
 - Site web : facultatif ; recommandation : `https://github.com/freeKC/VORQALUX`.
 - Téléphone : facultatif ; recommandation : aucun.
 - Pays de diffusion : à décider par le propriétaire. Options : pays francophones d'abord (France,
-  Belgique, Suisse, Luxembourg, Canada), ou tous les pays. L'interface n'existe qu'en français
-  (`SRC/start/PlainText.kt`) ; la fiche anglaise le dit. Recommandation : pays francophones
-  d'abord, élargir quand l'interface sera traduite.
+  Belgique, Suisse, Luxembourg, Canada), ou tous les pays. La recommandation d'origine (pays
+  francophones d'abord, élargir quand l'interface serait traduite) attendait l'anglais : question à
+  reposer au propriétaire avec la 0.3.5. L'interface existe en français et en
+  anglais depuis la 0.3.5 (`SRC/start/PlainText.kt` ; préparée le 2026-12-22, pas encore
+  publiée) ; elle n'existait qu'en français avant.
 
 ## Hors formulaires : points à régler avant l'envoi
 
@@ -156,4 +160,5 @@ affichait à la date de rédaction, cités de mémoire : ils peuvent avoir chang
   (`SRC/ui/SimpleReceiveLogic.kt` lignes 9 à 14). Sans effet sur les déclarations.
 - Paquet : le Console attend un Android App Bundle signé (`bundleRelease`) ; la construction
   documentée produit des APK. Signature et clé d'envoi : hors de ce lot.
-- Captures anglaises : non fournies, l'interface étant en français (voir `README.md`).
+- Captures anglaises : pas encore faites ; `images/phone/en-US/` porte des captures de l'interface
+  française (voir `README.md`).

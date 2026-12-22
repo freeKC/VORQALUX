@@ -486,7 +486,7 @@ class PlainTextTest {
      * Mise à jour VOULUE : lancer l'essai, relire dans le message d'échec la liste française
      * (comparer avec l'ancienne), puis recopier ici la nouvelle empreinte qu'il donne.
      */
-    private val frenchDigest = "69be132a3ad2dcea68073b9785db479b6ca7b78d0ab6c667de6826fc9bba57a0"
+    private val frenchDigest = "6079f8712c0b4155a2c4f7210b680d6f4402a4f52cbe7f941a542d0b36e2dff2"
 
     private fun frenchSnapshot(): String {
         val props = properties(fr).toSortedMap().map { (k, v) -> "$k=$v" }

@@ -9,7 +9,7 @@ description = "Application Windows VORQALUX Envoyer / Recevoir : préparation, d
 # recherche. » retiré de l'écran À propos) : elle seule change, le reste du workspace reste en
 # 0.3.0. Lue par l'écran À propos, les journaux et bilans d'émission (objet `software`) et
 # tools/build-windows-setup.sh (nom et version de l'installateur).
-version = "0.3.1"
+version = "0.3.2"
 edition.workspace = true
 # egui 0.38 exige Rust 1.95 (le reste du workspace vise 1.85).
 rust-version = "1.95"

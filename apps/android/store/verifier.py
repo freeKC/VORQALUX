@@ -49,6 +49,10 @@ MENTIONS = [
     "nffvfgnag",
 ]
 MENTIONS = [r"\s+".join(codecs.decode(m, "rot13").split()) for m in MENTIONS]
+# Adresse de contact publique du projet, admise dans la seule politique de confidentialité (une
+# politique sans contact serait refusée) ; toute autre adresse, et celle-ci partout ailleurs, reste
+# une erreur.
+CONTACT_PUBLIC = "@".join(["helpdesk", "aprogsys.com"])
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 IPV4 = re.compile(r"(?<![\d.])(\d{1,3}\.){3}\d{1,3}(?![\d.])")
 IPV6 = re.compile(r"(?<![\w:])([0-9A-Fa-f]{1,4}:){2,7}[0-9A-Fa-f]{1,4}(?![\w:])")
@@ -83,7 +87,7 @@ def tiret_phrase(texte):
     return fautes
 
 
-def controle_texte(nom, texte, phrases=True):
+def controle_texte(nom, texte, phrases=True, admises=()):
     for c, lib in TIRETS_INTERDITS.items():
         if c in texte:
             erreur(f"{nom} : {lib}")
@@ -91,8 +95,8 @@ def controle_texte(nom, texte, phrases=True):
         fautes = tiret_phrase(texte)
         if fautes:
             erreur(f"{nom} : « - » entouré d'espaces, lignes {fautes}")
-    if EMAIL.search(texte):
-        erreur(f"{nom} : adresse e-mail ({EMAIL.search(texte).group(0)})")
+    for adresse in sorted({m.group(0).rstrip(".") for m in EMAIL.finditer(texte)} - set(admises)):
+        erreur(f"{nom} : adresse e-mail ({adresse})")
     if IPV4.search(texte) or IPV6.search(texte):
         erreur(f"{nom} : adresse IP")
     interdites = mots(MENTIONS[:2], texte, sensible=True) + mots(MENTIONS[2:], texte)
@@ -170,7 +174,7 @@ def autres_textes():
                     erreur(f"{nom} : {lib}")
             continue
         avant = len(erreurs)
-        controle_texte(nom, t)
+        controle_texte(nom, t, admises=(CONTACT_PUBLIC,) if nom.startswith("docs/PRIVACY") else ())
         if len(erreurs) == avant:
             ok(f"{nom} : tirets, e-mail, IP, mentions interdites contrôlés")
 

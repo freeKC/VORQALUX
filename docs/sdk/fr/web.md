@@ -23,8 +23,10 @@ Version publiée : 0.4.0, depuis le 2026-12-21, toujours expérimentale. Le site
 sous `/demo/`, et son archive `vorqalux-sender-0.4.0.zip` est la release GitHub `web-v0.4.0` du
 dépôt public, avec un lien de téléchargement sur https://vorqalux.com/fr/developpeurs/#embed
 (447 370 octets, SHA-256 `5be6d20341d22ecd48a918badafb300da9e8900b46e53747806341512897c464`). Les
-essais sur téléphone ci-dessus ont été faits avec la version 0.3.0 ; aucune réception par un
-téléphone ou une webcam n'a encore été faite avec la 0.4.0.
+essais sur téléphone ci-dessus ont été faits avec la version 0.3.0. Avec la 0.4.0, le 2026-12-22, un
+Galaxy S24+ tenu à la main (application 0.3.4) a reçu trois fichiers envoyés depuis la page en
+ligne, une fois chacun, avec le bon SHA-256 : 4 Mio en « Rapide », 16 Mio après un arrêt puis une
+reprise, 4 Mio en « Standard ». La vitesse `webcam` n'a pas encore été reçue depuis un navigateur.
 
 La réception dans un navigateur n'est pas publiée : un prototype est dans le dépôt (voir plus bas).
 Les noms de paquets `@vorqalux/tx` et `@vorqalux/rx` sont prévus et non publiés.

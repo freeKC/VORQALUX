@@ -28,7 +28,12 @@ n'est pas prise.
 accueil, en français et en anglais, avec `speed="fast"` comme avant : pas de choix « Webcam »), et
 son archive est la release GitHub `web-v0.4.0` (§ 1). Aucune réception PHYSIQUE de la 0.4.0 au
 moment de la publication (NOT RUN, ni « Standard », ni « Rapide », ni « Webcam ») : les réceptions
-physiques consignées (2026-12-16 et 2026-12-20) ont été faites avec la 0.3.0.
+physiques consignées avant elle (2026-12-16 et 2026-12-20) ont été faites avec la 0.3.0.
+
+**Reçue physiquement le 2026-12-22** depuis la page en ligne, par l'application Android 0.3.4 sur un
+Galaxy S24+ tenu à la main (un seul jeu d'appareils, une exécution chacune) : 4 Mio en « Rapide »,
+16 Mio après un arrêt puis « Recommencer l'envoi », 4 Mio en « Standard » ; SHA-256 identique les
+trois fois. Vitesse « Webcam » : toujours NOT RUN.
 
 Projet VORQALUX d'APROGSYS (https://www.aprogsys.com) : site https://vorqalux.com, code source
 https://github.com/freeKC/VORQALUX, contact helpdesk@aprogsys.com. Licence Apache-2.0, mention
@@ -805,8 +810,8 @@ réexamen des boutons à l'arrivée du plan retiré : un contrôle tombe dans ch
 --wasm-seul` sur le résultat de la fusion du lot dans `main` (relevé du pilote, 2026-12-21).
 
 NOT RUN pour la version 0.4.0 : Edge ; politique de sécurité courte (`--csp`) ; construction sous
-Linux ; tout essai physique, dont une webcam devant la vitesse « Webcam » et les
-textes de l'hôte dans une vue web embarquée.
+Linux ; une webcam devant la vitesse « Webcam » ; les textes de l'hôte dans une vue web embarquée
+(« Rapide » et « Standard » ont été reçues physiquement le 2026-12-22, voir en tête).
 
 **Version 0.3.0, 2026-12-16** :
 
