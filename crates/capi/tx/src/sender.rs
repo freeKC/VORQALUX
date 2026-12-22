@@ -19,8 +19,9 @@ use crate::types::*;
 
 /// Majeur de l'ABI (un seul espace de numéros avec le JNI).
 pub const ABI_MAJOR: u32 = 3;
-/// Mineur.
-pub const ABI_MINOR: u32 = 0;
+/// Mineur (3.1 : `profile_details` du JSON d'identité ; les autres ajouts de la 3.1 sont du
+/// côté de la réception ; une seule paire majeure.mineure pour les deux bibliothèques).
+pub const ABI_MINOR: u32 = 1;
 /// `(majeur << 16) | mineur`.
 pub const ABI: u32 = (ABI_MAJOR << 16) | ABI_MINOR;
 
@@ -243,7 +244,9 @@ pub fn preview_json(settings: &str, screen: &str) -> Res<String> {
         .map_err(|e| Fail::new(VQ_E_INTERNAL, format!("[INTERNAL] JSON : {e}")))
 }
 
-/// Identité de la bibliothèque (JSON).
+/// Identité de la bibliothèque (JSON). `profile_details` (ABI 3.1, ajouté à côté de `profiles`,
+/// inchangé) : pour chaque profil émis, son identifiant, sa révision et l'octet de version de son
+/// bandeau, pris dans le code du profil (`vq-ff1`, par la façade).
 pub fn engine_info_json() -> String {
     serde_json::json!({
         "library": "vorqalux_tx",
@@ -253,7 +256,12 @@ pub fn engine_info_json() -> String {
         "abi_minor": ABI_MINOR,
         "experimental": true,
         "direction": "tx",
-        "profiles": ["FF1"],
+        "profiles": [facade::ff1::PROFILE_ID],
+        "profile_details": [{
+            "id": facade::ff1::PROFILE_ID,
+            "revision": facade::ff1::PROFILE_REVISION,
+            "banner_version": facade::ff1::VERSION,
+        }],
         "accelerations": [],
         "txlog_format": facade::runtime::fast_log::FF1_TXLOG_FORMAT,
         "clock": C_PLATFORM.clock_label,

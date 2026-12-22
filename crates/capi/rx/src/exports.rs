@@ -150,24 +150,25 @@ pub unsafe extern "C" fn vqrx_submit_frame(h: u64, frame: *const VqrxFrame) -> i
     on_handle(h, |rx| {
         // SAFETY : contrat de la fonction pour `frame` et son plan.
         let f = unsafe { read_in(frame, "vqrx_frame") }?;
-        if f.pixel_format != VQ_PIXEL_Y8 {
-            return Err(Fail::arg(format!(
-                "pixel_format {} : seul VQ_PIXEL_Y8 est admis en 3.0",
-                f.pixel_format
-            )));
-        }
+        // Pas de pixel donné par le format : 1 (Y8), 2 (YUYV, ABI 3.1 : Y0 U Y1 V).
+        let pixel_stride = core::pixel_stride(f.pixel_format, f.width)?;
         let luma = unsafe { in_bytes(f.data, f.len, "data") }?;
         let has = |bit: u32| f.present & bit != 0;
-        rx.submit(&FastFrame {
+        let image = FastFrame {
             luma,
             width: f.width,
             height: f.height,
             row_stride: f.row_stride,
-            pixel_stride: 1,
+            pixel_stride,
             timestamp_ns: has(VQRX_FRAME_HAS_TIMESTAMP).then_some(f.timestamp_ns),
             frame_number: has(VQRX_FRAME_HAS_FRAME_NUMBER).then_some(f.frame_number),
             dropped_before: has(VQRX_FRAME_HAS_DROPPED_BEFORE).then_some(f.dropped_before),
-        })
+        };
+        if pixel_stride == 1 {
+            rx.submit(&image)
+        } else {
+            rx.submit_strided(&image)
+        }
     })
 }
 
@@ -338,6 +339,35 @@ pub unsafe extern "C" fn vqrx_delete_session(
             let id = unsafe { in_id(session_id, "session_id") }?;
             core::delete_session(root, &id)?;
             Ok(VQ_OK)
+        },
+        || (),
+    )
+}
+
+/// ABI 3.1 : sens d'un fichier livré et vérifié (règle de l'ADR 0019, sans poignée), JSON
+/// `vorqalux-delivered-1` de la fonction pure du cœur de réception.
+///
+/// # Safety
+/// `name` : `name_len` octets lisibles (nul si 0) ; `data` : `len` octets lisibles et non
+/// modifiés pendant l'appel (nul si 0) ; `buf`, `cap`, `needed` comme
+/// [`vqrx_last_error_message`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vqrx_classify_delivered(
+    name: *const c_char,
+    name_len: usize,
+    data: *const u8,
+    len: usize,
+    buf: *mut c_char,
+    cap: usize,
+    needed: *mut usize,
+) -> i32 {
+    call(
+        || {
+            // SAFETY : contrat de la fonction.
+            let name = unsafe { in_str(name, name_len, "name") }?;
+            let bytes = unsafe { in_bytes(data, len, "data") }?;
+            let text = core::classify_delivered_json(name, bytes);
+            unsafe { write_str(&text, buf, cap, needed) }
         },
         || (),
     )

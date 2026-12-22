@@ -1,7 +1,7 @@
 [package]
 name = "vorqalux-capi-tx"
 license = "Apache-2.0"
-description = "Bibliothèque C d'ÉMISSION de VORQALUX (vorqalux_tx : libvorqalux_tx.so, vorqalux_tx.dll), fonctions vqtx_ de vorqalux.h, au-dessus du moteur de l'émission tirée par l'hôte de la façade vorqalux-tx ; ABI 3.0 EXPÉRIMENTALE (étape MIG-10d)"
+description = "Bibliothèque C d'ÉMISSION de VORQALUX (vorqalux_tx : libvorqalux_tx.so, vorqalux_tx.dll), fonctions vqtx_ de vorqalux.h, au-dessus du moteur de l'émission tirée par l'hôte de la façade vorqalux-tx ; ABI 3.1 EXPÉRIMENTALE (étape MIG-10d)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -9,6 +9,9 @@ des codes, consentement explicite, pas de mode « premier fichier venu »).
 Précision du 2026-12-20 (décision 10, liaison JNI de réception dans le contrat de l'ABI 3.x) :
 section « Précision du 2026-12-20 » en fin de document.
 
+Précision du 2026-12-21 (ABI 3.1, des ajouts seulement) : section « Précision du 2026-12-21 » en
+fin de document.
+
 ## Contexte
 
 L'étape MIG-10 du plan de migration (`docs/product/SDK_ARCHITECTURE.md` § 17) doit donner une
@@ -179,3 +182,61 @@ complète la décision 10.
   changement y deviendrait visible), viendra avec l'ABI 3.1.
 - État : poignées communes LUES dans le code ; VORQALUX n'a pas construit `libvorqalux_rx.so` pour
   Android et ne les a pas essayées dans un processus Android (NOT RUN de notre côté).
+
+## Précision du 2026-12-21 : ABI 3.1, des ajouts seulement
+
+Lot `IND-I1-35`, à la demande d'une application qui embarque VORQALUX (demandes R9, R5 et R2),
+dans le lot annoncé de `vqrx_classify_delivered`. Les décisions et la précision ci-dessus ne sont
+pas réécrites ; celle-ci dit ce qui entre en 3.1 et pourquoi ce sont des ajouts.
+
+- `VQ_ABI_MINOR` passe à 1, pour les deux bibliothèques (une seule paire majeure.mineure) ;
+  `VQ_ABI_EXPERIMENTAL` reste à 1 (décision 1 inchangée).
+- Entrent en 3.1 :
+  1. `VQ_PIXEL_YUYV` (6, valeur de `PUBLIC_API_DESIGN.md` § 7.2), admis par `vqrx_submit_frame` :
+     luminance et couleur entrelacées (`Y0 U Y1 V`), largeur paire, `row_stride` d'au moins
+     `2 * width`, tampon d'au moins `(height - 1) * row_stride + 2 * width` octets. La luminance
+     est extraite pendant la copie que la session rapide fait déjà (pas de pixel 2,
+     `FastSession::submit_strided`, `Ff1Realtime::submit_strided`), sans plan intermédiaire.
+     `FastSession::submit` et `submit_source`, qu'emploient les liaisons JNI, refusent toujours
+     tout pas de pixel autre que 1. Largeur impaire, pas de ligne trop court, format inconnu :
+     `VQ_E_INVALID_ARGUMENT` ; tampon trop court : `VQ_E_BUFFER_TOO_SMALL`, comme en Y8.
+  2. `profile_details` dans le JSON de `vqrx_engine_info_json` et de `vqtx_engine_info_json` :
+     un objet par profil de `profiles` (`id`, `revision`, `banner_version`), aujourd'hui
+     `[{"id": "FF1", "revision": "H", "banner_version": 241}]`. Les valeurs viennent des
+     constantes `PROFILE_ID`, `PROFILE_REVISION` et `VERSION` de `vq-ff1`, réexportées par le
+     module `ff1` des deux façades. `profiles` et les autres champs ne changent pas. C'est ce que
+     la précision du 2026-12-20 de l'ADR 0014 annonçait pour l'ABI C 3.1.
+  3. `vqrx_classify_delivered` (sans poignée) et `VQRX_DELIVERED_HEAD_BYTES` : la fonction pure
+     du cœur de réception de l'ADR 0019 (`vorqalux_rx::delivered::classify_delivered`), sans
+     seconde implémentation, qui rend le JSON `vorqalux-delivered-1` dans un tampon de
+     l'appelant. Elle classe seulement : elle n'ouvre rien, ne lit aucun fichier, ne touche pas
+     au réseau et ne dit rien de la sûreté d'un lien.
+  4. Liste figée des fonctions JNI de `RxNative` (`crates/capi/rx/jni_rxnative.txt` : symbole et
+     signature JNI des 19 fonctions), comparée par l'essai
+     `jni_functions_match_the_kotlin_declarations` : le garde-fou annoncé par la précision du
+     2026-12-20. Aucune fonction de `RxNative` n'a changé ; `TxNative` n'a pas de liste.
+- Pourquoi ce sont des ajouts : aucune fonction, structure, champ, taille ni code de la 3.0 ne
+  change, ni aucune valeur de macro hors `VQ_ABI_MINOR`. `vqrx_frame` garde ses champs : `pixel_format` admet une valeur de plus,
+  que la 3.0 refusait, et le chemin d'une image Y8 est celui de la 3.0. Une fonction et deux
+  macros s'ajoutent ; le JSON d'identité gagne un champ et garde les autres. Vu le 2026-12-21 sous
+  Windows avec MSVC : en-tête de la 3.1 sans ses commentaires, comparé à celui de la 3.0, une
+  ligne changée (`VQ_ABI_MINOR`) et cinq lignes ajoutées (deux macros et la déclaration de
+  `vqrx_classify_delivered`) ; symboles exportés de `vorqalux_rx` :
+  ceux de la 3.0 plus `vqrx_classify_delivered`, ceux de `vorqalux_tx` inchangés ; programmes
+  C d'exemple de la 3.0, compilés contre l'en-tête de la 3.0 et liés aux bibliothèques de la
+  3.1 : émission puis réception d'un fichier, même SHA-256. Effets visibles pour un hôte de la
+  3.0, tous voulus : `vqrx_abi_version` et `vqtx_abi_version` rendent `0x00030001`, et
+  `abi_minor` vaut 1 dans le JSON d'identité ; `vqrx_check_abi(3, 1)` et `vqtx_check_abi(3, 1)`
+  rendent `VQ_OK` au lieu de `VQ_E_ABI_MISMATCH` ; `pixel_format` 6 est admis au lieu d'être
+  refusé ; le texte (non contractuel) du message d'un format refusé change (« pixel_format N :
+  VQ_PIXEL_Y8 ou VQ_PIXEL_YUYV attendu » au lieu de « … seul VQ_PIXEL_Y8 est admis en 3.0 »), son
+  code reste `VQ_E_INVALID_ARGUMENT`. Les codes et les messages du chemin d'une image Y8 sont
+  ceux de la 3.0 à l'octet (relecture adverse du 2026-12-21, sonde compilée contre l'en-tête 3.0
+  et lancée contre les deux bibliothèques ; messages figés depuis par un essai). Un hôte qui exige
+  l'égalité de version avec la 3.0 échoue : programmes d'appel de la 3.0 dans `testsupport/c`, et
+  suite XCTest de l'application iPhone jusqu'à sa correction du 2026-12-21 (majeure égale,
+  mineure au moins celle demandée ; NOT RUN, pas de Mac) ; `vqrx_check_abi(3, 0)` répond
+  `VQ_OK`.
+- État : essais de `crates/capi`, de la session rapide et du SDK Kotlin (JVM) passés sous Windows
+  avec MSVC ; gcc sous Linux NOT RUN ; rien de publié, aucune application publiée n'a été
+  reconstruite.

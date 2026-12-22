@@ -114,6 +114,9 @@ fn constantes_identiques() {
     meme(ff1::DEFAULT_CELL_PX, vq_ff1::geometry::DEFAULT_CELL_PX);
     meme(ff1::DEFAULT_MODULE, vq_ff1::geometry::DEFAULT_MODULE);
     meme(ff1::MAX_TYPES, vq_ff1::MAX_TYPES);
+    meme(ff1::PROFILE_ID, vq_ff1::PROFILE_ID);
+    meme(ff1::PROFILE_REVISION, vq_ff1::PROFILE_REVISION);
+    meme(ff1::VERSION, vq_ff1::VERSION);
     meme(
         vorqalux_tx::interne::MANIFEST_CYCLE_SLOTS,
         vq_sched::MANIFEST_CYCLE_SLOTS,

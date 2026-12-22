@@ -113,8 +113,11 @@ fn start(h: u64, w: u32, hh: u32) -> (i32, VqtxStartInfo) {
 
 #[test]
 fn version_and_identity() {
-    assert_eq!(vqtx_abi_version(), 3 << 16);
+    assert_eq!(vqtx_abi_version(), (3 << 16) | 1);
+    // Un hôte écrit pour la 3.0 est accepté par la 3.1 ; une mineure future ne l'est pas.
     assert_eq!(vqtx_check_abi(3, 0), VQ_OK);
+    assert_eq!(vqtx_check_abi(3, 1), VQ_OK);
+    assert_eq!(vqtx_check_abi(3, 2), VQ_E_ABI_MISMATCH);
     assert_eq!(vqtx_check_abi(4, 0), VQ_E_ABI_MISMATCH);
     let mut n = 0usize;
     assert_eq!(
@@ -130,6 +133,37 @@ fn version_and_identity() {
         serde_json::from_str(unsafe { CStr::from_ptr(buf.as_ptr()) }.to_str().unwrap()).unwrap();
     assert_eq!(v["library"], "vorqalux_tx");
     assert_eq!(v["experimental"], true);
+    // ABI 3.1 : profile_details ajouté, profiles et les autres champs de la 3.0 gardés.
+    let mut keys: Vec<&str> = v.as_object().unwrap().keys().map(String::as_str).collect();
+    keys.sort_unstable();
+    let mut want = vec![
+        "library",
+        "package",
+        "version",
+        "abi_major",
+        "abi_minor",
+        "experimental",
+        "direction",
+        "profiles",
+        "accelerations",
+        "txlog_format",
+        "clock",
+        "profile_details",
+    ];
+    want.sort_unstable();
+    assert_eq!(keys, want);
+    assert_eq!(v["abi_major"], 3);
+    assert_eq!(v["abi_minor"], 1);
+    assert_eq!(v["direction"], "tx");
+    assert_eq!(v["profiles"], serde_json::json!(["FF1"]));
+    assert_eq!(
+        v["profile_details"],
+        serde_json::json!([{"id": "FF1", "revision": "H", "banner_version": 0xF1}])
+    );
+    assert_eq!(
+        v["profile_details"][0]["banner_version"],
+        facade::ff1::VERSION
+    );
 }
 
 #[test]

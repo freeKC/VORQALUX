@@ -373,4 +373,6 @@ décisions ci-dessus ne sont pas réécrites : FF1-H reste EXPÉRIMENTAL HISTORI
   autres profils du tableau du § 1, pour lesquels rien ne change.
 - Identifiant du profil et de sa révision dans la sortie de `vqrx_engine_info_json` et de
   `vqtx_engine_info_json` (aujourd'hui `"profiles": ["FF1"]`, sans révision) : prévu avec l'ABI C
-  3.1, pas fait.
+  3.1, pas fait. Fait le 2026-12-21 avec l'ABI C 3.1 (`IND-I1-35`, précision du 2026-12-21 de
+  l'ADR 0018) : champ `profile_details`, `[{"id": "FF1", "revision": "H", "banner_version": 241}]`
+  (241 = `0xF1`), à côté de `profiles`, inchangé ; aucun identifiant n'est changé ni attribué.

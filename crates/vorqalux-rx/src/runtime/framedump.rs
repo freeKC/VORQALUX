@@ -573,15 +573,9 @@ mod tests {
     }
 
     fn tmp(label: &str) -> tempfile::TempDir {
-        let base = std::path::PathBuf::from("D:/dev/VORQALUX/work/ffi-tests");
-        let base = if std::fs::create_dir_all(&base).is_ok() {
-            base
-        } else {
-            std::env::temp_dir()
-        };
         tempfile::Builder::new()
             .prefix(&format!("vqdump-{label}-"))
-            .tempdir_in(base)
+            .tempdir_in(crate::dossier_essais::dossier_de_suite("ffi-tests"))
             .expect("répertoire temporaire")
     }
 

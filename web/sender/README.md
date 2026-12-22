@@ -11,7 +11,7 @@ au visiteur (textes allégés à la demande du propriétaire, 2026-12-16) : ce f
 réceptions réussies sur un téléphone, dans une seule configuration (MESURE du 2026-12-16, § 6) ;
 tout le reste de l'essai physique est NOT RUN (§ 7).
 
-**Version 0.4.0** (2026-12-20, ligne `IND-I3-06` du backlog, demandes R4, R16 et R17 d'un
+**Version 0.4.0** (2026-12-20, ligne `IND-I3-06` du backlog, demandes R4 et R17 d'un
 intégrateur) : textes fournis par la page hôte (`setTexts`, § 2), la ligne d'avertissement
 restant celle du composant ; événement `vorqalux-lap` (tours réels du carrousel, cumulés à
 travers les arrêts et les reprises) ; champs `run`, `counterContinued`, `manifestId` et `laps`

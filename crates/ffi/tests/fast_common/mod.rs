@@ -5,7 +5,7 @@
 
 #![allow(dead_code)]
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -21,19 +21,19 @@ pub fn heavy() -> std::sync::MutexGuard<'static, ()> {
     HEAVY.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Répertoire temporaire sur D: (le disque C: est presque plein), supprimé à la destruction.
+// Inclus aussi par l'autre module commun (`common` ou `fast_common`) : un essai qui emploie
+// les deux charge ce fichier deux fois, sans effet (fonctions sans état).
+#[allow(clippy::duplicate_mod)]
+#[path = "../../../testsupport/dossier_essais.rs"]
+mod dossier_essais;
+
+/// Répertoire temporaire, supprimé à la destruction : sous `VQ_TEST_TMP/ffi-tests` si la variable
+/// est posée, sinon directement dans le dossier temporaire du système
+/// (`crates/testsupport/dossier_essais.rs`).
 pub fn temp_dir(label: &str) -> tempfile::TempDir {
-    let base = std::env::var_os("VQ_TEST_TMP")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("D:/dev/VORQALUX/work/ffi-tests"));
-    let base = if std::fs::create_dir_all(&base).is_ok() {
-        base
-    } else {
-        std::env::temp_dir()
-    };
     tempfile::Builder::new()
         .prefix(&format!("vqffi-fast-{label}-"))
-        .tempdir_in(base)
+        .tempdir_in(dossier_essais::dossier_de_suite("ffi-tests"))
         .expect("répertoire temporaire")
 }
 

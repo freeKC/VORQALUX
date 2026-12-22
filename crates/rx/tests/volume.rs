@@ -4,10 +4,15 @@
 //! Commande exacte :
 //! `cargo test -p vq-rx --release --test volume -- --ignored --nocapture`
 //!
-//! Répertoire de travail : `VQ_RX_WORK_DIR`, par défaut `D:/dev/VORQALUX/work` ; tout ce qui
-//! y est créé est supprimé à la fin.
+//! Répertoire de travail : `VQ_RX_WORK_DIR`, sinon `VQ_TEST_TMP`, sinon le dossier de construction
+//! (`CARGO_TARGET_TMPDIR`), jamais le dossier temporaire du système (souvent en mémoire hors
+//! Windows) ; vide = absente, relative = échec (`crates/testsupport/dossier_essais.rs`) ;
+//! `D:/dev/VORQALUX/work` sur le poste avec `tools/env.sh`. Tout ce qui y est créé est supprimé
+//! à la fin.
 
 mod common;
+#[path = "../../testsupport/dossier_essais.rs"]
+mod dossier_essais;
 
 use std::fs::{self, File};
 use std::io::{BufWriter, Write};
@@ -18,9 +23,7 @@ use common::{Rng, Tx};
 use vq_rx::{ChunkState, Limits, Receiver, GIB, MIB};
 
 fn work_dir() -> PathBuf {
-    std::env::var_os("VQ_RX_WORK_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("D:/dev/VORQALUX/work"))
+    dossier_essais::dossier_de_volume("VQ_RX_WORK_DIR", Path::new(env!("CARGO_TARGET_TMPDIR")))
         .join(format!("vq-rx-volume-{}", std::process::id()))
 }
 

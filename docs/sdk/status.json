@@ -158,15 +158,15 @@
       "emission": {
         "status": "experimental",
         "summary": {
-          "en": "Experimental ABI 3.0: library vorqalux_tx, 19 functions vqtx_. Its C example sends states that the Rust and C receivers read back (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17). Built for iOS arm64 and used by the iPhone application.",
-          "fr": "ABI 3.0 expérimentale : bibliothèque vorqalux_tx, 19 fonctions vqtx_. Son exemple C émet des états que relisent les récepteurs Rust et C (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17). Compilée pour iOS arm64 et employée par l'application iPhone."
+          "en": "Experimental ABI 3.1 (additions only to 3.0): library vorqalux_tx, 19 functions vqtx_, profile and revision in its identity JSON since 3.1. Its C example sends states that the Rust and C receivers read back (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). In 3.0, built for iOS arm64 and used by the iPhone application; 3.1 is in the sources only, neither published nor built for iOS.",
+          "fr": "ABI 3.1 expérimentale (ajouts seulement à la 3.0) : bibliothèque vorqalux_tx, 19 fonctions vqtx_, profil et révision dans son JSON d'identité depuis la 3.1. Son exemple C émet des états que relisent les récepteurs Rust et C (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). En 3.0, compilée pour iOS arm64 et employée par l'application iPhone ; la 3.1 n'est que dans les sources, ni publiée ni compilée pour iOS."
         }
       },
       "reception": {
         "status": "experimental",
         "summary": {
-          "en": "Library vorqalux_rx, 18 functions vqrx_. Its C example rebuilds the same file as the Rust receiver (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17). Built for iOS arm64 and used by the iPhone application. Not built for Android or macOS yet.",
-          "fr": "Bibliothèque vorqalux_rx, 18 fonctions vqrx_. Son exemple C reconstruit le même fichier que le récepteur Rust (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17). Compilée pour iOS arm64 et employée par l'application iPhone. Pas encore compilée pour Android ni macOS."
+          "en": "Library vorqalux_rx, 19 functions vqrx_. Its C example rebuilds the same file as the Rust receiver (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). Since 3.1: YUYV frames, recognition of a received text or link (TEST: Windows with MSVC, 2026-12-21; Linux not tried). In 3.0, built for iOS arm64 and used by the iPhone application; 3.1 is in the sources only, neither published nor built for iOS. Not built for Android or macOS yet.",
+          "fr": "Bibliothèque vorqalux_rx, 19 fonctions vqrx_. Son exemple C reconstruit le même fichier que le récepteur Rust (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). Depuis la 3.1 : images YUYV, reconnaissance d'un texte ou d'un lien reçu (TEST : Windows avec MSVC, 2026-12-21 ; Linux non essayé). En 3.0, compilée pour iOS arm64 et employée par l'application iPhone ; la 3.1 n'est que dans les sources, ni publiée ni compilée pour iOS. Pas encore compilée pour Android ni macOS."
         }
       },
       "paths": [

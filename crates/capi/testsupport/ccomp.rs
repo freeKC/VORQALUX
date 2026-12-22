@@ -3,9 +3,11 @@
 //! construites par cargo, lecture et écriture du format d'images « vqframes ».
 //!
 //! Compilateur : celui que la crate `cc` trouve pour la cible (MSVC sous Windows, par
-//! `find-msvc-tools` ; `cc` ailleurs). Le poste de développement est sous Windows (MSVC) ; l'appel
-//! GCC ou Clang (`-std=c11` ou `-std=c++11`, `-Wall -Wextra -Werror`) et la lecture des symboles
-//! par `nm` ne passent que sur un poste Linux ou macOS.
+//! `find-msvc-tools` ; `cc` ailleurs, ou celui que nomme la variable `CC`, par exemple
+//! `CC=clang`). Le C++ est compilé par ce même pilote avec `-x c++` : la variable `CXX` n'est pas
+//! lue. Le poste de développement est sous Windows (MSVC) ; l'appel GCC ou Clang (`-std=c11` ou
+//! `-std=c++11`, `-Wall -Wextra -Werror`) et la lecture des symboles par `nm` ne passent que sur
+//! un poste Linux ou macOS.
 
 #![allow(dead_code)]
 
@@ -26,9 +28,10 @@ pub fn include_dir() -> PathBuf {
     capi_dir().join("include")
 }
 
-/// Triplet de la cible (celle des tests, donc celle des bibliothèques construites).
-pub fn target() -> &'static str {
-    if cfg!(all(
+/// Triplet de la cible (celle des tests, donc celle des bibliothèques construites) ; `None` pour
+/// une cible que ces essais ne connaissent pas (l'essai échoue, ou saute avec [`SKIP_ENV`]).
+pub fn target() -> Option<&'static str> {
+    let t = if cfg!(all(
         target_os = "windows",
         target_env = "msvc",
         target_arch = "x86_64"
@@ -44,9 +47,16 @@ pub fn target() -> &'static str {
         "x86_64-unknown-linux-gnu"
     } else if cfg!(all(target_os = "linux", target_arch = "aarch64")) {
         "aarch64-unknown-linux-gnu"
-    } else {
+    } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+        // Mac à puce Apple : sans cette ligne, le programme C serait compilé pour x86_64 et lié
+        // à une bibliothèque arm64 (R14 du premier intégrateur).
+        "aarch64-apple-darwin"
+    } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
         "x86_64-apple-darwin"
-    }
+    } else {
+        return None;
+    };
+    Some(t)
 }
 
 /// Construit (ou retrouve à jour) la bibliothèque dynamique du paquet `package` par
@@ -144,7 +154,13 @@ pub fn built_library(base: &str) -> Option<(PathBuf, Option<PathBuf>)> {
 pub const SKIP_ENV: &str = "VQ_CAPI_SANS_COMPILATEUR";
 
 fn tool() -> Result<cc::Tool, String> {
-    let t = target();
+    let t = target().ok_or_else(|| {
+        format!(
+            "cible {}-{} inconnue des essais C : ajouter son triplet à ccomp::target()",
+            std::env::consts::ARCH,
+            std::env::consts::OS
+        )
+    })?;
     cc::Build::new()
         .target(t)
         .host(t)

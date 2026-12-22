@@ -5,11 +5,14 @@
 //! source tools/env.sh && export CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/content && \
 //!   cargo test -p vq-content --release --test large -- --ignored --nocapture
 //! ```
-//! Variables facultatives : `VQ_LARGE_DIR` (répertoire du fichier, défaut
-//! `D:/dev/VORQALUX/work` s'il existe, sinon le répertoire temporaire de cargo) et
-//! `VQ_LARGE_MIB` (taille en Mio, défaut 1024).
+//! Variables facultatives : `VQ_LARGE_DIR` (répertoire du fichier ; sinon `VQ_TEST_TMP`, sinon le
+//! dossier de construction `CARGO_TARGET_TMPDIR`, jamais le dossier temporaire du système ; vide
+//! = absente, relative = échec : `crates/testsupport/dossier_essais.rs` ; `D:/dev/VORQALUX/work`
+//! sur le poste avec `tools/env.sh`) et `VQ_LARGE_MIB` (taille en Mio, défaut 1024).
 
 mod common;
+#[path = "../../testsupport/dossier_essais.rs"]
+mod dossier_essais;
 
 use std::fs::{self, File};
 use std::io::{BufWriter, Write};
@@ -52,14 +55,7 @@ impl Drop for RemoveOnDrop {
 }
 
 fn large_dir() -> PathBuf {
-    if let Ok(d) = std::env::var("VQ_LARGE_DIR") {
-        return PathBuf::from(d);
-    }
-    let work = Path::new("D:/dev/VORQALUX/work");
-    if work.is_dir() || fs::create_dir_all(work).is_ok() {
-        return work.to_path_buf();
-    }
-    PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+    dossier_essais::dossier_de_volume("VQ_LARGE_DIR", Path::new(env!("CARGO_TARGET_TMPDIR")))
 }
 
 // > 60 s en debug et plusieurs secondes d'E/S en release : exécution manuelle uniquement.

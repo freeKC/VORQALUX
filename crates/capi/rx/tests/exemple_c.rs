@@ -5,7 +5,8 @@
 //!
 //! Images : états FF1 rendus par le moteur d'émission de la façade `vorqalux-tx` (mêmes appels que
 //! les liaisons : préparation, `stage`, `commit`, `on_vsync`), une image par état montré (caméra
-//! identité : SIMULATION, valide la chaîne logicielle, pas le canal optique).
+//! identité : SIMULATION, valide la chaîne logicielle, pas le canal optique). Le même programme
+//! rejoue les images en YUYV (`--yuyv`, ABI 3.1) : mêmes empreintes, même SHA-256.
 
 #[path = "../../testsupport/ccomp.rs"]
 mod ccomp;
@@ -230,6 +231,34 @@ fn c_example_rebuilds_the_file_like_rust() {
     assert_eq!(fc["decode_sha256"], fr.decode_sha256.as_str());
     assert_eq!(fc["states_sha256"], fr.states_sha256.as_str());
     assert_eq!(c["snapshot"]["frames"]["accepted"], n);
+
+    // ABI 3.1 (IND-I1-35) : les mêmes images données en YUYV (luminance entrelacée avec des
+    // octets de couleur, VQ_PIXEL_YUYV) par le même programme C : mêmes états décodés (mêmes
+    // empreintes) et même fichier, de même SHA-256.
+    let bilan_yuyv = d.join("bilan_c_yuyv.json");
+    let out = std::process::Command::new(&exe)
+        .arg(&frames)
+        .arg(d.join("magasin-c-yuyv"))
+        .arg("--oui")
+        .arg("--yuyv")
+        .arg("--json")
+        .arg(&bilan_yuyv)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    eprintln!("{stdout}{}", String::from_utf8_lossy(&out.stderr));
+    assert!(out.status.success(), "programme C --yuyv : {}", out.status);
+    assert!(stdout.contains(&format!("RESULTAT statut=1 taille=100000 sha256={want}")));
+    let y: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&bilan_yuyv).unwrap()).unwrap();
+    assert_eq!(y["status"], "PASS");
+    let path = y["final_file"]["path"].as_str().unwrap();
+    assert_eq!(hex(&Sha256::digest(std::fs::read(path).unwrap())), want);
+    let fy = &y["snapshot"]["fingerprint"];
+    for k in ["states", "decode_sha256", "states_sha256"] {
+        assert_eq!(fy[k], fc[k], "empreinte {k} : YUYV contre Y8");
+    }
+    assert_eq!(y["snapshot"]["frames"]["accepted"], n);
 }
 
 /// Consentement donné d'avance par le SHA-256 attendu : reçu sans --oui ; un autre SHA-256 n'est

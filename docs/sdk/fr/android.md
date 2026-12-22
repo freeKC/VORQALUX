@@ -17,7 +17,7 @@ elle-même.
 | Application VORQALUX (version 0.3.4, sur Google Play depuis le 2026-12-20) | Pont JNI interne `libvq_ffi_tx.so`, classe `com.vorqalux.receiver.tx.TxNative` | Pont JNI interne `libvq_ffi.so`, classe `com.vorqalux.receiver.core.NativeCore` |
 
 Le SDK appelle, par JNI, les mêmes bibliothèques que l'interface C, `vorqalux_rx` et
-`vorqalux_tx`, avec la même ABI 3.0 expérimentale et les mêmes codes d'erreur
+`vorqalux_tx`, avec la même ABI 3.1 expérimentale et les mêmes codes d'erreur
 ([c-cpp.md](c-cpp.md)). Les ponts propres à l'application sont liés à ses noms de paquets et
 partiront quand elle passera au SDK.
 
@@ -34,9 +34,12 @@ qu'ajouter des fonctions, ici comme en C. Malgré le mot `internal` du paquet, u
 compiler `apps/android/sdk/src/main/java/com/vorqalux/sdk/internal/RxNative.kt` tel quel, pris à
 une étiquette donnée, et s'appuyer sur `vqrx_check_abi` (ou `nativeCheckAbi`), qui refuse une
 bibliothèque d'une autre version majeure ou d'une mineure plus ancienne. Un essai vérifie que les
-déclarations Kotlin et les fonctions Rust ont les mêmes noms et les mêmes types JNI : il repère un
-désaccord entre les deux côtés, pas un changement fait des deux côtés à la fois. Une liste figée
-des signatures, comparée par cet essai, viendra avec l'ABI 3.1. Les poignées communes sont lues
+déclarations Kotlin et les fonctions Rust ont les mêmes noms et les mêmes types JNI. Depuis l'ABI
+3.1, il les compare aussi à une liste figée, `crates/capi/rx/jni_rxnative.txt` : le symbole et la
+signature JNI de chacune des 19 fonctions de `RxNative`. Un changement de signature, même fait
+des deux côtés à la fois, fait donc échouer l'essai tant que la liste n'a pas été modifiée à la
+main, avec le numéro d'ABI et le journal des versions. `TxNative` n'a pas de liste figée. La 3.1
+n'a changé aucune fonction de `RxNative`. Les poignées communes sont lues
 dans le code ; ce projet n'a pas construit `libvorqalux_rx.so` pour Android et ne les a donc pas
 essayées sur un appareil.
 

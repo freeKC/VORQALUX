@@ -16,7 +16,7 @@ itself uses in the meantime.
 | VORQALUX app (version 0.3.4, on Google Play since 2026-12-20) | Internal JNI bridge `libvq_ffi_tx.so`, class `com.vorqalux.receiver.tx.TxNative` | Internal JNI bridge `libvq_ffi.so`, class `com.vorqalux.receiver.core.NativeCore` |
 
 The SDK calls the same libraries as the C interface, `vorqalux_rx` and `vorqalux_tx`, through JNI,
-with the same experimental ABI 3.0 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
+with the same experimental ABI 3.1 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
 bridges are tied to its package names and will go once the app moves to the SDK.
 
 Since 2026-12-20, part of this binding belongs to the ABI of `vorqalux_rx`: the name of the
@@ -32,9 +32,12 @@ word `internal` in the package, an app can compile
 `apps/android/sdk/src/main/java/com/vorqalux/sdk/internal/RxNative.kt` as it is, taken at a given
 tag, and rely on `vqrx_check_abi` (or `nativeCheckAbi`), which refuses a library of another major
 version or of an older minor one. A test checks that the Kotlin declarations and the Rust
-functions have the same names and JNI types: it catches a disagreement between the two sides, not
-a change made on both. A frozen list of the signatures, compared by that test, will come with ABI
-3.1. The shared handles are read in the code; this project has not built `libvorqalux_rx.so` for
+functions have the same names and JNI types. Since ABI 3.1 it also compares them with a frozen
+list, `crates/capi/rx/jni_rxnative.txt`: the symbol and JNI signature of each of the 19 functions
+of `RxNative`. A signature change, even one made on both sides at once, therefore fails the test
+until the list is edited by hand, together with the ABI number and the changelog. `TxNative` has
+no frozen list. Version 3.1 changed no function of `RxNative`. The shared handles are read in the
+code; this project has not built `libvorqalux_rx.so` for
 Android, so it has not tried them on a device.
 
 ## What works today

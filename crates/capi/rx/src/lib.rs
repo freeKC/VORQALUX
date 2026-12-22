@@ -1,5 +1,5 @@
 //! Bibliothèque C de RÉCEPTION de VORQALUX (`vorqalux_rx` : `libvorqalux_rx.so`,
-//! `vorqalux_rx.dll`), fonctions `vqrx_*` de `crates/capi/include/vorqalux.h`, ABI 3.0
+//! `vorqalux_rx.dll`), fonctions `vqrx_*` de `crates/capi/include/vorqalux.h`, ABI 3.1
 //! EXPÉRIMENTALE (étape MIG-10c de `docs/product/SDK_ARCHITECTURE.md` § 17 ; décisions :
 //! `docs/adr/0018-abi-c-experimentale.md`).
 //!
@@ -26,6 +26,9 @@ pub mod types;
 #[path = "../../testsupport/ccomp.rs"]
 mod ccomp;
 #[cfg(test)]
+#[path = "../../testsupport/contenu_livre.rs"]
+mod contenu_livre;
+#[cfg(test)]
 mod entete;
 #[cfg(test)]
 #[path = "../../testsupport/entete_checks.rs"]
@@ -35,3 +38,5 @@ mod entete_checks;
 mod entete_parse;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_abi31;

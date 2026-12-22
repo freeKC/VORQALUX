@@ -1289,16 +1289,29 @@ impl Ff1Realtime {
     /// Soumet une image : le plan Y est copié dans un tampon recyclé (aucune allocation en
     /// régime établi), puis mis en file ; n'attend JAMAIS le traitement (règle (1)).
     pub fn submit(&self, f: FramePlane<'_>) -> Submit {
+        self.submit_strided(f, 1)
+    }
+
+    /// Comme [`Self::submit`], avec un pas de pixel : la luminance du pixel `x` de la ligne `y`
+    /// est l'octet `y·row_stride + x·pixel_stride` de `f.luma` (pas 2 : luminance entrelacée
+    /// d'une image YUYV, `Y0 U Y1 V`). Chaque pixel occupe `pixel_stride` octets : il faut
+    /// `row_stride ≥ width·pixel_stride` et au moins `(height − 1)·row_stride +
+    /// width·pixel_stride` octets. La luminance est extraite directement dans le tampon recyclé
+    /// de la file, sans copie intermédiaire. Pas de pixel 1 : exactement [`Self::submit`].
+    pub fn submit_strided(&self, f: FramePlane<'_>, pixel_stride: usize) -> Submit {
         let sh = &self.shared;
         lock(&sh.stats).submitted += 1;
+        let line = f.width.checked_mul(pixel_stride);
         let need = f
             .height
             .checked_sub(1)
             .and_then(|h| h.checked_mul(f.row_stride))
-            .and_then(|n| n.checked_add(f.width));
+            .zip(line)
+            .and_then(|(n, l)| n.checked_add(l));
         let ok = f.width >= 2
             && f.height >= 2
-            && f.row_stride >= f.width
+            && pixel_stride >= 1
+            && line.is_some_and(|l| f.row_stride >= l)
             && need.is_some_and(|n| f.luma.len() >= n);
         if !ok {
             lock(&sh.stats).refused_invalid += 1;
@@ -1356,7 +1369,17 @@ impl Ff1Realtime {
         let t = Instant::now();
         let (w, h) = (f.width, f.height);
         data.resize(w * h, 0);
-        if f.row_stride == w {
+        if pixel_stride != 1 {
+            // Luminance entrelacée : un octet sur `pixel_stride`, extrait ligne à ligne dans le
+            // tampon de la file (bornes vérifiées plus haut : `need ≤ luma.len()`).
+            for (y, dst) in data.chunks_exact_mut(w).enumerate() {
+                let s = y * f.row_stride;
+                let row = &f.luma[s..s + w * pixel_stride];
+                for (d, &v) in dst.iter_mut().zip(row.iter().step_by(pixel_stride)) {
+                    *d = v;
+                }
+            }
+        } else if f.row_stride == w {
             data.copy_from_slice(&f.luma[..w * h]);
         } else {
             for (y, dst) in data.chunks_exact_mut(w).enumerate() {

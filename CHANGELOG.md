@@ -62,11 +62,44 @@ added on 2026-12-21.
   and in this file (`docs/adr/0018-abi-c-experimentale.md`, note of 2026-12-20).
 - `docs/SBOM.md` now lists, as an inventory and not an opinion, the six IPR disclosures published
   at the IETF on RaptorQ (RFC 6330) and its drafts, with their licensing terms quoted as written;
-  the question stays open with counsel.
+  the underlying question is for the owner and, if the owner so decides, for counsel; it stays
+  open.
 - Tags and public history: rules in "Releases and tags" above.
 
 ### Added
 
+- C interface, ABI 3.1 (2026-12-21, not released; `VQ_ABI_MINOR` 1, still experimental). Only
+  additions to 3.0, asked for by the first integrator: no signature, structure, field or status
+  code of 3.0 changes, no macro value other than `VQ_ABI_MINOR`, and a program written for 3.0
+  that calls `vqrx_check_abi(3, 0)` works unchanged. Visible effects for a 3.0 host, all
+  intended: `vqrx_abi_version` and `vqtx_abi_version` return `0x00030001` and the identity JSON
+  says `abi_minor` 1; `vqrx_check_abi(3, 1)` and `vqtx_check_abi(3, 1)` return `VQ_OK` instead of
+  `VQ_E_ABI_MISMATCH`; `pixel_format` 6 is accepted instead of refused; the (non-contractual)
+  message of a refused pixel format changes, its code stays `VQ_E_INVALID_ARGUMENT`. Codes and
+  messages for Y8 frames are those of 3.0, byte for byte. Tried on Windows with MSVC; Linux with gcc not tried
+  yet.
+  - `VQ_PIXEL_YUYV` (6): `vqrx_submit_frame` accepts YUY2 frames (`Y0 U Y1 V`, even width,
+    `row_stride` at least `2 * width`); the library extracts the luminance during its copy. The
+    same frames given as YUYV or as Y8 decode to the same states and the same file.
+  - `vqrx_classify_delivered` and `VQRX_DELIVERED_HEAD_BYTES`: the recognition of a delivered
+    file as a file, a text or a link (the core function below), without a handle, answering the
+    one-line JSON `vorqalux-delivered-1` in a buffer of the caller. It only classifies: it opens
+    nothing and says nothing about whether a link can be trusted.
+  - `profile_details` in the JSON of `vqrx_engine_info_json` and `vqtx_engine_info_json`:
+    `[{"id": "FF1", "revision": "H", "banner_version": 241}]` (241 is the banner byte `0xF1`),
+    next to `profiles`, which is kept as it was. This does what the decision of 2026-12-20
+    planned for ABI 3.1.
+  - Frozen list of the JNI functions of `com.vorqalux.sdk.internal.RxNative` (symbol and JNI
+    signature, `crates/capi/rx/jni_rxnative.txt`), compared by a test: a signature change now
+    fails a test even when the Kotlin and the Rust sides change together. No function of
+    `RxNative` changed; `TxNative` has no frozen list.
+  - A host that compares the library version for equality with 3.0 sees `0x00030001` instead of
+    `0x00030000`; the C test programs of 3.0 do so. The XCTest suite of the iPhone application
+    did too; it now checks the major version and a minor version of at least the one the
+    application asks for (not run: no Mac). The application itself checks with
+    `vqrx_check_abi(3, 0)` and does not change.
+  - Nothing of 3.1 is published: the published packages (tags of the public repository, iPhone
+    application) carry 3.0.
 - Recognition of a delivered file as a file, a short text or a single link (not released; only
   the Android application calls it, from version 0.3.4):
   `vorqalux_rx::delivered::classify_delivered`, a pure function of
@@ -81,8 +114,8 @@ added on 2026-12-21.
   400 generated cases), read by the Rust tests and by an independent Python oracle, which
   `tools/ci.sh` now runs and which does not depend on the Unicode version of the Python that
   runs it. The received file is still written as before; nothing is opened. Exposed through the
-  JNI bridge of the Android application (`nativeClassifyDelivered`, JNI interface 2.6); not
-  through the C or WebAssembly interfaces yet.
+  JNI bridge of the Android application (`nativeClassifyDelivered`, JNI interface 2.6) and, since
+  ABI 3.1, through the C interface (`vqrx_classify_delivered`); not through WebAssembly yet.
 - Web sender: the `<vorqalux-sender>` custom element and its WebAssembly engine (`web/sender`,
   `crates/web-tx`), built by `tools/build-web.sh` into a self-contained package of four files.
   The page reads the chosen file in the browser and never uploads it. Files up to 32 MiB. Tried
@@ -292,6 +325,20 @@ added on 2026-12-21.
   `research/`, `docs/spec/` and `tools/`. New blocking check `tools/check_links.py` (relative
   links, GitHub links, path tables, old paths).
 - The published WebAssembly module no longer contains paths of the build machine.
+- Tests no longer write to a hard-coded `D:/…` directory, which became a relative folder inside
+  the source tree on Linux or macOS. `VQ_TEST_TMP` is read by these tests only: the shared
+  helpers of the `crates/ffi` tests and two tests of `crates/vorqalux-rx` (temporary folders in
+  `$VQ_TEST_TMP/ffi-tests`, or directly in the system temporary folder when the variable is not
+  set), and the three heavy volume tests, ignored by default (`crates/content/tests/large.rs`,
+  `crates/rx/tests/volume.rs`, `apps/cli/tests/t09_volume.rs`: their own variable
+  `VQ_LARGE_DIR`, `VQ_RX_WORK_DIR` or `VQ_WORK_DIR`, then `VQ_TEST_TMP`, then the build folder,
+  never the system temporary folder). Other tests write where they always did (build folder or
+  system temporary folder). An empty value counts as unset; a relative value makes the test
+  fail. New blocking check `tools/check_chemins_essais.py`: no drive letter in string literals
+  of the tracked Rust code under `crates/`, `apps/` and `examples/`. Tried on Windows only; Linux and macOS not tried.
+- C interface tests: an Apple silicon Mac is now recognized (`aarch64-apple-darwin`; any system
+  other than Windows and Linux used to get `x86_64-apple-darwin`). Never run on macOS. Clang is
+  chosen with `CC=clang` (C++ goes through the same driver, `CXX` is not read); Clang not tried.
 
 ## [0.3.0] - Unreleased
 

@@ -1,5 +1,5 @@
 /*
- * vorqalux.h : interface C de VORQALUX (ABI 3.0, EXPÉRIMENTALE).
+ * vorqalux.h : interface C de VORQALUX (ABI 3.1, EXPÉRIMENTALE).
  *
  * Transfert de fichiers par la lumière d'un écran vers une caméra, sans canal retour ni réseau.
  * Deux bibliothèques, un intégrateur peut n'embarquer qu'un sens :
@@ -67,9 +67,13 @@ extern "C" {
 /* ------------------------------------------------------------------------- version */
 
 /* Un seul espace de numéros pour l'ABI C et le JNI : 1 et 2 = JNI historique, 3 = première ABI
-   commune. vqrx_abi_version() et vqtx_abi_version() rendent (majeur << 16) | mineur. */
+   commune. vqrx_abi_version() et vqtx_abi_version() rendent (majeur << 16) | mineur.
+   3.1 (ajouts seulement, aucune signature, structure ni valeur de la 3.0 changée) :
+   VQ_PIXEL_YUYV admis par vqrx_submit_frame, profil et révision dans le JSON de
+   vqrx_engine_info_json et vqtx_engine_info_json (champ profile_details), fonction
+   vqrx_classify_delivered. Un hôte qui n'emploie que la 3.0 demande vqrx_check_abi(3, 0). */
 #define VQ_ABI_MAJOR 3
-#define VQ_ABI_MINOR 0
+#define VQ_ABI_MINOR 1
 #define VQ_ABI_EXPERIMENTAL 1
 
 /* ------------------------------------------------------------------------- codes de retour */
@@ -114,6 +118,7 @@ typedef int32_t vq_status;
 
 /* Formats de pixels (énumération ouverte ; valeurs de PUBLIC_API_DESIGN.md § 7.2). */
 #define VQ_PIXEL_Y8    1   /* un octet de luminance par pixel */
+#define VQ_PIXEL_YUYV  6   /* Y0 U Y1 V (YUY2), deux octets par pixel ; réception seulement (3.1) */
 #define VQ_PIXEL_RGBA8 7   /* R, V, B, A ; émission seulement : (l, l, l, 255) */
 
 /* ========================================================================= RÉCEPTION (vqrx_) */
@@ -156,20 +161,30 @@ typedef struct vqrx_config {
 #define VQRX_FRAME_HAS_FRAME_NUMBER   (1u << 1)
 #define VQRX_FRAME_HAS_DROPPED_BEFORE (1u << 2)
 
-/* Image caméra : plan de luminance (Y8) seulement en 3.0 : un octet par pixel, row_stride octets
-   d'une ligne à la suivante, aucun champ de pas de pixel (pas de 1). Tout autre pixel_format est
-   refusé (VQ_E_INVALID_ARGUMENT). NV12 : passer le plan Y tel quel, avec son pas de ligne.
-   YUY2 (luminance et couleur entrelacées) : l'hôte extrait la luminance en un plan Y8 avant
-   l'appel. */
+/* Image caméra, deux formats (pixel_format), aucun champ de pas de pixel (le format le donne) :
+     - VQ_PIXEL_Y8 : plan de luminance, un octet par pixel, row_stride >= width octets d'une ligne
+       à la suivante, len >= (height - 1) * row_stride + width. NV12 : passer le plan Y tel quel,
+       avec son pas de ligne ;
+     - VQ_PIXEL_YUYV (depuis 3.1) : luminance et couleur entrelacées, Y0 U Y1 V (YUY2 de Windows
+       et de V4L2), deux octets par pixel : width PAIRE, row_stride >= 2 * width,
+       len >= (height - 1) * row_stride + 2 * width ; seuls les octets de luminance sont lus,
+       extraits pendant la copie, sans plan intermédiaire. Même décodage que le plan Y8 de la
+       même image. L'ordre des octets ne se voit pas : une image UYVY (U Y0 V Y1) déclarée
+       VQ_PIXEL_YUYV est acceptée mais rien n'est décodé, sans erreur ; seuls comptent les
+       octets pairs, qui doivent porter la luminance.
+   Tout autre pixel_format, une largeur impaire en YUYV, un pas de ligne trop court : refus
+   (VQ_E_INVALID_ARGUMENT) ; un tampon trop court : VQ_E_BUFFER_TOO_SMALL. */
 typedef struct vqrx_frame {
   uint32_t struct_size;            /* sizeof(vqrx_frame) */
   uint32_t present;                /* masque VQRX_FRAME_HAS_* */
   uint32_t width;                  /* pixels, 2 à 16384 */
   uint32_t height;                 /* pixels, 2 à 16384 */
-  uint32_t pixel_format;           /* VQ_PIXEL_Y8 */
-  uint32_t row_stride;             /* octets d'une ligne à la suivante, >= width */
-  const uint8_t *data;             /* plan Y, emprunté pendant l'appel seulement */
-  size_t len;                      /* >= (height - 1) * row_stride + width */
+  uint32_t pixel_format;           /* VQ_PIXEL_Y8, ou VQ_PIXEL_YUYV (3.1) */
+  uint32_t row_stride;             /* octets d'une ligne à la suivante, >= width (Y8),
+                                      >= 2 * width (YUYV) */
+  const uint8_t *data;             /* image, empruntée pendant l'appel seulement */
+  size_t len;                      /* >= (height - 1) * row_stride + width (Y8),
+                                      + 2 * width au lieu de + width (YUYV) */
   int64_t timestamp_ns;            /* horodatage du capteur, horloge monotone de l'hôte */
   uint64_t frame_number;           /* numéro d'image de la caméra */
   uint64_t dropped_before;         /* images perdues avant celle-ci, annoncées par la caméra */
@@ -250,7 +265,7 @@ typedef struct vqrx_result {
 
 /* Ouvre le magasin et démarre la réception FF1 (fils internes). */
 vq_status vqrx_open(const vqrx_config *cfg, vqrx_receiver *out);
-/* Soumet une image ; n'attend jamais le traitement (copie du plan Y puis retour). Rend VQ_OK,
+/* Soumet une image ; n'attend jamais le traitement (copie de la luminance puis retour). Rend VQ_OK,
    VQ_SKIPPED, VQ_E_QUEUE_FULL (perdue, comptée, non fatale), VQ_E_PAUSED, ou une erreur. Sûre
    depuis le fil caméra, concurremment aux autres appels. */
 vq_status vqrx_submit_frame(vqrx_receiver h, const vqrx_frame *frame);
@@ -283,6 +298,41 @@ vq_status vqrx_sessions_json(const char *storage_root, size_t storage_root_len,
    n'existe pas, VQ_E_STORE_IN_USE si une poignée a ouvert le magasin. */
 vq_status vqrx_delete_session(const char *storage_root, size_t storage_root_len,
                               const uint8_t *session_id);
+
+/* ------------------------------------------------------------- contenu livré (depuis 3.1) */
+
+/* Octets du début d'un fichier qui suffisent à vqrx_classify_delivered : la borne d'un texte
+   reconnu (64 Kio) plus un. */
+#define VQRX_DELIVERED_HEAD_BYTES 65537
+
+/* Sens d'un fichier livré et VÉRIFIÉ (docs/adr/0019-textes-et-liens-partages.md) : fichier
+   ordinaire, petit texte ou lien unique. Sans poignée. À appeler après une finalisation
+   VQRX_RESULT_PASS, sur le nom assaini du fichier publié (champ final_file.safe_name de
+   vqrx_result_json ; UTF-8, pointeur + longueur) et sur ses octets : le fichier entier, ou ses
+   VQRX_DELIVERED_HEAD_BYTES premiers octets au moins (au-delà de 64 Kio, la réponse est "file").
+   Rend VQ_OK et, dans buf (appel en deux temps), un JSON d'une ligne, schéma
+   "vorqalux-delivered-1" :
+     {"schema":"vorqalux-delivered-1","kind":"file"}
+     {"schema":…,"kind":"text","text":…,"display":…}
+       text : texte reçu (marque d'ordre des octets retirée), à copier ou partager tel quel ;
+       display : rendu à MONTRER, caractères de contrôle, invisibles et de sens d'écriture
+       remplacés par U+FFFD ;
+     {"schema":…,"kind":"link","url":…,"host":…}
+       url : seule adresse à montrer puis à ouvrir ; host : à montrer seul sur sa ligne.
+   Un lecteur tolère des champs en plus ; un kind inconnu vaut "file".
+   Règle (ADR 0019, informative, seuils révisables) : nom terminé par .txt (casse indifférente),
+   au plus 64 Kio, UTF-8 valide ; "link" si le texte, blancs ASCII de tête et de fin retirés,
+   n'est qu'une adresse http ou https admise ; sinon "text" ; sinon "file".
+   Ce qu'elle garantit : elle CLASSE, rien de plus. Elle n'ouvre rien, ne lance rien, ne lit aucun
+   fichier, ne touche pas au réseau et ne résout aucun nom ; le fichier publié n'est pas modifié.
+   Un "link" est une adresse conforme à la grammaire de la règle, PAS un avis sur la sûreté du
+   site. N'ouvrir un lien que sur un geste de l'utilisateur et, dans ce geste, rappeler cette
+   fonction sur l'adresse (nom en .txt, octets de l'adresse) et n'ouvrir que l'url rendue.
+   Erreurs : VQ_E_INVALID_ARGUMENT (name non UTF-8, pointeur nul avec une longueur non nulle),
+   VQ_E_BUFFER_TOO_SMALL (cap < *needed : rien n'est écrit). */
+vq_status vqrx_classify_delivered(const char *name, size_t name_len,
+                                  const uint8_t *data, size_t len,
+                                  char *buf, size_t cap, size_t *needed);
 
 /* ========================================================================= ÉMISSION (vqtx_) */
 

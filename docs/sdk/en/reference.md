@@ -2,7 +2,7 @@
 
 Look up here what a Rust error, a receiver state or a C status code means, and what to do about
 it. Everything listed exists in the code on 2026-12-16 (crates at 0.3.0, C interface at ABI 3.0
-experimental).
+experimental; ABI 3.1 of 2026-12-21 added no code and no state).
 
 [Overview](index.md) · [Rust](rust.md) · [C and C++](c-cpp.md) · [Android](android.md) ·
 [Web](web.md) · [Other platforms](other-platforms.md) · [Protocol](protocol.md) · Reference

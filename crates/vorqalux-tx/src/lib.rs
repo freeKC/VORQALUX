@@ -212,6 +212,9 @@ pub mod ff1 {
         render_state, Ff1CodeSet, Ff1Format, Ff1Geometry, Ff1GeometryCache, Ff1Header, Ff1Program,
         Ff1Renderer, Ff1Type, FormatError, ProgramError, RenderError, MAX_TYPES,
     };
+    /// Identité du profil émis (ABI C 3.1, `profile_details` de `vqtx_engine_info_json`) :
+    /// identifiant, révision (FF1-H, ADR 0014) et octet de version du bandeau (`0xF1`).
+    pub use vq_ff1::{PROFILE_ID, PROFILE_REVISION, VERSION};
     pub use vq_sched::{
         BlockSpec, CriterionEPrediction, CriterionERatio, FastCarousel, FastConfig, FastParams,
         FastProgram, Ff1StateProducer, ProducedState, SymbolGroup, TypeShape, CRITERION_E_ARRIVALS,

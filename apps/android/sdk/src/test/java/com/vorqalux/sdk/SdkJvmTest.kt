@@ -23,7 +23,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * Essai JVM du SDK au-dessus des VRAIES bibliothèques natives (JNI, ABI 3.0) : bibliothèques de
+ * Essai JVM du SDK au-dessus des VRAIES bibliothèques natives (JNI, ABI 3) : bibliothèques de
  * la machine hôte (`vorqalux_rx`, `vorqalux_tx`) dans le dossier donné par la propriété
  * [Vorqalux.NATIVE_DIR_PROPERTY] (variable d'environnement `VQ_SDK_NATIVE_DIR` de Gradle) ; sans
  * elle, essais ignorés. Émission et réception dans le même processus, caméra identité : une image
@@ -56,6 +56,14 @@ class SdkJvmTest {
         assertTrue(Vorqalux.receiverInfoJson().contains("\"library\":\"vorqalux_rx\""))
         assertTrue(Vorqalux.receiverInfoJson().contains("\"experimental\":true"))
         assertTrue(Vorqalux.senderInfoJson().contains("\"library\":\"vorqalux_tx\""))
+        // ABI 3.1 : identité du profil (FF1, révision H, bandeau 0xF1 = 241) à côté de profiles.
+        for (info in listOf(Vorqalux.receiverInfoJson(), Vorqalux.senderInfoJson())) {
+            assertTrue(info, info.contains("\"profiles\":[\"FF1\"]"))
+            val details = info.substringAfter("\"profile_details\":[{", "").substringBefore("}")
+            for (field in listOf("\"id\":\"FF1\"", "\"revision\":\"H\"", "\"banner_version\":241")) {
+                assertTrue(info, details.contains(field))
+            }
+        }
     }
 
     @Test
@@ -285,8 +293,14 @@ class SdkJvmTest {
     fun everyNativeFunctionIsExercised() {
         Vorqalux.receiverInfoJson()
         Vorqalux.senderInfoJson()
-        assertEquals((Vorqalux.ABI_MAJOR shl 16) or Vorqalux.ABI_MINOR, RxNative.nativeAbiVersion())
-        assertEquals((Vorqalux.ABI_MAJOR shl 16) or Vorqalux.ABI_MINOR, TxNative.nativeAbiVersion())
+        // Majeure attendue, mineure au moins celle que demande le SDK (qui n'emploie que la 3.0) :
+        // les bibliothèques du dépôt sont en 3.1 depuis IND-I1-35.
+        for (v in listOf(RxNative.nativeAbiVersion(), TxNative.nativeAbiVersion())) {
+            assertEquals(Vorqalux.ABI_MAJOR, v ushr 16)
+            assertTrue((v and 0xFFFF) >= Vorqalux.ABI_MINOR)
+        }
+        assertEquals(VqStatus.OK, RxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR, 1))
+        assertEquals(VqStatus.OK, TxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR, 1))
         assertEquals(VqStatus.E_ABI_MISMATCH, RxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR + 1, 0))
         assertEquals(VqStatus.E_ABI_MISMATCH, RxNative.nativeLastStatus())
         assertNotNull(RxNative.nativeLastError())

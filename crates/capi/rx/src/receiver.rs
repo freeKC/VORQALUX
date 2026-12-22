@@ -22,8 +22,9 @@ use crate::types::*;
 pub const ABI: u32 = (ABI_MAJOR << 16) | ABI_MINOR;
 /// Majeur (un seul espace de numéros avec le JNI : 3 = première ABI commune).
 pub const ABI_MAJOR: u32 = 3;
-/// Mineur.
-pub const ABI_MINOR: u32 = 0;
+/// Mineur (3.1 : `VQ_PIXEL_YUYV`, `profile_details` du JSON d'identité,
+/// `vqrx_classify_delivered` ; ajouts seulement).
+pub const ABI_MINOR: u32 = 1;
 
 /// Clés de la configuration avancée réservées aux champs de [`VqrxConfig`] (consentement,
 /// budgets) : refusées dans `advanced_json` pour que le consentement ne se contourne pas.
@@ -229,52 +230,63 @@ fn cut(name: &str, max: usize) -> &str {
     &name[..end]
 }
 
+/// Pas de pixel d'un format d'image de `vqrx_frame` : 1 pour `VQ_PIXEL_Y8`, 2 pour
+/// `VQ_PIXEL_YUYV` (largeur paire exigée : deux pixels par groupe `Y0 U Y1 V`) ; tout autre
+/// format est refusé.
+pub fn pixel_stride(pixel_format: u32, width: u32) -> Res<u32> {
+    match pixel_format {
+        VQ_PIXEL_Y8 => Ok(1),
+        VQ_PIXEL_YUYV if width % 2 != 0 => Err(Fail::arg(format!(
+            "VQ_PIXEL_YUYV : largeur {width} impaire (deux pixels par groupe Y0 U Y1 V)"
+        ))),
+        VQ_PIXEL_YUYV => Ok(2),
+        c => Err(Fail::arg(format!(
+            "pixel_format {c} : VQ_PIXEL_Y8 ou VQ_PIXEL_YUYV attendu"
+        ))),
+    }
+}
+
+/// Code de la table unique pour une issue de la soumission ; `yuyv` : seul le message d'un
+/// tampon trop court en dépend (celui d'une image Y8 est celui de la 3.0).
+fn submit_code(out: FastSubmit, yuyv: bool) -> Res<i32> {
+    let (status, message) = match out {
+        FastSubmit::Accepted => return Ok(VQ_OK),
+        FastSubmit::SkippedStandby => return Ok(VQ_SKIPPED),
+        FastSubmit::RefusedQueueFull => (
+            VQ_E_QUEUE_FULL,
+            "[QUEUE_FULL] file d'entrée pleine : image perdue (comptée)",
+        ),
+        FastSubmit::InvalidArgument => {
+            return Err(Fail::arg("dimensions ou pas de ligne invalides"))
+        }
+        FastSubmit::BufferTooSmall if yuyv => (
+            VQ_E_BUFFER_TOO_SMALL,
+            "[BUFFER_TOO_SMALL] image YUYV plus courte que (height - 1) * row_stride + 2 * width",
+        ),
+        FastSubmit::BufferTooSmall => (
+            VQ_E_BUFFER_TOO_SMALL,
+            "[BUFFER_TOO_SMALL] plan Y plus court que (height - 1) * row_stride + width",
+        ),
+        FastSubmit::Paused => (VQ_E_PAUSED, "[PAUSED] réception en pause : image refusée"),
+        FastSubmit::Closed => (VQ_E_CLOSED, "[CLOSED] réception finalisée ou fermée"),
+        FastSubmit::UnknownSource => (VQ_E_INVALID_STATE, "[INVALID_STATE] source inconnue"),
+        FastSubmit::Internal => (
+            VQ_E_INTERNAL,
+            "[INTERNAL] erreur interne pendant la soumission",
+        ),
+    };
+    Err(Fail::new(status, message))
+}
+
 impl Rx {
-    /// Soumet une image (plan Y emprunté).
+    /// Soumet une image (plan Y emprunté, pas de pixel 1).
     pub fn submit(&self, f: &FastFrame<'_>) -> Res<i32> {
-        let code =
-            match self.session.submit(f) {
-                FastSubmit::Accepted => VQ_OK,
-                FastSubmit::SkippedStandby => VQ_SKIPPED,
-                FastSubmit::RefusedQueueFull => {
-                    return Err(Fail::new(
-                        VQ_E_QUEUE_FULL,
-                        "[QUEUE_FULL] file d'entrée pleine : image perdue (comptée)",
-                    ))
-                }
-                FastSubmit::InvalidArgument => {
-                    return Err(Fail::arg("dimensions ou pas de ligne invalides"))
-                }
-                FastSubmit::BufferTooSmall => return Err(Fail::new(
-                    VQ_E_BUFFER_TOO_SMALL,
-                    "[BUFFER_TOO_SMALL] plan Y plus court que (height - 1) * row_stride + width",
-                )),
-                FastSubmit::Paused => {
-                    return Err(Fail::new(
-                        VQ_E_PAUSED,
-                        "[PAUSED] réception en pause : image refusée",
-                    ))
-                }
-                FastSubmit::Closed => {
-                    return Err(Fail::new(
-                        VQ_E_CLOSED,
-                        "[CLOSED] réception finalisée ou fermée",
-                    ))
-                }
-                FastSubmit::UnknownSource => {
-                    return Err(Fail::new(
-                        VQ_E_INVALID_STATE,
-                        "[INVALID_STATE] source inconnue",
-                    ))
-                }
-                FastSubmit::Internal => {
-                    return Err(Fail::new(
-                        VQ_E_INTERNAL,
-                        "[INTERNAL] erreur interne pendant la soumission",
-                    ))
-                }
-            };
-        Ok(code)
+        submit_code(self.session.submit(f), false)
+    }
+
+    /// Soumet une image de pas de pixel 1 ou 2 (luminance de YUYV, `VQ_PIXEL_YUYV`).
+    pub fn submit_strided(&self, f: &FastFrame<'_>) -> Res<i32> {
+        submit_code(self.session.submit_strided(f), f.pixel_stride == 2)
     }
 
     /// Fichier offert en attente d'accord, s'il y en a un, avec son nom complet.
@@ -436,7 +448,9 @@ pub fn result_code(s: &str) -> u32 {
     }
 }
 
-/// Identité de la bibliothèque (JSON).
+/// Identité de la bibliothèque (JSON). `profile_details` (ABI 3.1, ajouté à côté de `profiles`,
+/// inchangé) : pour chaque profil lu, son identifiant, sa révision et l'octet de version de son
+/// bandeau, pris dans le code du profil (`vq-ff1`, par la façade).
 pub fn engine_info_json() -> String {
     serde_json::json!({
         "library": "vorqalux_rx",
@@ -446,7 +460,12 @@ pub fn engine_info_json() -> String {
         "abi_minor": ABI_MINOR,
         "experimental": true,
         "direction": "rx",
-        "profiles": ["FF1"],
+        "profiles": [facade::ff1::PROFILE_ID],
+        "profile_details": [{
+            "id": facade::ff1::PROFILE_ID,
+            "revision": facade::ff1::PROFILE_REVISION,
+            "banner_version": facade::ff1::VERSION,
+        }],
         "accelerations": [],
         "runtime": facade::runtime::version(),
     })
@@ -456,6 +475,14 @@ pub fn engine_info_json() -> String {
 /// Sessions persistées d'un magasin (JSON), sans poignée.
 pub fn sessions_json(root: &str) -> Res<String> {
     facade::runtime::list_sessions_json(&PathBuf::from(root)).map_err(fail)
+}
+
+/// Sens d'un fichier livré et vérifié (ADR 0019) : JSON `vorqalux-delivered-1` de la règle
+/// unique du cœur (`vorqalux_rx::delivered::classify_delivered`, fonction pure, sans fichier ni
+/// réseau), sans seconde implémentation. Au-delà de 64 Kio, la règle rend `file` sans lire la
+/// suite.
+pub fn classify_delivered_json(name: &str, bytes: &[u8]) -> String {
+    facade::delivered::classify_delivered(name, bytes).to_json()
 }
 
 /// Supprime une session persistée.
@@ -538,6 +565,66 @@ mod tests {
         assert_eq!(cut("abc", 5), "abc");
         assert_eq!(cut("éé", 3), "é");
         assert_eq!(cut("aé", 2), "a");
+    }
+
+    /// Relecture du 2026-12-21 (m2) : codes ET messages de toutes les issues de la soumission
+    /// d'une image Y8 figés à l'octet (ceux de la 3.0, regroupés dans `submit_code` par la 3.1) ;
+    /// seul le message d'un tampon trop court diffère pour une image YUYV.
+    #[test]
+    fn submit_outcomes_keep_the_3_0_codes_and_messages() {
+        let y8 = |o| submit_code(o, false);
+        assert_eq!(y8(FastSubmit::Accepted), Ok(VQ_OK));
+        assert_eq!(y8(FastSubmit::SkippedStandby), Ok(VQ_SKIPPED));
+        let want = [
+            (
+                FastSubmit::RefusedQueueFull,
+                VQ_E_QUEUE_FULL,
+                "[QUEUE_FULL] file d'entrée pleine : image perdue (comptée)",
+            ),
+            (
+                FastSubmit::InvalidArgument,
+                VQ_E_INVALID_ARGUMENT,
+                "[INVALID_ARGUMENT] dimensions ou pas de ligne invalides",
+            ),
+            (
+                FastSubmit::BufferTooSmall,
+                VQ_E_BUFFER_TOO_SMALL,
+                "[BUFFER_TOO_SMALL] plan Y plus court que (height - 1) * row_stride + width",
+            ),
+            (
+                FastSubmit::Paused,
+                VQ_E_PAUSED,
+                "[PAUSED] réception en pause : image refusée",
+            ),
+            (
+                FastSubmit::Closed,
+                VQ_E_CLOSED,
+                "[CLOSED] réception finalisée ou fermée",
+            ),
+            (
+                FastSubmit::UnknownSource,
+                VQ_E_INVALID_STATE,
+                "[INVALID_STATE] source inconnue",
+            ),
+            (
+                FastSubmit::Internal,
+                VQ_E_INTERNAL,
+                "[INTERNAL] erreur interne pendant la soumission",
+            ),
+        ];
+        for (o, status, message) in want {
+            assert_eq!(y8(o), Err(Fail::new(status, message)), "{o:?}");
+            if o != FastSubmit::BufferTooSmall {
+                assert_eq!(submit_code(o, true), y8(o), "{o:?} (YUYV)");
+            }
+        }
+        assert_eq!(
+            submit_code(FastSubmit::BufferTooSmall, true),
+            Err(Fail::new(
+                VQ_E_BUFFER_TOO_SMALL,
+                "[BUFFER_TOO_SMALL] image YUYV plus courte que (height - 1) * row_stride + 2 * width"
+            ))
+        );
     }
 
     #[test]

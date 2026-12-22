@@ -580,6 +580,88 @@ fn row_stride_is_honoured() {
     assert_eq!(got, reference);
 }
 
+/// ABI C 3.1 (luminance de YUYV) : `submit_strided` avec un pas de pixel 2 rend les mêmes états
+/// que le plan compact, quels que soient les octets intercalés ; ses bornes (pas de ligne et
+/// tampon comptés en pixels de deux octets, pas de pixel nul) sont des refus comptés, jamais une
+/// panique, pour un appelant direct du pipeline.
+#[test]
+fn pixel_stride_two_is_honoured_and_bounded() {
+    let s = stream(3, 23);
+    let cfg = realtime_cfg(2, 2);
+    let reference = offline(cfg.receiver, &s);
+    let (w, h) = (s.cam.sw, s.cam.sh);
+    let stride = 2 * w + 6;
+    let interleave = |y8: &[u8]| {
+        let mut out = vec![0x55u8; (h - 1) * stride + 2 * w];
+        for y in 0..h {
+            for x in 0..w {
+                out[y * stride + 2 * x] = y8[y * w + x];
+                out[y * stride + 2 * x + 1] = (x * 7 + y) as u8;
+            }
+        }
+        out
+    };
+    let mut rt = Ff1Realtime::start(cfg).unwrap();
+    for k in 0..s.frames.len() {
+        let image = interleave(&s.frames[k]);
+        assert_eq!(
+            rt.submit_strided(
+                FramePlane {
+                    luma: &image,
+                    width: w,
+                    height: h,
+                    row_stride: stride,
+                    index: k as u64,
+                    ts: Some(s.ts[k]),
+                    dropped_before: 0,
+                },
+                2
+            ),
+            Submit::Accepted
+        );
+    }
+    let st = rt.finish();
+    let mut got = Vec::new();
+    while let Some(e) = rt.try_recv() {
+        if let RealtimeEvent::State(e) = e {
+            got.push(key(&e.state));
+        }
+    }
+    assert!(!reference.is_empty());
+    assert_eq!(got, reference);
+    assert_eq!(st.refused_invalid, 0);
+    // Bornes : tampon court d'un octet, pas de ligne sous 2 × largeur, pas de pixel nul.
+    let image: &'static [u8] = interleave(&s.frames[0]).leak();
+    let mut rt = Ff1Realtime::start(RealtimeConfig::default()).unwrap();
+    let plane = |luma: &'static [u8], row_stride| FramePlane {
+        luma,
+        width: w,
+        height: h,
+        row_stride,
+        index: 0,
+        ts: None,
+        dropped_before: 0,
+    };
+    let short = &image[..image.len() - 1];
+    assert_eq!(
+        rt.submit_strided(plane(short, stride), 2),
+        Submit::RefusedInvalid
+    );
+    let tight: &'static [u8] = vec![0u8; (h - 1) * (2 * w - 1) + 2 * w].leak();
+    assert_eq!(
+        rt.submit_strided(plane(tight, 2 * w - 1), 2),
+        Submit::RefusedInvalid
+    );
+    assert_eq!(
+        rt.submit_strided(plane(image, stride), 0),
+        Submit::RefusedInvalid
+    );
+    assert_eq!(rt.submit_strided(plane(image, stride), 2), Submit::Accepted);
+    let st = rt.finish();
+    assert_eq!(st.refused_invalid, 3);
+    assert_eq!(st.accepted, 1);
+}
+
 #[test]
 fn ldpc_worker_matches_offline_and_honours_the_iteration_cap() {
     use vq_fast::ff1::{DecodeJob, Ff1Assembly, Ff1DecodeStage, LdpcWorker};

@@ -35,6 +35,8 @@ fn lib() -> Lib {
         abi: (crate::sender::ABI_MAJOR, crate::sender::ABI_MINOR),
         call_all: "tout_tx.c",
         min_functions: 19,
+        // TxNative n'a pas de liste figée (précision du 2026-12-20 de l'ADR 0018 : non visée).
+        frozen_jni: None,
     }
 }
 

@@ -9,7 +9,9 @@
 //! 4. programme qui appelle CHAQUE fonction, compilé en C ET en C++ et lancé ;
 //! 5. symboles réellement exportés par la bibliothèque construite (`dumpbin` sous MSVC, `nm`
 //!    ailleurs) : exactement les fonctions de l'en-tête et les fonctions JNI du SDK ;
-//! 6. fonctions JNI : mêmes noms ET mêmes types que les `external fun` du Kotlin ;
+//! 6. fonctions JNI : mêmes noms ET mêmes types que les `external fun` du Kotlin ; pour
+//!    `RxNative` (ABI 3.1), égales en outre à la liste FIGÉE des symboles et signatures JNI
+//!    (`crates/capi/rx/jni_rxnative.txt`), qui ne change qu'à la main ;
 //! 7. `VqStatus` du SDK Kotlin : exactement les codes de la table `vq_abi::status`.
 //!
 //! Sans compilateur C : échec, sauf si `VQ_CAPI_SANS_COMPILATEUR` autorise le saut (NOT RUN dit).
@@ -51,6 +53,9 @@ pub struct Lib {
     pub call_all: &'static str,
     /// Nombre minimal de fonctions attendues.
     pub min_functions: usize,
+    /// Liste figée des fonctions JNI (texte de `jni_rxnative.txt`), ou `None` si la classe n'en a
+    /// pas (`TxNative`).
+    pub frozen_jni: Option<&'static str>,
 }
 
 fn header_text() -> String {
@@ -419,6 +424,8 @@ pub fn jni_signatures(lib: &Lib) {
         lib.kotlin_class
     )))
     .expect("classe Kotlin");
+    // Déclarations en commentaire ignorées (relecture du 2026-12-21, m4).
+    let kt = kotlin_without_comments(&kt);
     let mut kotlin = BTreeMap::new();
     for part in kt.split("external fun ").skip(1) {
         let name = part.split('(').next().unwrap().trim().to_string();
@@ -490,6 +497,233 @@ pub fn jni_signatures(lib: &Lib) {
     for (name, sig) in &rust {
         assert_eq!(&kotlin[name], sig, "types JNI de {name}");
     }
+    // Liste figée (ABI 3.1, précision du 2026-12-20 de l'ADR 0018) : l'accord du Kotlin et du
+    // Rust ne suffit plus, un changement fait des deux côtés doit aussi changer la liste.
+    if let Some(frozen) = lib.frozen_jni {
+        let bad = frozen_jni_problems(&kt, frozen);
+        assert!(
+            bad.is_empty(),
+            "fonctions JNI de {} différentes de la liste figée (changer la liste À LA MAIN, avec \
+             le numéro d'ABI et le CHANGELOG.md) :\n{}",
+            lib.kotlin_class,
+            bad.join("\n")
+        );
+        let mut symbols = jni_symbols(lib);
+        symbols.sort();
+        let mut listed: Vec<String> = frozen_entries(frozen).into_iter().map(|(s, _)| s).collect();
+        listed.sort();
+        assert_eq!(symbols, listed, "symboles JNI du Rust = liste figée");
+    }
+}
+
+/// Descripteur JVM d'un type Kotlin des déclarations `external fun` (signature JNI).
+fn kotlin_to_descriptor(t: &str) -> String {
+    match t.trim().trim_end_matches('?') {
+        "" | "Unit" => "V",
+        "Int" => "I",
+        "Long" => "J",
+        "Double" => "D",
+        "String" => "Ljava/lang/String;",
+        "ByteArray" => "[B",
+        "LongArray" => "[J",
+        "ByteBuffer" => "Ljava/nio/ByteBuffer;",
+        other => panic!("type Kotlin sans descripteur JNI : {other}"),
+    }
+    .to_string()
+}
+
+/// Fonctions JNI déclarées par une classe Kotlin : symbole exporté
+/// (`Java_<paquet>_<classe>_<nom>`, paquet et classe lus dans le texte) et signature JNI
+/// (`(I[B)J`…), triées par symbole.
+pub fn kotlin_jni_entries(kt: &str) -> Vec<(String, String)> {
+    let kt = &kotlin_without_comments(kt);
+    let package = kt
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("package "))
+        .expect("ligne package")
+        .trim()
+        .to_string();
+    let class = kt
+        .lines()
+        .find_map(|l| {
+            let l = l.trim_start();
+            l.strip_prefix("internal object ")
+                .or_else(|| l.strip_prefix("object "))
+        })
+        .expect("déclaration « object <Classe> »")
+        .split(|c: char| !c.is_alphanumeric())
+        .next()
+        .unwrap()
+        .to_string();
+    let mut out = Vec::new();
+    for part in kt.split("external fun ").skip(1) {
+        let name = part.split('(').next().unwrap().trim();
+        // Les noms courts JNI changent `_` en `_1` : aucun nom n'en a, la liste suppose donc
+        // qu'il n'y en a pas.
+        assert!(
+            !name.contains('_') && !package.contains('_') && !class.contains('_'),
+            "« _ » dans un nom JNI : à échapper"
+        );
+        let open = part.find('(').unwrap();
+        let close = part.find(')').unwrap();
+        let params: String = part[open + 1..close]
+            .split(',')
+            .map(str::trim)
+            .filter(|p| !p.is_empty())
+            .map(|p| kotlin_to_descriptor(p.split_once(':').expect("nom: type").1))
+            .collect();
+        let after = part[close + 1..].trim_start();
+        let ret = after
+            .strip_prefix(':')
+            .map(|r| r.lines().next().unwrap().trim())
+            .unwrap_or("");
+        out.push((
+            format!("Java_{}_{class}_{name}", package.replace('.', "_")),
+            format!("({params}){}", kotlin_to_descriptor(ret)),
+        ));
+    }
+    out.sort();
+    out
+}
+
+/// Lignes de la liste figée : `symbole signature` (commentaires `#` et lignes vides ignorés),
+/// triées par symbole.
+pub fn frozen_entries(frozen: &str) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = frozen
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .map(|l| {
+            let (s, sig) = l.split_once(' ').expect("« symbole signature »");
+            (s.to_string(), sig.trim().to_string())
+        })
+        .collect();
+    out.sort();
+    out
+}
+
+/// Écarts entre les fonctions JNI déclarées par `kt` et la liste figée `frozen` : fonction
+/// ajoutée, retirée, renommée (dont un changement de classe ou de paquet) ou de signature
+/// changée.
+pub fn frozen_jni_problems(kt: &str, frozen: &str) -> Vec<String> {
+    let declared: BTreeMap<String, String> = kotlin_jni_entries(kt).into_iter().collect();
+    let listed: BTreeMap<String, String> = frozen_entries(frozen).into_iter().collect();
+    let mut bad = Vec::new();
+    for (s, sig) in &declared {
+        match listed.get(s) {
+            None => bad.push(format!("déclarée, absente de la liste : {s} {sig}")),
+            Some(l) if l != sig => bad.push(format!("signature changée : {s} {l} -> {sig}")),
+            Some(_) => {}
+        }
+    }
+    for (s, sig) in &listed {
+        if !declared.contains_key(s) {
+            bad.push(format!("listée, plus déclarée : {s} {sig}"));
+        }
+    }
+    bad
+}
+
+/// Texte Kotlin sans ses commentaires (`//` jusqu'à la fin de la ligne, `/* … */` et KDoc, sans
+/// imbrication) ; les chaînes entre guillemets sont gardées telles quelles. Les sauts de ligne
+/// restent, pour que les lignes gardent leur place.
+pub fn kotlin_without_comments(kt: &str) -> String {
+    let mut out = String::with_capacity(kt.len());
+    let mut chars = kt.chars().peekable();
+    let mut in_string = false;
+    while let Some(c) = chars.next() {
+        if in_string {
+            out.push(c);
+            match c {
+                '\\' => {
+                    if let Some(n) = chars.next() {
+                        out.push(n);
+                    }
+                }
+                '"' => in_string = false,
+                _ => {}
+            }
+            continue;
+        }
+        match (c, chars.peek()) {
+            ('"', _) => {
+                in_string = true;
+                out.push(c);
+            }
+            ('/', Some('/')) => {
+                for n in chars.by_ref() {
+                    if n == '\n' {
+                        out.push('\n');
+                        break;
+                    }
+                }
+            }
+            ('/', Some('*')) => {
+                chars.next();
+                let mut prev = ' ';
+                for n in chars.by_ref() {
+                    if n == '\n' {
+                        out.push('\n');
+                    }
+                    if prev == '*' && n == '/' {
+                        break;
+                    }
+                    prev = n;
+                }
+            }
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// Le contrôle de la liste figée repère un type changé, une fonction ajoutée, une fonction
+/// retirée et une classe renommée (texte Kotlin d'essai, pas celui du dépôt).
+pub fn frozen_jni_check_catches_changes() {
+    let kt = "package com.vorqalux.sdk.internal\n\ninternal object RxNative {\n    \
+              @JvmStatic external fun nativeAbiVersion(): Int\n    \
+              @JvmStatic external fun nativeOpen(\n        root: String,\n        \
+              sha: ByteArray?,\n        budget: Long,\n    ): Long\n    \
+              @JvmStatic external fun nativeSubmit(h: Long, plane: ByteBuffer): Int\n}\n";
+    let frozen = "# essai\n\
+                  Java_com_vorqalux_sdk_internal_RxNative_nativeAbiVersion ()I\n\
+                  Java_com_vorqalux_sdk_internal_RxNative_nativeOpen (Ljava/lang/String;[BJ)J\n\
+                  Java_com_vorqalux_sdk_internal_RxNative_nativeSubmit (JLjava/nio/ByteBuffer;)I\n";
+    assert_eq!(frozen_jni_problems(kt, frozen), Vec::<String>::new());
+    let changed = kt.replace("budget: Long", "budget: Int");
+    let bad = frozen_jni_problems(&changed, frozen);
+    assert_eq!(bad.len(), 1, "{bad:?}");
+    assert!(bad[0].starts_with("signature changée"), "{bad:?}");
+    let added = kt.replace("}\n", "    @JvmStatic external fun nativeNew(): Int\n}\n");
+    let bad = frozen_jni_problems(&added, frozen);
+    assert_eq!(bad.len(), 1, "{bad:?}");
+    assert!(bad[0].contains("nativeNew"), "{bad:?}");
+    let removed = kt.replace("    @JvmStatic external fun nativeAbiVersion(): Int\n", "");
+    let bad = frozen_jni_problems(&removed, frozen);
+    assert_eq!(bad.len(), 1, "{bad:?}");
+    assert!(bad[0].starts_with("listée, plus déclarée"), "{bad:?}");
+    let renamed = kt.replace("object RxNative", "object RxNative2");
+    assert_eq!(frozen_jni_problems(&renamed, frozen).len(), 6);
+    // Déclaration mise en commentaire, en ligne ou en bloc : elle ne compte plus.
+    for commented in [
+        kt.replace(
+            "    @JvmStatic external fun nativeAbiVersion(): Int\n",
+            "    // @JvmStatic external fun nativeAbiVersion(): Int\n",
+        ),
+        kt.replace(
+            "    @JvmStatic external fun nativeAbiVersion(): Int\n",
+            "    /* @JvmStatic external fun nativeAbiVersion(): Int */\n",
+        ),
+    ] {
+        let bad = frozen_jni_problems(&commented, frozen);
+        assert_eq!(bad.len(), 1, "{bad:?}");
+        assert!(bad[0].starts_with("listée, plus déclarée"), "{bad:?}");
+    }
+    // Un « // » dans une chaîne n'est pas un commentaire.
+    assert_eq!(
+        kotlin_without_comments("val u = \"https://x\" // fin\nval v = 1 /* a\nb */ + 2\n"),
+        "val u = \"https://x\" \nval v = 1 \n + 2\n"
+    );
 }
 
 /// Contrôle 7 : `VqStatus` du SDK Kotlin (`Vorqalux.kt`) : exactement les codes de la table

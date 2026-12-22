@@ -14,5 +14,12 @@ export ANDROID_NDK_HOME="$ANDROID_HOME\ndk\29.0.14033849"
 export GRADLE_USER_HOME='D:\dev\VORQALUX\.toolchain\gradle'
 # Répertoire de build unique hors du dépôt (surchargeable par agent pour éviter les verrous).
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-D:/dev/VORQALUX/.target/main}"
+# Dossier de base lu par quelques essais seulement (IND-I1-34, crates/testsupport/dossier_essais.rs) :
+# aides communes des essais de vq-ffi et deux essais de vorqalux-rx (sous-dossier ffi-tests), les
+# trois essais de volume ignorés par défaut, et research/lab/tools/test_seance.py. Les autres
+# essais écrivent ailleurs (dossier de construction, dossier temporaire du système). Sur D:, comme
+# avant la règle, parce que C: a manqué de place (essais de volume : 1 Gio et plus) : chaque essai
+# qui la lit y garde son chemin d'avant (ffi-tests, work/lab/tmp-tests-seance du labo, volume).
+export VQ_TEST_TMP="${VQ_TEST_TMP:-D:/dev/VORQALUX/work}"
     ;;
 esac

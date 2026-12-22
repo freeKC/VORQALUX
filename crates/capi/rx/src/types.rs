@@ -12,6 +12,8 @@ pub const VQRX_CONSENT_EXPECTED_SHA256: u32 = 1;
 
 /// `VQ_PIXEL_Y8`.
 pub const VQ_PIXEL_Y8: u32 = 1;
+/// `VQ_PIXEL_YUYV` (ABI 3.1, valeur de `PUBLIC_API_DESIGN.md` § 7.2).
+pub const VQ_PIXEL_YUYV: u32 = 6;
 
 /// `VQRX_FRAME_HAS_TIMESTAMP`.
 pub const VQRX_FRAME_HAS_TIMESTAMP: u32 = 1 << 0;
@@ -22,6 +24,10 @@ pub const VQRX_FRAME_HAS_DROPPED_BEFORE: u32 = 1 << 2;
 
 /// `VQRX_OFFER_RESUMABLE`.
 pub const VQRX_OFFER_RESUMABLE: u32 = 1 << 0;
+
+/// `VQRX_DELIVERED_HEAD_BYTES` (ABI 3.1) : octets du début d'un fichier livré qui suffisent à
+/// `vqrx_classify_delivered` (borne d'affichage d'un texte de la règle, plus un).
+pub const VQRX_DELIVERED_HEAD_BYTES: u32 = (facade::delivered::MAX_TEXT_BYTES + 1) as u32;
 
 /// `VQRX_STATE_*`.
 pub const VQRX_STATE_UNKNOWN: u32 = 0;
@@ -55,6 +61,7 @@ pub const CONSTANTS: &[(&str, u32)] = &[
     ("VQRX_CONSENT_MANUAL", VQRX_CONSENT_MANUAL),
     ("VQRX_CONSENT_EXPECTED_SHA256", VQRX_CONSENT_EXPECTED_SHA256),
     ("VQ_PIXEL_Y8", VQ_PIXEL_Y8),
+    ("VQ_PIXEL_YUYV", VQ_PIXEL_YUYV),
     ("VQRX_FRAME_HAS_TIMESTAMP", VQRX_FRAME_HAS_TIMESTAMP),
     ("VQRX_FRAME_HAS_FRAME_NUMBER", VQRX_FRAME_HAS_FRAME_NUMBER),
     (
@@ -62,6 +69,7 @@ pub const CONSTANTS: &[(&str, u32)] = &[
         VQRX_FRAME_HAS_DROPPED_BEFORE,
     ),
     ("VQRX_OFFER_RESUMABLE", VQRX_OFFER_RESUMABLE),
+    ("VQRX_DELIVERED_HEAD_BYTES", VQRX_DELIVERED_HEAD_BYTES),
     ("VQRX_STATE_UNKNOWN", VQRX_STATE_UNKNOWN),
     ("VQRX_STATE_SEARCHING", VQRX_STATE_SEARCHING),
     ("VQRX_STATE_MANIFEST_PENDING", VQRX_STATE_MANIFEST_PENDING),

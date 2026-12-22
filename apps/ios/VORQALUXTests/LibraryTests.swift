@@ -10,8 +10,12 @@ final class LibraryTests: XCTestCase {
     func testABIAndIdentity() throws {
         XCTAssertNoThrow(try RxSession.checkABI())
         XCTAssertNoThrow(try TxSession.checkABI())
-        XCTAssertEqual(vqrx_abi_version(), (VQ.abiMajor << 16) | VQ.abiMinor)
-        XCTAssertEqual(vqtx_abi_version(), (VQ.abiMajor << 16) | VQ.abiMinor)
+        // Majeure attendue, mineure au moins celle que demande l'application (VQ.abiMinor) : la
+        // bibliothèque liée peut être plus récente (3.1 et suivantes, ajouts seulement).
+        XCTAssertEqual(vqrx_abi_version() >> 16, VQ.abiMajor)
+        XCTAssertGreaterThanOrEqual(vqrx_abi_version() & 0xFFFF, VQ.abiMinor)
+        XCTAssertEqual(vqtx_abi_version() >> 16, VQ.abiMajor)
+        XCTAssertGreaterThanOrEqual(vqtx_abi_version() & 0xFFFF, VQ.abiMinor)
         let info = CText.read { vqrx_engine_info_json($0, $1, $2) }
         XCTAssertEqual(info.status, VQ.ok)
         XCTAssertTrue(info.text?.contains("\"abi_major\":3") == true, info.text ?? "")
@@ -35,7 +39,11 @@ final class LibraryTests: XCTestCase {
 
     func testLinkedLibraryIdentity() {
         let lines = EngineInfo.lines()
-        XCTAssertEqual(lines.first, "ABI : réception 3.0, émission 3.0")
+        // Versions de la bibliothèque liée, quelles qu'elles soient (3.0, 3.1…).
+        func abi(_ v: UInt32) -> String { "\(v >> 16).\(v & 0xFFFF)" }
+        let expected = "ABI : réception \(abi(vqrx_abi_version())), émission \(abi(vqtx_abi_version()))"
+        XCTAssertEqual(lines.first, expected)
+        XCTAssertTrue(lines.first?.hasPrefix("ABI : réception 3.") == true, lines.first ?? "")
         XCTAssertEqual(lines.count, 3)
     }
 

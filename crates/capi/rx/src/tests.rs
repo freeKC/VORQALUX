@@ -70,9 +70,11 @@ fn tempdir() -> tempfile::TempDir {
 
 #[test]
 fn version_and_abi_check() {
-    assert_eq!(vqrx_abi_version(), 3 << 16);
+    assert_eq!(vqrx_abi_version(), (3 << 16) | 1);
+    // Un hôte écrit pour la 3.0 est accepté par la 3.1 ; une mineure future ne l'est pas.
     assert_eq!(vqrx_check_abi(3, 0), VQ_OK);
-    assert_eq!(vqrx_check_abi(3, 1), VQ_E_ABI_MISMATCH);
+    assert_eq!(vqrx_check_abi(3, 1), VQ_OK);
+    assert_eq!(vqrx_check_abi(3, 2), VQ_E_ABI_MISMATCH);
     assert_eq!(vqrx_check_abi(2, 0), VQ_E_ABI_MISMATCH);
     assert!(last_error().starts_with("[ABI_MISMATCH]"));
     // Identité en deux temps.

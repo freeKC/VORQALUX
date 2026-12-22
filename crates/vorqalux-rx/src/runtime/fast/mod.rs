@@ -104,6 +104,8 @@ pub mod fast_codes {
     pub const SKIPPED_STANDBY: i32 = 1;
 }
 
+/// Plus grand pas de pixel admis par [`FastSession::submit_strided`] (2 : luminance de YUYV).
+pub const MAX_PIXEL_STRIDE: u32 = 2;
 /// Attente maximale du fil d'ingestion entre deux tours (ms).
 const TICK_MS: u64 = 50;
 /// Attente maximale sur UN canal quand plusieurs sources sont en marche et que le tour précédent
@@ -249,7 +251,8 @@ pub struct FastFrame<'a> {
     pub height: u32,
     /// Pas de ligne (octets).
     pub row_stride: u32,
-    /// Pas de pixel (1 seulement : plan Y de `YUV_420_888`).
+    /// Pas de pixel en octets : 1 (plan Y de `YUV_420_888`, plan Y8) ; 2 admis par
+    /// [`FastSession::submit_strided`] seulement (luminance entrelacée d'une image YUYV).
     pub pixel_stride: u32,
     /// Horodatage capteur (ns).
     pub timestamp_ns: Option<i64>,
@@ -269,7 +272,7 @@ pub enum FastSubmit {
     RefusedQueueFull,
     /// Dimensions, pas de ligne ou pas de pixel invalides.
     InvalidArgument,
-    /// Tampon plus court que `(height − 1)·row_stride + width`.
+    /// Tampon plus court que `(height − 1)·row_stride + width·pixel_stride`.
     BufferTooSmall,
     /// Réception en pause.
     Paused,
@@ -839,6 +842,22 @@ impl FastSession {
         self.submit_source(0, f, &meta)
     }
 
+    /// Comme [`Self::submit`], mais admet aussi un pas de pixel de 2 : luminance entrelacée d'une
+    /// image YUYV (`Y0 U Y1 V`, un octet de luminance sur deux), extraite à la copie dans le
+    /// tampon de la file, sans copie intermédiaire. Chaque pixel occupe `pixel_stride` octets :
+    /// `row_stride ≥ width·pixel_stride`, tampon d'au moins `(height − 1)·row_stride +
+    /// width·pixel_stride` octets. Avec un pas de 1, exactement [`Self::submit`]. Employée par
+    /// l'interface C (`VQ_PIXEL_YUYV`, ABI 3.1) ; [`Self::submit`] et [`Self::submit_source`]
+    /// gardent le refus de tout pas autre que 1 (liaisons JNI inchangées).
+    pub fn submit_strided(&self, f: &FastFrame<'_>) -> FastSubmit {
+        let meta = ObservationMeta {
+            capture_number: f.frame_number,
+            timestamp_ns: f.timestamp_ns,
+            ..ObservationMeta::default()
+        };
+        self.submit_source_with(0, f, &meta, MAX_PIXEL_STRIDE)
+    }
+
     /// Soumet une image à la source `index` (EXPÉRIMENTAL, multi-sources) avec ses métadonnées
     /// d'observation (journalisées, sans logique) ; même contrat que [`Self::submit`] : jamais
     /// d'attente du traitement, seuls des verrous courts de CETTE source, aucune allocation.
@@ -849,15 +868,29 @@ impl FastSession {
         f: &FastFrame<'_>,
         meta: &ObservationMeta,
     ) -> FastSubmit {
+        self.submit_source_with(index, f, meta, 1)
+    }
+
+    /// [`Self::submit_source`] avec le plus grand pas de pixel admis (`max_pixel_stride`).
+    fn submit_source_with(
+        &self,
+        index: u32,
+        f: &FastFrame<'_>,
+        meta: &ObservationMeta,
+        max_pixel_stride: u32,
+    ) -> FastSubmit {
         let sh = &*self.shared;
         let Some(slot) = sh.slot(index as usize) else {
             sh.unknown_source_submits.fetch_add(1, Ordering::AcqRel);
             return FastSubmit::UnknownSource;
         };
         let t0 = Instant::now();
-        let out = self.submit_inner(slot, f, meta.generation);
+        let out = self.submit_inner(slot, f, meta.generation, max_pixel_stride);
         let ms = t0.elapsed().as_secs_f64() * 1e3;
         let now = sh.now_ms();
+        // Image entrelacée (YUYV, `submit_strided` seulement) : messages à elle ; ceux d'un plan
+        // Y (pas de pixel 1, et tout appel de `submit` ou `submit_source`) ne changent pas.
+        let yuyv = max_pixel_stride > 1 && f.pixel_stride == 2;
         let mut s = lock(&slot.submit);
         let fr = &mut s.frames;
         fr.submitted += 1;
@@ -872,11 +905,19 @@ impl FastSession {
             }
             FastSubmit::InvalidArgument => {
                 fr.refused_invalid += 1;
-                Some("plan Y invalide (dimensions, pas de ligne ou pas de pixel)")
+                Some(if yuyv {
+                    "image YUYV invalide (dimensions, largeur ou pas de ligne)"
+                } else {
+                    "plan Y invalide (dimensions, pas de ligne ou pas de pixel)"
+                })
             }
             FastSubmit::BufferTooSmall => {
                 fr.refused_buffer_too_small += 1;
-                Some("tampon plus court que le plan Y annoncé")
+                Some(if yuyv {
+                    "tampon plus court que l'image YUYV annoncée"
+                } else {
+                    "tampon plus court que le plan Y annoncé"
+                })
             }
             FastSubmit::Paused => {
                 fr.refused_paused += 1;
@@ -927,6 +968,7 @@ impl FastSession {
         slot: &SourceSlot,
         f: &FastFrame<'_>,
         generation: Option<u64>,
+        max_pixel_stride: u32,
     ) -> FastSubmit {
         let sh = &*self.shared;
         if sh.stopping.load(Ordering::Acquire) {
@@ -942,13 +984,18 @@ impl FastSession {
             || f.height < 2
             || f.width > MAX_DIMENSION
             || f.height > MAX_DIMENSION
-            || f.pixel_stride != 1
-            || f.row_stride < f.width
+            || f.pixel_stride == 0
+            || f.pixel_stride > max_pixel_stride
+            || u64::from(f.row_stride) < u64::from(f.width) * u64::from(f.pixel_stride)
         {
             return FastSubmit::InvalidArgument;
         }
         let (w, h, stride) = (f.width as usize, f.height as usize, f.row_stride as usize);
-        let need = (h - 1).checked_mul(stride).and_then(|n| n.checked_add(w));
+        let ps = f.pixel_stride as usize;
+        // Pas de pixel 1 : `(h − 1)·stride + w`, comme avant.
+        let need = (h - 1)
+            .checked_mul(stride)
+            .and_then(|n| n.checked_add(w * ps));
         if need.is_none_or(|n| f.luma.len() < n) {
             return FastSubmit::BufferTooSmall;
         }
@@ -989,7 +1036,7 @@ impl FastSession {
                 FastSubmit::Closed
             };
         };
-        match catch_unwind(AssertUnwindSafe(|| rt.submit(plane))) {
+        match catch_unwind(AssertUnwindSafe(|| rt.submit_strided(plane, ps))) {
             Ok(Submit::Accepted) => FastSubmit::Accepted,
             Ok(Submit::RefusedQueueFull) => FastSubmit::RefusedQueueFull,
             Ok(Submit::RefusedInvalid) => FastSubmit::InvalidArgument,
@@ -1886,17 +1933,9 @@ mod tests {
     fn an_ingestion_delay_neither_puts_to_sleep_nor_counts_as_a_stall() {
         use vorqalux_cli::capture::CaptureReader;
         use vorqalux_cli::fastsynth::{self, FastSynthOptions};
-        let base = std::env::var_os("VQ_TEST_TMP")
-            .map(std::path::PathBuf::from)
-            .unwrap_or_else(|| std::path::PathBuf::from("D:/dev/VORQALUX/work/ffi-tests"));
-        let base = if std::fs::create_dir_all(&base).is_ok() {
-            base
-        } else {
-            std::env::temp_dir()
-        };
         let dir = tempfile::Builder::new()
             .prefix("vqffi-fast-ingest-delay-")
-            .tempdir_in(base)
+            .tempdir_in(crate::dossier_essais::dossier_de_suite("ffi-tests"))
             .unwrap();
         let cap = dir.path().join("cap");
         let mut o = FastSynthOptions::new(cap.clone());
@@ -1966,5 +2005,92 @@ mod tests {
         assert_eq!(x.standby.entries, 0, "{:?}", x.standby);
         assert!(!x.standby.exempt && x.standby.enabled);
         assert_eq!(x.stalls.count, 0, "{:?}", x.stalls);
+    }
+
+    /// ABI C 3.1 (`VQ_PIXEL_YUYV`) : pas de pixel 2 admis par `submit_strided` SEULEMENT, avec
+    /// ses bornes (pas de ligne et tampon comptés en pixels de deux octets) ; `submit` et
+    /// `submit_source` refusent toujours tout pas autre que 1 (liaisons JNI inchangées).
+    #[test]
+    fn a_pixel_stride_of_two_is_admitted_by_submit_strided_only() {
+        let dir = tempfile::Builder::new()
+            .prefix("vqrx-pas-de-pixel-")
+            .tempdir()
+            .unwrap();
+        let s = FastSession::create(&dir.path().join("m"), "").unwrap();
+        let (w, h) = (64u32, 48u32);
+        let buf = vec![128u8; (2 * w * h) as usize];
+        fn f(luma: &[u8], w: u32, stride: u32, ps: u32) -> FastFrame<'_> {
+            FastFrame {
+                luma,
+                width: w,
+                height: 48,
+                row_stride: stride,
+                pixel_stride: ps,
+                timestamp_ns: None,
+                frame_number: None,
+                dropped_before: None,
+            }
+        }
+        let buf = buf.as_slice();
+        // Pas 2 : refusé par submit et submit_source, admis par submit_strided.
+        assert_eq!(s.submit(&f(buf, w, 2 * w, 2)), FastSubmit::InvalidArgument);
+        assert_eq!(
+            s.submit_source(0, &f(buf, w, 2 * w, 2), &ObservationMeta::default()),
+            FastSubmit::InvalidArgument
+        );
+        assert_eq!(s.submit_strided(&f(buf, w, 2 * w, 2)), FastSubmit::Accepted);
+        // Pas 1 par submit_strided : comme submit.
+        assert_eq!(s.submit_strided(&f(buf, w, w, 1)), FastSubmit::Accepted);
+        // Bornes du pas 2 : pas de ligne sous 2·largeur, tampon d'une ligne trop court, pas 0 ou 3.
+        assert_eq!(
+            s.submit_strided(&f(buf, w, 2 * w - 1, 2)),
+            FastSubmit::InvalidArgument
+        );
+        let court = &buf[..(2 * w * (h - 1) + 2 * w - 1) as usize];
+        assert_eq!(
+            s.submit_strided(&f(court, w, 2 * w, 2)),
+            FastSubmit::BufferTooSmall
+        );
+        let juste = &buf[..(2 * w * (h - 1) + 2 * w) as usize];
+        assert_eq!(
+            s.submit_strided(&f(juste, w, 2 * w, 2)),
+            FastSubmit::Accepted
+        );
+        for ps in [0, 3] {
+            assert_eq!(
+                s.submit_strided(&f(buf, w / 4, 2 * w, ps)),
+                FastSubmit::InvalidArgument,
+                "pas {ps}"
+            );
+        }
+        let v = s.snapshot().unwrap();
+        assert_eq!(v.frames.accepted, 3);
+        assert_eq!(v.frames.refused_invalid, 5);
+        assert_eq!(v.frames.refused_buffer_too_small, 1);
+        // Messages : ceux d'un plan Y inchangés pour submit et submit_source (même avec un pas 2) ;
+        // propres à YUYV pour une image entrelacée passée à submit_strided.
+        let last = |s: &FastSession| s.snapshot_json().unwrap();
+        assert_eq!(
+            s.submit_strided(&f(buf, w, 2 * w - 1, 2)),
+            FastSubmit::InvalidArgument
+        );
+        assert!(last(&s).contains("image YUYV invalide"), "{}", last(&s));
+        assert_eq!(s.submit(&f(buf, w, 2 * w, 2)), FastSubmit::InvalidArgument);
+        assert!(
+            last(&s).contains("plan Y invalide (dimensions, pas de ligne ou pas de pixel)"),
+            "{}",
+            last(&s)
+        );
+        assert_eq!(
+            s.submit_strided(&f(court, w, 2 * w, 2)),
+            FastSubmit::BufferTooSmall
+        );
+        assert!(last(&s).contains("tampon plus court que l'image YUYV annoncée"));
+        assert_eq!(
+            s.submit(&f(&buf[..10], w, w, 1)),
+            FastSubmit::BufferTooSmall
+        );
+        assert!(last(&s).contains("tampon plus court que le plan Y annoncé"));
+        s.close();
     }
 }

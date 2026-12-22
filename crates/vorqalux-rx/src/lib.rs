@@ -223,6 +223,9 @@ pub mod ff1 {
         Ff1ReceiverConfig, Ff1Step, FrameReport, NeighborEqConfig, StateDecoded, StateReport,
         TrackingOptions, TypeFilter,
     };
+    /// Identité du profil lu (ABI C 3.1, `profile_details` de `vqrx_engine_info_json`) :
+    /// identifiant, révision (FF1-H, ADR 0014) et octet de version du bandeau (`0xF1`).
+    pub use vq_fast::ff1::{PROFILE_ID, PROFILE_REVISION, VERSION};
     pub use vq_fast::front::FrameInput;
     pub use vq_rx::ff1::{
         ff1_limits, BlockOutcome, BlockRefusal, Ff1Ingest, Ff1IngestStats, IngestObserver,
@@ -274,3 +277,9 @@ pub mod interne {
     pub use vq_rx::{Funnel, FunnelGeometry, FunnelRates, PhyCounters};
     pub use vq_wire::ManifestV1;
 }
+
+/// Dossiers des essais qui écrivent des fichiers (`VQ_TEST_TMP`, sinon le dossier temporaire du
+/// système), règle commune aux crates qui l'incluent ; compilé pour les essais seulement.
+#[cfg(test)]
+#[path = "../../testsupport/dossier_essais.rs"]
+mod dossier_essais;

@@ -49,12 +49,14 @@ int main(int argc, char **argv) {
   vqrx_result r = VQRX_RESULT_INIT;
   uint8_t id[32];
   uint8_t plan[64 * 48];
+  uint8_t entrelace[2 * 64 * 48];
   size_t n = 0;
   char tampon[4096];
   if (argc < 2) return 2;
   magasin = argv[1];
   memset(id, 7, sizeof id);
   memset(plan, 128, sizeof plan);
+  memset(entrelace, 128, sizeof entrelace);
 
   if (vqrx_abi_version() != (((uint32_t)VQ_ABI_MAJOR << 16) | VQ_ABI_MINOR)) { printf("ECHEC version\n"); echecs++; }
   attendu("check_abi", vqrx_check_abi(VQ_ABI_MAJOR, VQ_ABI_MINOR), VQ_OK);
@@ -77,6 +79,17 @@ int main(int argc, char **argv) {
   fr.data = plan;
   fr.len = sizeof plan;
   attendu("submit_frame", vqrx_submit_frame(rx, &fr), VQ_OK);
+  /* 3.1 : même image en YUYV (Y0 U Y1 V), puis largeur impaire et pas de ligne trop court. */
+  fr.pixel_format = VQ_PIXEL_YUYV;
+  fr.row_stride = 2 * 64;
+  fr.data = entrelace;
+  fr.len = sizeof entrelace;
+  attendu("submit_frame yuyv", vqrx_submit_frame(rx, &fr), VQ_OK);
+  fr.width = 63;
+  attendu("submit_frame yuyv impaire", vqrx_submit_frame(rx, &fr), VQ_E_INVALID_ARGUMENT);
+  fr.width = 64;
+  fr.row_stride = 64;
+  attendu("submit_frame yuyv pas", vqrx_submit_frame(rx, &fr), VQ_E_INVALID_ARGUMENT);
   attendu("pending_offer", vqrx_pending_offer(rx, &offre), VQ_NO_EVENT);
   attendu("confirm", vqrx_confirm(rx, id), VQ_E_UNKNOWN_SESSION);
   attendu("progress", vqrx_progress(rx, &p), VQ_OK);
@@ -95,6 +108,16 @@ int main(int argc, char **argv) {
     attendu("sessions_json", vqrx_sessions_json(magasin, strlen(magasin), tampon, sizeof tampon, &m), VQ_OK);
   }
   attendu("delete_session", vqrx_delete_session(magasin, strlen(magasin), id), VQ_E_UNKNOWN_SESSION);
+  {
+    /* 3.1 : sens d'un fichier livré, sans poignée (appel en deux temps). */
+    static const char nom[] = "partage.txt";
+    static const char lien[] = "https://example.com/";
+    size_t m = 0;
+    attendu("classify_delivered", vqrx_classify_delivered(nom, strlen(nom), (const uint8_t *)lien, strlen(lien), NULL, 0, &m), VQ_E_BUFFER_TOO_SMALL);
+    attendu("classify_delivered", vqrx_classify_delivered(nom, strlen(nom), (const uint8_t *)lien, strlen(lien), tampon, sizeof tampon, &m), VQ_OK);
+    if (strstr(tampon, "\"kind\":\"link\"") == NULL || strlen(tampon) + 1 != m) { printf("ECHEC classify : %s\n", tampon); echecs++; }
+    attendu("classify_delivered nul", vqrx_classify_delivered(NULL, 3, NULL, 0, tampon, sizeof tampon, &m), VQ_E_INVALID_ARGUMENT);
+  }
 
   if (echecs == 0) printf("TOUT OK\n");
   return echecs == 0 ? 0 : 1;

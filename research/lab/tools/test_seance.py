@@ -43,8 +43,10 @@ lecture retenue et en lecture stricte, clause (a) sur la GMI avec égaliseur («
 elle), GC-E1 à 19 s, décisions du registre tranchées.
 
 Environnement : VQLAB (défaut D:/dev/VORQALUX/.target/lab/release/vqlab.exe, utilisé tel quel),
-VQ_TEST_TMP (dossier de base, défaut <dépôt>/../work/lab/tmp-tests-seance ; chaque lancement y crée
-son propre sous-dossier run-<pid>-…, effacé à la fin),
+VQ_TEST_TMP (dossier de base des essais, IND-I1-34, absolue ; vide = absente : ceux-ci écrivent dans son sous-dossier
+tmp-tests-seance du sous-dossier « lab » ; sans elle, <dépôt>/../work/lab/tmp-tests-seance ;
+tools/env.sh la pose à D:/dev/VORQALUX/work, donc même dossier ; chaque lancement y crée son
+propre sous-dossier run-<pid>-…, effacé à la fin),
 VQ_SEANCE1_DIR (dossier de la séance 1, LU seulement ; tests sautés s'il manque), VQ_BASH (Git Bash).
 """
 import glob
@@ -68,8 +70,12 @@ FAKE = HERE + "/fakephone"
 ST = HERE + "/seance1/sessiontool.py"
 CHECK = HERE + "/seance1/check_run.py"
 VQLAB = os.environ.get("VQLAB", "D:/dev/VORQALUX/.target/lab/release/vqlab.exe")
-BASE = os.environ.get("VQ_TEST_TMP") or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(LAB))), "work", "lab",
-                                                       "tmp-tests-seance").replace("\\", "/")
+_VQ_TEST_TMP = os.environ.get("VQ_TEST_TMP")  # vide = absente, relative = refus (IND-I1-34)
+if _VQ_TEST_TMP and not os.path.isabs(_VQ_TEST_TMP):
+    raise SystemExit(f"VQ_TEST_TMP={_VQ_TEST_TMP} : chemin relatif refusé (les essais écriraient sous "
+                     "le dossier courant) ; donner un chemin absolu, ou retirer la variable")
+BASE = os.path.join(_VQ_TEST_TMP or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(LAB))), "work"),
+                    "lab", "tmp-tests-seance").replace("\\", "/")
 # Dossier PROPRE à ce lancement (deux lancements simultanés ne partagent rien, ni ne s'effacent).
 os.makedirs(BASE, exist_ok=True)
 WORK = tempfile.mkdtemp(prefix=f"run-{os.getpid()}-", dir=BASE).replace("\\", "/")

@@ -1,7 +1,7 @@
 //! Contrôle de `vorqalux.h` contre la bibliothèque de réception : voir
 //! `crates/capi/testsupport/entete_checks.rs` (fonctions et types, macros, champs, décalages et
 //! tailles vus par le compilateur C en C et en C++, programme qui appelle chaque fonction, symboles
-//! exportés, signatures JNI).
+//! exportés, signatures JNI et liste figée des fonctions JNI de `RxNative`).
 
 use std::mem::{offset_of, size_of};
 
@@ -41,7 +41,10 @@ fn lib() -> Lib {
         ],
         abi: (crate::receiver::ABI_MAJOR, crate::receiver::ABI_MINOR),
         call_all: "tout_rx.c",
-        min_functions: 18,
+        min_functions: 19,
+        // ABI 3.1 : liste figée des fonctions JNI de RxNative (précision du 2026-12-20 de
+        // l'ADR 0018).
+        frozen_jni: Some(include_str!("../jni_rxnative.txt")),
     }
 }
 
@@ -95,9 +98,17 @@ fn a_missing_cpp_compiler_is_named() {
     check::missing_cpp_compiler_is_named();
 }
 
+/// Mêmes noms et mêmes types JNI dans `RxNative.kt` et dans le Rust, et égaux à la liste figée
+/// `crates/capi/rx/jni_rxnative.txt` (ABI 3.1) : un changement de signature, même fait des deux
+/// côtés, fait échouer cet essai.
 #[test]
 fn jni_functions_match_the_kotlin_declarations() {
     check::jni_signatures(&lib());
+}
+
+#[test]
+fn the_frozen_jni_list_check_catches_changes() {
+    check::frozen_jni_check_catches_changes();
 }
 
 /// Les tailles de `types.rs` sont celles des structures listées ici.

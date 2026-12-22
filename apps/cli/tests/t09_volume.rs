@@ -1,7 +1,10 @@
 //! T09 (DOSSIER §12) : gros fichier LOGIQUE de bout en bout, sans lecture intégrale en RAM.
 //!
-//! Source pseudo-aléatoire (SplitMix64 seedé) générée en flux dans `D:/dev/VORQALUX/work/`
-//! (ou `VQ_WORK_DIR`), transmise par `vorqalux-lab logical` (binaire en sous-processus) avec 10 %
+//! Source pseudo-aléatoire (SplitMix64 seedé) générée en flux dans `VQ_WORK_DIR`, sinon
+//! `VQ_TEST_TMP`, sinon le dossier de construction (`CARGO_TARGET_TMPDIR`), jamais le dossier
+//! temporaire du système (souvent en mémoire hors Windows) ; vide = absente, relative = échec
+//! (`crates/testsupport/dossier_essais.rs`) ; `D:/dev/VORQALUX/work` sur le poste avec
+//! `tools/env.sh`. Transmise par `vorqalux-lab logical` (binaire en sous-processus) avec 10 %
 //! de pertes de paquets indépendantes, puis supprimée. Le test vérifie le SHA-256 final (relu
 //! par la CLI) contre celui calculé pendant la génération, relève le pic de RSS mesuré par le
 //! binaire et le débit, et écrit `research/reports/T09_logical_<N>GiB.md`.
@@ -11,17 +14,17 @@
 //! 10 Gio : `VQ_T09_GIB=10 cargo test -p vorqalux-lab --release --test t09_volume -- --ignored --nocapture`
 
 mod common;
+#[path = "../../../crates/testsupport/dossier_essais.rs"]
+mod dossier_essais;
 
 use std::fmt::Write as _;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use common::{random_file, repo_root, run_json, s};
 
 fn work_dir() -> PathBuf {
-    std::env::var_os("VQ_WORK_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("D:/dev/VORQALUX/work"))
+    dossier_essais::dossier_de_volume("VQ_WORK_DIR", Path::new(env!("CARGO_TARGET_TMPDIR")))
         .join(format!("t09-{}", std::process::id()))
 }
 

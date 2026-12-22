@@ -57,6 +57,13 @@ pub use render::{render_state, Ff1Renderer, RenderError};
 
 /// Octet de version du bandeau FF1 (lab-frame écrit 2 : aucune confusion).
 pub const VERSION: u8 = 0xF1;
+/// Identifiant du profil (ADR 0014 § 1 : FF1, EXPÉRIMENTAL HISTORIQUE), tel que l'annoncent les
+/// sorties d'identité (`profile_details` de `vqrx_engine_info_json` et `vqtx_engine_info_json`).
+pub const PROFILE_ID: &str = "FF1";
+/// Révision du profil que lit et écrit ce code (ADR 0014 § 1 : FF1-H, « révision H de FF1 »,
+/// sessions à types mêlés). La révision H n'a pas changé [`VERSION`] (ADR 0014, contexte,
+/// point 2) : seul ce champ la distingue dans les sorties d'identité.
+pub const PROFILE_REVISION: &str = "H";
 /// Drapeau « mode mire » : charges publiques ([`mire_payload`]), aucun fichier, étiquette nulle.
 pub const FLAG_MIRE: u8 = 0x01;
 /// Drapeau « session à types mêlés » (ADR 0012, révision FF1-H § 2) : l'octet [7] de chaque

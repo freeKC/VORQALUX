@@ -36,6 +36,12 @@
 #      2026-12-18) : oracle Python indépendant de la règle du contenu livré (ADR 0019), relu sur
 #      les vecteurs écrits à la main et sur le corpus engendré ; sans python dans le PATH : NOT
 #      RUN au bilan (les autres contrôles Python échouent alors de toute façon).
+#   5 septies. python tools/check_chemins_essais.py  BLOQUANT (IND-I1-34) : aucune lettre de
+#      lecteur en dur (« D:/… », « C:\\… ») dans les littéraux de chaîne du code Rust de crates/,
+#      apps/ et examples/ (hors Windows, ce serait un dossier relatif créé dans l'arbre source par
+#      les essais) ; exemptions courtes et commentées dans le script.
+#   5 octies. python tools/test_check_chemins_essais.py  BLOQUANT : essais négatifs de ce contrôle
+#      (faux dépôt git temporaire).
 #   6. WebAssembly (MIG-9a), BLOQUANT : cargo build --target wasm32-unknown-unknown
 #      --no-default-features de vq-wire, vq-content, vq-fountain, vq-frame, vq-softfec, vq-p0,
 #      vq-ff1, vq-sched (depuis MIG-9b), vq-phy et vq-fast (depuis MIG-9d), vq-rx (depuis MIG-9c),
@@ -292,6 +298,10 @@ if [ "$wasm_seul" = 0 ]; then
   grep -E '^(exemptés|check_links)' "$sortie/check_links.txt" | sed 's/^/      /'
   etape test_check_links oui py tools/test_check_links.py
   tail -1 "$sortie/test_check_links.txt" | sed 's/^/      /'
+  etape check_chemins_essais oui py tools/check_chemins_essais.py
+  tail -1 "$sortie/check_chemins_essais.txt" | sed 's/^/      /'
+  etape test_check_chemins_essais oui py tools/test_check_chemins_essais.py
+  tail -1 "$sortie/test_check_chemins_essais.txt" | sed 's/^/      /'
   if command -v python > /dev/null 2>&1; then
     etape oracle_contenu_livre oui py crates/rx/tests/contenu_livre/oracle.py --check
     tail -2 "$sortie/oracle_contenu_livre.txt" | sed 's/^/      /'

@@ -7,6 +7,11 @@
  * (option --sha256), puis finalise : le fichier reconstruit est publié dans le magasin.
  *
  *   vqrx_recevoir IMAGES MAGASIN [--oui] [--sha256 HEX64] [--json BILAN.json] [--interrompre N]
+ *                 [--yuyv]
+ *
+ * --yuyv : soumet chaque image comme le ferait une webcam YUY2 (VQ_PIXEL_YUYV, ABI 3.1) : la
+ * luminance entrelacée avec des octets de couleur (Y0 U Y1 V), sans extraction par l'hôte. La
+ * réception est la même qu'en Y8.
  *
  * --interrompre N : après N images, ferme la réception sans la finaliser (comme une application
  * arrêtée) ; la session acceptée reste dans le magasin et ne reprendra, à la prochaine ouverture,
@@ -104,6 +109,8 @@ int main(int argc, char **argv) {
   unsigned char tete[16];
   uint32_t w, h;
   uint8_t *plan;
+  uint8_t *entrelace = NULL;
+  int yuyv = 0;
   vqrx_config cfg = VQRX_CONFIG_INIT;
   vqrx_receiver rx = 0;
   vq_status s;
@@ -117,7 +124,7 @@ int main(int argc, char **argv) {
   static const char avance[] = "{\"input_queue\": 4096, \"degrade\": false, \"fingerprint\": true}";
 
   if (argc < 3) {
-    fprintf(stderr, "usage : %s IMAGES MAGASIN [--oui] [--sha256 HEX64] [--json BILAN]\n", argv[0]);
+    fprintf(stderr, "usage : %s IMAGES MAGASIN [--oui] [--sha256 HEX64] [--json BILAN] [--yuyv]\n", argv[0]);
     return 2;
   }
   images = argv[1];
@@ -132,6 +139,8 @@ int main(int argc, char **argv) {
       bilan = argv[++i];
     } else if (strcmp(argv[i], "--interrompre") == 0 && i + 1 < argc && sscanf(argv[i + 1], "%lu", &interrompre) == 1) {
       i++;
+    } else if (strcmp(argv[i], "--yuyv") == 0) {
+      yuyv = 1;
     } else {
       fprintf(stderr, "option inconnue : %s\n", argv[i]);
       return 2;
@@ -160,8 +169,16 @@ int main(int argc, char **argv) {
     fclose(f);
     return 2;
   }
+  if (yuyv && w % 2 != 0) {
+    fprintf(stderr, "%s : largeur %u impaire, impossible en YUYV (deux pixels par groupe Y0 U Y1 V)\n",
+            images, (unsigned)w);
+    fclose(f);
+    return 2;
+  }
   plan = (uint8_t *)malloc((size_t)w * h);
-  if (plan == NULL) {
+  if (yuyv) entrelace = (uint8_t *)malloc((size_t)w * h * 2);
+  if (plan == NULL || (yuyv && entrelace == NULL)) {
+    free(plan);
     fclose(f);
     return 2;
   }
@@ -180,6 +197,7 @@ int main(int argc, char **argv) {
   if (s != VQ_OK) {
     erreur("vqrx_open", s);
     free(plan);
+    free(entrelace);
     fclose(f);
     return 2;
   }
@@ -193,6 +211,18 @@ int main(int argc, char **argv) {
     fr.row_stride = w;
     fr.data = plan;
     fr.len = (size_t)w * h;
+    if (yuyv) {
+      /* Image YUY2 : Y0 U Y1 V ; la bibliothèque ne lit que la luminance (ABI 3.1). */
+      size_t k;
+      for (k = 0; k < (size_t)w * h; k++) {
+        entrelace[2 * k] = plan[k];
+        entrelace[2 * k + 1] = (uint8_t)((k & 1) != 0 ? 0x30 : 0xC0); /* couleur : sans effet */
+      }
+      fr.pixel_format = VQ_PIXEL_YUYV;
+      fr.row_stride = 2 * w;
+      fr.data = entrelace;
+      fr.len = (size_t)w * h * 2;
+    }
     fr.timestamp_ns = (int64_t)(numero * 8333333u); /* 120 images par seconde */
     fr.frame_number = numero++;
     s = vqrx_submit_frame(rx, &fr);
@@ -229,12 +259,14 @@ int main(int argc, char **argv) {
   if (interrompre > 0 && numero >= interrompre) {
     /* Arrêt sans finalisation : données rendues durables, magasin libéré. */
     free(plan);
+    free(entrelace);
     printf("INTERROMPU %llu\n", (unsigned long long)numero);
     s = vqrx_destroy(rx);
     if (s != VQ_OK) erreur("vqrx_destroy", s);
     return 3;
   }
   free(plan);
+  free(entrelace);
   printf("IMAGES %llu\n", (unsigned long long)numero);
 
   /* 5. Fin : images restantes traitées, fichier publié s'il est complet, SHA-256 relu. */

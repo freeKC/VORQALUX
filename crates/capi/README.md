@@ -1,4 +1,4 @@
-# Interface C de VORQALUX (ABI 3.0, EXPÉRIMENTALE)
+# Interface C de VORQALUX (ABI 3.1, EXPÉRIMENTALE)
 
 Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
 `docs/product/SDK_ARCHITECTURE.md` § 17 ; décisions : `docs/adr/0018-abi-c-experimentale.md`) :
@@ -34,8 +34,19 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   numéro d'ABI et le `CHANGELOG.md` ; marqueur levé, ajouts seulement en mineure. Un intégrateur
   peut compiler `RxNative.kt` tel quel à une étiquette donnée et s'appuyer sur `vqrx_check_abi`.
   L'essai `jni_functions_match_the_kotlin_declarations` garde l'ACCORD entre `RxNative.kt` et le
-  Rust, pas la STABILITÉ d'une version à l'autre ; une liste figée des signatures viendra avec
-  l'ABI 3.1.
+  Rust et, depuis l'ABI 3.1, leur STABILITÉ : il les compare aussi à la liste figée
+  `rx/jni_rxnative.txt` (symbole et signature JNI des 19 fonctions de `RxNative`), qui ne se
+  modifie qu'à la main, avec le numéro d'ABI et le `CHANGELOG.md`. `TxNative` n'a pas de liste
+  figée.
+- ABI 3.1 (2026-12-21, précision du 2026-12-21 de l'ADR 0018), ajouts seulement à la 3.0 :
+  `VQ_PIXEL_YUYV` admis par `vqrx_submit_frame` (luminance extraite à la copie, pas de pixel 2) ;
+  `vqrx_classify_delivered` et `VQRX_DELIVERED_HEAD_BYTES` (texte ou lien reçu, ADR 0019 : la
+  fonction classe, elle n'ouvre rien) ; `profile_details` (`FF1`, révision `H`, bandeau `0xF1`)
+  dans le JSON de `vqrx_engine_info_json` et `vqtx_engine_info_json` ; liste figée des fonctions
+  JNI de `RxNative`. Essais : `rx/src/tests_abi31.rs` (même scène en YUYV et en Y8, cas de la
+  règle par le point d'entrée C), `rx/tests/exemple_c.rs` (exemple C `--yuyv`),
+  `rx/tests/contenu_livre_c.rs` (programme `testsupport/c/classer_rx.c`, en C et en C++).
+  Essayée sous Windows avec MSVC ; sous Linux avec gcc, NOT RUN.
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :
@@ -58,6 +69,24 @@ statique par `tools/build-ios-libs.sh` dans la chaîne Codemagic, et l'applicati
 (`apps/ios`) les emploie ; les essais de la crate n'y sont pas joués. Android : l'application
 passe par ses propres ponts JNI (`crates/ffi`, `crates/ffi-tx`) ; ces bibliothèques ne sont pas
 encore compilées pour Android, ni pour macOS (NOT RUN).
+
+Compilateur des essais C (`testsupport/ccomp.rs`) : celui que la crate `cc` trouve pour la cible,
+ou celui que nomme `CC`. Avec Clang, hors Windows (Linux, macOS) : `CC=clang cargo test -p
+vorqalux-capi-rx -p vorqalux-capi-tx --offline` ; sous Windows, les essais supposent MSVC (un
+Clang de type GNU y recevrait des options d'édition de liens qu'il ne transmet pas à
+`link.exe`). Le C++ passe par le même pilote (`-x c++`), `CXX` n'est pas lue
+(`CXX=clang++` peut être posée, sans effet). Clang sous Linux : NOT RUN à ce jour, aucun obstacle
+trouvé à la lecture.
+
+macOS : NOT RUN. Aucun essai de cette crate n'a tourné sur macOS, ni sur Mac à puce Apple
+(`aarch64-apple-darwin`) ni sur Mac Intel (`x86_64-apple-darwin`). Les deux triplets sont
+connus des essais depuis IND-I1-34 (avant, toute cible autre que Windows MSVC et Linux x86_64 ou
+aarch64 recevait `x86_64-apple-darwin`, ce qui aurait compilé le programme C pour x86_64 sur un
+Mac à puce Apple ; une cible inconnue fait maintenant échouer l'essai avec un message, ou le
+fait sauter avec `VQ_CAPI_SANS_COMPILATEUR=1`).
+Ce que le code prévoit pour macOS, lu et jamais exécuté : bibliothèque `libvorqalux_rx.dylib`
+(et `libvorqalux_tx.dylib`), symboles lus par `nm -gU`, chemin de la bibliothèque passé à
+l'éditeur de liens par `-Wl,-rpath`.
 
 Forme des bibliothèques : `crate-type = ["cdylib"]` seul, exprès (`rx/Cargo.toml`,
 `tx/Cargo.toml`) : le nom de bibliothèque est aussi celui de la façade Rust, et aucune rlib de ce

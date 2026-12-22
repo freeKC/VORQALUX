@@ -46,6 +46,8 @@ pub use vq_ff1::{
     LEVEL_CODES, NOMINAL_STATES_PER_S, PILOT_SPACING, RAMP, STREAM_MIRE, STREAM_PAD, STREAM_PILOT,
     VERSION,
 };
+// Identité du profil (ABI C 3.1, sorties d'identité), même source que `VERSION`.
+pub use vq_ff1::{PROFILE_ID, PROFILE_REVISION};
 
 pub use banner::{BannerError, Ff1Header, SessionKey};
 pub use decode::{

@@ -1,0 +1,32 @@
+# Fonctions JNI de la classe com.vorqalux.sdk.internal.RxNative, exportées par vorqalux_rx :
+# liste FIGÉE de l'ABI 3.1 (précision du 2026-12-20 de docs/adr/0018-abi-c-experimentale.md,
+# IND-I1-35). Une ligne par fonction, triée : symbole exporté, une espace, signature JNI
+# (descripteur de méthode de la JVM : I int, J long, [B byte[], [J long[],
+# Ljava/lang/String; String, Ljava/nio/ByteBuffer; ByteBuffer ; le type rendu après la
+# parenthèse).
+#
+# L'essai jni_functions_match_the_kotlin_declarations (crates/capi/rx/src/entete.rs) compare
+# cette liste aux déclarations de apps/android/sdk/src/main/java/com/vorqalux/sdk/internal/RxNative.kt
+# et aux symboles de crates/capi/rx/src/jni_sdk.rs : une fonction ajoutée, retirée, renommée ou
+# dont un type change le fait échouer, même si le Kotlin et le Rust changent ensemble. Cette liste
+# ne se modifie qu'à la main, avec le numéro d'ABI (VQ_ABI_MINOR, ou VQ_ABI_MAJOR) et une entrée
+# du CHANGELOG.md. TxNative n'a pas de liste figée.
+Java_com_vorqalux_sdk_internal_RxNative_nativeAbiVersion ()I
+Java_com_vorqalux_sdk_internal_RxNative_nativeCheckAbi (II)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeConfirm (J[B)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeDeleteSession (Ljava/lang/String;[B)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeDestroy (J)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeEngineInfoJson ()Ljava/lang/String;
+Java_com_vorqalux_sdk_internal_RxNative_nativeFinalPath (J)Ljava/lang/String;
+Java_com_vorqalux_sdk_internal_RxNative_nativeFinalize (J[J[B[B)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeLastError ()Ljava/lang/String;
+Java_com_vorqalux_sdk_internal_RxNative_nativeLastStatus ()I
+Java_com_vorqalux_sdk_internal_RxNative_nativeOpen (Ljava/lang/String;IJJ[BLjava/lang/String;)J
+Java_com_vorqalux_sdk_internal_RxNative_nativePause (J)I
+Java_com_vorqalux_sdk_internal_RxNative_nativePendingOffer (J[B[B[J)Ljava/lang/String;
+Java_com_vorqalux_sdk_internal_RxNative_nativeProgress (J[J)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeResultJson (J)Ljava/lang/String;
+Java_com_vorqalux_sdk_internal_RxNative_nativeResume (J)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeSessionsJson (Ljava/lang/String;)Ljava/lang/String;
+Java_com_vorqalux_sdk_internal_RxNative_nativeSnapshotJson (J)Ljava/lang/String;
+Java_com_vorqalux_sdk_internal_RxNative_nativeSubmitFrame (JLjava/nio/ByteBuffer;IIIJJI)I

@@ -9,19 +9,29 @@ compiler of the machine and run them. The interface is experimental.
 
 ## Where it stands
 
-The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx` exports 18
+This guide describes ABI 3.1, the one of the sources on the main branch of the repository.
+Everything published so far carries 3.0: the tags of the public repository (3.0 header, 18
+reception functions) and the library inside the iPhone application. No 3.1 library has been
+published or built for iOS. The Android and Windows applications do not use this interface.
+
+The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx` exports 19
 functions prefixed `vqrx_`, `vorqalux_tx` exports 19 prefixed `vqtx_`; no symbol is exported by
-both, so an app can ship one direction only. The ABI is 3.0 and the header says
-`VQ_ABI_EXPERIMENTAL 1`: until that becomes 0, a minor version may still change a signature.
-Any such change is announced by the ABI number and in the changelog. The JNI functions that
+both, so an app can ship one direction only. The ABI is 3.1 and the header says
+`VQ_ABI_EXPERIMENTAL 1`: until that becomes 0, a minor version may still change a signature;
+any such change is announced by the ABI number and in the changelog. Version 3.1 only adds to
+3.0: no signature or structure has changed, and a program written for 3.0 that asks
+`vqrx_check_abi(3, 0)` works as it is. It brings YUYV frames ("Receive" section), recognition of a
+received text or link, and the profile identity in the identity JSON (sections of the same name,
+further down). The JNI functions that
 `vorqalux_rx` exports for the Kotlin class `com.vorqalux.sdk.internal.RxNative`, which work on
 the same handles as the `vqrx_` functions, are part of the same ABI and follow the same rule
 ([android.md](android.md)).
 Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
-2026-12-17). The libraries are also built for iOS (arm64), as a static library, by the pipeline
-that builds the iPhone application, and that application uses them. They have not been built for
-Android or macOS yet.
+2026-12-17, in 3.0). The 3.1 additions have been tried on Windows with MSVC; not yet on Linux. In
+3.0, the libraries were also built for iOS (arm64), as a static library, by the pipeline that
+builds the iPhone application, and that application uses them; 3.1 has not been built for iOS
+yet. They have not been built for Android or macOS yet.
 
 Each library crate declares a dynamic library only (`cdylib`, in `crates/capi/rx/Cargo.toml` and
 `crates/capi/tx/Cargo.toml`), on purpose: the library has the same name as the Rust facade crate
@@ -103,16 +113,30 @@ default; `VQRX_CONSENT_EXPECTED_SHA256` accepts in advance the one file with tha
 
 Then submit images. `vqrx_submit_frame` copies the Y plane and returns at once, from any thread;
 `VQ_E_QUEUE_FULL` means that image was dropped and counted, nothing worse. Frames are 2 to 16384
-pixels on each side. In ABI 3.0 a frame is an 8-bit luminance plane and nothing else
-(`VQ_PIXEL_Y8`): one byte per pixel, `row_stride` bytes from one row to the next (at least
-`width`), and no field for a pixel stride. Any other `pixel_format` returns
-`VQ_E_INVALID_ARGUMENT`. From an NV12 camera, pass the Y plane as it is, with its row stride. From
-YUY2, where luminance and colour are interleaved, extract the luminance into a Y8 plane before the
-call; the VORQALUX Windows application does the same before handing its webcam frames to its
-receiver. Nothing of an offered file is written before `vqrx_confirm`. A session that
+pixels on each side and `pixel_format` says how to read them; there is no pixel stride field, the
+format gives it:
+
+- `VQ_PIXEL_Y8`: an 8-bit luminance plane, one byte per pixel, `row_stride` bytes from one row to
+  the next (at least `width`). From an NV12 camera, pass the Y plane as it is, with its row
+  stride.
+- `VQ_PIXEL_YUYV` (value 6, since 3.1): the YUY2 frame as a webcam delivers it on Windows or
+  Linux, luminance and colour interleaved (`Y0 U Y1 V`), two bytes per pixel. `width` must be
+  even, `row_stride` is at least `2 * width` and the buffer at least
+  `(height - 1) * row_stride + 2 * width` bytes. The library reads the luminance bytes only,
+  extracting them during the copy it makes anyway: the host no longer builds a Y8 plane. The same
+  frame given as YUYV or as Y8 gives the same decoded states and the same file (test
+  `tests_abi31` of `crates/capi/rx` and the C example with `--yuyv`). The byte order cannot be
+  seen in the frame: a UYVY frame (`U Y0 V Y1`) declared as `VQ_PIXEL_YUYV` is accepted, but the
+  library then reads the colour as luminance and nothing is decoded, with no error. Pass only
+  frames where the luminance is in the even bytes.
+
+Any other `pixel_format`, an odd width in YUYV or a row stride that is too short return
+`VQ_E_INVALID_ARGUMENT`; a buffer that is too short returns `VQ_E_BUFFER_TOO_SMALL`. Nothing of an
+offered file is written before `vqrx_confirm`. A session that
 was accepted, then interrupted, comes back as an offer flagged `VQRX_OFFER_RESUMABLE` and resumes
 only after a new `vqrx_confirm` (or if its SHA-256 is the expected one). With `--interrompre N`
 the example stops after N images without finalizing, which is how the tests exercise that path.
+With `--yuyv` it submits every image as YUYV, as a YUY2 webcam would.
 
 <!-- snippet: crates/capi/examples/vqrx_recevoir.c from="/* 4. Images soumises" to="IMAGES %llu" -->
 ```c
@@ -125,6 +149,18 @@ the example stops after N images without finalizing, which is how the tests exer
     fr.row_stride = w;
     fr.data = plan;
     fr.len = (size_t)w * h;
+    if (yuyv) {
+      /* Image YUY2 : Y0 U Y1 V ; la bibliothèque ne lit que la luminance (ABI 3.1). */
+      size_t k;
+      for (k = 0; k < (size_t)w * h; k++) {
+        entrelace[2 * k] = plan[k];
+        entrelace[2 * k + 1] = (uint8_t)((k & 1) != 0 ? 0x30 : 0xC0); /* couleur : sans effet */
+      }
+      fr.pixel_format = VQ_PIXEL_YUYV;
+      fr.row_stride = 2 * w;
+      fr.data = entrelace;
+      fr.len = (size_t)w * h * 2;
+    }
     fr.timestamp_ns = (int64_t)(numero * 8333333u); /* 120 images par seconde */
     fr.frame_number = numero++;
     s = vqrx_submit_frame(rx, &fr);
@@ -161,12 +197,14 @@ the example stops after N images without finalizing, which is how the tests exer
   if (interrompre > 0 && numero >= interrompre) {
     /* Arrêt sans finalisation : données rendues durables, magasin libéré. */
     free(plan);
+    free(entrelace);
     printf("INTERROMPU %llu\n", (unsigned long long)numero);
     s = vqrx_destroy(rx);
     if (s != VQ_OK) erreur("vqrx_destroy", s);
     return 3;
   }
   free(plan);
+  free(entrelace);
   printf("IMAGES %llu\n", (unsigned long long)numero);
 ```
 
@@ -209,6 +247,56 @@ error. `VQRX_RESULT_PASS` is the only status that means you have the file.
 
   /* 6. Fermeture : données durables, magasin libéré. */
   s = vqrx_destroy(rx);
+```
+
+## Recognize a received text or link
+
+Since 3.1, `vqrx_classify_delivered` tells whether a received and verified file is an ordinary
+file, a short text or a single link, following the rule of ADR 0019
+(`docs/adr/0019-textes-et-liens-partages.md`): a name ending in `.txt`, at most 64 KiB of valid
+UTF-8, and a link if that text, with leading and trailing blanks removed, is nothing but an
+accepted `http` or `https` address. It is the function of the receiving core that the JNI bridge
+of the Android application already calls, with no second implementation.
+
+<!-- snippet: crates/capi/include/vorqalux.h from="vq_status vqrx_classify_delivered(" to="char *buf, size_t cap, size_t *needed);" -->
+```c
+vq_status vqrx_classify_delivered(const char *name, size_t name_len,
+                                  const uint8_t *data, size_t len,
+                                  char *buf, size_t cap, size_t *needed);
+```
+
+It takes no handle. Call it after a `VQRX_RESULT_PASS` finalization, with the sanitized name of
+the published file (field `final_file.safe_name` of `vqrx_result_json`) and its bytes: the whole
+file, or its first `VQRX_DELIVERED_HEAD_BYTES` (65,537) bytes, which are enough. It writes, in two
+calls like the other outputs, a one-line JSON with the schema `vorqalux-delivered-1`:
+`"kind":"file"`; `"kind":"text"` with `text`, the text to copy or share as it is, and `display`,
+the rendering to show, where control, invisible and direction characters are replaced by U+FFFD;
+or `"kind":"link"` with `url`, the only address to show and then open, and `host`, to show alone
+on its line. Tolerate extra fields and treat an unknown `kind` as `file`.
+
+It classifies, nothing more. It opens nothing, launches nothing, reads no file, does not touch the
+network and resolves no name. A `link` is an address that follows the grammar of the rule, not an
+opinion on whether the site can be trusted. Open a link only on a gesture of the user and, in that
+gesture, call the function again on the address (a name ending in `.txt`, the bytes of the
+address) and open only the `url` it returns. A name that is not UTF-8, or a null pointer with a
+length, returns `VQ_E_INVALID_ARGUMENT`. The 524 cases of the rule (124 vectors written by hand
+and 400 generated cases) are replayed through the C entry point and by a C program built as C and
+as C++: every answer is the one of the Rust function, byte for byte.
+
+## Identity of the libraries
+
+`vqrx_engine_info_json` and `vqtx_engine_info_json` return the identity of the library:
+`library`, `package`, `version`, `abi_major`, `abi_minor`, `experimental`, `direction`,
+`profiles` and `accelerations`, plus `runtime` for reception, `txlog_format` and `clock` for
+emission. Version 3.1 adds `profile_details`, removing or changing nothing: one object per profile
+of `profiles`, with its identifier `id` (`"FF1"`), its revision `revision` (`"H"`: the FF1-H
+revision, which did not change the version byte of the banner) and `banner_version`, the version
+byte of its banner as a number (241, that is `0xF1`). These values come from the constants of the
+profile's code.
+
+```json
+"profiles": ["FF1"],
+"profile_details": [{"id": "FF1", "revision": "H", "banner_version": 241}]
 ```
 
 ## Send
