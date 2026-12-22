@@ -37,6 +37,11 @@
 //!   (1280 × 720 à 30 i/s, commandes inchangées) et les appliquent d'un clic (« Réglages
 //!   recommandés pour webcam »). Dans tous les cas, chaque commande de la caméra changée par la
 //!   réception est remise dans son état d'avant à la fin (bibliothèque, module `controls`).
+//! * Texte ou lien reçu (ADR 0019) : à la fin, le fil de réception reconnaît le fichier livré et
+//!   revérifié par la règle du cœur ([`received::of_outcome`]) ; le parcours simple montre alors
+//!   « Texte reçu » ou « Lien reçu » ([`received::body`]) au lieu de « Fichier reçu », le
+//!   fichier restant enregistré comme avant. Rien n'est copié ni ouvert sans clic. Les outils
+//!   experts gardent leur écran de fin.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -57,6 +62,7 @@ use crate::brand;
 use crate::cadence::{fr, human_duration, human_size};
 use crate::plain::{self, big_button, details};
 use crate::progress::{self, Reading, Signal};
+use crate::received::{self, Content, EndScreen, Gestures, SystemGestures};
 
 /// Réveil de la boucle d'événements (nouvelle image de l'interface).
 pub type Wake = Arc<dyn Fn() + Send + Sync>;
@@ -373,6 +379,9 @@ pub struct Live {
     /// Dernières lignes d'information de la réception (au plus 40).
     pub notes: Vec<String>,
     pub outcome: Option<Result<RunOutcome, String>>,
+    /// Sens du fichier reçu (texte, lien ou fichier), reconnu par le fil de réception à la fin
+    /// ([`received::of_outcome`]) ; posé avec `outcome`.
+    pub content: Content,
     /// Réponses de l'utilisateur aux fichiers annoncés, pour cette réception.
     pub consent: Consent,
 }
@@ -418,6 +427,7 @@ impl Live {
             reading: None,
             notes: Vec::new(),
             outcome: None,
+            content: Content::File,
             consent: Consent::default(),
         }
     }
@@ -523,8 +533,12 @@ impl RecvJob {
                         r
                     }
                 };
+                // Texte ou lien : reconnu ici, hors du fil de l'interface, sur le fichier livré
+                // et revérifié (ADR 0019) ; rien n'est ouvert ni copié.
+                let content = r.as_ref().map_or(Content::File, received::of_outcome);
                 let mut l = lock(&live2);
                 l.outcome = Some(r);
+                l.content = content;
                 l.phase = Phase::Ended;
                 drop(l);
                 wake();
@@ -643,6 +657,15 @@ pub struct RecvState {
     pub job: Option<RecvJob>,
     /// Issue de la dernière réception.
     pub last: Option<Result<RunOutcome, String>>,
+    /// Sens du fichier de la dernière réception (posé avec `last`) : texte ou lien montrés par
+    /// le parcours simple ([`received::body`]) ; sinon écran de fin habituel.
+    pub content: Content,
+    /// État de l'écran d'un texte ou d'un lien reçu : suite du dernier geste (« Copié », message
+    /// d'échec), délai avant que les boutons répondent, dernier geste de chaque bouton.
+    pub(crate) end: EndScreen,
+    /// Presse-papiers et navigateur, appelés seulement dans un geste (injectés : un espion dans
+    /// les essais, qui n'ouvrent rien et ne touchent pas au presse-papiers du poste).
+    pub gestures: Box<dyn Gestures>,
     /// Dernières lignes de la dernière réception (mode avancé).
     last_notes: Vec<String>,
     pub message: Option<String>,
@@ -679,6 +702,9 @@ impl RecvState {
             picking: false,
             job: None,
             last: None,
+            content: Content::File,
+            end: EndScreen::default(),
+            gestures: Box::new(SystemGestures::default()),
             last_notes: Vec::new(),
             message: None,
             auto_start: false,
@@ -918,13 +944,18 @@ impl RecvState {
         }
         if let Some(j) = self.job.as_mut() {
             if let Some(r) = j.take_outcome() {
-                self.last_notes = std::mem::take(&mut lock(&j.live).notes);
+                let mut l = lock(&j.live);
+                self.last_notes = std::mem::take(&mut l.notes);
+                self.content = std::mem::take(&mut l.content);
+                drop(l);
+                self.end.tap = None;
                 self.last = Some(r);
                 self.job = None;
                 self.drop_preview();
                 if std::mem::take(&mut self.restart_pending) {
                     // Parcours simple : caméra changée en cours de réception.
                     self.last = None;
+                    self.content = Content::File;
                     self.last_notes.clear();
                     self.start(false);
                 }
@@ -1162,6 +1193,11 @@ impl RecvState {
         });
     }
 
+    /// Vrai si l'écran de fin du parcours simple montre un texte ou un lien reçu.
+    pub fn shows_content(&self) -> bool {
+        self.job.is_none() && self.last.is_some() && !self.content.is_file()
+    }
+
     /// Fin de la réception : « Fichier reçu » ou l'issue en langage courant, avec une action.
     fn simple_result(&mut self, ui: &mut egui::Ui) -> bool {
         let Some(r) = self.last.clone() else {
@@ -1171,6 +1207,23 @@ impl RecvState {
         let mut finish = false;
         match &r {
             Ok(o) => match &o.file {
+                Some(f)
+                    if f.manifest_ok && f.expected_ok != Some(false) && !self.content.is_file() =>
+                {
+                    // Texte ou lien reçu (ADR 0019) : montré, rien n'est ouvert ni copié sans
+                    // geste ; le fichier reste enregistré comme avant.
+                    received::body(ui, &self.content, self.gestures.as_mut(), &mut self.end);
+                    ui.add_space(6.0);
+                    ui.label(plain::also_saved(&plain::file_name(&f.path)));
+                    let dir = f.path.parent().map(Path::to_path_buf).unwrap_or_default();
+                    ui.small(format!("{} : {}", plain::SAVED_IN, dir.display()));
+                    ui.horizontal(|ui| {
+                        if ui.add(big_button(plain::OPEN_FOLDER)).clicked() {
+                            open_folder(&dir);
+                        }
+                        finish = ui.add(big_button(plain::FINISH)).clicked();
+                    });
+                }
                 Some(f) if f.manifest_ok && f.expected_ok != Some(false) => {
                     ui.label(
                         RichText::new(plain::RECEIVED)
@@ -1221,6 +1274,8 @@ impl RecvState {
         if finish {
             self.last = None;
             self.message = None;
+            self.content = Content::File;
+            self.end.tap = None;
         }
         finish
     }
@@ -2388,6 +2443,7 @@ mod tests {
             stop_reason: "fichier reconstruit".into(),
             file: file.map(|(ok, dir)| rx::Delivered {
                 path: PathBuf::from(dir).join("photo-vacances.jpg"),
+                safe_name: "photo-vacances.jpg".into(),
                 size: 1_900_000,
                 sha256: "ab".repeat(32),
                 manifest_sha256: "ab".repeat(32),
@@ -2737,10 +2793,6 @@ mod tests {
     /// le canal optique) d'un fichier pseudo-aléatoire de 48 Kio `source.bin`, filmé `seconds`
     /// secondes (sinon la durée par défaut de `fast-synth`) : (jeu, SHA-256).
     fn synth_capture(w: &Work, seconds: Option<f64>) -> (PathBuf, String) {
-        use vorqalux_cli::fastsynth::{self, FastSynthOptions};
-        use vq_fast::ff1::Ff1Format;
-
-        let src = w.0.join("source.bin");
         let mut x = 0x2545_F491_4F6C_DD1Du64;
         let data: Vec<u8> = (0..48 * 1024)
             .map(|_| {
@@ -2750,9 +2802,24 @@ mod tests {
                 (x >> 24) as u8
             })
             .collect();
-        std::fs::write(&src, &data).unwrap();
-        let sha = sha256_hex(&data);
-        let capture = w.0.join("jeu");
+        synth_capture_of(w, "source.bin", &data, seconds)
+    }
+
+    /// Jeu de la caméra SYNTHÉTIQUE (SIMULATION) du fichier `name` de contenu `data`.
+    fn synth_capture_of(
+        w: &Work,
+        name: &str,
+        data: &[u8],
+        seconds: Option<f64>,
+    ) -> (PathBuf, String) {
+        use vorqalux_cli::fastsynth::{self, FastSynthOptions};
+        use vq_fast::ff1::Ff1Format;
+
+        let src = w.0.join("source").join(name);
+        std::fs::create_dir_all(src.parent().unwrap()).unwrap();
+        std::fs::write(&src, data).unwrap();
+        let sha = sha256_hex(data);
+        let capture = w.0.join(format!("jeu-{name}"));
         let mut o = FastSynthOptions::new(capture.clone());
         o.file = Some(src.clone());
         o.format = Ff1Format {
@@ -2785,6 +2852,7 @@ mod tests {
         capture: &Path,
         speed: Option<f64>,
         answer: Option<bool>,
+        expected: (&str, u64),
     ) -> SimpleRun {
         let ctx = egui::Context::default();
         let mut a = st.form.args(false).unwrap();
@@ -2799,6 +2867,9 @@ mod tests {
                 t0.elapsed() < Duration::from_secs(300),
                 "réception trop longue"
             );
+            // Question lue AVANT le dessin : le fil de réception peut l'annoncer entre le dessin
+            // et la lecture (course vue sur un fichier de 34 octets, annoncé très tôt).
+            let question = st.job.as_ref().and_then(RecvJob::question);
             let out = ctx.run_ui(egui::RawInput::default(), |ui| {
                 st.ui_simple(ui, false);
             });
@@ -2810,12 +2881,12 @@ mod tests {
                 break;
             };
             preview = job.preview.stats();
-            if let Some(q) = job.question() {
+            if let Some(q) = question {
                 assert!(
                     texts.iter().any(|t| t.contains(plain::ACCEPT_QUESTION)),
                     "{texts:?}"
                 );
-                assert_eq!((q.name.as_str(), q.size), ("source.bin", 48 * 1024));
+                assert_eq!((q.name.as_str(), q.size), expected);
                 assert!(!answered, "un fichier refusé n'est pas redemandé");
                 // Avant la réponse, aucune réception n'est créée.
                 let l = lock(&job.live);
@@ -2852,7 +2923,8 @@ mod tests {
         st.form.out_dir = w.0.join("recus");
         st.form.data_dir = w.0.join("donnees");
 
-        let r = simple_run(&mut st, &capture, Some(1.0), Some(false));
+        let source = ("source.bin", 48 * 1024);
+        let r = simple_run(&mut st, &capture, Some(1.0), Some(false), source);
         assert!(r.asked, "question posée");
         assert!(r.outcome.file.is_none(), "{}", r.outcome.verdict);
         assert_eq!(
@@ -2869,9 +2941,11 @@ mod tests {
             r.outcome.verdict, r.outcome.images
         );
 
-        let r = simple_run(&mut st, &capture, Some(1.0), Some(true));
+        let r = simple_run(&mut st, &capture, Some(1.0), Some(true), source);
         assert!(r.asked);
         assert_eq!(r.outcome.code, rx::exit::OK, "{}", r.outcome.verdict);
+        // Fichier ordinaire : écran de fin habituel (ADR 0019 : rien ne change pour lui).
+        assert!(st.content.is_file(), "{:?}", st.content);
         let f = r.outcome.file.clone().unwrap();
         assert!(f.manifest_ok);
         assert_eq!(f.sha256, sha);
@@ -2892,7 +2966,7 @@ mod tests {
         );
         assert!(st.preview_tex.is_none(), "aperçu libéré à la fin");
 
-        let r = simple_run(&mut st, &capture, None, None);
+        let r = simple_run(&mut st, &capture, None, None, source);
         assert!(!r.asked, "reprise sans question");
         assert_eq!(r.outcome.code, rx::exit::OK, "{}", r.outcome.verdict);
         assert_eq!(r.outcome.file.unwrap().sha256, sha);
@@ -2938,5 +3012,288 @@ mod tests {
         assert_eq!(o.code, rx::exit::OK);
         assert!(f.manifest_ok);
         assert_eq!(f.sha256, sha.to_ascii_lowercase());
+    }
+
+    /// Issue d'une réception du fichier `name` dans `Recus` (conforme si `ok`).
+    fn outcome_named(name: &str, ok: bool) -> RunOutcome {
+        let mut o = outcome_with(Some((ok, "Recus")), None);
+        let f = o.file.as_mut().unwrap();
+        f.path = PathBuf::from("Recus").join(name);
+        f.safe_name = name.into();
+        f.size = 34;
+        o
+    }
+
+    /// Clic simulé sur le texte `label` (pointeur, appui, relâchement), image par image, à
+    /// l'horloge d'egui (aucune attente) : l'écran est montré depuis plus d'une seconde (boutons
+    /// actifs, geste précédent assez loin).
+    fn click(ctx: &egui::Context, st: &mut RecvState, label: &str) -> bool {
+        let mut finish = false;
+        let mut frame = |st: &mut RecvState, dt: f64, events: Vec<egui::Event>| {
+            let input = egui::RawInput {
+                time: Some(ctx.input(|i| i.time) + dt),
+                events,
+                ..Default::default()
+            };
+            let out = ctx.run_ui(input, |ui| finish |= st.ui_simple(ui, false));
+            let at = text_center(&out, label);
+            out.drop_without_applying_deltas();
+            at
+        };
+        frame(st, 0.1, Vec::new());
+        let at = frame(st, 1.1, Vec::new()).unwrap_or_else(|| panic!("« {label} » absent"));
+        frame(st, 0.1, vec![egui::Event::PointerMoved(at)]);
+        let press = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(st, 0.1, vec![press(true)]);
+        frame(st, 0.1, vec![press(false)]);
+        frame(st, 0.1, Vec::new());
+        finish
+    }
+
+    /// Parcours simple, fin de réception : écran « Texte reçu » et « Lien reçu » pour un
+    /// fichier conforme, jamais pour un fichier non conforme ; écran d'un fichier ordinaire
+    /// inchangé, texte pour texte ; rien n'est copié ni ouvert sans clic ; « Terminer » efface
+    /// le contenu reçu.
+    #[test]
+    fn simple_result_shows_text_and_link_and_keeps_the_file_screen() {
+        let mut st = RecvState::new(wake());
+        // Caméra fictive : aucune énumération des caméras du poste.
+        st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+        let spy = received::Spy::new(true);
+        st.gestures = Box::new(spy.clone());
+        let ctx = egui::Context::default();
+        ctx.set_visuals(crate::brand::visuals());
+        let draw = |st: &mut RecvState, name: &str| -> Vec<String> {
+            let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                st.ui_simple(ui, false);
+            });
+            let texts = plain::shapes_text(&out);
+            out.drop_without_applying_deltas();
+            println!("== {name}");
+            for t in &texts {
+                println!("   {t}");
+            }
+            plain::assert_plain(&texts, name);
+            texts
+        };
+        // Fichier ordinaire : exactement l'écran d'avant (textes dessinés, dans l'ordre).
+        st.last = Some(Ok(outcome_with(Some((true, "Recus")), None)));
+        st.content = Content::File;
+        let file_screen = draw(&mut st, "Recevoir : fichier reçu");
+        let expected: Vec<String> = [
+            plain::RECEIVED,
+            "photo-vacances.jpg (1,9 Mo)",
+            "Enregistré dans : Recus",
+            plain::OPEN_FOLDER,
+            plain::FINISH,
+            plain::DETAILS,
+        ]
+        .map(String::from)
+        .into();
+        assert_eq!(file_screen, expected);
+        // Texte vide classé texte par le cœur : montré comme un fichier.
+        st.content = Content::from_core(vorqalux_rx::delivered::classify_delivered(
+            "partage.txt",
+            b" \n",
+        ));
+        assert_eq!(draw(&mut st, "Recevoir : texte blanc"), expected);
+
+        // Texte.
+        st.last = Some(Ok(outcome_named("partage.txt", true)));
+        st.content = Content::from_core(vorqalux_rx::delivered::classify_delivered(
+            "partage.txt",
+            "Rendez-vous à 18 h\u{202E}fdp.exe".as_bytes(),
+        ));
+        let t = draw(&mut st, "Recevoir : texte reçu").join("\n");
+        for w in [
+            plain::TEXT_RECEIVED,
+            plain::COPY,
+            &plain::also_saved("partage.txt"),
+            "Enregistré dans : Recus",
+            plain::OPEN_FOLDER,
+            plain::FINISH,
+            "Rendez-vous à 18 h\u{FFFD}fdp.exe",
+        ] {
+            assert!(t.contains(w), "{w} absent : {t}");
+        }
+        assert!(
+            !t.contains('\u{202E}') && !t.contains(plain::RECEIVED),
+            "{t}"
+        );
+        // Lien.
+        st.last = Some(Ok(outcome_named("lien.txt", true)));
+        st.content = Content::from_core(vorqalux_rx::delivered::classify_delivered(
+            "lien.txt",
+            b"https://example.com/page?q=1#haut\n",
+        ));
+        let t = draw(&mut st, "Recevoir : lien reçu").join("\n");
+        for w in [
+            plain::LINK_RECEIVED,
+            plain::LINK_SITE,
+            "example.com",
+            plain::LINK_ADDRESS,
+            "https://example.com/page?q=1#haut",
+            plain::LINK_CHECK,
+            plain::OPEN_LINK,
+            plain::COPY_ADDRESS,
+            &plain::also_saved("lien.txt"),
+            plain::OPEN_FOLDER,
+            plain::FINISH,
+        ] {
+            assert!(t.contains(w), "{w} absent : {t}");
+        }
+        for _ in 0..5 {
+            draw(&mut st, "Recevoir : lien reçu (images suivantes)");
+        }
+        assert!(spy.calls().is_empty(), "rien sans clic : {:?}", spy.calls());
+        // Fichier NON conforme, même avec un lien posé : écran d'erreur, ni lien ni bouton.
+        st.last = Some(Ok(outcome_named("lien.txt", false)));
+        let t = draw(&mut st, "Recevoir : lien non conforme").join("\n");
+        assert!(t.contains(plain::BAD_FILE), "{t}");
+        for w in [plain::LINK_RECEIVED, plain::OPEN_LINK, "example.com"] {
+            assert!(!t.contains(w), "{w} : {t}");
+        }
+        // Clic : un seul lancement, l'adresse du cœur ; puis « Terminer » efface le contenu.
+        st.last = Some(Ok(outcome_named("lien.txt", true)));
+        assert!(!click(&ctx, &mut st, plain::OPEN_LINK));
+        assert_eq!(
+            spy.calls(),
+            vec![("open", "https://example.com/page?q=1#haut".to_string())]
+        );
+        assert!(click(&ctx, &mut st, plain::FINISH));
+        assert!(st.content.is_file() && st.last.is_none());
+        assert_eq!(spy.calls().len(), 1);
+    }
+
+    /// Deux réceptions de suite sans « Terminer » : le « Copié » du premier texte ne s'affiche
+    /// pas sur le second, dont les boutons attendent de nouveau.
+    #[test]
+    fn a_new_reception_forgets_the_previous_gesture() {
+        let mut st = RecvState::new(wake());
+        st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+        let spy = received::Spy::new(true);
+        st.gestures = Box::new(spy.clone());
+        let ctx = egui::Context::default();
+        let draw = |st: &mut RecvState| {
+            let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                st.ui_simple(ui, false);
+            });
+            let texts = plain::shapes_text(&out).join("\n");
+            out.drop_without_applying_deltas();
+            texts
+        };
+        // Fin d'une réception du texte `body`, reprise par l'écran comme dans l'application.
+        let receive = |st: &mut RecvState, body: &str| {
+            st.last = None;
+            st.job = Some(fake_job(Phase::Receiving, Vec::new()));
+            draw(st);
+            {
+                let mut l = lock(&st.job.as_ref().unwrap().live);
+                l.outcome = Some(Ok(outcome_named("partage.txt", true)));
+                l.content = Content::from_core(vorqalux_rx::delivered::classify_delivered(
+                    "partage.txt",
+                    body.as_bytes(),
+                ));
+                l.phase = Phase::Ended;
+            }
+            st.poll();
+            draw(st)
+        };
+        let t = receive(&mut st, "Premier");
+        assert!(t.contains("Premier") && !t.contains(plain::COPIED), "{t}");
+        assert!(st.shows_content());
+        click(&ctx, &mut st, plain::COPY);
+        assert_eq!(spy.calls(), vec![("copy", "Premier".to_string())]);
+        assert!(draw(&mut st).contains(plain::COPIED));
+        let t = receive(&mut st, "Second");
+        assert!(t.contains("Second") && !t.contains(plain::COPIED), "{t}");
+        click(&ctx, &mut st, plain::COPY);
+        assert_eq!(spy.calls().last(), Some(&("copy", "Second".to_string())));
+        // Fichier ordinaire, ou réception en cours : ni texte ni lien montré.
+        st.job = Some(fake_job(Phase::Receiving, Vec::new()));
+        assert!(!st.shows_content());
+        st.job = None;
+        st.content = Content::File;
+        assert!(!st.shows_content());
+    }
+
+    /// Bout en bout par le chemin de l'écran sur un jeu SYNTHÉTIQUE (SIMULATION) d'un fichier
+    /// `lien.txt` qui contient une adresse : la réception reconnaît le lien sur le fichier livré,
+    /// identique octet pour octet à l'original, n'ouvre rien d'elle-même, et ouvre l'adresse
+    /// une fois au clic ; la même adresse reçue une seconde fois (copie `lien.txt.1`) est
+    /// encore un lien.
+    #[test]
+    fn simple_path_recognises_a_received_link_and_opens_it_only_on_click() {
+        let w = work("lien");
+        let data = b"https://example.com/page?q=1#haut\n";
+        let (capture, sha) = synth_capture_of(&w, "lien.txt", data, Some(8.0));
+        let mut st = RecvState::new(wake());
+        let spy = received::Spy::new(true);
+        st.gestures = Box::new(spy.clone());
+        st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+        st.form.out_dir = w.0.join("recus");
+        st.form.data_dir = w.0.join("donnees");
+        let expect = Content::Link {
+            url: "https://example.com/page?q=1#haut".into(),
+            host: "example.com".into(),
+        };
+        let r = simple_run(
+            &mut st,
+            &capture,
+            Some(1.0),
+            Some(true),
+            ("lien.txt", data.len() as u64),
+        );
+        assert_eq!(r.outcome.code, rx::exit::OK, "{}", r.outcome.verdict);
+        let f = r.outcome.file.clone().unwrap();
+        assert_eq!((f.sha256.as_str(), f.manifest_ok), (sha.as_str(), true));
+        assert_eq!(
+            std::fs::read(&f.path).unwrap(),
+            data,
+            "fichier .txt inchangé"
+        );
+        assert_eq!(f.path.file_name().unwrap(), "lien.txt");
+        assert_eq!(st.content, expect);
+        assert!(
+            spy.calls().is_empty(),
+            "rien ouvert à la fin : {:?}",
+            spy.calls()
+        );
+        let ctx = egui::Context::default();
+        st.last = Some(Ok(r.outcome));
+        for _ in 0..5 {
+            let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                st.ui_simple(ui, false);
+            });
+            let texts = plain::shapes_text(&out).join("\n");
+            out.drop_without_applying_deltas();
+            assert!(texts.contains(plain::LINK_RECEIVED), "{texts}");
+        }
+        assert!(spy.calls().is_empty(), "{:?}", spy.calls());
+        click(&ctx, &mut st, plain::OPEN_LINK);
+        assert_eq!(
+            spy.calls(),
+            vec![("open", "https://example.com/page?q=1#haut".to_string())]
+        );
+
+        // Même fichier de nouveau : copie `lien.txt.1`, nom du manifeste `lien.txt`.
+        let r = simple_run(
+            &mut st,
+            &capture,
+            None,
+            None,
+            ("lien.txt", data.len() as u64),
+        );
+        assert_eq!(r.outcome.code, rx::exit::OK, "{}", r.outcome.verdict);
+        let f = r.outcome.file.unwrap();
+        assert_eq!(f.path.file_name().unwrap(), "lien.txt.1");
+        assert_eq!(f.safe_name, "lien.txt");
+        assert_eq!(st.content, expect);
+        assert_eq!(spy.calls().len(), 1, "aucun lancement de plus");
     }
 }

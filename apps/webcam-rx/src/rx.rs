@@ -400,6 +400,10 @@ impl Report for Console {
 pub struct Delivered {
     /// Copie écrite dans le dossier de sortie (jamais un fichier existant écrasé).
     pub path: PathBuf,
+    /// Nom assaini donné par la session (manifeste). La copie porte ce nom, suivi de `.1`,
+    /// `.2`… si un fichier de ce nom existait déjà dans le dossier de sortie : c'est ce nom-ci,
+    /// pas celui de la copie, que la reconnaissance du contenu livré examine (ADR 0019).
+    pub safe_name: String,
     /// Taille (octets).
     pub size: u64,
     /// SHA-256 relu sur la copie.
@@ -790,6 +794,7 @@ pub fn run_with(
                 });
                 delivered_file = Some(Delivered {
                     path: p.clone(),
+                    safe_name: ff.safe_name.clone(),
                     size: ff.size,
                     sha256: sha.clone(),
                     manifest_sha256: ff.manifest_sha256.clone(),

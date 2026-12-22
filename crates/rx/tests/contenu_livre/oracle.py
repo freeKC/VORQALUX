@@ -71,10 +71,12 @@ RE_LIEN = re.compile(
     rf"(?P<reste>{CHEMIN}(?:\?{REQUETE})?(?:#{REQUETE})?)"
 )
 RE_IPV4 = re.compile(IPV4)
+# Hôte montré seul : A à Z ramenées en a à z, aucune règle Unicode ; l'adresse garde sa casse.
+MINUSCULES_ASCII = {o: o + 0x20 for o in range(0x41, 0x5B)}
 
 
 def lien(texte):
-    """(url, hôte) ou None."""
+    """(url, hôte à montrer) ou None."""
     s = texte.strip(" \t\n\r\f")
     if len(s.encode("utf-8")) > MAX_LIEN:
         return None
@@ -98,7 +100,7 @@ def lien(texte):
         if (dernier.isdigit() or dernier.lower().startswith("0x")) and not RE_IPV4.fullmatch(hote):
             return None
     url = m.group("schema").lower() + s[len(m.group("schema")):]
-    return url, hote
+    return url, hote.translate(MINUSCULES_ASCII)
 
 
 def classer(nom, octets):

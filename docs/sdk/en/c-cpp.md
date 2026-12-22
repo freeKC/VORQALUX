@@ -272,14 +272,16 @@ calls like the other outputs, a one-line JSON with the schema `vorqalux-delivere
 `"kind":"file"`; `"kind":"text"` with `text`, the text to copy or share as it is, and `display`,
 the rendering to show, where control, invisible and direction characters are replaced by U+FFFD;
 or `"kind":"link"` with `url`, the only address to show and then open, and `host`, to show alone
-on its line. Tolerate extra fields and treat an unknown `kind` as `file`.
+on its line. `host` is in ASCII lower case (`www.exampIe.com`, with a capital I, would read as
+`www.example.com`); `url` keeps the case received. Tolerate extra fields and treat an unknown
+`kind` as `file`.
 
 It classifies, nothing more. It opens nothing, launches nothing, reads no file, does not touch the
 network and resolves no name. A `link` is an address that follows the grammar of the rule, not an
 opinion on whether the site can be trusted. Open a link only on a gesture of the user and, in that
 gesture, call the function again on the address (a name ending in `.txt`, the bytes of the
 address) and open only the `url` it returns. A name that is not UTF-8, or a null pointer with a
-length, returns `VQ_E_INVALID_ARGUMENT`. The 524 cases of the rule (124 vectors written by hand
+length, returns `VQ_E_INVALID_ARGUMENT`. The 530 cases of the rule (130 vectors written by hand
 and 400 generated cases) are replayed through the C entry point and by a C program built as C and
 as C++: every answer is the one of the Rust function, byte for byte.
 

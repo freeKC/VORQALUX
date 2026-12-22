@@ -549,6 +549,12 @@ impl GuiState {
         }
     }
 
+    /// Vrai si la fenêtre montre un texte ou un lien reçu (parcours simple, écran Recevoir) :
+    /// aucune saisie sur cet écran, une touche maintenue n'y a pas de sens.
+    pub fn shows_received(&self) -> bool {
+        !self.advanced && self.screen == Screen::Receive && self.recv.shows_content()
+    }
+
     pub fn ui(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
         // Un compte à rebours ne continue pas hors de l'écran Envoyer du parcours simple.
         if matches!(self.countdown, Countdown::Running(_))
@@ -2323,5 +2329,300 @@ mod tests {
     fn joint_hover_states_the_next_round_wait() {
         assert!(!JOINT_HOVER.contains("n'attend plus"));
         assert!(JOINT_HOVER.contains("attend le tour suivant"));
+    }
+
+    /// Images de l'écran de fin « Texte reçu » / « Lien reçu » (et de l'écran d'un fichier, pour
+    /// comparaison), dessinées par le vrai rendu de l'application (egui sur wgpu, DirectX 12)
+    /// dans une texture HORS ÉCRAN puis écrites en PNG : aucune fenêtre, aucune caméra, aucune
+    /// émission ; rien n'est copié ni ouvert (gestes espions). Ignoré par défaut :
+    /// `VQ_ECRAN_FIN_DIR=<dossier> cargo test -p vorqalux-desktop --bin vorqalux
+    /// end_screens_render_to_png -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn end_screens_render_to_png() {
+        use crate::received::{Content, Spy, Tap};
+        use vorqalux_rx::delivered::classify_delivered;
+
+        let dir = PathBuf::from(std::env::var("VQ_ECRAN_FIN_DIR").expect("VQ_ECRAN_FIN_DIR"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
+            backends: wgpu::Backends::DX12,
+            ..wgpu::InstanceDescriptor::new_without_display_handle()
+        });
+        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::LowPower,
+            ..Default::default()
+        }))
+        .expect("adaptateur DX12");
+        let (device, queue) =
+            pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default()))
+                .expect("périphérique");
+        let format = wgpu::TextureFormat::Rgba8Unorm;
+        // Fenêtre de l'application : 980 × 820 points ; échelle 1,25 (écran courant).
+        let (pw, ph, ppp) = (980.0f32, 820.0f32, 1.25f32);
+        let (w, h) = ((pw * ppp) as u32, (ph * ppp) as u32);
+
+        let outcome = |name: &str, size: u64| vq_webcam_rx::rx::RunOutcome {
+            code: 0,
+            verdict: String::new(),
+            stop_reason: String::new(),
+            file: Some(vq_webcam_rx::rx::Delivered {
+                path: PathBuf::from("Téléchargements").join("VORQALUX").join(name),
+                safe_name: name.into(),
+                size,
+                sha256: "ab".repeat(32),
+                manifest_sha256: "ab".repeat(32),
+                manifest_ok: true,
+                expected_ok: None,
+            }),
+            bilan: PathBuf::from("bilan.json"),
+            capture_error: None,
+            time_to_file_s: Some(4.0),
+            ruler_purity: 0.7,
+            images: 120,
+            lost: 0,
+            fps_measured: Some(30.0),
+            status: "PASS".into(),
+        };
+        let core = |name: &str, b: &[u8]| Content::from_core(classify_delivered(name, b));
+        let lorem = "Bonjour, voici les notes de la réunion de ce matin. ".repeat(600);
+        let long_url = format!(
+            "https://exemple.example/chemin/{}?q={}#fin",
+            "segment-".repeat(60),
+            "valeur%20".repeat(120)
+        );
+        let cases: Vec<(&str, &str, Content, Option<Tap>)> = vec![
+            (
+                "texte_court",
+                "partage.txt",
+                core(
+                    "partage.txt",
+                    "Rendez-vous demain à 18 h devant la gare.\nN'oublie pas les clés !\n"
+                        .as_bytes(),
+                ),
+                None,
+            ),
+            (
+                "texte_long",
+                "notes-reunion.txt",
+                core("notes-reunion.txt", lorem.as_bytes()),
+                None,
+            ),
+            (
+                "texte_caracteres_caches",
+                "partage.txt",
+                core(
+                    "partage.txt",
+                    "Facture\u{202E}fdp.exe\u{200B} ; famille 👨\u{200D}👩\u{200D}👧 ; \
+                     étiquette\u{E0041}\u{E0042} ; fin de ligne seule\rici\n"
+                        .as_bytes(),
+                ),
+                None,
+            ),
+            (
+                "texte_apres_copier",
+                "partage.txt",
+                core("partage.txt", "Code de la porte : 4821B\n".as_bytes()),
+                Some(Tap {
+                    copied: true,
+                    problem: None,
+                }),
+            ),
+            (
+                "lien",
+                "Exemple de page.txt",
+                core(
+                    "Exemple de page.txt",
+                    b"https://www.example.com/articles/2026/lumiere?ref=partage#haut\n",
+                ),
+                None,
+            ),
+            (
+                "lien_hote_majuscule",
+                "partage.txt",
+                core("partage.txt", b"https://www.exampIe.com/Page\n"),
+                None,
+            ),
+            (
+                "lien_long",
+                "partage.txt",
+                core("partage.txt", long_url.as_bytes()),
+                None,
+            ),
+            (
+                "lien_non_ouvert",
+                "partage.txt",
+                core("partage.txt", b"https://example.com/"),
+                Some(Tap {
+                    copied: false,
+                    problem: Some(plain::LINK_OPEN_FAILED),
+                }),
+            ),
+            (
+                "fichier_ordinaire",
+                "photo-vacances.jpg",
+                Content::File,
+                None,
+            ),
+        ];
+        let mut renderer =
+            egui_wgpu::Renderer::new(&device, format, egui_wgpu::RendererOptions::default());
+        for (file, name, content, tap) in cases {
+            if file != "fichier_ordinaire" {
+                assert!(!content.is_file(), "{file} : {content:?}");
+            }
+            let spy = Spy::new(true);
+            let mut g = GuiState::new(Arc::new(|| {}), 0);
+            g.screen = Screen::Receive;
+            g.recv.cameras = Some(Ok(vec!["Caméra intégrée".into()]));
+            g.recv.gestures = Box::new(spy.clone());
+            let size = match &content {
+                Content::Text { text, .. } => text.len() as u64,
+                Content::Link { url, .. } => url.len() as u64 + 1,
+                Content::File => 1_900_000,
+            };
+            g.recv.last = Some(Ok(outcome(name, size)));
+            g.recv.content = content;
+            g.recv.end.tap = tap;
+            let ctx = egui::Context::default();
+            ctx.set_visuals(crate::brand::visuals());
+            let displays = [display(1920, 1080, 60.0, Some(false))];
+            let env = Env {
+                displays: &displays,
+                broadcasting: false,
+                live: None,
+                app_display: 0,
+                focused: true,
+            };
+            let mut raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(pw, ph),
+                )),
+                ..Default::default()
+            };
+            raw.viewports.insert(
+                egui::ViewportId::ROOT,
+                egui::ViewportInfo {
+                    native_pixels_per_point: Some(ppp),
+                    ..Default::default()
+                },
+            );
+            let mut last = None;
+            let mut texts = Vec::new();
+            for t in 0..3 {
+                // Une image par seconde (horloge d'egui) : boutons actifs sur la dernière.
+                raw.time = Some(f64::from(t));
+                let mut out = ctx.run_ui(raw.clone(), |ui| g.ui(ui, &env));
+                for (id, deltas) in out.textures_delta.set.drain() {
+                    for d in deltas {
+                        renderer.update_texture(&device, &queue, id, &d);
+                    }
+                }
+                texts = plain::shapes_text(&out);
+                let prims = ctx.tessellate(std::mem::take(&mut out.shapes), out.pixels_per_point);
+                // Textures à libérer : gardées (essai court ; egui les libère après l'affichage).
+                last = Some((prims, out.pixels_per_point));
+            }
+            assert!(spy.calls().is_empty(), "{file} : {:?}", spy.calls());
+            let (prims, ppp_out) = last.unwrap();
+            let target = device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("vq-ecran-fin"),
+                size: wgpu::Extent3d {
+                    width: w,
+                    height: h,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format,
+                usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+                view_formats: &[],
+            });
+            let view = target.create_view(&wgpu::TextureViewDescriptor::default());
+            let screen = egui_wgpu::ScreenDescriptor {
+                size_in_pixels: [w, h],
+                pixels_per_point: ppp_out,
+            };
+            let mut encoder =
+                device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
+            let extra = renderer.update_buffers(&device, &queue, &mut encoder, &prims, &screen);
+            {
+                let pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                    label: Some("vq-ecran-fin"),
+                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                        view: &view,
+                        depth_slice: None,
+                        resolve_target: None,
+                        ops: wgpu::Operations {
+                            load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                            store: wgpu::StoreOp::Store,
+                        },
+                    })],
+                    depth_stencil_attachment: None,
+                    timestamp_writes: None,
+                    occlusion_query_set: None,
+                    multiview_mask: None,
+                });
+                renderer.render(&mut pass.forget_lifetime(), &prims, &screen);
+            }
+            let row = w * 4;
+            let padded = row.div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT)
+                * wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
+            let readback = device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("vq-ecran-fin-lecture"),
+                size: u64::from(padded) * u64::from(h),
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            });
+            encoder.copy_texture_to_buffer(
+                wgpu::TexelCopyTextureInfo {
+                    texture: &target,
+                    mip_level: 0,
+                    origin: wgpu::Origin3d::ZERO,
+                    aspect: wgpu::TextureAspect::All,
+                },
+                wgpu::TexelCopyBufferInfo {
+                    buffer: &readback,
+                    layout: wgpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(padded),
+                        rows_per_image: Some(h),
+                    },
+                },
+                wgpu::Extent3d {
+                    width: w,
+                    height: h,
+                    depth_or_array_layers: 1,
+                },
+            );
+            queue.submit(extra.into_iter().chain([encoder.finish()]));
+            let slice = readback.slice(..);
+            slice.map_async(wgpu::MapMode::Read, |_| {});
+            let _ = device.poll(wgpu::PollType::wait_indefinitely());
+            let data = slice.get_mapped_range().expect("lecture du tampon GPU");
+            let mut rgba = Vec::with_capacity((row * h) as usize);
+            for y in 0..h as usize {
+                let start = y * padded as usize;
+                rgba.extend_from_slice(&data[start..start + row as usize]);
+            }
+            drop(data);
+            readback.unmap();
+            let path = dir.join(format!("{file}.png"));
+            let mut enc = png::Encoder::new(
+                std::io::BufWriter::new(std::fs::File::create(&path).unwrap()),
+                w,
+                h,
+            );
+            enc.set_color(png::ColorType::Rgba);
+            enc.set_depth(png::BitDepth::Eight);
+            enc.write_header().unwrap().write_image_data(&rgba).unwrap();
+            println!("== {} ({w} × {h})", path.display());
+            for t in &texts {
+                let shown: String = t.chars().take(160).collect();
+                println!("   {shown}");
+            }
+        }
     }
 }

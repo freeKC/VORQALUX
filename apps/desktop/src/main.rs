@@ -60,6 +60,7 @@ mod layout;
 mod overlay;
 mod plain;
 mod progress;
+mod received;
 mod recv;
 mod selftest;
 mod win32;

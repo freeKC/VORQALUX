@@ -238,7 +238,7 @@ facultatif et n'entre pas dans cet ADR.
 |---|---|
 | Ouverture sans accord | aucune ouverture sans geste ; pas de réglage « toujours ouvrir » ; l'adresse complète est visible avant le bouton |
 | Schémas dangereux (`javascript:`, `data:`, `file:`, `intent:`, `content:`, schémas d'applications, chemins UNC sous Windows) | liste fermée `http`, `https` ; revalidation par le cœur juste avant l'appel au système, jamais sur une chaîne retouchée par l'interface |
-| Adresse trompeuse (partie utilisateur, caractères invisibles ou de sens d'écriture, homographes) | partie utilisateur refusée ; adresse ASCII seulement (un domaine international ne s'affiche qu'en forme `xn--`, ou reste un texte) ; hôte affiché seul sur sa ligne ; limite connue : `banque.example.autre.example` n'est pas signalé (pas de liste des suffixes en v1) |
+| Adresse trompeuse (partie utilisateur, caractères invisibles ou de sens d'écriture, homographes) | partie utilisateur refusée ; adresse ASCII seulement (un domaine international ne s'affiche qu'en forme `xn--`, ou reste un texte) ; hôte affiché seul sur sa ligne, en minuscules (précision 14) ; limite connue : `banque.example.autre.example` n'est pas signalé (pas de liste des suffixes en v1) |
 | Adresse IPv4 déguisée (`http://3232235777/`, `http://0x7f.1/`, `http://0177.0.0.1/`, ou cachée dans une IPv6 : `http://[::ffff:c000:201]/`, `http://[::c000:201]/`) vers le réseau local | seule la forme décimale pointée canonique est admise ; toute IPv6 des plages `::ffff:0:0/96` et `::/96` est refusée (sauf `::1`) ; l'adresse s'affiche telle qu'elle sera ouverte |
 | Écran voisin qui fait afficher une adresse de son choix (l'émetteur n'est pas identifié) | titre « Lien reçu », aucun nom d'expéditeur ni formule qui en suggère un ; ouverture sur un geste seulement |
 | Taille | texte affiché borné à 64 Kio ; lien borné à 2 048 octets ; au-delà, simple fichier |
@@ -387,7 +387,7 @@ Précisions apportées par la réalisation, à confirmer ou corriger à la relec
 11. hôte nommé (après relecture adverse) : refusés comme lien, libellé vide, point initial,
     libellé qui commence ou finit par un tiret, libellé de plus de 63 octets, hôte de plus de
     253 octets ; gardés par choix, libellés `xn--` non vérifiés (l'hôte est montré tel quel,
-    aucune conversion n'est faite ; un Punycode invalide mène à une page d'erreur du navigateur)
+    et depuis le 2026-12-22 en minuscules ASCII, précision 14 ; aucune conversion n'est faite ; un Punycode invalide mène à une page d'erreur du navigateur)
     et `0.0.0.0` en forme canonique ;
 12. préfixes IPv6 de traduction (arbitrage du pilote du 2026-12-19) : NAT64 (`64:ff9b::/96`),
     6to4 (`2002::/16`) et Teredo (`2001::/32`) restent des liens. Le refus de la règle vise les
@@ -400,7 +400,24 @@ Précisions apportées par la réalisation, à confirmer ou corriger à la relec
     (relevé de `unicodedata` sous Python 3.14 ; U+13439 à U+1343F, de format depuis Unicode 15,
     y sont) ; un caractère de format ajouté par une version plus récente n'est pas rendu visible
     tant que la table n'est pas mise à jour, ensemble dans le code Rust, l'oracle (`CF_PLAGES`,
-    `UNICODE_EPINGLE`) et le corpus (champ `unicode`).
+    `UNICODE_EPINGLE`) et le corpus (champ `unicode`) ;
+14. hôte montré en minuscules (2026-12-22, relecture adverse de l'écran Windows) : l'hôte rendu à
+    côté de l'adresse (`Link::host`, champ `host` du JSON `vorqalux-delivered-1`), celui qui
+    s'affiche seul sur sa ligne, est ramené en minuscules ASCII par une seule fonction du cœur
+    (`display_host`). Raison : `www.exampIe.com`, avec un I majuscule, se lit `www.example.com`
+    dans une police proportionnelle, alors que le nom contacté est `www.exampie.com` (un nom
+    d'hôte ne dépend pas de la casse). L'adresse complète, montrée, copiée et ouverte, garde la
+    casse reçue, à l'octet près (schéma excepté, précision 1). La classification ne change pour
+    aucun contenu. Vaut aussi pour les chiffres hexadécimaux d'une IPv6 et pour `XN--`. Un hôte
+    qui contient un caractère hors ASCII n'est toujours pas un lien (point 2 de la règle) ;
+    `display_host` laisse un tel caractère tel quel. Avant d'ouvrir, l'adresse rendue doit
+    toujours être identique à l'adresse montrée ; l'hôte montré est comparé à l'hôte rendu après
+    passage par la même fonction. Limite qui reste : des lettres ou suites de lettres minuscules
+    qui se ressemblent (`rn` et `m`, `l` et le chiffre 1) ne sont pas distinguées par cette ligne.
+    Vecteurs : 6 cas ajoutés (130 de classification) et un modifié ; corpus : 400 cas, mêmes
+    entrées, 19 hôtes attendus en minuscules. Une application déjà publiée garde l'affichage de la
+    bibliothèque qu'elle embarque : l'application Android le prendra avec sa prochaine version
+    (bibliothèques natives à reconstruire).
 
 ## Réalisation de l'écran Android (2026-12-20)
 
@@ -471,3 +488,87 @@ Deuxième lot de code, branche `lot/0019-android` (au-dessus du cœur). L'émiss
   `DeliveredPreviewActivity` (construction de débogage seulement, absente de l'APK de publication)
   fait passer un contenu donné par adb par la vraie bibliothèque native et montre le même haut
   d'écran.
+
+## Réalisation de l'écran Windows (2026-12-22)
+
+Troisième lot de code, branche `lot/0019-windows` (au-dessus de `main` `a161265`), application
+Windows `apps/desktop` (version 0.3.1 inchangée, rien de publié). L'émission ne change pas ;
+les signatures de l'interface C et du JNI ne changent pas, le module WebAssembly non plus
+(l'application appelle la façade `vorqalux_rx::delivered` directement). Une valeur change, depuis
+la relecture adverse (précision 14) : le champ `host` du JSON `vorqalux-delivered-1`, rendu par
+`vqrx_classify_delivered` et par `nativeClassifyDelivered`, est en minuscules ASCII. L'interface C
+qui le porte (ABI 3.1) n'est pas publiée. L'application Android 0.3.4, publiée, garde l'ancien
+affichage (hôte dans la casse reçue) jusqu'à une version aux bibliothèques natives reconstruites.
+
+- Moment et source des octets : à la fin de la réception, dans le fil de réception (pas celui de
+  l'interface), pour un fichier livré CONFORME seulement (SHA-256 relu sur la copie égal au
+  manifeste, et au SHA-256 attendu s'il est donné : mêmes conditions que l'écran « Fichier
+  reçu »). La copie livrée (`Téléchargements\VORQALUX`) est relue en entier, 64 Kio + 1 octet au
+  plus (au-delà : fichier, sans lecture), ouverte sans partage en écriture ; son SHA-256 est
+  recalculé pendant que ce verrou tient et comparé au manifeste ; seuls ces octets-là vont à
+  `classify_delivered`. Une autre application qui tient le fichier ouvert en écriture fait échouer
+  l'ouverture : fichier. Le verrou refuse aussi la suppression et le renommage, du début de la
+  lecture à la fin du calcul : le fichier ne peut pas être remplacé entre les deux (essai :
+  écriture, suppression, renommage du fichier ou de son dossier, autre fichier mis à sa place). Nom examiné : le nom assaini du manifeste, pas celui de la copie (la
+  copie d'un second `partage.txt` s'appelle `partage.txt.1` ; champ `safe_name` ajouté à
+  `vq_webcam_rx::rx::Delivered`, sorties de la ligne de commande inchangées).
+- Écran de fin du parcours simple : « Texte reçu » (au plus 8 192 unités UTF-16 du rendu
+  `display_text` montrées, sans couper un caractère, dans un cadre défilant non sélectionnable ;
+  au-delà, « Le texte est long : seul le début est affiché. « Copier » prend le texte entier. » ;
+  bouton « Copier », qui copie le texte reçu tel quel) ; « Lien reçu » (« Site », l'hôte seul sur
+  sa ligne, « Adresse complète », l'adresse rendue par le cœur en chasse fixe, entière,
+  « Vérifiez l'adresse avant d'ouvrir le lien. », « Ouvrir le lien » et « Copier l'adresse »).
+  Puis « Une copie est aussi enregistrée : « nom ». », le dossier, « Ouvrir le dossier » et
+  « Terminer ». Texte vide ou blanc : écran d'un fichier (même règle d'écran qu'Android).
+  Les outils experts gardent leur écran de fin.
+- Écart à la section 2 : pas de « Partager » sous Windows (aucune feuille de partage dans les
+  dépendances de l'application ; l'Explorateur garde le fichier). Textes en français seulement,
+  comme toute l'application Windows.
+- Ouverture : « Ouvrir le lien » rappelle `parse_link` dans le gestionnaire du clic, sur
+  l'adresse montrée ; l'adresse rendue n'est passée au système que si elle est identique à
+  l'adresse montrée et son hôte à l'hôte montré (type `CheckedUrl`, qui ne se construit pas
+  autrement ; hôtes comparés en minuscules, précision 14). Le système reçoit l'adresse par `ShellExecuteW`, verbe `open`, l'adresse comme seul
+  fichier, paramètres et dossier nuls, sans interpréteur de commandes ni substitution de
+  variables ; une garde de frontière (`launchable_web_address`) refuse en plus toute chaîne qui ne
+  commence pas par `http://` ou `https://` ou qui contient un blanc, un caractère de contrôle, un
+  caractère hors ASCII ou un guillemet droit. L'adresse rendue par le cœur ne contient ni blanc ni
+  guillemet : le navigateur la reçoit comme un seul argument. Le presse-papiers est écrit par
+  `SetClipboardData` (`CF_UNICODETEXT`, propriétaire : la fenêtre de l'application). Ce format
+  s'arrête au premier U+0000 : un texte reçu qui en contient un (il est bien classé `Texte`) n'est
+  pas copié du tout et l'écran dit « La copie n'a pas pu se faire. », jamais « Copié » pour un
+  texte coupé ; le fichier enregistré garde le contenu entier. Le bloc de mémoire est prêt avant
+  l'ouverture du presse-papiers : un manque de mémoire ne vide pas ce qui s'y trouvait.
+- Gestes (2026-12-22, après relecture adverse) : un clic, ou un appui sur Entrée ou Espace quand
+  l'utilisateur a mis le focus sur le bouton (aucun bouton ne le prend de lui-même). Une touche
+  maintenue compte pour un seul appui, et un même bouton n'agit de nouveau qu'une seconde après la
+  fin du geste précédent, retour de l'appel au système compris (double clic : un seul onglet, même
+  si le navigateur est long à démarrer). Pendant la demi-seconde qui suit l'apparition de
+  l'écran, « Copier », « Copier l'adresse » et « Ouvrir le lien » sont inactifs : un second clic
+  destiné à « Recevoir » ne remplace pas le presse-papiers.
+- Échec d'ouverture (2026-12-22) : « Le lien n'a pas pu être ouvert. » (en anglais, pour une version
+  à venir : « The link could not be opened. »). Le système rend un échec pour bien d'autres raisons
+  que l'absence de navigateur (accès refusé, règle d'entreprise) : le message n'en affirme aucune.
+- Rien sans geste : presse-papiers et navigateur injectés (`received::Gestures`) et appelés
+  seulement par `received::perform`, lui-même appelé seulement sous `clicked()` ; dans une
+  construction d'essai, les effets réels paniquent. Essais (sans fenêtre ni GPU, gestes espions) :
+  rien avant le clic sur plusieurs images, un appel par geste (souris, touche maintenue, double
+  clic, délai d'apparition, à l'horloge de l'essai) ; ligne « Site » égale à l'hôte seul et
+  « Adresse complète » égale à l'adresse reçue, jusqu'à 2 048 octets ; adresses forgées jamais
+  lancées ;
+  fichier non conforme jamais montré comme texte ou lien ; bout en bout sur un jeu de la caméra
+  synthétique (`lien.txt` reconnu, copie identique octet pour octet, rien ouvert à la fin, un seul
+  lancement au clic, second envoi `lien.txt.1` reconnu) ; tous les contenus des vecteurs du cœur,
+  montrés comme liens forgés : seule une adresse que le cœur rend identique, avec son hôte,
+  atteint la fabrique de l'appel (`win32::shell_open_request` : verbe `open` et adresse, sans
+  champ pour les paramètres ni le dossier) ; garde lexicale ; mutations, voir le compte rendu
+  du lot. Exécutable : mêmes DLL importées qu'avant le lot ; sorties de `vq-webcam-rx`
+  (console, bilan, journal, trace) identiques hors champs d'horloge.
+- Images de l'écran (texte court, texte long, caractères cachés, lien, lien long, échec
+  d'ouverture, fichier ordinaire) : rendu réel egui sur wgpu dans une texture hors écran, essai
+  ignoré par défaut `gui::tests::end_screens_render_to_png` (`VQ_ECRAN_FIN_DIR`).
+- Limite vue sur les images : les polices de l'application (Ubuntu-Light, Hack) n'ont ni U+FFFD ni
+  émojis : le signe de remplacement et les émojis s'affichent comme un carré (visible, mais pas
+  le losange attendu).
+- NOT RUN : presse-papiers réel et navigateur réel (interdits pendant les essais sur le poste du
+  propriétaire) ; réception par une vraie caméra d'un texte ou d'un lien partagé depuis un
+  téléphone ; lecture d'écran.

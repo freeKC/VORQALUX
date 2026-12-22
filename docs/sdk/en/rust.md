@@ -196,9 +196,11 @@ ordinary file, a short text (a UTF-8 `.txt` file of at most 64 KiB) or a single 
 address. The function does not read the network and opens nothing. Show a text through
 `display_text`, which makes control and format characters (invisible, bidirectional) visible
 (`is_display_hidden` tells which), and copy the received text as it is. Open a link only on a user gesture, after passing the
-address through `parse_link` again, and open only the address it returns. The file is still
-delivered as before. The Android application uses it, through its JNI bridge, in a version not
-released yet; the rule may change. The test
+address through `parse_link` again, and open only the address it returns. `Link::host`, to show
+alone, is in ASCII lower case (`display_host`); `Link::url` keeps the case received. The file is still
+delivered as before. The Android application uses it, through its JNI bridge, since version
+0.3.4, on Google Play since 20 December 2026 (that version still shows the host in the case
+received); the rule may change. The test
 cases, readable from any language, are in
 [`vecteurs.json`](../../../crates/rx/tests/contenu_livre/vecteurs.json).
 

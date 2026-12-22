@@ -24,6 +24,9 @@
 //! l'adresse rendue (jamais une chaîne retouchée par l'interface) : une adresse rendue par
 //! cette règle la repasse toujours, à l'identique.
 //!
+//! L'hôte montré seul est mis en minuscules ASCII par [`display_host`] (`www.exampIe.com`, avec
+//! un I majuscule, se lirait `www.example.com`) ; l'adresse, elle, garde la casse reçue.
+//!
 //! Vecteurs : `crates/rx/tests/contenu_livre/vecteurs.json` (écrits à la main) et `corpus.json`
 //! (engendrés, attendus de l'oracle), relus par l'essai `tests/contenu_livre.rs` et par l'oracle
 //! Python indépendant du même dossier (lancé par `tools/ci.sh`).
@@ -75,7 +78,8 @@ pub struct Link {
     /// blancs de tête et de fin retirés, schéma ramené en minuscules (`http://` ou `https://`).
     /// ASCII imprimable seulement, au plus [`MAX_LINK_BYTES`] octets.
     pub url: String,
-    /// Hôte tel qu'il est écrit dans l'adresse, à montrer seul sur sa ligne : nom fait de
+    /// Hôte à montrer seul sur sa ligne : celui de l'adresse, mis en minuscules ASCII par
+    /// [`display_host`] (seule retouche ; [`Link::url`] garde la casse reçue). Nom fait de
     /// lettres, chiffres, points et tirets, adresse IPv4 décimale pointée canonique, ou adresse
     /// IPv6 entre crochets (crochets compris). Sans le port.
     pub host: String,
@@ -149,8 +153,8 @@ pub fn classify_delivered(name: &str, bytes: &[u8]) -> Delivered {
 ///   un tiret, 63 octets au plus par libellé, 253 au plus pour l'hôte ; si son dernier libellé
 ///   est fait de chiffres ou commence par `0x` (casse indifférente), l'hôte doit être une
 ///   adresse IPv4 décimale pointée canonique (quatre nombres de 0 à 255, sans zéro de tête ;
-///   `0.0.0.0` compris) ; les libellés `xn--` ne sont pas vérifiés (l'hôte est montré tel quel,
-///   sans conversion) ;
+///   `0.0.0.0` compris) ; les libellés `xn--` ne sont pas vérifiés (l'hôte est montré sans
+///   conversion, en minuscules ASCII) ;
 /// - ou adresse IPv6 entre crochets (RFC 4291, IPv4 finale canonique admise, sans identifiant
 ///   de zone), hors des plages qui cachent une IPv4 : `::ffff:0:0/96` (IPv4 projetée) et `::/96`
 ///   (IPv4 compatible, `::` compris), quelle que soit l'écriture ; `::1` reste admise ;
@@ -189,8 +193,18 @@ pub fn parse_link(text: &str) -> Option<Link> {
     }
     Some(Link {
         url: format!("{scheme}{rest}"),
-        host: host.to_owned(),
+        host: display_host(host),
     })
+}
+
+/// Hôte à montrer seul sur sa ligne : lettres ASCII ramenées en minuscules, rien d'autre. Le nom
+/// d'hôte et l'IPv6 ne dépendent pas de la casse, et une majuscule peut se lire comme une autre
+/// lettre (I majuscule et l minuscule). [`parse_link`] rend déjà [`Link::host`] sous cette forme ;
+/// pour comparer un hôte montré à celui que [`parse_link`] vient de rendre, passer l'hôte montré
+/// par cette même fonction. Un caractère hors ASCII est laissé tel quel (aucune règle Unicode) ;
+/// aucun hôte de lien n'en contient, [`parse_link`] les refuse.
+pub fn display_host(host: &str) -> String {
+    host.to_ascii_lowercase()
 }
 
 /// Texte à montrer à l'écran pour un [`Delivered::Text`] : est remplacé par
@@ -645,5 +659,28 @@ mod tests {
         assert_eq!(v["kind"], "link");
         assert_eq!(v["url"], "https://example.com/");
         assert_eq!(v["host"], "example.com");
+        // Hôte montré en minuscules, adresse à l'octet près.
+        let l = classify_delivered("a.txt", b"https://www.ExampIe.com/Page");
+        let v: serde_json::Value = serde_json::from_str(&l.to_json()).unwrap();
+        assert_eq!(v["url"], "https://www.ExampIe.com/Page");
+        assert_eq!(v["host"], "www.exampie.com");
+    }
+
+    #[test]
+    fn display_host_lowers_ascii_only() {
+        for (host, shown) in [
+            ("www.exampIe.com", "www.exampie.com"),
+            ("WWW.EXAMPLE.COM", "www.example.com"),
+            ("[2001:DB8::ABCD]", "[2001:db8::abcd]"),
+            ("example.com", "example.com"),
+            ("192.0.2.1", "192.0.2.1"),
+            ("", ""),
+            // Hors ASCII : inchangé (É, İ, K du signe kelvin).
+            ("CAF\u{C9}.example", "caf\u{C9}.example"),
+            ("\u{130}\u{212A}", "\u{130}\u{212A}"),
+        ] {
+            assert_eq!(display_host(host), shown, "{host}");
+            assert_eq!(display_host(shown), shown, "{shown}");
+        }
     }
 }

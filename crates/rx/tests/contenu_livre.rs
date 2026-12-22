@@ -15,7 +15,8 @@
 
 use serde_json::Value;
 use vq_rx::delivered::{
-    classify_delivered, display_text, parse_link, Delivered, MAX_LINK_BYTES, MAX_TEXT_BYTES,
+    classify_delivered, display_host, display_text, parse_link, Delivered, MAX_LINK_BYTES,
+    MAX_TEXT_BYTES,
 };
 
 const VECTEURS: &str = include_str!("contenu_livre/vecteurs.json");
@@ -115,6 +116,10 @@ fn confronter(cas: &[Value]) {
         let j: Value = serde_json::from_str(&obtenu.to_json()).expect("JSON");
         assert_eq!(j["schema"], "vorqalux-delivered-1");
         assert_eq!(j["kind"], e["kind"], "{id}");
+        if e["kind"] == "link" {
+            assert_eq!(j["url"], chaine(&e["url"]), "{id}");
+            assert_eq!(j["host"], chaine(&e["host"]), "{id}");
+        }
     }
     assert!(echecs.is_empty(), "{}", echecs.join("\n"));
 }
@@ -183,6 +188,13 @@ fn cas_cites_par_l_adr_presents() {
         "lien-ipv6-6to4",
         "lien-ipv6-nat64",
         "lien-ipv6-ffff-hors-projection",
+        // Hôte montré en minuscules ASCII, adresse inchangée (précision 14).
+        "lien-hote-majuscule-isolee",
+        "lien-hote-majuscules",
+        "lien-hote-minuscules",
+        "lien-ipv6-majuscules",
+        "lien-xn-majuscules",
+        "texte-hote-signe-kelvin",
     ] {
         assert!(ids.contains(&id), "cas absent : {id}");
     }
@@ -282,6 +294,8 @@ const DEBUTS: &[&[u8]] = &[
     b"http://[2001:db8::1]:8080",
     b"https://xn--caf-dma.example:443",
     b"  https://example.org",
+    b"https://www.exampIe.com",
+    b"http://[2001:DB8::ABCD]",
 ];
 
 fn entree(a: &mut Alea) -> Vec<u8> {
@@ -316,7 +330,13 @@ fn verifier_lien(url: &str, host: &str) {
     );
     assert!(url.len() <= MAX_LINK_BYTES);
     assert!(url.bytes().all(|c| (0x21..=0x7E).contains(&c)), "{url:?}");
-    assert!(!host.is_empty() && url.contains(host), "{url:?} {host:?}");
+    assert!(
+        !host.is_empty() && display_host(url).contains(host),
+        "{url:?} {host:?}"
+    );
+    // Hôte montré : aucune majuscule ASCII, et la mise en minuscules ne le change plus.
+    assert!(!host.bytes().any(|c| c.is_ascii_uppercase()), "{host:?}");
+    assert_eq!(display_host(host), host);
     // Un lien rendu repasse la règle à l'identique, par les deux portes.
     let again = parse_link(url).unwrap_or_else(|| panic!("lien rendu refusé : {url:?}"));
     assert_eq!((again.url.as_str(), again.host.as_str()), (url, host));
@@ -324,6 +344,14 @@ fn verifier_lien(url: &str, host: &str) {
         Delivered::Link(l) => assert_eq!((l.url.as_str(), l.host.as_str()), (url, host)),
         autre => panic!("lien rendu reclassé {autre:?} : {url:?}"),
     }
+}
+
+/// L'adresse rendue pour `text` est celle reçue, à l'octet près : blancs ASCII de bord retirés et
+/// schéma en minuscules, rien d'autre (la casse de l'hôte reste celle reçue).
+fn verifier_adresse_recue(text: &str, url: &str) {
+    let s = text.trim_matches([' ', '\t', '\n', '\r', '\u{C}']);
+    let fin = s.find("://").expect("schéma");
+    assert_eq!(url, s[..fin].to_ascii_lowercase() + &s[fin..], "{text:?}");
 }
 
 /// Caractères à cacher, écrits ici sans reprendre le code essayé : contrôles C0 et C1 et DEL
@@ -487,6 +515,7 @@ fn proprietes_sur_entrees_quelconques() {
     let mut a = Alea(0x9E37_79B9_7F4A_7C15);
     let mut liens = 0usize;
     let mut textes = 0usize;
+    let mut majuscules = 0usize;
     for i in 0..200_000 {
         let bytes = entree(&mut a);
         let name = if i % 7 == 0 { "x.bin" } else { "x.txt" };
@@ -494,6 +523,9 @@ fn proprietes_sur_entrees_quelconques() {
             Delivered::Link(l) => {
                 liens += 1;
                 verifier_lien(&l.url, &l.host);
+                let brut = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
+                verifier_adresse_recue(std::str::from_utf8(brut).unwrap(), &l.url);
+                majuscules += usize::from(!l.url.contains(&l.host));
             }
             Delivered::Text { text } => {
                 textes += 1;
@@ -519,6 +551,10 @@ fn proprietes_sur_entrees_quelconques() {
     // Le générateur atteint bien les trois issues (sinon l'essai ne prouverait rien).
     assert!(liens > 1000, "{liens} liens seulement");
     assert!(textes > 1000, "{textes} textes seulement");
+    assert!(
+        majuscules > 100,
+        "{majuscules} hôtes reçus avec une majuscule"
+    );
 }
 
 #[test]

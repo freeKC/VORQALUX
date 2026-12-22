@@ -15,9 +15,14 @@
 //! * `QueryDisplayConfig` / `DisplayConfigGetDeviceInfo` : fréquence exacte (rationnelle) et
 //!   état « couleur avancée » (HDR) de chaque écran actif ;
 //! * `RegGetValueW` : réglage global « fréquence d'actualisation variable » de DirectX ;
-//! * `GetDC` / `BitBlt` / `GetDIBits` : capture GDI du contenu réel de l'écran (auto-test).
+//! * `GetDC` / `BitBlt` / `GetDIBits` : capture GDI du contenu réel de l'écran (auto-test) ;
+//! * `OpenClipboard` / `EmptyClipboard` / `SetClipboardData` : « Copier » d'un texte ou d'un
+//!   lien reçu ([`set_clipboard_text`], sur un geste seulement : ADR 0019) ;
+//! * `ShellExecuteW` (verbe `open`) : « Ouvrir le lien » d'un lien reçu ([`open_web_address`],
+//!   sur un geste seulement, adresse revalidée par le cœur juste avant : ADR 0019).
 //!
-//! Aucun de ces appels n'ouvre de connexion réseau.
+//! Aucun de ces appels n'ouvre de connexion réseau ; `ShellExecuteW` confie l'adresse au
+//! navigateur choisi par l'utilisateur, qui, lui, la charge.
 #![allow(unsafe_code)]
 
 use std::time::Duration;
@@ -547,6 +552,153 @@ pub fn capture_screen_bgra(x: i32, y: i32, w: u32, h: u32) -> Result<Vec<u8>, St
     }
 }
 
+/// `text` au format `CF_UNICODETEXT` : unités UTF-16 terminées par un zéro. `None` si le texte
+/// contient U+0000 : ce format s'arrête au premier, la copie serait coupée sans que rien ne le
+/// dise. Seule source de ce que [`set_clipboard_text`] écrit.
+pub fn clipboard_units(text: &str) -> Option<Vec<u16>> {
+    (!text.contains('\0')).then(|| text.encode_utf16().chain(std::iter::once(0)).collect())
+}
+
+/// Met `text` dans le presse-papiers de Windows (format `CF_UNICODETEXT`) ; `owner` : fenêtre
+/// de l'application (`HWND`), propriétaire du presse-papiers. Vrai si le texte entier y est ;
+/// faux, sans toucher au presse-papiers, si le texte contient U+0000 ([`clipboard_units`]), si la
+/// fenêtre est inconnue (`SetClipboardData` échouerait une fois le presse-papiers vidé) ou si la
+/// mémoire manque. Le bloc est prêt avant l'ouverture du presse-papiers, qui est refermé sur tous
+/// les chemins ; la mémoire n'est libérée ici que si le système ne l'a pas prise.
+/// À n'appeler que dans le gestionnaire d'un geste (`crate::received`).
+// Jamais appelée par une construction d'essai (`received::SystemGestures`).
+#[cfg_attr(test, allow(dead_code))]
+pub fn set_clipboard_text(owner: Option<isize>, text: &str) -> bool {
+    let (Some(owner), Some(wide)) = (owner, clipboard_units(text)) else {
+        return false;
+    };
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Foundation::GlobalFree;
+        use windows_sys::Win32::System::DataExchange::{
+            CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData,
+        };
+        use windows_sys::Win32::System::Memory::{
+            GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE,
+        };
+        // Format standard du texte Unicode (winuser.h), défini ici pour ne pas tirer une
+        // fonctionnalité de plus de windows-sys.
+        const CF_UNICODETEXT: u32 = 13;
+        let bytes = wide.len() * 2;
+        let hwnd = owner as windows_sys::Win32::Foundation::HWND;
+        // SAFETY : le bloc alloué fait `bytes` octets, la copie en écrit exactement `bytes` ; un
+        // `OpenClipboard` réussi est suivi de `CloseClipboard` ; après un `SetClipboardData`
+        // réussi, le bloc appartient au système (pas de `GlobalFree`), sinon il est libéré ici.
+        unsafe {
+            let mem = GlobalAlloc(GMEM_MOVEABLE, bytes);
+            if mem.is_null() {
+                return false;
+            }
+            let p = GlobalLock(mem).cast::<u16>();
+            if p.is_null() {
+                GlobalFree(mem);
+                return false;
+            }
+            std::ptr::copy_nonoverlapping(wide.as_ptr(), p, wide.len());
+            GlobalUnlock(mem);
+            // Le presse-papiers peut être tenu un instant par une autre application.
+            let mut opened = false;
+            for _ in 0..10 {
+                if OpenClipboard(hwnd) != 0 {
+                    opened = true;
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            let ok =
+                opened && EmptyClipboard() != 0 && !SetClipboardData(CF_UNICODETEXT, mem).is_null();
+            if opened {
+                CloseClipboard();
+            }
+            if !ok {
+                GlobalFree(mem);
+            }
+            ok
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (owner, wide);
+        false
+    }
+}
+
+/// Garde de la frontière avec le système, plus large que la règle du cœur et qui ne la remplace
+/// pas (la règle est `vorqalux_rx::delivered::parse_link`, rappelée dans le geste par
+/// `crate::received`) : seule une chaîne qui commence par `http://` ou `https://` et n'est faite
+/// que de caractères ASCII visibles autres que le guillemet droit est confiée au système. Sans
+/// blanc ni guillemet, l'adresse reste un seul argument quand le système la place dans la ligne
+/// de commande du navigateur.
+pub fn launchable_web_address(url: &str) -> bool {
+    (url.starts_with("http://") || url.starts_with("https://"))
+        && url.bytes().all(|b| (0x21..=0x7E).contains(&b) && b != b'"')
+}
+
+/// Demande confiée à `ShellExecuteW` : le verbe et le fichier, rien d'autre. Il n'existe pas de
+/// champ pour les paramètres ni pour le dossier : ils sont toujours nuls dans l'appel.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ShellOpen {
+    /// Toujours `open`.
+    pub verb: &'static str,
+    /// L'adresse, telle quelle (passée en `lpFile`).
+    pub file: String,
+}
+
+/// Seule fabrique de la demande de [`open_web_address`] : `None` si `url` ne passe pas
+/// [`launchable_web_address`] ; sinon le verbe `open` et l'adresse inchangée.
+pub fn shell_open_request(url: &str) -> Option<ShellOpen> {
+    launchable_web_address(url).then(|| ShellOpen {
+        verb: "open",
+        file: url.to_string(),
+    })
+}
+
+/// Ouvre `url` dans le navigateur par défaut : `ShellExecuteW`, verbe `open`, l'adresse comme
+/// seul fichier, AUCUN paramètre, aucun dossier, aucun interpréteur de commandes (pas de
+/// `cmd /c start`, où `&` enchaînerait une commande et `%VAR%` serait développé), aucune
+/// substitution de variables d'environnement. La demande vient de [`shell_open_request`] :
+/// toute chaîne qui ne passe pas [`launchable_web_address`] est refusée (faux, sans appel).
+/// Vrai si le système a pris l'adresse. À n'appeler que dans le gestionnaire du geste « Ouvrir
+/// le lien », avec l'adresse que le cœur vient de revalider (`crate::received::CheckedUrl`).
+// Jamais appelée par une construction d'essai (`received::SystemGestures`).
+#[cfg_attr(test, allow(dead_code))]
+pub fn open_web_address(url: &str) -> bool {
+    let Some(req) = shell_open_request(url) else {
+        return false;
+    };
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::Shell::ShellExecuteW;
+        use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+        let verb: Vec<u16> = req.verb.encode_utf16().chain(std::iter::once(0)).collect();
+        let file: Vec<u16> = req.file.encode_utf16().chain(std::iter::once(0)).collect();
+        // SAFETY : chaînes larges terminées par un zéro, vivantes pendant l'appel ; paramètres
+        // et dossier nuls ; aucune fenêtre parente (le navigateur s'ouvre à part).
+        let r = unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                verb.as_ptr(),
+                file.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                SW_SHOWNORMAL,
+            )
+        };
+        // Valeur > 32 : réussite (convention documentée de ShellExecute).
+        r as isize > 32
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = req;
+        false
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -689,6 +841,61 @@ mod tests {
             Some((0x10de, 0x28e0))
         );
         assert_eq!(parse_pci_ids("ROOT#DISPLAY#0000"), None);
+    }
+
+    /// Garde de la frontière de « Ouvrir le lien » (essai pur : `ShellExecuteW` n'est jamais
+    /// appelé ici, ni le presse-papiers touché). Les adresses refusées par la règle du cœur que
+    /// cette garde laisserait passer (par exemple `http://0x7f.1/`) n'arrivent pas jusqu'à elle :
+    /// `received::CheckedUrl` ne se construit que par `parse_link`.
+    #[test]
+    fn only_plain_web_addresses_reach_the_system() {
+        for ok in ["http://example.com/", "https://example.com/a?b=c&d=%41#x"] {
+            assert!(launchable_web_address(ok), "{ok}");
+        }
+        for bad in [
+            "",
+            "javascript:alert(1)",
+            "file:///etc/hosts",
+            "file://serveur/partage/x.exe",
+            "\\\\serveur\\partage\\x.exe",
+            "notepad.exe",
+            "..\\outil.exe",
+            "HTTP://example.com/",
+            "ms-settings:privacy",
+            "https://example.com/\" --autre-argument",
+            "https://example.com/ autre",
+            "https://example.com/\tx",
+            "https://example.com/\u{202E}x",
+            " https://example.com/",
+            // Un seul motif de refus à la fois : guillemet sans blanc, préfixe seul.
+            "https://example.com/\"x",
+            "https://example.com/?a=\"",
+            "httpx://a/",
+            "http:example.com",
+            "http:/example.com",
+            "https:\\\\a\\b",
+            "https:example.com",
+        ] {
+            // `open_web_address` n'est volontairement pas appelée : si la garde était cassée,
+            // l'essai ouvrirait quelque chose sur le poste.
+            assert!(!launchable_web_address(bad), "{bad:?}");
+        }
+    }
+
+    /// Ce que le presse-papiers recevrait : tout le texte, terminé par un seul zéro, ou rien si le
+    /// format le couperait (U+0000).
+    #[test]
+    fn clipboard_units_hold_the_whole_text_or_nothing() {
+        for t in ["", "a", "Bonjour,\r\nà demain 😀\n", "a\u{202E}b\u{FFFD}"] {
+            let units = clipboard_units(t).expect(t);
+            let (end, body) = units.split_last().unwrap();
+            assert_eq!(*end, 0);
+            assert!(!body.contains(&0));
+            assert_eq!(String::from_utf16(body).unwrap(), t);
+        }
+        for t in ["\0", "debut\0fin", "fin\0", "\0debut"] {
+            assert_eq!(clipboard_units(t), None, "{t:?}");
+        }
     }
 
     #[test]

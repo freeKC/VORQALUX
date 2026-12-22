@@ -1011,6 +1011,15 @@ fn apply_brand(control: &Option<ControlWindow>) {
     }
 }
 
+/// `HWND` d'une fenêtre winit (Windows), s'il est connu.
+fn window_hwnd(window: &Window) -> Option<isize> {
+    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    match window.window_handle().ok()?.as_raw() {
+        RawWindowHandle::Win32(h) => Some(h.hwnd.get()),
+        _ => None,
+    }
+}
+
 impl ApplicationHandler<UserEvent> for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.started {
@@ -1049,6 +1058,11 @@ impl ApplicationHandler<UserEvent> for App {
                 });
                 apply_brand(&self.control);
                 let mut gui = GuiState::new(wake, self.primary_index());
+                // Presse-papiers d'un texte ou d'un lien reçu : la fenêtre de l'application en
+                // est la propriétaire (ADR 0019 ; appelé seulement sur un geste).
+                gui.recv.gestures = Box::new(crate::received::SystemGestures {
+                    window: self.control.as_ref().and_then(|c| window_hwnd(&c.window)),
+                });
                 if let Some(p) = initial {
                     gui.screen = Screen::Send;
                     gui.open_file(p);
@@ -1181,6 +1195,17 @@ impl ApplicationHandler<UserEvent> for App {
                     && k.logical_key == Key::Named(NamedKey::Escape) =>
             {
                 self.request_stop();
+            }
+            // Texte ou lien reçu : Entrée ou Espace maintenue compte pour un seul appui. egui
+            // reconnaît lui-même les répétitions, sauf après une perte de focus (le navigateur
+            // qui passe devant puis rend la main) : la répétition signalée par Windows s'arrête
+            // ici.
+            WindowEvent::KeyboardInput { event: k, .. }
+                if k.repeat
+                    && matches!(k.logical_key, Key::Named(NamedKey::Enter | NamedKey::Space))
+                    && self.gui.as_ref().is_some_and(GuiState::shows_received) =>
+            {
+                return;
             }
             // Parcours simple : l'émission ira sur l'écran de cette fenêtre ; un écran branché
             // depuis le démarrage est inventorié dès que la fenêtre y arrive.

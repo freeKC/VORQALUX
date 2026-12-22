@@ -105,6 +105,32 @@ pub const TOO_BRIGHT: &str =
 pub const TOO_DARK: &str = "Image trop sombre : augmentez la luminosité de l'écran qui émet";
 pub const PREVIEW_PRIVATE: &str = "L'image de la caméra n'est ni enregistrée ni envoyée.";
 
+// Texte ou lien reçu (ADR 0019) : libellés de l'application Android (`PlainText.kt`), « cet
+// ordinateur » au lieu de « ce téléphone ». Pas de « Partager » sous Windows : la phrase du texte
+// long ne cite que « Copier ». Aucun expéditeur nommé, aucun avis sur le site.
+pub const TEXT_RECEIVED: &str = "Texte reçu";
+pub const LINK_RECEIVED: &str = "Lien reçu";
+pub const COPY: &str = "Copier";
+pub const COPY_ADDRESS: &str = "Copier l'adresse";
+pub const OPEN_LINK: &str = "Ouvrir le lien";
+pub const COPIED: &str = "Copié";
+pub const COPY_FAILED: &str = "La copie n'a pas pu se faire.";
+pub const TEXT_LONG: &str =
+    "Le texte est long : seul le début est affiché. « Copier » prend le texte entier.";
+pub const LINK_SITE: &str = "Site";
+pub const LINK_ADDRESS: &str = "Adresse complète";
+pub const LINK_CHECK: &str = "Vérifiez l'adresse avant d'ouvrir le lien.";
+// Windows ne dit pas toujours pourquoi (aucun navigateur, accès refusé, règle d'entreprise) : le
+// message n'affirme que l'échec.
+pub const LINK_OPEN_FAILED: &str = "Le lien n'a pas pu être ouvert.";
+pub const LINK_REFUSED: &str = "Ce lien ne peut pas être ouvert.";
+
+/// « Une copie est aussi enregistrée : « partage.txt ». » (texte ou lien reçu : le fichier
+/// reste enregistré comme avant).
+pub fn also_saved(name: &str) -> String {
+    format!("Une copie est aussi enregistrée : « {name} ».")
+}
+
 // À propos.
 pub const ABOUT_TEXT: &str = "VORQALUX transmet un fichier par la lumière : un écran l'affiche, \
      une caméra le filme. Aucun réseau n'est utilisé, et l'appareil qui envoie ne reçoit jamais \
@@ -434,6 +460,19 @@ mod tests {
             BAD_FILE,
             SENDING_ELSEWHERE,
             RECEIVE_IDLE,
+            TEXT_RECEIVED,
+            LINK_RECEIVED,
+            COPY,
+            COPY_ADDRESS,
+            OPEN_LINK,
+            COPIED,
+            COPY_FAILED,
+            TEXT_LONG,
+            LINK_SITE,
+            LINK_ADDRESS,
+            LINK_CHECK,
+            LINK_OPEN_FAILED,
+            LINK_REFUSED,
             ABOUT_TEXT,
             EXPERT_TEXT,
             EXPERT_TOGGLE,

@@ -281,15 +281,16 @@ Elle écrit, en deux appels comme les autres sorties, un JSON d'une ligne au sch
 `vorqalux-delivered-1` : `"kind":"file"` ; `"kind":"text"` avec `text`, le texte à copier ou
 partager tel quel, et `display`, le rendu à montrer où les caractères de contrôle, invisibles et
 de sens d'écriture sont remplacés par U+FFFD ; ou `"kind":"link"` avec `url`, la seule adresse à
-montrer puis à ouvrir, et `host`, à montrer seul sur sa ligne. Tolérez des champs en plus et
-traitez un `kind` inconnu comme `file`.
+montrer puis à ouvrir, et `host`, à montrer seul sur sa ligne. `host` est en minuscules ASCII
+(`www.exampIe.com`, avec un I majuscule, se lirait `www.example.com`) ; `url` garde la casse reçue.
+Tolérez des champs en plus et traitez un `kind` inconnu comme `file`.
 
 Elle classe, rien de plus. Elle n'ouvre rien, ne lance rien, ne lit aucun fichier, ne touche pas
 au réseau et ne résout aucun nom. Un `link` est une adresse conforme à la grammaire de la règle,
 pas un avis sur la sûreté du site. N'ouvrez un lien que sur un geste de l'utilisateur et, dans ce
 geste, rappelez la fonction sur l'adresse (un nom en `.txt`, les octets de l'adresse) pour
 n'ouvrir que l'`url` rendue. Un nom qui n'est pas de l'UTF-8 ou un pointeur nul avec une longueur
-rendent `VQ_E_INVALID_ARGUMENT`. Les 524 cas de la règle (124 vecteurs écrits à la main et 400
+rendent `VQ_E_INVALID_ARGUMENT`. Les 530 cas de la règle (130 vecteurs écrits à la main et 400
 cas engendrés) sont rejoués par le point d'entrée C et par un programme C compilé en C et en
 C++ : chaque réponse est celle de la fonction Rust, à l'octet.
 

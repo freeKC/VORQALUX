@@ -318,7 +318,8 @@ vq_status vqrx_delete_session(const char *storage_root, size_t storage_root_len,
        display : rendu à MONTRER, caractères de contrôle, invisibles et de sens d'écriture
        remplacés par U+FFFD ;
      {"schema":…,"kind":"link","url":…,"host":…}
-       url : seule adresse à montrer puis à ouvrir ; host : à montrer seul sur sa ligne.
+       url : seule adresse à montrer puis à ouvrir, casse reçue gardée ; host : à montrer seul
+       sur sa ligne, en minuscules ASCII.
    Un lecteur tolère des champs en plus ; un kind inconnu vaut "file".
    Règle (ADR 0019, informative, seuils révisables) : nom terminé par .txt (casse indifférente),
    au plus 64 Kio, UTF-8 valide ; "link" si le texte, blancs ASCII de tête et de fin retirés,

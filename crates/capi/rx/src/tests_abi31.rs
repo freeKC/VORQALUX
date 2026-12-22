@@ -424,7 +424,7 @@ fn classify(name: &[u8], data: Option<&[u8]>) -> Result<String, i32> {
 #[test]
 fn classify_delivered_replays_the_rust_cases_through_the_c_entry_point() {
     let cases = crate::contenu_livre::all_cases();
-    assert!(cases.len() >= 124 + 400, "{} cas", cases.len());
+    assert!(cases.len() >= 130 + 400, "{} cas", cases.len());
     let mut bad = Vec::new();
     for c in &cases {
         let got = classify(c.name.as_bytes(), Some(&c.bytes)).expect(&c.id);

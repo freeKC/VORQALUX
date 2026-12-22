@@ -145,7 +145,8 @@ pub mod delivered {
     //! une seule adresse `http` ou `https`. Fonction pure (ni réseau, ni résolution de nom, ni
     //! fichier) ; le fichier livré reste écrit comme avant et rien n'est ouvert sans geste de
     //! l'utilisateur. Montrer un texte par [`display_text`] ; avant d'ouvrir un lien, repasser
-    //! l'adresse par [`parse_link`] et n'ouvrir que l'adresse rendue.
+    //! l'adresse par [`parse_link`] et n'ouvrir que l'adresse rendue. L'hôte à montrer seul
+    //! ([`Link::host`]) est en minuscules ASCII ([`display_host`]) ; l'adresse garde sa casse.
     //!
     //! Exemple :
     //!
@@ -162,8 +163,8 @@ pub mod delivered {
     //! assert_eq!(classify_delivered("photo.jpg", b"https://example.com/"), Delivered::File);
     //! ```
     pub use vq_rx::delivered::{
-        classify_delivered, display_text, is_display_hidden, parse_link, Delivered, Link,
-        DELIVERED_JSON_SCHEMA, DISPLAY_KEPT_FORMAT, DISPLAY_REPLACEMENT, MAX_HOST_BYTES,
+        classify_delivered, display_host, display_text, is_display_hidden, parse_link, Delivered,
+        Link, DELIVERED_JSON_SCHEMA, DISPLAY_KEPT_FORMAT, DISPLAY_REPLACEMENT, MAX_HOST_BYTES,
         MAX_LABEL_BYTES, MAX_LINK_BYTES, MAX_TEXT_BYTES,
     };
 }

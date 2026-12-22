@@ -19,7 +19,7 @@ fn a_c_program_replays_the_rust_cases_of_the_delivered_content_rule() {
         return;
     }
     let cases = contenu_livre::all_cases();
-    assert!(cases.len() >= 124 + 400, "{} cas", cases.len());
+    assert!(cases.len() >= 130 + 400, "{} cas", cases.len());
     let (dll, implib) = ccomp::build_library("vorqalux-capi-rx");
     let libs: Vec<PathBuf> = match implib {
         Some(i) => vec![i],

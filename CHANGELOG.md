@@ -100,17 +100,22 @@ added on 2026-12-21.
     `vqrx_check_abi(3, 0)` and does not change.
   - Nothing of 3.1 is published: the published packages (tags of the public repository, iPhone
     application) carry 3.0.
-- Recognition of a delivered file as a file, a short text or a single link (not released; only
-  the Android application calls it, from version 0.3.4):
+- Recognition of a delivered file as a file, a short text or a single link (not in a released
+  library package; in service in the Android application only, from version 0.3.4, on Google Play
+  since 2026-12-20):
   `vorqalux_rx::delivered::classify_delivered`, a pure function of
   the receive core (`crates/rx/src/delivered.rs`) applied after the SHA-256 check. A `.txt`
   file of at most 64 KiB of valid UTF-8 is a text; a text that is one `http` or `https`
   address, without user part, ASCII only and at most 2,048 bytes, with a canonical dotted IPv4
-  address if the host looks numeric and no IPv4 address hidden in an IPv6 one, is a link.
+  address if the host looks numeric and no IPv4 address hidden in an IPv6 one, is a link. The
+  host given apart, to be shown alone, is in ASCII lower case since 2026-12-22 (`display_host`;
+  `Link::host` in Rust, `host` in the JSON of the C interface and of the JNI bridge), because a
+  capital I reads like an l; the address keeps the case received. Android 0.3.4 still shows the
+  host in the case received, until a version with rebuilt native libraries.
   `display_text` makes control and format characters (Unicode category Cf, table pinned to
   Unicode 16.0, tag characters included) visible for display, except U+200C, U+200D and U+00AD;
   `is_display_hidden` tells which characters it replaces. Published test vectors
-  (`crates/rx/tests/contenu_livre/`: 124 classification and 19 display cases written by hand,
+  (`crates/rx/tests/contenu_livre/`: 130 classification and 19 display cases written by hand,
   400 generated cases), read by the Rust tests and by an independent Python oracle, which
   `tools/ci.sh` now runs and which does not depend on the Unicode version of the Python that
   runs it. The received file is still written as before; nothing is opened. Exposed through the
@@ -310,6 +315,26 @@ added on 2026-12-21.
 
 ### Windows application
 
+- Not released yet (version number unchanged, 0.3.1), text and link screen: when a received
+  file is a short text or a single web link (ADR 0019), the end of the simple Receive screen
+  shows it as such (labels in French, like the rest of the application). The rule is the one of
+  the receive core, applied in the reception thread to the delivered copy, read again and checked
+  against the SHA-256 of the manifest. A text is shown read only, with invisible and
+  bidirectional characters made visible, and is copied on a click ("Copier"); only the first
+  8,192 characters of a long text are shown, copying keeps the whole text (a text that contains
+  U+0000, where the Windows clipboard format stops, is not copied and the screen says so). A link
+  shows its site on its own line, in lower case, and the full address as received; "Ouvrir le lien" checks the address and its site again
+  with the core, then hands the address alone to the default browser (`ShellExecuteW`, verb
+  `open`, no command interpreter, no parameters); the address can also be copied. Nothing is
+  opened or copied without a gesture (a click, or Enter or Space on a button the user moved to):
+  a held key counts once, the same button acts again only one second after the previous gesture
+  has ended (even if Windows is slow to start the browser), and these buttons
+  are inactive for half a second when the screen appears. No sender is named, and nothing is said
+  about the safety of the site. There is no "Share" button on Windows. An empty text, or one made only of blanks, is
+  shown like an ordinary file; ordinary files keep the same end screen. The `.txt` file is still
+  saved as before (`Downloads\VORQALUX`). The expert tools keep their end screen. Tried without
+  a camera only (simulated camera, off-screen pictures of the screen); the real clipboard, the
+  real browser and a real reception from a phone were not tried.
 - 0.3.1 (signed installer released on GitHub on 2026-12-18, tag `windows-v0.3.1`; installation,
   update over 0.3.0 and uninstallation tried on one PC): the About screen no longer shows "Prototype de recherche." ("Research
   prototype."); it keeps the version, the short description, the "Outils experts" part and the
