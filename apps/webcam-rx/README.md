@@ -80,7 +80,7 @@ Codes de sortie : 0 fichier reconstruit (et conforme à `--expect-sha256`), 1 er
 | `--store DOSSIER` | magasin persistant (défaut `magasin-vq-webcam-rx`) |
 | `--config JSON` | réglages de la session fusionnés aux défauts, par exemple `{"ruler_purity":0.70}` |
 | `--seconds S`, `--keep-running` | durée maximale ; ne pas s'arrêter au fichier reconstruit |
-| `--out DOSSIER` | copie du fichier reconstruit et SHA-256 relu (défaut `recus`) |
+| `--out DOSSIER` | copie du fichier reconstruit et SHA-256 relu (défaut `recus`) ; nom déjà pris : `nom (1).ext`, `nom (2).ext`…, aucun fichier déjà présent n'est écrasé par la copie |
 | `--expect-sha256 HEX` | SHA-256 attendu, comparé à la fin (jamais donné à la session) |
 | `--bilan FICHIER` | bilan JSON (défaut `<out>/bilan-vq-webcam-rx.json`) |
 | `--journal FICHIER` | journal par image (JSONL) |

@@ -61,6 +61,10 @@ pub const ARM_DELAY_S: f64 = 0.5;
 /// longtemps à prendre l'adresse (navigateur fermé).
 pub const MIN_GAP_S: f64 = 1.0;
 
+/// Durée (secondes) pendant laquelle un bouton de copie dit « Copié », comptée depuis la fin du
+/// geste (constat de la séance du 2026-12-22 : une ligne sous le bouton n'avait pas été vue).
+pub const COPIED_S: f64 = 2.0;
+
 /// Ce que l'écran de fin montre pour un fichier reçu et vérifié.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum Content {
@@ -345,10 +349,15 @@ pub fn perform(a: Action, c: &Content, g: &mut dyn Gestures) -> Tap {
 /// d'egui (`RawInput::time`), donnée par la fenêtre dans l'application et par l'essai ailleurs.
 #[derive(Clone, Debug, Default)]
 pub struct EndScreen {
-    /// Suite du dernier geste (« Copié », message d'échec).
-    pub tap: Option<Tap>,
+    /// Bouton de la dernière copie faite : il dit « Copié » pendant [`COPIED_S`]. Seule une autre
+    /// copie le change : ouvrir le lien juste après n'efface pas la confirmation.
+    copied: Option<Action>,
+    /// Message d'échec du dernier geste, gardé jusqu'au geste suivant.
+    problem: Option<&'static str>,
     /// Numéro du dernier passage egui où l'écran a été dessiné.
     drawn: Option<u64>,
+    /// Heure du dernier dessin de l'écran (secondes).
+    now: f64,
     /// Instant de l'apparition de l'écran (secondes).
     shown_at: f64,
     /// Instant de la fin du dernier geste accepté, par bouton (secondes) ; tant que `acting` est
@@ -361,6 +370,30 @@ pub struct EndScreen {
 }
 
 impl EndScreen {
+    /// Oublie la suite du dernier geste (nouvelle réception, « Terminer »).
+    pub fn forget(&mut self) {
+        self.copied = None;
+        self.problem = None;
+    }
+
+    /// Retient la suite `t` du geste `a`.
+    fn follow(&mut self, a: Action, t: Tap) {
+        if t.copied {
+            self.copied = Some(a);
+        } else if self.copied == Some(a) {
+            self.copied = None;
+        }
+        self.problem = t.problem;
+    }
+
+    /// Secondes pendant lesquelles le bouton de `a` dit encore « Copié » ; `None` : son libellé.
+    /// La durée part de la fin du geste, lue à l'image d'après (voir `acting`) : un
+    /// presse-papiers lent ne la raccourcit pas.
+    fn copied_left(&self, a: Action, now: f64) -> Option<f64> {
+        let end = self.accepted[a as usize].filter(|_| self.copied == Some(a))?;
+        Some(end + COPIED_S - now).filter(|&left| left > 0.0)
+    }
+
     /// À appeler une fois par dessin de l'écran : vrai si les boutons d'action sont actifs,
     /// c'est-à-dire si l'écran est montré sans interruption depuis [`ARM_DELAY_S`]. Sinon,
     /// demande une nouvelle image à la fin du délai. L'écran « apparaît » quand il n'était pas
@@ -370,13 +403,17 @@ impl EndScreen {
         if self.drawn.is_none_or(|p| p + 1 != pass) {
             self.shown_at = now;
         }
-        self.drawn = Some(pass);
+        (self.drawn, self.now) = (Some(pass), now);
         // `now > t` : egui peut dessiner deux fois la même image, à la même heure.
         if let Some(t) = self.acting.filter(|&t| now > t) {
             for end in self.accepted.iter_mut().filter(|a| **a == Some(t)) {
                 *end = Some(now);
             }
             self.acting = None;
+        }
+        // Redessiner à l'échéance : le libellé revient sans attendre un mouvement de souris.
+        if let Some(left) = self.copied.and_then(|a| self.copied_left(a, now)) {
+            ctx.request_repaint_after(Duration::from_secs_f64(left));
         }
         let left = self.shown_at + ARM_DELAY_S - now;
         if left > 0.0 {
@@ -429,6 +466,10 @@ impl EndScreen {
 ///   majuscule se lirait comme un l), « Adresse complète » puis
 ///   l'adresse rendue par le cœur, entière, la consigne de vérifier l'adresse, « Ouvrir le
 ///   lien » et « Copier l'adresse ».
+///
+/// Une copie faite se dit dans le bouton lui-même, qui passe en vert clair avec « Copié » pendant
+/// [`COPIED_S`] (même taille : rien ne bouge). Un échec se dit dans un bandeau plein sous les
+/// boutons, jusqu'au geste suivant. Un lien ouvert ne dit rien : le navigateur le montre.
 ///
 /// Les effets ne partent que par [`perform`], appelé seulement pour un geste que
 /// [`EndScreen::accepts`] retient ; aucun bouton ne prend le focus de lui-même.
@@ -510,12 +551,15 @@ pub fn body(ui: &mut egui::Ui, c: &Content, g: &mut dyn Gestures, end: &mut EndS
     }
     ui.add_space(6.0);
     let armed = end.armed(ui.ctx());
+    let now = end.now;
     // Identifiants propres à cet écran : un bouton d'un autre écran, enfoncé ou qui avait le
     // focus au même endroit, ne passe ni son appui ni son focus à ceux-ci.
     ui.push_id("vq-recu-actions", |ui| {
         ui.horizontal_wrapped(|ui| {
             for &a in actions(c) {
-                let button = if a.primary() {
+                let button = if end.copied_left(a, now).is_some() {
+                    copied_button()
+                } else if a.primary() {
                     big_button(a.label())
                 } else {
                     egui::Button::new(RichText::new(a.label()).size(16.0))
@@ -523,19 +567,38 @@ pub fn body(ui: &mut egui::Ui, c: &Content, g: &mut dyn Gestures, end: &mut EndS
                 };
                 let r = ui.add_enabled(armed, button);
                 if end.accepts(a, &r) {
-                    end.tap = Some(perform(a, c, g));
+                    let t = perform(a, c, g);
+                    end.follow(a, t);
                 }
             }
         });
     });
-    if let Some(t) = &end.tap {
-        if t.copied {
-            ui.colored_label(brand::VERIFIED_TEXT, plain::COPIED);
-        }
-        if let Some(p) = t.problem {
-            ui.colored_label(brand::ERROR, p);
-        }
+    if let Some(p) = end.problem {
+        egui::Frame::new()
+            .fill(brand::ERROR)
+            .corner_radius(4u8)
+            .inner_margin(egui::Margin::symmetric(14, 9))
+            .show(ui, |ui| {
+                ui.label(
+                    RichText::new(p)
+                        .size(18.0)
+                        .strong()
+                        .color(brand::DEEP_SPACE),
+                );
+            });
     }
+}
+
+/// Bouton de copie juste après une copie faite : taille des autres boutons, fond vert clair.
+fn copied_button() -> egui::Button<'static> {
+    egui::Button::new(
+        RichText::new(plain::COPIED)
+            .size(18.0)
+            .strong()
+            .color(brand::DEEP_SPACE),
+    )
+    .fill(brand::VERIFIED_TEXT)
+    .min_size(egui::Vec2::new(170.0, 40.0))
 }
 
 /// Espion des essais : note chaque appel (`copy` ou `open`, et sa chaîne), n'ouvre rien et ne
@@ -615,11 +678,11 @@ mod tests {
 
     /// Fichier reçu conforme dont le contenu est une adresse, puis toutes les façons de ne PAS
     /// être revérifié : seul le premier cas donne un lien. Le nom examiné est le nom assaini
-    /// du manifeste, pas celui de la copie (`partage.txt.1` quand `partage.txt` existait).
+    /// du manifeste, pas celui de la copie (`partage (1).txt` quand `partage.txt` existait).
     #[test]
     fn only_a_verified_delivered_file_is_read_and_classified() {
         let w = work("verifie");
-        let p = w.0.join("partage.txt.1");
+        let p = w.0.join("partage (1).txt");
         std::fs::write(&p, b"https://example.com/page?q=1#haut\n").unwrap();
         let (size, good) = (std::fs::metadata(&p).unwrap().len(), sha(&p));
         let expect = link("https://example.com/page?q=1#haut", "example.com");
@@ -1046,6 +1109,13 @@ mod tests {
         at: f64,
         /// Textes de la dernière image : texte, centre, vrai s'il est coupé par le rendu.
         texts: Vec<(String, egui::Pos2, bool)>,
+        /// Taille de police des textes de la dernière image, dans le même ordre.
+        sizes: Vec<f32>,
+        /// Fond et couleur du texte, dans le même ordre : dernier rectangle plein dessiné avant
+        /// le texte et qui contient son centre (transparent s'il n'y en a pas).
+        colors: Vec<(egui::Color32, egui::Color32)>,
+        /// Boutons annoncés à un lecteur d'écran (`enable_accesskit`), dernière image.
+        spoken: Vec<String>,
         /// Délai demandé avant l'image suivante.
         repaint: Duration,
     }
@@ -1059,6 +1129,9 @@ mod tests {
                 end: EndScreen::default(),
                 at: 0.0,
                 texts: Vec::new(),
+                sizes: Vec::new(),
+                colors: Vec::new(),
+                spoken: Vec::new(),
                 repaint: Duration::ZERO,
             }
         }
@@ -1090,6 +1163,38 @@ mod tests {
                     )),
                     _ => None,
                 })
+                .collect();
+            self.sizes = out
+                .shapes
+                .iter()
+                .filter_map(|c| match &c.shape {
+                    egui::Shape::Text(t) => Some(t.galley.job.sections[0].format.font_id.size),
+                    _ => None,
+                })
+                .collect();
+            let mut fills: Vec<(egui::Rect, egui::Color32)> = Vec::new();
+            self.colors.clear();
+            for c in &out.shapes {
+                match &c.shape {
+                    egui::Shape::Rect(r) if r.fill.a() == 255 => fills.push((r.rect, r.fill)),
+                    egui::Shape::Text(t) => {
+                        let at = c.shape.visual_bounding_rect().center();
+                        let behind = fills.iter().rev().find(|f| f.0.contains(at));
+                        self.colors.push((
+                            behind.map_or(egui::Color32::TRANSPARENT, |f| f.1),
+                            t.galley.job.sections[0].format.color,
+                        ));
+                    }
+                    _ => {}
+                }
+            }
+            self.spoken = out
+                .platform_output
+                .accesskit_update
+                .iter()
+                .flat_map(|u| &u.nodes)
+                .filter(|(_, n)| n.role() == egui::accesskit::Role::Button)
+                .filter_map(|(_, n)| n.label().map(str::to_string))
                 .collect();
             self.repaint = out.viewport_output[&egui::ViewportId::ROOT].repaint_delay;
             out.drop_without_applying_deltas();
@@ -1132,6 +1237,21 @@ mod tests {
 
         fn shows(&self, label: &str) -> bool {
             self.texts.iter().any(|t| t.0 == label)
+        }
+
+        fn size(&self, label: &str) -> f32 {
+            self.sizes[self.texts.iter().position(|t| t.0 == label).expect(label)]
+        }
+
+        fn color(&self, label: &str) -> (egui::Color32, egui::Color32) {
+            self.colors[self.texts.iter().position(|t| t.0 == label).expect(label)]
+        }
+
+        /// Clic entier sur `label` en deux images de 10 ms ; `at` est ensuite l'heure du geste.
+        fn click(&mut self, label: &str) {
+            let at = self.center(label);
+            self.step(0.01, vec![egui::Event::PointerMoved(at), mouse(at, true)]);
+            self.step(0.01, vec![mouse(at, false)]);
         }
     }
 
@@ -1493,6 +1613,152 @@ mod tests {
         assert!(d.shows(plain::COPIED) && !d.shows(FAILED));
     }
 
+    /// Après une copie faite, le bouton lui-même dit « Copié » dès l'image suivante (demandée
+    /// aussitôt), à la même place, pendant deux secondes, puis reprend son libellé sans attendre
+    /// un événement. Le libellé est celui qu'un lecteur d'écran recevrait.
+    #[test]
+    fn the_copy_button_itself_says_copied_for_two_seconds() {
+        for (c, button, _, want) in buttons() {
+            let mut d = Drawn::new(&c, Spy::new(true)).armed();
+            d.ctx.enable_accesskit();
+            let places = |d: &Drawn, own: &str| {
+                let of = |t: &&(String, egui::Pos2, bool)| t.0 != own;
+                d.texts.iter().filter(of).cloned().collect::<Vec<_>>()
+            };
+            let (at, before) = (d.center(button), places(&d, button));
+            d.click(button);
+            assert_eq!(d.repaint, Duration::ZERO, "« {button} » : image suivante");
+            if want.0 == "open" {
+                d.step(0.01, Vec::new());
+                assert!(
+                    d.shows(button) && !d.shows(plain::COPIED),
+                    "le navigateur suffit"
+                );
+                continue;
+            }
+            d.step(0.01, Vec::new());
+            let end = d.at;
+            for t in [0.0, 0.5, 1.0, 1.9] {
+                d.step(end + t - d.at, Vec::new());
+                assert!(d.shows(plain::COPIED) && !d.shows(button), "à {t} s");
+                assert!((d.center(plain::COPIED) - at).length() < 1.5, "même place");
+                assert_eq!(places(&d, plain::COPIED), before, "rien d'autre ne bouge");
+                assert!(
+                    d.spoken.iter().any(|s| s == plain::COPIED),
+                    "{:?}",
+                    d.spoken
+                );
+            }
+            assert!(
+                d.repaint > Duration::ZERO && d.repaint <= Duration::from_millis(101),
+                "image demandée à l'échéance : {:?}",
+                d.repaint
+            );
+            d.step(end + COPIED_S + 0.01 - d.at, Vec::new());
+            assert!(d.shows(button) && !d.shows(plain::COPIED), "retour");
+            assert!(d.spoken.iter().any(|s| s == button), "{:?}", d.spoken);
+            d.step(1.0, Vec::new());
+            assert!(d.repaint > Duration::from_secs(3600), "{:?}", d.repaint);
+        }
+    }
+
+    /// La durée part de la fin du geste : un presse-papiers qui met deux secondes à répondre ne
+    /// mange pas la confirmation. Une seconde copie la prolonge.
+    #[test]
+    fn copied_lasts_from_the_end_of_the_last_copy() {
+        let (c, button, ..) = buttons()[2].clone();
+        let slow = Slow {
+            spy: Spy::new(true),
+            clock: Default::default(),
+        };
+        let mut d = Drawn::new(&c, slow).armed();
+        d.click(button);
+        d.step(SLOW_S, Vec::new());
+        assert!(d.shows(plain::COPIED), "première image après l'appel");
+        d.step(COPIED_S - 0.1, Vec::new());
+        assert!(d.shows(plain::COPIED));
+        d.gestures = Box::new(Spy::new(true));
+        d.click(plain::COPIED);
+        d.step(0.01, Vec::new());
+        d.step(COPIED_S - 0.1, Vec::new());
+        assert!(d.shows(plain::COPIED), "prolongé");
+        d.step(0.11, Vec::new());
+        assert!(d.shows(button) && !d.shows(plain::COPIED));
+    }
+
+    /// Ouvrir le lien juste après la copie, avec ou sans succès, n'efface pas « Copié » avant
+    /// l'heure (avant la séance du 2026-12-22, ce geste l'effaçait aussitôt).
+    #[test]
+    fn opening_the_link_does_not_wipe_the_copy_confirmation() {
+        for ok in [true, false] {
+            let (c, ..) = buttons()[2].clone();
+            let mut d = Drawn::new(&c, Spy::new(true)).armed();
+            d.click(plain::COPY_ADDRESS);
+            d.step(0.1, Vec::new());
+            let end = d.at;
+            d.gestures = Box::new(Spy::new(ok));
+            d.click(plain::OPEN_LINK);
+            d.step(end + 1.5 - d.at, Vec::new());
+            assert!(d.shows(plain::COPIED));
+            assert_eq!(d.shows(plain::LINK_OPEN_FAILED), !ok);
+            d.step(1.0, Vec::new());
+            assert!(!d.shows(plain::COPIED));
+            assert_eq!(d.shows(plain::LINK_OPEN_FAILED), !ok, "l'échec reste");
+        }
+    }
+
+    /// Copie refusée : le bouton ne dit pas « Copié » (même s'il le disait encore), le message
+    /// est au moins aussi gros que « Copié » et reste jusqu'au geste suivant.
+    #[test]
+    fn a_refused_copy_is_at_least_as_visible_and_stays() {
+        for (c, button, ..) in [buttons()[0].clone(), buttons()[2].clone()] {
+            let mut d = Drawn::new(&c, Spy::new(true)).armed();
+            d.click(button);
+            d.step(0.1, Vec::new());
+            let copied = d.size(plain::COPIED);
+            d.gestures = Box::new(Spy::new(false));
+            d.step(1.1, Vec::new());
+            d.click(plain::COPIED);
+            for dt in [0.01, 1.0, 600.0] {
+                d.step(dt, Vec::new());
+                assert!(d.shows(plain::COPY_FAILED), "« {button} »");
+                assert!(d.shows(button) && !d.shows(plain::COPIED), "« {button} »");
+            }
+            assert!(d.size(plain::COPY_FAILED) >= copied);
+            d.gestures = Box::new(Spy::new(true));
+            d.click(button);
+            d.step(0.01, Vec::new());
+            assert!(d.shows(plain::COPIED) && !d.shows(plain::COPY_FAILED));
+        }
+    }
+
+    /// Le fond est la réponse au constat de la séance (« Copié » en petites lettres vertes, pas
+    /// vu) : bouton entier en vert clair, bandeau d'échec entier en couleur d'erreur, texte
+    /// sombre dessus. Lu dans la liste de dessin d'egui (rectangle sous le texte), sans GPU.
+    #[test]
+    fn the_confirmation_and_the_failure_have_a_filled_background() {
+        for (c, button, ..) in [buttons()[0].clone(), buttons()[2].clone()] {
+            let mut d = Drawn::new(&c, Spy::new(true)).armed();
+            let usual = d.color(button).0;
+            assert!(
+                usual != brand::VERIFIED_TEXT && usual.a() == 255,
+                "{usual:?}"
+            );
+            d.click(button);
+            d.step(0.01, Vec::new());
+            let want = (brand::VERIFIED_TEXT, brand::DEEP_SPACE);
+            assert_eq!(d.color(plain::COPIED), want, "« {button} »");
+            d.gestures = Box::new(Spy::new(false));
+            d.step(3.0, Vec::new());
+            // Gris de nouveau (plus clair qu'au départ : la souris est restée dessus).
+            assert_ne!(d.color(button).0, brand::VERIFIED_TEXT, "retour");
+            d.click(button);
+            d.step(0.01, Vec::new());
+            let want = (brand::ERROR, brand::DEEP_SPACE);
+            assert_eq!(d.color(plain::COPY_FAILED), want, "« {button} »");
+        }
+    }
+
     /// Presse-papiers simulé : prend ce que le vrai prendrait (`win32::clipboard_units`, sa
     /// seule source) et le rend tel qu'un autre programme le lirait.
     struct ClipSpy(std::sync::Arc<std::sync::Mutex<Option<String>>>);
@@ -1551,10 +1817,7 @@ mod tests {
             let ctx = egui::Context::default();
             let mut spy = Spy::new(true);
             let mut end = EndScreen {
-                tap: Some(Tap {
-                    copied: true,
-                    problem: Some(plain::LINK_OPEN_FAILED),
-                }),
+                problem: Some(plain::LINK_OPEN_FAILED),
                 ..Default::default()
             };
             let out = ctx.run_ui(egui::RawInput::default(), |ui| {
@@ -1568,7 +1831,7 @@ mod tests {
                 plain::TEXT_LONG,
                 plain::LINK_REFUSED,
                 plain::COPY_FAILED,
-                plain::LINK_OPEN_FAILED,
+                plain::COPIED,
             ]
             .map(String::from),
         );

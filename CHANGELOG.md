@@ -332,9 +332,16 @@ added on 2026-12-21.
   are inactive for half a second when the screen appears. No sender is named, and nothing is said
   about the safety of the site. There is no "Share" button on Windows. An empty text, or one made only of blanks, is
   shown like an ordinary file; ordinary files keep the same end screen. The `.txt` file is still
-  saved as before (`Downloads\VORQALUX`). The expert tools keep their end screen. Tried without
-  a camera only (simulated camera, off-screen pictures of the screen); the real clipboard, the
-  real browser and a real reception from a phone were not tried.
+  saved as before (`Downloads\VORQALUX`). The expert tools keep their end screen. Tried first
+  without a camera (simulated camera, off-screen pictures of the screen); on 2026-12-22, a link and a text were received from a real phone with the webcam of a laptop, the
+  address was copied to the real clipboard and the link opened in the real browser, once each; a
+  real double click and a closed browser were not tried.
+- Not released yet: after a copy, the button itself says "Copié" on a light green background for
+  two seconds, then takes its label back (the small line under the button had not been noticed in
+  that session). Opening the link no longer removes this confirmation. A failure (copy or link) is
+  shown in a filled band under the buttons until the next gesture. Not yet seen on a real screen.
+- Not released yet: a received file whose name is already taken in the reception folder keeps its
+  extension (see "Changed" below).
 - 0.3.1 (signed installer released on GitHub on 2026-12-18, tag `windows-v0.3.1`; installation,
   update over 0.3.0 and uninstallation tried on one PC): the About screen no longer shows "Prototype de recherche." ("Research
   prototype."); it keeps the version, the short description, the "Outils experts" part and the
@@ -343,6 +350,23 @@ added on 2026-12-21.
 
 ### Changed
 
+- Name of the copy when a received file has a name already taken in the output folder
+  (`vq-webcam-rx --out`, and the reception folder of the Windows application; 2026-12-22, not
+  released): `partage (1).txt`, then `partage (2).txt`, instead of `partage.txt.1`,
+  `partage.txt.2`, which no longer opened with a double click. The number goes before the last
+  extension (`archive.tar.gz` gives `archive.tar (1).gz`) or at the end of a name without
+  extension. What follows the last dot counts as the extension unless it contains a space, as
+  Windows reads it: `rapport v1.2` gives `rapport v1 (1).2`, a valid name to be aware of.
+  **This changes the output of the command line**: the path shown on the console
+  (`FICHIER RECONSTRUIT : …`) and, in the JSON report, the fields `fichier.copie` and `verdict`.
+  The per-frame journal does not contain this name. The name in the session and in the manifest
+  does not change. The copy is now created exclusively: two receptions that end at the same time
+  in the same folder cannot overwrite each other. After 9,999 numbered copies of one name the
+  delivery fails and the file stays in the store: message and exit code 1 on the command line; the
+  simple Receive screen of the Windows application only says "Réception arrêtée", the cause being
+  under "Détails" (`IND-I2-33`). Copies already
+  named `partage.txt.1` are left as they are. On Windows, the modification date of the copy is
+  now the time of the copy (it was the date of the file in the store).
 - Repository layout: the original kit (specification, reference vectors, Python checkers,
   `SHA256SUMS.txt`) moved unchanged to `docs/spec/`; research reports, the qualification matrix,
   the Optical Lab and the bench scripts moved under `research/` (`research/reports`,

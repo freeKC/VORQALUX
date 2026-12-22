@@ -12,6 +12,7 @@
 //! ```
 
 use std::fs::File;
+use std::io::{BufWriter, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -400,8 +401,8 @@ impl Report for Console {
 pub struct Delivered {
     /// Copie écrite dans le dossier de sortie (jamais un fichier existant écrasé).
     pub path: PathBuf,
-    /// Nom assaini donné par la session (manifeste). La copie porte ce nom, suivi de `.1`,
-    /// `.2`… si un fichier de ce nom existait déjà dans le dossier de sortie : c'est ce nom-ci,
+    /// Nom assaini donné par la session (manifeste). La copie porte ce nom, ou `nom (1).ext`,
+    /// `nom (2).ext`… si ce nom était déjà pris dans le dossier de sortie : c'est ce nom-ci,
     /// pas celui de la copie, que la reconnaissance du contenu livré examine (ADR 0019).
     pub safe_name: String,
     /// Taille (octets).
@@ -445,16 +446,87 @@ pub struct RunOutcome {
     pub status: String,
 }
 
-/// Copie le fichier publié dans `out` (sans écraser) ; rend le chemin et son SHA-256 relu.
-fn deliver(src: &Path, out: &Path, name: &str) -> Result<(PathBuf, String), String> {
-    std::fs::create_dir_all(out).map_err(|e| format!("{} : {e}", out.display()))?;
-    let mut dst = out.join(name);
-    let mut k = 1;
-    while dst.exists() {
-        dst = out.join(format!("{name}.{k}"));
-        k += 1;
+/// Numéro le plus grand essayé pour un nom déjà pris (`nom (9999).ext`) ; au-delà, la livraison
+/// échoue avec un message et le fichier reste dans le magasin. Le nom assaini tient en 128 octets
+/// (`sanitize_name`) : avec ce suffixe de 7 octets au plus, la copie reste loin des 255 unités
+/// admises pour un nom de fichier, et rien n'est tronqué.
+const MAX_COPY_NUMBER: u32 = 9_999;
+
+/// Nom de la copie numéro `k` : le numéro va avant la dernière extension, qui est gardée
+/// (`partage.txt` → `partage (1).txt`, `archive.tar.gz` → `archive.tar (1).gz`). Sans extension
+/// (aucun point, seul point en tête comme `.profile`, rien après le point, ou espace après le
+/// point comme `1. Introduction`), le numéro va à la fin.
+fn numbered_name(name: &str, k: u32) -> String {
+    let (stem, ext) = match name.rfind('.') {
+        Some(dot)
+            if dot > 0 && dot + 1 < name.len() && !name[dot..].contains(char::is_whitespace) =>
+        {
+            name.split_at(dot)
+        }
+        _ => (name, ""),
+    };
+    format!("{stem} ({k}){ext}")
+}
+
+/// Crée dans `out` le premier nom libre parmi `name`, puis ses copies numérotées 1 à `max`. La
+/// création est exclusive (`File::create_new`) : un nom pris, même entre deux essais par une autre
+/// réception, est passé et jamais ouvert ni écrasé. Sous Windows, un dossier à ce nom répond « Accès
+/// refusé » et non « existe déjà » : tout refus sur un nom occupé fait passer au suivant.
+fn create_free(out: &Path, name: &str, max: u32) -> Result<(PathBuf, File), String> {
+    for k in 0..=max {
+        let dst = out.join(match k {
+            0 => name.to_string(),
+            k => numbered_name(name, k),
+        });
+        match File::create_new(&dst) {
+            Ok(f) => return Ok((dst, f)),
+            Err(e) if e.kind() == ErrorKind::AlreadyExists || dst.symlink_metadata().is_ok() => {}
+            Err(e) => return Err(format!("création de {} : {e}", dst.display())),
+        }
     }
-    std::fs::copy(src, &dst).map_err(|e| format!("copie vers {} : {e}", dst.display()))?;
+    Err(format!(
+        "{} : « {name} » et ses copies numérotées jusqu'à {max} existent déjà ; ranger ce dossier",
+        out.display()
+    ))
+}
+
+/// Recopie tout `src` dans `dst`, fermé au retour. Le dernier bloc est écrit ici, pas à la
+/// destruction du tampon, qui tairait son échec (disque plein).
+fn copy_into(src: &mut impl Read, dst: impl Write) -> std::io::Result<()> {
+    let mut w = BufWriter::with_capacity(1 << 20, dst);
+    std::io::copy(src, &mut w)?;
+    w.flush()
+}
+
+/// Écrit `src` dans `out` sous le premier nom libre ([`create_free`]) et rend le chemin. Une copie
+/// interrompue (disque plein) est retirée : ce fichier vient d'être créé ici, c'est le nôtre.
+fn copy_to_free(src: &mut impl Read, out: &Path, name: &str) -> Result<PathBuf, String> {
+    let (dst, file) = create_free(out, name, MAX_COPY_NUMBER)?;
+    copy_into(src, file).map_err(|e| {
+        let _ = std::fs::remove_file(&dst);
+        format!("copie vers {} : {e}", dst.display())
+    })?;
+    Ok(dst)
+}
+
+/// Copie le fichier publié dans `out` sans jamais écraser ([`copy_to_free`]) ; rend le chemin et
+/// son SHA-256 relu.
+fn deliver(src: &Path, out: &Path, name: &str) -> Result<(PathBuf, String), String> {
+    deliver_with(src, out, name, |_| ())
+}
+
+/// [`deliver`] ; `between` reçoit le chemin de la copie entre son écriture et sa relecture
+/// (essais : copie abîmée à ce moment).
+fn deliver_with(
+    src: &Path,
+    out: &Path,
+    name: &str,
+    between: impl FnOnce(&Path),
+) -> Result<(PathBuf, String), String> {
+    std::fs::create_dir_all(out).map_err(|e| format!("{} : {e}", out.display()))?;
+    let mut from = File::open(src).map_err(|e| format!("{} : {e}", src.display()))?;
+    let dst = copy_to_free(&mut from, out, name)?;
+    between(&dst);
     let sha = sha256_file(&dst).map_err(|e| format!("relecture de {} : {e}", dst.display()))?;
     Ok((dst, sha))
 }
@@ -1087,5 +1159,301 @@ mod tests {
     fn durations_print_readably() {
         assert_eq!(fmt_s(42.4), "42 s");
         assert_eq!(fmt_s(125.0), "2 min 05 s");
+    }
+
+    /// Dossier d'essai neuf : `src` (fichier publié) à la racine, `recus` pour les copies.
+    fn delivery(name: &str, data: &[u8]) -> (PathBuf, PathBuf, PathBuf) {
+        let d = crate::sim::tests::tmp(name);
+        std::fs::create_dir_all(&d).unwrap();
+        let (src, out) = (d.join("publie.bin"), d.join("recus"));
+        std::fs::write(&src, data).unwrap();
+        (d, src, out)
+    }
+
+    fn names(dir: &Path) -> Vec<String> {
+        let mut v: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        v.sort();
+        v
+    }
+
+    #[test]
+    fn the_copy_number_goes_before_the_last_extension() {
+        for (name, first, second) in [
+            ("partage.txt", "partage (1).txt", "partage (2).txt"),
+            ("archive.tar.gz", "archive.tar (1).gz", "archive.tar (2).gz"),
+            ("LISEZMOI", "LISEZMOI (1)", "LISEZMOI (2)"),
+            (".profile", ".profile (1)", ".profile (2)"),
+            // Nom déjà numéroté chez l'émetteur : un nom comme un autre.
+            (
+                "partage (1).txt",
+                "partage (1) (1).txt",
+                "partage (1) (2).txt",
+            ),
+            // Un point suivi d'un texte avec espace n'est pas une extension (règle de Windows).
+            (
+                "1. Introduction",
+                "1. Introduction (1)",
+                "1. Introduction (2)",
+            ),
+            (
+                "1.\u{A0}Introduction",
+                "1.\u{A0}Introduction (1)",
+                "1.\u{A0}Introduction (2)",
+            ),
+            // Sans espace, ce qui suit le dernier point est une extension, même ici.
+            ("rapport v1.2", "rapport v1 (1).2", "rapport v1 (2).2"),
+            ("été 1.5.é", "été 1.5 (1).é", "été 1.5 (2).é"),
+            ("_CON.txt", "_CON (1).txt", "_CON (2).txt"),
+            // Jamais rendu par l'assainissement ; le résultat ne finit pas par un point.
+            ("fin.", "fin. (1)", "fin. (2)"),
+        ] {
+            assert_eq!(numbered_name(name, 1), first);
+            assert_eq!(numbered_name(name, 2), second);
+        }
+    }
+
+    /// Tout nom assaini reste valide une fois numéroté : l'assainissement n'y change rien (ni nom
+    /// réservé, ni point ou espace final, ni caractère interdit), et le plus long nom possible
+    /// reste loin des 255 unités d'un nom de fichier.
+    #[test]
+    fn a_numbered_name_is_still_a_valid_file_name() {
+        use vorqalux_rx::sanitize_name;
+        for raw in [
+            "partage.txt",
+            "CON",
+            "con.txt",
+            "nul .tar.gz",
+            "COM1.",
+            " espace .txt ",
+            "a . b",
+            "...",
+            ".profile",
+            "..\\dossier\\x.txt",
+            "a<b>c?.t*t",
+            "1. Introduction.",
+        ] {
+            let name = sanitize_name(raw);
+            for k in [1, 10, MAX_COPY_NUMBER] {
+                let n = numbered_name(&name, k);
+                assert_eq!(sanitize_name(&n), n, "{raw:?} numéro {k}");
+            }
+        }
+        for raw in [
+            format!("{}.txt", "x".repeat(400)),
+            "x".repeat(400),
+            format!("{}.txt", "é".repeat(400)),
+        ] {
+            let n = numbered_name(&sanitize_name(&raw), MAX_COPY_NUMBER);
+            assert!(n.len() <= 135, "{} octets", n.len());
+            assert!(n.ends_with(if raw.ends_with(".txt") {
+                " (9999).txt"
+            } else {
+                " (9999)"
+            }));
+        }
+    }
+
+    #[test]
+    fn repeated_deliveries_are_numbered_and_never_overwrite() {
+        let (d, src, out) = delivery("livraisons", b"un");
+        let deliver_as = |data: &[u8], name: &str| {
+            std::fs::write(&src, data).unwrap();
+            let (p, sha) = deliver(&src, &out, name).unwrap();
+            assert_eq!(std::fs::read(&p).unwrap(), data);
+            assert_eq!(sha, sha256_file(&src).unwrap());
+            p.file_name().unwrap().to_str().unwrap().to_string()
+        };
+        assert_eq!(deliver_as(b"un", "partage.txt"), "partage.txt");
+        assert_eq!(deliver_as(b"deux", "partage.txt"), "partage (1).txt");
+        assert_eq!(deliver_as(b"trois", "partage.txt"), "partage (2).txt");
+        // `partage (1).txt` reçu de l'extérieur : pris lui aussi.
+        assert_eq!(
+            deliver_as(b"quatre", "partage (1).txt"),
+            "partage (1) (1).txt"
+        );
+        for name in ["archive.tar.gz", "LISEZMOI"] {
+            assert_eq!(deliver_as(b"a", name), name);
+        }
+        assert_eq!(deliver_as(b"b", "archive.tar.gz"), "archive.tar (1).gz");
+        assert_eq!(deliver_as(b"c", "LISEZMOI"), "LISEZMOI (1)");
+        // Nom le plus long que rend l'assainissement (128 octets).
+        let long = vorqalux_rx::sanitize_name(&format!("{}.txt", "x".repeat(400)));
+        assert_eq!(deliver_as(b"d", &long), long);
+        assert_eq!(deliver_as(b"e", &long), numbered_name(&long, 1));
+        for (name, data) in [
+            ("partage.txt", &b"un"[..]),
+            ("partage (1).txt", b"deux"),
+            ("partage (2).txt", b"trois"),
+            ("partage (1) (1).txt", b"quatre"),
+        ] {
+            assert_eq!(std::fs::read(out.join(name)).unwrap(), data, "{name}");
+        }
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// Fichiers de l'utilisateur (vide, déjà numéroté, en lecture seule) et dossier au nom pris :
+    /// gardés à l'octet, la copie prend le premier nom libre.
+    #[test]
+    fn files_already_there_are_kept_and_skipped() {
+        let (d, src, out) = delivery("existants", b"nouveau");
+        std::fs::create_dir_all(out.join("partage (2).txt")).unwrap();
+        std::fs::write(out.join("partage.txt"), b"").unwrap();
+        std::fs::write(out.join("partage (1).txt"), b"ancien").unwrap();
+        let locked = out.join("partage (3).txt");
+        std::fs::write(&locked, b"lecture seule").unwrap();
+        let writable = std::fs::metadata(&locked).unwrap().permissions();
+        let mut read_only = writable.clone();
+        read_only.set_readonly(true);
+        std::fs::set_permissions(&locked, read_only).unwrap();
+        let (p, _) = deliver(&src, &out, "partage.txt").unwrap();
+        assert_eq!(p, out.join("partage (4).txt"));
+        assert_eq!(std::fs::read(&p).unwrap(), b"nouveau");
+        assert_eq!(std::fs::read(out.join("partage.txt")).unwrap(), b"");
+        assert_eq!(
+            std::fs::read(out.join("partage (1).txt")).unwrap(),
+            b"ancien"
+        );
+        assert!(out.join("partage (2).txt").is_dir());
+        assert_eq!(std::fs::read(&locked).unwrap(), b"lecture seule");
+        std::fs::set_permissions(&locked, writable).unwrap();
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// Livraisons simultanées dans le même dossier (deux récepteurs, magasins différents) :
+    /// chacune a son fichier, entier.
+    #[test]
+    fn simultaneous_deliveries_never_share_a_name() {
+        const THREADS: usize = 8;
+        const ROUNDS: usize = 25;
+        let (d, _, out) = delivery("course", b"");
+        let start = std::sync::Barrier::new(THREADS);
+        let paths: Vec<PathBuf> = std::thread::scope(|s| {
+            let threads: Vec<_> = (0..THREADS)
+                .map(|t| {
+                    let (d, out, start) = (&d, &out, &start);
+                    s.spawn(move || {
+                        let mut got = Vec::new();
+                        for r in 0..ROUNDS {
+                            let src = d.join(format!("source-{t}-{r}"));
+                            let data = format!("fil {t} tour {r}").repeat(200);
+                            std::fs::write(&src, &data).unwrap();
+                            start.wait();
+                            // Pas de panique avant la fin des tours : la barrière attendrait.
+                            got.push((deliver(&src, out, &format!("tour{r}.txt")), data));
+                        }
+                        got
+                    })
+                })
+                .collect();
+            threads
+                .into_iter()
+                .flat_map(|t| t.join().unwrap())
+                .map(|(res, data)| {
+                    let (p, _) = res.unwrap();
+                    assert_eq!(std::fs::read_to_string(&p).unwrap(), data, "{p:?}");
+                    p
+                })
+                .collect()
+        });
+        let mut unique = paths.clone();
+        unique.sort();
+        unique.dedup();
+        assert_eq!(unique.len(), THREADS * ROUNDS);
+        assert_eq!(names(&out).len(), THREADS * ROUNDS);
+        assert!(out.join("tour0 (7).txt").exists() && !out.join("tour0 (8).txt").exists());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// Une livraison va jusqu'au numéro 9 999, puis échoue sans rien écrire : 10 000 vrais
+    /// fichiers vides.
+    #[test]
+    fn a_delivery_uses_every_number_up_to_the_bound() {
+        let (d, src, out) = delivery("borne-reelle", b"x");
+        std::fs::create_dir_all(&out).unwrap();
+        File::create_new(out.join("a.txt")).unwrap();
+        for k in 1..MAX_COPY_NUMBER {
+            File::create_new(out.join(numbered_name("a.txt", k))).unwrap();
+        }
+        let (p, _) = deliver(&src, &out, "a.txt").unwrap();
+        assert_eq!(p, out.join("a (9999).txt"));
+        assert_eq!(std::fs::read(&p).unwrap(), b"x");
+        let e = deliver(&src, &out, "a.txt").unwrap_err();
+        assert!(e.contains("jusqu'à 9999"), "{e}");
+        assert_eq!(names(&out).len(), 10_000);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// Le SHA-256 rendu est celui des octets de la COPIE relus sur le disque, pas celui de la
+    /// source : une copie abîmée après son écriture se voit.
+    #[test]
+    fn the_digest_is_read_back_from_the_copy() {
+        let (d, src, out) = delivery("relecture", b"original");
+        let (p, sha) = deliver_with(&src, &out, "a.bin", |copy| {
+            std::fs::write(copy, b"abimee").unwrap();
+        })
+        .unwrap();
+        assert_eq!(sha, sha256_file(&p).unwrap());
+        assert_ne!(sha, sha256_file(&src).unwrap());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// Disque plein sur le dernier bloc, encore dans le tampon à la fin de la lecture : l'échec
+    /// est rendu.
+    #[test]
+    fn a_failure_on_the_last_block_is_reported() {
+        struct Full;
+        impl Write for Full {
+            fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+                Err(std::io::Error::other("disque plein simulé"))
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let e = copy_into(&mut &b"quelques octets"[..], Full).unwrap_err();
+        assert_eq!(e.to_string(), "disque plein simulé");
+    }
+
+    #[test]
+    fn numbering_stops_at_its_bound_and_failures_leave_nothing_behind() {
+        let (d, src, out) = delivery("borne", b"x");
+        for _ in 0..2 {
+            deliver(&src, &out, "a.txt").unwrap();
+        }
+        // Le dernier numéro admis sert.
+        let (p, _) = create_free(&out, "a.txt", 2).unwrap();
+        assert_eq!(p, out.join("a (2).txt"));
+        let before = names(&out);
+        assert_eq!(before, ["a (1).txt", "a (2).txt", "a.txt"]);
+        let e = create_free(&out, "a.txt", 2).unwrap_err();
+        assert!(e.contains("« a.txt »") && e.contains("jusqu'à 2"), "{e}");
+        assert_eq!(names(&out), before);
+        // Source illisible : aucun fichier vide créé.
+        assert!(deliver(&d.join("absent"), &out, "b.txt").is_err());
+        assert_eq!(names(&out), before);
+        // Lecture qui échoue en cours de copie : la copie tronquée est retirée, elle seule.
+        struct Failing(bool);
+        impl Read for Failing {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                if std::mem::replace(&mut self.0, true) {
+                    return Err(std::io::Error::other("panne simulée"));
+                }
+                buf[..4].copy_from_slice(b"tron");
+                Ok(4)
+            }
+        }
+        let e = copy_to_free(&mut Failing(false), &out, "a.txt").unwrap_err();
+        assert!(
+            e.contains("a (3).txt") && e.contains("panne simulée"),
+            "{e}"
+        );
+        assert_eq!(names(&out), before);
+        // Une autre erreur que « existe déjà » n'est pas prise pour un nom occupé.
+        let e = create_free(&d.join("dossier absent"), "a.txt", 2).unwrap_err();
+        assert!(e.starts_with("création de "), "{e}");
+        std::fs::remove_dir_all(&d).unwrap();
     }
 }

@@ -120,7 +120,8 @@ au plus, l. 8, nom par défaut l. 11), puis :
   (`apps/ios/VORQALUX/Logic/ReceiveLogic.swift` l. 415-424).
 - Windows : `Téléchargements\VORQALUX` (`apps/desktop/src/recv.rs` l. 235) ; **doublon nommé
   `photo.jpg.1`**, ce qui casse l'extension (`apps/webcam-rx/src/rx.rs` l. 445-456) : défaut
-  existant, à corriger avec ce lot. Aucun récepteur ne pose la marque Internet de Windows
+  existant, à corriger avec ce lot (corrigé à part le 2026-12-22, `IND-I2-31` :
+  `photo (1).jpg`). Aucun récepteur ne pose la marque Internet de Windows
   (`Zone.Identifier` : aucune occurrence dans `apps` ni `crates`).
 - Web (prototype) : 32 Mio au plus, tout en mémoire (`crates/web-rx/src/moteur.rs` l. 50).
 

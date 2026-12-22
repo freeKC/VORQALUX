@@ -2340,7 +2340,7 @@ mod tests {
     #[test]
     #[ignore]
     fn end_screens_render_to_png() {
-        use crate::received::{Content, Spy, Tap};
+        use crate::received::{Content, Spy};
         use vorqalux_rx::delivered::classify_delivered;
 
         let dir = PathBuf::from(std::env::var("VQ_ECRAN_FIN_DIR").expect("VQ_ECRAN_FIN_DIR"));
@@ -2391,7 +2391,9 @@ mod tests {
             "segment-".repeat(60),
             "valeur%20".repeat(120)
         );
-        let cases: Vec<(&str, &str, Content, Option<Tap>)> = vec![
+        // Bouton cliqué avant l'image, et réponse du système simulé.
+        type Click = Option<(&'static str, bool)>;
+        let cases: Vec<(&str, &str, Content, Click)> = vec![
             (
                 "texte_court",
                 "partage.txt",
@@ -2420,13 +2422,34 @@ mod tests {
                 None,
             ),
             (
+                "texte_avant_copier",
+                "partage.txt",
+                core("partage.txt", "Code de la porte : 4821B\n".as_bytes()),
+                None,
+            ),
+            (
                 "texte_apres_copier",
                 "partage.txt",
                 core("partage.txt", "Code de la porte : 4821B\n".as_bytes()),
-                Some(Tap {
-                    copied: true,
-                    problem: None,
-                }),
+                Some((plain::COPY, true)),
+            ),
+            (
+                "texte_copie_impossible",
+                "partage.txt",
+                core("partage.txt", "Code de la porte : 4821B\n".as_bytes()),
+                Some((plain::COPY, false)),
+            ),
+            (
+                "lien_avant_copier",
+                "partage.txt",
+                core("partage.txt", b"https://example.com/"),
+                None,
+            ),
+            (
+                "lien_apres_copier",
+                "partage.txt",
+                core("partage.txt", b"https://example.com/"),
+                Some((plain::COPY_ADDRESS, true)),
             ),
             (
                 "lien",
@@ -2453,10 +2476,7 @@ mod tests {
                 "lien_non_ouvert",
                 "partage.txt",
                 core("partage.txt", b"https://example.com/"),
-                Some(Tap {
-                    copied: false,
-                    problem: Some(plain::LINK_OPEN_FAILED),
-                }),
+                Some((plain::OPEN_LINK, false)),
             ),
             (
                 "fichier_ordinaire",
@@ -2467,11 +2487,11 @@ mod tests {
         ];
         let mut renderer =
             egui_wgpu::Renderer::new(&device, format, egui_wgpu::RendererOptions::default());
-        for (file, name, content, tap) in cases {
+        for (file, name, content, clicked) in cases {
             if file != "fichier_ordinaire" {
                 assert!(!content.is_file(), "{file} : {content:?}");
             }
-            let spy = Spy::new(true);
+            let spy = Spy::new(clicked.is_none_or(|c| c.1));
             let mut g = GuiState::new(Arc::new(|| {}), 0);
             g.screen = Screen::Receive;
             g.recv.cameras = Some(Ok(vec!["Caméra intégrée".into()]));
@@ -2483,7 +2503,6 @@ mod tests {
             };
             g.recv.last = Some(Ok(outcome(name, size)));
             g.recv.content = content;
-            g.recv.end.tap = tap;
             let ctx = egui::Context::default();
             ctx.set_visuals(crate::brand::visuals());
             let displays = [display(1920, 1080, 60.0, Some(false))];
@@ -2510,9 +2529,23 @@ mod tests {
             );
             let mut last = None;
             let mut texts = Vec::new();
-            for t in 0..3 {
-                // Une image par seconde (horloge d'egui) : boutons actifs sur la dernière.
+            let mut center = None;
+            for t in 0..6 {
+                // Une image par seconde (horloge d'egui) : boutons actifs dès la deuxième ; clic
+                // aux images 3 et 4, suite du geste sur la dernière, souris hors des boutons.
                 raw.time = Some(f64::from(t));
+                let press = |pos, pressed| egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                };
+                raw.events = match (t, center) {
+                    (2, Some(p)) => vec![egui::Event::PointerMoved(p)],
+                    (3, Some(p)) => vec![press(p, true), press(p, false)],
+                    (4, Some(_)) => vec![egui::Event::PointerGone],
+                    _ => Vec::new(),
+                };
                 let mut out = ctx.run_ui(raw.clone(), |ui| g.ui(ui, &env));
                 for (id, deltas) in out.textures_delta.set.drain() {
                     for d in deltas {
@@ -2520,11 +2553,20 @@ mod tests {
                     }
                 }
                 texts = plain::shapes_text(&out);
+                if let (None, Some((label, _))) = (center, clicked) {
+                    center = out.shapes.iter().find_map(|c| match &c.shape {
+                        egui::Shape::Text(s) if s.galley.text() == label => {
+                            Some(c.shape.visual_bounding_rect().center())
+                        }
+                        _ => None,
+                    });
+                }
                 let prims = ctx.tessellate(std::mem::take(&mut out.shapes), out.pixels_per_point);
                 // Textures à libérer : gardées (essai court ; egui les libère après l'affichage).
                 last = Some((prims, out.pixels_per_point));
             }
-            assert!(spy.calls().is_empty(), "{file} : {:?}", spy.calls());
+            let calls = usize::from(clicked.is_some());
+            assert_eq!(spy.calls().len(), calls, "{file} : {:?}", spy.calls());
             let (prims, ppp_out) = last.unwrap();
             let target = device.create_texture(&wgpu::TextureDescriptor {
                 label: Some("vq-ecran-fin"),

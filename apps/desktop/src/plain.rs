@@ -113,6 +113,8 @@ pub const LINK_RECEIVED: &str = "Lien reçu";
 pub const COPY: &str = "Copier";
 pub const COPY_ADDRESS: &str = "Copier l'adresse";
 pub const OPEN_LINK: &str = "Ouvrir le lien";
+/// Remplace le libellé du bouton de copie après une copie faite. Pas de coche : les polices de
+/// l'application n'ont pas U+2714, dessiné comme un carré vide (vu sur l'image de l'écran).
 pub const COPIED: &str = "Copié";
 pub const COPY_FAILED: &str = "La copie n'a pas pu se faire.";
 pub const TEXT_LONG: &str =

@@ -509,9 +509,11 @@ affichage (hôte dans la casse reçue) jusqu'à une version aux bibliothèques n
   `classify_delivered`. Une autre application qui tient le fichier ouvert en écriture fait échouer
   l'ouverture : fichier. Le verrou refuse aussi la suppression et le renommage, du début de la
   lecture à la fin du calcul : le fichier ne peut pas être remplacé entre les deux (essai :
-  écriture, suppression, renommage du fichier ou de son dossier, autre fichier mis à sa place). Nom examiné : le nom assaini du manifeste, pas celui de la copie (la
-  copie d'un second `partage.txt` s'appelle `partage.txt.1` ; champ `safe_name` ajouté à
-  `vq_webcam_rx::rx::Delivered`, sorties de la ligne de commande inchangées).
+  écriture, suppression, renommage du fichier ou de son dossier, autre fichier mis à sa place). Nom examiné : le nom assaini du manifeste, pas celui de la copie (champ
+  `safe_name` ajouté à `vq_webcam_rx::rx::Delivered` ; cet ajout ne change pas les sorties de la
+  ligne de commande). La copie d'un second `partage.txt` s'appelle `partage (1).txt` depuis
+  `IND-I2-31` (2026-12-22 ; `partage.txt.1` avant) : ce changement-là se voit dans les sorties de la
+  ligne de commande (CHANGELOG).
 - Écran de fin du parcours simple : « Texte reçu » (au plus 8 192 unités UTF-16 du rendu
   `display_text` montrées, sans couper un caractère, dans un cadre défilant non sélectionnable ;
   au-delà, « Le texte est long : seul le début est affiché. « Copier » prend le texte entier. » ;
@@ -557,7 +559,8 @@ affichage (hôte dans la casse reçue) jusqu'à une version aux bibliothèques n
   lancées ;
   fichier non conforme jamais montré comme texte ou lien ; bout en bout sur un jeu de la caméra
   synthétique (`lien.txt` reconnu, copie identique octet pour octet, rien ouvert à la fin, un seul
-  lancement au clic, second envoi `lien.txt.1` reconnu) ; tous les contenus des vecteurs du cœur,
+  lancement au clic, second envoi `lien (1).txt` et troisième
+  `lien (2).txt` reconnus) ; tous les contenus des vecteurs du cœur,
   montrés comme liens forgés : seule une adresse que le cœur rend identique, avec son hôte,
   atteint la fabrique de l'appel (`win32::shell_open_request` : verbe `open` et adresse, sans
   champ pour les paramètres ni le dossier) ; garde lexicale ; mutations, voir le compte rendu
@@ -569,6 +572,18 @@ affichage (hôte dans la casse reçue) jusqu'à une version aux bibliothèques n
 - Limite vue sur les images : les polices de l'application (Ubuntu-Light, Hack) n'ont ni U+FFFD ni
   émojis : le signe de remplacement et les émojis s'affichent comme un carré (visible, mais pas
   le losange attendu).
-- NOT RUN : presse-papiers réel et navigateur réel (interdits pendant les essais sur le poste du
-  propriétaire) ; réception par une vraie caméra d'un texte ou d'un lien partagé depuis un
-  téléphone ; lecture d'écran.
+- Séance physique du 2026-12-22 avec le propriétaire (exécutable de `main` `885416a`, vrai
+  téléphone, webcam du portable) : un lien et un texte reçus et montrés comme tels ; « Copier
+  l'adresse » a mis l'adresse dans le presse-papiers réel (collée, identique) ; « Ouvrir le lien »
+  a ouvert le navigateur réel ; une exécution de chaque. Constat : la confirmation « Copié »,
+  petite ligne verte sous le bouton, n'a pas été vue sur un écran 3200 × 2000.
+- Confirmation de la copie (2026-12-22, après ce constat ; pas encore revue sur l'écran réel) : le
+  bouton de copie dit lui-même « Copié » sur fond vert clair pendant 2 s, comptées depuis la fin du
+  geste, puis reprend son libellé ; même taille, rien d'autre ne bouge ; la ligne sous le bouton
+  disparaît. Pas de coche : les polices de l'application n'ont pas U+2714 (carré vide sur l'image).
+  « Ouvrir le lien » n'efface plus la confirmation d'une copie qui précède (il l'effaçait aussitôt).
+  Un échec se dit dans un bandeau plein, aussi gros que « Copié », jusqu'au geste suivant. Rien de
+  plus pour un lien ouvert : le navigateur qui s'ouvre est la confirmation. Gestes inchangés.
+- NOT RUN : double clic réel sur « Ouvrir le lien » ; ouverture navigateur fermé ; nouvelle
+  confirmation sur l'écran réel ; lecture d'écran (le libellé « Copié » est bien celui du bouton
+  dans l'arbre d'accessibilité d'egui, mais l'application ne relie pas cet arbre à Windows).

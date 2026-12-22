@@ -948,7 +948,7 @@ impl RecvState {
                 self.last_notes = std::mem::take(&mut l.notes);
                 self.content = std::mem::take(&mut l.content);
                 drop(l);
-                self.end.tap = None;
+                self.end.forget();
                 self.last = Some(r);
                 self.job = None;
                 self.drop_preview();
@@ -1275,7 +1275,7 @@ impl RecvState {
             self.last = None;
             self.message = None;
             self.content = Content::File;
-            self.end.tap = None;
+            self.end.forget();
         }
         finish
     }
@@ -3214,6 +3214,16 @@ mod tests {
         assert!(t.contains("Second") && !t.contains(plain::COPIED), "{t}");
         click(&ctx, &mut st, plain::COPY);
         assert_eq!(spy.calls().last(), Some(&("copy", "Second".to_string())));
+        // De même pour l'échec d'une copie refusée.
+        st.gestures = Box::new(received::Spy::new(false));
+        receive(&mut st, "Troisième");
+        click(&ctx, &mut st, plain::COPY);
+        assert!(draw(&mut st).contains(plain::COPY_FAILED));
+        let t = receive(&mut st, "Quatrième");
+        assert!(
+            t.contains("Quatrième") && !t.contains(plain::COPY_FAILED),
+            "{t}"
+        );
         // Fichier ordinaire, ou réception en cours : ni texte ni lien montré.
         st.job = Some(fake_job(Phase::Receiving, Vec::new()));
         assert!(!st.shows_content());
@@ -3225,8 +3235,8 @@ mod tests {
     /// Bout en bout par le chemin de l'écran sur un jeu SYNTHÉTIQUE (SIMULATION) d'un fichier
     /// `lien.txt` qui contient une adresse : la réception reconnaît le lien sur le fichier livré,
     /// identique octet pour octet à l'original, n'ouvre rien d'elle-même, et ouvre l'adresse
-    /// une fois au clic ; la même adresse reçue une seconde fois (copie `lien.txt.1`) est
-    /// encore un lien.
+    /// une fois au clic ; la même adresse reçue une seconde fois (copie `lien (1).txt`)
+    /// est encore un lien, et une troisième (`lien (2).txt`) aussi.
     #[test]
     fn simple_path_recognises_a_received_link_and_opens_it_only_on_click() {
         let w = work("lien");
@@ -3281,19 +3291,24 @@ mod tests {
             vec![("open", "https://example.com/page?q=1#haut".to_string())]
         );
 
-        // Même fichier de nouveau : copie `lien.txt.1`, nom du manifeste `lien.txt`.
-        let r = simple_run(
-            &mut st,
-            &capture,
-            None,
-            None,
-            ("lien.txt", data.len() as u64),
-        );
-        assert_eq!(r.outcome.code, rx::exit::OK, "{}", r.outcome.verdict);
-        let f = r.outcome.file.unwrap();
-        assert_eq!(f.path.file_name().unwrap(), "lien.txt.1");
-        assert_eq!(f.safe_name, "lien.txt");
-        assert_eq!(st.content, expect);
+        // Même fichier de nouveau : la copie est numérotée avant l'extension, le nom du manifeste
+        // reste `lien.txt`, la première copie n'est pas touchée.
+        for copy in ["lien (1).txt", "lien (2).txt"] {
+            let r = simple_run(
+                &mut st,
+                &capture,
+                None,
+                None,
+                ("lien.txt", data.len() as u64),
+            );
+            assert_eq!(r.outcome.code, rx::exit::OK, "{}", r.outcome.verdict);
+            assert!(r.outcome.verdict.contains(copy), "{}", r.outcome.verdict);
+            let f = r.outcome.file.unwrap();
+            assert_eq!(f.path, w.0.join("recus").join(copy));
+            assert_eq!(f.safe_name, "lien.txt");
+            assert_eq!(std::fs::read(&f.path).unwrap(), data);
+            assert_eq!(st.content, expect);
+        }
         assert_eq!(spy.calls().len(), 1, "aucun lancement de plus");
     }
 }
