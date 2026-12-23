@@ -4,14 +4,27 @@ import UIKit
 /// Parcours « Recevoir » : la caméra s'ouvre tout de suite (autorisation demandée la première
 /// fois). Chaque fichier annoncé est proposé : « Recevoir ce fichier ? », nom et taille,
 /// « Recevoir » ou « Refuser » ; rien ne commence avant « Recevoir ». Puis recherche, réception
-/// avec pourcentage, fichier reçu enregistré dans l'app Fichiers et « Ouvrir avec ».
+/// avec pourcentage, fichier reçu enregistré dans l'app Fichiers et « Ouvrir avec », ou texte ou
+/// lien reçu montré comme tel (DeliveredBody).
 struct ReceiveView: View {
     let onExit: () -> Void
 
     @StateObject private var model = ReceiveModel()
     @Environment(\.scenePhase) private var scenePhase
     @State private var showDetails = false
-    @State private var shareURL: URL?
+    @State private var shared: SharedItem?
+
+    /// Ce que montre la feuille de partage : le fichier enregistré, ou le texte reçu tel quel.
+    enum SharedItem {
+        case file(URL), text(String)
+
+        var items: [Any] {
+            switch self {
+            case let .file(url): return [url]
+            case let .text(text): return [text]
+            }
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -38,8 +51,8 @@ struct ReceiveView: View {
                              Format.bytes(ReceiveConsent.neededBytes(q.offer.fileSize)), Format.bytes(max(q.freeBytes, 0))))
             }
         }
-        .sheet(isPresented: Binding(get: { shareURL != nil }, set: { if !$0 { shareURL = nil } })) {
-            if let url = shareURL { ShareSheet(items: [url]) }
+        .sheet(isPresented: Binding(get: { shared != nil }, set: { if !$0 { shared = nil } })) {
+            if let shared { ShareSheet(items: shared.items) }
         }
     }
 
@@ -200,7 +213,10 @@ struct ReceiveView: View {
 
     private func donePage(_ stage: SimpleRxStage) -> some View {
         MessagePage {
-            if stage == .received {
+            if stage == .received, model.delivered != .file {
+                DeliveredBody(delivered: model.delivered) { shared = .text($0) }
+                deliveredSaveLine
+            } else if stage == .received {
                 Text(L10n.tr("receive.received")).font(.largeTitle.bold()).foregroundColor(Brand.verifiedText)
                 switch model.save {
                 case let .saved(f):
@@ -211,7 +227,7 @@ struct ReceiveView: View {
                         Text(L10n.tr("receive.renamed", f.name)).font(.subheadline).foregroundColor(Brand.mutedDark)
                             .multilineTextAlignment(.center)
                     }
-                    PrimaryButton(title: L10n.tr("receive.open_with")) { shareURL = f.url }
+                    PrimaryButton(title: L10n.tr("receive.open_with")) { shared = .file(f.url) }
                 case .mismatch:
                     Text(L10n.tr("receive.saved_bad")).foregroundColor(Brand.error).multilineTextAlignment(.center)
                     PrimaryButton(title: L10n.tr("common.retry")) { model.retrySave() }
@@ -231,6 +247,24 @@ struct ReceiveView: View {
             SecondaryButton(title: L10n.tr("common.finish")) { leave() }
                 .disabled(model.exiting)
             detailsBlock
+        }
+    }
+
+    /// Texte ou lien : le fichier est enregistré comme d'habitude, une ligne le dit (ADR 0019, Q2).
+    @ViewBuilder
+    private var deliveredSaveLine: some View {
+        switch model.save {
+        case let .saved(f):
+            Text(L10n.tr("receive.also_saved", f.name)).font(.subheadline).foregroundColor(Brand.mutedDark)
+                .multilineTextAlignment(.center)
+        case .mismatch:
+            Text(L10n.tr("receive.saved_bad")).foregroundColor(Brand.error).multilineTextAlignment(.center)
+            SecondaryButton(title: L10n.tr("common.retry")) { model.retrySave() }
+        case .failed:
+            Text(L10n.tr("receive.save_failed")).foregroundColor(Brand.error).multilineTextAlignment(.center)
+            SecondaryButton(title: L10n.tr("common.retry")) { model.retrySave() }
+        case .idle, .saving:
+            Text(L10n.tr("receive.saving")).font(.subheadline).foregroundColor(Brand.mutedDark)
         }
     }
 

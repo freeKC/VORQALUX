@@ -425,11 +425,11 @@ comptent pour K, y compris le dernier, plus court, et le chunk unique d'un petit
 est achevé quand chaque chunk a reçu, depuis le tour précédent, son quota de symboles :
 `⌈(K + 2)(1 + ε)⌉`, soit 1 129 symboles par chunk en session mêlée (ε = 0,10), arrondi au
 multiple de la taille de bloc en session à un type. Ce quota est celui d'un chunk entier, même pour
-un petit fichier. Les récepteurs publiés à ce jour (Android 0.3.4, iPhone 0.3.2, Windows 0.3.1)
+un petit fichier. Android 0.3.4, iPhone 0.3.2 et Windows jusqu'à la 0.3.1
 attendent toujours les K symboles du chunk, même pour un petit fichier : pour eux, rien ne change, et
-un tour reçu sans perte suffit, avec 10 % de marge. Le récepteur des sources, non publié, peut
-reconstruire un petit fichier plus tôt (ADR 0022) : vu en simulation, et essayé une
-fois par webcam le 2026-12-23 (rapport
+un tour reçu sans perte suffit, avec 10 % de marge. L'application Windows 0.3.2 peut
+reconstruire un petit fichier plus tôt (ADR 0022) : vu en simulation, et dans quelques
+prises par webcam le 2026-12-23 (rapport
 `research/reports/SEANCE_petits_contenus_2026-12-23.md`). L'émission est la même dans les deux cas. Le compte vient du carrousel lui-même
 (`FastCarousel::tour` de `crates/sched`, rendu avec chaque état par `vq_web_state_tours`) ; un
 essai le recalcule d'après les seuls groupes de symboles émis et trouve les mêmes frontières,

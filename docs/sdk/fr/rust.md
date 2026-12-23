@@ -203,7 +203,7 @@ l'utilisateur, après avoir repassé l'adresse par `parse_link`, et n'ouvrez que
 rend. `Link::host`, à montrer seul, est en minuscules ASCII (`display_host`) ; `Link::url` garde la
 casse reçue. Le fichier reste livré comme avant. L'application Android s'en sert, par son pont JNI,
 depuis la version 0.3.4, sur Google Play depuis le 20 décembre 2026 (cette version montre encore
-l'hôte dans la casse reçue) ; la règle peut changer. Les cas d'essai, lisibles depuis tout langage, sont dans
+l'hôte dans la casse reçue). L'application Windows s'en sert depuis la version 0.3.2. La règle peut changer. Les cas d'essai, lisibles depuis tout langage, sont dans
 [`vecteurs.json`](../../../crates/rx/tests/contenu_livre/vecteurs.json).
 
 ## Exemple complet : les deux côtés en mémoire

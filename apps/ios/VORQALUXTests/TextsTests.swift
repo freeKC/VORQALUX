@@ -68,6 +68,37 @@ final class TextsTests: XCTestCase {
         XCTAssertEqual(fr["common.i_understand"], "J'ai compris")
     }
 
+    /// Texte ou lien reçu : mots de PlainText.kt (Android), dans les deux langues.
+    func testDeliveredWordsAsAndroid() throws {
+        let fr = try table("fr")
+        XCTAssertEqual(fr["receive.text_title"], "Texte reçu")
+        XCTAssertEqual(fr["receive.link_title"], "Lien reçu")
+        XCTAssertEqual(fr["common.copy"], "Copier")
+        XCTAssertEqual(fr["common.share"], "Partager")
+        XCTAssertEqual(fr["receive.open_link"], "Ouvrir le lien")
+        XCTAssertEqual(fr["receive.copy_address"], "Copier l'adresse")
+        XCTAssertEqual(fr["receive.link_check"], "Vérifiez l'adresse avant d'ouvrir le lien.")
+        let en = try table("en")
+        XCTAssertEqual(en["receive.text_title"], "Text received")
+        XCTAssertEqual(en["receive.link_title"], "Link received")
+        XCTAssertEqual(en["receive.open_link"], "Open the link")
+        XCTAssertEqual(en["receive.copy_address"], "Copy the address")
+        // Échec d'ouverture : mots de Windows (plain.rs), iOS n'en donne pas la cause.
+        XCTAssertEqual(fr["receive.link_open_none"], "Le lien n'a pas pu être ouvert.")
+        XCTAssertEqual(en["receive.link_open_none"], "The link could not be opened.")
+    }
+
+    /// Repli anglais pour toute langue autre que le français, comme sur Android (IND-I2-30).
+    func testLanguageFallsBackToEnglish() {
+        XCTAssertEqual(L10n.pick("fr"), .fr)
+        XCTAssertEqual(L10n.pick("fr-CA"), .fr)
+        XCTAssertEqual(L10n.pick("en"), .en)
+        XCTAssertEqual(L10n.pick("de"), .en)
+        XCTAssertEqual(L10n.pick(nil), .en)
+        // Les textes suivent la région de développement quand aucune langue du téléphone ne convient.
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleDevelopmentRegion") as? String, "en")
+    }
+
     func testFormatting() {
         XCTAssertEqual(Format.bytes(Int64(512), lang: .fr), "512 o")
         XCTAssertEqual(Format.bytes(Int64(1536), lang: .fr), "1,50 Kio")

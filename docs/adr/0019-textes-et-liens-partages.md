@@ -492,7 +492,8 @@ Deuxième lot de code, branche `lot/0019-android` (au-dessus du cœur). L'émiss
 ## Réalisation de l'écran Windows (2026-12-22)
 
 Troisième lot de code, branche `lot/0019-windows` (au-dessus de `main` `a161265`), application
-Windows `apps/desktop` (version 0.3.1 inchangée, rien de publié). L'émission ne change pas ;
+Windows `apps/desktop` (version 0.3.1 inchangée, rien de publié ; note du 2026-12-23 : publié avec
+Windows 0.3.2). L'émission ne change pas ;
 les signatures de l'interface C et du JNI ne changent pas, le module WebAssembly non plus
 (l'application appelle la façade `vorqalux_rx::delivered` directement). Une valeur change, depuis
 la relecture adverse (précision 14) : le champ `host` du JSON `vorqalux-delivered-1`, rendu par

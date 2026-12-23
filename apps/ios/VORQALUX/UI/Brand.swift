@@ -29,6 +29,7 @@ extension Color {
 struct PrimaryButton: View {
     let title: String
     var tall: CGFloat = 56
+    var fill: Color = Brand.photonBlue
     let action: () -> Void
 
     var body: some View {
@@ -38,7 +39,7 @@ struct PrimaryButton: View {
                 .frame(maxWidth: 420, minHeight: tall)
         }
         .buttonStyle(.borderedProminent)
-        .tint(Brand.photonBlue)
+        .tint(fill)
         .foregroundColor(Brand.deepSpace)
     }
 }

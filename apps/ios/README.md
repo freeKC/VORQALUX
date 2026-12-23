@@ -1,8 +1,9 @@
-# VORQALUX pour iPhone (première version, 0.3.2)
+# VORQALUX pour iPhone (0.3.2 publiée, 0.3.3 préparée)
 
 Application iOS de VORQALUX : recevoir un fichier affiché par un autre écran avec la caméra
 arrière, ou envoyer un fichier en l'affichant sur l'écran du téléphone. Même parcours et mêmes
-mots que l'application Android, en français et en anglais. iOS 16 au minimum, iPhone seulement.
+mots que l'application Android, en français et en anglais (en anglais pour toute autre langue, à
+partir de la 0.3.3). iOS 16 au minimum, iPhone seulement.
 Aucun réseau, aucun SDK tiers, aucune mesure d'audience.
 
 État au 2026-12-19 : écrite sur un poste Windows, compilée, signée et archivée par la chaîne
@@ -13,6 +14,10 @@ restreinte à l'iPhone ; soumis à l'examen de l'App Store le 2026-12-17, il est
 l'App Store depuis le 2026-12-18 (état Apple `READY_FOR_SALE`) :
 https://apps.apple.com/app/id6848548407. Aucun essai de la version installée depuis l'App Store
 n'est consigné.
+
+État au 2026-12-23 : la version 0.3.3 est préparée dans les sources, **ni construite ni essayée** : petits
+contenus reçus sans attendre un bloc entier (ADR 0022, ABI C 3.2), écran « Texte reçu » ou « Lien
+reçu » (ADR 0019), anglais pour toute langue autre que le français. L'App Store sert toujours la 0.3.2.
 
 Essais XCTest (`VORQALUXTests`) : le flux `ios-testflight` ne les joue pas (bibliothèque Rust,
 XcodeGen, signature, archive). Le flux `ios-test` les joue sur un simulateur iPhone, mais
@@ -42,7 +47,7 @@ Bibliothèque Rust : les crates `vorqalux-capi-rx` et `vorqalux-capi-tx` sont co
 bibliothèques statiques (`cargo rustc --crate-type staticlib`, les Cargo.toml ne déclarent que
 `cdylib`), pré-liées chacune en un objet où seuls les symboles `vqrx_` et `vqtx_` restent globaux
 (deux bibliothèques standard Rust dans une même application risqueraient des symboles en double),
-puis réunies dans `apps/ios/RustLibs/{ios,ios-sim}/libvorqalux.a`. Le script vérifie que les 37
+puis réunies dans `apps/ios/RustLibs/{ios,ios-sim}/libvorqalux.a`. Le script vérifie que les
 fonctions de l'en-tête, et elles seules parmi les `vq*_`, sont exportées, et écrit le mode retenu
 dans `RustLibs/*/LIAISON.txt`. Si `ld -r` échoue, il le dit et réunit les deux bibliothèques sans
 pré-liage (`VQ_IOS_PRELINK=off` force ce mode) ; une erreur « duplicate symbol » à l'édition de
@@ -58,6 +63,17 @@ avant chaque fichier (« Recevoir ce fichier ? »), reprise sans question d'un f
 Fichier vérifié copié dans Documents (app Fichiers : Sur mon iPhone, VORQALUX), SHA-256 relu sur
 la copie, puis « Ouvrir avec » (feuille de partage, sans « Enregistrer l'image », qui exigerait
 l'accès à Photos). À la sortie de l'écran, la copie du magasin est effacée.
+
+Texte ou lien reçu (à partir de la 0.3.3) : après la vérification, le début du fichier publié (65 537
+octets au plus) passe à `vqrx_classify_delivered` ; l'application n'a aucune règle de reconnaissance à
+elle. « Texte reçu » : rendu du cœur, 8 192 unités UTF-16 au plus, « Copier » et « Partager » (texte
+reçu entier). « Lien reçu » : site seul sur sa ligne, en minuscules, adresse entière, « Ouvrir le
+lien », « Copier l'adresse ». Rien n'est copié, partagé ni ouvert sans un appui ; « Ouvrir le lien »
+rappelle le cœur dans le geste et n'ouvre que l'adresse rendue, en http ou https, si elle est
+identique à celle montrée. Les boutons sont inactifs la première demi-seconde. Le fichier est
+enregistré dans Fichiers comme avant. Fichier ordinaire, texte vide ou classification refusée :
+écran de fin habituel. Logique pure : `Logic/DeliveredContent.swift` ; gestes et vue :
+`Receive/DeliveredBody.swift`.
 
 Envoyer : fichier copié par le sélecteur de documents, préparé (`vqtx_prepare_file`), un seul
 avertissement de scintillement, court, avant le premier envoi, compte à rebours de 2 s ensuite. Émission en paysage plein écran :
@@ -108,17 +124,19 @@ Prérequis du pilote avant `ios-testflight` :
    réutilisé). Aucune valeur dans le dépôt.
 5. La build arrive aux testeurs internes de l'équipe (le propriétaire en fait partie) ; pour un
    groupe externe, décommenter `beta_groups` dans `codemagic.yaml` (relecture bêta d'Apple).
-6. Numéro de build : le compteur de Codemagic (`PROJECT_BUILD_NUMBER`).
+6. Numéro de build : le compteur de Codemagic (`PROJECT_BUILD_NUMBER`), qui avance à chaque build de
+   l'application, tous flux confondus ; il n'est pas écrit dans le dépôt (le « 1 » de `project.yml` ne
+   sert qu'aux constructions locales). L'étape « Archive et IPA » l'affiche. Numéro de version : `MARKETING_VERSION` de `project.yml`.
 
 ## Fait, pas fait
 
 Fait : accueil, À propos, Recevoir (caméra, consentement, progression, fin, enregistrement dans
-Fichiers, Ouvrir avec), Envoyer (choix, préparation, avertissement, émission Metal, arrêt), textes
+Fichiers, Ouvrir avec ; texte ou lien reçu, à partir de la 0.3.3), Envoyer (choix, préparation, avertissement, émission Metal, arrêt), textes
 fr et en, icône tirée du kit (`AppIcon/app-icon-ios.svg`, rendue en 1024 px opaque), manifeste de
 confidentialité, chaîne Codemagic, essais XCTest.
 
 Pas fait : suivi de la chauffe (`ProcessInfo.thermalState`, pression du système sur la caméra),
-mesure du coût des écritures durables (`F_FULLFSYNC` sur Apple), extension de partage (« Envoyer avec VORQALUX » depuis une autre application), iPad,
+mesure du coût des écritures durables (`F_FULLFSYNC` sur Apple), extension de partage (« Envoyer avec VORQALUX » depuis une autre application, IND-I2-39), iPad,
 choix d'une autre caméra, mise au point par un toucher, réglages experts, journal d'émission,
 estimation de durée mesurée sur l'écran réel (elle part d'une zone probable), reprise d'un envoi.
 Compilée par Codemagic, lancée sur un iPhone par TestFlight, publiée sur l'App Store (voir l'état en tête de page) ;
@@ -135,4 +153,6 @@ aucune mesure de durée ni de débit n'est consignée dans le dépôt.
 7. Téléphone Android avec VORQALUX : « Recevoir », viser l'iPhone, attendre « Fichier reçu ».
 8. Toucher l'iPhone : arrêt immédiat, sans fondu, luminosité rétablie ; « Détails » : la zone sûre doit valoir de 47 à 62 points à gauche et à droite et environ 21 en bas (0 partout serait une erreur), l'image doit égaler les pixels de l'écran.
 9. Si possible, refaire 6 à 8 sur un iPhone mini ou avec l'affichage zoomé (Réglages, Luminosité et affichage) : l'image doit rester aux pixels natifs, sans ligne doublée.
-10. Noter modèle, version d'iOS, durées, échecs, et joindre les « Détails » des deux écrans.
+10. À partir de la 0.3.3, recevoir de l'application Android un lien, un texte court et un fichier de 10 Kio : « Lien reçu » (site en minuscules, adresse entière ; « Ouvrir le lien » ouvre le navigateur, rien avant l'appui), « Texte reçu » (« Copier » puis coller ailleurs, « Partager »), et chaque fichier présent dans Fichiers.
+11. À partir de la 0.3.3, langue de repli. Téléphone en français : interface en français. Téléphone passé en allemand, puis en espagnol, le français RETIRÉ des langues préférées (Réglages, Général, Langue et région) : interface en anglais, tailles en « MiB ». Un iPhone français passé en allemand garde en général le français en deuxième langue : l'application reste alors en français, c'est voulu, comme sur Android. Pour voir seulement l'interface anglaise, sans essayer le repli : régler la langue de l'application sur l'anglais (Réglages, VORQALUX, Langue).
+12. Noter modèle, version d'iOS, durées, échecs, et joindre les « Détails » des deux écrans.

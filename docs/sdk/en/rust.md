@@ -200,7 +200,7 @@ address through `parse_link` again, and open only the address it returns. `Link:
 alone, is in ASCII lower case (`display_host`); `Link::url` keeps the case received. The file is still
 delivered as before. The Android application uses it, through its JNI bridge, since version
 0.3.4, on Google Play since 20 December 2026 (that version still shows the host in the case
-received); the rule may change. The test
+received). The Windows application uses it since version 0.3.2. The rule may change. The test
 cases, readable from any language, are in
 [`vecteurs.json`](../../../crates/rx/tests/contenu_livre/vecteurs.json).
 

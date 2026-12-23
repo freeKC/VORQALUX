@@ -223,6 +223,23 @@ final class RxSession: @unchecked Sendable {
         return text
     }
 
+    /// Sens d'un fichier livré et VÉRIFIÉ (sans poignée ; lit, n'ouvre rien) : réponse JSON
+    /// « vorqalux-delivered-1 », nil si la bibliothèque refuse l'appel. vorqalux.h, l. 355 à 357 :
+    /// `vq_status vqrx_classify_delivered(const char *name, size_t name_len, const uint8_t *data,
+    /// size_t len, char *buf, size_t cap, size_t *needed)`. Contenu vide : pointeur nul admis avec
+    /// une longueur nulle (l. 353).
+    static func classifyDelivered(name: String, bytes: Data) -> String? {
+        let nameLength = name.utf8.count
+        let r: (status: Int32, text: String?) = name.withCString { n in
+            bytes.withUnsafeBytes { raw in
+                CText.read {
+                    vqrx_classify_delivered(n, nameLength, raw.bindMemory(to: UInt8.self).baseAddress, raw.count, $0, $1, $2)
+                }
+            }
+        }
+        return r.status == VQ.ok ? r.text : nil
+    }
+
     /// Fermeture (BLOQUANTE) : données rendues durables, magasin libéré. Sans effet la seconde fois.
     func destroy() {
         let h = takeHandle()

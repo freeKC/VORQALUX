@@ -128,7 +128,7 @@ workflows:
         script: |
           set -e
           BUILD_NUMBER="$PROJECT_BUILD_NUMBER"
-          echo "numéro de build : $BUILD_NUMBER (version 0.3.2)"
+          echo "numéro de build : $BUILD_NUMBER (version : MARKETING_VERSION de apps/ios/project.yml)"
           xcode-project build-ipa \
             --project apps/ios/VORQALUX.xcodeproj \
             --scheme VORQALUX \

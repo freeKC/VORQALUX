@@ -13,6 +13,9 @@
 "common.about" = "About";
 "common.back" = "Back";
 "common.i_understand" = "I understand";
+"common.copy" = "Copy";
+"common.copied" = "Copied";
+"common.share" = "Share";
 
 /* Home, About */
 "home.sentence" = "Your files travel as light, from a screen to a camera, with no network and no cable.";
@@ -61,6 +64,17 @@
 "receive.ask_space_title" = "Not enough space";
 "receive.ask_space" = "“%1$@” is %2$@. Receiving it needs about %3$@ free on this phone, and %4$@ is left. Free up some space, then try again.";
 "receive.file" = "%1$@, %2$@";
+"receive.text_title" = "Text received";
+"receive.text_long" = "The text is long: only the beginning is shown. “Copy” and “Share” take the whole text.";
+"receive.link_title" = "Link received";
+"receive.link_site" = "Website";
+"receive.link_address" = "Full address";
+"receive.link_check" = "Check the address before opening the link.";
+"receive.open_link" = "Open the link";
+"receive.copy_address" = "Copy the address";
+"receive.link_open_none" = "The link could not be opened.";
+"receive.link_refused" = "This link cannot be opened.";
+"receive.also_saved" = "A copy is also saved in the Files app: “%@”.";
 "remaining.less_than_minute" = "Less than a minute left";
 "remaining.one_minute" = "About 1 min left";
 "remaining.minutes" = "About %d min left";

@@ -1,8 +1,8 @@
 # VORQALUX privacy policy
 
 VORQALUX applications for Android (package `com.vorqalux.app`) and for iPhone (identifier
-`com.vorqalux.app`), version 0.3.2. Publisher: APROGSYS, https://www.aprogsys.com. Last updated:
-2026-12-17.
+`com.vorqalux.app`), from version 0.3.2 on. Publisher: APROGSYS, https://www.aprogsys.com. Last
+updated: 2026-12-23.
 French version: [PRIVACY.fr.md](PRIVACY.fr.md).
 
 VORQALUX is an open source application (Apache 2.0 license) that transfers a file from a screen
@@ -79,6 +79,22 @@ On iPhone:
   Receive is opened, if the application was stopped in between).
 - An interrupted reception stays in the application's private storage, not visible in the Files
   app, so that it can resume when the same file is shown again.
+
+## Received texts and links
+
+When a file that is received and verified is a short text or a single web address, the end screen
+shows it as such, with its own buttons instead of "Open with" (Android since version 0.3.4, iPhone
+from version 0.3.3). It is recognised on the phone, without network access. Nothing is copied, shared
+or opened unless you tap a button:
+
+- **"Copy" and "Copy the address"** put the text or the address on the phone's clipboard. Other
+  applications can then read it, under the rules of the system; depending on your settings, the
+  system may also share it with your other devices.
+- **"Share"** hands the text to the application you choose.
+- **"Open the link"** hands the address to the browser, or to the application associated with the
+  site. That application, not VORQALUX, then connects to the site.
+
+The file itself is kept as described above.
 
 ## Settings and technical logs
 

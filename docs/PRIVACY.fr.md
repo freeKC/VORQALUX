@@ -1,8 +1,8 @@
 # Politique de confidentialité de VORQALUX
 
 Applications VORQALUX pour Android (paquet `com.vorqalux.app`) et pour iPhone (identifiant
-`com.vorqalux.app`), version 0.3.2. Éditeur : APROGSYS, https://www.aprogsys.com. Dernière mise
-à jour : 2026-12-17.
+`com.vorqalux.app`), à partir de la version 0.3.2. Éditeur : APROGSYS, https://www.aprogsys.com.
+Dernière mise à jour : 2026-12-23.
 Version anglaise : [PRIVACY.md](PRIVACY.md).
 
 VORQALUX est une application à code ouvert (licence Apache 2.0) qui transmet un fichier d'un écran
@@ -88,6 +88,22 @@ Sur iPhone :
   ou non (ou à l'ouverture suivante de Recevoir, si l'application a été arrêtée entre-temps).
 - Une réception interrompue reste dans l'espace privé de l'application, invisible dans l'app
   Fichiers, pour pouvoir reprendre quand le même fichier est de nouveau affiché.
+
+## Textes et liens reçus
+
+Quand un fichier reçu et vérifié est un petit texte ou une seule adresse web, l'écran de fin le montre
+comme tel, avec ses propres boutons à la place de « Ouvrir avec » (Android depuis la version 0.3.4,
+iPhone à partir de la version 0.3.3). Il est reconnu sur le téléphone, sans accès au réseau. Rien n'est
+copié, partagé ni ouvert sans que vous touchiez un bouton :
+
+- **« Copier » et « Copier l'adresse »** placent le texte ou l'adresse dans le presse-papiers du
+  téléphone. D'autres applications peuvent alors le lire, selon les règles du système ; selon vos
+  réglages, le système peut aussi le partager avec vos autres appareils.
+- **« Partager »** remet le texte à l'application que vous choisissez.
+- **« Ouvrir le lien »** remet l'adresse au navigateur, ou à l'application associée au site. C'est
+  cette application, et non VORQALUX, qui se connecte alors au site.
+
+Le fichier lui-même est gardé comme décrit plus haut.
 
 ## Réglages et journaux techniques
 

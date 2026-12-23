@@ -14,6 +14,9 @@
 "common.about" = "À propos";
 "common.back" = "Retour";
 "common.i_understand" = "J'ai compris";
+"common.copy" = "Copier";
+"common.copied" = "Copié";
+"common.share" = "Partager";
 
 /* Accueil, À propos */
 "home.sentence" = "Vos fichiers voyagent par la lumière, d'un écran à une caméra, sans réseau ni câble.";
@@ -62,6 +65,17 @@
 "receive.ask_space_title" = "Place insuffisante";
 "receive.ask_space" = "« %1$@ » pèse %2$@. Pour le recevoir, il faut environ %3$@ de libre sur ce téléphone ; il en reste %4$@. Libérez de la place, puis réessayez.";
 "receive.file" = "%1$@, %2$@";
+"receive.text_title" = "Texte reçu";
+"receive.text_long" = "Le texte est long : seul le début est affiché. « Copier » et « Partager » prennent le texte entier.";
+"receive.link_title" = "Lien reçu";
+"receive.link_site" = "Site";
+"receive.link_address" = "Adresse complète";
+"receive.link_check" = "Vérifiez l'adresse avant d'ouvrir le lien.";
+"receive.open_link" = "Ouvrir le lien";
+"receive.copy_address" = "Copier l'adresse";
+"receive.link_open_none" = "Le lien n'a pas pu être ouvert.";
+"receive.link_refused" = "Ce lien ne peut pas être ouvert.";
+"receive.also_saved" = "Une copie est aussi enregistrée dans l'app Fichiers : « %@ ».";
 "remaining.less_than_minute" = "Moins d'une minute restante";
 "remaining.one_minute" = "Environ 1 min restante";
 "remaining.minutes" = "Environ %d min restantes";

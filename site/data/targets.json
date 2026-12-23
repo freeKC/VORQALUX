@@ -1,6 +1,6 @@
 {
   "_doc": "SEUL fichier à modifier à chaque release. Statuts admis : available, beta, experimental, in_progress, planned. Un canal (channels) dont l'url n'est pas null est un lien de téléchargement public : ses instructions d'installation (install) s'affichent alors. Ne jamais mettre ici le lien réservé aux testeurs de Google Play. Voir site/README.md.",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "status_labels": {
     "available": {
       "en": "Available",
@@ -107,14 +107,14 @@
       "icon": "laptop",
       "name": "Windows",
       "status": "available",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "role": {
         "en": "Send, and receive with a webcam",
         "fr": "Envoyer, et recevoir avec une webcam"
       },
       "summary": {
-        "en": "Version 0.3.1, with a signed installer: the application sends a file through the computer screen and receives with a webcam. The installer needs no administrator rights and adds a \"Send to > VORQALUX\" entry in File Explorer.",
-        "fr": "Version 0.3.1, avec un installateur signé : l'application envoie un fichier par l'écran de l'ordinateur et reçoit avec une webcam. L'installateur ne demande aucun droit d'administrateur et ajoute une entrée « Envoyer vers > VORQALUX » dans l'Explorateur."
+        "en": "Version 0.3.2, with a signed installer: the application sends a file through the computer screen and receives with a webcam; a received short text or web link is shown as such. The installer needs no administrator rights and adds a \"Send to > VORQALUX\" entry in File Explorer.",
+        "fr": "Version 0.3.2, avec un installateur signé : l'application envoie un fichier par l'écran de l'ordinateur et reçoit avec une webcam ; un texte court ou un lien reçu est montré comme tel. L'installateur ne demande aucun droit d'administrateur et ajoute une entrée « Envoyer vers > VORQALUX » dans l'Explorateur."
       },
       "summary_published": {
         "en": "The Send / Receive application, with an installer signed by APROGSYS (verified publisher). It installs for the current user, without administrator rights, and adds VORQALUX to the \"Send to\" menu of the file explorer. The laboratory tool is still built from the source code.",
@@ -131,11 +131,11 @@
             "en": "Installer (setup .exe) on GitHub Releases",
             "fr": "Installateur (setup .exe) sur GitHub Releases"
           },
-          "url": "https://github.com/freeKC/VORQALUX/releases/download/windows-v0.3.1/vorqalux-0.3.1-windows-x64-setup.exe",
-          "sha256": "cbff771ac8970fcab663b0b86393fd403789feb3e3be0af3e66f8302232529ef",
+          "url": "https://github.com/freeKC/VORQALUX/releases/download/windows-v0.3.2/vorqalux-0.3.2-windows-x64-setup.exe",
+          "sha256": "35119d777cae238357738fd0fee4c22aca4d7f0850003bb4ccccb6ac76fd3a2b",
           "state": {
-            "en": "Version 0.3.1 published on 18 December 2026. Signed installer, verified publisher APROGSYS.",
-            "fr": "Version 0.3.1 publiée le 18 décembre 2026. Installateur signé, éditeur vérifié APROGSYS."
+            "en": "Version 0.3.2 published on 23 December 2026. Signed installer, verified publisher APROGSYS.",
+            "fr": "Version 0.3.2 publiée le 23 décembre 2026. Installateur signé, éditeur vérifié APROGSYS."
           },
           "install": {
             "en": [

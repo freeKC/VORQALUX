@@ -3,8 +3,7 @@ import QuartzCore
 import VorqaluxC
 
 // Couche Swift sûre au-dessus de l'interface C de VORQALUX (crates/capi/include/vorqalux.h,
-// EXPÉRIMENTALE ; ABI 3.0 au moins demandée, 3.2 dans les sources). Règles suivies (en-tête,
-// docs/adr/0018-abi-c-experimentale.md) :
+// EXPÉRIMENTALE ; ABI 3.2 au moins demandée). Règles suivies (en-tête, docs/adr/0018-abi-c-experimentale.md) :
 // - poignées uint64_t opaques, jamais 0, détruites une seule fois par leur propriétaire Swift ;
 // - structures à struct_size : zéro partout puis struct_size = taille vue par Swift (celle de C) ;
 // - chaînes d'entrée en UTF-8 (pointeur + longueur), de sortie en deux temps (cap = 0, puis tampon) ;
@@ -17,7 +16,9 @@ import VorqaluxC
 /// importées par Swift ; les valeurs sont stables (ADR 0018 : un code n'est jamais renuméroté).
 enum VQ {
     static let abiMajor: UInt32 = 3
-    static let abiMinor: UInt32 = 0
+    /// 3.2 : l'application dépend de vqrx_classify_delivered (3.1), du sens nouveau de la progression
+    /// et du site en minuscules (3.2) ; vorqalux.h, l. 71 à 80.
+    static let abiMinor: UInt32 = 2
 
     static let ok: Int32 = 0
     static let noEvent: Int32 = 1
@@ -59,6 +60,9 @@ enum VQ {
     static let progressFinished: UInt32 = 1 << 2
 
     static let resultPass: UInt32 = 1
+
+    /// VQRX_DELIVERED_HEAD_BYTES (vorqalux.h, l. 327).
+    static let deliveredHeadBytes = 65_537
 }
 
 /// Erreur rendue par la bibliothèque : code de la table unique, fonction appelée, message de la

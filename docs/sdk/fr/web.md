@@ -168,11 +168,11 @@ l'élément ; aucun n'a été essayé dans une vue web embarquée. La propriét�
 Depuis la version 0.4.0, `vorqalux-lap` part à chaque tour achevé du carrousel, à l'affichage de
 l'état qui porte le dernier groupe de symboles du tour. Un tour donne à chaque chunk le quota d'un
 chunk entier de 256 Kio, (K + 2) × 1,1 symboles avec K = 1 024, même pour le dernier chunk, plus
-court, ou pour le chunk unique d'un petit fichier. Les récepteurs publiés à ce jour (Android 0.3.4,
-iPhone 0.3.2, Windows 0.3.1) attendent toujours les K symboles du chunk, même pour un petit
-fichier : pour eux, rien ne change, et un tour reçu sans perte suffit, avec 10 % de marge. Le
-récepteur des sources, non publié, peut reconstruire un petit fichier plus tôt (ADR 0022) : vu en simulation,
-et essayé une fois par webcam le 2026-12-23
+court, ou pour le chunk unique d'un petit fichier. Android 0.3.4, iPhone 0.3.2 et Windows
+jusqu'à la 0.3.1 attendent toujours les K symboles du chunk, même pour un petit
+fichier : pour eux, rien ne change, et un tour reçu sans perte suffit, avec 10 % de marge. L'application
+Windows 0.3.2 peut reconstruire un petit fichier plus tôt (ADR 0022) : vu en simulation, et dans
+quelques prises par webcam le 2026-12-23
 ([rapport](../../../research/reports/SEANCE_petits_contenus_2026-12-23.md)). L'émission est la même dans
 les deux cas. Son champ `laps`, comme la propriété `laps`, cumule les tours d'un fichier préparé à
 travers les arrêts, les reprises et les changements de taille ; un tour interrompu par un arrêt

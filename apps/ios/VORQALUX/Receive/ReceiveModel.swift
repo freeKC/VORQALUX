@@ -124,6 +124,8 @@ final class ReceiveModel: ObservableObject {
     @Published private(set) var refusedSeen = false
     @Published private(set) var passed: Bool?
     @Published private(set) var save: SaveState = .idle
+    /// Texte ou lien reçu, à montrer comme tel (`.file` : écran de fin habituel).
+    @Published private(set) var delivered: Delivered = .file
     @Published private(set) var exiting = false
     @Published private(set) var searchingSince: Date?
     @Published private(set) var captureSize: CGSize?
@@ -221,6 +223,7 @@ final class ReceiveModel: ObservableObject {
         question = nil
         passed = nil
         save = .idle
+        delivered = .file
         acceptedOffer = nil
         latestOffer = nil
         result = nil
@@ -454,11 +457,15 @@ final class ReceiveModel: ObservableObject {
                 err = "\(error)"
             }
             let (doneRes, donePath, doneErr) = (res, path, err)
+            // Fichier vérifié du magasin privé, lu avant toute copie et avant toute suppression.
+            let content = DeliveredContent.forFinal(passed: doneRes?.passed == true, path: donePath,
+                                                    core: RxSession.classifyDelivered(name:bytes:))
             DispatchQueue.main.async {
                 self.result = doneRes
                 self.finalPath = donePath
                 if let doneErr { self.lastError = doneErr }
                 self.passed = doneRes?.passed == true && donePath != nil
+                self.delivered = content
                 self.phase = .done
                 if self.passed == true, let p = donePath, let r = doneRes {
                     self.saveToFiles(path: p, result: r, offer: fallbackName)

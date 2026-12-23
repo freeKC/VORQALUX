@@ -18,7 +18,7 @@ other to `main`. Its tags and its history follow these rules (decided on 2026-12
 On 2026-12-20 the public history has 53 snapshots and no merge commit. Its tags are `web-v0.3.0`,
 `windows-v0.3.0`, `windows-v0.3.1`, `ios-v0.3.2-1`, `ios-v0.3.2-2` and `ios-v0.3.2-3`, all
 lightweight tags (no annotation, no signature). The tag `web-v0.4.0` and its GitHub release were
-added on 2026-12-21.
+added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-23.
 
 ## [Unreleased]
 
@@ -27,9 +27,9 @@ added on 2026-12-21.
 - Android application published on Google Play (production) on 2026-12-16 with version 0.3.2;
   version 0.3.3 online since 2026-12-18, version 0.3.4 since 2026-12-20.
 - Windows application 0.3.0: signed installer published as the GitHub release `windows-v0.3.0`.
-- Approved by the project owner on 2026-12-23, not published yet: Windows application 0.3.2, signed
-  the same day, and Android application 0.3.5 (versionCode 9), to be submitted to Google Play.
-  The published versions stay Windows 0.3.1 and Android 0.3.4. A first preparation
+- Windows application 0.3.2: signed installer published on 2026-12-23 as the GitHub release
+  `windows-v0.3.2`. Android application 0.3.5 (versionCode 9): approved by the project owner on
+  2026-12-23, not published yet; the version on Google Play stays 0.3.4. A first preparation
   of 2026-12-22 was replaced on 2026-12-23, under the same numbers, by one that carries the small
   contents (decision of the project owner, 2026-12-23).
 - Web sender 0.4.0 online on vorqalux.com since 2026-12-21 (Try and home pages, French and
@@ -75,7 +75,7 @@ added on 2026-12-21.
 
 ### Added
 
-- Receiving core, small contents (2026-12-22, not released; ADR 0022,
+- Receiving core, small contents (2026-12-22; released in the Windows application 0.3.2 only; ADR 0022,
   accepted by the project owner on 2026-12-23): the receiver knows the file size from the manifest, so it no
   longer waits for the zero padding that follows a file shorter than its 262,144-byte block. In
   automated tests on symbol sequences without loss or corruption, a 55-byte text is rebuilt from 1
@@ -99,7 +99,7 @@ added on 2026-12-21.
   and several corrupted symbols, a reception can end a little later or earlier (worst case seen: 267
   symbols, 0.27 s). The extra decoding work is capped at 180 attempts per block between two purges.
   The Merkle proof and the SHA-256 of the whole file are still checked before anything is published.
-- Receiving progress, small contents (2026-12-23, not released; ADR
+- Receiving progress, small contents (2026-12-23; released in the Windows application 0.3.2 only; ADR
   0022): **the values of `symbols_needed` and `symbols_useful` change** in the progress of the
   core, of the C interface (`vqrx_progress_info`), of the JNI bindings and of the JSON snapshots; no
   signature, structure or field changes, and the change is announced by ABI 3.2 (next entry). `symbols_needed` no
@@ -169,7 +169,7 @@ added on 2026-12-21.
     application) carry 3.0.
 - Recognition of a delivered file as a file, a short text or a single link (not in a released
   library package; in service in the Android application only, from version 0.3.4, on Google Play
-  since 2026-12-20; also in the Windows application 0.3.2, signed and not published yet):
+  since 2026-12-20; also in the Windows application 0.3.2, published on 2026-12-23):
   `vorqalux_rx::delivered::classify_delivered`, a pure function of
   the receive core (`crates/rx/src/delivered.rs`) applied after the SHA-256 check. A `.txt`
   file of at most 64 KiB of valid UTF-8 is a text; a text that is one `http` or `https`
@@ -359,6 +359,28 @@ added on 2026-12-21.
   nothing is decoded. Tried on a Galaxy S24+ with the fallback forced; not yet tried on a phone
   that needs it.
 
+### iPhone application
+
+- 0.3.3 (2026-12-23; prepared in the sources, **not built and not tried**: no Mac, no Codemagic build
+  yet; the App Store still serves 0.3.2). It brings the iPhone level with Android 0.3.5 and Windows
+  0.3.2 on what they receive (IND-I2-38). No new permission, no network access.
+- 0.3.3, small contents (ADR 0022): the application now asks for ABI 3.2 of the C interface, so that
+  its library is built with the receive core that no longer waits for the zero padding of a small
+  file (see "Added" above). The "signal lost" and "move closer" messages stay active until the bytes
+  are proven. No gain in time has been measured on an iPhone.
+- 0.3.3, text and link screen (ADR 0019): a received file that is a short text or a single web link
+  is shown as such, in the words of the Android application. A text can be copied or shared; a link
+  shows its site alone, in lower case, then the full address, and is opened only by its "Open the
+  link" button, after the core checks the address and its site again (`http` and `https` only). The
+  recognition is the rule of the core (`vqrx_classify_delivered`); if it fails or answers "file", the
+  end screen is the usual one. Nothing is copied, shared or opened without a tap, and the buttons are
+  inactive for the first half second. The file is still saved in the Files app.
+- 0.3.3, fallback language (IND-I2-30): English instead of French when the phone is set to neither
+  French nor English, as on Android.
+- 0.3.3, XCTest: cases added for the text and link logic, the language choice and the calls to the
+  linked library. Not run, like the rest of that suite. Sharing to VORQALUX from another iPhone
+  application is not in this version (IND-I2-39).
+
 ### Web sender
 
 - 0.4.0 (`crates/web-tx` and `web/sender`; published on 2026-12-21: GitHub release `web-v0.4.0`,
@@ -426,8 +448,8 @@ added on 2026-12-21.
 
 ### Windows application
 
-- 0.3.2 (prepared again, approved by the project owner and signed on 2026-12-23, not published
-  yet): "Texte reçu" / "Lien reçu" screen, copy
+- 0.3.2 (signed installer released on GitHub on 2026-12-23, tag `windows-v0.3.2`):
+  "Texte reçu" / "Lien reçu" screen, copy
   button that says "Copié", copy of a name already taken numbered before the extension, small
   contents received without waiting for a whole block. The interface stays in French. Tried on real
   hardware on 2026-12-22 with an executable of an earlier revision (`885416a`, still numbered
@@ -487,13 +509,13 @@ added on 2026-12-21.
 
 ### Changed
 
-- Applications (sources, 2026-12-23, not released): on Android and iPhone the "signal lost" and "move
+- Applications (2026-12-23; released in the Windows application 0.3.2 only): on Android and iPhone the "signal lost" and "move
   closer" messages stay active at 99 % until the bytes are proven; on Windows no remaining time is
   shown once every symbol is there; in the Web receiver (prototype) the percentage never goes down
   for the same file. The durations shown when sending do not change.
 - Name of the copy when a received file has a name already taken in the output folder
   (`vq-webcam-rx --out`, and the reception folder of the Windows application from 0.3.2; written on
-  2026-12-22, signed, not published yet): `partage (1).txt`, then `partage (2).txt`, instead of
+  2026-12-22, released on 2026-12-23): `partage (1).txt`, then `partage (2).txt`, instead of
   `partage.txt.1`, `partage.txt.2`, which no longer opened with a double click. The number goes before the last
   extension (`archive.tar.gz` gives `archive.tar (1).gz`) or at the end of a name without
   extension. What follows the last dot counts as the extension unless it contains a space, as

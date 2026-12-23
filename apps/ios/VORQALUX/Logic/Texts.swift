@@ -15,10 +15,14 @@ enum L10n {
         String(format: tr(key), locale: locale, arguments: args)
     }
 
-    /// Langue de l'interface : anglais si c'est celle que le système a retenue, sinon français.
-    static var language: Lang {
-        let first = bundle.preferredLocalizations.first ?? "fr"
-        return first.hasPrefix("en") ? .en : .fr
+    /// Langue de l'interface, pour les nombres et les unités. Les textes suivent celle que le système
+    /// retient : la première langue du téléphone qui est le français ou l'anglais, sinon la région de
+    /// développement (Info.plist, CFBundleDevelopmentRegion : anglais, comme sur Android).
+    static var language: Lang { pick(bundle.preferredLocalizations.first) }
+
+    /// Français si le système a retenu le français ; anglais sinon.
+    static func pick(_ localization: String?) -> Lang {
+        localization?.hasPrefix("fr") == true ? .fr : .en
     }
 
     static var locale: Locale { Locale(identifier: language == .en ? "en" : "fr") }
