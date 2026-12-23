@@ -4,7 +4,7 @@ import java.nio.ByteBuffer
 
 /**
  * Fonctions natives de RÉCEPTION (bibliothèque `vorqalux_rx`, symboles
- * `Java_com_vorqalux_sdk_internal_RxNative_*`, ABI 3.0 EXPÉRIMENTALE, ADR 0018). Interne au SDK :
+ * `Java_com_vorqalux_sdk_internal_RxNative_*`, ABI 3.2 EXPÉRIMENTALE, ADR 0018). Interne au SDK :
  * les applications emploient [com.vorqalux.sdk.VorqaluxReceiver].
  *
  * Aucune de ces fonctions ne lève d'exception : un code négatif de la table unique

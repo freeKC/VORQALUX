@@ -3,7 +3,8 @@ import QuartzCore
 import VorqaluxC
 
 // Couche Swift sûre au-dessus de l'interface C de VORQALUX (crates/capi/include/vorqalux.h,
-// ABI 3.0 EXPÉRIMENTALE). Règles suivies (en-tête, docs/adr/0018-abi-c-experimentale.md) :
+// EXPÉRIMENTALE ; ABI 3.0 au moins demandée, 3.2 dans les sources). Règles suivies (en-tête,
+// docs/adr/0018-abi-c-experimentale.md) :
 // - poignées uint64_t opaques, jamais 0, détruites une seule fois par leur propriétaire Swift ;
 // - structures à struct_size : zéro partout puis struct_size = taille vue par Swift (celle de C) ;
 // - chaînes d'entrée en UTF-8 (pointeur + longueur), de sortie en deux temps (cap = 0, puis tampon) ;
@@ -54,6 +55,7 @@ enum VQ {
 
     static let progressHasSession: UInt32 = 1 << 0
     static let progressPaused: UInt32 = 1 << 1
+    /// vqrx_finalize appelée, quelle qu'en soit l'issue : ne dit PAS que le fichier est reçu.
     static let progressFinished: UInt32 = 1 << 2
 
     static let resultPass: UInt32 = 1

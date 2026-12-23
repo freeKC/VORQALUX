@@ -49,16 +49,22 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
 
     /** Progression (valeurs du moteur ; aucune règle d'affichage). */
     class Progress(
-        /** État affiché (`VQRX_STATE_*` de `vorqalux.h`, énumération ouverte). */
+        /**
+         * État affiché (`VQRX_STATE_*` de `vorqalux.h`, énumération ouverte). 6
+         * (`VQRX_STATE_COMPLETE`) : fichier reçu, SHA-256 égal au manifeste, publié.
+         */
         val state: Int,
         val paused: Boolean,
+        /** [complete] a été appelée, quelle qu'en soit l'issue : ne dit PAS que le fichier est reçu. */
         val finished: Boolean,
         val hasSession: Boolean,
         val chunkCount: Int,
         val chunksVerified: Int,
         val fileSize: Long,
         val verifiedBytes: Long,
+        /** Symboles à réunir, bourrage connu du récepteur déduit (ABI 3.2) ; 0 sans session. */
         val symbolsNeeded: Long,
+        /** Symboles utiles détenus. Égal à [symbolsNeeded] ne veut pas dire fichier reçu : voir [state]. */
         val symbolsUseful: Long,
         val framesSubmitted: Long,
         val framesAccepted: Long,

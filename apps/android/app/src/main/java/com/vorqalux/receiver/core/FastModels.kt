@@ -164,11 +164,15 @@ data class FastProgress(
     val decoding: Long = 0,
     val verified: Long = 0,
     val quarantined: Long = 0,
-    /** Symboles à réunir, C·K (ABI 2.5 ; null avec un cœur plus ancien). */
+    /**
+     * Symboles à réunir : K par chunk, moins le bourrage connu du dernier (ABI 2.7, ADR 0022 ; C·K en
+     * 2.5 et 2.6 ; null avec un cœur plus ancien).
+     */
     @SerialName("symbols_needed") val symbolsNeeded: Long? = null,
     /**
-     * Symboles utiles détenus : Σ min(symboles complets du chunk, K), K par chunk vérifié,
-     * reprise comprise (ABI 2.5 ; null avec un cœur plus ancien).
+     * Symboles utiles détenus : Σ min(symboles complets du chunk, besoin du chunk), besoin entier par
+     * chunk vérifié, reprise comprise (ABI 2.5 ; null avec un cœur plus ancien). Égal à
+     * [symbolsNeeded] ne veut pas dire fichier reçu.
      */
     @SerialName("symbols_useful") val symbolsUseful: Long? = null,
 )

@@ -19,7 +19,9 @@
 //!   émises, ligne `ff1-1-charges`), et nombre d'états et de blocs décodés ;
 //! * `raptorq-k40-*` : aller-retour RaptorQ de `vq-fountain` (aucun vecteur figé RaptorQ dans le
 //!   dépôt, voir `crates/fountain/tests/conformance.rs` : empreinte relevée par le calcul natif) ;
-//! * `reconstruction-memoire-*` : un fichier de 30 000 octets émis depuis la mémoire par la
+//! * `reconstruction-memoire-*` : un fichier d'un chunk plein (262 144 octets), donc reçu sur
+//!   plusieurs états, et `reconstruction-petit-*`, un fichier de 30 000 octets, fini plus tôt grâce
+//!   au bourrage connu du récepteur (ADR 0022) ; chacun est émis depuis la mémoire par la
 //!   session d'émission et le producteur d'états FF1 de `vq-sched` (`TxSession::from_source`,
 //!   `Ff1StateProducer`, sans features : ni fichier, ni fil, ni horloge ; MIG-9e), en états FF1
 //!   (1920 × 1080, M = 8, code 3), rendu, relu par `Ff1Receiver`, puis reçu par le récepteur
@@ -271,8 +273,13 @@ fn raptorq(s: &mut String) {
     );
 }
 
+/// Fichier d'un chunk plein : aucun bourrage, K = 1024 symboles nécessaires.
+const CHUNK_PLEIN: usize = 262_144;
+/// Petit fichier : 118 symboles utiles, le reste du chunk est du bourrage nul.
+const PETIT: usize = 30_000;
+
 /// Reconstruction d'un fichier en mémoire (MIG-9c ; émission par `vq-sched` depuis MIG-9e) :
-/// 30 000 octets pseudo-aléatoires émis depuis la mémoire (`MemorySource`) par une session
+/// `taille` octets pseudo-aléatoires émis depuis la mémoire (`MemorySource`) par une session
 /// d'émission (`TxSession::from_source` : préparation mono-fil de `vq-content`, manifeste V1) et
 /// le producteur d'états FF1 de `vq-sched` (`Ff1StateProducer`, carrousel FF1 aux réglages par
 /// défaut, compteur initial fixe), sans aucune feature de `vq-sched` (ni fichier, ni fil, ni
@@ -280,14 +287,16 @@ fn raptorq(s: &mut String) {
 /// un chunk exige K = 1024 symboles), rendus par `vq-ff1`, relus par `Ff1Receiver` (caméra
 /// identité), remis au récepteur persistant de `vq-rx` sur `MemoryStorage` (sans les features
 /// `fs` ni `threads`) jusqu'au fichier publié, relu depuis le stockage. Rend les lignes du
-/// SHA-256 relu, du bilan et du contenu du stockage.
-fn reconstruction(s: &mut String) {
-    const TAILLE: usize = 30_000;
+/// SHA-256 relu, du bilan et du contenu du stockage, sous le préfixe `cas`.
+///
+/// Deux cas : un chunk plein ([`CHUNK_PLEIN`]), qui demande K symboles donc plusieurs états, et un
+/// petit fichier ([`PETIT`]), fini plus tôt grâce au bourrage que le récepteur connaît (ADR 0022).
+fn reconstruction(s: &mut String, cas: &str, taille: usize) {
     const MAX_ETATS: u32 = 32;
     let mut rng = SplitMix::new(0x9C_F11E);
-    let data: Vec<u8> = (0..TAILLE.div_ceil(8))
+    let data: Vec<u8> = (0..taille.div_ceil(8))
         .flat_map(|_| rng.next_u64().to_le_bytes())
-        .take(TAILLE)
+        .take(taille)
         .collect();
 
     // Émission : session depuis la mémoire, producteur d'états FF1 de vq-sched.
@@ -365,19 +374,11 @@ fn reconstruction(s: &mut String) {
         .expect("fichier publié")
         .read_to_end(&mut relu)
         .expect("lecture");
+    let _ = writeln!(s, "{cas}-source-sha256 {}", hex(&vq_content::sha256(&data)));
+    let _ = writeln!(s, "{cas}-sha256 {}", hex(&vq_content::sha256(&relu)));
     let _ = writeln!(
         s,
-        "reconstruction-memoire-source-sha256 {}",
-        hex(&vq_content::sha256(&data))
-    );
-    let _ = writeln!(
-        s,
-        "reconstruction-memoire-sha256 {}",
-        hex(&vq_content::sha256(&relu))
-    );
-    let _ = writeln!(
-        s,
-        "reconstruction-memoire-bilan {} état(s) émis, {} décodé(s), {} octets publiés, identique à la source : {}",
+        "{cas}-bilan {} état(s) émis, {} décodé(s), {} octets publiés, identique à la source : {}",
         etats,
         ingest.stats().states,
         fin.size,
@@ -388,7 +389,7 @@ fn reconstruction(s: &mut String) {
         .iter()
         .map(|p| format!("{p}:{}", storage.read_file(p).map_or(0, |b| b.len())))
         .collect();
-    let _ = writeln!(s, "reconstruction-memoire-stockage {}", fichiers.join(" "));
+    let _ = writeln!(s, "{cas}-stockage {}", fichiers.join(" "));
 }
 
 /// Liste des empreintes, une ligne `nom valeur` chacune, dans un ordre fixe.
@@ -401,7 +402,8 @@ pub fn empreintes() -> String {
     reception(&mut s, &first);
     let _ = writeln!(s, "vq-frame-copie-luma8 {}", frame_copy(first));
     raptorq(&mut s);
-    reconstruction(&mut s);
+    reconstruction(&mut s, "reconstruction-memoire", CHUNK_PLEIN);
+    reconstruction(&mut s, "reconstruction-petit", PETIT);
     s
 }
 

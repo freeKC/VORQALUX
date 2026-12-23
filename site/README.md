@@ -129,8 +129,8 @@ Ressources prises telles quelles dans le dépôt à la construction :
   `/fr/confidentialite/`, utilisables comme adresse de politique dans le Play Console).
 
 Images dérivées une fois par `tools/derive_images.py` : les six images de la fiche Play
-(`apps/android/store/images/phone/<langue>/`, schémas portrait traduits, captures dont l'interface
-est en français), le schéma `assets/diagrams/07-principe-<langue>.png`, et les icônes PNG 32, 180,
+(`apps/android/store/images/phone/<langue>/`, schémas portrait traduits, captures de
+l'interface en français dans les deux langues du site), le schéma `assets/diagrams/07-principe-<langue>.png`, et les icônes PNG 32, 180,
 192 et 512 px tirées de `assets/brand/app-icon-dark.png` (favicon PNG, icône Apple, manifeste Web).
 
 Macros des pages : `{{url:page}}` (adresse d'une page dans la langue courante), `{{report:NOM}}`

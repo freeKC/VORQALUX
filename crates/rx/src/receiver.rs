@@ -20,6 +20,7 @@ use crate::progress::{
     RxState,
 };
 use crate::session::{Session, MANIFEST_FILE};
+use crate::short::ShortPathCounters;
 use crate::storage::{OpenMode, Storage, StorageFile, StorePath};
 use crate::util::{hex, parse_hex32};
 use crate::Limits;
@@ -167,6 +168,9 @@ pub struct Receiver {
     /// elle est proposée comme manifeste en attente (reprise possible) jusqu'à `confirm`.
     /// Faux par défaut : reprise automatique (comportement historique).
     resume_needs_confirmation: bool,
+    /// Vrai : sessions sans voie courte (ADR 0022), récepteur de référence des essais internes.
+    #[cfg(test)]
+    short_path_off: bool,
     #[cfg(feature = "threads")]
     workers: Option<WorkerPool>,
 }
@@ -254,6 +258,8 @@ impl Receiver {
             last_rejection: None,
             tag_check_bits: 64,
             resume_needs_confirmation: false,
+            #[cfg(test)]
+            short_path_off: false,
             #[cfg(feature = "threads")]
             workers,
         })
@@ -640,7 +646,8 @@ impl Receiver {
         }
         self.close_active()?;
         let dir = self.sessions_dir.join(&hex(&known.id));
-        let session = Session::create(
+        #[cfg_attr(not(test), allow(unused_mut))]
+        let mut session = Session::create(
             &mut *self.storage,
             &dir,
             known.manifest.clone(),
@@ -648,6 +655,10 @@ impl Receiver {
             &self.limits,
             self.now_ms,
         )?;
+        #[cfg(test)]
+        if self.short_path_off {
+            session.disable_short_path();
+        }
         self.counters.sessions_created += 1;
         self.persisted.insert(known.id, known.clone());
         self.active = Some(session);
@@ -682,7 +693,8 @@ impl Receiver {
             .ok_or(RxError::UnknownManifest)?;
         self.close_active()?;
         let dir = self.sessions_dir.join(&hex(id));
-        let session = Session::open(
+        #[cfg_attr(not(test), allow(unused_mut))]
+        let mut session = Session::open(
             &mut *self.storage,
             &dir,
             known.manifest.clone(),
@@ -691,6 +703,10 @@ impl Receiver {
             &mut self.counters,
             self.now_ms,
         )?;
+        #[cfg(test)]
+        if self.short_path_off {
+            session.disable_short_path();
+        }
         self.counters.sessions_resumed += 1;
         self.active = Some(session);
         if self.pending.as_ref().is_some_and(|k| &k.id == id) {
@@ -927,6 +943,15 @@ impl Receiver {
         &self.counters
     }
 
+    /// Compteurs de la voie courte des petits contenus (ADR 0022) pour la session active ; nuls
+    /// sans session. Tenus à part de [`Receiver::counters`].
+    pub fn short_path_counters(&self) -> ShortPathCounters {
+        self.active
+            .as_ref()
+            .map(|s| s.short_counters())
+            .unwrap_or_default()
+    }
+
     /// Octets temporaires sur disque de la session active (symboles et journal), en O(1) :
     /// à préférer à [`Receiver::snapshot`] dans une boucle de réception.
     pub fn temp_disk_bytes(&self) -> u64 {
@@ -1013,6 +1038,20 @@ impl Receiver {
     #[cfg(test)]
     pub(crate) fn weaken_tag_check_for_tests(&mut self, bits: u32) {
         self.tag_check_bits = bits;
+    }
+
+    /// Progression selon les règles d'avant le lot 2 de l'ADR 0022 (tests internes).
+    #[cfg(test)]
+    pub(crate) fn old_symbol_counts_for_tests(&self) -> (u64, u64) {
+        self.active
+            .as_ref()
+            .map_or((0, 0), |s| s.old_symbol_counts())
+    }
+
+    /// Règles d'avant l'ADR 0022 pour les sessions ouvertes ensuite (tests internes).
+    #[cfg(test)]
+    pub(crate) fn disable_short_path_for_tests(&mut self) {
+        self.short_path_off = true;
     }
 }
 

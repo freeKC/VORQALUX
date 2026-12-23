@@ -357,7 +357,7 @@ fn engine_info_adds_profile_details_and_keeps_the_3_0_fields() {
     assert_eq!(v["library"], "vorqalux_rx");
     assert_eq!(v["package"], "vorqalux-capi-rx");
     assert_eq!(v["abi_major"], 3);
-    assert_eq!(v["abi_minor"], 1);
+    assert_eq!(v["abi_minor"], 2);
     assert_eq!(v["experimental"], true);
     assert_eq!(v["direction"], "rx");
     assert_eq!(v["profiles"], serde_json::json!(["FF1"]));
@@ -526,4 +526,184 @@ fn classify_delivered_bounds_and_errors() {
     assert_eq!(n, want.len() + 1);
     assert!(buf.iter().all(|&b| b == 0x55), "rien d'écrit");
     assert!(want.contains(r#""kind":"link""#) && want.contains(r#""host":"example.com""#));
+}
+
+/// Symboles stockés d'après les compteurs du récepteur (deux versions d'un conflit comptent).
+fn stored_symbols(c: &serde_json::Value) -> u64 {
+    c["symbols_unique"].as_u64().unwrap() + c["symbol_conflicts"].as_u64().unwrap()
+}
+
+/// Instantané JSON par le point d'entrée C (tampon assez grand pour un seul appel).
+fn snapshot(h: u64) -> serde_json::Value {
+    let mut buf = vec![0 as c_char; 1 << 20];
+    let mut n = 0usize;
+    let s = unsafe { vqrx_snapshot_json(h, buf.as_mut_ptr(), buf.len(), &mut n) };
+    assert_eq!(s, VQ_OK, "{}", last_error());
+    serde_json::from_str(unsafe { CStr::from_ptr(buf.as_ptr()) }.to_str().unwrap()).unwrap()
+}
+
+/// Progression par l'interface C pour un petit fichier (ADR 0022, règle 10) : `symbols_needed` vaut
+/// ce que le fichier demande vraiment et ne change pas, `symbols_useful` monte jusqu'à lui sans le
+/// dépasser. Le bilan montre par quel chemin le fichier a fini : moins de K = 1 024 symboles
+/// stockés pour un seul chunk, ce que les règles ordinaires ne permettent pas.
+#[test]
+fn small_file_progress_counts_only_what_the_file_needs() {
+    for (taille, besoin) in [(55usize, 1u64), (30_000, 118)] {
+        let data: Vec<u8> = (0..taille).map(|i| (i * 31 + 7) as u8).collect();
+        let frames = emitted_frames(&data, 40);
+        let dir = tempdir();
+        let h = open(
+            dir.path().to_str().unwrap(),
+            r#"{"input_queue": 4096, "degrade": false}"#,
+        );
+        let (mut utiles, mut sans_session, mut fini) = (0, 0, false);
+        let mut partiel = false;
+        for (i, y8) in frames.iter().enumerate() {
+            let mut f = frame(y8, VQ_PIXEL_Y8, W, H, W);
+            f.present = VQRX_FRAME_HAS_FRAME_NUMBER;
+            f.frame_number = i as u64;
+            assert_eq!(unsafe { vqrx_submit_frame(h, &f) }, VQ_OK);
+            let t0 = Instant::now();
+            let mut p = VqrxProgressInfo::zeroed();
+            loop {
+                assert_eq!(unsafe { vqrx_progress(h, &mut p) }, VQ_OK);
+                if p.flags & VQRX_PROGRESS_HAS_SESSION == 0 {
+                    assert_eq!((p.symbols_needed, p.symbols_useful), (0, 0));
+                    sans_session += 1;
+                } else {
+                    assert_eq!(p.symbols_needed, besoin);
+                    assert!(p.symbols_useful >= utiles && p.symbols_useful <= besoin);
+                    utiles = p.symbols_useful;
+                    partiel |= utiles > 0 && utiles < besoin;
+                    // Jamais plus que les symboles reçus : le relevé des compteurs est pris APRÈS.
+                    if p.chunks_verified == 0 {
+                        let recus = stored_symbols(&snapshot(h)["rx_counters"]);
+                        assert!(utiles <= recus, "{utiles} utiles, {recus} reçus");
+                    }
+                }
+                if p.frames_processed >= p.frames_accepted || t0.elapsed() > Duration::from_secs(60)
+                {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(2));
+            }
+            let mut o = VqrxOffer::zeroed();
+            if unsafe { vqrx_pending_offer(h, &mut o) } == VQ_OK {
+                assert_eq!(unsafe { vqrx_confirm(h, o.session_id.as_ptr()) }, VQ_OK);
+            }
+            if p.chunk_count == 1 && p.chunks_verified == 1 {
+                assert_eq!((p.symbols_needed, p.symbols_useful), (besoin, besoin));
+                fini = true;
+                break;
+            }
+        }
+        assert!(fini && sans_session > 0);
+        // Plusieurs états nécessaires à 30 000 octets : une valeur intermédiaire a été vue.
+        assert_eq!(partiel, besoin > 1, "{taille} octets");
+        let mut r = VqrxResult::zeroed();
+        assert_eq!(
+            unsafe { vqrx_finalize(h, &mut r) },
+            VQ_OK,
+            "{}",
+            last_error()
+        );
+        let mut n = 0usize;
+        assert_eq!(
+            unsafe { vqrx_result_json(h, null_mut(), 0, &mut n) },
+            VQ_E_BUFFER_TOO_SMALL
+        );
+        let mut buf = vec![0 as c_char; n];
+        assert_eq!(
+            unsafe { vqrx_result_json(h, buf.as_mut_ptr(), n, &mut n) },
+            VQ_OK
+        );
+        let j: serde_json::Value =
+            serde_json::from_str(unsafe { CStr::from_ptr(buf.as_ptr()) }.to_str().unwrap())
+                .unwrap();
+        let c = &j["snapshot"]["rx_counters"];
+        let stockes = stored_symbols(c);
+        assert_eq!(c["segment_records_recovered"], 0, "réception sans reprise");
+        assert_eq!(c["sessions_resumed"], 0, "réception sans reprise");
+        assert!(
+            stockes < 1024,
+            "{taille} octets : {stockes} symboles stockés"
+        );
+        assert_eq!(vqrx_destroy(h), VQ_OK);
+    }
+}
+
+/// Attend que la progression remplisse `ok` (60 s au plus).
+fn wait_progress(h: u64, ok: impl Fn(&VqrxProgressInfo) -> bool) -> VqrxProgressInfo {
+    let t0 = Instant::now();
+    loop {
+        let mut p = VqrxProgressInfo::zeroed();
+        assert_eq!(unsafe { vqrx_progress(h, &mut p) }, VQ_OK);
+        if ok(&p) {
+            return p;
+        }
+        assert!(
+            t0.elapsed() < Duration::from_secs(60),
+            "état {}, morceaux {}",
+            p.state,
+            p.chunks_verified
+        );
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+/// `VQRX_STATE_COMPLETE` : fichier reçu et vérifié, sans attendre `vqrx_finalize`.
+/// `VQRX_PROGRESS_FINISHED` : `vqrx_finalize` appelée, même si rien n'a été reçu. Sans publication
+/// automatique, l'état reste à `FINAL_VERIFY` jusqu'à `vqrx_finalize`.
+#[test]
+fn complete_means_received_and_finished_means_finalized() {
+    let frames = emitted_frames(&[7u8; 55], 40);
+    for (adv, avant) in [
+        (
+            r#"{"input_queue": 4096, "degrade": false}"#,
+            VQRX_STATE_COMPLETE,
+        ),
+        (
+            r#"{"input_queue": 4096, "degrade": false, "auto_finalize": false}"#,
+            VQRX_STATE_FINAL_VERIFY,
+        ),
+    ] {
+        let dir = tempdir();
+        let h = open(dir.path().to_str().unwrap(), adv);
+        for (i, y8) in frames.iter().enumerate() {
+            let mut f = frame(y8, VQ_PIXEL_Y8, W, H, W);
+            f.present = VQRX_FRAME_HAS_FRAME_NUMBER;
+            f.frame_number = i as u64;
+            assert_eq!(unsafe { vqrx_submit_frame(h, &f) }, VQ_OK);
+            wait_progress(h, |p| p.frames_processed >= p.frames_accepted);
+            let mut o = VqrxOffer::zeroed();
+            if unsafe { vqrx_pending_offer(h, &mut o) } == VQ_OK {
+                assert_eq!(unsafe { vqrx_confirm(h, o.session_id.as_ptr()) }, VQ_OK);
+            }
+        }
+        let p = wait_progress(h, |p| p.state == avant);
+        assert_eq!(p.chunks_verified, 1);
+        assert_eq!(p.flags & VQRX_PROGRESS_FINISHED, 0, "avant vqrx_finalize");
+        if avant == VQRX_STATE_FINAL_VERIFY {
+            std::thread::sleep(Duration::from_millis(300));
+            assert_eq!(wait_progress(h, |_| true).state, VQRX_STATE_FINAL_VERIFY);
+        }
+        let mut r = VqrxResult::zeroed();
+        assert_eq!(unsafe { vqrx_finalize(h, &mut r) }, VQ_OK);
+        assert_eq!(r.status, VQRX_RESULT_PASS);
+        let p = wait_progress(h, |_| true);
+        assert_eq!(p.state, VQRX_STATE_COMPLETE);
+        assert_ne!(p.flags & VQRX_PROGRESS_FINISHED, 0);
+        assert_eq!(vqrx_destroy(h), VQ_OK);
+    }
+    // Rien reçu : le drapeau est posé quand même, l'état ne dit pas « reçu ».
+    let dir = tempdir();
+    let h = open(dir.path().to_str().unwrap(), "{}");
+    assert_eq!(wait_progress(h, |_| true).flags & VQRX_PROGRESS_FINISHED, 0);
+    let mut r = VqrxResult::zeroed();
+    assert_eq!(unsafe { vqrx_finalize(h, &mut r) }, VQ_OK);
+    assert_eq!(r.status, VQRX_RESULT_NOTHING_RECEIVED);
+    let p = wait_progress(h, |_| true);
+    assert_ne!(p.flags & VQRX_PROGRESS_FINISHED, 0);
+    assert_eq!((p.state, p.chunks_verified), (VQRX_STATE_SEARCHING, 0));
+    assert_eq!(vqrx_destroy(h), VQ_OK);
 }

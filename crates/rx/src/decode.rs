@@ -14,7 +14,13 @@
 //!
 //! Un échec de rang (moins d'équations indépendantes que K) n'est pas une quarantaine : il
 //! faut simplement plus de symboles.
+//!
+//! Voie courte (ADR 0022, module `short`) : le travail porte en plus la zone de bourrage connue
+//! ([`DecodeJob::padding`]). Ses symboles, nuls, sont fabriqués ici et donnés au décodeur avec les
+//! symboles reçus : il ne faut alors que K moins cette zone de symboles reçus, et seuls des
+//! symboles reçus sont écartés. Zone vide : règles ordinaires.
 
+use std::ops::Range;
 #[cfg(feature = "threads")]
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
 #[cfg(feature = "threads")]
@@ -39,6 +45,12 @@ pub(crate) struct DecodeJob {
     pub root: [u8; 32],
     /// Symboles utilisables, ESI uniques, triés par ESI croissant.
     pub symbols: Vec<(u32, [u8; SYMBOL_SIZE])>,
+    /// ESI des symboles source connus sans être reçus (nuls), absents de `symbols` ; vide pour
+    /// les règles ordinaires.
+    pub padding: Range<u32>,
+    /// Travail de la voie courte : son résultat ne touche pas à l'état ordinaire du bloc.
+    pub short: bool,
+    /// Symboles du bloc dans le magasin au lancement (voie courte : symboles utiles donnés).
     pub stored_at_dispatch: u32,
     pub max_attempts: u32,
     pub seed: u64,
@@ -62,6 +74,8 @@ pub(crate) struct DecodeResult {
     pub attempts: u32,
     pub fec_failures: u32,
     pub merkle_failures: u32,
+    /// Repris de [`DecodeJob::short`].
+    pub short: bool,
     pub stored_at_dispatch: u32,
     /// Fil de travail qui a rendu le résultat (lu par le pool de la feature `threads`).
     #[cfg_attr(not(feature = "threads"), allow(dead_code))]
@@ -84,6 +98,13 @@ struct Ctx<'a> {
     merkle_failures: u32,
 }
 
+impl DecodeJob {
+    /// Symboles reçus nécessaires : K, moins ceux de la zone connue.
+    fn need(&self) -> usize {
+        (self.k as usize).saturating_sub(self.padding.len())
+    }
+}
+
 impl Ctx<'_> {
     fn verify(&mut self, record: Vec<u8>) -> Attempt {
         let j = self.job;
@@ -95,14 +116,15 @@ impl Ctx<'_> {
         }
     }
 
-    /// Concaténation des K sources (indices 0..K de `symbols`, ESI 0..K-1).
+    /// Concaténation des K sources : les premiers de `symbols` et la zone connue, nulle.
     fn concat_sources(&mut self) -> Attempt {
         self.attempts += 1;
         let j = self.job;
         let k = j.k as usize;
-        let mut record = Vec::with_capacity(k * SYMBOL_SIZE);
-        for (_, s) in &j.symbols[..k] {
-            record.extend_from_slice(s);
+        let mut record = vec![0u8; k * SYMBOL_SIZE];
+        for (esi, s) in &j.symbols[..j.need()] {
+            let at = *esi as usize * SYMBOL_SIZE;
+            record[at..at + SYMBOL_SIZE].copy_from_slice(s);
         }
         // F ≤ K·T par définition de K ; le bourrage RaptorQ final doit être nul.
         let f = usize::try_from(j.record_len)
@@ -116,11 +138,13 @@ impl Ctx<'_> {
         self.verify(record)
     }
 
-    /// Décodage RaptorQ sur le sous-ensemble `indices` de `symbols`.
+    /// Décodage RaptorQ sur le sous-ensemble `indices` de `symbols`, plus la zone connue. Le
+    /// plafond du décodeur compte les deux : sinon le second symbole utile serait refusé.
     fn fec(&mut self, indices: &mut dyn Iterator<Item = usize>, count: usize) -> Attempt {
         self.attempts += 1;
         let j = self.job;
-        let Ok(mut dec) = BlockDecoder::with_symbol_limit(j.record_len, count.max(1)) else {
+        let limit = (count + j.padding.len()).max(1);
+        let Ok(mut dec) = BlockDecoder::with_symbol_limit(j.record_len, limit) else {
             self.fec_failures += 1;
             return Attempt::Rank;
         };
@@ -129,6 +153,14 @@ impl Ctx<'_> {
                 dec.push(*esi, s);
             }
         }
+        for esi in j.padding.clone() {
+            dec.push(esi, &[0; SYMBOL_SIZE]);
+        }
+        debug_assert_eq!(
+            dec.stats().refused_limit,
+            0,
+            "symbole refusé par le plafond"
+        );
         match dec.try_decode() {
             Some(record) => self.verify(record),
             None => {
@@ -150,6 +182,7 @@ impl Ctx<'_> {
             attempts: self.attempts,
             fec_failures: self.fec_failures,
             merkle_failures: self.merkle_failures,
+            short: self.job.short,
             stored_at_dispatch: self.job.stored_at_dispatch,
             worker: 0,
             panicked: false,
@@ -171,6 +204,7 @@ pub(crate) fn run_job_guarded(job: &DecodeJob) -> DecodeResult {
             attempts: 1,
             fec_failures: 1,
             merkle_failures: 0,
+            short: job.short,
             stored_at_dispatch: job.stored_at_dispatch,
             worker: 0,
             panicked: true,
@@ -186,14 +220,16 @@ pub(crate) fn run_job(job: &DecodeJob) -> DecodeResult {
         merkle_failures: 0,
     };
     let n = job.symbols.len();
-    let k = job.k as usize;
-    if k == 0 || n < k {
+    let need = job.need();
+    if job.k == 0 || n < need {
         return ctx.finish(Verdict::NeedMore);
     }
     let max = job.max_attempts.max(1);
 
     // 1. Ensemble complet.
-    let sources_complete = job.symbols[k - 1].0 as usize == k - 1;
+    // `symbols` est trié et sans ESI de la zone connue : si le dernier des `need` premiers est
+    // une source, ils le sont tous et aucune ne manque.
+    let sources_complete = need == 0 || job.symbols[need - 1].0 < job.k;
     let first = if sources_complete {
         ctx.concat_sources()
     } else {
@@ -206,8 +242,9 @@ pub(crate) fn run_job(job: &DecodeJob) -> DecodeResult {
     }
 
     // 2. Exclusion de groupes contigus.
-    let surplus = n - k;
-    if surplus == 0 {
+    // Sans symbole nécessaire (fichier vide), aucun symbole reçu n'est en cause.
+    let surplus = n - need;
+    if surplus == 0 || need == 0 {
         return ctx.finish(Verdict::Quarantine);
     }
     let remaining = (max - ctx.attempts) as usize;
@@ -230,8 +267,8 @@ pub(crate) fn run_job(job: &DecodeJob) -> DecodeResult {
         start = end;
     }
 
-    // 3. Sous-ensembles pseudo-aléatoires de K + marge.
-    let size = (k + MARGIN).min(n);
+    // 3. Sous-ensembles pseudo-aléatoires du besoin + marge.
+    let size = (need + MARGIN).min(n);
     let mut rng = SplitMix::new(job.seed ^ (u64::from(job.block) << 32));
     let mut idx: Vec<usize> = (0..n).collect();
     while ctx.attempts < max && size < n {
@@ -422,6 +459,8 @@ mod tests {
             depth: 0,
             root,
             symbols,
+            padding: 0..0,
+            short: false,
             stored_at_dispatch: esis.len() as u32,
             max_attempts: 12,
             seed: 1,

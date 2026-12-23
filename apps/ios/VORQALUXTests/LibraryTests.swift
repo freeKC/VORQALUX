@@ -11,7 +11,8 @@ final class LibraryTests: XCTestCase {
         XCTAssertNoThrow(try RxSession.checkABI())
         XCTAssertNoThrow(try TxSession.checkABI())
         // Majeure attendue, mineure au moins celle que demande l'application (VQ.abiMinor) : la
-        // bibliothèque liée peut être plus récente (3.1 et suivantes, ajouts seulement).
+        // bibliothèque liée peut être plus récente (3.1 : ajouts ; 3.2 : valeurs
+        // de progression, ADR 0018).
         XCTAssertEqual(vqrx_abi_version() >> 16, VQ.abiMajor)
         XCTAssertGreaterThanOrEqual(vqrx_abi_version() & 0xFFFF, VQ.abiMinor)
         XCTAssertEqual(vqtx_abi_version() >> 16, VQ.abiMajor)

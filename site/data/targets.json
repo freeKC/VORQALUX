@@ -403,8 +403,8 @@
       "status": "experimental",
       "version": null,
       "summary": {
-        "en": "Experimental: the header vorqalux.h, with 19 reception functions (vqrx_) and 19 emission functions (vqtx_), and two example C programs, built and tested with the rest of the project on Windows and Linux. The sources are at ABI 3.1, with no tag and no binary; what is published carries 3.0 (18 reception functions). Libraries libvorqalux_rx and libvorqalux_tx. Used by the iPhone application, in 3.0; the Android and Windows applications do not use it.",
-        "fr": "Expérimentale : l'en-tête vorqalux.h, avec 19 fonctions de réception (vqrx_) et 19 d'émission (vqtx_), et deux programmes C d'exemple, construits et testés avec le reste du projet sous Windows et Linux. Les sources sont en ABI 3.1, sans étiquette ni binaire ; ce qui est publié porte la 3.0 (18 fonctions de réception). Bibliothèques libvorqalux_rx et libvorqalux_tx. Employée par l'application iPhone, en 3.0 ; les applications Android et Windows ne l'emploient pas."
+        "en": "Experimental: the header vorqalux.h, with 19 reception functions (vqrx_) and 19 emission functions (vqtx_), and two example C programs, built and tested with the rest of the project on Windows and Linux. The sources are at ABI 3.2, with no tag and no binary; what is published carries 3.0 (18 reception functions). Libraries libvorqalux_rx and libvorqalux_tx. Used by the iPhone application, in 3.0; the Android and Windows applications do not use it.",
+        "fr": "Expérimentale : l'en-tête vorqalux.h, avec 19 fonctions de réception (vqrx_) et 19 d'émission (vqtx_), et deux programmes C d'exemple, construits et testés avec le reste du projet sous Windows et Linux. Les sources sont en ABI 3.2, sans étiquette ni binaire ; ce qui est publié porte la 3.0 (18 fonctions de réception). Bibliothèques libvorqalux_rx et libvorqalux_tx. Employée par l'application iPhone, en 3.0 ; les applications Android et Windows ne l'emploient pas."
       },
       "names": [
         "vorqalux.h",

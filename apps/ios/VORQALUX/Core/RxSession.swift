@@ -17,7 +17,8 @@ struct RxOffer: Equatable {
     var id: String { Hex.string(sessionID) }
 }
 
-/// Progression (vqrx_progress_info).
+/// Progression (vqrx_progress_info). Fichier reçu et vérifié : état COMPLETE (`rxState`), jamais
+/// l'égalité de `symbolsUseful` et `symbolsNeeded`.
 struct RxProgress: Equatable {
     var state: UInt32 = 0
     var flags: UInt32 = 0

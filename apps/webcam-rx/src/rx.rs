@@ -186,11 +186,12 @@ pub struct ProgressSample {
     pub symbols_unique: u64,
     /// Symboles remis au récepteur (cumul, doublons compris) : présence du signal.
     pub symbols_received: u64,
-    /// Symboles à réunir pour le fichier (C·K, champ `progress.symbols_needed` de l'instantané,
-    /// ABI 2.5), si un manifeste est accepté.
+    /// Symboles à réunir pour le fichier (champ `progress.symbols_needed` de l'instantané, ABI 2.5 :
+    /// K par chunk, moins le bourrage connu du dernier, ADR 0022), si un manifeste est accepté.
     pub symbols_needed: Option<u64>,
-    /// Symboles utiles détenus (Σ min(symboles complets du chunk, K), K par chunk vérifié,
-    /// reprise comprise : `progress.symbols_useful`), si un manifeste est accepté.
+    /// Symboles utiles détenus (Σ min(symboles complets du chunk, besoin du chunk), reprise
+    /// comprise : `progress.symbols_useful`), si un manifeste est accepté. Leur égalité ne veut pas
+    /// dire fichier reçu.
     pub symbols_useful: Option<u64>,
     /// Fraction prouvée.
     pub fraction: Option<f64>,

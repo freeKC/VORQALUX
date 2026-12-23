@@ -23,8 +23,10 @@ pub const ABI: u32 = (ABI_MAJOR << 16) | ABI_MINOR;
 /// Majeur (un seul espace de numéros avec le JNI : 3 = première ABI commune).
 pub const ABI_MAJOR: u32 = 3;
 /// Mineur (3.1 : `VQ_PIXEL_YUYV`, `profile_details` du JSON d'identité,
-/// `vqrx_classify_delivered` ; ajouts seulement).
-pub const ABI_MINOR: u32 = 1;
+/// `vqrx_classify_delivered` ; ajouts seulement. 3.2 : aucune signature changée ; valeurs de
+/// `symbols_needed` et `symbols_useful`, instant de fin d'un petit fichier, `host` garanti en
+/// minuscules ; ADR 0018, précision du 2026-12-23).
+pub const ABI_MINOR: u32 = 2;
 
 /// Clés de la configuration avancée réservées aux champs de [`VqrxConfig`] (consentement,
 /// budgets) : refusées dans `advanced_json` pour que le consentement ne se contourne pas.

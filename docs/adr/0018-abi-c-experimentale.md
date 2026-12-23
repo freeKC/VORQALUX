@@ -12,6 +12,9 @@ section « Précision du 2026-12-20 » en fin de document.
 Précision du 2026-12-21 (ABI 3.1, des ajouts seulement) : section « Précision du 2026-12-21 » en
 fin de document.
 
+Précision du 2026-12-23 (ABI 3.2, des valeurs changées sans changement de signature ; fusionnée
+dans `main` le 2026-12-23, `bf44e13`) : section « Précision du 2026-12-23 » en fin de document.
+
 ## Contexte
 
 L'étape MIG-10 du plan de migration (`docs/product/SDK_ARCHITECTURE.md` § 17) doit donner une
@@ -240,3 +243,74 @@ pas réécrites ; celle-ci dit ce qui entre en 3.1 et pourquoi ce sont des ajout
 - État : essais de `crates/capi`, de la session rapide et du SDK Kotlin (JVM) passés sous Windows
   avec MSVC ; gcc sous Linux NOT RUN ; rien de publié, aucune application publiée n'a été
   reconstruite.
+
+## Précision du 2026-12-23 : ABI 3.2, des valeurs changées sans changement de signature (fusionnée dans `main` le 2026-12-23, `bf44e13`)
+
+**`VQ_ABI_MINOR` vaut 2**, pour les deux bibliothèques ; mineure plutôt que
+majeure : confirmé par le propriétaire le 2026-12-23 (voir plus bas). La règle écrite plus haut dit que
+« tout changement est annoncé par le numéro d'ABI et par le `CHANGELOG.md` », dans une phrase qui parle des signatures ; elle est suivie ici pour des valeurs dont le sens change.
+`VQ_ABI_EXPERIMENTAL` reste à 1. Ce qu'un hôte écrit pour la 3.1 voit changer, en réception :
+
+1. le sens de `symbols_needed` et `symbols_useful` (détail ci-dessous) ;
+2. l'instant de fin d'un petit fichier : il peut être complet avant 1 024 symboles reçus (ADR 0022).
+   Un hôte qui relève la progression à intervalles peut ne voir aucun état intermédiaire (DÉDUIT) ;
+3. le champ `host` d'un lien reçu (`vqrx_classify_delivered`), rendu en minuscules ASCII. Ce
+   changement est entré dans les sources publiques SOUS LE NUMÉRO 3.1, entre deux instantanés (le
+   59e rend la casse reçue, le 60e les minuscules, tous deux du 2026-12-22), sans changement de
+   numéro : « 3.1 » ne dit donc pas laquelle des deux formes on a. La 3.2 est le premier numéro qui
+   garantit les minuscules (`IND-I2-20`, ADR 0019, précision 14).
+
+Rien ne change à l'émission. `vqrx_check_abi` et `vqtx_check_abi` acceptent 3.0, 3.1 et 3.2, et
+refusent 3.3 : un hôte de la 3.0 ou de la 3.1 n'est pas refusé, il reçoit les nouvelles valeurs. Celui
+qui en dépend demande la 3.2. Rien de la 3.1 ni de la 3.2 n'est publié en binaire ni sous une
+étiquette ; ce qui est publié porte la 3.0. L'interface JNI historique (`crates/ffi`) passe de 2.6 à
+2.7 pour les mêmes changements, comme la 2.4 pour un défaut modifié.
+
+### Mineure plutôt que majeure : confirmé par le propriétaire le 2026-12-23
+
+`PUBLIC_API_DESIGN.md` § 16 range un changement de sens d'un champ parmi les changements incompatibles,
+donc de majeure, pour l'ABI C comme pour le JNI. Constat de la relecture adverse du 2026-12-23 :
+
+- **ABI C : pas de contradiction** si l'on suit cet ADR, qui diffère le § 16 tant que
+  `VQ_ABI_EXPERIMENTAL` vaut 1 (décision 1 : une mineure peut même changer une signature ; lever le
+  marqueur met le § 16 en vigueur). Le § 16 ne rappelle pas cette exception : lu seul, il dit le
+  contraire.
+- **Interface JNI de l'application, 2.7 : écart réel au § 16.** Elle n'a pas de marqueur expérimental.
+  La mineure est prise sur le précédent de la 2.4 (un défaut modifié) ; son seul hôte connu est
+  l'application Android du même dépôt.
+
+| Choix | Coût pour un hôte existant |
+|---|---|
+| Mineure (3.2 et 2.7, choix retenu) | rien à changer pour se lier ; les nouvelles valeurs arrivent sans refus. Un hôte qui recalcule C·K, ou qui prend l'égalité pour la fin, se trompe en silence, sauf s'il lit le journal |
+| Majeure pour l'ABI C (4.0) | tout hôte qui demande la majeure 3 est refusé : application iPhone, SDK Kotlin et intégrateurs doivent changer leur demande, même s'ils ne lisent pas ces champs. Personne ne reçoit les nouvelles valeurs sans le savoir |
+| Majeure pour le JNI | le numéro suivant, 3, est déjà celui de l'ABI commune. L'application exige l'égalité de la majeure : elle devrait changer en même temps |
+
+**Confirmé par le propriétaire le 2026-12-23** : mineure, 3.2 pour l'ABI C et 2.7 pour l'interface JNI de
+l'application. L'écart au § 16 décrit ci-dessus demeure.
+
+### Les deux champs de progression
+
+Lot 2 de l'ADR 0022 (accepté le 2026-12-23, `IND-I1-37`). Aucune signature, structure, taille, macro hors
+`VQ_ABI_MINOR` ni aucun champ ne change, et `crates/capi/rx/jni_rxnative.txt` garde les mêmes fonctions.
+Deux champs existants de `vqrx_progress_info`, donc de `nativeProgress` de `RxNative`, changent de VALEUR :
+
+- `symbols_needed` : K symboles par morceau, moins le bourrage que le récepteur connaît pour le dernier
+  morceau (avant : C·K). Un texte de 55 octets : 1 au lieu de 1 024 ; 300 Kio : 1 202 au lieu de
+  2 050 ; fichier vide : 1, car 0 reste « sans session ». Fixe pendant une session.
+- `symbols_useful` : le même bourrage n'est pas compté ; jamais plus que `symbols_needed`.
+
+Ce qu'un hôte voit changer : pour un petit fichier, le rapport des deux avance avec les symboles qui
+comptent, au lieu de rester près de 0 puis de sauter. **L'égalité ne veut pas dire « fichier reçu »** :
+c'était déjà vrai (un morceau peut demander un symbole de plus que K), c'est maintenant durable si le
+bourrage connu ne suffit pas (bourrage non nul reçu, plafond d'essais atteint, symboles faux). Les deux
+valeurs restent alors égales pendant que la réception continue, sans fin si l'émission est incohérente.
+Un hôte doit attendre l'état `VQRX_STATE_COMPLETE` (SHA-256 du fichier entier égal au manifeste, fichier
+publié), et surveiller le signal jusque-là. Tous les morceaux vérifiés ne suffisent pas : l'état
+`FINAL_VERIFY` précède cette comparaison. `VQRX_PROGRESS_FINISHED` dit seulement que `vqrx_finalize` a été
+appelée, même si rien n'a été reçu. Un hôte qui recalcule C·K ne retrouve plus le total.
+
+Essais : `version_and_abi_check`, `version_and_identity`,
+`small_file_progress_counts_only_what_the_file_needs` et
+`complete_means_received_and_finished_means_finalized`, sous Windows avec MSVC ; suite Linux (gcc 15.2)
+passée sur `681052d` (relevé du pilote). NOT RUN :
+XCTest de l'iPhone (pas de Mac ; la suite demande une mineure « au moins » : seul un commentaire y change).

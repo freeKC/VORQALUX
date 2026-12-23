@@ -160,5 +160,5 @@ affichait à la date de rédaction, cités de mémoire : ils peuvent avoir chang
   (`SRC/ui/SimpleReceiveLogic.kt` lignes 9 à 14). Sans effet sur les déclarations.
 - Paquet : le Console attend un Android App Bundle signé (`bundleRelease`) ; la construction
   documentée produit des APK. Signature et clé d'envoi : hors de ce lot.
-- Captures anglaises : pas encore faites ; `images/phone/en-US/` porte des captures de l'interface
-  française (voir `README.md`).
+- Captures anglaises : trois sur quatre faites le 2026-12-23, à déposer avec la 0.3.5 ; reste
+  `03-envoi-termine.png` (voir `README.md`).

@@ -115,6 +115,11 @@ d'emploi décrits dans `crates/fountain/Cargo.toml` : T=256, Z=1, N=1, Al=4, SBN
 dépendance de `vq-sched` (émission) et de `vq-rx` (réception) : il est compilé dans l'émission et
 dans la réception. L'avis du module de l'émetteur Web (`vorqalux-sender-notice.txt`) le liste.
 
+Autre source reprise dans le dépôt, ajoutée le 2026-12-22 (un fait, pas un avis) :
+`crates/rx/tests/petits_contenus/tables.json`, fichier d'essai, contient des nombres extraits du texte
+de la RFC 6330 (tables 1, 2, V0 à V3 et OCT_EXP) ; les mêmes nombres figurent dans `raptorq` 2.0.2.
+Origine exacte et avis de droits de la RFC : `LICENCE_TABLES.txt`, même dossier.
+
 Source : les pages `https://datatracker.ietf.org/ipr/<numéro>/`, lues le 2026-12-20 vers 09 h 33
 UTC, sans compte. Chaque page montre côte à côte la déclaration qu'elle met à jour (« Previous »)
 et elle-même (« This ») ; ce qui suit vient de la colonne « This ». Les noms et coordonnées des

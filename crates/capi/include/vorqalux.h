@@ -1,5 +1,5 @@
 /*
- * vorqalux.h : interface C de VORQALUX (ABI 3.1, EXPÉRIMENTALE).
+ * vorqalux.h : interface C de VORQALUX (ABI 3.2, EXPÉRIMENTALE).
  *
  * Transfert de fichiers par la lumière d'un écran vers une caméra, sans canal retour ni réseau.
  * Deux bibliothèques, un intégrateur peut n'embarquer qu'un sens :
@@ -71,9 +71,15 @@ extern "C" {
    3.1 (ajouts seulement, aucune signature, structure ni valeur de la 3.0 changée) :
    VQ_PIXEL_YUYV admis par vqrx_submit_frame, profil et révision dans le JSON de
    vqrx_engine_info_json et vqtx_engine_info_json (champ profile_details), fonction
-   vqrx_classify_delivered. Un hôte qui n'emploie que la 3.0 demande vqrx_check_abi(3, 0). */
+   vqrx_classify_delivered. Un hôte qui n'emploie que la 3.0 demande vqrx_check_abi(3, 0).
+   3.2 (aucune signature, structure ni macro changée hors VQ_ABI_MINOR ; ce sont des VALEURS qui
+   changent, en réception) : symbols_needed et symbols_useful de vqrx_progress_info ne comptent
+   plus le bourrage que le récepteur connaît ; un petit fichier peut finir avant que
+   1024 symboles soient reçus ; host de vqrx_classify_delivered est garanti en minuscules ASCII
+   (sous le numéro 3.1, les sources ont porté les deux formes). Un hôte qui dépend de ces valeurs
+   demande vqrx_check_abi(3, 2) ; une demande de 3.0 ou de 3.1 reste acceptée. */
 #define VQ_ABI_MAJOR 3
-#define VQ_ABI_MINOR 1
+#define VQ_ABI_MINOR 2
 #define VQ_ABI_EXPERIMENTAL 1
 
 /* ------------------------------------------------------------------------- codes de retour */
@@ -210,7 +216,14 @@ typedef struct vqrx_offer {
 
 #define VQRX_OFFER_INIT { sizeof(vqrx_offer), 0, {0}, {0}, 0, 0, 0, {0} }
 
-/* État affiché (énumération ouverte). */
+/* État affiché (énumération ouverte).
+   VQRX_STATE_COMPLETE : fichier REÇU ET VÉRIFIÉ ; tous les morceaux sont prouvés, le SHA-256 du
+   fichier entier est égal à celui du manifeste et le fichier est publié. L'état y vient seul, sans
+   vqrx_finalize (sauf "auto_finalize": false dans advanced_json : il reste alors à FINAL_VERIFY
+   jusqu'à vqrx_finalize). VQRX_STATE_FINAL_VERIFY : tous les morceaux sont prouvés, le SHA-256 du
+   fichier entier n'est pas encore comparé. Une pause (PAUSED) ou l'offre d'un autre fichier
+   (AWAIT_CONFIRMATION) remplacent COMPLETE dans ce champ. Le résultat qui fait foi est celui de
+   vqrx_finalize, qui relit le fichier publié : VQRX_RESULT_PASS. */
 #define VQRX_STATE_UNKNOWN            0
 #define VQRX_STATE_SEARCHING          1
 #define VQRX_STATE_MANIFEST_PENDING   2
@@ -225,6 +238,8 @@ typedef struct vqrx_offer {
 
 #define VQRX_PROGRESS_HAS_SESSION (1u << 0)
 #define VQRX_PROGRESS_PAUSED      (1u << 1)
+/* L'hôte a appelé vqrx_finalize et la réception est arrêtée, quelle qu'en soit l'issue, même si rien
+   n'a été reçu ; absent avant cet appel, même fichier reçu. Ne dit PAS que le fichier est reçu. */
 #define VQRX_PROGRESS_FINISHED    (1u << 2)
 
 typedef struct vqrx_progress_info {
@@ -236,8 +251,14 @@ typedef struct vqrx_progress_info {
   uint32_t reserved;
   uint64_t file_size;
   uint64_t verified_bytes;         /* octets prouvés (Merkle) */
-  uint64_t symbols_needed;         /* symboles à réunir : C·K */
-  uint64_t symbols_useful;         /* symboles utiles détenus (progression exacte) */
+  /* Symboles à réunir : K par morceau, moins le bourrage que le récepteur connaît pour le dernier
+     (1 pour un texte de 55 octets ou un fichier vide) ; 0 sans session. Ne change pas pendant une
+     session. */
+  uint64_t symbols_needed;
+  /* Symboles utiles détenus, au plus symbols_needed. L'égalité ne veut PAS dire fichier reçu : la
+     réception peut continuer jusqu'à VQRX_STATE_COMPLETE. Ne baisse que si des symboles sont
+     abandonnés (morceau purgé après trop d'échecs, ou altéré sur le disque). */
+  uint64_t symbols_useful;
   uint64_t frames_submitted;
   uint64_t frames_accepted;
   uint64_t frames_processed;

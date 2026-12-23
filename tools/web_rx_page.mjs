@@ -18,6 +18,7 @@
 //
 // Contrôles : chargement (élément, Worker, aucune caméra demandée, langue du navigateur, gestes
 // en méthodes privées, accueil sans mention « expérimental », mention de droits de l'avis) ;
+// pourcentage jamais en recul pour un même fichier (états du Worker remis au composant réel) ;
 // clic programmé refusé ; réception complète (question avec le nom
 // ASSAINI d'un fichier au nom hostile, boutons armés après un délai et liés au numéro de la
 // question, panneau non reconstruit et focus gardé, clic tenu pris, rien d'écrit avant
@@ -257,6 +258,27 @@ try {
     `accueil sans mention inutile (aucun « expérimental » dans le titre ni à l'écran) ; avis : « ${avis[1]} »`);
   controle(r1.prive.length === 0, `gestes du visiteur en méthodes privées : aucune de _openCamera, _answer, _save, _another accessible (${JSON.stringify(r1.prive)})`);
   await ev(`${EL}.setAttribute("save", "download")`);
+
+  // 1 bis. Plancher du pourcentage, par le composant réel (élément neuf hors de la page, états du
+  // Worker remis à son écouteur) : le compte baisse après une purge, le pourcentage montré et annoncé
+  // non ; un autre fichier repart de son propre compte.
+  const pl = await ev(`(async () => {
+    const el = document.createElement("vorqalux-receiver");
+    const annonces = [];
+    el.addEventListener("vorqalux-progress", (e) => annonces.push(e.detail.percent));
+    await el._ensureEngine();
+    el._running = true;
+    const montres = [["a", 60], ["a", 10], ["a", 70], ["a", 0], ["a", 100], ["a", 0], ["b", 5]].map(([id, n]) => {
+      el._worker.onmessage({ data: { t: "status", status: { phase: "receiving", locked_recently: false,
+        file: { manifest_id: id, name: "f.bin", size: 25600, verified_bytes: 0, symbols_useful: n, symbols_needed: 100 } } } });
+      return Number(el.shadowRoot.querySelector("progress").value);
+    });
+    el._running = false;
+    el._dropEngine();
+    return { montres, annonces };
+  })()`);
+  controle(JSON.stringify(pl.montres) === "[60,60,70,70,99,99,5]" && JSON.stringify(pl.annonces) === "[60,70,99,5]",
+    `pourcentage jamais en recul après une purge, repris à son compte pour un autre fichier : montré ${JSON.stringify(pl.montres)}, annoncé ${JSON.stringify(pl.annonces)}`);
 
   // Réseau coupé à partir d'ici ; toute requête est comptée.
   await s("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });

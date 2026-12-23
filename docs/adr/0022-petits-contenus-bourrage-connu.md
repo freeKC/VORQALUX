@@ -1,14 +1,20 @@
 # ADR 0022 : petits contenus reçus plus vite, bourrage connu du récepteur, sans changer le format émis
 
-Date : 2026-12-22 ; révisé le même jour après relecture adverse.
+Date : 2026-12-22 ; révisé le même jour après relecture adverse ; accepté le 2026-12-23.
 
-Statut : **proposé**. La relecture adverse conclut « suivre la recommandation, avec réserves » (aucun
-constat bloquant) ; ses constats sont traités ici. Une seule question est à trancher avant de coder
-(Q1). Répond à la décision du propriétaire du 2026-12-22 : « ok pour un format dont le nombre de
+Statut : **accepté**, par décision du propriétaire du 2026-12-23 sur la question Q1 : le format ne change
+pas, seuls les récepteurs s'améliorent (réponse « 1 ok », rapportée par le pilote). Les lots 1 et 2 sont
+fusionnés dans `main` (`bf44e13`), non publiés. Le lot 3 (preuve physique) reste **ouvert** : une première
+séance, le 2026-12-23, tient les seuils de durée pour le texte et 10 Kio, mais une erreur de montage la rend non
+concluante pour 100 Kio (section « Lot 3, preuve physique du 2026-12-23 »). Les prises sont à refaire, sans date.
+La publication (lot 4) n'est pas décidée : elle revient au propriétaire. Q2 et Q3 restent à revoir.
+
+La relecture adverse de ce texte concluait « suivre la recommandation, avec réserves » (aucun constat
+bloquant) ; ses constats sont traités ici. Répond à la décision du propriétaire du 2026-12-22 : « ok pour un format dont le nombre de
 morceau varie en fonction de la taille du fichier, attention, il faut que le format permette d'etre
 retro compatible. »
 
-Portée : un texte. **Aucun code, aucun format en service, aucun registre, aucun identifiant n'est
+Portée, à la rédaction : un texte. **Aucun code, aucun format en service, aucun registre, aucun identifiant n'est
 modifié ni attribué.** Rien n'a été compilé ni exécuté dans le dépôt pour ce texte.
 
 ## À lire d'abord
@@ -21,8 +27,8 @@ modifié ni attribué.** Rien n'a été compilé ni exécuté dans le dépôt po
   installés, avec le gain ; un récepteur ancien lit les émissions comme aujourd'hui.
 - **Ce qu'elle ne résout pas** : les fichiers de 256 Kio et plus ; les récepteurs non mis à jour, qui
   garderont la durée actuelle ; la lenteur du canal lui-même.
-- **La question à trancher avant de coder** : garder le format actuel et n'améliorer que les
-  applications qui reçoivent (Q1) ? Recommandation : oui.
+- **La question Q1 est tranchée** : garder le format actuel et n'améliorer que les applications qui
+  reçoivent. Le propriétaire a dit oui le 2026-12-23.
 
 ## Contexte
 
@@ -110,7 +116,7 @@ RFC 6330, avec des symboles de réparation seulement :
 Ces valeurs sont celles recalculées par la relecture ; elles remplacent celles de la première version.
 Les tables viennent de la crate elle-même : ce n'est pas encore une preuve indépendante.
 
-## Décision proposée : le récepteur remplit lui-même le bourrage
+## Décision : le récepteur remplit lui-même le bourrage
 
 ### 1. Deux voies, et une garantie simple
 
@@ -124,6 +130,10 @@ Pour un morceau dont une partie du bourrage est connue :
 **Garantie, qui découle de cette construction :** à suite de symboles égale, un récepteur nouveau ne
 finit jamais après un ancien, **avec ou sans symbole corrompu**, à la durée près d'un travail de
 décodage en cours. Un fichier faux ne peut pas être publié : Merkle et SHA-256 restent obligatoires.
+
+*Précision du 2026-12-22, après relecture du lot 1 : cette garantie vaut symbole à symbole en décodage
+synchrone. Avec des fils de décodage et plusieurs symboles faux, une réception peut finir plus tard ou
+plus tôt que chez l'ancien (« Précisions du lot 1 »).*
 
 **Pourquoi ce repli est nécessaire.** Sans lui, la promesse n'est vraie qu'en l'absence de corruption.
 Contre-exemple de la relecture (CALCUL) : fichier de 256 000 octets (u = 1 000), un seul symbole
@@ -224,6 +234,9 @@ existant, à traiter dans ce lot ultérieur.
 
 ESTIMATION, rien n'est construit : comptage de symboles au débit de l'essai du 2026-12-22, émetteur
 inchangé. Les durées partent de l'accord et supposent qu'**aucun** symbole n'était déjà en réserve.
+Après la séance du 2026-12-23, l'estimation de 15 s pour 100 Kio **n'est pas confirmée** (22,8 à 44,9 s, canal
+plus lent) ; les nombres de symboles sont confirmés pour 10 Kio (40) et 100 Kio (401 à 404), et compatibles pour le texte
+(2 à 10 déjà arrivés, 1 nécessaire).
 
 | Contenu | Symboles, ancien | Symboles, nouveau | Durée, ancien | Durée, nouveau |
 |---|---:|---:|---:|---|
@@ -344,7 +357,7 @@ webcam du même portable, plein écran. Durée retenue : `time.complete_ms` - `t
 - Le témoin montre que le montage n'a pas changé. S'il passe sous 25 s, les seuils sont à revoir.
 - Le temps entre la première image et l'accord est noté, sans seuil.
 
-## Question au propriétaire, avant de coder
+## Question au propriétaire (tranchée le 2026-12-23)
 
 - **Q1. Garder le format actuel ?** Votre accord portait sur un nouveau format. L'étude montre qu'on
   obtient l'effet voulu pour les textes, les liens et les petits fichiers en ne modifiant que les
@@ -352,6 +365,7 @@ webcam du même portable, plein écran. Durée retenue : `time.complete_ms` - `t
   de 256 Kio.
   Options : (a) réception seule, format inchangé ; (b) nouveau format, que les applications déjà
   installées ne liront pas. Recommandation : **(a)**.
+  **Réponse du propriétaire, 2026-12-23 : (a)**, format inchangé.
 
 ## À revoir après mesure
 
@@ -380,3 +394,134 @@ l'envoi, et tout le comportement du récepteur à partir de K symboles.
 presque tous les symboles sont connus coûte le temps déjà mesuré ; la session vide se vérifie sans segment
 sur disque ; le modèle de corruption (un essai échoue dès qu'il contient un symbole corrompu) est réaliste.
 La garantie de la décision § 1 ne dépend pas de ce modèle, seulement de la construction en deux voies.
+
+## Précisions du lot 1 (2026-12-22, branche `lot/petits-contenus`, fusionnée le 2026-12-23)
+
+Au moment de ce lot, l'ADR était encore « proposé » et la question Q1 posée ; il est accepté depuis le
+2026-12-23. Ce lot réalise les règles 1 à 9 sur une branche, pour qu'elles puissent être relues. Le texte qui précède
+n'est pas modifié ; ses numéros de ligne valent pour le commit `c2cd515`.
+
+**Où cela vit.** `crates/rx/src/short.rs` porte tout l'état de la voie courte, en mémoire seulement ;
+`session.rs` la lance après les blocs prêts des règles ordinaires ; `decode.rs` reçoit la zone connue
+avec le travail (zone vide : mêmes calculs qu'avant). Une tentative qui échoue ne modifie ni l'état du
+morceau, ni ses attentes, ni les compteurs existants, ni les caches, ni le magasin.
+
+| Point | Précision ou écart | Preuve |
+|---|---|---|
+| Garantie, § 1 | **vaut symbole à symbole en décodage synchrone** : jamais plus tard, un symbole faux à chacun des 1 024 rangs, u = 1, 40, 400, 1 000 et 1 020, et 1 860 suites tirées au sort par la relecture contre le code de `main`. Avec des fils, « à la durée près d'un travail en cours » est inexact : voir plus bas | `tests_petits.rs`, `balayage_complet_des_rangs` (lancé à la main) |
+| Pires cas, § 1 | nouveau : 5, 44, 450 et 1 153 symboles ; ancien : 1 153, et non 1 152 (un symbole de plus dans un cas de rang) | même essai |
+| Contre-exemple, § 1 | confirmé en Rust : 1 088 pour les deux récepteurs avec le repli | `contre_exemple_de_la_relecture` |
+| Règle 6, bourrage non nul | **limite** : un seul symbole faux tombé dans la zone de bourrage ferme la voie courte, qu'il vienne d'un émetteur fautif ou d'une corruption passée au travers du contrôle ; le fichier finit alors comme avant. Les calculs du § 1 ne le montraient pas : ils ne reçoivent que des réparations | cas « 100 Kio, 0,2 % » : 1 408 pour les deux |
+| Purge | après une purge ordinaire, le morceau repart de zéro et la voie courte aussi : sa borne s'entend par cycle de purge | `la_purge_rearme_la_voie_courte` |
+| Borne des essais face à une émission hostile, § 1 et « Points faibles » | **au plus 180 essais par bloc et par cycle de purge, par construction**, quel qu'en soit le déclencheur, en plus des 192 (16 tours de 12) des règles ordinaires. Au plafond, la voie se ferme jusqu'à la purge | `petits_contenus_hostiles.rs`, `plafond_tenu_pour_un_bloc_evince` |
+| Règle 6, compteurs | tenus à part (`Receiver::short_path_counters`), absents de l'instantané et des interfaces C et JNI. Une réussite compte dans les compteurs ordinaires comme un décodage réussi du premier coup | `nouveau_jamais_plus_tard_et_sans_trace` |
+| Écriture en échec | une panne du stockage pendant la voie courte abandonne la tentative sans suspendre la session ; les règles ordinaires la rencontrent à K symboles, comme avant | `panne_du_stockage_pendant_la_voie_courte` |
+| Relecture du magasin | si le bloc n'est plus en mémoire, il est relu sans passer par les caches ; seul effet : le tampon d'écriture du segment est vidé plus tôt | `bloc_evince_relu_du_magasin` |
+| Critère 1, `--release` | inutile : le profil d'essai du dépôt compile `raptorq` sans ses contrôles de débogage | `Cargo.toml` |
+| Critère 6 | tables extraites du texte de la RFC 6330 (SHA-256 du texte contrôlé) ; l'oracle donne aussi le symbole exact où le récepteur doit finir | `crates/rx/tests/petits_contenus/` |
+| Essais existants | cinq essais supposaient qu'un petit fichier attend 1 024 symboles : ils emploient maintenant un chunk plein (pause de `vq-ffi`, vidéo d'essai du récepteur Web, `apps/cli/tests/t05_optical.rs`, `crates/web-tx/tests/reception.rs`) ; `crates/wasm-smoke` reconstruit un chunk plein sur plusieurs états, puis le petit fichier d'avant en second cas. Un essai de plus tient le gain hors de `vq-rx` | `un_petit_fichier_finit_bien_avant_un_tour` |
+| Règle 10 | hors du lot 1 ; réalisée au lot 2, section suivante | |
+
+**Avec des fils de décodage** (MESURE de la relecture, 2026-12-22, un fil, 950 symboles utiles, deux
+symboles faux, 1 000 symboles par seconde, dix graines, deux passages). Le premier essai ordinaire
+attend la fin du travail court en cours, soit 12 à 33 symboles. Ce retard change ensuite l'instant et le
+contenu des essais suivants : une réception qui compte plusieurs symboles faux peut finir plus tard ou
+plus tôt que chez l'ancien récepteur. Pire cas vu : 267 symboles plus tard, soit 0,27 s. En moyenne, 71
+symboles plus tôt au premier passage et 13 plus tard au second : pas de perte nette dans ces essais.
+
+**Ce qui borne le travail face à une émission hostile.** Avant le plafond, la borne de 180 essais ne
+valait que pour des symboles neufs. Une version précédente de cette section annonçait « 3 essais par
+symbole reçu » : c'était faux, le pire cas est de 12. MESURES du 2026-12-22, en
+nombre d'essais sauf unité écrite, texte de 55 octets sauf la dernière ligne :
+
+| Suite reçue | Ancien récepteur | Sans plafond | Avec plafond |
+|---|---:|---:|---:|
+| 2 000 doublons de deux versions d'un symbole, 16 symboles stockés, racine fausse (relecture) | 0 essai | 24 000 essais, 62 à 83 s | 0,39 s (seconde passe) |
+| même dispute, 403 symboles | 0 | 4 837 | 180 |
+| dispute sans rang suffisant, 603 symboles | 0 | 608 | 180 |
+| 1 000 réparations qui ne disent rien du symbole utile | 0 | 1 000 | 180 |
+| symboles neufs, racine fausse, trois purges | 543 | 543 et 507 | 543 et 507 |
+| réception honnête de 31 chunks sous dispute de votes, sans fil de décodage (relecture) | 189 ms | 12,1 s | 0,65 s (seconde passe) |
+
+Les deux durées « seconde passe » viennent de la seconde passe de la relecture, sur le même poste de
+développement ; rien n'a été mesuré sur un appareil.
+
+- Le plafond compte aussi un travail interrompu par une panique (compté entier) et un lancement abandonné
+  après relecture du magasin (compté un essai).
+- Une émission hostile peut épuiser le plafond : le fichier finit alors comme avant. Aucun fichier faux
+  n'en sort, la preuve Merkle reste exigée.
+- **Aucune limite n'est écrite sur le nombre de cycles par unité de temps.** Un cycle demande au moins K
+  symboles neufs stockés : seul le débit reçu le limite.
+- Le compte est en mémoire : une réouverture de la session repart de zéro. Une émission ne peut pas la
+  provoquer tant que la session active n'est ni complète ni suspendue (DÉDUIT).
+- Un seul travail de la voie courte à la fois, lancé après ceux des règles ordinaires.
+
+**Suppositions levées** : le décodeur Rust se comporte comme le calcul de rang (36 suites, dont 14 où
+u réparations ne suffisent pas) ; un décodage où presque tout est connu coûte autant qu'un décodage
+ordinaire (2,6 à 3,0 ms et 4,3 Mio de pic sur le poste de développement, contre 2,8 ms et 4,3 Mio) ; la
+session vide se vérifie sans segment sur disque.
+
+**NOT RUN** au lot 1 : téléphone, webcam.
+
+## Précisions du lot 2 (2026-12-23, même branche, fusionnée le même jour)
+
+L'ADR, encore « proposé » au moment de ce lot, est accepté depuis le même jour. Ce lot réalise la règle 10 : seul le calcul de la progression change, ni le
+décodage, ni le magasin, ni l'émission.
+
+| Point | Précision ou écart | Preuve |
+|---|---|---|
+| Besoin annoncé | K par morceau, u pour le dernier (preuve comprise), 1 pour un fichier vide ; fixé par le manifeste | `small_files_need_only_their_own_symbols` |
+| Utiles | symboles complets stockés hors bourrage connu, bornés au besoin. **Écart avec la règle 3** : les deux versions d'un symbole en conflit comptent, comme avant, pour que la valeur ne recule pas quand un conflit apparaît | `both_versions_of_a_conflict_count` |
+| Voie courte fermée ou épuisée | les deux valeurs ne changent pas. Les utiles atteignent le besoin et y restent pendant que les K symboles sont réunis : jusqu'à la fin du fichier si l'émission est bonne, sans fin si elle est incohérente. L'égalité ne veut donc pas dire « reçu » | `closed_short_path_keeps_the_announced_need`, `exhausted_short_path_drops_only_when_the_block_is_purged` |
+| Recul | seulement quand des symboles sont abandonnés : purge ordinaire, ou morceau altéré sur le disque. Les quatre applications gardent le plus grand pourcentage déjà montré, au plus 99 % avant la fin | mêmes essais |
+| Applications | Android et iPhone surveillent le signal jusqu'aux octets prouvés, et non plus jusqu'aux symboles réunis ; Windows n'annonce plus de temps restant quand tout est réuni ; le récepteur Web garde son pourcentage | essais de chaque application, iPhone NOT RUN |
+| Critère 8 | durées annoncées à l'envoi inchangées : elles viennent de leur propre formule, non touchée | `small_file_with_all_symbols_but_no_proof` pour Windows |
+| Interface C et JNI | changement de valeur sans changement de signature ; annoncé par l'ABI C 3.2 et l'interface JNI 2.7 ; mineure plutôt que majeure : confirmé par le propriétaire le 2026-12-23 | ADR 0018, précision du 2026-12-23 |
+| Par quel chemin un fichier a fini | le bilan de l'application Windows le montre déjà sans champ nouveau : pour un contenu d'un seul morceau, avec `sessions_resumed` et `segment_records_recovered` à 0, `symbols_unique` + `symbol_conflicts` sous K = 1 024 prouve la voie courte, puisque les règles ordinaires demandent K symboles stockés par morceau. Au-delà, après une reprise ou à plusieurs morceaux, on ne conclut pas. Le nombre d'essais n'y est pas : IND-I1-39 reste ouverte | `small_file_progress_counts_only_what_the_file_needs` |
+
+**NOT RUN** au lot 2 : iPhone (XCTest). Téléphone vers webcam : essayé au lot 3, ci-dessous. La suite Linux (gcc 15.2) est
+passée sur `41729a3` (lot 1), puis sur `681052d` (lots 1 et 2) : relevés du pilote.
+
+## Lot 3, preuve physique du 2026-12-23
+
+**Première séance ; le lot reste ouvert.** Une seule séance, un téléphone tenu à la main (émetteur non modifié), une webcam. Tableaux complets, montage et
+limites : [rapport de séance](../../research/reports/SEANCE_petits_contenus_2026-12-23.md). Seize prises, seize fichiers
+identiques (SHA-256), aucune session reprise.
+
+| Contenu | Récepteur | Prises | Durée après l'accord | Symboles stockés |
+|---|---|---:|---|---:|
+| texte de 55 octets | ancien (témoin) | 2 | 46,500 ; 52,859 s | 1 026 ; 1 024 |
+| texte de 55 octets | nouveau | 5 | 0,051 ; 0,020 ; 0,036 ; 0,025 ; 0,035 s | 2 à 10 |
+| 10 Kio | nouveau | 3 | 1,969 ; 2,448 ; 1,437 s | 40 |
+| 10 Kio | ancien (témoin ajouté) | 1 | 61,701 s | 1 028 |
+| 100 Kio | nouveau | 5 | 42,828 ; 22,797 ; 44,857 ; 43,501 ; 42,525 s | 401 à 404 |
+
+| Seuil écrit avant la séance | Durée | Condition de canal (70 % des blocs c6:0 ; 20 symboles par seconde) |
+|---|---|---|
+| texte : 2 s au plus, médiane d'1 s au plus | **tenu**, 5 sur 5 | remplie par une prise sur cinq, sur très peu de blocs |
+| 10 Kio : 3 s au plus | **tenu**, 3 sur 3 | non remplie (47,4 à 69,2 %) |
+| 100 Kio : 20 s au plus | **non tenu**, 0 sur 5 ; non concluant | non remplie (29,7 à 56,3 %) |
+| témoin texte : 25 s au moins | **tenu**, 2 sur 2 | non remplie (61,5 et 63,5 %) |
+
+- **Ce que la séance montre.** Le nouveau récepteur finit avec le nombre de symboles prévu aux trois tailles, par la
+  voie courte pour les treize prises (critère d'IND-I1-39). Pour le texte et 10 Kio, les seuils de durée sont tenus
+  malgré un canal dégradé, avec la réserve de la condition de canal. Les liens n'ont pas été essayés ; ils voyagent comme un texte (DÉDUIT).
+- **Ce qu'elle ne montre pas.** À 100 Kio, les prises ne sont pas concluantes, le montage n'étant pas celui prévu ; le gain mesuré est en symboles (environ 400 au lieu de 1 024), pas en
+  secondes garanties. Le faible rendement du canal par rapport au 22 vient des réglages de la webcam (erreur de
+  montage ci-dessous) ; le contenu n'est pas en cause (blocs brouillés avant modulation, analyse du même jour
+  citée au rapport de séance). L'écart entre prises du 23 reste sans cause établie.
+- **Erreur de montage du pilote.** La sous-commande `receive`, lancée sans options, a laissé la webcam en 1280 × 720,
+  pose automatique et gain 64, au lieu des réglages recommandés du parcours simple.
+- **Autres écarts avec le montage prévu** : accord automatique ; témoin fait avec l'exécutable d'essai `885416a` et non la
+  0.3.1 publiée. Les durées ne se comparent donc pas aux 35,7 s du 2026-12-22.
+- **Règle des prises écartées.** À la lettre, les prises hors condition de canal étaient à refaire ; deux prises de
+  100 Kio l'ont été, sans atteindre la condition.
+
+**À refaire, lot 3 ouvert.** Les prises sont à refaire avec les réglages recommandés
+(`receive --size 1920x1080 --exposure -7 --gain 128`). Le propriétaire les a remises à plus tard le 2026-12-23
+(« non pas maintenant »), sans date.
+
+**Lot 4, publication.** À décider par le propriétaire ; rien n'est décidé.
+
+**NOT RUN** : réception d'un petit contenu par le téléphone, iPhone, récepteur Web, application Windows installée,
+300 Kio, reprise d'une session entre versions sur appareil.

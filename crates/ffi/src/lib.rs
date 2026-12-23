@@ -47,7 +47,7 @@ pub use vorqalux_rx::runtime as session;
 
 /// Constantes de l'interface native, définies avec le runtime (MIG-7a), réexportées sous leurs
 /// anciens chemins : voir [`vorqalux_rx::runtime::ABI_VERSION`] et
-/// [`vorqalux_rx::runtime::ABI_MINOR`] (mêmes valeurs : 2 et 6).
+/// [`vorqalux_rx::runtime::ABI_MINOR`] (mêmes valeurs : 2 et 7).
 pub use vorqalux_rx::runtime::{ABI_MINOR, ABI_VERSION};
 
 /// Modules système déplacés dans `vq-sys` (MIG-6 bis), réexportés sous leurs anciens chemins.

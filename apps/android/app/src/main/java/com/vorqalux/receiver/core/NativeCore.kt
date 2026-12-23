@@ -24,7 +24,11 @@ import java.nio.ByteBuffer
  * [ABI_MINOR] reste 2 (champs lus s'ils sont présents, estimation sinon). ABI 2.6 :
  * [nativeClassifyDelivered] (texte ou lien reçu, ADR 0019), sans poignée ; 34 symboles JNI au
  * total ; [ABI_MINOR] reste 2 : l'application s'en passe si la fonction manque
- * (`UnsatisfiedLinkError` rattrapée, le fichier reçu est montré comme un fichier).
+ * (`UnsatisfiedLinkError` rattrapée, le fichier reçu est montré comme un fichier). ABI 2.7 :
+ * aucune fonction ni aucun champ nouveau, des valeurs changent : `symbols_needed` et
+ * `symbols_useful` ne comptent plus le bourrage connu du dernier chunk (ADR 0022), un petit
+ * fichier peut finir avant 1024 symboles reçus, et `host` de [nativeClassifyDelivered] est
+ * garanti en minuscules ASCII ; [ABI_MINOR] reste 2 : l'application lit les deux sens.
  *
  * ## Règles générales
  *
@@ -99,7 +103,7 @@ object NativeCore {
 
     /**
      * Version de la bibliothèque, en JSON :
-     * `{"abi":2,"abi_minor":6,"crate_name":"vq-ffi","version":"0.3.0","git_commit":null,
+     * `{"abi":2,"abi_minor":7,"crate_name":"vq-ffi","version":"0.3.0","git_commit":null,
      *   "target_arch":"aarch64","target_os":"android","build_profile":"release",
      *   "profile":"P0","packet_format":"V1","profiles":["P0","FF1"]}`.
      * Vérifier `abi == ABI_VERSION` au démarrage, et `abi_minor >= ABI_MINOR` avant d'employer
@@ -213,8 +217,10 @@ object NativeCore {
      *   ([nativeConfirm] / [nativeReject]) ;
      * - `progress` : `{verified_bytes, file_size, fraction, chunk_count, symbols_needed,
      *   symbols_useful}` ou null sans session ; `verified_bytes` et `fraction` ne comptent QUE
-     *   des octets prouvés (Merkle) ; `symbols_needed` = C·K et `symbols_useful` = Σ min(symboles
-     *   complets du chunk, K), K par chunk vérifié, reprise comprise (ABI 2.5, absents avant) ;
+     *   des octets prouvés (Merkle) ; `symbols_needed` = K par chunk, moins le bourrage connu du
+     *   dernier (1 pour un fichier vide), et `symbols_useful` = Σ min(symboles complets du chunk,
+     *   besoin du chunk), reprise comprise (ABI 2.5, absents avant ; C·K jusqu'à la 2.6) ; leur
+     *   égalité ne veut pas dire fichier reçu (`state` à `COMPLETE` le dit) ;
      * - `chunks` : `{missing, partial, decoding, verified, quarantined}` ;
      * - `chunk_map` : `{chunks_per_cell, cells (≤ 512), worst, verified}` où `worst` est une
      *   chaîne d'un caractère par cellule : `M` manquant (gris), `P` partiel (ambre),
@@ -576,7 +582,8 @@ object NativeCore {
      *
      * - `abi` (2), `profile` (`"FF1"`), `state` (état vq-rx : `SEARCHING`, `MANIFEST_PENDING`,
      *   `AWAIT_CONFIRMATION`, `RECEIVING`, `FINAL_VERIFY`, `COMPLETE`, `PAUSED`, `LOW_STORAGE`,
-     *   `ERROR`), `paused`, `finished` (finalisation faite), `accept` ; `error`,
+     *   `ERROR`), `paused`, `finished` (finalisation faite, quelle qu'en soit l'issue : ne dit
+     *   pas que le fichier est reçu), `accept` ; `error`,
      *   `background_error`, `last_rejection`, `refusal` ;
      * - `time` : `{since_create_ms, active_ms, first_frame_ms, attach_ms, complete_ms}` ;
      * - `frames` (fil appelant et front) : `{submitted, accepted, refused_queue_full,
@@ -593,8 +600,7 @@ object NativeCore {
      *   `manual`) ; `foreign_manifests` : `[{manifest_id, tag, file_sha256, file_size, reason}]` ;
      * - `progress` : `{verified_bytes, file_size, fraction, chunk_count, missing, partial,
      *   decoding, verified, quarantined, symbols_needed, symbols_useful}` (octets PROUVÉS par
-     *   Merkle ; symboles : C·K et Σ min(symboles complets du chunk, K), K par chunk vérifié,
-     *   reprise comprise, ABI 2.5, absents avant) ou null ;
+     *   Merkle ; symboles : même sens que dans l'instantané P0, ABI 2.5, absents avant) ou null ;
      * - `throughput` : `{window_ms (5000), window:{span_ms, fps_submitted, fps_processed,
      *   fps_sensor, states_per_s, blocks_per_s, verified_bytes_per_s, new_symbols_per_s},
      *   optical_verified_bytes, resumed_verified_bytes, verified_bytes_per_s_avg,

@@ -22,7 +22,7 @@ enum class SendTrouble {
     /** Partage reçu vide (ni fichier ni texte). */
     SHARE_EMPTY,
 
-    /** Partage reçu illisible (schéma refusé, fichier privé). */
+    /** Partage reçu illisible (schéma refusé, fichier privé, droit de lecture absent ou retiré). */
     SHARE_REFUSED,
 
     /** Texte partagé trop long. */
@@ -65,10 +65,14 @@ object SendTroubles {
     fun classify(cause: StopCause?, message: String?): SendTrouble {
         val m = message.orEmpty()
         return when {
-            m.startsWith(SendViewModel.SHARE_PREFIX) -> when {
-                m.contains(ShareFlow.REFUSED_EMPTY) -> SendTrouble.SHARE_EMPTY
-                m.contains(ShareFlow.REFUSED_TEXT_TOO_LONG) -> SendTrouble.SHARE_TEXT_TOO_LONG
-                else -> SendTrouble.SHARE_REFUSED
+            // Motif cherché en TÊTE seulement : la suite peut citer un nom de fichier ou une URI venus
+            // d'une autre application (« texte trop long.txt »).
+            m.startsWith(SendViewModel.SHARE_PREFIX) -> m.removePrefix(SendViewModel.SHARE_PREFIX).let { reason ->
+                when {
+                    reason.startsWith(ShareFlow.REFUSED_EMPTY) -> SendTrouble.SHARE_EMPTY
+                    reason.startsWith(ShareFlow.REFUSED_TEXT_TOO_LONG) -> SendTrouble.SHARE_TEXT_TOO_LONG
+                    else -> SendTrouble.SHARE_REFUSED
+                }
             }
             m.contains(REDUCED_RESOLUTION) -> SendTrouble.RESOLUTION
             m.contains(NOT_DISPLAY_MODE) -> SendTrouble.WINDOW

@@ -9,14 +9,14 @@ compiler of the machine and run them. The interface is experimental.
 
 ## Where it stands
 
-This guide describes ABI 3.1, the one of the sources on the main branch of the repository.
+This guide describes ABI 3.2, the one of the sources on the main branch of the repository.
 Everything published so far carries 3.0: the tags of the public repository (3.0 header, 18
-reception functions) and the library inside the iPhone application. No 3.1 library has been
+reception functions) and the library inside the iPhone application. No 3.1 or 3.2 library has been
 published or built for iOS. The Android and Windows applications do not use this interface.
 
 The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx` exports 19
 functions prefixed `vqrx_`, `vorqalux_tx` exports 19 prefixed `vqtx_`; no symbol is exported by
-both, so an app can ship one direction only. The ABI is 3.1 and the header says
+both, so an app can ship one direction only. The ABI is 3.2 and the header says
 `VQ_ABI_EXPERIMENTAL 1`: until that becomes 0, a minor version may still change a signature;
 any such change is announced by the ABI number and in the changelog. Version 3.1 only adds to
 3.0: no signature or structure has changed, and a program written for 3.0 that asks
@@ -26,15 +26,35 @@ further down). The JNI functions that
 `vorqalux_rx` exports for the Kotlin class `com.vorqalux.sdk.internal.RxNative`, which work on
 the same handles as the `vqrx_` functions, are part of the same ABI and follow the same rule
 ([android.md](android.md)).
+
+Version 3.2 (2026-12-23) changes no signature, no structure and no macro other than
+`VQ_ABI_MINOR`. On the receiving side, three things a host written for 3.1 can see do change:
+
+- `symbols_needed` and `symbols_useful` in `vqrx_progress_info` no longer count the zero padding
+  that the receiver already knows: 1 symbol needed instead of 1,024 for a 55-byte text. Equal
+  values do not mean that the file is received: wait until `state` is `VQRX_STATE_COMPLETE`.
+  (`VQRX_PROGRESS_FINISHED` only says that `vqrx_finalize` has been called, even if nothing was
+  received.) A host that reads `state` from time to time can miss `VQRX_STATE_COMPLETE`: a pause or
+  the offer of another file can replace it at once in that field, and the offer can stay there even
+  after `vqrx_finalize`. The sure way to know is the result of `vqrx_finalize` (once only: it stops
+  the reception): `VQRX_RESULT_PASS` says that the file is published and that its SHA-256, read back, equals the
+  manifest's. A host that computes 1,024 symbols per chunk itself no longer finds the same total.
+- A small file can be complete before 1,024 symbols have been received.
+- `host`, in the JSON of `vqrx_classify_delivered`, is in ASCII lower case. The sources have
+  carried both forms under the number 3.1; 3.2 is the first number that guarantees it.
+
+A program that asks for 3.0 or 3.1 is still accepted. One that relies on these values asks for
+`vqrx_check_abi(3, 2)`. Nothing changes on the sending side.
+
 Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
 2026-12-17, in 3.0). The 3.1 additions have been tried on Windows with MSVC and, on 2026-12-22,
 on Linux with gcc 15.2 (full test suite of the repository, C programs of 3.1 included: 1,094
 tests passed, 0 failed, 20 ignored at revision `a161265`). Not run for 3.1: Clang, macOS, the XCTest
-suite on iOS, a 32-bit target, a real YUY2 webcam. In
-3.0, the libraries were also built for iOS (arm64), as a static library, by the pipeline that
-builds the iPhone application, and that application uses them; 3.1 has not been built for iOS
-yet. They have not been built for Android or macOS yet.
+suite on iOS, a 32-bit target, a real YUY2 webcam. Version 3.2 has been tried on
+Windows with MSVC and on Linux with gcc 15.2. In 3.0, the libraries were also built for iOS (arm64), as a static
+library, by the pipeline that builds the iPhone application, and that application uses them; 3.1
+and 3.2 have not been built for iOS yet. They have not been built for Android or macOS yet.
 
 Each library crate declares a dynamic library only (`cdylib`, in `crates/capi/rx/Cargo.toml` and
 `crates/capi/tx/Cargo.toml`), on purpose: the library has the same name as the Rust facade crate

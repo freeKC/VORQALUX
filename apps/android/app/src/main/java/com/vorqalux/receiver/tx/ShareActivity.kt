@@ -20,6 +20,10 @@ import java.io.File
  * permission de lecture de l'URI. Elle est dans la tâche de l'application qui partage : à la fin,
  * « Terminer » y ramène. Aucune émission ne démarre ici ; l'écran Envoyer applique l'accord donné
  * à l'avertissement de scintillement ([ZeroTap]). `ACTION_SEND_MULTIPLE` n'est pas pris.
+ *
+ * Une URI que l'application n'a pas le droit de lire (partage sans droit de lecture, droit déjà
+ * retiré) fait lever `SecurityException` au lancement lui-même, parce qu'on ne peut pas transmettre
+ * un droit qu'on n'a pas : l'écran Envoyer est alors ouvert sur le refus ([ShareFlow.forward]).
  */
 class ShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,7 +31,7 @@ class ShareActivity : Activity() {
         // Langue du système avant tout : les noms de secours en dépendent (TxFlow.safeName),
         // et le processus peut démarrer ici.
         PlainText.followSystem()
-        val fwd = Intent(this, SendActivity::class.java).putExtra(SendActivity.EXTRA_SHARE, true)
+        val fwd = sendIntent()
         // Extras malformés (Parcelable inconnu, BadParcelableException) : refus, jamais d'arrêt brutal.
         val read = runCatching {
             val stream = streamUri(intent)
@@ -46,9 +50,16 @@ class ShareActivity : Activity() {
             is ShareFlow.Request.Text -> fwd.putExtra(SendActivity.EXTRA_SHARE_TEXT, r.text).putExtra(SendActivity.EXTRA_SHARE_NAME, r.name)
             is ShareFlow.Request.Refused -> fwd.putExtra(SendActivity.EXTRA_SHARE_REFUSAL, r.reason)
         }
-        startActivity(fwd)
+        ShareFlow.forward(
+            request = read.second,
+            launch = { startActivity(fwd) },
+            // Intention NEUVE, sans l'URI ni le droit de lecture : la même serait refusée de nouveau.
+            refuse = { reason -> startActivity(sendIntent().putExtra(SendActivity.EXTRA_SHARE_REFUSAL, reason)) },
+        )
         finish()
     }
+
+    private fun sendIntent() = Intent(this, SendActivity::class.java).putExtra(SendActivity.EXTRA_SHARE, true)
 
     private fun forwardUri(fwd: Intent, uri: Uri) {
         fwd.putExtra(SendActivity.EXTRA_SHARE_URI, uri)

@@ -36,19 +36,31 @@ SHA-256 identique à chaque fois.
 | `fiches/fr-FR.json`, `fiches/en-US.json` | titre (30 caractères au plus), description courte (80), description complète (4000) |
 | `notes/fr-FR.txt`, `notes/en-US.txt` | notes de la version préparée, 0.3.5 (500 caractères au plus) |
 | `images/phone/fr-FR/` | deux schémas (`00a`, `00b`) et quatre captures du téléphone (`01` à `04`), recadrées à 1440 × 2880 ou 2880 × 1440 (rapport 2:1) sans autre retouche |
-| `images/phone/en-US/` | les deux schémas en anglais et les MÊMES quatre captures, en français (à remplacer, voir plus bas) |
+| `images/phone/en-US/` | les deux schémas en anglais et quatre captures, mêmes boîtes de recadrage ; `03` montre encore l'interface en français (voir plus bas) |
 | `images/feature-graphic/<langue>/01-presentation.png` | image de présentation 1024 × 500, en français et en anglais |
 | `images/icone/icone-512.png` | icône 512 × 512, PNG 32 bits opaque, sans coins arrondis (la boutique applique son masque) |
 | `DECLARATIONS.md` | réponses aux formulaires du Console, avec preuves dans le code, et points à décider |
-| `fabriquer_images.py` | refait les images : `python fabriquer_images.py --captures <dossier des captures brutes>` (Pillow) |
+| `fabriquer_images.py` | refait les images : `python fabriquer_images.py --captures <dossier des captures brutes>` ; captures anglaises seules : `--captures-en <dossier>` ; dossier incomplet : ajouter `--seulement <noms>` (Pillow) |
 | `verifier.py` | contrôle textes et images : `python verifier.py` (Pillow ; rend 0 si tout est conforme) |
 
 Politique de confidentialité : `docs/PRIVACY.md` (anglais) et `docs/PRIVACY.fr.md` (français), à
 publier dans le dépôt public avant de donner leur URL au Console.
 
-Captures anglaises à faire : l'interface existe en anglais depuis la 0.3.5, mais les quatre captures
-de `images/phone/en-US/` montrent encore l'interface française. À refaire avec l'interface en
-anglais : `01-accueil.png`, `02-envoi.png`, `03-envoi-termine.png` et `04-a-propos.png`.
+État des captures au 2026-12-23. Les nouvelles viennent d'un Galaxy S24+ et d'un paquet de DÉBOGAGE de la
+révision `681052d` (version affichée 0.3.5). Elles ont été regardées : aucune marque de débogage. À déposer
+avec la 0.3.5, pas avant.
+
+| Capture | `fr-FR` | `en-US` |
+|---|---|---|
+| `01-accueil.png` | 0.3.5 | 0.3.5 |
+| `02-envoi.png` | ancienne, **à reprendre** sur la 0.3.5 | 0.3.5 |
+| `03-envoi-termine.png` | ancienne, **à reprendre** sur la 0.3.5 | **à faire** : c'est encore l'ancienne capture de l'interface en français |
+| `04-a-propos.png` | 0.3.5 | 0.3.5 |
+
+Consigne pour `03-envoi-termine.png`, dans les deux langues : neutraliser la barre d'état avant la capture
+(ni heure réelle, ni icône de notification), car le recadrage la garde. L'ancienne capture montre l'heure et
+des icônes. Ensuite, pour un dossier qui ne contient que cette image :
+`python fabriquer_images.py --captures-en <dossier> --seulement 03-envoi-termine.png`.
 
 L'image de présentation et l'icône reprennent à l'identique les formes, couleurs, épaisseurs et
 opacités du kit graphique (`assets/brand/banner-*-dark.svg`, `assets/brand/app-icon-dark.svg`,

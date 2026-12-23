@@ -294,13 +294,13 @@ class SdkJvmTest {
         Vorqalux.receiverInfoJson()
         Vorqalux.senderInfoJson()
         // Majeure attendue, mineure au moins celle que demande le SDK (qui n'emploie que la 3.0) :
-        // les bibliothèques du dépôt sont en 3.1 depuis IND-I1-35.
+        // les bibliothèques du dépôt sont en 3.2 depuis IND-I1-37.
         for (v in listOf(RxNative.nativeAbiVersion(), TxNative.nativeAbiVersion())) {
             assertEquals(Vorqalux.ABI_MAJOR, v ushr 16)
             assertTrue((v and 0xFFFF) >= Vorqalux.ABI_MINOR)
         }
-        assertEquals(VqStatus.OK, RxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR, 1))
-        assertEquals(VqStatus.OK, TxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR, 1))
+        assertEquals(VqStatus.OK, RxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR, 2))
+        assertEquals(VqStatus.OK, TxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR, 2))
         assertEquals(VqStatus.E_ABI_MISMATCH, RxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR + 1, 0))
         assertEquals(VqStatus.E_ABI_MISMATCH, RxNative.nativeLastStatus())
         assertNotNull(RxNative.nativeLastError())

@@ -600,8 +600,13 @@ pub const ABI_VERSION: u32 = 2;
 /// fonction `nativeClassifyDelivered` de la liaison JNI (ADR 0019, `IND-I2-20`), sans poignée :
 /// JSON `vorqalux-delivered-1` de la règle `crate::delivered::classify_delivered` ; aucun champ
 /// ni aucun comportement existant ne change ; une bibliothèque plus ancienne lève
-/// `UnsatisfiedLinkError` à son premier appel.
-pub const ABI_MINOR: u32 = 6;
+/// `UnsatisfiedLinkError` à son premier appel. 7 : aucune fonction ni aucun champ nouveau, des
+/// valeurs changent (mineure prise sur le précédent de la 4 : écart à la règle ci-dessus, décrit dans
+/// l'ADR 0018, précision du 2026-12-23, confirmée par le propriétaire le même jour) : `symbols_needed` et
+/// `symbols_useful` ne comptent plus le bourrage connu du dernier chunk (`vq_rx::Progress`,
+/// ADR 0022) ; un petit fichier peut finir avant K symboles reçus ; `host` de `nativeClassifyDelivered` est garanti en minuscules ASCII
+/// (des bibliothèques 2.6 ont porté les deux formes).
+pub const ABI_MINOR: u32 = 7;
 
 /// Version et ABI (contrat de `nativeVersion`).
 #[derive(Debug, Clone, Serialize)]

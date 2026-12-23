@@ -1,0 +1,22 @@
+Origine des nombres de tables.json : relevé de faits, pas un avis.
+
+1. Les nombres sont extraits par extraire_tables.py du texte de la RFC 6330 (« RaptorQ Forward Error
+   Correction Scheme for Object Delivery », M. Luby, A. Shokrollahi, M. Watson, T. Stockhammer,
+   L. Minder, août 2011) :
+   - texte : https://www.rfc-editor.org/rfc/rfc6330.txt, lu le 2026-12-22, SHA-256
+     87f6da89cc325987cb2910d1c124f74eaeac5c86a83f962cf347c0cc66321ace ;
+   - « table1_f » : Table 1, section 5.3.5.2, entière (d de 0 à 30) ;
+   - « V0 », « V1 », « V2 », « V3 » : tables V0 à V3, sections 5.5.1 à 5.5.4, entières (256 nombres) ;
+   - « table2 » : Table 2, section 5.6, seulement les lignes dont K' va de 900 à 1 100 ;
+   - « OCT_EXP » : table OCT_EXP, section 5.7.3, entière (510 nombres).
+
+2. L'avis de droits de ce texte (« Copyright (c) 2011 IETF Trust and the persons identified as the
+   document authors. All rights reserved. ») dit notamment : « Code Components extracted from this
+   document must include Simplified BSD License text as described in Section 4.e of the Trust Legal
+   Provisions and are provided without warranty as described in the Simplified BSD License. » Il ne
+   dit pas si ces tables sont des « Code Components ».
+
+3. Les mêmes nombres figurent dans la crate raptorq 2.0.2, dont le projet dépend et qui est déclarée
+   Apache-2.0. L'oracle ne les y lit pas.
+
+4. Aucune conclusion n'est tirée ici. La question est laissée au propriétaire du projet.

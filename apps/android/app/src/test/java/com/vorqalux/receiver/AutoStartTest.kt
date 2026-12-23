@@ -15,6 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * « Zéro appui » (décision du propriétaire du 2026-12-13) et cible de partage : règles pures.
@@ -151,6 +152,94 @@ class AutoStartTest {
         // Partage trop gros pour la place libre : même conseil que pour un fichier choisi.
         assertEquals(SendTrouble.SPACE, SendTroubles.classify(null, "copie du fichier : espace insuffisant : 10 octets à copier, 5 libres"))
         assertEquals(SendTrouble.NONE, SendTroubles.classify(StopCause.STOP_BUTTON, null))
+    }
+
+    /** Motif rendu par [ShareFlow.forward] pour le partage [request] (null : lancement accepté). */
+    private fun forwardRefusal(request: ShareFlow.Request = ShareFlow.Request.Stream, launch: () -> Unit): String? {
+        var reason: String? = null
+        ShareFlow.forward(request, launch) { reason = it }
+        return reason
+    }
+
+    @Test
+    fun aSharedUriWithoutReadPermissionIsRefusedInsteadOfCrashing() {
+        // Refus réel du système au lancement de l'écran Envoyer : droit de lecture non détenu.
+        val denied = SecurityException("UID <uid> does not have permission to content://media/external/file/<id> [user 0]")
+        val reason = forwardRefusal { throw denied }!!
+        assertTrue(reason, reason.startsWith(ShareFlow.REFUSED_UNREADABLE) && reason.contains("SecurityException"))
+        val trouble = SendTroubles.classify(null, SendViewModel.SHARE_PREFIX + reason)
+        assertEquals(SendTrouble.SHARE_REFUSED, trouble)
+        assertEquals(PlainText.SHARE_REFUSED, trouble.advice())
+        // Autre échec du lancement (intention trop grosse) : refus aussi ; message borné, absent accepté.
+        assertTrue(forwardRefusal { throw RuntimeException("x".repeat(100_000)) }!!.length < 400)
+        assertEquals(ShareFlow.REFUSED_UNREADABLE + " (SecurityException)", forwardRefusal { throw SecurityException() })
+        // Texte seul : aucun fichier en cause, le conseil est celui d'un texte trop long.
+        val text = forwardRefusal(ShareFlow.Request.Text("partage.txt", "texte")) { throw RuntimeException("Failure from system") }!!
+        assertEquals(SendTrouble.SHARE_TEXT_TOO_LONG, SendTroubles.classify(null, SendViewModel.SHARE_PREFIX + text))
+        // Lancement accepté : aucun refus.
+        assertNull(forwardRefusal { })
+    }
+
+    @Test
+    fun aFailureOfTheRefusalScreenIsNotHidden() {
+        val second = IllegalStateException("second lancement")
+        val seen = runCatching { ShareFlow.forward(ShareFlow.Request.Stream, { throw SecurityException("a") }, { throw second }) }.exceptionOrNull()
+        assertEquals(second, seen)
+    }
+
+    @Test
+    fun aSharedFileThatCannotBeReadAnyMoreIsRefusedLikeTheOthers() {
+        fun sourceFailure(e: Exception): Exception =
+            runCatching { ShareFlow.readingSource<Unit> { throw e } }.exceptionOrNull() as Exception
+        // Droit retiré entre le partage et la lecture, autre utilisateur, fichier disparu, flux coupé, fournisseur fautif.
+        val unreadable = listOf(
+            SecurityException("Permission Denial: reading provider"),
+            java.io.FileNotFoundException("open failed: ENOENT"),
+            java.io.IOException("read failed: EIO"),
+            IllegalArgumentException("fichier illisible"),
+            NullPointerException(),
+        )
+        for (e in unreadable) {
+            val m = ShareFlow.copyFailure(shared = true, sourceFailure(e))
+            assertEquals(m, SendTrouble.SHARE_REFUSED, SendTroubles.classify(null, m))
+            // Fichier du sélecteur : conseil et détail d'avant, inchangés.
+            val picked = ShareFlow.copyFailure(shared = false, sourceFailure(e))
+            assertEquals("copie du fichier : ${e.message ?: e.javaClass.simpleName}", picked)
+            assertEquals(SendTrouble.FILE, SendTroubles.classify(null, picked))
+        }
+        // Le détail cite un nom de fichier qui ressemble à un motif : le conseil n'en dépend pas.
+        for (name in listOf(ShareFlow.REFUSED_TEXT_TOO_LONG, ShareFlow.REFUSED_EMPTY)) {
+            val named = sourceFailure(java.io.FileNotFoundException("/x/$name.txt: open failed: ENOENT"))
+            assertEquals(SendTrouble.SHARE_REFUSED, SendTroubles.classify(null, ShareFlow.copyFailure(shared = true, named)))
+        }
+        // Un partage lisible mais trop gros garde le conseil sur la place ; un échec d'écriture n'accuse pas le partage.
+        val space = IllegalArgumentException("espace insuffisant : 10 octets à copier, 5 libres")
+        assertEquals(SendTrouble.SPACE, SendTroubles.classify(null, ShareFlow.copyFailure(shared = true, space)))
+        val write = java.io.IOException("write failed: ENOSPC")
+        assertEquals(SendTrouble.FILE, SendTroubles.classify(null, ShareFlow.copyFailure(shared = true, write)))
+    }
+
+    /**
+     * Branchement des règles dans les activités, que la JVM n'exécute pas : lu dans les sources. Tombe si
+     * le lancement n'est plus gardé (défaut du 2026-12-23), ou si le refus relance l'intention refusée.
+     */
+    @Test
+    fun theActivitiesUseTheseRules() {
+        val dir = File("src/main/java/com/vorqalux/receiver/tx")
+        val share = File(dir, "ShareActivity.kt").readText()
+        assertEquals(1, Regex("""startActivity\(fwd\)""").findAll(share).count())
+        assertTrue(share.contains("launch = { startActivity(fwd) }"))
+        assertTrue(share.contains("startActivity(sendIntent().putExtra(SendActivity.EXTRA_SHARE_REFUSAL, reason))"))
+        assertTrue(File(dir, "SendActivity.kt").readText().contains("vm.chooseFile(uri, shared = true)"))
+        // Nom et taille, ouverture, lecture.
+        assertEquals(3, Regex("""ShareFlow\.readingSource""").findAll(File(dir, "SendViewModel.kt").readText()).count())
+    }
+
+    @Test
+    fun readingTheSourceKeepsItsResultAndLetsCancellationThrough() {
+        assertEquals(42, ShareFlow.readingSource { 42 })
+        val cancel = java.util.concurrent.CancellationException("annulé")
+        assertEquals(cancel, runCatching { ShareFlow.readingSource<Unit> { throw cancel } }.exceptionOrNull())
     }
 
     @Test

@@ -4,7 +4,7 @@ import java.nio.ByteBuffer
 
 /**
  * Fonctions natives d'ÉMISSION (bibliothèque `vorqalux_tx`, symboles
- * `Java_com_vorqalux_sdk_internal_TxNative_*`, ABI 3.0 EXPÉRIMENTALE, ADR 0018). Interne au SDK :
+ * `Java_com_vorqalux_sdk_internal_TxNative_*`, ABI 3.2 EXPÉRIMENTALE, ADR 0018). Interne au SDK :
  * les applications emploient [com.vorqalux.sdk.VorqaluxSender]. Mêmes règles que [RxNative] :
  * aucune exception, codes négatifs ou `null`, dernier code et dernier message par fil.
  */

@@ -267,14 +267,26 @@ pub struct Progress {
     pub file_size: u64,
     /// Somme exacte des longueurs réelles des chunks VERIFIED.
     pub verified_bytes: u64,
-    /// Symboles à réunir pour tout le fichier : C·K, K symboles par chunk (identique pour tous
-    /// les chunks, le dernier compris) ; 0 sans session active.
+    /// Symboles à réunir pour tout le fichier : K par chunk, sauf pour le dernier, où le bourrage
+    /// que le récepteur connaît par le manifeste est déduit (ADR 0022, règle 10) : 1 pour un texte
+    /// de 55 octets, 1 aussi pour un fichier vide ; 0 sans session active. Fixé par le manifeste, ne
+    /// change pas pendant une session.
     pub symbols_needed: u64,
     /// Symboles utiles détenus : Σ sur les chunks de min(symboles complets enregistrés pour ce
-    /// chunk, K), un chunk VERIFIED comptant K ; symboles repris du magasin compris, fragments
-    /// non comptés, une seconde version d'un symbole en conflit comptée comme un symbole. Tenu par transitions (O(1) par instantané) ; `symbols_useful ==
-    /// symbols_needed` quand tous les chunks sont vérifiés. Ce n'est pas une promesse de
-    /// décodage : un chunk peut demander un peu plus de K symboles.
+    /// chunk, besoin du chunk), un chunk VERIFIED comptant son besoin entier ; bourrage connu du
+    /// dernier chunk non compté ; symboles repris du magasin compris, fragments non comptés, une
+    /// seconde version d'un symbole en conflit comptée comme un symbole. Tenu par transitions (O(1)
+    /// par instantané). Jamais plus que `symbols_needed`, et égal quand tous les chunks sont
+    /// vérifiés.
+    ///
+    /// **L'égalité ne dit pas que le fichier est reçu** ; seul `state` à [`RxState::Complete`] le
+    /// dit (`FinalVerify` : chunks tous prouvés, SHA-256 du fichier entier pas encore comparé). Un
+    /// chunk peut demander un symbole ou deux de plus. Et si le bourrage connu ne suffit pas
+    /// (symbole de bourrage reçu non nul, plafond d'essais atteint, symboles faux), les deux valeurs
+    /// ne changent pas : elles restent égales pendant que le récepteur réunit les K symboles du
+    /// dernier chunk selon les règles ordinaires, sans fin si l'émission est incohérente. La valeur
+    /// ne baisse que si des symboles sont abandonnés : bloc purgé après trop d'échecs, chunk altéré
+    /// sur le disque.
     pub symbols_useful: u64,
     pub chunk_count: u32,
     pub chunks: ChunkCounts,

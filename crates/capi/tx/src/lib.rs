@@ -1,5 +1,5 @@
 //! Bibliothèque C d'ÉMISSION de VORQALUX (`vorqalux_tx` : `libvorqalux_tx.so`,
-//! `vorqalux_tx.dll`), fonctions `vqtx_*` de `crates/capi/include/vorqalux.h`, ABI 3.1
+//! `vorqalux_tx.dll`), fonctions `vqtx_*` de `crates/capi/include/vorqalux.h`, ABI 3.2
 //! EXPÉRIMENTALE (étape MIG-10d de `docs/product/SDK_ARCHITECTURE.md` § 17 ; décisions :
 //! `docs/adr/0018-abi-c-experimentale.md`).
 //!

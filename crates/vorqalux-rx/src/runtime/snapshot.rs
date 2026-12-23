@@ -58,10 +58,11 @@ pub struct ProgressView {
     /// `verified_bytes / file_size` ; fichier vide : 1 seulement après SHA-256 et publication.
     pub fraction: Option<f64>,
     pub chunk_count: u32,
-    /// Symboles à réunir pour tout le fichier : C·K (ABI 2.5, `vq_rx::Progress`).
+    /// Symboles à réunir pour tout le fichier : K par chunk, moins le bourrage connu du dernier (ABI
+    /// 2.5, `vq_rx::Progress` ; ADR 0022).
     pub symbols_needed: u64,
-    /// Symboles utiles détenus : Σ min(symboles complets du chunk, K), K par chunk vérifié,
-    /// reprise depuis le magasin comprise (ABI 2.5).
+    /// Symboles utiles détenus : Σ min(symboles complets du chunk, besoin du chunk), reprise depuis le
+    /// magasin comprise (ABI 2.5). Égal à `symbols_needed` ne veut pas dire fichier reçu.
     pub symbols_useful: u64,
 }
 

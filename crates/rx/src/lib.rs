@@ -83,6 +83,7 @@ pub mod multi;
 mod progress;
 mod receiver;
 mod session;
+mod short;
 mod storage;
 mod store;
 mod util;
@@ -100,6 +101,7 @@ pub use progress::{
 pub use receiver::{
     FragmentOutcome, IngestOutcome, ManifestOutcome, ManifestReject, Receiver, SymbolOutcome,
 };
+pub use short::ShortPathCounters;
 pub use storage::{
     ListVisitor, MemoryStorage, OpenMode, Storage, StorageEntry, StorageFile, StorePath,
 };
@@ -109,3 +111,5 @@ pub const SYMBOL_RECORD_LEN: usize = store::RECORD_LEN;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_petits;

@@ -14,8 +14,9 @@ use common::{random_file, temp_dir};
 use vorqalux_cli::common::parse_lanes;
 use vorqalux_cli::sim::{run, Preset, SimOptions, SimReport};
 
-/// 48 Kio : un seul chunk (C = 1, K = 1024), dans la plage 40–100 Kio demandée.
-const SMALL: u64 = 48 * 1024;
+/// Un seul chunk plein (C = 1, K = 1024), parce que la borne mesure le débit de la voie B, pas la
+/// voie courte de l'ADR 0022 : un fichier plus court (48 Kio auparavant) finit sans les K symboles.
+const SMALL: u64 = 256 * 1024;
 
 fn sim(label: &str, len: u64, lanes: &str, blur: Option<f64>, res: (u32, u32)) -> SimReport {
     let dir = temp_dir(label);

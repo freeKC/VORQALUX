@@ -1,6 +1,6 @@
 //! ABI 2.5 : progression exacte de la collecte dans l'objet `progress` des instantanés P0 et FF1
-//! (`symbols_needed` = C·K, `symbols_useful` = Σ min(symboles complets du chunk, K), K par chunk
-//! vérifié, reprise comprise). Images de SIMULATION (émetteur P0 réel et canal vq-sim ; caméra
+//! (`symbols_needed` = K par chunk, moins le bourrage connu du dernier ; `symbols_useful` = Σ
+//! min(symboles complets du chunk, besoin du chunk), reprise comprise ; ADR 0022, règle 10). Images de SIMULATION (émetteur P0 réel et canal vq-sim ; caméra
 //! synthétique `fast-synth` pour FF1) : on valide la chaîne logicielle, pas le canal optique.
 
 mod common;
@@ -21,12 +21,13 @@ fn version_announces_minor_5() {
     assert_eq!(v["abi_minor"], vq_ffi::ABI_MINOR);
 }
 
-/// P0, fichier d'un chunk (C = 1, K = 1024) : pendant la collecte, les octets vérifiés restent à
+/// P0, fichier d'un chunk de 48 Kio (192 symboles à réunir, le reste est du bourrage connu) : pendant la collecte, les octets vérifiés restent à
 /// 0 tandis que `symbols_useful` monte ; à la fin, `symbols_useful == symbols_needed`.
 #[test]
 fn p0_snapshot_reports_exact_symbol_counts() {
     use common::*;
     const SMALL: u64 = 48 * 1024;
+    const NEEDED: u64 = 192;
     let dir = temp_dir("progress-p0");
     let file = dir.path().join("source.bin");
     random_file(&file, SMALL, 21);
@@ -56,15 +57,15 @@ fn p0_snapshot_reports_exact_symbol_counts() {
         if p.is_null() {
             continue;
         }
-        assert_eq!(p["symbols_needed"], 1024, "{p}");
+        assert_eq!(p["symbols_needed"], NEEDED, "{p}");
         let useful = p["symbols_useful"].as_u64().expect("symbols_useful");
-        assert!(useful <= 1024, "{p}");
+        assert!(useful <= NEEDED, "{p}");
         assert!(
             useful >= last_useful,
             "sans quarantaine, jamais en recul : {p}"
         );
         last_useful = useful;
-        if useful > 0 && useful < 1024 && p["verified_bytes"] == 0 {
+        if useful > 0 && useful < NEEDED && p["verified_bytes"] == 0 {
             seen_partial = true;
         }
         if v["chunks"]["verified"] == 1 {
@@ -74,8 +75,8 @@ fn p0_snapshot_reports_exact_symbol_counts() {
     assert!(seen_partial, "collecte partielle jamais observée");
     let v = wait_for(&s, 60, |v| state(v) == "COMPLETE");
     assert_eq!(v["progress"]["verified_bytes"], SMALL);
-    assert_eq!(v["progress"]["symbols_needed"], 1024);
-    assert_eq!(v["progress"]["symbols_useful"], 1024);
+    assert_eq!(v["progress"]["symbols_needed"], NEEDED);
+    assert_eq!(v["progress"]["symbols_useful"], NEEDED);
     s.finalize().expect("finalisation");
 }
 
@@ -85,7 +86,7 @@ fn counts(v: &FastSnapshot) -> Option<(u64, u64)> {
         .map(|p| (p.symbols_needed, p.symbols_useful))
 }
 
-/// FF1, fichier de trois chunks émis en entrelacé (C = 3, K = 1025) : arrêt à mi-collecte,
+/// FF1, fichier de trois chunks émis en entrelacé (C = 3, K = 1025, 353 symboles pour le dernier) : arrêt à mi-collecte,
 /// reprise par une nouvelle session sur le même magasin. Dès le rattachement, `symbols_useful`
 /// compte les symboles déjà sur disque (les compteurs d'ingestion de la nouvelle session, base de
 /// l'ancienne estimation, en sont loin) ; à la fin, `symbols_useful == symbols_needed`, aussi
@@ -98,7 +99,8 @@ fn ff1_snapshot_counts_resumed_symbols_exactly() {
     let cap = dir.path().join("cap");
     let syn = synth(&small(&cap, 1, 600 * 1024, 7));
     assert_eq!(syn.chunk_count, Some(3));
-    let needed = 3 * 1025;
+    // 600 Kio : dernier chunk de 90 112 octets, soit 352 symboles et celui de la preuve.
+    let needed = 2 * 1025 + 353;
     let store = dir.path().join("store");
     let strict = r#"{"accept": "first", "fingerprint": true, "input_queue": 4096,
         "degrade": false}"#;

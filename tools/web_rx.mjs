@@ -488,6 +488,9 @@ async function aller(nom, taille, cam, plan, opts = {}) {
   const p = (useful, needed, phase = "receiving") => composant.percentOf({ phase, file: { symbols_useful: useful, symbols_needed: needed } });
   controle(p(0, 100) === 0 && p(50, 100) === 50 && p(100, 100) === 99 && p(100, 100, "complete") === 100 && p(1, 0) === 0,
     "pourcentage : symboles réunis sur nécessaires, jamais 100 avant « Fichier reçu »");
+  const purge = { phase: "receiving", floor: 99, file: { symbols_useful: 0, symbols_needed: 1 } };
+  controle(composant.percentOf(purge) === 99 && composant.percentOf({ ...purge, floor: undefined }) === 0,
+    "pourcentage : jamais en recul pour un même fichier, même si un morceau est purgé");
   // Voie d'enregistrement : [attribut save, capacités] -> voie attendue.
   const bureau = { picker: true, mobile: false, touchOnly: false };
   const voies = [

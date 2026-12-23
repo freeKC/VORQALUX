@@ -9,15 +9,15 @@ tous deux avec le compilateur C du poste et les exécutent. L'interface est exp�
 
 ## Où elle en est
 
-Ce guide décrit l'ABI 3.1, celle des sources de la branche principale du dépôt. Tout ce qui est
+Ce guide décrit l'ABI 3.2, celle des sources de la branche principale du dépôt. Tout ce qui est
 publié à ce jour porte la 3.0 : les étiquettes du dépôt public (en-tête 3.0, 18 fonctions de
-réception) et la bibliothèque que contient l'application iPhone. Aucune bibliothèque 3.1 n'a été
+réception) et la bibliothèque que contient l'application iPhone. Aucune bibliothèque 3.1 ou 3.2 n'a été
 publiée ni compilée pour iOS. Les applications Android et Windows n'emploient pas cette
 interface.
 
 L'en-tête `crates/capi/include/vorqalux.h` déclare deux bibliothèques. `vorqalux_rx` exporte 19
 fonctions préfixées `vqrx_`, `vorqalux_tx` en exporte 19 préfixées `vqtx_` ; aucun symbole n'est
-exporté par les deux, si bien qu'une application peut n'embarquer qu'un sens. L'ABI est la 3.1 et
+exporté par les deux, si bien qu'une application peut n'embarquer qu'un sens. L'ABI est la 3.2 et
 l'en-tête porte `VQ_ABI_EXPERIMENTAL 1` : tant que cette valeur n'est pas passée à 0, une version
 mineure peut encore changer une signature ; un tel changement est annoncé par le numéro d'ABI et
 dans le journal des versions. La 3.1 n'a fait qu'ajouter à la 3.0 : aucune signature ni structure
@@ -26,15 +26,39 @@ quel. Elle apporte les images YUYV (section « Recevoir »), la reconnaissance d
 lien reçu et l'identité du profil dans le JSON d'identité (sections du même nom, plus bas). Les
 fonctions JNI que `vorqalux_rx` exporte pour la classe
 Kotlin `com.vorqalux.sdk.internal.RxNative`, qui travaillent sur les mêmes poignées que les
-fonctions `vqrx_`, font partie de la même ABI et suivent la même règle ([android.md](android.md)). Seul le profil FF1 est exposé. Les essais de l'interface
+fonctions `vqrx_`, font partie de la même ABI et suivent la même règle ([android.md](android.md)).
+
+La 3.2 (2026-12-23) ne change aucune signature, aucune structure ni aucune macro hors
+`VQ_ABI_MINOR`. En réception, trois choses qu'un hôte écrit pour la 3.1 peut voir changent :
+
+- `symbols_needed` et `symbols_useful` de `vqrx_progress_info` ne comptent plus les zéros de
+  bourrage que le récepteur connaît déjà : 1 symbole à réunir au lieu de 1024 pour un texte de
+  55 octets. Leur égalité ne veut pas dire que le fichier est reçu : attendez que `state` vaille
+  `VQRX_STATE_COMPLETE`. (`VQRX_PROGRESS_FINISHED` dit seulement que `vqrx_finalize` a été appelée,
+  même si rien n'a été reçu.) Un hôte qui relève `state` de temps en temps peut manquer
+  `VQRX_STATE_COMPLETE` : une pause ou l'offre d'un autre fichier peut le remplacer aussitôt dans
+  ce champ, et l'offre peut y rester même après `vqrx_finalize`. Le moyen sûr de savoir est le
+  résultat de `vqrx_finalize` (une seule fois : elle arrête la réception) : `VQRX_RESULT_PASS` dit que
+  le fichier est publié et que son SHA-256 relu est égal au manifeste. Un hôte qui calcule lui-même 1024 symboles par morceau ne
+  retrouve plus le même total.
+- Un petit fichier peut être complet avant que 1024 symboles soient reçus.
+- `host`, dans le JSON de `vqrx_classify_delivered`, est en minuscules ASCII. Les sources ont porté
+  les deux formes sous le numéro 3.1 ; la 3.2 est le premier numéro qui le garantit.
+
+Un programme qui demande la 3.0 ou la 3.1 reste accepté. Celui qui dépend de ces valeurs demande
+`vqrx_check_abi(3, 2)`. Rien ne change à l'émission.
+
+Seul le profil FF1 est exposé. Les essais de l'interface
 passent sous Windows avec MSVC et sous Linux avec gcc et g++ 15, en `-Wall -Wextra -Werror` (53
 essais réussis sur une machine Ubuntu le 2026-12-17, en 3.0). Les ajouts de la 3.1 ont été
 essayés sous Windows avec MSVC et, le 2026-12-22, sous Linux avec gcc 15.2 (suite d'essais
 complète du dépôt, programmes C de la 3.1 compris : 1094 essais réussis, 0 en échec, 20 ignorés à
 la révision `a161265`). Non essayés pour la 3.1 : Clang, macOS, la suite XCTest sous iOS, une
-cible 32 bits, une vraie webcam en YUY2. En 3.0, les bibliothèques ont aussi été
+cible 32 bits, une vraie webcam en YUY2. La 3.2 a été essayée sous
+Windows avec MSVC et sous Linux avec gcc 15.2. En 3.0, les bibliothèques ont aussi été
 compilées pour iOS (arm64), en bibliothèque statique, par la chaîne qui construit l'application
-iPhone, et cette application les emploie ; la 3.1 ne l'a pas encore été. Elles n'ont pas encore
+iPhone, et cette application les emploie ; la 3.1 et la 3.2 ne l'ont pas encore
+été. Elles n'ont pas encore
 été construites pour Android ni pour macOS.
 
 Chaque crate de bibliothèque ne déclare qu'une bibliothèque dynamique (`cdylib`, dans

@@ -424,13 +424,13 @@ le nombre de symboles d'un chunk, K = 1 024 symboles de 256 octets (256 Kio) ; t
 comptent pour K, y compris le dernier, plus court, et le chunk unique d'un petit fichier. Un TOUR
 est achevé quand chaque chunk a reçu, depuis le tour précédent, son quota de symboles :
 `⌈(K + 2)(1 + ε)⌉`, soit 1 129 symboles par chunk en session mêlée (ε = 0,10), arrondi au
-multiple de la taille de bloc en session à un type. Le récepteur, lui aussi, attend K + 2
-symboles par chunk, même pour un petit fichier : un tour reçu sans perte suffit donc, avec 10 %
-de marge sur ce qu'attend le récepteur, mais PAS sur la taille du fichier. Exemple (TEST et
-SIMULATION, § 6) : fichier de 20 000 octets (79 symboles de données), vitesse « Webcam », zone
-1904 × 1064 : un tour vaut 565,5 états CALCULÉS (environ 28 s à 20 états par seconde), et la
-session de « Recevoir » d'Android, en image directe, reconstruit le fichier à l'image 515 ; un
-petit fichier coûte donc un tour de chunk entier. Le compte vient du carrousel lui-même
+multiple de la taille de bloc en session à un type. Ce quota est celui d'un chunk entier, même pour
+un petit fichier. Les récepteurs publiés à ce jour (Android 0.3.4, iPhone 0.3.2, Windows 0.3.1)
+attendent toujours les K symboles du chunk, même pour un petit fichier : pour eux, rien ne change, et
+un tour reçu sans perte suffit, avec 10 % de marge. Le récepteur des sources, non publié, peut
+reconstruire un petit fichier plus tôt (ADR 0022) : vu en simulation, et essayé une
+fois par webcam le 2026-12-23 (rapport
+`research/reports/SEANCE_petits_contenus_2026-12-23.md`). L'émission est la même dans les deux cas. Le compte vient du carrousel lui-même
 (`FastCarousel::tour` de `crates/sched`, rendu avec chaque état par `vq_web_state_tours`) ; un
 essai le recalcule d'après les seuls groupes de symboles émis et trouve les mêmes frontières,
 état par état (§ 6). Chaque démarrage, « Recommencer l'envoi » et reprise après une suspension
@@ -743,8 +743,9 @@ tête ; résultats relevés ce jour-là, après la relecture adverse du lot) :
   reprise au compteur continué, 8 blocs sur 8 sont des blocs déjà émis en « Webcam », 0 sur 48 en
   « Standard » et 0 sur 104 en « Rapide » (40 états avant la reprise) ;
 - lecture par la session de « Recevoir » (SIMULATION en image directe, `tests/reception.rs`) :
-  « Webcam », canvas 1920 × 1080 (c6:0, module 20), fichier de 20 000 octets reconstruit,
-  SHA-256 identique, à l'image 515 pour un tour CALCULÉ de 565,5 états ;
+  « Webcam », canvas 1920 × 1080 (c6:0, module 20), fichier d'un chunk entier
+  (262 144 octets) reconstruit dans le premier tour, SHA-256 identique ; petit fichier (20 000
+  octets) reconstruit avant la fin du tour par le récepteur des sources, non publié (ADR 0022) ;
 - textes de l'hôte (`checkHostTexts`, sous Node) : 40 clés remplaçables au second tour (42 depuis
   le troisième, avec `webcamFs` et `warningHidden` ; `web_tx.mjs` contrôle que la liste du § 2
   est celle du code), `warn` refusée ; textes

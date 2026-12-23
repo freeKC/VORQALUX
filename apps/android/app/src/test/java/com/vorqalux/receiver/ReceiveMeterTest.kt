@@ -180,6 +180,25 @@ class ReceiveMeterTest {
     }
 
     @Test
+    fun smallFileKeepsWatchingTheSignalUntilBytesAreProven() {
+        // 55 octets : un seul symbole nécessaire (ADR 0022), réuni, mais rien n'est encore prouvé.
+        val m = ReceiveMeter()
+        val s = MeterSample("m1", 55, 1, 0, 30, 0, 0, allSymbols = 30, exactNeeded = 1, exactUseful = 1)
+        val v = m.update(0, s)
+        assertEquals(99, v.percent)
+        assertNull(v.remainingS)
+        assertEquals(RxSignal.OK, v.signal)
+        // Plus aucun symbole depuis 3 s : signal perdu, au lieu d'un « 99 % » muet.
+        assertEquals(RxSignal.LOST, m.update(3_500, s).signal)
+        assertEquals(RxSignal.OK, m.update(3_750, s.copy(allSymbols = 31)).signal)
+        // Octets prouvés : plus rien à attendre de la caméra.
+        assertEquals(RxSignal.OK, m.update(9_000, s.copy(allSymbols = 31, verifiedBytes = 55)).signal)
+        // Fichier vide : rien à prouver.
+        val vide = MeterSample("m2", 0, 1, 0, 0, 0, 0, exactNeeded = 1, exactUseful = 0)
+        assertEquals(0, ReceiveMeter().update(0, vide).percent)
+    }
+
+    @Test
     fun progressFieldsOfAbi25AreOptionalInJson() {
         val old = Snapshot.json.decodeFromString(
             FastProgress.serializer(),

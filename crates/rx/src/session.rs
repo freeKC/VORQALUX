@@ -20,6 +20,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::io::{self, Seek, SeekFrom, Write};
+use std::ops::Range;
 use std::path::Path;
 
 use sha2::{Digest, Sha256};
@@ -32,6 +33,7 @@ use crate::decode::{proof_of, DecodeJob, DecodeResult, Verdict};
 use crate::error::{IoContext, RxError};
 use crate::lru::Lru;
 use crate::progress::{ChunkCell, ChunkState, Counters, FinalFile, MapCounts, RxState};
+use crate::short::{ShortPath, ShortPathCounters};
 use crate::storage::{OpenMode, Storage, StorageFile, StorePath};
 use crate::store::{
     decode_record, encode_fragments, encode_record, fingerprint, record_data, Fingerprint,
@@ -80,16 +82,20 @@ impl Slot {
     fn records(&self) -> u64 {
         u64::from(self.stored) + u64::from(self.frags)
     }
+}
 
-    /// Part du bloc dans `symbols_useful` : K s'il est vérifié, sinon min(symboles complets
-    /// détenus, K).
-    fn useful(&self, k: u32) -> u64 {
-        if self.state == ChunkState::Verified {
-            u64::from(k)
-        } else {
-            u64::from(self.stored.min(k))
-        }
-    }
+/// Le dernier chunk, vu par la progression seulement (ADR 0022, règle 10) : le bourrage que le
+/// récepteur connaît n'est ni à réunir, ni compté comme réuni.
+#[derive(Debug)]
+struct LastChunk {
+    block: u32,
+    /// ESI du bourrage connu, vide si le chunk est plein.
+    padding: Range<u32>,
+    /// Symboles à réunir : K moins le bourrage connu ; au moins 1 (fichier vide), car 0 veut dire
+    /// « sans session active ».
+    need: u32,
+    /// Symboles complets dans le magasin, hors bourrage connu (toutes versions).
+    held: u32,
 }
 
 /// Ensemble des (ESI, empreinte) persistés d'un bloc, pour la déduplication exacte.
@@ -200,6 +206,21 @@ impl Tracker {
         }
     }
 
+    /// ESI hors de `zone` dont une version est utilisable : symboles utiles de la voie courte.
+    fn usable_outside(&self, zone: &Range<u32>, lead: u16) -> u32 {
+        let mut n = 0;
+        let mut i = 0;
+        while i < self.entries.len() {
+            let esi = self.entries[i].0;
+            let versions = self.entries[i..].iter().take_while(|e| e.0 == esi).count();
+            if !zone.contains(&esi) && (versions == 1 || self.usable_version(esi, lead).is_some()) {
+                n += 1;
+            }
+            i += versions;
+        }
+        n
+    }
+
     fn bytes(&self) -> u64 {
         (self.entries.capacity() * std::mem::size_of::<(u32, Fingerprint)>()
             + self.votes.capacity() * std::mem::size_of::<(u32, Fingerprint, u16)>()) as u64
@@ -249,9 +270,10 @@ pub(crate) struct Session {
     /// Mêmes compteurs par cellule de la carte : instantané en O(cellules).
     map: MapCounts,
     verified_bytes: u64,
-    /// Somme de [`Slot::useful`] sur tous les blocs, tenue à chaque transition (état ou nombre
+    /// Somme de [`Session::part_of`] sur tous les blocs, tenue à chaque transition (état ou nombre
     /// de symboles d'un bloc) : l'instantané la lit en O(1).
     useful: u64,
+    last: LastChunk,
     /// Enregistrements encore sur disque de blocs déjà vérifiés (récupérables).
     dead_records: u64,
     /// Enregistrements de fragments sur disque (tous blocs).
@@ -277,6 +299,8 @@ pub(crate) struct Session {
     max_attempts: u32,
     max_q_rounds: u8,
     fsync_interval_ms: u64,
+    /// Voie courte des petits contenus : tout son état, en mémoire seulement.
+    short: ShortPath,
 }
 
 fn alloc_slots(chunk_count: u32) -> Result<Vec<Slot>, RxError> {
@@ -363,10 +387,12 @@ impl Session {
         data_path: StorePath,
         limits: &Limits,
         now_ms: u64,
+        last_held: u32,
     ) -> Session {
         let mut tag = [0u8; 8];
         tag.copy_from_slice(&id[..8]);
         let k = manifest.symbols_per_block();
+        let short = ShortPath::new(&manifest);
         let mut s = Session {
             id,
             tag,
@@ -375,6 +401,13 @@ impl Session {
             depth: manifest.merkle_depth(),
             map: MapCounts::new(manifest.chunk_count),
             temp_cap: limits.temp_cap_for(manifest.file_size),
+            last: LastChunk {
+                block: short.block,
+                padding: short.padding().clone(),
+                need: short.need().max(1),
+                held: last_held,
+            },
+            short,
             manifest,
             dir: dir.clone(),
             slots,
@@ -448,7 +481,7 @@ impl Session {
         )
         .ctx("création du magasin de symboles")?;
         st.sync_dir(dir).ctx("fsync du répertoire de session")?;
-        Ok(Session::assemble(
+        let mut s = Session::assemble(
             dir,
             id,
             manifest,
@@ -459,7 +492,11 @@ impl Session {
             part_path,
             limits,
             now_ms,
-        ))
+            0,
+        );
+        // Fichier vide : tout est connu, aucun symbole n'est nécessaire.
+        s.check_short();
+        Ok(s)
     }
 
     /// Rouvre une session persistée : relecture du journal, balayage des segments.
@@ -641,6 +678,9 @@ impl Session {
 
         let symbols = dir.join(SYMBOLS_DIR);
         let group_blocks = log.group_blocks();
+        // Symboles du dernier chunk hors bourrage connu, comptés au balayage (progression).
+        let known = ShortPath::new(&manifest);
+        let mut last_held = 0u32;
         let (store, part, data_path) = match data {
             Some((part, path)) if !finalized => {
                 let len = part.size().ctx("taille de file.part")?;
@@ -659,10 +699,13 @@ impl Session {
                 .ctx("ouverture du magasin de symboles")?;
                 for g in store.groups() {
                     let scanned = store
-                        .scan(st, g, c, &mut |block, _, mask| {
+                        .scan(st, g, c, &mut |block, esi, mask| {
                             if let Some(s) = slots.get_mut(block as usize) {
                                 if mask == 0 {
                                     s.stored = s.stored.saturating_add(1);
+                                    if block == known.block && !known.padding().contains(&esi) {
+                                        last_held = last_held.saturating_add(1);
+                                    }
                                 } else {
                                     s.frags = s.frags.saturating_add(1);
                                 }
@@ -689,7 +732,7 @@ impl Session {
         };
 
         let mut s = Session::assemble(
-            dir, id, manifest, slots, store, log, part, data_path, limits, now_ms,
+            dir, id, manifest, slots, store, log, part, data_path, limits, now_ms, last_held,
         );
         if finalized {
             let size = s.manifest.file_size;
@@ -717,6 +760,9 @@ impl Session {
                         .ctx("récupération des enregistrements morts")?;
                 }
             }
+            // Réception interrompue, ou magasin écrit par une version sans voie courte : ce qui
+            // est déjà là suffit peut-être (les symboles sont relus au lancement).
+            s.check_short();
         }
         Ok(s)
     }
@@ -739,20 +785,47 @@ impl Session {
             }
             self.counts[st.index()] += 1;
             self.map.add(i as u32, st);
-            self.useful += self.slots[i].useful(self.k);
+            self.useful += self.part_of(i as u32);
             if st == ChunkState::Verified {
                 self.verified_bytes += u64::from(self.manifest.chunk_len(i as u32).unwrap_or(0));
             }
         }
     }
 
+    /// Part d'un bloc dans `symbols_useful` : ce qu'il lui faut s'il est vérifié (K symboles, moins
+    /// le bourrage connu pour le dernier), sinon ses symboles complets, bornés à ce besoin.
+    fn part_of(&self, block: u32) -> u64 {
+        let Some(slot) = self.slots.get(block as usize) else {
+            return 0;
+        };
+        let (need, held) = if block == self.last.block {
+            (self.last.need, self.last.held)
+        } else {
+            (self.k, slot.stored)
+        };
+        u64::from(if slot.state == ChunkState::Verified {
+            need
+        } else {
+            held.min(need)
+        })
+    }
+
     /// Remplace la part `before` d'un bloc dans `useful` par sa part actuelle.
     fn retally(&mut self, block: u32, before: u64) {
-        let after = self
-            .slots
-            .get(block as usize)
-            .map_or(0, |s| s.useful(self.k));
-        self.useful = self.useful.saturating_sub(before) + after;
+        self.useful = self.useful.saturating_sub(before) + self.part_of(block);
+    }
+
+    /// Le magasin n'a plus aucun enregistrement de ce bloc.
+    fn forget_records(&mut self, block: u32) {
+        let before = self.part_of(block);
+        if let Some(slot) = self.slots.get_mut(block as usize) {
+            slot.stored = 0;
+            slot.frags = 0;
+        }
+        if block == self.last.block {
+            self.last.held = 0;
+        }
+        self.retally(block, before);
     }
 
     fn chunk_len(&self, block: u32) -> u32 {
@@ -761,6 +834,7 @@ impl Session {
 
     fn set_state(&mut self, block: u32, new: ChunkState) {
         let len = u64::from(self.chunk_len(block));
+        let before = self.part_of(block);
         let Some(slot) = self.slots.get_mut(block as usize) else {
             return;
         };
@@ -768,7 +842,6 @@ impl Session {
         if old == new {
             return;
         }
-        let before = slot.useful(self.k);
         slot.state = new;
         self.retally(block, before);
         self.counts[old.index()] = self.counts[old.index()].saturating_sub(1);
@@ -813,12 +886,13 @@ impl Session {
         self.verified_bytes
     }
 
-    /// Symboles à réunir pour tout le fichier : C·K (K identique pour tous les chunks).
+    /// Symboles à réunir pour tout le fichier : K par chunk, et K moins le bourrage connu pour le
+    /// dernier. Fixé par le manifeste : ne change jamais pendant une session.
     pub(crate) fn symbols_needed(&self) -> u64 {
-        u64::from(self.manifest.chunk_count) * u64::from(self.k)
+        u64::from(self.last.block) * u64::from(self.k) + u64::from(self.last.need)
     }
 
-    /// Σ min(symboles complets détenus, K) sur les chunks non vérifiés, plus K par chunk
+    /// Σ sur les chunks de min(symboles complets détenus, besoin), le besoin entier pour un chunk
     /// vérifié, en O(1).
     pub(crate) fn symbols_useful(&self) -> u64 {
         self.useful
@@ -827,7 +901,23 @@ impl Session {
     /// Même somme par un parcours complet, O(chunks) : référence des assertions de débogage
     /// et des tests, pas le chemin de l'instantané.
     pub(crate) fn symbols_useful_rescan(&self) -> u64 {
-        self.slots.iter().map(|s| s.useful(self.k)).sum()
+        (0..self.manifest.chunk_count)
+            .map(|b| self.part_of(b))
+            .sum()
+    }
+
+    /// Mêmes champs selon les règles d'avant le lot 2 de l'ADR 0022, (C·K, Σ min(stockés, K)) :
+    /// traces de référence des essais internes.
+    #[cfg(test)]
+    pub(crate) fn old_symbol_counts(&self) -> (u64, u64) {
+        let useful = |s: &Slot| match s.state {
+            ChunkState::Verified => self.k,
+            _ => s.stored.min(self.k),
+        };
+        (
+            u64::from(self.manifest.chunk_count) * u64::from(self.k),
+            self.slots.iter().map(|s| u64::from(useful(s))).sum(),
+        )
     }
 
     pub(crate) fn temp_bytes(&self) -> u64 {
@@ -865,7 +955,7 @@ impl Session {
     }
 
     pub(crate) fn has_ready(&self) -> bool {
-        !self.ready.is_empty()
+        !self.ready.is_empty() || self.short.ready
     }
 
     pub(crate) fn state(&self) -> RxState {
@@ -1016,6 +1106,10 @@ impl Session {
                     counters.symbol_conflicts_resolved += 1;
                     self.slots[block as usize].retry_at = 0;
                     self.check_ready(block);
+                    if block == self.short.block {
+                        self.short.lift_wait();
+                        self.check_short();
+                    }
                 }
                 return SymbolOutcome::Duplicate;
             }
@@ -1047,10 +1141,13 @@ impl Session {
         if let Some(t) = self.trackers.get_mut(&block) {
             t.insert(esi, fp, lead);
         }
-        let slot = &mut self.slots[block as usize];
-        let before = slot.useful(self.k);
-        slot.stored += 1;
-        self.useful = self.useful.saturating_sub(before) + slot.useful(self.k);
+        let before = self.part_of(block);
+        self.slots[block as usize].stored += 1;
+        if block == self.last.block && !self.last.padding.contains(&esi) {
+            self.last.held += 1;
+        }
+        self.retally(block, before);
+        let slot = self.slots[block as usize];
         let first_record = slot.stored == 1;
         if slot.state == ChunkState::Missing {
             self.set_state(block, ChunkState::Partial);
@@ -1080,6 +1177,9 @@ impl Session {
             SymbolOutcome::Conflict
         };
         self.check_ready(block);
+        if block == self.short.block && !self.short.contradicted_by(esi, data) {
+            self.check_short();
+        }
         // Le symbole est écrit et compté : un échec du fsync par lots qui suit ne change pas
         // son issue (il est compté à part, et la session passe en LOW_STORAGE ou ERROR).
         if let Err(e) = self.maybe_sync(st, now_ms, counters) {
@@ -1314,13 +1414,10 @@ impl Session {
             // Offsets changés ou fichier supprimé : les index de fragments du groupe sont
             // périmés.
             self.frag_index.remove(&(b as u32));
-            let s = &mut self.slots[b as usize];
+            let s = self.slots[b as usize];
             if s.state == ChunkState::Verified || Some(b as u32) == purge {
                 self.frag_records = self.frag_records.saturating_sub(u64::from(s.frags));
-                let before = s.useful(self.k);
-                s.stored = 0;
-                s.frags = 0;
-                self.useful = self.useful.saturating_sub(before) + s.useful(self.k);
+                self.forget_records(b as u32);
             }
         }
         self.dead_records = self.dead_records.saturating_sub(dead);
@@ -1650,13 +1747,206 @@ impl Session {
                 depth: self.depth,
                 root: self.manifest.merkle_root,
                 symbols,
+                padding: 0..0,
+                short: false,
                 stored_at_dispatch: slot.stored,
                 max_attempts: self.max_attempts,
                 seed,
             }));
         }
-        Ok(None)
+        // Après les blocs prêts : la voie courte ne passe jamais devant les règles ordinaires.
+        Ok(self.next_short_job(st))
     }
+
+    // ------------------------------------------------------------------ voie courte (ADR 0022)
+
+    /// La voie courte agit-elle encore sur son bloc ? Plus à partir de K symboles stockés.
+    fn short_applies(&self) -> bool {
+        self.final_file.is_none()
+            && !self.short.is_closed()
+            && self
+                .slots
+                .get(self.short.block as usize)
+                .is_some_and(|s| s.state != ChunkState::Verified && s.stored < self.k)
+    }
+
+    /// Prépare une tentative de la voie courte si les symboles utiles y suffisent. Ne modifie que
+    /// [`ShortPath`] (lecture des LRU sans changer leur ordre).
+    fn check_short(&mut self) {
+        if !self.short_applies() {
+            return;
+        }
+        let stored = self.slots[self.short.block as usize].stored;
+        if !self.short.allows(stored) {
+            return;
+        }
+        // Ensemble des versions absent de la mémoire (réouverture, éviction) : le compte exact
+        // sera fait au lancement, sur les symboles relus.
+        let useful = self.trackers.peek(&self.short.block).map_or(stored, |t| {
+            t.usable_outside(self.short.padding(), self.lead)
+        });
+        if self.short.allows(useful) {
+            self.short.ready = true;
+        }
+    }
+
+    /// Travail de la voie courte, s'il y a lieu. Le bloc ne passe pas en DECODING et rien de
+    /// l'état ordinaire n'est touché ; une relecture en échec abandonne seulement la tentative.
+    fn next_short_job(&mut self, st: &mut dyn Storage) -> Option<DecodeJob> {
+        if !std::mem::take(&mut self.short.ready) || !self.short_applies() {
+            return None;
+        }
+        let block = self.short.block;
+        let symbols = match self.short_symbols(st, block) {
+            Ok(s) => s?,
+            Err(_) => {
+                self.short.counters.io_failures += 1;
+                self.short.failed(self.slots[block as usize].stored);
+                self.short.spend(1);
+                return None;
+            }
+        };
+        let useful = symbols.len() as u32;
+        if !self.short.allows(useful) {
+            // Relecture sans suite : comptée aussi, pour que rien n'échappe au plafond.
+            self.short.spend(1);
+            return None;
+        }
+        self.short.inflight = true;
+        self.short.counters.jobs += 1;
+        Some(DecodeJob {
+            session: self.id,
+            block,
+            record_len: self.record_len,
+            k: self.k,
+            chunk_len: self.chunk_len(block),
+            depth: self.depth,
+            root: self.manifest.merkle_root,
+            symbols,
+            padding: self.short.padding().clone(),
+            short: true,
+            stored_at_dispatch: useful,
+            max_attempts: self.max_attempts.min(self.short.budget()),
+            seed: u64::from(self.short.failures()) ^ u64::from_be_bytes(self.tag),
+        })
+    }
+
+    /// Symboles utiles du bloc (hors zone connue, version retenue), triés par ESI. Pris dans
+    /// l'image en mémoire si elle existe, sinon relus du magasin, sans rien ajouter aux LRU.
+    /// `None` si un symbole reçu contredit le bourrage : la voie est alors fermée.
+    #[allow(clippy::type_complexity)]
+    fn short_symbols(
+        &mut self,
+        st: &mut dyn Storage,
+        block: u32,
+    ) -> io::Result<Option<Vec<(u32, [u8; 256])>>> {
+        let lead = self.lead;
+        let mut read = Vec::new();
+        if self.slots[block as usize].stored > 0 && !self.hot.contains(&block) {
+            let Some(store) = self.store.as_mut() else {
+                return Ok(None);
+            };
+            store.read_block(st, block, &mut |esi, data| {
+                read.push(HotSym {
+                    esi,
+                    fp: fingerprint(data),
+                    data: *data,
+                });
+            })?;
+        }
+        let syms = self.hot.peek(&block).map_or(&read, |h| &h.syms);
+        for s in syms {
+            if self.short.contradicted_by(s.esi, &s.data) {
+                return Ok(None);
+            }
+        }
+        let mut rebuilt = Tracker::default();
+        let tracker = match self.trackers.peek(&block) {
+            Some(t) => t,
+            None => {
+                for s in syms {
+                    match rebuilt.classify(s.esi, s.fp) {
+                        Classify::New | Classify::NewVersion => rebuilt.insert(s.esi, s.fp, lead),
+                        Classify::Duplicate | Classify::TooManyVersions => {}
+                    }
+                }
+                &rebuilt
+            }
+        };
+        let mut out: Vec<(u32, [u8; 256])> = syms
+            .iter()
+            .filter(|s| {
+                !self.short.padding().contains(&s.esi)
+                    && tracker.usable_version(s.esi, lead) == Some(s.fp)
+            })
+            .map(|s| (s.esi, s.data))
+            .collect();
+        out.sort_unstable_by_key(|s| s.0);
+        // Copie identique relue du magasin (réécriture interrompue) : une seule compte.
+        out.dedup_by_key(|s| s.0);
+        Ok(Some(out))
+    }
+
+    /// Résultat de la voie courte : rend le record prouvé, ou prépare la tentative suivante.
+    fn apply_short(&mut self, r: DecodeResult) -> Option<Vec<u8>> {
+        self.short.inflight = false;
+        let c = &mut self.short.counters;
+        c.attempts += u64::from(r.attempts);
+        c.fec_failures += u64::from(r.fec_failures);
+        c.merkle_failures += u64::from(r.merkle_failures);
+        c.panics += u64::from(r.panicked);
+        // Un travail interrompu par une panique ne dit pas combien d'essais il a faits : tous.
+        self.short.spend(if r.panicked {
+            self.max_attempts
+        } else {
+            r.attempts
+        });
+        match r.verdict {
+            Verdict::Verified(record) => return Some(record),
+            Verdict::NeedMore => self.short.wait_one(r.stored_at_dispatch),
+            Verdict::Quarantine => self.short.failed(r.stored_at_dispatch),
+        }
+        self.check_short();
+        None
+    }
+
+    /// Commit d'un record prouvé par la voie courte. Les compteurs ordinaires reçoivent ce qu'y
+    /// aurait mis un décodage ordinaire réussi du premier coup. Une écriture en échec abandonne la
+    /// tentative sans suspendre la session ni rien compter : les règles ordinaires décideront à K
+    /// symboles. (`file.part` peut alors porter déjà les octets, prouvés, du chunk.)
+    fn commit_short(
+        &mut self,
+        st: &mut dyn Storage,
+        record: Vec<u8>,
+        useful: u32,
+        counters: &mut Counters,
+    ) -> Result<(), RxError> {
+        let verified = [(self.short.block, record)];
+        let (log_len, before) = (self.log.len(), counters.clone());
+        if self.write_chunks(&verified, counters).is_err() {
+            self.log.rewind(log_len);
+            *counters = before;
+            self.short.counters.io_failures += 1;
+            self.short.failed(useful);
+            return Ok(());
+        }
+        self.short.counters.successes += 1;
+        counters.decode_jobs += 1;
+        counters.decode_attempts += 1;
+        self.settle(st, &verified, counters)
+    }
+
+    pub(crate) fn short_counters(&self) -> ShortPathCounters {
+        self.short.counters
+    }
+
+    /// Retire la voie courte : récepteur aux règles d'avant l'ADR 0022 (essais internes).
+    #[cfg(test)]
+    pub(crate) fn disable_short_path(&mut self) {
+        self.short = ShortPath::disabled();
+    }
+
+    // ------------------------------------------------------------------ résultats
 
     /// Intègre les résultats de décodage ; les chunks prouvés sont écrits et commités. Tous
     /// les résultats sont traités même si l'un d'eux provoque une erreur d'E/S (la première
@@ -1668,10 +1958,19 @@ impl Session {
         counters: &mut Counters,
     ) -> Result<(), RxError> {
         let mut verified = Vec::new();
+        let mut short_verified = None;
         let mut first_err: Option<RxError> = None;
         for r in results {
             if r.session != self.id {
-                counters.stale_results += 1;
+                // L'ancien récepteur n'aurait pas lancé le travail de la voie courte : non compté.
+                counters.stale_results += u64::from(!r.short);
+                continue;
+            }
+            if r.short {
+                let useful = r.stored_at_dispatch;
+                if let Some(record) = self.apply_short(r) {
+                    short_verified = Some((record, useful));
+                }
                 continue;
             }
             self.inflight = self.inflight.saturating_sub(1);
@@ -1731,6 +2030,14 @@ impl Session {
                 first_err.get_or_insert(e);
             }
         }
+        // Sauf si les règles ordinaires viennent de prouver le même bloc.
+        if let Some((record, useful)) = short_verified {
+            if self.error.is_none() && self.chunk_state(self.short.block) != ChunkState::Verified {
+                if let Err(e) = self.commit_short(st, record, useful, counters) {
+                    first_err.get_or_insert(e);
+                }
+            }
+        }
         match first_err {
             Some(e) => Err(e),
             None => Ok(()),
@@ -1750,14 +2057,15 @@ impl Session {
         self.hot.remove(&block);
         self.frag_index.remove(&block);
         self.ready.remove(&block);
+        self.forget_records(block);
         let slot = &mut self.slots[block as usize];
-        let before = slot.useful(self.k);
-        slot.stored = 0;
-        slot.frags = 0;
         slot.q_rounds = 0;
         slot.retry_at = 0;
-        self.retally(block, before);
         self.set_state(block, ChunkState::Missing);
+        if block == self.short.block {
+            self.short.reset();
+            self.check_short();
+        }
         Ok(())
     }
 
@@ -1791,8 +2099,18 @@ impl Session {
             self.suspend(&e.to_string());
             return Err(e);
         }
+        self.settle(st, &verified, counters)
+    }
+
+    /// Chunks prouvés et écrits : états, compteurs, enregistrements devenus inutiles.
+    fn settle(
+        &mut self,
+        st: &mut dyn Storage,
+        verified: &[(u32, Vec<u8>)],
+        counters: &mut Counters,
+    ) -> Result<(), RxError> {
         let mut groups = BTreeSet::new();
-        for (b, _) in &verified {
+        for (b, _) in verified {
             let b = *b;
             counters.decode_successes += 1;
             counters.chunks_committed += 1;
@@ -1994,6 +2312,10 @@ impl Session {
             self.set_state(b, st);
             self.slots[b as usize].retry_at = 0;
             self.check_ready(b);
+            if b == self.short.block {
+                self.short.reset();
+                self.check_short();
+            }
         }
         Ok(bad.len() as u32)
     }

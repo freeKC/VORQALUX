@@ -20,8 +20,9 @@ use crate::types::*;
 /// Majeur de l'ABI (un seul espace de numéros avec le JNI).
 pub const ABI_MAJOR: u32 = 3;
 /// Mineur (3.1 : `profile_details` du JSON d'identité ; les autres ajouts de la 3.1 sont du
-/// côté de la réception ; une seule paire majeure.mineure pour les deux bibliothèques).
-pub const ABI_MINOR: u32 = 1;
+/// côté de la réception ; 3.2 : rien ne change à l'émission ; une seule paire majeure.mineure
+/// pour les deux bibliothèques).
+pub const ABI_MINOR: u32 = 2;
 /// `(majeur << 16) | mineur`.
 pub const ABI: u32 = (ABI_MAJOR << 16) | ABI_MINOR;
 

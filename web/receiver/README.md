@@ -139,7 +139,7 @@ contrôle, ni caractère de sens d'écriture, qui pourrait maquiller une extensi
 | `vorqalux-state` | changement d'état | `state` |
 | `vorqalux-camera` | caméra ouverte | `width`, `height`, `frameRate` (réglages rendus par le navigateur), `label`, `path`, `lowResolution` |
 | `vorqalux-question` | « Recevoir ce fichier ? » posée (de nouveau à chaque nouvelle question) | `name`, `size` |
-| `vorqalux-progress` | pourcentage changé | `percent` (jamais 100 avant la fin), `verifiedBytes`, `size`, `symbolsUseful`, `symbolsNeeded` |
+| `vorqalux-progress` | pourcentage changé | `percent` (jamais 100 avant la fin, jamais en recul pour un même fichier), `verifiedBytes`, `size`, `symbolsUseful`, `symbolsNeeded` (bourrage connu du dernier morceau déduit, ADR 0022 ; leur égalité ne veut pas dire fichier reçu) |
 | `vorqalux-file` | fichier reçu et vérifié | `name`, `safeName`, `size`, `sha256`, `blob` |
 | `vorqalux-error` | caméra refusée ou erreur | `where` (`camera`, `init`, `worker`, `open`, `frame`, `export`, `receiver`…), `message` |
 

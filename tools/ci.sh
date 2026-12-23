@@ -36,6 +36,11 @@
 #      2026-12-18) : oracle Python indépendant de la règle du contenu livré (ADR 0019), relu sur
 #      les vecteurs écrits à la main et sur le corpus engendré ; sans python dans le PATH : NOT
 #      RUN au bilan (les autres contrôles Python échouent alors de toute façon).
+#      Même étape depuis le lot 1 de l'ADR 0022 : python crates/rx/tests/petits_contenus/oracle.py
+#      --check   BLOQUANT : encodeur RaptorQ réécrit depuis le texte de la RFC 6330 ; symboles émis
+#      et symbole auquel le récepteur doit finir un petit contenu (vecteurs relus par l'essai Rust
+#      crates/rx/tests/petits_contenus.rs, joué à l'étape 3, ou seul avec --rapide : étape
+#      recepteur_oracle).
 #   5 septies. python tools/check_chemins_essais.py  BLOQUANT (IND-I1-34) : aucune lettre de
 #      lecteur en dur (« D:/… », « C:\\… ») dans les littéraux de chaîne du code Rust de crates/,
 #      apps/ et examples/ (hors Windows, ce serait un dossier relatif créé dans l'arbre source par
@@ -271,6 +276,8 @@ if [ "$wasm_seul" = 0 ]; then
   etape clippy oui cargo clippy --workspace ${hors_windows[@]+"${hors_windows[@]}"} --all-targets --locked --offline -j "$j" -- -D warnings
   if [ "$rapide" = 1 ]; then
     bilan+=("tests : NOT RUN (--rapide)"); echo "   tests : NOT RUN (--rapide)"
+    # Seul essai Rust gardé : le récepteur réel contre l'oracle des petits contenus (ADR 0022).
+    etape recepteur_oracle oui cargo test -p vq-rx --test petits_contenus --locked --offline -j "$j"
   else
     etape tests oui cargo test --workspace ${hors_windows[@]+"${hors_windows[@]}"} --locked --offline --no-fail-fast -j "$j" -- --test-threads="$j"
     grep "^test result" "$sortie/tests.txt" \
@@ -305,9 +312,13 @@ if [ "$wasm_seul" = 0 ]; then
   if command -v python > /dev/null 2>&1; then
     etape oracle_contenu_livre oui py crates/rx/tests/contenu_livre/oracle.py --check
     tail -2 "$sortie/oracle_contenu_livre.txt" | sed 's/^/      /'
+    etape oracle_petits_contenus oui py crates/rx/tests/petits_contenus/oracle.py --check
+    tail -2 "$sortie/oracle_petits_contenus.txt" | sed 's/^/      /'
   else
     bilan+=("oracle_contenu_livre : NOT RUN (python absent du PATH)")
     echo "   oracle_contenu_livre : NOT RUN (python absent du PATH)"
+    bilan+=("oracle_petits_contenus : NOT RUN (python absent du PATH)")
+    echo "   oracle_petits_contenus : NOT RUN (python absent du PATH)"
   fi
 fi
 etapes_wasm

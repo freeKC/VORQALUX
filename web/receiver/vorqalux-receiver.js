@@ -545,12 +545,13 @@ function containRect(vw, vh, ew, eh) {
   return [(ew - w) / 2, (eh - h) / 2, w, h];
 }
 
-/** Pourcentage montré : symboles réunis sur symboles nécessaires, jamais 100 avant la fin. */
+/** Pourcentage montré : symboles réunis sur symboles nécessaires, jamais 100 avant la fin, jamais sous
+ *  `floor`, le pourcentage déjà montré pour ce fichier (le compte baisse si un morceau est purgé). */
 function percentOf(st) {
   if (st.phase === "complete") return 100;
   const f = st.file;
   if (!f || !f.symbols_needed) return 0;
-  return Math.min(99, Math.floor((100 * f.symbols_useful) / f.symbols_needed));
+  return Math.min(99, Math.max(st.floor || 0, Math.floor((100 * f.symbols_useful) / f.symbols_needed)));
 }
 
 /** Réglages de la caméra recopiés dans le diagnostic, sans identifiant de l'appareil. */
@@ -900,6 +901,7 @@ class VorqaluxReceiver extends BaseElement {
     // Image partie avant la réponse du visiteur : sa question est déjà réglée.
     if (st.phase === "question" && st.question && st.question.seq === this._answeredSeq) return;
     const prev = this._status;
+    if (prev && prev.phase !== "complete" && prev.file && st.file && prev.file.manifest_id === st.file.manifest_id) st.floor = percentOf(prev);
     this._status = st;
     if (st.phase === "error") { this.#fail("receiver", st.error || "erreur du récepteur"); return; }
     if (st.phase === "complete") {

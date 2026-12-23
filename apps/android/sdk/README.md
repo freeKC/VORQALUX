@@ -2,7 +2,7 @@
 
 Module Android `:sdk` (bibliothèque AAR) au-dessus des bibliothèques natives `vorqalux_rx`
 (réception) et `vorqalux_tx` (émission), par JNI, ABI 3 expérimentale : le SDK demande la 3.0 au
-moins, les bibliothèques du dépôt sont en 3.1 (`docs/adr/0018-abi-c-experimentale.md`, même
+moins, les bibliothèques du dépôt sont en 3.2 (`docs/adr/0018-abi-c-experimentale.md`, même
 numéro d'ABI que l'interface C `vorqalux.h`).
 L'application VORQALUX (`:app`) n'en dépend PAS encore : elle garde son JNI historique jusqu'à
 la bascule (étape MIG-10f).

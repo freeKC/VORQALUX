@@ -339,8 +339,11 @@ final class ReceiveMeter {
         }
         let complete = needed > 0 && collected >= needed
         let remaining: Int64? = (fileKey == nil || needed <= 0 || complete) ? nil : remainingSeconds(needed - collected)
+        // Symboles réunis ne veut pas dire fichier reçu : si le bourrage connu n'a pas suffi, le cœur
+        // continue de recevoir à 99 % (ADR 0022). Seuls les octets prouvés arrêtent la surveillance.
+        let received = complete && progress.verifiedBytes >= progress.fileSize
         let signal: RxSignal
-        if fileKey == nil || complete {
+        if fileKey == nil || received {
             signal = .ok
         } else if nowMs - lastAllAtMs > ReceiveMeter.lostMs {
             signal = .lost

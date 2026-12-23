@@ -8,8 +8,8 @@ image source change.
 
 Sources (dans le dépôt, jamais modifiées) :
 - assets/brand/app-icon-dark.png : icônes 32, 180, 192 et 512 px ;
-- apps/android/store/images/phone/<langue>/ : captures de l'application Android (interface en
-  français, identiques dans les deux dossiers) et deux schémas portrait traduits (principe,
+- apps/android/store/images/phone/<langue>/ : captures de l'application Android (celles de
+  fr-FR sont reprises pour les deux langues du site) et deux schémas portrait traduits (principe,
   appareils) ;
 - assets/diagrams/07-principe-<langue>.png : schéma de principe paysage.
 
@@ -30,7 +30,7 @@ TRAVAUX = [
     ("app-home", "{d}/01-accueil.png", 420, False),
     ("app-send", "{d}/02-envoi.png", 960, False),
     ("app-sent", "{d}/03-envoi-termine.png", 960, False),
-    # « À propos » (04-a-propos.png) n'est plus repris : l'écran affiche « Prototype de recherche ».
+    # « À propos » (04-a-propos.png) n'est pas repris.
     ("app-principle-{l}", "{d}/00a-principe.png", 420, True),
     ("app-devices-{l}", "{d}/00b-appareils.png", 420, True),
 ]

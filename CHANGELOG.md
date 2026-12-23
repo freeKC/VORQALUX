@@ -29,6 +29,8 @@ added on 2026-12-21.
 - Windows application 0.3.0: signed installer published as the GitHub release `windows-v0.3.0`.
 - Prepared on 2026-12-22, not published yet: Windows application 0.3.2 and Android application
   0.3.5 (versionCode 9). The published versions stay Windows 0.3.1 and Android 0.3.4.
+  Both will be prepared again with the small contents, under the same numbers, before any
+  publication (decision of the project owner, 2026-12-23).
 - Web sender 0.4.0 online on vorqalux.com since 2026-12-21 (Try and home pages, French and
   English); its archive is the GitHub release `web-v0.4.0`. The speed choices offered on the site
   do not change ("Fast" preselected, "Standard" as fallback, no "Webcam" choice). Physical
@@ -72,6 +74,58 @@ added on 2026-12-21.
 
 ### Added
 
+- Receiving core, small contents (2026-12-22, not released; ADR 0022,
+  accepted by the project owner on 2026-12-23): the receiver knows the file size from the manifest, so it no
+  longer waits for the zero padding that follows a file shorter than its 262,144-byte block. In
+  automated tests on symbol sequences without loss or corruption, a 55-byte text is rebuilt from 1
+  useful symbol instead of 1,024, 10 KiB from 40, 100 KiB from 400; no gain from 261,889 bytes to
+  256 KiB, and little beyond. Tried in one session on
+  2026-12-23 (one phone held by hand, one laptop webcam, 1 to 5 takes per case, acceptance
+  automatic, all files identical by SHA-256). After acceptance, with the new receiver: 55-byte text
+  in 0.02 to 0.05 s, 10 KiB in 1.4 to 2.4 s; with the previous one, 46 to 53 s and 62 s. 100 KiB took
+  23 to 45 s, over the 20 s limit set beforehand, with the expected number of symbols (about 400).
+  Those takes are not conclusive: the webcam was left by mistake at 1280 x 720 with automatic
+  exposure instead of the recommended settings. The takes are to be done again, no date set
+  (`research/reports/SEANCE_petits_contenus_2026-12-23.md`). Not run: a small content received by
+  the phone, the iPhone, the web receiver. Nothing changes in what
+  senders show, in the format, in the files of the store, or in the signatures of the C and JNI
+  interfaces (their numbers change, see ABI 3.2 below). From 1,024
+  symbols on (1,025 to 1,028 for files of several blocks) the previous rules apply. With synchronous
+  decoding, the new receiver never needs more symbols than the previous one; with decoding threads
+  and several corrupted symbols, a reception can end a little later or earlier (worst case seen: 267
+  symbols, 0.27 s). The extra decoding work is capped at 180 attempts per block between two purges.
+  The Merkle proof and the SHA-256 of the whole file are still checked before anything is published.
+- Receiving progress, small contents (2026-12-23, not released; ADR
+  0022): **the values of `symbols_needed` and `symbols_useful` change** in the progress of the
+  core, of the C interface (`vqrx_progress_info`), of the JNI bindings and of the JSON snapshots; no
+  signature, structure or field changes, and the change is announced by ABI 3.2 (next entry). `symbols_needed` no
+  longer counts the zero padding of the last chunk, which the receiver already knows: 1 instead of
+  1,024 for a 55-byte text or an empty file, 40 for 10 KiB, 1,202 instead of 2,050 for 300 KiB; it is
+  fixed during a session. `symbols_useful` leaves out the same padding and never exceeds
+  `symbols_needed`. What a host must know: equal values do not mean that the file is received. When
+  the known padding is not enough (non-zero padding received, limit of 180 attempts reached,
+  corrupted symbols), both values stay equal while the reception goes on, possibly without end if the
+  emission is inconsistent; the file is received and verified when the state is `COMPLETE`
+  (`VQRX_STATE_COMPLETE`), whereas `VQRX_PROGRESS_FINISHED` only says that `vqrx_finalize` was called.
+  `symbols_useful` goes down only when symbols are given up (block purged, chunk altered on disk), as
+  before. A host that computed the number of symbols itself (1,024 or more per chunk) no longer finds
+  the same total.
+- C interface, ABI 3.2 (2026-12-23, development branch, not released; `VQ_ABI_MINOR` 2, still
+  experimental), and JNI interface 2.7 of the Android application. No signature, structure, field,
+  status code or macro other than `VQ_ABI_MINOR` changes, and the frozen list of the JNI functions
+  of `RxNative` is the same. What a host written for 3.1 sees change, on the receiving side only:
+  - the meaning of `symbols_needed` and `symbols_useful` (previous entry);
+  - the moment a small file ends: it can be complete before 1,024 symbols have been received;
+  - the `host` field of a received link (`vqrx_classify_delivered`), in ASCII lower case. This
+    change entered the public sources under the number 3.1, between two snapshots of 2026-12-22,
+    without a change of number: "3.1" alone does not tell which form a build gives. 3.2 is the
+    first number that guarantees it. The same holds for the JNI interface: 2.6 exists in both
+    forms, 2.7 guarantees lower case.
+  `vqrx_check_abi` and `vqtx_check_abi` accept 3.0, 3.1 and 3.2: a host that relies on these values
+  asks for 3.2. A change of meaning announced by a minor number, not a major one: confirmed by the
+  project owner on 2026-12-23 (`docs/adr/0018-abi-c-experimentale.md`). Tried on Windows with MSVC
+  and on Linux with gcc 15.2; not run: the XCTest suite on iOS (no Mac). No tag
+  and no binary carries more than 3.0.
 - C interface, ABI 3.1 (2026-12-21, not released; `VQ_ABI_MINOR` 1, still experimental). Only
   additions to 3.0, asked for by the first integrator: no signature, structure, field or status
   code of 3.0 changes, no macro value other than `VQ_ABI_MINOR`, and a program written for 3.0
@@ -160,9 +214,11 @@ added on 2026-12-21.
 
 ### Android application
 
-- 0.3.5 (versionCode 9; prepared on 2026-12-22, not published yet): English interface, site of a
-  received link in lower case, rebuilt native libraries. No new permission, no other change in the
-  application since 0.3.4. Details below.
+- 0.3.5 (versionCode 9; prepared on 2026-12-22, not published yet; to be prepared again with the
+  small contents, decision of 2026-12-23): English interface, site of a
+  received link in lower case, rebuilt native libraries, and a refusal instead of a crash when a
+  shared file cannot be read. No new permission, no other change in the application since 0.3.4.
+  Details below.
 - 0.3.5, native libraries: both are rebuilt from the code of this version, for `arm64-v8a` and
   `x86_64`. `libvq_ffi.so` (receive, JNI interface 2.6 unchanged) brings the site of a received
   link in lower case on the "Link received" screen; the full address keeps the case received
@@ -177,6 +233,19 @@ added on 2026-12-21.
   application through a laptop webcam, SHA-256 identical. Not tried: the packages of 0.3.5
   themselves, any release build of this code, the French interface of that package, a change of
   language while the application runs, the `x86_64` libraries, any other phone.
+- 0.3.5, sharing from another app (IND-I2-35, 2026-12-23, added after the packages of 2026-12-22):
+  when another app shares a file that it gives VORQALUX no right to read, the application no longer
+  crashes. It opens the Send screen on the existing refusal ("VORQALUX cannot read what was shared.
+  Save the file, then choose it from Send.", also in French). The crash, seen on a Galaxy S24+ on
+  2026-12-23 with a debug package, came from handing on to the Send screen a read permission that
+  the application did not hold: Android refuses this with a `SecurityException` that was not
+  caught. A shared file that becomes unreadable later (permission withdrawn, file deleted, reading
+  interrupted) did not crash; it now gets the same refusal instead of "The file could not be read.
+  Choose another one.", which stays for a file chosen in the application. JVM tests of the
+  application on 2026-12-23: 341 pass, 0 fail, 0 skipped. Seen on a Galaxy S24+
+  on 2026-12-23 with two debug packages: the same share command stops the application before the
+  fix (`SecurityException` in the crash log) and shows the refusal after it, with no crash logged.
+  Not run on the phone with the fixed package: an ordinary share of a readable file, and of a text.
 - 0.3.5, English interface (IND-I2-26). The texts of the everyday path
   (home, About, Receive, Send, sharing from another app, the received text and link screen, every
   error message and piece of advice) exist in French and in English, and so does the flashing screen
@@ -343,7 +412,8 @@ added on 2026-12-21.
 
 ### Windows application
 
-- 0.3.2 (prepared on 2026-12-22, not published yet): "Texte reçu" / "Lien reçu" screen, copy
+- 0.3.2 (prepared on 2026-12-22, not published yet; to be prepared again with the small contents,
+  decision of 2026-12-23): "Texte reçu" / "Lien reçu" screen, copy
   button that says "Copié", copy of a name already taken numbered before the extension. The
   interface stays in French. Tried on real hardware on 2026-12-22 with an executable of an earlier
   revision (`885416a`, still numbered 0.3.1), once each: a link and a text received from a phone
@@ -386,6 +456,10 @@ added on 2026-12-21.
 
 ### Changed
 
+- Applications (sources, 2026-12-23, not released): on Android and iPhone the "signal lost" and "move
+  closer" messages stay active at 99 % until the bytes are proven; on Windows no remaining time is
+  shown once every symbol is there; in the Web receiver (prototype) the percentage never goes down
+  for the same file. The durations shown when sending do not change.
 - Name of the copy when a received file has a name already taken in the output folder
   (`vq-webcam-rx --out`, and the reception folder of the Windows application from 0.3.2; written on
   2026-12-22, not published yet): `partage (1).txt`, then `partage (2).txt`, instead of

@@ -211,6 +211,21 @@ final class ReceiveFlowTests: XCTestCase {
         XCTAssertEqual(m.update(nowMs: 3_200, fileKey: "f", progress: p, signals: s).signal, .ok)
     }
 
+    /// Petit fichier (ADR 0022) : son seul symbole est réuni, rien n'est prouvé ; le signal reste surveillé.
+    func testSmallFileKeepsWatchingTheSignalUntilBytesAreProven() {
+        let m = ReceiveMeter()
+        var p = RxProgress()
+        p.fileSize = 55
+        p.symbolsNeeded = 1
+        p.symbolsUseful = 1
+        var s = SnapshotSignals()
+        s.allSymbols = 5
+        XCTAssertEqual(m.update(nowMs: 0, fileKey: "f", progress: p, signals: s).percent, 99)
+        XCTAssertEqual(m.update(nowMs: 3_100, fileKey: "f", progress: p, signals: s).signal, .lost)
+        p.verifiedBytes = 55
+        XCTAssertEqual(m.update(nowMs: 3_200, fileKey: "f", progress: p, signals: s).signal, .ok)
+    }
+
     func testSnapshotSignals() {
         let json = #"{"state":"RECEIVING","ingest":{"symbols":42},"blocks":{"shown":10,"decoded":7},"final_file":null,"throughput":{"resumed_verified_bytes":5}}"#
         let s = SnapshotSignals.parse(json)

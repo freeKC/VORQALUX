@@ -54,10 +54,11 @@ fn attendre(s: &FastSession, n: u64) -> FastSnapshot {
 /// tour CALCULÉS par le module).
 fn emission_lue(speed: Speed, canvas: (usize, usize), data: &[u8], max: u64) -> (u64, String, f64) {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!(
-        "vq-web-reception-{}-{}x{}-{}",
+        "vq-web-reception-{}-{}x{}-{}-{}",
         speed.name(),
         canvas.0,
         canvas.1,
+        data.len(),
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&dir);
@@ -149,14 +150,14 @@ fn les_deux_vitesses_sont_lues_par_la_session_android_par_defaut() {
 }
 
 /// Vitesse « webcam » (émetteur Web 0.4, programme à un type `c6:0x16`) : mêmes conditions, canvas
-/// 1920 × 1080 (zone 1904 × 1064, c6:0 au module 20), fichier de 20 000 octets. SIMULATION
-/// seulement : aucune webcam n'a filmé ce programme émis par un navigateur. Le récepteur attend
-/// lui aussi les symboles d'un chunk ENTIER (K du manifeste, 1 024 symboles de 256 octets) même
-/// pour ce petit fichier de 79 symboles : il finit dans le premier tour, à moins de 10 % de sa
-/// fin (le quota d'un tour est (K + 2) × 1,1), et non après une quarantaine d'états.
+/// 1920 × 1080 (zone 1904 × 1064, c6:0 au module 20). SIMULATION seulement : aucune webcam n'a filmé
+/// ce programme émis par un navigateur. Fichier d'un chunk PLEIN (262 144 octets), parce que la
+/// borne mesure le débit, pas la voie courte de l'ADR 0022 : le récepteur a besoin des K = 1 024
+/// symboles et finit dans le premier tour, à moins de 10 % de sa fin (le quota d'un tour est
+/// (K + 2) × 1,1).
 #[test]
 fn la_vitesse_webcam_est_lue_par_la_session_android_par_defaut() {
-    let data = fichier(20_000);
+    let data = fichier(262_144);
     let (n, programme, tour) = emission_lue(Speed::Webcam, (1920, 1080), &data, 3000);
     println!(
         "webcam 1920x1080 : programme {programme}, fichier de {} octets complet à l'image {n} ; tour CALCULÉ {tour:.1} états",
@@ -166,6 +167,23 @@ fn la_vitesse_webcam_est_lue_par_la_session_android_par_defaut() {
     let r = n as f64 / tour;
     assert!(
         (0.85..=1.0).contains(&r),
+        "fichier complet à l'image {n} pour un tour de {tour:.1} états"
+    );
+}
+
+/// Même vitesse, petit fichier (20 000 octets, 79 symboles) : le récepteur connaît le bourrage qui
+/// suit (ADR 0022) et finit bien avant la fin du tour, dont la durée, elle, ne change pas.
+#[test]
+fn un_petit_fichier_finit_bien_avant_un_tour() {
+    let data = fichier(20_000);
+    let (n, programme, tour) = emission_lue(Speed::Webcam, (1920, 1080), &data, 3000);
+    println!(
+        "webcam 1920x1080 : programme {programme}, fichier de {} octets complet à l'image {n} ; tour CALCULÉ {tour:.1} états",
+        data.len()
+    );
+    assert_eq!(programme, "c6:0");
+    assert!(
+        (n as f64) < tour / 5.0,
         "fichier complet à l'image {n} pour un tour de {tour:.1} états"
     );
 }

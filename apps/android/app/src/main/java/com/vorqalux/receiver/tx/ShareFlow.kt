@@ -1,6 +1,8 @@
 package com.vorqalux.receiver.tx
 
 import com.vorqalux.receiver.start.PlainText
+import java.io.IOException
+import java.util.concurrent.CancellationException
 
 /**
  * Partage reçu d'une autre application (« Partager », VORQALUX) : règles pures, testées en JVM
@@ -41,6 +43,7 @@ object ShareFlow {
     const val REFUSED_EMPTY = "partage vide (ni fichier ni texte)"
     const val REFUSED_SCHEME = "schéma d'URI refusé"
     const val REFUSED_TEXT_TOO_LONG = "texte trop long"
+    const val REFUSED_UNREADABLE = "fichier partagé illisible"
 
     /**
      * Analyse de l'intention : [action], schéma de l'URI de `EXTRA_STREAM` ([streamScheme], null
@@ -87,6 +90,63 @@ object ShareFlow {
         if (!p.startsWith("$root/")) return false
         val rel = p.removePrefix("$root/")
         return !(rel == "Android" || rel.startsWith("Android/data") || rel.startsWith("Android/obb") || rel.split('/').any { it == ".." })
+    }
+
+    /**
+     * Ouvre l'écran Envoyer par [launch] pour le partage [request] ; si le système refuse ce
+     * lancement, [refuse] reçoit le motif ([launchRefusal]) et l'ouvre sur l'écran de refus. Le refus attendu est `SecurityException` (droit de
+     * lecture de l'URI non détenu, donc impossible à transmettre) ; toute `RuntimeException` est
+     * prise, parce que l'intention reçue vient d'une autre application et qu'elle peut faire échouer
+     * le lancement autrement (URI démesurée). Un échec de [refuse] n'est pas masqué.
+     */
+    inline fun forward(request: Request, launch: () -> Unit, refuse: (reason: String) -> Unit) {
+        val error = try {
+            launch()
+            null
+        } catch (e: RuntimeException) {
+            e
+        }
+        if (error != null) refuse(launchRefusal(request, error))
+    }
+
+    /**
+     * Motif d'un lancement refusé. Un texte seul ne porte aucune URI : seule sa taille, bornée par le
+     * système, peut faire échouer le lancement, et le conseil ne doit pas parler d'un fichier illisible.
+     */
+    fun launchRefusal(request: Request, e: Throwable): String =
+        if (request is Request.Text) "$REFUSED_TEXT_TOO_LONG (${detail(e)})" else unreadable(e)
+
+    /** Motif de refus d'un partage illisible, avec le détail technique (borné) de [e]. */
+    fun unreadable(e: Throwable): String = "$REFUSED_UNREADABLE (${detail(e)})"
+
+    private fun detail(e: Throwable): String = e.javaClass.simpleName + e.message?.let { " : " + it.take(MAX_DETAIL_CHARS) }.orEmpty()
+
+    /** Longueur gardée du message d'une exception, qui peut venir d'une autre application. */
+    private const val MAX_DETAIL_CHARS = 300
+
+    /** La SOURCE n'a pas pu être lue (nom, taille, ouverture, lecture), par opposition à la copie privée. */
+    class SourceUnreadable(override val cause: Exception) : IOException(cause.message, cause)
+
+    /** Exécute [block], une lecture de la source ; son échec devient [SourceUnreadable] (l'annulation passe telle quelle). */
+    inline fun <T> readingSource(block: () -> T): T = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        throw SourceUnreadable(e)
+    }
+
+    /**
+     * Message de l'écran Envoyer quand la copie du fichier échoue. Fichier reçu par un partage
+     * ([shared]) dont la source est illisible (droit absent ou retiré entre le partage et la
+     * lecture, fichier disparu) : même refus que les autres partages illisibles. Sinon (fichier du
+     * sélecteur, place insuffisante, écriture de la copie) : message de la copie.
+     */
+    fun copyFailure(shared: Boolean, e: Exception): String {
+        val origin = (e as? SourceUnreadable)?.cause
+        if (shared && origin != null) return SendViewModel.SHARE_PREFIX + unreadable(origin)
+        val shown = origin ?: e
+        return "${SendTroubles.COPY_FAILED} : ${shown.message ?: shown.javaClass.simpleName}"
     }
 
     /** Ce qu'il faut faire d'un nouveau partage selon la phase de l'écran Envoyer. */

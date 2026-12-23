@@ -380,7 +380,7 @@ class SendActivity : ComponentActivity() {
         }
         when {
             refusal != null -> vm.failShare(refusal)
-            uri != null -> vm.chooseFile(uri)
+            uri != null -> vm.chooseFile(uri, shared = true)
             text != null -> vm.chooseText(i.getStringExtra(EXTRA_SHARE_NAME) ?: ShareFlow.DEFAULT_TEXT_NAME, text)
             else -> vm.failShare(ShareFlow.REFUSED_EMPTY)
         }

@@ -104,19 +104,28 @@ fn attendus_derives_des_vecteurs_figes() {
     // relu depuis le stockage de SHA-256 égal à celui de la source, identique octet pour octet ;
     // le stockage ne garde que le manifeste, le journal et le fichier publié (magasin de symboles
     // supprimé à la finalisation).
-    assert_eq!(
-        valeur(&a, "reconstruction-memoire-sha256"),
-        valeur(&a, "reconstruction-memoire-source-sha256")
-    );
-    assert!(valeur(&a, "reconstruction-memoire-bilan")
-        .ends_with("30000 octets publiés, identique à la source : oui"));
-    let stockage: Vec<&str> = valeur(&a, "reconstruction-memoire-stockage")
-        .split(' ')
-        .collect();
-    assert_eq!(stockage.len(), 3);
-    assert!(stockage[0].ends_with("/commits.log:116"));
-    assert!(stockage[1].ends_with("/final/demo-memoire.bin:30000"));
-    assert!(stockage[2].ends_with("/manifest.bin:256"));
-    // Toutes les lignes d'attendu.txt ont été contrôlées (3 + 15 + 2 + 1 + 2 + 4).
-    assert_eq!(a.len(), 27);
+    // Deux cas : un chunk plein, reçu sur plusieurs états ; un petit fichier, fini plus tôt (ADR 0022).
+    let mut decodes = Vec::new();
+    for (cas, taille) in [
+        ("reconstruction-memoire", 262_144),
+        ("reconstruction-petit", 30_000),
+    ] {
+        let v = |suffixe: &str| valeur(&a, &format!("{cas}-{suffixe}"));
+        assert_eq!(v("sha256"), v("source-sha256"));
+        let bilan = v("bilan");
+        assert!(bilan.ends_with(&format!(
+            "{taille} octets publiés, identique à la source : oui"
+        )));
+        let mots: Vec<&str> = bilan.split(' ').collect();
+        decodes.push(mots[3].parse::<u32>().expect("états décodés"));
+        let stockage: Vec<&str> = v("stockage").split(' ').collect();
+        assert_eq!(stockage.len(), 3);
+        assert!(stockage[0].ends_with("/commits.log:116"));
+        assert!(stockage[1].ends_with(&format!("/final/demo-memoire.bin:{taille}")));
+        assert!(stockage[2].ends_with("/manifest.bin:256"));
+    }
+    // 126 symboles par état : K = 1024 demande au moins 9 états.
+    assert!(decodes[0] >= 9 && decodes[1] < decodes[0], "{decodes:?}");
+    // Toutes les lignes d'attendu.txt ont été contrôlées (3 + 15 + 2 + 1 + 2 + 4 + 4).
+    assert_eq!(a.len(), 31);
 }

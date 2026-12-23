@@ -168,12 +168,13 @@ l'élément ; aucun n'a été essayé dans une vue web embarquée. La propriét�
 Depuis la version 0.4.0, `vorqalux-lap` part à chaque tour achevé du carrousel, à l'affichage de
 l'état qui porte le dernier groupe de symboles du tour. Un tour donne à chaque chunk le quota d'un
 chunk entier de 256 Kio, (K + 2) × 1,1 symboles avec K = 1 024, même pour le dernier chunk, plus
-court, ou pour le chunk unique d'un petit fichier ; le récepteur attend lui aussi K + 2 symboles
-par chunk, si bien qu'un tour reçu sans perte suffit, avec 10 % de marge sur ce qu'attend le
-récepteur, pas sur la taille du fichier. Exemple tiré des essais : un fichier de 20 000 octets en
-vitesse `webcam`, dans une zone 1904 × 1064, a un tour de 565,5 états (28 s environ), et la
-session de réception de l'application Android le reconstruit, en simulation à image directe, à
-l'image 515. Son champ `laps`, comme la propriété `laps`, cumule les tours d'un fichier préparé à
+court, ou pour le chunk unique d'un petit fichier. Les récepteurs publiés à ce jour (Android 0.3.4,
+iPhone 0.3.2, Windows 0.3.1) attendent toujours les K symboles du chunk, même pour un petit
+fichier : pour eux, rien ne change, et un tour reçu sans perte suffit, avec 10 % de marge. Le
+récepteur des sources, non publié, peut reconstruire un petit fichier plus tôt (ADR 0022) : vu en simulation,
+et essayé une fois par webcam le 2026-12-23
+([rapport](../../../research/reports/SEANCE_petits_contenus_2026-12-23.md)). L'émission est la même dans
+les deux cas. Son champ `laps`, comme la propriété `laps`, cumule les tours d'un fichier préparé à
 travers les arrêts, les reprises et les changements de taille ; un tour interrompu par un arrêt
 n'est pas compté. Pour arrêter après un nombre de tours réels plutôt qu'au bout d'un temps,
 appelez `stop()` quand `laps` l'atteint. En vitesse `webcam`, un tour qui suit une reprise

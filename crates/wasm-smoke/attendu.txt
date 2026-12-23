@@ -21,6 +21,9 @@
 #     natif le 2026-12-13 ; depuis MIG-9e (2026-12-13), le flux d'états est produit par la session
 #     d'émission et le producteur d'états FF1 de vq-sched (sans features) au lieu d'être construit
 #     par la démonstration : mêmes valeurs (calcul natif, test natif inchangé et vert).
+#     Depuis le 2026-12-23 (ADR 0022) : ce cas de 30 000 octets s'appelle reconstruction-petit-* (mêmes
+#     SHA-256, moins d'états) et reconstruction-memoire-* est un chunk plein de 262 144 octets ; valeurs
+#     relevées ce jour par le calcul natif et par le module.
 crc32c-123456789 e3069283
 manifeste-v1-id 3cae81ac4aa005396ab48a50b2d184a8e259e112f043cf42209842071190e238
 merkle-trois-chunks-racine e31de760e24057a88e0aa4638818092eba13a5d6416c79479c79e363cc4bece3
@@ -44,7 +47,11 @@ reception-ff1-1-etats 1 état(s), 9 bloc(s) décodé(s), 0 perdu(s)
 vq-frame-copie-luma8 5ee78e2f
 raptorq-k40-reparation-sha256 d2739cc21b23e245a266b4d0ef299e8a1d8bf3c77a7621ad3b9c3ff7a1a4236e
 raptorq-k40-aller-retour ok
-reconstruction-memoire-source-sha256 4c9ce5c42db88c6584aca096a742bbcb6f1786f175d0e973bc2bc5782d5c33f7
-reconstruction-memoire-sha256 4c9ce5c42db88c6584aca096a742bbcb6f1786f175d0e973bc2bc5782d5c33f7
-reconstruction-memoire-bilan 11 état(s) émis, 9 décodé(s), 30000 octets publiés, identique à la source : oui
-reconstruction-memoire-stockage sessions/896c8f89b02c1aa952d2f18d6e155aa9276f354374857602f300a97593194053/commits.log:116 sessions/896c8f89b02c1aa952d2f18d6e155aa9276f354374857602f300a97593194053/final/demo-memoire.bin:30000 sessions/896c8f89b02c1aa952d2f18d6e155aa9276f354374857602f300a97593194053/manifest.bin:256
+reconstruction-memoire-source-sha256 0be0035184e2a6e653338086b2ca90624e76cd29bafae1f051c7b41975420434
+reconstruction-memoire-sha256 0be0035184e2a6e653338086b2ca90624e76cd29bafae1f051c7b41975420434
+reconstruction-memoire-bilan 11 état(s) émis, 9 décodé(s), 262144 octets publiés, identique à la source : oui
+reconstruction-memoire-stockage sessions/83669d9446870b647c5f1972595a68a62cac9760b4e85cd927476de89534b9d8/commits.log:116 sessions/83669d9446870b647c5f1972595a68a62cac9760b4e85cd927476de89534b9d8/final/demo-memoire.bin:262144 sessions/83669d9446870b647c5f1972595a68a62cac9760b4e85cd927476de89534b9d8/manifest.bin:256
+reconstruction-petit-source-sha256 4c9ce5c42db88c6584aca096a742bbcb6f1786f175d0e973bc2bc5782d5c33f7
+reconstruction-petit-sha256 4c9ce5c42db88c6584aca096a742bbcb6f1786f175d0e973bc2bc5782d5c33f7
+reconstruction-petit-bilan 3 état(s) émis, 1 décodé(s), 30000 octets publiés, identique à la source : oui
+reconstruction-petit-stockage sessions/896c8f89b02c1aa952d2f18d6e155aa9276f354374857602f300a97593194053/commits.log:116 sessions/896c8f89b02c1aa952d2f18d6e155aa9276f354374857602f300a97593194053/final/demo-memoire.bin:30000 sessions/896c8f89b02c1aa952d2f18d6e155aa9276f354374857602f300a97593194053/manifest.bin:256

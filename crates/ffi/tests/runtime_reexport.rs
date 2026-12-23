@@ -47,8 +47,9 @@ fn constantes_abi_inchangees() {
     // 3 depuis REC-H-01 (champ `ruler_purity` de la configuration rapide) ; 4 depuis la
     // décision du 2026-12-12 (défaut de `ruler_purity` passé à 0.70) ; 5 depuis les champs
     // `symbols_needed` et `symbols_useful` de l'objet `progress` des instantanés ; 6 depuis la
-    // fonction `nativeClassifyDelivered` (ADR 0019).
-    assert_eq!(nouveau, 6);
+    // fonction `nativeClassifyDelivered` (ADR 0019) ; 7 depuis que `symbols_needed` et
+    // `symbols_useful` ne comptent plus le bourrage connu (ADR 0022).
+    assert_eq!(nouveau, 7);
 }
 
 #[test]

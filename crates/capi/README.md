@@ -1,4 +1,4 @@
-# Interface C de VORQALUX (ABI 3.1, EXPÉRIMENTALE)
+# Interface C de VORQALUX (ABI 3.2, EXPÉRIMENTALE)
 
 Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
 `docs/product/SDK_ARCHITECTURE.md` § 17 ; décisions : `docs/adr/0018-abi-c-experimentale.md`) :
@@ -51,6 +51,15 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   échec, 20 ignorés), puis à `4dd187c` (1104 réussis, 0 en échec, 20 ignorés) ; faute de navigateur
   sans tête sur cette machine, les trois étapes qui en demandent un y échouent. NOT RUN pour la
   3.1 : Clang, macOS, suite XCTest sous iOS, cible 32 bits, vraie webcam en YUY2.
+- ABI 3.2 (2026-12-23, précision du 2026-12-23 de l'ADR 0018 ; dans les sources seulement) : aucune
+  signature, structure ni macro ne change hors `VQ_ABI_MINOR`, et la liste figée des fonctions JNI
+  est la même ; en réception, des valeurs changent. `symbols_needed` et `symbols_useful` de
+  `vqrx_progress_info` ne comptent plus le bourrage que le récepteur connaît (ADR 0022) ;
+  un petit fichier peut finir avant 1024 symboles reçus ; `host` du JSON de
+  `vqrx_classify_delivered` est garanti en minuscules ASCII, ce que le numéro 3.1 ne disait pas.
+  Rien ne change à l'émission. Essai : `small_file_progress_counts_only_what_the_file_needs`
+  (`rx/src/tests_abi31.rs`). Essayée sous Windows avec MSVC et sous Linux avec
+  gcc 15.2 (`681052d`). NOT RUN pour la 3.2 : tout ce qui l'est pour la 3.1.
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :
@@ -66,8 +75,8 @@ et `libvorqalux_tx.so`. Seul le profil FF1 est exposé ;
 la réception n'écrit rien d'un fichier offert sans l'accord de l'hôte (`vqrx_confirm`, ou SHA-256
 attendu donné d'avance).
 
-Où elle a été essayée en 3.0 (pour la 3.1, voir plus haut) : sous Windows (MSVC) ; sous Linux, sur
-une machine Ubuntu le 2026-12-17,
+Où elle a été essayée en 3.0 (pour la 3.1 et la 3.2, voir plus haut) : sous Windows (MSVC) ;
+sous Linux, sur une machine Ubuntu le 2026-12-17,
 avec gcc et g++ 15 en `-Wall -Wextra -Werror` : les 53 essais de `crates/capi` réussis, exemples
 C compris (TEST). Pour iOS (arm64), les deux bibliothèques sont compilées en bibliothèque
 statique par `tools/build-ios-libs.sh` dans la chaîne Codemagic, et l'application iPhone

@@ -7,6 +7,8 @@
 //! pour tous les chunks (le dernier est complété par des zéros), découpé en K = ⌈F / 256⌉
 //! symboles de 256 octets. Il faut K symboles distincts d'un chunk pour le reconstruire (RaptorQ :
 //! K suffisent presque toujours, rarement K + 1 ou K + 2) : il en faut donc C·K pour le fichier.
+//! C'est ce que l'émetteur annonce (durée minimale d'envoi). Le récepteur des sources connaît le
+//! bourrage du dernier chunk et le déduit (ADR 0022) : ses comptes exacts peuvent demander moins.
 //!
 //! Recevoir : les octets vérifiés ne montent qu'au moment où un chunk a tous ses symboles ;
 //! l'émission répartissant les symboles sur tous les chunks de sa fenêtre, une barre fondée sur
@@ -126,7 +128,8 @@ pub fn read(history: &[ProgressSample], shown: f64) -> Option<Reading> {
                 (1.0 - fraction).max(0.0) * symbols_needed(size) as f64,
             ),
         };
-        (dt >= MIN_RATE_SPAN_S && ds > 0.0).then(|| rest / (ds / dt))
+        // Tout est réuni sans que le fichier soit reçu : aucun reste à estimer (pas de « 0 s »).
+        (dt >= MIN_RATE_SPAN_S && ds > 0.0 && rest > 0.0).then(|| rest / (ds / dt))
     });
     // Signal : dernier relevé où des symboles sont arrivés.
     let mut since = history.first().map_or(last.t_s, |s| s.t_s);
@@ -318,6 +321,27 @@ mod tests {
         assert!((raw_fraction(&s).unwrap() - estimate).abs() < 1e-12);
         s.symbols_needed = Some(0);
         assert!((raw_fraction(&s).unwrap() - estimate).abs() < 1e-12);
+    }
+
+    /// Petit fichier (ADR 0022) : son seul symbole est réuni mais rien n'est prouvé : 99 %, aucun temps
+    /// restant annoncé, et le signal reste surveillé.
+    #[test]
+    fn small_file_with_all_symbols_but_no_proof() {
+        let h: Vec<_> = (0..=8u32)
+            .map(|i| {
+                let mut s = sample(f64::from(i), 55, 0, 1, u64::from(i.min(4)));
+                s.symbols_needed = Some(1);
+                s.symbols_useful = Some(u64::from(i > 0));
+                s
+            })
+            .collect();
+        let r = read(&h[..5], 0.0).unwrap();
+        assert_eq!((r.fraction, r.remaining_s), (CEILING, None));
+        assert_eq!(r.signal, Signal::Good);
+        assert_eq!(read(&h, r.fraction).unwrap().signal, Signal::Lost);
+        // Durée annoncée à l'envoi : toujours C·K symboles, quel que soit le récepteur.
+        assert_eq!(symbols_needed(55), 1024);
+        assert_eq!(min_duration_s(55, 256.0), Some(1.0));
     }
 
     /// Temps restant exact : (nécessaires − utiles) au rythme récent des symboles utiles ; la

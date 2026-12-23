@@ -497,7 +497,9 @@ les signatures de l'interface C et du JNI ne changent pas, le module WebAssembly
 (l'application appelle la façade `vorqalux_rx::delivered` directement). Une valeur change, depuis
 la relecture adverse (précision 14) : le champ `host` du JSON `vorqalux-delivered-1`, rendu par
 `vqrx_classify_delivered` et par `nativeClassifyDelivered`, est en minuscules ASCII. L'interface C
-qui le porte (ABI 3.1) n'est pas publiée. L'application Android 0.3.4, publiée, garde l'ancien
+qui le porte (ABI 3.1) n'est pas publiée. (Précision du 2026-12-23 : aucun binaire ne l'est, mais ses
+sources ont porté les deux formes sous ce même numéro ; l'ABI C 3.2 et l'interface JNI 2.7 sont les
+premiers numéros qui garantissent les minuscules, ADR 0018.) L'application Android 0.3.4, publiée, garde l'ancien
 affichage (hôte dans la casse reçue) jusqu'à une version aux bibliothèques natives reconstruites.
 
 - Moment et source des octets : à la fin de la réception, dans le fil de réception (pas celui de

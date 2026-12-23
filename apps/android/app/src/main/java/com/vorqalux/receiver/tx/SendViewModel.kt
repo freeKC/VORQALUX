@@ -244,20 +244,25 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun fail(msg: String) = _ui.update { it.copy(phase = SendPhase.FAILED, message = msg) }
 
-    /** Fichier choisi par le sélecteur du système : copie privée puis préparation. */
-    fun chooseFile(uri: Uri) {
+    /**
+     * Fichier choisi par le sélecteur du système, ou reçu par un partage ([shared]) : copie privée
+     * puis préparation. Un partage illisible est dit comme un partage refusé ([ShareFlow.copyFailure]).
+     */
+    fun chooseFile(uri: Uri, shared: Boolean = false) {
         if (_ui.value.libError != null || phase != SendPhase.IDLE) return
         val resolver = getApplication<Application>().contentResolver
         job = viewModelScope.launch {
             try {
                 val (name, size) = withContext(Dispatchers.IO) {
-                    resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
-                        if (c.moveToFirst()) {
-                            val n = c.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let { c.getString(it) }
-                            val s = c.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 && !c.isNull(it) }?.let { c.getLong(it) }
-                            n to s
-                        } else null to null
-                    } ?: (null to null)
+                    ShareFlow.readingSource {
+                        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                            if (c.moveToFirst()) {
+                                val n = c.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let { c.getString(it) }
+                                val s = c.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 && !c.isNull(it) }?.let { c.getLong(it) }
+                                n to s
+                            } else null to null
+                        } ?: (null to null)
+                    }
                 }
                 val safe = TxFlow.safeName(name)
                 _ui.update { it.copy(phase = SendPhase.COPYING, fileName = safe, fileSize = size, copyDone = 0, message = null) }
@@ -271,15 +276,15 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
                         }
                     }
                     val out = File(sourceDir, safe)
-                    resolver.openInputStream(uri).use { input ->
-                        requireNotNull(input) { "fichier illisible" }
+                    val source = ShareFlow.readingSource { requireNotNull(resolver.openInputStream(uri)) { "fichier illisible" } }
+                    source.use { input ->
                         out.outputStream().use { o ->
                             val buf = ByteArray(1 shl 20)
                             var done = 0L
                             var chunks = 0
                             while (true) {
                                 ensureActive()
-                                val n = input.read(buf)
+                                val n = ShareFlow.readingSource { input.read(buf) }
                                 if (n < 0) break
                                 o.write(buf, 0, n)
                                 done += n
@@ -303,7 +308,7 @@ class SendViewModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { sourceDir.deleteRecursively() }
-                fail("copie du fichier : ${e.message ?: e.javaClass.simpleName}")
+                fail(ShareFlow.copyFailure(shared, e))
             }
         }
     }

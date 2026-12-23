@@ -236,7 +236,9 @@ fn bad_buffers_and_geometry_are_rejected_cleanly() {
 fn pause_ignores_frames_and_resume_completes() {
     let dir = temp_dir("pause");
     let file = dir.path().join("p.bin");
-    let sha = random_file(&file, SMALL, 13);
+    // Chunk plein, donc sans bourrage connu : un plus petit fichier pourrait être fini avant la
+    // pause (voie courte de l'ADR 0022). Même nombre de symboles qu'avant : K = 1024.
+    let sha = random_file(&file, 262_144, 13);
     let s = NativeSession::create(&dir.path().join("store"), config()).unwrap();
     let mut tx = TxFrames::ideal(&file, 1280, 720);
     run_until(&s, &mut tx, 200, 2, |f| padded(f, 0), await_confirmation);

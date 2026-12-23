@@ -275,6 +275,13 @@ impl CommitLog {
         Ok(())
     }
 
+    /// Oublie les entrées ajoutées depuis que le journal faisait `len` octets : le prochain ajout
+    /// les recouvre. Sert à une écriture abandonnée ; si le récepteur s'arrête avant, elles sont
+    /// relues à l'ouverture (elles sont vraies : leurs octets ont été rendus durables d'abord).
+    pub(crate) fn rewind(&mut self, len: u64) {
+        self.len = self.len.min(len.max(LOG_HEADER_LEN as u64));
+    }
+
     /// Relit les entrées valides du journal, dans l'ordre (réévaluation des preuves). Lecture
     /// seule par un descripteur dupliqué : `append` se repositionne avant chaque écriture.
     pub(crate) fn entries(&self, visit: &mut dyn FnMut(CommitEntry)) -> io::Result<()> {

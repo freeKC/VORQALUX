@@ -141,7 +141,9 @@ fi
 echo "émetteur Web : $tx"
 etape "node tools/web_rx.mjs controle" node tools/web_rx.mjs controle "$module" "$tx"
 y4m="$cible/fausse-camera.y4m"
-etape "vidéo de fausse caméra (1920 × 1080, nom hostile)" sh -c "node tools/web_rx.mjs y4m \"$tx\" \"$y4m\" --nom-hostile > \"$cible/fausse-camera.json\""
+# Un chunk plein : un fichier plus court finirait avant l'arrêt essayé en cours de réception (bourrage
+# connu du récepteur, ADR 0022).
+etape "vidéo de fausse caméra (1920 × 1080, nom hostile)" sh -c "node tools/web_rx.mjs y4m \"$tx\" \"$y4m\" --taille 262144 --nom-hostile > \"$cible/fausse-camera.json\""
 etape "node tools/web_rx_page.mjs (navigateur sans tête, fausse caméra)" \
   node tools/web_rx_page.mjs "$sortie" "$y4m" "$cible/fausse-camera.json"
 rm -f "$y4m"

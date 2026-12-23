@@ -77,6 +77,14 @@ name = "multi_sources"
 required-features = ["fs"]
 
 [[test]]
+name = "petits_contenus"
+required-features = ["fs"]
+
+[[test]]
+name = "petits_contenus_hostiles"
+required-features = ["fs"]
+
+[[test]]
 name = "resume"
 required-features = ["fs"]
 

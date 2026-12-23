@@ -1,6 +1,6 @@
 # Fonctions JNI de la classe com.vorqalux.sdk.internal.RxNative, exportées par vorqalux_rx :
-# liste FIGÉE de l'ABI 3.1 (précision du 2026-12-20 de docs/adr/0018-abi-c-experimentale.md,
-# IND-I1-35). Une ligne par fonction, triée : symbole exporté, une espace, signature JNI
+# liste FIGÉE de l'ABI 3.2, posée avec la 3.1 et inchangée depuis (précisions du 2026-12-20 et du
+# 2026-12-23 de docs/adr/0018-abi-c-experimentale.md, IND-I1-35 et IND-I1-37). Une ligne par fonction, triée : symbole exporté, une espace, signature JNI
 # (descripteur de méthode de la JVM : I int, J long, [B byte[], [J long[],
 # Ljava/lang/String; String, Ljava/nio/ByteBuffer; ByteBuffer ; le type rendu après la
 # parenthèse).

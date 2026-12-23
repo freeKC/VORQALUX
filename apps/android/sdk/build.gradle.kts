@@ -1,6 +1,6 @@
 // SDK Kotlin de VORQALUX (paquet com.vorqalux.sdk), squelette de l'étape MIG-10e, EXPÉRIMENTAL :
 // classes publiques d'émission et de réception au-dessus des bibliothèques natives
-// libvorqalux_tx.so et libvorqalux_rx.so (JNI, ABI 3.0, docs/adr/0018-abi-c-experimentale.md).
+// libvorqalux_tx.so et libvorqalux_rx.so (JNI, ABI 3.2, docs/adr/0018-abi-c-experimentale.md).
 // Module séparé : l'application (:app) n'en dépend pas encore (bascule : étape MIG-10f).
 // Bibliothèques natives Android : emplacement prévu src/main/jniLibs/<abi>/libvorqalux_rx.so et
 // libvorqalux_tx.so (source par défaut d'AGP), PAS encore construites ni copiées (voir README.md) ;

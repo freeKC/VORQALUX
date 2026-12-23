@@ -189,8 +189,12 @@ class ReceiveMeter {
 
         val complete = needed != null && collected >= needed
         val remaining = if (s.manifestId == null || needed == null || complete) null else remainingSeconds(needed - collected)
+        // Symboles réunis ne veut pas dire fichier reçu : si le bourrage connu n'a pas suffi, le cœur
+        // continue de recevoir à 99 % (ADR 0022). Seuls les octets prouvés arrêtent la surveillance du
+        // signal ; sans les comptes exacts, l'estimation garde sa règle.
+        val received = if (exact == null) complete else s.verifiedBytes != null && s.fileSize != null && s.verifiedBytes >= s.fileSize
         val signal = when {
-            s.manifestId == null || complete -> RxSignal.OK
+            s.manifestId == null || received -> RxSignal.OK
             nowMs - lastAllAtMs > LOST_MS -> RxSignal.LOST
             far() -> RxSignal.FAR
             else -> RxSignal.OK

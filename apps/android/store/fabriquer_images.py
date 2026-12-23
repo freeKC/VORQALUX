@@ -1,9 +1,16 @@
 """Fabrique les images de la fiche Google Play de l'application Android VORQALUX.
 
 Usage : python fabriquer_images.py --captures DOSSIER_DES_CAPTURES_BRUTES
+        python fabriquer_images.py --captures-en DOSSIER_DES_CAPTURES_BRUTES_EN_ANGLAIS
 
-- Captures du téléphone : recadrage seul (aucun texte ajouté, aucune retouche), converties en
-  RGB sans transparence, vers images/phone/fr-FR/.
+- --captures : captures du téléphone en français, recadrage seul (aucun texte ajouté, aucune
+  retouche), converties en RGB sans transparence, vers images/phone/fr-FR/ ; refait aussi les
+  images de présentation et l'icône.
+- --captures-en : mêmes noms, mêmes boîtes de recadrage, vers images/phone/en-US/ ; employée seule,
+  elle ne touche à aucune autre image.
+- --seulement NOM.png [NOM.png ...] : dossier incomplet permis, limité aux captures brutes nommées ;
+  aucune autre image n'est refaite. Sans cette option, les quatre captures sont exigées et rien
+  n'est écrit s'il en manque une.
 - Image de présentation (1024 x 500) en français et en anglais, et icône 512 x 512 : formes du
   kit graphique (assets/brand/banner-*-dark.svg et app-icon-dark.svg) redessinées à l'identique
   en sur-échantillonnage x4 (mêmes tracés, couleurs, épaisseurs et opacités), texte en Arial
@@ -31,7 +38,8 @@ SS = 4  # facteur de sur-échantillonnage
 # Portrait 1440 x 3120 -> 1440 x 2880 : barre d'état retirée (icônes jusqu'à y = 91), haut de
 # l'accent de « À propos » à y = 230 gardé, icônes de navigation (y 2996 à 3064) gardées.
 # Paysage 3120 x 1440 -> 2880 x 1440 : poignée latérale (x 0 à 17) et barre de navigation
-# (icônes à partir de x = 2997) retirées ; bouton « Arrêter » (jusqu'à x = 2924) gardé.
+# (icônes à partir de x = 2997) retirées ; bouton « Arrêter » ou « Stop »
+# (jusqu'à x = 2924) gardé.
 CAPTURES = [
     ("01-accueil.png", "01-accueil.png", (0, 210, 1440, 3090)),
     ("02-envoi-en-cours.png", "02-envoi.png", (81, 0, 2961, 1440)),
@@ -61,14 +69,18 @@ def opaque_rgb(im):
     return im.convert("RGB")
 
 
-def captures(dossier):
-    sortie = os.path.join(IMAGES, "phone", "fr-FR")
+def captures(dossier, langue, noms):
+    choisies = [c for c in CAPTURES if c[0] in noms]
+    absentes = [c[0] for c in choisies if not os.path.isfile(os.path.join(dossier, c[0]))]
+    if absentes:
+        sys.exit(f"captures absentes pour {langue} : {', '.join(absentes)} ; rien n'est écrit (dossier incomplet : --seulement)")
+    sortie = os.path.join(IMAGES, "phone", langue)
     os.makedirs(sortie, exist_ok=True)
-    for source, cible, boite in CAPTURES:
+    for source, cible, boite in choisies:
         im = opaque_rgb(Image.open(os.path.join(dossier, source)))
         out = im.crop(boite)
         out.save(os.path.join(sortie, cible), optimize=True)
-        print(f"{cible} : {im.size[0]} x {im.size[1]} -> {out.size[0]} x {out.size[1]}, boîte {boite}")
+        print(f"{langue}/{cible} : {im.size[0]} x {im.size[1]} -> {out.size[0]} x {out.size[1]}, boîte {boite}")
 
 
 # ------------------------------------------------------------------ dessin vectoriel minimal
@@ -207,9 +219,21 @@ def icone(chemin):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--captures", required=True, help="dossier des captures brutes du téléphone")
+    ap.add_argument("--captures", help="dossier des captures brutes du téléphone, interface en français")
+    ap.add_argument("--captures-en", help="dossier des captures brutes, interface en anglais")
+    tous = [c[0] for c in CAPTURES]
+    ap.add_argument("--seulement", nargs="+", choices=tous, metavar="NOM.png",
+                    help="captures brutes à prendre, parmi : " + ", ".join(tous))
     a = ap.parse_args()
-    captures(a.captures)
+    noms = a.seulement or tous
+    if not (a.captures or a.captures_en):
+        ap.error("donner --captures, --captures-en ou les deux")
+    if a.captures_en:
+        captures(a.captures_en, "en-US", noms)
+    if a.captures:
+        captures(a.captures, "fr-FR", noms)
+    if a.seulement or not a.captures:
+        return
     presentation(["Vos fichiers voyagent", "par la lumière."],
                  os.path.join(IMAGES, "feature-graphic", "fr-FR", "01-presentation.png"))
     presentation(["Data travels as light."],
