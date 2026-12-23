@@ -27,10 +27,11 @@ added on 2026-12-21.
 - Android application published on Google Play (production) on 2026-12-16 with version 0.3.2;
   version 0.3.3 online since 2026-12-18, version 0.3.4 since 2026-12-20.
 - Windows application 0.3.0: signed installer published as the GitHub release `windows-v0.3.0`.
-- Prepared on 2026-12-22, not published yet: Windows application 0.3.2 and Android application
-  0.3.5 (versionCode 9). The published versions stay Windows 0.3.1 and Android 0.3.4.
-  Both will be prepared again with the small contents, under the same numbers, before any
-  publication (decision of the project owner, 2026-12-23).
+- Approved by the project owner on 2026-12-23, not published yet: Windows application 0.3.2, signed
+  the same day, and Android application 0.3.5 (versionCode 9), to be submitted to Google Play.
+  The published versions stay Windows 0.3.1 and Android 0.3.4. A first preparation
+  of 2026-12-22 was replaced on 2026-12-23, under the same numbers, by one that carries the small
+  contents (decision of the project owner, 2026-12-23).
 - Web sender 0.4.0 online on vorqalux.com since 2026-12-21 (Try and home pages, French and
   English); its archive is the GitHub release `web-v0.4.0`. The speed choices offered on the site
   do not change ("Fast" preselected, "Standard" as fallback, no "Webcam" choice). Physical
@@ -85,9 +86,12 @@ added on 2026-12-21.
   in 0.02 to 0.05 s, 10 KiB in 1.4 to 2.4 s; with the previous one, 46 to 53 s and 62 s. 100 KiB took
   23 to 45 s, over the 20 s limit set beforehand, with the expected number of symbols (about 400).
   Those takes are not conclusive: the webcam was left by mistake at 1280 x 720 with automatic
-  exposure instead of the recommended settings. The takes are to be done again, no date set
-  (`research/reports/SEANCE_petits_contenus_2026-12-23.md`). Not run: a small content received by
-  the phone, the iPhone, the web receiver. Nothing changes in what
+  exposure instead of the recommended settings. The same evening, with the recommended settings and
+  the signed Windows application 0.3.2 installed, one take each: 55-byte text in 0.07 s, 100 KiB in
+  15.1 s. A phone also received a 55-byte text and a 10 KiB file, once each, from the online Web
+  sender; this shows that it works there, not a gain in time. The takes planned beforehand are not
+  complete (`research/reports/SEANCE_petits_contenus_2026-12-23.md`). Not run: the iPhone, the web
+  receiver. Nothing changes in what
   senders show, in the format, in the files of the store, or in the signatures of the C and JNI
   interfaces (their numbers change, see ABI 3.2 below). From 1,024
   symbols on (1,025 to 1,028 for files of several blocks) the previous rules apply. With synchronous
@@ -110,7 +114,7 @@ added on 2026-12-21.
   `symbols_useful` goes down only when symbols are given up (block purged, chunk altered on disk), as
   before. A host that computed the number of symbols itself (1,024 or more per chunk) no longer finds
   the same total.
-- C interface, ABI 3.2 (2026-12-23, development branch, not released; `VQ_ABI_MINOR` 2, still
+- C interface, ABI 3.2 (2026-12-23, in the sources, not released; `VQ_ABI_MINOR` 2, still
   experimental), and JNI interface 2.7 of the Android application. No signature, structure, field,
   status code or macro other than `VQ_ABI_MINOR` changes, and the frozen list of the JNI functions
   of `RxNative` is the same. What a host written for 3.1 sees change, on the receiving side only:
@@ -165,7 +169,7 @@ added on 2026-12-21.
     application) carry 3.0.
 - Recognition of a delivered file as a file, a short text or a single link (not in a released
   library package; in service in the Android application only, from version 0.3.4, on Google Play
-  since 2026-12-20; also in the Windows application 0.3.2, prepared and not published yet):
+  since 2026-12-20; also in the Windows application 0.3.2, signed and not published yet):
   `vorqalux_rx::delivered::classify_delivered`, a pure function of
   the receive core (`crates/rx/src/delivered.rs`) applied after the SHA-256 check. A `.txt`
   file of at most 64 KiB of valid UTF-8 is a text; a text that is one `http` or `https`
@@ -174,7 +178,7 @@ added on 2026-12-21.
   host given apart, to be shown alone, is in ASCII lower case since 2026-12-22 (`display_host`;
   `Link::host` in Rust, `host` in the JSON of the C interface and of the JNI bridge), because a
   capital I reads like an l; the address keeps the case received. Android 0.3.4 still shows the
-  host in the case received; Android 0.3.5, prepared on 2026-12-22 and not published yet, carries
+  host in the case received; Android 0.3.5, approved and not published yet, carries
   the rebuilt native library that shows it in lower case.
   `display_text` makes control and format characters (Unicode category Cf, table pinned to
   Unicode 16.0, tag characters included) visible for display, except U+200C, U+200D and U+00AD;
@@ -214,26 +218,35 @@ added on 2026-12-21.
 
 ### Android application
 
-- 0.3.5 (versionCode 9; prepared on 2026-12-22, not published yet; to be prepared again with the
-  small contents, decision of 2026-12-23): English interface, site of a
-  received link in lower case, rebuilt native libraries, and a refusal instead of a crash when a
-  shared file cannot be read. No new permission, no other change in the application since 0.3.4.
-  Details below.
+- 0.3.5 (versionCode 9; prepared again and approved by the project owner on 2026-12-23, not
+  published yet): English interface, small
+  contents received without waiting for a whole block, site of a received link in lower case, a
+  refusal instead of a crash when a shared file cannot be read, rebuilt native libraries. No new
+  permission. Details below.
+- 0.3.5, small contents (ADR 0022, IND-I1-37): the receiver no longer waits for the zero padding
+  that follows a file shorter than its 262,144-byte block (see "Added" above). The progress counts
+  only what is really needed, and the "signal lost" and "move closer" messages stay active until
+  the bytes are proven. What the phone shows when sending does not change. Tried on a Galaxy S24+
+  on 2026-12-23 with a debug package that has the same `arm64-v8a` receive library as 0.3.5: a
+  55-byte text (shown as "Texte reçu") and a 10 KiB file, once each, sent by the Web sender 0.4.0 of
+  vorqalux.com at the Fast speed, identical by SHA-256. This shows that such a reception works on
+  the phone, not that it is faster there.
 - 0.3.5, native libraries: both are rebuilt from the code of this version, for `arm64-v8a` and
-  `x86_64`. `libvq_ffi.so` (receive, JNI interface 2.6 unchanged) brings the site of a received
-  link in lower case on the "Link received" screen; the full address keeps the case received
-  (IND-I2-20). `libvq_ffi_tx.so` (send) replaces the build of 2026-12-13 carried by 0.3.3 and
-  0.3.4: the send engine had been moved to another crate since, with no change of behaviour
-  intended (IND-I2-29). The version number of the application is not in these libraries.
+  `x86_64`. `libvq_ffi.so` (receive, JNI interface 2.7: same functions as 2.6, some values change)
+  brings the small contents and the site of a received link in lower case on the "Link received"
+  screen; the full address keeps the case received (IND-I2-20). `libvq_ffi_tx.so` (send) replaces
+  the build of 2026-12-13 carried by 0.3.3 and 0.3.4: the send engine had been moved to another
+  crate since, with no change of behaviour intended (IND-I2-29). The version number of the application is not in these libraries.
 - 0.3.5, tried on real hardware on 2026-12-22 (Galaxy S24+ held by hand), with a debug package
-  built from an earlier revision (`885416a`, still numbered 0.3.4) whose two `arm64-v8a` libraries
-  are byte for byte those of 0.3.5: English interface, set for this application only, up to the
+  built from an earlier revision (`885416a`, still numbered 0.3.4, without the small contents; its
+  `arm64-v8a` send library is byte for byte the one of 0.3.5, its receive library is older): English
+  interface, set for this application only, up to the
   "Link received" screen, with the site in lower case for an address received in mixed case; a
   link of 36 bytes and a text of 55 bytes sent by the phone and received by the Windows
   application through a laptop webcam, SHA-256 identical. Not tried: the packages of 0.3.5
-  themselves, any release build of this code, the French interface of that package, a change of
-  language while the application runs, the `x86_64` libraries, any other phone.
-- 0.3.5, sharing from another app (IND-I2-35, 2026-12-23, added after the packages of 2026-12-22):
+  themselves, any release build of this code, the French interface of that
+  package, a change of language while the application runs, the `x86_64` libraries, any other phone.
+- 0.3.5, sharing from another app (IND-I2-35, 2026-12-23):
   when another app shares a file that it gives VORQALUX no right to read, the application no longer
   crashes. It opens the Send screen on the existing refusal ("VORQALUX cannot read what was shared.
   Save the file, then choose it from Send.", also in French). The crash, seen on a Galaxy S24+ on
@@ -245,7 +258,8 @@ added on 2026-12-21.
   application on 2026-12-23: 341 pass, 0 fail, 0 skipped. Seen on a Galaxy S24+
   on 2026-12-23 with two debug packages: the same share command stops the application before the
   fix (`SecurityException` in the crash log) and shows the refusal after it, with no crash logged.
-  Not run on the phone with the fixed package: an ordinary share of a readable file, and of a text.
+  With the fixed package, an ordinary share of a text opens the Send screen and the sending starts,
+  with no crash. Not run on the phone: an ordinary share of a readable file by another application.
 - 0.3.5, English interface (IND-I2-26). The texts of the everyday path
   (home, About, Receive, Send, sharing from another app, the received text and link screen, every
   error message and piece of advice) exist in French and in English, and so does the flashing screen
@@ -412,15 +426,32 @@ added on 2026-12-21.
 
 ### Windows application
 
-- 0.3.2 (prepared on 2026-12-22, not published yet; to be prepared again with the small contents,
-  decision of 2026-12-23): "Texte reçu" / "Lien reçu" screen, copy
-  button that says "Copié", copy of a name already taken numbered before the extension. The
-  interface stays in French. Tried on real hardware on 2026-12-22 with an executable of an earlier
-  revision (`885416a`, still numbered 0.3.1), once each: a link and a text received from a phone
+- 0.3.2 (prepared again, approved by the project owner and signed on 2026-12-23, not published
+  yet): "Texte reçu" / "Lien reçu" screen, copy
+  button that says "Copié", copy of a name already taken numbered before the extension, small
+  contents received without waiting for a whole block. The interface stays in French. Tried on real
+  hardware on 2026-12-22 with an executable of an earlier revision (`885416a`, still numbered
+  0.3.1, without the small contents), once each: a link and a text received from a phone
   through a laptop webcam, the address and the text copied to the real clipboard, the link opened
-  in the real browser, and a file of 35,651,584 bytes sent to the phone (SHA-256 identical). Not
-  tried: the executable and the installer of 0.3.2 themselves, the "Copié" button on a real
-  screen, a numbered copy at the end of a real reception, a real double click, a closed browser.
+  in the real browser, and a file of 35,651,584 bytes sent to the phone (SHA-256 identical). The
+  signed installer was tried on 2026-12-23 on the development PC: installed over 0.3.1, the
+  application reports 0.3.2, the installed executable is the signed one, its data are kept; it then
+  received files through the webcam, and a copy was numbered (`partage (6).txt`). Not tried with
+  the installed 0.3.2: the "Send to" entry, uninstallation, the "Copié" and "Ouvrir le lien" buttons
+  on screen, a real double click, a closed browser, SmartScreen on a clean PC.
+- 0.3.2, small contents (ADR 0022, IND-I1-37): the receiver no longer waits for the zero padding
+  that follows a file shorter than its 262,144-byte block; no remaining time is shown once every
+  symbol is there. Tried in one session on 2026-12-23 with a test executable built from `681052d`,
+  not the one of 0.3.2, set to accept automatically (figures under "Added" above; report
+  `research/reports/SEANCE_petits_contenus_2026-12-23.md`). The time limits set beforehand were met
+  for the 55-byte text and for 10 KiB, with one reservation: the channel condition written with
+  them was met by a single text take. For 100 KiB the limit was not met and the takes are not
+  conclusive: the webcam had been left by mistake at settings other than the recommended ones, and
+  the share of each setting is not known. Reading the code and a simulation rule out the content
+  of the files; the spread between those takes has no established cause. The same evening, with the
+  signed 0.3.2 installed and the recommended settings, one take of 100 KiB met both the time limit
+  and the channel condition, and one 55-byte text met the time limit. The criterion asked for three
+  takes of 100 KiB; the other takes under the right conditions are still to be done.
 - 0.3.2, text and link screen (IND-I2-20): when a received
   file is a short text or a single web link (ADR 0019), the end of the simple Receive screen
   shows it as such (labels in French, like the rest of the application). The rule is the one of
@@ -462,7 +493,7 @@ added on 2026-12-21.
   for the same file. The durations shown when sending do not change.
 - Name of the copy when a received file has a name already taken in the output folder
   (`vq-webcam-rx --out`, and the reception folder of the Windows application from 0.3.2; written on
-  2026-12-22, not published yet): `partage (1).txt`, then `partage (2).txt`, instead of
+  2026-12-22, signed, not published yet): `partage (1).txt`, then `partage (2).txt`, instead of
   `partage.txt.1`, `partage.txt.2`, which no longer opened with a double click. The number goes before the last
   extension (`archive.tar.gz` gives `archive.tar (1).gz`) or at the end of a name without
   extension. What follows the last dot counts as the extension unless it contains a space, as

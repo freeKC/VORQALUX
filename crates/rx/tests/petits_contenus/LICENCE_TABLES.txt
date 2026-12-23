@@ -19,4 +19,6 @@ Origine des nombres de tables.json : relevé de faits, pas un avis.
 3. Les mêmes nombres figurent dans la crate raptorq 2.0.2, dont le projet dépend et qui est déclarée
    Apache-2.0. L'oracle ne les y lit pas.
 
-4. Aucune conclusion n'est tirée ici. La question est laissée au propriétaire du projet.
+4. Aucune conclusion n'est tirée ici. Décision du propriétaire du projet, 2026-12-23 : ces fichiers
+   restent dans le dépôt public (« les garder dans le depot public »). C'est une décision de
+   publication, pas un avis sur les points 2 et 3.

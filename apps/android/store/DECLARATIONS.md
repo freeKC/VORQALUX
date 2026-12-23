@@ -1,7 +1,7 @@
 # Déclarations du Play Console : réponses d'après le code
 
 Application `com.vorqalux.app`, réponses écrites pour la 0.3.0 (`versionCode` 4, du 2026-12-13) et la
-0.3.1 (`versionCode` 5). La 0.3.5 (`versionCode` 9, préparée le 2026-12-22, pas encore publiée) a les
+0.3.1 (`versionCode` 5). La 0.3.5 (`versionCode` 9, approuvée le 2026-12-23, pas encore publiée) a les
 mêmes autorisations et les mêmes composants que la 0.3.4 publiée. Les numéros de ligne cités sont
 ceux de la rédaction : ils ont pu bouger. Chemins relatifs à la racine du dépôt ; `MAN` désigne
 `apps/android/app/src/main/AndroidManifest.xml`, `GRADLE` désigne `apps/android/app/build.gradle.kts`,
@@ -142,11 +142,9 @@ affichait à la date de rédaction, cités de mémoire : ils peuvent avoir chang
   compte développeur. Aucune adresse n'est écrite dans le dépôt.
 - Site web : facultatif ; recommandation : `https://github.com/freeKC/VORQALUX`.
 - Téléphone : facultatif ; recommandation : aucun.
-- Pays de diffusion : à décider par le propriétaire. Options : pays francophones d'abord (France,
-  Belgique, Suisse, Luxembourg, Canada), ou tous les pays. La recommandation d'origine (pays
-  francophones d'abord, élargir quand l'interface serait traduite) attendait l'anglais : question à
-  reposer au propriétaire avec la 0.3.5. L'interface existe en français et en
-  anglais depuis la 0.3.5 (`SRC/start/PlainText.kt` ; préparée le 2026-12-22, pas encore
+- Pays de diffusion : tous les pays (décision du propriétaire du 2026-12-23). La recommandation
+  d'origine, pays francophones d'abord, attendait l'anglais. L'interface existe en français et en
+  anglais depuis la 0.3.5 (`SRC/start/PlainText.kt` ; approuvée le 2026-12-23, pas encore
   publiée) ; elle n'existait qu'en français avant.
 
 ## Hors formulaires : points à régler avant l'envoi

@@ -31,6 +31,13 @@ français seulement. La 0.3.4 installée depuis Google Play a été essayée le 
 Galaxy S24+ : trois fichiers reçus de l'émetteur Web 0.4.0 en ligne (deux de 4 Mio, un de 16 Mio),
 SHA-256 identique à chaque fois.
 
+État au 2026-12-23 : la 0.3.5 est repréparée, sous le même numéro, avec les petits contenus (ADR
+0022) et le refus d'un partage illisible (IND-I2-35) ; toujours pas publiée. Les deux fiches et les
+notes le disent : à saisir avec elle, pas avant. Le soir, accord du propriétaire pour la soumettre à
+Google Play, avec une diffusion dans tous les pays ; pas encore soumise. Petits contenus reçus par un
+Galaxy S24+ le même soir (un texte et un fichier de 10 Kio, une prise chacun), avec un paquet de
+débogage qui porte la même bibliothèque de réception.
+
 | Élément | Contenu |
 |---|---|
 | `fiches/fr-FR.json`, `fiches/en-US.json` | titre (30 caractères au plus), description courte (80), description complète (4000) |

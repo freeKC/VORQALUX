@@ -118,7 +118,8 @@ dans la réception. L'avis du module de l'émetteur Web (`vorqalux-sender-notice
 Autre source reprise dans le dépôt, ajoutée le 2026-12-22 (un fait, pas un avis) :
 `crates/rx/tests/petits_contenus/tables.json`, fichier d'essai, contient des nombres extraits du texte
 de la RFC 6330 (tables 1, 2, V0 à V3 et OCT_EXP) ; les mêmes nombres figurent dans `raptorq` 2.0.2.
-Origine exacte et avis de droits de la RFC : `LICENCE_TABLES.txt`, même dossier.
+Origine exacte et avis de droits de la RFC : `LICENCE_TABLES.txt`, même dossier. Le propriétaire a
+décidé le 2026-12-23 de garder ces fichiers dans le dépôt public ; ce n'est pas un avis juridique.
 
 Source : les pages `https://datatracker.ietf.org/ipr/<numéro>/`, lues le 2026-12-20 vers 09 h 33
 UTC, sans compte. Chaque page montre côte à côte la déclaration qu'elle met à jour (« Previous »)

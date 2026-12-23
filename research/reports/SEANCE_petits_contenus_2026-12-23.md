@@ -15,6 +15,8 @@ les seuils étaient écrits avant la séance.
   celui du 2026-12-22, et la condition de canal du critère n'est remplie que par une prise de texte.
 - **Les prises sont à refaire** avec les réglages recommandés. Le propriétaire les a remises à plus tard, sans
   date. Le lot 3 reste **ouvert**.
+- **Le soir même**, un complément au bon montage et sur le téléphone : voir la fin de ce rapport. Le relevé ci-dessous
+  est celui de l'après-midi, inchangé.
 
 ## Montage
 
@@ -168,3 +170,58 @@ Corrigé le même jour (`c660450`, IND-I2-35). VU sur le même téléphone avec 
 d'une adresse illisible arrête l'application d'avant ; l'application corrigée affiche le refus, sans arrêt.
 
 Origine des chiffres : seize bilans écrits par l'application Windows sur le poste d'essai, non versés au dépôt.
+
+## Complément du 2026-12-23 au soir
+
+Deux essais séparés, vers 18 h, rapportés par le pilote. Les chiffres des prises par webcam sont relus dans les trois
+bilans ; ceux du téléphone ne viennent d'aucun bilan.
+
+### Webcam, application Windows 0.3.2 signée et installée
+
+Montage : sous-commande `receive --size 1920x1080 --exposure -7 --gain 128` ; réglages relus dans chaque bilan
+(1920 × 1080, pose manuelle -7, gain 128) ; accord automatique ; téléphone tenu à la main. Émetteur : paquet de débogage du
+Galaxy S24+ (Kotlin de `622de3a`, bibliothèques natives de `681052d`), donc pas celui de l'après-midi. Les bilans ne nomment
+pas l'exécutable ; le pilote a comparé l'empreinte de l'exécutable installé à celle de l'exécutable signé.
+
+| Prise | Attache (s) | Durée (s) | Symboles reçus | dont avant l'accord | Stockés | Nécessaires | Critère d'IND-I1-39 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| texte, 55 octets neufs | 23,9 | 0,073 | 10 | 5 | 5 | 1 | voie courte |
+| 100 Kio, contenu neuf | 31,3 | 15,077 | 423 | 5 | 403 | 400 | voie courte |
+| 100 Kio, déjà reçu l'après-midi (erreur) | 50,8 | sans objet | 15 | 0 | 0 | 400 | ne conclut pas (session reprise) |
+
+| Prise | Blocs c6:0 décodés / montrés | Part | Blocs décodés / états décodés | Rapport | États jamais vus | Symboles reçus par seconde | `new_symbols_per_s` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| texte | 4 / 6 | 66,7 % | 4 / 6 | 0,67 | 2 | sans objet | sans objet |
+| 100 Kio, contenu neuf | 169 / 200 | 84,5 % | 169 / 146 | 1,16 | 171 | 28,1 | 22,8 |
+
+- Les trois fichiers sont conformes au SHA-256 du manifeste. Tous types confondus, la prise de 100 Kio montre 1 029
+  blocs, dont 169 décodés, tous c6:0, comme les autres prises.
+- **100 Kio** : seuil de 20 s **tenu** et condition de canal **remplie** (70 % des blocs c6:0 et 20 symboles par seconde), sur
+  UNE prise. Le critère en demandait trois.
+- **Texte** : seuil de 2 s tenu. Les cinq symboles stockés étaient arrivés avant l'accord : la durée mesure le décodage et la
+  vérification. Condition de canal non remplie, sur six blocs seulement.
+- **Prise faite par erreur** : le fichier avait été reçu l'après-midi par l'exécutable d'essai `681052d`. La 0.3.2 installée
+  a repris sa session (`sessions_resumed` 1, 102 400 octets déjà prouvés) et l'a finie aussitôt. Ce n'est pas une mesure.
+- Copie numérotée vue après une vraie réception : `partage (6).txt`.
+
+**Ce qui manque encore au critère** : deux prises de 100 Kio ; les 10 Kio (trois) et quatre textes sous la condition de
+canal ; le témoin avec la 0.3.1 publiée ; l'émetteur « non mis à jour ». Aucune date.
+
+### Téléphone, réception depuis l'émetteur Web
+
+Galaxy S24+ tenu à la main, même paquet de débogage, dont la bibliothèque de réception est celle du paquet Android 0.3.5.
+Émetteur Web 0.4.0 de vorqalux.com, vitesse Rapide, plein écran, dalle 3200 × 2000 à 120 Hz. Une prise chacun.
+
+| Contenu | Résultat | Fichier daté, après le début de l'émission |
+|---|---|---:|
+| texte de 55 octets | SHA-256 identique, écran « Texte reçu » | 2,6 s |
+| fichier de 10 240 octets | SHA-256 identique, « Fichier reçu », enregistré dans Téléchargements | 1,8 s |
+
+Ces durées comprennent la visée. Elles ne prouvent **aucun gain de temps** : sur ce canal, un chunk entier passe en moins
+d'une seconde. Elles prouvent que la réception d'un petit contenu fonctionne sur le téléphone.
+
+Partage ordinaire d'un texte depuis le téléphone, avec le correctif d'IND-I2-35 : l'écran Envoyer s'ouvre et l'émission
+démarre (« Envoi partage.txt »), sans arrêt.
+
+**NOT RUN** après ce complément : partage ordinaire d'un fichier lisible par une autre application, iPhone, récepteur Web,
+300 Kio ; sur la 0.3.2 installée, « Envoyer vers », désinstallation, « Copié » et « Ouvrir le lien » à l'écran, SmartScreen.

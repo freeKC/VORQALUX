@@ -4,10 +4,11 @@ Date : 2026-12-22 ; révisé le même jour après relecture adverse ; accepté l
 
 Statut : **accepté**, par décision du propriétaire du 2026-12-23 sur la question Q1 : le format ne change
 pas, seuls les récepteurs s'améliorent (réponse « 1 ok », rapportée par le pilote). Les lots 1 et 2 sont
-fusionnés dans `main` (`bf44e13`), non publiés. Le lot 3 (preuve physique) reste **ouvert** : une première
-séance, le 2026-12-23, tient les seuils de durée pour le texte et 10 Kio, mais une erreur de montage la rend non
-concluante pour 100 Kio (section « Lot 3, preuve physique du 2026-12-23 »). Les prises sont à refaire, sans date.
-La publication (lot 4) n'est pas décidée : elle revient au propriétaire. Q2 et Q3 restent à revoir.
+fusionnés dans `main` (`bf44e13`), non publiés. Le lot 3 (preuve physique) est **incomplet** : la séance du
+2026-12-23 tient les seuils de durée pour le texte et 10 Kio, mais une erreur de montage la rend non concluante pour
+100 Kio ; le soir, une prise de 100 Kio au bon montage tient le seuil et la condition de canal, sur les trois demandées
+(section « Lot 3, preuve physique du 2026-12-23 »). La publication (lot 4) est **décidée par le propriétaire** le
+2026-12-23 ; elle n'est pas encore faite. Q2 et Q3 restent à revoir.
 
 La relecture adverse de ce texte concluait « suivre la recommandation, avec réserves » (aucun constat
 bloquant) ; ses constats sont traités ici. Répond à la décision du propriétaire du 2026-12-22 : « ok pour un format dont le nombre de
@@ -521,7 +522,32 @@ identiques (SHA-256), aucune session reprise.
 (`receive --size 1920x1080 --exposure -7 --gain 128`). Le propriétaire les a remises à plus tard le 2026-12-23
 (« non pas maintenant »), sans date.
 
-**Lot 4, publication.** À décider par le propriétaire ; rien n'est décidé.
+**NOT RUN à la fin de cette séance** : réception d'un petit contenu par le téléphone, iPhone, récepteur Web,
+application Windows installée, 300 Kio, reprise d'une session entre versions sur appareil. Le complément
+ci-dessous en couvre une partie.
 
-**NOT RUN** : réception d'un petit contenu par le téléphone, iPhone, récepteur Web, application Windows installée,
-300 Kio, reprise d'une session entre versions sur appareil.
+### Complément du 2026-12-23 au soir
+
+Application Windows 0.3.2 **signée et installée**, réglages recommandés relus dans chaque bilan (1920 × 1080, pose -7,
+gain 128), téléphone tenu à la main, accord automatique. Détail : fin du
+[rapport de séance](../../research/reports/SEANCE_petits_contenus_2026-12-23.md).
+
+| Prise | Durée après l'accord | Symboles stockés | Blocs c6:0 décodés / montrés | `new_symbols_per_s` | Seuil de durée | Condition de canal |
+|---|---:|---:|---:|---:|---|---|
+| texte de 55 octets | 0,073 s | 5 | 4 / 6 (66,7 %) | sans objet | tenu | non remplie, sur six blocs |
+| 100 Kio | 15,077 s | 403 | 169 / 200 (84,5 %) | 22,8 | **tenu** | **remplie** |
+
+- **Ce qui manque au critère écrit avant la séance** : deux prises de 100 Kio sur trois ; les trois prises de 10 Kio et
+  quatre des cinq textes sous la condition de canal ; le témoin avec la 0.3.1 publiée. L'émetteur du soir était un
+  paquet de débogage plus récent (bibliothèque d'émission inchangée), et non le téléphone « non mis à jour » demandé.
+- Une troisième prise, faite par erreur sur un fichier déjà reçu l'après-midi, a **repris** la session enregistrée par
+  l'exécutable d'essai `681052d` et l'a finie aussitôt : une reprise entre versions fonctionne, dans ce cas où tous les
+  octets étaient déjà prouvés. Ce n'est pas une mesure.
+- **Téléphone, une prise chacun** : un texte de 55 octets et un fichier de 10 Kio reçus de l'émetteur Web 0.4.0,
+  SHA-256 identiques. Cela prouve que la réception fonctionne sur l'appareil, pas un gain de temps.
+
+**Lot 4, publication : décidée par le propriétaire le 2026-12-23** (réponse « ok » à la demande d'accord pour signer et
+publier Windows 0.3.2 et soumettre Android 0.3.5, rapportée par le pilote). Windows 0.3.2 est signée ; rien n'est encore
+publié. Le propriétaire demande d'aligner ensuite l'iPhone et le Web (IND-I2-38, IND-I3-11), sans date.
+
+**NOT RUN** : iPhone, récepteur Web, 300 Kio, reprise entre versions d'une réception interrompue en cours de route.
