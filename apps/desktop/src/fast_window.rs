@@ -33,8 +33,8 @@ use crate::fast_present::{PresentSummary, Presenter, StateMeta};
 use crate::fast_prod::{EmissionInfo, EndReason, Event, FastPipeline, FastSource, Next};
 use crate::fast_settings::FastSettings;
 use crate::gpu::choose_target_format;
+use crate::system;
 use crate::txlog::TxLogTarget;
-use crate::win32;
 
 /// Nature recopiée dans le bilan et le journal.
 pub const NATURE: &str = "écran";
@@ -168,7 +168,7 @@ fn present_thread(
     } = job;
     let hold = settings.hold;
     let mut warnings = settings.warnings();
-    warnings.extend(display.warnings(win32::vrr_user_setting()));
+    warnings.extend(display.warnings(system::vrr_user_setting()));
     let mut run = Run {
         stats: LiveStats {
             display: display.label(),
@@ -204,7 +204,7 @@ fn present_thread(
     run.publish();
 
     // --- Adaptateur : de préférence le GPU qui pilote la sortie (comme P0).
-    let adapters = pollster::block_on(instance.enumerate_adapters(wgpu::Backends::DX12));
+    let adapters = pollster::block_on(instance.enumerate_adapters(crate::system::GRAPHICS));
     let driving = display.adapter_pci.and_then(|(ven, dev)| {
         adapters.iter().find(|a| {
             let i = a.get_info();
@@ -343,7 +343,7 @@ fn present_thread(
     run.out.warnings = warnings.clone();
 
     // --- Journal, texture, pré-calcul.
-    let anchor_ns = win32::qpc_ns();
+    let anchor_ns = system::now_ns();
     let utc = crate::emission::utc_rfc3339(std::time::SystemTime::now());
     let mut log = match &txlog {
         Some(t) => match Ff1TxLog::create(
@@ -358,7 +358,7 @@ fn present_thread(
                 anchor_ns,
                 Some(utc),
                 &warnings,
-                win32::TX_PLATFORM,
+                system::TX_PLATFORM,
             ),
         ) {
             Ok(l) => Some(l),
@@ -434,10 +434,10 @@ fn present_thread(
             return run.end(Some(e));
         }
     }
-    let prio = win32::raise_current_thread_priority(true);
+    let prio = system::raise_current_thread_priority(true);
     run.out.present_thread_priority_raised = prio;
     run.out.precalc_priority_raised = pipeline.priority_raised();
-    let cpu0 = win32::process_cpu_time();
+    let cpu0 = system::process_cpu_time();
     let mut t_first: Option<u64> = None;
     let mut last_publish = Instant::now();
     run.stats.phase = Phase::Running;
@@ -469,7 +469,7 @@ fn present_thread(
             break;
         }
         if let (Some(max), Some(t0)) = (settings.max_seconds, t_first) {
-            if win32::qpc_ns().saturating_sub(t0) as f64 >= max * 1e9 {
+            if system::now_ns().saturating_sub(t0) as f64 >= max * 1e9 {
                 stopped_by = format!("durée de {max} s atteinte");
                 break;
             }
@@ -510,7 +510,7 @@ fn present_thread(
                 break;
             }
         };
-        let now_ns = win32::qpc_ns();
+        let now_ns = system::now_ns();
         // 3. Dessin et présentation.
         let view = frame
             .texture
@@ -541,7 +541,7 @@ fn present_thread(
         queue.submit([encoder.finish()]);
         window.pre_present_notify();
         queue.present(frame);
-        let done_ns = win32::qpc_ns();
+        let done_ns = system::now_ns();
         presenter.on_present(now_ns, underflow);
         if t_first.is_none() {
             t_first = Some(now_ns);
@@ -600,7 +600,7 @@ fn present_thread(
     if s.span_s > 0.0 {
         run.stats.measured_hz_mean = (s.presents.saturating_sub(1)) as f64 / s.span_s;
     }
-    let cpu = win32::process_cpu_time()
+    let cpu = system::process_cpu_time()
         .zip(cpu0)
         .map(|(a, b)| a.saturating_sub(b).as_secs_f64());
     run.stats.cpu_s = cpu;

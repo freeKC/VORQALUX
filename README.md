@@ -152,7 +152,7 @@ after the component's own photosensitivity warning):
 
 | Platform | Role | Status |
 |---|---|---|
-| Android | Send and receive | Version 0.3.4 on [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
+| Android | Send and receive | Version 0.3.5 on [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
 | Windows | Send, and receive with a webcam | Version 0.3.2: [signed installer](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.2) |
 | Web | Send from a web page | Experimental: emission measured on one pair of devices; reception in the browser in development |
 | Linux | Desktop application | Planned: the libraries build and pass their tests, no application |

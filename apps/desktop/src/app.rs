@@ -29,8 +29,8 @@ use crate::fast_settings::FastSettings;
 use crate::fast_window::{FastJob, FastWindowOutcome};
 use crate::gui::{Action, Env, GuiState, Ready, Screen};
 use crate::selftest::{self, SelftestOptions, SelftestReport};
+use crate::system::KeepAwake;
 use crate::txlog::{TxLogTarget, DEFAULT_MAX_MB};
-use crate::win32::KeepAwake;
 use crate::window_surface::{SurfaceLive, SurfaceMode, Target, FREE_MIN};
 
 /// Événements utilisateur de la boucle.
@@ -162,7 +162,7 @@ pub struct App {
 impl App {
     pub fn new(mode: Mode, proxy: EventLoopProxy<UserEvent>) -> App {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::DX12,
+            backends: crate::system::GRAPHICS,
             ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
         App {
@@ -322,7 +322,7 @@ impl App {
             d.width,
             d.height,
             &b.settings,
-            crate::win32::TX_PLATFORM,
+            crate::system::TX_PLATFORM,
         )?;
         let states_per_s = hz / f64::from(b.settings.hold);
         match &framing {
@@ -465,7 +465,7 @@ impl App {
             u32::from(fit.frame.0),
             u32::from(fit.frame.1),
             &fit.settings,
-            crate::win32::TX_PLATFORM,
+            crate::system::TX_PLATFORM,
         )
         .map_err(|e| Box::new((e, None)))?;
         eprintln!(
@@ -1011,15 +1011,6 @@ fn apply_brand(control: &Option<ControlWindow>) {
     }
 }
 
-/// `HWND` d'une fenêtre winit (Windows), s'il est connu.
-fn window_hwnd(window: &Window) -> Option<isize> {
-    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
-    match window.window_handle().ok()?.as_raw() {
-        RawWindowHandle::Win32(h) => Some(h.hwnd.get()),
-        _ => None,
-    }
-}
-
 impl ApplicationHandler<UserEvent> for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.started {
@@ -1061,7 +1052,10 @@ impl ApplicationHandler<UserEvent> for App {
                 // Presse-papiers d'un texte ou d'un lien reçu : la fenêtre de l'application en
                 // est la propriétaire (ADR 0019 ; appelé seulement sur un geste).
                 gui.recv.gestures = Box::new(crate::received::SystemGestures {
-                    window: self.control.as_ref().and_then(|c| window_hwnd(&c.window)),
+                    window: self
+                        .control
+                        .as_ref()
+                        .and_then(|c| crate::system::window_id(&c.window)),
                 });
                 if let Some(p) = initial {
                     gui.screen = Screen::Send;

@@ -104,7 +104,9 @@ source tools/env.sh > /dev/null 2>&1 || true
 mkdir -p "$sortie" || exit 1
 # Hors Windows : python, sinon python3 (Linux et macOS récents n'ont souvent que python3) ; une
 # commande python qui le relaie est mise en tête du PATH pour les scripts appelés (build-web.sh).
-# vorqalux-desktop (rfd, qui exige GTK hors Windows) est écarté de clippy et des tests.
+# vorqalux-desktop est écarté de clippy et des tests : il lui manque un moteur dans ses dépendances.
+# Sous Linux (IND-I2-41) : rfd 0.18 veut gtk3, gtk4 ou xdg-portal (ce dernier sans GTK), winit veut
+# x11 ou wayland, et wgpu n'a que dx12. Sous macOS (IND-I2-46) : seul wgpu manque de moteur (metal).
 windows=0
 case "$(uname -s 2> /dev/null)" in MINGW*|MSYS*|CYGWIN*) windows=1 ;; esac
 hors_windows=()
@@ -270,8 +272,8 @@ echo "== tools/ci.sh : journaux dans $sortie"
 if [ "$wasm_seul" = 0 ]; then
   etape fmt oui cargo fmt --all -- --check
   if [ "$windows" = 0 ]; then
-    bilan+=("vorqalux-desktop : NOT RUN hors Windows (clippy et tests ; rfd exige GTK)")
-    echo "   vorqalux-desktop : NOT RUN hors Windows (clippy et tests ; rfd exige GTK)"
+    bilan+=("vorqalux-desktop : NOT RUN hors Windows (clippy et tests ; moteurs non activés dans ses dépendances)")
+    echo "   vorqalux-desktop : NOT RUN hors Windows (clippy et tests ; moteurs non activés dans ses dépendances)"
   fi
   etape clippy oui cargo clippy --workspace ${hors_windows[@]+"${hors_windows[@]}"} --all-targets --locked --offline -j "$j" -- -D warnings
   if [ "$rapide" = 1 ]; then

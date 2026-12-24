@@ -168,12 +168,13 @@ l'élément ; aucun n'a été essayé dans une vue web embarquée. La propriét�
 Depuis la version 0.4.0, `vorqalux-lap` part à chaque tour achevé du carrousel, à l'affichage de
 l'état qui porte le dernier groupe de symboles du tour. Un tour donne à chaque chunk le quota d'un
 chunk entier de 256 Kio, (K + 2) × 1,1 symboles avec K = 1 024, même pour le dernier chunk, plus
-court, ou pour le chunk unique d'un petit fichier. Android 0.3.4, iPhone 0.3.2 et Windows
+court, ou pour le chunk unique d'un petit fichier. Android jusqu'à la 0.3.4, iPhone 0.3.2 et Windows
 jusqu'à la 0.3.1 attendent toujours les K symboles du chunk, même pour un petit
 fichier : pour eux, rien ne change, et un tour reçu sans perte suffit, avec 10 % de marge. L'application
-Windows 0.3.2 peut reconstruire un petit fichier plus tôt (ADR 0022) : vu en simulation, et dans
-quelques prises par webcam le 2026-12-23
-([rapport](../../../research/reports/SEANCE_petits_contenus_2026-12-23.md)). L'émission est la même dans
+Windows 0.3.2 et l'application Android 0.3.5 peuvent reconstruire un petit fichier plus tôt
+(ADR 0022) : vu en simulation, et dans quelques prises par webcam le 2026-12-23
+([rapport](../../../research/reports/SEANCE_petits_contenus_2026-12-23.md)) ; sur un téléphone, de
+petits fichiers ont été reçus ce jour-là, sans mesure d'un gain de temps. L'émission est la même dans
 les deux cas. Son champ `laps`, comme la propriété `laps`, cumule les tours d'un fichier préparé à
 travers les arrêts, les reprises et les changements de taille ; un tour interrompu par un arrêt
 n'est pas compté. Pour arrêter après un nombre de tours réels plutôt qu'au bout d'un temps,
@@ -225,6 +226,15 @@ Worker et demande l'accord avant d'écrire le fichier. Il reçoit de bout en bou
 sans tête avec une fausse caméra (TEST). Sous Node, sur le poste de développement, une image
 3840 × 2160 coûte de 60 à 93 ms de calcul ; sur un téléphone, rien n'est mesuré. L'enregistrement
 du fichier reçu a été corrigé le 2026-12-18 et n'a pas été réessayé sur un vrai téléphone.
+
+Depuis le 2026-12-23, le prototype suit les applications sur deux points, essayés seulement dans un
+Chrome sans tête avec une fausse caméra (TEST), sur aucun appareil. Un petit fichier est reconstruit
+sans attendre un chunk entier ([ADR 0022](../../adr/0022-petits-contenus-bourrage-connu.md)). Un texte
+ou un lien reçu est montré comme tel, reconnu par la même règle du cœur que sous Android et Windows
+([ADR 0019](../../adr/0019-textes-et-liens-partages.md)) : « Copier », ou « Ouvrir le lien » dans un
+nouvel onglet, sur un clic seulement ; le fichier reste enregistrable. L'interface du module passe à 2 :
+le `.js` et le `.wasm` se remplacent ensemble ; attributs et événements ne changent pas.
+
 `web/receiver/README.md` fait foi pour le prototype.
 
 Le module de réception emploie les couches de décodage, pas la crate `vorqalux-rx`, qui ne compile

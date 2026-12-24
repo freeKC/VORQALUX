@@ -20,18 +20,24 @@
 //         session suivante repart sur une instance neuve ;
 //     refus gardé par la page et rejoué à l'ouverture d'une session ; nom hostile (`rapport` +
 //         U+202E + `gpj.exe`) assaini partout ;
-//     règles pures du composant : cadre de visée sur l'image (containRect), pourcentage jamais à
+//     petits contenus (ADR 0022) : 55 octets et 10 Kio reconstruits avant 1 024 symboles lus, SHA-256
+//         égal ;
+//     texte ou lien reçu (ADR 0019) : réponse de `vq_rx_classify_delivered` transmise avec le fichier ;
+//         échec ou piège de la classification : fichier remis quand même, sans elle ;
+//     règles pures du composant : écran d'un texte ou d'un lien (deliveredView), cadre de visée sur l'image (containRect), pourcentage jamais à
 //         100 avant la fin (percentOf), politique de verrouillage des réglages de la caméra
 //         (LockPolicy), diagnostic sans identifiant de caméra (publicSettings), voie
 //         d'enregistrement (saveWay).
 //
-//   node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile]
+//   node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile] [--contenu petit|texte|lien]
 //     Vidéo Y4M (I420, 30 i/s ; défaut 1920 × 1080, trame 1904 × 1064 au programme complet, c6
 //     compris) pour la fausse caméra de Chrome (--use-file-for-fake-video-capture) : 1 s noire
 //     (recherche), puis la trame de l'émetteur Web (zone = image moins 8 pixels de chaque côté),
 //     un état toutes les 50 ms. --nom-hostile : fichier nommé `rapport` + U+202E + `gpj.exe`. Rend
 //     sur la sortie standard le JSON du fichier émis (nom, taille, SHA-256). Aucune image n'est
-//     affichée.
+//     affichée. --contenu : petit contenu du contrôle de page (`petit` : 10 Kio ; `texte` : 55 octets,
+//     balises HTML et U+202E ; `lien` : une adresse http), image 1280 × 720 et 0,8 s de signal par
+//     défaut : la boucle ne porte que 16 états, trop peu pour réunir les 1 024 symboles d'un chunk.
 //
 // Code de retour : 0 si tout concorde, 1 sinon, 2 si les arguments ou fichiers sont illisibles.
 import { readFileSync, openSync, writeSync, closeSync } from "node:fs";
@@ -48,7 +54,7 @@ const opt = (nom, defaut) => {
 };
 if (!["controle", "y4m"].includes(mode)) {
   console.error("usage : node tools/web_rx.mjs controle RX.wasm TX.wasm\n"
-    + "        node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile]");
+    + "        node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile] [--contenu petit|texte|lien]");
   process.exit(2);
 }
 
@@ -123,20 +129,29 @@ function camera(cam, zone, etat, image = new Uint8Array(cam[0] * cam[1])) {
   return image;
 }
 
+/** Petits contenus du contrôle de page (`y4m --contenu`), repris par le mode `controle`. */
+const CONTENUS = {
+  petit: { nom: "petit.bin", data: fichier(10240, 0x0f4ce) },
+  texte: { nom: "partage.txt", data: new TextEncoder().encode("<img src=x onerror=alert(1)> \u202Eété & <b>gras</b>\nfin") },
+  lien: { nom: "partage.txt", data: new TextEncoder().encode("http://www.ExampIe.test/Page?x=1&y=%3Cb%3E#fin\n") },
+};
+
 if (mode === "y4m") {
   const [cheminTx, sortie] = reste;
-  const taille = Number(opt("--taille", "65536"));
-  const cam = (opt("--cam", "1920x1080")).split("x").map(Number);
+  const genre = opt("--contenu", null);
+  const contenu = genre === null ? null : CONTENUS[genre];
+  const taille = contenu ? contenu.data.length : Number(opt("--taille", "65536"));
+  const cam = (opt("--cam", contenu ? "1280x720" : "1920x1080")).split("x").map(Number);
   const iH = reste.indexOf("--nom-hostile");
-  const nom = iH >= 0 ? "rapport\u202Egpj.exe" : "camera-web.bin";
+  const nom = contenu ? contenu.nom : iH >= 0 ? "rapport\u202Egpj.exe" : "camera-web.bin";
   if (iH >= 0) reste.splice(iH, 1);
-  const secondes = Number(opt("--secondes", "6"));
-  if (!cheminTx || !sortie || !(taille > 0) || cam.length !== 2) {
-    console.error("usage : node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile]");
+  const secondes = Number(opt("--secondes", contenu ? "0.8" : "6"));
+  if (!cheminTx || !sortie || !(taille > 0) || cam.length !== 2 || contenu === undefined) {
+    console.error("usage : node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile] [--contenu petit|texte|lien]");
     process.exit(2);
   }
   const moduleTx = await WebAssembly.compile(lire(cheminTx));
-  const data = fichier(taille, 0x0f4ce);
+  const data = contenu ? contenu.data : fichier(taille, 0x0f4ce);
   const tx = await emetteur(moduleTx, nom, data);
   const zone = [cam[0] - 16, cam[1] - 16];
   const v = tx.demarrer(zone[0], zone[1], 0x2a2a2a2a);
@@ -159,7 +174,8 @@ if (mode === "y4m") {
   }
   closeSync(fd);
   console.log(JSON.stringify({ name: nom, size: taille, sha256: sha256(data), frames: n,
-    camera: cam, frame: [v.frame_width, v.frame_height], module: v.module, program: v.program, states: rang + 1 }));
+    camera: cam, frame: [v.frame_width, v.frame_height], module: v.module, program: v.program, states: rang + 1,
+    ...(contenu ? { contenu: genre, text: genre === "petit" ? null : new TextDecoder().decode(data) } : {}) }));
   process.exit(0);
 }
 
@@ -215,7 +231,7 @@ async function recepteur(maxFichier = 0) {
  * reprennent l'émission, `vq_web_restart`). Rend le bilan.
  */
 async function aller(nom, taille, cam, plan, opts = {}) {
-  const data = fichier(taille);
+  const data = opts.data || fichier(taille);
   const tx = await emetteur(moduleTx, nom, data);
   const rx = await recepteur(opts.max || 0);
   const image = new Uint8Array(cam[0] * cam[1]);
@@ -269,6 +285,30 @@ async function aller(nom, taille, cam, plan, opts = {}) {
   controle(ok && r.complet.s === 1, `(a) changement de taille (${r.trames.join(" puis ")}) : fichier reconstruit, SHA-256 égal : ${!!ok}, complet ${apres} images après le changement`);
   controle(ok && seule.complet && apres < seule.complet.images,
     `(a) symboles d'avant le changement employés : ${apres} images après le changement contre ${seule.complet?.images} pour la seconde taille seule`);
+}
+// Petits contenus (ADR 0022), puis texte ou lien reconnu par le cœur (ADR 0019).
+{
+  const x = (await recepteur()).x;
+  controle(x.vq_rx_abi() === 2 && x.vq_rx_classify_delivered() < 0, `interface ${x.vq_rx_abi()} ; aucune classification avant la fin d'une réception`);
+  const attendus = {
+    petit: { besoin: 40, json: { kind: "file" } },
+    texte: { besoin: 1, json: { kind: "text", text: "<img src=x onerror=alert(1)> \u202Eété & <b>gras</b>\nfin",
+      display: "<img src=x onerror=alert(1)> \uFFFDété & <b>gras</b>\nfin" } },
+    lien: { besoin: 1, json: { kind: "link", url: "http://www.ExampIe.test/Page?x=1&y=%3Cb%3E#fin", host: "www.exampie.test" } },
+  };
+  for (const [genre, a] of Object.entries(attendus)) {
+    const { nom, data } = CONTENUS[genre];
+    const r = await aller(nom, data.length, [1280, 720], [[[1264, 704], 200]], { data });
+    const f = r.e.file || {};
+    const lus = r.e.transport.symbols;
+    controle(r.complet && r.remise && r.remise.bilan.verified && sha256(r.remise.data) === sha256(data) && f.symbols_needed === a.besoin
+      && f.symbols_useful === a.besoin && lus < 1024,
+      `petit contenu « ${genre} » : ${data.length} octets reconstruits à l'image ${r.complet?.images} (${lus} symboles lus, moins que les 1 024 d'un chunk), ${f.symbols_useful}/${f.symbols_needed} symboles à réunir, SHA-256 égal`);
+    const code = r.rx.x.vq_rx_classify_delivered();
+    const j = code === 1 ? JSON.parse(r.rx.texte()) : {};
+    const memes = Object.keys(j).length === Object.keys(a.json).length + 1 && Object.entries(a.json).every(([k, v]) => j[k] === v);
+    controle(j.schema === "vorqalux-delivered-1" && memes, `« ${genre} » classé par le cœur : ${JSON.stringify(j)}`);
+  }
 }
 // Refus : plus de question pour ce fichier, rien n'est écrit.
 {
@@ -395,6 +435,52 @@ async function aller(nom, taille, cam, plan, opts = {}) {
     && octets && sha256(octets) === sha256(data) && fichierRecu.check.verified,
     `protocole du Worker : prêt (taille maximale ${pret.maxBytes} octets), session ouverte, image d'une autre session ignorée, question « ${question?.name} », fichier remis en Blob après ${n} images, SHA-256 égal : ${!!octets && sha256(octets) === sha256(data)}`);
 
+  controle(fichierRecu && fichierRecu.delivered && fichierRecu.delivered.kind === "file", `classification transmise avec le fichier : ${JSON.stringify(fichierRecu?.delivered)}`);
+
+  // Classification en échec (code négatif, JSON illisible, piège) : fichier remis quand même, sans elle.
+  {
+    const { nom, data: texte } = CONTENUS.texte;
+    const cas = { "aucun changement": null, "code négatif": () => -4, "JSON illisible": () => 1,
+      piège() { throw new WebAssembly.RuntimeError("unreachable (simulé)"); } };
+    const bilan = {};
+    let sidC = 20;
+    const vraie = WebAssembly.instantiate;
+    for (const [cle, faux] of Object.entries(cas)) {
+      sidC += 1;
+      if (faux) {
+        WebAssembly.instantiate = async (mod, imp) => {
+          const inst = await vraie(mod, imp);
+          // JSON illisible : le dernier texte du module est alors un message d'erreur.
+          return { exports: { ...inst.exports, vq_rx_classify_delivered: () => { const c = faux(); if (c === 1) inst.exports.vq_rx_answer(0, 0); return c; } } };
+        };
+      }
+      handle({ t: "open", sid: sidC, maxBytes: 0 });
+      await attendre((m) => m.t === "opened" && m.sid === sidC);
+      WebAssembly.instantiate = vraie;
+      const txC = await emetteur(moduleTx, nom, texte);
+      txC.demarrer(zone[0], zone[1], 500 + sidC);
+      let fin = null;
+      for (let i = 0; i < 100 && !fin; i += 1) {
+        handle({ t: "frame", sid: sidC, seq: i, kind: "luma", buffer: camera(cam, zone, txC.suivant()).slice().buffer, w: cam[0], h: cam[1], ts: 50 * i + 1 });
+        let st = (await attendre((m) => m.t === "done" && m.sid === sidC && m.seq === i)).status;
+        if (st.phase === "question") {
+          handle({ t: "answer", sid: sidC, seq: st.question.seq, accept: true });
+          st = (await attendre((m) => m.t === "status" && m.sid === sidC)).status;
+        }
+        if (st.phase === "complete") {
+          handle({ t: "export", sid: sidC });
+          fin = await attendre((m) => m.sid === sidC && (m.t === "file" || m.t === "error"));
+        }
+      }
+      const egal = fin && fin.t === "file" && fin.check.verified && sha256(new Uint8Array(await fin.blob.arrayBuffer())) === sha256(texte);
+      bilan[cle] = egal ? (fin.delivered ? fin.delivered.kind : "fichier seul") : "ÉCHEC";
+    }
+    handle({ t: "open", sid: 30, maxBytes: 0 });
+    const apresPiege = await attendre((m) => (m.t === "opened" && m.sid === 30) || m.t === "error");
+    controle(JSON.stringify(Object.values(bilan)) === JSON.stringify(["text", "fichier seul", "fichier seul", "fichier seul"]) && apresPiege.t === "opened",
+      `classification en échec : fichier vérifié toujours remis, écran de fin d'un fichier : ${JSON.stringify(bilan)} ; session suivante ouverte après le piège`);
+  }
+
   // Piège simulé du module : erreur fatale, puis session neuve sur une instance neuve.
   const vraie = WebAssembly.instantiate;
   WebAssembly.instantiate = async (mod, imp) => {
@@ -417,15 +503,16 @@ async function aller(nom, taille, cam, plan, opts = {}) {
     && neuf.status.max_file === 65536 && marche.status && marche.status.frames.submitted === 1,
     `piège du module : erreur fatale (« ${piege.message} »), image suivante ignorée, session suivante sur une instance neuve (taille maximale ${neuf.status?.max_file}, image décodée)`);
 
-  // Aucun canal de sortie dans le composant : une seule requête (le module .wasm, au chargement).
+  // Aucun canal de sortie dans le composant : deux requêtes, sans donnée (le module .wasm, au chargement ; ce
+  // même script, redemandé par « Recharger la page »).
   const source = readFileSync(new URL("../web/receiver/vorqalux-receiver.js", import.meta.url), "utf8")
     .replace(/\/\/.*$/gm, "");
   const interdits = ["XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "RTCPeerConnection",
     "importScripts", "navigator.share", "window.open", "location.href", "<form", "<img", "<iframe", "eval(", "new Function"];
   const trouves = interdits.filter((m) => source.includes(m));
   const fetchs = source.match(/\bfetch\(/g) || [];
-  controle(trouves.length === 0 && fetchs.length === 1 && source.includes('fetch(url)') && source.includes('new URL("vorqalux-receiver.wasm", import.meta.url)'),
-    `composant sans canal de sortie : ${fetchs.length} appel à fetch (le module .wasm, à côté du script), aucun de ${interdits.length} motifs (${trouves.join(", ") || "aucun trouvé"})`);
+  controle(trouves.length === 0 && fetchs.length === 2 && source.includes('fetch(import.meta.url, { cache: "reload" })') && source.includes('fetch(url, { cache: "no-cache" })') && source.includes('new URL("vorqalux-receiver.wasm", import.meta.url)'),
+    `composant sans canal de sortie : ${fetchs.length} appels à fetch (le module .wasm, à côté du script ; le script lui-même avant « Recharger la page »), aucun de ${interdits.length} motifs (${trouves.join(", ") || "aucun trouvé"})`);
 
   // Refus rejoués à l'ouverture d'une session (refus gardés par la page) : aucune question.
   {
@@ -491,6 +578,45 @@ async function aller(nom, taille, cam, plan, opts = {}) {
   const purge = { phase: "receiving", floor: 99, file: { symbols_useful: 0, symbols_needed: 1 } };
   controle(composant.percentOf(purge) === 99 && composant.percentOf({ ...purge, floor: undefined }) === 0,
     "pourcentage : jamais en recul pour un même fichier, même si un morceau est purgé");
+  // Écran d'un texte ou d'un lien : réponse du cœur reprise telle quelle, deux règles d'écran.
+  {
+    const v = composant.deliveredView;
+    const S = "vorqalux-delivered-1";
+    const t = (text, display = text) => ({ schema: S, kind: "text", text, display });
+    const nuls = [null, undefined, {}, { schema: S, kind: "file" }, { schema: S, kind: "lot" }, { schema: "autre", kind: "text", text: "a", display: "a" },
+      { schema: S, kind: "link", url: "http://a/" }, { schema: S, kind: "text", text: "a" }, t(""), t(" \r\n\t\u00a0\u2028\u001c\u200d\u00ad")];
+    const exact = v(t("a".repeat(8192)));
+    const long = v(t("b" + "\u{1F600}".repeat(5000)));
+    const nel = v(t("\u0085", "\ufffd"));
+    const l = v({ schema: S, kind: "link", url: "http://A.example/", host: "a.example", autre: 1 });
+    controle(nuls.every((d) => v(d) === null) && !exact.cut && exact.shown.length === 8192 && long.cut && long.shown.length === 8191
+      && long.text.length === 10001 && !/[\ud800-\udbff]$/.test(long.shown) && nel.shown === "\ufffd"
+      && JSON.stringify(l) === JSON.stringify({ kind: "link", url: "http://A.example/", host: "a.example" }),
+      `écran d'un texte ou d'un lien : ${nuls.length} réponses sans rien à montrer, 8 192 unités UTF-16 au plus sans couper un caractère, texte entier gardé pour la copie`);
+  }
+  // Seconde barrière avant d'ouvrir : réponses du cœur justes (admises), puis falsifiées (refusées).
+  {
+    const o = (url, host) => composant.openable({ url, host });
+    const justes = [["http://a.example/", "a.example"], ["https://www.ExampIe.test:8443/P?x=1#f", "www.exampie.test"], ["http://192.0.2.1/", "192.0.2.1"],
+      ["http://localhost:80", "localhost"], ["http://[2001:DB8:0:0::1]:8080/", "[2001:db8:0:0::1]"], ["http://[::1]/", "[::1]"], ["https://xn--caf-dma.example/", "xn--caf-dma.example"]];
+    const fausses = [["javascript:alert(1)", "x"], ["JavaScript://a.example/%0aalert(1)", "a.example"], ["data:text/html,<b>x</b>", "x"], ["data:text/html,x", ""],
+      ["file:///C:/x", ""], ["blob:http://a.example/1", "a.example"], ["ms-settings:privacy", "x"], ["//a.example/", "a.example"], ["page.html", "x"], ["", ""],
+      ["http://mauvais.example/", "banque.example"], ["http://a.example.mauvais.example/", "a.example"], ["http://banque.example@mauvais.example/", "banque.example"],
+      ["http://banque.example@mauvais.example/", "mauvais.example"], ["http://mauvais.example/", "banque.example@mauvais.example"], ["http://mauvais.example/", "[::1]@mauvais.example"],
+      ["http://mauvais.example/", "mauvais.example/banque"], [" http://a.example/", "a.example"], ["http://a.exa\nmple/", "a.example"], ["http://a.example/é", "a.example"],
+      ["http://a.example/", ""], ["http://", ""], ["http://a.example/", undefined], [undefined, "a.example"]];
+    const ko = [...justes.filter((c) => !o(...c)), ...fausses.filter((c) => o(...c))];
+    controle(ko.length === 0, `seconde barrière avant d'ouvrir : ${justes.length} adresses justes admises, ${fausses.length} réponses falsifiées refusées (schéma, site différent, identifiants, adresse relative)${ko.length ? ` ; en défaut : ${JSON.stringify(ko)}` : ""}`);
+    // Des liens attendus des vecteurs du cœur, elle ne refuse que ceux que `URL` ne sait pas lire ICI, sous Node.
+    // Un navigateur peut en lire d'autres : Node 24 refuse `xn--a` (Punycode invalide), Chrome 159 le lit et
+    // l'ouvre. Ce que fait le navigateur est compté par tools/web_rx_page.mjs (mode `lien`), pas ici.
+    const texteDe = (v) => (typeof v === "string" ? v : v.map((p) => p.utf8.repeat(p.repeat ?? 1)).join(""));
+    const liens = ["vecteurs", "corpus"].flatMap((f) => JSON.parse(readFileSync(new URL(`../crates/rx/tests/contenu_livre/${f}.json`, import.meta.url), "utf8")).classification)
+      .filter((c) => c.expected.kind === "link").map((c) => [c.id, texteDe(c.expected.url), c.expected.host]);
+    const refuses = liens.filter(([, url, host]) => !o(url, texteDe(host)));
+    const lisibles = refuses.filter(([, url]) => URL.canParse(url));
+    controle(liens.length > 50 && lisibles.length === 0, `seconde barrière : ${liens.length - refuses.length} liens admis sur ${liens.length} reconnus par le cœur dans ses vecteurs, ${refuses.length} refusés car illisibles par Node ${process.version} (navigateur : voir web_rx_page.mjs) (${[...new Set(refuses.map(([, , h]) => texteDe(h)))].join(", ")})${lisibles.length ? ` ; refusés à tort : ${JSON.stringify(lisibles)}` : ""}`);
+  }
   // Voie d'enregistrement : [attribut save, capacités] -> voie attendue.
   const bureau = { picker: true, mobile: false, touchOnly: false };
   const voies = [

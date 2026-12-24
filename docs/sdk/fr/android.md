@@ -14,7 +14,7 @@ elle-même.
 | | Émission | Réception |
 |---|---|---|
 | SDK Kotlin `com.vorqalux.sdk` (`apps/android/sdk`) | En cours : `VorqaluxSender`, essayé sur la JVM d'un PC | En cours : `VorqaluxReceiver`, essayé sur la JVM d'un PC |
-| Application VORQALUX (version 0.3.4, sur Google Play depuis le 2026-12-20) | Pont JNI interne `libvq_ffi_tx.so`, classe `com.vorqalux.receiver.tx.TxNative` | Pont JNI interne `libvq_ffi.so`, classe `com.vorqalux.receiver.core.NativeCore` |
+| Application VORQALUX (version 0.3.5, sur Google Play depuis le 2026-12-23) | Pont JNI interne `libvq_ffi_tx.so`, classe `com.vorqalux.receiver.tx.TxNative` | Pont JNI interne `libvq_ffi.so`, classe `com.vorqalux.receiver.core.NativeCore` |
 
 Le SDK appelle, par JNI, les mêmes bibliothèques que l'interface C, `vorqalux_rx` et
 `vorqalux_tx`, avec la même ABI 3.2 expérimentale et les mêmes codes d'erreur

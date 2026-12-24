@@ -2,7 +2,7 @@
 
 VORQALUX applications for Android (package `com.vorqalux.app`) and for iPhone (identifier
 `com.vorqalux.app`), from version 0.3.2 on. Publisher: APROGSYS, https://www.aprogsys.com. Last
-updated: 2026-12-23.
+updated: 2026-12-24.
 French version: [PRIVACY.fr.md](PRIVACY.fr.md).
 
 VORQALUX is an open source application (Apache 2.0 license) that transfers a file from a screen
@@ -54,12 +54,12 @@ storage. The application never transmits them; you can delete them from the same
   without any storage permission: the application only adds its own entry there. This copy is
   read back and checked, then the copy kept in the application's private storage is deleted. Like
   any file in Downloads, it is visible to the other applications on the phone. The end screen
-  offers "Ouvrir avec" (Open with): the file is opened with the application you choose, only when
+  offers "Open with" (in French, "Ouvrir avec"): the file is opened with the application you choose, only when
   you ask for it.
-- On Android 8 and 9, you choose the location with "Enregistrer" (Save), in the system dialog;
+- On Android 8 and 9, you choose the location with "Save" (in French, "Enregistrer"), in the system dialog;
   once the copy is checked, the private copy is deleted.
 - If saving to Downloads fails (for example, not enough space), the file stays in the
-  application's private storage, and "Enregistrer" lets you save it to the location you choose.
+  application's private storage, and "Save" lets you save it to the location you choose.
 - An interrupted reception stays in the application's private storage, so that it can resume.
 - In the expert tools, a received file stays in the application's private storage; "Enregistrer"
   copies it to the location you choose.

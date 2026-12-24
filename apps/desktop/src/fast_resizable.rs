@@ -43,7 +43,7 @@ use crate::fast_prod::{EndReason, Event, FastPipeline, FastSource, Next};
 use crate::fast_settings::FastSettings;
 use crate::fast_window::FastWindowOutcome;
 use crate::gpu::choose_target_format;
-use crate::win32;
+use crate::system;
 use crate::window_surface::{
     merge_presents, plan, type_lines, Driver, Phase, SurfaceLive, Target, DEBOUNCE,
 };
@@ -171,7 +171,7 @@ fn spawn_build(
                     file.display()
                 ));
             }
-            crate::fast_offscreen::source_for(session, w, h, &settings, win32::TX_PLATFORM)
+            crate::fast_offscreen::source_for(session, w, h, &settings, system::TX_PLATFORM)
                 .map(|(s, _, _)| s)
         })?;
     Ok(Build { fit, handle })
@@ -274,7 +274,7 @@ fn present_thread(
 
     // --- Adaptateur et périphérique (comme le plein écran).
     let display0 = first.target.display.clone();
-    let adapters = pollster::block_on(instance.enumerate_adapters(wgpu::Backends::DX12));
+    let adapters = pollster::block_on(instance.enumerate_adapters(crate::system::GRAPHICS));
     let driving = display0.adapter_pci.and_then(|(ven, dev)| {
         adapters.iter().find(|a| {
             let i = a.get_info();
@@ -380,7 +380,7 @@ fn present_thread(
         .coarse
         .and_then(|c| c.high_dynamic_range);
     let mut warnings = settings.warnings();
-    warnings.extend(display0.warnings(win32::vrr_user_setting()));
+    warnings.extend(display0.warnings(system::vrr_user_setting()));
     if hdr == Some(true) {
         warnings.push(
             "HDR ACTIF d'après la surface : les niveaux affichés ne sont pas les octets émis \
@@ -444,9 +444,9 @@ fn present_thread(
     let mut ended: Option<EndReason> = None;
     let mut t_first: Option<u64> = None;
     let mut last_publish = Instant::now();
-    let prio = win32::raise_current_thread_priority(true);
+    let prio = system::raise_current_thread_priority(true);
     out.present_thread_priority_raised = prio;
-    let cpu0 = win32::process_cpu_time();
+    let cpu0 = system::process_cpu_time();
     stats.phase = LivePhase::Running;
     publish(&stats);
 
@@ -480,7 +480,7 @@ fn present_thread(
             break;
         }
         if let (Some(max), Some(t0)) = (settings.max_seconds, t_first) {
-            if win32::qpc_ns().saturating_sub(t0) as f64 >= max * 1e9 {
+            if system::now_ns().saturating_sub(t0) as f64 >= max * 1e9 {
                 stopped_by = format!("durée de {max} s atteinte");
                 break;
             }
@@ -721,7 +721,7 @@ fn present_thread(
                 break;
             }
         };
-        let now_ns = win32::qpc_ns();
+        let now_ns = system::now_ns();
         let drawn = seg.as_ref().filter(|s| {
             s.shown
                 && (frame.texture.width(), frame.texture.height()) == s.fit.surface
@@ -835,7 +835,7 @@ fn present_thread(
     if p.span_s > 0.0 {
         stats.measured_hz_mean = (p.presents.saturating_sub(1)) as f64 / p.span_s;
     }
-    let cpu = win32::process_cpu_time()
+    let cpu = system::process_cpu_time()
         .zip(cpu0)
         .map(|(a, b)| a.saturating_sub(b).as_secs_f64());
     stats.cpu_s = cpu;

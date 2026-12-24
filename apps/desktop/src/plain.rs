@@ -6,6 +6,17 @@
 //! action sur les deux plates-formes). Le contrôle [`forbidden_words`] (tests) vérifie qu'aucun
 //! écran du parcours simple, dessiné hors écran, n'emploie un mot de la liste [`FORBIDDEN`].
 
+use crate::folders::Family;
+
+/// Texte propre au système : `windows` sous Windows (celui de la version publiée), sinon `other`,
+/// qui ne nomme aucun réglage particulier.
+pub const fn by_system(windows: &'static str, other: &'static str) -> &'static str {
+    match crate::system::FAMILY {
+        Family::Windows => windows,
+        Family::MacOs | Family::Xdg => other,
+    }
+}
+
 // Libellés communs avec l'application Android.
 pub const SEND: &str = "Envoyer";
 pub const RECEIVE: &str = "Recevoir";
@@ -63,9 +74,14 @@ pub const NO_RECEIPT: &str = "Cet ordinateur ne peut pas savoir si le fichier es
      vérifiez sur l'autre appareil.";
 pub const SEND_PROBLEM: &str = "L'émission s'est interrompue à cause d'un problème.";
 pub const NO_SCREEN: &str = "Aucun écran trouvé. Branchez un écran, puis cliquez sur Réessayer.";
-pub const SCREEN_HDR: &str = "Cet écran est réglé en HDR (haute plage dynamique) : les couleurs \
+pub const SCREEN_HDR: &str = by_system(SCREEN_HDR_WINDOWS, SCREEN_HDR_OTHER);
+const SCREEN_HDR_WINDOWS: &str =
+    "Cet écran est réglé en HDR (haute plage dynamique) : les couleurs \
      affichées ne seraient pas exactes. Désactivez « Utiliser HDR » dans Paramètres > Système > \
      Écran, puis cliquez sur Réessayer.";
+const SCREEN_HDR_OTHER: &str = "Cet écran est réglé en HDR (haute plage dynamique) : les couleurs \
+     affichées ne seraient pas exactes. Désactivez le HDR dans les réglages d'affichage du système, \
+     puis cliquez sur Réessayer.";
 pub const SCREEN_UNKNOWN: &str = "Les caractéristiques de cet écran n'ont pas pu être lues. \
      Déplacez cette fenêtre sur un autre écran ou redémarrez l'ordinateur, puis cliquez sur \
      Réessayer.";
@@ -86,11 +102,18 @@ pub const RECEIVE_STOPPED: &str = "Réception arrêtée";
 pub const OPEN_FOLDER: &str = "Ouvrir le dossier";
 pub const SAVED_IN: &str = "Enregistré dans";
 pub const RECEIVED_FOLDER: &str = "Les fichiers reçus sont rangés dans";
-pub const NO_CAMERA: &str = "Aucune caméra trouvée : branchez une caméra ou autorisez l'accès à \
+pub const NO_CAMERA: &str = by_system(NO_CAMERA_WINDOWS, NO_CAMERA_OTHER);
+const NO_CAMERA_WINDOWS: &str =
+    "Aucune caméra trouvée : branchez une caméra ou autorisez l'accès à \
      la caméra dans les paramètres de confidentialité de Windows.";
-pub const CAMERA_FAILED: &str = "La réception n'a pas pu démarrer : la caméra est peut-être \
+const NO_CAMERA_OTHER: &str = "Aucune caméra trouvée : branchez une caméra ou autorisez l'accès à \
+     la caméra dans les réglages du système.";
+pub const CAMERA_FAILED: &str = by_system(CAMERA_FAILED_WINDOWS, CAMERA_FAILED_OTHER);
+const CAMERA_FAILED_WINDOWS: &str = "La réception n'a pas pu démarrer : la caméra est peut-être \
      utilisée par une autre application, ou son accès est refusé dans les paramètres de \
      confidentialité de Windows.";
+const CAMERA_FAILED_OTHER: &str = "La réception n'a pas pu démarrer : la caméra est peut-être \
+     utilisée par une autre application, ou son accès est refusé dans les réglages du système.";
 pub const CAMERA_LOST: &str = "La caméra s'est arrêtée pendant la réception.";
 pub const BAD_FILE: &str = "Le fichier reconstitué ne correspond pas à l'original : ne \
      l'utilisez pas. Cliquez sur Réessayer.";
@@ -449,6 +472,12 @@ mod tests {
             PREP_FAILED,
             START_FAILED,
             RECEIVING_ELSEWHERE,
+            SCREEN_HDR_WINDOWS,
+            SCREEN_HDR_OTHER,
+            NO_CAMERA_WINDOWS,
+            NO_CAMERA_OTHER,
+            CAMERA_FAILED_WINDOWS,
+            CAMERA_FAILED_OTHER,
             CAMERA,
             OPENING_CAMERA,
             STOPPING,
@@ -492,6 +521,28 @@ mod tests {
             assert!(!t.contains("  "), "espaces doubles : {t}");
         }
         assert!(version_line().starts_with("Version "));
+    }
+
+    /// Les conseils qui dépendent du système nomment les réglages de Windows sous Windows, comme la
+    /// version publiée, et n'en parlent pas ailleurs.
+    #[test]
+    fn advice_names_the_settings_of_the_right_system() {
+        for (shown, windows, other) in [
+            (SCREEN_HDR, SCREEN_HDR_WINDOWS, SCREEN_HDR_OTHER),
+            (NO_CAMERA, NO_CAMERA_WINDOWS, NO_CAMERA_OTHER),
+            (CAMERA_FAILED, CAMERA_FAILED_WINDOWS, CAMERA_FAILED_OTHER),
+        ] {
+            let on_windows = crate::system::FAMILY == Family::Windows;
+            assert_eq!(shown, if on_windows { windows } else { other });
+            assert!(!other.contains("Windows") && !other.contains("Paramètres"));
+        }
+        assert!(SCREEN_HDR_WINDOWS.contains("« Utiliser HDR » dans Paramètres > Système > Écran"));
+        for t in [NO_CAMERA_WINDOWS, CAMERA_FAILED_WINDOWS] {
+            assert!(
+                t.ends_with("dans les paramètres de confidentialité de Windows."),
+                "{t}"
+            );
+        }
     }
 
     /// Application publiée (installateur 0.3.0) : plus de « Prototype de recherche. » à l'écran

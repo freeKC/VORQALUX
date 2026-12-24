@@ -21,14 +21,6 @@ enum RxState: Equatable {
         default: self = .unknown
         }
     }
-
-    /// L'écran émetteur est capté : un manifeste ou un fichier est en jeu.
-    var screenSeen: Bool {
-        switch self {
-        case .manifestPending, .awaitConfirmation, .receiving, .finalVerify, .complete: return true
-        default: return false
-        }
-    }
 }
 
 /// Champs de l'instantané JSON utiles à l'écran, absents de vqrx_progress_info (tous facultatifs :

@@ -1,4 +1,4 @@
-//! Interface commune des sources d'images : la webcam (Media Foundation, module `mf`, Windows) et
+//! Interface commune des sources d'images : la webcam ([`crate::camera`] ; module `mf` sous Windows) et
 //! la source simulée (module `sim`, rejeu d'un jeu `vqlab-capture-1`). Le récepteur ne voit que
 //! cette interface : la source simulée éprouve exactement le chemin de la caméra en aval de la
 //! capture (filtre des horodatages, pertes, session, enregistrement, bilan).
@@ -10,6 +10,8 @@ use std::sync::atomic::AtomicBool;
 pub struct SourceDesc {
     /// `webcam` ou `simulee`.
     pub kind: &'static str,
+    /// Interface du système qui livre les images, telle qu'un jeu enregistré la nomme.
+    pub capture_api: &'static str,
     /// Nom convivial de la caméra, ou dossier du jeu rejoué.
     pub device: String,
     /// Identifiant publiable (`webcam:<index>` ; jamais de lien symbolique ni de numéro de série).

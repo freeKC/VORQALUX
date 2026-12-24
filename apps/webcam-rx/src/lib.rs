@@ -1,7 +1,8 @@
 //! Bibliothèque du récepteur VORQALUX par webcam (Windows, Media Foundation), EXPÉRIMENTAL.
 //!
-//! Capture Media Foundation (module `mf`, seul module à code non sûr, Windows seulement), ou
-//! source simulée qui rejoue un jeu `vqlab-capture-1` par la même interface (module `sim`) ;
+//! Capture par la caméra du système, derrière une frontière unique ([`camera`] : Media Foundation
+//! sous Windows, module `mf`, seul module à code non sûr ; refus clair ailleurs), ou source simulée
+//! qui rejoue un jeu `vqlab-capture-1` par la même interface (module `sim`) ;
 //! réception par la session rapide native de la façade `vorqalux-rx` (module `rx`), la même que
 //! celle du téléphone. Aucun canal retour, aucun accès réseau.
 //!
@@ -14,17 +15,19 @@
 //! de l'utilisateur au fichier annoncé ([`rx::Report::take_confirm`]).
 
 pub mod args;
+pub mod camera;
+pub mod camera_absent;
 // Commandes de la caméra (réglage et remise en état) : employées par la capture (Windows),
 // éprouvées par les tests sur toute plateforme.
-#[cfg_attr(not(windows), allow(dead_code))]
 pub mod controls;
+#[cfg(test)]
+#[path = "../../../crates/testsupport/garde_systeme.rs"]
+mod garde_systeme;
 // Conversion de luminance et choix du mode : employés par la capture (Windows), éprouvés par
 // les tests sur toute plateforme.
-#[cfg_attr(not(windows), allow(dead_code))]
 pub mod luma;
 #[cfg(windows)]
 pub mod mf;
-#[cfg_attr(not(windows), allow(dead_code))]
 pub mod mode;
 pub mod preview;
 pub mod recommended;
@@ -36,23 +39,11 @@ pub mod timing;
 
 use source::FrameSource;
 
-/// Message hors Windows.
-#[cfg(not(windows))]
-pub const NO_CAPTURE: &str = "capture non disponible sur cette plateforme (Windows seulement) ; \
-                              --sim DOSSIER rejoue un jeu vqlab-capture-1";
-
-/// Ouvre la source demandée : jeu rejoué (`--sim`) ou caméra (Media Foundation). La caméra est
+/// Ouvre la source demandée : jeu rejoué (`--sim`) ou caméra ([`camera::open`]). La caméra est
 /// activée ici et fermée quand la source est détruite.
 pub fn open_source(a: &args::Args) -> Result<Box<dyn FrameSource>, String> {
     if let Some(d) = &a.sim {
         return Ok(Box::new(sim::SimSource::open(d, a.sim_speed)?));
     }
-    #[cfg(windows)]
-    {
-        Ok(Box::new(mf::WebcamSource::open(&a.capture)?))
-    }
-    #[cfg(not(windows))]
-    {
-        Err(NO_CAPTURE.into())
-    }
+    camera::open(&a.capture)
 }

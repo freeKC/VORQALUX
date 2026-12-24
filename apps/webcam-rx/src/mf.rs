@@ -523,6 +523,11 @@ pub fn camera_modes(sel: &CameraSel) -> Result<Vec<NativeMode>, String> {
 // ---------------------------------------------------------------------------------------------
 // Source webcam
 
+/// Ouvre la caméra demandée ([`WebcamSource::open`]) pour la frontière [`crate::camera`].
+pub fn open(req: &CaptureRequest) -> Result<Box<dyn FrameSource>, String> {
+    Ok(Box::new(WebcamSource::open(req)?))
+}
+
 /// Origine des horodatages retenue.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum TsOrigin {
@@ -738,6 +743,7 @@ impl WebcamSource {
         };
         let desc = SourceDesc {
             kind: "webcam",
+            capture_api: "Media Foundation, Source Reader",
             device: device.name.clone(),
             camera_id: format!("webcam:{rank}"),
             width: out_mode.width,

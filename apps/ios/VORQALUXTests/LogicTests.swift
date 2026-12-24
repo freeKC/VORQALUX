@@ -1,4 +1,5 @@
 import CoreVideo
+import UIKit
 import XCTest
 @testable import VORQALUX
 
@@ -50,36 +51,206 @@ final class CameraPlanTests: XCTestCase {
     }
 }
 
+/// Quand verrouiller les couleurs, quand demander une recherche de la mise au point.
 final class LockPolicyTests: XCTestCase {
-    func testLocksAfterWarmupOnceScreenSeen() {
+    /// Sonde toutes les 250 ms de `from` à `to` inclus, compteur de symboles immobile ; rend les actions
+    /// et leurs instants, par exemple « refocus 3000 ».
+    private func actions(_ p: LockPolicy, from: Int64, to: Int64, symbols: Int64?, lensMoving: Bool = false,
+                         question: Bool = false) -> [String] {
+        var out: [String] = []
+        for t in stride(from: from, through: to, by: 250) {
+            let a = p.update(nowMs: t, symbols: symbols, lensMoving: lensMoving, searching: false, questionShown: question)
+            if a != .none { out.append("\(a) \(t)") }
+        }
+        return out
+    }
+
+    /// Couleurs verrouillées à 2 000 ms, dernier symbole au même instant.
+    private func lockedPolicy() -> LockPolicy {
         let p = LockPolicy()
         p.start(nowMs: 0)
-        XCTAssertEqual(p.update(nowMs: 500, screenSeen: true, symbols: 0, questionShown: false), .none)
-        XCTAssertEqual(p.update(nowMs: 1_600, screenSeen: false, symbols: 0, questionShown: false), .none)
-        XCTAssertEqual(p.update(nowMs: 1_700, screenSeen: true, symbols: 0, questionShown: false), .lock)
+        XCTAssertEqual(p.update(nowMs: 1_750, symbols: 10, lensMoving: false, searching: false, questionShown: false), .none)
+        XCTAssertEqual(p.update(nowMs: 2_000, symbols: 20, lensMoving: false, searching: false, questionShown: false), .lock)
         XCTAssertTrue(p.locked)
+        return p
     }
 
-    func testRemeasuresWhenNothingArrivesWithDoublingDelay() {
+    /// Écran vu mais flou : quelques symboles déjà comptés, plus aucun n'arrive.
+    func testSeenButBlurredNeverLocksAndKeepsSearching() {
         let p = LockPolicy()
         p.start(nowMs: 0)
-        XCTAssertEqual(p.update(nowMs: 2_000, screenSeen: true, symbols: 10, questionShown: false), .lock)
-        XCTAssertEqual(p.update(nowMs: 3_000, screenSeen: true, symbols: 20, questionShown: false), .none)
-        XCTAssertEqual(p.update(nowMs: 7_900, screenSeen: true, symbols: 20, questionShown: false), .none)
-        XCTAssertEqual(p.update(nowMs: 8_100, screenSeen: true, symbols: 20, questionShown: false), .remeasure)
+        XCTAssertEqual(actions(p, from: 250, to: 10_000, symbols: 7), ["refocus 3000", "refocus 6250", "refocus 9500"])
         XCTAssertFalse(p.locked)
-        XCTAssertEqual(p.update(nowMs: 9_700, screenSeen: true, symbols: 20, questionShown: false), .lock)
-        // Délai doublé : 10 s.
-        XCTAssertEqual(p.update(nowMs: 19_000, screenSeen: true, symbols: 20, questionShown: false), .none)
-        XCTAssertEqual(p.update(nowMs: 19_800, screenSeen: true, symbols: 20, questionShown: false), .remeasure)
+        XCTAssertEqual(p.refocuses, 3)
     }
 
-    func testNeverRemeasuresDuringAQuestion() {
+    func testNoSearchWhileSymbolsArrive() {
         let p = LockPolicy()
         p.start(nowMs: 0)
-        XCTAssertEqual(p.update(nowMs: 2_000, screenSeen: true, symbols: 0, questionShown: false), .lock)
-        XCTAssertEqual(p.update(nowMs: 30_000, screenSeen: true, symbols: 0, questionShown: true), .none)
-        XCTAssertEqual(p.update(nowMs: 34_000, screenSeen: true, symbols: 0, questionShown: false), .none)
+        XCTAssertEqual(p.update(nowMs: 250, symbols: 0, lensMoving: false, searching: false, questionShown: false), .none)
+        XCTAssertEqual(p.update(nowMs: 500, symbols: 5, lensMoving: false, searching: false, questionShown: false), .none)
+        XCTAssertEqual(p.update(nowMs: 1_500, symbols: 10, lensMoving: false, searching: false, questionShown: false), .lock)
+        for i in 1...40 {
+            XCTAssertEqual(p.update(nowMs: 1_500 + Int64(i) * 250, symbols: 10 + Int64(i), lensMoving: false, searching: false, questionShown: false), .none)
+        }
+        XCTAssertTrue(p.locked)
+        XCTAssertEqual(p.refocuses, 0)
+    }
+
+    /// Verrou, puis le téléphone bouge : couleurs relâchées à 1,5 s, recherche à 3 s du dernier symbole.
+    func testMovingAwayReleasesThenSearches() {
+        let p = lockedPolicy()
+        XCTAssertEqual(actions(p, from: 2_250, to: 8_250, symbols: 20), ["release 3500", "refocus 5000", "refocus 8250"])
+        XCTAssertFalse(p.locked)
+        // Le signal revient : couleurs verrouillées, plus de recherche.
+        XCTAssertEqual(p.update(nowMs: 8_500, symbols: 30, lensMoving: false, searching: false, questionShown: false), .lock)
+        XCTAssertEqual(p.update(nowMs: 8_750, symbols: 40, lensMoving: false, searching: false, questionShown: false), .none)
+    }
+
+    /// Réception par à-coups (silences de 2 s) : couleurs relâchées, jamais de recherche.
+    func testShortGapsNeverSearch() {
+        let p = lockedPolicy()
+        XCTAssertEqual(actions(p, from: 2_250, to: 3_750, symbols: 20), ["release 3500"])
+        XCTAssertEqual(p.update(nowMs: 4_000, symbols: 30, lensMoving: false, searching: false, questionShown: false), .none)
+        XCTAssertEqual(actions(p, from: 4_250, to: 5_750, symbols: 30), [])
+        XCTAssertEqual(p.update(nowMs: 6_000, symbols: 40, lensMoving: false, searching: false, questionShown: false), .lock)
+        XCTAssertEqual(p.refocuses, 0)
+    }
+
+    /// Instants des recherches quand chacune dure `length` ms, retour au mode continu compris.
+    private func searches(lasting length: Int64, to end: Int64) -> [Int64] {
+        let p = LockPolicy()
+        p.start(nowMs: 0)
+        var out: [Int64] = []
+        for t in stride(from: Int64(250), through: end, by: 250) {
+            var searching = false
+            if let last = out.last { searching = t - last < length }
+            let a = p.update(nowMs: t, symbols: 7, lensMoving: searching, searching: searching, questionShown: false)
+            if a == .refocus { out.append(t) }
+        }
+        return out
+    }
+
+    /// Les 3 s courent depuis la fin de la recherche précédente, pas depuis sa demande.
+    func testDelayRunsFromTheEndOfTheSearch() {
+        // Courte (1 s) : finies à 4 000 et 8 000.
+        XCTAssertEqual(searches(lasting: 1_000, to: 11_000), [3_000, 7_000, 11_000])
+        // Coupée (retour vu à 2,75 s) : finies à 5 750 et 11 500.
+        XCTAssertEqual(searches(lasting: 2_750, to: 14_500), [3_000, 8_750, 14_500])
+        // Finie entre deux sondages, jamais vue en cours.
+        XCTAssertEqual(searches(lasting: 100, to: 9_500), [3_000, 6_250, 9_500])
+    }
+
+    func testWaitsForTheLens() {
+        let p = LockPolicy()
+        p.start(nowMs: 0)
+        XCTAssertEqual(p.update(nowMs: 1_750, symbols: 10, lensMoving: true, searching: false, questionShown: false), .none)
+        XCTAssertEqual(p.update(nowMs: 2_000, symbols: 20, lensMoving: true, searching: false, questionShown: false), .none)
+        XCTAssertEqual(p.update(nowMs: 2_250, symbols: 30, lensMoving: false, searching: false, questionShown: false), .lock)
+        // Optique déjà en mouvement : 1 s de plus, une seule fois.
+        let q = LockPolicy()
+        q.start(nowMs: 0)
+        XCTAssertEqual(actions(q, from: 250, to: 8_250, symbols: 0, lensMoving: true), ["refocus 4000", "refocus 8250"])
+    }
+
+    /// Question posée : jamais de recherche ; des couleurs verrouillées sont quand même relâchées.
+    func testNeverSearchesDuringAQuestion() {
+        let p = LockPolicy()
+        p.start(nowMs: 0)
+        XCTAssertEqual(actions(p, from: 250, to: 30_000, symbols: 7, question: true), [])
+        // La question fermée, le délai repart de zéro.
+        XCTAssertEqual(actions(p, from: 30_250, to: 33_000, symbols: 7), ["refocus 33000"])
+        let q = lockedPolicy()
+        XCTAssertEqual(actions(q, from: 2_250, to: 20_000, symbols: 20, question: true), ["release 3500"])
+        XCTAssertEqual(q.refocuses, 0)
+    }
+
+    /// Compteur remis à zéro, ou inconnu à un sondage : ce n'est pas un symbole reçu.
+    func testOnlyAGrowingCounterIsAnArrival() {
+        let p = LockPolicy()
+        p.start(nowMs: 0)
+        XCTAssertEqual(p.update(nowMs: 1_750, symbols: 500, lensMoving: false, searching: false, questionShown: false), .none)
+        XCTAssertEqual(p.update(nowMs: 2_000, symbols: nil, lensMoving: false, searching: false, questionShown: false), .none)
+        XCTAssertEqual(p.update(nowMs: 2_250, symbols: 500, lensMoving: false, searching: false, questionShown: false), .none)
+        XCTAssertEqual(p.update(nowMs: 2_500, symbols: 0, lensMoving: false, searching: false, questionShown: false), .none)
+        XCTAssertFalse(p.locked)
+    }
+
+    func testStoppedPolicyDoesNothing() {
+        let p = lockedPolicy()
+        p.stop()
+        XCTAssertFalse(p.locked)
+        XCTAssertEqual(actions(p, from: 2_250, to: 20_000, symbols: 99), [])
+    }
+}
+
+/// Une recherche, puis retour certain au mode continu.
+final class FocusSearchTests: XCTestCase {
+    func testSearchThenBackToContinuous() {
+        let f = FocusSearch()
+        XCTAssertTrue(f.begin(nowMs: 0))
+        // Pas encore vue en mouvement, puis en cours : on attend.
+        XCTAssertFalse(f.shouldResume(nowMs: 250, mode: .single, adjusting: false))
+        XCTAssertFalse(f.shouldResume(nowMs: 500, mode: .single, adjusting: true))
+        XCTAssertFalse(f.shouldResume(nowMs: 750, mode: .single, adjusting: true))
+        // Finie : iOS a verrouillé.
+        XCTAssertTrue(f.shouldResume(nowMs: 1_000, mode: .locked, adjusting: false))
+        XCTAssertFalse(f.shouldResume(nowMs: 1_250, mode: .continuous, adjusting: true))
+    }
+
+    /// Le mode peut rester « recherche unique » une fois la recherche finie.
+    func testEndedSearchStillReportedAsSingle() {
+        let f = FocusSearch()
+        XCTAssertTrue(f.begin(nowMs: 0))
+        XCTAssertFalse(f.shouldResume(nowMs: 250, mode: .single, adjusting: true))
+        XCTAssertTrue(f.shouldResume(nowMs: 500, mode: .single, adjusting: false))
+    }
+
+    func testNoSecondSearchOverARunningOne() {
+        let f = FocusSearch()
+        XCTAssertTrue(f.begin(nowMs: 0))
+        XCTAssertFalse(f.begin(nowMs: 100))
+        XCTAssertFalse(f.shouldResume(nowMs: 750, mode: .single, adjusting: true))
+        XCTAssertFalse(f.begin(nowMs: 800))
+        XCTAssertTrue(f.shouldResume(nowMs: 1_000, mode: .locked, adjusting: false))
+        XCTAssertTrue(f.begin(nowMs: 1_100))
+    }
+
+    func testEndlessSearchIsCutShort() {
+        let f = FocusSearch()
+        XCTAssertTrue(f.begin(nowMs: 0))
+        XCTAssertFalse(f.shouldResume(nowMs: 2_250, mode: .single, adjusting: true))
+        XCTAssertTrue(f.shouldResume(nowMs: 2_500, mode: .single, adjusting: true))
+    }
+
+    /// Mode continu refusé une fois par la caméra : redemandé à chaque contrôle.
+    func testResumeIsAskedAgainUntilItWorks() {
+        let f = FocusSearch()
+        XCTAssertTrue(f.begin(nowMs: 0))
+        for t in stride(from: Int64(1_000), through: 5_000, by: 250) {
+            XCTAssertTrue(f.shouldResume(nowMs: t, mode: .locked, adjusting: false))
+        }
+        XCTAssertFalse(f.shouldResume(nowMs: 5_250, mode: .continuous, adjusting: false))
+    }
+
+    /// Point trouvé verrouillé sans recherche connue (retour d'arrière-plan, réglage du système).
+    func testNeverStaysLockedWithoutASearch() {
+        let f = FocusSearch()
+        XCTAssertFalse(f.shouldResume(nowMs: 0, mode: .continuous, adjusting: false))
+        XCTAssertTrue(f.shouldResume(nowMs: 250, mode: .locked, adjusting: false))
+        XCTAssertTrue(f.begin(nowMs: 500))
+        f.reset()
+        XCTAssertTrue(f.shouldResume(nowMs: 600, mode: .single, adjusting: false))
+        // Recherche inconnue en cours : suivie, et bornée.
+        XCTAssertFalse(f.shouldResume(nowMs: 1_000, mode: .single, adjusting: true))
+        XCTAssertTrue(f.shouldResume(nowMs: 3_500, mode: .single, adjusting: true))
+    }
+}
+
+/// Accueil : le logo est bien dans le catalogue de l'application.
+final class HomeAssetTests: XCTestCase {
+    func testLogoIsInTheCatalog() {
+        XCTAssertEqual(UIImage(named: "Logo")?.size, CGSize(width: 96, height: 96))
     }
 }
 

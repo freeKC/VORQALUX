@@ -134,8 +134,8 @@
       "reception": {
         "status": "in_progress",
         "summary": {
-          "en": "A prototype receiver in the repository, not published: a page that decodes the camera images in WebAssembly. It receives end to end in a headless Chrome with a fake camera (TEST). Saving the file was fixed on 2026-12-18 and has not been tried again on a real phone.",
-          "fr": "Un prototype de récepteur dans le dépôt, non publié : une page qui décode les images de la caméra en WebAssembly. Il reçoit de bout en bout dans un Chrome sans tête avec une fausse caméra (TEST). L'enregistrement du fichier, corrigé le 2026-12-18, n'a pas été réessayé sur un vrai téléphone."
+          "en": "A prototype receiver in the repository, not published: a page that decodes the camera images in WebAssembly. It receives end to end in a headless Chrome with a fake camera (TEST). Saving the file was fixed on 2026-12-18 and has not been tried again on a real phone. Since 2026-12-23: small files received without waiting for a whole chunk, a received text or link shown as such (TEST, headless Chrome with a fake camera; not tried on a device).",
+          "fr": "Un prototype de récepteur dans le dépôt, non publié : une page qui décode les images de la caméra en WebAssembly. Il reçoit de bout en bout dans un Chrome sans tête avec une fausse caméra (TEST). L'enregistrement du fichier, corrigé le 2026-12-18, n'a pas été réessayé sur un vrai téléphone. Depuis le 2026-12-23 : petits fichiers reçus sans attendre un chunk entier, texte ou lien reçu montré comme tel (TEST, Chrome sans tête avec une fausse caméra ; pas essayé sur un appareil)."
         }
       },
       "paths": [

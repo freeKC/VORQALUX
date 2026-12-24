@@ -257,6 +257,39 @@ Stockage par session : `sessions/<manifest_id hex>/{manifest.bin, file.part, com
 Ordre de durabilité d'un chunk : écrire `file.part` → `fsync` → ajouter l'entrée `commits.log` (CRC) → `fsync`.
 Au redémarrage : queue déchirée tronquée, chunk sans commit revérifiable, jamais de perte d'un chunk VERIFIED.
 
+### 3.8 Frontière avec le système (`apps/desktop`, `apps/webcam-rx`)
+
+L'application de bureau n'existe que pour Windows. Ce qui dépend du système est rangé derrière deux
+frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans toucher au reste :
+
+| Frontière | Fixe | Réalisation Windows | Autres systèmes |
+|---|---|---|---|
+| `apps/desktop/src/system.rs` | horloge des journaux et son nom, écran maintenu allumé, écrans, presse-papiers, navigateur, dossiers à ouvrir, moteur graphique | `win32.rs`, seul fichier de l'application où `unsafe` est admis (DEP-7) | `system_absent.rs` : compile et répond « non disponible sur ce système » |
+| `apps/webcam-rx/src/camera.rs` | noms, modes, relevé, ouverture d'une caméra, arrêt par Ctrl+C | `mf.rs` (Media Foundation), seul module à code non sûr | `camera_absent.rs` : refuse ; le rejeu d'un jeu fonctionne |
+
+- Le choix se fait à la compilation, dans ces deux fichiers seulement. Une macro `contract!` y fixe
+  les types ; elle est contrôlée sur la réalisation de Windows et sur la réalisation absente, même
+  sous Windows.
+- Un essai par application relit le code hors des modules d'essai (`crates/testsupport/garde_systeme.rs`)
+  et refuse ailleurs : toute condition `cfg`, `cfg_attr` ou `cfg!` qui nomme une plateforme, `std::os`,
+  `winit::platform`, les bibliothèques `windows`, `windows-sys` et `libc`, une réalisation nommée
+  directement (même par un alias), `wgpu::Backends`, `temp_dir`, un programme lancé, les variables de
+  dossiers. Les exceptions y sont écrites en entier : `main.rs`, `folders.rs`, la déclaration de `mf`
+  et le verrou du magasin de `rx.rs`. C'est une garde textuelle : elle arrête les écritures
+  courantes, pas une macro qui les cacherait.
+- Ajouter un système : écrire sa réalisation avec les mêmes fonctions, puis la choisir dans la
+  frontière. Les règles que les types ne disent pas (rang des caméras, unité de la pose, remise en
+  état, erreurs) sont en tête de `camera.rs` et de `system.rs`.
+- Les dossiers de l'utilisateur sont des règles pures (`apps/desktop/src/folders.rs`), essayées pour
+  Windows, macOS et la norme XDG sur n'importe quel système. Les chemins de Windows sont ceux des
+  versions publiées, noms de fichiers compris, et un essai les compare aux chemins que vise le
+  script de l'installateur (texte lu, aucune désinstallation jouée). Ailleurs, l'application ne choisit jamais le dossier temporaire ; sans dossier personnel
+  connu, elle écrit sous le dossier courant.
+- L'application ne se construit pas encore hors Windows. Sous Linux, `winit`, `wgpu` et `rfd` y
+  demandent des fonctionnalités que ses manifestes n'activent pas (IND-I2-41) ; sous macOS, il y
+  manque au moins celle de `wgpu` (IND-I2-46). `system_absent.rs` n'est donc compilé, à ce jour, que
+  dans les essais sous Windows.
+
 ## 4. Identités (RECHERCHE_V3 §3.1)
 
 `manifest_id` (plan de reconstruction), `file_sha256` (octets du fichier), `blob_id` (contenu d'un chunk,

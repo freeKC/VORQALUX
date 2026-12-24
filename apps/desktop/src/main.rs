@@ -52,6 +52,10 @@ mod fast_form;
 mod fast_gpu;
 mod fast_resizable;
 mod fast_window;
+mod folders;
+#[cfg(test)]
+#[path = "../../../crates/testsupport/garde_systeme.rs"]
+mod garde_systeme;
 mod gpu;
 mod gui;
 mod icon;
@@ -63,6 +67,10 @@ mod progress;
 mod received;
 mod recv;
 mod selftest;
+mod system;
+#[cfg(any(not(windows), test))]
+mod system_absent;
+#[cfg(windows)]
 mod win32;
 mod window_surface;
 
@@ -338,7 +346,7 @@ fn main() -> ExitCode {
     // Console : uniquement si une sous-commande est donnée (le mode graphique n'en a pas).
     let gui_only = args.len() == 1 || args.get(1).is_some_and(|a| a == "gui");
     if !gui_only {
-        win32::attach_parent_console();
+        system::attach_parent_console();
     }
     init_log();
     let cli = match Cli::try_parse_from(&args) {
@@ -459,7 +467,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                 let s = serde_json::to_string_pretty(&out.displays).map_err(|e| e.to_string())?;
                 let _ = writeln!(so, "{s}");
             } else {
-                let vrr = win32::vrr_user_setting();
+                let vrr = system::vrr_user_setting();
                 for d in &out.displays {
                     let _ = writeln!(so, "{}", d.label());
                     let _ = writeln!(
@@ -722,7 +730,7 @@ fn run_simulate(
             missed_every,
             txlog,
             paced,
-            platform: win32::TX_PLATFORM,
+            platform: system::TX_PLATFORM,
         },
     )?;
     let mut so = std::io::stdout().lock();
@@ -839,7 +847,7 @@ fn run_fast_send(
             fast_offscreen::NATURE,
             b.file.display()
         );
-        let out = fast_offscreen::run(&b.file, &settings, txlog.as_ref(), win32::TX_PLATFORM)?;
+        let out = fast_offscreen::run(&b.file, &settings, txlog.as_ref(), system::TX_PLATFORM)?;
         let mut so = std::io::stdout().lock();
         let _ = print_fast_offscreen(&out, &mut so);
         drop(so);

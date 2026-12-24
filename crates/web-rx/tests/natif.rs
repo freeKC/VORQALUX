@@ -525,3 +525,85 @@ fn refus_garde_d_une_session_a_l_autre() {
     }
     assert_eq!(e.storage_bytes(), 0);
 }
+
+/// Symboles d'un chunk plein (256 Kio, symboles de 256 octets) : ce que tout fichier attendait
+/// avant l'ADR 0022.
+const CHUNK_PLEIN: u64 = 1024;
+
+/// Fichier `data` nommé `name` émis puis reçu ; rend le moteur, fichier publié.
+fn recu(name: &str, data: &[u8], counter: u32) -> Engine {
+    let source: Arc<[u8]> = data.to_vec().into();
+    let cam = (1280, 720);
+    let zone = (1264, 704);
+    let mut tx = Emission::new(name, &source, zone, counter);
+    let mut e = Engine::new(MAX_FILE_BYTES, native_clock).unwrap();
+    recevoir(&mut e, || tx.next_camera(cam, zone), cam, 400);
+    e
+}
+
+/// Petits contenus (ADR 0022) : 55 octets et 10 Kio reconstruits avant qu'un chunk entier de
+/// symboles soit reçu ; la progression ne demande que les symboles du contenu, sans le bourrage.
+/// Témoin : un chunk plein en demande 1 024.
+#[test]
+fn petits_contenus_sans_attendre_un_chunk() {
+    for (taille, besoin) in [(55usize, 1u64), (10 * 1024, 40), (256 * 1024, CHUNK_PLEIN)] {
+        let data = fichier(taille, 0x0022);
+        let mut e = recu("petit.bin", &data, 7);
+        let s = status(&e);
+        assert_eq!(s["file"]["symbols_needed"], besoin, "{taille} : {s}");
+        assert_eq!(s["file"]["symbols_useful"], besoin, "{taille} : {s}");
+        let lus = s["transport"]["symbols"].as_u64().unwrap();
+        if besoin < CHUNK_PLEIN {
+            assert!(lus < CHUNK_PLEIN, "{taille} octets : {lus} symboles lus");
+        } else {
+            assert!(lus >= CHUNK_PLEIN, "témoin : {lus} symboles lus");
+        }
+        let (out, fin) = exporter(&mut e);
+        assert!(out == data, "{taille} : octets remis égaux à la source");
+        assert_eq!(fin["verified"], true);
+        eprintln!(
+            "{taille} octets : {lus} symboles lus, {} images",
+            s["frames"]["submitted"]
+        );
+    }
+}
+
+/// Texte ou lien reçu (ADR 0019) : la réponse du moteur est, à l'octet, celle de la règle du cœur
+/// pour le nom assaini et les octets émis ; aucune réponse avant la fin de la réception.
+#[test]
+fn texte_ou_lien_recu_par_la_regle_du_coeur() {
+    let long = "é".repeat(vq_rx::delivered::MAX_TEXT_BYTES / 2);
+    let trop_long = format!("{long}a");
+    let cas: [(&str, &[u8], &str); 8] = [
+        (
+            "partage.txt",
+            b"https://www.ExampIe.com/Page?a=1&b=%3Cb%3E#fin\n",
+            "link",
+        ),
+        (
+            "partage.txt",
+            "<b>Bonjour</b> \u{202E}txet".as_bytes(),
+            "text",
+        ),
+        ("partage.txt", b"javascript:alert(1)", "text"),
+        ("par\u{202E}tage.TXT", b"http://192.0.2.1:8080/", "link"),
+        ("partage.bin", b"https://example.com/", "file"),
+        ("partage.txt", b"\xFF\xFEnon UTF-8", "file"),
+        ("partage.txt", long.as_bytes(), "text"),
+        ("partage.txt", trop_long.as_bytes(), "file"),
+    ];
+    for (i, (nom, octets, genre)) in cas.into_iter().enumerate() {
+        let mut e = recu(nom, octets, 40 + i as u32);
+        let lu = e.classify_delivered().expect("classification");
+        let v: serde_json::Value = serde_json::from_str(&lu).unwrap();
+        assert_eq!(v["kind"], genre, "{nom}");
+        let coeur =
+            vq_rx::delivered::classify_delivered(&vq_content::sanitize_name(nom), octets).to_json();
+        assert_eq!(lu, coeur, "{nom}");
+        // Le fichier reste remis comme avant, avant comme après la classification.
+        let (out, fin) = exporter(&mut e);
+        assert!(out == octets && fin["verified"] == true, "{nom}");
+    }
+    let mut e = Engine::new(MAX_FILE_BYTES, native_clock).unwrap();
+    assert!(e.classify_delivered().is_err(), "aucun fichier reçu");
+}

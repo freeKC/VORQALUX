@@ -39,16 +39,7 @@ pub fn with_icons(attrs: WindowAttributes) -> WindowAttributes {
         return attrs;
     };
     let attrs = attrs.with_window_icon(Icon::from_rgba(small.clone(), SMALL, SMALL).ok());
-    #[cfg(windows)]
-    {
-        use winit::platform::windows::WindowAttributesExtWindows;
-        attrs.with_taskbar_icon(Icon::from_rgba(big.clone(), BIG, BIG).ok())
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = big;
-        attrs
-    }
+    crate::system::with_taskbar_icon(attrs, Icon::from_rgba(big.clone(), BIG, BIG).ok())
 }
 
 #[cfg(test)]

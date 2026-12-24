@@ -4,10 +4,12 @@
 //! * Reconnaissance : à la fin de la réception, dans le fil de réception, par la règle unique
 //!   du cœur ([`vorqalux_rx::delivered::classify_delivered`]) et seulement pour un fichier reçu
 //!   CONFORME (SHA-256 relu égal au manifeste, et au SHA-256 attendu s'il est donné) : le fichier
-//!   livré est relu en entier (au plus [`READ_MAX`] octets), son SHA-256 est recalculé et comparé
-//!   au manifeste pendant qu'aucune autre application ne peut l'ouvrir en écriture, le supprimer
-//!   ni le renommer, puis ces octets-là sont passés au cœur avec le nom assaini du manifeste
-//!   ([`of_outcome`]). Aucune seconde implémentation de la règle ici : l'application n'ajoute que
+//!   livré est relu en entier (au plus [`READ_MAX`] octets), le SHA-256 de CES OCTETS, en mémoire,
+//!   est comparé au manifeste, puis ces mêmes octets sont passés au cœur avec le nom assaini du
+//!   manifeste ([`of_outcome`]) : le fichier n'est ouvert qu'une fois, et ce qui est montré est ce
+//!   dont l'empreinte a été contrôlée, sur tout système. Sous Windows, aucune autre application ne
+//!   peut de plus l'ouvrir en écriture, le supprimer ni le renommer pendant ce temps. Aucune
+//!   seconde implémentation de la règle ici : l'application n'ajoute que
 //!   des règles d'ÉCRAN, les mêmes que l'application Android (texte vide ou blanc montré comme un
 //!   fichier : [`is_blank_text`] ; au plus [`DISPLAY_MAX`] caractères du rendu montrés :
 //!   [`shown`]).
@@ -22,7 +24,7 @@
 //!   [`MIN_GAP_S`], et les boutons sont inactifs pendant [`ARM_DELAY_S`] à l'apparition de
 //!   l'écran ([`EndScreen`]). Le navigateur est lancé par `ShellExecuteW` (verbe `open`,
 //!   l'adresse seule, aucun paramètre, aucun interpréteur de commandes :
-//!   [`crate::win32::open_web_address`]).
+//!   [`crate::system::open_web_address`]).
 //! * Le fichier `.txt` reste enregistré comme avant, au même endroit (ADR 0019, Q2) ; un
 //!   contenu « fichier » garde l'écran de fin habituel, inchangé.
 //! * Aucun expéditeur n'est nommé (n'importe quel écran visé par la caméra peut être la
@@ -121,9 +123,9 @@ pub fn of_outcome(o: &RunOutcome) -> Content {
 
 /// Relit le fichier livré `path` (nom assaini `name`, `size` octets annoncés) et le passe au
 /// cœur si ses octets ont exactement le SHA-256 `manifest_sha256` ; sinon [`Content::File`].
-/// Le fichier est tenu ouvert sans partage en écriture ni en suppression (donc ni renommé ni
-/// remplacé) pendant la lecture et le calcul : si une autre application l'a déjà ouvert en
-/// écriture, l'ouverture échoue et c'est un fichier.
+/// Sous Windows, le fichier est tenu ouvert sans partage en écriture ni en suppression (donc ni
+/// renommé ni remplacé) pendant la lecture et le calcul : si une autre application l'a déjà ouvert
+/// en écriture, l'ouverture échoue et c'est un fichier.
 pub fn of_verified_file(name: &str, path: &Path, size: u64, manifest_sha256: &str) -> Content {
     of_verified_file_with(name, path, size, manifest_sha256, || ())
 }
@@ -146,8 +148,11 @@ fn of_verified_file_with(
     }
 }
 
-/// Octets de `path` dont le SHA-256 est `manifest_sha256`. `file` vit jusqu'au retour : tant
-/// qu'elle vit, le fichier lu et le fichier dont l'empreinte est calculée sont le même, inchangé.
+/// Octets de `path` dont le SHA-256 est `manifest_sha256`. L'empreinte est calculée sur les octets
+/// LUS, jamais sur une seconde ouverture du chemin : le chemin peut désigner un autre fichier d'un
+/// instant à l'autre (fichier remplacé, là où rien ne l'empêche ; dossier du chemin qui est un lien
+/// ou une jonction, redirigé, même sous Windows). `file` vit jusqu'au retour : sous Windows, le
+/// fichier reste inchangé pendant ce temps.
 fn read_verified(
     path: &Path,
     size: u64,
@@ -155,29 +160,23 @@ fn read_verified(
     between: impl FnOnce(),
 ) -> Option<Vec<u8>> {
     use std::io::Read;
-    let file = open_without_writers(path).ok()?;
+    let file = crate::system::open_without_writers(path).ok()?;
     let mut bytes = Vec::with_capacity(size as usize);
     (&file).take(READ_MAX).read_to_end(&mut bytes).ok()?;
     if bytes.len() as u64 != size {
         return None;
     }
     between();
-    let again = vorqalux_rx::runtime::fast::sha256_file(path).ok()?;
-    (again == manifest_sha256).then_some(bytes)
+    (sha256_hex(&bytes) == manifest_sha256).then_some(bytes)
 }
 
-/// Ouverture en lecture qui refuse, tant qu'elle vit, tout écrivain (présent ou à venir), toute
-/// suppression et tout renommage du fichier.
-fn open_without_writers(path: &Path) -> std::io::Result<std::fs::File> {
-    let mut o = std::fs::OpenOptions::new();
-    o.read(true);
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::OpenOptionsExt;
-        // FILE_SHARE_READ seul : ni écriture ni suppression par une autre ouverture.
-        o.share_mode(0x0000_0001);
-    }
-    o.open(path)
+/// SHA-256 de `bytes`, en hexadécimal minuscule comme dans le manifeste lu par la façade.
+fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 /// Règle d'écran (ADR 0019, réalisation Android, pour tous les écrans) : un texte vide, ou fait
@@ -237,11 +236,12 @@ pub trait Gestures: Send {
     fn open(&mut self, url: &CheckedUrl) -> bool;
 }
 
-/// Effets réels : presse-papiers de Windows (propriétaire : la fenêtre de l'application) et
-/// navigateur par défaut ([`crate::win32`]).
+/// Effets réels : presse-papiers (sous Windows, propriétaire : la fenêtre de l'application) et
+/// navigateur par défaut ([`crate::system`]).
 #[derive(Debug, Default)]
 pub struct SystemGestures {
-    /// `HWND` de la fenêtre de l'application, s'il est connu.
+    /// Fenêtre de l'application ([`crate::system::window_id`] : `HWND` sous Windows), si elle est
+    /// connue.
     pub window: Option<isize>,
 }
 
@@ -256,7 +256,7 @@ impl Gestures for SystemGestures {
             panic!("essai : presse-papiers réel appelé");
         }
         #[cfg(not(test))]
-        crate::win32::set_clipboard_text(self.window, text)
+        crate::system::set_clipboard_text(self.window, text).is_ok()
     }
 
     fn open(&mut self, url: &CheckedUrl) -> bool {
@@ -266,7 +266,7 @@ impl Gestures for SystemGestures {
             panic!("essai : navigateur réel appelé");
         }
         #[cfg(not(test))]
-        crate::win32::open_web_address(url.as_str())
+        crate::system::open_web_address(url.as_str()).is_ok()
     }
 }
 
@@ -713,8 +713,9 @@ mod tests {
             of_verified_file("partage.bin", &p, size, &good),
             Content::File
         );
-        // Une autre application tient le fichier ouvert en écriture : pas de lecture, fichier.
-        {
+        // Sous Windows, une autre application tient le fichier ouvert en écriture : pas de
+        // lecture, fichier.
+        if cfg!(windows) {
             let _writer = std::fs::OpenOptions::new().append(true).open(&p).unwrap();
             assert_eq!(
                 of_verified_file("partage.txt", &p, size, &good),
@@ -753,6 +754,81 @@ mod tests {
         let mut none = outcome(true, None);
         none.file = None;
         assert_eq!(of_outcome(&none), Content::File);
+    }
+
+    /// Empreinte en mémoire : même texte que celle que la façade relit sur le disque.
+    #[test]
+    fn hash_of_the_bytes_read_matches_the_file_hash() {
+        let w = work("empreinte");
+        let p = w.0.join("a.bin");
+        for data in [&b""[..], b"abc", &[0u8, 255, 16, 1][..]] {
+            std::fs::write(&p, data).unwrap();
+            assert_eq!(sha256_hex(data), sha(&p));
+        }
+        assert_eq!(
+            sha256_hex(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
+
+    /// Lien de dossier `link` vers `target`, sans droits particuliers : jonction sous Windows
+    /// (`mklink /J`), lien symbolique ailleurs.
+    fn link_folder(link: &Path, target: &Path) {
+        #[cfg(windows)]
+        {
+            // `mklink` prendrait une barre oblique pour le début d'une option.
+            let native = |p: &Path| p.to_string_lossy().replace('/', "\\");
+            let out = std::process::Command::new("cmd")
+                .args(["/C", "mklink", "/J"])
+                .args([native(link), native(target)])
+                .output()
+                .unwrap();
+            assert!(out.status.success(), "mklink /J : {out:?}");
+        }
+        #[cfg(not(windows))]
+        std::os::unix::fs::symlink(target, link).unwrap();
+    }
+
+    fn unlink_folder(link: &Path) {
+        // Sous Windows, `remove_dir` retire la jonction sans toucher à sa cible.
+        if cfg!(windows) {
+            std::fs::remove_dir(link).unwrap();
+        } else {
+            std::fs::remove_file(link).unwrap();
+        }
+    }
+
+    /// Le chemin désigne un AUTRE fichier entre la lecture et le calcul de l'empreinte : le dossier
+    /// de réception est un lien, redirigé à ce moment, ce que l'ouverture exclusive de Windows
+    /// n'empêche pas (elle tient le fichier, pas le lien). Les octets lus n'ont pas l'empreinte du
+    /// manifeste ; le fichier que le chemin désigne ensuite l'a. Rien n'est montré comme lien.
+    #[test]
+    fn a_path_redirected_between_reading_and_hashing_is_never_classified() {
+        let w = work("redirige");
+        let (a, b, l) = (w.0.join("a"), w.0.join("b"), w.0.join("recus"));
+        for d in [&a, &b] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let good = b"https://example.com/";
+        let bad = b"https://autre.test/x";
+        assert_eq!(good.len(), bad.len());
+        std::fs::write(a.join("lien.txt"), bad).unwrap();
+        std::fs::write(b.join("lien.txt"), good).unwrap();
+        link_folder(&l, &a);
+        let (size, sum) = (good.len() as u64, sha(&b.join("lien.txt")));
+        let p = l.join("lien.txt");
+        let mut redirected = false;
+        let c = of_verified_file_with("lien.txt", &p, size, &sum, || {
+            unlink_folder(&l);
+            link_folder(&l, &b);
+            redirected = std::fs::read(&p).unwrap() == good;
+        });
+        assert!(redirected, "le chemin désigne bien l'autre fichier");
+        assert_eq!(c, Content::File);
+        // Sans redirection, ce même chemin donne le lien.
+        let expect = link("https://example.com/", "example.com");
+        assert_eq!(of_verified_file("lien.txt", &p, size, &sum), expect);
+        unlink_folder(&l);
     }
 
     /// Les octets classés sont ceux dont l'empreinte a été comparée : entre la lecture et le
@@ -985,8 +1061,8 @@ mod tests {
     }
 
     /// Espion qui fabrique, à chaque ouverture, la demande que `ShellExecuteW` recevrait
-    /// (`win32::shell_open_request`, la seule fabrique de l'appel réel) sans l'appeler.
-    struct ShellSpy(Vec<crate::win32::ShellOpen>);
+    /// (`system::shell_open_request`, la seule fabrique de l'appel réel) sans l'appeler.
+    struct ShellSpy(Vec<crate::system::ShellOpen>);
 
     impl Gestures for ShellSpy {
         fn copy(&mut self, _: &str) -> bool {
@@ -994,7 +1070,7 @@ mod tests {
         }
 
         fn open(&mut self, url: &CheckedUrl) -> bool {
-            let req = crate::win32::shell_open_request(url.as_str())
+            let req = crate::system::shell_open_request(url.as_str())
                 .unwrap_or_else(|| panic!("adresse revalidée refusée par la garde : {url:?}"));
             self.0.push(req);
             true
@@ -1079,7 +1155,7 @@ mod tests {
                         reached += 1;
                         assert_eq!(
                             spy.0,
-                            vec![crate::win32::ShellOpen {
+                            vec![crate::system::ShellOpen {
                                 verb: "open",
                                 file: url.clone()
                             }]
@@ -1759,13 +1835,13 @@ mod tests {
         }
     }
 
-    /// Presse-papiers simulé : prend ce que le vrai prendrait (`win32::clipboard_units`, sa
+    /// Presse-papiers simulé : prend ce que le vrai prendrait (`system::clipboard_units`, sa
     /// seule source) et le rend tel qu'un autre programme le lirait.
     struct ClipSpy(std::sync::Arc<std::sync::Mutex<Option<String>>>);
 
     impl Gestures for ClipSpy {
         fn copy(&mut self, text: &str) -> bool {
-            let Some(units) = crate::win32::clipboard_units(text) else {
+            let Some(units) = crate::system::clipboard_units(text) else {
                 return false;
             };
             let end = units.iter().position(|&u| u == 0).unwrap();
@@ -1892,12 +1968,19 @@ mod tests {
                 continue;
             }
             let c = code(&name);
-            for (needle, allowed) in [
-                ("open_web_address(", ["win32.rs", "received.rs"]),
-                ("set_clipboard_text(", ["win32.rs", "received.rs"]),
-                ("ShellExecute", ["win32.rs", "received.rs"]),
-                ("SetClipboardData", ["win32.rs", "win32.rs"]),
-            ] {
+            let rules: [(&str, &[&str]); 4] = [
+                (
+                    "open_web_address(",
+                    &["win32.rs", "system_absent.rs", "received.rs"],
+                ),
+                (
+                    "set_clipboard_text(",
+                    &["win32.rs", "system_absent.rs", "received.rs"],
+                ),
+                ("ShellExecute", &["win32.rs", "received.rs"]),
+                ("SetClipboardData", &["win32.rs"]),
+            ];
+            for (needle, allowed) in rules {
                 if !allowed.contains(&name.as_str()) {
                     assert!(!c.contains(needle), "{name} : {needle}");
                 }
@@ -1941,11 +2024,16 @@ mod tests {
         assert!(accepts[..accepts.find("let ").unwrap()].contains("if !r.clicked() {"));
         // Octets classés : ceux de l'unique ouverture du fichier livré, jamais relus après le
         // contrôle de l'empreinte.
-        assert_eq!(r.matches("open_without_writers(path)").count(), 1);
-        assert_eq!(r.matches(".open(path)").count(), 1);
-        for needle in ["fs::read", "File::open"] {
-            assert!(!r.contains(needle), "{needle}");
+        let bare = crate::garde_systeme::sans_commentaires(&r);
+        assert_eq!(bare.matches("open_without_writers").count(), 1);
+        for needle in ["fs::read", "File::", "OpenOptions", "sha256_file"] {
+            assert!(!bare.contains(needle), "{needle}");
         }
+        // Les seuls autres `.open(` sont ceux du geste « Ouvrir le lien ».
+        assert_eq!(
+            bare.matches(".open(").count(),
+            bare.matches("g.open(").count()
+        );
         // Les effets injectés ne sont appelés que dans `perform` (et implémentés par
         // `SystemGestures`).
         let start = r.find("pub fn perform(").unwrap();

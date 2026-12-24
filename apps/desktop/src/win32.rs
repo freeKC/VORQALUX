@@ -1,4 +1,6 @@
-//! Appels Win32 directs, seul endroit du programme où `unsafe` est autorisé.
+//! Réalisation WINDOWS de la frontière avec le système ([`crate::system`], qui en fixe le contrat) :
+//! appels Win32 directs, seul fichier de l'application où `unsafe` est autorisé. Compilé sous Windows
+//! seulement ; le reste de l'application passe par [`crate::system`] et ne nomme jamais ce module.
 //!
 //! Chaque fonction exposée est **sûre** : elle encapsule un appel système documenté, vérifie
 //! ses résultats et libère ses ressources (DC, bitmaps) avant de rendre la main. Aucun pointeur
@@ -25,9 +27,23 @@
 //! navigateur choisi par l'utilisateur, qui, lui, la charge.
 #![allow(unsafe_code)]
 
+use std::path::Path;
 use std::time::Duration;
 
-use vorqalux_tx::runtime::{TxPlatform, TxSoftware, TxThread};
+use winit::monitor::MonitorHandle;
+use winit::window::{Icon, Window, WindowAttributes};
+
+use crate::folders::Family;
+use crate::system::{clipboard_units, shell_open_request, DisplayPath};
+
+/// Règles de dossiers et textes de Windows.
+pub const FAMILY: Family = Family::Windows;
+
+/// Moteur graphique : DirectX 12 seul (ADR 0009).
+pub const GRAPHICS: wgpu::Backends = wgpu::Backends::DX12;
+
+/// Horloge de [`now_ns`], telle que les journaux d'émission la nomment.
+pub const CLOCK_LABEL: &str = "QueryPerformanceCounter (ns)";
 
 /// Garde RAII : tant qu'elle vit, Windows ne met ni l'écran ni le système en veille.
 ///
@@ -42,23 +58,15 @@ pub struct KeepAwake {
 impl KeepAwake {
     /// Demande l'affichage permanent. `active` est faux si l'appel a échoué.
     pub fn new() -> KeepAwake {
-        #[cfg(windows)]
-        {
-            use windows_sys::Win32::System::Power::{
-                SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED,
-            };
-            // SAFETY : fonction sans pointeur ; un retour nul signale l'échec.
-            let prev = unsafe {
-                SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED)
-            };
-            KeepAwake {
-                active: prev != 0,
-                _not_send: std::marker::PhantomData,
-            }
-        }
-        #[cfg(not(windows))]
+        use windows_sys::Win32::System::Power::{
+            SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED,
+        };
+        // SAFETY : fonction sans pointeur ; un retour nul signale l'échec.
+        let prev = unsafe {
+            SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED)
+        };
         KeepAwake {
-            active: false,
+            active: prev != 0,
             _not_send: std::marker::PhantomData,
         }
     }
@@ -70,7 +78,6 @@ impl KeepAwake {
 
 impl Drop for KeepAwake {
     fn drop(&mut self) {
-        #[cfg(windows)]
         if self.active {
             use windows_sys::Win32::System::Power::{SetThreadExecutionState, ES_CONTINUOUS};
             // SAFETY : `ES_CONTINUOUS` seul efface les exigences posées par `new`.
@@ -85,198 +92,117 @@ impl Drop for KeepAwake {
 /// et redirige stdout/stderr vers elle quand ils ne sont pas déjà redirigés (tube, fichier).
 /// Retourne vrai si une console a été attachée.
 pub fn attach_parent_console() -> bool {
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::Foundation::{GENERIC_READ, GENERIC_WRITE, INVALID_HANDLE_VALUE};
-        use windows_sys::Win32::Storage::FileSystem::{
-            CreateFileW, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
-        };
-        use windows_sys::Win32::System::Console::{
-            AttachConsole, GetStdHandle, SetStdHandle, ATTACH_PARENT_PROCESS, STD_ERROR_HANDLE,
-            STD_OUTPUT_HANDLE,
-        };
-        let valid =
-            |h: windows_sys::Win32::Foundation::HANDLE| !h.is_null() && h != INVALID_HANDLE_VALUE;
-        // SAFETY : appels sans pointeur, ou avec une chaîne UTF-16 terminée par NUL qui vit
-        // pendant l'appel ; les handles obtenus restent ouverts pour la durée du processus.
-        unsafe {
-            // Handles déjà hérités (tube de Git Bash, redirection vers un fichier) : on les garde.
-            let out_ok = valid(GetStdHandle(STD_OUTPUT_HANDLE));
-            let err_ok = valid(GetStdHandle(STD_ERROR_HANDLE));
-            if out_ok && err_ok {
-                return false;
-            }
-            if AttachConsole(ATTACH_PARENT_PROCESS) == 0 {
-                return false;
-            }
-            let name: Vec<u16> = "CONOUT$\0".encode_utf16().collect();
-            let con = CreateFileW(
-                name.as_ptr(),
-                GENERIC_READ | GENERIC_WRITE,
-                FILE_SHARE_READ | FILE_SHARE_WRITE,
-                std::ptr::null(),
-                OPEN_EXISTING,
-                FILE_ATTRIBUTE_NORMAL,
-                std::ptr::null_mut(),
-            );
-            if valid(con) {
-                if !out_ok {
-                    SetStdHandle(STD_OUTPUT_HANDLE, con);
-                }
-                if !err_ok {
-                    SetStdHandle(STD_ERROR_HANDLE, con);
-                }
-            }
-            true
+    use windows_sys::Win32::Foundation::{GENERIC_READ, GENERIC_WRITE, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::Storage::FileSystem::{
+        CreateFileW, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
+    };
+    use windows_sys::Win32::System::Console::{
+        AttachConsole, GetStdHandle, SetStdHandle, ATTACH_PARENT_PROCESS, STD_ERROR_HANDLE,
+        STD_OUTPUT_HANDLE,
+    };
+    let valid =
+        |h: windows_sys::Win32::Foundation::HANDLE| !h.is_null() && h != INVALID_HANDLE_VALUE;
+    // SAFETY : appels sans pointeur, ou avec une chaîne UTF-16 terminée par NUL qui vit
+    // pendant l'appel ; les handles obtenus restent ouverts pour la durée du processus.
+    unsafe {
+        // Handles déjà hérités (tube de Git Bash, redirection vers un fichier) : on les garde.
+        let out_ok = valid(GetStdHandle(STD_OUTPUT_HANDLE));
+        let err_ok = valid(GetStdHandle(STD_ERROR_HANDLE));
+        if out_ok && err_ok {
+            return false;
         }
+        if AttachConsole(ATTACH_PARENT_PROCESS) == 0 {
+            return false;
+        }
+        let name: Vec<u16> = "CONOUT$\0".encode_utf16().collect();
+        let con = CreateFileW(
+            name.as_ptr(),
+            GENERIC_READ | GENERIC_WRITE,
+            FILE_SHARE_READ | FILE_SHARE_WRITE,
+            std::ptr::null(),
+            OPEN_EXISTING,
+            FILE_ATTRIBUTE_NORMAL,
+            std::ptr::null_mut(),
+        );
+        if valid(con) {
+            if !out_ok {
+                SetStdHandle(STD_OUTPUT_HANDLE, con);
+            }
+            if !err_ok {
+                SetStdHandle(STD_ERROR_HANDLE, con);
+            }
+        }
+        true
     }
-    #[cfg(not(windows))]
-    false
 }
 
 /// Temps CPU cumulé du processus (noyau + utilisateur).
 pub fn process_cpu_time() -> Option<Duration> {
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::Foundation::FILETIME;
-        use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes};
-        let mut c = FILETIME::default();
-        let mut e = FILETIME::default();
-        let mut k = FILETIME::default();
-        let mut u = FILETIME::default();
-        // SAFETY : quatre FILETIME locaux valides ; pseudo-handle du processus courant.
-        let ok = unsafe { GetProcessTimes(GetCurrentProcess(), &mut c, &mut e, &mut k, &mut u) };
-        if ok == 0 {
-            return None;
-        }
-        let ticks = |f: FILETIME| (u64::from(f.dwHighDateTime) << 32) | u64::from(f.dwLowDateTime);
-        // Unités de 100 ns.
-        Some(Duration::from_nanos(
-            (ticks(k) + ticks(u)).saturating_mul(100),
-        ))
+    use windows_sys::Win32::Foundation::FILETIME;
+    use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes};
+    let mut c = FILETIME::default();
+    let mut e = FILETIME::default();
+    let mut k = FILETIME::default();
+    let mut u = FILETIME::default();
+    // SAFETY : quatre FILETIME locaux valides ; pseudo-handle du processus courant.
+    let ok = unsafe { GetProcessTimes(GetCurrentProcess(), &mut c, &mut e, &mut k, &mut u) };
+    if ok == 0 {
+        return None;
     }
-    #[cfg(not(windows))]
-    None
+    let ticks = |f: FILETIME| (u64::from(f.dwHighDateTime) << 32) | u64::from(f.dwLowDateTime);
+    // Unités de 100 ns.
+    Some(Duration::from_nanos(
+        (ticks(k) + ticks(u)).saturating_mul(100),
+    ))
 }
 
 /// Priorité du thread appelant (profil rapide FF1, lot L5) : `highest` = « la plus haute »
 /// (présentation), sinon « au-dessus de la normale » (pré-calcul). Rend vrai si l'appel a
-/// réussi ; best effort, jamais bloquant, sans effet hors Windows.
+/// réussi ; best effort, jamais bloquant.
 pub fn raise_current_thread_priority(highest: bool) -> bool {
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::System::Threading::{
-            GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_ABOVE_NORMAL,
-            THREAD_PRIORITY_HIGHEST,
-        };
-        let p = if highest {
-            THREAD_PRIORITY_HIGHEST
-        } else {
-            THREAD_PRIORITY_ABOVE_NORMAL
-        };
-        // SAFETY : pseudo-handle du thread courant, aucun pointeur.
-        unsafe { SetThreadPriority(GetCurrentThread(), p) != 0 }
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = highest;
-        false
-    }
+    use windows_sys::Win32::System::Threading::{
+        GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_ABOVE_NORMAL, THREAD_PRIORITY_HIGHEST,
+    };
+    let p = if highest {
+        THREAD_PRIORITY_HIGHEST
+    } else {
+        THREAD_PRIORITY_ABOVE_NORMAL
+    };
+    // SAFETY : pseudo-handle du thread courant, aucun pointeur.
+    unsafe { SetThreadPriority(GetCurrentThread(), p) != 0 }
 }
 
-/// Fréquence du compteur de performance (Hz), lue une fois. `None` hors Windows ou si l'appel
-/// échoue (impossible depuis Windows XP d'après la documentation).
-pub fn qpc_frequency() -> Option<u64> {
-    #[cfg(windows)]
-    {
-        use std::sync::OnceLock;
-        use windows_sys::Win32::System::Performance::QueryPerformanceFrequency;
-        static FREQ: OnceLock<Option<u64>> = OnceLock::new();
-        *FREQ.get_or_init(|| {
-            let mut f = 0i64;
-            // SAFETY : un entier local valide.
-            let ok = unsafe { QueryPerformanceFrequency(&mut f) } != 0;
-            (ok && f > 0).then_some(f as u64)
-        })
-    }
-    #[cfg(not(windows))]
-    None
+/// Fréquence du compteur de performance (Hz), lue une fois. `None` si l'appel échoue
+/// (impossible depuis Windows XP d'après la documentation).
+pub fn clock_frequency_hz() -> Option<u64> {
+    use std::sync::OnceLock;
+    use windows_sys::Win32::System::Performance::QueryPerformanceFrequency;
+    static FREQ: OnceLock<Option<u64>> = OnceLock::new();
+    *FREQ.get_or_init(|| {
+        let mut f = 0i64;
+        // SAFETY : un entier local valide.
+        let ok = unsafe { QueryPerformanceFrequency(&mut f) } != 0;
+        (ok && f > 0).then_some(f as u64)
+    })
 }
 
-/// Horloge monotone en nanosecondes : `QueryPerformanceCounter` converti par sa fréquence.
-/// Hors Windows (ou en cas d'échec) : temps écoulé depuis le premier appel, par `Instant`.
+/// Horloge monotone en nanosecondes : `QueryPerformanceCounter` converti par sa fréquence. En cas
+/// d'échec (impossible en pratique) : [`crate::system::instant_ns`].
 /// Sans allocation, utilisable à chaque présentation.
-pub fn qpc_ns() -> u64 {
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::System::Performance::QueryPerformanceCounter;
-        if let Some(freq) = qpc_frequency() {
-            let mut c = 0i64;
-            // SAFETY : un entier local valide.
-            if unsafe { QueryPerformanceCounter(&mut c) } != 0 && c >= 0 {
-                return (u128::from(c as u64) * 1_000_000_000 / u128::from(freq)) as u64;
-            }
+pub fn now_ns() -> u64 {
+    use windows_sys::Win32::System::Performance::QueryPerformanceCounter;
+    if let Some(freq) = clock_frequency_hz() {
+        let mut c = 0i64;
+        // SAFETY : un entier local valide.
+        if unsafe { QueryPerformanceCounter(&mut c) } != 0 && c >= 0 {
+            return (u128::from(c as u64) * 1_000_000_000 / u128::from(freq)) as u64;
         }
     }
-    use std::sync::OnceLock;
-    static ORIGIN: OnceLock<std::time::Instant> = OnceLock::new();
-    ORIGIN
-        .get_or_init(std::time::Instant::now)
-        .elapsed()
-        .as_nanos() as u64
-}
-
-/// Services de l'émetteur Windows injectés dans le runtime d'émission (étape MIG-8b), seule
-/// valeur passée à ses points d'entrée par l'application : horloge [`qpc_ns`] (celle que lisent
-/// aussi les boucles de présentation, d'où une base commune pour `lead_ms`), fréquence
-/// [`qpc_frequency`] et libellé des journaux, priorité « au-dessus de la normale » des fils de
-/// pré-calcul et de rendu, identité du binaire (nom `vorqalux` depuis IND-I2-13, `vorqalux-tx`
-/// avant ; pas celui du paquet `vorqalux-desktop` ; version du paquet).
-pub const TX_PLATFORM: TxPlatform = TxPlatform {
-    now_ns: qpc_ns,
-    frequency_hz: qpc_frequency,
-    clock_label: "QueryPerformanceCounter (ns)",
-    on_thread_start: raise_tx_thread_priority,
-    software: TxSoftware {
-        name: env!("CARGO_BIN_NAME"),
-        version: env!("CARGO_PKG_VERSION"),
-    },
-};
-
-/// Crochet de [`TX_PLATFORM`] : priorité « au-dessus de la normale » pour tout fil de calcul du
-/// runtime (pré-calcul et pool de rendu), comme avant l'injection.
-fn raise_tx_thread_priority(_: TxThread) -> bool {
-    raise_current_thread_priority(false)
-}
-
-/// Description d'un chemin d'affichage actif (QueryDisplayConfig).
-#[derive(Debug, Clone, PartialEq)]
-pub struct DisplayPath {
-    /// Nom GDI de la source, ex. `\\.\DISPLAY1` (identique à `MonitorHandle::native_id`).
-    pub gdi_name: String,
-    /// Nom convivial du moniteur (EDID), s'il est fourni.
-    pub friendly_name: String,
-    /// Fréquence de la cible (rationnelle) en Hz.
-    pub target_refresh_hz: Option<f64>,
-    /// Fréquence verticale du signal vidéo en Hz.
-    pub signal_vsync_hz: Option<f64>,
-    /// Position et taille de la source en pixels physiques du bureau virtuel.
-    pub source_rect: Option<(i32, i32, u32, u32)>,
-    /// Couleur avancée (HDR) prise en charge par l'écran.
-    pub advanced_color_supported: Option<bool>,
-    /// Couleur avancée (HDR) active.
-    pub advanced_color_enabled: Option<bool>,
-    /// Gestion automatique des couleurs / gamut étendu imposé en SDR.
-    pub wide_color_enforced: Option<bool>,
-    /// Profondeur par canal annoncée.
-    pub bits_per_channel: Option<u32>,
-    /// Identifiants PCI (fabricant, périphérique) de la carte graphique qui pilote la sortie,
-    /// extraits du chemin de périphérique de l'adaptateur (`…VEN_10DE&DEV_28E0…`).
-    pub adapter_pci: Option<(u32, u32)>,
+    crate::system::instant_ns()
 }
 
 /// Extrait `VEN_xxxx` et `DEV_xxxx` (hexadécimal) d'un chemin de périphérique PCI.
-pub fn parse_pci_ids(path: &str) -> Option<(u32, u32)> {
+fn parse_pci_ids(path: &str) -> Option<(u32, u32)> {
     let up = path.to_ascii_uppercase();
     let hex_after = |tag: &str| {
         let i = up.find(tag)? + tag.len();
@@ -296,15 +222,9 @@ fn wide_to_string(w: &[u16]) -> String {
 
 /// Chemins d'affichage actifs. Vide si l'API échoue.
 pub fn display_paths() -> Vec<DisplayPath> {
-    #[cfg(windows)]
-    {
-        display_paths_impl().unwrap_or_default()
-    }
-    #[cfg(not(windows))]
-    Vec::new()
+    display_paths_impl().unwrap_or_default()
 }
 
-#[cfg(windows)]
 fn display_paths_impl() -> Option<Vec<DisplayPath>> {
     use windows_sys::Win32::Devices::Display::{
         DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QueryDisplayConfig,
@@ -435,268 +355,250 @@ fn display_paths_impl() -> Option<Vec<DisplayPath>> {
 /// Réglage DirectX « fréquence d'actualisation variable » (VRROptimizeEnable) de
 /// l'utilisateur : `Some(true/false)` s'il est défini, `None` sinon.
 pub fn vrr_user_setting() -> Option<bool> {
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::System::Registry::{
-            RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ,
-        };
-        let key: Vec<u16> = "Software\\Microsoft\\DirectX\\UserGpuPreferences\0"
-            .encode_utf16()
-            .collect();
-        let value: Vec<u16> = "DirectXUserGlobalSettings\0".encode_utf16().collect();
-        let mut buf = vec![0u16; 2048];
-        let mut bytes = (buf.len() * 2) as u32;
-        // SAFETY : chaînes terminées par NUL ; tampon de `bytes` octets.
-        let rc = unsafe {
-            RegGetValueW(
-                HKEY_CURRENT_USER,
-                key.as_ptr(),
-                value.as_ptr(),
-                RRF_RT_REG_SZ,
-                std::ptr::null_mut(),
-                buf.as_mut_ptr().cast(),
-                &mut bytes,
-            )
-        };
-        if rc != 0 {
-            return None;
-        }
-        let s = wide_to_string(&buf[..(bytes as usize / 2).min(buf.len())]);
-        s.split(';').find_map(|kv| {
-            let (k, v) = kv.split_once('=')?;
-            (k.trim() == "VRROptimizeEnable").then(|| v.trim() == "1")
-        })
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
+    let key: Vec<u16> = "Software\\Microsoft\\DirectX\\UserGpuPreferences\0"
+        .encode_utf16()
+        .collect();
+    let value: Vec<u16> = "DirectXUserGlobalSettings\0".encode_utf16().collect();
+    let mut buf = vec![0u16; 2048];
+    let mut bytes = (buf.len() * 2) as u32;
+    // SAFETY : chaînes terminées par NUL ; tampon de `bytes` octets.
+    let rc = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            key.as_ptr(),
+            value.as_ptr(),
+            RRF_RT_REG_SZ,
+            std::ptr::null_mut(),
+            buf.as_mut_ptr().cast(),
+            &mut bytes,
+        )
+    };
+    if rc != 0 {
+        return None;
     }
-    #[cfg(not(windows))]
-    None
+    let s = wide_to_string(&buf[..(bytes as usize / 2).min(buf.len())]);
+    s.split(';').find_map(|kv| {
+        let (k, v) = kv.split_once('=')?;
+        (k.trim() == "VRROptimizeEnable").then(|| v.trim() == "1")
+    })
 }
 
 /// Capture GDI d'un rectangle du bureau virtuel (pixels physiques ; le processus doit être
 /// « per-monitor DPI aware », ce que winit configure). Retourne des pixels BGRA, lignes de haut
 /// en bas, `w * h * 4` octets.
 pub fn capture_screen_bgra(x: i32, y: i32, w: u32, h: u32) -> Result<Vec<u8>, String> {
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::Graphics::Gdi::{
-            BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC,
-            GetDIBits, ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB,
-            DIB_RGB_COLORS, SRCCOPY,
-        };
-        if w == 0 || h == 0 || w > 32_768 || h > 32_768 {
-            return Err(format!("rectangle de capture invalide {w}x{h}"));
+    use windows_sys::Win32::Graphics::Gdi::{
+        BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC,
+        GetDIBits, ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS,
+        SRCCOPY,
+    };
+    if w == 0 || h == 0 || w > 32_768 || h > 32_768 {
+        return Err(format!("rectangle de capture invalide {w}x{h}"));
+    }
+    let (wi, hi) = (w as i32, h as i32);
+    let mut out = vec![0u8; w as usize * h as usize * 4];
+    // SAFETY : chaque ressource GDI créée est libérée sur tous les chemins ; `out` a la
+    // taille exacte décrite par l'en-tête BITMAPINFO (32 bits, descendant).
+    unsafe {
+        let screen = GetDC(std::ptr::null_mut());
+        if screen.is_null() {
+            return Err("GetDC(NULL) a échoué".into());
         }
-        let (wi, hi) = (w as i32, h as i32);
-        let mut out = vec![0u8; w as usize * h as usize * 4];
-        // SAFETY : chaque ressource GDI créée est libérée sur tous les chemins ; `out` a la
-        // taille exacte décrite par l'en-tête BITMAPINFO (32 bits, descendant).
-        unsafe {
-            let screen = GetDC(std::ptr::null_mut());
-            if screen.is_null() {
-                return Err("GetDC(NULL) a échoué".into());
-            }
-            let mem = CreateCompatibleDC(screen);
-            if mem.is_null() {
-                ReleaseDC(std::ptr::null_mut(), screen);
-                return Err("CreateCompatibleDC a échoué".into());
-            }
-            let bmp = CreateCompatibleBitmap(screen, wi, hi);
-            if bmp.is_null() {
-                DeleteDC(mem);
-                ReleaseDC(std::ptr::null_mut(), screen);
-                return Err("CreateCompatibleBitmap a échoué".into());
-            }
-            let old = SelectObject(mem, bmp);
-            let blt = BitBlt(mem, 0, 0, wi, hi, screen, x, y, SRCCOPY);
-            SelectObject(mem, old);
-            let mut info = BITMAPINFO {
-                bmiHeader: BITMAPINFOHEADER {
-                    biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
-                    biWidth: wi,
-                    biHeight: -hi, // négatif : lignes de haut en bas
-                    biPlanes: 1,
-                    biBitCount: 32,
-                    biCompression: BI_RGB,
-                    ..Default::default()
-                },
-                ..Default::default()
-            };
-            let lines = if blt != 0 {
-                GetDIBits(
-                    mem,
-                    bmp,
-                    0,
-                    h,
-                    out.as_mut_ptr().cast(),
-                    &mut info,
-                    DIB_RGB_COLORS,
-                )
-            } else {
-                0
-            };
-            DeleteObject(bmp);
+        let mem = CreateCompatibleDC(screen);
+        if mem.is_null() {
+            ReleaseDC(std::ptr::null_mut(), screen);
+            return Err("CreateCompatibleDC a échoué".into());
+        }
+        let bmp = CreateCompatibleBitmap(screen, wi, hi);
+        if bmp.is_null() {
             DeleteDC(mem);
             ReleaseDC(std::ptr::null_mut(), screen);
-            if blt == 0 {
-                return Err("BitBlt a échoué".into());
-            }
-            if lines != hi {
-                return Err(format!("GetDIBits : {lines} lignes sur {h}"));
-            }
+            return Err("CreateCompatibleBitmap a échoué".into());
         }
-        Ok(out)
+        let old = SelectObject(mem, bmp);
+        let blt = BitBlt(mem, 0, 0, wi, hi, screen, x, y, SRCCOPY);
+        SelectObject(mem, old);
+        let mut info = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: wi,
+                biHeight: -hi, // négatif : lignes de haut en bas
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let lines = if blt != 0 {
+            GetDIBits(
+                mem,
+                bmp,
+                0,
+                h,
+                out.as_mut_ptr().cast(),
+                &mut info,
+                DIB_RGB_COLORS,
+            )
+        } else {
+            0
+        };
+        DeleteObject(bmp);
+        DeleteDC(mem);
+        ReleaseDC(std::ptr::null_mut(), screen);
+        if blt == 0 {
+            return Err("BitBlt a échoué".into());
+        }
+        if lines != hi {
+            return Err(format!("GetDIBits : {lines} lignes sur {h}"));
+        }
     }
-    #[cfg(not(windows))]
-    {
-        let _ = (x, y, w, h);
-        Err("capture d'écran disponible sous Windows uniquement".into())
-    }
-}
-
-/// `text` au format `CF_UNICODETEXT` : unités UTF-16 terminées par un zéro. `None` si le texte
-/// contient U+0000 : ce format s'arrête au premier, la copie serait coupée sans que rien ne le
-/// dise. Seule source de ce que [`set_clipboard_text`] écrit.
-pub fn clipboard_units(text: &str) -> Option<Vec<u16>> {
-    (!text.contains('\0')).then(|| text.encode_utf16().chain(std::iter::once(0)).collect())
+    Ok(out)
 }
 
 /// Met `text` dans le presse-papiers de Windows (format `CF_UNICODETEXT`) ; `owner` : fenêtre
-/// de l'application (`HWND`), propriétaire du presse-papiers. Vrai si le texte entier y est ;
-/// faux, sans toucher au presse-papiers, si le texte contient U+0000 ([`clipboard_units`]), si la
+/// de l'application (`HWND`), propriétaire du presse-papiers. `Ok` si le texte entier y est ;
+/// `Err`, sans toucher au presse-papiers, si le texte contient U+0000 ([`clipboard_units`]), si la
 /// fenêtre est inconnue (`SetClipboardData` échouerait une fois le presse-papiers vidé) ou si la
 /// mémoire manque. Le bloc est prêt avant l'ouverture du presse-papiers, qui est refermé sur tous
 /// les chemins ; la mémoire n'est libérée ici que si le système ne l'a pas prise.
 /// À n'appeler que dans le gestionnaire d'un geste (`crate::received`).
 // Jamais appelée par une construction d'essai (`received::SystemGestures`).
 #[cfg_attr(test, allow(dead_code))]
-pub fn set_clipboard_text(owner: Option<isize>, text: &str) -> bool {
+pub fn set_clipboard_text(owner: Option<isize>, text: &str) -> Result<(), String> {
     let (Some(owner), Some(wide)) = (owner, clipboard_units(text)) else {
-        return false;
+        return Err("presse-papiers : fenêtre inconnue, ou texte que le format couperait".into());
     };
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::Foundation::GlobalFree;
-        use windows_sys::Win32::System::DataExchange::{
-            CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData,
-        };
-        use windows_sys::Win32::System::Memory::{
-            GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE,
-        };
-        // Format standard du texte Unicode (winuser.h), défini ici pour ne pas tirer une
-        // fonctionnalité de plus de windows-sys.
-        const CF_UNICODETEXT: u32 = 13;
-        let bytes = wide.len() * 2;
-        let hwnd = owner as windows_sys::Win32::Foundation::HWND;
-        // SAFETY : le bloc alloué fait `bytes` octets, la copie en écrit exactement `bytes` ; un
-        // `OpenClipboard` réussi est suivi de `CloseClipboard` ; après un `SetClipboardData`
-        // réussi, le bloc appartient au système (pas de `GlobalFree`), sinon il est libéré ici.
-        unsafe {
-            let mem = GlobalAlloc(GMEM_MOVEABLE, bytes);
-            if mem.is_null() {
-                return false;
-            }
-            let p = GlobalLock(mem).cast::<u16>();
-            if p.is_null() {
-                GlobalFree(mem);
-                return false;
-            }
-            std::ptr::copy_nonoverlapping(wide.as_ptr(), p, wide.len());
-            GlobalUnlock(mem);
-            // Le presse-papiers peut être tenu un instant par une autre application.
-            let mut opened = false;
-            for _ in 0..10 {
-                if OpenClipboard(hwnd) != 0 {
-                    opened = true;
-                    break;
-                }
-                std::thread::sleep(Duration::from_millis(10));
-            }
-            let ok =
-                opened && EmptyClipboard() != 0 && !SetClipboardData(CF_UNICODETEXT, mem).is_null();
-            if opened {
-                CloseClipboard();
-            }
-            if !ok {
-                GlobalFree(mem);
-            }
-            ok
+    use windows_sys::Win32::Foundation::GlobalFree;
+    use windows_sys::Win32::System::DataExchange::{
+        CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData,
+    };
+    use windows_sys::Win32::System::Memory::{
+        GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE,
+    };
+    // Format standard du texte Unicode (winuser.h), défini ici pour ne pas tirer une
+    // fonctionnalité de plus de windows-sys.
+    const CF_UNICODETEXT: u32 = 13;
+    let bytes = wide.len() * 2;
+    let hwnd = owner as windows_sys::Win32::Foundation::HWND;
+    // SAFETY : le bloc alloué fait `bytes` octets, la copie en écrit exactement `bytes` ; un
+    // `OpenClipboard` réussi est suivi de `CloseClipboard` ; après un `SetClipboardData`
+    // réussi, le bloc appartient au système (pas de `GlobalFree`), sinon il est libéré ici.
+    unsafe {
+        let mem = GlobalAlloc(GMEM_MOVEABLE, bytes);
+        if mem.is_null() {
+            return Err("presse-papiers : mémoire insuffisante".into());
         }
+        let p = GlobalLock(mem).cast::<u16>();
+        if p.is_null() {
+            GlobalFree(mem);
+            return Err("presse-papiers : mémoire insuffisante".into());
+        }
+        std::ptr::copy_nonoverlapping(wide.as_ptr(), p, wide.len());
+        GlobalUnlock(mem);
+        // Le presse-papiers peut être tenu un instant par une autre application.
+        let mut opened = false;
+        for _ in 0..10 {
+            if OpenClipboard(hwnd) != 0 {
+                opened = true;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let ok =
+            opened && EmptyClipboard() != 0 && !SetClipboardData(CF_UNICODETEXT, mem).is_null();
+        if opened {
+            CloseClipboard();
+        }
+        if !ok {
+            GlobalFree(mem);
+            return Err("presse-papiers : refusé par Windows".into());
+        }
+        Ok(())
     }
-    #[cfg(not(windows))]
-    {
-        let _ = (owner, wide);
-        false
-    }
-}
-
-/// Garde de la frontière avec le système, plus large que la règle du cœur et qui ne la remplace
-/// pas (la règle est `vorqalux_rx::delivered::parse_link`, rappelée dans le geste par
-/// `crate::received`) : seule une chaîne qui commence par `http://` ou `https://` et n'est faite
-/// que de caractères ASCII visibles autres que le guillemet droit est confiée au système. Sans
-/// blanc ni guillemet, l'adresse reste un seul argument quand le système la place dans la ligne
-/// de commande du navigateur.
-pub fn launchable_web_address(url: &str) -> bool {
-    (url.starts_with("http://") || url.starts_with("https://"))
-        && url.bytes().all(|b| (0x21..=0x7E).contains(&b) && b != b'"')
-}
-
-/// Demande confiée à `ShellExecuteW` : le verbe et le fichier, rien d'autre. Il n'existe pas de
-/// champ pour les paramètres ni pour le dossier : ils sont toujours nuls dans l'appel.
-#[derive(Debug, PartialEq, Eq)]
-pub struct ShellOpen {
-    /// Toujours `open`.
-    pub verb: &'static str,
-    /// L'adresse, telle quelle (passée en `lpFile`).
-    pub file: String,
-}
-
-/// Seule fabrique de la demande de [`open_web_address`] : `None` si `url` ne passe pas
-/// [`launchable_web_address`] ; sinon le verbe `open` et l'adresse inchangée.
-pub fn shell_open_request(url: &str) -> Option<ShellOpen> {
-    launchable_web_address(url).then(|| ShellOpen {
-        verb: "open",
-        file: url.to_string(),
-    })
 }
 
 /// Ouvre `url` dans le navigateur par défaut : `ShellExecuteW`, verbe `open`, l'adresse comme
 /// seul fichier, AUCUN paramètre, aucun dossier, aucun interpréteur de commandes (pas de
 /// `cmd /c start`, où `&` enchaînerait une commande et `%VAR%` serait développé), aucune
 /// substitution de variables d'environnement. La demande vient de [`shell_open_request`] :
-/// toute chaîne qui ne passe pas [`launchable_web_address`] est refusée (faux, sans appel).
-/// Vrai si le système a pris l'adresse. À n'appeler que dans le gestionnaire du geste « Ouvrir
+/// toute chaîne qui ne passe pas [`crate::system::launchable_web_address`] est refusée (`Err`, sans
+/// appel). `Ok` si le système a pris l'adresse. À n'appeler que dans le gestionnaire du geste « Ouvrir
 /// le lien », avec l'adresse que le cœur vient de revalider (`crate::received::CheckedUrl`).
 // Jamais appelée par une construction d'essai (`received::SystemGestures`).
 #[cfg_attr(test, allow(dead_code))]
-pub fn open_web_address(url: &str) -> bool {
+pub fn open_web_address(url: &str) -> Result<(), String> {
     let Some(req) = shell_open_request(url) else {
-        return false;
+        return Err("adresse refusée par la garde de l'application".into());
     };
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::UI::Shell::ShellExecuteW;
-        use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-        let verb: Vec<u16> = req.verb.encode_utf16().chain(std::iter::once(0)).collect();
-        let file: Vec<u16> = req.file.encode_utf16().chain(std::iter::once(0)).collect();
-        // SAFETY : chaînes larges terminées par un zéro, vivantes pendant l'appel ; paramètres
-        // et dossier nuls ; aucune fenêtre parente (le navigateur s'ouvre à part).
-        let r = unsafe {
-            ShellExecuteW(
-                std::ptr::null_mut(),
-                verb.as_ptr(),
-                file.as_ptr(),
-                std::ptr::null(),
-                std::ptr::null(),
-                SW_SHOWNORMAL,
-            )
-        };
-        // Valeur > 32 : réussite (convention documentée de ShellExecute).
-        r as isize > 32
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    let verb: Vec<u16> = req.verb.encode_utf16().chain(std::iter::once(0)).collect();
+    let file: Vec<u16> = req.file.encode_utf16().chain(std::iter::once(0)).collect();
+    // SAFETY : chaînes larges terminées par un zéro, vivantes pendant l'appel ; paramètres
+    // et dossier nuls ; aucune fenêtre parente (le navigateur s'ouvre à part).
+    let r = unsafe {
+        ShellExecuteW(
+            std::ptr::null_mut(),
+            verb.as_ptr(),
+            file.as_ptr(),
+            std::ptr::null(),
+            std::ptr::null(),
+            SW_SHOWNORMAL,
+        )
+    };
+    // Valeur > 32 : réussite (convention documentée de ShellExecute).
+    if r as isize > 32 {
+        Ok(())
+    } else {
+        Err("adresse refusée par Windows".into())
     }
-    #[cfg(not(windows))]
-    {
-        let _ = req;
-        false
+}
+
+/// Ouvre `dir` dans l'Explorateur de fichiers ; le processus de l'Explorateur est attendu par un fil
+/// à part.
+pub fn open_folder(dir: &Path) -> Result<(), String> {
+    let mut child = std::process::Command::new("explorer")
+        .arg(dir)
+        .spawn()
+        .map_err(|e| format!("Explorateur de fichiers : {e}"))?;
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(())
+}
+
+/// Ouverture en lecture qui refuse, tant qu'elle vit, tout écrivain (présent ou à venir), toute
+/// suppression et tout renommage du fichier.
+pub fn open_without_writers(path: &Path) -> std::io::Result<std::fs::File> {
+    use std::os::windows::fs::OpenOptionsExt;
+    // FILE_SHARE_READ seul : ni écriture ni suppression par une autre ouverture.
+    std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0x0000_0001)
+        .open(path)
+}
+
+/// Nom GDI d'un écran (`\\.\DISPLAY1`), celui de [`DisplayPath::gdi_name`].
+pub fn monitor_id(m: &MonitorHandle) -> String {
+    use winit::platform::windows::MonitorHandleExtWindows;
+    m.native_id()
+}
+
+/// `HWND` d'une fenêtre winit, s'il est connu : propriétaire du presse-papiers.
+pub fn window_id(window: &Window) -> Option<isize> {
+    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    match window.window_handle().ok()?.as_raw() {
+        RawWindowHandle::Win32(h) => Some(h.hwnd.get()),
+        _ => None,
     }
+}
+
+/// Grande icône d'une fenêtre (barre des tâches, Alt+Tab).
+pub fn with_taskbar_icon(attrs: WindowAttributes, icon: Option<Icon>) -> WindowAttributes {
+    use winit::platform::windows::WindowAttributesExtWindows;
+    attrs.with_taskbar_icon(icon)
 }
 
 #[cfg(test)]
@@ -717,11 +619,11 @@ mod tests {
 
     #[test]
     fn qpc_is_monotonic_and_tracks_instant() {
-        assert!(qpc_frequency().is_some_and(|f| f > 0));
+        assert!(clock_frequency_hz().is_some_and(|f| f > 0));
         let t = std::time::Instant::now();
-        let a = qpc_ns();
+        let a = now_ns();
         std::thread::sleep(std::time::Duration::from_millis(20));
-        let b = qpc_ns();
+        let b = now_ns();
         let dt = t.elapsed().as_nanos() as u64;
         assert!(b > a);
         // Même base de temps que `Instant` (QPC sous Windows) : écart borné.
@@ -729,101 +631,6 @@ mod tests {
             b - a >= 19_000_000 && b - a <= dt + 1_000_000,
             "{a} {b} {dt}"
         );
-    }
-
-    /// Plateforme passée au runtime d'émission par l'application (MIG-8b) : son horloge est
-    /// QPC (lectures successives à moins d'1 ms de [`qpc_ns`] dans les deux ordres ; une horloge
-    /// « depuis le premier appel » s'en écarterait de tout le temps de fonctionnement de la
-    /// machine), sa fréquence celle de QPC, son crochet relève la priorité du fil appelant.
-    #[test]
-    fn tx_platform_is_qpc_and_raises_priority() {
-        let a = (TX_PLATFORM.now_ns)();
-        let b = qpc_ns();
-        assert!(b >= a && b - a < 1_000_000, "{a} {b}");
-        let c = qpc_ns();
-        let d = (TX_PLATFORM.now_ns)();
-        assert!(d >= c && d - c < 1_000_000, "{c} {d}");
-        assert_eq!((TX_PLATFORM.frequency_hz)(), qpc_frequency());
-        // Libellé et identité écrits dans les journaux avant l'injection, inchangés.
-        assert_eq!(TX_PLATFORM.clock_label, "QueryPerformanceCounter (ns)");
-        assert_eq!(TX_PLATFORM.software.name, "vorqalux");
-        assert_eq!(TX_PLATFORM.software.version, env!("CARGO_PKG_VERSION"));
-        // Sur un fil à part, pour ne pas changer la priorité du fil du test.
-        let raised = std::thread::spawn(|| (TX_PLATFORM.on_thread_start)(TxThread::Render))
-            .join()
-            .unwrap();
-        assert_eq!(raised, cfg!(windows));
-    }
-
-    /// Recherche textuelle (MIG-8b) : hors des modules de test, aucun fichier de l'application
-    /// n'emploie le défaut portable du runtime d'émission (seule [`TX_PLATFORM`] est passée à
-    /// ses points d'entrée) ; les modules du runtime ne nomment ni ce module ni le nom du
-    /// binaire (identité fournie par l'hôte). Depuis MIG-8c, le runtime est dans la façade
-    /// (`crates/vorqalux-tx/src/runtime`) : les deux dossiers sont lus, et tout fichier du
-    /// runtime (`mod.rs` compris) est soumis au contrôle de `win32` et de `CARGO_BIN_NAME`.
-    #[test]
-    fn runtime_receives_only_the_application_platform() {
-        const RUNTIME: [&str; 10] = [
-            "fast_prod",
-            "fast_present",
-            "cadence",
-            "emission",
-            "txlog",
-            "fast_log",
-            "fast_offscreen",
-            "offscreen",
-            "prepare",
-            "fast_settings",
-        ];
-        let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-        let app = manifest.join("src");
-        let runtime = manifest.join("../../crates/vorqalux-tx/src/runtime");
-        let mut seen = 0;
-        let mut app_files = 0;
-        for (dir, in_runtime) in [(&app, false), (&runtime, true)] {
-            for entry in std::fs::read_dir(dir).unwrap() {
-                let path = entry.unwrap().path();
-                if path.extension().is_none_or(|e| e != "rs") {
-                    continue;
-                }
-                let name = path.file_stem().unwrap().to_string_lossy().into_owned();
-                let text = std::fs::read_to_string(&path).unwrap();
-                // Code hors module de test (`mod tests` ou `pub(crate) mod tests`, en fin de
-                // fichier).
-                let code = text.split("mod tests {").next().unwrap();
-                if !(in_runtime && name == "cadence") {
-                    for bad in [
-                        "TxPlatform::PORTABLE",
-                        "TxPlatform::default",
-                        "EmissionMeta::default",
-                        "portable_now_ns",
-                    ] {
-                        assert!(!code.contains(bad), "{name}.rs : {bad}");
-                    }
-                }
-                if in_runtime {
-                    // Aucun module du runtime ne reste dans l'application.
-                    assert!(
-                        !app.join(path.file_name().unwrap()).exists(),
-                        "{name}.rs dans les deux dossiers"
-                    );
-                    if RUNTIME.contains(&name.as_str()) {
-                        seen += 1;
-                    }
-                    let lower = text.to_lowercase();
-                    assert!(!lower.contains("win32"), "{name}.rs nomme win32");
-                    assert!(
-                        !text.contains("CARGO_BIN_NAME"),
-                        "{name}.rs : CARGO_BIN_NAME"
-                    );
-                } else {
-                    app_files += 1;
-                }
-            }
-        }
-        assert_eq!(seen, RUNTIME.len());
-        // L'application est bien lue (main.rs, win32.rs et les modules d'interface).
-        assert!(app_files >= 2, "{app_files}");
     }
 
     #[test]
@@ -841,61 +648,6 @@ mod tests {
             Some((0x10de, 0x28e0))
         );
         assert_eq!(parse_pci_ids("ROOT#DISPLAY#0000"), None);
-    }
-
-    /// Garde de la frontière de « Ouvrir le lien » (essai pur : `ShellExecuteW` n'est jamais
-    /// appelé ici, ni le presse-papiers touché). Les adresses refusées par la règle du cœur que
-    /// cette garde laisserait passer (par exemple `http://0x7f.1/`) n'arrivent pas jusqu'à elle :
-    /// `received::CheckedUrl` ne se construit que par `parse_link`.
-    #[test]
-    fn only_plain_web_addresses_reach_the_system() {
-        for ok in ["http://example.com/", "https://example.com/a?b=c&d=%41#x"] {
-            assert!(launchable_web_address(ok), "{ok}");
-        }
-        for bad in [
-            "",
-            "javascript:alert(1)",
-            "file:///etc/hosts",
-            "file://serveur/partage/x.exe",
-            "\\\\serveur\\partage\\x.exe",
-            "notepad.exe",
-            "..\\outil.exe",
-            "HTTP://example.com/",
-            "ms-settings:privacy",
-            "https://example.com/\" --autre-argument",
-            "https://example.com/ autre",
-            "https://example.com/\tx",
-            "https://example.com/\u{202E}x",
-            " https://example.com/",
-            // Un seul motif de refus à la fois : guillemet sans blanc, préfixe seul.
-            "https://example.com/\"x",
-            "https://example.com/?a=\"",
-            "httpx://a/",
-            "http:example.com",
-            "http:/example.com",
-            "https:\\\\a\\b",
-            "https:example.com",
-        ] {
-            // `open_web_address` n'est volontairement pas appelée : si la garde était cassée,
-            // l'essai ouvrirait quelque chose sur le poste.
-            assert!(!launchable_web_address(bad), "{bad:?}");
-        }
-    }
-
-    /// Ce que le presse-papiers recevrait : tout le texte, terminé par un seul zéro, ou rien si le
-    /// format le couperait (U+0000).
-    #[test]
-    fn clipboard_units_hold_the_whole_text_or_nothing() {
-        for t in ["", "a", "Bonjour,\r\nà demain 😀\n", "a\u{202E}b\u{FFFD}"] {
-            let units = clipboard_units(t).expect(t);
-            let (end, body) = units.split_last().unwrap();
-            assert_eq!(*end, 0);
-            assert!(!body.contains(&0));
-            assert_eq!(String::from_utf16(body).unwrap(), t);
-        }
-        for t in ["\0", "debut\0fin", "fin\0", "\0debut"] {
-            assert_eq!(clipboard_units(t), None, "{t:?}");
-        }
     }
 
     #[test]

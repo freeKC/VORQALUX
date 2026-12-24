@@ -25,7 +25,7 @@ use vorqalux_tx::p0::{FrameState, LaneSet, Modulator};
 use crate::broadcast::{wait_frozen, Command, Frozen, Phase, Shared};
 use crate::displays::DisplayInfo;
 use crate::layout::Placement;
-use crate::win32;
+use crate::system;
 
 /// Options de l'auto-test.
 #[derive(Debug, Clone)]
@@ -168,7 +168,7 @@ pub fn drive(
         // Laisser la composition se stabiliser sur l'état figé (quelques rafraîchissements).
         std::thread::sleep(Duration::from_millis(60));
         let t = Instant::now();
-        let cap = win32::capture_screen_bgra(display.x, display.y, display.width, display.height);
+        let cap = system::capture_screen_bgra(display.x, display.y, display.width, display.height);
         let capture_ms = t.elapsed().as_secs_f64() * 1000.0;
         let _ = cmd.send(Command::Resume);
         match cap {

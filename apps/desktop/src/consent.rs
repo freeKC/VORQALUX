@@ -4,8 +4,8 @@
 //! l'avertissement est montré et validé (« J'ai compris ») UNE SEULE FOIS par poste, à la première
 //! émission ; ensuite l'émission démarre après un court compte à rebours. L'accord est mémorisé
 //! par un petit fichier texte dans le dossier de données local de l'utilisateur
-//! (`%LOCALAPPDATA%\VORQALUX`), jamais dans le registre, sans aucun réseau, et peut être revu et
-//! retiré dans « À propos ». Les outils experts gardent leur case à cocher à chaque émission.
+//! (`%LOCALAPPDATA%\VORQALUX` sous Windows ; [`crate::folders`]), jamais dans le registre, sans
+//! aucun réseau, et peut être revu et retiré dans « À propos ». Les outils experts gardent leur case à cocher à chaque émission.
 
 use std::path::PathBuf;
 
@@ -25,9 +25,10 @@ pub struct Consent {
 }
 
 impl Consent {
-    /// Emplacement par défaut : `%LOCALAPPDATA%\VORQALUX\accord-scintillement.txt`.
+    /// Emplacement par défaut : [`FILE_NAME`] dans les données de l'application
+    /// (`%LOCALAPPDATA%\VORQALUX\accord-scintillement.txt` sous Windows).
     pub fn default_path() -> Option<PathBuf> {
-        std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("VORQALUX").join(FILE_NAME))
+        crate::folders::current().data.map(|d| d.join(FILE_NAME))
     }
 
     /// Lit l'accord à `path` (présence du fichier).

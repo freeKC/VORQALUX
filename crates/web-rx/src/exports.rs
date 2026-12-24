@@ -26,8 +26,9 @@ use std::sync::{Mutex, MutexGuard};
 
 use crate::moteur::{Degrade, Engine, PixelFormat, Plane, Timings, MAX_FILE_BYTES, MAX_SIDE};
 
-/// Version de cette interface (exports et JSON).
-pub const WEB_RX_ABI: u32 = 1;
+/// Version de cette interface (exports et JSON) ; le composant exige l'égalité, le `.js` et le
+/// `.wasm` vont ensemble. 2 : [`vq_rx_classify_delivered`] ajoutée, rien d'autre ne change.
+pub const WEB_RX_ABI: u32 = 2;
 
 /// Plus grand tampon d'image accepté (octets) : une image RGBA 3840 × 2160 en demande 33 177 600.
 pub const MAX_FRAME_BYTES: u32 = 40 * 1024 * 1024;
@@ -381,6 +382,28 @@ pub extern "C" fn vq_rx_export_finish() -> i32 {
         };
         st.out = Vec::new();
         reply(st, r)
+    })
+}
+
+/// Sens du fichier reçu et vérifié de la session : fichier, texte ou lien (ADR 0019), par la règle
+/// du cœur `vq_rx::delivered::classify_delivered`, celle de `vqrx_classify_delivered` (interface C)
+/// et de `nativeClassifyDelivered` (Android). Texte : JSON `vorqalux-delivered-1`. 1 : fait ;
+/// négatif : aucune session (−1), aucun fichier reçu ou fichier relu différent (−4), message dans
+/// le texte.
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn vq_rx_classify_delivered() -> i32 {
+    with(|st| {
+        let r = match st.engine.as_mut() {
+            None => Err((-1, "aucune session".to_string())),
+            Some(e) => e.classify_delivered().map_err(|m| (-4, m)),
+        };
+        let (code, text) = match r {
+            Ok(json) => (1, json),
+            Err(e) => e,
+        };
+        st.text = text.into_bytes();
+        code
     })
 }
 

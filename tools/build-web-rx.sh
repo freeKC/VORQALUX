@@ -147,5 +147,12 @@ etape "vidéo de fausse caméra (1920 × 1080, nom hostile)" sh -c "node tools/w
 etape "node tools/web_rx_page.mjs (navigateur sans tête, fausse caméra)" \
   node tools/web_rx_page.mjs "$sortie" "$y4m" "$cible/fausse-camera.json"
 rm -f "$y4m"
+# Petits contenus, texte et lien reçus (ADR 0022, ADR 0019) : une vidéo courte chacun (environ 75 Mo).
+for genre in petit texte lien; do
+  etape "vidéo de fausse caméra ($genre)" sh -c "node tools/web_rx.mjs y4m \"$tx\" \"$y4m\" --contenu $genre > \"$cible/fausse-camera.json\""
+  etape "node tools/web_rx_page.mjs ($genre reçu, navigateur sans tête)" \
+    node tools/web_rx_page.mjs "$sortie" "$y4m" "$cible/fausse-camera.json"
+  rm -f "$y4m"
+done
 [ "$echec" -eq 0 ] && echo "build-web-rx --controles : tout passe ; code 0" || echo "build-web-rx --controles : ÉCHEC ; code 1"
 exit "$echec"

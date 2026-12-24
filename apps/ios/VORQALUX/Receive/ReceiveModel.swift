@@ -341,6 +341,8 @@ final class ReceiveModel: ObservableObject {
         state = st
         latestOffer = offer
         if SimpleReceive.complete(state: st, finalFile: signals.finalFile) {
+            // Dernier état dans « Détails » : c'est le dernier sondage de cette réception.
+            details = detailLines(p)
             onComplete()
             return
         }
@@ -376,11 +378,12 @@ final class ReceiveModel: ObservableObject {
         meter = m
         resumed = (signals.resumedVerifiedBytes ?? 0) > 0 || acceptedOffer?.resumable == true
 
-        // Caméra : verrou une fois l'écran accroché, nouvelle mesure tant que rien n'arrive.
-        let symbols = signals.allSymbols ?? Int64(clamping: p.symbolsUseful)
-        switch lockPolicy.update(nowMs: now, screenSeen: st.screenSeen, symbols: symbols, questionShown: question != nil) {
-        case .lock: camera.lock()
-        case .remeasure: camera.remeasure()
+        // Caméra : couleurs verrouillées et recherches de la mise au point (LockPolicy).
+        switch lockPolicy.update(nowMs: now, symbols: signals.allSymbols, lensMoving: camera.lensMoving(),
+                                 searching: camera.focusSearching(), questionShown: question != nil) {
+        case .lock: camera.lockColorAndExposure()
+        case .release: camera.releaseColorAndExposure()
+        case .refocus: camera.refocus()
         case .none: break
         }
         details = detailLines(p)
@@ -606,7 +609,7 @@ final class ReceiveModel: ObservableObject {
                 lines.append("Caméra : \(f.width) × \(f.height), \(Int(plan.fps)) i/s, \(fourcc), exposition automatique \(bias) IL puis verrouillée")
             }
         }
-        lines.append("Verrou : \(lockPolicy.locked ? "oui" : "non (mesure continue)")")
+        lines.append("Couleurs verrouillées : \(lockPolicy.locked ? "oui" : "non") ; recherches de mise au point demandées : \(lockPolicy.refocuses)")
         lines.append("État : \(p.state) ; morceaux \(p.chunksVerified) / \(p.chunkCount) ; symboles \(p.symbolsUseful) / \(p.symbolsNeeded)")
         let c = camera.counters()
         lines.append("Images : soumises \(c.submitted), file pleine \(c.queueFull), perdues par la caméra \(c.dropped), traitées \(p.framesProcessed)")

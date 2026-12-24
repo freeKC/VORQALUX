@@ -25,13 +25,16 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
 ### Status on 2026-12-18
 
 - Android application published on Google Play (production) on 2026-12-16 with version 0.3.2;
-  version 0.3.3 online since 2026-12-18, version 0.3.4 since 2026-12-20.
+  version 0.3.3 online since 2026-12-18, version 0.3.4 since 2026-12-20, version 0.3.5 since
+  2026-12-23.
 - Windows application 0.3.0: signed installer published as the GitHub release `windows-v0.3.0`.
 - Windows application 0.3.2: signed installer published on 2026-12-23 as the GitHub release
   `windows-v0.3.2`. Android application 0.3.5 (versionCode 9): approved by the project owner on
-  2026-12-23, not published yet; the version on Google Play stays 0.3.4. A first preparation
+  2026-12-23, sent to Google Play review and published the same day. A first preparation
   of 2026-12-22 was replaced on 2026-12-23, under the same numbers, by one that carries the small
   contents (decision of the project owner, 2026-12-23).
+- Windows application 0.3.3: approved by the project owner on 2026-12-24, not published yet; the
+  published version stays 0.3.2.
 - Web sender 0.4.0 online on vorqalux.com since 2026-12-21 (Try and home pages, French and
   English); its archive is the GitHub release `web-v0.4.0`. The speed choices offered on the site
   do not change ("Fast" preselected, "Standard" as fallback, no "Webcam" choice). Physical
@@ -53,7 +56,8 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
   the steps that need a headless browser, the desktop application and the JVM test of the
   Kotlin SDK are not run there) and on Windows.
 - Web receiver (`web/receiver`): prototype, not published. Saving the received file was fixed
-  on 2026-12-18 and has not been tried again on a real phone.
+  on 2026-12-18 and has not been tried again on a real phone. Small contents and the text or link
+  screen were added on 2026-12-23, not tried on a device.
 
 ### Decisions on 2026-12-20
 
@@ -75,7 +79,26 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
 
 ### Added
 
-- Receiving core, small contents (2026-12-22; released in the Windows application 0.3.2 only; ADR 0022,
+- Web receiver (`web/receiver`, `crates/web-rx`; prototype, not published, not tried on a device),
+  2026-12-23, aligned with the Windows application 0.3.2 and the Android application 0.3.5:
+  - small contents (ADR 0022): a 55-byte text and a 10 KiB file are rebuilt in a headless Chrome with
+    a fake camera whose looped video does not carry the symbols of a whole block; identical SHA-256;
+  - a received text or link is shown as such (ADR 0019), recognised by the rule of the core
+    (`classify_delivered`), now exposed through WebAssembly as `vq_rx_classify_delivered`: "Copy", or
+    the site in lower case, the full address, "Open the link" (new tab, `noopener noreferrer`) and
+    "Copy the address". Nothing is opened or copied without a real click, and the site is not
+    contacted before it (the link only exists during the click: Chrome connects to a link that is
+    already in the page as soon as it is pressed). Observed in headless Chrome with a mouse only; not
+    run: touch screens, other browsers. A press that starts while the buttons are still inactive does
+    not count, as on Windows; the same now holds for the question "Receive this file?". Before opening, the element checks again that the
+    address is `http` or `https` and leads to the site shown. The received text is never
+    inserted as HTML, and the file can still be saved. If the recognition fails, the end screen is the
+    previous one. No "Share" button, as on Windows;
+  - module interface 2 (it was 1): the `.js` and the `.wasm` go together, and an old `.wasm` is
+    refused at loading, with "Reload the page" instead of "Try again". Attributes, properties,
+    methods, states and events do not change.
+- Receiving core, small contents (2026-12-22; released in the Windows application 0.3.2 and in
+  the Android application 0.3.5, both on 2026-12-23; ADR 0022,
   accepted by the project owner on 2026-12-23): the receiver knows the file size from the manifest, so it no
   longer waits for the zero padding that follows a file shorter than its 262,144-byte block. In
   automated tests on symbol sequences without loss or corruption, a 55-byte text is rebuilt from 1
@@ -99,8 +122,8 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
   and several corrupted symbols, a reception can end a little later or earlier (worst case seen: 267
   symbols, 0.27 s). The extra decoding work is capped at 180 attempts per block between two purges.
   The Merkle proof and the SHA-256 of the whole file are still checked before anything is published.
-- Receiving progress, small contents (2026-12-23; released in the Windows application 0.3.2 only; ADR
-  0022): **the values of `symbols_needed` and `symbols_useful` change** in the progress of the
+- Receiving progress, small contents (2026-12-23; released in the Windows application 0.3.2 and in
+  the Android application 0.3.5 the same day; ADR 0022): **the values of `symbols_needed` and `symbols_useful` change** in the progress of the
   core, of the C interface (`vqrx_progress_info`), of the JNI bindings and of the JSON snapshots; no
   signature, structure or field changes, and the change is announced by ABI 3.2 (next entry). `symbols_needed` no
   longer counts the zero padding of the last chunk, which the receiver already knows: 1 instead of
@@ -115,7 +138,8 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
   before. A host that computed the number of symbols itself (1,024 or more per chunk) no longer finds
   the same total.
 - C interface, ABI 3.2 (2026-12-23, in the sources, not released; `VQ_ABI_MINOR` 2, still
-  experimental), and JNI interface 2.7 of the Android application. No signature, structure, field,
+  experimental), and JNI interface 2.7 of the Android application (in
+  service since version 0.3.5, on Google Play since 2026-12-23). No signature, structure, field,
   status code or macro other than `VQ_ABI_MINOR` changes, and the frozen list of the JNI functions
   of `RxNative` is the same. What a host written for 3.1 sees change, on the receiving side only:
   - the meaning of `symbols_needed` and `symbols_useful` (previous entry);
@@ -177,8 +201,8 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
   address if the host looks numeric and no IPv4 address hidden in an IPv6 one, is a link. The
   host given apart, to be shown alone, is in ASCII lower case since 2026-12-22 (`display_host`;
   `Link::host` in Rust, `host` in the JSON of the C interface and of the JNI bridge), because a
-  capital I reads like an l; the address keeps the case received. Android 0.3.4 still shows the
-  host in the case received; Android 0.3.5, approved and not published yet, carries
+  capital I reads like an l; the address keeps the case received. Android 0.3.4 shows the
+  host in the case received; Android 0.3.5, on Google Play since 2026-12-23, carries
   the rebuilt native library that shows it in lower case.
   `display_text` makes control and format characters (Unicode category Cf, table pinned to
   Unicode 16.0, tag characters included) visible for display, except U+200C, U+200D and U+00AD;
@@ -188,7 +212,8 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
   `tools/ci.sh` now runs and which does not depend on the Unicode version of the Python that
   runs it. The received file is still written as before; nothing is opened. Exposed through the
   JNI bridge of the Android application (`nativeClassifyDelivered`, JNI interface 2.6) and, since
-  ABI 3.1, through the C interface (`vqrx_classify_delivered`); not through WebAssembly yet.
+  ABI 3.1, through the C interface (`vqrx_classify_delivered`); through WebAssembly since
+  2026-12-23, in the Web receiver prototype only (`vq_rx_classify_delivered`).
 - Web sender: the `<vorqalux-sender>` custom element and its WebAssembly engine (`web/sender`,
   `crates/web-tx`), built by `tools/build-web.sh` into a self-contained package of four files.
   The page reads the chosen file in the browser and never uploads it. Files up to 32 MiB. Tried
@@ -218,11 +243,17 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
 
 ### Android application
 
-- 0.3.5 (versionCode 9; prepared again and approved by the project owner on 2026-12-23, not
-  published yet): English interface, small
+- 0.3.5 (versionCode 9; approved by the project owner and sent to Google Play review for production
+  on 2026-12-23, published on Google Play the same day): English interface, small
   contents received without waiting for a whole block, site of a received link in lower case, a
   refusal instead of a crash when a shared file cannot be read, rebuilt native libraries. No new
   permission. Details below.
+- 0.3.5, release build tried on a Galaxy S24+ on 2026-12-23, before it was sent: the signed package,
+  installed by cable, received a 55-byte text and a 4 MiB file from the Web sender 0.4.0 of
+  vorqalux.com, each with an identical SHA-256; a shared text went through the flashing screen
+  warning, the sending and "Stop"; the home screen was seen in English; no crash logged. Not run: the
+  version installed from Google Play, an ordinary share of a readable file by another application,
+  the `x86_64` libraries, any other phone.
 - 0.3.5, small contents (ADR 0022, IND-I1-37): the receiver no longer waits for the zero padding
   that follows a file shorter than its 262,144-byte block (see "Added" above). The progress counts
   only what is really needed, and the "signal lost" and "move closer" messages stay active until
@@ -243,7 +274,7 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
   interface, set for this application only, up to the
   "Link received" screen, with the site in lower case for an address received in mixed case; a
   link of 36 bytes and a text of 55 bytes sent by the phone and received by the Windows
-  application through a laptop webcam, SHA-256 identical. Not tried: the packages of 0.3.5
+  application through a laptop webcam, SHA-256 identical. Not tried that day: the packages of 0.3.5
   themselves, any release build of this code, the French interface of that
   package, a change of language while the application runs, the `x86_64` libraries, any other phone.
 - 0.3.5, sharing from another app (IND-I2-35, 2026-12-23):
@@ -361,9 +392,23 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
 
 ### iPhone application
 
-- 0.3.3 (2026-12-23; prepared in the sources, **not built and not tried**: no Mac, no Codemagic build
-  yet; the App Store still serves 0.3.2). It brings the iPhone level with Android 0.3.5 and Windows
+- 0.3.3 (2026-12-23; built once on Codemagic the same day, build 4, tag `ios-v0.3.3-4`, and sent
+  to TestFlight; tried by the project owner on an iPhone on 2026-12-24: a file and a link received from
+  the website, a file sent to a Galaxy S24+; XCTest cases not run; the App Store still serves
+  0.3.2). It brings the iPhone level with Android 0.3.5 and Windows
   0.3.2 on what they receive (IND-I2-38). No new permission, no network access.
+- 0.3.3, focus (2026-12-24, IND-I2-49; in the sources for the next build, **not built and not tried**):
+  in build 4 the picture stayed blurred when "Receive" was touched before the phone was at the right
+  distance. The focus was locked as soon as the screen had been seen once, sharp or not, and measured
+  again only after 5, 10, then 20 s. It is now continuous and never left locked. While no symbol
+  arrives, a full search at the centre is asked for after 3 s, then 3 s after the end of the previous
+  one, never during a question; continuous focus is set again as soon as the search ends, by a check repeated during the whole capture. No
+  search is asked for while symbols arrive. White balance (and the fallback exposure) are locked only
+  while symbols arrive. "Details" shows the state of the focus and how often the lens moved, and its
+  last lines now match the end of the reception.
+- 0.3.3, home screen (2026-12-24, IND-I2-49; same reserve): logo above the title, "Receive" in the
+  violet of the brand kit, sentence in blue, title size and spacing of the Android application. The
+  buttons keep their iPhone height and text size.
 - 0.3.3, small contents (ADR 0022): the application now asks for ABI 3.2 of the C interface, so that
   its library is built with the receive core that no longer waits for the zero padding of a small
   file (see "Added" above). The "signal lost" and "move closer" messages stay active until the bytes
@@ -448,6 +493,31 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
 
 ### Windows application
 
+- 0.3.3 (2026-12-24, approved by the project owner, not published yet): one correction for the user,
+  in the check of a received text or link (IND-I2-40). Screens, texts, folders, camera settings and
+  logs do not change, and nothing changes in what is sent or in the files that are saved.
+  - What 0.3.2 did: before showing a received text or link, it read the saved file, then opened it a
+    second time by its path to compute its SHA-256 and compare it with the one announced by the
+    sender. The bytes shown and the bytes checked were the same only if the path still led to the
+    same file at that instant. The file was locked in between, but the lock holds the file, not its
+    path, and a file server may not enforce it.
+  - When it could be seen, in two narrow cases: a folder of the reception path was a junction or a
+    link, redirected at that instant by a program running on the same PC or by another account
+    allowed to write in a shared parent folder; or the user had chosen a reception folder on a file
+    server that does not enforce the lock, and another account, or the server itself, changed the
+    file at that instant. A text or link other than the one checked could then be shown. The address
+    shown was the one that a click would open, and nothing opened without a click. The sender on the
+    other screen could not cause it. In a folder of the same PC without a junction, shared or not,
+    the lock holds. Low severity.
+  - What 0.3.3 does: it opens the file once and computes the SHA-256 on the very bytes that it then
+    shows. A SHA-256 tells that the content is the one announced, not who sent it.
+  - Reproduced on the code of 0.3.2 by a test with a junction; the same test passes with the
+    correction. The second case was imitated by an opening that locks nothing. No real network
+    share was tried. Only 0.3.2 has this defect: earlier versions do not have this screen.
+- 0.3.3, inside: everything the application asks the operating system for now goes through one module
+  (`apps/desktop/src/system.rs`), and the camera through another (`apps/webcam-rx/src/camera.rs`), in
+  preparation for Linux and macOS (IND-I2-40). Neither system is supported: the application still
+  does not build there.
 - 0.3.2 (signed installer released on GitHub on 2026-12-23, tag `windows-v0.3.2`):
   "Texte reçu" / "Lien reçu" screen, copy
   button that says "Copié", copy of a name already taken numbered before the extension, small
@@ -509,7 +579,7 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
 
 ### Changed
 
-- Applications (2026-12-23; released in the Windows application 0.3.2 only): on Android and iPhone the "signal lost" and "move
+- Applications (2026-12-23; released in Windows 0.3.2 and Android 0.3.5): on Android and iPhone the "signal lost" and "move
   closer" messages stay active at 99 % until the bytes are proven; on Windows no remaining time is
   shown once every symbol is there; in the Web receiver (prototype) the percentage never goes down
   for the same file. The durations shown when sending do not change.

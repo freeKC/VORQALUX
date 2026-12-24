@@ -1,4 +1,4 @@
-# VORQALUX pour iPhone (0.3.2 publiée, 0.3.3 préparée)
+# VORQALUX pour iPhone (0.3.2 publiée, 0.3.3 en essai)
 
 Application iOS de VORQALUX : recevoir un fichier affiché par un autre écran avec la caméra
 arrière, ou envoyer un fichier en l'affichant sur l'écran du téléphone. Même parcours et mêmes
@@ -18,6 +18,11 @@ n'est consigné.
 État au 2026-12-23 : la version 0.3.3 est préparée dans les sources, **ni construite ni essayée** : petits
 contenus reçus sans attendre un bloc entier (ADR 0022, ABI C 3.2), écran « Texte reçu » ou « Lien
 reçu » (ADR 0019), anglais pour toute langue autre que le français. L'App Store sert toujours la 0.3.2.
+
+État au 2026-12-24 : la 0.3.3 (build 4) a été essayée par le propriétaire sur son iPhone, par TestFlight :
+un fichier et un lien reçus du site, un envoi vers un Galaxy S24+, réussis. Deux défauts vus : image floue
+qui le reste quand « Recevoir » est touché avant d'être à la bonne distance, et accueil sans logo, avec
+« Recevoir » en bleu. Corrigés dans les sources pour le build suivant, **ni construit ni essayé**.
 
 Essais XCTest (`VORQALUXTests`) : le flux `ios-testflight` ne les joue pas (bibliothèque Rust,
 XcodeGen, signature, archive). Le flux `ios-test` les joue sur un simulateur iPhone, mais
@@ -57,8 +62,13 @@ demande de compilateur C (pas de `cc` dans les dépendances normales ni de const
 Recevoir : caméra arrière grand-angle, 3840 × 2160 à 30 i/s (repli 1920 × 1080), sortie
 bi-planaire 420 pleine dynamique de préférence ; seul le plan Y passe à `vqrx_submit_frame`, avec
 l'horodatage de capture. Pose 8 ms et ISO 110 imposés quand la caméra le permet (sinon exposition
-automatique biaisée de −2 IL) ; mise au point et balance des blancs continues jusqu'à ce que l'écran
-émetteur soit vu, puis verrouillées ; nouvelle mesure après 5 s sans rien (10 s, puis 20 s). Accord
+automatique biaisée de −2 IL). La mise au point est continue et n'est jamais laissée verrouillée : le
+téléphone est tenu à la main, et un point figé reste flou dès que la distance change. Tant qu'aucun
+symbole n'arrive, une recherche complète au centre (mode `autoFocus` d'iOS) est demandée après 3 s, puis
+3 s après la fin de la précédente, jamais pendant une question ni pendant que des symboles arrivent ; le mode continu est reposé dès qu'elle
+est finie, par un contrôle répété pendant toute la capture (`LockPolicy` et `FocusSearch`,
+`Logic/CameraPlan.swift`). La balance des blancs (et l'exposition de repli) n'est verrouillée que pendant
+que des symboles arrivent. Accord
 avant chaque fichier (« Recevoir ce fichier ? »), reprise sans question d'un fichier déjà accepté.
 Fichier vérifié copié dans Documents (app Fichiers : Sur mon iPhone, VORQALUX), SHA-256 relu sur
 la copie, puis « Ouvrir avec » (feuille de partage, sans « Enregistrer l'image », qui exigerait
@@ -133,7 +143,9 @@ Prérequis du pilote avant `ios-testflight` :
 Fait : accueil, À propos, Recevoir (caméra, consentement, progression, fin, enregistrement dans
 Fichiers, Ouvrir avec ; texte ou lien reçu, à partir de la 0.3.3), Envoyer (choix, préparation, avertissement, émission Metal, arrêt), textes
 fr et en, icône tirée du kit (`AppIcon/app-icon-ios.svg`, rendue en 1024 px opaque), manifeste de
-confidentialité, chaîne Codemagic, essais XCTest.
+confidentialité, chaîne Codemagic, essais XCTest. Logo de l'accueil : `AppIcon/logo-accueil.svg`, même
+tracé et même repère que celui d'Android (`ic_launcher_foreground.xml`), rendu en 96, 192 et 288 px dans
+`Logo.imageset`.
 
 Pas fait : suivi de la chauffe (`ProcessInfo.thermalState`, pression du système sur la caméra),
 mesure du coût des écritures durables (`F_FULLFSYNC` sur Apple), extension de partage (« Envoyer avec VORQALUX » depuis une autre application, IND-I2-39), iPad,
@@ -146,7 +158,7 @@ aucune mesure de durée ni de débit n'est consignée dans le dépôt.
 
 1. Installer la build depuis TestFlight ; ouvrir VORQALUX, accepter la caméra.
 2. Ordinateur : https://vorqalux.com/fr/essayer/, une photo de 1 à 3 Mio, lancer l'envoi. iPhone : « Recevoir », viser à 30 à 50 cm, zone entière dans le cadre bleu.
-3. « Détails » : « Format actif » et « Images reçues » doivent dire 3840 × 2160 et 30,0 i/s ; noter « Mise au point minimale » (sur un modèle Pro, rester au-delà de cette distance).
+3. « Détails » : « Format actif » et « Images reçues » doivent dire 3840 × 2160 et 30,0 i/s ; « Mise au point » doit dire « continue » (« recherche unique » par moments tant que rien n'arrive) ; noter « Mise au point minimale » (sur un modèle Pro, rester au-delà de cette distance).
 4. « Recevoir » à la question ; noter le temps jusqu'à « Fichier reçu », puis « Ouvrir avec » et retrouver la photo dans Fichiers, Sur mon iPhone, VORQALUX.
 5. Refaire avec « Refuser » : le fichier ne doit plus être proposé tant que l'écran reste ouvert.
 6. iPhone : « Envoyer », un fichier de 100 Kio à 1 Mio, « J'ai compris » ; aucun fondu au départ.
@@ -155,4 +167,5 @@ aucune mesure de durée ni de débit n'est consignée dans le dépôt.
 9. Si possible, refaire 6 à 8 sur un iPhone mini ou avec l'affichage zoomé (Réglages, Luminosité et affichage) : l'image doit rester aux pixels natifs, sans ligne doublée.
 10. À partir de la 0.3.3, recevoir de l'application Android un lien, un texte court et un fichier de 10 Kio : « Lien reçu » (site en minuscules, adresse entière ; « Ouvrir le lien » ouvre le navigateur, rien avant l'appui), « Texte reçu » (« Copier » puis coller ailleurs, « Partager »), et chaque fichier présent dans Fichiers.
 11. À partir de la 0.3.3, langue de repli. Téléphone en français : interface en français. Téléphone passé en allemand, puis en espagnol, le français RETIRÉ des langues préférées (Réglages, Général, Langue et région) : interface en anglais, tailles en « MiB ». Un iPhone français passé en allemand garde en général le français en deuxième langue : l'application reste alors en français, c'est voulu, comme sur Android. Pour voir seulement l'interface anglaise, sans essayer le repli : régler la langue de l'application sur l'anglais (Réglages, VORQALUX, Langue).
-12. Noter modèle, version d'iOS, durées, échecs, et joindre les « Détails » des deux écrans.
+12. Mise au point, le point à essayer d'abord : toucher « Recevoir » en visant autre chose (une table, un mur), puis viser l'écran qui émet ; recommencer en touchant « Recevoir » à 15 cm de l'écran, puis reculer à 30 ou 40 cm ; pendant une réception, avancer et reculer lentement. L'image doit redevenir nette en quelques secondes sans quitter l'écran. Sinon, ouvrir « Détails » pendant que l'image est floue et faire une capture. Puis recevoir quelques Mio sans bouger et noter « Mouvements de l'optique » dans « Détails », au début et à la fin : un nombre qui monte sans arrêt dit que la mise au point oscille.
+13. Noter modèle, version d'iOS, durées, échecs, et joindre les « Détails » des deux écrans.

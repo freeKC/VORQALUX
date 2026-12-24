@@ -5,8 +5,12 @@ use serde::Serialize;
 use winit::event_loop::ActiveEventLoop;
 use winit::monitor::MonitorHandle;
 
+use crate::folders::Family;
 use crate::layout::max_scale;
-use crate::win32;
+use crate::system;
+
+/// Textes de Windows, tels que la version publiée les affiche.
+const WINDOWS: bool = matches!(system::FAMILY, Family::Windows);
 
 /// Description d'un écran, telle qu'affichée et utilisée pour la diffusion.
 #[derive(Debug, Clone, Serialize)]
@@ -61,12 +65,17 @@ impl DisplayInfo {
             format!("{} ({})", self.friendly_name, self.gdi_name)
         };
         format!(
-            "{} : {} - {}×{} px physiques, {}, échelle Windows {:.0} %{}",
+            "{} : {} - {}×{} px physiques, {}, {} {:.0} %{}",
             self.index,
             name,
             self.width,
             self.height,
             hz,
+            if WINDOWS {
+                "échelle Windows"
+            } else {
+                "échelle"
+            },
             self.scale_factor * 100.0,
             if self.primary { ", principal" } else { "" }
         )
@@ -76,11 +85,11 @@ impl DisplayInfo {
     pub fn warnings(&self, vrr: Option<bool>) -> Vec<String> {
         let mut w = Vec::new();
         match self.hdr_enabled {
-            Some(true) => w.push(
-                "HDR actif sur cet écran : Windows convertit l'image SDR (niveau de blanc SDR), \
-                 les niveaux affichés ne seront pas les octets sRGB émis. Désactivez le HDR."
-                    .into(),
-            ),
+            Some(true) => w.push(format!(
+                "HDR actif sur cet écran : {} convertit l'image SDR (niveau de blanc SDR), \
+                 les niveaux affichés ne seront pas les octets sRGB émis. Désactivez le HDR.",
+                system::FAMILY.subject()
+            )),
             Some(false) => {}
             None => w.push("État HDR non vérifié (API indisponible).".into()),
         }
@@ -92,16 +101,17 @@ impl DisplayInfo {
             );
         }
         match vrr {
-            Some(true) => w.push(
-                "Fréquence variable (VRR) activée dans Windows : en plein écran, la cadence \
+            Some(true) => w.push(format!(
+                "Fréquence variable (VRR) activée dans {} : en plein écran, la cadence \
                  peut suivre l'application. La cadence mesurée est affichée ; désactivez la VRR \
-                 en cas d'écart."
-                    .into(),
-            ),
+                 en cas d'écart.",
+                system::FAMILY.subject()
+            )),
             Some(false) => {}
-            None => w.push(
+            None if WINDOWS => w.push(
                 "Réglage VRR de Windows non défini : fréquence variable non vérifiée.".into(),
             ),
+            None => w.push("Fréquence variable (VRR) non vérifiée.".into()),
         }
         if let (Some(t), Some(s)) = (self.refresh_hz_exact, self.signal_vsync_hz) {
             if (t - s).abs() > 0.05 * t {
@@ -117,7 +127,7 @@ impl DisplayInfo {
 
 /// Inventaire des écrans actifs (à appeler sur le thread de la boucle d'événements).
 pub fn enumerate(event_loop: &ActiveEventLoop) -> Vec<(DisplayInfo, MonitorHandle)> {
-    let paths = win32::display_paths();
+    let paths = system::display_paths();
     let primary = event_loop.primary_monitor();
     event_loop
         .available_monitors()
@@ -168,13 +178,58 @@ pub fn auto_display(displays: &[DisplayInfo], current: Option<&str>) -> usize {
 }
 
 /// Identifiant natif d'un écran (nom GDI sous Windows), celui de [`DisplayInfo::gdi_name`].
-#[cfg(windows)]
 pub fn native_id(m: &MonitorHandle) -> String {
-    use winit::platform::windows::MonitorHandleExtWindows;
-    m.native_id()
+    system::monitor_id(m)
 }
 
-#[cfg(not(windows))]
-pub fn native_id(m: &MonitorHandle) -> String {
-    m.name().unwrap_or_default()
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Textes de la version publiée, entiers : libellé d'un écran et avertissements.
+    #[cfg(windows)]
+    #[test]
+    fn windows_texts_are_those_of_the_published_version() {
+        let d = DisplayInfo {
+            index: 0,
+            gdi_name: r"\\.\DISPLAY1".into(),
+            friendly_name: String::new(),
+            width: 3200,
+            height: 2000,
+            x: 0,
+            y: 0,
+            scale_factor: 2.0,
+            primary: true,
+            refresh_hz_winit: Some(120.0),
+            refresh_hz_exact: Some(120.0),
+            signal_vsync_hz: Some(120.0),
+            hdr_enabled: Some(true),
+            hdr_supported: Some(true),
+            wide_color_enforced: Some(false),
+            max_scale: 7,
+            adapter_pci: None,
+        };
+        assert_eq!(
+            d.label(),
+            r"0 : \\.\DISPLAY1 - 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 %, principal"
+        );
+        let hdr = "HDR actif sur cet écran : Windows convertit l'image SDR (niveau de blanc SDR), \
+                   les niveaux affichés ne seront pas les octets sRGB émis. Désactivez le HDR.";
+        assert_eq!(
+            d.warnings(Some(true)),
+            [
+                hdr,
+                "Fréquence variable (VRR) activée dans Windows : en plein écran, la cadence peut \
+                 suivre l'application. La cadence mesurée est affichée ; désactivez la VRR en cas \
+                 d'écart."
+            ]
+        );
+        assert_eq!(
+            d.warnings(None),
+            [
+                hdr,
+                "Réglage VRR de Windows non défini : fréquence variable non vérifiée."
+            ]
+        );
+    }
 }

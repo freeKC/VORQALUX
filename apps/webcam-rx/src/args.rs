@@ -121,7 +121,6 @@ impl Default for CameraSel {
 
 impl CameraSel {
     /// Rang de la caméra choisie parmi les noms énumérés.
-    #[cfg_attr(not(windows), allow(dead_code))]
     pub fn pick(&self, names: &[String]) -> Result<usize, String> {
         let seen = || {
             if names.is_empty() {

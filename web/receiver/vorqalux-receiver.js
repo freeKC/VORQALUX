@@ -6,10 +6,14 @@
 // fil principal ouvre la caméra, montre l'aperçu et passe au Worker une image à la fois : tant que
 // la précédente n'est pas décodée, les nouvelles sont sautées (comptées), jamais mises en file.
 //
-// Vie privée : rien ne quitte l'appareil. Aucune requête réseau après le chargement du module ;
+// Vie privée : rien ne quitte l'appareil. Aucune requête réseau après le chargement du module (sauf ce
+// script, redemandé quand le visiteur recharge une page dont le module est d'une autre version) ;
 // les images de la caméra et le fichier restent dans cet onglet ; le fichier n'est écrit qu'après
 // « Recevoir » (question posée avec le nom et la taille AVANT toute écriture) et n'est enregistré
-// que par « Enregistrer ».
+// que par « Enregistrer ». Un texte ou un lien reçu (ADR 0019) est montré tel que la règle du cœur
+// l'a reconnu, en `textContent` seulement ; rien n'est copié ni ouvert sans un geste. Ouvrir un lien
+// contacte ce site, dans un nouvel onglet : seule sortie possible, sur ce clic seulement (avant lui,
+// aucun élément de la page ne porte l'adresse reçue ailleurs que dans son texte).
 //
 // Caméra : demandée SEULEMENT sur un clic approuvé du visiteur sur le bouton du composant
 // (`click`, `isTrusted`, activation utilisateur en cours quand le navigateur l'expose) ; libérée
@@ -24,7 +28,7 @@
 // `diagnostics` ; événements `vorqalux-state`, `vorqalux-camera`, `vorqalux-question`,
 // `vorqalux-progress`, `vorqalux-file`, `vorqalux-error` (bubbles, composed).
 
-const ABI = 1;
+const ABI = 2;
 const IS_WORKER = typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope;
 
 /** Formats de VideoFrame dont le premier plan est la luminance 8 bits. */
@@ -51,7 +55,9 @@ function createEngine(post) {
   async function instantiate() {
     x = null;
     const inst = await WebAssembly.instantiate(module, { vorqalux: { now_ms: now } });
-    if (inst.exports.vq_rx_abi() !== ABI) throw new Error(`interface ${inst.exports.vq_rx_abi()}, ${ABI} attendue`);
+    if (inst.exports.vq_rx_abi() !== ABI) {
+      throw Object.assign(new Error(`interface ${inst.exports.vq_rx_abi()}, ${ABI} attendue`), { outdated: true });
+    }
     x = inst.exports;
   }
 
@@ -126,7 +132,7 @@ function createEngine(post) {
           post({ t: "ready", maxBytes: x.vq_rx_max_file_bytes(), maxSide: x.vq_rx_max_side(),
             offscreen: typeof OffscreenCanvas !== "undefined" });
         } catch (e) {
-          post({ t: "error", where: "init", message: message(e), fatal: true, sid: 0 });
+          post({ t: "error", where: "init", message: message(e), outdated: !!(e && e.outdated), fatal: true, sid: 0 });
         }
         break;
       }
@@ -201,7 +207,15 @@ function createEngine(post) {
           if (x.vq_rx_export_finish() !== 1) throw new Error(text());
           const check = JSON.parse(text());
           const blob = new Blob(parts, { type: "application/octet-stream" });
-          post({ t: "file", sid, info, check, blob });
+          // Fichier, texte ou lien (ADR 0019) : règle du cœur, sur le fichier vérifié seulement. Un
+          // échec, piège compris (instance perdue), ne retire rien : le fichier est remis sans.
+          let delivered = null;
+          try {
+            if (check.verified && x.vq_rx_classify_delivered() === 1) delivered = JSON.parse(text());
+          } catch (e) {
+            if (e instanceof WebAssembly.RuntimeError) x = null;
+          }
+          post({ t: "file", sid, info, check, blob, delivered });
         } catch (e) {
           if (e instanceof WebAssembly.RuntimeError) lost("export", e, sid);
           else post({ t: "error", where: "export", message: message(e), sid });
@@ -264,6 +278,21 @@ const TEXTS = {
     verifying: "Checking the file…",
     received: "File received",
     receivedLine: "The file is complete and checked. Save it to keep it.",
+    // Texte ou lien reçu : libellés de l'application Android (PlainText.kt) ; pas de « Partager »,
+    // donc la phrase du texte long de Windows.
+    textTitle: "Text received",
+    linkTitle: "Link received",
+    textLong: "The text is long: only the beginning is shown. “Copy” takes the whole text.",
+    linkSite: "Website",
+    linkAddress: "Full address",
+    linkCheck: "Check the address before opening the link.",
+    openLink: "Open the link",
+    linkFailed: "The link could not be opened.",
+    copyText: "Copy",
+    copyAddress: "Copy the address",
+    copyDone: "Copied",
+    copyFailed: "Copying failed.",
+    keepFile: "To keep the file as well, tap “Save”.",
     save: "Save",
     saved: "File saved and read back: identical.",
     savedBad: "The saved copy differs from the received file: do not use it, save again.",
@@ -290,6 +319,8 @@ const TEXTS = {
     busy: "The camera is busy or stopped. Close other apps or tabs that use it, then try again.",
     retry: "Try again",
     failed: "Reception stopped because of a problem. Try again; if it happens again, reload the page.",
+    outdated: "This page is out of date: reload it.",
+    reload: "Reload the page",
     unsupported: "This browser cannot run the receiver (WebAssembly or Worker missing).",
     percent: (p) => `${p}%`,
     videoLabel: "Camera preview",
@@ -320,6 +351,19 @@ const TEXTS = {
     verifying: "Vérification du fichier…",
     received: "Fichier reçu",
     receivedLine: "Le fichier est complet et vérifié. Enregistrez-le pour le garder.",
+    textTitle: "Texte reçu",
+    linkTitle: "Lien reçu",
+    textLong: "Le texte est long : seul le début est affiché. « Copier » prend le texte entier.",
+    linkSite: "Site",
+    linkAddress: "Adresse complète",
+    linkCheck: "Vérifiez l'adresse avant d'ouvrir le lien.",
+    openLink: "Ouvrir le lien",
+    linkFailed: "Le lien n'a pas pu être ouvert.",
+    copyText: "Copier",
+    copyAddress: "Copier l'adresse",
+    copyDone: "Copié",
+    copyFailed: "La copie n'a pas pu se faire.",
+    keepFile: "Pour garder aussi le fichier, touchez « Enregistrer ».",
     save: "Enregistrer",
     saved: "Fichier enregistré et relu : identique.",
     savedBad: "La copie enregistrée ne correspond pas au fichier reçu : ne l'utilisez pas et enregistrez-le à nouveau.",
@@ -346,6 +390,8 @@ const TEXTS = {
     busy: "La caméra est occupée ou s'est arrêtée. Fermez les autres applications ou onglets qui l'utilisent, puis réessayez.",
     retry: "Réessayer",
     failed: "La réception s'est arrêtée à cause d'un problème. Réessayez ; si cela se reproduit, rechargez la page.",
+    outdated: "Cette page n'est plus à jour : rechargez-la.",
+    reload: "Recharger la page",
     unsupported: "Ce navigateur ne peut pas faire tourner le récepteur (WebAssembly ou Worker absent).",
     percent: (p) => `${p} %`,
     videoLabel: "Aperçu de la caméra",
@@ -367,6 +413,14 @@ const SEARCH_HINT_MS = 15000;
  * question dans une fenêtre à part, sans délai).
  */
 const ARM_MS = 800;
+/** Plus long texte montré (unités UTF-16), comme les applications ; « Copier » prend le texte entier. */
+const DISPLAY_MAX = 8192;
+/** « Copié » montré sur le bouton pendant ce délai (ms), comme sous Windows. */
+const COPIED_MS = 2000;
+/** « Ouvrir le lien » ignoré pendant ce délai après une ouverture (double clic, ms). */
+const OPEN_REPEAT_MS = 1000;
+/** Attente du script redemandé au serveur avant de recharger la page (ms, au plus). */
+const RELOAD_WAIT_MS = 5000;
 /** Résolutions demandées (idéales) par valeur de l'attribut `resolution`. */
 const RESOLUTIONS = { max: [3840, 2160], 2160: [3840, 2160], 1080: [1920, 1080], 720: [1280, 720] };
 /** Durées de décodage gardées pour les quantiles du diagnostic. */
@@ -449,7 +503,8 @@ function loadModule() {
   if (!moduleCache) {
     const url = new URL("vorqalux-receiver.wasm", import.meta.url);
     moduleCache = (async () => {
-      const res = await fetch(url);
+      // Toujours revalidé auprès du serveur : un ancien module gardé en cache ne va pas avec ce script.
+      const res = await fetch(url, { cache: "no-cache" });
       if (!res.ok) throw new Error(`${url} : HTTP ${res.status}`);
       if (WebAssembly.compileStreaming && (res.headers.get("content-type") || "").startsWith("application/wasm")) {
         try {
@@ -494,7 +549,15 @@ button { font: inherit; padding: 9px 16px; border-radius: 6px; border: 1px solid
 button.secondary { background: transparent; color: #cfd6ff; border-color: #4a4f5c; }
 button.stop { background: #3a1e22; border-color: #e57373; color: #fff; flex: 0 0 auto; }
 button:disabled { opacity: 0.5; cursor: default; }
-button:focus-visible { outline: 3px solid #ffd34d; outline-offset: 2px; }
+button.done { background: #1f6b3a; border-color: #8be0a4; color: #fff; }
+.delivered { margin: 0 0 12px; padding: 0 0 4px; border-bottom: 1px solid #2a2d35; }
+.delivered .text { max-height: 40vh; overflow: auto; margin: 0 0 10px; padding: 12px; border: 1px solid #4a4f5c; border-radius: 8px;
+  background: #0b0c10; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
+.delivered .label { margin: 0; font-size: 13px; color: #9aa0ab; }
+.delivered .host { font-size: 20px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.delivered .url { padding: 10px; border-radius: 8px; background: #0b0c10; color: #fff; overflow-wrap: anywhere;
+  font-family: ui-monospace, Consolas, Menlo, monospace; }
+.delivered .text:focus-visible, button:focus-visible { outline: 3px solid #ffd34d; outline-offset: 2px; }
 progress { width: 100%; height: 10px; }
 details { flex: 0 0 auto; background: #0f1014; border-top: 1px solid #2a2d35; font-size: 12px; }
 summary { cursor: pointer; padding: 6px 16px; color: #9aa0ab; }
@@ -552,6 +615,38 @@ function percentOf(st) {
   const f = st.file;
   if (!f || !f.symbols_needed) return 0;
   return Math.min(99, Math.max(st.floor || 0, Math.floor((100 * f.symbols_useful) / f.symbols_needed)));
+}
+
+/**
+ * Ce que l'écran de fin montre pour la réponse `d` du cœur (JSON `vorqalux-delivered-1`) : texte
+ * `{ kind, text, shown, cut }`, lien `{ kind, url, host }`, ou null (écran de fin d'un fichier :
+ * fichier ordinaire, réponse absente ou inconnue, texte vide ou blanc). La reconnaissance est celle du
+ * cœur ; il n'y a ici que les deux règles d'écran des applications : rien à montrer pour un texte fait
+ * de blancs, au plus `max` unités UTF-16 du rendu `display`, sans couper un caractère. Pure.
+ */
+function deliveredView(d, max = DISPLAY_MAX) {
+  if (!d || d.schema !== "vorqalux-delivered-1") return null;
+  if (d.kind === "link" && typeof d.url === "string" && typeof d.host === "string") return { kind: "link", url: d.url, host: d.host };
+  if (d.kind !== "text" || typeof d.text !== "string" || typeof d.display !== "string") return null;
+  if (/^[\p{Zs}\p{Zl}\p{Zp}\t-\r\x1c-\x1f\u00ad\u200c\u200d]*$/u.test(d.text)) return null;
+  const cut = d.display.length > max;
+  const c = cut ? d.display.charCodeAt(max - 1) : 0;
+  return { kind: "text", text: d.text, shown: cut ? d.display.slice(0, c >= 0xd800 && c < 0xdc00 ? max - 1 : max) : d.display, cut };
+}
+
+/**
+ * Seconde barrière avant d'ouvrir un lien reçu, au cas où la réponse `d` du cœur serait fausse : adresse
+ * absolue en http ou https, ASCII visible, sans identifiants, dont le site, lu par le navigateur, est
+ * celui qui est affiché. Ne reconnaît rien : la règle est celle du cœur, celle-ci ne peut que refuser. Pure.
+ */
+function openable(d) {
+  try {
+    if (!/^https?:\/\/[\x21-\x7e]+$/.test(d.url)) return false;
+    const u = new URL(d.url);
+    // IPv6 : le navigateur raccourcit l'écriture ; le site affiché est mis sous la même forme.
+    const site = /^\[[0-9a-f:.]+\]$/.test(d.host) ? new URL(`http://${d.host}/`).hostname : d.host;
+    return !u.username && !u.password && u.hostname !== "" && u.hostname === site;
+  } catch { return false; }
 }
 
 /** Réglages de la caméra recopiés dans le diagnostic, sans identifiant de l'appareil. */
@@ -655,6 +750,13 @@ class VorqaluxReceiver extends BaseElement {
     this._answeredSeq = null;
     this._shownSeq = null;
     this._armTimer = 0;
+    this._questionAt = 0;
+    this._deliveredAt = 0;
+    this._deliveredTimer = 0;
+    this._copiedTimer = 0;
+    this._openedAt = -Infinity;
+    this._pressedAt = Infinity; // dernier appui (souris, doigt, stylet) dans le panneau
+    this._outdated = false;
     this._confirmDiscard = false;
     this._saving = null;
     this._saveGen = 0;
@@ -693,6 +795,8 @@ class VorqaluxReceiver extends BaseElement {
     this._details = root.querySelector("details");
     this._pre = root.querySelector("pre");
     this._copyBtn = root.querySelector('[data-act="copy"]');
+    // En capture sur le panneau : vu aussi quand le bouton visé est encore inactif.
+    this._panel.addEventListener("pointerdown", (e) => { this._pressedAt = e.timeStamp; }, true);
     // Boutons permanents : créés une fois, jamais reconstruits.
     this._stopBtn.addEventListener("click", (e) => { if (this.#trusted(e, this._stopBtn)) this.#stopAll("button"); });
     this._copyBtn.addEventListener("click", () => this.#copyDiagnostics());
@@ -761,7 +865,12 @@ class VorqaluxReceiver extends BaseElement {
       const ready = new Promise((res, rej) => { resolveReady = res; rejectReady = rej; });
       const onMsg = (m) => {
         if (m.t === "ready") { settled = true; this._caps = m; resolveReady(); return; }
-        if (m.t === "error" && m.where === "init") { settled = true; rejectReady(new Error(m.message)); return; }
+        if (m.t === "error" && m.where === "init") {
+          settled = true;
+          moduleCache = null; // module inutilisable : jamais repris tel quel
+          rejectReady(Object.assign(new Error(m.message), { outdated: m.outdated }));
+          return;
+        }
         this.#onEngine(m);
       };
       if (idleWorker) {
@@ -881,7 +990,7 @@ class VorqaluxReceiver extends BaseElement {
         if (this._diag) this._diag.check = { verified: m.check.verified, bytes: m.check.bytes };
         // Fichier remis différent du manifeste : jamais exposé (propriété `file` comprise).
         if (!m.check.verified) { this.#dropFile(); this.#fail("export", "SHA-256 du fichier remis différent du manifeste"); break; }
-        this._file = { blob: m.blob, info: m.info, check: m.check, saved: false };
+        this._file = { blob: m.blob, info: m.info, check: m.check, saved: false, delivered: deliveredView(m.delivered) };
         this.#mark("fileReady");
         this._emit("vorqalux-file", { name: m.info.name, safeName: m.info.safe_name, size: m.info.size,
           sha256: m.check.sha256, blob: m.blob });
@@ -1301,7 +1410,7 @@ class VorqaluxReceiver extends BaseElement {
   // ------------------------------------------------------------------- réponses du visiteur
 
   #answer(ev, btn, accept) {
-    if (!this.#trusted(ev, btn) || btn.disabled) return;
+    if (!this.#armedGesture(ev, btn, this._questionAt)) return;
     const seq = Number(btn.dataset.seq);
     const q = this._status && this._status.question;
     // La réponse ne vaut que pour la question affichée par ce bouton.
@@ -1507,6 +1616,82 @@ class VorqaluxReceiver extends BaseElement {
     this._downloadAt = -Infinity;
   }
 
+  /**
+   * Geste valable sur un bouton paru à l'instant `since` (question, texte ou lien reçu) : vrai clic,
+   * bouton armé, et appui commencé après le délai d'inactivité (comme sous Windows). Un clic du clavier
+   * (`detail` nul) n'a pas d'appui : un bouton inactif ne prend pas le focus.
+   */
+  #armedGesture(ev, btn, since) {
+    if (!this.#trusted(ev, btn) || btn.disabled) return false;
+    if (ev.detail !== 0 && this._pressedAt < since + ARM_MS) {
+      this._pressedAt = Infinity; // appui jugé une fois : ne compte pas pour le geste suivant
+      return false;
+    }
+    return true;
+  }
+
+  /** « Copier » (texte reçu entier, tel quel) ou « Copier l'adresse », sur un clic seulement. */
+  async #copyReceived(ev, btn) {
+    if (!this.#armedGesture(ev, btn, this._deliveredAt)) return;
+    const T = this._t;
+    const d = this._file && this._file.delivered;
+    if (!d) return;
+    const value = d.kind === "link" ? d.url : d.text;
+    const label = d.kind === "link" ? T.copyAddress : T.copyText;
+    let ok = false;
+    try {
+      // U+0000 : des presse-papiers coupent le texte là ; copie refusée et dite, comme sous Windows.
+      if (!value.includes("\0")) { await navigator.clipboard.writeText(value); ok = true; }
+    } catch { /* presse-papiers absent ou refusé */ }
+    if (!btn.isConnected) return; // panneau reconstruit entre-temps
+    clearTimeout(this._copiedTimer);
+    btn.classList.toggle("done", ok);
+    btn.textContent = ok ? T.copyDone : label;
+    this.#deliveredProblem(ok ? "" : T.copyFailed);
+    if (!ok) return;
+    this._live.textContent = T.copyDone;
+    this._copiedTimer = setTimeout(() => { btn.classList.remove("done"); btn.textContent = label; }, COPIED_MS);
+  }
+
+  /**
+   * « Ouvrir le lien », sur un vrai clic du bouton (souris, toucher, Entrée, Espace). Aucun élément de
+   * la page ne porte l'adresse avant ce clic : un lien posé d'avance ferait contacter le site par le
+   * navigateur dès l'appui, avant le clic. Le lien est créé ici, suivi, puis retiré. Rien ne s'ouvre si
+   * l'adresse ou le site affichés ne sont plus ceux de la réponse du cœur, ou si `openable` refuse.
+   * Ce que le navigateur fait ensuite (onglet bloqué) est invisible à la page.
+   */
+  #openLink(ev, btn) {
+    if (!this.#armedGesture(ev, btn, this._deliveredAt)) return;
+    const now = performance.now();
+    if (now - this._openedAt < OPEN_REPEAT_MS) return;
+    const d = this._file && this._file.delivered;
+    const url = this._panel.querySelector(".delivered .url");
+    const host = this._panel.querySelector(".delivered .host");
+    if (!d || d.kind !== "link" || !url || !host || url.textContent !== d.url || host.textContent !== d.host || !openable(d)) {
+      this.#deliveredProblem(this._t.linkFailed);
+      return;
+    }
+    this._openedAt = now;
+    this.#deliveredProblem("");
+    const a = document.createElement("a");
+    a.href = d.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.hidden = true;
+    this.shadowRoot.append(a);
+    a.click();
+    a.remove();
+  }
+
+  /** Échec du dernier geste sur le texte ou le lien reçu (vide : retiré), sans reconstruire le panneau. */
+  #deliveredProblem(text) {
+    const p = this._panel.querySelector(".delivered .problem");
+    if (!p) return;
+    p.textContent = text;
+    p.hidden = !text;
+    if (text) this._live.textContent = text;
+  }
+
   #another(ev, btn, confirmed) {
     if (!this.#trusted(ev, btn)) return;
     if (this._state === "received" && this._file && this._file.saved !== "picker" && !confirmed) {
@@ -1531,6 +1716,17 @@ class VorqaluxReceiver extends BaseElement {
     this.#openCamera(ev, btn);
   }
 
+  /**
+   * « Recharger la page ». Ce script est d'abord redemandé au serveur, en entier : gardé en cache, il
+   * reviendrait tel quel et la page tournerait en rond. Hors ligne ou sans réponse : rechargement simple.
+   */
+  async #reload(ev, btn) {
+    if (!this.#trusted(ev, btn) || btn.disabled) return;
+    btn.disabled = true;
+    await within(fetch(import.meta.url, { cache: "reload" }).then((r) => r.arrayBuffer()).catch(() => {}), RELOAD_WAIT_MS);
+    location.reload();
+  }
+
   // ------------------------------------------------------------------- états
 
   #fail(where, err, fatal) {
@@ -1538,7 +1734,9 @@ class VorqaluxReceiver extends BaseElement {
     if (this._state === "opening") this._openGen += 1;
     if (this._running) this.#release("error", true);
     if (where === "init" || where === "worker" || fatal) this._dropEngine();
-    this._message = { text: this._t.failed, err: true, detail: `${where} : ${message}` };
+    // Script et module de versions différentes : réessayer ne peut rien y faire, recharger oui.
+    this._outdated = !!(err && err.outdated);
+    this._message = { text: this._outdated ? this._t.outdated : this._t.failed, err: true, detail: `${where} : ${message}` };
     if (this._diag) this._diag.error = `${where} : ${message}`;
     this._setState("error");
     this._emit("vorqalux-error", { where, message });
@@ -1698,8 +1896,9 @@ class VorqaluxReceiver extends BaseElement {
     if (this._barText.textContent !== bar) this._barText.textContent = bar;
     // Région vivante : une annonce par changement (état, « Écran trouvé », message).
     const m = this._message ? this._message.text : "";
-    const received = this._saving ? T.savingTitle : m || T.received;
-    const announce = { received, stopped: m, denied: m, error: T.failed }[s] || bar;
+    const d = this._file && this._file.delivered;
+    const received = this._saving ? T.savingTitle : m || (d ? (d.kind === "link" ? T.linkTitle : T.textTitle) : T.received);
+    const announce = { received, stopped: m, denied: m, error: m || T.failed }[s] || bar;
     if (announce && announce !== this._liveText) {
       this._liveText = announce;
       this._live.textContent = announce;
@@ -1760,9 +1959,21 @@ class VorqaluxReceiver extends BaseElement {
             + `<p>${esc(T.saving)}</p><div class="actions"><button type="button" data-act="save" disabled>${esc(T.saveBusy)}</button></div>`;
           break;
         }
-        h = `<h2>${esc(T.received)}</h2>`;
+        const d = f && f.delivered;
+        // Texte ou lien : cadres vides ici, remplis plus bas par `textContent` (jamais comme HTML).
+        if (!d) h = `<h2>${esc(T.received)}</h2>`;
+        else if (d.kind === "text") {
+          h = `<h2>${esc(T.textTitle)}</h2><div class="delivered"><div class="text" dir="auto" tabindex="0" role="region" aria-label="${esc(T.textTitle)}"></div>`
+            + `${d.cut ? `<p>${esc(T.textLong)}</p>` : ""}<div class="actions"><button type="button" data-act="copy-received">${esc(T.copyText)}</button></div>`
+            + `<p class="err problem" hidden></p></div>`;
+        } else {
+          h = `<h2>${esc(T.linkTitle)}</h2><div class="delivered"><p class="label">${esc(T.linkSite)}</p><p class="host" dir="ltr"></p>`
+            + `<p class="label">${esc(T.linkAddress)}</p><p class="url" dir="ltr"></p><p>${esc(T.linkCheck)}</p>`
+            + `<div class="actions"><button type="button" data-act="open-link">${esc(T.openLink)}</button>`
+            + `<button type="button" class="secondary" data-act="copy-received">${esc(T.copyAddress)}</button></div><p class="err problem" hidden></p></div>`;
+        }
         if (f) {
-          h += `<p><bdi>${esc(f.info.name)}</bdi>, ${esc(size(f.info.size))}</p><p>${esc(T.receivedLine)}</p>${msg}`;
+          h += `<p><bdi>${esc(f.info.name)}</bdi>, ${esc(size(f.info.size))}</p><p>${esc(d ? T.keepFile : T.receivedLine)}</p>${msg}`;
           if (this._confirmDiscard) {
             const dl = f.saved === "download";
             h += `<p class="${dl ? "" : "err"}">${esc(dl ? T.discardAskDownload : T.discardAsk)}</p><div class="actions"><button type="button" data-act="save">${esc(T.save)}</button>`
@@ -1781,7 +1992,8 @@ class VorqaluxReceiver extends BaseElement {
         h = `<h2>${esc(T.deniedTitle)}</h2>${msg}<div class="actions"><button type="button" data-act="open">${esc(T.retry)}</button></div>`;
         break;
       case "error":
-        h = `${msg}<div class="actions"><button type="button" data-act="retry">${esc(T.retry)}</button></div>`;
+        h = `${msg}<div class="actions">${this._outdated ? `<button type="button" data-act="reload">${esc(T.reload)}</button>`
+          : `<button type="button" data-act="retry">${esc(T.retry)}</button>`}</div>`;
         break;
       case "unsupported":
         h = `<p class="err">${esc(T.unsupported)}</p>`;
@@ -1789,7 +2001,9 @@ class VorqaluxReceiver extends BaseElement {
       default:
         break;
     }
+    const already = !!this._panel.querySelector(".delivered");
     this._panel.innerHTML = h;
+    this.#fillDelivered(already);
     const on = (act, fn) => {
       const b = this._panel.querySelector(`[data-act="${act}"]`);
       if (b) b.addEventListener("click", (e) => fn(e, b));
@@ -1801,14 +2015,49 @@ class VorqaluxReceiver extends BaseElement {
     on("another", (e, b) => this.#another(e, b, false));
     on("discard", (e, b) => this.#another(e, b, true));
     on("retry", (e, b) => this.#retry(e, b));
+    on("reload", (e, b) => this.#reload(e, b));
     clearTimeout(this._armTimer);
     if (q) {
       // Question nouvelle : boutons armés après ARM_MS.
       this._shownSeq = q.seq;
+      this._questionAt = performance.now();
       this._armTimer = setTimeout(() => {
         for (const b of this._panel.querySelectorAll("[data-seq]")) if (Number(b.dataset.seq) === q.seq) b.disabled = false;
       }, ARM_MS);
     }
+  }
+
+  /**
+   * Texte ou lien reçu, posé par `textContent` seulement. Boutons armés ARM_MS après l'apparition
+   * (`already` : le cadre était déjà là, le délai court toujours) : un toucher en cours quand l'écran
+   * change n'ouvre ni ne copie rien.
+   */
+  #fillDelivered(already) {
+    clearTimeout(this._deliveredTimer);
+    clearTimeout(this._copiedTimer);
+    const box = this._panel.querySelector(".delivered");
+    if (!box) return;
+    const d = this._file.delivered;
+    if (!already) this._deliveredAt = performance.now();
+    const copy = box.querySelector('[data-act="copy-received"]');
+    const link = box.querySelector('[data-act="open-link"]');
+    copy.addEventListener("click", (e) => this.#copyReceived(e, copy));
+    if (link) {
+      box.querySelector(".host").textContent = d.host;
+      box.querySelector(".url").textContent = d.url;
+      link.addEventListener("click", (e) => this.#openLink(e, link));
+      // Entrée maintenue : un bouton répète le clic à chaque répétition de la touche ; un seul geste ici.
+      link.addEventListener("keydown", (e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); });
+    } else {
+      box.querySelector(".text").textContent = d.shown;
+    }
+    const arm = (on) => {
+      copy.disabled = !on;
+      if (link) link.disabled = !on;
+    };
+    const left = this._deliveredAt + ARM_MS - performance.now();
+    arm(left <= 0);
+    if (left > 0) this._deliveredTimer = setTimeout(() => arm(true), left);
   }
 }
 
@@ -1817,4 +2066,4 @@ if (!IS_WORKER && typeof customElements !== "undefined" && !customElements.get("
 }
 
 // Pour les contrôles sous Node (tools/web_rx.mjs) : moteur du Worker et règles pures.
-export { createEngine, containRect, percentOf, LockPolicy, publicSettings, saveWay };
+export { createEngine, containRect, percentOf, deliveredView, openable, LockPolicy, publicSettings, saveWay };

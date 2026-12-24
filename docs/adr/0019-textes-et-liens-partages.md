@@ -501,7 +501,8 @@ la relecture adverse (précision 14) : le champ `host` du JSON `vorqalux-deliver
 qui le porte (ABI 3.1) n'est pas publiée. (Précision du 2026-12-23 : aucun binaire ne l'est, mais ses
 sources ont porté les deux formes sous ce même numéro ; l'ABI C 3.2 et l'interface JNI 2.7 sont les
 premiers numéros qui garantissent les minuscules, ADR 0018.) L'application Android 0.3.4, publiée, garde l'ancien
-affichage (hôte dans la casse reçue) jusqu'à une version aux bibliothèques natives reconstruites.
+affichage (hôte dans la casse reçue) jusqu'à une version aux bibliothèques natives reconstruites. (Note du 2026-12-24 : c'est fait avec Android 0.3.5, en
+ligne sur Google Play depuis le 2026-12-23, qui montre l'hôte en minuscules.)
 
 - Moment et source des octets : à la fin de la réception, dans le fil de réception (pas celui de
   l'interface), pour un fichier livré CONFORME seulement (SHA-256 relu sur la copie égal au
@@ -511,8 +512,21 @@ affichage (hôte dans la casse reçue) jusqu'à une version aux bibliothèques n
   recalculé pendant que ce verrou tient et comparé au manifeste ; seuls ces octets-là vont à
   `classify_delivered`. Une autre application qui tient le fichier ouvert en écriture fait échouer
   l'ouverture : fichier. Le verrou refuse aussi la suppression et le renommage, du début de la
-  lecture à la fin du calcul : le fichier ne peut pas être remplacé entre les deux (essai :
-  écriture, suppression, renommage du fichier ou de son dossier, autre fichier mis à sa place). Nom examiné : le nom assaini du manifeste, pas celui de la copie (champ
+  lecture à la fin du calcul : le fichier ouvert ne peut pas être remplacé entre les deux là où le
+  système honore ce verrou (essai :
+  écriture, suppression, renommage du fichier ou de son dossier, autre fichier mis à sa place).
+  Correction (IND-I2-40, portée par Windows 0.3.3) : l'empreinte était calculée par une seconde ouverture du
+  chemin. Le verrou tient le fichier, pas le chemin. À cet instant, l'empreinte pouvait donc être
+  celle d'un autre fichier que les octets montrés, dans deux cas : un dossier du chemin est une
+  jonction ou un lien, redirigé par un programme du poste, ou par un autre compte qui peut écrire
+  dans un dossier parent partagé ; ou l'utilisateur a choisi un dossier de réception sur un serveur
+  de fichiers qui n'honore pas le verrou, et un autre compte, ou le serveur lui-même, change le
+  fichier, sans jonction. Dans un dossier partagé du même poste, le verrou tient. Gravité faible :
+  il faut viser cet instant, rien ne s'ouvre sans clic, et l'adresse montrée est celle qu'un clic
+  ouvre. Premier cas reproduit par un essai sur le code de la 0.3.2, avec une jonction
+  (`received::tests::a_path_redirected_between_reading_and_hashing_is_never_classified`) ; second cas
+  imité à la relecture par une ouverture qui n'exclut personne ; aucun vrai partage réseau essayé.
+  Elle est désormais calculée sur les octets lus, en mémoire ; le verrou reste. Nom examiné : le nom assaini du manifeste, pas celui de la copie (champ
   `safe_name` ajouté à `vq_webcam_rx::rx::Delivered` ; cet ajout ne change pas les sorties de la
   ligne de commande). La copie d'un second `partage.txt` s'appelle `partage (1).txt` depuis
   `IND-I2-31` (2026-12-22 ; `partage.txt.1` avant) : ce changement-là se voit dans les sorties de la
@@ -590,3 +604,22 @@ affichage (hôte dans la casse reçue) jusqu'à une version aux bibliothèques n
 - NOT RUN : double clic réel sur « Ouvrir le lien » ; ouverture navigateur fermé ; nouvelle
   confirmation sur l'écran réel ; lecture d'écran (le libellé « Copié » est bien celui du bouton
   dans l'arbre d'accessibilité d'egui, mais l'application ne relie pas cet arbre à Windows).
+
+## Réalisation du récepteur Web (2026-12-23)
+
+Prototype non publié (`web/receiver`, `crates/web-rx`, `IND-I3-11`) ; essayé sous Node et dans Chrome sans
+tête avec une fausse caméra (TEST), sur aucun appareil.
+
+- Export `vq_rx_classify_delivered` (interface du module 2) : sans argument, il relit le fichier publié de la
+  session, revérifie son SHA-256 et rend le JSON `vorqalux-delivered-1` de `classify_delivered`. Aucun
+  autre contenu ne peut lui être soumis.
+- Écran de fin : « Texte reçu » (rendu du cœur, 8 192 unités UTF-16 au plus, « Copier ») ou « Lien reçu »
+  (hôte seul, adresse entière, « Ouvrir le lien », « Copier l'adresse »), par `textContent`. « Ouvrir le
+  lien » est un bouton ; l'élément `<a target="_blank" rel="noopener noreferrer">` n'est créé que dans le
+  clic, puis retiré : la relecture adverse a vu Chrome se connecter au site d'un lien posé d'avance dès
+  l'appui, sans que le lien soit ouvert. Dans le clic, l'adresse et l'hôte affichés sont comparés à
+  ceux du cœur, et une seconde barrière refuse tout ce qui n'est pas une adresse `http` ou `https` vers
+  l'hôte affiché ; pas de nouvel appel au module (il vit dans un Worker, hors de portée d'un geste
+  synchrone).
+- Pas de « Partager » (comme sous Windows). Un onglet refusé par le navigateur est invisible à la page.
+- Détail et contrôles : `web/receiver/README.md` § 3 et § 6.

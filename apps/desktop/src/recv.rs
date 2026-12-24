@@ -226,28 +226,17 @@ pub struct RecvForm {
     pub ask_consent: bool,
 }
 
-/// Dossier personnel de l'utilisateur, s'il est connu.
-fn home_dir() -> Option<PathBuf> {
-    std::env::var_os("USERPROFILE")
-        .or_else(|| std::env::var_os("HOME"))
-        .map(PathBuf::from)
-}
-
 impl RecvForm {
     /// Réglages par défaut : première caméra, format recommandé, fichiers reçus dans
-    /// `Téléchargements/VORQALUX`, données dans le dossier local de l'application.
+    /// `Téléchargements/VORQALUX`, données dans le dossier local de l'application
+    /// ([`crate::folders`]).
     pub fn new() -> RecvForm {
-        let out_dir = home_dir()
-            .map(|h| h.join("Downloads").join("VORQALUX"))
-            .unwrap_or_else(|| PathBuf::from("VORQALUX-recus"));
-        let data_dir = std::env::var_os("LOCALAPPDATA")
-            .map(|d| PathBuf::from(d).join("VORQALUX").join("reception"))
-            .unwrap_or_else(|| std::env::temp_dir().join("vorqalux-reception"));
+        let folders = crate::folders::current();
         RecvForm {
             camera: 0,
             format: FormatChoice::Recommended,
-            out_dir,
-            data_dir,
+            out_dir: folders.received,
+            data_dir: folders.reception,
             source: SourceChoice::Camera,
             replay_speed: Some(1.0),
             purity: Purity::Product,
@@ -833,10 +822,7 @@ impl RecvState {
         self.listing = true;
         let (slot, wake) = (self.camera_slot.clone(), self.wake.clone());
         std::thread::spawn(move || {
-            #[cfg(windows)]
-            let r = vq_webcam_rx::mf::camera_names();
-            #[cfg(not(windows))]
-            let r: Result<Vec<String>, String> = Err(vq_webcam_rx::NO_CAPTURE.into());
+            let r = vq_webcam_rx::camera::names();
             *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
             wake();
         });
@@ -851,13 +837,7 @@ impl RecvState {
         let sel = CameraSel::Index(self.form.camera);
         let (slot, wake) = (self.modes_slot.clone(), self.wake.clone());
         std::thread::spawn(move || {
-            #[cfg(windows)]
-            let r = vq_webcam_rx::mf::camera_modes(&sel);
-            #[cfg(not(windows))]
-            let r: Result<Vec<NativeMode>, String> = {
-                let _ = sel;
-                Err(vq_webcam_rx::NO_CAPTURE.into())
-            };
+            let r = vq_webcam_rx::camera::modes(&sel);
             *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
             wake();
         });
@@ -1442,9 +1422,12 @@ impl RecvState {
                 Some(Ok(names)) if names.is_empty() => {
                     ui.colored_label(
                         brand::WARNING,
-                        "aucune caméra vue ; accès peut-être refusé par Windows (Paramètres > \
-                         Confidentialité et sécurité > Caméra > « Autoriser les applications de \
-                         bureau à accéder à votre caméra »)",
+                        plain::by_system(
+                            "aucune caméra vue ; accès peut-être refusé par Windows (Paramètres > \
+                             Confidentialité et sécurité > Caméra > « Autoriser les applications \
+                             de bureau à accéder à votre caméra »)",
+                            "aucune caméra vue ; accès peut-être refusé par le système",
+                        ),
                     );
                 }
                 Some(Ok(names)) => {
@@ -1794,17 +1777,10 @@ fn retry_or_finish(ui: &mut egui::Ui) -> (bool, bool) {
     .inner
 }
 
-/// Ouvre un dossier dans l'Explorateur de fichiers (bouton « Ouvrir le dossier ») ; le
-/// processus de l'Explorateur est attendu par un fil à part.
+/// Ouvre un dossier dans le gestionnaire de fichiers du système (bouton « Ouvrir le dossier »). Un
+/// échec ne change rien à l'écran : le chemin y est écrit.
 fn open_folder(dir: &Path) {
-    #[cfg(windows)]
-    if let Ok(mut child) = std::process::Command::new("explorer").arg(dir).spawn() {
-        std::thread::spawn(move || {
-            let _ = child.wait();
-        });
-    }
-    #[cfg(not(windows))]
-    let _ = dir;
+    let _ = crate::system::open_folder(dir);
 }
 
 /// Commande de la caméra : inchangée, automatique, manuelle (valeur), ou recommandée
@@ -2083,6 +2059,61 @@ mod tests {
         assert!(a.quiet && !a.keep_running && a.seconds.is_none());
         assert_eq!(a.store, f.data_dir.join("magasin"));
         assert_eq!(a.bilan, Some(f.data_dir.join(BILAN_NAME)));
+    }
+
+    /// Chemins COMPLETS des données sous Windows, noms de fichiers compris, tels que la 0.3.2 les
+    /// écrit : une version nouvelle retrouve l'accord et les réceptions interrompues. Écrits ici en
+    /// toutes lettres : aucune constante de l'application n'est employée. Le script de
+    /// l'installateur, lu comme un texte, vise les mêmes chemins dans sa procédure de suppression des
+    /// données, par des appels entiers et hors commentaires ; aucune désinstallation n'est jouée ici.
+    #[cfg(windows)]
+    #[test]
+    fn data_files_are_where_the_published_version_and_the_installer_expect_them() {
+        let local = PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA"));
+        let home = PathBuf::from(std::env::var_os("USERPROFILE").expect("USERPROFILE"));
+        let iss = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("installer/vorqalux.iss"),
+        )
+        .unwrap();
+        // Instructions de la procédure, sans les lignes de commentaire.
+        let body = iss
+            .split_once("procedure SupprimerDonneesUtilisateur;")
+            .unwrap()
+            .1;
+        let body = &body[..body.find("\nend;").unwrap()];
+        let calls: Vec<&str> = body
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.starts_with("//"))
+            .collect();
+        // Aucun commentaire d'une autre forme (`(* *)`, `{ }`), que ce tri ne verrait pas.
+        assert!(!body.contains("(*") && body.matches('{').count() == 1);
+        assert!(calls.contains(&r"D := ExpandConstant('{localappdata}\VORQALUX');"));
+        let mut files = vec![(
+            crate::consent::Consent::default_path().unwrap(),
+            r"\accord-scintillement.txt",
+        )];
+        let f = RecvForm::new();
+        for advanced in [false, true] {
+            let a = f.args(advanced).unwrap();
+            files.push((a.store, r"\reception\magasin"));
+            files.push((
+                a.bilan.unwrap(),
+                r"\reception\bilan-derniere-reception.json",
+            ));
+            assert_eq!(a.out, home.join(r"Downloads\VORQALUX"));
+        }
+        for (path, name) in files {
+            let mut expected = local.join("VORQALUX").into_os_string();
+            expected.push(name);
+            assert_eq!(path.as_os_str(), expected);
+            let call = if name.ends_with("magasin") {
+                format!("if DelTree(D + '{name}', True, True, True) then")
+            } else {
+                format!("SupprimerFichier(D + '{name}');")
+            };
+            assert!(calls.contains(&call.as_str()), "{call}");
+        }
     }
 
     /// Mode avancé : pureté 0,95, réglages JSON fusionnés, enregistrement, rejeu, contrôles.

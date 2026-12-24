@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// Accueil : deux gros boutons, « Envoyer » et « Recevoir », une phrase sous chacun, « À propos ».
+/// Accueil, mêmes éléments et mêmes couleurs que l'application Android (HomeScreen, HomeActivity.kt) :
+/// logo, deux gros boutons, « Envoyer » (bleu) et « Recevoir » (violet), une phrase sous chacun,
+/// « À propos ».
 struct HomeView: View {
     private enum Route: String, Identifiable {
         case send, receive
@@ -14,23 +16,29 @@ struct HomeView: View {
         ZStack {
             Brand.deepSpace.ignoresSafeArea()
             ScrollView {
-                VStack(spacing: 18) {
+                VStack(spacing: 16) {
                     Spacer(minLength: 24)
+                    // Resources/Assets.xcassets/Logo.imageset, tiré de AppIcon/logo-accueil.svg.
+                    Image(decorative: "Logo")
+                        .resizable()
+                        .frame(width: 96, height: 96)
+                        .background(Brand.card)
+                        .cornerRadius(24)
                     Text("VORQALUX")
-                        .font(.system(size: 40, weight: .bold))
+                        .font(.system(size: 36, weight: .bold))
                         .foregroundColor(Brand.lightSurface)
                     Text(L10n.tr("home.sentence"))
-                        .font(.body)
-                        .foregroundColor(Brand.mutedDark)
+                        .font(.callout.weight(.medium))
+                        .foregroundColor(Brand.photonBlue)
                         .multilineTextAlignment(.center)
-                        .padding(.bottom, 12)
+                        .padding(.bottom, 32)
                     PrimaryButton(title: L10n.tr("common.send"), tall: 72) { route = .send }
                     Text(L10n.tr("home.send_line"))
                         .font(.subheadline)
                         .foregroundColor(Brand.mutedDark)
                         .multilineTextAlignment(.center)
-                    PrimaryButton(title: L10n.tr("common.receive"), tall: 72) { route = .receive }
-                        .padding(.top, 12)
+                    PrimaryButton(title: L10n.tr("common.receive"), tall: 72, fill: Brand.spectrum) { route = .receive }
+                        .padding(.top, 24)
                     Text(L10n.tr("home.receive_line"))
                         .font(.subheadline)
                         .foregroundColor(Brand.mutedDark)
@@ -38,7 +46,7 @@ struct HomeView: View {
                     Button(L10n.tr("common.about")) { showAbout = true }
                         .font(.footnote)
                         .foregroundColor(Brand.mutedDark)
-                        .padding(.top, 16)
+                        .padding(.top, 40)
                 }
                 .padding(24)
             }

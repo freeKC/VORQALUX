@@ -4,6 +4,20 @@
 //
 //   node tools/web_rx_page.mjs DOSSIER_DIST VIDEO.y4m INFO.json [NAVIGATEUR] [--seul-enregistrement]
 //
+// Si INFO.json vient de `y4m --contenu petit|texte|lien`, seuls passent le chargement et les contrôles de ce
+// petit contenu (ADR 0022, ADR 0019) : reçu alors que la vidéo en boucle ne porte pas un chunk
+// entier de symboles, SHA-256 égal ; texte ou lien montré en `textContent`, rien d'ouvert ni de copié
+// sans un vrai clic ; lien ouvert dans un nouvel onglet, sans `opener` ni référent, à l'adresse
+// affichée ; fichier toujours enregistrable. Aucune requête ne sort du poste : tous les noms d'hôte
+// mènent aux serveurs de ce contrôle (`--host-resolver-rules`) ; presse-papiers SIMULÉ (celui du poste
+// n'est jamais touché). L'hôte du lien a son propre serveur, qui compte les CONNEXIONS, même sans requête
+// (Chrome se connecte d'avance à un lien dès l'appui) : aucune à l'affichage, au survol, pendant le délai, à
+// l'appui relâché ailleurs ; un témoin (vrai lien, appuyé puis relâché ailleurs) montre que la mesure en
+// voit une. Prouvé pour ce Chrome sans tête et la souris seulement ; une résolution de nom sans
+// connexion ne serait pas vue. Réponses falsifiées du cœur : rien d'ouvert ; liens des vecteurs du cœur comptés
+// dans le navigateur. Avec `petit` : module d'une autre version, « Recharger la page », aussi quand
+// l'hôte laisse le script en cache.
+//
 // VIDEO.y4m et INFO.json : produits par `node tools/web_rx.mjs y4m` (trames de l'émetteur Web
 // placées dans une image caméra, SIMULATION « image directe »). Le navigateur est lancé avec
 // `--use-fake-device-for-media-stream --use-file-for-fake-video-capture=VIDEO.y4m` (la vidéo
@@ -84,6 +98,23 @@ const CSP_LONGUE = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; st
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".wasm": "application/wasm", ".txt": "text/plain; charset=utf-8" };
 const requetes = [];
+// Serveur de l'hôte du lien d'essai (petits contenus seulement) : connexions, puis requêtes.
+const visites = [];
+let connexions = 0;
+const cible = createServer((req, res) => {
+  visites.push({ host: req.headers.host, url: req.url, referer: req.headers.referer ?? null });
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8", connection: "close" });
+  res.end('<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>site ouvert</title>');
+});
+cible.on("connection", () => { connexions += 1; });
+await new Promise((r) => cible.listen(0, "127.0.0.1", r));
+// Module factice d'une autre version, servi sous /vieux/ : `vq_rx_abi` rend 1, rien d'autre.
+const MODULE_VIEUX = Buffer.from([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 127, 3, 2, 1, 0, 7, 13, 1, 9,
+  118, 113, 95, 114, 120, 95, 97, 98, 105, 0, 0, 10, 6, 1, 4, 0, 65, 1, 11]);
+const vieux = [];
+// Site servi sous /cache/, script gardé en cache une heure : d'abord une version d'interface 1, puis (`neuf`)
+// la version actuelle. Rend compte des scripts et modules demandés.
+const cache = { neuf: false, demandes: [] };
 // Page comme celle du site : extrait d'intégration du README (dossier servi sous /demo/, élément
 // dans le flux de la page, aucun script ni style en ligne).
 const PAGE_SITE = `<!doctype html>
@@ -102,6 +133,22 @@ const PAGE_SITE = `<!doctype html>
 </html>
 `;
 const serveur = createServer((req, res) => {
+  // Requêtes que Chrome fait de lui-même (mises à jour, wpad), menées ici par la règle des noms d'hôte.
+  if (info.contenu && !String(req.headers.host).startsWith("127.0.0.1")) { res.writeHead(404); res.end(); return; }
+  if (/^\/cache\/vorqalux-receiver\.(js|wasm)$/.test(req.url)) {
+    const js = req.url.endsWith(".js");
+    cache.demandes.push(`${js ? "js" : "wasm"} ${cache.neuf ? "neuf" : "ancien"}`);
+    const corps = readFileSync(join(dist, js ? "vorqalux-receiver.js" : "vorqalux-receiver.wasm"));
+    res.writeHead(200, { "content-type": TYPES[js ? ".js" : ".wasm"], "cache-control": "max-age=3600", "content-security-policy": CSP });
+    res.end(cache.neuf ? corps : js ? corps.toString("utf8").replace(/^const ABI = \d+;$/m, "const ABI = 1;") : MODULE_VIEUX);
+    return;
+  }
+  if (req.url === "/vieux/vorqalux-receiver.wasm") {
+    vieux.push(req.headers["cache-control"] ?? null);
+    res.writeHead(200, { "content-type": TYPES[".wasm"], "cache-control": "max-age=3600" });
+    res.end(MODULE_VIEUX);
+    return;
+  }
   let chemin = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^[\\/]+/, "");
   requetes.push(chemin || "vorqalux-receiver.html");
   if (chemin === join("site", "recevoir.html")) {
@@ -112,7 +159,7 @@ const serveur = createServer((req, res) => {
   chemin = chemin.replace(/^demo[\\/]/, "");
   const bloque = chemin.startsWith("bloque");
   const longue = chemin.startsWith("longue");
-  chemin = chemin.replace(/^(bloque|longue)[\\/]?/, "");
+  chemin = chemin.replace(/^(bloque|longue|vieux|cache)[\\/]?/, "");
   const f = join(dist, chemin === "" ? "vorqalux-receiver.html" : chemin);
   if (!f.startsWith(normalize(dist)) || !existsSync(f)) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream",
@@ -126,8 +173,10 @@ const profil = mkdtempSync(join(tmpdir(), "vq-web-rx-"));
 const telechargements = mkdtempSync(join(tmpdir(), "vq-web-rx-dl-"));
 const proc = spawn(nav, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profil}`,
   "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync",
-  "--disable-background-networking", "--lang=fr-FR", "--use-fake-device-for-media-stream",
+  // Petits contenus : réseau d'arrière-plan laissé actif, pour ne pas brider les connexions d'avance.
+  ...(info.contenu ? [] : ["--disable-background-networking"]), "--lang=fr-FR", "--use-fake-device-for-media-stream",
   `--use-file-for-fake-video-capture=${resolve(video)}`,
+  ...(info.contenu ? [`--host-resolver-rules=MAP *.exampie.test 127.0.0.1:${cible.address().port}, MAP * 127.0.0.1:${serveur.address().port}`] : []),
   "--autoplay-policy=no-user-gesture-required", "--window-size=1000,900", "about:blank"],
 { stdio: ["ignore", "ignore", "pipe"] });
 const wsUrl = await new Promise((res, rej) => {
@@ -194,6 +243,13 @@ try {
     window.__events = [];
     for (const t of ['vorqalux-state','vorqalux-camera','vorqalux-question','vorqalux-progress','vorqalux-file','vorqalux-error'])
       document.addEventListener(t, e => window.__events.push([t, e.type === 'vorqalux-file' ? { ...e.detail, blob: e.detail.blob && e.detail.blob.size } : e.detail]));
+  ` });
+  if (info.contenu) await s("Page.addScriptToEvaluateOnNewDocument", { source: `
+    window.__copies = []; window.__copieRefusee = false; window.__alertes = 0;
+    window.alert = () => { window.__alertes += 1; };
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => {
+      if (window.__copieRefusee) throw new DOMException("refus simulé", "NotAllowedError");
+      window.__copies.push(t); } } });
   ` });
   await s("Page.bringToFront");
   const ev = async (expr, timeout = 120000) => {
@@ -289,6 +345,299 @@ try {
   const r2 = await ev(`(async () => { const el = ${EL}; el.shadowRoot.querySelector('[data-act="open"]').click();
     await new Promise(r => setTimeout(r, 800)); return { state: el.state, gum: window.__gum }; })()`);
   controle(r2.state === "idle" && r2.gum === 0, `clic programmé sur « Ouvrir la caméra » refusé : état ${r2.state}, caméra demandée ${r2.gum} fois`);
+
+  // 2 bis. Petit contenu, texte ou lien (`y4m --contenu`) : ces contrôles seulement.
+  suite: {
+  if (info.contenu) {
+    await cdp("Target.setDiscoverTargets", { discover: true });
+    const onglets = async () => (await cdp("Target.getTargets")).targetInfos.filter((t) => t.type === "page" && t.targetId !== targetId);
+    const avantOnglets = (await onglets()).length;
+    const ouverts = async (ms = 700) => { await new Promise((r) => setTimeout(r, ms)); return (await onglets()).length - avantOnglets; };
+    const tP = Date.now();
+    await cliquer("open");
+    const eP = await attendreEtat(["question", "error", "denied"], 60000);
+    const qP = await ev(`${EL}._status && ${EL}._status.question`);
+    if (eP === "question" && info.contenu === "petit") {
+      // Appui commencé pendant le délai de la question, tenu, relâché sur le bouton devenu actif : ne compte pas.
+      const tenusQ = {};
+      for (const act of ["accept", "refuse"]) {
+        const p = await ev(`(() => { const el = ${EL}; el._renderKey = null; el._render(); const b = el.shadowRoot.querySelector('[data-act="${act}"]');
+          if (!b) return null; const q = b.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })()`);
+        if (!p) { tenusQ[act] = ["bouton absent"]; continue; }
+        const inactif = () => ev(`${EL}.shadowRoot.querySelector('[data-act="${act}"]')?.disabled ?? null`);
+        await s("Input.dispatchMouseEvent", { type: "mousePressed", x: p[0], y: p[1], button: "left", clickCount: 1 });
+        const appui = await inactif();
+        await new Promise((r) => setTimeout(r, 1100));
+        const relache = await inactif();
+        await s("Input.dispatchMouseEvent", { type: "mouseReleased", x: p[0], y: p[1], button: "left", clickCount: 1 });
+        await new Promise((r) => setTimeout(r, 400));
+        tenusQ[act] = [appui, relache, ...await ev(`[${EL}.state, ${EL}._status.storage_bytes]`)];
+      }
+      controle(Object.values(tenusQ).every((v) => v.join() === "true,false,question,0"),
+        `question : appui commencé pendant le délai et relâché après, sur le bouton devenu actif : ni accord, ni refus, rien d'écrit (inactif à l'appui, inactif au relâchement, état, stockage : ${JSON.stringify(tenusQ)})`);
+    }
+    if (eP === "question" && await ev(`${EL}.state`) === "question") await cliquer("accept", 0, 900);
+    const eP2 = await attendreEtat(["received", "error"], 30000);
+    /** Écran de fin tel que le visiteur le voit. */
+    const ecran = () => ev(`(async () => { const el = ${EL}; const sr = el.shadowRoot; const p = sr.querySelector(".panel"); const f = el.file;
+      const t = (c) => { const n = p.querySelector(c); return n && !n.hidden ? n.textContent : null; };
+      const a = p.querySelector('[data-act="open-link"]');
+      // Tout élément de la page ou du composant qui porte l'adresse dans un attribut, ou qui charge ou relie.
+      const porteurs = [...document.querySelectorAll("*"), ...sr.querySelectorAll("*")].filter((e) =>
+        [...e.attributes].some((x) => /exampie/i.test(x.value)) || /^(A|AREA|IMG|IFRAME|OBJECT|EMBED|FORM|BASE)$/i.test(e.tagName)
+        || (e.tagName === "LINK" && e.getAttribute("href") !== "data:,") || (e.tagName === "SCRIPT" && e.type !== "module")).map((e) => e.outerHTML.slice(0, 120)); const c = p.querySelector('[data-act="copy-received"]');
+      return { state: el.state, titre: t("h2"), boite: !!p.querySelector(".delivered"), texte: t(".text"), hote: t(".host"), url: t(".url"), probleme: t(".problem"),
+        enfants: [...p.querySelectorAll(".text, .host, .url")].reduce((n, e) => n + e.childElementCount, 0), images: p.querySelectorAll("img, script").length,
+        porteurs, lien: a && { balise: a.tagName, type: a.type, inactif: a.disabled, attributs: a.getAttributeNames(), libelle: a.textContent },
+        copie: c && { libelle: c.textContent, inactif: c.disabled }, panneau: p.textContent, annonce: sr.querySelector(".sr").textContent,
+        enregistrer: p.querySelector('[data-act="save"]')?.textContent, large: p.scrollWidth <= p.clientWidth,
+        copies: window.__copies, alertes: window.__alertes, dtext: JSON.stringify(el.diagnostics),
+        pcts: window.__events.filter(e => e[0] === "vorqalux-progress").map(e => e[1].percent),
+        sha: f ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer()))].map(b => b.toString(16).padStart(2, "0")).join("") : null,
+        transport: el._status.transport, needed: el._status.file && el._status.file.symbols_needed }; })()`);
+    const p1 = await ecran();
+    controle(eP === "question" && qP.name === info.name && qP.size === info.size && eP2 === "received" && p1.sha === info.sha256
+      && p1.needed === Math.ceil(info.size / 256),
+      `petit contenu « ${info.contenu} » : ${info.size} octets reçus, SHA-256 calculé dans la page égal, ${p1.needed} symbole(s) à réunir ; la vidéo en boucle ne porte que ${info.states} états (un chunk plein en demande 43 sans perte) ; ${((Date.now() - tP) / 1000).toFixed(1)} s depuis « Ouvrir la caméra », ${p1.pcts.length} pourcentage(s) annoncé(s) ${JSON.stringify(p1.pcts)}`);
+    controle(p1.copies.length === 0 && p1.alertes === 0 && (await ouverts()) === 0 && visites.length === 0 && connexions === 0 && p1.porteurs.length === 0,
+      `rien d'ouvert ni de copié avant un geste ; aucun élément ne porte l'adresse ni ne relie ailleurs (${JSON.stringify(p1.porteurs)})`);
+    controle(p1.enregistrer === "Enregistrer" && p1.panneau.includes(info.name) && p1.large, `fichier « ${info.name} » toujours offert par « ${p1.enregistrer} »`);
+    if (info.contenu === "petit") {
+      controle(p1.titre === "Fichier reçu" && !p1.boite && /Le fichier est complet et vérifié/.test(p1.panneau) && p1.annonce === "Fichier reçu",
+        `fichier ordinaire : écran de fin d'avant (« ${p1.titre} »), sans cadre de texte ni de lien`);
+    } else {
+      const lien = info.contenu === "lien";
+      const adresse = info.text.trim();
+      const copiable = lien ? adresse : info.text;
+      controle(p1.enfants === 0 && p1.images === 0 && p1.annonce === p1.titre && /Pour garder aussi le fichier/.test(p1.panneau)
+        && (lien ? p1.titre === "Lien reçu" && p1.hote === "www.exampie.test" && p1.url === adresse && p1.lien.balise === "BUTTON"
+          && p1.lien.type === "button" && p1.lien.libelle === "Ouvrir le lien"
+          : p1.titre === "Texte reçu" && p1.texte === info.text.replace("\u202E", "\uFFFD") && p1.lien === null),
+        lien ? `« ${p1.titre} » : site « ${p1.hote} » (minuscules), adresse entière « ${p1.url} », « ${p1.lien?.libelle} » est un bouton sans adresse (${p1.lien?.attributs})`
+          : `« ${p1.titre} » : ${JSON.stringify(p1.texte)} posé comme texte (aucun élément créé, aucune alerte), U+202E rendu visible`);
+      const fuitesP = [info.name, info.sha256, "ExampIe", "exampie", "onerror"].filter((m) => p1.dtext.includes(m));
+      controle(fuitesP.length === 0, `diagnostic sans nom, empreinte ni contenu reçu (${fuitesP.join(", ") || "aucune fuite"})`);
+
+      // Réseau rétabli : la coupure simulée cacherait une connexion, et vaut aussi pour l'onglet ouvert.
+      await s("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      // Boutons inactifs à l'apparition (délai rejoué : le premier est passé).
+      await ev(`(() => { const el = ${EL}; el.setAttribute("lang", "en"); el._panel.replaceChildren(); el.setAttribute("lang", "fr"); })()`);
+      const inactif = await ecran();
+      if (lien) await cliquer("open-link");
+      await cliquer("copy-received");
+      const tot = { copies: await ev("window.__copies.length"), onglets: await ouverts(900) };
+      const arme = await ecran();
+      controle(inactif.copie.inactif && (!lien || inactif.lien.inactif) && tot.copies === 0 && tot.onglets === 0 && !arme.copie.inactif && (!lien || !arme.lien.inactif) && connexions === 0,
+        `boutons inactifs à leur apparition (clic aussitôt sans effet : ${tot.copies} copie, ${tot.onglets} onglet, ${connexions} connexion à l'hôte du lien), puis armés`);
+      // Appui commencé pendant le délai, tenu, relâché sur le bouton devenu actif : ne compte pas.
+      const tenus = {};
+      for (const act of lien ? ["open-link", "copy-received"] : ["copy-received"]) {
+        const [x, y] = await ev(`(() => { const el = ${EL}; el._renderKey = null; el._panel.replaceChildren(); el._render();
+          const q = el.shadowRoot.querySelector('[data-act="${act}"]').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })()`);
+        await s("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+        const inactifA = await ev(`${EL}.shadowRoot.querySelector('[data-act="${act}"]').disabled`);
+        await new Promise((r) => setTimeout(r, 1100));
+        const inactifR = await ev(`${EL}.shadowRoot.querySelector('[data-act="${act}"]').disabled`);
+        await s("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+        tenus[act] = [inactifA, inactifR, await ouverts(), await ev("window.__copies.length")];
+      }
+      controle(Object.values(tenus).every((v) => v.join() === "true,false,0,0") && connexions === 0,
+        `appui commencé pendant le délai et relâché après, sur le bouton devenu actif : ni onglet, ni copie, ni connexion (inactif à l'appui, inactif au relâchement, onglets, copies : ${JSON.stringify(tenus)})`);
+      // Clic programmé : sans effet.
+      await ev(`${EL}.shadowRoot.querySelectorAll('[data-act="open-link"], [data-act="copy-received"]').forEach(b => b.click())`);
+      controle((await ouverts()) === 0 && (await ev("window.__copies.length")) === 0 && connexions === 0, "clic programmé par un script : rien d'ouvert ni de copié");
+
+      if (lien) {
+        const souris = (type, x, y, plus = {}) => s("Input.dispatchMouseEvent", { type, x, y, ...plus });
+        /** Survol (1,5 s), appui (0,5 s), relâchement ailleurs, sur l'élément rendu par `expr` ; rend les connexions vues. */
+        const survolPuisAbandon = async (expr) => {
+          const avant = connexions;
+          const [x, y] = await ev(`(() => { const q = (${expr}).getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })()`);
+          await souris("mouseMoved", x, y);
+          await new Promise((r) => setTimeout(r, 1500));
+          const survol = connexions - avant;
+          await souris("mousePressed", x, y, { button: "left", clickCount: 1 });
+          await new Promise((r) => setTimeout(r, 500));
+          await souris("mouseMoved", 5, 5, { button: "left", buttons: 1 });
+          await souris("mouseReleased", 5, 5, { button: "left", clickCount: 1 });
+          return { survol, appui: (await ouverts()) === 0 ? connexions - avant - survol : "onglet ouvert" };
+        };
+        const abandon = await survolPuisAbandon(`${EL}.shadowRoot.querySelector('[data-act="open-link"]')`);
+        await ev(`(() => { const a = document.createElement("a"); a.id = "temoin-lien"; a.href = "http://temoin.exampie.test/"; a.textContent = "témoin";
+          document.body.append(a); a.style.cssText = "position:fixed;left:300px;top:300px;z-index:9;padding:20px"; })()`);
+        const temoinLien = await survolPuisAbandon(`document.querySelector("#temoin-lien")`);
+        await ev(`document.querySelector("#temoin-lien").remove()`);
+        controle(abandon.survol === 0 && abandon.appui === 0 && temoinLien.appui >= 1 && visites.length === 0,
+          `survol, puis appui relâché ailleurs : connexions à l'hôte du lien ${JSON.stringify(abandon)} ; témoin, un vrai lien au même geste : ${JSON.stringify(temoinLien)}`);
+        const connexionsAvant = connexions;
+
+        // Site ou adresse affichés changés par un script, puis réponses falsifiées du cœur : rien d'ouvert, et c'est dit.
+        const refus = {};
+        const refuser = async (cle, preparer) => {
+          await ev(`(() => { const el = ${EL}; const sr = el.shadowRoot; el._renderKey = null; el._panel.replaceChildren(); el._render(); ${preparer} })()`);
+          await cliquer("open-link", 0, 900);
+          refus[cle] = [await ouverts(500), (await ecran()).probleme];
+        };
+        await refuser("adresse affichée changée", `sr.querySelector(".url").textContent = "http://autre.example/";`);
+        await refuser("site affiché changé", `sr.querySelector(".host").textContent = "autre.example";`);
+        const vraie = await ev(`${EL}._file.delivered`);
+        for (const [url, host] of [["javascript:alert(1)", "x"], ["data:text/html,<title>x</title>", "x"], ["file:///C:/x", ""],
+          ["http://mauvais.exampie.test/", "banque.example"], ["http://banque.example@mauvais.exampie.test/", "banque.example"], ["//mauvais.exampie.test/", "mauvais.exampie.test"], ["page.html", "x"]]) {
+          const base = await ev(`(() => { const el = ${EL}; const b = el._file; const d = { schema: "vorqalux-delivered-1", kind: "link", url: ${JSON.stringify(url)}, host: ${JSON.stringify(host)} };
+            el._worker.onmessage({ data: { t: "file", sid: el._sid, info: b.info, check: b.check, blob: b.blob, delivered: d } }); return el._file.delivered.url; })()`);
+          await refuser(`${url} (${host})`, "");
+          if (base !== url) refus[url] = "réponse non prise";
+        }
+        await ev(`(() => { const el = ${EL}; const b = el._file; el._worker.onmessage({ data: { t: "file", sid: el._sid, info: b.info, check: b.check, blob: b.blob,
+          delivered: { schema: "vorqalux-delivered-1", ...${JSON.stringify(vraie)} } } }); el._renderKey = null; el._panel.replaceChildren(); el._render(); })()`);
+        controle(Object.keys(refus).length === 9 && Object.values(refus).every((v) => v[0] === 0 && v[1] === "Le lien n'a pas pu être ouvert.") && connexions === connexionsAvant && (await ev("window.__alertes")) === 0,
+          `affichage changé et réponses falsifiées du cœur : rien d'ouvert, aucune connexion, « Le lien n'a pas pu être ouvert. » : ${JSON.stringify(Object.keys(refus))}${Object.values(refus).some((v) => v[0] !== 0 || !v[1]) ? ` ; ${JSON.stringify(refus)}` : ""}`);
+
+        // Liens attendus des vecteurs du cœur, lus par CE navigateur : aucun refusé s'il sait le lire.
+        const segments = (v) => (typeof v === "string" ? v : v.map((p) => p.utf8.repeat(p.repeat ?? 1)).join(""));
+        const attendus = ["vecteurs", "corpus"].flatMap((f) => JSON.parse(readFileSync(new URL(`../crates/rx/tests/contenu_livre/${f}.json`, import.meta.url), "utf8")).classification)
+          .filter((c) => c.expected.kind === "link").map((c) => ({ url: segments(c.expected.url), host: segments(c.expected.host) }));
+        const lus = await ev(`(async () => { const { openable } = await import(document.querySelector('script[type="module"]').src);
+          const l = ${JSON.stringify(attendus)}; return { admis: l.filter(openable).length, illisibles: l.filter((d) => !URL.canParse(d.url)).length, xn: URL.canParse("http://xn--a/") }; })()`);
+        controle(attendus.length > 50 && lus.admis + lus.illisibles === attendus.length,
+          `liens reconnus par le cœur dans ses vecteurs, dans ce navigateur : ${lus.admis} admis sur ${attendus.length}, ${lus.illisibles} illisible(s) ; « http://xn--a/ » lisible : ${lus.xn}`);
+
+        // Clavier : bouton atteint par Tab, nommé ; Entrée maintenue 2,5 s puis Espace, un onglet chacun.
+        await new Promise((r) => setTimeout(r, 900));
+        const touche = (type, key, code, plus = {}) => s("Input.dispatchKeyEvent", { type, key, code: key === " " ? "Space" : key, windowsVirtualKeyCode: code, ...plus });
+        const atteint = await (async () => {
+          for (let i = 0; i < 25; i += 1) {
+            await touche("keyDown", "Tab", 9);
+            await touche("keyUp", "Tab", 9);
+            if (await ev(`${EL}.shadowRoot.activeElement?.dataset.act === "open-link"`)) return i + 1;
+          }
+          return 0;
+        })();
+        const { result } = await s("Runtime.evaluate", { expression: `${EL}.shadowRoot.querySelector('[data-act="open-link"]')` });
+        const noeud = (await s("Accessibility.getPartialAXTree", { objectId: result.objectId, fetchRelatives: false })).nodes[0];
+        /** Ferme les onglets ouverts ; rend leur nombre. */
+        const fermer = async () => { const o = (await onglets()).filter((t) => /exampie/i.test(t.url)); for (const t of o) await cdp("Target.closeTarget", { targetId: t.targetId }); await s("Page.bringToFront"); await new Promise((r) => setTimeout(r, 300)); return o.length; };
+        for (let i = 0; i < 75; i += 1) { await touche("keyDown", "Enter", 13, { text: "\r", autoRepeat: i > 0 }); await new Promise((r) => setTimeout(r, 33)); }
+        await touche("keyUp", "Enter", 13);
+        await new Promise((r) => setTimeout(r, 700));
+        const parEntree = await fermer();
+        const focusApres = await ev(`${EL}.shadowRoot.activeElement?.dataset.act`);
+        await touche("keyDown", " ", 32, { text: " " });
+        await touche("keyUp", " ", 32);
+        await new Promise((r) => setTimeout(r, 700));
+        const parEspace = await fermer();
+        controle(atteint > 0 && noeud.role.value === "button" && noeud.name.value === "Ouvrir le lien" && parEntree === 1 && parEspace === 1 && focusApres === "open-link",
+          `clavier : bouton atteint par Tab, annoncé « ${noeud.name.value} » (rôle ${noeud.role.value}) ; Entrée maintenue 2,5 s : ${parEntree} onglet ; Espace : ${parEspace} onglet ; focus gardé (${focusApres})`);
+        visites.length = 0;
+        await new Promise((r) => setTimeout(r, 1000));
+
+        // Vrai double clic : un seul onglet, à l'adresse affichée, sans opener ni référent.
+        await cliquer("open-link");
+        await cliquer("open-link");
+        const n = await ouverts(2500);
+        const restes = (await ecran()).porteurs;
+        const nouveau = (await onglets()).find((t) => /exampie/i.test(t.url));
+        let vu = null;
+        if (nouveau) {
+          const a = await cdp("Target.attachToTarget", { targetId: nouveau.targetId, flatten: true });
+          vu = (await cdp("Runtime.evaluate", { expression: "({ opener: window.opener === null, referent: document.referrer, url: location.href })", returnByValue: true }, a.sessionId)).result.value;
+        }
+        controle(n === 1 && visites.length === 1 && visites[0].url === "/Page?x=1&y=%3Cb%3E" && visites[0].host === "www.exampie.test" && visites[0].referer === null
+          && vu && vu.opener && vu.referent === "" && vu.url === new URL(adresse).href && restes.length === 0,
+          `« Ouvrir le lien », vrai double clic : ${n} nouvel onglet, ${JSON.stringify(vu)}, requête ${JSON.stringify(visites)} (serveur de ce contrôle)`);
+        const po = await ecran();
+        controle(po.state === "received" && po.probleme === null && po.sha === info.sha256, "page de réception inchangée après l'ouverture, fichier toujours là");
+        if (nouveau) await cdp("Target.closeTarget", { targetId: nouveau.targetId });
+        await s("Page.bringToFront");
+      }
+      // Copie : contenu exact, « Copié » 2 s, échec dit.
+      await cliquer("copy-received");
+      const c1 = await ev(`(async () => { await new Promise(r => setTimeout(r, 200)); const b = ${EL}.shadowRoot.querySelector('[data-act="copy-received"]');
+        const l = b.textContent; await new Promise(r => setTimeout(r, 2200)); return { copies: window.__copies, l, apres: b.textContent }; })()`);
+      await ev("window.__copieRefusee = true");
+      await cliquer("copy-received");
+      await new Promise((r) => setTimeout(r, 200));
+      const c2 = await ecran();
+      controle(c1.copies.length === 1 && c1.copies[0] === copiable && c1.l === "Copié" && c1.apres === (lien ? "Copier l'adresse" : "Copier")
+        && c2.probleme === "La copie n'a pas pu se faire." && c2.copie.libelle === c1.apres,
+        `« ${c1.apres} » : ${JSON.stringify(c1.copies)} copié tel que reçu, bouton « ${c1.l} » 2 s ; refus du presse-papiers : « ${c2.probleme} »`);
+      // Anglais.
+      const en = await ev(`(() => { const el = ${EL}; el.setAttribute("lang", "en"); const t = el.shadowRoot.querySelector(".panel").textContent; el.setAttribute("lang", "fr"); return t; })()`);
+      controle((lien ? ["Link received", "Website", "Full address", "Open the link", "Copy the address"] : ["Text received", "Copy"]).every((t) => en.includes(t)), "textes anglais");
+
+      // Écran de fin inchangé si la classification manque ; texte long coupé, texte blanc (états remis au composant réel).
+      const autres = await ev(`(async () => { const el = ${EL}; const base = el._file; const vus = {};
+        const cas = { absente: null, blanc: { schema: "vorqalux-delivered-1", kind: "text", text: " \\n", display: " \\n" },
+          long: { schema: "vorqalux-delivered-1", kind: "text", text: "a".repeat(9000), display: "a".repeat(9000) } };
+        for (const [k, delivered] of Object.entries(cas)) {
+          el._worker.onmessage({ data: { t: "file", sid: el._sid, info: base.info, check: base.check, blob: base.blob, delivered } });
+          el._renderKey = null; el._render();
+          const p = el.shadowRoot.querySelector(".panel");
+          vus[k] = { h2: p.querySelector("h2").textContent, n: p.querySelector(".text")?.textContent.length ?? 0, long: /Le texte est long/.test(p.textContent), save: !!p.querySelector('[data-act="save"]') };
+        }
+        return vus; })()`);
+      controle(autres.absente.h2 === "Fichier reçu" && autres.blanc.h2 === "Fichier reçu" && autres.long.h2 === "Texte reçu" && autres.long.n === 8192 && autres.long.long
+        && Object.values(autres).every((v) => v.save), `classification absente ou texte blanc : écran d'un fichier ; texte long : début montré et dit : ${JSON.stringify(autres)}`);
+    }
+    // Fichier enregistré comme avant.
+    await ev(`${EL}.setAttribute("save", "download")`);
+    const fini = telecharges.attendre(15000);
+    await cliquer("save");
+    const etatP = await fini;
+    const f0 = readdirSync(telechargements)[0];
+    controle(etatP === "completed" && f0 === info.name && createHash("sha256").update(readFileSync(join(telechargements, f0))).digest("hex") === info.sha256,
+      `« Enregistrer » : téléchargement ${etatP}, « ${f0} », SHA-256 égal`);
+    const cspP = await ev("window.__csp");
+    controle(cspP.length === 0 && consoleMsgs.length === 0 && requetes.length === servisAvant && reseau.length === 0,
+      `politique de sécurité, console et réseau : ${JSON.stringify([cspP, consoleMsgs, requetes.slice(servisAvant), reseau])}`);
+
+    // Module d'une autre version (paire dépareillée) : la page propose de recharger, pas de réessayer.
+    if (info.contenu === "petit") {
+      reseauActif = false;
+      await s("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      await s("Page.navigate", { url: `${origine}/vieux/vorqalux-receiver.html` });
+      const ecranVieux = () => ev(`(async () => { for (let i = 0; i < 200 && document.readyState !== "complete"; i++) await new Promise(r => setTimeout(r, 25));
+        await customElements.whenDefined("vorqalux-receiver"); const el = ${EL}; const fin = performance.now() + 10000;
+        while (performance.now() < fin && el.state !== "error") await new Promise(r => setTimeout(r, 50));
+        const p = el.shadowRoot.querySelector(".panel"); const de = () => p.querySelector("p").textContent + " | " + p.querySelector("button").textContent;
+        const fr = de(); el.setAttribute("lang", "en"); const boutons = [...p.querySelectorAll("button")].map(b => b.dataset.act); el.removeAttribute("lang");
+        window.__marque = (window.__marque || 0) + 1;
+        return { state: el.state, fr, detail: p.querySelector(".small").textContent, boutons, annonce: el.shadowRoot.querySelector(".sr").textContent,
+          ev: window.__events.filter(e => e[0] === "vorqalux-error").map(e => e[1]) }; })()`);
+      const v1 = await ecranVieux();
+      await ev(`${EL}.shadowRoot.querySelector('[data-act="reload"]')?.click()`);
+      await new Promise((r) => setTimeout(r, 700));
+      const programme = await ev("window.__marque");
+      const lus = vieux.length;
+      if (v1.boutons.includes("reload")) await cliquer("reload");
+      await new Promise((r) => setTimeout(r, 1000));
+      const v2 = await ecranVieux();
+      const marque = await ev("window.__marque");
+      controle(v1.state === "error" && v1.fr === "Cette page n'est plus à jour : rechargez-la. | Recharger la page" && v1.detail === "init : interface 1, 2 attendue"
+        && v1.boutons.join() === "reload" && v1.annonce.startsWith("Cette page n'est plus à jour") && v1.ev.length === 1 && v1.ev[0].where === "init"
+        && programme === 1 && marque === 1 && v2.state === "error" && lus === 1 && vieux.length === 2 && vieux.every((c) => c !== null),
+        `module d'une autre version : « ${v1.fr} » (${v1.detail}), pas de « Réessayer » ; clic programmé sans effet ; vrai clic : page rechargée, module redemandé au serveur malgré le cache (${JSON.stringify(vieux)})`);
+
+      // Script gardé en cache par l'hôte, site mis à jour entre deux visites : un clic suffit.
+      const visite = async () => { await s("Page.navigate", { url: `${origine}/cache/vorqalux-receiver.html` }); await new Promise((r) => setTimeout(r, 1500)); };
+      const etatCache = () => ev(`(async () => { const el = ${EL}; const fin = performance.now() + 8000;
+        while (performance.now() < fin && el.state !== "error" && !(el._caps && el._caps.maxBytes)) await new Promise(r => setTimeout(r, 50));
+        return { state: el.state, bouton: el.shadowRoot.querySelector(".panel button")?.dataset.act, detail: el.shadowRoot.querySelector(".panel .small")?.textContent ?? null }; })()`);
+      await visite();
+      cache.neuf = true;
+      cache.demandes.length = 0;
+      await visite();
+      const k1 = await etatCache();
+      const avantClic = [...cache.demandes];
+      if (k1.bouton === "reload") await cliquer("reload");
+      await new Promise((r) => setTimeout(r, 2000));
+      const k2 = await etatCache();
+      controle(k1.state === "error" && k1.detail === "init : interface 2, 1 attendue" && k1.bouton === "reload" && !avantClic.some((d) => d.startsWith("js"))
+        && k2.state === "idle" && k2.bouton === "open" && cache.demandes.includes("js neuf"),
+        `script gardé en cache, site mis à jour : « ${k1.detail} » (demandé au serveur : ${avantClic.join(", ")}) ; un clic sur « Recharger la page » redemande le script (${cache.demandes.slice(avantClic.length).join(", ")}) et la page est prête (état ${k2.state})`);
+    }
+    break suite;
+  }
 
   // 3. Réception complète (chemin MediaStreamTrackProcessor).
   const t3 = Date.now();
@@ -1113,6 +1462,7 @@ try {
     controle(r19b.acts.includes("stop") && r19b.acts.includes("accept") && r19b.over === 0,
       `à 390 px pendant la question : boutons ${JSON.stringify(r19b.acts)}, « Arrêter » présent, recouvrement ${r19b.over} px²`);
   }
+  } // suite
   console.log(`navigateur ${nav} ; vidéo ${video} (${info.camera.join("x")}, trame ${info.frame.join("x")}, M ${info.module}, ${info.program})`);
 } catch (e) {
   console.log(`ÉCHEC  ${e.stack || e.message}`);
@@ -1121,6 +1471,7 @@ try {
   try { ws.close(); } catch { /* fermé */ }
   proc.kill();
   serveur.close();
+  cible.close();
   await new Promise((r) => setTimeout(r, 700));
   for (const d of [profil, telechargements]) { try { rmSync(d, { recursive: true, force: true }); } catch { /* verrou */ } }
 }

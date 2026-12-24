@@ -86,6 +86,7 @@ impl SimSource {
             .len();
         let desc = SourceDesc {
             kind: "simulee",
+            capture_api: "source simulée (rejeu)",
             device: format!(
                 "jeu {}",
                 dir.file_name()

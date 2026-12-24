@@ -158,7 +158,7 @@ visiteur, après l'avertissement de photosensibilité du composant) :
 
 | Plateforme | Rôle | Statut |
 |---|---|---|
-| Android | Envoyer et recevoir | Version 0.3.4 sur [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
+| Android | Envoyer et recevoir | Version 0.3.5 sur [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
 | Windows | Envoyer, et recevoir avec une webcam | Version 0.3.2 : [installateur signé](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.2) |
 | Web | Envoyer depuis une page web | Expérimental : émission mesurée sur un couple d'appareils ; réception dans le navigateur en développement |
 | Linux | Application de bureau | Visé : les bibliothèques se construisent et passent leurs tests, aucune application |

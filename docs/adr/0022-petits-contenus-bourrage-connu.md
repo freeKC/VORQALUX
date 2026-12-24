@@ -4,11 +4,11 @@ Date : 2026-12-22 ; révisé le même jour après relecture adverse ; accepté l
 
 Statut : **accepté**, par décision du propriétaire du 2026-12-23 sur la question Q1 : le format ne change
 pas, seuls les récepteurs s'améliorent (réponse « 1 ok », rapportée par le pilote). Les lots 1 et 2 sont
-fusionnés dans `main` (`bf44e13`) ; publiés dans l'application Windows 0.3.2 seulement. Le lot 3 (preuve physique) est **incomplet** : la séance du
+fusionnés dans `main` (`bf44e13`) ; publiés dans les applications Windows 0.3.2 et Android 0.3.5. Le lot 3 (preuve physique) est **incomplet** : la séance du
 2026-12-23 tient les seuils de durée pour le texte et 10 Kio, mais une erreur de montage la rend non concluante pour
 100 Kio ; le soir, une prise de 100 Kio au bon montage tient le seuil et la condition de canal, sur les trois demandées
 (section « Lot 3, preuve physique du 2026-12-23 »). La publication (lot 4) est **décidée par le propriétaire** le
-2026-12-23 ; elle est faite pour Windows 0.3.2 le même jour, pas encore pour Android 0.3.5. Q2 et Q3 restent à revoir.
+2026-12-23 ; elle est faite le même jour pour Windows 0.3.2 et pour Android 0.3.5 (Google Play). Q2 et Q3 restent à revoir.
 
 La relecture adverse de ce texte concluait « suivre la recommandation, avec réserves » (aucun constat
 bloquant) ; ses constats sont traités ici. Répond à la décision du propriétaire du 2026-12-22 : « ok pour un format dont le nombre de
@@ -548,6 +548,6 @@ gain 128), téléphone tenu à la main, accord automatique. Détail : fin du
 
 **Lot 4, publication : décidée par le propriétaire le 2026-12-23** (réponse « ok » à la demande d'accord pour signer et
 publier Windows 0.3.2 et soumettre Android 0.3.5, rapportée par le pilote). Windows 0.3.2 est publiée le même jour ;
-Android 0.3.5 ne l'est pas encore. Le propriétaire demande d'aligner ensuite l'iPhone et le Web (IND-I2-38, IND-I3-11), sans date.
+Android 0.3.5 l'est aussi (Google Play, constaté le 2026-12-24). Le propriétaire demande d'aligner ensuite l'iPhone et le Web (IND-I2-38, IND-I3-11), sans date.
 
 **NOT RUN** : iPhone, récepteur Web, 300 Kio, reprise entre versions d'une réception interrompue en cours de route.

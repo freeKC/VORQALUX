@@ -31,6 +31,11 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
     private let output = AVCaptureVideoDataOutput()
     private var device: AVCaptureDevice?
     private var configured = false
+    /// `sessionQueue` seulement. `watchID` : numéro du démarrage ; la surveillance d'un démarrage passé
+    /// s'arrête d'elle-même.
+    private let focusSearch = FocusSearch()
+    private var watchID = 0
+    private var lensWasMoving = false
     /// Plan retenu (lu sur le fil principal après le démarrage).
     private(set) var plan: CameraPlan?
 
@@ -46,6 +51,7 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
     private var refusedQueueFull: UInt64 = 0
     private var droppedTotal: UInt64 = 0
     private var lastPlaneSize = (width: 0, height: 0)
+    private var lensMoves = 0
 
     /// Erreur ou interruption de la caméra (fil principal).
     var onTrouble: ((String) -> Void)?
@@ -90,18 +96,32 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         return (submitted, refusedQueueFull, droppedTotal)
     }
 
+    /// L'optique bouge en ce moment (lu depuis le fil principal).
+    func lensMoving() -> Bool { device?.isAdjustingFocus ?? false }
+
+    /// Une recherche est en cours : pas encore revenu au mode continu (lu depuis le fil principal). Faux si
+    /// l'appareil n'a pas ce mode : il n'y reviendrait jamais.
+    func focusSearching() -> Bool {
+        guard let dev = device, dev.isFocusModeSupported(.continuousAutoFocus) else { return false }
+        return dev.focusMode != .continuousAutoFocus
+    }
+
     /// Ce que la caméra fait VRAIMENT (« Détails ») : taille des images reçues, format actif,
-    /// cadence, mode d'exposition, distance minimale de mise au point.
+    /// cadence, mode d'exposition, mise au point, distance minimale de mise au point.
     func actualFacts() -> [String] {
         countLock.lock()
         let plane = lastPlaneSize
+        let moves = lensMoves
         countLock.unlock()
         var lines = ["Images reçues : \(plane.width) × \(plane.height)"]
         guard let dev = device else { return lines }
         let dims = CMVideoFormatDescriptionGetDimensions(dev.activeFormat.formatDescription)
         let d = dev.activeVideoMinFrameDuration
         let fps = d.isValid && d.value > 0 ? Double(d.timescale) / Double(d.value) : 0
-        lines.append("Format actif : \(dims.width) × \(dims.height), \(String(format: "%.1f", fps)) i/s, exposition \(dev.exposureMode.rawValue), mise au point \(dev.focusMode.rawValue)")
+        lines.append("Format actif : \(dims.width) × \(dims.height), \(String(format: "%.1f", fps)) i/s, exposition \(dev.exposureMode.rawValue)")
+        let moving = dev.isAdjustingFocus ? "en mouvement" : "au repos"
+        lines.append("Mise au point : \(CameraController.focusName(dev)), optique \(moving), position \(String(format: "%.2f", dev.lensPosition)) (0 près, 1 loin)")
+        lines.append("Mouvements de l'optique depuis le départ : \(moves)")
         if #available(iOS 15.0, *) {
             lines.append("Mise au point minimale : \(dev.minimumFocusDistance) mm")
         }
@@ -114,7 +134,12 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
             do {
                 let plan = try self.configureIfNeeded()
                 if !self.session.isRunning { self.session.startRunning() }
+                self.focusSearch.reset()
+                self.lensWasMoving = false
+                self.setLensMoves(0)
                 if let dev = self.device { self.measure(dev, plan: plan) }
+                self.watchID += 1
+                self.watchFocus(self.watchID)
                 DispatchQueue.main.async { completion(.success(plan)) }
             } catch {
                 DispatchQueue.main.async { completion(.failure(error)) }
@@ -122,22 +147,25 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         }
     }
 
-    /// Arrête la capture ; `completion` sur le fil principal.
+    /// Arrête la capture ; `completion` sur le fil principal. La mise au point est rendue au mode continu,
+    /// même si une recherche était en cours.
     func stop(completion: (() -> Void)? = nil) {
         sessionQueue.async {
+            self.watchID += 1
+            self.focusSearch.reset()
+            if let dev = self.device { self.setFocus(dev, .continuousAutoFocus) }
             if self.session.isRunning { self.session.stopRunning() }
             DispatchQueue.main.async { completion?() }
         }
     }
 
-    /// Verrouille la mise au point, la balance des blancs et, en repli, l'exposition.
-    func lock() {
+    /// Verrouille la balance des blancs et, en repli, l'exposition ; JAMAIS la mise au point.
+    func lockColorAndExposure() {
         sessionQueue.async {
             guard let dev = self.device, let plan = self.plan else { return }
             do {
                 try dev.lockForConfiguration()
                 defer { dev.unlockForConfiguration() }
-                if dev.isFocusModeSupported(.locked) { dev.focusMode = .locked }
                 if dev.isWhiteBalanceModeSupported(.locked) { dev.whiteBalanceMode = .locked }
                 if case .automatic = plan.exposure, dev.isExposureModeSupported(.locked) { dev.exposureMode = .locked }
             } catch {
@@ -146,12 +174,88 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         }
     }
 
-    /// Nouvelle mesure : mise au point et balance des blancs continues (et exposition en repli).
-    func remeasure() {
+    /// Balance des blancs (et exposition en repli) de nouveau continues ; mise au point inchangée.
+    func releaseColorAndExposure() {
         sessionQueue.async {
             guard let dev = self.device, let plan = self.plan else { return }
-            self.measure(dev, plan: plan)
+            self.measureColorAndExposure(dev, plan: plan)
         }
+    }
+
+    /// UNE recherche complète au centre (mode autoFocus d'iOS : une recherche, puis verrou) ; la
+    /// surveillance (`watchFocus`) rend ensuite le mode continu. Mode absent : mode continu reposé.
+    func refocus() {
+        sessionQueue.async {
+            guard let dev = self.device, self.session.isRunning else { return }
+            if !dev.isFocusModeSupported(.autoFocus) {
+                self.setFocus(dev, .continuousAutoFocus)
+                return
+            }
+            if !self.focusSearch.begin(nowMs: CameraController.nowMs()) { return }
+            if !self.setFocus(dev, .autoFocus) { self.focusSearch.reset() }
+        }
+    }
+
+    // MARK: - surveillance de la mise au point (sessionQueue)
+
+    private static func nowMs() -> Int64 { Int64(HostClock.nowNs() / 1_000_000) }
+
+    /// Contrôle répété pendant toute la capture, du démarrage à l'arrêt, indépendant du sondage de
+    /// l'écran : la mise au point ne peut pas rester verrouillée.
+    private func watchFocus(_ id: Int) {
+        sessionQueue.asyncAfter(deadline: .now() + .milliseconds(FocusSearch.checkMs)) { [weak self] in
+            guard let self, id == self.watchID else { return }
+            if let dev = self.device { self.checkFocus(dev) }
+            self.watchFocus(id)
+        }
+    }
+
+    private func checkFocus(_ dev: AVCaptureDevice) {
+        let moving = dev.isAdjustingFocus
+        if moving && !lensWasMoving { setLensMoves(lensMoves + 1) }
+        lensWasMoving = moving
+        if focusSearch.shouldResume(nowMs: CameraController.nowMs(), mode: CameraController.focusSeen(dev), adjusting: moving) {
+            // Refusé (caméra occupée) : le contrôle suivant recommence.
+            setFocus(dev, .continuousAutoFocus)
+        }
+    }
+
+    private func setLensMoves(_ n: Int) {
+        countLock.lock()
+        lensMoves = n
+        countLock.unlock()
+    }
+
+    private static func focusSeen(_ dev: AVCaptureDevice) -> FocusSearch.Mode {
+        switch dev.focusMode {
+        case .continuousAutoFocus: return .continuous
+        case .autoFocus: return .single
+        default: return .locked
+        }
+    }
+
+    private static func focusName(_ dev: AVCaptureDevice) -> String {
+        switch focusSeen(dev) {
+        case .continuous: return "continue"
+        case .single: return "recherche unique"
+        case .locked: return "verrouillée"
+        }
+    }
+
+    /// Vise le centre, puis pose `mode` : c'est poser le mode qui lance la mise au point (AVCaptureDevice,
+    /// focusPointOfInterest). Faux si le mode n'existe pas ou si la caméra refuse le réglage.
+    @discardableResult
+    private func setFocus(_ dev: AVCaptureDevice, _ mode: AVCaptureDevice.FocusMode) -> Bool {
+        guard dev.isFocusModeSupported(mode) else { return false }
+        do {
+            try dev.lockForConfiguration()
+        } catch {
+            return false
+        }
+        defer { dev.unlockForConfiguration() }
+        if dev.isFocusPointOfInterestSupported { dev.focusPointOfInterest = CGPoint(x: 0.5, y: 0.5) }
+        dev.focusMode = mode
+        return true
     }
 
     // MARK: - configuration (sessionQueue)
@@ -235,27 +339,25 @@ final class CameraController: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         return plan
     }
 
-    /// Mesure continue (mise au point au centre, balance des blancs, exposition en repli).
+    /// Départ : mise au point continue (une seule recherche si l'appareil n'a pas ce mode), couleurs en
+    /// mesure continue.
     private func measure(_ dev: AVCaptureDevice, plan: CameraPlan) {
+        setFocus(dev, dev.isFocusModeSupported(.continuousAutoFocus) ? .continuousAutoFocus : .autoFocus)
+        measureColorAndExposure(dev, plan: plan)
+    }
+
+    private func measureColorAndExposure(_ dev: AVCaptureDevice, plan: CameraPlan) {
         do {
             try dev.lockForConfiguration()
         } catch {
             return
         }
         defer { dev.unlockForConfiguration() }
-        let center = CGPoint(x: 0.5, y: 0.5)
-        if dev.isFocusModeSupported(.continuousAutoFocus) {
-            if dev.isFocusPointOfInterestSupported { dev.focusPointOfInterest = center }
-            dev.focusMode = .continuousAutoFocus
-        } else if dev.isFocusModeSupported(.autoFocus) {
-            if dev.isFocusPointOfInterestSupported { dev.focusPointOfInterest = center }
-            dev.focusMode = .autoFocus
-        }
         if dev.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) {
             dev.whiteBalanceMode = .continuousAutoWhiteBalance
         }
         if case .automatic = plan.exposure, dev.isExposureModeSupported(.continuousAutoExposure) {
-            if dev.isExposurePointOfInterestSupported { dev.exposurePointOfInterest = center }
+            if dev.isExposurePointOfInterestSupported { dev.exposurePointOfInterest = CGPoint(x: 0.5, y: 0.5) }
             dev.exposureMode = .continuousAutoExposure
         }
     }

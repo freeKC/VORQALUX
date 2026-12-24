@@ -49,8 +49,8 @@ use crate::emission::{
 use crate::gpu::{choose_target_format, OpticalPipeline};
 use crate::layout::Placement;
 use crate::overlay::Overlay;
+use crate::system;
 use crate::txlog::{StartLine, TxLog, TxLogSummary, TxLogTarget};
-use crate::win32;
 
 /// Paramètres d'une diffusion.
 #[derive(Debug, Clone)]
@@ -422,7 +422,7 @@ fn render_thread(
 
     // --- Adaptateur : de préférence le GPU qui pilote physiquement la sortie (évite la copie
     // entre adaptateurs d'un portable hybride), sinon n'importe quel GPU compatible.
-    let adapters = pollster::block_on(instance.enumerate_adapters(wgpu::Backends::DX12));
+    let adapters = pollster::block_on(instance.enumerate_adapters(crate::system::GRAPHICS));
     let driving = params.display.adapter_pci.and_then(|(ven, dev)| {
         adapters.iter().find(|a| {
             let i = a.get_info();
@@ -570,11 +570,11 @@ fn render_thread(
         &session,
         params.cadence.refresh_hz,
         EmissionSource::Materiel,
-        win32::TX_PLATFORM,
+        system::TX_PLATFORM,
     );
     // Une seule ancre UTC, QPC et horloge murale lus l'un juste après l'autre : elle sert au
     // bilan (`utc_start`, `utc_end`) et à la ligne `start` du journal (`utc_ref`, `t_ns_ref`).
-    let anchor = UtcAnchor::capture(win32::qpc_ns);
+    let anchor = UtcAnchor::capture(system::now_ns);
     let mut recorder = EmissionRecorder::new(params.cadence.refresh_hz, params.lanes);
     recorder.anchor_utc(anchor);
     let mut txlog = match &params.txlog {
@@ -665,7 +665,7 @@ fn render_thread(
     let mut rate_samples: VecDeque<(u64, u64, u64)> = VecDeque::with_capacity(32);
     let mut last_publish = Instant::now();
     let mut last_overlay = Instant::now() - Duration::from_secs(1);
-    let cpu0 = win32::process_cpu_time();
+    let cpu0 = system::process_cpu_time();
     let mut error: Option<String> = None;
     let lanes_active: Vec<Lane> = params.lanes.iter().collect();
 
@@ -781,7 +781,7 @@ fn render_thread(
             }
         };
         let now = Instant::now();
-        let now_ns = win32::qpc_ns();
+        let now_ns = system::now_ns();
         if let Some(prev) = last_acquire {
             let dt = now.duration_since(prev).as_secs_f64();
             hist.push(dt * 1000.0);
@@ -832,7 +832,7 @@ fn render_thread(
         }
         window.pre_present_notify();
         queue.present(frame);
-        let done_ns = win32::qpc_ns();
+        let done_ns = system::now_ns();
         ctx.stats.presents += 1;
         last_presented = Arc::clone(&current);
         let t0 = *first_present.get_or_insert(now);
@@ -916,7 +916,7 @@ fn render_thread(
     }
     // Bilan d'émission final, puis ligne `end` et fermeture du journal.
     let dropped = txlog.as_ref().map_or(0, TxLog::dropped);
-    let now_ns = win32::qpc_ns();
+    let now_ns = system::now_ns();
     update_rates(
         &mut ctx.stats,
         &recorder,
@@ -992,7 +992,7 @@ fn update_stats(
         }
     }
     s.cpu_s = cpu0
-        .zip(win32::process_cpu_time())
+        .zip(system::process_cpu_time())
         .map(|(a, b)| b.saturating_sub(a).as_secs_f64());
     let c = &current.counters;
     s.lanes = Lane::ALL

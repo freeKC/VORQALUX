@@ -425,12 +425,13 @@ comptent pour K, y compris le dernier, plus court, et le chunk unique d'un petit
 est achevé quand chaque chunk a reçu, depuis le tour précédent, son quota de symboles :
 `⌈(K + 2)(1 + ε)⌉`, soit 1 129 symboles par chunk en session mêlée (ε = 0,10), arrondi au
 multiple de la taille de bloc en session à un type. Ce quota est celui d'un chunk entier, même pour
-un petit fichier. Android 0.3.4, iPhone 0.3.2 et Windows jusqu'à la 0.3.1
+un petit fichier. Android jusqu'à la 0.3.4, iPhone 0.3.2 et Windows jusqu'à la 0.3.1
 attendent toujours les K symboles du chunk, même pour un petit fichier : pour eux, rien ne change, et
-un tour reçu sans perte suffit, avec 10 % de marge. L'application Windows 0.3.2 peut
-reconstruire un petit fichier plus tôt (ADR 0022) : vu en simulation, et dans quelques
-prises par webcam le 2026-12-23 (rapport
-`research/reports/SEANCE_petits_contenus_2026-12-23.md`). L'émission est la même dans les deux cas. Le compte vient du carrousel lui-même
+un tour reçu sans perte suffit, avec 10 % de marge. L'application Windows 0.3.2 et
+l'application Android 0.3.5 peuvent reconstruire un petit fichier plus tôt (ADR 0022) : vu en
+simulation, et dans quelques prises par webcam le 2026-12-23 (rapport
+`research/reports/SEANCE_petits_contenus_2026-12-23.md`) ; sur un téléphone, de petits fichiers ont
+été reçus ce jour-là, sans mesure d'un gain de temps. L'émission est la même dans les deux cas. Le compte vient du carrousel lui-même
 (`FastCarousel::tour` de `crates/sched`, rendu avec chaque état par `vq_web_state_tours`) ; un
 essai le recalcule d'après les seuls groupes de symboles émis et trouve les mêmes frontières,
 état par état (§ 6). Chaque démarrage, « Recommencer l'envoi » et reprise après une suspension
@@ -745,7 +746,8 @@ tête ; résultats relevés ce jour-là, après la relecture adverse du lot) :
 - lecture par la session de « Recevoir » (SIMULATION en image directe, `tests/reception.rs`) :
   « Webcam », canvas 1920 × 1080 (c6:0, module 20), fichier d'un chunk entier
   (262 144 octets) reconstruit dans le premier tour, SHA-256 identique ; petit fichier (20 000
-  octets) reconstruit avant la fin du tour par le récepteur des sources, non publié (ADR 0022) ;
+  octets) reconstruit avant la fin du tour par le récepteur des sources (ADR 0022, publié depuis dans
+  l'application Windows 0.3.2) ;
 - textes de l'hôte (`checkHostTexts`, sous Node) : 40 clés remplaçables au second tour (42 depuis
   le troisième, avec `webcamFs` et `warningHidden` ; `web_tx.mjs` contrôle que la liste du § 2
   est celle du code), `warn` refusée ; textes

@@ -318,7 +318,7 @@ impl GuiState {
             picked: Arc::new(Mutex::new(None)),
             actions: Vec::new(),
             last_end: None,
-            vrr: crate::win32::vrr_user_setting(),
+            vrr: crate::system::vrr_user_setting(),
             screen: Screen::Home,
             advanced: false,
             consent: Consent::load(Consent::default_path()),
@@ -1157,8 +1157,11 @@ impl GuiState {
                     if window && (size.0 > d.width || size.1 > d.height) {
                         ui.colored_label(
                             brand::WARNING,
-                            "Fenêtre plus grande que l'écran : Windows la réduira ; la trame \
-                             suivra la zone cliente réelle.",
+                            format!(
+                                "Fenêtre plus grande que l'écran : {} la réduira ; la trame \
+                                 suivra la zone cliente réelle.",
+                                crate::system::FAMILY.subject()
+                            ),
                         );
                     }
                     if self.advanced {
@@ -2346,7 +2349,7 @@ mod tests {
         let dir = PathBuf::from(std::env::var("VQ_ECRAN_FIN_DIR").expect("VQ_ECRAN_FIN_DIR"));
         std::fs::create_dir_all(&dir).unwrap();
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::DX12,
+            backends: crate::system::GRAPHICS,
             ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {

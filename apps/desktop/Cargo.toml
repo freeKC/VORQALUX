@@ -9,7 +9,7 @@ description = "Application Windows VORQALUX Envoyer / Recevoir : préparation, d
 # recherche. » retiré de l'écran À propos) : elle seule change, le reste du workspace reste en
 # 0.3.0. Lue par l'écran À propos, les journaux et bilans d'émission (objet `software`) et
 # tools/build-windows-setup.sh (nom et version de l'installateur).
-version = "0.3.2"
+version = "0.3.3"
 edition.workspace = true
 # egui 0.38 exige Rust 1.95 (le reste du workspace vise 1.85).
 rust-version = "1.95"
@@ -61,6 +61,10 @@ pollster = "=0.4.0"
 log = "=0.4.35"
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.154"
+# Empreinte des octets relus d'un texte ou d'un lien reçu (received.rs, ADR 0019), et de l'essai
+# croisé (tests/ff1_croise.rs). Déjà dans l'arbre de l'application par la façade vorqalux-rx, même
+# version épinglée : aucune crate nouvelle. MIT OR Apache-2.0.
+sha2 = "=0.11.0"
 png = "=0.18.1"
 clap = { version = "=4.5.42", default-features = false, features = ["std", "help", "usage", "error-context", "derive"] }
 
@@ -73,9 +77,6 @@ vorqalux-lab = { path = "../cli" }
 # réglages FF1 de l'essai croisé (tests/ff1_croise.rs). Dépendances normales jusqu'à MIG-8d.
 vq-fast = { path = "../../crates/fast" }
 vq-sched = { path = "../../crates/sched" }
-# Empreinte SHA-256 du flux dans l'essai croisé (tests/ff1_croise.rs) ; normale jusqu'à MIG-8c,
-# où son usage hors test (états hors écran) est parti avec le runtime. MIT OR Apache-2.0.
-sha2 = "=0.11.0"
 
 # Construction seulement (build.rs : icône du fichier .exe, assets/brand/app-icon-dark.png
 # réduit et compilé en ressource par rc.exe du Windows SDK s'il est présent, repli silencieux

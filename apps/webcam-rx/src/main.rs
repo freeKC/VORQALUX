@@ -1,7 +1,7 @@
 //! `vq-webcam-rx` : récepteur VORQALUX EXPÉRIMENTAL par webcam sous Windows (étape O-5, voie B
 //! de `research/reports/RX_DESKTOP_webcam_etude.md` § 5, réduite au chemin le plus court).
 //!
-//! Capture Media Foundation (module `mf`, seul module à code non sûr, Windows seulement), ou
+//! Capture Media Foundation sous Windows (derrière la frontière `camera` de la bibliothèque), ou
 //! source simulée qui rejoue un jeu `vqlab-capture-1` par la même interface (module `sim`) ;
 //! réception par la session rapide native de la façade `vorqalux-rx` (module `rx`), la même que
 //! celle du téléphone. Aucun canal retour, aucun accès réseau. Hors Windows, le programme compile
@@ -15,16 +15,13 @@
 use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 
-#[cfg(not(windows))]
-use vq_webcam_rx::NO_CAPTURE;
-use vq_webcam_rx::{args, open_source, rx};
+use vq_webcam_rx::{args, camera, open_source, rx};
 
 /// Arrêt demandé (Ctrl+C, durée maximale, fichier reconstruit).
 static STOP: AtomicBool = AtomicBool::new(false);
 
 fn install_ctrl_c() {
-    #[cfg(windows)]
-    if let Err(e) = vq_webcam_rx::mf::install_ctrl_c(&STOP) {
+    if let Err(e) = camera::install_ctrl_c(&STOP) {
         eprintln!("avertissement : {e} (arrêt par --seconds seulement)");
     }
 }
@@ -38,19 +35,13 @@ fn main() -> ExitCode {
         }
     };
     if a.list {
-        #[cfg(windows)]
-        return match vq_webcam_rx::mf::list(a.camera_given.then_some(&a.capture.camera)) {
+        return match camera::list(a.camera_given.then_some(&a.capture.camera)) {
             Ok(_) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("erreur : {e}");
                 ExitCode::from(rx::exit::ERROR)
             }
         };
-        #[cfg(not(windows))]
-        {
-            eprintln!("{NO_CAPTURE}");
-            return ExitCode::from(rx::exit::ERROR);
-        }
     }
     install_ctrl_c();
     let mut src = match open_source(&a) {

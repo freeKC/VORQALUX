@@ -38,10 +38,20 @@ Google Play, avec une diffusion dans tous les pays ; pas encore soumise. Petits 
 Galaxy S24+ le même soir (un texte et un fichier de 10 Kio, une prise chacun), avec un paquet de
 débogage qui porte la même bibliothèque de réception.
 
+État au 2026-12-24 : la 0.3.5 (versionCode 9) est en ligne sur Google Play depuis le 2026-12-23,
+envoyée à l'examen pour la production le même jour vers 18 h 30, avec les deux fiches, les notes et les
+images de ce dossier. Constat du 2026-12-24 au matin : le Play Console indique « Dernière publication
+le 23 décembre 2026 » et plus rien en examen ; la fiche publique affiche la version 0.3.5. L'heure de
+l'approbation n'est pas connue. Avant l'envoi, le paquet de publication signé, posé par câble sur un
+Galaxy S24+, a reçu de l'émetteur Web 0.4.0 en ligne un texte de 55 octets et un fichier de 4 Mio
+(SHA-256 identiques) ; partage d'un texte : avertissement, émission, arrêt ; interface en anglais vue à
+l'accueil. NOT RUN à cette date : la 0.3.5 installée depuis Google Play ; le partage d'un fichier
+lisible depuis une autre application ; tout autre téléphone.
+
 | Élément | Contenu |
 |---|---|
 | `fiches/fr-FR.json`, `fiches/en-US.json` | titre (30 caractères au plus), description courte (80), description complète (4000) |
-| `notes/fr-FR.txt`, `notes/en-US.txt` | notes de la version préparée, 0.3.5 (500 caractères au plus) |
+| `notes/fr-FR.txt`, `notes/en-US.txt` | notes de la version en ligne, 0.3.5 (500 caractères au plus) |
 | `images/phone/fr-FR/` | deux schémas (`00a`, `00b`) et quatre captures du téléphone (`01` à `04`), recadrées à 1440 × 2880 ou 2880 × 1440 (rapport 2:1) sans autre retouche |
 | `images/phone/en-US/` | les deux schémas en anglais et quatre captures, mêmes boîtes de recadrage ; `03` montre encore l'interface en français (voir plus bas) |
 | `images/feature-graphic/<langue>/01-presentation.png` | image de présentation 1024 × 500, en français et en anglais |
@@ -54,8 +64,8 @@ Politique de confidentialité : `docs/PRIVACY.md` (anglais) et `docs/PRIVACY.fr.
 publier dans le dépôt public avant de donner leur URL au Console.
 
 État des captures au 2026-12-23. Les nouvelles viennent d'un Galaxy S24+ et d'un paquet de DÉBOGAGE de la
-révision `681052d` (version affichée 0.3.5). Elles ont été regardées : aucune marque de débogage. À déposer
-avec la 0.3.5, pas avant.
+révision `681052d` (version affichée 0.3.5). Elles ont été regardées : aucune marque de débogage. Déposées
+avec la 0.3.5 le 2026-12-23 ; les trois anciennes du tableau sont parties telles quelles et restent à refaire.
 
 | Capture | `fr-FR` | `en-US` |
 |---|---|---|

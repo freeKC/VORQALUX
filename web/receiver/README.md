@@ -4,10 +4,16 @@ Paquet Web de réception (backlog IND-I3-01, IND-I3-03, moitié calcul de QUAL-W
 ouvre la caméra du téléphone ou une webcam, filme un écran qui émet (émetteur Web
 `<vorqalux-sender>`, application Android ou Windows) et décode le fichier en WebAssembly, dans
 le navigateur. Rien ne part vers un serveur : ni image de la caméra, ni octet du fichier. Le
-fichier n'est écrit qu'après « Recevoir » et n'est enregistré que par « Enregistrer ».
+fichier n'est écrit qu'après « Recevoir » et n'est enregistré que par « Enregistrer ». Un texte ou un
+lien reçu est montré comme tel (§ 3). Le site d'un lien n'est contacté que si le visiteur clique sur
+« Ouvrir le lien » ; ce que cette garantie couvre est écrit au § 3.
 
 **Statut** : prototype de recherche. Reçu de bout en bout dans Chrome sans tête avec une fausse
-caméra (TEST, § 6). Aucune réception avec une vraie caméra : l'essai physique est NOT RUN (§ 7).
+caméra (TEST, § 6). Aligné le 2026-12-23 sur Windows 0.3.2 et Android 0.3.5 (IND-I3-11) : petits
+contenus reçus sans attendre un chunk entier (ADR 0022), texte ou lien reçu montré comme tel
+(ADR 0019). Prototype non publié. L'essai physique du 2026-12-17 avait donné un fichier enregistré de
+0 octet ; l'enregistrement est corrigé depuis, et le nouvel essai est NOT RUN (§ 7, QUAL-WEB-03), comme
+tout essai sur appareil des deux ajouts du 2026-12-23.
 
 ## 1. Contenu
 
@@ -31,11 +37,11 @@ défaut `<répertoire>/demo`). Les chemins du poste sont réécrits dans le modu
 que ceux du paquet de l'émetteur (`vorqalux-sender.*`) : le site les fusionne sous `/demo/`
 (`build.py --demo <émetteur> --demo <récepteur>`).
 
-| Fichier | Taille (2026-12-16) |
+| Fichier | Taille (2026-12-23) |
 |---|---|
-| `vorqalux-receiver.js` | environ 67 Kio |
-| `vorqalux-receiver.wasm` | 1 435 511 octets |
-| `vorqalux-receiver.html` | 363 octets |
+| `vorqalux-receiver.js` | environ 94 Kio |
+| `vorqalux-receiver.wasm` | 1 476 268 octets |
+| `vorqalux-receiver.html` | 348 octets |
 | `vorqalux-receiver-notice.txt` | licence du projet (Apache-2.0) et avis des 19 composants tiers liés au module |
 
 ## 2. Contrat avec le site
@@ -59,6 +65,19 @@ Exigences d'hébergement :
 - **contexte sûr obligatoire** : HTTPS, ou `http://localhost` (la caméra n'existe pas ailleurs) ;
 - l'élément a une hauteur minimale de 360 px (CSS du composant) ; l'attribut `fill` lui fait
   couvrir la fenêtre (page de démonstration).
+
+**Le `.js` et le `.wasm` vont ensemble.** Le composant exige la version exacte de l'interface du
+module (`vq_rx_abi`) : 2 depuis le 2026-12-23 (fonction `vq_rx_classify_delivered` ajoutée, rien
+d'autre ne change), 1 avant. Un `.wasm` d'avant, resté en cache par exemple, donne `vorqalux-error` avec
+`where: "init"` et « interface 1, 2 attendue » : remplacer les deux fichiers ensemble. Le visiteur lit
+« Cette page n'est plus à jour : rechargez-la. » avec le bouton « Recharger la page » (la page entière,
+sur son clic ; « Réessayer » n'y pourrait rien). Le composant redemande toujours au serveur si le `.wasm`
+a changé (`cache: "no-cache"`) et, sur ce clic, redemande aussi le `.js` avant de recharger : sans cela, un
+hôte qui laisse le `.js` en cache ferait tourner la page en rond. Le mieux reste de servir les deux avec
+`Cache-Control: no-cache`. Pour une page qui
+intègre l'élément, rien d'autre à changer : mêmes attributs, propriétés, méthodes, états et événements
+(`vorqalux-file` compris, avec le même `blob`) ; seul l'écran de fin d'un texte ou d'un lien
+diffère.
 
 **Politique de sécurité du contenu** : le composant fonctionne sous celle du site, SANS AJOUT,
 contrôlé sans tête sous ses deux formes (§ 6), la chaîne exacte transmise par le lot site :
@@ -94,7 +113,10 @@ page n'a pas le droit d'utiliser la caméra (réglage du site) » (contrôlé, �
 recouvrir et faire cliquer « Ouvrir la caméra », « Recevoir » ou « Enregistrer » à l'insu du
 visiteur. Si elle doit être encadrée par une page de confiance, celle-ci délègue la caméra
 (`<iframe allow="camera" …>`) ; `showSaveFilePicker` y est souvent refusé : le composant passe
-alors au téléchargement (§ 3), et `save="download"` l'impose d'emblée.
+alors au téléchargement (§ 3), et `save="download"` l'impose d'emblée. Pour un texte ou un lien
+reçu, un cadre doit aussi déléguer le presse-papiers (`allow="clipboard-write"`), sinon la copie échoue
+et le composant le dit ; un cadre `sandbox` sans `allow-popups` empêche d'ouvrir un lien, ce que la
+page ne peut pas voir (l'adresse reste affichée et copiable).
 
 ### Attributs
 
@@ -125,7 +147,8 @@ fichier et n'enregistre que sur un événement `click` approuvé par le navigate
 souris, toucher, ou touche Entrée ou Espace) reçu par SON bouton, pendant une activation
 utilisateur quand le navigateur l'expose (`navigator.userActivation`) ; ces actions sont des
 méthodes privées, qu'un script de la page ne peut pas appeler, et aucun clic programmé
-(`element.click()`) ne les déclenche. Ce n'est pas une frontière de sécurité : un script de la
+(`element.click()`) ne les déclenche. Il en va de même pour copier un texte ou une adresse et pour
+ouvrir un lien reçu. Ce n'est pas une frontière de sécurité : un script de la
 page hôte peut appeler `getUserMedia` lui-même, ou recouvrir la page (voir « Intégrateurs »).
 
 ### Événements
@@ -178,12 +201,15 @@ Firefox, Safari, Chrome Android, Edge, caméra réelle : NOT RUN.
    les conseils de visée. Un seul avertissement à la fois, aucun pendant la réception.
 3. « Recevoir ce fichier ? » avec le nom assaini et la taille : « Recevoir » ou « Refuser »,
    actifs 0,8 s après l'apparition de la question (un toucher destiné au bouton précédent ne
-   répond pas à la question suivante), chacun lié au numéro de la question affichée. Rien n'est
+   répond pas à la question suivante ; un appui commencé pendant ce délai ne compte pas, même relâché
+   après), chacun lié au numéro de la question affichée. Rien n'est
    écrit avant la réponse ; un fichier refusé n'est plus proposé tant que la page reste ouverte,
    même après « Recevoir un autre fichier », « Réessayer » ou `reset()`.
 4. « Réception… », barre et pourcentage (symboles réunis sur symboles nécessaires, jamais 100 %
-   avant la fin).
-5. « Fichier reçu » : la caméra est libérée ; le SHA-256 est recalculé sur les octets remis et
+   avant la fin). Un petit fichier ne demande que les symboles de son contenu, sans le bourrage connu
+   (1 pour un texte de 55 octets, 40 pour 10 Kio) : il est souvent déjà complet à l'accord, et
+   aucun pourcentage n'est alors montré. Aucun temps restant n'est affiché.
+5. « Fichier reçu » (ou « Texte reçu », « Lien reçu », voir plus bas) : la caméra est libérée ; le SHA-256 est recalculé sur les octets remis et
    comparé à celui du manifeste (il n'est pas affiché ; l'événement `vorqalux-file` le porte ;
    un fichier dont l'empreinte diffère n'est jamais exposé, propriété `file` comprise) ;
    « Enregistrer », « Recevoir un autre fichier ». Celui-ci demande confirmation tant qu'aucune
@@ -224,6 +250,42 @@ Firefox, Safari, Chrome Android, Edge, caméra réelle : NOT RUN.
      réussi à ce moment (jamais avant). Un second clic pendant le sélecteur ou l'enregistrement
      est ignoré. Si le sélecteur est refusé (cadre, réglage) : téléchargement ; fermé par le
      visiteur : rien ne change (noté au diagnostic).
+
+**Texte ou lien reçu** (ADR 0019). Une fois le fichier vérifié, le module le passe à la règle du cœur
+`classify_delivered` (crate `vq-rx`), la même que sous Android, Windows et dans l'interface C ; ni le
+module ni le composant n'ont de règle à eux. Le reste de l'écran de fin ne change pas : nom, taille,
+« Enregistrer », « Recevoir un autre fichier ».
+
+- « Texte reçu » : rendu du cœur (caractères de contrôle et de sens d'écriture remplacés par U+FFFD),
+  8 192 unités UTF-16 au plus, en lecture seule. « Copier » prend le texte entier, tel que reçu ; un
+  texte qui contient U+0000 n'est pas copié (des presse-papiers le couperaient là), et c'est dit.
+- « Lien reçu » : site seul sur sa ligne, en minuscules, adresse entière, « Vérifiez l'adresse avant
+  d'ouvrir le lien. », « Ouvrir le lien » et « Copier l'adresse ». Le lien s'ouvre dans un nouvel onglet
+  (`target="_blank"`, `rel="noopener noreferrer"`) ; `http` et `https` seulement (règle du cœur).
+- Rien n'est ouvert ni copié sans un vrai clic (souris, toucher, ou Entrée ou Espace sur le bouton).
+  Boutons inactifs 0,8 s à l'apparition ; un appui commencé pendant ce délai ne compte pas, même relâché
+  après, comme sous Windows ; un double clic ou une touche Entrée maintenue n'ouvre qu'un onglet.
+- « Ouvrir le lien » est un bouton, pas un lien : le lien est créé pendant le clic, suivi, puis retiré.
+  Avant, l'adresse n'est dans la page que comme texte affiché. Raison : Chrome se connecte au site d'un
+  vrai lien dès l'APPUI, avant le clic, même si l'on relâche ailleurs ; le site apprendrait l'adresse IP du
+  visiteur sans que le lien soit ouvert.
+- Juste avant l'ouverture, le composant vérifie que l'adresse et le site affichés sont toujours ceux du
+  cœur, que l'adresse est en `http` ou `https`, sans identifiants, et que son site, lu par le navigateur, est
+  celui qui est affiché. Sinon rien ne s'ouvre : « Le lien n'a pas pu être ouvert. ». Une adresse que le
+  navigateur ne sait pas lire est refusée aussi ; Chrome 159 lit tous les liens des vecteurs du cœur,
+  noms `xn--` invalides compris (il les ouvre, comme Android et Windows, sur sa page d'erreur). Ce message ne vient que de ces refus : la page ne
+  peut pas savoir qu'un onglet a été bloqué par le navigateur.
+- **Ce que la garantie couvre** : le composant lui-même ne fait contacter le site reçu par aucun moyen avant
+  le clic. Observé dans Chrome 159 sans tête, à la souris : aucune connexion à l'affichage, au survol,
+  pendant le délai, ni à un appui relâché ailleurs (§ 6). **Ce qu'elle ne couvre pas** : ce qu'une extension, un
+  script de la page hôte ou le navigateur ferait de lui-même du texte affiché ; les autres navigateurs et
+  l'écran tactile, non essayés. Après le clic, le site voit le visiteur comme pour tout lien ouvert, sans
+  référent.
+- Le contenu reçu est posé par `textContent`, jamais comme HTML.
+- Texte vide ou fait de blancs, fichier ordinaire, classification en échec : l'écran « Fichier reçu »
+  d'avant.
+- Pas de « Partager », par choix, comme sous Windows : le composant n'a aucun canal de sortie, et un
+  contrôle le tient (§ 6). « Copier » et « Enregistrer » laissent le visiteur en disposer lui-même.
 
 « Arrêter » est dans la barre du haut, à la même place pendant l'ouverture de la caméra, la
 recherche, la question et la réception. La caméra est libérée par « Arrêter », à la fin de la
@@ -281,21 +343,23 @@ vivante séparée annonce les changements d'état.
 - Réglages figés de la caméra : comportement réel par navigateur NOT RUN (la fausse caméra n'en
   propose aucun).
 
-## 6. Vérifications (2026-12-16, après la relecture adverse)
+## 6. Vérifications (2026-12-16, après la relecture adverse ; complétées le 2026-12-23)
 
 Commande unique : `bash tools/build-web-rx.sh --controles --tx MODULE_DE_L_EMETTEUR.wasm`
-(aussi étape `web_rx` de `tools/ci.sh`). Dernier passage : code 0, 61 contrôles et 9 tests natifs.
+(aussi étape `web_rx` de `tools/ci.sh`). Dernier passage, le 2026-12-23 : 168 contrôles, sans échec, et 11 tests natifs.
 
 **TEST** logiciel :
 
-- `crates/web-rx` : `cargo fmt --check`, `clippy -D warnings` (natif et wasm32), 9 tests natifs :
+- `crates/web-rx` : `cargo fmt --check`, `clippy -D warnings` (natif et wasm32), 11 tests natifs :
   réglages égaux à ceux de l'application Android ; décodage du moteur identique à
   `Ff1Receiver::push_frame` image par image ; fichier de 300 000 octets émis par la façade
   d'émission (mêmes appels que l'émetteur Web) reçu, question avant toute écriture, octets
   remis égaux ; changement de taille de l'émetteur poursuivi ; refus et fichier trop gros sans
   écriture ; refus rejoué dans une session suivante ; nom hostile assaini (question, fichier reçu,
-  trop gros) ; RGBA et BGRA égaux à la luminance ; images hors bornes refusées sans panique.
-- `node tools/web_rx.mjs controle` (19 contrôles) : seule importation `vorqalux.now_ms` ; **le
+  trop gros) ; RGBA et BGRA égaux à la luminance ; images hors bornes refusées sans panique ; 55 octets
+  et 10 Kio reconstruits avec 47 symboles lus (1 043 pour un chunk plein, le témoin) ; texte ou lien :
+  réponse du module égale à l'octet à celle de la règle du cœur (8 contenus).
+- `node tools/web_rx.mjs controle` (33 contrôles) : seule importation `vorqalux.now_ms` ; **le
   module de réception reconstruit des fichiers émis par le module de l'émetteur Web**
   (`crates/web-tx`), SHA-256 égal, aussi après un changement de taille 1904 × 1064 puis
   1264 × 704 (symboles d'avant le changement employés) ; refus ; trop gros ; RGBA, BGRA, I420
@@ -303,9 +367,34 @@ Commande unique : `bash tools/build-web-rx.sh --controles --tx MODULE_DE_L_EMETT
   module puis session neuve ; refus rejoué à l'ouverture d'une session ; nom hostile
   `rapport` + U+202E + `gpj.exe` assaini en `rapportgpj.exe` partout ; politique de verrouillage
   des réglages ; diagnostic sans `deviceId` ni `groupId` ; aucun canal de sortie dans le
-  composant (deux requêtes seulement, au chargement : le `.wasm`, seul `fetch`, et le script
-  lui-même pour le Worker).
-- `node tools/web_rx_page.mjs` (42 contrôles, Chrome 159 sans tête, **fausse caméra** : vidéo
+  composant (au chargement, deux requêtes seulement : le `.wasm`, et le script lui-même pour le Worker ;
+  ensuite, le script redemandé sur « Recharger la page ») ; petits contenus (10 Kio, texte de 55 octets, lien) reconstruits avant
+  1 024 symboles lus ; classification transmise avec le fichier ; classification en échec, code négatif,
+  JSON illisible ou piège du module : fichier vérifié toujours remis ; seconde barrière avant d'ouvrir :
+  24 réponses falsifiées refusées (`javascript:`, `data:`, site différent…), et 158 des 162 liens des
+  vecteurs du cœur admis. Les 4 autres (nom `xn--a`) sont refusés par Node 24, pas par Chrome : ce contrôle ne
+  voit pas ce que lit un navigateur, que le contrôle de page compte (ci-dessous).
+- `node tools/web_rx_page.mjs` sur trois vidéos courtes (`y4m --contenu petit`, `texte`, `lien` ;
+  16, 20 et 26 contrôles, Chrome 159 sans tête, fausse caméra 1280 × 720) : la vidéo en boucle ne porte
+  que 16 états, trop peu pour un chunk entier ; chaque contenu est pourtant reçu, SHA-256 calculé dans
+  la page égal. Texte avec des balises HTML et U+202E : affiché comme texte, aucun élément créé. Rien d'ouvert ni de
+  copié avant un geste, ni par un clic programmé, ni pendant le délai d'apparition ; adresse ou site affichés
+  changés par un script, et sept réponses falsifiées du cœur : rien d'ouvert, message ; appui commencé pendant
+  le délai et relâché après : ni onglet, ni copie, ni réponse à la question ; 162 liens admis sur les 162 des vecteurs du cœur, dans Chrome ; bouton atteint par Tab,
+  annoncé « Ouvrir le lien », rôle bouton (arbre d'accessibilité de Chrome) ; Entrée maintenue 2,5 s : un
+  onglet, Espace : un onglet ; vrai double clic : un seul onglet, à l'adresse
+  affichée, `opener` nul, sans référent (servi par le contrôle lui-même : aucune requête ne sort du
+  poste) ; copie exacte dans un presse-papiers SIMULÉ, refus dit ; fichier enregistré, SHA-256 égal ; module
+  d'une autre version : « Recharger la page », qui recharge sur un vrai clic seulement ; script gardé en cache par l'hôte et site mis à
+  jour entre deux visites : un clic redemande le script, et la page est prête.
+  Connexions : l'hôte du lien a son propre serveur, qui compte les connexions TCP même sans requête. Aucune
+  à l'affichage, au survol, pendant le délai, ni à un appui relâché ailleurs ; un vrai lien soumis au même
+  geste (témoin) en provoque une, donc la mesure voit bien une connexion d'avance. Avant le geste, aucun
+  élément de la page ni du composant ne porte l'adresse dans un attribut, et il n'y a ni `<a>`, ni image, ni
+  cadre, ni `<link>` vers un site. Une résolution de nom sans connexion n'est pas vue par ce contrôle ; la
+  relecture adverse n'en a trouvé aucune dans le journal réseau de Chrome (2026-12-23, hors des contrôles du dépôt).
+  NOT RUN : l'écran tactile, un autre navigateur.
+- `node tools/web_rx_page.mjs` (73 contrôles, Chrome 159 sans tête, **fausse caméra** : vidéo
   Y4M 1920 × 1080 à 30 i/s fabriquée avec les trames de l'émetteur Web, programme complet, fichier
   nommé `rapport` + U+202E + `gpj.exe` ; rien d'affiché à l'écran) :
   politique de sécurité du site en en-tête, résumé court puis chaîne complète (fichier reçu sous
@@ -371,7 +460,8 @@ canal optique synthétique non calibré.
 développement seulement (`research/reports/WEB_reception_cout_wasm.md`) ; ce n'est pas une mesure
 physique.
 
-**NOT RUN** : toute caméra réelle ; tout téléphone ; Firefox, Safari, Chrome Android ;
+**NOT RUN** : petits contenus, texte et lien avec une vraie caméra ; presse-papiers réel et ouverture d'un
+lien dans une fenêtre visible ; lecteur d'écran réel ; le code actuel avec toute caméra réelle ; tout téléphone ; Firefox, Safari, Chrome Android ;
 `showSaveFilePicker` réel (le contrôle le simule) ; téléchargement et voie choisie sur un vrai
 téléphone ; page réellement gelée ou fermée pendant un enregistrement ; réglages figés de la caméra ;
 avertissement de faible résolution (la fausse caméra donne 1080 lignes) ; fichier de plus de
@@ -432,6 +522,12 @@ Matériel : le portable (émetteur Web dans Chrome, ou application Windows), un 
    identique. », `certutil -hashfile NOM SHA256` égal. Copier le diagnostic après chaque
    enregistrement : `saves` (voie, `caps`, résultat).
 
+10. Petits contenus, texte et lien (jamais essayés sur un appareil) : envoyer un fichier de 10 Kio,
+    un texte partagé et un lien partagé depuis l'application Android (`partage.txt`). Attendu : fin
+    presque aussitôt après « Recevoir » ; « Texte reçu », « Copier » puis coller ailleurs, identique ;
+    « Lien reçu », site en minuscules, rien avant l'appui, « Ouvrir le lien » ouvre un seul onglet à
+    cette adresse ; « Enregistrer » écrit toujours le fichier `.txt`.
+
 ## 8. Extraits d'intégration (page « SDK » du site)
 
 Les extraits ne contiennent ni script ni style en ligne : ils fonctionnent sous la politique de
@@ -457,7 +553,8 @@ receiver.addEventListener("vorqalux-error", (e) => console.log("error:", e.detai
 
 The visitor opens the camera with a click and points it at the sending screen. Decoding runs in
 this browser, in WebAssembly: no image and no byte of the file leaves the device. The file is
-written only after the visitor accepts it, then checked against its SHA-256. Same format as the
+written only after the visitor accepts it, then checked against its SHA-256. A received text or
+link is shown as such; nothing is copied or opened without a click. Same format as the
 VORQALUX Android app and web sender; 32 MiB at most.
 
 ### Français
@@ -480,5 +577,6 @@ recepteur.addEventListener("vorqalux-error", (e) => console.log("erreur :", e.de
 
 Le visiteur ouvre la caméra d'un clic et vise l'écran qui émet. Le décodage se fait dans ce
 navigateur, en WebAssembly : aucune image ni aucun octet du fichier ne quitte l'appareil. Le
-fichier n'est écrit qu'après l'accord du visiteur, puis vérifié par son SHA-256. Même format
+fichier n'est écrit qu'après l'accord du visiteur, puis vérifié par son SHA-256. Un texte ou un lien
+reçu est montré comme tel ; rien n'est copié ni ouvert sans un clic. Même format
 que l'application Android VORQALUX et l'émetteur Web ; 32 Mio au plus.

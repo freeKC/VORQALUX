@@ -19,7 +19,10 @@
 //!   un fichier refusé n'est plus proposé pendant la session ; une question reste posée tant que
 //!   son fichier a été vu depuis moins de [`GRACE_MS`] ; un fichier plus gros que la taille
 //!   maximale n'est pas proposé (message « trop gros ») et le récepteur refuserait de toute façon
-//!   sa confirmation (`Limits::max_file_size`).
+//!   sa confirmation (`Limits::max_file_size`) ;
+//! * texte ou lien reçu (ADR 0019) : le fichier publié, relu et revérifié, passe par la règle du
+//!   cœur, `vq_rx::delivered::classify_delivered` ([`Engine::classify_delivered`]) ; aucune autre
+//!   règle ici.
 //!
 //! Mémoire bornée : images d'au plus [`MAX_SIDE`] pixels de côté ; fichier d'au plus
 //! [`MAX_FILE_BYTES`] octets (tout le stockage vit dans la mémoire du module : fichier en cours,
@@ -36,6 +39,7 @@ use vq_fast::ff1::{
 use vq_fast::front::FrameInput;
 use vq_ff1::packet::BlockView;
 use vq_ff1::{DecodedStateView, Ff1CodeSet};
+use vq_rx::delivered::{classify_delivered, MAX_TEXT_BYTES};
 use vq_rx::ff1::{ff1_limits, BlockOutcome, Ff1Ingest, IngestObserver};
 use vq_rx::{
     ManifestInfo, ManifestOutcome, ManifestReject, MemoryStorage, Receiver, RxError, RxState,
@@ -1040,6 +1044,35 @@ impl Engine {
             "expected_sha256": hex(&p.file.sha256),
             "verified": verified,
         }))
+    }
+
+    /// Sens du fichier publié (ADR 0019) : fichier, texte ou lien, rendu par la règle unique du
+    /// cœur ([`classify_delivered`], nom assaini et octets du fichier) sous sa forme JSON commune
+    /// aux liaisons (`Delivered::to_json`, schéma `vorqalux-delivered-1`). Rien d'autre que le
+    /// fichier de cette session ne peut lui être soumis : le fichier est relu du stockage, au plus
+    /// [`MAX_TEXT_BYTES`] + 1 octets (un octet de trop suffit au cœur pour rendre `file`), et un
+    /// fichier lu en entier dont le SHA-256 n'est plus celui du manifeste est une erreur.
+    pub fn classify_delivered(&mut self) -> Result<String, String> {
+        let p = self.published.clone().ok_or("aucun fichier reçu")?;
+        let mut reader = self
+            .ingest
+            .receiver_mut()
+            .open_final_file()
+            .map_err(|e| format!("fichier reçu : {e}"))?;
+        let mut buf = vec![0u8; MAX_TEXT_BYTES + 1];
+        let mut n = 0;
+        while n < buf.len() {
+            match reader.read(&mut buf[n..]) {
+                Ok(0) => break,
+                Ok(k) => n += k,
+                Err(e) => return Err(format!("lecture du fichier reçu : {e}")),
+            }
+        }
+        let bytes = &buf[..n];
+        if n <= MAX_TEXT_BYTES && Sha256::digest(bytes)[..] != p.file.sha256[..] {
+            return Err("fichier reçu relu différent du manifeste".into());
+        }
+        Ok(classify_delivered(&p.file.safe_name, bytes).to_json())
     }
 
     /// État complet (JSON) : phase, fichier, question, progression exacte, compteurs, durées.

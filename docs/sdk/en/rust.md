@@ -199,8 +199,8 @@ address. The function does not read the network and opens nothing. Show a text t
 address through `parse_link` again, and open only the address it returns. `Link::host`, to show
 alone, is in ASCII lower case (`display_host`); `Link::url` keeps the case received. The file is still
 delivered as before. The Android application uses it, through its JNI bridge, since version
-0.3.4, on Google Play since 20 December 2026 (that version still shows the host in the case
-received). The Windows application uses it since version 0.3.2. The rule may change. The test
+0.3.4, and shows the host in lower case since version 0.3.5, on Google Play since 23 December 2026
+(version 0.3.4 showed it in the case received). The Windows application uses it since version 0.3.2. The rule may change. The test
 cases, readable from any language, are in
 [`vecteurs.json`](../../../crates/rx/tests/contenu_livre/vecteurs.json).
 

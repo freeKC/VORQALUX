@@ -1,8 +1,8 @@
 # Déclarations du Play Console : réponses d'après le code
 
 Application `com.vorqalux.app`, réponses écrites pour la 0.3.0 (`versionCode` 4, du 2026-12-13) et la
-0.3.1 (`versionCode` 5). La 0.3.5 (`versionCode` 9, approuvée le 2026-12-23, pas encore publiée) a les
-mêmes autorisations et les mêmes composants que la 0.3.4 publiée. Les numéros de ligne cités sont
+0.3.1 (`versionCode` 5). La 0.3.5 (`versionCode` 9, en ligne sur Google Play depuis le 2026-12-23) a les
+mêmes autorisations et les mêmes composants que la 0.3.4. Les numéros de ligne cités sont
 ceux de la rédaction : ils ont pu bouger. Chemins relatifs à la racine du dépôt ; `MAN` désigne
 `apps/android/app/src/main/AndroidManifest.xml`, `GRADLE` désigne `apps/android/app/build.gradle.kts`,
 `SRC` désigne `apps/android/app/src/main/java/com/vorqalux/receiver/`.
@@ -144,8 +144,8 @@ affichait à la date de rédaction, cités de mémoire : ils peuvent avoir chang
 - Téléphone : facultatif ; recommandation : aucun.
 - Pays de diffusion : tous les pays (décision du propriétaire du 2026-12-23). La recommandation
   d'origine, pays francophones d'abord, attendait l'anglais. L'interface existe en français et en
-  anglais depuis la 0.3.5 (`SRC/start/PlainText.kt` ; approuvée le 2026-12-23, pas encore
-  publiée) ; elle n'existait qu'en français avant.
+  anglais depuis la 0.3.5 (`SRC/start/PlainText.kt` ; en ligne sur Google Play
+  depuis le 2026-12-23) ; elle n'existait qu'en français avant.
 
 ## Hors formulaires : points à régler avant l'envoi
 
@@ -158,5 +158,5 @@ affichait à la date de rédaction, cités de mémoire : ils peuvent avoir chang
   (`SRC/ui/SimpleReceiveLogic.kt` lignes 9 à 14). Sans effet sur les déclarations.
 - Paquet : le Console attend un Android App Bundle signé (`bundleRelease`) ; la construction
   documentée produit des APK. Signature et clé d'envoi : hors de ce lot.
-- Captures anglaises : trois sur quatre faites le 2026-12-23, à déposer avec la 0.3.5 ; reste
+- Captures anglaises : trois sur quatre faites et déposées avec la 0.3.5 le 2026-12-23 ; reste
   `03-envoi-termine.png` (voir `README.md`).

@@ -593,8 +593,7 @@ pub fn run_with(
         "output_subtype": desc.output_subtype,
         "timestamp_source": "horodatage retenu (passé à la session) ou null ; brut dans \
                              frames_webcam.jsonl",
-        "capture_api": if desc.kind == "webcam" { "Media Foundation, Source Reader" }
-                       else { "source simulée (rejeu)" },
+        "capture_api": desc.capture_api,
     });
     let mut disk = DiskWriter::start(
         a.record.as_deref().map(|d| (d, w, h)),
