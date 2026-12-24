@@ -1,9 +1,10 @@
 //! Réalisation ABSENTE de la frontière avec le système ([`crate::system`], qui en fixe le contrat) :
-//! tout système autre que Windows, en attendant la sienne (IND-I2-15, IND-I2-16). Elle compile et
-//! refuse clairement (« non disponible sur ce système »), sans rien simuler ; ce qui a un équivalent
-//! portable exact l'emploie (horloge `Instant`, nom d'écran de winit, ouverture simple d'un fichier).
-//! Aucun code non sûr. Compilée aussi dans les essais sous Windows, pour que le contrat soit
-//! contrôlé des deux côtés.
+//! tout système autre que Windows, en attendant la sienne (IND-I2-15, IND-I2-16). C'est celle de
+//! Linux depuis que l'application s'y construit (IND-I2-41), jusqu'à IND-I2-44. Elle compile et
+//! refuse clairement (sous Linux : « pas encore disponible sous Linux »), sans rien simuler ; ce qui
+//! a un équivalent portable exact l'emploie (horloge `Instant`, nom d'écran de winit, ouverture
+//! simple d'un fichier). Aucun code non sûr. Compilée aussi dans les essais sous Windows, pour que
+//! le contrat soit contrôlé des deux côtés.
 
 use std::path::Path;
 use std::time::Duration;
@@ -21,8 +22,9 @@ pub const FAMILY: Family = if cfg!(target_os = "macos") {
     Family::Xdg
 };
 
-/// Moteur graphique à demander. Aucune fonctionnalité de wgpu n'est activée pour lui par ce
-/// dépôt à ce jour : aucune carte ne serait trouvée.
+/// Moteur graphique à demander. Linux : Vulkan, activé pour cette seule cible par le manifeste
+/// (IND-I2-41). macOS : Metal, qu'aucun manifeste n'active à ce jour (IND-I2-46) ; aucune carte
+/// n'y serait trouvée.
 pub const GRAPHICS: wgpu::Backends = if cfg!(target_os = "macos") {
     wgpu::Backends::METAL
 } else {
@@ -31,6 +33,9 @@ pub const GRAPHICS: wgpu::Backends = if cfg!(target_os = "macos") {
 
 /// Horloge de [`now_ns`], telle que les journaux d'émission la nomment.
 pub const CLOCK_LABEL: &str = INSTANT_LABEL;
+
+/// L'écran peut s'éteindre pendant une émission : l'application le dit avant de commencer.
+pub const KEEPS_SCREEN_ON: bool = false;
 
 /// Garde sans effet : l'écran peut s'éteindre, et [`KeepAwake::is_active`] le dit.
 pub struct KeepAwake {
@@ -49,6 +54,27 @@ impl KeepAwake {
     pub fn is_active(&self) -> bool {
         false
     }
+}
+
+/// Linux : bibliothèques du clavier que winit charge à l'exécution. Sans elles, il panique au lieu de
+/// rendre une erreur ; libX11 et les siennes, il les signale lui-même. Ailleurs : rien à contrôler.
+pub fn windowing_ready() -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    for (name, found) in [
+        ("libxkbcommon", xkbcommon_dl::xkbcommon_option().is_some()),
+        (
+            "libxkbcommon-x11",
+            xkbcommon_dl::x11::xkbcommon_x11_option().is_some(),
+        ),
+    ] {
+        if !found {
+            return Err(format!(
+                "bibliothèque {name} introuvable ; installez-la avec le gestionnaire de paquets \
+                 du système"
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// Sans objet : la console du parent est déjà celle du processus.

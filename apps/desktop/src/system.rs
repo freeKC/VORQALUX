@@ -6,9 +6,9 @@
 //! UNE réalisation à la compilation :
 //!
 //! * `win32.rs` (Windows) : seule réalisation complète, seul fichier où `unsafe` est admis ;
-//! * `system_absent.rs` (tout autre système) : compile et répond « non disponible sur ce système »
-//!   ([`unavailable`]), sans rien simuler. Une réalisation pour Linux ou macOS la remplacera sans
-//!   que le reste de l'application change.
+//! * `system_absent.rs` (tout autre système, Linux compris à ce jour) : compile et refuse avec un
+//!   texte clair ([`unavailable`]), sans rien simuler. Une réalisation pour Linux (IND-I2-44) ou
+//!   macOS la remplacera sans que le reste de l'application change.
 //!
 //! Le contrat commun (noms, types, règles) est fixé ici par la macro `contract!`, contrôlée à la
 //! compilation sur la réalisation choisie et, dans les essais, sur la réalisation absente aussi.
@@ -38,8 +38,18 @@ pub use current::{
     attach_parent_console, capture_screen_bgra, clock_frequency_hz, display_paths, monitor_id,
     now_ns, open_folder, open_web_address, open_without_writers, process_cpu_time,
     raise_current_thread_priority, set_clipboard_text, vrr_user_setting, window_id,
-    with_taskbar_icon, KeepAwake, CLOCK_LABEL, FAMILY, GRAPHICS,
+    windowing_ready, with_taskbar_icon, KeepAwake, CLOCK_LABEL, FAMILY, GRAPHICS, KEEPS_SCREEN_ON,
 };
+
+/// Réponse de l'écran Recevoir quand ce programme n'a pas de capture pour ce système (la seule
+/// comparaison de [`capture_absent`]). Une réalisation de la caméra ne la rend jamais.
+use vq_webcam_rx::camera_absent::NO_CAPTURE;
+
+/// Vrai si `error`, rendu par la liste des caméras, dit que la capture n'existe pas sur ce système :
+/// brancher une caméra ou changer un réglage n'y ferait rien.
+pub fn capture_absent(error: &str) -> bool {
+    error == NO_CAPTURE
+}
 
 /// Contrat d'une réalisation du système : chaque élément existe avec exactement ce type.
 macro_rules! contract {
@@ -58,6 +68,10 @@ macro_rules! contract {
             let _: fn() -> bool = s::attach_parent_console;
             let _: fn() -> Option<std::time::Duration> = s::process_cpu_time;
             let _: fn(bool) -> bool = s::raise_current_thread_priority;
+            // Fenêtres possibles : ce qui manque au système pour en ouvrir une, dit avant winit.
+            let _: fn() -> Result<(), String> = s::windowing_ready;
+            // Ce système sait-il garder l'écran allumé ? Sinon l'application prévient avant d'émettre.
+            let _: bool = s::KEEPS_SCREEN_ON;
             // Écran maintenu allumé tant que la garde vit ; `is_active` faux si ce n'est pas le cas.
             let _: fn() -> s::KeepAwake = s::KeepAwake::new;
             let _: fn(&s::KeepAwake) -> bool = s::KeepAwake::is_active;
@@ -89,11 +103,17 @@ contract!(crate::system);
 #[cfg(test)]
 contract!(crate::system_absent);
 
-/// Message d'un service que ce système n'a pas (encore) : « `service` : non disponible sur ce
-/// système ».
-#[cfg_attr(windows, allow(dead_code))]
+/// Fin du message d'un service absent. Sous Linux, où ces services sont prévus (IND-I2-44), le
+/// texte dit « pas encore ».
+pub const NOT_AVAILABLE: &str = if cfg!(target_os = "linux") {
+    "pas encore disponible sous Linux"
+} else {
+    "non disponible sur ce système"
+};
+
+/// Message d'un service que ce système n'a pas (encore) : « `service` : », puis [`NOT_AVAILABLE`].
 pub fn unavailable(service: &str) -> String {
-    format!("{service} : non disponible sur ce système")
+    format!("{service} : {NOT_AVAILABLE}")
 }
 
 /// Nom de l'horloge de [`instant_ns`] dans les journaux (même libellé que l'horloge portable de la
@@ -175,6 +195,7 @@ pub fn clipboard_units(text: &str) -> Option<Vec<u16>> {
 /// que de caractères ASCII visibles autres que le guillemet droit est confiée au système. Sans
 /// blanc ni guillemet, l'adresse reste un seul argument quand le système la place dans la ligne
 /// de commande du navigateur.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn launchable_web_address(url: &str) -> bool {
     (url.starts_with("http://") || url.starts_with("https://"))
         && url.bytes().all(|b| (0x21..=0x7E).contains(&b) && b != b'"')
@@ -182,6 +203,7 @@ pub fn launchable_web_address(url: &str) -> bool {
 
 /// Demande d'ouverture confiée au système : le verbe et le fichier, rien d'autre. Il n'existe pas de
 /// champ pour les paramètres ni pour le dossier : ils sont toujours nuls dans l'appel.
+#[cfg_attr(not(windows), allow(dead_code))]
 #[derive(Debug, PartialEq, Eq)]
 pub struct ShellOpen {
     /// Toujours `open`.
@@ -192,6 +214,7 @@ pub struct ShellOpen {
 
 /// Seule fabrique de la demande de [`open_web_address`] : `None` si `url` ne passe pas
 /// [`launchable_web_address`] ; sinon le verbe `open` et l'adresse inchangée.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn shell_open_request(url: &str) -> Option<ShellOpen> {
     launchable_web_address(url).then(|| ShellOpen {
         verb: "open",
@@ -370,9 +393,14 @@ mod tests {
             absent::capture_screen_bgra(0, 0, 8, 8).unwrap_err(),
         ];
         for e in &refusals {
-            assert!(e.ends_with(" : non disponible sur ce système"), "{e}");
+            assert!(e.ends_with(&format!(" : {NOT_AVAILABLE}")), "{e}");
         }
+        assert!(NOT_AVAILABLE.contains("disponible s"), "{NOT_AVAILABLE}");
         assert!(!absent::KeepAwake::new().is_active());
+        assert_eq!(
+            absent::KEEPS_SCREEN_ON,
+            absent::KeepAwake::new().is_active()
+        );
         assert!(!absent::attach_parent_console());
         assert!(!absent::raise_current_thread_priority(true));
         assert!(absent::display_paths().is_empty());
@@ -396,6 +424,24 @@ mod tests {
         assert_eq!(FAMILY, Family::Windows);
         assert_eq!(GRAPHICS, wgpu::Backends::DX12);
         assert_eq!(CLOCK_LABEL, "QueryPerformanceCounter (ns)");
+        let keeps: bool = KEEPS_SCREEN_ON;
+        assert!(keeps);
+        assert_eq!(windowing_ready(), Ok(()));
+    }
+
+    /// Linux (IND-I2-41) : moteur Vulkan, celui que le manifeste active pour cette seule cible,
+    /// règles XDG, et refus qui nomment ce système. wgpu a bien ce moteur dans ce binaire : sans
+    /// la fonctionnalité `vulkan`, aucune carte ne serait jamais trouvée.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_asks_for_vulkan_and_names_itself() {
+        assert_eq!(FAMILY, Family::Xdg);
+        assert_eq!(GRAPHICS, wgpu::Backends::VULKAN);
+        assert!(wgpu::Instance::enabled_backend_features().contains(GRAPHICS));
+        assert_eq!(
+            unavailable("presse-papiers"),
+            "presse-papiers : pas encore disponible sous Linux"
+        );
     }
 
     /// Hors des modules d'essai, le choix du système ne se fait que dans la frontière : la garde

@@ -430,9 +430,18 @@ fn minimum_line(
 }
 
 fn event_loop() -> Result<EventLoop<UserEvent>, String> {
+    system::windowing_ready().map_err(|e| format!("boucle d'événements : {e}"))?;
     EventLoop::<UserEvent>::with_user_event()
         .build()
         .map_err(|e| format!("boucle d'événements : {e}"))
+}
+
+/// Avant une émission en ligne de commande : l'écran peut s'éteindre si ce système ne sait pas le
+/// garder allumé (l'interface le dit aussi, écran Envoyer).
+fn warn_if_screen_may_sleep() {
+    if !system::KEEPS_SCREEN_ON {
+        eprintln!("  ! {}", plain::SCREEN_MAY_SLEEP);
+    }
 }
 
 fn run(cli: Cli) -> Result<ExitCode, String> {
@@ -876,6 +885,7 @@ fn run_fast_send(
         });
     }
     let session = prepare_fast(&b.file)?;
+    warn_if_screen_may_sleep();
     let result = std::sync::Arc::new(std::sync::Mutex::new(None));
     let el = event_loop()?;
     let mode = Mode::Fast(Box::new(app::FastCli {
@@ -1305,6 +1315,7 @@ fn run_broadcast(
     selftest: Option<SelftestOptions>,
     txlog: Option<TxLogTarget>,
 ) -> Result<(app::Outcome, ()), String> {
+    warn_if_screen_may_sleep();
     let el = event_loop()?;
     let mode = Mode::Broadcast(Box::new(CliBroadcast {
         session: Some(session),

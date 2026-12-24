@@ -655,6 +655,11 @@ pub struct RecvState {
     /// Presse-papiers et navigateur, appelés seulement dans un geste (injectés : un espion dans
     /// les essais, qui n'ouvrent rien et ne touchent pas au presse-papiers du poste).
     pub gestures: Box<dyn Gestures>,
+    /// Ouverture d'un dossier dans le gestionnaire de fichiers, appelée seulement par le bouton
+    /// « Ouvrir le dossier » (remplacée dans les essais, qui n'ouvrent rien).
+    open_folder: fn(&Path) -> Result<(), String>,
+    /// Échec du dernier « Ouvrir le dossier » de l'écran de fin affiché.
+    folder_error: Option<String>,
     /// Dernières lignes de la dernière réception (mode avancé).
     last_notes: Vec<String>,
     pub message: Option<String>,
@@ -694,6 +699,8 @@ impl RecvState {
             content: Content::File,
             end: EndScreen::default(),
             gestures: Box::new(SystemGestures::default()),
+            open_folder: crate::system::open_folder,
+            folder_error: None,
             last_notes: Vec::new(),
             message: None,
             auto_start: false,
@@ -929,6 +936,7 @@ impl RecvState {
                 self.content = std::mem::take(&mut l.content);
                 drop(l);
                 self.end.forget();
+                self.folder_error = None;
                 self.last = Some(r);
                 self.job = None;
                 self.drop_preview();
@@ -988,6 +996,14 @@ impl RecvState {
             return false;
         }
         if !self.has_camera() {
+            if matches!(&self.cameras, Some(Err(e)) if crate::system::capture_absent(e)) {
+                // Rien à brancher ni à régler, donc rien à réessayer.
+                ui.colored_label(
+                    brand::ERROR,
+                    crate::system::unavailable(plain::CAMERA_RECEPTION),
+                );
+                return false;
+            }
             ui.colored_label(brand::ERROR, plain::NO_CAMERA);
             if ui
                 .add_enabled(!self.listing, egui::Button::new(plain::RETRY))
@@ -1199,7 +1215,7 @@ impl RecvState {
                     ui.small(format!("{} : {}", plain::SAVED_IN, dir.display()));
                     ui.horizontal(|ui| {
                         if ui.add(big_button(plain::OPEN_FOLDER)).clicked() {
-                            open_folder(&dir);
+                            self.folder_error = (self.open_folder)(&dir).err();
                         }
                         finish = ui.add(big_button(plain::FINISH)).clicked();
                     });
@@ -1220,7 +1236,7 @@ impl RecvState {
                     ui.small(format!("{} : {}", plain::SAVED_IN, dir.display()));
                     ui.horizontal(|ui| {
                         if ui.add(big_button(plain::OPEN_FOLDER)).clicked() {
-                            open_folder(&dir);
+                            self.folder_error = (self.open_folder)(&dir).err();
                         }
                         finish = ui.add(big_button(plain::FINISH)).clicked();
                     });
@@ -1243,8 +1259,15 @@ impl RecvState {
                 (retry, finish) = retry_or_finish(ui);
             }
         }
+        let folder_error = self.folder_error.clone();
+        if folder_error.is_some() {
+            ui.colored_label(brand::WARNING, plain::FOLDER_NOT_OPENED);
+        }
         let notes_last = self.last_notes.clone();
         details(ui, "simple_recv_end", |ui| {
+            if let Some(e) = folder_error {
+                ui.small(e);
+            }
             outcome(ui, &r);
             notes(ui, &notes_last, "");
         });
@@ -1775,12 +1798,6 @@ fn retry_or_finish(ui: &mut egui::Ui) -> (bool, bool) {
         (retry, finish)
     })
     .inner
-}
-
-/// Ouvre un dossier dans le gestionnaire de fichiers du système (bouton « Ouvrir le dossier »). Un
-/// échec ne change rien à l'écran : le chemin y est écrit.
-fn open_folder(dir: &Path) {
-    let _ = crate::system::open_folder(dir);
 }
 
 /// Commande de la caméra : inchangée, automatique, manuelle (valeur), ou recommandée
@@ -2536,6 +2553,18 @@ mod tests {
             "{t}"
         );
         assert!(!t.contains("0x8007"), "{t}");
+        // Système sans capture : la vraie raison, sans conseil inutile ni « Réessayer ». Le message
+        // ne vient que de la réponse de la réalisation absente.
+        st.cameras = Some(vq_webcam_rx::camera_absent::camera_names());
+        let (t, _) = draw(&mut st, false, "Recevoir : capture absente de ce système");
+        assert!(
+            t.contains(&crate::system::unavailable(plain::CAMERA_RECEPTION)),
+            "{t}"
+        );
+        assert!(
+            !t.contains(plain::NO_CAMERA) && !t.contains(plain::RETRY),
+            "{t}"
+        );
         st.cameras = Some(Ok(vec!["Caméra avant".into(), "Caméra arrière".into()]));
         let (t, _) = draw(&mut st, false, "Recevoir : au repos, deux caméras");
         assert!(
@@ -3199,6 +3228,52 @@ mod tests {
         assert!(click(&ctx, &mut st, plain::FINISH));
         assert!(st.content.is_file() && st.last.is_none());
         assert_eq!(spy.calls().len(), 1);
+    }
+
+    /// « Ouvrir le dossier » qui échoue le dit à l'écran, pour un fichier comme pour un texte, la
+    /// cause sous « Détails » ; un essai suivant réussi efface le message. Rien n'est ouvert ici.
+    #[test]
+    fn a_folder_that_does_not_open_is_said_on_screen() {
+        for (name, content) in [
+            ("photo.jpg", Content::File),
+            (
+                "partage.txt",
+                Content::from_core(vorqalux_rx::delivered::classify_delivered(
+                    "partage.txt",
+                    b"Bonjour",
+                )),
+            ),
+        ] {
+            let mut st = RecvState::new(wake());
+            st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+            st.gestures = Box::new(received::Spy::new(true));
+            st.open_folder = |dir| {
+                assert_eq!(dir, Path::new("Recus"));
+                Err("cause technique".into())
+            };
+            st.last = Some(Ok(outcome_named(name, true)));
+            st.content = content;
+            let ctx = egui::Context::default();
+            let draw = |st: &mut RecvState| {
+                let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                    st.ui_simple(ui, false);
+                });
+                let texts = plain::shapes_text(&out).join("\n");
+                out.drop_without_applying_deltas();
+                texts
+            };
+            assert!(!draw(&mut st).contains(plain::FOLDER_NOT_OPENED));
+            click(&ctx, &mut st, plain::OPEN_FOLDER);
+            assert_eq!(st.folder_error.as_deref(), Some("cause technique"));
+            let t = draw(&mut st);
+            assert!(
+                t.contains(plain::FOLDER_NOT_OPENED) && !t.contains("cause technique"),
+                "{name} : {t}"
+            );
+            st.open_folder = |_| Ok(());
+            click(&ctx, &mut st, plain::OPEN_FOLDER);
+            assert!(!draw(&mut st).contains(plain::FOLDER_NOT_OPENED));
+        }
     }
 
     /// Deux réceptions de suite sans « Terminer » : le « Copié » du premier texte ne s'affiche

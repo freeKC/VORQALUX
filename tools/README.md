@@ -17,7 +17,7 @@ après `source tools/env.sh`.
 | `check_links.py`, `test_check_links.py` | liens, chemins et anciens chemins du dépôt, et leurs essais négatifs |
 | `check_chemins_essais.py`, `test_check_chemins_essais.py` | aucune lettre de lecteur en dur (`D:/…`) dans le code Rust, et ses essais négatifs (IND-I1-34) |
 | `empreintes_reference.py` | relevé des empreintes de référence (sorties figées comparées d'une version à l'autre) |
-| `third_party_notices.py` | notices tierces de chaque produit livré |
+| `third_party_notices.py` | notices tierces de chaque produit livré, et de l'application pour Linux, préparée sans être livrée |
 | `wasm_smoke.mjs`, `web_tx.mjs`, `web_rx.mjs`, `web_page.mjs`, `web_rx_page.mjs` | contrôles WebAssembly sous Node et dans un navigateur sans tête, appelés par `ci.sh` |
 | `web_archive.py`, `web_notice.py`, `web_rx_notice.mjs` | archive et avis de licence des paquets Web |
 | `pull-frames.sh` | rapatrie les images caméra de diagnostic enregistrées par l'application Android |

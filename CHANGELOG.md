@@ -18,7 +18,8 @@ other to `main`. Its tags and its history follow these rules (decided on 2026-12
 On 2026-12-20 the public history has 53 snapshots and no merge commit. Its tags are `web-v0.3.0`,
 `windows-v0.3.0`, `windows-v0.3.1`, `ios-v0.3.2-1`, `ios-v0.3.2-2` and `ios-v0.3.2-3`, all
 lightweight tags (no annotation, no signature). The tag `web-v0.4.0` and its GitHub release were
-added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-23.
+added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-23,
+the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
 
 ## [Unreleased]
 
@@ -33,8 +34,8 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
   2026-12-23, sent to Google Play review and published the same day. A first preparation
   of 2026-12-22 was replaced on 2026-12-23, under the same numbers, by one that carries the small
   contents (decision of the project owner, 2026-12-23).
-- Windows application 0.3.3: approved by the project owner on 2026-12-24, not published yet; the
-  published version stays 0.3.2.
+- Windows application 0.3.3: signed installer published on 2026-12-24 as the GitHub release
+  `windows-v0.3.3`; it replaces 0.3.2.
 - Web sender 0.4.0 online on vorqalux.com since 2026-12-21 (Try and home pages, French and
   English); its archive is the GitHub release `web-v0.4.0`. The speed choices offered on the site
   do not change ("Fast" preselected, "Standard" as fallback, no "Webcam" choice). Physical
@@ -493,8 +494,17 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
 
 ### Windows application
 
-- 0.3.3 (2026-12-24, approved by the project owner, not published yet): one correction for the user,
-  in the check of a received text or link (IND-I2-40). Screens, texts, folders, camera settings and
+- Not released, for Linux only (IND-I2-41): the desktop application now builds under Linux (Vulkan,
+  X11, file chooser through the desktop portal) and passes its tests that need neither a screen nor
+  a camera. **No Linux application is delivered**: no window has been opened there, nothing has been
+  shown on a screen or received through a webcam. Not available yet under Linux: copying a text,
+  opening a link and opening a folder fail, and the screen says that it failed; receiving through a
+  camera is announced as not available; the application cannot keep the screen on, and says before
+  sending that it may go dark. Thirteen crates enter `Cargo.lock`, none of them in the Windows build.
+- Not released, received files: when "Ouvrir le dossier" fails, the end screen now says so, with the
+  cause under "Détails" (nothing was shown before).
+- 0.3.3 (signed installer released on GitHub on 2026-12-24, tag `windows-v0.3.3`): one correction
+  for the user, in the check of a received text or link (IND-I2-40). Screens, texts, folders, camera settings and
   logs do not change, and nothing changes in what is sent or in the files that are saved.
   - What 0.3.2 did: before showing a received text or link, it read the saved file, then opened it a
     second time by its path to compute its SHA-256 and compare it with the one announced by the

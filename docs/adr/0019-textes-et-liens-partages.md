@@ -515,7 +515,7 @@ ligne sur Google Play depuis le 2026-12-23, qui montre l'hôte en minuscules.)
   lecture à la fin du calcul : le fichier ouvert ne peut pas être remplacé entre les deux là où le
   système honore ce verrou (essai :
   écriture, suppression, renommage du fichier ou de son dossier, autre fichier mis à sa place).
-  Correction (IND-I2-40, portée par Windows 0.3.3) : l'empreinte était calculée par une seconde ouverture du
+  Correction (IND-I2-40, publiée avec Windows 0.3.3) : l'empreinte était calculée par une seconde ouverture du
   chemin. Le verrou tient le fichier, pas le chemin. À cet instant, l'empreinte pouvait donc être
   celle d'un autre fichier que les octets montrés, dans deux cas : un dossier du chemin est une
   jonction ou un lien, redirigé par un programme du poste, ou par un autre compte qui peut écrire

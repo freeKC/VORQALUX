@@ -45,6 +45,14 @@ pub const GRAPHICS: wgpu::Backends = wgpu::Backends::DX12;
 /// Horloge de [`now_ns`], telle que les journaux d'émission la nomment.
 pub const CLOCK_LABEL: &str = "QueryPerformanceCounter (ns)";
 
+/// [`KeepAwake`] est réalisée ici.
+pub const KEEPS_SCREEN_ON: bool = true;
+
+/// Rien à contrôler : winit n'emploie que des bibliothèques de Windows.
+pub fn windowing_ready() -> Result<(), String> {
+    Ok(())
+}
+
 /// Garde RAII : tant qu'elle vit, Windows ne met ni l'écran ni le système en veille.
 ///
 /// L'état est attaché au thread appelant (`ES_CONTINUOUS`) ; la garde doit donc être créée et

@@ -103,6 +103,54 @@ Aucune dépendance Rust sans licence déclarée ; aucune licence inconnue.
 Aucune dépendance sous licence à copyleft fort **obligatoire** dans les binaires livrés : chaque
 expression contenant GPL ou LGPL offre une alternative permissive (opérateur `OR`).
 
+### Application de bureau sous Linux (ajout du 2026-12-24, IND-I2-41)
+
+L'application se construit sous Linux ; aucun binaire Linux n'est distribué. Trois fonctionnalités
+sont activées pour cette seule cible (`apps/desktop/Cargo.toml`) : `vulkan` de `wgpu`, `x11` de
+`winit`, `xdg-portal` de `rfd`. Elles font entrer 13 paquets dans `Cargo.lock`. Licence de chacun
+lue avant l'ajout, dans le `Cargo.toml` de son archive du registre et dans ses fichiers de licence
+quand il en a :
+
+| Paquet | Version | Licence déclarée | Fichiers de licence dans l'archive | Où il est compilé |
+|---|---|---|---|---|
+| ash | 0.38.0+1.3.281 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | Linux, lié (`wgpu`, Vulkan) |
+| spirv | 0.4.0+sdk-1.4.341.0 | Apache-2.0 | aucun | Linux, lié (`wgpu`, Vulkan) |
+| x11-dl | 2.21.0 | MIT | `LICENSE-MIT` | Linux, lié (`winit`) |
+| x11rb | 0.13.2 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | Linux, lié (`winit`) |
+| x11rb-protocol | 0.13.2 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | Linux, lié (`winit`) |
+| as-raw-xcb-connection | 1.0.1 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | Linux, lié (`winit`) |
+| gethostname | 1.1.0 | Apache-2.0 | `LICENSE` | Linux, lié (`x11rb`) |
+| pollster | 1.0.3 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | Linux, lié (`rfd`) ; la 0.4.0 de l'application reste |
+| pkg-config | 0.3.34 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | Linux, script de construction de `x11-dl` seulement |
+| android_system_properties | 0.1.7 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | nulle part (cible Android de `wgpu`, que l'APK n'emploie pas) |
+| objc2-metal | 0.3.2 | Zlib OR Apache-2.0 OR MIT | aucun | nulle part (cibles Apple) |
+| objc2-quartz-core | 0.3.2 | Zlib OR Apache-2.0 OR MIT | aucun | nulle part (cibles Apple) |
+| raw-window-metal | 1.1.0 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | nulle part (cibles Apple) |
+
+- Aucun copyleft. Aucune crate de plus dans l'arbre normal de Windows (`cargo tree --target
+  x86_64-pc-windows-msvc -p vorqalux-desktop -e normal` identique avant et après).
+- Quatorze autres crates, déjà dans `Cargo.lock`, sont dans l'arbre normal de Linux et pas dans
+  celui de Windows (`calloop`, `dlib`, `libc`, `linux-raw-sys` 0.4.15 et 0.12.1, `percent-encoding`,
+  `polling`, `rustix` 0.38.44 et 1.1.6, `slab`, `thiserror` et `thiserror-impl` 1.0.69,
+  `xkbcommon-dl`, `xkeysym`) : MIT, Apache-2.0, Zlib ou alternatives entre elles.
+- `x11rb` contient de quoi ouvrir une connexion TCP vers un serveur X11 (`RustConnection`) ; `winit`
+  ne s'en sert pas, il lui passe la connexion de `libX11`. `libX11` et D-Bus emploient des sockets
+  locaux, sauf serveur distant désigné par l'utilisateur (`DISPLAY=hôte:0`). La conclusion du § 4 sur
+  l'absence de socket vaut pour les produits livrés, dont Linux ne fait pas partie.
+- `x11rb` porte dans son module `cursor` des mentions de droits propres (Michael Stapelberg, Keith
+  Packard) ; ce module n'est pas compilé (fonctionnalité `cursor` non activée). Son exemple
+  `examples/record.rs` se dit tiré d'un code sous GPLv3 ; un exemple n'est jamais compilé dans une
+  dépendance, rien n'en est lié.
+- `rfd` 0.18.0 (MIT) contient un module d'un autre titulaire, compilé sous Linux seulement :
+  `src/backend/xdg_desktop_portal/window_identifier/`, MIT, « Copyright (c) 2020 Bilal Elmoussaoui »,
+  avec son propre fichier `LICENSE`. Ce texte est reproduit dans la notice de Linux ; celle de Windows
+  le signale sans le reproduire, le module n'y étant pas compilé.
+- `xkbcommon-dl` 0.4.2 (MIT), déjà tirée par `winit`, est aussi une dépendance directe pour cette
+  cible : dire quelle bibliothèque du clavier manque au lieu de paniquer.
+- Avant toute livraison Linux : le texte de licence de `spirv` manque dans son archive (IND-I2-45).
+- Notices : `THIRD_PARTY_NOTICES_vorqalux-linux.txt` (`tools/third_party_notices.py`), à part de
+  celles de Windows. L'annexe A garde son relevé du 2026-12-02.
+
 ### RaptorQ : déclarations publiées à l'IETF (inventaire, pas un avis)
 
 Ajout du 2026-12-20, sur décision du propriétaire. **Cette section est un inventaire de ce que

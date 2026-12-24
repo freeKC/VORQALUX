@@ -71,8 +71,14 @@
 #      aucun échec), NOT RUN écrit au bilan sinon (sauté aussi avec --rapide).
 #   Contrôles C de vorqalux.h (essais entete et exemples C de l'étape 3) : sans compilateur C,
 #   échec ; VQ_CAPI_SANS_COMPILATEUR posé autorise leur saut, et le bilan le dit (NOT RUN possible).
-#   Hors Windows : vorqalux-desktop écarté des étapes 2 et 3 (NOT RUN écrit au bilan), python3 à
-#   défaut de python ; une étape sans navigateur sans tête reste en échec, marquée NOT RUN.
+#   Application de bureau (vorqalux-desktop) : dans les étapes 2 et 3 sous Windows et, depuis
+#   IND-I2-41, sous Linux ; écartée ailleurs (NOT RUN écrit au bilan). Le bilan dit quelle carte
+#   graphique a servi aux essais de rendu hors écran. Sans carte : échec ; VQ_SANS_CARTE_GRAPHIQUE
+#   posée autorise leur saut, et le bilan le dit (NOT RUN). Sous Linux,
+#   les essais qui exigent un serveur d'affichage ne tournent que si DISPLAY est posée (étape
+#   bureau_ecran), sinon NOT RUN au bilan. Aucun de ces essais ne montre une fenêtre.
+#   Hors Windows : python3 à défaut de python ; une étape sans navigateur sans tête reste en échec,
+#   marquée NOT RUN.
 #
 # --wasm-seul : étape 6 seule (démonstration WebAssembly en une commande). -j N : parallélisme de
 # cargo et des tests (défaut 4). --sortie : dossier des journaux (défaut : un
@@ -104,19 +110,20 @@ source tools/env.sh > /dev/null 2>&1 || true
 mkdir -p "$sortie" || exit 1
 # Hors Windows : python, sinon python3 (Linux et macOS récents n'ont souvent que python3) ; une
 # commande python qui le relaie est mise en tête du PATH pour les scripts appelés (build-web.sh).
-# vorqalux-desktop est écarté de clippy et des tests : il lui manque un moteur dans ses dépendances.
-# Sous Linux (IND-I2-41) : rfd 0.18 veut gtk3, gtk4 ou xdg-portal (ce dernier sans GTK), winit veut
-# x11 ou wayland, et wgpu n'a que dx12. Sous macOS (IND-I2-46) : seul wgpu manque de moteur (metal).
-windows=0
-case "$(uname -s 2> /dev/null)" in MINGW*|MSYS*|CYGWIN*) windows=1 ;; esac
-hors_windows=()
+# vorqalux-desktop se construit sous Windows et sous Linux (IND-I2-41 : x11 de winit, vulkan de wgpu,
+# xdg-portal de rfd, qui n'emploie pas GTK ; bibliothèques du système chargées à l'exécution, aucun
+# fichier de développement à installer). Ailleurs il est écarté de clippy et des tests : sous macOS
+# (IND-I2-46), wgpu n'a pas de moteur (metal).
+windows=0 linux=0
+case "$(uname -s 2> /dev/null)" in MINGW*|MSYS*|CYGWIN*) windows=1 ;; Linux) linux=1 ;; esac
+sans_bureau=()
 if [ "$windows" = 0 ] && ! command -v python > /dev/null 2>&1 && command -v python3 > /dev/null 2>&1; then
   mkdir -p "$sortie/.python" || exit 1
   printf '#!/bin/sh\nexec python3 "$@"\n' > "$sortie/.python/python" && chmod +x "$sortie/.python/python" || exit 1
   export PATH="$sortie/.python:$PATH"
   echo "   python absent : python3 employé à sa place"
 fi
-[ "$windows" = 1 ] || hors_windows=(--exclude vorqalux-desktop)
+[ "$windows" = 1 ] || [ "$linux" = 1 ] || sans_bureau=(--exclude vorqalux-desktop)
 py() { PYTHONIOENCODING=utf-8 python -I -B -X utf8 "$@"; }
 
 echecs=0
@@ -134,6 +141,37 @@ etape() {  # etape <nom> <bloquant oui|non> <commande…>
   fi
   bilan+=("$nom : code $rc$([ "$bloquant" = oui ] || echo ' (information)')$note")
   echo "   $nom : code $rc$note"
+}
+
+# Essais de l'application de bureau dont le résultat dépend de la machine : cartes graphiques lues
+# dans le journal des tests (lignes « essai graphique … », apps/desktop/src/gpu.rs), puis essais qui
+# exigent un serveur d'affichage. Rien n'est compté réussi sans avoir tourné : le bilan le dit.
+essais_bureau() {
+  local lus nuls ligne
+  lus="$(grep -o 'essai graphique .*' "$sortie/tests.txt" | sed 's/ (poser .*//' | sort -u)"
+  nuls="$(printf '%s\n' "$lus" | grep -c ' : NOT RUN')"
+  if [ -z "$lus" ]; then
+    ligne="essais graphiques du bureau : NOT RUN (aucune ligne « essai graphique » dans tests.txt)"
+  elif [ "$nuls" -gt 0 ]; then
+    ligne="essais graphiques du bureau : $nuls NOT RUN sur $(printf '%s\n' "$lus" | wc -l | tr -d ' ') (aucune carte utilisable ; $([ -n "${VQ_SANS_CARTE_GRAPHIQUE:-}" ] && echo "VQ_SANS_CARTE_GRAPHIQUE posée : cargo les compte réussis" || echo "comptés en échec à l'étape tests"))"
+  else
+    ligne="essais graphiques du bureau : $(printf '%s\n' "$lus" | wc -l | tr -d ' ') exécutés hors écran, carte : $(printf '%s\n' "$lus" | sed 's/^essai graphique [^ ]* : //' | sort -u | paste -sd ';' -)"
+  fi
+  bilan+=("$ligne"); echo "   $ligne"
+  [ "$linux" = 1 ] || return 0
+  if [ -n "${DISPLAY:-}" ]; then
+    etape bureau_ecran oui essais_bureau_ecran
+  else
+    ligne="bureau_ecran : NOT RUN (DISPLAY absente : aucun serveur d'affichage)"
+    bilan+=("$ligne"); echo "   $ligne"
+  fi
+}
+essais_bureau_ecran() {
+  # --workspace : mêmes fonctionnalités qu'à l'étape des tests, donc aucune reconstruction.
+  cargo test --workspace --test cli --locked --offline -j "$j" -- --ignored --exact \
+    displays_json_lists_physical_modes send_unknown_display_fails_before_fullscreen || return 1
+  grep -q '^test result: ok\. 2 passed' "$sortie/bureau_ecran.txt" \
+    || { echo "les deux essais n'ont pas tourné"; return 1; }
 }
 
 # Démonstration WebAssembly (MIG-9a) : crate hors workspace, Cargo.lock copié du workspace (mêmes
@@ -271,19 +309,20 @@ etapes_wasm() {
 echo "== tools/ci.sh : journaux dans $sortie"
 if [ "$wasm_seul" = 0 ]; then
   etape fmt oui cargo fmt --all -- --check
-  if [ "$windows" = 0 ]; then
-    bilan+=("vorqalux-desktop : NOT RUN hors Windows (clippy et tests ; moteurs non activés dans ses dépendances)")
-    echo "   vorqalux-desktop : NOT RUN hors Windows (clippy et tests ; moteurs non activés dans ses dépendances)"
+  if [ "${#sans_bureau[@]}" -gt 0 ]; then
+    bilan+=("vorqalux-desktop : NOT RUN sur ce système (clippy et tests ; moteur graphique non activé)")
+    echo "   vorqalux-desktop : NOT RUN sur ce système (clippy et tests ; moteur graphique non activé)"
   fi
-  etape clippy oui cargo clippy --workspace ${hors_windows[@]+"${hors_windows[@]}"} --all-targets --locked --offline -j "$j" -- -D warnings
+  etape clippy oui cargo clippy --workspace ${sans_bureau[@]+"${sans_bureau[@]}"} --all-targets --locked --offline -j "$j" -- -D warnings
   if [ "$rapide" = 1 ]; then
     bilan+=("tests : NOT RUN (--rapide)"); echo "   tests : NOT RUN (--rapide)"
     # Seul essai Rust gardé : le récepteur réel contre l'oracle des petits contenus (ADR 0022).
     etape recepteur_oracle oui cargo test -p vq-rx --test petits_contenus --locked --offline -j "$j"
   else
-    etape tests oui cargo test --workspace ${hors_windows[@]+"${hors_windows[@]}"} --locked --offline --no-fail-fast -j "$j" -- --test-threads="$j"
+    etape tests oui cargo test --workspace ${sans_bureau[@]+"${sans_bureau[@]}"} --locked --offline --no-fail-fast -j "$j" -- --test-threads="$j"
     grep "^test result" "$sortie/tests.txt" \
       | awk '{ok += $4; ko += $6; ig += $8} END {printf "      tests : %d réussis, %d en échec, %d ignorés\n", ok, ko, ig}'
+    [ "${#sans_bureau[@]}" -gt 0 ] || essais_bureau
   fi
   etape check_deps non py tools/check_deps.py
   tail -1 "$sortie/check_deps.txt" | sed 's/^/      /'

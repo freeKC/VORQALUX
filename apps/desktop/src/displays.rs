@@ -113,6 +113,9 @@ impl DisplayInfo {
             ),
             None => w.push("Fréquence variable (VRR) non vérifiée.".into()),
         }
+        if !system::KEEPS_SCREEN_ON {
+            w.push(crate::plain::SCREEN_MAY_SLEEP.into());
+        }
         if let (Some(t), Some(s)) = (self.refresh_hz_exact, self.signal_vsync_hz) {
             if (t - s).abs() > 0.05 * t {
                 w.push(format!(
@@ -186,13 +189,11 @@ pub fn native_id(m: &MonitorHandle) -> String {
 mod tests {
     use super::*;
 
-    /// Textes de la version publiée, entiers : libellé d'un écran et avertissements.
-    #[cfg(windows)]
-    #[test]
-    fn windows_texts_are_those_of_the_published_version() {
-        let d = DisplayInfo {
+    /// Écran d'essai nommé `name` : 3200 × 2000 à 120 Hz, échelle 200 %, principal, HDR actif.
+    fn display(name: &str) -> DisplayInfo {
+        DisplayInfo {
             index: 0,
-            gdi_name: r"\\.\DISPLAY1".into(),
+            gdi_name: name.into(),
             friendly_name: String::new(),
             width: 3200,
             height: 2000,
@@ -208,7 +209,14 @@ mod tests {
             wide_color_enforced: Some(false),
             max_scale: 7,
             adapter_pci: None,
-        };
+        }
+    }
+
+    /// Textes de la version publiée, entiers : libellé d'un écran et avertissements.
+    #[cfg(windows)]
+    #[test]
+    fn windows_texts_are_those_of_the_published_version() {
+        let d = display(r"\\.\DISPLAY1");
         assert_eq!(
             d.label(),
             r"0 : \\.\DISPLAY1 - 3200×2000 px physiques, 120,00 Hz, échelle Windows 200 %, principal"
@@ -231,5 +239,31 @@ mod tests {
                 "Réglage VRR de Windows non défini : fréquence variable non vérifiée."
             ]
         );
+    }
+
+    /// Hors de Windows, les mêmes textes ne nomment jamais Windows, et ce que winit ne dit pas (HDR,
+    /// fréquence variable) est dit non vérifié, pas supposé absent.
+    #[cfg(not(windows))]
+    #[test]
+    fn other_systems_texts_do_not_name_windows() {
+        let mut d = display("DP-1");
+        assert_eq!(
+            d.label(),
+            "0 : DP-1 - 3200×2000 px physiques, 120,00 Hz, échelle 200 %, principal"
+        );
+        for vrr in [None, Some(true)] {
+            for w in d.warnings(vrr) {
+                assert!(!w.contains("Windows"), "{w}");
+            }
+        }
+        d.hdr_enabled = None;
+        let mut expected = vec![
+            "État HDR non vérifié (API indisponible).",
+            "Fréquence variable (VRR) non vérifiée.",
+        ];
+        if !system::KEEPS_SCREEN_ON {
+            expected.push(crate::plain::SCREEN_MAY_SLEEP);
+        }
+        assert_eq!(d.warnings(None), expected);
     }
 }

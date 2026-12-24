@@ -55,6 +55,19 @@ notices (mêmes empreintes que dans le tableau), aucun écart de licence ni de m
 confrontation (listes vides). L'ajout du champ `license` aux `Cargo.toml` du projet n'est pas une
 entrée de l'outil. `--verifier` et `--verifier --strict` rendent 0 (« notices conformes »).
 
+Note du 2026-12-24 (IND-I2-41) : l'outil a un quatrième produit, `vorqalux-linux` (même paquet
+`vorqalux-desktop`, cible `x86_64-unknown-linux-gnu`), avec son propre fichier pour que les notices de
+Windows ne citent rien qui n'y soit pas lié ; préparé, aucun binaire Linux n'est livré. Il n'est pas
+confronté à l'annexe A de `docs/SBOM.md`, qui n'a pas de colonne pour lui (ses crates y sont au § 3).
+Les fichiers archivés, restés à l'état du 2026-12-07 alors que le `Cargo.lock` avait changé, ont été
+régénérés le même jour ; les empreintes et les comptes de ce rapport restent ceux de la première
+génération. État courant : `--verifier`. Un composant lié de plus n'a pas de fichier de licence dans
+son archive (`spirv` 0.4.0, Apache-2.0) : à ajouter au § 11, point 1, avant toute livraison Linux.
+Seconde licence dans `rfd` 0.18.0 : `src/backend/xdg_desktop_portal/window_identifier/LICENSE` (MIT,
+« Copyright (c) 2020 Bilal Elmoussaoui »), module compilé sous Linux seulement ; reproduite dans la
+notice de Linux (table `COMPLEMENTS_PAR_CIBLE` de l'outil), signalée non reproduite dans celle de
+Windows.
+
 ---
 
 ## 1. En bref

@@ -321,24 +321,50 @@ pub fn render_offscreen(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use vorqalux_tx::p0::{FrameState, Lane, Modulator};
 
-    fn device() -> Option<(wgpu::Device, wgpu::Queue, String)> {
+    /// Variable d'environnement qui autorise les essais de rendu à SAUTER (NOT RUN) faute de carte
+    /// graphique ; sans elle, l'absence de carte les fait ÉCHOUER (même règle que
+    /// `VQ_CAPI_SANS_COMPILATEUR` pour le compilateur C : jamais vert en silence).
+    const SKIP_ENV: &str = "VQ_SANS_CARTE_GRAPHIQUE";
+
+    /// Carte graphique de l'essai `test`, sans fenêtre, par le moteur du système
+    /// ([`crate::system::GRAPHICS`]). Aucune n'est utilisable : échec, ou `None` si [`SKIP_ENV`] est
+    /// posée. Dans tous les cas une ligne « essai graphique … » le dit sur la sortie d'erreur,
+    /// écrite sans `eprintln!` pour que cargo ne la retienne pas quand l'essai passe :
+    /// `tools/ci.sh` la relit et porte au bilan la carte employée, ou NOT RUN.
+    pub(crate) fn device(test: &str) -> Option<(wgpu::Device, wgpu::Queue)> {
+        use std::io::Write;
+        let backends = crate::system::GRAPHICS;
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: crate::system::GRAPHICS,
+            backends,
             ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
             power_preference: wgpu::PowerPreference::None,
             ..Default::default()
         }))
-        .ok()?;
-        let name = adapter.get_info().name;
-        let (d, q) =
-            pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).ok()?;
-        Some((d, q, name))
+        .ok();
+        let found = adapter.and_then(|a| {
+            let info = a.get_info();
+            pollster::block_on(a.request_device(&wgpu::DeviceDescriptor::default()))
+                .ok()
+                .map(|dq| (dq, info))
+        });
+        let line = match &found {
+            Some((_, i)) => format!("{} ({:?}, {:?})", i.name, i.backend, i.device_type),
+            None => format!("NOT RUN, aucune carte utilisable par {backends:?}"),
+        };
+        let line = format!("essai graphique {test} : {line}\n");
+        let _ = std::io::stderr().write_all(line.as_bytes());
+        assert!(
+            found.is_some() || std::env::var_os(SKIP_ENV).is_some(),
+            "{} (poser {SKIP_ENV}=1 pour sauter, NOT RUN)",
+            line.trim_end()
+        );
+        found.map(|(dq, _)| dq)
     }
 
     fn random_state(seed: u64) -> FrameState {
@@ -362,11 +388,9 @@ mod tests {
     /// Le rendu GPU hors écran est identique, octet pour octet, au placement CPU de vq-phy.
     #[test]
     fn offscreen_matches_cpu_blit_exactly() {
-        let Some((device, queue, name)) = device() else {
-            eprintln!("aucun adaptateur DX12 : test ignoré");
+        let Some((device, queue)) = device("offscreen_matches_cpu_blit_exactly") else {
             return;
         };
-        eprintln!("adaptateur : {name}");
         for (w, h, scale) in [
             (3200u32, 2000u32, 7u32),
             (1920, 1080, 4),

@@ -32,8 +32,8 @@ doc = false
 #   pollster 0.4.0 : Apache-2.0 OR MIT ;
 #   serde 1.0.229, serde_json 1.0.154, png 0.18.1,
 #   clap 4.5.42 (couleur et suggestions désactivées, comme apps/cli) : MIT OR Apache-2.0.
-# Aucune de ces dépendances n'ouvre de socket : les fonctions « links » (webbrowser) et
-# « clipboard » d'egui-winit sont désactivées, ainsi que les portails XDG/Wayland de rfd.
+# Aucune de ces dépendances n'ouvre de socket sous Windows : les fonctions « links » (webbrowser) et
+# « clipboard » d'egui-winit sont désactivées. Sous Linux, voir la table de cette cible plus bas.
 [dependencies]
 # Façade d'émission : runtime d'émission (MIG-8c, module `runtime` : cadence, producteur FF1,
 # journaux, chemins hors écran), que l'application appelle avec sa plate-forme Windows, et,
@@ -107,6 +107,30 @@ windows-sys = { version = "=0.61.2", features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
+
+# Linux seulement (IND-I2-41) : mêmes crates, mêmes versions, fonctionnalités en plus. Posées par
+# cible : avec `resolver = "2"`, l'arbre de Windows n'en reçoit rien (relevé par `cargo tree`).
+# Moteur graphique Vulkan ; fenêtres X11 (une session Wayland passe par XWayland) ; sélecteur de
+# fichiers par le portail du bureau, sans GTK, avec repli sur le programme `zenity`.
+# Crates nouvelles dans l'arbre de Linux, licences lues dans les sources du registre :
+#   wgpu/vulkan : ash 0.38.0 (MIT OR Apache-2.0), spirv 0.4.0 (Apache-2.0, champ du manifeste :
+#     l'archive n'a pas de fichier de licence) ;
+#   winit/x11 : x11-dl 2.21.0 (MIT), x11rb et x11rb-protocol 0.13.2, as-raw-xcb-connection 1.0.1
+#     (MIT OR Apache-2.0), gethostname 1.1.0 (Apache-2.0) ;
+#   rfd/xdg-portal : pollster 1.0.3 (MIT OR Apache-2.0), à côté de la 0.4.0 de l'application.
+# À la construction seulement : pkg-config 0.3.34 (MIT OR Apache-2.0), dont l'absence sur la machine
+# ne gêne pas. Dans Cargo.lock sans être compilées ici : docs/SBOM.md § 3.
+# Les bibliothèques du système (Vulkan, X11, xkbcommon, D-Bus) sont chargées à l'exécution : aucune
+# n'est liée ni demandée à la construction. Sockets : l'application parle au serveur X11 et à D-Bus,
+# comme toute application de bureau ; ce sont des sockets locaux, sauf si l'utilisateur a lui-même
+# désigné un serveur d'affichage distant (`DISPLAY=hôte:0`).
+[target.'cfg(target_os = "linux")'.dependencies]
+wgpu = { version = "=30.0.2", default-features = false, features = ["vulkan"] }
+winit = { version = "=0.30.13", default-features = false, features = ["x11"] }
+rfd = { version = "=0.18.0", default-features = false, features = ["xdg-portal"] }
+# Déjà tirée par winit/x11, même version, même fonctionnalité : dire quelle bibliothèque du clavier
+# manque avant que winit ne panique faute de l'avoir (`system_absent::windowing_ready`). MIT.
+xkbcommon-dl = { version = "=0.4.2", features = ["x11"] }
 
 [lints]
 workspace = true

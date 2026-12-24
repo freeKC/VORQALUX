@@ -259,12 +259,12 @@ Au redémarrage : queue déchirée tronquée, chunk sans commit revérifiable, j
 
 ### 3.8 Frontière avec le système (`apps/desktop`, `apps/webcam-rx`)
 
-L'application de bureau n'existe que pour Windows. Ce qui dépend du système est rangé derrière deux
+L'application de bureau n'est livrée que pour Windows. Ce qui dépend du système est rangé derrière deux
 frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans toucher au reste :
 
 | Frontière | Fixe | Réalisation Windows | Autres systèmes |
 |---|---|---|---|
-| `apps/desktop/src/system.rs` | horloge des journaux et son nom, écran maintenu allumé, écrans, presse-papiers, navigateur, dossiers à ouvrir, moteur graphique | `win32.rs`, seul fichier de l'application où `unsafe` est admis (DEP-7) | `system_absent.rs` : compile et répond « non disponible sur ce système » |
+| `apps/desktop/src/system.rs` | horloge des journaux et son nom, écran maintenu allumé, écrans, presse-papiers, navigateur, dossiers à ouvrir, moteur graphique | `win32.rs`, seul fichier de l'application où `unsafe` est admis (DEP-7) | `system_absent.rs`, Linux compris : compile et refuse (« pas encore disponible sous Linux », ailleurs « non disponible sur ce système ») |
 | `apps/webcam-rx/src/camera.rs` | noms, modes, relevé, ouverture d'une caméra, arrêt par Ctrl+C | `mf.rs` (Media Foundation), seul module à code non sûr | `camera_absent.rs` : refuse ; le rejeu d'un jeu fonctionne |
 
 - Le choix se fait à la compilation, dans ces deux fichiers seulement. Une macro `contract!` y fixe
@@ -272,9 +272,10 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
   sous Windows.
 - Un essai par application relit le code hors des modules d'essai (`crates/testsupport/garde_systeme.rs`)
   et refuse ailleurs : toute condition `cfg`, `cfg_attr` ou `cfg!` qui nomme une plateforme, `std::os`,
-  `winit::platform`, les bibliothèques `windows`, `windows-sys` et `libc`, une réalisation nommée
-  directement (même par un alias), `wgpu::Backends`, `temp_dir`, un programme lancé, les variables de
-  dossiers. Les exceptions y sont écrites en entier : `main.rs`, `folders.rs`, la déclaration de `mf`
+  `winit::platform`, les bibliothèques `windows`, `windows-sys`, `libc`, `rustix`, `nix`, `zbus` et
+  `objc2`, une réalisation nommée directement (même par un alias), `wgpu::Backends`, `temp_dir`,
+  `home_dir`, un programme lancé, les variables de dossiers. Les commentaires ne comptent pas. Une
+  réalisation nouvelle n'est relevée que si l'essai la nomme : le lot qui l'ajoute ajoute son nom. Les exceptions y sont écrites en entier : `main.rs`, `folders.rs`, la déclaration de `mf`
   et le verrou du magasin de `rx.rs`. C'est une garde textuelle : elle arrête les écritures
   courantes, pas une macro qui les cacherait.
 - Ajouter un système : écrire sa réalisation avec les mêmes fonctions, puis la choisir dans la
@@ -285,10 +286,15 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
   versions publiées, noms de fichiers compris, et un essai les compare aux chemins que vise le
   script de l'installateur (texte lu, aucune désinstallation jouée). Ailleurs, l'application ne choisit jamais le dossier temporaire ; sans dossier personnel
   connu, elle écrit sous le dossier courant.
-- L'application ne se construit pas encore hors Windows. Sous Linux, `winit`, `wgpu` et `rfd` y
-  demandent des fonctionnalités que ses manifestes n'activent pas (IND-I2-41) ; sous macOS, il y
-  manque au moins celle de `wgpu` (IND-I2-46). `system_absent.rs` n'est donc compilé, à ce jour, que
-  dans les essais sous Windows.
+- L'application se construit et passe ses essais sans écran sous Linux (IND-I2-41) ; rien n'y est
+  livré, aucune fenêtre n'y a été ouverte. Ses manifestes activent, pour cette seule cible, `x11` de
+  `winit`, `vulkan` de `wgpu` et `xdg-portal` de `rfd` ; l'arbre de Windows n'en reçoit rien. Vulkan,
+  X11, xkbcommon et D-Bus sont chargés à l'exécution : rien à installer pour construire. Sous macOS,
+  il manque au moins le moteur de `wgpu` (IND-I2-46).
+- Les essais de rendu hors écran écrivent la carte employée, ou NOT RUN (`apps/desktop/src/gpu.rs`,
+  fonction `device` de l'essai) ; `tools/ci.sh` le porte au bilan. Sans carte, ils échouent, sauf si
+  `VQ_SANS_CARTE_GRAPHIQUE` est posée. Les essais qui exigent un serveur
+  d'affichage sont ignorés hors de Windows et joués par `tools/ci.sh` si `DISPLAY` est posée.
 
 ## 4. Identités (RECHERCHE_V3 §3.1)
 

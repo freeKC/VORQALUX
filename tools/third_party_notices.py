@@ -89,6 +89,16 @@ PRODUITS = (
                      "x86_64-pc-windows-msvc)",
      "fichier": "THIRD_PARTY_NOTICES_vorqalux-tx.txt",
      "titre": "application Windows vorqalux (apps/desktop), binaire vorqalux.exe"},
+    # Même application sous Linux (IND-I2-41) : arbre différent, donc notices à part, pour que
+    # celles de Windows ne citent rien qui n'y soit pas lié. Préparées, pas livrées : aucun binaire
+    # Linux n'est distribué à ce jour ; à régénérer sur la machine qui construira le paquet.
+    {"id": "vorqalux-linux", "paquet": "vorqalux-desktop", "dossier": "apps/desktop",
+     "cibles": ("x86_64-unknown-linux-gnu",),
+     "construction": "cargo build --release --offline -p vorqalux-desktop (paquet seul, cible "
+                     "x86_64-unknown-linux-gnu)",
+     "fichier": "THIRD_PARTY_NOTICES_vorqalux-linux.txt",
+     "titre": "application vorqalux pour Linux (apps/desktop), binaire vorqalux, NON LIVRÉE à "
+              "ce jour"},
     {"id": "libvq_ffi-android", "paquet": "vq-ffi", "dossier": "crates/ffi",
      "cibles": ("aarch64-linux-android", "x86_64-linux-android"),
      "construction": "cargo ndk -t arm64-v8a -t x86_64 --platform <API> -o <sortie> build "
@@ -104,6 +114,8 @@ NOTE_CONSTRUCTION = (
     "binaire, et leur liste dépend du système de cette machine (choix décidé le 2026-12-06 par "
     "délégation du propriétaire, révisable par lui). Un binaire construit avec d'autres paquets "
     "dans la même commande (plusieurs -p) peut avoir un arbre différent : régénérer dans ce cas.")
+# Produits confrontés à docs/SBOM.md, dont l'annexe A date du 2026-12-02 : l'application pour Linux
+# n'y a pas de colonne (ses crates sont au § 3 du même document) et n'est donc pas confrontée.
 SBOM_ETIQUETTES = {"vorqalux": "CLI", "vorqalux-tx": "TX", "libvq_ffi-android": "FFI"}
 # docs/SBOM.md a établi la colonne FFI pour aarch64-linux-android seulement.
 SBOM_CIBLE = {"vorqalux": "x86_64-pc-windows-msvc", "vorqalux-tx": "x86_64-pc-windows-msvc",
@@ -119,6 +131,15 @@ COMPLEMENTS = {
         "fonts/Hack-Regular.txt", "fonts/OFL.txt", "fonts/UFL.txt", "fonts/egui-icons.txt",
         "fonts/emoji-icon-font-mit-license.txt"),
     "tracing-core": ("src/spin/LICENSE",),
+}
+
+# Fichiers de licence d'un module compilé pour certaines cibles seulement : reproduits dans les
+# notices des produits de ces cibles, signalés comme non reproduits dans les autres.
+# rfd : module `window_identifier` (tiré d'ashpd), compilé avec le portail du bureau
+# (src/backend.rs), donc sous Linux seulement.
+COMPLEMENTS_PAR_CIBLE = {
+    "rfd": {"src/backend/xdg_desktop_portal/window_identifier/LICENSE":
+            ("x86_64-unknown-linux-gnu",)},
 }
 
 # Composants dont le contenu compilé dépend d'une fonctionnalité cargo. L'outil lit les
@@ -626,7 +647,7 @@ def lire_composant(cargo_home, nom, version, info_verrou):
             candidats.add(rel)
     if comp["license_file"]:
         candidats.add(comp["license_file"].replace("\\", "/"))
-    for rel in COMPLEMENTS.get(nom, ()):
+    for rel in (*COMPLEMENTS.get(nom, ()), *COMPLEMENTS_PAR_CIBLE.get(nom, ())):
         if rel in fichiers.ensemble:
             candidats.add(rel)
         else:
@@ -657,7 +678,7 @@ def lire_composant(cargo_home, nom, version, info_verrou):
     # texte de la licence du code du composant.
     familles_textes = set()
     familles_par_fichier = {}
-    complements = set(COMPLEMENTS.get(nom, ()))
+    complements = {*COMPLEMENTS.get(nom, ()), *COMPLEMENTS_PAR_CIBLE.get(nom, ())}
     for rel, texte in textes.items():
         fam = familles_detectees(texte)
         familles_par_fichier[rel] = fam
@@ -911,6 +932,18 @@ def note_conditionnelle(res, cle):
             + (", ".join(actives) or "aucune") + ")")
 
 
+def vue_produit(c, cibles):
+    """Fiche d'un composant pour un produit : sans les textes des modules qu'aucune de ses cibles
+    ne compile (table COMPLEMENTS_PAR_CIBLE), alors rangés avec les fichiers non reproduits."""
+    hors = {rel for rel, pour in COMPLEMENTS_PAR_CIBLE.get(c["nom"], {}).items()
+            if not set(pour) & set(cibles)}
+    ecartes = sorted(f["fichier"] for f in c["fichiers"] if f["fichier"] in hors)
+    if not ecartes:
+        return c
+    return {**c, "fichiers": [f for f in c["fichiers"] if f["fichier"] not in hors],
+            "autres_fichiers": sorted(c["autres_fichiers"] + ecartes)}
+
+
 def bloc_composant(c, produits_de=None, cibles_de=None, cibles_produit=None, notes=()):
     l = [f"- {c['nom']} {c['version']}"]
     l.append(f"  Licence déclarée : {c['licence_declaree'] or 'aucune'}"
@@ -988,6 +1021,11 @@ def non_couverts(chaine, cibles, internes):
         l.append("- Bibliothèques d'exécution et de démarrage de Microsoft Visual C++ liées par "
                  "l'éditeur de liens MSVC (CRT) : hors cargo tree, conditions de redistribution "
                  "à vérifier (NOT RUN).")
+    if any(c.endswith("-linux-gnu") for c in cibles):
+        l.append("- Bibliothèques du système Linux, fournies par la distribution et non jointes : "
+                 "bibliothèque C (glibc) et libgcc_s liées dynamiquement ; Vulkan, X11 (libX11, "
+                 "libX11-xcb, libxcb, libXcursor, libXi), xkbcommon et D-Bus chargées à "
+                 "l'exécution si elles sont là. Hors cargo tree, licences non relevées (NOT RUN).")
     if any(c.endswith("-linux-android") for c in cibles):
         l.append("- Bibliothèques du NDK Android liées à la .so (libunwind de LLVM, objets de "
                  "démarrage, bibliothèques système dynamiques) : hors cargo tree, à vérifier "
@@ -999,6 +1037,7 @@ def non_couverts(chaine, cibles, internes):
 
 
 def rediger_produit(prod, res, composants, textes_par_id, chaine, android):
+    composants = {k: vue_produit(c, prod["cibles"]) for k, c in composants.items()}
     lies = sorted(k for k, v in res["noeuds"].items() if v["lie"] and k not in res["internes"])
     compil = sorted(k for k, v in res["noeuds"].items()
                     if not v["lie"] and k not in res["internes"])
@@ -1097,7 +1136,7 @@ def rediger_global(resultats, composants, textes_par_id, chaine, android, cargo_
     cles = sorted(presence)
     toutes_cibles = sorted({c for p in PRODUITS for c in p["cibles"]})
     l = ["THIRD_PARTY_NOTICES : global",
-         "Notices des composants tiers de l'ensemble des produits livrés : "
+         "Notices des composants tiers de l'ensemble des produits, livrés ou préparés : "
          + " ; ".join(p["id"] for p in PRODUITS) + ".",
          f"Engendré par tools/third_party_notices.py (format {FORMAT}) ; ne pas modifier à la "
          "main.", f"Cargo.lock (SHA-256) : {cargo_lock}", "",
@@ -1146,6 +1185,8 @@ def confronter_sbom(sbom, resultats, composants):
     res = {"sbom_sha256": sbom["sha256"], "produits": {}, "licences_differentes": [],
            "macros_differentes": []}
     for prod in PRODUITS:
+        if prod["id"] not in SBOM_ETIQUETTES:
+            continue
         tag = SBOM_ETIQUETTES[prod["id"]]
         cible = SBOM_CIBLE[prod["id"]]
         r = resultats[prod["id"]]
@@ -1265,7 +1306,8 @@ def engendrer(racine, cargo, rustc, chaine_imposee=None):
             "comptes_licence_retenue_compilation": compte_par(
                 composants[k]["licence_retenue"] or "aucune" for k in compil),
             "textes_distincts": len({f["id"] for k in lies + compil
-                                     for f in composants[k]["fichiers"]}),
+                                     for f in vue_produit(composants[k],
+                                                          prod["cibles"])["fichiers"]}),
             "construction_supposee": prod["construction"],
             "commandes_fonctionnalites": list(r["commandes_fonctionnalites"]),
             "fonctionnalites_conditionnelles": {

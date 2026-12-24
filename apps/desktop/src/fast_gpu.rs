@@ -392,24 +392,9 @@ impl PlacedLumaPipeline {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::gpu::tests::device;
     use std::sync::Arc;
     use vorqalux_tx::ff1::{Ff1Format, Ff1Geometry, Ff1Renderer};
-
-    fn device() -> Option<(wgpu::Device, wgpu::Queue, String)> {
-        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: crate::system::GRAPHICS,
-            ..wgpu::InstanceDescriptor::new_without_display_handle()
-        });
-        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
-            power_preference: wgpu::PowerPreference::None,
-            ..Default::default()
-        }))
-        .ok()?;
-        let name = adapter.get_info().name;
-        let (d, q) =
-            pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).ok()?;
-        Some((d, q, name))
-    }
 
     /// Rendu hors écran (cible GPU, AUCUNE fenêtre) de l'emplacement `slot` et relecture.
     fn render_readback(
@@ -596,14 +581,12 @@ mod tests {
     /// au coin (37, 21) d'une cible de 1354 × 768 ressort identique pixel pour pixel dans la
     /// trame (R = V = B = luma), et le reste de la cible garde le fond effacé (aucune mise à
     /// l'échelle, aucun débordement), dans les deux emplacements et les deux formats de cible.
-    /// GPU sans fenêtre ; ignoré sans adaptateur DX12.
+    /// GPU sans fenêtre ; sans carte utilisable, échec ou NOT RUN (`device`).
     #[test]
     fn placed_frame_is_exact_and_the_rest_stays_clear() {
-        let Some((device, queue, name)) = device() else {
-            eprintln!("aucun adaptateur DX12 : test ignoré");
+        let Some((device, queue)) = device("placed_frame_is_exact_and_the_rest_stays_clear") else {
             return;
         };
-        eprintln!("adaptateur : {name}");
         let (fw, fh, ox, oy, tw, th) = (1280u32, 720u32, 37u32, 21u32, 1354u32, 768u32);
         let format = Ff1Format {
             width: fw as u16,
@@ -663,15 +646,15 @@ mod tests {
 
     /// Une vraie image FF1 3200 × 2000 (code 1) passe par la texture R8Uint et le shader à
     /// l'échelle 1 et ressort identique, pixel pour pixel (R = V = B = luma, A = 255), dans les
-    /// deux emplacements et les deux formats de cible. GPU sans fenêtre ; ignoré sans
-    /// adaptateur DX12. Ne mesure ni la chaîne d'échange, ni le compositeur, ni l'écran.
+    /// deux emplacements et les deux formats de cible. GPU sans fenêtre ; sans carte
+    /// utilisable, échec ou NOT RUN (`device`). Ne mesure ni la chaîne d'échange, ni le compositeur, ni l'écran.
     #[test]
     fn ff1_luma_reaches_the_target_exactly_at_native_resolution() {
-        let Some((device, queue, name)) = device() else {
-            eprintln!("aucun adaptateur DX12 : test ignoré");
+        let Some((device, queue)) =
+            device("ff1_luma_reaches_the_target_exactly_at_native_resolution")
+        else {
             return;
         };
-        eprintln!("adaptateur : {name}");
         let format = Ff1Format::default_for(3200, 2000);
         let format = Ff1Format { code: 1, ..format };
         let geo = Arc::new(Ff1Geometry::new(format).unwrap());

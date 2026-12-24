@@ -27,6 +27,8 @@ dossier de préparation hors du dépôt, par défaut `$CARGO_TARGET_DIR/windows-
 l'installateur, produite par `apps/desktop/build.rs`) et `preparation.txt` (version, commit,
 SHA-256 de l'exécutable avant signature). Le script s'arrête si l'exécutable contient un chemin du
 poste de construction.
+L'outil des notices traite aussi l'application pour Linux : sur un poste neuf, ou après un changement
+du `Cargo.lock`, lancer d'abord `cargo fetch` (toutes cibles), sinon il s'arrête faute des crates.
 
 ```sh
 bash tools/build-windows-setup.sh --setup <dossier de préparation>

@@ -4,6 +4,10 @@
 //! Les tests qui ouvrent une diffusion plein écran réelle sont marqués `#[ignore]` (ils
 //! occupent les écrans quelques secondes) : `cargo test -p vorqalux-desktop -- --ignored` (paquet
 //! de l'application, nommé `vorqalux-tx` avant MIG-1b ; ce nom désigne désormais la façade).
+//!
+//! Hors de Windows, ceux qui demandent un serveur d'affichage sans rien y ouvrir sont ignorés avec
+//! leur raison (une machine de construction n'en a pas) ; `tools/ci.sh` les joue si `DISPLAY` est
+//! posée, sinon les porte au bilan en NOT RUN.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -72,6 +76,7 @@ fn help_lists_subcommands() {
 }
 
 #[test]
+#[cfg_attr(not(windows), ignore = "NOT RUN : exige un serveur d'affichage")]
 fn displays_json_lists_physical_modes() {
     let out = bin().args(["displays", "--json"]).output().unwrap();
     assert!(
@@ -86,7 +91,12 @@ fn displays_json_lists_physical_modes() {
         assert!(d["width"].as_u64().unwrap() >= 416);
         assert!(d["height"].as_u64().unwrap() >= 224);
         assert!(d["max_scale"].as_u64().unwrap() >= 1);
-        assert!(d["gdi_name"].as_str().unwrap().starts_with("\\\\.\\"));
+        let name = d["gdi_name"].as_str().unwrap();
+        if cfg!(windows) {
+            assert!(name.starts_with("\\\\.\\"));
+        } else {
+            assert!(!name.is_empty());
+        }
     }
     // Lisible aussi en texte.
     let out = bin().arg("displays").output().unwrap();
@@ -104,7 +114,77 @@ fn send_missing_file_fails_cleanly() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("erreur"));
 }
 
+/// Linux sans serveur d'affichage (machine distante, session sans bureau) ou avec un serveur qui ne
+/// répond pas : toute commande qui en veut un s'arrête en erreur lisible, code 1, sans panique ; ce
+/// qui n'en a pas besoin fonctionne (essais hors écran de ce fichier).
+#[cfg(target_os = "linux")]
 #[test]
+fn without_a_display_server_commands_fail_cleanly() {
+    let dir = work_dir("sans_ecran");
+    let f = sample(&dir, 10_000);
+    let fs = f.to_str().unwrap();
+    let cases: [&[&str]; 6] = [
+        &[],
+        &["gui"],
+        &["displays"],
+        &["displays", "--json"],
+        &["send", fs, "--seconds", "1"],
+        &["send", fs, "--profile", "fast", "--duration", "1"],
+    ];
+    for server in [None, Some(":49152")] {
+        for args in cases {
+            let mut cmd = bin();
+            for v in ["DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET"] {
+                cmd.env_remove(v);
+            }
+            if let Some(s) = server {
+                cmd.env("DISPLAY", s);
+            }
+            let out = cmd.args(args).output().unwrap();
+            let err = String::from_utf8_lossy(&out.stderr);
+            assert_eq!(out.status.code(), Some(1), "{server:?} {args:?} : {err}");
+            assert!(
+                err.contains("erreur : boucle d'événements"),
+                "{server:?} {args:?} : {err}"
+            );
+            assert!(!err.contains("panicked"), "{server:?} {args:?} : {err}");
+            // Émission en ligne de commande : l'écran peut s'éteindre, et c'est dit (IND-I2-44).
+            assert_eq!(
+                err.contains("L'écran peut s'éteindre pendant l'émission"),
+                args.first() == Some(&"send"),
+                "{server:?} {args:?} : {err}"
+            );
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Bibliothèque du clavier absente (`libxkbcommon-x11`, chargée à l'exécution) : winit paniquerait ;
+/// l'application la nomme et s'arrête en erreur. Absence imitée par des fichiers vides de même nom,
+/// placés devant dans le chemin de recherche : le chargeur les refuse et s'arrête là.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_missing_keyboard_library_is_named_without_a_panic() {
+    let dir = work_dir("sans_clavier");
+    for f in ["libxkbcommon-x11.so.0", "libxkbcommon-x11.so"] {
+        std::fs::write(dir.join(f), b"").unwrap();
+    }
+    let out = bin()
+        .arg("displays")
+        .env("LD_LIBRARY_PATH", &dir)
+        .output()
+        .unwrap();
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{err}");
+    assert!(
+        err.contains("bibliothèque libxkbcommon-x11 introuvable") && !err.contains("panicked"),
+        "{err}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+#[cfg_attr(not(windows), ignore = "NOT RUN : exige un serveur d'affichage")]
 fn send_unknown_display_fails_before_fullscreen() {
     let dir = work_dir("display");
     let f = sample(&dir, 10_000);

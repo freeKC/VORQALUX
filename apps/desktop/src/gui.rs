@@ -781,6 +781,9 @@ impl GuiState {
                     SurfaceMode::FullScreen => plain::WHERE_FULL_SCREEN,
                     SurfaceMode::Window => plain::WHERE_WINDOW,
                 });
+                if !crate::system::KEEPS_SCREEN_ON {
+                    ui.colored_label(brand::WARNING, plain::SCREEN_MAY_SLEEP);
+                }
                 let d = env.displays.iter().find(|d| d.index == *index);
                 details(ui, "simple_plan", |ui| {
                     if let Some(d) = d {
@@ -2113,6 +2116,11 @@ mod tests {
         ] {
             assert!(t.contains(w), "{w} absent : {t}");
         }
+        assert_eq!(
+            t.contains(plain::SCREEN_MAY_SLEEP),
+            !crate::system::KEEPS_SCREEN_ON,
+            "{t}"
+        );
         assert!(!t.contains("Mode avancé") && !t.contains("Surface"), "{t}");
         assert_eq!(g.countdown, Countdown::Armed);
         g.consent.accept().unwrap();
@@ -2335,7 +2343,8 @@ mod tests {
     }
 
     /// Images de l'écran de fin « Texte reçu » / « Lien reçu » (et de l'écran d'un fichier, pour
-    /// comparaison), dessinées par le vrai rendu de l'application (egui sur wgpu, DirectX 12)
+    /// comparaison), dessinées par le vrai rendu de l'application (egui sur wgpu, moteur du
+    /// système : DirectX 12 sous Windows, Vulkan sous Linux)
     /// dans une texture HORS ÉCRAN puis écrites en PNG : aucune fenêtre, aucune caméra, aucune
     /// émission ; rien n'est copié ni ouvert (gestes espions). Ignoré par défaut :
     /// `VQ_ECRAN_FIN_DIR=<dossier> cargo test -p vorqalux-desktop --bin vorqalux
@@ -2356,7 +2365,7 @@ mod tests {
             power_preference: wgpu::PowerPreference::LowPower,
             ..Default::default()
         }))
-        .expect("adaptateur DX12");
+        .expect("carte graphique utilisable par le moteur du système");
         let (device, queue) =
             pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor::default()))
                 .expect("périphérique");

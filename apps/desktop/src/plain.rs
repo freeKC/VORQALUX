@@ -64,6 +64,10 @@ pub const WHERE_FULL_SCREEN: &str =
     "L'émission occupera tout l'écran sur lequel se trouve cette fenêtre.";
 pub const WHERE_WINDOW: &str =
     "L'émission s'affichera dans une fenêtre, sur l'écran où se trouve cette fenêtre.";
+/// Systèmes où l'application ne sait pas garder l'écran allumé (`crate::system::KEEPS_SCREEN_ON`).
+pub const SCREEN_MAY_SLEEP: &str =
+    "L'écran peut s'éteindre pendant l'émission : avant de démarrer, \
+     désactivez sa mise en veille dans les réglages du système.";
 pub const SENDING: &str = "Émission en cours";
 pub const INSTRUCTION: &str = "Présentez cet écran à la caméra de l'autre appareil. Laissez \
      tourner jusqu'à ce que l'autre appareil affiche « Fichier reçu ».";
@@ -100,8 +104,12 @@ pub const OPENING_CAMERA: &str = "Ouverture de la caméra…";
 pub const STOPPING: &str = "Arrêt en cours…";
 pub const RECEIVE_STOPPED: &str = "Réception arrêtée";
 pub const OPEN_FOLDER: &str = "Ouvrir le dossier";
+pub const FOLDER_NOT_OPENED: &str = "Le dossier n'a pas pu être ouvert. Son emplacement est écrit \
+     ci-dessus.";
 pub const SAVED_IN: &str = "Enregistré dans";
 pub const RECEIVED_FOLDER: &str = "Les fichiers reçus sont rangés dans";
+/// Service de l'écran Recevoir absent de ce système (`crate::system::unavailable`).
+pub const CAMERA_RECEPTION: &str = "Réception par la caméra";
 pub const NO_CAMERA: &str = by_system(NO_CAMERA_WINDOWS, NO_CAMERA_OTHER);
 const NO_CAMERA_WINDOWS: &str =
     "Aucune caméra trouvée : branchez une caméra ou autorisez l'accès à \
@@ -458,6 +466,7 @@ mod tests {
             FLICKER_WARNING,
             WHERE_FULL_SCREEN,
             WHERE_WINDOW,
+            SCREEN_MAY_SLEEP,
             SENDING,
             INSTRUCTION,
             ESC_HINT,
@@ -483,8 +492,10 @@ mod tests {
             STOPPING,
             RECEIVE_STOPPED,
             OPEN_FOLDER,
+            FOLDER_NOT_OPENED,
             SAVED_IN,
             RECEIVED_FOLDER,
+            CAMERA_RECEPTION,
             NO_CAMERA,
             CAMERA_FAILED,
             CAMERA_LOST,
