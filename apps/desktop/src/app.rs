@@ -80,6 +80,10 @@ pub struct Outcome {
     pub stats: Option<LiveStats>,
     pub selftest: Option<SelftestReport>,
     pub error: Option<String>,
+    /// Écran maintenu allumé pendant l'émission ; `None` si elle n'a pas commencé. Windows : le système
+    /// a accepté la demande. macOS : la demande a été faite, toujours vrai, rien n'est relu du
+    /// système. Linux : toujours faux, le service n'existe pas. Dans aucun cas une preuve que l'écran
+    /// est resté allumé.
     pub keep_awake_ok: Option<bool>,
     pub params: Option<BroadcastParams>,
 }

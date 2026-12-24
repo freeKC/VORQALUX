@@ -57,8 +57,8 @@
           "emission": "planned",
           "reception": "planned",
           "note": {
-            "en": "Never built for macOS. The crates were built on a Mac of the Codemagic pipeline, but for the iPhone only (see iOS).",
-            "fr": "Jamais compilées pour macOS. Les crates ont été compilées sur un Mac de la chaîne Codemagic, mais pour l'iPhone seulement (voir iOS)."
+            "en": "Workspace tests passed on an Intel Mac under macOS 10.15 (TEST, 2026-12-24: 1,298 tests passed, 0 failed), among them the test that runs the examples of this page. Never built for Apple Silicon. Nothing is delivered for macOS.",
+            "fr": "Tests du workspace passés sur un Mac Intel sous macOS 10.15 (TEST, 2026-12-24 : 1 298 tests réussis, 0 échec), dont celui qui exécute les exemples de cette page. Jamais compilées pour Apple Silicon. Rien n'est livré pour macOS."
           }
         },
         {
@@ -165,8 +165,8 @@
       "reception": {
         "status": "experimental",
         "summary": {
-          "en": "Library vorqalux_rx, 19 functions vqrx_. Its C example rebuilds the same file as the Rust receiver (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). Since 3.1: YUYV frames, recognition of a received text or link (TEST: Windows with MSVC, 2026-12-21; Linux with gcc 15.2, 2026-12-22). Since 3.2: progress without the padding the receiver already knows (TEST: Windows with MSVC and Linux with gcc 15.2, 2026-12-23). In 3.0, built for iOS arm64 and used by the iPhone application; 3.1 and 3.2 are in the sources only, neither published nor built for iOS. Not built for Android or macOS yet.",
-          "fr": "Bibliothèque vorqalux_rx, 19 fonctions vqrx_. Son exemple C reconstruit le même fichier que le récepteur Rust (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). Depuis la 3.1 : images YUYV, reconnaissance d'un texte ou d'un lien reçu (TEST : Windows avec MSVC, 2026-12-21 ; Linux avec gcc 15.2, 2026-12-22). Depuis la 3.2 : progression sans le bourrage que le récepteur connaît déjà (TEST : Windows avec MSVC et Linux avec gcc 15.2, 2026-12-23). En 3.0, compilée pour iOS arm64 et employée par l'application iPhone ; la 3.1 et la 3.2 ne sont que dans les sources, ni publiées ni compilées pour iOS. Pas encore compilée pour Android ni macOS."
+          "en": "Library vorqalux_rx, 19 functions vqrx_. Its C example rebuilds the same file as the Rust receiver (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). Since 3.1: YUYV frames, recognition of a received text or link (TEST: Windows with MSVC, 2026-12-21; Linux with gcc 15.2, 2026-12-22). Since 3.2: progress without the padding the receiver already knows (TEST: Windows with MSVC and Linux with gcc 15.2, 2026-12-23). In 3.0, built for iOS arm64 and used by the iPhone application; 3.1 and 3.2 are in the sources only, neither published nor built for iOS. Tests of the C interface passed on an Intel Mac under macOS 10.15 with Apple clang 12 (TEST, 2026-12-24); nothing is delivered for macOS. Not built for Android yet.",
+          "fr": "Bibliothèque vorqalux_rx, 19 fonctions vqrx_. Son exemple C reconstruit le même fichier que le récepteur Rust (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). Depuis la 3.1 : images YUYV, reconnaissance d'un texte ou d'un lien reçu (TEST : Windows avec MSVC, 2026-12-21 ; Linux avec gcc 15.2, 2026-12-22). Depuis la 3.2 : progression sans le bourrage que le récepteur connaît déjà (TEST : Windows avec MSVC et Linux avec gcc 15.2, 2026-12-23). En 3.0, compilée pour iOS arm64 et employée par l'application iPhone ; la 3.1 et la 3.2 ne sont que dans les sources, ni publiées ni compilées pour iOS. Essais de l'interface C passés sur un Mac Intel sous macOS 10.15 avec clang 12 d'Apple (TEST, 2026-12-24) ; rien n'est livré pour macOS. Pas encore compilée pour Android."
         }
       },
       "paths": [
@@ -210,8 +210,8 @@
       "emission": {
         "status": "planned",
         "summary": {
-          "en": "No public Swift binding yet. The iPhone application calls the C interface through a Swift layer of its own, which is not shipped as an SDK. Nothing built for macOS.",
-          "fr": "Aucune liaison Swift publique pour l'instant. L'application iPhone appelle l'interface C par une couche Swift qui lui est propre, non livrée comme SDK. Rien de compilé pour macOS."
+          "en": "No public Swift binding yet. The iPhone application calls the C interface through a Swift layer of its own, which is not shipped as an SDK. No Swift binding was built for macOS.",
+          "fr": "Aucune liaison Swift publique pour l'instant. L'application iPhone appelle l'interface C par une couche Swift qui lui est propre, non livrée comme SDK. Aucune liaison Swift construite pour macOS."
         }
       },
       "reception": {

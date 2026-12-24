@@ -330,13 +330,27 @@ pub(crate) mod tests {
     /// `VQ_CAPI_SANS_COMPILATEUR` pour le compilateur C : jamais vert en silence).
     const SKIP_ENV: &str = "VQ_SANS_CARTE_GRAPHIQUE";
 
+    /// Tour d'un essai graphique, gardé jusqu'à la destruction de tout ce qu'il a créé.
+    pub(crate) type Turn = std::sync::MutexGuard<'static, ()>;
+
+    /// Attend que les autres essais graphiques aient fini. Sous Linux, deux instances graphiques
+    /// créées ou détruites en même temps, quand le système déclare plusieurs pilotes Vulkan, font
+    /// tomber le binaire d'essai par moments (IND-I2-52). L'application n'en crée qu'une (`App::new`).
+    pub(crate) fn turn() -> Turn {
+        static TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        // Un essai en échec n'empêche pas les suivants.
+        TURN.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     /// Carte graphique de l'essai `test`, sans fenêtre, par le moteur du système
     /// ([`crate::system::GRAPHICS`]). Aucune n'est utilisable : échec, ou `None` si [`SKIP_ENV`] est
     /// posée. Dans tous les cas une ligne « essai graphique … » le dit sur la sortie d'erreur,
     /// écrite sans `eprintln!` pour que cargo ne la retienne pas quand l'essai passe :
     /// `tools/ci.sh` la relit et porte au bilan la carte employée, ou NOT RUN.
-    pub(crate) fn device(test: &str) -> Option<(wgpu::Device, wgpu::Queue)> {
+    /// Le tour ([`turn`]) vient en premier : à garder sous un nom, il est rendu en dernier.
+    pub(crate) fn device(test: &str) -> Option<(Turn, wgpu::Device, wgpu::Queue)> {
         use std::io::Write;
+        let turn = turn();
         let backends = crate::system::GRAPHICS;
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends,
@@ -364,7 +378,9 @@ pub(crate) mod tests {
             "{} (poser {SKIP_ENV}=1 pour sauter, NOT RUN)",
             line.trim_end()
         );
-        found.map(|(dq, _)| dq)
+        // Avant de rendre le tour : sans carte utilisable, il l'est à la ligne suivante.
+        drop(instance);
+        found.map(|((device, queue), _)| (turn, device, queue))
     }
 
     fn random_state(seed: u64) -> FrameState {
@@ -388,7 +404,7 @@ pub(crate) mod tests {
     /// Le rendu GPU hors écran est identique, octet pour octet, au placement CPU de vq-phy.
     #[test]
     fn offscreen_matches_cpu_blit_exactly() {
-        let Some((device, queue)) = device("offscreen_matches_cpu_blit_exactly") else {
+        let Some((_turn, device, queue)) = device("offscreen_matches_cpu_blit_exactly") else {
             return;
         };
         for (w, h, scale) in [

@@ -4,6 +4,8 @@ __pycache__/
 *.pyc
 /work/
 /.target/
+# Dossiers de construction à part de tools/ci.sh quand CARGO_TARGET_DIR n'est pas posée
+/target-*/
 *.part
 .gradle/
 **/build/

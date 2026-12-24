@@ -7,6 +7,11 @@
 //! est illisible, le binaire est construit sans icône de fichier ; la construction n'échoue
 //! jamais pour cela. Aucune dépendance nouvelle (png, déjà dépendance de l'application, en
 //! dépendance de construction), aucun réseau, rien d'écrit hors de `OUT_DIR`.
+//!
+//! macOS : le cadre `UniformTypeIdentifiers`, que rfd lie, n'existe qu'à partir de macOS 11 ; lié
+//! normalement, il empêche l'application de démarrer sous 10.15 (« Library not loaded »). Il est lié
+//! faiblement : absent, il n'est pas chargé. rfd ne s'en sert que pour ENREGISTRER un fichier avec un
+//! filtre, ce que l'application ne fait pas (essai `unsafe_isolated_and_no_network_api`).
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -26,6 +31,9 @@ fn main() {
     if var("CARGO_CFG_TARGET_OS") == "windows" && var("CARGO_CFG_TARGET_ENV") == "msvc" {
         // Repli silencieux : aucune sortie, aucune erreur.
         let _ = exe_icon();
+    }
+    if var("CARGO_CFG_TARGET_OS") == "macos" {
+        println!("cargo:rustc-link-arg-bins=-Wl,-weak_framework,UniformTypeIdentifiers");
     }
 }
 

@@ -56,7 +56,7 @@ overflow-checks = false
 |---|---|---|
 | Windows 11 x64 | Examples and workspace tests pass (TEST, 2026-12-16) | Same |
 | Linux | Full check suite passed on an Ubuntu machine, workspace tests and the test of these examples included (TEST, 2026-12-17) | Same |
-| macOS | Never built for macOS | Same |
+| macOS | Workspace tests, and the test that runs these examples, passed on an Intel Mac under macOS 10.15 (TEST, 2026-12-24); never built for Apple Silicon | Same |
 | Android | Built inside the app's internal JNI libraries; no public binding | Same |
 | iOS | Built for arm64 inside the static library of the C interface, linked by the iPhone application (version 0.3.2 on the App Store); no public Swift binding | Same |
 | WebAssembly | With `default-features = false` (no threads, no clock reads), as the web sender does; built for `wasm32-unknown-unknown` by the CI | No: `vorqalux-rx` turns on threads and files |

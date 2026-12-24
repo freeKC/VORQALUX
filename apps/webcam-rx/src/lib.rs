@@ -1,8 +1,10 @@
 //! Bibliothèque du récepteur VORQALUX par webcam (Windows, Media Foundation), EXPÉRIMENTAL.
 //!
 //! Capture par la caméra du système, derrière une frontière unique ([`camera`] : Media Foundation
-//! sous Windows, module `mf`, seul module à code non sûr ; refus clair ailleurs), ou source simulée
-//! qui rejoue un jeu `vqlab-capture-1` par la même interface (module `sim`) ;
+//! sous Windows, module `mf` ; V4L2 sous Linux 64 bits, modules `v4l2` et `linux`, écrite et jamais
+//! essayée sur une vraie webcam, non livrée ; refus clair ailleurs), ou source simulée qui rejoue un
+//! jeu `vqlab-capture-1` par la même interface (module `sim`) ; `mf` et `linux` sont les seuls
+//! modules à code non sûr, chacun sur son système ;
 //! réception par la session rapide native de la façade `vorqalux-rx` (module `rx`), la même que
 //! celle du téléphone. Aucun canal retour, aucun accès réseau.
 //!
@@ -17,14 +19,17 @@
 pub mod args;
 pub mod camera;
 pub mod camera_absent;
-// Commandes de la caméra (réglage et remise en état) : employées par la capture (Windows),
-// éprouvées par les tests sur toute plateforme.
+pub mod console;
+// Commandes de la caméra (réglage et remise en état) : employées par la capture, éprouvées par les
+// tests sur toute plateforme.
 pub mod controls;
 #[cfg(test)]
 #[path = "../../../crates/testsupport/garde_systeme.rs"]
 mod garde_systeme;
-// Conversion de luminance et choix du mode : employés par la capture (Windows), éprouvés par
-// les tests sur toute plateforme.
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+pub mod linux;
+// Conversion de luminance et choix du mode : employés par la capture, éprouvés par les tests sur
+// toute plateforme.
 pub mod luma;
 #[cfg(windows)]
 pub mod mf;
@@ -36,6 +41,9 @@ pub mod rx;
 pub mod sim;
 pub mod source;
 pub mod timing;
+// Capture V4L2, partie portable : employée sous Linux, éprouvée par les tests sur toute plateforme
+// contre un faux pilote.
+pub mod v4l2;
 
 use source::FrameSource;
 

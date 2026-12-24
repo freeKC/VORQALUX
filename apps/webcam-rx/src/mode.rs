@@ -69,9 +69,18 @@ pub struct ModeRequest {
 
 /// Mode retenu parmi `modes`, ou refus motivé.
 pub fn choose<'a>(modes: &'a [NativeMode], req: &ModeRequest) -> Result<&'a NativeMode, String> {
+    choose_by(modes, req, NativeMode::subtype_rank)
+}
+
+/// [`choose`] avec les sous-types admis et préférés par `rank` (`None` : non admis).
+fn choose_by<'a>(
+    modes: &'a [NativeMode],
+    req: &ModeRequest,
+    rank: impl Fn(&NativeMode) -> Option<u8>,
+) -> Result<&'a NativeMode, String> {
     let ok: Vec<&NativeMode> = modes
         .iter()
-        .filter(|m| m.subtype_rank().is_some())
+        .filter(|m| rank(m).is_some())
         .filter(|m| {
             req.format
                 .as_ref()
@@ -107,11 +116,11 @@ pub fn choose<'a>(modes: &'a [NativeMode], req: &ModeRequest) -> Result<&'a Nati
             let area = |m: &NativeMode| u64::from(m.width) * u64::from(m.height);
             let key_a = (
                 if req.size.is_none() { area(a) } else { 0 },
-                std::cmp::Reverse(a.subtype_rank()),
+                std::cmp::Reverse(rank(a)),
             );
             let key_b = (
                 if req.size.is_none() { area(b) } else { 0 },
-                std::cmp::Reverse(b.subtype_rank()),
+                std::cmp::Reverse(rank(b)),
             );
             key_a
                 .cmp(&key_b)
@@ -148,10 +157,21 @@ pub fn choose_with_fallbacks<'a>(
     req: &ModeRequest,
     fallbacks: &[ModeRequest],
 ) -> Result<(&'a NativeMode, usize), String> {
+    choose_ranked(modes, req, fallbacks, NativeMode::subtype_rank)
+}
+
+/// [`choose_with_fallbacks`] avec les sous-types admis et préférés par `rank` (`None` : non admis),
+/// pour une capture qui ne lit pas les mêmes que Media Foundation (V4L2 : GREY, et pas le MJPG).
+pub fn choose_ranked<'a>(
+    modes: &'a [NativeMode],
+    req: &ModeRequest,
+    fallbacks: &[ModeRequest],
+    rank: impl Fn(&NativeMode) -> Option<u8>,
+) -> Result<(&'a NativeMode, usize), String> {
     let mut last = Err(String::new());
-    for (rank, r) in std::iter::once(req).chain(fallbacks).enumerate() {
-        match choose(modes, r) {
-            Ok(m) => return Ok((m, rank)),
+    for (served, r) in std::iter::once(req).chain(fallbacks).enumerate() {
+        match choose_by(modes, r, &rank) {
+            Ok(m) => return Ok((m, served)),
             Err(e) => last = Err(e),
         }
     }

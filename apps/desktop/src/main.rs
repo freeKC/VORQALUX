@@ -61,6 +61,8 @@ mod gui;
 mod icon;
 mod icon_pixels;
 mod layout;
+#[cfg(target_os = "macos")]
+mod macos;
 mod overlay;
 mod plain;
 mod progress;

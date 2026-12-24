@@ -68,6 +68,11 @@ Seconde licence dans `rfd` 0.18.0 : `src/backend/xdg_desktop_portal/window_ident
 notice de Linux (table `COMPLEMENTS_PAR_CIBLE` de l'outil), signalée non reproduite dans celle de
 Windows.
 
+Note du 2026-12-24 (IND-I2-46) : cinquième produit, `vorqalux-macos` (même paquet, cible
+`x86_64-apple-darwin`), pour la même raison ; préparé, aucun binaire macOS n'est livré. Dix composants
+liés sous la seule licence MIT n'ont pas de texte dans leur archive (`block2`, `dispatch`, `objc-sys` et
+des crates `objc2`, liste à `docs/SBOM.md` § 3) : à ajouter au § 11, point 1, avant toute livraison macOS.
+
 ---
 
 ## 1. En bref

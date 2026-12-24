@@ -1,4 +1,4 @@
-//! Extraction du plan de luminance (Y) d'une image NV12 ou YUY2, sans rééchelonnage ni
+//! Extraction du plan de luminance (Y) d'une image NV12, YUY2 ou GREY, sans rééchelonnage ni
 //! conversion de valeur : chaque octet Y du pilote est recopié tel quel, dans un plan compact
 //! (`largeur × hauteur` octets, pas de ligne = largeur) que la session rapide prend avec un pas de
 //! pixel de 1.
@@ -7,6 +7,7 @@
 //! |---|---|---|
 //! | NV12 | plan Y de `largeur` octets (puis, après les rangées Y, le plan UV entrelacé) | copie des `largeur` premiers octets de chaque rangée Y |
 //! | YUY2 | `Y0 U Y1 V` répété, `2 × largeur` octets | un octet sur deux (rangs pairs) |
+//! | GREY | plan Y seul, `largeur` octets | copie des `largeur` premiers octets de chaque rangée |
 
 /// Format d'une image non compressée livrée par la capture.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -15,22 +16,25 @@ pub enum PixelFormat {
     Nv12,
     /// 4:2:2 compact : `Y0 U Y1 V`.
     Yuy2,
+    /// Luminance seule, un octet par pixel (V4L2).
+    Grey,
 }
 
 impl PixelFormat {
     /// Octets utiles d'une rangée de `width` pixels (plan Y pour NV12).
     pub fn row_bytes(self, width: usize) -> usize {
         match self {
-            PixelFormat::Nv12 => width,
+            PixelFormat::Nv12 | PixelFormat::Grey => width,
             PixelFormat::Yuy2 => width * 2,
         }
     }
 
-    /// Nom court (sous-type Media Foundation).
+    /// Nom court (sous-type Media Foundation ; `GREY` : V4L2).
     pub fn name(self) -> &'static str {
         match self {
             PixelFormat::Nv12 => "NV12",
             PixelFormat::Yuy2 => "YUY2",
+            PixelFormat::Grey => "GREY",
         }
     }
 }
@@ -39,7 +43,7 @@ impl PixelFormat {
 /// `dst` (`largeur` octets).
 pub fn luma_row(fmt: PixelFormat, src: &[u8], dst: &mut [u8]) {
     match fmt {
-        PixelFormat::Nv12 => dst.copy_from_slice(&src[..dst.len()]),
+        PixelFormat::Nv12 | PixelFormat::Grey => dst.copy_from_slice(&src[..dst.len()]),
         PixelFormat::Yuy2 => {
             for (d, pair) in dst.iter_mut().zip(src.chunks_exact(2)) {
                 *d = pair[0];
@@ -174,6 +178,22 @@ mod tests {
             extract_plane(PixelFormat::Yuy2, &buf, w, h, stride, &mut out).unwrap();
             assert_eq!(out, want, "pas {stride}");
         }
+    }
+
+    #[test]
+    fn grey_luma_is_the_whole_image_with_padding_dropped() {
+        let (w, h) = (5, 3);
+        for stride in [5, 8] {
+            let mut buf = vec![0xEEu8; stride * h];
+            let want: Vec<u8> = (0..(w * h) as u8).collect();
+            for (y, row) in want.chunks_exact(w).enumerate() {
+                buf[y * stride..y * stride + w].copy_from_slice(row);
+            }
+            let mut out = Vec::new();
+            extract_plane(PixelFormat::Grey, &buf, w, h, stride, &mut out).unwrap();
+            assert_eq!(out, want, "pas {stride}");
+        }
+        assert!(extract_plane(PixelFormat::Grey, &[0; 14], w, h, w, &mut Vec::new()).is_err());
     }
 
     #[test]

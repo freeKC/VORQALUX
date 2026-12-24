@@ -264,8 +264,8 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
 
 | Frontière | Fixe | Réalisation Windows | Autres systèmes |
 |---|---|---|---|
-| `apps/desktop/src/system.rs` | horloge des journaux et son nom, écran maintenu allumé, écrans, presse-papiers, navigateur, dossiers à ouvrir, moteur graphique | `win32.rs`, seul fichier de l'application où `unsafe` est admis (DEP-7) | `system_absent.rs`, Linux compris : compile et refuse (« pas encore disponible sous Linux », ailleurs « non disponible sur ce système ») |
-| `apps/webcam-rx/src/camera.rs` | noms, modes, relevé, ouverture d'une caméra, arrêt par Ctrl+C | `mf.rs` (Media Foundation), seul module à code non sûr | `camera_absent.rs` : refuse ; le rejeu d'un jeu fonctionne |
+| `apps/desktop/src/system.rs` | horloge des journaux et son nom, écran maintenu allumé, écrans, presse-papiers, navigateur, dossiers à ouvrir, moteur graphique | `win32.rs`, où `unsafe` est admis (DEP-7) | macOS : `macos.rs` (écran allumé, presse-papiers, lien, dossier ; un seul bloc `unsafe`, compté par un essai), le reste par `system_absent.rs`. Linux et les autres : `system_absent.rs`, qui compile et refuse (« pas encore disponible sous Linux », « sous macOS », ailleurs « non disponible sur ce système ») |
+| `apps/webcam-rx/src/camera.rs` | noms, modes, relevé, ouverture d'une caméra, arrêt par Ctrl+C | `mf.rs` (Media Foundation), seul module à code non sûr | Linux 64 bits : `v4l2.rs` (logique, sans code non sûr, essayée partout contre un faux pilote) et `linux.rs` (appels du noyau, seul module à code non sûr) ; jamais essayé sur une vraie webcam, non livré. Ailleurs, macOS compris (IND-I2-47), `camera_absent.rs` : refuse ; le rejeu d'un jeu fonctionne |
 
 - Le choix se fait à la compilation, dans ces deux fichiers seulement. Une macro `contract!` y fixe
   les types ; elle est contrôlée sur la réalisation de Windows et sur la réalisation absente, même
@@ -276,7 +276,7 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
   `objc2`, une réalisation nommée directement (même par un alias), `wgpu::Backends`, `temp_dir`,
   `home_dir`, un programme lancé, les variables de dossiers. Les commentaires ne comptent pas. Une
   réalisation nouvelle n'est relevée que si l'essai la nomme : le lot qui l'ajoute ajoute son nom. Les exceptions y sont écrites en entier : `main.rs`, `folders.rs`, la déclaration de `mf`
-  et le verrou du magasin de `rx.rs`. C'est une garde textuelle : elle arrête les écritures
+  et de `linux`, et le verrou du magasin de `rx.rs`. C'est une garde textuelle : elle arrête les écritures
   courantes, pas une macro qui les cacherait.
 - Ajouter un système : écrire sa réalisation avec les mêmes fonctions, puis la choisir dans la
   frontière. Les règles que les types ne disent pas (rang des caméras, unité de la pose, remise en
@@ -289,12 +289,17 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
 - L'application se construit et passe ses essais sans écran sous Linux (IND-I2-41) ; rien n'y est
   livré, aucune fenêtre n'y a été ouverte. Ses manifestes activent, pour cette seule cible, `x11` de
   `winit`, `vulkan` de `wgpu` et `xdg-portal` de `rfd` ; l'arbre de Windows n'en reçoit rien. Vulkan,
-  X11, xkbcommon et D-Bus sont chargés à l'exécution : rien à installer pour construire. Sous macOS,
-  il manque au moins le moteur de `wgpu` (IND-I2-46).
+  X11, xkbcommon et D-Bus sont chargés à l'exécution : rien à installer pour construire.
+- Elle se construit et passe ses essais sans écran sous macOS aussi (IND-I2-46), sur un Mac Intel sous
+  10.15 ; rien n'y est livré, aucune fenêtre n'y a été ouverte, arm64 n'a pas été construit. Une seule
+  fonctionnalité pour cette cible : `metal` de `wgpu`. La construction demande les outils en ligne de
+  commande d'Apple avec un SDK 11 au moins (`rfd` lie `UniformTypeIdentifiers`), que `build.rs` lie
+  faiblement : sinon l'exécutable ne démarre pas sous 10.15.
 - Les essais de rendu hors écran écrivent la carte employée, ou NOT RUN (`apps/desktop/src/gpu.rs`,
   fonction `device` de l'essai) ; `tools/ci.sh` le porte au bilan. Sans carte, ils échouent, sauf si
   `VQ_SANS_CARTE_GRAPHIQUE` est posée. Les essais qui exigent un serveur
-  d'affichage sont ignorés hors de Windows et joués par `tools/ci.sh` si `DISPLAY` est posée.
+  d'affichage sont ignorés hors de Windows et joués par `tools/ci.sh` si `DISPLAY` est posée ; sous
+  macOS il les dit NOT RUN, car ils mettraient l'application au premier plan.
 
 ## 4. Identités (RECHERCHE_V3 §3.1)
 

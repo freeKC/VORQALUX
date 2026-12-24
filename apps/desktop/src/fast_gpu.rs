@@ -584,7 +584,8 @@ mod tests {
     /// GPU sans fenêtre ; sans carte utilisable, échec ou NOT RUN (`device`).
     #[test]
     fn placed_frame_is_exact_and_the_rest_stays_clear() {
-        let Some((device, queue)) = device("placed_frame_is_exact_and_the_rest_stays_clear") else {
+        let Some((_turn, device, queue)) = device("placed_frame_is_exact_and_the_rest_stays_clear")
+        else {
             return;
         };
         let (fw, fh, ox, oy, tw, th) = (1280u32, 720u32, 37u32, 21u32, 1354u32, 768u32);
@@ -650,7 +651,7 @@ mod tests {
     /// utilisable, échec ou NOT RUN (`device`). Ne mesure ni la chaîne d'échange, ni le compositeur, ni l'écran.
     #[test]
     fn ff1_luma_reaches_the_target_exactly_at_native_resolution() {
-        let Some((device, queue)) =
+        let Some((_turn, device, queue)) =
             device("ff1_luma_reaches_the_target_exactly_at_native_resolution")
         else {
             return;

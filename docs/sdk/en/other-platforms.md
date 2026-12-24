@@ -34,8 +34,10 @@ the Y plane to reception; which pixel formats each iPhone model delivers has not
 Sending draws from a `CADisplayLink` loop with Metal. A share extension cannot use the camera or
 run long, so both directions live in the app itself.
 
-The Rust crates were built for the iPhone (arm64) on a Mac of the Codemagic pipeline, never for
-macOS.
+The Rust crates were built for the iPhone (arm64) on a Mac of the Codemagic pipeline. For macOS,
+they were built and tried on an Intel Mac under macOS 10.15 (TEST, 2026-12-24), the C interface
+included. No Swift binding was built for macOS, nothing was built for Apple Silicon, and nothing is
+delivered for macOS.
 
 ## Meta Quest 3
 

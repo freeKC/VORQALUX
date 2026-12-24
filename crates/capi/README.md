@@ -50,7 +50,7 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   `tools/ci.sh` à la révision `a161265`, programmes C de la 3.1 compris (1094 essais réussis, 0 en
   échec, 20 ignorés), puis à `4dd187c` (1104 réussis, 0 en échec, 20 ignorés) ; faute de navigateur
   sans tête sur cette machine, les trois étapes qui en demandent un y échouent. NOT RUN pour la
-  3.1 : Clang, macOS, suite XCTest sous iOS, cible 32 bits, vraie webcam en YUY2.
+  3.1 : Clang sous Linux, suite XCTest sous iOS, cible 32 bits, vraie webcam en YUY2.
 - ABI 3.2 (2026-12-23, précision du 2026-12-23 de l'ADR 0018 ; dans les sources seulement) : aucune
   signature, structure ni macro ne change hors `VQ_ABI_MINOR`, et la liste figée des fonctions JNI
   est la même ; en réception, des valeurs changent. `symbols_needed` et `symbols_useful` de
@@ -60,6 +60,7 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   Rien ne change à l'émission. Essai : `small_file_progress_counts_only_what_the_file_needs`
   (`rx/src/tests_abi31.rs`). Essayée sous Windows avec MSVC et sous Linux avec
   gcc 15.2 (`681052d`). NOT RUN pour la 3.2 : tout ce qui l'est pour la 3.1.
+  Essayée le 2026-12-24 sur un Mac Intel (voir « macOS » plus bas).
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :
@@ -82,7 +83,7 @@ C compris (TEST). Pour iOS (arm64), les deux bibliothèques sont compilées en b
 statique par `tools/build-ios-libs.sh` dans la chaîne Codemagic, et l'application iPhone
 (`apps/ios`) les emploie ; les essais de la crate n'y sont pas joués. Android : l'application
 passe par ses propres ponts JNI (`crates/ffi`, `crates/ffi-tx`) ; ces bibliothèques ne sont pas
-encore compilées pour Android, ni pour macOS (NOT RUN).
+encore compilées pour Android (NOT RUN).
 
 Compilateur des essais C (`testsupport/ccomp.rs`) : celui que la crate `cc` trouve pour la cible,
 ou celui que nomme `CC`. Avec Clang, hors Windows (Linux, macOS) : `CC=clang cargo test -p
@@ -92,19 +93,21 @@ Clang de type GNU y recevrait des options d'édition de liens qu'il ne transmet 
 (`CXX=clang++` peut être posée, sans effet). Clang sous Linux : NOT RUN à ce jour, aucun obstacle
 trouvé à la lecture.
 
-macOS : NOT RUN. Aucun essai de cette crate n'a tourné sur macOS, ni sur Mac à puce Apple
-(`aarch64-apple-darwin`) ni sur Mac Intel (`x86_64-apple-darwin`). Les deux triplets sont
+macOS : essayée le 2026-12-24 sur un Mac Intel (`x86_64-apple-darwin`) sous macOS 10.15, avec
+clang 12 des outils en ligne de commande d'Apple : 63 essais réussis, 0 en échec, 0 ignoré, programmes C et
+C++ compris (TEST, IND-I2-46). Rien n'est livré pour macOS. Mac à puce Apple
+(`aarch64-apple-darwin`) : NOT RUN. Les deux triplets sont
 connus des essais depuis IND-I1-34 (avant, toute cible autre que Windows MSVC et Linux x86_64 ou
 aarch64 recevait `x86_64-apple-darwin`, ce qui aurait compilé le programme C pour x86_64 sur un
 Mac à puce Apple ; une cible inconnue fait maintenant échouer l'essai avec un message, ou le
 fait sauter avec `VQ_CAPI_SANS_COMPILATEUR=1`).
-Ce que le code prévoit pour macOS, lu et jamais exécuté : bibliothèque `libvorqalux_rx.dylib`
+Ce que le code emploie sous macOS : bibliothèque `libvorqalux_rx.dylib`
 (et `libvorqalux_tx.dylib`), symboles lus par `nm -gU`, chemin de la bibliothèque passé à
 l'éditeur de liens par `-Wl,-rpath`.
 
 Forme des bibliothèques : `crate-type = ["cdylib"]` seul, exprès (`rx/Cargo.toml`,
 `tx/Cargo.toml`) : le nom de bibliothèque est aussi celui de la façade Rust, et aucune rlib de ce
-nom ne s'ajoute à celle de la façade. Pour Apple, seule la bibliothèque statique de
+nom ne s'ajoute à celle de la façade. Pour l'iPhone, seule la bibliothèque statique de
 `tools/build-ios-libs.sh` (`cargo rustc --crate-type staticlib`, pré-liage `ld -r` par défaut) a
 été essayée, dans l'application iPhone. Un framework dynamique pour iOS ou macOS n'a jamais été
 construit ni essayé (NOT RUN).

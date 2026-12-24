@@ -605,6 +605,14 @@ ligne sur Google Play depuis le 2026-12-23, qui montre l'hôte en minuscules.)
   confirmation sur l'écran réel ; lecture d'écran (le libellé « Copié » est bien celui du bouton
   dans l'arbre d'accessibilité d'egui, mais l'application ne relie pas cet arbre à Windows).
 
+## Gestes sous macOS (2026-12-24, IND-I2-46)
+
+L'application de bureau construite pour macOS, non livrée, réalise les mêmes gestes : copie par
+`NSPasteboard`, où un texte qui contient U+0000 est refusé comme sous Windows, et ouverture par
+`/usr/bin/open`, sans interpréteur de commandes, avec l'adresse que rend `shell_open_request`. La copie a
+été essayée sur un presse-papiers privé et la commande d'ouverture contrôlée sans être lancée ; aucun de ces
+gestes n'a été vu à l'écran.
+
 ## Réalisation du récepteur Web (2026-12-23)
 
 Prototype non publié (`web/receiver`, `crates/web-rx`, `IND-I3-11`) ; essayé sous Node et dans Chrome sans

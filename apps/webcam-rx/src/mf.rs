@@ -57,6 +57,7 @@ use windows::Win32::System::Console::SetConsoleCtrlHandler;
 use windows::Win32::System::Performance::{QueryPerformanceCounter, QueryPerformanceFrequency};
 
 use crate::args::{CameraSel, CaptureRequest, TsChoice};
+use crate::console::say;
 use crate::controls::{read_all, CameraControls, ControlGuard, CtlRange, CtlState, CtlValue, Prop};
 use crate::luma::{extract_plane, extract_rows, PixelFormat};
 use crate::mode::{choose_with_fallbacks, NativeMode};
@@ -437,7 +438,7 @@ pub fn list(only: Option<&CameraSel>) -> Result<serde_json::Value, String> {
     let out = (|| {
         let devs = devices()?;
         if devs.is_empty() {
-            println!(
+            say!(
                 "aucune caméra vue ; accès peut-être refusé par les réglages de confidentialité \
                  (Paramètres > Confidentialité et sécurité > Caméra > « Autoriser les applications \
                  de bureau à accéder à votre caméra »)"
@@ -447,16 +448,16 @@ pub fn list(only: Option<&CameraSel>) -> Result<serde_json::Value, String> {
         let keep = only.map(|s| s.pick(&names)).transpose()?;
         let mut all = Vec::new();
         for (i, d) in devs.iter().enumerate() {
-            println!("[{i}] {}", d.name);
+            say!("[{i}] {}", d.name);
             let mut j = serde_json::json!({"rang": i, "nom": d.name});
             if keep.is_some_and(|k| k != i) {
-                println!("    non activée (--camera)");
+                say!("    non activée (--camera)");
                 all.push(j);
                 continue;
             }
             match activate(d, None) {
                 Err(e) => {
-                    println!("    {e}");
+                    say!("    {e}");
                     j["erreur"] = e.into();
                 }
                 Ok(src) => {
@@ -468,7 +469,7 @@ pub fn list(only: Option<&CameraSel>) -> Result<serde_json::Value, String> {
                                 } else {
                                     ""
                                 };
-                                println!("    type {:>3} : {}{note}", m.index, m.label());
+                                say!("    type {:>3} : {}{note}", m.index, m.label());
                             }
                             j["types"] = modes
                                 .iter()
@@ -476,12 +477,12 @@ pub fn list(only: Option<&CameraSel>) -> Result<serde_json::Value, String> {
                                 .collect();
                         }
                         Err(e) => {
-                            println!("    {e}");
+                            say!("    {e}");
                             j["erreur"] = e.into();
                         }
                     }
                     let c = read_all(&Controls::of(&src));
-                    println!("    commandes : {c}");
+                    say!("    commandes : {c}");
                     j["commandes"] = c;
                     release(d, &src);
                 }

@@ -35,8 +35,10 @@ livrés par chaque modèle d'iPhone n'ont pas été relevés. L'émission dessin
 `CADisplayLink` avec Metal. Une extension de partage ne peut ni employer la caméra ni durer
 longtemps : les deux sens vivent dans l'application.
 
-Les crates Rust ont été compilées pour l'iPhone (arm64) sur un Mac de la chaîne Codemagic, jamais
-pour macOS.
+Les crates Rust ont été compilées pour l'iPhone (arm64) sur un Mac de la chaîne Codemagic. Pour
+macOS, elles ont été compilées et essayées sur un Mac Intel sous macOS 10.15 (TEST, 2026-12-24),
+interface C comprise. Aucune liaison Swift n'a été construite pour macOS, rien ne l'a été pour
+Apple Silicon, et rien n'est livré pour macOS.
 
 ## Meta Quest 3
 

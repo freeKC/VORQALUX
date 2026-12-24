@@ -123,9 +123,9 @@ quand il en a :
 | pollster | 1.0.3 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | Linux, lié (`rfd`) ; la 0.4.0 de l'application reste |
 | pkg-config | 0.3.34 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | Linux, script de construction de `x11-dl` seulement |
 | android_system_properties | 0.1.7 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | nulle part (cible Android de `wgpu`, que l'APK n'emploie pas) |
-| objc2-metal | 0.3.2 | Zlib OR Apache-2.0 OR MIT | aucun | nulle part (cibles Apple) |
-| objc2-quartz-core | 0.3.2 | Zlib OR Apache-2.0 OR MIT | aucun | nulle part (cibles Apple) |
-| raw-window-metal | 1.1.0 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | nulle part (cibles Apple) |
+| objc2-metal | 0.3.2 | Zlib OR Apache-2.0 OR MIT | aucun | macOS, lié (section suivante) |
+| objc2-quartz-core | 0.3.2 | Zlib OR Apache-2.0 OR MIT | aucun | macOS, lié (section suivante) |
+| raw-window-metal | 1.1.0 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | macOS, lié (section suivante) |
 
 - Aucun copyleft. Aucune crate de plus dans l'arbre normal de Windows (`cargo tree --target
   x86_64-pc-windows-msvc -p vorqalux-desktop -e normal` identique avant et après).
@@ -150,6 +150,35 @@ quand il en a :
 - Avant toute livraison Linux : le texte de licence de `spirv` manque dans son archive (IND-I2-45).
 - Notices : `THIRD_PARTY_NOTICES_vorqalux-linux.txt` (`tools/third_party_notices.py`), à part de
   celles de Windows. L'annexe A garde son relevé du 2026-12-02.
+
+### Application de bureau sous macOS (ajout du 2026-12-24, IND-I2-46)
+
+L'application se construit sous macOS (Mac Intel, `x86_64-apple-darwin`) ; aucun binaire macOS n'est
+distribué. Une fonctionnalité est activée pour cette seule cible (`apps/desktop/Cargo.toml`) : `metal`
+de `wgpu`. Elle fait entrer trois paquets dans `Cargo.lock` et compiler trois autres qui y étaient
+déjà. Licences lues dans le `Cargo.toml` de chaque archive du registre et dans ses fichiers :
+
+| Paquet | Version | Licence déclarée | Fichiers de licence dans l'archive | Où il est compilé |
+|---|---|---|---|---|
+| wgpu-core-deps-apple | 30.0.2 | MIT OR Apache-2.0 | `LICENSE.APACHE`, `LICENSE.MIT` | macOS, lié ; nouveau |
+| objc2-core-graphics | 0.3.2 | Zlib OR Apache-2.0 OR MIT | aucun | macOS, lié ; nouveau |
+| objc2-io-surface | 0.3.2 | Zlib OR Apache-2.0 OR MIT | aucun | nulle part (fonctionnalité non activée) ; nouveau |
+| objc2-metal, objc2-quartz-core | 0.3.2 | Zlib OR Apache-2.0 OR MIT | aucun | macOS, liés ; entrés avec Linux |
+| raw-window-metal | 1.1.0 | MIT OR Apache-2.0 | `LICENSE-APACHE`, `LICENSE-MIT` | macOS, lié ; entré avec Linux |
+
+- Aucun copyleft. Aucune crate de plus dans les arbres de Windows et de Linux (`cargo tree`, cinq
+  relevés par cible, identiques avant et après).
+- `libloading` 0.8.9 (ISC, fichier `LICENSE`), déjà liée sous Windows et sous Linux, l'est aussi ici.
+- `objc2` 0.6.5, `objc2-foundation` (MIT) et `objc2-app-kit` 0.3.2 (Zlib OR Apache-2.0 OR MIT), déjà
+  tirées par `rfd` et `wgpu`, sont aussi des dépendances directes pour cette cible : presse-papiers et
+  écran maintenu allumé (`src/macos.rs`). Aucune crate nouvelle.
+- `rfd` lie le cadre `UniformTypeIdentifiers`, absent avant macOS 11 : l'application le lie
+  faiblement (`apps/desktop/build.rs`).
+- Avant toute livraison macOS : dix composants liés sous la seule licence MIT n'ont aucun texte de
+  licence dans leur archive (`block2` 0.5.1 et 0.6.2, `dispatch`, `objc-sys`, `objc2` 0.5.3 et 0.6.5,
+  `objc2-app-kit` 0.2.2, `objc2-encode`, `objc2-foundation` 0.2.2 et 0.3.2) ; MIT exige de
+  reproduire sa mention : à reprendre aux dépôts d'origine (IND-I2-48).
+- Notices : `THIRD_PARTY_NOTICES_vorqalux-macos.txt`, à part des autres.
 
 ### RaptorQ : déclarations publiées à l'IETF (inventaire, pas un avis)
 

@@ -50,17 +50,20 @@ Only the FF1 profile is exposed. The tests of the interface pass on Windows with
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
 2026-12-17, in 3.0). The 3.1 additions have been tried on Windows with MSVC and, on 2026-12-22,
 on Linux with gcc 15.2 (full test suite of the repository, C programs of 3.1 included: 1,094
-tests passed, 0 failed, 20 ignored at revision `a161265`). Not run for 3.1: Clang, macOS, the XCTest
+tests passed, 0 failed, 20 ignored at revision `a161265`). Not run for 3.1: Clang on Linux, the XCTest
 suite on iOS, a 32-bit target, a real YUY2 webcam. Version 3.2 has been tried on
-Windows with MSVC and on Linux with gcc 15.2. In 3.0, the libraries were also built for iOS (arm64), as a static
+Windows with MSVC and on Linux with gcc 15.2. On 2026-12-24, the tests of the interface at version
+3.2, C programs included, passed on an Intel Mac under macOS 10.15 with Apple clang 12 (TEST: 63
+tests passed, 0 failed); Apple Silicon has not been tried, and nothing is delivered for macOS. In 3.0, the libraries were also built for iOS (arm64), as a static
 library, by the pipeline that builds the iPhone application, and that application uses them; 3.1
-and 3.2 have not been built for iOS yet. They have not been built for Android or macOS yet.
+and 3.2 have not been built for iOS yet. They have not been built for Android yet.
 
 Each library crate declares a dynamic library only (`cdylib`, in `crates/capi/rx/Cargo.toml` and
 `crates/capi/tx/Cargo.toml`), on purpose: the library has the same name as the Rust facade crate
 (`vorqalux_rx`, `vorqalux_tx`), and no Rust library (`rlib`) of that name is added next to the
-facade's. On Apple systems, the only form tried is the static library that
-`tools/build-ios-libs.sh` builds for the iPhone application, prelinked by default. A dynamic
+facade's. On the iPhone, the only form tried is the static library that
+`tools/build-ios-libs.sh` builds for the application, prelinked by default; on the Mac, only the
+dynamic library (`.dylib`) used by the tests. A dynamic
 framework for iOS or macOS has never been built or tried.
 
 C++ has nothing of its own yet. The header has `extern "C"` guards and can be included from C++
@@ -433,6 +436,6 @@ memory to free. The library draws nothing, so the flicker warning and the stop c
 
 ## Still to come
 
-Builds for Android and macOS, a static library for Apple shipped apart from the iPhone
+Builds for Android, a delivered build for macOS, a static library for Apple shipped apart from the iPhone
 application (today it is produced by the build script of that application only), and a thin C++
 layer (RAII owners for the handles).

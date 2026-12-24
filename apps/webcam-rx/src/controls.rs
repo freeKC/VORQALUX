@@ -1,9 +1,10 @@
 //! Commandes de la caméra (pose, mise au point, gain) : résolution de la demande d'après la
 //! plage annoncée par le pilote, réglage, et REMISE EN ÉTAT à la fermeture de la source.
 //!
-//! Portable et sans code non sûr : la capture Media Foundation (module `mf`) ne fait
-//! qu'implémenter [`CameraControls`] sur les interfaces de la caméra ; les tests emploient une
-//! caméra fictive. Règles :
+//! Portable et sans code non sûr : chaque capture (modules `mf` et `v4l2`) ne fait qu'implémenter
+//! [`CameraControls`] sur les commandes de la caméra ; les tests emploient une caméra fictive. La
+//! forme des échanges est celle de Windows ; une capture dont le pilote compte ou se règle autrement
+//! le dit par les méthodes facultatives de l'interface (V4L2). Règles :
 //! * Chaque commande demandée est résolue d'après la plage du pilote ([`resolve`]), réglée, et le
 //!   résultat de l'appel est publié (acceptée, refusée, laissée telle quelle et pourquoi). Un
 //!   refus n'arrête jamais la réception.
@@ -31,7 +32,7 @@ impl Prop {
     /// Toutes les commandes, dans l'ordre du réglage.
     pub const ALL: [Prop; 3] = [Prop::Exposure, Prop::Focus, Prop::Gain];
 
-    /// Clé publiée dans le bilan.
+    /// Clé publiée dans le bilan (sauf unité propre au système : [`CameraControls::key`]).
     pub fn key(self) -> &'static str {
         match self {
             Prop::Exposure => "pose_log2_s",
@@ -125,13 +126,30 @@ pub trait CameraControls {
     fn state(&self, p: Prop) -> Result<CtlState, String>;
     /// Règle la commande ; `Err` : refus du pilote, avec le motif.
     fn set(&self, p: Prop, v: CtlValue) -> Result<(), String>;
+    /// Remet la commande dans son état d'avant sa première modification, `before`. À redéfinir si
+    /// [`CtlValue`] ne dit pas tout cet état.
+    fn restore(&self, p: Prop, before: CtlValue) -> Result<(), String> {
+        self.set(p, before)
+    }
+    /// Clé publiée dans le bilan, qui dit l'unité du pilote.
+    fn key(&self, p: Prop) -> &'static str {
+        p.key()
+    }
+    /// Demande traduite dans l'unité du pilote (la pose est demandée en log2 secondes).
+    fn request(&self, _p: Prop, ctl: Ctl) -> Ctl {
+        ctl
+    }
+    /// Ce que l'état de la commande a de propre au pilote, ajouté au relevé.
+    fn details(&self, _p: Prop) -> Option<serde_json::Value> {
+        None
+    }
 }
 
 /// Relevé publiable de toutes les commandes (plages, valeur et mode).
 pub fn read_all(c: &dyn CameraControls) -> serde_json::Value {
     let mut out = serde_json::Map::new();
     for p in Prop::ALL {
-        let v = match c.state(p) {
+        let mut v = match c.state(p) {
             Err(e) => serde_json::json!(e),
             Ok(s) => serde_json::json!({
                 "min": s.range.min, "max": s.range.max, "pas": s.range.step,
@@ -142,7 +160,10 @@ pub fn read_all(c: &dyn CameraControls) -> serde_json::Value {
                 "mode": s.current.map(|c| if c.auto { "auto" } else { "manuel" }),
             }),
         };
-        out.insert(p.key().into(), v);
+        if let (Some(m), Some(d)) = (v.as_object_mut(), c.details(p)) {
+            m.insert("pilote".into(), d);
+        }
+        out.insert(c.key(p).into(), v);
     }
     serde_json::Value::Object(out)
 }
@@ -231,8 +252,12 @@ impl<C: CameraControls> ControlGuard<C> {
     /// réception continue avec ce que la caméra donne.
     pub fn apply(&mut self, requests: &[(Prop, Ctl)]) -> serde_json::Value {
         let mut out = serde_json::Map::new();
-        for &(prop, ctl) in requests {
-            let mut j = serde_json::json!({"demandee": ctl.label()});
+        for &(prop, asked) in requests {
+            let ctl = self.ctl.request(prop, asked);
+            let mut j = serde_json::json!({"demandee": asked.label()});
+            if ctl != asked {
+                j["demandee_au_pilote"] = ctl.label().into();
+            }
             let call = match self.ctl.state(prop) {
                 Err(_) if ctl == Ctl::Unchanged => "non demandée".to_string(),
                 Err(e) => format!("laissée telle quelle : {e}"),
@@ -263,7 +288,7 @@ impl<C: CameraControls> ControlGuard<C> {
                 },
             };
             j["appel"] = call.into();
-            out.insert(prop.key().into(), j);
+            out.insert(self.ctl.key(prop).into(), j);
         }
         serde_json::Value::Object(out)
     }
@@ -285,7 +310,7 @@ impl<C: CameraControls> ControlGuard<C> {
                         "retablie": false,
                         "motif": "état d'avant illisible : non rétablie",
                     }),
-                    Some(b) => match self.ctl.set(c.prop, b) {
+                    Some(b) => match self.ctl.restore(c.prop, b) {
                         Ok(()) => serde_json::json!({
                             "retablie": true,
                             "etat_d_avant": b.json(),
@@ -299,7 +324,7 @@ impl<C: CameraControls> ControlGuard<C> {
                         }),
                     },
                 };
-                out.insert(c.prop.key().into(), j);
+                out.insert(self.ctl.key(c.prop).into(), j);
             }
             serde_json::Value::Object(out)
         };

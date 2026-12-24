@@ -1497,13 +1497,7 @@ impl RecvState {
             }));
             if advanced {
                 if let Some(Ok(modes)) = &self.modes {
-                    choices.extend(
-                        modes
-                            .iter()
-                            .filter(|m| m.subtype_rank().is_some())
-                            .cloned()
-                            .map(FormatChoice::Native),
-                    );
+                    choices.extend(native_choices(modes));
                 }
             }
             egui::ComboBox::from_id_salt("recv_format")
@@ -1533,10 +1527,7 @@ impl RecvState {
                 }
                 match &self.modes {
                     Some(Ok(m)) => {
-                        ui.label(format!(
-                            "{} types annoncés (dans la liste des formats)",
-                            m.len()
-                        ));
+                        ui.label(announced_text(m));
                     }
                     Some(Err(e)) => {
                         ui.colored_label(brand::ERROR, e);
@@ -1798,6 +1789,33 @@ fn retry_or_finish(ui: &mut egui::Ui) -> (bool, bool) {
         (retry, finish)
     })
     .inner
+}
+
+/// Types annoncés que la capture de ce système sait lire, seuls proposés.
+fn native_choices(modes: &[NativeMode]) -> impl Iterator<Item = FormatChoice> + '_ {
+    modes
+        .iter()
+        .filter(|m| vq_webcam_rx::camera::readable(m))
+        .cloned()
+        .map(FormatChoice::Native)
+}
+
+/// Ce que la lecture des types a donné ; dit pourquoi le MJPEG manque à la liste, le cas échéant
+/// (jamais sous Windows, qui le décode).
+fn announced_text(modes: &[NativeMode]) -> String {
+    let n = modes.len();
+    let mjpeg = modes
+        .iter()
+        .filter(|m| m.subtype == "MJPG" && !vq_webcam_rx::camera::readable(m))
+        .count();
+    if mjpeg == 0 {
+        format!("{n} types annoncés (dans la liste des formats)")
+    } else {
+        format!(
+            "{n} types annoncés, dont {mjpeg} en MJPEG, pas encore lisible sur ce système et absent \
+             de la liste des formats"
+        )
+    }
 }
 
 /// Commande de la caméra : inchangée, automatique, manuelle (valeur), ou recommandée
@@ -2379,6 +2397,124 @@ mod tests {
                 panic!("le fil de test s'est terminé sans réponse");
             }
         }
+    }
+
+    /// Outils experts : seuls les types lisibles sur ce système sont proposés. Windows lit le MJPG et
+    /// pas GREY ; Linux, l'inverse, et le texte dit pourquoi le MJPEG manque.
+    #[test]
+    fn only_the_types_this_system_reads_are_offered() {
+        let modes: Vec<NativeMode> = ["MJPG", "YUY2", "GREY", "H264"]
+            .into_iter()
+            .enumerate()
+            .map(|(k, subtype)| NativeMode {
+                index: k as u32,
+                subtype: subtype.into(),
+                width: 640,
+                height: 480,
+                fps_num: 30,
+                fps_den: 1,
+            })
+            .collect();
+        let offered: Vec<String> = native_choices(&modes)
+            .map(|c| match c {
+                FormatChoice::Native(m) => m.subtype,
+                c => panic!("{c:?}"),
+            })
+            .collect();
+        let text = announced_text(&modes);
+        if cfg!(all(target_os = "linux", target_pointer_width = "64")) {
+            assert_eq!(offered, ["YUY2", "GREY"]);
+            assert!(
+                text.contains("dont 1 en MJPEG, pas encore lisible"),
+                "{text}"
+            );
+        } else {
+            assert_eq!(offered, ["MJPG", "YUY2"]);
+            assert_eq!(text, "4 types annoncés (dans la liste des formats)");
+        }
+        let mut st = RecvState::new(wake());
+        st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+        st.modes = Some(Ok(modes));
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(egui::RawInput::default(), |ui| st.ui(ui, true, false));
+        let shown = plain::shapes_text(&out).join("\n").replace('\n', " ");
+        out.drop_without_applying_deltas();
+        assert!(shown.contains("4 types annoncés"), "{shown}");
+    }
+
+    /// Sous Linux, l'écran passe par la vraie capture V4L2 (IND-I2-42) : la liste des caméras n'est
+    /// jamais la réponse « pas de capture sur ce système », et une réception ouvre la source de ce
+    /// système. Caméra d'un rang impossible : aucune n'est démarrée, même s'il y en a une.
+    #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+    #[test]
+    fn the_screen_uses_the_linux_capture() {
+        let mut st = RecvState::new(wake());
+        st.list_cameras();
+        let end = Instant::now() + Duration::from_secs(20);
+        while st.listing && Instant::now() < end {
+            st.poll();
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let cameras = st.cameras.clone().expect("liste rendue");
+        println!("caméras vues : {cameras:?}");
+        if let Err(e) = &cameras {
+            assert!(!crate::system::capture_absent(e), "{e}");
+        }
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            st.ui_simple(ui, false);
+        });
+        let shown = plain::shapes_text(&out).join("\n");
+        out.drop_without_applying_deltas();
+        println!("{shown}");
+        assert!(!shown.contains(crate::system::NOT_AVAILABLE), "{shown}");
+        if !st.has_camera() {
+            assert!(shown.contains(plain::NO_CAMERA), "{shown}");
+        }
+
+        let mut form = RecvForm::new();
+        form.camera = usize::MAX;
+        let mut job = RecvJob::spawn(form.args(false).unwrap(), wake());
+        let end = Instant::now() + Duration::from_secs(20);
+        while !job.finished() && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let e = job.take_outcome().expect("fil fini").unwrap_err();
+        println!("ouverture : {e}");
+        assert!(!crate::system::capture_absent(&e), "{e}");
+        assert!(e.contains("caméra"), "{e}");
+    }
+
+    /// macOS n'a pas encore de capture (IND-I2-47) : par le vrai chemin de l'application, la liste des
+    /// caméras rend la réponse de la réalisation absente, l'écran le dit, et rien de V4L2 n'est
+    /// proposé. À remplacer par le lot qui écrit cette capture.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_screen_says_macos_has_no_capture_yet() {
+        let mut st = RecvState::new(wake());
+        st.list_cameras();
+        let end = Instant::now() + Duration::from_secs(20);
+        while st.listing && Instant::now() < end {
+            st.poll();
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        match st.cameras.as_ref().expect("liste rendue") {
+            Err(e) => assert!(crate::system::capture_absent(e), "{e}"),
+            Ok(c) => panic!("{c:?}"),
+        }
+        let ctx = egui::Context::default();
+        let out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            st.ui_simple(ui, false);
+        });
+        let shown = plain::shapes_text(&out).join("\n");
+        out.drop_without_applying_deltas();
+        let said = "Réception par la caméra : pas encore disponible sous macOS";
+        assert!(shown.contains(said), "{shown}");
+        for no in [plain::NO_CAMERA, plain::RETRY, "V4L2", "Linux"] {
+            assert!(!shown.contains(no), "{no} : {shown}");
+        }
+        assert!(!vq_webcam_rx::camera::FORMATS.contains(&"grey"));
+        assert_eq!(vq_webcam_rx::camera::HELP_NOTE, "");
     }
 
     /// L'écran Recevoir se dessine sans fenêtre ni GPU, dans les deux modes, et n'ouvre pas de

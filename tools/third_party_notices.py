@@ -99,6 +99,15 @@ PRODUITS = (
      "fichier": "THIRD_PARTY_NOTICES_vorqalux-linux.txt",
      "titre": "application vorqalux pour Linux (apps/desktop), binaire vorqalux, NON LIVRÉE à "
               "ce jour"},
+    # Même application sous macOS (IND-I2-46), pour la même raison. Mac Intel seulement : la seule
+    # cible construite et essayée à ce jour.
+    {"id": "vorqalux-macos", "paquet": "vorqalux-desktop", "dossier": "apps/desktop",
+     "cibles": ("x86_64-apple-darwin",),
+     "construction": "cargo build --release --offline -p vorqalux-desktop (paquet seul, cible "
+                     "x86_64-apple-darwin)",
+     "fichier": "THIRD_PARTY_NOTICES_vorqalux-macos.txt",
+     "titre": "application vorqalux pour macOS (apps/desktop), binaire vorqalux, NON LIVRÉE à "
+              "ce jour"},
     {"id": "libvq_ffi-android", "paquet": "vq-ffi", "dossier": "crates/ffi",
      "cibles": ("aarch64-linux-android", "x86_64-linux-android"),
      "construction": "cargo ndk -t arm64-v8a -t x86_64 --platform <API> -o <sortie> build "
@@ -114,8 +123,9 @@ NOTE_CONSTRUCTION = (
     "binaire, et leur liste dépend du système de cette machine (choix décidé le 2026-12-06 par "
     "délégation du propriétaire, révisable par lui). Un binaire construit avec d'autres paquets "
     "dans la même commande (plusieurs -p) peut avoir un arbre différent : régénérer dans ce cas.")
-# Produits confrontés à docs/SBOM.md, dont l'annexe A date du 2026-12-02 : l'application pour Linux
-# n'y a pas de colonne (ses crates sont au § 3 du même document) et n'est donc pas confrontée.
+# Produits confrontés à docs/SBOM.md, dont l'annexe A date du 2026-12-02 : l'application pour Linux et
+# celle pour macOS n'y ont pas de colonne (leurs crates sont au § 3 du même document) et ne sont donc
+# pas confrontées.
 SBOM_ETIQUETTES = {"vorqalux": "CLI", "vorqalux-tx": "TX", "libvq_ffi-android": "FFI"}
 # docs/SBOM.md a établi la colonne FFI pour aarch64-linux-android seulement.
 SBOM_CIBLE = {"vorqalux": "x86_64-pc-windows-msvc", "vorqalux-tx": "x86_64-pc-windows-msvc",
@@ -1026,6 +1036,10 @@ def non_couverts(chaine, cibles, internes):
                  "bibliothèque C (glibc) et libgcc_s liées dynamiquement ; Vulkan, X11 (libX11, "
                  "libX11-xcb, libxcb, libXcursor, libXi), xkbcommon et D-Bus chargées à "
                  "l'exécution si elles sont là. Hors cargo tree, licences non relevées (NOT RUN).")
+    if any(c.endswith("-apple-darwin") for c in cibles):
+        l.append("- Bibliothèques et cadres du système macOS, fournis par Apple avec le système et "
+                 "non joints (libSystem, libobjc, libiconv, AppKit, Metal, QuartzCore et autres) : "
+                 "liés dynamiquement, hors cargo tree, conditions non relevées (NOT RUN).")
     if any(c.endswith("-linux-android") for c in cibles):
         l.append("- Bibliothèques du NDK Android liées à la .so (libunwind de LLVM, objets de "
                  "démarrage, bibliothèques système dynamiques) : hors cargo tree, à vérifier "

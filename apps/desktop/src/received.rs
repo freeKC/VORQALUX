@@ -1835,17 +1835,31 @@ mod tests {
         }
     }
 
-    /// Presse-papiers simulé : prend ce que le vrai prendrait (`system::clipboard_units`, sa
-    /// seule source) et le rend tel qu'un autre programme le lirait.
+    /// Ce que le vrai presse-papiers prendrait, tel qu'un autre programme le lirait. macOS : la vraie
+    /// écriture de l'application, sur un presse-papiers privé. Ailleurs : ce que Windows recevrait
+    /// (`system::clipboard_units`, sa seule source) ; Linux n'a pas encore de presse-papiers.
+    fn clipboard_would_hold(text: &str) -> Option<String> {
+        #[cfg(target_os = "macos")]
+        {
+            crate::macos::copied_to_a_private_board(text)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let units = crate::system::clipboard_units(text)?;
+            let end = units.iter().position(|&u| u == 0).unwrap();
+            Some(String::from_utf16(&units[..end]).unwrap())
+        }
+    }
+
+    /// Presse-papiers simulé : prend ce que le vrai prendrait ([`clipboard_would_hold`]).
     struct ClipSpy(std::sync::Arc<std::sync::Mutex<Option<String>>>);
 
     impl Gestures for ClipSpy {
         fn copy(&mut self, text: &str) -> bool {
-            let Some(units) = crate::system::clipboard_units(text) else {
+            let Some(held) = clipboard_would_hold(text) else {
                 return false;
             };
-            let end = units.iter().position(|&u| u == 0).unwrap();
-            *self.0.lock().unwrap() = Some(String::from_utf16(&units[..end]).unwrap());
+            *self.0.lock().unwrap() = Some(held);
             true
         }
 
@@ -1968,17 +1982,20 @@ mod tests {
                 continue;
             }
             let c = code(&name);
-            let rules: [(&str, &[&str]); 4] = [
+            let rules: [(&str, &[&str]); 7] = [
                 (
                     "open_web_address(",
-                    &["win32.rs", "system_absent.rs", "received.rs"],
+                    &["win32.rs", "macos.rs", "system_absent.rs", "received.rs"],
                 ),
                 (
                     "set_clipboard_text(",
-                    &["win32.rs", "system_absent.rs", "received.rs"],
+                    &["win32.rs", "macos.rs", "system_absent.rs", "received.rs"],
                 ),
                 ("ShellExecute", &["win32.rs", "received.rs"]),
                 ("SetClipboardData", &["win32.rs"]),
+                ("generalPasteboard", &["macos.rs"]),
+                ("setString_forType", &["macos.rs"]),
+                ("/usr/bin/open", &["macos.rs"]),
             ];
             for (needle, allowed) in rules {
                 if !allowed.contains(&name.as_str()) {
@@ -2063,6 +2080,22 @@ mod tests {
         assert_eq!(r.matches("set_clipboard_text(").count(), 1);
         // Le presse-papiers ne reçoit que ce que `clipboard_units` rend.
         assert_eq!(w.matches("clipboard_units(text)").count(), 1);
+        // macOS : un seul accès au presse-papiers général, une seule écriture, U+0000 refusé avant
+        // d'effacer ; un seul programme lancé, l'adresse ne venant que de `shell_open_request`.
+        let m = code("macos.rs");
+        let m = crate::garde_systeme::sans_commentaires(&m);
+        for needle in [
+            "generalPasteboard()",
+            "setString_forType(",
+            "Command::new(",
+            "Command::new(\"/usr/bin/open\")",
+            "shell_open_request(url)",
+        ] {
+            assert_eq!(m.matches(needle).count(), 1, "macos.rs : {needle}");
+        }
+        let write = &m[m.find("fn write_text(").unwrap()..];
+        let refusal = write.find("if text.contains(").unwrap();
+        assert!(refusal < write.find("clearContents()").unwrap());
         // L'adresse confiée au système ne vient que de `CheckedUrl`, qui ne se construit que
         // dans `recheck` après `parse_link`.
         assert_eq!(r.matches("CheckedUrl(l.url)").count(), 1);

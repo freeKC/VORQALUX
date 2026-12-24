@@ -1,6 +1,7 @@
 //! Réalisation ABSENTE de la frontière avec le système ([`crate::system`], qui en fixe le contrat) :
-//! tout système autre que Windows, en attendant la sienne (IND-I2-15, IND-I2-16). C'est celle de
-//! Linux depuis que l'application s'y construit (IND-I2-41), jusqu'à IND-I2-44. Elle compile et
+//! tout système qui n'a pas la sienne (IND-I2-15, IND-I2-16). C'est celle de Linux depuis que
+//! l'application s'y construit (IND-I2-41), jusqu'à IND-I2-44 ; `macos.rs` en reprend ce qu'il ne
+//! réalise pas lui-même. Elle compile et
 //! refuse clairement (sous Linux : « pas encore disponible sous Linux »), sans rien simuler ; ce qui
 //! a un équivalent portable exact l'emploie (horloge `Instant`, nom d'écran de winit, ouverture
 //! simple d'un fichier). Aucun code non sûr. Compilée aussi dans les essais sous Windows, pour que
@@ -22,9 +23,8 @@ pub const FAMILY: Family = if cfg!(target_os = "macos") {
     Family::Xdg
 };
 
-/// Moteur graphique à demander. Linux : Vulkan, activé pour cette seule cible par le manifeste
-/// (IND-I2-41). macOS : Metal, qu'aucun manifeste n'active à ce jour (IND-I2-46) ; aucune carte
-/// n'y serait trouvée.
+/// Moteur graphique à demander, activé pour sa seule cible par le manifeste. Linux : Vulkan
+/// (IND-I2-41). macOS : Metal (IND-I2-46).
 pub const GRAPHICS: wgpu::Backends = if cfg!(target_os = "macos") {
     wgpu::Backends::METAL
 } else {

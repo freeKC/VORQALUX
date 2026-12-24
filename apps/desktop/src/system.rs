@@ -5,10 +5,12 @@
 //! capture de l'écran, presse-papiers, navigateur, dossiers à ouvrir, moteur graphique. Il choisit
 //! UNE réalisation à la compilation :
 //!
-//! * `win32.rs` (Windows) : seule réalisation complète, seul fichier où `unsafe` est admis ;
+//! * `win32.rs` (Windows) : seule réalisation complète ;
+//! * `macos.rs` (macOS, IND-I2-46) : écran maintenu allumé, presse-papiers, lien et dossier à ouvrir ;
+//!   le reste vient de `system_absent.rs`. Avec `win32.rs`, seul fichier où `unsafe` est admis ;
 //! * `system_absent.rs` (tout autre système, Linux compris à ce jour) : compile et refuse avec un
-//!   texte clair ([`unavailable`]), sans rien simuler. Une réalisation pour Linux (IND-I2-44) ou
-//!   macOS la remplacera sans que le reste de l'application change.
+//!   texte clair ([`unavailable`]), sans rien simuler. Une réalisation pour Linux (IND-I2-44) la
+//!   remplacera sans que le reste de l'application change.
 //!
 //! Le contrat commun (noms, types, règles) est fixé ici par la macro `contract!`, contrôlée à la
 //! compilation sur la réalisation choisie et, dans les essais, sur la réalisation absente aussi.
@@ -29,7 +31,9 @@ use vorqalux_tx::runtime::{TxPlatform, TxSoftware, TxThread};
 
 use crate::folders::Family;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+use crate::macos as current;
+#[cfg(not(any(windows, target_os = "macos")))]
 use crate::system_absent as current;
 #[cfg(windows)]
 use crate::win32 as current;
@@ -100,13 +104,16 @@ macro_rules! contract {
 }
 
 contract!(crate::system);
-#[cfg(test)]
+// Sous macOS aussi hors des essais : cette réalisation y est compilée, et sert en partie.
+#[cfg(any(test, target_os = "macos"))]
 contract!(crate::system_absent);
 
-/// Fin du message d'un service absent. Sous Linux, où ces services sont prévus (IND-I2-44), le
-/// texte dit « pas encore ».
+/// Fin du message d'un service absent. Sous Linux (IND-I2-44) et sous macOS (IND-I2-47), où ces
+/// services sont prévus, le texte dit « pas encore ».
 pub const NOT_AVAILABLE: &str = if cfg!(target_os = "linux") {
     "pas encore disponible sous Linux"
+} else if cfg!(target_os = "macos") {
+    "pas encore disponible sous macOS"
 } else {
     "non disponible sur ce système"
 };
@@ -444,6 +451,22 @@ mod tests {
         );
     }
 
+    /// macOS (IND-I2-46) : moteur Metal, présent dans ce binaire, dossiers de la Bibliothèque,
+    /// écran maintenu allumé, et refus qui nomment ce système.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_asks_for_metal_and_names_itself() {
+        assert_eq!(FAMILY, Family::MacOs);
+        assert_eq!(GRAPHICS, wgpu::Backends::METAL);
+        assert!(wgpu::Instance::enabled_backend_features().contains(GRAPHICS));
+        let keeps: bool = KEEPS_SCREEN_ON;
+        assert!(keeps);
+        assert_eq!(
+            unavailable("capture d'écran"),
+            "capture d'écran : pas encore disponible sous macOS"
+        );
+    }
+
     /// Hors des modules d'essai, le choix du système ne se fait que dans la frontière : la garde
     /// commune (`crates/testsupport/garde_systeme.rs`) relève les conditions de plateforme, les
     /// bibliothèques du système, les réalisations nommées directement, le moteur graphique, le
@@ -457,12 +480,25 @@ mod tests {
         let mut files = 0;
         for f in sources(&src) {
             files += 1;
-            let found = constats(&f.code, &["win32", "system_absent", "mf", "camera_absent"]);
+            let found = constats(
+                &f.code,
+                &[
+                    "win32",
+                    "macos",
+                    "system_absent",
+                    "mf",
+                    "linux",
+                    "v4l2",
+                    "camera_absent",
+                ],
+            );
             let expected: &[&str] = match f.nom.as_str() {
-                "system.rs" | "system_absent.rs" | "win32.rs" => continue,
+                "system.rs" | "system_absent.rs" | "win32.rs" | "macos.rs" => continue,
                 // Sous-système de l'exécutable et déclaration des réalisations.
                 "main.rs" => &[
                     "cfg_attr(windows,windows_subsystem=\"windows\")",
+                    "cfg(target_os=\"macos\")",
+                    "macos",
                     "cfg(any(not(windows),test))",
                     "system_absent",
                     "cfg(windows)",

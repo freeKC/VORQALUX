@@ -5,8 +5,8 @@
 //! source simulée qui rejoue un jeu `vqlab-capture-1` par la même interface (module `sim`) ;
 //! réception par la session rapide native de la façade `vorqalux-rx` (module `rx`), la même que
 //! celle du téléphone. Aucun canal retour, aucun accès réseau. Hors Windows, le programme compile
-//! et la source simulée fonctionne ; la capture répond « capture non disponible sur cette
-//! plateforme ».
+//! et la source simulée fonctionne ; la capture n'y est pas livrée (sous Linux, écrite et jamais
+//! essayée sur une vraie webcam ; ailleurs, « capture non disponible sur cette plateforme »).
 //!
 //! Usage : `vq-webcam-rx --help` ; page `apps/webcam-rx/README.md`. Le code est dans la
 //! bibliothèque du paquet (`src/lib.rs`), partagée avec l'écran Recevoir de l'application de
@@ -15,14 +15,16 @@
 use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 
-use vq_webcam_rx::{args, camera, open_source, rx};
+use vq_webcam_rx::{args, camera, console, open_source, rx};
 
 /// Arrêt demandé (Ctrl+C, durée maximale, fichier reconstruit).
 static STOP: AtomicBool = AtomicBool::new(false);
 
 fn install_ctrl_c() {
     if let Err(e) = camera::install_ctrl_c(&STOP) {
-        eprintln!("avertissement : {e} (arrêt par --seconds seulement)");
+        console::err(format_args!(
+            "avertissement : {e} (arrêt par --seconds seulement)"
+        ));
     }
 }
 
@@ -30,7 +32,7 @@ fn main() -> ExitCode {
     let a = match args::parse(std::env::args().skip(1)) {
         Ok(a) => a,
         Err(e) => {
-            eprintln!("{e}");
+            console::err(format_args!("{e}"));
             return ExitCode::from(2);
         }
     };
@@ -38,7 +40,7 @@ fn main() -> ExitCode {
         return match camera::list(a.camera_given.then_some(&a.capture.camera)) {
             Ok(_) => ExitCode::SUCCESS,
             Err(e) => {
-                eprintln!("erreur : {e}");
+                console::err(format_args!("erreur : {e}"));
                 ExitCode::from(rx::exit::ERROR)
             }
         };
@@ -47,7 +49,7 @@ fn main() -> ExitCode {
     let mut src = match open_source(&a) {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("erreur : {e}");
+            console::err(format_args!("erreur : {e}"));
             return ExitCode::from(rx::exit::ERROR);
         }
     };
@@ -60,7 +62,7 @@ fn main() -> ExitCode {
     match r {
         Ok(code) => ExitCode::from(code),
         Err(e) => {
-            eprintln!("erreur : {e}");
+            console::err(format_args!("erreur : {e}"));
             ExitCode::from(rx::exit::ERROR)
         }
     }

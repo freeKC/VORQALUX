@@ -25,6 +25,7 @@ Binaire `vorqalux-tx` (`apps/desktop`), sous-système Windows.
    QueryDisplayConfig comparés à `AdapterInfo`), avec repli sur tout GPU compatible.
    Ajout du 2026-12-24 (IND-I2-41) : sous Linux, où l'application se construit sans être livrée, le
    moteur demandé est **Vulkan** (`apps/desktop/src/system_absent.rs`) ; Windows garde DX12 seul.
+   Même jour (IND-I2-46) : sous macOS, construit et non livré, le moteur demandé est **Metal**.
 2. **Fenêtre de diffusion** : `Fullscreen::Borderless(Some(moniteur))`, sans décoration, créée
    sur le thread principal ; le thread de rendu exige que sa taille soit **exactement** la
    résolution physique de l'écran (attente ≤ 3 s, sinon erreur : protection contre la

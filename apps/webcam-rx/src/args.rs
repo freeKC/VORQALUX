@@ -275,8 +275,10 @@ pub fn parse(argv: impl IntoIterator<Item = String>) -> Result<Args, String> {
             "--fps" => a.capture.mode.fps = Some(positive("--fps", &val()?)?),
             "--format" => {
                 let v = val()?.to_ascii_lowercase();
-                if !matches!(v.as_str(), "nv12" | "yuy2" | "mjpg") {
-                    return Err(format!("--format {v} : nv12, yuy2 ou mjpg"));
+                let known = crate::camera::FORMATS;
+                if !known.contains(&v.as_str()) {
+                    let (last, first) = known.split_last().expect("liste non vide");
+                    return Err(format!("--format {v} : {} ou {last}", first.join(", ")));
                 }
                 a.capture.mode.format = Some(v);
             }
@@ -327,7 +329,7 @@ pub fn parse(argv: impl IntoIterator<Item = String>) -> Result<Args, String> {
                 }
                 a.test_abort_at = Some(v);
             }
-            "-h" | "--help" => return Err(USAGE.into()),
+            "-h" | "--help" => return Err(format!("{USAGE}{}", crate::camera::HELP_NOTE)),
             other => return Err(format!("argument inconnu : {other} (--help)")),
         }
     }
@@ -374,7 +376,9 @@ mod tests {
         assert_eq!(a.capture.focus, Ctl::Unchanged);
         assert_eq!(a.sim_speed, None);
         assert!(p(&["--fps", "-1"]).is_err());
-        assert!(p(&["--format", "rgb"]).is_err());
+        let e = p(&["--format", "rgb"]).unwrap_err();
+        assert!(e.starts_with("--format rgb : nv12, yuy2"), "{e}");
+        assert!(e.ends_with(" ou mjpg"), "{e}");
         assert!(p(&["--expect-sha256", "12"]).is_err());
         assert!(p(&["--bidule"]).is_err());
         assert!(p(&["--store"]).is_err());

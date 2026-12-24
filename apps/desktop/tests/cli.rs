@@ -999,9 +999,14 @@ fn unsafe_isolated_and_no_network_api() {
             .filter(|l| !l.trim_start().starts_with("//"))
             .collect::<Vec<_>>()
             .join("\n");
-        if name != "win32.rs" {
+        if name == "macos.rs" {
+            // La seule fin de l'activité « écran allumé » : son autorisation et son bloc.
+            assert_eq!(code.matches("unsafe").count(), 2, "`unsafe` dans {name}");
+        } else if name != "win32.rs" {
             assert!(!code.contains("unsafe"), "`unsafe` dans {name}");
         }
+        // rfd emploierait alors un cadre absent de macOS 10.15 (build.rs).
+        assert!(!code.contains("save_file"), "enregistrement dans {name}");
         assert!(!code.contains("std::net"), "std::net dans {name}");
         assert!(
             !code.contains("TcpStream") && !code.contains("UdpSocket"),

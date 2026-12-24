@@ -53,20 +53,23 @@ passent sous Windows avec MSVC et sous Linux avec gcc et g++ 15, en `-Wall -Wext
 essais réussis sur une machine Ubuntu le 2026-12-17, en 3.0). Les ajouts de la 3.1 ont été
 essayés sous Windows avec MSVC et, le 2026-12-22, sous Linux avec gcc 15.2 (suite d'essais
 complète du dépôt, programmes C de la 3.1 compris : 1094 essais réussis, 0 en échec, 20 ignorés à
-la révision `a161265`). Non essayés pour la 3.1 : Clang, macOS, la suite XCTest sous iOS, une
+la révision `a161265`). Non essayés pour la 3.1 : Clang sous Linux, la suite XCTest sous iOS, une
 cible 32 bits, une vraie webcam en YUY2. La 3.2 a été essayée sous
-Windows avec MSVC et sous Linux avec gcc 15.2. En 3.0, les bibliothèques ont aussi été
+Windows avec MSVC et sous Linux avec gcc 15.2. Le 2026-12-24, les essais de l'interface en version
+3.2, programmes C compris, sont passés sur un Mac Intel sous macOS 10.15 avec clang 12 d'Apple
+(TEST : 63 essais réussis, 0 en échec) ; Apple Silicon n'a pas été essayé, et rien n'est livré pour
+macOS. En 3.0, les bibliothèques ont aussi été
 compilées pour iOS (arm64), en bibliothèque statique, par la chaîne qui construit l'application
 iPhone, et cette application les emploie ; la 3.1 et la 3.2 ne l'ont pas encore
 été. Elles n'ont pas encore
-été construites pour Android ni pour macOS.
+été construites pour Android.
 
 Chaque crate de bibliothèque ne déclare qu'une bibliothèque dynamique (`cdylib`, dans
 `crates/capi/rx/Cargo.toml` et `crates/capi/tx/Cargo.toml`), et c'est voulu : la bibliothèque
 porte le nom de la crate de façade Rust (`vorqalux_rx`, `vorqalux_tx`), et aucune bibliothèque
-Rust (`rlib`) de ce nom ne s'ajoute à celle de la façade. Sur les systèmes d'Apple, la seule forme
-essayée est la bibliothèque statique que `tools/build-ios-libs.sh` construit pour l'application
-iPhone, pré-liée par défaut. Un framework dynamique pour iOS ou macOS n'a jamais été construit ni
+Rust (`rlib`) de ce nom ne s'ajoute à celle de la façade. Sur l'iPhone, la seule forme
+essayée est la bibliothèque statique que `tools/build-ios-libs.sh` construit pour l'application,
+pré-liée par défaut ; sur le Mac, seulement la bibliothèque dynamique (`.dylib`) des essais. Un framework dynamique pour iOS ou macOS n'a jamais été construit ni
 essayé.
 
 Le C++ n'a rien en propre pour l'instant. L'en-tête porte les gardes `extern "C"` et s'inclut tel
@@ -447,6 +450,6 @@ scintillement et la commande d'arrêt sont à votre charge ([index.md](index.md)
 
 ## Restent à venir
 
-Les constructions Android et macOS, une bibliothèque statique pour Apple livrée hors de
+Les constructions Android, une construction livrée pour macOS, une bibliothèque statique pour Apple livrée hors de
 l'application iPhone (aujourd'hui produite par le script de construction de cette seule
 application), et une fine couche C++ (propriétaires RAII des poignées).

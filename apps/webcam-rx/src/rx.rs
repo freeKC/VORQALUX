@@ -21,6 +21,7 @@ use vorqalux_rx::runtime::fast::{sha256_file, FastFinal, FastFrame, FastSession,
 use vorqalux_rx::runtime::list_sessions;
 
 use crate::args::Args;
+use crate::console::say;
 use crate::luma;
 use crate::record::{DiskWriter, RecordFields};
 use crate::source::FrameSource;
@@ -61,9 +62,17 @@ pub fn merged_config(user: Option<&str>) -> Result<String, String> {
     Ok(base.to_string())
 }
 
-/// Verrou du magasin entre processus (Windows : fichier ouvert sans partage, libéré par le
-/// système à la mort du processus, même brutale). Ailleurs : aucun (bail du seul processus).
-fn lock_store(store: &Path) -> Result<Option<File>, String> {
+/// Verrou tenu pendant une réception.
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+type StoreLock = crate::linux::FileLock;
+/// Verrou tenu pendant une réception.
+#[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
+type StoreLock = File;
+
+/// Verrou du magasin entre processus, libéré par le système à la mort du processus, même brutale
+/// (Windows : fichier ouvert sans partage ; Linux : verrou consultatif du fichier, que cet outil
+/// seul respecte). Ailleurs : aucun (bail du seul processus).
+fn lock_store(store: &Path) -> Result<Option<StoreLock>, String> {
     std::fs::create_dir_all(store).map_err(|e| format!("{} : {e}", store.display()))?;
     #[cfg(windows)]
     {
@@ -85,9 +94,42 @@ fn lock_store(store: &Path) -> Result<Option<File>, String> {
             Err(e) => Err(format!("{} : {e}", p.display())),
         }
     }
-    #[cfg(not(windows))]
+    #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+    {
+        let p = store.join(".verrou-vq-webcam-rx");
+        let f = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(&p)
+            .map_err(|e| format!("{} : {e}", p.display()))?;
+        match crate::linux::try_lock(f) {
+            Ok(Some(held)) => Ok(Some(held)),
+            Ok(None) => Err(format!(
+                "{} : magasin déjà ouvert par un autre processus vq-webcam-rx",
+                store.display()
+            )),
+            Err(e) => Err(format!(
+                "{} : ce système de fichiers ne permet pas de verrouiller le magasin ({e}) ; \
+                 choisir un dossier local",
+                p.display()
+            )),
+        }
+    }
+    #[cfg(not(any(windows, all(target_os = "linux", target_pointer_width = "64"))))]
     {
         Ok(None)
+    }
+}
+
+/// Lève l'arrêt à sa destruction : si le fil de capture panique, le fil de relevé finit, la portée des
+/// fils rend la main et la source est détruite (caméra remise en état).
+struct StopAtEnd<'a>(&'a AtomicBool);
+
+impl Drop for StopAtEnd<'_> {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Release);
     }
 }
 
@@ -385,15 +427,16 @@ pub trait Report: Sync {
     fn confirmed(&self, _manifest_id: &str, _result: Result<(), String>) {}
 }
 
-/// Console du binaire : sorties standard et d'erreur.
+/// Console du binaire : sorties standard et d'erreur ; une sortie fermée ne gêne pas la réception
+/// ([`crate::console`]).
 pub struct Console;
 
 impl Report for Console {
     fn out(&self, line: &str) {
-        println!("{line}");
+        say!("{line}");
     }
     fn err(&self, line: &str) {
-        eprintln!("{line}");
+        crate::console::err(format_args!("{line}"));
     }
 }
 
@@ -690,6 +733,7 @@ pub fn run_with(
         });
 
         // Fil de capture (ce fil).
+        let _stop_at_end = StopAtEnd(stop);
         let mut rank = 0u64;
         loop {
             if stop.load(Ordering::Acquire) {
@@ -1063,7 +1107,7 @@ pub fn run_with(
 /// seulement (mode, cadence mesurée, horodatages, trous, luminance moyenne).
 pub fn probe(src: &mut dyn FrameSource, seconds: f64, stop: &AtomicBool) -> Result<u8, String> {
     let desc = src.desc().clone();
-    println!(
+    say!(
         "essai de capture {seconds:.0} s : {} « {} » {}x{} ; natif {} ; livré {} ; conversion : \
          {} (aucune image enregistrée ni affichée)",
         desc.kind,
@@ -1129,7 +1173,7 @@ pub fn probe(src: &mut dyn FrameSource, seconds: f64, stop: &AtomicBool) -> Resu
         "luminance_moyenne_min": (n > 0).then_some(lum_min),
         "luminance_moyenne_max": (n > 0).then_some(lum_max),
     });
-    println!(
+    say!(
         "{}",
         serde_json::to_string_pretty(&j).map_err(|e| e.to_string())?
     );
@@ -1153,6 +1197,77 @@ mod tests {
         );
         assert!(merged_config(Some("[1]")).is_err());
         assert!(merged_config(Some("{")).is_err());
+    }
+
+    /// Magasin tenu (Windows et Linux) : une seconde ouverture est refusée, puis admise une fois la
+    /// première rendue.
+    #[test]
+    fn a_store_is_held_by_one_reception_at_a_time() {
+        let d = crate::sim::tests::tmp("verrou");
+        let first = lock_store(&d).unwrap();
+        let held = cfg!(any(
+            windows,
+            all(target_os = "linux", target_pointer_width = "64")
+        ));
+        assert_eq!(first.is_some(), held);
+        if held {
+            let e = lock_store(&d).unwrap_err();
+            assert!(e.contains("magasin déjà ouvert"), "{e}");
+        }
+        drop(first);
+        lock_store(&d).unwrap();
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// La capture panique pendant une réception que rien d'autre n'arrête : la panique ressort de
+    /// `run_with` et la source est détruite. Dans un fil à part : un retour du défaut (réception qui
+    /// attend un arrêt que personne ne demande) échoue au délai au lieu de bloquer le banc.
+    #[test]
+    fn a_panic_of_the_capture_ends_the_reception_and_drops_the_source() {
+        use crate::source::{FrameMeta, SourceDesc};
+        struct Silent;
+        impl Report for Silent {
+            fn out(&self, _: &str) {}
+            fn err(&self, _: &str) {}
+        }
+        struct Panics(crate::sim::SimSource, std::sync::mpsc::Sender<&'static str>);
+        impl FrameSource for Panics {
+            fn desc(&self) -> &SourceDesc {
+                self.0.desc()
+            }
+            fn next_frame(
+                &mut self,
+                _: &mut Vec<u8>,
+                _: &AtomicBool,
+            ) -> Result<Option<FrameMeta>, String> {
+                panic!("panique simulée de la capture");
+            }
+        }
+        impl Drop for Panics {
+            fn drop(&mut self) {
+                let _ = self.1.send("source détruite");
+            }
+        }
+        let d = crate::sim::tests::tmp("panique");
+        crate::sim::tests::write_set(&d.join("jeu"), 64, 48, 1, &[]);
+        let sim = crate::sim::SimSource::open(&d.join("jeu"), None).unwrap();
+        let a = Args {
+            store: d.join("magasin"),
+            out: d.join("recus"),
+            ..Args::default()
+        };
+        let (tx, rx) = std::sync::mpsc::channel();
+        let t = std::thread::spawn(move || {
+            let mut src = Panics(sim, tx);
+            let stop = AtomicBool::new(false);
+            run_with(&a, &mut src, &stop, &Silent, Vec::new()).map(|o| o.code)
+        });
+        assert_eq!(
+            rx.recv_timeout(Duration::from_secs(30)),
+            Ok("source détruite")
+        );
+        assert!(t.join().is_err(), "la panique n'est pas cachée");
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]

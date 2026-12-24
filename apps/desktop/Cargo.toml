@@ -132,5 +132,22 @@ rfd = { version = "=0.18.0", default-features = false, features = ["xdg-portal"]
 # manque avant que winit ne panique faute de l'avoir (`system_absent::windowing_ready`). MIT.
 xkbcommon-dl = { version = "=0.4.2", features = ["x11"] }
 
+# macOS seulement (IND-I2-46), sur le même principe : moteur graphique Metal ; fenêtres (AppKit) et
+# sélecteur de fichiers natifs, sans fonctionnalité à activer.
+# Crates nouvelles dans l'arbre de macOS, licences lues dans les sources du registre :
+#   wgpu/metal : wgpu-core-deps-apple 30.0.2 et raw-window-metal 1.1.0 (MIT OR Apache-2.0),
+#     objc2-metal, objc2-quartz-core et objc2-core-graphics 0.3.2 (Zlib OR Apache-2.0 OR MIT, champ du
+#     manifeste : ces archives n'ont pas de fichier de licence), libloading 0.8.9 (ISC, déjà liée sous
+#     Windows et sous Linux).
+# Dans Cargo.lock sans être compilée : objc2-io-surface 0.3.2 (docs/SBOM.md § 3).
+# objc2, objc2-app-kit et objc2-foundation : déjà tirées par rfd et wgpu, mêmes versions, pour
+# src/macos.rs (presse-papiers, écran maintenu allumé) ; aucune crate nouvelle. MIT pour objc2 et
+# objc2-foundation, Zlib OR Apache-2.0 OR MIT pour objc2-app-kit.
+[target.'cfg(target_os = "macos")'.dependencies]
+wgpu = { version = "=30.0.2", default-features = false, features = ["metal"] }
+objc2 = { version = "=0.6.5", default-features = false, features = ["std"] }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSPasteboard"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSProcessInfo", "NSString"] }
+
 [lints]
 workspace = true

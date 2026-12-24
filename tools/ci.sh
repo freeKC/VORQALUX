@@ -72,18 +72,26 @@
 #   Contrôles C de vorqalux.h (essais entete et exemples C de l'étape 3) : sans compilateur C,
 #   échec ; VQ_CAPI_SANS_COMPILATEUR posé autorise leur saut, et le bilan le dit (NOT RUN possible).
 #   Application de bureau (vorqalux-desktop) : dans les étapes 2 et 3 sous Windows et, depuis
-#   IND-I2-41, sous Linux ; écartée ailleurs (NOT RUN écrit au bilan). Le bilan dit quelle carte
+#   IND-I2-41, sous Linux, depuis IND-I2-46, sous macOS ; écartée ailleurs (NOT RUN écrit au bilan). Le bilan dit quelle carte
 #   graphique a servi aux essais de rendu hors écran. Sans carte : échec ; VQ_SANS_CARTE_GRAPHIQUE
 #   posée autorise leur saut, et le bilan le dit (NOT RUN). Sous Linux,
 #   les essais qui exigent un serveur d'affichage ne tournent que si DISPLAY est posée (étape
-#   bureau_ecran), sinon NOT RUN au bilan. Aucun de ces essais ne montre une fenêtre.
-#   Hors Windows : python3 à défaut de python ; une étape sans navigateur sans tête reste en échec,
+#   bureau_ecran), sinon NOT RUN au bilan. Aucun de ces essais ne montre une fenêtre. Sous macOS,
+#   ils sont toujours NOT RUN ici : ils mettraient l'application au premier plan.
+#   Hors Windows : python3 à défaut de python 3 ; une étape sans navigateur sans tête reste en échec,
 #   marquée NOT RUN.
+#   macOS (IND-I2-46) : une étape dont l'outil manque (Node, cible wasm32 de Rust, Python 3.11) est
+#   NOT RUN avec sa raison, sans compter comme échec ; si rien d'autre n'échoue, le script rend 2.
+#   Ailleurs, l'absence de ces outils reste un échec.
 #
 # --wasm-seul : étape 6 seule (démonstration WebAssembly en une commande). -j N : parallélisme de
 # cargo et des tests (défaut 4). --sortie : dossier des journaux (défaut : un
 # dossier temporaire, affiché). Le répertoire de construction est celui de l'environnement
-# (CARGO_TARGET_DIR, sinon celui de tools/env.sh). Code de retour : 0 si tout passe, 1 sinon ; le
+# (CARGO_TARGET_DIR, sinon celui de tools/env.sh). Code de retour : 0 si tout passe, 1 si une étape
+# échoue, 2 sous macOS si rien n'échoue mais qu'au moins une étape est NOT RUN faute de Node, de la
+# cible wasm32 ou de Python 3.11. Une étape sans navigateur sans tête, marquée NOT RUN elle aussi,
+# compte comme un échec (code 1), sur tout système. Les NOT RUN restants (sdk_jvm sans Java,
+# bureau_ecran, --rapide, essais sautés par une variable) ne changent pas le code : lire le bilan. Le
 # bilan liste chaque étape avec son code. Hors de ce script : bancs et labo (hors workspace),
 # application Android (gradle ; seul l'essai JVM du SDK est ici), relevé des empreintes (tools/empreintes_reference.py).
 set -uo pipefail
@@ -106,29 +114,56 @@ case "$j" in ''|*[!0-9]*) echo "-j : entier attendu" >&2; exit 64 ;; esac
 cd "$depot" || exit 1
 # shellcheck disable=SC1091
 source tools/env.sh > /dev/null 2>&1 || true
+# Journaux de cargo sans couleur : compte_essais y reconnaît les lignes « Running ».
+export CARGO_TERM_COLOR=never
 [ -n "$sortie" ] || sortie="$(mktemp -d)"
 mkdir -p "$sortie" || exit 1
-# Hors Windows : python, sinon python3 (Linux et macOS récents n'ont souvent que python3) ; une
+# Hors Windows : python, sinon python3 (Linux et macOS récents n'ont souvent que python3 ; le python
+# de macOS 10.15 est un Python 2) ; une
 # commande python qui le relaie est mise en tête du PATH pour les scripts appelés (build-web.sh).
-# vorqalux-desktop se construit sous Windows et sous Linux (IND-I2-41 : x11 de winit, vulkan de wgpu,
+# vorqalux-desktop se construit sous Windows, sous Linux (IND-I2-41 : x11 de winit, vulkan de wgpu,
 # xdg-portal de rfd, qui n'emploie pas GTK ; bibliothèques du système chargées à l'exécution, aucun
-# fichier de développement à installer). Ailleurs il est écarté de clippy et des tests : sous macOS
-# (IND-I2-46), wgpu n'a pas de moteur (metal).
-windows=0 linux=0
-case "$(uname -s 2> /dev/null)" in MINGW*|MSYS*|CYGWIN*) windows=1 ;; Linux) linux=1 ;; esac
+# fichier de développement à installer) et sous macOS (IND-I2-46 : metal de wgpu ; outils en ligne de
+# commande d'Apple, SDK 11 au moins). Ailleurs il est écarté de clippy et des tests.
+windows=0 linux=0 mac=0
+case "$(uname -s 2> /dev/null)" in MINGW*|MSYS*|CYGWIN*) windows=1 ;; Linux) linux=1 ;; Darwin) mac=1 ;; esac
 sans_bureau=()
-if [ "$windows" = 0 ] && ! command -v python > /dev/null 2>&1 && command -v python3 > /dev/null 2>&1; then
+if [ "$windows" = 0 ] && command -v python3 > /dev/null 2>&1 \
+  && ! python -c 'import sys; sys.exit(sys.version_info[0] != 3)' > /dev/null 2>&1; then
   mkdir -p "$sortie/.python" || exit 1
   printf '#!/bin/sh\nexec python3 "$@"\n' > "$sortie/.python/python" && chmod +x "$sortie/.python/python" || exit 1
   export PATH="$sortie/.python:$PATH"
-  echo "   python absent : python3 employé à sa place"
+  echo "   python 3 absent sous le nom python : python3 employé à sa place"
 fi
-[ "$windows" = 1 ] || [ "$linux" = 1 ] || sans_bureau=(--exclude vorqalux-desktop)
+[ "$windows" = 1 ] || [ "$linux" = 1 ] || [ "$mac" = 1 ] || sans_bureau=(--exclude vorqalux-desktop)
 py() { PYTHONIOENCODING=utf-8 python -I -B -X utf8 "$@"; }
 
 echecs=0
 bilan=()
 non_executees=0
+sans_outil=0
+# Sous macOS seulement : raison qui empêche une étape de tourner, d'après les outils qu'elle exige
+# (node, wasm32, python311) ; vide si rien ne manque, et toujours vide ailleurs.
+manque() {
+  [ "$mac" = 1 ] || return 0
+  local o
+  for o in $1; do
+    case "$o" in
+      node) command -v node > /dev/null 2>&1 || { echo "Node absent"; return; } ;;
+      wasm32) [ -d "$(rustc --print target-libdir --target wasm32-unknown-unknown 2> /dev/null)" ] \
+        || { echo "cible Rust wasm32-unknown-unknown absente"; return; } ;;
+      python311) py -c 'import tomllib' > /dev/null 2>&1 \
+        || { echo "Python 3.11 exigé, $(py -c 'import platform; print(platform.python_version())') trouvé"; return; } ;;
+    esac
+  done
+}
+etape_si() {  # etape_si "<outils exigés>" <nom> <bloquant> <commande…> : etape, ou NOT RUN (manque)
+  local raison; raison="$(manque "$1")"; shift
+  if [ -z "$raison" ]; then etape "$@"; return; fi
+  sans_outil=$((sans_outil + 1))
+  : > "$sortie/$1.txt"
+  bilan+=("$1 : NOT RUN ($raison)"); echo "   $1 : NOT RUN ($raison)"
+}
 etape() {  # etape <nom> <bloquant oui|non> <commande…>
   local nom=$1 bloquant=$2 rc=0 note=""; shift 2
   "$@" > "$sortie/$nom.txt" 2>&1 || rc=$?
@@ -141,6 +176,24 @@ etape() {  # etape <nom> <bloquant oui|non> <commande…>
   fi
   bilan+=("$nom : code $rc$([ "$bloquant" = oui ] || echo ' (information)')$note")
   echo "   $nom : code $rc$note"
+}
+
+# Décompte des essais. Un binaire d'essai tombé en route (plantage, arrêt par un signal) n'écrit pas
+# son « test result » : ses essais manquent au décompte, qui dirait « 0 en échec ». Chaque lancement
+# annoncé par cargo sans résultat est donc nommé, ici et au bilan.
+compte_essais() {  # compte_essais <journal de cargo test>
+  local tombes ligne
+  awk '/^test result/ {ok += $4; ko += $6; ig += $8}
+    END {printf "      tests : %d réussis, %d en échec, %d ignorés\n", ok, ko, ig}' "$1"
+  tombes="$(awk '
+    function clot() { if (nom != "") { printf "%s%s", sep, nom; sep = " ; " } nom = "" }
+    /^ +Running / || /^ +Doc-tests / { clot(); nom = $0; sub(/^ +/, "", nom); sub(/ \(.*[\/\\]/, " (", nom) }
+    /^test result/ { nom = "" }
+    END { clot() }' "$1")"
+  [ -n "$tombes" ] || return 0
+  ligne="tests : binaire d'essai TOMBÉ avant son résultat, essais absents du décompte : $tombes ; $(
+    grep -o '([^()]*signal[^()]*)\|(exit code: 0x[^()]*)' "$1" | sort -u | paste -sd ' ' -)"
+  bilan+=("$ligne"); echo "      $ligne"
 }
 
 # Essais de l'application de bureau dont le résultat dépend de la machine : cartes graphiques lues
@@ -158,6 +211,10 @@ essais_bureau() {
     ligne="essais graphiques du bureau : $(printf '%s\n' "$lus" | wc -l | tr -d ' ') exécutés hors écran, carte : $(printf '%s\n' "$lus" | sed 's/^essai graphique [^ ]* : //' | sort -u | paste -sd ';' -)"
   fi
   bilan+=("$ligne"); echo "   $ligne"
+  if [ "$mac" = 1 ]; then
+    ligne="bureau_ecran : NOT RUN (macOS : ces essais mettent l'application au premier plan ; en séance)"
+    bilan+=("$ligne"); echo "   $ligne"
+  fi
   [ "$linux" = 1 ] || return 0
   if [ -n "${DISPLAY:-}" ]; then
     etape bureau_ecran oui essais_bureau_ecran
@@ -223,8 +280,13 @@ sdk_jvm() {
     END { printf "essais JVM du SDK : %d, ignorés %d, échecs %d\n", t, s, f; exit !(t > 0 && s == 0 && f == 0) }'
 }
 sdk_prerequis() {  # vide si l'étape peut tourner, sinon la raison du NOT RUN
-  [ -x apps/android/gradlew ] || { echo "apps/android/gradlew absent"; return; }
+  [ -x apps/android/gradlew ] || { echo "apps/android/gradlew absent ou non exécutable"; return; }
   if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" -o -x "$JAVA_HOME/bin/java.exe" ]; then return; fi
+  # macOS : /usr/bin/java existe toujours et, sans Java, ouvre une boîte de dialogue ; ne pas l'appeler.
+  if [ "$mac" = 1 ]; then
+    /usr/libexec/java_home > /dev/null 2>&1 || echo "Java absent"
+    return
+  fi
   command -v java > /dev/null 2>&1 || echo "Java absent (ni JAVA_HOME ni java)"
 }
 
@@ -283,26 +345,26 @@ web_exemples() {
 etapes_wasm() {
   local c
   for c in vq-wire vq-content vq-fountain vq-frame vq-softfec vq-p0 vq-ff1 vq-sched vq-phy vq-fast vq-rx vq-abi vorqalux-tx; do
-    etape "wasm_$c" oui cargo build -p "$c" --target wasm32-unknown-unknown --no-default-features \
+    etape_si "wasm32" "wasm_$c" oui cargo build -p "$c" --target wasm32-unknown-unknown --no-default-features \
       --locked --offline -j "$j"
   done
   etape wasm_smoke_natif oui smoke_natif
-  etape wasm_smoke_module oui smoke_module
-  etape wasm_smoke_node oui smoke_node
+  etape_si "wasm32" wasm_smoke_module oui smoke_module
+  etape_si "wasm32 node" wasm_smoke_node oui smoke_node
   tail -1 "$sortie/wasm_smoke_node.txt" | sed 's/^/      /'
-  etape web_natif oui web_natif
-  etape web_module oui web_module
-  etape web_node oui web_node
+  etape_si "wasm32" web_natif oui web_natif
+  etape_si "wasm32" web_module oui web_module
+  etape_si "wasm32 node" web_node oui web_node
   tail -1 "$sortie/web_node.txt" | sed 's/^/      /'
-  etape web_aller_retour oui web_aller_retour
+  etape_si "wasm32 node" web_aller_retour oui web_aller_retour
   tail -1 "$sortie/web_aller_retour.txt" | sed 's/^/      /'
-  etape web_paquet oui web_paquet
+  etape_si "wasm32 node" web_paquet oui web_paquet
   grep -E '^vorqalux-sender-.*\.zip' "$sortie/web_paquet.txt" | sed 's/^/      /'
-  etape web_page oui web_page
+  etape_si "wasm32 node" web_page oui web_page
   tail -1 "$sortie/web_page.txt" | sed 's/^/      /'
-  etape web_exemples oui web_exemples
+  etape_si "wasm32 node" web_exemples oui web_exemples
   tail -1 "$sortie/web_exemples.txt" | sed 's/^/      /'
-  etape web_rx oui bash tools/build-web-rx.sh --controles --tx "$module_web" -j "$j"
+  etape_si "wasm32 node" web_rx oui bash tools/build-web-rx.sh --controles --tx "$module_web" -j "$j"
   tail -1 "$sortie/web_rx.txt" | sed 's/^/      /'
 }
 
@@ -320,13 +382,12 @@ if [ "$wasm_seul" = 0 ]; then
     etape recepteur_oracle oui cargo test -p vq-rx --test petits_contenus --locked --offline -j "$j"
   else
     etape tests oui cargo test --workspace ${sans_bureau[@]+"${sans_bureau[@]}"} --locked --offline --no-fail-fast -j "$j" -- --test-threads="$j"
-    grep "^test result" "$sortie/tests.txt" \
-      | awk '{ok += $4; ko += $6; ig += $8} END {printf "      tests : %d réussis, %d en échec, %d ignorés\n", ok, ko, ig}'
+    compte_essais "$sortie/tests.txt"
     [ "${#sans_bureau[@]}" -gt 0 ] || essais_bureau
   fi
-  etape check_deps non py tools/check_deps.py
+  etape_si "python311" check_deps non py tools/check_deps.py
   tail -1 "$sortie/check_deps.txt" | sed 's/^/      /'
-  etape check_deps_strict oui py tools/check_deps.py --strict --regles DEP-1,DEP-2,DEP-3,DEP-4
+  etape_si "python311" check_deps_strict oui py tools/check_deps.py --strict --regles DEP-1,DEP-2,DEP-3,DEP-4
   raison="$(sdk_prerequis)"
   [ "$rapide" = 1 ] && raison="--rapide"
   if [ -n "$raison" ]; then
@@ -340,15 +401,15 @@ if [ "$wasm_seul" = 0 ]; then
   fi
   etape check_sdk_docs oui py tools/check_sdk_docs.py --strict
   tail -1 "$sortie/check_sdk_docs.txt" | sed 's/^/      /'
-  etape test_controles_sdk oui py tools/test_controles_sdk.py
+  etape_si "python311" test_controles_sdk oui py tools/test_controles_sdk.py
   tail -1 "$sortie/test_controles_sdk.txt" | sed 's/^/      /'
   etape check_links oui py tools/check_links.py
   grep -E '^(exemptés|check_links)' "$sortie/check_links.txt" | sed 's/^/      /'
-  etape test_check_links oui py tools/test_check_links.py
+  etape_si "python311" test_check_links oui py tools/test_check_links.py
   tail -1 "$sortie/test_check_links.txt" | sed 's/^/      /'
   etape check_chemins_essais oui py tools/check_chemins_essais.py
   tail -1 "$sortie/check_chemins_essais.txt" | sed 's/^/      /'
-  etape test_check_chemins_essais oui py tools/test_check_chemins_essais.py
+  etape_si "python311" test_check_chemins_essais oui py tools/test_check_chemins_essais.py
   tail -1 "$sortie/test_check_chemins_essais.txt" | sed 's/^/      /'
   if command -v python > /dev/null 2>&1; then
     etape oracle_contenu_livre oui py crates/rx/tests/contenu_livre/oracle.py --check
@@ -366,6 +427,9 @@ etapes_wasm
 
 echo "== bilan"
 printf '   %s\n' "${bilan[@]}"
+if [ "$echecs" -eq 0 ] && [ "$sans_outil" -gt 0 ]; then
+  echo "tools/ci.sh : aucun échec, mais $sans_outil étape(s) NOT RUN faute d'outil ; code 2"; exit 2
+fi
 if [ "$echecs" -eq 0 ]; then echo "tools/ci.sh : tout passe ; code 0"; exit 0; fi
 [ "$non_executees" -eq 0 ] || echo "   dont $non_executees NOT RUN déclarée(s) (navigateur sans tête absent)"
 echo "tools/ci.sh : $echecs étape(s) bloquante(s) en échec ; code 1"

@@ -498,9 +498,30 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
   X11, file chooser through the desktop portal) and passes its tests that need neither a screen nor
   a camera. **No Linux application is delivered**: no window has been opened there, nothing has been
   shown on a screen or received through a webcam. Not available yet under Linux: copying a text,
-  opening a link and opening a folder fail, and the screen says that it failed; receiving through a
-  camera is announced as not available; the application cannot keep the screen on, and says before
-  sending that it may go dark. Thirteen crates enter `Cargo.lock`, none of them in the Windows build.
+  opening a link and opening a folder fail, and the screen says that it failed; the application
+  cannot keep the screen on, and says before sending that it may go dark. Thirteen crates enter
+  `Cargo.lock`, none of them in the Windows build.
+- Not released, for Linux only (IND-I2-42): receiving through a webcam is written for 64-bit Linux
+  (V4L2: YUYV, NV12 and GREY images; exposure and gain set, then put back). **It has never opened a
+  real webcam**: it was only tried against a simulated driver. MJPEG images are not decoded yet
+  (IND-I2-43): these modes are recognized and refused, and most USB webcams are expected to offer
+  1920x1080 at 30 images per second only that way. On Windows, the camera modes, settings and
+  messages are meant to be unchanged.
+- Not released, for macOS only (IND-I2-46): the desktop application now builds on an Intel Mac under
+  macOS 10.15 (Metal) and passes its tests that need neither a screen nor a camera. **No macOS
+  application is delivered**: no window has been opened there, nothing has been shown on a screen or
+  received through a webcam, and nothing has been built for Apple Silicon. Receiving through a camera
+  is announced as not available yet. Written, but not yet tried from the application: opening a link
+  and a folder, copying a text; tried by a test without a window: keeping the screen on. Three crates
+  enter `Cargo.lock`, none of them in the Windows or Linux build.
+- Not released, `vq-webcam-rx` on every system: when its output is closed during a reception (closed
+  terminal, reader of a pipe gone), the tool no longer stops with an error before finishing: the
+  session is finalized, a complete file is delivered and the report is written.
+- Not released, receiving through a webcam on every system: if the capture code itself fails (a
+  panic, none known), the reception no longer waits for a stop: the camera is closed and its settings
+  are put back, and the command-line tool `vq-webcam-rx` exits with an error. The screen of the desktop
+  application, however, stays frozen on the reception: the application has to be closed (not
+  corrected, IND-I2-50).
 - Not released, received files: when "Ouvrir le dossier" fails, the end screen now says so, with the
   cause under "Détails" (nothing was shown before).
 - 0.3.3 (signed installer released on GitHub on 2026-12-24, tag `windows-v0.3.3`): one correction

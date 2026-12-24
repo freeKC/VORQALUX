@@ -206,8 +206,8 @@
         "fr": "Application de bureau"
       },
       "summary": {
-        "en": "Planned. Nothing to download. The libraries build and pass their tests under Linux, but there is no Linux application.",
-        "fr": "Visé. Rien à télécharger. Les bibliothèques se compilent et passent leurs tests sous Linux, mais il n'existe pas d'application Linux."
+        "en": "Planned. Nothing to download, nothing is delivered for Linux. The desktop application was built there, and its tests that need no screen pass (2026-12-24); receiving through a webcam was tried against a simulated driver only. No window, no full-screen sending and no real webcam has been tried there.",
+        "fr": "Visé. Rien à télécharger, rien n'est livré pour Linux. L'application de bureau y a été construite, et ses essais sans écran passent (2026-12-24) ; la réception par webcam n'a été essayée que contre un faux pilote. Ni fenêtre, ni émission en plein écran, ni vraie webcam n'y ont été essayées."
       },
       "channels": [
         {
@@ -242,8 +242,8 @@
         "fr": "Application de bureau"
       },
       "summary": {
-        "en": "Planned. Nothing to download, nothing tested on a Mac.",
-        "fr": "Visé. Rien à télécharger, rien d'essayé sur un Mac."
+        "en": "Planned. Nothing to download, nothing is delivered for macOS. The desktop application was built on an Intel Mac, where its tests that need no screen pass (2026-12-24). No window, no full-screen sending and no camera has been tried there.",
+        "fr": "Visé. Rien à télécharger, rien n'est livré pour macOS. L'application de bureau a été construite sur un Mac Intel, où ses essais sans écran passent (2026-12-24). Ni fenêtre, ni émission en plein écran, ni caméra n'y ont été essayées."
       },
       "channels": [
         {

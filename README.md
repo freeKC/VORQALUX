@@ -155,8 +155,8 @@ after the component's own photosensitivity warning):
 | Android | Send and receive | Version 0.3.5 on [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
 | Windows | Send, and receive with a webcam | Version 0.3.3: [signed installer](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.3) |
 | Web | Send from a web page | Experimental: emission measured on one pair of devices; reception in the browser in development |
-| Linux | Desktop application | Planned: the libraries build and pass their tests, no application |
-| macOS | Desktop application | Planned |
+| Linux | Desktop application | Planned: built, its tests that need no screen pass; no window and no real webcam tried; nothing delivered |
+| macOS | Desktop application | Planned: built on an Intel Mac, its tests that need no screen pass; no window and no camera tried; nothing delivered |
 | iOS | Send and receive, on iPhone | Version 0.3.2 on the [App Store](https://apps.apple.com/app/id6848548407) (iOS 16 or later); sources in [apps/ios](apps/ios) |
 | Meta Quest 3 | Headset application | Planned, long term |
 

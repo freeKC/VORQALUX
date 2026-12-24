@@ -2344,7 +2344,7 @@ mod tests {
 
     /// Images de l'écran de fin « Texte reçu » / « Lien reçu » (et de l'écran d'un fichier, pour
     /// comparaison), dessinées par le vrai rendu de l'application (egui sur wgpu, moteur du
-    /// système : DirectX 12 sous Windows, Vulkan sous Linux)
+    /// système : DirectX 12 sous Windows, Vulkan sous Linux, Metal sous macOS)
     /// dans une texture HORS ÉCRAN puis écrites en PNG : aucune fenêtre, aucune caméra, aucune
     /// émission ; rien n'est copié ni ouvert (gestes espions). Ignoré par défaut :
     /// `VQ_ECRAN_FIN_DIR=<dossier> cargo test -p vorqalux-desktop --bin vorqalux
@@ -2357,6 +2357,7 @@ mod tests {
 
         let dir = PathBuf::from(std::env::var("VQ_ECRAN_FIN_DIR").expect("VQ_ECRAN_FIN_DIR"));
         std::fs::create_dir_all(&dir).unwrap();
+        let _turn = crate::gpu::tests::turn();
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends: crate::system::GRAPHICS,
             ..wgpu::InstanceDescriptor::new_without_display_handle()

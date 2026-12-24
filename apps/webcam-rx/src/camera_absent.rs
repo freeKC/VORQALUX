@@ -1,5 +1,5 @@
-//! Réalisation ABSENTE de la caméra ([`crate::camera`], qui en fixe le contrat) : tout système autre
-//! que Windows, en attendant la sienne. Chaque fonction refuse clairement ; seul le rejeu d'un jeu
+//! Réalisation ABSENTE de la caméra ([`crate::camera`], qui en fixe le contrat) : tout système qui n'a
+//! pas encore la sienne. Chaque fonction refuse clairement ; seul le rejeu d'un jeu
 //! enregistré fonctionne. Compilée sur tout système.
 
 use std::sync::atomic::AtomicBool;
@@ -9,8 +9,9 @@ use crate::mode::NativeMode;
 use crate::source::FrameSource;
 
 /// Réponse de la capture.
-pub const NO_CAPTURE: &str = "capture non disponible sur cette plateforme (Windows seulement) ; \
-                              --sim DOSSIER rejoue un jeu vqlab-capture-1";
+pub const NO_CAPTURE: &str =
+    "capture non disponible sur cette plateforme ; --sim DOSSIER rejoue un \
+                              jeu vqlab-capture-1";
 
 pub fn camera_names() -> Result<Vec<String>, String> {
     Err(NO_CAPTURE.into())
