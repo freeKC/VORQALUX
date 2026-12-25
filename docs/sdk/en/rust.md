@@ -58,7 +58,7 @@ overflow-checks = false
 | Linux | Full check suite passed on an Ubuntu machine, workspace tests and the test of these examples included (TEST, 2026-12-17) | Same |
 | macOS | Workspace tests, and the test that runs these examples, passed on an Intel Mac under macOS 10.15 (TEST, 2026-12-24); never built for Apple Silicon | Same |
 | Android | Built inside the app's internal JNI libraries; no public binding | Same |
-| iOS | Built for arm64 inside the static library of the C interface, linked by the iPhone application (version 0.3.2 on the App Store); no public Swift binding | Same |
+| iOS | Built for arm64 inside the static library of the C interface, linked by the iPhone application (version 0.3.3 on the App Store); no public Swift binding | Same |
 | WebAssembly | With `default-features = false` (no threads, no clock reads), as the web sender does; built for `wasm32-unknown-unknown` by the CI | No: `vorqalux-rx` turns on threads and files |
 
 ## Send
@@ -200,7 +200,9 @@ address through `parse_link` again, and open only the address it returns. `Link:
 alone, is in ASCII lower case (`display_host`); `Link::url` keeps the case received. The file is still
 delivered as before. The Android application uses it, through its JNI bridge, since version
 0.3.4, and shows the host in lower case since version 0.3.5, on Google Play since 23 December 2026
-(version 0.3.4 showed it in the case received). The Windows application uses it since version 0.3.2. The rule may change. The test
+(version 0.3.4 showed it in the case received). The Windows application uses it since version 0.3.2,
+and the iPhone application, through the C interface, since version 0.3.3, on the App Store since
+24 December 2026. The rule may change. The test
 cases, readable from any language, are in
 [`vecteurs.json`](../../../crates/rx/tests/contenu_livre/vecteurs.json).
 

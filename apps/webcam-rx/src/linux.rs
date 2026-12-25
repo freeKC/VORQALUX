@@ -192,6 +192,10 @@ impl System for Kernel {
             .map(Device)
             .map_err(|e| errno(&e))
     }
+
+    fn jpeg(&self) -> crate::mjpeg::ToLuma {
+        crate::mjpeg_linux::decode
+    }
 }
 
 /// Périphérique ouvert.

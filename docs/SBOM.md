@@ -151,6 +151,28 @@ quand il en a :
 - Notices : `THIRD_PARTY_NOTICES_vorqalux-linux.txt` (`tools/third_party_notices.py`), à part de
   celles de Windows. L'annexe A garde son relevé du 2026-12-02.
 
+Décodage MJPEG de la capture (ajout du 2026-12-24, IND-I2-43) : deux paquets de plus dans
+`Cargo.lock`, pour `apps/webcam-rx` et l'application sous Linux seulement. Licences lues dans le
+`Cargo.toml` et les fichiers de licence des archives du registre, sources parcourues :
+
+| Paquet | Version | Licence déclarée | Fichiers de licence dans l'archive | Où il est compilé |
+|---|---|---|---|---|
+| zune-jpeg | 0.5.17 | MIT OR Apache-2.0 OR Zlib | `LICENSE-APACHE`, `LICENSE-MIT`, `LICENSE-ZLIB` | Linux, lié (`apps/webcam-rx`) |
+| zune-core | 0.5.5 | MIT OR Apache-2.0 OR Zlib | `LICENSE-APACHE`, `LICENSE-MIT`, `LICENSE-ZLIB` | Linux, lié (`zune-jpeg`) |
+
+- Aucun copyleft, aucune source C, aucun script de construction, aucune autre dépendance, aucun accès
+  réseau ni fichier dans le code compilé.
+- Les arbres de Windows, de macOS et de `wasm32` sont identiques avant et après (`cargo tree`, cinq
+  relevés par cible et par paquet).
+- Fonctions par défaut retirées (`x86`, `neon`, `std`) : `zune-jpeg` 0.5.17 porte alors
+  `forbid(unsafe_code)` et n'a aucun code non sûr. `zune-core` 0.5.5 ne porte pas cette interdiction,
+  mais n'a aucun code non sûr non plus. Vérifié en les compilant comme sources locales avec
+  l'interdiction imposée ; à refaire à chaque changement de version, car cargo ne la fait pas respecter
+  pour une crate du registre.
+- `zune-jpeg` dit dans ses commentaires (`src/bitstream.rs`) reprendre des techniques de
+  `libjpeg-turbo` et de `stb_image.h` ; son archive ne porte pas de mention de droits à leur nom.
+  Constat, pas un avis.
+
 ### Application de bureau sous macOS (ajout du 2026-12-24, IND-I2-46)
 
 L'application se construit sous macOS (Mac Intel, `x86_64-apple-darwin`) ; aucun binaire macOS n'est

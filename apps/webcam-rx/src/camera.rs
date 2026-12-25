@@ -62,7 +62,8 @@ pub const HELP_NOTE: &str = "";
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
 pub const HELP_NOTE: &str = "
 SOUS LINUX (V4L2, NON LIVRÉ, jamais essayé sur une vraie webcam) :
-  --format nv12|yuy2|grey formats lus ; le MJPEG est listé mais pas encore décodé
+  --format nv12|yuy2|grey|mjpg
+                          formats lus (MJPG : décodé par l'application, luminance seule)
   --max-buffers N         tampons partagés avec le pilote (défaut 4)
   --exposure auto|LOG2    arrondie au pas de 100 µs du pilote
   arrêt propre aussi à la fermeture du terminal et à la demande de fin (SIGTERM)
@@ -147,7 +148,10 @@ mod tests {
         let mut files = 0;
         for f in sources(&src) {
             files += 1;
-            let found = constats(&f.code, &["mf", "linux", "v4l2", "camera_absent"]);
+            let found = constats(
+                &f.code,
+                &["mf", "linux", "v4l2", "mjpeg_linux", "camera_absent"],
+            );
             let expected: &[&str] = match f.nom.as_str() {
                 "mf.rs" | "linux.rs" => continue,
                 "camera.rs" | "camera_absent.rs" => {
@@ -158,6 +162,8 @@ mod tests {
                     "camera_absent",
                     LINUX,
                     "linux",
+                    LINUX,
+                    "mjpeg_linux",
                     "cfg(windows)",
                     "mf",
                     "v4l2",

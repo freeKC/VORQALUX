@@ -263,7 +263,10 @@ majeure : confirmé par le propriétaire le 2026-12-23 (voir plus bas). La règl
 Rien ne change à l'émission. `vqrx_check_abi` et `vqtx_check_abi` acceptent 3.0, 3.1 et 3.2, et
 refusent 3.3 : un hôte de la 3.0 ou de la 3.1 n'est pas refusé, il reçoit les nouvelles valeurs. Celui
 qui en dépend demande la 3.2. Rien de la 3.1 ni de la 3.2 n'est publié en binaire ni sous une
-étiquette ; ce qui est publié porte la 3.0. L'interface JNI historique (`crates/ffi`) passe de 2.6 à
+étiquette ; ce qui est publié porte la 3.0. (Note du 2026-12-25 : ce n'est plus vrai. L'en-tête 3.2 est
+dans le dépôt public depuis l'étiquette `windows-v0.3.2` du 2026-12-23, et l'application iPhone 0.3.3, en
+ligne sur l'App Store depuis le 2026-12-24, contient la 3.2. Aucune bibliothèque n'est publiée seule.)
+L'interface JNI historique (`crates/ffi`) passe de 2.6 à
 2.7 pour les mêmes changements, comme la 2.4 pour un défaut modifié.
 
 ### Mineure plutôt que majeure : confirmé par le propriétaire le 2026-12-23

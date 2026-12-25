@@ -131,10 +131,20 @@ version n'est publiée pour Linux et rien ne dit encore qu'une vraie webcam se c
 
 * `src/v4l2.rs` porte la logique, sans code non sûr, et ses essais tournent sur tout système ;
   `src/linux.rs` fait les appels du noyau (Linux 64 bits).
-* Formats lus : YUYV (nommé `yuy2`), NV12 et GREY (`--format grey`). Le MJPEG est listé mais pas
-  décodé (IND-I2-43) : il n'est jamais choisi, et le demander est refusé avec la raison. Beaucoup de
-  webcams n'offrent le 1920x1080 à 30 i/s qu'en MJPEG ; les réglages recommandés se replient alors
-  sur une taille plus petite, et le bilan dit ce qui a été écarté (`mjpeg_ecarte`).
+* Formats lus : NV12, YUYV (nommé `yuy2`) et GREY (`--format grey`), lus tels quels ; MJPEG
+  (`--format mjpg`), décodé par l'application en luminance seule (IND-I2-43). Beaucoup de webcams
+  n'offrent le 1920x1080 à 30 i/s qu'en MJPEG (à vérifier). Choix : la même règle que sous Windows
+  (`src/mode.rs`), GREY en plus. À taille et cadence égales, un format lu tel quel passe avant le
+  MJPEG. Avec `--size` sans `--fps`, il passe avant même s'il est plus lent : ajouter `--fps 30`.
+* MJPEG : `src/mjpeg.rs` contrôle l'en-tête de chaque image (taille du mode, codage, échantillonnage)
+  avant de rien réserver en mémoire, et `src/mjpeg_linux.rs` la décode par `zune-jpeg`. Les images sans
+  tables de Huffman ou sans marque de fin sont admises. Refusées : image d'une autre taille,
+  progressive, en 4:4:0, et incomplète dans presque tous les cas (quelques coupes proches de la fin
+  passent ; au pire vu, les huit dernières rangées sont fausses). Images d'essai toutes fabriquées ; aucune ne vient d'une webcam.
+* Image illisible : sautée et comptée (`images_illisibles`, `derniere_erreur_image`) ; au bout de 150
+  de suite, la réception s'arrête avec une erreur ; en MJPEG, elle nomme un format sans compression de
+  la caméra à essayer (par exemple `--format yuy2`), s'il y en a un. En MJPEG, le bilan donne le temps de décodage
+  (`decodage_mjpeg` : nombre d'images, moyenne et maximum en millisecondes).
 * Pose : `--exposure` reste en log2 secondes ; le pilote compte en pas de 100 µs (-7 devient 78,
   exact à 0,2 % près). L'arrondi se sent sur les poses très courtes : -18 % à -12 et -13. Le bilan
   publie l'état dans l'unité du pilote, sous la clé `pose_100us`. Le mode de pose exact, la valeur
@@ -149,13 +159,16 @@ version n'est publiée pour Linux et rien ne dit encore qu'une vraie webcam se c
 
 Côté moteur, la seule façade `vorqalux-rx` (règle DEP-4, contrôlée par `tools/check_deps.py`) ;
 `serde_json` 1.0.154 ; sous Windows, `windows` 0.62.2 (MIT OR Apache-2.0), déjà résolu dans
-`Cargo.lock` ; sous Linux, `libc` 0.2.191 (MIT OR Apache-2.0), de même. Aucune API réseau.
+`Cargo.lock` ; sous Linux, `libc` 0.2.191 (MIT OR Apache-2.0), de même, et `zune-jpeg` 0.5.17 avec sa
+seule dépendance `zune-core` 0.5.5 (MIT OR Apache-2.0 OR Zlib), Rust pur, qui n'entrent ni sous Windows
+ni sous macOS. Ces deux-là n'ont aucun code non sûr sans les fonctionnalités `x86` et `neon` : vérifié
+pour ces versions, à refaire à chaque changement. Aucune API réseau.
 
 ## Limites (à lire avant un essai)
 
 * Aucune fenêtre d'aperçu : le cadrage se règle avec `trame vue` et `bandeau lu` de la ligne de
   progression.
-* Le flux natif MJPEG n'est pas gardé (`--record` écrit la luminance décodée par le système) ;
+* Le flux natif MJPEG n'est pas gardé (`--record` écrit la luminance décodée) ;
   l'outil d'enregistrement complet O-4 (étape W-2 de l'étude) n'est pas fait.
 * Pas de journal par état O-1 ni de limitation aux types dans la session (étape W-3a) ; le
   verrou de magasin entre processus est celui de l'outil (fichier `.verrou-vq-webcam-rx` ouvert

@@ -1,7 +1,7 @@
 {
   "_doc": "Statut des SDK VORQALUX par pile et par sens (émission, réception). SEUL fichier de statut des SDK : les tableaux des pages docs/sdk/en/index.md et docs/sdk/fr/index.md en sont engendrés (python tools/check_sdk_docs.py --update), et le site peut le lire. Vocabulaire des statuts : celui de site/data/targets.json (available, beta, experimental, in_progress, planned). Le statut d'ensemble d'une pile (le plus avancé des deux sens) doit égaler celui de l'entrée sdk du site qui porte l'identifiant site_sdk_id (contrôle de tools/check_sdk_docs.py). Rien n'y est marqué disponible sans essai : chaque note dit ce qui a été lancé et où. Les chemins du dépôt d'une pile sont dans son champ paths, sous forme de clés de docs/sdk/paths.json (table unique) ; les résumés n'en écrivent aucun.",
   "schema": "vorqalux.sdk.status/1",
-  "updated": "2026-12-22",
+  "updated": "2026-12-25",
   "status_order": [
     "available",
     "beta",
@@ -75,8 +75,8 @@
           "emission": "experimental",
           "reception": "experimental",
           "note": {
-            "en": "Compiled for iOS arm64 by the Codemagic pipeline, inside the static library of the C interface that the iPhone application links (2026-12-17). The application was tried on an iPhone through TestFlight; version 0.3.2 has been on the App Store since 2026-12-18. No public Swift binding.",
-            "fr": "Compilées pour iOS arm64 par la chaîne Codemagic, dans la bibliothèque statique de l'interface C que lie l'application iPhone (2026-12-17). L'application a été essayée sur un iPhone par TestFlight ; la version 0.3.2 est sur l'App Store depuis le 2026-12-18. Aucune liaison Swift publique."
+            "en": "Compiled for iOS arm64 by the Codemagic pipeline, inside the static library of the C interface that the iPhone application links (2026-12-17). The application was tried on an iPhone through TestFlight; it has been on the App Store since 2026-12-18, in version 0.3.3 since 2026-12-24. No public Swift binding.",
+            "fr": "Compilées pour iOS arm64 par la chaîne Codemagic, dans la bibliothèque statique de l'interface C que lie l'application iPhone (2026-12-17). L'application a été essayée sur un iPhone par TestFlight ; elle est sur l'App Store depuis le 2026-12-18, en version 0.3.3 depuis le 2026-12-24. Aucune liaison Swift publique."
           }
         }
       ],
@@ -158,15 +158,15 @@
       "emission": {
         "status": "experimental",
         "summary": {
-          "en": "Experimental ABI 3.2 (3.1 only added to 3.0; 3.2 changes values given by the receiving side, no signature): library vorqalux_tx, 19 functions vqtx_, profile and revision in its identity JSON since 3.1. Its C example sends states that the Rust and C receivers read back (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). In 3.0, built for iOS arm64 and used by the iPhone application; 3.1 and 3.2 are in the sources only, neither published nor built for iOS.",
-          "fr": "ABI 3.2 expérimentale (la 3.1 n'a fait qu'ajouter à la 3.0 ; la 3.2 change des valeurs rendues par la réception, aucune signature) : bibliothèque vorqalux_tx, 19 fonctions vqtx_, profil et révision dans son JSON d'identité depuis la 3.1. Son exemple C émet des états que relisent les récepteurs Rust et C (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). En 3.0, compilée pour iOS arm64 et employée par l'application iPhone ; la 3.1 et la 3.2 ne sont que dans les sources, ni publiées ni compilées pour iOS."
+          "en": "Experimental ABI 3.2 (3.1 only added to 3.0; 3.2 changes values given by the receiving side, no signature): library vorqalux_tx, 19 functions vqtx_, profile and revision in its identity JSON since 3.1. Its C example sends states that the Rust and C receivers read back (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). Built for iOS arm64 and used by the iPhone application, in 3.2 since its version 0.3.3 (App Store, 2026-12-24), in 3.0 before; not published on its own.",
+          "fr": "ABI 3.2 expérimentale (la 3.1 n'a fait qu'ajouter à la 3.0 ; la 3.2 change des valeurs rendues par la réception, aucune signature) : bibliothèque vorqalux_tx, 19 fonctions vqtx_, profil et révision dans son JSON d'identité depuis la 3.1. Son exemple C émet des états que relisent les récepteurs Rust et C (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). Compilée pour iOS arm64 et employée par l'application iPhone, en 3.2 depuis sa version 0.3.3 (App Store, 2026-12-24), en 3.0 avant ; pas publiée seule."
         }
       },
       "reception": {
         "status": "experimental",
         "summary": {
-          "en": "Library vorqalux_rx, 19 functions vqrx_. Its C example rebuilds the same file as the Rust receiver (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). Since 3.1: YUYV frames, recognition of a received text or link (TEST: Windows with MSVC, 2026-12-21; Linux with gcc 15.2, 2026-12-22). Since 3.2: progress without the padding the receiver already knows (TEST: Windows with MSVC and Linux with gcc 15.2, 2026-12-23). In 3.0, built for iOS arm64 and used by the iPhone application; 3.1 and 3.2 are in the sources only, neither published nor built for iOS. Tests of the C interface passed on an Intel Mac under macOS 10.15 with Apple clang 12 (TEST, 2026-12-24); nothing is delivered for macOS. Not built for Android yet.",
-          "fr": "Bibliothèque vorqalux_rx, 19 fonctions vqrx_. Son exemple C reconstruit le même fichier que le récepteur Rust (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). Depuis la 3.1 : images YUYV, reconnaissance d'un texte ou d'un lien reçu (TEST : Windows avec MSVC, 2026-12-21 ; Linux avec gcc 15.2, 2026-12-22). Depuis la 3.2 : progression sans le bourrage que le récepteur connaît déjà (TEST : Windows avec MSVC et Linux avec gcc 15.2, 2026-12-23). En 3.0, compilée pour iOS arm64 et employée par l'application iPhone ; la 3.1 et la 3.2 ne sont que dans les sources, ni publiées ni compilées pour iOS. Essais de l'interface C passés sur un Mac Intel sous macOS 10.15 avec clang 12 d'Apple (TEST, 2026-12-24) ; rien n'est livré pour macOS. Pas encore compilée pour Android."
+          "en": "Library vorqalux_rx, 19 functions vqrx_. Its C example rebuilds the same file as the Rust receiver (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). Since 3.1: YUYV frames, recognition of a received text or link (TEST: Windows with MSVC, 2026-12-21; Linux with gcc 15.2, 2026-12-22). Since 3.2: progress without the padding the receiver already knows (TEST: Windows with MSVC and Linux with gcc 15.2, 2026-12-23). Built for iOS arm64 and used by the iPhone application, in 3.2 since its version 0.3.3 (App Store, 2026-12-24), in 3.0 before; not published on its own. Tests of the C interface passed on an Intel Mac under macOS 10.15 with Apple clang 12 (TEST, 2026-12-24); nothing is delivered for macOS. Not built for Android yet.",
+          "fr": "Bibliothèque vorqalux_rx, 19 fonctions vqrx_. Son exemple C reconstruit le même fichier que le récepteur Rust (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). Depuis la 3.1 : images YUYV, reconnaissance d'un texte ou d'un lien reçu (TEST : Windows avec MSVC, 2026-12-21 ; Linux avec gcc 15.2, 2026-12-22). Depuis la 3.2 : progression sans le bourrage que le récepteur connaît déjà (TEST : Windows avec MSVC et Linux avec gcc 15.2, 2026-12-23). Compilée pour iOS arm64 et employée par l'application iPhone, en 3.2 depuis sa version 0.3.3 (App Store, 2026-12-24), en 3.0 avant ; pas publiée seule. Essais de l'interface C passés sur un Mac Intel sous macOS 10.15 avec clang 12 d'Apple (TEST, 2026-12-24) ; rien n'est livré pour macOS. Pas encore compilée pour Android."
         }
       },
       "paths": [

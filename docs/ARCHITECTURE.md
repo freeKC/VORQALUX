@@ -265,7 +265,7 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
 | Frontière | Fixe | Réalisation Windows | Autres systèmes |
 |---|---|---|---|
 | `apps/desktop/src/system.rs` | horloge des journaux et son nom, écran maintenu allumé, écrans, presse-papiers, navigateur, dossiers à ouvrir, moteur graphique | `win32.rs`, où `unsafe` est admis (DEP-7) | macOS : `macos.rs` (écran allumé, presse-papiers, lien, dossier ; un seul bloc `unsafe`, compté par un essai), le reste par `system_absent.rs`. Linux et les autres : `system_absent.rs`, qui compile et refuse (« pas encore disponible sous Linux », « sous macOS », ailleurs « non disponible sur ce système ») |
-| `apps/webcam-rx/src/camera.rs` | noms, modes, relevé, ouverture d'une caméra, arrêt par Ctrl+C | `mf.rs` (Media Foundation), seul module à code non sûr | Linux 64 bits : `v4l2.rs` (logique, sans code non sûr, essayée partout contre un faux pilote) et `linux.rs` (appels du noyau, seul module à code non sûr) ; jamais essayé sur une vraie webcam, non livré. Ailleurs, macOS compris (IND-I2-47), `camera_absent.rs` : refuse ; le rejeu d'un jeu fonctionne |
+| `apps/webcam-rx/src/camera.rs` | noms, modes, relevé, ouverture d'une caméra, arrêt par Ctrl+C | `mf.rs` (Media Foundation), seul module à code non sûr | Linux 64 bits : `v4l2.rs` (logique, sans code non sûr, essayée partout contre un faux pilote) et `linux.rs` (appels du noyau, seul module à code non sûr) ; images MJPEG : `mjpeg.rs` (contrôle de l'en-tête, essayé partout) et `mjpeg_linux.rs` (décodage de la luminance par `zune-jpeg`, seul module lié à cette bibliothèque) ; jamais essayé sur une vraie webcam, non livré. Ailleurs, macOS compris (IND-I2-47), `camera_absent.rs` : refuse ; le rejeu d'un jeu fonctionne |
 
 - Le choix se fait à la compilation, dans ces deux fichiers seulement. Une macro `contract!` y fixe
   les types ; elle est contrôlée sur la réalisation de Windows et sur la réalisation absente, même
@@ -275,8 +275,8 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
   `winit::platform`, les bibliothèques `windows`, `windows-sys`, `libc`, `rustix`, `nix`, `zbus` et
   `objc2`, une réalisation nommée directement (même par un alias), `wgpu::Backends`, `temp_dir`,
   `home_dir`, un programme lancé, les variables de dossiers. Les commentaires ne comptent pas. Une
-  réalisation nouvelle n'est relevée que si l'essai la nomme : le lot qui l'ajoute ajoute son nom. Les exceptions y sont écrites en entier : `main.rs`, `folders.rs`, la déclaration de `mf`
-  et de `linux`, et le verrou du magasin de `rx.rs`. C'est une garde textuelle : elle arrête les écritures
+  réalisation nouvelle n'est relevée que si l'essai la nomme : le lot qui l'ajoute ajoute son nom. Les exceptions y sont écrites en entier : `main.rs`, `folders.rs`, la déclaration de `mf`,
+  de `linux` et de `mjpeg_linux`, et le verrou du magasin de `rx.rs`. C'est une garde textuelle : elle arrête les écritures
   courantes, pas une macro qui les cacherait.
 - Ajouter un système : écrire sa réalisation avec les mêmes fonctions, puis la choisir dans la
   frontière. Les règles que les types ne disent pas (rang des caméras, unité de la pose, remise en

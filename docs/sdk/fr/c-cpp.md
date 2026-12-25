@@ -9,11 +9,11 @@ tous deux avec le compilateur C du poste et les exécutent. L'interface est exp�
 
 ## Où elle en est
 
-Ce guide décrit l'ABI 3.2, celle des sources de la branche principale du dépôt. Tout ce qui est
-publié à ce jour porte la 3.0 : les étiquettes du dépôt public (en-tête 3.0, 18 fonctions de
-réception) et la bibliothèque que contient l'application iPhone. Aucune bibliothèque 3.1 ou 3.2 n'a été
-publiée ni compilée pour iOS. Les applications Android et Windows n'emploient pas cette
-interface.
+Ce guide décrit l'ABI 3.2, celle des sources de la branche principale du dépôt. L'application
+iPhone la contient depuis la version 0.3.3, sur l'App Store depuis le 2026-12-24 ; sa version 0.3.2
+contient la 3.0 (18 fonctions de réception). Dans le dépôt public, l'en-tête est en 3.2 à partir de
+l'étiquette `windows-v0.3.2` (2026-12-23). Aucune bibliothèque n'est publiée seule. Les applications
+Android et Windows n'emploient pas cette interface.
 
 L'en-tête `crates/capi/include/vorqalux.h` déclare deux bibliothèques. `vorqalux_rx` exporte 19
 fonctions préfixées `vqrx_`, `vorqalux_tx` en exporte 19 préfixées `vqtx_` ; aucun symbole n'est
@@ -58,10 +58,10 @@ cible 32 bits, une vraie webcam en YUY2. La 3.2 a été essayée sous
 Windows avec MSVC et sous Linux avec gcc 15.2. Le 2026-12-24, les essais de l'interface en version
 3.2, programmes C compris, sont passés sur un Mac Intel sous macOS 10.15 avec clang 12 d'Apple
 (TEST : 63 essais réussis, 0 en échec) ; Apple Silicon n'a pas été essayé, et rien n'est livré pour
-macOS. En 3.0, les bibliothèques ont aussi été
+macOS. Les bibliothèques sont aussi
 compilées pour iOS (arm64), en bibliothèque statique, par la chaîne qui construit l'application
-iPhone, et cette application les emploie ; la 3.1 et la 3.2 ne l'ont pas encore
-été. Elles n'ont pas encore
+iPhone, et cette application les emploie : la 3.2 depuis sa version 0.3.3, la 3.0 avant. Les essais
+de l'interface n'y sont pas joués. Les bibliothèques n'ont pas encore
 été construites pour Android.
 
 Chaque crate de bibliothèque ne déclare qu'une bibliothèque dynamique (`cdylib`, dans

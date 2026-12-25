@@ -51,7 +51,7 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   échec, 20 ignorés), puis à `4dd187c` (1104 réussis, 0 en échec, 20 ignorés) ; faute de navigateur
   sans tête sur cette machine, les trois étapes qui en demandent un y échouent. NOT RUN pour la
   3.1 : Clang sous Linux, suite XCTest sous iOS, cible 32 bits, vraie webcam en YUY2.
-- ABI 3.2 (2026-12-23, précision du 2026-12-23 de l'ADR 0018 ; dans les sources seulement) : aucune
+- ABI 3.2 (2026-12-23, précision du 2026-12-23 de l'ADR 0018 ; aucune bibliothèque publiée seule) : aucune
   signature, structure ni macro ne change hors `VQ_ABI_MINOR`, et la liste figée des fonctions JNI
   est la même ; en réception, des valeurs changent. `symbols_needed` et `symbols_useful` de
   `vqrx_progress_info` ne comptent plus le bourrage que le récepteur connaît (ADR 0022) ;
@@ -60,7 +60,8 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   Rien ne change à l'émission. Essai : `small_file_progress_counts_only_what_the_file_needs`
   (`rx/src/tests_abi31.rs`). Essayée sous Windows avec MSVC et sous Linux avec
   gcc 15.2 (`681052d`). NOT RUN pour la 3.2 : tout ce qui l'est pour la 3.1.
-  Essayée le 2026-12-24 sur un Mac Intel (voir « macOS » plus bas).
+  Essayée le 2026-12-24 sur un Mac Intel (voir « macOS » plus bas). Compilée pour iOS (arm64) dans
+  l'application iPhone 0.3.3, en ligne sur l'App Store depuis le 2026-12-24 (la 0.3.2 porte la 3.0).
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :

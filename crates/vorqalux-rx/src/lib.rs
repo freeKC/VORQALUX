@@ -35,7 +35,7 @@
 //! | [`p0`] | démodulateur P0 (EXPÉRIMENTAL) et voies | `vq-phy` |
 //! | [`ff1`] | ingestion FF1 vers le récepteur, récepteur FF1 hors ligne, bandeau, format, filtre des types FF1-H (EXPÉRIMENTAL) | `vq-rx::ff1`, `vq-fast` |
 //! | [`ff1::realtime`] | pipeline FF1 temps réel à fils | `vq-fast::ff1::realtime` |
-//! | [`delivered`] | reconnaissance d'un fichier livré et vérifié : fichier, texte ou lien (règle de l'ADR 0019, fonction pure), rendu d'affichage d'un texte, revalidation d'une adresse (depuis le 2026-12-18 ; appelée par l'application Android, par `nativeClassifyDelivered`, dans une version pas encore publiée) | `vq-rx::delivered` |
+//! | [`delivered`] | reconnaissance d'un fichier livré et vérifié : fichier, texte ou lien (règle de l'ADR 0019, fonction pure), rendu d'affichage d'un texte, revalidation d'une adresse (depuis le 2026-12-18 ; appelée par l'application Android, par `nativeClassifyDelivered`, depuis sa version 0.3.4) | `vq-rx::delivered` |
 //! | [`multi`] | réception multi-sources EXPÉRIMENTALE et INSTABLE : contrat d'entrée générique (source, description, métadonnées d'observation), collecteur commun de fragments au-dessus de l'ingestion FF1, statistiques par source et croisées | `vq-rx::multi` |
 //! | [`runtime`] (hors liste blanche) | runtime de réception EXPÉRIMENTAL et INSTABLE : sessions P0 et FF1 à fils, consentement, instantanés et traces JSON, magasin persistant ; interface interne de l'application Android | code propre depuis MIG-7a (ancien `vq_ffi::session`) |
 //!

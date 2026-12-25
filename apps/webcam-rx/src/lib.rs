@@ -28,6 +28,10 @@ pub mod controls;
 mod garde_systeme;
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
 pub mod linux;
+// Images MJPEG : contrôle éprouvé par les tests sur toute plateforme ; décodage sous Linux seulement.
+pub mod mjpeg;
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+pub mod mjpeg_linux;
 // Conversion de luminance et choix du mode : employés par la capture, éprouvés par les tests sur
 // toute plateforme.
 pub mod luma;

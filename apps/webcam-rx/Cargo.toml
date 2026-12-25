@@ -51,8 +51,16 @@ windows = { version = "=0.62.2", default-features = false, features = [
 # Capture sous Linux (module `linux`, seul autre endroit où le code non sûr est admis) : ouverture,
 # ioctl, projection en mémoire, attente, signaux, verrou de fichier. Déjà résolue dans Cargo.lock par
 # vq-sys ; licence MIT OR Apache-2.0. Les structures V4L2 sont écrites dans le module `v4l2`.
+#
+# Décodage de la luminance des images MJPEG (module `mjpeg_linux`) : zune-jpeg 0.5.17, licence MIT OR
+# Apache-2.0 OR Zlib, lue dans les sources du registre comme celle de sa seule dépendance, zune-core.
+# Rust pur. Sans ses fonctions par défaut (calcul vectoriel x86 et ARM), elle ne contient aucun code non
+# sûr, zune-core non plus : vérifié pour les versions 0.5.17 et 0.5.5, à refaire à chaque changement de
+# version (cargo ne fait pas respecter l'interdiction d'une crate du registre). Linux seulement : sous
+# Windows, le système décode le MJPEG.
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "=0.2.191"
+zune-jpeg = { version = "=0.5.17", default-features = false }
 
 [lints]
 workspace = true

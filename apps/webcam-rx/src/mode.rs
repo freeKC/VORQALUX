@@ -161,7 +161,7 @@ pub fn choose_with_fallbacks<'a>(
 }
 
 /// [`choose_with_fallbacks`] avec les sous-types admis et préférés par `rank` (`None` : non admis),
-/// pour une capture qui ne lit pas les mêmes que Media Foundation (V4L2 : GREY, et pas le MJPG).
+/// pour une capture qui ne lit pas les mêmes que Media Foundation (V4L2 : GREY en plus).
 pub fn choose_ranked<'a>(
     modes: &'a [NativeMode],
     req: &ModeRequest,

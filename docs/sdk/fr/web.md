@@ -171,10 +171,10 @@ chunk entier de 256 Kio, (K + 2) × 1,1 symboles avec K = 1 024, même pour le d
 court, ou pour le chunk unique d'un petit fichier. Android jusqu'à la 0.3.4, iPhone 0.3.2 et Windows
 jusqu'à la 0.3.1 attendent toujours les K symboles du chunk, même pour un petit
 fichier : pour eux, rien ne change, et un tour reçu sans perte suffit, avec 10 % de marge. L'application
-Windows 0.3.2 et l'application Android 0.3.5 peuvent reconstruire un petit fichier plus tôt
+Windows 0.3.2, l'application Android 0.3.5 et l'application iPhone 0.3.3 peuvent reconstruire un petit fichier plus tôt
 (ADR 0022) : vu en simulation, et dans quelques prises par webcam le 2026-12-23
-([rapport](../../../research/reports/SEANCE_petits_contenus_2026-12-23.md)) ; sur un téléphone, de
-petits fichiers ont été reçus ce jour-là, sans mesure d'un gain de temps. L'émission est la même dans
+([rapport](../../../research/reports/SEANCE_petits_contenus_2026-12-23.md)) ; sur un téléphone
+Android, de petits fichiers ont été reçus ce jour-là, sans mesure d'un gain de temps, ni sur un iPhone depuis. L'émission est la même dans
 les deux cas. Son champ `laps`, comme la propriété `laps`, cumule les tours d'un fichier préparé à
 travers les arrêts, les reprises et les changements de taille ; un tour interrompu par un arrêt
 n'est pas compté. Pour arrêter après un nombre de tours réels plutôt qu'au bout d'un temps,

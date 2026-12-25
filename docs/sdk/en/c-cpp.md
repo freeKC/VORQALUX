@@ -10,9 +10,10 @@ compiler of the machine and run them. The interface is experimental.
 ## Where it stands
 
 This guide describes ABI 3.2, the one of the sources on the main branch of the repository.
-Everything published so far carries 3.0: the tags of the public repository (3.0 header, 18
-reception functions) and the library inside the iPhone application. No 3.1 or 3.2 library has been
-published or built for iOS. The Android and Windows applications do not use this interface.
+The iPhone application contains it since version 0.3.3, on the App Store since 2026-12-24; its version
+0.3.2 contains 3.0 (18 reception functions). In the public repository, the header is at 3.2 from the
+tag `windows-v0.3.2` (2026-12-23) on. No library is published on its own. The Android and Windows
+applications do not use this interface.
 
 The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx` exports 19
 functions prefixed `vqrx_`, `vorqalux_tx` exports 19 prefixed `vqtx_`; no symbol is exported by
@@ -54,9 +55,10 @@ tests passed, 0 failed, 20 ignored at revision `a161265`). Not run for 3.1: Clan
 suite on iOS, a 32-bit target, a real YUY2 webcam. Version 3.2 has been tried on
 Windows with MSVC and on Linux with gcc 15.2. On 2026-12-24, the tests of the interface at version
 3.2, C programs included, passed on an Intel Mac under macOS 10.15 with Apple clang 12 (TEST: 63
-tests passed, 0 failed); Apple Silicon has not been tried, and nothing is delivered for macOS. In 3.0, the libraries were also built for iOS (arm64), as a static
-library, by the pipeline that builds the iPhone application, and that application uses them; 3.1
-and 3.2 have not been built for iOS yet. They have not been built for Android yet.
+tests passed, 0 failed); Apple Silicon has not been tried, and nothing is delivered for macOS. The libraries are also built for iOS (arm64), as a static
+library, by the pipeline that builds the iPhone application, and that application uses them: 3.2
+since its version 0.3.3, 3.0 before. The tests of the interface are not run there. The libraries
+have not been built for Android yet.
 
 Each library crate declares a dynamic library only (`cdylib`, in `crates/capi/rx/Cargo.toml` and
 `crates/capi/tx/Cargo.toml`), on purpose: the library has the same name as the Rust facade crate

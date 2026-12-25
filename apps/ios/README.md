@@ -1,4 +1,4 @@
-# VORQALUX pour iPhone (0.3.2 publiée, 0.3.3 en essai)
+# VORQALUX pour iPhone (0.3.3 sur l'App Store)
 
 Application iOS de VORQALUX : recevoir un fichier affiché par un autre écran avec la caméra
 arrière, ou envoyer un fichier en l'affichant sur l'écran du téléphone. Même parcours et mêmes
@@ -17,12 +17,18 @@ n'est consigné.
 
 État au 2026-12-23 : la version 0.3.3 est préparée dans les sources, **ni construite ni essayée** : petits
 contenus reçus sans attendre un bloc entier (ADR 0022, ABI C 3.2), écran « Texte reçu » ou « Lien
-reçu » (ADR 0019), anglais pour toute langue autre que le français. L'App Store sert toujours la 0.3.2.
+reçu » (ADR 0019), anglais pour toute langue autre que le français. À cette date, l'App Store sert la 0.3.2.
 
 État au 2026-12-24 : la 0.3.3 (build 4) a été essayée par le propriétaire sur son iPhone, par TestFlight :
 un fichier et un lien reçus du site, un envoi vers un Galaxy S24+, réussis. Deux défauts vus : image floue
 qui le reste quand « Recevoir » est touché avant d'être à la bonne distance, et accueil sans logo, avec
-« Recevoir » en bleu. Corrigés dans les sources pour le build suivant, **ni construit ni essayé**.
+« Recevoir » en bleu. Corrigés dans les sources pour le build suivant, **ni construit ni essayé** à ce moment-là.
+
+État au 2026-12-25 : la 0.3.3 (build 5, étiquette publique `ios-v0.3.3-5`) est en ligne sur l'App Store
+depuis le 2026-12-24 ; la 0.3.2 n'est plus la version servie. Le build 5 porte les deux corrections
+ci-dessus. Le propriétaire l'a essayé par TestFlight le 2026-12-24, avant de le soumettre à Apple ; le
+détail de cet essai (netteté quand la distance change, mouvements de l'optique pendant une longue
+réception) n'est pas consigné. Aucun essai de la 0.3.3 installée depuis l'App Store n'est consigné.
 
 Essais XCTest (`VORQALUXTests`) : le flux `ios-testflight` ne les joue pas (bibliothèque Rust,
 XcodeGen, signature, archive). Le flux `ios-test` les joue sur un simulateur iPhone, mais

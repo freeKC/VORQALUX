@@ -13,8 +13,11 @@
 //!   simple plan et les tampons partagés. Une webcam UVC expose un second périphérique pour ses
 //!   métadonnées : il est écarté. Les caméras commandées par un contrôleur de médias (capteurs MIPI
 //!   de portables récents) ne sont pas gérées : elles demandent un traitement d'image à part.
-//! * **Formats.** YUYV (publié `YUY2`, même disposition), NV12 et GREY, lus sans conversion. MJPEG :
-//!   listé, jamais choisi, refusé avec sa raison s'il est seul à répondre (IND-I2-43).
+//! * **Formats.** NV12, YUYV (publié `YUY2`, même disposition) et GREY, lus sans conversion ; MJPEG,
+//!   décodé en luminance seule ([`crate::mjpeg`], IND-I2-43). Rang : la règle commune de
+//!   [`crate::mode`], MJPEG en dernier. À taille et cadence égales, un format natif évite donc la perte
+//!   de la compression et le temps de décodage.
+//! * **Images illisibles.** Écartées et comptées ; [`MAX_BAD_IMAGES`] de suite arrêtent la capture.
 //! * **Images.** Horodatage du pilote si son horloge est `CLOCK_MONOTONIC` ; pertes comptées par le
 //!   numéro de séquence, sinon déduites des horodatages (image perdue avant que le pilote la
 //!   numérote). Attente bornée à [`WAIT_MS`] : l'arrêt est vu même sans image.
@@ -32,6 +35,7 @@ use crate::args::{CameraSel, CaptureRequest, Ctl, TsChoice};
 use crate::console::say;
 use crate::controls::{read_all, CameraControls, ControlGuard, CtlRange, CtlState, CtlValue, Prop};
 use crate::luma::{extract_plane, PixelFormat};
+use crate::mjpeg::ToLuma;
 use crate::mode::{choose_ranked, ModeRequest, NativeMode};
 use crate::source::{FrameMeta, FrameSource, SourceDesc};
 
@@ -128,6 +132,7 @@ const fn fourcc(c: &[u8; 4]) -> u32 {
 const YUYV: u32 = fourcc(b"YUYV");
 const NV12: u32 = fourcc(b"NV12");
 const GREY: u32 = fourcc(b"GREY");
+const MJPEG: u32 = fourcc(b"MJPG");
 
 /// `struct v4l2_capability`.
 #[repr(C)]
@@ -410,6 +415,8 @@ pub trait System {
     fn numbers(&self) -> Result<Vec<u32>, Errno>;
     /// Ouvre `/dev/video{number}`, sans attente dans les appels suivants.
     fn open(&self, number: u32) -> Result<Self::Node, Errno>;
+    /// Décodage de la luminance d'une image MJPEG.
+    fn jpeg(&self) -> ToLuma;
 }
 
 /// Ce que rend l'attente d'une image.
@@ -599,11 +606,7 @@ pub fn list<S: System>(system: &S, only: Option<&CameraSel>) -> Result<serde_jso
         match announced(&c.node) {
             Ok(modes) => {
                 for m in &modes {
-                    let note = match rank(m) {
-                        Some(_) => "",
-                        None if m.subtype == MJPG => "  (non admis : MJPEG pas encore décodé)",
-                        None => "  (non admis)",
-                    };
+                    let note = if readable(m) { "" } else { "  (non admis)" };
                     say!("    type {:>3} : {}{note}", m.index, m.label());
                 }
                 j["types"] = modes
@@ -627,8 +630,6 @@ pub fn list<S: System>(system: &S, only: Option<&CameraSel>) -> Result<serde_jso
 // ---------------------------------------------------------------------------------------------
 // Modes
 
-const MJPG: &str = "MJPG";
-
 /// Nom publié d'un format : le vocabulaire commun aux systèmes (`YUY2` pour YUYV), sinon ses quatre
 /// caractères.
 fn format_name(pixelformat: u32) -> String {
@@ -646,22 +647,33 @@ fn format_name(pixelformat: u32) -> String {
     s.trim().to_string()
 }
 
-/// Format du noyau et disposition des octets d'un mode lisible.
-fn layout(subtype: &str) -> Option<(u32, PixelFormat)> {
+/// Ce que contient un tampon.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Layout {
+    /// Luminance lue directement.
+    Plain(PixelFormat),
+    /// Une image JPEG, à décoder.
+    Mjpeg,
+}
+
+/// Format du noyau et contenu des tampons d'un mode lisible.
+fn layout(subtype: &str) -> Option<(u32, Layout)> {
     match subtype {
-        "NV12" => Some((NV12, PixelFormat::Nv12)),
-        "YUY2" => Some((YUYV, PixelFormat::Yuy2)),
-        "GREY" => Some((GREY, PixelFormat::Grey)),
+        "NV12" => Some((NV12, Layout::Plain(PixelFormat::Nv12))),
+        "YUY2" => Some((YUYV, Layout::Plain(PixelFormat::Yuy2))),
+        "GREY" => Some((GREY, Layout::Plain(PixelFormat::Grey))),
+        "MJPG" => Some((MJPEG, Layout::Mjpeg)),
         _ => None,
     }
 }
 
-/// Rang de préférence d'un mode : ceux dont la luminance se lit directement.
+/// Rang de préférence d'un mode : ceux dont la luminance se lit directement, puis le MJPEG.
 fn rank(m: &NativeMode) -> Option<u8> {
     match m.subtype.as_str() {
         "NV12" => Some(0),
         "YUY2" => Some(1),
         "GREY" => Some(2),
+        "MJPG" => Some(3),
         _ => None,
     }
 }
@@ -802,54 +814,19 @@ fn rates<N: Node>(
     Ok(out)
 }
 
-/// Mode retenu, et ce que le MJPEG aurait permis d'autre.
-#[derive(Debug)]
-struct Choice {
-    mode: NativeMode,
-    /// Rang de la demande servie (0 : la première).
-    served: usize,
-    /// Mode MJPEG qui aurait servi une demande préférée à celle-ci.
-    mjpeg_set_aside: Option<String>,
-}
-
-fn choose(
-    modes: &[NativeMode],
-    req: &ModeRequest,
-    fallbacks: &[ModeRequest],
-) -> Result<Choice, String> {
-    let with_mjpeg = |m: &NativeMode| rank(m).or((m.subtype == MJPG).then_some(u8::MAX));
-    let mjpeg = choose_ranked(modes, req, fallbacks, with_mjpeg)
-        .ok()
-        .filter(|(m, _)| m.subtype == MJPG);
-    match choose_ranked(modes, req, fallbacks, rank) {
-        Ok((m, served)) => Ok(Choice {
-            mode: m.clone(),
-            served,
-            mjpeg_set_aside: mjpeg.map(|(m, _)| m.label()),
-        }),
-        Err(e) => Err(match mjpeg {
-            Some((m, _)) => format!(
-                "cette caméra n'offre ce qui est demandé qu'en MJPEG ({}), que cette version ne sait \
-                 pas décoder sous Linux ; {e}",
-                m.label()
-            ),
-            None => e,
-        }),
-    }
-}
-
 /// Image telle que le pilote la livrera.
 #[derive(Debug, Clone, Copy)]
 struct Negotiated {
-    format: PixelFormat,
+    layout: Layout,
     width: u32,
     height: u32,
+    /// Pas de ligne ; sans objet (0) en MJPEG.
     stride: u32,
 }
 
 /// Pose le format choisi ; refuse ce que le pilote aurait mis à la place.
 fn set_format<N: Node>(node: &N, mode: &NativeMode) -> Result<Negotiated, String> {
-    let (pixelformat, format) =
+    let (pixelformat, layout) =
         layout(&mode.subtype).ok_or_else(|| format!("{} : format non lisible", mode.label()))?;
     let mut f = Format::default();
     f.pix.width = mode.width;
@@ -874,20 +851,27 @@ fn set_format<N: Node>(node: &N, mode: &NativeMode) -> Result<Negotiated, String
             mode.label()
         ));
     }
-    let row = format.row_bytes(p.width as usize) as u32;
-    let stride = if p.bytesperline == 0 {
-        row
-    } else {
-        p.bytesperline
+    let stride = match layout {
+        // Le pilote peut y mettre n'importe quoi : une image compressée n'a pas de rangées.
+        Layout::Mjpeg => 0,
+        Layout::Plain(format) => {
+            let row = format.row_bytes(p.width as usize) as u32;
+            let stride = if p.bytesperline == 0 {
+                row
+            } else {
+                p.bytesperline
+            };
+            if stride < row {
+                return Err(format!(
+                    "format {} : pas de ligne {stride} sous les {row} octets d'une rangée",
+                    mode.label()
+                ));
+            }
+            stride
+        }
     };
-    if stride < row {
-        return Err(format!(
-            "format {} : pas de ligne {stride} sous les {row} octets d'une rangée",
-            mode.label()
-        ));
-    }
     Ok(Negotiated {
-        format,
+        layout,
         width: p.width,
         height: p.height,
         stride,
@@ -1306,6 +1290,9 @@ pub const WAIT_MS: i32 = 100;
 /// Erreurs de suite du pilote avant d'abandonner, une toutes les [`PAUSE`].
 const MAX_TROUBLES: u32 = 50;
 const PAUSE: Duration = Duration::from_millis(20);
+/// Images illisibles de suite avant d'abandonner : cinq secondes à 30 i/s. Quelques-unes sont attendues
+/// au démarrage ou sur une liaison USB chargée (attendu, non observé : aucune vraie webcam essayée).
+pub const MAX_BAD_IMAGES: u32 = 150;
 
 /// Webcam lue par V4L2.
 pub struct Webcam<N: Node> {
@@ -1315,6 +1302,10 @@ pub struct Webcam<N: Node> {
     stream: Stream<N>,
     node: Rc<N>,
     image: Negotiated,
+    jpeg: ToLuma,
+    /// Mode à essayer si les images MJPEG de cette caméra ne se lisent pas : le meilleur des formats lus
+    /// sans décodage. Sans objet si le mode choisi en est un.
+    plain: Option<NativeMode>,
     choice: TsChoice,
     start: Instant,
     /// Horodatages du pilote retenus (sinon le temps du tampon) ; décidé à la première image.
@@ -1329,6 +1320,10 @@ pub struct Webcam<N: Node> {
     holes: u64,
     sequence_unusable: u64,
     bad_images: u64,
+    /// Images illisibles depuis la dernière lue.
+    bad_run: u32,
+    /// Images MJPEG décodées, temps total et temps le plus long.
+    decoded: (u64, Duration, Duration),
     empty_waits: u64,
     driver_errors: u64,
     last_error: Option<String>,
@@ -1339,9 +1334,16 @@ pub fn open<S: System>(system: &S, req: &CaptureRequest) -> Result<Webcam<S::Nod
     let (camera_rank, camera) = scan(system)?.pick(&req.camera)?;
     let node = Rc::new(camera.node);
     let modes = announced(node.as_ref())?;
-    let choice = choose(&modes, &req.mode, &req.mode_fallbacks)?;
-    let image = set_format(node.as_ref(), &choice.mode)?;
-    let (fps, rate) = set_rate(node.as_ref(), &choice.mode);
+    let (mode, served) = choose_ranked(&modes, &req.mode, &req.mode_fallbacks, rank)?;
+    let image = set_format(node.as_ref(), mode)?;
+    let plain = (image.layout == Layout::Mjpeg)
+        .then(|| {
+            let rank = |m: &NativeMode| rank(m).filter(|_| m.subtype != mode.subtype);
+            choose_ranked(&modes, &ModeRequest::default(), &[], rank).ok()
+        })
+        .flatten()
+        .map(|(m, _)| m.clone());
+    let (fps, rate) = set_rate(node.as_ref(), mode);
     let stream = Stream::start(&node, req.max_buffers.unwrap_or(DEFAULT_BUFFERS))?;
     // Après le démarrage : une caméra peut reprendre ses réglages d'usine en démarrant.
     let mut controls = ControlGuard::new(Controls::new(node.clone()));
@@ -1352,7 +1354,13 @@ pub fn open<S: System>(system: &S, req: &CaptureRequest) -> Result<Webcam<S::Nod
         (Prop::Gain, req.gain),
     ]);
     let after = controls.read();
-    let name = image.format.name();
+    let (output, conversion) = match image.layout {
+        Layout::Plain(f) => (f.name(), format!("aucune ({} natif lu tel quel)", f.name())),
+        Layout::Mjpeg => (
+            "Y8",
+            "MJPG décodé par l'application, luminance seule".to_string(),
+        ),
+    };
     let desc = SourceDesc {
         kind: "webcam",
         capture_api: "V4L2",
@@ -1361,9 +1369,9 @@ pub fn open<S: System>(system: &S, req: &CaptureRequest) -> Result<Webcam<S::Nod
         width: image.width,
         height: image.height,
         fps_nominal: fps,
-        native_subtype: choice.mode.subtype.clone(),
-        output_subtype: name.into(),
-        conversion: format!("aucune ({name} natif lu tel quel)"),
+        native_subtype: mode.subtype.clone(),
+        output_subtype: output.into(),
+        conversion,
         timestamp_origin: "décidée à la première image".into(),
         extra: serde_json::json!({
             "api": "V4L2, tampons partagés",
@@ -1372,11 +1380,10 @@ pub fn open<S: System>(system: &S, req: &CaptureRequest) -> Result<Webcam<S::Nod
                 .chain(&req.mode_fallbacks)
                 .map(ModeRequest::label)
                 .collect::<Vec<_>>(),
-            "demande_servie": choice.served,
-            "type_natif_choisi": choice.mode.label(),
-            "mjpeg_ecarte": choice.mjpeg_set_aside,
+            "demande_servie": served,
+            "type_natif_choisi": mode.label(),
             "cadence_demandee": rate,
-            "pas_de_ligne": image.stride,
+            "pas_de_ligne": (image.layout != Layout::Mjpeg).then_some(image.stride),
             "tampons": stream.count,
             "commandes_avant": before,
             "commandes_demandees": applied,
@@ -1389,6 +1396,8 @@ pub fn open<S: System>(system: &S, req: &CaptureRequest) -> Result<Webcam<S::Nod
         stream,
         node,
         image,
+        jpeg: system.jpeg(),
+        plain,
         choice: req.timestamps,
         start: Instant::now(),
         driver_clock: None,
@@ -1401,6 +1410,8 @@ pub fn open<S: System>(system: &S, req: &CaptureRequest) -> Result<Webcam<S::Nod
         holes: 0,
         sequence_unusable: 0,
         bad_images: 0,
+        bad_run: 0,
+        decoded: Default::default(),
         empty_waits: 0,
         driver_errors: 0,
         last_error: None,
@@ -1423,7 +1434,7 @@ impl<N: Node> Webcam<N> {
     }
 
     /// Luminance du tampon retiré.
-    fn copy(&self, b: &Buffer, out: &mut Vec<u8>) -> Result<(), String> {
+    fn copy(&mut self, b: &Buffer, out: &mut Vec<u8>) -> Result<(), String> {
         if b.flags & BUF_FLAG_ERROR != 0 {
             return Err("image signalée abîmée par le pilote".into());
         }
@@ -1432,10 +1443,24 @@ impl<N: Node> Webcam<N> {
             .buffers
             .bytes(b.index)
             .ok_or_else(|| format!("tampon {} inconnu", b.index))?;
+        let data = &all[..all.len().min(b.bytesused as usize)];
         let i = &self.image;
+        let format = match i.layout {
+            Layout::Plain(format) => format,
+            Layout::Mjpeg => {
+                let start = Instant::now();
+                (self.jpeg)(data, i.width, i.height, out)?;
+                let spent = start.elapsed();
+                let (images, total, worst) = &mut self.decoded;
+                *images += 1;
+                *total += spent;
+                *worst = spent.max(*worst);
+                return Ok(());
+            }
+        };
         extract_plane(
-            i.format,
-            &all[..all.len().min(b.bytesused as usize)],
+            format,
+            data,
             i.width as usize,
             i.height as usize,
             i.stride as usize,
@@ -1516,9 +1541,28 @@ impl<N: Node> FrameSource for Webcam<N> {
             if let Err(e) = copied {
                 // Perdue : le numéro de séquence de la suivante la comptera.
                 self.bad_images += 1;
+                self.bad_run += 1;
+                let given_up = (self.bad_run >= MAX_BAD_IMAGES).then(|| {
+                    let advice = self.plain.as_ref().map_or(String::new(), |m| {
+                        format!(
+                            " ; essayer un format sans compression de cette caméra : {} (en ligne \
+                             de commande : --format {}, sans --size ni --fps)",
+                            m.label(),
+                            m.subtype.to_lowercase()
+                        )
+                    });
+                    format!(
+                        "la caméra ne livre pas d'image lisible ({MAX_BAD_IMAGES} de suite) ; la \
+                         dernière : {e}{advice}"
+                    )
+                });
                 self.last_error = Some(e);
-                continue;
+                match given_up {
+                    Some(e) => return Err(e),
+                    None => continue,
+                }
             }
+            self.bad_run = 0;
             let ts = b
                 .seconds
                 .saturating_mul(1_000_000_000)
@@ -1557,6 +1601,15 @@ impl<N: Node> FrameSource for Webcam<N> {
             None => "aucune image",
         };
         self.desc.timestamp_origin = origin.into();
+        let ms = |d: Duration| (d.as_secs_f64() * 1e5).round() / 100.0;
+        let (images, total, worst) = self.decoded;
+        let decoding = (self.image.layout == Layout::Mjpeg).then(|| {
+            serde_json::json!({
+                "images": images,
+                "moyenne_ms": ms(total / (images.max(1) as u32)),
+                "maximum_ms": ms(worst),
+            })
+        });
         serde_json::json!({
             "origine_horodatage": origin,
             "echantillons": self.samples,
@@ -1568,6 +1621,7 @@ impl<N: Node> FrameSource for Webcam<N> {
             "erreurs_du_pilote": self.driver_errors,
             "images_illisibles": self.bad_images,
             "derniere_erreur_image": self.last_error,
+            "decodage_mjpeg": decoding,
             "commandes_relues_a_la_fin": at_end,
             "commandes_retablies": restored,
             "commandes_relues_apres_retablissement": after_restore,
@@ -1578,11 +1632,11 @@ impl<N: Node> FrameSource for Webcam<N> {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    use crate::mjpeg::tests::{scene, Jpeg};
     use std::collections::{BTreeMap, VecDeque};
     use std::mem::{offset_of, size_of};
     use std::sync::Arc;
 
-    const MJPEG: u32 = fourcc(b"MJPG");
     const H264: u32 = fourcc(b"H264");
     const MONO: u32 = BUF_FLAG_TIMESTAMP_MONOTONIC;
 
@@ -1682,8 +1736,10 @@ pub(crate) mod tests {
         queued: VecDeque<u32>,
         /// Écritures de commandes et changements du flux, dans l'ordre.
         log: Vec<String>,
-        /// Jeu rejoué en YUYV après les événements, et numéro de la prochaine image.
+        /// Jeu rejoué après les événements, dans le format choisi, et numéro de la prochaine image.
         set: Option<crate::sim::SimSource>,
+        /// Compression des images rejouées en MJPEG ([`Jpeg::quant`]).
+        quant: usize,
         next: u32,
     }
 
@@ -1727,6 +1783,7 @@ pub(crate) mod tests {
             queued: VecDeque::new(),
             log: Vec::new(),
             set: None,
+            quant: 50,
             next: 0,
         }
     }
@@ -1775,7 +1832,28 @@ pub(crate) mod tests {
                 None => Ok(FakeNode(c.clone())),
             }
         }
+        /// Le vrai décodeur là où il existe ; ailleurs, un remplaçant qui contrôle l'en-tête comme lui
+        /// et rend un gris uni : le chemin est éprouvé partout, le contenu sous Linux.
+        fn jpeg(&self) -> ToLuma {
+            #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+            {
+                crate::mjpeg_linux::decode
+            }
+            #[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
+            {
+                |data, w, h, out| {
+                    let uniform: crate::mjpeg::Library = |_, w, h, out| {
+                        out.clear();
+                        out.resize(w * h, 128);
+                        Ok(())
+                    };
+                    crate::mjpeg::decode_with(uniform, data, w, h, out)
+                }
+            }
+        }
     }
+
+    const DECODES: bool = cfg!(all(target_os = "linux", target_pointer_width = "64"));
 
     struct FakeNode(Shared);
 
@@ -1839,6 +1917,10 @@ pub(crate) mod tests {
                     a.pix.bytesperline = width;
                     (c.adjust)(&mut a.pix);
                     a.pix.sizeimage = a.pix.bytesperline * a.pix.height * 2;
+                    if a.pix.pixelformat == MJPEG {
+                        a.pix.bytesperline = 7;
+                        a.pix.sizeimage = 4 * a.pix.width * a.pix.height + 4096;
+                    }
                     c.current = a.pix;
                 }
                 Call::GetParm(a) => {
@@ -2006,11 +2088,20 @@ pub(crate) mod tests {
                         return Err(EAGAIN);
                     };
                     let us = m.source_ts_ns.unwrap() / 1000;
-                    let yuyv = luma.iter().flat_map(|y| [*y, 128]).collect();
+                    let bytes = if c.current.pixelformat == MJPEG {
+                        Jpeg {
+                            quant: c.quant,
+                            tables: false,
+                            ..Jpeg::new(c.current.width as usize, c.current.height as usize, &luma)
+                        }
+                        .encode()
+                    } else {
+                        luma.iter().flat_map(|y| [*y, 128]).collect()
+                    };
                     // Une image perdue du jeu a eu son numéro, comme chez un vrai pilote.
                     let number = c.next + m.declared_dropped.unwrap() as u32;
                     c.next = number + 1;
-                    (number, us, MONO, yuyv, false)
+                    (number, us, MONO, bytes, false)
                 }
             };
             let index = c.queued.pop_front().expect("un tampon en file");
@@ -2267,50 +2358,60 @@ pub(crate) mod tests {
         assert!(e.contains("débranchée"), "{e}");
     }
 
-    /// Réglages recommandés sur une webcam dont le 1080p et le 720p à 30 i/s sont en MJPEG : repli
-    /// sur ce qui se lit, et le bilan dit ce qui a été écarté. MJPEG exigé ou seul : refus motivé.
+    /// Réglages recommandés sur une webcam dont le 1080p à 30 i/s est en MJPEG : ce mode est pris.
+    /// Un format lu directement passe devant à taille et cadence égales, jamais au prix de la taille.
     #[test]
-    fn mjpeg_is_known_set_aside_and_refused_with_its_reason() {
-        let (s, _) = Fake::one(uvc());
-        let w = open(&s, &recommended()).unwrap();
-        let d = w.desc();
-        assert_eq!((d.width, d.height), (640, 480));
-        assert_eq!(d.native_subtype, "YUY2");
-        assert_eq!(d.fps_nominal, Some(30.0));
-        assert_eq!(d.extra["demande_servie"], 2);
-        assert_eq!(d.extra["mjpeg_ecarte"], "MJPG 1920x1080 @ 30.00 i/s");
-        drop(w);
+    fn mjpeg_is_taken_when_no_plain_format_does_as_well() {
+        let taken = |cam: Cam, req: &CaptureRequest| {
+            let (s, _) = Fake::one(cam);
+            let w = open(&s, req).unwrap();
+            let x = &w.desc().extra;
+            assert!(x.get("mjpeg_ecarte").is_none(), "clé retirée");
+            (
+                x["type_natif_choisi"].as_str().unwrap().to_string(),
+                x["demande_servie"].as_u64().unwrap(),
+            )
+        };
+        let is = |got: (String, u64), mode: &str, served: u64| {
+            assert_eq!(got, (mode.to_string(), served));
+        };
+        is(
+            taken(uvc(), &recommended()),
+            "MJPG 1920x1080 @ 30.00 i/s",
+            0,
+        );
+        // Sans rien demander : le plus grand mode rapide, comme sous Windows.
+        let free = CaptureRequest::default();
+        is(taken(uvc(), &free), "MJPG 1920x1080 @ 30.00 i/s", 0);
+        // Chaque format natif passe devant, même annoncé après.
+        for (format, name) in [(NV12, "NV12"), (YUYV, "YUY2"), (GREY, "GREY")] {
+            let mut both = uvc();
+            both.formats.truncate(1);
+            both.formats
+                .push((format, Sizes::Fixed(vec![(1920, 1080, vec![30])])));
+            let mode = format!("{name} 1920x1080 @ 30.00 i/s");
+            is(taken(both, &recommended()), &mode, 0);
+        }
+        // Taille exigée sans cadence : le format natif passe devant même plus lent (règle commune de
+        // `mode`, la même sous Windows) ; la cadence ou le format exigé donne le MJPEG.
+        let mut sized = CaptureRequest::default();
+        sized.mode.size = Some((1280, 720));
+        is(taken(uvc(), &sized), "YUY2 1280x720 @ 10.00 i/s", 0);
+        sized.mode.fps = Some(30.0);
+        is(taken(uvc(), &sized), "MJPG 1280x720 @ 30.00 i/s", 0);
         let mut asked = CaptureRequest::default();
         asked.mode.format = Some("mjpg".into());
-        let mut only = uvc();
-        only.formats.truncate(1);
-        for (e, c) in [refusal(uvc(), &asked), refusal(only, &recommended())] {
-            assert!(
-                e.contains("qu'en MJPEG") && e.contains("décoder sous Linux"),
-                "{e}"
-            );
-            assert!(c.borrow().log.is_empty(), "rien n'a été démarré ni réglé");
-        }
-        // Rien de lisible, sans MJPEG : le refus ordinaire.
-        let (e, _) = refusal(small(H264, 640, 480, Vec::new()), &recommended());
-        assert!(
-            e.contains("aucun type de média") && !e.contains("MJPEG"),
-            "{e}"
-        );
-        // Lisible au même rang que le MJPEG : pris, sans rien écarter.
-        let mut both = uvc();
+        asked.mode.size = Some((1280, 720));
+        is(taken(uvc(), &asked), "MJPG 1280x720 @ 30.00 i/s", 0);
         let read: Vec<bool> = announced(&FakeNode(Rc::new(RefCell::new(uvc()))))
             .unwrap()
             .iter()
             .map(readable)
             .collect();
-        assert_eq!(read, [false, false, true, true, true], "MJPEG puis YUYV");
-        both.formats
-            .push((NV12, Sizes::Fixed(vec![(1920, 1080, vec![30])])));
-        let (s, _) = Fake::one(both);
-        let w = open(&s, &recommended()).unwrap();
-        assert_eq!(w.desc().native_subtype, "NV12");
-        assert!(w.desc().extra["mjpeg_ecarte"].is_null());
+        assert_eq!(read, [true; 5]);
+        // Rien de lisible : le refus ordinaire.
+        let (e, _) = refusal(small(H264, 640, 480, Vec::new()), &recommended());
+        assert!(e.contains("aucun type de média"), "{e}");
     }
 
     #[test]
@@ -2512,6 +2613,140 @@ pub(crate) mod tests {
         let mut w = open(&s, &CaptureRequest::default()).unwrap();
         let (_, e) = read_all_images(&mut w, &c);
         assert!(e.unwrap().contains("tampon rendu"));
+    }
+
+    fn mjpeg(seq: u32, data: Vec<u8>) -> Event {
+        Event::Image(seq, 1_000_000 + 33_333 * i64::from(seq), MONO, data)
+    }
+
+    /// Images MJPEG d'une caméra : luminance rendue, sous-types et temps de décodage publiés. Un pas de
+    /// ligne sans rapport, que certains pilotes donnent en MJPEG, ne gêne pas.
+    #[test]
+    fn mjpeg_images_are_decoded_to_luminance() {
+        let (w, h) = (50, 38);
+        let luma = [scene(w, h, 5), scene(w, h, 20)];
+        let events = luma
+            .iter()
+            .zip(0..)
+            .map(|(l, k)| {
+                let d = Jpeg {
+                    tables: k == 0,
+                    ..Jpeg::new(w, h, l)
+                }
+                .encode();
+                mjpeg(k, d)
+            })
+            .collect();
+        let (s, c) = Fake::one(small(MJPEG, w as u32, h as u32, events));
+        let mut cam = open(&s, &CaptureRequest::default()).unwrap();
+        let (got, e) = read_all_images(&mut cam, &c);
+        assert_eq!((got.len(), e), (2, None));
+        for ((_, got), want) in got.iter().zip(&luma) {
+            assert_eq!(got.len(), w * h);
+            if DECODES {
+                assert!(got.iter().zip(want).all(|(a, b)| a.abs_diff(*b) <= 2));
+            }
+        }
+        let d = cam.desc();
+        assert_eq!(
+            (d.native_subtype.as_str(), d.output_subtype.as_str()),
+            ("MJPG", "Y8")
+        );
+        assert!(d.conversion.contains("luminance seule"));
+        assert!(d.extra["pas_de_ligne"].is_null());
+        let f = cam.finish();
+        assert_eq!(f["decodage_mjpeg"]["images"], 2);
+        assert!(f["decodage_mjpeg"]["maximum_ms"].as_f64().unwrap() >= 0.0);
+        assert_eq!(f["images_illisibles"], 0);
+    }
+
+    /// Image MJPEG vide, coupée, quelconque, d'une autre taille, géante ou signalée abîmée : comptée et
+    /// sautée, la suivante la compte comme perdue et la réception continue.
+    #[test]
+    fn unreadable_mjpeg_images_are_skipped_and_counted() {
+        let (w, h) = (48, 32);
+        let luma = scene(w, h, 20);
+        let good = Jpeg::new(w, h, &luma).encode();
+        let other = Jpeg::new(h, w, &luma).encode();
+        let sof = good.windows(2).position(|w| w == [0xff, 0xc0]).unwrap();
+        let mut giant = good.clone();
+        giant[sof + 5..sof + 9].fill(0xff);
+        let bad = [
+            Vec::new(),
+            good[..sof + 6].to_vec(),
+            vec![0; 500],
+            vec![0xff; 500],
+            other,
+            giant,
+        ];
+        let n = bad.len() as u32;
+        let mut events = vec![mjpeg(0, good.clone())];
+        events.extend((1..).zip(bad).map(|(k, d)| mjpeg(k, d)));
+        events.push(Event::Image(
+            n + 1,
+            2_000_000,
+            MONO | BUF_FLAG_ERROR,
+            good.clone(),
+        ));
+        events.push(mjpeg(n + 2, good));
+        let (s, c) = Fake::one(small(MJPEG, w as u32, h as u32, events));
+        let mut cam = open(&s, &CaptureRequest::default()).unwrap();
+        let (got, e) = read_all_images(&mut cam, &c);
+        assert_eq!(e, None);
+        let lost: Vec<_> = got.iter().map(|(m, _)| m.declared_dropped).collect();
+        assert_eq!(lost, [None, Some(u64::from(n) + 1)]);
+        assert_eq!(c.borrow().queued.len(), DEFAULT_BUFFERS as usize);
+        let f = cam.finish();
+        assert_eq!(f["images_illisibles"], n + 1);
+        assert_eq!(f["decodage_mjpeg"]["images"], 2);
+    }
+
+    /// Trop d'images illisibles de suite, en MJPEG comme en format natif : erreur claire et commandes
+    /// remises. Une seule image lisible remet le compte à zéro.
+    #[test]
+    fn too_many_unreadable_images_in_a_row_end_the_capture() {
+        let good = Jpeg::new(48, 32, &scene(48, 32, 20)).encode();
+        for (format, good) in [(MJPEG, good), (GREY, vec![9; 48 * 32])] {
+            let almost = MAX_BAD_IMAGES - 1;
+            let mut events: Vec<Event> = (0..almost).map(|k| mjpeg(k, vec![7; 20])).collect();
+            events.push(mjpeg(almost, good));
+            events.extend((1..=MAX_BAD_IMAGES).map(|k| mjpeg(almost + k, vec![7; 20])));
+            let (s, c) = Fake::one(small(format, 48, 32, events));
+            let mut w = open(&s, &recommended()).unwrap();
+            let (got, e) = read_all_images(&mut w, &c);
+            assert_eq!(got.len(), 1);
+            let e = e.unwrap();
+            assert!(
+                e.contains("ne livre pas d'image lisible (150 de suite)")
+                    && !e.contains("--format"),
+                "{e}"
+            );
+            let f = w.finish();
+            assert_eq!(f["images_illisibles"], almost + MAX_BAD_IMAGES);
+            assert!(f["derniere_erreur_image"].is_string());
+            assert_eq!(c.borrow().exposure(), (3, 333, 1), "commandes remises");
+        }
+    }
+
+    /// MJPEG choisi mais illisible : l'erreur nomme un mode sans compression de la caméra et l'option qui
+    /// le demande, et cette option donne bien ce mode.
+    #[test]
+    fn an_unreadable_mjpeg_camera_is_told_which_plain_format_to_try() {
+        let mut cam = uvc();
+        cam.events = (0..MAX_BAD_IMAGES).map(|k| mjpeg(k, vec![7; 20])).collect();
+        let (s, c) = Fake::one(cam);
+        let mut w = open(&s, &recommended()).unwrap();
+        assert_eq!(w.desc().native_subtype, "MJPG");
+        let e = read_all_images(&mut w, &c).1.unwrap();
+        assert!(e.contains("pas une image JPEG"), "la cause : {e}");
+        let mode = "YUY2 640x480 @ 30.00 i/s";
+        assert!(e.contains(mode) && e.contains("--format yuy2,"), "{e}");
+        drop(w);
+        let args = ["--format", "yuy2"].map(String::from);
+        let args = crate::args::parse(args).unwrap();
+        let (s, _) = Fake::one(uvc());
+        let w = open(&s, &args.capture).unwrap();
+        assert_eq!(w.desc().extra["type_natif_choisi"], mode);
     }
 
     /// Le pilote choisit le nombre de tampons, plus petit ou plus grand que la demande : tous servent
@@ -2847,8 +3082,9 @@ pub(crate) mod tests {
     }
 
     /// Fichier reconstruit à travers le faux pilote : un jeu de la caméra synthétique est rejoué en
-    /// YUYV (SIMULATION). Le jeu est à fabriquer (`vorqalux-lab fast-synth`), d'où l'essai à part :
-    /// `VQ_ESSAI_JEU=DOSSIER cargo test -p vq-webcam-rx --release -- --ignored fake_driver`.
+    /// YUYV, ou en MJPEG 4:2:2 sans tables de Huffman si `VQ_ESSAI_JPEG` donne la compression
+    /// ([`Jpeg::quant`]) (SIMULATION). Le jeu est à fabriquer (`vorqalux-lab fast-synth`), d'où l'essai
+    /// à part : `VQ_ESSAI_JEU=DOSSIER cargo test -p vq-webcam-rx --release -- --ignored fake_driver`.
     #[test]
     #[ignore = "demande un jeu vqlab-capture-1 donné par VQ_ESSAI_JEU"]
     fn a_file_is_received_through_the_fake_driver() {
@@ -2856,11 +3092,17 @@ pub(crate) mod tests {
         let sim = crate::sim::SimSource::open(std::path::Path::new(&set), Some(1.0)).unwrap();
         let (w, h) = (sim.desc().width, sim.desc().height);
         let d = crate::sim::tests::tmp("v4l2-jeu");
-        let mut cam = small(YUYV, w, h, Vec::new());
+        let quant = std::env::var("VQ_ESSAI_JPEG").ok();
+        let format = if quant.is_some() { MJPEG } else { YUYV };
+        let mut cam = small(format, w, h, Vec::new());
+        cam.quant = quant.map_or(0, |q| q.parse().expect("VQ_ESSAI_JPEG : nombre"));
         cam.set = Some(sim);
         let (s, c) = Fake::one(cam);
         let r = receive(&c, &s, &d);
         println!("{} ; {} images, {} perdues", r.verdict, r.images, r.lost);
+        let bilan = std::fs::read_to_string(&r.bilan).unwrap();
+        let j: serde_json::Value = serde_json::from_str(&bilan).unwrap();
+        println!("décodage MJPEG : {}", j["source"]["fin"]["decodage_mjpeg"]);
         assert_eq!(r.code, crate::rx::exit::OK, "{}", r.verdict);
         assert_eq!(c.borrow().exposure(), (3, 333, 1));
         std::fs::remove_dir_all(&d).unwrap();

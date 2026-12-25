@@ -161,10 +161,10 @@ quota of a whole 256 KiB chunk, (K + 2) × 1.1 symbols with K = 1,024, even for 
 chunk or for the single chunk of a small file. Android up to 0.3.4, iPhone 0.3.2 and Windows up to
 0.3.1 still wait for the K symbols of the chunk, even for a small file:
 nothing changes for them, and one lap received without loss is enough, with a 10 % margin. The
-Windows application 0.3.2 and the Android application 0.3.5 can rebuild a small file earlier (ADR 0022):
-seen in simulation, and in a few takes with a webcam on 2026-12-23
-([report](../../../research/reports/SEANCE_petits_contenus_2026-12-23.md), in French); on a phone,
-small files were received that day, and no gain in time was measured. What is sent is the same in both
+Windows application 0.3.2, the Android application 0.3.5 and the iPhone application 0.3.3 can rebuild a
+small file earlier (ADR 0022): seen in simulation, and in a few takes with a webcam on 2026-12-23
+([report](../../../research/reports/SEANCE_petits_contenus_2026-12-23.md), in French); on an
+Android phone, small files were received that day, and no gain in time was measured, nor on an iPhone since. What is sent is the same in both
 cases. Its `laps` field, also
 the `laps` property, adds up the laps of a prepared file across stops, restarts and size changes;
 a lap cut short by a stop is not counted. To stop after a number of real laps rather than after a

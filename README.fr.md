@@ -163,7 +163,7 @@ visiteur, après l'avertissement de photosensibilité du composant) :
 | Web | Envoyer depuis une page web | Expérimental : émission mesurée sur un couple d'appareils ; réception dans le navigateur en développement |
 | Linux | Application de bureau | Visé : construite, ses essais sans écran passent ; ni fenêtre ni vraie webcam essayées ; rien de livré |
 | macOS | Application de bureau | Visé : construite sur un Mac Intel, ses essais sans écran passent ; ni fenêtre ni caméra essayées ; rien de livré |
-| iOS | Envoyer et recevoir, sur iPhone | Version 0.3.2 sur l'[App Store](https://apps.apple.com/app/id6848548407) (iOS 16 ou plus récent) ; sources dans [apps/ios](apps/ios) |
+| iOS | Envoyer et recevoir, sur iPhone | Version 0.3.3 sur l'[App Store](https://apps.apple.com/app/id6848548407) (iOS 16 ou plus récent) ; sources dans [apps/ios](apps/ios) |
 | Meta Quest 3 | Application pour casque | Visé, à long terme |
 
 Le site tient le statut de chaque plateforme à jour sur sa

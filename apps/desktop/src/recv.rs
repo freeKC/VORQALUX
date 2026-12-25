@@ -1527,7 +1527,10 @@ impl RecvState {
                 }
                 match &self.modes {
                     Some(Ok(m)) => {
-                        ui.label(announced_text(m));
+                        ui.label(format!(
+                            "{} types annoncés (dans la liste des formats)",
+                            m.len()
+                        ));
                     }
                     Some(Err(e)) => {
                         ui.colored_label(brand::ERROR, e);
@@ -1798,24 +1801,6 @@ fn native_choices(modes: &[NativeMode]) -> impl Iterator<Item = FormatChoice> + 
         .filter(|m| vq_webcam_rx::camera::readable(m))
         .cloned()
         .map(FormatChoice::Native)
-}
-
-/// Ce que la lecture des types a donné ; dit pourquoi le MJPEG manque à la liste, le cas échéant
-/// (jamais sous Windows, qui le décode).
-fn announced_text(modes: &[NativeMode]) -> String {
-    let n = modes.len();
-    let mjpeg = modes
-        .iter()
-        .filter(|m| m.subtype == "MJPG" && !vq_webcam_rx::camera::readable(m))
-        .count();
-    if mjpeg == 0 {
-        format!("{n} types annoncés (dans la liste des formats)")
-    } else {
-        format!(
-            "{n} types annoncés, dont {mjpeg} en MJPEG, pas encore lisible sur ce système et absent \
-             de la liste des formats"
-        )
-    }
 }
 
 /// Commande de la caméra : inchangée, automatique, manuelle (valeur), ou recommandée
@@ -2399,8 +2384,8 @@ mod tests {
         }
     }
 
-    /// Outils experts : seuls les types lisibles sur ce système sont proposés. Windows lit le MJPG et
-    /// pas GREY ; Linux, l'inverse, et le texte dit pourquoi le MJPEG manque.
+    /// Outils experts : seuls les types lisibles sur ce système sont proposés. Tous lisent le MJPG ;
+    /// GREY, Linux seulement.
     #[test]
     fn only_the_types_this_system_reads_are_offered() {
         let modes: Vec<NativeMode> = ["MJPG", "YUY2", "GREY", "H264"]
@@ -2421,16 +2406,10 @@ mod tests {
                 c => panic!("{c:?}"),
             })
             .collect();
-        let text = announced_text(&modes);
         if cfg!(all(target_os = "linux", target_pointer_width = "64")) {
-            assert_eq!(offered, ["YUY2", "GREY"]);
-            assert!(
-                text.contains("dont 1 en MJPEG, pas encore lisible"),
-                "{text}"
-            );
+            assert_eq!(offered, ["MJPG", "YUY2", "GREY"]);
         } else {
             assert_eq!(offered, ["MJPG", "YUY2"]);
-            assert_eq!(text, "4 types annoncés (dans la liste des formats)");
         }
         let mut st = RecvState::new(wake());
         st.cameras = Some(Ok(vec!["Caméra de test".into()]));

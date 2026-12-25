@@ -59,7 +59,7 @@ overflow-checks = false
 | Linux | Suite de contrôle complète passée sur une machine Ubuntu, tests de l'espace de travail et essai de ces exemples compris (TEST, 2026-12-17) | Idem |
 | macOS | Tests de l'espace de travail et essai de ces exemples passés sur un Mac Intel sous macOS 10.15 (TEST, 2026-12-24) ; jamais compilé pour Apple Silicon | Idem |
 | Android | Compilé dans les bibliothèques JNI internes de l'application ; aucune liaison publique | Idem |
-| iOS | Compilé pour arm64 dans la bibliothèque statique de l'interface C, liée par l'application iPhone (version 0.3.2 sur l'App Store) ; aucune liaison Swift publique | Idem |
+| iOS | Compilé pour arm64 dans la bibliothèque statique de l'interface C, liée par l'application iPhone (version 0.3.3 sur l'App Store) ; aucune liaison Swift publique | Idem |
 | WebAssembly | Avec `default-features = false` (ni fils, ni lecture d'horloge), comme le fait l'émetteur Web ; compilée pour `wasm32-unknown-unknown` par l'intégration | Non : `vorqalux-rx` active fils et fichiers |
 
 ## Envoyer
@@ -203,7 +203,9 @@ l'utilisateur, après avoir repassé l'adresse par `parse_link`, et n'ouvrez que
 rend. `Link::host`, à montrer seul, est en minuscules ASCII (`display_host`) ; `Link::url` garde la
 casse reçue. Le fichier reste livré comme avant. L'application Android s'en sert, par son pont JNI,
 depuis la version 0.3.4, et montre l'hôte en minuscules depuis la version 0.3.5, sur Google Play
-depuis le 23 décembre 2026 (la 0.3.4 le montrait dans la casse reçue). L'application Windows s'en sert depuis la version 0.3.2. La règle peut changer. Les cas d'essai, lisibles depuis tout langage, sont dans
+depuis le 23 décembre 2026 (la 0.3.4 le montrait dans la casse reçue). L'application Windows s'en sert depuis la version 0.3.2,
+et l'application iPhone, par l'interface C, depuis la version 0.3.3, sur l'App Store depuis le
+24 décembre 2026. La règle peut changer. Les cas d'essai, lisibles depuis tout langage, sont dans
 [`vecteurs.json`](../../../crates/rx/tests/contenu_livre/vecteurs.json).
 
 ## Exemple complet : les deux côtés en mémoire

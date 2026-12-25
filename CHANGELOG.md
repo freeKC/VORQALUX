@@ -19,7 +19,8 @@ On 2026-12-20 the public history has 53 snapshots and no merge commit. Its tags 
 `windows-v0.3.0`, `windows-v0.3.1`, `ios-v0.3.2-1`, `ios-v0.3.2-2` and `ios-v0.3.2-3`, all
 lightweight tags (no annotation, no signature). The tag `web-v0.4.0` and its GitHub release were
 added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-23,
-the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
+the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3.3-4` was added on
+2026-12-23 and the tag `ios-v0.3.3-5` on 2026-12-24.
 
 ## [Unreleased]
 
@@ -50,6 +51,9 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
   on the App Store since 2026-12-18 (https://apps.apple.com/app/id6848548407); no test of the
   version installed from the App Store is recorded. The XCTest suite is not run by
   `ios-testflight`; no run of the `ios-test` workflow, which runs it, is recorded.
+- iPhone application 0.3.3 (build 5, tag `ios-v0.3.3-5`): tried by the project owner through
+  TestFlight, then submitted to App Store review, on 2026-12-24; on the App Store since the same day,
+  where it replaces 0.3.2. No test of the version installed from the App Store is recorded.
 - C interface: tests pass on Linux with gcc and g++ 15 under `-Wall -Wextra -Werror` (53 tests
   of `crates/capi` on an Ubuntu machine, 2026-12-17); built for iOS (arm64) and used by the
   iPhone application. Not built for Android or macOS.
@@ -99,7 +103,8 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
     refused at loading, with "Reload the page" instead of "Try again". Attributes, properties,
     methods, states and events do not change.
 - Receiving core, small contents (2026-12-22; released in the Windows application 0.3.2 and in
-  the Android application 0.3.5, both on 2026-12-23; ADR 0022,
+  the Android application 0.3.5, both on 2026-12-23, and in the iPhone application 0.3.3 on
+  2026-12-24; ADR 0022,
   accepted by the project owner on 2026-12-23): the receiver knows the file size from the manifest, so it no
   longer waits for the zero padding that follows a file shorter than its 262,144-byte block. In
   automated tests on symbol sequences without loss or corruption, a 55-byte text is rebuilt from 1
@@ -124,7 +129,8 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
   symbols, 0.27 s). The extra decoding work is capped at 180 attempts per block between two purges.
   The Merkle proof and the SHA-256 of the whole file are still checked before anything is published.
 - Receiving progress, small contents (2026-12-23; released in the Windows application 0.3.2 and in
-  the Android application 0.3.5 the same day; ADR 0022): **the values of `symbols_needed` and `symbols_useful` change** in the progress of the
+  the Android application 0.3.5 the same day, and in the iPhone application 0.3.3 on 2026-12-24;
+  ADR 0022): **the values of `symbols_needed` and `symbols_useful` change** in the progress of the
   core, of the C interface (`vqrx_progress_info`), of the JNI bindings and of the JSON snapshots; no
   signature, structure or field changes, and the change is announced by ABI 3.2 (next entry). `symbols_needed` no
   longer counts the zero padding of the last chunk, which the receiver already knows: 1 instead of
@@ -138,8 +144,8 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
   `symbols_useful` goes down only when symbols are given up (block purged, chunk altered on disk), as
   before. A host that computed the number of symbols itself (1,024 or more per chunk) no longer finds
   the same total.
-- C interface, ABI 3.2 (2026-12-23, in the sources, not released; `VQ_ABI_MINOR` 2, still
-  experimental), and JNI interface 2.7 of the Android application (in
+- C interface, ABI 3.2 (2026-12-23; inside the iPhone application 0.3.3, on the App Store since
+  2026-12-24; no library published on its own; `VQ_ABI_MINOR` 2, still experimental), and JNI interface 2.7 of the Android application (in
   service since version 0.3.5, on Google Play since 2026-12-23). No signature, structure, field,
   status code or macro other than `VQ_ABI_MINOR` changes, and the frozen list of the JNI functions
   of `RxNative` is the same. What a host written for 3.1 sees change, on the receiving side only:
@@ -153,9 +159,9 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
   `vqrx_check_abi` and `vqtx_check_abi` accept 3.0, 3.1 and 3.2: a host that relies on these values
   asks for 3.2. A change of meaning announced by a minor number, not a major one: confirmed by the
   project owner on 2026-12-23 (`docs/adr/0018-abi-c-experimentale.md`). Tried on Windows with MSVC
-  and on Linux with gcc 15.2; not run: the XCTest suite on iOS (no Mac). No tag
-  and no binary carries more than 3.0.
-- C interface, ABI 3.1 (2026-12-21, not released; `VQ_ABI_MINOR` 1, still experimental). Only
+  and on Linux with gcc 15.2; not run: the XCTest suite on iOS (no Mac). The
+  public tags carry the 3.2 header from `windows-v0.3.2` on; the iPhone application 0.3.2 carries 3.0.
+- C interface, ABI 3.1 (2026-12-21, not released under this number; `VQ_ABI_MINOR` 1, still experimental). Only
   additions to 3.0, asked for by the first integrator: no signature, structure, field or status
   code of 3.0 changes, no macro value other than `VQ_ABI_MINOR`, and a program written for 3.0
   that calls `vqrx_check_abi(3, 0)` works unchanged. Visible effects for a 3.0 host, all
@@ -190,11 +196,12 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
     did too; it now checks the major version and a minor version of at least the one the
     application asks for (not run: no Mac). The application itself checks with
     `vqrx_check_abi(3, 0)` and does not change.
-  - Nothing of 3.1 is published: the published packages (tags of the public repository, iPhone
-    application) carry 3.0.
+  - No application was published with the number 3.1: these additions reached the iPhone application
+    with 3.2, in its version 0.3.3 (previous entry).
 - Recognition of a delivered file as a file, a short text or a single link (not in a released
-  library package; in service in the Android application only, from version 0.3.4, on Google Play
-  since 2026-12-20; also in the Windows application 0.3.2, published on 2026-12-23):
+  library package; in service in the Android application from version 0.3.4, on Google Play
+  since 2026-12-20; also in the Windows application 0.3.2, published on 2026-12-23, and in the iPhone
+  application 0.3.3, on the App Store since 2026-12-24):
   `vorqalux_rx::delivered::classify_delivered`, a pure function of
   the receive core (`crates/rx/src/delivered.rs`) applied after the SHA-256 check. A `.txt`
   file of at most 64 KiB of valid UTF-8 is a text; a text that is one `http` or `https`
@@ -393,13 +400,15 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
 
 ### iPhone application
 
-- 0.3.3 (2026-12-23; built once on Codemagic the same day, build 4, tag `ios-v0.3.3-4`, and sent
-  to TestFlight; tried by the project owner on an iPhone on 2026-12-24: a file and a link received from
-  the website, a file sent to a Galaxy S24+; XCTest cases not run; the App Store still serves
-  0.3.2). It brings the iPhone level with Android 0.3.5 and Windows
+- 0.3.3 (build 5, tag `ios-v0.3.3-5`; on the App Store since 2026-12-24, where it replaces 0.3.2).
+  Build 4 (tag `ios-v0.3.3-4`) was built on Codemagic on 2026-12-23 and sent to TestFlight; tried by the
+  project owner on an iPhone on 2026-12-24: a file and a link received from the website, a file sent to
+  a Galaxy S24+. Build 5 adds the focus and home screen changes below; the project owner tried it
+  through TestFlight on 2026-12-24, without a detailed record, before it was submitted to App Store
+  review the same day. XCTest cases not run. It brings the iPhone level with Android 0.3.5 and Windows
   0.3.2 on what they receive (IND-I2-38). No new permission, no network access.
-- 0.3.3, focus (2026-12-24, IND-I2-49; in the sources for the next build, **not built and not tried**):
-  in build 4 the picture stayed blurred when "Receive" was touched before the phone was at the right
+- 0.3.3, focus (2026-12-24, IND-I2-49; in build 5; how the lens behaves during a long reception is not
+  recorded): in build 4 the picture stayed blurred when "Receive" was touched before the phone was at the right
   distance. The focus was locked as soon as the screen had been seen once, sharp or not, and measured
   again only after 5, 10, then 20 s. It is now continuous and never left locked. While no symbol
   arrives, a full search at the centre is asked for after 3 s, then 3 s after the end of the previous
@@ -407,7 +416,7 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
   search is asked for while symbols arrive. White balance (and the fallback exposure) are locked only
   while symbols arrive. "Details" shows the state of the focus and how often the lens moved, and its
   last lines now match the end of the reception.
-- 0.3.3, home screen (2026-12-24, IND-I2-49; same reserve): logo above the title, "Receive" in the
+- 0.3.3, home screen (2026-12-24, IND-I2-49; in build 5): logo above the title, "Receive" in the
   violet of the brand kit, sentence in blue, title size and spacing of the Android application. The
   buttons keep their iPhone height and text size.
 - 0.3.3, small contents (ADR 0022): the application now asks for ABI 3.2 of the C interface, so that
@@ -503,10 +512,14 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
   `Cargo.lock`, none of them in the Windows build.
 - Not released, for Linux only (IND-I2-42): receiving through a webcam is written for 64-bit Linux
   (V4L2: YUYV, NV12 and GREY images; exposure and gain set, then put back). **It has never opened a
-  real webcam**: it was only tried against a simulated driver. MJPEG images are not decoded yet
-  (IND-I2-43): these modes are recognized and refused, and most USB webcams are expected to offer
-  1920x1080 at 30 images per second only that way. On Windows, the camera modes, settings and
-  messages are meant to be unchanged.
+  real webcam**: it was only tried against a simulated driver. On Windows, the camera modes,
+  settings and messages are meant to be unchanged.
+- Not released, for Linux only (IND-I2-43): MJPEG images are now decoded there (brightness only),
+  because most USB webcams are expected to offer 1920x1080 at 30 images per second only that way.
+  Such a mode is chosen after the plain formats of the same size and rate. An unreadable image is
+  skipped and counted; 150 in a row end the reception with an error. Tried on generated images only,
+  **never on images from a real webcam**. Two crates enter `Cargo.lock` (`zune-jpeg`, `zune-core`),
+  neither of them in the Windows or macOS build.
 - Not released, for macOS only (IND-I2-46): the desktop application now builds on an Intel Mac under
   macOS 10.15 (Metal) and passes its tests that need neither a screen nor a camera. **No macOS
   application is delivered**: no window has been opened there, nothing has been shown on a screen or
@@ -610,7 +623,7 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24.
 
 ### Changed
 
-- Applications (2026-12-23; released in Windows 0.3.2 and Android 0.3.5): on Android and iPhone the "signal lost" and "move
+- Applications (2026-12-23; released in Windows 0.3.2, Android 0.3.5 and iPhone 0.3.3): on Android and iPhone the "signal lost" and "move
   closer" messages stay active at 99 % until the bytes are proven; on Windows no remaining time is
   shown once every symbol is there; in the Web receiver (prototype) the percentage never goes down
   for the same file. The durations shown when sending do not change.

@@ -21,8 +21,8 @@ Windows et sous Linux et compilée pour l'iPhone, ou sur le SDK Android, encore 
 
 Une liaison Swift publique envelopperait l'interface C. Elle n'existe pas encore : l'application
 iPhone du dépôt (`apps/ios`) appelle l'interface C par une couche Swift qui lui est propre. Elle a
-été essayée sur un iPhone par TestFlight, le canal d'essai d'Apple ; la version 0.3.2 est sur
-l'App Store depuis le 2026-12-18.
+été essayée sur un iPhone par TestFlight, le canal d'essai d'Apple ; elle est sur l'App Store
+depuis le 2026-12-18, en version 0.3.3 depuis le 2026-12-24.
 
 Deux bibliothèques statiques Rust ne peuvent pas être liées telles quelles dans un même binaire,
 car chacune emporte sa copie de la bibliothèque standard de Rust ; c'est une contrainte de Rust,

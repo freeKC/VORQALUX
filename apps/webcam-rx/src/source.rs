@@ -24,9 +24,10 @@ pub struct SourceDesc {
     pub fps_nominal: Option<f64>,
     /// Sous-type natif négocié avec la caméra (`MJPG`, `YUY2`, `NV12`…) ou `vqlab-capture-1`.
     pub native_subtype: String,
-    /// Sous-type livré à l'outil (`NV12`, `YUY2`, ou `Y8` pour la source simulée).
+    /// Sous-type livré à l'outil (`NV12`, `YUY2`, `GREY`, ou `Y8` : luminance compacte, source simulée
+    /// ou MJPEG décodé par l'application).
     pub output_subtype: String,
-    /// Conversion faite par le système entre les deux (texte).
+    /// Conversion faite entre les deux par le système ou par l'application (texte).
     pub conversion: String,
     /// Origine des horodatages passés à la session.
     pub timestamp_origin: String,

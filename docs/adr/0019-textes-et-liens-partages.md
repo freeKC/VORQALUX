@@ -502,7 +502,8 @@ qui le porte (ABI 3.1) n'est pas publiée. (Précision du 2026-12-23 : aucun bin
 sources ont porté les deux formes sous ce même numéro ; l'ABI C 3.2 et l'interface JNI 2.7 sont les
 premiers numéros qui garantissent les minuscules, ADR 0018.) L'application Android 0.3.4, publiée, garde l'ancien
 affichage (hôte dans la casse reçue) jusqu'à une version aux bibliothèques natives reconstruites. (Note du 2026-12-24 : c'est fait avec Android 0.3.5, en
-ligne sur Google Play depuis le 2026-12-23, qui montre l'hôte en minuscules.)
+ligne sur Google Play depuis le 2026-12-23, qui montre l'hôte en minuscules. Note du 2026-12-25 : l'ABI C
+3.2 est dans l'application iPhone 0.3.3, en ligne sur l'App Store depuis le 2026-12-24.)
 
 - Moment et source des octets : à la fin de la réception, dans le fil de réception (pas celui de
   l'interface), pour un fichier livré CONFORME seulement (SHA-256 relu sur la copie égal au
@@ -612,6 +613,16 @@ L'application de bureau construite pour macOS, non livrée, réalise les mêmes 
 `/usr/bin/open`, sans interpréteur de commandes, avec l'adresse que rend `shell_open_request`. La copie a
 été essayée sur un presse-papiers privé et la commande d'ouverture contrôlée sans être lancée ; aucun de ces
 gestes n'a été vu à l'écran.
+
+## Réalisation de l'écran iPhone (2026-12-23, IND-I2-38)
+
+En ligne sur l'App Store depuis le 2026-12-24, dans la version 0.3.3. La reconnaissance est celle du cœur, par
+l'interface C (`vqrx_classify_delivered`, ABI 3.2) : l'application n'a pas de règle à elle. « Texte reçu »
+(« Copier », « Partager ») ou « Lien reçu » (site seul en minuscules, adresse entière, « Ouvrir le lien »,
+« Copier l'adresse »), avec les mots de l'application Android ; l'adresse repasse par le cœur dans le geste, et
+rien n'est copié, partagé ni ouvert sans un appui. Le fichier reste enregistré dans Fichiers. Un lien reçu du
+site a été essayé par le propriétaire sur son iPhone le 2026-12-24 (TestFlight, build 4). NOT RUN : essais
+XCTest. Détail : `apps/ios/README.md`.
 
 ## Réalisation du récepteur Web (2026-12-23)
 

@@ -21,8 +21,8 @@ Windows and on Linux and built for the iPhone, or on the Android SDK, still a fi
 
 A public Swift binding would wrap the C interface. It does not exist yet: the iPhone application
 in the repository (`apps/ios`) calls the C interface through a Swift layer of its own. It was
-tried on an iPhone through TestFlight, Apple's testing channel; version 0.3.2 has been on the App
-Store since 2026-12-18.
+tried on an iPhone through TestFlight, Apple's testing channel; it has been on the App Store since
+2026-12-18, in version 0.3.3 since 2026-12-24.
 
 Two Rust static libraries cannot be linked as they are into one binary, because each carries its
 own copy of the Rust standard library. That is a Rust constraint and holds on every system; iOS
