@@ -179,6 +179,9 @@ pub struct Ready {
     pub resume_state: Option<Arc<Vec<u8>>>,
 }
 
+/// Issue du choix d'un fichier : fichier, rien (annulé), ou pourquoi rien n'a pu être proposé.
+pub type Choice = Result<Option<PathBuf>, String>;
+
 pub struct GuiState {
     pub prep: Option<PrepJob>,
     pub ready: Option<Ready>,
@@ -194,7 +197,9 @@ pub struct GuiState {
     pub flicker_ack: bool,
     pub hovered: bool,
     pub picking: bool,
-    pub picked: Arc<Mutex<Option<Option<PathBuf>>>>,
+    pub picked: Arc<Mutex<Option<Choice>>>,
+    /// Aucune fenêtre de choix n'a pu s'ouvrir : pourquoi.
+    pub no_dialog: Option<String>,
     pub actions: Vec<Action>,
     pub last_end: Option<LiveStats>,
     pub vrr: Option<bool>,
@@ -227,6 +232,9 @@ pub struct GuiState {
     /// État de la fenêtre d'émission en cours, puis de la dernière (côté émetteur).
     pub fast_live: Option<Arc<Mutex<SurfaceLive>>>,
     pub last_surface: Option<SurfaceLive>,
+    /// Demande au bureau s'il gardera l'écran allumé, à l'ouverture de l'écran Envoyer et jamais avant
+    /// (remplacée dans les essais).
+    ask_screen: fn(&Arc<dyn Fn() + Send + Sync>),
     wake: Arc<dyn Fn() + Send + Sync>,
 }
 
@@ -316,6 +324,7 @@ impl GuiState {
             hovered: false,
             picking: false,
             picked: Arc::new(Mutex::new(None)),
+            no_dialog: None,
             actions: Vec::new(),
             last_end: None,
             vrr: crate::system::vrr_user_setting(),
@@ -334,6 +343,7 @@ impl GuiState {
             window_free: WINDOW_PRESETS[0],
             fast_live: None,
             last_surface: None,
+            ask_screen: crate::system::ask_screen_ahead,
             wake,
         }
     }
@@ -411,6 +421,7 @@ impl GuiState {
         self.prep = Some(PrepJob::spawn(path, self.wake.clone()));
         self.ready = None;
         self.message = None;
+        self.no_dialog = None;
         self.last_end = None;
         self.simple_after = false;
     }
@@ -507,8 +518,11 @@ impl GuiState {
         let picked = self.picked.lock().ok().and_then(|mut p| p.take());
         if let Some(choice) = picked {
             self.picking = false;
-            if let Some(path) = choice {
-                self.open_file(path);
+            self.no_dialog = None;
+            match choice {
+                Ok(Some(path)) => self.open_file(path),
+                Ok(None) => {}
+                Err(why) => self.no_dialog = Some(why),
             }
         }
         if let Some(job) = self.prep.as_mut() {
@@ -561,6 +575,9 @@ impl GuiState {
             && (self.screen != Screen::Send || self.advanced)
         {
             self.countdown = Countdown::Interrupted;
+        }
+        if self.screen == Screen::Send {
+            (self.ask_screen)(&self.wake);
         }
         ui.painter()
             .rect_filled(ui.max_rect(), 0.0, brand::DEEP_SPACE);
@@ -728,6 +745,7 @@ impl GuiState {
     fn send_simple(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
         ui.heading(RichText::new(plain::SEND).strong().color(Color32::WHITE));
         ui.add_space(8.0);
+        self.say_no_dialog(ui);
         if env.broadcasting {
             self.simple_running(ui, env);
             return;
@@ -781,7 +799,7 @@ impl GuiState {
                     SurfaceMode::FullScreen => plain::WHERE_FULL_SCREEN,
                     SurfaceMode::Window => plain::WHERE_WINDOW,
                 });
-                if !crate::system::KEEPS_SCREEN_ON {
+                if crate::system::screen_may_sleep() {
                     ui.colored_label(brand::WARNING, plain::SCREEN_MAY_SLEEP);
                 }
                 let d = env.displays.iter().find(|d| d.index == *index);
@@ -874,6 +892,13 @@ impl GuiState {
         }
         if cancel {
             self.cancel_send();
+        }
+    }
+
+    /// Aucune fenêtre de choix sur ce système : la raison, et ce qui reste possible.
+    fn say_no_dialog(&self, ui: &mut egui::Ui) {
+        if let Some(why) = &self.no_dialog {
+            ui.colored_label(brand::WARNING, format!("{why} {}", plain::DROP_INSTEAD));
         }
     }
 
@@ -1377,6 +1402,7 @@ impl GuiState {
 
     fn zone_file(&mut self, ui: &mut egui::Ui, env: &Env<'_>) {
         ui.strong("1. Fichier");
+        self.say_no_dialog(ui);
         let stroke = if self.hovered {
             egui::Stroke::new(2.0, Color32::from_rgb(120, 180, 255))
         } else {
@@ -1771,6 +1797,41 @@ impl GuiState {
 mod tests {
     use super::*;
 
+    /// Le bureau n'est interrogé sur l'écran allumé qu'une fois l'écran Envoyer ouvert (parcours simple ou
+    /// outils experts) : ni à l'ouverture de l'application, ni sur un autre écran.
+    #[test]
+    fn the_desktop_is_asked_only_once_the_send_screen_is_open() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static ASKED: AtomicUsize = AtomicUsize::new(0);
+        for advanced in [false, true] {
+            let mut g = GuiState::new(Arc::new(|| {}), 0);
+            g.ask_screen = |_| {
+                ASKED.fetch_add(1, Ordering::Relaxed);
+            };
+            g.advanced = advanced;
+            g.recv.cameras = Some(Ok(vec!["Caméra de test".into()]));
+            let env = Env {
+                displays: &[],
+                live: None,
+                broadcasting: false,
+                app_display: 0,
+                focused: true,
+            };
+            let ctx = egui::Context::default();
+            let mut draw = |screen: Screen| {
+                g.screen = screen;
+                ASKED.store(0, Ordering::Relaxed);
+                let out = ctx.run_ui(egui::RawInput::default(), |ui| g.ui(ui, &env));
+                out.drop_without_applying_deltas();
+                ASKED.load(Ordering::Relaxed) > 0
+            };
+            assert!(!draw(Screen::Home), "accueil");
+            assert!(!draw(Screen::Receive), "Recevoir");
+            assert!(!draw(Screen::About), "À propos");
+            assert!(draw(Screen::Send), "Envoyer");
+        }
+    }
+
     /// Après un arrêt, « reprend » n'est annoncé que si l'ordonnancement choisi est celui de
     /// la session ; sinon la diffusion repart du début et l'interface le dit.
     #[test]
@@ -2118,7 +2179,7 @@ mod tests {
         }
         assert_eq!(
             t.contains(plain::SCREEN_MAY_SLEEP),
-            !crate::system::KEEPS_SCREEN_ON,
+            crate::system::screen_may_sleep(),
             "{t}"
         );
         assert!(!t.contains("Mode avancé") && !t.contains("Surface"), "{t}");

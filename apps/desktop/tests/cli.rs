@@ -137,6 +137,8 @@ fn without_a_display_server_commands_fail_cleanly() {
             for v in ["DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET"] {
                 cmd.env_remove(v);
             }
+            // Le bureau du poste n'est pas interrogé : aucun outil dans ce `PATH`.
+            cmd.env("PATH", "/n_existe/pas");
             if let Some(s) = server {
                 cmd.env("DISPLAY", s);
             }
@@ -147,7 +149,15 @@ fn without_a_display_server_commands_fail_cleanly() {
                 err.contains("erreur : boucle d'événements"),
                 "{server:?} {args:?} : {err}"
             );
-            assert!(!err.contains("panicked"), "{server:?} {args:?} : {err}");
+            // En français, sans chemin de construction ; un serveur qui ne répond pas est distingué.
+            let why = match server {
+                None => "aucun serveur d'affichage",
+                Some(_) => "le serveur d'affichage ne répond pas",
+            };
+            assert!(err.contains(why), "{server:?} {args:?} : {err}");
+            for bad in ["panicked", ".rs", " is ", "os error"] {
+                assert!(!err.contains(bad), "{server:?} {args:?} : {bad} : {err}");
+            }
             // Émission en ligne de commande : l'écran peut s'éteindre, et c'est dit (IND-I2-44).
             assert_eq!(
                 err.contains("L'écran peut s'éteindre pendant l'émission"),
@@ -986,7 +996,8 @@ fn fast_offscreen_mixed_program_follows_the_table() {
     drop(dir);
 }
 
-/// Sources : `unsafe` uniquement dans `win32.rs`, aucun usage de `std::net`.
+/// Sources : `unsafe` uniquement dans `win32.rs` et, compté, dans `macos.rs` ; aucun usage de
+/// `std::net`. Le reste, sockets locaux compris : `t06_sources_never_use_std_net` (`apps/cli`).
 #[test]
 fn unsafe_isolated_and_no_network_api() {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");

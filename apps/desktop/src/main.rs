@@ -61,6 +61,8 @@ mod gui;
 mod icon;
 mod icon_pixels;
 mod layout;
+#[cfg(target_os = "linux")]
+mod linux_desktop;
 #[cfg(target_os = "macos")]
 mod macos;
 mod overlay;
@@ -433,15 +435,25 @@ fn minimum_line(
 
 fn event_loop() -> Result<EventLoop<UserEvent>, String> {
     system::windowing_ready().map_err(|e| format!("boucle d'événements : {e}"))?;
-    EventLoop::<UserEvent>::with_user_event()
+    let el = EventLoop::<UserEvent>::with_user_event()
         .build()
-        .map_err(|e| format!("boucle d'événements : {e}"))
+        .map_err(|e| system::windowing_error(e.to_string()))
+        .map_err(|e| format!("boucle d'événements : {e}"))?;
+    let proxy = el.create_proxy();
+    let asked = system::on_stop_request(move || {
+        let _ = proxy.send_event(UserEvent::StopRequested);
+    });
+    if let Err(e) = asked {
+        eprintln!("  ! arrêt propre à la demande du système indisponible : {e}");
+    }
+    Ok(el)
 }
 
 /// Avant une émission en ligne de commande : l'écran peut s'éteindre si ce système ne sait pas le
-/// garder allumé (l'interface le dit aussi, écran Envoyer).
+/// garder allumé (l'interface le dit aussi, écran Envoyer). Rien n'est lancé pour le savoir : sous Linux,
+/// l'outil absent est dit ici ; un refus du bureau, au début de l'émission.
 fn warn_if_screen_may_sleep() {
-    if !system::KEEPS_SCREEN_ON {
+    if system::screen_may_sleep() {
         eprintln!("  ! {}", plain::SCREEN_MAY_SLEEP);
     }
 }
@@ -1481,6 +1493,143 @@ mod tests {
         let absent = os(&["vorqalux", r"C:\absent.bin"]);
         assert_eq!(implicit_gui_args(absent.clone(), no), absent);
         assert!(Cli::try_parse_from(&absent).is_err());
+    }
+
+    /// Garde textuelle du branchement de l'arrêt propre, dont dépend la remise en état de la webcam sous
+    /// Linux : il demande un serveur d'affichage pour être joué. Signal, événement, puis arrêt de
+    /// l'émission et sortie de la boucle, dont la suite est éprouvée par
+    /// `recv::tests::closing_the_application_ends_a_reception_and_writes_its_report` ; la sortie forcée
+    /// l'est par `linux_desktop::tests::a_stop_request_reaches_the_application_or_ends_it`.
+    #[test]
+    fn a_stop_request_is_wired_to_the_event_loop() {
+        // Code sans commentaires ni blancs : la mise en forme ne compte pas.
+        let code = |text: &str| -> String {
+            let code = text.split("mod tests {").next().unwrap();
+            crate::garde_systeme::sans_commentaires(code)
+                .split_whitespace()
+                .collect()
+        };
+        let main = code(include_str!("main.rs"));
+        assert_eq!(main.matches("on_stop_request(").count(), 1);
+        // Une seule fabrique de la boucle, qui la branche avant de la rendre.
+        assert_eq!(main.matches("with_user_event()").count(), 1);
+        let start = main.find("fnevent_loop()").unwrap();
+        let body = &main[start..start + main[start..].find("Ok(el)}").unwrap()];
+        assert!(body.contains("letproxy=el.create_proxy();"));
+        assert!(body.contains(
+            "=system::on_stop_request(move||{let_=proxy.send_event(UserEvent::StopRequested);});"
+        ));
+        let app = code(include_str!("app.rs"));
+        let branch = "UserEvent::StopRequested=>{self.request_stop();event_loop.exit();}";
+        assert_eq!(app.matches(branch).count(), 1);
+        let linux = code(include_str!("linux_desktop.rs"));
+        assert!(linux.contains("constSTOP_LIMIT:Duration=Duration::from_secs(15);"));
+        assert!(linux.contains("->Result<(),String>{watch_stop(stop,STOP_LIMIT)}"));
+    }
+
+    /// Garde textuelle : sous Linux, aucun programme du système n'est lancé au démarrage. La demande au
+    /// bureau n'a que deux points de départ, l'écran Envoyer
+    /// (`gui::tests::the_desktop_is_asked_only_once_the_send_screen_is_open`) et le début d'une émission ;
+    /// ce qui précède la première fenêtre ne lance rien. Les appels qui lancent un programme sont comptés
+    /// dans tous les fichiers : un de plus, où que ce soit, est à justifier ici.
+    #[test]
+    fn nothing_is_launched_when_the_application_starts() {
+        let code = |text: &str| -> String {
+            let code = text.split("mod tests {").next().unwrap();
+            crate::garde_systeme::sans_commentaires(code)
+                .split_whitespace()
+                .collect()
+        };
+        let linux = code(include_str!("linux_desktop.rs"));
+        // Corps d'une fonction, jusqu'à la suivante du module.
+        let body = |name: &str| {
+            let rest = &linux[linux.find(name).unwrap() + name.len()..];
+            let ends = ["}fn", "}pubfn", "}impl", "}const"];
+            &rest[..ends.iter().filter_map(|e| rest.find(e)).min().unwrap()]
+        };
+        // Définition, début d'une émission, écran Envoyer.
+        assert_eq!(linux.matches("hold_screen").count(), 3);
+        assert!(body("pubfnnew()->KeepAwake").contains("SCREEN.ask_now(hold_screen)"));
+        assert!(body("pubfnask_screen_ahead(").contains("SCREEN.ask_ahead(hold_screen,wake)"));
+        for quiet in [
+            "pubfnscreen_may_sleep(",
+            "fnmay_sleep(",
+            "pubfnwindowing_ready(",
+            "fndisplay_ready(",
+        ] {
+            for start in ["hold", "launch(", "output(", "run(", "spawn(", "ask_"] {
+                assert!(!body(quiet).contains(start), "{quiet} : {start}");
+            }
+        }
+        for (name, text) in [
+            ("main.rs", include_str!("main.rs")),
+            ("app.rs", include_str!("app.rs")),
+            ("displays.rs", include_str!("displays.rs")),
+            ("control.rs", include_str!("control.rs")),
+        ] {
+            assert!(!code(text).contains("ask_screen"), "{name}");
+        }
+        // Débuts d'émission, et choix de fichier ou de dossier resté sans réponse ; le reste est la
+        // frontière elle-même.
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        for entry in std::fs::read_dir(src).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|e| e != "rs") {
+                continue;
+            }
+            let name = path.file_name().unwrap().to_str().unwrap();
+            let text = code(&std::fs::read_to_string(&path).unwrap());
+            let (holds, choices) = match name {
+                "app.rs" => (3, 1),
+                "recv.rs" | "linux_desktop.rs" => (0, 1),
+                // Type seulement contrôlé, sans appel.
+                "system.rs" => (1, 2),
+                _ => (0, 0),
+            };
+            assert_eq!(text.matches("KeepAwake::new").count(), holds, "{name}");
+            let found = text.matches("file_dialog_missing").count();
+            assert_eq!(found, choices, "{name}");
+        }
+        let gui = code(include_str!("gui.rs"));
+        assert_eq!(gui.matches("ask_screen_ahead").count(), 1);
+        assert_eq!(gui.matches("(self.ask_screen)(").count(), 1);
+    }
+
+    /// Entrée de menu de Linux (fichier de données, installée par rien à ce jour) : clés exigées par la
+    /// norme, commande que ce programme accepte, avec un fichier comme sans, et nom de fenêtre que winit
+    /// donne (celui de l'exécutable).
+    #[test]
+    fn linux_desktop_entry_starts_this_program() {
+        let text = include_str!("../linux/com.vorqalux.app.desktop");
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        assert_eq!(lines.next(), Some("[Desktop Entry]"));
+        let keys: Vec<(&str, &str)> = lines.map(|l| l.split_once('=').expect(l)).collect();
+        let get = |k: &str| {
+            let found: Vec<_> = keys.iter().filter(|(n, _)| *n == k).collect();
+            assert_eq!(found.len(), 1, "{k}");
+            found[0].1
+        };
+        assert_eq!((get("Type"), get("Name")), ("Application", "VORQALUX"));
+        assert_eq!(get("Terminal"), "false");
+        assert_eq!(get("StartupWMClass"), env!("CARGO_BIN_NAME"));
+        // Aucune catégorie de logiciel réseau.
+        assert_eq!(get("Categories"), "Utility;");
+        assert!(get("MimeType").ends_with(';'));
+        let exec: Vec<&str> = get("Exec").split(' ').collect();
+        assert_eq!(exec, [env!("CARGO_BIN_NAME"), "gui", "%f"]);
+        // Sans fichier, le bureau retire `%f` ; avec, il le remplace par un chemin en un argument.
+        for (args, expected) in [
+            (os(&["vorqalux", "gui"]), None),
+            (
+                os(&["vorqalux", "gui", "/a/mon fichier"]),
+                Some("/a/mon fichier"),
+            ),
+        ] {
+            match Cli::try_parse_from(&args).unwrap().command {
+                Some(Cmd::Gui { file }) => assert_eq!(file, expected.map(PathBuf::from)),
+                other => panic!("{other:?}"),
+            }
+        }
     }
 
     /// `--txlog` et `--report` sont analysés pour `send` et `selftest` ; `simulate` prend ses

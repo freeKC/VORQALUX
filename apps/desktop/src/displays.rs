@@ -113,7 +113,7 @@ impl DisplayInfo {
             ),
             None => w.push("Fréquence variable (VRR) non vérifiée.".into()),
         }
-        if !system::KEEPS_SCREEN_ON {
+        if system::screen_may_sleep() {
             w.push(crate::plain::SCREEN_MAY_SLEEP.into());
         }
         if let (Some(t), Some(s)) = (self.refresh_hz_exact, self.signal_vsync_hz) {
@@ -261,7 +261,7 @@ mod tests {
             "État HDR non vérifié (API indisponible).",
             "Fréquence variable (VRR) non vérifiée.",
         ];
-        if !system::KEEPS_SCREEN_ON {
+        if system::screen_may_sleep() {
             expected.push(crate::plain::SCREEN_MAY_SLEEP);
         }
         assert_eq!(d.warnings(None), expected);

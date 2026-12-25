@@ -15,7 +15,9 @@
 //!
 //! Hors Windows, un dossier personnel inconnu ne mène JAMAIS au dossier temporaire du système : il est
 //! partagé entre les utilisateurs et vidé au redémarrage (une réception interrompue y serait lisible
-//! par d'autres et perdue). Le repli est alors un dossier relatif au dossier courant.
+//! par d'autres et perdue). Norme XDG : aucun repli, le dossier est dit inconnu et l'écran Recevoir
+//! refuse de commencer (IND-I2-44) ; le dossier courant dépend de la façon dont l'application a été
+//! lancée. macOS : encore un dossier relatif au dossier courant.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -47,12 +49,13 @@ impl Family {
 /// Dossiers par défaut de l'application.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Folders {
-    /// Où les fichiers reçus sont écrits.
-    pub received: PathBuf,
+    /// Où les fichiers reçus sont écrits ; `None` si aucun dossier de l'utilisateur n'est connu.
+    pub received: Option<PathBuf>,
     /// Données de l'application ; `None` si aucun dossier de l'utilisateur n'est connu.
     pub data: Option<PathBuf>,
-    /// Données de la réception (magasin, bilan) : `reception` sous [`Folders::data`], sinon un repli.
-    pub reception: PathBuf,
+    /// Données de la réception (magasin, bilan) : `reception` sous [`Folders::data`], sinon un repli,
+    /// ou `None` s'il n'y en a pas.
+    pub reception: Option<PathBuf>,
 }
 
 /// Dossiers du système courant, d'après son environnement.
@@ -105,13 +108,21 @@ fn folders(
             )
         }
     };
-    let reception = match &data {
-        Some(d) => d.join("reception"),
-        None if family == Family::Windows => temp.join("vorqalux-reception"),
-        None => PathBuf::from("VORQALUX-reception"),
+    let (received_fallback, reception_fallback) = match family {
+        Family::Windows => (
+            Some(PathBuf::from("VORQALUX-recus")),
+            Some(temp.join("vorqalux-reception")),
+        ),
+        Family::MacOs => (
+            Some(PathBuf::from("VORQALUX-recus")),
+            Some(PathBuf::from("VORQALUX-reception")),
+        ),
+        Family::Xdg => (None, None),
     };
+    let reception = data.as_ref().map(|d| d.join("reception"));
+    let reception = reception.or(reception_fallback);
     Folders {
-        received: downloads.map_or_else(|| PathBuf::from("VORQALUX-recus"), |d| d.join("VORQALUX")),
+        received: downloads.map(|d| d.join("VORQALUX")).or(received_fallback),
         data,
         reception,
     }
@@ -179,22 +190,23 @@ mod tests {
         ];
         let f = of(Family::Windows, &vars, None);
         let local = PathBuf::from("/Users/essai/AppData/Local");
-        assert_eq!(
-            f.received,
-            PathBuf::from("/Users/essai")
-                .join("Downloads")
-                .join("VORQALUX")
-        );
+        let received = PathBuf::from("/Users/essai")
+            .join("Downloads")
+            .join("VORQALUX");
+        assert_eq!(f.received, Some(received));
         assert_eq!(f.data, Some(local.join("VORQALUX")));
-        assert_eq!(f.reception, local.join("VORQALUX").join("reception"));
+        let reception = local.join("VORQALUX").join("reception");
+        assert_eq!(f.reception, Some(reception));
         // Sans USERPROFILE : HOME ; sans LOCALAPPDATA : dossier temporaire, accord non gardé.
         let f = of(Family::Windows, &[("HOME", "/autre")], None);
-        assert_eq!(f.received, Path::new("/autre").join("Downloads/VORQALUX"));
+        let received = Path::new("/autre").join("Downloads/VORQALUX");
+        assert_eq!(f.received, Some(received));
         assert_eq!(f.data, None);
-        assert_eq!(f.reception, Path::new(TEMP).join("vorqalux-reception"));
+        let reception = Path::new(TEMP).join("vorqalux-reception");
+        assert_eq!(f.reception, Some(reception));
         assert_eq!(
             of(Family::Windows, &[], None).received,
-            PathBuf::from("VORQALUX-recus")
+            Some(PathBuf::from("VORQALUX-recus"))
         );
     }
 
@@ -207,12 +219,12 @@ mod tests {
         if let Some(h) = home {
             assert_eq!(
                 f.received,
-                PathBuf::from(h).join("Downloads").join("VORQALUX")
+                Some(PathBuf::from(h).join("Downloads").join("VORQALUX"))
             );
         }
         if let Some(d) = std::env::var_os("LOCALAPPDATA") {
             let d = PathBuf::from(d).join("VORQALUX");
-            assert_eq!(f.reception, d.join("reception"));
+            assert_eq!(f.reception, Some(d.join("reception")));
             assert_eq!(f.data, Some(d));
         }
     }
@@ -220,10 +232,15 @@ mod tests {
     #[test]
     fn macos_folders() {
         let f = of(Family::MacOs, &[("HOME", "/Users/essai")], None);
-        assert_eq!(f.received, Path::new("/Users/essai/Downloads/VORQALUX"));
+        let received = Path::new("/Users/essai/Downloads/VORQALUX");
+        assert_eq!(f.received.as_deref(), Some(received));
         let data = Path::new("/Users/essai/Library/Application Support/VORQALUX");
         assert_eq!(f.data.as_deref(), Some(data));
-        assert_eq!(f.reception, data.join("reception"));
+        assert_eq!(f.reception, Some(data.join("reception")));
+        // Sans dossier personnel : repli inchangé, relatif au dossier courant.
+        let f = of(Family::MacOs, &[], None);
+        assert_eq!(f.received, Some(PathBuf::from("VORQALUX-recus")));
+        assert_eq!(f.reception, Some(PathBuf::from("VORQALUX-reception")));
     }
 
     #[test]
@@ -231,7 +248,8 @@ mod tests {
         let home = ("HOME", "/home/essai");
         // Aucun réglage : valeurs par défaut de la norme.
         let f = of(Family::Xdg, &[home], None);
-        assert_eq!(f.received, Path::new("/home/essai/Downloads/VORQALUX"));
+        let received = Path::new("/home/essai/Downloads/VORQALUX");
+        assert_eq!(f.received.as_deref(), Some(received));
         assert_eq!(
             f.data.as_deref(),
             Some(Path::new("/home/essai/.local/share/vorqalux"))
@@ -245,10 +263,11 @@ mod tests {
             Some(("/home/essai/.config/user-dirs.dirs", dirs)),
         );
         assert_eq!(
-            f.received,
-            Path::new("/home/essai/Téléchargements/VORQALUX")
+            f.received.as_deref(),
+            Some(Path::new("/home/essai/Téléchargements/VORQALUX"))
         );
-        assert_eq!(f.reception, Path::new("/donnees/vorqalux/reception"));
+        let reception = Path::new("/donnees/vorqalux/reception");
+        assert_eq!(f.reception.as_deref(), Some(reception));
         // Réglages lus là où l'utilisateur les a mis ; variable relative ignorée.
         let f = of(
             Family::Xdg,
@@ -262,7 +281,8 @@ mod tests {
                 "XDG_DOWNLOAD_DIR=\"/disque/recus\"",
             )),
         );
-        assert_eq!(f.received, Path::new("/disque/recus/VORQALUX"));
+        let received = Path::new("/disque/recus/VORQALUX");
+        assert_eq!(f.received.as_deref(), Some(received));
         assert_eq!(
             f.data.as_deref(),
             Some(Path::new("/home/essai/.local/share/vorqalux"))
@@ -304,17 +324,28 @@ mod tests {
         for family in [Family::MacOs, Family::Xdg] {
             for vars in cases {
                 let f = of(family, vars, None);
-                for p in [Some(&f.received), f.data.as_ref(), Some(&f.reception)] {
+                for p in [&f.received, &f.data, &f.reception] {
                     assert!(
-                        p.is_none_or(|p| !p.starts_with(TEMP) && !p.as_os_str().is_empty()),
+                        p.as_ref()
+                            .is_none_or(|p| !p.starts_with(TEMP) && !p.as_os_str().is_empty()),
                         "{family:?} {vars:?} : {f:?}"
                     );
                 }
             }
         }
-        assert_eq!(
-            of(Family::Xdg, &[], None).reception,
-            PathBuf::from("VORQALUX-reception")
-        );
+    }
+
+    /// Norme XDG, dossier personnel inconnu : dit inconnu, jamais un dossier relatif au dossier courant.
+    #[test]
+    fn an_unknown_home_is_said_and_never_replaced_under_xdg() {
+        for vars in [&[][..], &[("HOME", "")], &[("HOME", "relatif")]] {
+            let f = of(Family::Xdg, vars, None);
+            assert_eq!((f.received, f.data, f.reception), (None, None, None));
+        }
+        // Données seules connues : les fichiers reçus n'ont toujours pas de place.
+        let f = of(Family::Xdg, &[("XDG_DATA_HOME", "/donnees")], None);
+        assert_eq!(f.received, None);
+        let reception = Path::new("/donnees/vorqalux/reception");
+        assert_eq!(f.reception.as_deref(), Some(reception));
     }
 }

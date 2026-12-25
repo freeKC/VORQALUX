@@ -1,0 +1,18 @@
+# Entrée de menu et « Ouvrir avec » pour les bureaux libres (norme « Desktop Entry » de freedesktop.org).
+# Fichier de données seulement : rien ne l'installe à ce jour (paquets : IND-I2-45).
+# application/octet-stream couvre tout fichier : VORQALUX envoie n'importe lequel. Ouvrir un fichier ainsi
+# mène à l'écran Envoyer, avec son avertissement et son compte à rebours annulable.
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=VORQALUX
+GenericName=File transfer by light
+GenericName[fr]=Transfert de fichiers par la lumière
+Comment=Send a file from this screen to a camera, or receive one with a webcam
+Comment[fr]=Envoyer un fichier de cet écran vers une caméra, ou en recevoir un avec une webcam
+Exec=vorqalux gui %f
+Icon=com.vorqalux.app
+Terminal=false
+Categories=Utility;
+MimeType=application/octet-stream;
+StartupWMClass=vorqalux

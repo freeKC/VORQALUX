@@ -52,6 +52,8 @@ pub const HOME_SENDING: &str = "Émission en cours : Échap l'arrête.";
 
 // Envoyer.
 pub const DROP_HINT: &str = "ou déposez-le dans cette fenêtre";
+/// Suite de `crate::system::file_dialog_missing`, écran Envoyer.
+pub const DROP_INSTEAD: &str = "Déposez plutôt le fichier dans cette fenêtre.";
 pub const FLICKER_WARNING: &str = "Attention : pendant l'émission, tout l'écran clignote \
      rapidement. Ce scintillement peut être dangereux pour les personnes photosensibles (risque \
      de crise d'épilepsie). Ne fixez pas l'écran.";
@@ -64,7 +66,7 @@ pub const WHERE_FULL_SCREEN: &str =
     "L'émission occupera tout l'écran sur lequel se trouve cette fenêtre.";
 pub const WHERE_WINDOW: &str =
     "L'émission s'affichera dans une fenêtre, sur l'écran où se trouve cette fenêtre.";
-/// Systèmes où l'application ne sait pas garder l'écran allumé (`crate::system::KEEPS_SCREEN_ON`).
+/// L'application n'a pas pu obtenir que l'écran reste allumé (`crate::system::screen_may_sleep`).
 pub const SCREEN_MAY_SLEEP: &str =
     "L'écran peut s'éteindre pendant l'émission : avant de démarrer, \
      désactivez sa mise en veille dans les réglages du système.";
@@ -108,6 +110,11 @@ pub const FOLDER_NOT_OPENED: &str = "Le dossier n'a pas pu être ouvert. Son emp
      ci-dessus.";
 pub const SAVED_IN: &str = "Enregistré dans";
 pub const RECEIVED_FOLDER: &str = "Les fichiers reçus sont rangés dans";
+/// Aucun dossier personnel connu (`crate::folders`) : rien n'est reçu, la caméra n'est pas ouverte.
+pub const NO_FOLDER: &str =
+    "Votre dossier personnel est inconnu sur cet ordinateur : le fichier reçu \
+     n'aurait nulle part où être rangé. Reconnectez-vous à votre session puis rouvrez VORQALUX, ou \
+     choisissez les dossiers vous-même dans les outils experts (« À propos »).";
 /// Service de l'écran Recevoir absent de ce système (`crate::system::unavailable`).
 pub const CAMERA_RECEPTION: &str = "Réception par la caméra";
 pub const NO_CAMERA: &str = by_system(NO_CAMERA_WINDOWS, NO_CAMERA_OTHER);
@@ -463,6 +470,7 @@ mod tests {
             RECEIVE_HINT,
             HOME_SENDING,
             DROP_HINT,
+            DROP_INSTEAD,
             FLICKER_WARNING,
             WHERE_FULL_SCREEN,
             WHERE_WINDOW,
@@ -495,6 +503,7 @@ mod tests {
             FOLDER_NOT_OPENED,
             SAVED_IN,
             RECEIVED_FOLDER,
+            NO_FOLDER,
             CAMERA_RECEPTION,
             NO_CAMERA,
             CAMERA_FAILED,

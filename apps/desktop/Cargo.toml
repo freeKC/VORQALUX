@@ -129,7 +129,7 @@ wgpu = { version = "=30.0.2", default-features = false, features = ["vulkan"] }
 winit = { version = "=0.30.13", default-features = false, features = ["x11"] }
 rfd = { version = "=0.18.0", default-features = false, features = ["xdg-portal"] }
 # Déjà tirée par winit/x11, même version, même fonctionnalité : dire quelle bibliothèque du clavier
-# manque avant que winit ne panique faute de l'avoir (`system_absent::windowing_ready`). MIT.
+# manque avant que winit ne panique faute de l'avoir (`linux_desktop::windowing_ready`). MIT.
 xkbcommon-dl = { version = "=0.4.2", features = ["x11"] }
 
 # macOS seulement (IND-I2-46), sur le même principe : moteur graphique Metal ; fenêtres (AppKit) et

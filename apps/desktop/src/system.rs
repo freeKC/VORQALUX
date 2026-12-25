@@ -8,9 +8,10 @@
 //! * `win32.rs` (Windows) : seule réalisation complète ;
 //! * `macos.rs` (macOS, IND-I2-46) : écran maintenu allumé, presse-papiers, lien et dossier à ouvrir ;
 //!   le reste vient de `system_absent.rs`. Avec `win32.rs`, seul fichier où `unsafe` est admis ;
-//! * `system_absent.rs` (tout autre système, Linux compris à ce jour) : compile et refuse avec un
-//!   texte clair ([`unavailable`]), sans rien simuler. Une réalisation pour Linux (IND-I2-44) la
-//!   remplacera sans que le reste de l'application change.
+//! * `linux_desktop.rs` (Linux, IND-I2-44) : mêmes services par les outils du système, s'ils sont
+//!   présents, et l'arrêt propre à sa demande ; le reste vient de `system_absent.rs` ;
+//! * `system_absent.rs` (tout autre système) : compile et refuse avec un texte clair
+//!   ([`unavailable`]), sans rien simuler.
 //!
 //! Le contrat commun (noms, types, règles) est fixé ici par la macro `contract!`, contrôlée à la
 //! compilation sur la réalisation choisie et, dans les essais, sur la réalisation absente aussi.
@@ -31,9 +32,11 @@ use vorqalux_tx::runtime::{TxPlatform, TxSoftware, TxThread};
 
 use crate::folders::Family;
 
+#[cfg(target_os = "linux")]
+use crate::linux_desktop as current;
 #[cfg(target_os = "macos")]
 use crate::macos as current;
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
 use crate::system_absent as current;
 #[cfg(windows)]
 use crate::win32 as current;
@@ -55,6 +58,79 @@ pub fn capture_absent(error: &str) -> bool {
     error == NO_CAPTURE
 }
 
+/// À l'ouverture de l'écran Envoyer : fait demander au bureau, sans attendre, s'il gardera l'écran allumé ;
+/// `wake` est appelée à la réponse, que [`screen_may_sleep`] rend ensuite. Linux seulement.
+pub fn ask_screen_ahead(wake: &std::sync::Arc<dyn Fn() + Send + Sync>) {
+    #[cfg(target_os = "linux")]
+    {
+        current::ask_screen_ahead(wake)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = wake;
+    }
+}
+
+/// L'écran peut s'éteindre pendant une émission : à dire avant de commencer. Linux : outil absent, ou
+/// dernière réponse du bureau ; rien n'est lancé ici. Ailleurs : [`KEEPS_SCREEN_ON`].
+pub fn screen_may_sleep() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        current::screen_may_sleep()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        !KEEPS_SCREEN_ON
+    }
+}
+
+/// Appelle `stop` si le système demande la fin de l'application. Linux seulement : sans cela, une
+/// réception en cours laisserait la webcam sur ses réglages modifiés. Ailleurs, rien n'est branché.
+pub fn on_stop_request(stop: impl FnOnce() + Send + 'static) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    {
+        current::on_stop_request(stop)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        drop(stop);
+        Ok(())
+    }
+}
+
+/// Message de winit quand aucune fenêtre n'est possible. Linux : traduit pour les causes courantes.
+/// Ailleurs : inchangé.
+pub fn windowing_error(e: String) -> String {
+    #[cfg(target_os = "linux")]
+    {
+        current::windowing_error(e)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        e
+    }
+}
+
+/// Après un choix de fichier sans résultat : pourquoi aucune fenêtre de choix n'a pu s'ouvrir, si c'est
+/// le cas. Windows et macOS en ont toujours une.
+pub fn file_dialog_missing() -> Option<String> {
+    #[cfg(target_os = "linux")]
+    {
+        current::file_dialog_missing()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        None
+    }
+}
+
+/// Cause d'un geste manqué (copie, lien, dossier) à montrer à l'écran, sous le message d'échec. Linux
+/// seulement : ses causes sont écrites pour l'utilisateur. Ailleurs l'écran reste celui de la version
+/// publiée, qui n'affirme aucune cause (ADR 0019).
+pub fn shown_cause(cause: &str) -> Option<&str> {
+    cfg!(target_os = "linux").then_some(cause)
+}
+
 /// Contrat d'une réalisation du système : chaque élément existe avec exactement ce type.
 macro_rules! contract {
     ($($realisation:tt)+) => {
@@ -74,7 +150,8 @@ macro_rules! contract {
             let _: fn(bool) -> bool = s::raise_current_thread_priority;
             // Fenêtres possibles : ce qui manque au système pour en ouvrir une, dit avant winit.
             let _: fn() -> Result<(), String> = s::windowing_ready;
-            // Ce système sait-il garder l'écran allumé ? Sinon l'application prévient avant d'émettre.
+            // Ce système sait-il garder l'écran allumé ? Sinon l'application prévient avant d'émettre
+            // (`screen_may_sleep`, qui tient compte aussi d'un refus du bureau sous Linux).
             let _: bool = s::KEEPS_SCREEN_ON;
             // Écran maintenu allumé tant que la garde vit ; `is_active` faux si ce n'est pas le cas.
             let _: fn() -> s::KeepAwake = s::KeepAwake::new;
@@ -104,8 +181,8 @@ macro_rules! contract {
 }
 
 contract!(crate::system);
-// Sous macOS aussi hors des essais : cette réalisation y est compilée, et sert en partie.
-#[cfg(any(test, target_os = "macos"))]
+// Sous macOS et Linux aussi hors des essais : cette réalisation y est compilée, et sert en partie.
+#[cfg(any(test, target_os = "macos", target_os = "linux"))]
 contract!(crate::system_absent);
 
 /// Fin du message d'un service absent. Sous Linux (IND-I2-44) et sous macOS (IND-I2-47), où ces
@@ -436,19 +513,36 @@ mod tests {
         assert_eq!(windowing_ready(), Ok(()));
     }
 
-    /// Linux (IND-I2-41) : moteur Vulkan, celui que le manifeste active pour cette seule cible,
-    /// règles XDG, et refus qui nomment ce système. wgpu a bien ce moteur dans ce binaire : sans
-    /// la fonctionnalité `vulkan`, aucune carte ne serait jamais trouvée.
+    /// Linux (IND-I2-41, IND-I2-44) : moteur Vulkan, celui que le manifeste active pour cette seule
+    /// cible, règles XDG, cause des échecs montrée, et refus qui nomment ce système. wgpu a bien ce
+    /// moteur dans ce binaire : sans la fonctionnalité `vulkan`, aucune carte ne serait jamais trouvée.
     #[cfg(target_os = "linux")]
     #[test]
     fn linux_asks_for_vulkan_and_names_itself() {
         assert_eq!(FAMILY, Family::Xdg);
         assert_eq!(GRAPHICS, wgpu::Backends::VULKAN);
         assert!(wgpu::Instance::enabled_backend_features().contains(GRAPHICS));
+        let keeps: bool = KEEPS_SCREEN_ON;
+        assert!(keeps);
+        assert_eq!(shown_cause("cause"), Some("cause"));
         assert_eq!(
-            unavailable("presse-papiers"),
-            "presse-papiers : pas encore disponible sous Linux"
+            unavailable("capture d'écran"),
+            "capture d'écran : pas encore disponible sous Linux"
         );
+    }
+
+    /// Hors de Linux, ce que ce lot ajoute ne change rien : ni avertissement, ni cause à l'écran, ni
+    /// arrêt branché.
+    #[cfg(not(target_os = "linux"))]
+    #[test]
+    fn other_systems_get_nothing_from_the_linux_services() {
+        assert_eq!(screen_may_sleep(), !KEEPS_SCREEN_ON);
+        let wake: std::sync::Arc<dyn Fn() + Send + Sync> = std::sync::Arc::new(|| panic!("appelé"));
+        ask_screen_ahead(&wake);
+        assert_eq!(shown_cause("cause"), None);
+        assert_eq!(file_dialog_missing(), None);
+        assert_eq!(windowing_error("message".into()), "message");
+        assert_eq!(on_stop_request(|| panic!("appelé")), Ok(()));
     }
 
     /// macOS (IND-I2-46) : moteur Metal, présent dans ce binaire, dossiers de la Bibliothèque,
@@ -485,6 +579,7 @@ mod tests {
                 &[
                     "win32",
                     "macos",
+                    "linux_desktop",
                     "system_absent",
                     "mf",
                     "linux",
@@ -493,10 +588,14 @@ mod tests {
                 ],
             );
             let expected: &[&str] = match f.nom.as_str() {
-                "system.rs" | "system_absent.rs" | "win32.rs" | "macos.rs" => continue,
+                "system.rs" | "system_absent.rs" | "win32.rs" | "macos.rs" | "linux_desktop.rs" => {
+                    continue
+                }
                 // Sous-système de l'exécutable et déclaration des réalisations.
                 "main.rs" => &[
                     "cfg_attr(windows,windows_subsystem=\"windows\")",
+                    "cfg(target_os=\"linux\")",
+                    "linux_desktop",
                     "cfg(target_os=\"macos\")",
                     "macos",
                     "cfg(any(not(windows),test))",

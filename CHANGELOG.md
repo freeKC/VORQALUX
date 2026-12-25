@@ -506,10 +506,17 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
 - Not released, for Linux only (IND-I2-41): the desktop application now builds under Linux (Vulkan,
   X11, file chooser through the desktop portal) and passes its tests that need neither a screen nor
   a camera. **No Linux application is delivered**: no window has been opened there, nothing has been
-  shown on a screen or received through a webcam. Not available yet under Linux: copying a text,
-  opening a link and opening a folder fail, and the screen says that it failed; the application
-  cannot keep the screen on, and says before sending that it may go dark. Thirteen crates enter
-  `Cargo.lock`, none of them in the Windows build.
+  shown on a screen or received through a webcam. Thirteen crates enter `Cargo.lock`, none of them in
+  the Windows build.
+- Not released, for Linux only (IND-I2-44): desktop services through the tools already present on the
+  system, **never seen on a real desktop**. Opening a link or a folder uses `xdg-open` or `gio`. Copying a
+  text uses `wl-copy`, `xclip` or `xsel` and says "Copié" only after the whole text was read back; without
+  any of them, as on a default Ubuntu, copying is refused and the screen says what to install. The screen is
+  kept on under GNOME only; elsewhere the application says before sending that it may go dark. When one of
+  these gestures fails, the screen says why. Without a known home folder, receiving is refused with a
+  message instead of writing in the current folder. When the system asks the application to stop during a
+  reception, the reception ends cleanly, which puts the webcam settings back. A desktop entry file is
+  written but nothing installs it. No new crate; no build gets a new dependency.
 - Not released, for Linux only (IND-I2-42): receiving through a webcam is written for 64-bit Linux
   (V4L2: YUYV, NV12 and GREY images; exposure and gain set, then put back). **It has never opened a
   real webcam**: it was only tried against a simulated driver. On Windows, the camera modes,

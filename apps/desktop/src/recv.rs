@@ -205,9 +205,9 @@ pub struct RecvForm {
     /// Rang de la caméra dans l'énumération.
     pub camera: usize,
     pub format: FormatChoice,
-    /// Dossier où le fichier reconstruit est copié.
+    /// Dossier où le fichier reconstruit est copié ; vide s'il n'est pas connu.
     pub out_dir: PathBuf,
-    /// Dossier de données : magasin de la session (reprise) et bilan.
+    /// Dossier de données : magasin de la session (reprise) et bilan ; vide s'il n'est pas connu.
     pub data_dir: PathBuf,
     // Mode avancé.
     pub source: SourceChoice,
@@ -235,8 +235,8 @@ impl RecvForm {
         RecvForm {
             camera: 0,
             format: FormatChoice::Recommended,
-            out_dir: folders.received,
-            data_dir: folders.reception,
+            out_dir: folders.received.unwrap_or_default(),
+            data_dir: folders.reception.unwrap_or_default(),
             source: SourceChoice::Camera,
             replay_speed: Some(1.0),
             purity: Purity::Product,
@@ -247,6 +247,11 @@ impl RecvForm {
             extra_config: String::new(),
             ask_consent: false,
         }
+    }
+
+    /// Un dossier manque : aucun dossier personnel n'est connu ([`crate::folders`]).
+    fn folder_missing(&self) -> bool {
+        self.out_dir.as_os_str().is_empty() || self.data_dir.as_os_str().is_empty()
     }
 
     /// Magasin de la session (reprise d'une réception interrompue).
@@ -283,6 +288,9 @@ impl RecvForm {
         a.capture.mode_fallbacks = fallbacks;
         if self.out_dir.as_os_str().is_empty() {
             return Err("choisissez le dossier où écrire le fichier reçu".into());
+        }
+        if self.data_dir.as_os_str().is_empty() {
+            return Err("choisissez le dossier de données de la réception".into());
         }
         a.out = self.out_dir.clone();
         a.store = self.store_dir();
@@ -641,7 +649,7 @@ pub struct RecvState {
     pub modes: Option<Result<Vec<NativeMode>, String>>,
     modes_slot: Slot<Result<Vec<NativeMode>, String>>,
     reading_modes: bool,
-    picked: Slot<(Pick, Option<PathBuf>)>,
+    picked: Slot<(Pick, Result<Option<PathBuf>, String>)>,
     picking: bool,
     pub job: Option<RecvJob>,
     /// Issue de la dernière réception.
@@ -871,7 +879,10 @@ impl RecvState {
             if let Some(s) = start.filter(|s| s.is_dir()) {
                 d = d.set_directory(s);
             }
-            let r = d.pick_folder();
+            let r = match d.pick_folder() {
+                None => crate::system::file_dialog_missing().map_or(Ok(None), Err),
+                chosen => Ok(chosen),
+            };
             *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some((what, r));
             wake();
         });
@@ -920,13 +931,15 @@ impl RecvState {
         }
         if let Some((what, r)) = self.picked.lock().ok().and_then(|mut s| s.take()) {
             self.picking = false;
-            if let Some(p) = r {
-                match what {
+            match r {
+                Ok(Some(p)) => match what {
                     Pick::Out => self.form.out_dir = p,
                     Pick::Data => self.form.data_dir = p,
                     Pick::Replay => self.form.source = SourceChoice::Replay(p),
                     Pick::Record => self.form.record = Some(p),
-                }
+                },
+                Ok(None) => {}
+                Err(why) => self.message = Some(why),
             }
         }
         if let Some(j) = self.job.as_mut() {
@@ -965,6 +978,12 @@ impl RecvState {
     /// « Détails ». Rend vrai quand l'utilisateur clique « Terminer ».
     pub fn ui_simple(&mut self, ui: &mut egui::Ui, sending: bool) -> bool {
         self.poll();
+        if self.form.folder_missing() && self.job.is_none() && self.last.is_none() {
+            // Avant toute recherche de caméra : rien ne pourrait être rangé.
+            self.auto_start = false;
+            ui.colored_label(brand::ERROR, plain::NO_FOLDER);
+            return false;
+        }
         if self.cameras.is_none() && !self.listing {
             self.list_cameras();
         }
@@ -1262,6 +1281,9 @@ impl RecvState {
         let folder_error = self.folder_error.clone();
         if folder_error.is_some() {
             ui.colored_label(brand::WARNING, plain::FOLDER_NOT_OPENED);
+        }
+        if let Some(c) = folder_error.as_deref().and_then(crate::system::shown_cause) {
+            ui.label(c);
         }
         let notes_last = self.last_notes.clone();
         details(ui, "simple_recv_end", |ui| {
@@ -3083,6 +3105,40 @@ mod tests {
         }
     }
 
+    /// Fin de l'application pendant une réception (fenêtre fermée, ou demande du système sous Linux) :
+    /// [`RecvState::shutdown`], appelée par `app::App::exiting`, arrête le fil avant son délai. La source
+    /// est alors détruite, ce qui remet la webcam en état (`vq-webcam-rx`), et le bilan est écrit.
+    #[test]
+    fn closing_the_application_ends_a_reception_and_writes_its_report() {
+        let w = work("fin");
+        let (capture, _) = synth_capture(&w, Some(8.0));
+        let mut st = RecvState::new(wake());
+        st.form.out_dir = w.0.join("recus");
+        st.form.data_dir = w.0.join("donnees");
+        let mut a = st.form.args(false).unwrap();
+        a.sim = Some(capture);
+        a.sim_speed = Some(1.0);
+        let job = RecvJob::spawn(a, wake());
+        let live = job.live.clone();
+        st.job = Some(job);
+        let start = Instant::now();
+        while lock(&live).phase != Phase::Receiving {
+            assert!(
+                start.elapsed() < Duration::from_secs(60),
+                "jamais commencée"
+            );
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let start = Instant::now();
+        st.shutdown(Duration::from_secs(5));
+        assert!(start.elapsed() < Duration::from_secs(5), "délai épuisé");
+        assert!(st.job.is_none());
+        let l = lock(&live);
+        assert_eq!(l.phase, Phase::Ended);
+        assert!(matches!(&l.outcome, Some(Ok(o)) if o.file.is_none()));
+        assert!(w.0.join("donnees").join(BILAN_NAME).is_file());
+    }
+
     /// Parcours simple, de bout en bout par le chemin de l'écran sur un jeu SYNTHÉTIQUE
     /// (SIMULATION) : (1) refus : la question n'est plus posée, aucune session n'est créée dans
     /// le magasin, aucun fichier ; (2) accord : fichier reconstruit et conforme, et l'aperçu a
@@ -3345,8 +3401,39 @@ mod tests {
         assert_eq!(spy.calls().len(), 1);
     }
 
+    /// Aucun dossier personnel connu : l'écran le dit et rien ne commence, même armé ; ni caméra cherchée
+    /// ni dossier relatif au dossier courant. Les outils experts disent quel dossier choisir.
+    #[test]
+    fn without_a_home_folder_nothing_is_received_and_the_reason_is_said() {
+        for (out, data) in [("", ""), ("", "donnees"), ("recus", "")] {
+            let mut st = RecvState::new(wake());
+            st.form.out_dir = PathBuf::from(out);
+            st.form.data_dir = PathBuf::from(data);
+            st.cameras = Some(Ok(vec!["Caméra de test".into()]));
+            st.auto_start = true;
+            let ctx = egui::Context::default();
+            let shown = ctx.run_ui(egui::RawInput::default(), |ui| {
+                st.ui_simple(ui, false);
+            });
+            let texts = plain::shapes_text(&shown);
+            shown.drop_without_applying_deltas();
+            assert_eq!(texts, [plain::NO_FOLDER], "{out:?} {data:?}");
+            assert!(st.job.is_none() && !st.auto_start && !st.listing);
+            for advanced in [false, true] {
+                st.start(advanced);
+                assert!(st.job.is_none());
+                assert!(st
+                    .message
+                    .take()
+                    .unwrap()
+                    .starts_with("choisissez le dossier"));
+            }
+        }
+    }
+
     /// « Ouvrir le dossier » qui échoue le dit à l'écran, pour un fichier comme pour un texte, la
-    /// cause sous « Détails » ; un essai suivant réussi efface le message. Rien n'est ouvert ici.
+    /// cause sous « Détails », et sous Linux à l'écran aussi ; un essai suivant réussi efface le message.
+    /// Rien n'est ouvert ici.
     #[test]
     fn a_folder_that_does_not_open_is_said_on_screen() {
         for (name, content) in [
@@ -3381,13 +3468,13 @@ mod tests {
             click(&ctx, &mut st, plain::OPEN_FOLDER);
             assert_eq!(st.folder_error.as_deref(), Some("cause technique"));
             let t = draw(&mut st);
-            assert!(
-                t.contains(plain::FOLDER_NOT_OPENED) && !t.contains("cause technique"),
-                "{name} : {t}"
-            );
+            assert!(t.contains(plain::FOLDER_NOT_OPENED), "{name} : {t}");
+            let caused = cfg!(target_os = "linux");
+            assert_eq!(t.contains("cause technique"), caused, "{name} : {t}");
             st.open_folder = |_| Ok(());
             click(&ctx, &mut st, plain::OPEN_FOLDER);
-            assert!(!draw(&mut st).contains(plain::FOLDER_NOT_OPENED));
+            let t = draw(&mut st);
+            assert!(!t.contains(plain::FOLDER_NOT_OPENED) && !t.contains("cause technique"));
         }
     }
 

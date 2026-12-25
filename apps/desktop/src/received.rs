@@ -24,7 +24,8 @@
 //!   [`MIN_GAP_S`], et les boutons sont inactifs pendant [`ARM_DELAY_S`] à l'apparition de
 //!   l'écran ([`EndScreen`]). Le navigateur est lancé par `ShellExecuteW` (verbe `open`,
 //!   l'adresse seule, aucun paramètre, aucun interpréteur de commandes :
-//!   [`crate::system::open_web_address`]).
+//!   [`crate::system::open_web_address`]). Linux et macOS : outil d'ouverture du système, l'adresse
+//!   seule, sans interpréteur de commandes non plus.
 //! * Le fichier `.txt` reste enregistré comme avant, au même endroit (ADR 0019, Q2) ; un
 //!   contenu « fichier » garde l'écran de fin habituel, inchangé.
 //! * Aucun expéditeur n'est nommé (n'importe quel écran visé par la caméra peut être la
@@ -230,10 +231,11 @@ pub fn recheck(url: &str, host: &str) -> Option<CheckedUrl> {
 /// Effets du système de l'écran de fin d'un texte ou d'un lien ([`SystemGestures`] dans
 /// l'application, un espion dans les essais) : jamais appelés hors de [`perform`].
 pub trait Gestures: Send {
-    /// Met `text` dans le presse-papiers ; faux si le système refuse.
-    fn copy(&mut self, text: &str) -> bool;
-    /// Ouvre l'adresse revalidée dans le navigateur ; faux si le système ne la prend pas.
-    fn open(&mut self, url: &CheckedUrl) -> bool;
+    /// Met `text` dans le presse-papiers ; `Err`, avec la cause, si le système refuse.
+    fn copy(&mut self, text: &str) -> Result<(), String>;
+    /// Ouvre l'adresse revalidée dans le navigateur ; `Err`, avec la cause, si le système ne la prend
+    /// pas.
+    fn open(&mut self, url: &CheckedUrl) -> Result<(), String>;
 }
 
 /// Effets réels : presse-papiers (sous Windows, propriétaire : la fenêtre de l'application) et
@@ -249,24 +251,24 @@ pub struct SystemGestures {
 /// (ni aucune mutation essayée) ne peut ouvrir un navigateur ni écrire dans le presse-papiers du
 /// poste ; un appel imprévu fait échouer l'essai.
 impl Gestures for SystemGestures {
-    fn copy(&mut self, text: &str) -> bool {
+    fn copy(&mut self, text: &str) -> Result<(), String> {
         #[cfg(test)]
         {
             let _ = (self.window, text);
             panic!("essai : presse-papiers réel appelé");
         }
         #[cfg(not(test))]
-        crate::system::set_clipboard_text(self.window, text).is_ok()
+        crate::system::set_clipboard_text(self.window, text)
     }
 
-    fn open(&mut self, url: &CheckedUrl) -> bool {
+    fn open(&mut self, url: &CheckedUrl) -> Result<(), String> {
         #[cfg(test)]
         {
             let _ = url;
             panic!("essai : navigateur réel appelé");
         }
         #[cfg(not(test))]
-        crate::system::open_web_address(url.as_str()).is_ok()
+        crate::system::open_web_address(url.as_str())
     }
 }
 
@@ -307,19 +309,27 @@ pub fn actions(c: &Content) -> &'static [Action] {
 pub struct Tap {
     pub copied: bool,
     pub problem: Option<&'static str>,
+    /// Cause du message, là où l'écran la montre ([`crate::system::shown_cause`]).
+    pub cause: Option<String>,
 }
 
-fn copy_result(ok: bool) -> Tap {
-    if ok {
-        Tap {
-            copied: true,
-            problem: None,
-        }
-    } else {
+impl Tap {
+    fn failed(problem: &'static str, cause: &str) -> Tap {
         Tap {
             copied: false,
-            problem: Some(plain::COPY_FAILED),
+            problem: Some(problem),
+            cause: crate::system::shown_cause(cause).map(String::from),
         }
+    }
+}
+
+fn copy_result(r: Result<(), String>) -> Tap {
+    match r {
+        Ok(()) => Tap {
+            copied: true,
+            ..Tap::default()
+        },
+        Err(e) => Tap::failed(plain::COPY_FAILED, &e),
     }
 }
 
@@ -332,13 +342,12 @@ pub fn perform(a: Action, c: &Content, g: &mut dyn Gestures) -> Tap {
         (Action::CopyLink, Content::Link { url, .. }) => copy_result(g.copy(url)),
         (Action::OpenLink, Content::Link { url, host }) => match recheck(url, host) {
             None => Tap {
-                copied: false,
                 problem: Some(plain::LINK_REFUSED),
+                ..Tap::default()
             },
-            Some(u) if g.open(&u) => Tap::default(),
-            Some(_) => Tap {
-                copied: false,
-                problem: Some(plain::LINK_OPEN_FAILED),
+            Some(u) => match g.open(&u) {
+                Ok(()) => Tap::default(),
+                Err(e) => Tap::failed(plain::LINK_OPEN_FAILED, &e),
             },
         },
         _ => Tap::default(),
@@ -354,6 +363,8 @@ pub struct EndScreen {
     copied: Option<Action>,
     /// Message d'échec du dernier geste, gardé jusqu'au geste suivant.
     problem: Option<&'static str>,
+    /// Cause de ce message, là où l'écran la montre.
+    cause: Option<String>,
     /// Numéro du dernier passage egui où l'écran a été dessiné.
     drawn: Option<u64>,
     /// Heure du dernier dessin de l'écran (secondes).
@@ -374,6 +385,7 @@ impl EndScreen {
     pub fn forget(&mut self) {
         self.copied = None;
         self.problem = None;
+        self.cause = None;
     }
 
     /// Retient la suite `t` du geste `a`.
@@ -383,7 +395,7 @@ impl EndScreen {
         } else if self.copied == Some(a) {
             self.copied = None;
         }
-        self.problem = t.problem;
+        (self.problem, self.cause) = (t.problem, t.cause);
     }
 
     /// Secondes pendant lesquelles le bouton de `a` dit encore « Copié » ; `None` : son libellé.
@@ -585,6 +597,9 @@ pub fn body(ui: &mut egui::Ui, c: &Content, g: &mut dyn Gestures, end: &mut EndS
                         .strong()
                         .color(brand::DEEP_SPACE),
                 );
+                if let Some(c) = &end.cause {
+                    ui.label(RichText::new(c).size(15.0).color(brand::DEEP_SPACE));
+                }
             });
     }
 }
@@ -602,7 +617,7 @@ fn copied_button() -> egui::Button<'static> {
 }
 
 /// Espion des essais : note chaque appel (`copy` ou `open`, et sa chaîne), n'ouvre rien et ne
-/// touche pas au presse-papiers du poste ; `ok` : réponse rendue.
+/// touche pas au presse-papiers du poste ; `ok` : réussite, ou échec de cause [`Spy::CAUSE`].
 #[cfg(test)]
 #[derive(Clone)]
 pub struct Spy {
@@ -612,6 +627,12 @@ pub struct Spy {
 
 #[cfg(test)]
 impl Spy {
+    pub const CAUSE: &'static str = "cause d'essai";
+
+    fn answer(&self) -> Result<(), String> {
+        self.ok.then_some(()).ok_or_else(|| Spy::CAUSE.into())
+    }
+
     pub fn new(ok: bool) -> Spy {
         Spy {
             calls: Default::default(),
@@ -626,17 +647,17 @@ impl Spy {
 
 #[cfg(test)]
 impl Gestures for Spy {
-    fn copy(&mut self, text: &str) -> bool {
+    fn copy(&mut self, text: &str) -> Result<(), String> {
         self.calls.lock().unwrap().push(("copy", text.to_string()));
-        self.ok
+        self.answer()
     }
 
-    fn open(&mut self, url: &CheckedUrl) -> bool {
+    fn open(&mut self, url: &CheckedUrl) -> Result<(), String> {
         self.calls
             .lock()
             .unwrap()
             .push(("open", url.as_str().to_string()));
-        self.ok
+        self.answer()
     }
 }
 
@@ -1065,15 +1086,15 @@ mod tests {
     struct ShellSpy(Vec<crate::system::ShellOpen>);
 
     impl Gestures for ShellSpy {
-        fn copy(&mut self, _: &str) -> bool {
-            true
+        fn copy(&mut self, _: &str) -> Result<(), String> {
+            Ok(())
         }
 
-        fn open(&mut self, url: &CheckedUrl) -> bool {
+        fn open(&mut self, url: &CheckedUrl) -> Result<(), String> {
             let req = crate::system::shell_open_request(url.as_str())
                 .unwrap_or_else(|| panic!("adresse revalidée refusée par la garde : {url:?}"));
             self.0.push(req);
-            true
+            Ok(())
         }
     }
 
@@ -1460,12 +1481,12 @@ mod tests {
     const SLOW_S: f64 = 2.0;
 
     impl Gestures for Slow {
-        fn copy(&mut self, text: &str) -> bool {
+        fn copy(&mut self, text: &str) -> Result<(), String> {
             *self.clock.lock().unwrap() += SLOW_S;
             self.spy.copy(text)
         }
 
-        fn open(&mut self, url: &CheckedUrl) -> bool {
+        fn open(&mut self, url: &CheckedUrl) -> Result<(), String> {
             *self.clock.lock().unwrap() += SLOW_S;
             self.spy.open(url)
         }
@@ -1662,9 +1683,11 @@ mod tests {
     }
 
     /// Lien que le système ne prend pas : l'écran dit que le lien n'a pas pu être ouvert, sans en
-    /// affirmer la cause ; rien n'est relancé ; le message part au geste suivant qui réussit.
+    /// affirmer la cause, sauf sous Linux où elle est montrée ; rien n'est relancé ; le message part au
+    /// geste suivant qui réussit.
     #[test]
     fn a_link_the_system_refuses_is_said_without_a_cause() {
+        let caused = cfg!(target_os = "linux");
         const FAILED: &str = "Le lien n'a pas pu être ouvert.";
         let (c, ..) = buttons()[1].clone();
         let spy = Spy::new(false);
@@ -1683,10 +1706,12 @@ mod tests {
         }
         assert!(d.shows(FAILED), "{:?}", d.texts);
         assert!(!d.texts.iter().any(|t| t.0.contains("application")));
+        assert_eq!(d.shows(Spy::CAUSE), caused, "{:?}", d.texts);
         assert_eq!(spy.calls(), vec![("open", URL.to_string())]);
         d.gestures = Box::new(Spy::new(true));
         click(&mut d, plain::COPY_ADDRESS);
         assert!(d.shows(plain::COPIED) && !d.shows(FAILED));
+        assert!(!d.shows(Spy::CAUSE));
     }
 
     /// Après une copie faite, le bouton lui-même dit « Copié » dès l'image suivante (demandée
@@ -1798,6 +1823,7 @@ mod tests {
             for dt in [0.01, 1.0, 600.0] {
                 d.step(dt, Vec::new());
                 assert!(d.shows(plain::COPY_FAILED), "« {button} »");
+                assert_eq!(d.shows(Spy::CAUSE), cfg!(target_os = "linux"));
                 assert!(d.shows(button) && !d.shows(plain::COPIED), "« {button} »");
             }
             assert!(d.size(plain::COPY_FAILED) >= copied);
@@ -1836,14 +1862,19 @@ mod tests {
     }
 
     /// Ce que le vrai presse-papiers prendrait, tel qu'un autre programme le lirait. macOS : la vraie
-    /// écriture de l'application, sur un presse-papiers privé. Ailleurs : ce que Windows recevrait
-    /// (`system::clipboard_units`, sa seule source) ; Linux n'a pas encore de presse-papiers.
+    /// écriture de l'application, sur un presse-papiers privé. Linux : la vraie copie aussi, relue par
+    /// un second programme, avec un fichier pour presse-papiers. Ailleurs : ce que Windows recevrait
+    /// (`system::clipboard_units`, sa seule source).
     fn clipboard_would_hold(text: &str) -> Option<String> {
         #[cfg(target_os = "macos")]
         {
             crate::macos::copied_to_a_private_board(text)
         }
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(target_os = "linux")]
+        {
+            crate::linux_desktop::tests::copied_to_a_private_file(text)
+        }
+        #[cfg(not(any(target_os = "macos", target_os = "linux")))]
         {
             let units = crate::system::clipboard_units(text)?;
             let end = units.iter().position(|&u| u == 0).unwrap();
@@ -1855,16 +1886,14 @@ mod tests {
     struct ClipSpy(std::sync::Arc<std::sync::Mutex<Option<String>>>);
 
     impl Gestures for ClipSpy {
-        fn copy(&mut self, text: &str) -> bool {
-            let Some(held) = clipboard_would_hold(text) else {
-                return false;
-            };
+        fn copy(&mut self, text: &str) -> Result<(), String> {
+            let held = clipboard_would_hold(text).ok_or("refusé")?;
             *self.0.lock().unwrap() = Some(held);
-            true
+            Ok(())
         }
 
-        fn open(&mut self, _: &CheckedUrl) -> bool {
-            false
+        fn open(&mut self, _: &CheckedUrl) -> Result<(), String> {
+            Err("sans objet".into())
         }
     }
 
@@ -1982,20 +2011,39 @@ mod tests {
                 continue;
             }
             let c = code(&name);
-            let rules: [(&str, &[&str]); 7] = [
+            let rules: [(&str, &[&str]); 14] = [
                 (
                     "open_web_address(",
-                    &["win32.rs", "macos.rs", "system_absent.rs", "received.rs"],
+                    &[
+                        "win32.rs",
+                        "macos.rs",
+                        "linux_desktop.rs",
+                        "system_absent.rs",
+                        "received.rs",
+                    ],
                 ),
                 (
                     "set_clipboard_text(",
-                    &["win32.rs", "macos.rs", "system_absent.rs", "received.rs"],
+                    &[
+                        "win32.rs",
+                        "macos.rs",
+                        "linux_desktop.rs",
+                        "system_absent.rs",
+                        "received.rs",
+                    ],
                 ),
                 ("ShellExecute", &["win32.rs", "received.rs"]),
                 ("SetClipboardData", &["win32.rs"]),
                 ("generalPasteboard", &["macos.rs"]),
                 ("setString_forType", &["macos.rs"]),
                 ("/usr/bin/open", &["macos.rs"]),
+                ("xdg-open", &["linux_desktop.rs"]),
+                ("\"gio\"", &["linux_desktop.rs"]),
+                ("process_group", &["linux_desktop.rs"]),
+                ("wl-copy", &["linux_desktop.rs"]),
+                ("\"xclip\"", &["linux_desktop.rs"]),
+                ("\"xsel\"", &["linux_desktop.rs"]),
+                ("gnome-session-inhibit", &["linux_desktop.rs"]),
             ];
             for (needle, allowed) in rules {
                 if !allowed.contains(&name.as_str()) {
@@ -2096,6 +2144,27 @@ mod tests {
         let write = &m[m.find("fn write_text(").unwrap()..];
         let refusal = write.find("if text.contains(").unwrap();
         assert!(refusal < write.find("clearContents()").unwrap());
+        // Linux : tout outil passe par `tool_command`, qui le lance directement ; l'adresse ne vient que
+        // de `shell_open_request` ; U+0000 est refusé avant de lancer quoi que ce soit, et une copie
+        // n'est faite que si le texte relu est le texte.
+        let l = code("linux_desktop.rs");
+        let l = l.split("pub(crate) mod tests {").next().unwrap();
+        let l = crate::garde_systeme::sans_commentaires(l);
+        for needle in [
+            "Command::new(",
+            "Command::new(tool)",
+            "shell_open_request(url)",
+        ] {
+            assert_eq!(l.matches(needle).count(), 1, "linux_desktop.rs : {needle}");
+        }
+        for shell in ["\"sh\"", "\"bash\"", "/bin/", "\"-c\""] {
+            assert!(!l.contains(shell), "linux_desktop.rs : {shell}");
+        }
+        let copy = &l[l.find("\nfn copy(").unwrap()..];
+        let copy = &copy[..copy.find("\n}").unwrap()];
+        assert!(copy.find("if text.contains(").unwrap() < copy.find("commands?").unwrap());
+        assert_eq!(copy.matches("Ok(())").count(), 1);
+        assert!(copy.contains("Some(held) if held == text.as_bytes() => return Ok(()),"));
         // L'adresse confiée au système ne vient que de `CheckedUrl`, qui ne se construit que
         // dans `recheck` après `parse_link`.
         assert_eq!(r.matches("CheckedUrl(l.url)").count(), 1);

@@ -264,7 +264,7 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
 
 | Frontière | Fixe | Réalisation Windows | Autres systèmes |
 |---|---|---|---|
-| `apps/desktop/src/system.rs` | horloge des journaux et son nom, écran maintenu allumé, écrans, presse-papiers, navigateur, dossiers à ouvrir, moteur graphique | `win32.rs`, où `unsafe` est admis (DEP-7) | macOS : `macos.rs` (écran allumé, presse-papiers, lien, dossier ; un seul bloc `unsafe`, compté par un essai), le reste par `system_absent.rs`. Linux et les autres : `system_absent.rs`, qui compile et refuse (« pas encore disponible sous Linux », « sous macOS », ailleurs « non disponible sur ce système ») |
+| `apps/desktop/src/system.rs` | horloge des journaux et son nom, écran maintenu allumé, écrans, presse-papiers, navigateur, dossiers à ouvrir, moteur graphique | `win32.rs`, où `unsafe` est admis (DEP-7) | macOS : `macos.rs` (écran allumé, presse-papiers, lien, dossier ; un seul bloc `unsafe`, compté par un essai), le reste par `system_absent.rs`. Linux : `linux_desktop.rs` (lien, dossier, écran allumé sous GNOME, presse-papiers, arrêt à la demande du système, par les outils présents), sans `unsafe`, le reste par `system_absent.rs`. Les autres : `system_absent.rs`, qui compile et refuse (« pas encore disponible sous Linux », « sous macOS », ailleurs « non disponible sur ce système ») |
 | `apps/webcam-rx/src/camera.rs` | noms, modes, relevé, ouverture d'une caméra, arrêt par Ctrl+C | `mf.rs` (Media Foundation), seul module à code non sûr | Linux 64 bits : `v4l2.rs` (logique, sans code non sûr, essayée partout contre un faux pilote) et `linux.rs` (appels du noyau, seul module à code non sûr) ; images MJPEG : `mjpeg.rs` (contrôle de l'en-tête, essayé partout) et `mjpeg_linux.rs` (décodage de la luminance par `zune-jpeg`, seul module lié à cette bibliothèque) ; jamais essayé sur une vraie webcam, non livré. Ailleurs, macOS compris (IND-I2-47), `camera_absent.rs` : refuse ; le rejeu d'un jeu fonctionne |
 
 - Le choix se fait à la compilation, dans ces deux fichiers seulement. Une macro `contract!` y fixe
@@ -284,12 +284,36 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
 - Les dossiers de l'utilisateur sont des règles pures (`apps/desktop/src/folders.rs`), essayées pour
   Windows, macOS et la norme XDG sur n'importe quel système. Les chemins de Windows sont ceux des
   versions publiées, noms de fichiers compris, et un essai les compare aux chemins que vise le
-  script de l'installateur (texte lu, aucune désinstallation jouée). Ailleurs, l'application ne choisit jamais le dossier temporaire ; sans dossier personnel
-  connu, elle écrit sous le dossier courant.
+  script de l'installateur (texte lu, aucune désinstallation jouée). Ailleurs, l'application ne choisit jamais le dossier temporaire. Sans dossier personnel
+  connu, elle refuse de recevoir sous Linux, et le dit ; sous macOS, elle écrit encore sous le dossier
+  courant.
 - L'application se construit et passe ses essais sans écran sous Linux (IND-I2-41) ; rien n'y est
   livré, aucune fenêtre n'y a été ouverte. Ses manifestes activent, pour cette seule cible, `x11` de
   `winit`, `vulkan` de `wgpu` et `xdg-portal` de `rfd` ; l'arbre de Windows n'en reçoit rien. Vulkan,
   X11, xkbcommon et D-Bus sont chargés à l'exécution : rien à installer pour construire.
+- Services du bureau sous Linux (IND-I2-44), jamais vus sur un vrai bureau. L'application n'ouvre elle-même
+  aucun socket, même local (T06) : elle lance les outils du système, trouvés dans les dossiers absolus de
+  `PATH`, sans interpréteur de commandes. Un outil absent est dit à l'écran.
+  - *Lien et dossier* : `xdg-open`, sinon `gio open`, réponse lue pendant 2 s au plus. `xdg-open` est lui-même
+    un script du système, qui reçoit l'adresse comme un seul argument.
+  - *Écran allumé* : sous GNOME seulement, `gnome-session-inhibit --inhibit idle` tient la commande `cat`,
+    reliée à l'application par un tube. L'outil ne lance `cat` qu'une fois la demande acceptée : l'accord n'est
+    cru que si `cat` renvoie une ligne. Si l'application s'arrête, même tuée net, le tube se ferme et tout
+    s'arrête. Ailleurs (KDE compris), l'application prévient avant d'émettre que l'écran peut s'éteindre.
+    L'accord est demandé une première fois, puis aussitôt rendu, quand l'écran Envoyer s'ouvre : savoir s'il
+    faut avertir avant de démarrer. La demande se fait hors du fil de l'interface, 2 s au plus, moins que le
+    compte à rebours de 3 s. Rien n'est lancé à l'ouverture de l'application (deux essais). En ligne de
+    commande (`vorqalux send`), la demande n'est faite qu'au début de l'émission : l'outil absent est dit
+    avant, un refus du bureau à ce moment-là, sur la sortie d'erreur.
+  - *Presse-papiers* : `wl-copy` (session Wayland), sinon `xclip`, sinon `xsel` ; texte par l'entrée standard,
+    puis relu ; « Copié » seulement si le texte entier en revient. `wl-paste` ne relit qu'une fois : sur
+    certains bureaux, chacun de ses lancements ouvre un instant une fenêtre. `xclip` et `xsel` relisent au
+    besoin plusieurs fois, parce qu'ils peuvent rendre la main avant de tenir le texte. La fenêtre de
+    l'application est figée pendant la copie : un instant d'ordinaire, 2 s au plus sur un vrai échec. Aucun de
+    ces outils n'est installé d'origine sur Ubuntu : la copie y est alors refusée, avec la raison.
+  - *Demande de fin* (`SIGTERM`, `SIGHUP`, Ctrl+C) : même chemin que la fermeture de la fenêtre, donc
+    webcam remise en état ; sortie forcée après 15 s. Le lien entre le signal et la fenêtre n'est tenu
+    que par un contrôle du source : il n'a jamais été joué, faute de serveur d'affichage.
 - Elle se construit et passe ses essais sans écran sous macOS aussi (IND-I2-46), sur un Mac Intel sous
   10.15 ; rien n'y est livré, aucune fenêtre n'y a été ouverte, arm64 n'a pas été construit. Une seule
   fonctionnalité pour cette cible : `metal` de `wgpu`. La construction demande les outils en ligne de

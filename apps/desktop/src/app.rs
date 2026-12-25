@@ -40,6 +40,8 @@ pub enum UserEvent {
     BroadcastEnded,
     /// Réveil (préparation, dialogue de fichier).
     Wake,
+    /// Le système demande la fin de l'application (`crate::system::on_stop_request`).
+    StopRequested,
 }
 
 /// Diffusion demandée en ligne de commande.
@@ -82,8 +84,8 @@ pub struct Outcome {
     pub error: Option<String>,
     /// Écran maintenu allumé pendant l'émission ; `None` si elle n'a pas commencé. Windows : le système
     /// a accepté la demande. macOS : la demande a été faite, toujours vrai, rien n'est relu du
-    /// système. Linux : toujours faux, le service n'existe pas. Dans aucun cas une preuve que l'écran
-    /// est resté allumé.
+    /// système. Linux : le bureau a accepté la demande ; faux s'il refuse ou n'a pas ce service. Dans
+    /// aucun cas une preuve que l'écran est resté allumé.
     pub keep_awake_ok: Option<bool>,
     pub params: Option<BroadcastParams>,
 }
@@ -709,6 +711,10 @@ impl App {
                         let r = rfd::FileDialog::new()
                             .set_title("Choisir un fichier à diffuser")
                             .pick_file();
+                        let r = match r {
+                            None => crate::system::file_dialog_missing().map_or(Ok(None), Err),
+                            chosen => Ok(chosen),
+                        };
                         if let Ok(mut s) = slot.lock() {
                             *s = Some(r);
                         }
@@ -1120,6 +1126,12 @@ impl ApplicationHandler<UserEvent> for App {
                 if let Some(c) = &self.control {
                     c.window.request_redraw();
                 }
+            }
+            // Comme la fermeture de la fenêtre : `exiting` arrête l'émission et la réception, ce qui
+            // remet la webcam en état.
+            UserEvent::StopRequested => {
+                self.request_stop();
+                event_loop.exit();
             }
         }
     }

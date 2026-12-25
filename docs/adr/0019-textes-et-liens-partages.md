@@ -614,6 +614,28 @@ L'application de bureau construite pour macOS, non livrée, réalise les mêmes 
 été essayée sur un presse-papiers privé et la commande d'ouverture contrôlée sans être lancée ; aucun de ces
 gestes n'a été vu à l'écran.
 
+## Gestes sous Linux (2026-12-24, IND-I2-44)
+
+L'application de bureau construite pour Linux, non livrée, réalise les mêmes gestes, jamais vus sur un vrai
+bureau.
+
+- Copie : par `wl-copy` (session Wayland), sinon `xclip`, sinon `xsel`, s'il est présent. L'application refuse
+  un texte qui contient U+0000 avant de lancer quoi que ce soit, donne le texte par l'entrée standard, jamais
+  en argument, puis le relit ; « Copié » n'est dit que si le texte entier en revient, octet pour octet. Une
+  seule lecture avec `wl-paste`, dont chaque lancement ouvre un instant une fenêtre sur certains bureaux ;
+  plusieurs au besoin avec `xclip` et `xsel`. La copie se fait sur le fil de l'interface : la fenêtre est
+  figée jusqu'à la réponse, 2 s au plus sur un vrai échec. Aucun outil : la copie est refusée et l'écran dit
+  lequel installer. Ces outils gardent eux-mêmes le texte dans un processus à part, qui reste après la
+  fermeture de l'application. Après un échec dit, un texte peut être resté dans le presse-papiers. `wl-copy`
+  écrit un instant le texte dans un fichier temporaire. Règles essayées avec des programmes sans effet ; ces
+  outils n'ont jamais été lancés.
+- Ouverture : `xdg-open`, sinon `gio open`, avec l'adresse que rend `shell_open_request` pour seule donnée,
+  sans que l'application passe par un interpréteur de commandes ; réponse lue pendant 2 s au plus. Commandes
+  contrôlées sans être lancées.
+- Écart voulu : sous Linux seulement, l'écran dit la cause de l'échec sous le message (outil absent, aucune
+  application pour ce lien, texte relu différent), parce que l'application la connaît. Sous Windows et macOS, le
+  message n'en affirme toujours aucune.
+
 ## Réalisation de l'écran iPhone (2026-12-23, IND-I2-38)
 
 En ligne sur l'App Store depuis le 2026-12-24, dans la version 0.3.3. La reconnaissance est celle du cœur, par

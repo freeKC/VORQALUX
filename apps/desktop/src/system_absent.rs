@@ -1,7 +1,6 @@
 //! Réalisation ABSENTE de la frontière avec le système ([`crate::system`], qui en fixe le contrat) :
-//! tout système qui n'a pas la sienne (IND-I2-15, IND-I2-16). C'est celle de Linux depuis que
-//! l'application s'y construit (IND-I2-41), jusqu'à IND-I2-44 ; `macos.rs` en reprend ce qu'il ne
-//! réalise pas lui-même. Elle compile et
+//! tout système qui n'a pas la sienne (IND-I2-15, IND-I2-16). `macos.rs` et `linux_desktop.rs` en
+//! reprennent ce qu'ils ne réalisent pas eux-mêmes. Elle compile et
 //! refuse clairement (sous Linux : « pas encore disponible sous Linux »), sans rien simuler ; ce qui
 //! a un équivalent portable exact l'emploie (horloge `Instant`, nom d'écran de winit, ouverture
 //! simple d'un fichier). Aucun code non sûr. Compilée aussi dans les essais sous Windows, pour que
@@ -56,24 +55,8 @@ impl KeepAwake {
     }
 }
 
-/// Linux : bibliothèques du clavier que winit charge à l'exécution. Sans elles, il panique au lieu de
-/// rendre une erreur ; libX11 et les siennes, il les signale lui-même. Ailleurs : rien à contrôler.
+/// Rien à contrôler ici.
 pub fn windowing_ready() -> Result<(), String> {
-    #[cfg(target_os = "linux")]
-    for (name, found) in [
-        ("libxkbcommon", xkbcommon_dl::xkbcommon_option().is_some()),
-        (
-            "libxkbcommon-x11",
-            xkbcommon_dl::x11::xkbcommon_x11_option().is_some(),
-        ),
-    ] {
-        if !found {
-            return Err(format!(
-                "bibliothèque {name} introuvable ; installez-la avec le gestionnaire de paquets \
-                 du système"
-            ));
-        }
-    }
     Ok(())
 }
 
