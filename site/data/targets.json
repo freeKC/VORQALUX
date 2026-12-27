@@ -165,14 +165,14 @@
       "icon": "browser",
       "name": "Web",
       "status": "experimental",
-      "version": null,
+      "version": "0.4.0",
       "role": {
         "en": "Send from a web page",
         "fr": "Envoyer depuis une page web"
       },
       "summary": {
-        "en": "Sending from the browser (WebAssembly) works on one pair of devices: on 16 December 2026, a page in Chrome sent 8 MiB to a Galaxy S24+ in 34.5 to 38.3 s. Receiving in the browser is in development.",
-        "fr": "L'émission depuis le navigateur (WebAssembly) fonctionne sur un couple d'appareils : le 16 décembre 2026, une page dans Chrome a envoyé 8 Mio à un Galaxy S24+ en 34,5 à 38,3 s. La réception dans le navigateur est en développement."
+        "en": "The web sender (WebAssembly) is online on this site, in version 0.4.0. On 16 December 2026, a page in Chrome sent 8 MiB to a Galaxy S24+ in 34.5 to 38.3 s; on 22 December, the online page sent 4 MiB then 16 MiB to the same phone, received with an identical SHA-256. Receiving in the browser is in development.",
+        "fr": "L'émetteur web (WebAssembly) est en ligne sur ce site, en version 0.4.0. Le 16 décembre 2026, une page dans Chrome a envoyé 8 Mio à un Galaxy S24+ en 34,5 à 38,3 s ; le 22 décembre, la page en ligne a envoyé 4 Mio puis 16 Mio au même téléphone, reçus avec un SHA-256 identique. La réception dans le navigateur est en développement."
       },
       "requirements": {
         "en": "A recent web browser. Nothing to install.",
@@ -188,8 +188,8 @@
           "url": null,
           "page": "try",
           "state": {
-            "en": "Experimental, on the demo page once the sender is installed there.",
-            "fr": "Expérimental, sur la page de démonstration dès que l'émetteur y est installé."
+            "en": "Online on the Try page of this site since 16 December 2026; version 0.4.0 since 21 December. Experimental.",
+            "fr": "En ligne sur la page Essayer de ce site depuis le 16 décembre 2026 ; version 0.4.0 depuis le 21 décembre. Expérimental."
           }
         }
       ],

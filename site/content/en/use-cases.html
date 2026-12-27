@@ -8,7 +8,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
     {{breadcrumb}}
     <p class="eyebrow">Use cases</p>
     <h1>When the network is missing, or better left out</h1>
-    <p class="lead">Each scene below starts from a situation where the usual ways fail. A screen and a camera, which are already there, then take over. Each scene says where it stands: possible today, in development, or imagined.</p>
+    <p class="lead">Each scene below starts from a situation where the usual ways fail. A screen and a camera, which are already there, then take over. Each scene says where it stands: possible today, planned, or imagined.</p>
     <p class="jump"><a href="#personal">Personal</a> <a href="#work">At work</a> <a href="#product">Inside a product</a> <a href="#research">Research and teaching</a></p>
   </div>
 </section>
@@ -24,7 +24,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
           <h3>A file for someone you have just met</h3>
           <p class="scene-problem">At a conference stand, someone asks for your slides. Bluetooth will not find the other phone, and you would rather not swap numbers or join the hall's Wi-Fi.</p>
           <p>You open Send, they open Receive and point their camera at your screen. They see the file name and size, accept, and the file arrives checked. Nothing about you or them went through a third party.</p>
-          <p class="scene-tag"><span class="tag tag-dev">In development</span> Phone sending and phone receiving both work; the phone-to-phone pair has yet to be measured.</p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible today</span> With the Android and iPhone applications. One informal trial from an iPhone to an Android phone; this pair has yet to be measured.</p>
         </div>
       </article>
       <article class="scene">
@@ -33,7 +33,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
           <h3>From your computer to your phone, no cable</h3>
           <p class="scene-problem">The cable is in another bag, the phone is on another network, and the file is a 3 MiB photo.</p>
           <p>The computer shows the file, from the desktop application (Windows, Linux or macOS) or from a web page, and the phone films it. At the rate measured from a web page in Chrome, 214 to 237 KiB/s, a 3 MiB photo takes 13 to 15 seconds (calculation).</p>
-          <p class="scene-tag"><span class="tag tag-dev">In development</span> Applications for Windows, Linux, macOS, Android and iPhone; <a href="{{url:download}}">status</a>.</p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible today</span> Measured from Windows and from a web page. Applications for Windows, Linux, macOS, Android and iPhone; <a href="{{url:download}}">where to get them</a>.</p>
         </div>
       </article>
       <article class="scene">
@@ -42,7 +42,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
           <h3>Two phones, no network</h3>
           <p class="scene-problem">On a plane, in a basement, abroad without a data plan: the two phones have no network in common.</p>
           <p>Light does not need one. The applications work offline, and the receiver keeps the pieces it already has if the screen leaves its view for a moment.</p>
-          <p class="scene-tag"><span class="tag tag-dev">In development</span></p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible today</span> One informal trial, from an iPhone to an Android phone.</p>
         </div>
       </article>
     </div>
@@ -69,7 +69,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
           <h3>A hand-over with no server in between</h3>
           <p class="scene-problem">A document has to go from one hand to another without passing through a mail server, a messaging service or a cloud folder.</p>
           <p>Here it travels a few tens of centimetres of air. The file never crosses a network and nothing transits through a third party, so no copy ends up on anyone else's machine; the sending software reads nothing back. Confidentiality today rests on the reach of the signal, since you have to see the screen; for sensitive content, encryption with a code to enter at reception is coming.</p>
-          <p class="scene-tag"><span class="tag tag-dev">In development</span> Optional encryption with a code: <span class="tag tag-target">Objective</span></p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible today</span> Optional encryption with a code: <span class="tag tag-target">Objective</span></p>
         </div>
       </article>
       <article class="scene">
@@ -78,7 +78,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
           <h3>Out of a workstation that stays offline</h3>
           <p class="scene-problem">A machine kept off any network, and a report or a log file that the organisation wants out of it through a channel it has chosen.</p>
           <p>The workstation shows the file on its own screen, a designated phone films it. Nothing is plugged in, the sending can be seen with the naked eye, and the workstation has no way to receive anything in return. The other way works too: the Windows application can receive through a webcam.</p>
-          <p class="scene-tag"><span class="tag tag-dev">In development</span> <a href="{{url:business}}">For organisations</a></p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible today</span> <a href="{{url:business}}">For organisations</a></p>
         </div>
       </article>
       <article class="scene">
@@ -96,7 +96,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
           <h3>Field work and emergencies</h3>
           <p class="scene-problem">No coverage on site, a saturated network after an incident, a power cut on the router.</p>
           <p>A laptop and a phone are enough to hand over a map, a form or a set of instructions, with an integrity check at the end.</p>
-          <p class="scene-tag"><span class="tag tag-dev">In development</span></p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible today</span></p>
         </div>
       </article>
       <article class="scene">
@@ -105,7 +105,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
           <h3>Where radio emissions are restricted</h3>
           <p class="scene-problem">Some sites restrict Wi-Fi and Bluetooth, or track every emission.</p>
           <p>The transfer needs no radio link: it travels as visible light from a screen that is already there.</p>
-          <p class="scene-tag"><span class="tag tag-dev">In development</span></p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible today</span></p>
         </div>
       </article>
     </div>
@@ -123,7 +123,7 @@ keywords: file transfer without network, air-gapped file transfer, offline file 
           <h3>A web page that hands a file to the phone looking at it</h3>
           <p class="scene-problem">A ticket, a manual, an offline map: the visitor has the page open on a computer and wants the file on the phone.</p>
           <p>Two lines of HTML put a sender in the page. The visitor clicks, points the phone, and the file arrives. On 16 December 2026, a page in Chrome sent 8 MiB to a Galaxy S24+ in 34.5 to 38.3 seconds.</p>
-          <p class="scene-tag"><span class="tag tag-measured">Possible today</span> Measured once, on one pair of devices. <a href="{{url:try}}">Demo page</a></p>
+          <p class="scene-tag"><span class="tag tag-measured">Possible today</span> Rate measured once; several receptions since. <a href="{{url:try}}">Demo page</a></p>
         </div>
       </article>
       <article class="scene">

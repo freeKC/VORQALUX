@@ -39,8 +39,9 @@ the format, the reference code and independent test vectors are all in this repo
 
 Open [vorqalux.com/try](https://vorqalux.com/try/) on a computer. The page turns the browser into
 a sender: the file you pick is read by the browser and never uploaded. A 0.7 MiB demo file is
-offered for a first try. On the phone, the VORQALUX Android application receives: it is on
-[Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app).
+offered for a first try. On the phone, the VORQALUX application receives: it is on
+[Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) for Android and on the
+[App Store](https://apps.apple.com/app/id6848548407) for iPhone.
 
 For it to work the first time: screen brightness up, the whole flickering area inside the frame
 shown by the phone, phone held 40 to 60 cm away and steady.
@@ -81,7 +82,7 @@ emission have not been tried yet: the protocol for that session is written
   reason to join anyone's Wi-Fi.
 - **Researchers and teachers**: every session, registry and replay tool is in the repository.
 
-More scenes, each with its maturity (possible today, in development, imagined), on the
+More scenes, each with its maturity (possible today, planned, imagined), on the
 [use cases page](https://vorqalux.com/use-cases/).
 
 ## An open standard
@@ -113,7 +114,7 @@ crates are at 0.3.0, live in this repository only and may change their API in an
 |---|---|---|
 | Rust | [`vorqalux-tx`](crates/vorqalux-tx) to emit, [`vorqalux-rx`](crates/vorqalux-rx) to receive; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks | Experimental, 0.3.0 |
 | Web | `<vorqalux-sender>` element, engine compiled to WebAssembly, files up to 32 MiB: [web/sender](web/sender), [crates/web-tx](crates/web-tx) | Experimental, tried in Chrome on real hardware |
-| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.2 in the sources, no tag and no binary; what is published carries 3.0 |
+| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.2, used by the iPhone application 0.3.3; no library published on its own |
 | Kotlin | `com.vorqalux.sdk` | First draft, not yet used by the Android application |
 
 From the emission example, the first lines of a transfer: open the file as a session, then choose
@@ -154,7 +155,7 @@ after the component's own photosensitivity warning):
 |---|---|---|
 | Android | Send and receive | Version 0.3.5 on [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
 | Windows | Send, and receive with a webcam | Version 0.3.3: [signed installer](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.3) |
-| Web | Send from a web page | Experimental: emission measured on one pair of devices; reception in the browser in development |
+| Web | Send from a web page | Sender 0.4.0, online at [vorqalux.com/try](https://vorqalux.com/try/); experimental; reception in the browser in development |
 | Linux | Send, and receive with a webcam | Version 0.3.4: [`.deb` package and archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.4) (x86_64, glibc 2.30 or later) |
 | macOS | Send | Version 0.3.4: [signed and notarised disk image](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.4) (Intel Mac with macOS 10.15 or later, Apple Silicon with macOS 11 or later) |
 | iOS | Send and receive, on iPhone | Version 0.3.3 on the [App Store](https://apps.apple.com/app/id6848548407) (iOS 16 or later); sources in [apps/ios](apps/ios) |
@@ -231,9 +232,9 @@ byte.
 | Adaptive optical receiver | In development: real time on the phone in 8 counted trials of 8 |
 | Universal optical profile | Objective: one signal read by receivers of different quality, each at its own pace |
 | Cross-platform SDK | In development: Rust libraries and web component experimental, C interface experimental, Kotlin first draft |
-| Consumer applications | In development: Android, iPhone, Windows, Linux and macOS (sending), Send / Receive with automatic settings |
+| Consumer applications | Published: Android, iPhone, Windows, Linux and macOS (sending), Send / Receive with automatic settings |
 | Optional encryption with a code | Objective |
-| Sharing a link or a text | Objective: a link or a text shared from an app opens on arrival in the right application (a link in the browser), and stays a text file otherwise |
+| Sharing a link or a text | Published: a link on its own or a short text shared from an Android app is recognised on arrival and shown as such, with buttons to open the link or copy the text; it also stays a text file |
 | Several files at once | Objective: send several files in one go, with nothing to do on arrival |
 | Specification 1.0 | Planned, the next step for the open standard |
 

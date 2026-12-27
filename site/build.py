@@ -88,7 +88,7 @@ UI = {
         "demo_not_public": "Not publicly available yet: the Android app (version {v}) is in closed testing on Google Play. This page will link to it as soon as it is published.",
         "demo_get": "Get it from:",
         "published": "Published.",
-        "demo_status": "Status of the Android app",
+        "demo_status": "Status of the applications",
         "screenshot": "Screenshot",
         "months": ["January", "February", "March", "April", "May", "June", "July", "August",
                    "September", "October", "November", "December"],
@@ -132,7 +132,7 @@ UI = {
         "demo_not_public": "Pas encore disponible au public : l'application Android (version {v}) est en test fermé sur Google Play. Cette page y renverra dès sa publication.",
         "demo_get": "Où l'obtenir :",
         "published": "Publié.",
-        "demo_status": "Statut de l'application Android",
+        "demo_status": "Statut des applications",
         "screenshot": "Capture d'écran",
         "months": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
                    "septembre", "octobre", "novembre", "décembre"],
@@ -676,8 +676,10 @@ class Builder:
     def demo_install(self, lang: str) -> str:
         ui = UI[lang]
         android = next(t for t in self.targets["targets"] if t["id"] == "android")
-        public = self.public_channels(android)
-        status = f'<a href="{self.url("download", lang)}#android">{ui["demo_status"]}</a>'
+        # Les deux applications de téléphone reçoivent : Android d'abord, puis l'iPhone.
+        public = self.public_channels(android) + [
+            c for t in self.targets["targets"] if t["id"] == "ios" for c in self.public_channels(t)]
+        status = f'<a href="{self.url("download", lang)}">{ui["demo_status"]}</a>'
         if public:
             links = " · ".join(f'<a href="{esc(c["url"])}" rel="noopener">{esc(tr(c["name"], lang))}</a>'
                                for c in public)
@@ -1025,10 +1027,10 @@ class Builder:
                         else "The web sender is not installed on this site yet.")
             fb_text = ("Une fois installé, il apparaîtra dans ce cadre ; l'émission ne démarrera qu'à votre demande."
                        if fr else "Once it is, it will appear in this frame; the emission starts only when you ask for it.")
-        get_app = (f'Pour recevoir : l\'application Android VORQALUX, <a href="{self.url("download", lang)}#android">où l\'obtenir</a>. '
+        get_app = (f'Pour recevoir : l\'application VORQALUX pour Android ou iPhone, <a href="{self.url("download", lang)}">où l\'obtenir</a>. '
                    "L'émetteur ne reçoit rien du téléphone : regardez le téléphone pour savoir quand le fichier est arrivé."
                    if fr else
-                   f'To receive: the VORQALUX Android application, <a href="{self.url("download", lang)}#android">where to get it</a>. '
+                   f'To receive: the VORQALUX application for Android or iPhone, <a href="{self.url("download", lang)}">where to get it</a>. '
                    "The sender receives nothing back from the phone: look at the phone to know when the file has arrived.")
         speed_note = ("La vitesse « Rapide » est cochée d'avance : elle demande une caméra capable de la lire. "
                       "Si la réception ne démarre pas, arrêtez l'envoi, choisissez de nouveau le fichier et cochez « Standard »."
@@ -1108,15 +1110,15 @@ class Builder:
               "Ne contient aucun code de réception." if fr else
               "Turns a file into the images of an emission: reading, fingerprints, manifest, fountain code, frames. "
               "Holds no reception code."),
-             ("L'application de bureau (Windows, Linux, macOS) émet par elle." if fr
-              else "The desktop application (Windows, Linux, macOS) sends through it.")),
+             ("Les applications Android, iPhone et de bureau, et l'émetteur web, émettent par elle." if fr
+              else "The Android, iPhone and desktop applications, and the web sender, send through it.")),
             ("@rx", "vorqalux-rx", "recevoir" if fr else "receive",
              ("Retransforme des images de caméra en fichier : détection, décodage, stockage persistant, vérification du "
               "SHA-256 avant publication. Ne contient aucun code d'émission." if fr else
               "Turns camera images back into the file: detection, decoding, persistent store, SHA-256 check before "
               "publication. Holds no emission code."),
-             ("L'application Android et le récepteur par webcam reçoivent par elle." if fr
-              else "The Android application and the webcam receiver receive through it.")),
+             ("Les applications Android et iPhone et l'application de bureau (Windows, Linux) reçoivent par elle." if fr
+              else "The Android and iPhone applications and the desktop application (Windows, Linux) receive through it.")),
         ]
         cards = []
         for key, name, verb, what, used in libs:
@@ -1331,7 +1333,8 @@ class Builder:
         specs = {"android": ("Android 8.0+", "UtilitiesApplication"),
                  "windows": ("Windows (x64)", "UtilitiesApplication"),
                  "linux": ("Linux (x86_64)", "UtilitiesApplication"),
-                 "macos": ("macOS 10.15+ (Intel), macOS 11+ (Apple Silicon)", "UtilitiesApplication")}
+                 "macos": ("macOS 10.15+ (Intel), macOS 11+ (Apple Silicon)", "UtilitiesApplication"),
+                 "ios": ("iOS 16+", "UtilitiesApplication")}
         for t in self.targets["targets"]:
             if t["id"] not in specs:
                 continue

@@ -35,6 +35,7 @@ Les ressources SVG utilisent Arial, Helvetica, sans-serif (aucune police embarqu
 ## Niveau de preuve dans les illustrations
 
 - **Démontré** : résultat réellement mesuré ou testé, avec référence précise. Indiquer s'il s'agit de temps réel, de rejeu ou de simulation.
+- **Publié** : version que le public peut télécharger ou installer.
 - **En développement** : composant existant mais incomplet ou non qualifié.
 - **Objectif / Vision** : résultat ou compatibilité à atteindre.
 
