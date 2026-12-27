@@ -20,7 +20,7 @@ A screen shows a file as a sequence of images; a camera films them; the receivin
 the file and keeps it only if its SHA-256 matches the one the sender announced. No network,
 pairing or account is involved: the two devices only need to see each other. The protocol has no
 acknowledgement and the sending software reads nothing back, so any number of cameras can film the
-same emission, by construction (two physical receivers at once have not been measured yet).
+same emission, by construction (tried with several receivers at once; not measured yet).
 
 The SHA-256 check is about integrity: the file received is the file announced, bit for bit.
 Protecting the content itself is the job of the optional encryption with a code, which is on the
@@ -66,8 +66,8 @@ reports are in French.
 
 Since session G, each measurement session freezes its criteria and predictions in a registry
 published before the counted trials; later analyses are labelled DIAGNOSTIC and never change the
-verdict. Results that miss their criterion stay published. Two physical receivers filming the same
-emission have not been tried yet: the protocol for that session is written
+verdict. Results that miss their criterion stay published. Several receivers filming the same
+emission have been tried informally; the measured session is still to be run, and its protocol is written
 ([DEUX_RECEPTEURS_protocole.md](research/reports/DEUX_RECEPTEURS_protocole.md)).
 
 ## Who it is for
@@ -82,7 +82,7 @@ emission have not been tried yet: the protocol for that session is written
   reason to join anyone's Wi-Fi.
 - **Researchers and teachers**: every session, registry and replay tool is in the repository.
 
-More scenes, each with its maturity (possible today, planned, imagined), on the
+More scenes, each with its maturity (possible today, in development, imagined), on the
 [use cases page](https://vorqalux.com/use-cases/).
 
 ## An open standard
@@ -159,7 +159,7 @@ after the component's own photosensitivity warning):
 | Linux | Send, and receive with a webcam | Version 0.3.4: [`.deb` package and archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.4) (x86_64, glibc 2.30 or later) |
 | macOS | Send | Version 0.3.4: [signed and notarised disk image](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.4) (Intel Mac with macOS 10.15 or later, Apple Silicon with macOS 11 or later) |
 | iOS | Send and receive, on iPhone | Version 0.3.3 on the [App Store](https://apps.apple.com/app/id6848548407) (iOS 16 or later); sources in [apps/ios](apps/ios) |
-| Meta Quest 3 | Headset application | Planned, long term |
+| Meta Quest 3 | Headset application | In progress: a first integration in Immuch360, an application for Meta Quest 3 |
 
 The site keeps the status of each platform up to date on its
 [download page](https://vorqalux.com/download/).
@@ -229,8 +229,8 @@ byte.
 | Milestone | Where it stands |
 |---|---|
 | Optical proof of concept | Demonstrated: physical transfers with identical SHA-256, persistent resume, 30 MiB files decoded offline |
-| Adaptive optical receiver | In development: real time on the phone in 8 counted trials of 8 |
-| Universal optical profile | Objective: one signal read by receivers of different quality, each at its own pace |
+| Adaptive optical receiver | Demonstrated: real time on the phone in 8 counted trials of 8; in service in the published applications |
+| Universal optical profile | In development: one signal read by several receivers at once in an informal trial; the measured session and the frozen profile are still to be done |
 | Cross-platform SDK | In development: Rust libraries and web component experimental, C interface experimental, Kotlin first draft |
 | Consumer applications | Published: Android, iPhone, Windows, Linux and macOS (sending), Send / Receive with automatic settings |
 | Optional encryption with a code | Objective |

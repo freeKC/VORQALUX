@@ -396,15 +396,15 @@
       "id": "quest3",
       "icon": "headset",
       "name": "Meta Quest 3",
-      "status": "planned",
+      "status": "in_progress",
       "version": null,
       "role": {
         "en": "Headset application",
         "fr": "Application pour casque"
       },
       "summary": {
-        "en": "Planned, long term. No headset has been tested.",
-        "fr": "Visé, à long terme. Aucun casque n'a été essayé."
+        "en": "A first integration is under way in Immuch360, an application for Meta Quest 3. Nothing is published yet.",
+        "fr": "Une première intégration est en cours dans Immuch360, une application pour Meta Quest 3. Rien n'est publié pour l'instant."
       },
       "channels": [
         {

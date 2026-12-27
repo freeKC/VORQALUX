@@ -21,8 +21,8 @@ Un écran affiche un fichier sous forme d'une suite d'images ; une caméra les f
 reçoit reconstitue le fichier et ne le garde que si son SHA-256 correspond à celui que l'émetteur a
 annoncé. Ni réseau, ni appairage, ni compte : il suffit que les deux appareils se voient. Le
 protocole n'a aucun accusé de réception et le logiciel d'émission ne lit rien en retour ; autant de
-caméras qu'on veut peuvent donc filmer la même émission, par construction (deux récepteurs physiques
-à la fois n'ont pas encore été mesurés).
+caméras qu'on veut peuvent donc filmer la même émission, par construction (essayé avec plusieurs récepteurs
+à la fois ; la mesure reste à faire).
 
 Le contrôle SHA-256 porte sur l'intégrité : le fichier reçu est le fichier annoncé, bit pour bit.
 Protéger le contenu lui-même sera le rôle du chiffrement optionnel avec un code, inscrit à la
@@ -69,8 +69,8 @@ Kio = 1 024 octets.
 
 Depuis la séance G, chaque séance de mesure gèle ses critères et ses prédictions dans un registre
 publié avant les essais comptés ; les analyses ultérieures sont étiquetées DIAGNOSTIC et ne changent
-jamais le verdict. Les résultats qui manquent leur critère restent publiés. Deux récepteurs physiques
-filmant la même émission n'ont pas encore été essayés : le protocole de cette séance est écrit
+jamais le verdict. Les résultats qui manquent leur critère restent publiés. Plusieurs récepteurs
+filmant la même émission ont été essayés de façon informelle ; la séance mesurée reste à faire, son protocole est écrit
 ([DEUX_RECEPTEURS_protocole.md](research/reports/DEUX_RECEPTEURS_protocole.md)).
 
 ## Pour qui
@@ -87,7 +87,7 @@ filmant la même émission n'ont pas encore été essayés : le protocole de cet
 - **Chercheurs et enseignants** : chaque séance, chaque registre et chaque outil de rejeu est dans le
   dépôt.
 
-D'autres scènes, chacune avec sa maturité (possible aujourd'hui, visé, imaginé), sur la
+D'autres scènes, chacune avec sa maturité (possible aujourd'hui, en développement, imaginé), sur la
 [page des cas d'usage](https://vorqalux.com/fr/cas-usage/).
 
 ## Un standard ouvert
@@ -165,7 +165,7 @@ visiteur, après l'avertissement de photosensibilité du composant) :
 | Linux | Envoyer, et recevoir avec une webcam | Version 0.3.4 : [paquet `.deb` et archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.4) (x86_64, glibc 2.30 ou plus récente) |
 | macOS | Envoyer | Version 0.3.4 : [image disque signée et notarisée](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.4) (Mac Intel sous macOS 10.15 ou plus récent, Apple Silicon sous macOS 11 ou plus récent) |
 | iOS | Envoyer et recevoir, sur iPhone | Version 0.3.3 sur l'[App Store](https://apps.apple.com/app/id6848548407) (iOS 16 ou plus récent) ; sources dans [apps/ios](apps/ios) |
-| Meta Quest 3 | Application pour casque | Visé, à long terme |
+| Meta Quest 3 | Application pour casque | En cours : une première intégration dans Immuch360, une application pour Meta Quest 3 |
 
 Le site tient le statut de chaque plateforme à jour sur sa
 [page Télécharger](https://vorqalux.com/fr/telecharger/).
@@ -234,8 +234,8 @@ normalisez pas, certains fichiers sont comparés octet par octet.
 | Jalon | Où il en est |
 |---|---|
 | Preuve de concept optique | Démontrée : transferts physiques avec SHA-256 identique, reprise persistante, fichiers de 30 Mio décodés hors ligne |
-| Récepteur optique adaptatif | En développement : temps réel sur le téléphone dans 8 essais comptés sur 8 |
-| Profil optique universel | Objectif : un même signal lu par des récepteurs de qualités différentes, chacun à son rythme |
+| Récepteur optique adaptatif | Démontré : temps réel sur le téléphone dans 8 essais comptés sur 8 ; en service dans les applications publiées |
+| Profil optique universel | En développement : un même signal lu par plusieurs récepteurs à la fois lors d'un essai informel ; séance mesurée et profil figé restent à faire |
 | SDK multiplateforme | En développement : bibliothèques Rust et composant Web expérimentaux, interface C expérimentale, premier jet Kotlin |
 | Applications grand public | Publiées : Android, iPhone, Windows, Linux et macOS (envoi), Envoyer / Recevoir aux réglages automatiques |
 | Chiffrement optionnel avec un code | Objectif |
