@@ -65,6 +65,19 @@ fn sample(dir: &Path, len: usize) -> PathBuf {
     p
 }
 
+/// Sous macOS, le Finder ajoute parfois `-psn_…` : l'application démarre quand même. Ailleurs, c'est
+/// une option inconnue, comme avant.
+#[test]
+fn finder_process_serial_does_not_stop_the_application_on_macos() {
+    let out = bin().args(["-psn_0_12345", "--version"]).output().unwrap();
+    if cfg!(target_os = "macos") {
+        assert!(out.status.success(), "{out:?}");
+        assert!(String::from_utf8_lossy(&out.stdout).starts_with("vorqalux "));
+    } else {
+        assert_eq!(out.status.code(), Some(2), "{out:?}");
+    }
+}
+
 #[test]
 fn help_lists_subcommands() {
     let out = bin().arg("--help").output().unwrap();

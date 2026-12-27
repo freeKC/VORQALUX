@@ -20,7 +20,7 @@ crates/ffi       vq-ffi       JNI Android (cdylib)                         [éta
 crates/softfec   vq-softfec   blocs LDPC à décision souple (codes du labo, décodeur entier, CRC32C), non branchée (ADR 0011)
 crates/fast      vq-fast      profil rapide FF1 : front porté du labo (L1), format FF1 hors E/S (L3 : bandeau, géométrie, blocs, rendu, récepteur aveugle) ; codes 0 à 3 décidés, 4 à 6 expérimentaux ; branchée sur vq-sched et vq-rx par le lot L4 (ADR 0012)
 apps/cli         vorqalux-lab CLI de recherche : inspect, export-frames, decode-frames (PNG ou PGM + frames.jsonl), analyze-frames, sim, bench, fast-logical (FF1, simulation logique), fast-decode (FF1, récepteur hors ligne sur un jeu vqlab-capture-1, L6), fast-synth (cachée, caméra synthétique de test, L6 ; --emitted filme l'émission enregistrée par vorqalux-tx)
-apps/desktop     vorqalux     application Windows (binaire ; paquet vorqalux-desktop ; eframe/wgpu) ; P0 par défaut ; send --profile fast : émetteur FF1 (ADR 0012, L5 ; dépend de vq-fast), chemin hors écran --offscreen
+apps/desktop     vorqalux     application de bureau, Windows, Linux et macOS (binaire ; paquet vorqalux-desktop ; eframe/wgpu) ; P0 par défaut ; send --profile fast : émetteur FF1 (ADR 0012, L5 ; dépend de vq-fast), chemin hors écran --offscreen
 apps/android                  récepteur Android (Kotlin/Compose/Camera2)   [étape applications]
 apps/ios                      application iPhone (SwiftUI, XcodeGen ; bibliothèque Rust statique par l'interface C de crates/capi)
 tools/sim                     oracle Python indépendant (NumPy/OpenCV)
@@ -259,13 +259,15 @@ Au redémarrage : queue déchirée tronquée, chunk sans commit revérifiable, j
 
 ### 3.8 Frontière avec le système (`apps/desktop`, `apps/webcam-rx`)
 
-L'application de bureau n'est livrée que pour Windows. Ce qui dépend du système est rangé derrière deux
+L'application de bureau est publiée pour Windows (0.3.3), pour Linux (0.3.4, paquets fabriqués par
+`tools/build-linux-packages.sh`, IND-I2-45) et pour macOS (0.3.4, émission seulement, `tools/build-macos-app.sh`,
+IND-I2-48). Ce qui dépend du système est rangé derrière deux
 frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans toucher au reste :
 
 | Frontière | Fixe | Réalisation Windows | Autres systèmes |
 |---|---|---|---|
 | `apps/desktop/src/system.rs` | horloge des journaux et son nom, écran maintenu allumé, écrans, presse-papiers, navigateur, dossiers à ouvrir, moteur graphique | `win32.rs`, où `unsafe` est admis (DEP-7) | macOS : `macos.rs` (écran allumé, presse-papiers, lien, dossier ; un seul bloc `unsafe`, compté par un essai), le reste par `system_absent.rs`. Linux : `linux_desktop.rs` (lien, dossier, écran allumé sous GNOME, presse-papiers, arrêt à la demande du système, par les outils présents), sans `unsafe`, le reste par `system_absent.rs`. Les autres : `system_absent.rs`, qui compile et refuse (« pas encore disponible sous Linux », « sous macOS », ailleurs « non disponible sur ce système ») |
-| `apps/webcam-rx/src/camera.rs` | noms, modes, relevé, ouverture d'une caméra, arrêt par Ctrl+C | `mf.rs` (Media Foundation), seul module à code non sûr | Linux 64 bits : `v4l2.rs` (logique, sans code non sûr, essayée partout contre un faux pilote) et `linux.rs` (appels du noyau, seul module à code non sûr) ; images MJPEG : `mjpeg.rs` (contrôle de l'en-tête, essayé partout) et `mjpeg_linux.rs` (décodage de la luminance par `zune-jpeg`, seul module lié à cette bibliothèque) ; jamais essayé sur une vraie webcam, non livré. Ailleurs, macOS compris (IND-I2-47), `camera_absent.rs` : refuse ; le rejeu d'un jeu fonctionne |
+| `apps/webcam-rx/src/camera.rs` | noms, modes, relevé, ouverture d'une caméra, arrêt par Ctrl+C | `mf.rs` (Media Foundation), seul module à code non sûr | Linux 64 bits : `v4l2.rs` (logique, sans code non sûr, essayée partout contre un faux pilote) et `linux.rs` (appels du noyau, seul module à code non sûr) ; images MJPEG : `mjpeg.rs` (contrôle de l'en-tête, essayé partout) et `mjpeg_linux.rs` (décodage de la luminance par `zune-jpeg`, seul module lié à cette bibliothèque) ; jamais essayé sur une vraie webcam. Ailleurs, macOS compris (IND-I2-47), `camera_absent.rs` : refuse ; le rejeu d'un jeu fonctionne |
 
 - Le choix se fait à la compilation, dans ces deux fichiers seulement. Une macro `contract!` y fixe
   les types ; elle est contrôlée sur la réalisation de Windows et sur la réalisation absente, même
@@ -287,8 +289,12 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
   script de l'installateur (texte lu, aucune désinstallation jouée). Ailleurs, l'application ne choisit jamais le dossier temporaire. Sans dossier personnel
   connu, elle refuse de recevoir sous Linux, et le dit ; sous macOS, elle écrit encore sous le dossier
   courant.
-- L'application se construit et passe ses essais sans écran sous Linux (IND-I2-41) ; rien n'y est
-  livré, aucune fenêtre n'y a été ouverte. Ses manifestes activent, pour cette seule cible, `x11` de
+- L'application se construit et passe ses essais sans écran sous Linux (IND-I2-41). Depuis le
+  2026-12-26 (IND-I2-45), ses fenêtres y ont été vues dans un écran virtuel (serveur X sans écran
+  physique, pilote Vulkan logiciel) : accueil, envoi en plein écran, choix d'un fichier ; et, par une
+  construction d'essai rejouant un jeu simulé, texte et lien reçus, copiés (`xclip`, `xsel`) et ouverts
+  (`xdg-open` remplacé par un faux programme). Pas encore sur
+  un vrai écran ni avec une vraie webcam. Ses manifestes activent, pour cette seule cible, `x11` de
   `winit`, `vulkan` de `wgpu` et `xdg-portal` de `rfd` ; l'arbre de Windows n'en reçoit rien. Vulkan,
   X11, xkbcommon et D-Bus sont chargés à l'exécution : rien à installer pour construire.
 - Services du bureau sous Linux (IND-I2-44), jamais vus sur un vrai bureau. L'application n'ouvre elle-même
@@ -310,12 +316,15 @@ frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans touc
     certains bureaux, chacun de ses lancements ouvre un instant une fenêtre. `xclip` et `xsel` relisent au
     besoin plusieurs fois, parce qu'ils peuvent rendre la main avant de tenir le texte. La fenêtre de
     l'application est figée pendant la copie : un instant d'ordinaire, 2 s au plus sur un vrai échec. Aucun de
-    ces outils n'est installé d'origine sur Ubuntu : la copie y est alors refusée, avec la raison.
+    ces outils n'est installé d'origine sur Ubuntu : la copie y est alors refusée, avec la raison. Le
+    paquet `.deb` les recommande (IND-I2-45).
   - *Demande de fin* (`SIGTERM`, `SIGHUP`, Ctrl+C) : même chemin que la fermeture de la fenêtre, donc
-    webcam remise en état ; sortie forcée après 15 s. Le lien entre le signal et la fenêtre n'est tenu
-    que par un contrôle du source : il n'a jamais été joué, faute de serveur d'affichage.
+    webcam remise en état ; sortie forcée après 15 s. Vu le 2026-12-26 dans un
+    écran virtuel : `SIGTERM` ferme l'application, code 0, à l'accueil comme pendant une émission ; pas
+    encore avec une vraie webcam.
 - Elle se construit et passe ses essais sans écran sous macOS aussi (IND-I2-46), sur un Mac Intel sous
-  10.15 ; rien n'y est livré, aucune fenêtre n'y a été ouverte, arm64 n'a pas été construit. Une seule
+  10.15 ; première publication : release `macos-v0.3.4` ; la fenêtre s'y est ouverte, aucune émission
+  n'y a été vue. `tools/build-macos-app.sh` en fait une application universelle (IND-I2-48) ; sa moitié arm64 n'a jamais été exécutée. Une seule
   fonctionnalité pour cette cible : `metal` de `wgpu`. La construction demande les outils en ligne de
   commande d'Apple avec un SDK 11 au moins (`rfd` lie `UniformTypeIdentifiers`), que `build.rs` lie
   faiblement : sinon l'exécutable ne démarre pas sous 10.15.

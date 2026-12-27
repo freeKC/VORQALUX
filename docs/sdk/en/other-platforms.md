@@ -36,8 +36,9 @@ run long, so both directions live in the app itself.
 
 The Rust crates were built for the iPhone (arm64) on a Mac of the Codemagic pipeline. For macOS,
 they were built and tried on an Intel Mac under macOS 10.15 (TEST, 2026-12-24), the C interface
-included. No Swift binding was built for macOS, nothing was built for Apple Silicon, and nothing is
-delivered for macOS.
+included. They were also built for Apple Silicon inside the desktop application, and never run on
+such a Mac. No Swift binding was built for macOS. The macOS application (0.3.4) only sends,
+through `vorqalux-tx`; no library is delivered for macOS.
 
 ## Meta Quest 3
 

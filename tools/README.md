@@ -11,13 +11,16 @@ après `source tools/env.sh`.
 | `build-android-libs.sh`, `build-android-tx-libs.sh` | bibliothèques JNI Android de réception et d'émission |
 | `build-ios-libs.sh` | bibliothèque de l'application iOS (macOS et Xcode requis) |
 | `build-windows-setup.sh` | installateur Windows de l'application |
+| `build-linux-packages.sh` | paquet `.deb` et archive `.tar.gz` de l'application pour Linux, dans des conteneurs ; son en-tête dit comment |
+| `build-macos-app.sh` | application macOS universelle et son image disque (sur un Mac, étapes `app`, `essai`, `dmg`, `controle` ; `apps/desktop/macos/README.md`) |
 | `build-web.sh`, `build-web-rx.sh` | paquets Web de l'émetteur et du récepteur |
 | `check_deps.py` | règles de dépendance DEP-1 à DEP-5 entre crates |
 | `check_sdk_docs.py`, `test_controles_sdk.py` | documentation des SDK (`docs/sdk/`) et ses essais négatifs |
 | `check_links.py`, `test_check_links.py` | liens, chemins et anciens chemins du dépôt, et leurs essais négatifs |
 | `check_chemins_essais.py`, `test_check_chemins_essais.py` | aucune lettre de lecteur en dur (`D:/…`) dans le code Rust, et ses essais négatifs (IND-I1-34) |
 | `empreintes_reference.py` | relevé des empreintes de référence (sorties figées comparées d'une version à l'autre) |
-| `third_party_notices.py` | notices tierces de chaque produit livré, et de l'application pour Linux, préparée sans être livrée |
+| `third_party_notices.py` | notices tierces de chaque produit livré |
+| `licences_amont/` | textes de licence repris au dépôt d'origine pour les composants dont l'archive n'en a pas, lus par `third_party_notices.py` |
 | `wasm_smoke.mjs`, `web_tx.mjs`, `web_rx.mjs`, `web_page.mjs`, `web_rx_page.mjs` | contrôles WebAssembly sous Node et dans un navigateur sans tête, appelés par `ci.sh` |
 | `web_archive.py`, `web_notice.py`, `web_rx_notice.mjs` | archive et avis de licence des paquets Web |
 | `pull-frames.sh` | rapatrie les images caméra de diagnostic enregistrées par l'application Android |

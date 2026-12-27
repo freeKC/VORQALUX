@@ -10,8 +10,8 @@ The public repository is a series of snapshots of the whole public tree, pushed 
 other to `main`. Its tags and its history follow these rules (decided on 2026-12-20):
 
 - A published tag is never moved and never deleted. A corrected build gets a new tag.
-- Each tag (`web-vX.Y.Z`, `windows-vX.Y.Z`, `ios-vX.Y.Z-N`, N being the build number) points at
-  one snapshot and carries the whole public tree of that snapshot (Web sender, Rust crates with
+- Each tag (`web-vX.Y.Z`, `windows-vX.Y.Z`, `linux-vX.Y.Z`, `macos-vX.Y.Z`, `ios-vX.Y.Z-N`, N
+  being the build number) points at one snapshot and carries the whole public tree of that snapshot (Web sender, Rust crates with
   the C header, Kotlin files of the JNI binding), not only the files of the target it names.
 - The public history of `main` is linear: snapshots are pushed without rewriting history.
 
@@ -20,7 +20,8 @@ On 2026-12-20 the public history has 53 snapshots and no merge commit. Its tags 
 lightweight tags (no annotation, no signature). The tag `web-v0.4.0` and its GitHub release were
 added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-23,
 the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3.3-4` was added on
-2026-12-23 and the tag `ios-v0.3.3-5` on 2026-12-24.
+2026-12-23 and the tag `ios-v0.3.3-5` on 2026-12-24. The tags `linux-v0.3.4` and
+`macos-v0.3.4`, each with its GitHub release, carry the first versions for Linux and for macOS.
 
 ## [Unreleased]
 
@@ -37,6 +38,10 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
   contents (decision of the project owner, 2026-12-23).
 - Windows application 0.3.3: signed installer published on 2026-12-24 as the GitHub release
   `windows-v0.3.3`; it replaces 0.3.2.
+- Linux application 0.3.4, first version for Linux: a `.deb` package and a `.tar.gz` archive,
+  attached to the GitHub release `linux-v0.3.4`. The published Windows version stays 0.3.3.
+- macOS application 0.3.4, first version for macOS, sending only: a signed and notarised disk image,
+  attached to the GitHub release `macos-v0.3.4`.
 - Web sender 0.4.0 online on vorqalux.com since 2026-12-21 (Try and home pages, French and
   English); its archive is the GitHub release `web-v0.4.0`. The speed choices offered on the site
   do not change ("Fast" preselected, "Standard" as fallback, no "Webcam" choice). Physical
@@ -501,49 +506,68 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
     the network to start a new Worker; The first line of
     `vorqalux-sender-notice.txt` still says "EXPERIMENTAL" (no decision yet to change it).
 
-### Windows application
+### Linux application
 
-- Not released, for Linux only (IND-I2-41): the desktop application now builds under Linux (Vulkan,
-  X11, file chooser through the desktop portal) and passes its tests that need neither a screen nor
-  a camera. **No Linux application is delivered**: no window has been opened there, nothing has been
-  shown on a screen or received through a webcam. Thirteen crates enter `Cargo.lock`, none of them in
-  the Windows build.
-- Not released, for Linux only (IND-I2-44): desktop services through the tools already present on the
+- 0.3.4 (GitHub release `linux-v0.3.4`), first version for Linux, packages (IND-I2-45): a `.deb`
+  (amd64) and a `.tar.gz` (x86_64), built by `tools/build-linux-packages.sh` in containers. The program
+  needs glibc 2.30 or later. The `.deb` recommends the system tools the application
+  uses (clipboard, links, file chooser, Vulkan driver). The desktop entry declares no file type:
+  with one, VORQALUX became the default application for files of unknown type. Windows and full-screen
+  sending were seen on a virtual display with a software Vulkan driver; **not yet on a real screen, nor
+  with a real webcam**. The license texts missing from the `spirv` and `accesskit` crates, among them the
+  BSD text of the Chromium code that `accesskit` derives from, were taken from their repositories.
+- 0.3.4, build (IND-I2-41): the desktop application now builds under Linux (Vulkan, X11, file
+  chooser through the desktop portal) and passes its tests that need neither a screen nor a camera.
+  Thirteen crates enter `Cargo.lock`, none of them in the Windows build.
+- 0.3.4 (IND-I2-44): desktop services through the tools already present on the
   system, **never seen on a real desktop**. Opening a link or a folder uses `xdg-open` or `gio`. Copying a
   text uses `wl-copy`, `xclip` or `xsel` and says "Copié" only after the whole text was read back; without
   any of them, as on a default Ubuntu, copying is refused and the screen says what to install. The screen is
   kept on under GNOME only; elsewhere the application says before sending that it may go dark. When one of
   these gestures fails, the screen says why. Without a known home folder, receiving is refused with a
   message instead of writing in the current folder. When the system asks the application to stop during a
-  reception, the reception ends cleanly, which puts the webcam settings back. A desktop entry file is
-  written but nothing installs it. No new crate; no build gets a new dependency.
-- Not released, for Linux only (IND-I2-42): receiving through a webcam is written for 64-bit Linux
+  reception, the reception ends cleanly, which puts the webcam settings back. The packages install
+  a desktop entry. No new crate; no build gets a new dependency.
+- 0.3.4 (IND-I2-42): receiving through a webcam is written for 64-bit Linux
   (V4L2: YUYV, NV12 and GREY images; exposure and gain set, then put back). **It has never opened a
   real webcam**: it was only tried against a simulated driver. On Windows, the camera modes,
   settings and messages are meant to be unchanged.
-- Not released, for Linux only (IND-I2-43): MJPEG images are now decoded there (brightness only),
+- 0.3.4 (IND-I2-43): MJPEG images are decoded (brightness only),
   because most USB webcams are expected to offer 1920x1080 at 30 images per second only that way.
   Such a mode is chosen after the plain formats of the same size and rate. An unreadable image is
   skipped and counted; 150 in a row end the reception with an error. Tried on generated images only,
   **never on images from a real webcam**. Two crates enter `Cargo.lock` (`zune-jpeg`, `zune-core`),
   neither of them in the Windows or macOS build.
-- Not released, for macOS only (IND-I2-46): the desktop application now builds on an Intel Mac under
-  macOS 10.15 (Metal) and passes its tests that need neither a screen nor a camera. **No macOS
-  application is delivered**: no window has been opened there, nothing has been shown on a screen or
-  received through a webcam, and nothing has been built for Apple Silicon. Receiving through a camera
+
+### macOS application
+
+- 0.3.4 (GitHub release `macos-v0.3.4`), first version for macOS, sending only (IND-I2-48): a disk image
+  with the universal application, for Intel (macOS 10.15 or later) and Apple Silicon (macOS 11 or later),
+  signed with a Developer ID and notarised, built by `tools/build-macos-app.sh`. The Apple Silicon half
+  has been built and never run, for lack of such a Mac. The home screen and the expert
+  tools no longer promise the camera on macOS, where receiving is not available yet; nothing changes on
+  Windows and Linux. The `-psn_…` argument that the Finder may add when it opens an
+  application is ignored on macOS: it would have closed the application without a message. The
+  third-party notices now carry the MIT text of ten components whose archives have none.
+- 0.3.4, build (IND-I2-46): the desktop application now builds on an Intel Mac under macOS 10.15 (Metal)
+  and passes its tests that need neither a screen nor a camera. Its window has been opened there;
+  **full-screen sending has not been seen on a Mac screen yet**. Receiving through a camera
   is announced as not available yet. Written, but not yet tried from the application: opening a link
   and a folder, copying a text; tried by a test without a window: keeping the screen on. Three crates
   enter `Cargo.lock`, none of them in the Windows or Linux build.
+
+### Windows application
+
 - Not released, `vq-webcam-rx` on every system: when its output is closed during a reception (closed
   terminal, reader of a pipe gone), the tool no longer stops with an error before finishing: the
   session is finalized, a complete file is delivered and the report is written.
-- Not released, receiving through a webcam on every system: if the capture code itself fails (a
-  panic, none known), the reception no longer waits for a stop: the camera is closed and its settings
-  are put back, and the command-line tool `vq-webcam-rx` exits with an error. The screen of the desktop
+- After Windows 0.3.3 (in Linux 0.3.4), receiving through a webcam on every system: if the capture
+  code itself fails (a panic, none known), the reception no longer waits for a stop:
+  the camera is closed and its settings are put back, and the command-line tool `vq-webcam-rx` exits with an error. The screen of the desktop
   application, however, stays frozen on the reception: the application has to be closed (not
   corrected, IND-I2-50).
-- Not released, received files: when "Ouvrir le dossier" fails, the end screen now says so, with the
-  cause under "Détails" (nothing was shown before).
+- After Windows 0.3.3 (in Linux and macOS 0.3.4), received files: when "Ouvrir le dossier" fails, the
+  end screen now says so, with the cause under "Détails" (nothing was shown before).
 - 0.3.3 (signed installer released on GitHub on 2026-12-24, tag `windows-v0.3.3`): one correction
   for the user, in the check of a received text or link (IND-I2-40). Screens, texts, folders, camera settings and
   logs do not change, and nothing changes in what is sent or in the files that are saved.

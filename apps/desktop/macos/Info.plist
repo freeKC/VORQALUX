@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- Modèle rempli par tools/build-macos-app.sh : @VERSION@ vient de apps/desktop/Cargo.toml, @MACOS_MIN@
+     de la cible de construction Intel. Pas de NSCameraUsageDescription : l'application n'ouvre aucune
+     caméra sous macOS (IND-I2-47) ; le lot qui écrit la capture ajoute la clé et le droit associé. -->
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.vorqalux.app</string>
+	<key>CFBundleName</key>
+	<string>VORQALUX</string>
+	<key>CFBundleDisplayName</key>
+	<string>VORQALUX</string>
+	<key>CFBundleExecutable</key>
+	<string>vorqalux</string>
+	<key>CFBundleIconFile</key>
+	<string>VORQALUX</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleVersion</key>
+	<string>@VERSION@</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>MacOSX</string>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>fr</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+	</array>
+	<key>LSMinimumSystemVersion</key>
+	<string>@MACOS_MIN@</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright 2026 APROGSYS</string>
+</dict>
+</plist>

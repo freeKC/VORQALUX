@@ -1108,7 +1108,8 @@ class Builder:
               "Ne contient aucun code de réception." if fr else
               "Turns a file into the images of an emission: reading, fingerprints, manifest, fountain code, frames. "
               "Holds no reception code."),
-             ("L'application Windows émet par elle." if fr else "The Windows application sends through it.")),
+             ("L'application de bureau (Windows, Linux, macOS) émet par elle." if fr
+              else "The desktop application (Windows, Linux, macOS) sends through it.")),
             ("@rx", "vorqalux-rx", "recevoir" if fr else "receive",
              ("Retransforme des images de caméra en fichier : détection, décodage, stockage persistant, vérification du "
               "SHA-256 avant publication. Ne contient aucun code d'émission." if fr else
@@ -1328,7 +1329,9 @@ class Builder:
     def software_apps(self, lang: str) -> list[dict]:
         apps = []
         specs = {"android": ("Android 8.0+", "UtilitiesApplication"),
-                 "windows": ("Windows (x64)", "UtilitiesApplication")}
+                 "windows": ("Windows (x64)", "UtilitiesApplication"),
+                 "linux": ("Linux (x86_64)", "UtilitiesApplication"),
+                 "macos": ("macOS 10.15+ (Intel), macOS 11+ (Apple Silicon)", "UtilitiesApplication")}
         for t in self.targets["targets"]:
             if t["id"] not in specs:
                 continue
@@ -1924,8 +1927,11 @@ def dir_size(path: Path) -> int:
 
 def build(dist: Path, demo: list[Path] | None, media: Path | None = None) -> None:
     site = load_json(DATA / "site.json")
-    targets = load_json(DATA / "targets.json")
+    targets_raw = (DATA / "targets.json").read_bytes()
+    targets = json.loads(targets_raw)
     validate(site, targets)
+    if b"0" * 64 in targets_raw:
+        warn("targets.json : empreinte SHA-256 provisoire (64 zéros), site à relire seulement, ne pas déployer")
     film_labels, films, film_cues = load_films(site["languages"])
     media_files = check_media(media, films) if media else []
 
@@ -1977,6 +1983,10 @@ def build(dist: Path, demo: list[Path] | None, media: Path | None = None) -> Non
     elif films:
         warn(f"films : construction sans --media, aucune section film dans les pages "
              f"({len(films)} film(s) déclaré(s) dans data/films.json)")
+
+    # Empreinte des données employées : check.py --livrables refuse un dist/ construit avant la dernière
+    # modification de targets.json.
+    write(dist / "build.json", json.dumps({"targets_sha256": hashlib.sha256(targets_raw).hexdigest()}) + "\n")
 
     pages = []
     for page_id in site["pages"]:

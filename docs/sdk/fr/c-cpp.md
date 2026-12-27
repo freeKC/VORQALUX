@@ -57,7 +57,7 @@ la révision `a161265`). Non essayés pour la 3.1 : Clang sous Linux, la suite X
 cible 32 bits, une vraie webcam en YUY2. La 3.2 a été essayée sous
 Windows avec MSVC et sous Linux avec gcc 15.2. Le 2026-12-24, les essais de l'interface en version
 3.2, programmes C compris, sont passés sur un Mac Intel sous macOS 10.15 avec clang 12 d'Apple
-(TEST : 63 essais réussis, 0 en échec) ; Apple Silicon n'a pas été essayé, et rien n'est livré pour
+(TEST : 63 essais réussis, 0 en échec) ; l'interface C n'a pas été essayée sur Apple Silicon, et aucune bibliothèque C n'est livrée pour
 macOS. Les bibliothèques sont aussi
 compilées pour iOS (arm64), en bibliothèque statique, par la chaîne qui construit l'application
 iPhone, et cette application les emploie : la 3.2 depuis sa version 0.3.3, la 3.0 avant. Les essais

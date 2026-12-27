@@ -1,7 +1,9 @@
 # Entrée de menu et « Ouvrir avec » pour les bureaux libres (norme « Desktop Entry » de freedesktop.org).
-# Fichier de données seulement : rien ne l'installe à ce jour (paquets : IND-I2-45).
-# application/octet-stream couvre tout fichier : VORQALUX envoie n'importe lequel. Ouvrir un fichier ainsi
-# mène à l'écran Envoyer, avec son avertissement et son compte à rebours annulable.
+# Installé par les paquets (tools/build-linux-packages.sh, IND-I2-45), sans ces lignes de commentaire.
+# Pas de clé MimeType : VORQALUX envoie n'importe quel fichier, mais avec application/octet-stream il
+# devenait l'application par défaut des fichiers de type inconnu (vu avec gio et xdg-mime sous Ubuntu
+# 22.04, 24.04 et Debian 12). Le %f d'Exec dit que l'application accepte un fichier : « Ouvrir avec » mène
+# à l'écran Envoyer, avec son avertissement et son compte à rebours annulable.
 [Desktop Entry]
 Type=Application
 Version=1.0
@@ -14,5 +16,6 @@ Exec=vorqalux gui %f
 Icon=com.vorqalux.app
 Terminal=false
 Categories=Utility;
-MimeType=application/octet-stream;
+Keywords=file;transfer;send;receive;screen;camera;webcam;
+Keywords[fr]=fichier;transfert;envoyer;recevoir;écran;caméra;webcam;
 StartupWMClass=vorqalux

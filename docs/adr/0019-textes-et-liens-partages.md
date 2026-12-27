@@ -608,7 +608,7 @@ ligne sur Google Play depuis le 2026-12-23, qui montre l'hôte en minuscules. No
 
 ## Gestes sous macOS (2026-12-24, IND-I2-46)
 
-L'application de bureau construite pour macOS, non livrée, réalise les mêmes gestes : copie par
+L'application de bureau pour macOS (0.3.4) ne reçoit pas encore par la caméra ; elle réalise les mêmes gestes : copie par
 `NSPasteboard`, où un texte qui contient U+0000 est refusé comme sous Windows, et ouverture par
 `/usr/bin/open`, sans interpréteur de commandes, avec l'adresse que rend `shell_open_request`. La copie a
 été essayée sur un presse-papiers privé et la commande d'ouverture contrôlée sans être lancée ; aucun de ces
@@ -616,7 +616,7 @@ gestes n'a été vu à l'écran.
 
 ## Gestes sous Linux (2026-12-24, IND-I2-44)
 
-L'application de bureau construite pour Linux, non livrée, réalise les mêmes gestes, jamais vus sur un vrai
+L'application de bureau pour Linux, livrée à partir de la 0.3.4, réalise les mêmes gestes, jamais vus sur un vrai
 bureau.
 
 - Copie : par `wl-copy` (session Wayland), sinon `xclip`, sinon `xsel`, s'il est présent. L'application refuse
@@ -635,6 +635,11 @@ bureau.
 - Écart voulu : sous Linux seulement, l'écran dit la cause de l'échec sous le message (outil absent, aucune
   application pour ce lien, texte relu différent), parce que l'application la connaît. Sous Windows et macOS, le
   message n'en affirme toujours aucune.
+- Vu le 2026-12-27 dans un écran virtuel, avec un jeu simulé et une construction d'essai qui ne diffère de
+  l'application que par une case non verrouillée (IND-I2-45) : texte et adresse copiés par `xclip`, puis par
+  `xsel`, et recollés à l'octet près, aussi après la fermeture de l'application avec `xclip` ; adresse et
+  dossier reçus par un faux `xdg-open` en un seul argument ; refus affichés sans outil de copie et sans
+  application pour le lien. `wl-copy`, `gio` et un vrai navigateur : NOT RUN.
 
 ## Réalisation de l'écran iPhone (2026-12-23, IND-I2-38)
 

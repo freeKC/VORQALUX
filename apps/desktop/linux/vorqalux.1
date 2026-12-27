@@ -1,0 +1,59 @@
+.TH VORQALUX 1 "" "vorqalux @VERSION@" "User Commands"
+.SH NAME
+vorqalux \- transfer files through a screen and a camera
+.SH SYNOPSIS
+.B vorqalux
+.RI [ FILE ]
+.br
+.B vorqalux gui
+.RI [ FILE ]
+.br
+.B vorqalux send
+.RI [ OPTIONS ]
+.I FILE
+.br
+.B vorqalux displays
+.RB [ \-\-json ]
+.br
+.B vorqalux selftest
+.RI [ OPTIONS ]
+.I FILE
+.SH DESCRIPTION
+VORQALUX shows a file on the screen as a moving pattern for a camera to read, or
+reads such a pattern with a webcam. No network is used for the transfer.
+.PP
+Without a command, the graphical interface opens. With
+.IR FILE ,
+it opens on the Send screen; nothing is shown before the flicker warning and a
+countdown that can be cancelled.
+.SH COMMANDS
+.TP
+.B gui
+Open the graphical interface.
+.TP
+.B send
+Show a file full screen. Press Escape to stop.
+.TP
+.B displays
+List the displays: index, resolution, refresh rate, scale.
+.TP
+.B selftest
+Show a file, capture the screen and compare the images. Screen capture is not
+available on Linux: this command reports it.
+.SH OPTIONS
+.TP
+.B \-\-help
+Show the options of a command (in French).
+.TP
+.B \-\-version
+Show the version.
+.SH ENVIRONMENT
+.TP
+.B DISPLAY
+X11 display. A Wayland session needs XWayland.
+.TP
+.B VQ_LOG
+Level of the messages written to the standard error:
+.BR warn ", " info " or " debug .
+.SH SEE ALSO
+https://vorqalux.com

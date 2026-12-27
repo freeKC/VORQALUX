@@ -15,8 +15,12 @@ docs/product/OPEN_SOURCE_STRATEGY.md. Pour chaque produit livré (table PRODUITS
   dans l'archive `.crate` du cache cargo local (`$CARGO_HOME/registry/cache/*/`), après avoir
   vérifié que son SHA-256 est celui du Cargo.lock, et copie les fichiers LICENSE*, LICENCE*,
   COPYING*, NOTICE*, COPYRIGHT*, UNLICENSE* de sa racine (et du dossier LICENSES/ s'il existe),
-  plus les fichiers complémentaires connus (table COMPLEMENTS) ; à défaut d'archive, le dossier
+  plus les fichiers complémentaires connus (table COMPLEMENTS) et les textes repris au dépôt
+  d'origine quand l'archive n'en a pas (table TEXTES_AU_COMMIT) ; à défaut d'archive, le dossier
   extrait (`registry/src`) est lu et la fiche le signale ;
+* joint, pour les composants de la table TEXTES_AMONT, dont l'archive n'a aucun fichier de
+  licence, le texte repris une fois pour toutes chez l'auteur (`tools/licences_amont/`, empreinte
+  contrôlée), et dit d'où il vient ;
 * lance `cargo tree -e normal,features ... -i <nom>@<version>` pour les composants dont le
   contenu compilé dépend d'une fonctionnalité (table CONDITIONNELS) et consigne l'effet ;
 * relève, dans les sources de chaque composant, les fichiers qui portent une mention de droits
@@ -90,24 +94,22 @@ PRODUITS = (
      "fichier": "THIRD_PARTY_NOTICES_vorqalux-tx.txt",
      "titre": "application Windows vorqalux (apps/desktop), binaire vorqalux.exe"},
     # Même application sous Linux (IND-I2-41) : arbre différent, donc notices à part, pour que
-    # celles de Windows ne citent rien qui n'y soit pas lié. Préparées, pas livrées : aucun binaire
-    # Linux n'est distribué à ce jour ; à régénérer sur la machine qui construira le paquet.
+    # celles de Windows ne citent rien qui n'y soit pas lié. Régénérées sur la machine qui construit les
+    # paquets (tools/build-linux-packages.sh, IND-I2-45).
     {"id": "vorqalux-linux", "paquet": "vorqalux-desktop", "dossier": "apps/desktop",
      "cibles": ("x86_64-unknown-linux-gnu",),
      "construction": "cargo build --release --offline -p vorqalux-desktop (paquet seul, cible "
                      "x86_64-unknown-linux-gnu)",
      "fichier": "THIRD_PARTY_NOTICES_vorqalux-linux.txt",
-     "titre": "application vorqalux pour Linux (apps/desktop), binaire vorqalux, NON LIVRÉE à "
-              "ce jour"},
-    # Même application sous macOS (IND-I2-46), pour la même raison. Mac Intel seulement : la seule
-    # cible construite et essayée à ce jour.
+     "titre": "application vorqalux pour Linux (apps/desktop), binaire vorqalux"},
+    # Même application sous macOS (IND-I2-46, IND-I2-48), pour la même raison. Ce fichier est celui
+    # que tools/build-macos-app.sh met dans VORQALUX.app.
     {"id": "vorqalux-macos", "paquet": "vorqalux-desktop", "dossier": "apps/desktop",
-     "cibles": ("x86_64-apple-darwin",),
-     "construction": "cargo build --release --offline -p vorqalux-desktop (paquet seul, cible "
-                     "x86_64-apple-darwin)",
+     "cibles": ("x86_64-apple-darwin", "aarch64-apple-darwin"),
+     "construction": "tools/build-macos-app.sh app (cargo build --release --offline -p "
+                     "vorqalux-desktop, une fois par cible, puis lipo)",
      "fichier": "THIRD_PARTY_NOTICES_vorqalux-macos.txt",
-     "titre": "application vorqalux pour macOS (apps/desktop), binaire vorqalux, NON LIVRÉE à "
-              "ce jour"},
+     "titre": "application vorqalux pour macOS (apps/desktop), binaire universel vorqalux"},
     {"id": "libvq_ffi-android", "paquet": "vq-ffi", "dossier": "crates/ffi",
      "cibles": ("aarch64-linux-android", "x86_64-linux-android"),
      "construction": "cargo ndk -t arm64-v8a -t x86_64 --platform <API> -o <sortie> build "
@@ -152,6 +154,72 @@ COMPLEMENTS_PAR_CIBLE = {
             ("x86_64-unknown-linux-gnu",)},
 }
 
+# Textes de licence absents de l'archive d'un composant, repris à son dépôt d'origine pour une version
+# précise et rangés dans tools/licences_amont/ : (chemin au dépôt, fichier, SHA-256). L'outil contrôle
+# l'empreinte de chaque fichier, et que l'archive du registre dit bien venir du même commit
+# (.cargo_vcs_info.json) ; une autre version du composant n'en reçoit rien et garde ses points
+# « TEXTE MANQUANT ».
+TEXTES_AU_COMMIT = {
+    ("accesskit", "0.25.2"): {
+        "depot": "github.com/AccessKit/accesskit",
+        "commit": "f3026222559c7f5f46d8f25cb7404de68eb149f0",
+        "textes": (
+            ("LICENSE-APACHE", "accesskit-0.25.2-LICENSE-APACHE.txt",
+             "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"),
+            ("LICENSE-MIT", "accesskit-0.25.2-LICENSE-MIT.txt",
+             "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"),
+            ("LICENSE.chromium", "accesskit-0.25.2-LICENSE.chromium.txt",
+             "845022e0c1db1abb41a6ba4cd3c4b674ec290f3359d9d3c78ae558d4c0ed9308"))},
+    ("spirv", "0.4.0+sdk-1.4.341.0"): {
+        "depot": "github.com/gfx-rs/rspirv",
+        "commit": "8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4",
+        "textes": (
+            ("LICENSE", "spirv-0.4.0+sdk-1.4.341.0-LICENSE.txt",
+             "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"),)},
+}
+
+# Textes repris chez l'auteur pour les composants MIT dont l'archive n'a aucun fichier de licence
+# (IND-I2-48, docs/SBOM.md § 3), le 2026-12-26, au commit que chaque archive déclare
+# (.cargo_vcs_info.json). Par composant et version exacte : (fichier de tools/licences_amont, nom
+# donné sur la fiche), puis la provenance. Une autre version n'a pas d'entrée : son texte manque
+# de nouveau, et l'outil le dit.
+LICENCES_AMONT = {
+    "MIT-Steven-Sheldon.txt": "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5",
+    "objc2-LICENSE.md.txt": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
+}
+
+
+def _objc2_ancien(commit):
+    return ((("MIT-Steven-Sheldon.txt", "LICENSE.txt du dépôt d'origine"),),
+            f"texte repris au dépôt d'origine (github.com/madsmtm/objc2, commit {commit}, "
+            "LICENSE.txt)")
+
+
+def _objc2_recent(commit):
+    return ((("objc2-LICENSE.md.txt", "LICENSE.md du dépôt d'origine"),
+             ("MIT-Steven-Sheldon.txt", "LICENSE.txt antérieur du dépôt d'origine")),
+            f"au dépôt d'origine (github.com/madsmtm/objc2, commit {commit}), LICENSE.md déclare la "
+            "licence MIT sans en donner le texte ; texte MIT joint : celui du LICENSE.txt que ce "
+            "dépôt portait jusqu'au commit cfb199226661 (2025-01-22)")
+
+
+TEXTES_AMONT = {
+    ("block2", "0.5.1"): _objc2_ancien("4fc083f1c6d6"),
+    ("block2", "0.6.2"): _objc2_recent("b4167b582b2f"),
+    ("dispatch", "0.2.0"): (
+        (("MIT-Steven-Sheldon.txt", "LICENSE.txt de rust-objc, même auteur"),),
+        "aucun fichier de licence non plus au dépôt d'origine (github.com/SSheldon/rust-dispatch, "
+        "commit 82d6c7a5b75d ; ticket 18 du dépôt) ; licence MIT déclarée par le Cargo.toml, auteur "
+        "Steven Sheldon ; texte MIT joint : celui du même auteur pour github.com/SSheldon/rust-objc"),
+    ("objc-sys", "0.3.5"): _objc2_ancien("4fc083f1c6d6"),
+    ("objc2", "0.5.3"): _objc2_ancien("5237cbf081d0"),
+    ("objc2", "0.6.5"): _objc2_recent("d7d2fa23ceaa"),
+    ("objc2-app-kit", "0.2.2"): _objc2_ancien("e282618be4c3"),
+    ("objc2-encode", "4.1.0"): _objc2_recent("8d214f547736"),
+    ("objc2-foundation", "0.2.2"): _objc2_ancien("e282618be4c3"),
+    ("objc2-foundation", "0.3.2"): _objc2_recent("7b1abfd750a2"),
+}
+
 # Composants dont le contenu compilé dépend d'une fonctionnalité cargo. L'outil lit les
 # fonctionnalités activées par `cargo tree -e normal,features -i <nom>@<version>` pour chaque
 # produit et cible, et consigne l'effet sur la fiche. Lignes citées : sources de la version
@@ -190,9 +258,10 @@ REMARQUES = {
     "accesskit": ("0.25.2", (
         "src/lib.rs l. 6 à 9 : code dérivé de l'abstraction d'accessibilité de Chromium (« The "
         "Chromium Authors »), sous une licence « BSD-style » renvoyant à un fichier "
-        "LICENSE.chromium ABSENT de l'archive : TEXTE MANQUANT, à reprendre à la source amont",
-        "src/geometry.rs l. 6 à 10 : code dérivé de kurbo (« The kurbo Authors », Apache-2.0 "
-        "ou MIT) : mention à joindre")),
+        "LICENSE.chromium absent de l'archive : texte BSD-3-Clause reproduit, repris au dépôt "
+        "d'origine (table TEXTES_AU_COMMIT)",
+        "src/geometry.rs l. 6 à 10 : code dérivé de kurbo (« Copyright 2018 The kurbo Authors », "
+        "Apache-2.0 ou MIT) : mention reprise ici")),
 }
 
 # Éléments tiers incorporés au code du projet lui-même (hors cargo tree), par crate du projet.
@@ -616,6 +685,44 @@ def ouvrir_composant(cargo_home, nom, version, checksum):
             "vérifié"), Fichiers(table, lambda rel: table[rel].read_bytes())
 
 
+def textes_au_commit(nom, version, fichiers):
+    """Textes repris au dépôt d'origine (table TEXTES_AU_COMMIT) : {nom affiché : octets}. Erreur si un
+    fichier ou le commit d'origine ne sont pas ceux de la table."""
+    amont = TEXTES_AU_COMMIT.get((nom, version))
+    if amont is None:
+        return {}
+    try:
+        commit = json.loads(fichiers.lire(".cargo_vcs_info.json"))["git"]["sha1"]
+    except (KeyError, OSError, TypeError, ValueError):
+        commit = None
+    if commit != amont["commit"]:
+        raise Erreur(f"licence amont de {nom} {version} : l'archive ne vient pas du commit de la "
+                     "table")
+    textes = {}
+    for chemin, fichier, empreinte in amont["textes"]:
+        try:
+            octets = (Path(__file__).resolve().parent / "licences_amont" / fichier).read_bytes()
+        except OSError as exc:
+            raise Erreur(f"tools/licences_amont/{fichier} illisible : {exc.strerror}") from None
+        if sha256_octets(octets) != empreinte:
+            raise Erreur(f"tools/licences_amont/{fichier} : SHA-256 différent de la table")
+        textes[f"{chemin} du dépôt {amont['depot']}, commit {commit[:12]}, absent de l'archive"] = (
+            octets)
+    return textes
+
+
+def lire_licence_amont(fichier):
+    """Texte de tools/licences_amont, dont l'empreinte doit être celle relevée chez l'auteur."""
+    try:
+        octets = (Path(__file__).resolve().parent / "licences_amont" / fichier).read_bytes()
+    except OSError:
+        raise Erreur(f"tools/licences_amont/{fichier} illisible") from None
+    if sha256_octets(octets) != LICENCES_AMONT[fichier]:
+        raise Erreur(f"tools/licences_amont/{fichier} : empreinte différente de celle relevée chez "
+                     "l'auteur")
+    return normaliser_texte(octets)[0]
+
+
 def lire_composant(cargo_home, nom, version, info_verrou):
     """Licence déclarée, textes, choix et points d'attention d'un composant du registre."""
     comp = {"nom": nom, "version": version, "source": info_verrou["source"] or "chemin",
@@ -671,6 +778,16 @@ def lire_composant(cargo_home, nom, version, info_verrou):
         if repli:
             comp["attention"].append(f"{rel} : texte non UTF-8, lu en Latin-1")
         textes[rel] = texte
+    if (nom, version) in TEXTES_AMONT:
+        if textes:
+            raise Erreur(f"{nom} {version} : l'archive a un fichier de licence, l'entrée de "
+                         "TEXTES_AMONT est de trop")
+        joints, provenance = TEXTES_AMONT[(nom, version)]
+        for fichier, rel in joints:
+            textes[rel] = lire_licence_amont(fichier)
+        comp["attention"].append(f"aucun fichier de licence dans l'archive du composant ; {provenance}")
+    for rel, octets in textes_au_commit(nom, version, fichiers).items():
+        textes[rel] = normaliser_texte(octets)[0]
     # Autres fichiers dont le nom évoque une licence, non reproduits : à examiner. Sources
     # portant une mention de droits d'auteur ou un identifiant SPDX : relevées, non examinées.
     for rel in fichiers.noms:
@@ -1023,8 +1140,8 @@ def non_couverts(chaine, cibles, internes):
                     if empreinte else " : fichier ABSENT de la chaîne installée."))
         manquantes = [c for c in cibles if not chaine["cibles_std_installees"].get(c)]
         if manquantes:
-            l.append("  Attention : bibliothèque standard non installée pour "
-                     + ", ".join(manquantes))
+            l.append("  Attention : bibliothèque standard non installée, sur le poste qui a engendré ce "
+                     "fichier, pour " + ", ".join(manquantes))
     else:
         l.append(f"- Bibliothèque standard Rust : {chaine['etat']}.")
     if any(c.endswith("-windows-msvc") for c in cibles):

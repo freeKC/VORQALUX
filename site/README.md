@@ -158,7 +158,7 @@ Référencement, sans tiers ni traceur : titre et description propres à chaque 
 langue, `keywords` courts, `canonical`, `hreflang` en, fr et `x-default`, Open Graph et carte
 Twitter avec l'image de partage de la langue, données structurées JSON-LD engendrées par
 `build.py` (`WebSite`, `Organization` APROGSYS (`#aprogsys`, auteur et éditeur), `SoftwareSourceCode`,
-`SoftwareApplication` Android et Windows avec leur statut réel, `BreadcrumbList`, `FAQPage` tirée
+`SoftwareApplication` Android, Windows, Linux et macOS avec leur statut réel, `BreadcrumbList`, `FAQPage` tirée
 des questions de la page FAQ), fil d'Ariane, `sitemap.xml` avec `lastmod` et alternates, référencé
 par `robots.txt`. Les liens sortants reçoivent `rel="noopener"` à la construction.
 
@@ -241,7 +241,21 @@ meta) ou `search_console.file_name` (fichier `google….html` écrit à la racin
    sur la page Télécharger et dans les données structurées dès qu'un canal de la cible a une `url`
    (cas de Windows : installateur signé, installation sans droits d'administrateur, « Envoyer
    vers »).
-4. `python site/build.py && python site/check.py`, puis déposer `site/dist/`.
+   Empreinte pas encore connue : écrire 64 zéros dans `sha256`. Le site se construit, pour relecture,
+   et `check.py` échoue en nommant chaque empreinte à remplir ; elle ne s'écrit qu'à cet endroit.
+4. Construire, puis contrôler avec les fichiers à publier sous la main :
+
+   ```sh
+   python site/build.py --demo <dossier> --media <dossier>
+   python site/check.py --livrables <dossier des fichiers publiés>
+   ```
+
+   **Ne déposer `site/dist/` que si `check.py --livrables` sort avec le code 0.** L'option recalcule le
+   SHA-256 de chaque fichier de `targets.json` présent dans le dossier et le compare à celui du site ; elle
+   exige tous les fichiers publiés pour Linux et macOS (canaux qui ont une `url`), et refuse un `dist/`
+   construit avant la dernière modification de `targets.json` (empreinte notée dans `dist/build.json`).
+   Elle se répète si les fichiers sont dans plusieurs dossiers. Sans elle, `check.py` ne compare aucun
+   fichier et une empreinte fausse mais bien formée passe.
 
 Règles : ne jamais mettre d'URL pour un canal non publié ; ne jamais mettre le lien réservé aux
 testeurs de Google Play (la construction et le contrôle le refusent) ; `available` exige au moins

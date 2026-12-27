@@ -23,9 +23,9 @@ Binaire `vorqalux-tx` (`apps/desktop`), sous-système Windows.
    `apps/desktop/Cargo.toml`), winit = 0.30.13, egui/egui-winit/egui-wgpu = 0.38.0 pour la fenêtre
    de contrôle. Le GPU de rendu est celui qui pilote la sortie (identifiants PCI de
    QueryDisplayConfig comparés à `AdapterInfo`), avec repli sur tout GPU compatible.
-   Ajout du 2026-12-24 (IND-I2-41) : sous Linux, où l'application se construit sans être livrée, le
+   Ajout du 2026-12-24 (IND-I2-41) : sous Linux (application livrée à partir de la 0.3.4), le
    moteur demandé est **Vulkan** (`apps/desktop/src/system_absent.rs`) ; Windows garde DX12 seul.
-   Même jour (IND-I2-46) : sous macOS, construit et non livré, le moteur demandé est **Metal**.
+   Même jour (IND-I2-46) : sous macOS (application livrée à partir de la 0.3.4), le moteur demandé est **Metal**.
 2. **Fenêtre de diffusion** : `Fullscreen::Borderless(Some(moniteur))`, sans décoration, créée
    sur le thread principal ; le thread de rendu exige que sa taille soit **exactement** la
    résolution physique de l'écran (attente ≤ 3 s, sinon erreur : protection contre la

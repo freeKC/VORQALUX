@@ -161,8 +161,8 @@ visiteur, après l'avertissement de photosensibilité du composant) :
 | Android | Envoyer et recevoir | Version 0.3.5 sur [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
 | Windows | Envoyer, et recevoir avec une webcam | Version 0.3.3 : [installateur signé](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.3) |
 | Web | Envoyer depuis une page web | Expérimental : émission mesurée sur un couple d'appareils ; réception dans le navigateur en développement |
-| Linux | Application de bureau | Visé : construite, ses essais sans écran passent ; ni fenêtre ni vraie webcam essayées ; rien de livré |
-| macOS | Application de bureau | Visé : construite sur un Mac Intel, ses essais sans écran passent ; ni fenêtre ni caméra essayées ; rien de livré |
+| Linux | Envoyer, et recevoir avec une webcam | Version 0.3.4 : [paquet `.deb` et archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.4) (x86_64, glibc 2.30 ou plus récente) |
+| macOS | Envoyer | Version 0.3.4 : [image disque signée et notarisée](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.4) (Mac Intel sous macOS 10.15 ou plus récent, Apple Silicon sous macOS 11 ou plus récent) |
 | iOS | Envoyer et recevoir, sur iPhone | Version 0.3.3 sur l'[App Store](https://apps.apple.com/app/id6848548407) (iOS 16 ou plus récent) ; sources dans [apps/ios](apps/ios) |
 | Meta Quest 3 | Application pour casque | Visé, à long terme |
 
@@ -174,7 +174,7 @@ Le site tient le statut de chaque plateforme à jour sur sa
 Les versions publiées apparaissent sur la page [Releases](https://github.com/freeKC/VORQALUX/releases)
 de ce dépôt, chacune avec son SHA-256 ; la [page Télécharger](https://vorqalux.com/fr/telecharger/)
 du site dit ce qui est disponible et comment l'installer. Chaque version publiée a son étiquette
-(`web-v…`, `windows-v…`, `ios-v…`), qui désigne un instantané de tout ce dépôt. Une étiquette
+(`web-v…`, `windows-v…`, `linux-v…`, `macos-v…`, `ios-v…`), qui désigne un instantané de tout ce dépôt. Une étiquette
 publiée n'est jamais déplacée ni supprimée, et l'historique de `main` est linéaire, poussé sans
 réécriture ([CHANGELOG.md](CHANGELOG.md#releases-and-tags)).
 
@@ -183,10 +183,12 @@ réécriture ([CHANGELOG.md](CHANGELOG.md#releases-and-tags)).
 Les commandes ci-dessous sont celles consignées dans le dépôt.
 
 - Espace de travail Rust, depuis la racine du dépôt : `cargo test --locked --workspace --exclude vorqalux-desktop`.
-  Le paquet exclu est l'application Windows (`apps/desktop`), qui déclare `rust-version = "1.95"` ;
+  Le paquet exclu est l'application de bureau (`apps/desktop`), qui déclare `rust-version = "1.95"` ;
   le reste de l'espace de travail déclare `rust-version = "1.85"`. Le 2026-12-13, un clone neuf a
   été construit et testé ainsi sur une seconde machine sous Linux : 904 tests réussis, aucun échec.
-- Application Windows : paquet `vorqalux-desktop` dans `apps/desktop` (`cargo build -p vorqalux-desktop`, Rust 1.95 ou plus récent).
+- Application de bureau, sous Windows, Linux ou macOS : paquet `vorqalux-desktop` dans `apps/desktop`
+  (`cargo build -p vorqalux-desktop`, Rust 1.95 ou plus récent). Les paquets Linux sont fabriqués par
+  `tools/build-linux-packages.sh`, l'application macOS par `tools/build-macos-app.sh`.
 - Application Android : voir [apps/android/README.md](apps/android/README.md) (`./gradlew assembleDebug`,
   `./gradlew testDebugUnitTest` ; bibliothèques natives construites par `tools/build-android-libs.sh`).
 - Paquet de l'émetteur Web : `bash tools/build-web.sh`, voir [web/sender/README.md](web/sender/README.md).
@@ -213,8 +215,8 @@ normalisez pas, certains fichiers sont comparés octet par octet.
 | `crates/web-tx`, `web/sender` | moteur d'émission WebAssembly et élément `<vorqalux-sender>` |
 | `crates/ffi`, `crates/ffi-tx`, `crates/vq-abi` | ponts natifs pour Android et couche partagée par les liaisons |
 | `apps/android` | application Android `com.vorqalux.app` (Kotlin, Compose, Camera2) |
-| `apps/desktop` | application Windows `vorqalux.exe` (wgpu, egui) |
-| `apps/webcam-rx`, `apps/cli` | récepteur par webcam pour Windows ; outil de recherche en ligne de commande `vorqalux-lab` |
+| `apps/desktop` | application de bureau VORQALUX, pour Windows, Linux et macOS (wgpu, egui) |
+| `apps/webcam-rx`, `apps/cli` | récepteur par webcam (Windows, Linux) ; outil de recherche en ligne de commande `vorqalux-lab` |
 | `research/` | recherche, à part du produit : laboratoire optique (`research/lab`, espace de travail séparé pour caractériser le canal écran vers caméra), rapports de mesure et leurs données (`research/reports`), outils de banc (`research/tools`) |
 | `docs/` | architecture, décisions d'architecture (`docs/adr`), documentation des SDK (`docs/sdk`), documents de conception d'origine et vecteurs de référence (`docs/spec`) |
 | `site/` | source de [vorqalux.com](https://vorqalux.com/fr/) : générateur statique et contrôles |
@@ -234,7 +236,7 @@ normalisez pas, certains fichiers sont comparés octet par octet.
 | Récepteur optique adaptatif | En développement : temps réel sur le téléphone dans 8 essais comptés sur 8 |
 | Profil optique universel | Objectif : un même signal lu par des récepteurs de qualités différentes, chacun à son rythme |
 | SDK multiplateforme | En développement : bibliothèques Rust et composant Web expérimentaux, interface C expérimentale, premier jet Kotlin |
-| Applications grand public | En développement : Android et Windows, Envoyer / Recevoir aux réglages automatiques |
+| Applications grand public | En développement : Android, iPhone, Windows, Linux et macOS (envoi), Envoyer / Recevoir aux réglages automatiques |
 | Chiffrement optionnel avec un code | Objectif |
 | Partager un lien ou un texte | Objectif : un lien ou un texte partagé depuis une application s'ouvre à l'arrivée dans l'application qui convient (un lien dans le navigateur), et reste un fichier texte à défaut |
 | Plusieurs fichiers à la fois | Objectif : envoyer plusieurs fichiers en une fois, sans manipulation à l'arrivée |

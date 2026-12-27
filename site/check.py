@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contrôle du site construit (site/dist/) et de ses sources. Bibliothèque standard seulement.
 
-    python site/check.py [--dist CHEMIN] [--max-mib 20]
+    python site/check.py [--dist CHEMIN] [--max-mib 20] [--livrables DOSSIER]...
 
 Contrôles (une erreur fait sortir avec le code 1) :
 - liens internes : chaque href, src et srcset interne, et chaque url() des CSS, mène à un fichier
@@ -19,6 +19,13 @@ Contrôles (une erreur fait sortir avec le code 1) :
   vidéo et hors démonstration), poids total de dist/ films compris sous la limite de l'hébergement
   (100 Mo : erreur au-delà de 95 Mo, avertissement au-delà de 80 Mo, 1 Mo = 10^6 octets),
   feuilles de style sous 120 Ko et scripts du site sous 150 Ko (non compressés) ;
+- empreintes provisoires : 64 zéros à la place d'un SHA-256, dans data/targets.json ou dans une page
+  de dist/, sont une erreur (le fichier publié n'est pas encore connu : ne pas déployer) ;
+- dist/ construit à partir du targets.json courant (empreinte dans dist/build.json) : avertissement,
+  ou erreur avec --livrables ;
+- avec --livrables DOSSIER (à répéter s'il y en a plusieurs), exigé avant tout déploiement : SHA-256
+  recalculé pour chaque fichier de targets.json présent dans ce dossier et comparé à celui du site ;
+  erreur s'il diffère, ou si un fichier publié pour Linux ou macOS (LIVRABLES_EXIGES) y manque ;
 - films (data/films.json) : sous-titres de chaque film déclaré présents dans
   site/static/film/ (affiches et .mp4 hors dépôt) ; si dist/ a ses films (build.py --media), dist/media/ ne contient que des
   films déclarés, chaque .mp4 déclaré y est avec un lecteur sur une page et un VideoObject qui le
@@ -55,6 +62,10 @@ from urllib.parse import urljoin, urlsplit
 
 SITE = Path(__file__).resolve().parent
 EM_DASH = "\u2014"  # tiret cadratin, écrit en échappement
+PROVISIONAL_SHA256 = "0" * 64  # empreinte d'un fichier pas encore fabriqué (data/targets.json)
+# Cibles dont chaque fichier publié doit être dans le dossier donné à --livrables. Un canal sans url
+# n'est pas publié : son fichier n'est pas attendu.
+LIVRABLES_EXIGES = ("linux", "macos")
 # Mentions interdites par les règles du projet. Les mots eux-mêmes ne figurent pas dans ce fichier :
 # seules leurs empreintes (SHA-256, 16 premiers chiffres) y sont, comparées à celles des mots du texte
 # (en minuscules), des paires de mots voisins, et de quelques sigles en majuscules.
@@ -211,6 +222,35 @@ class Page(HTMLParser):
             self.headings[-1] += data
 
 
+def published_files(tdata: dict):
+    """Rend (nom du fichier, empreinte, exigé, emplacement) pour chaque fichier publié par targets.json."""
+    for t in tdata["targets"]:
+        for i, ch in enumerate(t.get("channels", [])):
+            if ch.get("url") and "sha256" in ch:
+                yield ch["url"].rsplit("/", 1)[-1], ch["sha256"], t["id"] in LIVRABLES_EXIGES, f"{t['id']}, canal {i}"
+    for s in tdata["sdk"]:
+        pkg = s.get("package") or {}
+        if pkg.get("url") and "sha256" in pkg:
+            yield pkg["url"].rsplit("/", 1)[-1], pkg["sha256"], False, f"SDK {s['id']}"
+
+
+def check_deliverables(folders: list[Path], tdata: dict, err) -> None:
+    """Compare chaque fichier publié, s'il est dans l'un des dossiers, à l'empreinte qu'affiche le site."""
+    for folder in folders:
+        if not folder.is_dir():
+            err(f"--livrables : dossier introuvable ({folder})")
+    for name, expected, required, where in published_files(tdata):
+        found = [folder / name for folder in folders if (folder / name).is_file()]
+        if not found and required:
+            err(f"--livrables : {name} manque ({where})")
+        for f in found:
+            got = hashlib.sha256(f.read_bytes()).hexdigest()
+            if got == expected:
+                print(f"livrable conforme : {name} {got}")
+            else:
+                err(f"--livrables : {f} a l'empreinte {got}, targets.json dit {expected} ({where})")
+
+
 def page_url(dist: Path, f: Path) -> str:
     rel = f.relative_to(dist).as_posix()
     if rel.endswith("index.html"):
@@ -232,6 +272,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dist", type=Path, default=SITE / "dist")
     parser.add_argument("--max-mib", type=float, default=20.0)
+    parser.add_argument("--livrables", type=Path, action="append", default=[], metavar="DOSSIER",
+                        help="dossier des fichiers publiés, exigé avant un déploiement (option répétable)")
     args = parser.parse_args()
     dist: Path = args.dist
     if not (dist / "index.html").exists():
@@ -498,6 +540,34 @@ def main() -> int:
         for pth in sdk.get("paths", []) + [ex["source"] for ex in sdk.get("examples", [])]:
             if not pth.startswith("@"):
                 err(f"targets.json : chemin du dépôt en dur ({pth})")
+
+    # 8 bis A. Empreintes provisoires : 64 zéros dans targets.json tant que le fichier à publier n'est
+    # pas fabriqué. Refusées dans les données et dans les pages construites : rien ne se déploie avant.
+    def provisional(node, path):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                yield from provisional(v, f"{path}.{k}" if path else k)
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                name = v.get("id") if isinstance(v, dict) else None
+                yield from provisional(v, f"{path}[{name or i}]")
+        elif isinstance(node, str) and node == PROVISIONAL_SHA256:
+            yield path
+
+    # 8 bis B. Livrables et fraîcheur de dist/ : les pages doivent venir des données que l'on contrôle.
+    stamp = dist / "build.json"
+    built_from = json.loads(stamp.read_text(encoding="utf-8")).get("targets_sha256") if stamp.is_file() else None
+    if built_from != hashlib.sha256((SITE / "data" / "targets.json").read_bytes()).hexdigest():
+        msg = "dist/ n'a pas été construit à partir du targets.json courant : relancer site/build.py"
+        (err if args.livrables else warns.append)(msg)
+    if args.livrables:
+        check_deliverables(args.livrables, tdata, err)
+
+    for path in provisional(tdata, ""):
+        err(f"targets.json : empreinte SHA-256 provisoire, à remplacer par celle du fichier publié ({path})")
+    for f in html_files:
+        if PROVISIONAL_SHA256 in f.read_text(encoding="utf-8"):
+            err(f"{f.relative_to(dist).as_posix()} : empreinte SHA-256 provisoire affichée, ne pas déployer")
 
     # 8 ter. Extraits d'intégration de l'émetteur Web (data-check="web-sender") : contrôlés contre le
     # README du composant (attributs réels, fichiers du paquet, ligne de style, besoins du serveur).

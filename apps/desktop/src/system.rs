@@ -28,6 +28,8 @@
 //! * le presse-papiers et le navigateur ne sont appelés que dans le gestionnaire d'un geste
 //!   (`crate::received`, ADR 0019).
 
+use std::ffi::OsString;
+
 use vorqalux_tx::runtime::{TxPlatform, TxSoftware, TxThread};
 
 use crate::folders::Family;
@@ -56,6 +58,39 @@ use vq_webcam_rx::camera_absent::NO_CAPTURE;
 /// brancher une caméra ou changer un réglage n'y ferait rien.
 pub fn capture_absent(error: &str) -> bool {
     error == NO_CAPTURE
+}
+
+/// Phrase qui annonce la réception par la caméra (accueil, outils experts) : `hint`, sauf sous macOS,
+/// seul système livré sans capture (IND-I2-47), où c'est [`unavailable`]. Un autre système sans capture
+/// n'est pas traité ici. Le lot qui écrit la capture de macOS retire ce cas ; l'essai
+/// `recv::tests::the_screen_says_macos_has_no_capture_yet` tombe alors.
+pub fn reception_hint(service: &str, hint: &str) -> String {
+    if cfg!(target_os = "macos") {
+        unavailable(service)
+    } else {
+        hint.to_string()
+    }
+}
+
+/// Arguments de lancement, à prendre avant toute analyse. macOS : le Finder ajoute parfois un premier
+/// argument `-psn_…` (numéro de processus) à l'application qu'il ouvre ; pris pour une option inconnue,
+/// il la fermerait sans rien montrer. Il est écarté. Ailleurs : inchangés.
+pub fn launch_args(args: Vec<OsString>) -> Vec<OsString> {
+    if cfg!(target_os = "macos") {
+        without_process_serial(args)
+    } else {
+        args
+    }
+}
+
+fn without_process_serial(mut args: Vec<OsString>) -> Vec<OsString> {
+    if args
+        .get(1)
+        .is_some_and(|a| a.as_encoded_bytes().starts_with(b"-psn_"))
+    {
+        args.remove(1);
+    }
+    args
 }
 
 /// À l'ouverture de l'écran Envoyer : fait demander au bureau, sans attendre, s'il gardera l'écran allumé ;
@@ -309,6 +344,30 @@ pub fn shell_open_request(url: &str) -> Option<ShellOpen> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Le `-psn_…` du Finder est écarté en première place seulement, et sous macOS seulement.
+    #[test]
+    fn finder_process_serial_is_dropped_on_macos_only() {
+        let os = |v: &[&str]| v.iter().map(OsString::from).collect::<Vec<_>>();
+        let cases: [(&[&str], &[&str]); 5] = [
+            (&["vorqalux", "-psn_0_12345"], &["vorqalux"]),
+            (
+                &["vorqalux", "-psn_0_12345", "--version"],
+                &["vorqalux", "--version"],
+            ),
+            (&["vorqalux"], &["vorqalux"]),
+            (&["vorqalux", "-p"], &["vorqalux", "-p"]),
+            (
+                &["vorqalux", "gui", "-psn_0_1"],
+                &["vorqalux", "gui", "-psn_0_1"],
+            ),
+        ];
+        for (given, kept) in cases {
+            assert_eq!(without_process_serial(os(given)), os(kept), "{given:?}");
+            let expected = if FAMILY == Family::MacOs { kept } else { given };
+            assert_eq!(launch_args(os(given)), os(expected), "{given:?}");
+        }
+    }
 
     /// Plateforme passée au runtime d'émission par l'application (MIG-8b) : son horloge est
     /// celle du système (sous Windows, QPC ; lectures successives à moins d'1 ms de [`now_ns`] dans les deux ordres ; une horloge

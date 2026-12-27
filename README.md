@@ -155,8 +155,8 @@ after the component's own photosensitivity warning):
 | Android | Send and receive | Version 0.3.5 on [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
 | Windows | Send, and receive with a webcam | Version 0.3.3: [signed installer](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.3) |
 | Web | Send from a web page | Experimental: emission measured on one pair of devices; reception in the browser in development |
-| Linux | Desktop application | Planned: built, its tests that need no screen pass; no window and no real webcam tried; nothing delivered |
-| macOS | Desktop application | Planned: built on an Intel Mac, its tests that need no screen pass; no window and no camera tried; nothing delivered |
+| Linux | Send, and receive with a webcam | Version 0.3.4: [`.deb` package and archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.4) (x86_64, glibc 2.30 or later) |
+| macOS | Send | Version 0.3.4: [signed and notarised disk image](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.4) (Intel Mac with macOS 10.15 or later, Apple Silicon with macOS 11 or later) |
 | iOS | Send and receive, on iPhone | Version 0.3.3 on the [App Store](https://apps.apple.com/app/id6848548407) (iOS 16 or later); sources in [apps/ios](apps/ios) |
 | Meta Quest 3 | Headset application | Planned, long term |
 
@@ -168,7 +168,7 @@ The site keeps the status of each platform up to date on its
 Published builds appear on the [Releases](https://github.com/freeKC/VORQALUX/releases) page of
 this repository, each with its SHA-256; the [download page](https://vorqalux.com/download/) of the
 site says what is available and how to install it. Each release has a tag (`web-v…`, `windows-v…`,
-`ios-v…`) that points at a snapshot of this whole repository. A published tag is never moved or
+`linux-v…`, `macos-v…`, `ios-v…`) that points at a snapshot of this whole repository. A published tag is never moved or
 deleted, and the history of `main` is linear, pushed without rewriting
 ([CHANGELOG.md](CHANGELOG.md#releases-and-tags)).
 
@@ -177,11 +177,13 @@ deleted, and the history of `main` is linear, pushed without rewriting
 The commands below are the ones recorded in the repository.
 
 - Rust workspace, from the repository root: `cargo test --locked --workspace --exclude vorqalux-desktop`.
-  The excluded package is the Windows application (`apps/desktop`), which declares
+  The excluded package is the desktop application (`apps/desktop`), which declares
   `rust-version = "1.95"`; the rest of the workspace declares `rust-version = "1.85"`. On
   2026-12-13 a fresh clone was built and tested this way on a second machine under Linux: 904
   tests passed, 0 failed.
-- Windows application: package `vorqalux-desktop` in `apps/desktop` (`cargo build -p vorqalux-desktop`, Rust 1.95 or later).
+- Desktop application, on Windows, Linux or macOS: package `vorqalux-desktop` in `apps/desktop`
+  (`cargo build -p vorqalux-desktop`, Rust 1.95 or later). The Linux packages are built by
+  `tools/build-linux-packages.sh`, the macOS application by `tools/build-macos-app.sh`.
 - Android application: see [apps/android/README.md](apps/android/README.md) (`./gradlew assembleDebug`,
   `./gradlew testDebugUnitTest`; native libraries built by `tools/build-android-libs.sh`).
 - Web sender package: `bash tools/build-web.sh`, see [web/sender/README.md](web/sender/README.md).
@@ -208,8 +210,8 @@ byte.
 | `crates/web-tx`, `web/sender` | WebAssembly emission engine and the `<vorqalux-sender>` element |
 | `crates/ffi`, `crates/ffi-tx`, `crates/vq-abi` | native bridges for Android and the layer shared by the bindings |
 | `apps/android` | Android application `com.vorqalux.app` (Kotlin, Compose, Camera2) |
-| `apps/desktop` | Windows application `vorqalux.exe` (wgpu, egui) |
-| `apps/webcam-rx`, `apps/cli` | webcam receiver for Windows; research command-line tool `vorqalux-lab` |
+| `apps/desktop` | VORQALUX desktop application, for Windows, Linux and macOS (wgpu, egui) |
+| `apps/webcam-rx`, `apps/cli` | webcam receiver (Windows, Linux); research command-line tool `vorqalux-lab` |
 | `research/` | research, kept apart from the product: Optical Lab (`research/lab`, a separate workspace to characterise the screen-to-camera channel), measurement reports and their data (`research/reports`), bench tools (`research/tools`) |
 | `docs/` | architecture, decision records (`docs/adr`), SDK documentation (`docs/sdk`), original design documents and reference vectors (`docs/spec`) |
 | `site/` | source of [vorqalux.com](https://vorqalux.com/): static generator and checks |
@@ -229,7 +231,7 @@ byte.
 | Adaptive optical receiver | In development: real time on the phone in 8 counted trials of 8 |
 | Universal optical profile | Objective: one signal read by receivers of different quality, each at its own pace |
 | Cross-platform SDK | In development: Rust libraries and web component experimental, C interface experimental, Kotlin first draft |
-| Consumer applications | In development: Android and Windows, Send / Receive with automatic settings |
+| Consumer applications | In development: Android, iPhone, Windows, Linux and macOS (sending), Send / Receive with automatic settings |
 | Optional encryption with a code | Objective |
 | Sharing a link or a text | Objective: a link or a text shared from an app opens on arrival in the right application (a link in the browser), and stays a text file otherwise |
 | Several files at once | Objective: send several files in one go, with nothing to do on arrival |

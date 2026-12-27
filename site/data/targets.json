@@ -1,6 +1,6 @@
 {
   "_doc": "SEUL fichier à modifier à chaque release. Statuts admis : available, beta, experimental, in_progress, planned. Un canal (channels) dont l'url n'est pas null est un lien de téléchargement public : ses instructions d'installation (install) s'affichent alors. Ne jamais mettre ici le lien réservé aux testeurs de Google Play. Voir site/README.md.",
-  "updated": "2026-12-25",
+  "updated": "2026-12-27",
   "status_labels": {
     "available": {
       "en": "Available",
@@ -199,72 +199,147 @@
       "id": "linux",
       "icon": "desktop",
       "name": "Linux",
-      "status": "planned",
-      "version": null,
+      "status": "available",
+      "version": "0.3.4",
       "role": {
-        "en": "Desktop application",
-        "fr": "Application de bureau"
+        "en": "Send, and receive with a webcam",
+        "fr": "Envoyer, et recevoir avec une webcam"
       },
       "summary": {
-        "en": "Planned. Nothing to download, nothing is delivered for Linux. The desktop application was built there, and its tests that need no screen pass (2026-12-24); receiving through a webcam was tried against a simulated driver only. No window, no full-screen sending and no real webcam has been tried there.",
-        "fr": "Visé. Rien à télécharger, rien n'est livré pour Linux. L'application de bureau y a été construite, et ses essais sans écran passent (2026-12-24) ; la réception par webcam n'a été essayée que contre un faux pilote. Ni fenêtre, ni émission en plein écran, ni vraie webcam n'y ont été essayées."
+        "en": "Version 0.3.4, as a Debian package or as an archive to unpack. The application shows a file full screen for a phone to film, and receives with a webcam a file shown by another screen.",
+        "fr": "Version 0.3.4, en paquet Debian ou en archive à extraire. L'application affiche un fichier en plein écran pour qu'un téléphone le filme, et reçoit avec une webcam un fichier affiché par un autre écran."
+      },
+      "requirements": {
+        "en": "A 64-bit PC (x86_64), glibc 2.30 or later, a Vulkan driver, and an X11 session, or Wayland with XWayland. A webcam to receive. Interface in French for now.",
+        "fr": "Un PC 64 bits (x86_64), la glibc 2.30 ou plus récente, un pilote Vulkan, et une session X11, ou Wayland avec XWayland. Une webcam pour recevoir. Interface en français pour l'instant."
       },
       "channels": [
         {
-          "kind": "store",
-          "name": "Flathub",
-          "url": null,
+          "kind": "direct",
+          "name": {
+            "en": "Debian package (.deb) on GitHub Releases",
+            "fr": "Paquet Debian (.deb) sur GitHub Releases"
+          },
+          "url": "https://github.com/freeKC/VORQALUX/releases/download/linux-v0.3.4/vorqalux_0.3.4_amd64.deb",
+          "sha256": "f9cb265e936eea7403eca6d0e68f8a0b158597f158bb4922fdf11e610805c00b",
           "state": {
-            "en": "Nothing published.",
-            "fr": "Rien de publié."
+            "en": "Version 0.3.4, for Debian 12 or 13 and for Ubuntu 22.04, 24.04 or 26.04, 64-bit (amd64).",
+            "fr": "Version 0.3.4, pour Debian 12 ou 13 et pour Ubuntu 22.04, 24.04 ou 26.04, 64 bits (amd64)."
+          },
+          "state_published": {
+            "en": "Version 0.3.4, for Debian 12 or 13 and for Ubuntu 22.04, 24.04 or 26.04, 64-bit (amd64).",
+            "fr": "Version 0.3.4, pour Debian 12 ou 13 et pour Ubuntu 22.04, 24.04 ou 26.04, 64 bits (amd64)."
+          },
+          "install": {
+            "en": [
+              "Download the .deb package.",
+              "Optional: compare its SHA-256 with the one shown here, or with the SHA256SUMS file of the release.",
+              "In the folder where you saved it, run: sudo apt install ./vorqalux_0.3.4_amd64.deb",
+              "Start VORQALUX from the application menu. To remove it later: sudo apt remove vorqalux"
+            ],
+            "fr": [
+              "Téléchargez le paquet .deb.",
+              "Facultatif : comparez son SHA-256 avec celui affiché ici, ou avec le fichier SHA256SUMS de la version.",
+              "Dans le dossier où vous l'avez enregistré, lancez : sudo apt install ./vorqalux_0.3.4_amd64.deb",
+              "Démarrez VORQALUX depuis le menu des applications. Pour le retirer plus tard : sudo apt remove vorqalux"
+            ]
           }
         },
         {
           "kind": "direct",
-          "name": "GitHub Releases",
-          "url": null,
+          "name": {
+            "en": "Archive (.tar.gz) on GitHub Releases",
+            "fr": "Archive (.tar.gz) sur GitHub Releases"
+          },
+          "url": "https://github.com/freeKC/VORQALUX/releases/download/linux-v0.3.4/vorqalux-0.3.4-linux-x86_64.tar.gz",
+          "sha256": "6df31ab2bb0664a102e589928b8739fcdef04475ed9c0d07075ee7451c725152",
           "state": {
-            "en": "Nothing published.",
-            "fr": "Rien de publié."
+            "en": "Version 0.3.4, for a distribution without .deb packages. It needs a Vulkan driver and the system libraries listed in its README.txt.",
+            "fr": "Version 0.3.4, pour une distribution sans paquets .deb. Il faut un pilote Vulkan et les bibliothèques du système listées dans son README.txt."
+          },
+          "state_published": {
+            "en": "Version 0.3.4, for a distribution without .deb packages. It needs a Vulkan driver and the system libraries listed in its README.txt.",
+            "fr": "Version 0.3.4, pour une distribution sans paquets .deb. Il faut un pilote Vulkan et les bibliothèques du système listées dans son README.txt."
+          },
+          "install": {
+            "en": [
+              "Download the archive.",
+              "Optional: compare its SHA-256 with the one shown here, or with the SHA256SUMS file of the release.",
+              "Unpack it: tar xf vorqalux-0.3.4-linux-x86_64.tar.gz",
+              "Install the system libraries listed in README.txt if they are missing, then run ./bin/vorqalux from the unpacked folder. README.txt also says how to add VORQALUX to the application menu."
+            ],
+            "fr": [
+              "Téléchargez l'archive.",
+              "Facultatif : comparez son SHA-256 avec celui affiché ici, ou avec le fichier SHA256SUMS de la version.",
+              "Extrayez-la : tar xf vorqalux-0.3.4-linux-x86_64.tar.gz",
+              "Installez les bibliothèques du système listées dans README.txt si elles manquent, puis lancez ./bin/vorqalux depuis le dossier extrait. README.txt dit aussi comment ajouter VORQALUX au menu des applications."
+            ]
           }
         }
       ],
+      "source": {
+        "en": "Developers can build it from the source code (package vorqalux-desktop, Rust 1.95 or later), as described in",
+        "fr": "Les développeurs peuvent la construire depuis le code source (paquet vorqalux-desktop, Rust 1.95 ou plus récent), comme le décrit"
+      },
+      "source_path": "README.md",
       "scene": "pc-phone"
     },
     {
       "id": "macos",
       "icon": "desktop",
       "name": "macOS",
-      "status": "planned",
-      "version": null,
+      "status": "available",
+      "version": "0.3.4",
       "role": {
-        "en": "Desktop application",
-        "fr": "Application de bureau"
+        "en": "Send",
+        "fr": "Envoyer"
       },
       "summary": {
-        "en": "Planned. Nothing to download, nothing is delivered for macOS. The desktop application was built on an Intel Mac, where its tests that need no screen pass (2026-12-24). No window, no full-screen sending and no camera has been tried there.",
-        "fr": "Visé. Rien à télécharger, rien n'est livré pour macOS. L'application de bureau a été construite sur un Mac Intel, où ses essais sans écran passent (2026-12-24). Ni fenêtre, ni émission en plein écran, ni caméra n'y ont été essayées."
+        "en": "Version 0.3.4, as a disk image. The application shows a file full screen for a phone to film. This version only sends: it does not receive with the camera.",
+        "fr": "Version 0.3.4, en image disque. L'application affiche un fichier en plein écran pour qu'un téléphone le filme. Cette version envoie seulement : elle ne reçoit pas par la caméra."
+      },
+      "requirements": {
+        "en": "An Intel Mac with macOS 10.15 or later, or an Apple Silicon Mac with macOS 11 or later. Interface in French for now.",
+        "fr": "Un Mac Intel sous macOS 10.15 ou plus récent, ou un Mac Apple Silicon sous macOS 11 ou plus récent. Interface en français pour l'instant."
       },
       "channels": [
         {
-          "kind": "store",
-          "name": "Mac App Store",
-          "url": null,
-          "state": {
-            "en": "Nothing published.",
-            "fr": "Rien de publié."
-          }
-        },
-        {
           "kind": "direct",
-          "name": "GitHub Releases",
-          "url": null,
+          "name": {
+            "en": "Disk image (.dmg) on GitHub Releases",
+            "fr": "Image disque (.dmg) sur GitHub Releases"
+          },
+          "url": "https://github.com/freeKC/VORQALUX/releases/download/macos-v0.3.4/VORQALUX-0.3.4-macos.dmg",
+          "sha256": "18da73234d7f35d1f7c0a8c05d93427f18e7b49b6a652224d4ff21eef4503345",
           "state": {
-            "en": "Nothing published.",
-            "fr": "Rien de publié."
+            "en": "Version 0.3.4, for Intel and Apple Silicon Macs. Signed (Developer ID) and notarised by Apple.",
+            "fr": "Version 0.3.4, pour Mac Intel et Apple Silicon. Signée (Developer ID) et notarisée par Apple."
+          },
+          "state_published": {
+            "en": "Version 0.3.4, for Intel and Apple Silicon Macs. Signed (Developer ID) and notarised by Apple.",
+            "fr": "Version 0.3.4, pour Mac Intel et Apple Silicon. Signée (Developer ID) et notarisée par Apple."
+          },
+          "install": {
+            "en": [
+              "Download the disk image (.dmg).",
+              "Optional: compare its SHA-256 with the one shown here, or with the .sha256 file of the release.",
+              "Open it and drag VORQALUX into the Applications folder.",
+              "Start VORQALUX from Applications. macOS may ask for a confirmation the first time."
+            ],
+            "fr": [
+              "Téléchargez l'image disque (.dmg).",
+              "Facultatif : comparez son SHA-256 avec celui affiché ici, ou avec le fichier .sha256 de la version.",
+              "Ouvrez-la et glissez VORQALUX dans le dossier Applications.",
+              "Démarrez VORQALUX depuis Applications. macOS peut demander une confirmation la première fois."
+            ]
           }
         }
       ],
+      "source": {
+        "en": "Developers can build it on a Mac from the source code (package vorqalux-desktop, Rust 1.95 or later), as described in",
+        "fr": "Les développeurs peuvent la construire sur un Mac depuis le code source (paquet vorqalux-desktop, Rust 1.95 ou plus récent), comme le décrit"
+      },
+      "source_path": "README.md",
       "scene": "pc-phone"
     },
     {
@@ -480,5 +555,5 @@
       }
     }
   ],
-  "_doc_release": "Pour publier l'APK Android : dans le canal « direct » d'android, renseigner url (page ou fichier de la release GitHub, https) et sha256 (64 chiffres hexadécimaux) ; le bouton de téléchargement, les instructions d'installation, l'empreinte et les liens de la page Essayer apparaissent alors seuls. Même chose pour l'installateur Windows : canal « direct » de windows."
+  "_doc_release": "Pour publier l'APK Android : dans le canal « direct » d'android, renseigner url (page ou fichier de la release GitHub, https) et sha256 (64 chiffres hexadécimaux) ; le bouton de téléchargement, les instructions d'installation, l'empreinte et les liens de la page Essayer apparaissent alors seuls. Même chose pour l'installateur Windows : canal « direct » de windows. Empreinte pas encore connue : mettre 64 zéros dans sha256 ; le site se construit pour relecture, mais check.py le refuse tant que la vraie empreinte n'y est pas."
 }

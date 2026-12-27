@@ -55,7 +55,7 @@ tests passed, 0 failed, 20 ignored at revision `a161265`). Not run for 3.1: Clan
 suite on iOS, a 32-bit target, a real YUY2 webcam. Version 3.2 has been tried on
 Windows with MSVC and on Linux with gcc 15.2. On 2026-12-24, the tests of the interface at version
 3.2, C programs included, passed on an Intel Mac under macOS 10.15 with Apple clang 12 (TEST: 63
-tests passed, 0 failed); Apple Silicon has not been tried, and nothing is delivered for macOS. The libraries are also built for iOS (arm64), as a static
+tests passed, 0 failed); the C interface has not been tried on Apple Silicon, and no C library is delivered for macOS. The libraries are also built for iOS (arm64), as a static
 library, by the pipeline that builds the iPhone application, and that application uses them: 3.2
 since its version 0.3.3, 3.0 before. The tests of the interface are not run there. The libraries
 have not been built for Android yet.

@@ -678,7 +678,8 @@ impl GuiState {
             if ui.add(big(plain::RECEIVE)).clicked() {
                 self.go_receive();
             }
-            ui.label(RichText::new(plain::RECEIVE_HINT).color(brand::MUTED_DARK));
+            let hint = crate::system::reception_hint(plain::CAMERA_RECEPTION, plain::RECEIVE_HINT);
+            ui.label(RichText::new(hint).color(brand::MUTED_DARK));
             if env.broadcasting {
                 ui.add_space(8.0);
                 ui.colored_label(brand::WARNING, plain::HOME_SENDING);
@@ -2120,8 +2121,11 @@ mod tests {
                 texts.join("\n")
             };
         let t = draw(&mut g, &good, None, "Accueil");
-        assert!(
-            t.contains(plain::SEND) && t.contains(plain::RECEIVE_HINT),
+        assert!(t.contains(plain::SEND), "{t}");
+        // Sans capture pour ce système (macOS), l'accueil le dit au lieu de promettre la caméra.
+        assert_eq!(
+            t.contains(plain::RECEIVE_HINT),
+            crate::system::FAMILY != crate::folders::Family::MacOs,
             "{t}"
         );
         assert!(t.contains(plain::ABOUT), "{t}");

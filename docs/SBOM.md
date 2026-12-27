@@ -105,7 +105,7 @@ expression contenant GPL ou LGPL offre une alternative permissive (opérateur `O
 
 ### Application de bureau sous Linux (ajout du 2026-12-24, IND-I2-41)
 
-L'application se construit sous Linux ; aucun binaire Linux n'est distribué. Trois fonctionnalités
+L'application se construit sous Linux ; paquets : section « Paquets Linux » plus bas. Trois fonctionnalités
 sont activées pour cette seule cible (`apps/desktop/Cargo.toml`) : `vulkan` de `wgpu`, `x11` de
 `winit`, `xdg-portal` de `rfd`. Elles font entrer 13 paquets dans `Cargo.lock`. Licence de chacun
 lue avant l'ajout, dans le `Cargo.toml` de son archive du registre et dans ses fichiers de licence
@@ -136,7 +136,7 @@ quand il en a :
 - `x11rb` contient de quoi ouvrir une connexion TCP vers un serveur X11 (`RustConnection`) ; `winit`
   ne s'en sert pas, il lui passe la connexion de `libX11`. `libX11` et D-Bus emploient des sockets
   locaux, sauf serveur distant désigné par l'utilisateur (`DISPLAY=hôte:0`). La conclusion du § 4 sur
-  l'absence de socket vaut pour les produits livrés, dont Linux ne fait pas partie.
+  l'absence de socket ne vaut donc pas telle quelle sous Linux : voir « Paquets Linux ».
 - `x11rb` porte dans son module `cursor` des mentions de droits propres (Michael Stapelberg, Keith
   Packard) ; ce module n'est pas compilé (fonctionnalité `cursor` non activée). Son exemple
   `examples/record.rs` se dit tiré d'un code sous GPLv3 ; un exemple n'est jamais compilé dans une
@@ -147,7 +147,20 @@ quand il en a :
   le signale sans le reproduire, le module n'y étant pas compilé.
 - `xkbcommon-dl` 0.4.2 (MIT), déjà tirée par `winit`, est aussi une dépendance directe pour cette
   cible : dire quelle bibliothèque du clavier manque au lieu de paniquer.
-- Avant toute livraison Linux : le texte de licence de `spirv` manque dans son archive (IND-I2-45).
+- Texte de licence de `spirv`, absent de son archive : repris le 2026-12-26 au dépôt d'origine
+  (`github.com/gfx-rs/rspirv`, fichier `LICENSE`, commit `8afc3d0ac8e1`, celui que l'archive dit être le
+  sien) dans `tools/licences_amont/`, et reproduit dans la notice de Linux. L'outil contrôle l'empreinte
+  du fichier et le commit de l'archive.
+- `accesskit` 0.25.2 (Linux, Windows et macOS), dont l'archive n'a aucun fichier de licence : ses trois
+  textes ont été repris de même le 2026-12-26 (`github.com/AccessKit/accesskit`, commit `f3026222559c`) :
+  Apache-2.0, MIT, et la licence BSD à trois clauses (`LICENSE.chromium`) du code dérivé de Chromium,
+  dont une distribution binaire doit reproduire la mention. **La notice de l'application Windows 0.3.3,
+  déjà publiée, n'a pas ce texte : à réparer à la prochaine version Windows** (il suffit de régénérer
+  les notices, ce que fait `tools/build-windows-setup.sh`). Elle ne joint pas non plus
+  `COPYRIGHT-library.html`, que sa propre notice dit à joindre : à ajouter à l'installateur en même temps.
+- Huit composants (sept de la famille `egui`, et `profiling`) gardent un point « TEXTE MANQUANT » : leur
+  archive n'a pas le texte d'Apache-2.0, reproduit dans la même notice pour d'autres composants. La
+  fabrication des paquets Linux s'arrête sur tout autre texte manquant.
 - Notices : `THIRD_PARTY_NOTICES_vorqalux-linux.txt` (`tools/third_party_notices.py`), à part de
   celles de Windows. L'annexe A garde son relevé du 2026-12-02.
 
@@ -173,11 +186,32 @@ Décodage MJPEG de la capture (ajout du 2026-12-24, IND-I2-43) : deux paquets de
   `libjpeg-turbo` et de `stb_image.h` ; son archive ne porte pas de mention de droits à leur nom.
   Constat, pas un avis.
 
+### Paquets Linux (ajout du 2026-12-26, IND-I2-45)
+
+`vorqalux_<version>_amd64.deb` et `vorqalux-<version>-linux-x86_64.tar.gz`, fabriqués par
+`tools/build-linux-packages.sh`. Aucune crate de plus, `Cargo.lock` inchangé.
+
+- Joints aux deux paquets : `THIRD_PARTY_NOTICES.txt` (régénéré sur la machine qui construit), les
+  notices de la bibliothèque standard de Rust (`COPYRIGHT-library.html` de la chaîne qui
+  construit, tel quel et sous ce nom, celui que cite la notice) et `NOTICE.txt`. Licence du projet : `LICENSE.txt` dans
+  l'archive ; `copyright` dans le `.deb`, qui renvoie au texte présent sur tout système Debian.
+- Aucune bibliothèque du système n'est jointe. Liées (relevé `objdump`) : glibc 2.30 ou plus récente et
+  `libgcc_s`. Chargées à l'exécution, déclarées par le `.deb` : `libvulkan1`, `libx11-6`, `libx11-xcb1`,
+  `libxcursor1`, `libxi6`, `libxcb1`, `libxkbcommon0`, `libxkbcommon-x11-0`, `libdbus-1-3` (portail du
+  bureau, par `rfd`). `libwayland-client` n'est pas chargée par l'application : le pilote Vulkan de Mesa
+  la demande pour lui-même. `librenderdoc.so`, outil de mise au point, est cherchée par `wgpu` et ne sert
+  que si elle est là : non déclarée.
+- Recommandés, jamais joints : pilote Vulkan, `wl-clipboard`, `xclip` ou `xsel`, `xdg-utils`,
+  `xdg-desktop-portal`.
+- Sockets : aucun dans nos sources (T06). `libX11`, `libxcb` et `libdbus-1` ouvrent ceux du bureau, comme
+  dit plus haut.
+
 ### Application de bureau sous macOS (ajout du 2026-12-24, IND-I2-46)
 
-L'application se construit sous macOS (Mac Intel, `x86_64-apple-darwin`) ; aucun binaire macOS n'est
-distribué. Une fonctionnalité est activée pour cette seule cible (`apps/desktop/Cargo.toml`) : `metal`
-de `wgpu`. Elle fait entrer trois paquets dans `Cargo.lock` et compiler trois autres qui y étaient
+L'application se construit sous macOS (`x86_64-apple-darwin`, et `aarch64-apple-darwin` depuis le
+2026-12-26, IND-I2-48). Aucun binaire macOS n'est distribué avant la release `macos-v0.3.4`, la première,
+signée Developer ID et notarisée. Une fonctionnalité est activée pour ce seul système
+(`apps/desktop/Cargo.toml`) : `metal` de `wgpu`. Elle fait entrer trois paquets dans `Cargo.lock` et compiler trois autres qui y étaient
 déjà. Licences lues dans le `Cargo.toml` de chaque archive du registre et dans ses fichiers :
 
 | Paquet | Version | Licence déclarée | Fichiers de licence dans l'archive | Où il est compilé |
@@ -196,11 +230,28 @@ déjà. Licences lues dans le `Cargo.toml` de chaque archive du registre et dans
   écran maintenu allumé (`src/macos.rs`). Aucune crate nouvelle.
 - `rfd` lie le cadre `UniformTypeIdentifiers`, absent avant macOS 11 : l'application le lie
   faiblement (`apps/desktop/build.rs`).
-- Avant toute livraison macOS : dix composants liés sous la seule licence MIT n'ont aucun texte de
-  licence dans leur archive (`block2` 0.5.1 et 0.6.2, `dispatch`, `objc-sys`, `objc2` 0.5.3 et 0.6.5,
-  `objc2-app-kit` 0.2.2, `objc2-encode`, `objc2-foundation` 0.2.2 et 0.3.2) ; MIT exige de
-  reproduire sa mention : à reprendre aux dépôts d'origine (IND-I2-48).
-- Notices : `THIRD_PARTY_NOTICES_vorqalux-macos.txt`, à part des autres.
+- Dix composants liés sous la seule licence MIT n'ont aucun texte de licence dans leur archive. Repris
+  chez l'auteur le 2026-12-26 (IND-I2-48), au commit que chaque archive déclare, dans
+  `tools/licences_amont/` et la table `TEXTES_AMONT` de `tools/third_party_notices.py` :
+  - `block2` 0.5.1, `objc-sys` 0.3.5, `objc2` 0.5.3, `objc2-app-kit` 0.2.2, `objc2-foundation` 0.2.2 :
+    texte MIT entier au dépôt (`LICENSE.txt`, « Copyright (c) Steven Sheldon ») ;
+  - `block2` 0.6.2, `objc2` 0.6.5, `objc2-encode` 4.1.0, `objc2-foundation` 0.3.2 : à ces commits, le
+    dépôt n'a plus qu'un `LICENSE.md`, qui déclare MIT sans en donner le texte et s'interroge sur la
+    licence des SDK d'Apple. Il est reproduit tel quel, avec le `LICENSE.txt` que le même dépôt portait
+    jusqu'au 2025-01-22 ;
+  - `dispatch` 0.2.0 : ni l'archive ni le dépôt d'origine (à ce commit et en tête) ne portent de fichier de
+    licence ; son ticket 18, qui le demande, est fermé. Le texte joint est celui de la licence déclarée
+    (MIT), avec la ligne de droits de son auteur (« Copyright (c) Steven Sheldon »), repris d'un autre
+    projet du même auteur, `rust-objc`. Accepté le 2026-12-26.
+- Notices : `THIRD_PARTY_NOTICES_vorqalux-macos.txt`, à part des autres, pour les deux cibles
+  (`x86_64-apple-darwin` et `aarch64-apple-darwin`, mêmes composants) ; copiées dans `VORQALUX.app` par
+  `tools/build-macos-app.sh`. Restent signalés « TEXTE MANQUANT » des composants à licence au choix
+  retenus sous Apache-2.0 : ceux des notices de Windows, plus `dispatch2` et six crates `objc2-*`
+  0.3.2 (`app-kit`, `core-foundation`, `core-graphics`, `metal`, `quartz-core`,
+  `uniform-type-identifiers`). Le texte d'Apache-2.0 figure dans le même fichier par d'autres composants.
+- Bibliothèque standard de Rust, liée à tout binaire Rust : ses notices (`COPYRIGHT-library.html` de la
+  chaîne qui construit) sont jointes à `VORQALUX.app`. L'application Windows 0.3.3 publiée ne les joint
+  pas, alors que ses avis disent de le faire : à réparer à la prochaine version Windows.
 
 ### RaptorQ : déclarations publiées à l'IETF (inventaire, pas un avis)
 
@@ -491,7 +542,7 @@ binaire.
 
 | Paquet | Version | Licence (cargo metadata) | Présence | Note |
 |---|---|---|---|---|
-| accesskit | 0.25.2 | MIT OR Apache-2.0 | TX | ajout du 2026-12-06 (`research/reports/NOTICES_TIERCES_rapport.md` § 6.4) : `src/lib.rs` l. 6 à 9 annonce un code dérivé de l'abstraction d'accessibilité de Chromium (« The Chromium Authors »), sous une licence « BSD-style » renvoyant à un fichier `LICENSE.chromium` absent de l'archive ; `src/geometry.rs` l. 6 à 10, un code dérivé de kurbo (Apache-2.0 ou MIT) ; l'archive ne contient aucun fichier de licence |
+| accesskit | 0.25.2 | MIT OR Apache-2.0 | TX | ajout du 2026-12-06 (`research/reports/NOTICES_TIERCES_rapport.md` § 6.4) : `src/lib.rs` l. 6 à 9 annonce un code dérivé de l'abstraction d'accessibilité de Chromium (« The Chromium Authors »), sous une licence « BSD-style » renvoyant à un fichier `LICENSE.chromium` absent de l'archive ; `src/geometry.rs` l. 6 à 10, un code dérivé de kurbo (Apache-2.0 ou MIT) ; l'archive ne contient aucun fichier de licence ; textes repris au dépôt d'origine le 2026-12-26 (§ 3) |
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | TX, FFI, CLI |  |
 | ahash | 0.8.15 | MIT OR Apache-2.0 | TX |  |
 | allocator-api2 | 0.2.22 | MIT OR Apache-2.0 | TX |  |

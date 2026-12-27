@@ -96,7 +96,7 @@ trouvé à la lecture.
 
 macOS : essayée le 2026-12-24 sur un Mac Intel (`x86_64-apple-darwin`) sous macOS 10.15, avec
 clang 12 des outils en ligne de commande d'Apple : 63 essais réussis, 0 en échec, 0 ignoré, programmes C et
-C++ compris (TEST, IND-I2-46). Rien n'est livré pour macOS. Mac à puce Apple
+C++ compris (TEST, IND-I2-46). Aucune bibliothèque C n'est livrée pour macOS. Mac à puce Apple
 (`aarch64-apple-darwin`) : NOT RUN. Les deux triplets sont
 connus des essais depuis IND-I1-34 (avant, toute cible autre que Windows MSVC et Linux x86_64 ou
 aarch64 recevait `x86_64-apple-darwin`, ce qui aurait compilé le programme C pour x86_64 sur un

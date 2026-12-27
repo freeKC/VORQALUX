@@ -1320,13 +1320,12 @@ impl RecvState {
             }
         }
         let running = self.running();
-        ui.label(
-            RichText::new(
-                "Filmez l'écran émetteur avec une webcam de cet ordinateur : le fichier est \
-                 reconstruit et vérifié ici. Rien n'est renvoyé à l'émetteur.",
-            )
-            .color(brand::MUTED_DARK),
+        let intro = crate::system::reception_hint(
+            plain::CAMERA_RECEPTION,
+            "Filmez l'écran émetteur avec une webcam de cet ordinateur : le fichier est \
+             reconstruit et vérifié ici. Rien n'est renvoyé à l'émetteur.",
         );
+        ui.label(RichText::new(intro).color(brand::MUTED_DARK));
         ui.add_space(8.0);
         ui.strong("1. Caméra et format");
         ui.group(|ui| {
@@ -1460,6 +1459,9 @@ impl RecvState {
             match &self.cameras {
                 None => {
                     ui.label("recherche…");
+                }
+                Some(Err(e)) if crate::system::capture_absent(e) => {
+                    ui.colored_label(brand::ERROR, crate::system::NOT_AVAILABLE);
                 }
                 Some(Err(e)) => {
                     ui.colored_label(brand::ERROR, e);
@@ -2511,7 +2513,18 @@ mod tests {
         out.drop_without_applying_deltas();
         let said = "Réception par la caméra : pas encore disponible sous macOS";
         assert!(shown.contains(said), "{shown}");
+        // L'accueil dit la même chose sous « Recevoir ».
+        let home = crate::system::reception_hint(plain::CAMERA_RECEPTION, plain::RECEIVE_HINT);
+        assert_eq!(home, said);
         for no in [plain::NO_CAMERA, plain::RETRY, "V4L2", "Linux"] {
+            assert!(!shown.contains(no), "{no} : {shown}");
+        }
+        // Outils experts : même réponse, sans webcam promise ni option d'un autre programme.
+        let out = ctx.run_ui(egui::RawInput::default(), |ui| st.ui(ui, true, false));
+        let shown = plain::shapes_text(&out).join("\n");
+        out.drop_without_applying_deltas();
+        assert!(shown.contains(said), "{shown}");
+        for no in ["--sim", "Filmez", "V4L2"] {
             assert!(!shown.contains(no), "{no} : {shown}");
         }
         assert!(!vq_webcam_rx::camera::FORMATS.contains(&"grey"));

@@ -346,7 +346,8 @@ fn implicit_gui_args(
 }
 
 fn main() -> ExitCode {
-    let args = implicit_gui_args(std::env::args_os().collect(), std::path::Path::is_file);
+    let args = system::launch_args(std::env::args_os().collect());
+    let args = implicit_gui_args(args, std::path::Path::is_file);
     // Console : uniquement si une sous-commande est donnée (le mode graphique n'en a pas).
     let gui_only = args.len() == 1 || args.get(1).is_some_and(|a| a == "gui");
     if !gui_only {
@@ -1595,7 +1596,7 @@ mod tests {
         assert_eq!(gui.matches("(self.ask_screen)(").count(), 1);
     }
 
-    /// Entrée de menu de Linux (fichier de données, installée par rien à ce jour) : clés exigées par la
+    /// Entrée de menu de Linux (fichier de données, installé par les paquets) : clés exigées par la
     /// norme, commande que ce programme accepte, avec un fichier comme sans, et nom de fenêtre que winit
     /// donne (celui de l'exécutable).
     #[test]
@@ -1614,7 +1615,8 @@ mod tests {
         assert_eq!(get("StartupWMClass"), env!("CARGO_BIN_NAME"));
         // Aucune catégorie de logiciel réseau.
         assert_eq!(get("Categories"), "Utility;");
-        assert!(get("MimeType").ends_with(';'));
+        // Aucun type déclaré : VORQALUX deviendrait l'application par défaut des fichiers inconnus.
+        assert!(!keys.iter().any(|(k, _)| *k == "MimeType"));
         let exec: Vec<&str> = get("Exec").split(' ').collect();
         assert_eq!(exec, [env!("CARGO_BIN_NAME"), "gui", "%f"]);
         // Sans fichier, le bureau retire `%f` ; avec, il le remplace par un chemin en un argument.

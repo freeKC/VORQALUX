@@ -31,8 +31,8 @@ Un seul exécutable, `vq-webcam-rx.exe`, copiable tel quel sur un autre ordinate
 Pack). Il importe `VCRUNTIME140.dll` (Visual C++ 2015-2022, présent sur la plupart des
 postes) ; pour un exécutable qui ne l'importe pas, construire avec
 `RUSTFLAGS="-C target-feature=+crt-static"` dans un répertoire cible à part. Hors Windows, le
-programme compile et la source simulée fonctionne ; la capture n'est pas livrée (sous Linux, voir plus
-bas ; ailleurs, elle répond « capture non disponible sur cette plateforme »).
+programme compile et la source simulée fonctionne ; la capture sous Linux est décrite plus
+bas (ailleurs, elle répond « capture non disponible sur cette plateforme »).
 
 Accès à la caméra : Paramètres > Confidentialité et sécurité > Caméra > « Autoriser les
 applications de bureau à accéder à votre caméra ». Sans cet accès, `--list` ne voit aucune
@@ -124,10 +124,11 @@ décodage, sans effet sur le décodage).
 * Code non sûr confiné au module `src/mf.rs` (sous Linux : `src/linux.rs`), chaque bloc justifié ;
   le reste du paquet est sous `unsafe_code = "deny"`.
 
-## Capture sous Linux (V4L2) : écrite, jamais essayée sur une webcam, non livrée
+## Capture sous Linux (V4L2) : jamais essayée sur une vraie webcam
 
-Le code est là pour préparer un essai (IND-I2-42). Il n'a tourné que contre un faux pilote ; aucune
-version n'est publiée pour Linux et rien ne dit encore qu'une vraie webcam se comporte ainsi.
+Ce code (IND-I2-42) est celui de l'écran Recevoir de l'application Linux 0.3.4. Il n'a tourné que contre un
+faux pilote ; rien ne dit encore qu'une vraie webcam se comporte ainsi. L'outil `vq-webcam-rx` lui-même
+n'est pas livré pour Linux.
 
 * `src/v4l2.rs` porte la logique, sans code non sûr, et ses essais tournent sur tout système ;
   `src/linux.rs` fait les appels du noyau (Linux 64 bits).
