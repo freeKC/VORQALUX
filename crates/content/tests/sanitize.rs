@@ -99,6 +99,11 @@ fn long_names_are_bounded() {
     let out = assert_safe(&ext);
     assert_eq!(out.len(), MAX_NAME_BYTES);
 
+    // Nom de périphérique découvert par la troncature.
+    let nul = |end: &str| format!("nul{}{end}", " ".repeat(130));
+    assert_eq!(assert_safe(&nul("x")), "_nul");
+    assert_eq!(assert_safe(&nul("x.txt")), "_nul.txt");
+
     // Composants nombreux.
     let deep = "../".repeat(10_000) + "f";
     assert_eq!(assert_safe(&deep), "f");

@@ -15,6 +15,9 @@ fin de document.
 Précision du 2026-12-23 (ABI 3.2, des valeurs changées sans changement de signature ; fusionnée
 dans `main` le 2026-12-23, `bf44e13`) : section « Précision du 2026-12-23 » en fin de document.
 
+Précision du 2026-12-28 (ABI 3.3, une fonction JNI de plus dans `RxNative`) : section
+« Précision du 2026-12-28 » en fin de document.
+
 ## Contexte
 
 L'étape MIG-10 du plan de migration (`docs/product/SDK_ARCHITECTURE.md` § 17) doit donner une
@@ -184,7 +187,9 @@ complète la décision 10.
   des deux côtés à la fois passe. Une liste figée des signatures, comparée par cet essai (un
   changement y deviendrait visible), viendra avec l'ABI 3.1.
 - État : poignées communes LUES dans le code ; VORQALUX n'a pas construit `libvorqalux_rx.so` pour
-  Android et ne les a pas essayées dans un processus Android (NOT RUN de notre côté).
+  Android et ne les a pas essayées dans un processus Android (NOT RUN de notre côté). Au
+  2026-12-27 : bibliothèque construite pour Android (`tools/build-android-sdk-libs.sh`), toujours
+  pas essayée dans un processus Android.
 
 ## Précision du 2026-12-21 : ABI 3.1, des ajouts seulement
 
@@ -317,3 +322,23 @@ Essais : `version_and_abi_check`, `version_and_identity`,
 `complete_means_received_and_finished_means_finalized`, sous Windows avec MSVC ; suite Linux (gcc 15.2)
 passée sur `681052d` (relevé du pilote). NOT RUN :
 XCTest de l'iPhone (pas de Mac ; la suite demande une mineure « au moins » : seul un commentaire y change).
+
+## Précision du 2026-12-28 : ABI 3.3, une fonction JNI ajoutée à `RxNative`
+
+**`VQ_ABI_MINOR` vaut 3**, pour les deux bibliothèques (une seule paire majeure.mineure) ;
+`VQ_ABI_EXPERIMENTAL` reste à 1. Le SDK Kotlin dit si un contenu reçu est un fichier, un texte ou un lien
+(ADR 0019) ; il lui fallait la règle que l'interface C rend depuis la 3.1.
+
+- Un ajout seulement : `RxNative` passe de 19 à 20 fonctions. `nativeClassifyDelivered(String, byte[])` rend
+  la réponse JSON de `vqrx_classify_delivered`, par la même fonction du cœur
+  (`receiver::classify_delivered_json`). Liste figée complétée d'une ligne ; aucune autre signature ne change.
+- Aucune fonction `vqrx_` ni `vqtx_`, aucune structure, aucune valeur ni macro ne change hors
+  `VQ_ABI_MINOR`. Rien ne change à l'émission.
+- Conforme à la règle du 2026-12-20 : l'ajout est annoncé par le numéro d'ABI et par le `CHANGELOG.md`. Un
+  intégrateur qui compile `RxNative.kt` demande `nativeCheckAbi(3, 3)` s'il emploie cette fonction.
+- `vqrx_check_abi` et `vqtx_check_abi` acceptent 3.0 à 3.3. Un hôte de la 3.2, dont l'application iPhone,
+  n'a rien à changer. Le SDK Kotlin demande la 3.3 au lieu de la 3.0 : une bibliothèque plus ancienne est
+  refusée au premier emploi (`E_ABI_MISMATCH`).
+- État : TEST sous Windows avec MSVC et sur la JVM d'un PC ; bibliothèques Android construites et contrôlées
+  (`tools/build-android-sdk-libs.sh` : 20 symboles JNI), jamais chargées. NOT RUN : Linux, macOS, XCTest de l'iPhone,
+  tout appareil Android. Rien de publié sous ce numéro.

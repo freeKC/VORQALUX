@@ -2,6 +2,7 @@ package com.vorqalux.sdk
 
 import com.vorqalux.sdk.internal.RxNative
 import java.io.File
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicLong
 
@@ -14,8 +15,8 @@ import java.util.concurrent.atomic.AtomicLong
  * interrompue est offerte de nouveau ([Offer.resumable]) et ne reprend qu'avec l'accord.
  *
  * Fils : toutes les méthodes sont sûres entre fils. [submitFrame] (fil caméra) n'attend jamais le
- * traitement ; [pendingOffer], [progress], [snapshotJson] sont courtes ; [pause], [complete] et
- * [close] sont BLOQUANTES (jamais sur le fil d'interface). Après [close], [submitFrame] rend
+ * traitement ; [pendingOffer], [progress], [snapshotJson] sont courtes ; [pause], [complete],
+ * [deliveredContent] (lecture du fichier) et [close] sont BLOQUANTES (jamais sur le fil d'interface). Après [close], [submitFrame] rend
  * [SubmitOutcome.CLOSED] (pas d'exception sur le fil caméra) ; les autres méthodes lèvent
  * [VorqaluxException] `E_INVALID_HANDLE`.
  *
@@ -275,6 +276,35 @@ class VorqaluxReceiver private constructor(handle: Long) : AutoCloseable {
         val s = RxNative.nativeLastStatus()
         if (s == VqStatus.E_NOT_COMPLETE) return null
         throw Vorqalux.rxError(s)
+    }
+
+    /**
+     * Sens du fichier publié (après [complete]) : fichier, texte ou lien ; `null` si aucun fichier n'est
+     * publié. Un fichier n'est publié qu'une fois vérifié, SHA-256 relu égal au manifeste. BLOQUANTE :
+     * relit au plus [DeliveredContent.HEAD_BYTES] octets ; [VorqaluxException] `E_IO` si le fichier ne se
+     * lit plus (déplacé par l'application, par exemple). N'ouvre rien : voir [DeliveredContent].
+     */
+    @Throws(VorqaluxException::class)
+    fun deliveredContent(): DeliveredContent? {
+        val file = finalFile() ?: return null
+        val head = try {
+            readHead(file)
+        } catch (e: IOException) {
+            throw VorqaluxException(VqStatus.E_IO, "fichier publié illisible : ${e.message}")
+        }
+        // Le fichier publié porte le nom assaini (`final_file.safe_name` du bilan).
+        return DeliveredContent.classify(file.name, head)
+    }
+
+    private fun readHead(file: File): ByteArray = file.inputStream().use { input ->
+        val buf = ByteArray(DeliveredContent.HEAD_BYTES)
+        var n = 0
+        while (n < buf.size) {
+            val r = input.read(buf, n, buf.size - n)
+            if (r < 0) break
+            n += r
+        }
+        buf.copyOf(n)
     }
 
     /** Fermeture (BLOQUANTE) : données durables, magasin libéré ; idempotente. */

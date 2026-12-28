@@ -1,9 +1,9 @@
 # SDK Kotlin de VORQALUX (`com.vorqalux.sdk`), EXPÉRIMENTAL
 
 Module Android `:sdk` (bibliothèque AAR) au-dessus des bibliothèques natives `vorqalux_rx`
-(réception) et `vorqalux_tx` (émission), par JNI, ABI 3 expérimentale : le SDK demande la 3.0 au
-moins, les bibliothèques du dépôt sont en 3.2 (`docs/adr/0018-abi-c-experimentale.md`, même
-numéro d'ABI que l'interface C `vorqalux.h`).
+(réception) et `vorqalux_tx` (émission), par JNI, ABI 3 expérimentale (`docs/adr/0018-abi-c-experimentale.md`,
+même numéro d'ABI que l'interface C `vorqalux.h`) : le SDK demande la 3.3 au moins, celle des
+bibliothèques du dépôt, et refuse une bibliothèque plus ancienne au premier emploi (`E_ABI_MISMATCH`).
 L'application VORQALUX (`:app`) n'en dépend PAS encore : elle garde son JNI historique jusqu'à
 la bascule (étape MIG-10f).
 
@@ -14,6 +14,12 @@ la bascule (étape MIG-10f).
   `confirm(sessionId)` (rien n'est écrit sans accord ; une session interrompue revient comme offre
   `resumable` et ne reprend qu'avec l'accord), `progress()`, `complete()`, `finalFile()`,
   `close()`. Sessions persistées : `sessionsJson`, `deleteSession`.
+- Savoir si le contenu reçu est un fichier, un texte ou un lien (ADR 0019) : après `complete()`,
+  `deliveredContent()` rend `DeliveredContent.File`, `DeliveredContent.Text` (`text` à copier,
+  `display` à montrer) ou `DeliveredContent.Link` (`url`, `host`), ou `null` si aucun fichier n'est
+  publié ; `DeliveredContent.classify(nom, octets)` pour un contenu déjà lu. Règle du moteur, celle de
+  `vqrx_classify_delivered` ; le SDK n'ouvre aucun lien : l'application l'ouvre sur un geste, avec
+  l'adresse que rend `DeliveredContent.recheckLink(url)` dans ce geste.
 - Émettre un fichier : `VorqaluxSender.create()`, `prepareFile` ou `prepareBytes`,
   `start(réglages, VorqaluxSender.Surface(...))` qui rend la `FrameLayout` à dessiner, puis à
   chaque rafraîchissement `stage(tampon)` (fil de travail), `commit()` et `onVsync(instant)` (fil
@@ -29,16 +35,35 @@ Règle des fils : chaque objet est sûr entre fils ; les méthodes BLOQUANTES (p
 démarrage, pause, finalisation, bilan, fermeture) ne s'appellent jamais depuis le fil
 d'interface ; le détail est dans la documentation de chaque classe.
 
+## Construire l'AAR
+
+```sh
+bash tools/build-android-sdk-libs.sh     # depuis la racine du dépôt
+cd apps/android
+./gradlew --no-daemon :sdk:assembleRelease
+```
+
+- Le script construit `libvorqalux_rx.so` et `libvorqalux_tx.so` pour `arm64-v8a` et `x86_64`
+  (API 26, release) et les livre dans `crates/capi/jniLibs/<abi>/`, non suivi par git. Il contrôle
+  les symboles exportés (`RxNative.kt`, `TxNative.kt`, `crates/capi/rx/jni_rxnative.txt`,
+  `vorqalux.h`), l'alignement sur 16 Kio, le RELRO complet, l'absence d'importation réseau et les
+  dépendances dynamiques, puis écrit un relevé d'empreintes, `empreintes.txt`.
+  `--controle <dossier>` refait ces contrôles seuls. Dossier de construction :
+  `VQ_ANDROID_SDK_TARGET_DIR`.
+- La tâche `syncVqSdkNativeLibs` copie ces bibliothèques dans l'AAR. Elle échoue si le relevé ou
+  l'un des quatre fichiers manque, si un fichier diffère du relevé, ou si une source a changé depuis
+  (crates liées, `Cargo.lock`, `vorqalux.h`, `RxNative.kt`, `TxNative.kt`, le script lui-même) : il
+  faut alors relancer le script, ou ajouter `-Pvq.buildNative=true` à la commande Gradle.
+- La tâche `check<Variante>AarContent` relit l'AAR final : les quatre bibliothèques du relevé, au
+  même SHA-256, et aucune autre. Rapport : `build/reports/vq/aar-<variante>.txt`.
+
+AAR : `sdk/build/outputs/aar/sdk-release.aar`. Les essais JVM, plus bas, ne demandent pas ces
+bibliothèques.
+
 ## Ce qui manque
 
-- Bibliothèques natives Android non empaquetées : l'emplacement prévu est
-  `src/main/jniLibs/<abi>/libvorqalux_rx.so` et `libvorqalux_tx.so` (source par défaut d'AGP),
-  à produire par `cargo ndk -t arm64-v8a --platform 26 -o <dossier> build --release
-  -p vorqalux-capi-rx -p vorqalux-capi-tx` (même forme que `tools/build-android-libs.sh`), puis à
-  copier avec le contrôle d'alignement 16 Kio et de symboles JNI que fait `:app` pour ses
-  bibliothèques. Rien de tel
-  n'est fait dans ce module aujourd'hui : un AAR construit tel quel ne contient pas de `.so`.
-- Aucun essai sur appareil (les essais sont JVM, sur les bibliothèques de la machine hôte) ;
+- Aucun essai sur appareil ni émulateur (les essais sont JVM, sur les bibliothèques de la machine
+  hôte ; celles de l'AAR n'ont jamais été chargées) ;
   aucune publication (Maven) ; aucune caméra ni rendu fournis : l'hôte capture le plan Y et
   dessine le tampon lui-même.
 - ABI expérimentale : noms et structures peuvent encore changer avant une ABI stable.
@@ -48,10 +73,19 @@ d'interface ; le détail est dans la documentation de chaque classe.
 ```sh
 source tools/env.sh
 cargo build -p vorqalux-capi-rx -p vorqalux-capi-tx --offline
+cargo run -p vorqalux-capi-rx --example corpus_n3 --offline -- $CARGO_TARGET_DIR/corpus_n3
 cd apps/android
-VQ_SDK_NATIVE_DIR=$CARGO_TARGET_DIR/debug ./gradlew --offline --no-daemon :sdk:testDebugUnitTest
+VQ_SDK_NATIVE_DIR=$CARGO_TARGET_DIR/debug VQ_SDK_CORPUS_DIR=$CARGO_TARGET_DIR/corpus_n3 \
+  ./gradlew --offline --no-daemon :sdk:testDebugUnitTest
 ```
 
-Sans `VQ_SDK_NATIVE_DIR`, les essais sont ignorés (`skipped`) ; l'étape `sdk-jvm` de
-`tools/ci.sh` les lance et refuse un résultat ignoré. Règles R8 transmises aux applications :
-`consumer-rules.pro` (méthodes natives liées par leur nom).
+`MinimalExamplesTest` contient les exemples d'émission et de réception de moins de 30 lignes que cite
+`docs/sdk/`, et les exécute l'un face à l'autre. `DeliveredContentTest` rejoue les 530 cas de la règle du
+contenu livré (`contenu_livre.bin`, écrit par l'exemple `corpus_n3` à côté des images) et compare les
+réponses, à l'octet, à celles du moteur ; `crates/capi/rx/tests/contenu_livre_c.rs` y compare la fonction C.
+
+`CorpusN3Test` reçoit le corpus commun du croisement des liaisons (`crates/capi/README.md`,
+« Corpus commun ») et compare ses empreintes de décodage à la même référence que Rust et C.
+Sans `VQ_SDK_NATIVE_DIR`, les essais sont ignorés (`skipped`), et sans `VQ_SDK_CORPUS_DIR` ceux du
+corpus et des cas ; l'étape `sdk_jvm` de `tools/ci.sh` les lance et refuse un résultat ignoré. Règles R8
+transmises aux applications : `consumer-rules.pro` (méthodes natives liées par leur nom).

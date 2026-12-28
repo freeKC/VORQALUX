@@ -15,7 +15,8 @@ interroge, sur quoi elle reposera et ce qui reste inconnu, pour que vous puissie
 | Dart / Flutter | Pas visé | Pas visé | `dart:ffi` sur l'interface C, seulement si quelqu'un en a besoin |
 
 Tout le tableau repose sur l'interface C ([c-cpp.md](c-cpp.md)), expérimentale, essayée sous
-Windows et sous Linux et compilée pour l'iPhone, ou sur le SDK Android, encore un premier jet.
+Windows, sous Linux et sur un Mac Intel, et employée par l'application iPhone (ABI 3.2 depuis sa
+version 0.3.3), ou sur le SDK Android, encore un premier jet.
 
 ## Apple
 
@@ -60,3 +61,9 @@ qui fait tourner les essais de conformité, à côté des oracles décrits dans
 
 Une liaison enveloppe le même moteur Rust et ne réimplémente jamais le protocole. Avant d'être
 publiée, elle doit décoder le même matériel d'essai que l'API Rust, avec des résultats identiques.
+
+Ce matériel est un corpus commun de trois réceptions simulées, avec une référence figée
+([`crates/capi/README.md`](../../../crates/capi/README.md), « Corpus commun »). Au 2026-12-28, sur un
+PC Windows, l'interface C, le SDK Kotlin sur la JVM et le module WebAssembly de réception, sous Node,
+rendent exactement les empreintes de décodage de Rust. La liaison Swift de l'application iPhone, .NET
+et Python n'y sont pas.

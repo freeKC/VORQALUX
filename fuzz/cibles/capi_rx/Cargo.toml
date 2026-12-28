@@ -1,0 +1,23 @@
+# Les sources de crates/capi/rx, compilées telles quelles en bibliothèque Rust : le paquet d'origine
+# ne produit qu'une bibliothèque dynamique (cdylib), dont aucune crate Rust ne peut dépendre.
+[package]
+name = "vq-fuzz-capi-rx"
+license = "Apache-2.0"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+name = "vq_fuzz_capi_rx"
+path = "../../../crates/capi/rx/src/lib.rs"
+crate-type = ["rlib"]
+test = false
+doctest = false
+
+[dependencies]
+facade = { package = "vorqalux-rx", path = "../../../crates/vorqalux-rx" }
+vq-abi = { path = "../../../crates/vq-abi" }
+vq-capi = { path = "../../../crates/capi/common" }
+serde_json = "=1.0.154"
+jni = { version = "=0.22.4", default-features = false }

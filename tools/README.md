@@ -9,6 +9,9 @@ après `source tools/env.sh`.
 | `env.sh` | environnement de construction (Rust, Android) ; à sourcer |
 | `ci.sh` | contrôles d'intégration en une commande ; son en-tête liste les étapes |
 | `build-android-libs.sh`, `build-android-tx-libs.sh` | bibliothèques JNI Android de réception et d'émission |
+| `build-android-sdk-libs.sh` | bibliothèques natives du SDK Kotlin (`apps/android/sdk`), leurs contrôles et leur relevé d'empreintes |
+| `build-capi-archive.sh` | archive de l'interface C pour la machine hôte, ses contrôles et son essai de liaison hors du dépôt ; `--conteneur` (Linux) la construit dans Debian 11 ; `--signer` (Windows, macOS) appelle une commande de signature |
+| `conteneur-debian11.sh` | conteneur Debian 11 commun à `build-linux-packages.sh` et `build-capi-archive.sh` ; à sourcer |
 | `build-ios-libs.sh` | bibliothèque de l'application iOS (macOS et Xcode requis) |
 | `build-windows-setup.sh` | installateur Windows de l'application |
 | `build-linux-packages.sh` | paquet `.deb` et archive `.tar.gz` de l'application pour Linux, dans des conteneurs ; son en-tête dit comment |
@@ -19,6 +22,7 @@ après `source tools/env.sh`.
 | `check_links.py`, `test_check_links.py` | liens, chemins et anciens chemins du dépôt, et leurs essais négatifs |
 | `check_chemins_essais.py`, `test_check_chemins_essais.py` | aucune lettre de lecteur en dur (`D:/…`) dans le code Rust, et ses essais négatifs (IND-I1-34) |
 | `empreintes_reference.py` | relevé des empreintes de référence (sorties figées comparées d'une version à l'autre) |
+| `fuzz.sh` | fuzzing des parseurs (`fuzz/`) : une cible ou toutes, sous Linux avec Rust nightly ; `--essais` joue les cibles en Rust stable |
 | `third_party_notices.py` | notices tierces de chaque produit livré |
 | `licences_amont/` | textes de licence repris au dépôt d'origine pour les composants dont l'archive n'en a pas, lus par `third_party_notices.py` |
 | `wasm_smoke.mjs`, `web_tx.mjs`, `web_rx.mjs`, `web_page.mjs`, `web_rx_page.mjs` | contrôles WebAssembly sous Node et dans un navigateur sans tête, appelés par `ci.sh` |

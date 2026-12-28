@@ -144,6 +144,11 @@ pub fn sanitize_name(name: &str) -> String {
             _ => truncate_bytes(&result, MAX_NAME_BYTES).to_string(),
         };
         result = trim_edges(&result).to_string();
+        // La coupe peut laisser un nom réservé que la suite du nom cachait (« nul », des espaces,
+        // puis un autre mot) ; il est alors court : le préfixe tient dans la borne.
+        if is_reserved(&result) {
+            result.insert(0, '_');
+        }
     }
 
     if result.is_empty() {

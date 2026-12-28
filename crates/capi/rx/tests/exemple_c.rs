@@ -11,153 +11,24 @@
 #[path = "../../testsupport/ccomp.rs"]
 mod ccomp;
 
-use std::io::Write;
+#[path = "../../testsupport/corpus_n3.rs"]
+mod corpus_n3;
+
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
 
-use facade::ff1::{ff1_limits, Ff1CodeSet, Ff1Ingest, Ff1Receiver, Ff1ReceiverConfig, FrameInput};
-use facade::runtime::fast::{FastFinal, FastFrame, FastSession, FastSubmit};
-use facade::Receiver;
+use corpus_n3::{hex, receive_in_rust};
 use sha2::{Digest, Sha256};
-use vorqalux_tx::runtime::host::engine::{PixelFormat, Stage, TxEngine, Vsync};
-use vorqalux_tx::runtime::TxPlatform;
 
-const W: u32 = 1280;
-const H: u32 = 800;
-const HZ: f64 = 120.0;
 const SIZE: usize = 100_000;
-/// Configuration commune aux deux réceptions (celle que le programme C passe par `vqrx_config` :
-/// consentement manuel, budget de 1 Gio, réglages avancés).
-const CONFIG: &str = r#"{"input_queue": 4096, "degrade": false, "fingerprint": true,
-    "accept": "manual", "disk_budget_bytes": 1073741824}"#;
-
-fn hex(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{x:02x}")).collect()
-}
 
 fn source() -> Vec<u8> {
-    let mut s = 0x5EED_C0DE_u64;
-    (0..SIZE)
-        .map(|_| {
-            s ^= s << 13;
-            s ^= s >> 7;
-            s ^= s << 17;
-            (s >> 24) as u8
-        })
-        .collect()
+    corpus_n3::source(SIZE)
 }
 
-/// Émet `data` et écrit les états montrés dans `out` (format vqframes) : jusqu'au fichier complet
-/// pour le récepteur hors ligne (n états), puis 2·n de plus (l'accord manuel arrive après le
-/// début). Rend le nombre total d'images.
+/// Images de l'essai : jusqu'au fichier complet pour le récepteur hors ligne (n états), puis 2·n
+/// de plus (l'accord manuel arrive après le début). Rend le nombre total d'images.
 fn emit_frames(data: &[u8], out: &Path, rx_dir: &Path) -> u64 {
-    let engine = TxEngine::new(TxPlatform::PORTABLE);
-    let info = engine.prepare_bytes("source.bin", data.to_vec()).unwrap();
-    let settings = r#"{"program":null,"code":1,"cell":2,"module":8,"render_threads":1,
-        "initial_counter":4294967200}"#;
-    let screen = format!(r#"{{"width":{W},"height":{H},"refresh_hz":{HZ}}}"#);
-    let start = engine.start(settings, &screen, None).unwrap();
-    assert_eq!((start.frame_width, start.frame_height), (W, H));
-    let mut f = std::io::BufWriter::new(std::fs::File::create(out).unwrap());
-    ccomp::vqframes_header(&mut f, W, H).unwrap();
-    let frame = (W * H) as usize;
-    let mut pending = vec![0u8; frame];
-    let mut rx = Ff1Receiver::new(Ff1ReceiverConfig::default());
-    let store = Receiver::open(rx_dir, ff1_limits(start.emission.window)).unwrap();
-    let mut ing = Ff1Ingest::new(store, Ff1CodeSet::Decided);
-    let (mut shown, mut complete_at, mut staged) = (0u64, None::<u64>, false);
-    let mut t = 1_000_000_000u64;
-    while complete_at.is_none_or(|n| shown < 3 * n) {
-        if !staged {
-            match engine
-                .stage(
-                    &mut pending,
-                    PixelFormat::Luma8,
-                    Some(Duration::from_secs(60)),
-                )
-                .unwrap()
-            {
-                Stage::Staged(_) => {
-                    assert!(engine.commit().unwrap());
-                    staged = true;
-                }
-                s => panic!("état attendu : {s:?}"),
-            }
-        }
-        match engine.on_vsync(t).unwrap() {
-            Vsync::Show => {
-                staged = false;
-                shown += 1;
-                f.write_all(&pending).unwrap();
-                if complete_at.is_none() {
-                    let step = rx.push_frame(&FrameInput {
-                        index: shown,
-                        ts: Some(t as i64),
-                        dropped_before: 0,
-                        luma: &pending,
-                        width: W as usize,
-                        height: H as usize,
-                    });
-                    for st in &step.states {
-                        ing.ingest_state(st);
-                    }
-                    let r = ing.receiver_mut();
-                    r.set_time(shown);
-                    if let Some(m) = r.pending_manifest() {
-                        r.confirm(m.manifest_id).unwrap();
-                    }
-                    r.run_until_idle().unwrap();
-                    if r.chunk_counts().verified == info.chunk_count {
-                        complete_at = Some(shown);
-                    }
-                }
-            }
-            Vsync::Keep => {}
-            v => panic!("rafraîchissement inattendu : {v:?}"),
-        }
-        t += (1e9 / HZ) as u64;
-        assert!(shown < 5_000, "fichier jamais complet");
-    }
-    engine.finish("fin des images").unwrap();
-    f.flush().unwrap();
-    shown
-}
-
-/// Même réception en Rust : mêmes images, même cadence (attente du traitement après chaque image),
-/// accord à la première offre vue.
-fn receive_in_rust(frames: &Path, store: &Path) -> FastFinal {
-    let (w, h, images) = ccomp::read_vqframes(frames);
-    let s = FastSession::create(store, CONFIG).unwrap();
-    let mut agreed = false;
-    for (i, img) in images.iter().enumerate() {
-        let r = s.submit(&FastFrame {
-            luma: img,
-            width: w,
-            height: h,
-            row_stride: w,
-            pixel_stride: 1,
-            timestamp_ns: Some(i as i64 * 8_333_333),
-            frame_number: Some(i as u64),
-            dropped_before: None,
-        });
-        assert_eq!(r, FastSubmit::Accepted);
-        let t0 = Instant::now();
-        loop {
-            let v = s.snapshot().unwrap();
-            if v.frames.processed >= v.frames.accepted || t0.elapsed() > Duration::from_secs(60) {
-                if !agreed {
-                    if let Some(m) = v.pending_manifest {
-                        s.confirm(&m.manifest_id).unwrap();
-                        agreed = true;
-                    }
-                }
-                break;
-            }
-            std::thread::sleep(Duration::from_millis(2));
-        }
-    }
-    assert!(agreed, "aucune offre vue");
-    s.finalize().unwrap()
+    corpus_n3::emit_frames("source.bin", data, out, rx_dir, |n| 3 * n, |_, _| true)
 }
 
 /// Bibliothèques à passer à l'éditeur de liens : bibliothèque d'importation sous Windows, la

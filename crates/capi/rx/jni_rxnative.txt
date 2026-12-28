@@ -1,6 +1,8 @@
 # Fonctions JNI de la classe com.vorqalux.sdk.internal.RxNative, exportées par vorqalux_rx :
-# liste FIGÉE de l'ABI 3.2, posée avec la 3.1 et inchangée depuis (précisions du 2026-12-20 et du
-# 2026-12-23 de docs/adr/0018-abi-c-experimentale.md, IND-I1-35 et IND-I1-37). Une ligne par fonction, triée : symbole exporté, une espace, signature JNI
+# liste FIGÉE de l'ABI 3.3, posée avec la 3.1 (19 fonctions, inchangée en 3.2 ; précisions du
+# 2026-12-20 et du 2026-12-23 de docs/adr/0018-abi-c-experimentale.md, IND-I1-35 et IND-I1-37). La 3.3
+# (2026-12-28) y ajoute nativeClassifyDelivered (précision du même jour du même ADR). Une ligne par
+# fonction, triée : symbole exporté, une espace, signature JNI
 # (descripteur de méthode de la JVM : I int, J long, [B byte[], [J long[],
 # Ljava/lang/String; String, Ljava/nio/ByteBuffer; ByteBuffer ; le type rendu après la
 # parenthèse).
@@ -13,6 +15,7 @@
 # du CHANGELOG.md. TxNative n'a pas de liste figée.
 Java_com_vorqalux_sdk_internal_RxNative_nativeAbiVersion ()I
 Java_com_vorqalux_sdk_internal_RxNative_nativeCheckAbi (II)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeClassifyDelivered (Ljava/lang/String;[B)Ljava/lang/String;
 Java_com_vorqalux_sdk_internal_RxNative_nativeConfirm (J[B)I
 Java_com_vorqalux_sdk_internal_RxNative_nativeDeleteSession (Ljava/lang/String;[B)I
 Java_com_vorqalux_sdk_internal_RxNative_nativeDestroy (J)I

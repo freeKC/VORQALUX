@@ -40,6 +40,8 @@
   "site_data": "site/data/targets.json",
   "minimal_examples": {
     "send": "crates/vorqalux-tx/examples/send_states.rs",
-    "receive": "crates/vorqalux-rx/examples/receive_states.rs"
+    "receive": "crates/vorqalux-rx/examples/receive_states.rs",
+    "kotlin_send": "apps/android/sdk/src/test/java/com/vorqalux/sdk/MinimalExamplesTest.kt",
+    "kotlin_receive": "apps/android/sdk/src/test/java/com/vorqalux/sdk/MinimalExamplesTest.kt"
   }
 }

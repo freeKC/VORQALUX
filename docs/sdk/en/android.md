@@ -1,9 +1,9 @@
 # Android
 
 The Kotlin SDK, `com.vorqalux.sdk`, is a first draft: it sends and receives a file on a PC's JVM,
-but no app uses it yet and it does not ship the native libraries for a phone. This page shows the
-code that works today, what is missing before an app can depend on it, and what the VORQALUX app
-itself uses in the meantime.
+and its AAR carries the native libraries for Android, but it has never run on a device and no app
+uses it yet. This page shows the code that works today, what is missing before an app can depend
+on it, and what the VORQALUX app itself uses in the meantime.
 
 [Overview](index.md) · [Rust](rust.md) · [C and C++](c-cpp.md) · Android · [Web](web.md) ·
 [Other platforms](other-platforms.md) · [Protocol](protocol.md) · [Reference](reference.md)
@@ -16,7 +16,7 @@ itself uses in the meantime.
 | VORQALUX app (version 0.3.5, on Google Play since 2026-12-23) | Internal JNI bridge `libvq_ffi_tx.so`, class `com.vorqalux.receiver.tx.TxNative` | Internal JNI bridge `libvq_ffi.so`, class `com.vorqalux.receiver.core.NativeCore` |
 
 The SDK calls the same libraries as the C interface, `vorqalux_rx` and `vorqalux_tx`, through JNI,
-with the same experimental ABI 3.2 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
+with the same experimental ABI 3.3 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
 bridges are tied to its package names and will go once the app moves to the SDK.
 
 Since 2026-12-20, part of this binding belongs to the ABI of `vorqalux_rx`: the name of the
@@ -33,18 +33,87 @@ word `internal` in the package, an app can compile
 tag, and rely on `vqrx_check_abi` (or `nativeCheckAbi`), which refuses a library of another major
 version or of an older minor one. A test checks that the Kotlin declarations and the Rust
 functions have the same names and JNI types. Since ABI 3.1 it also compares them with a frozen
-list, `crates/capi/rx/jni_rxnative.txt`: the symbol and JNI signature of each of the 19 functions
+list, `crates/capi/rx/jni_rxnative.txt`: the symbol and JNI signature of each of the 20 functions
 of `RxNative`. A signature change, even one made on both sides at once, therefore fails the test
 until the list is edited by hand, together with the ABI number and the changelog. `TxNative` has
-no frozen list. Versions 3.1 and 3.2 changed no function of `RxNative`. The shared handles are read in the
-code; this project has not built `libvorqalux_rx.so` for
-Android, so it has not tried them on a device.
+no frozen list. Versions 3.1 and 3.2 changed no function of `RxNative`; version 3.3
+(2026-12-28) adds one, `nativeClassifyDelivered`. The SDK asks for 3.3: it refuses an older library on
+first use, with a `VorqaluxException` whose code is `E_ABI_MISMATCH`. The shared handles are read in the code; `libvorqalux_rx.so` has been built for Android since 2026-12-27, but this project has not
+loaded it on a device yet.
 
 ## What works today
 
-This is the SDK's JVM test: it sends a 100 000-byte file and receives it in the same process, state
+Sending a file. The screen is yours: `nextVsync` waits for the next refresh, `draw` copies the image.
+
+<!-- snippet: apps/android/sdk/src/test/java/com/vorqalux/sdk/MinimalExamplesTest.kt#kotlin_send -->
+```kotlin
+/**
+ * Émet [file] jusqu'à ce que [nextVsync] rende `null` (arrêt voulu). [nextVsync] attend le
+ * rafraîchissement suivant et rend son instant ; [draw] copie l'image à l'écran, sans mise à l'échelle.
+ * Une application appelle `stage` sur un autre fil que celui de l'affichage.
+ */
+fun send(
+    file: File,
+    surface: VorqaluxSender.Surface,
+    nextVsync: () -> Long?,
+    draw: (ByteBuffer, VorqaluxSender.FrameLayout) -> Unit,
+) {
+    VorqaluxSender.create().use { tx ->
+        tx.prepareFile(file)
+        val frame = tx.start(null, surface) // null : réglages par défaut
+        val image = ByteBuffer.allocateDirect(frame.frameWidth * frame.frameHeight) // un octet par pixel
+        var ready = false
+        while (true) {
+            val vsync = nextVsync() ?: break
+            if (!ready && tx.stage(image) == VorqaluxSender.StageOutcome.STAGED) ready = tx.commit()
+            if (tx.onVsync(vsync) == VorqaluxSender.VsyncAction.SHOW) {
+                draw(image, frame)
+                ready = false
+            }
+        }
+        tx.halt()
+    }
+}
+```
+
+Receiving a file. The camera is yours: `nextImage` returns a Y plane, `accept` asks the person.
+
+<!-- snippet: apps/android/sdk/src/test/java/com/vorqalux/sdk/MinimalExamplesTest.kt#kotlin_receive -->
+```kotlin
+/**
+ * Reçoit un fichier dans [store]. [nextImage] rend l'image suivante de la caméra, ou `null` pour
+ * arrêter ; [accept] montre le nom et la taille et demande l'accord ; [received] reçoit le fichier
+ * vérifié et son sens : fichier, texte ou lien.
+ */
+fun receive(
+    store: File,
+    nextImage: () -> CameraImage?,
+    accept: (VorqaluxReceiver.Offer) -> Boolean,
+    received: (File, DeliveredContent) -> Unit,
+) {
+    VorqaluxReceiver.open(store, VorqaluxReceiver.Config(diskBudgetBytes = 1L shl 30)).use { rx ->
+        var offer: VorqaluxReceiver.Offer? = null
+        while (rx.progress().state != 6) { // 6 : VQRX_STATE_COMPLETE, fichier reçu et vérifié
+            val image = nextImage() ?: break
+            rx.submitFrame(image.luma, image.width, image.height, image.rowStride, image.timestampNs)
+            if (offer == null) {
+                offer = rx.pendingOffer() ?: continue
+                if (!accept(offer)) return
+                rx.confirm(offer.sessionId) // rien n'est écrit avant
+            }
+        }
+        if (rx.complete().passed) received(rx.finalFile()!!, rx.deliveredContent()!!)
+    }
+}
+```
+
+`CameraImage` is a small class of the example: the Y plane in a direct buffer, its dimensions and the
+sensor timestamp. The tests in the same file run these two functions against each other, on a PC's
+JVM, with no screen and no camera; the `sdk_jvm` step of `tools/ci.sh` runs them.
+
+Here is a fuller test: it sends a 100 000-byte file and receives it in the same process, state
 by state, as a perfect camera would. The assertions are the test's; `settings` is a JSON object of
-emission settings defined in the test class. The `sdk_jvm` step of `tools/ci.sh` runs it.
+emission settings defined in the test class. The same step runs it.
 
 <!-- snippet: apps/android/sdk/src/test/java/com/vorqalux/sdk/SdkJvmTest.kt from="VorqaluxSender.setClockAnchor(System.nanoTime())" to="rx.close()" -->
 ```kotlin
@@ -124,7 +193,7 @@ and `finalFile`. Both objects are `AutoCloseable`. Errors come as a `VorqaluxExc
 `code` is the C status code. Preparing, starting, pausing, completing and closing block: keep
 them off the main thread.
 
-To run it on a PC:
+To run these tests on a PC:
 
 ```sh
 cargo build -p vorqalux-capi-rx -p vorqalux-capi-tx
@@ -132,12 +201,66 @@ cd apps/android
 VQ_SDK_NATIVE_DIR=<cargo target directory>/debug ./gradlew :sdk:testDebugUnitTest
 ```
 
+## Recognize a received text or link
+
+After `complete`, `deliveredContent` tells whether the published file is an ordinary file, a short
+text or a single link. The rule is the one of `vqrx_classify_delivered`
+([c-cpp.md](c-cpp.md#recognize-a-received-text-or-link)): the SDK calls the same code and has no rule
+of its own. For a name and bytes you already hold, call `DeliveredContent.classify`.
+
+<!-- snippet: apps/android/sdk/src/test/java/com/vorqalux/sdk/MinimalExamplesTest.kt#kotlin_content -->
+```kotlin
+/** Ce qu'un écran montre : jamais le texte brut, l'hôte d'un lien avant son adresse. */
+fun describe(content: DeliveredContent): String = when (content) {
+    DeliveredContent.File -> "Fichier reçu"
+    is DeliveredContent.Text -> "Texte reçu : ${content.display}" // « Copier » emploie content.text
+    is DeliveredContent.Link -> "Lien reçu\n${content.host}\n${content.url}"
+}
+
+/** Dans le geste « Ouvrir le lien », et nulle part ailleurs : [open] ne reçoit qu'une adresse revalidée. */
+fun onOpenLink(shown: DeliveredContent.Link, open: (String) -> Unit) {
+    val link = DeliveredContent.recheckLink(shown.url)
+    if (link != null && link.host == shown.host) open(link.url)
+}
+```
+
+Show `display`, copy `text`: in `display`, control, invisible and writing direction characters are
+replaced by U+FFFD. A text can hold 65,536 characters, or be made of blanks only: bound what you
+display.
+
+The SDK never opens a link. A `Link` is an `http` or `https` address that follows the grammar of the
+rule, not an opinion on whether the site can be trusted, and nothing tells who sent it. Show the host
+alone on its line, then the whole address, and open only on a gesture, with the address `recheckLink`
+returns within that gesture. Other schemes (`javascript:`, `file:`, `intent:`…) give a text, never a
+link.
+
+The test `DeliveredContentTest` replays the 530 cases of the engine's rule and gets, byte for byte,
+the answers the C function is compared with too.
+
+## Building the AAR
+
+```sh
+bash tools/build-android-sdk-libs.sh
+cd apps/android
+./gradlew :sdk:assembleRelease
+```
+
+The script needs Rust with the `aarch64-linux-android` and `x86_64-linux-android` targets,
+`cargo-ndk` and the NDK. It builds `libvorqalux_rx.so` and `libvorqalux_tx.so` for `arm64-v8a` and
+`x86_64` (API 26), then checks them: exported symbols equal to `RxNative`, `TxNative` and
+`vorqalux.h`, segments aligned for 16 KiB pages, full RELRO, no imported network function,
+dependencies limited to the Android system. The AAR,
+`sdk-release.aar`, in the folder `build/outputs/aar` of the module, holds the four files. Gradle
+refuses to build it if one of them is missing or if the sources have changed since they were built.
+
+These checks read the files. They do not say that the SDK works on a phone: no Android device or
+emulator has loaded these libraries yet.
+
 ## What is missing before an app can use it
 
-The module does not package `libvorqalux_rx.so` and `libvorqalux_tx.so` for Android, so an AAR
-built today holds no native code; nothing has been tried on a device; nothing is published to a
-Maven repository. The SDK captures no camera image and draws nothing: your app gives it the Y
-plane and draws the buffer. The minimum Android version declared by the module is API 26.
+Nothing has been tried on a device, and nothing is published to a Maven repository: the AAR is
+built from the repository. The SDK captures no camera image and draws nothing: your app gives it
+the Y plane and draws the buffer. The minimum Android version declared by the module is API 26.
 
 ## Lessons from the app
 

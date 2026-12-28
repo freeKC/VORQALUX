@@ -4,7 +4,7 @@ import java.nio.ByteBuffer
 
 /**
  * Fonctions natives de RÉCEPTION (bibliothèque `vorqalux_rx`, symboles
- * `Java_com_vorqalux_sdk_internal_RxNative_*`, ABI 3.2 EXPÉRIMENTALE, ADR 0018). Interne au SDK :
+ * `Java_com_vorqalux_sdk_internal_RxNative_*`, ABI 3.3 EXPÉRIMENTALE, ADR 0018). Interne au SDK :
  * les applications emploient [com.vorqalux.sdk.VorqaluxReceiver].
  *
  * Aucune de ces fonctions ne lève d'exception : un code négatif de la table unique
@@ -55,6 +55,14 @@ internal object RxNative {
     @JvmStatic external fun nativeFinalize(handle: Long, out: LongArray, sha256: ByteArray, sessionId: ByteArray): Int
     @JvmStatic external fun nativeResultJson(handle: Long): String?
     @JvmStatic external fun nativeFinalPath(handle: Long): String?
+
+    /**
+     * Sens d'un fichier livré et vérifié : la réponse JSON de `vqrx_classify_delivered` (schéma
+     * `vorqalux-delivered-1`), sans poignée ; [head] : le fichier entier, ou ses 65 537 premiers octets
+     * au moins. Depuis l'ABI 3.3.
+     */
+    @JvmStatic external fun nativeClassifyDelivered(name: String, head: ByteArray): String?
+
     @JvmStatic external fun nativeSessionsJson(storageRoot: String): String?
     @JvmStatic external fun nativeDeleteSession(storageRoot: String, sessionId: ByteArray): Int
 }

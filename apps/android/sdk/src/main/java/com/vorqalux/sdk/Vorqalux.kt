@@ -27,8 +27,11 @@ object Vorqalux {
     /** Majeur de l'ABI attendue (un seul espace de numéros avec l'interface C `vorqalux.h`). */
     const val ABI_MAJOR = 3
 
-    /** Mineur minimal attendu. */
-    const val ABI_MINOR = 0
+    /**
+     * Mineur minimal attendu : 3.3, première ABI qui porte toutes les fonctions natives déclarées par
+     * ce SDK. Une bibliothèque plus ancienne est refusée au premier emploi (`E_ABI_MISMATCH`).
+     */
+    const val ABI_MINOR = 3
 
     /**
      * Propriété système (JVM de bureau, essais) : dossier des bibliothèques natives ; absente,
@@ -54,9 +57,14 @@ object Vorqalux {
     internal fun loadRx() {
         if (rxLoaded) return
         load("vorqalux_rx")
-        val s = RxNative.nativeCheckAbi(ABI_MAJOR, ABI_MINOR)
-        if (s != VqStatus.OK) throw VorqaluxException(s, RxNative.nativeLastError() ?: "ABI")
+        requireRxAbi(ABI_MINOR)
         rxLoaded = true
+    }
+
+    /** Refuse la bibliothèque de réception chargée si son ABI est plus ancienne que [ABI_MAJOR].[minMinor]. */
+    internal fun requireRxAbi(minMinor: Int) {
+        val s = RxNative.nativeCheckAbi(ABI_MAJOR, minMinor)
+        if (s != VqStatus.OK) throw VorqaluxException(s, RxNative.nativeLastError() ?: "ABI")
     }
 
     /** Charge `vorqalux_tx` et vérifie son ABI (une fois). */
@@ -65,9 +73,14 @@ object Vorqalux {
     internal fun loadTx() {
         if (txLoaded) return
         load("vorqalux_tx")
-        val s = TxNative.nativeCheckAbi(ABI_MAJOR, ABI_MINOR)
-        if (s != VqStatus.OK) throw VorqaluxException(s, TxNative.nativeLastError() ?: "ABI")
+        requireTxAbi(ABI_MINOR)
         txLoaded = true
+    }
+
+    /** Comme [requireRxAbi], pour la bibliothèque d'émission. */
+    internal fun requireTxAbi(minMinor: Int) {
+        val s = TxNative.nativeCheckAbi(ABI_MAJOR, minMinor)
+        if (s != VqStatus.OK) throw VorqaluxException(s, TxNative.nativeLastError() ?: "ABI")
     }
 
     /** Identité de la bibliothèque de réception (JSON : version, ABI, `experimental`). */

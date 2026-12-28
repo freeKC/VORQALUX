@@ -33,13 +33,14 @@
 # Code de retour : 0 si tout est produit, 1 sinon, 64 pour un usage incorrect.
 set -Eeuo pipefail
 
-# Images de base : version amd64, désignée par son empreinte.
-BASE_CONSTRUCTION="docker.io/library/debian:11-slim@sha256:70509c95d1857a3704c0a5d92ee2e0adac95f612a9386889d70760bfd7c1ebba"
+# Conteneur Debian 11 (BASE_CONSTRUCTION, GLIBC_MAX) et commandes podman, communs avec
+# tools/build-capi-archive.sh.
+# shellcheck source=tools/conteneur-debian11.sh
+source "$(dirname "${BASH_SOURCE[0]}")/conteneur-debian11.sh"
+# Image de base de la seconde étape : version amd64, désignée par son empreinte.
 BASE_PAQUETS="docker.io/library/debian:13-slim@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea"
 # Version de Rust, celle des autres constructions du projet.
 RUST=1.100.1
-# glibc de la première : l'exécutable ne doit rien demander de plus récent.
-GLIBC_MAX=2.31
 CIBLE=x86_64-unknown-linux-gnu
 
 # Bibliothèques chargées à l'exécution (dlopen) : nom cherché dans l'exécutable, paquet Debian (même nom
@@ -293,7 +294,6 @@ done
 cd "$depot" || exit 1
 # shellcheck disable=SC1091
 source tools/env.sh > /dev/null 2>&1 || true
-read -r -a podman <<< "${PODMAN:-podman}"
 for o in "${podman[0]}" cargo rustc git python3; do
   command -v "$o" > /dev/null 2>&1 || echec "$o introuvable"
 done
@@ -321,35 +321,19 @@ mkdir -p "$sortie" && sortie="$(cd "$sortie" && pwd -P)" || echec "dossier de so
 livrables=("vorqalux_${version}_amd64.deb" "vorqalux-$version-linux-x86_64.tar.gz" SHA256SUMS)
 for f in "${livrables[@]}"; do rm -f "$sortie/$f"; done
 
-# Images : base désignée par son empreinte, paquets de l'archive datée que l'image cite elle-même.
-reseau=(); [ -z "${RESEAU:-}" ] || reseau=(--network "$RESEAU")
-image() { # nom, base, commande qui choisit l'archive datée, paquets
-  dire "image $1"
-  "${podman[@]}" build -q "${reseau[@]}" -t "localhost/$1" - << FIN || echec "image $1"
-FROM $2
-RUN $3 \\
- && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/90date \\
- && apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $4 \\
- && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
-FIN
-}
-image vorqalux-construction "$BASE_CONSTRUCTION" \
-  "sed -i -e 's/^deb /#deb /' -e 's/^# deb http/deb http/' /etc/apt/sources.list && grep -q '^deb http://snapshot' /etc/apt/sources.list" \
-  "gcc libc6-dev binutils dpkg-dev"
+image_construction
 image vorqalux-paquets "$BASE_PAQUETS" \
   "sed -i -e '/^URIs:/d' -e 's/^# http/URIs: http/' /etc/apt/sources.list.d/debian.sources && grep -q '^URIs: http://snapshot' /etc/apt/sources.list.d/debian.sources" \
   "python3 git librsvg2-bin desktop-file-utils lintian"
 
 dans() { # image, étape
-  "${podman[@]}" run --rm --network none --log-driver=none --security-opt label=disable \
-    -v "$depot:/depot:ro" -v "$cargo_home/registry:/cargo/registry:ro" -v "$chaine:/chaine:ro" \
-    -v "$travail:/travail" \
+  en_conteneur \
     -e VERSION="$version" -e VORQALUX_GIT_COMMIT="$commit" -e SOURCE_DATE_EPOCH="$epoque" -e TACHES="$j" \
     -e HOTE_DEPOT="$depot" -e HOTE_CARGO="$cargo_home" -e HOTE_RUSTUP="$rustup_home" -e HOTE_HOME="$HOME" \
     "localhost/$1" bash /depot/tools/build-linux-packages.sh "$2" || echec "$2"
 }
 dire "vorqalux $version (commit $commit, -j $j)"
-dans vorqalux-construction --etape-construire
+dans "$IMAGE_CONSTRUCTION" --etape-construire
 dans vorqalux-paquets --etape-empaqueter
 # Tout est contrôlé : les empreintes sont relues, puis les livrables déplacés, SHA256SUMS en dernier.
 (cd "$travail/a-livrer" && sha256sum -c --quiet SHA256SUMS) || echec "empreintes des livrables"

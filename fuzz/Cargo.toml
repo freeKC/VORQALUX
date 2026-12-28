@@ -1,0 +1,217 @@
+# Enveloppes libFuzzer des cibles de `cibles/` (IND-I5-04), dans la disposition de cargo-fuzz.
+# Linux seulement, avec une chaîne Rust nightly : `tools/fuzz.sh`, et fuzz/README.md. Aucune logique
+# ici : chaque enveloppe appelle une fonction de `vq-fuzz-cibles`, essayée en Rust stable.
+#
+# HORS du workspace, et `cibles` à part : libfuzzer-sys n'est pas dans le Cargo.lock du dépôt, et
+# les essais stables doivent se construire sans lui, hors ligne.
+[package]
+name = "vorqalux-fuzz"
+license = "Apache-2.0"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+vq-fuzz-cibles = { path = "cibles" }
+
+[workspace]
+exclude = ["cibles"]
+
+# `cargo fuzz run --release` (employé par tools/fuzz.sh) ne force pas les contrôles de débogage : ce
+# profil les active, sauf pour raptorq, dont un décodage à K = 1026 passerait sinon de quelques
+# millisecondes à plusieurs secondes.
+[profile.release]
+opt-level = 3
+debug = "line-tables-only"
+debug-assertions = true
+overflow-checks = true
+
+[profile.release.package.raptorq]
+debug-assertions = false
+overflow-checks = false
+
+[[bin]]
+name = "reed_solomon"
+path = "fuzz_targets/reed_solomon.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "paquet_v1"
+path = "fuzz_targets/paquet_v1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "paquet_v2"
+path = "fuzz_targets/paquet_v2.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "paquet_e3"
+path = "fuzz_targets/paquet_e3.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "manifeste"
+path = "fuzz_targets/manifeste.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "nom_fichier"
+path = "fuzz_targets/nom_fichier.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "merkle"
+path = "fuzz_targets/merkle.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "catalogue_d1"
+path = "fuzz_targets/catalogue_d1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "contenu_livre"
+path = "fuzz_targets/contenu_livre.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bandeau_ff1"
+path = "fuzz_targets/bandeau_ff1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bloc_ff1"
+path = "fuzz_targets/bloc_ff1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "programme_ff1"
+path = "fuzz_targets/programme_ff1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bloc_ldpc"
+path = "fuzz_targets/bloc_ldpc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fontaine"
+path = "fuzz_targets/fontaine.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "recepteur_v1"
+path = "fuzz_targets/recepteur_v1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ingestion_ff1"
+path = "fuzz_targets/ingestion_ff1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "reprise_session"
+path = "fuzz_targets/reprise_session.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "image_ff1"
+path = "fuzz_targets/image_ff1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "image_brute"
+path = "fuzz_targets/image_brute.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "image_p0"
+path = "fuzz_targets/image_p0.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "geometrie_image"
+path = "fuzz_targets/geometrie_image.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mjpeg"
+path = "fuzz_targets/mjpeg.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "config_json"
+path = "fuzz_targets/config_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "interface_c"
+path = "fuzz_targets/interface_c.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "jeu_de_captures"
+path = "fuzz_targets/jeu_de_captures.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "etat_emetteur"
+path = "fuzz_targets/etat_emetteur.rs"
+test = false
+doc = false
+bench = false

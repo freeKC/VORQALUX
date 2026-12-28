@@ -1,4 +1,4 @@
-# Interface C de VORQALUX (ABI 3.2, EXPÉRIMENTALE)
+# Interface C de VORQALUX (ABI 3.3, EXPÉRIMENTALE)
 
 Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
 `docs/product/SDK_ARCHITECTURE.md` § 17 ; décisions : `docs/adr/0018-abi-c-experimentale.md`) :
@@ -16,9 +16,12 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   dans les deux bibliothèques (aucun symbole exporté).
 - `examples/vqrx_recevoir.c`, `examples/vqtx_emettre.c` : programmes d'exemple, compilés et lancés
   par les tests (`rx/tests/exemple_c.rs`, `tx/tests/aller_retour_c.rs`).
+- `archive/README.txt` : modèle du README de l'archive distribuable (voir « Archive » plus bas).
 - `testsupport/` : aides des tests (compilateur C par la crate `cc`, format d'images `vqframes`,
   contrôles communs de l'en-tête `entete_checks.rs`). Sans compilateur C, ces essais échouent ;
   `VQ_CAPI_SANS_COMPILATEUR=1` autorise leur saut (NOT RUN, écrit au bilan de `tools/ci.sh`).
+  Corpus commun du croisement des liaisons : `corpus_n3.rs` et sa référence `corpus_n3.txt`, voir
+  « Corpus commun » plus bas.
 - `rx/src/jni_sdk.rs`, `tx/src/jni_sdk.rs` : liaison JNI du SDK Kotlin `com.vorqalux.sdk`
   (`apps/android/sdk`, étape MIG-10e), dans les mêmes bibliothèques et sur les mêmes poignées.
   Essai JVM du SDK sur les bibliothèques de la machine hôte :
@@ -35,7 +38,7 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   peut compiler `RxNative.kt` tel quel à une étiquette donnée et s'appuyer sur `vqrx_check_abi`.
   L'essai `jni_functions_match_the_kotlin_declarations` garde l'ACCORD entre `RxNative.kt` et le
   Rust et, depuis l'ABI 3.1, leur STABILITÉ : il les compare aussi à la liste figée
-  `rx/jni_rxnative.txt` (symbole et signature JNI des 19 fonctions de `RxNative`), qui ne se
+  `rx/jni_rxnative.txt` (symbole et signature JNI des 20 fonctions de `RxNative`), qui ne se
   modifie qu'à la main, avec le numéro d'ABI et le `CHANGELOG.md`. `TxNative` n'a pas de liste
   figée.
 - ABI 3.1 (2026-12-21, précision du 2026-12-21 de l'ADR 0018), ajouts seulement à la 3.0 :
@@ -62,6 +65,11 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   gcc 15.2 (`681052d`). NOT RUN pour la 3.2 : tout ce qui l'est pour la 3.1.
   Essayée le 2026-12-24 sur un Mac Intel (voir « macOS » plus bas). Compilée pour iOS (arm64) dans
   l'application iPhone 0.3.3, en ligne sur l'App Store depuis le 2026-12-24 (la 0.3.2 porte la 3.0).
+- ABI 3.3 (2026-12-28, précision du 2026-12-28 de l'ADR 0018 ; rien de publié sous ce numéro), un ajout
+  seulement : la fonction JNI `nativeClassifyDelivered` de `RxNative`, même réponse que
+  `vqrx_classify_delivered`, pour le SDK Kotlin, qui demande maintenant la 3.3. L'en-tête ne change que
+  par `VQ_ABI_MINOR` et ses commentaires ; un hôte C de la 3.2 demande toujours `vqrx_check_abi(3, 2)`.
+  Essayée sous Windows avec MSVC. NOT RUN pour la 3.3 : Linux, macOS, iOS, tout appareil Android.
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :
@@ -77,14 +85,77 @@ et `libvorqalux_tx.so`. Seul le profil FF1 est exposé ;
 la réception n'écrit rien d'un fichier offert sans l'accord de l'hôte (`vqrx_confirm`, ou SHA-256
 attendu donné d'avance).
 
+Archive (2026-12-28 ; **construite et contrôlée sur un poste, pas publiée**) : pour lier un programme C
+sans le dépôt, `tools/build-capi-archive.sh` construit les deux bibliothèques en release pour la machine
+hôte et les range avec l'en-tête, les deux exemples, un README en anglais, la licence, les avis des
+composants tiers et `SHA256SUMS` (zip sous Windows, tar.gz ailleurs) :
+
+```sh
+bash tools/build-capi-archive.sh --sortie DOSSIER       # construit, contrôle, puis livre
+bash tools/build-capi-archive.sh --controles ARCHIVE    # rejoue les contrôles sur une archive faite
+bash tools/build-capi-archive.sh --sortie DOSSIER --signer COMMANDE    # bibliothèques signées
+bash tools/build-capi-archive.sh --controles ARCHIVE --signee          # contrôle aussi leur signature
+```
+
+Il ne livre que si tous ses contrôles passent (liste dans son en-tête). Le dernier compile les deux
+exemples contre l'archive dépliée hors du dépôt ; le récepteur reçoit le cas `petit` du corpus commun
+et doit rendre la référence, et l'émetteur doit refaire les mêmes images au bit près. Sous
+Windows x64 avec MSVC : TEST, 2026-12-28. Linux x86_64, construction sur l'hôte : script joué en entier
+le même jour sur une distribution récente, dont l'archive exige alors la glibc (2.35). macOS : script
+joué en entier le même jour sur un Mac Intel sous macOS 10.15 (clang 12 d'Apple), tous les contrôles
+passent ; Apple Silicon : NOT RUN. Le nom et le numéro de l'archive sont des options ; leurs défauts sont une proposition.
+
+Sous Linux, `--conteneur` construit les deux bibliothèques dans le conteneur Debian 11 des paquets de
+l'application (podman, sans réseau) et refuse l'archive si elle exige une glibc plus récente que 2.31 ;
+l'assemblage, les contrôles et l'essai de liaison restent sur l'hôte. Joué le 2026-12-28 sur une
+machine Linux x86_64 (essai du script, rien de publié) : glibc exigée 2.30, tous les contrôles passent ;
+l'archive construite sur l'hôte, qui exige la glibc 2.35, y est refusée.
+
+Signature (Windows et macOS) : sans option, les bibliothèques ne sont pas signées. Avec
+`--signer COMMANDE`, le script lance ce programme une fois par DLL ou `.dylib`, avant tout calcul
+d'empreinte, avec le chemin de la bibliothèque pour seul argument ; le programme la signe en place, et un
+code non nul arrête tout. Le script ne contient ni clé, ni certificat. L'archive est ensuite refusée si
+une bibliothèque ne porte pas de signature Authenticode (Windows) ou Developer ID (macOS) ; le README de
+l'archive dit l'état réel. Le contrat exact est dans l'en-tête du script. Essayé sous Windows le
+2026-12-28 avec de fausses commandes de signature ; avec une vraie signature, et sous macOS : NOT RUN.
+Aucune archive n'est publiée à cette date ; la forme de leurs étiquettes, `capi-vX.Y.Z`, est décrite dans
+`CHANGELOG.md`.
+
 Où elle a été essayée en 3.0 (pour la 3.1 et la 3.2, voir plus haut) : sous Windows (MSVC) ;
 sous Linux, sur une machine Ubuntu le 2026-12-17,
 avec gcc et g++ 15 en `-Wall -Wextra -Werror` : les 53 essais de `crates/capi` réussis, exemples
 C compris (TEST). Pour iOS (arm64), les deux bibliothèques sont compilées en bibliothèque
 statique par `tools/build-ios-libs.sh` dans la chaîne Codemagic, et l'application iPhone
 (`apps/ios`) les emploie ; les essais de la crate n'y sont pas joués. Android : l'application
-passe par ses propres ponts JNI (`crates/ffi`, `crates/ffi-tx`) ; ces bibliothèques ne sont pas
-encore compilées pour Android (NOT RUN).
+passe par ses propres ponts JNI (`crates/ffi`, `crates/ffi-tx`) ; ces bibliothèques sont compilées
+et contrôlées pour Android (arm64 et x86_64) par `tools/build-android-sdk-libs.sh` depuis le
+2026-12-27, pour l'AAR du SDK Kotlin. Les charger sur un appareil : NOT RUN.
+
+Corpus commun (croisement des liaisons, niveau N3 de `docs/product/INTEROPERABILITY_PLAN.md`) :
+trois cas, `petit` (10 240 octets, 6 images), `deux-chunks` (300 000 octets, 57 images) et `pertes`
+(100 000 octets, 27 images : un état émis sur cinq absent, un sur trois abîmé, d'où 236 blocs
+décodés sur 270). Images 1280 × 800 rendues par `vorqalux-tx`, caméra identité (SIMULATION). Elles
+ne sont pas dans le dépôt : l'émission est déterministe, elles sont refaites par
+`cargo run -p vorqalux-capi-rx --example corpus_n3 -- DOSSIER`, et chaque liaison contrôle leur
+SHA-256. La référence figée, `testsupport/corpus_n3.txt`, est écrite par le même programme avec
+`--figer` ; une ligne qui change est un changement de l'émission ou du décodage, à expliquer. Clés :
+
+| Clé | Sens |
+|---|---|
+| `images`, `images_sha256` | nombre d'images et SHA-256 du fichier « vqframes » |
+| `nom`, `taille`, `sha256` | fichier émis, donc à recevoir |
+| `states`, `blocks_shown`, `blocks_decoded` | états décodés, blocs qu'ils portent, blocs décodés |
+| `decode_sha256` | compteur, époque, blocs et pertes par cause de chaque état, rang et charge de chaque bloc |
+| `blocks_sha256` | compteur, époque, rang, itérations du code correcteur et charge de chaque bloc |
+| `states_sha256` | une ligne de texte par état : blocs, pertes par cause, itérations moyennes et maximales |
+| `cumul_par_image` | après chaque image, avant la fin du flux : états/blocs affichés/blocs décodés |
+
+Les six clés `states` à `states_sha256` sont l'objet `snapshot.fingerprint` du bilan
+(`vqrx_result_json`, `resultJson` du SDK Kotlin), rempli si la configuration avancée porte
+`"fingerprint": true`. Joué par Rust et par C (`rx/tests/corpus_n3.rs`), par le SDK Kotlin sur la JVM
+(`CorpusN3Test.kt`) et par le module WebAssembly (`tools/web_rx.mjs corpus`). Celui-ci rend les six
+clés dans l'objet `fingerprint` de son état JSON (`vq_rx_fingerprint(1)` avant l'ouverture, dernier
+état fermé par `vq_rx_finish`) et compare en plus `cumul_par_image`.
 
 Compilateur des essais C (`testsupport/ccomp.rs`) : celui que la crate `cc` trouve pour la cible,
 ou celui que nomme `CC`. Avec Clang, hors Windows (Linux, macOS) : `CC=clang cargo test -p

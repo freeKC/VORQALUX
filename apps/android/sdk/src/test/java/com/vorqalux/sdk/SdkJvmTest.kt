@@ -284,6 +284,29 @@ class SdkJvmTest {
     }
 
     /**
+     * Une bibliothèque d'une mineure plus ancienne que celle demandée est refusée au chargement, avant
+     * tout autre appel. Faute de garder une ancienne bibliothèque dans le dépôt, l'essai demande une
+     * mineure de plus que celle des bibliothèques présentes, par le contrôle que fait le chargement.
+     */
+    @Test
+    fun anOlderLibraryIsRefused() {
+        Vorqalux.receiverInfoJson()
+        Vorqalux.senderInfoJson()
+        assertEquals(3, Vorqalux.ABI_MINOR)
+        val next = (RxNative.nativeAbiVersion() and 0xFFFF) + 1
+        for (check in listOf<(Int) -> Unit>(Vorqalux::requireRxAbi, Vorqalux::requireTxAbi)) {
+            check(Vorqalux.ABI_MINOR)
+            try {
+                check(next)
+                fail("bibliothèque plus ancienne acceptée")
+            } catch (e: VorqaluxException) {
+                assertEquals(VqStatus.E_ABI_MISMATCH, e.code)
+                assertTrue(e.message!!, e.message!!.contains("demandé 3.$next au moins"))
+            }
+        }
+    }
+
+    /**
      * Relecture MIG-10, C2 : chaque fonction native est employée par ces essais. La liste dit
      * lesquelles ; la réflexion vérifie qu'elle est EXACTEMENT celle des fonctions déclarées (une
      * fonction ajoutée sans essai fait échouer ce test). Les fonctions non atteintes par le SDK
@@ -293,14 +316,14 @@ class SdkJvmTest {
     fun everyNativeFunctionIsExercised() {
         Vorqalux.receiverInfoJson()
         Vorqalux.senderInfoJson()
-        // Majeure attendue, mineure au moins celle que demande le SDK (qui n'emploie que la 3.0) :
-        // les bibliothèques du dépôt sont en 3.2 depuis IND-I1-37.
+        // Majeure attendue, mineure au moins celle que demande le SDK (la 3.3, qui porte
+        // nativeClassifyDelivered) ; une demande plus ancienne reste acceptée.
         for (v in listOf(RxNative.nativeAbiVersion(), TxNative.nativeAbiVersion())) {
             assertEquals(Vorqalux.ABI_MAJOR, v ushr 16)
             assertTrue((v and 0xFFFF) >= Vorqalux.ABI_MINOR)
         }
-        assertEquals(VqStatus.OK, RxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR, 2))
-        assertEquals(VqStatus.OK, TxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR, 2))
+        assertEquals(VqStatus.OK, RxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR, 0))
+        assertEquals(VqStatus.OK, TxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR, 0))
         assertEquals(VqStatus.E_ABI_MISMATCH, RxNative.nativeCheckAbi(Vorqalux.ABI_MAJOR + 1, 0))
         assertEquals(VqStatus.E_ABI_MISMATCH, RxNative.nativeLastStatus())
         assertNotNull(RxNative.nativeLastError())
@@ -312,7 +335,7 @@ class SdkJvmTest {
             "nativeEngineInfoJson", "nativeOpen", "nativeDestroy", "nativeSubmitFrame",
             "nativePendingOffer", "nativeConfirm", "nativeProgress", "nativeSnapshotJson",
             "nativePause", "nativeResume", "nativeFinalize", "nativeResultJson", "nativeFinalPath",
-            "nativeSessionsJson", "nativeDeleteSession",
+            "nativeSessionsJson", "nativeDeleteSession", "nativeClassifyDelivered",
         )
         val tx = setOf(
             "nativeAbiVersion", "nativeCheckAbi", "nativeLastStatus", "nativeLastError",

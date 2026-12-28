@@ -10,9 +10,12 @@ The public repository is a series of snapshots of the whole public tree, pushed 
 other to `main`. Its tags and its history follow these rules (decided on 2026-12-20):
 
 - A published tag is never moved and never deleted. A corrected build gets a new tag.
-- Each tag (`web-vX.Y.Z`, `windows-vX.Y.Z`, `linux-vX.Y.Z`, `macos-vX.Y.Z`, `ios-vX.Y.Z-N`, N
+- Each tag (`web-vX.Y.Z`, `windows-vX.Y.Z`, `linux-vX.Y.Z`, `macos-vX.Y.Z`, `capi-vX.Y.Z`, `ios-vX.Y.Z-N`, N
   being the build number) points at one snapshot and carries the whole public tree of that snapshot (Web sender, Rust crates with
   the C header, Kotlin files of the JNI binding), not only the files of the target it names.
+- `capi-vX.Y.Z` names the archives of the C interface. X and Y are the ABI numbers (`VQ_ABI_MAJOR`,
+  `VQ_ABI_MINOR`); Z counts the archives published for that ABI, from 0. No tag of this form exists
+  on 2026-12-28.
 - The public history of `main` is linear: snapshots are pushed without rewriting history.
 
 On 2026-12-20 the public history has 53 snapshots and no merge commit. Its tags are `web-v0.3.0`,
@@ -60,8 +63,14 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
   TestFlight, then submitted to App Store review, on 2026-12-24; on the App Store since the same day,
   where it replaces 0.3.2. No test of the version installed from the App Store is recorded.
 - C interface: tests pass on Linux with gcc and g++ 15 under `-Wall -Wextra -Werror` (53 tests
-  of `crates/capi` on an Ubuntu machine, 2026-12-17); built for iOS (arm64) and used by the
-  iPhone application. Not built for Android or macOS.
+  of `crates/capi` on an Ubuntu machine, 2026-12-17) and, at ABI 3.2, on an Intel Mac under macOS
+  10.15 with Apple clang 12 (63 tests, 2026-12-24); built for iOS (arm64) and used by the iPhone
+  application, at ABI 3.2 since its version 0.3.3. Built for Android (arm64 and x86_64) in the AAR
+  of the Kotlin SDK since 2026-12-27, not tried on a device. No C library is delivered for macOS,
+  and none is published on its own.
+- Rust crates: still numbered 0.3.0, the number they took on 2026-12-13, although functions were
+  added and some values changed since then (entries below). To name a precise state of the crates,
+  use a tag or a commit, not this number.
 - Full check suite `tools/ci.sh`: passes on Linux (1,053 tests passed, 0 failed, 2026-12-17;
   the steps that need a headless browser, the desktop application and the JVM test of the
   Kotlin SDK are not run there) and on Windows.
@@ -89,6 +98,79 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
 
 ### Added
 
+- Working draft of the protocol specification, candidate for 1.0, in `docs/spec/1.0/` (English, 21
+  files, 89 numbered requirements, each with its source in the code), 2026-12-28. It describes the
+  protocol in service in the released applications, fast profile FF1 included. It is not version
+  1.0: its section 13 lists what is missing (the universal profile is not chosen, no second
+  implementation, no conformance corpus, governance). Reviewed twice before publication (once from
+  the text and the vectors alone, once against the code); never tried with a camera.
+- Kotlin SDK (`apps/android/sdk`; not published, not used by the Android application), 2026-12-28: it
+  tells whether a received content is a file, a text or a link (ADR 0019).
+  - `VorqaluxReceiver.deliveredContent()`, `DeliveredContent.classify(name, head)` and
+    `DeliveredContent.recheckLink(url)`; results `DeliveredContent.File`, `DeliveredContent.Text`
+    (`text` to copy, `display` to show) and `DeliveredContent.Link` (`url`, `host`). The rule is the one
+    of `vqrx_classify_delivered`, through the same code. The SDK never opens a link: the application
+    does, on a gesture. Nothing that existed in the SDK changes.
+  - The SDK now asks for ABI 3.3 (next entry) instead of 3.0: it refuses an older library on first use,
+    with `E_ABI_MISMATCH`.
+  - Sending and receiving examples of fewer than 30 lines each, quoted by `docs/sdk`, compiled and run
+    by the JVM tests.
+  - Tried on the JVM of one Windows PC (18 tests), with the 530 cases of the rule. The Android
+    libraries of the AAR were rebuilt and checked, not loaded. Not run: Android device or emulator.
+- C and JNI interface, ABI 3.3 (2026-12-28, not released under this number; `VQ_ABI_MINOR` 3, still
+  experimental), for both libraries. One addition only: `vorqalux_rx` exports one more JNI function of
+  `com.vorqalux.sdk.internal.RxNative`, `nativeClassifyDelivered`, which gives the answer of
+  `vqrx_classify_delivered` (20 functions, frozen list updated). No `vqrx_` or `vqtx_` function, no
+  structure, no value and no macro changes other than `VQ_ABI_MINOR`. A C host has nothing to change:
+  `vqrx_check_abi(3, 2)` is still accepted. A host that compares the version for equality with 3.2 sees
+  `0x00030003` instead of `0x00030002`. Tried on Windows with MSVC. Not run: Linux, macOS, iOS, a device.
+- Fuzzing targets for the parsers and decoders, and a threat model, 2026-12-28. `fuzz/cibles` (outside
+  the workspace) has 26 targets in stable Rust, from the camera image to the published file, with seeds
+  made by the real sender. They were run on Windows on their seeds and on pseudo-random mutations of
+  them, without coverage guidance. The libFuzzer wrappers (`fuzz/fuzz_targets`) and `tools/fuzz.sh`,
+  which need Linux and a nightly toolchain, were built and tried on Linux x86_64 the same day (26
+  wrappers built; two short runs). A first campaign was started on 2026-12-28; its results are not
+  recorded yet. The threat model is `docs/security/THREAT_MODEL.md` (in French).
+- C interface: `tools/build-capi-archive.sh` builds an archive to link a C program without the
+  repository, 2026-12-28. It holds `vorqalux_rx` and `vorqalux_tx` for the host machine, `vorqalux.h`,
+  the two C examples, a README, the license, the third-party notices of each library and
+  `SHA256SUMS`. It is written only if every check passes: list of files, exported symbols, system
+  libraries (none for the network), header identical to the repository, and a link test outside the
+  repository, where the C receiver must match the frozen reference of the common corpus (case of
+  10 KiB) and the C sender must make the same images. Run on one Windows x64 PC with MSVC, with
+  simulated images, then, the whole script, on Linux x86_64 (trial on a recent distribution: that
+  archive asks for glibc 2.35; with `--conteneur`, the libraries are built in the Debian 11 container
+  of the application packages and the archive asks for glibc 2.30) and on an Intel Mac under macOS 10.15.
+  Not run: Apple Silicon. **The archive is not published**, not signed, and its
+  name and version are not decided. The ABI stays 3.2, experimental; no function changes.
+- C interface: `tools/build-capi-archive.sh` can have the libraries of the archive signed, 2026-12-28.
+  `--signer COMMAND` (Windows and macOS, refused on Linux) runs a program of the caller once per DLL or
+  `.dylib`, before any SHA-256 is computed; the script holds no key and no certificate. The archive is
+  then refused unless each library carries an Authenticode signature (Windows) or a Developer ID one (macOS);
+  `--controles ARCHIVE --signee` runs these checks again, and the README of the archive says whether
+  its libraries are signed. Without the option nothing changes. Tried on Windows with stand-in commands
+  only. Not run: a real signature, macOS. No archive is published.
+- Cross-check of the bindings on one common corpus (level N3 of
+  `docs/product/INTEROPERABILITY_PLAN.md`), 2026-12-28. Three cases (a 10 KiB content, a file of two
+  chunks, a reception with lost and damaged frames) are rendered by the sender, always the same, and
+  received by Rust, by the example C program, by the Kotlin SDK on a PC's JVM and by the WebAssembly
+  receiving module under Node. All four compare the received file and the six decoding
+  fingerprints (states, blocks, three SHA-256) with one frozen reference,
+  `crates/capi/testsupport/corpus_n3.txt`. For this, the WebAssembly module (prototype, not
+  published) gains two functions, `vq_rx_fingerprint` and `vq_rx_finish`, and its interface number
+  goes from 2 to 3; without them its JSON state is unchanged. Run on one Windows PC, with simulated
+  frames (no camera, no screen). Not run: Linux with this module, macOS, a browser, a device; Swift,
+  .NET and Python are not covered. No other public interface changes.
+- Kotlin SDK (`apps/android/sdk`; not published, not used by the Android application), 2026-12-27:
+  the AAR now carries its native libraries, `libvorqalux_rx.so` and `libvorqalux_tx.so`, for
+  `arm64-v8a` and `x86_64` (API 26). `tools/build-android-sdk-libs.sh` builds them and checks the
+  exported symbols against `RxNative.kt`, `TxNative.kt`, the frozen list of `RxNative` and
+  `vorqalux.h`, the 16 KiB alignment of the segments, full RELRO, the absence of imported network
+  functions and the dynamic dependencies. Gradle refuses to build the AAR when one of the four files
+  is missing or differs from the one that was checked, or when the sources have changed since. No signature of
+  the C or JNI interface changes. Tried: the build, these checks, and the JVM tests of the SDK on a
+  Windows PC (6 passed), which use the libraries of the PC. Not run: loading these libraries on an
+  Android device or emulator.
 - Web receiver (`web/receiver`, `crates/web-rx`; prototype, not published, not tried on a device),
   2026-12-23, aligned with the Windows application 0.3.2 and the Android application 0.3.5:
   - small contents (ADR 0022): a 55-byte text and a 10 KiB file are rebuilt in a headless Chrome with
@@ -654,6 +736,11 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
 
 ### Changed
 
+- Two defects found by the fuzzing targets, fixed on 2026-12-28 (in the source, in no released
+  application yet). A persisted session is no longer resumed when its file exceeds
+  `Limits::max_file_size` (`RxError::FileTooLarge`): the limit applied to a manifest read from the
+  screen, not to one read back from the disk. `sanitize_name` could return a Windows device name
+  (`nul`) after shortening a name longer than 128 bytes; a manifest cannot carry such a name.
 - Applications (2026-12-23; released in Windows 0.3.2, Android 0.3.5 and iPhone 0.3.3): on Android and iPhone the "signal lost" and "move
   closer" messages stay active at 99 % until the bytes are proven; on Windows no remaining time is
   shown once every symbol is there; in the Web receiver (prototype) the percentage never goes down

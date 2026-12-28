@@ -28,7 +28,7 @@
 // `diagnostics` ; événements `vorqalux-state`, `vorqalux-camera`, `vorqalux-question`,
 // `vorqalux-progress`, `vorqalux-file`, `vorqalux-error` (bubbles, composed).
 
-const ABI = 2;
+const ABI = 3;
 const IS_WORKER = typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope;
 
 /** Formats de VideoFrame dont le premier plan est la luminance 8 bits. */

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Construction du paquet Web `vorqalux-receiver` (IND-I3-03), en une commande :
 #
-#   bash tools/build-web-rx.sh [--sortie DOSSIER] [-j N] [--controles [--tx TX.wasm]]
+#   bash tools/build-web-rx.sh [--sortie DOSSIER] [-j N] [--controles [--tx TX.wasm] [--corpus DOSSIER]]
 #
 # Produit un dossier de distribution AUTONOME contenant exactement quatre fichiers :
 #   vorqalux-receiver.js           composant <vorqalux-receiver> (module ES, sert aussi de Worker)
@@ -19,21 +19,24 @@
 # --controles : en plus, contrôles du paquet (web/receiver/README.md § 6) : fmt, clippy (natif
 # et wasm32) et tests natifs de crates/web-rx ; node tools/web_rx.mjs controle (module de
 # l'émetteur Web : --tx, sinon celui de tools/build-web.sh s'il existe, construit au besoin
-# depuis crates/web-tx) ; vidéo de fausse caméra (tools/web_rx.mjs y4m, dans le répertoire de
-# construction) puis node tools/web_rx_page.mjs (navigateur sans tête, fausse caméra).
+# depuis crates/web-tx) ; node tools/web_rx.mjs corpus (corpus commun du croisement des liaisons,
+# N3 : images de --corpus, sinon écrites ici par l'exemple corpus_n3 de vorqalux-capi-rx) ; vidéo de
+# fausse caméra (tools/web_rx.mjs y4m, dans le répertoire de construction) puis
+# node tools/web_rx_page.mjs (navigateur sans tête, fausse caméra).
 # Code de retour : 0 si le dossier est complet (et les contrôles passent), 1 sinon.
 set -uo pipefail
 
 ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 depot="$(cd "$ici/.." && pwd)"
-sortie="" j=4 controles=0 tx=""
+sortie="" j=4 controles=0 tx="" corpus=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --sortie) sortie="${2:?--sortie : dossier attendu}"; shift 2 ;;
     -j) j="${2:?-j : nombre attendu}"; shift 2 ;;
     --controles) controles=1; shift ;;
     --tx) tx="${2:?--tx : module attendu}"; shift 2 ;;
-    -h|--help) sed -n '2,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --corpus) corpus="${2:?--corpus : dossier attendu}"; shift 2 ;;
+    -h|--help) sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "option inconnue : $1" >&2; exit 64 ;;
   esac
 done
@@ -140,6 +143,12 @@ if [ ! -f "$tx" ]; then
 fi
 echo "émetteur Web : $tx"
 etape "node tools/web_rx.mjs controle" node tools/web_rx.mjs controle "$module" "$tx"
+# Corpus commun (N3) : mêmes images et même référence que Rust, C et le SDK Kotlin.
+if [ -z "$corpus" ]; then
+  corpus="$cible/corpus-n3"
+  etape "images du corpus commun" cargo run -p vorqalux-capi-rx --example corpus_n3 --locked --offline -j "$j" -- "$corpus"
+fi
+etape "node tools/web_rx.mjs corpus" node tools/web_rx.mjs corpus "$module" "$corpus"
 y4m="$cible/fausse-camera.y4m"
 # Un chunk plein : un fichier plus court finirait avant l'arrêt essayé en cours de réception (bourrage
 # connu du récepteur, ADR 0022).

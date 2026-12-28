@@ -231,6 +231,86 @@ fn egal_au_recepteur_hors_ligne(degrade: Degrade) {
     assert_eq!(e.digest(), Some(h));
 }
 
+/// Empreintes du décodage (`enable_fingerprint`, puis fin du flux) égales aux six champs de
+/// `snapshot.fingerprint` de la session rapide de `vorqalux-rx`, sur une émission dont un état sur
+/// cinq manque et un sur trois est en partie masqué. Sans activation, l'état est, à l'octet, le même
+/// moins la clé `fingerprint`.
+#[test]
+fn empreintes_egales_a_celles_de_la_session_rapide() {
+    use vorqalux_rx::runtime::fast::{FastFrame, FastSession, FastSubmit};
+    let data: Arc<[u8]> = fichier(120_000, 0x5EB0_C0DE).into();
+    let cam = (1280, 720);
+    let zone = (1264, 704);
+    let mut tx = Emission::new("empreintes.bin", &data, zone, 0x0102_0304);
+    let sans_horloge: fn() -> f64 = || 0.0;
+    let neuf = || Engine::with_degrade(MAX_FILE_BYTES, sans_horloge, Degrade::NONE).unwrap();
+    let (mut e, mut temoin) = (neuf(), neuf());
+    e.enable_fingerprint();
+    let magasin = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("empreintes-{}", std::process::id()));
+    let session = FastSession::create(
+        &magasin,
+        r#"{"input_queue": 4096, "degrade": false, "fingerprint": true, "accept": "manual"}"#,
+    )
+    .unwrap();
+    let sans_empreintes = |e: &Engine| {
+        let mut v = status(e);
+        assert!(v.as_object_mut().unwrap().remove("fingerprint").is_some());
+        v.to_string()
+    };
+    for n in 0..40u64 {
+        let mut img = tx.next_camera(cam, zone);
+        if n % 5 == 4 {
+            continue;
+        }
+        if n % 3 == 2 {
+            img[200 * cam.0..500 * cam.0].fill(128);
+        }
+        for m in [&mut e, &mut temoin] {
+            m.submit(&luma_plane(&img, cam), 50.0 * n as f64 + 1.0, 0)
+                .unwrap();
+        }
+        assert_eq!(sans_empreintes(&e), status(&temoin).to_string());
+        let r = session.submit(&FastFrame {
+            luma: &img,
+            width: cam.0 as u32,
+            height: cam.1 as u32,
+            row_stride: cam.0 as u32,
+            pixel_stride: 1,
+            timestamp_ns: Some((50 * n as i64 + 1) * 1_000_000),
+            frame_number: Some(n),
+            dropped_before: None,
+        });
+        assert_eq!(r, FastSubmit::Accepted);
+        // Image traitée avant la suivante, comme le moteur.
+        for _ in 0..30_000 {
+            let f = session.snapshot().unwrap().frames;
+            if f.processed >= f.accepted {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+    }
+    let avant = e.counters().states;
+    e.finish_stream();
+    temoin.finish_stream();
+    assert!(e.counters().states > avant, "la fin du flux ferme un état");
+    assert_eq!(sans_empreintes(&e), status(&temoin).to_string());
+    let veut = session.finalize().unwrap().snapshot.fingerprint.unwrap();
+    session.close();
+    drop(session);
+    std::fs::remove_dir_all(&magasin).unwrap();
+    assert!(veut.blocks_decoded > 0 && veut.blocks_decoded < veut.blocks_shown);
+    assert_eq!(
+        status(&e)["fingerprint"],
+        serde_json::to_value(&veut).unwrap()
+    );
+    // Fin du flux répétée : plus aucun état ouvert, rien ne change.
+    let fini = status(&e).to_string();
+    e.finish_stream();
+    assert_eq!(status(&e).to_string(), fini);
+}
+
 /// Fichier de 300 000 octets émis dans une zone 1264 × 704, caméra 1280 × 720 : question avant
 /// toute écriture, accord, fichier reconstruit, remis par morceaux, SHA-256 égal à la source.
 #[test]

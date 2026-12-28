@@ -90,9 +90,11 @@ More scenes, each with its maturity (possible today, in development, imagined), 
 The transport format (V1 packets, manifest, Merkle tree, RaptorQ fountain code per RFC 6330) and
 the first optical profile, P0, are written down in this repository, with V1 test vectors produced
 by programs written apart from the reference code, using the Python standard library. A sender or
-receiver written from these documents is compatible with the P0/V1 format today; the fast profile,
-FF1, is described by the reference code until a 1.0 specification, which is the next step. The
-format is experimental, version 0.x. No standards body has adopted it, and the reference code is
+receiver written from these documents is compatible with the P0/V1 format today. A draft of the 1.0
+specification, a working document published on 28 December 2026, describes the whole, fast profile
+FF1 included: [`docs/spec/1.0/`](docs/spec/1.0/README.md). It is not version 1.0 yet: its "Path to
+1.0" section says what is missing. The format is experimental, version 0.x. No standards body has
+adopted it, and the reference code is
 the only complete implementation so far.
 
 To implement the protocol, start with [docs/sdk/en/protocol.md](docs/sdk/en/protocol.md), then
@@ -114,7 +116,7 @@ crates are at 0.3.0, live in this repository only and may change their API in an
 |---|---|---|
 | Rust | [`vorqalux-tx`](crates/vorqalux-tx) to emit, [`vorqalux-rx`](crates/vorqalux-rx) to receive; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks | Experimental, 0.3.0 |
 | Web | `<vorqalux-sender>` element, engine compiled to WebAssembly, files up to 32 MiB: [web/sender](web/sender), [crates/web-tx](crates/web-tx) | Experimental, tried in Chrome on real hardware |
-| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.2, used by the iPhone application 0.3.3; no library published on its own |
+| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.3; the iPhone application 0.3.3 uses 3.2; no library published on its own |
 | Kotlin | `com.vorqalux.sdk` | First draft, not yet used by the Android application |
 
 From the emission example, the first lines of a transfer: open the file as a session, then choose
@@ -236,7 +238,7 @@ byte.
 | Optional encryption with a code | Objective |
 | Sharing a link or a text | Published: a link on its own or a short text shared from an Android app is recognised on arrival and shown as such, with buttons to open the link or copy the text; it also stays a text file |
 | Several files at once | Objective: send several files in one go, with nothing to do on arrival |
-| Specification 1.0 | Planned, the next step for the open standard |
+| Specification 1.0 | In development: working draft in [`docs/spec/1.0/`](docs/spec/1.0/README.md); version 1.0 waits for the choice of the universal profile and a second implementation |
 
 ## Contribute
 

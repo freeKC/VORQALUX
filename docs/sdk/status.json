@@ -1,7 +1,7 @@
 {
   "_doc": "Statut des SDK VORQALUX par pile et par sens (émission, réception). SEUL fichier de statut des SDK : les tableaux des pages docs/sdk/en/index.md et docs/sdk/fr/index.md en sont engendrés (python tools/check_sdk_docs.py --update), et le site peut le lire. Vocabulaire des statuts : celui de site/data/targets.json (available, beta, experimental, in_progress, planned). Le statut d'ensemble d'une pile (le plus avancé des deux sens) doit égaler celui de l'entrée sdk du site qui porte l'identifiant site_sdk_id (contrôle de tools/check_sdk_docs.py). Rien n'y est marqué disponible sans essai : chaque note dit ce qui a été lancé et où. Les chemins du dépôt d'une pile sont dans son champ paths, sous forme de clés de docs/sdk/paths.json (table unique) ; les résumés n'en écrivent aucun.",
   "schema": "vorqalux.sdk.status/1",
-  "updated": "2026-12-26",
+  "updated": "2026-12-28",
   "status_order": [
     "available",
     "beta",
@@ -39,8 +39,8 @@
           "emission": "experimental",
           "reception": "experimental",
           "note": {
-            "en": "Windows 11 x64: the examples and the workspace tests pass (TEST, 2026-12-16). The Windows application uses both crates.",
-            "fr": "Windows 11 x64 : les exemples et les tests du workspace passent (TEST, 2026-12-16). L'application Windows emploie les deux crates."
+            "en": "Windows 11 x64: the examples and the workspace tests pass (TEST, 2026-12-16). The Windows application, published in version 0.3.3 (GitHub release windows-v0.3.3, 2026-12-24), uses both crates.",
+            "fr": "Windows 11 x64 : les exemples et les tests du workspace passent (TEST, 2026-12-16). L'application Windows, publiée en version 0.3.3 (release GitHub windows-v0.3.3, 2026-12-24), emploie les deux crates."
           }
         },
         {
@@ -48,17 +48,17 @@
           "emission": "experimental",
           "reception": "experimental",
           "note": {
-            "en": "The full check suite passed on an Ubuntu machine (TEST, 2026-12-17: 1,053 tests passed, 0 failed), workspace tests included, among them the test that runs the examples of this page. The desktop application was not part of that run; its Linux version, 0.3.4, uses both crates. Earlier: workspace tests passed on a fresh clone (TEST, 2026-12-13, public commit 799d42a).",
-            "fr": "La suite de contrôle complète est passée sur une machine Ubuntu (TEST, 2026-12-17 : 1 053 tests réussis, 0 échec), tests du workspace compris, dont celui qui exécute les exemples de cette page. L'application de bureau n'en faisait pas partie ; sa version pour Linux, 0.3.4, emploie les deux crates. Avant : tests du workspace passés sur un clone neuf (TEST, 2026-12-13, commit public 799d42a)."
+            "en": "The full check suite passed on an Ubuntu machine (TEST, 2026-12-17: 1,053 tests passed, 0 failed), workspace tests included, among them the test that runs the examples of this page. The desktop application was not part of that run; its Linux version, 0.3.4 (GitHub release linux-v0.3.4, 2026-12-27), uses both crates. Earlier: workspace tests passed on a fresh clone (TEST, 2026-12-13, public commit 799d42a).",
+            "fr": "La suite de contrôle complète est passée sur une machine Ubuntu (TEST, 2026-12-17 : 1 053 tests réussis, 0 échec), tests du workspace compris, dont celui qui exécute les exemples de cette page. L'application de bureau n'en faisait pas partie ; sa version pour Linux, 0.3.4 (release GitHub linux-v0.3.4, 2026-12-27), emploie les deux crates. Avant : tests du workspace passés sur un clone neuf (TEST, 2026-12-13, commit public 799d42a)."
           }
         },
         {
           "id": "macos",
           "emission": "experimental",
-          "reception": "planned",
+          "reception": "experimental",
           "note": {
-            "en": "Workspace tests passed on an Intel Mac under macOS 10.15 (TEST, 2026-12-24: 1,298 tests passed, 0 failed), among them the test that runs the examples of this page. Built for Apple Silicon inside the desktop application (2026-12-26), never run there. The macOS application 0.3.4 sends through vorqalux-tx; it does not receive yet. No library is delivered for macOS.",
-            "fr": "Tests du workspace passés sur un Mac Intel sous macOS 10.15 (TEST, 2026-12-24 : 1 298 tests réussis, 0 échec), dont celui qui exécute les exemples de cette page. Compilées pour Apple Silicon dans l'application de bureau (2026-12-26), jamais exécutées sur un tel Mac. L'application macOS 0.3.4 émet par vorqalux-tx ; elle ne reçoit pas encore. Aucune bibliothèque n'est livrée pour macOS."
+            "en": "Workspace tests passed on an Intel Mac under macOS 10.15 (TEST, 2026-12-24: 1,298 tests passed, 0 failed), among them the test that runs the examples of this page. Built for Apple Silicon inside the desktop application (2026-12-26), never run there. The macOS application 0.3.4 (GitHub release macos-v0.3.4, 2026-12-27) sends through vorqalux-tx; it does not receive yet: on macOS, reception is tried in the tests only. No library is delivered for macOS.",
+            "fr": "Tests du workspace passés sur un Mac Intel sous macOS 10.15 (TEST, 2026-12-24 : 1 298 tests réussis, 0 échec), dont celui qui exécute les exemples de cette page. Compilées pour Apple Silicon dans l'application de bureau (2026-12-26), jamais exécutées sur un tel Mac. L'application macOS 0.3.4 (release GitHub macos-v0.3.4, 2026-12-27) émet par vorqalux-tx ; elle ne reçoit pas encore : sous macOS, la réception n'est essayée que dans les tests. Aucune bibliothèque n'est livrée pour macOS."
           }
         },
         {
@@ -66,8 +66,8 @@
           "emission": "experimental",
           "reception": "experimental",
           "note": {
-            "en": "Compiled for arm64 and x86_64 Android inside the internal JNI libraries of the Android application. No public binding: see the Android page.",
-            "fr": "Compilées pour Android arm64 et x86_64 dans les bibliothèques JNI internes de l'application Android. Aucune liaison publique : voir la page Android."
+            "en": "Compiled for arm64 and x86_64 Android inside the internal JNI libraries of the Android application (version 0.3.5, on Google Play since 2026-12-23). No public binding: see the Android page.",
+            "fr": "Compilées pour Android arm64 et x86_64 dans les bibliothèques JNI internes de l'application Android (version 0.3.5, sur Google Play depuis le 2026-12-23). Aucune liaison publique : voir la page Android."
           }
         },
         {
@@ -98,15 +98,15 @@
       "emission": {
         "status": "in_progress",
         "summary": {
-          "en": "First draft, not yet used by the Android app: the package com.vorqalux.sdk calls the C libraries through JNI and is tested on a PC's JVM, not on a device. The app still sends through its internal bridge (libvq_ffi_tx.so).",
-          "fr": "Premier jet, non encore employé par l'application Android : le paquet com.vorqalux.sdk appelle les bibliothèques C par JNI et n'est essayé que sur la JVM d'un PC, pas sur un appareil. L'application émet encore par son pont interne (libvq_ffi_tx.so)."
+          "en": "First draft, not yet used by the Android app: the package com.vorqalux.sdk calls the C libraries through JNI and is tested on a PC's JVM, not on a device. Its AAR, built from the repository, carries the native libraries for arm64 and x86_64 since 2026-12-27; it is not published. The app still sends through its internal bridge (libvq_ffi_tx.so).",
+          "fr": "Premier jet, non encore employé par l'application Android : le paquet com.vorqalux.sdk appelle les bibliothèques C par JNI et n'est essayé que sur la JVM d'un PC, pas sur un appareil. Son AAR, construit depuis le dépôt, embarque les bibliothèques natives arm64 et x86_64 depuis le 2026-12-27 ; il n'est pas publié. L'application émet encore par son pont interne (libvq_ffi_tx.so)."
         }
       },
       "reception": {
         "status": "in_progress",
         "summary": {
-          "en": "First draft, not yet used by the Android app, tested on a PC's JVM only. The app receives through its internal bridge (libvq_ffi.so).",
-          "fr": "Premier jet, non encore employé par l'application Android, essayé sur la JVM d'un PC seulement. L'application reçoit par son pont interne (libvq_ffi.so)."
+          "en": "First draft, not yet used by the Android app, tested on a PC's JVM only. Since 2026-12-28 it also tells whether the received content is a file, a text or a link. Same AAR as emission. The app receives through its internal bridge (libvq_ffi.so).",
+          "fr": "Premier jet, non encore employé par l'application Android, essayé sur la JVM d'un PC seulement. Depuis le 2026-12-28, il dit aussi si le contenu reçu est un fichier, un texte ou un lien. Même AAR que l'émission. L'application reçoit par son pont interne (libvq_ffi.so)."
         }
       },
       "paths": [
@@ -158,15 +158,15 @@
       "emission": {
         "status": "experimental",
         "summary": {
-          "en": "Experimental ABI 3.2 (3.1 only added to 3.0; 3.2 changes values given by the receiving side, no signature): library vorqalux_tx, 19 functions vqtx_, profile and revision in its identity JSON since 3.1. Its C example sends states that the Rust and C receivers read back (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). Built for iOS arm64 and used by the iPhone application, in 3.2 since its version 0.3.3 (App Store, 2026-12-24), in 3.0 before; not published on its own.",
-          "fr": "ABI 3.2 expérimentale (la 3.1 n'a fait qu'ajouter à la 3.0 ; la 3.2 change des valeurs rendues par la réception, aucune signature) : bibliothèque vorqalux_tx, 19 fonctions vqtx_, profil et révision dans son JSON d'identité depuis la 3.1. Son exemple C émet des états que relisent les récepteurs Rust et C (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). Compilée pour iOS arm64 et employée par l'application iPhone, en 3.2 depuis sa version 0.3.3 (App Store, 2026-12-24), en 3.0 avant ; pas publiée seule."
+          "en": "Experimental ABI 3.3 (3.1 only added to 3.0; 3.2 changes values given by the receiving side, no signature; 3.3 only adds a JNI function for the Kotlin SDK): library vorqalux_tx, 19 functions vqtx_, profile and revision in its identity JSON since 3.1. Its C example sends states that the Rust and C receivers read back (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). Built for iOS arm64 and used by the iPhone application, in 3.2 since its version 0.3.3 (App Store, 2026-12-24), in 3.0 before; not published on its own.",
+          "fr": "ABI 3.3 expérimentale (la 3.1 n'a fait qu'ajouter à la 3.0 ; la 3.2 change des valeurs rendues par la réception, aucune signature ; la 3.3 ajoute seulement une fonction JNI pour le SDK Kotlin) : bibliothèque vorqalux_tx, 19 fonctions vqtx_, profil et révision dans son JSON d'identité depuis la 3.1. Son exemple C émet des états que relisent les récepteurs Rust et C (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). Compilée pour iOS arm64 et employée par l'application iPhone, en 3.2 depuis sa version 0.3.3 (App Store, 2026-12-24), en 3.0 avant ; pas publiée seule."
         }
       },
       "reception": {
         "status": "experimental",
         "summary": {
-          "en": "Library vorqalux_rx, 19 functions vqrx_. Its C example rebuilds the same file as the Rust receiver (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). Since 3.1: YUYV frames, recognition of a received text or link (TEST: Windows with MSVC, 2026-12-21; Linux with gcc 15.2, 2026-12-22). Since 3.2: progress without the padding the receiver already knows (TEST: Windows with MSVC and Linux with gcc 15.2, 2026-12-23). Built for iOS arm64 and used by the iPhone application, in 3.2 since its version 0.3.3 (App Store, 2026-12-24), in 3.0 before; not published on its own. Tests of the C interface passed on an Intel Mac under macOS 10.15 with Apple clang 12 (TEST, 2026-12-24); no C library is delivered for macOS. Not built for Android yet.",
-          "fr": "Bibliothèque vorqalux_rx, 19 fonctions vqrx_. Son exemple C reconstruit le même fichier que le récepteur Rust (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). Depuis la 3.1 : images YUYV, reconnaissance d'un texte ou d'un lien reçu (TEST : Windows avec MSVC, 2026-12-21 ; Linux avec gcc 15.2, 2026-12-22). Depuis la 3.2 : progression sans le bourrage que le récepteur connaît déjà (TEST : Windows avec MSVC et Linux avec gcc 15.2, 2026-12-23). Compilée pour iOS arm64 et employée par l'application iPhone, en 3.2 depuis sa version 0.3.3 (App Store, 2026-12-24), en 3.0 avant ; pas publiée seule. Essais de l'interface C passés sur un Mac Intel sous macOS 10.15 avec clang 12 d'Apple (TEST, 2026-12-24) ; aucune bibliothèque C n'est livrée pour macOS. Pas encore compilée pour Android."
+          "en": "Library vorqalux_rx, 19 functions vqrx_. Its C example rebuilds the same file as the Rust receiver (TEST: Windows with MSVC; Linux with gcc and g++ 15, 2026-12-17, in 3.0). Since 3.1: YUYV frames, recognition of a received text or link (TEST: Windows with MSVC, 2026-12-21; Linux with gcc 15.2, 2026-12-22). Since 3.2: progress without the padding the receiver already knows (TEST: Windows with MSVC and Linux with gcc 15.2, 2026-12-23). Built for iOS arm64 and used by the iPhone application, in 3.2 since its version 0.3.3 (App Store, 2026-12-24), in 3.0 before; not published on its own. Tests of the C interface passed on an Intel Mac under macOS 10.15 with Apple clang 12 (TEST, 2026-12-24); no C library is delivered for macOS. Built for Android (arm64 and x86_64) in the AAR of the Kotlin SDK since 2026-12-27, not tried on a device.",
+          "fr": "Bibliothèque vorqalux_rx, 19 fonctions vqrx_. Son exemple C reconstruit le même fichier que le récepteur Rust (TEST : Windows avec MSVC ; Linux avec gcc et g++ 15, 2026-12-17, en 3.0). Depuis la 3.1 : images YUYV, reconnaissance d'un texte ou d'un lien reçu (TEST : Windows avec MSVC, 2026-12-21 ; Linux avec gcc 15.2, 2026-12-22). Depuis la 3.2 : progression sans le bourrage que le récepteur connaît déjà (TEST : Windows avec MSVC et Linux avec gcc 15.2, 2026-12-23). Compilée pour iOS arm64 et employée par l'application iPhone, en 3.2 depuis sa version 0.3.3 (App Store, 2026-12-24), en 3.0 avant ; pas publiée seule. Essais de l'interface C passés sur un Mac Intel sous macOS 10.15 avec clang 12 d'Apple (TEST, 2026-12-24) ; aucune bibliothèque C n'est livrée pour macOS. Compilée pour Android (arm64 et x86_64) dans l'AAR du SDK Kotlin depuis le 2026-12-27, pas essayée sur un appareil."
         }
       },
       "paths": [

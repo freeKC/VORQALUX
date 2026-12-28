@@ -39,8 +39,16 @@
 //     balises HTML et U+202E ; `lien` : une adresse http), image 1280 × 720 et 0,8 s de signal par
 //     défaut : la boucle ne porte que 16 états, trop peu pour réunir les 1 024 symboles d'un chunk.
 //
+//   node tools/web_rx.mjs corpus RX.wasm DOSSIER
+//     Corpus commun du croisement des liaisons (N3) : les images de DOSSIER (écrites par
+//     `cargo run -p vorqalux-capi-rx --example corpus_n3 -- DOSSIER`), les mêmes que pour Rust, C et
+//     le SDK Kotlin, sont jouées par le module de réception et comparées à la référence figée
+//     crates/capi/testsupport/corpus_n3.txt : SHA-256 des images ; après chaque image, cumul des
+//     états décodés, des blocs affichés et des blocs décodés ; après la fin du flux
+//     (`vq_rx_finish`), les six empreintes de décodage (`vq_rx_fingerprint`) ; fichier reçu.
+//
 // Code de retour : 0 si tout concorde, 1 sinon, 2 si les arguments ou fichiers sont illisibles.
-import { readFileSync, openSync, writeSync, closeSync } from "node:fs";
+import { readFileSync, openSync, readSync, writeSync, closeSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -52,8 +60,9 @@ const opt = (nom, defaut) => {
   reste.splice(i, 2);
   return v;
 };
-if (!["controle", "y4m"].includes(mode)) {
+if (!["controle", "y4m", "corpus"].includes(mode)) {
   console.error("usage : node tools/web_rx.mjs controle RX.wasm TX.wasm\n"
+    + "        node tools/web_rx.mjs corpus RX.wasm DOSSIER\n"
     + "        node tools/web_rx.mjs y4m TX.wasm SORTIE.y4m [--taille OCTETS] [--cam LxH] [--secondes S] [--nom-hostile] [--contenu petit|texte|lien]");
   process.exit(2);
 }
@@ -179,25 +188,26 @@ if (mode === "y4m") {
   process.exit(0);
 }
 
-// ------------------------------------------------------------------------------- controle
-const [cheminRx, cheminTx] = reste;
+// ---------------------------------------------------------------------- controle et corpus
+const [cheminRx, cheminTx] = reste; // corpus : dossier des images à la place de l'émetteur
 if (!cheminRx || !cheminTx) {
-  console.error("usage : node tools/web_rx.mjs controle RX.wasm TX.wasm");
+  console.error(`usage : node tools/web_rx.mjs ${mode} RX.wasm ${mode === "corpus" ? "DOSSIER" : "TX.wasm"}`);
   process.exit(2);
 }
 const octetsRx = lire(cheminRx);
 const moduleRx = await WebAssembly.compile(octetsRx);
-const moduleTx = await WebAssembly.compile(lire(cheminTx));
-console.log(`node ${process.version} ; récepteur ${cheminRx} : ${octetsRx.length} octets ; émetteur ${cheminTx}`);
+const moduleTx = mode === "corpus" ? null : await WebAssembly.compile(lire(cheminTx));
+console.log(`node ${process.version} ; récepteur ${cheminRx} : ${octetsRx.length} octets ; ${mode === "corpus" ? "images" : "émetteur"} ${cheminTx}`);
 const imports = WebAssembly.Module.imports(moduleRx);
 controle(imports.length === 1 && imports[0].module === "vorqalux" && imports[0].name === "now_ms" && imports[0].kind === "function",
   `importations du récepteur : ${JSON.stringify(imports)}`);
 
-/** Instance du récepteur et fonctions d'appel. */
-async function recepteur(maxFichier = 0) {
+/** Instance du récepteur et fonctions d'appel ; `corpus` : LDPC complet, aucun type sauté, empreintes du décodage. */
+async function recepteur(maxFichier = 0, corpus = false) {
   const inst = await WebAssembly.instantiate(moduleRx, { vorqalux: { now_ms: () => performance.now() } });
   const x = inst.exports;
   const texte = () => new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.vq_rx_text_ptr(), x.vq_rx_text_len()));
+  if (corpus) x.vq_rx_degrade(0, 0), x.vq_rx_fingerprint(1);
   if (x.vq_rx_open(maxFichier) !== 1) throw new Error(texte());
   const etat = () => { if (x.vq_rx_status() !== 1) throw new Error(texte()); return JSON.parse(texte()); };
   return {
@@ -223,6 +233,69 @@ async function recepteur(maxFichier = 0) {
       return { info, data: Buffer.concat(parts), bilan: JSON.parse(texte()) };
     },
   };
+}
+
+if (mode === "corpus") {
+  const reference = new Map(lire(new URL("../crates/capi/testsupport/corpus_n3.txt", import.meta.url)).toString("utf8")
+    .split("\n").filter((l) => l && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf(" ")), l.slice(l.indexOf(" ") + 1)]));
+  const cas = [...new Set([...reference.keys()].map((k) => k.slice(0, k.indexOf("."))))];
+  const EMPREINTES = ["states", "blocks_shown", "blocks_decoded", "decode_sha256", "blocks_sha256", "states_sha256"];
+  controle(cas.length > 0, `référence : ${cas.length} cas (${cas.join(", ")})`);
+  for (const id of cas) {
+    const attendu = (cle) => {
+      const v = reference.get(`${id}.${cle}`);
+      if (v === undefined) throw new Error(`référence sans ${id}.${cle}`);
+      return v;
+    };
+    const chemin = `${cheminTx}/${id}.vqframes`;
+    const somme = createHash("sha256");
+    const rx = await recepteur(0, true);
+    const cumul = [];
+    let fd;
+    try {
+      fd = openSync(chemin, "r");
+    } catch (e) {
+      console.error(`lecture impossible : ${e.message}`);
+      process.exit(2);
+    }
+    const entete = Buffer.alloc(16);
+    if (readSync(fd, entete, 0, 16, null) !== 16 || entete.toString("latin1", 0, 8) !== "VQFRAMES") throw new Error(`${chemin} : pas un fichier vqframes`);
+    somme.update(entete);
+    const [w, h] = [entete.readUInt32LE(8), entete.readUInt32LE(12)];
+    const image = Buffer.alloc(w * h);
+    // Mêmes instants que les autres liaisons (une image toutes les 8,333333 ms). L'accord n'est donné
+    // qu'après la dernière image : le module ne décode plus rien une fois le fichier publié.
+    for (let i = 0; ; i += 1) {
+      const lus = readSync(fd, image, 0, image.length, null);
+      if (lus === 0) break;
+      if (lus !== image.length) throw new Error(`${chemin} : image ${i} tronquée`);
+      somme.update(image);
+      if (rx.soumettre(image, 1, w, h, 0, w, i * 8.333333) !== 1) throw new Error(`image ${i} : ${rx.texte()}`);
+      const s = rx.etat().states;
+      cumul.push(`${s.decoded}/${s.blocks}/${s.blocks_decoded}`);
+    }
+    closeSync(fd);
+    controle(somme.digest("hex") === attendu("images_sha256") && String(cumul.length) === attendu("images"),
+      `${id} : ${cumul.length} images ${w}x${h}, SHA-256 de la référence`);
+    const veut = attendu("cumul_par_image").split(" ");
+    const ecart = veut.findIndex((v, i) => v !== cumul[i]);
+    controle(veut.length === cumul.length && ecart < 0, `${id} : états/blocs affichés/blocs décodés après chaque image, dernier cumul ${cumul.at(-1)}`
+      + (ecart < 0 ? "" : ` ; premier écart à l'image ${ecart} : ${cumul[ecart]}, référence ${veut[ecart]}`));
+    if (rx.x.vq_rx_finish() !== 1) throw new Error(`fin du flux : ${rx.texte()}`);
+    const q = rx.etat();
+    const f = q.fingerprint || {};
+    const autres = EMPREINTES.filter((c) => String(f[c]) !== attendu(c));
+    controle(autres.length === 0, `${id} : six empreintes de décodage après la fin du flux, ${f.states} états, ${f.blocks_decoded}/${f.blocks_shown} blocs, decode ${String(f.decode_sha256).slice(0, 16)}…`
+      + autres.map((c) => ` ; ${c} ${f[c]}, référence ${attendu(c)}`).join(""));
+    if (q.phase === "question") rx.x.vq_rx_answer(q.question.seq, 1);
+    const fin = rx.etat();
+    const r = fin.phase === "complete" ? rx.exporter() : null;
+    controle(q.phase === "question" && r && r.bilan.verified && r.info.name === attendu("nom")
+      && String(r.data.length) === attendu("taille") && sha256(r.data) === attendu("sha256"),
+      `${id} : question après la fin du flux (phase ${q.phase}), puis fichier reçu (phase ${fin.phase}), nom, taille et SHA-256 de la référence`);
+  }
+  console.log(echecs === 0 ? "web_rx corpus : tout concorde ; code 0" : `web_rx corpus : ${echecs} écart(s) ; code 1`);
+  process.exit(echecs === 0 ? 0 : 1);
 }
 
 /**
@@ -288,8 +361,9 @@ async function aller(nom, taille, cam, plan, opts = {}) {
 }
 // Petits contenus (ADR 0022), puis texte ou lien reconnu par le cœur (ADR 0019).
 {
-  const x = (await recepteur()).x;
-  controle(x.vq_rx_abi() === 2 && x.vq_rx_classify_delivered() < 0, `interface ${x.vq_rx_abi()} ; aucune classification avant la fin d'une réception`);
+  const { x, etat } = await recepteur();
+  controle(x.vq_rx_abi() === 3 && x.vq_rx_classify_delivered() < 0 && !("fingerprint" in etat()),
+    `interface ${x.vq_rx_abi()} ; aucune classification avant la fin d'une réception ; pas d'empreintes sans activation`);
   const attendus = {
     petit: { besoin: 40, json: { kind: "file" } },
     texte: { besoin: 1, json: { kind: "text", text: "<img src=x onerror=alert(1)> \u202Eété & <b>gras</b>\nfin",

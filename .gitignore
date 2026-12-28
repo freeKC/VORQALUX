@@ -16,6 +16,8 @@ local.properties
 # Bibliothèques natives régénérées par tools/build-android-libs.sh et tools/build-android-tx-libs.sh
 /crates/ffi/jniLibs/
 /crates/ffi-tx/jniLibs/
+# De même pour le SDK Kotlin, par tools/build-android-sdk-libs.sh
+/crates/capi/jniLibs/
 # Verrou copié du workspace par tools/ci.sh pour la démonstration WebAssembly, supprimé après
 /crates/wasm-smoke/Cargo.lock
 # Verrou copié du workspace par tools/ci.sh et tools/build-web.sh pour l'émetteur Web, supprimé après

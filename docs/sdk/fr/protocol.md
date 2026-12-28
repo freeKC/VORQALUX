@@ -15,8 +15,9 @@ contient un code de référence pour les deux sens, et des vecteurs calculés pa
 écrits à part de ce code, à partir des documents de conception, avec la seule bibliothèque standard
 de Python (plus NumPy et OpenCV pour l'image P0).
 
-Le travail n'est pas fini. La spécification 1.0 est en préparation ; d'ici là, ce sont les
-documents ci-dessous et le code qui font référence. Les profils optiques sont expérimentaux et peuvent
+Le travail n'est pas fini. La spécification 1.0 est en préparation : un document de travail, en
+anglais, est dans [`docs/spec/1.0/`](../../spec/1.0/README.md) depuis le 2026-12-28. D'ici la version
+1.0, ce sont les documents ci-dessous et le code qui font référence. Les profils optiques sont expérimentaux et peuvent
 changer. Aucun organisme de normalisation n'a rien adopté. Le dépôt ne contient aucune
 implémentation indépendante du protocole complet : les programmes indépendants en vérifient des
 parties.

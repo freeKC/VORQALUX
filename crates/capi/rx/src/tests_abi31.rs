@@ -357,7 +357,7 @@ fn engine_info_adds_profile_details_and_keeps_the_3_0_fields() {
     assert_eq!(v["library"], "vorqalux_rx");
     assert_eq!(v["package"], "vorqalux-capi-rx");
     assert_eq!(v["abi_major"], 3);
-    assert_eq!(v["abi_minor"], 2);
+    assert_eq!(v["abi_minor"], 3);
     assert_eq!(v["experimental"], true);
     assert_eq!(v["direction"], "rx");
     assert_eq!(v["profiles"], serde_json::json!(["FF1"]));

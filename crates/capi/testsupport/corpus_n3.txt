@@ -1,0 +1,40 @@
+# Corpus commun du croisement des liaisons (N3) : référence des empreintes de décodage.
+# Engendrée par Rust, ne pas modifier à la main :
+#   cargo run -p vorqalux-capi-rx --example corpus_n3 -- DOSSIER --figer
+# Lignes « cas.clé valeur » ; sens des clés : crates/capi/README.md, « Corpus commun ».
+petit.images 6
+petit.images_sha256 860bac480e0726311123521e04641ae62c96a68eaa62ec77c23730231ebf9b19
+petit.nom petit.bin
+petit.taille 10240
+petit.sha256 fbfb64e1a1569b0fab5b1541e1ed9a2a32724e72040d23f22e96ad07287300bc
+petit.states 6
+petit.blocks_shown 60
+petit.blocks_decoded 60
+petit.decode_sha256 e1ec3b1d02cda7b30bd9976de6a284846644b02d0169662a86d6a0e40a8215cc
+petit.blocks_sha256 cf084d72f302b06901a7c45bb6bd6a9ff4334ccf6ab68517e090653f9674f389
+petit.states_sha256 f28215555e4cb86449f5ddf68dd698027dcbb67df5151e1e53f2ed49ae456bc3
+petit.cumul_par_image 0/0/0 0/0/0 1/10/10 2/20/20 3/30/30 4/40/40
+deux-chunks.images 57
+deux-chunks.images_sha256 f4cd8f11b6208dd8c197a101e9a11780e0afb802450c3f8daca0f39e4721009a
+deux-chunks.nom deux-chunks.bin
+deux-chunks.taille 300000
+deux-chunks.sha256 ae54b4f6f3867780eabfc32a51c48f9a3ef707d33b7be3beec4ffc58f959d4b8
+deux-chunks.states 57
+deux-chunks.blocks_shown 570
+deux-chunks.blocks_decoded 570
+deux-chunks.decode_sha256 0044f0fc724047e18e3621b00e5cca19b12c423b1b92e7442b3e637ad6ca7a96
+deux-chunks.blocks_sha256 c087e5417dafd90c153db4cbd296c1b507255e5d259c43c3c0f7e98506bdc243
+deux-chunks.states_sha256 621388ef35a0fbd81a7639961f2867ff5bb67a89fa041aabe711db2401eb66cc
+deux-chunks.cumul_par_image 0/0/0 0/0/0 1/10/10 2/20/20 3/30/30 4/40/40 5/50/50 6/60/60 7/70/70 8/80/80 9/90/90 10/100/100 11/110/110 12/120/120 13/130/130 14/140/140 15/150/150 16/160/160 17/170/170 18/180/180 19/190/190 20/200/200 21/210/210 22/220/220 23/230/230 24/240/240 25/250/250 26/260/260 27/270/270 28/280/280 29/290/290 30/300/300 31/310/310 32/320/320 33/330/330 34/340/340 35/350/350 36/360/360 37/370/370 38/380/380 39/390/390 40/400/400 41/410/410 42/420/420 43/430/430 44/440/440 45/450/450 46/460/460 47/470/470 48/480/480 49/490/490 50/500/500 51/510/510 52/520/520 53/530/530 54/540/540 55/550/550
+pertes.images 27
+pertes.images_sha256 27a267c0f3028d45815d57c5b874aaa04461d955cceb18b4409df88f2172f553
+pertes.nom pertes.bin
+pertes.taille 100000
+pertes.sha256 8088598e82e43440e9eeb4574f4f401ce1286c56686d280220444e27c8107757
+pertes.states 27
+pertes.blocks_shown 270
+pertes.blocks_decoded 236
+pertes.decode_sha256 dbd97d569428911c8812e44bf40ff861ab82e5dc1e1b9c303361e1b86fcf6c21
+pertes.blocks_sha256 0dc0ed04d0b61dd36a33ef0b06e28f080d056724a376a78494daa835e61fca46
+pertes.states_sha256 05d021e4254997e0e4265400c1d02373bdcb0f79e6e2aa04e03f3b6771ea5b9e
+pertes.cumul_par_image 0/0/0 0/0/0 1/10/10 3/30/30 3/30/30 4/40/40 5/50/50 7/70/70 7/70/70 8/80/80 9/90/90 11/110/110 11/110/110 12/120/120 13/130/130 15/150/149 15/150/149 16/160/156 17/170/166 19/190/176 19/190/176 20/200/186 21/210/186 23/230/206 23/230/206 24/240/216 25/250/226

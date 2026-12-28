@@ -9,15 +9,15 @@ compiler of the machine and run them. The interface is experimental.
 
 ## Where it stands
 
-This guide describes ABI 3.2, the one of the sources on the main branch of the repository.
-The iPhone application contains it since version 0.3.3, on the App Store since 2026-12-24; its version
+This guide describes ABI 3.3, the one of the sources on the main branch of the repository.
+The iPhone application contains 3.2 since version 0.3.3, on the App Store since 2026-12-24; its version
 0.3.2 contains 3.0 (18 reception functions). In the public repository, the header is at 3.2 from the
-tag `windows-v0.3.2` (2026-12-23) on. No library is published on its own. The Android and Windows
-applications do not use this interface.
+tag `windows-v0.3.2` (2026-12-23) on. No library is published on its own. The Android, Windows,
+Linux and macOS applications do not use this interface.
 
 The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx` exports 19
 functions prefixed `vqrx_`, `vorqalux_tx` exports 19 prefixed `vqtx_`; no symbol is exported by
-both, so an app can ship one direction only. The ABI is 3.2 and the header says
+both, so an app can ship one direction only. The ABI is 3.3 and the header says
 `VQ_ABI_EXPERIMENTAL 1`: until that becomes 0, a minor version may still change a signature;
 any such change is announced by the ABI number and in the changelog. Version 3.1 only adds to
 3.0: no signature or structure has changed, and a program written for 3.0 that asks
@@ -47,6 +47,11 @@ Version 3.2 (2026-12-23) changes no signature, no structure and no macro other t
 A program that asks for 3.0 or 3.1 is still accepted. One that relies on these values asks for
 `vqrx_check_abi(3, 2)`. Nothing changes on the sending side.
 
+Version 3.3 (2026-12-28) adds nothing to the C interface: one more JNI function in `vorqalux_rx`,
+`nativeClassifyDelivered`, for the Kotlin SDK ([android.md](android.md)). No function, structure,
+value or macro changes other than `VQ_ABI_MINOR`. A C program that asks for `vqrx_check_abi(3, 2)`
+works as it is with a 3.3 library. It has been tried on Windows with MSVC only.
+
 Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
 2026-12-17, in 3.0). The 3.1 additions have been tried on Windows with MSVC and, on 2026-12-22,
@@ -57,8 +62,10 @@ Windows with MSVC and on Linux with gcc 15.2. On 2026-12-24, the tests of the in
 3.2, C programs included, passed on an Intel Mac under macOS 10.15 with Apple clang 12 (TEST: 63
 tests passed, 0 failed); the C interface has not been tried on Apple Silicon, and no C library is delivered for macOS. The libraries are also built for iOS (arm64), as a static
 library, by the pipeline that builds the iPhone application, and that application uses them: 3.2
-since its version 0.3.3, 3.0 before. The tests of the interface are not run there. The libraries
-have not been built for Android yet.
+since its version 0.3.3, 3.0 before. The tests of the interface are not run there. Since
+2026-12-27 they are also built for Android (arm64-v8a and x86_64) by
+`tools/build-android-sdk-libs.sh`, for the AAR of the Kotlin SDK; loading them on a device has not
+been tried.
 
 Each library crate declares a dynamic library only (`cdylib`, in `crates/capi/rx/Cargo.toml` and
 `crates/capi/tx/Cargo.toml`), on purpose: the library has the same name as the Rust facade crate
@@ -90,6 +97,29 @@ whose SHA-256 it was given, and resumes an interrupted session only after a new 
 The programs exchange images through a small file format of their own, `vqframes`: the 8 bytes
 `VQFRAMES`, width and height as little-endian `uint32`, then the 8-bit images one after the
 other. A real app takes its images from a camera. The programs are commented in French.
+
+## Make an archive to work without the repository
+
+No archive is published. You can build one, for the machine you are on:
+
+```sh
+bash tools/build-capi-archive.sh --sortie FOLDER
+```
+
+It holds both libraries in release build, `vorqalux.h`, the two examples, a README with the compiler
+commands, the license, the notices of third-party components and a `SHA256SUMS` file. Before writing
+it, the script unpacks it outside the repository, checks its content and the exported symbols, then
+compiles both examples against it alone and compares what they receive and send with the reference
+of the project. Tried on Windows x64 with MSVC on 2026-12-28 (TEST, simulated images, no camera and no
+screen), and the same day on Linux x86_64, on a recent distribution, and on an Intel Mac under macOS
+10.15. It has not been run on Apple Silicon. The libraries are not signed, unless
+you give the script your own signing command (`--signer COMMAND`, on Windows and macOS; the header of the
+script says how it is called). The Windows ones need the Microsoft Visual C++ runtime
+(`VCRUNTIME140.dll`), which is not in the archive.
+
+On Linux, the archive needs the glibc of the machine that built it. The `--conteneur` option builds the
+libraries in a Debian 11 container (with podman), so that they need glibc 2.31 at most. Tried on
+2026-12-28 on a Linux x86_64 machine: the archive it gave needs glibc 2.30. No archive is published.
 
 ## Rules shared by both libraries
 
@@ -438,6 +468,6 @@ memory to free. The library draws nothing, so the flicker warning and the stop c
 
 ## Still to come
 
-Builds for Android, a delivered build for macOS, a static library for Apple shipped apart from the iPhone
+A delivered build for macOS, a static library for Apple shipped apart from the iPhone
 application (today it is produced by the build script of that application only), and a thin C++
 layer (RAII owners for the handles).

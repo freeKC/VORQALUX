@@ -1,0 +1,67 @@
+# Cibles de fuzzing de VORQALUX (IND-I5-04), en Rust stable : une fonction `cible_xxx(&[u8])` par
+# surface d'entrée hostile, au-dessus des interfaces réelles des crates du dépôt. Les enveloppes
+# libFuzzer (dossier parent, `fuzz/Cargo.toml` et `fuzz_targets/`) ne font que les appeler.
+#
+# HORS du workspace, comme crates/wasm-smoke et crates/web-rx : la table [workspace] ci-dessous en
+# fait son propre workspace. Le Cargo.lock est copié de la racine avant la construction (mêmes
+# versions, hors ligne) et n'est pas suivi : `tools/fuzz.sh --essais`, ou voir fuzz/README.md.
+[package]
+name = "vq-fuzz-cibles"
+license = "Apache-2.0"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "Cibles de fuzzing des parseurs et des décodeurs de VORQALUX, exécutables en Rust stable"
+
+# Les modules de décodage MJPEG inclus par chemin portent leurs propres essais, déjà joués dans
+# apps/webcam-rx : ils ne sont pas rejoués ici.
+[lib]
+test = false
+doctest = false
+
+[[bin]]
+name = "graines"
+path = "src/bin/graines.rs"
+test = false
+
+# Outil de contrôle, pas une bibliothèque publiée : réception et émission y sont mêlées (les entrées
+# valides viennent de l'émetteur réel), ce que les règles DEP-1 et DEP-2 interdisent aux façades.
+[dependencies]
+vq-wire = { path = "../../crates/wire" }
+vq-content = { path = "../../crates/content" }
+vq-fountain = { path = "../../crates/fountain" }
+vq-softfec = { path = "../../crates/softfec" }
+vq-ff1 = { path = "../../crates/vq-ff1" }
+vq-frame = { path = "../../crates/vq-frame" }
+vq-phy = { path = "../../crates/phy" }
+vq-fast = { path = "../../crates/fast" }
+vq-rx = { path = "../../crates/rx" }
+vq-sched = { path = "../../crates/sched" }
+vq-replay = { path = "../../crates/vq-replay" }
+# Configuration JSON du runtime de réception.
+vorqalux-rx = { path = "../../crates/vorqalux-rx" }
+# Interface C de réception : mêmes sources que crates/capi/rx, en bibliothèque Rust.
+vq-abi = { path = "../../crates/vq-abi" }
+vq-fuzz-capi-rx = { path = "capi_rx" }
+serde_json = "=1.0.154"
+sha2 = "=0.11.0"
+# Décodeur MJPEG du récepteur webcam sous Linux (apps/webcam-rx), même version et mêmes réglages.
+zune-jpeg = { version = "=0.5.17", default-features = false }
+
+[workspace]
+members = ["capi_rx"]
+
+# Mêmes réglages que le workspace : sans optimisation, RaptorQ et le LDPC sont inutilisables. Les
+# contrôles de débordement et les debug_assert des crates du dépôt restent actifs ; ceux de raptorq
+# sont coupés (un décodage à K = 1026 passe sinon de quelques millisecondes à plusieurs secondes).
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.raptorq]
+debug-assertions = false
+overflow-checks = false

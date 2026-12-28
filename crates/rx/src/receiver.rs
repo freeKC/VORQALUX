@@ -691,6 +691,15 @@ impl Receiver {
             .get(id)
             .cloned()
             .ok_or(RxError::UnknownManifest)?;
+        // Même borne qu'à la réception d'un manifeste, avant toute allocation à la taille annoncée :
+        // une session relue du stockage n'est pas plus sûre qu'un manifeste lu à l'écran.
+        let size = known.manifest.file_size;
+        if size > self.limits.max_file_size {
+            return Err(RxError::FileTooLarge {
+                size,
+                limit: self.limits.max_file_size,
+            });
+        }
         self.close_active()?;
         let dir = self.sessions_dir.join(&hex(id));
         #[cfg_attr(not(test), allow(unused_mut))]

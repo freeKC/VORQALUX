@@ -15,7 +15,8 @@ reference code for both directions and vectors computed by small programs writte
 that code, from the design documents, using the Python standard library (plus NumPy and OpenCV
 for the P0 image).
 
-The work is not finished. The specification 1.0 is being prepared; until it exists, the documents
+The work is not finished. The specification 1.0 is being prepared: a working draft is in
+[`docs/spec/1.0/`](../../spec/1.0/README.md) since 2026-12-28. Until version 1.0 exists, the documents
 below and the code are the reference. The optical profiles are experimental and may change. No standards body has
 adopted anything. No independent implementation of the whole protocol exists in the repository:
 the independent programs check parts of it.

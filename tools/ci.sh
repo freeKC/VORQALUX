@@ -63,12 +63,20 @@
 #      est un échec) sur la page de démonstration et sur les deux pages d'exemple de l'archive ;
 #      récepteur Web crates/web-rx (hors workspace, IND-I3-03) : bash tools/build-web-rx.sh
 #      --controles (fmt, clippy, tests natifs, paquet, node tools/web_rx.mjs controle avec le
-#      module de l'émetteur, puis Chrome ou Edge sans tête avec une fausse caméra :
+#      module de l'émetteur, node tools/web_rx.mjs corpus sur le corpus commun N3, puis Chrome ou Edge sans tête avec une fausse caméra :
 #      tools/web_rx_page.mjs ; sans navigateur, l'étape échoue).
 #   7. SDK Kotlin (relecture MIG-10, C2) : bibliothèques hôtes vorqalux_rx et vorqalux_tx
-#      construites, puis essai JVM du SDK (gradle :sdk:testDebugUnitTest, hors ligne) sur elles ;
+#      construites, puis essais JVM du SDK (gradle :sdk:testDebugUnitTest, hors ligne) sur elles,
+#      corpus commun N3 compris ;
 #      BLOQUANT quand Java et apps/android/gradlew sont là (au moins un essai, aucun ignoré,
 #      aucun échec), NOT RUN écrit au bilan sinon (sauté aussi avec --rapide).
+#   8. Cibles de fuzzing (IND-I5-04) : essais stables de fuzz/cibles (tools/fuzz.sh --essais : graines,
+#      mutations pseudo-aléatoires à graine fixe, entrées de non-régression) ; BLOQUANT ; sauté avec
+#      --rapide. La campagne guidée par la couverture ne fait pas partie de la suite.
+#   Corpus commun du croisement des liaisons (N3) : les mêmes images, contre la même référence figée
+#   (crates/capi/testsupport/corpus_n3.txt), sont jouées par Rust et par C à l'étape 3 (essai
+#   corpus_n3 de vorqalux-capi-rx), par WebAssembly à l'étape 6 (web_rx) et par le SDK Kotlin à
+#   l'étape 7 (sdk_jvm) ; images écrites par l'exemple corpus_n3 dans le dossier des journaux.
 #   Contrôles C de vorqalux.h (essais entete et exemples C de l'étape 3) : sans compilateur C,
 #   échec ; VQ_CAPI_SANS_COMPILATEUR posé autorise leur saut, et le bilan le dit (NOT RUN possible).
 #   Application de bureau (vorqalux-desktop) : dans les étapes 2 et 3 sous Windows et, depuis
@@ -118,6 +126,9 @@ source tools/env.sh > /dev/null 2>&1 || true
 export CARGO_TERM_COLOR=never
 [ -n "$sortie" ] || sortie="$(mktemp -d)"
 mkdir -p "$sortie" || exit 1
+# Images du corpus commun N3 : chemin absolu, lisible par Java et par cargo sous Windows.
+corpus="$(cd "$sortie" && pwd)/corpus_n3"
+corpus="$(cygpath -m "$corpus" 2> /dev/null || echo "$corpus")"
 # Hors Windows : python, sinon python3 (Linux et macOS récents n'ont souvent que python3 ; le python
 # de macOS 10.15 est un Python 2) ; une
 # commande python qui le relaie est mise en tête du PATH pour les scripts appelés (build-web.sh).
@@ -263,15 +274,29 @@ smoke_node() {
   fi
   node tools/wasm_smoke.mjs "$module_smoke" "$smoke/attendu.txt"
 }
+# Corpus commun N3 (exemple corpus_n3 de vorqalux-capi-rx) : images écrites dans le dossier des
+# journaux, jouées en Rust et comparées à la référence figée ; une seule fois par lancement.
+corpus_fait=0
+corpus_n3() {
+  [ "$corpus_fait" = 1 ] && return 0
+  cargo run -p vorqalux-capi-rx --example corpus_n3 --locked --offline -j "$j" -- "$corpus" || return 1
+  corpus_fait=1
+}
+# Récepteur Web : contrôles de tools/build-web-rx.sh, corpus commun compris.
+web_rx() {
+  corpus_n3 || return 1
+  bash tools/build-web-rx.sh --controles --tx "$module_web" --corpus "$corpus" -j "$j"
+}
 # SDK Kotlin (relecture MIG-10, C2) : vraies bibliothèques de la machine hôte, résultats JUnit
 # relus (un essai ignoré, faute de bibliothèque, est un échec ici).
 sdk_jvm() {
   cargo build -p vorqalux-capi-rx -p vorqalux-capi-tx --locked --offline -j "$j" || return 1
+  corpus_n3 || return 1
   local natif="${CARGO_TARGET_DIR:-$depot/target}"
   natif="${natif%/}/debug"
   local res=apps/android/sdk/build/test-results/testDebugUnitTest
   rm -rf "$res"
-  (cd apps/android && VQ_SDK_NATIVE_DIR="$natif" ./gradlew --offline --no-daemon -q :sdk:testDebugUnitTest) \
+  (cd apps/android && VQ_SDK_NATIVE_DIR="$natif" VQ_SDK_CORPUS_DIR="$corpus" ./gradlew --offline --no-daemon -q :sdk:testDebugUnitTest) \
     || return 1
   cat "$res"/*.xml 2> /dev/null | grep -o '<testsuite [^>]*>' | awk '
     { for (i = 1; i <= NF; i++) { split($i, kv, "=\""); v = kv[2] + 0
@@ -364,7 +389,7 @@ etapes_wasm() {
   tail -1 "$sortie/web_page.txt" | sed 's/^/      /'
   etape_si "wasm32 node" web_exemples oui web_exemples
   tail -1 "$sortie/web_exemples.txt" | sed 's/^/      /'
-  etape_si "wasm32 node" web_rx oui bash tools/build-web-rx.sh --controles --tx "$module_web" -j "$j"
+  etape_si "wasm32 node" web_rx oui web_rx
   tail -1 "$sortie/web_rx.txt" | sed 's/^/      /'
 }
 
@@ -388,6 +413,14 @@ if [ "$wasm_seul" = 0 ]; then
   etape_si "python311" check_deps non py tools/check_deps.py
   tail -1 "$sortie/check_deps.txt" | sed 's/^/      /'
   etape_si "python311" check_deps_strict oui py tools/check_deps.py --strict --regles DEP-1,DEP-2,DEP-3,DEP-4
+  # Cibles de fuzzing (IND-I5-04, fuzz/cibles, hors workspace) : essais stables sur les graines et sur
+  # leurs mutations pseudo-aléatoires, plus les entrées de non-régression. Ce n'est pas la campagne
+  # guidée par la couverture (tools/fuzz.sh --toutes, Linux et chaîne nightly), qui ne tourne pas ici.
+  if [ "$rapide" = 1 ]; then
+    bilan+=("fuzz_essais : NOT RUN (--rapide)"); echo "   fuzz_essais : NOT RUN (--rapide)"
+  else
+    etape fuzz_essais oui bash tools/fuzz.sh --essais
+  fi
   raison="$(sdk_prerequis)"
   [ "$rapide" = 1 ] && raison="--rapide"
   if [ -n "$raison" ]; then

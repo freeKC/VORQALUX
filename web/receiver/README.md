@@ -37,10 +37,10 @@ défaut `<répertoire>/demo`). Les chemins du poste sont réécrits dans le modu
 que ceux du paquet de l'émetteur (`vorqalux-sender.*`) : le site les fusionne sous `/demo/`
 (`build.py --demo <émetteur> --demo <récepteur>`).
 
-| Fichier | Taille (2026-12-23) |
+| Fichier | Taille (2026-12-28) |
 |---|---|
 | `vorqalux-receiver.js` | environ 94 Kio |
-| `vorqalux-receiver.wasm` | 1 476 268 octets |
+| `vorqalux-receiver.wasm` | 1 515 509 octets |
 | `vorqalux-receiver.html` | 348 octets |
 | `vorqalux-receiver-notice.txt` | licence du projet (Apache-2.0) et avis des 19 composants tiers liés au module |
 
@@ -67,9 +67,11 @@ Exigences d'hébergement :
   couvrir la fenêtre (page de démonstration).
 
 **Le `.js` et le `.wasm` vont ensemble.** Le composant exige la version exacte de l'interface du
-module (`vq_rx_abi`) : 2 depuis le 2026-12-23 (fonction `vq_rx_classify_delivered` ajoutée, rien
-d'autre ne change), 1 avant. Un `.wasm` d'avant, resté en cache par exemple, donne `vorqalux-error` avec
-`where: "init"` et « interface 1, 2 attendue » : remplacer les deux fichiers ensemble. Le visiteur lit
+module (`vq_rx_abi`) : 3 depuis le 2026-12-28 (fonctions `vq_rx_fingerprint` et `vq_rx_finish`
+ajoutées pour les contrôles, que le composant n'appelle pas ; sans elles, l'état JSON est inchangé),
+2 depuis le 2026-12-23 (`vq_rx_classify_delivered` ajoutée), 1 avant. Un `.wasm` d'avant, resté en
+cache par exemple, donne `vorqalux-error` avec
+`where: "init"` et « interface 2, 3 attendue » : remplacer les deux fichiers ensemble. Le visiteur lit
 « Cette page n'est plus à jour : rechargez-la. » avec le bouton « Recharger la page » (la page entière,
 sur son clic ; « Réessayer » n'y pourrait rien). Le composant redemande toujours au serveur si le `.wasm`
 a changé (`cache: "no-cache"`) et, sur ce clic, redemande aussi le `.js` avant de recharger : sans cela, un
@@ -346,13 +348,28 @@ vivante séparée annonce les changements d'état.
 ## 6. Vérifications (2026-12-16, après la relecture adverse ; complétées le 2026-12-23)
 
 Commande unique : `bash tools/build-web-rx.sh --controles --tx MODULE_DE_L_EMETTEUR.wasm`
-(aussi étape `web_rx` de `tools/ci.sh`). Dernier passage, le 2026-12-23 : 168 contrôles, sans échec, et 11 tests natifs.
+(aussi étape `web_rx` de `tools/ci.sh`). Passage du 2026-12-23 : 168 contrôles, sans échec, et 11 tests natifs.
+Passage du 2026-12-28, composant et module inchangés : le contrôle de page « Enregistrer » échouait. Le
+fichier attendu était bien dans le dossier de téléchargement, mais Chrome y laissait aussi un
+`downloads.htm.crdownload`, et le contrôle ne lisait que le premier fichier du dossier. Contrôle corrigé le
+même jour (`tools/web_rx_page.mjs` écarte les fichiers `.crdownload` et exige un seul fichier fini) ;
+contrôle de page rejoué seul sur la vidéo 1920 × 1080 : 73 contrôles, sans échec. Second passage du
+2026-12-28, module d'interface 3 : 12 tests natifs sans échec, 180 contrôles réussis et 2 en échec, sur la
+vidéo `petit`, où `tools/web_rx_page.mjs` attendait encore l'interface 2 ; corrigé, étape rejouée seule :
+16 contrôles, sans échec. Troisième passage du même jour, étapes jouées une à une sur un poste à court de
+mémoire : 33 contrôles du module, 14 du corpus commun, puis les pages. Sur la vidéo 1920 × 1080, deux
+contrôles de téléchargement (`[j]` et `[k]`) ont échoué une fois : un fichier `downloads.htm` fini, que la
+page n'avait pas demandé, était dans le dossier. `tools/web_rx_page.mjs` ne compte désormais que les
+téléchargements d'adresses `blob:` (les seuls que fait le composant) et cite les autres dans une ligne
+`NOTE` ; l'origine de ce fichier n'est pas établie, et il ne s'est pas reproduit ensuite : 73, 16, 20 et
+26 contrôles, sans échec.
 
 **TEST** logiciel :
 
-- `crates/web-rx` : `cargo fmt --check`, `clippy -D warnings` (natif et wasm32), 11 tests natifs :
+- `crates/web-rx` : `cargo fmt --check`, `clippy -D warnings` (natif et wasm32), 12 tests natifs :
   réglages égaux à ceux de l'application Android ; décodage du moteur identique à
-  `Ff1Receiver::push_frame` image par image ; fichier de 300 000 octets émis par la façade
+  `Ff1Receiver::push_frame` image par image ; empreintes de décodage égales à celles de la session
+  rapide de `vorqalux-rx` sur une émission à pertes, état JSON inchangé sans elles ; fichier de 300 000 octets émis par la façade
   d'émission (mêmes appels que l'émetteur Web) reçu, question avant toute écriture, octets
   remis égaux ; changement de taille de l'émetteur poursuivi ; refus et fichier trop gros sans
   écriture ; refus rejoué dans une session suivante ; nom hostile assaini (question, fichier reçu,
@@ -374,6 +391,11 @@ Commande unique : `bash tools/build-web-rx.sh --controles --tx MODULE_DE_L_EMETT
   24 réponses falsifiées refusées (`javascript:`, `data:`, site différent…), et 158 des 162 liens des
   vecteurs du cœur admis. Les 4 autres (nom `xn--a`) sont refusés par Node 24, pas par Chrome : ce contrôle ne
   voit pas ce que lit un navigateur, que le contrôle de page compte (ci-dessous).
+- `node tools/web_rx.mjs corpus` (14 contrôles, 2026-12-28) : corpus commun du croisement des
+  liaisons (`crates/capi/README.md`, « Corpus commun »), les mêmes images que pour Rust, C et le SDK
+  Kotlin, sans dégradation (`vq_rx_degrade(0, 0)`) ; après chaque image, nombres d'états, de blocs
+  affichés et de blocs décodés égaux à la référence figée ; après la fin du flux (`vq_rx_finish`), six
+  empreintes de décodage égales (`vq_rx_fingerprint`) ; puis fichier reçu, SHA-256 égal.
 - `node tools/web_rx_page.mjs` sur trois vidéos courtes (`y4m --contenu petit`, `texte`, `lien` ;
   16, 20 et 26 contrôles, Chrome 159 sans tête, fausse caméra 1280 × 720) : la vidéo en boucle ne porte
   que 16 états, trop peu pour un chunk entier ; chaque contenu est pourtant reçu, SHA-256 calculé dans

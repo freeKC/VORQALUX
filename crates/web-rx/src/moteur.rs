@@ -494,6 +494,81 @@ struct Export {
     done: u64,
 }
 
+/// Empreintes du décodage, sur option ([`Engine::enable_fingerprint`]) : mêmes champs et mêmes
+/// définitions que `FingerprintInfo` de la session rapide de `vorqalux-rx` (`snapshot.fingerprint`
+/// du bilan), que le module ne peut pas lier (fils, fichiers) ; égalité vérifiée par le test natif
+/// `empreintes_egales_a_celles_de_la_session_rapide` et par le corpus commun (`corpus_n3.txt`).
+#[derive(Default)]
+struct Fingerprint {
+    decode: Sha256,
+    blocks: Sha256,
+    states_text: Sha256,
+    states: u64,
+    blocks_shown: u64,
+    blocks_decoded: u64,
+}
+
+impl Fingerprint {
+    fn add(&mut self, st: &StateDecoded) {
+        let r = &st.report;
+        self.states += 1;
+        self.blocks_shown += r.blocks as u64;
+        self.blocks_decoded += st.blocks.len() as u64;
+        for v in [
+            u64::from(r.counter),
+            u64::from(r.epoch),
+            r.blocks as u64,
+            r.decoded as u64,
+            r.lost_not_converged as u64,
+            r.lost_crc as u64,
+            r.lost_erased as u64,
+            r.rejected_header as u64,
+        ] {
+            self.decode.update(v.to_le_bytes());
+        }
+        for b in &st.blocks {
+            for v in [
+                u64::from(r.counter),
+                u64::from(r.epoch),
+                b.index as u64,
+                u64::from(b.iterations),
+            ] {
+                self.blocks.update(v.to_le_bytes());
+            }
+            self.blocks.update(&b.payload);
+            self.decode.update((b.index as u64).to_le_bytes());
+            self.decode.update(&b.payload);
+        }
+        // Même texte que `state_line` de `vorqalux-rx`.
+        let tried = r.blocks.saturating_sub(r.lost_erased).max(1);
+        let line = format!(
+            "{},{},{},{},{},{},{},{},{:.2},{}\n",
+            r.counter,
+            r.epoch,
+            r.blocks,
+            r.decoded,
+            r.lost_not_converged,
+            r.lost_crc,
+            r.lost_erased,
+            r.rejected_header,
+            r.iterations as f64 / tried as f64,
+            r.iterations_max
+        );
+        self.states_text.update(line.as_bytes());
+    }
+
+    fn json(&self) -> Value {
+        json!({
+            "states": self.states,
+            "blocks_shown": self.blocks_shown,
+            "blocks_decoded": self.blocks_decoded,
+            "decode_sha256": hex(&self.decode.clone().finalize()),
+            "blocks_sha256": hex(&self.blocks.clone().finalize()),
+            "states_sha256": hex(&self.states_text.clone().finalize()),
+        })
+    }
+}
+
 /// Compteurs exacts de la session (images, états, blocs).
 #[derive(Debug, Clone, Default)]
 pub struct Counters {
@@ -563,6 +638,8 @@ pub struct Engine {
     complete_ms: Option<u64>,
     /// Empreinte des états décodés (contrôle d'égalité des tests ; `None` : non calculée).
     digest: Option<u64>,
+    /// Empreintes du décodage (`None` : non calculées, absentes de l'état).
+    fingerprint: Option<Fingerprint>,
 }
 
 /// Ajoute à l'empreinte FNV-1a 64 bits `h` un état décodé : compteur, blocs annoncés et décodés,
@@ -641,7 +718,14 @@ impl Engine {
             error: None,
             complete_ms: None,
             digest: None,
+            fingerprint: None,
         })
+    }
+
+    /// Calcule désormais les empreintes du décodage, rendues dans l'état sous la clé `fingerprint`.
+    /// À appeler avant la première image.
+    pub fn enable_fingerprint(&mut self) {
+        self.fingerprint.get_or_insert_with(Fingerprint::default);
     }
 
     /// Calcule désormais l'empreinte des états décodés ([`state_digest`]) ; tests seulement.
@@ -759,8 +843,37 @@ impl Engine {
             self.web_skip.reset();
         }
 
+        let states = self.decode(&step.jobs, now, &mut t);
+
+        // Transport : ingestion, consentement, décodages RaptorQ, complétion.
+        let t3 = clock();
+        self.ingest_states(&states, now);
+        let t4 = clock();
+        t.transport = t4 - t3;
+        t.total = t4 - t0;
+        self.last = t;
+        Ok(())
+    }
+
+    /// Fin du flux, après la dernière image : ferme et décode les états encore ouverts (comme
+    /// `Ff1Receiver::flush`), les compte et les remet au transport, à l'instant de la dernière
+    /// image. Sans effet après la complétion ou une erreur, comme [`Self::submit`].
+    pub fn finish_stream(&mut self) {
+        if self.published.is_some() || self.error.is_some() {
+            return;
+        }
+        let now = self.last_ts_ms.unwrap_or(0);
+        let jobs = self.assembly.flush();
+        let states = self.decode(&jobs, now, &mut Timings::default());
+        self.ingest_states(&states, now);
+    }
+
+    /// Décode les états clos, dans l'ordre (étalonnage, LDPC, dégradation), et les rend à la
+    /// politique de saut du front ; durées ajoutées à `t`.
+    fn decode(&mut self, jobs: &[DecodeJob], now: u64, t: &mut Timings) -> Vec<StateDecoded> {
+        let clock = self.clock;
         let mut states: Vec<StateDecoded> = Vec::new();
-        for job in &step.jobs {
+        for job in jobs {
             let a = clock();
             let prepared = self.stage.prepare(job);
             let b = clock();
@@ -790,12 +903,18 @@ impl Engine {
                 p.report(&s.session, s.report.decoded > 0);
             }
         }
+        states
+    }
 
-        // Transport : ingestion, consentement, décodages RaptorQ, complétion.
-        let t3 = clock();
-        for st in &states {
+    /// Compte les états décodés et les remet au transport, puis consentement, décodages RaptorQ et
+    /// complétion, à l'instant `now` (ms).
+    fn ingest_states(&mut self, states: &[StateDecoded], now: u64) {
+        for st in states {
             if let Some(h) = self.digest.as_mut() {
                 state_digest(h, st);
+            }
+            if let Some(f) = self.fingerprint.as_mut() {
+                f.add(st);
             }
             self.counters.states += 1;
             self.counters.add_type(st);
@@ -810,11 +929,6 @@ impl Engine {
             }
         }
         self.after_ingest(now);
-        let t4 = clock();
-        t.transport = t4 - t3;
-        t.total = t4 - t0;
-        self.last = t;
-        Ok(())
     }
 
     fn time(&mut self, ts_ms: f64) -> u64 {
@@ -1075,7 +1189,8 @@ impl Engine {
         Ok(classify_delivered(&p.file.safe_name, bytes).to_json())
     }
 
-    /// État complet (JSON) : phase, fichier, question, progression exacte, compteurs, durées.
+    /// État complet (JSON) : phase, fichier, question, progression exacte, compteurs, durées ; et,
+    /// seulement après [`Self::enable_fingerprint`], empreintes du décodage (`fingerprint`).
     pub fn status(&self) -> Value {
         let rx = self.ingest.receiver();
         let p = rx.snapshot();
@@ -1092,7 +1207,7 @@ impl Engine {
         let ic = self.ingest.stats();
         let rc = &p.counters;
         let t = self.last;
-        json!({
+        let mut v = json!({
             "phase": phase.name(),
             "rx_state": format!("{:?}", p.state),
             "file": file,
@@ -1161,7 +1276,11 @@ impl Engine {
                 "transport": t.transport,
                 "total": t.total,
             },
-        })
+        });
+        if let Some(f) = &self.fingerprint {
+            v["fingerprint"] = f.json();
+        }
+        v
     }
 }
 

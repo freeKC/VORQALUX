@@ -96,8 +96,10 @@ Le format de transport (paquets V1, manifeste, arbre de Merkle, code fontaine Ra
 RFC 6330) et le premier profil optique, P0, sont décrits dans ce dépôt, avec des vecteurs de test V1
 produits par des programmes écrits à part du code de référence, avec la seule bibliothèque standard
 de Python. Un émetteur ou un récepteur écrit d'après ces documents est compatible avec le format
-P0/V1 dès aujourd'hui ; le profil rapide, FF1, est décrit par le code de référence jusqu'à une
-spécification 1.0, qui est la prochaine étape. Le format est expérimental, en version 0.x. Aucun
+P0/V1 dès aujourd'hui. Un projet de spécification 1.0, document de travail en anglais publié le
+28 décembre 2026, décrit l'ensemble, profil rapide FF1 compris :
+[`docs/spec/1.0/`](docs/spec/1.0/README.md). Ce n'est pas encore la version 1.0 : sa section
+« Path to 1.0 » dit ce qui manque. Le format est expérimental, en version 0.x. Aucun
 organisme de normalisation ne l'a adopté, et le code de référence est pour l'instant la seule
 implémentation complète.
 
@@ -120,7 +122,7 @@ crates sont en 0.3.0, ne vivent que dans ce dépôt et peuvent changer d'API à 
 |---|---|---|
 | Rust | [`vorqalux-tx`](crates/vorqalux-tx) pour émettre, [`vorqalux-rx`](crates/vorqalux-rx) pour recevoir ; le côté émission ne contient aucun code de réception et inversement, règle tenue par les contrôles du projet | Expérimental, 0.3.0 |
 | Web | Élément `<vorqalux-sender>`, moteur compilé en WebAssembly, fichiers de 32 Mio au plus : [web/sender](web/sender), [crates/web-tx](crates/web-tx) | Expérimental, essayé dans Chrome sur appareils réels |
-| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), fonctions préfixées `vqtx_` et `vqrx_`, deux programmes d'exemple | Expérimental, ABI 3.2, employée par l'application iPhone 0.3.3 ; aucune bibliothèque publiée seule |
+| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), fonctions préfixées `vqtx_` et `vqrx_`, deux programmes d'exemple | Expérimental, ABI 3.3 ; l'application iPhone 0.3.3 emploie la 3.2 ; aucune bibliothèque publiée seule |
 | Kotlin | `com.vorqalux.sdk` | Premier jet, non encore employé par l'application Android |
 
 Dans l'exemple d'émission, les premières lignes d'un transfert : ouvrir le fichier en session, puis
@@ -241,7 +243,7 @@ normalisez pas, certains fichiers sont comparés octet par octet.
 | Chiffrement optionnel avec un code | Objectif |
 | Partager un lien ou un texte | Publié : un lien seul ou un texte court partagé depuis une application Android est reconnu à l'arrivée et montré comme tel, avec des boutons pour ouvrir le lien ou copier le texte ; il reste aussi un fichier texte |
 | Plusieurs fichiers à la fois | Objectif : envoyer plusieurs fichiers en une fois, sans manipulation à l'arrivée |
-| Spécification 1.0 | Visée, prochaine étape du standard ouvert |
+| Spécification 1.0 | En développement : document de travail dans [`docs/spec/1.0/`](docs/spec/1.0/README.md) ; la version 1.0 attend le choix du profil universel et une seconde implémentation |
 
 ## Contribuer
 

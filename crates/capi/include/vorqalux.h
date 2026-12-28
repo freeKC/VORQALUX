@@ -1,5 +1,5 @@
 /*
- * vorqalux.h : interface C de VORQALUX (ABI 3.2, EXPÉRIMENTALE).
+ * vorqalux.h : interface C de VORQALUX (ABI 3.3, EXPÉRIMENTALE).
  *
  * Transfert de fichiers par la lumière d'un écran vers une caméra, sans canal retour ni réseau.
  * Deux bibliothèques, un intégrateur peut n'embarquer qu'un sens :
@@ -77,9 +77,13 @@ extern "C" {
    plus le bourrage que le récepteur connaît ; un petit fichier peut finir avant que
    1024 symboles soient reçus ; host de vqrx_classify_delivered est garanti en minuscules ASCII
    (sous le numéro 3.1, les sources ont porté les deux formes). Un hôte qui dépend de ces valeurs
-   demande vqrx_check_abi(3, 2) ; une demande de 3.0 ou de 3.1 reste acceptée. */
+   demande vqrx_check_abi(3, 2) ; une demande de 3.0 ou de 3.1 reste acceptée.
+   3.3 (un ajout seulement, hors de cet en-tête : aucune fonction vqrx_ ni vqtx_, aucune structure,
+   aucune valeur ni macro changée hors VQ_ABI_MINOR) : vorqalux_rx exporte une fonction JNI de plus
+   pour le SDK Kotlin, nativeClassifyDelivered de la classe RxNative (même réponse que
+   vqrx_classify_delivered). Un hôte C n'a rien à changer : vqrx_check_abi(3, 2) reste acceptée. */
 #define VQ_ABI_MAJOR 3
-#define VQ_ABI_MINOR 2
+#define VQ_ABI_MINOR 3
 #define VQ_ABI_EXPERIMENTAL 1
 
 /* ------------------------------------------------------------------------- codes de retour */

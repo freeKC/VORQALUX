@@ -9,15 +9,15 @@ tous deux avec le compilateur C du poste et les exécutent. L'interface est exp�
 
 ## Où elle en est
 
-Ce guide décrit l'ABI 3.2, celle des sources de la branche principale du dépôt. L'application
-iPhone la contient depuis la version 0.3.3, sur l'App Store depuis le 2026-12-24 ; sa version 0.3.2
+Ce guide décrit l'ABI 3.3, celle des sources de la branche principale du dépôt. L'application
+iPhone contient la 3.2 depuis la version 0.3.3, sur l'App Store depuis le 2026-12-24 ; sa version 0.3.2
 contient la 3.0 (18 fonctions de réception). Dans le dépôt public, l'en-tête est en 3.2 à partir de
 l'étiquette `windows-v0.3.2` (2026-12-23). Aucune bibliothèque n'est publiée seule. Les applications
-Android et Windows n'emploient pas cette interface.
+Android, Windows, Linux et macOS n'emploient pas cette interface.
 
 L'en-tête `crates/capi/include/vorqalux.h` déclare deux bibliothèques. `vorqalux_rx` exporte 19
 fonctions préfixées `vqrx_`, `vorqalux_tx` en exporte 19 préfixées `vqtx_` ; aucun symbole n'est
-exporté par les deux, si bien qu'une application peut n'embarquer qu'un sens. L'ABI est la 3.2 et
+exporté par les deux, si bien qu'une application peut n'embarquer qu'un sens. L'ABI est la 3.3 et
 l'en-tête porte `VQ_ABI_EXPERIMENTAL 1` : tant que cette valeur n'est pas passée à 0, une version
 mineure peut encore changer une signature ; un tel changement est annoncé par le numéro d'ABI et
 dans le journal des versions. La 3.1 n'a fait qu'ajouter à la 3.0 : aucune signature ni structure
@@ -48,6 +48,11 @@ La 3.2 (2026-12-23) ne change aucune signature, aucune structure ni aucune macro
 Un programme qui demande la 3.0 ou la 3.1 reste accepté. Celui qui dépend de ces valeurs demande
 `vqrx_check_abi(3, 2)`. Rien ne change à l'émission.
 
+La 3.3 (2026-12-28) n'ajoute rien à l'interface C : une fonction JNI de plus dans `vorqalux_rx`,
+`nativeClassifyDelivered`, pour le SDK Kotlin ([android.md](android.md)). Aucune fonction, structure,
+valeur ni macro ne change hors `VQ_ABI_MINOR`. Un programme C qui demande `vqrx_check_abi(3, 2)`
+fonctionne tel quel avec une bibliothèque 3.3. Elle a été essayée sous Windows avec MSVC seulement.
+
 Seul le profil FF1 est exposé. Les essais de l'interface
 passent sous Windows avec MSVC et sous Linux avec gcc et g++ 15, en `-Wall -Wextra -Werror` (53
 essais réussis sur une machine Ubuntu le 2026-12-17, en 3.0). Les ajouts de la 3.1 ont été
@@ -61,8 +66,9 @@ Windows avec MSVC et sous Linux avec gcc 15.2. Le 2026-12-24, les essais de l'in
 macOS. Les bibliothèques sont aussi
 compilées pour iOS (arm64), en bibliothèque statique, par la chaîne qui construit l'application
 iPhone, et cette application les emploie : la 3.2 depuis sa version 0.3.3, la 3.0 avant. Les essais
-de l'interface n'y sont pas joués. Les bibliothèques n'ont pas encore
-été construites pour Android.
+de l'interface n'y sont pas joués. Depuis le 2026-12-27, elles sont aussi construites pour Android
+(arm64-v8a et x86_64) par `tools/build-android-sdk-libs.sh`, pour l'AAR du SDK Kotlin ; les charger
+sur un appareil n'a pas été essayé.
 
 Chaque crate de bibliothèque ne déclare qu'une bibliothèque dynamique (`cdylib`, dans
 `crates/capi/rx/Cargo.toml` et `crates/capi/tx/Cargo.toml`), et c'est voulu : la bibliothèque
@@ -96,6 +102,30 @@ une session interrompue qu'après un nouveau consentement.
 Les deux programmes s'échangent les images par un petit format de fichier à eux, `vqframes` : les
 8 octets `VQFRAMES`, largeur et hauteur en `uint32` petit-boutistes, puis les images 8 bits à la
 suite. Une vraie application prend ses images à la caméra.
+
+## Faire une archive pour travailler sans le dépôt
+
+Aucune archive n'est publiée. Vous pouvez en construire une, pour la machine où vous êtes :
+
+```sh
+bash tools/build-capi-archive.sh --sortie DOSSIER
+```
+
+Elle contient les deux bibliothèques en version release, `vorqalux.h`, les deux exemples, un README
+en anglais qui donne les commandes de compilation, la licence, les avis des composants tiers et un
+fichier `SHA256SUMS`. Avant de l'écrire, le script la déplie hors du dépôt, contrôle son contenu et
+les symboles exportés, puis compile les deux exemples contre elle seule et compare ce qu'ils reçoivent
+et émettent à la référence du projet. Essayé sous Windows x64 avec MSVC le 2026-12-28 (TEST, images
+simulées, sans caméra ni écran), et le même jour sous Linux x86_64, sur une distribution récente, et
+sur un Mac Intel sous macOS 10.15. Il n'a pas été lancé sur Apple Silicon. Les bibliothèques ne sont pas
+signées, sauf si vous donnez au script votre propre commande de signature (`--signer COMMANDE`, sous
+Windows et macOS ; son en-tête dit comment elle est appelée). Celles de Windows demandent le composant
+d'exécution Visual C++ de Microsoft (`VCRUNTIME140.dll`), qui n'est pas dans l'archive.
+
+Sous Linux, l'archive demande la glibc de la machine qui l'a construite. L'option `--conteneur`
+construit les bibliothèques dans un conteneur Debian 11 (avec podman), pour ne pas demander plus que la
+glibc 2.31. Essayé le 2026-12-28 sur une machine Linux x86_64 : l'archive obtenue demande la glibc
+2.30. Aucune archive n'est publiée.
 
 ## Règles communes aux deux bibliothèques
 
@@ -450,6 +480,6 @@ scintillement et la commande d'arrêt sont à votre charge ([index.md](index.md)
 
 ## Restent à venir
 
-Les constructions Android, une construction livrée pour macOS, une bibliothèque statique pour Apple livrée hors de
+Une construction livrée pour macOS, une bibliothèque statique pour Apple livrée hors de
 l'application iPhone (aujourd'hui produite par le script de construction de cette seule
 application), et une fine couche C++ (propriétaires RAII des poignées).

@@ -36,13 +36,17 @@ compileSdk reste 36.
 ```bash
 source tools/env.sh                       # JDK 17, ANDROID_HOME, GRADLE_USER_HOME sur D:
 cd apps/android
-./gradlew assembleDebug                   # APK debug signée avec la clé de débogage locale
+./gradlew :app:assembleDebug              # APK debug signée avec la clé de débogage locale
 ./gradlew testDebugUnitTest               # tests JVM (logique pure + JSON natifs réels)
 ./gradlew lint                            # lint (variante debug)
 ./gradlew checkDebugApkPolicy             # contrôle permissions / allowBackup / alignement 16 Kio
 ```
 
 APK : `app/build/outputs/apk/debug/app-debug.apk`.
+
+Sans le préfixe `:app:`, `assembleDebug` construit aussi l'AAR du SDK Kotlin (module `:sdk`), qui
+demande ses propres bibliothèques natives (`tools/build-android-sdk-libs.sh`, voir
+`sdk/README.md`). L'application n'en dépend pas.
 
 ### Bibliothèques natives
 
@@ -52,7 +56,7 @@ chaque segment `PT_LOAD` aligné sur au moins 16 Kio. Pour les recompiler d'abor
 `tools/build-android-libs.sh`, qui écrit dans `crates/ffi/jniLibs/`) :
 
 ```bash
-./gradlew assembleDebug -Pvq.buildNative=true
+./gradlew :app:assembleDebug -Pvq.buildNative=true
 ```
 
 Empaquetage : `packaging.jniLibs.useLegacyPackaging = false` → `.so` non compressées, alignées

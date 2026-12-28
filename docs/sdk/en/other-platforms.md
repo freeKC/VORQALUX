@@ -15,7 +15,8 @@ be built on and what is still unknown, so that you can plan.
 | Dart / Flutter | Not planned | Not planned | `dart:ffi` on the C interface, only if someone needs it |
 
 Everything in the table builds on the C interface ([c-cpp.md](c-cpp.md)), experimental, tested on
-Windows and on Linux and built for the iPhone, or on the Android SDK, still a first draft.
+Windows, on Linux and on an Intel Mac, and used by the iPhone application (ABI 3.2 since its version
+0.3.3), or on the Android SDK, still a first draft.
 
 ## Apple
 
@@ -56,3 +57,9 @@ tests, next to the oracles described in [protocol.md](protocol.md).
 
 A binding wraps the same Rust engine and never reimplements the protocol. Before one is
 published, it has to decode the same test material as the Rust API with identical results.
+
+That material is a common corpus of three simulated receptions with a frozen reference
+([`crates/capi/README.md`](../../../crates/capi/README.md), "Corpus commun"). As of 2026-12-28, on a
+Windows PC, the C interface, the Kotlin SDK on the JVM and the WebAssembly receiving module, under
+Node, give exactly the decoding fingerprints of Rust. The Swift layer of the iPhone app, .NET and
+Python are not covered.

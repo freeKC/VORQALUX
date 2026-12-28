@@ -171,6 +171,17 @@ const origine = `http://127.0.0.1:${serveur.address().port}`;
 
 const profil = mkdtempSync(join(tmpdir(), "vq-web-rx-"));
 const telechargements = mkdtempSync(join(tmpdir(), "vq-web-rx-dl-"));
+// Téléchargements que la page n'a pas demandés (le composant ne télécharge que des adresses « blob: ») :
+// Chrome en lance parfois un de lui-même (vu : « downloads.htm »). Identifiant vers nom et adresse ; ils ne
+// comptent ni dans les débuts, ni dans les fins attendues, ni dans les fichiers, et le bilan les cite.
+const telechargementsEtrangers = new Map();
+// Fichiers finis du dossier de téléchargement. Chrome y laisse parfois un fichier « .crdownload »
+// (téléchargement en cours) : ce n'est jamais un fichier fini, il est écarté, comme les fichiers des
+// téléchargements étrangers à la page.
+const fichiersTelecharges = () => {
+  const etrangers = new Set([...telechargementsEtrangers.values()].map((t) => t.nom));
+  return readdirSync(telechargements).filter((f) => !f.endsWith(".crdownload") && !etrangers.has(f)).sort();
+};
 const proc = spawn(nav, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profil}`,
   "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync",
   // Petits contenus : réseau d'arrière-plan laissé actif, pour ne pas brider les connexions d'avance.
@@ -282,8 +293,11 @@ try {
   const telecharges = { debuts: 0, attentes: [],
     attendre(ms) { return new Promise((res) => { this.attentes.push(res); setTimeout(() => res("délai"), ms); }); } };
   ecouteurs.push((m) => {
-    if (m.method === "Browser.downloadWillBegin") telecharges.debuts += 1;
-    if (m.method === "Browser.downloadProgress" && m.params.state !== "inProgress") for (const f of telecharges.attentes.splice(0)) f(m.params.state);
+    if (m.method === "Browser.downloadWillBegin") {
+      if (String(m.params.url).startsWith("blob:")) telecharges.debuts += 1;
+      else telechargementsEtrangers.set(m.params.guid, { nom: m.params.suggestedFilename, url: String(m.params.url).slice(0, 120) });
+    }
+    if (m.method === "Browser.downloadProgress" && m.params.state !== "inProgress" && !telechargementsEtrangers.has(m.params.guid)) for (const f of telecharges.attentes.splice(0)) f(m.params.state);
   });
   const pistes = () => ev(`window.__streams.map(st => st.getVideoTracks().map(t => t.readyState).join()).join(" ")`);
 
@@ -584,8 +598,9 @@ try {
     const fini = telecharges.attendre(15000);
     await cliquer("save");
     const etatP = await fini;
-    const f0 = readdirSync(telechargements)[0];
-    controle(etatP === "completed" && f0 === info.name && createHash("sha256").update(readFileSync(join(telechargements, f0))).digest("hex") === info.sha256,
+    const finisP = fichiersTelecharges();
+    const f0 = finisP[0];
+    controle(etatP === "completed" && finisP.length === 1 && f0 === info.name && createHash("sha256").update(readFileSync(join(telechargements, f0))).digest("hex") === info.sha256,
       `« Enregistrer » : téléchargement ${etatP}, « ${f0} », SHA-256 égal`);
     const cspP = await ev("window.__csp");
     controle(cspP.length === 0 && consoleMsgs.length === 0 && requetes.length === servisAvant && reseau.length === 0,
@@ -613,7 +628,7 @@ try {
       await new Promise((r) => setTimeout(r, 1000));
       const v2 = await ecranVieux();
       const marque = await ev("window.__marque");
-      controle(v1.state === "error" && v1.fr === "Cette page n'est plus à jour : rechargez-la. | Recharger la page" && v1.detail === "init : interface 1, 2 attendue"
+      controle(v1.state === "error" && v1.fr === "Cette page n'est plus à jour : rechargez-la. | Recharger la page" && v1.detail === "init : interface 1, 3 attendue"
         && v1.boutons.join() === "reload" && v1.annonce.startsWith("Cette page n'est plus à jour") && v1.ev.length === 1 && v1.ev[0].where === "init"
         && programme === 1 && marque === 1 && v2.state === "error" && lus === 1 && vieux.length === 2 && vieux.every((c) => c !== null),
         `module d'une autre version : « ${v1.fr} » (${v1.detail}), pas de « Réessayer » ; clic programmé sans effet ; vrai clic : page rechargée, module redemandé au serveur malgré le cache (${JSON.stringify(vieux)})`);
@@ -632,7 +647,7 @@ try {
       if (k1.bouton === "reload") await cliquer("reload");
       await new Promise((r) => setTimeout(r, 2000));
       const k2 = await etatCache();
-      controle(k1.state === "error" && k1.detail === "init : interface 2, 1 attendue" && k1.bouton === "reload" && !avantClic.some((d) => d.startsWith("js"))
+      controle(k1.state === "error" && k1.detail === "init : interface 3, 1 attendue" && k1.bouton === "reload" && !avantClic.some((d) => d.startsWith("js"))
         && k2.state === "idle" && k2.bouton === "open" && cache.demandes.includes("js neuf"),
         `script gardé en cache, site mis à jour : « ${k1.detail} » (demandé au serveur : ${avantClic.join(", ")}) ; un clic sur « Recharger la page » redemande le script (${cache.demandes.slice(avantClic.length).join(", ")}) et la page est prête (état ${k2.state})`);
     }
@@ -691,11 +706,11 @@ try {
   const fuites = ["deviceId", "groupId", info.sha256, nomAssaini, "rapport"].filter((m) => r3.dtext.includes(m));
   controle(fuites.length === 0, `diagnostic copiable sans identifiant de caméra, ni nom ni empreinte du fichier (${fuites.length ? fuites.join(", ") : "aucune fuite"})`);
   // Enregistrement (téléchargement, attribut save="download") : message prudent, nom assaini.
-  const dl = new Promise((res) => { ecouteurs.push((m) => { if (m.method === "Browser.downloadProgress" && m.params.state !== "inProgress") res(m.params.state); }); setTimeout(() => res("délai"), 15000); });
+  const dl = new Promise((res) => { ecouteurs.push((m) => { if (m.method === "Browser.downloadProgress" && m.params.state !== "inProgress" && !telechargementsEtrangers.has(m.params.guid)) res(m.params.state); }); setTimeout(() => res("délai"), 15000); });
   await cliquer("save");
   const etatDl = await dl;
-  const fichiers = readdirSync(telechargements);
-  const ecrit = fichiers.length ? readFileSync(join(telechargements, fichiers[0])) : null;
+  const fichiers = fichiersTelecharges();
+  const ecrit = fichiers.length === 1 ? readFileSync(join(telechargements, fichiers[0])) : null;
   const shaEcrit = ecrit ? createHash("sha256").update(ecrit).digest("hex") : null;
   const r3s = await ev(`${EL}.shadowRoot.querySelector(".panel").textContent`);
   controle(etatDl === "completed" && shaEcrit === info.sha256 && fichiers[0] === nomAssaini && /Enregistrement demandé au navigateur/.test(r3s),
@@ -965,7 +980,7 @@ try {
     const etat = await fin;
     const sj = await etatSauvegarde(200);
     await apres();
-    const noms = readdirSync(telechargements);
+    const noms = fichiersTelecharges();
     const ecritJ = noms.length === 1 ? readFileSync(join(telechargements, noms[0])) : null;
     const shaJ = ecritJ ? createHash("sha256").update(ecritJ).digest("hex") : null;
     controle(etat === "completed" && shaJ === info.sha256 && noms[0] === nomAssaini && sj.appels === appels && sj.last?.way === "download"
@@ -1476,5 +1491,6 @@ try {
   for (const d of [profil, telechargements]) { try { rmSync(d, { recursive: true, force: true }); } catch { /* verrou */ } }
 }
 if (echecs > 0) code = 1;
+if (telechargementsEtrangers.size) console.log(`NOTE   téléchargements que la page n'a pas demandés, écartés : ${[...telechargementsEtrangers.values()].map((t) => `« ${t.nom} » (${t.url})`).join(", ")}`);
 console.log(code === 0 ? "web_rx_page : tout passe ; code 0" : `web_rx_page : ${echecs} écart(s) ; code ${code}`);
 process.exit(code);

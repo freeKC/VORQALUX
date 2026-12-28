@@ -25,7 +25,9 @@ use vq_abi::status::*;
 use vq_capi::Fail;
 
 use crate::receiver::{self as core, ABI, ABI_MAJOR, ABI_MINOR};
-use crate::types::{VQRX_FRAME_HAS_FRAME_NUMBER, VQRX_FRAME_HAS_TIMESTAMP};
+use crate::types::{
+    VQRX_DELIVERED_HEAD_BYTES, VQRX_FRAME_HAS_FRAME_NUMBER, VQRX_FRAME_HAS_TIMESTAMP,
+};
 
 /// Erreur des fermetures JNI : une [`Fail`] du cœur ou une erreur de `jni` (argument refusé).
 pub struct JniFail(Fail);
@@ -521,6 +523,35 @@ pub extern "system" fn Java_com_vorqalux_sdk_internal_RxNative_nativeFinalPath<'
         begin();
         let s = core::with(handle(h), |rx| rx.final_path())?;
         jstr(env, &s)
+    })
+    .resolve::<Status>()
+}
+
+// ---------------------------------------------------------------------- contenu livré
+
+/// Sens d'un fichier livré et VÉRIFIÉ : fichier, texte ou lien (ADR 0019). Sans poignée. Même
+/// fonction du cœur que `vqrx_classify_delivered` ([`core::classify_delivered_json`]), donc même
+/// réponse à l'octet : un JSON d'une ligne, schéma `vorqalux-delivered-1`. Elle classe, elle n'ouvre
+/// rien. `head` : le fichier entier, ou ses `VQRX_DELIVERED_HEAD_BYTES` premiers octets au moins ;
+/// la suite n'est pas copiée (au-delà de 64 Kio, la réponse est « file » de toute façon).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_vorqalux_sdk_internal_RxNative_nativeClassifyDelivered<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    name: JString<'l>,
+    head: JByteArray<'l>,
+) -> JString<'l> {
+    env.with_env(|env| -> R<JString<'l>> {
+        begin();
+        let name = string(env, &name, "name")?;
+        if head.is_null() {
+            return Err(Fail::arg("head est null").into());
+        }
+        let len = head.len(env)?.min(VQRX_DELIVERED_HEAD_BYTES as usize);
+        let mut signed = vec![0i8; len];
+        head.get_region(env, 0, &mut signed)?;
+        let bytes: Vec<u8> = signed.into_iter().map(|b| b as u8).collect();
+        jstr(env, &core::classify_delivered_json(&name, &bytes))
     })
     .resolve::<Status>()
 }

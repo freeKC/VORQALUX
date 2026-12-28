@@ -75,6 +75,8 @@ GLOBAL = "THIRD_PARTY_NOTICES_global.txt"
 # Produits livrés. `cibles` : triplets pour lesquels le produit est construit et distribué.
 # `construction` : commande de construction supposée, le paquet construit SEUL (une construction
 # groupée de plusieurs paquets unifie les fonctionnalités et peut changer l'arbre).
+CIBLES_CAPI = ("x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu", "x86_64-apple-darwin",
+               "aarch64-apple-darwin")
 PRODUITS = (
     # Outil de recherche : paquet et binaire nommés vorqalux jusqu'à IND-I2-13 (vorqalux-lab
     # depuis) ; le produit garde son identifiant et ses fichiers de notices.
@@ -117,6 +119,21 @@ PRODUITS = (
      "fichier": "THIRD_PARTY_NOTICES_libvq_ffi-android.txt",
      "titre": "bibliothèque native du récepteur Android (crates/ffi), libvq_ffi.so des ABI "
               "arm64-v8a et x86_64 de l'APK"},
+    # Interface C (tools/build-capi-archive.sh) : un fichier par bibliothèque, pour les quatre cibles
+    # de l'archive. Les arbres n'y diffèrent que par windows-link et libc : la ligne « Cibles » de
+    # chaque fiche dit où le composant est lié. `fenetre` : voir non_couverts.
+    {"id": "vorqalux-capi-rx", "paquet": "vorqalux-capi-rx", "dossier": "crates/capi/rx",
+     "cibles": CIBLES_CAPI, "fenetre": False,
+     "construction": "cargo rustc --release --offline --locked -p vorqalux-capi-rx --lib (paquet "
+                     "seul, sur la machine de la cible, tools/build-capi-archive.sh)",
+     "fichier": "THIRD_PARTY_NOTICES_vorqalux-capi-rx.txt",
+     "titre": "bibliothèque C de réception vorqalux_rx (crates/capi/rx)"},
+    {"id": "vorqalux-capi-tx", "paquet": "vorqalux-capi-tx", "dossier": "crates/capi/tx",
+     "cibles": CIBLES_CAPI, "fenetre": False,
+     "construction": "cargo rustc --release --offline --locked -p vorqalux-capi-tx --lib (paquet "
+                     "seul, sur la machine de la cible, tools/build-capi-archive.sh)",
+     "fichier": "THIRD_PARTY_NOTICES_vorqalux-capi-tx.txt",
+     "titre": "bibliothèque C d'émission vorqalux_tx (crates/capi/tx)"},
 )
 NOTE_CONSTRUCTION = (
     "Périmètre : composants de l'arbre des dépendances normales (cargo tree -e normal) du paquet "
@@ -127,7 +144,7 @@ NOTE_CONSTRUCTION = (
     "dans la même commande (plusieurs -p) peut avoir un arbre différent : régénérer dans ce cas.")
 # Produits confrontés à docs/SBOM.md, dont l'annexe A date du 2026-12-02 : l'application pour Linux et
 # celle pour macOS n'y ont pas de colonne (leurs crates sont au § 3 du même document) et ne sont donc
-# pas confrontées.
+# pas confrontées ; les bibliothèques de l'interface C non plus.
 SBOM_ETIQUETTES = {"vorqalux": "CLI", "vorqalux-tx": "TX", "libvq_ffi-android": "FFI"}
 # docs/SBOM.md a établi la colonne FFI pour aarch64-linux-android seulement.
 SBOM_CIBLE = {"vorqalux": "x86_64-pc-windows-msvc", "vorqalux-tx": "x86_64-pc-windows-msvc",
@@ -1128,7 +1145,9 @@ def section_textes(cles, composants, textes_par_id):
     return l, len(ids)
 
 
-def non_couverts(chaine, cibles, internes):
+def non_couverts(chaine, cibles, internes, fenetre=True):
+    """`fenetre` : faux pour une bibliothèque sans affichage, qui n'emploie ni Vulkan, ni X11, ni les
+    cadres graphiques d'Apple."""
     l = []
     if chaine["rustc"]:
         empreinte = chaine["copyright_library_sha256"]
@@ -1150,12 +1169,14 @@ def non_couverts(chaine, cibles, internes):
                  "à vérifier (NOT RUN).")
     if any(c.endswith("-linux-gnu") for c in cibles):
         l.append("- Bibliothèques du système Linux, fournies par la distribution et non jointes : "
-                 "bibliothèque C (glibc) et libgcc_s liées dynamiquement ; Vulkan, X11 (libX11, "
-                 "libX11-xcb, libxcb, libXcursor, libXi), xkbcommon et D-Bus chargées à "
-                 "l'exécution si elles sont là. Hors cargo tree, licences non relevées (NOT RUN).")
+                 "bibliothèque C (glibc) et libgcc_s liées dynamiquement"
+                 + (" ; Vulkan, X11 (libX11, libX11-xcb, libxcb, libXcursor, libXi), xkbcommon et "
+                    "D-Bus chargées à l'exécution si elles sont là" if fenetre else "")
+                 + ". Hors cargo tree, licences non relevées (NOT RUN).")
     if any(c.endswith("-apple-darwin") for c in cibles):
         l.append("- Bibliothèques et cadres du système macOS, fournis par Apple avec le système et "
-                 "non joints (libSystem, libobjc, libiconv, AppKit, Metal, QuartzCore et autres) : "
+                 "non joints (" + ("libSystem, libobjc, libiconv, AppKit, Metal, QuartzCore et autres"
+                                   if fenetre else "libSystem et autres") + ") : "
                  "liés dynamiquement, hors cargo tree, conditions non relevées (NOT RUN).")
     if any(c.endswith("-linux-android") for c in cibles):
         l.append("- Bibliothèques du NDK Android liées à la .so (libunwind de LLVM, objets de "
@@ -1228,7 +1249,8 @@ def rediger_produit(prod, res, composants, textes_par_id, chaine, android):
                             cibles_produit=prod["cibles"],
                             notes=[notes[k]] if notes.get(k) else ())
     l += ["", "6. Éléments non couverts par cet outil", ""]
-    l += non_couverts(chaine, prod["cibles"], {n for n, _ in res["internes"]})
+    l += non_couverts(chaine, prod["cibles"], {n for n, _ in res["internes"]},
+                      prod.get("fenetre", True))
     if prod["id"] == "libvq_ffi-android":
         l += ["- Application Android (APK) : dépendances Java et Kotlin (artefacts Gradle) : "
               f"{android['etat']}. Déclarées par le dépôt (apps/android) :"]

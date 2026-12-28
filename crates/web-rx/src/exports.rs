@@ -28,7 +28,8 @@ use crate::moteur::{Degrade, Engine, PixelFormat, Plane, Timings, MAX_FILE_BYTES
 
 /// Version de cette interface (exports et JSON) ; le composant exige l'égalité, le `.js` et le
 /// `.wasm` vont ensemble. 2 : [`vq_rx_classify_delivered`] ajoutée, rien d'autre ne change.
-pub const WEB_RX_ABI: u32 = 2;
+/// 3 : [`vq_rx_fingerprint`] et [`vq_rx_finish`] ajoutées ; sans elles, rien ne change.
+pub const WEB_RX_ABI: u32 = 3;
 
 /// Plus grand tampon d'image accepté (octets) : une image RGBA 3840 × 2160 en demande 33 177 600.
 pub const MAX_FRAME_BYTES: u32 = 40 * 1024 * 1024;
@@ -46,6 +47,7 @@ struct State {
     text: Vec<u8>,
     last: Timings,
     degrade: Degrade,
+    fingerprint: bool,
 }
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
@@ -135,7 +137,10 @@ pub extern "C" fn vq_rx_open(max_file: f64) -> i32 {
             MAX_FILE_BYTES
         };
         let r = Engine::with_degrade(max, hote::horloge, st.degrade)
-            .map(|e| {
+            .map(|mut e| {
+                if st.fingerprint {
+                    e.enable_fingerprint();
+                }
                 let v = e.status();
                 st.engine = Some(e);
                 v
@@ -208,6 +213,16 @@ pub extern "C" fn vq_rx_degrade(ldpc_cap: u32, type_skip: u32) {
     })
 }
 
+/// Empreintes du décodage des sessions ouvertes ENSUITE (`on` : 1 ou 0 ; sans appel : 0) : l'état
+/// ([`vq_rx_status`]) porte alors l'objet `fingerprint`, aux six champs et définitions de
+/// `snapshot.fingerprint` des autres liaisons (`crates/capi/README.md`, « Corpus commun »). Elles
+/// portent sur ce que le module a décodé : les comparer demande `vq_rx_degrade(0, 0)`.
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn vq_rx_fingerprint(on: u32) {
+    with(|st| st.fingerprint = on != 0);
+}
+
 /// Réserve le tampon d'image (`len` octets exactement, contenu indéfini) et rend son adresse ; 0
 /// si `len` est nul ou au-delà de [`MAX_FRAME_BYTES`] (texte : motif). Le tampon est gardé d'une
 /// image à l'autre tant que `len` ne change pas.
@@ -277,6 +292,24 @@ pub extern "C" fn vq_rx_submit(
                 -3
             }
         }
+    })
+}
+
+/// Fin du flux, après la dernière image : ferme et décode les états encore ouverts. Sans effet une
+/// fois le fichier reçu, comme [`vq_rx_submit`]. Texte : JSON de l'état. 1 : fait ; −1 : aucune
+/// session.
+#[allow(unsafe_code)]
+#[no_mangle]
+pub extern "C" fn vq_rx_finish() -> i32 {
+    with(|st| {
+        let r = match st.engine.as_mut() {
+            None => Err((-1, "aucune session".to_string())),
+            Some(e) => {
+                e.finish_stream();
+                Ok(e.status())
+            }
+        };
+        reply(st, r)
     })
 }
 

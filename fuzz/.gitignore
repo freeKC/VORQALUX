@@ -1,0 +1,7 @@
+# Constructions, corpus de travail, plantages et mesures de couverture (disposition de cargo-fuzz).
+target/
+corpus/
+artifacts/
+coverage/
+# Verrous copiés de la racine avant la construction.
+Cargo.lock

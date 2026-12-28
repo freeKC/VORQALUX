@@ -329,6 +329,33 @@ fn excessive_size_is_refused_before_any_allocation() {
     assert_eq!(session_count(&root), 0);
 }
 
+/// Une session relue du stockage n'est reprise que si son fichier tient dans la limite : ni son
+/// état en mémoire ni `file.part` ne sont dimensionnés par un manifeste trop grand.
+#[test]
+fn persisted_session_beyond_the_size_limit_is_not_resumed() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let root = dir.path().join("rx");
+    let big = ManifestV1::new(2 * MIB, [1; 32], [2; 32], "deux.bin").expect("manifeste");
+    let mut rx = Receiver::open(&root, Limits::default()).expect("open");
+    rx.ingest_manifest(big.tag(), &big.to_bytes());
+    rx.confirm(big.id()).expect("accord");
+    drop(rx);
+    let limits = |max_file_size| Limits {
+        max_file_size,
+        ..Limits::default()
+    };
+    let mut rx = Receiver::open(&root, limits(2 * MIB - 1)).expect("open");
+    assert_eq!(rx.sessions().len(), 1);
+    assert!(matches!(
+        rx.resume_session(big.id()),
+        Err(RxError::FileTooLarge { size, limit }) if size == 2 * MIB && limit == size - 1
+    ));
+    assert!(rx.active_tag().is_none());
+    // À la limite exacte, la reprise a lieu ; la session refusée n'avait rien perdu.
+    let mut rx = Receiver::open(&root, limits(2 * MIB)).expect("open");
+    rx.resume_session(big.id()).expect("reprise");
+}
+
 #[test]
 fn hostile_name_stays_inside_session_directory() {
     let dir = tempfile::tempdir().expect("tempdir");
