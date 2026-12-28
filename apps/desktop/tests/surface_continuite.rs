@@ -2,7 +2,7 @@
 //! (fenêtre de l'application redimensionnée), règle `vorqalux_tx::runtime::surface::fit_surface`.
 //!
 //! L'application, à chaque nouvelle taille de sa zone cliente, ajuste la trame (`fit_surface`,
-//! profil des séances : programme `c2:3x4,c2:2x3,c4:3x4,c8:0x5`, tenue 6, M = 20), ouvre une
+//! ici le profil des séances : programme `c2:3x4,c2:2x3,c4:3x4,c8:0x5`, tenue 6, M = 20), ouvre une
 //! NOUVELLE session d'émission sur le même fichier (même manifeste, même étiquette) et un nouveau
 //! producteur dont le compteur initial CONTINUE celui du précédent. Ce test reproduit exactement
 //! cette émission (`open_session` puis `source_for`, rendu luma `FastSource::next_into`) et la
@@ -67,7 +67,7 @@ use vorqalux_tx::runtime::TxPlatform;
 // Hors façade (dépendance de test, DEP-5) : seuil de réamorçage du front, cité par le constat.
 use vq_fast::ff1::front::REBOOTSTRAP_AFTER;
 
-/// Programme des séances G-C et I (profil par défaut de l'écran Envoyer).
+/// Programme des séances G-C et I (profil par défaut de l'écran Envoyer jusqu'à la version 0.3.4).
 const PROGRAMME: &str = "c2:3x4,c2:2x3,c4:3x4,c8:0x5";
 /// Fréquence de l'écran simulé (Hz).
 const HZ: f64 = 120.0;

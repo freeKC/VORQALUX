@@ -17,10 +17,10 @@
 use std::time::{Duration, Instant};
 
 use vorqalux_tx::runtime::fast_present::PresentSummary;
-use vorqalux_tx::runtime::fast_settings::FastSettings;
-use vorqalux_tx::runtime::surface::{fit_surface, SurfaceFit};
+use vorqalux_tx::runtime::surface::SurfaceFit;
 
 use crate::displays::DisplayInfo;
+use crate::fast_args::FastRequest;
 
 /// Surface choisie sur l'écran Envoyer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -109,8 +109,8 @@ impl Target {
 }
 
 /// Trame de l'émission sur une cible : contrôles de l'écran (HDR coupé, fréquence connue), puis
-/// la règle de la façade sur la zone cliente.
-pub fn plan(target: &Target, requested: &FastSettings) -> Result<SurfaceFit, String> {
+/// la règle de la façade sur la zone cliente, à la tenue demandée pour cette fréquence.
+pub fn plan(target: &Target, requested: &FastRequest) -> Result<SurfaceFit, String> {
     let d = &target.display;
     if d.hdr_enabled == Some(true) {
         return Err(format!(
@@ -120,7 +120,7 @@ pub fn plan(target: &Target, requested: &FastSettings) -> Result<SurfaceFit, Str
         ));
     }
     let hz = d.refresh_hz().ok_or("fréquence de l'écran inconnue")?;
-    fit_surface(target.size.0, target.size.1, hz, requested)
+    requested.fit(target.size.0, target.size.1, hz)
 }
 
 /// Phase de la surface fenêtrée.
@@ -333,7 +333,7 @@ mod tests {
         }
     }
 
-    fn session() -> FastSettings {
+    fn request() -> FastRequest {
         crate::fast_form::FastForm::default().resolve().unwrap()
     }
 
@@ -362,24 +362,24 @@ mod tests {
     /// Taille de zone cliente vers trame : la plus grande trame de la règle, centrée.
     #[test]
     fn client_size_to_frame() {
-        let f = plan(&target(1280, 720), &session()).unwrap();
-        assert_eq!(f.frame, (1280, 720));
-        assert_eq!(f.origin, (0, 0));
+        let f = plan(&target(1280, 720), &request()).unwrap();
+        assert_eq!((f.surface, f.frame), ((1280, 720), (1264, 704)));
+        assert_eq!(f.origin, (8, 8));
         assert_eq!(f.states_per_s, 20.0);
-        let f = plan(&target(7680, 4320), &session()).unwrap();
+        let f = plan(&target(7680, 4320), &request()).unwrap();
         assert_eq!(f.origin, ((7680 - 5120) / 2, (4320 - 2880) / 2));
         assert_eq!(
-            plan(&target(3200, 2000), &session()).unwrap().level,
+            plan(&target(3200, 2000), &request()).unwrap().level,
             FitLevel::Requested
         );
-        assert!(plan(&target(400, 220), &session()).is_err());
+        assert!(plan(&target(400, 220), &request()).is_err());
         let mut hdr = target(1280, 720);
         hdr.display.hdr_enabled = Some(true);
-        assert!(plan(&hdr, &session()).unwrap_err().contains("HDR"));
+        assert!(plan(&hdr, &request()).unwrap_err().contains("HDR"));
         let mut unknown = target(1280, 720);
         unknown.display.refresh_hz_exact = None;
         unknown.display.refresh_hz_winit = None;
-        assert!(plan(&unknown, &session()).is_err());
+        assert!(plan(&unknown, &request()).is_err());
     }
 
     /// Glissement à la souris : un événement par pixel ; l'émission cesse au premier, la trame
@@ -439,7 +439,7 @@ mod tests {
         let t0 = Instant::now();
         let mut d = Driver::new(target(400, 220), t0, DEBOUNCE);
         let t = d.due(t0).unwrap().clone();
-        let e = plan(&t, &session()).unwrap_err();
+        let e = plan(&t, &request()).unwrap_err();
         d.suspend(t.key(), e);
         assert!(matches!(d.phase(), Phase::Suspended(..)));
         assert!(d.due(t0 + DEBOUNCE * 10).is_none());
@@ -451,7 +451,7 @@ mod tests {
             .due(t0 + Duration::from_millis(20) + DEBOUNCE)
             .unwrap()
             .clone();
-        assert!(plan(&t, &session()).is_ok());
+        assert!(plan(&t, &request()).is_ok());
     }
 
     /// Passage sur un autre écran (autre échelle ou autre fréquence, même taille physique) :
@@ -472,9 +472,10 @@ mod tests {
             .due(t0 + Duration::from_millis(30) + DEBOUNCE)
             .unwrap()
             .clone();
-        let f = plan(&t, &session()).unwrap();
+        let f = plan(&t, &request()).unwrap();
         assert_eq!(f.hz, 60.0);
-        assert_eq!(f.states_per_s, 10.0);
+        // 50 ms par état sur les deux écrans : la tenue suit la fréquence.
+        assert_eq!((f.settings.hold, f.states_per_s), (3, 20.0));
         // Seule l'échelle change : nouvelle cible aussi (la taille physique suit en général).
         let mut scaled = t.clone();
         scaled.display.scale_factor = 1.5;

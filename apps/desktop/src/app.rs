@@ -24,8 +24,8 @@ use crate::broadcast::{self, BroadcastParams, Command, LiveStats, Shared};
 use crate::cadence::{Cadence, CadenceMode};
 use crate::control::ControlWindow;
 use crate::displays::{self, DisplayInfo};
+use crate::fast_args::FastRequest;
 use crate::fast_resizable::{FirstSegment, ResizableJob, SurfaceEvent};
-use crate::fast_settings::FastSettings;
 use crate::fast_window::{FastJob, FastWindowOutcome};
 use crate::gui::{Action, Env, GuiState, Ready, Screen};
 use crate::selftest::{self, SelftestOptions, SelftestReport};
@@ -61,7 +61,7 @@ pub struct CliBroadcast {
 /// Diffusion du profil rapide FF1 demandée en ligne de commande (`send --profile fast`).
 pub struct FastCli {
     pub session: Option<TxSession>,
-    pub settings: FastSettings,
+    pub request: FastRequest,
     pub display: Option<usize>,
     pub txlog: Option<TxLogTarget>,
     /// Bilan déposé par le fil de présentation.
@@ -322,15 +322,20 @@ impl App {
             ));
         }
         let hz = d.refresh_hz().ok_or("fréquence de l'écran inconnue")?;
+        let on = b.request.on_screen(d.width, d.height, hz)?;
+        let settings = on.settings;
+        for w in on.fallbacks {
+            eprintln!("  ! {w}");
+        }
         let session = b.session.take().ok_or("session absente")?;
         let (source, framing, _) = crate::fast_offscreen::source_for(
             session,
-            d.width,
-            d.height,
-            &b.settings,
+            on.frame.0,
+            on.frame.1,
+            &settings,
             crate::system::TX_PLATFORM,
         )?;
-        let states_per_s = hz / f64::from(b.settings.hold);
+        let states_per_s = hz / f64::from(settings.hold);
         match &framing {
             crate::fast_settings::Framing::Single(format) => eprintln!(
                 "  écran {} : trame FF1 {}×{}, M = {}, c = {}, code {}, {} blocs par état, \
@@ -344,7 +349,7 @@ impl App {
                 source.info.capacity.blocks,
                 source.info.capacity.data_symbols,
                 hz,
-                b.settings.hold,
+                settings.hold,
                 states_per_s
             ),
             crate::fast_settings::Framing::Mixed {
@@ -360,13 +365,13 @@ impl App {
                     formats[0].height,
                     formats[0].module,
                     hz,
-                    b.settings.hold,
+                    settings.hold,
                     states_per_s
                 );
                 for l in crate::fast_settings::program_lines(
                     program,
                     capacities,
-                    b.settings.epsilon,
+                    settings.epsilon,
                     states_per_s,
                 ) {
                     eprintln!("  {l}");
@@ -397,7 +402,8 @@ impl App {
         self.outcome.keep_awake_ok = Some(awake.is_active());
         let job = FastJob {
             source,
-            settings: b.settings.clone(),
+            origin: on.origin,
+            settings,
             display: d,
             hz,
             txlog: b.txlog.clone(),
@@ -440,7 +446,7 @@ impl App {
         event_loop: &ActiveEventLoop,
         session: TxSession,
         file: PathBuf,
-        settings: FastSettings,
+        request: FastRequest,
         display: usize,
         size: (u32, u32),
         live: Arc<std::sync::Mutex<SurfaceLive>>,
@@ -461,7 +467,7 @@ impl App {
             size,
             display: d.clone(),
         };
-        let fit = match crate::window_surface::plan(&target, &settings) {
+        let fit = match crate::window_surface::plan(&target, &request) {
             Ok(f) => f,
             Err(e) => return Err(Box::new((e, Some(session)))),
         };
@@ -514,7 +520,7 @@ impl App {
             },
             file,
             manifest_id,
-            settings,
+            request,
             events: erx,
             live,
             result,
@@ -804,7 +810,7 @@ impl App {
             gui.message = Some((true, "Une réception ou une émission est en cours.".into()));
             return;
         }
-        let settings = match gui.fast_settings() {
+        let request = match gui.fast_settings() {
             Ok(s) => s,
             Err(e) => {
                 gui.message = Some((true, e));
@@ -823,7 +829,7 @@ impl App {
             return;
         };
         if mode == SurfaceMode::Window {
-            if txlog.is_some() || !settings.looped {
+            if txlog.is_some() || !request.looped() {
                 gui.message = Some((
                     true,
                     "Fenêtre : le journal par présentation et l'émission d'un seul tour sont \
@@ -832,31 +838,23 @@ impl App {
                 ));
                 return;
             }
-            self.start_gui_fast_window(event_loop, settings, display, size);
+            self.start_gui_fast_window(event_loop, request, display, size);
             return;
         }
-        // Plein écran : trame de la règle sur l'écran entier (réglages demandés s'ils
+        // Plein écran : trame de la règle sur l'écran (réglages demandés s'ils
         // tiennent, sinon replis dits sur l'écran Envoyer).
-        let settings = match self
-            .monitors
-            .iter()
-            .find(|(d, _)| d.index == display)
-            .map(|(d, _)| crate::gui::fast_plan(d, Ok(settings), (d.width, d.height)))
-        {
-            Some(Ok(p)) => p.fit.settings,
-            Some(Err(e)) => {
-                if let Some(gui) = self.gui.as_mut() {
-                    gui.message = Some((true, e));
-                }
-                return;
+        let refusal = match self.monitors.iter().find(|(d, _)| d.index == display) {
+            Some((d, _)) => {
+                crate::gui::fast_plan(d, Ok(request.clone()), (d.width, d.height)).err()
             }
-            None => {
-                if let Some(gui) = self.gui.as_mut() {
-                    gui.message = Some((true, format!("écran {display} introuvable")));
-                }
-                return;
-            }
+            None => Some(format!("écran {display} introuvable")),
         };
+        if let Some(e) = refusal {
+            if let Some(gui) = self.gui.as_mut() {
+                gui.message = Some((true, e));
+            }
+            return;
+        }
         let Some(gui) = self.gui.as_mut() else { return };
         let Some(ready) = gui.ready.as_mut() else {
             return;
@@ -890,7 +888,7 @@ impl App {
         let result = Arc::new(std::sync::Mutex::new(None));
         let mut job = FastCli {
             session: Some(session),
-            settings,
+            request: request.fitted(),
             display: Some(display),
             txlog,
             result: result.clone(),
@@ -928,7 +926,7 @@ impl App {
     fn start_gui_fast_window(
         &mut self,
         event_loop: &ActiveEventLoop,
-        settings: FastSettings,
+        request: FastRequest,
         display: usize,
         size: (u32, u32),
     ) {
@@ -953,7 +951,7 @@ impl App {
             event_loop,
             session,
             file,
-            settings,
+            request,
             display,
             size,
             live.clone(),

@@ -265,6 +265,10 @@ d'une branche pas encore fusionnée porte `pending_ref` : il est alors lu dans g
 avertissement, jusqu'à la fusion. Tout lien `{{repo:chemin}}` vers un fichier absent de la copie
 locale donne aussi un avertissement à la construction (à vérifier avant publication).
 
+Champs facultatifs d'une entrée `sdk` : `requirements` (systèmes demandés), `release` (`url` de la release
+GitHub et `label` : un bouton de téléchargement paraît sur la page SDK) et `example_note` (phrase qui remplace
+« Pas encore d'exemple d'intégration » quand les exemples sont ailleurs que dans `examples`).
+
 ## Contrat de la démonstration
 
 La page de démonstration (`/try/` et `/fr/essayer/`) accueille le composant `<vorqalux-sender>`

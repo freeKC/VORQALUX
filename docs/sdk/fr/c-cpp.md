@@ -12,7 +12,8 @@ tous deux avec le compilateur C du poste et les exécutent. L'interface est exp�
 Ce guide décrit l'ABI 3.3, celle des sources de la branche principale du dépôt. L'application
 iPhone contient la 3.2 depuis la version 0.3.3, sur l'App Store depuis le 2026-12-24 ; sa version 0.3.2
 contient la 3.0 (18 fonctions de réception). Dans le dépôt public, l'en-tête est en 3.2 à partir de
-l'étiquette `windows-v0.3.2` (2026-12-23). Aucune bibliothèque n'est publiée seule. Les applications
+l'étiquette `windows-v0.3.2` (2026-12-23). Les deux bibliothèques sont publiées en archives pour Windows,
+Linux et Mac Intel, en ABI 3.3, depuis le 2026-12-28 ([télécharger une archive](#télécharger-une-archive)). Les applications
 Android, Windows, Linux et macOS n'emploient pas cette interface.
 
 L'en-tête `crates/capi/include/vorqalux.h` déclare deux bibliothèques. `vorqalux_rx` exporte 19
@@ -51,7 +52,8 @@ Un programme qui demande la 3.0 ou la 3.1 reste accepté. Celui qui dépend de c
 La 3.3 (2026-12-28) n'ajoute rien à l'interface C : une fonction JNI de plus dans `vorqalux_rx`,
 `nativeClassifyDelivered`, pour le SDK Kotlin ([android.md](android.md)). Aucune fonction, structure,
 valeur ni macro ne change hors `VQ_ABI_MINOR`. Un programme C qui demande `vqrx_check_abi(3, 2)`
-fonctionne tel quel avec une bibliothèque 3.3. Elle a été essayée sous Windows avec MSVC seulement.
+fonctionne tel quel avec une bibliothèque 3.3. Elle a été essayée sous Windows avec MSVC et, sous Linux
+x86_64 et sur un Mac Intel, par les contrôles des archives 3.3.0.
 
 Seul le profil FF1 est exposé. Les essais de l'interface
 passent sous Windows avec MSVC et sous Linux avec gcc et g++ 15, en `-Wall -Wextra -Werror` (53
@@ -62,8 +64,8 @@ la révision `a161265`). Non essayés pour la 3.1 : Clang sous Linux, la suite X
 cible 32 bits, une vraie webcam en YUY2. La 3.2 a été essayée sous
 Windows avec MSVC et sous Linux avec gcc 15.2. Le 2026-12-24, les essais de l'interface en version
 3.2, programmes C compris, sont passés sur un Mac Intel sous macOS 10.15 avec clang 12 d'Apple
-(TEST : 63 essais réussis, 0 en échec) ; l'interface C n'a pas été essayée sur Apple Silicon, et aucune bibliothèque C n'est livrée pour
-macOS. Les bibliothèques sont aussi
+(TEST : 63 essais réussis, 0 en échec) ; l'interface C n'a pas été essayée sur Apple Silicon, et il n'y a pas d'archive
+pour ces Mac. Les bibliothèques sont aussi
 compilées pour iOS (arm64), en bibliothèque statique, par la chaîne qui construit l'application
 iPhone, et cette application les emploie : la 3.2 depuis sa version 0.3.3, la 3.0 avant. Les essais
 de l'interface n'y sont pas joués. Depuis le 2026-12-27, elles sont aussi construites pour Android
@@ -75,7 +77,7 @@ Chaque crate de bibliothèque ne déclare qu'une bibliothèque dynamique (`cdyli
 porte le nom de la crate de façade Rust (`vorqalux_rx`, `vorqalux_tx`), et aucune bibliothèque
 Rust (`rlib`) de ce nom ne s'ajoute à celle de la façade. Sur l'iPhone, la seule forme
 essayée est la bibliothèque statique que `tools/build-ios-libs.sh` construit pour l'application,
-pré-liée par défaut ; sur le Mac, seulement la bibliothèque dynamique (`.dylib`) des essais. Un framework dynamique pour iOS ou macOS n'a jamais été construit ni
+pré-liée par défaut ; sur le Mac, seulement la bibliothèque dynamique (`.dylib`), celle des essais et de l'archive. Un framework dynamique pour iOS ou macOS n'a jamais été construit ni
 essayé.
 
 Le C++ n'a rien en propre pour l'instant. L'en-tête porte les gardes `extern "C"` et s'inclut tel
@@ -103,9 +105,27 @@ Les deux programmes s'échangent les images par un petit format de fichier à eu
 8 octets `VQFRAMES`, largeur et hauteur en `uint32` petit-boutistes, puis les images 8 bits à la
 suite. Une vraie application prend ses images à la caméra.
 
-## Faire une archive pour travailler sans le dépôt
+## Télécharger une archive
 
-Aucune archive n'est publiée. Vous pouvez en construire une, pour la machine où vous êtes :
+Pour lier un programme C sans le dépôt, prenez l'archive de votre système dans la release GitHub
+`capi-v3.3.0`, publiée le 2026-12-28 ([page des versions](https://github.com/freeKC/VORQALUX/releases)). Son
+fichier `SHA256SUMS` donne les empreintes.
+
+| Archive | Système | Signature |
+|---|---|---|
+| `vorqalux-capi-3.3.0-windows-x64.zip` | Windows x64, avec le composant d'exécution Visual C++ de Microsoft | DLL signées (Authenticode) |
+| `vorqalux-capi-3.3.0-linux-x86_64.tar.gz` | Linux x86_64, glibc 2.30 ou plus récente | non signée |
+| `vorqalux-capi-3.3.0-macos-x86_64.tar.gz` | macOS 10.15 ou plus récent, Mac Intel | bibliothèques signées (Developer ID) et notarisées par Apple |
+
+Chacune contient les deux bibliothèques, `vorqalux.h`, les deux exemples, un README en anglais qui donne
+les commandes de compilation, la licence et les avis des composants tiers. Elle a été construite et
+contrôlée sur son système, et les exemples compilés contre elle seule, hors du dépôt, sur une réception
+simulée (TEST, sans caméra ni écran). L'interface reste expérimentale. Dans le numéro, les deux premiers
+nombres sont ceux de l'ABI ; le troisième est le rang de l'archive pour cette ABI.
+
+## Construire une archive vous-même
+
+Le script qui suit en construit une depuis les sources, pour la machine où vous êtes :
 
 ```sh
 bash tools/build-capi-archive.sh --sortie DOSSIER
@@ -125,7 +145,7 @@ d'exécution Visual C++ de Microsoft (`VCRUNTIME140.dll`), qui n'est pas dans l'
 Sous Linux, l'archive demande la glibc de la machine qui l'a construite. L'option `--conteneur`
 construit les bibliothèques dans un conteneur Debian 11 (avec podman), pour ne pas demander plus que la
 glibc 2.31. Essayé le 2026-12-28 sur une machine Linux x86_64 : l'archive obtenue demande la glibc
-2.30. Aucune archive n'est publiée.
+2.30.
 
 ## Règles communes aux deux bibliothèques
 

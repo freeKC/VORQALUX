@@ -341,4 +341,6 @@ XCTest de l'iPhone (pas de Mac ; la suite demande une mineure « au moins » : s
   refusée au premier emploi (`E_ABI_MISMATCH`).
 - État : TEST sous Windows avec MSVC et sur la JVM d'un PC ; bibliothèques Android construites et contrôlées
   (`tools/build-android-sdk-libs.sh` : 20 symboles JNI), jamais chargées. NOT RUN : Linux, macOS, XCTest de l'iPhone,
-  tout appareil Android. Rien de publié sous ce numéro.
+  tout appareil Android. Rien de publié sous ce numéro. (Note ajoutée le même jour : ce n'est plus vrai. Les
+  deux bibliothèques en 3.3 sont publiées en archives, release `capi-v3.3.0`, pour Windows x64, Linux x86_64 et
+  Mac Intel, chacune construite et contrôlée sur son système avec une réception simulée.)

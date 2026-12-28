@@ -122,7 +122,7 @@ crates sont en 0.3.0, ne vivent que dans ce dépôt et peuvent changer d'API à 
 |---|---|---|
 | Rust | [`vorqalux-tx`](crates/vorqalux-tx) pour émettre, [`vorqalux-rx`](crates/vorqalux-rx) pour recevoir ; le côté émission ne contient aucun code de réception et inversement, règle tenue par les contrôles du projet | Expérimental, 0.3.0 |
 | Web | Élément `<vorqalux-sender>`, moteur compilé en WebAssembly, fichiers de 32 Mio au plus : [web/sender](web/sender), [crates/web-tx](crates/web-tx) | Expérimental, essayé dans Chrome sur appareils réels |
-| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), fonctions préfixées `vqtx_` et `vqrx_`, deux programmes d'exemple | Expérimental, ABI 3.3 ; l'application iPhone 0.3.3 emploie la 3.2 ; aucune bibliothèque publiée seule |
+| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), fonctions préfixées `vqtx_` et `vqrx_`, deux programmes d'exemple | Expérimental, ABI 3.3 ; [archives 3.3.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0) pour Windows, Linux et macOS (Mac Intel) ; l'application iPhone 0.3.3 emploie la 3.2 |
 | Kotlin | `com.vorqalux.sdk` | Premier jet, non encore employé par l'application Android |
 
 Dans l'exemple d'émission, les premières lignes d'un transfert : ouvrir le fichier en session, puis
@@ -176,8 +176,15 @@ Le site tient le statut de chaque plateforme à jour sur sa
 
 Les versions publiées apparaissent sur la page [Releases](https://github.com/freeKC/VORQALUX/releases)
 de ce dépôt, chacune avec son SHA-256 ; la [page Télécharger](https://vorqalux.com/fr/telecharger/)
-du site dit ce qui est disponible et comment l'installer. Chaque version publiée a son étiquette
-(`web-v…`, `windows-v…`, `linux-v…`, `macos-v…`, `ios-v…`), qui désigne un instantané de tout ce dépôt. Une étiquette
+du site dit ce qui est disponible et comment l'installer.
+
+Pour construire un programme C sans ce dépôt, l'[interface C 3.3.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0)
+se télécharge en trois archives (expérimentales, contrôlées sur une réception simulée) : Windows x64 (demande
+le composant d'exécution Visual C++ de Microsoft ; DLL signées), Linux x86_64 (glibc 2.30 ou plus récente ;
+non signée) et macOS 10.15 ou plus récent sur un Mac Intel (bibliothèques signées et notarisées).
+
+Chaque version publiée a son étiquette
+(`web-v…`, `windows-v…`, `linux-v…`, `macos-v…`, `capi-v…`, `ios-v…`), qui désigne un instantané de tout ce dépôt. Une étiquette
 publiée n'est jamais déplacée ni supprimée, et l'historique de `main` est linéaire, poussé sans
 réécriture ([CHANGELOG.md](CHANGELOG.md#releases-and-tags)).
 
@@ -217,11 +224,13 @@ normalisez pas, certains fichiers sont comparés octet par octet.
 | `crates/rx` | récepteur persistant : assemblage, stockage sur disque, décodage, fichier final |
 | `crates/web-tx`, `web/sender` | moteur d'émission WebAssembly et élément `<vorqalux-sender>` |
 | `crates/ffi`, `crates/ffi-tx`, `crates/vq-abi` | ponts natifs pour Android et couche partagée par les liaisons |
+| `crates/capi` | interface C : en-tête `vorqalux.h`, bibliothèques, programmes d'exemple |
 | `apps/android` | application Android `com.vorqalux.app` (Kotlin, Compose, Camera2) |
 | `apps/desktop` | application de bureau VORQALUX, pour Windows, Linux et macOS (wgpu, egui) |
 | `apps/webcam-rx`, `apps/cli` | récepteur par webcam (Windows, Linux) ; outil de recherche en ligne de commande `vorqalux-lab` |
 | `research/` | recherche, à part du produit : laboratoire optique (`research/lab`, espace de travail séparé pour caractériser le canal écran vers caméra), rapports de mesure et leurs données (`research/reports`), outils de banc (`research/tools`) |
-| `docs/` | architecture, décisions d'architecture (`docs/adr`), documentation des SDK (`docs/sdk`), documents de conception d'origine et vecteurs de référence (`docs/spec`) |
+| `docs/` | architecture, décisions d'architecture (`docs/adr`), documentation des SDK (`docs/sdk`), documents de conception d'origine et vecteurs de référence (`docs/spec`), projet de spécification 1.0 (`docs/spec/1.0`), modèle de menace (`docs/security`) |
+| `fuzz/` | cibles de fuzzing |
 | `site/` | source de [vorqalux.com](https://vorqalux.com/fr/) : générateur statique et contrôles |
 | `assets/` | identité visuelle : logos, bannières, schémas, palette |
 
@@ -238,12 +247,12 @@ normalisez pas, certains fichiers sont comparés octet par octet.
 | Preuve de concept optique | Démontrée : transferts physiques avec SHA-256 identique, reprise persistante, fichiers de 30 Mio décodés hors ligne |
 | Récepteur optique adaptatif | Démontré : temps réel sur le téléphone dans 8 essais comptés sur 8 ; en service dans les applications publiées |
 | Profil optique universel | En développement : un même signal lu par plusieurs récepteurs à la fois lors d'un essai informel ; séance mesurée et profil figé restent à faire |
-| SDK multiplateforme | En développement : bibliothèques Rust et composant Web expérimentaux, interface C expérimentale, premier jet Kotlin |
+| SDK multiplateforme | En développement : bibliothèques Rust et composant Web expérimentaux, interface C expérimentale et publiée en archives, premier jet Kotlin |
 | Applications grand public | Publiées : Android, iPhone, Windows, Linux et macOS (envoi), Envoyer / Recevoir aux réglages automatiques |
 | Chiffrement optionnel avec un code | Objectif |
 | Partager un lien ou un texte | Publié : un lien seul ou un texte court partagé depuis une application Android est reconnu à l'arrivée et montré comme tel, avec des boutons pour ouvrir le lien ou copier le texte ; il reste aussi un fichier texte |
 | Plusieurs fichiers à la fois | Objectif : envoyer plusieurs fichiers en une fois, sans manipulation à l'arrivée |
-| Spécification 1.0 | En développement : document de travail dans [`docs/spec/1.0/`](docs/spec/1.0/README.md) ; la version 1.0 attend le choix du profil universel et une seconde implémentation |
+| Spécification 1.0 | En développement : document de travail dans [`docs/spec/1.0/`](docs/spec/1.0/README.md) ; la version 1.0 attend le choix du profil universel, une seconde implémentation, un corpus de conformité et la gouvernance |
 
 ## Contribuer
 

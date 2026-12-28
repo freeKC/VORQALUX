@@ -5,7 +5,16 @@
 //! sont facultatives (`Option` ou drapeau) et REFUSÉES sans `--profile fast`, de sorte qu'une
 //! ligne de commande P0 valide avant ce lot se comporte exactement comme avant.
 //!
-//! Réglages par défaut (décisions de l'ADR 0012 du 2026-12-03) : code 1 (réglage R, 1/2), tenue
+//! Émission par défaut (décision du propriétaire du 2026-12-28) : celle des téléphones et du Web.
+//! Sans `--program`, `--code`, `--cell` ni `--single-pass` : programme [`DEFAULT_PROGRAM`] et 50 ms
+//! par état, convertis en rafraîchissements d'après l'écran ([`Hold::Auto`]) ; sans `--module` non
+//! plus, trame ajustée par la règle commune (`fit_surface`) à l'écran moins [`ZONE_MARGIN_PX`] sur
+//! chaque bord, comme dans l'interface graphique. Programme, durée et règles viennent de la façade
+//! (`vorqalux_tx::runtime::host::settings`, `vorqalux_tx::runtime::surface`), rien n'en est recopié.
+//!
+//! Dès qu'un type est choisi par une option, la session garde les défauts de l'ADR 0012 et rien
+//! n'est ajusté : une ligne de commande d'avant le 2026-12-28 qui choisit ses types émet le même
+//! signal qu'avant. Ces défauts (décisions du 2026-12-03) : code 1 (réglage R, 1/2), tenue
 //! 8, ε = 10 %, ρ = 0, M = 20, c = 2, fenêtre unique si le fichier a au plus 128 chunks (sinon
 //! W = 64), carrousel CONTINU (réparations neuves à chaque tour) jusqu'à Échap, `--states` ou
 //! `--duration`. Le protocole est strictement unidirectionnel : l'émetteur ne peut pas savoir
@@ -32,6 +41,9 @@ use std::path::PathBuf;
 
 use clap::{Args, ValueEnum};
 use vorqalux_tx::ff1::{Ff1CodeSet, Ff1Program, ProgramError, MAX_FAST_WINDOW};
+pub use vorqalux_tx::runtime::host::settings::DEFAULT_PROGRAM;
+use vorqalux_tx::runtime::host::settings::{hold_for, REFERENCE_STATE_MS};
+use vorqalux_tx::runtime::surface::{fit_surface, SurfaceFit};
 
 use crate::fast_settings::{
     FastSettings, OffscreenSettings, Store, DECIDED_CODES, DEFAULT_CODE, DEFAULT_EPSILON,
@@ -68,23 +80,147 @@ impl From<StoreArg> for Store {
     }
 }
 
+/// Tenue d'un état.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Hold {
+    /// 50 ms par état ([`REFERENCE_STATE_MS`]), quel que soit l'écran : nombre de
+    /// rafraîchissements donné par la règle des autres émetteurs ([`hold_for`]).
+    Auto,
+    /// Nombre de rafraîchissements donné.
+    Refreshes(u32),
+}
+
+/// Analyse de `--hold` : `auto` ou un nombre (contrôlé par [`resolve`]).
+fn parse_hold(s: &str) -> Result<Hold, String> {
+    match s {
+        "auto" => Ok(Hold::Auto),
+        n => n
+            .parse()
+            .map(Hold::Refreshes)
+            .map_err(|_| "attendu : auto, 8 ou 6".into()),
+    }
+}
+
+/// Marge noire de chaque bord, autour de la zone de l'émission par défaut (pixels physiques) : celle
+/// des applications Android et iPhone (`marginPx`) et du Web (`MARGIN_PX`). La règle commune reçoit
+/// une zone déjà réduite : sans la même marge, un écran de 1280 × 720 n'aurait pas la même trame.
+pub const ZONE_MARGIN_PX: u32 = 8;
+
+/// Émission demandée, avant de connaître l'écran : la tenue automatique dépend de sa fréquence et
+/// la trame, de sa taille.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FastRequest {
+    /// Réglages contrôlés ; leur tenue n'est la bonne qu'à la sortie de [`FastRequest::at`].
+    settings: FastSettings,
+    hold: Hold,
+    /// Ni types ni module choisis : zone et trame des autres émetteurs.
+    default_frame: bool,
+    /// Types ou module choisis, mais ajustés quand ils ne tiennent pas (interface graphique).
+    fitted: bool,
+}
+
+/// Émission sur un écran donné.
+#[derive(Debug)]
+pub struct OnScreen {
+    pub settings: FastSettings,
+    /// Trame et son coin dans l'écran (pixels physiques) ; le reste est noir.
+    pub frame: (u32, u32),
+    pub origin: (u32, u32),
+    /// Replis de la règle commune.
+    pub fallbacks: Vec<String>,
+}
+
+impl FastRequest {
+    /// Même demande, ajustée à l'écran quels que soient les types choisis.
+    pub fn fitted(self) -> FastRequest {
+        FastRequest {
+            fitted: true,
+            ..self
+        }
+    }
+
+    /// Carrousel continu (faux : un seul tour).
+    pub fn looped(&self) -> bool {
+        self.settings.looped
+    }
+
+    /// Chemin hors écran demandé.
+    pub fn offscreen(&self) -> Option<&OffscreenSettings> {
+        self.settings.offscreen.as_ref()
+    }
+
+    /// Avertissements connus avant l'écran.
+    pub fn warnings(&self) -> Vec<String> {
+        self.settings.warnings()
+    }
+
+    /// Réglages demandés sur un écran à `hz`.
+    pub fn at(&self, hz: f64) -> Result<FastSettings, String> {
+        let hold = match self.hold {
+            Hold::Auto => hold_for(REFERENCE_STATE_MS, hz).map_err(|e| e.detail().to_string())?,
+            Hold::Refreshes(n) => n,
+        };
+        Ok(FastSettings {
+            hold,
+            ..self.settings.clone()
+        })
+    }
+
+    /// Trame de la règle commune sur la surface `width × height` à `hz` ; types ou module choisis :
+    /// sans marge.
+    pub fn fit(&self, width: u32, height: u32, hz: f64) -> Result<SurfaceFit, String> {
+        let margin = if self.default_frame {
+            ZONE_MARGIN_PX
+        } else {
+            0
+        };
+        let zone = |side: u32| side.saturating_sub(2 * margin);
+        let mut fit = fit_surface(zone(width), zone(height), hz, &self.at(hz)?)?;
+        fit.surface = (width, height);
+        fit.origin = (fit.origin.0 + margin, fit.origin.1 + margin);
+        Ok(fit)
+    }
+
+    /// Émission en plein écran sur `width × height` à `hz`. Types ou module choisis en ligne de
+    /// commande : gardés tels quels sur l'écran entier, contrôlés ensuite par
+    /// [`crate::fast_settings::framing_for`].
+    pub fn on_screen(&self, width: u32, height: u32, hz: f64) -> Result<OnScreen, String> {
+        if !self.default_frame && !self.fitted {
+            return Ok(OnScreen {
+                settings: self.at(hz)?,
+                frame: (width, height),
+                origin: (0, 0),
+                fallbacks: Vec::new(),
+            });
+        }
+        let fit = self.fit(width, height, hz)?;
+        Ok(OnScreen {
+            frame: (u32::from(fit.frame.0), u32::from(fit.frame.1)),
+            origin: fit.origin,
+            settings: fit.settings,
+            fallbacks: fit.warnings,
+        })
+    }
+}
+
 /// Options de `send --profile fast`.
 #[derive(Args, Debug, Default, Clone, PartialEq)]
 #[command(next_help_heading = "Profil rapide FF1 (avec --profile fast seulement, ADR 0012)")]
 pub struct FastArgs {
-    /// Code FF1 : 0 = réglage S (1/3, repli si le cadrage est inconnu), 1 = réglage R (1/2,
-    /// défaut), 2 (4/7, réservé), 3 = réglage T (2/3, « 1 Mio/s ») ; 4 à 6 : EXPÉRIMENTAUX,
-    /// refusés sans --experimental-codes.
+    /// Session à un type, de ce code FF1 : 0 = réglage S (1/3, repli si le cadrage est inconnu),
+    /// 1 = réglage R (1/2, défaut avec --cell ou --single-pass), 2 (4/7, réservé), 3 = réglage T
+    /// (2/3, « 1 Mio/s ») ; 4 à 6 : EXPÉRIMENTAUX, refusés sans --experimental-codes.
     #[arg(long, value_name = "ID")]
     pub code: Option<u8>,
     /// Admet les codes EXPÉRIMENTAUX 4 à 6 (3/4, 4/5, 5/6) : option de labo, pour les essayer
     /// sur trame réelle ; le produit les refuse par défaut.
     #[arg(long)]
     pub experimental_codes: bool,
-    /// Tenue en rafraîchissements par état : 8 (défaut, 15 états/s à 120 Hz) ou 6
-    /// (EXPÉRIMENTAL : 20 états/s, à rejouer sur ≥ 500 états avant adoption).
-    #[arg(long, value_name = "8|6")]
-    pub hold: Option<u32>,
+    /// Tenue d'un état : auto (50 ms, soit 3 rafraîchissements à 60 Hz et 6 à 120 Hz ; défaut de
+    /// l'émission par défaut), ou un nombre de rafraîchissements : 8 (défaut dès que --program,
+    /// --code, --cell ou --single-pass est donné, 15 états/s à 120 Hz) ou 6 (EXPÉRIMENTAL).
+    #[arg(long, value_name = "auto|8|6", value_parser = parse_hold)]
+    pub hold: Option<Hold>,
     /// Réserve ε de la fontaine par passage, en fraction (défaut 0.10).
     #[arg(long, value_name = "ε")]
     pub epsilon: Option<f64>,
@@ -96,15 +232,16 @@ pub struct FastArgs {
     /// soit 32 Mio, sinon 64).
     #[arg(long, value_name = "W")]
     pub window: Option<u32>,
-    /// Module M en pixels (marqueurs, bandeaux ; défaut 20).
+    /// Module M en pixels (marqueurs, bandeaux ; défaut 20, réduit au besoin sur un petit écran
+    /// par l'émission par défaut seulement ; donné, il est gardé ou refusé).
     #[arg(long, value_name = "M")]
     pub module: Option<u8>,
-    /// Côté c d'une cellule de données en pixels : 2, 3, 4, 6, 8 ou 12 (défaut 2 ; les grandes
-    /// cellules exigent un écran assez grand pour un bloc, contrôlé avant l'émission).
+    /// Session à un type, de cellules de ce côté c en pixels : 2, 3, 4, 6, 8 ou 12 (défaut 2 avec
+    /// --code ou --single-pass ; les grandes cellules exigent un écran assez grand pour un bloc, contrôlé avant l'émission).
     #[arg(long, value_name = "c")]
     pub cell: Option<u8>,
-    /// Programme de types d'une session mêlée (ADR 0012, révision FF1-H), par exemple
-    /// "c2:3x10,c2:0x6" : entrées c<cellule>:<code>x<nombre> séparées par des virgules ;
+    /// Programme de types d'une session mêlée (ADR 0012, révision FF1-H). Défaut :
+    /// "c2:3x4,c2:2x3,c4:3x4,c6:0x5", celui des téléphones et du Web. Entrées c<cellule>:<code>x<nombre> séparées par des virgules ;
     /// cellules 2, 3, 4, 6, 8, 12 ; somme des nombres 16, 32 ou 64 ; 6 types au plus.
     /// Incompatible avec --code, --cell et --single-pass.
     #[arg(long, value_name = "PROGRAMME")]
@@ -139,7 +276,8 @@ pub struct FastArgs {
     /// (SHA-256 de chaque état), le bilan `summary.json` et, avec --store raw, `states.raw`.
     #[arg(long, value_name = "DOSSIER")]
     pub offscreen: Option<PathBuf>,
-    /// Hors écran : écran simulé L×H (défaut 3200x2000).
+    /// Hors écran : écran simulé L×H (défaut 3200x2000). L'émission par défaut y laisse une marge
+    /// noire : les images écrites sont celles de sa trame, sans la marge.
     #[arg(long, value_name = "LxH")]
     pub screen: Option<String>,
     /// Hors écran : fréquence de rafraîchissement simulée en Hz (défaut 120).
@@ -215,15 +353,21 @@ pub fn parse_screen(s: &str) -> Result<(u16, u16), String> {
     Ok((p(a)?, p(b)?))
 }
 
-/// Contrôle les options et rend les réglages (aucune E/S). `seconds` : `--seconds` de `send`,
-/// synonyme de `--duration`.
-pub fn resolve(a: &FastArgs, seconds: Option<f64>) -> Result<FastSettings, String> {
+/// Contrôle les options et rend l'émission demandée (aucune E/S). `seconds` : `--seconds` de
+/// `send`, synonyme de `--duration`.
+pub fn resolve(a: &FastArgs, seconds: Option<f64>) -> Result<FastRequest, String> {
+    let default_types =
+        a.program.is_none() && a.code.is_none() && a.cell.is_none() && !a.single_pass;
     let codes = if a.experimental_codes {
         Ff1CodeSet::WithExperimental
     } else {
         Ff1CodeSet::Decided
     };
-    let (code, cell, program, single_type_program) = match &a.program {
+    let program = match &a.program {
+        None if default_types => Some(DEFAULT_PROGRAM),
+        p => p.as_deref(),
+    };
+    let (code, cell, program, single_type_program) = match program {
         None => (
             a.code.unwrap_or(DEFAULT_CODE),
             a.cell.unwrap_or(vorqalux_tx::ff1::DEFAULT_CELL_PX),
@@ -278,11 +422,17 @@ pub fn resolve(a: &FastArgs, seconds: Option<f64>) -> Result<FastSettings, Strin
              0 à 3)"
         ));
     }
-    let hold = a.hold.unwrap_or(DEFAULT_HOLD);
-    if hold != DEFAULT_HOLD && hold != EXPERIMENTAL_HOLD {
-        return Err(format!(
-            "tenue {hold} refusée : 8 (défaut) ou 6 (expérimentale)"
-        ));
+    let hold = a.hold.unwrap_or(if default_types {
+        Hold::Auto
+    } else {
+        Hold::Refreshes(DEFAULT_HOLD)
+    });
+    if let Hold::Refreshes(n) = hold {
+        if n != DEFAULT_HOLD && n != EXPERIMENTAL_HOLD {
+            return Err(format!(
+                "tenue {n} refusée : auto (50 ms par état), 8 ou 6 (expérimentale)"
+            ));
+        }
     }
     let epsilon = a.epsilon.unwrap_or(DEFAULT_EPSILON);
     if !(epsilon.is_finite() && (0.0..=1.0).contains(&epsilon)) {
@@ -391,10 +541,13 @@ pub fn resolve(a: &FastArgs, seconds: Option<f64>) -> Result<FastSettings, Strin
             })
         }
     };
-    Ok(FastSettings {
+    let settings = FastSettings {
         code,
         codes,
-        hold,
+        hold: match hold {
+            Hold::Auto => DEFAULT_HOLD, // remplacée par `FastRequest::at`
+            Hold::Refreshes(n) => n,
+        },
         epsilon,
         rho,
         window: a.window,
@@ -408,6 +561,12 @@ pub fn resolve(a: &FastArgs, seconds: Option<f64>) -> Result<FastSettings, Strin
         initial_counter: a.initial_counter,
         render_threads,
         offscreen,
+    };
+    Ok(FastRequest {
+        settings,
+        hold,
+        default_frame: default_types && a.module.is_none(),
+        fitted: false,
     })
 }
 
@@ -422,9 +581,123 @@ mod tests {
         FastArgs::default()
     }
 
+    /// Réglages demandés sur un écran à 120 Hz.
+    fn resolve(a: &FastArgs, seconds: Option<f64>) -> Result<FastSettings, String> {
+        super::resolve(a, seconds)?.at(120.0)
+    }
+
+    /// Session à un type (code 1), aux autres défauts de l'ADR 0012.
+    fn one_type() -> FastArgs {
+        FastArgs {
+            code: Some(DEFAULT_CODE),
+            ..args()
+        }
+    }
+
+    /// Sans option de trame, `send` demande exactement les réglages par défaut des téléphones
+    /// (`EmitSettings::default`), tenue comprise, à toute fréquence ; seul le nombre de fils de
+    /// rendu, sans effet sur les images, est propre à l'ordinateur. La tenue vaut 50 ms à moins de
+    /// 2 % d'un rafraîchissement près, sinon le nombre entier supérieur.
     #[test]
-    fn defaults_follow_the_adr_decisions() {
-        let s = resolve(&args(), None).unwrap();
+    fn default_emission_is_the_one_of_the_phones() {
+        use vorqalux_tx::runtime::host::settings as host;
+        let request = super::resolve(&args(), None).unwrap();
+        for (hz, hold) in [
+            (50.0, 3),
+            (59.94, 3),
+            (60.0, 3),
+            (75.0, 4),
+            (90.0, 5),
+            (119.88, 6),
+            (120.0, 6),
+            (144.0, 8),
+            (165.0, 9),
+            (240.0, 12),
+        ] {
+            let s = request.at(hz).unwrap();
+            let phone = host::EmitSettings {
+                render_threads: s.render_threads,
+                ..host::EmitSettings::default()
+            };
+            assert_eq!(s, host::resolve(&phone, hz).unwrap(), "{hz} Hz");
+            assert_eq!(s.hold, hold, "{hz} Hz");
+        }
+        assert!(request.at(0.5).is_err());
+        // Une tenue donnée ne dépend pas de l'écran.
+        let six = FastArgs {
+            hold: Some(Hold::Refreshes(6)),
+            ..args()
+        };
+        let six = super::resolve(&six, None).unwrap();
+        assert_eq!(six.at(60.0).unwrap().hold, 6);
+        assert_eq!(parse_hold("auto"), Ok(Hold::Auto));
+        assert_eq!(parse_hold("8"), Ok(Hold::Refreshes(8)));
+        assert!(parse_hold("huit").is_err());
+    }
+
+    /// Émission par défaut : trame du moteur des téléphones dans l'écran moins la marge, avec le même
+    /// programme et le même module ; des types ou un module choisis occupent l'écran entier, gardés
+    /// tels quels (et refusés ensuite s'ils ne tiennent pas) ou, dans l'interface, ajustés.
+    #[test]
+    fn only_the_default_emission_takes_the_zone_of_the_phones() {
+        use vorqalux_tx::runtime::host::{engine, settings::EmitSettings};
+        let default = super::resolve(&args(), None).unwrap();
+        for (w, h, module, program) in [
+            (1280, 720, 7, "c2:3x4,c2:2x3,c4:3x9"),
+            (1366, 768, 7, DEFAULT_PROGRAM),
+            (1920, 1080, 20, DEFAULT_PROGRAM),
+            (2560, 1440, 20, DEFAULT_PROGRAM),
+            (3200, 2000, 20, DEFAULT_PROGRAM),
+            (3840, 2160, 20, DEFAULT_PROGRAM),
+        ] {
+            let zone = engine::ScreenSpec {
+                width: w - 16,
+                height: h - 16,
+                refresh_hz: 60.0,
+                mode_hz: None,
+                label: String::new(),
+            };
+            let phone = engine::fit_zone(&EmitSettings::default(), &zone)
+                .unwrap()
+                .fit;
+            let fit = default.fit(w, h, 60.0).unwrap();
+            assert_eq!((fit.frame, fit.module), (phone.frame, phone.module));
+            assert_eq!(fit.program_text(), phone.program_text());
+            assert_eq!((fit.surface, fit.origin), ((w, h), (8, 8)));
+            assert_eq!((fit.module, fit.program_text().as_str()), (module, program));
+            let on = default.on_screen(w, h, 60.0).unwrap();
+            assert_eq!((on.frame, on.origin), ((w - 16, h - 16), (8, 8)));
+            assert_eq!((on.settings, on.fallbacks), (fit.settings, fit.warnings));
+        }
+        let e = default.on_screen(400, 220, 60.0).unwrap_err();
+        assert!(e.contains("trop petite"), "{e}");
+        for a in [
+            FastArgs {
+                module: Some(20),
+                ..args()
+            },
+            prog(DEFAULT_PROGRAM),
+            one_type(),
+        ] {
+            let chosen = super::resolve(&a, None).unwrap();
+            let on = chosen.on_screen(1280, 720, 60.0).unwrap();
+            assert_eq!((on.frame, on.origin), ((1280, 720), (0, 0)), "{a:?}");
+            assert_eq!((on.settings.module, on.fallbacks.len()), (20, 0), "{a:?}");
+            let on = chosen.fitted().on_screen(1280, 720, 60.0).unwrap();
+            assert_eq!((on.frame, on.origin), ((1280, 720), (0, 0)), "{a:?}");
+        }
+    }
+
+    #[test]
+    fn one_type_sessions_keep_the_adr_defaults() {
+        let s = resolve(&one_type(), None).unwrap();
+        let single_pass = FastArgs {
+            single_pass: true,
+            ..args()
+        };
+        assert_eq!(resolve(&single_pass, None).unwrap().code, 1);
+        assert_eq!(resolve(&single_pass, None).unwrap().hold, 8);
+        assert!(s.program.is_none());
         assert_eq!(s.code, 1);
         assert_eq!(s.codes, Ff1CodeSet::Decided);
         assert_eq!(s.hold, 8);
@@ -535,7 +808,7 @@ mod tests {
     fn hold_and_numeric_bounds() {
         let s = resolve(
             &FastArgs {
-                hold: Some(6),
+                hold: Some(Hold::Refreshes(6)),
                 ..args()
             },
             None,
@@ -546,7 +819,7 @@ mod tests {
         for h in [0u32, 1, 4, 7, 9, 16] {
             let e = resolve(
                 &FastArgs {
-                    hold: Some(h),
+                    hold: Some(Hold::Refreshes(h)),
                     ..args()
                 },
                 None,
@@ -717,7 +990,7 @@ mod tests {
 
     #[test]
     fn screen_too_small_is_refused_with_the_format() {
-        let s = resolve(&args(), None).unwrap();
+        let s = resolve(&one_type(), None).unwrap();
         let (f, c) = format_for(3200, 2000, &s).unwrap();
         assert_eq!(
             (f.width, f.height, f.module, f.cell_px, f.code),
@@ -886,7 +1159,7 @@ mod tests {
         assert!(framing_for(2560, 1440, &c12).unwrap_err().contains("c12:3"));
         assert!(framing_for(3840, 2160, &c12).is_ok());
         assert!(framing_for(70_000, 2000, &c12).is_err());
-        let s = resolve(&args(), None).unwrap();
+        let s = resolve(&one_type(), None).unwrap();
         assert_eq!(
             framing_for(3200, 2000, &s).unwrap(),
             Framing::Single(format_for(3200, 2000, &s).unwrap().0)

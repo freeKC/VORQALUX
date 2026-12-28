@@ -37,10 +37,10 @@ use winit::window::{Window, WindowLevel};
 
 use crate::broadcast::{Command, EndReport, GpuInfo, LiveStats, Phase as LivePhase, Shared};
 use crate::displays::DisplayInfo;
+use crate::fast_args::FastRequest;
 use crate::fast_gpu::PlacedLumaPipeline;
 use crate::fast_present::{PresentSummary, Presenter, StateMeta};
 use crate::fast_prod::{EndReason, Event, FastPipeline, FastSource, Next};
-use crate::fast_settings::FastSettings;
 use crate::fast_window::FastWindowOutcome;
 use crate::gpu::choose_target_format;
 use crate::system;
@@ -73,8 +73,8 @@ pub struct ResizableJob {
     /// Fichier émis (repréparé à chaque nouveau segment) et identité de son manifeste.
     pub file: PathBuf,
     pub manifest_id: [u8; 32],
-    /// Réglages DEMANDÉS (la règle les ajuste à chaque segment).
-    pub settings: FastSettings,
+    /// Émission DEMANDÉE (tenue et trame refaites à chaque segment, pour son écran et sa taille).
+    pub request: FastRequest,
     pub events: Receiver<SurfaceEvent>,
     pub live: Arc<Mutex<SurfaceLive>>,
     pub result: Arc<Mutex<Option<FastWindowOutcome>>>,
@@ -201,6 +201,15 @@ struct Totals {
     transitions: u32,
 }
 
+/// Programme et tenue d'un segment (affichage).
+fn schedule(fit: &SurfaceFit) -> String {
+    format!(
+        "ff1 {} tenue {} (fenêtre)",
+        fit.program_text(),
+        fit.settings.hold
+    )
+}
+
 fn fr(v: f64, d: usize) -> String {
     format!("{v:.d$}").replace('.', ",")
 }
@@ -217,15 +226,15 @@ fn present_thread(
         first,
         file,
         manifest_id,
-        settings,
+        request,
         events,
         live,
         result,
     } = job;
-    let hold = settings.hold;
+    let settings = first.fit.settings.clone();
     let mut stats = LiveStats {
         display: first.target.display.label(),
-        schedule: format!("ff1 {} tenue {hold} (fenêtre)", first.fit.program_text()),
+        schedule: schedule(&first.fit),
         nominal_hz: first.fit.hz,
         ..LiveStats::default()
     };
@@ -233,7 +242,7 @@ fn present_thread(
         nature: NATURE,
         display: first.target.display.label(),
         refresh_hz: first.fit.hz,
-        hold,
+        hold: settings.hold,
         nominal_states_per_s: first.fit.states_per_s,
         emission: first.source.info.clone(),
         end_reason: None,
@@ -520,7 +529,7 @@ fn present_thread(
         // 2. Taille stable : plan de la trame, construction sur un fil à part.
         if build.is_none() && ready.is_none() {
             if let Some(t) = driver.due(now).cloned() {
-                match plan(&t, &settings) {
+                match plan(&t, &request) {
                     Ok(fit) => {
                         match spawn_build(
                             file.clone(),
@@ -585,7 +594,10 @@ fn present_thread(
                     Ok(pipeline) => {
                         out.precalc_priority_raised |= pipeline.priority_raised();
                         totals.segments += 1;
+                        let hold = fit.settings.hold;
                         stats.nominal_hz = fit.hz;
+                        stats.schedule = schedule(&fit);
+                        out.hold = hold;
                         out.refresh_hz = fit.hz;
                         out.nominal_states_per_s = fit.states_per_s;
                         out.display = driver.latest().display.label();

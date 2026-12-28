@@ -1,8 +1,8 @@
 //! Diffusion plein écran du profil rapide FF1 (ADR 0012, lot L5) : fil de présentation dédié
 //! (priorité « la plus haute »), VSync (Fifo, latence 1), image luma à la résolution native
-//! ([`LumaPipeline`]), tenue de 8 (ou 6) rafraîchissements par état, états préparés d'avance
-//! par [`FastPipeline`] (le même que le chemin hors écran), comptes et journal par état
-//! ([`Presenter`], [`Ff1TxLog`]).
+//! ([`LumaPipeline`], ou [`PlacedLumaPipeline`] si la trame laisse une marge noire), même nombre de
+//! rafraîchissements pour chaque état, états préparés d'avance par [`FastPipeline`] (le même que le
+//! chemin hors écran), comptes et journal par état ([`Presenter`], [`Ff1TxLog`]).
 //!
 //! Boucle, une itération par rafraîchissement :
 //! 1. si l'état affiché a reçu sa tenue : passer à l'état suivant, DÉJÀ écrit dans l'autre
@@ -26,7 +26,7 @@ use winit::window::{Window, WindowLevel};
 
 use crate::broadcast::{Command, EndReport, GpuInfo, LiveStats, Phase, Shared};
 use crate::displays::DisplayInfo;
-use crate::fast_gpu::LumaPipeline;
+use crate::fast_gpu::{LumaPipeline, PlacedLumaPipeline};
 use crate::fast_log::{Ff1TxLog, Ff1TxLogSummary};
 use crate::fast_offscreen::start_line;
 use crate::fast_present::{PresentSummary, Presenter, StateMeta};
@@ -42,6 +42,8 @@ pub const NATURE: &str = "écran";
 /// Travail confié au fil de présentation.
 pub struct FastJob {
     pub source: FastSource,
+    /// Coin de la trame dans l'écran.
+    pub origin: (u32, u32),
     pub settings: FastSettings,
     pub display: DisplayInfo,
     pub hz: f64,
@@ -71,6 +73,28 @@ pub struct FastWindowOutcome {
     pub warnings: Vec<String>,
     pub txlog: Option<Ff1TxLogSummary>,
     pub error: Option<String>,
+}
+
+/// Image à l'écran : trame de la taille de l'écran, ou placée au centre d'un fond noir.
+enum Image {
+    Full(LumaPipeline),
+    Placed(PlacedLumaPipeline),
+}
+
+impl Image {
+    fn upload(&self, queue: &wgpu::Queue, slot: usize, luma: &[u8]) {
+        match self {
+            Image::Full(p) => p.upload(queue, slot, luma),
+            Image::Placed(p) => p.upload(queue, slot, luma),
+        }
+    }
+
+    fn draw(&self, pass: &mut wgpu::RenderPass<'_>, slot: usize) {
+        match self {
+            Image::Full(p) => p.draw(pass, slot),
+            Image::Placed(p) => p.draw(pass, slot),
+        }
+    }
 }
 
 /// Lance le fil de présentation (même contrat que `broadcast::spawn` : fenêtre et surface
@@ -160,6 +184,7 @@ fn present_thread(
 ) -> LiveStats {
     let FastJob {
         source,
+        origin,
         settings,
         display,
         hz,
@@ -264,13 +289,14 @@ fn present_thread(
         wgpu::SurfaceColorSpace::Auto
     };
 
-    // --- Taille : fenêtre plein écran = écran = trame FF1, pixel pour pixel.
+    // --- Taille : fenêtre plein écran = écran, qui contient la trame FF1, pixel pour pixel.
     let f = source.info.format;
     let want = (display.width, display.height);
-    if want != (u32::from(f.width), u32::from(f.height)) {
+    let (w, h) = (u32::from(f.width), u32::from(f.height));
+    if origin.0 + w > want.0 || origin.1 + h > want.1 {
         return run.end(Some(format!(
-            "trame FF1 {}×{} différente de l'écran {}×{}",
-            f.width, f.height, want.0, want.1
+            "trame FF1 {w}×{h} en ({}, {}) hors de l'écran {}×{}",
+            origin.0, origin.1, want.0, want.1
         )));
     }
     let deadline = Instant::now() + Duration::from_secs(3);
@@ -366,7 +392,13 @@ fn present_thread(
         },
         None => None,
     };
-    let luma = LumaPipeline::new(&device, format, want.0, want.1);
+    let luma = if (w, h) == want {
+        Image::Full(LumaPipeline::new(&device, format, w, h))
+    } else {
+        Image::Placed(PlacedLumaPipeline::new(
+            &device, &queue, format, w, h, origin,
+        ))
+    };
     let pipeline = match FastPipeline::spawn(source, settings.max_states) {
         Ok(p) => p,
         Err(e) => return run.end(Some(format!("pré-calcul : {e}"))),

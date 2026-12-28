@@ -19,6 +19,7 @@
     "adr": "docs/adr",
     "architecture": "docs/ARCHITECTURE.md",
     "sdk-docs": "docs/sdk",
+    "spec": "docs/spec/1.0",
     "fixtures": "docs/spec/fixtures",
     "vectors": "docs/spec/reference_vectors.py",
     "android-readme": "apps/android/README.md",

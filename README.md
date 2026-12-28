@@ -116,7 +116,7 @@ crates are at 0.3.0, live in this repository only and may change their API in an
 |---|---|---|
 | Rust | [`vorqalux-tx`](crates/vorqalux-tx) to emit, [`vorqalux-rx`](crates/vorqalux-rx) to receive; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks | Experimental, 0.3.0 |
 | Web | `<vorqalux-sender>` element, engine compiled to WebAssembly, files up to 32 MiB: [web/sender](web/sender), [crates/web-tx](crates/web-tx) | Experimental, tried in Chrome on real hardware |
-| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.3; the iPhone application 0.3.3 uses 3.2; no library published on its own |
+| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.3; [archives 3.3.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0) for Windows, Linux and macOS (Intel Macs); the iPhone application 0.3.3 uses 3.2 |
 | Kotlin | `com.vorqalux.sdk` | First draft, not yet used by the Android application |
 
 From the emission example, the first lines of a transfer: open the file as a session, then choose
@@ -170,8 +170,15 @@ The site keeps the status of each platform up to date on its
 
 Published builds appear on the [Releases](https://github.com/freeKC/VORQALUX/releases) page of
 this repository, each with its SHA-256; the [download page](https://vorqalux.com/download/) of the
-site says what is available and how to install it. Each release has a tag (`web-v…`, `windows-v…`,
-`linux-v…`, `macos-v…`, `ios-v…`) that points at a snapshot of this whole repository. A published tag is never moved or
+site says what is available and how to install it.
+
+To build a C program without this repository, the [C interface 3.3.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0)
+comes as three archives (experimental, checked on a simulated reception): Windows x64 (needs the Microsoft
+Visual C++ runtime; DLLs signed), Linux x86_64 (glibc 2.30 or later; not signed) and macOS 10.15 or later on
+an Intel Mac (libraries signed and notarised).
+
+Each release has a tag (`web-v…`, `windows-v…`,
+`linux-v…`, `macos-v…`, `capi-v…`, `ios-v…`) that points at a snapshot of this whole repository. A published tag is never moved or
 deleted, and the history of `main` is linear, pushed without rewriting
 ([CHANGELOG.md](CHANGELOG.md#releases-and-tags)).
 
@@ -212,11 +219,13 @@ byte.
 | `crates/rx` | persistent receiver: assembly, on-disk store, decoding, final file |
 | `crates/web-tx`, `web/sender` | WebAssembly emission engine and the `<vorqalux-sender>` element |
 | `crates/ffi`, `crates/ffi-tx`, `crates/vq-abi` | native bridges for Android and the layer shared by the bindings |
+| `crates/capi` | C interface: header `vorqalux.h`, libraries, example programs |
 | `apps/android` | Android application `com.vorqalux.app` (Kotlin, Compose, Camera2) |
 | `apps/desktop` | VORQALUX desktop application, for Windows, Linux and macOS (wgpu, egui) |
 | `apps/webcam-rx`, `apps/cli` | webcam receiver (Windows, Linux); research command-line tool `vorqalux-lab` |
 | `research/` | research, kept apart from the product: Optical Lab (`research/lab`, a separate workspace to characterise the screen-to-camera channel), measurement reports and their data (`research/reports`), bench tools (`research/tools`) |
-| `docs/` | architecture, decision records (`docs/adr`), SDK documentation (`docs/sdk`), original design documents and reference vectors (`docs/spec`) |
+| `docs/` | architecture, decision records (`docs/adr`), SDK documentation (`docs/sdk`), original design documents and reference vectors (`docs/spec`), draft of the 1.0 specification (`docs/spec/1.0`), threat model in French (`docs/security`) |
+| `fuzz/` | fuzzing targets |
 | `site/` | source of [vorqalux.com](https://vorqalux.com/): static generator and checks |
 | `assets/` | visual identity: logos, banners, diagrams, palette |
 
@@ -233,12 +242,12 @@ byte.
 | Optical proof of concept | Demonstrated: physical transfers with identical SHA-256, persistent resume, 30 MiB files decoded offline |
 | Adaptive optical receiver | Demonstrated: real time on the phone in 8 counted trials of 8; in service in the published applications |
 | Universal optical profile | In development: one signal read by several receivers at once in an informal trial; the measured session and the frozen profile are still to be done |
-| Cross-platform SDK | In development: Rust libraries and web component experimental, C interface experimental, Kotlin first draft |
+| Cross-platform SDK | In development: Rust libraries and web component experimental, C interface experimental and published as archives, Kotlin first draft |
 | Consumer applications | Published: Android, iPhone, Windows, Linux and macOS (sending), Send / Receive with automatic settings |
 | Optional encryption with a code | Objective |
 | Sharing a link or a text | Published: a link on its own or a short text shared from an Android app is recognised on arrival and shown as such, with buttons to open the link or copy the text; it also stays a text file |
 | Several files at once | Objective: send several files in one go, with nothing to do on arrival |
-| Specification 1.0 | In development: working draft in [`docs/spec/1.0/`](docs/spec/1.0/README.md); version 1.0 waits for the choice of the universal profile and a second implementation |
+| Specification 1.0 | In development: working draft in [`docs/spec/1.0/`](docs/spec/1.0/README.md); version 1.0 waits for the choice of the universal profile, a second implementation, a conformance corpus and the governance |
 
 ## Contribute
 

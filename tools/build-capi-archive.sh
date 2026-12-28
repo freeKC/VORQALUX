@@ -14,7 +14,7 @@
 #
 #   --sortie   hors du dépôt ; par défaut "${CARGO_TARGET_DIR:-<dépôt>/target}/capi-archive".
 #   --nom      par défaut vorqalux-capi. --version : par défaut l'ABI de vorqalux.h suivie de « .0 ».
-#              Ces deux défauts sont une proposition : le nom publié est au propriétaire.
+#              Ces deux défauts sont ceux des archives publiées (étiquette capi-vX.Y.Z, CHANGELOG.md).
 #   --modifie  accepte un dépôt modifié, pour un essai.
 #   --conteneur  Linux x86_64 seulement (refusé ailleurs, code 64). Construit les deux
 #              bibliothèques dans le conteneur Debian 11 (glibc 2.31) des paquets de l'application

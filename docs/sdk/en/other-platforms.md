@@ -15,8 +15,8 @@ be built on and what is still unknown, so that you can plan.
 | Dart / Flutter | Not planned | Not planned | `dart:ffi` on the C interface, only if someone needs it |
 
 Everything in the table builds on the C interface ([c-cpp.md](c-cpp.md)), experimental, tested on
-Windows, on Linux and on an Intel Mac, and used by the iPhone application (ABI 3.2 since its version
-0.3.3), or on the Android SDK, still a first draft.
+Windows, on Linux and on an Intel Mac, published as archives for those three systems (`capi-v3.3.0`),
+and used by the iPhone application (ABI 3.2 since its version 0.3.3), or on the Android SDK, still a first draft.
 
 ## Apple
 
@@ -39,7 +39,8 @@ The Rust crates were built for the iPhone (arm64) on a Mac of the Codemagic pipe
 they were built and tried on an Intel Mac under macOS 10.15 (TEST, 2026-12-24), the C interface
 included. They were also built for Apple Silicon inside the desktop application, and never run on
 such a Mac. No Swift binding was built for macOS. The macOS application (0.3.4) only sends,
-through `vorqalux-tx`; no library is delivered for macOS.
+through `vorqalux-tx`. The C interface has an [archive](c-cpp.md#download-an-archive) for Intel Macs;
+there is none for Apple Silicon.
 
 ## Meta Quest 3
 

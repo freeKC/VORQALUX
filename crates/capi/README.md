@@ -54,7 +54,7 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   échec, 20 ignorés), puis à `4dd187c` (1104 réussis, 0 en échec, 20 ignorés) ; faute de navigateur
   sans tête sur cette machine, les trois étapes qui en demandent un y échouent. NOT RUN pour la
   3.1 : Clang sous Linux, suite XCTest sous iOS, cible 32 bits, vraie webcam en YUY2.
-- ABI 3.2 (2026-12-23, précision du 2026-12-23 de l'ADR 0018 ; aucune bibliothèque publiée seule) : aucune
+- ABI 3.2 (2026-12-23, précision du 2026-12-23 de l'ADR 0018 ; jamais publiée seule sous ce numéro) : aucune
   signature, structure ni macro ne change hors `VQ_ABI_MINOR`, et la liste figée des fonctions JNI
   est la même ; en réception, des valeurs changent. `symbols_needed` et `symbols_useful` de
   `vqrx_progress_info` ne comptent plus le bourrage que le récepteur connaît (ADR 0022) ;
@@ -65,11 +65,12 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   gcc 15.2 (`681052d`). NOT RUN pour la 3.2 : tout ce qui l'est pour la 3.1.
   Essayée le 2026-12-24 sur un Mac Intel (voir « macOS » plus bas). Compilée pour iOS (arm64) dans
   l'application iPhone 0.3.3, en ligne sur l'App Store depuis le 2026-12-24 (la 0.3.2 porte la 3.0).
-- ABI 3.3 (2026-12-28, précision du 2026-12-28 de l'ADR 0018 ; rien de publié sous ce numéro), un ajout
+- ABI 3.3 (2026-12-28, précision du 2026-12-28 de l'ADR 0018 ; publiée en archives le même jour, `capi-v3.3.0`), un ajout
   seulement : la fonction JNI `nativeClassifyDelivered` de `RxNative`, même réponse que
   `vqrx_classify_delivered`, pour le SDK Kotlin, qui demande maintenant la 3.3. L'en-tête ne change que
   par `VQ_ABI_MINOR` et ses commentaires ; un hôte C de la 3.2 demande toujours `vqrx_check_abi(3, 2)`.
-  Essayée sous Windows avec MSVC. NOT RUN pour la 3.3 : Linux, macOS, iOS, tout appareil Android.
+  Essayée sous Windows avec MSVC et, sous Linux x86_64 et sur un Mac Intel, par les contrôles des archives
+  3.3.0 (« Archive », plus bas). NOT RUN pour la 3.3 : Apple Silicon, iOS, tout appareil Android.
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :
@@ -85,7 +86,10 @@ et `libvorqalux_tx.so`. Seul le profil FF1 est exposé ;
 la réception n'écrit rien d'un fichier offert sans l'accord de l'hôte (`vqrx_confirm`, ou SHA-256
 attendu donné d'avance).
 
-Archive (2026-12-28 ; **construite et contrôlée sur un poste, pas publiée**) : pour lier un programme C
+Archive : les archives 3.3.0 sont **publiées** depuis le 2026-12-28 dans la release GitHub
+[`capi-v3.3.0`](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0), pour Windows x64, Linux x86_64
+et macOS (Mac Intel) ; systèmes demandés et signatures :
+[`docs/sdk/fr/c-cpp.md`](../../docs/sdk/fr/c-cpp.md#télécharger-une-archive). Pour lier un programme C
 sans le dépôt, `tools/build-capi-archive.sh` construit les deux bibliothèques en release pour la machine
 hôte et les range avec l'en-tête, les deux exemples, un README en anglais, la licence, les avis des
 composants tiers et `SHA256SUMS` (zip sous Windows, tar.gz ailleurs) :
@@ -103,12 +107,12 @@ et doit rendre la référence, et l'émetteur doit refaire les mêmes images au 
 Windows x64 avec MSVC : TEST, 2026-12-28. Linux x86_64, construction sur l'hôte : script joué en entier
 le même jour sur une distribution récente, dont l'archive exige alors la glibc (2.35). macOS : script
 joué en entier le même jour sur un Mac Intel sous macOS 10.15 (clang 12 d'Apple), tous les contrôles
-passent ; Apple Silicon : NOT RUN. Le nom et le numéro de l'archive sont des options ; leurs défauts sont une proposition.
+passent ; Apple Silicon : NOT RUN. Le nom et le numéro de l'archive sont des options ; leurs défauts sont ceux des archives publiées.
 
 Sous Linux, `--conteneur` construit les deux bibliothèques dans le conteneur Debian 11 des paquets de
 l'application (podman, sans réseau) et refuse l'archive si elle exige une glibc plus récente que 2.31 ;
 l'assemblage, les contrôles et l'essai de liaison restent sur l'hôte. Joué le 2026-12-28 sur une
-machine Linux x86_64 (essai du script, rien de publié) : glibc exigée 2.30, tous les contrôles passent ;
+machine Linux x86_64 (essai du script) : glibc exigée 2.30, tous les contrôles passent ;
 l'archive construite sur l'hôte, qui exige la glibc 2.35, y est refusée.
 
 Signature (Windows et macOS) : sans option, les bibliothèques ne sont pas signées. Avec
@@ -117,9 +121,9 @@ d'empreinte, avec le chemin de la bibliothèque pour seul argument ; le programm
 code non nul arrête tout. Le script ne contient ni clé, ni certificat. L'archive est ensuite refusée si
 une bibliothèque ne porte pas de signature Authenticode (Windows) ou Developer ID (macOS) ; le README de
 l'archive dit l'état réel. Le contrat exact est dans l'en-tête du script. Essayé sous Windows le
-2026-12-28 avec de fausses commandes de signature ; avec une vraie signature, et sous macOS : NOT RUN.
-Aucune archive n'est publiée à cette date ; la forme de leurs étiquettes, `capi-vX.Y.Z`, est décrite dans
-`CHANGELOG.md`.
+2026-12-28 avec de fausses commandes de signature. Dans les archives publiées, les DLL sont signées (Authenticode),
+les bibliothèques macOS sont signées (Developer ID) et notarisées par Apple, celles de Linux ne sont pas
+signées. La forme des étiquettes, `capi-vX.Y.Z`, est décrite dans `CHANGELOG.md`.
 
 Où elle a été essayée en 3.0 (pour la 3.1 et la 3.2, voir plus haut) : sous Windows (MSVC) ;
 sous Linux, sur une machine Ubuntu le 2026-12-17,
@@ -167,7 +171,7 @@ trouvé à la lecture.
 
 macOS : essayée le 2026-12-24 sur un Mac Intel (`x86_64-apple-darwin`) sous macOS 10.15, avec
 clang 12 des outils en ligne de commande d'Apple : 63 essais réussis, 0 en échec, 0 ignoré, programmes C et
-C++ compris (TEST, IND-I2-46). Aucune bibliothèque C n'est livrée pour macOS. Mac à puce Apple
+C++ compris (TEST, IND-I2-46). L'archive 3.3.0 pour macOS ne vaut que pour Mac Intel. Mac à puce Apple
 (`aarch64-apple-darwin`) : NOT RUN. Les deux triplets sont
 connus des essais depuis IND-I1-34 (avant, toute cible autre que Windows MSVC et Linux x86_64 ou
 aarch64 recevait `x86_64-apple-darwin`, ce qui aurait compilé le programme C pour x86_64 sur un

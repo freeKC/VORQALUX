@@ -12,7 +12,8 @@ compiler of the machine and run them. The interface is experimental.
 This guide describes ABI 3.3, the one of the sources on the main branch of the repository.
 The iPhone application contains 3.2 since version 0.3.3, on the App Store since 2026-12-24; its version
 0.3.2 contains 3.0 (18 reception functions). In the public repository, the header is at 3.2 from the
-tag `windows-v0.3.2` (2026-12-23) on. No library is published on its own. The Android, Windows,
+tag `windows-v0.3.2` (2026-12-23) on. Both libraries are published as archives for Windows, Linux and
+Intel Macs, at ABI 3.3, since 2026-12-28 ([download an archive](#download-an-archive)). The Android, Windows,
 Linux and macOS applications do not use this interface.
 
 The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx` exports 19
@@ -50,7 +51,8 @@ A program that asks for 3.0 or 3.1 is still accepted. One that relies on these v
 Version 3.3 (2026-12-28) adds nothing to the C interface: one more JNI function in `vorqalux_rx`,
 `nativeClassifyDelivered`, for the Kotlin SDK ([android.md](android.md)). No function, structure,
 value or macro changes other than `VQ_ABI_MINOR`. A C program that asks for `vqrx_check_abi(3, 2)`
-works as it is with a 3.3 library. It has been tried on Windows with MSVC only.
+works as it is with a 3.3 library. It has been tried on Windows with MSVC and, on Linux x86_64 and on an
+Intel Mac, by the checks of the 3.3.0 archives.
 
 Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
@@ -60,7 +62,7 @@ tests passed, 0 failed, 20 ignored at revision `a161265`). Not run for 3.1: Clan
 suite on iOS, a 32-bit target, a real YUY2 webcam. Version 3.2 has been tried on
 Windows with MSVC and on Linux with gcc 15.2. On 2026-12-24, the tests of the interface at version
 3.2, C programs included, passed on an Intel Mac under macOS 10.15 with Apple clang 12 (TEST: 63
-tests passed, 0 failed); the C interface has not been tried on Apple Silicon, and no C library is delivered for macOS. The libraries are also built for iOS (arm64), as a static
+tests passed, 0 failed); the C interface has not been tried on Apple Silicon, and there is no archive for those Macs. The libraries are also built for iOS (arm64), as a static
 library, by the pipeline that builds the iPhone application, and that application uses them: 3.2
 since its version 0.3.3, 3.0 before. The tests of the interface are not run there. Since
 2026-12-27 they are also built for Android (arm64-v8a and x86_64) by
@@ -72,7 +74,7 @@ Each library crate declares a dynamic library only (`cdylib`, in `crates/capi/rx
 (`vorqalux_rx`, `vorqalux_tx`), and no Rust library (`rlib`) of that name is added next to the
 facade's. On the iPhone, the only form tried is the static library that
 `tools/build-ios-libs.sh` builds for the application, prelinked by default; on the Mac, only the
-dynamic library (`.dylib`) used by the tests. A dynamic
+dynamic library (`.dylib`), the one of the tests and of the archive. A dynamic
 framework for iOS or macOS has never been built or tried.
 
 C++ has nothing of its own yet. The header has `extern "C"` guards and can be included from C++
@@ -98,9 +100,27 @@ The programs exchange images through a small file format of their own, `vqframes
 `VQFRAMES`, width and height as little-endian `uint32`, then the 8-bit images one after the
 other. A real app takes its images from a camera. The programs are commented in French.
 
-## Make an archive to work without the repository
+## Download an archive
 
-No archive is published. You can build one, for the machine you are on:
+To link a C program without the repository, take the archive of your system from the GitHub release
+`capi-v3.3.0`, published on 2026-12-28 ([releases page](https://github.com/freeKC/VORQALUX/releases)). Its
+`SHA256SUMS` file gives the fingerprints.
+
+| Archive | System | Signature |
+|---|---|---|
+| `vorqalux-capi-3.3.0-windows-x64.zip` | Windows x64, with the Microsoft Visual C++ runtime | DLLs signed (Authenticode) |
+| `vorqalux-capi-3.3.0-linux-x86_64.tar.gz` | Linux x86_64, glibc 2.30 or later | not signed |
+| `vorqalux-capi-3.3.0-macos-x86_64.tar.gz` | macOS 10.15 or later, Intel Mac | libraries signed (Developer ID) and notarised by Apple |
+
+Each one holds both libraries, `vorqalux.h`, the two examples, a README with the compiler commands, the
+license and the notices of third-party components. It was built and checked on its own system, and the
+examples were compiled against it alone, outside the repository, on a simulated reception (TEST, no
+camera and no screen). The interface stays experimental. In the version, the first two numbers are those
+of the ABI; the third is the rank of the archive for that ABI.
+
+## Build an archive yourself
+
+The script below builds one from the sources, for the machine you are on:
 
 ```sh
 bash tools/build-capi-archive.sh --sortie FOLDER
@@ -119,7 +139,7 @@ script says how it is called). The Windows ones need the Microsoft Visual C++ ru
 
 On Linux, the archive needs the glibc of the machine that built it. The `--conteneur` option builds the
 libraries in a Debian 11 container (with podman), so that they need glibc 2.31 at most. Tried on
-2026-12-28 on a Linux x86_64 machine: the archive it gave needs glibc 2.30. No archive is published.
+2026-12-28 on a Linux x86_64 machine: the archive it gave needs glibc 2.30.
 
 ## Rules shared by both libraries
 

@@ -26,14 +26,15 @@
 //! carrousel P0 strict du DOSSIER §7.1 reste disponible par `--schedule p0`.
 //!
 //! Profil rapide FF1 (ADR 0012, lot L5) : `send FICHIER --profile fast [--code 0..3]
-//! [--experimental-codes] [--hold 8|6] [--epsilon E] [--rho R] [--window W] [--module M]
+//! [--experimental-codes] [--hold auto|8|6] [--epsilon E] [--rho R] [--window W] [--module M]
 //! [--cell c] [--states N] [--duration T] [--single-pass] [--initial-counter N] [--render-threads N]
 //! [--display N] [--txlog F.jsonl] [--report F.json]` diffuse en plein écran à la résolution
 //! native ; `--offscreen DOSSIER [--screen LxH] [--hz F] [--store hashes|raw] [--paced]
 //! [--verify]` fait tourner le même producteur et le même rendu sans fenêtre ni GPU. Sans
 //! `--profile fast`, `send` est inchangé (P0) et ces options sont refusées. Session à types
 //! mêlés (ADR 0012, révision FF1-H, lot A5) : `--program "c2:3x10,c2:0x6"` à la place de
-//! `--code` et `--cell` (refusé avec eux et avec `--single-pass`).
+//! `--code` et `--cell` (refusé avec eux et avec `--single-pass`). Sans aucune de ces options, émission
+//! par défaut des téléphones et du Web (`fast_args.rs`).
 //!
 //! Le binaire est lié au sous-système Windows (pas de console pour l'interface graphique) ;
 //! en mode ligne de commande il se raccorde à la console de son parent (ou garde les tubes
@@ -806,8 +807,8 @@ fn run_fast_send(
         eprintln!("erreur : {msg}");
         Ok(ExitCode::from(2))
     };
-    let settings = match fast_args::resolve(fast, seconds) {
-        Ok(s) => s,
+    let request = match fast_args::resolve(fast, seconds) {
+        Ok(r) => r,
         Err(e) => return usage(e),
     };
     // Options de P0 sans effet en profil rapide : refusées plutôt qu'ignorées en silence.
@@ -824,7 +825,7 @@ fn run_fast_send(
     if b.schedule != PolicyChoice::default() {
         p0.push("--schedule");
     }
-    if settings.offscreen.is_some() && b.display.is_some() {
+    if request.offscreen().is_some() && b.display.is_some() {
         p0.push("--display (aucun écran hors écran)");
     }
     if !p0.is_empty() {
@@ -836,8 +837,16 @@ fn run_fast_send(
     // Hors écran, l'écran simulé est connu : format (ou programme, type par type) contrôlé
     // avant la préparation du fichier (à l'écran, le même contrôle a lieu avant la création de
     // la fenêtre).
-    if let Some(o) = &settings.offscreen {
-        match fast_settings::framing_for(u32::from(o.width), u32::from(o.height), &settings) {
+    let mut warnings = request.warnings();
+    let mut offscreen = None;
+    if let Some(o) = request.offscreen() {
+        let (width, height) = (u32::from(o.width), u32::from(o.height));
+        let on = match request.on_screen(width, height, o.hz) {
+            Ok(on) => on,
+            Err(e) => return usage(e),
+        };
+        let mut settings = on.settings;
+        match fast_settings::framing_for(on.frame.0, on.frame.1, &settings) {
             Err(e) => return usage(e),
             Ok(fast_settings::Framing::Mixed {
                 program,
@@ -855,6 +864,19 @@ fn run_fast_send(
             }
             Ok(fast_settings::Framing::Single(_)) => {}
         }
+        warnings = on.fallbacks;
+        warnings.extend(settings.warnings());
+        if on.frame != (width, height) {
+            eprintln!(
+                "  écran simulé {width}×{height} : trame {}×{} en ({}, {}), images sans la marge noire",
+                on.frame.0, on.frame.1, on.origin.0, on.origin.1
+            );
+            if let Some(o) = settings.offscreen.as_mut() {
+                // Trame au plus grande que l'écran simulé : tient dans 16 bits comme lui.
+                (o.width, o.height) = (on.frame.0 as u16, on.frame.1 as u16);
+            }
+        }
+        offscreen = Some(settings);
     }
     check_outputs(
         &b.file,
@@ -862,10 +884,10 @@ fn run_fast_send(
         txlog.as_ref().map(|t| t.path.as_path()),
     )?;
     check_writable(txlog.as_ref().map(|t| t.path.as_path()))?;
-    for w in settings.warnings() {
+    for w in warnings {
         eprintln!("  ! {w}");
     }
-    if settings.offscreen.is_some() {
+    if let Some(settings) = offscreen {
         eprintln!(
             "profil rapide FF1, chemin hors écran ({}) : préparation de {} …",
             fast_offscreen::NATURE,
@@ -905,7 +927,7 @@ fn run_fast_send(
     let el = event_loop()?;
     let mode = Mode::Fast(Box::new(app::FastCli {
         session: Some(session),
-        settings,
+        request,
         display: b.display,
         txlog,
         result: result.clone(),
@@ -1750,14 +1772,14 @@ mod tests {
             }) => {
                 assert_eq!(profile, Profile::Fast);
                 assert_eq!(fast.code, Some(3));
-                assert_eq!(fast.hold, Some(6));
+                assert_eq!(fast.hold, Some(fast_args::Hold::Refreshes(6)));
                 assert_eq!(fast.epsilon, Some(0.06));
                 assert_eq!((fast.module, fast.cell), (Some(20), Some(2)));
                 assert_eq!(fast.states, Some(465));
                 assert!(fast.looped && !fast.experimental_codes);
                 assert_eq!(txlog, Some(PathBuf::from("j.jsonl")));
                 assert_eq!(b.display, Some(1));
-                let s = fast_args::resolve(&fast, None).unwrap();
+                let s = fast_args::resolve(&fast, None).unwrap().at(60.0).unwrap();
                 assert!(s.experimental_hold() && s.looped);
             }
             other => panic!("{other:?}"),

@@ -208,8 +208,9 @@ fn fs_main(@builtin(position) pos: vec4<f32>) -> @location(0) vec4<f32> {
 
 /// Image FF1 de `width × height` placée au pixel près en `origin` dans une cible plus grande
 /// (zone cliente d'une fenêtre) : 1 texel = 1 pixel de la cible, sans échantillonneur, sans
-/// filtrage ni mise à l'échelle ; deux emplacements comme [`LumaPipeline`]. Chemin propre à
-/// la fenêtre redimensionnable ; le plein écran garde [`LumaPipeline`], inchangé.
+/// filtrage ni mise à l'échelle ; deux emplacements comme [`LumaPipeline`]. Fenêtre
+/// redimensionnable, et plein écran quand la trame laisse une marge noire ; une trame de la taille
+/// de l'écran garde [`LumaPipeline`].
 pub struct PlacedLumaPipeline {
     pipeline: wgpu::RenderPipeline,
     textures: [wgpu::Texture; 2],

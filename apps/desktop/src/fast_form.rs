@@ -1,12 +1,13 @@
 //! Réglages du profil rapide FF1 dans l'interface graphique (écran Envoyer).
 //!
-//! Parcours simple : TOUJOURS le profil par défaut [`FastForm::default`], celui que les séances
-//! physiques ont reçu sur le téléphone (séance I du 2026-12-11, `research/reports/I_seance.md` § 1 :
-//! programme FF1-H `c2:3x4,c2:2x3,c4:3x4,c8:0x5` dit G-C, tenue 6, module 20 px, carrousel
-//! continu, codes décidés ; 20 033 états émis en 1 002 s, 0,21 % d'états prolongés, fichier
-//! reconstruit en temps réel sur le téléphone à 64 cm et à 32 cm). Aucun réglage nouveau : c'est
-//! la ligne `send --profile fast --program "c2:3x4,c2:2x3,c4:3x4,c8:0x5" --hold 6 --module 20`
-//! des modes d'emploi des séances G à I.
+//! Parcours simple : TOUJOURS l'émission par défaut [`FastForm::default`], celle des téléphones et
+//! du Web (décision du propriétaire du 2026-12-28) : programme [`DEFAULT_PROGRAM`], 50 ms par état
+//! quelle que soit la fréquence de l'écran, module demandé 20 px, carrousel continu, codes décidés.
+//! C'est aussi celle de `send --profile fast` sans autre option.
+//!
+//! Avant la version 0.3.5, c'était celle des séances G à I (`research/reports/I_seance.md` § 1),
+//! que `send --profile fast --program "c2:3x4,c2:2x3,c4:3x4,c8:0x5" --hold 6 --module 20` émet
+//! toujours.
 //!
 //! Mode avancé : chaque option du profil rapide de `send` (sauf le chemin hors écran) devient un
 //! champ ; la validation est CELLE de la ligne de commande ([`crate::fast_args::resolve`]), donc
@@ -14,20 +15,15 @@
 
 use std::path::PathBuf;
 
-use crate::fast_args::{self, FastArgs};
-use crate::fast_settings::{FastSettings, DEFAULT_RENDER_THREADS};
+use vorqalux_tx::ff1::DEFAULT_MODULE;
 
-/// Programme de types des séances G-C et I (révision FF1-H).
-pub const SESSION_PROGRAM: &str = "c2:3x4,c2:2x3,c4:3x4,c8:0x5";
-/// Tenue des séances G à I (rafraîchissements par état).
-pub const SESSION_HOLD: u32 = 6;
-/// Module des séances (px) ; c'est aussi le défaut de l'ADR 0012.
-pub const SESSION_MODULE: u8 = 20;
+use crate::fast_args::{self, FastArgs, FastRequest, Hold, DEFAULT_PROGRAM};
+use crate::fast_settings::DEFAULT_RENDER_THREADS;
 
-/// Résumé du profil par défaut, affiché dans le parcours simple.
-pub const DEFAULT_PROFILE_TEXT: &str = "Profil rapide FF1-H des séances physiques (séance I, \
-     reçu en temps réel sur le téléphone) : programme c2:3x4,c2:2x3,c4:3x4,c8:0x5, tenue 6, \
-     module 20 px, carrousel continu jusqu'à l'arrêt.";
+/// Résumé de l'émission par défaut.
+pub const DEFAULT_PROFILE_TEXT: &str = "Profil rapide FF1-H, mêmes réglages que les téléphones et \
+     le Web : programme c2:3x4,c2:2x3,c4:3x4,c6:0x5, 50 ms par état, module 20 px (réduit sur un \
+     petit écran), carrousel continu jusqu'à l'arrêt.";
 
 /// Champs du profil rapide (mode avancé).
 #[derive(Debug, Clone, PartialEq)]
@@ -38,7 +34,7 @@ pub struct FastForm {
     pub code: u8,
     pub cell: u8,
     pub experimental_codes: bool,
-    pub hold: u32,
+    pub hold: Hold,
     pub module: u8,
     pub epsilon: f64,
     pub rho: f64,
@@ -61,12 +57,12 @@ impl Default for FastForm {
     fn default() -> FastForm {
         FastForm {
             use_program: true,
-            program: SESSION_PROGRAM.into(),
+            program: DEFAULT_PROGRAM.into(),
             code: crate::fast_settings::DEFAULT_CODE,
             cell: vorqalux_tx::ff1::DEFAULT_CELL_PX,
             experimental_codes: false,
-            hold: SESSION_HOLD,
-            module: SESSION_MODULE,
+            hold: Hold::Auto,
+            module: DEFAULT_MODULE,
             epsilon: crate::fast_settings::DEFAULT_EPSILON,
             rho: 0.0,
             window: None,
@@ -81,18 +77,27 @@ impl Default for FastForm {
 }
 
 impl FastForm {
+    /// Types et module par défaut : aucune option de trame à donner.
+    fn default_frame(&self) -> bool {
+        self.use_program
+            && self.program.trim() == DEFAULT_PROGRAM
+            && self.module == DEFAULT_MODULE
+            && !self.single_pass
+    }
+
     /// Options de la ligne de commande équivalentes.
     pub fn to_args(&self) -> FastArgs {
+        let chosen = !self.default_frame();
         FastArgs {
             code: (!self.use_program).then_some(self.code),
             cell: (!self.use_program).then_some(self.cell),
-            program: self.use_program.then(|| self.program.trim().to_string()),
+            program: (self.use_program && chosen).then(|| self.program.trim().to_string()),
             experimental_codes: self.experimental_codes,
             hold: Some(self.hold),
             epsilon: Some(self.epsilon),
             rho: Some(self.rho),
             window: self.window,
-            module: Some(self.module),
+            module: chosen.then_some(self.module),
             states: self.states,
             duration: self.duration,
             single_pass: self.single_pass,
@@ -102,8 +107,8 @@ impl FastForm {
         }
     }
 
-    /// Réglages résolus et contrôlés comme ceux de `send --profile fast`.
-    pub fn resolve(&self) -> Result<FastSettings, String> {
+    /// Émission demandée, contrôlée comme celle de `send --profile fast`.
+    pub fn resolve(&self) -> Result<FastRequest, String> {
         fast_args::resolve(&self.to_args(), None)
     }
 
@@ -113,15 +118,25 @@ impl FastForm {
             "vorqalux send FICHIER --profile fast".to_string(),
             format!("--display {display}"),
         ];
+        let chosen = !self.default_frame();
         if self.use_program {
-            v.push(format!("--program \"{}\"", self.program.trim()));
+            if chosen {
+                v.push(format!("--program \"{}\"", self.program.trim()));
+            }
         } else {
             v.push(format!("--code {} --cell {}", self.code, self.cell));
         }
         if self.experimental_codes {
             v.push("--experimental-codes".into());
         }
-        v.push(format!("--hold {} --module {}", self.hold, self.module));
+        match self.hold {
+            Hold::Auto if !chosen => {}
+            Hold::Auto => v.push("--hold auto".into()),
+            Hold::Refreshes(n) => v.push(format!("--hold {n}")),
+        }
+        if chosen {
+            v.push(format!("--module {}", self.module));
+        }
         if self.epsilon != crate::fast_settings::DEFAULT_EPSILON {
             v.push(format!("--epsilon {}", self.epsilon));
         }
@@ -193,10 +208,15 @@ impl FastForm {
                 ui.label("Codes expérimentaux 4 à 6");
                 ui.checkbox(&mut self.experimental_codes, "admis (option de labo)");
                 ui.end_row();
-                ui.label("Tenue (rafraîchissements par état)");
+                ui.label("Tenue d'un état");
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut self.hold, 8, "8 (défaut de l'ADR)");
-                    ui.radio_value(&mut self.hold, 6, "6 (séances G à I)");
+                    ui.radio_value(&mut self.hold, Hold::Auto, "50 ms (défaut)");
+                    ui.radio_value(&mut self.hold, Hold::Refreshes(8), "8 rafraîchissements");
+                    ui.radio_value(
+                        &mut self.hold,
+                        Hold::Refreshes(6),
+                        "6 rafraîchissements (séances G à I)",
+                    );
                 });
                 ui.end_row();
                 ui.label("Module M (px)");
@@ -266,7 +286,7 @@ impl FastForm {
                 }
                 ui.end_row();
             });
-        if ui.button("Revenir au profil des séances").clicked() {
+        if ui.button("Revenir aux réglages par défaut").clicked() {
             *self = FastForm::default();
         }
     }
@@ -292,6 +312,7 @@ fn opt_u32(ui: &mut egui::Ui, v: &mut Option<u32>, none: &str, initial: u32) {
 mod tests {
     use super::*;
     use clap::Parser;
+    use vorqalux_tx::runtime::host::settings::REFERENCE_PROGRAM;
 
     #[derive(Parser)]
     struct Cli {
@@ -299,33 +320,71 @@ mod tests {
         fast: FastArgs,
     }
 
-    fn cli(args: &[&str]) -> FastSettings {
+    fn cli(args: &[&str]) -> FastRequest {
         let c = Cli::try_parse_from(std::iter::once("t").chain(args.iter().copied())).unwrap();
         fast_args::resolve(&c.fast, None).unwrap()
     }
 
-    /// Le profil par défaut de l'interface est exactement la ligne de commande des séances
-    /// (même analyse, mêmes réglages résolus), et rien d'autre.
+    /// L'émission par défaut de l'interface est celle de `send --profile fast` sans autre option,
+    /// et le texte qui la décrit cite ses vraies valeurs.
     #[test]
-    fn default_profile_is_the_session_command_line() {
+    fn default_profile_is_the_default_command_line() {
         let gui = FastForm::default().resolve().unwrap();
-        let session = cli(&[
+        assert_eq!(gui, cli(&[]));
+        let s = gui.at(60.0).unwrap();
+        assert!(s.looped && s.offscreen.is_none() && s.max_seconds.is_none());
+        assert_eq!(s.codes, vorqalux_tx::ff1::Ff1CodeSet::Decided);
+        assert_eq!(s.program.unwrap().to_string(), DEFAULT_PROGRAM);
+        assert_eq!(
+            FastForm::default().command_line(0),
+            "vorqalux send FICHIER --profile fast --display 0"
+        );
+        let state = vorqalux_tx::runtime::host::settings::REFERENCE_STATE_MS;
+        for value in [
+            format!("programme {DEFAULT_PROGRAM},"),
+            format!("{state} ms par état"),
+            format!("module {} px", s.module),
+        ] {
+            assert!(DEFAULT_PROFILE_TEXT.contains(&value), "{value}");
+        }
+    }
+
+    /// L'émission d'avant la version 0.3.5 reste réglable, et sa ligne de commande est celle des
+    /// modes d'emploi des séances.
+    #[test]
+    fn session_profile_can_still_be_chosen() {
+        let mut f = FastForm {
+            program: REFERENCE_PROGRAM.into(),
+            hold: Hold::Refreshes(6),
+            ..FastForm::default()
+        };
+        let session = [
             "--program",
-            "c2:3x4,c2:2x3,c4:3x4,c8:0x5",
+            REFERENCE_PROGRAM,
             "--hold",
             "6",
             "--module",
             "20",
-        ]);
-        assert_eq!(gui, session);
-        assert!(gui.looped && gui.offscreen.is_none() && gui.max_seconds.is_none());
-        assert_eq!(gui.codes, vorqalux_tx::ff1::Ff1CodeSet::Decided);
-        assert!(gui.program.as_ref().is_some_and(|p| p.is_mixed()));
+        ];
+        assert_eq!(f.resolve().unwrap(), cli(&session));
         assert_eq!(
-            FastForm::default().command_line(0),
+            f.command_line(0),
             "vorqalux send FICHIER --profile fast --display 0 --program \
              \"c2:3x4,c2:2x3,c4:3x4,c8:0x5\" --hold 6 --module 20"
         );
+        f.hold = Hold::Auto;
+        assert_eq!(
+            f.resolve().unwrap(),
+            cli(&[
+                "--program",
+                REFERENCE_PROGRAM,
+                "--hold",
+                "auto",
+                "--module",
+                "20"
+            ])
+        );
+        assert!(f.command_line(0).ends_with("--hold auto --module 20"));
     }
 
     /// Les champs du mode avancé passent par la validation de la ligne de commande.
@@ -335,7 +394,7 @@ mod tests {
             use_program: false,
             code: 3,
             cell: 2,
-            hold: 8,
+            hold: Hold::Refreshes(8),
             ..FastForm::default()
         };
         assert_eq!(
@@ -345,15 +404,15 @@ mod tests {
         f.code = 5;
         assert!(f.resolve().unwrap_err().contains("EXPÉRIMENTAL"));
         f.experimental_codes = true;
-        assert_eq!(f.resolve().unwrap().code, 5);
-        f.hold = 7;
+        assert_eq!(f.resolve().unwrap().at(60.0).unwrap().code, 5);
+        f.hold = Hold::Refreshes(7);
         assert!(f.resolve().is_err());
         let mut g = FastForm {
             program: "c2:3x4,bogus".into(),
             ..FastForm::default()
         };
         assert!(g.resolve().is_err());
-        g.program = SESSION_PROGRAM.into();
+        g.program = DEFAULT_PROGRAM.into();
         g.single_pass = true;
         assert!(
             g.resolve().is_err(),
@@ -364,16 +423,21 @@ mod tests {
             window: Some(32),
             ..FastForm::default()
         };
-        let s = h.resolve().unwrap();
+        let s = h.resolve().unwrap().at(60.0).unwrap();
         assert_eq!((s.max_seconds, s.window), (Some(30.0), Some(32)));
     }
 
-    /// Le programme des séances tient sur la dalle du portable (3200 × 2000) et non en
-    /// 1280 × 720 (type c8:0 sans bloc à M = 20, research/reports/CONFORT_VISUEL_analyse.md).
+    /// Au module 20, le programme par défaut tient en 1920 × 1080, ce que celui des séances (type
+    /// c8:0) ne fait pas ; aucun des deux ne tient en 1280 × 720.
     #[test]
     fn default_profile_framing_depends_on_the_screen() {
-        let s = FastForm::default().resolve().unwrap();
-        assert!(crate::fast_settings::framing_for(3200, 2000, &s).is_ok());
-        assert!(crate::fast_settings::framing_for(1280, 720, &s).is_err());
+        let fits = |s: &FastRequest, w, h| {
+            crate::fast_settings::framing_for(w, h, &s.at(60.0).unwrap()).is_ok()
+        };
+        let default = FastForm::default().resolve().unwrap();
+        let session = cli(&["--program", REFERENCE_PROGRAM]);
+        assert!(fits(&default, 3200, 2000) && fits(&session, 3200, 2000));
+        assert!(fits(&default, 1920, 1080) && !fits(&session, 1920, 1080));
+        assert!(!fits(&default, 1280, 720) && !fits(&session, 1280, 720));
     }
 }

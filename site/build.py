@@ -364,6 +364,8 @@ def validate(site: dict, targets: dict) -> None:
     for s in targets["sdk"]:
         if s["status"] not in STATUSES:
             errors.append(f"SDK {s['id']} : statut inconnu {s['status']!r}")
+        if s.get("release"):
+            check_url(s["release"].get("url"), f"SDK {s['id']}, release")
         for ex in s.get("examples", []):
             src = REPO / repo_path(ex["source"])
             text = src.read_text(encoding="utf-8") if src.exists() else None
@@ -635,6 +637,14 @@ class Builder:
                 parts.append(f'<span class="version">{ui["version"]} {esc(s["version"])}</span>')
             parts.append("</div></header>")
             parts.append(f'<p class="target-summary">{esc(tr(s["summary"], lang))}</p>')
+            if s.get("requirements"):
+                parts.append(f'<p class="target-req"><span class="k">{ui["requirements"]}</span> '
+                             f'{esc(tr(s["requirements"], lang))}</p>')
+            if s.get("release"):
+                # Bibliothèques publiées seules : lien vers la release GitHub, qui porte les empreintes.
+                rel = s["release"]
+                parts.append(f'<p class="target-source"><a class="button small primary" href="{esc(rel["url"])}" '
+                             f'rel="noopener">{ui["download"]}</a> {esc(tr(rel["label"], lang))}</p>')
             if s.get("paths"):
                 links = " · ".join(f'<a href="{esc(self.repo_url(p))}" rel="noopener"><code>{esc(repo_path(p))}</code></a>'
                                    for p in s["paths"])
@@ -667,7 +677,8 @@ class Builder:
                     f'<span>{ui["example_note"].format(src=src_link)}</span></figcaption>'
                     "</figure>")
             if not examples:
-                parts.append(f'<p class="no-example">{ui["no_example"]}</p>')
+                note = esc(tr(s["example_note"], lang)) if s.get("example_note") else ui["no_example"]
+                parts.append(f'<p class="no-example">{note}</p>')
             parts.append("</article>")
             out.append("".join(parts))
         out.append("</div>")
@@ -1128,9 +1139,11 @@ class Builder:
                 f'<p class="lib-links"><a href="{esc(self.repo_url(key))}" rel="noopener">{"Le code" if fr else "The code"}</a>'
                 f' · <code>{esc(repo_path(key))}</code></p></article>')
         runs = ("Rust 1.85 ou plus récent ; l'espace de travail se construit et passe ses tests sous Windows et Linux. "
-                "Dans le dépôt seulement, pas sur crates.io ; l'API 0.x peut changer à chaque version." if fr else
+                "Crates dans le dépôt seulement, pas sur crates.io ; l'API 0.x peut changer à chaque version. "
+                "Une interface C expérimentale est publiée en archives." if fr else
                 "Rust 1.85 or later; the workspace builds and passes its tests under Windows and Linux. "
-                "In the repository only, not on crates.io; the 0.x API may change with any version.")
+                "Crates in the repository only, not on crates.io; the 0.x API may change with any version. "
+                "An experimental C interface is published as archives.")
         return (f'<div class="libs"><div class="lib-grid">{"".join(cards)}</div>'
                 f'<p class="lib-runs">{badge} {ver}. {esc(runs)} '
                 f'<a class="more" href="{self.url("sdk", lang)}">{"La page SDK" if fr else "The SDK page"}</a></p></div>')

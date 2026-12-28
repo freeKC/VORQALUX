@@ -15,8 +15,8 @@ interroge, sur quoi elle reposera et ce qui reste inconnu, pour que vous puissie
 | Dart / Flutter | Pas visé | Pas visé | `dart:ffi` sur l'interface C, seulement si quelqu'un en a besoin |
 
 Tout le tableau repose sur l'interface C ([c-cpp.md](c-cpp.md)), expérimentale, essayée sous
-Windows, sous Linux et sur un Mac Intel, et employée par l'application iPhone (ABI 3.2 depuis sa
-version 0.3.3), ou sur le SDK Android, encore un premier jet.
+Windows, sous Linux et sur un Mac Intel, publiée en archives pour ces trois systèmes
+(`capi-v3.3.0`), et employée par l'application iPhone (ABI 3.2 depuis sa version 0.3.3), ou sur le SDK Android, encore un premier jet.
 
 ## Apple
 
@@ -40,8 +40,8 @@ Les crates Rust ont été compilées pour l'iPhone (arm64) sur un Mac de la cha�
 macOS, elles ont été compilées et essayées sur un Mac Intel sous macOS 10.15 (TEST, 2026-12-24),
 interface C comprise. Elles ont aussi été compilées pour Apple Silicon dans l'application de bureau,
 sans jamais tourner sur un tel Mac. Aucune liaison Swift n'a été construite pour macOS.
-L'application macOS (0.3.4) envoie seulement, par `vorqalux-tx` ; aucune bibliothèque n'est livrée pour
-macOS.
+L'application macOS (0.3.4) envoie seulement, par `vorqalux-tx`. L'interface C a une
+[archive](c-cpp.md#télécharger-une-archive) pour Mac Intel ; il n'y en a pas pour Apple Silicon.
 
 ## Meta Quest 3
 

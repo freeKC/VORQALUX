@@ -14,8 +14,8 @@ other to `main`. Its tags and its history follow these rules (decided on 2026-12
   being the build number) points at one snapshot and carries the whole public tree of that snapshot (Web sender, Rust crates with
   the C header, Kotlin files of the JNI binding), not only the files of the target it names.
 - `capi-vX.Y.Z` names the archives of the C interface. X and Y are the ABI numbers (`VQ_ABI_MAJOR`,
-  `VQ_ABI_MINOR`); Z counts the archives published for that ABI, from 0. No tag of this form exists
-  on 2026-12-28.
+  `VQ_ABI_MINOR`); Z counts the archives published for that ABI, from 0. The first tag of this
+  form is `capi-v3.3.0`, published on 2026-12-28.
 - The public history of `main` is linear: snapshots are pushed without rewriting history.
 
 On 2026-12-20 the public history has 53 snapshots and no merge commit. Its tags are `web-v0.3.0`,
@@ -25,6 +25,8 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
 the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3.3-4` was added on
 2026-12-23 and the tag `ios-v0.3.3-5` on 2026-12-24. The tags `linux-v0.3.4` and
 `macos-v0.3.4`, each with its GitHub release, carry the first versions for Linux and for macOS.
+The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C interface, were added on
+2026-12-28.
 
 ## [Unreleased]
 
@@ -66,8 +68,9 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
   of `crates/capi` on an Ubuntu machine, 2026-12-17) and, at ABI 3.2, on an Intel Mac under macOS
   10.15 with Apple clang 12 (63 tests, 2026-12-24); built for iOS (arm64) and used by the iPhone
   application, at ABI 3.2 since its version 0.3.3. Built for Android (arm64 and x86_64) in the AAR
-  of the Kotlin SDK since 2026-12-27, not tried on a device. No C library is delivered for macOS,
-  and none is published on its own.
+  of the Kotlin SDK since 2026-12-27, not tried on a device. Published on its own since
+  2026-12-28, at ABI 3.3, as archives for Windows x64, Linux x86_64 and Intel Macs: GitHub release
+  `capi-v3.3.0`.
 - Rust crates: still numbered 0.3.0, the number they took on 2026-12-13, although functions were
   added and some values changed since then (entries below). To name a precise state of the crates,
   use a tag or a commit, not this number.
@@ -98,6 +101,17 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
 
 ### Added
 
+- C interface: archives 3.3.0 published on 2026-12-28, GitHub release `capi-v3.3.0`
+  (https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0), with a `SHA256SUMS` file. Still
+  experimental (`VQ_ABI_EXPERIMENTAL` 1).
+  - `vorqalux-capi-3.3.0-windows-x64.zip`: Windows x64; needs the Microsoft Visual C++ runtime; DLLs signed
+    (Authenticode).
+  - `vorqalux-capi-3.3.0-linux-x86_64.tar.gz`: Linux x86_64, glibc 2.30 or later; not signed.
+  - `vorqalux-capi-3.3.0-macos-x86_64.tar.gz`: macOS 10.15 or later, Intel Macs; libraries signed
+    (Developer ID) and notarised by Apple. No build for Apple Silicon.
+  - Each one holds `vorqalux_rx`, `vorqalux_tx`, `vorqalux.h`, the two example programs, a README, the
+    license and the third-party notices. Each was built and checked on its own system, its examples compiled
+    against it alone, outside the repository, on a simulated reception (no camera, no screen).
 - Working draft of the protocol specification, candidate for 1.0, in `docs/spec/1.0/` (English, 21
   files, 89 numbered requirements, each with its source in the code), 2026-12-28. It describes the
   protocol in service in the released applications, fast profile FF1 included. It is not version
@@ -117,13 +131,14 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
     by the JVM tests.
   - Tried on the JVM of one Windows PC (18 tests), with the 530 cases of the rule. The Android
     libraries of the AAR were rebuilt and checked, not loaded. Not run: Android device or emulator.
-- C and JNI interface, ABI 3.3 (2026-12-28, not released under this number; `VQ_ABI_MINOR` 3, still
-  experimental), for both libraries. One addition only: `vorqalux_rx` exports one more JNI function of
+- C and JNI interface, ABI 3.3 (2026-12-28, published as archives under `capi-v3.3.0`;
+  `VQ_ABI_MINOR` 3, still experimental), for both libraries. One addition only: `vorqalux_rx` exports one more JNI function of
   `com.vorqalux.sdk.internal.RxNative`, `nativeClassifyDelivered`, which gives the answer of
   `vqrx_classify_delivered` (20 functions, frozen list updated). No `vqrx_` or `vqtx_` function, no
   structure, no value and no macro changes other than `VQ_ABI_MINOR`. A C host has nothing to change:
   `vqrx_check_abi(3, 2)` is still accepted. A host that compares the version for equality with 3.2 sees
-  `0x00030003` instead of `0x00030002`. Tried on Windows with MSVC. Not run: Linux, macOS, iOS, a device.
+  `0x00030003` instead of `0x00030002`. Tried on Windows with MSVC and, on Linux x86_64 and on an Intel Mac,
+  by the checks of the 3.3.0 archives. Not run: Apple Silicon, iOS, a device.
 - Fuzzing targets for the parsers and decoders, and a threat model, 2026-12-28. `fuzz/cibles` (outside
   the workspace) has 26 targets in stable Rust, from the camera image to the published file, with seeds
   made by the real sender. They were run on Windows on their seeds and on pseudo-random mutations of
@@ -141,15 +156,16 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
   simulated images, then, the whole script, on Linux x86_64 (trial on a recent distribution: that
   archive asks for glibc 2.35; with `--conteneur`, the libraries are built in the Debian 11 container
   of the application packages and the archive asks for glibc 2.30) and on an Intel Mac under macOS 10.15.
-  Not run: Apple Silicon. **The archive is not published**, not signed, and its
-  name and version are not decided. The ABI stays 3.2, experimental; no function changes.
+  Not run: Apple Silicon. The script changes no function of the interface. The published archives
+  are described in the first entry of this list.
 - C interface: `tools/build-capi-archive.sh` can have the libraries of the archive signed, 2026-12-28.
   `--signer COMMAND` (Windows and macOS, refused on Linux) runs a program of the caller once per DLL or
   `.dylib`, before any SHA-256 is computed; the script holds no key and no certificate. The archive is
   then refused unless each library carries an Authenticode signature (Windows) or a Developer ID one (macOS);
   `--controles ARCHIVE --signee` runs these checks again, and the README of the archive says whether
-  its libraries are signed. Without the option nothing changes. Tried on Windows with stand-in commands
-  only. Not run: a real signature, macOS. No archive is published.
+  its libraries are signed. Without the option nothing changes. Tried on Windows with stand-in commands.
+  The first entry of this list says how
+  the libraries of the published archives are signed.
 - Cross-check of the bindings on one common corpus (level N3 of
   `docs/product/INTEROPERABILITY_PLAN.md`), 2026-12-28. Three cases (a 10 KiB content, a file of two
   chunks, a reception with lost and damaged frames) are rendered by the sender, always the same, and
@@ -587,6 +603,27 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
     answer is ignored. A fatal module error or an element removed for more than 10 s still need
     the network to start a new Worker; The first line of
     `vorqalux-sender-notice.txt` still says "EXPERIMENTAL" (no decision yet to change it).
+
+### Desktop application (Windows, Linux, macOS)
+
+- 0.3.5 (not released yet), one version for the three systems: by default the application now sends
+  the same signal as the Android and iPhone applications and the Web sender. **This application has not
+  been filmed yet with this signal (NOT RUN).** Every published receiver already reads both signals;
+  receiving and the format do not change.
+  - The most robust type of the default program is `c6:0` instead of `c8:0`
+    (`c2:3x4,c2:2x3,c4:3x4,c6:0x5`).
+  - A state lasts 50 ms whatever the refresh rate: 3 refreshes at 60 Hz, 6 at 120 Hz, the next whole
+    number when 50 ms is not a multiple (8 at 144 Hz). It was 6 refreshes everywhere, so 100 ms at 60 Hz.
+  - The frame leaves 8 black pixels on each edge of the screen, as the other senders do. On a
+    1920 x 1080 screen the module goes from 10 pixels, never filmed, to 20. The computed rate there
+    is 164 KiB/s: more than before at 60 Hz (127), less at 120 Hz (255).
+  - `send --profile fast` without `--program`, `--code`, `--cell` or `--single-pass` sends this
+    signal too (it sent a single type, `c2:1`, for 8 refreshes). With one of them nothing changes: the
+    previous command lines give the same images, bit for bit. New value `--hold auto` (50 ms).
+  - Checked without a screen or a camera: the images are identical to those of the Web sender and
+    of the phone engine in the same area; the receiver of the applications rebuilds the file (simulation).
+- 0.3.5 also carries the two corrections of 2026-12-28 on received files (see "Changed" below) and, for
+  Windows, which goes from 0.3.3 to 0.3.5, the two changes marked "After Windows 0.3.3" below.
 
 ### Linux application
 

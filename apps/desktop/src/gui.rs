@@ -9,12 +9,12 @@
 //! « Annuler ») lance l'émission seul, si la fenêtre de l'application est au premier plan ;
 //! la durée estimée est un minimum ([`crate::progress::min_duration_s`]). L'écran est celui où se trouve la fenêtre de l'application (repli :
 //! l'écran principal, [`crate::displays::auto_display`]), la surface celle de la politique
-//! [`auto_surface`] (plein écran), les réglages ceux du profil des séances passés par la règle
+//! [`auto_surface`] (plein écran), les réglages ceux des téléphones et du Web passés par la règle
 //! `fit_surface` ([`simple_check`]). Recevoir : voir [`RecvState::ui_simple`].
 //!
 //! Écran Envoyer, trois zones (DOSSIER §9) : (a) fichier : zone de dépôt + « Choisir un
 //! fichier » ; (b) préparation en thread de fond (progression réelle, annulation, empreintes,
-//! géométrie) ; (c) émission. Parcours simple : profil rapide FF1-H des séances physiques
+//! géométrie) ; (c) émission. Parcours simple : profil rapide FF1-H à ses réglages par défaut
 //! ([`crate::fast_form`]), écran, avertissement de scintillement, démarrage, arrêt immédiat
 //! (Échap, bouton, fermeture). Mode avancé : choix du profil ; profil rapide réglable champ par
 //! champ ; profil P0 avec l'interface d'origine (voies, cadence, ordonnancement, échelle,
@@ -35,6 +35,7 @@ use crate::broadcast::{LiveStats, Phase};
 use crate::cadence::{fr, human_duration, human_size, Cadence, CadenceMode};
 use crate::consent::Consent;
 use crate::displays::DisplayInfo;
+use crate::fast_args::FastRequest;
 use crate::fast_form::{FastForm, DEFAULT_PROFILE_TEXT};
 use crate::fast_settings::FastSettings;
 use crate::fast_window::FastWindowOutcome;
@@ -134,7 +135,7 @@ pub enum SendProfile {
 /// démarrage : HDR coupé, fréquence connue), et trame de la règle de la façade pour la
 /// surface (écran entier ou zone cliente de la fenêtre).
 pub struct FastPlan {
-    /// Réglages demandés (profil des séances ou Mode avancé).
+    /// Réglages demandés (défaut ou Mode avancé), tenue pour cet écran comprise.
     pub settings: FastSettings,
     /// Trame émise : réglages ajustés, types, états par seconde, débit brut, replis.
     pub fit: SurfaceFit,
@@ -148,23 +149,23 @@ pub struct FastPlan {
 /// entier en plein écran, la zone cliente en fenêtre), ou refus motivé.
 pub fn fast_plan(
     d: &DisplayInfo,
-    settings: Result<FastSettings, String>,
+    request: Result<FastRequest, String>,
     size: (u32, u32),
 ) -> Result<FastPlan, String> {
-    let settings = settings?;
+    let request = request?;
     let fit = plan(
         &Target {
             size,
             display: d.clone(),
         },
-        &settings,
+        &request,
     )?;
     let mut lines = vec![fit.summary()];
     lines.extend(type_lines(&fit));
     Ok(FastPlan {
         hz: fit.hz,
         states_per_s: fit.states_per_s,
-        settings,
+        settings: request.at(fit.hz)?,
         fit,
         lines,
     })
@@ -279,7 +280,7 @@ pub fn auto_target(
 pub fn simple_check(
     displays: &[DisplayInfo],
     app_display: usize,
-    settings: Result<FastSettings, String>,
+    request: Result<FastRequest, String>,
 ) -> Result<(usize, SurfaceMode, FastPlan), Problem> {
     let (d, mode, size) = auto_target(displays, app_display).ok_or_else(|| Problem {
         text: plain::NO_SCREEN,
@@ -292,7 +293,7 @@ pub fn simple_check(
     } else {
         plain::SCREEN_TOO_SMALL
     };
-    fast_plan(d, settings, size)
+    fast_plan(d, request, size)
         .map(|p| (d.index, mode, p))
         .map_err(|detail| Problem { text, detail })
 }
@@ -357,8 +358,8 @@ impl GuiState {
         }
     }
 
-    /// Réglages du profil rapide : ceux des séances hors mode avancé, ceux du formulaire sinon.
-    pub fn fast_settings(&self) -> Result<FastSettings, String> {
+    /// Réglages du profil rapide : ceux par défaut hors mode avancé, ceux du formulaire sinon.
+    pub fn fast_settings(&self) -> Result<FastRequest, String> {
         if self.advanced {
             self.fast_form.resolve()
         } else {
@@ -1891,13 +1892,17 @@ mod tests {
         assert!(p.lines.len() > 1, "une ligne par type : {:?}", p.lines);
         assert!(p.fit.as_requested());
         assert_eq!(p.fit.settings, p.settings);
+        // À 60 Hz, mêmes 20 états par seconde. En 1920 × 1080, le module demandé (20) tient.
+        let hd = fast_plan(&display(1920, 1080, 60.0, Some(false)), s(), (1920, 1080)).unwrap();
+        assert_eq!((hd.settings.hold, hd.states_per_s), (3, 20.0));
+        assert!(hd.fit.as_requested() && hd.fit.module == 20);
         // Écran 1280 × 720 : plus refusé, la trame qui tient est émise et les replis sont dits.
         let small = fast_plan(&display(1280, 720, 60.0, Some(false)), s(), (1280, 720)).unwrap();
-        assert_eq!(small.fit.frame, (1280, 720));
+        assert_eq!(small.fit.frame, (1264, 704));
         assert!(!small.fit.warnings.is_empty());
         // Fenêtre 960 × 540 sur l'écran 3200 × 2000.
         let w = fast_plan(&display(3200, 2000, 120.0, Some(false)), s(), (960, 540)).unwrap();
-        assert_eq!(w.fit.frame, (960, 540));
+        assert_eq!(w.fit.frame, (944, 524));
         // Fenêtre trop petite : refus motivé.
         assert!(fast_plan(&display(3200, 2000, 120.0, Some(false)), s(), (400, 220)).is_err());
         let hdr = fast_plan(&display(3200, 2000, 120.0, Some(true)), s(), (3200, 2000));
@@ -1983,7 +1988,7 @@ mod tests {
         assert!(recv.contains("Démarrer la réception"), "{recv}");
         assert!(recv.contains("Seuil de pureté"), "{recv}");
         // Outils experts désactivés : le profil P0 choisi n'est plus émis, le parcours simple
-        // émet le profil des séances.
+        // émet le profil par défaut.
         g.advanced = false;
         assert_eq!(g.effective_profile(), SendProfile::Fast);
         assert_eq!(g.fast_settings(), FastForm::default().resolve());
@@ -2000,7 +2005,7 @@ mod tests {
     }
 
     /// Choix automatiques du parcours simple : l'écran de la fenêtre de l'application (repli :
-    /// principal, puis premier), plein écran sur l'écran entier, réglages des séances passés par
+    /// principal, puis premier), plein écran sur l'écran entier, réglages par défaut passés par
     /// la règle ; outils experts : les choix de l'utilisateur.
     #[test]
     fn simple_path_decides_screen_surface_and_settings() {
@@ -2022,7 +2027,7 @@ mod tests {
         assert!(p.fit.as_requested());
         // Écran 1280 × 720 : la trame qui tient, sans rien demander.
         let (i, _, p) = simple_check(&both, 0, s()).unwrap();
-        assert_eq!((i, p.fit.frame), (0, (1280, 720)));
+        assert_eq!((i, p.fit.frame), (0, (1264, 704)));
         assert!(!p.fit.warnings.is_empty());
         // Refus en langage courant.
         let mut hdr = b.clone();

@@ -566,7 +566,7 @@ fn fast_invalid_combinations_are_refused_before_preparation() {
         (vec!["--paced"], "hors écran"),
         (vec!["--screen", "1920x1080"], "hors écran"),
         (
-            vec!["--offscreen", os, "--states", "5", "--screen", "1000x500"],
+            vec!["--offscreen", os, "--states", "5", "--screen", "400x220"],
             "trop petit",
         ),
         (

@@ -1,6 +1,6 @@
 {
   "_doc": "SEUL fichier à modifier à chaque release. Statuts admis : available, beta, experimental, in_progress, planned. Un canal (channels) dont l'url n'est pas null est un lien de téléchargement public : ses instructions d'installation (install) s'affichent alors. Ne jamais mettre ici le lien réservé aux testeurs de Google Play. Voir site/README.md.",
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "status_labels": {
     "available": {
       "en": "Available",
@@ -476,10 +476,26 @@
         "fr": "Interface C"
       },
       "status": "experimental",
-      "version": null,
+      "version": "3.3.0",
       "summary": {
-        "en": "Experimental: the header vorqalux.h, with 19 reception functions (vqrx_) and 19 emission functions (vqtx_), and two example C programs, built and tested with the rest of the project on Windows and Linux. The sources are at ABI 3.2; no library is published on its own. Libraries libvorqalux_rx and libvorqalux_tx. Used by the iPhone application, in 3.2 since its version 0.3.3; the Android and Windows applications do not use it.",
-        "fr": "Expérimentale : l'en-tête vorqalux.h, avec 19 fonctions de réception (vqrx_) et 19 d'émission (vqtx_), et deux programmes C d'exemple, construits et testés avec le reste du projet sous Windows et Linux. Les sources sont en ABI 3.2 ; aucune bibliothèque n'est publiée seule. Bibliothèques libvorqalux_rx et libvorqalux_tx. Employée par l'application iPhone, en 3.2 depuis sa version 0.3.3 ; les applications Android et Windows ne l'emploient pas."
+        "en": "Experimental, published as archives for Windows, Linux and macOS on 28 December 2026. Each archive holds the two libraries, vorqalux_rx and vorqalux_tx, the header vorqalux.h (19 reception functions vqrx_, 19 emission functions vqtx_) and two example C programs. They are at ABI 3.3, like the sources; a minor version may still change a signature. Each archive was built and checked on its own system with a simulated reception, no camera and no screen. The Windows DLLs are signed (Authenticode); the macOS libraries are signed (Developer ID) and notarised by Apple; the Linux ones are not signed. The iPhone application uses this interface, in 3.2 since its version 0.3.3; the Android, Windows, Linux and macOS applications do not.",
+        "fr": "Expérimentale, publiée en archives pour Windows, Linux et macOS le 28 décembre 2026. Chaque archive contient les deux bibliothèques, vorqalux_rx et vorqalux_tx, l'en-tête vorqalux.h (19 fonctions de réception vqrx_, 19 d'émission vqtx_) et deux programmes C d'exemple. Elles sont en ABI 3.3, comme les sources ; une version mineure peut encore changer une signature. Chaque archive a été construite et contrôlée sur son système avec une réception simulée, sans caméra ni écran. Les DLL Windows sont signées (Authenticode) ; les bibliothèques macOS sont signées (Developer ID) et notarisées par Apple ; celles de Linux ne sont pas signées. L'application iPhone emploie cette interface, en 3.2 depuis sa version 0.3.3 ; les applications Android, Windows, Linux et macOS ne l'emploient pas."
+      },
+      "requirements": {
+        "en": "Windows x64 with the Microsoft Visual C++ runtime; Linux x86_64 with glibc 2.30 or later; macOS 10.15 or later on an Intel Mac (no build for Apple Silicon).",
+        "fr": "Windows x64 avec le composant d'exécution Visual C++ de Microsoft ; Linux x86_64 avec la glibc 2.30 ou plus récente ; macOS 10.15 ou plus récent sur un Mac Intel (pas de construction pour Apple Silicon)."
+      },
+      "release": {
+        "_doc": "Page de la release GitHub de cette pile (https) : le bouton de téléchargement paraît sur la page SDK. Les empreintes sont dans le fichier SHA256SUMS de la release.",
+        "url": "https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0",
+        "label": {
+          "en": "Archives 3.3.0 and their SHA256SUMS file, on GitHub Releases",
+          "fr": "Archives 3.3.0 et leur fichier SHA256SUMS, sur GitHub Releases"
+        }
+      },
+      "example_note": {
+        "en": "The two example C programs are in each archive and in the repository; the guide goes through them.",
+        "fr": "Les deux programmes C d'exemple sont dans chaque archive et dans le dépôt ; le guide les parcourt."
       },
       "names": [
         "vorqalux.h",
@@ -507,6 +523,10 @@
         "en": "First draft, not yet used by the application: a first com.vorqalux.sdk package is written and tested on the JVM. Today the Android application uses an internal native bridge, which is not a public interface.",
         "fr": "Premier jet, non encore employé par l'application : un premier paquet com.vorqalux.sdk est écrit et testé sur la JVM. L'application Android emploie aujourd'hui un pont natif interne, qui n'est pas une interface publique."
       },
+      "example_note": {
+        "en": "The guide has short examples, run by the project tests.",
+        "fr": "Le guide donne des exemples courts, exécutés par les essais du projet."
+      },
       "names": [
         "com.vorqalux.sdk"
       ],
@@ -527,6 +547,10 @@
       "summary": {
         "en": "An HTML element that sends a file chosen by the visitor from any web page, engine compiled to WebAssembly, files up to 32 MiB. Two lines of HTML on the page; the start always needs a click from the visitor, after a photosensitivity warning. First physical transfer measured on 16 December 2026.",
         "fr": "Un élément HTML qui envoie depuis n'importe quelle page web un fichier choisi par le visiteur, moteur compilé en WebAssembly, fichiers de 32 Mio au plus. Deux lignes de HTML dans la page ; le départ demande toujours un clic du visiteur, après un avertissement de photosensibilité. Premier transfert physique mesuré le 16 décembre 2026."
+      },
+      "example_note": {
+        "en": "The Developers page shows how to put it on a page, step by step.",
+        "fr": "La page Développeurs montre comment le mettre dans une page, étape par étape."
       },
       "names": [
         "<vorqalux-sender>"
