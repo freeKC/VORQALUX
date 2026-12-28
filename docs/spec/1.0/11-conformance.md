@@ -10,7 +10,8 @@ An implementation that satisfies this draft may say:
 > receiver, or both), with the experimental optical profile FF1, revision H
 
 It may not present FF1 as a standard, a normative profile or a universal profile (ADR 0014, section
-4). The phrase "VORQALUX compatible" is not available: its use is an open decision of the project
+4). Nor may it claim the universal profile on the strength of [Section 16](16-universal-profile.md),
+which is a candidate. The phrase "VORQALUX compatible" is not available: its use is an open decision of the project
 owner (DEC-43), and the proposal of the interoperability plan reserves it to a future universal
 profile.
 
@@ -26,7 +27,8 @@ rebuilds a content from any type that it can read (RX-9). What its optics does n
 loss, not a refusal.
 
 A class is judged by observable results: the pixels and octets emitted, the files rebuilt, the
-refusals. Every requirement is in the table below; there is none elsewhere.
+refusals. Every requirement is in the tables below; there is none elsewhere. The classes concern the
+first table only: the requirements `UP-n` bind an implementation that claims the candidate.
 
 ## 11.3 List of requirements
 
@@ -127,6 +129,28 @@ refusals. Every requirement is in the table below; there is none elsewhere.
 89 requirements.
 
 <!-- table:end -->
+
+**Candidate universal profile** ([Section 16](16-universal-profile.md)), counted apart:
+
+| Identifier | Role | Level | Section |
+|---|---|---|---|
+| UP-1 | S, R | MUST | [16.2 Force and scope of the requirements](16-universal-profile.md#162-force-and-scope-of-the-requirements) |
+| UP-2 | S | MUST | [16.3 On-screen header](16-universal-profile.md#163-on-screen-header) |
+| UP-3 | R | MUST NOT, MUST | [16.3 On-screen header](16-universal-profile.md#163-on-screen-header) |
+| UP-4 | R | MUST, MUST NOT | [16.3 On-screen header](16-universal-profile.md#163-on-screen-header) |
+| UP-5 | R | SHOULD | [16.3 On-screen header](16-universal-profile.md#163-on-screen-header) |
+| UP-6 | R | MUST | [16.3 On-screen header](16-universal-profile.md#163-on-screen-header) |
+| UP-7 | S | MUST | [16.4 Types](16-universal-profile.md#164-types) |
+| UP-8 | R | MUST | [16.4 Types](16-universal-profile.md#164-types) |
+| UP-9 | R | MUST | [16.4 Types](16-universal-profile.md#164-types) |
+| UP-10 | S | MUST | [16.5 Frame, share and order of the states](16-universal-profile.md#165-frame-share-and-order-of-the-states) |
+| UP-11 | S | MUST | [16.5 Frame, share and order of the states](16-universal-profile.md#165-frame-share-and-order-of-the-states) |
+| UP-12 | S | SHOULD | [16.5 Frame, share and order of the states](16-universal-profile.md#165-frame-share-and-order-of-the-states) |
+| UP-13 | S | MUST, SHOULD | [16.5 Frame, share and order of the states](16-universal-profile.md#165-frame-share-and-order-of-the-states) |
+| UP-14 | S, R | MUST | [16.6 Constants](16-universal-profile.md#166-constants) |
+| UP-15 | S | MUST NOT | [16.8 Proposed registries](16-universal-profile.md#168-proposed-registries) |
+
+15 requirements, all provisional until the profile is frozen.
 
 ## 11.4 Conformance statement
 

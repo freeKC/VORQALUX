@@ -358,8 +358,8 @@ Chemins du dépôt : toujours `{{repo:@clé}}` (lien) et `{{repo-path:@clé}}` (
 `repo_paths` de `data/site.json` ; `check.py` refuse un chemin écrit en dur dans les pages ou dans
 `targets.json`. Bloc des bibliothèques : `{{libraries}}`.
 
-Réception dans le navigateur (composant à venir) : la page porte un second volet « Recevoir avec ce
-navigateur » avec `<vorqalux-receiver lang>`, servi lui aussi sous `/demo/`. Le script
+Réception dans le navigateur (prototype expérimental, en ligne depuis le 2026-12-28) : la page porte un
+second volet « Recevoir avec ce navigateur » avec `<vorqalux-receiver lang>`, servi lui aussi sous `/demo/`. Le script
 `/demo/vorqalux-receiver.js` n'est écrit dans la page que si le fichier a été copié ; sinon le
 volet garde son texte de repli. `--demo` peut être donné deux fois (émetteur, puis récepteur) ; les
 fichiers de même nom doivent être identiques. Un fichier dont le nom porte des majuscules est

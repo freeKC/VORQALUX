@@ -44,6 +44,28 @@
 //!   `state_codes.csv` (par état, visite, étalonnage, règle, décodeur et code : blocs, blocs
 //!   corrects, mots faux, itérations) ; sans `--calibs`, `state_codes.csv` omet les variantes
 //!   de balayage.
+//!
+//! # Vecteurs figés de `crates/fast/tests/vectors/`
+//!
+//! Les deux fichiers de `tests/vectors/` sont PRODUITS PAR LE CODE DU LABO au moyen de l'outil
+//! hors workspace `crates/fast/labreplay` (comme `crates/softfec/labref`) :
+//! `lab_frame_vectors.txt` (empreintes du rendu d'une trame réduite, niveaux des pilotes,
+//! permutation « etat ») et `lab_front_vectors.txt` (sorties du front du labo sur les captures
+//! synthétiques dégradées de `tests/common/synth.rs`, fichier que l'outil inclut aussi). Si
+//! `synth.rs` change, les régénérer. Régénération (aucune modification de `research/lab/`) :
+//!
+//! ```text
+//! source tools/env.sh
+//! cd crates/fast/labreplay
+//! cp ../../../research/lab/Cargo.lock .        # mêmes versions que le labo, résolution hors ligne
+//! CARGO_TARGET_DIR=../../../target/ff1-labreplay \
+//!     cargo run --release --offline -- vectors ../tests/vectors
+//! rm Cargo.lock                       # non versionné
+//! git diff --stat ../tests/vectors    # vide tant que ni le labo ni le format n'ont changé
+//! ```
+//!
+//! Le rejeu de la rafale réelle A-d1 (`labreplay run`) est décrit dans
+//! `research/reports/FF1_L1_rejeu.md`.
 
 mod eval;
 mod ff1;

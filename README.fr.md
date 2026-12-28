@@ -44,7 +44,9 @@ du navigateur un émetteur : le fichier choisi est lu par le navigateur et n'est
 serveur. Un fichier de démonstration de 0,7 Mio est proposé pour un premier essai. Côté téléphone,
 c'est l'application VORQALUX qui reçoit : elle est sur
 [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) pour Android et sur
-l'[App Store](https://apps.apple.com/app/id6848548407) pour iPhone.
+l'[App Store](https://apps.apple.com/app/id6848548407) pour iPhone. La même page propose aussi de
+[recevoir avec le navigateur](https://vorqalux.com/fr/essayer/#recevoir) : c'est un prototype expérimental,
+essayé jusqu'ici avec une caméra simulée.
 
 Pour que ça marche du premier coup : luminosité de l'écran au maximum, toute la zone qui scintille
 dans le cadre affiché par le téléphone, téléphone tenu à 40 à 60 cm, sans bouger.
@@ -116,12 +118,12 @@ ouvrez une « issue », nous vous orienterons vers les bons vecteurs.
 ## Pour les développeurs
 
 La documentation des SDK est dans [docs/sdk/fr/](docs/sdk/fr/index.md). Tout est expérimental ; les
-crates sont en 0.3.0, ne vivent que dans ce dépôt et peuvent changer d'API à chaque version 0.x.
+crates sont en 0.4.0, ne vivent que dans ce dépôt et peuvent changer d'API à chaque version 0.x.
 
 | Pile | Ce qui existe | Statut |
 |---|---|---|
-| Rust | [`vorqalux-tx`](crates/vorqalux-tx) pour émettre, [`vorqalux-rx`](crates/vorqalux-rx) pour recevoir ; le côté émission ne contient aucun code de réception et inversement, règle tenue par les contrôles du projet | Expérimental, 0.3.0 |
-| Web | Élément `<vorqalux-sender>`, moteur compilé en WebAssembly, fichiers de 32 Mio au plus : [web/sender](web/sender), [crates/web-tx](crates/web-tx) | Expérimental, essayé dans Chrome sur appareils réels |
+| Rust | [`vorqalux-tx`](crates/vorqalux-tx) pour émettre, [`vorqalux-rx`](crates/vorqalux-rx) pour recevoir ; le côté émission ne contient aucun code de réception et inversement, règle tenue par les contrôles du projet | Expérimental, 0.4.0 |
+| Web | Élément `<vorqalux-sender>`, moteur compilé en WebAssembly, fichiers de 32 Mio au plus : [web/sender](web/sender), [crates/web-tx](crates/web-tx). Élément `<vorqalux-receiver>` pour recevoir : [web/receiver](web/receiver), [crates/web-rx](crates/web-rx) | Émetteur expérimental, essayé dans Chrome sur appareils réels ; récepteur en prototype |
 | C | [`vorqalux.h`](crates/capi/include/vorqalux.h), fonctions préfixées `vqtx_` et `vqrx_`, deux programmes d'exemple | Expérimental, ABI 3.3 ; [archives 3.3.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0) pour Windows, Linux et macOS (Mac Intel) ; l'application iPhone 0.3.3 emploie la 3.2 |
 | Kotlin | `com.vorqalux.sdk` | Premier jet, non encore employé par l'application Android |
 
@@ -163,7 +165,7 @@ visiteur, après l'avertissement de photosensibilité du composant) :
 |---|---|---|
 | Android | Envoyer et recevoir | Version 0.3.5 sur [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
 | Windows | Envoyer, et recevoir avec une webcam | Version 0.3.5 : [installateur signé](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.5) |
-| Web | Envoyer depuis une page web | Émetteur 0.4.0, en ligne sur [vorqalux.com/fr/essayer](https://vorqalux.com/fr/essayer/) ; expérimental ; réception dans le navigateur en développement |
+| Web | Envoyer depuis une page web | Émetteur 0.4.0, en ligne sur [vorqalux.com/fr/essayer](https://vorqalux.com/fr/essayer/) ; expérimental ; réception dans le navigateur en ligne sur la même page, en prototype |
 | Linux | Envoyer, et recevoir avec une webcam | Version 0.3.5 : [paquet `.deb` et archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.5) (x86_64, glibc 2.30 ou plus récente) |
 | macOS | Envoyer | Version 0.3.5 : [image disque signée et notarisée](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.5) (Mac Intel sous macOS 10.15 ou plus récent, Apple Silicon sous macOS 11 ou plus récent) |
 | iOS | Envoyer et recevoir, sur iPhone | Version 0.3.3 sur l'[App Store](https://apps.apple.com/app/id6848548407) (iOS 16 ou plus récent) ; sources dans [apps/ios](apps/ios) |
@@ -223,6 +225,7 @@ normalisez pas, certains fichiers sont comparés octet par octet.
 | `crates/fast`, `crates/softfec`, `crates/vq-ff1` | profil rapide FF1 : format et rendu, blocs LDPC à décision souple, réception |
 | `crates/rx` | récepteur persistant : assemblage, stockage sur disque, décodage, fichier final |
 | `crates/web-tx`, `web/sender` | moteur d'émission WebAssembly et élément `<vorqalux-sender>` |
+| `crates/web-rx`, `web/receiver` | moteur de réception WebAssembly et élément `<vorqalux-receiver>` (prototype) |
 | `crates/ffi`, `crates/ffi-tx`, `crates/vq-abi` | ponts natifs pour Android et couche partagée par les liaisons |
 | `crates/capi` | interface C : en-tête `vorqalux.h`, bibliothèques, programmes d'exemple |
 | `apps/android` | application Android `com.vorqalux.app` (Kotlin, Compose, Camera2) |
@@ -246,13 +249,13 @@ normalisez pas, certains fichiers sont comparés octet par octet.
 |---|---|
 | Preuve de concept optique | Démontrée : transferts physiques avec SHA-256 identique, reprise persistante, fichiers de 30 Mio décodés hors ligne |
 | Récepteur optique adaptatif | Démontré : temps réel sur le téléphone dans 8 essais comptés sur 8 ; en service dans les applications publiées |
-| Profil optique universel | En développement : un même signal lu par plusieurs récepteurs à la fois lors d'un essai informel ; séance mesurée et profil figé restent à faire |
+| Profil optique universel | En développement : un même signal lu par plusieurs récepteurs à la fois lors d'un essai informel ; un candidat est désigné et spécifié dans le document de travail ; séance mesurée et qualification restent à faire |
 | SDK multiplateforme | En développement : bibliothèques Rust et composant Web expérimentaux, interface C expérimentale et publiée en archives, premier jet Kotlin |
 | Applications grand public | Publiées : Android, iPhone, Windows, Linux et macOS (envoi), Envoyer / Recevoir aux réglages automatiques |
 | Chiffrement optionnel avec un code | Objectif |
 | Partager un lien ou un texte | Publié : un lien seul ou un texte court partagé depuis une application Android est reconnu à l'arrivée et montré comme tel, avec des boutons pour ouvrir le lien ou copier le texte ; il reste aussi un fichier texte |
 | Plusieurs fichiers à la fois | Objectif : envoyer plusieurs fichiers en une fois, sans manipulation à l'arrivée |
-| Spécification 1.0 | En développement : document de travail dans [`docs/spec/1.0/`](docs/spec/1.0/README.md) ; la version 1.0 attend le choix du profil universel, une seconde implémentation, un corpus de conformité et la gouvernance |
+| Spécification 1.0 | En développement : document de travail dans [`docs/spec/1.0/`](docs/spec/1.0/README.md) ; la version 1.0 attend un profil universel qualifié et figé, une seconde implémentation, un corpus de conformité et la gouvernance |
 
 ## Contribuer
 

@@ -16,6 +16,11 @@ disagree; the draft follows the one named.
 | OQ-5 | ADR 0014 (3.2) keeps product behaviour at SHOULD at most. The agreement of the user (RX-1, RX-2) is therefore a SHOULD, while the kit describes it as a step of every reception. TX-1 and TX-8 are SHOULD for the same reason, while the kit writes "never display received" and requires a start by the user. Should some of them be a MUST? |
 | OQ-6 | Smallest content size that every receiver has to accept. ADR 0014 (3.1) asks for minimums; none is written. The draft only allows a limit (CM-5). The limits in service are 100 GiB for the receivers, and 1 octet to 32 MiB for the Web sender. |
 | OQ-29 | Coverage of an emission (TX-5). ADR 0014 (3.2) makes scheduling informative. The draft follows it for the carousel, for the place of the manifest and for the preference given to new symbols, and keeps one MUST on the result: each type alone gives the manifest and `K + 2` distinct symbols of every chunk within a finite number of states. Should this stay a MUST, become a SHOULD or be informative? Is `K + 2` the right number, and is a maximum wanted for `N(t)`? |
+| OQ-34 | Is the candidate of [Section 16](16-universal-profile.md) the profile to qualify (ADR 0023, section 10, question 1)? |
+| OQ-35 | Qualification: which receivers are mandatory (proposed: two recent phones and a USB webcam)? Is the USB webcam acquired before any code is written, the webcam built in the laptop being unable to film the reference screen of that laptop? Is the minimal sender judged on a window of 1280 x 720 pixels at 60 Hz (ADR 0023, questions 2 to 4)? |
+| OQ-36 | Transition: is it accepted that older receivers cannot read the new senders (ADR 0023, section 6, gives the other ways and their price); what delay between the two waves; is an emission of FF1 kept as a fallback (questions 6 to 8)? |
+| OQ-41 | The project site preselects "fast" (`c2:3x10,c2:0x6`), a decision of the owner of 2026-12-20. This program has no universal type. Does the universal profile replace it there (ADR 0023, question 9)? |
+| OQ-42 | What does a sender do on a surface outside the profile: FF1 as long as it is read, then a refusal (ADR 0023, question 10)? |
 
 ## 14.2 Points not established
 
@@ -24,10 +29,14 @@ disagree; the draft follows the one named.
 | OQ-7 | Version of Unicode for form C (CM-3). The engine uses the crate `unicode-normalization` 0.1.26. Two implementations with different Unicode versions could disagree on a name with recent characters. |
 | OQ-8 | Tolerance to scaling. Released senders draw one frame pixel on one physical pixel. No source says how much scaling a receiver tolerates; OP-2 is a SHOULD. |
 | OQ-9 | Mirrored images. The FF1 receivers look for markers that are not mirrored, and never flip the image: a mirrored frame is not expected to be located. This was read in the code, not tried. Should a receiver be required to handle it? |
-| OQ-10 | Modules other than 20 have not been filmed, according to the code comments of the fitting rule. Their readability is a hypothesis. |
+| OQ-10 | Modules other than 20 have not been filmed, according to the code comments of the fitting rule. Their readability is a hypothesis. The candidate universal profile depends on it ([Section 16.5](16-universal-profile.md#165-frame-share-and-order-of-the-states)); session PU-1 of ADR 0023 is meant to answer. |
 | OQ-11 | Luminance of the levels: the values 0, 188 and 255 are display codes. The behaviour on an HDR display is not specified. |
 | OQ-12 | A content whose tag is zero cannot be sent with FF1 (TR-2), and nothing in the sender code detects it. Probability 2^-64. |
 | OQ-13 | Behaviour of all released binaries. The draft describes the source tree. The binaries themselves were not examined. |
+| OQ-37 | Share of the universal type (UP-11). The calculation gives a minimum only: 5 states out of 16 on large frames and 8 on small ones, at 20 states per second. The recommended values, 6 and 9, and 4 on frames with four blocks or more, are a choice (ADR 0023, question 5), and go beyond the shares of 5 to 30 % that the project planned to compare. |
+| OQ-38 | Universal type of small frames: `c4:0` was chosen over `c4:3` for its stronger code; both pass the floor by calculation. On 1920 x 1080, `c4:0` with 4 states would leave more room to the fast types than `c6:0` with 9. Session PU-1 of ADR 0023 compares them, and its section 7.4 gives the rule of decision. |
+| OQ-39 | Universal type of frames larger than 3200 x 2000: `c8:0` is kept, and one type number is reserved for 12 pixels; adding a universal type later would exclude the receivers that do not know it. |
+| OQ-40 | Block kinds of the candidate (16.7) take the numbers of the FF1 block types in a new registry. ADR 0014 (G2) forbids borrowing a space of FF1: is a separate registry with the same numbers acceptable? |
 | OQ-33 | Coverage (TX-5) for any program. It follows from the construction of the carousel for all types together, and was computed for each type of the default programs only ([Annex B.1](annex-b-implementation-notes.md#b1-carousel)). |
 
 ## 14.3 Divergences between sources

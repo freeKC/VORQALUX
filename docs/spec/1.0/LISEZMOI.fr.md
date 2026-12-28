@@ -1,7 +1,8 @@
 # Spécification du protocole VORQALUX : projet de version 1.0
 
 **Statut : document de travail, candidat à la version 1.0, daté du 2026-12-27.** Ce n'est pas encore
-la version 1.0. Parties informatives mises à jour le 2026-12-28 pour l'application de bureau 0.3.5.
+la version 1.0. Mis à jour le 2026-12-28 : parties informatives pour l'application de bureau 0.3.5, et section 16
+(profil universel, candidat).
 
 ## Ce que contient ce dossier
 
@@ -17,14 +18,16 @@ récepteur sans lire le code.
 | Sections 10 à 12 | identifiants, conformité (exigences numérotées et vecteurs de test), sécurité, photosensibilité, propriété intellectuelle |
 | [Section 13](13-path-to-1.0.md) | ce qui manque avant la version 1.0, point par point |
 | [Section 14](14-open-questions.md) | questions au propriétaire du projet, points non établis, divergences relevées entre les documents et le code |
+| [Section 16](16-universal-profile.md) | profil universel **candidat** : type universel, en-tête, identifiants proposés ; ni gelé, ni qualifié, ni employé par les applications |
 | Annexes A à D | valeurs de contrôle, notes de réalisation et réglages des émetteurs publiés, profil historique P0, sources de chaque exigence (fichier et ligne) |
 
 ## Ce qu'il faut savoir
 
 - **FF1 est un profil expérimental historique** (ADR 0014). Ses identifiants sont gelés, mais il ne
-  deviendra pas tel quel le profil public. La version 1.0 attend un profil universel, qui n'est pas
-  choisi.
-- **Ce qui manque surtout** : ce profil universel et ses identifiants, une seconde implémentation
+  deviendra pas tel quel le profil public. La version 1.0 attend un profil universel : un candidat est
+  désigné depuis le 2026-12-28 ([ADR 0023](../../adr/0023-designation-du-profil-universel-candidat.md)),
+  il reste à le réaliser et à le qualifier.
+- **Ce qui manque surtout** : la qualification de ce profil et ses identifiants définitifs, une seconde implémentation
   écrite depuis la seule spécification, un corpus de conformité, la mesure avec deux récepteurs
   différents en même temps, la gouvernance.
 - **Le protocole garantit l'intégrité, rien d'autre.** Le contenu, son nom et sa taille sont émis en

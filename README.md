@@ -41,7 +41,9 @@ Open [vorqalux.com/try](https://vorqalux.com/try/) on a computer. The page turns
 a sender: the file you pick is read by the browser and never uploaded. A 0.7 MiB demo file is
 offered for a first try. On the phone, the VORQALUX application receives: it is on
 [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) for Android and on the
-[App Store](https://apps.apple.com/app/id6848548407) for iPhone.
+[App Store](https://apps.apple.com/app/id6848548407) for iPhone. The same page also offers to
+[receive with the browser](https://vorqalux.com/try/#receive): this is an experimental prototype, tried so
+far with a simulated camera.
 
 For it to work the first time: screen brightness up, the whole flickering area inside the frame
 shown by the phone, phone held 40 to 60 cm away and steady.
@@ -110,12 +112,12 @@ we will point you to the right vectors.
 ## For developers
 
 The SDK documentation is in [docs/sdk/en/](docs/sdk/en/index.md). Everything is experimental; the
-crates are at 0.3.0, live in this repository only and may change their API in any 0.x version.
+crates are at 0.4.0, live in this repository only and may change their API in any 0.x version.
 
 | Stack | What exists | Status |
 |---|---|---|
-| Rust | [`vorqalux-tx`](crates/vorqalux-tx) to emit, [`vorqalux-rx`](crates/vorqalux-rx) to receive; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks | Experimental, 0.3.0 |
-| Web | `<vorqalux-sender>` element, engine compiled to WebAssembly, files up to 32 MiB: [web/sender](web/sender), [crates/web-tx](crates/web-tx) | Experimental, tried in Chrome on real hardware |
+| Rust | [`vorqalux-tx`](crates/vorqalux-tx) to emit, [`vorqalux-rx`](crates/vorqalux-rx) to receive; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks | Experimental, 0.4.0 |
+| Web | `<vorqalux-sender>` element, engine compiled to WebAssembly, files up to 32 MiB: [web/sender](web/sender), [crates/web-tx](crates/web-tx). `<vorqalux-receiver>` element to receive: [web/receiver](web/receiver), [crates/web-rx](crates/web-rx) | Sender experimental, tried in Chrome on real hardware; receiver a prototype |
 | C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.3; [archives 3.3.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0) for Windows, Linux and macOS (Intel Macs); the iPhone application 0.3.3 uses 3.2 |
 | Kotlin | `com.vorqalux.sdk` | First draft, not yet used by the Android application |
 
@@ -157,7 +159,7 @@ after the component's own photosensitivity warning):
 |---|---|---|
 | Android | Send and receive | Version 0.3.5 on [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
 | Windows | Send, and receive with a webcam | Version 0.3.5: [signed installer](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.5) |
-| Web | Send from a web page | Sender 0.4.0, online at [vorqalux.com/try](https://vorqalux.com/try/); experimental; reception in the browser in development |
+| Web | Send from a web page | Sender 0.4.0, online at [vorqalux.com/try](https://vorqalux.com/try/); experimental; reception in the browser online on the same page, as a prototype |
 | Linux | Send, and receive with a webcam | Version 0.3.5: [`.deb` package and archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.5) (x86_64, glibc 2.30 or later) |
 | macOS | Send | Version 0.3.5: [signed and notarised disk image](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.5) (Intel Mac with macOS 10.15 or later, Apple Silicon with macOS 11 or later) |
 | iOS | Send and receive, on iPhone | Version 0.3.3 on the [App Store](https://apps.apple.com/app/id6848548407) (iOS 16 or later); sources in [apps/ios](apps/ios) |
@@ -218,6 +220,7 @@ byte.
 | `crates/fast`, `crates/softfec`, `crates/vq-ff1` | fast profile FF1: format and rendering, soft-decision LDPC blocks, reception |
 | `crates/rx` | persistent receiver: assembly, on-disk store, decoding, final file |
 | `crates/web-tx`, `web/sender` | WebAssembly emission engine and the `<vorqalux-sender>` element |
+| `crates/web-rx`, `web/receiver` | WebAssembly reception engine and the `<vorqalux-receiver>` element (prototype) |
 | `crates/ffi`, `crates/ffi-tx`, `crates/vq-abi` | native bridges for Android and the layer shared by the bindings |
 | `crates/capi` | C interface: header `vorqalux.h`, libraries, example programs |
 | `apps/android` | Android application `com.vorqalux.app` (Kotlin, Compose, Camera2) |
@@ -241,13 +244,13 @@ byte.
 |---|---|
 | Optical proof of concept | Demonstrated: physical transfers with identical SHA-256, persistent resume, 30 MiB files decoded offline |
 | Adaptive optical receiver | Demonstrated: real time on the phone in 8 counted trials of 8; in service in the published applications |
-| Universal optical profile | In development: one signal read by several receivers at once in an informal trial; the measured session and the frozen profile are still to be done |
+| Universal optical profile | In development: one signal read by several receivers at once in an informal trial; a candidate is designated and specified in the working draft; the measured session and the qualification are still to be done |
 | Cross-platform SDK | In development: Rust libraries and web component experimental, C interface experimental and published as archives, Kotlin first draft |
 | Consumer applications | Published: Android, iPhone, Windows, Linux and macOS (sending), Send / Receive with automatic settings |
 | Optional encryption with a code | Objective |
 | Sharing a link or a text | Published: a link on its own or a short text shared from an Android app is recognised on arrival and shown as such, with buttons to open the link or copy the text; it also stays a text file |
 | Several files at once | Objective: send several files in one go, with nothing to do on arrival |
-| Specification 1.0 | In development: working draft in [`docs/spec/1.0/`](docs/spec/1.0/README.md); version 1.0 waits for the choice of the universal profile, a second implementation, a conformance corpus and the governance |
+| Specification 1.0 | In development: working draft in [`docs/spec/1.0/`](docs/spec/1.0/README.md); version 1.0 waits for a qualified and frozen universal profile, a second implementation, a conformance corpus and the governance |
 
 ## Contribute
 

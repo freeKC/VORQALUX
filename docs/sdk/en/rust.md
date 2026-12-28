@@ -24,8 +24,8 @@ Start with a small file. Each 1280 × 720 image takes 921 615 bytes, and a 300 0
 99 of them, 88 MB, in a test run: count about 0.3 GB of images per MB of file. Writing under
 `target/` keeps them out of git's way.
 
-The crates are not published. To use them from your own project, depend on them by path and take
-only the direction you need:
+The crates, at 0.4.0, are prepared for crates.io and not published there. To use them from your own
+project, depend on them by path and take only the direction you need:
 
 ```toml
 [dependencies]

@@ -171,8 +171,8 @@
         "fr": "Envoyer depuis une page web"
       },
       "summary": {
-        "en": "The web sender (WebAssembly) is online on this site, in version 0.4.0. On 16 December 2026, a page in Chrome sent 8 MiB to a Galaxy S24+ in 34.5 to 38.3 s; on 22 December, the online page sent 4 MiB then 16 MiB to the same phone, received with an identical SHA-256. Receiving in the browser is in development.",
-        "fr": "L'émetteur web (WebAssembly) est en ligne sur ce site, en version 0.4.0. Le 16 décembre 2026, une page dans Chrome a envoyé 8 Mio à un Galaxy S24+ en 34,5 à 38,3 s ; le 22 décembre, la page en ligne a envoyé 4 Mio puis 16 Mio au même téléphone, reçus avec un SHA-256 identique. La réception dans le navigateur est en développement."
+        "en": "The web sender (WebAssembly) is online on this site, in version 0.4.0. On 16 December 2026, a page in Chrome sent 8 MiB to a Galaxy S24+ in 34.5 to 38.3 s; on 22 December, the online page sent 4 MiB then 16 MiB to the same phone, received with an identical SHA-256. Receiving in the browser is online on the Try page, as an experimental prototype.",
+        "fr": "L'émetteur web (WebAssembly) est en ligne sur ce site, en version 0.4.0. Le 16 décembre 2026, une page dans Chrome a envoyé 8 Mio à un Galaxy S24+ en 34,5 à 38,3 s ; le 22 décembre, la page en ligne a envoyé 4 Mio puis 16 Mio au même téléphone, reçus avec un SHA-256 identique. La réception dans le navigateur est en ligne sur la page Essayer, en prototype expérimental."
       },
       "requirements": {
         "en": "A recent web browser. Nothing to install.",
@@ -438,7 +438,7 @@
         "fr": "Crates Rust"
       },
       "status": "experimental",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "summary": {
         "en": "Emission and reception libraries, in the repository. Unstable 0.x API, not published on crates.io. They re-export the current engine; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks.",
         "fr": "Bibliothèques d'émission et de réception, dans le dépôt. API 0.x instable, non publiées sur crates.io. Elles réexportent le moteur actuel ; le côté émission ne contient aucun code de réception et le côté réception aucun code d'émission, règle imposée par les contrôles du projet."
@@ -562,8 +562,8 @@
       "prototypes": [
         {
           "label": {
-            "en": "Reception in the browser (planned): an experimental prototype, not published",
-            "fr": "Réception dans le navigateur (visée) : un prototype expérimental, non publié"
+            "en": "Reception in the browser: an experimental prototype, online on the Try page",
+            "fr": "Réception dans le navigateur : un prototype expérimental, en ligne sur la page Essayer"
           },
           "paths": [
             "@web-receiver",

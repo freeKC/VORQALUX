@@ -1,18 +1,24 @@
 [package]
 name = "vq-p0"
 license = "Apache-2.0"
-description = "Format et émission du profil P0, hors E/S : géométrie P0/P1, motifs ArUco, Haar, modulateur, sRGB et disposition à l'écran"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-publish = false
+description = "P0 profile of VORQALUX, format and emission without I/O: geometry, ArUco markers, Haar layer, modulator, sRGB. Internal component of vorqalux-tx and vorqalux-rx."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["vorqalux", "aruco", "optical"]
+categories = ["encoding", "multimedia::images"]
+# Paquet crates.io (tools/publish-crates.sh) : sources seules, sans essais ni vecteurs.
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
 # Étape MIG-5 de docs/product/SDK_ARCHITECTURE.md § 17 : modules de format et d'émission sortis
 # de vq-phy, déplacés à l'identique ; vq-phy (réception P0) les réexporte sous leurs anciens
 # chemins. Aucune dépendance externe nouvelle (versions déjà épinglées dans le workspace).
 [dependencies]
 # Erreurs typées de la disposition à l'écran (srgb.rs) (MIT OR Apache-2.0).
-thiserror = "=2.0.21"
+thiserror = "2.0.21"
 
 # Feature (MIG-9e, règle DEP-6 de SDK_ARCHITECTURE.md § 5, décision A10 du § 20), active par
 # défaut : constructions natives inchangées.

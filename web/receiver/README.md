@@ -8,12 +8,16 @@ fichier n'est écrit qu'après « Recevoir » et n'est enregistré que par « En
 lien reçu est montré comme tel (§ 3). Le site d'un lien n'est contacté que si le visiteur clique sur
 « Ouvrir le lien » ; ce que cette garantie couvre est écrit au § 3.
 
-**Statut** : prototype de recherche. Reçu de bout en bout dans Chrome sans tête avec une fausse
-caméra (TEST, § 6). Aligné le 2026-12-23 sur Windows 0.3.2 et Android 0.3.5 (IND-I3-11) : petits
+**Statut** : prototype expérimental, en ligne depuis le 2026-12-28 sur la page Essayer de vorqalux.com
+(https://vorqalux.com/fr/essayer/#recevoir, https://vorqalux.com/try/#receive), sur décision du propriétaire ;
+ni archive sur GitHub, ni paquet npm publié. Contrôles passés sur le paquet mis en ligne :
+`node tools/web_rx.mjs controle` et `corpus`, code 0 ; `node tools/web_rx_page.mjs`, 73 contrôles sans échec.
+Reçu de bout en bout dans Chrome sans tête avec une fausse caméra (TEST, § 6). Aligné le 2026-12-23 sur Windows 0.3.2 et Android 0.3.5 (IND-I3-11) : petits
 contenus reçus sans attendre un chunk entier (ADR 0022), texte ou lien reçu montré comme tel
-(ADR 0019). Prototype non publié. L'essai physique du 2026-12-17 avait donné un fichier enregistré de
-0 octet ; l'enregistrement est corrigé depuis, et le nouvel essai est NOT RUN (§ 7, QUAL-WEB-03), comme
-tout essai sur appareil des deux ajouts du 2026-12-23.
+(ADR 0019). L'essai physique du 2026-12-17 avait donné un fichier enregistré de
+0 octet ; l'enregistrement est corrigé depuis, et le nouvel essai est NOT RUN (§ 7, QUAL-WEB-03) :
+aucune réception avec une vraie caméra n'a été mesurée depuis. Les deux ajouts du 2026-12-23 n'ont
+jamais été essayés sur un appareil.
 
 ## 1. Contenu
 
@@ -492,7 +496,8 @@ avertissement de faible résolution (la fausse caméra donne 1080 lignes) ; fich
 ## 7. Essai physique (procédure pour le pilote)
 
 Matériel : le portable (émetteur Web dans Chrome, ou application Windows), un téléphone Android
-(Galaxy S24+, Chrome) relié en USB, débogage USB actif.
+(Galaxy S24+, Chrome) relié en USB, débogage USB actif. Avec les réglages par défaut, la page en ligne
+(https://vorqalux.com/fr/essayer/#recevoir, depuis le 2026-12-28) dispense des étapes 1 et 2.
 
 1. Construire : `bash tools/build-web-rx.sh` ; servir le dossier affiché :
    `python -m http.server 8080 --bind 127.0.0.1 --directory DOSSIER`.

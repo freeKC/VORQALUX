@@ -57,16 +57,16 @@ head: demo
     <div>
       <p class="plate-label">Second mode</p>
       <h2 id="recv-title">Recevoir avec ce navigateur</h2>
-      <p>Dans l'autre sens : cette page filmera un écran qui émet, avec la caméra de l'appareil sur lequel elle est ouverte, et y reconstituera le fichier. Le décodage tournera en WebAssembly dans votre navigateur, les images de la caméra y seront traitées sans être envoyées nulle part, et le fichier ne sera gardé que si son SHA-256 correspond.</p>
-      <p>L'émetteur pourra être cette même page ouverte sur un autre ordinateur, ou l'application Android.</p>
-      <p class="scene-tag"><span class="tag tag-dev">En développement</span> Le composant de réception est en cours d'écriture ; ce cadre le proposera dès qu'il fonctionnera.</p>
+      <p>Dans l'autre sens : cette page filme un écran qui émet, avec la caméra de l'appareil sur lequel elle est ouverte, et y reconstitue le fichier. Le décodage tourne en WebAssembly dans votre navigateur, les images de la caméra y sont traitées sans être envoyées nulle part, et le fichier n'est gardé que si son SHA-256 correspond.</p>
+      <p>L'émetteur peut être cette même page ouverte sur un autre ordinateur, ou une application VORQALUX.</p>
+      <p class="scene-tag"><span class="tag tag-dev">Expérimental</span> Premier prototype, essayé jusqu'ici avec une caméra simulée. Pour un usage courant, préférez les applications.</p>
     </div>
     <div class="demo-stage">
     <div class="demo-frame demo-frame-receiver" data-component="vorqalux-receiver">
       <vorqalux-receiver lang="fr"></vorqalux-receiver>
       <div class="demo-fallback" role="status">
-        <p class="demo-fallback-title">La réception dans le navigateur n'est pas encore disponible sur ce site.</p>
-        <p>Une fois installée, elle n'emploiera la caméra que sur cette page et seulement après votre clic ; votre navigateur demandera d'abord l'autorisation.</p>
+        <p class="demo-fallback-title">Le récepteur ne s'est pas chargé dans ce navigateur.</p>
+        <p>Il a besoin de JavaScript et de WebAssembly. Il n'emploie la caméra que sur cette page et seulement après votre clic ; votre navigateur demande d'abord l'autorisation.</p>
         <noscript><p>Le récepteur a besoin de JavaScript et de WebAssembly.</p></noscript>
       </div>
     </div>

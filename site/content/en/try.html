@@ -57,16 +57,16 @@ head: demo
     <div>
       <p class="plate-label">Second mode</p>
       <h2 id="recv-title">Receive with this browser</h2>
-      <p>The other direction: this page will film a screen that is sending, with the camera of the device it is open on, and rebuild the file there. The decoding will run in WebAssembly inside your browser, the camera images will be processed there and sent nowhere, and the file will be kept only if its SHA-256 matches.</p>
-      <p>The sender will be able to be this same page open on another computer, or the Android application.</p>
-      <p class="scene-tag"><span class="tag tag-dev">In development</span> The receiving component is being written; this frame will offer it once it works.</p>
+      <p>The other direction: this page films a screen that is sending, with the camera of the device it is open on, and rebuilds the file there. The decoding runs in WebAssembly inside your browser, the camera images are processed there and sent nowhere, and the file is kept only if its SHA-256 matches.</p>
+      <p>The sender can be this same page open on another computer, or a VORQALUX application.</p>
+      <p class="scene-tag"><span class="tag tag-dev">Experimental</span> First prototype, tried so far with a simulated camera. For everyday use, prefer the applications.</p>
     </div>
     <div class="demo-stage">
     <div class="demo-frame demo-frame-receiver" data-component="vorqalux-receiver">
       <vorqalux-receiver lang="en"></vorqalux-receiver>
       <div class="demo-fallback" role="status">
-        <p class="demo-fallback-title">Receiving in the browser is not available on this site yet.</p>
-        <p>When it is, the camera will be used only on this page and only after you click; your browser will ask for permission first.</p>
+        <p class="demo-fallback-title">The receiver did not load in this browser.</p>
+        <p>It needs JavaScript and WebAssembly. It uses the camera only on this page and only after you click; your browser asks for permission first.</p>
         <noscript><p>The receiver needs JavaScript and WebAssembly.</p></noscript>
       </div>
     </div>

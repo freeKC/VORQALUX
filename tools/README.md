@@ -17,6 +17,8 @@ après `source tools/env.sh`.
 | `build-linux-packages.sh` | paquet `.deb` et archive `.tar.gz` de l'application pour Linux, dans des conteneurs ; son en-tête dit comment |
 | `build-macos-app.sh` | application macOS universelle et son image disque (sur un Mac, étapes `app`, `essai`, `dmg`, `controle` ; `apps/desktop/macos/README.md`) |
 | `build-web.sh`, `build-web-rx.sh` | paquets Web de l'émetteur et du récepteur |
+| `publish-crates.sh` | contrôle puis publication ordonnée des quatorze crates sur crates.io ; rien n'y est publié au 2026-12-28 |
+| `build-npm-packages.sh` | paquets npm `@vorqalux/tx` et `@vorqalux/rx`, assemblés depuis les paquets Web construits ; non publiés au 2026-12-28 |
 | `check_deps.py` | règles de dépendance DEP-1 à DEP-5 entre crates |
 | `check_sdk_docs.py`, `test_controles_sdk.py` | documentation des SDK (`docs/sdk/`) et ses essais négatifs |
 | `check_links.py`, `test_check_links.py` | liens, chemins et anciens chemins du dépôt, et leurs essais négatifs |

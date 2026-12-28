@@ -77,15 +77,15 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   of the Kotlin SDK since 2026-12-27, not tried on a device. Published on its own since
   2026-12-28, at ABI 3.3, as archives for Windows x64, Linux x86_64 and Intel Macs: GitHub release
   `capi-v3.3.0`.
-- Rust crates: still numbered 0.3.0, the number they took on 2026-12-13, although functions were
-  added and some values changed since then (entries below). To name a precise state of the crates,
-  use a tag or a commit, not this number.
+- Rust crates: 0.4.0 since 2026-12-28, prepared for crates.io and not published there (entry below).
+  They were numbered 0.3.0 from 2026-12-13 to 2026-12-28, although functions were added and some
+  values changed in between: to name a state of that period, use a tag or a commit, not this number.
 - Full check suite `tools/ci.sh`: passes on Linux (1,053 tests passed, 0 failed, 2026-12-17;
   the steps that need a headless browser, the desktop application and the JVM test of the
   Kotlin SDK are not run there) and on Windows.
-- Web receiver (`web/receiver`): prototype, not published. Saving the received file was fixed
-  on 2026-12-18 and has not been tried again on a real phone. Small contents and the text or link
-  screen were added on 2026-12-23, not tried on a device.
+- Web receiver (`web/receiver`): experimental prototype, online on vorqalux.com since 2026-12-28 (entry
+  below). Saving the received file was fixed on 2026-12-18; no reception with a real camera has been
+  measured since. Small contents and the text or link screen were added on 2026-12-23, not tried on a device.
 
 ### Decisions on 2026-12-20
 
@@ -107,6 +107,30 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
 
 ### Added
 
+- Web receiver online on 2026-12-28, as an experimental prototype, by decision of the project owner: the
+  `<vorqalux-receiver>` element (module interface 3) is served by vorqalux.com, on the Try page, section
+  "Receive with this browser" (https://vorqalux.com/try/#receive), and nowhere else: no GitHub release, no
+  npm package. Checks passed on the files put online: `tools/web_rx.mjs controle` and `corpus`, then
+  `tools/web_rx_page.mjs` (73 checks, headless Chrome, fake camera). Not run: a reception with a real camera
+  since saving the file was fixed on 2026-12-18.
+- Rust crates 0.4.0, prepared for crates.io on 2026-12-28; nothing is published there yet.
+  - `vorqalux-tx` and `vorqalux-rx`, and the twelve internal crates they are made of (`vq-content`,
+    `vq-p0`, `vq-wire`, `vq-softfec`, `vq-ff1`, `vq-fountain`, `vq-sched`, `vq-frame`, `vq-phy`,
+    `vq-fast`, `vq-rx`, `vq-sys`), have a description, a README and a license file. The internal crates
+    carry no stability promise of their own.
+  - One version for all the crates of the workspace, the two libraries included. The desktop
+    application, the web modules and the mobile applications keep their own. No function changes; the
+    version strings that the C libraries and the Android bridges report become 0.4.0.
+  - These fourteen crates no longer require exact versions of the common libraries (`serde`,
+    `serde_json`, `sha2`, `thiserror`, `rayon`, `png`, `libc`, `unicode-normalization`), so that they can
+    live with those of another project. `raptorq` and `fastcdc` stay exact. The versions built in this
+    repository do not change (`Cargo.lock`).
+  - `tools/publish-crates.sh` checks the packages, then publishes them in order.
+- npm packages `@vorqalux/tx` 0.4.0 (`<vorqalux-sender>`) and `@vorqalux/rx` 0.3.0
+  (`<vorqalux-receiver>`, experimental prototype), prepared on 2026-12-28 (`web/npm/`,
+  `tools/build-npm-packages.sh`); nothing is published on npm yet. They hold the same files as the
+  distribution folders. As before, the files must be served from the origin of the page: loading them
+  straight from a CDN does not work.
 - C interface: archives 3.3.0 published on 2026-12-28, GitHub release `capi-v3.3.0`
   (https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0), with a `SHA256SUMS` file. Still
   experimental (`VQ_ABI_EXPERIMENTAL` 1).
@@ -124,6 +148,16 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   1.0: its section 13 lists what is missing (the universal profile is not chosen, no second
   implementation, no conformance corpus, governance). Reviewed twice before publication (once from
   the text and the vectors alone, once against the code); never tried with a camera.
+- Candidate for the universal profile, 2026-12-28:
+  `docs/adr/0023-designation-du-profil-universel-candidat.md` (in French) and section 16 of the
+  draft specification. It keeps the fast types of the default signal of the released applications;
+  its universal type (cells of 8, 6 or 4 pixels with the strongest code), its module and its share
+  follow the size of the frame, under new proposed identifiers and a header that separates the
+  profile from its revision. The present signal cannot be the profile as it is: on a surface of 1280
+  x 720 pixels its most robust type carries about a quarter of the floor set in advance
+  (calculation). Older receivers will not read senders of the new profile. Texts and a calculation
+  only: no code changes, no application emits or reads the candidate, and nothing is qualified. The
+  ADR lists the physical sessions to hold, with their criteria, and the transition from FF1.
 - Kotlin SDK (`apps/android/sdk`; not published, not used by the Android application), 2026-12-28: it
   tells whether a received content is a file, a text or a link (ADR 0019).
   - `VorqaluxReceiver.deliveredContent()`, `DeliveredContent.classify(name, head)` and
@@ -150,8 +184,12 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   made by the real sender. They were run on Windows on their seeds and on pseudo-random mutations of
   them, without coverage guidance. The libFuzzer wrappers (`fuzz/fuzz_targets`) and `tools/fuzz.sh`,
   which need Linux and a nightly toolchain, were built and tried on Linux x86_64 the same day (26
-  wrappers built; two short runs). A first campaign was started on 2026-12-28; its results are not
-  recorded yet. The threat model is `docs/security/THREAT_MODEL.md` (in French).
+  wrappers built; two short runs). A first campaign ran on 2026-12-28: 26 targets, 1,800 seconds and 8
+  processes each, on one shared Linux x86_64 machine. It found no defect of the product; two targets
+  reported inputs that were defects of the targets themselves (`fontaine`, `merkle`), fixed and run
+  again without a finding. Six slow targets made fewer than a million executions, and code coverage
+  was not measured. Report: `research/reports/FUZZING_campagne_2026-12-28.md` (in French). The threat
+  model is `docs/security/THREAT_MODEL.md` (in French).
 - C interface: `tools/build-capi-archive.sh` builds an archive to link a C program without the
   repository, 2026-12-28. It holds `vorqalux_rx` and `vorqalux_tx` for the host machine, `vorqalux.h`,
   the two C examples, a README, the license, the third-party notices of each library and

@@ -1,11 +1,17 @@
 [package]
 name = "vq-frame"
 license = "Apache-2.0"
-description = "Contrats d'image VORQALUX : métadonnées et bail d'une image de caméra, source factice, rejeu PNG"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-publish = false
+description = "Camera image contracts of VORQALUX: image metadata and lease, synthetic source, PNG replay. Internal component of vorqalux-rx."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["vorqalux", "camera", "frame"]
+categories = ["multimedia::images"]
+# Paquet crates.io (tools/publish-crates.sh) : sources seules, sans essais ni vecteurs.
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
 # Étape MIG-2 de docs/product/SDK_ARCHITECTURE.md § 17 : déplacement à l'identique de
 # crates/phy/src/frame.rs et frame/ ; vq-phy dépend de cette crate et la réexporte sous
@@ -13,9 +19,9 @@ publish = false
 # (std::fs) : feature `png` depuis MIG-9a (DEP-3 l'admet comme `fs`).
 [dependencies]
 # Erreurs typées (MIT OR Apache-2.0, même version que vq-phy).
-thiserror = "=2.0.21"
+thiserror = "2.0.21"
 # Lecture des PNG de ReplaySource (MIT OR Apache-2.0, même version que vq-phy), facultative.
-png = { version = "=0.18.1", optional = true }
+png = { version = "0.18.1", optional = true }
 
 # Features (MIG-9a, SDK_ARCHITECTURE.md § 17 et § 20, A10), active par défaut :
 #   png : source de rejeu `ReplaySource` (dossier de PNG, lecture de fichiers) ; sans elle,

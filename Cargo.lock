@@ -2318,7 +2318,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vorqalux-capi-rx"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cc",
  "jni",
@@ -2333,7 +2333,7 @@ dependencies = [
 
 [[package]]
 name = "vorqalux-capi-tx"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cc",
  "jni",
@@ -2378,7 +2378,7 @@ dependencies = [
 
 [[package]]
 name = "vorqalux-examples"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "tempfile",
  "vorqalux-rx",
@@ -2387,7 +2387,7 @@ dependencies = [
 
 [[package]]
 name = "vorqalux-lab"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "clap",
  "png",
@@ -2410,7 +2410,7 @@ dependencies = [
 
 [[package]]
 name = "vorqalux-rx"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rayon",
  "serde",
@@ -2431,7 +2431,7 @@ dependencies = [
 
 [[package]]
 name = "vorqalux-tx"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rayon",
  "serde",
@@ -2448,18 +2448,18 @@ dependencies = [
 
 [[package]]
 name = "vq-abi"
-version = "0.3.0"
+version = "0.4.0"
 
 [[package]]
 name = "vq-capi"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "vq-abi",
 ]
 
 [[package]]
 name = "vq-content"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "fastcdc",
  "serde_json",
@@ -2469,7 +2469,7 @@ dependencies = [
 
 [[package]]
 name = "vq-fast"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rayon",
  "vq-ff1",
@@ -2480,7 +2480,7 @@ dependencies = [
 
 [[package]]
 name = "vq-ff1"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rayon",
  "vq-p0",
@@ -2490,7 +2490,7 @@ dependencies = [
 
 [[package]]
 name = "vq-ffi"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "jni",
  "png",
@@ -2511,7 +2511,7 @@ dependencies = [
 
 [[package]]
 name = "vq-ffi-tx"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "jni",
  "serde",
@@ -2525,7 +2525,7 @@ dependencies = [
 
 [[package]]
 name = "vq-fountain"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "raptorq",
  "thiserror 2.0.21",
@@ -2533,7 +2533,7 @@ dependencies = [
 
 [[package]]
 name = "vq-frame"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "png",
  "thiserror 2.0.21",
@@ -2541,7 +2541,7 @@ dependencies = [
 
 [[package]]
 name = "vq-p0"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
  "thiserror 2.0.21",
@@ -2549,7 +2549,7 @@ dependencies = [
 
 [[package]]
 name = "vq-phy"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rayon",
  "serde_json",
@@ -2562,7 +2562,7 @@ dependencies = [
 
 [[package]]
 name = "vq-replay"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
  "vq-frame",
@@ -2570,7 +2570,7 @@ dependencies = [
 
 [[package]]
 name = "vq-rx"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2587,7 +2587,7 @@ dependencies = [
 
 [[package]]
 name = "vq-sched"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "sha2",
  "thiserror 2.0.21",
@@ -2600,7 +2600,7 @@ dependencies = [
 
 [[package]]
 name = "vq-sim"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "png",
  "rand_chacha",
@@ -2613,7 +2613,7 @@ dependencies = [
 
 [[package]]
 name = "vq-softfec"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rayon",
  "sha2",
@@ -2623,14 +2623,14 @@ dependencies = [
 
 [[package]]
 name = "vq-sys"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "vq-webcam-rx"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "libc",
  "serde_json",
@@ -2641,7 +2641,7 @@ dependencies = [
 
 [[package]]
 name = "vq-wire"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "reed-solomon",
  "serde_json",

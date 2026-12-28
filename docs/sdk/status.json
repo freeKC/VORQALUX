@@ -18,7 +18,7 @@
         "fr": "Rust : vorqalux-tx, vorqalux-rx"
       },
       "doc": "rust.md",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "emission": {
         "status": "experimental",
         "summary": {
@@ -132,10 +132,10 @@
         }
       },
       "reception": {
-        "status": "in_progress",
+        "status": "experimental",
         "summary": {
-          "en": "A prototype receiver in the repository, not published: a page that decodes the camera images in WebAssembly. It receives end to end in a headless Chrome with a fake camera (TEST). Saving the file was fixed on 2026-12-18 and has not been tried again on a real phone. Since 2026-12-23: small files received without waiting for a whole chunk, a received text or link shown as such (TEST, headless Chrome with a fake camera; not tried on a device).",
-          "fr": "Un prototype de récepteur dans le dépôt, non publié : une page qui décode les images de la caméra en WebAssembly. Il reçoit de bout en bout dans un Chrome sans tête avec une fausse caméra (TEST). L'enregistrement du fichier, corrigé le 2026-12-18, n'a pas été réessayé sur un vrai téléphone. Depuis le 2026-12-23 : petits fichiers reçus sans attendre un chunk entier, texte ou lien reçu montré comme tel (TEST, Chrome sans tête avec une fausse caméra ; pas essayé sur un appareil)."
+          "en": "A prototype receiver, online since 2026-12-28 on the Try page of vorqalux.com only (no GitHub release, no npm package): a page that decodes the camera images in WebAssembly. It receives end to end in a headless Chrome with a fake camera (TEST). Saving the file was fixed on 2026-12-18; no reception with a real camera has been measured since. Since 2026-12-23: small files received without waiting for a whole chunk, a received text or link shown as such (TEST, headless Chrome with a fake camera; not tried on a device).",
+          "fr": "Un prototype de récepteur, en ligne depuis le 2026-12-28 sur la seule page Essayer de vorqalux.com (ni release GitHub, ni paquet npm) : une page qui décode les images de la caméra en WebAssembly. Il reçoit de bout en bout dans un Chrome sans tête avec une fausse caméra (TEST). L'enregistrement du fichier a été corrigé le 2026-12-18 ; aucune réception avec une vraie caméra n'a été mesurée depuis. Depuis le 2026-12-23 : petits fichiers reçus sans attendre un chunk entier, texte ou lien reçu montré comme tel (TEST, Chrome sans tête avec une fausse caméra ; pas essayé sur un appareil)."
         }
       },
       "paths": [

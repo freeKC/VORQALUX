@@ -53,7 +53,8 @@ measurement; the units given below come from them.
 ADR 0015 names classes of senders and receivers for a future universal profile, in particular a
 minimal sender with an emission surface of 1280 x 720 physical pixels at 60 Hz. The mandatory
 classes of receivers are still to be decided after measurements. FF1 defines no minimal class: this
-draft requires none.
+draft requires none. The candidate of [Section 16](16-universal-profile.md) is sized for that minimal
+sender.
 
 A frame can be valid and yet unreadable by a given camera. With the default settings of the phone
 applications, a camera that resolves only the cells of 6 pixels receives the states of type `c6:0`

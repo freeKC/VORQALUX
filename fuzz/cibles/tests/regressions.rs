@@ -28,3 +28,18 @@ fn fontaine_suite_de_symboles_pres_du_dernier_identifiant() {
         0x02, 0x01, 0x00, 0x00, 0x35, 0x80, 0x09, 0x05, 0x8b, 0x3d, 0x00, 0x01, 0xff, 0xff, 0xff, 0xff,
     ]);
 }
+
+/// 2026-12-28, `merkle`, première campagne guidée par la couverture : défaut de la CIBLE, pas du
+/// produit. La cible exigeait que toute preuve tirée de l'entrée soit refusée ; le fuzzer a présenté
+/// la racine elle-même comme feuille, sans preuve et à l'index 0, ce que la primitive `verify_proof`
+/// admet à juste titre (arbre sans étage). Le produit n'y arrive pas : `verify_record` tient la
+/// profondeur du manifeste et calcule la feuille à partir des octets. Propriété précisée dans
+/// `fuzz/cibles/src/contenu.rs` ; entrée telle que trouvée.
+#[test]
+fn merkle_racine_presentee_comme_feuille() {
+    vq_fuzz_cibles::cible_merkle(&[
+        0x04, 0x00, 0x00, 0x00, 0x46, 0x0a, 0xbf, 0x24, 0xea, 0xbb, 0x23, 0x6d, 0x3a, 0x41, 0x11, 0x99,
+        0x8f, 0xa0, 0x0a, 0x7b, 0x32, 0xc0, 0x43, 0x80, 0x76, 0x2f, 0x58, 0x14, 0x95, 0x6e, 0xcf, 0x91,
+        0xdd, 0xf3, 0x1b, 0x7e,
+    ]);
+}

@@ -10,8 +10,10 @@ refinement: a block of unknown type is refused alone, and the rest of the state 
 
 For every *future* normative format, ADR 0014 (section 3.1) sets the principle: each flag, type or
 extension is declared either **critical** (unknown: clean refusal) or **ignorable** (unknown:
-ignored, without effect on decoding), and an unknown type of block is ignored. The format that will
-apply it is not written ([Section 13](13-path-to-1.0.md)).
+ignored, without effect on decoding), and an unknown type of block is ignored. The candidate
+universal profile applies it to its on-screen header
+([Section 16.3](16-universal-profile.md#163-on-screen-header)); the format for the manifest is not
+written ([Section 13](13-path-to-1.0.md)).
 
 ## 10.2 Rules of attribution
 
@@ -36,7 +38,8 @@ is in the governance of the protocol ([Section 13](13-path-to-1.0.md)):
 ## 10.3 Identifiers in service
 
 This table is a copy for the reader. Until public registries exist, the registry is ADR 0014,
-section 2, and it prevails. This draft attributes no identifier. "In order" means that the smallest
+section 2, and it prevails. This draft attributes no identifier; the values proposed for the candidate
+universal profile are in [Section 16.8](16-universal-profile.md#168-proposed-registries). "In order" means that the smallest
 free value is taken first.
 
 | Space | Attributed (frozen) | Experimental | Reserved to the normative track | Private use | Forbidden |

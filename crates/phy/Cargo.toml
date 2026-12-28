@@ -1,26 +1,32 @@
 [package]
 name = "vq-phy"
 license = "Apache-2.0"
-description = "Couche physique VORQALUX, réception P0 : démodulateur P0 (détection, homographie, échantillonnage, étalonnage) ; réexporte le format et l'émission P0 de vq-p0 et les contrats d'acquisition de vq-frame"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-publish = false
+description = "Reception of the P0 profile of VORQALUX: marker detection, homography, sampling, calibration, demodulation. Internal component of vorqalux-rx."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["vorqalux", "aruco", "homography", "demodulation"]
+categories = ["computer-vision"]
+# Paquet crates.io (tools/publish-crates.sh) : sources seules, sans essais ni vecteurs.
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
 [dependencies]
 # Paquets V1, Reed-Solomon RS(96,60) et CRC32C du démodulateur (crate interne).
-vq-wire = { path = "../wire" }
+vq-wire = { version = "=0.4.0", path = "../wire" }
 # Contrats d'image (crate interne, MIG-2) : réexportée sous vq_phy::frame. Feature png de vq-frame
 # transmise par celle de vq-phy depuis MIG-9e (MIG-9a l'imposait ici) : vq_phy::frame::ReplaySource,
 # employé par la CLI (framedir.rs) et les tests.
-vq-frame = { path = "../vq-frame", default-features = false }
+vq-frame = { version = "=0.4.0", path = "../vq-frame", default-features = false }
 # Format et émission P0 (crate interne, MIG-5) : profile, aruco, haar, modulator, srgb, p1,
 # réexportés sous leurs anciens chemins vq_phy::…. Feature experimental (P1) transmise par celle de
 # vq-phy (MIG-9e) : défaut désactivé ici.
-vq-p0 = { path = "../vq-p0", default-features = false }
+vq-p0 = { version = "=0.4.0", path = "../vq-p0", default-features = false }
 # Parallélisme optionnel par tuile du démodulateur (MIT OR Apache-2.0, même version que vq-sim),
 # facultatif depuis MIG-9d (feature rayon).
-rayon = { version = "=1.12.0", optional = true }
+rayon = { version = "1.12.0", optional = true }
 
 # Features (MIG-9d, SDK_ARCHITECTURE.md § 17 et § 20, A7 et A10), actives par défaut : constructions
 # natives inchangées ; WebAssembly mono-fil par `default-features = false`.

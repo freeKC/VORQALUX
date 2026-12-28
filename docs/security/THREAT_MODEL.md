@@ -1,9 +1,10 @@
 # Modèle de menace de VORQALUX
 
 Date : 2026-12-28. Ligne de backlog : `IND-I5-04`. Document interne, en français, tiré du code à cette
-date ; chaque protection citée renvoie à du code et, quand il y en a un, à un essai. La campagne de
-fuzzing guidée par la couverture n'a **pas** eu lieu à cette date : les cibles existent
-([`fuzz/README.md`](../../fuzz/README.md)), leurs essais stables ont tourné, rien de plus.
+date ; chaque protection citée renvoie à du code et, quand il y en a un, à un essai. Une première
+campagne de fuzzing guidée par la couverture a eu lieu le 2026-12-28, 30 minutes par cible
+([rapport](../../research/reports/FUZZING_campagne_2026-12-28.md)) : aucun défaut du produit trouvé ; ses
+limites sont dites dans le rapport. Les cibles sont décrites dans [`fuzz/README.md`](../../fuzz/README.md).
 
 ## 1. Ce que le produit garantit, et ce qu'il ne garantit pas
 
@@ -135,7 +136,9 @@ la main au navigateur, qui, lui, contacte le site.
 7. **Code tiers sur le chemin hostile** : `raptorq`, `serde_json`, `sha2`, `unicode-normalization`,
    `zune-jpeg` sous Linux, et les décodeurs vidéo du système. Versions épinglées ; pas de veille des
    vulnérabilités automatisée dans le dépôt.
-8. **Surfaces sans cible** du § 3, et campagne guidée par la couverture à faire.
+8. **Surfaces sans cible** du § 3 ; campagne guidée par la couverture courte (30 minutes par cible, une
+   fois) et taux de couverture du code non mesuré
+   ([rapport](../../research/reports/FUZZING_campagne_2026-12-28.md)).
 9. **Lien** : un domaine trompeur mais bien formé (`banque.example.autre.example`) n'est pas signalé
    (limite écrite de l'ADR 0019).
 

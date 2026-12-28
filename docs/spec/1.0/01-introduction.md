@@ -37,7 +37,8 @@ binding. Section 9, Sections 13 and 14 and the annexes are informative, and cont
 **Force of the requirements.** The requirements bind an implementation that claims to implement this
 draft. Those of Section 5 describe an experimental historical profile: they state what is necessary
 to interoperate with the released applications, and create no conformance to a public profile, which
-does not exist yet (ADR 0014, sections 1 and 3.4).
+does not exist yet (ADR 0014, sections 1 and 3.4). Those of Section 16 (`UP-n`) bind only an
+implementation that claims the candidate universal profile.
 
 An implementation that departs from a SHOULD is expected to document the reason (ADR 0014, section
 3.4).

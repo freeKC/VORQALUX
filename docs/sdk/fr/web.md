@@ -3,8 +3,8 @@
 Avec l'élément `<vorqalux-sender>`, une page web envoie un fichier choisi par le visiteur vers un
 téléphone équipé de VORQALUX : quatre fichiers statiques à servir, deux balises dans la page, rien
 côté serveur. L'élément est dans la ligne principale du dépôt depuis le 2026-12-16 (`web/sender/`,
-module construit depuis `crates/web-tx`). La réception dans un navigateur n'est qu'un prototype,
-non publié.
+module construit depuis `crates/web-tx`). La réception dans un navigateur est un prototype
+expérimental, en ligne sur la page Essayer de vorqalux.com depuis le 2026-12-28.
 
 [Vue d'ensemble](index.md) · [Rust](rust.md) · [C et C++](c-cpp.md) · [Android](android.md) · Web ·
 [Autres plateformes](other-platforms.md) · [Protocole](protocol.md) · [Référence](reference.md)
@@ -28,8 +28,9 @@ Galaxy S24+ tenu à la main (application 0.3.4) a reçu trois fichiers envoyés 
 ligne, une fois chacun, avec le bon SHA-256 : 4 Mio en « Rapide », 16 Mio après un arrêt puis une
 reprise, 4 Mio en « Standard ». La vitesse `webcam` n'a pas encore été reçue depuis un navigateur.
 
-La réception dans un navigateur n'est pas publiée : un prototype est dans le dépôt (voir plus bas).
-Les noms de paquets `@vorqalux/tx` et `@vorqalux/rx` sont prévus et non publiés.
+Le récepteur est en ligne sur le site, en prototype expérimental ; il n'a pas d'archive publiée (voir plus bas).
+Deux paquets npm, `@vorqalux/tx` 0.4.0 et `@vorqalux/rx` 0.3.0, sont préparés dans le dépôt (`web/npm/`) et
+non publiés.
 
 ## Le construire
 
@@ -220,20 +221,23 @@ nuit peuvent changer les niveaux de gris ; personne ne l'a vérifié.
 
 ## Recevoir dans un navigateur
 
-Un prototype est dans le dépôt, non publié : l'élément `<vorqalux-receiver>` (`web/receiver/`)
-et son module WebAssembly (`crates/web-rx`). Il lit la caméra par `getUserMedia`, décode dans un
-Worker et demande l'accord avant d'écrire le fichier. Il reçoit de bout en bout dans un Chrome
+Un prototype expérimental est dans le dépôt : l'élément `<vorqalux-receiver>` (`web/receiver/`)
+et son module WebAssembly (`crates/web-rx`). Depuis le 2026-12-28, il est en ligne sur
+https://vorqalux.com/fr/essayer/#recevoir, et là seulement. Il lit la caméra par
+`getUserMedia`, décode dans un Worker et demande l'accord avant d'écrire le fichier. Il reçoit de bout en bout dans un Chrome
 sans tête avec une fausse caméra (TEST). Sous Node, sur le poste de développement, une image
 3840 × 2160 coûte de 60 à 93 ms de calcul ; sur un téléphone, rien n'est mesuré. L'enregistrement
-du fichier reçu a été corrigé le 2026-12-18 et n'a pas été réessayé sur un vrai téléphone.
+du fichier reçu a été corrigé le 2026-12-18 ; aucune réception avec une vraie caméra n'a été mesurée
+depuis (NOT RUN).
 
 Depuis le 2026-12-23, le prototype suit les applications sur deux points, essayés seulement dans un
 Chrome sans tête avec une fausse caméra (TEST), sur aucun appareil. Un petit fichier est reconstruit
 sans attendre un chunk entier ([ADR 0022](../../adr/0022-petits-contenus-bourrage-connu.md)). Un texte
 ou un lien reçu est montré comme tel, reconnu par la même règle du cœur que sous Android et Windows
 ([ADR 0019](../../adr/0019-textes-et-liens-partages.md)) : « Copier », ou « Ouvrir le lien » dans un
-nouvel onglet, sur un clic seulement ; le fichier reste enregistrable. L'interface du module passe à 2 :
-le `.js` et le `.wasm` se remplacent ensemble ; attributs et événements ne changent pas.
+nouvel onglet, sur un clic seulement ; le fichier reste enregistrable. L'interface du module, passée à 2 ce
+jour-là, est la 3 depuis le 2026-12-28 : le `.js` et le `.wasm` se remplacent ensemble ;
+attributs et événements ne changent pas.
 
 `web/receiver/README.md` fait foi pour le prototype.
 

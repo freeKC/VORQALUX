@@ -1,11 +1,17 @@
 [package]
 name = "vq-ff1"
 license = "Apache-2.0"
-description = "Format FF1 (ADR 0012) et rendu d'un état, hors E/S : géométrie, bandeau, programme de types, blocs, rendu ; trame lab-frame v2 (grille, bandeau, permutation, générateur)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-publish = false
+description = "FF1 format of VORQALUX and rendering of one state, without I/O: geometry, banner, type program, blocks. Internal component of vorqalux-tx and vorqalux-rx."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["vorqalux", "ldpc", "optical", "barcode"]
+categories = ["encoding", "multimedia::images"]
+# Paquet crates.io (tools/publish-crates.sh) : sources seules, sans essais ni vecteurs.
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
 # Étape MIG-4 de docs/product/SDK_ARCHITECTURE.md § 17 : modules de format sortis de vq-fast,
 # déplacés à l'identique ; vq-fast les réexporte sous leurs anciens chemins. Aucune dépendance
@@ -13,15 +19,15 @@ publish = false
 [dependencies]
 # SplitMix64 et générateur (permutation π, pilotes, bourrage), codes LDPC des blocs (crate interne).
 # Feature experimental transmise par celle de vq-ff1 (MIG-9e) : défaut désactivé ici.
-vq-softfec = { path = "../softfec", default-features = false }
+vq-softfec = { version = "=0.4.0", path = "../softfec", default-features = false }
 # CRC32C et Reed-Solomon RS(32,24) des bandeaux (crate interne).
-vq-wire = { path = "../wire" }
+vq-wire = { version = "=0.4.0", path = "../wire" }
 # Motifs des marqueurs ArUco 0..3 du rendu (crate interne) : vq-p0 depuis MIG-5 (plus vq-phy).
 # Feature experimental (P1) transmise par celle de vq-ff1 (MIG-9e) : défaut désactivé ici.
-vq-p0 = { path = "../vq-p0", default-features = false }
+vq-p0 = { version = "=0.4.0", path = "../vq-p0", default-features = false }
 # Rendu FF1 en parallèle (MIT OR Apache-2.0, même version que vq-fast), facultatif depuis MIG-9a
 # (feature rayon).
-rayon = { version = "=1.12.0", optional = true }
+rayon = { version = "1.12.0", optional = true }
 
 # Features (MIG-9a, SDK_ARCHITECTURE.md § 17 et § 20, A7 et A10), actives par défaut : constructions
 # natives inchangées ; WebAssembly et cœur sans fil ni horloge par `default-features = false`.

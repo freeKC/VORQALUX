@@ -4,8 +4,14 @@ license = "Apache-2.0"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-publish = false
-description = "Adaptateur RaptorQ RFC 6330 (crate raptorq) pour les records VORQALUX : T=256, Z=1, N=1, Al=4, SBN=0"
+description = "RaptorQ (RFC 6330) adapter for VORQALUX, over the raptorq crate, with fixed parameters. Internal component of vorqalux-tx and vorqalux-rx."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["vorqalux", "raptorq", "fountain-code", "fec"]
+categories = ["encoding", "algorithms"]
+# Paquet crates.io (tools/publish-crates.sh) : sources seules, sans essais ni vecteurs.
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
 [dependencies]
 # Apache-2.0. Version exacte épinglée : l'adaptateur s'appuie sur des détails vérifiés dans les

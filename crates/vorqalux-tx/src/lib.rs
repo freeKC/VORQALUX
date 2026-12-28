@@ -1,128 +1,73 @@
-//! # `vorqalux-tx` : façade d'émission VORQALUX
+#![doc = include_str!("../README.md")]
 //!
-//! **Prototype de recherche. API 0.x instable.** Cette crate est l'étape MIG-1b du plan de
-//! migration (`docs/product/SDK_ARCHITECTURE.md` § 17) : elle **réexporte** le moteur d'émission
-//! existant, par une liste blanche explicite, sans aucun code propre. Aucun format, aucun
-//! identifiant, aucun algorithme ni aucun comportement d'émission n'est changé : appeler un
-//! élément par la façade revient exactement à l'appeler dans sa crate d'origine (mêmes types,
-//! pas d'enveloppe). Depuis l'étape MIG-8c, elle porte en outre, hors liste blanche, le runtime
-//! d'émission EXPÉRIMENTAL et INSTABLE de l'émetteur de bureau ([`runtime`], ancien moteur de
-//! `apps/desktop`).
+//! # Détail de l'API (en français)
+//!
+//! La façade **réexporte** le moteur d'émission par une liste blanche explicite, sans enveloppe :
+//! les types sont ceux des crates internes. Elle y ajoute, hors liste blanche, le runtime
+//! d'émission EXPÉRIMENTAL et INSTABLE de l'application de bureau ([`runtime`]).
 //!
 //! Transfert écran vers caméra, sans canal de retour : l'émetteur est aveugle, rien ici ne
 //! dépend d'un récepteur ni n'en reflète la progression ; aucun accès réseau. La façade produit
 //! des **tampons CPU** (image de luminance FF1, canvas sRGB 8 bits P0) : l'affichage (fenêtre,
 //! GPU, cadence de l'écran) reste à l'application.
 //!
-//! Le paquet de l'application de bureau, qui portait ce nom jusqu'à MIG-1b, s'appelle désormais
-//! `vorqalux-desktop` ; son binaire, qui gardait le nom `vorqalux-tx`, s'appelle `vorqalux`
-//! depuis le renommage IND-I2-13 (`SDK_ARCHITECTURE.md` § 15).
-//!
 //! ## Profils expérimentaux
 //!
-//! Les profils optiques P0 et FF1 (y compris la révision FF1-H, sessions à types mêlés) sont
-//! **EXPÉRIMENTAUX HISTORIQUES** (ADR 0014 § 1) : leurs identifiants sont gelés (par exemple la
-//! version `0xF1` du bandeau FF1), ils restent rejouables, mais **aucun n'est normatif ni
-//! stabilisé**. Les codes LDPC 4 à 6 ne sont admis qu'avec
+//! FF1 (y compris sa révision FF1-H, sessions à types mêlés) est le signal des applications. P0,
+//! plus ancien, reste exposé ; les applications ne l'emploient plus. Leurs identifiants sont gelés
+//! (par exemple la version `0xF1` du bandeau FF1), mais **aucun des deux n'est normatif ni
+//! stabilisé**. Les codes LDPC 4 à 6, expérimentaux, ne sont admis qu'avec
 //! [`ff1::Ff1CodeSet::WithExperimental`]. Le transport commun (manifeste V1, Merkle, SHA-256
-//! final) est provisoire, candidat à la voie normative. La famille de reconstruction actuelle
-//! (RaptorQ, seule implémentée) n'est exposée par aucun type de `vq-fountain` ni de la crate
-//! `raptorq` (ADR 0017 § 3.3), mais elle reste visible : nom `esi` de l'identifiant de symbole
-//! (`TxSession::symbols_into`, [`wire::PacketV1`]), identifiant de famille du manifeste V1
-//! ([`wire::ManifestV1`]`::FEC_RAPTORQ` = 1, gelé), variante `TxError::Fountain` (son erreur,
-//! `FountainError`, n'est pas nommable par la façade).
+//! final) est provisoire. La famille de reconstruction actuelle (RaptorQ, seule implémentée) n'est
+//! exposée par aucun type de `vq-fountain` ni de la crate `raptorq`, mais elle reste visible : nom
+//! `esi` de l'identifiant de symbole (`TxSession::symbols_into`, [`wire::PacketV1`]), identifiant de
+//! famille du manifeste V1 ([`wire::ManifestV1`]`::FEC_RAPTORQ` = 1, gelé), variante
+//! `TxError::Fountain` (son erreur, `FountainError`, n'est pas nommable par la façade).
 //!
 //! ## Liste blanche
 //!
 //! | Chemin | Contenu | Origine |
 //! |---|---|---|
 //! | racine | session d'émission persistante : [`TxSession`], [`TxConfig`], [`PolicyChoice`], géométrie d'ordonnancement ([`Geometry`]), compteurs, erreurs | `vq-sched` |
-//! | [`content`] | source d'émission (trait `Source`, identité `SourceStamp`, contenu en mémoire `MemorySource`, depuis MIG-9b), fichier préparé et erreurs de contenu remontées par la session (fichier modifié pendant l'émission) | `vq-content` |
+//! | [`content`] | source d'émission (trait `Source`, identité `SourceStamp`, contenu en mémoire `MemorySource`), fichier préparé et erreurs de contenu remontées par la session (fichier modifié pendant l'émission) | `vq-content` |
 //! | [`wire`] | paquets V1 et manifeste V1 produits par la session | `vq-wire` |
+//! | [`ff1`] | FF1 et FF1-H (EXPÉRIMENTAUX) : carrousel et producteur d'états, format, géométrie, programme de types, bandeau, rendu des états, jeu de codes LDPC admis (`Ff1CodeSet`) | `vq-sched`, `vq-ff1` |
 //! | [`p0`] | P0 (EXPÉRIMENTAL) : voies, diffuseur et horloge de présentation, pré-calcul borné à fil, modulateur, disposition à l'écran, constantes du canvas | `vq-sched`, `vq-p0` |
-//! | [`ff1`] | FF1 et FF1-H (EXPÉRIMENTAUX) : carrousel et producteur d'états, format, géométrie, programme de types, bandeau, rendu des états, jeu de codes LDPC admis (`Ff1CodeSet`) | `vq-sched`, `vq-ff1` (`Ff1CodeSet` : `vq-softfec`, réexporté par `vq-ff1`) |
-//! | [`runtime`] (hors liste blanche) | runtime d'émission EXPÉRIMENTAL et INSTABLE : cadence, pré-calcul et rendu FF1 à fils, comptes de présentation, journaux d'émission JSON, chemins hors écran (`--offscreen`, `simulate`), moteur de l'émission tirée par l'hôte (`runtime::host`) ; interface interne de l'émetteur de bureau, des liaisons JNI et C | code propre depuis MIG-8c (ancien moteur de `apps/desktop`) ; `runtime::host` depuis MIG-10b (ancien cœur de `vq-ffi-tx`) |
+//! | [`runtime`] (hors liste blanche) | runtime d'émission EXPÉRIMENTAL et INSTABLE : cadence, pré-calcul et rendu FF1 à fils, comptes de présentation, journaux d'émission JSON, chemins hors écran, moteur de l'émission tirée par l'hôte (`runtime::host`) ; interface interne des applications et des liaisons JNI et C | code propre |
 //!
-//! Critère de la liste : ce qu'un intégrateur d'émission emploie aujourd'hui dans le dépôt
-//! (émetteur de bureau `apps/desktop` : session, diffusion P0, producteur et rendu FF1, chemin
-//! hors écran ; émetteur synthétique `fastsynth` et exports de la CLI `apps/cli` ; régénération
-//! des états de `crates/fast/labreplay/src/ff1ref.rs`), et les types nécessaires pour nommer
-//! leurs résultats. Des types restent atteignables par les champs et les méthodes sans être
-//! nommables par la façade (politiques d'ordonnancement concrètes et leur état, `PolicyKind`,
-//! `LaneState`, entrées de programme FF1, permutation et disposition de la géométrie FF1,
-//! `FountainError`) : seules les valeurs par défaut et les chemins des appelants actuels sont
-//! prévus.
+//! Des types restent atteignables par les champs et les méthodes sans être nommables par la
+//! façade (politiques d'ordonnancement concrètes et leur état, `PolicyKind`, `LaneState`, entrées
+//! de programme FF1, permutation et disposition de la géométrie FF1, `FountainError`) : seules
+//! les valeurs par défaut sont prévues.
 //!
 //! **Pas exposé** : la réception (démodulateur P0, détection, récepteur et front FF1,
-//! étalonnage, décodeurs LDPC, récepteur logique `vq-rx`), les politiques d'ordonnancement
-//! concrètes et le banc logique `packet_sim`, l'adaptateur RaptorQ, P1 et `BulkV2`, le générateur
-//! `labgen`, les fonctions internes du format FF1 (brouillage, flux du générateur, mire) ; les
-//! types de format réexportés ([`wire::PacketV1`], [`wire::ManifestV1`], [`ff1::Ff1Header`])
-//! gardent toutefois leurs analyseurs, qui servent aussi à la réception. Les crates internes
-//! restent accessibles directement aux outils de recherche, qui ne passent pas par cette façade.
-//!
-//! **Caché** (`#[doc(hidden)]`, module `interne`) : aides du calcul de cadence de l'émetteur de
-//! bureau (tranche de la fenêtre conjointe, période du manifeste), que `runtime::cadence` importe
-//! directement de `vq-sched`. Aucune promesse : ces chemins peuvent disparaître sans préavis.
+//! étalonnage, décodeurs LDPC, récepteur logique), les politiques d'ordonnancement concrètes,
+//! l'adaptateur RaptorQ, les fonctions internes du format FF1. Les types de format réexportés
+//! ([`wire::PacketV1`], [`wire::ManifestV1`], [`ff1::Ff1Header`]) gardent toutefois leurs
+//! analyseurs, qui servent aussi à la réception.
 //!
 //! ## Ce que la façade ne fait pas encore
 //!
-//! - Aucune des API proposées par `docs/product/PUBLIC_API_DESIGN.md` (`TxConfig` public unifié,
-//!   événements, recommandations d'affichage, codes d'erreur numériques stables) n'existe : seule
-//!   l'API interne actuelle est réexportée. La source d'émission est le trait interne
-//!   [`content::Source`] de MIG-9b (fichier, [`content::MemorySource`] ou source de l'hôte,
-//!   émise par [`TxSession::from_source`]), pas encore le type `Source` proposé.
-//! - Runtime d'émission : descendu ici à MIG-8c ([`runtime`]) tel qu'il était dans l'application
-//!   de bureau, sans API stable ; horloge, crochet de démarrage des fils et identité du logiciel
-//!   sont fournis par l'hôte ([`runtime::TxPlatform`]) ; la fenêtre, le GPU et la présentation
-//!   restent dans l'application, et la façade ne dépend pas d'elle.
-//! - Deux features Cargo seulement, actives par défaut : `threads` (hachage de la préparation sur
-//!   un second fil, pré-calcul P0 à fil `p0::FramePipeline` et `runtime::offscreen`) et `timing`
-//!   (durées du rendu FF1). Sans elles (émetteur WebAssembly `crates/web-tx`, IND-I3-02), la
-//!   façade compile pour `wasm32-unknown-unknown` : préparation mono-fil aux empreintes
-//!   identiques, rendu FF1 sans lecture d'horloge ; le runtime à fils y compile encore mais n'y
-//!   sert pas (seules ses parties pures : `runtime::surface`, `runtime::fast_settings`,
-//!   `runtime::fast_prod::producer_and_renderer`). `fs`, `rayon` et `experimental` restent
-//!   toujours actives (rayon se replie sur le fil appelant en wasm, mesuré à MIG-9a) ; P0 et FF1
-//!   sont toujours compilés, les codes expérimentaux se refusent à l'exécution
-//!   ([`ff1::Ff1CodeSet`]).
-//! - Système de fichiers évitable depuis MIG-9b ([`TxSession::from_source`] émet une source sans
-//!   chemin) ; rayon et, par défaut, horloge système dans le rendu FF1.
-//! - Engagements envers des bibliothèques tierces : [`ff1::Ff1Renderer::set_thread_pool`] prend
-//!   un `rayon::ThreadPool` (feature `rayon` envisagée, dérogation DEP-3 du rendu jusqu'à
-//!   MIG-9) ; les états sérialisés de reprise (`save_state`, `restore_state`) sont des octets
-//!   opaques sans version publique.
-//! - Graphe de dépendances : le format et le rendu FF1 viennent de `vq-ff1` depuis MIG-4, le
-//!   modulateur et le profil P0 de `vq-p0` depuis MIG-5 ; ni `vq-fast` (réception FF1), ni
-//!   `vq-phy` (réception P0), ni `vq-rx`, ni `vq-ffi`, ni `vorqalux-rx` n'y figurent (règle
-//!   DEP-1, contrôle bloquant de `tools/ci.sh` depuis MIG-6). Le runtime (MIG-8c) ajoute serde
-//!   et serde_json (journaux JSON) ; rayon, sha2 et thiserror y étaient déjà par `vq-sched` et
-//!   `vq-ff1`. Ni clap ni code propre à Windows.
+//! - Pas de `TxConfig` unifié, d'événements, de recommandations d'affichage ni de codes d'erreur
+//!   numériques stables.
+//! - Runtime d'émission ([`runtime`]) sans API stable ; horloge, crochet de démarrage des fils et
+//!   identité du logiciel sont fournis par l'hôte ([`runtime::TxPlatform`]) ; la fenêtre, le GPU et
+//!   la présentation restent dans l'application.
+//! - Les états sérialisés de reprise (`save_state`, `restore_state`) sont des octets opaques sans
+//!   version publique.
 //!
-//! ## Exemple : premiers paquets P0 d'une émission
+//! ## Features et dépendances visibles
 //!
-//! ```no_run
-//! # fn main() -> Result<(), vorqalux_tx::TxError> {
-//! use std::sync::atomic::AtomicBool;
-//! use vorqalux_tx::p0::{BroadcastConfig, Broadcaster, LaneSet, Modulator};
-//! use vorqalux_tx::{TxConfig, TxSession};
-//!
-//! let annuler = AtomicBool::new(false);
-//! let session = TxSession::open(
-//!     std::path::Path::new("fichier.bin"),
-//!     &TxConfig::default(),
-//!     &mut |fait, total| println!("préparation {fait}/{total}"),
-//!     &annuler,
-//! )?;
-//! let mut diffuseur = Broadcaster::new(session, BroadcastConfig::p0_120hz(LaneSet::ALL))?;
-//! let mut modulateur = Modulator::new();
-//! for _ in 0..4 {
-//!     let image = diffuseur.step()?; // présentation suivante
-//!     modulateur.render(&image.state);
-//!     let _srgb: &[u8] = modulateur.srgb8(); // canvas sRGB 8 bits à placer à l'écran
-//! }
-//! # Ok(()) }
-//! ```
+//! - Deux features Cargo, actives par défaut : `threads` (hachage de la préparation sur un second
+//!   fil, pré-calcul P0 à fil `p0::FramePipeline` et `runtime::offscreen`) et `timing` (durées du
+//!   rendu FF1). Sans elles, la façade compile pour `wasm32-unknown-unknown` : préparation
+//!   mono-fil aux empreintes identiques, rendu FF1 sans lecture d'horloge ; le runtime à fils y
+//!   compile encore mais n'y sert pas (seules ses parties pures : `runtime::surface`,
+//!   `runtime::fast_settings`, `runtime::fast_prod::producer_and_renderer`).
+//! - Système de fichiers évitable : [`TxSession::from_source`] émet une source sans chemin
+//!   ([`content::MemorySource`], ou une source de l'hôte).
+//! - [`ff1::Ff1Renderer::set_thread_pool`] prend un `rayon::ThreadPool` : même version majeure de
+//!   `rayon` que la façade.
 //!
 //! ## Contrôle : la réception n'est pas atteignable par la façade
 //!
@@ -146,7 +91,7 @@
 //! ```
 //!
 //! ```compile_fail,E0432
-//! use vq_phy::Demodulator; // vq-phy (réception P0) non plus, depuis MIG-5
+//! use vq_phy::Demodulator; // vq-phy (réception P0) non plus
 //! ```
 
 #![forbid(unsafe_code)]
@@ -179,7 +124,7 @@ pub mod wire {
 /// présentation, état optique de 18 tuiles, modulateur vers un canvas sRGB 8 bits.
 ///
 /// Les modules d'origine `vq_sched::broadcast` et `vq_p0::modulator` restent ceux de la
-/// recherche ; le modulateur est dans `vq-p0` depuis MIG-5 (`vq_phy::modulator` le réexporte).
+/// recherche ; `vq_phy::modulator` réexporte aussi le modulateur de `vq-p0`.
 pub mod p0 {
     pub use vq_p0::profile::{Rect, CANVAS_H, CANVAS_W, SUB, TILE_COUNT};
     pub use vq_p0::srgb::NEUTRAL_FILL_SRGB8;
@@ -230,16 +175,11 @@ pub mod ff1 {
 /// ([`runtime::offscreen`]), préparation du fichier, réglages FF1 sans clap, et règle PURE
 /// d'ajustement de la trame FF1 à une surface de taille quelconque ([`runtime::surface`] :
 /// fenêtre redimensionnable, zone d'une application, élément HTML ; formats inchangés), et moteur
-/// de l'émission tirée par l'hôte ([`runtime::host`], descendu de la liaison JNI d'émission à
-/// l'étape MIG-10b : préparation, tampons d'états fournis par l'hôte, synchronisation verticale,
-/// arrêt immédiat, bilan). Ce sont les modules
-/// du moteur de `apps/desktop`, descendus ici à l'étape MIG-8c
-/// (`docs/product/SDK_ARCHITECTURE.md` § 17) par simple déplacement, sans changement de
-/// comportement. L'hôte passe à chaque point d'entrée sa [`runtime::TxPlatform`] (horloge,
+/// de l'émission tirée par l'hôte ([`runtime::host`] : préparation, tampons d'états fournis par
+/// l'hôte, synchronisation verticale, arrêt immédiat, bilan). L'hôte passe à chaque point d'entrée sa [`runtime::TxPlatform`] (horloge,
 /// fréquence et libellé de son compteur, crochet de démarrage des fils, identité du logiciel) ;
 /// [`runtime::TxPlatform::PORTABLE`] ne sert qu'aux tests. Ce module n'est pas couvert par la
-/// liste blanche et tout peut y changer sans préavis (API prévue :
-/// `docs/product/PUBLIC_API_DESIGN.md`).
+/// liste blanche et tout peut y changer sans préavis.
 #[allow(missing_docs)]
 pub mod runtime;
 

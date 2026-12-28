@@ -30,13 +30,17 @@ members = [
 ]
 
 [workspace.package]
-# Numérotation unique du dépôt (IND-I5-31) : crates et applications en 0.3.0 depuis le 2026-12-13
-# (0.1.0 et 0.2.1 coexistaient avant) ; les façades vorqalux-tx et vorqalux-rx gardent un champ
-# propre (SemVer de leur API), aligné sur cette valeur. L'application Windows (apps/desktop) a sa
-# propre version depuis sa 0.3.1 (2026-12-18).
-version = "0.3.0"
+# Numérotation unique du dépôt (IND-I5-31) : toutes les crates du workspace, façades vorqalux-tx et
+# vorqalux-rx comprises, sauf l'application de bureau (apps/desktop, version propre depuis le
+# 2026-12-18). 0.4.0 depuis le 2026-12-28 (0.3.0 avant) : version préparée pour la première publication
+# sur crates.io (tools/publish-crates.sh). Une crate publiée exige la version exacte de ses
+# dépendances internes (« = ») : à chaque montée, changer aussi ces exigences dans les manifestes
+# des 14 crates publiées (cargo refuse sinon la résolution).
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.85"
+repository = "https://github.com/freeKC/VORQALUX"
+homepage = "https://vorqalux.com"
 
 [workspace.lints.rust]
 unsafe_code = "deny"

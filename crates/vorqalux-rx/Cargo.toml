@@ -1,20 +1,24 @@
 [package]
 name = "vorqalux-rx"
 license = "Apache-2.0"
-# Version propre à la façade (SemVer 0.x jusqu'au jalon I8, PUBLIC_API_DESIGN.md § 16) : alignée
-# sur la version du dépôt (0.3.0) le 2026-12-13 (IND-I5-31), elle peut ensuite évoluer selon son
-# API. API instable : tout peut changer d'une version mineure à l'autre.
-version = "0.3.0"
+# Version commune du workspace, montée avec les crates internes publiées (Cargo.toml racine).
+# API instable (SemVer 0.x jusqu'au jalon I8, PUBLIC_API_DESIGN.md § 16) : tout peut changer d'une
+# version mineure à l'autre.
+version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-# Noms publics non décidés (SDK_ARCHITECTURE.md § 20, A1 ; DEC-26) et dépendances internes non
-# publiées : aucune publication.
-publish = false
-description = "Façade de réception VORQALUX (MIG-1a) : réexporte par liste blanche le récepteur logique et les récepteurs expérimentaux P0 et FF1 existants ; porte depuis MIG-7a le runtime de réception EXPÉRIMENTAL (module `runtime`, ancien `vq_ffi::session`)"
+description = "Receive a file sent by light, from a screen to a camera: decodes camera images, rebuilds the file and checks its SHA-256. Experimental 0.x API."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["vorqalux", "file-transfer", "optical", "camera", "offline"]
+categories = ["computer-vision", "encoding"]
+# Paquet crates.io (tools/publish-crates.sh) : sources seules, sans essais ni vecteurs.
+include = ["/src/**/*.rs", "/examples/**/*.rs", "/README.md", "/LICENSE"]
 
 # Étape MIG-1a de SDK_ARCHITECTURE.md § 17 : réexports. Étape MIG-7a : le runtime de réception
-# (ancien crates/ffi/src/session, module `runtime`) apporte ses dépendances externes, épinglées à
-# l'identique de crates/ffi/Cargo.toml (aucune version nouvelle dans Cargo.lock).
+# (ancien crates/ffi/src/session, module `runtime`) apporte ses dépendances externes, aux versions du
+# reste du workspace (Cargo.lock) ; exigences SemVer, sans « = », pour s'unir avec celles du projet hôte.
 # Règle DEP-2 (§ 5) : ni vq-sched ni runtime d'émission dans les dépendances normales. vq-ff1
 # (rendu FF1, sorti de vq-fast à MIG-4) et vq-p0 (modulateur P0, sorti de vq-phy à MIG-5) sont
 # des crates de format admises par DEP-2 ; ils sont déjà tirés par vq-rx et vq-phy, la façade
@@ -23,32 +27,33 @@ description = "Façade de réception VORQALUX (MIG-1a) : réexporte par liste bl
 # Récepteur logique persistant (couche 2) et ingestion FF1. Features explicites (MIG-9c) :
 # magasin dans un dossier (`Receiver::open`, chemins des sessions et du fichier publié) et fils de
 # décodage (`decode_threads` de la configuration).
-vq-rx = { path = "../rx", features = ["fs", "threads"] }
+vq-rx = { version = "=0.4.0", path = "../rx", features = ["fs", "threads"] }
 # Réception P0 : démodulateur, voies. Features explicites (MIG-9d) : tuiles en parallèle et
 # durées des étapes du démodulateur.
-vq-phy = { path = "../phy", features = ["rayon", "timing"] }
+vq-phy = { version = "=0.4.0", path = "../phy", features = ["rayon", "timing"] }
 # Contrats d'image (couche 0, MIG-2), déjà tirés par vq-phy.
-vq-frame = { path = "../vq-frame" }
+vq-frame = { version = "=0.4.0", path = "../vq-frame" }
 # Réception FF1 : récepteur hors ligne, pipeline temps réel, bandeau et format. Features
 # explicites (MIG-9d) : pipeline temps réel et chien de garde (threads), durées (timing), front
 # et LDPC hors ligne en parallèle (rayon) ; MIG-9e : codes FF1 expérimentaux 4 à 6 sur demande
 # explicite de la configuration du runtime (experimental, règle DEP-6).
-vq-fast = { path = "../fast", features = ["rayon", "timing", "threads", "experimental"] }
+vq-fast = { version = "=0.4.0", path = "../fast", features = ["rayon", "timing", "threads", "experimental"] }
 # Paquets V1 et manifeste V1 lus par le récepteur.
-vq-wire = { path = "../wire" }
+vq-wire = { version = "=0.4.0", path = "../wire" }
 # Assainissement du nom reçu (sanitize_name).
-vq-content = { path = "../content" }
+vq-content = { version = "=0.4.0", path = "../content" }
 # Runtime (MIG-7a) : épinglage des fils et cœur courant (`affinity`), temps CPU et mémoire du
 # processus (`sysprobe`) ; seule crate de couche 3 ou inférieure avec du code non sûr (DEP-7).
-vq-sys = { path = "../vq-sys" }
+vq-sys = { version = "=0.4.0", path = "../vq-sys" }
 # Runtime (MIG-7a) : configuration et instantanés JSON, erreurs, pool de démodulation P0,
 # SHA-256 final. Licences : serde 1.0.229, serde_json 1.0.154, thiserror 2.0.21, rayon 1.12.0,
 # sha2 0.11.0 : MIT OR Apache-2.0 (vérifiées pour vq-ffi, crates/ffi/Cargo.toml).
-serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
-thiserror = "=2.0.21"
-rayon = "=1.12.0"
-sha2 = "=0.11.0"
+# serde : 1.0.228 au moins, et non 1.0.229 (celle de notre Cargo.lock), retirée de crates.io.
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+rayon = "1.12.0"
+sha2 = "0.11.0"
 
 # DEP-5 : les dépendances de développement peuvent croiser. Les tests d'intégration fabriquent
 # leur flux avec l'émetteur logique existant (vq-sched) ; la réception passe par la façade seule.

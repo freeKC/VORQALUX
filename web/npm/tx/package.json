@@ -1,0 +1,41 @@
+{
+  "name": "@vorqalux/tx",
+  "version": "0.4.0",
+  "description": "<vorqalux-sender>: a web component that sends a file by light, from the screen to a phone camera (WebAssembly, experimental)",
+  "license": "Apache-2.0",
+  "author": "APROGSYS (https://www.aprogsys.com)",
+  "homepage": "https://vorqalux.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/freeKC/VORQALUX.git",
+    "directory": "web/sender"
+  },
+  "keywords": [
+    "vorqalux",
+    "file-transfer",
+    "optical",
+    "web-component",
+    "custom-element",
+    "webassembly",
+    "offline"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./vorqalux-sender.js",
+    "./vorqalux-sender.js": "./vorqalux-sender.js",
+    "./vorqalux-sender.wasm": "./vorqalux-sender.wasm",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./vorqalux-sender.js"
+  ],
+  "files": [
+    "vorqalux-sender.js",
+    "vorqalux-sender.wasm",
+    "vorqalux-sender.html",
+    "vorqalux-sender-notice.txt"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

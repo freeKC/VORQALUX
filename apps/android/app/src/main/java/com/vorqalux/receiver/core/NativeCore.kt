@@ -103,7 +103,7 @@ object NativeCore {
 
     /**
      * Version de la bibliothèque, en JSON :
-     * `{"abi":2,"abi_minor":7,"crate_name":"vq-ffi","version":"0.3.0","git_commit":null,
+     * `{"abi":2,"abi_minor":7,"crate_name":"vq-ffi","version":"0.4.0","git_commit":null,
      *   "target_arch":"aarch64","target_os":"android","build_profile":"release",
      *   "profile":"P0","packet_format":"V1","profiles":["P0","FF1"]}`.
      * Vérifier `abi == ABI_VERSION` au démarrage, et `abi_minor >= ABI_MINOR` avant d'employer

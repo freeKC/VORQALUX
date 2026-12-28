@@ -4,14 +4,22 @@ license = "Apache-2.0"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-publish = false
+description = "File preparation and verification for VORQALUX: SHA-256, Merkle tree, chunk catalogue, safe file names. Internal component of vorqalux-tx and vorqalux-rx."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["vorqalux", "merkle", "sha256", "file-transfer"]
+categories = ["encoding", "filesystem"]
+# Paquet crates.io (tools/publish-crates.sh) : sources seules, sans essais ni vecteurs.
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
-# Versions épinglées exactement : la reproductibilité des empreintes et de la segmentation
-# FastCDC en dépend. sha2 0.11.0 est la dernière version compatible avec rust-version 1.85
-# (0.11.3 exige 1.88).
+# fastcdc épinglée exactement : la reproductibilité de la segmentation en dépend (ADR 0004).
+# sha2 et thiserror : exigences SemVer (crate publiée, à unir avec les versions du projet hôte) ; le
+# dépôt reste sur celles de son Cargo.lock. sha2 0.11.0 y est la dernière version compatible avec
+# rust-version 1.85 (0.11.3 exige 1.88).
 [dependencies]
-sha2 = "=0.11.0"
-thiserror = "=2.0.21"
+sha2 = "0.11.0"
+thiserror = "2.0.21"
 fastcdc = "=5.0.0"
 
 # Étape MIG-9b (SDK_ARCHITECTURE.md § 17, règle DEP-3) : `fs` (préparation d'un chemin, Source

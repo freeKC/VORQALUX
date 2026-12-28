@@ -4,8 +4,9 @@ English readers: the integration guides are in [`docs/sdk/en/`](../docs/sdk/en/i
 
 Ce dossier contient le moteur Rust : deux façades à employer, les couches internes qu'elles
 réexportent, et les liaisons vers C, Android (JNI) et le Web (WebAssembly). Rien n'est publié sur
-crates.io : tout se prend dans le dépôt, et l'API 0.x peut changer à chaque version. L'état de
-chaque pile est tenu dans [`docs/sdk/status.json`](../docs/sdk/status.json) et présenté dans
+crates.io : les deux façades et leurs douze crates internes sont prêtes en 0.4.0
+(`tools/publish-crates.sh`), mais tout se prend dans le dépôt, et l'API 0.x peut changer à chaque
+version. L'état de chaque pile est tenu dans [`docs/sdk/status.json`](../docs/sdk/status.json) et présenté dans
 [`docs/sdk/fr/index.md`](../docs/sdk/fr/index.md).
 
 ## Quoi prendre
@@ -19,8 +20,9 @@ chaque pile est tenu dans [`docs/sdk/status.json`](../docs/sdk/status.json) et p
 | émettre depuis une page web | l'élément `<vorqalux-sender>` ([`web/sender`](../web/sender)), dont le module WebAssembly vient de [`web-tx`](web-tx) | [`web.md`](../docs/sdk/fr/web.md) |
 | écrire votre propre implémentation | la spécification et ses vecteurs ([`docs/spec/`](../docs/spec)) | [`protocol.md`](../docs/sdk/fr/protocol.md) |
 
-La réception dans une page web n'est pas proposée : [`web-rx`](web-rx) et
-[`web/receiver`](../web/receiver) sont un prototype expérimental, non publié.
+La réception dans une page web, l'élément `<vorqalux-receiver>` ([`web-rx`](web-rx) et
+[`web/receiver`](../web/receiver)), est un prototype expérimental : en ligne sur la page Essayer de
+vorqalux.com depuis le 2026-12-28, sans archive ni paquet publié.
 
 ## Les deux façades
 
@@ -64,7 +66,7 @@ dépendre directement (règle DEP-4) ; les règles DEP-1 à DEP-4 sont contrôl�
 | [`ffi`](ffi) | `libvq_ffi.so`, pont JNI de réception de l'application Android | interne à l'application, pas une interface publique ([README](ffi/README.md)) |
 | [`ffi-tx`](ffi-tx) | `libvq_ffi_tx.so`, liaison JNI d'émission | expérimentale |
 | [`web-tx`](web-tx) | module WebAssembly de `<vorqalux-sender>` | expérimental ; hors du workspace, construit par `tools/build-web.sh` |
-| [`web-rx`](web-rx) | module WebAssembly du récepteur Web | prototype non publié ; hors du workspace, construit par `tools/build-web-rx.sh` |
+| [`web-rx`](web-rx) | module WebAssembly du récepteur Web | prototype expérimental, en ligne sur vorqalux.com ; hors du workspace, construit par `tools/build-web-rx.sh` |
 | [`wasm-smoke`](wasm-smoke) | démonstration WebAssembly vérifiée sous Node | hors du workspace, contrôlée par `tools/ci.sh` |
 
 ## Construire et vérifier

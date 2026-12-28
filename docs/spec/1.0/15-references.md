@@ -1,6 +1,6 @@
 # 15. References
 
-[Contents](README.md) · previous: [14. Open questions](14-open-questions.md) · next: [Annex A](annex-a-test-values.md)
+[Contents](README.md) · previous: [14. Open questions](14-open-questions.md) · next: [16. Universal profile (candidate)](16-universal-profile.md)
 
 ## 15.1 Normative references
 
@@ -33,6 +33,7 @@
 | ADR 0019 | [shared texts and links](../../adr/0019-textes-et-liens-partages.md) |
 | ADR 0020, 0021 | [several files](../../adr/0020-envoi-de-plusieurs-fichiers.md), [optional encryption](../../adr/0021-chiffrement-optionnel-par-code.md): proposed, set aside |
 | ADR 0022 | [small contents](../../adr/0022-petits-contenus-bourrage-connu.md) |
+| ADR 0023 | [designation of the candidate universal profile, qualification plan](../../adr/0023-designation-du-profil-universel-candidat.md) |
 | Interoperability plan | [`docs/product/INTEROPERABILITY_PLAN.md`](../../product/INTEROPERABILITY_PLAN.md) |
 | Roadmap | [`docs/product/INDUSTRIALIZATION_ROADMAP.md`](../../product/INDUSTRIALIZATION_ROADMAP.md), section 5.9 (milestone I8) |
 

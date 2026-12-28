@@ -4,16 +4,26 @@ license = "Apache-2.0"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-publish = false
-description = "Formats filaires VORQALUX : CRC32C, Reed-Solomon GF(256), paquets V1/V2/E3, manifeste V1"
+description = "Wire formats of VORQALUX, file transfer by light from a screen to a camera: CRC32C, Reed-Solomon over GF(256), packets and manifest. Internal component of vorqalux-tx and vorqalux-rx."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["vorqalux", "reed-solomon", "crc32c", "optical"]
+categories = ["encoding"]
+# Paquet crates.io (tools/publish-crates.sh) : sources seules, sans essais ni vecteurs.
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
-# Versions épinglées exactement (mêmes versions que les autres crates du workspace).
+# Exigences SemVer, sans « = » : crate publiée, à unir avec les versions du projet hôte ; le dépôt
+# reste sur les versions de son Cargo.lock.
 # Licences vérifiées : sha2, thiserror, serde_json = MIT OR Apache-2.0 ;
 # unicode-normalization = (MIT OR Apache-2.0) AND Unicode-3.0 ; reed-solomon = MIT.
 [dependencies]
-sha2 = "=0.11.0"
-thiserror = "=2.0.21"
-unicode-normalization = "=0.1.26"
+sha2 = "0.11.0"
+thiserror = "2.0.21"
+# Entre dans le protocole : l'émission normalise le nom (NFC), la réception refuse un manifeste dont le
+# nom ne l'est pas. Deux versions aux tables Unicode différentes ne peuvent diverger que sur des
+# caractères ajoutés à Unicode entre les deux ; écart admis, il existe déjà entre deux applications.
+unicode-normalization = "0.1.26"
 
 [dev-dependencies]
 serde_json = "=1.0.154"

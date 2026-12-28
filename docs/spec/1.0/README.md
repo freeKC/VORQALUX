@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Status | **Working Draft, candidate for 1.0** |
-| Date | 2026-12-27; informative parts updated on 2026-12-28 for the desktop application 0.3.5 |
-| Scope | the protocol in service in the released applications: Android 0.3.5, iPhone 0.3.3, Windows 0.3.5, Linux 0.3.5, macOS 0.3.5 (sending only), Web sender 0.4.0 |
+| Date | 2026-12-27; updated on 2026-12-28: informative parts for the desktop application 0.3.5, and Section 16 (universal profile, candidate) |
+| Scope | the protocol in service in the released applications: Android 0.3.5, iPhone 0.3.3, Windows 0.3.5, Linux 0.3.5, macOS 0.3.5 (sending only), Web sender 0.4.0. Section 16 alone describes a profile that is not in service |
 | Source tree | the repository revision that contains this directory; line numbers in [Annex D](annex-d-sources.md) were resolved on it |
 | Licence | Apache-2.0, like the rest of the repository |
 
@@ -20,6 +20,10 @@ recordings stay readable. It is not a standard, it is not a universal profile, a
 become the public profile under its present identifiers. The transport of contents (manifest,
 records, integrity proofs, fountain code parameters) is **provisional, candidate for the normative
 track**.
+
+A **candidate** for the universal profile of version 1.0 was designated on 2026-12-28 and is specified
+in [Section 16](16-universal-profile.md). It is neither frozen nor qualified, and no released
+application uses it.
 
 No standards body has adopted this document. Implementing it gives no right to the phrase "VORQALUX
 compatible", whose use is not yet decided
@@ -54,6 +58,7 @@ senders and receivers.
 | 13. Path to 1.0 (informative) | [13-path-to-1.0.md](13-path-to-1.0.md) | all |
 | 14. Open questions (informative) | [14-open-questions.md](14-open-questions.md) | all |
 | 15. References | [15-references.md](15-references.md) | |
+| 16. Universal profile, revision 1 (candidate) | [16-universal-profile.md](16-universal-profile.md) | DN-4, candidate |
 | Annex A. Test values | [annex-a-test-values.md](annex-a-test-values.md) | informative |
 | Annex B. Implementation notes | [annex-b-implementation-notes.md](annex-b-implementation-notes.md) | DN-7, informative |
 | Annex C. Historical profile P0 | [annex-c-p0.md](annex-c-p0.md) | informative |
@@ -87,6 +92,7 @@ known between the documents of the repository are in
 | ADR | architecture decision record, in `docs/adr/`; the ones used here are listed in [Section 15.2](15-references.md#152-informative-references) |
 | DN-n, QP-n | domain of the standard; qualification level of a product or profile (both ADR 0017) |
 | CU-n, OU-n | criterion, and point left open, of the future universal profile (ADR 0015) |
+| PU-n | session of the qualification plan of the candidate (ADR 0023, section 7) |
 | N1 to N8 | levels of interoperability tests (interoperability plan, section 2) |
 | DEC-n | decision that belongs to the project owner, or that the owner has delegated |
 | IND-..., QUAL-..., REC-... | lines of `docs/backlog.csv` |

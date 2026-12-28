@@ -1,0 +1,237 @@
+# 1. Signal publié : type c6:0 selon la surface (20 états/s ; plancher D_min = 10,67 Kio/s)
+3200 x 2000 : M = 20, B = 6, 17 symboles ; 5/16 : 24,10 ; tous les états : 77,12 ; total 772,9
+3184 x 1984 : M = 20, B = 6, 17 symboles ; 5/16 : 24,10 ; tous les états : 77,12 ; total 761,8
+3184 x 1650 : M = 20, B = 5, 14 symboles ; 5/16 : 19,85 ; tous les états : 63,51 ; total 604,5
+2938 x 1344 : M = 20, B = 3, 8 symboles ; 5/16 : 11,34 ; tous les états : 36,29 ; total 402,9
+2880 x 1094 : M = 20, B = 2, 5 symboles ; 5/16 : 7,09 ; tous les états : 22,68 ; total 285,5
+2560 x 1440 : M = 20, B = 3, 8 symboles ; 5/16 : 11,34 ; tous les états : 36,29 ; total 380,8
+2528 x 1344 : M = 20, B = 2, 5 symboles ; 5/16 : 7,09 ; tous les états : 22,68 ; total 336,5
+1920 x 1080 : M = 20, B = 1, 2 symboles ; 5/16 : 2,84 ; tous les états : 9,07 ; total 168,1
+1904 x 1064 : M = 20, B = 1, 2 symboles ; 5/16 : 2,84 ; tous les états : 9,07 ; total 163,9
+1536 x 864 : M = 8, B = 1, 2 symboles ; 5/16 : 2,84 ; tous les états : 9,07 ; total 157,1
+1366 x 768 : M = 7, B = 1, 2 symboles ; 5/16 : 2,84 ; tous les états : 9,07 ; total 123,9
+1280 x 720 : M = 6, B = 1, 2 symboles ; 5/16 : 2,84 ; tous les états : 9,07 ; total 112,8
+1264 x 704 : M = 7, c6:0 retiré ; programme c2:3x4,c2:2x3,c4:3x9 ; total 114,5
+
+# 2. c6:0 sur 1280 x 720 (M = 6, 1 bloc de 3 cases), tous les états au type c6:0, 20 états/s
+manifeste dans chaque état (carrousel publié) : 9,07 Kio/s ; à 5 états sur 16 : 2,84 ; part qui atteint 10,67 : 118 %
+manifeste un état sur quatre : 12,47 Kio/s ; à 5 états sur 16 : 3,90 ; part qui atteint 10,67 : 86 %
+sans manifeste : 13,61 Kio/s ; à 5 états sur 16 : 4,25 ; part qui atteint 10,67 : 78 %
+c4:3 sur 1264 x 704, M = 7, 9 états sur 16 : 28,07
+
+# 3. Règles comparées, part minimale à 18 états/s ; débit total à 20 états/s (Kio/s), écart au signal publié
+5120 x 2880 : publié M 20, 2057,2
+    A. M 20, c6:0, B 17, S 50, k_U 5 ; D_U 70,88 (18 états/s : 63,79) ; total 2057,2 (+0 %) ; 0,75 px par cellule en 640 x 360
+    B. M 20, c6:0, B 17, S 50, k_U 4 ; D_U 56,70 (18 états/s : 51,03) ; total 2306,5 (+12 %) ; 0,75 px par cellule en 640 x 360
+    C. M 20, c8:0, B 9, S 26, k_U 4 ; D_U 29,49 (18 états/s : 26,54) ; total 2279,2 (+11 %) ; 1,00 px par cellule en 640 x 360
+    D. M 20, c8:0, B 9, S 26, k_U 4 ; D_U 29,49 (18 états/s : 26,54) ; total 2279,2 (+11 %) ; 1,00 px par cellule en 640 x 360
+3840 x 2160 : publié M 20, 1058,7
+    A. M 20, c6:0, B 8, S 23, k_U 5 ; D_U 32,61 (18 états/s : 29,34) ; total 1058,7 (+0 %) ; 1,00 px par cellule en 640 x 360
+    B. M 20, c6:0, B 8, S 23, k_U 4 ; D_U 26,08 (18 états/s : 23,48) ; total 1188,0 (+12 %) ; 1,00 px par cellule en 640 x 360
+    C. M 20, c8:0, B 4, S 11, k_U 4 ; D_U 12,47 (18 états/s : 11,23) ; total 1174,4 (+11 %) ; 1,33 px par cellule en 640 x 360
+    D. M 20, c8:0, B 4, S 11, k_U 4 ; D_U 12,47 (18 états/s : 11,23) ; total 1174,4 (+11 %) ; 1,33 px par cellule en 640 x 360
+3200 x 2000 : publié M 20, 772,9
+    A. M 20, c6:0, B 6, S 17, k_U 5 ; D_U 24,10 (18 états/s : 21,69) ; total 772,9 (+0 %) ; 1,08 px par cellule en 640 x 360
+    B. M 20, c6:0, B 6, S 17, k_U 4 ; D_U 19,28 (18 états/s : 17,35) ; total 868,1 (+12 %) ; 1,08 px par cellule en 640 x 360
+    C. M 20, c8:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 738,9 (-4 %) ; 1,44 px par cellule en 640 x 360
+    D. M 20, c8:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 738,9 (-4 %) ; 1,44 px par cellule en 640 x 360
+3184 x 1984 : publié M 20, 761,8
+    A. M 20, c6:0, B 6, S 17, k_U 5 ; D_U 24,10 (18 états/s : 21,69) ; total 761,8 (+0 %) ; 1,09 px par cellule en 640 x 360
+    B. M 20, c6:0, B 6, S 17, k_U 4 ; D_U 19,28 (18 états/s : 17,35) ; total 855,4 (+12 %) ; 1,09 px par cellule en 640 x 360
+    C. M 20, c8:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 727,8 (-4 %) ; 1,45 px par cellule en 640 x 360
+    D. M 20, c8:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 727,8 (-4 %) ; 1,45 px par cellule en 640 x 360
+3184 x 1650 : publié M 20, 604,5
+    A. M 20, c6:0, B 5, S 14, k_U 5 ; D_U 19,85 (18 états/s : 17,86) ; total 604,5 (+0 %) ; 1,21 px par cellule en 640 x 360
+    B. M 17, c6:0, B 5, S 14, k_U 4 ; D_U 15,88 (18 états/s : 14,29) ; total 723,5 (+20 %) ; 1,21 px par cellule en 640 x 360
+    C. M 17, c8:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 618,1 (+2 %) ; 1,61 px par cellule en 640 x 360
+    D. M 17, c8:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 618,1 (+2 %) ; 1,61 px par cellule en 640 x 360
+2938 x 1344 : publié M 20, 402,9
+    A. M 20, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 393,5 (-2 %) ; 1,31 px par cellule en 640 x 360
+    B. M 14, c6:0, B 4, S 11, k_U 4 ; D_U 12,47 (18 états/s : 11,23) ; total 546,6 (+36 %) ; 1,31 px par cellule en 640 x 360
+    C. M 14, c6:0, B 4, S 11, k_U 4 ; D_U 12,47 (18 états/s : 11,23) ; total 546,6 (+36 %) ; 1,31 px par cellule en 640 x 360
+    D. M 14, c8:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 338,0 (-16 %) ; 1,74 px par cellule en 640 x 360
+2880 x 1094 : publié M 20, 285,5
+    A. M 20, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 205,3 (-28 %) ; 1,33 px par cellule en 640 x 360
+    B. M 11, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 382,5 (+34 %) ; 1,33 px par cellule en 640 x 360
+    C. M 11, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 382,5 (+34 %) ; 1,33 px par cellule en 640 x 360
+    D. M 11, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 382,5 (+34 %) ; 1,33 px par cellule en 640 x 360
+2560 x 1440 : publié M 20, 380,8
+    A. M 20, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 371,4 (-2 %) ; 1,50 px par cellule en 640 x 360
+    B. M 15, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 431,8 (+13 %) ; 1,50 px par cellule en 640 x 360
+    C. M 15, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 431,8 (+13 %) ; 1,50 px par cellule en 640 x 360
+    D. M 15, c8:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 310,7 (-18 %) ; 2,00 px par cellule en 640 x 360
+2528 x 1344 : publié M 20, 336,5
+    A. M 20, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 240,4 (-29 %) ; 1,52 px par cellule en 640 x 360
+    B. M 14, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 393,5 (+17 %) ; 1,52 px par cellule en 640 x 360
+    C. M 14, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 393,5 (+17 %) ; 1,52 px par cellule en 640 x 360
+    D. M 13, c8:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 294,9 (-12 %) ; 2,03 px par cellule en 640 x 360
+1920 x 1200 : publié M 20, 203,9
+    A. M 12, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 194,5 (-5 %) ; 1,80 px par cellule en 640 x 360
+    B. M 12, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 194,5 (-5 %) ; 1,80 px par cellule en 640 x 360
+    C. M 12, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 194,5 (-5 %) ; 1,80 px par cellule en 640 x 360
+    D. M 12, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 194,5 (-5 %) ; 1,80 px par cellule en 640 x 360
+1920 x 1080 : publié M 20, 168,1
+    A. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 175,2 (+4 %) ; 2,00 px par cellule en 640 x 360
+    B. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 175,2 (+4 %) ; 2,00 px par cellule en 640 x 360
+    C. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 175,2 (+4 %) ; 2,00 px par cellule en 640 x 360
+    D. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 175,2 (+4 %) ; 2,00 px par cellule en 640 x 360
+1904 x 1064 : publié M 20, 163,9
+    A. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 170,1 (+4 %) ; 2,02 px par cellule en 640 x 360
+    B. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 170,1 (+4 %) ; 2,02 px par cellule en 640 x 360
+    C. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 170,1 (+4 %) ; 2,02 px par cellule en 640 x 360
+    D. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 170,1 (+4 %) ; 2,02 px par cellule en 640 x 360
+1680 x 1050 : publié M 20, 135,0
+    A. M 11, c4:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 208,1 (+54 %) ; 1,37 px par cellule en 640 x 360
+    B. M 10, c4:0, B 4, S 11, k_U 4 ; D_U 12,47 (18 états/s : 11,23) ; total 244,7 (+81 %) ; 1,37 px par cellule en 640 x 360
+    C. M 10, c4:0, B 4, S 11, k_U 4 ; D_U 12,47 (18 états/s : 11,23) ; total 244,7 (+81 %) ; 1,37 px par cellule en 640 x 360
+    D. M 10, c4:0, B 4, S 11, k_U 4 ; D_U 12,47 (18 états/s : 11,23) ; total 244,7 (+81 %) ; 1,37 px par cellule en 640 x 360
+1600 x 900 : publié M 9, 163,9
+    A. M 9, c4:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 169,8 (+4 %) ; 1,60 px par cellule en 640 x 360
+    B. M 9, c4:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 169,8 (+4 %) ; 1,60 px par cellule en 640 x 360
+    C. M 9, c4:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 169,8 (+4 %) ; 1,60 px par cellule en 640 x 360
+    D. M 9, c4:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 169,8 (+4 %) ; 1,60 px par cellule en 640 x 360
+1536 x 864 : publié M 8, 157,1
+    A. M 9, c4:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 158,8 (+1 %) ; 1,67 px par cellule en 640 x 360
+    B. M 9, c4:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 158,8 (+1 %) ; 1,67 px par cellule en 640 x 360
+    C. M 9, c4:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 158,8 (+1 %) ; 1,67 px par cellule en 640 x 360
+    D. M 9, c4:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 158,8 (+1 %) ; 1,67 px par cellule en 640 x 360
+1366 x 768 : publié M 7, 123,9
+    A. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 89,0 (-28 %) ; 1,87 px par cellule en 640 x 360
+    B. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 89,0 (-28 %) ; 1,87 px par cellule en 640 x 360
+    C. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 89,0 (-28 %) ; 1,87 px par cellule en 640 x 360
+    D. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 89,0 (-28 %) ; 1,87 px par cellule en 640 x 360
+1280 x 720 : publié M 6, 112,8
+    A. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-28 %) ; 2,00 px par cellule en 640 x 360
+    B. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-28 %) ; 2,00 px par cellule en 640 x 360
+    C. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-28 %) ; 2,00 px par cellule en 640 x 360
+    D. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-28 %) ; 2,00 px par cellule en 640 x 360
+1264 x 704 : publié M 7, 114,5
+    A. M 7, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-29 %) ; 2,03 px par cellule en 640 x 360
+    B. M 7, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-29 %) ; 2,03 px par cellule en 640 x 360
+    C. M 7, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-29 %) ; 2,03 px par cellule en 640 x 360
+    D. M 7, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-29 %) ; 2,03 px par cellule en 640 x 360
+1424 x 3104 : publié M 14, 549,2
+    A. M 15, c6:0, B 4, S 11, k_U 5 ; D_U 15,59 (18 états/s : 14,03) ; total 538,1 (-2 %) ; 1,24 px par cellule en 640 x 360
+    B. M 15, c6:0, B 4, S 11, k_U 4 ; D_U 12,47 (18 états/s : 11,23) ; total 604,5 (+10 %) ; 1,24 px par cellule en 640 x 360
+    C. M 15, c6:0, B 4, S 11, k_U 4 ; D_U 12,47 (18 états/s : 11,23) ; total 604,5 (+10 %) ; 1,24 px par cellule en 640 x 360
+    D. M 15, c8:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 373,1 (-32 %) ; 1,65 px par cellule en 640 x 360
+1344 x 2528 : publié M 13, 420,7
+    A. M 14, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 393,5 (-6 %) ; 1,52 px par cellule en 640 x 360
+    B. M 14, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 393,5 (-6 %) ; 1,52 px par cellule en 640 x 360
+    C. M 14, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 393,5 (-6 %) ; 1,52 px par cellule en 640 x 360
+    D. M 13, c8:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 294,9 (-30 %) ; 2,03 px par cellule en 640 x 360
+1163 x 2540 : publié M 11, 369,7
+    A. M 12, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 356,1 (-4 %) ; 1,51 px par cellule en 640 x 360
+    B. M 12, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 356,1 (-4 %) ; 1,51 px par cellule en 640 x 360
+    C. M 12, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 356,1 (-4 %) ; 1,51 px par cellule en 640 x 360
+    D. M 12, c6:0, B 3, S 8, k_U 6 ; D_U 13,61 (18 états/s : 12,25) ; total 356,1 (-4 %) ; 1,51 px par cellule en 640 x 360
+1064 x 2324 : publié M 10, 310,2
+    A. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 213,2 (-31 %) ; 1,65 px par cellule en 640 x 360
+    B. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 213,2 (-31 %) ; 1,65 px par cellule en 640 x 360
+    C. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 213,2 (-31 %) ; 1,65 px par cellule en 640 x 360
+    D. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 213,2 (-31 %) ; 1,65 px par cellule en 640 x 360
+1080 x 1920 : publié M 10, 259,1
+    A. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 175,2 (-32 %) ; 2,00 px par cellule en 640 x 360
+    B. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 175,2 (-32 %) ; 2,00 px par cellule en 640 x 360
+    C. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 175,2 (-32 %) ; 2,00 px par cellule en 640 x 360
+    D. M 11, c6:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 175,2 (-32 %) ; 2,00 px par cellule en 640 x 360
+720 x 1280 : publié M 6, 112,8
+    A. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-28 %) ; 2,00 px par cellule en 640 x 360
+    B. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-28 %) ; 2,00 px par cellule en 640 x 360
+    C. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-28 %) ; 2,00 px par cellule en 640 x 360
+    D. M 8, c4:0, B 2, S 5, k_U 9 ; D_U 12,76 (18 états/s : 11,48) ; total 81,1 (-28 %) ; 2,00 px par cellule en 640 x 360
+1024 x 576 : publié M 6, 66,1
+    A. hors du profil
+    B. hors du profil
+    C. hors du profil
+    D. hors du profil
+640 x 480 : publié M 6, 43,1
+    A. hors du profil
+    B. hors du profil
+    C. hors du profil
+    D. hors du profil
+A. M = 20 d'abord, c6 puis c4
+B. module proportionnel, c6 puis c4
+C. candidat : proportionnel, c8 (3 blocs), c6, c4
+D. proportionnel, c8 (2 blocs), c6, c4
+
+# 4. Étendue du profil
+plus petite trame 16:9 : 1208 x 680
+balayage 16:9 de 1208 à 5120, pas de 8 : 0 refus ; plus petit D_U à 18 états/s : 11,23
+largeur 720 : hauteur minimale 1192
+largeur 734 : hauteur minimale 1168
+largeur 1064 : hauteur minimale 836
+largeur 1163 : hauteur minimale 740
+7680 x 4320 : None (c2 dépasse 4194304 cellules)
+c8:0 sur 1280 x 720, blocs par module 6 à 15 : 0 0 0 0 0 0 0 0 0 0
+
+# 5. Part du type universel : minimum, valeur recommandée, coût
+3200 x 2000, c8:0, M 20 : minimum à 20 états/s 5/16 (D_U 11,34, total 760,1) ; recommandé 6/16 (13,61, total 738,9) ; écart 21,3 Kio/s (2,8 %), soit 3,4 Kio/s (0,45 %) par point ; un état de plus que recommandé : -82,5 Kio/s (-11,2 %)
+2560 x 1440, c6:0, M 15 : minimum à 20 états/s 5/16 (D_U 11,34, total 442,9) ; recommandé 6/16 (13,61, total 431,8) ; écart 11,1 Kio/s (2,5 %), soit 1,8 Kio/s (0,40 %) par point ; un état de plus que recommandé : -47,1 Kio/s (-10,9 %)
+1424 x 3104, c6:0, M 15 : minimum à 20 états/s 4/16 (D_U 12,47, total 604,5) ; recommandé 4/16 (12,47, total 604,5) ; les deux sont égaux ; un état de plus que recommandé : -66,3 Kio/s (-11,0 %)
+1920 x 1080, c6:0, M 11 : minimum à 20 états/s 8/16 (D_U 11,34, total 180,3) ; recommandé 9/16 (12,76, total 175,2) ; écart 5,1 Kio/s (2,8 %), soit 0,8 Kio/s (0,45 %) par point ; un état de plus que recommandé : -25,2 Kio/s (-14,4 %)
+1280 x 720, c4:0, M 8 : minimum à 20 états/s 8/16 (D_U 11,34, total 82,8) ; recommandé 9/16 (12,76, total 81,1) ; écart 1,7 Kio/s (2,1 %), soit 0,3 Kio/s (0,33 %) par point ; un état de plus que recommandé : -9,6 Kio/s (-11,9 %)
+autre choix sur 3200 x 2000, c6:0 à 4/16 : D_U 19,28, total 868,1
+autre choix sur 1920 x 1080, c4:0 à 4/16 : D_U 12,47, total 278,7
+règle k_U x S x f / 16 >= 48 symboles par seconde : D_U >= 10,89
+  48 Hz : 3 rafraîchissements, 16,0 états/s ; B 2 : k_U >= 10 ; B 3 : k_U >= 6 ; B 4 : k_U >= 5
+  50 Hz : 3 rafraîchissements, 16,7 états/s ; B 2 : k_U >= 10 ; B 3 : k_U >= 6 ; B 4 : k_U >= 5
+  60 Hz : 3 rafraîchissements, 20,0 états/s ; B 2 : k_U >= 8 ; B 3 : k_U >= 5 ; B 4 : k_U >= 4
+  70 Hz : 4 rafraîchissements, 17,5 états/s ; B 2 : k_U >= 9 ; B 3 : k_U >= 6 ; B 4 : k_U >= 4
+  75 Hz : 4 rafraîchissements, 18,8 états/s ; B 2 : k_U >= 9 ; B 3 : k_U >= 6 ; B 4 : k_U >= 4
+  85 Hz : 5 rafraîchissements, 17,0 états/s ; B 2 : k_U >= 10 ; B 3 : k_U >= 6 ; B 4 : k_U >= 5
+  90 Hz : 5 rafraîchissements, 18,0 états/s ; B 2 : k_U >= 9 ; B 3 : k_U >= 6 ; B 4 : k_U >= 4
+  120 Hz : 6 rafraîchissements, 20,0 états/s ; B 2 : k_U >= 8 ; B 3 : k_U >= 5 ; B 4 : k_U >= 4
+  144 Hz : 8 rafraîchissements, 18,0 états/s ; B 2 : k_U >= 9 ; B 3 : k_U >= 6 ; B 4 : k_U >= 4
+  165 Hz : 9 rafraîchissements, 18,3 états/s ; B 2 : k_U >= 9 ; B 3 : k_U >= 6 ; B 4 : k_U >= 4
+  240 Hz : 12 rafraîchissements, 20,0 états/s ; B 2 : k_U >= 8 ; B 3 : k_U >= 5 ; B 4 : k_U >= 4
+manifeste un état universel sur quatre, 18 états/s : B 2 : k_U >= 8 ; B 3 : k_U >= 5 ; B 4 : k_U >= 4
+
+# 6. Ordre des états ; états universels par reste modulo 4 ; capture à 15 images/s
+k_U = 4 : U U B C C A U B A C A U B A C A ; par reste [1, 1, 1, 1] ; vus au pire 3/4
+k_U = 6 : U B U C U A B U C A U B A U C A ; par reste [2, 1, 2, 1] ; vus au pire 4/6
+k_U = 9 : U U B U C U U A U B U C U A U A ; par reste [3, 2, 3, 1] ; vus au pire 6/9
+publié (annexe B.2) : c6:0 par reste [0, 2, 3, 0] ; vus au pire 2/5
+part des états jamais vus à 15 images/s et 20 états/s : 25 % (au plus 10 % admis par D-k2 (b))
+  3200 x 2000 : au pire 9,07 Kio/s, hors admission
+  1920 x 1080 : au pire 8,51 Kio/s, hors admission
+  1280 x 720 : au pire 8,51 Kio/s, hors admission
+
+# 7. Pertes relevées (pièces citées dans l'ADR), sur les états VUS ; borne haute de Clopper-Pearson
+2026-12-13, c6:0x16 : 67 perdus sur 1680, 4,0 % ; borne 4,9 %
+2026-12-13, étape 4 : 223 perdus sur 1830, 12,2 % ; borne 13,5 %
+2026-12-13, parcours simples : 123 perdus sur 970, 12,7 % ; borne 14,6 %
+2026-12-22 : 71 perdus sur 492, 14,4 % ; borne 17,3 %
+2026-12-23 au soir : 31 perdus sur 200, 15,5 % ; borne 20,3 %
+même sonde du 2026-12-13, c6:0 : 39 perdus sur 258, 15,1 % ; borne 19,3 %
+même sonde du 2026-12-13, c8:0 : 4 perdus sur 86, 4,7 % ; borne 10,3 %
+c8:0, 640 x 360, séance G : 40 perdus sur 1086, 3,7 % ; borne 4,8 %
+c8:0, 640 x 360, séance H, prise 1 : 212 perdus sur 1086, 19,5 % ; borne 21,6 %
+c8:0, 640 x 360, séance H, prise 2 : 95 perdus sur 1086, 8,7 % ; borne 10,3 %
+c8:0, mêmes prises de H rejouées au seuil 0,70 : 0 perdus sur 1086, 0,0 % ; borne 0,3 %
+c8:0, séance I, 1280 x 720 à 64 cm, temps réel, au pire : 5 perdus sur 783, 0,6 % ; borne 1,3 %
+
+# 8. En-tête commun : message, CRC32C, parité RS(32, 24)
+contrôle contre l'annexe A.8 : deux bandeaux retrouvés
+3200 x 2000, M 20, c8:0 universel, compteur 0 : 03011063f9f3d392000000003cae81ac4aa00539 ; CRC32C 1d23cc38 ; parité aaa5622af411fac1
+3200 x 2000, M 20, c2:3, compteur 1 : 03011063f9f3d301000000013cae81ac4aa00539 ; CRC32C a3c4a584 ; parité a2183d46b8a10f50
+1280 x 720, M 8, c4:0 universel, compteur 2 : 03011027f8b3c791000000023cae81ac4aa00539 ; CRC32C 07ec5817 ; parité 084cbfb3df58153d
+
+# 9. Générateur : domaine du candidat, étiquette 3cae81ac4aa00539, compteur 0
+GEN = 0x5550303147454E31, SCR = 0x5550303153435231, PRM = 0x5550303150524D31
+flux 3 (pilotes) : clé 0x985215f319f210d7, 16 premiers pilotes 0001011011101110
+flux 4 (bourrage) : clé 0xb35161efefab3111, 16 premiers bits 1000100000011101
+brouillage du bloc 0 : graine 0xd6bcb8df629aa3eb, clé 0x82979e89ae9ddb73
+permutation D = 68900 (3200 x 2000, M 20, cellule 8) : perm[0..7] = [4512, 6948, 51110, 65750, 29238, 6315, 63560, 68436]
+permutation D = 38605 (1280 x 720, M 8, cellule 4) : perm[0..7] = [26537, 10460, 33150, 17983, 23320, 3719, 30390, 4827]
+
+# 10. Durées des séances (3,71 min de conduite par prise, ADR 0013 Rév. i, plus la réception)
+1 Mio au type universel seul : 94 s en 3200 x 2000, 100 s en 1920 x 1080 et 1280 x 720 ; 10 Mio : 16 et 17 min ; 4 Mio : 6 et 7 min
+PU-1 : 12 prises, 65 min
+PU-1W : 2 prises, 11 min
+PU-2 : 14 prises, 101 min
+PU-2W : 7 prises, 50 min
+PU-3 : 17 prises, 106 min
+PU-4 : 17 prises, 106 min
+PU-5 : 8 prises, 59 min
+PU-6 : 6 prises, 91 min

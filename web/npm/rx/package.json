@@ -1,0 +1,41 @@
+{
+  "name": "@vorqalux/rx",
+  "version": "0.3.0",
+  "description": "<vorqalux-receiver>: a web component that receives a file sent by light, from a screen to the camera (WebAssembly, experimental prototype)",
+  "license": "Apache-2.0",
+  "author": "APROGSYS (https://www.aprogsys.com)",
+  "homepage": "https://vorqalux.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/freeKC/VORQALUX.git",
+    "directory": "web/receiver"
+  },
+  "keywords": [
+    "vorqalux",
+    "file-transfer",
+    "optical",
+    "camera",
+    "web-component",
+    "custom-element",
+    "webassembly"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./vorqalux-receiver.js",
+    "./vorqalux-receiver.js": "./vorqalux-receiver.js",
+    "./vorqalux-receiver.wasm": "./vorqalux-receiver.wasm",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./vorqalux-receiver.js"
+  ],
+  "files": [
+    "vorqalux-receiver.js",
+    "vorqalux-receiver.wasm",
+    "vorqalux-receiver.html",
+    "vorqalux-receiver-notice.txt"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

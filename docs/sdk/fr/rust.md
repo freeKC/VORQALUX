@@ -25,8 +25,8 @@ Commencez par un petit fichier. Chaque image de 1280 × 720 occupe 921 615 octet
 300 000 octets en a donné 99, soit 88 Mo, lors d'un essai : comptez environ 0,3 Go d'images par Mo
 de fichier. Les écrire sous `target/` les tient à l'écart de git.
 
-Les crates ne sont pas publiées. Depuis votre projet, déclarez-les en dépendance par chemin, en ne
-prenant que le sens qui vous sert :
+Les crates, en 0.4.0, sont préparées pour crates.io et n'y sont pas publiées. Depuis votre projet,
+déclarez-les en dépendance par chemin, en ne prenant que le sens qui vous sert :
 
 ```toml
 [dependencies]

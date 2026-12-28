@@ -4,29 +4,36 @@ license = "Apache-2.0"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-publish = false
-description = "Récepteur persistant VORQALUX : assemblage, magasin de symboles sur disque, décodage, preuves Merkle, fichier final"
+description = "Persistent receiver of VORQALUX: assembly, symbol store, decoding, Merkle proofs, final file. Internal component of vorqalux-rx."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["vorqalux", "file-transfer", "receiver"]
+categories = ["encoding", "filesystem"]
+# Paquet crates.io (tools/publish-crates.sh) : sources seules, sans essais ni vecteurs.
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
-# Versions externes épinglées exactement, identiques à celles des autres crates du workspace.
+# Dépendances externes : exigences SemVer (crate publiée) ; versions du dépôt figées par Cargo.lock.
 # Licences vérifiées dans les sources téléchargées :
 #   sha2 0.11.0, thiserror 2.0.21, serde 1.0.229, serde_json 1.0.154 : MIT OR Apache-2.0 ;
 #   tempfile 3.27.0 (tests uniquement) : MIT OR Apache-2.0.
 [dependencies]
-vq-wire = { path = "../wire" }
+vq-wire = { version = "=0.4.0", path = "../wire" }
 # Preuves, feuilles, nom assaini. Sans features par défaut (MIG-9c) : `fs` et `threads` de vq-rx
 # activent celles de vq-content (graphe natif inchangé).
-vq-content = { path = "../content", default-features = false }
-vq-fountain = { path = "../fountain" }
+vq-content = { version = "=0.4.0", path = "../content", default-features = false }
+vq-fountain = { version = "=0.4.0", path = "../fountain" }
 # Profil rapide FF1 (ADR 0012, lot L4, module `ff1`) : en-tête, lecture des charges de blocs et
 # vue d'un état décodé (trait `DecodedStateView`, MIG-7b) ; crate de format sans E/S, elle ne
 # dépend pas de vq-rx. Depuis MIG-7b, vq-rx ne dépend plus du décodeur (vq-fast). Sans features
 # (MIG-9c) : vq-rx n'emploie ni le rendu ni ses durées, donc ni `rayon` ni `timing` ;
 # `experimental` transmise par celle de vq-rx (MIG-9e).
-vq-ff1 = { path = "../vq-ff1", default-features = false }
-sha2 = "=0.11.0"
-thiserror = "=2.0.21"
-serde = { version = "=1.0.229", features = ["derive"] }
-serde_json = "=1.0.154"
+vq-ff1 = { version = "=0.4.0", path = "../vq-ff1", default-features = false }
+sha2 = "0.11.0"
+thiserror = "2.0.21"
+# serde : 1.0.228 au moins, et non 1.0.229 (celle de notre Cargo.lock), retirée de crates.io.
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.154"
 
 [dev-dependencies]
 tempfile = "=3.27.0"

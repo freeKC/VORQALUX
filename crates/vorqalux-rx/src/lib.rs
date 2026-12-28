@@ -1,119 +1,65 @@
-//! # `vorqalux-rx` : façade de réception VORQALUX
+#![doc = include_str!("../README.md")]
 //!
-//! **Prototype de recherche. API 0.x instable.** Cette crate est l'étape MIG-1a du plan de
-//! migration (`docs/product/SDK_ARCHITECTURE.md` § 17) : elle **réexporte** le moteur de
-//! réception existant, par une liste blanche explicite, sans code propre pour cette liste. Aucun
-//! format, aucun identifiant, aucun algorithme ni aucun comportement de décodage n'est changé :
-//! appeler un élément par la façade revient exactement à l'appeler dans sa crate d'origine (mêmes
-//! types, pas d'enveloppe). Depuis l'étape MIG-7a, elle porte en outre, hors liste blanche, le
-//! runtime de réception EXPÉRIMENTAL et INSTABLE de l'application Android ([`runtime`], ancien
-//! module `session` de `vq-ffi`, déplacé sans changement de comportement).
+//! # Détail de l'API (en français)
+//!
+//! La façade **réexporte** le moteur de réception par une liste blanche explicite, sans enveloppe :
+//! les types sont ceux des crates internes. Elle y ajoute, hors liste blanche, le runtime de
+//! réception EXPÉRIMENTAL et INSTABLE des applications ([`runtime`]).
 //!
 //! Transfert écran vers caméra, sans canal de retour : le récepteur ne renvoie jamais rien à
 //! l'émetteur ; aucun accès réseau.
 //!
 //! ## Profils expérimentaux
 //!
-//! Les profils optiques P0 et FF1 (y compris la révision FF1-H) sont **EXPÉRIMENTAUX
-//! HISTORIQUES** (ADR 0014 § 1) : leurs identifiants sont gelés (par exemple la version `0xF1`
-//! du bandeau FF1), ils restent rejouables, mais **aucun n'est normatif ni stabilisé**, et un
-//! récepteur futur peut les retirer. Les codes LDPC 4 à 6 ne sont admis qu'avec
-//! [`ff1::Ff1CodeSet::WithExperimental`]. Le transport commun (manifeste V1, Merkle, SHA-256
-//! final) est provisoire, candidat à la voie normative. La famille de reconstruction actuelle
-//! (RaptorQ, seule implémentée) n'est exposée par aucun type de `vq-fountain` ni de la crate
-//! `raptorq` (ADR 0017 § 3.3) ; restent visibles le nom `esi` de l'identifiant de symbole du fil
-//! V1 (24 bits, [`wire::PacketV1`], [`Receiver::ingest_symbol`]) et, dans le module caché,
-//! l'identifiant de famille du manifeste V1 (`ManifestV1::FEC_RAPTORQ` = 1, gelé).
+//! FF1 (y compris sa révision FF1-H) est le signal des applications. P0, plus ancien, reste
+//! exposé. Leurs identifiants sont gelés (par exemple la version `0xF1` du bandeau FF1), mais
+//! **aucun des deux n'est normatif ni stabilisé**, et un récepteur futur peut les retirer. Les codes
+//! LDPC 4 à 6, expérimentaux, ne sont admis qu'avec [`ff1::Ff1CodeSet::WithExperimental`]. Le
+//! transport commun (manifeste V1, Merkle, SHA-256 final) est provisoire. La famille de
+//! reconstruction actuelle (RaptorQ, seule implémentée) n'est exposée par aucun type de
+//! `vq-fountain` ni de la crate `raptorq` ; reste visible le nom `esi` de l'identifiant de symbole
+//! (24 bits, [`wire::PacketV1`], [`Receiver::ingest_symbol`]).
 //!
 //! ## Liste blanche
 //!
 //! | Chemin | Contenu | Origine |
 //! |---|---|---|
-//! | racine | récepteur logique persistant : [`Receiver`], [`Limits`], états, résultats d'ingestion, progression, erreurs ; stockage en mémoire [`MemoryStorage`] (depuis le 2026-12-16) ; [`sanitize_name`] | `vq-rx`, `vq-content` |
+//! | racine | récepteur logique persistant : [`Receiver`], [`Limits`], états, résultats d'ingestion, progression, erreurs ; stockage en mémoire [`MemoryStorage`] ; [`sanitize_name`] | `vq-rx`, `vq-content` |
 //! | [`wire`] | paquets V1 lus par le récepteur | `vq-wire` |
-//! | [`frame`] | métadonnées d'une image de caméra | `vq-frame` (depuis MIG-2) |
+//! | [`frame`] | métadonnées d'une image de caméra | `vq-frame` |
+//! | [`ff1`] | récepteur FF1 hors ligne, ingestion vers le récepteur logique, bandeau, format, filtre des types FF1-H (EXPÉRIMENTAL) | `vq-rx`, `vq-fast` |
+//! | [`ff1::realtime`] | pipeline FF1 temps réel à fils | `vq-fast` |
 //! | [`p0`] | démodulateur P0 (EXPÉRIMENTAL) et voies | `vq-phy` |
-//! | [`ff1`] | ingestion FF1 vers le récepteur, récepteur FF1 hors ligne, bandeau, format, filtre des types FF1-H (EXPÉRIMENTAL) | `vq-rx::ff1`, `vq-fast` |
-//! | [`ff1::realtime`] | pipeline FF1 temps réel à fils | `vq-fast::ff1::realtime` |
-//! | [`delivered`] | reconnaissance d'un fichier livré et vérifié : fichier, texte ou lien (règle de l'ADR 0019, fonction pure), rendu d'affichage d'un texte, revalidation d'une adresse (depuis le 2026-12-18 ; appelée par l'application Android, par `nativeClassifyDelivered`, depuis sa version 0.3.4) | `vq-rx::delivered` |
-//! | [`multi`] | réception multi-sources EXPÉRIMENTALE et INSTABLE : contrat d'entrée générique (source, description, métadonnées d'observation), collecteur commun de fragments au-dessus de l'ingestion FF1, statistiques par source et croisées | `vq-rx::multi` |
-//! | [`runtime`] (hors liste blanche) | runtime de réception EXPÉRIMENTAL et INSTABLE : sessions P0 et FF1 à fils, consentement, instantanés et traces JSON, magasin persistant ; interface interne de l'application Android | code propre depuis MIG-7a (ancien `vq_ffi::session`) |
+//! | [`delivered`] | reconnaissance d'un fichier livré et vérifié : fichier, texte ou lien (fonction pure), rendu d'affichage d'un texte, revalidation d'une adresse | `vq-rx` |
+//! | [`multi`] | réception multi-sources EXPÉRIMENTALE et INSTABLE : contrat d'entrée générique (source, description, métadonnées d'observation), collecteur commun de fragments au-dessus de l'ingestion FF1, statistiques par source et croisées | `vq-rx` |
+//! | [`runtime`] (hors liste blanche) | runtime de réception EXPÉRIMENTAL et INSTABLE : sessions P0 et FF1 à fils, consentement, instantanés et traces JSON, magasin persistant ; interface interne des applications et des liaisons JNI et C | code propre |
 //!
-//! Critère de la liste : ce qu'un intégrateur de réception emploie aujourd'hui dans le dépôt
-//! (récepteur de la CLI `apps/cli` : `rxdrive`, `decode`, `fastdecode`, `fastrealtime` ;
-//! runtime de réception [`runtime`], ancien `crates/ffi/src/session` ; bancs
-//! `crates/fast/devbench`), et les
-//! types nécessaires pour nommer leurs résultats. Des types de configuration et de diagnostic
-//! restent atteignables par les champs et les méthodes sans être nommables par la façade
-//! (réglages de détection et d'échantillonnage P0, homographie, options du front FF1, en-tête de
-//! bloc, `BulkV2`) : seules les valeurs par défaut sont prévues.
+//! Des types de configuration et de diagnostic restent atteignables par les champs et les méthodes
+//! sans être nommables par la façade (réglages de détection et d'échantillonnage P0, homographie,
+//! options du front FF1, en-tête de bloc) : seules les valeurs par défaut sont prévues.
 //!
-//! **Pas exposé** : l'émission (ordonnancement `vq-sched`, rendu FF1, modulateur P0, P1 et
-//! `BulkV2`, générateur `labgen`), les étages internes des récepteurs (front, assemblage,
-//! étalonnage, LDPC, détection des marqueurs, homographie), l'adaptateur RaptorQ, les sources de
-//! rejeu (`ReplaySource`, `FakeSource`) ; les types de format réexportés ([`wire::PacketV1`],
+//! **Pas exposé** : l'émission (ordonnancement, rendu FF1, modulateur P0), les étages internes des
+//! récepteurs (front, assemblage, étalonnage, LDPC, détection des marqueurs, homographie),
+//! l'adaptateur RaptorQ, les sources de rejeu. Les types de format réexportés ([`wire::PacketV1`],
 //! [`ff1::Ff1Header`]) gardent toutefois leurs constructeurs et sérialiseurs, qui servent aussi à
-//! l'émission. Les crates internes restent accessibles directement aux outils de recherche, qui
-//! ne passent pas par cette façade.
-//!
-//! **Caché** (`#[doc(hidden)]`, module `interne`) : instrumentation employée par la CLI de
-//! recherche et le runtime de réception (entonnoir de débits, compteurs physiques, types de
-//! champs du compte rendu FF1), manifeste V1 brut (persistance du runtime). Aucune promesse :
-//! ces chemins peuvent disparaître sans préavis.
+//! l'émission.
 //!
 //! ## Ce que la façade ne fait pas encore
 //!
-//! - Aucune des API proposées par `docs/product/PUBLIC_API_DESIGN.md` § 6 (`RxConfig`,
-//!   `FrameView`, `submit_frame`, événements, `Storage`, `CameraAdvice`, codes d'erreur
-//!   numériques stables) n'existe : seule l'API interne actuelle est réexportée.
-//! - Runtime de réception : descendu ici à MIG-7a ([`runtime`]) tel qu'il était dans `vq-ffi`
-//!   (API interne de la FFI, noms et codes compris), sans les API du § 6 ci-dessus ; `vq-ffi`
-//!   dépend de la façade, jamais l'inverse. La CLI de recherche en emploie la fenêtre de
-//!   paquets, l'analyse d'étiquette et le verdict de repli, et garde sa propre politique
-//!   d'ingestion FF1, voulue (MIG-7c, `research/reports/MIG7C_duplication_ingestion.md`) ;
-//!   l'ingestion FF1 (`Ff1Ingest`) vit dans `vq-rx`, qui ne dépend plus du décodeur (MIG-7b).
-//! - Pas de features Cargo (`experimental`, `fs`, `threads`…) : P0 et FF1 sont toujours
-//!   compilés, les codes expérimentaux se refusent à l'exécution (`Ff1CodeSet`).
-//! - Système de fichiers évitable par [`Receiver::with_storage`] sur un [`MemoryStorage`]
-//!   (le trait `Storage` d'un stockage fourni par l'hôte n'est pas nommable par la façade) ;
-//!   la façade active toutefois toujours les features `fs` et `threads` de `vq-rx`. Fils dans
-//!   [`ff1::realtime::Ff1Realtime`], horloge système dans les récepteurs optiques : rien n'est
-//!   portable vers `wasm32` (MIG-9).
+//! - Pas d'événements, de conseils de caméra ni de codes d'erreur numériques stables ; une offre en
+//!   attente ne se refuse pas.
 //! - Le consentement reste à l'appelant : rien ici ne confirme une session à sa place.
-//! - Types de configuration et de diagnostic non nommables par la façade (voir le critère de la
-//!   liste) : un réglage autre que la valeur par défaut exige aujourd'hui la crate d'origine.
-//! - Pas de constante de dimensionnement du récepteur FF1 : voir [`ff1`] (fenêtre 128).
-//! - Les types du récepteur logique implémentent `serde::Serialize` (serde 1) : engagement envers
-//!   une bibliothèque tierce à réexaminer avant une API 0.x publiée (feature `serde`
-//!   envisageable).
-//! - Graphe de dépendances : il contient encore le rendu FF1 et le modulateur P0 (dans `vq-ff1`,
-//!   tiré par `vq-fast` depuis MIG-4, et dans `vq-p0`, tiré par `vq-phy` depuis MIG-5 : crates de
-//!   format admises par la règle DEP-2), mais ni `vq-sched` ni aucun runtime d'émission.
+//! - Pas de features Cargo : P0 et FF1 sont toujours compilés, les codes expérimentaux se refusent à
+//!   l'exécution (`Ff1CodeSet`).
+//! - Système de fichiers évitable par [`Receiver::with_storage`] sur un [`MemoryStorage`] ; le trait
+//!   `Storage` d'un stockage fourni par l'hôte n'est pas nommable par la façade. Fils dans
+//!   [`ff1::realtime::Ff1Realtime`], horloge système dans les récepteurs optiques.
+//! - Fenêtre du récepteur FF1 : voir [`ff1::MAX_RX_WINDOW`].
 //!
-//! ## Exemple : transport logique P0 (paquets V1 déjà démodulés)
+//! ## Dépendances visibles
 //!
-//! ```no_run
-//! # fn main() -> Result<(), vorqalux_rx::RxError> {
-//! use vorqalux_rx::wire::PacketV1;
-//! use vorqalux_rx::{Limits, Receiver, RxState};
-//!
-//! let mut rx = Receiver::open(std::path::Path::new("reception"), Limits::default())?;
-//! # let packets: Vec<PacketV1> = Vec::new();
-//! for (t, pkt) in packets.iter().enumerate() {
-//!     rx.set_time(t as u64); // horloge injectée par l'hôte (ms)
-//!     rx.ingest_v1(pkt);
-//!     if let Some(m) = rx.pending_manifest() {
-//!         // L'application montre m.name et m.file_size, puis demande l'accord.
-//!         rx.confirm(m.manifest_id)?;
-//!     }
-//!     rx.poll()?;
-//! }
-//! if rx.state() == RxState::FinalVerify {
-//!     let done = rx.finalize()?; // SHA-256 complet vérifié avant publication
-//!     println!("{} octets vérifiés", done.size);
-//! }
-//! # Ok(()) }
-//! ```
+//! Des types du récepteur logique (état, compteurs, progression) implémentent `serde::Serialize`
+//! (serde 1) : `serde` fait partie de l'API de cette version, sous le même statut 0.x que le reste.
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
@@ -128,12 +74,11 @@ pub use vq_rx::{
     RxError, RxState, SymbolOutcome, GIB, MAX_MAP_CELLS, MIB,
 };
 
-/// Stockage en mémoire du récepteur (MIG-9c), à passer à
+/// Stockage en mémoire du récepteur, à passer à
 /// [`Receiver::with_storage`](crate::Receiver::with_storage) : réception sans système de
 /// fichiers (tests, exemples, hôte sans disque) ; le fichier publié se relit par
-/// [`Receiver::open_final_file`](crate::Receiver::open_final_file). Réexporté le 2026-12-16 pour
-/// les exemples des SDK (`examples/rust`) ; le trait `Storage` et ses types restent hors de la
-/// façade.
+/// [`Receiver::open_final_file`](crate::Receiver::open_final_file). Le trait `Storage` et ses types
+/// restent hors de la façade.
 pub use vq_rx::MemoryStorage;
 
 /// Assainissement du nom de fichier reçu (le nom reçu n'est jamais un chemin).
@@ -176,8 +121,7 @@ pub mod wire {
 
 /// Contrats d'une image de caméra : métadonnées, horodatage, nature de la source.
 ///
-/// Ces types vivent dans la crate `vq-frame` depuis MIG-2 ; `vq-phy` les réexporte aussi sous
-/// son ancien chemin `vq_phy::frame` (mêmes types).
+/// Ces types vivent dans la crate `vq-frame` ; `vq-phy` les réexporte aussi (`vq_phy::frame`).
 pub mod frame {
     pub use vq_frame::{
         CodecKind, CropRect, FrameError, FrameMeta, FrameTimestamp, SampleRange, SourceKind,
@@ -259,13 +203,10 @@ pub mod multi {
 /// Runtime de réception (EXPÉRIMENTAL, INSTABLE : interface interne de l'application Android,
 /// pas une API publiée) : sessions P0 ([`runtime::NativeSession`]) et FF1
 /// ([`runtime::fast::FastSession`]) avec leurs fils, files bornées, consentement, instantanés et
-/// traces JSON, entonnoir de débits, magasin persistant. C'est l'ancien module `session` de
-/// `vq-ffi`, descendu ici à l'étape MIG-7a (`docs/product/SDK_ARCHITECTURE.md` § 17) par simple
-/// déplacement, sans changement de comportement ; `vq-ffi` le réexporte sous son ancien chemin
-/// `vq_ffi::session` (mêmes types) et n'en garde que la liaison JNI et la table des poignées. Les
-/// noms (`FfiError`, `JavaException`, codes de l'ABI JNI `ABI_VERSION` et `ABI_MINOR`) sont ceux
-/// de la FFI ; ce module n'est pas couvert par la liste blanche et tout peut y changer sans
-/// préavis (API de runtime prévue : `docs/product/PUBLIC_API_DESIGN.md` § 6).
+/// traces JSON, entonnoir de débits, magasin persistant. Les noms (`FfiError`, `JavaException`,
+/// codes `ABI_VERSION` et `ABI_MINOR`) et l'identité rendue par [`runtime::version`] sont ceux de la
+/// liaison Android (`vq-ffi`, non publiée) ; ce module n'est pas couvert par la liste blanche et tout
+/// peut y changer sans préavis.
 #[allow(missing_docs)]
 pub mod runtime;
 

@@ -4,30 +4,36 @@ license = "Apache-2.0"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-publish = false
-description = "Ordonnancement VORQALUX : carrousel P0 exact, politiques R1 expérimentales, session d'émission et horloge de présentation"
+description = "Emission session and scheduling of VORQALUX: carousels, FF1 state producer, presentation clock. Internal component of vorqalux-tx."
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+keywords = ["vorqalux", "fountain-code", "carousel"]
+categories = ["encoding"]
+# Paquet crates.io (tools/publish-crates.sh) : sources seules, sans essais ni vecteurs.
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 
-# Versions externes épinglées exactement, identiques à celles des autres crates du workspace.
+# Dépendances externes : exigences SemVer (crate publiée) ; versions du dépôt figées par Cargo.lock.
 # Licences vérifiées dans les sources du registre : sha2 0.11.0 et thiserror 2.0.21 sont
 # « MIT OR Apache-2.0 ».
 [dependencies]
-vq-wire = { path = "../wire" }
+vq-wire = { version = "=0.4.0", path = "../wire" }
 # Features de vq-content transmises par celles de vq-sched (MIG-9b) : défaut désactivé ici.
-vq-content = { path = "../content", default-features = false }
-vq-fountain = { path = "../fountain" }
+vq-content = { version = "=0.4.0", path = "../content", default-features = false }
+vq-fountain = { version = "=0.4.0", path = "../fountain" }
 # Voies et état optique P0 (format P0, crate interne) : vq-p0 au lieu de vq-phy (réception P0)
 # depuis MIG-5, règle DEP-1. Feature experimental (P1) transmise par celle de vq-sched (MIG-9e) :
 # défaut désactivé ici.
-vq-p0 = { path = "../vq-p0", default-features = false }
+vq-p0 = { version = "=0.4.0", path = "../vq-p0", default-features = false }
 # Profil rapide FF1 (ADR 0012, lot L4) : format, capacité d'un état, charges de blocs (crate
 # interne, sans E/S ; aucune dépendance circulaire : vq-ff1 ne dépend pas de vq-sched). Format
 # seul depuis MIG-4 : vq-ff1 au lieu de vq-fast (réception FF1), règle DEP-1. Features rayon,
 # timing et experimental transmises par celles de vq-sched (MIG-9e) : défaut désactivé ici, de
 # sorte qu'un module WebAssembly emploie le producteur d'états FF1 sans horloge ni rayon.
-vq-ff1 = { path = "../vq-ff1", default-features = false }
+vq-ff1 = { version = "=0.4.0", path = "../vq-ff1", default-features = false }
 # SHA-256 : dérivation des permissions affines R1-S (RECHERCHE_V2 §3.2).
-sha2 = "=0.11.0"
-thiserror = "=2.0.21"
+sha2 = "0.11.0"
+thiserror = "2.0.21"
 
 # Étape MIG-9b (SDK_ARCHITECTURE.md § 17, règle DEP-3), actives par défaut (constructions natives
 # inchangées) : `fs` (TxSession::open sur un chemin ; préparation d'un fichier par vq-content) et

@@ -650,8 +650,7 @@ class Builder:
                                    for p in s["paths"])
                 parts.append(f'<p class="target-source"><span class="k">{ui["where"]}</span> {links}</p>')
             for proto in s.get("prototypes", []):
-                # Code présent dans le dépôt mais non publié (prototype) : dit comme tel, jamais
-                # comme un composant disponible.
+                # Prototype : dit comme tel, jamais comme un composant disponible.
                 links = " · ".join(f'<a href="{esc(self.repo_url(p))}" rel="noopener"><code>{esc(repo_path(p))}</code></a>'
                                    for p in proto["paths"])
                 parts.append(f'<p class="target-source"><span class="k">{esc(tr(proto["label"], lang))}</span> {links}</p>')
@@ -1453,7 +1452,7 @@ class Builder:
             # Le script n'est écrit que si le paquet est copié (--demo) ; sinon le repli reste.
             if self.sender:
                 scripts.insert(0, '<script type="module" src="/demo/vorqalux-sender.js"></script>')
-            # Récepteur dans le navigateur (composant à venir), servi lui aussi sous /demo/ : le script
+            # Récepteur dans le navigateur (prototype expérimental), servi lui aussi sous /demo/ : le script
             # n'est écrit que si le fichier a été copié ; sinon la page garde son texte de repli.
             if self.receiver:
                 scripts.insert(1, '<script type="module" src="/demo/vorqalux-receiver.js"></script>')

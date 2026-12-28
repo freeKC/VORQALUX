@@ -1,8 +1,8 @@
-//! `vq-softfec` : blocs LDPC à décision souple pour le futur profil rapide (ADR 0011).
+//! `vq-softfec` : blocs LDPC à décision souple du profil rapide FF1 (ADR 0011, ADR 0012).
 //!
-//! Cette crate n'est branchée nulle part : P0 (RS(96,60) en décision dure) reste inchangé. Elle
-//! fournit, prêts à être placés entre la couche physique (qui fournira un LLR par bit) et la
-//! couche paquets :
+//! Employée par `vq-ff1` (encodage des blocs à l'émission) et par `vq-fast` (décodage à la
+//! réception), entre la couche physique, qui fournit un LLR par bit, et la couche paquets. L'ancien
+//! profil P0 (RS(96,60) en décision dure) ne s'en sert pas. Elle fournit :
 //!
 //! - [`LdpcCode`] : les codes IRA évalués par le labo (`research/lab/docs/CODES.md` §2.5, §4), même
 //!   construction BIT À BIT (`LdpcCode::standard(n, num, den)`, n = 2 016 ou 16 128,
@@ -28,20 +28,14 @@
 //! LDPC(18720, 6240) 1/3, 776 o ; LDPC(16576, 8288) 1/2, 1 032 o ; LDPC(18088, 10336) 4/7,
 //! 1 288 o ; et, décidé le 2026-12-03 (ADR 0012, « Décisions après le lot des hauts
 //! rendements », sur REJEU coset), LDPC(18576, 12384) 2/3, 1 544 o (`8 + 256·m` octets :
-//! en-tête de bloc FF1 puis `m` = 3, 4, 5, 6 symboles RaptorQ). Mêmes vecteurs de conformité
-//! au labo (`tests/vectors/lab_ldpc_ff1_vectors.txt`, commande `vectors-ff1` de `labref`, pour
-//! les identifiants 0 à 2 ; `lab_ldpc_ff1_hr_vectors.txt` pour l'identifiant 3) et vecteurs
-//! figés du décodeur entier que les codes standard. Codes EXPÉRIMENTAUX de rendement élevé,
+//! en-tête de bloc FF1 puis `m` = 3, 4, 5, 6 symboles RaptorQ). Codes EXPÉRIMENTAUX de rendement élevé,
 //! identifiants 4 à 6 (lot « hauts rendements », [`FF1_EXPERIMENTAL_CODES`]) :
 //! LDPC(16512, 12384) 3/4, 1 544 o (`m` = 6) ; LDPC(18040, 14432) 4/5, 1 800 o (`m` = 7) ;
-//! LDPC(19776, 16480) 5/6, 2 056 o (`m` = 8) ; vecteurs du labo dans
-//! `tests/vectors/lab_ldpc_ff1_hr_vectors.txt` (commande `vectors-ff1-hr`, qui couvre les
-//! identifiants 3 à 6). Ils ne sont décidés par aucun ADR : [`LdpcCode::ff1`] et
+//! LDPC(19776, 16480) 5/6, 2 056 o (`m` = 8). Ils ne sont décidés par aucun ADR : [`LdpcCode::ff1`] et
 //! [`ff1_codes`] les refusent ; seuls les outils de labo, les bancs, les tests et l'option
 //! explicite `--experimental-codes` les demandent ([`Ff1CodeSet::WithExperimental`],
 //! [`LdpcCode::ff1_in`], [`ff1_codes_in`]). Ils ne sont compilés qu'avec la feature
-//! `experimental`, active par défaut (règle DEP-6 de `docs/product/SDK_ARCHITECTURE.md` § 5,
-//! étape MIG-9e) : sans elle, ni [`FF1_EXPERIMENTAL_CODES`], ni la variante
+//! `experimental`, active par défaut : sans elle, ni [`FF1_EXPERIMENTAL_CODES`], ni la variante
 //! [`Ff1CodeSet::WithExperimental`], ni le module [`selftest`] (dont les vecteurs figés couvrent
 //! ces codes) n'existent ; les codes décidés et leur comportement sont inchangés.
 //!
@@ -51,36 +45,8 @@
 //! à ± 127 ([`quantize_llr`]). Le min-somme normalisé étant invariant par changement d'échelle,
 //! une autre échelle reste décodable : elle ne change que la résolution des petits LLR et la
 //! saturation des grands (choix de [`LLR_SCALE`] : `ADR 0011`, mesures du banc).
-//!
-//! # Vecteurs de conformité au labo
-//!
-//! `tests/vectors/lab_ldpc_vectors.txt` est PRODUIT PAR LE CODE DU LABO (`vq-lab-core`), au
-//! moyen de la crate d'essai `crates/softfec/labref/` : un workspace à elle seule (ni membre du
-//! workspace principal ni du labo), qui dépend par chemin de `vq-lab-core` et de cette crate.
-//! Pour régénérer les vecteurs (aucune modification de `research/lab/` n'est nécessaire) :
-//!
-//! ```text
-//! source tools/env.sh
-//! cd crates/softfec/labref
-//! cp ../../../research/lab/Cargo.lock .        # mêmes versions que le labo, résolution hors ligne
-//! CARGO_TARGET_DIR=D:/dev/VORQALUX/.target/softfec-scratch \
-//!     cargo run --release --offline -- vectors ../tests/vectors/lab_ldpc_vectors.txt
-//! rm Cargo.lock                       # non versionné
-//! git diff --stat ../tests/vectors    # vide tant que ni le labo ni la formule n'ont changé
-//! ```
-//!
-//! Le fichier contient, pour chaque code standard : l'empreinte SHA-256 de la liste d'arêtes de
-//! `H`, deux mots de code de charges pseudo-aléatoires, et l'issue du `MinSum` du labo
-//! (convergence, itérations, empreinte des décisions) sur trois blocs de LLR portables du mot
-//! nul ([`awgn::portable_zero_word_llr`]) et sur trois mots de code NON nuls dont les LLR
-//! portent des valeurs spéciales injectées (NaN, ± inf, ± 0, ± 1e30, 1e-30). La même crate
-//! mesure le débit du décodeur du labo, entrelacé avec ceux de cette crate, avec le rapport au
-//! labo passe par passe : `cargo run --release --offline -- speed <csv> [--n N]`.
-//!
-//! Les vecteurs figés du décodeur entier (`tests/vectors/int_decoder_vectors.txt`) sont produits
-//! par cette crate : `cargo test -p vq-softfec --test int_vectors -- --ignored regenerate`. Ils
-//! figent l'ENTRÉE (σ en bits, graine) autant que la sortie : leur vérification n'appelle aucune
-//! fonction de la bibliothèque mathématique de la plateforme (voir [`selftest`]).
+
+// Vecteurs figés de tests/vectors/ : procédure de régénération en tête de labref/src/main.rs.
 
 #![forbid(unsafe_code)]
 

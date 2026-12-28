@@ -1,6 +1,6 @@
 # Annex A. Test values
 
-[Contents](README.md) · previous: [15. References](15-references.md) · next: [Annex B](annex-b-implementation-notes.md)
+[Contents](README.md) · previous: [16. Universal profile (candidate)](16-universal-profile.md) · next: [Annex B](annex-b-implementation-notes.md)
 
 This annex is informative. "Frozen" values come from vector files of the repository. The others are
 computed, and each says by what; none of the computed values is in a vector file, and the engine has

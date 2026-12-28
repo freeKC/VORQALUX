@@ -13,6 +13,39 @@
 //! - `speed <fichier.csv> [--passes P] [--n N]` : débit sur un fil du `MinSum` du labo, sur les
 //!   MÊMES blocs de LLR que `softfec_bench speed` (générateur `vq_softfec::awgn::zero_word_llr`,
 //!   même graine, mêmes points), avec le rapport au labo passe par passe (médiane, min, max).
+//!
+//! # Vecteurs figés de `crates/softfec/tests/vectors/`
+//!
+//! `tests/vectors/lab_ldpc_vectors.txt` est PRODUIT PAR LE CODE DU LABO (`vq-lab-core`), au
+//! moyen de la présente crate d'essai (`crates/softfec/labref/`) : un workspace à elle seule (ni membre du
+//! workspace principal ni du labo), qui dépend par chemin de `vq-lab-core` et de `vq-softfec`.
+//! Pour régénérer les vecteurs (aucune modification de `research/lab/` n'est nécessaire) :
+//!
+//! ```text
+//! source tools/env.sh
+//! cd crates/softfec/labref
+//! cp ../../../research/lab/Cargo.lock .        # mêmes versions que le labo, résolution hors ligne
+//! CARGO_TARGET_DIR=../../../target/softfec-scratch \
+//!     cargo run --release --offline -- vectors ../tests/vectors/lab_ldpc_vectors.txt
+//! rm Cargo.lock                       # non versionné
+//! git diff --stat ../tests/vectors    # vide tant que ni le labo ni la formule n'ont changé
+//! ```
+//!
+//! Le fichier contient, pour chaque code standard : l'empreinte SHA-256 de la liste d'arêtes de
+//! `H`, deux mots de code de charges pseudo-aléatoires, et l'issue du `MinSum` du labo
+//! (convergence, itérations, empreinte des décisions) sur trois blocs de LLR portables du mot
+//! nul (`awgn::portable_zero_word_llr`) et sur trois mots de code NON nuls dont les LLR
+//! portent des valeurs spéciales injectées (NaN, ± inf, ± 0, ± 1e30, 1e-30). `speed` mesure
+//! aussi le débit du décodeur du labo, entrelacé avec ceux de `vq-softfec`, avec le rapport au
+//! labo passe par passe : `cargo run --release --offline -- speed <csv> [--n N]`.
+//!
+//! Les vecteurs figés du décodeur entier (`tests/vectors/int_decoder_vectors.txt`) sont produits
+//! par `vq-softfec` : `cargo test -p vq-softfec --test int_vectors -- --ignored regenerate`. Ils
+//! figent l'ENTRÉE (σ en bits, graine) autant que la sortie : leur vérification n'appelle aucune
+//! fonction de la bibliothèque mathématique de la plateforme (voir le module `selftest`).
+//!
+//! Autres fichiers du labo : `lab_ldpc_ff1_vectors.txt` (codes FF1 0 à 2, commande `vectors-ff1`) et
+//! `lab_ldpc_ff1_hr_vectors.txt` (codes 3 à 6, commande `vectors-ff1-hr`).
 
 use std::fmt::Write as _;
 use std::time::Instant;

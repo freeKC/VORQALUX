@@ -3,9 +3,10 @@
 Ligne `IND-I5-04` de [`docs/backlog.csv`](../docs/backlog.csv) ; surfaces et protections :
 [`docs/security/THREAT_MODEL.md`](../docs/security/THREAT_MODEL.md).
 
-État au 2026-12-28 : les cibles et leurs essais stables tournent. Les enveloppes libFuzzer et la partie
-Linux de `tools/fuzz.sh` sont écrites mais n'ont jamais été compilées ni lancées (NOT RUN), et aucune
-campagne n'a eu lieu.
+État au 2026-12-28 : les cibles et leurs essais stables tournent ; les 26 enveloppes libFuzzer sont
+compilées sous Linux, et une première campagne a eu lieu (30 minutes et 8 processus par cible) : aucun
+défaut du produit trouvé, deux cibles corrigées. Rapport :
+[`research/reports/FUZZING_campagne_2026-12-28.md`](../research/reports/FUZZING_campagne_2026-12-28.md).
 
 | Dossier | Contenu |
 |---|---|

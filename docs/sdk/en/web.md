@@ -3,7 +3,8 @@
 With the `<vorqalux-sender>` element, a web page sends a file chosen by the visitor to a phone
 running VORQALUX: four static files to serve, two tags in the page, nothing on the server side.
 The element is in the main line of the repository since 2026-12-16 (`web/sender/`, module built
-from `crates/web-tx`). Reception in a browser is only a prototype, not published.
+from `crates/web-tx`). Reception in a browser is an experimental prototype, online on
+the Try page of vorqalux.com since 2026-12-28.
 
 [Overview](index.md) · [Rust](rust.md) · [C and C++](c-cpp.md) · [Android](android.md) · Web ·
 [Other platforms](other-platforms.md) · [Protocol](protocol.md) · [Reference](reference.md)
@@ -26,8 +27,9 @@ phone tests above used version 0.3.0. With 0.4.0, on 2026-12-22, a Galaxy S24+ h
 Fast, 16 MiB after a stop and a new start, 4 MiB in Standard. The `webcam` speed has not been
 received from a browser yet.
 
-Reception in a browser is not published: a prototype is in the repository (see below). Package
-names `@vorqalux/tx` and `@vorqalux/rx` are planned and not published.
+The receiver is online on the website, as an experimental prototype; it has no published archive (see
+below). Two npm packages, `@vorqalux/tx` 0.4.0 and `@vorqalux/rx` 0.3.0, are prepared in the repository
+(`web/npm/`) and not published.
 
 ## Build it
 
@@ -205,20 +207,22 @@ Wide-gamut screens, HDR or night modes may change the grey levels; nobody has ch
 
 ## Receiving in a browser
 
-A prototype is in the repository, not published: the `<vorqalux-receiver>` element
-(`web/receiver/`) and its WebAssembly module (`crates/web-rx`). It reads the camera through
+An experimental prototype is in the repository: the `<vorqalux-receiver>` element
+(`web/receiver/`) and its WebAssembly module (`crates/web-rx`). Since 2026-12-28 it is online at
+https://vorqalux.com/try/#receive, and only there. It reads the camera through
 `getUserMedia`, decodes in a Worker and asks for consent before writing the file. It receives end
 to end in a headless Chrome with a fake camera (TEST). Under Node, on the development machine, a
 3840 × 2160 image costs 60 to 93 ms of computation; nothing is measured on a phone. Saving the
-received file was fixed on 2026-12-18 and has not been tried again on a real phone.
+received file was fixed on 2026-12-18; no reception with a real camera has been measured since (NOT
+RUN).
 
 Since 2026-12-23 the prototype follows the applications on two points, tried only in a headless
 Chrome with a fake camera (TEST), on no device. A small file is rebuilt without waiting for a whole
 chunk ([ADR 0022](../../adr/0022-petits-contenus-bourrage-connu.md), in French). A received text or
 link is shown as such, recognised by the same core rule as on Android and Windows
 ([ADR 0019](../../adr/0019-textes-et-liens-partages.md), in French): "Copy", or "Open the link" in a
-new tab, on a click only; the file can still be saved. The module interface becomes 2: replace the
-`.js` and the `.wasm` together; attributes and events do not change.
+new tab, on a click only; the file can still be saved. The module interface became 2 that day and is
+3 since 2026-12-28: replace the `.js` and the `.wasm` together; attributes and events do not change.
 
 `web/receiver/README.md` is the reference for the prototype.
 

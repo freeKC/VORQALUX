@@ -44,7 +44,8 @@ pub fn verifie_nom(nom: &str) {
 /// Record de bloc et preuve de Merkle d'un fichier de deux chunks, altérés.
 ///
 /// Propriétés : le record d'origine est prouvé ; un record, un index, une longueur, une profondeur
-/// ou une racine altérés sont refusés ; [`verify_proof`] et [`verify_record`] s'accordent.
+/// ou une racine altérés sont refusés ; [`verify_proof`] n'admet que les preuves vraies de
+/// l'arbre.
 pub fn cible_merkle(data: &[u8]) {
     let mut l = Lecture::new(data);
     let c = contenu(3);
@@ -97,14 +98,26 @@ pub fn cible_merkle(data: &[u8]) {
         assert_eq!(donnees, &octets[debut..fin]);
     }
 
-    // Preuve quelconque, de longueur quelconque.
+    // Preuve quelconque, de longueur quelconque. Seules les preuves vraies de cet arbre de deux
+    // feuilles sont admises : chaque feuille avec sa sœur, et la racine prise pour feuille d'un arbre
+    // sans étage (preuve vide, index 0). Ce dernier cas est l'identité de la primitive ; le produit
+    // ne l'atteint pas : [`verify_record`] tient la profondeur du manifeste et calcule la feuille à
+    // partir des octets (cas 4 plus haut).
     let preuve: Vec<[u8; 32]> = (0..l.parmi(40)).map(|_| l.tableau()).collect();
-    assert!(!verify_proof(
-        &l.tableau(),
-        l.u32(),
-        &preuve,
-        &m.merkle_root
-    ));
+    let (f, j): ([u8; 32], u32) = (l.tableau(), l.u32());
+    let propre = feuille(index as usize, &octets[debut..fin]);
+    let vraie = match preuve.as_slice() {
+        [] => j == 0 && f == m.merkle_root,
+        [s] if j == index => f == propre && *s == frere,
+        [s] if j == 1 - index => f == frere && *s == propre,
+        _ => false,
+    };
+    assert_eq!(
+        verify_proof(&f, j, &preuve, &m.merkle_root),
+        vraie,
+        "preuve de {} étage(s) pour l'index {j}",
+        preuve.len()
+    );
 }
 
 /// Catalogue D1 (format de laboratoire).
