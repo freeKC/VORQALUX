@@ -6,6 +6,7 @@
 #       construit vorqalux.exe (cargo, release, hors ligne, -j 2 par défaut) et rassemble dans
 #       un dossier de préparation hors du dépôt tout ce que l'installateur embarque :
 #       vorqalux.exe, LICENSE.txt, NOTICE.txt, THIRD_PARTY_NOTICES.txt (tools/third_party_notices.py),
+#       COPYRIGHT-library.html (avis de la bibliothèque standard de Rust, pris dans la chaîne Rust),
 #       vorqalux.ico (icône de l'installateur) et preparation.txt (version, commit).
 #       Dossier par défaut : "${CARGO_TARGET_DIR}/windows-setup/preparation-<version>".
 #
@@ -46,7 +47,7 @@ hors_depot() {
   case "$1/" in "$depot"/*) echec "$2 dans le dépôt ($1) : choisir un dossier hors du dépôt" ;; esac
 }
 # Fichiers que l'installateur embarque (noms attendus par vorqalux.iss).
-FICHIERS=(vorqalux.exe LICENSE.txt NOTICE.txt THIRD_PARTY_NOTICES.txt vorqalux.ico preparation.txt)
+FICHIERS=(vorqalux.exe LICENSE.txt NOTICE.txt THIRD_PARTY_NOTICES.txt COPYRIGHT-library.html vorqalux.ico preparation.txt)
 
 cd "$depot" || exit 1
 # shellcheck disable=SC1091
@@ -125,6 +126,11 @@ sys.exit(1 if bad else 0)' "$exe" "$(natif "$depot")" "$(natif "${CARGO_HOME:-}"
   cp "$prep/.notices/THIRD_PARTY_NOTICES_vorqalux-tx.txt" "$prep/THIRD_PARTY_NOTICES.txt" \
     || echec "avis des composants tiers absents"
   rm -rf "$prep/.notices" "$prep/.notices.log"
+  # Avis de la bibliothèque standard de Rust, liée à l'exécutable : fichier de la chaîne qui l'a construit
+  # (les avis ci-dessus disent de le joindre ; absent des installateurs jusqu'à la 0.3.3).
+  avis_std="$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html"
+  [ -s "$avis_std" ] || echec "COPYRIGHT-library.html absent de la chaîne Rust : $avis_std"
+  cp "$avis_std" "$prep/COPYRIGHT-library.html" || echec "copie de COPYRIGHT-library.html"
   {
     echo "version=$version"
     echo "version_num=$version_num"

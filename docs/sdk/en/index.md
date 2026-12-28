@@ -21,9 +21,9 @@ on crates.io), and any 0.x release may break their API. They have carried that n
 2026-12-13, although their content has changed since: to name a precise state, take a tag or a
 commit.
 
-Applications published as of 2026-12-27: Android 0.3.5 (Google Play), iPhone 0.3.3 (App Store),
-Windows 0.3.3, Linux 0.3.4 and macOS 0.3.4, which only sends (GitHub releases `windows-v0.3.3`,
-`linux-v0.3.4` and `macos-v0.3.4`). Those for Windows, Linux and macOS use the Rust crates, the
+Applications published as of 2026-12-28: Android 0.3.5 (Google Play), iPhone 0.3.3 (App Store),
+Windows 0.3.5, Linux 0.3.5 and macOS 0.3.5, which only sends (GitHub releases `windows-v0.3.5`,
+`linux-v0.3.5` and `macos-v0.3.5`). Those for Windows, Linux and macOS use the Rust crates, the
 iPhone one uses the C interface at ABI 3.2, and the Android one its own JNI bridges. Among the stacks
 of this documentation, two are published separately: the web sender, at 0.4.0 (`web-v0.4.0`), and the C
 interface, as archives 3.3.0 (`capi-v3.3.0`, 2026-12-28).

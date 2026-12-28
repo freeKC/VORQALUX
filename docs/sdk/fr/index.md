@@ -21,9 +21,9 @@ sur crates.io), et chaque version 0.x peut casser leur API. Elles portent ce num
 2026-12-13, alors que leur contenu a changé depuis : pour désigner un état précis, prenez une
 étiquette ou un commit.
 
-Applications publiées au 2026-12-27 : Android 0.3.5 (Google Play), iPhone 0.3.3 (App Store),
-Windows 0.3.3, Linux 0.3.4 et macOS 0.3.4, qui envoie seulement (releases GitHub `windows-v0.3.3`,
-`linux-v0.3.4` et `macos-v0.3.4`). Celles de Windows, Linux et macOS emploient les crates Rust, celle
+Applications publiées au 2026-12-28 : Android 0.3.5 (Google Play), iPhone 0.3.3 (App Store),
+Windows 0.3.5, Linux 0.3.5 et macOS 0.3.5, qui envoie seulement (releases GitHub `windows-v0.3.5`,
+`linux-v0.3.5` et `macos-v0.3.5`). Celles de Windows, Linux et macOS emploient les crates Rust, celle
 de l'iPhone l'interface C en ABI 3.2, celle d'Android ses propres ponts JNI. Parmi les piles de cette
 documentation, deux sont publiées séparément : l'émetteur Web, en 0.4.0 (`web-v0.4.0`), et l'interface
 C, en archives 3.3.0 (`capi-v3.3.0`, 2026-12-28).

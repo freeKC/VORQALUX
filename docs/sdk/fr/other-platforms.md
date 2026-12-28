@@ -40,7 +40,7 @@ Les crates Rust ont été compilées pour l'iPhone (arm64) sur un Mac de la cha�
 macOS, elles ont été compilées et essayées sur un Mac Intel sous macOS 10.15 (TEST, 2026-12-24),
 interface C comprise. Elles ont aussi été compilées pour Apple Silicon dans l'application de bureau,
 sans jamais tourner sur un tel Mac. Aucune liaison Swift n'a été construite pour macOS.
-L'application macOS (0.3.4) envoie seulement, par `vorqalux-tx`. L'interface C a une
+L'application macOS (0.3.5) envoie seulement, par `vorqalux-tx`. L'interface C a une
 [archive](c-cpp.md#télécharger-une-archive) pour Mac Intel ; il n'y en a pas pour Apple Silicon.
 
 ## Meta Quest 3

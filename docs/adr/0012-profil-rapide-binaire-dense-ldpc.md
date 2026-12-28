@@ -1635,3 +1635,22 @@ G-A : P = 4,4 sans égaliseur, 1,0 avec. Décisions du registre de G du 2026-12-
 jamais lancée dans l'essai croisé : aucune admission de l'essai croisé n'est une admission D-k2
 complète (bilans rejoués, valeurs inchangées : `LISEZMOI.md`). La prédiction du registre pour E5'
 (c8:0 admis) est gardée, et la SIMULATION au flou 0,4 qui la contredit est écrite à côté (décision D5).
+
+## Précision du 2026-12-28 : réglages par défaut de l'émission du bureau
+
+Les décisions et les mesures ci-dessus ne sont pas réécrites : elles valent pour les réglages qu'elles
+citent. Seuls les défauts de l'application de bureau changent, à partir de sa version 0.3.5 ; le format
+FF1 et sa révision H ne changent pas, et les récepteurs publiés lisent l'ancien et le nouveau signal.
+
+| Émission par défaut | Avant la 0.3.5 | Depuis la 0.3.5 |
+|---|---|---|
+| `send --profile fast` sans choix de types | un seul type, `c2:1`, 8 rafraîchissements par état | `c2:3x4,c2:2x3,c4:3x4,c6:0x5`, 50 ms par état |
+| interface | `c2:3x4,c2:2x3,c4:3x4,c8:0x5`, 6 rafraîchissements par état | la même que ci-dessus |
+
+- C'est le programme par défaut des téléphones et de l'émetteur Web. Les 50 ms sont converties en un nombre
+  entier de rafraîchissements de l'écran (3 à 60 Hz, 6 à 120 Hz), une marge noire de 8 px entoure la
+  trame, et le module suit la règle commune (`fit_surface`) : 20 px sur un écran 1920 × 1080, au lieu de 10
+  dans l'interface.
+- `--hold auto` demande ces 50 ms ; `--hold 8` et `--hold 6` restent admis.
+- Avec `--program`, `--code`, `--cell` ou `--single-pass`, rien ne change : même signal qu'avant, 8
+  rafraîchissements par état sauf `--hold` contraire.

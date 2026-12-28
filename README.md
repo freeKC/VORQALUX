@@ -156,10 +156,10 @@ after the component's own photosensitivity warning):
 | Platform | Role | Status |
 |---|---|---|
 | Android | Send and receive | Version 0.3.5 on [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
-| Windows | Send, and receive with a webcam | Version 0.3.3: [signed installer](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.3) |
+| Windows | Send, and receive with a webcam | Version 0.3.5: [signed installer](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.5) |
 | Web | Send from a web page | Sender 0.4.0, online at [vorqalux.com/try](https://vorqalux.com/try/); experimental; reception in the browser in development |
-| Linux | Send, and receive with a webcam | Version 0.3.4: [`.deb` package and archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.4) (x86_64, glibc 2.30 or later) |
-| macOS | Send | Version 0.3.4: [signed and notarised disk image](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.4) (Intel Mac with macOS 10.15 or later, Apple Silicon with macOS 11 or later) |
+| Linux | Send, and receive with a webcam | Version 0.3.5: [`.deb` package and archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.5) (x86_64, glibc 2.30 or later) |
+| macOS | Send | Version 0.3.5: [signed and notarised disk image](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.5) (Intel Mac with macOS 10.15 or later, Apple Silicon with macOS 11 or later) |
 | iOS | Send and receive, on iPhone | Version 0.3.3 on the [App Store](https://apps.apple.com/app/id6848548407) (iOS 16 or later); sources in [apps/ios](apps/ios) |
 | Meta Quest 3 | Headset application | In progress: a first integration in Immuch360, an application for Meta Quest 3 |
 

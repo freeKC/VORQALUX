@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Status | **Working Draft, candidate for 1.0** |
-| Date | 2026-12-27 |
-| Scope | the protocol in service in the released applications: Android 0.3.5, iPhone 0.3.3, Windows 0.3.3, Linux 0.3.4, macOS 0.3.4 (sending only), Web sender 0.4.0 |
+| Date | 2026-12-27; informative parts updated on 2026-12-28 for the desktop application 0.3.5 |
+| Scope | the protocol in service in the released applications: Android 0.3.5, iPhone 0.3.3, Windows 0.3.5, Linux 0.3.5, macOS 0.3.5 (sending only), Web sender 0.4.0 |
 | Source tree | the repository revision that contains this directory; line numbers in [Annex D](annex-d-sources.md) were resolved on it |
 | Licence | Apache-2.0, like the rest of the repository |
 

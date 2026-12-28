@@ -23,7 +23,8 @@ bash tools/build-windows-setup.sh --exe
 construit `vorqalux.exe` (release, `-j 2` par défaut, commit noté dans le binaire) et remplit un
 dossier de préparation hors du dépôt, par défaut `$CARGO_TARGET_DIR/windows-setup/preparation-<version>` :
 `vorqalux.exe`, `LICENSE.txt`, `NOTICE.txt`, `THIRD_PARTY_NOTICES.txt` (régénéré par
-`tools/third_party_notices.py` sur le `Cargo.lock` courant), `vorqalux.ico` (icône de
+`tools/third_party_notices.py` sur le `Cargo.lock` courant), `COPYRIGHT-library.html` (avis de la
+bibliothèque standard de Rust, pris dans la chaîne qui construit), `vorqalux.ico` (icône de
 l'installateur, produite par `apps/desktop/build.rs`) et `preparation.txt` (version, commit,
 SHA-256 de l'exécutable avant signature). Le script s'arrête si l'exécutable contient un chemin du
 poste de construction.
@@ -91,7 +92,7 @@ avant toute émission, l'installateur signé face à SmartScreen sur un poste vi
 
 - Installe pour l'utilisateur courant, sans demander de droits d'administrateur, dans
   `%LOCALAPPDATA%\Programs\VORQALUX` : `vorqalux.exe`, `LICENSE.txt`, `NOTICE.txt`,
-  `THIRD_PARTY_NOTICES.txt` et le programme de désinstallation.
+  `THIRD_PARTY_NOTICES.txt`, `COPYRIGHT-library.html` et le programme de désinstallation.
 - Affiche la licence Apache 2.0 avant l'installation. Assistant en français ou en anglais selon
   la langue de Windows (choix proposé si aucune ne correspond).
 - Crée le raccourci « VORQALUX » du menu Démarrer.

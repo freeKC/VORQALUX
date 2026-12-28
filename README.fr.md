@@ -162,10 +162,10 @@ visiteur, après l'avertissement de photosensibilité du composant) :
 | Plateforme | Rôle | Statut |
 |---|---|---|
 | Android | Envoyer et recevoir | Version 0.3.5 sur [Google Play](https://play.google.com/store/apps/details?id=com.vorqalux.app) |
-| Windows | Envoyer, et recevoir avec une webcam | Version 0.3.3 : [installateur signé](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.3) |
+| Windows | Envoyer, et recevoir avec une webcam | Version 0.3.5 : [installateur signé](https://github.com/freeKC/VORQALUX/releases/tag/windows-v0.3.5) |
 | Web | Envoyer depuis une page web | Émetteur 0.4.0, en ligne sur [vorqalux.com/fr/essayer](https://vorqalux.com/fr/essayer/) ; expérimental ; réception dans le navigateur en développement |
-| Linux | Envoyer, et recevoir avec une webcam | Version 0.3.4 : [paquet `.deb` et archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.4) (x86_64, glibc 2.30 ou plus récente) |
-| macOS | Envoyer | Version 0.3.4 : [image disque signée et notarisée](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.4) (Mac Intel sous macOS 10.15 ou plus récent, Apple Silicon sous macOS 11 ou plus récent) |
+| Linux | Envoyer, et recevoir avec une webcam | Version 0.3.5 : [paquet `.deb` et archive](https://github.com/freeKC/VORQALUX/releases/tag/linux-v0.3.5) (x86_64, glibc 2.30 ou plus récente) |
+| macOS | Envoyer | Version 0.3.5 : [image disque signée et notarisée](https://github.com/freeKC/VORQALUX/releases/tag/macos-v0.3.5) (Mac Intel sous macOS 10.15 ou plus récent, Apple Silicon sous macOS 11 ou plus récent) |
 | iOS | Envoyer et recevoir, sur iPhone | Version 0.3.3 sur l'[App Store](https://apps.apple.com/app/id6848548407) (iOS 16 ou plus récent) ; sources dans [apps/ios](apps/ios) |
 | Meta Quest 3 | Application pour casque | En cours : une première intégration dans Immuch360, une application pour Meta Quest 3 |
 

@@ -119,7 +119,7 @@ concerned, resolved by a script in the revision that contains this directory; it
 | 6 Capabilities | `docs/adr/0017-principe-general-de-normalisation.md` |
 | 7 Receiver | `crates/rx/src/receiver.rs`<br>`crates/rx/src/session.rs`<br>`crates/rx/src/decode.rs`<br>`crates/rx/src/short.rs`<br>`crates/rx/src/limits.rs`<br>`crates/rx/src/progress.rs` |
 | 8 Sender | `crates/sched/src/fast.rs`<br>`crates/sched/src/session.rs` |
-| Annex B.6 Default settings | `crates/vorqalux-tx/src/runtime/host/settings.rs`<br>`apps/ios/VORQALUX/Logic/SendLogic.swift`<br>`crates/web-tx/src/reglages.rs`<br>`apps/desktop/src/fast_form.rs` |
+| Annex B.6 Default settings | `crates/vorqalux-tx/src/runtime/host/settings.rs`<br>`apps/ios/VORQALUX/Logic/SendLogic.swift`<br>`crates/web-tx/src/reglages.rs`<br>`apps/desktop/src/fast_form.rs`<br>`apps/desktop/src/fast_args.rs` |
 | 9 Delivered content | `crates/rx/src/delivered.rs` |
 | 10 Registries | `docs/adr/0014-statut-experimental-identifiants-normatif.md` |
 | Annex B.1 Carousel | `crates/sched/src/fast.rs` |

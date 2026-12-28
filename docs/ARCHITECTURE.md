@@ -259,8 +259,8 @@ Au redémarrage : queue déchirée tronquée, chunk sans commit revérifiable, j
 
 ### 3.8 Frontière avec le système (`apps/desktop`, `apps/webcam-rx`)
 
-L'application de bureau est publiée pour Windows (0.3.3), pour Linux (0.3.4, paquets fabriqués par
-`tools/build-linux-packages.sh`, IND-I2-45) et pour macOS (0.3.4, émission seulement, `tools/build-macos-app.sh`,
+L'application de bureau est publiée en 0.3.5 pour Windows, pour Linux (paquets fabriqués par
+`tools/build-linux-packages.sh`, IND-I2-45) et pour macOS (émission seulement, `tools/build-macos-app.sh`,
 IND-I2-48). Ce qui dépend du système est rangé derrière deux
 frontières, pour que Linux et macOS (IND-I2-15, IND-I2-16) s'ajoutent sans toucher au reste :
 

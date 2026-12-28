@@ -55,7 +55,7 @@ States per second with the default settings, computed from the code
 ([Annex B.6](annex-b-implementation-notes.md#b6-default-settings-of-the-released-senders)), when the
 sender holds its rate:
 
-| Refresh rate of the display | Android, iPhone, Web | Desktop application |
+| Refresh rate of the display | Android, iPhone, Web, desktop application 0.3.5 | Desktop application before 0.3.5 |
 |---:|---:|---:|
 | 60 Hz | 20 | 10 |
 | 90 Hz | 18 | 15 |
@@ -64,9 +64,10 @@ sender holds its rate:
 | 165 Hz | 18.3 | 27.5 |
 | 240 Hz | 20 | **40** |
 
-With these settings, phones and the Web sender stay at 20 states per second at most. The desktop
-application shows one state every 6 refreshes, **without any upper limit**: the rate grows with the
-refresh rate of the display. The advanced modes of the applications allow other durations, hence
+With these settings, phones, the Web sender and, since its version 0.3.5, the desktop application
+stay at 20 states per second at most. The earlier versions of the desktop application (Windows up to
+0.3.3, Linux and macOS 0.3.4) show one state every 6 refreshes, **without any upper limit**: the rate
+grows with the refresh rate of the display. The advanced modes of the applications allow other durations, hence
 other rates.
 
 **SC-2** (S): A sender SHOULD show a warning about photosensitive epilepsy, and obtain the agreement

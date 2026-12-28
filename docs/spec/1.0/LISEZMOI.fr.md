@@ -1,7 +1,7 @@
 # Spécification du protocole VORQALUX : projet de version 1.0
 
 **Statut : document de travail, candidat à la version 1.0, daté du 2026-12-27.** Ce n'est pas encore
-la version 1.0.
+la version 1.0. Parties informatives mises à jour le 2026-12-28 pour l'application de bureau 0.3.5.
 
 ## Ce que contient ce dossier
 
@@ -32,8 +32,9 @@ récepteur sans lire le code.
 - Hors périmètre, cités seulement : le chiffrement optionnel (ADR 0021), l'envoi de plusieurs
   fichiers (ADR 0020), le manifeste V2 (ADR 0016).
 
-- **Les images clignotent.** Une émission change toute la trame jusqu'à 20 fois par seconde sur
-  téléphone et sur le Web, davantage sur un ordinateur dont l'écran dépasse 120 Hz. Lire
+- **Les images clignotent.** Avec les réglages par défaut, une émission change toute la trame jusqu'à
+  20 fois par seconde ; davantage avec une application de bureau antérieure à la 0.3.5 sur un écran qui
+  dépasse 120 Hz. Lire
   l'avertissement de la [section 12.3](12-considerations.md#123-photosensitivity).
 
 ## Quel texte fait foi

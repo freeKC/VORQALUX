@@ -39,8 +39,8 @@
           "emission": "experimental",
           "reception": "experimental",
           "note": {
-            "en": "Windows 11 x64: the examples and the workspace tests pass (TEST, 2026-12-16). The Windows application, published in version 0.3.3 (GitHub release windows-v0.3.3, 2026-12-24), uses both crates.",
-            "fr": "Windows 11 x64 : les exemples et les tests du workspace passent (TEST, 2026-12-16). L'application Windows, publiée en version 0.3.3 (release GitHub windows-v0.3.3, 2026-12-24), emploie les deux crates."
+            "en": "Windows 11 x64: the examples and the workspace tests pass (TEST, 2026-12-16). The Windows application, published in version 0.3.5 (GitHub release windows-v0.3.5, 2026-12-28), uses both crates.",
+            "fr": "Windows 11 x64 : les exemples et les tests du workspace passent (TEST, 2026-12-16). L'application Windows, publiée en version 0.3.5 (release GitHub windows-v0.3.5, 2026-12-28), emploie les deux crates."
           }
         },
         {
@@ -48,8 +48,8 @@
           "emission": "experimental",
           "reception": "experimental",
           "note": {
-            "en": "The full check suite passed on an Ubuntu machine (TEST, 2026-12-17: 1,053 tests passed, 0 failed), workspace tests included, among them the test that runs the examples of this page. The desktop application was not part of that run; its Linux version, 0.3.4 (GitHub release linux-v0.3.4, 2026-12-27), uses both crates. Earlier: workspace tests passed on a fresh clone (TEST, 2026-12-13, public commit 799d42a).",
-            "fr": "La suite de contrôle complète est passée sur une machine Ubuntu (TEST, 2026-12-17 : 1 053 tests réussis, 0 échec), tests du workspace compris, dont celui qui exécute les exemples de cette page. L'application de bureau n'en faisait pas partie ; sa version pour Linux, 0.3.4 (release GitHub linux-v0.3.4, 2026-12-27), emploie les deux crates. Avant : tests du workspace passés sur un clone neuf (TEST, 2026-12-13, commit public 799d42a)."
+            "en": "The full check suite passed on an Ubuntu machine (TEST, 2026-12-17: 1,053 tests passed, 0 failed), workspace tests included, among them the test that runs the examples of this page. The desktop application was not part of that run; its Linux version, 0.3.5 (GitHub release linux-v0.3.5, 2026-12-28), uses both crates. Earlier: workspace tests passed on a fresh clone (TEST, 2026-12-13, public commit 799d42a).",
+            "fr": "La suite de contrôle complète est passée sur une machine Ubuntu (TEST, 2026-12-17 : 1 053 tests réussis, 0 échec), tests du workspace compris, dont celui qui exécute les exemples de cette page. L'application de bureau n'en faisait pas partie ; sa version pour Linux, 0.3.5 (release GitHub linux-v0.3.5, 2026-12-28), emploie les deux crates. Avant : tests du workspace passés sur un clone neuf (TEST, 2026-12-13, commit public 799d42a)."
           }
         },
         {
@@ -57,8 +57,8 @@
           "emission": "experimental",
           "reception": "experimental",
           "note": {
-            "en": "Workspace tests passed on an Intel Mac under macOS 10.15 (TEST, 2026-12-24: 1,298 tests passed, 0 failed), among them the test that runs the examples of this page. Built for Apple Silicon inside the desktop application (2026-12-26), never run there. The macOS application 0.3.4 (GitHub release macos-v0.3.4, 2026-12-27) sends through vorqalux-tx; it does not receive yet: on macOS, reception is tried in the tests only. The C interface has an archive for Intel Macs (GitHub release capi-v3.3.0, 2026-12-28).",
-            "fr": "Tests du workspace passés sur un Mac Intel sous macOS 10.15 (TEST, 2026-12-24 : 1 298 tests réussis, 0 échec), dont celui qui exécute les exemples de cette page. Compilées pour Apple Silicon dans l'application de bureau (2026-12-26), jamais exécutées sur un tel Mac. L'application macOS 0.3.4 (release GitHub macos-v0.3.4, 2026-12-27) émet par vorqalux-tx ; elle ne reçoit pas encore : sous macOS, la réception n'est essayée que dans les tests. L'interface C a une archive pour Mac Intel (release GitHub capi-v3.3.0, 2026-12-28)."
+            "en": "Workspace tests passed on an Intel Mac under macOS 10.15 (TEST, 2026-12-24: 1,298 tests passed, 0 failed), among them the test that runs the examples of this page. Built for Apple Silicon inside the desktop application (2026-12-26), never run there. The macOS application 0.3.5 (GitHub release macos-v0.3.5, 2026-12-28) sends through vorqalux-tx; it does not receive yet: on macOS, reception is tried in the tests only. The C interface has an archive for Intel Macs (GitHub release capi-v3.3.0, 2026-12-28).",
+            "fr": "Tests du workspace passés sur un Mac Intel sous macOS 10.15 (TEST, 2026-12-24 : 1 298 tests réussis, 0 échec), dont celui qui exécute les exemples de cette page. Compilées pour Apple Silicon dans l'application de bureau (2026-12-26), jamais exécutées sur un tel Mac. L'application macOS 0.3.5 (release GitHub macos-v0.3.5, 2026-12-28) émet par vorqalux-tx ; elle ne reçoit pas encore : sous macOS, la réception n'est essayée que dans les tests. L'interface C a une archive pour Mac Intel (release GitHub capi-v3.3.0, 2026-12-28)."
           }
         },
         {

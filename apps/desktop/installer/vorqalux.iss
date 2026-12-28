@@ -95,6 +95,7 @@ Source: "{#StagingDir}\vorqalux.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StagingDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StagingDir}\NOTICE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StagingDir}\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#StagingDir}\COPYRIGHT-library.html"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\VORQALUX"; Filename: "{app}\vorqalux.exe"; WorkingDir: "{app}"; Comment: "{cm:AppComment}"

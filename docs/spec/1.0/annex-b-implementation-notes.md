@@ -111,7 +111,8 @@ Released senders share one rule (`crates/vorqalux-tx/src/runtime/surface.rs`), f
 6. Otherwise, refuse to emit. For the default programs, 518 x 291 is accepted and 517 x 290 is not
    (nearly 16:9: 518 is 291 * 16 / 9 rounded up).
 
-The phone applications and the Web sender first remove a margin of 8 physical pixels on each side.
+The phone applications, the Web sender and, since its version 0.3.5, the desktop application with its
+default settings first remove a margin of 8 physical pixels on each side.
 
 ## B.4 Corrupted symbols
 
@@ -176,12 +177,13 @@ The receivers look for markers that are not mirrored
 ## B.6 Default settings of the released senders
 
 These are **settings of one format**. The type of each state and the frame are in its banner, and
-every released receiver reads all of them. On 2026-12-27, for the simple way of sending:
+every released receiver reads all of them. On 2026-12-28, for the simple way of sending:
 
 | Sender | Program | Duration of a state | Margin |
 |---|---|---|---|
 | Android, iPhone, Web "standard" | `c2:3x4,c2:2x3,c4:3x4,c6:0x5` | 50 ms | 8 pixels |
-| Desktop application (Windows, Linux, macOS) | `c2:3x4,c2:2x3,c4:3x4,c8:0x5` | 6 refreshes | none |
+| Desktop application 0.3.5 (Windows, Linux, macOS) | `c2:3x4,c2:2x3,c4:3x4,c6:0x5` | 50 ms | 8 pixels |
+| Desktop application, earlier versions (Windows up to 0.3.3, Linux and macOS 0.3.4) | `c2:3x4,c2:2x3,c4:3x4,c8:0x5` | 6 refreshes | none |
 | Web "fast" | `c2:3x10,c2:0x6` | 50 ms | 8 pixels |
 | Web "webcam", not offered on the site | `c6:0` only; refuses a surface where it has no block | 50 ms | 8 pixels |
 
@@ -189,8 +191,8 @@ All request `M` = 20, keep a reserve of 10 %, emit until stopped and draw the in
 random. The Web sender accepts contents of 1 octet to 32 MiB, and refuses an empty one.
 
 **Duration.** 50 ms is converted into a whole number of refreshes, rounded up when needed: 3
-refreshes at 60 Hz, 5 at 90 Hz, 6 at 120 Hz. The desktop application counts refreshes, not time: 100
-ms at 60 Hz, 50 at 120 Hz, 41.7 at 144 Hz, 25 at 240 Hz. The rates that follow are in
+refreshes at 60 Hz, 5 at 90 Hz, 6 at 120 Hz. The desktop application before 0.3.5 counts refreshes, not
+time: 100 ms at 60 Hz, 50 at 120 Hz, 41.7 at 144 Hz, 25 at 240 Hz. The rates that follow are in
 [Section 12.3](12-considerations.md#123-photosensitivity).
 
 **Effect of `c6:0` or `c8:0`.** The largest cell is meant for the farthest or weakest receivers. A
@@ -209,16 +211,17 @@ of blocks `B` of a state of the type `c6:0` or `c8:0`):
 | 1280 x 720 | `M` = 6, 1 block | `M` = 7, `c8:0` removed |
 | 1264 x 704 | `M` = 7, `c6:0` removed | `M` = 7, `c8:0` removed |
 
-Three consequences:
+Three consequences, for the desktop application before 0.3.5, whose program has `c8:0`:
 
-- on a full screen of 1920 x 1080, the desktop application draws the whole frame with `M` = 10. Only
+- on a full screen of 1920 x 1080, it draws the whole frame with `M` = 10. Only
   frames with `M` = 20 have been filmed, according to the comments of the rule in the code
   ([OQ-10](14-open-questions.md#142-points-not-established));
-- on smaller screens, the desktop application removes `c8:0` and gives its states to `c4:3`. A
+- on smaller screens, it removes `c8:0` and gives its states to `c4:3`. A
   camera that does not resolve the cells of 4 pixels then receives nothing, where the program with
   `c6:0` still has a block for it, down to about 1280 x 720;
 - where both fit, `c8:0` carries less: 8 symbols per state against 17 on 3200 x 2000, 2 against 8 on
   2560 x 1440.
 
-Whether the desktop application is meant to differ is a question for the project owner
+Since its version 0.3.5, the desktop application has the default settings of the other senders: on a
+full screen of 1920 x 1080, less the margin, it draws the frame with `M` = 20
 ([OQ-24](14-open-questions.md#143-divergences-between-sources)).

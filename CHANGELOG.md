@@ -25,6 +25,8 @@ added on 2026-12-21, the tag `windows-v0.3.2` and its GitHub release on 2026-12-
 the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3.3-4` was added on
 2026-12-23 and the tag `ios-v0.3.3-5` on 2026-12-24. The tags `linux-v0.3.4` and
 `macos-v0.3.4`, each with its GitHub release, carry the first versions for Linux and for macOS.
+The tags `windows-v0.3.5`, `linux-v0.3.5` and `macos-v0.3.5`, each with its GitHub release, were
+added on 2026-12-28: one version of the desktop application for the three systems.
 The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C interface, were added on
 2026-12-28.
 
@@ -44,9 +46,13 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
 - Windows application 0.3.3: signed installer published on 2026-12-24 as the GitHub release
   `windows-v0.3.3`; it replaces 0.3.2.
 - Linux application 0.3.4, first version for Linux: a `.deb` package and a `.tar.gz` archive,
-  attached to the GitHub release `linux-v0.3.4`. The published Windows version stays 0.3.3.
+  attached to the GitHub release `linux-v0.3.4`.
 - macOS application 0.3.4, first version for macOS, sending only: a signed and notarised disk image,
   attached to the GitHub release `macos-v0.3.4`.
+- Desktop application 0.3.5, published on 2026-12-28 for the three systems, as the GitHub releases
+  `windows-v0.3.5` (signed installer), `linux-v0.3.5` (`.deb` package and `.tar.gz` archive) and
+  `macos-v0.3.5` (signed and notarised disk image, sending only); it replaces Windows 0.3.3, Linux
+  0.3.4 and macOS 0.3.4.
 - Web sender 0.4.0 online on vorqalux.com since 2026-12-21 (Try and home pages, French and
   English); its archive is the GitHub release `web-v0.4.0`. The speed choices offered on the site
   do not change ("Fast" preselected, "Standard" as fallback, no "Webcam" choice). Physical
@@ -606,10 +612,10 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
 
 ### Desktop application (Windows, Linux, macOS)
 
-- 0.3.5 (not released yet), one version for the three systems: by default the application now sends
-  the same signal as the Android and iPhone applications and the Web sender. **This application has not
-  been filmed yet with this signal (NOT RUN).** Every published receiver already reads both signals;
-  receiving and the format do not change.
+- 0.3.5 (released on GitHub on 2026-12-28, tags `windows-v0.3.5`, `linux-v0.3.5` and `macos-v0.3.5`),
+  one version for the three systems: by default the application now sends the same signal as the
+  Android and iPhone applications and the Web sender. Every published receiver reads both signals; the
+  format does not change.
   - The most robust type of the default program is `c6:0` instead of `c8:0`
     (`c2:3x4,c2:2x3,c4:3x4,c6:0x5`).
   - A state lasts 50 ms whatever the refresh rate: 3 refreshes at 60 Hz, 6 at 120 Hz, the next whole
@@ -620,10 +626,16 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   - `send --profile fast` without `--program`, `--code`, `--cell` or `--single-pass` sends this
     signal too (it sent a single type, `c2:1`, for 8 refreshes). With one of them nothing changes: the
     previous command lines give the same images, bit for bit. New value `--hold auto` (50 ms).
+  - Tried on 2026-12-28: the Windows executable 0.3.5, with its default settings, sent to a Galaxy S24+
+    held by hand (published Android application 0.3.5), which received a file of 300,000 bytes from a
+    1920 x 1080 screen at 75 Hz and a file of 1 MiB from a 3200 x 2000 screen at 120 Hz. One set of
+    devices. On Linux and macOS the automatic tests pass (test suite of the repository on Linux, tests
+    of the application on an Intel Mac); nothing new was tried there with a screen and a camera.
+    Receiving with a real webcam was not tried again with 0.3.5 (NOT RUN).
   - Checked without a screen or a camera: the images are identical to those of the Web sender and
     of the phone engine in the same area; the receiver of the applications rebuilds the file (simulation).
 - 0.3.5 also carries the two corrections of 2026-12-28 on received files (see "Changed" below) and, for
-  Windows, which goes from 0.3.3 to 0.3.5, the two changes marked "After Windows 0.3.3" below.
+  Windows, which goes from 0.3.3 to 0.3.5, the two changes marked 0.3.5 under "Windows application" below.
 
 ### Linux application
 
@@ -680,13 +692,16 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
 - Not released, `vq-webcam-rx` on every system: when its output is closed during a reception (closed
   terminal, reader of a pipe gone), the tool no longer stops with an error before finishing: the
   session is finalized, a complete file is delivered and the report is written.
-- After Windows 0.3.3 (in Linux 0.3.4), receiving through a webcam on every system: if the capture
+- 0.3.5 (already in Linux 0.3.4), receiving through a webcam: if the capture
   code itself fails (a panic, none known), the reception no longer waits for a stop:
   the camera is closed and its settings are put back, and the command-line tool `vq-webcam-rx` exits with an error. The screen of the desktop
   application, however, stays frozen on the reception: the application has to be closed (not
   corrected, IND-I2-50).
-- After Windows 0.3.3 (in Linux and macOS 0.3.4), received files: when "Ouvrir le dossier" fails, the
+- 0.3.5 (already in Linux and macOS 0.3.4), received files: when "Ouvrir le dossier" fails, the
   end screen now says so, with the cause under "Détails" (nothing was shown before).
+- 0.3.5, installer: it now also installs `COPYRIGHT-library.html`, the notices of the Rust standard
+  library, and the third-party notices carry the BSD text of the Chromium code that `accesskit` derives
+  from. Both were missing from Windows 0.3.3.
 - 0.3.3 (signed installer released on GitHub on 2026-12-24, tag `windows-v0.3.3`): one correction
   for the user, in the check of a received text or link (IND-I2-40). Screens, texts, folders, camera settings and
   logs do not change, and nothing changes in what is sent or in the files that are saved.
@@ -773,11 +788,12 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
 
 ### Changed
 
-- Two defects found by the fuzzing targets, fixed on 2026-12-28 (in the source, in no released
-  application yet). A persisted session is no longer resumed when its file exceeds
+- Two defects found by the fuzzing targets, fixed on 2026-12-28 and released the
+  same day in the desktop application 0.3.5 (in no other released application yet). A persisted session is no longer resumed when its file exceeds
   `Limits::max_file_size` (`RxError::FileTooLarge`): the limit applied to a manifest read from the
   screen, not to one read back from the disk. `sanitize_name` could return a Windows device name
   (`nul`) after shortening a name longer than 128 bytes; a manifest cannot carry such a name.
+  Neither could be reached from a filmed screen.
 - Applications (2026-12-23; released in Windows 0.3.2, Android 0.3.5 and iPhone 0.3.3): on Android and iPhone the "signal lost" and "move
   closer" messages stay active at 99 % until the bytes are proven; on Windows no remaining time is
   shown once every symbol is there; in the Web receiver (prototype) the percentage never goes down

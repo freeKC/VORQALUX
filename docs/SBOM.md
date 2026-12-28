@@ -155,9 +155,9 @@ quand il en a :
   textes ont été repris de même le 2026-12-26 (`github.com/AccessKit/accesskit`, commit `f3026222559c`) :
   Apache-2.0, MIT, et la licence BSD à trois clauses (`LICENSE.chromium`) du code dérivé de Chromium,
   dont une distribution binaire doit reproduire la mention. **La notice de l'application Windows 0.3.3,
-  déjà publiée, n'a pas ce texte : à réparer à la prochaine version Windows** (il suffit de régénérer
-  les notices, ce que fait `tools/build-windows-setup.sh`). Elle ne joint pas non plus
-  `COPYRIGHT-library.html`, que sa propre notice dit à joindre : à ajouter à l'installateur en même temps.
+  déjà publiée, n'a pas ce texte, et l'installateur ne joint pas `COPYRIGHT-library.html`, que cette
+  notice dit à joindre.** Réparé dans la 0.3.5 (2026-12-28) : notices régénérées par
+  `tools/build-windows-setup.sh`, et fichier joint par l'installateur.
 - Huit composants (sept de la famille `egui`, et `profiling`) gardent un point « TEXTE MANQUANT » : leur
   archive n'a pas le texte d'Apache-2.0, reproduit dans la même notice pour d'autres composants. La
   fabrication des paquets Linux s'arrête sur tout autre texte manquant.
@@ -251,7 +251,7 @@ déjà. Licences lues dans le `Cargo.toml` de chaque archive du registre et dans
   `uniform-type-identifiers`). Le texte d'Apache-2.0 figure dans le même fichier par d'autres composants.
 - Bibliothèque standard de Rust, liée à tout binaire Rust : ses notices (`COPYRIGHT-library.html` de la
   chaîne qui construit) sont jointes à `VORQALUX.app`. L'application Windows 0.3.3 publiée ne les joint
-  pas, alors que ses avis disent de le faire : à réparer à la prochaine version Windows.
+  pas, alors que ses avis disent de le faire ; l'installateur les joint depuis la 0.3.5.
 
 ### RaptorQ : déclarations publiées à l'IETF (inventaire, pas un avis)
 
