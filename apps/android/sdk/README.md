@@ -2,7 +2,7 @@
 
 Module Android `:sdk` (bibliothèque AAR) au-dessus des bibliothèques natives `vorqalux_rx`
 (réception) et `vorqalux_tx` (émission), par JNI, ABI 3 expérimentale (`docs/adr/0018-abi-c-experimentale.md`,
-même numéro d'ABI que l'interface C `vorqalux.h`) : le SDK demande la 3.3 au moins, celle des
+même numéro d'ABI que l'interface C `vorqalux.h`) : le SDK demande la 3.4 au moins, celle des
 bibliothèques du dépôt, et refuse une bibliothèque plus ancienne au premier emploi (`E_ABI_MISMATCH`).
 L'application VORQALUX (`:app`) n'en dépend PAS encore : elle garde son JNI historique jusqu'à
 la bascule (étape MIG-10f).
@@ -20,6 +20,14 @@ la bascule (étape MIG-10f).
   publié ; `DeliveredContent.classify(nom, octets)` pour un contenu déjà lu. Règle du moteur, celle de
   `vqrx_classify_delivered` ; le SDK n'ouvre aucun lien : l'application l'ouvre sur un geste, avec
   l'adresse que rend `DeliveredContent.recheckLink(url)` dans ce geste.
+- Recevoir avec plusieurs caméras qui filment le même écran : `declareSource(source, SourceSettings(...))`,
+  `submitSourceFrame(source, planY, ...)` depuis le fil de chaque caméra (pose, sensibilité ISO, génération,
+  images perdues, toutes facultatives : `null` si inconnues, jamais -1), `stopSource(source)`. La source 0 est
+  celle de `submitFrame`. Une source qui ne voit pas l'écran est mise en veille, la 0 exceptée.
+- Relever un diagnostic : `setDeviceState(DeviceState(...))`, `startTrace(fichier)` et `stopTrace()`, qui dit
+  comment la trace a fini. L'état de l'appareil est recopié dans l'instantané et la trace, sans effet sur la
+  réception ; la trace, bornée à 128 Mio par défaut, porte le nom, la taille, le SHA-256 et le chemin du fichier
+  reçu, jamais son contenu.
 - Émettre un fichier : `VorqaluxSender.create()`, `prepareFile` ou `prepareBytes`,
   `start(réglages, VorqaluxSender.Surface(...))` qui rend la `FrameLayout` à dessiner, puis à
   chaque rafraîchissement `stage(tampon)` (fil de travail), `commit()` et `onVsync(instant)` (fil
@@ -83,6 +91,9 @@ VQ_SDK_NATIVE_DIR=$CARGO_TARGET_DIR/debug VQ_SDK_CORPUS_DIR=$CARGO_TARGET_DIR/co
 `docs/sdk/`, et les exécute l'un face à l'autre. `DeliveredContentTest` rejoue les 530 cas de la règle du
 contenu livré (`contenu_livre.bin`, écrit par l'exemple `corpus_n3` à côté des images) et compare les
 réponses, à l'octet, à celles du moteur ; `crates/capi/rx/tests/contenu_livre_c.rs` y compare la fonction C.
+
+`SourcesJvmTest` reçoit un même fichier avec une source puis avec deux, sur des images rendues par
+`VorqaluxSender` (jamais de vraies caméras), et essaie la veille, l'état de l'appareil et la trace.
 
 `CorpusN3Test` reçoit le corpus commun du croisement des liaisons (`crates/capi/README.md`,
 « Corpus commun ») et compare ses empreintes de décodage à la même référence que Rust et C.

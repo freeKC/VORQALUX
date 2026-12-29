@@ -50,9 +50,19 @@ pseudo-aléatoires (`fuzz/cibles/tests/essais.rs`).
 | Sens d'un fichier livré : fichier, texte ou lien (ADR 0019) | `crates/rx/src/delivered.rs` | écran | `contenu_livre` |
 | Session persistée : manifeste, journal, segments, `file.part` | `crates/rx/src/session.rs`, `crates/rx/src/commits.rs`, `crates/rx/src/store.rs` | disque | `reprise_session` |
 | État d'émission sauvé | `crates/sched/src/fast.rs`, `crates/sched/src/policy.rs` | disque | `etat_emetteur` |
-| Configuration JSON, interface C | `crates/vorqalux-rx/src/runtime/config.rs`, `crates/vorqalux-rx/src/runtime/fast/config.rs`, `crates/capi/rx/src/` | hôte | `config_json`, `interface_c` |
+| Configuration JSON, interface C (réglages d'une source, état de l'appareil et métadonnées d'une image compris, ABI 3.4) | `crates/vorqalux-rx/src/runtime/config.rs`, `crates/vorqalux-rx/src/runtime/fast/config.rs`, `crates/capi/rx/src/` | hôte | `config_json`, `interface_c` |
 | Programme de types | `crates/vq-ff1/src/program.rs` | hôte (émission) | `programme_ff1` |
 | Catalogue D1, jeux de captures | `crates/content/src/d1.rs`, `crates/vq-replay/src/capture.rs` | outils | `catalogue_d1`, `jeu_de_captures` |
+
+La trace de diagnostic (`vqrx_start_trace`, ABI 3.4) écrit là où l'hôte le dit, et là seulement : elle remplace
+le fichier désigné quel qu'il soit et suit un lien symbolique. Une application ne doit donc pas y passer un
+chemin venu d'ailleurs, ni un dossier où un autre programme peut poser un lien. Elle contient le nom, la
+taille, le SHA-256 et le chemin du fichier reçu, aucun de ses octets
+(`a_rough_reception_still_works_and_its_trace_holds_no_file_byte`, `crates/capi/rx/src/tests_abi34.rs`). Le
+SHA-256 d'un très petit contenu suffit pourtant à le retrouver par essais : un code à six chiffres dans un
+texte connu, en quelques secondes. Une trace, un instantané ou un bilan se traitent donc comme le contenu
+lui-même. Sa taille est bornée, 128 Mio par défaut, hors de `disk_budget`. Sans cet appel, rien n'est écrit. Elle n'a pas de
+cible : son entrée est ce chemin. L'ancien pont Android (`crates/ffi`) écrit la même trace sans borne.
 
 Sans cible : le pipeline à fils `crates/fast/src/ff1/realtime.rs` et la session rapide
 (`crates/vorqalux-rx/src/runtime/fast/`), qui enchaînent les mêmes étages ; le collecteur multi-sources

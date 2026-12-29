@@ -9,16 +9,16 @@ compiler of the machine and run them. The interface is experimental.
 
 ## Where it stands
 
-This guide describes ABI 3.3, the one of the sources on the main branch of the repository.
+This guide describes ABI 3.4, the one of the sources on the main branch of the repository.
 The iPhone application contains 3.2 since version 0.3.3, on the App Store since 2026-12-24; its version
 0.3.2 contains 3.0 (18 reception functions). In the public repository, the header is at 3.2 from the
 tag `windows-v0.3.2` (2026-12-23) on. Both libraries are published as archives for Windows, Linux and
 Intel Macs, at ABI 3.3, since 2026-12-28 ([download an archive](#download-an-archive)). The Android, Windows,
 Linux and macOS applications do not use this interface.
 
-The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx` exports 19
+The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx` exports 25
 functions prefixed `vqrx_`, `vorqalux_tx` exports 19 prefixed `vqtx_`; no symbol is exported by
-both, so an app can ship one direction only. The ABI is 3.3 and the header says
+both, so an app can ship one direction only. The ABI is 3.4 and the header says
 `VQ_ABI_EXPERIMENTAL 1`: until that becomes 0, a minor version may still change a signature;
 any such change is announced by the ABI number and in the changelog. Version 3.1 only adds to
 3.0: no signature or structure has changed, and a program written for 3.0 that asks
@@ -53,6 +53,11 @@ Version 3.3 (2026-12-28) adds nothing to the C interface: one more JNI function 
 value or macro changes other than `VQ_ABI_MINOR`. A C program that asks for `vqrx_check_abi(3, 2)`
 works as it is with a 3.3 library. It has been tried on Windows with MSVC and, on Linux x86_64 and on an
 Intel Mac, by the checks of the 3.3.0 archives.
+
+Version 3.4 (2026-12-28) adds six reception functions, `vqrx_source_config` and `vqrx_observation`
+([several cameras and diagnostics](#several-cameras-and-diagnostics)); nothing that existed changes, and a
+program compiled with the 3.3 header works without being recompiled. One that uses them asks for
+`vqrx_check_abi(3, 4)`. It has been tried on Windows with MSVC only and is not in the published archives.
 
 Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
@@ -326,6 +331,36 @@ error. `VQRX_RESULT_PASS` is the only status that means you have the file.
   /* 6. Fermeture : données durables, magasin libéré. */
   s = vqrx_destroy(rx);
 ```
+
+## Several cameras and diagnostics
+
+Since 3.4, several cameras that film the same screen can feed one reception. `vqrx_declare_source`
+declares a source (1 to 7; source 0 exists from `vqrx_open` on and stays the one of `vqrx_submit_frame`),
+`vqrx_submit_source_frame` submits an image to it, with the same formats and the same codes, and
+`vqrx_stop_source` stops it and loses nothing of what it brought. An unknown or stopped source gives
+`VQ_E_INVALID_STATE`. Each source takes threads, within `max_pipeline_threads` (`advanced_json`).
+`vqrx_observation`, optional, carries the capture generation, to change when the camera is reopened, the
+exposure and the ISO sensitivity; the last two are copied into the snapshot, with no effect on the reception.
+
+As soon as two sources run, one that does not see the screen is put on standby: after 60 processed images
+without a signal, only one in 10 is analysed and submitting the others gives `VQ_SKIPPED`, until the signal is
+back. Source 0 is never put on standby, unless you declare it with `VQRX_STANDBY_ALLOWED`;
+`VQRX_STANDBY_EXEMPT` protects another one. `standby_after_frames` and `standby_every` (`advanced_json`) set
+the thresholds.
+
+`vqrx_set_device_state` copies into the snapshot the temperature and battery values the host has read; the
+accepted JSON fields and their units are in the header, an unknown field is refused.
+
+`vqrx_start_trace` writes that snapshot every second to the file you give, until `vqrx_stop_trace`. An existing
+file is replaced and a symbolic link is followed: do not pass a path that comes from elsewhere. A line is 11 to
+23 KiB for one or two sources; the trace stops by itself at the limit you give, 128 MiB by default. It holds no
+byte of the received content, but its name, size, SHA-256 and the path where it is published. A write error
+closes the trace, never the reception; `vqrx_stop_trace` then gives `VQ_E_IO`, and otherwise tells whether the
+limit was reached. The SHA-256 of a very small content, a code for instance, is enough to find it by trial. Give
+each receiver its own file.
+
+Tried with two sources on simulated images, one in Y8, the other in YUYV: same file, same SHA-256, as with
+one. Never with real cameras.
 
 ## Recognize a received text or link
 

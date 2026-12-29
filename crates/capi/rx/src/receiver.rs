@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use facade::runtime::fast::{FastFrame, FastSession, FastSnapshot, FastSubmit};
+use facade::multi::ObservationMeta;
+use facade::runtime::fast::{FastFrame, FastSession, FastSnapshot, FastSubmit, TraceEnd};
 use facade::runtime::util::{hex, parse_hex32};
 use facade::runtime::FfiError;
 use serde_json::{Map, Value};
@@ -26,8 +27,9 @@ pub const ABI_MAJOR: u32 = 3;
 /// `vqrx_classify_delivered` ; ajouts seulement. 3.2 : aucune signature changée ; valeurs de
 /// `symbols_needed` et `symbols_useful`, instant de fin d'un petit fichier, `host` garanti en
 /// minuscules ; ADR 0018, précision du 2026-12-23. 3.3 : fonction JNI `nativeClassifyDelivered` de
-/// `RxNative`, rien d'autre ; précision du 2026-12-28).
-pub const ABI_MINOR: u32 = 3;
+/// `RxNative`, rien d'autre ; précision du 2026-12-28. 3.4 : plusieurs sources, état de l'appareil,
+/// trace ; ajouts seulement ; seconde précision du 2026-12-28).
+pub const ABI_MINOR: u32 = 4;
 
 /// Clés de la configuration avancée réservées aux champs de [`VqrxConfig`] (consentement,
 /// budgets) : refusées dans `advanced_json` pour que le consentement ne se contourne pas.
@@ -116,6 +118,13 @@ pub struct Rx {
     session: FastSession,
     /// Vrai après une panique rattrapée : la poignée est fermée (seule la destruction reste).
     poisoned: AtomicBool,
+    /// L'hôte a dit lui-même si la source 0 est exempte de veille (`vqrx_source_config.standby`).
+    /// Le verrou met les déclarations l'une après l'autre : lire ce drapeau puis poser
+    /// l'exemption ne doit pas croiser une déclaration de la source 0.
+    zero_standby_set: Mutex<bool>,
+    /// Essais : appelé entre la lecture du drapeau et la pose de l'exemption.
+    #[cfg(test)]
+    pub(crate) between: Mutex<Option<Box<dyn FnOnce() + Send>>>,
     /// Issue de la PREMIÈRE finalisation (succès ou erreur), rendue telle quelle ensuite.
     finished: Mutex<Option<Result<Finished, Fail>>>,
 }
@@ -140,6 +149,9 @@ pub fn open(root: &str, config: &str) -> Res<u64> {
         .insert(Arc::new(Rx {
             session,
             poisoned: AtomicBool::new(false),
+            zero_standby_set: Mutex::new(false),
+            #[cfg(test)]
+            between: Mutex::new(None),
             finished: Mutex::new(None),
         }))
         .map_err(|rx| {
@@ -249,6 +261,56 @@ pub fn pixel_stride(pixel_format: u32, width: u32) -> Res<u32> {
     }
 }
 
+/// Refuse un JSON de l'hôte qui n'est pas un objet : le moteur lit aussi un tableau, champ par champ
+/// dans l'ordre, ce que l'en-tête ne promet pas. Vide : rien de connu.
+fn object_only(json: &str, what: &str) -> Res<()> {
+    if json.trim().is_empty() {
+        return Ok(());
+    }
+    match serde_json::from_str::<Value>(json) {
+        Ok(Value::Object(_)) => Ok(()),
+        Ok(_) => Err(Fail::arg(format!("{what} : objet JSON attendu"))),
+        Err(e) => Err(Fail::arg(format!("{what} : {e}"))),
+    }
+}
+
+/// Métadonnées d'une image de source (`vqrx_observation`), complétées de l'horodatage et du numéro
+/// de l'image. Refus : bit de présence inconnu, `reserved` non nul, pose annoncée négative.
+fn observation_meta(f: &FastFrame<'_>, o: Option<&VqrxObservation>) -> Res<ObservationMeta> {
+    let mut meta = ObservationMeta {
+        capture_number: f.frame_number,
+        timestamp_ns: f.timestamp_ns,
+        ..ObservationMeta::default()
+    };
+    let Some(o) = o else {
+        return Ok(meta);
+    };
+    const KNOWN: u32 =
+        VQRX_OBSERVATION_HAS_GENERATION | VQRX_OBSERVATION_HAS_EXPOSURE | VQRX_OBSERVATION_HAS_ISO;
+    if o.present & !KNOWN != 0 {
+        return Err(Fail::arg(format!(
+            "vqrx_observation.present : bits inconnus {:#x}",
+            o.present & !KNOWN
+        )));
+    }
+    if o.reserved != 0 {
+        return Err(Fail::arg("vqrx_observation.reserved : 0 exigé"));
+    }
+    let has = |bit: u32| o.present & bit != 0;
+    if has(VQRX_OBSERVATION_HAS_EXPOSURE) {
+        if o.exposure_ns < 0 {
+            return Err(Fail::arg(format!(
+                "vqrx_observation.exposure_ns négatif : {}",
+                o.exposure_ns
+            )));
+        }
+        meta.exposure_ns = Some(o.exposure_ns);
+    }
+    meta.generation = has(VQRX_OBSERVATION_HAS_GENERATION).then_some(o.generation);
+    meta.iso = has(VQRX_OBSERVATION_HAS_ISO).then_some(o.iso);
+    Ok(meta)
+}
+
 /// Code de la table unique pour une issue de la soumission ; `yuyv` : seul le message d'un
 /// tampon trop court en dépend (celui d'une image Y8 est celui de la 3.0).
 fn submit_code(out: FastSubmit, yuyv: bool) -> Res<i32> {
@@ -290,6 +352,95 @@ impl Rx {
     /// Soumet une image de pas de pixel 1 ou 2 (luminance de YUYV, `VQ_PIXEL_YUYV`).
     pub fn submit_strided(&self, f: &FastFrame<'_>) -> Res<i32> {
         submit_code(self.session.submit_strided(f), f.pixel_stride == 2)
+    }
+
+    /// Déclare la source `index`. Champs nuls : réglages de l'ouverture (source nouvelle), inchangés
+    /// (source connue).
+    ///
+    /// Veille : le moteur exempte la première source déclarée tant qu'AUCUNE ne l'est explicitement.
+    /// Exempter la source 1 retirerait donc la sienne à la source 0, celle de `vqrx_submit_frame`,
+    /// que l'hôte n'a pas touchée. La source 0 est rendue exempte pour de bon avant la première autre
+    /// déclaration, sauf si l'hôte en a décidé lui-même ; une réception à une source ne change pas.
+    pub fn declare_source(&self, index: u32, c: &VqrxSourceConfig) -> Res<()> {
+        let mut json = Map::new();
+        for (key, n) in [
+            ("front_threads", c.front_threads),
+            ("ldpc_threads", c.ldpc_threads),
+        ] {
+            if n > 0 {
+                json.insert(key.into(), n.into());
+            }
+        }
+        match c.standby {
+            VQRX_STANDBY_DEFAULT => {}
+            VQRX_STANDBY_EXEMPT => drop(json.insert("standby_exempt".into(), true.into())),
+            VQRX_STANDBY_ALLOWED => drop(json.insert("standby_exempt".into(), false.into())),
+            v => return Err(Fail::arg(format!("vqrx_source_config.standby {v} inconnu"))),
+        }
+        let mut set = lock(&self.zero_standby_set);
+        if index != 0 && !*set {
+            #[cfg(test)]
+            if let Some(f) = lock(&self.between).take() {
+                f();
+            }
+            self.session.set_standby_exempt(0, true);
+        }
+        self.session
+            .declare_source(index, &Value::Object(json).to_string())
+            .map_err(fail)?;
+        if index == 0 && c.standby != VQRX_STANDBY_DEFAULT {
+            *set = true;
+        }
+        Ok(())
+    }
+
+    /// Soumet une image de la source `index`, de pas de pixel 1 ou 2.
+    pub fn submit_source(
+        &self,
+        index: u32,
+        f: &FastFrame<'_>,
+        o: Option<&VqrxObservation>,
+    ) -> Res<i32> {
+        let meta = observation_meta(f, o)?;
+        submit_code(
+            self.session.submit_source_strided(index, f, &meta),
+            f.pixel_stride == 2,
+        )
+    }
+
+    /// Arrête la source `index` (bloquant).
+    pub fn stop_source(&self, index: u32) -> Res<()> {
+        self.session.stop_source(index).map_err(fail)
+    }
+
+    /// État de l'appareil relevé par l'hôte (JSON de `runtime::fast::DeviceState`).
+    pub fn set_device_state(&self, json: &str) -> Res<()> {
+        object_only(json, "device_json")?;
+        self.session.set_device_state(json).map_err(fail)
+    }
+
+    /// Démarre la trace locale dans `path`, bornée à `max_bytes` octets (0 : borne par défaut).
+    pub fn start_trace(&self, path: &str, max_bytes: u64) -> Res<()> {
+        if path.is_empty() {
+            return Err(Fail::arg("chemin de la trace vide"));
+        }
+        let max = match max_bytes {
+            0 => u64::from(VQRX_TRACE_DEFAULT_MAX_BYTES),
+            n => n,
+        };
+        self.session
+            .start_trace_limited(Path::new(path), max)
+            .map_err(fail)
+    }
+
+    /// Ferme la trace en cours et rend `VQRX_TRACE_*` ; l'erreur d'écriture qui l'avait arrêtée,
+    /// même avant cet appel, est rendue une fois.
+    pub fn stop_trace(&self) -> Res<u32> {
+        match self.session.end_trace().map_err(fail)? {
+            TraceEnd::None => Ok(VQRX_TRACE_NONE),
+            TraceEnd::Closed => Ok(VQRX_TRACE_CLOSED),
+            TraceEnd::LimitReached => Ok(VQRX_TRACE_LIMIT_REACHED),
+        }
     }
 
     /// Fichier offert en attente d'accord, s'il y en a un, avec son nom complet.

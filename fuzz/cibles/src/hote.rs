@@ -3,6 +3,7 @@
 
 use std::cell::RefCell;
 use std::io::Cursor;
+use std::sync::OnceLock;
 
 use vorqalux_rx::runtime::fast::{FastConfig, SourceSpec, MAX_FAST_SOURCES};
 use vorqalux_rx::runtime::Config;
@@ -83,15 +84,32 @@ fn verifie_rapide(c: &FastConfig) {
     assert!(r.receiver.front.purity.is_finite());
 }
 
-/// Interface C : points d'entrée sans session, avec des tailles et des structures quelconques mais
-/// des pointeurs valides (le contrat de l'en-tête).
+/// Une réception ouverte pour tout le processus, à une source et sans image : les fonctions de l'ABI
+/// 3.4 cherchent la poignée avant de lire leur JSON. Son magasin, vide, reste dans le dossier
+/// temporaire du système.
+fn reception() -> u64 {
+    static POIGNEE: OnceLock<u64> = OnceLock::new();
+    *POIGNEE.get_or_init(|| {
+        let dossier =
+            std::env::temp_dir().join(format!("vq-fuzz-interface-c-{}", std::process::id()));
+        let racine = dossier.to_str().expect("dossier temporaire en UTF-8");
+        let json = receiver::session_config(types::VQRX_CONSENT_MANUAL, 1 << 20, 0, [0; 32], "")
+            .expect("configuration");
+        receiver::open(racine, &json).expect("ouverture")
+    })
+}
+
+/// Interface C : points d'entrée sans session, puis réglages d'une source, état de l'appareil et
+/// métadonnées d'une image sur une réception ouverte (ABI 3.4), avec des tailles et des structures
+/// quelconques mais des pointeurs valides (le contrat de l'en-tête). `vqrx_start_trace` n'y est pas :
+/// son seul argument est un chemin, où elle écrirait.
 ///
 /// Propriétés : un code de la table, jamais `VQ_E_INTERNAL` (panique rattrapée) ; rien n'est écrit
 /// au-delà du tampon annoncé.
 #[allow(unsafe_code)]
 pub fn cible_interface_c(data: &[u8]) {
     let mut l = Lecture::new(data);
-    let genre = l.u8() % 3;
+    let genre = l.u8() % 4;
     let mut sortie = [0xA5u8; 600];
     let cap = l.parmi(580);
     let mut besoin = 0usize;
@@ -139,6 +157,7 @@ pub fn cible_interface_c(data: &[u8]) {
             assert!(code < 0 && poignee == 0, "ouverture sans dossier : {code}");
             code
         }
+        3 => plusieurs_sources(&mut l),
         _ => {
             const T: usize = std::mem::size_of::<types::VqrxFrame>();
             let px = [0u8; 64];
@@ -155,8 +174,9 @@ pub fn cible_interface_c(data: &[u8]) {
                 frame_number: l.u64(),
                 dropped_before: l.u64(),
             };
-            // SAFETY : structure complète ; aucune poignée n'est jamais ouverte par les cibles.
-            let code = unsafe { exports::vqrx_submit_frame(l.u64(), &f) };
+            // Octet de poids fort nul : jamais la poignée de `reception`, qui porte sa marque de sens.
+            // SAFETY : structure complète.
+            let code = unsafe { exports::vqrx_submit_frame(l.u64() >> 8, &f) };
             assert!(code < 0, "poignée inventée acceptée");
             code
         }
@@ -170,6 +190,73 @@ pub fn cible_interface_c(data: &[u8]) {
         assert!(besoin >= 1 && besoin <= cap && sortie[besoin - 1] == 0);
         serde_json::from_slice::<serde_json::Value>(&sortie[..besoin - 1]).expect("JSON");
     }
+}
+
+/// Fonctions de l'ABI 3.4 sur [`reception`]. Seule la source 0, déjà en marche, est décrite : une autre
+/// démarrerait des fils à chaque essai. L'image vise donc toujours une source inconnue.
+#[allow(unsafe_code)]
+fn plusieurs_sources(l: &mut Lecture<'_>) -> i32 {
+    let h = reception();
+    let choix = l.u8() % 3;
+    if choix == 2 {
+        const T: usize = std::mem::size_of::<types::VqrxObservation>();
+        let o = types::VqrxObservation {
+            struct_size: if l.oui() {
+                T as u32
+            } else {
+                l.u32() % (T as u32 + 1)
+            },
+            present: l.u32(),
+            generation: l.u64(),
+            exposure_ns: l.u64() as i64,
+            iso: l.u32(),
+            reserved: u32::from(l.u8()),
+        };
+        let px = [0u8; 64];
+        let f = types::VqrxFrame {
+            struct_size: std::mem::size_of::<types::VqrxFrame>() as u32,
+            present: 0,
+            width: 8,
+            height: 8,
+            pixel_format: types::VQ_PIXEL_Y8,
+            row_stride: 8,
+            data: px.as_ptr(),
+            len: px.len(),
+            timestamp_ns: 0,
+            frame_number: 0,
+            dropped_before: 0,
+        };
+        // SAFETY : deux structures complètes, plan de 64 octets.
+        let code = unsafe { exports::vqrx_submit_source_frame(h, l.u32().max(1), &f, &o) };
+        assert!(code < 0, "source inconnue acceptée");
+        return code;
+    }
+    if choix == 0 {
+        const T: usize = std::mem::size_of::<types::VqrxSourceConfig>();
+        let c = types::VqrxSourceConfig {
+            struct_size: if l.oui() {
+                T as u32
+            } else {
+                l.u32() % (T as u32 + 1)
+            },
+            front_threads: l.u32(),
+            ldpc_threads: l.u32(),
+            standby: l.u32(),
+        };
+        // SAFETY : structure complète.
+        let code = unsafe { exports::vqrx_declare_source(h, 0, &c) };
+        assert!(code != 0 || (c.front_threads <= 8 && c.ldpc_threads <= 8 && c.standby <= 2));
+        return code;
+    }
+    let json = l.reste();
+    // SAFETY : longueur réelle de la tranche.
+    let code = unsafe { exports::vqrx_set_device_state(h, json.as_ptr().cast(), json.len()) };
+    let texte = std::str::from_utf8(json).unwrap_or_default().trim();
+    if code == 0 && !texte.is_empty() {
+        let v: serde_json::Value = serde_json::from_str(texte).expect("JSON accepté");
+        assert!(v.is_object(), "accepté sans être un objet");
+    }
+    code
 }
 
 /// Jeu de captures rejoué par les outils (`vqlab-capture-1`) : lignes de `frames.jsonl`, dimensions

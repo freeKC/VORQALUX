@@ -11,7 +11,7 @@
 //! * chaque fonction passe par `EnvUnowned::with_env` (garde anti-panique de `jni`) et le cœur par
 //!   `receiver::with` (une panique ferme la poignée) ;
 //! * le seul accès mémoire brut est la lecture du `ByteBuffer` DIRECT du plan Y pendant
-//!   `nativeSubmitFrame` (justification au point d'utilisation) ;
+//!   `nativeSubmitFrame` et `nativeSubmitSourceFrame` (justification dans [`direct_plane`]) ;
 //! * symboles exportés propres à la classe du SDK (aucun `JNI_OnLoad`, aucun symbole commun avec
 //!   `vorqalux_tx`) ; les symboles de l'ABI JNI 2 (`libvq_ffi.so`) ne changent pas.
 
@@ -26,7 +26,9 @@ use vq_capi::Fail;
 
 use crate::receiver::{self as core, ABI, ABI_MAJOR, ABI_MINOR};
 use crate::types::{
-    VQRX_DELIVERED_HEAD_BYTES, VQRX_FRAME_HAS_FRAME_NUMBER, VQRX_FRAME_HAS_TIMESTAMP,
+    VqrxObservation, VqrxSourceConfig, VQRX_DELIVERED_HEAD_BYTES, VQRX_FRAME_HAS_DROPPED_BEFORE,
+    VQRX_FRAME_HAS_FRAME_NUMBER, VQRX_FRAME_HAS_TIMESTAMP, VQRX_OBSERVATION_HAS_GENERATION,
+    VQRX_OBSERVATION_HAS_ISO,
 };
 
 /// Erreur des fermetures JNI : une [`Fail`] du cœur ou une erreur de `jni` (argument refusé).
@@ -131,6 +133,32 @@ fn opt_string(env: &Env<'_>, s: &JString<'_>) -> R<String> {
         return Ok(String::new());
     }
     Ok(s.try_to_string(env)?)
+}
+
+/// Entier Java non négatif.
+fn unsigned(v: jint, what: &str) -> Result<u32, Fail> {
+    u32::try_from(v).map_err(|_| Fail::arg(format!("{what} négatif")))
+}
+
+/// Vue en lecture seule du `ByteBuffer` DIRECT d'un plan Y, valable pendant l'appel seulement.
+fn direct_plane<'b>(env: &Env<'_>, plane: &'b JByteBuffer<'_>) -> R<&'b [u8]> {
+    if plane.is_null() {
+        return Err(Fail::arg("plane est null").into());
+    }
+    // Tampon non direct : GetDirectBufferAddress rend NULL, converti en erreur par jni.
+    let addr = env
+        .get_direct_buffer_address(plane)
+        .map_err(|_| Fail::arg("plane n'est pas un ByteBuffer direct"))?;
+    let capacity = env.get_direct_buffer_capacity(plane)?;
+    if addr.is_null() || capacity > isize::MAX as usize {
+        return Err(Fail::arg("adresse ou capacité du tampon invalide").into());
+    }
+    // SAFETY : `addr` est l'adresse de base d'un ByteBuffer direct vivant de `capacity` octets
+    // (GetDirectBufferAddress/GetDirectBufferCapacity) ; la référence locale `plane`, empruntée
+    // pour `'b`, garde l'objet Java vivant pendant tout l'appel ; le contrat des fonctions de
+    // soumission du SDK interdit d'écrire ce tampon pendant l'appel. La tranche, en lecture seule,
+    // n'est pas conservée : la session copie le plan Y avant de rendre la main. Alignement de `u8` : 1.
+    Ok(unsafe { std::slice::from_raw_parts(addr as *const u8, capacity) })
 }
 
 fn handle(h: jlong) -> u64 {
@@ -305,31 +333,12 @@ pub extern "system" fn Java_com_vorqalux_sdk_internal_RxNative_nativeSubmitFrame
 ) -> jint {
     env.with_env(|env| -> R<jint> {
         begin();
-        if plane.is_null() {
-            return Err(Fail::arg("plane est null").into());
-        }
-        let dims = |v: jint, what: &str| {
-            u32::try_from(v).map_err(|_| Fail::arg(format!("{what} négatif")))
-        };
         let (w, hh, stride) = (
-            dims(width, "width")?,
-            dims(height, "height")?,
-            dims(row_stride, "rowStride")?,
+            unsigned(width, "width")?,
+            unsigned(height, "height")?,
+            unsigned(row_stride, "rowStride")?,
         );
-        // Tampon non direct : GetDirectBufferAddress rend NULL, converti en erreur par jni.
-        let addr = env
-            .get_direct_buffer_address(&plane)
-            .map_err(|_| Fail::arg("plane n'est pas un ByteBuffer direct"))?;
-        let capacity = env.get_direct_buffer_capacity(&plane)?;
-        if addr.is_null() || capacity > isize::MAX as usize {
-            return Err(Fail::arg("adresse ou capacité du tampon invalide").into());
-        }
-        // SAFETY : `addr` est l'adresse de base d'un ByteBuffer direct vivant de `capacity`
-        // octets (GetDirectBufferAddress/GetDirectBufferCapacity) ; la référence locale `plane`
-        // garde l'objet Java vivant pendant tout l'appel ; le contrat de `submitFrame` du SDK
-        // interdit d'écrire ce tampon pendant l'appel. La tranche, en lecture seule, n'est pas
-        // conservée : la session copie le plan Y avant de rendre la main. Alignement de `u8` : 1.
-        let luma: &[u8] = unsafe { std::slice::from_raw_parts(addr as *const u8, capacity) };
+        let luma = direct_plane(env, &plane)?;
         let p = present as u32;
         let code = core::with(handle(h), |rx| {
             rx.submit(&facade::runtime::fast::FastFrame {
@@ -345,6 +354,172 @@ pub extern "system" fn Java_com_vorqalux_sdk_internal_RxNative_nativeSubmitFrame
             })
         })?;
         Ok(code)
+    })
+    .resolve::<Status>()
+}
+
+// ---------------------------------------------------------------------- plusieurs sources (3.4)
+
+/// Déclare la source `source` : champs de `vqrx_source_config` (0 : défaut). BLOQUANTE.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_vorqalux_sdk_internal_RxNative_nativeDeclareSource<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    h: jlong,
+    source: jint,
+    front_threads: jint,
+    ldpc_threads: jint,
+    standby: jint,
+) -> jint {
+    env.with_env(|_env| -> R<jint> {
+        begin();
+        let source = unsigned(source, "source")?;
+        let config = VqrxSourceConfig {
+            front_threads: unsigned(front_threads, "frontThreads")?,
+            ldpc_threads: unsigned(ldpc_threads, "ldpcThreads")?,
+            standby: unsigned(standby, "standby")?,
+            ..VqrxSourceConfig::zeroed()
+        };
+        core::with(handle(h), |rx| rx.declare_source(source, &config))?;
+        Ok(VQ_OK)
+    })
+    .resolve::<Status>()
+}
+
+/// Soumet le plan Y d'une image de la source `source` (`vqrx_submit_source_frame`), même contrat
+/// que `nativeSubmitFrame`. `present` : masque `VQRX_FRAME_HAS_*` de `timestampNs`, `frameNumber`,
+/// `droppedBefore` ; `observed` : masque `VQRX_OBSERVATION_HAS_*` de `generation`, `exposureNs`,
+/// `iso`. Une valeur annoncée présente et négative est refusée ; un indice de source négatif est une
+/// source inconnue, comme tout indice hors bornes.
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)]
+pub extern "system" fn Java_com_vorqalux_sdk_internal_RxNative_nativeSubmitSourceFrame<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    h: jlong,
+    source: jint,
+    plane: JByteBuffer<'l>,
+    width: jint,
+    height: jint,
+    row_stride: jint,
+    timestamp_ns: jlong,
+    frame_number: jlong,
+    dropped_before: jlong,
+    present: jint,
+    generation: jlong,
+    exposure_ns: jlong,
+    iso: jint,
+    observed: jint,
+) -> jint {
+    env.with_env(|env| -> R<jint> {
+        begin();
+        let source = u32::try_from(source).unwrap_or(u32::MAX);
+        let (p, o) = (present as u32, observed as u32);
+        let count = |mask: u32, bit: u32, v: jlong, what: &str| match mask & bit != 0 {
+            false => Ok(None),
+            true => u64::try_from(v)
+                .map(Some)
+                .map_err(|_| Fail::arg(format!("{what} négatif"))),
+        };
+        let image = facade::runtime::fast::FastFrame {
+            luma: direct_plane(env, &plane)?,
+            width: unsigned(width, "width")?,
+            height: unsigned(height, "height")?,
+            row_stride: unsigned(row_stride, "rowStride")?,
+            pixel_stride: 1,
+            timestamp_ns: (p & VQRX_FRAME_HAS_TIMESTAMP != 0).then_some(timestamp_ns),
+            frame_number: count(p, VQRX_FRAME_HAS_FRAME_NUMBER, frame_number, "frameNumber")?,
+            dropped_before: count(
+                p,
+                VQRX_FRAME_HAS_DROPPED_BEFORE,
+                dropped_before,
+                "droppedBefore",
+            )?,
+        };
+        let observation = VqrxObservation {
+            present: o,
+            generation: count(o, VQRX_OBSERVATION_HAS_GENERATION, generation, "generation")?
+                .unwrap_or(0),
+            exposure_ns,
+            iso: if o & VQRX_OBSERVATION_HAS_ISO != 0 {
+                unsigned(iso, "iso")?
+            } else {
+                0
+            },
+            ..VqrxObservation::zeroed()
+        };
+        Ok(core::with(handle(h), |rx| {
+            rx.submit_source(source, &image, Some(&observation))
+        })?)
+    })
+    .resolve::<Status>()
+}
+
+/// Arrête la source `source` (`vqrx_stop_source`). BLOQUANTE.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_vorqalux_sdk_internal_RxNative_nativeStopSource<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    h: jlong,
+    source: jint,
+) -> jint {
+    env.with_env(|_env| -> R<jint> {
+        begin();
+        let source = unsigned(source, "source")?;
+        core::with(handle(h), |rx| rx.stop_source(source))?;
+        Ok(VQ_OK)
+    })
+    .resolve::<Status>()
+}
+
+// ---------------------------------------------------------------------- appareil, trace (3.4)
+
+/// État de l'appareil (`vqrx_set_device_state`).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_vorqalux_sdk_internal_RxNative_nativeSetDeviceState<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    h: jlong,
+    device_json: JString<'l>,
+) -> jint {
+    env.with_env(|env| -> R<jint> {
+        begin();
+        let json = string(env, &device_json, "deviceJson")?;
+        core::with(handle(h), |rx| rx.set_device_state(&json))?;
+        Ok(VQ_OK)
+    })
+    .resolve::<Status>()
+}
+
+/// Démarre la trace locale dans `path` (`vqrx_start_trace` ; `maxBytes` 0 : borne par défaut).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_vorqalux_sdk_internal_RxNative_nativeStartTrace<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    h: jlong,
+    path: JString<'l>,
+    max_bytes: jlong,
+) -> jint {
+    env.with_env(|env| -> R<jint> {
+        begin();
+        let path = string(env, &path, "path")?;
+        let max = u64::try_from(max_bytes).map_err(|_| Fail::arg("maxBytes négatif"))?;
+        core::with(handle(h), |rx| rx.start_trace(&path, max))?;
+        Ok(VQ_OK)
+    })
+    .resolve::<Status>()
+}
+
+/// Ferme la trace en cours (`vqrx_stop_trace`) ; rend `VQRX_TRACE_*` ou un code négatif.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_vorqalux_sdk_internal_RxNative_nativeStopTrace<'l>(
+    mut env: EnvUnowned<'l>,
+    _class: JClass<'l>,
+    h: jlong,
+) -> jint {
+    env.with_env(|_env| -> R<jint> {
+        begin();
+        Ok(core::with(handle(h), |rx| rx.stop_trace())? as jint)
     })
     .resolve::<Status>()
 }

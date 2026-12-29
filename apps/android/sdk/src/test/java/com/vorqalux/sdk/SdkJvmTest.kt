@@ -292,7 +292,7 @@ class SdkJvmTest {
     fun anOlderLibraryIsRefused() {
         Vorqalux.receiverInfoJson()
         Vorqalux.senderInfoJson()
-        assertEquals(3, Vorqalux.ABI_MINOR)
+        assertEquals(4, Vorqalux.ABI_MINOR)
         val next = (RxNative.nativeAbiVersion() and 0xFFFF) + 1
         for (check in listOf<(Int) -> Unit>(Vorqalux::requireRxAbi, Vorqalux::requireTxAbi)) {
             check(Vorqalux.ABI_MINOR)
@@ -316,8 +316,8 @@ class SdkJvmTest {
     fun everyNativeFunctionIsExercised() {
         Vorqalux.receiverInfoJson()
         Vorqalux.senderInfoJson()
-        // Majeure attendue, mineure au moins celle que demande le SDK (la 3.3, qui porte
-        // nativeClassifyDelivered) ; une demande plus ancienne reste acceptée.
+        // Majeure attendue, mineure au moins celle que demande le SDK (la 3.4, qui porte les
+        // sources multiples, l'état de l'appareil et la trace, SourcesJvmTest) ; une demande plus ancienne reste acceptée.
         for (v in listOf(RxNative.nativeAbiVersion(), TxNative.nativeAbiVersion())) {
             assertEquals(Vorqalux.ABI_MAJOR, v ushr 16)
             assertTrue((v and 0xFFFF) >= Vorqalux.ABI_MINOR)
@@ -336,6 +336,8 @@ class SdkJvmTest {
             "nativePendingOffer", "nativeConfirm", "nativeProgress", "nativeSnapshotJson",
             "nativePause", "nativeResume", "nativeFinalize", "nativeResultJson", "nativeFinalPath",
             "nativeSessionsJson", "nativeDeleteSession", "nativeClassifyDelivered",
+            "nativeDeclareSource", "nativeSubmitSourceFrame", "nativeStopSource",
+            "nativeSetDeviceState", "nativeStartTrace", "nativeStopTrace",
         )
         val tx = setOf(
             "nativeAbiVersion", "nativeCheckAbi", "nativeLastStatus", "nativeLastError",

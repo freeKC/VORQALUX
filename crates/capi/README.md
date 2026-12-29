@@ -1,4 +1,4 @@
-# Interface C de VORQALUX (ABI 3.3, EXPÉRIMENTALE)
+# Interface C de VORQALUX (ABI 3.4, EXPÉRIMENTALE)
 
 Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
 `docs/product/SDK_ARCHITECTURE.md` § 17 ; décisions : `docs/adr/0018-abi-c-experimentale.md`) :
@@ -38,7 +38,7 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   peut compiler `RxNative.kt` tel quel à une étiquette donnée et s'appuyer sur `vqrx_check_abi`.
   L'essai `jni_functions_match_the_kotlin_declarations` garde l'ACCORD entre `RxNative.kt` et le
   Rust et, depuis l'ABI 3.1, leur STABILITÉ : il les compare aussi à la liste figée
-  `rx/jni_rxnative.txt` (symbole et signature JNI des 20 fonctions de `RxNative`), qui ne se
+  `rx/jni_rxnative.txt` (symbole et signature JNI des 26 fonctions de `RxNative`), qui ne se
   modifie qu'à la main, avec le numéro d'ABI et le `CHANGELOG.md`. `TxNative` n'a pas de liste
   figée.
 - ABI 3.1 (2026-12-21, précision du 2026-12-21 de l'ADR 0018), ajouts seulement à la 3.0 :
@@ -71,6 +71,14 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   par `VQ_ABI_MINOR` et ses commentaires ; un hôte C de la 3.2 demande toujours `vqrx_check_abi(3, 2)`.
   Essayée sous Windows avec MSVC et, sous Linux x86_64 et sur un Mac Intel, par les contrôles des archives
   3.3.0 (« Archive », plus bas). NOT RUN pour la 3.3 : Apple Silicon, iOS, tout appareil Android.
+- ABI 3.4 (2026-12-28, seconde précision du 2026-12-28 de l'ADR 0018 ; pas publiée), ajouts seulement, en
+  réception : plusieurs caméras pour une même réception (`vqrx_declare_source`,
+  `vqrx_submit_source_frame`, `vqrx_stop_source`, `vqrx_source_config`, `vqrx_observation`,
+  `VQRX_MAX_SOURCES`), état de l'appareil (`vqrx_set_device_state`), trace locale et bornée (`vqrx_start_trace`, `vqrx_stop_trace`), et les six fonctions JNI
+  correspondantes de `RxNative`. Essais : `rx/src/tests_abi34.rs` (deux sources, l'une en Y8, l'autre en
+  YUYV, rendent le même fichier qu'une seule ; veille ; contenu, erreurs et borne de la trace ; entrées hostiles). Les programmes C d'exemple et du corpus,
+  compilés avec l'en-tête 3.3, passent avec la bibliothèque 3.4. Essayée sous Windows avec MSVC, sur des
+  images simulées. NOT RUN pour la 3.4 : Linux, macOS, iOS, tout appareil Android, de vraies caméras.
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :

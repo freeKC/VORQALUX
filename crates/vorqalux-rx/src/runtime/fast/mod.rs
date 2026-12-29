@@ -82,6 +82,7 @@ pub use ingest::{sha256_file, state_line};
 pub use snapshot::{DeviceState, FastFinal, FastSnapshot};
 pub use stats::FusionTiming;
 
+pub use self::ingest::TraceEnd;
 use self::ingest::{FastTrace, IngestCore};
 use self::pinning::ThreadPin;
 use self::snapshot::{FramesInfo, PipelineReading};
@@ -368,12 +369,11 @@ impl SubmitSide {
     }
 
     /// Nouvelle génération de capture : la numérotation de la caméra repart (aucun saut compté
-    /// comme perte entre deux générations).
+    /// comme perte entre deux générations), y compris à la première génération donnée après des
+    /// images qui n'en portaient pas. Une image sans génération garde la dernière connue.
     fn note_generation(&mut self, g: Option<u64>) {
         if g.is_some() && g != self.generation {
-            if self.generation.is_some() {
-                self.restart();
-            }
+            self.restart();
             self.generation = g;
         }
     }
@@ -871,6 +871,18 @@ impl FastSession {
         self.submit_source_with(index, f, meta, 1)
     }
 
+    /// [`Self::submit_source`] qui admet aussi un pas de pixel de 2, comme
+    /// [`Self::submit_strided`] pour la source 0. Employée par l'interface C
+    /// (`vqrx_submit_source_frame`, ABI 3.4).
+    pub fn submit_source_strided(
+        &self,
+        index: u32,
+        f: &FastFrame<'_>,
+        meta: &ObservationMeta,
+    ) -> FastSubmit {
+        self.submit_source_with(index, f, meta, MAX_PIXEL_STRIDE)
+    }
+
     /// [`Self::submit_source`] avec le plus grand pas de pixel admis (`max_pixel_stride`).
     fn submit_source_with(
         &self,
@@ -1004,7 +1016,7 @@ impl FastSession {
             s.note_generation(generation);
             // Numérotation tenue pour toute image (aucune perte caméra inventée ni oubliée).
             let (index, dropped) = s.assign(f);
-            s.frames.camera_dropped += dropped;
+            s.frames.camera_dropped = s.frames.camera_dropped.saturating_add(dropped);
             let skip = self.standby_skip(slot, &mut s, index);
             (index, dropped, skip)
         };
@@ -1143,8 +1155,10 @@ impl FastSession {
                 false
             }
             Some(slot) => {
-                let shape = spec.shape(*lock(&slot.shape));
+                let before = *lock(&slot.shape);
+                let shape = spec.shape(before);
                 budget(shape)?;
+                let exempt = slot.exempt.load(Ordering::Acquire);
                 *lock(&slot.shape) = shape;
                 lock(&slot.submit).restart_capture();
                 slot.watch.reset();
@@ -1156,7 +1170,10 @@ impl FastSession {
                 slot.stopped.store(false, Ordering::Release);
                 if !paused {
                     if let Err(e) = sh.start_segment(slot) {
+                        // Source laissée arrêtée, avec ses réglages d'avant.
                         slot.stopped.store(true, Ordering::Release);
+                        slot.exempt.store(exempt, Ordering::Release);
+                        *lock(&slot.shape) = before;
                         return Err(e);
                     }
                 }
@@ -1242,6 +1259,14 @@ impl FastSession {
             })?;
         }
         Ok(())
+    }
+
+    /// Exemption de veille de la source `index`, sans la déclarer ni rien démarrer ; sans effet sur
+    /// une source qui n'existe pas.
+    pub fn set_standby_exempt(&self, index: u32, exempt: bool) {
+        if let Some(slot) = self.shared.slot(index as usize) {
+            slot.exempt.store(exempt, Ordering::Release);
+        }
     }
 
     /// Exécute `f` sur l'état d'ingestion (verrou court), paniques rattrapées.
@@ -1361,7 +1386,8 @@ impl FastSession {
             }
             core.paused = false;
             core.fusion.receiver_mut().resume();
-            core.trace_line("resume", None, s.now_ms(), s, false)
+            core.trace_line("resume", None, s.now_ms(), s, false);
+            Ok(())
         });
         sh.paused.store(false, Ordering::Release);
         r
@@ -1396,18 +1422,39 @@ impl FastSession {
 
     /// Démarre une trace JSONL locale dans `path` (remplace la trace en cours) : ligne `start`
     /// (instantané complet), une ligne `progress` par seconde, `pause`, `resume`, `finish`,
-    /// `stop`.
+    /// `stop`. Sans borne de taille : voir [`Self::start_trace_limited`].
     pub fn start_trace(&self, path: &Path) -> Result<(), FfiError> {
-        let t = FastTrace::create(path)?;
+        self.start_trace_limited(path, u64::MAX)
+    }
+
+    /// [`Self::start_trace`] bornée : la trace s'arrête d'elle-même avant la ligne qui porterait le
+    /// fichier au-delà de `max_bytes`. Sous le verrou de l'ingestion, l'ancienne trace est fermée
+    /// avant que le fichier soit créé : deux démarrages sur le même chemin, successifs ou
+    /// simultanés, ne s'y mêlent pas. En cas d'erreur, plus aucune trace n'est en cours.
+    pub fn start_trace_limited(&self, path: &Path, max_bytes: u64) -> Result<(), FfiError> {
         self.with_core(|core, s| {
             let now = s.now_ms();
-            core.stop_trace(now, s)?;
-            core.start_trace(t, now, s)
+            // Une erreur de l'ancienne n'empêche pas la nouvelle.
+            let _ = core.stop_trace(now, s);
+            core.start_trace(FastTrace::create(path, max_bytes)?, now, s)
         })
     }
 
-    /// Ligne `stop` et fermeture de la trace (sans effet sans trace).
+    /// Ligne `stop` et fermeture de la trace (sans effet sans trace). Une trace déjà arrêtée par une
+    /// erreur ou par sa borne n'est pas signalée ici : voir [`Self::end_trace`].
     pub fn stop_trace(&self) -> Result<(), FfiError> {
+        self.with_core(|core, s| {
+            let running = core.trace_running();
+            match core.stop_trace(s.now_ms(), s) {
+                Err(e) if running => Err(e),
+                _ => Ok(()),
+            }
+        })
+    }
+
+    /// [`Self::stop_trace`] qui dit comment la dernière trace a fini, une seule fois : l'erreur
+    /// d'écriture qui l'a arrêtée est rendue même si elle date d'avant cet appel.
+    pub fn end_trace(&self) -> Result<TraceEnd, FfiError> {
         self.with_core(|core, s| core.stop_trace(s.now_ms(), s))
     }
 
@@ -1444,7 +1491,7 @@ impl FastSession {
         self.with_core(|core, s| {
             let now = s.now_ms();
             let (status, reason) = core.finish(now, s, true);
-            let _ = core.trace_line("finish", Some(&reason), now, s, false);
+            core.trace_line("finish", Some(&reason), now, s, false);
             let snapshot = core.snapshot(now, s, true);
             Ok(FastFinal {
                 abi: crate::runtime::ABI_VERSION,
@@ -1496,6 +1543,12 @@ impl Drop for FastSession {
     }
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Essais : le système refuse les fils demandés depuis ce fil.
+    static REFUSE_THREADS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 /// Démarre un segment de pipeline (création, reprise, déclaration) : réglages de la session et
 /// forme de la source, sonde du cœur, épinglage (`pin` : source 0 seulement).
 fn start_pipeline(
@@ -1520,7 +1573,16 @@ fn start_pipeline(
     } else {
         (Ff1Realtime::start_watched(rt_cfg, watch), Vec::new())
     };
-    let mut rt = rt.map_err(|e| FfiError::InvalidArgument(format!("pipeline : {e}")))?;
+    #[cfg(test)]
+    let rt = if REFUSE_THREADS.get() {
+        drop(rt);
+        Err("fil refusé (essai)".to_owned())
+    } else {
+        rt
+    };
+    // Les réglages ont été validés par `FastConfig` et `SourceSpec`, dans les mêmes bornes : ce qui
+    // échoue ici est la création d'un fil par le système, comme pour le fil d'ingestion.
+    let mut rt = rt.map_err(|e| FfiError::io("pipeline", std::io::Error::other(e)))?;
     let events = rt
         .take_events()
         .ok_or_else(|| FfiError::Internal("canal des événements indisponible".into()))?;
@@ -2091,6 +2153,113 @@ mod tests {
             FastSubmit::BufferTooSmall
         );
         assert!(last(&s).contains("tampon plus court que le plan Y annoncé"));
+        s.close();
+    }
+
+    /// Trace : une erreur d'écriture la ferme, au départ, au tour périodique, à la pause ou à
+    /// l'arrêt ; `end_trace` rend l'erreur une fois, `stop_trace` garde son contrat d'avant (muet
+    /// sur une erreur passée), et la réception continue.
+    #[test]
+    fn a_trace_error_closes_the_trace_and_is_reported_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let s = FastSession::create(&dir.path().join("m"), "").unwrap();
+        let path = dir.path().join("t.jsonl");
+        let running = || s.snapshot().unwrap().trace.active;
+        let broken = || {
+            s.with_core(|core, _| {
+                core.break_trace(&path);
+                Ok(())
+            })
+            .unwrap()
+        };
+        assert_eq!(s.end_trace().unwrap(), TraceEnd::None);
+        // Fichier non créé : l'ancienne trace est fermée, plus rien en cours.
+        s.start_trace(&path).unwrap();
+        assert_eq!(s.start_trace(dir.path()).unwrap_err().code(), "IO");
+        assert!(!running());
+        assert_eq!(s.end_trace().unwrap(), TraceEnd::None);
+        // Première ligne impossible à écrire.
+        let e = s
+            .with_core(|core, sh| {
+                let mut t = FastTrace::create(&path, u64::MAX)?;
+                t.break_for_test(&path);
+                core.start_trace(t, sh.now_ms(), sh)
+            })
+            .unwrap_err();
+        assert_eq!(e.code(), "IO");
+        assert!(!running());
+        assert_eq!(s.end_trace().unwrap(), TraceEnd::None);
+        // Erreur en cours de route : la trace se ferme seule au tour suivant.
+        s.start_trace(&path).unwrap();
+        broken();
+        let t0 = Instant::now();
+        while running() && t0.elapsed().as_secs() < 20 {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert!(!running());
+        let snap = s.snapshot().unwrap();
+        assert!(snap.background_error.unwrap().contains("trace arrêtée"));
+        assert_eq!(s.end_trace().unwrap_err().code(), "IO");
+        assert_eq!(
+            s.end_trace().unwrap(),
+            TraceEnd::None,
+            "dite une seule fois"
+        );
+        // Contrat de `stop_trace` (ancien pont) : erreur de la ligne d'arrêt seulement.
+        s.start_trace(&path).unwrap();
+        broken();
+        assert_eq!(s.stop_trace().unwrap_err().code(), "IO");
+        s.stop_trace().unwrap();
+        s.start_trace(&path).unwrap();
+        broken();
+        s.pause().unwrap();
+        s.resume().unwrap();
+        assert_eq!(s.end_trace().unwrap_err().code(), "IO");
+        assert!(s.snapshot().unwrap().background_error.is_some());
+        // Une trace saine efface l'erreur de la précédente, jamais une autre erreur de fond.
+        s.start_trace(&path).unwrap();
+        assert_eq!(s.snapshot().unwrap().background_error, None);
+        assert_eq!(s.end_trace().unwrap(), TraceEnd::Closed);
+        let other = Some("fsync final : essai".to_owned());
+        s.with_core(|core, _| {
+            core.background_error = other.clone();
+            Ok(())
+        })
+        .unwrap();
+        s.start_trace(&path).unwrap();
+        assert_eq!(s.snapshot().unwrap().background_error, other);
+        s.close();
+    }
+
+    /// Fil refusé par le système : `IO`, comme pour le fil d'ingestion ; rien ne change, ni pour une
+    /// source nouvelle, ni pour une source arrêtée (fils et exemption compris).
+    #[test]
+    fn a_refused_thread_is_an_io_error_and_changes_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let s = FastSession::create(&dir.path().join("m"), "").unwrap();
+        let small = r#"{"front_threads": 1, "ldpc_threads": 1}"#;
+        let refused = |json: &str| {
+            REFUSE_THREADS.set(true);
+            let e = s.declare_source(1, json).unwrap_err();
+            REFUSE_THREADS.set(false);
+            assert_eq!(e.code(), "IO", "{e}");
+        };
+        refused(small);
+        assert_eq!(s.snapshot().unwrap().sources.len(), 1);
+        s.declare_source(1, small).unwrap();
+        s.stop_source(1).unwrap();
+        refused(r#"{"front_threads": 2, "standby_exempt": true}"#);
+        let v = s.snapshot().unwrap();
+        assert!(v.sources[1].stopped && !v.sources[1].standby.exempt);
+        assert_eq!(v.sources[1].threads_config, [1, 1, 1]);
+        s.declare_source(1, "").unwrap();
+        assert_eq!(s.snapshot().unwrap().sources[1].threads_config, [1, 1, 1]);
+        REFUSE_THREADS.set(true);
+        let e = FastSession::create(&dir.path().join("n"), "")
+            .err()
+            .unwrap();
+        REFUSE_THREADS.set(false);
+        assert_eq!(e.code(), "IO");
         s.close();
     }
 }

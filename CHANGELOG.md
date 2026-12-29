@@ -148,6 +148,35 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   1.0: its section 13 lists what is missing (the universal profile is not chosen, no second
   implementation, no conformance corpus, governance). Reviewed twice before publication (once from
   the text and the vectors alone, once against the code); never tried with a camera.
+- C and JNI interface, ABI 3.4 (2026-12-28, not published; `VQ_ABI_MINOR` 4, still experimental), for both
+  libraries. Additions only, on the receiving side: 25 `vqrx_` functions instead of 19, and 26 functions of
+  `com.vorqalux.sdk.internal.RxNative` instead of 20 (frozen list updated).
+  - Several cameras for one reception: `vqrx_declare_source` (threads and standby, in
+    `vqrx_source_config`), `vqrx_submit_source_frame` (capture generation, exposure and ISO sensitivity in the
+    optional `vqrx_observation`), `vqrx_stop_source`, `VQRX_MAX_SOURCES` (8). Source 0 is the one of
+    `vqrx_submit_frame`. As soon as two sources run, one that does not see the screen is put on standby and
+    submitting to it gives `VQ_SKIPPED`; source 0 never is, unless the host says so.
+  - `vqrx_set_device_state`: temperature and battery values read by the host, copied into the snapshot
+    and the trace, with no effect on the reception.
+  - `vqrx_start_trace` and `vqrx_stop_trace`: the snapshot, one JSON line per second, in a file chosen by
+    the host and limited in size (128 MiB by default). No byte of the received file, but its name, size,
+    SHA-256 and path. A write error closes the trace, not the reception; stopping tells how it ended.
+  - A host compiled for 3.3 has nothing to change: the C examples compiled with the 3.3 header pass with
+    the new library. A host that compares the version for equality sees `0x00030004`.
+  - Tried on Windows with MSVC, on simulated images: two sources rebuild the same file, same SHA-256, as
+    one. Not run: Linux, macOS, iOS, an Android device, real cameras.
+- Kotlin SDK (`apps/android/sdk`; not published, not used by the Android application), 2026-12-28:
+  several cameras, device state and trace, on top of ABI 3.4, which it now asks for.
+  - `VorqaluxReceiver.declareSource`, `submitSourceFrame`, `stopSource`, `setDeviceState`, `startTrace`,
+    `stopTrace`; classes `SourceSettings`, `DeviceState` and `TraceEnd`; constants `MAX_SOURCES` and
+    `TRACE_DEFAULT_MAX_BYTES`. `SubmitOutcome` has one
+    more value, `UNKNOWN_SOURCE`: a `when` that lists every value has to handle it.
+  - Tried on the JVM of one Windows PC (22 tests). Not run: Android device or emulator.
+- Trace of the fast session (`crates/vorqalux-rx`, also used by the Android application), 2026-12-28: starting
+  a trace on the path of the running one, or twice at the same time, no longer damages the file, and a trace
+  error no longer comes out of `resume`. Absurd frame loss counts no longer overflow a counter. The first
+  capture generation given after images without one no longer counts the jump in frame numbers as losses. A
+  thread the system refuses to create gives `IO` instead of `INVALID_ARGUMENT`.
 - Candidate for the universal profile, 2026-12-28:
   `docs/adr/0023-designation-du-profil-universel-candidat.md` (in French) and section 16 of the
   draft specification. It keeps the fast types of the default signal of the released applications;

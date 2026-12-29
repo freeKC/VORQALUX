@@ -627,6 +627,16 @@ fn interface_c() -> Vec<Vec<u8>> {
             &[0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 8],
             &[0; 32],
         ]),
+        // ABI 3.4 : genre, capacité, choix (source, appareil, image), puis JSON ou métadonnées.
+        joint(&[
+            &[3, 0, 0, 0, 1],
+            &[0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 1],
+        ]),
+        joint(&[
+            &[3, 0, 0, 1],
+            br#"{"thermal_status":1,"thermal_headroom":0.4,"battery_current_ua":-420000,"charging":true,"plugged":2}"#,
+        ]),
+        joint(&[&[3, 0, 0, 2, 1, 0, 0, 0, 7], &[0; 24]]),
     ]
 }
 

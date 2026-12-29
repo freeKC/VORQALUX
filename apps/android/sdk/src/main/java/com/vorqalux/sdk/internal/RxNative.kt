@@ -4,7 +4,7 @@ import java.nio.ByteBuffer
 
 /**
  * Fonctions natives de RÉCEPTION (bibliothèque `vorqalux_rx`, symboles
- * `Java_com_vorqalux_sdk_internal_RxNative_*`, ABI 3.3 EXPÉRIMENTALE, ADR 0018). Interne au SDK :
+ * `Java_com_vorqalux_sdk_internal_RxNative_*`, ABI 3.4 EXPÉRIMENTALE, ADR 0018). Interne au SDK :
  * les applications emploient [com.vorqalux.sdk.VorqaluxReceiver].
  *
  * Aucune de ces fonctions ne lève d'exception : un code négatif de la table unique
@@ -39,6 +39,46 @@ internal object RxNative {
         frameNumber: Long,
         present: Int,
     ): Int
+
+    /**
+     * Déclare une source : champs de `vqrx_source_config` (0 : défaut ; [standby] : `VQRX_STANDBY_*`).
+     * BLOQUANTE. Depuis l'ABI 3.4, comme les cinq fonctions suivantes qui le disent.
+     */
+    @JvmStatic external fun nativeDeclareSource(handle: Long, source: Int, frontThreads: Int, ldpcThreads: Int, standby: Int): Int
+
+    /**
+     * Image d'une source (3.4). [present] : masque `VQRX_FRAME_HAS_*` de [timestampNs], [frameNumber],
+     * [droppedBefore] ; [observed] : masque `VQRX_OBSERVATION_HAS_*` de [generation], [exposureNs],
+     * [iso].
+     */
+    @JvmStatic external fun nativeSubmitSourceFrame(
+        handle: Long,
+        source: Int,
+        plane: ByteBuffer,
+        width: Int,
+        height: Int,
+        rowStride: Int,
+        timestampNs: Long,
+        frameNumber: Long,
+        droppedBefore: Long,
+        present: Int,
+        generation: Long,
+        exposureNs: Long,
+        iso: Int,
+        observed: Int,
+    ): Int
+
+    /** Arrête une source (3.4). BLOQUANTE. */
+    @JvmStatic external fun nativeStopSource(handle: Long, source: Int): Int
+
+    /** État de l'appareil, objet JSON de `vqrx_set_device_state` (3.4). */
+    @JvmStatic external fun nativeSetDeviceState(handle: Long, deviceJson: String): Int
+
+    /** Trace locale dans le fichier [path], créé ou remplacé, de [maxBytes] octets au plus (0 : défaut ; 3.4). BLOQUANTE. */
+    @JvmStatic external fun nativeStartTrace(handle: Long, path: String, maxBytes: Long): Int
+
+    /** Ferme la trace en cours (3.4) ; rend `VQRX_TRACE_*` ou un code négatif. BLOQUANTE. */
+    @JvmStatic external fun nativeStopTrace(handle: Long): Int
 
     @JvmStatic external fun nativePendingOffer(
         handle: Long,

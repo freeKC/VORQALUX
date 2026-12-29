@@ -1,7 +1,8 @@
 # Fonctions JNI de la classe com.vorqalux.sdk.internal.RxNative, exportées par vorqalux_rx :
-# liste FIGÉE de l'ABI 3.3, posée avec la 3.1 (19 fonctions, inchangée en 3.2 ; précisions du
+# liste FIGÉE de l'ABI 3.4, posée avec la 3.1 (19 fonctions, inchangée en 3.2 ; précisions du
 # 2026-12-20 et du 2026-12-23 de docs/adr/0018-abi-c-experimentale.md, IND-I1-35 et IND-I1-37). La 3.3
-# (2026-12-28) y ajoute nativeClassifyDelivered (précision du même jour du même ADR). Une ligne par
+# (2026-12-28) y ajoute nativeClassifyDelivered (précision du même jour du même ADR), la 3.4 six
+# fonctions : plusieurs sources, état de l'appareil, trace (seconde précision du même jour). Une ligne par
 # fonction, triée : symbole exporté, une espace, signature JNI
 # (descripteur de méthode de la JVM : I int, J long, [B byte[], [J long[],
 # Ljava/lang/String; String, Ljava/nio/ByteBuffer; ByteBuffer ; le type rendu après la
@@ -17,6 +18,7 @@ Java_com_vorqalux_sdk_internal_RxNative_nativeAbiVersion ()I
 Java_com_vorqalux_sdk_internal_RxNative_nativeCheckAbi (II)I
 Java_com_vorqalux_sdk_internal_RxNative_nativeClassifyDelivered (Ljava/lang/String;[B)Ljava/lang/String;
 Java_com_vorqalux_sdk_internal_RxNative_nativeConfirm (J[B)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeDeclareSource (JIIII)I
 Java_com_vorqalux_sdk_internal_RxNative_nativeDeleteSession (Ljava/lang/String;[B)I
 Java_com_vorqalux_sdk_internal_RxNative_nativeDestroy (J)I
 Java_com_vorqalux_sdk_internal_RxNative_nativeEngineInfoJson ()Ljava/lang/String;
@@ -31,5 +33,10 @@ Java_com_vorqalux_sdk_internal_RxNative_nativeProgress (J[J)I
 Java_com_vorqalux_sdk_internal_RxNative_nativeResultJson (J)Ljava/lang/String;
 Java_com_vorqalux_sdk_internal_RxNative_nativeResume (J)I
 Java_com_vorqalux_sdk_internal_RxNative_nativeSessionsJson (Ljava/lang/String;)Ljava/lang/String;
+Java_com_vorqalux_sdk_internal_RxNative_nativeSetDeviceState (JLjava/lang/String;)I
 Java_com_vorqalux_sdk_internal_RxNative_nativeSnapshotJson (J)Ljava/lang/String;
+Java_com_vorqalux_sdk_internal_RxNative_nativeStartTrace (JLjava/lang/String;J)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeStopSource (JI)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeStopTrace (J)I
 Java_com_vorqalux_sdk_internal_RxNative_nativeSubmitFrame (JLjava/nio/ByteBuffer;IIIJJI)I
+Java_com_vorqalux_sdk_internal_RxNative_nativeSubmitSourceFrame (JILjava/nio/ByteBuffer;IIIJJJIJJII)I

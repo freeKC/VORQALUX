@@ -44,6 +44,7 @@ int main(int argc, char **argv) {
   vqrx_config cfg = VQRX_CONFIG_INIT;
   vqrx_receiver rx = 0;
   vqrx_frame fr = VQRX_FRAME_INIT;
+  vqrx_observation obs = VQRX_OBSERVATION_INIT;
   vqrx_offer offre = VQRX_OFFER_INIT;
   vqrx_progress_info p = VQRX_PROGRESS_INFO_INIT;
   vqrx_result r = VQRX_RESULT_INIT;
@@ -90,6 +91,35 @@ int main(int argc, char **argv) {
   fr.width = 64;
   fr.row_stride = 64;
   attendu("submit_frame yuyv pas", vqrx_submit_frame(rx, &fr), VQ_E_INVALID_ARGUMENT);
+  {
+    /* 3.4 : seconde source, état de l'appareil, trace dans le dossier du magasin. */
+    vqrx_source_config source = VQRX_SOURCE_CONFIG_INIT;
+    uint32_t issue = 9;
+    static const char appareil[] = "{\"thermal_status\":1}";
+    char trace[2048];
+    fr.pixel_format = VQ_PIXEL_Y8;
+    fr.data = plan;
+    fr.len = sizeof plan;
+    source.front_threads = 1;
+    source.ldpc_threads = 1;
+    source.standby = VQRX_STANDBY_EXEMPT;
+    obs.present = VQRX_OBSERVATION_HAS_EXPOSURE | VQRX_OBSERVATION_HAS_ISO;
+    obs.exposure_ns = 2000000;
+    obs.iso = 400;
+    if (strlen(magasin) + 16 > sizeof trace) return 2;
+    strcpy(trace, magasin);
+    strcat(trace, "/trace.jsonl");
+    attendu("start_trace", vqrx_start_trace(rx, trace, strlen(trace), 0), VQ_OK);
+    attendu("submit_source_frame inconnue", vqrx_submit_source_frame(rx, 1, &fr, &obs), VQ_E_INVALID_STATE);
+    attendu("declare_source", vqrx_declare_source(rx, 1, &source), VQ_OK);
+    attendu("declare_source borne", vqrx_declare_source(rx, VQRX_MAX_SOURCES, NULL), VQ_E_INVALID_ARGUMENT);
+    attendu("submit_source_frame", vqrx_submit_source_frame(rx, 1, &fr, &obs), VQ_OK);
+    attendu("submit_source_frame sans observation", vqrx_submit_source_frame(rx, 0, &fr, NULL), VQ_OK);
+    attendu("set_device_state", vqrx_set_device_state(rx, appareil, strlen(appareil)), VQ_OK);
+    attendu("stop_source", vqrx_stop_source(rx, 1), VQ_OK);
+    attendu("stop_trace", vqrx_stop_trace(rx, &issue), VQ_OK);
+    if (issue != VQRX_TRACE_CLOSED) { printf("ECHEC issue %u\n", (unsigned)issue); echecs++; }
+  }
   attendu("pending_offer", vqrx_pending_offer(rx, &offre), VQ_NO_EVENT);
   attendu("confirm", vqrx_confirm(rx, id), VQ_E_UNKNOWN_SESSION);
   attendu("progress", vqrx_progress(rx, &p), VQ_OK);

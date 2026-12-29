@@ -1,5 +1,5 @@
 /*
- * vorqalux.h : interface C de VORQALUX (ABI 3.3, EXPÉRIMENTALE).
+ * vorqalux.h : interface C de VORQALUX (ABI 3.4, EXPÉRIMENTALE).
  *
  * Transfert de fichiers par la lumière d'un écran vers une caméra, sans canal retour ni réseau.
  * Deux bibliothèques, un intégrateur peut n'embarquer qu'un sens :
@@ -21,7 +21,8 @@
  *     action sur un autre objet ; leur valeur reste sous 2^63 ;
  *   - structures à premier champ struct_size (macros *_INIT), règle évolutive : en ENTRÉE, la
  *     bibliothèque admet toute taille de celle de la version 3.0 à la sienne (champs absents :
- *     zéro, c'est-à-dire leur défaut) ; au-delà de sa taille, les octets d'une version plus
+ *     zéro, c'est-à-dire leur défaut ; pour une structure ajoutée depuis, la taille de la version
+ *     qui l'introduit) ; au-delà de sa taille, les octets d'une version plus
  *     récente doivent être nuls, sinon VQ_E_INVALID_ARGUMENT (un champ qu'elle ignore n'est jamais
  *     ignoré en silence) ; en SORTIE, l'appelant renseigne struct_size (au moins la taille 3.0),
  *     la bibliothèque écrit min(struct_size, sa taille) octets et met ce nombre dans struct_size ;
@@ -43,7 +44,8 @@
  *     succès ne l'efface pas (il décrit la dernière ERREUR du fil, à lire juste après elle) ;
  *   - fils : toutes les fonctions sont sûres entre fils, sur une même poignée ou non. BLOQUANTES
  *     (jamais sur un fil d'interface) : vqrx_open, vqrx_pause, vqrx_finalize, vqrx_destroy,
- *     vqtx_prepare_file, vqtx_prepare_bytes, vqtx_start, vqtx_finish_json, vqtx_destroy ;
+ *     vqrx_declare_source, vqrx_stop_source, vqrx_start_trace, vqrx_stop_trace, vqtx_prepare_file,
+ *     vqtx_prepare_bytes, vqtx_start, vqtx_finish_json, vqtx_destroy ;
  *     vqtx_stage attend au plus timeout_ms. Les autres n'attendent ni le traitement des images
  *     ni une écriture durable (elles peuvent attendre un verrou interne de la poignée). Une
  *     destruction sur un autre fil laisse l'appel en cours finir (VQ_E_CLOSED ou son issue
@@ -81,9 +83,15 @@ extern "C" {
    3.3 (un ajout seulement, hors de cet en-tête : aucune fonction vqrx_ ni vqtx_, aucune structure,
    aucune valeur ni macro changée hors VQ_ABI_MINOR) : vorqalux_rx exporte une fonction JNI de plus
    pour le SDK Kotlin, nativeClassifyDelivered de la classe RxNative (même réponse que
-   vqrx_classify_delivered). Un hôte C n'a rien à changer : vqrx_check_abi(3, 2) reste acceptée. */
+   vqrx_classify_delivered). Un hôte C n'a rien à changer : vqrx_check_abi(3, 2) reste acceptée.
+   3.4 (ajouts seulement, en réception : aucune fonction, structure, valeur ni macro de la 3.3
+   changée hors VQ_ABI_MINOR) : plusieurs caméras pour une même réception (vqrx_declare_source,
+   vqrx_submit_source_frame, vqrx_stop_source, vqrx_source_config, vqrx_observation,
+   VQRX_MAX_SOURCES), état de
+   l'appareil (vqrx_set_device_state), trace locale (vqrx_start_trace, vqrx_stop_trace). Un hôte qui
+   les emploie demande vqrx_check_abi(3, 4). */
 #define VQ_ABI_MAJOR 3
-#define VQ_ABI_MINOR 3
+#define VQ_ABI_MINOR 4
 #define VQ_ABI_EXPERIMENTAL 1
 
 /* ------------------------------------------------------------------------- codes de retour */
@@ -323,6 +331,146 @@ vq_status vqrx_sessions_json(const char *storage_root, size_t storage_root_len,
    n'existe pas, VQ_E_STORE_IN_USE si une poignée a ouvert le magasin. */
 vq_status vqrx_delete_session(const char *storage_root, size_t storage_root_len,
                               const uint8_t *session_id);
+
+/* ------------------------------------------------- plusieurs caméras (depuis 3.4) */
+
+/* Une réception peut être alimentée par plusieurs caméras qui filment le MÊME écran : un pipeline par
+   source, un seul fichier reconstruit de ce que toutes ont lu. Aucune synchronisation n'est demandée ;
+   résolutions et cadences peuvent différer. Sources numérotées de 0 à VQRX_MAX_SOURCES - 1 par l'hôte.
+   La source 0 existe dès vqrx_open : c'est celle de vqrx_submit_frame. Pause, reprise, finalisation et
+   destruction valent pour toutes. Détail par source : sources et fusion de vqrx_snapshot_json. */
+#define VQRX_MAX_SOURCES 8
+
+/* Veille. Dès que deux sources sont en marche, une source non exemptée dont les 60 dernières images
+   TRAITÉES ne portaient aucun bandeau lisible (elle ne voit pas l'écran) est mise en veille :
+   seule une de ses images sur 10 est analysée, la soumission des autres rend VQ_SKIPPED, sans copie.
+   Elle en sort dès qu'une image analysée porte un bandeau. Avec une seule source en marche, jamais
+   de veille.
+     - La source 0 est exempte tant que l'hôte ne la déclare pas avec VQRX_STANDBY_ALLOWED : déclarer ou
+       exempter une autre source ne change rien à vqrx_submit_frame.
+     - Une autre source n'est exempte que si elle est déclarée avec VQRX_STANDBY_EXEMPT, ou si son
+       indice est dans la liste standby_exempt de advanced_json et qu'aucune déclaration ne dit le
+       contraire.
+     - Si aucune source en marche n'est exempte, la première déclarée d'entre elles l'est : jamais
+       toutes en veille.
+   Réglages, dans advanced_json de vqrx_open : standby_after_frames (60 ; 0 : jamais de veille),
+   standby_every (10) et standby_exempt (liste d'indices, vide). standby_single_source, qui étend la
+   veille à une source seule et supprime les exemptions de fait, est réservée aux essais. */
+#define VQRX_STANDBY_DEFAULT 0  /* source nouvelle : comme dit ci-dessus ; source connue : inchangé */
+#define VQRX_STANDBY_EXEMPT  1  /* jamais en veille (la caméra qui sert à viser, par exemple) */
+#define VQRX_STANDBY_ALLOWED 2  /* peut être mise en veille */
+
+/* Réglages d'une source ; tout à zéro : défauts. Un pipeline compte front_threads + 1 + ldpc_threads
+   fils ; ceux de toutes les sources en marche ne dépassent pas max_pipeline_threads (advanced_json de
+   vqrx_open ; 16 par défaut, soit trois sources aux réglages par défaut, de 5 fils chacune). */
+typedef struct vqrx_source_config {
+  uint32_t struct_size;            /* sizeof(vqrx_source_config) */
+  uint32_t front_threads;          /* analyse des images : 1 à 8 ; 0 : celui de vqrx_open pour une source
+                                      nouvelle, inchangé pour une source connue */
+  uint32_t ldpc_threads;           /* code correcteur : 1 à 8 ; 0 : de même */
+  uint32_t standby;                /* VQRX_STANDBY_* */
+} vqrx_source_config;
+
+#define VQRX_SOURCE_CONFIG_INIT { sizeof(vqrx_source_config), 0, 0, VQRX_STANDBY_DEFAULT }
+
+#define VQRX_OBSERVATION_HAS_GENERATION (1u << 0)
+#define VQRX_OBSERVATION_HAS_EXPOSURE   (1u << 1)
+#define VQRX_OBSERVATION_HAS_ISO        (1u << 2)
+
+/* Ce que l'hôte sait de la prise d'une image. Un champ n'est lu que si son bit de present est mis ;
+   sans lui, la valeur est inconnue. Un bit inconnu est refusé (vqrx_frame, elle, ignore les siens
+   depuis la 3.0). */
+typedef struct vqrx_observation {
+  uint32_t struct_size;            /* sizeof(vqrx_observation) */
+  uint32_t present;                /* masque VQRX_OBSERVATION_HAS_* */
+  uint64_t generation;             /* numéro de la session de capture, choisi par l'hôte, qui le change à
+                                      chaque réouverture de la caméra : le premier frame_number d'une
+                                      nouvelle génération n'est comparé à aucun autre, donc aucune
+                                      perte n'est déduite d'un saut de numéro entre les deux, même si
+                                      les images d'avant n'avaient pas de génération ; une perte
+                                      annoncée par dropped_before reste comptée. Une image sans
+                                      génération garde la dernière connue de sa source */
+  int64_t exposure_ns;             /* durée de pose, en nanosecondes, >= 0 ; recopiée dans l'instantané
+                                      et la trace, sans effet sur la réception */
+  uint32_t iso;                    /* sensibilité, en ISO (100, 400...) ; recopiée de même */
+  uint32_t reserved;               /* 0 (exigé) */
+} vqrx_observation;
+
+#define VQRX_OBSERVATION_INIT { sizeof(vqrx_observation), 0, 0, 0, 0, 0 }
+
+/* Déclare la source et, si elle est nouvelle ou arrêtée, démarre son pipeline (BLOQUANTE : création de
+   fils ; pendant une pause, il démarre à la reprise). cfg : NULL pour les défauts. Source déjà en
+   marche : seul standby peut changer ; un autre nombre de fils est refusé (VQ_E_INVALID_STATE :
+   l'arrêter d'abord). VQ_E_INVALID_ARGUMENT : source >= VQRX_MAX_SOURCES, champ hors bornes ou trop de
+   fils. VQ_E_IO : le système refuse de créer un fil. Dans les deux cas, rien ne change : une source
+   nouvelle n'existe pas, une source arrêtée le reste avec ses réglages. VQ_E_INVALID_STATE après
+   vqrx_finalize. */
+vq_status vqrx_declare_source(vqrx_receiver h, uint32_t source, const vqrx_source_config *cfg);
+/* Soumet une image de la source : même contrat, mêmes formats et mêmes codes que vqrx_submit_frame.
+   observation : NULL si rien n'est connu. Source jamais déclarée, arrêtée ou >= VQRX_MAX_SOURCES :
+   l'image est refusée et comptée, VQ_E_INVALID_STATE (vqrx_declare_source et vqrx_stop_source rendent
+   VQ_E_INVALID_ARGUMENT pour un indice hors bornes). Avec la source 0 et NULL : exactement
+   vqrx_submit_frame. */
+vq_status vqrx_submit_source_frame(vqrx_receiver h, uint32_t source, const vqrx_frame *frame,
+                                   const vqrx_observation *observation);
+/* Arrête la source (caméra perdue ou retirée ; BLOQUANTE) : ses images déjà acceptées sont traitées,
+   rien d'acquis n'est perdu, les autres sources continuent. Sans effet si elle l'est déjà ;
+   vqrx_declare_source la redémarre. La source 0 s'arrête comme les autres. VQ_E_INVALID_ARGUMENT :
+   source jamais déclarée ; VQ_E_INVALID_STATE après vqrx_finalize. */
+vq_status vqrx_stop_source(vqrx_receiver h, uint32_t source);
+
+/* ------------------------------------------------- diagnostic (depuis 3.4) */
+
+/* État de l'appareil relevé par l'hôte (la bibliothèque ne lit aucun capteur), recopié dans
+   l'instantané et la trace (champ device), SANS effet sur la réception. Un objet JSON ; tous les
+   champs sont facultatifs, un champ absent ou null est inconnu, un champ d'un autre nom est refusé :
+     thermal_status          entier, 0 (aucune gêne) à 6 (arrêt), échelle THERMAL_STATUS_* d'Android ;
+                             négatif : inconnu ; plus de 6 : refusé
+     thermal_headroom        nombre, sans unité ; 1,0 : seuil du bridage sévère (Android)
+     battery_current_ua      entier, microampères, signe propre à l'appareil
+     battery_voltage_mv      entier, millivolts
+     battery_temperature_dc  entier, dixièmes de degré Celsius
+     battery_level_pct       entier, pour cent
+     charging                booléen : la batterie se charge réellement
+     plugged                 entier : 0 rien de branché, 1 secteur, 2 USB, 4 sans fil, 8 station
+   Chaque appel remplace l'état entier ; NULL et 0 : plus rien de connu. JSON refusé :
+   VQ_E_INVALID_ARGUMENT, l'état d'avant est gardé. */
+vq_status vqrx_set_device_state(vqrx_receiver h, const char *device_json, size_t device_json_len);
+
+/* Borne d'une trace quand l'hôte n'en donne pas : 128 Mio. */
+#define VQRX_TRACE_DEFAULT_MAX_BYTES 134217728
+
+/* Issues de vqrx_stop_trace. */
+#define VQRX_TRACE_NONE          0  /* aucune fin à dire : pas de trace, ou fin déjà dite ou oubliée */
+#define VQRX_TRACE_CLOSED        1  /* fermée par cet appel, complète */
+#define VQRX_TRACE_LIMIT_REACHED 2  /* arrêtée d'elle-même à sa borne ; ses lignes sont entières */
+
+/* Trace locale de diagnostic (BLOQUANTE : écriture d'un fichier). Rien n'est écrit sans cet appel.
+   Un objet JSON par ligne : l'instantané au départ, puis chaque seconde, aux pauses, aux reprises, à la
+   finalisation et à l'arrêt. Une ligne fait de 11 à 23 Kio pour une ou deux sources, de 40 à 46 Kio pour
+   huit, soit de 40 à 160 Mio par heure. Contenu NON contractuel.
+     - Où : path est CRÉÉ OU REMPLACÉ, quel que soit le fichier, dans un dossier existant ; un lien
+       symbolique est suivi et sa cible remplacée. Ne pas y passer un chemin venu d'ailleurs. Un
+       fichier par récepteur : deux traces dans le même fichier l'abîment.
+     - Combien : le fichier ne dépasse jamais max_bytes (0 : VQRX_TRACE_DEFAULT_MAX_BYTES). La trace
+       s'arrête d'elle-même avant la ligne de trop. Hors de disk_budget.
+     - Quoi : aucun octet du fichier reçu, mais son nom, sa taille, son SHA-256 et le chemin où il est
+       publié : à traiter comme une donnée de l'utilisateur. Le SHA-256 d'un très petit contenu (un
+       code, un mot de passe) suffit à le retrouver par essais.
+   VQ_E_INVALID_ARGUMENT (chemin vide ou non UTF-8) : rien ne change, une trace en cours continue.
+   Sinon une trace en cours est d'abord fermée, même si l'appel échoue ensuite, et la fin de la trace
+   d'avant est oubliée : appeler d'abord vqrx_stop_trace pour la connaître. VQ_E_IO : fichier non créé,
+   ou première ligne non écrite ; plus aucune trace n'est en cours. Les écritures attendent le
+   stockage : s'il est lent, le traitement des images et les autres fonctions, vqrx_progress comprise,
+   attendent aussi (jamais la soumission d'une image). Une erreur d'écriture ensuite ferme la
+   trace, jamais la réception, et sa dernière ligne peut être coupée : vqrx_stop_trace le dit, et
+   trace.active de vqrx_snapshot_json passe à false. */
+vq_status vqrx_start_trace(vqrx_receiver h, const char *path, size_t path_len, uint64_t max_bytes);
+/* Écrit la dernière ligne et ferme la trace (BLOQUANTE). VQ_OK : *outcome (s'il n'est pas NULL) reçoit
+   VQRX_TRACE_*. VQ_E_IO : une écriture a échoué, à cet appel ou avant lui ; la trace est fermée et
+   *outcome n'est pas écrit. Une fin n'est dite qu'une fois : l'appel suivant rend VQRX_TRACE_NONE.
+   vqrx_destroy ferme aussi la trace, sans rien en dire. */
+vq_status vqrx_stop_trace(vqrx_receiver h, uint32_t *outcome);
 
 /* ------------------------------------------------------------- contenu livré (depuis 3.1) */
 

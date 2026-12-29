@@ -748,8 +748,8 @@ object NativeCore {
      * Trace JSONL locale ([path] créé ou remplacé) : une ligne par seconde (`progress`) portant
      * TOUT l'instantané à plat (mêmes champs que [nativeFastSnapshotJson], `config` et
      * topologie seulement sur `start`), plus `run_id`, `monotonic_ns`, `source = "materiel"`,
-     * `event` (`start`, `progress`, `pause`, `resume`, `finish`, `stop`) et `reason`. ≈ 10 Kio
-     * par ligne (≈ 36 Mio par heure). Aucun contenu de fichier. Remplace une trace en cours.
+     * `event` (`start`, `progress`, `pause`, `resume`, `finish`, `stop`) et `reason`. De 11
+     * à 23 Kio par ligne pour une ou deux sources (de 40 à 80 Mio par heure), sans borne. Aucun contenu de fichier. Remplace une trace en cours.
      */
     @JvmStatic external fun nativeFastStartTrace(handle: Long, path: String)
 

@@ -30,6 +30,10 @@ fn lib() -> Lib {
                 advanced_json_len),
             fields!(VqrxFrame, "vqrx_frame": struct_size, present, width, height, pixel_format,
                 row_stride, data, len, timestamp_ns, frame_number, dropped_before),
+            fields!(VqrxSourceConfig, "vqrx_source_config": struct_size, front_threads,
+                ldpc_threads, standby),
+            fields!(VqrxObservation, "vqrx_observation": struct_size, present, generation,
+                exposure_ns, iso, reserved),
             fields!(VqrxOffer, "vqrx_offer": struct_size, flags, session_id, file_sha256,
                 file_size, chunk_count, name_len, name),
             fields!(VqrxProgressInfo, "vqrx_progress_info": struct_size, state, flags,
@@ -41,7 +45,7 @@ fn lib() -> Lib {
         ],
         abi: (crate::receiver::ABI_MAJOR, crate::receiver::ABI_MINOR),
         call_all: "tout_rx.c",
-        min_functions: 19,
+        min_functions: 25,
         // ABI 3.1 : liste figée des fonctions JNI de RxNative (précision du 2026-12-20 de
         // l'ADR 0018).
         frozen_jni: Some(include_str!("../jni_rxnative.txt")),

@@ -26,7 +26,7 @@ fn tempdir() -> tempfile::TempDir {
         .expect("dossier temporaire")
 }
 
-fn open(root: &str, adv: &str) -> u64 {
+pub(crate) fn open(root: &str, adv: &str) -> u64 {
     let c = VqrxConfig {
         struct_size: std::mem::size_of::<VqrxConfig>() as u32,
         consent: VQRX_CONSENT_MANUAL,
@@ -43,7 +43,7 @@ fn open(root: &str, adv: &str) -> u64 {
     h
 }
 
-fn frame(data: &[u8], format: u32, w: u32, h: u32, stride: u32) -> VqrxFrame {
+pub(crate) fn frame(data: &[u8], format: u32, w: u32, h: u32, stride: u32) -> VqrxFrame {
     VqrxFrame {
         struct_size: std::mem::size_of::<VqrxFrame>() as u32,
         present: 0,
@@ -59,7 +59,7 @@ fn frame(data: &[u8], format: u32, w: u32, h: u32, stride: u32) -> VqrxFrame {
     }
 }
 
-fn last_error() -> String {
+pub(crate) fn last_error() -> String {
     let mut n = 0usize;
     let mut buf = vec![0 as c_char; 4096];
     assert_eq!(
@@ -73,7 +73,7 @@ fn last_error() -> String {
 
 /// Plan Y8 `w × h` compact en image YUYV (`Y0 U Y1 V`) de pas de ligne `stride` (≥ 2·w) ;
 /// octets de couleur et de bourrage tirés d'un générateur : ils ne doivent rien changer.
-fn to_yuyv(y8: &[u8], w: usize, h: usize, stride: usize, seed: &mut u64) -> Vec<u8> {
+pub(crate) fn to_yuyv(y8: &[u8], w: usize, h: usize, stride: usize, seed: &mut u64) -> Vec<u8> {
     let mut out = vec![0u8; (h - 1) * stride + 2 * w];
     for (k, b) in out.iter_mut().enumerate() {
         *seed ^= *seed << 13;
@@ -159,13 +159,13 @@ fn yuyv_frames_are_checked_like_y8_frames() {
     assert_eq!(vqrx_destroy(h), VQ_OK);
 }
 
-const W: u32 = 1280;
-const H: u32 = 800;
+pub(crate) const W: u32 = 1280;
+pub(crate) const H: u32 = 800;
 const HZ: f64 = 120.0;
 
 /// États FF1 montrés par le moteur d'émission (mêmes appels que les liaisons) pour `data`, une
 /// image Y8 compacte par état montré, `count` images.
-fn emitted_frames(data: &[u8], count: usize) -> Vec<Vec<u8>> {
+pub(crate) fn emitted_frames(data: &[u8], count: usize) -> Vec<Vec<u8>> {
     let engine = TxEngine::new(TxPlatform::PORTABLE);
     engine.prepare_bytes("source.bin", data.to_vec()).unwrap();
     let settings = r#"{"program":null,"code":1,"cell":2,"module":8,"render_threads":1,
@@ -357,7 +357,7 @@ fn engine_info_adds_profile_details_and_keeps_the_3_0_fields() {
     assert_eq!(v["library"], "vorqalux_rx");
     assert_eq!(v["package"], "vorqalux-capi-rx");
     assert_eq!(v["abi_major"], 3);
-    assert_eq!(v["abi_minor"], 3);
+    assert_eq!(v["abi_minor"], 4);
     assert_eq!(v["experimental"], true);
     assert_eq!(v["direction"], "rx");
     assert_eq!(v["profiles"], serde_json::json!(["FF1"]));

@@ -113,13 +113,14 @@ fn start(h: u64, w: u32, hh: u32) -> (i32, VqtxStartInfo) {
 
 #[test]
 fn version_and_identity() {
-    assert_eq!(vqtx_abi_version(), (3 << 16) | 3);
-    // Un hôte écrit pour la 3.0, la 3.1 ou la 3.2 est accepté par la 3.3 ; une mineure future ne l'est pas.
+    assert_eq!(vqtx_abi_version(), (3 << 16) | 4);
+    // Un hôte écrit pour la 3.0 à la 3.3 est accepté par la 3.4 ; une mineure future ne l'est pas.
     assert_eq!(vqtx_check_abi(3, 0), VQ_OK);
     assert_eq!(vqtx_check_abi(3, 1), VQ_OK);
     assert_eq!(vqtx_check_abi(3, 2), VQ_OK);
     assert_eq!(vqtx_check_abi(3, 3), VQ_OK);
-    assert_eq!(vqtx_check_abi(3, 4), VQ_E_ABI_MISMATCH);
+    assert_eq!(vqtx_check_abi(3, 4), VQ_OK);
+    assert_eq!(vqtx_check_abi(3, 5), VQ_E_ABI_MISMATCH);
     assert_eq!(vqtx_check_abi(4, 0), VQ_E_ABI_MISMATCH);
     let mut n = 0usize;
     assert_eq!(
@@ -155,7 +156,7 @@ fn version_and_identity() {
     want.sort_unstable();
     assert_eq!(keys, want);
     assert_eq!(v["abi_major"], 3);
-    assert_eq!(v["abi_minor"], 3);
+    assert_eq!(v["abi_minor"], 4);
     assert_eq!(v["direction"], "tx");
     assert_eq!(v["profiles"], serde_json::json!(["FF1"]));
     assert_eq!(

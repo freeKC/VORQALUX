@@ -16,7 +16,7 @@ on it, and what the VORQALUX app itself uses in the meantime.
 | VORQALUX app (version 0.3.5, on Google Play since 2026-12-23) | Internal JNI bridge `libvq_ffi_tx.so`, class `com.vorqalux.receiver.tx.TxNative` | Internal JNI bridge `libvq_ffi.so`, class `com.vorqalux.receiver.core.NativeCore` |
 
 The SDK calls the same libraries as the C interface, `vorqalux_rx` and `vorqalux_tx`, through JNI,
-with the same experimental ABI 3.3 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
+with the same experimental ABI 3.4 and the same error codes ([c-cpp.md](c-cpp.md)). The app's own
 bridges are tied to its package names and will go once the app moves to the SDK.
 
 Since 2026-12-20, part of this binding belongs to the ABI of `vorqalux_rx`: the name of the
@@ -33,11 +33,12 @@ word `internal` in the package, an app can compile
 tag, and rely on `vqrx_check_abi` (or `nativeCheckAbi`), which refuses a library of another major
 version or of an older minor one. A test checks that the Kotlin declarations and the Rust
 functions have the same names and JNI types. Since ABI 3.1 it also compares them with a frozen
-list, `crates/capi/rx/jni_rxnative.txt`: the symbol and JNI signature of each of the 20 functions
+list, `crates/capi/rx/jni_rxnative.txt`: the symbol and JNI signature of each of the 26 functions
 of `RxNative`. A signature change, even one made on both sides at once, therefore fails the test
 until the list is edited by hand, together with the ABI number and the changelog. `TxNative` has
 no frozen list. Versions 3.1 and 3.2 changed no function of `RxNative`; version 3.3
-(2026-12-28) adds one, `nativeClassifyDelivered`. The SDK asks for 3.3: it refuses an older library on
+(2026-12-28) adds one, `nativeClassifyDelivered`, and version 3.4 (same day) six: several cameras,
+device state and trace. The SDK asks for 3.4: it refuses an older library on
 first use, with a `VorqaluxException` whose code is `E_ABI_MISMATCH`. The shared handles are read in the code; `libvorqalux_rx.so` has been built for Android since 2026-12-27, but this project has not
 loaded it on a device yet.
 
@@ -236,6 +237,56 @@ link.
 
 The test `DeliveredContentTest` replays the 530 cases of the engine's rule and gets, byte for byte,
 the answers the C function is compared with too.
+
+## Several cameras
+
+Several cameras of one device can film the same screen and serve one reception: the file is rebuilt from
+what all of them read, and they need no synchronisation. Declare each one, then say which one each image
+comes from. There are at most 8 sources, and source 0 exists as soon as the receiver is open.
+
+<!-- snippet: apps/android/sdk/src/test/java/com/vorqalux/sdk/SourcesJvmTest.kt#kotlin_sources -->
+```kotlin
+/** Ajoute une caméra qui filme le même écran ; bloquante. La source 0 est celle de `submitFrame`. */
+fun addCamera(rx: VorqaluxReceiver, source: Int) =
+    rx.declareSource(source, SourceSettings(frontThreads = 1, ldpcThreads = 1))
+
+/** Sur le fil de cette caméra ; pose et sensibilité inconnues : `null`. [generation] change à chaque réouverture. */
+fun onImage(rx: VorqaluxReceiver, source: Int, image: CameraImage, exposureNs: Long?, iso: Int?, generation: Long): SubmitOutcome =
+    rx.submitSourceFrame(
+        source, image.luma, image.width, image.height, image.rowStride,
+        timestampNs = image.timestampNs, exposureNs = exposureNs, iso = iso, generation = generation,
+    )
+```
+
+A value the camera does not give is passed as `null`, never as -1: a negative value throws an exception, on
+the camera thread. The exposure and the sensitivity change nothing in the reception: you read them back in
+`snapshotJson`. `droppedBefore` reports the images the camera lost, if your app counts them.
+
+`stopSource` stops a lost camera and loses nothing of what it brought; its next images return
+`UNKNOWN_SOURCE`, without an exception. Keep an `else` branch in a `when` on `SubmitOutcome`: a later version
+may add a value, as this one does. Each source takes threads: raise `max_pipeline_threads`, in
+`advancedJson`, if `declareSource` refuses.
+
+As soon as two cameras run, one that does not see the screen is put on standby: after 60 analysed images
+without a signal, only one in 10 still is, and `submitSourceFrame` returns `SKIPPED` for the others. It leaves
+standby as soon as the signal is back. Source 0 is never put on standby, unless you declare it with
+`standbyExempt = false`; another source avoids it with `standbyExempt = true`.
+
+Tried with two sources, on simulated images, on the JVM of a PC: same file, same SHA-256, as with one.
+Never with real cameras.
+
+## Diagnostics
+
+`setDeviceState` copies into the snapshot what your app knows about the device (temperature, battery); the
+SDK reads no sensor and draws no conclusion from it. `startTrace(file)` writes that snapshot every second,
+one JSON line at a time, until `stopTrace` or `close`. A line is 11 to 23 KiB for one or two cameras. The file
+stops at 128 MiB, or at the size you give; `stopTrace` tells whether the limit was reached, and throws `E_IO` if
+a write failed. The reception itself always goes on.
+
+An existing file is replaced, and a symbolic link is followed: choose its path yourself. It holds no byte of
+the received content, but its name, size, SHA-256 and the path where it is published: do not send it without
+the person's consent. The SHA-256 of a very small content, a code for instance, is enough to find it by trial.
+Give each receiver its own file.
 
 ## Building the AAR
 

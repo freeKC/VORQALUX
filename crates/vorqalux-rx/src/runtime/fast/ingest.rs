@@ -20,7 +20,7 @@
 
 use std::collections::VecDeque;
 use std::fs::File;
-use std::io::{BufWriter, Write};
+use std::io::Write;
 use std::path::Path;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
@@ -163,7 +163,7 @@ fn add_frames(a: &mut FramesInfo, b: &FramesInfo) {
     a.refused_unknown_source += b.refused_unknown_source;
     a.skipped_standby += b.skipped_standby;
     a.internal_errors += b.internal_errors;
-    a.camera_dropped += b.camera_dropped;
+    a.camera_dropped = a.camera_dropped.saturating_add(b.camera_dropped);
 }
 
 /// Rattachement de la session active à ce handle (base du débit moyen).
@@ -293,37 +293,69 @@ pub fn state_line(st: &StateDecoded) -> String {
 
 /// Trace JSONL locale de la session rapide.
 pub(crate) struct FastTrace {
-    out: BufWriter<File>,
+    out: File,
     run_id: String,
     lines: u64,
+    /// Ligne en cours de composition (réemployée).
+    line: Vec<u8>,
+    bytes: u64,
+    max_bytes: u64,
+}
+
+/// Début de `background_error` quand une erreur d'écriture a fermé la trace.
+const TRACE_STOPPED: &str = "trace arrêtée : ";
+
+/// Fin de la dernière trace ([`super::FastSession::end_trace`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TraceEnd {
+    /// Aucune trace depuis le dernier relevé.
+    None,
+    /// Fermée par cet appel, complète.
+    Closed,
+    /// Arrêtée avant la ligne qui aurait dépassé sa borne ; toutes ses lignes sont entières.
+    LimitReached,
 }
 
 impl FastTrace {
-    /// Crée (ou remplace) le fichier `path`.
-    pub fn create(path: &Path) -> Result<FastTrace, FfiError> {
+    /// Crée (ou remplace) le fichier `path`, borné à `max_bytes` octets.
+    pub fn create(path: &Path, max_bytes: u64) -> Result<FastTrace, FfiError> {
         let file = File::create(path).map_err(|e| FfiError::io("création de la trace", e))?;
         let launch = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         Ok(FastTrace {
-            out: BufWriter::new(file),
+            out: file,
             // Identifiant local : processus et instant de démarrage, aucune donnée personnelle.
             run_id: format!("ff1-{}-{launch:x}", std::process::id()),
             lines: 0,
+            line: Vec::new(),
+            bytes: 0,
+            max_bytes,
         })
     }
 
-    fn write(&mut self, line: &TraceLine<'_>) -> Result<(), FfiError> {
-        serde_json::to_writer(&mut self.out, line)
+    #[cfg(test)]
+    pub fn break_for_test(&mut self, path: &Path) {
+        self.out = File::open(path).expect("lecture");
+    }
+
+    /// Écrit une ligne ; faux, sans rien écrire, si elle dépasserait la borne.
+    fn write(&mut self, line: &TraceLine<'_>) -> Result<bool, FfiError> {
+        self.line.clear();
+        serde_json::to_writer(&mut self.line, line)
             .map_err(|e| FfiError::io("écriture de la trace", e.into()))?;
+        self.line.push(b'\n');
+        let after = self.bytes.saturating_add(self.line.len() as u64);
+        if after > self.max_bytes {
+            return Ok(false);
+        }
         self.out
-            .write_all(b"\n")
+            .write_all(&self.line)
             .map_err(|e| FfiError::io("écriture de la trace", e))?;
+        self.bytes = after;
         self.lines += 1;
-        self.out
-            .flush()
-            .map_err(|e| FfiError::io("écriture de la trace", e))
+        Ok(true)
     }
 }
 
@@ -392,6 +424,8 @@ pub(crate) struct IngestCore {
     /// Panique rattrapée dans l'ingestion : état non fiable, tout appel échoue.
     pub fatal: Option<String>,
     trace: Option<FastTrace>,
+    /// Trace arrêtée d'elle-même et pas encore relevée : borne atteinte, ou erreur d'écriture.
+    trace_end: Option<Result<(), FfiError>>,
     last_trace_lines: u64,
     last_trace_ms: u64,
     fingerprint: Option<Fingerprints>,
@@ -471,6 +505,7 @@ impl IngestCore {
             background_error: None,
             fatal: None,
             trace: None,
+            trace_end: None,
             last_trace_lines: 0,
             last_trace_ms: 0,
             fingerprint: cfg.fingerprint.then(Fingerprints::new),
@@ -891,10 +926,7 @@ impl IngestCore {
         }
         if self.trace.is_some() && now_ms >= self.last_trace_ms.saturating_add(TRACE_PERIOD_MS) {
             self.last_trace_ms = now_ms;
-            if let Err(e) = self.trace_line("progress", None, now_ms, sh, false) {
-                self.background_error = Some(format!("trace arrêtée : {e}"));
-                self.trace = None;
-            }
+            self.trace_line("progress", None, now_ms, sh, false);
         }
     }
 
@@ -995,10 +1027,7 @@ impl IngestCore {
         if let Err(e) = rx.flush() {
             self.background_error = Some(format!("pause : {e}"));
         }
-        if let Err(e) = self.trace_line("pause", None, now_ms, sh, false) {
-            self.background_error = Some(format!("trace arrêtée : {e}"));
-            self.trace = None;
-        }
+        self.trace_line("pause", None, now_ms, sh, false);
     }
 
     /// Destruction du handle sans finalisation : décodages en cours terminés et données rendues
@@ -1114,22 +1143,55 @@ impl IngestCore {
 
     pub fn start_trace(&mut self, t: FastTrace, now_ms: u64, sh: &Shared) -> Result<(), FfiError> {
         self.trace = Some(t);
+        self.trace_end = None;
         self.last_trace_ms = now_ms;
-        self.trace_line("start", Some("trace locale démarrée"), now_ms, sh, true)
+        self.trace_line("start", Some("trace locale démarrée"), now_ms, sh, true);
+        match self.trace_end.take() {
+            Some(Err(e)) => Err(e),
+            end => {
+                // Trace saine : l'erreur de la précédente n'a plus lieu d'être montrée.
+                if self
+                    .background_error
+                    .as_deref()
+                    .is_some_and(|e| e.starts_with(TRACE_STOPPED))
+                {
+                    self.background_error = None;
+                }
+                self.trace_end = end;
+                Ok(())
+            }
+        }
     }
 
-    pub fn stop_trace(&mut self, now_ms: u64, sh: &Shared) -> Result<(), FfiError> {
-        if self.trace.is_none() {
-            return Ok(());
-        }
-        let r = self.trace_line("stop", Some("arrêt de la trace"), now_ms, sh, false);
-        if let Some(t) = self.trace.take() {
+    /// Une trace est en cours.
+    pub fn trace_running(&self) -> bool {
+        self.trace.is_some()
+    }
+
+    /// Ferme la trace en cours et dit comment la dernière a fini (une seule fois).
+    pub fn stop_trace(&mut self, now_ms: u64, sh: &Shared) -> Result<TraceEnd, FfiError> {
+        self.trace_line("stop", Some("arrêt de la trace"), now_ms, sh, false);
+        let closed = self.trace.take();
+        if let Some(t) = &closed {
             self.last_trace_lines = t.lines;
         }
-        r
+        match self.trace_end.take() {
+            Some(Ok(())) => Ok(TraceEnd::LimitReached),
+            Some(Err(e)) => Err(e),
+            None if closed.is_some() => Ok(TraceEnd::Closed),
+            None => Ok(TraceEnd::None),
+        }
     }
 
-    /// Écrit une ligne `event` (instantané complet si `full`).
+    /// Remplace le fichier de la trace par une poignée en lecture seule : la prochaine écriture
+    /// échoue, comme sur un disque plein.
+    #[cfg(test)]
+    pub fn break_trace(&mut self, path: &Path) {
+        self.trace.as_mut().expect("trace").break_for_test(path);
+    }
+
+    /// Écrit une ligne `event` (instantané complet si `full`). Une erreur d'écriture ou la borne
+    /// atteinte ferme la trace, jamais la réception ; [`Self::stop_trace`] le dit ensuite.
     pub fn trace_line(
         &mut self,
         event: &str,
@@ -1137,13 +1199,13 @@ impl IngestCore {
         now_ms: u64,
         sh: &Shared,
         full: bool,
-    ) -> Result<(), FfiError> {
+    ) {
         if self.trace.is_none() {
-            return Ok(());
+            return;
         }
         let snap = self.snapshot(now_ms, sh, full);
         let Some(t) = self.trace.as_mut() else {
-            return Ok(());
+            return;
         };
         let run_id = t.run_id.clone();
         let line = TraceLine {
@@ -1156,7 +1218,17 @@ impl IngestCore {
             reason,
             snapshot: &snap,
         };
-        t.write(&line)
+        let end = match t.write(&line) {
+            Ok(true) => return,
+            Ok(false) => Ok(()),
+            Err(e) => {
+                self.background_error = Some(format!("{TRACE_STOPPED}{e}"));
+                Err(e)
+            }
+        };
+        self.last_trace_lines = t.lines;
+        self.trace = None;
+        self.trace_end = Some(end);
     }
 
     // ------------------------------------------------------------------ instantané
@@ -1421,7 +1493,7 @@ impl IngestCore {
             let s: std::sync::MutexGuard<'_, SubmitSide> = lock(&slot.submit);
             let fps = match (s.first_ts, s.frames.last_timestamp_ns) {
                 (Some(a), Some(b)) if b > a && s.ts_frames > 1 => {
-                    Some((s.ts_frames - 1) as f64 / ((b - a) as f64 / 1e9))
+                    Some((s.ts_frames - 1) as f64 / (b.saturating_sub(a) as f64 / 1e9))
                 }
                 _ => None,
             };

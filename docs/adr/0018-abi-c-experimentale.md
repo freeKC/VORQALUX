@@ -18,6 +18,9 @@ dans `main` le 2026-12-23, `bf44e13`) : section « Précision du 2026-12-23 » e
 Précision du 2026-12-28 (ABI 3.3, une fonction JNI de plus dans `RxNative`) : section
 « Précision du 2026-12-28 » en fin de document.
 
+Seconde précision du 2026-12-28 (ABI 3.4 : plusieurs caméras, état de l'appareil, trace ; des ajouts
+seulement) : dernière section du document.
+
 ## Contexte
 
 L'étape MIG-10 du plan de migration (`docs/product/SDK_ARCHITECTURE.md` § 17) doit donner une
@@ -344,3 +347,101 @@ XCTest de l'iPhone (pas de Mac ; la suite demande une mineure « au moins » : s
   tout appareil Android. Rien de publié sous ce numéro. (Note ajoutée le même jour : ce n'est plus vrai. Les
   deux bibliothèques en 3.3 sont publiées en archives, release `capi-v3.3.0`, pour Windows x64, Linux x86_64 et
   Mac Intel, chacune construite et contrôlée sur son système avec une réception simulée.)
+
+## Seconde précision du 2026-12-28 : ABI 3.4, plusieurs caméras, état de l'appareil et trace
+
+Décision du propriétaire du 2026-12-28 : ces trois capacités de l'ancien pont Android (`crates/ffi`)
+entrent dans l'interface C, puis dans le SDK Kotlin, pour que l'application puisse quitter ce pont en
+réception FF1. **`VQ_ABI_MINOR` vaut 4** pour les deux bibliothèques ; `VQ_ABI_EXPERIMENTAL` reste à 1. Des
+ajouts seulement : six fonctions `vqrx_`, deux structures, leurs macros, six fonctions JNI de `RxNative` (26
+en tout). Rien ne change à l'émission. Les décisions 4 (reprise) et 6 (P0) ne changent pas.
+
+Section réécrite le jour même après relecture adverse, avant toute publication : géométrie retirée, veille
+et erreurs de la trace précisées, trace bornée.
+
+**Règle : n'entre que ce qui sert.** Un champ entre s'il agit sur la réception, ou si la décision du propriétaire
+le nomme (pose, sensibilité ISO, état de l'appareil : recopiés dans l'instantané et la trace, rien de plus), et si
+l'application le remplit. Les structures annoncent leur taille : un champ s'ajoutera quand un usage existera.
+
+| Capacité | Ce que fait l'ancien pont | Ce qui entre en 3.4 |
+|---|---|---|
+| Plusieurs caméras | `nativeFastDeclareSource` (JSON), `nativeFastSubmitFrameSource`, `nativeFastStopSource` : un pipeline par source, une seule réception | `vqrx_declare_source` et `vqrx_source_config`, `vqrx_submit_source_frame` et `vqrx_observation`, `vqrx_stop_source`, `VQRX_MAX_SOURCES` (8) |
+| État de l'appareil | `nativeFastSetDeviceState` (JSON) : température, batterie. Le moteur n'en fait RIEN d'autre que de les recopier dans l'instantané et la trace | `vqrx_set_device_state`, même JSON |
+| Trace | `nativeFastStartTrace(chemin)`, `nativeFastStopTrace` : l'instantané, une ligne JSON par seconde, dans un fichier local, sans borne | `vqrx_start_trace` (chemin et borne), `vqrx_stop_trace` (dit comment elle a fini) |
+
+**Plusieurs caméras.**
+
+- La source 0 existe dès `vqrx_open` et reste celle de `vqrx_submit_frame`. `vqrx_submit_source_frame(h, 0,
+  image, NULL)` fait la même chose. Une réception à une caméra ne change pas.
+- `vqrx_source_config` : fils d'analyse, fils du code correcteur, veille. Tout à zéro vaut les défauts. Une
+  source en marche ne change pas de fils (`VQ_E_INVALID_STATE`) : l'arrêter d'abord. Le plafond de fils est
+  `max_pipeline_threads`, dans `advanced_json`.
+- **Veille.** Dès que deux sources sont en marche, le moteur met en veille une source non exemptée après 60
+  images traitées sans bandeau : une image sur 10 est analysée, les autres rendent `VQ_SKIPPED`. Dans le
+  moteur, la première source déclarée n'est exempte que tant qu'aucune ne l'est explicitement : exempter la
+  source 1 retirait donc son exemption à la source 0, y compris pour `vqrx_submit_frame`. La couche C garde
+  l'exemption de la source 0 tant que l'hôte ne la déclare pas avec `VQRX_STANDBY_ALLOWED`. L'ancien pont ne
+  change pas.
+- `vqrx_observation`, facultative : génération de la capture, pose, sensibilité ISO. Un changement de génération
+  fait repartir la numérotation des images sans perte déduite d'un saut ; `dropped_before` reste compté. Bit de présence inconnu, `reserved` non nul, pose
+  négative : refus. `vqrx_frame` continue d'ignorer ses bits inconnus, comme depuis la 3.0.
+- Les deux formats d'image sont admis pour toute source. Le moteur savait le faire ; seule manquait une
+  fonction publique du runtime (`FastSession::submit_source_strided`).
+- Source jamais déclarée, arrêtée ou hors de 0 à 7 : `VQ_E_INVALID_STATE` à la soumission, code déjà prévu
+  pour ce cas (`submit_code`). À la déclaration et à l'arrêt, un indice hors bornes est un argument faux :
+  `VQ_E_INVALID_ARGUMENT`.
+- Le détail par source se lit dans `vqrx_snapshot_json` (`sources`, `fusion`), inchangé.
+
+**État de l'appareil.** Aucune valeur n'agit sur la réception, et la bibliothèque ne lit aucun capteur : c'est
+une annotation pour qui relit un instantané ou une trace. D'où un JSON, et pas une structure qui figerait des
+champs propres à Android. Champ inconnu, ou JSON qui n'est pas un objet : refus.
+
+**Trace.** Rien n'est écrit sans cet appel. Le fichier est créé ou REMPLACÉ à l'endroit que l'hôte donne, un lien
+symbolique est suivi ; il ne contient aucun octet du fichier reçu, mais son nom, sa taille, son SHA-256 et le
+chemin du fichier publié : à traiter comme une donnée de l'utilisateur. Contenu non contractuel, comme
+l'instantané. Une ligne fait de 11 à 23 Kio pour une ou deux sources, de 40 à 46 Kio pour huit : le fichier est donc
+borné, à 128 Mio si l'hôte ne dit rien, et la trace s'arrête d'elle-même avant de dépasser. Une erreur
+d'écriture ferme la trace, jamais la réception. `vqrx_stop_trace` dit la fin une fois : `VQRX_TRACE_CLOSED`,
+`VQRX_TRACE_LIMIT_REACHED`, `VQRX_TRACE_NONE`, ou `VQ_E_IO` ; un nouveau démarrage l'oublie.
+
+**Effets sur l'ancien pont.** Le moteur est commun aux deux ponts. Aucun chemin normal de l'application ne
+change ; ce qui change ne se voit que sur une erreur ou un cas limite :
+
+- même chemin repris, ou deux démarrages simultanés : l'ancienne trace est fermée avant que la nouvelle crée
+  son fichier, sous un seul verrou ; le fichier n'est plus abîmé ;
+- nouvelle trace impossible à créer : l'ancienne est déjà fermée ;
+- première ligne non écrite : l'appel rend toujours l'erreur, mais la trace est fermée au lieu de rester en
+  cours ;
+- ligne d'arrêt de l'ancienne trace en échec : la nouvelle démarre, au lieu de rendre cette erreur ;
+- `resume` ne rend plus l'erreur d'une trace ;
+- ligne `finish` en échec : trace fermée et erreur dite dans `background_error`, au lieu d'être ignorée ;
+- trace saine démarrée après une trace en erreur : `background_error` n'en garde plus la mention ;
+- session fermée : le fichier de trace n'est plus créé ni vidé ;
+- compteur de pertes et cadence saturés au lieu de déborder ;
+- première génération donnée après des images sans génération : la numérotation repart, comme entre deux
+  générations (`note_generation`). L'application la donne à toutes les images d'une source, ou à aucune ;
+- fil refusé par le système : erreur `IO` (`IOException`) au lieu de `INVALID_ARGUMENT`, comme pour le fil
+  d'ingestion, et une source arrêtée garde ses réglages. Dans l'interface C, `vqrx_resume` rend alors
+  `VQ_E_IO`, et `vqrx_open` aussi, au lieu de `VQ_E_INVALID_CONFIG`.
+
+L'ancien pont garde le reste : pas de borne, et un arrêt qui ne dit rien d'une erreur passée.
+
+**Ce qui n'entre pas.** Du JSON de déclaration de l'ancien pont : la description de la caméra (`info` : nom,
+dimensions, format, orientation, focale, zone, géométrie intrinsèque et extrinsèque, distorsion, base de temps,
+synchronisation), que le moteur recopie sans l'employer, et la file d'entrée par source, que l'application ne
+règle pas. Par image : le décalage de lecture, recopié sans emploi, la mise au point et l'indice de qualité. Le
+relevé d'images (`nativeStartFrameDump`) et `nativeSetThermalStatus` appartiennent à la réception P0.
+
+**Kotlin.** `VorqaluxReceiver` gagne `declareSource`, `submitSourceFrame`, `stopSource`, `setDeviceState`,
+`startTrace`, `stopTrace`. `submitSourceFrame` porte aussi `droppedBefore`, que `submitFrame` n'a pas et que
+l'application transmet à chaque image. `SubmitOutcome` gagne `UNKNOWN_SOURCE` : une image encore en vol
+quand sa source est arrêtée ne doit pas lever d'exception sur le fil de la caméra. C'est une rupture à la compilation pour un
+`when` qui énumérait toutes les valeurs, admise parce que le SDK n'est pas publié ; garder une branche `else`.
+
+**Compatibilité.** Un programme compilé pour la 3.3 n'a rien à changer : `vqrx_check_abi(3, 3)` reste acceptée.
+Le SDK Kotlin demande la 3.4.
+
+**État.** TEST sous Windows avec MSVC et sur la JVM d'un PC, images simulées : deux sources rendent le même
+fichier, de même SHA-256, qu'une seule ; les programmes C compilés avec l'en-tête 3.3 passent avec la
+bibliothèque 3.4. NOT RUN : Linux, macOS, iOS, tout appareil Android, de vraies caméras. Rien de publié sous ce
+numéro.

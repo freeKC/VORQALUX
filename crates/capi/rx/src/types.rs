@@ -22,6 +22,32 @@ pub const VQRX_FRAME_HAS_FRAME_NUMBER: u32 = 1 << 1;
 /// `VQRX_FRAME_HAS_DROPPED_BEFORE`.
 pub const VQRX_FRAME_HAS_DROPPED_BEFORE: u32 = 1 << 2;
 
+/// `VQRX_MAX_SOURCES` (ABI 3.4) : sources d'une réception au plus, d'indices 0 à 7.
+pub const VQRX_MAX_SOURCES: u32 = facade::runtime::fast::MAX_FAST_SOURCES as u32;
+
+/// `VQRX_OBSERVATION_HAS_GENERATION` (ABI 3.4).
+pub const VQRX_OBSERVATION_HAS_GENERATION: u32 = 1 << 0;
+/// `VQRX_OBSERVATION_HAS_EXPOSURE` (ABI 3.4).
+pub const VQRX_OBSERVATION_HAS_EXPOSURE: u32 = 1 << 1;
+/// `VQRX_OBSERVATION_HAS_ISO` (ABI 3.4).
+pub const VQRX_OBSERVATION_HAS_ISO: u32 = 1 << 2;
+
+/// `VQRX_STANDBY_DEFAULT` (ABI 3.4).
+pub const VQRX_STANDBY_DEFAULT: u32 = 0;
+/// `VQRX_STANDBY_EXEMPT` (ABI 3.4).
+pub const VQRX_STANDBY_EXEMPT: u32 = 1;
+/// `VQRX_STANDBY_ALLOWED` (ABI 3.4).
+pub const VQRX_STANDBY_ALLOWED: u32 = 2;
+
+/// `VQRX_TRACE_DEFAULT_MAX_BYTES` (ABI 3.4) : 128 Mio, plus de deux heures à une source.
+pub const VQRX_TRACE_DEFAULT_MAX_BYTES: u32 = 128 << 20;
+/// `VQRX_TRACE_NONE` (ABI 3.4).
+pub const VQRX_TRACE_NONE: u32 = 0;
+/// `VQRX_TRACE_CLOSED` (ABI 3.4).
+pub const VQRX_TRACE_CLOSED: u32 = 1;
+/// `VQRX_TRACE_LIMIT_REACHED` (ABI 3.4).
+pub const VQRX_TRACE_LIMIT_REACHED: u32 = 2;
+
 /// `VQRX_OFFER_RESUMABLE`.
 pub const VQRX_OFFER_RESUMABLE: u32 = 1 << 0;
 
@@ -68,6 +94,23 @@ pub const CONSTANTS: &[(&str, u32)] = &[
         "VQRX_FRAME_HAS_DROPPED_BEFORE",
         VQRX_FRAME_HAS_DROPPED_BEFORE,
     ),
+    ("VQRX_MAX_SOURCES", VQRX_MAX_SOURCES),
+    (
+        "VQRX_OBSERVATION_HAS_GENERATION",
+        VQRX_OBSERVATION_HAS_GENERATION,
+    ),
+    (
+        "VQRX_OBSERVATION_HAS_EXPOSURE",
+        VQRX_OBSERVATION_HAS_EXPOSURE,
+    ),
+    ("VQRX_OBSERVATION_HAS_ISO", VQRX_OBSERVATION_HAS_ISO),
+    ("VQRX_STANDBY_DEFAULT", VQRX_STANDBY_DEFAULT),
+    ("VQRX_STANDBY_EXEMPT", VQRX_STANDBY_EXEMPT),
+    ("VQRX_STANDBY_ALLOWED", VQRX_STANDBY_ALLOWED),
+    ("VQRX_TRACE_DEFAULT_MAX_BYTES", VQRX_TRACE_DEFAULT_MAX_BYTES),
+    ("VQRX_TRACE_NONE", VQRX_TRACE_NONE),
+    ("VQRX_TRACE_CLOSED", VQRX_TRACE_CLOSED),
+    ("VQRX_TRACE_LIMIT_REACHED", VQRX_TRACE_LIMIT_REACHED),
     ("VQRX_OFFER_RESUMABLE", VQRX_OFFER_RESUMABLE),
     ("VQRX_DELIVERED_HEAD_BYTES", VQRX_DELIVERED_HEAD_BYTES),
     ("VQRX_STATE_UNKNOWN", VQRX_STATE_UNKNOWN),
@@ -128,6 +171,28 @@ pub struct VqrxFrame {
     pub dropped_before: u64,
 }
 
+/// `vqrx_source_config` (ABI 3.4).
+#[derive(Clone, Copy, Debug)]
+#[repr(C)]
+pub struct VqrxSourceConfig {
+    pub struct_size: u32,
+    pub front_threads: u32,
+    pub ldpc_threads: u32,
+    pub standby: u32,
+}
+
+/// `vqrx_observation` (ABI 3.4).
+#[derive(Clone, Copy, Debug)]
+#[repr(C)]
+pub struct VqrxObservation {
+    pub struct_size: u32,
+    pub present: u32,
+    pub generation: u64,
+    pub exposure_ns: i64,
+    pub iso: u32,
+    pub reserved: u32,
+}
+
 /// `vqrx_offer`.
 #[derive(Clone, Copy, Debug)]
 #[repr(C)]
@@ -176,6 +241,11 @@ pub struct VqrxResult {
 pub const SIZES: &[(&str, usize)] = &[
     ("vqrx_config", std::mem::size_of::<VqrxConfig>()),
     ("vqrx_frame", std::mem::size_of::<VqrxFrame>()),
+    (
+        "vqrx_source_config",
+        std::mem::size_of::<VqrxSourceConfig>(),
+    ),
+    ("vqrx_observation", std::mem::size_of::<VqrxObservation>()),
     ("vqrx_offer", std::mem::size_of::<VqrxOffer>()),
     (
         "vqrx_progress_info",
@@ -183,6 +253,32 @@ pub const SIZES: &[(&str, usize)] = &[
     ),
     ("vqrx_result", std::mem::size_of::<VqrxResult>()),
 ];
+
+impl VqrxSourceConfig {
+    /// Structure nulle (tout par défaut), `struct_size` renseigné.
+    pub fn zeroed() -> VqrxSourceConfig {
+        VqrxSourceConfig {
+            struct_size: std::mem::size_of::<VqrxSourceConfig>() as u32,
+            front_threads: 0,
+            ldpc_threads: 0,
+            standby: VQRX_STANDBY_DEFAULT,
+        }
+    }
+}
+
+impl VqrxObservation {
+    /// Structure nulle, `struct_size` renseigné.
+    pub fn zeroed() -> VqrxObservation {
+        VqrxObservation {
+            struct_size: std::mem::size_of::<VqrxObservation>() as u32,
+            present: 0,
+            generation: 0,
+            exposure_ns: 0,
+            iso: 0,
+            reserved: 0,
+        }
+    }
+}
 
 impl VqrxOffer {
     /// Structure nulle, `struct_size` renseigné.

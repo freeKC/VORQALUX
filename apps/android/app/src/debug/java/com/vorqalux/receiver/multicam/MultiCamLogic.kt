@@ -441,7 +441,7 @@ data class DecodeArgs(
     val configJson: String? = null,
     /** `vq_arret_fichier` : fin de l'essai dès le fichier reconstruit (vrai par défaut). */
     val stopOnFile: Boolean = true,
-    /** `vq_trace_native` : trace JSONL native (≈ 10 Kio par seconde). */
+    /** `vq_trace_native` : trace JSONL native (de 11 à 23 Kio par seconde). */
     val nativeTrace: Boolean = true,
     /** `vq_visee_s` : secondes consécutives de bandeau exigées avant le départ ([AimGate]) ; 0 : aucun protocole. */
     val aimSeconds: Int = DEFAULT_AIM_S,

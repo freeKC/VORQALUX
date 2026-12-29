@@ -28,10 +28,10 @@ object Vorqalux {
     const val ABI_MAJOR = 3
 
     /**
-     * Mineur minimal attendu : 3.3, première ABI qui porte toutes les fonctions natives déclarées par
+     * Mineur minimal attendu : 3.4, première ABI qui porte toutes les fonctions natives déclarées par
      * ce SDK. Une bibliothèque plus ancienne est refusée au premier emploi (`E_ABI_MISMATCH`).
      */
-    const val ABI_MINOR = 3
+    const val ABI_MINOR = 4
 
     /**
      * Propriété système (JVM de bureau, essais) : dossier des bibliothèques natives ; absente,
