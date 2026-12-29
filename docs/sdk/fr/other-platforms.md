@@ -16,7 +16,7 @@ interroge, sur quoi elle reposera et ce qui reste inconnu, pour que vous puissie
 
 Tout le tableau repose sur l'interface C ([c-cpp.md](c-cpp.md)), expérimentale, essayée sous
 Windows, sous Linux et sur un Mac Intel, publiée en archives pour ces trois systèmes
-(`capi-v3.3.0`), et employée par l'application iPhone (ABI 3.2 depuis sa version 0.3.3), ou sur le SDK Android, encore un premier jet.
+(`capi-v3.4.0`), et employée par l'application iPhone (ABI 3.2 depuis sa version 0.3.3), ou sur le SDK Android, encore un premier jet.
 
 ## Apple
 

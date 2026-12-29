@@ -10,14 +10,14 @@ après `source tools/env.sh`.
 | `ci.sh` | contrôles d'intégration en une commande ; son en-tête liste les étapes |
 | `build-android-libs.sh`, `build-android-tx-libs.sh` | bibliothèques JNI Android de réception et d'émission |
 | `build-android-sdk-libs.sh` | bibliothèques natives du SDK Kotlin (`apps/android/sdk`), leurs contrôles et leur relevé d'empreintes |
-| `build-capi-archive.sh` | archive de l'interface C pour la machine hôte, ses contrôles et son essai de liaison hors du dépôt ; `--conteneur` (Linux) la construit dans Debian 11 ; `--signer` (Windows, macOS) appelle une commande de signature ; archives publiées : release [`capi-v3.3.0`](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0) |
+| `build-capi-archive.sh` | archive de l'interface C pour la machine hôte, ses contrôles et son essai de liaison hors du dépôt ; `--conteneur` (Linux) la construit dans Debian 11 ; `--signer` (Windows, macOS) appelle une commande de signature ; dernières archives publiées : release [`capi-v3.4.0`](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) |
 | `conteneur-debian11.sh` | conteneur Debian 11 commun à `build-linux-packages.sh` et `build-capi-archive.sh` ; à sourcer |
 | `build-ios-libs.sh` | bibliothèque de l'application iOS (macOS et Xcode requis) |
 | `build-windows-setup.sh` | installateur Windows de l'application |
 | `build-linux-packages.sh` | paquet `.deb` et archive `.tar.gz` de l'application pour Linux, dans des conteneurs ; son en-tête dit comment |
 | `build-macos-app.sh` | application macOS universelle et son image disque (sur un Mac, étapes `app`, `essai`, `dmg`, `controle` ; `apps/desktop/macos/README.md`) |
 | `build-web.sh`, `build-web-rx.sh` | paquets Web de l'émetteur et du récepteur |
-| `publish-crates.sh` | contrôle puis publication ordonnée des quatorze crates sur crates.io ; rien n'y est publié au 2026-12-28 |
+| `publish-crates.sh` | contrôle puis publication ordonnée des quatorze crates sur crates.io ; elles y sont en 0.4.0 depuis le 2026-12-29 |
 | `build-npm-packages.sh` | paquets npm `@vorqalux/tx` et `@vorqalux/rx`, assemblés depuis les paquets Web construits ; non publiés au 2026-12-28 |
 | `check_deps.py` | règles de dépendance DEP-1 à DEP-5 entre crates |
 | `check_sdk_docs.py`, `test_controles_sdk.py` | documentation des SDK (`docs/sdk/`) et ses essais négatifs |

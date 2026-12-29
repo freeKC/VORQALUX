@@ -1136,12 +1136,14 @@ class Builder:
                 f'<article class="lib-card reveal"><p class="lib-verb">{"Pour" if fr else "To"} {verb}</p>'
                 f'<h3><code>{name}</code></h3><p>{esc(what)}</p><p class="lib-used">{esc(used)}</p>'
                 f'<p class="lib-links"><a href="{esc(self.repo_url(key))}" rel="noopener">{"Le code" if fr else "The code"}</a>'
-                f' · <code>{esc(repo_path(key))}</code></p></article>')
+                f' · <code>{esc(repo_path(key))}</code>'
+                f' · <a href="https://crates.io/crates/{name}" rel="noopener">crates.io</a>'
+                f' · <a href="https://docs.rs/{name}" rel="noopener">docs.rs</a></p></article>')
         runs = ("Rust 1.85 ou plus récent ; l'espace de travail se construit et passe ses tests sous Windows et Linux. "
-                "Crates dans le dépôt seulement, pas sur crates.io ; l'API 0.x peut changer à chaque version. "
+                "Crates publiées sur crates.io : cargo add vorqalux-tx vorqalux-rx ; l'API 0.x peut changer à chaque version. "
                 "Une interface C expérimentale est publiée en archives." if fr else
                 "Rust 1.85 or later; the workspace builds and passes its tests under Windows and Linux. "
-                "Crates in the repository only, not on crates.io; the 0.x API may change with any version. "
+                "Crates published on crates.io: cargo add vorqalux-tx vorqalux-rx; the 0.x API may change with any version. "
                 "An experimental C interface is published as archives.")
         return (f'<div class="libs"><div class="lib-grid">{"".join(cards)}</div>'
                 f'<p class="lib-runs">{badge} {ver}. {esc(runs)} '

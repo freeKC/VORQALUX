@@ -117,14 +117,15 @@ ouvrez une « issue », nous vous orienterons vers les bons vecteurs.
 
 ## Pour les développeurs
 
-La documentation des SDK est dans [docs/sdk/fr/](docs/sdk/fr/index.md). Tout est expérimental ; les
-crates sont en 0.4.0, ne vivent que dans ce dépôt et peuvent changer d'API à chaque version 0.x.
+La documentation des SDK est dans [docs/sdk/fr/](docs/sdk/fr/index.md). Tout est expérimental. Les
+crates Rust sont publiées sur crates.io, en 0.4.0, et peuvent changer d'API à chaque version 0.x :
+`cargo add vorqalux-tx vorqalux-rx` (documentation sur docs.rs : [vorqalux-tx](https://docs.rs/vorqalux-tx), [vorqalux-rx](https://docs.rs/vorqalux-rx)).
 
 | Pile | Ce qui existe | Statut |
 |---|---|---|
-| Rust | [`vorqalux-tx`](crates/vorqalux-tx) pour émettre, [`vorqalux-rx`](crates/vorqalux-rx) pour recevoir ; le côté émission ne contient aucun code de réception et inversement, règle tenue par les contrôles du projet | Expérimental, 0.4.0 |
+| Rust | [`vorqalux-tx`](crates/vorqalux-tx) pour émettre, [`vorqalux-rx`](crates/vorqalux-rx) pour recevoir ; le côté émission ne contient aucun code de réception et inversement, règle tenue par les contrôles du projet | Expérimental, 0.4.0 sur crates.io : [tx](https://crates.io/crates/vorqalux-tx), [rx](https://crates.io/crates/vorqalux-rx) |
 | Web | Élément `<vorqalux-sender>`, moteur compilé en WebAssembly, fichiers de 32 Mio au plus : [web/sender](web/sender), [crates/web-tx](crates/web-tx). Élément `<vorqalux-receiver>` pour recevoir : [web/receiver](web/receiver), [crates/web-rx](crates/web-rx) | Émetteur expérimental, essayé dans Chrome sur appareils réels ; récepteur en prototype |
-| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), fonctions préfixées `vqtx_` et `vqrx_`, deux programmes d'exemple | Expérimental, ABI 3.3 ; [archives 3.3.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0) pour Windows, Linux et macOS (Mac Intel) ; l'application iPhone 0.3.3 emploie la 3.2 |
+| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), fonctions préfixées `vqtx_` et `vqrx_`, deux programmes d'exemple | Expérimental, ABI 3.4 ; [archives 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) pour Windows, Linux et macOS (Mac Intel) ; l'application iPhone 0.3.3 emploie la 3.2 |
 | Kotlin | `com.vorqalux.sdk` | Premier jet, non encore employé par l'application Android |
 
 Dans l'exemple d'émission, les premières lignes d'un transfert : ouvrir le fichier en session, puis
@@ -180,7 +181,7 @@ Les versions publiées apparaissent sur la page [Releases](https://github.com/fr
 de ce dépôt, chacune avec son SHA-256 ; la [page Télécharger](https://vorqalux.com/fr/telecharger/)
 du site dit ce qui est disponible et comment l'installer.
 
-Pour construire un programme C sans ce dépôt, l'[interface C 3.3.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0)
+Pour construire un programme C sans ce dépôt, l'[interface C 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0)
 se télécharge en trois archives (expérimentales, contrôlées sur une réception simulée) : Windows x64 (demande
 le composant d'exécution Visual C++ de Microsoft ; DLL signées), Linux x86_64 (glibc 2.30 ou plus récente ;
 non signée) et macOS 10.15 ou plus récent sur un Mac Intel (bibliothèques signées et notarisées).
@@ -250,7 +251,7 @@ normalisez pas, certains fichiers sont comparés octet par octet.
 | Preuve de concept optique | Démontrée : transferts physiques avec SHA-256 identique, reprise persistante, fichiers de 30 Mio décodés hors ligne |
 | Récepteur optique adaptatif | Démontré : temps réel sur le téléphone dans 8 essais comptés sur 8 ; en service dans les applications publiées |
 | Profil optique universel | En développement : un même signal lu par plusieurs récepteurs à la fois lors d'un essai informel ; un candidat est désigné et spécifié dans le document de travail ; séance mesurée et qualification restent à faire |
-| SDK multiplateforme | En développement : bibliothèques Rust et composant Web expérimentaux, interface C expérimentale et publiée en archives, premier jet Kotlin |
+| SDK multiplateforme | En développement : bibliothèques Rust (publiées sur crates.io) et composant Web expérimentaux, interface C expérimentale et publiée en archives, premier jet Kotlin |
 | Applications grand public | Publiées : Android, iPhone, Windows, Linux et macOS (envoi), Envoyer / Recevoir aux réglages automatiques |
 | Chiffrement optionnel avec un code | Objectif |
 | Partager un lien ou un texte | Publié : un lien seul ou un texte court partagé depuis une application Android est reconnu à l'arrivée et montré comme tel, avec des boutons pour ouvrir le lien ou copier le texte ; il reste aussi un fichier texte |

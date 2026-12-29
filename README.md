@@ -111,14 +111,15 @@ we will point you to the right vectors.
 
 ## For developers
 
-The SDK documentation is in [docs/sdk/en/](docs/sdk/en/index.md). Everything is experimental; the
-crates are at 0.4.0, live in this repository only and may change their API in any 0.x version.
+The SDK documentation is in [docs/sdk/en/](docs/sdk/en/index.md). Everything is experimental. The
+Rust crates are published on crates.io, at 0.4.0, and may change their API in any 0.x version:
+`cargo add vorqalux-tx vorqalux-rx` (documentation on docs.rs: [vorqalux-tx](https://docs.rs/vorqalux-tx), [vorqalux-rx](https://docs.rs/vorqalux-rx)).
 
 | Stack | What exists | Status |
 |---|---|---|
-| Rust | [`vorqalux-tx`](crates/vorqalux-tx) to emit, [`vorqalux-rx`](crates/vorqalux-rx) to receive; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks | Experimental, 0.4.0 |
+| Rust | [`vorqalux-tx`](crates/vorqalux-tx) to emit, [`vorqalux-rx`](crates/vorqalux-rx) to receive; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks | Experimental, 0.4.0 on crates.io: [tx](https://crates.io/crates/vorqalux-tx), [rx](https://crates.io/crates/vorqalux-rx) |
 | Web | `<vorqalux-sender>` element, engine compiled to WebAssembly, files up to 32 MiB: [web/sender](web/sender), [crates/web-tx](crates/web-tx). `<vorqalux-receiver>` element to receive: [web/receiver](web/receiver), [crates/web-rx](crates/web-rx) | Sender experimental, tried in Chrome on real hardware; receiver a prototype |
-| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.3; [archives 3.3.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0) for Windows, Linux and macOS (Intel Macs); the iPhone application 0.3.3 uses 3.2 |
+| C | [`vorqalux.h`](crates/capi/include/vorqalux.h), functions prefixed `vqtx_` and `vqrx_`, two example programs | Experimental, ABI 3.4; [archives 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0) for Windows, Linux and macOS (Intel Macs); the iPhone application 0.3.3 uses 3.2 |
 | Kotlin | `com.vorqalux.sdk` | First draft, not yet used by the Android application |
 
 From the emission example, the first lines of a transfer: open the file as a session, then choose
@@ -174,7 +175,7 @@ Published builds appear on the [Releases](https://github.com/freeKC/VORQALUX/rel
 this repository, each with its SHA-256; the [download page](https://vorqalux.com/download/) of the
 site says what is available and how to install it.
 
-To build a C program without this repository, the [C interface 3.3.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0)
+To build a C program without this repository, the [C interface 3.4.0](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0)
 comes as three archives (experimental, checked on a simulated reception): Windows x64 (needs the Microsoft
 Visual C++ runtime; DLLs signed), Linux x86_64 (glibc 2.30 or later; not signed) and macOS 10.15 or later on
 an Intel Mac (libraries signed and notarised).
@@ -245,7 +246,7 @@ byte.
 | Optical proof of concept | Demonstrated: physical transfers with identical SHA-256, persistent resume, 30 MiB files decoded offline |
 | Adaptive optical receiver | Demonstrated: real time on the phone in 8 counted trials of 8; in service in the published applications |
 | Universal optical profile | In development: one signal read by several receivers at once in an informal trial; a candidate is designated and specified in the working draft; the measured session and the qualification are still to be done |
-| Cross-platform SDK | In development: Rust libraries and web component experimental, C interface experimental and published as archives, Kotlin first draft |
+| Cross-platform SDK | In development: Rust libraries (published on crates.io) and web component experimental, C interface experimental and published as archives, Kotlin first draft |
 | Consumer applications | Published: Android, iPhone, Windows, Linux and macOS (sending), Send / Receive with automatic settings |
 | Optional encryption with a code | Objective |
 | Sharing a link or a text | Published: a link on its own or a short text shared from an Android app is recognised on arrival and shown as such, with buttons to open the link or copy the text; it also stays a text file |

@@ -13,7 +13,7 @@ This guide describes ABI 3.4, the one of the sources on the main branch of the r
 The iPhone application contains 3.2 since version 0.3.3, on the App Store since 2026-12-24; its version
 0.3.2 contains 3.0 (18 reception functions). In the public repository, the header is at 3.2 from the
 tag `windows-v0.3.2` (2026-12-23) on. Both libraries are published as archives for Windows, Linux and
-Intel Macs, at ABI 3.3, since 2026-12-28 ([download an archive](#download-an-archive)). The Android, Windows,
+Intel Macs, at ABI 3.4, since 2026-12-29 ([download an archive](#download-an-archive)). The Android, Windows,
 Linux and macOS applications do not use this interface.
 
 The header `crates/capi/include/vorqalux.h` declares two libraries. `vorqalux_rx` exports 25
@@ -57,7 +57,9 @@ Intel Mac, by the checks of the 3.3.0 archives.
 Version 3.4 (2026-12-28) adds six reception functions, `vqrx_source_config` and `vqrx_observation`
 ([several cameras and diagnostics](#several-cameras-and-diagnostics)); nothing that existed changes, and a
 program compiled with the 3.3 header works without being recompiled. One that uses them asks for
-`vqrx_check_abi(3, 4)`. It has been tried on Windows with MSVC only and is not in the published archives.
+`vqrx_check_abi(3, 4)`. It has been tried on simulated images: on Windows with MSVC, on Linux (full test
+suite of the repository: 1,412 tests passed, 0 failed) and on an Intel Mac (tests of the interface: 58 for
+reception, 25 for emission). Not run for 3.4: real cameras, an Android device, Apple Silicon, iOS.
 
 Only the FF1 profile is exposed. The tests of the interface pass on Windows with MSVC and on Linux
 with gcc and g++ 15, under `-Wall -Wextra -Werror` (53 tests passed on an Ubuntu machine on
@@ -108,20 +110,23 @@ other. A real app takes its images from a camera. The programs are commented in 
 ## Download an archive
 
 To link a C program without the repository, take the archive of your system from the GitHub release
-`capi-v3.3.0`, published on 2026-12-28 ([releases page](https://github.com/freeKC/VORQALUX/releases)). Its
+`capi-v3.4.0`, published on 2026-12-29 ([releases page](https://github.com/freeKC/VORQALUX/releases)). Its
 `SHA256SUMS` file gives the fingerprints.
 
 | Archive | System | Signature |
 |---|---|---|
-| `vorqalux-capi-3.3.0-windows-x64.zip` | Windows x64, with the Microsoft Visual C++ runtime | DLLs signed (Authenticode) |
-| `vorqalux-capi-3.3.0-linux-x86_64.tar.gz` | Linux x86_64, glibc 2.30 or later | not signed |
-| `vorqalux-capi-3.3.0-macos-x86_64.tar.gz` | macOS 10.15 or later, Intel Mac | libraries signed (Developer ID) and notarised by Apple |
+| `vorqalux-capi-3.4.0-windows-x64.zip` | Windows x64, with the Microsoft Visual C++ runtime | DLLs signed (Authenticode) |
+| `vorqalux-capi-3.4.0-linux-x86_64.tar.gz` | Linux x86_64, glibc 2.30 or later | not signed |
+| `vorqalux-capi-3.4.0-macos-x86_64.tar.gz` | macOS 10.15 or later, Intel Mac | libraries signed (Developer ID) and notarised by Apple |
 
 Each one holds both libraries, `vorqalux.h`, the two examples, a README with the compiler commands, the
 license and the notices of third-party components. It was built and checked on its own system, and the
 examples were compiled against it alone, outside the repository, on a simulated reception (TEST, no
 camera and no screen). The interface stays experimental. In the version, the first two numbers are those
 of the ABI; the third is the rank of the archive for that ABI.
+
+The release `capi-v3.3.0` stays online. A program compiled with its header works unchanged with the 3.4
+libraries.
 
 ## Build an archive yourself
 

@@ -444,4 +444,7 @@ Le SDK Kotlin demande la 3.4.
 **État.** TEST sous Windows avec MSVC et sur la JVM d'un PC, images simulées : deux sources rendent le même
 fichier, de même SHA-256, qu'une seule ; les programmes C compilés avec l'en-tête 3.3 passent avec la
 bibliothèque 3.4. NOT RUN : Linux, macOS, iOS, tout appareil Android, de vraies caméras. Rien de publié sous ce
-numéro.
+numéro. (Note du 2026-12-29 : ce n'est plus vrai. Les deux bibliothèques en 3.4 sont publiées en archives,
+release `capi-v3.4.0`, pour Windows x64, Linux x86_64 et Mac Intel, chacune contrôlée sur son système ; suite
+complète passée sous Linux, essais de l'interface passés sur un Mac Intel. Restent NOT RUN : Apple Silicon, iOS,
+tout appareil Android, de vraies caméras.)

@@ -25,19 +25,25 @@ Commencez par un petit fichier. Chaque image de 1280 × 720 occupe 921 615 octet
 300 000 octets en a donné 99, soit 88 Mo, lors d'un essai : comptez environ 0,3 Go d'images par Mo
 de fichier. Les écrire sous `target/` les tient à l'écart de git.
 
-Les crates, en 0.4.0, sont préparées pour crates.io et n'y sont pas publiées. Depuis votre projet,
-déclarez-les en dépendance par chemin, en ne prenant que le sens qui vous sert :
+## Les ajouter à votre projet
 
-```toml
-[dependencies]
-vorqalux-tx = { path = "../VORQALUX/crates/vorqalux-tx" } # pour envoyer
-vorqalux-rx = { path = "../VORQALUX/crates/vorqalux-rx" } # pour recevoir
+Les deux crates sont publiées sur crates.io en 0.4.0 depuis le 2026-12-29
+([vorqalux-tx](https://crates.io/crates/vorqalux-tx), [vorqalux-rx](https://crates.io/crates/vorqalux-rx)).
+Ne prenez que le sens qui vous sert :
+
+```sh
+cargo add vorqalux-tx   # pour envoyer
+cargo add vorqalux-rx   # pour recevoir
 ```
 
-Il faut Rust 1.85 ou plus récent avec le `Cargo.lock` du dépôt ; recopiez ce fichier dans votre
-projet pour garder les mêmes versions.
+Leur documentation est sur docs.rs : [vorqalux-tx](https://docs.rs/vorqalux-tx),
+[vorqalux-rx](https://docs.rs/vorqalux-rx). Les douze crates `vq-*` qui viennent avec elles sont
+internes : n'en dépendez pas directement.
 
-Recopiez aussi le profil de construction du dépôt. Sans lui, les dépendances sont compilées sans
+Il faut Rust 1.85 ou plus récent avec les versions du `Cargo.lock` du dépôt. Dans un projet neuf, cargo
+peut choisir des dépendances plus récentes, qui demandent parfois un Rust plus récent.
+
+Recopiez dans votre `Cargo.toml` le profil de construction du dépôt. Sans lui, les dépendances sont compilées sans
 optimisation et RaptorQ garde des contrôles de mise au point qui rendent un décodage environ mille
 fois plus lent : dans un projet hors du dépôt, l'aller-retour en mémoire plus bas a pris 127,7 s en
 profil dev, et 0,90 s avec ces lignes (TEST, une machine) :

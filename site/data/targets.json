@@ -1,6 +1,6 @@
 {
   "_doc": "SEUL fichier à modifier à chaque release. Statuts admis : available, beta, experimental, in_progress, planned. Un canal (channels) dont l'url n'est pas null est un lien de téléchargement public : ses instructions d'installation (install) s'affichent alors. Ne jamais mettre ici le lien réservé aux testeurs de Google Play. Voir site/README.md.",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "status_labels": {
     "available": {
       "en": "Available",
@@ -440,8 +440,8 @@
       "status": "experimental",
       "version": "0.4.0",
       "summary": {
-        "en": "Emission and reception libraries, in the repository. Unstable 0.x API, not published on crates.io. They re-export the current engine; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks.",
-        "fr": "Bibliothèques d'émission et de réception, dans le dépôt. API 0.x instable, non publiées sur crates.io. Elles réexportent le moteur actuel ; le côté émission ne contient aucun code de réception et le côté réception aucun code d'émission, règle imposée par les contrôles du projet."
+        "en": "Emission and reception libraries. Version 0.4.0 published on crates.io on 29 December 2026: cargo add vorqalux-tx vorqalux-rx. Unstable 0.x API. They re-export the current engine; the emission side holds no reception code and the reception side no emission code, a rule enforced by the project checks.",
+        "fr": "Bibliothèques d'émission et de réception. Version 0.4.0 publiée sur crates.io le 29 décembre 2026 : cargo add vorqalux-tx vorqalux-rx. API 0.x instable. Elles réexportent le moteur actuel ; le côté émission ne contient aucun code de réception et le côté réception aucun code d'émission, règle imposée par les contrôles du projet."
       },
       "paths": [
         "@tx",
@@ -476,10 +476,10 @@
         "fr": "Interface C"
       },
       "status": "experimental",
-      "version": "3.3.0",
+      "version": "3.4.0",
       "summary": {
-        "en": "Experimental, published as archives for Windows, Linux and macOS on 28 December 2026. Each archive holds the two libraries, vorqalux_rx and vorqalux_tx, the header vorqalux.h (19 reception functions vqrx_, 19 emission functions vqtx_) and two example C programs. They are at ABI 3.3, like the sources; a minor version may still change a signature. Each archive was built and checked on its own system with a simulated reception, no camera and no screen. The Windows DLLs are signed (Authenticode); the macOS libraries are signed (Developer ID) and notarised by Apple; the Linux ones are not signed. The iPhone application uses this interface, in 3.2 since its version 0.3.3; the Android, Windows, Linux and macOS applications do not.",
-        "fr": "Expérimentale, publiée en archives pour Windows, Linux et macOS le 28 décembre 2026. Chaque archive contient les deux bibliothèques, vorqalux_rx et vorqalux_tx, l'en-tête vorqalux.h (19 fonctions de réception vqrx_, 19 d'émission vqtx_) et deux programmes C d'exemple. Elles sont en ABI 3.3, comme les sources ; une version mineure peut encore changer une signature. Chaque archive a été construite et contrôlée sur son système avec une réception simulée, sans caméra ni écran. Les DLL Windows sont signées (Authenticode) ; les bibliothèques macOS sont signées (Developer ID) et notarisées par Apple ; celles de Linux ne sont pas signées. L'application iPhone emploie cette interface, en 3.2 depuis sa version 0.3.3 ; les applications Android, Windows, Linux et macOS ne l'emploient pas."
+        "en": "Experimental. Version 3.4.0 published on 29 December 2026, as archives for Windows, Linux and macOS. Each archive holds the two libraries, vorqalux_rx and vorqalux_tx, the header vorqalux.h (25 reception functions vqrx_, 19 emission functions vqtx_) and two example C programs. They are at ABI 3.4, like the sources. This version adds, for reception, several cameras for one file, the state of the device and a local diagnostic trace of limited size. A program compiled with the 3.3 header works unchanged; a minor version may still change a signature. Each archive was built and checked on its own system with a simulated reception, no camera and no screen. The Windows DLLs are signed (Authenticode); the macOS libraries are signed (Developer ID) and notarised by Apple; the Linux ones are not signed. The iPhone application uses this interface, in 3.2 since its version 0.3.3; the Android, Windows, Linux and macOS applications do not.",
+        "fr": "Expérimentale. Version 3.4.0 publiée le 29 décembre 2026, en archives pour Windows, Linux et macOS. Chaque archive contient les deux bibliothèques, vorqalux_rx et vorqalux_tx, l'en-tête vorqalux.h (25 fonctions de réception vqrx_, 19 d'émission vqtx_) et deux programmes C d'exemple. Elles sont en ABI 3.4, comme les sources. Cette version ajoute, en réception, plusieurs caméras pour un même fichier, l'état de l'appareil et une trace locale de diagnostic, de taille limitée. Un programme compilé avec l'en-tête 3.3 fonctionne sans changement ; une version mineure peut encore changer une signature. Chaque archive a été construite et contrôlée sur son système avec une réception simulée, sans caméra ni écran. Les DLL Windows sont signées (Authenticode) ; les bibliothèques macOS sont signées (Developer ID) et notarisées par Apple ; celles de Linux ne sont pas signées. L'application iPhone emploie cette interface, en 3.2 depuis sa version 0.3.3 ; les applications Android, Windows, Linux et macOS ne l'emploient pas."
       },
       "requirements": {
         "en": "Windows x64 with the Microsoft Visual C++ runtime; Linux x86_64 with glibc 2.30 or later; macOS 10.15 or later on an Intel Mac (no build for Apple Silicon).",
@@ -487,10 +487,10 @@
       },
       "release": {
         "_doc": "Page de la release GitHub de cette pile (https) : le bouton de téléchargement paraît sur la page SDK. Les empreintes sont dans le fichier SHA256SUMS de la release.",
-        "url": "https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0",
+        "url": "https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0",
         "label": {
-          "en": "Archives 3.3.0 and their SHA256SUMS file, on GitHub Releases",
-          "fr": "Archives 3.3.0 et leur fichier SHA256SUMS, sur GitHub Releases"
+          "en": "Archives 3.4.0 and their SHA256SUMS file, on GitHub Releases",
+          "fr": "Archives 3.4.0 et leur fichier SHA256SUMS, sur GitHub Releases"
         }
       },
       "example_note": {

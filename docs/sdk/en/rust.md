@@ -24,19 +24,25 @@ Start with a small file. Each 1280 × 720 image takes 921 615 bytes, and a 300 0
 99 of them, 88 MB, in a test run: count about 0.3 GB of images per MB of file. Writing under
 `target/` keeps them out of git's way.
 
-The crates, at 0.4.0, are prepared for crates.io and not published there. To use them from your own
-project, depend on them by path and take only the direction you need:
+## Add them to your project
 
-```toml
-[dependencies]
-vorqalux-tx = { path = "../VORQALUX/crates/vorqalux-tx" } # to send
-vorqalux-rx = { path = "../VORQALUX/crates/vorqalux-rx" } # to receive
+Both crates are published on crates.io, at 0.4.0, since 2026-12-29
+([vorqalux-tx](https://crates.io/crates/vorqalux-tx), [vorqalux-rx](https://crates.io/crates/vorqalux-rx)).
+Take only the direction you need:
+
+```sh
+cargo add vorqalux-tx   # to send
+cargo add vorqalux-rx   # to receive
 ```
 
-They need Rust 1.85 or later with the repository's `Cargo.lock`; copy that file into your project
-so that the same versions are used.
+Their documentation is on docs.rs: [vorqalux-tx](https://docs.rs/vorqalux-tx),
+[vorqalux-rx](https://docs.rs/vorqalux-rx). The twelve `vq-*` crates that come with them are
+internal: do not depend on them directly.
 
-Copy the repository's build profile too. Without it the dependencies are built unoptimized, and
+They need Rust 1.85 or later with the versions of the repository's `Cargo.lock`. In a new project, cargo
+may choose more recent dependencies, which sometimes need a more recent Rust.
+
+Copy the repository's build profile into your `Cargo.toml`. Without it the dependencies are built unoptimized, and
 RaptorQ keeps debug checks that make a decode about a thousand times slower: in a project outside
 the repository, the in-memory round trip below took 127.7 s in the dev profile and 0.90 s with
 these lines added (TEST, one machine):

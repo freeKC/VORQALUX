@@ -3,10 +3,11 @@
 English readers: the integration guides are in [`docs/sdk/en/`](../docs/sdk/en/index.md).
 
 Ce dossier contient le moteur Rust : deux façades à employer, les couches internes qu'elles
-réexportent, et les liaisons vers C, Android (JNI) et le Web (WebAssembly). Rien n'est publié sur
-crates.io : les deux façades et leurs douze crates internes sont prêtes en 0.4.0
-(`tools/publish-crates.sh`), mais tout se prend dans le dépôt, et l'API 0.x peut changer à chaque
-version. L'état de chaque pile est tenu dans [`docs/sdk/status.json`](../docs/sdk/status.json) et présenté dans
+réexportent, et les liaisons vers C, Android (JNI) et le Web (WebAssembly). Les deux façades,
+[`vorqalux-tx`](https://crates.io/crates/vorqalux-tx) et
+[`vorqalux-rx`](https://crates.io/crates/vorqalux-rx), sont publiées sur crates.io en 0.4.0 depuis le
+2026-12-29, avec leurs douze crates internes : `cargo add vorqalux-tx vorqalux-rx`. L'API 0.x peut changer à
+chaque version, et les crates internes n'ont pas de promesse de stabilité propre. L'état de chaque pile est tenu dans [`docs/sdk/status.json`](../docs/sdk/status.json) et présenté dans
 [`docs/sdk/fr/index.md`](../docs/sdk/fr/index.md).
 
 ## Quoi prendre
@@ -62,7 +63,7 @@ dépendre directement (règle DEP-4) ; les règles DEP-1 à DEP-4 sont contrôl�
 
 | Dossier | Contenu | État |
 |---|---|---|
-| [`capi`](capi) | interface C : `include/vorqalux.h`, bibliothèques `rx` et `tx`, `common`, exemples C, contrôles de l'en-tête | expérimentale, ABI 3.4 ; la 3.3 est publiée en archives (`capi-v3.3.0`) ; dans l'application iPhone depuis sa version 0.3.3, en 3.2 ([README](capi/README.md)) |
+| [`capi`](capi) | interface C : `include/vorqalux.h`, bibliothèques `rx` et `tx`, `common`, exemples C, contrôles de l'en-tête | expérimentale, ABI 3.4, publiée en archives (`capi-v3.4.0`) ; dans l'application iPhone depuis sa version 0.3.3, en 3.2 ([README](capi/README.md)) |
 | [`ffi`](ffi) | `libvq_ffi.so`, pont JNI de réception de l'application Android | interne à l'application, pas une interface publique ([README](ffi/README.md)) |
 | [`ffi-tx`](ffi-tx) | `libvq_ffi_tx.so`, liaison JNI d'émission | expérimentale |
 | [`web-tx`](web-tx) | module WebAssembly de `<vorqalux-sender>` | expérimental ; hors du workspace, construit par `tools/build-web.sh` |

@@ -71,14 +71,16 @@ Deux bibliothèques dynamiques et un en-tête (étapes MIG-10c et MIG-10d,
   par `VQ_ABI_MINOR` et ses commentaires ; un hôte C de la 3.2 demande toujours `vqrx_check_abi(3, 2)`.
   Essayée sous Windows avec MSVC et, sous Linux x86_64 et sur un Mac Intel, par les contrôles des archives
   3.3.0 (« Archive », plus bas). NOT RUN pour la 3.3 : Apple Silicon, iOS, tout appareil Android.
-- ABI 3.4 (2026-12-28, seconde précision du 2026-12-28 de l'ADR 0018 ; pas publiée), ajouts seulement, en
-  réception : plusieurs caméras pour une même réception (`vqrx_declare_source`,
+- ABI 3.4 (2026-12-28, seconde précision du 2026-12-28 de l'ADR 0018 ; publiée en archives le 2026-12-29,
+  `capi-v3.4.0`), ajouts seulement, en réception : plusieurs caméras pour une même réception (`vqrx_declare_source`,
   `vqrx_submit_source_frame`, `vqrx_stop_source`, `vqrx_source_config`, `vqrx_observation`,
   `VQRX_MAX_SOURCES`), état de l'appareil (`vqrx_set_device_state`), trace locale et bornée (`vqrx_start_trace`, `vqrx_stop_trace`), et les six fonctions JNI
   correspondantes de `RxNative`. Essais : `rx/src/tests_abi34.rs` (deux sources, l'une en Y8, l'autre en
   YUYV, rendent le même fichier qu'une seule ; veille ; contenu, erreurs et borne de la trace ; entrées hostiles). Les programmes C d'exemple et du corpus,
-  compilés avec l'en-tête 3.3, passent avec la bibliothèque 3.4. Essayée sous Windows avec MSVC, sur des
-  images simulées. NOT RUN pour la 3.4 : Linux, macOS, iOS, tout appareil Android, de vraies caméras.
+  compilés avec l'en-tête 3.3, passent avec la bibliothèque 3.4 (vu aussi avec l'archive 3.3.0 publiée).
+  Essayée sur des images simulées : sous Windows avec MSVC ; sous Linux, suite complète du dépôt (1 412 essais
+  réussis, 0 en échec) ; sur un Mac Intel, essais de l'interface (58 en réception, 25 en émission). NOT RUN
+  pour la 3.4 : Apple Silicon, iOS, tout appareil Android, de vraies caméras.
 
 Construire et essayer (Windows avec MSVC, ou Linux avec gcc et g++ ; depuis la racine du dépôt,
 après `source tools/env.sh`) :
@@ -94,9 +96,9 @@ et `libvorqalux_tx.so`. Seul le profil FF1 est exposé ;
 la réception n'écrit rien d'un fichier offert sans l'accord de l'hôte (`vqrx_confirm`, ou SHA-256
 attendu donné d'avance).
 
-Archive : les archives 3.3.0 sont **publiées** depuis le 2026-12-28 dans la release GitHub
-[`capi-v3.3.0`](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.3.0), pour Windows x64, Linux x86_64
-et macOS (Mac Intel) ; systèmes demandés et signatures :
+Archive : les archives 3.4.0 sont **publiées** depuis le 2026-12-29 dans la release GitHub
+[`capi-v3.4.0`](https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0), pour Windows x64, Linux x86_64
+et macOS (Mac Intel) ; celles de la 3.3.0 (`capi-v3.3.0`, 2026-12-28) restent en ligne. Systèmes demandés et signatures :
 [`docs/sdk/fr/c-cpp.md`](../../docs/sdk/fr/c-cpp.md#télécharger-une-archive). Pour lier un programme C
 sans le dépôt, `tools/build-capi-archive.sh` construit les deux bibliothèques en release pour la machine
 hôte et les range avec l'en-tête, les deux exemples, un README en anglais, la licence, les avis des
@@ -179,7 +181,7 @@ trouvé à la lecture.
 
 macOS : essayée le 2026-12-24 sur un Mac Intel (`x86_64-apple-darwin`) sous macOS 10.15, avec
 clang 12 des outils en ligne de commande d'Apple : 63 essais réussis, 0 en échec, 0 ignoré, programmes C et
-C++ compris (TEST, IND-I2-46). L'archive 3.3.0 pour macOS ne vaut que pour Mac Intel. Mac à puce Apple
+C++ compris (TEST, IND-I2-46). Les archives publiées pour macOS ne valent que pour Mac Intel. Mac à puce Apple
 (`aarch64-apple-darwin`) : NOT RUN. Les deux triplets sont
 connus des essais depuis IND-I1-34 (avant, toute cible autre que Windows MSVC et Linux x86_64 ou
 aarch64 recevait `x86_64-apple-darwin`, ce qui aurait compilé le programme C pour x86_64 sur un

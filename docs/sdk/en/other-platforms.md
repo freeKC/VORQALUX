@@ -15,7 +15,7 @@ be built on and what is still unknown, so that you can plan.
 | Dart / Flutter | Not planned | Not planned | `dart:ffi` on the C interface, only if someone needs it |
 
 Everything in the table builds on the C interface ([c-cpp.md](c-cpp.md)), experimental, tested on
-Windows, on Linux and on an Intel Mac, published as archives for those three systems (`capi-v3.3.0`),
+Windows, on Linux and on an Intel Mac, published as archives for those three systems (`capi-v3.4.0`),
 and used by the iPhone application (ABI 3.2 since its version 0.3.3), or on the Android SDK, still a first draft.
 
 ## Apple

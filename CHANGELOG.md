@@ -28,7 +28,7 @@ the tag `windows-v0.3.3` and its GitHub release on 2026-12-24. The tag `ios-v0.3
 The tags `windows-v0.3.5`, `linux-v0.3.5` and `macos-v0.3.5`, each with its GitHub release, were
 added on 2026-12-28: one version of the desktop application for the three systems.
 The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C interface, were added on
-2026-12-28.
+2026-12-28; the tag `capi-v3.4.0` and its GitHub release on 2026-12-29.
 
 ## [Unreleased]
 
@@ -75,9 +75,9 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   10.15 with Apple clang 12 (63 tests, 2026-12-24); built for iOS (arm64) and used by the iPhone
   application, at ABI 3.2 since its version 0.3.3. Built for Android (arm64 and x86_64) in the AAR
   of the Kotlin SDK since 2026-12-27, not tried on a device. Published on its own since
-  2026-12-28, at ABI 3.3, as archives for Windows x64, Linux x86_64 and Intel Macs: GitHub release
-  `capi-v3.3.0`.
-- Rust crates: 0.4.0 since 2026-12-28, prepared for crates.io and not published there (entry below).
+  2026-12-28 as archives for Windows x64, Linux x86_64 and Intel Macs: GitHub release `capi-v3.3.0`
+  at ABI 3.3, then `capi-v3.4.0` at ABI 3.4 on 2026-12-29 (first entry of "Added").
+- Rust crates: 0.4.0 since 2026-12-28, published on crates.io on 2026-12-29 (entry below).
   They were numbered 0.3.0 from 2026-12-13 to 2026-12-28, although functions were added and some
   values changed in between: to name a state of that period, use a tag or a commit, not this number.
 - Full check suite `tools/ci.sh`: passes on Linux (1,053 tests passed, 0 failed, 2026-12-17;
@@ -107,13 +107,31 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
 
 ### Added
 
+- C interface: archives 3.4.0 published on 2026-12-29, GitHub release `capi-v3.4.0`
+  (https://github.com/freeKC/VORQALUX/releases/tag/capi-v3.4.0), with a `SHA256SUMS` file. Still
+  experimental (`VQ_ABI_EXPERIMENTAL` 1). The release `capi-v3.3.0` stays online.
+  - What ABI 3.4 adds, on the receiving side only, is described in its own entry below: several cameras for
+    one reception, device state given by the host, bounded local diagnostic trace. A program compiled with
+    the 3.3 header, the one of the published 3.3.0 archive, works unchanged with the 3.4 libraries.
+  - `vorqalux-capi-3.4.0-windows-x64.zip`: Windows x64; needs the Microsoft Visual C++ runtime; DLLs signed
+    (Authenticode).
+  - `vorqalux-capi-3.4.0-linux-x86_64.tar.gz`: Linux x86_64, glibc 2.30 or later; not signed.
+  - `vorqalux-capi-3.4.0-macos-x86_64.tar.gz`: macOS 10.15 or later, Intel Macs; libraries signed
+    (Developer ID) and notarised by Apple. No build for Apple Silicon.
+  - Same content as the 3.3.0 archives. Each one was checked on its own system by
+    `tools/build-capi-archive.sh`. Also run for 3.4: the full test suite on Linux (1,412 tests passed, 0
+    failed) and the tests of the C interface on an Intel Mac (58 for reception, 25 for emission). Not run:
+    real cameras, an Android device, Apple Silicon, iOS.
 - Web receiver online on 2026-12-28, as an experimental prototype, by decision of the project owner: the
   `<vorqalux-receiver>` element (module interface 3) is served by vorqalux.com, on the Try page, section
   "Receive with this browser" (https://vorqalux.com/try/#receive), and nowhere else: no GitHub release, no
   npm package. Checks passed on the files put online: `tools/web_rx.mjs controle` and `corpus`, then
   `tools/web_rx_page.mjs` (73 checks, headless Chrome, fake camera). Not run: a reception with a real camera
   since saving the file was fixed on 2026-12-18.
-- Rust crates 0.4.0, prepared for crates.io on 2026-12-28; nothing is published there yet.
+- Rust crates 0.4.0, prepared on 2026-12-28 and published on crates.io on 2026-12-29: `cargo add vorqalux-tx
+  vorqalux-rx` replaces a dependency by path. Pages: https://crates.io/crates/vorqalux-tx and
+  https://crates.io/crates/vorqalux-rx; documentation: https://docs.rs/vorqalux-tx and
+  https://docs.rs/vorqalux-rx.
   - `vorqalux-tx` and `vorqalux-rx`, and the twelve internal crates they are made of (`vq-content`,
     `vq-p0`, `vq-wire`, `vq-softfec`, `vq-ff1`, `vq-fountain`, `vq-sched`, `vq-frame`, `vq-phy`,
     `vq-fast`, `vq-rx`, `vq-sys`), have a description, a README and a license file. The internal crates
@@ -148,8 +166,9 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   1.0: its section 13 lists what is missing (the universal profile is not chosen, no second
   implementation, no conformance corpus, governance). Reviewed twice before publication (once from
   the text and the vectors alone, once against the code); never tried with a camera.
-- C and JNI interface, ABI 3.4 (2026-12-28, not published; `VQ_ABI_MINOR` 4, still experimental), for both
-  libraries. Additions only, on the receiving side: 25 `vqrx_` functions instead of 19, and 26 functions of
+- C and JNI interface, ABI 3.4 (2026-12-28, published as archives on 2026-12-29 under `capi-v3.4.0`;
+  `VQ_ABI_MINOR` 4, still experimental), for both libraries. Additions only, on the
+  receiving side: 25 `vqrx_` functions instead of 19, and 26 functions of
   `com.vorqalux.sdk.internal.RxNative` instead of 20 (frozen list updated).
   - Several cameras for one reception: `vqrx_declare_source` (threads and standby, in
     `vqrx_source_config`), `vqrx_submit_source_frame` (capture generation, exposure and ISO sensitivity in the
@@ -164,7 +183,7 @@ The tag `capi-v3.3.0` and its GitHub release, which holds the archives of the C 
   - A host compiled for 3.3 has nothing to change: the C examples compiled with the 3.3 header pass with
     the new library. A host that compares the version for equality sees `0x00030004`.
   - Tried on Windows with MSVC, on simulated images: two sources rebuild the same file, same SHA-256, as
-    one. Not run: Linux, macOS, iOS, an Android device, real cameras.
+    one. Linux and an Intel Mac since: first entry of this list, which also says what was not run.
 - Kotlin SDK (`apps/android/sdk`; not published, not used by the Android application), 2026-12-28:
   several cameras, device state and trace, on top of ABI 3.4, which it now asks for.
   - `VorqaluxReceiver.declareSource`, `submitSourceFrame`, `stopSource`, `setDeviceState`, `startTrace`,
